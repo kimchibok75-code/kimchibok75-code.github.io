@@ -4,12 +4,12 @@ import { cafeMul, INCENSE, SAVER, saverLife, jobGuests, CAFE, cafeLv, cafeGain, 
   GACHA, GACHA_TEN, gachaInfo, rollGacha, itemPower, dismantle, GRADES, PRESETS, defaultPresets, totalPoints,
   fixLife, cntAdd, checkTitles, titleOf, FISH_SHOP, FISH_BY, FISH_BAG, FISH_COIN_GOLD, FISH_PRICE_MAX, FG_KEYS, CROP_BY, HOES, FERTS, FARM, farmPlots, rollCrop, isBigCrop, FARM_COIN_GOLD, GATHER, WORK, workSettle, HOUSE, WISH, rollWish, wishGold, wishExp, START, LV_CAP, TITLES, rollOpts, STAGES, maxSt,
   SKILLS, SK_RARE, SK_NEED, SK_MAX, skLv, SKILL_GACHA, skGachaInfo, rollSkill, skAllMax,
-  offlineLife, offlineHuntAway, PRESET_CD, presetSkipCost, dayKey, dailyState, checkDaily, eventNow, worldFx, VILLAGE, giveScore, liveGift, fxText, addExp, RAID, RAID_BOSS, raidReward, raidCrowd, raidDps, raidSet, autoSettle, lifeExp, RSK, rskCount, rskLv, HOUSE_TIERS, houseSettle, EVENT_SHOP, PULL_NS, gachaCostN, skCostN, NPC_MAX, npcBlk, npcList, npcState, npcProg, npcActive, npcGold, npcExp, fishWait, fishCasts, huntGoldN, huntExpN, workRate } from '../../assets/js/game-rules.js';
+  offlineLife, offlineHuntAway, PRESET_CD, presetSkipCost, dayKey, dailyState, checkDaily, eventNow, worldFx, VILLAGE, giveScore, liveGift, fxText, addExp, RAID, RAID_BOSS, raidReward, raidCrowd, raidDps, raidSet, autoSettle, lifeExp, RSK, rskCount, rskLv, HOUSE_TIERS, houseSettle, EVENT_SHOP, PULL_NS, gachaCostN, skCostN, NPC_MAX, npcBlk, npcList, npcState, npcProg, npcActive, npcGold, npcExp, fishWait, fishCasts, huntGoldN, npcRew, huntExpN, workRate } from '../../assets/js/game-rules.js';
 import { isSolid, NODES, BACK, tileAt, WATER, waterIn, seaAt, shadowAt, FSHADOW } from '../../assets/js/game-map.js';
 import { canHouseD } from '../../assets/js/game-dong.js';
 import { scanBad } from './filter.js';
 import { startHunt, settle, summary } from './hunt.js';
-import { Town, MAX_CH, toRooms, lookRow } from './town.js';
+import { saveNotice, Town, MAX_CH, toRooms, lookRow } from './town.js';
 export { Town };
 import { Chzzk } from './chzzk.js';
 export { Chzzk };
@@ -456,6 +456,8 @@ function saverJobs(c, at, sv) {
     if (end + 5000 <= stop) c.jobAt = end + 5000;
   }
 }
+// 2026-11-22 황금 던전 안에서는 직업·프리셋을 못 바꿈 (사용자 요청). 입장(/api/gdg/run) 뒤 끝(/api/gdg/end) 전까지, 최대 10분
+const gdgLock = c => { const cur = c.life?.gdg?.cur; if (cur && Date.now() - cur.at < 600e3) fail(400, '황금 던전 안에서는 직업과 프리셋을 바꿀 수 없어요'); };
 const GAME = {
   '/api/seen'() {},
   // 화면 보호기 (2026-11-20): on 1 = 시작·4분마다 신호, on 0 = 돌아옴. 자동 생활이면 신호 사이 시간만큼 서버가 계산 (효율 100%, 최대 SAVER.gap초씩)
@@ -564,15 +566,17 @@ const GAME = {
     const g1 = skGachaInfo(c.life.skg), best = out.filter(o => SKILLS.find(s => s.id === o.id).r === 3);
     return { got: out, back, cost, lvUp: g1.lv > g0.lv ? g1.lv : 0, log: ['skill', `스킬 뽑기 ${n}회 -${cost}${back ? ` +${back}` : ''} ${best.map(o => SKILLS.find(s => s.id === o.id).n).join(', ')}`] };
   },
-  // 클래스 바꾸기 (언제든 무료): 지금 쓰는 무기가 바뀜
+  // 클래스 바꾸기 (언제든 무료, 황금 던전 안에서만 안 됨): 지금 쓰는 무기가 바뀜
   '/api/class'(c, b) {
     if (!own(CLASSES, b.cls)) fail(400, '없는 클래스예요');
+    gdgLock(c);
     c.cls = b.cls; c.hp = Math.min(c.hp, derive(c).maxHp);
   },
   // 능력치 프리셋: 바꾸기 · 이름 정하기
   '/api/preset/use'(c, b) {
     const i = Number(b.i); if (!Number.isInteger(i) || i < 0 || i >= PRESETS) fail(400, '없는 프리셋이에요');
     if (i === c.preset) return;
+    gdgLock(c);
     const left = (c.life.pAt || 0) + PRESET_CD - Date.now();   // 2026-11-20 10분에 한 번
     if (left > 0) { if (!b.pay) fail(400, `프리셋은 10분에 한 번 바꿀 수 있어요 (${Math.ceil(left / 60e3)}분 뒤)`); spend(c, presetSkipCost(c.lv)); }   // 2026-11-22 골드를 내면 바로
     c.life.pAt = Date.now();
@@ -808,7 +812,7 @@ const GAME = {
     const st = npcState(c, at), p = npcList(st.blk)[Number(b.i)], q = p && own(st.q, String(p.i)) ? st.q[p.i] : null;
     if (!q || q.s !== 0) fail(400, '받은 임무가 없어요');
     if (npcProg(c, q, p.task) < p.task.v) fail(400, '아직 임무를 다 하지 못했어요');
-    q.s = 1; const gold = npcGold(c.lv) + 150, exp = Math.round(npcExp(c.lv) * (1 + (derive(c).expB || 0) / 100));   // 2026-11-20 코인 없앰 → 골드 +150
+    q.s = 1; const { gold, exp } = npcRew(c, derive(c).expB || 0);   // 2026-11-22 내 사냥 8분어치 (레벨에 걸맞게)
     c.gold += gold; addExp(c, exp); cntAdd(c, 'npc');
     return { npcDone: { i: p.i, gold, coin: 0 }, lexp: exp, log: ['npc-done', p.task.n] };
   },
@@ -1656,8 +1660,9 @@ async function admin(p, m, req, env, user, url) {
     await done('ban', `${u.nick} ${on}`); return json({ ok: true });
   }
   if (m === 'POST' && p === '/api/admin/notice') {
-    const text = String(body.text || '').trim().slice(0, 100); if (!text) fail(400, '공지 내용을 써 주세요');
-    await toRooms(env, { act: 'notice', text }); await done('notice', text); return json({ ok: true });
+    const text = String(body.text || '').trim().slice(0, 100); if (!text && !body.clear) fail(400, '공지 내용을 써 주세요');
+    await saveNotice(DB, text);   // 2026-11-22 마지막 공지는 채팅창 맨 아래에 고정 (clear = 내리기)
+    await toRooms(env, { act: 'notice', text }); await done(text ? 'notice' : 'notice-clear', text); return json({ ok: true });
   }
   fail(404, '없는 주소예요');
 }

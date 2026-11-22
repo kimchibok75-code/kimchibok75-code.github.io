@@ -180,6 +180,7 @@ h3.sub { margin: 14px 0 6px; font-size: calc(15px * var(--fs)); }
 .dg-list { display: grid; gap: 10px; } .dg-row { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px 14px; border: 2px solid #1f1414; border-radius: 14px; background: linear-gradient(180deg, #fff6d6, #f7dd8d); font: inherit; text-align: left; cursor: pointer; min-height: 72px; } .dg-row:hover:not([disabled]) { filter: brightness(1.04); transform: translateY(-1px); } .dg-row.soon { background: #ece8e0; opacity: .7; cursor: default; } .dg-ic { font-size: 36px; line-height: 1; text-align: center; } .dg-tx b { display: block; font-size: 17px; } .dg-tx small { display: block; color: #6b5a3a; font-size: 12.5px; margin-top: 2px; } .dg-tag { font-size: 12px; font-weight: 800; padding: 4px 9px; border-radius: 99px; background: #1f1414; color: #ffe27a; white-space: nowrap; } .dg-row.soon .dg-tag { background: #8a8378; color: #fff; } .dg-back { border: 1.5px solid var(--line); background: #fff; border-radius: 99px; font: inherit; font-size: 12.5px; font-weight: 800; color: #6b5a3a; cursor: pointer; padding: 3px 10px; margin-top: 3px; } .dg-back:hover { color: #1f1414; border-color: #1f1414; }
 .gd2-hero { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center; padding: 12px 14px; border-radius: 14px; background: linear-gradient(135deg, #fff3c4, #f6d77a); border: 1.5px solid #e4b84a; }
 .gd2-tix { display: grid; gap: 3px; justify-items: start; } .gd2-tix small { font-size: 12px; font-weight: 700; color: #6b4e12; } .gd2-tix .gd-tks { margin: 2px 0; gap: 4px; } .gd2-tix .gd-tk { height: 40px; } .gd-tkn { align-self: center; font-size: 22px; font-weight: 900; color: #5a3d06; }
+.gd2-lock { margin: 4px 0 0; font-size: 13px; font-weight: 800; color: #c0392b; }
 .gd2-desc { margin: 0; font-size: 14px; font-weight: 700; line-height: 1.5; color: #3a2a10; } .gd2-rules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .gd2-rules span { display: grid; justify-items: center; gap: 3px; padding: 8px 4px; border-radius: 11px; background: rgba(255,255,255,.7); font-size: 22px; text-align: center; } .gd2-rules b { font-size: 12px; line-height: 1.25; color: #3a2a10; }
 .gd2-bars { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 5px; height: 132px; align-items: end; }
 .gd2-bar { display: grid; grid-template-rows: auto 1fr auto; height: 100%; justify-items: center; gap: 3px; } .gd2-bar i { align-self: end; width: 100%; border-radius: 6px 6px 3px 3px; background: #eee6d2; border: 1.5px solid transparent; }
@@ -546,6 +547,7 @@ body.hunting .side { display: none; }
 .chat-tabs .ctgap { flex: 1; }
 .chat-tabs .ctdot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--kimchi); margin-left: 4px; vertical-align: 2px; }
 .chat-tabs .ctdot[hidden], .chat-log[hidden] { display: none !important; }
+.chat-pin { display: flex; gap: 8px; align-items: baseline; padding: 6px 12px; border-top: 2px dashed rgba(0,0,0,.18); background: #fff4d6; font-size: calc(14px * var(--fs) * var(--chat-fs)); line-height: 1.4; } .chat-pin[hidden] { display: none; } .chat-pin b { flex: none; color: #b36b00; } .chat-pin span { min-width: 0; word-break: break-all; font-weight: 700; }
 .chat-log { list-style: none; margin: 0; padding: 6px 12px; height: var(--chat-h); overflow-y: auto; display: flex; flex-direction: column; gap: 3px; font-size: calc(14px * var(--fs) * var(--chat-fs)); }
 .chat-log li { line-height: 1.4; overflow-wrap: anywhere; }
 .chat-log b { font-weight: 700; }
@@ -823,7 +825,7 @@ body.hunting .side { display: none; }
 .updl { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; } .updl > li { padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; } .updl > li:first-child { border-color: #e3c37a; background: #fffdf3; }
 .adm-card.top1 { border: 2px solid #f4b73a; background: linear-gradient(180deg, #fff6dc, #fff); } .top1-go { display: block; width: 100%; min-height: 58px; font-size: calc(18px * var(--fs, 1)); font-weight: 800; margin: 6px 0 8px; } .top1-back { display: block; width: 100%; min-height: 40px; }   /* 2026-11-22 랭킹 1위로 플레이 */
 .chlv { color: #8a6a2a; font-weight: 700; font-size: .92em; }   /* 2026-11-22 채팅 레벨 */
-.updh { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; } .updh b { color: #b36b00; } .updh span { font-weight: 800; } .updh small { margin-left: auto; color: var(--muted, #6b7280); } .upd-cp { padding: 2px 8px; font-size: 12px; } .upd-sum { margin: 0 0 10px; padding-left: 18px; display: grid; gap: 6px; font-size: calc(14px * var(--fs, 1)); line-height: 1.45; } .upd-no { display: flex; gap: 6px; align-items: center; margin: 4px 0 10px; font-size: 14px; font-weight: 700; cursor: pointer; } .updl ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 2px; font-size: calc(14px * var(--fs, 1)); }
+.updh { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; } .updh b { color: #b36b00; } .updh span { font-weight: 800; } .updh small { margin-left: auto; color: var(--muted, #6b7280); } .upd-cp { padding: 2px 8px; font-size: 12px; } .upd-h { margin: 10px 0 6px; font-size: 15px; } .upd-sum { margin: 0 0 10px; padding-left: 18px; display: grid; gap: 6px; font-size: calc(14px * var(--fs, 1)); line-height: 1.45; } .upd-no { display: flex; gap: 6px; align-items: center; margin: 4px 0 10px; font-size: 14px; font-weight: 700; cursor: pointer; } .updl ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 2px; font-size: calc(14px * var(--fs, 1)); }
 .updc { margin: 8px 0 2px; font-size: 12.5px; font-weight: 800; color: #b5562b; }   /* 2026-11-21 업데이트 분류 */
 .lim-when { margin: 4px 0 10px; padding: 10px 12px; border-radius: 12px; background: #fff4e5; font-size: 15px; line-height: 1.5; } #limitLeft { display: block; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--kimchi, #d33); }
 #rlBox { position: fixed; left: 50%; top: 16px; transform: translateX(-50%); z-index: 9999; display: flex; align-items: center; gap: 14px; width: min(560px, calc(100vw - 24px)); padding: 16px 18px; border-radius: 18px;
@@ -1598,6 +1600,7 @@ a.iconbtn { color: inherit; text-decoration: none; }
       </div>
       <ul class="chat-log" id="chatLog" aria-live="polite"></ul>
       <ul class="chat-log syslog" id="sysLog" hidden></ul>
+      <div class="chat-pin" id="chatPin" hidden title="고정된 공지"><b>📌 공지</b><span id="chatPinT"></span></div>
       <div class="emotes" id="emotes" hidden>
         <button data-e="👋" aria-label="손 흔들기">👋</button><button data-e="❤️" aria-label="하트">❤️</button><button data-e="😂" aria-label="웃음">😂</button><button data-e="🎉" aria-label="축하">🎉</button><button data-e="💤" aria-label="졸림">💤</button><button data-e="❓" aria-label="물음표">❓</button><button data-e="💃" aria-label="춤 추기 (움직이면 멈춤)">💃</button><button data-e="🤸" aria-label="브레이크 댄스 (움직이면 멈춤)">🤸</button>
       </div>
@@ -1634,7 +1637,7 @@ a.iconbtn { color: inherit; text-decoration: none; }
 import { GOLD_DG, gdgTix, gdgGold, gdgHpF, gdgAtk, gdgSweep, gdgKind, cafeMul, LICH, FREEZE, lichSkPick, EVENT_SHOP, COUPONS, gachaCostN, skCostN, skAllMax, cpnLeft, BINGO, bingoCallAt, bingoLastAt, bingoLines, bingoNeed, bingoName, BINGO_LINES, BINGO_FLOOR, BINGO_WALK, BINGO_HOST, bingoCoins, NEWBIE, raidSlotStart, INCENSE, incLv, SAVER, CHAIN, CLEAVE, PIERCE, PRESET_CD, presetSkipCost, JOB_GUEST, GACHA_COST, CAFE, cafeLv, GUIDE_Q, guideProg, GUIDE_MARKS, TAG_COLORS, FISH_KING, KINGS, kingNext, kingNeed, kingGoal, kingReady, fkItem, jobGuests, gimOf, gimDmg, MON_GIM, GIMMICK, needExp, GRADES, WTYPES, SLOTS, STATS, CLASSES, WEAPON_SLOTS, ARMOR_SLOTS, ENH_RATE, ENH_COST, ENH_MAX, ENH_STEP, HATS, EYE_SKINS, SUITS, WSKINS, hairId, wskKey, raidSet, RAID, RAID_BOSS, RAID_HIT, OGRE_SWING, raidBossOf, raidPattern, raidReward, raidCrowd, raidDps, RSK, rskCount, rskLv, rskNeed, rskFx, AUTO_LIFE, lifeExpHour, lifeExp, HOUSE_TIERS, HOUSE_INC_CAP, houseSettle, HAIRS, HAIR_COLORS, itemStats, itemPower, itemIcon, itemName, itemDesc, dismantle, GACHA, GACHA_ODDS, GACHA_TEN, gachaInfo, SKILLS, SK_RARE, SK_NEED, SK_MAX, skLv, skText, skPow, SKILL_GACHA, skGachaInfo, PRESETS, derive as deriveOf, deriveSteps, pick, nickChecks as nickRule, pwChecks, newCharacter, MONS, FIELDS, POTS, HUNT, LV_CAP, spentPoints, biteDmg, enhRate, JOB, FISH_GRADES,
   T, MW, MH, START, STAGES, maxSt, gachaOddsOf, ITEM_NAMES, makeItem, OPTS, OPT_N, W_OPTS, A_OPTS, optText, FISH_SHOP, FISHING, fishOdds, fishHit, fishCasts, isBigFish, DEX_STEP, DEX_FX, DEX_SKINS, dexN, dexSkinGot, SKIN_THEMES, themeKeys, themeGot, themeDone, BADGES, BADGE_GROUPS, badgeOf, hasBadge, FISH_RIVER, FISH_SEA, FISH_LIST, FISH_BY, fishByName, FG_KEYS, RODS, BAITS, FISH_BAG, CROP_LIST, CROP_BY, HOES, FERTS, FARM, farmPlots, cropPool, cropOdds, cropW, plotStage, isBigCrop, GATHER, RES, WORK, workSettle, WORK_PRO, workOne, workRate, HOUSE, costText, WISH, WISH_TABLE, wishTable, BUFFS, wishGold, wishExp, huntGoldN, huntExpN,
   TITLES, TITLE_GROUPS, titleOf, titleName, titleProg, titleFx, skinFx, fxText,
-  dayKey, dailyTasks, dailyProg, DAILY_N, STAMP_GOAL, dailyGold, weekBox, eventNow, nextEvent, EVENTS, LIVE_FX, liveGift, VILLAGE, worldFx, NPC_MAX, npcBlk, npcLeft, npcList, npcProg, npcActive, npcGold, npcExp, potPick, OFFLINE_LIFE } from './assets/js/game-rules.js?v=__BUILD__';
+  dayKey, dailyTasks, dailyProg, DAILY_N, STAMP_GOAL, dailyGold, weekBox, eventNow, nextEvent, EVENTS, LIVE_FX, liveGift, VILLAGE, worldFx, NPC_MAX, npcBlk, npcLeft, npcList, npcProg, npcActive, npcGold, npcExp, npcRew, potPick, OFFLINE_LIFE } from './assets/js/game-rules.js?v=__BUILD__';
 import { sfx, bgm, SND, sndSave, sndUnlock } from './assets/js/game-sound.js?v=__BUILD__';
 import { vfxCast, vfxHit, vfxDraw, vfxClear, vfxEnv, fairyStart, fairyFollow, fairyShot } from './assets/js/game-vfx.js?v=__BUILD__';   // 2026-11-21 스킬 이펙트
 import { iconize, preloadIcons, fillTextIco, measureTextIco, drawIco, emojiKey, ico, icoImgFlat, setIconOverride } from './assets/js/game-icons.js?v=__BUILD__';
@@ -4581,6 +4584,7 @@ function gdgSheet(b, keep) {
     body: `<div class="gd2-hero">
         <div class="gd2-tix"><small>티켓</small><div class="gd-tks">${tix}</div><small>최대 ${GOLD_DG.tixMax}장 · 매일 0시 ${GOLD_DG.tickets}장 충전</small></div>
         <p class="gd2-desc">${GOLD_DG.dur}초 동안 사방에서 몰려오는 황금 몬스터를 잡아요!</p>
+        <p class="gd2-lock">⚠️ 입장하면 끝날 때까지 직업과 프리셋을 바꿀 수 없어요</p>
       </div>
       <div class="bs-card gd2-stair"><h4>🪙 한 마리 골드 <small>단계마다 2배${best ? ' · 금색 = 다 물리친 단계' : ''}</small></h4><div class="gd2-bars">${bars}</div></div>
       <div class="gd2-stats"><div><small>최고 기록</small><b>${best ? `${best}단계` : '-'}</b></div><div><small>한 번에 최고</small><b>${L.top ? `🪙 ${kShort(L.top)}` : '-'}</b></div><div><small>도전</small><b>${L.runs || 0}번</b></div></div>`,
@@ -7303,7 +7307,7 @@ function npcSheet(p, said) {
   else if (q.s === 1) { line = `${t.thx} 다음에 또 놀러 와요~`; btns = '<button class="btn main" data-close>잘 있어요!</button>'; }
   else if (done) { line = '벌써 다 했어요? 정말 고마워요! 이건 제 작은 성의예요.'; btns = '<button class="btn main" data-x="done">🎁 보상 받기</button>'; }
   else { line = t.k === 'talk' ? `${NPC.list[t.to]?.name || ''}에게 안부 전하는 거, 잊지 말아 주세요!` : '천천히 해도 괜찮아요~ 기다리고 있을게요.'; btns = '<button class="btn" data-x="drop">포기하기</button><button class="btn main" data-close>알겠어요</button>'; }
-  const rew = `${goldTxt(npcGold(me.lv) + 150)} · ✨ ${npcExp(me.lv).toLocaleString()}`;
+  const R = npcRew(me, derive().expB || 0), rew = `${goldTxt(R.gold)} · ✨ ${R.exp.toLocaleString()}`;   // 2026-11-22 내 사냥 8분어치
   openModal(`<div class="npcd"><canvas id="npcPic"></canvas><div><b>${esc(p.name)}</b><p class="npcsay">${esc(said || line)}</p></div></div>
     <div class="npcq"><span class="qn">${t.i} ${esc(t.n)}</span>${q && q.s === 0 ? `<small>진행 ${prog} / ${t.v}</small>${bar(prog, t.v, done ? 'ok' : '')}` : ''}<small>보상: ${rew}</small>${q?.s === 1 ? '' : `<small>💡 ${NPC_WHERE[t.k] || ''}</small>`}</div>
     ${!q && n >= NPC_MAX ? `<p class="muted">임무는 한 번에 ${NPC_MAX}개까지 받을 수 있어요. 하던 임무를 먼저 끝내 주세요.</p>` : ''}
@@ -7384,7 +7388,7 @@ function openGuideQ() {
     <div class="bs-card"><h4>🎁 보상</h4><div class="cs">${gqReward(q[8], me.lv).map(t => chip(t, 'up')).join('')}</div></div>
     <div class="bs-card"><h4>전체 진행</h4><div class="bs-steps gq-steps">${steps}</div><p class="muted">모두 끝내면 칭호 「마을을 한 바퀴 돈」 (경험치 · 골드 +2%)</p></div>`;
   const foot = G.ok ? bbtn('claim', '🎁 보상 받기', '', { main: true, wide: true })
-    : bbtn('go', q[6] ? `🚶 ${q[6]} 가기` : '⏰ 다음 레이드 알아보기', '', { main: true, wide: true });   // 2026-11-20 건너뛰기 없앰 (사용자 요청)
+    : bbtn('go', q[6] ? `🚶 ${q[6]} 가기` : q[0] === 'raid' ? '⏰ 다음 레이드 알아보기' : q[0] === 'warp' ? '🏘️ 바로가기 열기' : '💡 어떻게 해요?', '', { main: true, wide: true });   // 2026-11-22 장소 없는 단계마다 버튼 글자 따로 (예전엔 바로가기 단계에도 '다음 레이드'가 떴음)   // 2026-11-20 건너뛰기 없앰 (사용자 요청)
   openModal(bsWrap({ id: 'guideq', icon: '📘', name: '가이드 퀘스트' }, { tag: '마을의 놀거리를 하나씩 해 봐요', body, foot }), el => wire(el, async x => {
     if (x === 'claim') {
       const j = await act('/api/guide/claim', {}); if (!j?.guide) return;
@@ -7397,6 +7401,7 @@ function openGuideQ() {
       closeModal();
       if (q[0] === 'raid') { const m = Math.ceil((RAID.every - srvNow() % RAID.every) / 60000); return toast(`🐉 다음 레이드까지 약 ${m}분. 모집 창이 뜨면 참가하세요!`); }
       if (q[6] === '치복동') { ROAM.pause = 20; if (me.room) return toast('🏡 이미 치복동이나 집 안이에요'); teleport(DPORTAL.x, DPORTAL.y + T * 1.6); return toast('🏡 앞에 있는 치복동 포탈을 눌러 들어가 보세요'); }
+      if (q[0] === 'warp') return $('#townBtn').click();
       if (!q[6]) return toast(`${q[1]} ${q[3]}`);
       const p = PLACES.find(z => z[1] === q[6]); if (!p) return; ROAM.pause = 20;
       if (teleport(p[2], p[3]) !== false && q[7]) setTimeout(() => placeOpen(p[1]), 250);
@@ -7424,6 +7429,71 @@ function questDo(t) {
   if (t.k === 'gacha') { toast('🎰 가챠센터로 뽑으러 가요'); goB('gacha'); return true; }
   return false;
 }
+// 2026-11-22 임무 자동 진행 (사용자 요청): 임무창에서 하는 중인 임무를 누르면 목표를 채울 때까지 계속 함 (나무·바위·낚시·텃밭·카페 알바·소원)
+// 목표를 채우면 그 주민에게 걸어가서 대화창. 직접 조작(누르기·화살표·바로가기) · 사냥 · 레이드 · 같은 임무를 다시 누르면 멈춤. 창이 열려 있는 동안은 쉼
+// 자동 생활이 켜져 있으면 그동안 자동 생활은 쉼 (AU.hold를 계속 미룸)
+const QLOOP = new Set(['wood', 'stone', 'fish', 'crops', 'plant', 'job', 'wish']);
+let QL = null;
+function questLoop(p) {
+  QL = { pi: p.i, k: p.task.k, wait: .8, walked: false, t0: performance.now() + 600, msgT: 0 };
+  toast('📜 목표를 채울 때까지 계속해요 · 다른 곳을 누르거나 임무를 다시 누르면 멈춰요');
+}
+function questStop(msg) { if (!QL) return; QL = null; if (msg) toast(msg); NPC.sig = ''; }
+function questTick(dt) {   // true면 이번 장면은 임무가 맡음
+  if (HT || RD || me.room) { QL = null; return false; }
+  const p = NPC.list.find(x => x.i === QL.pi), q = p && npcQ(p.i);
+  if (!p || !q || q.s !== 0) { QL = null; return false; }
+  if (AU.on) AU.hold = performance.now() + AU_HOLD;
+  const t = p.task;
+  if (npcProg(me, q, t) >= t.v) {   // 목표 달성 → 주민에게
+    if (GA || F.busy || me.job) return false;   // 하던 것(캐기·낚시·알바)은 끝내고
+    QL = null; toast(`🎉 「${t.n}」 목표를 채웠어요! ${p.name}에게 보상 받으러 가요`); sfx('levelup');
+    if (Math.hypot(me.x - p.x, me.y - p.y) < 2 * T) openNpc(p); else walkNear(me, p.x, p.y + T, () => openNpc(p));
+    return true;
+  }
+  if (t.k === 'job' && me.job) return false;   // 알바 중엔 알바 쪽(busyPace)이 맡음
+  if ((QL.wait -= dt) > 0) return true;
+  if (me.path.length || GA || F.busy || (!modal.hidden && t.k !== 'wish')) { QL.walked = true; return true; }
+  if (QL.walked) { QL.walked = false; QL.wait = 1.2; return true; }   // 막 도착: 서버 응답을 기다림
+  const now = Date.now(), note = m => { if (now > QL.msgT) { QL.msgT = now + 30e3; toast(m); } };
+  if (t.k === 'wood' || t.k === 'stone') {
+    const n = auNode(t.k === 'wood' ? 'tree' : 'rock');
+    if (!n) { note(t.k === 'wood' ? '🌳 벨 수 있는 나무가 다시 자랄 때까지 기다려요' : '🪨 캘 수 있는 바위가 다시 생길 때까지 기다려요'); QL.wait = 3; return true; }
+    startGather(n); QL.wait = .5; if (!GA && !me.path.length) AU.bad.add(n.i);
+    return true;
+  }
+  if (t.k === 'fish') {
+    if (bagFull()) { questStop(`🎒 물고기 가방이 꽉 찼어요 (${FISH_BAG}마리). 낚시점에서 판 뒤 임무를 다시 눌러 주세요`); return false; }
+    if (now < F.nextAt) return true;
+    QL.water ||= auWater(false); if (!QL.water) { questStop(); return false; }
+    const [px, py] = QL.water; QL.wait = 1.2;
+    if (nearWater(...meTile()) && Math.hypot(me.x - px, me.y - py) < 4 * T) handFish(px, py); else fishAtWater(px, py);
+    if (!F.busy && !me.path.length) QL.water = null;   // 갈 수 없는 자리였으면 다른 자리
+    return true;
+  }
+  if (t.k === 'crops' || t.k === 'plant') {
+    const f = LIFE()?.farm; if (!f) { QL = null; return false; }
+    const n = farmPlots(f.hoe), want = t.k === 'crops' ? 'ready' : 'empty', i = f.plots.findIndex((pl, k) => k < n && plotStage(pl, now) === want);
+    if (i >= 0) { if (t.k === 'crops' && cropFull() && !FG_KEYS.some(g => f.sell?.[g])) { questStop(`🎒 작물 가방이 꽉 찼어요 (${FARM.bag}개). 텃밭 창고에서 판 뒤 임무를 다시 눌러 주세요`); return false; } farmTap(i); QL.wait = 1; return true; }
+    note(t.k === 'crops' ? '🌱 작물이 다 자랄 때까지 텃밭 옆에서 기다려요' : '🌾 빈 밭이 생길 때까지 텃밭 옆에서 기다려요');
+    const P = PLOTS[0]; if (P && Math.hypot(me.x - P.x, me.y - (P.y + BED_H / 2 + 8)) > 4 * T) walkNear(me, P.x, P.y + BED_H / 2 + 10);
+    QL.wait = 2; return true;
+  }
+  if (t.k === 'job') {
+    const [dx, dy] = door('cafe'); QL.wait = 3;
+    if (Math.hypot(me.x - dx, me.y - dy) > 2 * T) { walkNear(me, dx, dy); return true; }
+    act('/api/job/start', {}).then(ok => { if (ok) say(me, '☕ 알바 중…', 4000); else questStop(); });
+    return true;
+  }
+  if (t.k === 'wish') {
+    if (Math.hypot(me.x - START.x, me.y - START.y) > 3 * T) { walkNear(me, START.x, START.y); QL.wait = 1; return true; }
+    const L = LIFE(), left = (L?.wishAt || 0) + WISH.cd - now;
+    if (left > 0) { note(`⛲ 분수 옆에서 기다려요 (다시 빌 수 있을 때까지 약 ${Math.ceil(left / 60e3)}분)`); QL.wait = 2; return true; }
+    if (me.gold < WISH.cost) { questStop('🪙 소원을 빌 골드가 모자라요'); return false; }
+    QL.wait = 3; doWish(false); return true;
+  }
+  QL = null; return false;
+}
 document.addEventListener('click', e => {
   const box = $('#questBox'); if (!box || !box.contains(e.target)) return;
   if (e.target.closest('[data-gq]')) return openGuideQ();
@@ -7431,10 +7501,11 @@ document.addEventListener('click', e => {
   if (e.target.closest('.qbmin')) { box.classList.toggle('min'); try { localStorage.setItem('cbt-qmin', box.classList.contains('min') ? '1' : '0'); } catch {} return; }
   const li = e.target.closest('[data-go]'); if (!li) return;
   const p = NPC.list[+li.dataset.go]; if (!p) return;
+  const was = QL?.pi; if (was === p.i) return questStop('📜 임무 자동 진행을 멈췄어요');   // 2026-11-22 같은 임무를 다시 누르면 멈춤
   auHold();
   if (BUSY()) return busyToast();
   if (me.room) return toast('집에서 나간 뒤에 찾아가 주세요');
-  { const q = npcQ(p.i), t = p.task; if (q?.s === 0 && t.k !== 'talk' && npcProg(me, q, t) < t.v && questDo(t)) return; }   // 2026-11-21 하는 중인 임무는 주민 대신 그 일을 하러 감
+  { const q = npcQ(p.i), t = p.task; if (q?.s === 0 && t.k !== 'talk' && npcProg(me, q, t) < t.v) { if (questDo(t)) { if (QLOOP.has(t.k)) questLoop(p); return; } } }   // 2026-11-21 하는 중인 임무는 주민 대신 그 일을 하러 감
   if (Math.hypot(me.x - p.x, me.y - p.y) < 2 * T) return openNpc(p);
   walkNear(me, p.x, p.y + T, () => openNpc(p)); toast(`🚶 ${p.name}에게 가는 중`);
 });
@@ -8486,12 +8557,14 @@ function renderCls() {
 }
 $('#clsBar').addEventListener('click', async e => {
   const k = e.target.closest('[data-cls]')?.dataset.cls; if (k) guideMark('gCls'); if (!k || k === me.cls) return;   // 가이드: 직업 골라 보기
+  if (RD?.gd) return toast('🪙 황금 던전 안에서는 직업을 바꿀 수 없어요');   // 2026-11-22
   const j = await act('/api/class', { cls: k }); if (j) { toast(`${CLASSES[k].i} ${CLASSES[k].n}(으)로 바꿨어요 · ${WTYPES[k].n}으로 싸워요`); logAct(`클래스: ${CLASSES[k].n}`); }
 });
 $('#presetBar').addEventListener('click', async e => {
   const v = e.target.closest('[data-pr]')?.dataset.pr; if (v == null) return;
   if (v === 'name') return formSheet('✏️ 프리셋 이름', [['presetName', '이름 (10글자까지)', 'text', me.presets[me.preset].n]], '저장', async o => { took(await api('/api/preset/name', { i: me.preset, n: o.presetName })); toast('이름을 바꿨어요'); });
   if (+v === me.preset) return;
+  if (RD?.gd) return toast('🪙 황금 던전 안에서는 프리셋을 바꿀 수 없어요');   // 2026-11-22
   const left = (me.life?.pAt || 0) + PRESET_CD - srvNow();
   let pay = 0;
   if (left > 0) {   // 2026-11-22 기다리는 중이면 골드를 내고 바로 바꾸기
@@ -9318,6 +9391,7 @@ const BUSY = () => (HT || RD ? null : me.job ? 'job' : F.auto ? 'fish' : AU.on &
 const AU_HOLD = 12e3;
 const auHeld = () => performance.now() < (AU.hold || 0);
 function auHold() {
+  if (QL && performance.now() > QL.t0) questStop('📜 직접 조작해서 임무 자동 진행을 멈췄어요');
   if (!AU.on || HT || RD || me.job || F.auto || me.room) return;
   if (!auHeld()) { toast('🧺 직접 조작 중 · 가만히 있으면 자동 생활이 다시 이어져요'); me.path = []; GA = null; }
   AU.hold = performance.now() + AU_HOLD; autoUi();
@@ -9492,6 +9566,7 @@ function busyPace(dt) {
   }
 }
 function roamTick(dt) {
+  if (QL && questTick(dt)) return;
   if (AU.on && AU.hold) {   // 직접 조작 중: 하는 일이 있으면 계속 미루고, 끝나면 자동 생활 다시 시작
     if (me.path.length || GA || F.busy || !modal.hidden || STEER.on || S.place) AU.hold = Math.max(AU.hold, performance.now() + AU_HOLD);
     else if (!auHeld()) { AU.hold = 0; AU.mode = ''; AU.left = 0; AU.wait = .5; AU.walked = false; autoUi(); toast('🧺 자동 생활을 다시 이어서 해요'); }
@@ -10069,7 +10144,7 @@ const DX = { tg: '전체', bg: '전체' };
 // 캐릭터창의 칭호 버튼 → 도감 센터로
 async function goDex(tab) {
   const b = BUILDINGS.find(x => x.id === 'dex'); S.btab.dex = tab;
-  if (HT || me.room) return toast('📖 칭호·뱃지는 마을의 도감 센터에서 바꿔요');
+  if (HT || RD || me.room) return toast('📖 칭호·뱃지는 마을의 도감 센터에서 바꿔요');   // 2026-11-22 레이드·빙고·던전 중에도 못 감 (사용자 요청)
   if (!await ask('칭호·뱃지는 도감 센터에서 바꿔요.\n도감 센터로 갈까요?', { title: '📖 도감 센터', ok: '가기', no: '닫기' })) return;
   closePanel(); teleport((b.door.x + .5) * T, (b.door.y + .7) * T); setTimeout(() => openBuilding(b), 350);
 }
@@ -10549,7 +10624,7 @@ function onNet(m) {
   if (m.t === 'busy') { NET.busyKind = m.kind; return; }
   if (m.t === 'legend' && (m.k === 'fish' || m.k === 'crop')) LEG[m.k] = m.v;   // 2026-11-21 새 전설 물고기·작물 → 전광판
   if (m.t === 'hi') {
-    legendLoad();
+    legendLoad(); setPin(m.pin?.text);
     if (NET.take) { NET.take = false; api('/api/me').then(j => { took(j); me.path = []; me.moving = false; cam = { x: me.x, y: me.y }; }).catch(() => {}); }   // 다른 기기에서 하던 걸 이어받음
     Object.assign(NET, { ready: true, me: m.id, ch: m.ch, full: 0, okAt: Date.now() });   // tries는 30초 넘게 붙어 있어야 0으로 (netRetry)
     people = m.list.filter(d => d.id !== m.id).map(d => { const p = mkPerson(d); if (d.sit >= 0) sitDown(p, d.sit); return p; });
@@ -10590,7 +10665,7 @@ function onNet(m) {
   else if (m.t === 'event' && m.e?.k === 'village') { sysMsg(`🎉 마을 사람들이 힘을 모아 「${String(m.e.n).slice(0, 20)}」을(를) 완성했어요! 이제 마을 모두에게 효과가 생겨요`); toast(`🎉 「${String(m.e.n).slice(0, 20)}」 완성!`); NEWS.at = 0; emote(me, '🎉'); act('/api/me'); }
   else if (m.t === 'raid') raidCheck();
   else if (m.t === 'bingo') { BGQ.asked = 0; bgCheck(); }   // 관리자가 빙고를 엶   // 관리자가 레이드를 엶
-  else if (m.t === 'notice') { chatSys(`📢 공지: ${m.text}`); if (PHONE) toast(`📢 ${m.text}`); else showNotice(m.text); }
+  else if (m.t === 'notice') { setPin(m.text); if (!m.text) return; chatSys(`📢 공지: ${m.text}`); if (PHONE) toast(`📢 ${m.text}`); else showNotice(m.text); }
   else if (m.t === 'kick' || m.t === 'bye') { NET.want = false; chatSys(m.why); toast(m.why); }
   else if (m.t === 'maint') showMaint(m.msg);
   setOnline();
@@ -10768,8 +10843,9 @@ const ADM_VIEW = {
           <button class="btn main top1-go" data-x="playtop">👑 랭킹 1위 캐릭터로 플레이하기</button><button class="btn top1-back" data-x="playback">↩️ 원래 내 캐릭터로 돌아가기</button></div>` : ''}<div class="adm-card${M.on ? ' hot' : ''}"><h4 class="adm-h">🔒 점검 모드 ${itip('켜면 관리자가 아닌 사람은 모두 마을에서 나가지고 "점검 중입니다" 화면이 떠요.\n점검 중에는 로그인·가입도 막혀요.\n끄면 그 화면에서 30초 안에 저절로 다시 들어와요.')}</h4>
           <label class="adm-ck"><input type="checkbox" data-x="maint" ${M.on ? 'checked' : ''}> <b>관리자만 접속 가능</b>${M.on ? ' <small style="color:var(--kimchi)">· 지금 점검 중</small>' : ''}</label>
           <div class="admform"><input id="aMaint" maxlength="100" placeholder="점검 안내 (비우면 기본 안내)" value="${esc(M.msg || ADM.msg)}"></div></div>
-        <div class="adm-card"><h4 class="adm-h">📢 공지 ${itip('모든 마을 채널에 떠요 (100글자).\n채팅창에서 /공지 내용 · /조용 닉네임 10분 · /내보내기 닉네임 도 돼요.')}</h4>
-          <div class="admform"><input id="aNotice" maxlength="100" placeholder="공지 내용"><button class="mini main" data-x="notice">보내기</button></div></div>
+        <div class="adm-card"><h4 class="adm-h">📢 공지 ${itip('모든 마을 채널에 떠요 (100글자).\n채팅창에서 /공지 내용 · /조용 닉네임 10분 · /내보내기 닉네임 도 돼요.\n마지막 공지는 모두의 채팅창 맨 아래에 고정돼요.')}</h4>
+          <div class="admform"><input id="aNotice" maxlength="100" placeholder="공지 내용"><button class="mini main" data-x="notice">보내기</button></div>
+          ${$('#chatPin')?.hidden === false ? `<p class="muted" style="margin:6px 0 0">📌 고정 중: ${esc($('#chatPinT').textContent)} <button class="mini" data-x="unpin">내리기</button></p>` : ''}</div>
         <div class="adm-cols"><div class="adm-card"><h4 class="adm-h">📺 방송 보너스 ${itip('방송 연결이 안 될 때나 이벤트용.\n켜는 동안 마을 모두 경험치·골드 2배.')}</h4><div class="adm-acts"><button class="mini" data-x="live:60">1시간</button><button class="mini" data-x="live:180">3시간</button><button class="mini" data-x="live:0">끄기</button></div></div>
           <div class="adm-card"><h4 class="adm-h">⚔️ 레이드 지금 열기 ${itip('이벤트용. 2분 모집 창이 마을 모두에게 떠요.')}</h4><div class="adm-acts"><button class="mini" data-x="raid:0">🐉 드래곤</button><button class="mini" data-x="raid:1">👹 오우거</button><button class="mini" data-x="raid:2">☠️ 서리 해골 군주</button></div></div>
           ${DEVB() ? `<div class="adm-card"><h4 class="adm-h">🛑 레이드 강제 종료 ${itip('개발자(테스트 계정)만 보여요. 모집 중이거나 진행 중인 레이드를 바로 끝내요. 실패로 처리돼서 아무도 보상을 못 받아요.')}</h4><div class="adm-acts"><button class="mini" data-x="raidend">🛑 지금 끝내기</button></div></div>` : ''}
@@ -10781,6 +10857,7 @@ const ADM_VIEW = {
           if (!(await ask(on ? '관리자가 아닌 사람은 지금 모두 나가지고, 다시 들어올 수 없어요.' : '모두 다시 들어올 수 있어요.', { title: on ? '점검을 시작할까요?' : '점검을 끝낼까요?', ok: on ? '점검 시작' : '점검 끝', danger: on }))) return;
           const j = await api('/api/admin/maint', { on, msg }); ADM.ov = { ...ADM.ov, maint: j.maint }; toast(on ? '🔒 점검 모드를 켰어요' : '🔓 점검을 끝냈어요'); return openAdmin('ops', true);
         }
+        if (x === 'unpin') { if (!await ask('채팅창에 고정된 공지를 내릴까요?', { title: '📌 고정 공지 내리기', ok: '내리기', no: '그대로' })) return; await api('/api/admin/notice', { clear: 1 }); setPin(''); toast('고정 공지를 내렸어요'); return openAdmin('ops', true); }
         if (x === 'notice') { const text = el.querySelector('#aNotice').value.trim(); if (!text) return; await api('/api/admin/notice', { text }); toast('공지를 보냈어요'); el.querySelector('#aNotice').value = ''; return; }
         if (x.startsWith('live:')) { const min = +x.slice(5); await api('/api/admin/live', { min }); return toast(min ? `방송 보너스를 ${min}분 동안 켰어요 (30초 안에 반영)` : '방송 보너스를 껐어요'); }
         if (x === 'snap') { await api('/api/admin/snap-now', {}); toast('모두 사본을 만들었어요'); }
@@ -11154,11 +11231,15 @@ $('#rankBtn').onclick = () => openRank();
 const updSeen = () => { try { return +(localStorage.getItem('cbt-upd') || 0); } catch { return 0; } };
 const updNew = () => UPDATES[0] && updSeen() < UPDATES[0].n;
 function showUpdPop() {
-  const u = UPDATES[0], groups = u.g || [['', u.l || []]];
+  const u = UPDATES[0], seen = updSeen();
   // 2026-11-22 업데이트에 h(팝업용 큰 소식 [제목, 한 줄 설명])가 있으면 그것만 보여 줌, 없으면 분류마다 첫 줄
-  const sum = u.h ? u.h.map(([c, s]) => `<li><b>${esc(c)}</b>${s ? ` · ${esc(s)}` : ''}</li>`).join('')
-    : groups.map(([c, L]) => `<li>${c ? `<b>${esc(c)}</b> · ` : ''}${esc(L[0] || '')}${L.length > 1 ? ` <small class="muted">외 ${L.length - 1}개</small>` : ''}</li>`).join('');
-  openModal(`<h3>📝 업데이트 #${u.n} · ${esc(u.t)}</h3><p class="muted" style="margin:-4px 0 8px">${u.d}</p><ul class="upd-sum">${sum}</ul>
+  const sumOf = x => x.h ? x.h.map(([c, s]) => `<li><b>${esc(c)}</b>${s ? ` · ${esc(s)}` : ''}</li>`).join('')
+    : (x.g || [['', x.l || []]]).map(([c, L]) => `<li>${c ? `<b>${esc(c)}</b> · ` : ''}${esc(L[0] || '')}${L.length > 1 ? ` <small class="muted">외 ${L.length - 1}개</small>` : ''}</li>`).join('');
+  // 아직 못 본 업데이트를 최신부터 2개까지 같이 (작은 업데이트가 바로 이어 나와도 큰 업데이트 소식을 놓치지 않게)
+  const list = UPDATES.filter(x => x.n > seen).slice(0, 2);
+  const head = list.length > 1 ? '<h3>📝 새 업데이트</h3>' : `<h3>📝 업데이트 #${u.n} · ${esc(u.t)}</h3><p class="muted" style="margin:-4px 0 8px">${u.d}</p>`;
+  const sum = list.length > 1 ? list.map(x => `<h4 class="upd-h">#${x.n} · ${esc(x.t)} <small class="muted">${x.d}</small></h4><ul class="upd-sum">${sumOf(x)}</ul>`).join('') : `<ul class="upd-sum">${sumOf(u)}</ul>`;
+  openModal(`${head}${sum}
     <label class="upd-no"><input type="checkbox" id="updNo"> 다시 보지 않기</label>
     <div class="bs-two"><button class="btn" id="updAll">📖 전체 내용 보기</button><button class="btn main" id="updOk">확인</button></div>`, el => {
     const save = () => { try { if (el.querySelector('#updNo')?.checked) localStorage.setItem('cbt-upd', String(u.n)); else localStorage.removeItem('cbt-upd'); } catch {} };
@@ -11294,6 +11375,8 @@ async function liveCheckin() {
 $('#newsBtn').onclick = () => openNews(); $('#evChip').onclick = () => openHall('news');
 
 // 2026-11-22 PC 공지: 화면 위 가운데 큰 알림 (글 길이에 따라 7~15초, 새 공지가 오면 바꿈)
+// 2026-11-22 마지막 관리자 공지를 채팅창 맨 아래(입력줄 바로 위)에 고정. 마을 접속(hi)의 pin, 새 공지가 오면 바뀜, 빈 글 = 내림
+function setPin(text) { const el = $('#chatPin'); if (!el) return; $('#chatPinT').textContent = text || ''; el.hidden = !text; }
 let noticeT; function showNotice(text) {
   let el = $('#noticeBox'); if (!el) { el = document.createElement('div'); el.id = 'noticeBox'; document.body.appendChild(el); }
   el.innerHTML = '<span class="nb-ic">📢</span><span class="nb-tx"><small>공지</small><b></b></span>'; el.querySelector('b').textContent = text; iconize(el);

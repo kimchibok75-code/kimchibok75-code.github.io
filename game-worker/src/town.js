@@ -27,6 +27,11 @@ const badgeOfRow = r => { try { const b = JSON.parse(r.life || '{}').badge; retu
 const tagcOfRow = r => { try { const v = JSON.parse(r.life || '{}').tagc; return typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v : ''; } catch { return ''; } };
 export const lookRow = r => ({ lv: r.lv, title: r.title, badge: badgeOfRow(r), tagc: tagcOfRow(r), intro: r.intro, face: r.face, body: r.body, eyes: r.eyes, hat: r.hat, hair: r.hair || 'none', hairC: r.hair_c, hatHair: r.hat_hair !== 0, suit: r.suit || '', wsk: JSON.parse(r.wsk || '{}'), cls: r.cls || 'sword', enh: JSON.parse(r.enh || '{}'), equip: (e => ('weapon' in e ? {} : e))(JSON.parse(r.equip || '{}')) });
 // 모든 채널에 알리기 (관리자: 공지·내보내기·채팅 금지 등). skip = 지금 방(자기 자신은 부르지 않음)
+// 2026-11-22 마지막 관리자 공지 = 채팅창 맨 아래 고정 (settings 'notice' = {text, at}, 빈 글이면 지움)
+export async function saveNotice(DB, text) {
+  if (text) await DB.prepare('INSERT INTO settings (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v').bind('notice', JSON.stringify({ text, at: Date.now() })).run();
+  else await DB.prepare("DELETE FROM settings WHERE k = 'notice'").run();
+}
 export async function toRooms(env, body, skip) {
   await Promise.all(Array.from({ length: MAX_CH }, (_, i) => i + 1).filter(ch => ch !== skip).map(ch =>
     env.TOWN.get(env.TOWN.idFromName('town-' + ch)).fetch('https://town/admin', { method: 'POST', body: JSON.stringify(body) }).catch(() => {})));
@@ -97,7 +102,8 @@ export class Town extends DurableObject {
     this.save(ws, a);
     this.ctx.waitUntil(this.env.CHZZK?.get(this.env.CHZZK.idFromName('main')).fetch('https://chzzk/nick').catch(() => {}));   // 2026-11-20 새로 들어온 사람도 치지직 채팅이 바로 이어지게 (닉네임 기억 비움)
     const ct = now(); this.recent = this.recent.filter(x => ct - x.at < 600e3);
-    this.send(ws, { t: 'hi', id: a.id, ch: a.room, list: others.map(w => this.pub(this.info(w))), chat: this.recent });
+    if (this.pin === undefined) { try { const r = await this.env.DB.prepare("SELECT v FROM settings WHERE k = 'notice'").first(); this.pin = r ? JSON.parse(r.v) : null; } catch { this.pin = null; } }
+    this.send(ws, { t: 'hi', id: a.id, ch: a.room, list: others.map(w => this.pub(this.info(w))), chat: this.recent, pin: this.pin });
     this.all({ t: 'join', p: this.pub(a) }, ws);
   }
 
@@ -223,7 +229,7 @@ export class Town extends DurableObject {
     const [cmd, ...rest] = raw.slice(1).trim().split(/\s+/), sys = text => this.send(ws, { t: 'sys', text });
     if (cmd === '공지') {
       const text = raw.slice(raw.indexOf('공지') + 2).trim().slice(0, 100); if (!text) return sys('사용법: /공지 내용');
-      await this.admin({ act: 'notice', text }); await toRooms(this.env, { act: 'notice', text }, a.room); return;
+      await saveNotice(this.env.DB, text); await this.admin({ act: 'notice', text }); await toRooms(this.env, { act: 'notice', text }, a.room); return;
     }
     if (cmd === '조용' || cmd === '내보내기') {
       const u = rest[0] && await this.env.DB.prepare('SELECT id, nick FROM users WHERE nick_key = ?').bind(rest[0].toLowerCase()).first();
@@ -265,7 +271,7 @@ export class Town extends DurableObject {
   }
   // 관리자 기능 (서버 안에서만 부름)
   async admin(b) {
-    if (b.act === 'notice') this.all({ t: 'notice', text: b.text });
+    if (b.act === 'notice') { this.pin = b.text ? { text: b.text, at: Date.now() } : null; this.all({ t: 'notice', text: b.text }); }
     if (b.act === 'house') this.all({ t: 'house', h: b.h });   // 누가 집을 짓거나 옮김 → 그 집만 고쳐 그림
     if (b.act === 'event') this.all({ t: 'event', e: b.e });
     if (b.act === 'legend') this.all({ t: 'legend', k: b.k, v: b.v });   // 2026-11-21 전광판: 새 전설 물고기·작물

@@ -675,6 +675,9 @@ export const HUNT_RATE = { min: 60, keep: 1800 };   // 2026-11-21 min 120 → 60
 const hRate = c => { const r = c.life?.hgr; return Array.isArray(r) && r[2] >= HUNT_RATE.min ? r : null; };
 export const huntGoldN = (c, min) => { const r = hRate(c); return r ? Math.round(r[0] * min) : wishGold(c.lv, min); };
 export const huntExpN = (c, min) => { const r = hRate(c); return r ? Math.round(r[1] * min) : wishExp(c.lv, min); };
+// 2026-11-22 주민 임무 보상 = 내 실제 사냥 NPC_REW분어치 (레벨에 걸맞게, 사용자 요청). 예전 값(npcGold+150 · npcExp)보다 작아지지는 않음. 화면·서버 같이 씀
+export const NPC_REW = 8;
+export const npcRew = (c, expB = 0) => ({ gold: Math.max(npcGold(c.lv) + 150, huntGoldN(c, NPC_REW)), exp: Math.max(Math.round(npcExp(c.lv) * (1 + expB / 100)), huntExpN(c, NPC_REW)) });
 // 버프 (하나만, 새로 받으면 바뀜)
 export const BUFFS = { gold: { n: '반짝이는 물보라', i: '💰', d: '골드 +30%', fx: { goldP: 30 } }, exp: { n: '맑은 물결', i: '📘', d: '경험치 +30%', fx: { expP: 30 } },
   atk: { n: '용기의 물방울', i: '⚔️', d: '공격력 +20%', fx: { atkP: 20 } }, fish: { n: '물고기의 노래', i: '🎣', d: '물고기 값 +30% · 낚을 확률 +10%p', fx: { fishP: 30, fishZ: 10 } },
@@ -1000,7 +1003,7 @@ export const GUIDE_Q = [
   ['dong', '🏡', '치복동 들어가기', '타운 남쪽의 🏡 치복동 포탈을 지나면 집들이 모인 동네가 나와요.', 'gDong', 1, '치복동', 0, { gold: 300 }],
   ['dex', '📖', '뱃지 · 칭호 살펴보기', '도감 센터의 칭호·뱃지 탭에서 이름표에 달 칭호와 뱃지를 골라요.', 'gDex', 1, '도감', 1, { gold: 500 }],
   ['house', '🏡', '치복동에 내 집 짓기', '마을회관 → 내 집에서 치복동 자리를 골라 지어요. 기부 보상으로 받은 재료로 지을 수 있어요.', 'house', 1, '회관', 1, { gold: 2000 }],
-  ['raid', '🐉', '레이드 참여하기', '30분마다 레이드가 열려요 (정각 드래곤 · 30분 오우거). 모집 창이 뜨면 참가하세요.', 'raid', 1, '', 0, { gold: 5000 }],
+  ['raid', '🐉', '레이드 참여하기', '30분마다 레이드가 열려요 (세 보스 중 하나가 무작위로). 모집 창이 뜨면 참가하세요.', 'raid', 1, '', 0, { gold: 5000 }],
 ];
 export const GUIDE_MARKS = ['gMove', 'gBld', 'gWarp', 'gHall', 'gDong', 'gSkin', 'gDex', 'gAuto', 'gLook', 'gWear', 'gCls'];
 // v2 순서 (2026-11-20 투명 모자·착용·직업 단계를 넣기 전) → v3로 옮길 때 그 단계(없으면 다음 단계)로
