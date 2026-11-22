@@ -803,3 +803,18 @@ mark { background: rgba(255, 179, 71, .35); color: inherit; border-radius: 3px; 
   .town-go .tg-arrow { width: 38px; height: 38px; font-size: 20px; }
 }
 @media (prefers-reduced-motion: reduce) { .town-go::after { animation: none; } }
+
+/* 커뮤니티: 유튜브 버튼 + 글 목록 두 칸 (왼쪽 유튜브 · 오른쪽 카페) */
+.community { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ytc::after { background: #ff0033; }
+.ytc .comm-icon { background: #ff0033; }
+.comm-feeds { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin-top: 16px; align-items: start; }
+.comm-feeds .cafe-feed { margin-top: 0; }
+.comm-feeds .cafe-feed[hidden] { display: none; }
+.comm-feeds .cafe-list { grid-template-columns: minmax(0, 1fr); }
+.pill.yt { color: #e0002b; border-color: rgba(255, 0, 51, .3); background: rgba(255, 0, 51, .08); }
+@media (max-width: 1000px) { .community .comm-card { padding: 20px; gap: 14px; } .community .comm-card p { font-size: 15px; } }
+@media (max-width: 860px) { .community, .comm-feeds { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 860px), (hover: none) and (pointer: coarse) { .ytc::after { --c: #ff0033; } }
+#ytList .cafe-text strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+@media (max-width: 600px) { #ytList .cafe-text strong { -webkit-line-clamp: 3; } }

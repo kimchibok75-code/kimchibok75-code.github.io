@@ -604,9 +604,30 @@ function commCards() {
   if (cc) { cc.href = S.cfg.cafe.url; if (S.cfg.cafe.desc) cc.querySelector('p').textContent = S.cfg.cafe.desc; }
   if (dc) { dc.href = S.cfg.discord.url; if (S.cfg.discord.desc) dc.querySelector('p').textContent = S.cfg.discord.desc; }
 }
+// 커뮤니티: 유튜브 커뮤니티 글 (채널 모두 합쳐 최신 순)
+function renderYtComm() {
+  const all = (S.yt?.channels || []).flatMap(ch => (ch.posts || []).map(p => ({ ...p, ch })));
+  if (!all.length) return;
+  all.sort((a, b) => (b.time || 0) - (a.time || 0));
+  $('#ytFeed').hidden = false;
+  $('#ytList').innerHTML = all.slice(0, 20).map(p => {
+    const img = p.images?.[0] || (p.video ? ytImg(p.video.id, 'mqdefault') : null);
+    const txt = (p.text || (p.poll ? '📊 투표' : p.video ? '🎬 영상 공유' : '새 글')).replace(/\s+/g, ' ').trim();
+    return `
+    <li><a href="${esc(p.url)}" target="_blank" rel="noopener">
+      <span class="cafe-text">
+        <span class="cafe-meta"><span class="pill yt">${esc(p.ch.name)}</span>${p.members ? '<span class="muted">멤버십 전용</span>' : ''}${p.poll ? '<span class="muted">투표</span>' : ''}</span>
+        <strong>${esc(txt)}</strong>
+        <small class="muted">${ago(p.time)}${p.likes ? ` · 좋아요 ${num(p.likes)}` : ''}</small>
+      </span>
+      ${img ? `<img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}
+    </a></li>`;
+  }).join('');
+}
 function initCafe() {
   commCards();
   renderCafe();
+  if (PAGE === 'community') renderYtComm();
 }
 
 // ───────── 모든 페이지 공통 요소 (아이콘 · 푸터 · 알림 동의 창 · 토스트) ─────────
@@ -750,7 +771,7 @@ async function main() {
   injectShell();
   initTheme();
   // 페이지마다 필요한 데이터만 불러옴
-  const need = { home: ['youtube', 'live', 'schedule', 'posts'], community: ['cafe'], schedule: ['youtube', 'live', 'schedule'], mods: ['mods'], weekly: ['workshop'], read: ['posts'], post: ['posts'] }[PAGE] || [];
+  const need = { home: ['youtube', 'live', 'schedule', 'posts'], community: ['cafe', 'youtube'], schedule: ['youtube', 'live', 'schedule'], mods: ['mods'], weekly: ['workshop'], read: ['posts'], post: ['posts'] }[PAGE] || [];
   const get = name => (need.includes(name) ? load(`data/${name}.json`) : null);
   [S.cfg, S.yt, S.live, S.mods, S.ws, S.sched, S.cafe, S.posts] = await Promise.all([
     load('config/site.json'), get('youtube'), get('live'), get('mods'), get('workshop'), get('schedule'), get('cafe'), get('posts'),

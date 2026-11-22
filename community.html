@@ -36,10 +36,15 @@
         <div>
           <a class="back" href="./">← 홈</a>
           <h1 class="page-title">커뮤니티</h1>
-          <p class="muted">팬 카페와 디스코드에서 같이 놀아요</p>
+          <p class="muted">유튜브 커뮤니티 · 팬 카페 · 디스코드에서 같이 놀아요</p>
         </div>
       </div>
       <div class="community">
+        <a class="comm-card glass ytc" id="ytCard" href="https://www.youtube.com/@%EA%B9%80%EC%B9%98%EB%B3%B5/posts" target="_blank" rel="noopener">
+          <span class="comm-icon"><svg><use href="#i-yt"/></svg></span>
+          <div><strong>유튜브 커뮤니티</strong><p>김치복의 소식 · 투표 · 공지</p></div>
+          <svg class="arrow"><use href="#i-arrow"/></svg>
+        </a>
         <a class="comm-card glass cafe" id="cafeCard" target="_blank" rel="noopener">
           <span class="comm-icon"><svg><use href="#i-cafe"/></svg></span>
           <div><strong>김치복 팬 카페</strong><p>공지 · 자유게시판 · 팬아트</p></div>
@@ -51,12 +56,21 @@
           <svg class="arrow"><use href="#i-arrow"/></svg>
         </a>
       </div>
-      <div class="cafe-feed glass" id="cafeFeed" hidden>
-        <div class="cafe-feed-head">
-          <div><strong>팬카페 새 글</strong><p class="muted">김복단 카페에 올라온 최근 글</p></div>
-          <a class="btn btn-ghost btn-sm" id="cafeMore" target="_blank" rel="noopener"><svg><use href="#i-cafe"/></svg>카페에서 보기</a>
+      <div class="comm-feeds">
+        <div class="cafe-feed glass" id="ytFeed" hidden>
+          <div class="cafe-feed-head">
+            <div><strong>유튜브 커뮤니티 새 글</strong><p class="muted">김치복 · 풀치복 채널에 올라온 최근 글</p></div>
+            <a class="btn btn-ghost btn-sm" id="ytMore" href="https://www.youtube.com/@%EA%B9%80%EC%B9%98%EB%B3%B5/posts" target="_blank" rel="noopener"><svg><use href="#i-yt"/></svg>유튜브에서 보기</a>
+          </div>
+          <ul class="cafe-list" id="ytList"></ul>
         </div>
-        <ul class="cafe-list" id="cafeList"></ul>
+        <div class="cafe-feed glass" id="cafeFeed" hidden>
+          <div class="cafe-feed-head">
+            <div><strong>팬카페 새 글</strong><p class="muted">김복단 카페에 올라온 최근 글</p></div>
+            <a class="btn btn-ghost btn-sm" id="cafeMore" target="_blank" rel="noopener"><svg><use href="#i-cafe"/></svg>카페에서 보기</a>
+          </div>
+          <ul class="cafe-list" id="cafeList"></ul>
+        </div>
       </div>
     </section>
   </main>
