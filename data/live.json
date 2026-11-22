@@ -1,5 +1,5 @@
 {
-  "updatedAt": 1795368428974,
+  "updatedAt": 1795383678310,
   "open": false,
   "channelName": "김치복",
   "channelImage": "https://nng-phinf.pstatic.net/MjAyNjEwMTRfMTYw/MDAxNzkxOTA1NTU1NjM1.o3ggEYjuo83AOpOIG7VyXYM4Npbv5dFgg6_al145gJkg.fZMo3uviMNXMm4EfxdulsY-rlScNqCtkQlWbPErZmX0g.PNG/image.png",
@@ -16,6 +16,15 @@
   "closeDate": 1795368080000,
   "thumb": null,
   "history": [
+    {
+      "id": 16318027,
+      "title": "김치안즈 정출 전 마지막 테스트 월드",
+      "start": 1795347336000,
+      "end": 1795368432000,
+      "category": "림월드",
+      "thumb": "https://livecloud-thumb.akamaized.net/chzzk/kr/live-rewind-image/record/62059842/represent/thumbnail/image_22358481_720_0.jpg",
+      "url": "https://chzzk.naver.com/video/16318027"
+    },
     {
       "id": 16300700,
       "title": "망함",
