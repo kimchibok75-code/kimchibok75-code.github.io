@@ -1209,6 +1209,7 @@
 - **🔒 휴대폰 화면 회전 잠금** (2026-11-22): 설정 → 소리 아래 체크 (`ROT`, `rotSync`, localStorage `cbt-rot`, 기본 켬). `screen.orientation.lock(지금 방향)` → 브라우저 규칙상 설치한 앱·전체 화면에서만 됨 (일반 탭·아이폰은 조용히 실패)
 - **사냥왕 몬스터별 수** (2026-11-22): `KINGS.hunt` 목표에 `mk: 100` → `kingSheet`가 `mkList`로 '몬스터별 잡은 수 보기' 접기 칸 (FIELDS 몬스터 + 보스, `cnt.mk_종류`)
 - **✨ 세트 이펙트 따로 장착** (2026-11-22, 사용자 요청): 같은 세트 6부위 중 3개를 **가지면** 열림 (`AURA_SETS`, `AURA_NEED`, `auraGot`, `auraOk` — game-rules.js). 고른 것 `life.aura` ('' = 없음, 고른 적 없으면 null = 예전 규칙: 입은 4부위 중 3개). 서버 `/api/aura {k}`, town.js `lookRow`의 `aura` → 다른 사람에게도 보임. 화면 `raidFxOf`, 캐릭터창 → 스킨 맨 아래 `#auraList` (타일 그림 `skinTile(…, 'aura')`). 새 세트 이펙트는 `RAID_FX` + `AURA_SETS`에 한 줄씩
+- 능력치 창 숫자 (2026-11-22, #34, 사용자 요청): `총합 (원래+초록 오른 만큼)` (`.dv-sum`). 초록 숫자는 총합 안에 이미 들어 있는 몫 (예전엔 '58% +46%'를 더해야 하는 걸로 오해함)
 - 능력치 창 (2026-11-22, #33): '치명타 확률' · 치명타 피해는 `+50%` 꼴 (`DV_F.critM`) · 100% 넘으면 `↳ 100% 넘은 N%p → 치명타 피해 +M%` 줄 (derive의 `critOv`, `DV_ROWS`) · 스킬 버프(매의 눈·함성 등 `HT/RD.bt`)가 켜져 있으면 `withSkBuff`로 더해서 보이고 노란 줄에 남은 초 (`skBuffNow`, 이름 `bname`, 📊 세부 표에도 '스킬' 칸)
 - **⌨️ 이용 키도 바꾸기** (2026-11-22, #32, 사용자 요청: 스페이스바를 점프로): `KEY_DEF.use` 'Space' · `KB.use`. 세 키가 겹치면 기본값, 바꿀 때 다른 동작이 쓰던 키면 서로 바꿈. 화면 'Space' 표시(`drawSpaceHint`)·조작 안내도 `KN('use')`. 창이 열려 있을 때 Space·Enter로 버튼 누르기는 그대로
 - **💥 치명타 최대 100%** (2026-11-22, #32, 사용자 요청): `CRIT_MAX` 100 (예전 70). 100을 넘는 몫은 `critOver` → 1%p당 치명타 피해 +0.2%, 상한 없음 (`CRIT_OVER.max` Infinity, 사용자 결정), derive의 `critM`에 더함(`critRaw` = 자르기 전 값). 치명타 굴리기는 모두 `critHit(D, 버프 확률)` 하나로 (매의 눈 등 버프로 넘는 몫도 피해로 바뀜) — hunt.js · 사냥터 · 레이드

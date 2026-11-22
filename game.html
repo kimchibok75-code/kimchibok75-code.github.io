@@ -685,6 +685,7 @@ body.hunting .side { display: none; }
 .derived div { display: flex; justify-content: space-between; border-bottom: 1px dashed var(--line); padding: 4px 0; }
 .derived dt { color: var(--ink-soft); } .derived dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 .derived dd em { font-style: normal; margin-left: 8px; font-weight: 800; font-size: .92em; } .derived em.g { color: #2f9a4a; } .derived em.r { color: #c0392b; }
+.derived .dv-sum { font-weight: 600; color: var(--muted, #6b7280); font-size: .92em; white-space: nowrap; }
 .derived .dv-buff { margin: 6px 0 0; padding: 5px 8px; border-radius: 8px; background: #fff4d6; border: 1.5px solid #f0b43a; color: #8a4b00; font-weight: 700; font-size: calc(11.5px * var(--fs)); }
 .derived .dv-note { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 6px 0 0; font-size: calc(11.5px * var(--fs)); color: var(--ink-soft); } .derived .dv-note em { margin: 0; }
 .derived .dv-more { flex: none; min-height: 32px; padding: 4px 12px; font-size: calc(12.5px * var(--fs)); }
@@ -8585,9 +8586,9 @@ function renderStats() {
   $('#statRows').innerHTML = Object.entries(STATS).map(([k, s]) => `<div class="stat"><span class="stn"><b>${s.i} ${s.n}</b><button type="button" class="info" aria-label="${s.n}: 무엇이 오르는지 보기" aria-expanded="false">i</button><span class="tip" role="tooltip">${s.d}</span></span><span class="val">${D[k]}${D.b[k] ? `<em> (+${D.b[k]})</em>` : ''}</span>${[1, 10, 100].map(n => `<button class="plus ${n === 1 ? 'p1' : 'p10'}" data-s="${k}" data-n="${n}" aria-label="${s.n} ${n} 올리기${n > 1 ? ' (포인트가 모자라면 남은 만큼)' : ''}"${n > 1 ? ` title="한 번에 ${n} (모자라면 남은 만큼)"` : ''} ${me.points ? '' : 'disabled'}>+${n}</button>`).join('')}</div>`).join('');
   // 2026-11-21 한 줄에 한 항목: 값 + 초록 +N (장비·스킨·도감·칭호·버프 등 효과로 오른 만큼 = 지금 값 − 능력치·레벨만의 값)
   const B0 = deriveOf(me, true);
-  $('#derived').innerHTML = DV_ROWS(D).map(([a, k]) => `<div><dt>${a}</dt><dd>${DV_F[k](D[k])}${dvDiff(k, D[k] - B0[k])}</dd></div>`).join('')
+  $('#derived').innerHTML = DV_ROWS(D).map(([a, k]) => { const dd = dvDiff(k, D[k] - (B0[k] || 0)); return `<div><dt>${a}</dt><dd>${DV_F[k](D[k])}${dd ? `<span class="dv-sum"> (${DV_F[k](B0[k] || 0)}${dd})</span>` : ''}</dd></div>`; }).join('')   // 2026-11-22 사용자 요청: 총합 (원래 + 오른 만큼)
     + (sb ? `<p class="dv-buff">${sb.n} ${Math.ceil(sb.left)}초 남음 · ${skBuffTxt(sb)} (위 값에 포함)</p>` : '')
-    + '<p class="dv-note"><span><em class="g">+초록</em> = 장비 · 스킨 · 도감 · 칭호 · 버프 등으로 오른 만큼</span><button type="button" class="btn dv-more" id="dvMore">📊 세부</button></p>';
+    + '<p class="dv-note"><span><em class="g">+초록</em> = 장비 · 스킨 · 도감 · 칭호 · 버프 등으로 오른 만큼 · 큰 숫자는 다 더한 값 (원래 + 오른 만큼)</span><button type="button" class="btn dv-more" id="dvMore">📊 세부</button></p>';
   $('#resetStats').textContent = `🔄 능력치 초기화 · ${goldTxt(me.lv * 100)}`; $('#resetStats').disabled = !spentPoints(me);
   me.speed = 165 * D.spd;   // 민첩 → 이동 속도 (마을 걷기, 2026-11-16 1.5배)
 }
