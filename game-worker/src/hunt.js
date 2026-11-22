@@ -86,8 +86,9 @@ export function startHunt(c, fi, at) {
 }
 
 // 마지막 정산 뒤 흐른 시간만큼 계산. 결과(이번에 늘어난 것)를 돌려줌
-export function settle(c, at, onGap = HUNT.onlineGap) {   // onGap: 100%로 쳐 주는 시간 (화면 보호기 중이면 더 김)
+export function settle(c, at, onGap = HUNT.onlineGap, pu) {   // onGap: 100%로 쳐 주는 시간 (화면 보호기 중이면 더 김) · pu: 화면에서 마신 물약 {종류: 개수}
   const h = c.hunt; if (!h) return null;
+  const p0 = { ...(c.pots || {}) };   // 2026-11-22 정산 전 물약 (아래에서 화면에서 마신 개수와 맞춤)
   const gap = Math.max(0, (at - h.last) / 1000);
   const online = Math.min(gap, onGap), offline = Math.min(gap - online, HUNT.offlineMax);
   // 화면을 닫은 시간은 50% 효율(경험치만 10%), 최대 4시간. 그중 절반(offlineHunt)은 사냥, 나머지는 마을 일(offlineLife: 생활 경험치·골드·자원)
@@ -122,7 +123,14 @@ export function settle(c, at, onGap = HUNT.onlineGap) {   // onGap: 100%로 쳐 
     if (c.lv !== lv0) { D = derive(c); st.hp = D.maxHp; }   // 레벨업하면 체력 가득
   }
   h.debt = sec < 0 ? -sec : 0; h.fy = st.fy > 0 ? [+st.fy.toFixed(2), +st.fn.toFixed(2), st.fm, st.fr] : undefined; h.cd = Object.fromEntries(Object.entries(st.cd).map(([k, v]) => [k, Math.max(0, +v.toFixed(2))]));
-  c.hp = Math.max(0, Math.round(st.hp)); out.pots = st.used; h.pots += st.used;
+  // 2026-11-22 물약이 줄었다가 다시 차 보이던 것 고침 (사용자 결정 A): 종류마다 '서버 계산에서 마신 수'와 '화면에서 실제로 마신 수' 중 큰 쪽을 뺌
+  // → 화면 숫자보다 늘어나는 일이 없음. 화면이 0이라고 보내도 서버 계산만큼은 빠져서 공짜 물약은 안 생김
+  let used = 0;
+  for (const k of Object.keys(POTS)) {
+    const had = Math.max(0, p0[k] || 0), sim = Math.max(0, had - (c.pots?.[k] || 0)), scr = Math.max(0, Math.min(200, Math.floor(+(pu?.[k]) || 0)));
+    const n = Math.min(had, Math.max(sim, scr)); if (c.pots) c.pots[k] = had - n; used += n;
+  }
+  c.hp = Math.max(0, Math.round(st.hp)); out.pots = used; h.pots += used;
   // 2026-11-21 내 실제 사냥 속도 (1분당 골드·경험치): 최근 30분(HUNT_RATE.keep)쯤을 무게로 한 평균
   if (c.life && onT >= 10) {
     const [g0, e0, w0] = Array.isArray(c.life.hgr) ? c.life.hgr : [0, 0, 0], w = Math.min(HUNT_RATE.keep, w0 + onT), k = onT / (Math.min(HUNT_RATE.keep, w0) + onT);
