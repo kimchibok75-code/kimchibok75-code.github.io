@@ -426,6 +426,18 @@
       "full": "UI 재구성 - 정보 카드는 다른 테마 변경 모드와 일치하도록 RimWorld의 정보 카드(\"i\" 버튼마다 열리는 창)의 테마를 변경합니다.",
       "ko": "UI 재구성 - 정보 카드는 다른 테마 변경 모드와 일치하도록 RimWorld의 정보 카드(\"i\" 버튼마다 열리는 창)의 테마를 변경합니다.",
       "at": 1795237458735
+    },
+    "3843594817": {
+      "src": "You can enable popcorn crumbs, a type of filth, in the mod settings.",
+      "full": "모드 설정에서 오물의 일종인 팝콘 부스러기를 활성화할 수 있습니다.",
+      "ko": "모드 설정에서 오물의 일종인 팝콘 부스러기를 활성화할 수 있습니다.",
+      "at": 1795351420894
+    },
+    "3843656465": {
+      "src": "There are thirteen new events and quests in total, including three exclusive to Glitterworld Destroyer 5 Expansion and three exclusive to MechFusion.",
+      "full": "glitterworld Destroyer 5 Expansion 전용 3개와 MechFusion 전용 3개를 포함하여 총 13개의 새로운 이벤트와 퀘스트가 있습니다.",
+      "ko": "glitterworld Destroyer 5 Expansion 전용 3개와 MechFusion 전용 3개를 포함하여 총 13개의 새로운 이벤트와 퀘스트가 있습니다.",
+      "at": 1795351419275
     }
   }
 }

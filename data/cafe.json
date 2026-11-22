@@ -1,8 +1,21 @@
 {
-  "updatedAt": 1795321271711,
+  "updatedAt": 1795351423993,
   "cafeId": 31260801,
   "url": "https://cafe.naver.com/kimchibok",
   "items": [
+    {
+      "id": 208,
+      "title": "생방송 성형표 [ 김치안즈 26.11 ]",
+      "board": "📢 공지사항",
+      "head": "생방송",
+      "author": "김치복",
+      "time": 1795348244533,
+      "comments": 0,
+      "likes": 0,
+      "image": true,
+      "thumb": "https://cafeptthumb-phinf.pstatic.net/MjAyNjExMjJfMjU4/MDAxNzk1MzQ4MjM0NDc2.NKU_-06dgbo7ye2SXF5-cK9KgjFL6Rf2KyxkgEfzde8g.uvyeIJ-hVw7z5ag8yCBwC1y1UqvVlZbcLiY8tNORf9wg.JPEG/1_%25EB%2582%25A8%25EC%259E%2590%25ED%2597%25A4%25EC%2596%25B4_1.jpg",
+      "url": "https://cafe.naver.com/kimchibok/208"
+    },
     {
       "id": 207,
       "title": "포기하고 싶지 않았지만... 버틸 수가 없었습니다. [ 림월드 500% 상한해제 (9완) ]",
@@ -249,19 +262,6 @@
       "image": false,
       "thumb": null,
       "url": "https://cafe.naver.com/kimchibok/189"
-    },
-    {
-      "id": 188,
-      "title": "종족모드 제작 중인데 디자인 및 구상 평가 받습니다.",
-      "board": "💽 모드 추천/제작",
-      "head": "제작",
-      "author": "구르미",
-      "time": 1794484059073,
-      "comments": 3,
-      "likes": 0,
-      "image": true,
-      "thumb": "https://cafeptthumb-phinf.pstatic.net/MjAyNjExMTJfOTAg/MDAxNzk0NDgzNTc3NTUx.m-hTynilOu1-yVZSq3YlT7ucoXPV03o3EG3AsYSMyrQg.Q63ONKfvYYMa8ZC8_rPGmBIeSzntvFM3MNhr6_nzNWsg.PNG/1000019999.png",
-      "url": "https://cafe.naver.com/kimchibok/188"
     }
   ]
 }
