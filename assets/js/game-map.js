@@ -419,7 +419,7 @@ for (const b of [{ id: 'hrest', name: '사냥꾼 쉼터', icon: '🔥', x: 71, y
   for (let y = 24; y <= 29; y++) for (let x = 69; x <= 72; x++) if (tileAt(x, y) === PATH) set(x, y, G);   // 예전 탑 문에서 내려오던 길 윗부분 지움
   t.x = 73; t.y = 24; place(t);
   road([[75, 27.5], [74, 30], [72.6, 32.6]], .8, 32);                  // 탑 문 → 동쪽 길
-  const d = { id: 'dungeon', name: '던전 입구', icon: '⚔️', x: 65, y: 29, w: 4, h: 3, soon: 1 };
+  const d = { id: 'dungeon', name: '던전 입구', icon: '⚔️', x: 65, y: 29, w: 4, h: 3 };   // 2026-11-22 황금 던전 열림 (soon 뺌)
   BUILDINGS.push(d); place(d);
   road([[67, 32.4], [67.4, 33.8]], .8, 33);                             // 던전 문 → 아래 길
 }

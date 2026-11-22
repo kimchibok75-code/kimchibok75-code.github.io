@@ -14,7 +14,7 @@ const L = +(process.argv[2] || 100), HOURS = +(process.argv[3] || 1), RUNS = +(p
 const fairy = SKILLS.find(s => s.id === 'm_heal');
 if (OLD) Object.assign(fairy, { n: '치유의 빛', k: 'heal', v: 25, cd: 22, m: 0, dur: 0, fr: 0 });
 else if (FM) fairy.m = +FM;
-const SET = L >= 200 ? { g: 'myth', enh: 20, sk: 10 } : L >= 150 ? { g: 'legend', enh: 17, sk: 9 } : { g: 'epic', enh: 13, sk: 7 };
+const SET = process.env.SETG ? { g: process.env.SETG, enh: +process.env.SETE, sk: +process.env.SETS } : L >= 200 ? { g: 'myth', enh: 20, sk: 10 } : L >= 150 ? { g: 'legend', enh: 17, sk: 9 } : { g: 'epic', enh: 13, sk: 7 };
 const MAIN = { sword: 'str', bow: 'dex', staff: 'int' };
 
 function make(cls) {
@@ -35,7 +35,7 @@ function make(cls) {
   c.potAt = 40; c.hp = derive(c).maxHp; return c;
 }
 function run(cls) {
-  const c = make(cls), fi = FIELDS.length - 1; let at = 1e12, exp = 0, kills = 0, deaths = 0, pots = 0, bosses = 0, skip = 0;
+  const c = make(cls), fi = process.env.FI != null ? +process.env.FI : FIELDS.length - 1; let at = 1e12, exp = 0, kills = 0, deaths = 0, pots = 0, bosses = 0, skip = 0;
   const fill = () => { c.pots = { s: 40, l: 20, xl: 10 }; };
   fill(); H.startHunt(c, fi, at);
   for (let t = 0; t < HOURS * 3600; t += 30) {

@@ -194,7 +194,7 @@ export class Town extends DurableObject {
     if (!r.ok) return r.warn ? this.warn(ws, a, r.why) : r.why && no(r.why);
     if (k.last.length >= 2 && k.last.slice(-2).every(x => x === r.text)) return no('같은 말을 3번 연속 보낼 수 없어요');
     k.last = [...k.last, r.text].slice(-3); k.sent.push(t); k.n++;
-    const o = { t: 'say', id: a.id, n: a.n, adm: a.adm ? 1 : 0, text: r.text, ch, at: t }; this.keep(o);
+    const o = { t: 'say', id: a.id, n: a.n, lv: a.look?.lv || 0, adm: a.adm ? 1 : 0, text: r.text, ch, at: t }; this.keep(o);
     const out = JSON.stringify(o);
     for (const w of this.members()) {
       try { w.send(out); } catch {}
@@ -249,7 +249,7 @@ export class Town extends DurableObject {
       const a = byNick.get(String(m.n).trim().toLowerCase()); if (!a) continue;
       if (a.mute > t || a.limited) continue;
       const r = cleanChat(String(m.text || '')); if (!r.ok) continue;   // 금칙어·링크·개인정보 검사는 마을 채팅과 같음 (경고는 없음)
-      const o = { t: 'say', id: a.id, n: a.n, adm: a.adm ? 1 : 0, text: r.text, ch: 'all', chz: 1, at: t }; this.keep(o); this.all(o);
+      const o = { t: 'say', id: a.id, n: a.n, lv: a.look?.lv || 0, adm: a.adm ? 1 : 0, text: r.text, ch: 'all', chz: 1, at: t }; this.keep(o); this.all(o);
       rows.push([a.id, a.n, r.text]);
     }
     if (rows.length) await this.env.DB.batch(rows.map(([id, n, text]) => this.env.DB.prepare("INSERT INTO chat_log (user_id, nick, ch, text, at) VALUES (?, ?, 'chzzk', ?, ?)").bind(id, n, text, t))).catch(() => {});

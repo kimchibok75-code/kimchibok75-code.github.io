@@ -1,6 +1,6 @@
 // 자동 사냥 계산 (기획서 4장). 화면의 전투는 보여 주기용이고, 실제 결과는 여기서 정해짐.
 // 흐른 시간만큼 몬스터를 한 마리씩 잡는 과정을 빠르게 흉내 냄.
-import { CHAIN, FIELDS, MONS, HUNT, POTS, FAR, derive, expPenalty, addExp, pick, biteDmg, cntAdd, gimOf, gimDmg, potPick, offlineLife, OFF_XP, HUNT_RATE } from '../../assets/js/game-rules.js';
+import { FREEZE, CHAIN, FIELDS, MONS, HUNT, POTS, FAR, derive, expPenalty, addExp, pick, biteDmg, cntAdd, gimOf, gimDmg, potPick, offlineLife, OFF_XP, HUNT_RATE } from '../../assets/js/game-rules.js';
 
 const MAX_STEPS = 300000;   // 한 번 계산할 때 최대 반복 (안전장치)
 
@@ -28,6 +28,7 @@ function fight(st, D, mon, boss) {
     dmg = Math.max(1, Math.round(dmg));
     if (side) { st.pre = (st.pre || 0) + dmg * CHAIN.k; return; }
     hp -= dmg;
+    if (D.fx?.frz && Math.random() * 100 < D.fx.frz) { const f = FREEZE.sec * (boss ? .5 : 1); nextBite += f; nextGim += f; }   // 2026-11-22 서리 해골 군주 세트 빙결: 맞은 몬스터가 잠깐 얼어 공격이 늦어짐 (보스는 절반)
     if (!boss && D.cleave) st.pre = (st.pre || 0) + dmg * (m === 1 ? D.cleave : wave ? .8 : D.cleaveSk);   // 주변 몬스터도 같이 맞음
     else if (!boss && D.pierce) st.pre = (st.pre || 0) + dmg * D.pierce;   // 궁수: 화살이 뒤 몬스터까지 뚫음
     if (D.steal) st.hp = Math.min(D.maxHp, st.hp + dmg * D.steal / 100);   // 흡혈

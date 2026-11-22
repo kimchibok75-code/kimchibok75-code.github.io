@@ -8,7 +8,7 @@ if (-not (Test-Port 5173)) {
   Start-Process powershell -WindowStyle Minimized -WorkingDirectory $root -ArgumentList '-NoExit', '-Command', "`$host.UI.RawUI.WindowTitle = '테스트 - 화면 (닫지 마세요)'; node scripts/serve.mjs"
 }
 if (-not (Test-Port 8787)) {
-  Start-Process powershell -WindowStyle Minimized -WorkingDirectory (Join-Path $root 'game-worker') -ArgumentList '-NoExit', '-Command', "`$host.UI.RawUI.WindowTitle = '테스트 - 게임 서버 (닫지 마세요)'; npx --yes wrangler@4.45.0 dev --local --port 8787"
+  Start-Process powershell -WindowStyle Minimized -WorkingDirectory (Join-Path $root 'game-worker') -ArgumentList '-NoExit', '-Command', "`$host.UI.RawUI.WindowTitle = '테스트 - 게임 서버 (닫지 마세요)'; while (`$true) { Get-Process workerd -ErrorAction SilentlyContinue | Stop-Process -Force; npx --yes wrangler@4.45.0 dev --local --port 8787; Write-Host ('서버가 꺼져서 3초 뒤 다시 켜요'); Start-Sleep 3 }"   # 2026-11-22 꺼지면 저절로 다시 켬
 }
 $ok = $false
 for ($i = 0; $i -lt 90; $i++) {

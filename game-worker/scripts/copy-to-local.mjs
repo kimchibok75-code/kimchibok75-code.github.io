@@ -26,7 +26,7 @@ const users = remote(`SELECT id, nick FROM users WHERE nick IN (${NICKS.map(lit)
 console.log('가져올 계정:', users.map(u => `${u.nick}(${u.id})`).join(', '));
 const ids = users.map(u => u.id).join(', ');
 
-const lines = WIPE.map(t => `DELETE FROM ${t};`);
+const lines = WIPE.map(t => t === 'settings' ? "DELETE FROM settings WHERE k <> 'top_char';" : `DELETE FROM ${t};`);   // 2026-11-22 랭킹 1위 캐릭터(top_char, 한 번만 받아 둠)는 남김
 for (const p of PER_USER) {
   const [t, col] = p.split(':'), rows = remote(`SELECT * FROM ${t} WHERE ${col} IN (${ids})`);
   console.log(`  ${t}: ${rows.length}줄`); lines.push(...ins(t, rows));
@@ -37,3 +37,4 @@ const f = join(mkdtempSync(join(tmpdir(), 'cbt-')), 'copy.sql');
 writeFileSync(f, lines.join('\n'));
 execSync(`${W} --local --file "${f}"`, { stdio: "ignore" });
 console.log('\n끝! 이 컴퓨터의 테스트 데이터베이스에 넣었어요 (비밀번호는 진짜와 같음)');
+

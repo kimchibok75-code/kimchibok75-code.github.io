@@ -4,7 +4,7 @@
 // vfxCast(스킬 id, {x, y: 발, tx, ty: 목표, dir}) : 쓰는 순간 / vfxHit(스킬 id, {x, y: 손, tx, ty, i: 몇 번째 타격, px, py: 앞 목표}) : 맞는 순간
 const PHONE = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
 const MAXP = PHONE ? 240 : 520, MAXS = PHONE ? 50 : 110;
-const P = [], S = [], Q = [];   // P = 알갱이, S = 모양(고리·줄기·번개·마법진…), Q = 시간 예약
+const P = [], S = [], Q = [], DK = [];   // P = 알갱이, S = 모양(고리·줄기·번개·마법진…), Q = 시간 예약, DK = 어두운 연기 (더하기 말고 보통으로 그림)
 let last = 0, T0 = 0;
 const rnd = (a, b) => a + Math.random() * (b - a);
 const GL = new Map();
@@ -13,6 +13,13 @@ function glow(c) {   // 가운데가 하얗고 바깥으로 그 색 → 투명. 
   g = document.createElement('canvas'); g.width = g.height = 64; const x = g.getContext('2d'), r = x.createRadialGradient(32, 32, 0, 32, 32, 32);
   r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.22, c); r.addColorStop(.55, c + '55'); r.addColorStop(1, c + '00'); x.fillStyle = r; x.fillRect(0, 0, 64, 64); GL.set(c, g); return g;
 }
+const SF = new Map();
+function soft(c) {   // 가운데가 하얗지 않은 부드러운 점 (연기·안개용)
+  let g = SF.get(c); if (g) return g;
+  g = document.createElement('canvas'); g.width = g.height = 64; const x = g.getContext('2d'), r = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  r.addColorStop(0, c); r.addColorStop(.5, c + '88'); r.addColorStop(1, c + '00'); x.fillStyle = r; x.fillRect(0, 0, 64, 64); SF.set(c, g); return g;
+}
+const smoke = o => { if (DK.length < (PHONE ? 40 : 90)) DK.push({ t: 0, life: 1.4, vx: 0, vy: -30, g: 0, drag: 1.2, s: 18, c: '#3a302c', a: .45, ...o }); };
 const part = o => { if (P.length < MAXP) P.push({ t: 0, life: .6, vx: 0, vy: 0, g: 0, drag: 2.2, s: 6, c: '#ffffff', ...o }); };
 const shape = o => { if (S.length < MAXS) S.push({ t: 0, life: .5, ...o }); };
 const later = (t, f) => Q.push({ t, f });
@@ -203,14 +210,102 @@ function fairyDraw(g, dt) {
   for (let k = 0; k < 2; k++) { const b = r + k * Math.PI; g.globalAlpha = .9 * end; g.drawImage(glow('#fff2a8'), x + Math.cos(b) * 12 - 3, y + Math.sin(b) * 5 - 3, 6, 6); }
 }
 
+// ───── 2026-11-22 화산·설원 사냥터 효과 (몬스터 기믹 · 맵 사건 · 내 상태) ─────
+// vfxEnv(이름, {x, y, …}) : 월드 좌표. 단단한 그림(고드름·얼음 가시·용암 웅덩이)은 game.html이 그리고, 빛·알갱이·연기는 여기서
+const FIRE = ['#fff2b0', '#ffd25a', '#ff9a2a', '#ff5a1a', '#d8301a'], ICE = ['#ffffff', '#dff6ff', '#a8e4ff', '#6cc8ff'];
+const pick = a => a[Math.floor(Math.random() * a.length)];
+export function vfxEnv(kind, o) {
+  const { x, y } = o, r = o.r || 40;
+  switch (kind) {
+    case 'flame':   // 화염 숨결 (o.a 방향, o.L 길이, o.spr 퍼짐)
+      shape({ k: 'cone', x, y, a: o.a, L: o.L, spr: o.spr || .45, life: o.life || .55 }); flash(x, y, '#ffb43a', 50, .3);
+      break;
+    case 'emberUp':   // 땅에서 올라오는 불티 (예고)
+      part({ x: x + rnd(-r, r), y: y + rnd(-r, r) * .5, vx: rnd(-14, 14), vy: rnd(-90, -40), c: pick(FIRE.slice(1)), s: rnd(2.5, 4.5), life: rnd(.5, .9), drag: .6 });
+      break;
+    case 'frostUp':   // 바닥에서 피어오르는 냉기 (예고)
+      part({ x: x + rnd(-r, r), y: y + rnd(-r, r) * .5, vx: rnd(-10, 10), vy: rnd(-50, -20), c: pick(ICE), s: rnd(2, 3.5), life: rnd(.5, .9), drag: .8 });
+      break;
+    case 'lavaSplash':   // 용암 덩이가 떨어진 자리
+      flash(x, y - 6, '#ff8a2a', r * 1.6, .3); ring(x, y, '#ff7a2a', r * .3, r * 1.2, .4, 7);
+      for (let i = 0; i < 18; i++) { const a = rnd(Math.PI * 1.05, Math.PI * 1.95), v = rnd(120, 300); part({ x, y: y - 4, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 900, c: pick(FIRE), s: rnd(3, 6), life: rnd(.4, .7), drag: .8 }); }
+      for (let i = 0; i < 5; i++) smoke({ x: x + rnd(-r * .5, r * .5), y: y - rnd(0, 10), vx: rnd(-20, 20), vy: rnd(-70, -35), s: rnd(14, 22), life: rnd(1, 1.6) });
+      break;
+    case 'geyser': {   // 화산 분출: 빛 기둥 두 겹 + 솟구치는 용암 + 금 + 연기 + 늦게 떨어지는 불티
+      flash(x, y - 30, '#ffb43a', r * 2.6, .45); flash(x, y - 80, '#fff2b0', r * 1.4, .3);
+      pillar(x, y, r * 1.7, 260, '#ff6a1f', .75); pillar(x, y, r * .7, 300, '#fff2b0', .5);
+      ring(x, y, '#ff8a2a', r * .3, r * 1.8, .55, 10); ring(x, y, '#ffd25a', r * .2, r * 1.2, .4, 5);
+      crack(x, y, r * 1.5, '#ff7a2a', 9, 1.4);
+      for (let i = 0; i < 46; i++) { const a = -Math.PI / 2 + rnd(-.45, .45), v = rnd(260, 620); part({ x: x + rnd(-r * .3, r * .3), y: y - 10, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 1100, c: pick(FIRE), s: rnd(3.5, 7.5), life: rnd(.7, 1.15), drag: .5 }); }
+      for (let i = 0; i < 9; i++) smoke({ x: x + rnd(-r * .6, r * .6), y: y - rnd(10, 80), vx: rnd(-30, 30), vy: rnd(-110, -60), s: rnd(22, 34), life: rnd(1.4, 2.2), a: .5 });
+      later(.35, () => { for (let i = 0; i < 16; i++) part({ x: x + rnd(-r * 1.4, r * 1.4), y: y - rnd(140, 260), vx: rnd(-20, 20), vy: rnd(20, 80), g: 260, c: pick(FIRE.slice(2)), s: rnd(2, 4), life: rnd(.6, 1), drag: .4 }); });
+      break;
+    }
+    case 'pillarFire':   // 용암 기둥 하나 (대분화)
+      pillar(x, y, r * 1.6, 170, '#ff5a1a', .55); pillar(x, y, r * .6, 190, '#fff2b0', .35); flash(x, y - 20, '#ff9a2a', r * 1.8, .3); crack(x, y, r * 1.1, '#ff7a2a', 6, .9);
+      for (let i = 0; i < 14; i++) { const a = -Math.PI / 2 + rnd(-.5, .5), v = rnd(200, 420); part({ x, y: y - 6, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 1000, c: pick(FIRE), s: rnd(3, 6), life: rnd(.5, .8), drag: .6 }); }
+      smoke({ x, y: y - 30, vy: -60, s: 22, life: 1.4 });
+      break;
+    case 'slamFire':   // 보스가 땅을 내려침 (화산)
+      flash(x, y - 10, '#ff9a2a', r * 2, .4); ring(x, y, '#ff6a1f', r * .4, r * 2.4, .6, 12); ring(x, y, '#fff2b0', r * .3, r * 1.6, .45, 5); crack(x, y, r * 2.2, '#ff5a1a', 12, 1.3);
+      for (let i = 0; i < 12; i++) smoke({ x: x + rnd(-r, r), y: y - rnd(0, 20), vx: rnd(-80, 80), vy: rnd(-60, -20), s: rnd(20, 30), life: rnd(1.2, 1.8) });
+      break;
+    case 'burn':   // 화상: 몸에서 작은 불꽃이 올라감 (매 장면 조금씩)
+      part({ x: x + rnd(-11, 11), y: y - rnd(4, 34), vx: rnd(-12, 12), vy: rnd(-90, -50), c: pick(FIRE.slice(1)), s: rnd(3.5, 6), life: rnd(.3, .5), drag: 1, grow: true });
+      if (Math.random() < .2) smoke({ x: x + rnd(-8, 8), y: y - 40, vy: -40, s: 9, life: .9, a: .3 });
+      break;
+    case 'burnHit':   // 화상 틱
+      flash(x, y - 24, '#ff7a2a', 34, .22); for (let i = 0; i < 8; i++) part({ x: x + rnd(-10, 10), y: y - rnd(10, 30), vx: rnd(-60, 60), vy: rnd(-140, -60), c: pick(FIRE), s: rnd(3, 5), life: .4 });
+      break;
+    case 'tailTrail':
+      part({ x: x + rnd(-6, 6), y: y - rnd(4, 18), vx: rnd(-20, 20), vy: rnd(-60, -20), c: pick(FIRE.slice(1)), s: rnd(4, 7), life: rnd(.25, .4), grow: true });
+      break;
+    case 'frost':   // 얼음 맞음: 차가운 빛 + 눈송이 + 얼음 조각
+      flash(x, y - 20, '#9fe2ff', r * 1.5, .3); ring(x, y, '#7fd6ff', r * .3, r * 1.3, .42, 7, .55);
+      for (let i = 0; i < 16; i++) { const a = Math.random() * 6.283, v = rnd(90, 260); part({ x, y: y - 18, vx: Math.cos(a) * v, vy: Math.sin(a) * v * .7, c: pick(ICE), s: rnd(2.5, 5), life: rnd(.4, .75), drag: 2.4 }); }
+      for (let i = 0; i < (PHONE ? 4 : 8); i++) { const a = rnd(-Math.PI, 0), v = rnd(140, 300); shape({ k: 'shard', x, y: y - 20, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: rnd(0, 6), vr: rnd(-10, 10), w: rnd(5, 8), h: rnd(12, 20), c: '#9fe2ff', life: rnd(.45, .7) }); }
+      smoke({ x, y: y - 10, vy: -20, s: 26, life: 1, c: '#e8f6ff', a: .35 });
+      break;
+    case 'freeze':   // 얼어붙음: 큰 결정 폭발
+      flash(x, y - 24, '#dff6ff', 90, .4); ring(x, y - 4, '#a8e4ff', 10, 80, .5, 9); ring(x, y - 4, '#ffffff', 10, 55, .38, 4);
+      for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; shape({ k: 'shard', x: x + Math.cos(a) * 6, y: y - 24 + Math.sin(a) * 6, vx: Math.cos(a) * 220, vy: Math.sin(a) * 160 - 120, r: a, vr: rnd(-6, 6), w: 7, h: 18, c: '#bfeeff', life: .6 }); }
+      for (let i = 0; i < 4; i++) smoke({ x: x + rnd(-20, 20), y: y - rnd(0, 30), vy: -25, s: 24, life: 1.3, c: '#eef9ff', a: .4 });
+      break;
+    case 'shatter':   // 고드름·얼음 가시가 부서짐
+      flash(x, y - 8, '#bfeeff', r * 1.2, .25); ring(x, y, '#9fe2ff', r * .2, r, .35, 5);
+      for (let i = 0; i < (PHONE ? 5 : 9); i++) { const a = rnd(-Math.PI * .95, -Math.PI * .05), v = rnd(120, 280); shape({ k: 'shard', x, y: y - 6, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: rnd(0, 6), vr: rnd(-12, 12), w: rnd(4, 7), h: rnd(9, 16), c: '#a8e4ff', life: rnd(.4, .65) }); }
+      for (let i = 0; i < 10; i++) part({ x: x + rnd(-r * .4, r * .4), y: y - rnd(0, 14), vx: rnd(-60, 60), vy: rnd(-90, -20), c: pick(ICE), s: rnd(2, 4), life: rnd(.4, .8) });
+      smoke({ x, y: y - 6, vy: -15, s: 22, life: .9, c: '#eef9ff', a: .35 });
+      break;
+    case 'slamIce':   // 보스가 땅을 내려침 (설원)
+      flash(x, y - 10, '#bfeeff', r * 2, .4); ring(x, y, '#7fd6ff', r * .4, r * 2.4, .6, 12); ring(x, y, '#ffffff', r * .3, r * 1.5, .45, 5); crack(x, y, r * 2.2, '#8fe0ff', 12, 1.3);
+      for (let i = 0; i < 14; i++) smoke({ x: x + rnd(-r, r), y: y - rnd(0, 20), vx: rnd(-120, 120), vy: rnd(-50, -10), s: rnd(22, 34), life: rnd(1.2, 2), c: '#f2f9ff', a: .5 });
+      break;
+    case 'chill':   // 빙결: 몸 둘레 차가운 반짝임 (매 장면 조금씩)
+      part({ x: x + rnd(-14, 14), y: y - rnd(2, 38), vx: rnd(-8, 8), vy: rnd(-20, 10), c: pick(ICE), s: rnd(2, 3.5), life: rnd(.4, .7), drag: 2 });
+      break;
+    case 'snowPuff':   // 돌풍에 날리는 눈보라 덩이
+      smoke({ x, y, vx: Math.cos(o.a) * 260, vy: Math.sin(o.a) * 60 - 10, drag: .4, s: rnd(16, 28), life: rnd(.9, 1.4), c: '#f4faff', a: .35 });
+      break;
+  }
+}
 // ───── 그리기 (각 장면의 카메라 변환 안에서, 매 장면 한 번) ─────
-export function vfxClear() { P.length = 0; S.length = 0; Q.length = 0; FY.on = 0; FY.shots.length = 0; }
-export function vfxBusy() { return P.length + S.length + Q.length > 0; }
+export function vfxClear() { P.length = 0; S.length = 0; Q.length = 0; DK.length = 0; FY.on = 0; FY.shots.length = 0; }
+export function vfxBusy() { return P.length + S.length + Q.length + DK.length > 0; }
 export function vfxDraw(g) {
   const now = performance.now() / 1000; let dt = last ? now - last : 0; last = now; if (dt > .05) dt = .05; if (dt <= 0 && !T0) { T0 = 1; }
   fairyStep(dt);
-  if (!P.length && !S.length && !Q.length && !FY.on && !FY.shots.length) return;
+  if (!P.length && !S.length && !Q.length && !DK.length && !FY.on && !FY.shots.length) return;
   for (let k = Q.length - 1; k >= 0; k--) { const q = Q[k]; q.t -= dt; if (q.t <= 0) { Q.splice(k, 1); q.f(); } }
+  if (DK.length) {   // 연기: 커지며 옅어짐 (보통 그리기)
+    g.save();
+    for (let k = DK.length - 1; k >= 0; k--) {
+      const p = DK[k]; p.t += dt; if (p.t >= p.life) { DK.splice(k, 1); continue; }
+      const f = Math.exp(-p.drag * dt); p.vx *= f; p.vy *= f; p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+      const kk = p.t / p.life, r = p.s * (.6 + kk * 1.6); g.globalAlpha = p.a * Math.min(1, kk * 6) * (1 - kk); g.drawImage(soft(p.c), p.x - r, p.y - r, r * 2, r * 2);
+    }
+    g.restore();
+  }
   g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; g.lineJoin = 'round';
   for (let k = S.length - 1; k >= 0; k--) {
     const s = S[k]; s.t += dt; if (s.t >= s.life) { if (s.k === 'proj' && s.hit) s.hit(); S.splice(k, 1); continue; }
@@ -293,6 +388,17 @@ function drawShape(g, s, k, dt) {
     case 'reticle': {   // 조준선: 크게 나타나 목표로 조여 듦
       const r = s.r * (1.8 - Math.min(1, k / .3) * .8); g.save(); g.translate(s.x, s.y); g.rotate(k * 3); g.globalAlpha = fade; g.strokeStyle = s.c; g.lineWidth = 3;
       g.beginPath(); g.arc(0, 0, r, 0, 6.283); g.stroke(); g.beginPath(); for (let i = 0; i < 4; i++) { const t = i * Math.PI / 2; g.moveTo(Math.cos(t) * r * .55, Math.sin(t) * r * .55); g.lineTo(Math.cos(t) * r * 1.3, Math.sin(t) * r * 1.3); } g.stroke(); g.restore(); break;
+    }
+    case 'cone': {   // 불길 뿜기: 입에서 부채꼴로 불 알갱이를 계속 뿜음 (하얀 속불 → 노랑 → 주황 → 빨강)
+      const n = PHONE ? 3 : 6, on = k < .8;
+      if (on) for (let i = 0; i < n; i++) { const a = s.a + rnd(-s.spr, s.spr) * .9, v = s.L / .42 * rnd(.75, 1.05), hot = Math.random();
+        part({ x: s.x + rnd(-4, 4), y: s.y + rnd(-4, 4), vx: Math.cos(a) * v, vy: Math.sin(a) * v * .8, c: hot < .2 ? '#fff2b0' : hot < .55 ? '#ffb43a' : hot < .85 ? '#ff6a1f' : '#e0301a', s: rnd(6, 11), life: rnd(.32, .48), drag: 1.6, grow: hot > .5 });
+        if (Math.random() < .25) smoke({ x: s.x + Math.cos(a) * s.L * .7, y: s.y + Math.sin(a) * s.L * .55, vx: Math.cos(a) * 40, vy: -40, s: 14, life: 1, a: .3 }); }
+      g.globalAlpha = (on ? .55 : .55 * (1 - (k - .8) / .2)); g.drawImage(glow('#ff8a2a'), s.x - 30, s.y - 30, 60, 60); break;
+    }
+    case 'shard': {   // 얼음 조각 반짝임 (가늘고 긴 빛, 돌면서 날아감)
+      s.x += s.vx * dt; s.y += s.vy * dt; s.vy += 520 * dt; s.r += s.vr * dt; g.save(); g.translate(s.x, s.y); g.rotate(s.r); g.globalAlpha = fade;
+      g.drawImage(glow(s.c), -s.w * 1.2, -s.h * 1.2, s.w * 2.4, s.h * 2.4); g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(0, -s.h * .5); g.lineTo(s.w * .3, 0); g.lineTo(0, s.h * .5); g.lineTo(-s.w * .3, 0); g.fill(); g.restore(); break;
     }
     case 'emit': {   // 검기 길: 머리 자리에 빛 가루를 뿌림
       const d = s.sp * s.t, hx = s.x0 + Math.cos(s.a) * d, hy = s.y0 + Math.sin(s.a) * d;

@@ -326,7 +326,7 @@ print('dportal hole', hb, t.shape)
 # 13) 벤치 (2026-11-20 새 그림, 배경 투명)
 r = keep_rgba('벤치'); b = bbox(r[:, :, 3]); save('bench', r[b[1]:b[3], b[0]:b[2]], width=240)
 # 2026-11-20 사냥터 바닥 그림 (그대로, 크기만)
-for src, key in [('배경 들판', 'plain'), ('배경 깊은 숲', 'forest'), ('배경 황야', 'canyon'), ('배경 공장', 'factory'), ('배경 폐광', 'mine'), ('배경 늪지', 'swamp')]:
+for src, key in [('배경 들판', 'plain'), ('배경 깊은 숲', 'forest'), ('배경 황야', 'canyon'), ('배경 공장', 'factory'), ('배경 폐광', 'mine'), ('배경 늪지', 'swamp'), ('배경 화산', 'volcano'), ('배경 설원', 'snow')]:
     bg = Image.open(os.path.join(SRC, src + '.png')).convert('RGB')
     bg.resize((1536, round(1536 * bg.height / bg.width)), Image.LANCZOS).save(os.path.join(OUT, 'hbg-%s.webp' % key), 'WEBP', quality=85, method=6)
 r = keep_rgba('공사중'); b = bbox(r[:, :, 3]); save('soon-sign', r[b[1]:b[3], b[0]:b[2]], width=200)   # 2026-11-20 공사중 표지판 (준비 중 건물 앞)
@@ -335,7 +335,7 @@ r = keep_rgba('안내판'); b = bbox(r[:, :, 3]); save('sign', r[b[1]:b[3], b[0]
 # 14) 레이드 세트 이펙트 (2026-11-20): 검은 바탕 + 흰 그림, 정사각 판 그대로 (자르지 않음: 판 가운데 아래 고리 = 발 자리).
 #     밝기를 투명도로 (흰 그림만 남김) → 화면이 색을 물들여 캐릭터 뒤에 은은하게. 드래곤 = 붉게, 오우거 = 초록
 #     2026-11-21 스킨 세트 이펙트 추가: 낚시왕 · 농사왕 · 마법소녀 · 사냥왕 (파일 이름에 ' 세트'가 없음)
-for nm, key in [('드래곤 세트', 'fx-dragon'), ('오우거 세트', 'fx-ogre'), ('낚시왕', 'fx-fishking'), ('농사왕', 'fx-farmking'), ('마법소녀', 'fx-magic'), ('사냥왕', 'fx-huntking'), ('사이버', 'fx-cyber'), ('빙고왕', 'fx-bingom')]:
+for nm, key in [('드래곤 세트', 'fx-dragon'), ('오우거 세트', 'fx-ogre'), ('낚시왕', 'fx-fishking'), ('농사왕', 'fx-farmking'), ('마법소녀', 'fx-magic'), ('사냥왕', 'fx-huntking'), ('사이버', 'fx-cyber'), ('빙고왕', 'fx-bingom'), ('메이드복', 'fx-maid')]:
     g = np.asarray(Image.open(os.path.join(SRC, f'이펙트_{nm}.png')).convert('L')).astype(np.float32)
     al = np.clip((g - 30) * 255 / 200, 0, 255).astype(np.uint8)
     save(key, np.dstack([np.full_like(al, 255)] * 3 + [al]), width=512)

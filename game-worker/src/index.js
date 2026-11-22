@@ -1,10 +1,10 @@
 // 치복 타운 서버 (Cloudflare Worker + D1) — 1단계: 계정 · 로그인 · 저장 / 2단계: 사냥 · 상점 · 강화
 // 계산과 검사는 전부 서버가 함. 화면이 보낸 숫자는 믿지 않음.
-import { INCENSE, SAVER, saverLife, jobGuests, CAFE, cafeLv, cafeGain, GUIDE_Q, GUIDE_MARKS, guideQ, guideProg, guideInit, guideNext, npcExp as guideExp, TAG_COLORS, RODS, BAITS, KINGS, kingNext, kingNeed, kingGoal, kingReady, hasBadge, fkItem, OWNER_NICK, jobTips, nickChecks, pwChecks, allOk, newCharacter, derive, makeItem, FACES, BODIES, HAIRS, hairId, HAIR_COLORS, EYES, MW, MH, T, STATS, SLOTS, CLASSES, HATS, EYE_SKINS, SUITS, WSKINS, wskKey, POTS, FIELDS, ENH_COST, ENH_MAX, HUNT, spentPoints, itemName, enhRate, JOB, FISHING, rollFish, fishHit, isBigFish,
+import { cafeMul, INCENSE, SAVER, saverLife, jobGuests, CAFE, cafeLv, cafeGain, GUIDE_Q, GUIDE_MARKS, guideQ, guideProg, guideInit, guideNext, npcExp as guideExp, TAG_COLORS, RODS, BAITS, KINGS, kingNext, kingNeed, kingGoal, kingReady, hasBadge, fkItem, OWNER_NICK, jobTips, nickChecks, pwChecks, allOk, newCharacter, derive, makeItem, FACES, BODIES, HAIRS, hairId, HAIR_COLORS, EYES, MW, MH, T, STATS, SLOTS, CLASSES, HATS, EYE_SKINS, SUITS, WSKINS, wskKey, POTS, FIELDS, ENH_COST, ENH_MAX, HUNT, spentPoints, itemName, enhRate, JOB, FISHING, rollFish, fishHit, isBigFish,
   GACHA, GACHA_TEN, gachaInfo, rollGacha, itemPower, dismantle, GRADES, PRESETS, defaultPresets, totalPoints,
-  fixLife, cntAdd, checkTitles, titleOf, FISH_SHOP, FISH_BY, FISH_BAG, FISH_COIN_GOLD, FISH_PRICE_MAX, FG_KEYS, CROP_BY, HOES, FERTS, FARM, farmPlots, rollCrop, isBigCrop, FARM_COIN_GOLD, GATHER, WORK, workSettle, HOUSE, WISH, rollWish, wishGold, wishExp, START, LV_CAP, TITLES, rollOpts, STAGES,
+  fixLife, cntAdd, checkTitles, titleOf, FISH_SHOP, FISH_BY, FISH_BAG, FISH_COIN_GOLD, FISH_PRICE_MAX, FG_KEYS, CROP_BY, HOES, FERTS, FARM, farmPlots, rollCrop, isBigCrop, FARM_COIN_GOLD, GATHER, WORK, workSettle, HOUSE, WISH, rollWish, wishGold, wishExp, START, LV_CAP, TITLES, rollOpts, STAGES, maxSt,
   SKILLS, SK_RARE, SK_NEED, SK_MAX, skLv, SKILL_GACHA, skGachaInfo, rollSkill, skAllMax,
-  offlineLife, offlineHuntAway, PRESET_CD, dayKey, dailyState, checkDaily, eventNow, worldFx, VILLAGE, giveScore, liveGift, fxText, addExp, RAID, RAID_BOSS, raidReward, raidCrowd, raidDps, raidSet, autoSettle, lifeExp, RSK, rskCount, rskLv, HOUSE_TIERS, houseSettle, EVENT_SHOP, PULL_NS, gachaCostN, skCostN, NPC_MAX, npcBlk, npcList, npcState, npcProg, npcActive, npcGold, npcExp, fishWait, fishCasts, huntGoldN, huntExpN, workRate } from '../../assets/js/game-rules.js';
+  offlineLife, offlineHuntAway, PRESET_CD, presetSkipCost, dayKey, dailyState, checkDaily, eventNow, worldFx, VILLAGE, giveScore, liveGift, fxText, addExp, RAID, RAID_BOSS, raidReward, raidCrowd, raidDps, raidSet, autoSettle, lifeExp, RSK, rskCount, rskLv, HOUSE_TIERS, houseSettle, EVENT_SHOP, PULL_NS, gachaCostN, skCostN, NPC_MAX, npcBlk, npcList, npcState, npcProg, npcActive, npcGold, npcExp, fishWait, fishCasts, huntGoldN, huntExpN, workRate } from '../../assets/js/game-rules.js';
 import { isSolid, NODES, BACK, tileAt, WATER, waterIn, seaAt, shadowAt, FSHADOW } from '../../assets/js/game-map.js';
 import { canHouseD } from '../../assets/js/game-dong.js';
 import { scanBad } from './filter.js';
@@ -15,7 +15,7 @@ import { Chzzk } from './chzzk.js';
 export { Chzzk };
 import { Raid } from './raid.js';
 import { Quiz } from './quiz.js';
-import { bingoCoins } from '../../assets/js/game-rules.js';
+import { bingoCoins, GOLD_DG, gdgCap, gdgSweep, gdgTix } from '../../assets/js/game-rules.js';
 import { maintGet, maintSet, MAINT_MSG } from './maint.js';
 import { track, bumpReject, scan, snapAll, restore, groups, hash as gHash, devOf } from './guard.js';
 export { Raid };
@@ -307,7 +307,7 @@ function meOut(user, c) {
       str: c.str, dex: c.dex, int: c.int, luk: c.luk, points: c.points, hp: c.hp, equip: c.equip, bag: c.bag, hats: c.hats, pots: c.pots, potAt: c.potAt,
       cls: c.cls, enh: c.enh, gacha: c.gacha, preset: c.preset, life: lifeOut(c.life), presets: c.presets.map((p, i) => (i === c.preset ? { ...p, s: [c.str, c.dex, c.int, c.luk] } : p)),
       hunt: h ? { f: h.f, start: h.start, t: Math.round(h.t), boss: h.boss, kills: h.kills, exp: h.exp, gold: h.gold, drops: h.drops } : null,
-      job: c.jobAt ? { at: c.jobAt, left: Math.max(0, Math.ceil((c.jobAt + JOB.sec * 1000 - Date.now()) / 1000)), pay: JOB.pay(cafeLv(c)) } : null },
+      job: c.jobAt ? { at: c.jobAt, left: Math.max(0, Math.ceil((c.jobAt + JOB.sec * 1000 - Date.now()) / 1000)), pay: Math.round(JOB.pay(cafeLv(c)) * cafeMul(derive(c).fx)) } : null },
   };
 }
 async function loadMe(env, user) {
@@ -430,6 +430,8 @@ function dailyBonus(c, at) {
 const spend = (c, n) => { if (!Number.isFinite(n) || n < 0) fail(400, '잘못된 요청이에요'); if (c.gold < n) fail(400, '골드가 부족해요'); c.gold -= n; c._spent = (c._spent || 0) + n; };
 const own = (o, k) => typeof k === 'string' && Object.hasOwn(o, k);   // "__proto__" 같은 이름으로 속이는 것 막기
 const findBag = (c, id) => { const i = c.bag.findIndex(it => it.id === String(id)); if (i < 0) fail(400, '이미 고른 장비예요'); return i; };
+// 황금 던전 티켓: 날짜가 바뀌면 다시 3장. 다 썼으면 거절
+const gdgTicket = (c, at, need = true) => { const g = c.life.gdg = { ...(c.life.gdg || {}) }, t = gdgTix(g, at); g.n = t.n; g.day = t.day; delete g.used; if (need && g.n < 1) fail(400, `티켓이 없어요. 내일 0시(한국 시간)에 ${GOLD_DG.tickets}장이 생겨요`); return g; };
 const townOnly = c => { if (c.hunt) fail(400, '사냥 중에는 할 수 없어요. 마을로 돌아온 뒤에 해 주세요'); };
 const notWorking = c => { if (c.jobAt) fail(400, '카페 알바 중이에요. 알바를 끝내거나 그만둔 뒤에 해 주세요'); };
 
@@ -444,13 +446,26 @@ function kingClaim(c, kind, b) {
   c.hats.push(next);
   return { fk: next, log: [kind + '-king', next], chron: !kingNext(K, c.hats) ? [kind, `${K.n} 세트를 모두 모았어요!`] : null };
 }
+// 2026-11-22 화면 보호기 + '카페 알바만' 자동: 끝난 1분 알바를 손으로 할 때와 똑같이 정산하고(알바비·팁·손님·알바 경험치·알바 횟수),
+// 카페 문 앞까지 걸어가는 5초 뒤 다음 알바를 시작함. 신호가 끊긴 뒤(SAVER.gap 넘음)에는 새로 시작하지 않음
+function saverJobs(c, at, sv) {
+  const g = sv.got, stop = Math.min(at, sv.last + SAVER.gap * 1000);
+  for (let i = 0; i < 30 && c.jobAt && c.jobAt + JOB.sec * 1000 <= at; i++) {
+    const end = c.jobAt + JOB.sec * 1000, r = GAME['/api/job/finish'](c, {}, end);
+    g.job = (g.job || 0) + 1; g.gold = (g.gold || 0) + r.pay + r.tips; g.exp = (g.exp || 0) + (r.lexp || 0); g.guest = (g.guest || 0) + (r.cafe?.xp ? Math.round((r.cafe.xp - CAFE.xp(0)) / (CAFE.xp(1) - CAFE.xp(0))) : 0); if (r.cafe?.up) g.cafeUp = r.cafe.lv;
+    if (end + 5000 <= stop) c.jobAt = end + 5000;
+  }
+}
 const GAME = {
   '/api/seen'() {},
   // 화면 보호기 (2026-11-20): on 1 = 시작·4분마다 신호, on 0 = 돌아옴. 자동 생활이면 신호 사이 시간만큼 서버가 계산 (효율 100%, 최대 SAVER.gap초씩)
   '/api/saver'(c, b, at) {
     const L = c.life, k = ['hunt', 'life', 'idle'].includes(b.k) ? b.k : 'idle', sv = L.sv, live = svLive(c, at);
-    if (live && sv.k === 'life' && !c.hunt && !c.jobAt) { const g = saverLife(c, Math.min((at - sv.last) / 1000, SAVER.gap)); if (g) for (const x in g) sv.got[x] = (sv.got[x] || 0) + g[x]; }
-    if (b.on) { L.sv = live ? { ...sv, k, last: at } : { k, at, last: at, got: {} }; return { saver: { k, sec: Math.round((at - L.sv.at) / 1000), got: L.sv.got } }; }
+    if (live && sv.k === 'life' && sv.cafe && !c.hunt) saverJobs(c, at, sv);   // 2026-11-22 '카페 알바만' 자동: 1분 알바를 끝내고 다시 시작 (예전엔 화면이 멈춰 알바가 한 번도 안 늘었음)
+    else if (live && sv.k === 'life' && !c.hunt && !c.jobAt) { const g = saverLife(c, Math.min((at - sv.last) / 1000, SAVER.gap)); if (g) for (const x in g) sv.got[x] = (sv.got[x] || 0) + g[x]; }
+    if (b.on) { L.sv = live ? { ...sv, k, last: at, cafe: b.au === 'cafe' ? 1 : 0 } : { k, at, last: at, got: {}, cafe: b.au === 'cafe' ? 1 : 0 };
+      if (L.sv.cafe && k === 'life' && !c.hunt && !c.jobAt) c.jobAt = at;   // 알바를 안 하던 중이면 바로 시작
+      return { saver: { k, sec: Math.round((at - L.sv.at) / 1000), got: L.sv.got } }; }
     delete L.sv; return { saver: live ? { k: sv.k, sec: Math.round((at - sv.at) / 1000), got: sv.got || {} } : null };
   },   // 화면이 켜져 있다는 신호 (자리 비움 계산용)
   // 사냥
@@ -559,7 +574,7 @@ const GAME = {
     const i = Number(b.i); if (!Number.isInteger(i) || i < 0 || i >= PRESETS) fail(400, '없는 프리셋이에요');
     if (i === c.preset) return;
     const left = (c.life.pAt || 0) + PRESET_CD - Date.now();   // 2026-11-20 10분에 한 번
-    if (left > 0) fail(400, `프리셋은 10분에 한 번 바꿀 수 있어요 (${Math.ceil(left / 60e3)}분 뒤)`);
+    if (left > 0) { if (!b.pay) fail(400, `프리셋은 10분에 한 번 바꿀 수 있어요 (${Math.ceil(left / 60e3)}분 뒤)`); spend(c, presetSkipCost(c.lv)); }   // 2026-11-22 골드를 내면 바로
     c.life.pAt = Date.now();
     c.presets[c.preset].s = [c.str, c.dex, c.int, c.luk];
     [c.str, c.dex, c.int, c.luk] = c.presets[i].s; c.preset = i;
@@ -631,6 +646,7 @@ const GAME = {
     if (c.life.raidGot === start) fail(400, '이미 보상을 받았어요');
     const res = await raidDO(env).fetch(`https://raid/result?start=${start}&uid=${user.id}`), j = await res.json();
     if (!res.ok) fail(res.status, j.error || '보상을 받지 못했어요');
+    if (j.fail) { c.life.raidGot = start; return { raid: { fail: 1, boss: j.boss, n: j.n, dmg: j.dmg, rank: j.rank }, log: ['raid-fail', j.boss] }; }   // 2026-11-22 5분 안에 못 잡음 / 강제 종료 → 보상 없음
     const D = derive(c), RW = raidReward(c.lv), m = (j.dead ? RAID.deadMul : 1) * (.85 + .3 * Math.min(1, j.share * j.n)) * raidCrowd(j.n10 ?? j.n) * (j.n === 1 ? RAID.solo : 1);   // 2026-11-21 혼자 잡으면 조금 적게 (RAID.solo)
     let gold = Math.round(RW.gold * m * (1 + D.goldB / 100)); const exp = Math.round(RW.exp * m * (1 + D.expB / 100));
     let skin = null, skinLv = 0, skinN = 0; const skins = [];
@@ -671,6 +687,27 @@ const GAME = {
     return { log: ['skin', h.id] };
   },
   // 🎁 이벤트 상점 (2026-11-21): 빙고 코인으로 스킨 하나씩 (EVENT_SHOP)
+  // 2026-11-22 v2: 입장하면 티켓 1장 + 시작 시각·초당 피해를 기억 (life.gdg.cur). 화면에서 진짜로 싸운 뒤 /api/gdg/end 로 처치 수를 보냄
+  '/api/gdg/run'(c, b, at) {
+    townOnly(c); if (c.jobAt) fail(400, '카페 알바 중에는 들어갈 수 없어요');
+    const g = gdgTicket(c, at), D = derive(c);
+    g.n--; g.runs = (g.runs || 0) + 1; g.cur = { at, dps: Math.round(raidDps(D) * 100) / 100 }; c.life.cnt.gdg = (c.life.cnt.gdg || 0) + 1;
+    return { gdg: { start: at, hp0: D.maxHp, left: g.n }, log: ['gdg', '입장'] };
+  },
+  // 끝: 처치 수는 gdgCap으로 정리 (앞 스테이지를 다 잡아야 다음 · 초당 피해로 낼 수 있는 만큼까지). 10분이 지난 입장은 무효
+  '/api/gdg/end'(c, b, at) {
+    const g = c.life.gdg = { ...(c.life.gdg || {}) }, cur = g.cur; if (!cur || at - cur.at > 600e3) { delete g.cur; fail(400, '진행 중인 황금 던전이 없어요'); }
+    const r = gdgCap(Array.isArray(b.kills) ? b.kills.slice(0, 60) : [], cur.dps, (at - cur.at) / 1000 - 1);   // 시작 안내(1.6초)를 조금 빼고 셈
+    const pu = b.pots && typeof b.pots === 'object' ? b.pots : {}; for (const k of Object.keys(POTS)) { const n = Math.max(0, Math.min(c.pots?.[k] || 0, Math.floor(+pu[k] || 0), 200)); if (n) c.pots[k] -= n; }   // 던전에서 마신 물약
+    delete g.cur; g.best = Math.max(g.best || 0, r.best); g.top = Math.max(g.top || 0, r.gold); c.gold += r.gold;
+    return { gdg: { ...r, died: !!b.died, left: gdgTix(g, at).n, bestNow: g.best }, log: ['gdg', `${r.best}단계 +${r.gold}`] };
+  },
+  '/api/gdg/sweep'(c, b, at) {
+    townOnly(c);
+    const g = gdgTicket(c, at); if (!g.best) fail(400, '아직 다 물리친 스테이지가 없어요. 먼저 한 번 도전해 주세요');
+    const gold = gdgSweep(g.best); g.n--; c.gold += gold;
+    return { gdgSweep: { gold, best: g.best, left: g.n }, log: ['gdg-sweep', `${g.best}단계 +${gold}`] };
+  },
   '/api/event/buy'(c, b, at) {
     const S = EVENT_SHOP.bingo, k = String(b.k || ''), it = S.items.find(x => x.k === k);
     if (it) {   // 쓰는 물건: 사면 바로 효과
@@ -695,7 +732,7 @@ const GAME = {
     if (!c.jobAt) fail(400, '알바 중이 아니에요');
     const left = Math.ceil((c.jobAt + JOB.sec * 1000 - at) / 1000);
     if (left > 0) fail(400, `아직 ${left}초 남았어요`);
-    const cl = cafeLv(c), tips = jobTips(c.jobAt, cl), pay = JOB.pay(cl), gl = jobGuests(c.jobAt, cl), guests = gl.length; c.gold += pay + tips; c.jobAt = 0; cntAdd(c, 'job');
+    const cl = cafeLv(c), cm = cafeMul(derive(c).fx), tips = Math.round(jobTips(c.jobAt, cl) * cm), pay = Math.round(JOB.pay(cl) * cm), gl = jobGuests(c.jobAt, cl), guests = gl.length; c.gold += pay + tips; c.jobAt = 0; cntAdd(c, 'job');
     cntAdd(c, 'guest', guests); cntAdd(c, 'vip', gl.filter(g => g.vip).length);   // 2026-11-22 알바왕 세트 목표
     const lexp = lifeExp(c, 'job'); addExp(c, lexp);
     const cx = CAFE.xp(guests), up = cafeGain(c, cx);   // 알바 경험치 (2026-11-20)
@@ -703,7 +740,7 @@ const GAME = {
     return { pay, tips, lexp, cafe: { xp: cx, up, lv: cafeLv(c) }, log: ['job', String(pay + tips)] };
   },
   // 그만두면 알바비는 없고, 그때까지 온 손님 팁만 받음
-  '/api/job/quit'(c, b, at) { const cl = cafeLv(c), tips = c.jobAt ? jobTips(c.jobAt, cl, at) : 0, n = c.jobAt ? jobGuests(c.jobAt, cl).filter(g => c.jobAt + g.t <= at).length : 0; c.gold += tips; c.jobAt = 0; const cx = n * 3, up = cx ? cafeGain(c, cx) : 0; if (n) cntAdd(c, 'guest', n); (c.life.cnt ||= {}).cafeLv = Math.max(c.life.cnt.cafeLv || 0, cafeLv(c)); return { tips, cafe: { xp: cx, up, lv: cafeLv(c) } }; },   // 그만두면 손님 경험치만
+  '/api/job/quit'(c, b, at) { const cl = cafeLv(c), tips = c.jobAt ? Math.round(jobTips(c.jobAt, cl, at) * cafeMul(derive(c).fx)) : 0, n = c.jobAt ? jobGuests(c.jobAt, cl).filter(g => c.jobAt + g.t <= at).length : 0; c.gold += tips; c.jobAt = 0; const cx = n * 3, up = cx ? cafeGain(c, cx) : 0; if (n) cntAdd(c, 'guest', n); (c.life.cnt ||= {}).cafeLv = Math.max(c.life.cnt.cafeLv || 0, cafeLv(c)); return { tips, cafe: { xp: cx, up, lv: cafeLv(c) } }; },   // 그만두면 손님 경험치만
   // 손 낚시: 물을 누르면 바로. 서버가 결과를 정하고, 화면은 wait(ms) 뒤에 입질 → 결과를 보여 줌
   // 손 낚시 (2026-11-19 나눔): 던지기(hand) → 입질 시간(wait) 뒤 당기기(reel). 자리를 떠나면 화면이 cancel → 아무것도 안 낚임
   '/api/fish/hand'(c, b, at, out, env, user) { return fishCast(c, b, at, env, user); },
@@ -819,6 +856,7 @@ const GAME = {
   // ───── 🌱 텃밭 (2026-11-20 개편): 수수께끼 씨앗 심기 · 수확(작물 가방으로) · 팔기 · 호미/비료 · 농사왕 ─────
   // 심는 순간 작물·무게·값·다 자라는 시각을 정해서 저장 (그 뒤 장비를 바꿔도 안 바뀜). 화면에는 수확 전까지 작물을 안 알려 줌(meOut)
   '/api/farm/plant'(c, b, at) {   // i = 칸 번호 · all = 빈 칸 모두
+    notWorking(c);   // 2026-11-22 알바 중에는 텃밭 일 안 됨
     const f = c.life.farm, n = farmPlots(f.hoe);
     let idx;
     if (b.all) { idx = []; for (let i = 0; i < n; i++) if (!f.plots[i]) idx.push(i); if (!idx.length) fail(400, '빈 밭이 없어요'); }
@@ -830,6 +868,7 @@ const GAME = {
     return { planted: idx.length, log: ['plant', `${idx.length}칸`] };
   },
   '/api/farm/harvest'(c, b, at, out, env, user) {   // i = 칸 번호 · all = 다 자란 칸 모두
+    notWorking(c);   // 2026-11-22 알바 중에는 텃밭 일 안 됨
     const f = c.life.farm, mul = 1 + (derive(c).fx.farmP || 0) / 100, cn = c.life.cnt, best = c.life.cbest ||= {}, got = []; let full = 0;
     const idx = b.all ? f.plots.map((_, i) => i) : [Number(b.i)];
     for (const i of idx) {
@@ -1290,8 +1329,8 @@ async function suggestDel(req, env, user) {
   await env.DB.prepare('DELETE FROM suggestions WHERE id = ?').bind(id).run();
   return suggestList(env, user);
 }
-// ───── 공략 게시판 (2026-11-22): 직업별 탭(전사·궁수·법사). 하루 1건(한국 날짜), 제목 40자 · 본문 2000자. 고치기는 내 글만, 지우기는 내 글 + 관리자 ─────
-const TIP = { cls: ['sword', 'bow', 'staff'], title: 40, body: 2000, min: 10, perPage: 100 };
+// ───── 공략 게시판 (2026-11-22): 직업별 탭(전사·궁수·법사). 하루 3건(한국 날짜), 제목 40자 · 본문 2000자. 고치기는 내 글만, 지우기는 내 글 + 관리자 ─────
+const TIP = { cls: ['sword', 'bow', 'staff'], title: 40, body: 2000, min: 10, perPage: 100, day: 3 };   // 2026-11-22 하루 1 → 3건
 const kDay = t => Math.floor((t + 9 * 3600e3) / DAY);   // 한국 날짜 번호
 function tipClean(b) {
   if (!TIP.cls.includes(b.cls)) fail(400, '올릴 직업을 골라 주세요');
@@ -1304,8 +1343,9 @@ function tipClean(b) {
   return { cls: b.cls, title: r1.text, body: r2.text };
 }
 async function tipsCanWrite(env, user) {
-  const last = await env.DB.prepare('SELECT at FROM tips WHERE user_id = ? ORDER BY at DESC LIMIT 1').bind(user.id).first();
-  return !last || kDay(last.at) < kDay(now());
+  const d0 = kDay(now()) * DAY - 9 * 3600e3;   // 오늘(한국 날짜) 0시. 지운 글도 셈
+  const r = await env.DB.prepare('SELECT COUNT(*) n FROM tips WHERE user_id = ? AND at >= ?').bind(user.id, d0).first();
+  return (r?.n || 0) < TIP.day;
 }
 async function tipsList(env, user, cls) {
   if (!TIP.cls.includes(cls)) fail(400, '없는 탭이에요');
@@ -1320,7 +1360,7 @@ async function tipsRead(env, user, id) {
 }
 async function tipsWrite(req, env, user) {
   const v = tipClean(await readBody(req));
-  if (!await tipsCanWrite(env, user)) fail(429, '공략 글은 하루에 1건만 쓸 수 있어요. 내일 다시 써 주세요');
+  if (!await tipsCanWrite(env, user)) fail(429, '공략 글은 하루에 3건까지 쓸 수 있어요. 내일 다시 써 주세요');
   const r = await env.DB.prepare('INSERT INTO tips (user_id, cls, title, body, at) VALUES (?, ?, ?, ?, ?) RETURNING id').bind(user.id, v.cls, v.title, v.body, now()).first();
   await log(env, user.id, 'tip', `${v.cls} ${v.title}`);
   return json({ ok: true, id: r.id, cls: v.cls });
@@ -1359,8 +1399,8 @@ function cheat(c, k, b, at, env, user) {
   const n = Math.max(-CHEAT_MAX, Math.min(CHEAT_MAX, Math.round(Number(b.n) || 0))), L = c.life, add = (o, key) => { o[key] = Math.max(0, (o[key] || 0) + n); };
   if (k === 'gold') { c._noEarn = true; c.gold = Math.max(0, c.gold + n); return { msg: `골드 ${n >= 0 ? '+' : ''}${n.toLocaleString()}` }; }
   if (k === 'exp') { c.exp = Math.max(0, c.exp + n); return { msg: `경험치 +${n.toLocaleString()}` }; }
-  if (k === 'lv') {
-    const lv = Math.max(1, Math.min(LV_CAP, n || 1)); c.lv = lv; c.exp = 0;
+  if (k === 'lv' || k === 'lvup') {   // lvup = 지금 레벨에서 n만큼 올림 (2026-11-22 +1업)
+    const lv = Math.max(1, Math.min(LV_CAP, k === 'lvup' ? c.lv + Math.max(1, n) : n || 1)); c.lv = lv; c.exp = 0;
     if (totalPoints(lv) < spentPoints(c)) { c.str = c.dex = c.int = c.luk = 5; c.presets = c.presets.map(p => ({ ...p, s: [5, 5, 5, 5] })); }
     c.points = totalPoints(lv) - spentPoints(c); c.hp = derive(c).maxHp; return { msg: `${lv}레벨로 바꿨어요` };
   }
@@ -1377,8 +1417,8 @@ function cheat(c, k, b, at, env, user) {
   }
   if (k === 'gear') {   // 모든 칸에 최고 단계·최고 등급 + 최고 강화
     const g = Object.keys(GRADES).at(-1);
-    for (const slot of Object.keys(SLOTS)) { c.equip[slot] = makeItem(slot, STAGES, g, null, rollOpts(slot, STAGES, g)); c.enh[slot] = ENH_MAX; }
-    c.bag = []; c.hp = derive(c).maxHp; return { msg: `모든 칸에 ${STAGES}단계 ${GRADES[g].n} + 강화 ${ENH_MAX}` };
+    for (const slot of Object.keys(SLOTS)) { const st = maxSt(slot); c.equip[slot] = makeItem(slot, st, g, null, rollOpts(slot, st, g)); c.enh[slot] = ENH_MAX; }
+    c.bag = []; c.hp = derive(c).maxHp; return { msg: `모든 칸에 최고 단계(${STAGES}) ${GRADES[g].n} + 강화 ${ENH_MAX}` };
   }
   if (k === 'farm') { for (const p of L.farm.plots) if (p) p.r = at; return { msg: '텃밭 다 자람' }; }
   if (k === 'fishmax') { L.fish.rod = RODS.length - 1; L.fish.bait = BAITS.length - 1; return { msg: '낚싯대 · 미끼 최고 단계' }; }   // 2026-11-20
@@ -1388,6 +1428,13 @@ function cheat(c, k, b, at, env, user) {
   if (k === 'work') {
     for (const [w, W] of Object.entries(WORK)) { const x = L.work[w]; if (!x.n) x.n = 1; x.acc = workRate(w, x.n) * W.cap; x.at = at; }
     return { msg: '벌목소·채석장 창고 가득' };
+  }
+  if (k === 'gdg') {   // 2026-11-22 황금 던전 티켓 초기화 (가득 채움)
+    L.gdg = { ...(L.gdg || {}), n: GOLD_DG.tixMax, day: Math.floor((at + 9 * 3600e3) / 864e5) }; delete L.gdg.used; delete L.gdg.cur; return { msg: '황금 던전 티켓 10장' };
+  }
+  if (k === 'boss') {   // 2026-11-22 사냥터 보스 바로 소환 (보스 타이머를 지금으로)
+    if (!c.hunt) return { msg: '사냥터에서만 쓸 수 있어요' };
+    c.hunt.boss = c.hunt.t; return { msg: '보스를 바로 불렀어요' };
   }
   if (k === 'cool') {   // 분수·채집·나무·바위·낚시 기다리는 시간 없애기
     L.wishAt = 0; L.gatherAt = 0; L.nodes = {}; for (const p of L.farm.plots) if (p) p.r = at; if (c.jobAt) c.jobAt = 1;
@@ -1440,6 +1487,7 @@ async function admCounts(env) {
 }
 async function admin(p, m, req, env, user, url) {
   if (!user.is_admin) fail(403, '관리자만 쓸 수 있어요');
+  const isDev = user.nick === TEST_NICK || /^(localhost|127\.0\.0\.1)$/.test(url.hostname);   // 2026-11-22 테스트 계정, 또는 테스트 서버(이 컴퓨터)
   const DB = env.DB, t = now(), q = k => url.searchParams.get(k) || '';
   const body = m === 'POST' ? await readBody(req) : {}, id = Number(body.id);
   const userOf = async uid => { const u = await DB.prepare('SELECT id, nick FROM users WHERE id = ?').bind(uid).first(); if (!u) fail(404, '없는 사람이에요'); return u; };
@@ -1469,8 +1517,40 @@ async function admin(p, m, req, env, user, url) {
     await toRooms(env, { act: 'raid', start: j.start }); await done('raid', String(j.start));
     return json({ ok: true, start: j.start });
   }
+  if (m === 'POST' && p === '/api/admin/raid-end') {   // 2026-11-22 레이드 강제 종료 (테스트 계정만, 실패 처리 → 보상 없음)
+    if (!isDev) fail(403, '테스트 계정에서만 쓸 수 있어요');
+    const res = await raidDO(env).fetch('https://raid/end', { method: 'POST' }), j = await res.json(); if (!res.ok) fail(400, j.error);
+    await done('raid-end', j.boss || '');
+    return json({ ok: true });
+  }
+  // 2026-11-22 테스트 서버(이 컴퓨터)에서만: 진짜 서버 랭킹 1위 캐릭터로 플레이 (scripts/copy-top.mjs가 settings의 top_char에 넣어 둠) · 내 캐릭터로 돌아가기
+  if (m === 'POST' && (p === '/api/admin/play-top' || p === '/api/admin/play-back')) {
+    if (!/^(localhost|127.0.0.1)$/.test(url.hostname)) fail(403, '테스트 서버에서만 쓸 수 있어요');
+    const cols = (await DB.prepare("SELECT name FROM pragma_table_info('characters')").all()).results.map(r => r.name).filter(c => c !== 'user_id' && c !== 'ver');
+    const mine = await DB.prepare('SELECT * FROM characters WHERE user_id = ?').bind(user.id).first(); if (!mine) fail(400, '캐릭터가 없어요');
+    const getS = async k => { const r = await DB.prepare('SELECT v FROM settings WHERE k = ?').bind(k).first(); return r ? JSON.parse(r.v) : null; };
+    let src, msg;
+    if (p === '/api/admin/play-top') {
+      src = await getS('top_char'); if (!src) fail(400, '랭킹 1위 데이터가 없어요. game-worker 폴더에서 node scripts/copy-top.mjs 를 먼저 실행해 주세요');
+      if (!(await getS('my_char_' + user.id))) await DB.prepare('INSERT INTO settings (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v').bind('my_char_' + user.id, JSON.stringify(mine)).run();   // 처음 한 번만 내 캐릭터를 기억
+      src = { ...src, hunt: null };   // 사냥 중이던 기록이면 마을에서 시작
+      msg = `랭킹 1위 ${src.top_nick} (Lv.${src.lv}) 캐릭터로 바꿨어요`;
+    } else {
+      src = await getS('my_char_' + user.id); if (!src) fail(400, '돌아갈 내 캐릭터 기록이 없어요');
+      await DB.prepare('DELETE FROM settings WHERE k = ?').bind('my_char_' + user.id).run(); msg = '원래 내 캐릭터로 돌아왔어요';
+    }
+    const use = cols.filter(c => c in src);
+    await DB.prepare(`UPDATE characters SET ${use.map(c => c + ' = ?').join(', ')}, ver = ver + 1 WHERE user_id = ?`).bind(...use.map(c => src[c]), user.id).run();
+    await done(p.endsWith('top') ? 'play-top' : 'play-back', src.top_nick || ''); return json({ ok: true, msg });
+  }
+  if (m === 'POST' && p === '/api/admin/raid-now') {   // 2026-11-22 레이드 모집 건너뛰기 (테스트 계정만)
+    if (!isDev) fail(403, '테스트 계정에서만 쓸 수 있어요');
+    const res = await raidDO(env).fetch('https://raid/now', { method: 'POST', body: JSON.stringify({ uid: user.id }) }), j = await res.json(); if (!res.ok) fail(400, j.error);
+    await done('raid-now', String(j.start));
+    return json({ ok: true, start: j.start });
+  }
   if (m === 'POST' && p === '/api/admin/cheat') {
-    if (user.nick !== TEST_NICK) fail(403, '치트는 테스트 계정에서만 쓸 수 있어요 (관리자 화면 → 테스트 계정으로 전환)');   // 2026-11-20 김치복은 플레이어 캐릭터
+    if (!isDev) fail(403, '치트는 테스트 계정에서만 쓸 수 있어요 (관리자 화면 → 테스트 계정으로 전환)');   // 2026-11-20 김치복은 플레이어 캐릭터
     const k = String(body.k || ''); await done('cheat', `${k} ${body.n ?? ''}`.trim());
     return play(env, user, (c, at) => cheat(c, k, body, at, env, user));
   }

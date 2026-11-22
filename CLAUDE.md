@@ -226,6 +226,10 @@
   - 현재 관리자: **김치복** 계정(id 13). 닉네임은 정확히 '김치복'만 가입 가능(`OWNER_NICK`), 비슷한 이름은 막힘
   - **🧪 치트 탭** (2026-11-16): 관리자 화면 → 치트. 내 캐릭터만 바뀜, `activity`에 `admin-cheat`로 기록. 서버 `/api/admin/cheat {k, n}` (`index.js`의 `cheat`)
     - k: `god`(켜고 끄기: `life.god` → `derive`가 공격력 10배, `biteDmg`가 0) · `gold` · `exp` · `lv`(능력치 다시 계산) · `wood` · `stone` · `fishCoin` · `farmCoin` · `pots` · `titles` · `skins` · `gear`(6칸 최고 단계·등급 + 강화 최대) · `farm` · `work` · `cool`
+  - 사냥 현황판 '👑 보스까지' 오른쪽 '⚡ 바로 소환' (2026-11-22, 테스트 계정만 보임 `#hbBossNow`): 치트 k `boss` = 서버 `c.hunt.boss = c.hunt.t` → 화면 `bossAppear` + 정산
+  - 레이드 창 '🚪 나가기' 왼쪽 '⚡ 바로 시작' (2026-11-22, 테스트 계정 + 모집 중에만 `#raidNow`): 서버 `/api/admin/raid-now` → raid.js `/now`가 시작 시각을 3초 뒤로 앞당김(`r.orig` = 원래 시작, 정각 레이드면 `open()`이 모집 끝으로 봄) → 알림의 `start`로 모두의 화면이 `raidStart`로 맞춤
+  - raid.js `wake`: 서버가 꺼졌다 켜지거나 wrangler dev가 다시 불러오면 1초 타이머(알람)가 사라져 레이드가 0%에서 안 끝났음 → 요청·웹소켓이 올 때 알람이 없거나 3초 넘게 지났으면 다시 걺
+  - 치트 '⬆️ +1업' · '⏫ +10업' (2026-11-22, k `lvup`: 지금 레벨에서 n만큼)
   - 관리자 지정: `game-worker` 폴더에서 `npx --yes wrangler@4 d1 execute kimchibok-game --remote --command "UPDATE users SET is_admin = 1 WHERE nick = '닉네임'"`
 - 표 추가: `migrations/0005_social.sql` (users.mute_until, chat_log, warnings, blocks, reports)
 - 시험 방법: node 스크립트로 두 번째 사람을 만들어 `new WebSocket(url, { headers: { origin } })`로 접속 (node 22 이상)
@@ -339,7 +343,7 @@
 ### 스킨 · 레이드 · 자동 생활 · 집 단계 — 2026-11-16 배포
 - **스킨 추가**: 의상 `SUITS` 6종(가진 것 `suit:id`, 입은 것 `c.suit`) + 무기 스킨 `WSKINS` 무기마다 6종(`wsk:종류:id`, 낀 것 `c.wsk`). DB `migrations/0011_skins.sql`. 그림 `suitParts`, `wskParts`
   - 레이드 전용(`raid: 'rdragon'`)은 가게에서 못 삼. `raidSet(set)` = 한 세트 6부위(모자·눈·의상·검·활·지팡이)
-- **매시 정각 레이드** (레드 드래곤): Durable Object `Raid` (`game-worker/src/raid.js`, 인스턴스 하나 'main', wrangler 마이그레이션 v3)
+- **매시 정각 레이드** (레드 드래곤 — 2026-11-22부터 30분마다 보스 셋 중 무작위, 아래 '서리 해골 군주'): Durable Object `Raid` (`game-worker/src/raid.js`, 인스턴스 하나 'main', wrangler 마이그레이션 v3)
   - 정각부터 30초 모집 → 최대 150초 전투. 보스 체력 = 참가자 공격력 합 × 100초라서 늘 잡힘. 숫자는 game-rules.js `RAID, RAID_BOSS, raidPattern, raidReward`
   - 전용 스킨 확률 `RAID.drop`·`dropDead` = 2/3 (3번에 2번, 쓰러져도 같음)
   - **스킬도 자동**: `raidSkillTick`·`raidSkill`(사냥터 `castSkill`과 같은 규칙, 회복은 체력 70% 아래일 때만), 보호막 `raidBlock`, 표시 `raidAura`, 레이드 창의 `#raidSk`(=`renderHbSk(D, el, cd)`)
@@ -583,7 +587,7 @@
   - 가입 화면 정리: 규칙은 작은 꼬리표(`.rules.chips`), 비밀번호 보기 눈 버튼(`.eye`), '한 번 더'는 같아요/달라요 표시, 비밀번호 안심 안내는 접기(`details#pwSafe`), 다 채우기 전엔 가입 버튼 흐리게(`.wait`)
 
 ### 오우거 레이드 (30분마다) — 2026-11-18
-- 레이드가 **30분마다**: 정각 = 레드 드래곤, 30분 = 👹 오우거 (`RAID.every` 1800초, `raidBossOf(start)`, `RAID_BOSS[id]` = {n, obj, i, set, at}). 관리자가 연 레이드는 `{boss}`로 고른 보스
+- 레이드가 **30분마다**: ~~정각 = 레드 드래곤, 30분 = 👹 오우거~~ → 2026-11-22부터 세 보스 중 무작위 (아래 '서리 해골 군주') (`RAID.every` 1800초, `raidBossOf(start)`, `RAID_BOSS[id]` = {n, obj, i, set, at}). 관리자가 연 레이드는 `{boss}`로 고른 보스
   - 서버 raid.js가 레이드마다 `boss`를 저장, `/state`는 `boss`(모집 중)·`rboss`(진행 중), `/api/raid/join`·`claim`도 `boss`를 줌. 보상 스킨은 그 보스 세트에서
 - 오우거 공격 (`raidPattern(start, 'ogre')`): 💥 내려찍기 slam(큰 원 1~2개) · 🪨 바위 던지기 rock(작은 원 3~5개, 손에서 포물선으로 날아옴) · 몽둥이 휘두르기 swing(앞쪽 부채꼴 `OGRE_SWING`) · 포효. 피해 `RAID_HIT`
 - 그림: `내 디자인/오우거_다리·몸통·오른팔·왼팔·머리.png` + `배경_오우거.png` → town-art.py 9번 → `og-leg/body/rarm/larm/head.webp`(절반 크기), `ogre-bg.webp`, meta `ogre`(판 좌표). game.html `drawOgre` (`OPART`, 오른팔은 어깨 `OSHOULDER` 기준으로 공격 예고 동안 치켜들고 칠 때 내려침, 예고 중 눈이 붉게). 배경 화로 불빛·불티는 `ogreAmbient`
@@ -982,13 +986,87 @@
   - 화면 `tipsSheet` (상태 `TIPB` — `TP`는 이미 다른 데서 씀): 탭 ✍️ 글쓰기 · ⚔️ 전사 · 🏹 궁수 · 🔮 법사 (처음엔 내 직업 탭). 글쓰기는 직업 버튼 3개로 올릴 곳을 고름. 목록 줄을 누르면 글 보기 → 고치기·지우기
   - 진짜 서버에 올릴 때 `d1 migrations apply kimchibok-game --remote` 먼저
 
-- **🎀 알바왕 세트** (id `maid`, `fk: 1`, 효과에 경험치 없음 — 사용자 결정, 부위마다 1~2%만): 카페 창 탭 ☕ 카페 / 🎀 알바왕 (`CF_TABS`, `KINGS.cafe`, 서버 `/api/cafe/king`). 목표: 알바 30번 · 알바 레벨 10 · 손님 200 · VIP 15 · 알바 300번 · 알바 레벨 20(지팡이, 2026-11-22 30 → 20). 알바를 끝내거나 그만둘 때 `cnt.guest` · `cnt.vip` · `cnt.cafeLv`(알바 레벨 최고값)을 셈 (2026-11-22부터 센 수)
+- **🎀 알바왕 세트** (id `maid`, `fk: 1`, 효과에 경험치 없음 — 사용자 결정, 부위마다 1~2%만) + **카페 알바비·팁 +10%** (`cafeP`, 6부위 = +60%, 가지고만 있으면 붙음. `cafeMul(fx)` → 서버 `/api/job/finish|quit`·`/api/me`의 job.pay, 화면 카페 창·손님 팁): 카페 창 탭 ☕ 카페 / 🎀 알바왕 (`CF_TABS`, `KINGS.cafe`, 서버 `/api/cafe/king`). 목표: 알바 30번 · 알바 레벨 10 · 손님 200 · VIP 15 · 알바 300번 · 알바 레벨 20(지팡이, 2026-11-22 30 → 20). 알바를 끝내거나 그만둘 때 `cnt.guest` · `cnt.vip` · `cnt.cafeLv`(알바 레벨 최고값)을 셈 (2026-11-22부터 센 수)
   - 그림: 사용자가 한 판에 그린 `내 디자인/스킨_메이드복.png` → `python scripts/img-export/bingo-skin.py "내 디자인/스킨_메이드복.png" 메이드복`(이제 판·이름을 인자로 받음) → 템플릿 `*_guide_메이드복.png` → town-art.py `tpl_set('메이드복', 'md')` → `md-*.webp`, game.html `MDS` · `TSK.maid` · `SUIT_IMG.maid` · suitParts case · `THEME_I.maid`
   - 머리띠·옷 위치 (2026-11-22 사용자 요청: 머리띠가 크고 낮았음, 옷 작았음) → `MDS.hat` [-18.5, -57.7, 37, 26.7] · `suit` [-11.75, -25, 23.5, 22.6]
 - **능력치 버튼 +1 · +10 · +100** (`#statRows`, 서버 `/api/stats`는 한 번에 능력치마다 400까지)
+- **휴대폰 사냥 현황판 물약 줄** (2026-11-22): 예전엔 휴대폰에서 `.hb-row.pot`을 숨겼음 → 이제 한 줄(체력 % 고르기 + 물약 개수 3칸, 작은 글씨)로 보임 (760px 이하 미디어 블록)
+- **알바 중 건물 이용** (2026-11-22 사용자 요청): 알바 중에도 아무 건물·안내판을 눌러 창을 열고 사고팔 수 있음 (tap의 BUSY 처리, 자동 생활과 같음). 걷기·순간이동·채집·낚시·사냥·치복동은 그대로 막힘. 텃밭 심기·수확은 화면 `JOB_FARM`(farmPlant/farmHarvest) + 서버 `/api/farm/plant|harvest`의 `notWorking`이 막음
+  - 세트 이펙트 (2026-11-22): `내 디자인/이펙트_메이드복.png` → town-art.py 14번 → `fx-maid.webp`, `RAID_FX.maid` (맑은 분홍, 크기 .62, 진하기 `a` .66 — setAura가 R.a를 씀)
 - **레이드 정보창 접기**: `#raidMin` ▲/▼ → `.raidbox.min`(메시지·스킬·막대 숨김). 기억 localStorage `cbt-rbmin`, 기록이 없으면 휴대폰은 접힌 채로 시작
 - **사냥왕 세트 테두리**: 원본 템플릿 가장자리가 흐릿해서 지저분했음 → town-art.py `tpl_set('사냥왕', 'hk', cut=110)`(알파 110 아래 지움)로 다시 만들고 `HKS` 위치표도 새 meta로
 - **⚔️ 사냥왕 야채만** `BS`: 사냥꾼 쉼터 문 오른쪽에 서 있는 주민 (김참치·심어라와 같은 방식, 말 걸기 없음). 사냥왕 세트 전부(호랑이 모자가 헤어를 거의 가림) · 뾰족 머리 `h4` · 붉은 머리 `HAIR_COLORS[3]`. 9칸 안이면 7~15초마다 `BS_LINES`(사냥터·레이드 꿀팁, 향로 다음 단계, 허풍). `bsTick`, `bsTag`
+
+### 화산 · 설원 사냥터 · 던전 포탈 · 7~9단계 장비 · 뽑기 Lv.15 — 2026-11-22 (#26, 테스트 서버 확인 중)
+- **사냥터 2곳** (`FIELDS` tier 6·7): 🌋 불타는 화산 지대 `volcano` (85~105, 불꽃 도마뱀 · 용암 슬라임 · 화산 전갈 / 보스 용암 거인 `lgiant`) · ❄️ 얼어붙은 설원 지대 `snow` (105~125, 설원 늑대 · 서리 거미 · 얼음 정령 / 보스 설원 트롤 `troll`). 그림 `hbg-volcano/snow.webp`, `mon-flizard/lslime/vscorp/swolf/fspider/ispirit/lgiant/troll.webp` (mon-art.py)
+  - 기믹 8개 (`GIMMICK`의 `burn`·`chill`): flame · magma · tail · erupt (화상: 피해 절반이 3초에 걸쳐) / frostbite · icetrap · shards · avalanche (빙결 쌓기, 3번이면 1.2초 얼어붙음). 서버 hunt.js는 예전처럼 cd·m·hp·slow만
+  - 화면 game.html `GIM3` 블록 (mvMul 바로 뒤): `FIELD_AGGRO`(알아채는 거리 6~6.5칸 · 쫓는 속도 ×1.4 · 공격 간격 ×.8 · 동료 같이 덤비기 `pack`), `STAT3`(화상·빙결·돌풍 숫자), `ENV`(화산 분출 14~22초마다 3~4곳 · 설원 돌풍 18~28초마다 5초), `gimStart3/gimStep3/drawGim3/drawGround3/drawTop3/drawMe3/drawScreen3`
+  - 화산 예고·용암은 `heatWarn`(그을린 땅 + 밑에서 차오르는 붉은빛 + 달아오른 가장자리, 울퉁불퉁 `blobPath`) · `lavaPool`(식은 딱지 테두리 + 흐르는 용암, 끝날 때 검게 굳음) · `lavaBall`(빛 무리, 검은 테두리 없음). 사용자: 납작한 주황 원·점선은 촌스러움 → 다시 쓰지 말 것. 화산 몬스터 크기 1.3~1.4 · 용암 거인 2.8 · 설원 몬스터 1.35~1.4 · 설원 트롤 3
+  - 이펙트 game-vfx.js `vfxEnv(kind, o)` (화염·용암·불기둥·화상 / 서리·얼음·깨짐·눈보라) + 어두운 연기 `DK` 목록. 분위기 `drawAmbient`의 volcano · snow
+  - 시험(`plan/sim-skill.mjs`, 환경 변수 `FI` 사냥터 번호 · `SETG/SETE/SETS` 장비 등급·강화·스킬 레벨): 화산 L95 시간당 경험치 검사 270만 · 궁수 193만 · 마법사 211만 / 설원 L115 374만 · 258만 · 292만, 쓰러짐 없음
+- **던전 입구 포탈**: `scripts/img-export/dungeon-hole.py` → `dungeon-hole.webp` + meta `dungeon.hole`. game.html `drawDungeonSwirl` (사냥터 포탈과 같은 `portalSwirl`, 색 `PSW_PURPLE`)
+- **보스 그림 선명하게**: mon-art.py가 보스(`BOSS` 목록)는 768px(원본보다 키우지 않음), 다른 몬스터는 256px. game.html `monRk(d)` = 몬스터 크기 배율에 맞춘 스프라이트 해상도 (`sprite(…, rk)`, PC 최대 10 · 휴대폰 6)
+- 사냥 현황판은 `grid-template-columns: minmax(0, 1fr)` (안 내용이 280px보다 넓어져 오른쪽 글자가 잘렸음)
+- 공략 게시판 하루 **3개** (`TIP.day`, 한국 날짜 0시부터 쓴 글 수, 지운 글도 셈)
+- **무기·방어구 9단계** (`STAGES` 9, `maxSt`). 수치 `W_ATK`·`A_DEF`·`A_HP`·`DISMANTLE` 9칸, 이름 `ITEM_NAMES` 7~9 = 고대 룬 · 천상의 날개 · 핏빛 마왕(무기는 마검·마궁·마장)
+  - 외곽선 다듬기 `scripts/img-export/edge_clean.py`의 `clean()` (두 스크립트가 같이 씀): 부스러기·작은 구멍 없애기 → 경계 부드럽게 → 가장자리 색을 안쪽 색으로(원본의 흐린 빛 번짐 제거) → 알파 살짝 흐림. 투구 크기 `HELM7_SC` (고대 .94 · 천상 .8)
+  - 그림: `내 디자인/7,8,9 단계 검·활·스태프.png` → `weapon-art.py` → `w-<sword|bow|staff>-<7|8|9>.webp` (game.html `W7`, `w7Parts`: 칼은 위아래 · 활은 좌우를 뒤집어 그림) / `7,8,9 단계 장비.png` → `armor-art.py` → `a-<hat|armor|shoeL|shoeR>-<7|8|9>.webp` + meta `a7`(모자 얼굴 구멍 위치) → `A7`, `helm7`(구멍이 얼굴 너비에 맞게), `armor7`, `boot7`(한 짝씩). 6단계 이하는 예전 코드 그림, 아이콘 `itemImg`도 그림
+- **뽑기 레벨 15** (`GACHA_ODDS` 15줄 × 9칸, 줄마다 합 100%, `GACHA_NEED`·`GACHA_COST` 15칸). Lv.1~10은 원래 표 그대로 (사용자 결정), 새 단계는 계단식으로 아주 낮게 시작: 7단계 Lv.8(0.1%) · 8단계 Lv.9(0.03%) · 9단계 Lv.10(0.01%)부터, 레벨마다 늘어 Lv.15에서 18% · 4% · 1% 안내판 확률표는 무기·방어구 9칸 표 두 개 (`gachaOddsOf`는 이제 그 줄 그대로)
+
+### 서리 해골 군주 레이드 · 몬스터 모션 — 2026-11-22 (#27, 테스트 서버 확인 중)
+- 세 번째 레이드 보스 **서리 해골 군주** (코드 id `lich`, 화면 이름은 모두 '서리 해골 군주', 그림 파일 이름만 '리치왕'). 정각·30분마다 `RAID_BOSSES = ['rdragon', 'ogre', 'lich']` 중 시각으로 정해진 무작위, 바로 앞 레이드와 같은 보스는 안 나옴 (`raidBossOf` → `raidBossN`, 화면·서버 같은 계산). 관리자 운영 탭 레이드 열기 버튼 3개
+  - 관리자가 레이드를 열 때 정각·30분 모집 중이면 raid.js `/force`가 거절 (예전엔 정해진 보스로 덮였음)
+- 패턴 (`raidPattern(start, 'lich')`): 얼음 가시 frost(조준) · 서리 폭발 nova · 얼음 광선 beam(조준) · 해골 소환 summon. 피해 `RAID_HIT`
+- **해골 병사** (game-rules.js `LICH`, `lichSkHp`, `lichSkN`, `lichSkPick`): 병사 · 궁수 · 거인. 소환 수 = 참여 인원 + 2 (3~7, 5마리 이상이면 거인 하나). 체력 = 평균 초당 피해 × 5초 × 종류 배율
+  - raid.js가 해골 위치·체력·목표를 정하고(모두 같은 해골을 봄) 1초마다 `sk: [[id, 종류, x*10, y*10, 체력‰, 목표 id]…]`. 화면은 해골 피해를 `{t:'p', s: {해골 id: 피해}}`로 보고 (`lichDeal`, `RD.skAcc`). 살아 있는 사람이 없으면 해골 지움
+  - 해골이 살아 있는 동안 보스가 1초에 `LICH.heal`(0.8%) 회복 → 체력 바 '💚 회복 중'. 자동 공격·스킬·요정은 해골 먼저 (`lichTgt`, `RD.skTgt`), 스킬은 둘레 해골에 40%
+  - 해골 공격은 화면이 계산 (`lichUpdate`: 근접 · 궁수 서리 화살 `RD.arr`, 맞으면 `raidHurt`)
+- 그림: `scripts/img-export/lich-art.py` (PYTHONUTF8=1) → 보스 조각 `lk-cape/larm/body/rarm/head` (팔은 맨 위에 그림), 배경 `lich-bg`, 해골 `lk-sk1~3`, 스킨 `lc-*`(스킨 판 `스킨_리치왕.png` → 템플릿 `*_guide_리치왕.png`), 세트 이펙트 `이펙트_서리 해골 군주.png` → `fx-lich`
+  - game.html `drawLich`(조각 합성 + 테두리, 숨쉬기·팔 휘두르기, `RD.ldx/ldy`로 좌우·상하 조금 돌아다님), `lichWarn/lichStrike/lichGround/lichTop`(얼음빛 이펙트), `lichAmbient`, `lichSkDraw`
+- **세트 효과 = 빙결** (`fx.frz`, 테마 `SKIN_THEMES`의 lich, 스킨마다 경험치 없음): 사냥터는 기본 공격이 맞으면 확률로 몬스터가 `FREEZE.sec`(0.9초) 얼음 (보스는 절반), 레이드는 그 공격 +30% (`FREEZE.raid`, `raidDps`에도). 3부위 이상이면 등 뒤 문양 `RAID_FX.lich`
+- 뱃지 = 서리 해골 군주 스킨 6개, 아이콘 ☠️ = game-icons `lich`
+- **모션 그림 (첫 적용)**: 공격 · 쓰러짐 두 장면만 (평소·걷기는 기본 그림)
+  - 해골 병사: `내 디자인/해골 병사, 해골 궁수, 해골 거인 모션.png` → lich-art.py 3-2 → `lk-sk<번호>-atk/dead.webp`. game.html `LKM`(발 x 비율 · 바라보는 쪽), 공격하면 `o.pose` 0.4초, 쓰러지면 `LK_DIE` 1.5초 동안 쓰러진 그림
+  - 사냥터 몬스터: `내 디자인/<이름들> 모션.png`(위 줄 공격 · 아래 줄 쓰러짐) → `scripts/img-export/mon-motion.py` → `mon-<종류>-atk/dead.webp`. 모션 판은 기본 판보다 크게 그려져 있어서 `SETS`의 R(얼굴 크기 비교)로 나눠 기본 그림과 같은 배율로 저장. 출력되는 발 비율을 game.html `MON_MO`에 적기
+  - `drawMon`: 공격(`m.pose` 0.4초, 기믹 예고·실행 중)이면 atk, 죽으면 dead를 0.9초 보여 준 뒤 0.4초에 사라짐. 지금은 화산 지대 4종 + 설원 지대 4종 (새 판을 받으면 SETS에 한 줄 + MON_MO)
+  - 설원 모션 판은 기본 판보다 작게(약 0.7배) 그려져 있었음 → R 값은 노란 눈 사이 거리로 잼. 발 자리는 눈 가운데가 기본 그림과 같은 곳이 되게 (공격 이펙트 때문에 아래쪽으로 재면 어긋남). `python mon-motion.py swolf`처럼 인자로 판 하나만 다시 만들 수 있음
+
+### 황금 던전 — 2026-11-22 (#27, 테스트 서버 확인 중)
+- 시험 (Lv.62 검사, 초당 피해 약 9만, 화면 전투): 30초에 13~14단계, 약 32만 골드
+- 던전 입구 `dungeon`(game-map.js 20번, `soon` 없음) → **던전 고르기** `dgSelect` (목록 `DUNGEONS`, 새 던전은 한 줄 추가 · `soon`이면 '준비 중') → 고른 던전 안내 `gdgSheet` ('← 던전 목록', 티켓 · 한 마리 골드 · 내 기록 · ⚡ 즉시 소탕 / ⚔️ 입장). 사냥 가이드(`GUIDE()`)에도 한 줄
+- **v2 (사용자 요청)**: 화면에서 진짜로 싸움. 몬스터는 걸을 수 있는 바닥(`GOLD_DG.walk`) 가장자리 아무 데서나(`gdEdge`) 0.075초마다 하나씩 나와 나에게 걸어옴(사냥터와 같은 속도 `spd` 85). 20마리가 다 나오면 잡든 못 잡든 바로 다음 스테이지 → 못 잡으면 쌓임. 붙으면(`touch`) 1초마다 몸통박치기
+  - 사용자: "진행이 빠르다고 했지 게임 자체를 빠르게 하면 안 돼" → 걷기·공격 속도는 그대로, 나오는 것만 빠르게
+  - 캐릭터는 직접 움직임 (화살표·끌기·바닥 누르기 = `RD.goal`), 가만히 있으면 맵 가운데로 돌아가서 그 자리에서 싸움 (2026-11-22)
+  - **전투는 사냥터와 똑같음** (2026-11-22 사용자 요청): `enterGd`가 전역 `HT`에 던전용 상태 `{gd: true, f: {id: 'gdg'}, mons: RD.mons, …}`를 넣어서 사냥터 함수(`hitMon`·`shoot`·`applyHit`·`castSkill`·`skHit`·`fairyTick`·`pierceShot`·`cleaveAround`·`hitMe`·`usePotion`·`drawFx`)를 그대로 씀 → 치명타·필살기·광역·관통·연쇄·요정·돌진·검기·흡혈·빙결·버프·보호막·회피·물약·회복 모두. `killMon`은 `HT.gd`면 `gdKill`(골드만). 체력은 `me.hp`(들어갈 때 가득, 나오면 예전 값 `RD.hpSave`). 마신 물약은 `/api/gdg/end`의 `pots`로 서버에서 뺌
+  - 남는 피해 넘기기 `gdCarry` (applyHit 안, `HT.gd`만): 쓰러뜨리고 남은 피해를 `GOLD_DG.carry` 2.5칸 안 다음 몬스터에게 차례로 (몬스터가 1초에 13마리씩 나와서 한 번에 한 마리면 못 따라감). 총 피해는 같아서 서버 상한 그대로
+  - `took()`의 '서버에 사냥이 없으면 exitHuntView'도 `HT.gd`면 건너뜀 (예전엔 던전 중 아무 응답이나 오면 HT가 사라져 매 장면 오류 → 멈추고 아무것도 안 잡혔음)
+  - 갈라지는 곳: `update` 디스패치는 RD가 먼저라 그대로, `syncBars`·`huntSync`·카메라 쏠림·끌기 막힘은 `HT.gd`면 건너뜀. 새로 `if (HT)` 코드를 쓸 때 던전도 HT가 있다는 것 주의
+  - 맵 30×20칸 (예전 24×16, 사용자: 캐릭터·몬스터 더 작게), 몬스터 크기 .85 + 단계×.03 (최대 1.3)
+  - 체력 `gdgHpF` = 0.22 × **2.25** (2026-11-22 두 단계 더 잡게 1.1 → .22 · 14단계부터 단계마다 ×`hardMul` 2 더 (`hard` 14, 한 단계 ×4.5. 랭킹 1위 Lv.108 마법사도 11~12단계라 아직 아무도 안 닿음) · 직업 균형 (enterGd가 D 복사본에): 검사 광역 `cleaveK` .15 · 공격력 `clsAtk` 검사 .85 · 마법사 1.2 · 체력 `clsHp` 마법사 1.3 · 몬스터 방어 무시 `pen` .6(biteDmg의 mon.pen). 시험은 직업마다 그 능력치 166으로 (테스트 계정은 힘 위주라 그대로 비교하면 검사만 유리): 검사 12~13 · 궁수 12 · 마법사 9~12 · 목표는 매 순간 가장 가까운 몬스터 · 날아가던 공격은 목표가 죽으면 3칸 안 다른 몬스터로)^(스테이지−1) (골드 ×2보다 빨리 세짐, 사용자: 보상이 너무 기하급수로 늘어남). 시험: 초당 피해 373 → 5단계(12초에 쓰러짐) · 2천 → 7 · 8천 → 9 · 3만 → 10 · 12만 → 11
+- 서버: `/api/gdg/run`(티켓 1장 + `life.gdg.cur = {at, dps}`) → 끝나면 화면이 `/api/gdg/end {kills: [스테이지별 처치 수], died}` → `gdgCap`이 정리 (잡은 체력 합 ≤ 초당 피해 × `capK` 6 × 싸운 시간, 그 단계가 나올 시간이 지났을 때만. 앞 단계를 다 못 잡아도 뒤 단계 처치 인정 · `best`(소탕)는 처음부터 이어서 다 잡은 단계까지) → 골드. 10분 지난 입장은 무효. `/api/gdg/sweep`(best가 있어야). **티켓**: 가진 수 `life.gdg.n` (최대 `GOLD_DG.tixMax` 10), 한국 날짜가 바뀔 때마다 `tickets` 3장씩 충전 (못 들어온 날도 쌓임, 10장 넘게 가진 건 안 줄임). 계산은 game-rules.js `gdgTix` 하나 (화면·서버 같이), 서버 `gdgTicket`이 저장. 예전 `used`는 처음 읽을 때 남은 수로 바꿈. 나중에 티켓을 팔 때는 n에 더하기만 하면 됨. 사냥 중·알바 중엔 거절. D1 migration 없음 (life 안). 예전 `gdgSim`(서버가 결과를 정하던 방식)은 없앰
+- 화면 game.html "🪙 던전" 블록: 빙고처럼 `RD = {gd: true, …}` 자리 (RW/RH · updateRaid · renderRaid · raidHud · leaveRaid · raidMsg에서 갈라짐). `enterGd` → `gdUpdate` → 끝나면 `gdSend`(한 번만) → `gdFinish`(결과 창). 나가기 = 지금까지 잡은 만큼 받고 끝
+- 그림: 배경 `내 디자인/황금 던전 배경.png` → `scripts/img-export/gold-art.py` → `gdg-bg.webp`(들어갈 때 loadArt) / 몬스터 `황금 고블린, 황금 거미, 황금 골렘, 미믹.png` → mon-art.py (`ggoblin gspider ggolem mimic`) → drawMon 그대로 씀 (`gdgKind`)
+- 티켓 그림 `내 디자인/황금 던전 티켓.png` → gold-art.py (edge_clean으로 다듬고 검은 테두리 6px를 그림에 넣음) → `gdg-ticket.webp` → 안내 창 `.gd-tk` · 결과 창 `.gd-tk.sm`
+
+### 개발자 버튼 · 업데이트 알림 · 복사 — 2026-11-22
+- **개발자 버튼은 테스트 계정, 또는 테스트 서버(이 컴퓨터)에서는 관리자 누구나** (김치복도): 화면 `DEVB()` = 닉네임 '테스트' 또는 `TEST_SRV`(API가 진짜 서버가 아님), 서버 admin()의 `isDev` = 닉네임 '테스트' 또는 요청 주소가 localhost/127.0.0.1 (wrangler dev). 사냥터 ⚡ 바로 소환 · 레이드 ⚡ 바로 시작 · 🛑 강제 종료 · 🧪 치트 탭 · 황금 던전 🧪 티켓 초기화(치트 k `gdg` = 10장)
+  - 주의: `DEV`라는 이름은 이미 기기 번호(cbt-dev)로 쓰고 있음
+- **업데이트 알림 창** `showUpdPop`: 로그인 뒤 `UPDATES[0].n` > localStorage `cbt-upd`이면 요약(업데이트에 `h: [[큰 소식, 한 줄 설명]…]`이 있으면 그것, 없으면 분류마다 첫 줄 + 외 N개. 큰 업데이트는 h를 직접 적기) · '다시 보지 않기' 체크(체크하면 그 번호 저장, 안 하면 다음 접속 때 또) · 전체 내용 보기(마을회관 업데이트 탭) · 확인(그다음 시작 안내)
+- 마을회관 → 업데이트 탭의 업데이트마다 **📋 복사** (`updCopy`): `[치복 타운 업데이트 #N] 제목 (날짜)` + `■ 분류` + `- 줄` 글로 클립보드에 (공지용)
+- **채팅 레벨**: 채팅 이름 왼쪽에 `[Lv.N]` (`.chlv`). town.js say 메시지에 `lv: a.look?.lv` (최근 채팅 다시 보내기에도 같이 들어감), 화면 `addChat`의 `m.lv`
+- **테스트 서버 자동 재시작**: `test-server.ps1`의 게임 서버 창이 wrangler가 꺼지면 남은 workerd를 끄고 3초 뒤 다시 켬 (코드를 고칠 때 wrangler dev가 다시 불러오다 가끔 죽음)
+- **프리셋 바로 바꾸기**: 10분 쿨타임 중에 프리셋을 누르면 `ask` 확인 창 → 레벨 × 1,000 골드(`presetSkipCost`, 100레벨 = 10만)를 내고 바로. 서버 `/api/preset/use {i, pay: 1}`가 `spend`
+- **바로가기 추가**: 이벤트·쉼터·던전·무한탑·볶음밥·낚시/농사/사냥순위·건의·공략·가이드 (`PLACES` 끝, `placeOpen`의 bid 표에도)
+- **랭킹 1위로 플레이** (테스트 서버만): 관리자 화면 → 🛠️ 운영 맨 위 큰 버튼 (`TEST_SRV`, `.top1-go`). 서버 `/api/admin/play-top`(localhost만)이 settings `top_char`(진짜 서버 레벨 1위 캐릭터 한 줄)를 내 캐릭터에 덮어씀 (닉네임 그대로, 처음 한 번 내 캐릭터를 `my_char_<id>`에 기억) · `/api/admin/play-back` = 원래대로
+- **그림 테두리 해상도** (2026-11-22): `outlineOf(im, w, h, O, RR)`는 그리는 판의 배율(`inkSil`이 `g.getTransform()`으로 잼, 0.5 단위·최대 12)로 테두리를 만듦. 예전엔 늘 2~2.6배라 크게 그리는 보스(설원 트롤 ×3 등)는 그림만 또렷하고 테두리가 흐리고 지저분했음
+  - 1위 데이터는 **한 번만** 받아 둠 (2026-11-22 SnowDrab Lv.108, `game-worker/scripts/copy-top.mjs`). 사용자가 다시 받으라고 할 때만 실행. `copy-to-local.mjs`는 settings를 비울 때 top_char는 남김
+- **서리 해골 군주 더 공격적으로**: 공격 사이 2.6~4.2초(예전 3.4~5.4), 얼음 가시 4~6개, 예고 frost 1.15 · beam 1.3 · nova 1.5 · summon 1.9초
+
+### 레이드 제한 시간 · 화면 보호기 카페 알바 — 2026-11-22
+- 레이드 제한 시간 **5분** (`RAID.max` 300초, 예전 2분 30초 · 늘 처치). 시간이 다 되면 raid.js가 `R.fail = 1` → 알림·`/result`의 `fail` → `/api/raid/claim`이 보상 없이 `raidGot`만 적음 → 화면 '💀 레이드 실패' 창. 체력 바 글자에 남은 시간 '⏱ m:ss'. 끝 알림을 못 받았으면 5분 + 15초에 화면이 직접 물어봄 (끝없이 남지 않게)
+  - 저절로 깎이는 체력(`RAID.drain`)은 그대로라 드래곤·오우거는 대부분 시간 안에 죽음. 서리 해골 군주는 해골이 살아 있으면 회복해서 실패할 수 있음
+- **🛑 레이드 강제 종료**: 관리자 화면 → 🛠️ 운영 (테스트 계정에만 보임) → `/api/admin/raid-end` → raid.js `/end` (모집 중·진행 중 모두, 실패 처리 = 보상 없음)
+- **화면 보호기 + '카페 알바만' 자동**: 예전엔 화면이 멈춰서 다음 알바를 시작하지 못해 알바 횟수가 안 올랐고, 대신 나무·낚시 보상(`saverLife`)을 받았음 → 화면이 신호에 `au`(자동 종류)를 보냄 → 서버 `saverJobs`가 끝난 1분 알바를 손으로 할 때와 똑같이 정산하고(`/api/job/finish`) 5초 뒤 다음 알바 시작. 결과 창에 '카페 알바 N번 · 손님 · 골드'. 보호기 중에는 화면의 알바 끝내기 타이머가 쉼 (겹치면 '아직 N초' 오류)
 
 ### 다음: 4-2단계
 - 집 안 가구 사기·놓기·옮기기, 도감
