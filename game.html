@@ -116,6 +116,10 @@ h3.sub { margin: 14px 0 6px; font-size: calc(15px * var(--fs)); }
 .bs-list.ev-list { grid-template-columns: minmax(0, 1fr) !important; } .ev-ic { background: none !important; } .ev-ic img { width: 100%; height: 100%; object-fit: contain; display: block; filter: url(#fink) drop-shadow(0 1px 1px rgba(0,0,0,.25)); }
 .chip.cpn { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px 2px 4px; font-weight: 800; cursor: pointer; border: 2px solid; animation: cpnGlow 2.4s ease-in-out infinite; } .chip.cpn[hidden] { display: none; } .chip.cpn img { height: 22px; width: auto; display: block; filter: url(#fink); } .chip.cpn.exp { background: #e6f1ff; color: #1d4fa8; border-color: #4a8df0; } .chip.cpn.gold { background: #fff4d6; color: #a0520c; border-color: #f0b43a; }
 @keyframes cpnGlow { 50% { box-shadow: 0 0 10px rgba(255, 210, 90, .75); } }   /* 2026-11-21 이벤트 상점 쿠폰 */
+.mk-det { margin-top: 6px; font-size: 12.5px; } .mk-det summary { cursor: pointer; font-weight: 800; color: #5a6b80; }
+.mk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 4px; margin-top: 6px; }
+.mk-grid span { display: flex; flex-direction: column; padding: 4px 6px; border-radius: 8px; background: #f1f3f6; line-height: 1.25; } .mk-grid span small { color: #6b7686; }
+.mk-grid span.ok { background: #e3f6e6; } .mk-grid span.ok small { color: #2e8b45; font-weight: 700; }
 .bs-list.fk-list { grid-template-columns: minmax(0, 1fr) !important; } .fk-ic { overflow: hidden; } .fk-ic canvas { width: 100%; height: 100%; display: block; } .fk-row.own { opacity: .72; }
 .bs-row { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 10px; align-items: center; min-height: 64px; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 14px; background: #fff; }
 .bs-row.cur { border-color: var(--bcl); background: var(--bcs); }
@@ -853,6 +857,7 @@ body.hunting .side { display: none; }
 .skgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 6px; }
 .skgrid button { position: relative; aspect-ratio: 1; border: 2px solid var(--line); border-radius: 10px; background: linear-gradient(#eef7fb, #e3f0e2); padding: 0; overflow: hidden; }
 .skgrid button[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 2px var(--gold); }
+#auraList button.lock canvas { opacity: .35; filter: grayscale(1); } #auraList button.lock small { color: #8a94a3; }   /* 2026-11-22 아직 안 열린 세트 이펙트 */
 .skgrid.shop { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); }
 /* 스킨샵 칸 (2026-11-17): 그림 아래에 이름 · 효과를 따로 써서 잘 보이게 */
 .skgrid.shop { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
@@ -1525,6 +1530,7 @@ a.iconbtn { color: inherit; text-decoration: none; }
         <div class="field"><label>눈 모양</label><div class="skgrid" id="eyeList"></div></div>
         <div class="field"><label>의상</label><div class="skgrid" id="suitList"></div></div>
         <div class="field"><label>무기 스킨</label><div class="skgrid" id="wskList"></div></div>
+        <div class="field"><label>✨ 세트 이펙트 <small class="muted">같은 세트 스킨을 3개 모으면 열려요 (안 입어도 돼요)</small></label><div class="skgrid" id="auraList"></div></div>
         <p class="muted">스킨은 가지고만 있어도 보유 효과가 붙어요 (안 써도 돼요). 스킨샵에서 더 살 수 있어요.</p>
       </div>
       <div class="pane" data-pane="bag" hidden>
@@ -1634,7 +1640,7 @@ a.iconbtn { color: inherit; text-decoration: none; }
 
 <script type="module">
 'use strict';
-import { GOLD_DG, gdgTix, gdgGold, gdgHpF, gdgAtk, gdgSweep, gdgKind, cafeMul, LICH, FREEZE, lichSkPick, EVENT_SHOP, COUPONS, gachaCostN, skCostN, skAllMax, cpnLeft, BINGO, bingoCallAt, bingoLastAt, bingoLines, bingoNeed, bingoName, BINGO_LINES, BINGO_FLOOR, BINGO_WALK, BINGO_HOST, bingoCoins, NEWBIE, raidSlotStart, INCENSE, incLv, SAVER, CHAIN, CLEAVE, PIERCE, PRESET_CD, presetSkipCost, JOB_GUEST, GACHA_COST, CAFE, cafeLv, GUIDE_Q, guideProg, GUIDE_MARKS, TAG_COLORS, FISH_KING, KINGS, kingNext, kingNeed, kingGoal, kingReady, fkItem, jobGuests, gimOf, gimDmg, MON_GIM, GIMMICK, needExp, GRADES, WTYPES, SLOTS, STATS, CLASSES, WEAPON_SLOTS, ARMOR_SLOTS, ENH_RATE, ENH_COST, ENH_MAX, ENH_STEP, HATS, EYE_SKINS, SUITS, WSKINS, hairId, wskKey, raidSet, RAID, RAID_BOSS, RAID_HIT, OGRE_SWING, raidBossOf, raidPattern, raidReward, raidCrowd, raidDps, RSK, rskCount, rskLv, rskNeed, rskFx, AUTO_LIFE, lifeExpHour, lifeExp, HOUSE_TIERS, HOUSE_INC_CAP, houseSettle, HAIRS, HAIR_COLORS, itemStats, itemPower, itemIcon, itemName, itemDesc, dismantle, GACHA, GACHA_ODDS, GACHA_TEN, gachaInfo, SKILLS, SK_RARE, SK_NEED, SK_MAX, skLv, skText, skPow, SKILL_GACHA, skGachaInfo, PRESETS, derive as deriveOf, deriveSteps, pick, nickChecks as nickRule, pwChecks, newCharacter, MONS, FIELDS, POTS, HUNT, LV_CAP, spentPoints, biteDmg, enhRate, JOB, FISH_GRADES,
+import { GOLD_DG, gdgTix, gdgGold, gdgHpF, gdgAtk, gdgSweep, gdgKind, cafeMul, LICH, FREEZE, lichSkPick, EVENT_SHOP, COUPONS, gachaCostN, skCostN, skAllMax, cpnLeft, BINGO, bingoCallAt, bingoLastAt, bingoLines, bingoNeed, bingoName, BINGO_LINES, BINGO_FLOOR, BINGO_WALK, BINGO_HOST, bingoCoins, NEWBIE, raidSlotStart, INCENSE, incLv, SAVER, CHAIN, CLEAVE, PIERCE, PRESET_CD, presetSkipCost, JOB_GUEST, GACHA_COST, CAFE, cafeLv, GUIDE_Q, guideProg, GUIDE_MARKS, TAG_COLORS, AURA_SETS, AURA_NEED, auraGot, auraOk, FISH_KING, KINGS, kingNext, kingNeed, kingGoal, kingReady, fkItem, jobGuests, gimOf, gimDmg, MON_GIM, GIMMICK, needExp, GRADES, WTYPES, SLOTS, STATS, CLASSES, WEAPON_SLOTS, ARMOR_SLOTS, ENH_RATE, ENH_COST, ENH_MAX, ENH_STEP, HATS, EYE_SKINS, SUITS, WSKINS, hairId, wskKey, raidSet, RAID, RAID_BOSS, RAID_HIT, OGRE_SWING, raidBossOf, raidPattern, raidReward, raidCrowd, raidDps, RSK, rskCount, rskLv, rskNeed, rskFx, AUTO_LIFE, lifeExpHour, lifeExp, HOUSE_TIERS, HOUSE_INC_CAP, houseSettle, HAIRS, HAIR_COLORS, itemStats, itemPower, itemIcon, itemName, itemDesc, dismantle, GACHA, GACHA_ODDS, GACHA_TEN, gachaInfo, SKILLS, SK_RARE, SK_NEED, SK_MAX, skLv, skText, skPow, SKILL_GACHA, skGachaInfo, PRESETS, derive as deriveOf, deriveSteps, pick, nickChecks as nickRule, pwChecks, newCharacter, MONS, FIELDS, POTS, HUNT, LV_CAP, spentPoints, biteDmg, enhRate, JOB, FISH_GRADES,
   T, MW, MH, START, STAGES, maxSt, gachaOddsOf, ITEM_NAMES, makeItem, OPTS, OPT_N, W_OPTS, A_OPTS, optText, FISH_SHOP, FISHING, fishOdds, fishHit, fishCasts, isBigFish, DEX_STEP, DEX_FX, DEX_SKINS, dexN, dexSkinGot, SKIN_THEMES, themeKeys, themeGot, themeDone, BADGES, BADGE_GROUPS, badgeOf, hasBadge, FISH_RIVER, FISH_SEA, FISH_LIST, FISH_BY, fishByName, FG_KEYS, RODS, BAITS, FISH_BAG, FISH_STORE, CROP_STORE, CROP_LIST, CROP_BY, HOES, FERTS, FARM, farmPlots, cropPool, cropOdds, cropW, plotStage, isBigCrop, GATHER, RES, WORK, workSettle, WORK_PRO, workOne, workRate, HOUSE, costText, WISH, WISH_TABLE, wishTable, BUFFS, wishGold, wishExp, huntGoldN, huntExpN,
   TITLES, TITLE_GROUPS, titleOf, titleName, titleProg, titleFx, skinFx, fxText,
   dayKey, dailyTasks, dailyProg, DAILY_N, STAMP_GOAL, dailyGold, weekBox, eventNow, nextEvent, EVENTS, LIVE_FX, liveGift, VILLAGE, worldFx, NPC_MAX, npcBlk, npcLeft, npcList, npcProg, npcActive, npcGold, npcExp, npcRew, potPick, OFFLINE_LIFE } from './assets/js/game-rules.js?v=__BUILD__';
@@ -2039,7 +2045,8 @@ const RAID_FX = {
   maid: { img: 'fx-maid', s: .62, a: .66, c: ['#ff4f9e', '#ff9ccb', '#ffffff'], glow: 'rgba(255,90,170,.95)' },   // 2026-11-22 알바왕(메이드복): 맑은 분홍 (a = 기본 진하기, 사용자: 탁하다 → 더 선명·진하게, 조금 작게)
 };
 // 2026-11-20 사용자 요청: 모자·눈·의상·지금 클래스 무기 4개 중 3개만 그 레이드 세트여도 이펙트
-const raidFxOf = c => { for (const k in RAID_FX) if ((c.hat === k) + (c.eyes === k) + (c.suit === k) + (c.wsk?.[c.cls || 'sword'] === k) >= 3) return k; return null; };
+// 2026-11-22 세트 이펙트는 따로 고름 (life.aura). 고른 적 없으면(null) 예전 규칙: 입은 스킨 4개 중 3개
+const raidFxOf = c => { const a = c === me ? LIFE()?.aura : c.aura; if (typeof a === 'string') return a && RAID_FX[a] ? a : null; for (const k in RAID_FX) if ((c.hat === k) + (c.eyes === k) + (c.suit === k) + (c.wsk?.[c.cls || 'sword'] === k) >= 3) return k; return null; };
 const AURA_C = {};
 function setAura(g, k, t) {
   const R = RAID_FX[k], im = ART[R.img]; if (!im) return;
@@ -2543,7 +2550,7 @@ function stepChar(ch, dt) {
 // ───────── 다른 유저 (실시간: 서버의 마을 방에서 받아 옴) ─────────
 let people = [];
 function mkPerson(d) {
-  return { id: d.id, name: d.n, adm: d.adm, lv: d.lv, title: d.title, badge: d.badge || "", tagc: d.tagc || '', intro: d.intro, face: d.face, body: d.body, eyes: d.eyes, hat: d.hat, hair: d.hair, hairC: d.hairC, hatHair: d.hatHair !== false, suit: d.suit || '', wsk: d.wsk || {}, equip: d.equip || {}, cls: d.cls || 'sword', enh: d.enh || {},
+  return { id: d.id, name: d.n, adm: d.adm, lv: d.lv, title: d.title, badge: d.badge || "", tagc: d.tagc || '', aura: d.aura ?? null, intro: d.intro, face: d.face, body: d.body, eyes: d.eyes, hat: d.hat, hair: d.hair, hairC: d.hairC, hatHair: d.hatHair !== false, suit: d.suit || '', wsk: d.wsk || {}, equip: d.equip || {}, cls: d.cls || 'sword', enh: d.enh || {},
     x: d.tx ?? d.x, y: d.ty ?? d.y, path: [], seed: (d.id % 17) * .37, speed: 195, hunt: !!d.hunt, au: !!d.au, dance: d.dn ? performance.now() - (d.id % 7) * 300 : 0, dk: d.dn === 2 ? 'break' : '', room: d.room || 0, sit: -1, bubble: null, emote: null };
 }
 const personOf = id => people.find(p => p.id === id);
@@ -4582,7 +4589,7 @@ function gdgSheet(b, keep) {
     return `<div class="gd2-bar ${st}"><small>${kShort(gdgGold(s))}</small><i style="height:${22 + i * 8.6}%"></i><span>${s}</span></div>`; }).join('');
   bsOpen({ id: 'gdg', icon: '🪙', name: '황금 던전' }, { tag: `<button class="dg-back" data-x="back">← 던전 목록</button>${DEVB() ? ' <button class="dg-back" data-x="tixreset">🧪 티켓 초기화</button>' : ''}`,
     body: `<div class="gd2-hero">
-        <div class="gd2-tix"><small>티켓</small><div class="gd-tks">${tix}</div><small>최대 ${GOLD_DG.tixMax}장 · 매일 0시 ${GOLD_DG.tickets}장 충전</small></div>
+        <div class="gd2-tix"><small>티켓</small><div class="gd-tks">${tix}</div><small>매일 0시 ${GOLD_DG.tickets}장 충전 (${GOLD_DG.tixMax}장까지) · 사냥터에서 아주 드물게 나와요</small></div>
         <p class="gd2-desc">${GOLD_DG.dur}초 동안 사방에서 몰려오는 황금 몬스터를 잡아요!</p>
         <p class="gd2-lock">⚠️ 입장하면 끝날 때까지 직업과 프리셋을 바꿀 수 없어요</p>
       </div>
@@ -8597,6 +8604,10 @@ function skinTile(cv, look, mode) {
     if (t === 'bow') { g.scale(1.15, 1.15); g.translate(3, 0); } else { g.rotate(.78); g.scale(1.08, 1.08); g.translate(0, t === 'staff' ? 14 : 12); }
     inkDraw(g, wskParts(t, id), 1.6); return;
   }
+  if (mode === 'aura') {   // 2026-11-22 세트 이펙트: 문양만 칸에 맞춰 (없음 = 빈 칸 + 금지 표시)
+    const k = look.aura; if (!k || !RAID_FX[k]) { g.strokeStyle = '#9aa5b4'; g.lineWidth = 3; g.beginPath(); g.arc(w / 2, h / 2, w * .26, 0, 6.283); g.moveTo(w / 2 - w * .18, h / 2 + h * .18); g.lineTo(w / 2 + w * .18, h / 2 - h * .18); g.stroke(); return; }
+    const s = w / (128 * (RAID_FX[k].s || 1) * 1.45); g.translate(w / 2, h * .9); g.scale(s, s); setAura(g, k, 1.2); return;
+  }
   const sc = mode === 'eye' ? w / 30 : mode === 'weapon' || mode === 'suit' ? w / 62 : w / 40, fy = mode === 'eye' ? h * .3 + 32 * sc : mode === 'weapon' || mode === 'suit' ? h * .8 : h * .5 + 38 * sc;
   drawChar(g, w / 2 - (mode === 'weapon' ? 7 * sc : 0), fy, { equip: {}, cls: '', ...look, moving: false, still: true }, 0, sc);
 }
@@ -8605,7 +8616,10 @@ function renderSkins() {
   const look = { face: me.face, body: me.body, hair: 'none', hairC: me.hairC, hat: '', eyes: 'dot' };   // 미리보기는 늘 민머리·기본 눈 (그 스킨만 보이게)
   const hats = HATS.filter(h => me.hats.includes(h.id)), eyes = EYE_SKINS.filter(e => e.id === 'dot' || me.hats.includes('eye:' + e.id));
   const suits = SUITS.filter(s => me.hats.includes('suit:' + s.id)), wsks = WSKINS.filter(w => me.hats.includes(wskKey(w)));
-  const sig = JSON.stringify([look, hats.map(h => h.id), eyes.map(e => e.id), me.hat, me.eyes, me.suit, me.wsk, suits.length, wsks.length]); if (sig === skinSig) return; skinSig = sig;
+  const sig = JSON.stringify([look, hats.map(h => h.id), eyes.map(e => e.id), me.hat, me.eyes, me.suit, me.wsk, suits.length, wsks.length, me.hats.length, LIFE()?.aura ?? null]); if (sig === skinSig) return; skinSig = sig;
+  const au = raidFxOf(me) || '', aIds = Object.keys(AURA_SETS).filter(k => RAID_FX[k]).sort((a, b) => auraOk(me.hats, b) - auraOk(me.hats, a));
+  $('#auraList').innerHTML = `<button type="button" data-au="" aria-pressed="${!au}" title="없음"><canvas></canvas><small>없음</small></button>` + aIds.map(k => { const ok = auraOk(me.hats, k), n = auraGot(me.hats, k);
+    return `<button type="button" data-au="${k}" aria-pressed="${au === k}" title="${AURA_SETS[k]}${ok ? '' : ` (${n}/${AURA_NEED})`}"${ok ? '' : ' class="lock"'}><canvas></canvas><small>${ok ? AURA_SETS[k] : `🔒 ${n}/${AURA_NEED}`}</small></button>`; }).join('');
   $('#skinFxSum').innerHTML = `✨ 스킨 보유 효과: <b>${fxText(skinFx(me)) || '없음 (스킨샵에서 사면 생겨요)'}</b>`;
   $('#hatList').innerHTML = hats.map(h => `<button type="button" data-h="${h.id}" aria-pressed="${me.hat === h.id}" title="${h.n}" aria-label="${h.n}"><canvas></canvas><small>${h.n}</small></button>`).join('');
   $('#eyeList').innerHTML = eyes.map(e => `<button type="button" data-y="${e.id}" aria-pressed="${(me.eyes || 'dot') === e.id}" title="${e.n}" aria-label="${e.n}"><canvas></canvas><small>${e.n}</small></button>`).join('');
@@ -8617,6 +8631,7 @@ function renderSkins() {
     $$('#wskList [data-w]').forEach(b => skinTile(b.firstChild, wskLook(look, ...b.dataset.w.split(':')), 'weapon'));
     $$('#hatList [data-h]').forEach(b => skinTile(b.firstChild, { ...look, hat: b.dataset.h }));
     $$('#eyeList [data-y]').forEach(b => skinTile(b.firstChild, { ...look, eyes: b.dataset.y }, 'eye'));
+    $$('#auraList [data-au]').forEach(b => skinTile(b.firstChild, { aura: b.dataset.au }, 'aura'));
   });
   for (const f of ARROWS) f();
 }
@@ -8642,6 +8657,12 @@ $('#hatHair').addEventListener('change', e => { me.hatHair = e.target.checked; s
 $('#eyeList').addEventListener('click', e => { const y = e.target.closest('[data-y]')?.dataset.y; if (y) { me.eyes = y; syncMe(); saveLook(); } });
 $('#suitList').addEventListener('click', e => { const s = e.target.closest('[data-s]')?.dataset.s; if (s) { me.suit = me.suit === s ? '' : s; syncMe(); saveLook(); } });
 $('#wskList').addEventListener('click', e => { const w = e.target.closest('[data-w]')?.dataset.w; if (!w) return; const [t, id] = w.split(':'); me.wsk = { ...(me.wsk || {}) }; me.wsk[t] = me.wsk[t] === id ? '' : id; syncMe(); saveLook(); });
+$('#auraList').addEventListener('click', async e => {   // 2026-11-22 세트 이펙트 고르기
+  const b = e.target.closest('[data-au]'); if (!b) return; const k = b.dataset.au;
+  if (k && !auraOk(me.hats, k)) return toast(`🔒 ${AURA_SETS[k]} 세트 스킨을 ${AURA_NEED}개 모으면 써요 (지금 ${auraGot(me.hats, k)}개)`);
+  if (k === (raidFxOf(me) || '') && LIFE()?.aura != null) return;
+  const j = await act('/api/aura', { k }); if (j) { skinSig = ''; renderSkins(); lookChanged(); toast(k ? `✨ ${AURA_SETS[k]} 이펙트를 켰어요` : '✨ 세트 이펙트를 껐어요'); }
+});
 $('#hatList').addEventListener('click', e => { const h = e.target.closest('[data-h]')?.dataset.h; if (h) { me.hat = h; syncMe(); saveLook(); } });
 function swatches(el, list, key, after) {
   el.innerHTML = list.map(c => `<button type="button" style="background:${c}" aria-label="색 ${c}" aria-pressed="${me[key] === c}" data-c="${c}"></button>`).join('');
@@ -8798,6 +8819,7 @@ function took(j) {
   if (h && inTown) {
     const bossLater = (h.bosses?.length || h.bossSkip?.length) && bossResult(h);
     if (h.bosses?.length && !bossLater) { toast(`👑 보스 ${h.bosses[0]}를 쓰러뜨렸어요!`); sysMsg(`👑 보스 ${h.bosses.join(', ')} 처치!`); }
+    if (h.tix) { toast('🎫 황금 던전 티켓을 주웠어요! (아주 드물게 나와요)'); sysMsg('🎫 사냥터에서 황금 던전 티켓 1장을 주웠어요'); sfx('levelup'); if (HT) floatText(me.x, me.y - 90, '🎫 황금 던전 티켓!', '#ffd54a', 16, 2.4); }   // 2026-11-22 사냥터 티켓 드랍
     if (h.bossSkip?.length) sysMsg(`👑 보스 ${h.bossSkip[0]}가 너무 강해서 피했어요 (손해 없음 · 현황판 '강한 보스도 싸우기'를 켜면 싸워요)`);
     for (const it of h.drops || []) if (it.g && ['epic', 'legend', 'myth'].includes(it.g)) { toast(`✨ ${GRADES[it.g].n} 장비! ${itemName(it)}`); sysMsg(`✨ ${GRADES[it.g].n} 장비 획득: ${itemName(it)}`); }
     if (HT && h.drops?.length) h.drops.slice(0, 3).forEach((it, i) => floatText(me.x + (i - 1) * 26, me.y - 84 - i * 10, `${itemIcon(it)} ${GRADES[it.g].n}`, it.g === 'normal' ? '#e6ebf2' : GRADES[it.g].c, 14, 1.8));
@@ -8949,7 +8971,8 @@ function resetSheet() {
 const soundSetHtml = () => `<div class="sndset"><label>🔊 효과음 <input type="range" id="sndSfx" min="0" max="100" step="5" value="${Math.round(SND.sfx * 100)}"></label>
   <label>🎵 배경 음악 <input type="range" id="sndBgm" min="0" max="100" step="5" value="${Math.round(SND.bgm * 100)}"></label>
   <label class="chk"><input type="checkbox" id="sndMute" ${SND.mute ? 'checked' : ''}> 🔇 소리 모두 끄기</label>
-  ${'wakeLock' in navigator ? `<label class="chk"><input type="checkbox" id="wakeOn" ${WAKE.on ? 'checked' : ''}> 📱 화면 꺼짐 방지</label>` : ''}</div>`;
+  ${'wakeLock' in navigator ? `<label class="chk"><input type="checkbox" id="wakeOn" ${WAKE.on ? 'checked' : ''}> 📱 화면 꺼짐 방지</label>` : ''}
+  ${ROT.can ? `<label class="chk"><input type="checkbox" id="rotOn" ${ROT.on ? 'checked' : ''}> 🔒 화면 회전 잠금</label>` : ''}</div>`;
 // 2026-11-21 화면 꺼짐 방지 (사용자 요청: 휴대폰 크롬 앱이 화면이 꺼지면서 멈춤). 브라우저 Screen Wake Lock → 게임이 화면에 떠 있는 동안만, 다른 앱으로 가면 저절로 풀리고 돌아오면 다시 켬. 기본 켬, 이 기기에 기억 (localStorage cbt-wake)
 const WAKE = { on: (() => { try { return localStorage.getItem('cbt-wake') !== '0'; } catch { return true; } })(), lock: null, busy: false };
 async function wakeSync() {
@@ -8962,9 +8985,23 @@ async function wakeSync() {
   } else if (!want && WAKE.lock) { const l = WAKE.lock; WAKE.lock = null; l.release().catch(() => {}); }
 }
 document.addEventListener('visibilitychange', wakeSync);
+// 2026-11-22 휴대폰 화면 회전 잠금 (사용자 요청, 기본 켬): 지금 방향(세로/가로)으로 고정. 이 기기에 기억 (localStorage cbt-rot)
+//   브라우저 규칙상 앱으로 설치했거나 전체 화면일 때만 잠김 (일반 탭·아이폰 사파리는 안 됨) → 실패하면 조용히 넘어가고 전체 화면이 되면 다시 시도
+const ROT = { on: (() => { try { return localStorage.getItem('cbt-rot') !== '0'; } catch { return true; } })(), can: !!(PHONE && screen.orientation?.lock), dir: '' };
+async function rotSync() {
+  if (!ROT.can) return;
+  if (!ROT.on) { ROT.dir = ''; try { screen.orientation.unlock(); } catch {} return; }
+  const d = ROT.dir || (screen.orientation.type.startsWith('landscape') ? 'landscape' : 'portrait');
+  try { await screen.orientation.lock(d); ROT.dir = d; } catch {}
+}
+document.addEventListener('fullscreenchange', rotSync);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') rotSync(); });
+addEventListener('pointerdown', () => { if (ROT.on && !ROT.dir) rotSync(); }, { passive: true });   // 처음 거절됐으면 누를 때 다시 시도
+setTimeout(rotSync, 1500);
 addEventListener('pointerdown', wakeSync, { passive: true });   // 처음 거절됐으면 누를 때 다시 시도
 setTimeout(wakeSync, 1500);
 document.addEventListener('input', e => {
+  if (e.target.id === 'rotOn') { ROT.on = e.target.checked; ROT.dir = ''; try { localStorage.setItem('cbt-rot', ROT.on ? '1' : '0'); } catch {} rotSync(); toast(ROT.on ? '🔒 지금 방향으로 화면 회전을 잠갔어요 (앱 · 전체 화면에서만 돼요)' : '🔓 화면 회전 잠금을 풀었어요'); return; }
   if (e.target.id === 'wakeOn') { WAKE.on = e.target.checked; try { localStorage.setItem('cbt-wake', WAKE.on ? '1' : '0'); } catch {} wakeSync(); toast(WAKE.on ? '📱 게임이 떠 있는 동안 화면이 안 꺼져요' : '📱 화면 꺼짐 방지를 껐어요'); return; }
 
   const id = e.target.id; if (!['sndSfx', 'sndBgm', 'sndMute'].includes(id)) return;
@@ -9093,9 +9130,9 @@ setInterval(() => {   // 5분 동안 조작이 없으면 보호기
   if (SV.on || !token || $('#app').hidden || S.away || RD || S.place || performance.now() - SV.input < SAVER.idle) return;
   svStart(HT ? 'hunt' : AU.on ? 'life' : 'idle');
 }, 5000);
-function svBeat(on) { return api('/api/saver', { k: SV.k, on, au: AU.on ? AU.kind : '' }).then(j => { if (j.hunt && SV.on) for (const x of ['kills', 'exp', 'gold']) SV.hunt[x] += j.hunt[x] || 0; if (j.saver?.got) SV.got = j.saver.got; took(j); return j; }); }
+function svBeat(on) { return api('/api/saver', { k: SV.k, on, au: AU.on ? AU.kind : '' }).then(j => { if (j.hunt && SV.on) { for (const x of ['kills', 'exp', 'gold']) SV.hunt[x] += j.hunt[x] || 0; SV.tix += j.hunt.tix || 0; } if (j.saver?.got) SV.got = j.saver.got; took(j); return j; }); }
 function svStart(k) {
-  SV.on = true; SV.k = k; SV.at = Date.now(); SV.got = {}; SV.hunt = { kills: 0, exp: 0, gold: 0 };
+  SV.on = true; SV.k = k; SV.at = Date.now(); SV.got = {}; SV.hunt = { kills: 0, exp: 0, gold: 0 }; SV.tix = 0;
   STEER.key.clear(); STEER.drag = null;
   let el = $('#saver'); if (!el) { el = document.createElement('div'); el.id = 'saver'; document.body.append(el); }
   const [ic, tx] = SV_TXT[k], where = k === 'hunt' && HT?.f ? `${HT.f.i || ''} ${HT.f.n}` : '';
@@ -9110,19 +9147,20 @@ function svDraw() {
   const m = Math.floor((Date.now() - SV.at) / 60e3), t = $('#svTime'); if (!t) return;
   t.textContent = m < 1 ? '방금 시작했어요' : `${m >= 60 ? `${Math.floor(m / 60)}시간 ` : ''}${m % 60}분째`;
   const g = SV.k === 'hunt' ? SV.hunt : SV.got, n = v => (v || 0).toLocaleString();
-  $('#svGot').innerHTML = SV.k === 'hunt' ? (g.kills ? `처치 ${n(g.kills)} · ✨ +${n(g.exp)} · 🪙 +${n(g.gold)}` : '') : SV.k === 'life' ? (g.job ? `☕ 알바 ${n(g.job)}번 · 🪙 +${n(g.gold)}` : g.exp ? `✨ +${n(g.exp)} · 🪙 +${n(g.gold)} · 🪵 +${n(g.wood)} · 🪨 +${n(g.stone)}` : '') : '';
+  $('#svGot').innerHTML = SV.k === 'hunt' ? (g.kills ? `처치 ${n(g.kills)} · ✨ +${n(g.exp)} · 🪙 +${n(g.gold)}${SV.tix ? ` · 🎫 황금 던전 티켓 +${SV.tix}` : ''}` : '') : SV.k === 'life' ? (g.job ? `☕ 알바 ${n(g.job)}번 · 🪙 +${n(g.gold)}` : g.exp ? `✨ +${n(g.exp)} · 🪙 +${n(g.gold)} · 🪵 +${n(g.wood)} · 🪨 +${n(g.stone)}` : '') : '';
   const r = $('#svRaid'), rl = RAIDQ.open ? Math.ceil((RAIDQ.open - srvNow()) / 1000) : 0; r.hidden = !(rl > 0);   // 2026-11-21 크게 + 남은 시간
   if (rl > 0) { const sig = `${RAIDQ.boss}|${rl}`; if (r.dataset.sig !== sig) { r.dataset.sig = sig; r.innerHTML = `<b>${RB().i} ${RB().n} 레이드 모집 중!</b><span>남은 시간 ${Math.floor(rl / 60)}:${String(rl % 60).padStart(2, '0')} · ${PHONE ? '화면을 누르면' : '아무 키나 누르면'} 참여 창이 떠요</span>`; iconize(r); } }
 }
 async function svWake() {
   if (!SV.on) return; SV.on = false; SV.wakeAt = performance.now(); clearInterval(SV.beatT); clearInterval(SV.tick);
-  const k = SV.k, h = { ...SV.hunt }; $('#saver').hidden = true; document.body.classList.remove('saver'); SV.input = performance.now();
+  const k = SV.k, h = { ...SV.hunt }, tix0 = SV.tix || 0; $('#saver').hidden = true; document.body.classList.remove('saver'); SV.input = performance.now();
   let j = null; try { j = await svBeat(0); } catch {}
   if (RAIDQ.open && !RD && srvNow() < RAIDQ.open) { raidSheet(); return; }   // 2026-11-21 보호기 중 레이드 모집이 열렸으면 돌아오자마자 모집 창 (결과 창보다 먼저)
   const s = j?.saver; if (!s || s.sec < 60) return;
   const g = k === 'hunt' ? { ...h, ...(j.hunt ? { kills: h.kills + (j.hunt.kills || 0), exp: h.exp + (j.hunt.exp || 0), gold: h.gold + (j.hunt.gold || 0) } : {}) } : s.got || {}, n = v => (v || 0).toLocaleString();
   if (k === 'idle') return;
-  const rows = k === 'hunt' ? [['처치', `${n(g.kills)}마리`], ['경험치', `+${n(g.exp)}`], ['골드', `+${n(g.gold)}`]]
+  const tix = tix0 + (j.hunt?.tix || 0);   // 2026-11-22 보호기 중 주운 황금 던전 티켓
+  const rows = k === 'hunt' ? [['처치', `${n(g.kills)}마리`], ['경험치', `+${n(g.exp)}`], ['골드', `+${n(g.gold)}`], ...(tix ? [['🎫 황금 던전 티켓', `+${tix}장`]] : [])]
     : g.job ? [['카페 알바', `${n(g.job)}번`], ['손님', `${n(g.guest)}명`], ['골드 (알바비 + 팁)', `+${n(g.gold)}`], ['생활 경험치', `+${n(g.exp)}`], ...(g.cafeUp ? [['알바 레벨', `Lv.${g.cafeUp}`]] : [])]   // 2026-11-22 카페 알바만 자동
     : [['생활 경험치', `+${n(g.exp)}${g.up ? ` (레벨 +${g.up})` : ''}`], ['골드 (물고기·작물 판 값)', `+${n(g.gold)}`], ['목재 · 석재', `🪵 +${n(g.wood)} · 🪨 +${n(g.stone)}`], ['낚은 물고기 · 수확한 작물', `${n(g.fish)}마리 · ${n(g.crop)}포기`]];
   if (!modal.hidden) return;
@@ -10045,12 +10083,21 @@ const kCnt = K => LIFE()?.cnt?.[K.cnt] || 0;
 const kReadyL = K => kingReady(K, me.hats, LIFE()?.cnt || {}), kReady = K => kReadyL(K).length > 0;
 const fkNext = () => kReadyL(FISH_KING)[0] || kingNext(FISH_KING, me.hats), fkReady = () => kReady(FISH_KING);
 const fishKing = (b, keep) => kingSheet(b, keep, KINGS.fish, FS_TABS, () => fishShop(b, true), '/api/fish/king', ['go', '🎣 낚시하러 가기']);
+// 2026-11-22 사냥왕 '몬스터 10종을 100마리씩': 사냥터 몬스터·보스마다 잡은 수 (다 잡은 것 초록, 못 잡은 것 위로). 접어 두고 누르면 펼침
+function mkList(cnt, need) {
+  const seen = new Set(), L = [];
+  for (const f of FIELDS) for (const m of [...f.mons.map(k => MONS[k]), f.boss]) if (m?.k && !seen.has(m.k)) { seen.add(m.k); L.push({ n: m.n, v: cnt['mk_' + m.k] || 0, f: f.n }); }
+  L.sort((a, b) => (a.v >= need) - (b.v >= need) || b.v - a.v);
+  const done = L.filter(x => x.v >= need).length;
+  return `<details class="mk-det"><summary>몬스터별 잡은 수 보기 (${done} / ${L.length}종 완료)</summary><div class="mk-grid">${L.map(x => `<span class="${x.v >= need ? 'ok' : ''}" title="${esc(x.f)}"><b>${esc(x.n)}</b><small>${x.v >= need ? '✔ ' : ''}${fmtN(Math.min(x.v, need))} / ${need}</small></span>`).join('')}</div></details>`;
+}
 function kingSheet(b, keep, K, tabs, back, url, go) {
   reopen = back;
   const n = kCnt(K), E = K.every, cnt = LIFE()?.cnt || {}, next = kingNext(K, me.hats), rl = kReadyL(K), ready = rl.length > 0, got = K.keys.filter(k => me.hats.includes(k)).length;
   const row = k => { const it = fkItem(k), g = kingGoal(K, k, cnt), own = me.hats.includes(k), can = rl.includes(k);
     const st = own ? chip('✔ 받음', 'up') : can ? bbtn('get:' + k, '받기', '', { main: true }) : chip(`🔒 ${fmtN(Math.min(g.now, g.need))} / ${fmtN(g.need)}${g.u}`);
-    return `<li class="bs-row fk-row${own ? ' own' : ''}"><span class="bs-ri fk-ic"><canvas data-k="${k}"></canvas></span><div><b class="t">${it.n}</b><div class="cs">${chip('🎯 ' + g.t, own ? '' : g.ok ? 'up' : 'gold')}${chip(kindOf(k))}${chip(fxText(it.fx || {}), 'up')}</div>${own ? '' : thinBar(Math.min(1, g.now / g.need))}</div><div class="bs-act">${st}</div></li>`; };
+    const mk = !own && K.goals?.[K.keys.indexOf(k)]?.mk ? mkList(cnt, K.goals[K.keys.indexOf(k)].mk) : '';
+    return `<li class="bs-row fk-row${own ? ' own' : ''}"><span class="bs-ri fk-ic"><canvas data-k="${k}"></canvas></span><div><b class="t">${it.n}</b><div class="cs">${chip('🎯 ' + g.t, own ? '' : g.ok ? 'up' : 'gold')}${chip(kindOf(k))}${chip(fxText(it.fx || {}), 'up')}</div>${own ? '' : thinBar(Math.min(1, g.now / g.need))}${mk}</div><div class="bs-act">${st}</div></li>`; };
   const body = `<div class="bs-card hero"><h4>${K.i} ${K.n} 세트<small>${got} / ${K.keys.length} 받음</small></h4>
       ${thinBar(got / K.keys.length)}
       <div class="cs">${K.goals ? '' : chip(`지금까지 ${K.what} ${fmtN(n)}${K.unit}`)}${next ? chip(ready ? `🎁 받을 보상 ${rl.length}개!` : '목표를 이루면 받기 버튼이 생겨요', ready ? 'up' : '') : chip('🏆 모두 모음', 'gold')}</div></div>
@@ -10688,7 +10735,7 @@ function onNet(m) {
   else if (m.t === 'nick') { const p = personOf(m.id); if (p) p.name = m.n; if (m.id === me.uid) { me.name = m.n; syncMe(); } }
   else if (m.t === 'mv') { const p = personOf(m.id); if (p && Array.isArray(m.p)) netRecv(p, m.p); }
   else if (m.t === 'atk') { const p = personOf(m.id); if (p && shown(p) && Number.isFinite(m.a)) townAtk(p, m.a); }
-  else if (m.t === 'look') { const p = personOf(m.p.id), d = m.p; if (p) Object.assign(p, { lv: d.lv, title: d.title, badge: d.badge || "", tagc: d.tagc || '', intro: d.intro, face: d.face, body: d.body, eyes: d.eyes, hat: d.hat, hair: d.hair, hairC: d.hairC, hatHair: d.hatHair !== false, suit: d.suit || '', wsk: d.wsk || {}, equip: d.equip || {}, cls: d.cls || 'sword', enh: d.enh || {} }); }
+  else if (m.t === 'look') { const p = personOf(m.p.id), d = m.p; if (p) Object.assign(p, { lv: d.lv, title: d.title, badge: d.badge || "", tagc: d.tagc || '', aura: d.aura ?? null, intro: d.intro, face: d.face, body: d.body, eyes: d.eyes, hat: d.hat, hair: d.hair, hairC: d.hairC, hatHair: d.hatHair !== false, suit: d.suit || '', wsk: d.wsk || {}, equip: d.equip || {}, cls: d.cls || 'sword', enh: d.enh || {} }); }
   else if (m.t === 'say') {
     if (S.blocked.has(m.id)) return;
     if (m.at) NET.chatAt = Math.max(NET.chatAt || 0, m.at);
@@ -10709,7 +10756,7 @@ function onNet(m) {
   setOnline();
 }
 // 내 겉모습·레벨이 바뀌면 다른 사람 화면에도 (서버가 저장된 값을 다시 읽음)
-const lookSig = () => JSON.stringify([me.lv, me.title, LIFE()?.badge || '', LIFE()?.tagc || '', me.intro, me.face, me.body, me.eyes, me.hat, me.hair, me.hairC, me.hatHair, me.suit, me.wsk, me.cls, me.enh, Object.values(me.equip || {}).map(it => it?.id)]);
+const lookSig = () => JSON.stringify([me.lv, me.title, LIFE()?.badge || '', LIFE()?.tagc || '', LIFE()?.aura ?? null, me.intro, me.face, me.body, me.eyes, me.hat, me.hair, me.hairC, me.hatHair, me.suit, me.wsk, me.cls, me.enh, Object.values(me.equip || {}).map(it => it?.id)]);
 function lookChanged() { if (!NET.ready) return; const s = lookSig(); if (s === NET.sig) return; NET.sig = s; clearTimeout(NET.lookT); NET.lookT = setTimeout(() => netSend({ t: 'look' }), 1600); }
 
 // ───────── 차단 목록 (설정) ─────────
@@ -11158,7 +11205,7 @@ const GUIDE = () => [
     ['몬스터 기믹', '몬스터는 가끔 💨 돌진 · 💢 달려들기 · 🪶 급강하 · 💥 내려찍기를 써요. 빨간 표시가 뜨면 곧 크게 아파요! 체력 음료를 꼭 챙기고, 기절 스킬로 끊을 수도 있어요.'],
     ['쓰러지면', `그 사냥에서 번 골드의 ${Math.round(HUNT.deathLoss * 100)}%를 잃고 마을로 돌아와요. 카페 음료(물약)를 챙겨요.`],
     ['레벨', `최고 레벨은 ${LV_CAP}. 레벨 10마다 칭호를 받아요.`],
-    ['🪙 황금 던전', `사냥터 포탈 북쪽 던전 입구. 티켓(매일 0시 ${GOLD_DG.tickets}장 충전, 최대 ${GOLD_DG.tixMax}장)으로 ${GOLD_DG.dur}초 도전! 스테이지마다 황금 몬스터 ${GOLD_DG.n}마리가 쏟아지고, 한 마리 골드가 스테이지마다 2배(10 → 20 → 40 …). 몸통박치기에 쓰러지거나 시간이 끝나면 끝. 다 물리친 스테이지까지는 ⚡ 즉시 소탕도 돼요.`],
+    ['🪙 황금 던전', `사냥터 포탈 북쪽 던전 입구. 티켓(매일 0시 ${GOLD_DG.tickets}장 충전, 최대 ${GOLD_DG.tixMax}장 · 사냥터에서도 아주 드물게 나옴)으로 ${GOLD_DG.dur}초 도전! 스테이지마다 황금 몬스터 ${GOLD_DG.n}마리가 쏟아지고, 한 마리 골드가 스테이지마다 2배(10 → 20 → 40 …). 몸통박치기에 쓰러지거나 시간이 끝나면 끝. 다 물리친 스테이지까지는 ⚡ 즉시 소탕도 돼요.`],
   ]],
   ['💪', '능력치 · 직업 · 스킬', [
     ['직업', '캐릭터창 위 버튼으로 검사(힘)·궁수(민첩)·마법사(지력)를 언제든 무료로 바꿔요. 장비는 세 무기를 다 끼고 있어요.'],

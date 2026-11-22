@@ -25,7 +25,8 @@ async function sha256(s) {   // index.js 와 같은 방식 (base64url)
 // 다른 사람에게 보이는 겉모습
 const badgeOfRow = r => { try { const b = JSON.parse(r.life || '{}').badge; return typeof b === 'string' ? b.slice(0, 24) : ''; } catch { return ''; } };
 const tagcOfRow = r => { try { const v = JSON.parse(r.life || '{}').tagc; return typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v : ''; } catch { return ''; } };
-export const lookRow = r => ({ lv: r.lv, title: r.title, badge: badgeOfRow(r), tagc: tagcOfRow(r), intro: r.intro, face: r.face, body: r.body, eyes: r.eyes, hat: r.hat, hair: r.hair || 'none', hairC: r.hair_c, hatHair: r.hat_hair !== 0, suit: r.suit || '', wsk: JSON.parse(r.wsk || '{}'), cls: r.cls || 'sword', enh: JSON.parse(r.enh || '{}'), equip: (e => ('weapon' in e ? {} : e))(JSON.parse(r.equip || '{}')) });
+const auraOfRow = r => { try { const v = JSON.parse(r.life || '{}').aura; return typeof v === 'string' ? v.slice(0, 24) : null; } catch { return null; } };   // 2026-11-22 세트 이펙트 (null = 예전 규칙: 입은 스킨 3개)
+export const lookRow = r => ({ lv: r.lv, title: r.title, badge: badgeOfRow(r), tagc: tagcOfRow(r), aura: auraOfRow(r), intro: r.intro, face: r.face, body: r.body, eyes: r.eyes, hat: r.hat, hair: r.hair || 'none', hairC: r.hair_c, hatHair: r.hat_hair !== 0, suit: r.suit || '', wsk: JSON.parse(r.wsk || '{}'), cls: r.cls || 'sword', enh: JSON.parse(r.enh || '{}'), equip: (e => ('weapon' in e ? {} : e))(JSON.parse(r.equip || '{}')) });
 // 모든 채널에 알리기 (관리자: 공지·내보내기·채팅 금지 등). skip = 지금 방(자기 자신은 부르지 않음)
 // 2026-11-22 마지막 관리자 공지 = 채팅창 맨 아래 고정 (settings 'notice' = {text, at}, 빈 글이면 지움)
 export async function saveNotice(DB, text) {

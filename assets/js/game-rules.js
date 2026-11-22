@@ -251,7 +251,7 @@ export const KINGS = {
   hunt: { id: 'huntking', n: '사냥왕', i: '⚔️', cnt: 'kills', every: 3000, what: '몬스터', unit: '마리', keys: kingKeys('huntking'), goals: [
     { t: '몬스터 3,000마리 잡기', u: '마리', need: 3000, v: c => c.kills || 0 },
     { t: '사냥터 보스 30번 잡기', u: '번', need: 30, v: c => c.boss || 0 },
-    { t: '몬스터 10종을 100마리씩 잡기', u: '종', need: 10, v: c => Object.keys(c).filter(k => k.startsWith('mk_') && c[k] >= 100).length },
+    { t: '몬스터 10종을 100마리씩 잡기', u: '종', need: 10, mk: 100, v: c => Object.keys(c).filter(k => k.startsWith('mk_') && c[k] >= 100).length },
     { t: '레이드 10번 성공하기', u: '번', need: 10, v: c => c.raid || 0 },
     { t: '몬스터 20,000마리 잡기', u: '마리', need: 20000, v: c => c.kills || 0 },
     { t: '늪지 보스 거대 코브라 잡기', u: '번', need: 1, v: c => c.mk_cobra || 0 },
@@ -813,6 +813,10 @@ export const SKIN_THEMES = [
   { id: 'maid', n: '알바왕', g: '카페', fx: { goldP: 2, hpP: 1, crit: 1 } },   // 2026-11-22 경험치 없음
 ];
 export const themeKeys = id => kingKeys(id);
+// 2026-11-22 세트 이펙트(등 뒤 문양)는 입은 스킨이 아니라 '모은' 스킨으로: 그 세트 6부위 중 AURA_NEED개를 가지면 열리고, 캐릭터창 → 스킨에서 따로 고름 (life.aura, '' = 없음)
+export const AURA_SETS = { rdragon: '레드 드래곤', ogre: '오우거', lich: '서리 해골 군주', fishking: '낚시왕', farmking: '농사왕', huntking: '사냥왕', magic: '마법소녀', cyber: '사이버 전사', bingom: '빙고 마스터', maid: '알바왕' }, AURA_NEED = 3;
+export const auraGot = (hats, id) => { const own = Array.isArray(hats) ? hats : []; return kingKeys(id).filter(k => own.includes(k)).length; };
+export const auraOk = (hats, id) => Object.hasOwn(AURA_SETS, id) && auraGot(hats, id) >= AURA_NEED;
 export const themeGot = (c, id) => { const own = Array.isArray(c.hats) ? c.hats : []; return themeKeys(id).filter(k => own.includes(k)).length; };
 export const themeDone = (c, id) => themeGot(c, id) >= themeKeys(id).length;
 const THEME_IDS = new Set(SKIN_THEMES.map(t => t.id));
@@ -1440,6 +1444,8 @@ export const gdgTix = (g, at) => {
   const k = Math.max(0, d - (g.day ?? d));
   return { n: k ? Math.max(g.n, Math.min(GOLD_DG.tixMax, g.n + T * k)) : g.n, day: d };
 };
+// 2026-11-22 사냥터 드랍: 화면을 켜 둔 사냥 sec초에 1장꼴 (5시간). 받아서 쌓을 수 있는 최대 max장 (하루 충전 tixMax와 따로)
+export const HUNT_TIX = { sec: 5 * 3600, max: 99 };
 export const gdgSweep = best => best > 0 ? GOLD_DG.n * GOLD_DG.gold * (2 ** best - 1) : 0;   // 1~best 스테이지를 다 잡은 골드
 export const gdgKind = i => GOLD_DG.kinds[(Math.floor(i / GOLD_DG.n) * 3 + i * 7) % 4];
 // 서버 확인: 화면이 보낸 스테이지별 처치 수를 정리 (앞 스테이지를 다 잡아야 다음이 있음, 초당 피해로 낼 수 있는 만큼까지만)

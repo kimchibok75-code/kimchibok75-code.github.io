@@ -1,6 +1,6 @@
 // 자동 사냥 계산 (기획서 4장). 화면의 전투는 보여 주기용이고, 실제 결과는 여기서 정해짐.
 // 흐른 시간만큼 몬스터를 한 마리씩 잡는 과정을 빠르게 흉내 냄.
-import { FREEZE, CHAIN, FIELDS, MONS, HUNT, POTS, FAR, derive, expPenalty, addExp, pick, biteDmg, cntAdd, gimOf, gimDmg, potPick, offlineLife, OFF_XP, HUNT_RATE } from '../../assets/js/game-rules.js';
+import { FREEZE, CHAIN, FIELDS, MONS, HUNT, POTS, FAR, derive, expPenalty, addExp, pick, biteDmg, cntAdd, gimOf, gimDmg, potPick, offlineLife, OFF_XP, HUNT_RATE, HUNT_TIX, gdgTix } from '../../assets/js/game-rules.js';
 
 const MAX_STEPS = 300000;   // 한 번 계산할 때 최대 반복 (안전장치)
 
@@ -135,6 +135,11 @@ export function settle(c, at, onGap = HUNT.onlineGap, pu) {   // onGap: 100%로 
   if (c.life && onT >= 10) {
     const [g0, e0, w0] = Array.isArray(c.life.hgr) ? c.life.hgr : [0, 0, 0], w = Math.min(HUNT_RATE.keep, w0 + onT), k = onT / (Math.min(HUNT_RATE.keep, w0) + onT);
     c.life.hgr = [Math.round(g0 + (onG / onT * 60 - g0) * k), Math.round(e0 + (onE / onT * 60 - e0) * k), Math.round(w)];
+  }
+  // 2026-11-22 황금 던전 티켓 드랍 (아주 드묾): 화면을 켜 둔 사냥 시간(onT)으로만, 5시간에 1장꼴. 화면을 닫은 몫은 안 침
+  if (c.life && onT > 0 && Math.random() < 1 - Math.exp(-onT / HUNT_TIX.sec)) {
+    const g = c.life.gdg = { ...(c.life.gdg || {}) }, t = gdgTix(g, at);
+    if (t.n < HUNT_TIX.max) { g.n = t.n + 1; g.day = t.day; delete g.used; out.tix = 1; cntAdd(c, 'huntTix'); }
   }
   cntAdd(c, 'kills', out.kills); if (out.bosses.length) cntAdd(c, 'boss', out.bosses.length);
   if (offline >= 60 && !out.died) out.life = offlineLife(c, offEff * (1 - HUNT.offlineHunt));
