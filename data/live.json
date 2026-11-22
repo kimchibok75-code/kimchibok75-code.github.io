@@ -1,20 +1,20 @@
 {
-  "updatedAt": 1795367303972,
-  "open": true,
+  "updatedAt": 1795368428974,
+  "open": false,
   "channelName": "김치복",
   "channelImage": "https://nng-phinf.pstatic.net/MjAyNjEwMTRfMTYw/MDAxNzkxOTA1NTU1NjM1.o3ggEYjuo83AOpOIG7VyXYM4Npbv5dFgg6_al145gJkg.fZMo3uviMNXMm4EfxdulsY-rlScNqCtkQlWbPErZmX0g.PNG/image.png",
   "description": "금,토,일 오후 9시 생방 / 다시 보기 -> 유튜브 '풀치복' 채널",
   "followers": 2232,
   "url": "https://chzzk.naver.com/d44a982c742226605f4fcf3b6b4e7629",
   "title": "김치안즈 정출 전 마지막 테스트 월드",
-  "viewers": 30,
+  "viewers": null,
   "category": "림월드",
   "tags": [
     "림월드유튜버"
   ],
   "openDate": 1795346972000,
-  "closeDate": null,
-  "thumb": "https://livecloud-thumb.akamaized.net/chzzk/livecloud/KR/stream/27976651/live/22358481/publish/69292420/thumbnail/image_720.jpg",
+  "closeDate": 1795368080000,
+  "thumb": null,
   "history": [
     {
       "id": 16300700,
