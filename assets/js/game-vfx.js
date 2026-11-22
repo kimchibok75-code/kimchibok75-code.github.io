@@ -3,7 +3,8 @@
 // 빛은 미리 그려 둔 부드러운 빛 점(glow)을 'lighter'(더하기)로 겹쳐 그림 → 화려하지만 가벼움 (shadowBlur·filter 안 씀)
 // vfxCast(스킬 id, {x, y: 발, tx, ty: 목표, dir}) : 쓰는 순간 / vfxHit(스킬 id, {x, y: 손, tx, ty, i: 몇 번째 타격, px, py: 앞 목표}) : 맞는 순간
 const PHONE = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
-const MAXP = PHONE ? 240 : 520, MAXS = PHONE ? 50 : 110;
+let MAXP = PHONE ? 240 : 520, MAXS = PHONE ? 50 : 110;
+export function vfxLevel(k) { MAXP = Math.round((PHONE ? 240 : 520) * k); MAXS = Math.round((PHONE ? 50 : 110) * k); }   // 2026-11-22 그래픽 설정 (1 = 높음, .6 보통, .3 낮음)
 const P = [], S = [], Q = [], DK = [];   // P = 알갱이, S = 모양(고리·줄기·번개·마법진…), Q = 시간 예약, DK = 어두운 연기 (더하기 말고 보통으로 그림)
 let last = 0, T0 = 0;
 const rnd = (a, b) => a + Math.random() * (b - a);

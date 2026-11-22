@@ -4,7 +4,17 @@
 
 let A = null, master = null, sfxBus = null, bgmBus = null, noiseBuf = null;
 const live = new Map(); let total = 0;   // 동시에 나는 소리 수 (너무 많이 겹치지 않게)
-export const SND = (() => { let o = {}; try { o = JSON.parse(localStorage.getItem('cbt-snd')) || {}; } catch {} return { sfx: o.sfx ?? .7, bgm: o.bgm ?? .4, mute: !!o.mute }; })();
+// mix (2026-11-22 건의: 휴대폰에서 게임을 켜면 유튜브 창 모드가 멈춤): 켜면 배경 음악 파일을 <audio>가 아니라 Web Audio 버퍼로 틀어서
+//   안드로이드가 '소리 차지(오디오 포커스)'를 게임에 넘기지 않음 → 다른 앱 소리가 안 멈춤. 아이폰은 audioSession 'ambient'(섞어 듣기, 무음 스위치를 따름)
+//   버퍼는 메모리를 아끼려고 24kHz 한 채널로 줄여 두고 지금 곡(+마을 곡)만 기억. 휴대폰은 기본 켬, PC는 기본 끔
+const TOUCH = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+export const SND = (() => { let o = {}; try { o = JSON.parse(localStorage.getItem('cbt-snd')) || {}; } catch {} return { sfx: o.sfx ?? .7, bgm: o.bgm ?? .4, mute: !!o.mute, mix: o.mix ?? TOUCH }; })();
+const sessSync = () => { try { if (navigator.audioSession) navigator.audioSession.type = SND.mix ? 'ambient' : 'auto'; } catch {} };
+sessSync();
+export function sndMix(on) {
+  SND.mix = !!on; sessSync(); try { localStorage.setItem('cbt-snd', JSON.stringify(SND)); } catch {}
+  for (const k in FA) FA[k].el.pause(); bufStop(); M.mode = undefined; M.load = null; musicKick();
+}
 export function sndSave() {
   try { localStorage.setItem('cbt-snd', JSON.stringify(SND)); } catch {}
   if (!A) return;
@@ -163,18 +173,42 @@ function fileOf(mode) {
   }
   return o;
 }
+// 섞어 듣기용 버퍼 (mix)
+const MIXB = new Map(), BADB = new Set(); let BS = null;
+function bufStop() { if (BS) { try { BS.src.stop(); } catch {} try { BS.src.disconnect(); } catch {} BS = null; } }
+async function bufLoad(mode) {
+  if (MIXB.has(mode)) return MIXB.get(mode);
+  const ab = await (await fetch(FILES[mode].src)).arrayBuffer();
+  const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext, oc = new OC(1, 1, 24000);
+  const d = await new Promise((ok, no) => { const p = oc.decodeAudioData(ab, ok, no); if (p && p.then) p.then(ok, no); });   // 24kHz로 풀기
+  const ch = d.numberOfChannels, b = A.createBuffer(1, d.length, d.sampleRate), o = b.getChannelData(0);
+  for (let c = 0; c < ch; c++) { const s = d.getChannelData(c); for (let i = 0; i < s.length; i++) o[i] += s[i] / ch; }   // 한 채널로 합침 (메모리 절반)
+  for (const k of [...MIXB.keys()]) if (k !== 'town') MIXB.delete(k);   // 지금 곡 + 마을 곡만 기억
+  MIXB.set(mode, b); return b;
+}
+function bufPlay(mode) {
+  M.load = mode;
+  bufLoad(mode).then(b => {
+    if (M.load === mode) M.load = null;
+    if (M.mode !== mode || !SND.mix || BS || !A || A.state !== 'running') return;
+    const src = A.createBufferSource(), g = A.createGain(); src.buffer = b; src.loop = true; g.gain.value = FILES[mode].v;
+    src.connect(g); g.connect(bgmBus); src.start(); BS = { mode, src };
+  }).catch(() => { if (M.load === mode) M.load = null; BADB.add(mode); if (M.mode === mode) { M.mode = undefined; musicKick(); } });   // 못 풀면 코드 노래로
+}
 function musicKick() {
   if (!A || A.state !== 'running') return;
   const want = SND.mute || SND.bgm <= 0 ? null : M.want;
-  const fileOn = want && FILES[want];
-  if (want === M.mode && (M.timer || !want || (fileOn && FA[want] && !FA[want].el.paused))) return;
+  const mix = SND.mix, fileOn = want && FILES[want] && !(mix && BADB.has(want));
+  if (want === M.mode && (M.timer || !want || (fileOn && (mix ? (BS?.mode === want || M.load === want) : FA[want] && !FA[want].el.paused)))) return;
   clearInterval(M.timer); M.timer = null; M.mode = want;
-  for (const k in FA) if (k !== want) FA[k].el.pause();
+  for (const k in FA) if (k !== want || mix) FA[k].el.pause();
+  if (BS && (BS.mode !== want || !mix)) bufStop();
   if (!want) return;
+  if (fileOn && mix) { if (!BS) bufPlay(want); return; }
   if (fileOn) { const o = fileOf(want); if (o) { o.el.play().catch(() => {}); return; } }
   M.step = 0; M.next = A.currentTime + .15; M.timer = setInterval(schedule, 120); schedule();
 }
 // 배경 음악 바꾸기 (null = 끔)
 export function bgm(mode) { if (mode && !FILES[mode] && mode.includes('-')) mode = mode.split('-')[0]; M.want = mode; musicKick(); }   // 'hunt-plain'처럼 파일이 없으면 코드 노래 'hunt'
 // 지금 소리 상태 (확인용): 'running'이면 소리가 남
-export const sndState = () => ({ ctx: A?.state || 'none', music: M.mode, playing: total });
+export const sndState = () => ({ ctx: A?.state || 'none', music: M.mode, playing: total, mix: SND.mix, buf: BS?.mode || null, file: Object.keys(FA).filter(k => !FA[k].el.paused) });

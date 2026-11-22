@@ -1209,5 +1209,10 @@
 - **🔒 휴대폰 화면 회전 잠금** (2026-11-22): 설정 → 소리 아래 체크 (`ROT`, `rotSync`, localStorage `cbt-rot`, 기본 켬). `screen.orientation.lock(지금 방향)` → 브라우저 규칙상 설치한 앱·전체 화면에서만 됨 (일반 탭·아이폰은 조용히 실패)
 - **사냥왕 몬스터별 수** (2026-11-22): `KINGS.hunt` 목표에 `mk: 100` → `kingSheet`가 `mkList`로 '몬스터별 잡은 수 보기' 접기 칸 (FIELDS 몬스터 + 보스, `cnt.mk_종류`)
 - **✨ 세트 이펙트 따로 장착** (2026-11-22, 사용자 요청): 같은 세트 6부위 중 3개를 **가지면** 열림 (`AURA_SETS`, `AURA_NEED`, `auraGot`, `auraOk` — game-rules.js). 고른 것 `life.aura` ('' = 없음, 고른 적 없으면 null = 예전 규칙: 입은 4부위 중 3개). 서버 `/api/aura {k}`, town.js `lookRow`의 `aura` → 다른 사람에게도 보임. 화면 `raidFxOf`, 캐릭터창 → 스킨 맨 아래 `#auraList` (타일 그림 `skinTile(…, 'aura')`). 새 세트 이펙트는 `RAID_FX` + `AURA_SETS`에 한 줄씩
+- **🖥️ 그래픽 설정** (2026-11-22, #31, 옛날 휴대폰 렉): 설정 → 그래픽 높음·보통·낮음 (`GFX`, `GFX_STEPS`, `gfxSetHtml`, localStorage `cbt-gfx`, 기본 높음 = 예전과 똑같음). 바꾸면 새로 고침해야 적용
+  - 높음/보통/낮음: 해상도 상한 `GFX.dpr` 2/1.5/1.15(PC 1) · 그리는 횟수 `fps` 제한 없음/60/30 (`frame`) · 스킬 이펙트 알갱이 `fx` 1/.6/.3 (game-vfx.js `vfxLevel`) · 그리는 다른 사람 수 `ppl` 999/30/12 (`gfxNear`, 가까운 사람부터, 마을·치복동·레이드) · 꾸밈 `deco` 2/1/0 (물결 `drawWater`, 굴뚝 연기 `drawSmoke`(보통은 6덩이), 사냥터 `drawAmbient`, 레이드 `raidAmbient`, 남의 세트 이펙트) · 건물 그림 `SPR_K`, 바닥 `GK`도 낮춤
+  - 낮음은 `<html class="gfx-low">` → 모든 box-shadow·text-shadow, 물고기 그림 테두리 필터 끔
+  - 새 꾸밈 효과를 만들면 `GFX.deco`로 끌 수 있게
+- **🎧 다른 앱 소리와 같이 듣기** (2026-11-22, #31, 건의: 휴대폰에서 게임을 켜면 유튜브 창 모드가 멈춤): `SND.mix` (휴대폰 기본 켬, PC 끔, 설정 체크 `#sndMixOn` → `sndMix`). 켜면 배경 음악 파일을 `<audio>` 대신 Web Audio 버퍼(24kHz 한 채널, 지금 곡 + 마을 곡만 기억 `MIXB`)로 틀어서 안드로이드 오디오 포커스를 안 잡음, 아이폰은 `navigator.audioSession.type = 'ambient'`(무음 스위치를 따름). 못 풀면 코드 노래. 확인 `sndState()`의 `buf`·`file`. 진짜 휴대폰에서 확인 필요
 - 서리 해골 군주 왕관 (2026-11-22): lich-art.py `hatbox` 오른쪽을 515로 (예전 560이라 옆 옷 그림 조각이 같이 잘려 왕관이 왼쪽으로 치우치고 지저분했음) → `LCS.hat` [-22.25, -64, 45, 45.5]
 - 설원 늑대가 '거미로 변한다'는 제보 (2026-11-22): 그림 파일·스프라이트 이름·모션 모두 정상 확인. 늑대 공격 그림이 앞모습에 발톱을 쫙 편 모양이라 작게 보면 거미처럼 보일 수 있음 (코드 버그 아님)

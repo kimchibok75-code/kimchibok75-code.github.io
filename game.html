@@ -874,6 +874,9 @@ body.hunting .side { display: none; }
 .sndset { display: grid; gap: 8px; background: var(--paper-2, #f6efe2); border-radius: 12px; padding: 10px 12px; margin: 6px 0 10px; }
 .sndset label { display: grid; grid-template-columns: 7.5em 1fr; align-items: center; gap: 8px; font-weight: 700; }
 .sndset label.chk { display: flex; gap: 6px; font-weight: 600; }
+/* 2026-11-22 그래픽 '낮음': 창·글자 그림자와 그림 테두리 필터를 끔 (옛날 휴대폰에서 창이 덜 끊김) */
+.gfx-low *, .gfx-low *::before, .gfx-low *::after { box-shadow: none !important; text-shadow: none !important; }
+.gfx-low .fpic, .gfx-low .chip.cpn img { filter: none !important; }
 .sndset input[type=range] { width: 100%; accent-color: #e8553a; }
 .skgrid.raid button { position: relative; } .skgrid.raid .rlv { position: absolute; left: 4px; top: 4px; z-index: 1; background: #b8392f; color: #fff; border-radius: 7px; padding: 1px 5px; font-size: 10.5px; line-height: 1.3; pointer-events: none; }
 .iconbtn.adm { background: #efe7ff; border-color: #6c4fc2; }
@@ -1644,8 +1647,8 @@ import { GOLD_DG, gdgTix, gdgGold, gdgHpF, gdgAtk, gdgSweep, gdgKind, cafeMul, L
   T, MW, MH, START, STAGES, maxSt, gachaOddsOf, ITEM_NAMES, makeItem, OPTS, OPT_N, W_OPTS, A_OPTS, optText, FISH_SHOP, FISHING, fishOdds, fishHit, fishCasts, isBigFish, DEX_STEP, DEX_FX, DEX_SKINS, dexN, dexSkinGot, SKIN_THEMES, themeKeys, themeGot, themeDone, BADGES, BADGE_GROUPS, badgeOf, hasBadge, FISH_RIVER, FISH_SEA, FISH_LIST, FISH_BY, fishByName, FG_KEYS, RODS, BAITS, FISH_BAG, FISH_STORE, CROP_STORE, CROP_LIST, CROP_BY, HOES, FERTS, FARM, farmPlots, cropPool, cropOdds, cropW, plotStage, isBigCrop, GATHER, RES, WORK, workSettle, WORK_PRO, workOne, workRate, HOUSE, costText, WISH, WISH_TABLE, wishTable, BUFFS, wishGold, wishExp, huntGoldN, huntExpN,
   TITLES, TITLE_GROUPS, titleOf, titleName, titleProg, titleFx, skinFx, fxText,
   dayKey, dailyTasks, dailyProg, DAILY_N, STAMP_GOAL, dailyGold, weekBox, eventNow, nextEvent, EVENTS, LIVE_FX, liveGift, VILLAGE, worldFx, NPC_MAX, npcBlk, npcLeft, npcList, npcProg, npcActive, npcGold, npcExp, npcRew, potPick, OFFLINE_LIFE } from './assets/js/game-rules.js?v=__BUILD__';
-import { sfx, bgm, SND, sndSave, sndUnlock } from './assets/js/game-sound.js?v=__BUILD__';
-import { vfxCast, vfxHit, vfxDraw, vfxClear, vfxEnv, fairyStart, fairyFollow, fairyShot } from './assets/js/game-vfx.js?v=__BUILD__';   // 2026-11-21 스킬 이펙트
+import { sfx, bgm, SND, sndSave, sndUnlock, sndMix } from './assets/js/game-sound.js?v=__BUILD__';
+import { vfxCast, vfxHit, vfxDraw, vfxClear, vfxEnv, vfxLevel, fairyStart, fairyFollow, fairyShot } from './assets/js/game-vfx.js?v=__BUILD__';   // 2026-11-21 스킬 이펙트
 import { iconize, preloadIcons, fillTextIco, measureTextIco, drawIco, emojiKey, ico, icoImgFlat, setIconOverride } from './assets/js/game-icons.js?v=__BUILD__';
 import { G, PATH, WATER, STONE, SOIL, DOCK, SAND, GRAVEL, FOREST, tileAt, isSolid, noise2, inCore, BUILDINGS as MAP_BUILDINGS, SPOTS, PORTAL, BACK, FISH_AT, PLOTS, BENCHES, NODES, DECO,
   HOUSE_W, HOUSE_H, DPORTAL, ROOM_W, ROOM_H, ROOM_DOOR, soft, PLAZA_C, PLAZA_R, nearWater, waterIn, shoreNear, seaAt, coastY, SEA_AT, fishShadows, FSHADOW } from './assets/js/game-map.js?v=__BUILD__';
@@ -2079,7 +2082,7 @@ function drawChar(ctx, x, y, c, t = 0, scale = 1) {
   const dL = brk ? (bPose ? .95 : spin ? 1.65 + ds * .25 : bInv ? 2.6 : .3 + Math.max(0, ds) * 2.7) : dmv === 0 ? 2.45 + ds * .45 : dmv === 1 ? .35 + Math.max(0, ds) * 2.4 : 1.1 + Math.sin(DB / 2) * .9;
   const dR = brk ? (bPose ? -2.95 : spin ? -1.65 - ds * .25 : bInv ? -2.6 : -.3 - Math.max(0, -ds) * 2.7) : dmv === 0 ? -2.45 + ds * .45 : dmv === 1 ? -.35 - Math.max(0, -ds) * 2.4 : Math.sin(DB / 2) > 0 ? -2.75 : -.5;
   if (!sit) { const rb = c.still ? 0 : c === me ? (me.roof?.h || 0) : (c.rz || 0), dz = Math.max(0, jz - rb), k = Math.max(.45, 1 - dz / 160); ctx.fillStyle = `rgba(31,42,58,${.18 * k})`; ctx.beginPath(); ctx.ellipse(0, dz, 11 * k, 3.5 * k, 0, 0, Math.PI * 2); ctx.fill(); }   // 지붕 위면 그림자도 지붕에
-  { const fk = raidFxOf(c); if (fk) setAura(ctx, fk, t + (c.seed || 0)); }   // 2026-11-20 레이드 세트를 다 입으면 캐릭터 뒤에 문양 (드래곤 붉게 · 오우거 초록)
+  { const fk = (GFX.deco || c === me) && raidFxOf(c); if (fk) setAura(ctx, fk, t + (c.seed || 0)); }   // 2026-11-20 레이드 세트를 다 입으면 캐릭터 뒤에 문양 (드래곤 붉게 · 오우거 초록)
   const eq = c.equip || {}, hy = -45 - bob, P = [];
   // 뒷머리(긴 머리·묶은 머리)는 몸·팔보다 먼저 그려서 몸 뒤로
   const hp = hairParts(c.hair, c.hairC || HAIR_COLORS[0], hy);
@@ -2247,8 +2250,16 @@ let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 214748364
 // cbt-booting = 로딩 중 표시 (로딩이 끝나고 10초 버티면 지움). 남아 있으면 지난번에 튕긴 것
 const PHONE = innerWidth <= 760 || matchMedia('(pointer: coarse)').matches;
 const LOWMEM = (() => { let n = 0; try { n = +localStorage.getItem('cbt-lowmem') || 0; if (localStorage.getItem('cbt-booting') === '1') { n = Math.min(3, n + 1); localStorage.setItem('cbt-lowmem', String(n)); } localStorage.setItem('cbt-booting', '1'); } catch {} return n; })();
-const SPR_K = PHONE ? [1.5, 1.25, 1, 1][LOWMEM] : 2;   // 건물·나무 그림 해상도
-let GK = PHONE ? [1, .75, .6, .5][LOWMEM] : 1.6, ground = null;
+// 2026-11-22 그래픽 설정 (설정 → 🖥️ 그래픽, 이 기기에만 저장 localStorage cbt-gfx, 기본 '높음' = 예전과 똑같음)
+//   해상도(dpr) · 1초에 그리는 횟수(fps, 0 = 제한 없음) · 이펙트 알갱이 비율(fx) · 그리는 다른 사람 수(ppl) · 꾸밈(물결·연기·분위기·남의 세트 이펙트) · 창 그림자
+const GFX_LV = (() => { try { const v = localStorage.getItem('cbt-gfx'); return v === 'mid' || v === 'low' ? v : 'high'; } catch { return 'high'; } })();
+const GFX = { lv: GFX_LV, ...({ high: { dpr: 2, fps: 0, fx: 1, ppl: 999, deco: 2 }, mid: { dpr: 1.5, fps: 60, fx: .6, ppl: 30, deco: 1 }, low: { dpr: PHONE ? 1.15 : 1, fps: 30, fx: .3, ppl: 12, deco: 0 } })[GFX_LV] };
+const GFX_LOW = GFX.lv === 'low';
+vfxLevel(GFX.fx); if (GFX_LOW) document.documentElement.classList.add('gfx-low');   // 낮음: 창·글자 그림자도 끔 (CSS .gfx-low)
+const SPR_K = Math.min(PHONE ? [1.5, 1.25, 1, 1][LOWMEM] : 2, { high: 9, mid: PHONE ? 1.25 : 1.5, low: 1 }[GFX.lv]);   // 건물·나무 그림 해상도
+let GK = Math.min(PHONE ? [1, .75, .6, .5][LOWMEM] : 1.6, { high: 9, mid: PHONE ? .75 : 1.25, low: PHONE ? .6 : 1 }[GFX.lv]), ground = null;
+// 그리는 다른 사람 수 제한: 많으면 나와 가까운 사람부터
+const gfxNear = list => list.length <= GFX.ppl ? list : [...list].sort((a, b) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y)).slice(0, GFX.ppl);
 // 로딩 막대 (pct = 0~100)
 function bootStep(pct, msg) {
   const b = document.getElementById('bootBar'), m = document.getElementById('bootMsg');
@@ -2579,7 +2590,7 @@ function emote(ch, e) { if (ch === me) { netSend({ t: 'emo', e }); sfx('pop'); }
 const cv = $('#map'), ctx = cv.getContext('2d');
 let cam = { x: me.x, y: me.y }, W = 0, H = 0, DPR = 1;
 function resize() {
-  const d = Math.min(devicePixelRatio || 1, LOWMEM >= 2 ? 1.5 : 2), w = cv.clientWidth, h = cv.clientHeight;
+  const d = Math.min(devicePixelRatio || 1, LOWMEM >= 2 ? 1.5 : 2, GFX.dpr), w = cv.clientWidth, h = cv.clientHeight;
   if (w === W && h === H && d === DPR) return;
   DPR = d; W = w; H = h; cv.width = W * DPR; cv.height = H * DPR;
   if (W && H && !$('#app').hidden) try { render(performance.now()); } catch {}
@@ -2742,7 +2753,8 @@ function puffImg(c) {
 }
 function drawSmoke(b, now) {
   const C = CHIMNEY[b.id], im = ART['b-' + b.id]; if (!C || !im) return;
-  const R = bImgRect(b, im), sx = R.x + C[0] * R.w, sy = R.y + C[1] * R.h, t = now / 1000, N = 11, LIFE = 4.6, pi = puffImg(C[2]);
+  if (!GFX.deco) return;
+  const R = bImgRect(b, im), sx = R.x + C[0] * R.w, sy = R.y + C[1] * R.h, t = now / 1000, N = GFX.deco > 1 ? 11 : 6, LIFE = 4.6, pi = puffImg(C[2]);
   const seed = b.x * 7.3 + b.y * 3.1, wind = .75 + Math.sin(t * .23 + seed) * .35;   // 바람은 천천히 세졌다 약해졌다
   ctx.save();
   for (let i = 0; i < N; i++) {
@@ -3323,9 +3335,10 @@ document.addEventListener('click', e => { const cp = e.target.closest?.('.chip.c
 document.addEventListener('click', e => { if (e.target.closest?.('#nbChip')) toast(`🌱 초보자 버프: ${NEWBIE.max}레벨까지 사냥·레이드·자리 비움 등에서 얻는 경험치와 골드가 2배예요`); });
 addEventListener('unhandledrejection', e => showErr(e.reason));
 function frame(now) {
+  requestAnimationFrame(frame);
+  if (GFX.fps && now - last < 1000 / GFX.fps - 4) return;   // 2026-11-22 그래픽 '보통'·'낮음'은 1초에 60·30번만 그림
   const dt = Math.min(.05, (now - last) / 1000); last = now; clock += dt;
   if (!$('#app').hidden && !S.away && !SV.on) { try { update(dt, now); render(now); drawStick(); } catch (e) { showErr(e); } }   // 화면 보호기 중에는 안 그림   // 오류가 나도 게임이 멈추지 않게
-  requestAnimationFrame(frame);
 }
 // 화면 이동은 실제 화면 점(기기 픽셀) 단위로 맞춤: 배율 125%·150% 화면에서 1칸·2칸씩 들쭉날쭉 움직이며 떨리던 것 해결
 const pxR = v => Math.round(v * DPR) / DPR;
@@ -3474,7 +3487,7 @@ function render(now) {
   const vx0 = cam.x - W / z / 2, vy0 = cam.y - H / z / 2, vw = W / z, vh = H / z;
   const sx = Math.max(0, Math.floor(vx0)), sy = Math.max(0, Math.floor(vy0)), sw = Math.min(MW * T - sx, Math.ceil(vw) + 2), sh = Math.min(MH * T - sy, Math.ceil(vh) + 2);
   if (ground && sw > 0 && sh > 0) ctx.drawImage(ground, sx * GK, sy * GK, sw * GK, sh * GK, sx, sy, sw, sh);
-  drawWater(now, vx0, vy0, vw, vh);
+  if (GFX.deco) drawWater(now, vx0, vy0, vw, vh);
   drawShadows(now, vx0, vy0, vw, vh);
   drawPlots(now);
   if (me.path.length && !STEER.on) { const d = me.path[me.path.length - 1]; ctx.strokeStyle = 'rgba(232,85,58,.85)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(d.x, d.y + 6, 9 + Math.sin(now / 150) * 2, 4, 0, 0, 7); ctx.stroke(); }
@@ -3488,7 +3501,7 @@ function render(now) {
   for (const s of SPOTS) { if (s.id === 'fountain') list.push({ y: (s.y + 1.6) * T, f: () => drawFountain(s, now) }); if (s.id === 'screen') list.push({ y: (s.y + s.h) * T, f: () => drawScreen(s, now) }); }
   if (vis(PORTAL.x, PORTAL.y)) list.push({ y: PORTAL.y, f: () => drawPortal(now) });
   for (const b of BENCHES) list.push({ y: b.y * T + 24, f: () => drawBench(b) });
-  const chars = [me, ...people.filter(shown)];
+  const chars = [me, ...gfxNear(people.filter(p => shown(p) && vis(p.x, p.y)))];
   for (const c of chars) if (vis(c.x, c.y)) list.push({ y: c.y + (c.jfly ? 600 : 0), f: () => drawChar(ctx, c.x, c.y + 6, c, clock + (c.seed || 0)) });   // 더블 점프로 건물 위를 나는 중이면 건물보다 앞에
   for (const p of NPC.list) if (vis(p.x, p.y)) list.push({ y: p.y, f: () => drawChar(ctx, p.x, p.y + 6, p, clock + p.seed) });
   if (vis(KC.x, KC.y)) list.push({ y: KC.y, f: () => drawChar(ctx, KC.x, KC.y + 6, KC, clock + KC.seed) });   // 낚시왕 김참치
@@ -3538,7 +3551,7 @@ function renderDong(now) {
   for (const d of DTREES) if (!d.off && vis(d.x * T, d.y * T)) list.push({ y: d.y * T + T - 3, f: () => drawDeco(d) });
   for (const b of DBENCH) if (vis(b.x * T, b.y * T)) list.push({ y: b.y * T + 24, f: () => drawBench(b) });
   list.push({ y: GATE_D.y, f: () => drawGate(GATE_D, now) });
-  const chars = [me, ...people.filter(shown)];
+  const chars = [me, ...gfxNear(people.filter(p => shown(p) && vis(p.x, p.y)))];
   for (const c of chars) if (vis(c.x, c.y)) list.push({ y: c.y + (c.jfly ? 600 : 0), f: () => drawChar(ctx, c.x, c.y + 6, c, clock + (c.seed || 0)) });
   list.sort((a, b) => a.y - b.y).forEach(o => o.f());
   drawTownAtk();
@@ -4938,6 +4951,7 @@ function ogreAmbient(now) {
   ctx.restore();
 }
 function raidAmbient(now) {
+  if (!GFX.deco) return;   // 2026-11-22 그래픽 '낮음'
   if (RD.boss === 'lich') return lichAmbient(now);
   if (RD.boss === 'ogre') return ogreAmbient(now);
   const WP = RW(), LAKE = 3.5 * T, LAKE2 = 5.7 * T, tt = now / 1000;
@@ -5643,7 +5657,7 @@ function renderRaid(now) {
   const list = [{ y: D0.y, f: bossDraw }];
   // 2026-11-20 화면 밖 사람은 안 그림. 휴대폰은 가까운 25명까지만 (레이드는 최대 150명)
   const vw2 = W / z / 2 + 60, vh2 = H / z / 2 + 90, inV = o => Math.abs(o.x - cam.x) < vw2 && Math.abs(o.y - cam.y) < vh2;
-  let others = [...RD.ps.values()].filter(inV); if (PHONE && others.length > 25) others = others.sort((a, b) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y)).slice(0, 25);
+  let others = [...RD.ps.values()].filter(inV); if (PHONE && others.length > 25) others = others.sort((a, b) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y)).slice(0, 25); others = gfxNear(others);
   if (RD.boss === 'lich' && RD.sk) for (const o of RD.sk.values()) if (inV(o)) list.push({ y: o.y, f: () => lichSkDraw(o) });   // 2026-11-22 해골 병사
   for (const o of others) list.push({ y: o.y, f: () => { ctx.save(); if (o.dead) ctx.globalAlpha = .45; drawChar(ctx, o.x, o.y + 6, o, clock + o.seed); ctx.restore(); } });
   list.push({ y: me.y, f: () => { ctx.save(); if (RD.dead) ctx.globalAlpha = .5; if (me.hurt > 0 && Math.floor(clock * 16) % 2) ctx.globalAlpha *= .45; drawChar(ctx, me.x, me.y + 6, me, clock); ctx.restore(); raidAura(); } });
@@ -6646,7 +6660,7 @@ function renderHunt(now) {
     if (HT.bt > 0) { ctx.save(); ctx.globalAlpha = .5; ctx.strokeStyle = SK_COL[me.cls] || '#ffcf5a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(me.x + lx, me.y + 6, 20 + Math.sin(clock * 8) * 2, 7, 0, 0, 7); ctx.stroke(); ctx.restore(); } } });
   list.sort((a, b) => a.y - b.y).forEach(o => o.f());
   drawTop3();
-  drawAmbient(f, clock);
+  if (GFX.deco) drawAmbient(f, clock);
   drawFx();
   if (ENV[f.id]) { drawScreen3(now); ctx.setTransform(DPR * z, 0, 0, DPR * z, ox * DPR, oy * DPR); }   // 2026-11-22 돌풍 · 열기 · 서리
   // 몬스터 체력 바 · 이름
@@ -8933,7 +8947,7 @@ async function addStat(k, n = 1) {
 
 $('#setBtn').onclick = () => openModal(`<h3>⚙️ 설정</h3>${soundSetHtml()}${sizeSetHtml()}<div class="actions">
   ${PC_KEYS ? actBtn('keys', '⌨️ 키 설정', `공격 ${KN('atk')} · 점프 ${KN('jump')}`) : ''}${actBtn('intro', '✏️ 한 줄 소개 바꾸기')}${actBtn('pw', '🔑 비밀번호 바꾸기')}${actBtn('code', '🧾 복구 코드 새로 받기', '지금 비밀번호 필요')}
-  ${actBtn('blocks', '🙈 차단 목록', `${S.blocked.size}명`)}${me.admin ? actBtn('admin', '🛡️ 관리자 화면', '신고·채팅 기록·사람 찾기·공지') : ''}${actBtn('out', '🚪 로그아웃')}${actBtn('reset', '⚠️ 계정 초기화', '되돌릴 수 없어요').replace('class="btn"', 'class="btn danger"')}</div><p class="muted">닉네임: <b>${esc(me.name)}</b> · 저장은 자동으로 돼요</p><button class="close" data-close>닫기</button>`, el => { wireSizeSet(el); el.querySelector('.actions').addEventListener('click', e => {
+  ${actBtn('blocks', '🙈 차단 목록', `${S.blocked.size}명`)}${me.admin ? actBtn('admin', '🛡️ 관리자 화면', '신고·채팅 기록·사람 찾기·공지') : ''}${actBtn('out', '🚪 로그아웃')}${actBtn('reset', '⚠️ 계정 초기화', '되돌릴 수 없어요').replace('class="btn"', 'class="btn danger"')}</div><p class="muted">닉네임: <b>${esc(me.name)}</b> · 저장은 자동으로 돼요</p><button class="close" data-close>닫기</button>`, el => { wireSizeSet(el); wireGfxSet(el); el.querySelector('.actions').addEventListener('click', e => {
   const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return;
   if (a === 'intro') return formSheet('✏️ 한 줄 소개', [['introNew', '한 줄 소개 (30글자까지)', 'text', me.intro]], '저장', async v => { const j = await api('/api/character', { intro: v.introNew }); applyMe(j.me); syncMe(); toast('소개를 바꿨어요'); });
   if (a === 'pw') return formSheet('🔑 비밀번호 바꾸기', [['pwOld', '지금 비밀번호', 'password'], ['pwNew', '새 비밀번호 (영문+숫자 8글자 이상)', 'password'], ['pwNew2', '새 비밀번호 한 번 더', 'password']], '바꾸기', async v => {
@@ -8968,11 +8982,21 @@ function resetSheet() {
   });
 }
 // 소리 설정 (이 기기에만 저장)
+const GFX_STEPS = [['high', '높음'], ['mid', '보통'], ['low', '낮음']];
+const gfxSetHtml = () => `<div class="uiset" id="gfxSet"><div><label>🖥️ 그래픽</label><div class="seg">${segHtml(GFX_STEPS, GFX.lv, 'gfx')}</div></div><p class="muted">게임이 버벅이면 '보통'이나 '낮음'으로 바꿔 보세요. 낮을수록 덜 선명하고 꾸밈 효과가 줄지만 가벼워요. 이 기기에만 저장돼요.</p></div>`;
+function wireGfxSet(el) {
+  el.querySelector('#gfxSet')?.addEventListener('click', async e => { const b = e.target.closest('[data-gfx]'); if (!b || b.dataset.gfx === GFX.lv) return;
+    try { localStorage.setItem('cbt-gfx', b.dataset.gfx); } catch {}
+    b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    if (await ask(`그래픽을 '${GFX_STEPS.find(x => x[0] === b.dataset.gfx)[1]}'(으)로 바꿨어요. 새로 고침해야 적용돼요. 지금 새로 고칠까요?`, { title: '🖥️ 그래픽', ok: '지금 새로 고침', no: '나중에' })) { try { savePos?.(); } catch {} setTimeout(() => location.reload(), 300); }
+  });
+}
 const soundSetHtml = () => `<div class="sndset"><label>🔊 효과음 <input type="range" id="sndSfx" min="0" max="100" step="5" value="${Math.round(SND.sfx * 100)}"></label>
   <label>🎵 배경 음악 <input type="range" id="sndBgm" min="0" max="100" step="5" value="${Math.round(SND.bgm * 100)}"></label>
   <label class="chk"><input type="checkbox" id="sndMute" ${SND.mute ? 'checked' : ''}> 🔇 소리 모두 끄기</label>
   ${'wakeLock' in navigator ? `<label class="chk"><input type="checkbox" id="wakeOn" ${WAKE.on ? 'checked' : ''}> 📱 화면 꺼짐 방지</label>` : ''}
-  ${ROT.can ? `<label class="chk"><input type="checkbox" id="rotOn" ${ROT.on ? 'checked' : ''}> 🔒 화면 회전 잠금</label>` : ''}</div>`;
+  ${ROT.can ? `<label class="chk"><input type="checkbox" id="rotOn" ${ROT.on ? 'checked' : ''}> 🔒 화면 회전 잠금</label>` : ''}
+  <label class="chk"><input type="checkbox" id="sndMixOn" ${SND.mix ? 'checked' : ''}> <span>🎧 다른 앱 소리와 같이 듣기<small class="muted" style="display:block;font-weight:500">유튜브 창 모드 등이 안 멈춰요 (배경 음악 음질은 조금 낮아져요)</small></span></label></div>${gfxSetHtml()}`;
 // 2026-11-21 화면 꺼짐 방지 (사용자 요청: 휴대폰 크롬 앱이 화면이 꺼지면서 멈춤). 브라우저 Screen Wake Lock → 게임이 화면에 떠 있는 동안만, 다른 앱으로 가면 저절로 풀리고 돌아오면 다시 켬. 기본 켬, 이 기기에 기억 (localStorage cbt-wake)
 const WAKE = { on: (() => { try { return localStorage.getItem('cbt-wake') !== '0'; } catch { return true; } })(), lock: null, busy: false };
 async function wakeSync() {
@@ -9002,6 +9026,7 @@ addEventListener('pointerdown', wakeSync, { passive: true });   // 처음 거절
 setTimeout(wakeSync, 1500);
 document.addEventListener('input', e => {
   if (e.target.id === 'rotOn') { ROT.on = e.target.checked; ROT.dir = ''; try { localStorage.setItem('cbt-rot', ROT.on ? '1' : '0'); } catch {} rotSync(); toast(ROT.on ? '🔒 지금 방향으로 화면 회전을 잠갔어요 (앱 · 전체 화면에서만 돼요)' : '🔓 화면 회전 잠금을 풀었어요'); return; }
+  if (e.target.id === 'sndMixOn') { sndMix(e.target.checked); toast(SND.mix ? '🎧 다른 앱 소리와 같이 들어요 (배경 음악 음질이 조금 낮아져요)' : '🎧 게임 소리만 들어요'); return; }
   if (e.target.id === 'wakeOn') { WAKE.on = e.target.checked; try { localStorage.setItem('cbt-wake', WAKE.on ? '1' : '0'); } catch {} wakeSync(); toast(WAKE.on ? '📱 게임이 떠 있는 동안 화면이 안 꺼져요' : '📱 화면 꺼짐 방지를 껐어요'); return; }
 
   const id = e.target.id; if (!['sndSfx', 'sndBgm', 'sndMute'].includes(id)) return;
