@@ -1062,6 +1062,12 @@
   - 1위 데이터는 **한 번만** 받아 둠 (2026-11-22 SnowDrab Lv.108, `game-worker/scripts/copy-top.mjs`). 사용자가 다시 받으라고 할 때만 실행. `copy-to-local.mjs`는 settings를 비울 때 top_char는 남김
 - **서리 해골 군주 더 공격적으로**: 공격 사이 2.6~4.2초(예전 3.4~5.4), 얼음 가시 4~6개, 예고 frost 1.15 · beam 1.3 · nova 1.5 · summon 1.9초
 
+### 마을 금고 · 가방 티켓 — 2026-11-23 (#35)
+- **🏦 마을 금고**: 장비 뽑기(`/api/gacha/pull`) · 스킬 뽑기(`/api/skill/pull`, 돌려준 골드 뺀 값) · 강화(`/api/enhance`)에 쓴 골드 × `HALL_FUND.rate`(1%, game-rules.js)가 `fundAdd(c, n)` → `c._fund` → play()가 저장 뒤 `UPDATE village SET fund = fund + ?` (테스트 · zz 계정은 안 셈). 플레이어 비용은 그대로 (사라지는 골드의 일부를 따로 세는 것). D1 `village.fund` REAL (`migrations/0025_hall_fund.sql`). `world()`의 `fund` → `/api/news`의 village → 화면 `villageView` 맨 위 `.vfund` (마을회관 → 공동 건설 탭). **쓸 곳은 아직 없음** (사용자가 나중에 정함). 다른 비용도 모으려면 그 기능에서 `fundAdd`만 부르면 됨
+- **분수 값 = 레벨 × 100** (큰 소원 × 1,000): `wishCost(lv, big)` (game-rules.js, `WISH.cost`·`WISH.big`은 이제 레벨당 값). 서버 `/api/wish`·화면 분수 창·전광판 글이 같이 씀. 잭팟 최소 금액(index.js `jackpot`)은 예전처럼 `WISH.cost × jpMul`
+- **🥇 랭킹 1위 딱지**: 서버 `tops(env)`가 2분에 한 번 4종 1위 id를 구함 (테스트·zz 빼고): `lv` 레벨(Lv.10부터) · `fish` 낚시 많이(`fishing.count`) · `farm` 농사 많이(`farming.count`) · `hunt` 사냥(`life.cnt.kills`) → play() 응답마다 `tops` → 화면 `api()`가 `TOPS`. 딱지 표 `TOP_TAGS` (1위 빨강 · 낚시왕 파랑 · 농사왕 초록 · 사냥왕 주황), `topTagsOf(id)`. 이름표 `nameTagAt`의 Lv 왼쪽, 채팅 `addChat`의 `uid` → 맨 앞 `.toptag` (치지직 꼬리표보다 앞). 여러 개면 지금은 나란히 다 붙음 (사용자가 나중에 정하기로)
+- 캐릭터창 → 가방 지갑(`renderWallet`)에 황금 던전 티켓 칸 (`gdLeft()`, 그림 `.wtk`)
+
 ### 레이드 제한 시간 · 화면 보호기 카페 알바 — 2026-11-22
 - 레이드 제한 시간 **5분** (`RAID.max` 300초, 예전 2분 30초 · 늘 처치). 시간이 다 되면 raid.js가 `R.fail = 1` → 알림·`/result`의 `fail` → `/api/raid/claim`이 보상 없이 `raidGot`만 적음 → 화면 '💀 레이드 실패' 창. 체력 바 글자에 남은 시간 '⏱ m:ss'. 끝 알림을 못 받았으면 5분 + 15초에 화면이 직접 물어봄 (끝없이 남지 않게)
   - 저절로 깎이는 체력(`RAID.drain`)은 그대로라 드래곤·오우거는 대부분 시간 안에 죽음. 서리 해골 군주는 해골이 살아 있으면 회복해서 실패할 수 있음

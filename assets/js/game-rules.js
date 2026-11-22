@@ -672,7 +672,9 @@ export const costText = o => Object.entries(o).map(([k, v]) => `${k === 'gold' ?
 // ───────── 소원 분수: 5분에 한 번, 100골드 (2026-11-21 개편) ─────────
 // 던진 골드는 분수에 모이고(서버 fountain.pool), 아주 드물게 💰 잭팟 = 모인 돈의 3배를 한 번에 받음 → 0부터 다시 모임
 // 2026-11-21 잭팟 1.5 → 3배 · 💎 큰 소원(big): 1000골드, 잭팟 0.3 → 0.6% (꽝에서 0.3%p 가져옴). 쿨타임은 보통 소원과 같이 씀
-export const WISH = { cost: 100, big: 1000, cd: 5 * MIN, jpMul: 3 };   // 2026-11-18 쿨타임 10분 → 5분 · 2026-11-21 10 → 100골드
+export const WISH = { cost: 100, big: 1000, cd: 5 * MIN, jpMul: 3 };
+// 2026-11-23 값 = 내 레벨 × cost (큰 소원 × big). 예: Lv.30 = 3,000 · 큰 소원 30,000
+export const wishCost = (lv, big) => (big ? WISH.big : WISH.cost) * Math.max(1, lv | 0);   // 2026-11-18 쿨타임 10분 → 5분 · 2026-11-21 10 → 100골드
 // 바로 받는 골드·경험치는 내 레벨 사냥 N분어치 (레벨이 올라도 쓸모 있게)
 export const wishGold = (lv, min) => Math.round((1500 * lv + 8000) * .55 * min / 60);
 export const wishExp = (lv, min) => Math.round(huntIdleExp(lv) / .7 * min / 60);
@@ -1428,6 +1430,8 @@ export const bingoCoins = (rank, n) => (rank > 0 ? Math.max(1, BINGO_MIN[rank] |
 // 2026-11-22 v2 (사용자 요청): 진짜로 싸움 — 몬스터는 맵 가장자리 아무 데서나 무작위로 나오고, 캐릭터는 직접 돌아다님(공격은 자동).
 //   게임 속도는 사냥터와 같음(몬스터 걷는 속도 spd). 몬스터만 빠르게 나오고 20마리가 다 나오면 바로 다음 스테이지 → 진행이 빠름
 //   결과는 화면이 보냄 → 서버는 내 초당 피해로 낼 수 있는 만큼(gdgCap)까지만 인정
+// 2026-11-23 마을 금고: 장비·스킬 뽑기와 강화에 쓴 골드의 rate만큼 마을회관에 모임 (모두 볼 수 있음, 쓸 곳은 나중에)
+export const HALL_FUND = { rate: .01 };
 export const GOLD_DG = { tickets: 3, tixMax: 10, dur: 30, n: 20, stageSec: 1.5, gold: 10, hp0: .22, hpMul: 2.25, atkK: .09, pen: .6, hard: 14, hardMul: 2, cleaveK: .15, clsAtk: { sword: .85, staff: 1.2 }, clsHp: { staff: 1.3 },   // pen = 몬스터 공격이 방어력을 무시하는 비율, cleaveK = 검사 주변 피해(광역)를 던전에서는 이만큼만 (몬스터가 빽빽해서 너무 셌음)
   hitGap: 1,
   spawnGap: .075,           // 0.075초마다 하나씩 → 한 스테이지 20마리가 1.5초에 다 나오고 바로 다음 스테이지

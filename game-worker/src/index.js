@@ -15,7 +15,7 @@ import { Chzzk } from './chzzk.js';
 export { Chzzk };
 import { Raid } from './raid.js';
 import { Quiz } from './quiz.js';
-import { bingoCoins, GOLD_DG, gdgCap, gdgSweep, gdgTix } from '../../assets/js/game-rules.js';
+import { bingoCoins, HALL_FUND, wishCost, GOLD_DG, gdgCap, gdgSweep, gdgTix } from '../../assets/js/game-rules.js';
 import { maintGet, maintSet, MAINT_MSG } from './maint.js';
 import { track, bumpReject, scan, snapAll, restore, groups, hash as gHash, devOf } from './guard.js';
 export { Raid };
@@ -322,7 +322,7 @@ async function liveNow(env) {   // 방송 상태는 kimchibok-live Worker에게 
 async function world(env, fresh) {
   if (!fresh && WORLD.v && Date.now() - WORLD.at < 30e3) return WORLD.v;
   const [v, live] = await Promise.all([env.DB.prepare('SELECT * FROM village WHERE id = 1').first(), liveNow(env)]);
-  WORLD = { at: Date.now(), v: { lv: v?.lv || 0, wood: v?.wood || 0, stone: v?.stone || 0, gold: v?.gold || 0, live: live || (v?.live_until || 0) > Date.now(), liveUntil: v?.live_until || 0 } };
+  WORLD = { at: Date.now(), v: { lv: v?.lv || 0, wood: v?.wood || 0, stone: v?.stone || 0, gold: v?.gold || 0, fund: Math.floor(v?.fund || 0), live: live || (v?.live_until || 0) > Date.now(), liveUntil: v?.live_until || 0 } };
   return WORLD.v;
 }
 async function news(env) {
@@ -411,11 +411,12 @@ async function play(env, user, fn, pu) {   // pu: 사냥 중 화면에서 마신
     if (w.meta.changes) {
       if (res.log) await log(env, user.id, res.log[0], res.log[1] || '');
       if (res.after) await res.after();   // 캐릭터 저장이 끝난 뒤 할 일 (낚시 기록 등)
+      if (c._fund > 0 && user.nick !== TEST_NICK && !user.nick.startsWith('zz')) { await env.DB.prepare('UPDATE village SET fund = fund + ? WHERE id = 1').bind(c._fund).run().catch(() => {}); WORLD.at = NEWS.at = 0; }   // 마을 금고 (테스트 계정은 안 셈)
       if (res.chron) await chron(env, res.chron[0], `${user.nick}님이 ${res.chron[1]}`);
       if (res.legend) await legendSet(env, user, res.legend[0], res.legend[1]);
       if (lv0 < LV_CAP && c.lv >= LV_CAP) await chron(env, 'lv', `${user.nick}님이 ${LV_CAP}레벨이 되었어요!`);
       delete res.log; delete res.after; delete res.chron; delete res.legend;
-      return json({ me: meOut(user, c), ...out, ...res });
+      return json({ me: meOut(user, c), ...out, ...res, tops: await tops(env) });
     }
   }
   fail(409, '동시에 여러 요청이 왔어요. 잠시 뒤에 다시 해 주세요');
@@ -427,6 +428,7 @@ function dailyBonus(c, at) {
   c.bonusDay = day; const g = c.lv * 20; c.gold += g; cntAdd(c, 'days');
   return { bonus: g };
 }
+const fundAdd = (c, n) => { if (n > 0) c._fund = (c._fund || 0) + n * HALL_FUND.rate; };   // 2026-11-23 마을 금고 (뽑기·강화 비용의 1%)
 const spend = (c, n) => { if (!Number.isFinite(n) || n < 0) fail(400, '잘못된 요청이에요'); if (c.gold < n) fail(400, '골드가 부족해요'); c.gold -= n; c._spent = (c._spent || 0) + n; };
 const own = (o, k) => typeof k === 'string' && Object.hasOwn(o, k);   // "__proto__" 같은 이름으로 속이는 것 막기
 const findBag = (c, id) => { const i = c.bag.findIndex(it => it.id === String(id)); if (i < 0) fail(400, '이미 고른 장비예요'); return i; };
@@ -512,7 +514,7 @@ const GAME = {
     const box = b.box, n = Number(b.n);
     if (!own(GACHA, box) || !PULL_NS.includes(n)) fail(400, '잘못된 요청이에요');
     const g0 = gachaInfo(c.gacha[box]), cost = gachaCostN(c.gacha[box], n);
-    spend(c, cost);
+    spend(c, cost); fundAdd(c, cost);
     const items = []; let got = 0;
     for (let k = 0; k < n; k++) {
       const it = rollGacha(box, gachaInfo(c.gacha[box]).lv); c.gacha[box]++; items.push(it); cntAdd(c, 'gacha');
@@ -562,7 +564,7 @@ const GAME = {
       sk[s.id] = had + 1; const lv1 = skLv(sk[s.id]);
       out.push({ id: s.id, lv: lv1, isNew: !had, up: lv1 > lv0 });
     }
-    cntAdd(c, 'skillPull', n); c.gold += back;
+    cntAdd(c, 'skillPull', n); c.gold += back; fundAdd(c, cost - back);
     const g1 = skGachaInfo(c.life.skg), best = out.filter(o => SKILLS.find(s => s.id === o.id).r === 3);
     return { got: out, back, cost, lvUp: g1.lv > g0.lv ? g1.lv : 0, log: ['skill', `스킬 뽑기 ${n}회 -${cost}${back ? ` +${back}` : ''} ${best.map(o => SKILLS.find(s => s.id === o.id).n).join(', ')}`] };
   },
@@ -595,7 +597,7 @@ const GAME = {
     townOnly(c);
     const slot = String(b.slot || ''); if (!own(SLOTS, slot)) fail(400, '없는 칸이에요');
     const l = c.enh[slot] || 0; if (l >= ENH_MAX) fail(400, `이미 최대 강화(+${ENH_MAX})예요`);
-    const cost = ENH_COST[l]; spend(c, cost); cntAdd(c, 'enhTry');
+    const cost = ENH_COST[l]; spend(c, cost); fundAdd(c, cost); cntAdd(c, 'enhTry');
     const ok = Math.random() * 100 < enhRate(l, derive(c));   // 운이 높으면 성공 확률 조금 더
     if (ok) { c.enh[slot] = l + 1; cntAdd(c, 'enhOk'); c.life.cnt.enhMax = Math.max(c.life.cnt.enhMax || 0, l + 1); }   // 실패해도 단계가 떨어지지 않음 (골드만 사라짐)
     c.hp = Math.min(c.hp, derive(c).maxHp);
@@ -981,7 +983,7 @@ const GAME = {
     townOnly(c);
     const L = c.life, left = Math.ceil((L.wishAt + WISH.cd * (eventNow(at)?.k === 'wish' ? .5 : 1) - at) / 1000);
     if (left > 0) fail(400, `분수가 아직 잔잔해요. ${Math.ceil(left / 60)}분 뒤에 다시 빌 수 있어요`);
-    const big = !!b.big, cost = big ? WISH.big : WISH.cost;   // 💎 큰 소원 (2026-11-21): 1000골드, 잭팟 2배. 쿨타임은 같이
+    const big = !!b.big, cost = wishCost(c.lv, big);   // 💎 큰 소원 (2026-11-21): 1000골드, 잭팟 2배. 쿨타임은 같이
     spend(c, cost); L.wishAt = at; cntAdd(c, 'wish');
     const o = b._o ||= rollWish(big), r = { k: o.k, big };
     if (o.k === 'gold' || o.k === 'rainbow') { r.gold = huntGoldN(c, o.m); c.gold += r.gold; }
@@ -1231,6 +1233,24 @@ const rankFish = s => { try { return s ? JSON.parse(s) : null; } catch { return 
 const RANK_MEM_CLEAR = () => { for (const k in RANK_MEM) delete RANK_MEM[k]; };
 const TEST_NICK = '테스트';   // 관리자 화면 '테스트 계정으로 전환' 계정 (랭킹 · 어뷰징 검사에서 빠짐)
 const RANK_HIDE = "u.nick <> '테스트' AND u.nick NOT LIKE 'zz%'";   // 2026-11-20 김치복도 랭킹에 들어감
+// 2026-11-23 랭킹 1위 딱지 (이름표·채팅): lv 레벨 1위 · fish 낚시 많이 (낚시 랭킹판 '제일 많이') · farm 농사 많이 (농사 랭킹판 '제일 많이') · hunt 사냥 많이 (사냥 랭킹 = 잡은 몬스터 수)
+// 4종을 한 번에 2분마다 한 번만 물어봄 (응답마다 붙여도 DB는 2분에 한 번)
+let TOPS = { at: 0, v: {} };
+async function tops(env) {
+  if (now() - TOPS.at < 120e3) return TOPS.v;
+  TOPS.at = now();
+  const H = `u.banned = 0 AND ${RANK_HIDE}`, kills = jx('c.life', '$.cnt.kills');
+  try {
+    const [lv, fish, farm, hunt] = await env.DB.batch([
+      env.DB.prepare(`SELECT u.id FROM characters c JOIN users u ON u.id = c.user_id WHERE ${H} AND c.lv >= ${RANK.lv.min} ORDER BY c.lv DESC, c.exp DESC, u.id LIMIT 1`),
+      env.DB.prepare(`SELECT u.id FROM fishing f JOIN users u ON u.id = f.user_id WHERE ${H} AND f.count > 0 ORDER BY f.count DESC, u.id LIMIT 1`),
+      env.DB.prepare(`SELECT u.id FROM farming f JOIN users u ON u.id = f.user_id WHERE ${H} AND f.count > 0 ORDER BY f.count DESC, u.id LIMIT 1`),
+      env.DB.prepare(`SELECT u.id FROM characters c JOIN users u ON u.id = c.user_id WHERE ${H} AND ${kills} > 0 ORDER BY ${kills} DESC, c.lv DESC, u.id LIMIT 1`)]);
+    const id = r => r.results[0]?.id || 0;
+    TOPS.v = { lv: id(lv), fish: id(fish), farm: id(farm), hunt: id(hunt) };
+  } catch {}
+  return TOPS.v;
+}
 async function rankList(env, user, k) {
   if (!own(RANK, k)) fail(400, '잘못된 요청이에요');
   // 2026-11-20 그 종목에 필요한 표만 이어 붙이고, 순위 전체(최대 3000명)를 1분 기억 → 내 순위도 기억한 목록에서 찾음 (예전엔 열 때마다 모든 계정을 다시 셌음)

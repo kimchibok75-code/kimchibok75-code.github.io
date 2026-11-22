@@ -45,6 +45,7 @@
 .wallet .wi { grid-row: span 2; font-size: calc(22px * var(--fs)); line-height: 1; }
 .wallet small { font-size: calc(11.5px * var(--fs)); color: #6b7684; }
 .wallet b { font-size: calc(15px * var(--fs)); overflow-wrap: anywhere; }
+.wallet .wtk { height: calc(22px * var(--fs)); width: auto; }
 .wallet.mini > div { padding: 5px 8px; } .wallet.mini .wi { grid-row: auto; font-size: calc(18px * var(--fs)); } .wallet.mini b { font-size: calc(13px * var(--fs)); } .wallet.mini small { display: none; }
 .tbtn { cursor: pointer; font: inherit; font-size: calc(13px * var(--fs)); font-weight: 700; color: #8a5a12; background: #fff4d6; border-color: #f2c14e; }
 h3.sub { margin: 14px 0 6px; font-size: calc(15px * var(--fs)); }
@@ -497,6 +498,7 @@ h1, h2, h3, .display { font-family: var(--font-display); font-weight: 400; lette
 .chip { display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 999px; background: rgba(251, 252, 247, .94); border: 2px solid var(--ink); font-weight: 700; font-size: calc(14px * var(--fs)); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .chip.mock { background: var(--gold); }
 .chip.clock { font-variant-numeric: tabular-nums; }
+.toptag { display: inline-block; background: #e02424; color: #fff; font-weight: 900; font-size: .78em; border-radius: 6px; padding: 0 5px; margin-right: 4px; vertical-align: 1px; }   /* 2026-11-23 레벨 랭킹 1위 */
 .chztag { display: inline-block; background: #00ffa3; color: #0b1a14; font-weight: 800; font-size: .78em; border-radius: 6px; padding: 0 5px; margin-right: 4px; vertical-align: 1px; }
 .livebox { position: relative; width: 100%; aspect-ratio: 16 / 9; border: 2px solid var(--ink); border-radius: 12px; overflow: hidden; background: #000; }
 .livebox { display: block; } .livebox img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -1309,6 +1311,7 @@ a.iconbtn { color: inherit; text-decoration: none; }
 .stamp.on { border: 2px solid var(--kimchi); background: #fff0ec; color: var(--kimchi); }
 .boxr { padding: 8px 12px; border-radius: 12px; border: 2px dashed #d7b66a; font-weight: 700; }
 .boxr.on { border-style: solid; background: #fff4d6; }
+.vfund { display: flex; gap: 10px; align-items: center; padding: 10px 12px; margin-bottom: 10px; border-radius: 14px; background: linear-gradient(135deg, #fff7dc, #ffeab0); border: 1.5px solid #e9b949; } .vfund .big { font-size: calc(28px * var(--fs)); line-height: 1; } .vfund > div { display: grid; gap: 1px; min-width: 0; } .vfund b { font-size: calc(19px * var(--fs)); color: #6b4a00; } .vfund small { font-size: calc(11.5px * var(--fs)); color: #7a6533; }   /* 2026-11-23 마을 금고 */
 .vproj { padding: 12px; border-radius: 14px; background: #fff; border: 1px solid var(--line); display: grid; gap: 8px; }
 .vhead { display: flex; gap: 10px; align-items: center; }
 .vhead .big, .nbox .big { font-size: calc(34px * var(--fs)); }
@@ -1645,7 +1648,7 @@ a.iconbtn { color: inherit; text-decoration: none; }
 
 <script type="module">
 'use strict';
-import { critHit, critOver, CRIT_MAX, GOLD_DG, gdgTix, gdgGold, gdgHpF, gdgAtk, gdgSweep, gdgKind, cafeMul, LICH, FREEZE, lichSkPick, EVENT_SHOP, COUPONS, gachaCostN, skCostN, skAllMax, cpnLeft, BINGO, bingoCallAt, bingoLastAt, bingoLines, bingoNeed, bingoName, BINGO_LINES, BINGO_FLOOR, BINGO_WALK, BINGO_HOST, bingoCoins, NEWBIE, raidSlotStart, INCENSE, incLv, SAVER, CHAIN, CLEAVE, PIERCE, PRESET_CD, presetSkipCost, JOB_GUEST, GACHA_COST, CAFE, cafeLv, GUIDE_Q, guideProg, GUIDE_MARKS, TAG_COLORS, AURA_SETS, AURA_NEED, auraGot, auraOk, FISH_KING, KINGS, kingNext, kingNeed, kingGoal, kingReady, fkItem, jobGuests, gimOf, gimDmg, MON_GIM, GIMMICK, needExp, GRADES, WTYPES, SLOTS, STATS, CLASSES, WEAPON_SLOTS, ARMOR_SLOTS, ENH_RATE, ENH_COST, ENH_MAX, ENH_STEP, HATS, EYE_SKINS, SUITS, WSKINS, hairId, wskKey, raidSet, RAID, RAID_BOSS, RAID_HIT, OGRE_SWING, raidBossOf, raidPattern, raidReward, raidCrowd, raidDps, RSK, rskCount, rskLv, rskNeed, rskFx, AUTO_LIFE, lifeExpHour, lifeExp, HOUSE_TIERS, HOUSE_INC_CAP, houseSettle, HAIRS, HAIR_COLORS, itemStats, itemPower, itemIcon, itemName, itemDesc, dismantle, GACHA, GACHA_ODDS, GACHA_TEN, gachaInfo, SKILLS, SK_RARE, SK_NEED, SK_MAX, skLv, skText, skPow, SKILL_GACHA, skGachaInfo, PRESETS, derive as deriveOf, deriveSteps, pick, nickChecks as nickRule, pwChecks, newCharacter, MONS, FIELDS, POTS, HUNT, LV_CAP, spentPoints, biteDmg, enhRate, JOB, FISH_GRADES,
+import { HALL_FUND, wishCost, critHit, critOver, CRIT_MAX, GOLD_DG, gdgTix, gdgGold, gdgHpF, gdgAtk, gdgSweep, gdgKind, cafeMul, LICH, FREEZE, lichSkPick, EVENT_SHOP, COUPONS, gachaCostN, skCostN, skAllMax, cpnLeft, BINGO, bingoCallAt, bingoLastAt, bingoLines, bingoNeed, bingoName, BINGO_LINES, BINGO_FLOOR, BINGO_WALK, BINGO_HOST, bingoCoins, NEWBIE, raidSlotStart, INCENSE, incLv, SAVER, CHAIN, CLEAVE, PIERCE, PRESET_CD, presetSkipCost, JOB_GUEST, GACHA_COST, CAFE, cafeLv, GUIDE_Q, guideProg, GUIDE_MARKS, TAG_COLORS, AURA_SETS, AURA_NEED, auraGot, auraOk, FISH_KING, KINGS, kingNext, kingNeed, kingGoal, kingReady, fkItem, jobGuests, gimOf, gimDmg, MON_GIM, GIMMICK, needExp, GRADES, WTYPES, SLOTS, STATS, CLASSES, WEAPON_SLOTS, ARMOR_SLOTS, ENH_RATE, ENH_COST, ENH_MAX, ENH_STEP, HATS, EYE_SKINS, SUITS, WSKINS, hairId, wskKey, raidSet, RAID, RAID_BOSS, RAID_HIT, OGRE_SWING, raidBossOf, raidPattern, raidReward, raidCrowd, raidDps, RSK, rskCount, rskLv, rskNeed, rskFx, AUTO_LIFE, lifeExpHour, lifeExp, HOUSE_TIERS, HOUSE_INC_CAP, houseSettle, HAIRS, HAIR_COLORS, itemStats, itemPower, itemIcon, itemName, itemDesc, dismantle, GACHA, GACHA_ODDS, GACHA_TEN, gachaInfo, SKILLS, SK_RARE, SK_NEED, SK_MAX, skLv, skText, skPow, SKILL_GACHA, skGachaInfo, PRESETS, derive as deriveOf, deriveSteps, pick, nickChecks as nickRule, pwChecks, newCharacter, MONS, FIELDS, POTS, HUNT, LV_CAP, spentPoints, biteDmg, enhRate, JOB, FISH_GRADES,
   T, MW, MH, START, STAGES, maxSt, gachaOddsOf, ITEM_NAMES, makeItem, OPTS, OPT_N, W_OPTS, A_OPTS, optText, FISH_SHOP, FISHING, fishOdds, fishHit, fishCasts, isBigFish, DEX_STEP, DEX_FX, DEX_SKINS, dexN, dexSkinGot, SKIN_THEMES, themeKeys, themeGot, themeDone, BADGES, BADGE_GROUPS, badgeOf, hasBadge, FISH_RIVER, FISH_SEA, FISH_LIST, FISH_BY, fishByName, FG_KEYS, RODS, BAITS, FISH_BAG, FISH_STORE, CROP_STORE, CROP_LIST, CROP_BY, HOES, FERTS, FARM, farmPlots, cropPool, cropOdds, cropW, plotStage, isBigCrop, GATHER, RES, WORK, workSettle, WORK_PRO, workOne, workRate, HOUSE, costText, WISH, WISH_TABLE, wishTable, BUFFS, wishGold, wishExp, huntGoldN, huntExpN,
   TITLES, TITLE_GROUPS, titleOf, titleName, titleProg, titleFx, skinFx, fxText,
   dayKey, dailyTasks, dailyProg, DAILY_N, STAMP_GOAL, dailyGold, weekBox, eventNow, nextEvent, EVENTS, LIVE_FX, liveGift, VILLAGE, worldFx, NPC_MAX, npcBlk, npcLeft, npcList, npcProg, npcActive, npcGold, npcExp, npcRew, potPick, OFFLINE_LIFE } from './assets/js/game-rules.js?v=__BUILD__';
@@ -3093,7 +3096,7 @@ function screenSlide(k, r, K, f, now) {
     { const t = `💰 ${Number(v.prize || 0).toLocaleString()} 골드`; let px = 17; ctx.font = f(900, px); while (px > 9 && measureTextIco(ctx, t) > r.w * .9) ctx.font = f(900, px -= .5);
       ctx.fillStyle = `rgb(255,${210 + Math.round(30 * pul)},${90 + Math.round(60 * pul)})`; fillTextIco(ctx, t, cx, r.y + r.h * .42); }
     ctx.fillStyle = '#e8f1ff'; ctx.fillText(fitTxt(f, 700, 7.5, w ? `지난 당첨 · ${String(w.nick).slice(0, 10)}님 ${Number(w.gold || 0).toLocaleString()} 골드 (${agoT(w.at)})` : '아직 당첨자가 없어요. 첫 주인공이 되어 보세요!', r.w * .92), cx, r.y + r.h * .66);
-    ctx.fillStyle = '#c9f0d2'; ctx.fillText(fitTxt(f, 700, 7, `분수에 ${WISH.cost} 골드를 던지고 소원을 빌어 보세요!`, r.w * .92), cx, r.y + r.h * .85);
+    ctx.fillStyle = '#c9f0d2'; ctx.fillText(fitTxt(f, 700, 7, `분수에 ${fmtN(wishCost(me?.lv))} 골드를 던지고 소원을 빌어 보세요!`, r.w * .92), cx, r.y + r.h * .85);
     return;
   }
   // 전설 물고기 / 전설 작물: 왼쪽 그림 · 오른쪽 '누가 · 무엇 · 얼마나'
@@ -3402,7 +3405,11 @@ function nameTagAt(c, now) {
     ctx.fillStyle = '#8a5a12'; ctx.fillText(tn, c.x, top - 7.5); top -= 16;
   }
   ctx.font = '800 9.5px "IBM Plex Sans KR", sans-serif'; ctx.lineJoin = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(31,42,58,.8)';
-  ctx.strokeText(`Lv.${c.lv}`, c.x, top - 6); ctx.fillStyle = '#fff'; ctx.fillText(`Lv.${c.lv}`, c.x, top - 6); top -= 12;
+  ctx.strokeText(`Lv.${c.lv}`, c.x, top - 6); ctx.fillStyle = '#fff'; ctx.fillText(`Lv.${c.lv}`, c.x, top - 6);
+  { const tg = topTagsOf(c === me ? NET.me : c.id); if (tg.length) {   // 2026-11-23 랭킹 1위 딱지: Lv 왼쪽에 (1위 · 낚시왕 · 농사왕 · 사냥왕)
+    let bx = c.x - ctx.measureText(`Lv.${c.lv}`).width / 2 - 3; ctx.font = '900 9px "IBM Plex Sans KR", sans-serif';
+    for (const [, t, col] of [...tg].reverse()) { const w = ctx.measureText(t).width + 8; bx -= w; ctx.fillStyle = col; rr(ctx, bx, top - 12.5, w, 13, 4); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(t, bx + w / 2, top - 5.8); bx -= 2; } } }
+  top -= 12;
   if (c.brag && !HT && !RD) top = drawBrag(c, top, now);
   if (c.emote && c.emote.until > now) { const k = 1 - (c.emote.until - now) / 2200; ctx.font = '22px sans-serif'; ctx.globalAlpha = Math.min(1, (1 - k) * 3); fillTextIco(ctx, c.emote.e, c.x + tw / 2 + 12, c.y - 60 - k * 14); ctx.globalAlpha = 1; }
   if (c.bubble && c.bubble.until > now) bubbleAt(c.x, top - 2, c.bubble.text, c === me);
@@ -7517,7 +7524,7 @@ function questTick(dt) {   // true면 이번 장면은 임무가 맡음
     if (Math.hypot(me.x - START.x, me.y - START.y) > 3 * T) { walkNear(me, START.x, START.y); QL.wait = 1; return true; }
     const L = LIFE(), left = (L?.wishAt || 0) + WISH.cd - now;
     if (left > 0) { note(`⛲ 분수 옆에서 기다려요 (다시 빌 수 있을 때까지 약 ${Math.ceil(left / 60e3)}분)`); QL.wait = 2; return true; }
-    if (me.gold < WISH.cost) { questStop('🪙 소원을 빌 골드가 모자라요'); return false; }
+    if (me.gold < wishCost(me.lv)) { questStop('🪙 소원을 빌 골드가 모자라요'); return false; }
     QL.wait = 3; doWish(false); return true;
   }
   QL = null; return false;
@@ -8324,7 +8331,7 @@ function addChat(m) {
   if (!m.sys && !m.mine) sfx('chat');
   const li = document.createElement('li');
   if (m.sys) { const t = String(m.text), em = /^\p{Extended_Pictographic}/u.test(t), bad = /^(⚠️|🚫|🚨|⛔)|금지|경고|차단|쉬어/.test(t); li.className = bad ? 'sys warn' : 'sys'; li.textContent = em ? t : `${bad ? '⚠️' : '💬'} ${t}`; }
-  else { if (m.mine) li.classList.add('mine'); if (m.adm) li.classList.add('adm'); if (m.chz) li.classList.add('chz'); li.innerHTML = `${m.chz ? '<span class="chztag" title="치지직 채팅에서 온 말">치지직</span>' : ''}${m.adm ? '<span class="admtag">시장</span>' : ''}${m.lv ? `<span class="chlv">[Lv.${m.lv}]</span> ` : ''}<b>${esc(m.who)}</b> ${esc(m.text)}`; }   // 2026-11-22 이름 왼쪽에 [Lv.N]
+  else { if (m.mine) li.classList.add('mine'); if (m.adm) li.classList.add('adm'); if (m.chz) li.classList.add('chz'); li.innerHTML = `${topTagsOf(m.uid).map(([, t, col]) => `<span class="toptag" style="background:${col}" title="랭킹 1위">${t}</span>`).join('')}${m.chz ? '<span class="chztag" title="치지직 채팅에서 온 말">치지직</span>' : ''}${m.adm ? '<span class="admtag">시장</span>' : ''}${m.lv ? `<span class="chlv">[Lv.${m.lv}]</span> ` : ''}<b>${esc(m.who)}</b> ${esc(m.text)}`; }   // 2026-11-22 이름 왼쪽에 [Lv.N]
   const toLog = m.sys && !m.chat, log = $(toLog ? '#sysLog' : '#chatLog'); log.append(li); while (log.children.length > 80) log.firstChild.remove(); log.scrollTop = log.scrollHeight;
   if (log.hidden) $(toLog ? '#logDot' : '#chatDot')?.removeAttribute('hidden');
   const f = $('#feed'); const fl = li.cloneNode(true); f.append(fl); while (f.children.length > 4) f.firstChild.remove(); setTimeout(() => fl.remove(), 6000);
@@ -8815,11 +8822,16 @@ const LOCAL_LIMIT = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && new 
 if (LOCAL_LIMIT) setTimeout(showLimit, 500);
 setTimeout(() => { if (!token) limitCheck(); }, 1500);   // 로그인 전(로그인 화면)에도 한 번 확인
 const devId = () => { try { return localStorage.getItem('cbt-dev') || ''; } catch { return ''; } };   // 기기(브라우저) 번호: 가입 제한 · 다중 계정 확인용
+let TOPS = {};   // 2026-11-23 랭킹 1위 id {lv, fish, farm, hunt} (서버가 응답마다 tops로 알려 줌) → 이름표 · 채팅 딱지
+// 딱지 순서·글자·색: 레벨 1위 빨강 → 낚시왕 파랑 → 농사왕 초록 → 사냥왕 주황 (낚시·농사·사냥은 '많이 한' 랭킹 1위)
+const TOP_TAGS = [['lv', '1위', '#e02424'], ['fish', '낚시왕', '#1e6fe0'], ['farm', '농사왕', '#22a046'], ['hunt', '사냥왕', '#f07a12']];
+const topTagsOf = id => id ? TOP_TAGS.filter(([k]) => TOPS[k] === id) : [];
 async function api(path, body, opts = {}) {
   let r; if (body) apiAt = Date.now();
   try { r = await fetch(API + path, { method: body ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json', ...(devId() ? { 'X-Dev': devId() } : {}), ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: body ? JSON.stringify(body) : undefined, keepalive: !!opts.keepalive }); }
   catch { limitCheck(); throw new Error('서버에 연결할 수 없어요. 인터넷 연결을 확인해 주세요'); }   // 무료 한도 초과일 수도 있어서 확인
   const j = await r.json().catch(() => ({}));
+  if (j.tops && typeof j.tops === 'object') TOPS = j.tops;
   if (j.limit) showLimit();   // 2026-11-21 서버가 무료 한도 초과라고 알려 줌 (D1 하루 쓰기 한도)
   if (r.status === 429 && !j.error || r.status >= 500 && /exceed|limit|quota/i.test(j.error || '')) limitCheck();
   if (r.status === 401 && token && !opts.quiet401) { token = null; store.del('cbt-token'); }
@@ -9689,7 +9701,7 @@ const LIFE = () => me.life;
 let walletSig = '';
 function renderWallet() {
   const L = LIFE(); if (!L) return;
-  const sig = [me.gold, L.coins.farm, L.res.wood, L.res.stone, (L.fbag || []).length, L.fbk || 0, (L.farm?.bag || []).length, L.farm?.bag?.at(-1)?.k || 0].join();
+  const sig = [me.gold, L.coins.farm, L.res.wood, L.res.stone, (L.fbag || []).length, L.fbk || 0, (L.farm?.bag || []).length, L.farm?.bag?.at(-1)?.k || 0, gdLeft()].join();
   if (sig === walletSig) return; walletSig = sig;
   const fb = L.fbag || [];   // 2026-11-20 물고기 가방 (팔기는 낚시점에서)
   $('#fbagN').textContent = `${fb.length} / ${FISH_BAG} · 낚시점에서 팔아요`;
@@ -9697,8 +9709,8 @@ function renderWallet() {
   const cb = L.farm?.bag || [];   // 2026-11-20 작물 가방 (보기만, 팔기는 텃밭 창고에서)
   $('#cbagN').textContent = `${cb.length} / ${FARM.bag} · 텃밭 창고에서 팔아요`;
   $('#cbagList').innerHTML = cb.length ? [...cb].sort((a, b) => b.p - a.p).map(f => { const d = CROP_BY[f.id] || { n: '?', grade: 'normal' }; return `<div class="fcard" data-ck="${f.k}" style="--gc:${FISH_GRADES[d.grade].c}">${cropPic(d)}<b>${esc(d.n)}</b><small>${cropW(f.g)}</small><em>🪙 ${fmtN(f.p)}</em></div>`; }).join('') : '<p class="muted">비었어요. 텃밭에서 수확해 보세요!</p>';
-  $('#wallet').innerHTML = [['🪙', '골드', me.gold], [RES.wood.i, RES.wood.n, L.res.wood], [RES.stone.i, RES.stone.n, L.res.stone]]
-    .map(([i, n, v]) => `<div><span class="wi">${i}</span><small>${n}</small><b>${v.toLocaleString()}</b></div>`).join('');
+  $('#wallet').innerHTML = [['🪙', '골드', me.gold], [RES.wood.i, RES.wood.n, L.res.wood], [RES.stone.i, RES.stone.n, L.res.stone], ['<img class="gd-tk wtk" src="assets/img/town/gdg-ticket.webp?v=__BUILD__" alt="">', '던전 티켓', gdLeft(), `최대 ${GOLD_DG.tixMax}장`]]   // 2026-11-23 황금 던전 티켓 수
+    .map(([i, n, v, t]) => `<div${t ? ` title="${t}"` : ''}><span class="wi">${i}</span><small>${n}</small><b>${v.toLocaleString()}</b></div>`).join('');
 }
 
 // ───────── 채집: 나무(도끼) · 바위(곡괭이) ─────────
@@ -10169,6 +10181,7 @@ function kingSheet(b, keep, K, tabs, back, url, go) {
 const buffNow = () => { const b = LIFE()?.buff; return b && b.until > Date.now() && BUFFS[b.k] ? b : null; };
 // 2026-11-18 건물 창 틀(bsOpen)로: 머리 → 지갑 → 결과 → 분수 상태(남은 시간 막대) → 잭팟 → 나올 확률 → 역대 당첨자 → 아래 고정 버튼
 // 2026-11-21 개편: 100골드 · 꽝 50%(2026-11-21 30 → 50) · 사냥 N분어치 골드·경험치 · 60분 버프 · 💰 잭팟 = 분수에 모인 돈 × 3 (서버 /api/fountain)
+// 2026-11-23 값은 레벨 × 100 (큰 소원 × 1000, wishCost)
 // 2026-11-21 💎 큰 소원 버튼: 1000골드 · 잭팟 0.6% (꽝 −0.3%p). 쿨타임은 보통 소원과 같이
 const FT = { at: 0, v: null };
 function ftLoad(force) { if (!force && FT.v && Date.now() - FT.at < 15e3) return; FT.at = Date.now(); api('/api/fountain').then(v => { FT.v = v; if (modalHtml.includes('data-ft')) reopen?.(); }).catch(() => {}); }
@@ -10176,7 +10189,7 @@ const jpWait = ms => { const m = Math.max(1, Math.round(ms / 60e3)), d = Math.fl
 function openWish(msg, keep) {
   if (HT) return;
   reopen = () => openWish(msg, true); ftLoad();
-  const L = LIFE(), left = Math.max(0, Math.ceil((L.wishAt + WISH.cd - Date.now()) / 1000)), b = buffNow(), poor = me.gold < WISH.cost, poorB = me.gold < WISH.big;
+  const L = LIFE(), left = Math.max(0, Math.ceil((L.wishAt + WISH.cd - Date.now()) / 1000)), b = buffNow(), poor = me.gold < wishCost(me.lv), poorB = me.gold < wishCost(me.lv, 1);
   const pctT = (t, f) => +(t.filter(([, o]) => f(o)).reduce((a, [w]) => a + w, 0) / t.reduce((a, [w]) => a + w, 0) * 100).toFixed(1), pct = f => pctT(WISH_TABLE, f), pctB = f => pctT(wishTable(true), f);
   const n = L.cnt?.wish || 0, F0 = FT.v, g5 = huntGoldN(me, 5), e5 = huntExpN(me, 5);
   // 2026-11-21 확률이 높은 것부터 (막대·설명 같은 순서)
@@ -10187,7 +10200,7 @@ function openWish(msg, keep) {
   const body = `${msg ? `<div class="wishres">${msg}</div>` : ''}
     <div class="bs-card hero" data-ft><h4>${left ? '💤 분수가 잔잔해요' : '✨ 분수가 반짝여요'}<small>${left ? `${fmtLeft(left)} 뒤에` : '지금 빌 수 있어요'}</small></h4>
       ${thinBar(left ? 1 - left / (WISH.cd / 1000) : 1)}
-      <div class="cs">${chip(`🪙 ${WISH.cost} / 1번`)}${chip(`🪙 ${fmtN(WISH.big)} = 잭팟 ${pctB(o => o.k === 'jackpot')}%`)}${chip(`⏱ ${WISH.cd / 60e3}분에 한 번`)}${chip(`🙏 지금까지 ${fmtN(n)}번`)}</div></div>
+      <div class="cs">${chip(`🪙 ${fmtN(wishCost(me.lv))} / 1번 (Lv × ${WISH.cost})`)}${chip(`🪙 ${fmtN(wishCost(me.lv, 1))} = 잭팟 ${pctB(o => o.k === 'jackpot')}%`)}${chip(`⏱ ${WISH.cd / 60e3}분에 한 번`)}${chip(`🙏 지금까지 ${fmtN(n)}번`)}</div></div>
     <div class="bs-card jpcard"><h4>💰 잭팟 당첨금<small>모인 돈 × ${WISH.jpMul}</small></h4><div class="jpgold">🪙 ${F0 ? fmtN(F0.prize) : '…'}</div>
       <p class="muted">모두가 던진 동전이 분수에 모여요 (지금 ${F0 ? fmtN(F0.pool) : '…'}골드). 잭팟이 나오면 한 번에 받고, 0부터 다시 모여요.</p>${F0?.since ? `<div class="cs">${chip(`⏳ ${wins.length ? '지난 잭팟' : '잭팟 시작'}부터 ${jpWait(Date.now() - F0.since)}째`)}</div>` : ''}</div>
     ${b ? `<div class="bs-card"><h4>${BUFFS[b.k].i} ${BUFFS[b.k].n}<small>${fmtLeft(Math.ceil((b.until - Date.now()) / 1000))} 남음</small></h4><p class="muted">${BUFFS[b.k].d} · 지금 받고 있는 축복</p></div>` : ''}
@@ -10196,15 +10209,15 @@ function openWish(msg, keep) {
     <div class="bs-card"><h4>🏆 역대 잭팟 당첨자<small>최근 10명</small></h4>${wins.length ? `<ol class="jpwins">${wins.map(w => `<li><b>${esc(w.nick)}</b><span>🪙 ${fmtN(w.gold)}</span><small>${fmtT(w.at)}</small>${w.wait ? `<em>⏳ ${jpWait(w.wait)} 만에${w.n ? ` · ${fmtN(w.n)}번째 소원` : ''}</em>` : ''}</li>`).join('')}</ol>` : `<p class="muted">${F0 ? '아직 당첨자가 없어요. 첫 주인공이 되어 보세요!' : '불러오는 중…'}</p>`}</div>`;
   const help = `<ul><li>꽝은 ${pct(o => o.k === 'none')}%예요. 나머지는 모두 쓸모 있는 것!</li>
     <li>버프: ${Object.values(BUFFS).map(x => `${x.i} ${x.n}(${x.d})`).join(' · ')}</li>
-    <li>🪙 큰 소원은 ${fmtN(WISH.big)}골드, 잭팟 확률이 2배(${pctB(o => o.k === 'jackpot')}%)예요. 쿨타임은 보통 소원과 같이 써요.</li>
+    <li>🪙 큰 소원은 ${fmtN(wishCost(me.lv, 1))}골드, 잭팟 확률이 2배(${pctB(o => o.k === 'jackpot')}%)예요. 쿨타임은 보통 소원과 같이 써요.</li>
     <li>버프는 한 번에 하나만, 새로 받으면 바뀌어요.</li><li>골드·경험치는 내 레벨 사냥 기준이라 레벨이 올라도 쓸모 있어요.</li>
     <li>소원을 많이 빌면 칭호도 생겨요 🏷️</li></ul>`;
   const foot = left ? bbtn('wish', `💤 ${fmtLeft(left)} 뒤에 빌 수 있어요`, '', { main: 1, wide: 1, dis: 1 })
-    : `<div class="bs-two">${bbtn('wish', poor ? '골드가 모자라요' : `🪙 ${WISH.cost} 소원 빌기`, `잭팟 ${pct(o => o.k === 'jackpot')}%`, { main: 1, dis: poor })}${bbtn('big', poorB ? '골드가 모자라요' : `🪙 ${fmtN(WISH.big)} 큰 소원`, `잭팟 ${pctB(o => o.k === 'jackpot')}% (2배)`, { dis: poorB })}</div>`;
+    : `<div class="bs-two">${bbtn('wish', poor ? '골드가 모자라요' : `🪙 ${fmtN(wishCost(me.lv))} 소원 빌기`, `잭팟 ${pct(o => o.k === 'jackpot')}%`, { main: 1, dis: poor })}${bbtn('big', poorB ? '골드가 모자라요' : `🪙 ${fmtN(wishCost(me.lv, 1))} 큰 소원`, `잭팟 ${pctB(o => o.k === 'jackpot')}% (2배)`, { dis: poorB })}</div>`;
   bsOpen({ id: 'fountain', icon: '⛲', name: '소원 분수' }, { tag: '동전을 던지고 소원을 빌어 보세요', wal: ['gold'], body, help, foot, live: !!left || !!b }, x => (x === 'wish' || x === 'big') && doWish(x === 'big'), keep);
 }
 async function doWish(big) {
-  if (big && !(await ask(`🪙 ${fmtN(WISH.big)}골드를 던져 큰 소원을 빌까요? (잭팟 확률 2배 · 쿨타임은 보통 소원과 같이)`, { title: '큰 소원', ok: '던지기' }))) return;
+  if (big && !(await ask(`🪙 ${fmtN(wishCost(me.lv, 1))}골드를 던져 큰 소원을 빌까요? (잭팟 확률 2배 · 쿨타임은 보통 소원과 같이)`, { title: '큰 소원', ok: '던지기' }))) return;
   const fo = SPOTS.find(s => s.id === 'fountain'), j = await act('/api/wish', big ? { big: 1 } : {}); if (!j) return;
   const w = j.wish, fx = (fo.x + 1) * T, fy = (fo.y + .5) * T;
   townFloat(fx, fy, '🪙', '#ffd166');
@@ -10761,7 +10774,7 @@ function onNet(m) {
     if (NET.take) { NET.take = false; api('/api/me').then(j => { took(j); me.path = []; me.moving = false; cam = { x: me.x, y: me.y }; }).catch(() => {}); }   // 다른 기기에서 하던 걸 이어받음
     Object.assign(NET, { ready: true, me: m.id, ch: m.ch, full: 0, okAt: Date.now() });   // tries는 30초 넘게 붙어 있어야 0으로 (netRetry)
     people = m.list.filter(d => d.id !== m.id).map(d => { const p = mkPerson(d); if (d.sit >= 0) sitDown(p, d.sit); return p; });
-    for (const c of m.chat || []) if (c.at > (NET.chatAt || 0) && !S.blocked.has(c.id)) { NET.chatAt = c.at; addChat({ who: c.n, lv: c.lv || 0, text: c.text, mine: c.id === m.id, adm: !!c.adm, chz: !!c.chz }); }   // 2026-11-21 끊긴 사이 놓친 채팅 (처음 들어오면 최근 10분)
+    for (const c of m.chat || []) if (c.at > (NET.chatAt || 0) && !S.blocked.has(c.id)) { NET.chatAt = c.at; addChat({ who: c.n, uid: c.id, lv: c.lv || 0, text: c.text, mine: c.id === m.id, adm: !!c.adm, chz: !!c.chz }); }   // 2026-11-21 끊긴 사이 놓친 채팅 (처음 들어오면 최근 10분)
     if (me.sit >= 0) netSend({ t: 'sit', b: me.sit });
     if (me.room) netSend({ t: 'room', r: me.room, x: Math.round(me.x), y: Math.round(me.y) });
     if (HT) netSend({ t: 'hunt', on: true }); else netGo();
@@ -10790,7 +10803,7 @@ function onNet(m) {
     const mine = m.id === NET.me, p = mine ? me : personOf(m.id);
     if (p && (mine || shown(p))) say(p, m.text);
     const ro = !mine && RD?.ps?.get(m.id); if (ro) say(ro, m.text);   // 2026-11-21 레이드 안 사람 머리 위 말풍선
-    addChat({ who: m.n, lv: m.lv || (mine ? me.lv : p?.lv) || 0, text: m.text, mine, adm: !!m.adm, chz: !!m.chz });
+    addChat({ who: m.n, uid: m.id, lv: m.lv || (mine ? me.lv : p?.lv) || 0, text: m.text, mine, adm: !!m.adm, chz: !!m.chz });
   }
   else if (m.t === 'nope') chatSys(m.why);
   else if (m.t === 'note') m.notes.forEach(n => chatSys(n));
@@ -11436,7 +11449,8 @@ function villageView() {
   const W = NEWS.data?.village; if (!W) return '<p class="muted">불러오는 중…</p>';
   const P = VILLAGE[W.lv], R = me.life?.res || { wood: 0, stone: 0 }, g = NEWS.give;
   const done = VILLAGE.slice(0, W.lv), effect = o => fxText(o);
-  return `${P ? `<div class="vproj"><div class="vhead"><span class="big">${P.i}</span><div><b>${W.lv + 1}번째 공사: ${P.n}</b><small>다 지으면 마을 모두에게 영원히: <b>${effect(P.fx)}</b></small></div></div>
+  const fund = `<div class="vfund"><span class="big">🏦</span><div><small>마을 금고 · 모두 볼 수 있어요</small><b>🪙 ${(W.fund || 0).toLocaleString()}</b><small>장비·스킬 뽑기와 강화에 쓴 골드의 ${Math.round(HALL_FUND.rate * 100)}%가 모여요. 쓸 곳은 곧 정해요</small></div></div>`;   // 2026-11-23
+  return `${fund}${P ? `<div class="vproj"><div class="vhead"><span class="big">${P.i}</span><div><b>${W.lv + 1}번째 공사: ${P.n}</b><small>다 지으면 마을 모두에게 영원히: <b>${effect(P.fx)}</b></small></div></div>
       ${[['wood', '🪵 목재'], ['stone', '🪨 석재'], ['gold', '🪙 골드']].map(([k, n]) => `<div class="vrow"><span>${n}</span>${bar(W[k], P.need[k], W[k] >= P.need[k] ? 'ok' : '')}<small>${W[k].toLocaleString()} / ${P.need[k].toLocaleString()}</small></div>`).join('')}
     </div>
     <h4 class="sub">내 것 보내기 <small class="muted">(모자란 만큼만 받아요)</small></h4>
