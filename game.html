@@ -342,7 +342,7 @@ button.gd-row { width: 100%; text-align: left; font: inherit; color: inherit; cu
   .sheet .skgrid.shop { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
   .sheet .skgrid.shop canvas { aspect-ratio: 5 / 4; object-fit: contain; }
   .bs-list:has(> .bs-row.stack:nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .sheet:has(.placegrid) { width: min(500px, 100%); }
+  .sheet:has(.placegrid) { width: min(580px, 100%); }
   .sheet:has(.field-card) { width: min(640px, 100%); }
   .sheet:has(#fishSheet) { width: min(640px, 100%); }
 }
@@ -507,7 +507,7 @@ button.chip { cursor: pointer; font: inherit; font-weight: 700; }
 .autofish .af-all { display: flex; align-items: center; gap: 6px; font-weight: 700; cursor: pointer; } .autofish .af-all input { width: 18px; height: 18px; }
 .hud .spacer { flex: 1; }
 .iconbtn { width: 38px; height: 38px; border-radius: 12px; border: 2px solid var(--ink); background: rgba(251, 252, 247, .94); font-size: calc(18px * var(--fs)); display: grid; place-items: center; }
-.placegrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 5px; margin: 2px 0; }
+.placegrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 5px; margin: 2px 0; }
 .placegrid .btn { display: flex; align-items: center; gap: 5px; justify-content: flex-start; padding: 6px 8px; min-height: 0; text-align: left; white-space: nowrap; }
 .placegrid .pi { font-size: 18px; flex: none; } .placegrid .pt { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; } .placegrid .pt small { font-size: 11.5px; font-weight: 500; color: #6b7686; }
 .placeh { margin: 12px 0 2px; font-size: 14px; color: #4a5566; } .placeh:first-of-type { margin-top: 6px; }
@@ -1635,7 +1635,7 @@ a.iconbtn { color: inherit; text-decoration: none; }
 <script type="module">
 'use strict';
 import { GOLD_DG, gdgTix, gdgGold, gdgHpF, gdgAtk, gdgSweep, gdgKind, cafeMul, LICH, FREEZE, lichSkPick, EVENT_SHOP, COUPONS, gachaCostN, skCostN, skAllMax, cpnLeft, BINGO, bingoCallAt, bingoLastAt, bingoLines, bingoNeed, bingoName, BINGO_LINES, BINGO_FLOOR, BINGO_WALK, BINGO_HOST, bingoCoins, NEWBIE, raidSlotStart, INCENSE, incLv, SAVER, CHAIN, CLEAVE, PIERCE, PRESET_CD, presetSkipCost, JOB_GUEST, GACHA_COST, CAFE, cafeLv, GUIDE_Q, guideProg, GUIDE_MARKS, TAG_COLORS, FISH_KING, KINGS, kingNext, kingNeed, kingGoal, kingReady, fkItem, jobGuests, gimOf, gimDmg, MON_GIM, GIMMICK, needExp, GRADES, WTYPES, SLOTS, STATS, CLASSES, WEAPON_SLOTS, ARMOR_SLOTS, ENH_RATE, ENH_COST, ENH_MAX, ENH_STEP, HATS, EYE_SKINS, SUITS, WSKINS, hairId, wskKey, raidSet, RAID, RAID_BOSS, RAID_HIT, OGRE_SWING, raidBossOf, raidPattern, raidReward, raidCrowd, raidDps, RSK, rskCount, rskLv, rskNeed, rskFx, AUTO_LIFE, lifeExpHour, lifeExp, HOUSE_TIERS, HOUSE_INC_CAP, houseSettle, HAIRS, HAIR_COLORS, itemStats, itemPower, itemIcon, itemName, itemDesc, dismantle, GACHA, GACHA_ODDS, GACHA_TEN, gachaInfo, SKILLS, SK_RARE, SK_NEED, SK_MAX, skLv, skText, skPow, SKILL_GACHA, skGachaInfo, PRESETS, derive as deriveOf, deriveSteps, pick, nickChecks as nickRule, pwChecks, newCharacter, MONS, FIELDS, POTS, HUNT, LV_CAP, spentPoints, biteDmg, enhRate, JOB, FISH_GRADES,
-  T, MW, MH, START, STAGES, maxSt, gachaOddsOf, ITEM_NAMES, makeItem, OPTS, OPT_N, W_OPTS, A_OPTS, optText, FISH_SHOP, FISHING, fishOdds, fishHit, fishCasts, isBigFish, DEX_STEP, DEX_FX, DEX_SKINS, dexN, dexSkinGot, SKIN_THEMES, themeKeys, themeGot, themeDone, BADGES, BADGE_GROUPS, badgeOf, hasBadge, FISH_RIVER, FISH_SEA, FISH_LIST, FISH_BY, fishByName, FG_KEYS, RODS, BAITS, FISH_BAG, CROP_LIST, CROP_BY, HOES, FERTS, FARM, farmPlots, cropPool, cropOdds, cropW, plotStage, isBigCrop, GATHER, RES, WORK, workSettle, WORK_PRO, workOne, workRate, HOUSE, costText, WISH, WISH_TABLE, wishTable, BUFFS, wishGold, wishExp, huntGoldN, huntExpN,
+  T, MW, MH, START, STAGES, maxSt, gachaOddsOf, ITEM_NAMES, makeItem, OPTS, OPT_N, W_OPTS, A_OPTS, optText, FISH_SHOP, FISHING, fishOdds, fishHit, fishCasts, isBigFish, DEX_STEP, DEX_FX, DEX_SKINS, dexN, dexSkinGot, SKIN_THEMES, themeKeys, themeGot, themeDone, BADGES, BADGE_GROUPS, badgeOf, hasBadge, FISH_RIVER, FISH_SEA, FISH_LIST, FISH_BY, fishByName, FG_KEYS, RODS, BAITS, FISH_BAG, FISH_STORE, CROP_STORE, CROP_LIST, CROP_BY, HOES, FERTS, FARM, farmPlots, cropPool, cropOdds, cropW, plotStage, isBigCrop, GATHER, RES, WORK, workSettle, WORK_PRO, workOne, workRate, HOUSE, costText, WISH, WISH_TABLE, wishTable, BUFFS, wishGold, wishExp, huntGoldN, huntExpN,
   TITLES, TITLE_GROUPS, titleOf, titleName, titleProg, titleFx, skinFx, fxText,
   dayKey, dailyTasks, dailyProg, DAILY_N, STAMP_GOAL, dailyGold, weekBox, eventNow, nextEvent, EVENTS, LIVE_FX, liveGift, VILLAGE, worldFx, NPC_MAX, npcBlk, npcLeft, npcList, npcProg, npcActive, npcGold, npcExp, npcRew, potPick, OFFLINE_LIFE } from './assets/js/game-rules.js?v=__BUILD__';
 import { sfx, bgm, SND, sndSave, sndUnlock } from './assets/js/game-sound.js?v=__BUILD__';
@@ -1824,7 +1824,7 @@ const CYS = { hat: [-18.75, -51.25, 38, 32.75], suit: [-12.25, -23.25, 25.5, 19.
 const HKS = { hat: [-23.75, -56, 47.75, 39.25], suit: [-11.75, -22.75, 24, 20.5], eyes: [-13.25, -32.75, 26, 8.5], sword: [-7.625, -29.5, 19.625, 40], bow: [-10, -20.125, 18.375, 39.125], staff: [-15.75, -38, 32.125, 48] };   // 2026-11-21 사냥왕 (meta 'hk')
 const BMS = { hat: [-30.9, -73, 62.33, 49.45], suit: [-10.55, -23.73, 23.1, 20.21], eyes: [-12.25, -34, 24.75, 9.75], sword: [-11.125, -27.875, 22.625, 37.125], bow: [-12.875, -14, 19.5, 28.125], staff: [-13.875, -35.625, 27.625, 46.75] };   // 2026-11-21 빙고 마스터 (meta 'bm')
 const MDS = { hat: [-18.5, -57.7, 37, 26.7], suit: [-11.75, -25, 23.5, 22.6], eyes: [-13.5, -33.75, 27, 9.25], sword: [-11, -29.5, 22.375, 40.25], bow: [-12.875, -16.25, 19.5, 32.625], staff: [-14.5, -35.625, 28.875, 46.75] };   // 2026-11-22 알바왕(메이드복)
-const LCS = { hat: [-25.25, -64, 50.75, 45.5], suit: [-10.75, -23.25, 22.5, 19.25], eyes: [-15.75, -35.25, 31.25, 12.5], sword: [-11.125, -28.375, 22.625, 38.125], bow: [-12.875, -19.875, 19.5, 39.875], staff: [-14.625, -35.625, 29.25, 46.75] };   // 2026-11-22 서리 해골 군주 (meta 'lc', lich-art.py)
+const LCS = { hat: [-22.25, -64, 45, 45.5], suit: [-10.75, -23.25, 22.5, 19.25], eyes: [-15.75, -35.25, 31.25, 12.5], sword: [-11.125, -28.375, 22.625, 38.125], bow: [-12.875, -19.875, 19.5, 39.875], staff: [-14.625, -35.625, 29.25, 46.75] };   // 2026-11-22 서리 해골 군주 (meta 'lc', lich-art.py)
 const TSK = { lich: ['lc', LCS], maid: ['md', MDS], bingom: ['bm', BMS], huntking: ['hk', HKS], cyber: ['cy', CYS], ogre: ['og', OGS], magic: ['mg', MGS], fishking: ['fk', FKS], mineking: ['mk', MKS], farmking: ['fa', FAS] };
 const HAT_NOHAIR = new Set();   // 늘 헤어를 숨길 모자 (2026-11-18: 비움 — 헤어는 '모자를 써도 헤어 보이기' 체크로만 정함)
 function wskParts(type, id) {
@@ -9710,13 +9710,14 @@ const cropImgC = id => { if (!CROP_BY[id]?.img) return null; let im = CIMG[id]; 
 const cropPic = (x, cls = '') => (x?.img ? `<img class="fpic ${cls}" src="assets/img/crop/${x.id}.webp?v=__BUILD__" alt="">` : `<span class="fpic emo ${cls}">${x?.i || '🌱'}</span>`);
 const cropText = (x, g, big) => `${x.i} ${cropW(g)}짜리 ${x.n}${x.grade !== 'normal' ? `(${fgOf(x.grade).n})` : ''}${big ? ' 왕 큰 것!' : ''}`;
 const fmTabs = () => { const f = LIFE().farm, t = Date.now(), r = f.plots.filter((p, i) => i < farmPlots(f.hoe) && plotStage(p, t) === 'ready').length;
-  return [['field', '🌱 밭', r || ''], ['sell', '💰 팔기', cropBagL().length || ''], ['shop', '🛒 상점'], ['king', '👑 농사왕', kReady(KINGS.farm) ? '!' : '']]; };
+  return [['field', '🌱 밭', r || ''], ['sell', '💰 팔기', cropBagL().length || ''], ['store', '📦 창고'], ['shop', '🛒 상점'], ['king', '👑 농사왕', kReady(KINGS.farm) ? '!' : '']]; };
 const goFarm = () => { closeModal(); teleport(...door('farmshed')); toast('🌱 텃밭 두둑을 누르면 심고 · 수확해요'); };
 function openFarm(keep) {
   if (HT) return;
   const b = BUILDINGS.find(x => x.id === 'farmshed') || { id: 'farmshed', icon: '🧺', name: '텃밭 창고' };
   reopen = () => openFarm(true);
-  const tab = btab('farmshed', 'field', ['field', 'sell', 'shop', 'king']);
+  const tab = btab('farmshed', 'field', ['field', 'sell', 'store', 'shop', 'king']);
+  if (tab === 'store') return storeSheet(b, keep, 'crop');
   if (tab === 'king') return kingSheet(b, keep, KINGS.farm, fmTabs(), () => openFarm(true), '/api/farm/king', ['gofarm', '🌱 텃밭으로 가기']);
   if (tab === 'sell') return farmSell(b, keep);
   if (tab === 'shop') return farmShop(b, keep);
@@ -9774,6 +9775,36 @@ function legendCropPop(g) {
   openModal(`<div class="legendpop"><p class="lp-k">🌟 전설 작물 🌟</p>${cropPic(g.x, 'big')}<h3>${esc(g.x.n)}</h3><p><b>${cropW(g.g)}</b> · ${goldTxt(g.p)}</p><p class="muted">🍀 ${esc(g.x.n)} 뱃지가 생겼어요</p><button class="btn main" data-close>멋져요!</button></div>`);
 }
 // 💰 팔기: 작물 가방에서 골라서(여러 개) 팔기 + 등급으로 고르기
+// 2026-11-22 📦 창고 (낚시점 · 텃밭 창고 탭): 가방 ↔ 창고 옮기기. 창고에 넣은 것은 팔기 탭·자동 판매에 안 나와서 아끼는 물고기·작물을 지켜 둠
+const STS = { fish: new Set(), crop: new Set() };
+function storeSheet(b, keep, kind) {
+  const fish = kind === 'fish', L = LIFE();
+  reopen = () => (fish ? fishShop(b, true) : openFarm(true));
+  const bag = fish ? fishBagL() : cropBagL(), st = (fish ? L.fstore : L.farm?.store) || [], BM = fish ? FISH_BAG : FARM.bag, SM = fish ? FISH_STORE : CROP_STORE, S0 = STS[kind];
+  for (const x of [...S0]) { const [w, k] = x.split(':'); if (!(w === 'b' ? bag : st).some(f => f.k === +k)) S0.delete(x); }
+  const BY = fish ? FISH_BY : CROP_BY, gOf = f => BY[f.id]?.grade || 'normal', order = { legend: 0, rare: 1, normal: 2 };
+  const card = (f, w) => { const d = BY[f.id] || { n: '?', i: fish ? '🐟' : '🌱', grade: 'normal' }, on = S0.has(w + ':' + f.k);
+    return `<button type="button" class="fcard${on ? ' on' : ''}" data-x="${w}:${f.k}" style="--gc:${fgOf(d.grade).c}"><span class="fck">${on ? '✔' : ''}</span>${fish ? fishPic(d) : cropPic(d)}<b>${esc(d.n)}</b><small>${fish ? fmtCm(f.len) : cropW(f.g)}</small><em>🪙 ${fmtN(f.p)}</em></button>`; };
+  const list = (A, w, empty) => A.length ? `<div class="fbag">${[...A].sort((a, c) => order[gOf(a)] - order[gOf(c)] || c.p - a.p).map(f => card(f, w)).join('')}</div>` : `<p class="muted" style="text-align:center;padding:12px 0">${empty}</p>`;
+  const nP = [...S0].filter(x => x[0] === 'b').length, nT = [...S0].filter(x => x[0] === 's').length, what = fish ? '물고기' : '작물', unit = fish ? '마리' : '개';
+  bsOpen(b, { tag: `아끼는 ${what}${fish ? "를" : "을"} 창고에 넣어 두면 팔기에 안 나와요`, tabs: fish ? FS_TABS : fmTabs(), tab: 'store',
+    body: `<div class="bs-card hero"><h4>📦 ${what} 창고<small>${st.length} / ${SM}</small></h4>${thinBar(st.length / SM)}<div class="cs">${chip(`🎒 가방 ${bag.length} / ${BM}`)}${chip('창고에 넣은 것은 팔기 · 자동 판매에 안 나와요', 'up')}</div></div>
+      <div class="bs-sec">📦 창고 <small class="muted">누르면 꺼낼 것으로 골라요</small></div>${list(st, 's', '창고가 비었어요. 아래 가방에서 골라 넣어 보세요')}
+      <div class="bs-sec">🎒 가방 <small class="muted">누르면 넣을 것으로 골라요</small> ${bag.length ? bbtn('ball', '가방 전부 고르기') : ''} ${S0.size ? bbtn('none', '고르기 취소') : ''}</div>${list(bag, 'b', `가방이 비었어요`)}`,
+    foot: `<div class="bs-two">${bbtn('take', nT ? `⬆️ 가방으로 꺼내기` : '⬆️ 꺼낼 것을 골라요', nT ? `${nT}${unit}` : '', { dis: !nT })}${bbtn('put', nP ? `⬇️ 창고에 넣기` : '⬇️ 넣을 것을 골라요', nP ? `${nP}${unit}` : '', { main: true, dis: !nP })}</div>` },
+    async x => {
+      if (x === 'none') { S0.clear(); return reopen(); }
+      if (x === 'ball') { bag.forEach(f => S0.add('b:' + f.k)); return reopen(); }
+      if (/^[bs]:\d+$/.test(x)) { if (S0.has(x)) S0.delete(x); else S0.add(x); return reopen(); }
+      if (x !== 'put' && x !== 'take') return;
+      const w = x === 'put' ? 'b' : 's', ks = [...S0].filter(y => y[0] === w).map(y => +y.slice(2)); if (!ks.length) return;
+      if (x === 'put' && st.length + ks.length > SM) return toast(`📦 창고가 모자라요 (${SM}칸까지 · 남은 칸 ${SM - st.length})`);
+      if (x === 'take' && bag.length + ks.length > BM) return toast(`🎒 가방이 모자라요 (${BM}칸까지 · 남은 칸 ${BM - bag.length})`);
+      const j = await act(fish ? '/api/fish/store' : '/api/farm/store', { [x]: ks }); if (!j) return;
+      [...S0].filter(y => y[0] === w).forEach(y => S0.delete(y));
+      toast(x === 'put' ? `📦 ${what} ${ks.length}${unit}를 창고에 넣었어요` : `🎒 ${what} ${ks.length}${unit}를 가방으로 꺼냈어요`); reopen();
+    }, keep);
+}
 function farmSell(b, keep) {
   reopen = () => openFarm(true);
   const bag = cropBagL();
@@ -9937,6 +9968,7 @@ function fishShop(b, keep) {
   if (tab === 'king') return fishKing(b, keep);
   if (tab === 'dex') return fishDex(b, keep);
   if (tab === 'sell') return fishSell(b, keep);
+  if (tab === 'store') return storeSheet(b, keep, 'fish');
   reopen = () => fishShop(b, true);
   const L = LIFE(), F0 = L.fish, D = derive(), pc = v => `${v < 1 && v > 0 ? v.toFixed(2) : +v.toFixed(1)}%`;
   const desc = (k, l) => { const R = k === 'rod' ? RODS[l] : BAITS[l]; return k === 'rod' ? `최대 ${fmtCm(R[1])} · 낚을 확률 ${Math.round(R[2] * 100)}%` : `일반 ${pc(R[1] * 100)} · 희귀 ${pc(R[2] * 100)} · 전설 ${pc(R[3] * 100)}`; };
@@ -10008,7 +10040,7 @@ function fishDex(b, keep) {
 }
 
 // '왕' 세트 (2026-11-19): 낚시왕(낚시점 탭) · 채굴왕(채석장 탭). 정해진 수마다 한 부위 (모자 → 의상 → 눈 → 검 → 활 → 지팡이), '받기'를 눌러야 받음
-const FS_TABS = [['sell', '💰 팔기'], ['shop', '🛒 상점'], ['dex', '📖 도감'], ['king', '👑 낚시왕']], QS_TABS = [['work', '👷 알바'], ['king', '⛏️ 채굴왕']];
+const FS_TABS = [['sell', '💰 팔기'], ['store', '📦 창고'], ['shop', '🛒 상점'], ['dex', '📖 도감'], ['king', '👑 낚시왕']], QS_TABS = [['work', '👷 알바'], ['king', '⛏️ 채굴왕']];
 const kCnt = K => LIFE()?.cnt?.[K.cnt] || 0;
 const kReadyL = K => kingReady(K, me.hats, LIFE()?.cnt || {}), kReady = K => kReadyL(K).length > 0;
 const fkNext = () => kReadyL(FISH_KING)[0] || kingNext(FISH_KING, me.hats), fkReady = () => kReady(FISH_KING);

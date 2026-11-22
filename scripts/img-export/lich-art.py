@@ -79,7 +79,7 @@ sheet = np.asarray(Image.open(os.path.join(SRC, '스킨_리치왕.png')).convert
 import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from edge_clean import clean as eclean
 # 2026-11-22 판 바탕이 옅은 안개(알파 ~60)라 예전엔 150으로 자르고 0/255로 만들어 가장자리가 들쭉날쭉·안개 색이 묻었음 (사용자: 지저분함)
 #   → 진한 부분(알파 > 200)만 모양으로 잡고 edge_clean으로 부스러기·안개 색을 지우고 가장자리를 부드럽게
-hatbox = (20, 0, 560, 470)
+hatbox = (20, 0, 515, 470)   # 2026-11-22 오른쪽 끝(530~)은 옆 그림(옷)이라 515에서 자름 (예전 560: 투구 옆에 조각이 묻어 가운데가 틀어졌음)
 PARTS = [('hat', hatbox, 'char/hat_guide', 'bottom', 1.4), ('suit', (520, 30, 1015, 480), 'char/suit-front_guide', 'center', 1.0),
          ('eyes', (1010, 150, 1530, 400), 'char/eyes_guide', 'center', 1.3), ('sword', (90, 440, 470, 1020), 'weapon/sword_guide', 'center', 1.0),
          ('bow', (500, 470, 1010, 1000), 'weapon/bow_guide', 'center', 1.0), ('staff', (1080, 430, 1460, 1020), 'weapon/staff_guide', 'center', 1.0)]

@@ -491,6 +491,8 @@ const byWater = sea => Object.fromEntries(FG_KEYS.map(g => [g, FISH_LIST.filter(
 export const FISH_RIVER = byWater(false), FISH_SEA = byWater(true);
 export const fishByName = (n, g) => FISH_LIST.find(f => f.n === n && (!g || f.grade === g));
 export const FISH_PRICE_MAX = 5e6, FISH_LEGEND_MIN = 5e3, FISH_BAG = 50;
+// 2026-11-22 창고 (낚시점 · 텃밭 창고): 가방과 따로 보관. 창고에 넣은 것은 팔기·자동 판매에 안 나옴 (life.fstore, life.farm.store)
+export const FISH_STORE = 100, CROP_STORE = 300;
 // 낚싯대 10단계: [이름, 가장 큰 크기 cm, 낚을 확률, 그 단계로 올리는 값(골드), 필요한 낚시 횟수]
 export const RODS = [['낡은 낚싯대', 30, .6, 0, 0], ['대나무 낚싯대', 60, .65, 300, 20], ['튼튼한 낚싯대', 120, .7, 1000, 70], ['강철 낚싯대', 250, .75, 4000, 180], ['강화 낚싯대', 500, .8, 15000, 400],
   ['합금 낚싯대', 1000, .85, 25000, 700], ['티타늄 낚싯대', 2000, .9, 70000, 1200], ['장인의 낚싯대', 5000, .93, 200000, 2000], ['전설의 낚싯대', 15000, .96, 900000, 3500], ['신화의 낚싯대', 30000, .99, 3000000, 6000]];

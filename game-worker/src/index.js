@@ -2,7 +2,7 @@
 // 계산과 검사는 전부 서버가 함. 화면이 보낸 숫자는 믿지 않음.
 import { cafeMul, INCENSE, SAVER, saverLife, jobGuests, CAFE, cafeLv, cafeGain, GUIDE_Q, GUIDE_MARKS, guideQ, guideProg, guideInit, guideNext, npcExp as guideExp, TAG_COLORS, RODS, BAITS, KINGS, kingNext, kingNeed, kingGoal, kingReady, hasBadge, fkItem, OWNER_NICK, jobTips, nickChecks, pwChecks, allOk, newCharacter, derive, makeItem, FACES, BODIES, HAIRS, hairId, HAIR_COLORS, EYES, MW, MH, T, STATS, SLOTS, CLASSES, HATS, EYE_SKINS, SUITS, WSKINS, wskKey, POTS, FIELDS, ENH_COST, ENH_MAX, HUNT, spentPoints, itemName, enhRate, JOB, FISHING, rollFish, fishHit, isBigFish,
   GACHA, GACHA_TEN, gachaInfo, rollGacha, itemPower, dismantle, GRADES, PRESETS, defaultPresets, totalPoints,
-  fixLife, cntAdd, checkTitles, titleOf, FISH_SHOP, FISH_BY, FISH_BAG, FISH_COIN_GOLD, FISH_PRICE_MAX, FG_KEYS, CROP_BY, HOES, FERTS, FARM, farmPlots, rollCrop, isBigCrop, FARM_COIN_GOLD, GATHER, WORK, workSettle, HOUSE, WISH, rollWish, wishGold, wishExp, START, LV_CAP, TITLES, rollOpts, STAGES, maxSt,
+  fixLife, cntAdd, checkTitles, titleOf, FISH_SHOP, FISH_BY, FISH_BAG, FISH_STORE, CROP_STORE, FISH_COIN_GOLD, FISH_PRICE_MAX, FG_KEYS, CROP_BY, HOES, FERTS, FARM, farmPlots, rollCrop, isBigCrop, FARM_COIN_GOLD, GATHER, WORK, workSettle, HOUSE, WISH, rollWish, wishGold, wishExp, START, LV_CAP, TITLES, rollOpts, STAGES, maxSt,
   SKILLS, SK_RARE, SK_NEED, SK_MAX, skLv, SKILL_GACHA, skGachaInfo, rollSkill, skAllMax,
   offlineLife, offlineHuntAway, PRESET_CD, presetSkipCost, dayKey, dailyState, checkDaily, eventNow, worldFx, VILLAGE, giveScore, liveGift, fxText, addExp, RAID, RAID_BOSS, raidReward, raidCrowd, raidDps, raidSet, autoSettle, lifeExp, RSK, rskCount, rskLv, HOUSE_TIERS, houseSettle, EVENT_SHOP, PULL_NS, gachaCostN, skCostN, NPC_MAX, npcBlk, npcList, npcState, npcProg, npcActive, npcGold, npcExp, fishWait, fishCasts, huntGoldN, npcRew, huntExpN, workRate } from '../../assets/js/game-rules.js';
 import { isSolid, NODES, BACK, tileAt, WATER, waterIn, seaAt, shadowAt, FSHADOW } from '../../assets/js/game-map.js';
@@ -855,6 +855,11 @@ const GAME = {
     c.life.fbag = bag.filter(f => !ks.has(f.k)); c.gold += gold; cntAdd(c, 'fishSold', sold.length);
     return { sold: sold.length, gold, log: ['fish-sell', `${sold.length}마리 ${gold}`] };
   },
+  // 2026-11-22 물고기 창고: put = 가방 → 창고, take = 창고 → 가방 (k 번호 목록)
+  '/api/fish/store'(c, b) {
+    const r = storeMove(fishBag(c), Array.isArray(c.life.fstore) ? c.life.fstore : [], b, FISH_BAG, FISH_STORE, '물고기를');
+    c.life.fbag = r.bag; c.life.fstore = r.st; return { stored: r.n };
+  },
   // 등급별 자동 판매 (낚자마자 팔기): g = { normal: 1, rare: 0, legend: 0 }
   '/api/fish/autosell'(c, b) { const g = b?.g || {}; c.life.fsell = Object.fromEntries(FG_KEYS.map(k => [k, g[k] ? 1 : 0])); },
   // ───── 🌱 텃밭 (2026-11-20 개편): 수수께끼 씨앗 심기 · 수확(작물 가방으로) · 팔기 · 호미/비료 · 농사왕 ─────
@@ -908,6 +913,11 @@ const GAME = {
     const gold = sold.reduce((a, x) => a + x.p, 0); if (Number.isFinite(b.want) && b.want !== gold) fail(400, '값이 바뀌었어요. 다시 확인해 주세요');
     f.bag = f.bag.filter(x => !ks.has(x.k)); c.gold += gold; cntAdd(c, 'cropSold', sold.length);
     return { sold: sold.length, gold, log: ['crop-sell', `${sold.length}개 ${gold}`] };
+  },
+  // 2026-11-22 작물 창고: put = 가방 → 창고, take = 창고 → 가방
+  '/api/farm/store'(c, b) {
+    const f = c.life.farm, r = storeMove(f.bag || [], Array.isArray(f.store) ? f.store : [], b, FARM.bag, CROP_STORE, '작물을');
+    f.bag = r.bag; f.store = r.st; return { stored: r.n };
   },
   // 호미 · 비료 올리기 (한 단계씩): 골드 + 누적 수확 횟수 조건
   '/api/farm/shop'(c, b) {
@@ -1153,6 +1163,18 @@ async function fishReel(c, now, env, user) {
   return fishOnce(c, fc, fc.at, env, user, now);
 }
 const fishBag = c => (Array.isArray(c.life.fbag) ? c.life.fbag : (c.life.fbag = []));
+// 2026-11-22 가방 ↔ 창고 옮기기 (물고기·작물 같이 씀). 칸이 넘치면 통째로 거절
+function storeMove(bag, st, b, bagMax, stMax, what) {
+  const ids = x => (Array.isArray(x) ? new Set(x.slice(0, 400).map(Number).filter(Number.isInteger)) : new Set());
+  const put = ids(b.put), take = ids(b.take);
+  if (!put.size && !take.size) fail(400, `옮길 ${what} 골라 주세요`);
+  const P = bag.filter(x => put.has(x.k)), Tk = st.filter(x => take.has(x.k));
+  if (P.length !== put.size || Tk.length !== take.size) fail(400, '목록이 바뀌었어요. 창을 다시 열어 주세요');
+  const nb = bag.filter(x => !put.has(x.k)).concat(Tk), ns = st.filter(x => !take.has(x.k)).concat(P);
+  if (ns.length > stMax) fail(400, `창고가 모자라요 (${stMax}칸까지)`);
+  if (nb.length > bagMax) fail(400, `가방이 모자라요 (${bagMax}칸까지)`);
+  return { bag: nb, st: ns, n: P.length + Tk.length };
+}
 async function fishOnce(c, b, at, env, user, now) {
   const fd = Array.isArray(c.life.fday) ? c.life.fday : [];   // [날짜, 그날 낚은 수] (2026-11-20 기록표 대신 캐릭터에)
   const w = Array.isArray(b.w) && b.w.length === 2 && b.w.every(Number.isInteger) ? b.w : null, sea = !!w && tileAt(w[0], w[1]) === WATER && seaAt(w[0], w[1]);
@@ -1537,7 +1559,7 @@ async function admin(p, m, req, env, user, url) {
     if (p === '/api/admin/play-top') {
       src = await getS('top_char'); if (!src) fail(400, '랭킹 1위 데이터가 없어요. game-worker 폴더에서 node scripts/copy-top.mjs 를 먼저 실행해 주세요');
       if (!(await getS('my_char_' + user.id))) await DB.prepare('INSERT INTO settings (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v').bind('my_char_' + user.id, JSON.stringify(mine)).run();   // 처음 한 번만 내 캐릭터를 기억
-      src = { ...src, hunt: null };   // 사냥 중이던 기록이면 마을에서 시작
+      src = { ...src, hunt: '' };   // 사냥 중이던 기록이면 마을에서 시작
       msg = `랭킹 1위 ${src.top_nick} (Lv.${src.lv}) 캐릭터로 바꿨어요`;
     } else {
       src = await getS('my_char_' + user.id); if (!src) fail(400, '돌아갈 내 캐릭터 기록이 없어요');
