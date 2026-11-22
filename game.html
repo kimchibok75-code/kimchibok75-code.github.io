@@ -8331,7 +8331,7 @@ function addChat(m) {
   if (!m.sys && !m.mine) sfx('chat');
   const li = document.createElement('li');
   if (m.sys) { const t = String(m.text), em = /^\p{Extended_Pictographic}/u.test(t), bad = /^(⚠️|🚫|🚨|⛔)|금지|경고|차단|쉬어/.test(t); li.className = bad ? 'sys warn' : 'sys'; li.textContent = em ? t : `${bad ? '⚠️' : '💬'} ${t}`; }
-  else { if (m.mine) li.classList.add('mine'); if (m.adm) li.classList.add('adm'); if (m.chz) li.classList.add('chz'); li.innerHTML = `${topTagsOf(m.uid).map(([, t, col]) => `<span class="toptag" style="background:${col}" title="랭킹 1위">${t}</span>`).join('')}${m.chz ? '<span class="chztag" title="치지직 채팅에서 온 말">치지직</span>' : ''}${m.adm ? '<span class="admtag">시장</span>' : ''}${m.lv ? `<span class="chlv">[Lv.${m.lv}]</span> ` : ''}<b>${esc(m.who)}</b> ${esc(m.text)}`; }   // 2026-11-22 이름 왼쪽에 [Lv.N]
+  else { if (m.mine) li.classList.add('mine'); if (m.adm) li.classList.add('adm'); if (m.chz) li.classList.add('chz'); /* 2026-11-23 1위·왕 딱지가 있으면 치지직 꼬리표는 안 보임 */ const tg = topTagsOf(m.uid); li.innerHTML = `${tg.map(([, t, col]) => `<span class="toptag" style="background:${col}" title="랭킹 1위">${t}</span>`).join('')}${m.chz && !tg.length ? '<span class="chztag" title="치지직 채팅에서 온 말">치지직</span>' : ''}${m.adm ? '<span class="admtag">시장</span>' : ''}${m.lv ? `<span class="chlv">[Lv.${m.lv}]</span> ` : ''}<b>${esc(m.who)}</b> ${esc(m.text)}`; }   // 2026-11-22 이름 왼쪽에 [Lv.N]
   const toLog = m.sys && !m.chat, log = $(toLog ? '#sysLog' : '#chatLog'); log.append(li); while (log.children.length > 80) log.firstChild.remove(); log.scrollTop = log.scrollHeight;
   if (log.hidden) $(toLog ? '#logDot' : '#chatDot')?.removeAttribute('hidden');
   const f = $('#feed'); const fl = li.cloneNode(true); f.append(fl); while (f.children.length > 4) f.firstChild.remove(); setTimeout(() => fl.remove(), 6000);
@@ -11449,7 +11449,7 @@ function villageView() {
   const W = NEWS.data?.village; if (!W) return '<p class="muted">불러오는 중…</p>';
   const P = VILLAGE[W.lv], R = me.life?.res || { wood: 0, stone: 0 }, g = NEWS.give;
   const done = VILLAGE.slice(0, W.lv), effect = o => fxText(o);
-  const fund = `<div class="vfund"><span class="big">🏦</span><div><small>마을 금고 · 모두 볼 수 있어요</small><b>🪙 ${(W.fund || 0).toLocaleString()}</b><small>장비·스킬 뽑기와 강화에 쓴 골드의 ${Math.round(HALL_FUND.rate * 100)}%가 모여요. 쓸 곳은 곧 정해요</small></div></div>`;   // 2026-11-23
+  const fund = `<div class="vfund"><span class="big">🏦</span><div><small>마을 금고 · 모두 볼 수 있어요</small><b>🪙 ${(W.fund || 0).toLocaleString()}</b><small>누가 골드를 쓰든 (뽑기·강화·물약·스킨·집·알바 고용·분수 등) 그 ${Math.round(HALL_FUND.rate * 100)}%가 모여요. 쓸 곳은 곧 정해요</small></div></div>`;   // 2026-11-23
   return `${fund}${P ? `<div class="vproj"><div class="vhead"><span class="big">${P.i}</span><div><b>${W.lv + 1}번째 공사: ${P.n}</b><small>다 지으면 마을 모두에게 영원히: <b>${effect(P.fx)}</b></small></div></div>
       ${[['wood', '🪵 목재'], ['stone', '🪨 석재'], ['gold', '🪙 골드']].map(([k, n]) => `<div class="vrow"><span>${n}</span>${bar(W[k], P.need[k], W[k] >= P.need[k] ? 'ok' : '')}<small>${W[k].toLocaleString()} / ${P.need[k].toLocaleString()}</small></div>`).join('')}
     </div>

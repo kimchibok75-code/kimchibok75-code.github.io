@@ -428,8 +428,8 @@ function dailyBonus(c, at) {
   c.bonusDay = day; const g = c.lv * 20; c.gold += g; cntAdd(c, 'days');
   return { bonus: g };
 }
-const fundAdd = (c, n) => { if (n > 0) c._fund = (c._fund || 0) + n * HALL_FUND.rate; };   // 2026-11-23 마을 금고 (뽑기·강화 비용의 1%)
-const spend = (c, n) => { if (!Number.isFinite(n) || n < 0) fail(400, '잘못된 요청이에요'); if (c.gold < n) fail(400, '골드가 부족해요'); c.gold -= n; c._spent = (c._spent || 0) + n; };
+const fundAdd = (c, n) => { if (n) c._fund = Math.max(0, (c._fund || 0) + n * HALL_FUND.rate); };   // 2026-11-23 마을 금고: 골드를 쓰는 모든 곳의 1% (spend가 자동으로, 공동 건설 기부는 빼고)
+const spend = (c, n) => { if (!Number.isFinite(n) || n < 0) fail(400, '잘못된 요청이에요'); if (c.gold < n) fail(400, '골드가 부족해요'); c.gold -= n; c._spent = (c._spent || 0) + n; fundAdd(c, n); };
 const own = (o, k) => typeof k === 'string' && Object.hasOwn(o, k);   // "__proto__" 같은 이름으로 속이는 것 막기
 const findBag = (c, id) => { const i = c.bag.findIndex(it => it.id === String(id)); if (i < 0) fail(400, '이미 고른 장비예요'); return i; };
 // 황금 던전 티켓: 날짜가 바뀌면 다시 3장. 다 썼으면 거절
@@ -514,7 +514,7 @@ const GAME = {
     const box = b.box, n = Number(b.n);
     if (!own(GACHA, box) || !PULL_NS.includes(n)) fail(400, '잘못된 요청이에요');
     const g0 = gachaInfo(c.gacha[box]), cost = gachaCostN(c.gacha[box], n);
-    spend(c, cost); fundAdd(c, cost);
+    spend(c, cost);
     const items = []; let got = 0;
     for (let k = 0; k < n; k++) {
       const it = rollGacha(box, gachaInfo(c.gacha[box]).lv); c.gacha[box]++; items.push(it); cntAdd(c, 'gacha');
@@ -564,7 +564,7 @@ const GAME = {
       sk[s.id] = had + 1; const lv1 = skLv(sk[s.id]);
       out.push({ id: s.id, lv: lv1, isNew: !had, up: lv1 > lv0 });
     }
-    cntAdd(c, 'skillPull', n); c.gold += back; fundAdd(c, cost - back);
+    cntAdd(c, 'skillPull', n); c.gold += back; fundAdd(c, -back);   // 돌려준 골드는 금고에서도 뺌
     const g1 = skGachaInfo(c.life.skg), best = out.filter(o => SKILLS.find(s => s.id === o.id).r === 3);
     return { got: out, back, cost, lvUp: g1.lv > g0.lv ? g1.lv : 0, log: ['skill', `스킬 뽑기 ${n}회 -${cost}${back ? ` +${back}` : ''} ${best.map(o => SKILLS.find(s => s.id === o.id).n).join(', ')}`] };
   },
@@ -597,7 +597,7 @@ const GAME = {
     townOnly(c);
     const slot = String(b.slot || ''); if (!own(SLOTS, slot)) fail(400, '없는 칸이에요');
     const l = c.enh[slot] || 0; if (l >= ENH_MAX) fail(400, `이미 최대 강화(+${ENH_MAX})예요`);
-    const cost = ENH_COST[l]; spend(c, cost); fundAdd(c, cost); cntAdd(c, 'enhTry');
+    const cost = ENH_COST[l]; spend(c, cost); cntAdd(c, 'enhTry');
     const ok = Math.random() * 100 < enhRate(l, derive(c));   // 운이 높으면 성공 확률 조금 더
     if (ok) { c.enh[slot] = l + 1; cntAdd(c, 'enhOk'); c.life.cnt.enhMax = Math.max(c.life.cnt.enhMax || 0, l + 1); }   // 실패해도 단계가 떨어지지 않음 (골드만 사라짐)
     c.hp = Math.min(c.hp, derive(c).maxHp);
@@ -967,7 +967,7 @@ const GAME = {
     const cost = W.hire(w.n + 1);
     if (c.gold < cost.gold) fail(400, '골드가 부족해요');
     for (const r of ['wood', 'stone']) if (cost[r] && c.life.res[r] < cost[r]) fail(400, `${r === 'wood' ? '목재' : '석재'}가 부족해요`);
-    workSettle(w, k, at); c.gold -= cost.gold; for (const r of ['wood', 'stone']) if (cost[r]) c.life.res[r] -= cost[r];
+    workSettle(w, k, at); c.gold -= cost.gold; fundAdd(c, cost.gold); for (const r of ['wood', 'stone']) if (cost[r]) c.life.res[r] -= cost[r];
     w.n++; cntAdd(c, 'hire');
     return { log: ['hire', `${k} ${w.n}`] };
   },
@@ -1007,7 +1007,7 @@ const GAME = {
     const cost = !had ? HOUSE.cost : c.life.house.d ? HOUSE.move : { gold: 0, wood: 0, stone: 0 };
     if (c.gold < cost.gold) fail(400, '골드가 부족해요');
     for (const r of ['wood', 'stone']) if (c.life.res[r] < cost[r]) fail(400, `${r === 'wood' ? '목재' : '석재'}가 부족해요`);
-    c.gold -= cost.gold; c.life.res.wood -= cost.wood; c.life.res.stone -= cost.stone;
+    c.gold -= cost.gold; fundAdd(c, cost.gold); c.life.res.wood -= cost.wood; c.life.res.stone -= cost.stone;
     c.life.house = { ...(had ? c.life.house : { lv: 0 }), x, y, d: 1, roof: had ? c.life.house.roof : roof }; if (!had) cntAdd(c, 'house');
     const h = c.life.house;
     return { moved: had, log: ['house', `${x},${y}`], chron: had ? null : ['house', '치복동에 집을 지었어요'],
@@ -1022,7 +1022,7 @@ const GAME = {
     if (c.gold < cost.gold) fail(400, '골드가 부족해요');
     for (const r of ['wood', 'stone']) if (c.life.res[r] < cost[r]) fail(400, `${r === 'wood' ? '목재' : '석재'}가 부족해요`);
     houseSettle(h, at);
-    c.gold -= cost.gold; c.life.res.wood -= cost.wood; c.life.res.stone -= cost.stone; h.lv = (h.lv || 0) + 1; if (nx.inc && !h.at) h.at = at;
+    c.gold -= cost.gold; fundAdd(c, cost.gold); c.life.res.wood -= cost.wood; c.life.res.stone -= cost.stone; h.lv = (h.lv || 0) + 1; if (nx.inc && !h.at) h.at = at;
     return { log: ['house-up', String(h.lv)], chron: h.lv >= 3 ? ['house', `집을 ${nx.n}(으)로 올렸어요!`] : null,
       after: async () => { await env.DB.prepare('UPDATE houses SET lv = ? WHERE user_id = ?').bind(h.lv, user.id).run(); await toRooms(env, { act: 'house', h: { id: user.id, nick: user.nick, ...h } }); } };
   },

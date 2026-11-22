@@ -1430,7 +1430,7 @@ export const bingoCoins = (rank, n) => (rank > 0 ? Math.max(1, BINGO_MIN[rank] |
 // 2026-11-22 v2 (사용자 요청): 진짜로 싸움 — 몬스터는 맵 가장자리 아무 데서나 무작위로 나오고, 캐릭터는 직접 돌아다님(공격은 자동).
 //   게임 속도는 사냥터와 같음(몬스터 걷는 속도 spd). 몬스터만 빠르게 나오고 20마리가 다 나오면 바로 다음 스테이지 → 진행이 빠름
 //   결과는 화면이 보냄 → 서버는 내 초당 피해로 낼 수 있는 만큼(gdgCap)까지만 인정
-// 2026-11-23 마을 금고: 장비·스킬 뽑기와 강화에 쓴 골드의 rate만큼 마을회관에 모임 (모두 볼 수 있음, 쓸 곳은 나중에)
+// 2026-11-23 마을 금고: 골드를 쓰는 모든 곳(공동 건설 기부·쓰러져 잃은 골드 빼고)의 rate만큼 마을회관에 모임 (모두 볼 수 있음, 쓸 곳은 나중에)
 export const HALL_FUND = { rate: .01 };
 export const GOLD_DG = { tickets: 3, tixMax: 10, dur: 30, n: 20, stageSec: 1.5, gold: 10, hp0: .22, hpMul: 2.25, atkK: .09, pen: .6, hard: 14, hardMul: 2, cleaveK: .15, clsAtk: { sword: .85, staff: 1.2 }, clsHp: { staff: 1.3 },   // pen = 몬스터 공격이 방어력을 무시하는 비율, cleaveK = 검사 주변 피해(광역)를 던전에서는 이만큼만 (몬스터가 빽빽해서 너무 셌음)
   hitGap: 1,
