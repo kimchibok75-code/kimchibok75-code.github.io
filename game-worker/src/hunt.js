@@ -1,6 +1,6 @@
 // 자동 사냥 계산 (기획서 4장). 화면의 전투는 보여 주기용이고, 실제 결과는 여기서 정해짐.
 // 흐른 시간만큼 몬스터를 한 마리씩 잡는 과정을 빠르게 흉내 냄.
-import { FREEZE, CHAIN, FIELDS, MONS, HUNT, POTS, FAR, derive, expPenalty, addExp, pick, biteDmg, cntAdd, gimOf, gimDmg, potPick, offlineLife, OFF_XP, HUNT_RATE, HUNT_TIX, gdgTix } from '../../assets/js/game-rules.js';
+import { FREEZE, CHAIN, FIELDS, MONS, HUNT, POTS, FAR, derive, expPenalty, addExp, pick, biteDmg, cntAdd, gimOf, gimDmg, potPick, offlineLife, OFF_XP, HUNT_RATE, HUNT_TIX, gdgTix, critHit } from '../../assets/js/game-rules.js';
 
 const MAX_STEPS = 300000;   // 한 번 계산할 때 최대 반복 (안전장치)
 
@@ -23,7 +23,7 @@ function fight(st, D, mon, boss) {
   const roll = (m = 1, side) => {   // 피해 한 번 (스킬은 m 배). side: 번개 사슬이 옆 몬스터로 튐 → 다음 몬스터에 미리 들어감
     let dmg = D.hit * m * (.9 + Math.random() * .2) * (1 + (st.bt > 0 ? st.batk : 0) / 100);
     if (m === 1 && Math.random() * 100 < D.sp) dmg *= D.spMul;
-    if (Math.random() * 100 < D.crit + (st.bt > 0 ? st.bcrit : 0)) dmg *= D.critM;
+    { const cm = critHit(D, st.bt > 0 ? st.bcrit : 0); if (cm) dmg *= cm; }
     if (boss) dmg *= 1 + D.bossP / 100;
     dmg = Math.max(1, Math.round(dmg));
     if (side) { st.pre = (st.pre || 0) + dmg * CHAIN.k; return; }

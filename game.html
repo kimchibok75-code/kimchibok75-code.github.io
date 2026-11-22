@@ -1643,7 +1643,7 @@ a.iconbtn { color: inherit; text-decoration: none; }
 
 <script type="module">
 'use strict';
-import { GOLD_DG, gdgTix, gdgGold, gdgHpF, gdgAtk, gdgSweep, gdgKind, cafeMul, LICH, FREEZE, lichSkPick, EVENT_SHOP, COUPONS, gachaCostN, skCostN, skAllMax, cpnLeft, BINGO, bingoCallAt, bingoLastAt, bingoLines, bingoNeed, bingoName, BINGO_LINES, BINGO_FLOOR, BINGO_WALK, BINGO_HOST, bingoCoins, NEWBIE, raidSlotStart, INCENSE, incLv, SAVER, CHAIN, CLEAVE, PIERCE, PRESET_CD, presetSkipCost, JOB_GUEST, GACHA_COST, CAFE, cafeLv, GUIDE_Q, guideProg, GUIDE_MARKS, TAG_COLORS, AURA_SETS, AURA_NEED, auraGot, auraOk, FISH_KING, KINGS, kingNext, kingNeed, kingGoal, kingReady, fkItem, jobGuests, gimOf, gimDmg, MON_GIM, GIMMICK, needExp, GRADES, WTYPES, SLOTS, STATS, CLASSES, WEAPON_SLOTS, ARMOR_SLOTS, ENH_RATE, ENH_COST, ENH_MAX, ENH_STEP, HATS, EYE_SKINS, SUITS, WSKINS, hairId, wskKey, raidSet, RAID, RAID_BOSS, RAID_HIT, OGRE_SWING, raidBossOf, raidPattern, raidReward, raidCrowd, raidDps, RSK, rskCount, rskLv, rskNeed, rskFx, AUTO_LIFE, lifeExpHour, lifeExp, HOUSE_TIERS, HOUSE_INC_CAP, houseSettle, HAIRS, HAIR_COLORS, itemStats, itemPower, itemIcon, itemName, itemDesc, dismantle, GACHA, GACHA_ODDS, GACHA_TEN, gachaInfo, SKILLS, SK_RARE, SK_NEED, SK_MAX, skLv, skText, skPow, SKILL_GACHA, skGachaInfo, PRESETS, derive as deriveOf, deriveSteps, pick, nickChecks as nickRule, pwChecks, newCharacter, MONS, FIELDS, POTS, HUNT, LV_CAP, spentPoints, biteDmg, enhRate, JOB, FISH_GRADES,
+import { critHit, GOLD_DG, gdgTix, gdgGold, gdgHpF, gdgAtk, gdgSweep, gdgKind, cafeMul, LICH, FREEZE, lichSkPick, EVENT_SHOP, COUPONS, gachaCostN, skCostN, skAllMax, cpnLeft, BINGO, bingoCallAt, bingoLastAt, bingoLines, bingoNeed, bingoName, BINGO_LINES, BINGO_FLOOR, BINGO_WALK, BINGO_HOST, bingoCoins, NEWBIE, raidSlotStart, INCENSE, incLv, SAVER, CHAIN, CLEAVE, PIERCE, PRESET_CD, presetSkipCost, JOB_GUEST, GACHA_COST, CAFE, cafeLv, GUIDE_Q, guideProg, GUIDE_MARKS, TAG_COLORS, AURA_SETS, AURA_NEED, auraGot, auraOk, FISH_KING, KINGS, kingNext, kingNeed, kingGoal, kingReady, fkItem, jobGuests, gimOf, gimDmg, MON_GIM, GIMMICK, needExp, GRADES, WTYPES, SLOTS, STATS, CLASSES, WEAPON_SLOTS, ARMOR_SLOTS, ENH_RATE, ENH_COST, ENH_MAX, ENH_STEP, HATS, EYE_SKINS, SUITS, WSKINS, hairId, wskKey, raidSet, RAID, RAID_BOSS, RAID_HIT, OGRE_SWING, raidBossOf, raidPattern, raidReward, raidCrowd, raidDps, RSK, rskCount, rskLv, rskNeed, rskFx, AUTO_LIFE, lifeExpHour, lifeExp, HOUSE_TIERS, HOUSE_INC_CAP, houseSettle, HAIRS, HAIR_COLORS, itemStats, itemPower, itemIcon, itemName, itemDesc, dismantle, GACHA, GACHA_ODDS, GACHA_TEN, gachaInfo, SKILLS, SK_RARE, SK_NEED, SK_MAX, skLv, skText, skPow, SKILL_GACHA, skGachaInfo, PRESETS, derive as deriveOf, deriveSteps, pick, nickChecks as nickRule, pwChecks, newCharacter, MONS, FIELDS, POTS, HUNT, LV_CAP, spentPoints, biteDmg, enhRate, JOB, FISH_GRADES,
   T, MW, MH, START, STAGES, maxSt, gachaOddsOf, ITEM_NAMES, makeItem, OPTS, OPT_N, W_OPTS, A_OPTS, optText, FISH_SHOP, FISHING, fishOdds, fishHit, fishCasts, isBigFish, DEX_STEP, DEX_FX, DEX_SKINS, dexN, dexSkinGot, SKIN_THEMES, themeKeys, themeGot, themeDone, BADGES, BADGE_GROUPS, badgeOf, hasBadge, FISH_RIVER, FISH_SEA, FISH_LIST, FISH_BY, fishByName, FG_KEYS, RODS, BAITS, FISH_BAG, FISH_STORE, CROP_STORE, CROP_LIST, CROP_BY, HOES, FERTS, FARM, farmPlots, cropPool, cropOdds, cropW, plotStage, isBigCrop, GATHER, RES, WORK, workSettle, WORK_PRO, workOne, workRate, HOUSE, costText, WISH, WISH_TABLE, wishTable, BUFFS, wishGold, wishExp, huntGoldN, huntExpN,
   TITLES, TITLE_GROUPS, titleOf, titleName, titleProg, titleFx, skinFx, fxText,
   dayKey, dailyTasks, dailyProg, DAILY_N, STAMP_GOAL, dailyGold, weekBox, eventNow, nextEvent, EVENTS, LIVE_FX, liveGift, VILLAGE, worldFx, NPC_MAX, npcBlk, npcLeft, npcList, npcProg, npcActive, npcGold, npcExp, npcRew, potPick, OFFLINE_LIFE } from './assets/js/game-rules.js?v=__BUILD__';
@@ -4140,7 +4140,7 @@ function updateRaid(dt) {
       RD.atkT = D.gap; me.swing = .18; if (!me.moving) me.dir = (SK ? SK.x : D0.x) < me.x ? -1 : 1;
       let dmg = D.hit * (.9 + Math.random() * .2) * (1 + (D.bossP || 0) / 100) * (1 + (RD.bt > 0 ? RD.batk : 0) / 100), kind = '';
       if (Math.random() * 100 < D.sp) { dmg *= D.spMul; kind = 'sp'; }
-      if (Math.random() * 100 < D.crit + (RD.bt > 0 ? RD.bcrit : 0)) { dmg *= D.critM || 1.5; kind = kind || 'crit'; }
+      { const cm = critHit(D, RD.bt > 0 ? RD.bcrit : 0); if (cm) { dmg *= cm; kind = kind || 'crit'; } }
       const frz = D.fx?.frz && Math.random() * 100 < D.fx.frz; if (frz) dmg *= 1 + FREEZE.raid;   // 2026-11-22 서리 해골 군주 세트 빙결 (그 공격 +30%)
       dmg = Math.round(dmg * RDEF()); sfx(kind ? 'crit' : (me.cls || 'sword') === 'staff' ? 'magic' : me.cls === 'bow' ? 'arrow' : 'hit');
       const hx = SK ? SK.x + (Math.random() - .5) * 10 : D0.x + (Math.random() - .5) * 90, hy = SK ? SK.y - LKSK[SK.k].h * .55 - Math.random() * 8 : D0.y - 50 - Math.random() * 60;
@@ -5515,8 +5515,8 @@ function raidSkillTick(dt, D, D0, live, near) {
     const F = RD.fy; F.t -= dt; F.n -= dt;
     if (F.t <= 0) RD.fy = null;
     else if (F.n <= 0 && live) {
-      F.n += F.fr; const bt = RD.bt > 0, crit = Math.random() * 100 < D.crit + (bt ? RD.bcrit : 0);
-      let dmg = D.hit * F.m * (.9 + Math.random() * .2) * (1 + (D.bossP || 0) / 100) * (1 + (bt ? RD.batk : 0) / 100); if (crit) dmg *= D.critM || 1.5;
+      F.n += F.fr; const bt = RD.bt > 0, cmul = critHit(D, bt ? RD.bcrit : 0), crit = !!cmul;
+      let dmg = D.hit * F.m * (.9 + Math.random() * .2) * (1 + (D.bossP || 0) / 100) * (1 + (bt ? RD.batk : 0) / 100); if (crit) dmg *= cmul;
       dmg = Math.round(dmg * RDEF());
       const sk = RD.skTgt?.die == null ? RD.skTgt : null, hx = sk ? sk.x : D0.x + (Math.random() - .5) * 80, hy = sk ? sk.y - 30 : D0.y - 50 - Math.random() * 60;
       if (sk) lichDeal(sk, dmg); else RD.acc += dmg;   // 2026-11-22 서리 해골 군주: 해골 병사부터
@@ -5546,8 +5546,8 @@ function raidSkill({ s, p }, D, D0) {
   if (s.k === 'hit') {
     const meteor = s.id === 'm_meteor';
     for (let i = 0; i < p.n; i++) RD.q.push({ t: i * .13 + (meteor ? .35 : 0), f: () => {
-      const bt = RD.bt > 0, crit = Math.random() * 100 < D.crit + (bt ? RD.bcrit : 0);
-      let dmg = D.hit * p.m * (.9 + Math.random() * .2) * (1 + (D.bossP || 0) / 100) * (1 + (bt ? RD.batk : 0) / 100); if (crit) dmg *= D.critM || 1.5;
+      const bt = RD.bt > 0, cmul = critHit(D, bt ? RD.bcrit : 0), crit = !!cmul;
+      let dmg = D.hit * p.m * (.9 + Math.random() * .2) * (1 + (D.bossP || 0) / 100) * (1 + (bt ? RD.batk : 0) / 100); if (crit) dmg *= cmul;
       dmg = Math.round(dmg * RDEF());
       const sk = SK && SK.die == null ? SK : null, hx = sk ? sk.x + (Math.random() - .5) * 10 : D0.x + (Math.random() - .5) * 90, hy = sk ? sk.y - 30 : D0.y - 50 - Math.random() * 60;
       if (sk) { lichDeal(sk, dmg); for (const o of RD.sk.values()) if (o !== sk && o.die == null && Math.hypot(o.x - sk.x, o.y - sk.y) < 2.2 * T) lichDeal(o, Math.round(dmg * .4)); } else RD.acc += dmg;   // 스킬은 둘레 해골에도 40%
@@ -5693,7 +5693,7 @@ function enterHunt(h) {
   vfxClear();
   bgm('hunt-' + (FIELDS[h.f]?.id || '')); sfx('warp');
   const f = FIELDS[h.f]; paintHunt(f);
-  HT = { f, mons: [], floats: [], parts: [], fx: [], shots: [], shake: 0, freeze: 0, loc: { kills: 0, exp: 0, gold: 0 }, t0: h.start, srv: h, bossAt: performance.now() + (h.boss - h.t) * 1000, atkT: .4, potCD: 0, target: null, cd: { ...(h.cd || {}) }, q: [], sh: 0, bt: 0, batk: 0, bcrit: 0 };
+  HT = { f, mons: [], floats: [], parts: [], fx: [], shots: [], shake: 0, freeze: 0, loc: { kills: 0, exp: 0, gold: 0 }, locAt: performance.now(), t0: h.start, srv: h, bossAt: performance.now() + (h.boss - h.t) * 1000, atkT: .4, potCD: 0, target: null, cd: { ...(h.cd || {}) }, q: [], sh: 0, bt: 0, batk: 0, bcrit: 0 };
   setHbMin(false);   // 현황판은 펼친 채로 시작
   $('#hbBossF').checked = !!me.life?.bossF;   // 2026-11-21 강한 보스도 싸우기 (서버에 저장)
   $('#hbMan').checked = false; $('#hbManT').textContent = '자동 전투 중'; document.body.classList.remove('hunt-man');   // 들어갈 때는 늘 자동 전투
@@ -5770,7 +5770,7 @@ const fxSlash = (x, y, dir, c, big) => HT.fx.push({ k: 'slash', x, y, dir, c, bi
 function rollHit(D, m) {
   const bt = HT?.bt > 0; let dmg = D.hit * (.9 + Math.random() * .2) * (1 + (bt ? HT.batk : 0) / 100), kind = '';
   if (Math.random() * 100 < D.sp) { dmg *= D.spMul; kind = 'sp'; }
-  if (Math.random() * 100 < D.crit + (bt ? HT.bcrit : 0)) { dmg *= D.critM || 1.5; kind = kind || 'crit'; }
+  { const cm = critHit(D, bt ? HT.bcrit : 0); if (cm) { dmg *= cm; kind = kind || 'crit'; } }
   if (m?.boss && D.bossP) dmg *= 1 + D.bossP / 100;
   return { dmg: Math.max(1, Math.round(dmg)), kind, basic: 1 };
 }
@@ -5957,7 +5957,7 @@ const SK_COL = { sword: '#ffcf5a', bow: '#9be27a', staff: '#c9a2ff' };
 function skHit(m, D, mul) {
   const bt = HT.bt > 0;
   let dmg = D.hit * mul * (.9 + Math.random() * .2) * (1 + (bt ? HT.batk : 0) / 100), kind = 'sk';
-  if (Math.random() * 100 < D.crit + (bt ? HT.bcrit : 0)) { dmg *= D.critM || 1.5; kind = 'crit'; }
+  { const cm = critHit(D, bt ? HT.bcrit : 0); if (cm) { dmg *= cm; kind = 'crit'; } }
   if (m.boss && D.bossP) dmg *= 1 + D.bossP / 100;
   return { dmg: Math.max(1, Math.round(dmg)), kind };
 }
@@ -6770,16 +6770,15 @@ function steerTick(dt) {
 // ───────── 키 설정 (PC, 2026-11-20): 공격·점프 키를 바꿀 수 있음. 이 기기에만 저장 (localStorage cbt-keys) ─────────
 // Ctrl·Alt(왼쪽)도 됨. 그 키를 누른 채 걷기·다른 키도 되게 하고, 브라우저 동작(Alt 메뉴·Alt+← 뒤로 가기·Ctrl+D·Ctrl+휠 확대)은 막음
 // Ctrl+W(탭 닫기)는 브라우저 규칙이라 못 막음 → Ctrl을 누른 지 2초 안에 페이지를 떠나려 하면 '나가시겠습니까?' 창
-const KEY_DEF = { atk: 'ControlLeft', jump: 'AltLeft' },   // 2026-11-20 사용자 결정: 기본 왼쪽 Ctrl 공격 · 왼쪽 Alt 점프
-  KEY_ACT = { atk: '⚔️ 공격', jump: '🦘 점프' };
-const KB = (() => { const o = { ...KEY_DEF }; try { const j = JSON.parse(localStorage.getItem('cbt-keys') || '{}'); for (const k in o) if (typeof j[k] === 'string' && j[k]) o[k] = j[k]; } catch {} if (o.atk === o.jump) Object.assign(o, KEY_DEF); return o; })();
+const KEY_DEF = { atk: 'ControlLeft', jump: 'AltLeft', use: 'Space' },   // 2026-11-20 사용자 결정: 기본 왼쪽 Ctrl 공격 · 왼쪽 Alt 점프 · (2026-11-22) 이용 키도 바꿀 수 있음, 기본 스페이스바
+  KEY_ACT = { atk: '⚔️ 공격', jump: '🦘 점프', use: '✋ 이용' };
+const KB = (() => { const o = { ...KEY_DEF }; try { const j = JSON.parse(localStorage.getItem('cbt-keys') || '{}'); for (const k in o) if (typeof j[k] === 'string' && j[k]) o[k] = j[k]; } catch {} if (new Set(Object.values(o)).size < 3) Object.assign(o, KEY_DEF); return o; })();
 const kbSave = () => { try { localStorage.setItem('cbt-keys', JSON.stringify(KB)); } catch {} };
-const KEY_NM = { ControlLeft: '왼쪽 Ctrl', ControlRight: '오른쪽 Ctrl', AltLeft: '왼쪽 Alt', AltRight: '오른쪽 Alt', Backquote: '`', Minus: '-', Equal: '=', BracketLeft: '[', BracketRight: ']', Backslash: '\\', Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Slash: '/', IntlBackslash: '\\' };
+const KEY_NM = { Space: 'Space', ControlLeft: '왼쪽 Ctrl', ControlRight: '오른쪽 Ctrl', AltLeft: '왼쪽 Alt', AltRight: '오른쪽 Alt', Backquote: '`', Minus: '-', Equal: '=', BracketLeft: '[', BracketRight: ']', Backslash: '\\', Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Slash: '/', IntlBackslash: '\\' };
 function keyName(c) { if (!c) return '?'; if (KEY_NM[c]) return KEY_NM[c]; let r; if ((r = /^Key([A-Z])$/.exec(c))) return r[1]; if ((r = /^Digit(\d)$/.exec(c))) return r[1]; if ((r = /^Numpad(.+)$/.exec(c))) return '숫자패드 ' + r[1]; return c; }
-const KN = k => keyName(KB[k]);   // 안내 글에 쓰는 지금 키 이름 (k: atk | jump)
+const KN = k => keyName(KB[k]);   // 안내 글에 쓰는 지금 키 이름 (k: atk | jump | use)
 function keyBan(c) {   // 못 쓰는 키면 이유
   if (KEYDIR[c]) return '걷기 키(화살표·WASD)예요';
-  if (c === 'Space') return '스페이스바는 이용 키예요';
   if (c === 'Enter' || c === 'NumpadEnter') return 'Enter는 채팅 키예요';
   if (c === 'Escape') return 'Esc는 창 닫기 키예요';
   if (c === 'Tab') return 'Tab은 쓸 수 없어요';
@@ -6790,9 +6789,9 @@ function keyBan(c) {   // 못 쓰는 키면 이유
   if (/CapsLock|NumLock|ScrollLock|Pause|PrintScreen|Unidentified/.test(c)) return '이 키는 쓸 수 없어요';
   return '';
 }
-const kbMod = p => KB.atk.startsWith(p) || KB.jump.startsWith(p);   // p: 'Control' | 'Alt'
+const kbMod = p => KB.atk.startsWith(p) || KB.jump.startsWith(p) || KB.use.startsWith(p);   // p: 'Control' | 'Alt'
 let ctrlAt = 0;
-const kbHold = e => { if (!$('#app').hidden && (e.code === KB.atk || e.code === KB.jump) && /^(Alt|Control)/.test(e.code)) e.preventDefault(); };   // Alt를 떼면 브라우저 메뉴로 가는 것 막기
+const kbHold = e => { if (!$('#app').hidden && (e.code === KB.atk || e.code === KB.jump || e.code === KB.use) && /^(Alt|Control)/.test(e.code)) e.preventDefault(); };   // Alt를 떼면 브라우저 메뉴로 가는 것 막기
 addEventListener('keyup', kbHold);
 addEventListener('beforeunload', e => { if (kbMod('Control') && Date.now() - ctrlAt < 2000 && !$('#app').hidden && token) { e.preventDefault(); e.returnValue = ''; } });   // Ctrl+W 실수 막기
 addEventListener('wheel', e => { if (e.ctrlKey && kbMod('Control') && !$('#app').hidden) e.preventDefault(); }, { passive: false });   // Ctrl+휠 = 브라우저 확대 막기
@@ -6802,12 +6801,12 @@ function keySheet(keep) {
   const W = [kbMod('Control') && '<li><b>Ctrl</b>을 누른 채 <b>W</b>를 누르면 브라우저 탭이 닫혀요. 브라우저 규칙이라 게임이 막을 수 없어서, Ctrl을 쓸 땐 <b>화살표로 걷기</b>를 추천해요. 실수로 닫으려 하면 「사이트에서 나가시겠습니까?」 창이 한 번 더 물어봐요.</li>',
     kbMod('Control') && '<li>Ctrl+D(즐겨찾기) · Ctrl+마우스 휠(화면 확대)은 게임 안에서 막아 뒀어요.</li>',
     kbMod('Alt') && '<li>Alt를 뗄 때 브라우저 메뉴로 가는 것 · Alt+←(뒤로 가기)는 막아 뒀어요. <b>Alt+Tab · Alt+F4</b>는 윈도우 키라서 그대로 동작해요.</li>'].filter(Boolean);
-  openModal(`<h3>⌨️ 키 설정</h3><p class="muted">이 기기(브라우저)에만 저장돼요. 걷기(화살표·WASD) · 이용(Space) · 채팅(Enter) · 닫기(Esc)는 바꿀 수 없어요.</p>
+  openModal(`<h3>⌨️ 키 설정</h3><p class="muted">이 기기(브라우저)에만 저장돼요. 걷기(화살표·WASD) · 채팅(Enter) · 닫기(Esc)는 바꿀 수 없어요. 창이 열려 있을 때는 Space · Enter로 버튼을 눌러요.</p>
     <div class="kbset">${Object.keys(KEY_ACT).map(k => `<div class="kbrow"><b>${KEY_ACT[k]}</b><button class="btn kbkey${KBW.k === k ? ' wait' : ''}" data-k="${k}">${KBW.k === k ? '바꿀 키를 누르세요… (Esc 취소)' : `<kbd>${esc(KN(k))}</kbd><small>바꾸기</small>`}</button></div>`).join('')}</div>
     ${W.length ? `<ul class="kbwarn">${W.join('')}</ul>` : '<p class="muted kbtip">💡 고정 키 창이 뜨는 Shift, 한/영 키인 오른쪽 Alt는 못 써요.</p>'}
-    <div class="row2"><button class="btn" data-k="reset">기본값 (왼쪽 Ctrl · 왼쪽 Alt)</button><button class="btn main" data-close>다 했어요</button></div>`, el => {
+    <div class="row2"><button class="btn" data-k="reset">기본값 (Ctrl 공격 · Alt 점프 · Space 이용)</button><button class="btn main" data-close>다 했어요</button></div>`, el => {
     el.onclick = e => { const k = e.target.closest('[data-k]')?.dataset.k; if (!k) return;
-      if (k === 'reset') { Object.assign(KB, KEY_DEF); kbSave(); KBW.k = null; toast('기본 키(왼쪽 Ctrl 공격 · 왼쪽 Alt 점프)로 돌렸어요'); } else KBW.k = KBW.k === k ? null : k;
+      if (k === 'reset') { Object.assign(KB, KEY_DEF); kbSave(); KBW.k = null; toast('기본 키(왼쪽 Ctrl 공격 · 왼쪽 Alt 점프 · Space 이용)로 돌렸어요'); } else KBW.k = KBW.k === k ? null : k;
       keySheet(true); };
   }, keep);
 }
@@ -6817,20 +6816,20 @@ addEventListener('keydown', e => {   // 키 설정 창에서 바꿀 키 받기 (
   const c = e.code;
   if (c === 'Escape') { KBW.k = null; return keySheet(true); }
   const why = keyBan(c); if (why) return toast(`⚠️ ${keyName(c)}: ${why}`);
-  const o = KBW.k === 'atk' ? 'jump' : 'atk'; if (KB[o] === c) KB[o] = KB[KBW.k];   // 다른 동작이 쓰던 키면 서로 바꿈
+  for (const o in KB) if (o !== KBW.k && KB[o] === c) KB[o] = KB[KBW.k];   // 다른 동작이 쓰던 키면 서로 바꿈
   KB[KBW.k] = c; KBW.k = null; kbSave(); sfx('coin'); keySheet(true);
 }, true);
 addEventListener('keydown', e => {
   const c = e.code || ''; if (c.startsWith('Control')) ctrlAt = Date.now();   // 2026-11-21 자동 완성·한글 입력기가 보내는 keydown에는 code가 없을 때가 있음
   kbHold(e);
-  const act = c === KB.atk || c === KB.jump || c === 'Space';
+  const act = c === KB.atk || c === KB.jump || c === KB.use;
   if (!KEYDIR[c] && !act) return;
   if ((e.ctrlKey && !kbMod('Control')) || (e.altKey && !kbMod('Alt')) || e.metaKey || $('#app').hidden || !modal.hidden) return;   // 공격·점프가 Ctrl·Alt면 누른 채로도 걷기·다른 키 됨
   const el = document.activeElement; if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable)) return;
   e.preventDefault();
   if (c === KB.jump) { if (!e.repeat) myJump(); return; }
   if (c === KB.atk) { if (!e.repeat || HT) myAttack(); return; }   // 사냥터에서는 꾹 누르고 있으면 계속 공격
-  if (c === 'Space') { if (!e.repeat) spaceAct(); return; }   // 가까이 있는 것 누르기
+  if (c === KB.use) { if (!e.repeat) spaceAct(); return; }   // 가까이 있는 것 누르기 (이용 키, 기본 Space)
   STEER.key.add(c);
 });
 // ───────── 점프 (C) · 더블 점프 (공중에서 C 한 번 더) — 2026-11-18 ─────────
@@ -6974,10 +6973,10 @@ function drawSpaceHint(now) {   // PC: 스페이스바를 누르면 실행될 �
   const c = SPH.c; if (!c) return;
   const y = c.ly + Math.sin(now / 260) * 1.5;
   ctx.save(); ctx.globalAlpha = .9; ctx.font = '800 9px "IBM Plex Sans KR", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  const w = ctx.measureText('Space').width + 10;
+  const kt = KN('use'), w = ctx.measureText(kt).width + 10;
   ctx.fillStyle = 'rgba(31,42,58,.82)'; rr(ctx, c.lx - w / 2, y - 7, w, 14, 4); ctx.fill();
   ctx.fillStyle = 'rgba(255,255,255,.35)'; rr(ctx, c.lx - w / 2 + 2, y + 4, w - 4, 1.5, 1); ctx.fill();
-  ctx.fillStyle = '#fff'; ctx.fillText('Space', c.lx, y);
+  ctx.fillStyle = '#fff'; ctx.fillText(kt, c.lx, y);
   ctx.restore();
 }
 // 점프 먼지 (마을)
@@ -8510,13 +8509,23 @@ setInterval(() => { padPos(); try { document.body.classList.toggle('panel-open',
 }
 let apCls = '';
 function padIcon() { const D = derive(), c = D.magic ? 'staff' : D.far ? 'bow' : 'sword'; if (c === apCls) return; apCls = c; $('#apAtkI').textContent = { sword: '🗡️', bow: '🏹', staff: '🪄' }[c]; iconize($('#apAtkI')); }
+// 2026-11-22 사냥 중 경험치 미리 보기: 화면에서 잡은 만큼(HT.loc.exp)을 그대로 더하면 서버 계산보다 앞서가서, 정산 때(특히 레벨업 직전) 막대가 뚝 떨어져 보였음
+//   → 서버가 실제로 주는 속도(life.hgr 1분당 경험치)로 그 뒤 흐른 시간만큼까지만 더함 + 같은 레벨에서는 막대가 뒤로 가지 않게(EXPV)
+const EXPV = { lv: 0, ex: 0 };
+function huntExpAdd() {
+  if (!HT?.loc || HT.gd) return 0;
+  const r = LIFE()?.hgr; if (!(Array.isArray(r) && r[2] >= 60 && r[1] > 0)) return HT.loc.exp;   // 속도 기록이 아직 없으면 예전처럼
+  return Math.min(HT.loc.exp, Math.round(r[1] * Math.max(0, performance.now() - (HT.locAt || performance.now())) / 60000 * 1.1));
+}
 function syncBars() {
   const D = derive(), hp = Math.max(0, Math.round(me.hp));
   // 2026-11-20 사냥 중 경험치는 잡는 즉시 막대에 반영 (서버 정산 값 + 그 뒤 화면에서 잡은 만큼). 레벨이 오를 만큼 모이면 바로 서버 정산 → 진짜 레벨업
   let lv = me.lv, ex = me.exp;
-  if (HT?.loc) { ex += HT.loc.exp; while (lv < LV_CAP && ex >= needExp(lv)) { ex -= needExp(lv); lv++; } }
+  const hAdd = huntExpAdd();
+  if (hAdd) { ex += hAdd; while (lv < LV_CAP && ex >= needExp(lv)) { ex -= needExp(lv); lv++; } }
   if (lv > me.lv && HT && !HT.dying && Date.now() - (HT.lvSyncAt || 0) > 8000) { HT.lvSyncAt = Date.now(); huntSync(); }
   if (lv > me.lv) { lv = me.lv; ex = needExp(lv) - 1; }   // 서버가 확인해 줄 때까지 막대는 꽉 찬 채로
+  if (HT && !HT.gd) { if (EXPV.lv === lv && ex < EXPV.ex) ex = EXPV.ex; EXPV.lv = lv; EXPV.ex = ex; } else EXPV.lv = 0;   // 사냥 중엔 같은 레벨에서 막대가 줄지 않음 (서버 값이 따라올 때까지 그 자리)
   const need = needExp(lv), pe = Math.min(100, ex / need * 100);
   $('#hpFill').style.width = `${hp / D.maxHp * 100}%`; $('#hpText').textContent = `체력 ${hp.toLocaleString()} / ${D.maxHp.toLocaleString()}`;
   $('#expFill').style.width = `${pe}%`; $('#expText').textContent = `경험치 ${ex.toLocaleString()} / ${need.toLocaleString()} (${pe.toFixed(1)}%)`;
@@ -8533,7 +8542,7 @@ function syncBars() {
     const fightB = HT.mons.some(m => m.boss && !m.dead), sec = Math.max(0, Math.floor((Date.now() - HT.t0) / 1000)), b = fightB ? 0 : Math.max(0, Math.ceil((HT.bossAt - performance.now()) / 1000)), v = HT.srv;   // 2026-11-21 화면 보스와 싸우는 동안은 타이머를 멈춤 → 잡으면 다시 돎
     $('#hbTime').textContent = `⏱ ${sec >= 3600 ? Math.floor(sec / 3600) + ':' : ''}${String(Math.floor(sec % 3600 / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
     const L = HT.loc;   // 서버 정산(30초마다) 뒤에 화면에서 잡은 만큼 더해서 보여 줌
-    $('#hbKills').textContent = (v.kills + L.kills).toLocaleString(); $('#hbExp').textContent = `+${(v.exp + L.exp).toLocaleString()}`; $('#hbGold').textContent = `+${(v.gold + L.gold).toLocaleString()}`; $('#hbDrops').textContent = v.drops;
+    $('#hbKills').textContent = (v.kills + L.kills).toLocaleString(); $('#hbExp').textContent = `+${(v.exp + hAdd).toLocaleString()}`; $('#hbGold').textContent = `+${(v.gold + L.gold).toLocaleString()}`; $('#hbDrops').textContent = v.drops;
     { const bn = $('#hbBossNow'), on = DEVB(); if (bn.hidden === on) bn.hidden = !on; if (on) bn.disabled = fightB; }   // 테스트 계정에만 '바로 소환'
     $('#hbBoss').textContent = b ? `👑 보스까지 ${Math.floor(b / 60)}:${String(b % 60).padStart(2, '0')}` : `👑 보스와 싸우는 중!`;
     if (!b && !HT.bossCall && !HT.dying) { HT.bossCall = 1; bossAppear(); setTimeout(() => huntSync(true), 1200); }   // 2026-11-21 보스 시간이 되면 바로 화면에 보스 + 서버 정산
@@ -8853,7 +8862,7 @@ function took(j) {
   if (inTown) {
     if (srv && !HT && !RD) enterHunt(srv);
     else if (!srv && HT && !HT.gd) exitHuntView();   // 2026-11-22 황금 던전도 HT를 쓰므로 건드리지 않음 (예전엔 던전 중 아무 응답이나 오면 HT가 사라져 멈췄음)
-    else if (srv && HT && !HT.gd) { HT.srv = srv; HT.loc = { kills: 0, exp: 0, gold: 0 }; HT.bossAt = performance.now() + Math.max(1, srv.boss - srv.t) * 1000; HT.bossCall = 0; }   // 서버는 보스전이 끝난 때부터 5분을 셈. 화면 보스와 싸우는 동안 타이머는 멈춰 보임
+    else if (srv && HT && !HT.gd) { HT.srv = srv; HT.loc = { kills: 0, exp: 0, gold: 0 }; HT.locAt = performance.now(); HT.bossAt = performance.now() + Math.max(1, srv.boss - srv.t) * 1000; HT.bossCall = 0; }   // 서버는 보스전이 끝난 때부터 5분을 셈. 화면 보스와 싸우는 동안 타이머는 멈춰 보임
     for (const id of j.newTitles || []) { const x = titleOf(id); toast(`🏷️ 새 칭호 「${x.n}」!`); sysMsg(`🏷️ 새 칭호를 얻었어요: 「${x.n}」 · ${fxText(x.fx) || '효과 없음'} · 캐릭터창의 칭호를 눌러 달 수 있어요`); emote(me, '🎉'); }
     if (j.bonus) { toast(`🎁 오늘 첫 접속 보너스 🪙 ${j.bonus.toLocaleString()}`); sysMsg(`🎁 오늘 첫 접속 보너스: 골드 ${j.bonus.toLocaleString()} (레벨 × 20) · 📋 소식판에서 오늘 의뢰를 확인해 보세요!`); setTimeout(() => { if (modal.hidden && !guideOn()) openNews('daily'); }, 900); }
     if (j.daily?.length) tookDaily(j.daily);
@@ -11380,7 +11389,7 @@ function showGuide(keep) {
       <div class="bs-sec">👉 오른쪽 버튼 (눌러서 바로 열기)</div>
       <ul class="bs-list gd">${btn.map(([x, i, n, t]) => `<li><button class="gd-row" data-x="${x}"><span>${i}</span><div><b class="t">${n}</b><small class="d">${t}</small></div><small class="go">›</small></button></li>`).join('')}</ul>`;
   } else {
-    const tips = pc ? [['<kbd>Enter</kbd>', '채팅 시작 · 보낸 뒤에도 계속 칠 수 있어요 · 빈 칸에서 Enter나 Esc → 다시 걷기'], ['<kbd>←↑↓→</kbd><kbd>WASD</kbd>', '걷기 (바닥을 눌러도 돼요)'], [`<kbd>${esc(KN('jump'))}</kbd>`, '점프 · 공중에서 한 번 더 누르면 더블 점프(건물도 넘어가요) · 화살표와 같이 누르면 그쪽으로 뛰어요'], ['<kbd>Space</kbd>', '가까이 있는 건물 · 주민 · 나무 · 바위 · 물가 등을 누른 것처럼 이용'], [`<kbd>${esc(KN('atk'))}</kbd>`, '공격 · 마을에선 바라보는 쪽으로, 사냥터에선 가까운 몬스터에게 (쿨타임 찬 스킬부터)'], ['⚔️ 레이드', '공격·스킬은 자동 · 화살표·클릭으로 움직여 빨간 공격만 피하기'], ['<kbd>Esc</kbd>', '창 닫기'], ['창에서 <kbd>←↑↓→</kbd>', '버튼 고르기 · <kbd>Enter</kbd>나 <kbd>Space</kbd>로 누르기'], ['＋ －', '지도 크게 · 작게'], ['💬', '채팅창 오른쪽 위 손잡이로 크기 조절'], ['⚙️', '설정: 화면 · 글씨 크기']]
+    const tips = pc ? [['<kbd>Enter</kbd>', '채팅 시작 · 보낸 뒤에도 계속 칠 수 있어요 · 빈 칸에서 Enter나 Esc → 다시 걷기'], ['<kbd>←↑↓→</kbd><kbd>WASD</kbd>', '걷기 (바닥을 눌러도 돼요)'], [`<kbd>${esc(KN('jump'))}</kbd>`, '점프 · 공중에서 한 번 더 누르면 더블 점프(건물도 넘어가요) · 화살표와 같이 누르면 그쪽으로 뛰어요'], [`<kbd>${esc(KN('use'))}</kbd>`, '가까이 있는 건물 · 주민 · 나무 · 바위 · 물가 등을 누른 것처럼 이용'], [`<kbd>${esc(KN('atk'))}</kbd>`, '공격 · 마을에선 바라보는 쪽으로, 사냥터에선 가까운 몬스터에게 (쿨타임 찬 스킬부터)'], ['⚔️ 레이드', '공격·스킬은 자동 · 화살표·클릭으로 움직여 빨간 공격만 피하기'], ['<kbd>Esc</kbd>', '창 닫기'], ['창에서 <kbd>←↑↓→</kbd>', '버튼 고르기 · <kbd>Enter</kbd>나 <kbd>Space</kbd>로 누르기'], ['＋ －', '지도 크게 · 작게'], ['💬', '채팅창 오른쪽 위 손잡이로 크기 조절'], ['⚙️', '설정: 화면 · 글씨 크기']]
       : [['끌기', '화면을 끌면 그 방향으로 걸어요'], ['누르기', '바닥 · 건물 · 사람을 누르면 그곳으로'], ['＋ －', '지도 크게 · 작게'], ['💬', '채팅 기록 펼치기 · ⚙️로 글씨 크기'], ['⚙️', '설정: 내 정보 · 비밀번호 · 차단 목록']];
     body = `<ul class="bs-list gd">${tips.map(([k, t]) => `<li class="gd-key"><span>${k}</span><span>${t}</span></li>`).join('')}</ul>`;
   }

@@ -1209,6 +1209,10 @@
 - **🔒 휴대폰 화면 회전 잠금** (2026-11-22): 설정 → 소리 아래 체크 (`ROT`, `rotSync`, localStorage `cbt-rot`, 기본 켬). `screen.orientation.lock(지금 방향)` → 브라우저 규칙상 설치한 앱·전체 화면에서만 됨 (일반 탭·아이폰은 조용히 실패)
 - **사냥왕 몬스터별 수** (2026-11-22): `KINGS.hunt` 목표에 `mk: 100` → `kingSheet`가 `mkList`로 '몬스터별 잡은 수 보기' 접기 칸 (FIELDS 몬스터 + 보스, `cnt.mk_종류`)
 - **✨ 세트 이펙트 따로 장착** (2026-11-22, 사용자 요청): 같은 세트 6부위 중 3개를 **가지면** 열림 (`AURA_SETS`, `AURA_NEED`, `auraGot`, `auraOk` — game-rules.js). 고른 것 `life.aura` ('' = 없음, 고른 적 없으면 null = 예전 규칙: 입은 4부위 중 3개). 서버 `/api/aura {k}`, town.js `lookRow`의 `aura` → 다른 사람에게도 보임. 화면 `raidFxOf`, 캐릭터창 → 스킨 맨 아래 `#auraList` (타일 그림 `skinTile(…, 'aura')`). 새 세트 이펙트는 `RAID_FX` + `AURA_SETS`에 한 줄씩
+- **⌨️ 이용 키도 바꾸기** (2026-11-22, #32, 사용자 요청: 스페이스바를 점프로): `KEY_DEF.use` 'Space' · `KB.use`. 세 키가 겹치면 기본값, 바꿀 때 다른 동작이 쓰던 키면 서로 바꿈. 화면 'Space' 표시(`drawSpaceHint`)·조작 안내도 `KN('use')`. 창이 열려 있을 때 Space·Enter로 버튼 누르기는 그대로
+- **💥 치명타 최대 100%** (2026-11-22, #32, 사용자 요청): `CRIT_MAX` 100 (예전 70). 100을 넘는 몫은 `critOver` → 1%p당 치명타 피해 +0.2%, 상한 없음 (`CRIT_OVER.max` Infinity, 사용자 결정), derive의 `critM`에 더함(`critRaw` = 자르기 전 값). 치명타 굴리기는 모두 `critHit(D, 버프 확률)` 하나로 (매의 눈 등 버프로 넘는 몫도 피해로 바뀜) — hunt.js · 사냥터 · 레이드
+- **경험치 막대 미리 보기** (2026-11-22, #32, 제보: 레벨업 직전에 경험치가 줄어듦): 사냥 중 화면에서 잡은 만큼(`HT.loc.exp`)을 그대로 더하면 서버 계산보다 앞서가서 정산 때 떨어져 보였음 → `huntExpAdd`가 서버 실제 속도(`life.hgr` 1분당 경험치 × 1.1 × 정산 뒤 흐른 시간, `HT.locAt`)까지만 더함 + `EXPV`로 같은 레벨에서는 막대가 뒤로 안 감
+- 마을 사건 '황금 물때'는 fishP 50 + fishC 30 = 물고기 값 +80% (설명 글도 맞춤). 물고기 값은 낚는 순간 효과로 정해져 가방에 저장됨 (같은 물고기라도 사건 중에 낚으면 더 비쌈)
 - **🖥️ 그래픽 설정** (2026-11-22, #31, 옛날 휴대폰 렉): 설정 → 그래픽 높음·보통·낮음 (`GFX`, `GFX_STEPS`, `gfxSetHtml`, localStorage `cbt-gfx`, 기본 높음 = 예전과 똑같음). 바꾸면 새로 고침해야 적용
   - 높음/보통/낮음: 해상도 상한 `GFX.dpr` 2/1.5/1.15(PC 1) · 그리는 횟수 `fps` 제한 없음/60/30 (`frame`) · 스킬 이펙트 알갱이 `fx` 1/.6/.3 (game-vfx.js `vfxLevel`) · 그리는 다른 사람 수 `ppl` 999/30/12 (`gfxNear`, 가까운 사람부터, 마을·치복동·레이드) · 꾸밈 `deco` 2/1/0 (물결 `drawWater`, 굴뚝 연기 `drawSmoke`(보통은 6덩이), 사냥터 `drawAmbient`, 레이드 `raidAmbient`, 남의 세트 이펙트) · 건물 그림 `SPR_K`, 바닥 `GK`도 낮춤
   - 낮음은 `<html class="gfx-low">` → 모든 box-shadow·text-shadow, 물고기 그림 테두리 필터 끔

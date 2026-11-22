@@ -114,7 +114,7 @@ export const ENH_COST = [700, 1400, 2400, 3600, 5600, 8400, 12000, 17000, 22000,
 export const HATS = [{ id: 'none', n: '없음', price: 0 }, { id: 'clear', n: '✨ 투명 모자', price: 0 }, { id: 'ribbon', n: '🎀 리본', price: 10000, fx: { expP: 3 } }, { id: 'sprout', n: '🌱 새싹', price: 10000, fx: { farmP: 6 } }, { id: 'cat', n: '🐱 고양이 귀', price: 15000, fx: { crit: 2, expP: 1 } }, { id: 'straw', n: '👒 밀짚모자', price: 15000, fx: { fishP: 8 } }, { id: 'kimchi', n: '🥬 김치 머리띠', price: 20000, fx: { atkP: 2, goldP: 2 } },
   { id: 'rdragon', n: '🐉 용의 뿔', price: 0, raid: 'rdragon', fx: { atkP: 4, crit: 2 } },
   { id: 'ogre', n: '👹 오우거 투구', price: 0, raid: 'ogre', fx: { hpP: 5, defP: 4 } },
-  { id: 'lich', n: '☠️ 서리 해골 군주 왕관', price: 0, raid: 'lich', fx: { atkP: 3, crit: 2 } },   // 2026-11-22 서리 해골 군주 레이드 (경험치 효과 없음 — 사용자 요청)
+  { id: 'lich', n: '☠️ 서리 왕관', price: 0, raid: 'lich', fx: { atkP: 3, crit: 2 } },   // 2026-11-22 서리 해골 군주 레이드 (경험치 효과 없음 — 사용자 요청)
   { id: 'magic', n: '💗 마법소녀 왕관', price: 30000, fx: { expP: 4, crit: 2 } },
   { id: 'cyber', n: '⚡ 사이버 전사 헬멧', price: 50000, fx: { defP: 3, expP: 2 } },   // 2026-11-21 사이버 전사 세트 (스킨샵): 값은 높게, 효과는 마법소녀 정도로만
   { id: 'fishking', n: '🎣 낚시왕 모자', price: 0, fk: 1, fx: { fishP: 8, fishZ: 2 } },
@@ -146,7 +146,7 @@ export const SUITS = [
   { id: 'cabbage', n: '🥬 배추 옷', price: 25000, fx: { hpP: 4, expP: 3 } },
   { id: 'rdragon', n: '🐉 레드 드래곤 갑옷', price: 0, raid: 'rdragon', fx: { hpP: 8, defP: 6 } },
   { id: 'ogre', n: '👹 오우거 가죽 갑옷', price: 0, raid: 'ogre', fx: { hpP: 6, atkP: 2 } },
-  { id: 'lich', n: '☠️ 서리 해골 군주 갑옷', price: 0, raid: 'lich', fx: { hpP: 6, defP: 4 } },
+  { id: 'lich', n: '☠️ 서리 갑옷', price: 0, raid: 'lich', fx: { hpP: 6, defP: 4 } },
   { id: 'magic', n: '💗 마법소녀 드레스', price: 30000, fx: { hpP: 5, expP: 3 } },
   { id: 'cyber', n: '⚡ 사이버 전사 아머', price: 60000, fx: { hpP: 4, defP: 3 } },
   { id: 'fishking', n: '🎣 낚시왕 조끼', price: 0, fk: 1, fx: { hpP: 4, fishC: 10 } },
@@ -188,9 +188,9 @@ export const WSKINS = [
   { t: 'sword', id: 'ogre', n: '👹 오우거 돌칼', price: 0, raid: 'ogre', fx: { atkP: 3, hpP: 3 } },
   { t: 'bow', id: 'ogre', n: '👹 오우거 뼈활', price: 0, raid: 'ogre', fx: { atkP: 3, hpP: 3 } },
   { t: 'staff', id: 'ogre', n: '👹 오우거 돌 지팡이', price: 0, raid: 'ogre', fx: { atkP: 3, hpP: 3 } },
-  { t: 'sword', id: 'lich', n: '☠️ 서리한 검', price: 0, raid: 'lich', fx: { atkP: 3, bossP: 4 } },
-  { t: 'bow', id: 'lich', n: '☠️ 서리 뼈활', price: 0, raid: 'lich', fx: { atkP: 3, bossP: 4 } },
-  { t: 'staff', id: 'lich', n: '☠️ 서리 해골 군주 지팡이', price: 0, raid: 'lich', fx: { atkP: 3, bossP: 4 } },
+  { t: 'sword', id: 'lich', n: '☠️ 서리 검', price: 0, raid: 'lich', fx: { atkP: 3, bossP: 4 } },
+  { t: 'bow', id: 'lich', n: '☠️ 서리 활', price: 0, raid: 'lich', fx: { atkP: 3, bossP: 4 } },
+  { t: 'staff', id: 'lich', n: '☠️ 서리 지팡이', price: 0, raid: 'lich', fx: { atkP: 3, bossP: 4 } },
   { t: 'sword', id: 'fishking', n: '🎣 낚시왕 검', price: 0, fk: 1, fx: { atkP: 3, fishP: 4 } },
   { t: 'bow', id: 'fishking', n: '🎣 낚시왕 활', price: 0, fk: 1, fx: { atkP: 3, fishP: 4 } },
   { t: 'staff', id: 'fishking', n: '🎣 낚시왕 지팡이', price: 0, fk: 1, fx: { atkP: 3, fishP: 4 } },
@@ -365,6 +365,11 @@ export const totalPoints = lv => (lv - 1) * POINTS_PER_LV;
 // 능력치 → 전투 수치 (기획서 3-3 계산식). 공격은 지금 클래스의 무기로
 // opt (2026-11-21 캐릭터창 '효과로 오른 값' · 세부 표): true = 능력치·레벨만 (장비·스킨·도감·칭호·버프·초보자 모두 뺌)
 //   { gear: false, fx: {…}, nb: false } = 장비 수치 빼기 · 이 효과만 쓰기 · 초보자 버프 빼기
+// 2026-11-22 치명타 확률 최대 100% (예전 70%). 100%를 넘는 몫은 치명타 피해로 바꿈: 1%p당 +0.2%, 상한 없음 (사용자 결정)
+export const CRIT_MAX = 100, CRIT_OVER = { k: .2, max: Infinity };
+export const critOver = raw => Math.min(CRIT_OVER.max, Math.max(0, raw - CRIT_MAX) * CRIT_OVER.k);
+// 치명타 굴리기: b = 스킬 버프(매의 눈 등)로 잠깐 더한 확률. 버프로 100%를 넘는 몫도 치명타 피해로 바꿈. 치명타면 피해 배율, 아니면 0
+export const critHit = (D, b = 0) => { const r0 = D.critRaw ?? D.crit, raw = r0 + (b || 0); return Math.random() * 100 < Math.min(CRIT_MAX, raw) ? (D.critM || 1.5) + (critOver(raw) - critOver(r0)) / 100 : 0; };
 export function derive(c, opt) {
   const o = opt === true ? { gear: false, fx: {}, nb: false } : opt || {}, bare = o.gear === false;
   const b = { str: 0, dex: 0, int: 0, luk: 0, crit: 0, gold: 0 }, E = c.enh || {}, fx = o.fx || statFx(c); let def = 0, hp = 0;
@@ -378,7 +383,7 @@ export function derive(c, opt) {
   const nb = o.nb === false ? 0 : newbie(c);   // 2026-11-21 초보자 버프 (1~50레벨): 경험치·골드 2배
   return { god, b, str, dex, int, luk, atk, nb, mag, hit: staff ? mag : atk, magic: staff, far: !!wt.far, wt: cls, cls, fx, skills: mySkills(c, cls),
     def: Math.round((def + str * .5) * (1 + (fx.defP || 0) / 100)), mdef: Math.round((def * .5 + int * .5) * (1 + ((fx.defP || 0) + (fx.mdefP || 0)) / 100)), maxHp: Math.round((100 + c.lv * 20 + str * 5 + dex * 2 + hp) * (1 + (fx.hpP || 0) / 100)),
-    gap: wt.gap / Math.min(bow ? BOW_ASPD_MAX : 2, 1 + dex * .005) / (1 + (fx.aspd || 0) / 100), spd: Math.min(1.8, (1 + dex * .003) * (1 + (fx.spdP || 0) / 100)), crit: Math.min(70, 5 + luk * .25 + (fx.crit || 0)), critM: 1.5 + (fx.critD || 0) / 100,
+    gap: wt.gap / Math.min(bow ? BOW_ASPD_MAX : 2, 1 + dex * .005) / (1 + (fx.aspd || 0) / 100), spd: Math.min(1.8, (1 + dex * .003) * (1 + (fx.spdP || 0) / 100)), crit: Math.min(CRIT_MAX, 5 + luk * .25 + (fx.crit || 0)), critRaw: 5 + luk * .25 + (fx.crit || 0), critM: 1.5 + ((fx.critD || 0) + critOver(5 + luk * .25 + (fx.crit || 0))) / 100,
     eva: Math.min(45, dex * .2 + (fx.eva || 0)), sp: Math.min(SP_MAX, 5 + int * .1 + (fx.sp || 0)), spMul: Math.min(SPMUL_MAX, 2 + int * .02) * (wt.sp || 1), goldB: nbB(nb, NEWBIE.gold, Math.min(LUK_GOLD_MAX, luk) + (fx.goldP || 0)), expB: nbB(nb, NEWBIE.exp, fx.expP || 0), enhB: Math.min(15, luk * .05 + (fx.enhB || 0)),
     bossP: fx.bossP || 0, steal: fx.steal || 0, walkM: (staff ? STAFF_WALK : 1) * incWalk(c), cleave: cls === 'sword' ? CLEAVE.hit : 0, cleaveSk: cls === 'sword' ? CLEAVE.sk : 0, pierce: bow ? PIERCE.k : 0, regen: HUNT.huntRegen + (fx.regen || 0) / 100, potP: fx.potP || 0 };
 }
@@ -1057,7 +1062,7 @@ export const npcExp = lv => Math.round(huntIdleExp(lv) / 20);
 // 마을 사건: 2시간마다 한 번, 40분 동안. 시간으로 정해져서 화면·서버가 똑같이 계산 (저장할 것 없음)
 export const EVENT_BLOCK = 2 * 3600e3, EVENT_LEN = 40 * 60e3;
 export const EVENTS = [
-  { k: 'fish', n: '황금 물때', i: '🐟', d: '물고기 값 +50% · 낚시 코인 +30%', fx: { fishP: 50, fishC: 30 } },
+  { k: 'fish', n: '황금 물때', i: '🐟', d: '물고기 값 +80%', fx: { fishP: 50, fishC: 30 } },
   { k: 'farm', n: '풍년 잔치', i: '🌾', d: '작물 값 +50%', fx: { farmP: 50 } },
   { k: 'wind', n: '바람 부는 날', i: '🌳', d: '나무·바위 채집량 +2', fx: { gather: 2 } },
   { k: 'mons', n: '몬스터 대이동', i: '⚔️', d: '사냥 경험치 +25%', fx: { expP: 25 } },
@@ -1205,7 +1210,7 @@ export const raidCrowd = n => 1 + Math.min(.6, Math.max(0, (n || 1) - 1) * .03);
 // 초당 피해 (서버가 화면이 보낸 피해를 이 값으로 막음)
 // 스킬도 자동으로 쓰니까 스킬 평균 피해(공격 스킬 · 독 · 공격 버프)까지 더함
 export const raidDps = D => {
-  const cm = (1 + Math.min(70, D.crit) / 100 * ((D.critM || 1.5) - 1)) * (1 + (D.bossP || 0) / 100);
+  const cm = (1 + Math.min(CRIT_MAX, D.crit) / 100 * ((D.critM || 1.5) - 1)) * (1 + (D.bossP || 0) / 100);
   let sk = 0, bm = 1;
   for (const { s, p } of D.skills || []) { if (s.k === 'hit') sk += D.hit * (p.m * p.n + p.dot) / p.cd; else if (s.k === 'summon') sk += D.hit * p.m * (p.dur / p.fr) / p.cd; else if (s.k === 'buff') bm += p.atk / 100 * Math.min(1, p.dur / p.cd); }
   return Math.max(1, Math.round((D.hit / D.gap * (1 + (D.sp || 0) / 100 * ((D.spMul || 2) - 1)) * bm * (1 + (D.fx?.frz || 0) / 100 * FREEZE.raid) + sk) * cm));
