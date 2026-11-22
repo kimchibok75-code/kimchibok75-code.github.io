@@ -1,8 +1,21 @@
 {
-  "updatedAt": 1795263760131,
+  "updatedAt": 1795321271711,
   "cafeId": 31260801,
   "url": "https://cafe.naver.com/kimchibok",
   "items": [
+    {
+      "id": 207,
+      "title": "포기하고 싶지 않았지만... 버틸 수가 없었습니다. [ 림월드 500% 상한해제 (9완) ]",
+      "board": "⏰ 영상 알림",
+      "head": "풀치복",
+      "author": "김치복",
+      "time": 1795320721663,
+      "comments": 0,
+      "likes": 0,
+      "image": false,
+      "thumb": null,
+      "url": "https://cafe.naver.com/kimchibok/207"
+    },
     {
       "id": 206,
       "title": "끝없는 지평선",
@@ -10,7 +23,7 @@
       "head": "소개",
       "author": "펩사이신",
       "time": 1795241565973,
-      "comments": 1,
+      "comments": 2,
       "likes": 0,
       "image": false,
       "thumb": null,
@@ -249,19 +262,6 @@
       "image": true,
       "thumb": "https://cafeptthumb-phinf.pstatic.net/MjAyNjExMTJfOTAg/MDAxNzk0NDgzNTc3NTUx.m-hTynilOu1-yVZSq3YlT7ucoXPV03o3EG3AsYSMyrQg.Q63ONKfvYYMa8ZC8_rPGmBIeSzntvFM3MNhr6_nzNWsg.PNG/1000019999.png",
       "url": "https://cafe.naver.com/kimchibok/188"
-    },
-    {
-      "id": 187,
-      "title": "카페 가입 기념 건물주 생존기 편곡",
-      "board": "🖼️ 창작/취미 게시판",
-      "head": "음악",
-      "author": "벌벌벌벌벌벌벌벌벌벌",
-      "time": 1794437104680,
-      "comments": 2,
-      "likes": 0,
-      "image": false,
-      "thumb": null,
-      "url": "https://cafe.naver.com/kimchibok/187"
     }
   ]
 }
