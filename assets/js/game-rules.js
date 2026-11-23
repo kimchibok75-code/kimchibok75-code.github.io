@@ -35,9 +35,11 @@ export const FAR_KITE = .2, FAR_KITE_MAX = .4, FAR_BACK = .7;
 export const OWNER_NICK = '김치복';
 export const NICK_BAN = ['김치복', '치복', '관리자', '운영자', '운영진', 'admin', 'gm'];
 export const COMMON_PW = ['password1', 'qwer1234', 'abc12345', 'asdf1234', 'qwerty123', '1q2w3e4r', 'zxcv1234', 'iloveyou1', 'password123', 'a1234567', '1q2w3e4r5t', 'qwerty1234', 'asdf12345', 'abcd1234', 'aa123456', 'qwer12345'];
+// 2026-11-24 규칙 밖이지만 하나씩 허용한 닉네임 (사용자 결정, 'ㅡ' 일반 허용은 안 함)
+export const NICK_EXTRA = ['빈ㅡ이'];
 export function nickChecks(n = '') {
   const len = [...n].length;
-  return { len: len >= 2 && len <= 10, chars: /^[가-힣a-zA-Z0-9]+( [가-힣a-zA-Z0-9]+)*$/.test(n), name: n === OWNER_NICK || !NICK_BAN.some(b => n.replace(/ /g, '').toLowerCase().includes(b)) };   // 2026-11-20 띄어쓰기 허용 (가운데 한 칸씩, 띄어쓰기 포함 10글자)
+  return { len: len >= 2 && len <= 10, chars: NICK_EXTRA.includes(n) || /^[가-힣a-zA-Z0-9]+( [가-힣a-zA-Z0-9]+)*$/.test(n), name: n === OWNER_NICK || !NICK_BAN.some(b => n.replace(/ /g, '').toLowerCase().includes(b)) };   // 2026-11-20 띄어쓰기 허용 (가운데 한 칸씩, 띄어쓰기 포함 10글자)
 }
 export function pwChecks(p = '', n = '') {
   return { len: p.length >= 8 && p.length <= 64, mix: /[a-zA-Z]/.test(p) && /\d/.test(p), nick: !n || !p.toLowerCase().includes(n.toLowerCase()), common: !COMMON_PW.includes(p.toLowerCase()), repeat: !/^(.)\1*(.)\2*$/.test(p) };
@@ -79,10 +81,12 @@ export const CLASSES = { sword: { n: '검사', i: '🗡️', st: 'str' }, bow: {
 export const WTYPES = { sword: { n: '검', i: '🗡️', gap: 1.0, m: 1, st: 'str', k: MELEE_K },
   staff: { n: '지팡이', i: '🪄', gap: 1.1, m: .95, sp: STAFF_SP, st: 'int', far: true, k: STAFF_K }, bow: { n: '활', i: '🏹', gap: BOW_GAP, m: BOW_M, st: 'dex', far: true, k: BOW_DEX } };
 // 원거리 무기: 몬스터가 다가오는 시간(초)만큼 먼저 공격, 걸어가는 시간도 줄어듦 (FAR.walk 배)
-export const STAFF_WALK = .8;   // 2026-11-20 마법사는 멀리서 마법을 쏴서 몬스터 사이를 덜 걸음 (이동이 느려 뒤처지던 것 보완)
+export const STAFF_WALK = .97;   // 2026-11-24 .8 → .97 (시뮬: 대신 마법 폭발 SPLASH로 처치 수를 맞춤)   // 2026-11-20 마법사는 멀리서 마법을 쏴서 몬스터 사이를 덜 걸음 (이동이 느려 뒤처지던 것 보완)
 export const CHAIN = { r: 3, k: .7 };   // 2026-11-20 번개 사슬 연쇄: r칸 안 다른 몬스터로 튐. 서버는 튄 피해 × k를 다음 몬스터에 미리 넣음 (주변 몬스터가 늘 다 있진 않으니 조금 깎음)
 // 2026-11-20 궁수 관통 화살: 기본 공격·화살 스킬이 맞은 몬스터 뒤(r칸 안) 몬스터 하나에 k만큼 더 (보스 빼고). 서버는 다음 몬스터에 미리 넣음
-export const PIERCE = { k: .3, r: 3 };
+export const PIERCE = { k: .75, r: 3 };   // 2026-11-24 .3 → .75 (시뮬로 검사와 맞춤)
+// 2026-11-24 마법사 마법 폭발: 맞은 몬스터 옆(SPLASH.r칸 안) 몬스터 하나에 SPLASH.k만큼 (보스 빼고). 서버는 궁수 관통과 같은 D.pierce로 다음 몬스터에 미리 넣음
+export const SPLASH = { k: .35, r: 1.8 };
 export const CLEAVE = { hit: .35, sk: .6, r: 1.6 };   // 2026-11-20 검사 다수 타격: 기본 공격은 주변(r칸) 몬스터에 35% (100레벨 시험 뒤 25 → 35), 공격 스킬은 주변 모두에 60%
 export const FAR = { lead: FAR_LEAD, walk: FAR_WALK, kite: FAR_KITE, kiteMax: FAR_KITE_MAX, back: FAR_BACK };
 // 장비 칸 6개: 무기 3 + 방어구 3. k: 방어구 칸별 수치 배율
@@ -119,7 +123,7 @@ function statDesc(cls, who, atkN, k, all, mainExtra = []) {
 // 2026-11-23 능력치 개편 (사용자): 주 능력치(검사 힘 · 궁수 민첩 · 마법사 지력) 하나가 공격력·공격 속도·치명타·필살기를 같이 올림
 //   이동 속도는 능력치에서 뺌 (스킨으로) · 검사는 기본 이동 +15% (2026-11-24 #46) · 궁수는 몬스터 사이 걷는 시간 ×0.85 · 마법사는 지력 1당 체력 +3
 //   운은 전투 능력치가 아님: 골드 · 물고기·작물 값 · 행운(가끔 두 배) · 강화 확률. 뽑기 확률과는 상관없음
-export const MAIN = { atk: { sword: .0004, bow: .00046, staff: .00015 }, aspd: .0025, aspdCap: { sword: 1.5, bow: 1.75, staff: 1.5 }, crit: .1, sp: { sword: [.03, 10], bow: [.03, 10], staff: [.1, 30] }, spm: { sword: [.01, 4], bow: [.01, 4], staff: [.02, 6.5] }, swordSpd: .15, bowWalk: .85, staffHp: 3 };
+export const MAIN = { atk: { sword: .0004, bow: .0006, staff: .00015 }, aspd: .0025, aspdCap: { sword: 1.5, bow: 1.75, staff: 1.5 }, crit: .1, sp: { sword: [.03, 10], bow: [.03, 10], staff: [.1, 30] }, spm: { sword: [.01, 4], bow: [.01, 4], staff: [.02, 6.5] }, swordSpd: .15, bowWalk: .97, staffHp: 3 };
 export const MSHIELD = { add: 10, cap: 40, sec: 8 };   // 마법사 마법 보호막: 켜진 8초 동안 필살기 확률 +10%p (상한 40%)
 export const spNow = (D, on) => on && D.magic ? Math.min(MSHIELD.cap, D.sp + MSHIELD.add) : D.sp;
 export const spHit = (D, on) => Math.random() * 100 < spNow(D, on);   // 필살기 굴리기 (on = 마법 보호막이 켜져 있음)
@@ -460,7 +464,7 @@ export function derive(c, opt) {
     def: Math.round((def + str * .5) * (1 + (fx.defP || 0) / 100)), mdef: Math.round((def * .5 + int * .5) * (1 + ((fx.defP || 0) + (fx.mdefP || 0)) / 100)), maxHp: Math.round((100 + c.lv * 20 + str * 5 + dex * 2 + (staff ? int * MAIN.staffHp : 0) + hp) * (1 + (fx.hpP || 0) / 100)),
     gap: wt.gap / Math.min(MAIN.aspdCap[cls], 1 + mainSt * MAIN.aspd) / (1 + (fx.aspd || 0) / 100), spd: Math.min(1.8, (1 + (cls === 'sword' ? MAIN.swordSpd : 0)) * (1 + (fx.spdP || 0) / 100)), crit: Math.min(CRIT_MAX, critRaw), critRaw, critOv: 0, critM: 1.5 + (fx.critD || 0) / 100,
     eva: Math.min(45, dex * .2 + (fx.eva || 0)), sp: Math.min(spC, 5 + mainSt * spK + (fx.sp || 0)), spMul: Math.min(smC, 2 + mainSt * smK), lucky: luckyP(luk), lukV: Math.min(LUK_VAL.max, luk * LUK_VAL.k), goldB: nbB(nb, NEWBIE.gold, fx.goldP || 0)   /* 2026-11-23 사용자: 운은 전투(사냥·레이드 골드)에 영향 없음 */, expB: nbB(nb, NEWBIE.exp, fx.expP || 0), enhB: Math.min(15, luk * .05 + (fx.enhB || 0)),
-    bossP: fx.bossP || 0, steal: fx.steal || 0, walkM: (staff ? STAFF_WALK : bow ? MAIN.bowWalk : 1) * incWalk(c), cleave: cls === 'sword' ? CLEAVE.hit : 0, cleaveSk: cls === 'sword' ? CLEAVE.sk : 0, pierce: bow ? PIERCE.k : 0, regen: HUNT.huntRegen + (fx.regen || 0) / 100, potP: fx.potP || 0 };
+    bossP: fx.bossP || 0, steal: fx.steal || 0, walkM: (staff ? STAFF_WALK : bow ? MAIN.bowWalk : 1) * incWalk(c), cleave: cls === 'sword' ? CLEAVE.hit : 0, cleaveSk: cls === 'sword' ? CLEAVE.sk : 0, pierce: bow ? PIERCE.k : staff ? SPLASH.k : 0, regen: HUNT.huntRegen + (fx.regen || 0) / 100, potP: fx.potP || 0 };
 }
 
 // 새 캐릭터 기본값: 무기 3개(1단계 일반) 모두 낌, 클래스는 검사
@@ -1039,7 +1043,9 @@ export function dailyState(c, t) {
   if (!L.stamp || L.stamp.week !== weekKey(t)) L.stamp = { week: weekKey(t), n: 0, box: false };
   return L.daily;
 }
-export const dailyProg = (c, q) => q.k === 'give' && ((c._w || c.world)?.lv || 0) >= VILLAGE.length ? q.v : Math.max(0, cntOf(c, q.k) - (c.life.daily?.base?.[q.k] ?? cntOf(c, q.k)));
+// 2026-11-24: 장비 칸이 모두 최대 강화면 강화 의뢰는 할 수 없으니 바로 완료
+const enhAllMax = c => Object.keys(SLOTS).every(k => (c.enh?.[k] || 0) >= ENH_MAX);
+export const dailyProg = (c, q) => (q.k === 'give' && ((c._w || c.world)?.lv || 0) >= VILLAGE.length) || (q.k === 'enhTry' && enhAllMax(c)) ? q.v : Math.max(0, cntOf(c, q.k) - (c.life.daily?.base?.[q.k] ?? cntOf(c, q.k)));
 // 다 한 의뢰는 바로 보상. 4개 다 하면 도장 1개, 그 주 도장 5개면 상자
 export function checkDaily(c, t) {
   const d = dailyState(c, t), tasks = dailyTasks(d.day), got = [];
@@ -1671,7 +1677,7 @@ export function houseSettle(h, now) {
 // 2026-11-23 💰 잭팟 레이드: 분수 잭팟이 터지면 2분 모집 → 1분 동안 모두가 당첨자를 때려 코인을 주움 (수동 전투 · 기본 공격만 · 모두 같은 공격 속도)
 // 걸린 돈 = 당첨금 × share (나머지는 당첨자가 바로 받음). 남은 코인·줍지 못한 코인은 당첨자에게 돌아감. 당첨자는 느리게 도망 (접속 중이면 직접, 아니면 서버가 움직임)
 // tick = 서버가 위치를 알리는 간격(초) · send = 화면이 내 위치를 보내는 간격 · per = 한 대에 나오는 돈 = 걸린 돈 ÷ max(minHits, 참가자 × hitsPer)
-export const JACK = { recruit: 120e3, fight: 60e3, outro: 6e3, share: .1, cap: 150, W: 26, H: 18, aspd: .22, range: 64, spd: 165, winSpd: 48, coinN: 3, coinR: 26, land: .55, minHits: 200, hitsPer: 120, tick: .1, send: .1 };
+export const JACK = { recruit: 120e3, fight: 60e3, outro: 6e3, share: .1, cap: 150, W: 40, H: 28, aspd: .22, range: 64, spd: 165, winSpd: 180, coinN: 3, coinR: 26, land: .55, minHits: 200, hitsPer: 120, tick: .1, send: .1 };
 export const jackPer = (pool, n) => Math.max(1, Math.floor(pool / Math.max(JACK.minHits, n * JACK.hitsPer)));
 export const BINGO = { recruit: 120e3, cap: 150, max: 50, size: 5, intro: 6, every: 3.5, maxCalls: 45, outro: 6, penalty: 3, markPen: 1, W: 24, H: 16 };   // markPen: 안 나온 숫자를 누르면 그만큼(초) 칸을 못 누름 (2026-11-21)
 // 빙고 종류 (2026-11-21): need = 이기려면 필요한 줄 수. 1 = 보통 빙고, 3 = 3빙고 (3줄을 채우고 '3빙고!'를 외쳐야 함)
