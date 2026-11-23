@@ -7,13 +7,14 @@ const G = await import(R + 'assets/js/game-rules.js');
 const H = await import(R + 'game-worker/src/hunt.js');
 const { newCharacter, derive, FIELDS, SKILLS, SK_NEED, raidDps, totalPoints, makeItem, rollOpts, HATS, EYE_SKINS, SUITS, WSKINS, wskKey, RAID_BOSS, raidSet, RSK, TITLES, FISH_LIST, CROP_LIST, VILLAGE, worldFx } = G;
 const [L, ST, GR, EN, RUNS, HRS] = [+(process.argv[2] || 100), +(process.argv[3] || 9), process.argv[4] || 'legend', +(process.argv[5] || 17), +(process.argv[6] || 3), +(process.argv[7] || .5)];
-const DOPE = +(process.env.DOPE || 0);
+const DOPE = +(process.env.DOPE || 0), NAKED = !!process.env.NAKED;   // NAKED = 맨몸 (장비·스킬·스킨 없음)
+const FI = process.env.FI != null ? +process.env.FI : FIELDS.reduce((b, f, i) => (f.min <= L ? i : b), 0);   // 그 레벨이 갈 수 있는 가장 높은 사냥터
 const MAIN = { sword: 'str', bow: 'dex', staff: 'int' };
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 function base(cls) {
   const c = newCharacter(); c.cls = cls; c.lv = L; c.exp = 0;
   seed = 7; const orr = Math.random; Math.random = rnd;   // 빌드마다 같은 장비 옵션
-  for (const s of ['sword', 'bow', 'staff', 'hat', 'armor', 'shoes']) { c.equip[s] = makeItem(s, ST, GR, null, DOPE ? rollOpts(s, ST, GR) : []); c.enh[s] = EN; }
+  if (!NAKED) for (const s of ['sword', 'bow', 'staff', 'hat', 'armor', 'shoes']) { c.equip[s] = makeItem(s, ST, GR, null, DOPE ? rollOpts(s, ST, GR) : []); c.enh[s] = EN; }
   Math.random = orr;
   if (DOPE) {
     const raidKeys = Object.values(RAID_BOSS).flatMap(b => raidSet(b.set));
@@ -24,7 +25,7 @@ function base(cls) {
     for (const x of CROP_LIST) c.life.cnt['cc_' + x.id] = 1;
     c.gfx = worldFx({ lv: VILLAGE.length, live: false }, 0);
   }
-  c.life.sk = {}; for (const s of SKILLS) if (s.cls === cls) c.life.sk[s.id] = SK_NEED[9];
+  c.life.sk = {}; if (!NAKED) for (const s of SKILLS) if (s.cls === cls) c.life.sk[s.id] = SK_NEED[9];
   return c;
 }
 function build(cls, kind) {
@@ -39,12 +40,12 @@ function build(cls, kind) {
   c.potAt = 40; c.hp = derive(c).maxHp; return c;
 }
 function hunt(c) {
-  const fi = process.env.FI != null ? +process.env.FI : FIELDS.length - 1; let at = 1e12, kills = 0, deaths = 0;
+  const fi = FI; let at = 1e12, kills = 0, deaths = 0;
   const fill = () => { c.pots = { s: 99, l: 99, xl: 99 }; }; fill(); H.startHunt(c, fi, at);
   for (let t = 0; t < HRS * 3600; t += 30) { at += 30000; const o = H.settle(c, at); kills += o.kills; c.lv = L; c.exp = 0; if (o.died) { deaths++; c.hp = derive(c).maxHp; H.startHunt(c, fi, at); } if (t % 300 === 0) fill(); }
   return { kills: kills / HRS, deaths };
 }
-const KINDS = ['main', 'cap', 'half', 'luk', 'off'], out = {};
+const KINDS = process.env.ONLY_MAIN ? ['main'] : ['main', 'cap', 'half', 'luk', 'off'], out = {};
 for (const cls of ['sword', 'bow', 'staff']) {
   out[cls] = {};
   for (const k of KINDS) {
@@ -54,5 +55,7 @@ for (const cls of ['sword', 'bow', 'staff']) {
   const mn = out[cls].main;
   for (const k of KINDS) { out[cls][k].dpsPct = Math.round(out[cls][k].dps / mn.dps * 100); out[cls][k].killPct = Math.round(out[cls][k].kills / mn.kills * 100); }
 }
-console.log(`Lv.${L} · 장비 ${ST}단계 ${GR} +${EN} · 도핑 ${DOPE} · 반복 ${RUNS} · 사냥 ${HRS}시간 · 사냥터 ${FIELDS[process.env.FI != null ? +process.env.FI : FIELDS.length - 1].n}`);
+console.log(`Lv.${L} · ${NAKED ? '맨몸' : `장비 ${ST}단계`} ${GR} +${EN} · 도핑 ${DOPE} · 반복 ${RUNS} · 사냥 ${HRS}시간 · 사냥터 ${FIELDS[FI].n}`);
+for (const cls of Object.keys(out)) console.log(cls.padEnd(6), `[몰빵 초당 피해 ${out[cls].main.dps.toLocaleString()} · 시간당 처치 ${out[cls].main.kills.toLocaleString()} · 쓰러짐 ${out[cls].main.die}]`);
+if (process.env.ONLY_MAIN) process.exit(0);
 for (const cls of Object.keys(out)) console.log(cls.padEnd(6), KINDS.map(k => `${k}: 피해 ${out[cls][k].dpsPct}% 처치 ${out[cls][k].killPct}% (치명 ${out[cls][k].crit})`).join(' | '));

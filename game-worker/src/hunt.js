@@ -1,6 +1,6 @@
 // 자동 사냥 계산 (기획서 4장). 화면의 전투는 보여 주기용이고, 실제 결과는 여기서 정해짐.
 // 흐른 시간만큼 몬스터를 한 마리씩 잡는 과정을 빠르게 흉내 냄.
-import { JOBS, jobOf, CRIT_MAX, critExp, INCENSE, incLv, FREEZE, CHAIN, FIELDS, MONS, HUNT, POTS, FAR, derive, expPenalty, addExp, pick, biteDmg, cntAdd, gimOf, gimDmg, potPick, offlineLife, OFF_XP, HUNT_RATE, HUNT_TIX, gdgTix, critHit } from '../../assets/js/game-rules.js';
+import { spHit, MSHIELD, JOBS, jobOf, CRIT_MAX, critExp, INCENSE, incLv, FREEZE, CHAIN, FIELDS, MONS, HUNT, POTS, FAR, derive, expPenalty, addExp, pick, biteDmg, cntAdd, gimOf, gimDmg, potPick, offlineLife, OFF_XP, HUNT_RATE, HUNT_TIX, gdgTix, critHit } from '../../assets/js/game-rules.js';
 
 const MAX_STEPS = 300000;   // 한 번 계산할 때 최대 반복 (안전장치)
 
@@ -13,7 +13,7 @@ function fight(st, D, mon, boss) {
   const gm = gimOf(mon, boss);   // 기믹: 쿨타임마다 큰 공격 (첫 번째는 조금 뒤에)
   let nextGim = gm ? (D.far ? FAR.lead : 0) + 1.5 + Math.random() * gm.cd * .6 : Infinity;
   const cd = st.cd ||= {};
-  const tick = dt => { for (const k of sk) cd[k.s.id] = (cd[k.s.id] || 0) - dt; if (st.bt > 0) st.bt -= dt; if (st.ag > 0) st.ag -= dt; if (st.aw > 0) st.aw -= dt; if (st.fy > 0) { st.fy -= dt; st.fn -= dt; } };
+  const tick = dt => { for (const k of sk) cd[k.s.id] = (cd[k.s.id] || 0) - dt; if (st.bt > 0) st.bt -= dt; if (st.spb > 0) st.spb -= dt; if (st.ag > 0) st.ag -= dt; if (st.aw > 0) st.aw -= dt; if (st.fy > 0) { st.fy -= dt; st.fn -= dt; } };
   tick(t);
   if (st.fy > 0 && st.fn < .15) st.fn = .15;   // 2026-11-22 요정: 걷는 동안엔 못 때림 → 새 몬스터를 찾자마자 다시 공격
   if (!boss && st.pre > 0) hp -= Math.min(st.pre, mon.hp);   // 2026-11-20 검사 다수 타격: 앞 싸움에서 주변 몬스터가 이미 맞은 피해
@@ -23,7 +23,7 @@ function fight(st, D, mon, boss) {
   let wave = false;   // 2026-11-21 검기 날리기: 길 위 몬스터들도 맞음 (주변 피해 비율 .8)
   const roll = (m = 1, side) => {   // 피해 한 번 (스킬은 m 배). side: 번개 사슬이 옆 몬스터로 튐 → 다음 몬스터에 미리 들어감
     let dmg = D.hit * m * (.9 + Math.random() * .2) * (1 + ((st.bt > 0 ? st.batk : 0) + (st.aw > 0 ? st.awA : 0)) / 100);   // 2026-11-23 전직 각성 공격력
-    const sp = m === 1 && Math.random() * 100 < D.sp; if (sp) dmg *= D.spMul;
+    const sp = m === 1 && spHit(D, st.spb > 0); if (sp) dmg *= D.spMul;   // 2026-11-23 마법사 마법 보호막: 켜진 동안 필살 +10%p
     if (!sp) /* 2026-11-23 사용자: 필살기가 터지면 치명타는 안 굴림 (둘이 같이 안 뜸) */ { const cm = critHit(D, (st.bt > 0 ? st.bcrit : 0) + (st.aw > 0 ? st.awC : 0)); if (cm) dmg *= cm; }
     if (boss) dmg *= 1 + D.bossP / 100;
     dmg = Math.max(1, Math.round(dmg));
@@ -49,13 +49,13 @@ function fight(st, D, mon, boss) {
         let tot = D.hit * P.m * ce * ab;
         if (P.judge || P.curse || P.gust) {   // 2026-11-23 워록 죽음의 저주도 같음. 사용자: 팔라딘 심판의 빛은 타격마다 치명타만 따로 굴림 (평균값 아님, 필살기는 없음)
           tot = 0; const per = D.hit * P.m / P.n * ab, bc = (st.bt > 0 ? st.bcrit : 0) + (st.aw > 0 ? st.awC : 0);
-          for (let i = 0; i < P.n; i++) { let d = per; const cm = critHit(D, bc); if (cm) d *= cm; tot += d; }
+          for (let i = 0; i < P.n; i++) { let d = per; if (spHit(D, st.spb > 0)) d *= D.spMul; else { const cm = critHit(D, bc); if (cm) d *= cm; } tot += d; }   // 2026-11-23 사용자: 전직 광역 스킬도 필살기 먼저, 안 터지면 치명타
         }
         if (boss) tot *= 1 + D.bossP / 100; else { st.mapD = Math.round(tot); st.mapN = Math.max(0, (st.mapCnt || 8) - 1); }
         hp -= Math.round(tot);
       }
       else if (S.k === 'heal') { heal(); st.hp = Math.min(D.maxHp, st.hp + D.maxHp * P.v / 100); }
-      else if (S.k === 'shield') st.sh = Math.max(st.sh || 0, P.sh);
+      else if (S.k === 'shield') { st.sh = Math.max(st.sh || 0, P.sh); if (D.magic) st.spb = MSHIELD.sec; }   // 2026-11-23 마법 보호막: 필살 +10%p
       else { st.bt = P.dur; st.batk = P.atk; st.bcrit = P.crit; }
       continue;
     }
