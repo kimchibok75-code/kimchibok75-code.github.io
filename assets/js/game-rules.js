@@ -102,22 +102,27 @@ export const ITEM_NAMES = {
 };
 // 단계별 기본 수치 (일반 등급 기준). 무기 공격력 · 방어구 방어 · 방어구 체력
 export const W_ATK = [7, 15, 34, 72, 145, 280, 540, 1040, 2000], A_DEF = [3, 8, 17, 36, 72, 140, 270, 520, 1000], A_HP = [17, 38, 85, 180, 360, 700, 1350, 2600, 5000];
-export const STATS = {   // 2026-11-24 설명 다시: 위 묶음 = 그 직업이 찍을 때(주 능력치), 아래 묶음 = 어떤 직업이든. 숫자는 MAIN에서 읽음 (d는 getter)
-  str: { n: '힘', i: '💪', main: 'sword', get d() { return statDesc('sword', '⚔️ 검사', '공격력', MELEE_K, ['❤️ 체력 +5', '🛡️ 물리 방어 +0.5']); } },
-  dex: { n: '민첩', i: '🏃', main: 'bow', get d() { return statDesc('bow', '🏹 궁수', '공격력', BOW_DEX, ['❤️ 체력 +2', '💨 회피 +0.2% <small>(최대 45%)</small>']); } },
-  int: { n: '지력', i: '🧠', main: 'staff', get d() { return statDesc('staff', '🔮 마법사', '마력', STAFF_K, ['🛡️ 마법 방어 +0.5'], ['❤️ 체력 +' + MAIN.staffHp]); } },
-  luk: { n: '운', i: '🍀', get d() { return ['<b>👥 어떤 직업이든</b> <small>(생활 능력치 · 사냥·레이드에는 영향 없어요)</small>', '· 🐟 물고기 · 작물 값 +' + LUK_VAL.k + '% <small>(최대 +' + LUK_VAL.max + '%)</small>', '· 🍀 행운 +' + LUCKY.k + '% <small>(최대 ' + LUCKY.max + '%)</small>: 물고기 한 마리 더 · 나무·바위 두 배 · 작물 하나 더', '· 🔨 강화 성공 +0.05%p', '<small>장비·스킬 뽑기 확률과는 상관없어요</small>'].join('<br>'); } } };
-// 능력치 한 줄 설명 만들기: cls = 이 능력치가 주 능력치인 직업
-function statDesc(cls, who, atkN, k, all, mainExtra = []) {
-  const pc = v => +(v * 100).toFixed(3) + '%', [spK, spC] = MAIN.sp[cls], [smK, smC] = MAIN.spm[cls];
-  return [`<b>${who}가 찍으면</b> <small>(주 능력치)</small>`,
-    `· ${cls === 'staff' ? '🔮' : '⚔️'} ${atkN} +${k} · 전체 ${atkN} +${pc(MAIN.atk[cls])}`,
-    `· ⚡ 공격 속도 +${pc(MAIN.aspd)} <small>(최대 ${MAIN.aspdCap[cls]}배)</small>`,
-    `· 🎯 치명타 확률 +${MAIN.crit}%p <small>(최대 ${CRIT_MAX}%${cls === 'bow' ? ', 매의 눈 100%' : ''})</small>`,
-    `· 💥 필살기 확률 +${spK}%p <small>(최대 ${spC}%${cls === 'staff' ? ', 마법 보호막 중 ' + MSHIELD.cap + '%' : ''})</small> · 필살기 피해 +${pc(smK)} <small>(최대 ${smC}배)</small>`,
-    ...mainExtra.map(x => '· ' + x),
-    '<b>👥 어떤 직업이든</b>', ...all.map(x => '· ' + x),
-    '<small>다른 직업이 찍으면 아래 묶음만 받아요</small>'].join('<br>');
+export const STATS = {   // 2026-11-24 설명은 보는 사람의 직업 기준 (statTip): 주 능력치면 전부, 아니면 받는 것만. 숫자는 MAIN에서 읽음
+  str: { n: '힘', i: '💪', main: 'sword', get d() { return statTip('str', 'sword'); } },
+  dex: { n: '민첩', i: '🏃', main: 'bow', get d() { return statTip('dex', 'bow'); } },
+  int: { n: '지력', i: '🧠', main: 'staff', get d() { return statTip('int', 'staff'); } },
+  luk: { n: '운', i: '🍀', get d() { return statTip('luk'); } } };
+// 능력치 i 설명 (2026-11-24 다시: 보는 사람 직업 기준, 한 줄에 '이름 · 값 · 최대')
+const ST_CN = { sword: '⚔️ 검사', bow: '🏹 궁수', staff: '🔮 마법사' };
+const ST_ALL = { str: [['❤️ 체력', '+5'], ['🛡️ 물리 방어', '+0.5']], dex: [['❤️ 체력', '+2'], ['💨 회피', '+0.2%', '최대 45%']], int: [['🛡️ 마법 방어', '+0.5']] };
+export function statTip(k, cls) {
+  const pc = v => '+' + +(v * 100).toFixed(3) + '%', row = ([l, v, m]) => `<li><span>${l}</span><b>${v}</b>${m ? `<em>${m}</em>` : ''}</li>`;
+  if (k === 'luk') return ['<div class="sd-h">🍀 생활 능력치 <small>(모든 직업 같아요)</small></div><div class="sd-s">1점 찍을 때마다</div><ul class="sd">',
+    ...[['🐟 물고기·작물 값', '+' + LUK_VAL.k + '%', '최대 ' + LUK_VAL.max + '%'], ['🍀 행운', '+' + LUCKY.k + '%', '최대 ' + LUCKY.max + '%'], ['🔨 강화 성공', '+0.05%p']].map(row),
+    '</ul><div class="sd-n">🍀 행운: 물고기 한 마리 더 · 나무·바위 두 배 · 작물 하나 더<br>사냥·레이드 전투와 뽑기 확률에는 영향 없어요</div>'].join('');
+  const main = { str: 'sword', dex: 'bow', int: 'staff' }[k], me = cls || main, own = me === main;
+  const atkN = main === 'staff' ? '🔮 마력' : '⚔️ 공격력', kk = main === 'sword' ? MELEE_K : main === 'bow' ? BOW_DEX : STAFF_K, [spK, spC] = MAIN.sp[main], [smK, smC] = MAIN.spm[main];
+  const mine = [[atkN, '+' + kk], ['📈 전체 ' + atkN.slice(3), pc(MAIN.atk[main])], ['⚡ 공격 속도', pc(MAIN.aspd), '최대 ' + MAIN.aspdCap[main] + '배'],
+    ['🎯 치명타 확률', '+' + MAIN.crit + '%p', '최대 ' + CRIT_MAX + '%' + (main === 'bow' ? ' (매의 눈 100%)' : '')],
+    ['💥 필살기 확률', '+' + spK + '%p', '최대 ' + spC + '%' + (main === 'staff' ? ' (보호막 중 ' + MSHIELD.cap + '%)' : '')], ['💥 필살기 피해', pc(smK), '최대 ' + smC + '배'],
+    ...(main === 'staff' ? [['❤️ 체력', '+' + MAIN.staffHp]] : [])];
+  if (own) return `<div class="sd-h">★ ${ST_CN[me]}의 주 능력치</div><div class="sd-s">1점 찍을 때마다</div><ul class="sd">${[...mine, ...ST_ALL[k]].map(row).join('')}</ul>`;
+  return `<div class="sd-h">${ST_CN[me]}에게는 보조 능력치</div><div class="sd-s">1점 찍을 때마다</div><ul class="sd">${ST_ALL[k].map(row).join('')}</ul><div class="sd-n">공격력 · 공격 속도 · 치명타 · 필살기는 ${ST_CN[main]}가 찍을 때만 올라요</div>`;
 }
 // 강화: 장비가 아니라 장비 칸(슬롯)을 강화. 장비를 바꿔도 강화 단계는 그대로
 // 2026-11-23 능력치 개편 (사용자): 주 능력치(검사 힘 · 궁수 민첩 · 마법사 지력) 하나가 공격력·공격 속도·치명타·필살기를 같이 올림
@@ -1447,6 +1452,10 @@ export const raidBossOf = start => raidBossN(Math.round((start - RAID.recruit) /
 export const raidSlotStart = t => Math.floor(t / RAID.every) * RAID.every + RAID.recruit;   // 이번 시간 레이드 시작 시각
 export const isHourlyRaid = start => (start - RAID.recruit) % RAID.every === 0;
 // 보상: 사냥 약 25분어치 골드 + 지금 레벨의 30% 경험치
+// 2026-11-24 레이드 골드 개편 (사용자, 모든 레이드): 레벨 × 66,000 × 피해 순위 배율 (1위 2 · 2위 1.8 · 3위 1.6 · 4위 1.4 · 5위 1.2 · 그 밖 1)
+export const RAID_GOLD = { per: 66000, rank: [2, 1.8, 1.6, 1.4, 1.2] };
+export const raidRankMul = rank => RAID_GOLD.rank[(rank || 0) - 1] || 1;
+export const raidGold = (lv, rank) => Math.round(lv * RAID_GOLD.per * raidRankMul(rank));
 export const raidReward = lv => ({ gold: Math.round((1500 * lv + 8000) * .4), exp: Math.round(needExp(lv) * .15) });   // needExp가 2배가 돼서 .3 → .15 (레이드 경험치 양은 그대로)
 // 인원 보너스 (2026-11-18): 많이 모일수록 보스 체력이 커지니 골드·경험치를 더 줌. 1명 0% · 사람마다 +3% · 최대 +60% (21명)
 export const raidCrowd = n => 1 + Math.min(.6, Math.max(0, (n || 1) - 1) * .03);
@@ -1686,7 +1695,7 @@ export function houseSettle(h, now) {
 // 2026-11-23 💰 잭팟 레이드: 분수 잭팟이 터지면 2분 모집 → 1분 동안 모두가 당첨자를 때려 코인을 주움 (수동 전투 · 기본 공격만 · 모두 같은 공격 속도)
 // 걸린 돈 = 당첨금 × share (나머지는 당첨자가 바로 받음). 남은 코인·줍지 못한 코인은 당첨자에게 돌아감. 당첨자는 느리게 도망 (접속 중이면 직접, 아니면 서버가 움직임)
 // tick = 서버가 위치를 알리는 간격(초) · send = 화면이 내 위치를 보내는 간격 · per = 한 대에 나오는 돈 = 걸린 돈 ÷ max(minHits, 참가자 × hitsPer)
-export const JACK = { recruit: 120e3, fight: 60e3, outro: 6e3, share: .1, cap: 150, W: 40, H: 28, aspd: .22, range: 64, far: 150, spd: 165, winSpd: 180, coinN: 3, coinR: 26, land: .55, minHits: 200, hitsPer: 120, tick: .1, send: .1 };
+export const JACK = { recruit: 120e3, fight: 60e3, outro: 6e3, share: .1, cap: 150, W: 40, H: 28, aspd: .22, range: 64, far: 150, minN: 4, spd: 165, winSpd: 180, coinN: 3, coinR: 26, land: .55, minHits: 200, hitsPer: 120, tick: .1, send: .1 };
 export const jackPer = (pool, n) => Math.max(1, Math.floor(pool / Math.max(JACK.minHits, n * JACK.hitsPer)));
 export const BINGO = { recruit: 120e3, cap: 150, max: 50, size: 5, intro: 6, every: 3.5, maxCalls: 45, outro: 6, penalty: 3, markPen: 1, W: 24, H: 16 };   // markPen: 안 나온 숫자를 누르면 그만큼(초) 칸을 못 누름 (2026-11-21)
 // 빙고 종류 (2026-11-21): need = 이기려면 필요한 줄 수. 1 = 보통 빙고, 3 = 3빙고 (3줄을 채우고 '3빙고!'를 외쳐야 함)

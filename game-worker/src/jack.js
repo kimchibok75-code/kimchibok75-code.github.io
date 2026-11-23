@@ -166,6 +166,7 @@ export class Jack extends DurableObject {
   async alarm() {
     const R = await this.load(), t = now(); if (!R || R.done) return;
     if (t < R.start - 50) return this.ctx.storage.setAlarm(R.start);
+    if (!R.ck) { R.ck = 1; if (Object.keys(R.players).length < JACK.minN) { R.cancel = 1; return this.finish(R, t); } }   // 2026-11-24 참가자 3명 이하면 취소 → 걸린 돈은 당첨자에게 그대로
     const dt = Math.min(.5, Math.max(0, (t - (R.tk || t)) / 1000)); R.tk = t;
     if (!R.per) R.per = jackPer(R.pool, Object.keys(R.players).length);
     if (t < R.end) {
@@ -184,12 +185,12 @@ export class Jack extends DurableObject {
     R.paid = true; R.done = true;
     const back = R.left + R.coins.reduce((s, c) => s + c.v, 0);
     const list = Object.entries(R.players).map(([id, p]) => ({ id: +id, n: p.n, g: p.g, h: p.hits })).filter(x => x.g > 0 || x.h > 0).sort((a, b) => b.g - a.g);
-    R.res = { start: R.start, pool: R.pool, back, win: { id: R.win.id, n: R.win.n }, list: list.slice(0, 50), n: Object.keys(R.players).length, total: R.pool - back };
+    R.res = { cancel: R.cancel ? 1 : 0, start: R.start, pool: R.pool, back, win: { id: R.win.id, n: R.win.n }, list: list.slice(0, 50), n: Object.keys(R.players).length, total: R.pool - back };
     R.coins = []; await this.keep();
     const DB = this.env.DB, st = [];
     for (const x of list) if (x.g > 0) st.push(DB.prepare('UPDATE characters SET gold = gold + ?, ver = ver + 1 WHERE user_id = ?').bind(x.g, x.id));
     if (back > 0) st.push(DB.prepare('UPDATE characters SET gold = gold + ?, ver = ver + 1 WHERE user_id = ?').bind(back, R.win.id));
-    st.push(DB.prepare('INSERT INTO activity (user_id, kind, detail, at) VALUES (?, ?, ?, ?)').bind(R.win.id, 'jack', `걸린 ${R.pool} · 뺏김 ${R.pool - back} · ${R.res.n}명`, t));
+    st.push(DB.prepare('INSERT INTO activity (user_id, kind, detail, at) VALUES (?, ?, ?, ?)').bind(R.win.id, 'jack', `${R.cancel ? '취소 · ' : ''}걸린 ${R.pool} · 뺏김 ${R.pool - back} · ${R.res.n}명`, t));
     try { for (let i = 0; i < st.length; i += 50) await DB.batch(st.slice(i, i + 50)); } catch (e) { R.payErr = String(e); await this.keep(); }
     this.all({ t: 'end', ...R.res, now: t });
   }

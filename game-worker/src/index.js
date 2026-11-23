@@ -17,7 +17,7 @@ import { Raid } from './raid.js';
 import { Quiz } from './quiz.js';
 import { Jack } from './jack.js';
 export { Jack };
-import { RAID as RAID_R, setJobSale, jobSaleOn, WOLF_PET, SKIN_PRESET, JOB_OPEN, JOBS, JOB_REQ, JOB_SK, jobCost, jobPickCost, jobHad, jobOf, jobKills, jobSkHas, jobSkReq, jobFix, kwNeedAsk, kwSplit, CLASSES as KW_CLS, gdgDerive } from '../../assets/js/game-rules.js';   // 2026-11-23 전직 · 황금 던전 버프 빼기
+import { raidGold, raidRankMul, RAID as RAID_R, setJobSale, jobSaleOn, WOLF_PET, SKIN_PRESET, JOB_OPEN, JOBS, JOB_REQ, JOB_SK, jobCost, jobPickCost, jobHad, jobOf, jobKills, jobSkHas, jobSkReq, jobFix, kwNeedAsk, kwSplit, CLASSES as KW_CLS, gdgDerive } from '../../assets/js/game-rules.js';   // 2026-11-23 전직 · 황금 던전 버프 빼기
 import { JACK, GDG_LOCK, bingoCoins, HALL_FUND, wishCost, WISH_PICK, WISH_BLESS, WISH_BUFF_MIN, wishBuff, HUNT_TIX, GOLD_DG, gdgCap, gdgSweep, gdgTix } from '../../assets/js/game-rules.js';
 import { maintGet, maintSet, MAINT_MSG } from './maint.js';
 import { track, bumpReject, scan, snapAll, restore, groups, hash as gHash, devOf } from './guard.js';
@@ -793,7 +793,7 @@ const GAME = {
     if (!res.ok) fail(res.status, j.error || '보상을 받지 못했어요');
     if (j.fail) { c.life.raidGot = start; raidStat(c, j); return { raid: { fail: 1, boss: j.boss, n: j.n, dmg: j.dmg, rank: j.rank }, log: ['raid-fail', j.boss] }; }   // 2026-11-22 5분 안에 못 잡음 / 강제 종료 → 보상 없음
     const D = derive(c), RW = raidReward(c.lv), m = (j.dead ? RAID.deadMul : 1) * (.85 + .3 * Math.min(1, j.share * j.n)) * raidCrowd(j.n10 ?? j.n) * (j.n === 1 ? RAID.solo : 1);   // 2026-11-21 혼자 잡으면 조금 적게 (RAID.solo)
-    let gold = Math.round(RW.gold * m * (1 + D.goldB / 100)); const exp = Math.round(RW.exp * m * (1 + D.expB / 100));
+    let gold = raidGold(c.lv, j.rank); const rankMul = raidRankMul(j.rank);   // 2026-11-24 골드 = 레벨 × 66,000 × 순위 배율 (인원·혼자·골드 효과는 골드에 안 씀, 경험치는 그대로) const exp = Math.round(RW.exp * m * (1 + D.expB / 100));
     let skin = null, skinLv = 0, skinN = 0; const skins = [];
     // 2026-11-18 전용 스킨은 무조건 1개, RAID.drop2 확률로 2개. 세트 6부위 중 하나씩. 이미 있으면 개수가 늘어 레벨이 오름
     const nDrop = 1 + (Math.random() < RAID.drop2 ? 1 : 0);
@@ -806,7 +806,7 @@ const GAME = {
     }
     if (skins[0]) ({ skin, lv: skinLv, n: skinN } = skins[0]);
     c.gold += gold; const up = addExp(c, exp); c.life.raidGot = start; cntAdd(c, 'raid'); raidStat(c, j); c.hp = D.maxHp; c.hpAt = at;
-    return { raid: { boss: j.boss, gold, exp, up, skin, skinLv, skinN, skins, crowd: Math.round((raidCrowd(j.n10 ?? j.n) - 1) * 100), solo: j.n === 1 ? Math.round((1 - RAID.solo) * 100) : 0, dead: j.dead, rank: j.rank, n: j.n, dmg: j.dmg }, log: ['raid', `${gold} ${exp} ${skins.map(x => x.skin).join(' ')}`.trim()],
+    return { raid: { boss: j.boss, gold, exp, up, skin, skinLv, skinN, skins, rankMul, crowd: Math.round((raidCrowd(j.n10 ?? j.n) - 1) * 100), solo: j.n === 1 ? Math.round((1 - RAID.solo) * 100) : 0, dead: j.dead, rank: j.rank, n: j.n, dmg: j.dmg }, log: ['raid', `${gold} ${exp} ${skins.map(x => x.skin).join(' ')}`.trim()],
       chron: ['raid', `${RAID_BOSS[j.boss]?.n || '레이드'} 레이드에 성공했어요!`] };   // 2026-11-20 마을 소식에서는 한 레이드를 한 줄로 묶어 보여 줌 (news)
   },
   // 스킨샵 (겉모습만, 현금 결제 없음)
@@ -834,7 +834,7 @@ const GAME = {
   // 🎁 이벤트 상점 (2026-11-21): 빙고 코인으로 스킨 하나씩 (EVENT_SHOP)
   // 2026-11-22 v2: 입장하면 티켓 1장 + 시작 시각·초당 피해를 기억 (life.gdg.cur). 화면에서 진짜로 싸운 뒤 /api/gdg/end 로 처치 수를 보냄
   '/api/gdg/run'(c, b, at) {
-    if (GDG_LOCK) fail(400, '황금 던전은 점검 중이에요. 곧 다시 열려요');
+    if (GDG_LOCK && !c._adm) fail(400, '황금 던전은 점검 중이에요. 곧 다시 열려요');   // 2026-11-24 관리자는 점검 중에도 (개발자 버튼)
     townOnly(c); if (c.jobAt) fail(400, '카페 알바 중에는 들어갈 수 없어요');
     const g = gdgTicket(c, at), D = gdgDerive(c);   // 2026-11-23 기간제 버프 없이 (화면 enterGd와 같은 값)
     g.n--; g.runs = (g.runs || 0) + 1; g.cur = { at, dps: Math.round(raidDps(D) * 100) / 100 }; c.life.cnt.gdg = (c.life.cnt.gdg || 0) + 1;
@@ -849,7 +849,7 @@ const GAME = {
     return { gdg: { ...r, died: !!b.died, left: gdgTix(g, at).n, bestNow: g.best }, log: ['gdg', `${r.best}단계 +${r.gold}`] };
   },
   '/api/gdg/sweep'(c, b, at) {
-    if (GDG_LOCK) fail(400, '황금 던전은 점검 중이에요. 곧 다시 열려요');
+    if (GDG_LOCK && !c._adm) fail(400, '황금 던전은 점검 중이에요. 곧 다시 열려요');   // 2026-11-24 관리자는 점검 중에도 (개발자 버튼)
     townOnly(c);
     const g = gdgTicket(c, at); if (!g.best) fail(400, '아직 다 물리친 스테이지가 없어요. 먼저 한 번 도전해 주세요');
     const gold = gdgSweep(g.best); g.n--; c.gold += gold;
