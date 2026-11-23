@@ -17,7 +17,7 @@ import { Raid } from './raid.js';
 import { Quiz } from './quiz.js';
 import { Jack } from './jack.js';
 export { Jack };
-import { setJobSale, jobSaleOn, WOLF_PET, SKIN_PRESET, JOB_OPEN, JOBS, JOB_REQ, JOB_SK, jobCost, jobPickCost, jobHad, jobOf, jobKills, jobSkHas, jobSkReq, jobFix, kwNeedAsk, kwSplit, CLASSES as KW_CLS, gdgDerive } from '../../assets/js/game-rules.js';   // 2026-11-23 전직 · 황금 던전 버프 빼기
+import { RAID as RAID_R, setJobSale, jobSaleOn, WOLF_PET, SKIN_PRESET, JOB_OPEN, JOBS, JOB_REQ, JOB_SK, jobCost, jobPickCost, jobHad, jobOf, jobKills, jobSkHas, jobSkReq, jobFix, kwNeedAsk, kwSplit, CLASSES as KW_CLS, gdgDerive } from '../../assets/js/game-rules.js';   // 2026-11-23 전직 · 황금 던전 버프 빼기
 import { JACK, GDG_LOCK, bingoCoins, HALL_FUND, wishCost, WISH_PICK, WISH_BLESS, WISH_BUFF_MIN, wishBuff, HUNT_TIX, GOLD_DG, gdgCap, gdgSweep, gdgTix } from '../../assets/js/game-rules.js';
 import { maintGet, maintSet, MAINT_MSG } from './maint.js';
 import { track, bumpReject, scan, snapAll, restore, groups, hash as gHash, devOf } from './guard.js';
@@ -640,9 +640,11 @@ const GAME = {
     return { got: out, back, cost, lvUp: g1.lv > g0.lv ? g1.lv : 0, log: ['skill', `스킬 뽑기 ${n}회 -${cost}${back ? ` +${back}` : ''} ${best.map(o => SKILLS.find(s => s.id === o.id).n).join(', ')}`] };
   },
   // 클래스 바꾸기 (언제든 무료, 황금 던전 안에서만 안 됨): 지금 쓰는 무기가 바뀜
-  '/api/class'(c, b) {
+  '/api/class'(c, b, at) {
     if (!own(CLASSES, b.cls)) fail(400, '없는 클래스예요');
     gdgLock(c);
+    const rj = c.life?.rjoin;   /* 2026-11-24 레이드 시작 3초 전부터 끝날 때까지 무기(클래스) 바꾸기 금지 (보상을 받으면 풀림) */
+    if (rj && c.life.raidGot !== rj && at >= rj - 3000 && at < rj + RAID_R.max + 15e3) fail(400, '⚔️ 레이드 시작 3초 전부터는 무기를 바꿀 수 없어요');
     c.cls = b.cls; c.hp = Math.min(c.hp, derive(c).maxHp);
   },
   // 2026-11-23 🎖️ 전직 · 직업 변경 (전직의 숲 전직관). 처음은 무료, 그 뒤 다른 전직 직업으로 바꾸면 레벨 × 200,000 골드
@@ -747,7 +749,7 @@ const GAME = {
     const look = lookOf(c);
     const res = await raidDO(env).fetch('https://raid/join', { method: 'POST', body: JSON.stringify({ start: Number(b.start), uid: user.id, nick: user.nick, lv: c.lv, dps, maxHp: D.maxHp, look }) });
     const j = await res.json(); if (!res.ok) fail(400, j.error || '참여하지 못했어요');
-    c.hp = D.maxHp;
+    c.hp = D.maxHp; c.life.rjoin = j.start;   // 2026-11-24 무기 바꾸기 잠금용
     const jobQuit = c.jobAt ? GAME['/api/job/quit'](c, {}, at) : null;   // 2026-11-21 레이드에 가면 카페 알바는 그만둠 (그때까지 온 손님 팁만)
     return { raid: { start: j.start, n: j.n, dps, boss: j.boss }, jobQuit };
   },

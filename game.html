@@ -9616,6 +9616,7 @@ function renderCls() {
 $('#clsBar').addEventListener('click', async e => {
   const k = e.target.closest('[data-cls]')?.dataset.cls; if (k) guideMark('gCls'); if (!k || k === me.cls) return;   // 가이드: 직업 골라 보기
   if (RD?.gd) return toast('🪙 황금 던전 안에서는 직업을 바꿀 수 없어요');   // 2026-11-22
+  if (RD && !RD.bg && !RD.jk && srvNow() >= RD.start - 3000) return toast('⚔️ 레이드 시작 3초 전부터는 무기를 바꿀 수 없어요');   // 2026-11-24 사용자 요청
   const j = await act('/api/class', { cls: k }); if (j) { toast(`${CLASSES[k].i} ${CLASSES[k].n}(으)로 바꿨어요 · ${WTYPES[k].n}으로 싸워요`); logAct(`클래스: ${CLASSES[k].n}`); }
 });
 $('#presetBar').addEventListener('click', async e => {
