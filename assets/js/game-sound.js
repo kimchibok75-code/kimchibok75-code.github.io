@@ -112,6 +112,23 @@ const FX = {
   roar: () => { noise({ ft: 'lowpass', f: 600, f2: 180, t: 1.1, v: .45, a: .08 }); tone({ type: 'sawtooth', f: 95, f2: 55, t: 1.1, v: .14, lp: 700, a: .08 }); },
   fire: r => noise({ ft: 'lowpass', f: 1800 * r, f2: 300, t: .7, v: .3, a: .05 }),
   boom: r => { noise({ ft: 'lowpass', f: 900 * r, f2: 120, t: .6, v: .45 }); tone({ f: 90 * r, f2: 40, t: .5, v: .3 }); },
+  // 2026-11-23 전직 연출 (3.2초에 쾅): 점점 차오르는 상승음 + 빨라지는 북소리 + 반짝임 → 쾅 + 승리 화음
+  jobUp: () => {
+    const B = 3.2;
+    tone({ type: 'sawtooth', f: N(36), f2: N(72), t: B, v: .07, a: B * .97, lp: 2200 });         // 낮은 곳에서 끌어올리는 소리
+    tone({ type: 'sawtooth', f: N(43), f2: N(79), t: B, v: .05, a: B * .97, lp: 2600, det: 12 });
+    tone({ type: 'sine', f: N(48), f2: N(84), t: B, v: .06, a: B * .97 });
+    noise({ ft: 'bandpass', f: 300, f2: 7000, q: 1.2, t: B, v: .16, a: B * .97 });                 // 쉬이이익 차오름
+    let at = .15, gap = .5; while (at < B - .1) { tone({ f: 110, f2: 45, t: .18, v: .32 * (.5 + at / B * .7) , at }); noise({ ft: 'lowpass', f: 400, t: .08, v: .18 * (at / B), at }); at += gap; gap = Math.max(.09, gap * .8); }   // 두근 → 점점 빨라짐
+    for (let i = 0; i < 10; i++) tone({ type: 'triangle', f: N(84 + (i % 5) * 2), t: .12, v: .03 + i * .006, at: 1.2 + i * .19 });   // 반짝반짝
+    tone({ type: 'sine', f: N(96), t: .25, v: .05, at: B - .25, a: .24 });                         // 터지기 직전 숨 멈춤
+    // 쾅!
+    noise({ ft: 'lowpass', f: 1200, f2: 90, t: 1.4, v: .55, at: B });
+    tone({ f: 80, f2: 32, t: 1.2, v: .42, at: B });
+    noise({ ft: 'highpass', f: 5000, t: 1.6, v: .08, at: B + .05 });
+    [[60, 64, 67, 72], [65, 69, 72, 77], [67, 71, 74, 79], [72, 76, 79, 84]].forEach((c, k) => c.forEach(n => tone({ type: 'triangle', f: N(n), t: k === 3 ? 1.8 : .32, v: .1, at: B + .15 + k * .2 })));   // 빰 빰 빰 빠~
+    arp([84, 88, 91, 96], .07, { type: 'sine', v: .07, at: B + .8, t: .6 });
+  },
   win: () => { arp([67, 72, 76, 79, 84], .09, { v: .2, t: .3 }); arp([72, 76, 79], 0, { type: 'sine', v: .1, at: .5, t: .9 }); },
 };
 const LIMIT = { chat: 2, hit: 4, coin: 3 };

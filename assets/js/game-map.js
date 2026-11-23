@@ -468,3 +468,21 @@ for (const b of [{ id: 'woodrank', name: '벌목 랭킹판', icon: '🏆', x: 28
   for (let k = DECO.length - 1; k >= 0; k--) { const d = DECO[k]; if (tileAt(d.x, d.y) === PATH) { solid[d.y * MW + d.x] = 0; DECO.splice(k, 1); } }   // 새 길 위 꾸밈 나무 치움
   for (const n of NODES) if (!n.off && tileAt(n.x, n.y) === PATH) { n.off = true; solid[n.y * MW + n.x] = 0; }
 }
+// 24) 2026-11-23: 🐠 대형 수조 (낚시점 뒤 빈 풀밭, 사용자 요청). 제일 큰 물고기 1~3위가 헤엄침 (그림은 game.html drawAquarium). 맨 마지막이라 나무·돌 번호 그대로
+{
+  const b = { id: 'aquarium', name: '대형 수조', icon: '🐠', x: 13, y: 20, w: 8, h: 4 };
+  const near = (x, y) => x >= b.x - 1 && x <= b.x + b.w && y >= b.y - 1 && y <= b.y + b.h;
+  for (let k = DECO.length - 1; k >= 0; k--) { const d = DECO[k]; if (near(d.x, d.y)) { if (tileAt(d.x, d.y) !== WATER) solid[d.y * MW + d.x] = 0; DECO.splice(k, 1); } }
+  for (const n of NODES) if (!n.off && near(n.x, n.y)) { n.off = true; if (tileAt(n.x, n.y) !== WATER) solid[n.y * MW + n.x] = 0; }
+  b.door = { x: b.x + Math.floor(b.w / 2), y: b.y + b.h }; BUILDINGS.push(b);
+  for (let y = b.y; y < b.y + b.h; y++) for (let x = b.x; x < b.x + b.w; x++) block(x, y);
+}
+// 25) 2026-11-23: 길 잇기 (사용자 그림) — ① 사냥터 포탈 길 → 사냥 랭킹판 왼쪽으로 내려와 → 사냥 랭킹판·사냥꾼 쉼터 앞을 지나 동쪽 끝까지
+//     ② 대장간 앞 길 끝 → 텃밭 오른쪽 위 모서리 → 텃밭 창고 앞 → 농사 랭킹판 앞. 맨 마지막이라 나무·돌 번호 그대로 (길 위의 것만 치움)
+{
+  road([[72.5, 37.8], [65.8, 38.5], [66.4, 42.6], [67, 44.8], [75.5, 44.3]], .95, 36);
+  road([[56.5, 44.2], [61, 44.4], [61.6, 46.4], [62.2, 48.3], [70.5, 48.5]], .95, 37);
+  for (let k = DECO.length - 1; k >= 0; k--) { const d = DECO[k]; if (tileAt(d.x, d.y) === PATH) { solid[d.y * MW + d.x] = 0; DECO.splice(k, 1); } }
+  for (const n of NODES) if (!n.off && tileAt(n.x, n.y) === PATH) { n.off = true; solid[n.y * MW + n.x] = 0; }
+  for (const b of BUILDINGS) for (let y = b.y; y < b.y + b.h; y++) for (let x = b.x; x < b.x + b.w; x++) if (tileAt(x, y) === PATH) solid[y * MW + x] = 1;   // 길이 건물 칸을 지나가도 건물은 그대로 막힘
+}

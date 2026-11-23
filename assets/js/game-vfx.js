@@ -14,6 +14,12 @@ function glow(c) {   // 가운데가 하얗고 바깥으로 그 색 → 투명. 
   g = document.createElement('canvas'); g.width = g.height = 64; const x = g.getContext('2d'), r = x.createRadialGradient(32, 32, 0, 32, 32, 32);
   r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.22, c); r.addColorStop(.55, c + '55'); r.addColorStop(1, c + '00'); x.fillStyle = r; x.fillRect(0, 0, 64, 64); GL.set(c, g); return g;
 }
+const GLG = new Map();
+function glowG(c) {   // 가운데가 하얗지 않고 밝은 연두인 빛 점 (와일드헌터)
+  let g = GLG.get(c); if (g) return g;
+  g = document.createElement('canvas'); g.width = g.height = 64; const x = g.getContext('2d'), r = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  r.addColorStop(0, '#d8ffb4'); r.addColorStop(.22, c); r.addColorStop(.55, c + '55'); r.addColorStop(1, c + '00'); x.fillStyle = r; x.fillRect(0, 0, 64, 64); GLG.set(c, g); return g;
+}
 const SF = new Map();
 function soft(c) {   // 가운데가 하얗지 않은 부드러운 점 (연기·안개용)
   let g = SF.get(c); if (g) return g;
@@ -25,7 +31,7 @@ const smoke = o => { if (DK.length < (PHONE ? 40 : 90)) DK.push({ t: 0, life: 1.
 // 2026-11-23 워록도: 모든 스킬 이펙트 보라색 → vfxTint('lite' 빛노랑 | 'purple' 보라 | '' 원래 색). 예전처럼 true면 빛노랑
 let TINT = '';
 export function vfxTint(on) { TINT = on === true || on === 1 ? 'lite' : on || ''; }
-const PAL_T = { lite: ['#fff4c8', '#ffe79a', '#ffd968', '#f5c44a', '#e3a93a'], purple: ['#9a6ae0', '#7440c4', '#5a2a9e', '#3d1873', '#24103f'], green: ['#eaffd6', '#c6f09a', '#98d65a', '#6caa3a', '#4a7d28'] }, LM = new Map();   // green = 2026-11-23 와일드헌터 · 2026-11-23 사용자: 하얗기만 하면 빛 같지 않음 → 노란색을 섞음
+const PAL_T = { lite: ['#fff4c8', '#ffe79a', '#ffd968', '#f5c44a', '#e3a93a'], purple: ['#9a6ae0', '#7440c4', '#5a2a9e', '#3d1873', '#24103f'], green: ['#c4ff9a', '#9cf06a', '#6fd544', '#4caf2f', '#2f7d1f'] }, LM = new Map();   // green = 2026-11-23 와일드헌터 · 2026-11-23 사용자: 하얗기만 하면 빛 같지 않음 → 노란색을 섞음
 export function lite(c, mode = 'lite') {
   if (!c || typeof c !== 'string' || c[0] !== '#' || !PAL_T[mode]) return c;
   const key = mode + c; let r = LM.get(key); if (r) return r;
@@ -33,9 +39,9 @@ export function lite(c, mode = 'lite') {
   r = PAL_T[mode][Math.max(0, Math.min(4, Math.round((1 - L) * 5.5 - .5)))]; LM.set(key, r); return r;
 }
 // 2026-11-23 사용자: 워록은 '보라 다크다크' → 보라일 때는 dk 표시: 빛(더하기) 대신 보통 섞기, 흰 심 없는 부드러운 점, 흰 줄은 어두운 보라로
-const tint = o => (TINT ? { ...o, c: lite(o.c, TINT), tc: o.tc && lite(o.tc, TINT), dk: TINT === 'purple' ? 1 : 0 } : o);
-let DKM = false; const DKW = '#2a1048';
-const GW = c => (DKM ? soft(c) : glow(c)), WHT = () => (DKM ? DKW : '#ffffff');
+const tint = o => (TINT ? { ...o, c: lite(o.c, TINT), tc: o.tc && lite(o.tc, TINT), dk: TINT === 'purple' ? 1 : 0, gm: TINT === 'green' ? 1 : 0 } : o);
+let DKM = false, GRM = false; const DKW = '#2a1048', GRW = '#c8ff9a';   // GRM: 와일드헌터 초록 (2026-11-23 사용자: 하얀 심·하얀 줄도 초록 발광으로)
+const GW = c => (DKM ? soft(c) : GRM ? glowG(c) : glow(c)), WHT = () => (DKM ? DKW : GRM ? GRW : '#ffffff');
 const part = o => { if (P.length < MAXP) P.push({ t: 0, life: .6, vx: 0, vy: 0, g: 0, drag: 2.2, s: 6, c: '#ffffff', ...tint(o) }); };
 const shape = o => { if (S.length < MAXS) S.push({ t: 0, life: .5, ...tint(o) }); };
 const later = (t, f) => Q.push({ t, f });
@@ -346,14 +352,14 @@ export function vfxDraw(g) {
   g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; g.lineJoin = 'round';
   for (let k = S.length - 1; k >= 0; k--) {
     const s = S[k]; s.t += dt; if (s.t >= s.life) { if (s.k === 'proj' && s.hit) s.hit(); S.splice(k, 1); continue; }
-    DKM = !!s.dk; g.globalCompositeOperation = DKM ? 'source-over' : 'lighter'; drawShape(g, s, s.t / s.life, dt);
+    DKM = !!s.dk; GRM = !!s.gm; g.globalCompositeOperation = DKM ? 'source-over' : 'lighter'; drawShape(g, s, s.t / s.life, dt);
   }
-  DKM = false; g.globalCompositeOperation = 'lighter';
+  DKM = false; GRM = false; g.globalCompositeOperation = 'lighter';
   for (let k = P.length - 1; k >= 0; k--) {
     const p = P[k]; p.t += dt; if (p.t >= p.life) { P.splice(k, 1); continue; }
     const f = Math.exp(-p.drag * dt); p.vx *= f; p.vy *= f; p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt;
     const kk = p.t / p.life, s = p.grow ? p.s * (.6 + kk * .9) : p.s * (1 - kk * .6), al = p.grow ? (1 - kk) * .45 : 1 - kk * kk;
-    const dk = !!p.dk; g.globalCompositeOperation = dk ? 'source-over' : 'lighter'; g.globalAlpha = al * (dk ? .75 : 1); const im = dk ? soft(p.c) : glow(p.c); if (p.sq) g.drawImage(im, p.x - s * .6, p.y - s * 1.6, s * 1.2, s * 3.2); else g.drawImage(im, p.x - s * 2, p.y - s * 2, s * 4, s * 4);
+    const dk = !!p.dk; g.globalCompositeOperation = dk ? 'source-over' : 'lighter'; g.globalAlpha = al * (dk ? .75 : 1); const im = dk ? soft(p.c) : p.gm ? glowG(p.c) : glow(p.c); if (p.sq) g.drawImage(im, p.x - s * .6, p.y - s * 1.6, s * 1.2, s * 3.2); else g.drawImage(im, p.x - s * 2, p.y - s * 2, s * 4, s * 4);
   }
   g.globalCompositeOperation = 'lighter'; fairyDraw(g, dt);
   g.restore();

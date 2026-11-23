@@ -1159,6 +1159,7 @@ export function eventAt(t) {
   return { ...EVENTS[Math.floor(r() * EVENTS.length)], start, end: start + EVENT_LEN };
 }
 export const eventNow = t => { const e = eventAt(t); return t >= e.start && t < e.end ? e : null; };
+export const wishCd = t => WISH.cd * (eventNow(t)?.k === 'wish' ? .5 : 1);   // 2026-11-23 분수 쿨타임 (마을 사건 '별이 빛나는 분수'면 절반) — 화면·서버 같이
 export function nextEvent(t) { const e = eventAt(t); return t < e.start ? e : eventAt((Math.floor(t / EVENT_BLOCK) + 1) * EVENT_BLOCK); }
 
 // 방송 보너스: 김치복님이 방송 중이면 마을 모두
@@ -1245,7 +1246,9 @@ export function mySkills(c, cls = c.cls) {
 // 전직 직업은 그 계열(cls) 클래스를 들고 있을 때만 켜짐 (다른 클래스로 바꾸면 전직 스킬은 쉬고, 돌아오면 다시 켜짐)
 // 조건: 레벨 100 + 그 계열 무기로 잡은 몬스터 20,000 (life.cnt.kw_<cls>, 사냥터 서버 계산 reward가 셈). 처음은 무료, 다른 전직 직업으로 바꾸면 레벨 × 200,000 골드
 // 2026-11-23 사용자: 먼저 다른 업데이트를 올리려고 전직은 잠시 숨김 → JOB_OPEN = false 동안 전직 스킬·전직·해금 모두 꺼짐 (전직관은 '준비 중' 창). 열 때 true로
-export const JOB_OPEN = false;   // 2026-11-23 사용자: 전직 관련은 모두 숨김 (전직의 숲 입구·바로가기·현재 직업 칸·세트 이펙트까지)
+// 2026-11-23 스킨 프리셋 (사용자): 겉모습(얼굴·옷·헤어·헤어 색·모자·눈·의상·무기 스킨·세트 이펙트)을 5칸에 저장해 두고 한 번에 바꿈. 처음엔 모두 잠김, 차례로 골드로 열기
+export const SKIN_PRESET = { max: 3, cost: [1e6, 1e7, 5e7], keys: ['face', 'body', 'eyes', 'hat', 'hair', 'hairC', 'hatHair', 'suit', 'wsk', 'aura'] };
+export const JOB_OPEN = true;   // 2026-11-23 #42에서 진짜 서버에도 공개 (끄면 전직 스킬·전직·해금·전직의 숲 입구 모두 숨김)
 export const JOB_REQ = { lv: 100, kills: 20000, cost: 200000 };
 export const jobCost = lv => Math.floor(lv) * JOB_REQ.cost;   // 레벨에 정비례 (제곱·반올림·가산 없음)
 // 2026-11-23 사용자: 직업마다 처음 한 번은 무료 → 한 번도 가져 본 적 없는 직업으로 바꾸면 0, 가져 본 직업으로 돌아가면 레벨 × 20만
@@ -1315,6 +1318,10 @@ export function jobSkReq(c, job, i) {
 export const jobSkHas = (c, job, i) => !!(((c?.life?.jc?.sk?.[job]) | 0) & (1 << i));
 export const jobSkN = (c, job) => JOB_SK.filter((s, i) => jobSkHas(c, job, i)).length;
 export const jobSkOk = (c, job, i) => !jobSkHas(c, job, i) && jobSkReq(c, job, i).every(r => r.ok);
+// 2026-11-23 와일드헌터 동행 늑대: 마을에서 졸졸 따라다님 (나중의 펫과는 다른 것). life.wolf = 1~5, 기본 1 (검은 대장)
+export const WOLF_PET = { n: 5, names: ['검은 늑대', '붉은 늑대', '노란 늑대', '푸른 늑대', '회색 늑대'] };
+export const wolfPick = c => { const v = c?.life?.wolf | 0; return v >= 1 && v <= WOLF_PET.n ? v : 1; };
+export const wolfPetOf = c => (JOB_OPEN && c?.life?.jc?.job === 'wildhunter' && (c.cls || 'sword') === 'bow' ? wolfPick(c) : 0);
 export const jobOf = c => (JOBS[c?.life?.jc?.job] ? c.life.jc.job : '');
 export const jobKills = (c, cls) => c?.life?.cnt?.['kw_' + cls] || 0;
 // 그 직업으로 전직할 수 있나 (레벨 · 그 계열 무기 처치 수)
@@ -1552,7 +1559,7 @@ export function saverLife(c, sec, kind) {
     if (Math.random() >= Math.min(.99, hit)) continue;
     const f = rollFish(rod, bait, i % 2 === 1), sell = Math.min(FISH_PRICE_MAX, Math.round(f.price * fm)), big = isBigFish(f);
     got.fish++; got.gold += sell;
-    cntAdd(c, 'fish'); cntAdd(c, 'fc_' + f.id); cntAdd(c, 'fishSold');
+    cntAdd(c, 'fish'); cntAdd(c, 'fc_' + f.id); cntAdd(c, 'fishSold'); cntAdd(c, 'fishG', sell);
     if (f.grade === 'legend') { cntAdd(c, 'lf_' + f.id); cntAdd(c, 'legendFish'); }
     if (big) cntAdd(c, 'perfect'); if (f.n === '낡은 장화') cntAdd(c, 'boot');
     const it = { id: f.id, i: f.i, n: f.n, grade: f.grade, len: f.len, price: sell };
@@ -1564,7 +1571,7 @@ export function saverLife(c, sec, kind) {
   for (let i = 0; i < crops; i++) {
     const r = rollCrop(hoe, fert); if (!r) break; const x = CROP_BY[r.id]; if (!x) continue;
     const p = Math.min(FARM.priceMax, Math.round(r.p * cm)); got.crop++; got.gold += p;
-    cntAdd(c, 'cc_' + x.id); cntAdd(c, 'cropSold'); if (!best[x.id] || r.g > best[x.id]) best[x.id] = r.g;
+    cntAdd(c, 'cc_' + x.id); cntAdd(c, 'cropSold'); cntAdd(c, 'cropG', p); if (!best[x.id] || r.g > best[x.id]) best[x.id] = r.g;
     if (x.grade === 'rare') cntAdd(c, 'rareCrop'); if (x.grade === 'legend') cntAdd(c, 'legendCrop'); if (isBigCrop(x.id, r.g)) cntAdd(c, 'bigCrop');
     const it = { id: x.id, g: r.g, p }; if (!out.cp || p > out.cp.p) out.cp = it; if (!out.cw || r.g > out.cw.g) out.cw = it;
     if (x.grade === 'legend' && (!out.lc || p > out.lc.p)) out.lc = it;

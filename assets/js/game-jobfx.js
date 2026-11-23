@@ -570,7 +570,7 @@ export function jfxCurseHit(m) {
 // ───────── 🐺 와일드헌터 (2026-11-23 사용자: 늑대 5마리 — 내 디자인/와일드 헌터 늑대들.png → wildhunter-art.py → wh-wolf1~5) ─────────
 //   늑대 몰이: 늑대 4마리가 사냥터 가장자리에서 가운데로 몬스터를 몰아오고(달려 들어왔다 다시 나가기를 되풀이), 대장 늑대(1번 검은 늑대)는 가운데서 으르렁대며 거리를 유지
 //   늑대 질풍: 늑대 5마리가 돌풍처럼 몬스터 사이를 빠르게 오가며 물어뜯음 (바람 자국 · 잔상)
-const WG = '#cfe8b8', WGD = '#6f8f55';   // 바람 연두 · 진한 풀색
+const WG = '#9be86a', WGD = '#4f8f35', WGL = '#c8ff9a';   // 바람 연두 · 진한 풀색 · 밝은 연두 (2026-11-23 사용자: 하얀 대신 초록 발광)   // 바람 연두 · 진한 풀색
 // 2026-11-23 사용자: 늑대에 외곽선 → 그림마다 한 번, 검은 실루엣을 둘레 16방향으로 밀어 깐 뒤 그림을 얹은 판을 만들어 둠 (게임 캐릭터·몬스터와 같은 굵은 검은 테두리)
 // 자세 pose: 'wolf' 서 있기 · 'atk' 발톱으로 덮치기(그림은 왼쪽으로 덮침) · 'howl' 울부짖기 (2026-11-23 늑대 바리에이션)
 const WOLFC = {}, WOLF_INK = 5;   // 원본(높이 220px) 기준 테두리 두께 (2026-11-23 사용자: 9 → 5, 덜 두껍게)
@@ -592,7 +592,7 @@ const wdust = (x, y, s = 1) => add(GR, { life: .5, d: (g, p) => { g.globalAlpha 
 function windLine(x0, y0, x1, y1, w = 0) {
   const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
   for (let i = 0; i < 3; i++) { const off = (i - 1) * 7, bend = rnd(-14, 14);
-    add(FX, { life: .32, w: w + i * .02, d: (g, p) => { g.globalAlpha = (1 - p) * (i === 1 ? .7 : .4); g.strokeStyle = i === 1 ? '#ffffff' : WG; g.lineWidth = (i === 1 ? 2.4 : 1.6) * (1 - p * .5); g.lineCap = 'round';
+    add(FX, { life: .32, w: w + i * .02, d: (g, p) => { g.globalAlpha = (1 - p) * (i === 1 ? .7 : .4); g.strokeStyle = i === 1 ? WGL : WG; g.lineWidth = (i === 1 ? 2.4 : 1.6) * (1 - p * .5); g.lineCap = 'round';
       const a = Math.max(0, p * 1.4 - .35), b = Math.min(1, p * 1.6); g.beginPath();
       for (let k = 0; k <= 8; k++) { const f = a + (b - a) * k / 8, s = Math.sin(f * Math.PI) * bend; const px = x0 + dx * f + nx * (off + s), py = y0 + dy * f + ny * (off + s); k ? g.lineTo(px, py) : g.moveTo(px, py); } g.stroke(); } }); }
 }
@@ -603,7 +603,7 @@ function clawSlash(x, y, k, dir = 1, s = 1, w = 0) {   // 세 줄 초승달 발�
   const col = WCOL[(k - 1) % 5], R = 30 * s;
   add(FX, { life: .32, w, lit: 1, d: (g, p) => { const sw = Math.min(1, p / .35);
     for (let j = -1; j <= 1; j++) { g.save(); g.translate(x + j * 7 * s * dir, y + j * 5 * s); g.scale(dir, .8); const a0 = -2.3, a1 = a0 + 1.6 * sw;
-      for (const [lw, al, c] of [[9, .25, col], [4.5, .6, col], [1.6, .95, '#ffffff']]) { g.globalAlpha = al * (1 - p); g.strokeStyle = c; g.lineWidth = lw * s * (1 - p * .4); g.lineCap = 'round'; g.beginPath(); g.arc(0, R * .6, R, a0, a1); g.stroke(); }
+      for (const [lw, al, c] of [[9, .25, col], [4.5, .6, col], [1.6, .95, WGL]]) { g.globalAlpha = al * (1 - p); g.strokeStyle = c; g.lineWidth = lw * s * (1 - p * .4); g.lineCap = 'round'; g.beginPath(); g.arc(0, R * .6, R, a0, a1); g.stroke(); }
       g.restore(); } } });
   glow(FX, x, y, col, 46 * s, .25, w);
 }
@@ -677,7 +677,7 @@ export function jfxGustStart(x, y, dur, ride) {   // ride: 내가 1번(검은 �
   GUST.wolves = (ride ? [2, 3, 4, 5] : [1, 2, 3, 4, 5]).map((k, i) => { const a = i / 5 * 6.283; return { k, x: x + Math.cos(a) * 30, y: y + Math.sin(a) * 14, x0: x, y0: y, x1: x + Math.cos(a) * 30, y1: y + Math.sin(a) * 14, d: .2, s: 0, dir: 1 }; });
   for (let i = 0; i < 6; i++) windLine(x - 120 + rnd(-30, 30), y - 20 + rnd(-40, 40), x + 120 + rnd(-30, 30), y - 20 + rnd(-40, 40), i * .04);
   ringL(GR, x, y, WG, 20, 320, .7, 0, 6);
-  for (let i = 0; i < 4; i++) add(FX, { life: .9, w: i * .06, lit: 1, d: (g, p) => { const r = 30 + 60 * p + i * 12; g.globalAlpha = (1 - p) * .6; g.strokeStyle = i % 2 ? '#ffffff' : WG; g.lineWidth = 3 * (1 - p) + 1; g.beginPath(); g.ellipse(x, y - 20 - p * 60 - i * 10, r, r * .32, 0, p * 9 + i, p * 9 + i + 3.6); g.stroke(); } });   // 솟아오르는 회오리
+  for (let i = 0; i < 4; i++) add(FX, { life: .9, w: i * .06, lit: 1, d: (g, p) => { const r = 30 + 60 * p + i * 12; g.globalAlpha = (1 - p) * .6; g.strokeStyle = i % 2 ? WGL : WG; g.lineWidth = 3 * (1 - p) + 1; g.beginPath(); g.ellipse(x, y - 20 - p * 60 - i * 10, r, r * .32, 0, p * 9 + i, p * 9 + i + 3.6); g.stroke(); } });   // 솟아오르는 회오리
   leaves(x, y - 30, 16, 220); howlWave(x, y - 50, WG);
 }
 // 한 번 공격할 때: 목표 몬스터마다 늑대 한 마리가 지금 자리에서 그 몬스터 뒤쪽까지 쏜살같이 지나감 (몬스터를 관통하듯)
@@ -704,6 +704,11 @@ export function jfxGustDraw(g, dt = dtNow) {   // 매 장면 (몬스터 위)
   }
 }
 // 2026-11-23 사용자: 늑대 질풍 중에는 늑대 한 마리(1번 검은 대장)를 타고 빠르게 뛰어다니며 쏨 — (x, y) = 발, 늑대를 먼저 그리고 캐릭터는 그 위에 (game.html)
+// 2026-11-23 와일드헌터 동행 늑대 (마을): 작게, 걸을 때 통통 · 서 있을 땐 숨쉬기
+export function jfxPet(g, k, x, y, h, dir, moving, t) {
+  const bob = moving ? Math.abs(Math.sin(t * 13)) * 2.2 : 0, br = moving ? 0 : Math.sin(t * 2.2) * .025;
+  drawWolf(g, k, x, y, h, dir, 1, moving ? dir * .05 : 0, moving ? .2 : -br, 'wolf', bob);
+}
 export function jfxRide(g, x, y, dir, moving, t, z = 0) {   // z = 점프 높이 (2026-11-23 늑대도 같이 뜀)
   if (z > 0) moving = false;
   const bob = moving ? Math.abs(Math.sin(t * 14)) * 4 : 0;

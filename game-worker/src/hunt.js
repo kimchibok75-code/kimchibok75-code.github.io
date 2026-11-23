@@ -97,6 +97,8 @@ function drink(st, D) {
 // 사냥 시작
 export function startHunt(c, fi, at) {
   c.hunt = { f: fi, start: at, last: at, t: 0, boss: HUNT.bossEvery, kills: 0, exp: 0, gold: 0, pots: 0, drops: 0, sold: 0, bosses: 0, best: [] };
+  // 2026-11-23 나갔다 다시 들어와도 스킬 쿨타임 이어짐: 나갈 때 적어 둔 life.hcd = {at, cd} 에서 흐른 시간만큼 뺌
+  const H = c.life?.hcd; if (H?.cd && H.at) { const gone = (at - H.at) / 1000, cd = {}; for (const [k, v] of Object.entries(H.cd)) if (v - gone > 0) cd[k] = +(v - gone).toFixed(2); if (Object.keys(cd).length) c.hunt.cd = cd; }
 }
 
 // 마지막 정산 뒤 흐른 시간만큼 계산. 결과(이번에 늘어난 것)를 돌려줌
@@ -156,12 +158,13 @@ export function settle(c, at, onGap = HUNT.onlineGap, pu) {   // onGap: 100%로 
     if (t.n < HUNT_TIX.max) { g.n = t.n + 1; g.day = t.day; delete g.used; out.tix = 1; cntAdd(c, 'huntTix'); }
   }
   cntAdd(c, 'kills', out.kills); if (out.bosses.length) cntAdd(c, 'boss', out.bosses.length);
+  if (out.gold > 0) cntAdd(c, 'huntG', out.gold); if (onT > 0) cntAdd(c, 'huntSec', Math.round(onT));   // 2026-11-23 세부 기록
   if (offline >= 60 && !out.died) out.life = offlineLife(c, offEff * (1 - HUNT.offlineHunt));
   if (out.died) {
     cntAdd(c, 'died');
     const lost = Math.floor(h.gold * HUNT.deathLoss);
     c.gold = Math.max(0, c.gold - lost); out.lost = lost; out.summary = summary(h, at);
-    c.hunt = null; c.hp = Math.round(derive(c).maxHp * .3); c.hpAt = at;
+    keepCd(c, at); c.hunt = null; c.hp = Math.round(derive(c).maxHp * .3); c.hpAt = at;
   }
   return out;
 }
@@ -179,3 +182,6 @@ function reward(c, h, out, f, mon, D, boss, xm = 1) {
 export function summary(h, at) {
   return { f: h.f, sec: Math.round((at - h.start) / 1000), kills: h.kills, exp: h.exp, gold: h.gold, pots: h.pots, drops: h.drops, sold: h.sold, bosses: h.bosses, best: h.best };
 }
+
+// 사냥터를 떠날 때 부름: 남은 스킬 쿨타임 기억 (2026-11-23)
+export function keepCd(c, at) { const cd = c.hunt?.cd; if (c.life) c.life.hcd = cd && Object.keys(cd).length ? { at, cd } : undefined; }

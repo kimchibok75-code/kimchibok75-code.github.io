@@ -226,9 +226,11 @@ h3.sub { margin: 14px 0 6px; font-size: calc(15px * var(--fs)); }
 .jc-emb.big { width: 52px; height: 52px; border-radius: 14px; font-size: 28px; } .jc-emb.big img { width: 47px; height: 47px; }
 .jc-emb img { object-fit: contain; filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.55)); } .jc-emb.q { background: #8a8f99; font-weight: 900; } .jc-card.locked { opacity: .75; }   /* 2026-11-23 직업 문양 그림 · 잠긴 직업 ? */
 .jc-card { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; border: 2px solid transparent; } .jc-card.on { border-color: var(--jc); background: color-mix(in srgb, var(--jc) 8%, var(--paper, #fff)); }
-.jc-card h4 { margin: 0 0 3px; } .jc-card p { margin: 0 0 6px; font-size: calc(13px * var(--fs)); line-height: 1.5; } .jc-tag { padding: 1px 6px; border-radius: 6px; background: var(--jc); color: #fff; font-size: 11px; text-shadow: 0 1px 2px rgba(0,0,0,.55); } .jc-tag.soon { background: #6b7280; }
+.jc-card h4 { margin: 0 0 3px; justify-content: flex-start; } .bs-card.jc-card h4 small.jc-tag { margin: 0 0 0 2px; color: #fff; font-weight: 800; font-size: calc(11.5px * var(--fs)); padding: 2px 8px; }   /* 2026-11-23 사용자: '지금 직업'은 직업 이름 바로 오른쪽에 흰 글씨로 */ .jc-card p { margin: 0 0 6px; font-size: calc(13px * var(--fs)); line-height: 1.5; } .jc-tag { padding: 1px 6px; border-radius: 6px; background: var(--jc); color: #fff; font-size: 11px; text-shadow: 0 1px 2px rgba(0,0,0,.55); } .jc-tag.soon { background: #6b7280; }
 img.ico[alt^="🐾"], img.ico[alt^="🐺"] { object-fit: contain; }   /* 2026-11-23 와일드헌터 스킬 아이콘 = 늑대 그림 (세로로 김) */
 img.ico[alt^="⚜"], img.ico[alt^="🔆"], img.ico[alt^="🖐"], img.ico[alt^="⛓"], img.ico[alt^="🐾"], img.ico[alt^="🐺"] { transform: scale(1.45); transform-origin: center; }   /* 2026-11-23 사용자: 성역 전개 · 심판의 빛 아이콘(사용자 그림)을 더 크게 */
+:is(.ski, .jc-ski, .hb-sk .sk, .ski2) img.ico:is([alt^="⚜"], [alt^="🔆"], [alt^="🖐"], [alt^="⛓"], [alt^="🐾"], [alt^="🐺"]) { transform: scale(1.2); }   /* 2026-11-23 사용자: 스킬 칸 안에서는 칸 밖으로 안 나오게 (칸 안쪽 크기에 맞춤) */
+:is(.ski, .jc-ski) { overflow: hidden; }
 .jc-note { font-size: calc(12.5px * var(--fs)); margin: 6px 2px 0; line-height: 1.5; } .jc-cost { margin: 2px 2px 4px; }
 /* 2026-11-23 사용자: 와일드헌터 스킬 칸은 녹색, 팔라딘은 노란색 */
 #skillList .jsk.jsk-wildhunter { background: linear-gradient(135deg, #4f9a32, #2a5e1f); border-color: #1f4716; }
@@ -860,6 +862,15 @@ body.hunting .side { display: none; }
 .presets { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) 34px; gap: 4px; margin-bottom: 6px; }
 .presets button { border: 1.5px solid var(--line); background: #fff; border-radius: 9px; padding: 6px 2px; font-size: calc(12px * min(var(--fs), 1.08)); font-weight: 700; line-height: 1.2; word-break: keep-all; overflow-wrap: anywhere; cursor: pointer; }
 .presets button[aria-pressed="true"] { border-color: var(--ink); background: #fff7d6; }
+.presets.skp { grid-template-columns: repeat(3, minmax(0, 1fr)) 34px 34px; margin-bottom: 10px; }   /* 2026-11-23 스킨 프리셋: 3칸 + 💾 저장 + ✏️ 이름 */
+.presets.skp button { display: grid; place-items: center; gap: 1px; min-height: 40px; overflow: hidden; } .presets.skp button small { font-size: 10px; font-weight: 700; color: var(--ink-soft); white-space: nowrap; }
+.presets.skp button.lock { background: #f1f1ee; color: #8a8f99; border-style: dashed; } .presets.skp button.lock.next { border-color: #c99a2e; color: #7a5a0e; background: #fff8e1; }
+.wolfgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin: 8px 0; } .wolfpk { display: grid; justify-items: center; gap: 2px; padding: 8px 6px; border: 2px solid var(--line, #0002); border-radius: 12px; background: #fff; cursor: pointer; font: inherit; } .wolfpk img { width: 92px; height: 70px; object-fit: contain; } .wolfpk.on { border-color: #3fae5a; background: #eefbf0; } .wolfpk small { color: #2f8a46; font-weight: 800; }
+.wolfrow { cursor: pointer; } .wolfski img { width: 100%; height: 100%; object-fit: contain; }
+.skp-pick .btn { display: grid; gap: 2px; text-align: left; } .skp-pick small { font-weight: 600; opacity: .75; }
+.presets.skp button.empty { color: #8a8f99; } .presets.skp button[disabled] { opacity: .5; }
+.skfxsum { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .skfxsum .btn { flex: none; padding: 4px 10px; min-height: 30px; font-size: calc(12.5px * var(--fs)); }   /* 2026-11-23 스킨 보유 효과: 한 줄 + 자세히 보기 */
+.skfx-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; } .skfx-list li { display: flex; justify-content: space-between; gap: 8px; padding: 7px 10px; border-radius: 10px; background: #eef7ee; font-size: calc(13px * var(--fs)); } .skfx-list li b { color: #2a7f3e; white-space: nowrap; }
 .anvil .gi { width: 64px; height: 64px; }
 .ilist .nm { font-weight: 700; overflow-wrap: anywhere; }
 .ilist small { display: block; color: var(--ink-soft); font-size: calc(12px * var(--fs)); font-weight: 400; }
@@ -1132,6 +1143,7 @@ body.raiding .huntbox, body.raiding .placebar, body.raiding .roombtn { display: 
 .potset select, .hb-row select { border: 1px solid var(--line); border-radius: 8px; padding: 3px 4px; background: #fff; font-size: calc(13px * var(--fs)); }
 .field-card { text-align: left; display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 10px; align-items: center; }
 .field-card small { font-weight: 500; color: var(--ink-soft); }
+.field-card.recent small { color: inherit; opacity: .85; } .field-card.recent .rc-l { font-weight: 800; opacity: 1; } .rc-hr { border: 0; border-top: 1px dashed var(--line, #0002); margin: 2px 0; width: 100%; }
 .tagok { font-size: calc(12px * var(--fs)); font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--paper-2); white-space: nowrap; }
 .xpcut { display: block; margin-top: 2px; font-size: calc(11.5px * var(--fs)); color: var(--ink-soft); } .xpcut.on { color: #b8371f; font-weight: 800; }
 .tagok.good { background: #dff3e2; color: #2e7a3a; } .tagok.bad { background: #fde3dd; color: #b8371f; }
@@ -1627,6 +1639,7 @@ a.iconbtn { color: inherit; text-decoration: none; }
         <p class="muted">스킬은 <b>가챠센터 → 스킬 뽑기</b>에서 얻어요. 사냥터에서 쿨타임이 차면 <b>자동으로</b> 써요 (마나 없음). 같은 스킬을 또 뽑으면 장 수가 쌓여 레벨이 올라요. 사냥에서는 지금 클래스의 스킬만 써요.</p>
       </div>
       <div class="pane" data-pane="skin" hidden>
+        <div class="presets skp" id="skpBar" role="group" aria-label="스킨 프리셋"></div>
         <div class="arrows">
           <div class="arow" id="faceSw2"></div>
           <div class="arow" id="bodySw2"></div>
@@ -1755,8 +1768,8 @@ import { RDIVE, HALL_FUND, wishCost, OPT_G, optRange, critHit, critOver, CRIT_MA
   dayKey, dailyTasks, dailyProg, DAILY_N, STAMP_GOAL, dailyGold, weekBox, eventNow, nextEvent, EVENTS, LIVE_FX, liveGift, VILLAGE, worldFx, NPC_MAX, npcBlk, npcLeft, npcList, npcProg, npcActive, npcGold, npcExp, npcRew, potPick, OFFLINE_LIFE } from './assets/js/game-rules.js?v=__BUILD__';
 import { sfx, bgm, SND, sndSave, sndUnlock, sndMix } from './assets/js/game-sound.js?v=__BUILD__';
 import { vfxCast, vfxHit, vfxDraw, vfxClear, vfxEnv, vfxLevel, vfxTint, vfxOn, lite, fairyStart, fairyFollow, fairyShot } from './assets/js/game-vfx.js?v=__BUILD__';   // 2026-11-21 스킬 이펙트
-import { JOB_KING, kwNeedAsk, JOB_OPEN, JOBS, JOB_REQ, JOB_SK, JOB_SKD, jobSkEff, jobSkDef, JOB_AW, jobCost, jobPickCost, jobHad, jobOf, jobKills, jobSkN, jobSkHas, jobSkReq, jobSkOk, jobReady, gdgDerive } from './assets/js/game-rules.js?v=__BUILD__';   // 2026-11-23 전직 · 황금 던전 버프 빼기
-import { SUMMON_SLOTS, JOB_COL, jfxLoad, jfxArt, jfxEmb, jfxLevel, jfxOn, jfxAggro, jfxStormCast, jfxStormHit, jfxAwake, jfxAura, jfxPull, jfxDrawGround, jfxDraw, jfxClear, jfxSanctCast, jfxSanct, jfxSanctEnd, jfxDrag, jfxJudgeCast, jfxJudgeHit, jfxLightSlash, SANCT_R, jfxGraspCast, jfxGrasp, jfxGraspEnd, jfxCurseCast, jfxCurse, jfxCurseHit, jfxHerdCast, jfxHerd, jfxHerdEnd, jfxGustStart, jfxGustTick, jfxGustDraw, jfxWildHit, jfxRide, RIDE_UP } from './assets/js/game-jobfx.js?v=__BUILD__';   // 2026-11-23 전직 스킬 연출 · 소환수 이미지 슬롯
+import { wishCd, WOLF_PET, wolfPick, wolfPetOf, SKIN_PRESET, JOB_KING, kwNeedAsk, JOB_OPEN, JOBS, JOB_REQ, JOB_SK, JOB_SKD, jobSkEff, jobSkDef, JOB_AW, jobCost, jobPickCost, jobHad, jobOf, jobKills, jobSkN, jobSkHas, jobSkReq, jobSkOk, jobReady, gdgDerive } from './assets/js/game-rules.js?v=__BUILD__';   // 2026-11-23 전직 · 황금 던전 버프 빼기
+import { jfxPet, SUMMON_SLOTS, JOB_COL, jfxLoad, jfxArt, jfxEmb, jfxLevel, jfxOn, jfxAggro, jfxStormCast, jfxStormHit, jfxAwake, jfxAura, jfxPull, jfxDrawGround, jfxDraw, jfxClear, jfxSanctCast, jfxSanct, jfxSanctEnd, jfxDrag, jfxJudgeCast, jfxJudgeHit, jfxLightSlash, SANCT_R, jfxGraspCast, jfxGrasp, jfxGraspEnd, jfxCurseCast, jfxCurse, jfxCurseHit, jfxHerdCast, jfxHerd, jfxHerdEnd, jfxGustStart, jfxGustTick, jfxGustDraw, jfxWildHit, jfxRide, RIDE_UP } from './assets/js/game-jobfx.js?v=__BUILD__';   // 2026-11-23 전직 스킬 연출 · 소환수 이미지 슬롯
 import { iconize, preloadIcons, fillTextIco, measureTextIco, drawIco, emojiKey, ico, icoImgFlat, setIconOverride } from './assets/js/game-icons.js?v=__BUILD__';
 import { G, PATH, WATER, STONE, SOIL, DOCK, SAND, GRAVEL, FOREST, tileAt, isSolid, noise2, inCore, BUILDINGS as MAP_BUILDINGS, SPOTS, PORTAL, BACK, FISH_AT, PLOTS, BENCHES, NODES, DECO,
   HOUSE_W, HOUSE_H, DPORTAL, ROOM_W, ROOM_H, ROOM_DOOR, soft, PLAZA_C, PLAZA_R, nearWater, waterIn, shoreNear, seaAt, coastY, SEA_AT, fishShadows, FSHADOW } from './assets/js/game-map.js?v=__BUILD__';
@@ -2380,7 +2393,8 @@ const LOWMEM = (() => { let n = 0; try { n = +localStorage.getItem('cbt-lowmem')
 //   해상도(dpr) · 1초에 그리는 횟수(fps, 0 = 제한 없음) · 이펙트 알갱이 비율(fx) · 그리는 다른 사람 수(ppl) · 꾸밈(물결·연기·분위기·남의 세트 이펙트) · 창 그림자
 const GFX_LV = (() => { try { const v = localStorage.getItem('cbt-gfx'); return v === 'mid' || v === 'low' ? v : 'high'; } catch { return 'high'; } })();
 // 2026-11-23 그래픽 상세 설정 (사용자): 화면 흔들림 · 스킬 이펙트 켜기/끄기, UI 투명도. 이 기기에만 저장 (localStorage cbt-gopt), 새로 고침 없이 바로 적용
-const GOPT = (() => { const d = { shake: true, fx: true, ui: 100 }; try { const o = JSON.parse(localStorage.getItem('cbt-gopt') || '{}'); return { shake: o.shake !== false, fx: o.fx !== false, ui: Math.max(30, Math.min(100, +o.ui || 100)) }; } catch { return d; } })();
+const GOPT = (() => { const d = { shake: true, fx: true, ui: 100, dmg: 100 }; try { const o = JSON.parse(localStorage.getItem('cbt-gopt') || '{}'); return { shake: o.shake !== false, fx: o.fx !== false, ui: Math.max(30, Math.min(100, +o.ui || 100)), dmg: Math.max(15, Math.min(100, +o.dmg || 100)) }; } catch { return d; } })();
+const DMA = () => GOPT.dmg / 100;   // 2026-11-23 데미지 숫자 진하기 (사냥터·레이드·빙고·던전의 떠오르는 숫자)
 function goptSave() { try { localStorage.setItem('cbt-gopt', JSON.stringify(GOPT)); } catch {} }
 function goptUi() { document.documentElement.style.setProperty('--uia', String(GOPT.ui / 100)); }
 const SHK = v => GOPT.shake ? v : 0;   // 흔들림을 끄면 0
@@ -2405,7 +2419,7 @@ const ART = {};
 const MON_MO = { flizard: { atk: [.499, 0], dead: [.502, 0] }, lslime: { atk: [.568, 0], dead: [.508, 0] }, vscorp: { atk: [.495, 0], dead: [.537, 0] }, lgiant: { atk: [.515, -1], dead: [.486, 0] },
   swolf: { atk: [.501, 0], dead: [.51, 0] }, fspider: { atk: [.499, 0], dead: [.509, 0] }, ispirit: { atk: [.497, 0], dead: [.47, 0] }, troll: { atk: [.562, 0], dead: [.513, 0] } };   // 2026-11-22 설원 (발 자리 = 눈 가운데가 기본 그림과 같은 곳)
 const MON_IMG = ['ggoblin', 'gspider', 'ggolem', 'mimic', 'rat', 'hen', 'boar', 'wolf', 'shroom', 'vine', 'eagle', 'turtle', 'golem', 'drone', 'guard', 'fixbot', 'kingboar', 'bear', 'lord', 'boss', 'bat', 'spider', 'ogolem', 'mole', 'snake', 'croc', 'slime', 'cobra', 'flizard', 'lslime', 'vscorp', 'lgiant', 'swolf', 'fspider', 'ispirit', 'troll'];   // 2026-11-20 사용자 몬스터 그림 (mon-art.py), 2026-11-22 화산·설원
-const ART_N = ['sign', 'd-head', 'og-head', 'lk-head', 'fx-lich', ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'lc-' + n), ...FIELDS.map(f => 'hbg-' + f.id), ...MON_IMG.map(k => 'mon-' + k), ...Object.keys(MON_MO).flatMap(k => ['atk', 'dead'].map(m => `mon-${k}-${m}`)), 'fx-dragon', 'fx-ogre', 'fx-fishking', 'fx-farmking', 'fx-magic', 'fx-huntking', 'fx-cyber', 'fx-bingom', 'fx-maid', 'fx-paladin', 'b-farmrank', 'b-suggest', 'b-beginner', 'b-tips', 'b-dex', 'bench', 'soon-sign', 'b-tower', 'b-kfr', 'dportal', 'dportal-hole', 'b-gacha', 'b-cafe', 'b-skin', 'b-hall', 'b-smith', 'b-fishshop', 'b-fishrank', 'b-lumber', 'b-quarry', 'b-farmshed', 'farm', 'fountain', 'fountain-water', ...[1, 2, 3, 4, 5, 6, 7, 8].map(i => 'hair-' + i),
+const ART_N = ['sign', 'd-head', 'og-head', 'lk-head', 'fx-lich', ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'lc-' + n), ...FIELDS.map(f => 'hbg-' + f.id), ...MON_IMG.map(k => 'mon-' + k), ...Object.keys(MON_MO).flatMap(k => ['atk', 'dead'].map(m => `mon-${k}-${m}`)), 'fx-dragon', 'fx-ogre', 'fx-fishking', 'fx-farmking', 'fx-magic', 'fx-huntking', 'fx-cyber', 'fx-bingom', 'fx-maid', 'fx-paladin', 'b-farmrank', 'b-suggest', 'b-beginner', 'b-tips', 'b-aquarium', 'aq-front', 'aq-water', 'aq-surf', 'b-dex', 'bench', 'soon-sign', 'b-tower', 'b-kfr', 'dportal', 'dportal-hole', 'b-gacha', 'b-cafe', 'b-skin', 'b-hall', 'b-smith', 'b-fishshop', 'b-fishrank', 'b-lumber', 'b-quarry', 'b-farmshed', 'farm', 'fountain', 'fountain-water', ...[1, 2, 3, 4, 5, 6, 7, 8].map(i => 'hair-' + i),
   ...[1, 2, 3, 4, 5].map(i => 'tree-' + i), ...[1, 2, 3, 4, 5, 6, 7, 8].flatMap(i => ['house-' + i, 'house-' + i + '-roof']),
   'rd-hat', 'rd-suit', 'rd-sword', 'rd-bow', 'rd-staff', 'portal', 'portal-hole',
   ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'og-' + n), ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].flatMap(n => ['mg-' + n, 'fk-' + n, 'mk-' + n, 'wk-' + n, 'fa-' + n, 'cy-' + n, 'hk-' + n, 'bm-' + n, 'md-' + n]), ...['berserker', 'paladin', 'ranger', 'wildhunter', 'summoner', 'warlock'].map(j => 'emb-' + j), 'pal-sword', 'pal-circle', 'pal-circle2', 'wl-circle', 'wl-hand', 'wl-seal', 'wl-magic', ...[1, 2, 3, 4, 5].flatMap(i => ['wh-wolf' + i, 'wh-atk' + i, 'wh-howl' + i]), 'wh-threat', 'wh-zone', ...['hat', 'suit', 'eyes', 'sword'].map(n => 'pl-' + n), ...['hat', 'suit', 'eyes', 'staff'].map(n => 'wls-' + n), 'fx-warlock', 'fx-wildhunter', ...['hat', 'suit', 'eyes', 'bow'].map(n => 'whs-' + n), ...[['jw', 'sword'], ['ja', 'bow'], ['jm', 'staff']].flatMap(([p, w]) => ['hat', 'suit', 'eyes', w].map(n => p + '-' + n)), 'b-hrest', 'b-huntrank', 'b-woodrank', 'b-minerank', 'fx-lumberking', 'b-jobc', 'b-event', 'b-dungeon', 'dungeon-hole', 'bingocoin', ...['sword', 'bow', 'staff'].flatMap(w => [7, 8, 9].map(n => `w-${w}-${n}`)), ...['hat', 'armor', 'shoeL', 'shoeR'].flatMap(w => [7, 8, 9].map(n => `a-${w}-${n}`))];
@@ -2693,7 +2707,7 @@ function stepChar(ch, dt) {
 // ───────── 다른 유저 (실시간: 서버의 마을 방에서 받아 옴) ─────────
 let people = [];
 function mkPerson(d) {
-  return { id: d.id, name: d.n, adm: d.adm, lv: d.lv, title: d.title, badge: d.badge || "", tagc: d.tagc || '', aura: d.aura ?? null, intro: d.intro, face: d.face, body: d.body, eyes: d.eyes, hat: d.hat, hair: d.hair, hairC: d.hairC, hatHair: d.hatHair !== false, suit: d.suit || '', wsk: d.wsk || {}, equip: d.equip || {}, cls: d.cls || 'sword', enh: d.enh || {},
+  return { id: d.id, name: d.n, adm: d.adm, lv: d.lv, title: d.title, badge: d.badge || "", tagc: d.tagc || '', aura: d.aura ?? null, wolf: d.wolf | 0, intro: d.intro, face: d.face, body: d.body, eyes: d.eyes, hat: d.hat, hair: d.hair, hairC: d.hairC, hatHair: d.hatHair !== false, suit: d.suit || '', wsk: d.wsk || {}, equip: d.equip || {}, cls: d.cls || 'sword', enh: d.enh || {},
     x: d.tx ?? d.x, y: d.ty ?? d.y, path: [], seed: (d.id % 17) * .37, speed: 195, hunt: !!d.hunt, au: !!d.au, dance: d.dn ? performance.now() - (d.id % 7) * 300 : 0, dk: d.dn === 2 ? 'break' : '', room: d.room || 0, sit: -1, bubble: null, emote: null };
 }
 const personOf = id => people.find(p => p.id === id);
@@ -2712,11 +2726,11 @@ function danceToggle(kind = 'dance') {
   if (me.dance && me.dk === dk) return danceStop();   // 같은 춤을 다시 누르면 멈춤, 다른 춤이면 바꿈
   if (HT || RD) return toast('춤은 마을에서만 출 수 있어요');
   if (me.moving || me.jz > 0 || me.sit >= 0 || me.fz || GA) return toast('멈춰 선 다음에 춤출 수 있어요');
-  me.dance = performance.now(); me.dk = dk; me.emote = { e: dk ? '🤸' : '💃', until: performance.now() + 1600 }; sfx('pop'); netSend({ t: 'dance', on: dk ? 2 : 1 });
+  me.dance = performance.now(); me.dk = dk; me.emote = { e: dk ? '🤸' : '💃', until: performance.now() + 1600 }; sfx('pop'); netSend({ t: 'dance', on: dk ? 2 : 1 }); stAdd('dance');
 }
 function danceStop() { if (!me.dance) return; me.dance = 0; netSend({ t: 'dance', on: 0 }); }
 const danceTick = () => { if (me.dance && (me.moving || me.jz > 0 || me.sit >= 0 || me.fz || GA || HT || RD || me.swing > 0)) danceStop(); };
-function emote(ch, e) { if (ch === me) { netSend({ t: 'emo', e }); sfx('pop'); } ch.emote = { e, until: performance.now() + 2200 }; const eyes = { '❤️': 'happy', '😂': 'happy', '🎉': 'happy', '💤': 'sleep', '❓': 'wow', '👋': 'happy' }[e]; if (eyes) { ch.emoEyes = eyes; clearTimeout(ch.eyeT); ch.eyeT = setTimeout(() => (ch.emoEyes = null), 2200); } }
+function emote(ch, e) { if (ch === me) { netSend({ t: 'emo', e }); sfx('pop'); stAdd('emote'); } ch.emote = { e, until: performance.now() + 2200 }; const eyes = { '❤️': 'happy', '😂': 'happy', '🎉': 'happy', '💤': 'sleep', '❓': 'wow', '👋': 'happy' }[e]; if (eyes) { ch.emoEyes = eyes; clearTimeout(ch.eyeT); ch.eyeT = setTimeout(() => (ch.emoEyes = null), 2200); } }
 
 // ───────── 화면 그리기 ─────────
 const cv = $('#map'), ctx = cv.getContext('2d');
@@ -2930,11 +2944,86 @@ function drawDungeonSwirl(b, now) {
   for (let i = 0; i < 8; i++) { const u = (tt * .3 + i / 8) % 1, px = gx + Math.sin(i * 2.3 + tt * 1.1) * Wd * .45, py = Y + Hd * (1 - u * 1.25); ctx.fillStyle = `rgba(225,190,255,${(1 - u) * .85})`; ctx.beginPath(); ctx.arc(px, py, 1.2 + (1 - u) * 1.2, 0, 7); ctx.fill(); }
   ctx.restore();
 }
+// ───────── 🐠 대형 수조 (2026-11-23 사용자): 낚시점 뒤. 제일 큰 물고기 1~3위가 유유히 헤엄침 · 물 표면 찰랑 · 모두에게 보임 ─────────
+// 층: 뒤 그림(b-aquarium, 건물처럼 테두리) → 물고기(aq-water 모양으로 오림, 물빛 살짝) → 앞 그림(aq-front: 돌·수초·모래·유리 윗테) → 유리 반사 → 물 표면 물결(aq-surf 모양)
+// 그림 층은 scripts/img-export/aquarium-art.py가 만듦. AQ.swim = 헤엄칠 수 있는 칸(그림 비율), 끝에 찍힌 값
+const AQ = { swim: [.0894, .3165, .9106, .7181], surf: [.0752, .0997, .9235, .2859], top: null, at: 0, busy: 0, fish: [], cv: null, cv2: null };
+async function aqLoad() {
+  if (AQ.busy || Date.now() - AQ.at < 60e3) return; AQ.busy = 1;
+  try { const r = F.rank && !F.rank.error && Date.now() - (F.rankAt || 0) < 30e3 ? F.rank : await api('/api/fish/rank'); AQ.top = (r.len || []).map(x => ({ ...x.len, id: fishDef(x.len)?.id, nick: x.nick })).filter(f => f.id && FISH_BY[f.id]?.img).slice(0, 3); } catch {}
+  AQ.at = Date.now(); AQ.busy = 0;
+}
+function aqFish(i, f) {   // 물고기 한 마리 상태 (자리는 헤엄칠 칸 안의 0~1 비율)
+  const o = AQ.fish[i]; if (o && o.id === f.id) return o;
+  const R = Math.random;
+  return (AQ.fish[i] = { id: f.id, x: .2 + R() * .6, y: .25 + R() * .5, tx: R(), ty: R(), sp: .035 + R() * .02, dir: R() < .5 ? -1 : 1, fl: 1, ph: R() * 9, wait: 0 });
+}
+function drawAquarium(b, now) {
+  const im = ART['b-aquarium'], fr = ART['aq-front'], wm = ART['aq-water'], sm = ART['aq-surf']; if (!im || !fr || !wm) return;
+  aqLoad();
+  const r = bImgRect(b, im), t = now / 1000, k = Math.min(3, Math.max(1.5, S.zoom * DPR)), cw = Math.ceil(r.w * k), ch = Math.ceil(r.h * k);
+  const C = AQ.cv ||= document.createElement('canvas'); if (C.width !== cw || C.height !== ch) { C.width = cw; C.height = ch; }
+  const g = C.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cw, ch); g.setTransform(k, 0, 0, k, 0, 0);
+  const [sx0, sy0, sx1, sy1] = AQ.swim, bx = sx0 * r.w, by = sy0 * r.h, bw = (sx1 - sx0) * r.w, bh = (sy1 - sy0) * r.h;
+  const dt = Math.min(.1, (now - (AQ.last || now)) / 1000); AQ.last = now;
+  // 물 속 빛줄기 (물고기 뒤)
+  g.save(); g.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 4; i++) { const x = bx + bw * ((i + .5) / 4 + Math.sin(t * .25 + i * 1.7) * .05), w = bw * .07; const gr = g.createLinearGradient(0, by, 0, by + bh); gr.addColorStop(0, 'rgba(200,240,255,.16)'); gr.addColorStop(1, 'rgba(200,240,255,0)'); g.fillStyle = gr; g.beginPath(); g.moveTo(x - w * .5, by); g.lineTo(x + w * .5, by); g.lineTo(x + w * 1.6, by + bh); g.lineTo(x - w * .4, by + bh); g.fill(); }
+  g.restore();
+  // 물고기: 1위가 제일 크게. 천천히 목표 지점으로 가다가 가끔 멈춰 둥실
+  const top = AQ.top || [], SZ = [.3, .25, .21], labs = [];
+  top.forEach((f, i) => {
+    const o = aqFish(i, f), img = fishImgC(f.id); if (!img) return;
+    if (o.wait > 0) o.wait -= dt;
+    else { const dx = o.tx - o.x, dy = o.ty - o.y, d = Math.hypot(dx, dy * 2.2);
+      if (d < .03) { o.tx = .08 + Math.random() * .84; o.ty = .12 + Math.random() * .66; if (Math.random() < .35) o.wait = 1 + Math.random() * 2.5; }
+      else { const v = o.sp * Math.min(1, d * 4 + .25); o.x += dx / d * v * dt; o.y += dy / d * v * dt * .7; const want = dx < 0 ? -1 : 1; if (want !== o.dir && Math.abs(dx) > .02) o.dir = want; } }
+    o.fl = o.dir;   // 방향은 바로 바꿈 (2026-11-23 사용자, 그림은 왼쪽을 봄)
+    const fw = bw * SZ[i], fh = fw * img.naturalHeight / img.naturalWidth, x = bx + o.x * bw, y = by + o.y * bh + Math.sin(t * 1.3 + o.ph) * 1.5, sw = Math.sin(t * (o.wait > 0 ? 3 : 7) + o.ph) * .04;
+    labs.push([r.x + x, r.y + y + fh / 2 + 5, `${['🥇', '🥈', '🥉'][i]} ${f.nick || ''}`, `${FISH_BY[f.id]?.n || f.n || ''}${f.len ? ` ${f.len}cm` : ''}`]);   // 잡은 사람 · 물고기
+    g.save(); g.translate(x, y); g.scale(-o.fl || .01, 1 + sw); g.rotate(sw * .6); inkImage(g, img, -fw / 2, -fh / 2, fw, fh, 2.2); g.restore();   /* 2026-11-23 사용자: 다른 물고기 그림처럼 검은 테두리 */
+  });
+  // 물방울 (바닥에서 올라옴)
+  g.fillStyle = 'rgba(235,250,255,.75)';
+  for (let i = 0; i < 7; i++) { const u = (t * (.12 + i * .013) + i * .37) % 1, x = bx + bw * ((i * .143 + .07) % 1) + Math.sin(u * 9 + i) * 3, y = by + bh * (1 - u); g.globalAlpha = Math.min(1, (1 - u) * 2) * .7; g.beginPath(); g.arc(x, y, 1 + (1 - u) * 1.3, 0, 7); g.fill(); }
+  g.globalAlpha = 1;
+  // 물빛 (물고기가 물속에 있는 느낌) → 물 모양으로 오림
+  g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(40,150,220,.16)'; g.fillRect(0, 0, r.w, r.h);
+  g.globalCompositeOperation = 'destination-in'; g.drawImage(wm, 0, 0, r.w, r.h); g.globalCompositeOperation = 'source-over';
+  ctx.drawImage(C, r.x, r.y, r.w, r.h);
+  // (2026-11-23 사용자: 물고기는 바닥 돌·모래보다 위로 → 앞층 aq-front는 안 덮음)
+  // 유리 반사 (앞 유리가 있다는 느낌) + 물 표면 찰랑
+  const C2 = AQ.cv2 ||= document.createElement('canvas'); if (C2.width !== cw || C2.height !== ch) { C2.width = cw; C2.height = ch; }
+  const q = C2.getContext('2d'); q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, cw, ch); q.setTransform(k, 0, 0, k, 0, 0);
+  q.fillStyle = 'rgba(255,255,255,.13)'; for (const [u, w] of [[.18, .05], [.25, .018], [.68, .04]]) { const x = bx + bw * u; q.beginPath(); q.moveTo(x, by); q.lineTo(x + bw * w, by); q.lineTo(x + bw * w - bh * .5, by + bh); q.lineTo(x - bh * .5, by + bh); q.fill(); }
+  q.globalCompositeOperation = 'destination-in'; q.drawImage(wm, 0, 0, r.w, r.h); q.globalCompositeOperation = 'source-over';
+  if (sm) {   // 위에서 본 물 표면: 흘러가는 물결 줄 · 반짝임 (표면 모양으로 오림)
+    const S2 = AQ.cv3 ||= document.createElement('canvas'); if (S2.width !== cw || S2.height !== ch) { S2.width = cw; S2.height = ch; }
+    const s2 = S2.getContext('2d'); s2.setTransform(1, 0, 0, 1, 0, 0); s2.clearRect(0, 0, cw, ch); s2.setTransform(k, 0, 0, k, 0, 0);
+    const [fx0, fy0, fx1, fy1] = AQ.surf, X0 = fx0 * r.w, Y0 = fy0 * r.h, Wd = (fx1 - fx0) * r.w, Hd = (fy1 - fy0) * r.h;
+    s2.lineCap = 'round';
+    for (let j = 0; j < 6; j++) { const yy = Y0 + Hd * (j + .5) / 6, ph = t * (.9 + j * .13) + j * 1.9; s2.strokeStyle = `rgba(255,255,255,${.22 + .12 * Math.sin(t * 1.7 + j)})`; s2.lineWidth = 1.6; s2.beginPath();
+      for (let x = 0; x <= Wd; x += 4) { const y = yy + Math.sin(x / Wd * 12 + ph) * Hd * .05 + Math.sin(x / Wd * 31 - ph * 1.6) * Hd * .02; if (x === 0) s2.moveTo(X0 + x, y); else s2.lineTo(X0 + x, y); } s2.stroke(); }
+    for (let i = 0; i < 12; i++) { const a = Math.sin(t * 2.3 + i * 2.1); if (a < .55) continue; s2.globalAlpha = (a - .55) * 2; s2.fillStyle = '#fff'; s2.beginPath(); s2.arc(X0 + Wd * ((i * .379 + t * .02) % 1), Y0 + Hd * ((i * .617) % 1), 1.6, 0, 7); s2.fill(); }
+    s2.globalAlpha = 1; s2.globalCompositeOperation = 'destination-in'; s2.drawImage(sm, 0, 0, r.w, r.h);
+    q.drawImage(S2, 0, 0, cw, ch, 0, 0, r.w, r.h);
+  }
+  ctx.drawImage(C2, r.x, r.y, r.w, r.h);
+  // 물고기 이름 (살짝): 작은 글씨 · 흐린 흰색 + 어두운 테두리 (2026-11-23 사용자)
+  ctx.save(); ctx.font = '700 7px "IBM Plex Sans KR", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.lineJoin = 'round';
+  for (const [x, y, who, fish] of labs) {
+    ctx.globalAlpha = .62; ctx.lineWidth = 2.4; ctx.strokeStyle = 'rgba(10,50,80,.6)';   // 2026-11-23 사용자: 살짝 더 연하게
+    ctx.font = '800 7.5px "IBM Plex Sans KR", sans-serif'; ctx.strokeText(who, x, y); ctx.fillStyle = '#ffe58a'; ctx.fillText(who, x, y);   // 잡은 사람 (노란 글씨)
+    ctx.globalAlpha = .55; ctx.font = '700 6.5px "IBM Plex Sans KR", sans-serif'; ctx.strokeText(fish, x, y + 9); ctx.fillStyle = '#f4fbff'; ctx.fillText(fish, x, y + 9);   // 물고기 이름 · 길이
+  }
+  ctx.restore();
+}
 function drawBuilding0(b, now) {
   const X = b.x * T, Y = b.y * T, Wd = b.w * T, Hh = b.h * T;
   ctx.fillStyle = 'rgba(31,42,58,.16)'; ctx.beginPath(); ctx.ellipse(X + Wd / 2 + 4, Y + Hh, Wd / 2 + 6, 7, 0, 0, 7); ctx.fill();
   const bs = bSprite(b); glowSp(b, bs, X, Y, 1, now); blit(bs, X, Y);
-  if (b.id === 'dungeon') drawDungeonSwirl(b, now);
+  if (b.id === 'dungeon') { drawDungeonSwirl(b, now); const im = ART['b-dungeon']; plaque('🪙 던전 입구', X + Wd / 2, (im ? bImgRect(b, im).y : Y - 30) - 8, '#ecdcff', 12); }   // 2026-11-23 사용자: 사냥터 포탈처럼 위에 이름
+  if (b.id === 'aquarium') drawAquarium(b, now);
   const full = bFull(b); if (full) { const im = ART['b-' + b.id], top = im ? bImgRect(b, im).y : Y - 30; icoBubble(X + Wd / 2, top - 6 + Math.sin(now / 260) * 2.5, full); }   // 꽉 찼으면 머리 위 아이콘
   if (ART['b-' + b.id]) return drawSmoke(b, now);   // 그림에 간판이 다 있음. 굴뚝 연기만 코드로
   const tt = now / 1000;
@@ -3083,7 +3172,7 @@ const SP_FOUNT = () => sprite('fount3', 90, 80, 45, 50, g => flatInk(g, [{ path:
   { path: R(-6, -18, 12, 22, 2), c: '#bfb5a2' }, { path: R(-6, -18, 6, 22, 0), c: '#d0c7b5' }, { path: E(0, -18, 16, 10), c: '#a99f8c' }, { path: E(0, -21, 16, 10), c: '#d8d0bf' }, { path: E(0, -21, 12, 7), c: '#8fd3ef' }, { path: E(0, -25, 4.5, 4), c: '#d8d0bf' }]));
 function drawFountain(s, now) {
   const x = (s.x + 1) * T, y = (s.y + 1) * T + 4; hoverWrap(s, x, y, () => drawFountain0(s, now));
-  if (me.life && (me.life.wishAt || 0) + WISH.cd < Date.now()) icoBubble(x, y - 76 + Math.sin(now / 260) * 2.5, '🪙');   // 빌 수 있으면 머리 위 말풍선 🪙 (2026-11-19 동전만)
+  if (me.life && (me.life.wishAt || 0) + wishCd(Date.now()) < Date.now()) icoBubble(x, y - 76 + Math.sin(now / 260) * 2.5, '🪙');   // 빌 수 있으면 머리 위 말풍선 🪙 (2026-11-19 동전만)
 }
 // 소원 분수 (2026-11-18 사용자 그림 건물_분수.png → fountain.webp + 물 칸 fountain-water.webp, town-art.py 10번)
 // 그림 둘레 검은 테두리(inkImage) + 물 안에만 퍼지는 물결·반짝임(물 칸 모양으로 오림) + 가운데 물기둥·물줄기·물방울·튀는 물
@@ -3648,12 +3737,14 @@ function render(now) {
   if (vis(PORTAL.x, PORTAL.y)) list.push({ y: PORTAL.y, f: () => drawPortal(now) });
   for (const b of BENCHES) list.push({ y: b.y * T + 24, f: () => drawBench(b) });
   const chars = [me, ...gfxNear(people.filter(p => shown(p) && vis(p.x, p.y)))];
-  for (const c of chars) if (vis(c.x, c.y)) list.push({ y: c.y + (c.jfly ? 600 : 0), f: () => drawChar(ctx, c.x, c.y + 6, c, clock + (c.seed || 0)) });   // 더블 점프로 건물 위를 나는 중이면 건물보다 앞에
+  for (const c of chars) if (vis(c.x, c.y)) list.push({ y: c.y + (c.jfly ? 600 : 0), f: () => drawChar(ctx, c.x, c.y + 6, c, clock + (c.seed || 0)) });
+  petPush(list, chars, vis, now);   // 더블 점프로 건물 위를 나는 중이면 건물보다 앞에
   for (const p of NPC.list) if (vis(p.x, p.y)) list.push({ y: p.y, f: () => drawChar(ctx, p.x, p.y + 6, p, clock + p.seed) });
   if (vis(KC.x, KC.y)) list.push({ y: KC.y, f: () => drawChar(ctx, KC.x, KC.y + 6, KC, clock + KC.seed) });   // 낚시왕 김참치
   if (vis(SM.x, SM.y)) list.push({ y: SM.y, f: () => drawChar(ctx, SM.x, SM.y + 6, SM, clock + SM.seed) });   // 농사왕 심어라
   if (vis(BS.x, BS.y)) list.push({ y: BS.y, f: () => drawChar(ctx, BS.x, BS.y + 6, BS, clock + BS.seed) });   // 사냥왕 야채만 (2026-11-22)
   list.sort((a, b) => a.y - b.y).forEach(o => o.f());
+  drawPetFx(now);
   drawTownAtk();
   drawTool(); drawRods(chars.filter(c => vis(c.x, c.y)), now);
   for (const p of NPC.list) if (vis(p.x, p.y)) npcTag(p, now);
@@ -3699,7 +3790,9 @@ function renderDong(now) {
   list.push({ y: GATE_D.y, f: () => drawGate(GATE_D, now) });
   const chars = [me, ...gfxNear(people.filter(p => shown(p) && vis(p.x, p.y)))];
   for (const c of chars) if (vis(c.x, c.y)) list.push({ y: c.y + (c.jfly ? 600 : 0), f: () => drawChar(ctx, c.x, c.y + 6, c, clock + (c.seed || 0)) });
+  petPush(list, chars, vis, now);
   list.sort((a, b) => a.y - b.y).forEach(o => o.f());
+  drawPetFx(now);
   drawTownAtk();
   for (const c of chars) if (vis(c.x, c.y)) nameTag(c, now);
   drawSpaceHint(now);
@@ -3726,7 +3819,9 @@ function renderJobc(now) {
   for (const p of JCN) if (vis(p.x, p.y)) list.push({ y: p.y, f: () => { if (S.hover === p || (S.pick?.o === p && !modal.hidden)) { ctx.fillStyle = 'rgba(140,210,255,.35)'; ctx.beginPath(); ctx.ellipse(p.x, p.y + 6, 17, 6.5, 0, 0, 7); ctx.fill(); } drawChar(ctx, p.x, p.y + 6, p, clock + p.seed); } });   // 전직관 3명
   const chars = [me, ...gfxNear(people.filter(p => shown(p) && vis(p.x, p.y)))];
   for (const c of chars) if (vis(c.x, c.y)) list.push({ y: c.y + (c.jfly ? 600 : 0), f: () => drawChar(ctx, c.x, c.y + 6, c, clock + (c.seed || 0)) });
+  petPush(list, chars, vis, now);
   list.sort((a, b) => a.y - b.y).forEach(o => o.f());
+  drawPetFx(now);
   drawTownAtk();
   for (const p of JCN) if (vis(p.x, p.y)) jcTag(p, now);
   for (const c of chars) if (vis(c.x, c.y)) nameTag(c, now);
@@ -4043,16 +4138,18 @@ function drawAmbient(f, t) {
   }
   ctx.restore();
 }
+// 2026-11-23 사냥터 입구 맨 위 '최근에 간 사냥터' (이 기기에 기억 localStorage cbt-lastf, 들어갈 때 적음)
+const huntLast = () => { try { const v = localStorage.getItem('cbt-lastf'); return v == null ? -1 : +v; } catch { return -1; } };
 function openHuntSelect() {
   openModal(`<h3>⚔️ 사냥터 입구</h3><p>사냥터를 고르면 바로 <b>자동 사냥</b>이 시작돼요. 캐릭터가 알아서 싸우고, 체력이 낮으면 물약을 마셔요.</p>
-    <div class="actions">${FIELDS.map((f, i) => { const lock = me.lv < f.min, tag = lock ? ['bad', `🔒 Lv.${f.min}부터`] : me.lv <= f.max ? ['good', '추천'] : null; /* 2026-11-21 낮은 사냥터 경험치 감소 삭제 → 안내 줄도 뺌 */ return `<button class="btn field-card${lock ? ' locked' : ''}" data-f="${i}"${lock ? ' disabled' : ''}><span style="font-size:26px">${f.i}</span><span><b>${f.n}</b><small style="display:block">Lv.${f.min}–${f.max} · ${f.mons.map(k => (MONS[k].mg ? '🔮' : '') + MONS[k].n + ` Lv.${MONS[k].lv}`).join(', ')}</small></span>${tag ? `<span class="tagok ${tag[0]}">${tag[1]}</span>` : ''}</button>`; }).join('')}</div>
+    <div class="actions">${(() => { const i = huntLast(), f = FIELDS[i]; return f && me.lv >= f.min ? `<button class="btn main field-card recent" data-f="${i}"><span style="font-size:26px">${f.i}</span><span><small class="rc-l">🕘 최근에 간 사냥터</small><b>${f.n}</b><small style="display:block">Lv.${f.min}–${f.max}</small></span><span class="tagok good">바로 입장</span></button><hr class="rc-hr">` : ''; })()}${FIELDS.map((f, i) => { const lock = me.lv < f.min, tag = lock ? ['bad', `🔒 Lv.${f.min}부터`] : me.lv <= f.max ? ['good', '추천'] : null; /* 2026-11-21 낮은 사냥터 경험치 감소 삭제 → 안내 줄도 뺌 */ return `<button class="btn field-card${lock ? ' locked' : ''}" data-f="${i}"${lock ? ' disabled' : ''}><span style="font-size:26px">${f.i}</span><span><b>${f.n}</b><small style="display:block">Lv.${f.min}–${f.max} · ${f.mons.map(k => (MONS[k].mg ? '🔮' : '') + MONS[k].n + ` Lv.${MONS[k].lv}`).join(', ')}</small></span>${tag ? `<span class="tagok ${tag[0]}">${tag[1]}</span>` : ''}</button>`; }).join('')}</div>
     <p class="muted">🔮 표시는 <b>마법 공격</b> 몬스터예요 (마법 방어력으로 막아요. 지력을 올리면 늘어요).<br>물약 ${me.pots.s + me.pots.l + me.pots.xl}개 · 체력 ${me.potAt}% 이하일 때 자동으로 마셔요.<br>레벨이 모자란 사냥터는 들어갈 수 없어요.<br>화면을 닫아도 <b>최대 4시간</b>까지 계속 움직여요 (골드 50% · 경험치 10%). 다시 들어오면 결과를 보여 줘요.</p><button class="close" data-close>닫기</button>`,
   el => el.querySelector('.actions').addEventListener('click', async e => {
     const bt = e.target.closest('[data-f]'), i = bt?.dataset.f; if (i == null || huntBusy) return;
     if (me.lv < FIELDS[+i].min) return toast(`Lv.${FIELDS[+i].min}부터 들어갈 수 있어요`);
     huntBusy = true;
     try { if (!ART['hbg-' + FIELDS[+i].id]) await Promise.race([loadHuntBg(FIELDS[+i]), new Promise(r => setTimeout(r, 6000))]);   // 바닥 그림을 먼저 받고 들어감
-      const j = await api('/api/hunt/start', { f: +i }); took(j); closeModal(); closePanel(); sysMsg(`${FIELDS[+i].i} ${FIELDS[+i].n}에 들어왔어요. 자동 사냥 시작!`); logAct(`${FIELDS[+i].n} 사냥 시작`); }
+      const j = await api('/api/hunt/start', { f: +i }); took(j); try { localStorage.setItem('cbt-lastf', i); } catch {} closeModal(); closePanel(); sysMsg(`${FIELDS[+i].i} ${FIELDS[+i].n}에 들어왔어요. 자동 사냥 시작!`); logAct(`${FIELDS[+i].n} 사냥 시작`); }
     catch (x) { toast(x.message); } finally { huntBusy = false; }
   }));
 }
@@ -4741,7 +4838,7 @@ function bgRender(now) {
   for (const o of others) nameTag(o, now);
   nameTag(me, now);
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  for (const f of RD.floats) { ctx.globalAlpha = Math.min(1, (1.4 - f.t) * 2.5); ctx.font = `900 ${f.size}px "IBM Plex Sans KR", sans-serif`; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(31,42,58,.9)'; const y = f.y - f.t * 30; ctx.strokeText(f.text, f.x, y); ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, y); }
+  for (const f of RD.floats) { ctx.globalAlpha = Math.min(1, (1.4 - f.t) * 2.5) * DMA(); ctx.font = `900 ${f.size}px "IBM Plex Sans KR", sans-serif`; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(31,42,58,.9)'; const y = f.y - f.t * 30; ctx.strokeText(f.text, f.x, y); ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, y); }
   ctx.globalAlpha = 1;
   if (RD.flash > 0) { ctx.setTransform(DPR, 0, 0, DPR, 0, 0); const g = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .3, W / 2, H / 2, Math.max(W, H) * .7); g.addColorStop(0, 'rgba(255,0,0,0)'); g.addColorStop(1, `rgba(255,40,30,${RD.flash * 1.2})`); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
 }
@@ -5979,18 +6076,28 @@ function renderRaid(now) {
   for (const o of others) { ctx.save(); if (o.dead) ctx.globalAlpha = .55; nameTag(o, now); ctx.restore(); }
   nameTag(me, now);
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  for (const f of RD.floats) { ctx.globalAlpha = Math.min(1, (1 - f.t) * 2.5); ctx.font = `900 ${f.size}px "IBM Plex Sans KR", sans-serif`; ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(31,42,58,.9)'; const y = f.y - f.t * 40; ctx.strokeText(f.text, f.x, y); ctx.fillStyle = f.color; fillTextIco(ctx, f.text, f.x, y); }
+  for (const f of RD.floats) { ctx.globalAlpha = Math.min(1, (1 - f.t) * 2.5) * DMA(); ctx.font = `900 ${f.size}px "IBM Plex Sans KR", sans-serif`; ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(31,42,58,.9)'; const y = f.y - f.t * 40; ctx.strokeText(f.text, f.x, y); ctx.fillStyle = f.color; fillTextIco(ctx, f.text, f.x, y); }
   ctx.globalAlpha = 1;
   raidIntro(e);
   if (RD.lflash > 0) { ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = `rgba(225,245,255,${RD.lflash * 1.3})`; ctx.fillRect(0, 0, W, H); }   // 서리 폭발 번쩍
   // 맞으면 화면 가장자리 빨갛게
   if (RD.flash > 0) { ctx.setTransform(DPR, 0, 0, DPR, 0, 0); const g = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .3, W / 2, H / 2, Math.max(W, H) * .7); g.addColorStop(0, 'rgba(255,0,0,0)'); g.addColorStop(1, `rgba(255,40,30,${RD.flash * 1.4})`); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
 }
+// 2026-11-23 사냥터를 나갔다 다시 들어와도 스킬 쿨타임이 이어지게: 나갈 때 '다 차는 시각'을 이 기기에 적어 둠 (localStorage cbt-skcd)
+function skcdSave(cd) { const now = Date.now(), o = {}; for (const [k, v] of Object.entries(cd || {})) if (v > 0) o[k] = now + v * 1000; try { localStorage.setItem('cbt-skcd', JSON.stringify(o)); } catch {} }
+function skcdLoad(h) {
+  const now = Date.now(), o = {}; let L = {}; try { L = JSON.parse(localStorage.getItem('cbt-skcd') || '{}') || {}; } catch {}
+  for (const [k, v] of Object.entries(L)) if (v > now) o[k] = (v - now) / 1000;
+  const gone = h?.last ? Math.max(0, (srvNow() - h.last) / 1000) : 0;   // 서버가 기억한 쿨타임 (다른 기기에서 나갔다 온 경우)
+  for (const [k, v] of Object.entries(h?.cd || {})) if (v - gone > (o[k] || 0)) o[k] = v - gone;
+  return o;
+}
 function enterHunt(h) {
   vfxClear(); jfxClear();
   bgm('hunt-' + (FIELDS[h.f]?.id || '')); sfx('warp');
   const f = FIELDS[h.f]; paintHunt(f);
   HT = { f, mons: [], floats: [], parts: [], fx: [], shots: [], shake: 0, freeze: 0, loc: { kills: 0, exp: 0, gold: 0 }, locAt: performance.now(), t0: h.start, srv: h, bossAt: performance.now() + (h.boss - h.t) * 1000, atkT: .4, potCD: 0, target: null, cd: { ...(h.cd || {}) }, q: [], sh: 0, bt: 0, batk: 0, bcrit: 0 };
+  HT.cd = skcdLoad(h);
   setHbMin(false);   // 현황판은 펼친 채로 시작
   $('#hbBossF').checked = !!me.life?.bossF;   // 2026-11-21 강한 보스도 싸우기 (서버에 저장)
   $('#hbMan').checked = false; $('#hbManT').textContent = '자동 전투 중'; document.body.classList.remove('hunt-man');   // 들어갈 때는 늘 자동 전투
@@ -6003,6 +6110,7 @@ function enterHunt(h) {
   netSend({ t: 'hunt', on: true });
 }
 function exitHuntView() {
+  if (HT && !HT.gd) skcdSave(HT.cd);
   vfxClear(); jfxClear();
   bgm('town');
   clearInterval(syncT); syncT = null;
@@ -7006,7 +7114,7 @@ $('#hbMin').onclick = () => setHbMin(!$('#huntBox').classList.contains('min'));
   setInterval(place, 500); addEventListener('resize', place); }
 $('#hbWish').onclick = () => openWish();   // 2026-11-23 사냥 중에도 소원 분수 창
 $('#wishBtn').onclick = () => openWish();   // 2026-11-23 마을에서도 어디서든 (오른쪽 ⛲ 분수)
-setInterval(() => { const L = me?.life; if (!L) return; const on = Date.now() >= (L.wishAt || 0) + WISH.cd; $('#wishBtn').classList.toggle('on', on); $('#hbWish').classList.toggle('on', on); }, 1000);   // 빌 수 있으면 선명하게
+setInterval(() => { const L = me?.life; if (!L) return; const on = Date.now() >= (L.wishAt || 0) + wishCd(Date.now()); $('#wishBtn').classList.toggle('on', on); $('#hbWish').classList.toggle('on', on); }, 1000);   // 빌 수 있으면 선명하게
 setHbMin(false);   // 처음엔 펼친 채로
 $('#hbBack').onclick = async () => {
   if (huntBusy) return; huntBusy = true;
@@ -7102,7 +7210,7 @@ function renderHunt(now) {
   // 떠오르는 숫자
   for (const t of HT.floats) {   // 크게 튀어나왔다가 줄어들며 떠오름
     const k = t.t / t.life, pop = Math.max(0, 1 - t.t / .14), sz = t.size * (1 + pop * (t.big ? .9 : .5));
-    ctx.globalAlpha = Math.min(1, (1 - k) * 2.5);
+    ctx.globalAlpha = Math.min(1, (1 - k) * 2.5) * DMA();
     ctx.font = `900 ${sz}px "IBM Plex Sans KR", sans-serif`; ctx.lineWidth = t.big ? 4.5 : 3.5; ctx.strokeStyle = 'rgba(31,42,58,.9)'; ctx.fillStyle = t.color;
     const y = t.y - (1 - Math.pow(1 - Math.min(1, k * 1.6), 3)) * 34, x = t.x + t.vx * k; fillTextIco(ctx, t.text, x, y, true);
   }
@@ -7270,6 +7378,7 @@ function airStep(ch, wx, wy, dt) {
   return ch.av;
 }
 function jumpGo(ch, n) {
+  if (ch === me) stAdd('jump');
   if (n === 1) { ch.jn = 1; ch.jz = ch.jz || 0; ch.jv = JUMP.v1; ch.jfly = !!ch.roof; }
   else { ch.jn = 2; ch.jv = JUMP.v2; ch.jfly = !HT && !RD; ch.av = null; }
   ch.roof = null; ch.hop = null;   // 지붕에서 뛰면 지붕 높이(jz)에서 시작
@@ -7948,7 +8057,7 @@ function questTick(dt) {   // true면 이번 장면은 임무가 맡음
   }
   if (t.k === 'wish') {
     if (Math.hypot(me.x - START.x, me.y - START.y) > 3 * T) { walkNear(me, START.x, START.y); QL.wait = 1; return true; }
-    const L = LIFE(), left = (L?.wishAt || 0) + WISH.cd - now;
+    const L = LIFE(), left = (L?.wishAt || 0) + wishCd(now) - now;
     if (left > 0) { note(`⛲ 분수 옆에서 기다려요 (다시 빌 수 있을 때까지 약 ${Math.ceil(left / 60e3)}분)`); QL.wait = 2; return true; }
     if (me.gold < wishCost(me.lv)) { questStop('🪙 소원을 빌 골드가 모자라요'); return false; }
     QL.wait = 3; doWish(false); return true;
@@ -8109,6 +8218,7 @@ function openBuilding(b, keep) {
   if (id === 'hall') return hallSheet(b, keep);
   if (id === 'fishshop') return fishShop(b, keep);
   if (id === 'fishrank') return fishRankSheet(b, keep);
+  if (id === 'aquarium') { S.btab.fishrank = 'len'; return fishRankSheet(BUILDINGS.find(q => q.id === 'fishrank'), keep); }   // 2026-11-23 대형 수조 → 낚시 랭킹판 '제일 큰'
   if (id === 'farmrank') return farmRankSheet(b, keep);
   if (id === 'hrest') return hrestSheet(b, keep);
   if (id === 'event') return eventSheet(b, keep);
@@ -8739,6 +8849,7 @@ function trySend(raw) {
   const text = raw.replace(/\s+/g, ' ').trim(); if (!text) return false;
   if ([...text].length > 60) return sysMsg('한 번에 60글자까지 보낼 수 있어요');
   if (!netSend({ t: 'say', text, ch: 'all' })) return sysMsg('마을 서버에 연결 중이에요. 잠시 뒤에 다시 보내 주세요');
+  stAdd('chat');
   return true;
 }
 // ───── 소리 ─────
@@ -9027,7 +9138,7 @@ function syncBars() {
   { const b = skBuffNow(), sg = b ? b.n + Math.ceil(b.left) : ''; if (sg !== SKB_SIG) { SKB_SIG = sg; renderStats(); } }   // 스킬 버프가 켜지고 꺼질 때 · 남은 초
   if (HT && !HT.gd) {
     const fightB = HT.mons.some(m => m.boss && !m.dead), sec = Math.max(0, Math.floor((Date.now() - HT.t0) / 1000)), b = fightB ? 0 : Math.max(0, Math.ceil((HT.bossAt - performance.now()) / 1000)), v = HT.srv;   // 2026-11-21 화면 보스와 싸우는 동안은 타이머를 멈춤 → 잡으면 다시 돎
-    { const L = LIFE(); $('#hbWish').classList.toggle('on', !!L && Date.now() >= (L.wishAt || 0) + WISH.cd); }   // 2026-11-23 빌 수 있으면 ⛲ 버튼이 빛남
+    { const L = LIFE(); $('#hbWish').classList.toggle('on', !!L && Date.now() >= (L.wishAt || 0) + wishCd(Date.now())); }   // 2026-11-23 빌 수 있으면 ⛲ 버튼이 빛남
     $('#hbTime').textContent = `⏱ ${sec >= 3600 ? Math.floor(sec / 3600) + ':' : ''}${String(Math.floor(sec % 3600 / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
     const L = HT.loc;   // 서버 정산(30초마다) 뒤에 화면에서 잡은 만큼 더해서 보여 줌
     $('#hbKills').textContent = (v.kills + L.kills).toLocaleString(); $('#hbExp').textContent = `+${(v.exp + hAdd).toLocaleString()}`; $('#hbGold').textContent = `+${(v.gold + L.gold).toLocaleString()}`; $('#hbDrops').textContent = v.drops;
@@ -9144,6 +9255,7 @@ function skinTile(cv, look, mode) {
   drawChar(g, w / 2 - (mode === 'weapon' ? 7 * sc : 0), fy, { equip: {}, cls: '', ...look, moving: false, still: true }, 0, sc);
 }
 function renderSkins() {
+  renderSkp();   // 2026-11-23 스킨 프리셋 (골드가 바뀌면 다시 그려야 해서 아래 sig 확인보다 먼저)
   $('#hatHair').checked = me.hatHair !== false;
   const look = { face: me.face, body: me.body, hair: 'none', hairC: me.hairC, hat: '', eyes: 'dot' };   // 미리보기는 늘 민머리·기본 눈 (그 스킨만 보이게)
   const hats = HATS.filter(h => me.hats.includes(h.id)), eyes = EYE_SKINS.filter(e => e.id === 'dot' || me.hats.includes('eye:' + e.id));
@@ -9152,7 +9264,8 @@ function renderSkins() {
   const au = raidFxOf(me) || '', aIds = Object.keys(AURA_SETS).filter(k => RAID_FX[k] && (JOB_OPEN || !JOB_KING[k]))   /* 전직 숨김 중엔 직업 세트 이펙트 안 보임 */.sort((a, b) => auraOk(me.hats, b) - auraOk(me.hats, a));
   $('#auraList').innerHTML = `<button type="button" data-au="" aria-pressed="${!au}" title="없음"><canvas></canvas><small>없음</small></button>` + aIds.map(k => { const ok = auraOk(me.hats, k), n = auraGot(me.hats, k);
     return `<button type="button" data-au="${k}" aria-pressed="${au === k}" title="${AURA_SETS[k]}${ok ? '' : ` (${n}/${AURA_NEED})`}"${ok ? '' : ' class="lock"'}><canvas></canvas><small>${ok ? AURA_SETS[k] : `🔒 ${n}/${AURA_NEED}`}</small></button>`; }).join('');
-  $('#skinFxSum').innerHTML = `✨ 스킨 보유 효과: <b>${fxText(skinFx(me)) || '없음 (스킨샵에서 사면 생겨요)'}</b>`;
+  { const fxs = fxText(skinFx(me)), n = fxs ? fxs.split(' · ').length : 0;   // 2026-11-23 사용자: 너무 난잡 → 한 줄 + 자세히 보기
+    $('#skinFxSum').innerHTML = n ? `<span>✨ 스킨 보유 효과 <b>${n}가지</b></span><button type="button" class="btn" id="skinFxMore">자세히 보기</button>` : '<span>✨ 스킨 보유 효과: 없음 (스킨샵에서 사면 생겨요)</span>'; }
   $('#hatList').innerHTML = hats.map(h => `<button type="button" data-h="${h.id}" aria-pressed="${me.hat === h.id}" title="${h.n}" aria-label="${h.n}"><canvas></canvas><small>${h.n}</small></button>`).join('');
   $('#eyeList').innerHTML = eyes.map(e => `<button type="button" data-y="${e.id}" aria-pressed="${(me.eyes || 'dot') === e.id}" title="${e.n}" aria-label="${e.n}"><canvas></canvas><small>${e.n}</small></button>`).join('');
   const none = '<p class="muted" style="grid-column:1/-1;margin:0">아직 없어요 · 스킨샵에서 살 수 있어요</p>';
@@ -9196,6 +9309,72 @@ $('#auraList').addEventListener('click', async e => {   // 2026-11-22 세트 이
   const j = await act('/api/aura', { k }); if (j) { skinSig = ''; renderSkins(); lookChanged(); toast(k ? `✨ ${AURA_SETS[k]} 이펙트를 켰어요` : '✨ 세트 이펙트를 껐어요'); }
 });
 $('#hatList').addEventListener('click', e => { const h = e.target.closest('[data-h]')?.dataset.h; if (h) { me.hat = h; syncMe(); saveLook(); } });
+// ───────── 👗 스킨 프리셋 (2026-11-23 사용자): 능력치 프리셋처럼 3칸, 처음엔 잠김 → 차례로 골드로 열기 (100만 · 1,000만 · 5,000만) ─────────
+// 칸 누르기 = 저장된 모습으로 바꾸기 (빈 칸이면 지금 모습 저장) · 💾 = 고른 칸에 지금 모습 덮어쓰기 · ✏️ = 이름. 서버는 저장만, 바꿀 때는 /api/character · /api/aura가 가진 스킨인지 확인
+const SKP = { sel: 0 };
+const skpOf = () => { const P = me.life?.skp; return { n: Math.max(0, Math.min(SKIN_PRESET.max, P?.n | 0)), s: Array.isArray(P?.s) ? P.s : [] }; };
+const skpLook = () => ({ face: me.face, body: me.body, eyes: me.eyes || 'dot', hat: me.hat || '', hair: me.hair, hairC: me.hairC, hatHair: me.hatHair !== false, suit: me.suit || '', wsk: { sword: me.wsk?.sword || '', bow: me.wsk?.bow || '', staff: me.wsk?.staff || '' }, aura: LIFE()?.aura ?? '' });
+const skpNorm = l => SKIN_PRESET.keys.map(k => k === 'hatHair' ? l?.[k] !== false : k === 'wsk' ? ['sword', 'bow', 'staff'].map(t => String(l?.wsk?.[t] || '')) : k === 'hat' ? String(l?.hat && l.hat !== 'none' ? l.hat : '') : k === 'eyes' ? String(l?.eyes || 'dot') : String(l?.[k] ?? ''));
+const skpSame = l => !!l && JSON.stringify(skpNorm(l)) === JSON.stringify(skpNorm(skpLook()));
+function renderSkp() {
+  const el = $('#skpBar'); if (!el || !me.life) return; const P = skpOf(); if (SKP.sel >= P.n) SKP.sel = Math.max(0, P.n - 1);
+  const won = n => n >= 1e8 ? `${n / 1e8}억` : `${n / 1e4}만`;
+  el.innerHTML = Array.from({ length: SKIN_PRESET.max }, (_, i) => {
+    if (i >= P.n) return `<button type="button" data-sp="${i}" class="lock${i === P.n ? ' next' : ''}" aria-label="잠긴 스킨 프리셋 ${i + 1}">🔒<small>${i === P.n ? won(SKIN_PRESET.cost[i]) : `${i + 1}`}</small></button>`;
+    const p = P.s[i], on = p?.l && skpSame(p.l);
+    return `<button type="button" data-sp="${i}" aria-pressed="${!!on}"${p?.l ? '' : ' class="empty"'} title="${esc(p?.n || `스킨 ${i + 1}`)}">${esc(p?.n || `스킨 ${i + 1}`)}<small>${p?.l ? (on ? '사용 중' : '바꾸기') : '비어 있음'}</small></button>`;
+  }).join('') + `<button type="button" data-sp="save" aria-label="고른 칸에 지금 모습 저장"${P.n ? '' : ' disabled'}>💾</button><button type="button" data-sp="name" aria-label="고른 칸 이름 바꾸기"${P.n ? '' : ' disabled'}>✏️</button>`;
+}
+async function skpSave(i) { const j = await act('/api/skinpreset/save', { i, l: skpLook() }); if (j) { SKP.sel = i; renderSkp(); toast(`💾 ${skpOf().s[i]?.n || `스킨 ${i + 1}`}에 지금 모습을 저장했어요`); } }
+async function skpUse(i) {
+  const l = skpOf().s[i]?.l; if (!l) return;
+  const own = k => me.hats.includes(k), miss = [];   // 지금 가지고 있지 않은 스킨은 빼고 바꿈
+  me.face = FACES.includes(l.face) ? l.face : me.face; me.body = BODIES.includes(l.body) ? l.body : me.body;
+  if (HAIRS.some(h => h.id === l.hair)) me.hair = l.hair; if (HAIR_COLORS.includes(l.hairC)) me.hairC = l.hairC; me.hatHair = l.hatHair !== false;
+  if (!l.hat || l.hat === 'none' || own(l.hat)) me.hat = l.hat || 'none'; else miss.push('모자');
+  if (!l.eyes || l.eyes === 'dot' || own('eye:' + l.eyes)) me.eyes = l.eyes || 'dot'; else miss.push('눈');
+  if (!l.suit || own('suit:' + l.suit)) me.suit = l.suit || ''; else miss.push('의상');
+  const w = {}; for (const t of ['sword', 'bow', 'staff']) { const v = l.wsk?.[t] || ''; if (!v || own(`wsk:${t}:${v}`)) w[t] = v; else { w[t] = me.wsk?.[t] || ''; miss.push('무기 스킨'); } } me.wsk = w;
+  SKP.sel = i; ARROWS.forEach(f => f()); skinSig = ''; syncMe(); renderSkins();
+  // 겉모습은 바로 서버에 저장 (saveLook처럼 0.7초 기다리면 그 사이 다른 응답이 예전 모습으로 되돌림)
+  clearTimeout(lookT); const look = { face: me.face, body: me.body, eyes: me.eyes, hat: me.hat, hair: me.hair, hairC: me.hairC, hatHair: me.hatHair !== false, suit: me.suit || '', wsk: me.wsk || {} };
+  try { await api('/api/character', look); } catch (x) { return toast(x.message); }
+  Object.assign(me, look);
+  const au = l.aura ?? ''; if (au !== (LIFE()?.aura ?? '') && (!au || auraOk(me.hats, au))) { const j = await act('/api/aura', { k: au }); if (j) Object.assign(me, look); }
+  skinSig = ''; ARROWS.forEach(f => f()); syncMe(); renderSkins(); lookChanged();
+  toast(`👗 ${skpOf().s[i]?.n || `스킨 ${i + 1}`}(으)로 바꿨어요${miss.length ? ` · 지금 없는 ${[...new Set(miss)].join('·')}은(는) 그대로` : ''}`);
+}
+// 💾·✏️ = 어느 칸인지 고르는 창 (2026-11-23 사용자)
+function skpPick(title, desc, onPick) {
+  const P = skpOf();
+  openModal(`<h3>${title}</h3><p class="muted">${desc}</p><div class="actions skp-pick">${Array.from({ length: P.n }, (_, i) => { const p = P.s[i], on = p?.l && skpSame(p.l);
+    return `<button type="button" class="btn${on ? ' main' : ''}" data-pk="${i}"><b>${esc(p?.n || `스킨 ${i + 1}`)}</b><small>${p?.l ? (on ? '지금 이 모습' : '저장돼 있음 · 덮어쓰기') : '비어 있음'}</small></button>`; }).join('')}</div><button class="close" data-close>취소</button>`,
+    el => el.querySelector('.skp-pick').addEventListener('click', e => { const i = e.target.closest('[data-pk]')?.dataset.pk; if (i != null) { closeModal(); onPick(+i); } }));
+}
+$('#skpBar').addEventListener('click', async e => {
+  const v = e.target.closest('[data-sp]')?.dataset.sp; if (v == null) return; const P = skpOf();
+  if (v === 'save') { if (!P.n) return; return skpPick('💾 어디에 저장할까요?', '지금 모습을 고른 칸에 저장해요.', async i => { const p = skpOf().s[i]; if (p?.l && !await ask(`${p.n || `스킨 ${i + 1}`}에 저장된 모습을 지금 모습으로 덮어쓸까요?`, { title: '💾 스킨 프리셋 저장', ok: '덮어쓰기' })) return; skpSave(i); }); }
+  if (v === 'name') { if (!P.n) return; return skpPick('✏️ 어느 칸 이름을 바꿀까요?', '이름은 8글자까지예요.', i => formSheet('✏️ 스킨 프리셋 이름', [['skpName', '이름 (8글자까지)', 'text', skpOf().s[i]?.n || `스킨 ${i + 1}`]], '저장', async o => { took(await api('/api/skinpreset/name', { i, n: o.skpName })); renderSkp(); toast('이름을 바꿨어요'); })); }
+  const i = +v;
+  if (i >= P.n) {   // 잠긴 칸: 다음 칸만 열 수 있음
+    if (i !== P.n) return toast(`🔒 ${P.n + 1}번 칸부터 차례로 열어요`);
+    const cost = SKIN_PRESET.cost[i];
+    if (me.gold < cost) return toast(`🔒 스킨 프리셋 ${i + 1}번 칸은 ${cost.toLocaleString()} 골드예요`);
+    if (!await ask(`스킨 프리셋 ${i + 1}번 칸을 ${cost.toLocaleString()} 골드로 열까요?\n지금 모습(얼굴·옷·헤어·모자·눈·의상·무기 스킨·세트 이펙트)을 저장해 두고 한 번에 바꿀 수 있어요.`, { title: '👗 스킨 프리셋 열기', ok: `💰 ${cost.toLocaleString()} 골드로 열기` })) return;
+    const j = await act('/api/skinpreset/buy', {}); if (j) { toast(`👗 스킨 프리셋 ${i + 1}번 칸을 열었어요! 지금 모습을 저장해 둘게요`); await skpSave(i); }
+    return;
+  }
+  const p = P.s[i], nm = p?.n || `스킨 ${i + 1}`;
+  if (!p?.l) { if (await ask(`${nm}은(는) 비어 있어요. 지금 모습을 여기에 저장할까요?`, { title: '💾 스킨 프리셋 저장', ok: '저장하기' })) skpSave(i); return; }
+  if (skpSame(p.l)) { SKP.sel = i; renderSkp(); return toast(`👗 지금 ${nm} 모습이에요`); }
+  if (await ask(`정말 ${nm}(으)로 바꾸시겠습니까?`, { title: '👗 스킨 프리셋', ok: '예', no: '아니요' })) skpUse(i);
+});
+// 스킨 보유 효과 자세히 보기 (2026-11-23)
+document.addEventListener('click', e => {
+  if (!e.target.closest('#skinFxMore')) return;
+  const list = fxText(skinFx(me)).split(' · ').filter(Boolean).map(t => { const m = t.match(/^(.*) (\+.*)$/); return m ? `<li><span>${m[1]}</span><b>${m[2]}</b></li>` : `<li>${t}</li>`; }).join('');
+  openModal(`<h3>✨ 스킨 보유 효과</h3><p class="muted">가지고 있는 스킨 효과를 모두 더한 값이에요 (안 써도 붙어요)</p><ul class="skfx-list">${list}</ul>`);
+});
 function swatches(el, list, key, after) {
   el.innerHTML = list.map(c => `<button type="button" style="background:${c}" aria-label="색 ${c}" aria-pressed="${me[key] === c}" data-c="${c}"></button>`).join('');
   el.onclick = e => { const c = e.target.closest('[data-c]')?.dataset.c; if (!c) return; me[key] = c; $$(`#${el.id} button`).forEach(b => b.setAttribute('aria-pressed', b.dataset.c === c)); after(); };
@@ -9220,11 +9399,73 @@ function renderSkills() {
 }
 // 2026-11-23 사용자: 전직 스킬도 스킬 탭 맨 위에 (그 계열 탭에서). 해금은 전직관에게서만
 const JOB_SK_N = ['광역 어그로', '전 맵 광역 공격', '전투 각성'];
+// ───────── 🐺 와일드헌터 동행 늑대 (2026-11-23 사용자) ─────────
+// 스킬 탭 맨 위에서 5마리 중 하나 고름 (life.wolf, 기본 1 = 검은 늑대). 마을·치복동·전직의 숲에서만 나를 한 템포 늦게 따라다님, 크기는 캐릭터 절반
+// 다른 사람에게도 보임 (town.js lookRow의 wolf). 너무 멀어지면(더블 점프 등) 연기와 함께 옆으로 순간이동. 나중에 들어올 '펫'과는 다른 것
+const wolfSrc = k => ART['wh-wolf' + k]?.src || `assets/img/town/wh-wolf${k}.webp`;
+function wolfSheet() {
+  const cur = wolfPick(me);
+  openModal(`<h3>🐾 동행 늑대 고르기</h3><p class="muted">고른 늑대가 마을에서 나를 따라다녀요.</p><div class="wolfgrid">${WOLF_PET.names.map((n, i) => `<button type="button" class="wolfpk${i + 1 === cur ? ' on' : ''}" data-wk="${i + 1}"><img src="${wolfSrc(i + 1)}" alt=""><b>${n}</b>${i + 1 === cur ? '<small>함께하는 중</small>' : ''}</button>`).join('')}</div><button class="close" data-close>닫기</button>`,
+    el => el.querySelector('.wolfgrid').addEventListener('click', async e => {
+      const k = +e.target.closest('[data-wk]')?.dataset.wk; if (!k || k === wolfPick(me)) return;
+      const j = await act('/api/wolf', { k }); if (!j) return;
+      if (me.pet) wolfPoof(me.pet.x, me.pet.y);
+      closeModal(); renderSkills(); lookChanged(); toast(`🐾 ${WOLF_PET.names[k - 1]}가 함께해요`);
+    }));
+}
+document.addEventListener('click', e => { if (e.target.closest('[data-wolfpick]')) wolfSheet(); });
+const PET = { h: 36, lag: .42, far: 6.5, fx: [] };   // h = 그림 높이(캐릭터 절반쯤), lag = 몇 초 전 내 자리를 따라감, far = 이 칸보다 멀면 순간이동
+function wolfPoof(x, y) { PET.fx.push({ x, y, t: performance.now() }); }
+// c = 나 또는 다른 사람. 매 장면 늑대 자리를 옮기고 그리기 목록에 넣음
+function petStep(c, now) {
+  const k = c === me ? wolfPetOf(me) : c.wolf | 0;
+  if (!k || c.hunt) { c.pet = null; return null; }
+  let P = c.pet; const side = (c.dir || 1) > 0 ? -1 : 1;
+  if (!P || P.k !== k || P.room !== (c.room || 0)) { const fresh = !P; P = c.pet = { k, x: c.x + side * 20, y: c.y + 3, dir: c.dir || 1, tr: [], last: now, mv: 0, room: c.room || 0 }; if (!fresh) wolfPoof(P.x, P.y); }
+  const dt = Math.min(.1, (now - P.last) / 1000); P.last = now;
+  P.tr.push([now, c.x, c.y]); while (P.tr.length > 2 && P.tr[1][0] < now - PET.lag * 1000) P.tr.shift();
+  // 주인이 가만히 있으면(1.2초) 둘레를 알아서 어슬렁 (2026-11-23 사용자): 2.5칸 안 아무 데로 천천히 → 잠깐 멈춤 → 또
+  if (Math.hypot(c.x - (P.ox ?? c.x), c.y - (P.oy ?? c.y)) > 1.5) P.still = now; P.ox = c.x; P.oy = c.y;
+  if (now - (P.still || now) > 1200 && Math.hypot(c.x - P.x, c.y - P.y) < 4 * T) {
+    if (P.pz > now) { P.mv = Math.max(0, P.mv - dt * 5); return P; }
+    if (!P.wt || Math.hypot(P.wt.x - P.x, P.wt.y - P.y) < 3) {
+      if (P.wt) { P.wt = null; P.pz = now + 900 + Math.random() * 2600; return P; }
+      const an = Math.random() * 6.283, rr = (1 + Math.random() * 1.5) * T; P.wt = { x: c.x + Math.cos(an) * rr, y: c.y + 3 + Math.sin(an) * rr * .6 };
+      if (!freeAt(sceneOf(c), P.wt.x, P.wt.y - 3)) P.wt = null;   /* 막힌 곳(건물·나무·물)은 다시 고름 */
+    }
+    if (P.wt) { const dx = P.wt.x - P.x, dy = P.wt.y - P.y, d = Math.hypot(dx, dy), sp = 48; P.x += dx / d * Math.min(d, sp * dt); P.y += dy / d * Math.min(d, sp * dt); P.mv = Math.min(1, P.mv + dt * 6); if (Math.abs(dx) > 1) P.dir = dx > 0 ? 1 : -1; }
+    P.tr = [[now, c.x, c.y]]; return P;
+  }
+  P.wt = null; P.pz = 0;
+  const h = P.tr[0], tx = h[1] + side * 18, ty = h[2] + 3;
+  const far = Math.hypot(c.x - P.x, c.y - P.y);
+  if (far > PET.far * T) {   // 너무 멀어짐 → 연기와 함께 옆으로
+    wolfPoof(P.x, P.y); P.x = c.x + side * 20; P.y = c.y + 3; P.tr = [[now, c.x, c.y]]; wolfPoof(P.x, P.y); P.mv = 0; return P;
+  }
+  const dx = tx - P.x, dy = ty - P.y, d = Math.hypot(dx, dy);
+  if (d > 4) { const sp = Math.min(d / dt, Math.max(170, (c.speed || 165) * 1.15) * (d > 3 * T ? 1.6 : 1)); P.x += dx / d * sp * dt; P.y += dy / d * sp * dt; P.mv = Math.min(1, P.mv + dt * 6); if (Math.abs(dx) > 2) P.dir = dx > 0 ? 1 : -1; }
+  else { P.mv = Math.max(0, P.mv - dt * 5); if (P.mv < .2) P.dir = c.dir || P.dir; }
+  return P;
+}
+// 그리기 목록에 늑대 넣기 (renderTown·renderDong·renderJobc)
+function petPush(list, chars, vis, now) {
+  for (const c of chars) { const P = petStep(c, now); if (P && vis(P.x, P.y)) list.push({ y: P.y - 1, f: () => jfxPet(ctx, P.k, P.x, P.y + 4, PET.h, P.dir, P.mv > .2, clock + (c.seed || 0)) }); }
+}
+function drawPetFx(now) {
+  if (!PET.fx.length) return; ctx.save();
+  PET.fx = PET.fx.filter(f => { const p = (now - f.t) / 550; if (p >= 1) return false;
+    const a = 1 - p; ctx.globalAlpha = a * .55; ctx.fillStyle = '#e9f5e4';
+    for (let i = 0; i < 7; i++) { const an = i / 7 * 6.283 + f.t, r = 4 + p * 18; ctx.beginPath(); ctx.arc(f.x + Math.cos(an) * r, f.y - 8 + Math.sin(an) * r * .6 - p * 8, 6 * (1 - p * .5), 0, 7); ctx.fill(); }
+    ctx.globalAlpha = a * .7; ctx.strokeStyle = '#7fe08a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(f.x, f.y + 2, 6 + p * 20, 3 + p * 8, 0, 0, 7); ctx.stroke();
+    return true; });
+  ctx.restore();
+}
 function jobSkRows(cls) {
   if (!JOB_OPEN) return '';
   const cur = jobOf(me), J = JOBS[cur], mine = J && J.cls === cls, adv = { sword: '헤럴드', bow: '델빈', staff: '멀린' }[cls];
   if (!mine) return '';   // 2026-11-23 사용자: 내 직업이 아닌 계열 탭에는 전직 스킬 칸(광역 어그로 등 안내)을 안 보임
-  return JOB_SK.map((s, i) => {
+  const wk = wolfPick(me), wolfRow = cur === 'wildhunter' ? `<li class="jsk jsk-wildhunter wolfrow" data-wolfpick style="--rc:${J.c}"><span class="ski wolfski"><img src="${wolfSrc(wk)}" alt=""></span><div><b>🐾 동행 늑대 · ${WOLF_PET.names[wk - 1]}</b><span class="rt">바꾸기 ›</span><p>마을에서 나를 졸졸 따라다녀요. 다른 사람에게도 보여요.</p></div></li>` : '';
+  return wolfRow + JOB_SK.map((s, i) => {
     const on = mine && jobSkHas(me, cur, i), st = on ? '해금' : !mine ? '전직 필요' : jobSkOk(me, cur, i) ? '해금 가능' : '조건 부족';
     const tip = !mine ? `전직의 숲 ${adv}에게서 전직하면 배울 수 있어요` : on ? '' : `전직의 숲 ${adv}에게서 해금해요`;
     return `<li class="jsk jsk-${cur}${on ? '' : ' off'}" style="--rc:${mine ? J.c : '#8a8f99'}"><span class="ski">${mine ? jobSkDef(cur, i).i : s.i}</span><div>${on ? '' : `<span class="lvb">${st}</span>`}<b>${mine ? J.sk[i] : JOB_SK_N[i]}</b><span class="rt">${mine ? J.n : `전직 Lv.${s.lv}`}</span>
@@ -9330,7 +9571,15 @@ const topTagsOf = id => id ? TOP_TAGS.filter(([k]) => TOPS[k] === id) : [];
 // 2026-11-23 딱지는 하나만 보임: 고른 것(내 것은 life.toptag, 남은 서버가 알려 준 TOPS.pick), 없거나 이제 아니면 첫 번째
 const myUid = () => me?.uid || NET.me;
 const topTagOf = id => { const tg = topTagsOf(id); if (!tg.length) return null; const p = id === myUid() ? LIFE()?.toptag : TOPS.pick?.[id]; return tg.find(([k]) => k === p) || tg[0]; };
+// 2026-11-23 세부 기록: 걸은 칸·점프·채팅·이모트·춤을 화면이 모았다가 게임 요청(POST)에 st로 같이 보냄 (따로 요청하지 않음). 실패하면 되돌려 놓음
+const STC = { walk: 0, jump: 0, chat: 0, emote: 0, dance: 0 }, ST_NO = /^\/api\/(move|character|admin|block|report|suggest|tips|errlog|nick|password|recovery-code|reset|signup|login|recover|logout|skinpreset\/name)/;
+const stAdd = (k, n = 1) => { STC[k] += n; };
+const stHas = () => STC.walk >= 1 || STC.jump || STC.chat || STC.emote || STC.dance;
 async function api(path, body, opts = {}) {
+  let st = null; if (body && typeof body === 'object' && !Array.isArray(body) && !ST_NO.test(path) && stHas()) { st = { ...STC, walk: Math.floor(STC.walk) }; STC.walk -= st.walk; STC.jump = STC.chat = STC.emote = STC.dance = 0; body = { ...body, st }; }
+  try { return await api0(path, body, opts); } catch (x) { if (st) for (const k in st) STC[k] += st[k]; throw x; }
+}
+async function api0(path, body, opts = {}) {
   let r; if (body) apiAt = Date.now();
   try { r = await fetch(API + path, { method: body ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json', ...(devId() ? { 'X-Dev': devId() } : {}), ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: body ? JSON.stringify(body) : undefined, keepalive: !!opts.keepalive }); }
   catch { limitCheck(); throw new Error('서버에 연결할 수 없어요. 인터넷 연결을 확인해 주세요'); }   // 무료 한도 초과일 수도 있어서 확인
@@ -9527,10 +9776,12 @@ const gfxSetHtml = () => `<div class="uiset" id="gfxSet"><div><label>🖥️ 그
   <label class="chk"><input type="checkbox" id="goShake" ${GOPT.shake ? 'checked' : ''}> 📳 화면 흔들림</label>
   <label class="chk"><input type="checkbox" id="goFx" ${GOPT.fx ? 'checked' : ''}> <span>✨ 스킬 이펙트<small class="muted" style="display:block;font-weight:500">끄면 빛·연기·마법진 같은 스킬 효과가 안 보여요 (와일드헌터 늑대·요정은 보여요)</small></span></label>
   <label class="gorange">🪟 UI 투명도 <input type="range" id="goUi" min="30" max="100" step="5" value="${GOPT.ui}"> <b id="goUiV">${GOPT.ui}%</b></label>
+  <label class="gorange">🔢 데미지 숫자 진하기 <input type="range" id="goDmg" min="15" max="100" step="5" value="${GOPT.dmg}"> <b id="goDmgV">${GOPT.dmg}%</b></label>
   <p class="muted">UI 투명도: 캐릭터창·채팅·버튼 같은 화면 위 칸이 흐려져요. 마우스를 올리면 잠깐 진하게 보여요.</p></div></div>`;
 function wireGfxSet(el) {
   el.querySelector('#goShake')?.addEventListener('change', e => { GOPT.shake = e.target.checked; goptSave(); });
   el.querySelector('#goFx')?.addEventListener('change', e => { GOPT.fx = e.target.checked; vfxOn(GOPT.fx); jfxOn(GOPT.fx); goptSave(); });
+  el.querySelector('#goDmg')?.addEventListener('input', e => { GOPT.dmg = +e.target.value; const v = el.querySelector('#goDmgV'); if (v) v.textContent = GOPT.dmg + '%'; goptSave(); });
   el.querySelector('#goUi')?.addEventListener('input', e => { GOPT.ui = +e.target.value; goptUi(); const v = el.querySelector('#goUiV'); if (v) v.textContent = GOPT.ui + '%'; goptSave(); });
   el.querySelector('#gfxSet')?.addEventListener('click', async e => { const b = e.target.closest('[data-gfx]'); if (!b || b.dataset.gfx === GFX.lv) return;
     try { localStorage.setItem('cbt-gfx', b.dataset.gfx); } catch {}
@@ -9741,7 +9992,7 @@ async function svWake() {
 }
 function sendSeen(force) {
   if (SV.on || !token || $('#app').hidden || S.away || document.visibilityState !== 'visible' || Date.now() - seenAt < 20e3) return;
-  if (!force && Date.now() - apiAt < 100e3) return;   // 2026-11-20 방금 다른 요청(위치 저장 등)이 갔으면 안 보냄 (서버 쓰기 줄이기)
+  if (!force && !stHas() && Date.now() - apiAt < 100e3) return;   // 2026-11-20 방금 다른 요청(위치 저장 등)이 갔으면 안 보냄 (서버 쓰기 줄이기)
   seenAt = Date.now(); api('/api/seen', {}).then(took).catch(() => {});
 }
 setInterval(sendSeen, 120e3); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(() => sendSeen(true), 1500); });
@@ -10131,7 +10382,7 @@ function jobSuccess(job, change) {
   const col = J.c, hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), [cr, cg, cb] = hex(col), rgba = a => `rgba(${cr},${cg},${cb},${a})`;
   const conv = [], burst = [], rings = [], spark = []; let t0 = performance.now(), last = t0, boomed = false, done = false, nextSpawn = 0;
   const ch = { ...me, dir: 1, moving: false, still: true, bubble: null, emote: null, brag: null, fz: null, tool: null, swing: 0, jz: 0, aura: '' };   // aura '' = 세트 이펙트 안 보임 (2026-11-23 사용자: 전직 연출 중엔 숨김)
-  sfx('levelup'); el.onclick = () => { if ((performance.now() - t0) / 1000 > TAP) end(); };   // 연출이 다 끝난 뒤에만 눌러서 닫힘
+  sfx('jobUp'); el.onclick = () => { if ((performance.now() - t0) / 1000 > TAP) end(); };   // 연출이 다 끝난 뒤에만 눌러서 닫힘
   const end = () => { if (done) return; done = true; el.classList.add('out'); setTimeout(() => el.remove(), 500); };
   const frame = now => {
     if (done && !el.isConnected) return;
@@ -10972,15 +11223,15 @@ function wishDesc(k) {
 function openWish(msg, keep) {
   if (RD || HT?.gd) return;   // 2026-11-23 사냥터(현황판 ⛲)에서는 열림, 레이드·빙고·던전에서는 안 열림
   reopen = () => openWish(msg, true); ftLoad();
-  const L = LIFE(), left = Math.max(0, Math.ceil((L.wishAt + WISH.cd - Date.now()) / 1000)), b = buffNow(), poor = me.gold < wishCost(me.lv), poorB = me.gold < wishCost(me.lv, 1);
+  const L = LIFE(), left = Math.max(0, Math.ceil((L.wishAt + wishCd(Date.now()) - Date.now()) / 1000)), b = buffNow(), poor = me.gold < wishCost(me.lv), poorB = me.gold < wishCost(me.lv, 1);
   const pk = wishPick(), od = wishOdds(me.lv), odB = wishOdds(me.lv, pk), p1 = v => +v.toFixed(1), bl = Math.ceil(((L.wbl || 0) - Date.now()) / 1000);
   const n = L.cnt?.wish || 0, F0 = FT.v;
   const odds = WISH_K.map(([k, i, nm]) => [`${i} ${nm}`, p1(od[k]), WCOL[k], wishDesc(k)]).sort((a, b) => b[1] - a[1]);
   const wins = (F0?.wins || []).slice(0, 5);   // 2026-11-23 최근 5명만
   const body = `${msg ? `<div class="wishres">${msg}</div>` : ''}
     <div class="bs-card hero" data-ft><h4>${left ? '💤 분수가 잔잔해요' : '✨ 분수가 반짝여요'}<small>${left ? `${fmtLeft(left)} 뒤에` : '지금 빌 수 있어요'}</small></h4>
-      ${thinBar(left ? 1 - left / (WISH.cd / 1000) : 1)}
-      <div class="cs">${chip(`🪙 ${fmtN(wishCost(me.lv))} / 1번 (Lv × ${WISH.cost})`)}${chip(`⏱ ${WISH.cd / 60e3}분에 한 번`)}${chip(`🙏 지금까지 ${fmtN(n)}번`)}${chip(bl > 0 ? `📘 축복 ${fmtLeft(bl)} 남음` : `📘 빌 때마다 경험치 +${WISH_BLESS.fx.expP}% ${WISH_BLESS.min}분`)}</div></div>
+      ${thinBar(left ? 1 - left / (wishCd(Date.now()) / 1000) : 1)}
+      <div class="cs">${chip(`🪙 ${fmtN(wishCost(me.lv))} / 1번 (Lv × ${WISH.cost})`)}${chip(`⏱ ${wishCd(Date.now()) / 60e3}분에 한 번${wishCd(Date.now()) < WISH.cd ? ' (⛲ 별이 빛나는 분수)' : ''}`)}${chip(`🙏 지금까지 ${fmtN(n)}번`)}${chip(bl > 0 ? `📘 축복 ${fmtLeft(bl)} 남음` : `📘 빌 때마다 경험치 +${WISH_BLESS.fx.expP}% ${WISH_BLESS.min}분`)}</div></div>
     <div class="bs-card jpcard"><h4>💰 잭팟 당첨금<small>모인 돈 × ${WISH.jpMul}</small></h4><div class="jpgold">🪙 ${F0 ? fmtN(F0.prize) : '…'}</div>
       <p class="muted">모두가 던진 동전이 분수에 모여요 (지금 ${F0 ? fmtN(F0.pool) : '…'}골드). 잭팟이 나오면 한 번에 받고, 0부터 다시 모여요.</p>${F0?.since ? `<div class="cs">${chip(`⏳ ${wins.length ? '지난 잭팟' : '잭팟 시작'}부터 ${jpWait(Date.now() - F0.since)}째`)}</div>` : ''}</div>
     <div class="bs-card wod${S.wodOpen ? ' open' : ''}"><h4 data-x="wod" role="button" title="눌러서 ${S.wodOpen ? '접기' : '자세히 보기'}">🎲 나올 수 있는 것<small>Lv.${me.lv} 기준 · ${S.wodOpen ? '접기 ▲' : '자세히 ▼'}</small></h4>
@@ -11531,6 +11782,7 @@ function netTrack() {
   const s = [Math.round(t), Math.round(me.x), Math.round(me.y), Math.round(me.jz || 0), me.roof ? 2 + me.roof.h : me.jfly ? 1 : 0], L = TRK.last;
   const same = L && L[1] === s[1] && L[2] === s[2] && L[3] === s[3] && L[4] === s[4];
   if (same) { if (!TRK.idle) { TRK.idle = true; TRK.buf.push(s); } if (TRK.buf.length) netFlush(t); return; }   // 멈춤: 마지막 자리까지 보내기
+  if (L && !TRK.idle) { const d = Math.hypot(s[1] - L[1], s[2] - L[2]); if (d <= 4 * T) stAdd('walk', d / T); }   // 2026-11-23 걸은 칸 (순간 이동은 빼고)
   if (L && Math.hypot(s[1] - L[1], s[2] - L[2]) > 4 * T) TRK.idle = false;   // 순간 이동: 출발 자리 없이 새 자리부터
   else if (TRK.idle && L) TRK.buf.push([s[0] - 100, L[1], L[2], L[3], L[4]]);   // 다시 움직이기 시작: 출발 자리를 바로 앞 시각으로
   TRK.idle = false; TRK.last = s; TRK.buf.push(s);
@@ -11607,7 +11859,7 @@ function onNet(m) {
   else if (m.t === 'nick') { const p = personOf(m.id); if (p) p.name = m.n; if (m.id === me.uid) { me.name = m.n; syncMe(); } }
   else if (m.t === 'mv') { const p = personOf(m.id); if (p && Array.isArray(m.p)) netRecv(p, m.p); }
   else if (m.t === 'atk') { const p = personOf(m.id); if (p && shown(p) && Number.isFinite(m.a)) townAtk(p, m.a); }
-  else if (m.t === 'look') { const p = personOf(m.p.id), d = m.p; if (p) Object.assign(p, { lv: d.lv, title: d.title, badge: d.badge || "", tagc: d.tagc || '', aura: d.aura ?? null, intro: d.intro, face: d.face, body: d.body, eyes: d.eyes, hat: d.hat, hair: d.hair, hairC: d.hairC, hatHair: d.hatHair !== false, suit: d.suit || '', wsk: d.wsk || {}, equip: d.equip || {}, cls: d.cls || 'sword', enh: d.enh || {} }); }
+  else if (m.t === 'look') { const p = personOf(m.p.id), d = m.p; if (p) Object.assign(p, { lv: d.lv, title: d.title, badge: d.badge || "", tagc: d.tagc || '', aura: d.aura ?? null, wolf: d.wolf | 0, intro: d.intro, face: d.face, body: d.body, eyes: d.eyes, hat: d.hat, hair: d.hair, hairC: d.hairC, hatHair: d.hatHair !== false, suit: d.suit || '', wsk: d.wsk || {}, equip: d.equip || {}, cls: d.cls || 'sword', enh: d.enh || {} }); }
   else if (m.t === 'say') {
     if (S.blocked.has(m.id)) return;
     if (m.at) NET.chatAt = Math.max(NET.chatAt || 0, m.at);
@@ -11628,7 +11880,7 @@ function onNet(m) {
   setOnline();
 }
 // 내 겉모습·레벨이 바뀌면 다른 사람 화면에도 (서버가 저장된 값을 다시 읽음)
-const lookSig = () => JSON.stringify([me.lv, me.title, LIFE()?.badge || '', LIFE()?.tagc || '', LIFE()?.aura ?? null, me.intro, me.face, me.body, me.eyes, me.hat, me.hair, me.hairC, me.hatHair, me.suit, me.wsk, me.cls, me.enh, Object.values(me.equip || {}).map(it => it?.id)]);
+const lookSig = () => JSON.stringify([wolfPetOf(me), me.lv, me.title, LIFE()?.badge || '', LIFE()?.tagc || '', LIFE()?.aura ?? null, me.intro, me.face, me.body, me.eyes, me.hat, me.hair, me.hairC, me.hatHair, me.suit, me.wsk, me.cls, me.enh, Object.values(me.equip || {}).map(it => it?.id)]);
 function lookChanged() { if (!NET.ready) return; const s = lookSig(); if (s === NET.sig) return; NET.sig = s; clearTimeout(NET.lookT); NET.lookT = setTimeout(() => netSend({ t: 'look' }), 1600); }
 
 // ───────── 차단 목록 (설정) ─────────
