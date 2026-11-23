@@ -3,6 +3,8 @@
   "weekly": [
     { "days": [5, 6, 0], "time": "21:00", "title": "정기 생방송", "platform": "chzzk" }
   ],
-  "events": [],
+  "events": [
+    { "date": "2026-11-23", "time": "21:00", "title": "짧뱅", "note": "짧은 방송 · 치지직", "url": "https://chzzk.naver.com/d44a982c742226605f4fcf3b6b4e7629" }
+  ],
   "off": []
 }
