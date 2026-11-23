@@ -17,7 +17,7 @@ import { Raid } from './raid.js';
 import { Quiz } from './quiz.js';
 import { Jack } from './jack.js';
 export { Jack };
-import { WOLF_PET, SKIN_PRESET, JOB_OPEN, JOBS, JOB_REQ, JOB_SK, jobCost, jobPickCost, jobHad, jobOf, jobKills, jobSkHas, jobSkReq, jobFix, kwNeedAsk, kwSplit, CLASSES as KW_CLS, gdgDerive } from '../../assets/js/game-rules.js';   // 2026-11-23 전직 · 황금 던전 버프 빼기
+import { setJobSale, jobSaleOn, WOLF_PET, SKIN_PRESET, JOB_OPEN, JOBS, JOB_REQ, JOB_SK, jobCost, jobPickCost, jobHad, jobOf, jobKills, jobSkHas, jobSkReq, jobFix, kwNeedAsk, kwSplit, CLASSES as KW_CLS, gdgDerive } from '../../assets/js/game-rules.js';   // 2026-11-23 전직 · 황금 던전 버프 빼기
 import { JACK, GDG_LOCK, bingoCoins, HALL_FUND, wishCost, WISH_PICK, WISH_BLESS, WISH_BUFF_MIN, wishBuff, HUNT_TIX, GOLD_DG, gdgCap, gdgSweep, gdgTix } from '../../assets/js/game-rules.js';
 import { maintGet, maintSet, MAINT_MSG } from './maint.js';
 import { track, bumpReject, scan, snapAll, restore, groups, hash as gHash, devOf } from './guard.js';
@@ -403,7 +403,14 @@ async function legendSet(env, user, k, d) {
 const chron = (env, kind, text) => env.DB.prepare('INSERT INTO chronicle (at, kind, text) VALUES (?, ?, ?)').bind(now(), kind, String(text).slice(0, 120)).run().then(() => { NEWS.at = 0; }).catch(() => {});
 
 // 캐릭터를 읽고 → 사냥 정산 → 바꾸고 → 저장. 그 사이 다른 요청이 먼저 바꿨으면(ver가 다르면) 처음부터 다시
+// 2026-11-24 전직 할인 이벤트 (settings 'job_sale' = {on}, 15초 기억)
+let JSALE_MEM = { at: 0, on: false };
+async function jobSaleGet(env, fresh) {
+  if (fresh || Date.now() - JSALE_MEM.at > 15e3) { try { const r = await env.DB.prepare("SELECT v FROM settings WHERE k = 'job_sale'").first(); JSALE_MEM = { at: Date.now(), on: !!(r && JSON.parse(r.v).on) }; } catch { JSALE_MEM.at = Date.now(); } }
+  setJobSale(JSALE_MEM.on); return JSALE_MEM.on;
+}
 async function play(env, user, fn, pu) {   // pu: 사냥 중 화면에서 마신 물약 (settle에 넘김)
+  await jobSaleGet(env);
   for (let tries = 0; tries < 4; tries++) {
     const r = await env.DB.prepare('SELECT * FROM characters WHERE user_id = ?').bind(user.id).first();
     const W = await world(env), c = toChar(r), at = now(), out = {}; c._adm = !!user.is_admin; c.gfx = worldFx(W, at); c._w = W;
@@ -438,7 +445,7 @@ async function play(env, user, fn, pu) {   // pu: 사냥 중 화면에서 마신
       if (res.legend) await legendSet(env, user, res.legend[0], res.legend[1]);
       if (lv0 < LV_CAP && c.lv >= LV_CAP) await chron(env, 'lv', `${user.nick}님이 ${LV_CAP}레벨이 되었어요!`);
       delete res.log; delete res.after; delete res.chron; delete res.legend;
-      return json({ me: meOut(user, c), ...out, ...res, tops: await tops(env) });
+      return json({ me: meOut(user, c), ...out, ...res, tops: await tops(env), jsale: jobSaleOn() ? 1 : 0 });
     }
   }
   fail(409, '동시에 여러 요청이 왔어요. 잠시 뒤에 다시 해 주세요');
@@ -750,7 +757,7 @@ const GAME = {
     const look = lookOf(c);
     const res = await jackDO(env).fetch('https://jack/join', { method: 'POST', body: JSON.stringify({ start: Number(b.start), uid: user.id, nick: user.nick, look }) });
     const j = await res.json(); if (!res.ok) fail(400, j.error || '참여하지 못했어요');
-    townOnly(c);   // 사냥 중이면 화면이 먼저 사냥터를 나옴
+    /* 2026-11-24 사냥 중에도 신청만 받음 (시작 시각에 화면이 사냥터를 나와 잭팟 맵으로 감) */
     const jobQuit = c.jobAt ? GAME['/api/job/quit'](c, {}, at) : null;
     return { jack: { start: j.start, end: j.end, n: j.n, win: j.win || 0 }, jobQuit };
   },
@@ -1838,6 +1845,12 @@ async function admin(p, m, req, env, user, url) {
     if (u.banned) fail(400, '테스트 계정이 차단돼 있어요');
     await DB.prepare('UPDATE users SET is_admin = 1, last_login = ? WHERE id = ?').bind(t, u.id).run();
     await done('switch', TEST_NICK); return json({ token: await newSession(env, u.id, true), nick: u.nick });
+  }
+  if (m === 'POST' && p === '/api/admin/jobsale') {   // 2026-11-24 전직 할인 이벤트 켜기/끄기 (끌 때까지)
+    const on = !!body.on;
+    await DB.prepare("INSERT OR REPLACE INTO settings (k, v) VALUES ('job_sale', ?)").bind(JSON.stringify({ on, at: now() })).run(); JSALE_MEM = { at: Date.now(), on }; setJobSale(on);
+    try { await toRooms(env, { act: 'notice', text: on ? '🎖️ 전직 이벤트! 지금 전직 비용 90% 할인 (이벤트가 끝날 때까지)' : '🎖️ 전직 할인 이벤트가 끝났어요' }); } catch {}
+    await done('jobsale', on ? '켬' : '끔'); return json({ ok: true, on });
   }
   if (m === 'POST' && p === '/api/admin/maint') {   // 관리자만 접속 가능 (점검 모드)
     const v = { on: !!body.on, msg: String(body.msg || '').trim().slice(0, 100) };

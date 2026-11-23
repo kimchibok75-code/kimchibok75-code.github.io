@@ -1240,13 +1240,13 @@ export const SKILLS = [
   SK('s_quake', 'sword', '대지 가르기', '⛰️', 3, 16, 'hit', { m: 4.6, stun: 1.5 }, '땅을 갈라 주변 몬스터 모두에게 큰 피해를 주고 멈추게 함'),
   // 2026-11-21 불굴의 의지(회복) → 검기 날리기: 초승달 검기를 멀리 날려 지나가는 길의 몬스터 모두 벰. id는 그대로 (모은 장 수 유지)
   SK('s_will', 'sword', '검기 날리기', '🌙', 3, 12.5, 'hit', { m: 4.2, wave: 1 }, '검을 크게 휘둘러 초승달 검기를 멀리 날림 (지나가는 길의 몬스터 모두)'),
-  SK('b_multi', 'bow', '연속 사격', '🏹', 1, 6, 'hit', { m: .8, x: 3 }, '화살 세 발을 빠르게 연달아 쏨'),
+  SK('b_multi', 'bow', '연속 사격', '🏹', 1, 3.66, 'hit', { m: .8, x: 3 }, '화살 세 발을 빠르게 연달아 쏨'),
   SK('b_poison', 'bow', '독화살', '🧪', 1, 9, 'hit', { m: 1, dot: 1.6 }, '독 묻은 화살. 맞은 몬스터가 몇 초 동안 독 피해를 입음'),
   SK('b_roll', 'bow', '뒤로 구르기', '💨', 2, 13, 'shield', { x: 2 }, '재빨리 굴러서 다음 공격을 피함'),
   SK('b_eye', 'bow', '매의 눈', '👀', 2, 20, 'buff', { crit: 35, dur: 7 }, '약점을 꿰뚫어 봐 잠깐 치명타 확률이 크게 오름. 그동안 치명타 상한이 70% → 100%로 풀리고, 100%를 넘는 확률은 치명타 피해로 바뀜'),
   SK('b_pierce', 'bow', '관통 화살', '🎯', 3, 15, 'hit', { m: 5 }, '힘껏 당겨 쏘는 묵직한 한 발'),
   SK('b_rain', 'bow', '화살비', '🌧️', 3, 22, 'hit', { m: 1.25, x: 5 }, '하늘에서 화살이 다섯 번 쏟아짐'),
-  SK('m_fire', 'staff', '불덩이', '🔥', 1, 6, 'hit', { m: 2.1 }, '뜨거운 불덩이를 날림'),
+  SK('m_fire', 'staff', '불덩이', '🔥', 1, 3.66, 'hit', { m: 2.1 }, '뜨거운 불덩이를 날림'),   // 2026-11-24 연속 사격·불덩이 쿨타임 6 → 3.66 (최대 Lv.10에서 3초, skPow cd × .82)
   SK('m_ice', 'staff', '얼음 창', '❄️', 1, 10, 'hit', { m: 1.6, stun: 2 }, '얼음 창으로 찌르고 몬스터를 얼려 멈추게 함'),
   SK('m_shield', 'staff', '마법 보호막', '🔮', 2, 16, 'shield', { x: 3 }, '보호막이 다음 공격 세 번을 막음'),
   SK('m_bolt', 'staff', '번개 사슬', '⚡', 2, 12, 'hit', { m: .85, x: 4, chain: 1 }, '번개가 주변 몬스터로 튀며 최대 네 마리를 때림 (혼자면 같은 몬스터를 네 번)'),
@@ -1294,7 +1294,12 @@ export const jobCost = lv => Math.floor(lv) * JOB_REQ.cost;   // 레벨에 정�
 // 2026-11-23 사용자: 직업마다 처음 한 번은 무료 → 한 번도 가져 본 적 없는 직업으로 바꾸면 0, 가져 본 직업으로 돌아가면 레벨 × 20만
 //   가져 본 직업 = life.jc.had (+ 예전 기록: 지금 직업 · 스킬을 해금한 직업)
 export const jobHad = c => { const J = c?.life?.jc || {}; return [...new Set([...(J.had || []), ...(J.job ? [J.job] : []), ...Object.keys(J.sk || {})])].filter(k => JOBS[k]); };
-export const jobPickCost = (c, job) => (jobHad(c).includes(job) ? jobCost(c.lv) : 0);
+// 2026-11-24 전직 할인 이벤트: 관리자가 켜면 끌 때까지 전직 비용 JOB_SALE.pct% 할인 (서버 settings 'job_sale' → 서버는 play()가, 화면은 응답의 jsale로 setJobSale)
+export const JOB_SALE = { pct: 90 };
+let JSALE = 0;
+export const setJobSale = v => { JSALE = v ? 1 : 0; };
+export const jobSaleOn = () => !!JSALE;
+export const jobPickCost = (c, job) => (jobHad(c).includes(job) ? Math.round(jobCost(c.lv) * (JSALE ? 1 - JOB_SALE.pct / 100 : 1)) : 0);
 // c 대표색 · hits 전 맵 광역 공격 타수 · sk 스킬 이름 [어그로, 광역, 각성] · d 설명 (색은 지시문 팔레트)
 export const JOBS = {
   berserker: { cls: 'sword', n: '버서커', i: '🪓', c: '#A83732', soon: 1, hits: 5, sk: ['광전사의 포효', '피의 폭풍', '피의 각성'], d: '피를 끓이며 앞으로만 나아가는 광전사. 거친 일격으로 적을 베어 넘겨요' },
@@ -1677,7 +1682,7 @@ export function houseSettle(h, now) {
 // 2026-11-23 💰 잭팟 레이드: 분수 잭팟이 터지면 2분 모집 → 1분 동안 모두가 당첨자를 때려 코인을 주움 (수동 전투 · 기본 공격만 · 모두 같은 공격 속도)
 // 걸린 돈 = 당첨금 × share (나머지는 당첨자가 바로 받음). 남은 코인·줍지 못한 코인은 당첨자에게 돌아감. 당첨자는 느리게 도망 (접속 중이면 직접, 아니면 서버가 움직임)
 // tick = 서버가 위치를 알리는 간격(초) · send = 화면이 내 위치를 보내는 간격 · per = 한 대에 나오는 돈 = 걸린 돈 ÷ max(minHits, 참가자 × hitsPer)
-export const JACK = { recruit: 120e3, fight: 60e3, outro: 6e3, share: .1, cap: 150, W: 40, H: 28, aspd: .22, range: 64, spd: 165, winSpd: 180, coinN: 3, coinR: 26, land: .55, minHits: 200, hitsPer: 120, tick: .1, send: .1 };
+export const JACK = { recruit: 120e3, fight: 60e3, outro: 6e3, share: .1, cap: 150, W: 40, H: 28, aspd: .22, range: 64, far: 150, spd: 165, winSpd: 180, coinN: 3, coinR: 26, land: .55, minHits: 200, hitsPer: 120, tick: .1, send: .1 };
 export const jackPer = (pool, n) => Math.max(1, Math.floor(pool / Math.max(JACK.minHits, n * JACK.hitsPer)));
 export const BINGO = { recruit: 120e3, cap: 150, max: 50, size: 5, intro: 6, every: 3.5, maxCalls: 45, outro: 6, penalty: 3, markPen: 1, W: 24, H: 16 };   // markPen: 안 나온 숫자를 누르면 그만큼(초) 칸을 못 누름 (2026-11-21)
 // 빙고 종류 (2026-11-21): need = 이기려면 필요한 줄 수. 1 = 보통 빙고, 3 = 3빙고 (3줄을 채우고 '3빙고!'를 외쳐야 함)

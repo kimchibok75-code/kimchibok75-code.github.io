@@ -121,7 +121,8 @@ export class Jack extends DurableObject {
       if (!this.live(R, t) || t - (P.hAt || 0) < JACK.aspd * 1000 * .8) return;
       P.hAt = t;
       const W = R.win, d = Math.hypot(W.x - P.x, W.y - P.y);
-      if (d > JACK.range + 28) return this.all({ t: 'h', by: a.uid, miss: 1, now: t });
+      const far = P.look?.cls === 'bow' || P.look?.cls === 'staff';   // 2026-11-24 활·지팡이는 원거리 (JACK.far), 검은 근거리
+      if (d > (far ? JACK.far : JACK.range) + 28) return this.all({ t: 'h', by: a.uid, miss: 1, now: t });
       P.hits++;
       if (!R.per) R.per = jackPer(R.pool, Object.keys(R.players).length);
       const amt = Math.min(R.left, R.per), out = [];
