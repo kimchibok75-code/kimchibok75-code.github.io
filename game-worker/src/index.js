@@ -639,6 +639,7 @@ const GAME = {
     if (cost) spend(c, cost);
     J.had = [...new Set([...jobHad(c), job])];
     J.job = job; J.n = (J.n || 0) + 1; J.at = at;
+    J.sk[job] = (J.sk[job] | 0) | 1;   // 2026-11-23 사용자: 전직하면 Lv.100 스킬은 해금된 채로 받음
     c.cls = cls; c.hp = Math.min(c.hp, derive(c).maxHp);   // 전직한 계열 무기로 바로 바꿔 듦 (전직 스킬이 켜지게)
     return { job, from, cost, log: ['job', `${from ? JOBS[from].n : '첫 전직'} → ${JOBS[job].n}${cost ? ` −${cost}` : ''}`] };
   },
@@ -1396,7 +1397,9 @@ async function profile(env, idS) {
   const v = { id, nick: r.nick, joined: r.joined, ...lookRow(r), stats: {
     kills: g('kills'), boss: g('boss'), fish: g('fish'), crops: g('crops'), job: g('job'),
     trees: cn.trees === undefined ? gatherGuess(cn, 'trees') : g('trees'), rocks: cn.rocks === undefined ? gatherGuess(cn, 'rocks') : g('rocks'),
-    raid: g('raid'), bingo: g('bingo') } };
+    raid: g('raid'), bingo: g('bingo'),
+    kw: { sword: g('kw_sword'), bow: g('kw_bow'), staff: g('kw_staff') },   // 2026-11-23 무기별 처치
+    kj: Object.fromEntries(Object.keys(cn).filter(k => k.startsWith('kj_')).map(k => [k.slice(3), g(k)])) } };   // 2026-11-23 직업을 달고 잡은 수
   if (PROF_MEM.size > 400) PROF_MEM.clear();
   PROF_MEM.set(id, { at: now(), v });
   return json(v);

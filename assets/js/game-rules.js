@@ -407,10 +407,15 @@ export const totalPoints = lv => (lv - 1) * POINTS_PER_LV;
 // opt (2026-11-21 캐릭터창 '효과로 오른 값' · 세부 표): true = 능력치·레벨만 (장비·스킨·도감·칭호·버프·초보자 모두 뺌)
 //   { gear: false, fx: {…}, nb: false } = 장비 수치 빼기 · 이 효과만 쓰기 · 초보자 버프 빼기
 // 2026-11-22 치명타 확률 최대 100% (예전 70%). 100%를 넘는 몫은 치명타 피해로 바꿈: 1%p당 +0.2%, 상한 없음 (사용자 결정)
-export const CRIT_MAX = 100, CRIT_OVER = { k: .2, max: Infinity };
-export const critOver = raw => Math.min(CRIT_OVER.max, Math.max(0, raw - CRIT_MAX) * CRIT_OVER.k);
-// 치명타 굴리기: b = 스킬 버프(매의 눈 등)로 잠깐 더한 확률. 버프로 100%를 넘는 몫도 치명타 피해로 바꿈. 치명타면 피해 배율, 아니면 0
-export const critHit = (D, b = 0) => { const r0 = D.critRaw ?? D.crit, raw = r0 + (b || 0); return Math.random() * 100 < Math.min(CRIT_MAX, raw) ? (D.critM || 1.5) + (critOver(raw) - critOver(r0)) / 100 : 0; };
+// 2026-11-23 사용자: 치명타 확률 상한 70%로 되돌림 (필살·치명 겹침을 뺀 뒤 주 능력치보다 치명타 의존이 커서)
+//   상한 돌파 · 치명 피해 변환은 궁수 「매의 눈」이 켜져 있는 동안만: 상한이 100%로 풀리고, 100%를 넘는 몫은 1%p당 치명타 피해 +0.2%
+export const CRIT_MAX = 70, CRIT_EYE = 100, CRIT_OVER = { k: .2, max: Infinity };
+export const critOver = raw => Math.min(CRIT_OVER.max, Math.max(0, raw - CRIT_EYE) * CRIT_OVER.k);
+// 치명타 굴리기: b = 매의 눈으로 잠깐 더한 확률 (b > 0이면 매의 눈이 켜진 것 → 상한 100% + 넘는 몫은 치명타 피해). 치명타면 피해 배율, 아니면 0
+export const critCap = b => (b > 0 ? CRIT_EYE : CRIT_MAX);
+export const critHit = (D, b = 0) => { const raw = (D.critRaw ?? D.crit) + (b || 0); return Math.random() * 100 < Math.min(critCap(b), raw) ? (D.critM || 1.5) + (b > 0 ? critOver(raw) / 100 : 0) : 0; };
+// 치명타 평균 배율 (전 맵 광역 공격처럼 한 번에 계산할 때)
+export const critExp = (D, b = 0) => { const raw = (D.critRaw ?? D.crit) + (b || 0); return 1 + Math.min(critCap(b), raw) / 100 * ((D.critM || 1.5) + (b > 0 ? critOver(raw) / 100 : 0) - 1); };
 export function derive(c, opt) {
   const o = opt === true ? { gear: false, fx: {}, nb: false } : opt || {}, bare = o.gear === false;
   const b = { str: 0, dex: 0, int: 0, luk: 0, crit: 0, gold: 0 }, E = c.enh || {}, fx = o.fx || statFx(c); let def = 0, hp = 0;
@@ -424,7 +429,7 @@ export function derive(c, opt) {
   const nb = o.nb === false ? 0 : newbie(c);   // 2026-11-21 초보자 버프 (1~50레벨): 경험치·골드 2배
   return { god, b, str, dex, int, luk, atk, nb, mag, hit: staff ? mag : atk, magic: staff, far: !!wt.far, wt: cls, cls, fx, skills: [...mySkills(c, cls), ...jobSkills(c, cls)],   /* 2026-11-23 전직 스킬도 같은 목록 */
     def: Math.round((def + str * .5) * (1 + (fx.defP || 0) / 100)), mdef: Math.round((def * .5 + int * .5) * (1 + ((fx.defP || 0) + (fx.mdefP || 0)) / 100)), maxHp: Math.round((100 + c.lv * 20 + str * 5 + dex * 2 + hp) * (1 + (fx.hpP || 0) / 100)),
-    gap: wt.gap / Math.min(bow ? BOW_ASPD_MAX : 2, 1 + dex * .005) / (1 + (fx.aspd || 0) / 100), spd: Math.min(1.8, (1 + dex * .003) * (1 + (fx.spdP || 0) / 100)), crit: Math.min(CRIT_MAX, 5 + luk * .25 + (fx.crit || 0)), critRaw: 5 + luk * .25 + (fx.crit || 0), critOv: critOver(5 + luk * .25 + (fx.crit || 0)), critM: 1.5 + ((fx.critD || 0) + critOver(5 + luk * .25 + (fx.crit || 0))) / 100,
+    gap: wt.gap / Math.min(bow ? BOW_ASPD_MAX : 2, 1 + dex * .005) / (1 + (fx.aspd || 0) / 100), spd: Math.min(1.8, (1 + dex * .003) * (1 + (fx.spdP || 0) / 100)), crit: Math.min(CRIT_MAX, 5 + luk * .25 + (fx.crit || 0)), critRaw: 5 + luk * .25 + (fx.crit || 0), critOv: 0, critM: 1.5 + (fx.critD || 0) / 100,
     eva: Math.min(45, dex * .2 + (fx.eva || 0)), sp: Math.min(SP_MAX, 5 + int * .1 + (fx.sp || 0)), spMul: Math.min(SPMUL_MAX, 2 + int * .02) * (wt.sp || 1), goldB: nbB(nb, NEWBIE.gold, Math.min(LUK_GOLD_MAX, luk) + (fx.goldP || 0)), expB: nbB(nb, NEWBIE.exp, fx.expP || 0), enhB: Math.min(15, luk * .05 + (fx.enhB || 0)),
     bossP: fx.bossP || 0, steal: fx.steal || 0, walkM: (staff ? STAFF_WALK : 1) * incWalk(c), cleave: cls === 'sword' ? CLEAVE.hit : 0, cleaveSk: cls === 'sword' ? CLEAVE.sk : 0, pierce: bow ? PIERCE.k : 0, regen: HUNT.huntRegen + (fx.regen || 0) / 100, potP: fx.potP || 0 };
 }
@@ -1203,7 +1208,7 @@ export const SKILLS = [
   SK('b_multi', 'bow', '연속 사격', '🏹', 1, 6, 'hit', { m: .8, x: 3 }, '화살 세 발을 빠르게 연달아 쏨'),
   SK('b_poison', 'bow', '독화살', '🧪', 1, 9, 'hit', { m: 1, dot: 1.6 }, '독 묻은 화살. 맞은 몬스터가 몇 초 동안 독 피해를 입음'),
   SK('b_roll', 'bow', '뒤로 구르기', '💨', 2, 13, 'shield', { x: 2 }, '재빨리 굴러서 다음 공격을 피함'),
-  SK('b_eye', 'bow', '매의 눈', '👀', 2, 20, 'buff', { crit: 35, dur: 7 }, '약점을 노려 잠깐 치명타 확률이 크게 오름'),
+  SK('b_eye', 'bow', '매의 눈', '👀', 2, 20, 'buff', { crit: 35, dur: 7 }, '약점을 꿰뚫어 봐 잠깐 치명타 확률이 크게 오름. 그동안 치명타 상한이 70% → 100%로 풀리고, 100%를 넘는 확률은 치명타 피해로 바뀜'),
   SK('b_pierce', 'bow', '관통 화살', '🎯', 3, 15, 'hit', { m: 5 }, '힘껏 당겨 쏘는 묵직한 한 발'),
   SK('b_rain', 'bow', '화살비', '🌧️', 3, 22, 'hit', { m: 1.25, x: 5 }, '하늘에서 화살이 다섯 번 쏟아짐'),
   SK('m_fire', 'staff', '불덩이', '🔥', 1, 6, 'hit', { m: 2.1 }, '뜨거운 불덩이를 날림'),
@@ -1233,7 +1238,7 @@ export function skText(s, lv) {
   const p = skPow(s, lv), pc = x => Math.round(x * 100) + '%';
   const eff = s.k === 'hit' ? `피해 ${pc(p.m)}${p.n > 1 ? ` × ${p.n}번` : ''}${p.stun ? ` · ${p.stun}초 멈춤` : ''}${p.dot ? ` · 독 ${pc(p.dot)}` : ''}`
     : s.k === 'summon' ? `${p.dur}초 동안 요정이 ${p.fr}초마다 공격 · 한 번 피해 ${pc(p.m)}`
-    : s.k === 'heal' ? `체력 ${Math.round(p.v)}% 회복` : s.k === 'shield' ? `공격 ${p.sh}번 막기` : `${p.dur}초 동안 ${p.atk ? `공격력 +${Math.round(p.atk)}%` : `치명타 +${Math.round(p.crit)}%p`}`;
+    : s.k === 'heal' ? `체력 ${Math.round(p.v)}% 회복` : s.k === 'shield' ? `공격 ${p.sh}번 막기` : `${p.dur}초 동안 ${p.atk ? `공격력 +${Math.round(p.atk)}%` : `치명타 +${Math.round(p.crit)}%p · 치명타 상한 100% · 넘는 1%p당 치명타 피해 +${CRIT_OVER.k}%`}`;
   return `${eff} · 쿨타임 ${(s.k === 'summon' ? p.cd - p.dur : p.cd).toFixed(1)}초`;   // 요정: 요정이 사라진 뒤부터 센 쿨타임
 }
 // 가진 스킬: c.life.sk = { 스킬id: 모은 장 수 }. 지금 클래스 스킬만 사냥에서 씀
@@ -1310,7 +1315,7 @@ export const JOB_SK_KILLS = [0, 20000];
 export const jobJobKills = (c, job) => c?.life?.cnt?.['kj_' + job] || 0;
 export function jobSkReq(c, job, i) {
   const s = JOB_SK[i], J = JOBS[job], out = [{ t: `캐릭터 Lv.${s.lv}`, v: c.lv, need: s.lv }];
-  if (i === 0) { const sk = c.life?.sk || {}, L = SKILLS.filter(x => x.cls === J.cls); out.push({ t: `${CLASSES[J.cls].n} 스킬 ${L.length}개 모두 MAX`, v: L.filter(x => skLv(sk[x.id] || 0) >= SK_MAX).length, need: L.length }); }
+  if (i === 0) out.push({ t: `${J.n}(으)로 전직하면 바로 배움`, v: jobOf(c) === job ? 1 : 0, need: 1 });   // 2026-11-23 사용자: Lv.100 스킬은 전직하면 해금된 채로 (예전 조건: 계열 스킬 6개 MAX) }
   else out.push({ t: `${J.n}(으)로 잡은 몬스터`, v: jobJobKills(c, job), need: JOB_SK_KILLS[i] });
   return out.map(r => ({ ...r, ok: r.v >= r.need }));
 }
@@ -1339,7 +1344,9 @@ export function jobSkills(c, cls = c.cls) {
 export const KW_VER = 3;
 export const kwNeedAsk = c => (c?.life?.kwb || 0) < KW_VER && (c?.life?.cnt?.kills || 0) > 0;
 export function jobFix(c) {
-  const L = c.life; if (!L || (L.kwb || 0) >= KW_VER) return;
+  const L = c.life, J = L?.jc;
+  if (J && JOBS[J.job] && !((J.sk?.[J.job] | 0) & 1)) J.sk = { ...(J.sk || {}), [J.job]: (J.sk?.[J.job] | 0) | 1 };   // 2026-11-23 사용자: 이미 전직한 사람도 Lv.100 스킬 해금
+  if (!L || (L.kwb || 0) >= KW_VER) return;
   if (!((L.cnt?.kills || 0) > 0)) L.kwb = KW_VER;
 }
 export function kwSplit(c, how) {   // how: 'sword' | 'bow' | 'staff' | 'even'

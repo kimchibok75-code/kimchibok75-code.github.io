@@ -314,6 +314,8 @@ img.ico[alt^="⚜"], img.ico[alt^="🔆"], img.ico[alt^="🖐"], img.ico[alt^="�
 #modal .legendpop h3, #modal .legendpop p { text-align: center; justify-content: center; width: 100%; } #modal .legendpop .fpic.big { display: block; margin-left: auto; margin-right: auto; } #modal .legendpop .btn { display: block; margin-left: auto; margin-right: auto; }
 #fbagList, #cbagList { grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 5px; } #fbagList .fcard, #cbagList .fcard { min-height: 0; cursor: pointer; padding: 6px 2px 4px; } #fbagList .fpic, #cbagList .fpic { width: 48px; height: 34px; }
 /* 캐릭터창 칭호 줄: 뱃지 + 칭호 가운데 (2026-11-20) */
+.meInfoRow { justify-content: center; margin: 2px 0 0; } .meInfo { border: 1px solid var(--line); background: var(--paper-2, #f5f1e8); color: inherit; border-radius: 999px; padding: 3px 12px; font: inherit; font-size: calc(12px * var(--fs)); font-weight: 800; cursor: pointer; } .meInfo:hover { filter: brightness(.96); }
+.skinc { background: linear-gradient(135deg, #ffe08a, #ffb84d); color: #5a3300; font-weight: 900; border: 0; cursor: pointer; animation: skincP 1.6s ease-in-out infinite; } @keyframes skincP { 50% { box-shadow: 0 0 0 4px rgba(255, 190, 70, .35); } }
 .meTitleRow { justify-content: center; align-items: center; gap: 6px; } .meTop { margin: 0; border: 0; cursor: pointer; font-size: 12px; padding: 2px 7px; flex: none; font-family: inherit; } .meTop[hidden] { display: none; }
 .cr-ico { border-radius: 10px; display: grid; place-items: center; } .cr-row.off .cr-ico { opacity: .7; } .cr-row.off .t { color: var(--ink-soft, #6b7280); } .cr-on { font-weight: 900; color: #2f8f46; white-space: nowrap; } .cr-lock { font-weight: 800; color: #9aa1ab; white-space: nowrap; } .meBadge { width: 30px; height: 30px; cursor: pointer; flex: none; } .meBadge[hidden] { display: none; }
 /* 도감 센터 (2026-11-20) */
@@ -1364,6 +1366,7 @@ body.hunting .zoom { display: none; }
   .panel-body > .bars .bar { height: 18px; } .panel-body > .bars .bar span { font-size: calc(11px * var(--fs)); }
   .me .intro { grid-column: 1 / -1; grid-row: 3; margin: 0; text-align: left; font-size: calc(13px * var(--fs)); }
   .me .intro:empty { display: none; }
+  .me .meInfoRow { grid-column: 1 / -1; grid-row: 4; justify-content: flex-start; margin: 0; }
   .mepow { margin: 0; padding: 4px 10px; }
   .clsbar { margin: 0; } .jobnow { padding: 6px 10px; }
 }
@@ -1604,6 +1607,7 @@ a.iconbtn { color: inherit; text-decoration: none; }
         <canvas id="meCanvas" aria-label="내 캐릭터"></canvas>
         <h2><span class="lv" id="meLv">Lv.1</span><span id="meName">김복단</span><button type="button" class="nkbtn" id="nickBtn" aria-label="닉네임 바꾸기" title="닉네임 바꾸기">✏️</button></h2>
         <div class="row meTitleRow"><canvas class="meBadge" id="meBadge" width="64" height="64" hidden title="뱃지"></canvas><button type="button" class="badge tbtn" id="meTitle" title="칭호 보기">🏷️ 새로 온 ›</button><button type="button" class="toptag meTop" id="meTop" hidden title="눌러서 왕관 보기"></button></div><!-- 2026-11-23 사용자: 왕관은 칭호 오른쪽, 같이 가운데 -->
+        <div class="row meInfoRow"><button type="button" class="meInfo" id="meInfo" title="내 누적 기록 보기">📊 내 정보</button></div><!-- 2026-11-23 사용자: 랭킹 프로필 창을 내 것으로 -->
 
         <p class="intro" id="meIntro">림월드 좋아하는 김복단이에요</p>
       </div>
@@ -1683,6 +1687,7 @@ a.iconbtn { color: inherit; text-decoration: none; }
       <button type="button" class="chip cpn gold" id="cpnGold" hidden title="골드 1.5배 쿠폰 (누르면 설명)"></button>
       <button type="button" class="chip raidc" id="raidChip" hidden title="레이드 모집 중 (누르면 참여 창)"></button>
       <button type="button" class="chip raidc bgc" id="bgChip" hidden title="빙고 모집 중 (누르면 참여 창)"></button>
+      <button type="button" class="chip skinc" id="skinChip" hidden title="받을 수 있는 스킨이 있어요 (누르면 받으러 가기)"></button>
       <span class="chip ev" id="evChip" hidden></span>
       <span class="spacer"></span>
       <a class="iconbtn" id="homeBtn" href="./" aria-label="김치복 홈페이지로" title="김치복 홈페이지로 돌아가기">🏠</a>
@@ -1762,7 +1767,7 @@ a.iconbtn { color: inherit; text-decoration: none; }
 
 <script type="module">
 'use strict';
-import { RDIVE, HALL_FUND, wishCost, OPT_G, optRange, critHit, critOver, CRIT_MAX, GOLD_DG, gdgTix, gdgGold, gdgHpF, gdgAtk, gdgSweep, gdgKind, cafeMul, LICH, FREEZE, lichSkPick, EVENT_SHOP, COUPONS, gachaCostN, skCostN, skAllMax, cpnLeft, BINGO, bingoCallAt, bingoLastAt, bingoLines, bingoNeed, bingoName, BINGO_LINES, BINGO_FLOOR, BINGO_WALK, BINGO_HOST, bingoCoins, NEWBIE, raidSlotStart, INCENSE, incLv, SAVER, CHAIN, CLEAVE, PIERCE, PRESET_CD, presetSkipCost, JOB_GUEST, GACHA_COST, CAFE, cafeLv, GUIDE_Q, guideProg, GUIDE_MARKS, TAG_COLORS, AURA_SETS, AURA_NEED, auraGot, auraOk, FISH_KING, KINGS, kingNext, kingNeed, kingGoal, kingReady, fkItem, jobGuests, gimOf, gimDmg, MON_GIM, GIMMICK, needExp, GRADES, WTYPES, SLOTS, STATS, CLASSES, WEAPON_SLOTS, ARMOR_SLOTS, ENH_RATE, ENH_COST, ENH_MAX, ENH_STEP, HATS, EYE_SKINS, SUITS, WSKINS, hairId, wskKey, raidSet, RAID, RAID_BOSS, RAID_HIT, OGRE_SWING, raidBossOf, raidPattern, raidReward, raidCrowd, raidDps, RSK, rskCount, rskLv, rskNeed, rskFx, AUTO_LIFE, lifeExpHour, lifeExp, HOUSE_TIERS, HOUSE_INC_CAP, houseSettle, HAIRS, HAIR_COLORS, itemStats, itemPower, itemIcon, itemName, itemDesc, dismantle, GACHA, GACHA_ODDS, GACHA_TEN, gachaInfo, SKILLS, SK_RARE, SK_NEED, SK_MAX, skLv, skText, skPow, SKILL_GACHA, skGachaInfo, PRESETS, derive as deriveOf, deriveSteps, pick, nickChecks as nickRule, pwChecks, newCharacter, MONS, FIELDS, POTS, HUNT, LV_CAP, spentPoints, biteDmg, enhRate, JOB, FISH_GRADES,
+import { RDIVE, HALL_FUND, wishCost, OPT_G, optRange, critHit, critOver, critExp, critCap, CRIT_MAX, GOLD_DG, gdgTix, gdgGold, gdgHpF, gdgAtk, gdgSweep, gdgKind, cafeMul, LICH, FREEZE, lichSkPick, EVENT_SHOP, COUPONS, gachaCostN, skCostN, skAllMax, cpnLeft, BINGO, bingoCallAt, bingoLastAt, bingoLines, bingoNeed, bingoName, BINGO_LINES, BINGO_FLOOR, BINGO_WALK, BINGO_HOST, bingoCoins, NEWBIE, raidSlotStart, INCENSE, incLv, SAVER, CHAIN, CLEAVE, PIERCE, PRESET_CD, presetSkipCost, JOB_GUEST, GACHA_COST, CAFE, cafeLv, GUIDE_Q, guideProg, GUIDE_MARKS, TAG_COLORS, AURA_SETS, AURA_NEED, auraGot, auraOk, FISH_KING, KINGS, kingNext, kingNeed, kingGoal, kingReady, fkItem, jobGuests, gimOf, gimDmg, MON_GIM, GIMMICK, needExp, GRADES, WTYPES, SLOTS, STATS, CLASSES, WEAPON_SLOTS, ARMOR_SLOTS, ENH_RATE, ENH_COST, ENH_MAX, ENH_STEP, HATS, EYE_SKINS, SUITS, WSKINS, hairId, wskKey, raidSet, RAID, RAID_BOSS, RAID_HIT, OGRE_SWING, raidBossOf, raidPattern, raidReward, raidCrowd, raidDps, RSK, rskCount, rskLv, rskNeed, rskFx, AUTO_LIFE, lifeExpHour, lifeExp, HOUSE_TIERS, HOUSE_INC_CAP, houseSettle, HAIRS, HAIR_COLORS, itemStats, itemPower, itemIcon, itemName, itemDesc, dismantle, GACHA, GACHA_ODDS, GACHA_TEN, gachaInfo, SKILLS, SK_RARE, SK_NEED, SK_MAX, skLv, skText, skPow, SKILL_GACHA, skGachaInfo, PRESETS, derive as deriveOf, deriveSteps, pick, nickChecks as nickRule, pwChecks, newCharacter, MONS, FIELDS, POTS, HUNT, LV_CAP, spentPoints, biteDmg, enhRate, JOB, FISH_GRADES,
   T, MW, MH, START, STAGES, maxSt, gachaOddsOf, ITEM_NAMES, makeItem, OPTS, OPT_N, W_OPTS, A_OPTS, optText, FISH_SHOP, FISHING, fishOdds, fishHit, fishCasts, isBigFish, DEX_STEP, DEX_FX, DEX_SKINS, dexN, dexSkinGot, SKIN_THEMES, themeKeys, themeGot, themeDone, BADGES, BADGE_GROUPS, badgeOf, hasBadge, FISH_RIVER, FISH_SEA, FISH_LIST, FISH_BY, fishByName, FG_KEYS, RODS, BAITS, FISH_BAG, FISH_STORE, CROP_STORE, CROP_LIST, CROP_BY, HOES, FERTS, FARM, farmPlots, cropPool, cropOdds, cropW, plotStage, isBigCrop, GATHER, RES, WORK, workSettle, WORK_PRO, workOne, workRate, HOUSE, costText, WISH, WISH_TABLE, wishTable, WISH_K, WISH_N, WISH_PICK, WISH_BLESS, WISH_BUFF_MIN, wishOdds, wishBuff, HUNT_TIX, BUFFS, wishGold, wishExp, huntGoldN, huntExpN,
   TITLES, TITLE_GROUPS, titleOf, titleName, titleProg, titleFx, skinFx, fxText,
   dayKey, dailyTasks, dailyProg, DAILY_N, STAMP_GOAL, dailyGold, weekBox, eventNow, nextEvent, EVENTS, LIVE_FX, liveGift, VILLAGE, worldFx, NPC_MAX, npcBlk, npcLeft, npcList, npcProg, npcActive, npcGold, npcExp, npcRew, potPick, OFFLINE_LIFE } from './assets/js/game-rules.js?v=__BUILD__';
@@ -5883,7 +5888,7 @@ function raidJobCast(s, p, D, D0) {
     const bt = RD.bt > 0, ab = (1 + (bt ? RD.batk : 0) / 100);
     let d = D.hit * p.m / n * ab * jobSkMul(p, D), crit = false;
     if (p.judge || p.curse || p.gust) { const cm = critHit(D, bt ? RD.bcrit : 0); if (cm) { d *= cm; crit = true; } }   // 심판의 빛: 타격마다 치명타를 굴림
-    else d *= 1 + Math.min(CRIT_MAX, D.crit + (bt ? RD.bcrit : 0)) / 100 * ((D.critM || 1.5) - 1);   // 다른 직업: 치명타 평균값 (사냥터와 같음)
+    else d *= critExp(D, bt ? RD.bcrit : 0);   // 다른 직업: 치명타 평균값 (사냥터와 같음)
     const bd = Math.max(1, Math.round(d * (1 + (D.bossP || 0) / 100) * RDEF())); RD.acc += bd;
     const B = { x: D0.x + (RD.ldx || 0), y: D0.y + (RD.ldy || 0), d: { s: 2.2 } };
     if (!k) jfxStormHit(p.job, i, n, B);   /* 팔라딘·워록·와헌 타격 연출은 raidJobVis가 (하나만) */
@@ -6483,8 +6488,7 @@ function jobCast(s, p, D) {
   } else if (s.k === 'awake') { HT.aw = p.dur; HT.awJob = p.job; HT.awMax = p.dur; jfxAwake(p.job, me.x, me.y); fxShake(6); sfx('levelup'); }
   else if (s.k === 'storm') {   // 전 맵 광역 공격: 총피해를 먼저 정하고(치명타는 기대값) 타수로 똑같이 나눔 → 직업마다 타수가 달라도 총피해 같음
     const n = Math.max(1, p.n), bt = HT.bt > 0, aw = HT.aw > 0, step = p.dur / n;
-    const cr = Math.min(CRIT_MAX, D.crit + (bt ? HT.bcrit : 0) + (aw ? JOB_AW.crit : 0));
-    const base = D.hit * p.m * (1 + cr / 100 * ((D.critM || 1.5) - 1)) * (1 + ((bt ? HT.batk : 0) + (aw ? JOB_AW.atk : 0)) / 100) * jobSkMul(p, D);
+    const base = D.hit * p.m * critExp(D, (bt ? HT.bcrit : 0) + (aw ? JOB_AW.crit : 0)) * (1 + ((bt ? HT.batk : 0) + (aw ? JOB_AW.atk : 0)) / 100) * jobSkMul(p, D);
     if (p.judge) { jfxJudgeCast(me.x, me.y); fxShake(9); sfx('levelup'); }   // 2026-11-23 팔라딘 심판의 빛: 하늘에 거대한 문양
     else if (p.curse) { jfxCurseCast(me.x, me.y); HT.curse = curseMake(HW * T, HH * T, p.dur + .6); fxShake(10); sfx('roar'); }
     else if (p.gust) { jfxGustStart(me.x, me.y, p.dur + .4, true); HT.ride = p.dur + .4; HT.rideA = null; fxShake(6); sfx('roar'); sfx('warp'); }   // 2026-11-23 와일드헌터 늑대 질풍 (사용자: 늑대 한 마리를 타고 빠르게 뛰어다니며 쏨)   // 2026-11-23 워록 죽음의 저주: 어둠이 솟고 맵에 사슬
@@ -8800,7 +8804,14 @@ function setLive(on) { S.live = on; $('#liveBanner').hidden = !on; toast(on ? '�
 // 2026-11-21 누적 기록 (서버 /api/profile, 사람마다 1분 기억 → 화면도 1분 기억)
 const PROFC = new Map();
 const PSTAT = [['kills', '⚔️', '몬스터 처치'], ['boss', '👑', '보스 처치'], ['fish', '🎣', '낚은 물고기'], ['crops', '🌾', '수확한 작물'], ['job', '☕', '카페 알바'], ['trees', '🪓', '벤 나무'], ['rocks', '⛏️', '캔 바위'], ['raid', '🐉', '레이드'], ['bingo', '🎱', '빙고 성공']];
-const pstatHtml = v => !v ? '<p class="pstat-wait">기록 불러오는 중…</p>' : `<div class="pstat">${PSTAT.map(([k, i, n]) => `<div><span>${i}</span><b>${fmtN(v.stats?.[k])}</b><small>${n}</small></div>`).join('')}</div>`;
+// 2026-11-23 사용자: 검 · 활 · 지팡이로 잡은 수 + 직업을 달고 잡은 수 (직업은 잡은 게 있는 것만)
+const PSTAT_KW = [['kw_sword', '🗡️', '검으로 처치'], ['kw_bow', '🏹', '활로 처치'], ['kw_staff', '🪄', '지팡이로 처치']];
+const pstatHtml = v => { if (!v) return '<p class="pstat-wait">기록 불러오는 중…</p>';
+  const cell = ([k, i, n], x) => `<div><span>${i}</span><b>${fmtN(x ?? v.stats?.[k])}</b><small>${n}</small></div>`;
+  const kj = Object.entries(v.stats?.kj || {}).filter(([j, n]) => JOBS[j] && n > 0);
+  return `<div class="pstat">${PSTAT.map(r => cell(r)).join('')}</div>`
+    + (v.stats?.kw ? `<p class="pstat-h">🗡️ 무기별 처치</p><div class="pstat">${PSTAT_KW.map(r => cell(r, v.stats.kw[r[0].slice(3)])).join('')}</div>` : '')
+    + (JOB_OPEN && kj.length ? `<p class="pstat-h">🎖️ 직업을 달고 처치</p><div class="pstat">${kj.map(([j, n]) => cell(['', JOBS[j].i, `${JOBS[j].n}(으)로 처치`], n)).join('')}</div>` : ''); };
 async function profGet(id) {
   const c = PROFC.get(id); if (c && Date.now() - c.at < 60e3) return c.v;
   const v = await api(`/api/profile?id=${id}`); PROFC.set(id, { at: Date.now(), v }); return v;
@@ -8816,7 +8827,7 @@ function openProfile(p, back) {
     <ul class="ilist">${gear.map(([k, it]) => row(gIcon(it), itemTag(it), `${SLOTS[k].n}${p.enh?.[k] ? ` +${p.enh[k]}` : ''} · ${itemDesc(it, p.enh?.[k] || 0)}`, '')).join('')}</ul>
     <p class="pstat-h">📊 지금까지</p><div id="pStat">${pstatHtml(PROFC.get(p.id)?.v)}</div>
     ${back ? `<div class="actions"><button class="btn" data-p="back">← 랭킹으로 돌아가기</button></div>` : ''}
-    <div class="actions pact"${back ? ' hidden' : ''}>
+    <div class="actions pact"${back || p.id === me.uid ? ' hidden' : ''}>
       <button class="btn" data-p="home">🏠 집 구경 가기<small>집은 언제나 모두 공개</small></button>
       <button class="btn" data-p="wave">👋 손 흔들어 인사</button>
       <button class="btn" data-p="block">🙈 차단하기<small>말과 캐릭터가 안 보여요</small></button>
@@ -9160,8 +9171,8 @@ const dvDiff = (k, d) => { const eps = ['gap', 'critM', 'spMul', 'spd'].includes
 function skBuffNow() { const o = RD?.bt > 0 ? RD : HT?.bt > 0 ? HT : null; return o ? { atk: o.batk || 0, crit: o.bcrit || 0, left: o.bt, n: o.bname || '⚡ 스킬' } : null; }
 function withSkBuff(D, b) {
   if (!b) return D;
-  const raw = (D.critRaw ?? D.crit) + b.crit, ov = critOver(raw), k = 1 + b.atk / 100;
-  return { ...D, atk: D.magic ? D.atk : Math.round(D.atk * k), mag: D.magic ? Math.round(D.mag * k) : D.mag, crit: Math.min(CRIT_MAX, raw), critRaw: raw, critOv: ov, critM: D.critM + (ov - (D.critOv || 0)) / 100 };
+  const raw = (D.critRaw ?? D.crit) + b.crit, ov = b.crit > 0 ? critOver(raw) : 0, k = 1 + b.atk / 100;   // 2026-11-23 매의 눈일 때만 상한 100% + 넘는 몫 → 치명타 피해
+  return { ...D, atk: D.magic ? D.atk : Math.round(D.atk * k), mag: D.magic ? Math.round(D.mag * k) : D.mag, crit: Math.min(critCap(b.crit), raw), critRaw: raw, critOv: ov, critM: D.critM + ov / 100 };
 }
 const skBuffTxt = b => [b.atk && `공격력 +${Math.round(b.atk)}%`, b.crit && `치명타 확률 +${Math.round(b.crit)}%p`].filter(Boolean).join(' · ');
 let SKB_SIG = '';
@@ -11721,6 +11732,31 @@ function drawMon(m, t) {
 $('#meTitle').onclick = () => goDex('title');
 $('#meBadge').onclick = () => goDex('badge');
 $('#meTop').onclick = () => crownSheet();
+$('#meInfo').onclick = () => { PROFC.delete(me.uid); openProfileId(me.uid); };
+// 2026-11-23 사용자: 받을 수 있는 스킨(왕 세트 · 직업 세트)이 생기면 위쪽 칩 줄에 고정 알림 → 누르면 그 창으로 바로
+const SKIN_GO = [['fish', 'fishshop'], ['mine', 'quarry'], ['wood', 'lumber'], ['farm', 'farmshed'], ['hunt', 'hrest'], ['cafe', 'cafe'], ['paladin', 'sword'], ['warlock', 'staff'], ['wildhunter', 'bow']];
+const skinReady = () => (me?.life ? SKIN_GO.filter(([k]) => KINGS[k] && kReady(KINGS[k]) && (!(k in JOB_KING) || JOB_OPEN)) : []);
+function skinGo(k, w) {
+  if (HT || RD) return toast('🎁 마을로 돌아온 뒤에 받을 수 있어요');
+  if (k in JOB_KING) { const p = JCN.find(x => x.cls === w); S.btab['jc_' + w] = 'king'; return jcSheet(p); }   // 전직관 창 → 🎨 스킨 탭
+  const b = BUILDINGS.find(x => x.id === w); if (!b) return; S.btab[w] = 'king'; openBuilding(b);
+}
+let skinChipSig = '';
+function skinChipSync() {
+  const el = $('#skinChip'); if (!el) return;
+  const L = skinReady(), sig = L.map(x => x[0]).join() + (HT || RD ? '*' : '');
+  if (sig === skinChipSig) return; skinChipSig = sig;
+  el.hidden = !L.length || !!RD;
+  el.textContent = L.length === 1 ? `🎁 ${KINGS[L[0][0]].n} 스킨 받기` : `🎁 받을 스킨 ${L.length}곳`;
+  iconize(el);
+}
+$('#skinChip').onclick = () => {
+  const L = skinReady(); if (!L.length) { skinChipSig = ''; return skinChipSync(); }
+  if (L.length === 1) return skinGo(...L[0]);
+  openModal(`<h3>🎁 받을 수 있는 스킨</h3><p class="muted">조건을 채운 세트예요. 누르면 받는 곳이 열려요.</p><div class="actions">${L.map(([k, w], i) => `<button class="btn" data-i="${i}">${KINGS[k].i} ${KINGS[k].n} 세트<small>${kReadyL(KINGS[k]).length}부위</small></button>`).join('')}</div>`,
+    el => { iconize(el); el.onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; closeModal(); skinGo(...L[+b.dataset.i]); }; });
+};
+setInterval(() => { try { skinChipSync(); } catch {} }, 1500);   // 2026-11-23 내 정보 (랭킹 프로필 창, 늘 새 기록으로)
 
 // ───────── 실시간 마을 (3단계): 다른 사람 보기 · 채팅 · 이모트 ─────────
 // 위치는 "어디서 어디로 걷기 시작"만 보내고, 길은 각자 화면이 똑같이 계산해요 (주고받는 양이 아주 적음)
