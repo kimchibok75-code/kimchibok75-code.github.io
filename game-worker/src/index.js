@@ -982,8 +982,7 @@ const GAME = {
   },
   // 소원 분수: 5분에 한 번, 100골드 (2026-11-21 개편: 꽝 30%, 사냥 N분어치 골드·경험치, 버프 60분, 잭팟 = 모인 돈 × 1.5)
   // play()가 다시 시도해도 같은 결과가 나오게 굴린 값·잭팟 금액은 b에 기억 (잭팟을 두 번 받지 않게)
-  async '/api/wish'(c, b, at, out, env, user) {
-    townOnly(c);
+  async '/api/wish'(c, b, at, out, env, user) {   // 2026-11-23 사용자: 사냥 중에도 현황판 ⛲ 버튼으로 빌 수 있게 (townOnly 뺌)
     const L = c.life, left = Math.ceil((L.wishAt + WISH.cd * (eventNow(at)?.k === 'wish' ? .5 : 1) - at) / 1000);
     if (left > 0) fail(400, `분수가 아직 잔잔해요. ${Math.ceil(left / 60)}분 뒤에 다시 빌 수 있어요`);
     // 2026-11-23 개편: 값 = 레벨 × 100 (💎 큰 소원 × 1000 = 고른 효과 확률 2배, 음료 확률에서 뺌). 빌 때마다 📘 분수의 축복(경험치 +20% 3분) + 결과 하나 (꽝 없음)

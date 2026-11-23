@@ -1133,7 +1133,12 @@ body.hunting .zoom { display: none; }
 .sklist p { margin: 2px 0 0; font-size: calc(12px * var(--fs)); color: var(--ink-soft); line-height: 1.35; }
 .sklist .skbar { height: 6px; border-radius: 3px; background: var(--paper-2); overflow: hidden; margin-top: 4px; } .sklist .skbar i { display: block; height: 100%; background: var(--rc); }
 .gcard.sk { --gc: var(--rc); } .gcard .cl { font-size: .9em; color: var(--ink-soft); } .gcard .ski2 { font-size: 28px; line-height: 1; } .gcard .ski2 img.ico { width: 34px; height: 34px; }
-.huntbox.min .hbmin { transform: rotate(180deg); }
+.huntbox.min #hbMin { transform: rotate(180deg); }
+.upd-sum .upd-d { display: block; margin-top: 1px; font-size: calc(12.5px * var(--fs)); color: var(--ink-soft); line-height: 1.4; }   /* 2026-11-23 업데이트 알림: 제목 밑 한 줄 설명 */
+/* 2026-11-23 현황판 ⛲ 소원 분수 버튼: 빌 수 있으면 금색으로 살짝 빛남 */
+.hbwish { font-size: 17px; line-height: 1; position: relative; opacity: .38; filter: grayscale(.7); transition: opacity .3s, filter .3s; } .hbwish:hover { opacity: .6; } .hbwish.on { opacity: 1; filter: none; }   /* 2026-11-23 사용자: 쿨타임 중엔 연하게, 끝나면 선명하게 (누르면 남은 시간이 보이는 창은 그대로 열림) */
+.hbwish.on { border-color: #e2b23a; background: #fff6d8; box-shadow: 0 0 0 2px rgba(242,193,78,.35); }
+.hbwish.on::after { content: ''; position: absolute; top: -3px; right: -3px; width: 8px; height: 8px; border-radius: 50%; background: #f2a20c; box-shadow: 0 0 0 1.5px #fff; }
 /* 2026-11-20 현황판 정리 */
 .huntbox { width: 280px; gap: 9px; grid-template-columns: minmax(0, 1fr); }   /* 2026-11-22 안 내용이 창보다 넓어져 오른쪽이 잘리던 것 막음 */
 .huntbox .hb-top { gap: 8px; } .huntbox .hb-top b { font-size: calc(18px * var(--fs)); }
@@ -1605,7 +1610,7 @@ a.iconbtn { color: inherit; text-decoration: none; }
     </section>
     <section class="bgpanel" id="bgPanel" hidden aria-label="빙고"></section>
     <section class="huntbox" id="huntBox" hidden aria-label="자동 사냥">
-      <div class="hb-top"><b id="hbField">🌾 바람 들판</b><span id="hbTime">⏱ 00:00</span><button class="hbmin" id="hbMin" type="button" aria-label="현황판 접기" aria-expanded="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button></div>
+      <div class="hb-top"><b id="hbField">🌾 바람 들판</b><span id="hbTime">⏱ 00:00</span><button class="hbmin hbwish" id="hbWish" type="button" title="소원 분수" aria-label="소원 분수 열기">⛲</button><button class="hbmin" id="hbMin" type="button" aria-label="현황판 접기" aria-expanded="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button></div>
       <div class="hb-stats">
         <span><small>처치</small><b id="hbKills">0</b></span><span><small>경험치</small><b id="hbExp">+0</b></span>
         <span><small>골드</small><b id="hbGold">+0</b></span><span hidden>아이템 <b id="hbDrops">0</b></span>
@@ -6740,6 +6745,7 @@ function huntSummary(h) {
 // 현황판 접기 (상태 기억)
 function setHbMin(on) { $('#huntBox').classList.toggle('min', on); $('#hbMin').setAttribute('aria-expanded', String(!on)); $('#hbMin').setAttribute('aria-label', on ? '현황판 펼치기' : '현황판 접기'); try { localStorage.setItem('cbt-hbmin', on ? '1' : '0'); } catch {} }
 $('#hbMin').onclick = () => setHbMin(!$('#huntBox').classList.contains('min'));
+$('#hbWish').onclick = () => openWish();   // 2026-11-23 사냥 중에도 소원 분수 창
 setHbMin(false);   // 처음엔 펼친 채로
 $('#hbBack').onclick = async () => {
   if (huntBusy) return; huntBusy = true;
@@ -8743,6 +8749,7 @@ function syncBars() {
   { const b = skBuffNow(), sg = b ? b.n + Math.ceil(b.left) : ''; if (sg !== SKB_SIG) { SKB_SIG = sg; renderStats(); } }   // 스킬 버프가 켜지고 꺼질 때 · 남은 초
   if (HT && !HT.gd) {
     const fightB = HT.mons.some(m => m.boss && !m.dead), sec = Math.max(0, Math.floor((Date.now() - HT.t0) / 1000)), b = fightB ? 0 : Math.max(0, Math.ceil((HT.bossAt - performance.now()) / 1000)), v = HT.srv;   // 2026-11-21 화면 보스와 싸우는 동안은 타이머를 멈춤 → 잡으면 다시 돎
+    { const L = LIFE(); $('#hbWish').classList.toggle('on', !!L && Date.now() >= (L.wishAt || 0) + WISH.cd); }   // 2026-11-23 빌 수 있으면 ⛲ 버튼이 빛남
     $('#hbTime').textContent = `⏱ ${sec >= 3600 ? Math.floor(sec / 3600) + ':' : ''}${String(Math.floor(sec % 3600 / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
     const L = HT.loc;   // 서버 정산(30초마다) 뒤에 화면에서 잡은 만큼 더해서 보여 줌
     $('#hbKills').textContent = (v.kills + L.kills).toLocaleString(); $('#hbExp').textContent = `+${(v.exp + hAdd).toLocaleString()}`; $('#hbGold').textContent = `+${(v.gold + L.gold).toLocaleString()}`; $('#hbDrops').textContent = v.drops;
@@ -10502,7 +10509,7 @@ function wishDesc(k) {
   return `${wishBuff(k, me.lv).d} · ${WISH_BUFF_MIN}분`;
 }
 function openWish(msg, keep) {
-  if (HT) return;
+  if (RD || HT?.gd) return;   // 2026-11-23 사냥터(현황판 ⛲)에서는 열림, 레이드·빙고·던전에서는 안 열림
   reopen = () => openWish(msg, true); ftLoad();
   const L = LIFE(), left = Math.max(0, Math.ceil((L.wishAt + WISH.cd - Date.now()) / 1000)), b = buffNow(), poor = me.gold < wishCost(me.lv), poorB = me.gold < wishCost(me.lv, 1);
   const pk = wishPick(), od = wishOdds(me.lv), odB = wishOdds(me.lv, pk), p1 = v => +v.toFixed(1), bl = Math.ceil(((L.wbl || 0) - Date.now()) / 1000);
@@ -10540,7 +10547,7 @@ async function doWish(big) {
   if (big && !(await ask(`🪙 ${fmtN(wishCost(me.lv, 1))}골드를 던져 큰 소원을 빌까요? ${pi} ${pn} 확률 ${+wishOdds(me.lv, pk)[pk].toFixed(1)}% (2배)`, { title: '큰 소원', ok: '던지기' }))) return;
   const fo = SPOTS.find(s => s.id === 'fountain'), j = await act('/api/wish', big ? { big: 1, pick: pk } : {}); if (!j) return;
   const w = j.wish, fx = (fo.x + 1) * T, fy = (fo.y + .5) * T;
-  townFloat(fx, fy, '🪙', '#ffd166');
+  if (!HT) townFloat(fx, fy, '🪙', '#ffd166');
   const msg = {
     pots: w.n ? `🍹 <b>${POTS[w.t]?.n || '음료'} ${w.n}개</b>가 떠올랐어요` : '🍹 음료가 떠올랐지만 꽉 차서(999개) 못 받았어요',
     bgc: `🎱 <b>빙고 코인 ${w.n}개</b>가 반짝이며 떠올랐어요`,
@@ -10548,7 +10555,7 @@ async function doWish(big) {
     jackpot: `💰💰 <b>잭팟!!!</b> 분수에 모인 돈 × ${WISH.jpMul} = 🪙 <b>${fmtN(w.gold || 0)}</b>`,
   }[w.k] || (w.buff ? `${BUFFS[w.buff].i} <b>${BUFFS[w.buff].n}</b>! ${w.d} (${w.min}분)` : '💧 퐁당!');
   const full = `${msg}<br><small>📘 분수의 축복: 경험치 +${WISH_BLESS.fx.expP}% (${w.bless || WISH_BLESS.min}분)</small>`;
-  emote(me, '🎉'); townFloat(fx, fy - 20, w.gold ? `+${fmtN(w.gold)}` : '✨', '#ffe28a');
+  emote(me, '🎉'); if (!HT) townFloat(fx, fy - 20, w.gold ? `+${fmtN(w.gold)}` : '✨', '#ffe28a');
   if (w.k === 'jackpot') { sfx('levelup'); sysMsg(`⛲ 소원 분수 💰 잭팟! 🪙 ${fmtN(w.gold)}골드를 받았어요!`); toast(`💰 잭팟!! 🪙 ${fmtN(w.gold)}`); }
   if (w.k === 'golden') { sfx('levelup'); sysMsg('⛲ 분수에서 👑 황금기가 나왔어요!'); }
   logAct(`소원: ${msg.replace(/<[^>]+>/g, '')}`);
@@ -11700,10 +11707,13 @@ function showUpdPop() {
   // 2026-11-23 사용자: 더 짧게 · 이모지 없이 → 큰 소식(h)은 제목만, 없으면 분류 이름만, 6줄까지 (나머지는 '외 N개')
   const noEmo = s => String(s || '').replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}\u{20E3}]/gu, '').replace(/\s{2,}/g, ' ').trim();
   const list = UPDATES.filter(x => x.n > seen), items = [];
-  for (const t of u.h ? u.h.map(h => h[0]) : (u.g || []).map(g => g[0])) { const s = noEmo(t); if (s && !items.includes(s)) items.push(s); }   // 최신 업데이트만 (못 본 게 더 있으면 개수만)
-  const MAX = 6, more = items.length - MAX;
+  // 2026-11-23 사용자: 제목만은 너무 짧음 → 제목 + 한 줄 설명 (큰 소식 h의 설명, 없으면 분류의 첫 줄), 설명은 70글자까지
+  const cut = s => (s.length > 70 ? s.slice(0, 68) + '…' : s), seenT = new Set();
+  // 아직 못 본 업데이트를 최신부터 3개까지 모아서 (작은 업데이트 뒤에 큰 업데이트가 묻히지 않게), 8줄까지
+  for (const x of list.slice(0, 3)) for (const [t, d] of x.h ? x.h : (x.g || []).map(([c, L]) => [c, L[0] || ''])) { const s = noEmo(t); if (!s || seenT.has(s)) continue; seenT.add(s); items.push(`<b>${esc(s)}</b>${d ? `<span class="upd-d">${esc(cut(noEmo(d)))}</span>` : ''}`); }
+  const MAX = 8, more = items.length - MAX;
   const head = `<h3>업데이트 #${u.n}</h3><p class="muted" style="margin:-4px 0 8px">${esc(noEmo(u.t))} · ${u.d}${list.length > 1 ? ` · 못 본 업데이트 ${list.length}개` : ''}</p>`;
-  const sum = `<ul class="upd-sum">${items.slice(0, MAX).map(s => `<li>${esc(s)}</li>`).join('')}${more > 0 ? `<li class="muted">외 ${more}개</li>` : ''}</ul>`;
+  const sum = `<ul class="upd-sum">${items.slice(0, MAX).map(s => `<li>${s}</li>`).join('')}${more > 0 ? `<li class="muted">외 ${more}개</li>` : ''}</ul>`;
   openModal(`${head}${sum}
     <label class="upd-no"><input type="checkbox" id="updNo"> 다시 보지 않기</label>
     <div class="bs-two"><button class="btn" id="updAll">전체 내용 보기</button><button class="btn main" id="updOk">확인</button></div>`, el => {
