@@ -15,7 +15,7 @@ import { Chzzk } from './chzzk.js';
 export { Chzzk };
 import { Raid } from './raid.js';
 import { Quiz } from './quiz.js';
-import { JOB_OPEN, JOBS, JOB_REQ, JOB_SK, jobCost, jobOf, jobKills, jobSkN, jobFix, gdgDerive } from '../../assets/js/game-rules.js';   // 2026-11-23 전직 · 황금 던전 버프 빼기
+import { JOB_OPEN, JOBS, JOB_REQ, JOB_SK, jobCost, jobPickCost, jobHad, jobOf, jobKills, jobSkHas, jobSkReq, jobFix, kwNeedAsk, kwSplit, CLASSES as KW_CLS, gdgDerive } from '../../assets/js/game-rules.js';   // 2026-11-23 전직 · 황금 던전 버프 빼기
 import { bingoCoins, HALL_FUND, wishCost, WISH_PICK, WISH_BLESS, WISH_BUFF_MIN, wishBuff, HUNT_TIX, GOLD_DG, gdgCap, gdgSweep, gdgTix } from '../../assets/js/game-rules.js';
 import { maintGet, maintSet, MAINT_MSG } from './maint.js';
 import { track, bumpReject, scan, snapAll, restore, groups, hash as gHash, devOf } from './guard.js';
@@ -128,7 +128,7 @@ async function route(req, env, url) {
   if (m === 'POST' && p === '/api/tips/edit') return tipsEdit(req, env, s.user);
   if (m === 'POST' && p === '/api/tips/del') return tipsDel(req, env, s.user);
   const g = GAME[p];
-  if (m === 'POST' && g) { const b = await readBody(req); if (b && typeof b === 'object') for (const k of Object.keys(b)) if (k[0] === '_') delete b[k];   // 2026-11-21 _로 시작하는 값은 서버 안에서만 씀 (예: 분수 _o를 보내 잭팟을 고르는 것 막기)
+  if (m === 'POST' && g) { const b = await readBody(req); if (b && typeof b === 'object') { for (const k of Object.keys(b)) if (k[0] === '_') delete b[k]; if (/^(localhost|127\.0\.0\.1)$/.test(url.hostname)) b._local = 1; }   // 2026-11-21 _로 시작하는 값은 서버 안에서만 씀 (예: 분수 _o를 보내 잭팟을 고르는 것 막기) · 2026-11-23 _local = 이 컴퓨터 테스트 서버
     try { return await play(env, s.user, (c, at, out) => g(c, b, at, out, env, s.user), b.pu && typeof b.pu === 'object' ? b.pu : null); } catch (e) { if (e instanceof HttpError && e.status === 400) await bumpReject(env, s.user.id); throw e; } }
   if (m === 'POST' && p === '/api/password') return changePw(req, env, s);
   if (m === 'POST' && p === '/api/nick') return changeNick(req, env, s);
@@ -459,19 +459,46 @@ function saverJobs(c, at, sv) {
     if (end + 5000 <= stop) c.jobAt = end + 5000;
   }
 }
+// 2026-11-23 화면 보호기 자동 생활로 낚은 물고기·수확한 작물을 낚시·농사 랭킹판 표에도 (손으로 할 때 fishOnce·수확과 같은 표)
+function saverRank(env, user, g) {
+  if (!g._fish && !g._crop) return null;
+  return async () => {
+    const F = g._fish, C = g._crop, day = dayKey(Date.now());
+    if (F) { const a = JSON.stringify(F.fp), b = JSON.stringify(F.fl);
+      await env.DB.prepare(`INSERT INTO fishing (user_id, bait, count, gold, day, day_n, best_price, best_price_fish, best_len, best_len_fish) VALUES (?, '', ?, 0, ?, 0, ?, ?, ?, ?)
+        ON CONFLICT(user_id) DO UPDATE SET count = count + excluded.count,
+        best_price_fish = CASE WHEN excluded.best_price > best_price THEN excluded.best_price_fish ELSE best_price_fish END, best_price = MAX(best_price, excluded.best_price),
+        best_len_fish = CASE WHEN excluded.best_len > best_len THEN excluded.best_len_fish ELSE best_len_fish END, best_len = MAX(best_len, excluded.best_len)`)
+        .bind(user.id, F.n, day, F.fp.price, a, F.fl.len, b).run();
+      delete RANK_MEM._fish; delete RANK_MEM.fishp; delete RANK_MEM.fishl; delete RANK_MEM.fishn; }
+    if (C) { const a = JSON.stringify(C.cp), b = JSON.stringify(C.cw);
+      await env.DB.prepare(`INSERT INTO farming (user_id, count, best_price, best_price_crop, best_w, best_w_crop) VALUES (?, ?, ?, ?, ?, ?)
+        ON CONFLICT(user_id) DO UPDATE SET count = count + excluded.count,
+        best_price_crop = CASE WHEN excluded.best_price > best_price THEN excluded.best_price_crop ELSE best_price_crop END, best_price = MAX(best_price, excluded.best_price),
+        best_w_crop = CASE WHEN excluded.best_w > best_w THEN excluded.best_w_crop ELSE best_w_crop END, best_w = MAX(best_w, excluded.best_w)`)
+        .bind(user.id, C.n, C.cp.p, a, C.cw.g, b).run(); }
+  };
+}
 // 2026-11-22 황금 던전 안에서는 직업·프리셋을 못 바꿈 (사용자 요청). 입장(/api/gdg/run) 뒤 끝(/api/gdg/end) 전까지, 최대 10분
 const gdgLock = c => { const cur = c.life?.gdg?.cur; if (cur && Date.now() - cur.at < 600e3) fail(400, '황금 던전 안에서는 직업과 프리셋을 바꿀 수 없어요'); };
 const GAME = {
   '/api/seen'() {},
   // 화면 보호기 (2026-11-20): on 1 = 시작·4분마다 신호, on 0 = 돌아옴. 자동 생활이면 신호 사이 시간만큼 서버가 계산 (효율 100%, 최대 SAVER.gap초씩)
-  '/api/saver'(c, b, at) {
-    const L = c.life, k = ['hunt', 'life', 'idle'].includes(b.k) ? b.k : 'idle', sv = L.sv, live = svLive(c, at);
+  '/api/saver'(c, b, at, out, env, user) {
+    let after = null, legend = null, chronL = null; const L = c.life, k = ['hunt', 'life', 'idle'].includes(b.k) ? b.k : 'idle', sv = L.sv, live = svLive(c, at);
     if (live && sv.k === 'life' && sv.cafe && !c.hunt) saverJobs(c, at, sv);   // 2026-11-22 '카페 알바만' 자동: 1분 알바를 끝내고 다시 시작 (예전엔 화면이 멈춰 알바가 한 번도 안 늘었음)
-    else if (live && sv.k === 'life' && !c.hunt && !c.jobAt) { const g = saverLife(c, Math.min((at - sv.last) / 1000, SAVER.gap)); if (g) for (const x in g) sv.got[x] = (sv.got[x] || 0) + g[x]; }
-    if (b.on) { L.sv = live ? { ...sv, k, last: at, cafe: b.au === 'cafe' ? 1 : 0 } : { k, at, last: at, got: {}, cafe: b.au === 'cafe' ? 1 : 0 };
+    else if (live && sv.k === 'life' && !c.hunt && !c.jobAt) {
+      const cn = L.cnt || (L.cnt = {}); for (const ck of ['trees', 'rocks']) if (cn[ck] === undefined) cn[ck] = gatherGuess(cn, ck);   // 캔 횟수를 처음 세는 계정은 예전 개수로 어림 (손으로 캘 때와 같게)
+      const g = saverLife(c, Math.min((at - sv.last) / 1000, SAVER.gap), sv.au);
+      if (g) { for (const x in g) if (x[0] !== '_') sv.got[x] = (sv.got[x] || 0) + g[x]; after = saverRank(env, user, g);
+        if (g._lf) { legend = ['fish', { id: g._lf.id, n: g._lf.n, len: g._lf.len, p: g._lf.price }]; chronL = ['fish', `전설 물고기 ${g._lf.n} ${g._lf.len}cm를 낚았어요!`]; }   // 보호기 중 전설도 손으로 낚을 때처럼 알림
+        else if (g._lc) { const x = CROP_BY[g._lc.id]; legend = ['crop', { id: g._lc.id, n: x.n, g: g._lc.g, p: g._lc.p }]; chronL = ['farm', `전설 작물 ${x.n}을(를) 수확했어요!`]; } }   // 2026-11-23 보호기 중에 낚은·수확한 것도 낚시·농사 랭킹판에
+    }
+    const au = ['all', 'tree', 'rock', 'fish', 'farm', 'cafe'].includes(b.au) ? b.au : '';   // 2026-11-23 자동 생활 종류도 기억 (낚시만이면 낚시만 계산)
+    if (b.on) { L.sv = live ? { ...sv, k, last: at, cafe: au === 'cafe' ? 1 : 0, au } : { k, at, last: at, got: {}, cafe: au === 'cafe' ? 1 : 0, au };
       if (L.sv.cafe && k === 'life' && !c.hunt && !c.jobAt) c.jobAt = at;   // 알바를 안 하던 중이면 바로 시작
-      return { saver: { k, sec: Math.round((at - L.sv.at) / 1000), got: L.sv.got } }; }
-    delete L.sv; return { saver: live ? { k: sv.k, sec: Math.round((at - sv.at) / 1000), got: sv.got || {} } : null };
+      return { saver: { k, sec: Math.round((at - L.sv.at) / 1000), got: L.sv.got }, after, legend, chron: chronL }; }
+    delete L.sv; return { saver: live ? { k: sv.k, sec: Math.round((at - sv.at) / 1000), got: sv.got || {} } : null, after, legend, chron: chronL };
   },   // 화면이 켜져 있다는 신호 (자리 비움 계산용)
   // 사냥
   '/api/hunt/start'(c, b, at) {
@@ -577,30 +604,39 @@ const GAME = {
   },
   // 2026-11-23 🎖️ 전직 · 직업 변경 (전직의 숲 전직관). 처음은 무료, 그 뒤 다른 전직 직업으로 바꾸면 레벨 × 200,000 골드
   // 조건은 바꿀 직업 계열 무기로 잡은 몬스터 수까지 다시 확인. 저장은 play()의 ver 확인으로 한 번만 됨 → 두 번 눌러도 두 번째는 '이미 그 직업'으로 거절 (이중 차감 없음)
+  '/api/job/kw'(c, b) {   // 2026-11-23 예전 처치 수 나누기 (처음 한 번만)
+    if (!kwNeedAsk(c)) fail(400, '이미 정했어요');
+    const how = String(b.how || ''); if (how !== 'even' && !own(KW_CLS, how)) fail(400, '고를 수 없는 방법이에요');
+    kwSplit(c, how); return { kw: how };
+  },
   '/api/job/pick'(c, b, at) {
     if (!JOB_OPEN) fail(400, '전직은 준비 중이에요');
+    if (kwNeedAsk(c)) fail(400, '먼저 예전 처치 수를 어떻게 나눌지 골라 주세요');
     const job = String(b.job || ''); if (!own(JOBS, job)) fail(400, '없는 직업이에요');
+    if (JOBS[job].soon && !b._local) fail(400, `${JOBS[job].n}은(는) 추후 업데이트로 열려요`);   // 2026-11-23 사용자: 버서커·와일드헌터·서머너 잠금 (테스트 서버에서만 고름)
     townOnly(c); gdgLock(c);
     const J = c.life.jc = { job: '', sk: {}, n: 0, ...(c.life.jc || {}) }; J.sk = { ...(J.sk || {}) };
     if (J.job === job) fail(400, '이미 그 직업이에요');
     if (c.lv < JOB_REQ.lv) fail(400, `${JOB_REQ.lv}레벨부터 전직할 수 있어요`);
     const cls = JOBS[job].cls, kk = jobKills(c, cls);
     if (kk < JOB_REQ.kills) fail(400, `${CLASSES[cls].n} 무기로 몬스터를 ${JOB_REQ.kills.toLocaleString()}마리 잡아야 해요 (지금 ${kk.toLocaleString()}마리)`);
-    const from = JOBS[J.job] ? J.job : '', cost = from ? jobCost(c.lv) : 0;
+    const from = JOBS[J.job] ? J.job : '', cost = jobPickCost(c, job);   // 2026-11-23 사용자: 직업마다 처음 한 번은 무료
     if (cost) spend(c, cost);
+    J.had = [...new Set([...jobHad(c), job])];
     J.job = job; J.n = (J.n || 0) + 1; J.at = at;
     c.cls = cls; c.hp = Math.min(c.hp, derive(c).maxHp);   // 전직한 계열 무기로 바로 바꿔 듦 (전직 스킬이 켜지게)
     return { job, from, cost, log: ['job', `${from ? JOBS[from].n : '첫 전직'} → ${JOBS[job].n}${cost ? ` −${cost}` : ''}`] };
   },
   // 전직 스킬 해금: 그 직업 전직관에서 [스킬 해금]. 레벨이 되는 스킬을 순서대로 모두 (비용 없음, 직업마다 영구 저장)
-  '/api/job/unlock'(c) {
+  '/api/job/unlock'(c, b) {
     if (!JOB_OPEN) fail(400, '전직은 준비 중이에요');
     const j = jobOf(c); if (!j) fail(400, '먼저 전직해 주세요');
-    const J = c.life.jc; J.sk = { ...(J.sk || {}) }; let n = jobSkN(c, j); const got = [];
-    while (n < JOB_SK.length && c.lv >= JOB_SK[n].lv) { got.push(JOB_SK[n].id); n++; }
-    if (!got.length) fail(400, n >= JOB_SK.length ? '모든 스킬을 이미 배웠어요' : `${JOB_SK[n].lv}레벨이 되면 배울 수 있어요`);
-    J.sk[j] = n;
-    return { got, job: j, log: ['job', `${JOBS[j].n} 스킬 해금 ${got.join(',')}`] };
+    // 2026-11-23 사용자: 스킬마다 따로 해금 (b.i = 0 Lv.100 · 1 Lv.110, Lv.120은 없앰), 조건은 jobSkReq (스킬 MAX · 전직 뒤 처치 수)
+    const i = Number(b.i); if (!Number.isInteger(i) || i < 0 || i >= JOB_SK.length) fail(400, '없는 스킬이에요');
+    if (jobSkHas(c, j, i)) fail(400, '이미 배운 스킬이에요');
+    const bad = jobSkReq(c, j, i).find(r => !r.ok); if (bad) fail(400, `조건이 모자라요: ${bad.t} (${bad.v.toLocaleString()} / ${bad.need.toLocaleString()})`);
+    const J = c.life.jc; J.sk = { ...(J.sk || {}) }; J.sk[j] = (J.sk[j] | 0) | (1 << i);
+    return { got: [JOB_SK[i].id], job: j, log: ['job', `${JOBS[j].n} 스킬 해금 ${JOB_SK[i].id}`] };
   },
   // 능력치 프리셋: 바꾸기 · 이름 정하기
   '/api/preset/use'(c, b) {
@@ -964,6 +1000,7 @@ const GAME = {
   '/api/farm/autosell'(c, b) { const g = b?.g || {}; c.life.farm.sell = Object.fromEntries(FG_KEYS.map(k => [k, g[k] ? 1 : 0])); },   // 수확하자마자 팔기 (등급별)
   '/api/farm/king'(c, b) { return kingClaim(c, 'farm', b); },
   '/api/hunt/king'(c, b) { return kingClaim(c, 'hunt', b); },
+  '/api/job/skin'(c, b) { if (!JOB_OPEN) fail(400, '전직은 준비 중이에요'); const set = ['warlock', 'wildhunter'].includes(b.set) ? b.set : 'paladin';   /* 2026-11-23 와일드헌터 세트도 */ return kingClaim(c, set, b); },   // 2026-11-23 워록 세트도 (b.set)   // 2026-11-23 팔라딘 세트 (전직관 헤럴드 '스킨' 탭, 팔라딘으로 잡은 몬스터 2만·4만·6만·8만)
   '/api/cafe/king'(c, b) { (c.life.cnt ||= {}).cafeLv = Math.max(c.life.cnt.cafeLv || 0, cafeLv(c)); return kingClaim(c, 'cafe', b); },   // 2026-11-22 알바왕(메이드복) 세트 (카페)   // 2026-11-21 사냥왕 세트 (사냥꾼 쉼터)
   '/api/hunt/incense'(c) {   // 2026-11-21 사냥꾼 쉼터 향로 올리기 (사냥터 몬스터 +1마리)
     if (c.hunt) fail(400, '사냥 중에는 올릴 수 없어요');
@@ -1005,7 +1042,7 @@ const GAME = {
   '/api/work/collect'(c, b, at) {
     const k = b.kind; if (!own(WORK, k)) fail(400, '없는 곳이에요'); const W = WORK[k];
     const w = c.life.work[k], { have } = workSettle(w, k, at); if (have < 1) fail(400, '아직 모인 게 없어요');
-    w.acc -= have; c.life.res[W.res] += have; cntAdd(c, W.res, have);
+    w.acc -= have; c.life.res[W.res] += have; cntAdd(c, 'w_' + W.res, have);   // 2026-11-23 알바가 모은 건 따로 셈 (cnt.wood·stone은 손으로 캔 것만 = 벌목왕·채굴왕·랭킹 규칙)
     return { res: W.res, amt: have };
   },
   // 소원 분수: 5분에 한 번, 100골드 (2026-11-21 개편: 꽝 30%, 사냥 N분어치 골드·경험치, 버프 60분, 잭팟 = 모인 돈 × 1.5)
@@ -1235,7 +1272,7 @@ async function fishOnce(c, b, at, env, user, now) {
   const info2 = JSON.stringify({ id: fish.id, i: fish.i, n: fish.n, grade: fish.grade, len: fish.len, price: sell });
   // 물고기 가방에 넣음 (최대 50). 그 등급을 '낚자마자 팔기'로 해 두었거나 가방이 꽉 찼으면 바로 팔림
   const bag = fishBag(c), auto = !!c.life.fsell?.[fish.grade] || bag.length >= FISH_BAG;
-  if (auto) c.gold += sell; else { const k = c.life.fbk = (c.life.fbk || 0) + 1; bag.push({ k, id: fish.id, len: fish.len, p: sell, at: now }); }
+  if (auto) { c.gold += sell; cntAdd(c, 'fishSold'); } else {   /* 2026-11-23 낚자마자 팔린 것도 '판 물고기'로 셈 (작물은 원래 셈) */ const k = c.life.fbk = (c.life.fbk || 0) + 1; bag.push({ k, id: fish.id, len: fish.len, p: sell, at: now }); }
   cntAdd(c, 'fish'); cntAdd(c, 'fc_' + fish.id); if (fish.grade === 'legend') cntAdd(c, 'lf_' + fish.id);   // fc_ = 도감용 어종별 수, lf_ = 전설 칭호
   if (sh) { const old = (Math.floor(at / FSHADOW.slot) - 8) * 10; c.life.fsh = [...gone.filter(id => id >= old), sh.id]; }   // 낚은 그림자는 사라짐
   const lexp = lifeExp(c, 'fish'); addExp(c, lexp);
@@ -1499,7 +1536,7 @@ function cheat(c, k, b, at, env, user) {
   if (k === 'pots') { for (const p of ['s', 'l', 'xl']) c.pots[p] = (c.pots[p] || 0) + 50; c.hp = derive(c).maxHp; return { msg: '물약 50개씩 + 체력 가득' }; }
   if (k === 'titles') { L.titles = TITLES.map(x => x.id); return { msg: `칭호 ${TITLES.length}개 모두 받음` }; }
   if (k === 'skins') { c.hats = [...new Set([...c.hats, ...HATS.map(h => h.id), ...EYE_SKINS.filter(e => e.id !== 'dot').map(e => 'eye:' + e.id), ...SUITS.map(s => 'suit:' + s.id), ...WSKINS.map(wskKey)])]; return { msg: '스킨 모두 받음' }; }
-  if (k === 'jobk') { for (const s of ['sword', 'bow', 'staff']) L.cnt['kw_' + s] = Math.max(L.cnt['kw_' + s] || 0, JOB_REQ.kills); L.kwb = 1; return { msg: `무기별 처치 수 모두 ${JOB_REQ.kills.toLocaleString()} (전직 시험)` }; }   // 2026-11-23 전직 시험용
+  if (k === 'jobk') { for (const s of ['sword', 'bow', 'staff']) L.cnt['kw_' + s] = Math.max(L.cnt['kw_' + s] || 0, JOB_REQ.kills); L.kwb = 3; for (const j of Object.keys(JOBS)) L.cnt['kj_' + j] = Math.max(L.cnt['kj_' + j] || 0, 80000); return { msg: `무기별 처치 수 ${JOB_REQ.kills.toLocaleString()} · 직업별 처치 80,000 (전직 시험)` }; }   // 2026-11-23 전직 시험용 (팔라딘 스킨 4부위까지 받게 8만)
   if (k === 'jobreset') { delete L.jc; return { msg: '전직 기록을 지웠어요 (시험용)' }; }
   if (k === 'skmax') { L.sk = L.sk || {}; for (const x of SKILLS) L.sk[x.id] = Math.max(L.sk[x.id] || 0, SK_NEED[SK_MAX - 1]); return { msg: `스킬 ${SKILLS.length}개 모두 Lv.${SK_MAX}` }; }   // 2026-11-20 모든 스킬 최고 레벨
   if (k === 'rskmax') {   // 레이드 스킨 모두 + 최고 레벨 (2026-11-18)

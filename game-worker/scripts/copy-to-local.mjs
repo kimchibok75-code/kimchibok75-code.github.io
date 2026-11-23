@@ -6,6 +6,7 @@ import { execSync } from 'node:child_process';
 import { writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { localSql } from './local-sql.mjs';
 
 const W = 'npx --yes wrangler@4.45.0 d1 execute kimchibok-game';
 const NICKS = ['김치복', '테스트'];
@@ -35,6 +36,6 @@ for (const t of SHARED) { const rows = remote(`SELECT * FROM ${t}`); console.log
 
 const f = join(mkdtempSync(join(tmpdir(), 'cbt-')), 'copy.sql');
 writeFileSync(f, lines.join('\n'));
-execSync(`${W} --local --file "${f}"`, { stdio: "ignore" });
+localSql(lines.join('\n'));   // 2026-11-23 Node 26에서 wrangler 4.45의 --local --file이 깨져서 로컬 SQLite 파일에 직접 넣음 (local-sql.mjs)
 console.log('\n끝! 이 컴퓨터의 테스트 데이터베이스에 넣었어요 (비밀번호는 진짜와 같음)');
 

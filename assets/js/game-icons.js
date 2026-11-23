@@ -228,8 +228,10 @@ export const EMOJI = {
   '🎁': 'gift', '🎉': 'party', '💃': 'dance', '🤸': 'breakdance', '🎈': 'balloon', '🎰': 'slot', '🎨': 'palette', '👕': 'shirt', '👀': 'eyes', '👥': 'people', '👋': 'wave', '🚶': 'walk', '👷': 'worker', '📦': 'box', '🚚': 'truck',
   '➕': 'plus', '✅': 'check', '🚫': 'ban', '⚠️': 'warn', '⚠': 'warn', '🚨': 'siren', '❗': 'exclaim', '❓': 'question', '⏳': 'hourglass', '⏱️': 'timer', '⏱': 'timer', '💤': 'zzz', '💨': 'wind', '🔄': 'refresh',
   '↔️': 'swap', '↔': 'swap', '⛶': 'full', '🗗': 'win', '🌙': 'moon', '💥': 'blast', '🌧️': 'rain', '🌧': 'rain', '❄️': 'snow', '❄': 'snow', '⚡': 'bolt', '☄️': 'meteor', '☄': 'meteor', '☀️': 'sun', '☀': 'sun', '📱': 'phone', '💻': 'pc', '💬': 'chat', '🔴': 'live', '📺': 'tv', '📰': 'paper', '👍': 'thumb', '🏆': 'trophy', '🥇': 'gold1', '🥈': 'gold2', '🥉': 'gold3',
+  '⚜️': 'sanct', '⚜': 'sanct', '🔆': 'judge', '🖐️': 'grasp', '🖐': 'grasp', '⛓️': 'curse', '⛓': 'curse', '🐾': 'herd', '🐺': 'gust',   // 2026-11-23 팔라딘 스킬 (game.html이 사용자 그림 sk-sanct·sk-judge로 바꿔 씀)
   '🧪': 'tube', '😇': 'angel', '🌈': 'rainbow', '😵': 'dizzy', '🐱': 'cat', '🙈': 'hide', '😀': 'smile', '😂': 'laugh', '😑': 'meh', '😉': 'wink', '😢': 'sad',
 };
+ICONS.sanct = ICONS.shield; ICONS.judge = ICONS.sun; ICONS.grasp = ICONS.lich; ICONS.curse = ICONS.lich; ICONS.herd = ICONS.wind; ICONS.gust = ICONS.wind;   // 그림을 못 불러왔을 때 대신 보일 것
 
 // SVG 글 만들기
 const attrs = o => Object.entries(o).map(([k, v]) => `${k}="${typeof v === 'number' ? +v.toFixed(2) : v}"`).join(' ');

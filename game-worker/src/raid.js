@@ -104,7 +104,7 @@ export class Raid extends DurableObject {
     for (const i of Object.keys(A)) if (this.pat(R)[i].at < e - 3) delete A[i];   // 지난 것은 지움
   }
   aimOut(R) { return Object.entries(R.aim || {}).filter(([, v]) => v).map(([i, { t, ...v }]) => [+i, v]); }   // t(노린 사람 자리)는 서버만 씀
-  pub(R, full) { return { start: R.start, boss: R.boss, hp: Math.max(0, Math.round(R.hp)), max: R.max, done: R.done, fail: R.fail ? 1 : 0, rage: R.rage ? 1 : 0, aim: this.aimOut(R), sk: (R.sk || []).map(k => [k.id, k.k, Math.round(k.x * 10), Math.round(k.y * 10), Math.max(1, Math.round(k.hp / k.max * 1000)), k.tg || 0]), ps: Object.entries(R.players).map(([id, p]) => full ? { id: +id, n: p.n, look: p.look, x: Math.round(p.x), y: Math.round(p.y), dead: p.dead } : [+id, Math.round(p.x), Math.round(p.y), p.dead ? 1 : 0, Math.round(p.bd || 0)]) }; }   // full: 겉모습까지 (처음 한 번)
+  pub(R, full) { return { start: R.start, boss: R.boss, hp: Math.max(0, Math.round(R.hp)), max: R.max, done: R.done, fail: R.fail ? 1 : 0, rage: R.rage ? 1 : 0, aim: this.aimOut(R), sk: (R.sk || []).map(k => [k.id, k.k, Math.round(k.x * 10), Math.round(k.y * 10), Math.max(1, Math.round(k.hp / k.max * 1000)), k.tg || 0]), ps: Object.entries(R.players).map(([id, p]) => full ? { id: +id, n: p.n, look: p.look, x: Math.round(p.x), y: Math.round(p.y), dead: p.dead, ride: p.ride > now() ? 1 : 0 } : [+id, Math.round(p.x), Math.round(p.y), p.dead ? 1 : 0, Math.round(p.bd || 0), p.ride > now() ? 1 : 0]) }; }   // full: 겉모습까지 (처음 한 번)
   // 모두에게 상황 알림 (2026-11-20): 새 사람이 있으면 겉모습까지(full), 아니면 위치 + 지난 알림 뒤 준 피해(bd → 다른 화면이 공격 효과·숫자를 그림)
   tell(R, t, k = 's') { const full = R.rv && R.rv !== R.rvSent; if (full) R.rvSent = R.rv; this.all({ t: k, ...this.pub(R, full), full: full ? 1 : 0, now: t }); for (const p of Object.values(R.players)) p.bd = 0; R.bAt = t; }
 
@@ -124,9 +124,16 @@ export class Raid extends DurableObject {
     }
     if (!a.uid || !R || R.done) return;
     const P = R.players[a.uid]; if (!P) return;
+    if (m.t === 'js') {   // 2026-11-23 전직 스킬을 썼다 → 모두에게 알려 줌 (연출만, 피해는 'p'로). 1초에 한 번까지
+      const K = ['sanct', 'grasp', 'herd', 'judge', 'curse', 'gust'];
+      if (!K.includes(m.k) || (P.jsAt && t - P.jsAt < 1000)) return; P.jsAt = t;
+      const num = (v, lo, hi, d) => Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d;
+      return this.all({ t: 'js', id: a.uid, k: m.k, x: Math.round(num(m.x, 0, RAID.W * 32, P.x)), y: Math.round(num(m.y, 0, RAID.H * 32, P.y)), d: num(m.d, 1, 40, 15), n: Math.round(num(m.n, 1, 60, 1)) });
+    }
     if (m.t === 'p') {   // 내 위치 + 지난번 뒤로 준 피해 + 쓰러짐
       if (Number.isFinite(m.x) && Number.isFinite(m.y)) { P.x = Math.max(0, Math.min(RAID.W * 32, m.x)); P.y = Math.max(0, Math.min(RAID.H * 32, m.y)); }
       if (m.dead) P.dead = true;
+      if (Number.isFinite(m.r)) P.ride = m.r > 0 && !P.dead ? t + Math.min(16, m.r) * 1000 : 0;   // 2026-11-23 와일드헌터 늑대 질풍: 늑대를 타고 있음 (남은 초)
       // 2026-11-20 화면은 1초마다 보고. 0.7초 안에 또 온 보고는 피해를 안 셈 (예전엔 메시지마다 최소 0.2초어치 한도를 줘서 빨리 보내면 피해가 부풀었음)
       if (P.at && t - P.at < 700) return;
       if (t >= R.start && !P.dead && ((Number.isFinite(m.d) && m.d > 0) || m.s)) {

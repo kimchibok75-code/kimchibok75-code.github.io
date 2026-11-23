@@ -1,6 +1,6 @@
 // 자동 사냥 계산 (기획서 4장). 화면의 전투는 보여 주기용이고, 실제 결과는 여기서 정해짐.
 // 흐른 시간만큼 몬스터를 한 마리씩 잡는 과정을 빠르게 흉내 냄.
-import { CRIT_MAX, INCENSE, incLv, FREEZE, CHAIN, FIELDS, MONS, HUNT, POTS, FAR, derive, expPenalty, addExp, pick, biteDmg, cntAdd, gimOf, gimDmg, potPick, offlineLife, OFF_XP, HUNT_RATE, HUNT_TIX, gdgTix, critHit } from '../../assets/js/game-rules.js';
+import { JOBS, jobOf, CRIT_MAX, INCENSE, incLv, FREEZE, CHAIN, FIELDS, MONS, HUNT, POTS, FAR, derive, expPenalty, addExp, pick, biteDmg, cntAdd, gimOf, gimDmg, potPick, offlineLife, OFF_XP, HUNT_RATE, HUNT_TIX, gdgTix, critHit } from '../../assets/js/game-rules.js';
 
 const MAX_STEPS = 300000;   // 한 번 계산할 때 최대 반복 (안전장치)
 
@@ -45,8 +45,12 @@ function fight(st, D, mon, boss) {
       else if (S.k === 'aggro') { st.ag = P.dur; st.agw = P.walk; }   // 광역 어그로: 몬스터가 몰려옴 → 걷는 시간 줄어듦
       else if (S.k === 'awake') { st.aw = P.dur; st.awA = P.atk; st.awS = P.aspd; st.awC = P.crit; }   // 전투 각성
       else if (S.k === 'storm') {   // 전 맵 광역 공격: 총피해를 한 번에 (치명타는 기대값) → 타수가 달라도 총피해 같음
-        const cr = Math.min(CRIT_MAX, D.crit + (st.bt > 0 ? st.bcrit : 0) + (st.aw > 0 ? st.awC : 0));
-        let tot = D.hit * P.m * (1 + cr / 100 * ((D.critM || 1.5) - 1)) * (1 + ((st.bt > 0 ? st.batk : 0) + (st.aw > 0 ? st.awA : 0)) / 100);
+        const cr = Math.min(CRIT_MAX, D.crit + (st.bt > 0 ? st.bcrit : 0) + (st.aw > 0 ? st.awC : 0)), ab = (1 + ((st.bt > 0 ? st.batk : 0) + (st.aw > 0 ? st.awA : 0)) / 100) * (1 + (D.fx?.['jsk_' + P.job] || 0) / 100);   // 2026-11-23 직업 스킨(팔라딘·워록): 그 직업 스킬 공격력
+        let tot = D.hit * P.m * (1 + cr / 100 * ((D.critM || 1.5) - 1)) * ab;
+        if (P.judge || P.curse || P.gust) {   // 2026-11-23 워록 죽음의 저주도 같음. 사용자: 팔라딘 심판의 빛은 타격마다 치명타만 따로 굴림 (평균값 아님, 필살기는 없음)
+          tot = 0; const per = D.hit * P.m / P.n * ab, bc = (st.bt > 0 ? st.bcrit : 0) + (st.aw > 0 ? st.awC : 0);
+          for (let i = 0; i < P.n; i++) { let d = per; const cm = critHit(D, bc); if (cm) d *= cm; tot += d; }
+        }
         if (boss) tot *= 1 + D.bossP / 100; else { st.mapD = Math.round(tot); st.mapN = Math.max(0, (st.mapCnt || 8) - 1); }
         hp -= Math.round(tot);
       }
@@ -169,6 +173,7 @@ function reward(c, h, out, f, mon, D, boss, xm = 1) {
   if (boss) h.bosses++;
   if (mon.k) cntAdd(c, 'mk_' + mon.k);   // 2026-11-21 몬스터 뱃지: 종류별 처치 수
   cntAdd(c, 'kw_' + (D.cls || 'sword'));   // 2026-11-23 전직 조건: 무기(클래스)별 처치 수 (서버 정산에서 한 마리에 한 번만 셈)
+  { const j = jobOf(c); if (j && JOBS[j].cls === D.cls) cntAdd(c, 'kj_' + j); }   // 2026-11-23 전직 뒤 그 직업으로 잡은 수 (Lv.110·120 스킬 해금 조건)
   return [g, e];
 }
 export function summary(h, at) {

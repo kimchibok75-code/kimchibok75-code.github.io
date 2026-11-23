@@ -3,11 +3,19 @@
 > 다른 컴퓨터(사무실 등)에서 이어서 작업할 때 Claude가 가장 먼저 읽는 파일입니다.
 > 마지막 정리: 2026-11-23 (사무실에서 이어서 작업하는 방법 정리 → 아래 "새 컴퓨터(사무실 등)에서 시작할 때")
 > **새 대화를 시작하면**: `git status`로 아직 안 올린 작업이 있는지 보고, 사용자가 "보관한 작업 받아 줘"라고 하면 아래 '집 ↔ 사무실 주고받기'대로.
+>
+> **2026-11-23 저녁 지금 상태 (사무실 → 집, 폴더 통째로 가져감 · 사용자 결정)**
+> - 진짜 서버에 마지막으로 올린 것 = #40. 그 뒤 작업은 **모두 이 폴더에만 있고 커밋·배포 안 함** (git status에 그대로): 전직 시스템 개편(팔라딘·워록·와일드헌터 스킬·스킨·이펙트, 버서커·레인저·서머너 잠금), 레이드 전직 스킬 공유·늑대 타기, 그래픽 상세 설정, 휴대폰 사냥터 ⚙️, 현재 직업 칸, 예전 처치 수 나누기 질문(아래 '전직 시스템'의 jobFix)
+> - 2026-11-23 저녁 사용자: "전직 관련 싹 다 숨겨" → `JOB_OPEN = false`로 바꿈. 숨김 동안 전직의 숲 입구·바로가기 '전직'·캐릭터창 현재 직업 칸·직업 세트 이펙트(팔라딘·워록·와일드헌터)도 안 보임
+- 2026-11-23 제보 '자동 낚시 숫자 안 올라감' 고침: 화면 보호기 자동 생활(`saverLife`)이 기록(cnt)·낚시/농사 랭킹판·전설 알림을 손으로 할 때처럼 셈, '낚시만' 모드는 낚시만(1시간 200번 던지기 `SAVER.fishOnly`). 낚자마자 팔린 물고기도 `fishSold`. 벌목소·채석장 알바가 모은 건 `cnt.w_wood/w_stone` (cnt.wood·stone은 손으로 캔 것만)
+- **배포할 때 같이 할 것**: (1) `JOB_OPEN`은 지금 false (열지 말지 사용자에게 확인) (2) 업데이트 노트는 `plan/전직시스템-업데이트노트(나중에).txt` + 이번 작업을 새 번호로 `game-updates.js` 맨 위에 (3) 게임 서버(`game-worker`)도 배포 — index.js · raid.js · hunt.js가 바뀜 (D1 migration은 없음)
+> - 집 컴퓨터는 사용자 이름이 다르면 `safe.directory` 오류가 날 수 있음 → `새 컴퓨터 세팅.bat`
 
 ## 꼭 지킬 것
 - **설명은 항상 쉬운 한국어로.** 영어로 설명하지 않기. 사용자가 해야 할 일은 "1. 어디를 → 2. 무엇을 누르기"처럼 구체적인 순서로 적기.
 - 비밀 키(OneSignal REST 키, Cloudflare 토큰 등)는 **절대 채팅에 붙여 넣게 하지 않기**. 필요하면 사용자가 터미널의 숨김 입력(`gh secret set`, `npx wrangler secret put`)으로 직접 넣게 안내.
 - 로그인, 인증 코드 입력은 사용자가 직접 함.
+- **테스트 서버 화면(브라우저 미리보기)을 Claude가 열어서 확인하지 말 것** — 사용자가 직접 해 봄 (2026-11-23 사용자). 코드 검사(node 시험·문법 검사)까지만 하고 "확인해 주세요"로 넘김
 
 ## 사이트 개요
 - 유튜버 **김치복**(림월드) 공식 홈페이지. 정적 사이트, GitHub Pages로 배포됨.
@@ -101,11 +109,13 @@
 - 켜기: 프로젝트 폴더의 **`테스트 서버 켜기.bat`** 더블클릭 → `scripts/test-server.ps1`이 화면 서버(5173)·게임 서버(wrangler dev --local, 8787)를 **창 없이(숨김)** 켜고(2026-11-23 사용자: 창이 거슬림), 크롬 앱 창(따로 프로필 `%LOCALAPPDATA%\ChibokTownTest`)으로 `game.html?api=http://localhost:8787`을 엶. 서버 글은 `%TEMP%\chibok-test-web.log` · `chibok-test-game.log`
   - 끄기 = **`테스트 서버 끄기.bat`** (`scripts/test-stop.ps1`: "테스트 - 화면/게임 서버" powershell + serve.mjs·wrangler node + workerd만 끔)
   - Claude가 켤 때는 터미널 탭(run_in_terminal)으로 (Claude 도구 안에서 켜면 도구가 끝날 때 같이 꺼짐). ps1은 UTF-8 BOM으로 저장 (PowerShell 5.1이 한글을 읽게)
+- 2026-11-23: Node 26에서 wrangler 4.45의 `d1 execute --local --file`이 깨짐 → 복사 스크립트는 `game-worker/scripts/local-sql.mjs`(Node 내장 node:sqlite로 로컬 SQLite 파일에 직접)를 씀. 테스트 서버가 꺼져 있을 때
 - 데이터: 이 컴퓨터의 로컬 D1. **`테스트 데이터 다시 복사.bat`**(`game-worker/scripts/copy-to-local.mjs`)이 진짜 서버에서 김치복·테스트 계정(계정·캐릭터·집·낚시·농사·기부) + 공동 건설·분수·모드 순서만 읽어 와서 로컬을 비우고 넣음 (진짜 서버는 읽기만). 테스트 서버가 꺼져 있어야 함
 - 화면 표시: 진짜 서버가 아니면 game.html이 위 가운데 빨간 띠 '🧪 테스트 서버' + 탭 이름 앞 [테스트] (`#testBadge`)
 - 생방송 알림·치지직은 테스트에서 안 됨. 로컬 D1에 새 migration도 적용할 것 (`d1 migrations apply kimchibok-game --local`)
 
 ## 작업 환경 메모 (Windows)
+- 얼굴 색 `FACES`는 두 곳에 있음: game-rules.js(서버가 이 목록으로 확인) + game.html 맨 위 `const FACES` (화면 고르기). 색을 더하면 **둘 다** 고칠 것 (2026-11-23 한쪽만 고쳐서 안 보였음). 헤어 색 `HAIR_COLORS`·옷 색은 game-rules.js 하나 (옷 색 `BODIES`도 game.html에 같은 복사본이 있음)
 - git과 gh가 PATH에 없으면 먼저 실행:
   `$env:Path = "C:\Program Files\Git\cmd;C:\Program Files\GitHub CLI;" + $env:Path`
 - 미리보기 서버: `node scripts/serve.mjs`
@@ -370,6 +380,9 @@
   - `life.house.{lv, at, acc}`, `houseSettle`, `/api/house/up`, `/api/house/collect`, DB `houses.lv` (`0012_house_lv.sql`). 그림 `towerParts(lv)`
 - 처음 안내(`showGuide`)에 '이런 것도 있어요': 마을회관 집 · 매시 레이드 · 자동 생활
 - 화면 확인용 임시 코드는 줄 끝에 `// DEBUG-REMOVE`를 달고, 배포 전에 그 줄들을 지움
+  - **줄 끝에 // 메모를 붙일 때 그 뒤 코드가 메모가 되지 않게** (2026-11-23 세 번 생김: `sk: [...]`, `, LM = new Map()`가 메모 안으로 들어가 서버·화면이 멈춤). 줄 가운데에는 `/* */`를 쓰고, 고친 뒤 `node --check`만으로는 못 찾으니 그 파일을 node로 import해서 함수를 한 번 불러 볼 것
+  - DEBUG-REMOVE 줄을 지울 때는 **그 줄 + 뒤 줄바꿈**을 지울 것 (앞 줄바꿈을 지우면 다음 줄이 `// DEBUG-REMOVE` 주석 뒤로 붙어 함수 머리가 주석이 됨 — 2026-11-23 두 번 생김). 디버그 객체에는 아래쪽에서 선언되는 const(JCN 등)를 바로 넣지 말고 `() => JCN`처럼 (아니면 모듈이 시작하다 멈춤)
+  - 배포 전 game.html 안 모듈 문법 확인: `<script type="module">` 내용을 .mjs로 빼서 `node --check`
   - **원래 있던 줄을 DEBUG-REMOVE 줄로 바꾸지 말 것** (새 줄로만 추가). 2026-11-16에 게임 화면 갱신 줄을 바꿨다가 지울 때 같이 사라져서 게임이 멈춘 적 있음
   - 배포 전 `git diff`에서 지워진 줄(`-`)이 의도한 것인지 확인
 - 화면 오류는 `showErr`가 토스트로 "⚠️ 오류: … (파일 줄)"을 보여 주고 게임은 계속 돔. 사용자가 이 글을 알려 주면 그 줄을 보면 됨
@@ -1105,6 +1118,7 @@
 - **드래곤 떨림**: `drawDragon`의 날갯짓 박자를 `sin(t × 속도)` 대신 장면마다 쌓음 (`drawDragon.ph`). 속도(`m.fl`)가 바뀔 때 박자가 튀어서 급강하 뒤 내려앉을 때 떨렸음. 박자 계산에 속도를 곱하지 말 것
 - **오른쪽 📖 가이드 버튼 없앰** (2026-11-23 #39, 사용자): `#guideBtn`·휴대폰 메뉴 줄 모두. 가이드 책(`openGuideBook`)은 시작 안내 창 '📖 가이드' · 초보자 가이드 게시판에서
 - **휴대폰 사냥 중 위쪽 칩 한 줄** (2026-11-23, 사용자): `body.hunting .hud`는 오른쪽 여백 0 · 줄바꿈 없음, 칩은 넘치면 …으로 줄어듦(돈 칩은 안 줄어듦). 초보자 칩은 휴대폰 사냥 중 `🌱 ×2 ~Lv50`으로 짧게 (syncBars)
+- **휴대폰 사냥터 ⚙️ 설정 버튼** (2026-11-23, 사용자): 사냥 중(레이드·빙고·던전 포함 `body.hunting`)엔 ☰ 메뉴가 숨어서 `#setBtn`을 오른쪽 위에 보임, 칩 줄은 오른쪽 46px 비움 (760px 이하 미디어 블록)
 - **휴대폰 사냥 현황판 자리** (2026-11-23 #39): 760px 이하면 0.5초마다 `.hud` 칩 줄의 아래 끝을 재서 `#huntBox`의 top을 그 밑(최소 56px)으로 (`setHbMin` 바로 아래 블록). 버프·쿠폰 칩이 안 가려짐
 - **소원 결과 팝업** (2026-11-23 #39): `doWish` → `wishPop(아이콘, 글, 큰것)` 화면 가운데 3초(`#wishPop`, 누르면 바로 닫힘, 잭팟·황금기는 금색 테두리). 휴대폰은 화면 너비 가득(양옆 16px)·위쪽 70px·글씨 작게, 등장 애니메이션 `wpInM` (left 50% + translate만 쓰면 너비가 절반으로 줄어 글자가 끊겼음 → `width: max-content`)
 - **마을 오른쪽 ⛲ 분수 버튼** (2026-11-23 #39): `.side`의 자동 버튼 다음 `#wishBtn`(`.wishbtn`, 휴대폰에도 보임, 사냥 중엔 .side가 숨음). 1초 setInterval이 `#wishBtn`·`#hbWish`의 `on`을 같이 정함
@@ -1130,19 +1144,53 @@
 - 빠지는 것: 분수 버프·황금기·축복 · 쿠폰 · 마을 전체 효과(c.gfx: 사건·방송·공동 건설) · 초보자 · 전투 함성·매의 눈 같은 버프 스킬. 화면 `enterGd`와 서버 `/api/gdg/run`(피해 상한 dps)이 같은 값
 - 던전 안내 창: '⚠️ 기간제 버프는 적용되지 않아요' + i 설명, '던전 전투력 (지금 전투력)'
 
-### 🎖️ 전직 시스템 — 2026-11-23 (**지금 숨김: game-rules.js `JOB_OPEN = false`**, 원본 지시문 `Downloads/치복RPG_전직시스템_Claude_개발지시문.txt`)
-- 숨김 동안: 전직 스킬 꺼짐(jobSkills 빈 목록), 서버 `/api/job/*` 거절, 전직관 창은 '준비 중', 치트 버튼 숨김. 무기별 처치 수(`kw_`)와 예전 기록 옮기기(`jobFix`)는 계속 돌아감 → 열 때 이미 쌓여 있음
+### 🎖️ 전직 시스템 — 2026-11-23 (**진짜 서버는 숨김(`JOB_OPEN = false`로 배포됨). 이 컴퓨터에서는 테스트하려고 `true`로 켜 둠 → 다음 배포 전에 열지 말지 사용자에게 꼭 확인**, 원본 지시문 `Downloads/치복RPG_전직시스템_Claude_개발지시문.txt`)
+- 숨김 동안: 전직 스킬 꺼짐(jobSkills 빈 목록), 서버 `/api/job/*` 거절, 전직관 창은 '준비 중', 치트 버튼 숨김. 무기별 처치 수(`kw_`)는 계속 셈
+- **예전 처치 수 나누기** (2026-11-23 사용자, 아직 배포 안 함): 무기별로 세기 전 처치(`cnt.kills` 전체)를 세 무기에 같은 값으로 주지 않음 → 전직이 열려 있으면 **처음 접속할 때 한 번** 창 `kwAsk`: '○○에 몰기'(고른 무기 = 전체, 나머지 0) 또는 '고르게 나누기'(1/3씩, 나머지는 앞 무기부터 1). 창에 왜 묻는지 설명 · `ask`로 한 번 더 확인 · 바꿀 수 없음. 서버 `/api/job/kw {how: sword|bow|staff|even}` → `kwSplit`, `life.kwb = KW_VER`(3) → 다시 안 물어봄. 처치 0이면 `jobFix`가 바로 끝냄. 고르기 전엔 `/api/job/pick` 거절. #40 때 배포된 방식(kwb 1: 그때 들고 있던 무기로 몰아줌)으로 옮겨진 사람도 다시 물어봄 (전체 처치 수로 새로 나눔 — #40 뒤 몇 시간 동안 무기별로 센 것은 이 때 덮어씀). 창을 ✕로 닫으면 다음 접속 때 또 물어봄
 - 열 때: `JOB_OPEN = true` + 업데이트 노트는 `plan/전직시스템-업데이트노트(나중에).txt`를 새 번호로 UPDATES 맨 위에
-- 규칙(game-rules.js `JOB_REQ, jobCost, JOBS, JOB_SK, JOB_AW, jobOf, jobKills, jobReady, jobSkN, jobSkills, jobFix`): 직업 6개 = 전사(sword) 버서커·팔라딘 / 궁수(bow) 레인저·와일드헌터 / 마법사(staff) 서머너·워록. 조건 Lv.100 + `life.cnt.kw_<cls>` 20,000. 비용 처음 0, 그 뒤 `레벨 × 200,000`
+- 규칙(game-rules.js `JOB_REQ, jobCost, JOBS, JOB_SK, JOB_AW, jobOf, jobKills, jobReady, jobSkN, jobSkills, jobFix`): 직업 6개 = 전사(sword) 버서커·팔라딘 / 궁수(bow) 레인저·와일드헌터 / 마법사(staff) 서머너·워록. 조건 Lv.100 + `life.cnt.kw_<cls>` 20,000. 비용: **직업마다 처음 한 번은 무료**, 이미 가져 본 직업으로 돌아가면 `레벨 × 200,000` (2026-11-23 사용자, `jobPickCost` · 가져 본 직업 `jobHad` = `life.jc.had` + 지금 직업 + 스킬 해금한 직업)
   - 저장 `life.jc = { job, sk: { 직업id: 해금 수 0~3 }, n, at }` (D1 migration 없음). 기본 클래스는 예전처럼 무료로 바꿈 → 전직은 그 계열 클래스일 때만 켜짐
-  - 무기별 처치 `cnt.kw_<cls>`: hunt.js `reward`가 셈 (서버 정산, 한 마리 한 번). 예전 기록은 `jobFix`가 처음 한 번 `cnt.kills`를 지금 클래스로 옮김(`life.kwb`) — play() 맨 앞
+  - 무기별 처치 `cnt.kw_<cls>`: hunt.js `reward`가 셈 (서버 정산, 한 마리 한 번). 예전 기록은 `jobFix`가 처음 한 번 `cnt.kills` 전체를 **세 무기 모두에** 넣음(`life.kwb = 2`, 2026-11-23 사용자: 기준이 애매하니 모두 최대값) — play() 맨 앞. #40 때 배포된 첫 방식(kwb 1: 지금 클래스에만)으로 옮겨진 사람도 다시 계산됨
 - 스킬은 `derive().skills`에 `jobSkills`를 붙여 기존 자동 시전·쿨타임·현황판 아이콘을 그대로 씀 (`s.job`, `p.any` = 거리 상관없이). id `j_aggro/j_storm/j_awake`는 직업 공통 → 직업을 바꿔도 쿨타임이 안 풀림
   - 서버 hunt.js `fight`: aggro = 걷는 시간 × 0.5(`walk`) · storm = 총피해(치명타 기대값)를 지금 몬스터 + 사냥터 다른 몬스터(`st.mapN` = 8 + 향로 − 1)에 · awake = `st.aw` 공격력·공속·치명타
   - 화면 game.html `jobCast`·`stormHit` (누적 반올림으로 타수가 달라도 합 같음), `HT.aw`·`HT.ag`, `rollHit`·`skHit`·공격 간격에 각성 반영. 레이드는 각성만(버프 칸), 황금 던전은 어그로 빼고 씀. `raidDps`에 각성 평균
 - 서버 `/api/job/pick {job}` (townOnly · gdgLock · 조건 다시 확인 · spend → 금고 1%도 들어감 · 계열 클래스로 바꿈), `/api/job/unlock` (레벨 되는 것 순서대로 모두). 치트 `jobk`(무기별 처치 20,000) · `jobreset`
-- 전직 창 `jcSheet` 탭 📜 직업 · 🎯 조건 · ✨ 전직 · 🔓 스킬 (`S.jcSel` 고른 직업, `S.jcBusy` 두 번 누름 막기, 해금 연출 `.jc-unl` 1초), 성공 연출 `jobSuccess` 3.2초(`#jobFx`, 흰 번쩍임 없음)
-- 연출 `assets/js/game-jobfx.js` (납작한 도형, lighter·shadowBlur 안 씀): `jfxAggro/jfxStormHit/jfxAwake/jfxAura`, `jfxDrawGround`(바닥) · `jfxDraw`(위). 화면 13칸 안 12마리까지만 그림
+- 전직 창 `jcSheet` 탭 ✨ 전직(조건 막대 → 직업 카드 2개 → 버튼, 2026-11-23 사용자: 직업·전직·조건 탭 합침, 비용 칸·안내 문구 없음 — 비용은 버튼·확인 창에) · 🔓 스킬 (`S.jcSel` 고른 직업, `S.jcBusy` 두 번 누름 막기, 해금 연출 `.jc-unl` 1초), 성공 연출 `jobSuccess` 약 6.4초 (2026-11-23 사용자: 화려하게 — 전체 화면 캔버스에 내 캐릭터 크게 → 빛이 소용돌이치며 빨려 듦 → 3.2초 BOOM 번쩍·충격파·파편·흔들림 → "○○ 전직!" `.boom` 글자 쾅. 누르면 1초 뒤 건너뜀)
+  - 스킬 설명: 직업마다 `JOB_SKD`(스킬다운 설명) + 수치 줄 `jobSkEff(i, job)`. "효과는 모든 직업이 같아요" 같은 말은 화면에 쓰지 않음 (사용자)
+  - **스킬 해금 (2026-11-23 사용자 변경)**: 스킬마다 따로 버튼 · 조건 (`jobSkReq`, `jobSkOk`). Lv.100 = 그 계열 스킬 6개 모두 MAX · Lv.110 = 전직 뒤 그 직업으로 잡은 몬스터 20,000 · Lv.120 = 50,000 (레벨 조건도 같이). 전직 뒤 처치 = `cnt.kj_<직업>` (hunt.js reward, 그 직업이 켜져 있을 때만). 저장 `jc.sk[직업]` = 비트(1·2·4, `jobSkHas`). 서버 `/api/job/unlock {i}`. 치트 `jobk`는 kj도 80,000 (팔라딘 스킨 4부위까지)
+  - 시간 (사용자): 어그로 30초 + 대기 30초(cd 60) · 광역 5초 + 대기 10초(cd 15) · 각성 15초/60초 그대로. 표시는 `wait`('끝나고 N초 뒤 다시')
+  - 바로가기 맨 끝 '🎖️ 전직' (`goJobc`): 전직의 숲으로 들어가 전직관 앞(입구 x, 센터 아래 3.4칸)에 섬. 다른 지도라 PLACES에는 안 넣고 바로가기 목록에만
+  - 캐릭터창 → 스킬 탭 맨 위에 그 계열 전직 스킬 (`jobSkRows`, `.jsk`): 배운 스킬은 꼬리표 없음(2026-11-23 사용자) / 해금 가능 / 조건 부족. 칸 색 `.jsk-<직업>`: 와일드헌터 녹색 · 팔라딘 노란색(진한 글씨) · 그 밖은 직업 색 섞인 어두운 바탕
+  - 캐릭터창 클래스 버튼 아래 **현재 직업 칸** `#jobNow` (renderCls): 전직했고 그 계열이면 문양 + 직업 이름 + '검사 전직', 아니면 클래스 이름 + '전직 전' / '○○은 ○○일 때만'
+- 연출 `assets/js/game-jobfx.js` — **2026-11-23 다시 만듦 (사용자: 도형은 유치함, 크고 화려하게)**: 직업 문양 그림 `emb-<직업>.webp`(원본 `내 디자인/직업 문양 버서커 팔라딘 레인저 와일드헌터 서머너 워록.png` → `scripts/img-export/job-emblem.py`)을 직업 색으로 칠해 중심에 쓰고(`drawEmb`, game.html이 `jfxArt(k => ART[k])`로 그림을 넘김), 빛(lighter)·불꽃·빛 고리로
+  - `jfxAggro`(머리 위 큰 문양 + 충격파) · `jfxPull`(어그로 중 매 장면: 파동 · 빛줄 · 몬스터 위 작은 문양) · `jfxStormCast`(하늘에 거대한 문양) · `jfxStormHit`(문양이 몬스터에 꽂힘 + 빛·불꽃) · `jfxAwake`/`jfxAura`(등 뒤 문양). 스킬 이름 글씨 28px, 화면 흔들림·소리
+  - 광역 어그로 동작 고침: 예전엔 쓰는 순간 있던 몬스터만 끌려옴 → 켜져 있는 30초 동안 새로 생긴 몬스터까지 매 장면 `aggro` + 2.6배 빠르게 달려옴 (updateHunt의 `pull`)
+  - 전직 성공 연출에도 문양(캐릭터 뒤에서 커지며 돌다 터질 때 크게), 캐릭터는 화면 가운데(몸 가운데 47%)
+  - 전직 성공 연출은 저절로 안 닫힘: 연출이 다 끝난 뒤(터짐 + 2.2초, `TAP`) '화면을 눌러 계속'이 깜빡이고 눌러야 닫힘 (사용자)
+  - 빛 알갱이·불꽃·고리는 딱딱한 선·점 대신 부드럽게 번지는 빛(`soft`/`softImg` 방사형 그라데이션 + 여러 겹 고리)으로 (사용자: 유아틱함)
   - **소환수 이미지 슬롯** `SUMMON_SLOTS` (wolf · boar · bear = 와일드헌터, fire · ice · bolt · earth = 서머너): `assets/img/summon/<이름>.webp` 넣으면 저절로 씀 (선택 `-atk/-in/-out`), 없으면 자리 표시 도형. w·ax·ay·flip·z·shadow는 슬롯마다 조절
+- **2026-11-23 개편 (사용자)**: Lv.120 스킬(각성)은 모든 직업에서 없앰 (`JOB_SK` 2개, `JOB_AW`는 값만 남김). **버서커 · 레인저 · 서머너 = 추후 업데이트** (팔라딘 · 와일드헌터 · 워록은 열림, 2026-11-23 사용자). 전직관 카드는 열린 직업이 위, 잠긴 직업은 이름·설명·스킬 ??? · 아이콘 ? (테스트 서버 화면도 잠금, `hid`), 아이콘은 직업 문양 그림 `emb-<직업>` (`JOBS[*].soon`, `jobSoon`): 진짜 서버에서는 못 고름 — 서버 `/api/job/pick`이 거절, 단 route가 localhost 요청에 `b._local = 1`을 붙여서 테스트 서버에서는 고를 수 있음. 화면 카드에 '🔒 추후 업데이트' (`soonLock`, `TEST_SRV`면 열림)
+  - 직업마다 스킬 값 바꾸기 `JOBS[job].sko[i]` (`jobSkDef`가 JOB_SK 위에 덮어씀, 글 `e`)
+  - **팔라딘** (색 빛노란 `#F3DC8A`, `lite: 1`): Lv.100 **성역 전개** (30초, 시전 직후 쿨 60초, `sanct`): 쓴 자리에 빛의 대검이 내리꽂히고(`jfxSanctCast`) 빛 장막(`jfxSanct` layer 0 바닥·빛 사슬 / 1 대검·장막, 반지름 `SANCT_R`) → 일반 몬스터가 대검 쪽으로 걷지 않고 질질 끌려옴 (updateHunt의 `HT.sanct`, `m.drag`, 흙먼지 `jfxDrag`), 끝나면 `jfxSanctEnd`. 서버는 예전 어그로와 같음(걷는 시간 × .5). Lv.110 **심판의 빛** (`judge`, m 15 · 3타 · dur 15 = 5초마다 500%, 쿨 30초 — 2026-11-23 사용자 글·수치로 바꿈): `jfxJudgeCast` + 몬스터마다 거대한 빛 기둥 `jfxJudgeHit`(화면 근처 20마리까지), 숫자 크게(`stormHit`의 big)
+  - 2026-11-23 조정 (사용자): 밝기 줄임(`PB` .5) · 모든 빛에 노란색 섞기(흰 심 대신 `PY`/`PW`, `pglow` = softImg) · 대검 두껍고 짧게(`SW_W` 160 × `SW_H` 250) · 아우라는 반구 돔(`domePath`, 원 테두리 안 보이게) · 성역은 **무조건 맵 가운데**(HW·HH 가운데) · 끌려오는 몬스터 머리 위 스턴처럼 도는 빛(`m.held`) · 팔라딘이면 화면 효과 fxBurst·fxRing·fxSlash도 빛노란(`LTC` → game-vfx `lite`), 돌진 잔상은 lighter로 환하게
+  - **팔라딘 그림** (2026-11-23): `PYTHONUTF8=1 python scripts/img-export/paladin-art.py` → 아이콘 `sk-sanct`·`sk-judge.webp`(원본 `스킬_성역 전개.png`·`스킬_빛의 심판.png`, 이모지 ⚜️·🔆 = game-icons `sanct`·`judge`, game.html이 `setIconOverride`) · 흰 그림 `pal-sword`(대검) · `pal-circle`(성역 바닥 마법진) · `pal-circle2`(심판의 빛 하늘·발밑 마법진) → game-jobfx.js `palArt`가 노란색으로 칠해 씀 (ART_N에 들어 있음, 못 불러오면 코드 그림). 스킬 아이콘은 직업마다 `sko[i].i` (화면은 `jobSkDef(job, i).i`). 심판의 빛 기둥 너비 36
+  - 레이드에서도 전직 스킬을 씀 (`raidJobCast`): 광역 공격 = 보스·해골 병사에게 타격마다 피해(`RD.acc`, `raidDps`에 storm 포함), 팔라딘 성역 = 레이드 맵 가운데 대검·장막 연출만 (`RD.sanct`). 다른 직업 어그로는 레이드에서 안 씀`n  - 심판의 빛은 타격마다 **치명타만** 따로 굴림 (평균값 아님, 필살기 없음 — 2026-11-23 사용자): 서버 hunt.js storm의 `P.judge` · 화면 jobCast의 judge 줄, 숫자 '치명 N!' (`stormHit`의 kind)
+  - **팔라딘 스킨 세트** (2026-11-23, id `paladin`, `fk: 1`, 4부위만: 투구 · 갑옷 · 눈 · 성검): 전직관 헤럴드 창의 🎨 스킨 탭 (`jcTabs`, `kingSheet` + `KINGS.paladin`, 서버 `/api/job/skin` = `kingClaim`). 조건 = 팔라딘으로 잡은 몬스터 `cnt.kj_paladin` 2만·4만·6만·8만, '받기'를 눌러야 받음. 부위마다 `fx.jsk_paladin` +10% = 팔라딘 스킬 공격력 (직업마다 `fx.jsk_<직업>`: hunt.js storm · 화면 `jobSkMul` · `raidDps`), 4부위 모두 + 그 직업(계열 클래스) = 골드 +5% (`PAL_SET`, `JOB_KING`, `palSetOn` → `skinFx`). 그림: `PYTHONUTF8=1 python scripts/img-export/paladin-skin.py` (원본 `스킨_팔라딘.png`, 활·지팡이 그림은 안 씀) → `pl-*.webp`, game.html `PLS` · `TSK.paladin` · `SUIT_IMG` · suitParts case
+  - 팔라딘 세트 이펙트 (등 뒤 문양): `RAID_FX.paladin` + `AURA_SETS.paladin`, 그림 `fx-paladin.webp` = `팔라딘 이펙트 마법진.png`를 paladin-art.py가 정사각 512 흰 그림으로. 4부위 중 3개면 열림 (`AURA_NEED`)
+  - **워록 스킨 세트** (2026-11-23, id `warlock`, 두건 · 로브 · 눈 · 지팡이): 전직관 멀린 🎨 스킨 탭 (`JC_SET`, `KINGS.warlock`, 서버 `/api/job/skin {set}`), 워록으로 잡은 몬스터 `kj_warlock` 2만·4만·6만·8만, 부위마다 `jsk_warlock` +10%, 세트 = 워록(지팡이)으로 사냥할 때 골드 +5%. 그림 `PYTHONUTF8=1 python scripts/img-export/warlock-skin.py` (원본 `워록 스킨.png`, 바탕 점은 큰 덩어리만 남겨 지움) → `wls-*.webp`, game.html `WLS` · `TSK.warlock`. 세트 이펙트 `fx-warlock` (`워록 마법진`, warlock-art.py) · `RAID_FX.warlock` · `AURA_SETS.warlock`
+  - **와일드헌터 스킨 세트** (2026-11-23, id `wildhunter`, 늑대 두건 · 털 망토 · 눈 · 활 — 활만, 사용자): 전직관 델빈 🎨 스킨 탭 (`JC_SET.bow`, `KINGS.wildhunter`, `JOB_KING.wildhunter = 'bow'`), `kj_wildhunter` 2만·4만·6만·8만, 부위마다 `jsk_wildhunter` +10%, 세트 = 와일드헌터(활)로 사냥할 때 골드 +5%. 그림 `PYTHONUTF8=1 python scripts/img-export/wildhunter-skin.py` (원본 `와헌 스킨.png`, 활은 반시계 33도 세우고 좌우 뒤집음) → `whs-*.webp`, game.html `WHS` · `TSK.wildhunter` · `SUIT_IMG` · suitParts case. 세트 이펙트 = `와일드헌터 이펙트.png` → wildhunter-icon.py → `fx-wildhunter` (`RAID_FX.wildhunter` 초록, `AURA_SETS`). 눈 위치 `WHS.eyes`는 손으로 키움(1.2배 + 아래로, meta.json 값과 다름)
+  - 스킬 아이콘 ⚜️·🔆는 CSS로 1.45배 (`img.ico[alt^="⚜"]`)
+  - 팔라딘 기본 공격 = 빛 베기 `jfxLightSlash` (`hitMon`)
+  - **워록 개편** (2026-11-23, `JOBS.warlock.sko`): Lv.100 **죽음의 손아귀** (🖐️, `grasp`, 30초 · 쿨 60초): 성역과 같은 끌기(`HT.sanct`의 `k: 'grasp'`, `zoneCast/zoneEnd/zoneDraw`) — 맵 가운데 검은 구체(`drawOrb`, 바닥에서 `GRASP_Y`) + 바닥은 진한 마법진(진보라 + 보라 한 겹) + 가는 연기 줄기(사용자 고름: plan/워록 스모그 시안.png B, 줄기 수 `STRAND_N`)가 마법진 둘레에서 계속 피어올라 빙글빙글 돌며 공중 검은 구체로 빨려 듦. 입체: 줄기 마디가 구체 뒤쪽이면 구체보다 먼저 옅게, 앞쪽이면 구체 위에. 워록 연출은 빛(lighter) 없이 어두운 보라 연기만, 사슬 둘레는 은은한 검은 빛 + 붙잡힌 몬스터마다 구체에서 사슬이 뻗어 손아귀(`wl-hand`)가 붙잡음(`m.hAt`부터 0.35초 동안 뻗음). Lv.110 **죽음의 저주** (⛓️, `curse`, m 15 · 30타 · dur 15 = 0.5초마다 50%, 쿨 30초, 타격마다 치명타만 굴림 = 심판의 빛과 같음): 쓸 때 `wl-magic` 어둠이 솟음(`jfxCurseCast`) · 맵 가장자리 사슬 3줄(사용자 스케치 3가지 `CURSE_SETS` 중 무작위, 가운데는 비움, `curseMake` → `HT.curse`/`RD.curse`, `jfxCurse` layer 0) · 모든 몬스터 머리 위 해골 인장(`wl-seal`, layer 1) · 맞을 때 `jfxCurseHit`, 숫자 보라
+  - 워록 사슬·손아귀·죽음 표식은 **테두리·하이라이트 없이 보라** (사용자): `drawChain`(진보라 한 색 + 뒤 보라빛), 손아귀·표식은 위 연보라 → 아래 진보라 (`gradArt`). 워록일 때 모든 스킬 이펙트 어두운 보라 — game-vfx.js가 `dk` 표시된 것은 빛(lighter) 대신 보통 섞기·흰 심 없는 점·흰 줄은 어두운 보라(`DKM`, `GW`, `WHT`), 요정도 `fairyDrawDark`, 워록 전직 연출(game-jobfx 워록 부분)도 lighter 안 씀 (`JOBS.warlock.tint`, 화면 `jobTint()` → `vfxTint`/`LTC`/방어막)
+  - **와일드헌터** (2026-11-23, 스킨 없음): 늑대 5마리 그림 `PYTHONUTF8=1 python scripts/img-export/wildhunter-art.py` (원본 `와일드 헌터 늑대들.png`) → `wh-wolf1~5` (1 검은 대장 · 2 붉은 · 3 노란 · 4 푸른 · 5 회색). Lv.100 **늑대 몰이** (🐾 `herd`, 30초 · 쿨 60초): 성역·손아귀와 같은 끌기(`HT.sanct.k = 'herd'`), 늑대 4마리가 가장자리 4방향에서 중간(R×1.25)까지만 달려와 그 둘레를 돌아다니며 몰고 다시 나가기를 되풀이(`HERD_P` 4.2초, 사용자: 가운데까지 오지 말 것). 늑대 그림은 검은 외곽선을 구워 둔 판(`wolfArt(k, pose)`, `WOLF_INK`). 자세 3가지 (늑대 바리에이션.png → `wh-atk1~5` 덮치기 · `wh-howl1~5` 울부짖기, wildhunter-art.py): 질풍은 달려들 때 덮치기(그림이 왼쪽으로 덮쳐서 오른쪽으로 갈 땐 뒤집음) · 시작할 때 다 같이 울부짖기, 몰이는 대장이 떨어지자마자·으르렁댈 때 울부짖기 · 몰이 늑대가 둘레를 돌다 가끔 멈춰 울부짖기, 크기 몰이 72 · 대장 92 · 질풍 70. 대장 효과 (사용자 그림): `wh-zone`(와헌 늑대의 영역) = 대장 둘레 바닥 영역 고리(몬스터가 멈추는 거리, 으르렁 때 툭 넓어짐) · `wh-threat`(와헌 늑대 위협) = 2초마다 으르렁댈 때 대장 위로 솟는 호박색 늑대 얼굴 (테두리 없이 한 겹 + 뒤 호박빛, 사용자: 지저분하지 않게). 추가 연출(2026-11-23 사용자: 팔라딘·워록보다 아쉬움): 늑대마다 색 발톱 자국 `clawSlash`(`WCOL`), 흩날리는 나뭇잎 `leaves`, 몰이 늑대 발자국 `paw`, 울음 파동 `howlWave`, 몰이 시작 때 영역 고리가 크게 퍼짐, 질풍 시작 때 솟는 회오리. **질풍 중에는 내가 1번 늑대를 탐** (사용자): `HT.ride`(질풍 시간) 동안 자동 전투는 목표 둘레를 2.4배 빠르게 돌며 멈추지 않고 쏨(updateHunt의 ride 갈래), 그림은 `jfxRide`(늑대) 위에 캐릭터를 `RIDE_UP`만큼 올려 그림, 질풍 늑대는 2~5번 4마리 (`jfxGustStart(…, ride)`). 레이드·수동 전투는 타지 않음 + 대장 늑대가 가운데서 2초마다 으르렁 고리. Lv.110 **늑대 질풍** (🐺 `gust`, 0.3초마다 30% × 50번 = 1,500%, 쿨 30초, 타격마다 치명타만): 늑대 5마리가 한 번 칠 때마다 무작위 몬스터(최대 5, `gustTargets`)로 쏜살같이 지나가며 물어뜯음 (`jfxGustStart/Tick/Draw`, 바람 자국 · 잔상, 숫자는 물린 몬스터만). 아이콘 = 늑대 그림 (`setIconOverride` herd → wh-wolf1, gust → wh-wolf2). 시험(`plan/sim-job.mjs`, Lv.130 설원 1시간): 전직으로 늘어난 처치 팔라딘 +21.5% · 와일드헌터 +20.9% · 워록 +21.4%
+  - **레이드 전직 스킬 다른 사람에게도** (2026-11-23): 쓰면 `{t:'js', k, x, y, d, n}` → raid.js가 모두에게 (1초에 한 번까지, 연출만) → 화면 `raidJobVis`. **같은 스킬은 하나만** (`jfxClaim(k, 초)`: 그 종류가 이미 보이는 중이면 안 그림, 내 것도 같음 → 피해는 각자 그대로). 영역은 종류마다 하나 `RD.zones[k]` (예전 `RD.sanct` 없앰), 저주 `RD.curse` 하나
+  - 캐릭터창 여백: 전투력·클래스·현재 직업 칸의 margin은 0, 사이 간격은 `.panel-body`의 gap 하나로 (2026-11-23 사용자: 여백이 다 달랐음)
+  - 레이드 늑대 질풍: 타격마다 늑대 4마리가 다 같이 보스 몸 여기저기로 달려듦 (raidJobCast의 `jfxGustTick` 목표 4개)
+  - **레이드에서도 늑대 타기** (2026-11-23): 질풍을 쓰면 `RD.ride` 동안 늑대 위 + 이동 1.6배. `raidSend`의 `r`(남은 초) → raid.js `P.ride`(끝나는 시각) → 알림 사람 칸 여섯째 값(full이면 `ride`) → 다른 화면 `o.ride`면 `jfxRide` 위에 그림. 늑대 외곽선 `WOLF_INK` 9 → 5. 스킬 아이콘 = 사용자 그림 `와헌 스킬 1/2.png` → `scripts/img-export/wildhunter-icon.py` → `sk-herd`·`sk-gust.webp`
+  - 대장 늑대 효과도 초록 (2026-11-23 사용자: 더 눈에 띄게): 영역 고리 `wh-zone` 짙은 초록 + 밝은 초록 + 빛 한 겹(으르렁 때 더 밝게) · 위협 얼굴 `wh-threat` 76px 밝은 초록 + 짙은 초록 그림자 + 초록 빛 무리 · 울음 파동 `howlWave` 기본 초록, 더 굵고 진하게
+  - 와일드헌터일 때 모든 스킬 이펙트 초록 (`JOBS.wildhunter.tint = 'green'`, game-vfx `PAL_T.green`, 방어막도 초록) · 기본 공격 화살은 초록 바람 꼬리·초록 깃 + 맞으면 `jfxWildHit`. 늑대 울부짖기 그림은 가로 0.84배. 워록 저주·손아귀에 걸린 몬스터는 얼굴에 보라 그림자 (`scareTex`, drawMon)
+  - 워록 그림: `PYTHONUTF8=1 python scripts/img-export/warlock-art.py` (원본 `워록 마법진/죽음의 손/해골 인장/마법 효과/죽음의 손아귀.png`) → 흰 그림 `wl-circle·wl-hand·wl-seal·wl-magic` (game-jobfx `wlArt`가 보라로 칠함) + 아이콘 `sk-grasp·sk-curse` (game-icons `grasp`·`curse`), **모든 스킬 이펙트 빛노란색**: `liteJob()`이면 castSkill·raidSkill이 `vfxTint(1)` → game-vfx.js가 새 알갱이·모양 색을 밝기에 맞춰 빛노란 팔레트로 (`lite`)
 - 시험: `plan`이 아니라 스크래치 node 시험(비용 6개 · 99/100 · 19,999/20,000 · 6직업 수치 같음 · 무기별 처치 · 옮기기) 25개 통과. 사냥 시뮬(Lv.120, 9단계 신화, 화산 1시간): 전직 없음 131마리 → 버서커 183마리 (+40%)
 
 ### 레이드 제한 시간 · 화면 보호기 카페 알바 — 2026-11-22
@@ -1302,6 +1350,10 @@
   - 높음/보통/낮음: 해상도 상한 `GFX.dpr` 2/1.5/1.15(PC 1) · 그리는 횟수 `fps` 제한 없음/60/30 (`frame`) · 스킬 이펙트 알갱이 `fx` 1/.6/.3 (game-vfx.js `vfxLevel`) · 그리는 다른 사람 수 `ppl` 999/30/12 (`gfxNear`, 가까운 사람부터, 마을·치복동·레이드) · 꾸밈 `deco` 2/1/0 (물결 `drawWater`, 굴뚝 연기 `drawSmoke`(보통은 6덩이), 사냥터 `drawAmbient`, 레이드 `raidAmbient`, 남의 세트 이펙트) · 건물 그림 `SPR_K`, 바닥 `GK`도 낮춤
   - 낮음은 `<html class="gfx-low">` → 모든 box-shadow·text-shadow, 물고기 그림 테두리 필터 끔
   - 새 꾸밈 효과를 만들면 `GFX.deco`로 끌 수 있게
+- **🎛️ 그래픽 상세 설정** (2026-11-23, 사용자): 설정 → 그래픽 아래. 이 기기에만 (localStorage `cbt-gopt` = {shake, fx, ui}), 새로 고침 없이 바로
+  - 📳 화면 흔들림: `SHK(v)`가 끄면 0 (사냥터 `HT.shake` · 레이드/빙고 `RD.shake` · 벌목 `S.tshake`를 그리는 곳). 새로 흔들림을 그리면 `SHK`로 감쌀 것
+  - ✨ 스킬 이펙트: game-vfx `vfxOn` · game-jobfx `jfxOn` (끄면 `add`가 아무것도 안 넣고, 성역·손아귀·저주·어그로·각성·늑대 영역·위협 얼굴은 안 그림). **와일드헌터 늑대(몰이·질풍·타기)와 요정은 그대로 보임** (사용자). 기본 공격·화면 쪽 fxBurst 등은 그대로
+  - 🪟 UI 투명도 30~100%: CSS 변수 `--uia` → `:where(#panel, .hud, .rcol, #questBox, #raidBox, #huntBox, #chat, #actPad)`의 opacity, 마우스를 올리거나 입력 중이면 진하게. 창(`#modal`)·빙고판은 안 흐려짐
 - **🎧 다른 앱 소리와 같이 듣기** (2026-11-22, #31, 건의: 휴대폰에서 게임을 켜면 유튜브 창 모드가 멈춤): `SND.mix` (휴대폰 기본 켬, PC 끔, 설정 체크 `#sndMixOn` → `sndMix`). 켜면 배경 음악 파일을 `<audio>` 대신 Web Audio 버퍼(24kHz 한 채널, 지금 곡 + 마을 곡만 기억 `MIXB`)로 틀어서 안드로이드 오디오 포커스를 안 잡음, 아이폰은 `navigator.audioSession.type = 'ambient'`(무음 스위치를 따름). 못 풀면 코드 노래. 확인 `sndState()`의 `buf`·`file`. 진짜 휴대폰에서 확인 필요
 - 서리 해골 군주 왕관 (2026-11-22): lich-art.py `hatbox` 오른쪽을 515로 (예전 560이라 옆 옷 그림 조각이 같이 잘려 왕관이 왼쪽으로 치우치고 지저분했음) → `LCS.hat` [-22.25, -64, 45, 45.5]
 - 설원 늑대가 '거미로 변한다'는 제보 (2026-11-22): 그림 파일·스프라이트 이름·모션 모두 정상 확인. 늑대 공격 그림이 앞모습에 발톱을 쫙 편 모양이라 작게 보면 거미처럼 보일 수 있음 (코드 버그 아님)

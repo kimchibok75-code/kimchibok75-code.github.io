@@ -5,6 +5,7 @@ import { execSync } from 'node:child_process';
 import { writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { localSql } from './local-sql.mjs';
 
 const W = 'npx --yes wrangler@4.45.0 d1 execute kimchibok-game';
 const remote = sql => {
@@ -17,5 +18,5 @@ if (!top) { console.log('랭킹 1위를 못 찾았어요'); process.exit(1); }
 const v = JSON.stringify({ ...top, at: Date.now() }).replace(/'/g, "''");
 const f = join(mkdtempSync(join(tmpdir(), 'cbt-')), 'top.sql');
 writeFileSync(f, `INSERT INTO settings (k, v) VALUES ('top_char', '${v}') ON CONFLICT(k) DO UPDATE SET v = excluded.v;`);
-execSync(`${W} --local --file "${f}"`, { stdio: 'ignore' });
+localSql(`INSERT INTO settings (k, v) VALUES ('top_char', '${v}') ON CONFLICT(k) DO UPDATE SET v = excluded.v;`);   // 2026-11-23 로컬 SQLite에 직접 (local-sql.mjs)
 console.log(`끝! 랭킹 1위 ${top.top_nick} (Lv.${top.lv}) 캐릭터를 테스트 서버에 넣었어요`);

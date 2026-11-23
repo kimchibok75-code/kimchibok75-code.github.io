@@ -7,7 +7,7 @@ import { CROP_TABLE, HOE_TABLE, FERT_TABLE } from './game-crop.js';
 export const T = 32;                 // 타일 한 칸 크기 (px)
 export const MW = 80, MH = 72;       // 마을 지도 칸 수 (지도 모양은 game-map.js)
 export const START = { x: 40.5 * T, y: 34.5 * T };   // 광장 분수 아래
-export const FACES = ['#ffe0c2', '#f7c9a0', '#d9a77a', '#a8754f', '#ffd4e0', '#c9f0d2', '#d6e4ff', '#fff3b0'];
+export const FACES = ['#ffe0c2', '#f7c9a0', '#d9a77a', '#a8754f', '#ffd4e0', '#c9f0d2', '#d6e4ff', '#fff3b0', '#ffffff', '#7c7c86'];   // 2026-11-23 사용자: 아예 하얀색 · 어두운 회색 추가 (뒤에만 붙임)
 export const BODIES = ['#e8553a', '#4f9d5a', '#3d7bd9', '#9a5ad6', '#e9a23b', '#2f3b4f', '#ef7fa6', '#2bb3a6'];
 export const EYES = ['dot', 'happy', 'sleep', 'wow'];
 // 헤어스타일 · 헤어 색 (겉모습만, 언제든 무료로 바꿈). none = 민머리(처음 모습)
@@ -18,7 +18,7 @@ export const HAIRS = [{ id: 'none', n: '민머리' }, { id: 'short', n: '짧은 
 export const hairId = id => id || 'none';
 // 이름표 배경색 (2026-11-20): '' = 기본 (나는 주황, 다른 사람은 남색). 저장 life.tagc
 export const TAG_COLORS = ['', '#e8553a', '#d6336c', '#9c36b5', '#6c4fc2', '#3b5bdb', '#1c7ed6', '#0c8599', '#2b8a3e', '#5c940d', '#e67700', '#c2410c', '#8a5a32', '#495057', '#1f2a3a'];
-export const HAIR_COLORS = ['#3a2a20', '#7a4a2a', '#e8c15a', '#d0502f', '#c9ccd4', '#f2a0c2', '#5b86e0', '#5fae5a'];
+export const HAIR_COLORS = ['#3a2a20', '#7a4a2a', '#e8c15a', '#d0502f', '#c9ccd4', '#f2a0c2', '#5b86e0', '#5fae5a', '#141418', '#5b2b9c'];   // 2026-11-23 사용자: 완전 검은색 · 보라색 추가 (뒤에만 붙임). 보라는 다시 잡음: 밝은 보라 #8a4fd6 → 짙은 보라 #5b2b9c
 export const MAX_LV = 100;
 export const START_GOLD = 500;
 export const POINTS_PER_LV = 4;
@@ -123,7 +123,9 @@ export const HATS = [{ id: 'none', n: '없음', price: 0 }, { id: 'clear', n: '�
   { id: 'farmking', n: '🌾 농사왕 밀짚모자', price: 0, fk: 1, fx: { farmP: 8, goldP: 2 } },
   { id: 'huntking', n: '⚔️ 사냥왕 모자', price: 0, fk: 1, fx: { atkP: 2, expP: 2 } },
   { id: 'bingom', n: '🎱 빙고 마스터 모자', price: 0, fk: 1, bgc: 1, fx: { goldP: 2, expP: 1 } },
-  { id: 'maid', n: '🎀 알바왕 머리띠', price: 0, fk: 1, fx: { goldP: 2, hpP: 1, cafeP: 10 } }];   // 2026-11-22 알바왕(메이드복) 세트: 카페 '알바왕' 탭 보상. 경험치 효과는 넣지 않음 (사용자 요청)   // 2026-11-21 빙고 마스터 (이벤트 상점 빙고코인샵, 효과는 임시)   // 2026-11-21 사냥왕 (사냥꾼 쉼터 보상)   // fk = 낚시점 '낚시왕' 보상 (2026-11-19, 상점에 안 팖)   // 2026-11-18 마법소녀 세트 (스킨샵)   // raid = 레이드에서만 얻음 (상점에 안 팖)
+  { id: 'maid', n: '🎀 알바왕 머리띠', price: 0, fk: 1, fx: { goldP: 2, hpP: 1, cafeP: 10 } },
+  { id: 'paladin', n: '🛡️ 팔라딘 투구', price: 0, fk: 1, fx: { jsk_paladin: 10 } },
+  { id: 'warlock', n: '💀 워록 두건', price: 0, fk: 1, fx: { jsk_warlock: 10 } }, { id: 'wildhunter', n: '🐺 와일드헌터 늑대 두건', price: 0, fk: 1, fx: { jsk_wildhunter: 10 } }];   // 2026-11-23 와일드헌터 세트 (전직관 델빈 '스킨' 탭, 4부위: 두건·갑옷·눈·활)   // 2026-11-23 워록 세트 (전직관 멀린 '스킨' 탭)   // 2026-11-23 팔라딘 세트 (전직관 헤럴드 '스킨' 탭, 4부위: 투구·갑옷·눈·검). jobSk = 팔라딘 스킬 공격력   // 2026-11-22 알바왕(메이드복) 세트: 카페 '알바왕' 탭 보상. 경험치 효과는 넣지 않음 (사용자 요청)   // 2026-11-21 빙고 마스터 (이벤트 상점 빙고코인샵, 효과는 임시)   // 2026-11-21 사냥왕 (사냥꾼 쉼터 보상)   // fk = 낚시점 '낚시왕' 보상 (2026-11-19, 상점에 안 팖)   // 2026-11-18 마법소녀 세트 (스킨샵)   // raid = 레이드에서만 얻음 (상점에 안 팖)
 // 눈 모양 스킨 (가진 것은 hats 목록에 'eye:별' 처럼 저장). dot은 기본
 export const EYE_SKINS = [{ id: 'dot', n: '👀 기본 눈', price: 0 }, { id: 'line', n: '😑 실눈', price: 10000, fx: { defP: 3 } }, { id: 'star', n: '⭐ 별 눈', price: 10000, fx: { expP: 3 } }, { id: 'wink', n: '😉 윙크', price: 15000, fx: { crit: 2, atkP: 0.5 } }, { id: 'heart', n: '💗 하트 눈', price: 15000, fx: { hpP: 4 } }, { id: 'cat', n: '🐱 고양이 눈', price: 15000, fx: { fishC: 8 } }, { id: 'big', n: '✨ 반짝 큰 눈', price: 20000, fx: { goldP: 5 } },
   { id: 'rdragon', n: '🐉 용의 눈', price: 0, raid: 'rdragon', fx: { crit: 3, expP: 5 } },
@@ -137,7 +139,9 @@ export const EYE_SKINS = [{ id: 'dot', n: '👀 기본 눈', price: 0 }, { id: '
   { id: 'farmking', n: '🌾 농사왕 눈', price: 0, fk: 1, fx: { crit: 2, farmP: 4 } },
   { id: 'huntking', n: '⚔️ 사냥왕 눈', price: 0, fk: 1, fx: { crit: 2, bossP: 3 } },
   { id: 'bingom', n: '🎱 빙고 마스터 눈', price: 0, fk: 1, bgc: 1, fx: { crit: 1, goldP: 2 } },
-  { id: 'maid', n: '🎀 알바왕 눈', price: 0, fk: 1, fx: { crit: 1, goldP: 1, cafeP: 10 } }];
+  { id: 'maid', n: '🎀 알바왕 눈', price: 0, fk: 1, fx: { crit: 1, goldP: 1, cafeP: 10 } },
+  { id: 'paladin', n: '🛡️ 팔라딘 눈', price: 0, fk: 1, fx: { jsk_paladin: 10 } },
+  { id: 'warlock', n: '💀 워록 눈', price: 0, fk: 1, fx: { jsk_warlock: 10 } }, { id: 'wildhunter', n: '🐺 와일드헌터 눈', price: 0, fk: 1, fx: { jsk_wildhunter: 10 } }];
 // 의상 스킨 (몸 전체 겉모습, 입으면 갑옷 그림 대신 보임). 가진 것은 c.hats 에 'suit:id', 입은 것은 c.suit
 export const SUITS = [
   { id: 'hoodie', n: '🧥 후드티', price: 10000, fx: { spdP: 3 } },
@@ -158,6 +162,9 @@ export const SUITS = [
   { id: 'huntking', n: '⚔️ 사냥왕 갑옷', price: 0, fk: 1, fx: { hpP: 4, defP: 3 } },
   { id: 'bingom', n: '🎱 빙고 마스터 코트', price: 0, fk: 1, bgc: 1, fx: { hpP: 1, goldP: 2 } },
   { id: 'maid', n: '🎀 알바왕 메이드복', price: 0, fk: 1, fx: { hpP: 2, defP: 1, goldP: 1, cafeP: 10 } },
+  { id: 'paladin', n: '🛡️ 팔라딘 갑옷', price: 0, fk: 1, fx: { jsk_paladin: 10 } },
+  { id: 'warlock', n: '💀 워록 로브', price: 0, fk: 1, fx: { jsk_warlock: 10 } },
+  { id: 'wildhunter', n: '🐺 와일드헌터 털 망토', price: 0, fk: 1, fx: { jsk_wildhunter: 10 } },
 ];
 // 무기 스킨 (그 무기의 겉모습만). 가진 것은 'wsk:무기:id', 쓰는 것은 c.wsk = { sword, bow, staff }
 export const WSKINS = [
@@ -215,6 +222,9 @@ export const WSKINS = [
   { t: 'sword', id: 'maid', n: '🎀 알바왕 검', price: 0, fk: 1, fx: { atkP: 1, goldP: 2, cafeP: 10 } },
   { t: 'bow', id: 'maid', n: '🎀 알바왕 활', price: 0, fk: 1, fx: { atkP: 1, goldP: 2, cafeP: 10 } },
   { t: 'staff', id: 'maid', n: '🎀 알바왕 먼지떨이', price: 0, fk: 1, fx: { atkP: 1, goldP: 2, cafeP: 10 } },
+  { t: 'sword', id: 'paladin', n: '🛡️ 팔라딘 성검', price: 0, fk: 1, fx: { jsk_paladin: 10 } },
+  { t: 'staff', id: 'warlock', n: '💀 워록 지팡이', price: 0, fk: 1, fx: { jsk_warlock: 10 } },
+  { t: 'bow', id: 'wildhunter', n: '🐺 와일드헌터 늑대 활', price: 0, fk: 1, fx: { jsk_wildhunter: 10 } },
 ];
 // 낚시왕 보상 (2026-11-19, 낚시점 '낚시왕' 탭): 물고기 50마리마다 한 부위씩, '받기'를 눌러야 받음. 순서 = 모자 · 의상 · 눈 · 검 · 활 · 지팡이
 // '왕' 세트 (2026-11-19): 낚시왕(낚시점, 물고기 50마리마다) · 채굴왕(채석장, 손으로 캔 석재 100개마다). cnt = life.cnt 의 어느 값으로 셈
@@ -273,7 +283,31 @@ export const KINGS = {
     { t: '카페 알바 300번 끝내기', u: '번', need: 300, v: c => c.job || 0 },
     { t: '알바 레벨 20 되기', u: '레벨', need: 20, v: c => c.cafeLv || 0 },
   ] },
+  // 2026-11-23 팔라딘 세트 (전직관 헤럴드 '스킨' 탭): 4부위만 (투구 · 갑옷 · 눈 · 성검). 팔라딘으로 전직한 뒤 팔라딘으로 잡은 몬스터(cnt.kj_paladin) 2만 · 4만 · 6만 · 8만
+  //   부위마다 팔라딘 스킬 공격력 +10% (jobSk), 4부위 모두 = 세트 효과: 팔라딘으로 사냥할 때 골드 +5% (PAL_SET, skinFx)
+  paladin: { id: 'paladin', n: '팔라딘', i: '🛡️', set: '세트 효과: 팔라딘으로 사냥할 때 골드 +5%', cnt: 'kj_paladin', every: 20000, what: '팔라딘으로 잡은 몬스터', unit: '마리', keys: ['paladin', 'suit:paladin', 'eye:paladin', 'wsk:sword:paladin'], goals: [
+    { t: '팔라딘으로 몬스터 20,000마리 잡기', u: '마리', need: 20000, v: c => c.kj_paladin || 0 },
+    { t: '팔라딘으로 몬스터 40,000마리 잡기', u: '마리', need: 40000, v: c => c.kj_paladin || 0 },
+    { t: '팔라딘으로 몬스터 60,000마리 잡기', u: '마리', need: 60000, v: c => c.kj_paladin || 0 },
+    { t: '팔라딘으로 몬스터 80,000마리 잡기', u: '마리', need: 80000, v: c => c.kj_paladin || 0 },
+  ] },
+  // 2026-11-23 워록 세트 (전직관 멀린 '스킨' 탭): 두건 · 로브 · 눈 · 지팡이. 워록으로 잡은 몬스터 2만 · 4만 · 6만 · 8만, 부위마다 워록 스킬 공격력 +10%
+  warlock: { id: 'warlock', n: '워록', i: '💀', set: '세트 효과: 워록으로 사냥할 때 골드 +5%', cnt: 'kj_warlock', every: 20000, what: '워록으로 잡은 몬스터', unit: '마리', keys: ['warlock', 'suit:warlock', 'eye:warlock', 'wsk:staff:warlock'], goals: [
+    { t: '워록으로 몬스터 20,000마리 잡기', u: '마리', need: 20000, v: c => c.kj_warlock || 0 },
+    { t: '워록으로 몬스터 40,000마리 잡기', u: '마리', need: 40000, v: c => c.kj_warlock || 0 },
+    { t: '워록으로 몬스터 60,000마리 잡기', u: '마리', need: 60000, v: c => c.kj_warlock || 0 },
+    { t: '워록으로 몬스터 80,000마리 잡기', u: '마리', need: 80000, v: c => c.kj_warlock || 0 },
+  ] },
+  wildhunter: { id: 'wildhunter', n: '와일드헌터', i: '🐺', set: '세트 효과: 와일드헌터로 사냥할 때 골드 +5%', cnt: 'kj_wildhunter', every: 20000, what: '와일드헌터로 잡은 몬스터', unit: '마리', keys: ['wildhunter', 'suit:wildhunter', 'eye:wildhunter', 'wsk:bow:wildhunter'], goals: [   // 2026-11-23 와일드헌터 세트 (활만)
+    { t: '와일드헌터로 몬스터 20,000마리 잡기', u: '마리', need: 20000, v: c => c.kj_wildhunter || 0 },
+    { t: '와일드헌터로 몬스터 40,000마리 잡기', u: '마리', need: 40000, v: c => c.kj_wildhunter || 0 },
+    { t: '와일드헌터로 몬스터 60,000마리 잡기', u: '마리', need: 60000, v: c => c.kj_wildhunter || 0 },
+    { t: '와일드헌터로 몬스터 80,000마리 잡기', u: '마리', need: 80000, v: c => c.kj_wildhunter || 0 },
+  ] },
 };
+export const PAL_SET = { gold: 5 };   // 직업 세트(팔라딘 · 워록) 4부위를 모두 가지고 그 직업(계열 클래스)으로 사냥할 때 골드 +5%
+export const JOB_KING = { paladin: 'sword', warlock: 'staff', wildhunter: 'bow' };   // 직업 스킨 세트가 있는 직업 → 계열 클래스
+export const palSetOn = c => { const j = c?.life?.jc?.job; return !!(JOB_KING[j] && c.cls === JOB_KING[j] && Array.isArray(c?.hats) && KINGS[j].keys.every(k => c.hats.includes(k))); };
 export const FISH_KING = KINGS.fish;
 export const kingNext = (K, hats) => K.keys.find(k => !hats.includes(k));
 export const kingNeed = (K, key) => (K.keys.indexOf(key) + 1) * K.every;
@@ -765,7 +799,7 @@ export function optScore(it) { return (it?.o || []).reduce((a, [k, v]) => a + v 
 // ───────── 칭호 (도전 과제를 깨면 생김. 갖고만 있어도 효과) ─────────
 // k: 세는 것 (lv·str·dex·int·luk = 캐릭터 값, 나머지 = life.cnt) · v: 목표 · fx: 보유 효과
 export const FX_N = { atkP: ['공격력', '%'], defP: ['방어', '%'], hpP: ['최대 체력', '%'], crit: ['치명타', '%p'], eva: ['회피', '%p'], goldP: ['골드', '%'], expP: ['경험치', '%'], spdP: ['이동 속도', '%'],
-  fishC: ['물고기 값', '%'], frz: ['빙결 확률', '%'], cafeP: ['카페 알바비·팁', '%'], fishZ: ['낚을 확률', '%p'], farmP: ['작물 값', '%'], farmC: ['작물 값', '%'], gather: ['채집량', '개'], fishP: ['물고기 값', '%'], enhB: ['강화 확률', '%p'], bossP: ['보스 피해', '%'], regen: ['사냥 중 회복', '%p/초'] };
+  fishC: ['물고기 값', '%'], frz: ['빙결 확률', '%'], cafeP: ['카페 알바비·팁', '%'], fishZ: ['낚을 확률', '%p'], farmP: ['작물 값', '%'], farmC: ['작물 값', '%'], gather: ['채집량', '개'], fishP: ['물고기 값', '%'], enhB: ['강화 확률', '%p'], bossP: ['보스 피해', '%'], regen: ['사냥 중 회복', '%p/초'], jsk_paladin: ['팔라딘 스킬 공격력', '%'], jsk_warlock: ['워록 스킬 공격력', '%'], jsk_wildhunter: ['와일드헌터 스킬 공격력', '%'] };
 const tt = (id, n, g, k, v, fx, d) => ({ id, n, g, k, v, fx, d });
 // 전설 물고기 칭호 이름: '강의 용을 낚은', '은하 고래를 낚은' (받침에 따라 을/를)
 const josa = w => { const c = w.charCodeAt(w.length - 1) - 0xac00; return c >= 0 && c < 11172 && c % 28 ? '을' : '를'; };
@@ -836,6 +870,7 @@ export function skinFx(c) {
   for (const e of EYE_SKINS) add(e, 'eye:' + e.id);
   for (const s of SUITS) add(s, 'suit:' + s.id);
   for (const w of WSKINS) add(w, wskKey(w));
+  if (palSetOn(c)) addFx(fx, { goldP: PAL_SET.gold });   // 2026-11-23 팔라딘 세트 효과
   return fx;
 }
 // ───────── 📚 도감 센터 (2026-11-20): 물고기 · 스킨 도감은 모은 수 5개마다 효과, 뱃지(이름 왼쪽, 효과 없음) ─────────
@@ -863,7 +898,7 @@ export const SKIN_THEMES = [
 ];
 export const themeKeys = id => kingKeys(id);
 // 2026-11-22 세트 이펙트(등 뒤 문양)는 입은 스킨이 아니라 '모은' 스킨으로: 그 세트 6부위 중 AURA_NEED개를 가지면 열리고, 캐릭터창 → 스킨에서 따로 고름 (life.aura, '' = 없음)
-export const AURA_SETS = { rdragon: '레드 드래곤', ogre: '오우거', lich: '서리 해골 군주', fishking: '낚시왕', farmking: '농사왕', huntking: '사냥왕', magic: '마법소녀', cyber: '사이버 전사', bingom: '빙고 마스터', maid: '알바왕', lumberking: '벌목왕' }, AURA_NEED = 3;
+export const AURA_SETS = { rdragon: '레드 드래곤', ogre: '오우거', lich: '서리 해골 군주', fishking: '낚시왕', farmking: '농사왕', huntking: '사냥왕', magic: '마법소녀', cyber: '사이버 전사', bingom: '빙고 마스터', maid: '알바왕', lumberking: '벌목왕', paladin: '팔라딘', warlock: '워록', wildhunter: '와일드헌터' }, AURA_NEED = 3;
 export const auraGot = (hats, id) => { const own = Array.isArray(hats) ? hats : []; return kingKeys(id).filter(k => own.includes(k)).length; };
 export const auraOk = (hats, id) => Object.hasOwn(AURA_SETS, id) && auraGot(hats, id) >= AURA_NEED;
 export const themeGot = (c, id) => { const own = Array.isArray(c.hats) ? c.hats : []; return themeKeys(id).filter(k => own.includes(k)).length; };
@@ -1210,44 +1245,101 @@ export function mySkills(c, cls = c.cls) {
 // 전직 직업은 그 계열(cls) 클래스를 들고 있을 때만 켜짐 (다른 클래스로 바꾸면 전직 스킬은 쉬고, 돌아오면 다시 켜짐)
 // 조건: 레벨 100 + 그 계열 무기로 잡은 몬스터 20,000 (life.cnt.kw_<cls>, 사냥터 서버 계산 reward가 셈). 처음은 무료, 다른 전직 직업으로 바꾸면 레벨 × 200,000 골드
 // 2026-11-23 사용자: 먼저 다른 업데이트를 올리려고 전직은 잠시 숨김 → JOB_OPEN = false 동안 전직 스킬·전직·해금 모두 꺼짐 (전직관은 '준비 중' 창). 열 때 true로
-export const JOB_OPEN = false;
+export const JOB_OPEN = false;   // 2026-11-23 사용자: 전직 관련은 모두 숨김 (전직의 숲 입구·바로가기·현재 직업 칸·세트 이펙트까지)
 export const JOB_REQ = { lv: 100, kills: 20000, cost: 200000 };
 export const jobCost = lv => Math.floor(lv) * JOB_REQ.cost;   // 레벨에 정비례 (제곱·반올림·가산 없음)
+// 2026-11-23 사용자: 직업마다 처음 한 번은 무료 → 한 번도 가져 본 적 없는 직업으로 바꾸면 0, 가져 본 직업으로 돌아가면 레벨 × 20만
+//   가져 본 직업 = life.jc.had (+ 예전 기록: 지금 직업 · 스킬을 해금한 직업)
+export const jobHad = c => { const J = c?.life?.jc || {}; return [...new Set([...(J.had || []), ...(J.job ? [J.job] : []), ...Object.keys(J.sk || {})])].filter(k => JOBS[k]); };
+export const jobPickCost = (c, job) => (jobHad(c).includes(job) ? jobCost(c.lv) : 0);
 // c 대표색 · hits 전 맵 광역 공격 타수 · sk 스킬 이름 [어그로, 광역, 각성] · d 설명 (색은 지시문 팔레트)
 export const JOBS = {
-  berserker: { cls: 'sword', n: '버서커', i: '🪓', c: '#A83732', hits: 5, sk: ['광전사의 포효', '피의 폭풍', '피의 각성'], d: '피를 끓이며 앞으로만 나아가는 광전사. 거친 일격으로 적을 베어 넘겨요' },
-  paladin: { cls: 'sword', n: '팔라딘', i: '🛡️', c: '#D8B767', hits: 5, sk: ['신성한 도발', '천상의 심판', '신성 강림'], d: '빛의 맹세를 지키는 성기사. 단정한 신성의 힘으로 적을 심판해요' },
-  ranger: { cls: 'bow', n: '레인저', i: '🎯', c: '#7A9C71', hits: 20, sk: ['유인 화살', '애로우 스톰', '극한 집중'], d: '바람을 읽는 정찰병. 끝없이 쏟아지는 화살로 전장을 덮어요' },
-  wildhunter: { cls: 'bow', n: '와일드헌터', i: '🐺', c: '#667F59', hits: 10, sk: ['야수의 포효', '야생의 대행진', '야수의 본능'], d: '숲의 짐승들과 함께 사냥하는 사냥꾼. 야수 무리가 적에게 돌진해요' },
-  summoner: { cls: 'staff', n: '서머너', i: '🔮', c: '#6497AE', hits: 5, sk: ['정령의 부름', '정령왕의 분노', '정령 동화'], d: '네 원소의 정령을 부리는 소환사. 화염·얼음·번개·대지가 차례로 몰아쳐요' },
-  warlock: { cls: 'staff', n: '워록', i: '💀', c: '#795A9A', hits: 10, sk: ['영혼의 낙인', '종말의 저주', '암흑 해방'], d: '금지된 저주를 다루는 흑마법사. 적의 발밑부터 서서히 무너뜨려요' },
+  berserker: { cls: 'sword', n: '버서커', i: '🪓', c: '#A83732', soon: 1, hits: 5, sk: ['광전사의 포효', '피의 폭풍', '피의 각성'], d: '피를 끓이며 앞으로만 나아가는 광전사. 거친 일격으로 적을 베어 넘겨요' },
+  // 2026-11-23 사용자: 팔라딘 먼저 개편 — 스킬 수치를 직업마다 바꿀 수 있게 sko (JOB_SK 위에 덮어씀, jobSkDef), lite = 빛노란 이펙트 (전직의 특징)
+  paladin: { cls: 'sword', n: '팔라딘', i: '🛡️', c: '#C99A2E',   /* 2026-11-23 사용자: 아이콘이 잘 안 보여서 화면용 색은 더 어두운 노랑 (이펙트 빛 색은 game-jobfx.js JOB_COL) */ lite: 1, hits: 3, sk: ['성역 전개', '심판의 빛'], d: '빛의 맹세를 지키는 성기사. 빛의 대검으로 성역을 펼치고 적을 심판해요',
+    // 2026-11-23 사용자 글·수치: 심판의 빛 = 5초마다 500%로 3번 (dur 15 = 5초 × 3, m 15 = 총합), 쿨타임 30초
+    sko: [{ i: '⚜️', dur: 30, cd: 60, wait: 0, sanct: 1, e: '30초 동안 중앙으로 몬스터 유인 · 쿨타임 60초' },
+      { i: '🔆', dur: 15, cd: 30, wait: 0, m: 15, hits: 3, judge: 1, e: '5초마다 500% 데미지로 3번 공격 · 쿨타임 30초' }] },
+  ranger: { cls: 'bow', n: '레인저', i: '🎯', c: '#7A9C71', soon: 1, hits: 20, sk: ['유인 화살', '애로우 스톰', '극한 집중'], d: '바람을 읽는 정찰병. 끝없이 쏟아지는 화살로 전장을 덮어요' },
+  // soon = 2026-11-23 사용자: 추후 업데이트 (진짜 서버에서는 못 고름, 이 컴퓨터 테스트 서버에서만 고를 수 있음)
+  wildhunter: { cls: 'bow', n: '와일드헌터', i: '🐺', c: '#667F59', tint: 'green', hits: 50,   /* tint: 와일드헌터일 때 모든 스킬 이펙트 초록 (2026-11-23 사용자) */ sk: ['늑대 몰이', '늑대 질풍'],   /* 2026-11-23 사용자: 와일드헌터 구현 — 늑대 5마리 (내 디자인/와일드 헌터 늑대들.png → wh-wolf1~5). 수치는 팔라딘·워록과 같은 총량 (끌기 30초·쿨 60초 / 총 1,500%·쿨 30초) */
+    sko: [{ i: '🐾', dur: 30, cd: 60, wait: 0, herd: 1, e: '30초 동안 중앙으로 몬스터 유인 · 쿨타임 60초' },
+      { i: '🐺', dur: 15, cd: 30, wait: 0, m: 15, hits: 50, gust: 1, e: '0.3초마다 30% 데미지로 50번 공격 · 쿨타임 30초' }], d: '숲의 짐승들과 함께 사냥하는 사냥꾼. 야수 무리가 적에게 돌진해요' },
+  summoner: { cls: 'staff', n: '서머너', i: '🔮', c: '#6497AE', soon: 1, hits: 5, sk: ['정령의 부름', '정령왕의 분노', '정령 동화'], d: '네 원소의 정령을 부리는 소환사. 화염·얼음·번개·대지가 차례로 몰아쳐요' },
+  // 2026-11-23 사용자: 워록 개편 — 죽음의 손아귀(가운데 검은 구체에서 사슬 손아귀가 몬스터를 끌고 옴) · 죽음의 저주(1초마다 100% × 15번)
+  warlock: { cls: 'staff', n: '워록', i: '💀', c: '#795A9A', tint: 'purple', hits: 15, sk: ['죽음의 손아귀', '죽음의 저주'],   /* tint = 워록일 때 모든 스킬 이펙트 보라 (2026-11-23 사용자) */
+    sko: [{ i: '🖐️', dur: 30, cd: 60, wait: 0, grasp: 1, e: '30초 동안 중앙으로 몬스터 유인 · 쿨타임 60초' },
+      { i: '⛓️', dur: 15, cd: 30, wait: 0, m: 15, hits: 30, curse: 1, e: '0.5초마다 50% 데미지로 30번 공격 · 쿨타임 30초' }],   /* 2026-11-23 사용자: 쿨타임 30초 · 0.5초마다 50% × 30번 (dur 15 = 0.5초 × 30, m 15 = 총합) */ d: '금지된 저주를 다루는 흑마법사. 적의 발밑부터 서서히 무너뜨려요' },
 };
 // 전직 스킬 3단계 (직업이 달라도 효과·수치는 모두 같음. 이름·연출만 다름). 기존 스킬 목록(D.skills)에 끼워서 자동 사냥·쿨타임·현황판 아이콘을 그대로 씀
 //   aggro: dur초 동안 사냥터 일반 몬스터가 모두 나에게 몰려옴 → 서버 계산은 몬스터 사이를 걷는 시간 × walk
 //   storm: dur초 동안 사냥터 모든 몬스터에게 공격력 m배(총합). 타수(hits)만 직업마다 다르고 총피해는 같음 (치명타는 기대값으로 한 번에 계산 → 타수가 달라도 같음)
 //   awake: dur초 동안 공격력 +atk% · 공격 속도 +aspd% · 치명타 확률 +crit%p (기존 스킬 버프와 따로 켜짐)
+// 2026-11-23 사용자: 어그로 30초 끌어오기 + 30초 대기 · 광역 5초 때리기 + 10초 대기 → cd는 쓴 때부터 (지속 + 대기), wait = 끝난 뒤 대기 (화면 표시용)
 export const JOB_SK = [
-  { id: 'j_aggro', lv: 100, k: 'aggro', i: '📢', dur: 10, cd: 10, walk: .5, d: '사냥터의 모든 일반 몬스터가 10초 동안 나에게 몰려와요' },
-  { id: 'j_storm', lv: 110, k: 'storm', i: '🌪️', dur: 5, cd: 20, m: 10, d: '5초 동안 사냥터의 모든 몬스터에게 공격력 1,000%만큼 피해를 나눠 줘요' },
-  { id: 'j_awake', lv: 120, k: 'awake', i: '✨', dur: 15, cd: 60, atk: 30, aspd: 20, crit: 5, d: '15초 동안 공격력 +30% · 공격 속도 +20% · 치명타 확률 +5%p' },
+  { id: 'j_aggro', lv: 100, k: 'aggro', i: '📢', dur: 30, cd: 60, wait: 30, walk: .5, d: '사냥터의 모든 일반 몬스터가 30초 동안 나에게 몰려와요' },
+  { id: 'j_storm', lv: 110, k: 'storm', i: '🌪️', dur: 5, cd: 15, wait: 10, m: 10, d: '5초 동안 사냥터의 모든 몬스터에게 공격력 1,000%만큼 피해를 나눠 줘요' },
 ];
-export const JOB_AW = JOB_SK[2];
+// 2026-11-23 사용자: Lv.120 스킬은 모든 직업에서 일단 없앰 → 각성 값은 남겨 두기만 (예전 각성 코드가 읽어도 안전하게, 목록에는 없음)
+export const JOB_AW = { id: 'j_awake', lv: 120, k: 'awake', i: '✨', dur: 15, cd: 60, atk: 30, aspd: 20, crit: 5 };
+// 직업마다 바뀐 스킬 값 (JOBS[job].sko[i]가 있으면 덮어씀)
+export const jobSkDef = (job, i) => ({ ...JOB_SK[i], ...(JOBS[job]?.sko?.[i] || {}) });
+export const jobSoon = job => !!JOBS[job]?.soon;
+// 2026-11-23 사용자: 스킬 설명은 효과만이 아니라 스킬답게 → 직업마다 3개씩 (기존 스킬 d처럼 '~함' 말투). 수치는 jobSkEff 한 줄로 따로
+export const JOB_SKD = {
+  berserker: ['무기를 땅에 내리찍고 포효해 주변 몬스터를 모두 나에게 끌어들임', '피처럼 붉은 검기를 다섯 번 휘둘러 사냥터 전체를 베어 넘김'],
+  paladin: ['거대한 빛의 검으로 성역을 전개합니다.', '모든 몬스터에게 빛의 심판을 내립니다.'],
+  ranger: ['하늘로 신호 화살을 쏘아 올려 몬스터들을 내 쪽으로 불러들임', '하늘을 뒤덮는 화살 스무 발을 쏟아부어 사냥터를 휩씀'],
+  wildhunter: ['늑대 무리를 풀어 사냥터 가장자리의 몬스터들을 가운데로 몰아옵니다.', '늑대들이 돌풍처럼 몬스터 사이를 휘젓고 다니며 물어뜯습니다.'],
+  summoner: ['네 원소의 결정을 불러 몬스터들을 나에게 끌어들임', '화염·얼음·번개·대지가 차례로, 마지막엔 한꺼번에 사냥터를 덮침'],
+  warlock: ['어두운 차원을 열어 죽음의 손아귀를 불러 냅니다.', '모든 몬스터에게 죽음의 저주를 겁니다.'],
+};
+// 수치 한 줄 (기존 skText처럼). job이 없으면 타수 없이. 직업이 따로 정한 글(sko의 e)이 있으면 그것
+export function jobSkEff(i, job) {
+  const s = jobSkDef(job, i), h = s.hits || JOBS[job]?.hits;
+  if (s.e) return s.e;
+  return [`${s.dur}초 동안 사냥터 일반 몬스터를 모두 끌어옴`, `${s.dur}초 동안 사냥터 모든 몬스터에게 피해 ${(s.m * 100).toLocaleString()}%${h ? ` (${h}번 나눠서)` : ''}`][i] + (s.wait ? ` · 끝나고 ${s.wait}초 뒤 다시` : ` · 쿨타임 ${s.cd}초`);
+}
+// ── 전직 스킬 해금 (2026-11-23 사용자: 스킬마다 따로 버튼 · 조건) ──
+// Lv.100 스킬: 그 직업 계열(클래스) 스킬 6개 모두 최고 레벨 / Lv.110: 전직한 뒤 그 직업으로 잡은 몬스터 20,000 / Lv.120: 50,000 (레벨도 그 이상)
+// 전직 뒤 직업별 처치 = life.cnt.kj_<직업> (hunt.js reward가 그 직업이 켜져 있을 때만 셈)
+export const JOB_SK_KILLS = [0, 20000];
+export const jobJobKills = (c, job) => c?.life?.cnt?.['kj_' + job] || 0;
+export function jobSkReq(c, job, i) {
+  const s = JOB_SK[i], J = JOBS[job], out = [{ t: `캐릭터 Lv.${s.lv}`, v: c.lv, need: s.lv }];
+  if (i === 0) { const sk = c.life?.sk || {}, L = SKILLS.filter(x => x.cls === J.cls); out.push({ t: `${CLASSES[J.cls].n} 스킬 ${L.length}개 모두 MAX`, v: L.filter(x => skLv(sk[x.id] || 0) >= SK_MAX).length, need: L.length }); }
+  else out.push({ t: `${J.n}(으)로 잡은 몬스터`, v: jobJobKills(c, job), need: JOB_SK_KILLS[i] });
+  return out.map(r => ({ ...r, ok: r.v >= r.need }));
+}
+// 해금 기록: life.jc.sk[직업] = 비트 (1 = Lv.100, 2 = Lv.110, 4 = Lv.120). 직업마다 영구 저장
+export const jobSkHas = (c, job, i) => !!(((c?.life?.jc?.sk?.[job]) | 0) & (1 << i));
+export const jobSkN = (c, job) => JOB_SK.filter((s, i) => jobSkHas(c, job, i)).length;
+export const jobSkOk = (c, job, i) => !jobSkHas(c, job, i) && jobSkReq(c, job, i).every(r => r.ok);
 export const jobOf = c => (JOBS[c?.life?.jc?.job] ? c.life.jc.job : '');
 export const jobKills = (c, cls) => c?.life?.cnt?.['kw_' + cls] || 0;
 // 그 직업으로 전직할 수 있나 (레벨 · 그 계열 무기 처치 수)
 export const jobReady = (c, job) => !!JOBS[job] && c.lv >= JOB_REQ.lv && jobKills(c, JOBS[job].cls) >= JOB_REQ.kills;
-// 해금한 스킬 수 (직업마다 따로 영구 저장 → 다른 직업으로 바꿨다 돌아와도 그대로)
-export const jobSkN = (c, job) => Math.max(0, Math.min(JOB_SK.length, c?.life?.jc?.sk?.[job] || 0));
 // 지금 쓸 수 있는 전직 스킬 (전직 계열 클래스를 들고 있고 · 해금했고 · 레벨이 되는 것). 모양은 mySkills와 같음 {s, lv, p}
 export function jobSkills(c, cls = c.cls) {
   const j = jobOf(c); if (!JOB_OPEN || !j || JOBS[j].cls !== cls) return [];
-  return JOB_SK.slice(0, jobSkN(c, j)).filter(s => c.lv >= s.lv).map((s, i) => ({ s: { ...s, cls, job: j, n: JOBS[j].sk[JOB_SK.indexOf(s)], r: 3 }, lv: 1,
-    p: { cd: s.cd, dur: s.dur, m: s.m || 0, n: JOBS[j].hits, walk: s.walk || 1, atk: s.atk || 0, crit: s.crit || 0, aspd: s.aspd || 0, any: 1, job: j } }));
+  return JOB_SK.map((x, i) => [jobSkDef(j, i), i]).filter(([s, i]) => jobSkHas(c, j, i) && c.lv >= s.lv).map(([s, i]) => ({ s: { ...s, cls, job: j, n: JOBS[j].sk[i], r: 3 }, lv: 1,
+    p: { cd: s.cd, dur: s.dur, m: s.m || 0, n: s.hits || JOBS[j].hits, walk: s.walk || 1, atk: s.atk || 0, crit: s.crit || 0, aspd: s.aspd || 0, any: 1, job: j, sanct: s.sanct || 0, judge: s.judge || 0, grasp: s.grasp || 0, curse: s.curse || 0, herd: s.herd || 0, gust: s.gust || 0, lite: JOBS[j].lite || 0 } }));
 }
-// 기존 데이터: 무기별 처치 수가 없던 때의 처치(cnt.kills)는 처음 한 번 지금 클래스 무기로 셈 (life.kwb 표시)
+// 기존 데이터: 무기별 처치 수가 없던 때의 처치 (2026-11-23 사용자: 세 무기에 같은 값을 주는 건 아님 → 처음 접속할 때 한 번 물어봄)
+//   ① 한 무기로 몰기: 고른 무기 = 지금까지 잡은 전체(cnt.kills), 나머지 0   ② 고르게 나누기: 세 무기에 1/3씩
+//   다 고르면 life.kwb = KW_VER → 다시 안 물어봄. 처치가 0이면 물어볼 것 없이 끝. 예전 방식(kwb 1 · 2)으로 옮겨진 사람도 다시 물어봄 (전체 처치 수로 새로 나눔)
+//   고르기 전까지는 전직 못 함 (서버 /api/job/pick)
+export const KW_VER = 3;
+export const kwNeedAsk = c => (c?.life?.kwb || 0) < KW_VER && (c?.life?.cnt?.kills || 0) > 0;
 export function jobFix(c) {
-  const L = c.life; if (!L || L.kwb) return; L.kwb = 1;
-  const k = L.cnt?.kills || 0; if (k > 0) L.cnt['kw_' + (CLASSES[c.cls] ? c.cls : 'sword')] = (L.cnt['kw_' + c.cls] || 0) + k;
+  const L = c.life; if (!L || (L.kwb || 0) >= KW_VER) return;
+  if (!((L.cnt?.kills || 0) > 0)) L.kwb = KW_VER;
+}
+export function kwSplit(c, how) {   // how: 'sword' | 'bow' | 'staff' | 'even'
+  const L = c.life, cnt = L.cnt || (L.cnt = {}), k = cnt.kills || 0, cl = Object.keys(CLASSES);
+  if (how === 'even') { const b = Math.floor(k / cl.length), r = k - b * cl.length; cl.forEach((s, i) => { cnt['kw_' + s] = b + (i < r ? 1 : 0); }); }
+  else cl.forEach(s => { cnt['kw_' + s] = s === how ? k : 0; });
+  L.kwb = KW_VER;
 }
 // 스킬 뽑기: 직업 상관없이 18종 중에서 나옴. 많이 뽑을수록 뽑기 레벨이 올라 → 값이 오르고 전설 확률도 조금 오름
 export const SKILL_GACHA = {
@@ -1305,7 +1397,7 @@ export const raidCrowd = n => 1 + Math.min(.6, Math.max(0, (n || 1) - 1) * .03);
 export const raidDps = D => {
   const cm = (1 + Math.min(CRIT_MAX, D.crit) / 100 * ((D.critM || 1.5) - 1)) * (1 + (D.bossP || 0) / 100);
   let sk = 0, bm = 1;
-  for (const { s, p } of D.skills || []) { if (s.k === 'hit') sk += D.hit * (p.m * p.n + p.dot) / p.cd; else if (s.k === 'summon') sk += D.hit * p.m * (p.dur / p.fr) / p.cd; else if (s.k === 'buff' || s.k === 'awake') bm += p.atk / 100 * Math.min(1, p.dur / p.cd); }   // 2026-11-23 전직 각성도 (레이드에선 광역·어그로는 안 씀)
+  for (const { s, p } of D.skills || []) { if (s.k === 'hit') sk += D.hit * (p.m * p.n + p.dot) / p.cd; else if (s.k === 'summon') sk += D.hit * p.m * (p.dur / p.fr) / p.cd; else if (s.k === 'storm') sk += D.hit * p.m / p.cd * (1 + (D.fx?.['jsk_' + p.job] || 0) / 100); else if (s.k === 'buff' || s.k === 'awake') bm += p.atk / 100 * Math.min(1, p.dur / p.cd); }   // 2026-11-23 전직 각성 · 광역 공격도 (레이드에서 보스에게 씀, 어그로는 연출만)
   return Math.max(1, Math.round((D.hit / D.gap * (1 + (D.sp || 0) / 100 * ((D.spMul || 2) - 1)) * bm * (1 + (D.fx?.frz || 0) / 100 * FREEZE.raid) + sk) * cm));
 };
 // 보스 공격 순서 (시작 시각으로 정해짐 → 모두의 화면이 같음). at = 시작 뒤 초, k = 종류, x·y = 칸 좌표, warn = 미리 보여 주는 초
@@ -1437,17 +1529,51 @@ export function autoSettle(c, now) {
 // ───────── 화면 보호기 (2026-11-20): 5분 동안 아무 조작이 없으면 화면이 '자동 사냥 중… / 자동 생활 중…'으로 바뀌고 요청을 멈춤 ─────────
 // 화면은 4분마다 신호(/api/saver)만 보냄. 신호가 오는 동안은 효율 100% (사용자 결정): 사냥은 settle의 100% 구간을 gap초까지, 자동 생활은 서버가 시간으로 계산
 // 신호가 끊기면(화면을 닫으면) 원래 자리 비움 규칙. life: 자동 생활 1시간에 하는 양 (나무·바위 캐기 횟수, 낚시 던지기, 텃밭 칸마다 수확)
-export const SAVER = { idle: 300e3, beat: 60e3, gap: 330, life: { trees: 80, rocks: 80, casts: 130, harvest: 12 } };
-export function saverLife(c, sec) {
+export const SAVER = { idle: 300e3, beat: 60e3, gap: 330, life: { trees: 80, rocks: 80, casts: 130, harvest: 12 },
+  fishOnly: { trees: 0, rocks: 0, casts: 200, harvest: 0 } };   // 2026-11-23 '낚시만' 자동: 낚시만 함 (던지기 1번 ≈ 입질 6.5초 + 쉬기 3초 + 더 쉬기 5초 + 자리 옮기기). 예전엔 모드와 상관없이 나무·바위·텃밭까지 다 줬음
+// 2026-11-23 제보 '자동 낚시 숫자가 안 올라감': 화면 보호기(5분 가만히) 중 자동 생활은 이 계산으로 넘어가는데, 예전엔 평균 값으로 골드·자원만 주고
+//   기록(cnt)을 하나도 안 셌음 → 낚은 수·낚시 횟수·도감·캔 나무/바위·수확 수가 멈춰서 왕 세트·랭킹·주민 임무·가이드·칭호가 안 올라갔음
+//   → 던지기·캐기·수확을 한 번씩 굴려서 손으로 한 것과 같은 기록을 셈 (받는 양의 평균은 예전과 같음). 낚은 물고기·작물은 예전처럼 바로 팔림
+//   돌려줌의 fishBest·cropBest·fishN·cropN = 서버가 낚시·농사 랭킹판 기록에 씀 (sv.got에 쌓이지 않게 _로 시작)
+export function saverLife(c, sec, kind) {
   if (!(sec >= 1)) return null;
-  const D = derive(c), fx = D.fx || {}, h = sec / 3600, L = c.life, S = SAVER.life, R = n => Math.floor(n) + (Math.random() < n % 1 ? 1 : 0);
-  const rod = L.fish?.rod || 0, bait = L.fish?.bait || 0, hoe = L.farm?.hoe || 0, fert = L.farm?.fert || 0;
-  let fv = 0, cv = 0; for (let i = 0; i < 24; i++) { fv += rollFish(rod, bait, i % 2 === 1).price; cv += rollCrop(hoe, fert)?.p || 0; } fv /= 24; cv /= 24;   // 지금 장비로 낚는·키우는 평균 값
-  const caught = S.casts * h * fishHit(rod, fx), crops = S.harvest * farmPlots(hoe) * h, avg = a => (a[0] + a[1]) / 2;
-  const got = { wood: R(S.trees * h * avg(GATHER.tree.amt)), stone: R(S.rocks * h * avg(GATHER.rock.amt)), fish: Math.round(caught), crop: Math.round(crops) };
-  got.gold = Math.round(caught * fv * (1 + ((fx.fishP || 0) + (fx.fishC || 0)) / 100) + crops * cv * (1 + (fx.farmP || 0) / 100));   // 물고기·작물은 판 값으로
-  got.exp = Math.round(lifeExpHour(c.lv) * ((S.trees + S.rocks) * h / LIFE_EXP_DIV.gather + caught / LIFE_EXP_DIV.fish + crops / LIFE_EXP_DIV.crop) * (1 + (D.expB || 0) / 100));
+  const D = derive(c), fx = D.fx || {}, h = sec / 3600, L = c.life, S = kind === 'fish' ? SAVER.fishOnly : SAVER.life, R = n => Math.floor(n) + (Math.random() < n % 1 ? 1 : 0);
+  const cn = L.cnt || (L.cnt = {}), rod = L.fish?.rod || 0, bait = L.fish?.bait || 0, hoe = L.farm?.hoe || 0, fert = L.farm?.fert || 0, ri = a => a[0] + Math.floor(Math.random() * (a[1] - a[0] + 1));
+  const got = { wood: 0, stone: 0, fish: 0, crop: 0, gold: 0 }, out = {};
+  // 나무·바위 (캔 횟수 trees/rocks, 얻은 개수 wood/stone)
+  const nt = R(S.trees * h), nr = R(S.rocks * h);
+  for (let i = 0; i < nt; i++) got.wood += ri(GATHER.tree.amt);
+  for (let i = 0; i < nr; i++) got.stone += ri(GATHER.rock.amt);
+  if (nt) { cntAdd(c, 'trees', nt); cntAdd(c, 'wood', got.wood); } if (nr) { cntAdd(c, 'rocks', nr); cntAdd(c, 'stone', got.stone); }
+  // 낚시: 던질 때마다 낚을 확률 → 물고기 (강·바다 번갈아). 낚자마자 팔림
+  const casts = R(S.casts * h), hit = fishHit(rod, fx), fm = 1 + ((fx.fishP || 0) + (fx.fishC || 0)) / 100;
+  if (casts) cn.cast = fishCasts(cn) + casts;
+  for (let i = 0; i < casts; i++) {
+    if (Math.random() >= Math.min(.99, hit)) continue;
+    const f = rollFish(rod, bait, i % 2 === 1), sell = Math.min(FISH_PRICE_MAX, Math.round(f.price * fm)), big = isBigFish(f);
+    got.fish++; got.gold += sell;
+    cntAdd(c, 'fish'); cntAdd(c, 'fc_' + f.id); cntAdd(c, 'fishSold');
+    if (f.grade === 'legend') { cntAdd(c, 'lf_' + f.id); cntAdd(c, 'legendFish'); }
+    if (big) cntAdd(c, 'perfect'); if (f.n === '낡은 장화') cntAdd(c, 'boot');
+    const it = { id: f.id, i: f.i, n: f.n, grade: f.grade, len: f.len, price: sell };
+    if (!out.fp || sell > out.fp.price) out.fp = it; if (!out.fl || f.len > out.fl.len) out.fl = it;
+    if (f.grade === 'legend' && (!out.lf || sell > out.lf.price)) out.lf = it;   // 전설은 마을 소식·광장 전광판에도
+  }
+  // 텃밭: 칸마다 수확 (심기도 같이 셈). 다 자란 작물은 바로 팔림
+  const crops = R(S.harvest * farmPlots(hoe) * h), cm = 1 + (fx.farmP || 0) / 100, best = L.cbest || (L.cbest = {});
+  for (let i = 0; i < crops; i++) {
+    const r = rollCrop(hoe, fert); if (!r) break; const x = CROP_BY[r.id]; if (!x) continue;
+    const p = Math.min(FARM.priceMax, Math.round(r.p * cm)); got.crop++; got.gold += p;
+    cntAdd(c, 'cc_' + x.id); cntAdd(c, 'cropSold'); if (!best[x.id] || r.g > best[x.id]) best[x.id] = r.g;
+    if (x.grade === 'rare') cntAdd(c, 'rareCrop'); if (x.grade === 'legend') cntAdd(c, 'legendCrop'); if (isBigCrop(x.id, r.g)) cntAdd(c, 'bigCrop');
+    const it = { id: x.id, g: r.g, p }; if (!out.cp || p > out.cp.p) out.cp = it; if (!out.cw || r.g > out.cw.g) out.cw = it;
+    if (x.grade === 'legend' && (!out.lc || p > out.lc.p)) out.lc = it;
+  }
+  if (got.crop) { cntAdd(c, 'crops', got.crop); cntAdd(c, 'plant', got.crop); }
+  got.exp = Math.round(lifeExpHour(c.lv) * ((nt + nr) / LIFE_EXP_DIV.gather + got.fish / LIFE_EXP_DIV.fish + got.crop / LIFE_EXP_DIV.crop) * (1 + (D.expB || 0) / 100));
   L.res.wood += got.wood; L.res.stone += got.stone; c.gold += got.gold; got.up = addExp(c, got.exp);
+  if (out.fp) got._fish = { n: got.fish, fp: out.fp, fl: out.fl }; if (out.cp) got._crop = { n: got.crop, cp: out.cp, cw: out.cw };
+  if (out.lf) got._lf = out.lf; if (out.lc) got._lc = out.lc;
   return got;
 }
 export const OFFLINE_LIFE = lv => ({ exp: huntIdleExp(lv) / .7, gold: (1500 * lv + 8000) * .3 + 1100, wood: 40, stone: 28, fish: 0, farm: 0 });   // 2026-11-20 텃밭 코인 5 → 골드 500   // 2026-11-20 낚시 코인 6 → 골드 600
