@@ -367,6 +367,12 @@
       "ko": "임페리얼 라이트 아머(Imperial Light Armor): 다른 것(중간 레이어) 아래에 착용하는 경량 전신 갑옷.",
       "at": 1795398184156
     },
+    "3841363944": {
+      "src": "The original mod is no longer maintained, so I took over to make compatibility adjustments and add the features I wanted (mostly because I wanted to use them myself).",
+      "full": "원래 모드는 더 이상 유지되지 않으므로 호환성 조정을 하고 원하는 기능을 추가하는 일을 맡았습니다(주로 제가 직접 사용하고 싶었기 때문입니다).",
+      "ko": "원래 모드는 더 이상 유지되지 않으므로 호환성 조정을 하고 원하는 기능을 추가하는 일을 맡았습니다(주로 제가 직접 사용하고 싶었기 때문입니다).",
+      "at": 1795418862839
+    },
     "3841376089": {
       "src": "Adds a reloadable glue trap that lures and immobilizes animals with a body size of 0.",
       "full": "신체 크기가 0인 동물을 유인하고 고정시키는 재장전 가능한 접착제 트랩을 추가합니다.",
