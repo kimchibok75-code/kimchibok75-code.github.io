@@ -1402,10 +1402,10 @@ export const raidCrowd = n => 1 + Math.min(.6, Math.max(0, (n || 1) - 1) * .03);
 // 초당 피해 (서버가 화면이 보낸 피해를 이 값으로 막음)
 // 스킬도 자동으로 쓰니까 스킬 평균 피해(공격 스킬 · 독 · 공격 버프)까지 더함
 export const raidDps = D => {
-  const cm = (1 + Math.min(CRIT_MAX, D.crit) / 100 * ((D.critM || 1.5) - 1)) * (1 + (D.bossP || 0) / 100);
+  const cr = 1 + Math.min(CRIT_MAX, D.crit) / 100 * ((D.critM || 1.5) - 1), cm = cr * (1 + (D.bossP || 0) / 100), sp = (D.sp || 0) / 100;   // 2026-11-23 필살기가 터지면 치명타 없음 → 기본 공격 = (1−필살) × 치명 기대 + 필살 × 필살 배율
   let sk = 0, bm = 1;
   for (const { s, p } of D.skills || []) { if (s.k === 'hit') sk += D.hit * (p.m * p.n + p.dot) / p.cd; else if (s.k === 'summon') sk += D.hit * p.m * (p.dur / p.fr) / p.cd; else if (s.k === 'storm') sk += D.hit * p.m / p.cd * (1 + (D.fx?.['jsk_' + p.job] || 0) / 100); else if (s.k === 'buff' || s.k === 'awake') bm += p.atk / 100 * Math.min(1, p.dur / p.cd); }   // 2026-11-23 전직 각성 · 광역 공격도 (레이드에서 보스에게 씀, 어그로는 연출만)
-  return Math.max(1, Math.round((D.hit / D.gap * (1 + (D.sp || 0) / 100 * ((D.spMul || 2) - 1)) * bm * (1 + (D.fx?.frz || 0) / 100 * FREEZE.raid) + sk) * cm));
+  return Math.max(1, Math.round((D.hit / D.gap * ((1 - sp) + sp * (D.spMul || 2) / cr) * bm * (1 + (D.fx?.frz || 0) / 100 * FREEZE.raid) + sk) * cm));
 };
 // 보스 공격 순서 (시작 시각으로 정해짐 → 모두의 화면이 같음). at = 시작 뒤 초, k = 종류, x·y = 칸 좌표, warn = 미리 보여 주는 초
 export function raidPattern(start, boss) {

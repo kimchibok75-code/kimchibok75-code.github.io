@@ -1689,7 +1689,7 @@ a.iconbtn { color: inherit; text-decoration: none; }
       <button class="iconbtn" id="fsBtn" aria-label="전체화면" title="전체화면 (Esc로 나가기)">⛶</button>
       <button class="iconbtn" id="setBtn" aria-label="설정">⚙️</button>
     </div>
-    <div class="rcol"><div class="side"><button class="iconbtn lb menuBtn" id="menuBtn" type="button" aria-label="메뉴" aria-expanded="false">☰<small>메뉴</small><i class="dot" id="menuDot" hidden></i></button><div class="menuPop" id="menuPop" hidden></div><button class="iconbtn adm" id="admBtn" hidden aria-label="관리자 화면" title="관리자 화면 (관리자만 보여요)">🛡️</button><button class="iconbtn" id="newsBtn" aria-label="오늘 의뢰" title="오늘 의뢰 (공동 건설 · 마을 소식은 마을회관)">📋<i class="dot" id="newsDot" hidden></i></button><button class="iconbtn lb" id="townBtn" aria-label="바로가기" title="바로가기: 누르면 그 자리로 바로 이동">🏘️<small>바로가기</small></button><button class="iconbtn lb" id="autoBtn" aria-label="자동" title="자동: 벌목·채광·알바·낚시·농사 + 산책하며 인사까지 알아서 해요 (효율은 낮아요)" aria-pressed="false">🧺<small>자동</small></button><button class="iconbtn lb wishbtn" id="wishBtn" aria-label="소원 분수" title="소원 분수: 어디서든 소원을 빌 수 있어요">⛲<small>분수</small></button><button class="iconbtn lb" id="rankBtn" aria-label="랭킹" title="랭킹: 레벨 · 번 돈 · 물고기 · 강화">🏆<small>랭킹</small></button></div>
+    <div class="rcol"><div class="side"><button class="iconbtn lb menuBtn" id="menuBtn" type="button" aria-label="메뉴" aria-expanded="false">☰<small>메뉴</small><i class="dot" id="menuDot" hidden></i></button><div class="menuPop" id="menuPop" hidden></div><button class="iconbtn adm" id="admBtn" hidden aria-label="관리자 화면" title="관리자 화면 (관리자만 보여요)">🛡️</button><button class="iconbtn" id="newsBtn" aria-label="오늘 의뢰" title="오늘 의뢰 (공동 건설 · 마을 소식은 마을회관)">📋<i class="dot" id="newsDot" hidden></i></button><button class="iconbtn lb" id="townBtn" aria-label="바로가기" title="바로가기: 누르면 그 자리로 바로 이동">🏘️<small>바로가기</small></button><button class="iconbtn lb" id="autoBtn" aria-label="자동" title="자동: 텃밭·벌목·채광·낚시를 알아서 해요" aria-pressed="false">🧺<small>자동</small></button><button class="iconbtn lb wishbtn" id="wishBtn" aria-label="소원 분수" title="소원 분수: 어디서든 소원을 빌 수 있어요">⛲<small>분수</small></button><button class="iconbtn lb" id="rankBtn" aria-label="랭킹" title="랭킹: 레벨 · 번 돈 · 물고기 · 강화">🏆<small>랭킹</small></button></div>
     <div class="zoom"><button class="iconbtn" id="zIn" aria-label="크게 보기">＋</button><button class="iconbtn" id="zOut" aria-label="작게 보기">－</button></div></div>
     <div class="banner" id="liveBanner" hidden>🔴 김치복 생방송 중!</div>
     <button class="roombtn" id="roomBtn" type="button" hidden>🚪 집에서 나가기</button>
@@ -4445,7 +4445,7 @@ function updateRaid(dt) {
       RD.atkT = D.gap; me.swing = .18; if (!me.moving) me.dir = (SK ? SK.x : DA.x) < me.x ? -1 : 1;
       let dmg = D.hit * (.9 + Math.random() * .2) * (1 + (D.bossP || 0) / 100) * (1 + (RD.bt > 0 ? RD.batk : 0) / 100), kind = '';
       if (Math.random() * 100 < D.sp) { dmg *= D.spMul; kind = 'sp'; }
-      { const cm = critHit(D, RD.bt > 0 ? RD.bcrit : 0); if (cm) { dmg *= cm; kind = kind || 'crit'; } }
+      if (!kind) /* 2026-11-23 사용자: 필살기가 터지면 치명타는 안 굴림 (둘이 같이 안 뜸) */ { const cm = critHit(D, RD.bt > 0 ? RD.bcrit : 0); if (cm) { dmg *= cm; kind = 'crit'; } }
       const frz = D.fx?.frz && Math.random() * 100 < D.fx.frz; if (frz) dmg *= 1 + FREEZE.raid;   // 2026-11-22 서리 해골 군주 세트 빙결 (그 공격 +30%)
       dmg = Math.round(dmg * RDEF()); sfx(kind ? 'crit' : (me.cls || 'sword') === 'staff' ? 'magic' : me.cls === 'bow' ? 'arrow' : 'hit');
       const hx = SK ? SK.x + (Math.random() - .5) * 10 : DA.x + (Math.random() - .5) * 90, hy = SK ? SK.y - LKSK[SK.k].h * .55 - Math.random() * 8 : DA.y - 50 - Math.random() * 60;
@@ -6177,7 +6177,7 @@ const fxSlash = (x, y, dir, c, big) => HT.fx.push({ k: 'slash', x, y, dir, c: LT
 function rollHit(D, m) {
   const bt = HT?.bt > 0, aw = HT?.aw > 0; let dmg = D.hit * (.9 + Math.random() * .2) * (1 + ((bt ? HT.batk : 0) + (aw ? JOB_AW.atk : 0)) / 100), kind = '';   // aw: 전직 각성 (서버 hunt.js와 같게)
   if (Math.random() * 100 < D.sp) { dmg *= D.spMul; kind = 'sp'; }
-  { const cm = critHit(D, (bt ? HT.bcrit : 0) + (aw ? JOB_AW.crit : 0)); if (cm) { dmg *= cm; kind = kind || 'crit'; } }
+  if (!kind) /* 2026-11-23 사용자: 필살기가 터지면 치명타는 안 굴림 (둘이 같이 안 뜸) */ { const cm = critHit(D, (bt ? HT.bcrit : 0) + (aw ? JOB_AW.crit : 0)); if (cm) { dmg *= cm; kind = 'crit'; } }
   if (m?.boss && D.bossP) dmg *= 1 + D.bossP / 100;
   return { dmg: Math.max(1, Math.round(dmg)), kind, basic: 1 };
 }
@@ -10513,12 +10513,12 @@ const BUSY_PACE = { t: 0 };
 // ───────── 자동 생활 (2026-11-17 새로 만듦): 진짜로 걸어가서 직접 함 ─────────
 // 손으로 하는 것과 똑같은 기능을 그대로 씀 → 서버도 손으로 한 것과 똑같이 셈 (시간으로 계산해 주는 것 없음, 화면을 켜 둔 동안만)
 //   텃밭: 다 자라면 모두 수확 · 빈 칸은 모두 심기 (가장 먼저, 씨앗은 무료)
-//   그다음 차례대로: 🌳 나무 베기(3~5그루) → 🪨 바위 캐기(3~5개) → 🎣 강 낚시(5~8번) → 🌊 바다 낚시(5~8번) → 🚶 산책·인사
+//   그다음 차례대로: 🌳 나무 베기(3~5그루) → 🪨 바위 캐기(3~5개) → 🎣 강 낚시(5~8번) → 🌊 바다 낚시(5~8번)   (2026-11-23 산책·인사 차례는 뺌: 다른 사람 앞에서 손 흔들고 서 있는 게 헷갈린다는 제보)
 const AU = { on: false, mode: '', left: 0, wait: 0, i: -1, bad: new Set(), farmT: 0, water: null, walkT: 0 };
 try { AU.on = localStorage.getItem('cbt-auto') === '1'; } catch {}
-const AU_SEQ = ['tree', 'rock', 'fish', 'tree', 'rock', 'sea', 'walk'];
+const AU_SEQ = ['tree', 'rock', 'fish', 'tree', 'rock', 'sea'];
 // 2026-11-21 자동 생활 세부 선택: 전체 · 낚시만(재사용 대기 +5초) · 벌목 우선 · 채굴 우선 · 농사 우선 · 카페 알바만. 고른 것은 이 기기에 기억 (새로 고침해도 그대로)
-const AU_KINDS = { all: ['🧺', '전체', '텃밭 → 나무 → 바위 → 낚시 → 산책'], fish: ['🎣', '낚시만', '강·바다 낚시만 (한 번 낚을 때마다 5초 더 쉼)'], tree: ['🪓', '벌목 우선', '나무를 주로 베고, 가끔 바위·낚시'],
+const AU_KINDS = { all: ['🧺', '전체', '텃밭 → 나무 → 바위 → 낚시'], fish: ['🎣', '낚시만', '강·바다 낚시만 (한 번 낚을 때마다 5초 더 쉼)'], tree: ['🪓', '벌목 우선', '나무를 주로 베고, 가끔 바위·낚시'],
   rock: ['⛏️', '채굴 우선', '바위를 주로 캐고, 가끔 나무·낚시'], farm: ['🌱', '농사 우선', '텃밭이 곧 다 자라면 밭 옆에서 기다렸다가 바로 수확'], cafe: ['☕', '카페 알바만', '카페 알바를 끝나는 대로 계속'] };
 AU.kind = 'all'; try { const k = localStorage.getItem('cbt-automode'); if (AU_KINDS[k]) AU.kind = k; } catch {}
 const AU_SEQS = { tree: ['tree', 'tree', 'tree', 'rock', 'tree', 'tree', 'fish'], rock: ['rock', 'rock', 'rock', 'tree', 'rock', 'rock', 'fish'], fish: ['fish', 'sea'], farm: AU_SEQ, all: AU_SEQ };
@@ -10566,7 +10566,7 @@ function auFarm(now) {   // 텃밭 할 일이 있는 칸 번호 — 없으면 nu
 function auNext() {
   const Q = auSeq(); AU.i = (AU.i + 1) % Q.length; AU.mode = Q[AU.i];
   if ((AU.mode === 'fish' || AU.mode === 'sea') && bagFull() && AU.kind !== 'fish') { AU.i = (AU.i + 1) % Q.length; AU.mode = Q[AU.i]; }   // 물고기 가방이 꽉 차면 낚시는 건너뜀
-  AU.left = AU.mode === 'tree' || AU.mode === 'rock' ? 3 + Math.floor(Math.random() * 3) : AU.mode === 'walk' ? 1 : AU_FISH_N;   // 2026-11-21 낚시는 한 자리에서 5번 연속
+  AU.left = AU.mode === 'tree' || AU.mode === 'rock' ? 3 + Math.floor(Math.random() * 3) : AU_FISH_N;   // 2026-11-21 낚시는 한 자리에서 5번 연속
   AU.walkT = 12 + Math.random() * 8; AU.water = null; ROAM.next = 0;
   if (Math.random() < .6) say(me, pick(AU_SAY[AU.mode]), 2200);
 }
@@ -10615,9 +10615,7 @@ function autoPace(dt) {
     if (!F.busy && !me.path.length) { AU.water = null; AU.left++; }   // 갈 수 없는 자리였으면 다음엔 다른 자리 (횟수는 안 셈)
     return;
   }
-  // 산책: 돌아다니며 인사 (예전 자유 행동)
-  if ((AU.walkT -= dt) <= 0) { AU.left = 0; return; }
-  if ((ROAM.next -= dt) <= 0) roamStep();
+  AU.left = 0;   // 예전 저장값 등으로 모르는 차례가 오면 바로 다음 차례로 (산책은 2026-11-23 뺌)
 }
 function auCafe(now) {   // 카페 문 앞으로 가서 알바 시작 (끝나면 알바 쪽이 정산 → 다시 여기로)
   if (now < (AU.cafeT || 0)) return; AU.cafeT = now + 4000;
@@ -10744,7 +10742,10 @@ function gatherTick(dt) {
   api('/api/gather', { node: n.i, x: Math.round(me.x), y: Math.round(me.y) })
     .then(j => { const K = n.k === 'tree' ? KINGS.wood : KINGS.mine, k0 = kingNext(K, me.hats), was = k0 && kReady(K); took(j); townFloat((n.x + .5) * T, n.y * T - 6, `+${j.amt} ${RES[j.res].i}`, '#ffe9a8'); logAct(`${RES[j.res].n} +${j.amt}`);
       if (k0 && !was && kReady(K)) setTimeout(() => toast(j.res === 'stone' ? `⛏️ 캔 석재 ${fmtN(kCnt(K))}개! 채석장 → 채굴왕에서 ${fkItem(k0).n}을(를) 받아 가세요` : `🪓 벤 목재 ${fmtN(kCnt(K))}개! 벌목소 → 벌목왕에서 ${fkItem(k0).n}을(를) 받아 가세요`), 1200); })
-    .catch(x => toast(x.message)).finally(() => { GA = null; });
+    .catch(x => { toast(x.message);
+      // 2026-11-23 제보: 서버에서 없어진 나무·바위(새 길 등)가 옛 화면에 남아 있으면 자동 생활이 끝없이 캐려 했음 → 이 화면에서도 지움
+      if (/없는 자원/.test(x.message || '')) { n.off = true; AU.bad.add(n.i); NODE_AT.delete(n.y * MW + n.x); if (S.pick?.o === n) S.pick = null; } })
+    .finally(() => { GA = null; });
 }
 // ───────── 벌목·채광 손맛 (2026-11-18): 소리에 맞춰 팍 팍 내려찍기 ─────────
 const CHOP = { gap: .5, first: .35 };
@@ -12366,7 +12367,7 @@ const GUIDE = () => [
     ['카페 알바', '1분 일하면 골드를 받아요. 알바 중에는 카페 앞에서만 있어요.'],
   ]],
   ['🧺', '자동', [
-    ['자동 생활', '오른쪽 🧺 자동 버튼. 캐릭터가 직접 걸어가서 텃밭 수확·심기, 나무 베기, 바위 캐기, 강·바다 낚시를 하고 틈틈이 산책·인사도 해요.'],
+    ['자동 생활', '오른쪽 🧺 자동 버튼. 캐릭터가 직접 걸어가서 텃밭 수확·심기, 나무 베기, 바위 캐기, 강·바다 낚시를 해요.'],
     ['효율', '손으로 하는 것과 똑같이 모여요. 게임 화면을 켜 둔 동안만 해요. 사냥·알바 중에는 잠깐 쉬어요.'],
   ]],
   ['🏠', '집', [

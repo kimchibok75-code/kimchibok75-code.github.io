@@ -23,8 +23,8 @@ function fight(st, D, mon, boss) {
   let wave = false;   // 2026-11-21 검기 날리기: 길 위 몬스터들도 맞음 (주변 피해 비율 .8)
   const roll = (m = 1, side) => {   // 피해 한 번 (스킬은 m 배). side: 번개 사슬이 옆 몬스터로 튐 → 다음 몬스터에 미리 들어감
     let dmg = D.hit * m * (.9 + Math.random() * .2) * (1 + ((st.bt > 0 ? st.batk : 0) + (st.aw > 0 ? st.awA : 0)) / 100);   // 2026-11-23 전직 각성 공격력
-    if (m === 1 && Math.random() * 100 < D.sp) dmg *= D.spMul;
-    { const cm = critHit(D, (st.bt > 0 ? st.bcrit : 0) + (st.aw > 0 ? st.awC : 0)); if (cm) dmg *= cm; }
+    const sp = m === 1 && Math.random() * 100 < D.sp; if (sp) dmg *= D.spMul;
+    if (!sp) /* 2026-11-23 사용자: 필살기가 터지면 치명타는 안 굴림 (둘이 같이 안 뜸) */ { const cm = critHit(D, (st.bt > 0 ? st.bcrit : 0) + (st.aw > 0 ? st.awC : 0)); if (cm) dmg *= cm; }
     if (boss) dmg *= 1 + D.bossP / 100;
     dmg = Math.max(1, Math.round(dmg));
     if (side) { st.pre = (st.pre || 0) + dmg * CHAIN.k; return; }
