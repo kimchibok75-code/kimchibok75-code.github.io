@@ -1,6 +1,7 @@
 ﻿# 치복 타운 테스트 서버 켜기 (이 컴퓨터 안에서만, 진짜 서버와 따로)
 $ErrorActionPreference = 'SilentlyContinue'
 $root = Split-Path -Parent $PSScriptRoot
+$env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User') + ';C:\Program Files\nodejs'   # 2026-11-23 막 설치한 컴퓨터에서도 node를 찾게
 function Test-Port($p) { $c = New-Object Net.Sockets.TcpClient; try { $c.Connect('127.0.0.1', $p); $true } catch { $false } finally { $c.Close() } }
 
 Write-Host '치복 타운 테스트 서버를 켜는 중이에요...' -ForegroundColor Yellow
@@ -12,7 +13,7 @@ if (-not (Test-Port 8787)) {
 }
 $ok = $false
 for ($i = 0; $i -lt 90; $i++) {
-  try { if ((Invoke-WebRequest 'http://localhost:8787/api/health' -UseBasicParsing -TimeoutSec 2).StatusCode -eq 200 -and (Test-Port 5173)) { $ok = $true; break } } catch {}
+  try { if ((Invoke-WebRequest 'http://127.0.0.1:8787/api/health' -UseBasicParsing -TimeoutSec 5).StatusCode -eq 200 -and (Test-Port 5173)) { $ok = $true; break } } catch {}
   Start-Sleep -Seconds 1
 }
 if (-not $ok) { Write-Host '서버가 켜지지 않았어요. 작업 표시줄의 "테스트 - 게임 서버" 창을 Claude에게 보여 주세요.' -ForegroundColor Red; Read-Host '엔터를 누르면 닫혀요'; exit }

@@ -435,3 +435,36 @@ for (const b of [{ id: 'hrest', name: '사냥꾼 쉼터', icon: '🔥', x: 71, y
     for (let y = b.y; y < b.y + b.h; y++) for (let x = b.x; x < b.x + b.w; x++) block(x, y);
   }
 }
+// 22) 2026-11-23: 벌목소 오른쪽 벌목 랭킹판 · 채석장 오른쪽 채굴 랭킹판 (손으로 캔 양만). 맨 마지막이라 나무·돌 번호 그대로
+for (const b of [{ id: 'woodrank', name: '벌목 랭킹판', icon: '🏆', x: 28, y: 13, w: 2, h: 2 }, { id: 'minerank', name: '채굴 랭킹판', icon: '🏆', x: 67, y: 13, w: 2, h: 2 }]) {
+  for (let k = DECO.length - 1; k >= 0; k--) { const d = DECO[k]; if (d.x >= b.x - 1 && d.x <= b.x + b.w && d.y >= b.y - 1 && d.y <= b.y + b.h) { if (tileAt(d.x, d.y) !== WATER) solid[d.y * MW + d.x] = 0; DECO.splice(k, 1); } }
+  for (const n of NODES) if (!n.off && n.x >= b.x - 1 && n.x <= b.x + b.w && n.y >= b.y - 1 && n.y <= b.y + b.h) { n.off = true; if (tileAt(n.x, n.y) !== WATER) solid[n.y * MW + n.x] = 0; }
+  b.door = { x: b.x + Math.floor(b.w / 2), y: b.y + b.h }; BUILDINGS.push(b);
+  for (let y = b.y; y < b.y + b.h; y++) for (let x = b.x; x < b.x + b.w; x++) block(x, y);
+  set(b.door.x, b.door.y, PATH);
+}
+// 23) 2026-11-23: 벌목소를 서쪽으로 5칸 옮김 (예전엔 북쪽 숲길을 막았음, 사용자 요청) + 전직의 숲으로 가는 북쪽 길을 한 번에 매끈하게 다시 그림. 맨 마지막이라 나무·돌 번호 그대로
+{
+  const L = BUILDINGS.find(q => q.id === 'lumber');
+  for (let y = L.y; y < L.y + L.h; y++) for (let x = L.x; x < L.x + L.w; x++) { solid[y * MW + x] = 0; set(x, y, FOREST); }   // 예전 자리 풀기
+  set(L.door.x, L.door.y, FOREST);
+  for (let y = 0; y <= 14; y++) for (let x = 20; x <= 34; x++) if (tileAt(x, y) === PATH) set(x, y, FOREST);   // 예전 울퉁불퉁한 숲길 지움
+  L.x = 16; L.door = { x: L.x + Math.floor(L.w / 2), y: L.y + L.h };
+  // 벌목 랭킹판도 같이 옮김 (벌목소 오른쪽 1칸 띄워서, 예전과 같은 간격. 사용자 요청)
+  const WR = BUILDINGS.find(q => q.id === 'woodrank');
+  for (let y = WR.y; y < WR.y + WR.h; y++) for (let x = WR.x; x < WR.x + WR.w; x++) solid[y * MW + x] = 0;
+  if (tileAt(WR.door.x, WR.door.y) === PATH) set(WR.door.x, WR.door.y, G);   // 예전 문 앞 길 한 칸 지움
+  WR.x = L.x + L.w + 1; WR.door = { x: WR.x + Math.floor(WR.w / 2), y: WR.y + WR.h };
+  const near = (b, x, y) => x >= b.x - 1 && x <= b.x + b.w && y >= b.y - 1 && y <= b.y + b.h;
+  for (let k = DECO.length - 1; k >= 0; k--) { const d = DECO[k]; if (near(L, d.x, d.y)) { if (tileAt(d.x, d.y) !== WATER) solid[d.y * MW + d.x] = 0; DECO.splice(k, 1); } }
+  for (const n of NODES) if (!n.off && near(L, n.x, n.y)) { n.off = true; if (tileAt(n.x, n.y) !== WATER) solid[n.y * MW + n.x] = 0; }
+  for (const B of [L, WR]) {
+    for (let k = DECO.length - 1; k >= 0; k--) { const d = DECO[k]; if (near(B, d.x, d.y)) { if (tileAt(d.x, d.y) !== WATER) solid[d.y * MW + d.x] = 0; DECO.splice(k, 1); } }
+    for (const n of NODES) if (!n.off && near(B, n.x, n.y)) { n.off = true; if (tileAt(n.x, n.y) !== WATER) solid[n.y * MW + n.x] = 0; }
+    for (let y = B.y; y < B.y + B.h; y++) for (let x = B.x; x < B.x + B.w; x++) block(x, y);
+  }
+  road([[25, 15.5], [24.4, 8.5], [26.6, 4.6], [29.6, 1.6], [30.2, -1.2]], .95, 34);   // 북쪽 숲길 → 맵 위 끝 (전직의 숲 입구)
+  road([[25, 15.6], [22, 15.9], [L.door.x, L.door.y + .3]], .95, 35);                   // 벌목소 문 → 큰길
+  for (let k = DECO.length - 1; k >= 0; k--) { const d = DECO[k]; if (tileAt(d.x, d.y) === PATH) { solid[d.y * MW + d.x] = 0; DECO.splice(k, 1); } }   // 새 길 위 꾸밈 나무 치움
+  for (const n of NODES) if (!n.off && tileAt(n.x, n.y) === PATH) { n.off = true; solid[n.y * MW + n.x] = 0; }
+}

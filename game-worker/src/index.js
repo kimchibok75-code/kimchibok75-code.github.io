@@ -15,7 +15,7 @@ import { Chzzk } from './chzzk.js';
 export { Chzzk };
 import { Raid } from './raid.js';
 import { Quiz } from './quiz.js';
-import { bingoCoins, HALL_FUND, wishCost, GOLD_DG, gdgCap, gdgSweep, gdgTix } from '../../assets/js/game-rules.js';
+import { bingoCoins, HALL_FUND, wishCost, WISH_PICK, WISH_BLESS, WISH_BUFF_MIN, wishBuff, HUNT_TIX, GOLD_DG, gdgCap, gdgSweep, gdgTix } from '../../assets/js/game-rules.js';
 import { maintGet, maintSet, MAINT_MSG } from './maint.js';
 import { track, bumpReject, scan, snapAll, restore, groups, hash as gHash, devOf } from './guard.js';
 export { Raid };
@@ -351,7 +351,7 @@ let FOUNT = { at: 0, v: null };
 let D1_FULL = 0;   // 이 서버가 마지막으로 D1 무료 한도 초과를 본 때
 async function fountain(env) {
   if (FOUNT.v && Date.now() - FOUNT.at < 15e3) return FOUNT.v;
-  const [f, w] = await Promise.all([env.DB.prepare('SELECT pool, since FROM fountain WHERE id = 1').first(), env.DB.prepare('SELECT nick, gold, at, wait, n FROM fountain_win ORDER BY id DESC LIMIT 10').all()]);
+  const [f, w] = await Promise.all([env.DB.prepare('SELECT pool, since FROM fountain WHERE id = 1').first(), env.DB.prepare('SELECT nick, gold, at, wait, n FROM fountain_win ORDER BY id DESC LIMIT 5').all()]);
   const pool = f?.pool || 0; FOUNT = { at: Date.now(), v: { pool, prize: Math.round(pool * WISH.jpMul), since: f?.since || 0, wins: w.results } };   // since = 지금 돈이 모이기 시작한 때
   return FOUNT.v;
 }
@@ -359,7 +359,7 @@ async function jackpot(env, user) {
   const t = now(), r = await env.DB.prepare('UPDATE fountain SET last = pool, pool = 0, prev = since, since = ?, cnt = 0 WHERE id = 1 RETURNING last, prev, cnt').bind(t).first();   // RETURNING의 cnt는 바꾸기 전 값   // SET 오른쪽은 바꾸기 전 값 → prev = 지난 잭팟 시각
   const g = Math.max(Math.round(WISH.cost * WISH.jpMul), Math.round((r?.last || 0) * WISH.jpMul)), wait = r?.prev ? t - r.prev : 0, n = (r?.cnt || 0) + 1;   // n = 몇 번째 소원에서 (당첨된 소원 포함, 2026-11-21 cnt 열로 셈)
   await env.DB.batch([env.DB.prepare('INSERT INTO fountain_win (user_id, nick, gold, at, wait, n) VALUES (?, ?, ?, ?, ?, ?)').bind(user.id, user.nick, g, t, wait, n),
-    env.DB.prepare('DELETE FROM fountain_win WHERE id NOT IN (SELECT id FROM fountain_win ORDER BY id DESC LIMIT 10)')]);
+    env.DB.prepare('DELETE FROM fountain_win WHERE id NOT IN (SELECT id FROM fountain_win ORDER BY id DESC LIMIT 5)')]);
   FOUNT.at = 0; return g;
 }
 // 2026-11-21 광장 전광판 슬라이드: 가장 최근에 전설 물고기·작물을 얻은 사람 1명씩 (settings 표 lg_fish · lg_crop). 테스트·zz 계정은 안 적음
@@ -825,7 +825,8 @@ const GAME = {
   },
   // 낚시왕 보상 (2026-11-19): 물고기 50마리마다 다음 부위 하나. 받은 것은 hats에 들어감 (순서대로라서 '몇 개 받았나'는 hats로 셈)
   '/api/fish/king'(c, b) { return kingClaim(c, 'fish', b); },
-  '/api/mine/king'(c, b) { return kingClaim(c, 'mine', b); },   // 채굴왕 (2026-11-19): 손으로 캔 석재 100개마다
+  '/api/mine/king'(c, b) { return kingClaim(c, 'mine', b); },
+  '/api/wood/king'(c, b) { return kingClaim(c, 'wood', b); },   // 벌목왕 (2026-11-23): 손으로 벤 목재 100개마다   // 채굴왕 (2026-11-19): 손으로 캔 석재 100개마다
   '/api/title'(c, b) { const id = String(b.id || ''); if (!c.life.titles.includes(id)) fail(400, '아직 없는 칭호예요'); c.title = id; },
   // 뱃지 달기 (2026-11-20 도감 센터). id = '' 이면 떼기
   // 📘 가이드 퀘스트 (2026-11-20): 다 하면 보상 받고 다음 단계로 (건너뛰기는 2026-11-20 없앰)
@@ -840,6 +841,8 @@ const GAME = {
   },
   '/api/aura'(c, b) { const v = String(b.k || ''); if (v && !auraOk(c.hats, v)) fail(400, '그 세트 스킨을 3개 모아야 써요'); c.life.aura = v; },   // 2026-11-22 세트 이펙트 고르기 ('' = 없음)
   '/api/tagc'(c, b) { const v = String(b.c || ''); if (!TAG_COLORS.includes(v)) fail(400, '없는 색이에요'); c.life.tagc = v; },   // 이름표 배경색
+  // 2026-11-23 왕 딱지 고르기 (여러 개면 하나만 보임): '' = 기본. 바로 딱지 기억(TOPS)에도 반영 → 다른 서버 인스턴스는 2분 안에
+  '/api/toptag'(c, b, at, out, env, user) { const k = String(b.k || ''); if (k && !TOP_KEYS.includes(k)) fail(400, '잘못된 딱지예요'); c.life.toptag = k; return { after: async () => { if (TOPS.v) (TOPS.v.pick ||= {})[user.id] = k; } }; },
   '/api/badge'(c, b) { const id = String(b.id || ''); if (id && !hasBadge(c, id)) fail(400, '아직 없는 뱃지예요'); c.life.badge = id; },
   // 낚시점: 낚싯대 · 미끼 올리기 (2026-11-20부터 골드, 한 단계씩)
   '/api/fish/shop'(c, b) {
@@ -983,16 +986,21 @@ const GAME = {
     townOnly(c);
     const L = c.life, left = Math.ceil((L.wishAt + WISH.cd * (eventNow(at)?.k === 'wish' ? .5 : 1) - at) / 1000);
     if (left > 0) fail(400, `분수가 아직 잔잔해요. ${Math.ceil(left / 60)}분 뒤에 다시 빌 수 있어요`);
-    const big = !!b.big, cost = wishCost(c.lv, big);   // 💎 큰 소원 (2026-11-21): 1000골드, 잭팟 2배. 쿨타임은 같이
-    spend(c, cost); L.wishAt = at; cntAdd(c, 'wish');
-    const o = b._o ||= rollWish(big), r = { k: o.k, big };
-    if (o.k === 'gold' || o.k === 'rainbow') { r.gold = huntGoldN(c, o.m); c.gold += r.gold; }
-    if (o.k === 'bgc') { r.n = o.n; L.bgc = (L.bgc || 0) + o.n; }   // 2026-11-21 빙고 코인
-    if (o.k === 'exp') { r.exp = huntExpN(c, o.m); r.up = addExp(c, r.exp); }
-    if (o.k === 'jackpot') { b._jp ??= await jackpot(env, user); r.gold = b._jp; c.gold += r.gold; c._noEarn = 1; }
-    if (o.k === 'jackpot' || o.k === 'rainbow') cntAdd(c, 'jackpot');
-    if (o.b) { L.buff = { k: o.b, until: at + o.min * 60e3 }; r.buff = o.b; r.min = o.min; }
-    if (o.k === 'pots') { r.n = o.n; c.pots.xl = Math.min(999, c.pots.xl + o.n); }
+    // 2026-11-23 개편: 값 = 레벨 × 100 (💎 큰 소원 × 1000 = 고른 효과 확률 2배, 음료 확률에서 뺌). 빌 때마다 📘 분수의 축복(경험치 +20% 3분) + 결과 하나 (꽝 없음)
+    const big = !!b.big, pick = big ? String(b.pick || '') : '';
+    if (big && !WISH_PICK.includes(pick)) fail(400, '큰 소원으로 노릴 효과를 골라 주세요');
+    const cost = wishCost(c.lv, big);
+    spend(c, cost); L.wishAt = at; cntAdd(c, 'wish'); L.wbl = at + WISH_BLESS.min * 60e3;
+    const o = b._o ||= rollWish(c.lv, pick), r = { k: o.k, big, pick, bless: WISH_BLESS.min };
+    if (o.k === 'pots') {   // 음료 10~100개 (최대 999는 못 넘음). 고른 종류가 꽉 찼으면 자리 있는 종류로
+      const ks = [o.t, ...['s', 'l', 'xl'].filter(k => k !== o.t)], t = ks.find(k => (c.pots[k] || 0) < 999) || o.t;
+      r.t = t; r.n = Math.max(0, Math.min(o.n, 999 - (c.pots[t] || 0))); c.pots[t] = (c.pots[t] || 0) + r.n;
+    }
+    if (o.k === 'bgc') { r.n = o.n; L.bgc = (L.bgc || 0) + o.n; }
+    if (o.k === 'tix') { const g = gdgTicket(c, at, false); r.n = Math.max(0, Math.min(o.n, HUNT_TIX.max - g.n)); g.n += r.n; }   // 황금 던전 티켓 (사냥 티켓과 같은 99장까지)
+    const wb = wishBuff(o.k, c.lv);
+    if (wb) { L.buff = { k: o.k, until: at + WISH_BUFF_MIN * 60e3, fx: wb.fx, d: wb.d }; r.buff = o.k; r.min = WISH_BUFF_MIN; r.d = wb.d; }   // 버프는 한 칸 (새로 받으면 바뀜)
+    if (o.k === 'jackpot') { b._jp ??= await jackpot(env, user); r.gold = b._jp; c.gold += r.gold; c._noEarn = 1; cntAdd(c, 'jackpot'); }
     return { wish: r, log: ['wish', o.k], chron: o.k === 'jackpot' ? ['wish', `소원 분수에서 💰 잭팟! 🪙 ${r.gold.toLocaleString()}골드를 받았어요`] : null,
       after: () => env.DB.prepare('UPDATE fountain SET pool = pool + ?, cnt = cnt + 1 WHERE id = 1').bind(cost).run().then(() => { FOUNT.at = 0; }).catch(() => {}) };   // 던진 골드는 분수에 모임
   },
@@ -1220,7 +1228,9 @@ const ENH_SUM = ['sword', 'bow', 'staff', 'hat', 'armor', 'shoes'].map(k => jx('
 const RANK = {
   lv: { v: 'c.lv', t: 'c.exp', min: 10 },   // 2026-11-20 사용자 요청: 레벨 랭킹은 Lv.10부터
   earn: { v: jx('c.life', '$.earn'), t: 'c.lv' },
-  kills: { v: jx('c.life', '$.cnt.kills'), t: 'c.lv' },   // 2026-11-21 사냥 랭킹: 잡은 몬스터 수
+  kills: { v: jx('c.life', '$.cnt.kills'), t: 'c.lv' },
+  wood: { v: jx('c.life', '$.cnt.wood'), t: 'c.lv' },    // 2026-11-23 벌목 랭킹: 손으로 벤 목재 (/api/gather만 셈, 알바는 안 셈)
+  stone: { v: jx('c.life', '$.cnt.stone'), t: 'c.lv' },  // 2026-11-23 채굴 랭킹: 손으로 캔 석재   // 2026-11-21 사냥 랭킹: 잡은 몬스터 수
   fishp: { v: 'COALESCE(f.best_price, 0)', t: 'COALESCE(f.count, 0)', i: 'f.best_price_fish' },   // 제일 비싼 물고기
   fishl: { v: 'COALESCE(f.best_len, 0)', t: 'COALESCE(f.count, 0)', i: 'f.best_len_fish' },       // 제일 큰 물고기
   fishn: { v: 'COALESCE(f.count, 0)', t: 'COALESCE(f.best_price, 0)' },                              // 제일 많이 잡은 (2026-11-20)
@@ -1236,18 +1246,26 @@ const RANK_HIDE = "u.nick <> '테스트' AND u.nick NOT LIKE 'zz%'";   // 2026-1
 // 2026-11-23 랭킹 1위 딱지 (이름표·채팅): lv 레벨 1위 · fish 낚시 많이 (낚시 랭킹판 '제일 많이') · farm 농사 많이 (농사 랭킹판 '제일 많이') · hunt 사냥 많이 (사냥 랭킹 = 잡은 몬스터 수)
 // 4종을 한 번에 2분마다 한 번만 물어봄 (응답마다 붙여도 DB는 2분에 한 번)
 let TOPS = { at: 0, v: {} };
+const TOP_KEYS = ['lv', 'fish', 'farm', 'hunt', 'give', 'enh', 'earn'];
 async function tops(env) {
   if (now() - TOPS.at < 120e3) return TOPS.v;
   TOPS.at = now();
-  const H = `u.banned = 0 AND ${RANK_HIDE}`, kills = jx('c.life', '$.cnt.kills');
+  const H = `u.banned = 0 AND ${RANK_HIDE}`, kills = jx('c.life', '$.cnt.kills'), earn = jx('c.life', '$.earn');
   try {
-    const [lv, fish, farm, hunt] = await env.DB.batch([
+    // 2026-11-23 기부왕(공동 건설 기여도) · 강화왕(강화 합) · 수입왕(번 돈) 추가. 딱지가 여러 개인 사람은 고른 것 하나만 보임 (life.toptag → pick)
+    const [lv, fish, farm, hunt, give, enh, inc] = await env.DB.batch([
       env.DB.prepare(`SELECT u.id FROM characters c JOIN users u ON u.id = c.user_id WHERE ${H} AND c.lv >= ${RANK.lv.min} ORDER BY c.lv DESC, c.exp DESC, u.id LIMIT 1`),
       env.DB.prepare(`SELECT u.id FROM fishing f JOIN users u ON u.id = f.user_id WHERE ${H} AND f.count > 0 ORDER BY f.count DESC, u.id LIMIT 1`),
       env.DB.prepare(`SELECT u.id FROM farming f JOIN users u ON u.id = f.user_id WHERE ${H} AND f.count > 0 ORDER BY f.count DESC, u.id LIMIT 1`),
-      env.DB.prepare(`SELECT u.id FROM characters c JOIN users u ON u.id = c.user_id WHERE ${H} AND ${kills} > 0 ORDER BY ${kills} DESC, c.lv DESC, u.id LIMIT 1`)]);
+      env.DB.prepare(`SELECT u.id FROM characters c JOIN users u ON u.id = c.user_id WHERE ${H} AND ${kills} > 0 ORDER BY ${kills} DESC, c.lv DESC, u.id LIMIT 1`),
+      env.DB.prepare(`SELECT u.id FROM village_give g JOIN users u ON u.id = g.user_id WHERE ${H} AND g.score > 0 ORDER BY g.score DESC, u.id LIMIT 1`),
+      env.DB.prepare(`SELECT u.id FROM characters c JOIN users u ON u.id = c.user_id WHERE ${H} AND (${ENH_SUM}) > 0 ORDER BY (${ENH_SUM}) DESC, c.lv DESC, u.id LIMIT 1`),
+      env.DB.prepare(`SELECT u.id FROM characters c JOIN users u ON u.id = c.user_id WHERE ${H} AND ${earn} > 0 ORDER BY ${earn} DESC, c.lv DESC, u.id LIMIT 1`)]);
     const id = r => r.results[0]?.id || 0;
-    TOPS.v = { lv: id(lv), fish: id(fish), farm: id(farm), hunt: id(hunt) };
+    const v = { lv: id(lv), fish: id(fish), farm: id(farm), hunt: id(hunt), give: id(give), enh: id(enh), earn: id(inc), pick: {} };
+    const ids = [...new Set(TOP_KEYS.map(k => v[k]).filter(Boolean))];
+    if (ids.length) { const r = await env.DB.prepare(`SELECT c.user_id AS u, ${jx('c.life', '$.toptag')} AS k FROM characters c WHERE c.user_id IN (${ids.map(() => '?').join(',')})`).bind(...ids).all(); for (const x of r.results) if (x.k) v.pick[x.u] = x.k; }
+    TOPS.v = v;
   } catch {}
   return TOPS.v;
 }

@@ -119,6 +119,7 @@ export const HATS = [{ id: 'none', n: '없음', price: 0 }, { id: 'clear', n: '�
   { id: 'cyber', n: '⚡ 사이버 전사 헬멧', price: 50000, fx: { defP: 3, expP: 2 } },   // 2026-11-21 사이버 전사 세트 (스킨샵): 값은 높게, 효과는 마법소녀 정도로만
   { id: 'fishking', n: '🎣 낚시왕 모자', price: 0, fk: 1, fx: { fishP: 8, fishZ: 2 } },
   { id: 'mineking', n: '⛏️ 채굴왕 헬멧', price: 0, fk: 1, fx: { gather: 1, hpP: 3 } },
+  { id: 'lumberking', n: '🪓 벌목왕 모자', price: 0, fk: 1, fx: { gather: 1, atkP: 2 } },   // 2026-11-23 벌목왕 세트 (벌목소 보상, 채굴왕과 같은 방식)
   { id: 'farmking', n: '🌾 농사왕 밀짚모자', price: 0, fk: 1, fx: { farmP: 8, goldP: 2 } },
   { id: 'huntking', n: '⚔️ 사냥왕 모자', price: 0, fk: 1, fx: { atkP: 2, expP: 2 } },
   { id: 'bingom', n: '🎱 빙고 마스터 모자', price: 0, fk: 1, bgc: 1, fx: { goldP: 2, expP: 1 } },
@@ -132,6 +133,7 @@ export const EYE_SKINS = [{ id: 'dot', n: '👀 기본 눈', price: 0 }, { id: '
   { id: 'cyber', n: '⚡ 사이버 눈', price: 45000, fx: { crit: 2, expP: 2 } },
   { id: 'fishking', n: '🎣 낚시왕 눈', price: 0, fk: 1, fx: { crit: 2, fishZ: 2 } },
   { id: 'mineking', n: '⛏️ 채굴왕 눈', price: 0, fk: 1, fx: { crit: 2, defP: 2 } },
+  { id: 'lumberking', n: '🪓 벌목왕 눈', price: 0, fk: 1, fx: { crit: 2, atkP: 2 } },
   { id: 'farmking', n: '🌾 농사왕 눈', price: 0, fk: 1, fx: { crit: 2, farmP: 4 } },
   { id: 'huntking', n: '⚔️ 사냥왕 눈', price: 0, fk: 1, fx: { crit: 2, bossP: 3 } },
   { id: 'bingom', n: '🎱 빙고 마스터 눈', price: 0, fk: 1, bgc: 1, fx: { crit: 1, goldP: 2 } },
@@ -151,6 +153,7 @@ export const SUITS = [
   { id: 'cyber', n: '⚡ 사이버 전사 아머', price: 60000, fx: { hpP: 4, defP: 3 } },
   { id: 'fishking', n: '🎣 낚시왕 조끼', price: 0, fk: 1, fx: { hpP: 4, fishC: 10 } },
   { id: 'mineking', n: '⛏️ 채굴왕 작업복', price: 0, fk: 1, fx: { defP: 5, hpP: 3 } },
+  { id: 'lumberking', n: '🪓 벌목왕 작업복', price: 0, fk: 1, fx: { hpP: 5, defP: 3 } },
   { id: 'farmking', n: '🌾 농사왕 멜빵바지', price: 0, fk: 1, fx: { hpP: 4, farmP: 10 } },
   { id: 'huntking', n: '⚔️ 사냥왕 갑옷', price: 0, fk: 1, fx: { hpP: 4, defP: 3 } },
   { id: 'bingom', n: '🎱 빙고 마스터 코트', price: 0, fk: 1, bgc: 1, fx: { hpP: 1, goldP: 2 } },
@@ -197,6 +200,9 @@ export const WSKINS = [
   { t: 'sword', id: 'mineking', n: '⛏️ 채굴왕 검', price: 0, fk: 1, fx: { atkP: 3, defP: 3 } },
   { t: 'bow', id: 'mineking', n: '⛏️ 채굴왕 활', price: 0, fk: 1, fx: { atkP: 3, defP: 3 } },
   { t: 'staff', id: 'mineking', n: '⛏️ 채굴왕 지팡이', price: 0, fk: 1, fx: { atkP: 3, defP: 3 } },
+  { t: 'sword', id: 'lumberking', n: '🪓 벌목왕 도끼', price: 0, fk: 1, fx: { atkP: 3, hpP: 3 } },
+  { t: 'bow', id: 'lumberking', n: '🪓 벌목왕 활', price: 0, fk: 1, fx: { atkP: 3, hpP: 3 } },
+  { t: 'staff', id: 'lumberking', n: '🪓 벌목왕 지팡이', price: 0, fk: 1, fx: { atkP: 3, hpP: 3 } },
   { t: 'sword', id: 'farmking', n: '🌾 농사왕 검', price: 0, fk: 1, fx: { atkP: 3, farmP: 4 } },
   { t: 'bow', id: 'farmking', n: '🌾 농사왕 활', price: 0, fk: 1, fx: { atkP: 3, farmP: 4 } },
   { t: 'staff', id: 'farmking', n: '🌾 농사왕 지팡이', price: 0, fk: 1, fx: { atkP: 3, farmP: 4 } },
@@ -238,6 +244,7 @@ export const KINGS = {
     { t: '전설 물고기 낚기', u: '마리', need: 1, v: c => c.legendFish || 0 },
   ] },
   mine: { id: 'mineking', n: '채굴왕', i: '⛏️', cnt: 'stone', every: 100, what: '캔 석재', unit: '개', keys: kingKeys('mineking') },
+  wood: { id: 'lumberking', n: '벌목왕', i: '🪓', cnt: 'wood', every: 100, what: '벤 목재', unit: '개', keys: kingKeys('lumberking') },   // 2026-11-23 벌목왕: 손으로 벤 목재 100개마다 (알바가 모은 건 안 셈)
   // 2026-11-20 농사왕 (텃밭 창고 '농사왕' 탭): 부위마다 다른 목표, 이룬 것부터 받음
   farm: { id: 'farmking', n: '농사왕', i: '🌾', cnt: 'crops', every: 100, what: '작물', unit: '개', keys: kingKeys('farmking'), goals: [
     { t: '작물 100개 수확하기', u: '개', need: 100, v: c => c.crops || 0 },
@@ -690,14 +697,46 @@ export const npcRew = (c, expB = 0) => ({ gold: Math.max(npcGold(c.lv) + 150, hu
 // 버프 (하나만, 새로 받으면 바뀜)
 export const BUFFS = { gold: { n: '반짝이는 물보라', i: '💰', d: '골드 +30%', fx: { goldP: 30 } }, exp: { n: '맑은 물결', i: '📘', d: '경험치 +30%', fx: { expP: 30 } },
   atk: { n: '용기의 물방울', i: '⚔️', d: '공격력 +20%', fx: { atkP: 20 } }, fish: { n: '물고기의 노래', i: '🎣', d: '물고기 값 +30% · 낚을 확률 +10%p', fx: { fishP: 30, fishZ: 10 } },
-  luck: { n: '무지개 축복', i: '🌈', d: '골드 +30% · 경험치 +30% · 치명타 +5%p', fx: { goldP: 30, expP: 30, crit: 5 } } };
+  luck: { n: '무지개 축복', i: '🌈', d: '골드 +30% · 경험치 +30% · 치명타 +5%p', fx: { goldP: 30, expP: 30, crit: 5 } },
+  golden: { n: '황금기', i: '👑', d: '공격력 +20% · 골드 +50% · 경험치 +50% · 필살기 확률 +5%p', fx: { atkP: 20, goldP: 50, fishP: 50, farmP: 50, expP: 50, sp: 5 } } };
 // [무게(%), 결과] — 꽝 50% (2026-11-21 30 → 50, 나머지는 같은 비율로 줄임)
 // 2026-11-21 골드·경험치가 내 실제 사냥 5분어치가 돼서 확률을 줄임 (골드 12 → 3, 경험치 9.3 → 2.3). 줄인 몫은 음료(4.3 → 17.3)와 빙고 코인 1개(3)로
 export const WISH_TABLE = [[50, { k: 'none' }], [3, { k: 'gold', m: 5 }], [2.3, { k: 'exp', m: 5 }], [7, { k: 'buff', b: 'exp', min: 60 }], [7, { k: 'buff', b: 'gold', min: 60 }],
   [4.3, { k: 'buff', b: 'atk', min: 60 }], [4.3, { k: 'buff', b: 'fish', min: 60 }], [17.3, { k: 'pots', n: 5 }], [3, { k: 'bgc', n: 1 }], [1.5, { k: 'rainbow', m: 30, b: 'luck', min: 90 }], [.3, { k: 'jackpot' }]];
 export const WISH_TABLE_BIG = WISH_TABLE.map(([w, o]) => [o.k === 'none' ? w - .3 : o.k === 'jackpot' ? w + .3 : w, o]);   // 💎 큰 소원: 꽝 49.7% · 잭팟 0.6%
-export const wishTable = big => (big ? WISH_TABLE_BIG : WISH_TABLE);
-export function rollWish(big) { const t = wishTable(big); let r = Math.random() * t.reduce((a, [w]) => a + w, 0); for (const [w, o] of t) { if ((r -= w) < 0) return o; } return t[0][1]; }
+export const wishTable = big => (big ? WISH_TABLE_BIG : WISH_TABLE);   // (예전 표, 2026-11-23부터 안 씀)
+// ───── 2026-11-23 분수 개편 (사용자 결정) ─────
+// 빌 때마다 무조건 📘 분수의 축복(경험치 +20%, 3분, 버프 칸과 따로) + 아래 중 하나. 꽝 없음
+// 확률·세기는 Lv.1 값 → Lv.100 값 사이를 레벨에 따라 고르게 바꿈 (100레벨부터는 100 값). 낮은 레벨은 음료·잭팟, 높을수록 버프 중심
+// 골드 버프는 사냥 골드 + 물고기 값 + 작물 값 (황금 던전 골드는 원래 골드 효과를 안 받음)
+export const WISH_BLESS = { min: 3, fx: { expP: 20 } }, WISH_BUFF_MIN = 30;
+export const WISH_N = { pots: [10, 100], bgc: [10, 30], tix: [1, 3] };
+//              [id, 아이콘, 이름, Lv.1 확률, Lv.100 확률]
+export const WISH_K = [['pots', '🍹', '음료', 50, 30], ['atk', '⚔️', '공격력 버프', 10, 18], ['gold', '💰', '골드 버프', 10, 18], ['exp', '📘', '경험치 버프', 10, 18],
+  ['bgc', '🎱', '빙고 코인', 5, 5], ['tix', '🎫', '황금 던전 티켓', 3, 5], ['golden', '👑', '황금기', 2, 5], ['jackpot', '💰', '잭팟', 10, 1]];
+export const WISH_PICK = WISH_K.map(x => x[0]).filter(k => k !== 'pots' && k !== 'jackpot');   // 💎 큰 소원(10배 값)으로 노릴 수 있는 것: 그 확률 2배, 늘어난 만큼 음료에서 뺌. 음료·잭팟은 못 고름 (사용자 결정)
+const wLt = lv => Math.max(0, Math.min(1, ((lv | 0) - 1) / 99)), wLerp = (a, b, lv) => a + (b - a) * wLt(lv);
+export function wishOdds(lv, pick) {
+  const o = Object.fromEntries(WISH_K.map(([k, , , a, b]) => [k, wLerp(a, b, lv)]));
+  if (pick && WISH_PICK.includes(pick)) { o.pots -= o[pick]; o[pick] *= 2; }
+  return o;
+}
+// 버프 세기: 공격력 +20% · 골드/경험치 +50%(Lv.1) → +30%(Lv.100) · 황금기 공격력 +20 → +30%, 골드·경험치 +50%, 필살기 확률 +5%p
+export function wishBuff(k, lv) {
+  const v = Math.round(wLerp(50, 30, lv));
+  if (k === 'atk') return { fx: { atkP: 20 }, d: '공격력 +20%' };
+  if (k === 'gold') return { fx: { goldP: v, fishP: v, farmP: v }, d: `골드 +${v}% (사냥 · 물고기 · 작물)` };
+  if (k === 'exp') return { fx: { expP: v }, d: `경험치 +${v}% (사냥 · 생활)` };
+  if (k === 'golden') { const a = Math.round(wLerp(20, 30, lv)); return { fx: { atkP: a, goldP: 50, fishP: 50, farmP: 50, expP: 50, sp: 5 }, d: `공격력 +${a}% · 골드 +50% · 경험치 +50% · 필살기 확률 +5%p` }; }
+  return null;
+}
+const wRand = ([a, b]) => a + Math.floor(Math.random() * (b - a + 1));
+// 결과 하나: { k, n(개수), t(음료 종류) } — 서버가 다시 시도해도 같게 b._o에 기억
+export function rollWish(lv, pick) {
+  const o = wishOdds(lv, pick); let r = Math.random() * 100, k = 'pots';
+  for (const [id] of WISH_K) { if ((r -= o[id]) < 0) { k = id; break; } }
+  return { k, n: WISH_N[k] ? wRand(WISH_N[k]) : 0, t: ['s', 'l', 'xl'][Math.floor(Math.random() * 3)] };
+}
 
 // ───────── 장비 랜덤 옵션 (뽑을 때 붙음) ─────────
 // w: 1단계 일반 기준 범위 · s: 비교 점수 배율 · u: 단위
@@ -709,7 +748,9 @@ export const OPTS = {
 };
 export const W_OPTS = ['atkP', 'crit', 'critD', 'aspd', 'sp', 'bossP', 'steal', 'goldP', 'expP'], A_OPTS = ['hpP', 'defP', 'mdefP', 'eva', 'regen', 'potP', 'goldP', 'expP', 'spdP'];
 export const OPT_N = { poor: 0, normal: 1, uncommon: 1, rare: 2, epic: 2, legend: 3, myth: 3 };
-const OPT_G = { poor: .8, normal: 1, uncommon: 1.1, rare: 1.25, epic: 1.4, legend: 1.6, myth: 1.85 };
+export const OPT_G = { poor: .8, normal: 1, uncommon: 1.1, rare: 1.25, epic: 1.4, legend: 1.6, myth: 1.85 };
+// 옵션 수치 범위 [최소, 최대] (rollOpts와 같은 계산, 안내판 확률 탭에 보여 줌): 1단계 일반 범위 × (1 + 0.2 × (단계−1)) × 등급 세기
+export const optRange = (key, st, g) => OPTS[key].w.map(x => Math.round(x * (1 + .2 * (st - 1)) * OPT_G[g] * 10) / 10);
 export function rollOpts(slot, st, g) {
   const pool = [...(WEAPON_SLOTS.includes(slot) ? W_OPTS : A_OPTS)], out = [];
   for (let k = 0; k < OPT_N[g] && pool.length; k++) {
@@ -814,6 +855,7 @@ export const SKIN_THEMES = [
   { id: 'lich', n: '서리 해골 군주', g: '레이드', fx: { frz: 6, atkP: 2 } },   // 2026-11-22 세트 효과 = 빙결 (공격 6%로 적을 잠깐 얼림, 레이드에서는 그 공격 +30%). 경험치 없음
   { id: 'fishking', n: '낚시왕', g: '낚시점', fx: { fishP: 5, fishZ: 2 } },
   { id: 'mineking', n: '채굴왕', g: '채석장', fx: { defP: 3, goldP: 3 } },
+  { id: 'lumberking', n: '벌목왕', g: '벌목소', fx: { atkP: 3, goldP: 3 } },
   { id: 'farmking', n: '농사왕', g: '텃밭 창고', fx: { farmP: 5, goldP: 2 } },
   { id: 'huntking', n: '사냥왕', g: '사냥꾼 쉼터', fx: { atkP: 2, bossP: 3, crit: 1 } },
   { id: 'bingom', n: '빙고 마스터', g: '이벤트 상점', fx: { goldP: 3, hpP: 2 } },
@@ -821,7 +863,7 @@ export const SKIN_THEMES = [
 ];
 export const themeKeys = id => kingKeys(id);
 // 2026-11-22 세트 이펙트(등 뒤 문양)는 입은 스킨이 아니라 '모은' 스킨으로: 그 세트 6부위 중 AURA_NEED개를 가지면 열리고, 캐릭터창 → 스킨에서 따로 고름 (life.aura, '' = 없음)
-export const AURA_SETS = { rdragon: '레드 드래곤', ogre: '오우거', lich: '서리 해골 군주', fishking: '낚시왕', farmking: '농사왕', huntking: '사냥왕', magic: '마법소녀', cyber: '사이버 전사', bingom: '빙고 마스터', maid: '알바왕' }, AURA_NEED = 3;
+export const AURA_SETS = { rdragon: '레드 드래곤', ogre: '오우거', lich: '서리 해골 군주', fishking: '낚시왕', farmking: '농사왕', huntking: '사냥왕', magic: '마법소녀', cyber: '사이버 전사', bingom: '빙고 마스터', maid: '알바왕', lumberking: '벌목왕' }, AURA_NEED = 3;
 export const auraGot = (hats, id) => { const own = Array.isArray(hats) ? hats : []; return kingKeys(id).filter(k => own.includes(k)).length; };
 export const auraOk = (hats, id) => Object.hasOwn(AURA_SETS, id) && auraGot(hats, id) >= AURA_NEED;
 export const themeGot = (c, id) => { const own = Array.isArray(c.hats) ? c.hats : []; return themeKeys(id).filter(k => own.includes(k)).length; };
@@ -876,7 +918,8 @@ export function statFx(c) {
 export function buffFx(c) {
   const fx = {}, b = c.life?.buff;
   if (c.gfx) addFx(fx, c.gfx);   // 마을 전체 효과 (사건 · 방송 · 공동 건설)
-  if (b && b.until > Date.now() && BUFFS[b.k]) addFx(fx, BUFFS[b.k].fx);
+  if (b && b.until > Date.now() && BUFFS[b.k]) addFx(fx, b.fx || BUFFS[b.k].fx);   // 2026-11-23 분수 버프는 받을 때 세기(fx)를 같이 저장
+  if (c.life?.wbl > Date.now()) addFx(fx, WISH_BLESS.fx);   // 📘 분수의 축복 (빌 때마다 3분)
   for (const k in COUPONS) if (cpnLeft(c, k) > 0) addFx(fx, COUPONS[k].fx);   // 🎟️ 이벤트 상점 쿠폰
   return fx;
 }
@@ -1254,15 +1297,23 @@ export function raidPattern(start, boss) {
     }
     return out;
   }
+  // 레드 드래곤 (2026-11-23 개편: 더 공격적으로). 공격 사이 2.2~3.6초 (예전 3.2~5.2), 예고도 조금 짧게, 연속기 추가
+  //   🌋 급강하(dive): 하늘로 날아올라 맵 가운데로 떨어지며 충격파 → 모두 최대 체력 50% (피할 수 없음) → 다시 날아서 제자리로. 약 22~28초에 처음, 그 뒤 38~48초마다
+  const dives = []; for (let d = 22 + rnd() * 6; d < RAID.max / 1000 - 8; d += 38 + rnd() * 10) dives.push(d);
+  for (const at of dives) out.push({ at, k: 'dive', x: RAID.W / 2, y: RDIVE.y, warn: RDIVE.warn });
+  const busy = t0 => dives.find(d => t0 + 3.4 > d - RDIVE.warn - .3 && t0 - 1.5 < d + RDIVE.back + .4);   // 급강하 앞뒤로는 다른 공격 없음 (연속기는 시작 뒤 최대 약 3.4초 · 예고는 최대 1.4초 앞)
   while (t < RAID.max / 1000) {
-    const k = ['breath', 'meteor', 'tail', 'breath', 'meteor', 'roar'][Math.floor(rnd() * 6)];
-    if (k === 'breath') out.push({ at: t, k, a: (rnd() - .5) * 1.6, warn: 1.6 });                     // 입에서 부채꼴 불길 (a = 방향)
-    if (k === 'meteor') { const n = 5 + Math.floor(rnd() * 4); for (let i = 0; i < n; i++) out.push({ at: t + i * .25, k, x: 2 + rnd() * (RAID.W - 4), y: 8 + rnd() * (RAID.H - 10), r: 1.6, warn: 1.5 }); }
-    if (k === 'tail') out.push({ at: t, k, y: 8 + rnd() * (RAID.H - 12), warn: 1.5 });                  // 가로로 한 줄 꼬리 휩쓸기
-    if (k === 'roar') out.push({ at: t, k, warn: 1.2 });                                                // 맵 전체 약한 피해
-    t += 3.2 + rnd() * 2;
+    const dv = busy(t); if (dv) { t = dv + RDIVE.back + 1.9 + rnd() * .6; continue; }
+    const k = ['breath', 'meteor', 'tail', 'sweep2', 'meteor', 'tail2', 'breath', 'roarRain'][Math.floor(rnd() * 8)];
+    if (k === 'breath') out.push({ at: t, k, a: (rnd() - .5) * 1.6, warn: 1.4 });                     // 입에서 부채꼴 불길 (a = 방향)
+    if (k === 'sweep2') { const a = .35 + rnd() * .45, s = rnd() < .5 ? 1 : -1; out.push({ at: t, k: 'breath', a: a * s, warn: 1.4 }); out.push({ at: t + 1, k: 'breath', a: -a * s, warn: 1 }); t += 1; }   // 불길 좌우 연속
+    if (k === 'meteor') { const n = 6 + Math.floor(rnd() * 5); for (let i = 0; i < n; i++) out.push({ at: t + i * .22, k, x: 2 + rnd() * (RAID.W - 4), y: 8 + rnd() * (RAID.H - 10), r: 1.6, warn: 1.3 }); t += n * .1; }
+    if (k === 'tail') out.push({ at: t, k, y: 8 + rnd() * (RAID.H - 12), warn: 1.3 });                  // 가로로 한 줄 꼬리 휩쓸기
+    if (k === 'tail2') { const y1 = 8 + rnd() * (RAID.H - 12); let y2 = 8 + rnd() * (RAID.H - 12); if (Math.abs(y2 - y1) < 3.5) y2 = y1 > RAID.H / 2 ? y1 - 5 : y1 + 5; out.push({ at: t, k: 'tail', y: y1, warn: 1.3 }); out.push({ at: t + .9, k: 'tail', y: y2, warn: 1.1 }); t += .9; }   // 꼬리 두 번
+    if (k === 'roarRain') { out.push({ at: t, k: 'roar', warn: 1.1 }); const n = 5 + Math.floor(rnd() * 3); for (let i = 0; i < n; i++) out.push({ at: t + .9 + i * .2, k: 'meteor', x: 2 + rnd() * (RAID.W - 4), y: 8 + rnd() * (RAID.H - 10), r: 1.6, warn: 1.2 }); t += 1.6; }   // 포효 → 바로 운석
+    t += 2.2 + rnd() * 1.4;
   }
-  return out;
+  return out.sort((a, b) => a.at - b.at);
 }
 // 사람 많은 곳 노리기 (2026-11-21): 레이드 방(서버)이 빨간 표시가 뜨기 직전에 살아 있는 사람 위치(칸)를 보고 공격 자리를 정해 모두에게 알려 줌
 // 주변(3.5칸)에 사람이 많을수록 뽑힐 확률이 큼(제곱). 운석·바위는 일부만 조준(나머지는 원래 자리), 지진·대회전·포효는 그대로
@@ -1286,7 +1337,10 @@ export function raidAim(p, pts, rnd = Math.random, used = []) {
   return null;
 }
 // 보스 공격 피해 (최대 체력 비율): 3번 맞으면 쓰러짐
-export const RAID_HIT = { breath: .36, meteor: .3, tail: .4, roar: .12, slam: .4, rock: .28, swing: .36, quake: .34, charge: .45, spin: .32, frost: .3, beam: .42, nova: .36 };
+// 2026-11-23 레드 드래곤 급강하: 예고(warn) 동안 웅크림 → 날아오름 → 가운데로 떨어짐, 떨어진 뒤 back초 동안 그 자리 → 다시 날아서 제자리
+//   충격파 = 최대 체력 × hit (피할 수 없음 · 보호막·광폭화 상관없이 똑같이, 체력 1은 남김)
+export const RDIVE = { warn: 3.6, back: 2.8, y: 12.5, hit: .5 };
+export const RAID_HIT = { dive: RDIVE.hit, breath: .36, meteor: .3, tail: .4, roar: .12, slam: .4, rock: .28, swing: .36, quake: .34, charge: .45, spin: .32, frost: .3, beam: .42, nova: .36 };
 // 2026-11-22 서리 해골 군주 · 해골 병사. 해골 체력 = 참가자 평균 초당 피해 × hpSec(5초) × 종류 배율
 //   마릿수는 인원에 맞춤 (사용자: 혼자도 깰 수 있게): 혼자 3 · 2명 4 · 3명 5 · 4명 6 · 5명부터 7. 거인은 5마리 이상일 때만
 //   해골이 하나라도 살아 있으면 서리 해골 군주가 1초에 최대 체력의 heal만큼 회복. 해골 공격 피해 = 내 최대 체력 × dmg

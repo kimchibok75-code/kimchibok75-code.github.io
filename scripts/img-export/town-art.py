@@ -159,7 +159,7 @@ def keep_rgba(name):
 # 1) 가게 건물 (한 장에 하나). 2026-11-19 새 그림은 배경이 투명 → keep_rgba
 for src, key in [('건물_가챠센터', 'gacha'), ('건물_카페', 'cafe'), ('건물_스킨샵', 'skin'), ('건물_마을회관', 'hall'), ('건물_대장간', 'smith'),
                  ('건물_낚시점', 'fishshop'), ('건물_벌목소', 'lumber'), ('건물_채석장', 'quarry'), ('건물_텃밭 창고', 'farmshed'),
-                 ('건물_무한의탑', 'tower'), ('건물_김치볶음밥 전문점', 'kfr'), ('건물_도감센터', 'dex'), ('건물_게시판_건의', 'suggest'), ('건물_게시판_초보자 가이드', 'beginner'), ('건물_게시판_공략', 'tips'), ('건물_사냥꾼 쉼터', 'hrest'), ('건물_사냥 랭킹', 'huntrank'), ('건물_이벤트 상점', 'event'), ('건물_던전 입구', 'dungeon')]:   # 2026-11-22 던전 입구   # 2026-11-21 이벤트 상점   # 2026-11-21 사냥꾼 쉼터 · 사냥 랭킹   # 2026-11-19 무한의 탑 · 김치볶음밥 전문점
+                 ('건물_무한의탑', 'tower'), ('건물_김치볶음밥 전문점', 'kfr'), ('건물_도감센터', 'dex'), ('건물_게시판_건의', 'suggest'), ('건물_게시판_초보자 가이드', 'beginner'), ('건물_게시판_공략', 'tips'), ('건물_사냥꾼 쉼터', 'hrest'), ('건물_사냥 랭킹', 'huntrank'), ('건물_이벤트 상점', 'event'), ('건물_던전 입구', 'dungeon'), ('건물_전직 센터', 'jobc')]:   # 2026-11-23 전직 센터   # 2026-11-22 던전 입구   # 2026-11-21 이벤트 상점   # 2026-11-21 사냥꾼 쉼터 · 사냥 랭킹   # 2026-11-19 무한의 탑 · 김치볶음밥 전문점
     r = keep_rgba(src)
     b = bbox(r[:, :, 3]); save('b-' + key, r[b[1]:b[3], b[0]:b[2]], width=720)
 
@@ -275,6 +275,7 @@ META['fa'] = tpl_set('농사왕', 'fa')   # 2026-11-20 농사왕 스킨 (텃밭 
 META['hk'] = tpl_set('사냥왕', 'hk', cut=110)   # 2026-11-21 사냥왕 스킨 (사냥꾼 쉼터 보상). 2026-11-22 원본 가장자리가 번져서 테두리가 지저분 → cut으로 또렷하게
 META['cy'] = tpl_set('사이버전사', 'cy', cut=140)   # 2026-11-21 사이버 전사 스킨 (스킨샵, 은은한 빛은 빼고 외곽만)
 META['md'] = tpl_set('메이드복', 'md')   # 2026-11-22 메이드복 = 알바왕 세트 (카페 알바왕 탭 보상). 틀 그림은 bingo-skin.py로 한 판에서 잘라 만듦
+META['wk'] = tpl_set('벌목왕', 'wk')   # 2026-11-23 벌목왕 스킨 (벌목소 보상). 틀 그림은 lumber-skin.py가 한 판에서 잘라 만듦
 META['bm'] = tpl_set('빙고마스터', 'bm')   # 2026-11-21 빙고 마스터 스킨 (이벤트 상점 빙고코인샵). 틀 그림은 bingo-skin.py가 한 판에서 잘라 만듦
 
 # 10) 소원 분수 (2026-11-18 새 그림, 흰 배경): 그림 + 물 칸만 뗀 그림(물결·반짝임을 물 안에만 그리려고) + 위치(비율)
@@ -330,12 +331,17 @@ for src, key in [('배경 들판', 'plain'), ('배경 깊은 숲', 'forest'), ('
     bg = Image.open(os.path.join(SRC, src + '.png')).convert('RGB')
     bg.resize((1536, round(1536 * bg.height / bg.width)), Image.LANCZOS).save(os.path.join(OUT, 'hbg-%s.webp' % key), 'WEBP', quality=85, method=6)
 r = keep_rgba('공사중'); b = bbox(r[:, :, 3]); save('soon-sign', r[b[1]:b[3], b[0]:b[2]], width=200)   # 2026-11-20 공사중 표지판 (준비 중 건물 앞)
+# 2026-11-23 벌목 랭킹 · 채굴 랭킹판: 한 장에 둘 (왼쪽 벌목 · 오른쪽 채굴). 가운데 빈 줄로 나누고 가장자리 번짐을 다듬음
+import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from edge_clean import clean as eclean2
+r = keep_rgba('벌목 랭킹, 채굴 랭킹'); _mid = r.shape[1] // 2
+for _k, _part in [('woodrank', r[:, :_mid]), ('minerank', r[:, _mid:])]:
+    _t = eclean2(_part.copy(), _part[:, :, 3] > 110, smooth=1.2, band=2); _b = bbox(_t[:, :, 3]); save('b-' + _k, _t[_b[1]:_b[3], _b[0]:_b[2]], width=720)
 r = keep_rgba('안내판'); b = bbox(r[:, :, 3]); save('sign', r[b[1]:b[3], b[0]:b[2]], width=160)   # 2026-11-20 건물 앞 안내판
 
 # 14) 레이드 세트 이펙트 (2026-11-20): 검은 바탕 + 흰 그림, 정사각 판 그대로 (자르지 않음: 판 가운데 아래 고리 = 발 자리).
 #     밝기를 투명도로 (흰 그림만 남김) → 화면이 색을 물들여 캐릭터 뒤에 은은하게. 드래곤 = 붉게, 오우거 = 초록
 #     2026-11-21 스킨 세트 이펙트 추가: 낚시왕 · 농사왕 · 마법소녀 · 사냥왕 (파일 이름에 ' 세트'가 없음)
-for nm, key in [('드래곤 세트', 'fx-dragon'), ('오우거 세트', 'fx-ogre'), ('낚시왕', 'fx-fishking'), ('농사왕', 'fx-farmking'), ('마법소녀', 'fx-magic'), ('사냥왕', 'fx-huntking'), ('사이버', 'fx-cyber'), ('빙고왕', 'fx-bingom'), ('메이드복', 'fx-maid')]:
+for nm, key in [('드래곤 세트', 'fx-dragon'), ('오우거 세트', 'fx-ogre'), ('낚시왕', 'fx-fishking'), ('농사왕', 'fx-farmking'), ('마법소녀', 'fx-magic'), ('사냥왕', 'fx-huntking'), ('사이버', 'fx-cyber'), ('빙고왕', 'fx-bingom'), ('메이드복', 'fx-maid'), ('벌목왕', 'fx-lumberking')]:
     g = np.asarray(Image.open(os.path.join(SRC, f'이펙트_{nm}.png')).convert('L')).astype(np.float32)
     al = np.clip((g - 30) * 255 / 200, 0, 255).astype(np.uint8)
     save(key, np.dstack([np.full_like(al, 255)] * 3 + [al]), width=512)

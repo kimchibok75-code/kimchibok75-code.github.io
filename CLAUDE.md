@@ -1,7 +1,8 @@
 # 김치복 홈페이지 — Claude 작업 메모
 
 > 다른 컴퓨터(사무실 등)에서 이어서 작업할 때 Claude가 가장 먼저 읽는 파일입니다.
-> 마지막 정리: 2026-11-16 (치복 타운 4단계 + 할 이유·아이콘·보안까지)
+> 마지막 정리: 2026-11-23 (사무실에서 이어서 작업하는 방법 정리 → 아래 "새 컴퓨터(사무실 등)에서 시작할 때")
+> **새 대화를 시작하면**: `git status`로 아직 안 올린 작업이 있는지 보고, 사용자가 "보관한 작업 받아 줘"라고 하면 아래 '집 ↔ 사무실 주고받기'대로.
 
 ## 꼭 지킬 것
 - **설명은 항상 쉬운 한국어로.** 영어로 설명하지 않기. 사용자가 해야 할 일은 "1. 어디를 → 2. 무엇을 누르기"처럼 구체적인 순서로 적기.
@@ -73,17 +74,27 @@
 - 같은 모드를 다른 대분류에도 넣으려면 대분류를 지정해서 한 번 더 추가 (대분류마다 항목 하나)
 - 버전 표시는 1.6과 1.7만 남김 (`app.js`의 `VERSIONS`). 모음집·맵파일은 해당하는 버전 칸만 보임
 
-## 새 컴퓨터(사무실 등)에서 처음 시작할 때
-1. Git과 Node.js가 있는지 확인. 없으면 설치 안내 (git-scm.com, nodejs.org)
-2. 저장소 받기:
-   `git clone https://github.com/kimchibok75-code/kimchibok75-code.github.io.git "$HOME\Desktop\김치복 홈페이지"`
-3. 깃허브에 처음 올릴 때 로그인 창이 뜨면 사용자가 직접 로그인
-   - 배포 확인용 `gh`를 쓰려면: GitHub CLI 설치 → `gh auth login`
-4. Cloudflare Worker(`worker/`)를 다시 배포해야 할 때만:
-   - `worker` 폴더에서 `npx --yes wrangler@4 login` → 브라우저가 열리면 사용자가 직접 허용
-   - 그다음 `npx --yes wrangler@4 deploy`
-   - 비밀 키(`ONESIGNAL_REST_API_KEY`)는 이미 Cloudflare에 저장돼 있으므로 다시 넣을 필요 없음
-5. 집 컴퓨터의 Claude 메모리(한국어 설명, 모드 URL 처리법)는 이 파일에 다 옮겨 두었으니 따로 챙길 것 없음
+## 새 컴퓨터(사무실 등)에서 시작할 때 — 2026-11-23 정리
+사용자용 안내서: 루트의 **`사무실에서 이어서 하기.md`** (배포 때 지움). 사용자가 막히면 그 순서대로 도와주기
+- **처음 옮기기 = 폴더 통째로** (사용자 결정, 아직 안 올린 작업까지 같이 감)
+  1. 집에서 `가져갈 폴더 만들기.bat` (`scripts/pack-office.ps1`, robocopy) → 바탕화면 `김치복 홈페이지 (가져갈 것)` (node_modules · `.wrangler/tmp` · 로그 뺌. `.git`, `game-worker/.wrangler/state`(테스트 서버 로컬 D1), `.claude/launch.json`은 들어감)
+  2. USB로 옮겨 사무실 바탕화면에 `김치복 홈페이지`로 이름 바꾸기
+  3. `새 컴퓨터 세팅.bat` (`scripts/office-setup.ps1`): Git · Node.js · GitHub CLI · Python · Chrome 확인 → 없으면 winget으로 설치(사용자가 Y), 파이썬 부품 `pillow numpy pymupdf openpyxl`, git `safe.directory`(다른 컴퓨터에서 복사한 폴더라 "dubious ownership" 오류 막기) · `core.quotepath false`, `gh auth status`
+  - git 이름·이메일은 저장소 `.git/config`에 있어서 따로 설정 안 해도 됨
+- **로그인은 사용자가 직접** (처음 한 번)
+  - GitHub: 첫 push 때 브라우저 로그인 창 / `gh auth login`
+  - Cloudflare: 게임 서버 배포·`테스트 데이터 다시 복사.bat` 전에 `game-worker` 폴더에서 `npx --yes wrangler@4.45.0 login` → 브라우저에서 사용자가 허용. `worker/`도 같은 계정이라 한 번이면 됨. 비밀 키(`ONESIGNAL_REST_API_KEY` 등)는 이미 Cloudflare에 있어서 다시 안 넣음
+  - 사무실 컴퓨터 사용자 이름이 다르면 Claude 메모리 폴더(`~/.claude/projects/...`)도 따로 생김 → **기억할 것은 모두 이 CLAUDE.md에** 적기
+- 저장소를 새로 받아야 할 때(폴더가 없을 때): `git clone https://github.com/kimchibok75-code/kimchibok75-code.github.io.git "$HOME\Desktop\김치복 홈페이지"` → 그 뒤 `새 컴퓨터 세팅.bat`
+- **집 ↔ 사무실 주고받기 (두 번째부터)**: 폴더를 다시 들고 다니지 않고 깃허브 브랜치 **`wip`** 로. update.yml은 main push에만 배포하므로 wip은 사이트·게임에 안 올라감
+  - "작업 보관해 줘" → `git pull --rebase --autostash`(main 최신으로) → `git switch -C wip` → `git add -A` → 커밋 `작업 보관 (집|사무실, 날짜)` → `git push -f origin wip` (보관 뒤에는 그 컴퓨터를 wip 브랜치에 그대로 둬도 됨)
+  - "보관한 작업 받아 줘" → `git fetch origin` → 내 쪽에 안 올린 변경이 있으면 먼저 사용자에게 물어보기(덮어쓰기 위험) → `git switch -C wip origin/wip`
+  - 배포("올려")할 때: wip에서 main으로 합치기 → `git switch main` → `git pull --rebase` → `git merge --squash wip`(또는 `git merge wip`) → 커밋 → push. 끝나면 `git push origin --delete wip`, 로컬 wip도 지움
+  - 두 컴퓨터에서 보관 없이 따로 고쳤으면 겹치는 파일을 사용자에게 알리고 같이 정하기
+
+## 집 컴퓨터 Claude 메모리 (2026-11-23 옮김)
+- 그림을 고친 뒤 `assets/img/game/` PNG 다시 뽑기는 하지 않음 (사용자가 직접 부탁할 때만)
+- (다른 폴더 일) 림월드 창작마당 TOP 수집기 `카페 모드 추천/rimworld_top10.py`: 스크립트를 돌린 뒤 `<날짜>/원문설명.txt`를 읽고 `<날짜>/top20.txt`를 모드마다 **진짜 한국어 한 줄 요약**으로 다시 씀 (모드명 / 설명 / url 형식, 모드 이름은 영어 그대로, 림월드 용어는 '정착민'처럼 커뮤니티 말). 첫 문장 뽑기·기계 번역은 사용자가 "완전히 엉망"이라 함. 요약은 카페 추천 글에 들어감
 
 ## 테스트 서버 (이 컴퓨터 안에서만) — 2026-11-21
 - **게임 업데이트 순서 (사용자 결정)**: 고친 것을 먼저 이 컴퓨터의 테스트 서버에서 확인 → 사용자가 직접 해 보고 "올려"라고 하면 그때 진짜 서버·사이트에 배포
@@ -930,7 +941,7 @@
 - **자동 생활은 텃밭이 절대 먼저** (#8, 낚시만·카페 알바만 모드 빼고): 나무·바위·물가로 걷거나 캐는 중에도 0.5초마다 `auFarm`을 보고 할 일이 있으면 그 일을 끊고 텃밭으로 (`autoPace` 맨 앞). 같은 칸이 30초 넘게 안 바뀌면(서버 거절 등) 그때만 1분 쉼(`AU.farmOff`). 작물 가방이 꽉 차도 빈 밭은 심음 (수확만 쉼)
 - **자동 생활 세부 선택** (🧺 버튼 → `autoPick` 창): 전체 · 낚시만(낚을 때마다 5초 더 쉼 `AU_FISH_EXTRA`) · 벌목 우선 · 채굴 우선 · 농사 우선(25초 안에 다 자라는 칸이 있으면 밭 옆에서 기다림) · 카페 알바만(`auCafe`). `AU.kind`, 순서 `AU_SEQS`, 이 기기에 기억 localStorage `cbt-automode` (켜짐 `cbt-auto`와 같이 새로 고침·업데이트 뒤에도 그대로)
 - **소원 분수 개편**: 100골드 · 꽝 50% (`WISH_TABLE`, #9에서 30 → 50, 나머지는 같은 비율로 줄임. 분수 창의 확률은 높은 순서로 정렬). 골드·경험치는 내 레벨 사냥 5분어치(`wishGold`, `wishExp`), 버프 60분(골드·경험치 +30%, 공격 +20%, 🎣 물고기의 노래), 특대 음료 5개, 🌈 무지개(골드 30분어치 + 축복 90분), **💰 잭팟 0.3% = 분수에 모인 돈 × 1.5** (`WISH.jpMul`)
-  - D1 `fountain`(pool) · `fountain_win`(최근 10명) — `migrations/0020_fountain.sql`. 잭팟까지 걸린 시간(#10, `0021_fountain_wait.sql`): `fountain.since` = 돈이 모이기 시작한 때, 잭팟 때 `prev = since, since = 지금`으로 한 번에 바꿈 → `fountain_win.wait`(ms) · `n`(몇 번째 소원). 화면 `jpWait`
+  - D1 `fountain`(pool) · `fountain_win`(최근 5명, 2026-11-23 10 → 5) — `migrations/0020_fountain.sql`. 잭팟까지 걸린 시간(#10, `0021_fountain_wait.sql`): `fountain.since` = 돈이 모이기 시작한 때, 잭팟 때 `prev = since, since = 지금`으로 한 번에 바꿈 → `fountain_win.wait`(ms) · `n`(몇 번째 소원). 화면 `jpWait`
   - **보안 (#10)**: 요청 몸통에서 `_`로 시작하는 값은 route가 지움 (예전엔 `_o: {k:'jackpot'}`을 보내면 잭팟을 고를 수 있었음). 서버 안에서만 쓰는 값은 꼭 `_` 이름으로 서버 `jackpot()`이 `UPDATE … SET last = pool, pool = 0 RETURNING last`로 한 번에 비움, 던진 100골드는 저장 뒤(`after`) pool에 더함. `GET /api/fountain` (15초 기억). play()가 다시 시도해도 같은 결과가 나오게 `b._o`, `b._jp`에 기억
 - **보스**: 미리 싸워 보기를 늘 풀 컨디션(체력 가득·스킬 쿨타임 0)으로 (hunt.js). 현황판 '💀 강한 보스도 싸우기' 체크 = `life.bossF` (`/api/hunt/bossf`, 기본 꺼짐) → 켜면 질 것 같아도 싸우고 지면 쓰러짐(`out.bossDied`)
 - **몬스터 뱃지**: 일반 몬스터 100마리 · 보스 10번 (`MON_BADGE`, 그룹 몬스터·보스). hunt.js `reward`가 `cnt.mk_종류`를 셈 (2026-11-21부터 센 수). 그림은 `mon-종류`
@@ -1028,6 +1039,7 @@
 - **모션 그림 (첫 적용)**: 공격 · 쓰러짐 두 장면만 (평소·걷기는 기본 그림)
   - 해골 병사: `내 디자인/해골 병사, 해골 궁수, 해골 거인 모션.png` → lich-art.py 3-2 → `lk-sk<번호>-atk/dead.webp`. game.html `LKM`(발 x 비율 · 바라보는 쪽), 공격하면 `o.pose` 0.4초, 쓰러지면 `LK_DIE` 1.5초 동안 쓰러진 그림
   - 사냥터 몬스터: `내 디자인/<이름들> 모션.png`(위 줄 공격 · 아래 줄 쓰러짐) → `scripts/img-export/mon-motion.py` → `mon-<종류>-atk/dead.webp`. 모션 판은 기본 판보다 크게 그려져 있어서 `SETS`의 R(얼굴 크기 비교)로 나눠 기본 그림과 같은 배율로 저장. 출력되는 발 비율을 game.html `MON_MO`에 적기
+  - 모션 그림이 있는 몬스터는 맞거나 죽을 때 하얀 덮개를 옅게 (`monSprite`의 `wa` .42, 다른 몬스터 .92 — 2026-11-23 사용자)
   - `drawMon`: 공격(`m.pose` 0.4초, 기믹 예고·실행 중)이면 atk, 죽으면 dead를 0.9초 보여 준 뒤 0.4초에 사라짐. 지금은 화산 지대 4종 + 설원 지대 4종 (새 판을 받으면 SETS에 한 줄 + MON_MO)
   - 설원 모션 판은 기본 판보다 작게(약 0.7배) 그려져 있었음 → R 값은 노란 눈 사이 거리로 잼. 발 자리는 눈 가운데가 기본 그림과 같은 곳이 되게 (공격 이펙트 때문에 아래쪽으로 재면 어긋남). `python mon-motion.py swolf`처럼 인자로 판 하나만 다시 만들 수 있음
 
@@ -1051,7 +1063,7 @@
 ### 개발자 버튼 · 업데이트 알림 · 복사 — 2026-11-22
 - **개발자 버튼은 테스트 계정, 또는 테스트 서버(이 컴퓨터)에서는 관리자 누구나** (김치복도): 화면 `DEVB()` = 닉네임 '테스트' 또는 `TEST_SRV`(API가 진짜 서버가 아님), 서버 admin()의 `isDev` = 닉네임 '테스트' 또는 요청 주소가 localhost/127.0.0.1 (wrangler dev). 사냥터 ⚡ 바로 소환 · 레이드 ⚡ 바로 시작 · 🛑 강제 종료 · 🧪 치트 탭 · 황금 던전 🧪 티켓 초기화(치트 k `gdg` = 10장)
   - 주의: `DEV`라는 이름은 이미 기기 번호(cbt-dev)로 쓰고 있음
-- **업데이트 알림 창** `showUpdPop`: 로그인 뒤 `UPDATES[0].n` > localStorage `cbt-upd`이면 요약(업데이트에 `h: [[큰 소식, 한 줄 설명]…]`이 있으면 그것, 없으면 분류마다 첫 줄 + 외 N개. 큰 업데이트는 h를 직접 적기) · '다시 보지 않기' 체크(체크하면 그 번호 저장, 안 하면 다음 접속 때 또) · 전체 내용 보기(마을회관 업데이트 탭) · 확인(그다음 시작 안내)
+- **업데이트 알림 창** `showUpdPop` (2026-11-23 사용자: 짧게 · 이모지 없이 → 최신 업데이트의 큰 소식 h 제목만(없으면 분류 이름), 6줄 + '외 N개', 이모지는 `noEmo`로 지움. 못 본 업데이트가 더 있으면 개수만): 로그인 뒤 `UPDATES[0].n` > localStorage `cbt-upd`이면 요약(업데이트에 `h: [[큰 소식, 한 줄 설명]…]`이 있으면 그것, 없으면 분류마다 첫 줄 + 외 N개. 큰 업데이트는 h를 직접 적기) · '다시 보지 않기' 체크(체크하면 그 번호 저장, 안 하면 다음 접속 때 또) · 전체 내용 보기(마을회관 업데이트 탭) · 확인(그다음 시작 안내)
 - 마을회관 → 업데이트 탭의 업데이트마다 **📋 복사** (`updCopy`): `[치복 타운 업데이트 #N] 제목 (날짜)` + `■ 분류` + `- 줄` 글로 클립보드에 (공지용)
 - **채팅 레벨**: 채팅 이름 왼쪽에 `[Lv.N]` (`.chlv`). town.js say 메시지에 `lv: a.look?.lv` (최근 채팅 다시 보내기에도 같이 들어감), 화면 `addChat`의 `m.lv`
 - **테스트 서버 자동 재시작**: `test-server.ps1`의 게임 서버 창이 wrangler가 꺼지면 남은 workerd를 끄고 3초 뒤 다시 켬 (코드를 고칠 때 wrangler dev가 다시 불러오다 가끔 죽음)
@@ -1065,8 +1077,45 @@
 ### 마을 금고 · 가방 티켓 — 2026-11-23 (#35)
 - **🏦 마을 금고**: 골드를 쓰는 **모든 곳**(#36, 사용자 요청)의 × `HALL_FUND.rate`(1%, game-rules.js): `spend()`가 자동으로 `fundAdd`, `spend` 없이 `c.gold -=` 하는 곳(알바 고용·집 짓기·집 단계)도 `fundAdd`. 빼는 것: 공동 건설 기부(이미 마을로 감) · 쓰러져 잃은 골드 · 치트. 스킬 뽑기 반환은 `fundAdd(c, -back)`. 새로 골드를 쓰는 기능은 `spend`를 쓰면 저절로 들어감 → `c._fund` → play()가 저장 뒤 `UPDATE village SET fund = fund + ?` (테스트 · zz 계정은 안 셈). 플레이어 비용은 그대로 (사라지는 골드의 일부를 따로 세는 것). D1 `village.fund` REAL (`migrations/0025_hall_fund.sql`). `world()`의 `fund` → `/api/news`의 village → 화면 `villageView` 맨 위 `.vfund` (마을회관 → 공동 건설 탭). **쓸 곳은 아직 없음** (사용자가 나중에 정함). 다른 비용도 모으려면 그 기능에서 `fundAdd`만 부르면 됨
 - **분수 값 = 레벨 × 100** (큰 소원 × 1,000): `wishCost(lv, big)` (game-rules.js, `WISH.cost`·`WISH.big`은 이제 레벨당 값). 서버 `/api/wish`·화면 분수 창·전광판 글이 같이 씀. 잭팟 최소 금액(index.js `jackpot`)은 예전처럼 `WISH.cost × jpMul`
-- **🥇 랭킹 1위 딱지**: 서버 `tops(env)`가 2분에 한 번 4종 1위 id를 구함 (테스트·zz 빼고): `lv` 레벨(Lv.10부터) · `fish` 낚시 많이(`fishing.count`) · `farm` 농사 많이(`farming.count`) · `hunt` 사냥(`life.cnt.kills`) → play() 응답마다 `tops` → 화면 `api()`가 `TOPS`. 딱지 표 `TOP_TAGS` (1위 빨강 · 낚시왕 파랑 · 농사왕 초록 · 사냥왕 주황), `topTagsOf(id)`. 이름표 `nameTagAt`의 Lv 왼쪽, 채팅 `addChat`의 `uid` → 맨 앞 `.toptag` (치지직 꼬리표보다 앞). 여러 개면 지금은 나란히 다 붙음 (사용자가 나중에 정하기로). 딱지가 하나라도 있으면 채팅의 치지직 꼬리표는 안 보임 (#36)
+- **🥇 랭킹 1위 딱지**: 서버 `tops(env)`가 2분에 한 번 4종 1위 id를 구함 (테스트·zz 빼고): `lv` 레벨(Lv.10부터) · `fish` 낚시 많이(`fishing.count`) · `farm` 농사 많이(`farming.count`) · `hunt` 사냥(`life.cnt.kills`) → play() 응답마다 `tops` → 화면 `api()`가 `TOPS`. 딱지 표 `TOP_TAGS` (1위 빨강 · 낚시왕 파랑 · 농사왕 초록 · 사냥왕 주황), `topTagsOf(id)`. 이름표 `nameTagAt`의 칭호 오른쪽(칭호와 한 덩어리로 가운데, 칭호 없으면 왕관만 그 줄 가운데 — 2026-11-23 사용자), 채팅 `addChat`의 `uid` → 맨 앞 `.toptag` (치지직 꼬리표보다 앞). 여러 개면 지금은 나란히 다 붙음 (사용자가 나중에 정하기로). 딱지가 하나라도 있으면 채팅의 치지직 꼬리표는 안 보임 (#36)
 - 캐릭터창 → 가방 지갑(`renderWallet`)에 황금 던전 티켓 칸 (`gdLeft()`, 그림 `.wtk`)
+
+### 레드 드래곤 레이드 개편 — 2026-11-23 (#37)
+- 패턴(game-rules.js `raidPattern`의 레드 드래곤 부분): 공격 사이 2.2~3.6초(예전 3.2~5.2), 예고 1.1~1.4초, 연속기 `sweep2`(불길 좌우) · `tail2`(꼬리 두 번) · `roarRain`(포효 → 운석). 실제 패턴 종류는 breath · meteor · tail · roar · dive 그대로라 서버(raid.js 조준)는 안 바꿈
+- 🌋 **급강하 `dive`** (`RDIVE = {warn 3.6, back 2.8, y 12.5, hit .5}`): 약 22~28초에 처음, 그 뒤 38~48초마다. 앞뒤로는 다른 공격 없음(`busy`). 충격파 = 최대 체력 50%, 피할 수 없음(보호막·회피·광폭화 무시), 체력 1은 남김
+  - 화면 `rdPos(e)` = 드래곤 자리 {x, y 땅, z 높이, sq 웅크림, fl 날갯짓}: 웅크림 → 날아오름 → 하늘(그림자만 가운데로) → 떨어짐 → 충격파(`shock` fx) → 다시 날아 제자리. 하늘에 있으면 자동 공격·스킬 안 함, 땅에 내려오면 그 자리를 때림(`DA`). 예고 그림 `diveWarn`
+- 동작 `rdMotion` → `drawDragon(…, m)`: 날갯짓 세기·속도(fl), 웅크림(sq), 몸 기울기(rot), 머리 앞뒤(hy). 불 뿜기 전 고개 젖힘 → 뿜을 때 내밂, 꼬리 휩쓸기 때 비틀기(`RD.tailAt`), 운석·포효 때 고개 들고 퍼덕임, 평소 숨쉬기·흔들림
+
+### 벌목왕 · 벌목/채굴 랭킹판 · 왕 딱지 하나 · 전직의 숲 — 2026-11-23 (#37)
+- **벌목왕 세트** (id `lumberking`, `fk: 1`, 경험치 효과 없음): 사용자 그림 한 판 `내 디자인/스킨_벌목왕.png` → `scripts/img-export/lumber-skin.py`(부위별로 잘라 사이버 전사 틀 자리에 맞춤, 도끼는 27° 세우고 좌우 뒤집음, 모자·눈은 ×1.3) → `*_guide_벌목왕.png` → town-art.py `tpl_set('벌목왕', 'wk')` → `wk-*.webp`, game.html `WKS` · `TSK.lumberking`. 세트 이펙트 `이펙트_벌목왕.png` → `fx-lumberking`, `RAID_FX.lumberking`
+  - `KINGS.wood` (손으로 벤 목재 `cnt.wood` 100개마다, 순서대로), 서버 `/api/wood/king`, 벌목소 창 탭 🪓 벌목왕 (`LS_TABS`), 받을 게 있으면 벌목소 위 ❗. `SKIN_THEMES`·`AURA_SETS`에도
+  - **주의**: town-art.py를 통째로 돌리면 meta.json을 새로 써서 다른 스크립트(lich-art·armor-art 등)가 넣은 값이 사라짐 → 돌린 뒤 `git show HEAD:assets/img/town/meta.json`과 합칠 것. 세트 하나만 다시 만들 땐 tpl_set만 따로 실행
+- **벌목 랭킹판** `woodrank` (28,13) · **채굴 랭킹판** `minerank` (67,13): game-map.js **22번**. 그림 `내 디자인/벌목 랭킹, 채굴 랭킹.png`(한 장에 둘) → town-art.py가 가운데로 나눠 `b-woodrank`·`b-minerank`. 서버 `/api/rank?k=wood|stone` (`cnt.wood`·`cnt.stone` = `/api/gather`만 셈). 화면 `gatherRankSheet`, 벌목소·채석장 창 아래 '🏆 랭킹판' 버튼
+- **왕 딱지** (#35의 랭킹 1위 딱지): 기부왕 `give`(village_give.score) · 강화왕 `enh`(ENH_SUM) · 수입왕 `earn`(life.earn) 추가 (`TOP_KEYS`, `TOP_TAGS`). **하나만 보임**: 고른 것 `life.toptag` (`/api/toptag {k}`), 서버 `tops()`가 딱지 가진 사람들의 고른 값을 `pick`으로 같이 줌 → 화면 `topTagOf(id)` (고른 것이 없거나 이제 아니면 첫 번째). 화면 이름은 **👑 왕관** (2026-11-23 사용자: '딱지'라는 말은 안 씀). 캐릭터창 칭호 오른쪽 `#meTop`(2026-11-23 사용자: 칭호와 같이 가운데, 다른 왕관 수 +N은 안 보임)을 누르면 왕관 창 `crownSheet` (7개 모두: 가진 것은 '쓰기', 쓰는 중 ✅, 못 가진 것은 🔒 + 얻는 법 `CROWN_HOW`)
+- **전직의 숲** (`assets/js/game-jobc.js`, 28×22칸): 타운 벌목소 위쪽 길 끝 (29.9, 0) 근처로 올라가면 들어감 (`JOBC_TOP`, update에서 확인 → `enterJobc`). `me.room` = **-2** (`JOBCR`, town.js도 -2 허용). 둘레 2칸은 모두 막고 나무로 빽빽이, 남쪽 가운데 입구(`CGATE_X`)만 열림 → `CEXIT_Y`보다 내려가면 타운 길 끝으로
+  - 가운데 **전직 센터** `JOBC` (10×4, `soon: 1` → 준비 중 창 + 공사중 표지판). 그림 `내 디자인/건물_전직 센터.png` → `b-jobc`. 화면 `renderJobc`, `jcPaint`(바닥은 처음 들어갈 때 `MAP_C`로), `jcBldAtW`
+  - 위치 저장은 room이 있으면 안 함 → 새로 고침하면 타운(마지막 저장 자리)
+  - 들어갈 때 숲 전체가 들어오는 배율(`min(W/숲 너비, H/숲 높이)`, 최소 .7)로 축소 (`S.jcZoom`에 마을 확대를 기억 → 나오면 `setZoom`으로 되돌림). 숲 안에서도 마을처럼 확대·축소 자유 (예전엔 화면을 꽉 채우는 배율 아래로 못 내렸음). 전직 센터 12×4칸 (6,8)~, 그림 배율 `BSC.jobc` 1.3
+- **🎖️ 전직관 NPC 3명** (2026-11-23, 테스트 서버 확인 중): 전직 센터 앞 돌 마당에 ⚔️ 전사 전직관 헤럴드 · 🏹 궁수 전직관 델빈 · 🔮 마법사 전직관 멀린 (game.html `JCN`, 서 있기만 함. 2026-11-23 사용자: 모자 1.2배 · 헤럴드 어두운 피부·검은 숏컷 · 델빈 금발 가르마 · 멀린 하얀 피부·은빛 긴 단발, 모자를 써도 헤어 보임). 8칸 안이면 한 번에 한 명씩 돌아가며 전직 권유 (`JCQ`, `jcTick`, 대사 `JC_LINES` + 내 직업이 같으면 `JC_MINE` / 다르면 `JC_OTHER`), 이름표 `jcTag`
+  - 누르기·스페이스바 → 전직 창 `jcSheet` (bsOpen 틀, id `jc_<직업>`, 색 `BC.jc_*`): 위 카드 = NPC 그림(`.jc-pic`, drawChar) + 말풍선, 탭 📜 안내 · 🎯 조건 · ✨ 전직, 아래 '✨ 전직하기'(꺼짐). **사용자가 내용 구상 중이라 탭 내용은 빈 칸(준비 중)** — 정해지면 jcSheet의 탭별 body만 채우기
+  - 전용 스킨(NPC만, 플레이어는 못 얻음 — HATS·SUITS·WSKINS에 없음): `jcw` 전사 영웅 · `jca` 궁수 영웅 · `jcm` 마법사 영웅. 원본 `내 디자인/스킨_<전사|궁수|마법사> 영웅.png` (모자·옷·눈·무기 1개) → `PYTHONUTF8=1 python scripts/img-export/hero-skin.py` (판 자르기 + town-art.py의 tpl_set만 꺼내 돌려 meta.json의 jw·ja·jm만 고침) → `jw-/ja-/jm-*.webp`, game.html `JWS/JAS/JMS` · `TSK` · `SUIT_IMG` · suitParts case
+- **벌목소 이사** (game-map.js **23번**): (22,11) → (17,11), 예전 자리는 숲 땅. 북쪽 숲길을 지우고 `road(..., 34)` 하나로 맵 위 끝 (30, -1)까지 다시 그림 + 벌목소 문 길 `road(..., 35)`. 전직의 숲 입구 `JOBC_TOP` x 29.7. 벌목 랭킹판도 벌목소 바로 오른쪽 (22,13)으로 같이 옮김
+- **드래곤 떨림**: `drawDragon`의 날갯짓 박자를 `sin(t × 속도)` 대신 장면마다 쌓음 (`drawDragon.ph`). 속도(`m.fl`)가 바뀔 때 박자가 튀어서 급강하 뒤 내려앉을 때 떨렸음. 박자 계산에 속도를 곱하지 말 것
+- 분수 '나올 수 있는 것': 처음엔 이름만, 제목을 누르면 펼침 (`S.wodOpen`, data-x `wod`) → 한 줄에 하나 (`.wodds`: 이름·설명 | 막대 | 확률). 분수 창의 '지금 받고 있는 버프' 칸은 없앰 (사용자 요청). 위쪽 📘 축복 칩도 설명 창 (`buffPopShow(sec, bless)`)
+
+### 소원 분수 개편 — 2026-11-23 (#37, 사용자 결정)
+- 꽝 없음. 빌 때마다 📘 **분수의 축복** = 경험치 +20% 3분 (`WISH_BLESS`, 저장 `life.wbl` = 끝나는 시각, 버프 칸과 따로 → `buffFx`가 더함, 화면 위 칩 `#blessChip`) + 결과 하나
+- 표 game-rules.js `WISH_K` = [id, 아이콘, 이름, Lv.1 확률, Lv.100 확률]: 음료 50→30 · 공격력 버프 10→18 · 골드 버프 10→18 · 경험치 버프 10→18 · 빙고 코인 5 · 황금 던전 티켓 3→5 · 황금기 2→5 · 잭팟 10→1. 그 사이 레벨은 고르게 (`wishOdds(lv, pick)`, 100레벨부터 100 값). 개수 `WISH_N` (음료 10~100 · 빙고 코인 10~30 · 티켓 1~3)
+- 버프 30분 (`WISH_BUFF_MIN`), 세기 `wishBuff(k, lv)`: 공격력 +20% · 골드/경험치 +50%(Lv.1) → +30%(Lv.100) · 황금기 = 공격력 +20→30% · 골드·경험치 +50% · 필살기 확률 +5%p. **골드 버프 = goldP + fishP + farmP** (사냥 골드 · 물고기 값 · 작물 값). 황금 던전 골드는 원래 goldB를 안 써서 자동으로 빠짐. 버프는 받을 때의 `fx`·`d`를 `life.buff`에 같이 저장 (예전 버프는 `BUFFS[k].fx`)
+- 💎 큰 소원(값 10배): 노릴 효과(`WISH_PICK`, 음료·잭팟 빼고 6개) 하나를 골라 그 확률 2배, 늘어난 만큼 음료에서 뺌. 화면은 분수 창 '큰 소원으로 노릴 것' 버튼 (이 기기 localStorage `cbt-wpick`, 기본 황금기), 서버 `/api/wish {big: 1, pick}`
+- 음료는 무작위 종류(꽉 찼으면 자리 있는 종류) 999까지, 티켓은 `HUNT_TIX.max`(99)까지. 결과 `rollWish(lv, pick)` = {k, n, t}를 `b._o`에 기억 (다시 시도해도 같게). 예전 `WISH_TABLE`·`wishTable`은 안 씀
+- 잭팟 당첨자 기록·표시는 최근 5명 (`fountain_win`)
+
+### 가챠 확률 공개 · 분수 버프 설명 — 2026-11-23 (#37)
+- 가챠센터 안내판 확률 탭(`SIGN_INFO.gacha.odds`): 등급 표(확률·수치 배율 `GRADES.m`·옵션 개수 `OPT_N`·옵션 세기 `OPT_G`) + 무기/방어구 옵션 표 (`optRange(key, st, g)` = rollOpts와 같은 계산, game-rules.js). 옵션·등급 숫자를 바꾸면 표도 저절로 바뀜
+- 뽑기 결과(`showPulls`) 정렬: 교체할 만한 것(착용 선택 또는 `pullBetter`) 먼저, 그 안팎으로 공격력(무기)·방어력(방어구) 높은 순 → `itemPower` 순. 카드의 `data-x="card:i"`는 가방 원래 번호 그대로
+- 안내판도 마우스 올림 표시: `hoverAt`에 `signAtW` (나무보다 앞), `drawSign`이 `hvTick`·`glowSp` (나무와 같은 크기 `HV_UP.node`), 누르면 `S.pick`로 테두리
+- 분수 버프 칩 `#buffChip` 설명 `.bufpop` (`buffPopShow(sec)`, `buffPopHide`, `BFP`): PC(hover·pointer fine)는 마우스를 올리면, 휴대폰은 누르면 5초, 빈 곳을 누르면 닫힘. 남은 시간은 1초마다 갱신
 
 ### 레이드 제한 시간 · 화면 보호기 카페 알바 — 2026-11-22
 - 레이드 제한 시간 **5분** (`RAID.max` 300초, 예전 2분 30초 · 늘 처치). 시간이 다 되면 raid.js가 `R.fail = 1` → 알림·`/result`의 `fail` → `/api/raid/claim`이 보상 없이 `raidGot`만 적음 → 화면 '💀 레이드 실패' 창. 체력 바 글자에 남은 시간 '⏱ m:ss'. 끝 알림을 못 받았으면 5분 + 15초에 화면이 직접 물어봄 (끝없이 남지 않게)
