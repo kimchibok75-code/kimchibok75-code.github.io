@@ -121,7 +121,7 @@ async function route(req, env, url) {
   if (m === 'GET' && p === '/api/suggest') return suggestList(env, s.user);
   if (m === 'POST' && p === '/api/suggest') return suggestWrite(req, env, s.user);
   if (m === 'POST' && p === '/api/suggest/del') return suggestDel(req, env, s.user);
-  if (m === 'GET' && p === '/api/tips') return tipsList(env, s.user, url.searchParams.get('cls'));   // 2026-11-22 공략 게시판
+  if (m === 'GET' && p === '/api/tips') return tipsList(env, s.user);   // 2026-11-22 공략 게시판
   if (m === 'GET' && p === '/api/tips/read') return tipsRead(env, s.user, Number(url.searchParams.get('id')));
   if (m === 'POST' && p === '/api/tips') return tipsWrite(req, env, s.user);
   if (m === 'POST' && p === '/api/tips/edit') return tipsEdit(req, env, s.user);
@@ -1394,27 +1394,25 @@ async function suggestDel(req, env, user) {
   return suggestList(env, user);
 }
 // ───── 공략 게시판 (2026-11-22): 직업별 탭(전사·궁수·법사). 하루 3건(한국 날짜), 제목 40자 · 본문 2000자. 고치기는 내 글만, 지우기는 내 글 + 관리자 ─────
-const TIP = { cls: ['sword', 'bow', 'staff'], title: 40, body: 2000, min: 10, perPage: 100, day: 3 };   // 2026-11-22 하루 1 → 3건
+const TIP = { title: 40, body: 2000, min: 10, perPage: 100, day: 3 };   // 2026-11-22 하루 1 → 3건
 const kDay = t => Math.floor((t + 9 * 3600e3) / DAY);   // 한국 날짜 번호
-function tipClean(b) {
-  if (!TIP.cls.includes(b.cls)) fail(400, '올릴 직업을 골라 주세요');
+function tipClean(b) {   // 2026-11-23 사용자: 공략 게시판 통합 → 새 글·고친 글은 cls 'all' (예전 직업별 글도 한 목록에 같이 보임)
   const title = String(b.title || '').replace(/\s+/g, ' ').trim(), body = String(b.body || '').replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').trim();
   if ([...title].length < 2) fail(400, '제목을 2글자 이상 써 주세요');
   if ([...title].length > TIP.title) fail(400, `제목은 ${TIP.title}글자까지예요`);
   if ([...body].length < TIP.min) fail(400, `본문을 ${TIP.min}글자 이상 써 주세요`);
   if ([...body].length > TIP.body) fail(400, `본문은 ${TIP.body}글자까지예요`);
   const r1 = scanBad(title), r2 = scanBad(body); if (r1.hard || r2.hard) fail(400, '쓸 수 없는 말이 들어 있어요');
-  return { cls: b.cls, title: r1.text, body: r2.text };
+  return { cls: 'all', title: r1.text, body: r2.text };
 }
 async function tipsCanWrite(env, user) {
   const d0 = kDay(now()) * DAY - 9 * 3600e3;   // 오늘(한국 날짜) 0시. 지운 글도 셈
   const r = await env.DB.prepare('SELECT COUNT(*) n FROM tips WHERE user_id = ? AND at >= ?').bind(user.id, d0).first();
   return (r?.n || 0) < TIP.day;
 }
-async function tipsList(env, user, cls) {
-  if (!TIP.cls.includes(cls)) fail(400, '없는 탭이에요');
-  const rows = (await env.DB.prepare(`SELECT t.id, t.user_id AS uid, u.nick, t.title, t.at, t.edit_at, length(t.body) AS len FROM tips t JOIN users u ON u.id = t.user_id
-    WHERE t.cls = ? AND t.del = 0 AND u.banned = 0 ORDER BY t.at DESC LIMIT ?`).bind(cls, TIP.perPage).all()).results;
+async function tipsList(env, user) {   // 2026-11-23 통합: 직업 상관없이 한 목록 (예전 글은 cls가 직업이라 화면이 작은 꼬리표로 보여 줌)
+  const rows = (await env.DB.prepare(`SELECT t.id, t.user_id AS uid, u.nick, t.cls, t.title, t.at, t.edit_at, length(t.body) AS len FROM tips t JOIN users u ON u.id = t.user_id
+    WHERE t.del = 0 AND u.banned = 0 ORDER BY t.at DESC LIMIT ?`).bind(TIP.perPage).all()).results;
   return json({ list: rows.map(r => ({ ...r, mine: r.uid === user.id })), can: await tipsCanWrite(env, user), admin: !!user.is_admin, max: TIP.body, tmax: TIP.title });
 }
 async function tipsRead(env, user, id) {
