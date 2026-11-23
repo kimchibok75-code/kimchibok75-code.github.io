@@ -98,7 +98,9 @@
 
 ## 테스트 서버 (이 컴퓨터 안에서만) — 2026-11-21
 - **게임 업데이트 순서 (사용자 결정)**: 고친 것을 먼저 이 컴퓨터의 테스트 서버에서 확인 → 사용자가 직접 해 보고 "올려"라고 하면 그때 진짜 서버·사이트에 배포
-- 켜기: 프로젝트 폴더의 **`테스트 서버 켜기.bat`** 더블클릭 → `scripts/test-server.ps1`이 화면 서버(5173)·게임 서버(wrangler dev --local, 8787)를 최소화 창 2개로 켜고, 크롬 앱 창(따로 프로필 `%LOCALAPPDATA%\ChibokTownTest`)으로 `game.html?api=http://localhost:8787`을 엶. 끄기 = "테스트 - …" 창 2개 닫기
+- 켜기: 프로젝트 폴더의 **`테스트 서버 켜기.bat`** 더블클릭 → `scripts/test-server.ps1`이 화면 서버(5173)·게임 서버(wrangler dev --local, 8787)를 **창 없이(숨김)** 켜고(2026-11-23 사용자: 창이 거슬림), 크롬 앱 창(따로 프로필 `%LOCALAPPDATA%\ChibokTownTest`)으로 `game.html?api=http://localhost:8787`을 엶. 서버 글은 `%TEMP%\chibok-test-web.log` · `chibok-test-game.log`
+  - 끄기 = **`테스트 서버 끄기.bat`** (`scripts/test-stop.ps1`: "테스트 - 화면/게임 서버" powershell + serve.mjs·wrangler node + workerd만 끔)
+  - Claude가 켤 때는 터미널 탭(run_in_terminal)으로 (Claude 도구 안에서 켜면 도구가 끝날 때 같이 꺼짐). ps1은 UTF-8 BOM으로 저장 (PowerShell 5.1이 한글을 읽게)
 - 데이터: 이 컴퓨터의 로컬 D1. **`테스트 데이터 다시 복사.bat`**(`game-worker/scripts/copy-to-local.mjs`)이 진짜 서버에서 김치복·테스트 계정(계정·캐릭터·집·낚시·농사·기부) + 공동 건설·분수·모드 순서만 읽어 와서 로컬을 비우고 넣음 (진짜 서버는 읽기만). 테스트 서버가 꺼져 있어야 함
 - 화면 표시: 진짜 서버가 아니면 game.html이 위 가운데 빨간 띠 '🧪 테스트 서버' + 탭 이름 앞 [테스트] (`#testBadge`)
 - 생방송 알림·치지직은 테스트에서 안 됨. 로컬 D1에 새 migration도 적용할 것 (`d1 migrations apply kimchibok-game --local`)
@@ -1102,15 +1104,16 @@
 - **벌목소 이사** (game-map.js **23번**): (22,11) → (17,11), 예전 자리는 숲 땅. 북쪽 숲길을 지우고 `road(..., 34)` 하나로 맵 위 끝 (30, -1)까지 다시 그림 + 벌목소 문 길 `road(..., 35)`. 전직의 숲 입구 `JOBC_TOP` x 29.7. 벌목 랭킹판도 벌목소 바로 오른쪽 (22,13)으로 같이 옮김
 - **드래곤 떨림**: `drawDragon`의 날갯짓 박자를 `sin(t × 속도)` 대신 장면마다 쌓음 (`drawDragon.ph`). 속도(`m.fl`)가 바뀔 때 박자가 튀어서 급강하 뒤 내려앉을 때 떨렸음. 박자 계산에 속도를 곱하지 말 것
 - **오른쪽 📖 가이드 버튼 없앰** (2026-11-23 #39, 사용자): `#guideBtn`·휴대폰 메뉴 줄 모두. 가이드 책(`openGuideBook`)은 시작 안내 창 '📖 가이드' · 초보자 가이드 게시판에서
+- **휴대폰 사냥 중 위쪽 칩 한 줄** (2026-11-23, 사용자): `body.hunting .hud`는 오른쪽 여백 0 · 줄바꿈 없음, 칩은 넘치면 …으로 줄어듦(돈 칩은 안 줄어듦). 초보자 칩은 휴대폰 사냥 중 `🌱 ×2 ~Lv50`으로 짧게 (syncBars)
 - **휴대폰 사냥 현황판 자리** (2026-11-23 #39): 760px 이하면 0.5초마다 `.hud` 칩 줄의 아래 끝을 재서 `#huntBox`의 top을 그 밑(최소 56px)으로 (`setHbMin` 바로 아래 블록). 버프·쿠폰 칩이 안 가려짐
-- **소원 결과 팝업** (2026-11-23 #39): `doWish` → `wishPop(아이콘, 글, 큰것)` 화면 가운데 3초(`#wishPop`, 누르면 바로 닫힘, 잭팟·황금기는 금색 테두리)
+- **소원 결과 팝업** (2026-11-23 #39): `doWish` → `wishPop(아이콘, 글, 큰것)` 화면 가운데 3초(`#wishPop`, 누르면 바로 닫힘, 잭팟·황금기는 금색 테두리). 휴대폰은 화면 너비 가득(양옆 16px)·위쪽 70px·글씨 작게, 등장 애니메이션 `wpInM` (left 50% + translate만 쓰면 너비가 절반으로 줄어 글자가 끊겼음 → `width: max-content`)
 - **마을 오른쪽 ⛲ 분수 버튼** (2026-11-23 #39): `.side`의 자동 버튼 다음 `#wishBtn`(`.wishbtn`, 휴대폰에도 보임, 사냥 중엔 .side가 숨음). 1초 setInterval이 `#wishBtn`·`#hbWish`의 `on`을 같이 정함
 - **사냥터 현황판 ⛲ 버튼** (2026-11-23 #38): `#hbWish` → `openWish()` (사냥 중에도 열림, 레이드·빙고·던전은 안 열림). 서버 `/api/wish`의 townOnly 뺌. 쿨타임 중엔 연하게(흐림·회색), 빌 수 있으면 선명한 금색 + 점(`.hbwish.on`, 현황판 시간 갱신 때). 사냥 중엔 분수 위 townFloat 안 띄움
 - 분수 '나올 수 있는 것': 처음엔 이름만, 제목을 누르면 펼침 (`S.wodOpen`, data-x `wod`) → 한 줄에 하나 (`.wodds`: 이름·설명 | 막대 | 확률). 분수 창의 '지금 받고 있는 버프' 칸은 없앰 (사용자 요청). 위쪽 📘 축복 칩도 설명 창 (`buffPopShow(sec, bless)`)
 
 ### 소원 분수 개편 — 2026-11-23 (#37, 사용자 결정)
 - 꽝 없음. 빌 때마다 📘 **분수의 축복** = 경험치 +20% 3분 (`WISH_BLESS`, 저장 `life.wbl` = 끝나는 시각, 버프 칸과 따로 → `buffFx`가 더함, 화면 위 칩 `#blessChip`) + 결과 하나
-- 표 game-rules.js `WISH_K` = [id, 아이콘, 이름, Lv.1 확률, Lv.100 확률]: 음료 50→30 · 공격력 버프 10→18 · 골드 버프 10→18 · 경험치 버프 10→18 · 빙고 코인 5 · 황금 던전 티켓 3→5 · 황금기 2→5 · 잭팟 10→1. 그 사이 레벨은 고르게 (`wishOdds(lv, pick)`, 100레벨부터 100 값). 개수 `WISH_N` (음료 10~100 · 빙고 코인 10~30 · 티켓 1~3)
+- 표 game-rules.js `WISH_K` = [id, 아이콘, 이름, Lv.1 확률, Lv.100 확률]: 음료 50→30 · 공격력 버프 10→18 · 골드 버프 10→18 · 경험치 버프 10→18 · 빙고 코인 5 · 황금 던전 티켓 3→5 · 황금기 2→5.7 · 잭팟 10→0.3 (2026-11-23 #40 사용자: Lv.100 잭팟 1 → 0.3, 줄어든 만큼 황금기). 그 사이 레벨은 고르게 (`wishOdds(lv, pick)`, 100레벨부터 100 값). 개수 `WISH_N` (음료 10~100 · 빙고 코인 10~30 · 티켓 1~3)
 - 버프 30분 (`WISH_BUFF_MIN`), 세기 `wishBuff(k, lv)`: 공격력 +20% · 골드/경험치 +50%(Lv.1) → +30%(Lv.100) · 황금기 = 공격력 +20→30% · 골드·경험치 +50% · 필살기 확률 +5%p. **골드 버프 = goldP + fishP + farmP** (사냥 골드 · 물고기 값 · 작물 값). 황금 던전 골드는 원래 goldB를 안 써서 자동으로 빠짐. 버프는 받을 때의 `fx`·`d`를 `life.buff`에 같이 저장 (예전 버프는 `BUFFS[k].fx`)
 - 💎 큰 소원(값 10배): 노릴 효과(`WISH_PICK`, 음료·잭팟 빼고 6개) 하나를 골라 그 확률 2배, 늘어난 만큼 음료에서 뺌. 화면은 분수 창 '큰 소원으로 노릴 것' 버튼 (이 기기 localStorage `cbt-wpick`, 기본 황금기), 서버 `/api/wish {big: 1, pick}`
 - 음료는 무작위 종류(꽉 찼으면 자리 있는 종류) 999까지, 티켓은 `HUNT_TIX.max`(99)까지. 결과 `rollWish(lv, pick)` = {k, n, t}를 `b._o`에 기억 (다시 시도해도 같게). 예전 `WISH_TABLE`·`wishTable`은 안 씀
@@ -1121,6 +1124,26 @@
 - 뽑기 결과(`showPulls`) 정렬: 교체할 만한 것(착용 선택 또는 `pullBetter`) 먼저, 그 안팎으로 공격력(무기)·방어력(방어구) 높은 순 → `itemPower` 순. 카드의 `data-x="card:i"`는 가방 원래 번호 그대로
 - 안내판도 마우스 올림 표시: `hoverAt`에 `signAtW` (나무보다 앞), `drawSign`이 `hvTick`·`glowSp` (나무와 같은 크기 `HV_UP.node`), 누르면 `S.pick`로 테두리
 - 분수 버프 칩 `#buffChip` 설명 `.bufpop` (`buffPopShow(sec)`, `buffPopHide`, `BFP`): PC(hover·pointer fine)는 마우스를 올리면, 휴대폰은 누르면 5초, 빈 곳을 누르면 닫힘. 남은 시간은 1초마다 갱신
+
+### 🪙 황금 던전 기간제 버프 미적용 — 2026-11-23 (#40, 사용자)
+- 던전 힘 = game-rules.js `gdgDerive(c)` = `derive(c, { fx: pureFx(c), nb: false })` + 버프 스킬(k buff·awake) 뺌. `pureFx` = 칭호 + 스킨 + 도감 + 장비 옵션만
+- 빠지는 것: 분수 버프·황금기·축복 · 쿠폰 · 마을 전체 효과(c.gfx: 사건·방송·공동 건설) · 초보자 · 전투 함성·매의 눈 같은 버프 스킬. 화면 `enterGd`와 서버 `/api/gdg/run`(피해 상한 dps)이 같은 값
+- 던전 안내 창: '⚠️ 기간제 버프는 적용되지 않아요' + i 설명, '던전 전투력 (지금 전투력)'
+
+### 🎖️ 전직 시스템 — 2026-11-23 (**지금 숨김: game-rules.js `JOB_OPEN = false`**, 원본 지시문 `Downloads/치복RPG_전직시스템_Claude_개발지시문.txt`)
+- 숨김 동안: 전직 스킬 꺼짐(jobSkills 빈 목록), 서버 `/api/job/*` 거절, 전직관 창은 '준비 중', 치트 버튼 숨김. 무기별 처치 수(`kw_`)와 예전 기록 옮기기(`jobFix`)는 계속 돌아감 → 열 때 이미 쌓여 있음
+- 열 때: `JOB_OPEN = true` + 업데이트 노트는 `plan/전직시스템-업데이트노트(나중에).txt`를 새 번호로 UPDATES 맨 위에
+- 규칙(game-rules.js `JOB_REQ, jobCost, JOBS, JOB_SK, JOB_AW, jobOf, jobKills, jobReady, jobSkN, jobSkills, jobFix`): 직업 6개 = 전사(sword) 버서커·팔라딘 / 궁수(bow) 레인저·와일드헌터 / 마법사(staff) 서머너·워록. 조건 Lv.100 + `life.cnt.kw_<cls>` 20,000. 비용 처음 0, 그 뒤 `레벨 × 200,000`
+  - 저장 `life.jc = { job, sk: { 직업id: 해금 수 0~3 }, n, at }` (D1 migration 없음). 기본 클래스는 예전처럼 무료로 바꿈 → 전직은 그 계열 클래스일 때만 켜짐
+  - 무기별 처치 `cnt.kw_<cls>`: hunt.js `reward`가 셈 (서버 정산, 한 마리 한 번). 예전 기록은 `jobFix`가 처음 한 번 `cnt.kills`를 지금 클래스로 옮김(`life.kwb`) — play() 맨 앞
+- 스킬은 `derive().skills`에 `jobSkills`를 붙여 기존 자동 시전·쿨타임·현황판 아이콘을 그대로 씀 (`s.job`, `p.any` = 거리 상관없이). id `j_aggro/j_storm/j_awake`는 직업 공통 → 직업을 바꿔도 쿨타임이 안 풀림
+  - 서버 hunt.js `fight`: aggro = 걷는 시간 × 0.5(`walk`) · storm = 총피해(치명타 기대값)를 지금 몬스터 + 사냥터 다른 몬스터(`st.mapN` = 8 + 향로 − 1)에 · awake = `st.aw` 공격력·공속·치명타
+  - 화면 game.html `jobCast`·`stormHit` (누적 반올림으로 타수가 달라도 합 같음), `HT.aw`·`HT.ag`, `rollHit`·`skHit`·공격 간격에 각성 반영. 레이드는 각성만(버프 칸), 황금 던전은 어그로 빼고 씀. `raidDps`에 각성 평균
+- 서버 `/api/job/pick {job}` (townOnly · gdgLock · 조건 다시 확인 · spend → 금고 1%도 들어감 · 계열 클래스로 바꿈), `/api/job/unlock` (레벨 되는 것 순서대로 모두). 치트 `jobk`(무기별 처치 20,000) · `jobreset`
+- 전직 창 `jcSheet` 탭 📜 직업 · 🎯 조건 · ✨ 전직 · 🔓 스킬 (`S.jcSel` 고른 직업, `S.jcBusy` 두 번 누름 막기, 해금 연출 `.jc-unl` 1초), 성공 연출 `jobSuccess` 3.2초(`#jobFx`, 흰 번쩍임 없음)
+- 연출 `assets/js/game-jobfx.js` (납작한 도형, lighter·shadowBlur 안 씀): `jfxAggro/jfxStormHit/jfxAwake/jfxAura`, `jfxDrawGround`(바닥) · `jfxDraw`(위). 화면 13칸 안 12마리까지만 그림
+  - **소환수 이미지 슬롯** `SUMMON_SLOTS` (wolf · boar · bear = 와일드헌터, fire · ice · bolt · earth = 서머너): `assets/img/summon/<이름>.webp` 넣으면 저절로 씀 (선택 `-atk/-in/-out`), 없으면 자리 표시 도형. w·ax·ay·flip·z·shadow는 슬롯마다 조절
+- 시험: `plan`이 아니라 스크래치 node 시험(비용 6개 · 99/100 · 19,999/20,000 · 6직업 수치 같음 · 무기별 처치 · 옮기기) 25개 통과. 사냥 시뮬(Lv.120, 9단계 신화, 화산 1시간): 전직 없음 131마리 → 버서커 183마리 (+40%)
 
 ### 레이드 제한 시간 · 화면 보호기 카페 알바 — 2026-11-22
 - 레이드 제한 시간 **5분** (`RAID.max` 300초, 예전 2분 30초 · 늘 처치). 시간이 다 되면 raid.js가 `R.fail = 1` → 알림·`/result`의 `fail` → `/api/raid/claim`이 보상 없이 `raidGot`만 적음 → 화면 '💀 레이드 실패' 창. 체력 바 글자에 남은 시간 '⏱ m:ss'. 끝 알림을 못 받았으면 5분 + 15초에 화면이 직접 물어봄 (끝없이 남지 않게)

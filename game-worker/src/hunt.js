@@ -1,29 +1,30 @@
 // 자동 사냥 계산 (기획서 4장). 화면의 전투는 보여 주기용이고, 실제 결과는 여기서 정해짐.
 // 흐른 시간만큼 몬스터를 한 마리씩 잡는 과정을 빠르게 흉내 냄.
-import { FREEZE, CHAIN, FIELDS, MONS, HUNT, POTS, FAR, derive, expPenalty, addExp, pick, biteDmg, cntAdd, gimOf, gimDmg, potPick, offlineLife, OFF_XP, HUNT_RATE, HUNT_TIX, gdgTix, critHit } from '../../assets/js/game-rules.js';
+import { CRIT_MAX, INCENSE, incLv, FREEZE, CHAIN, FIELDS, MONS, HUNT, POTS, FAR, derive, expPenalty, addExp, pick, biteDmg, cntAdd, gimOf, gimDmg, potPick, offlineLife, OFF_XP, HUNT_RATE, HUNT_TIX, gdgTix, critHit } from '../../assets/js/game-rules.js';
 
 const MAX_STEPS = 300000;   // 한 번 계산할 때 최대 반복 (안전장치)
 
 // 몬스터 한 마리와 싸우기. 체력·물약은 st에 바로 반영. 쓰러지면 dead=true
 // 스킬: 쿨타임(st.cd)은 몬스터 사이를 걸을 때도 줄어듦. 다 차면 싸우는 중에 바로 씀 (마나 없음)
 function fight(st, D, mon, boss) {
-  let t = boss ? 0 : (1 + Math.random()) / D.spd * (D.far ? FAR.walk : 1) * (D.walkM || 1);  // 다음 몬스터까지 걸어가는 시간 (민첩이 높으면 빠름, 원거리는 멀리서 쏘니 덜 걸음)
+  let t = boss ? 0 : (1 + Math.random()) / D.spd * (D.far ? FAR.walk : 1) * (D.walkM || 1) * (st.ag > 0 ? st.agw : 1);  // 다음 몬스터까지 걸어가는 시간 (민첩이 높으면 빠름, 원거리는 멀리서 쏘니 덜 걸음). 2026-11-23 전직 광역 어그로 중엔 몬스터가 몰려와서 덜 걸음
   let hp = mon.hp, nextHit = .4, nextBite = 1.2 + (D.far ? FAR.lead : 0), steps = 0, healed = 0;   // 원거리: 몬스터가 다가오는 동안 먼저 공격
   const bite = boss ? 1.3 : 1.6, regen = D.maxHp * D.regen, sk = D.skills || [];
   const gm = gimOf(mon, boss);   // 기믹: 쿨타임마다 큰 공격 (첫 번째는 조금 뒤에)
   let nextGim = gm ? (D.far ? FAR.lead : 0) + 1.5 + Math.random() * gm.cd * .6 : Infinity;
   const cd = st.cd ||= {};
-  const tick = dt => { for (const k of sk) cd[k.s.id] = (cd[k.s.id] || 0) - dt; if (st.bt > 0) st.bt -= dt; if (st.fy > 0) { st.fy -= dt; st.fn -= dt; } };
+  const tick = dt => { for (const k of sk) cd[k.s.id] = (cd[k.s.id] || 0) - dt; if (st.bt > 0) st.bt -= dt; if (st.ag > 0) st.ag -= dt; if (st.aw > 0) st.aw -= dt; if (st.fy > 0) { st.fy -= dt; st.fn -= dt; } };
   tick(t);
   if (st.fy > 0 && st.fn < .15) st.fn = .15;   // 2026-11-22 요정: 걷는 동안엔 못 때림 → 새 몬스터를 찾자마자 다시 공격
   if (!boss && st.pre > 0) hp -= Math.min(st.pre, mon.hp);   // 2026-11-20 검사 다수 타격: 앞 싸움에서 주변 몬스터가 이미 맞은 피해
   st.pre = 0;
-  const heal = () => { st.hp = Math.min(D.maxHp, st.hp + (t - healed) * regen); healed = t; };   // 사냥 중에도 체력이 천천히 참
+  if (!boss && st.mapN > 0) { hp -= Math.min(st.mapD, hp); st.mapN--; }   // 2026-11-23 전직 전 맵 광역 공격: 사냥터의 다른 몬스터들도 이미 맞음 (사냥터 몬스터 수만큼)
+  const heal =() => { st.hp = Math.min(D.maxHp, st.hp + (t - healed) * regen); healed = t; };   // 사냥 중에도 체력이 천천히 참
   let wave = false;   // 2026-11-21 검기 날리기: 길 위 몬스터들도 맞음 (주변 피해 비율 .8)
   const roll = (m = 1, side) => {   // 피해 한 번 (스킬은 m 배). side: 번개 사슬이 옆 몬스터로 튐 → 다음 몬스터에 미리 들어감
-    let dmg = D.hit * m * (.9 + Math.random() * .2) * (1 + (st.bt > 0 ? st.batk : 0) / 100);
+    let dmg = D.hit * m * (.9 + Math.random() * .2) * (1 + ((st.bt > 0 ? st.batk : 0) + (st.aw > 0 ? st.awA : 0)) / 100);   // 2026-11-23 전직 각성 공격력
     if (m === 1 && Math.random() * 100 < D.sp) dmg *= D.spMul;
-    { const cm = critHit(D, st.bt > 0 ? st.bcrit : 0); if (cm) dmg *= cm; }
+    { const cm = critHit(D, (st.bt > 0 ? st.bcrit : 0) + (st.aw > 0 ? st.awC : 0)); if (cm) dmg *= cm; }
     if (boss) dmg *= 1 + D.bossP / 100;
     dmg = Math.max(1, Math.round(dmg));
     if (side) { st.pre = (st.pre || 0) + dmg * CHAIN.k; return; }
@@ -40,6 +41,15 @@ function fight(st, D, mon, boss) {
       const { s: S, p: P } = ready; cd[S.id] = P.cd; st.casts = (st.casts || 0) + 1;
       if (S.k === 'hit') { wave = !!P.wave; for (let i = 0; i < P.n; i++) { if (P.chain && i > 0 && !boss) roll(P.m, true); else if (hp > 0) roll(P.m); } if (P.dot && hp > 0) hp -= Math.round(D.hit * P.dot); if (P.stun) { nextBite += P.stun; nextGim += P.stun; } wave = false; }
       else if (S.k === 'summon') { st.fy = P.dur; st.fn = .3; st.fm = P.m; st.fr = P.fr; }   // 2026-11-22 요정 소환: dur초 동안 fr초마다 공격
+      // 2026-11-23 전직 스킬 (직업이 달라도 같은 계산)
+      else if (S.k === 'aggro') { st.ag = P.dur; st.agw = P.walk; }   // 광역 어그로: 몬스터가 몰려옴 → 걷는 시간 줄어듦
+      else if (S.k === 'awake') { st.aw = P.dur; st.awA = P.atk; st.awS = P.aspd; st.awC = P.crit; }   // 전투 각성
+      else if (S.k === 'storm') {   // 전 맵 광역 공격: 총피해를 한 번에 (치명타는 기대값) → 타수가 달라도 총피해 같음
+        const cr = Math.min(CRIT_MAX, D.crit + (st.bt > 0 ? st.bcrit : 0) + (st.aw > 0 ? st.awC : 0));
+        let tot = D.hit * P.m * (1 + cr / 100 * ((D.critM || 1.5) - 1)) * (1 + ((st.bt > 0 ? st.batk : 0) + (st.aw > 0 ? st.awA : 0)) / 100);
+        if (boss) tot *= 1 + D.bossP / 100; else { st.mapD = Math.round(tot); st.mapN = Math.max(0, (st.mapCnt || 8) - 1); }
+        hp -= Math.round(tot);
+      }
       else if (S.k === 'heal') { heal(); st.hp = Math.min(D.maxHp, st.hp + D.maxHp * P.v / 100); }
       else if (S.k === 'shield') st.sh = Math.max(st.sh || 0, P.sh);
       else { st.bt = P.dur; st.batk = P.atk; st.bcrit = P.crit; }
@@ -59,7 +69,7 @@ function fight(st, D, mon, boss) {
       continue;
     }
     if (nextHit <= nextBite) {
-      const dt = nextHit; t += dt; nextBite -= dt; nextGim -= dt; nextHit = D.gap; tick(dt);
+      const dt = nextHit; t += dt; nextBite -= dt; nextGim -= dt; nextHit = D.gap / (st.aw > 0 ? 1 + st.awS / 100 : 1); tick(dt);   // 전직 각성: 공격 속도
       roll(1);   // 지팡이는 마력, 나머지는 공격력
     } else {
       const dt = nextBite; t += dt; nextHit -= dt; nextGim -= dt; nextBite = bite; tick(dt); heal();
@@ -98,7 +108,7 @@ export function settle(c, at, onGap = HUNT.onlineGap, pu) {   // onGap: 100%로 
   h.last = at;
   const f = FIELDS[h.f], out = { sec: gap, offline, kills: 0, exp: 0, gold: 0, drops: [], sold: 0, up: 0, pots: 0, bosses: [], bossSkip: [], died: false };
   let D = derive(c);
-  const st = { hp: Math.min(c.hp, D.maxHp), pots: c.pots, potAt: c.potAt, used: 0, cd: h.cd || {}, sh: 0, bt: 0, fy: h.fy?.[0] || 0, fn: h.fy?.[1] || 0, fm: h.fy?.[2] || 0, fr: h.fy?.[3] || .5 };   // fy: 요정 남은 초 (정산 사이에도 이어짐)
+  const st = { hp: Math.min(c.hp, D.maxHp), pots: c.pots, potAt: c.potAt, used: 0, cd: h.cd || {}, sh: 0, bt: 0, fy: h.fy?.[0] || 0, fn: h.fy?.[1] || 0, fm: h.fy?.[2] || 0, fr: h.fy?.[3] || .5, mapCnt: INCENSE.base + incLv(c) };   // fy: 요정 남은 초 (정산 사이에도 이어짐) · mapCnt: 사냥터 몬스터 수 (화면과 같음, 전직 광역 공격용)
   let steps = 0, onG = 0, onE = 0, onT = 0;   // 화면을 켜 둔 몫(offLeft가 다 쓰인 뒤)의 골드·경험치·시간 → life.hgr
   // 2026-11-21 보스 시간이 됐으면 남은 시간이 없어도 바로 보스전 (화면이 보스 시간에 맞춰 정산을 부름. 쓴 시간은 debt로 넘어감)
   while ((sec > 0 || (h.t >= h.boss && !out.died)) && steps++ < MAX_STEPS) {
@@ -158,6 +168,7 @@ function reward(c, h, out, f, mon, D, boss, xm = 1) {
   c.gold += g; out.kills++; out.exp += e; out.gold += g; h.kills++; h.exp += e; h.gold += g;
   if (boss) h.bosses++;
   if (mon.k) cntAdd(c, 'mk_' + mon.k);   // 2026-11-21 몬스터 뱃지: 종류별 처치 수
+  cntAdd(c, 'kw_' + (D.cls || 'sword'));   // 2026-11-23 전직 조건: 무기(클래스)별 처치 수 (서버 정산에서 한 마리에 한 번만 셈)
   return [g, e];
 }
 export function summary(h, at) {

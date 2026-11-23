@@ -186,6 +186,7 @@ h3.sub { margin: 14px 0 6px; font-size: calc(15px * var(--fs)); }
 .gd2-hero { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center; padding: 12px 14px; border-radius: 14px; background: linear-gradient(135deg, #fff3c4, #f6d77a); border: 1.5px solid #e4b84a; }
 .gd2-tix { display: grid; gap: 3px; justify-items: start; } .gd2-tix small { font-size: 12px; font-weight: 700; color: #6b4e12; } .gd2-tix .gd-tks { margin: 2px 0; gap: 4px; } .gd2-tix .gd-tk { height: 40px; } .gd-tkn { align-self: center; font-size: 22px; font-weight: 900; color: #5a3d06; }
 .gd2-lock { margin: 4px 0 0; font-size: 13px; font-weight: 800; color: #c0392b; }
+.gd2-pow { margin: 6px 0 0; font-size: 13.5px; } .gd2-pow b { color: #b07a10; } .gd2-pow small { color: var(--ink-soft); }   /* 2026-11-23 던전 전투력 (버프 없이) */
 .gd2-desc { margin: 0; font-size: 14px; font-weight: 700; line-height: 1.5; color: #3a2a10; } .gd2-rules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .gd2-rules span { display: grid; justify-items: center; gap: 3px; padding: 8px 4px; border-radius: 11px; background: rgba(255,255,255,.7); font-size: 22px; text-align: center; } .gd2-rules b { font-size: 12px; line-height: 1.25; color: #3a2a10; }
 .gd2-bars { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 5px; height: 132px; align-items: end; }
 .gd2-bar { display: grid; grid-template-rows: auto 1fr auto; height: 100%; justify-items: center; gap: 3px; } .gd2-bar i { align-self: end; width: 100%; border-radius: 6px 6px 3px 3px; background: #eee6d2; border: 1.5px solid transparent; }
@@ -208,6 +209,36 @@ h3.sub { margin: 14px 0 6px; font-size: calc(15px * var(--fs)); }
 .jc-hero { display: flex; align-items: center; gap: 12px; } .jc-pic { width: 96px; height: 112px; flex: none; border-radius: 14px; background: radial-gradient(circle at 50% 70%, color-mix(in srgb, var(--bc) 22%, transparent), transparent 70%); }
 .jc-say { position: relative; flex: 1; background: var(--paper-2); border-radius: 14px; padding: 10px 12px; } .jc-say::before { content: ''; position: absolute; left: -7px; top: 50%; margin-top: -7px; border: 7px solid transparent; border-left: 0; border-right-color: var(--paper-2); }
 .jc-say b { display: block; color: var(--bc); font-size: calc(13px * var(--fs)); margin-bottom: 2px; } .jc-say p { margin: 0; font-size: calc(13.5px * var(--fs)); line-height: 1.5; }
+/* 2026-11-23 전직 창 */
+.ask-card p { white-space: pre-line; }
+.jc-now { margin: 2px 2px 8px; font-size: calc(13.5px * var(--fs)); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.jc-emb { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: var(--jc); color: #fff; font-size: 15px; flex: none; } .jc-emb img { width: 18px; height: 18px; }
+.jc-emb.big { width: 52px; height: 52px; border-radius: 14px; font-size: 28px; } .jc-emb.big img { width: 32px; height: 32px; }
+.jc-card { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; border: 2px solid transparent; } .jc-card.on { border-color: var(--jc); background: color-mix(in srgb, var(--jc) 8%, var(--paper, #fff)); }
+.jc-card h4 { margin: 0 0 3px; } .jc-card p { margin: 0 0 6px; font-size: calc(13px * var(--fs)); line-height: 1.5; } .jc-tag { padding: 1px 6px; border-radius: 6px; background: var(--jc); color: #fff; font-size: 11px; }
+.jc-note { font-size: calc(12.5px * var(--fs)); margin: 6px 2px 0; line-height: 1.5; }
+.jc-req { margin: 8px 0; } .jc-req > span { display: block; font-size: calc(13px * var(--fs)); font-weight: 700; margin-bottom: 4px; }
+.jc-pickrow { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .jc-pk { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; border: 2px solid var(--line); border-radius: 12px; background: #fff; font: inherit; font-weight: 800; cursor: pointer; } .jc-pk.on { border-color: var(--jc); background: color-mix(in srgb, var(--jc) 12%, #fff); }
+.jc-sk { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 8px; } .jc-sk li { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 12px; background: var(--paper-2); }
+.jc-sk li > div { flex: 1; min-width: 0; } .jc-sk li p { margin: 2px 0 0; font-size: calc(12.5px * var(--fs)); } .jc-sk li.lock { opacity: .6; }
+.jc-ski { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: #fff; font-size: 20px; flex: none; } .jc-sk li.on .jc-ski { background: var(--jc); }
+.jc-unl .jc-ski { animation: jcUnl 1s ease-out; } .jc-unl { animation: jcRow 1s ease-out; }
+@keyframes jcUnl { 0% { transform: scale(.6) rotate(-12deg); opacity: .3; } 55% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); } }
+@keyframes jcRow { 0% { box-shadow: 0 0 0 0 var(--jc); } 40% { box-shadow: 0 0 0 3px var(--jc); } 100% { box-shadow: 0 0 0 0 transparent; } }
+#jobFx { position: fixed; inset: 0; z-index: 10001; display: grid; place-items: center; pointer-events: auto; transition: opacity .5s; } #jobFx.out { opacity: 0; }
+#jobFx .jf-dim { position: absolute; inset: 0; background: rgba(15,20,30,.35); animation: jfDim .4s ease-out; }
+#jobFx .jf-mid { position: relative; display: grid; justify-items: center; gap: 8px; text-align: center; }
+#jobFx .jf-emb { position: relative; width: 120px; height: 120px; border-radius: 50%; border: 4px solid var(--jc); background: color-mix(in srgb, var(--jc) 22%, rgba(20,26,36,.85)); display: grid; place-items: center; font-size: 54px; animation: jfEmb .8s .4s both cubic-bezier(.3,1.4,.5,1); }
+#jobFx .jf-emb img { width: 60px; height: 60px; } #jobFx .jf-frag i { position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; background: var(--jc); transform: rotate(var(--a)) translate(0); opacity: 0; animation: jfFrag .9s .6s ease-out; }
+#jobFx .jf-ray { position: absolute; top: -60px; width: 6px; height: 0; background: var(--jc); border-radius: 3px; animation: jfRay .8s 1.2s ease-out both; }
+#jobFx .jf-name { font-family: var(--font-display); font-size: 40px; color: #fff; letter-spacing: .04em; text-shadow: 0 2px 0 rgba(0,0,0,.35); animation: jfIn .5s 1.25s both; }
+#jobFx .jf-ok { font-weight: 800; color: var(--jc); background: #fff; padding: 3px 14px; border-radius: 99px; animation: jfIn .4s 2s both; }
+#jobFx .jf-sk { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; max-width: min(520px, 92vw); animation: jfIn .4s 2.15s both; } #jobFx .jf-sk span { background: rgba(20,26,36,.8); color: #fff; padding: 4px 10px; border-radius: 10px; font-size: 13px; } #jobFx .jf-sk small { color: #c9d2dd; }
+@keyframes jfDim { from { opacity: 0; } to { opacity: 1; } }
+@keyframes jfEmb { 0% { transform: scale(.7); opacity: 0; } 60% { transform: scale(1.1); opacity: 1; } 100% { transform: scale(1); } }
+@keyframes jfFrag { 0% { opacity: 1; transform: rotate(var(--a)) translate(0) rotate(0); } 100% { opacity: 0; transform: rotate(var(--a)) translate(var(--d)) rotate(120deg); } }
+@keyframes jfRay { 0% { height: 0; opacity: 0; } 40% { height: 90px; opacity: .9; } 100% { height: 90px; opacity: 0; } }
+@keyframes jfIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .jc-empty { text-align: center; padding: 22px 12px; border: 2px dashed color-mix(in srgb, var(--bc) 35%, transparent); background: transparent; } .jc-empty h4 { margin: 0 0 6px; } .jc-empty p { margin: 0; }
 .wk-p { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; } .wk-p span.pro.on { background: linear-gradient(180deg, #ffe08a, #f3a73a); box-shadow: 0 0 0 2px #c77a12 inset; } .wk-note { margin: 6px 0 0; font-size: calc(12.5px * var(--fs)); color: var(--ink-soft); }
  .wk-p span { flex: 1; height: 40px; border-radius: 10px; display: grid; place-items: center; font-size: 22px; background: var(--paper-2); filter: grayscale(1); opacity: .35; } .wk-p span.on { filter: none; opacity: 1; background: var(--bcs); box-shadow: inset 0 0 0 1.5px var(--bcl); }
@@ -857,12 +888,17 @@ body.hunting .side { display: none; }
 /* 2026-11-22 공지: PC는 화면 위 가운데에 크게 (휴대폰은 예전처럼 토스트) */
 #noticeBox { position: fixed; left: 50%; top: max(130px, 18vh); transform: translateX(-50%); z-index: 9998; display: flex; align-items: center; gap: 14px; max-width: min(820px, calc(100vw - 40px)); padding: 14px 26px 14px 18px; border-radius: 18px;
   background: rgba(31,42,58,.94); color: #fff; box-shadow: 0 12px 40px rgba(0,0,0,.4), 0 0 0 3px #ffd166; animation: rlIn .35s ease-out; pointer-events: none; transition: opacity .6s; }
-#wishPop { position: fixed; left: 50%; top: 42%; transform: translate(-50%, -50%); z-index: 10000; display: flex; align-items: center; gap: 14px; max-width: min(560px, calc(100vw - 32px)); padding: 16px 24px 16px 18px; border-radius: 20px;
+#wishPop { position: fixed; left: 50%; top: 42%; transform: translate(-50%, -50%); z-index: 10000; display: flex; align-items: center; gap: 14px; width: max-content; max-width: min(560px, calc(100vw - 32px)); box-sizing: border-box; padding: 16px 24px 16px 18px; border-radius: 20px;
   background: rgba(31,42,58,.95); color: #fff; box-shadow: 0 14px 44px rgba(0,0,0,.45), 0 0 0 3px #7fd3ff; animation: wpIn .3s cubic-bezier(.2,1.4,.4,1); transition: opacity .5s; cursor: pointer; }   /* 2026-11-23 소원 결과 3초 팝업 */
 #wishPop.big { box-shadow: 0 14px 44px rgba(0,0,0,.45), 0 0 0 3px #ffd166, 0 0 40px rgba(255,209,102,.6); }
 #wishPop.out { opacity: 0; pointer-events: none; } #wishPop .wp-ic { font-size: 40px; flex: none; } #wishPop .wp-ic img { width: 46px; height: 46px; }
 #wishPop .wp-tx { display: grid; gap: 3px; min-width: 0; } #wishPop small { font-size: 13px; font-weight: 800; color: #7fd3ff; } #wishPop.big small { color: #ffd166; }
 #wishPop .wp-m { font-size: 19px; line-height: 1.4; word-break: keep-all; overflow-wrap: anywhere; } #wishPop .wp-m b { color: #ffe08a; }
+@media (max-width: 760px) {   /* 2026-11-23 휴대폰: 화면 너비 가득(양옆 16px), 위쪽에, 글씨 조금 작게 (예전엔 절반 너비로 좁아져 글자가 한두 글자씩 줄바꿈됐음) */
+  #wishPop { top: calc(70px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); width: calc(100vw - 32px); gap: 12px; padding: 12px 16px 12px 14px; border-radius: 16px; animation-name: wpInM; }
+  #wishPop .wp-ic { font-size: 30px; } #wishPop .wp-ic img { width: 34px; height: 34px; } #wishPop .wp-m { font-size: 16px; } #wishPop small { font-size: 12px; }
+}
+@keyframes wpInM { from { opacity: 0; transform: translate(-50%, -12px) scale(.92); } to { opacity: 1; transform: translateX(-50%) scale(1); } }
 @keyframes wpIn { from { opacity: 0; transform: translate(-50%, -50%) scale(.7); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
 #noticeBox.out { opacity: 0; } #noticeBox .nb-ic { font-size: 34px; flex: none; } #noticeBox .nb-ic img { width: 40px; height: 40px; }
 #noticeBox .nb-tx { display: grid; gap: 2px; min-width: 0; } #noticeBox small { font-size: 13px; font-weight: 800; color: #ffd166; letter-spacing: .05em; } #noticeBox b { font-size: 24px; line-height: 1.35; word-break: keep-all; overflow-wrap: anywhere; }
@@ -1234,6 +1270,10 @@ body.hunting .zoom { display: none; }
   /* 위쪽: 위치 표시 없앰 · 홈·설정은 ☰ 메뉴 안으로 → 왼쪽 위는 돈 · 가이드 · 임무만 */
   .hud #placeChip, .hud #homeBtn, .hud #setBtn { display: none; }
   .hud { padding-right: 60px; }
+  /* 2026-11-23 사용자: 사냥 중엔 오른쪽 버튼 줄이 숨으니 그 자리까지 쓰고, 칩은 줄바꿈 없이 한 줄 (넘치면 긴 칩이 … 으로 줄어듦) */
+  body.hunting .hud { padding-right: 0; flex-wrap: nowrap; }
+  body.hunting .hud .chip { flex-shrink: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  body.hunting .hud #coinChip { flex-shrink: 0; }
   /* 오른쪽: ☰ 메뉴(누르면 펼쳐짐) · 바로가기 · 자동. 확대 +/- 없앰 (두 손가락으로 확대) */
   .rcol { top: 8px; }
   .zoom { display: none; }
@@ -1683,6 +1723,8 @@ import { RDIVE, HALL_FUND, wishCost, OPT_G, optRange, critHit, critOver, CRIT_MA
   dayKey, dailyTasks, dailyProg, DAILY_N, STAMP_GOAL, dailyGold, weekBox, eventNow, nextEvent, EVENTS, LIVE_FX, liveGift, VILLAGE, worldFx, NPC_MAX, npcBlk, npcLeft, npcList, npcProg, npcActive, npcGold, npcExp, npcRew, potPick, OFFLINE_LIFE } from './assets/js/game-rules.js?v=__BUILD__';
 import { sfx, bgm, SND, sndSave, sndUnlock, sndMix } from './assets/js/game-sound.js?v=__BUILD__';
 import { vfxCast, vfxHit, vfxDraw, vfxClear, vfxEnv, vfxLevel, fairyStart, fairyFollow, fairyShot } from './assets/js/game-vfx.js?v=__BUILD__';   // 2026-11-21 스킬 이펙트
+import { JOB_OPEN, JOBS, JOB_REQ, JOB_SK, JOB_AW, jobCost, jobOf, jobKills, jobSkN, jobReady, gdgDerive } from './assets/js/game-rules.js?v=__BUILD__';   // 2026-11-23 전직 · 황금 던전 버프 빼기
+import { SUMMON_SLOTS, JOB_COL, jfxLoad, jfxLevel, jfxAggro, jfxStormHit, jfxAwake, jfxAura, jfxDrawGround, jfxDraw, jfxClear } from './assets/js/game-jobfx.js?v=__BUILD__';   // 2026-11-23 전직 스킬 연출 · 소환수 이미지 슬롯
 import { iconize, preloadIcons, fillTextIco, measureTextIco, drawIco, emojiKey, ico, icoImgFlat, setIconOverride } from './assets/js/game-icons.js?v=__BUILD__';
 import { G, PATH, WATER, STONE, SOIL, DOCK, SAND, GRAVEL, FOREST, tileAt, isSolid, noise2, inCore, BUILDINGS as MAP_BUILDINGS, SPOTS, PORTAL, BACK, FISH_AT, PLOTS, BENCHES, NODES, DECO,
   HOUSE_W, HOUSE_H, DPORTAL, ROOM_W, ROOM_H, ROOM_DOOR, soft, PLAZA_C, PLAZA_R, nearWater, waterIn, shoreNear, seaAt, coastY, SEA_AT, fishShadows, FSHADOW } from './assets/js/game-map.js?v=__BUILD__';
@@ -2301,7 +2343,7 @@ const LOWMEM = (() => { let n = 0; try { n = +localStorage.getItem('cbt-lowmem')
 const GFX_LV = (() => { try { const v = localStorage.getItem('cbt-gfx'); return v === 'mid' || v === 'low' ? v : 'high'; } catch { return 'high'; } })();
 const GFX = { lv: GFX_LV, ...({ high: { dpr: 2, fps: 0, fx: 1, ppl: 999, deco: 2 }, mid: { dpr: 1.5, fps: 60, fx: .6, ppl: 30, deco: 1 }, low: { dpr: PHONE ? 1.15 : 1, fps: 30, fx: .3, ppl: 12, deco: 0 } })[GFX_LV] };
 const GFX_LOW = GFX.lv === 'low';
-vfxLevel(GFX.fx); if (GFX_LOW) document.documentElement.classList.add('gfx-low');   // 낮음: 창·글자 그림자도 끔 (CSS .gfx-low)
+vfxLevel(GFX.fx); jfxLevel(GFX.fx); jfxLoad();   /* 2026-11-23 전직 연출: 그래픽 설정 · 소환수 이미지 슬롯 불러오기 (assets/img/summon/, 없으면 도형) */ if (GFX_LOW) document.documentElement.classList.add('gfx-low');   // 낮음: 창·글자 그림자도 끔 (CSS .gfx-low)
 const SPR_K = Math.min(PHONE ? [1.5, 1.25, 1, 1][LOWMEM] : 2, { high: 9, mid: PHONE ? 1.25 : 1.5, low: 1 }[GFX.lv]);   // 건물·나무 그림 해상도
 let GK = Math.min(PHONE ? [1, .75, .6, .5][LOWMEM] : 1.6, { high: 9, mid: PHONE ? .75 : 1.25, low: PHONE ? .6 : 1 }[GFX.lv]), ground = null;
 // 그리는 다른 사람 수 제한: 많으면 나와 가까운 사람부터
@@ -4731,6 +4773,8 @@ function gdgSheet(b, keep) {
         <div class="gd2-tix"><small>티켓</small><div class="gd-tks">${tix}</div><small>매일 0시 ${GOLD_DG.tickets}장 충전 (${GOLD_DG.tixMax}장까지) · 사냥터에서 아주 드물게 나와요</small></div>
         <p class="gd2-desc">${GOLD_DG.dur}초 동안 사방에서 몰려오는 황금 몬스터를 잡아요!</p>
         <p class="gd2-lock">⚠️ 입장하면 끝날 때까지 직업과 프리셋을 바꿀 수 없어요</p>
+        <p class="gd2-lock">⚠️ 기간제 버프는 적용되지 않아요 ${itip('황금 던전에서는 능력치 · 장비 · 스킨 · 칭호 · 도감으로 오른 힘만 써요.<br>안 되는 것: 분수 버프 · 황금기 · 분수의 축복 · 이벤트 쿠폰 · 마을 사건 · 방송 보너스 · 공동 건설 효과 · 초보자 버프 · 전투 함성 · 매의 눈 같은 버프 스킬')}</p>
+        <p class="gd2-pow">⚔️ 던전 전투력 <b>${fmtN(raidDps(gdgDerive(me)))}</b> <small>(지금 전투력 ${fmtN(raidDps(derive()))})</small></p>
       </div>
       <div class="bs-card gd2-stair"><h4>🪙 한 마리 골드 <small>단계마다 2배${best ? ' · 금색 = 다 물리친 단계' : ''}</small></h4><div class="gd2-bars">${bars}</div></div>
       <div class="gd2-stats"><div><small>최고 기록</small><b>${best ? `${best}단계` : '-'}</b></div><div><small>한 번에 최고</small><b>${L.top ? `🪙 ${kShort(L.top)}` : '-'}</b></div><div><small>도전</small><b>${L.runs || 0}번</b></div></div>`,
@@ -4754,7 +4798,7 @@ function enterGd(r) {
   if (RD) return;
   if (me.room) toTown();
   vfxClear(); bgm('hunt'); sfx('warp'); closeModal(); closePanel(); loadArt('gdg-bg');
-  const D = { ...derive() }; D.cleave = (D.cleave || 0) * GOLD_DG.cleaveK; D.cleaveSk = (D.cleaveSk || 0) * GOLD_DG.cleaveK; D.hit = Math.round(D.hit * (GOLD_DG.clsAtk[me.cls] ?? 1)); D.maxHp = Math.round(D.maxHp * (GOLD_DG.clsHp[me.cls] ?? 1));   // 2026-11-22 던전에서는 검사 광역·공격력 조금 약하게 (직업 균형, 복사본만 바꿈)
+  const D = { ...gdgDerive(me) }; D.cleave = (D.cleave || 0) * GOLD_DG.cleaveK;   /* 2026-11-23 기간제 버프 없이 (서버 /api/gdg/run과 같은 값) */ D.cleaveSk = (D.cleaveSk || 0) * GOLD_DG.cleaveK; D.hit = Math.round(D.hit * (GOLD_DG.clsAtk[me.cls] ?? 1)); D.maxHp = Math.round(D.maxHp * (GOLD_DG.clsHp[me.cls] ?? 1));   // 2026-11-22 던전에서는 검사 광역·공격력 조금 약하게 (직업 균형, 복사본만 바꿈)
   RD = { gd: true, r, D, dps: raidDps(D), t: 0, back: { x: me.x, y: me.y }, ps: new Map(), mons: [], hp: r.hp0 || D.maxHp, hp0: r.hp0 || D.maxHp, gold: 0, kills: [], kn: 0,
     floats: [], parts: [], fx: [], shake: 0, flash: 0, ended: false, died: false, done: false, stage: 1, stT: 0, spawned: 0, spT: 0, atkT: .4, ctl: 0, goal: null, idx: 0, sent: false };
   me.x = GDW() * GD_ME[0]; me.y = GDH() * GD_ME[1]; me.path = []; me.moving = false; me.sit = -1; me.dir = 1; cam = { x: me.x, y: me.y };
@@ -4880,7 +4924,7 @@ function gdUpdate(dt) {
     if (tg && !tg.dead && !H.dash) {
       const d = Math.hypot(tg.x - me.x, tg.y - me.y), ok = okOf(tg);
       if (d <= ok && H.atkT <= 0) { H.atkT = D.gap; if (Math.abs(tg.x - me.x) > 6) me.dir = tg.x < me.x ? -1 : 1; if (D.far) shoot(tg, D); else hitMon(tg, D); }
-      if (d < 6 * T) { let ready = null; for (const k of D.skills) if (H.cd[k.s.id] <= 0 && (d <= ok || k.p.dash || k.p.wave || k.s.k !== 'hit') && (!ready || k.p.cd > ready.p.cd)) ready = k; if (ready) castSkill(ready, tg, D); }
+      if (d < 6 * T) { let ready = null; for (const k of D.skills) if (H.cd[k.s.id] <= 0 && k.s.k !== 'aggro' && (d <= ok || k.p.dash || k.p.wave || k.s.k !== 'hit') && (!ready || k.p.cd > ready.p.cd)) ready = k; if (ready) castSkill(ready, tg, D); }
     }
     // 물약 (사냥터와 같은 규칙, 마신 수는 끝날 때 서버에 알려서 빠짐)
     H.potCD -= dt; if (me.hp > 0 && me.hp <= D.maxHp * me.potAt / 100 && H.potCD <= 0) { const b = { ...me.pots }; usePotion(D); for (const k in b) if (b[k] > (me.pots[k] || 0)) R.pots[k] = (R.pots[k] || 0) + 1; }
@@ -5658,7 +5702,7 @@ function raidSkillTick(dt, D, D0, live, near) {
   const due = RD.q.filter(q => q.t <= 0); RD.q = RD.q.filter(q => q.t > 0); if (live) due.forEach(q => q.f());
   if (!live || !near || RD.skT > 0) return;
   let ready = null;
-  for (const k of D.skills) if (!(RD.cd[k.s.id] > 0) && (k.s.k !== 'heal' || me.hp < D.maxHp * .7) && (k.s.k !== 'shield' || !(RD.sh > 0)) && (!ready || k.p.cd > ready.p.cd)) ready = k;
+  for (const k of D.skills) if (!(RD.cd[k.s.id] > 0) && k.s.k !== 'aggro' && k.s.k !== 'storm' && (k.s.k !== 'heal' || me.hp < D.maxHp * .7) && (k.s.k !== 'shield' || !(RD.sh > 0)) && (!ready || k.p.cd > ready.p.cd)) ready = k;
   if (ready) raidSkill(ready, D, D0);
 }
 function raidSkill({ s, p }, D, D0) {
@@ -5847,7 +5891,7 @@ function renderRaid(now) {
   if (RD.flash > 0) { ctx.setTransform(DPR, 0, 0, DPR, 0, 0); const g = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .3, W / 2, H / 2, Math.max(W, H) * .7); g.addColorStop(0, 'rgba(255,0,0,0)'); g.addColorStop(1, `rgba(255,40,30,${RD.flash * 1.4})`); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
 }
 function enterHunt(h) {
-  vfxClear();
+  vfxClear(); jfxClear();
   bgm('hunt-' + (FIELDS[h.f]?.id || '')); sfx('warp');
   const f = FIELDS[h.f]; paintHunt(f);
   HT = { f, mons: [], floats: [], parts: [], fx: [], shots: [], shake: 0, freeze: 0, loc: { kills: 0, exp: 0, gold: 0 }, locAt: performance.now(), t0: h.start, srv: h, bossAt: performance.now() + (h.boss - h.t) * 1000, atkT: .4, potCD: 0, target: null, cd: { ...(h.cd || {}) }, q: [], sh: 0, bt: 0, batk: 0, bcrit: 0 };
@@ -5863,7 +5907,7 @@ function enterHunt(h) {
   netSend({ t: 'hunt', on: true });
 }
 function exitHuntView() {
-  vfxClear();
+  vfxClear(); jfxClear();
   bgm('town');
   clearInterval(syncT); syncT = null;
   document.body.classList.remove('hunting', 'hunt-man'); $('#huntBox').hidden = true;
@@ -5925,9 +5969,9 @@ const fxRing = (x, y, c, r = 22, life = .28) => HT.fx.push({ k: 'ring', x, y, c,
 const fxSlash = (x, y, dir, c, big) => HT.fx.push({ k: 'slash', x, y, dir, c, big, t: 0, life: big ? .2 : .15, rot: (Math.random() - .5) * .9 });
 // 한 번 공격의 피해 (지팡이는 마력, 나머지는 공격력 · 필살기 · 치명타)
 function rollHit(D, m) {
-  const bt = HT?.bt > 0; let dmg = D.hit * (.9 + Math.random() * .2) * (1 + (bt ? HT.batk : 0) / 100), kind = '';
+  const bt = HT?.bt > 0, aw = HT?.aw > 0; let dmg = D.hit * (.9 + Math.random() * .2) * (1 + ((bt ? HT.batk : 0) + (aw ? JOB_AW.atk : 0)) / 100), kind = '';   // aw: 전직 각성 (서버 hunt.js와 같게)
   if (Math.random() * 100 < D.sp) { dmg *= D.spMul; kind = 'sp'; }
-  { const cm = critHit(D, bt ? HT.bcrit : 0); if (cm) { dmg *= cm; kind = kind || 'crit'; } }
+  { const cm = critHit(D, (bt ? HT.bcrit : 0) + (aw ? JOB_AW.crit : 0)); if (cm) { dmg *= cm; kind = kind || 'crit'; } }
   if (m?.boss && D.bossP) dmg *= 1 + D.bossP / 100;
   return { dmg: Math.max(1, Math.round(dmg)), kind, basic: 1 };
 }
@@ -5967,10 +6011,11 @@ function updateHunt(dt) {
   // 스킬: 쿨타임 줄이기 · 예약된 연타 처리 · 현황판 아이콘
   for (const k of D.skills) HT.cd[k.s.id] = (HT.cd[k.s.id] || 0) - dt;
   if (HT.bt > 0) HT.bt -= dt;
+  if (HT.aw > 0) HT.aw -= dt; if (HT.ag > 0) HT.ag -= dt;   // 2026-11-23 전직 각성 · 광역 어그로 남은 초
   fairyFollow(me.x, me.y - (me.jz || 0)); if (HT.fy) fairyTick(dt, D);
   for (const q of HT.q) { q.t -= dt; if (q.t <= 0) { q.done = 1; q.f(); } } HT.q = HT.q.filter(q => !q.done);
   HT.skT = (HT.skT || 0) - dt; if (HT.skT <= 0) { HT.skT = .2; renderHbSk(D); }
-  HT.atkT = Math.max(0, HT.atkT - dt * atkMul());   // 점액·빙결·돌풍이면 공격도 느려짐, 얼어붙으면 못 때림
+  HT.atkT = Math.max(0, HT.atkT - dt * atkMul() * (HT.aw > 0 ? 1 + JOB_AW.aspd / 100 : 1));   // 점액·빙결·돌풍이면 공격도 느려짐, 얼어붙으면 못 때림 · 전직 각성은 공격 속도 +20%
   meStatus(dt, D); HT.back = Math.max(0, (HT.back || 0) - dt); HT.backCD = Math.max(0, (HT.backCD || 0) - dt);
   if (!HT.dying && me.hp > 0) me.hp = Math.min(D.maxHp, me.hp + D.maxHp * D.regen * dt);   // 사냥 중 회복 (서버와 같게)
   if (HT.manual) manualHunt(dt, D);
@@ -6006,7 +6051,7 @@ function updateHunt(dt) {
       else { me.moving = false; if (HT.atkT <= 0) { HT.atkT = D.gap; if (D.far) shoot(tg, D); else hitMon(tg, D); } }
     }
     // 쿨타임이 찬 스킬은 공격 거리 안에서 자동으로 씀 (쿨타임이 긴 것부터)
-    if (d < 6 * T && !HT.dash && !HT.dying && !tg.dead) { let ready = null; for (const k of D.skills) if (HT.cd[k.s.id] <= 0 && (d <= ok || k.p.dash || k.p.wave) && (!ready || k.p.cd > ready.p.cd)) ready = k; if (ready) castSkill(ready, tg, D); }
+    if (d < 6 * T && !HT.dash && !HT.dying && !tg.dead) { let ready = null; for (const k of D.skills) if (HT.cd[k.s.id] <= 0 && (d <= ok || k.p.dash || k.p.wave || k.p.any) && (!ready || k.p.cd > ready.p.cd)) ready = k; if (ready) castSkill(ready, tg, D); }   // any: 전직 스킬은 거리 상관없이
   } else me.moving = false;
   // 돌진: 0.16초 동안 몬스터 앞까지 쭉 미끄러짐 + 잔상
   if (HT.dash) { const k = HT.dash; k.t += dt; const e = Math.min(1, k.t / k.dur), f = 1 - (1 - e) ** 3; me.x = k.x0 + (k.x1 - k.x0) * f; me.y = k.y0 + (k.y1 - k.y0) * f; me.moving = true; (HT.trail ||= []).push({ x: me.x, y: me.y, t: 0 }); fxBurst(me.x, me.y, '#d8c9ac', 2, 50, 2.6, -20); if (e >= 1) { HT.dash = null; HT.chase = false; } }
@@ -6112,9 +6157,9 @@ function fairyHit(m, h, D) {   // 작은 타격: 멈칫·흔들림 없이 숫자
 // ───────── 스킬 자동 시전 (보여 주기용. 실제 결과는 서버 hunt.js가 같은 규칙으로 계산) ─────────
 const SK_COL = { sword: '#ffcf5a', bow: '#9be27a', staff: '#c9a2ff' };
 function skHit(m, D, mul) {
-  const bt = HT.bt > 0;
-  let dmg = D.hit * mul * (.9 + Math.random() * .2) * (1 + (bt ? HT.batk : 0) / 100), kind = 'sk';
-  { const cm = critHit(D, bt ? HT.bcrit : 0); if (cm) { dmg *= cm; kind = 'crit'; } }
+  const bt = HT.bt > 0, aw = HT.aw > 0;
+  let dmg = D.hit * mul * (.9 + Math.random() * .2) * (1 + ((bt ? HT.batk : 0) + (aw ? JOB_AW.atk : 0)) / 100), kind = 'sk';
+  { const cm = critHit(D, (bt ? HT.bcrit : 0) + (aw ? JOB_AW.crit : 0)); if (cm) { dmg *= cm; kind = 'crit'; } }
   if (m.boss && D.bossP) dmg *= 1 + D.bossP / 100;
   return { dmg: Math.max(1, Math.round(dmg)), kind };
 }
@@ -6122,6 +6167,7 @@ function castSkill({ s, p }, tg, D) {
   sfx('skill');
   HT.cd[s.id] = p.cd;
   const col = SK_COL[s.cls], cy = y => y - 22;
+  if (s.job) return jobCast(s, p, D);   // 2026-11-23 전직 스킬 (절제된 연출, 아래)
   floatText(me.x, me.y - 80, `${s.i} ${s.n}!`, col, 17, 1.1, true); fxRing(me.x, cy(me.y), col, 44, .45); me.swing = .22;
   if (p.dash && tg && !tg.dead) {   // 돌진: 몬스터 바로 앞까지
     const dx = tg.x - me.x, dy = tg.y - me.y, d = Math.hypot(dx, dy) || 1, stop = Math.min(d, 20 + tg.d.s * 10);
@@ -6166,6 +6212,38 @@ function castSkill({ s, p }, tg, D) {
     fxBurst(me.x, me.y - 24, '#8af0a0', 22, 140, 3, -80); fxRing(me.x, me.y - 10, '#8af0a0', 50, .5); floatText(me.x, me.y - 60, `+${v}`, '#8af0a0', 18, 1.2, true);
   } else if (s.k === 'shield') { HT.sh = Math.max(HT.sh, p.sh); HT.shRoll = s.id === 'b_roll'; if (HT.shRoll) { floatText(me.x, me.y - 60, '💨 회피 준비', '#cfe9ff', 14); fxBurst(me.x, me.y - 6, '#e7eef5', 10, 90, 2.4, 0); } else fxRing(me.x, me.y - 22, '#8fd3ff', 36, .5); }
   else { HT.bt = p.dur; HT.batk = p.atk; HT.bcrit = p.crit; HT.bname = `${s.i} ${s.n}`; fxBurst(me.x, me.y - 24, col, 16, 160, 3, -60); }
+}
+// ───────── 🎖️ 전직 스킬 (2026-11-23): 효과는 직업이 달라도 같음 · 연출만 다름 (game-jobfx.js). 서버 hunt.js가 같은 규칙으로 실제 결과를 계산 ─────────
+function jobCast(s, p, D) {
+  const c = JOB_COL[p.job] || '#ccc'; me.swing = .22;
+  floatText(me.x, me.y - 80, s.n, c, 16, 1, true);
+  if (s.k === 'aggro') {   // 광역 어그로: 사냥터의 모든 일반 몬스터가 나에게 (보스는 빼고)
+    HT.ag = p.dur; const ms = HT.mons.filter(m => !m.dead && !m.boss);
+    for (const m of ms) { m.aggro = true; m.agT = p.dur; }
+    jfxAggro(p.job, me.x, me.y, ms);
+  } else if (s.k === 'awake') { HT.aw = p.dur; HT.awJob = p.job; HT.awMax = p.dur; jfxAwake(p.job, me.x, me.y); }
+  else if (s.k === 'storm') {   // 전 맵 광역 공격: 총피해를 먼저 정하고(치명타는 기대값) 타수로 똑같이 나눔 → 직업마다 타수가 달라도 총피해 같음
+    const n = Math.max(1, p.n), bt = HT.bt > 0, aw = HT.aw > 0, step = p.dur / n;
+    const cr = Math.min(CRIT_MAX, D.crit + (bt ? HT.bcrit : 0) + (aw ? JOB_AW.crit : 0));
+    const base = D.hit * p.m * (1 + cr / 100 * ((D.critM || 1.5) - 1)) * (1 + ((bt ? HT.batk : 0) + (aw ? JOB_AW.atk : 0)) / 100);
+    for (let i = 0; i < n; i++) HT.q.push({ t: .1 + i * step, f: () => {
+      if (!HT) return; let shown = 0;
+      for (const m of HT.mons) {
+        if (m.dead) continue;
+        const tot = base * (m.boss ? 1 + (D.bossP || 0) / 100 : 1), dmg = Math.max(1, Math.round(tot * (i + 1) / n) - Math.round(tot * i / n));   // 반올림을 누적으로 → 타수가 달라도 합이 정확히 같음
+        const vis = Math.hypot(m.x - me.x, m.y - me.y) < 13 * T;   // 이펙트는 화면 근처만 (피해는 모두)
+        if (vis && shown < 12) { jfxStormHit(p.job, i, n, m); shown++; }
+        stormHit(m, dmg, D, vis);
+      }
+    } });
+  }
+}
+function stormHit(m, dmg, D, vis) {   // 가벼운 타격: 넉백·화면 흔들림 없이 숫자만 (이펙트는 jfx가)
+  if (m.dead) return;
+  m.hp -= dmg; m.aggro = true; m.hitT = .07; m.sq = .4;
+  if (HT.gd && m.hp < 0) gdCarry(m, -m.hp, D);
+  if (vis) floatText(m.x + (Math.random() - .5) * 16, m.y - 34 * m.d.s, `${dmg}`, '#ffd9a8', 14);
+  if (m.hp <= 0) killMon(m, D);
 }
 function renderHbSk(D, el = $('#hbSk'), cd = HT.cd) {
   const sig = D.skills.map(k => k.s.id + k.lv).join() || '-';
@@ -6811,6 +6889,7 @@ function drawFx() {
   for (const p of HT.parts) { ctx.globalAlpha = Math.min(1, (1 - p.t / p.life) * 1.6); ctx.fillStyle = p.c; const r = p.s * 1.7 * (1 - p.t / p.life * .6); ctx.beginPath(); ctx.arc(p.x, p.y, r / 2, 0, 7); ctx.fill(); }
   ctx.globalAlpha = 1;
   vfxDraw(ctx);   // 2026-11-21 스킬 이펙트
+  jfxDraw(ctx);   // 2026-11-23 전직 스킬 연출
 }
 function renderHunt(now) {
   const f = HT.f;
@@ -6820,6 +6899,7 @@ function renderHunt(now) {
   ctx.drawImage(huntGround[f.id], 0, 0, HW * T, HH * T);
   if (HT.target && !HT.target.dead) { const m = HT.target; ctx.strokeStyle = 'rgba(232,85,58,.8)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(m.x, m.y + 2, 16 * m.d.s, 5 * m.d.s, 0, 0, 7); ctx.stroke(); }
   drawGimWarn(now);
+  jfxDrawGround(ctx); if (HT.aw > 0 && HT.awJob) jfxAura(ctx, HT.awJob, me.x, me.y + 4, clock, HT.aw);   // 2026-11-23 전직 스킬 바닥 연출 · 각성 오라
   const list = HT.mons.map(m => ({ y: m.y, f: () => drawMon(m, clock) }));
   const lx = me.lunge > 0 ? (me.dir || 1) * Math.sin(me.lunge / .12 * Math.PI) * 9 : 0;
   list.push({ y: me.y, f: () => { for (const g of HT.trail || []) { ctx.save(); ctx.globalAlpha = .35 * (1 - g.t / .22); drawChar(ctx, g.x, g.y + 6, me, clock); ctx.restore(); }
@@ -7254,7 +7334,7 @@ function manualHunt(dt, D) {
     if (Math.abs(dx) > 6) me.dir = dx < 0 ? -1 : 1;
     if (dd > ok || (HT.chase && dd > want)) { HT.chase = true; go(dx, dy, Math.min(sp, dd - want + 1)); }
     else { HT.chase = false; me.moving = false; if (HT.atkT <= 0) { HT.atkT = D.gap; if (D.far) shoot(m, D); else hitMon(m, D); } }
-    if (dd < 6 * T && !HT.dying) { const k = D.skills.find(k => HT.cd[k.s.id] <= 0 && (dd <= ok || k.p.dash || k.p.wave)); if (k) castSkill(k, m, D); }
+    if (dd < 6 * T && !HT.dying) { const k = D.skills.find(k => HT.cd[k.s.id] <= 0 && (dd <= ok || k.p.dash || k.p.wave || k.p.any)); if (k) castSkill(k, m, D); }
     return;
   }
   HT.mt = null;
@@ -7274,7 +7354,7 @@ function huntZ() {
   const d = Math.hypot(tg.x - me.x, tg.y - me.y), ok = D.far ? 4.8 * T : 22 + tg.d.s * 10 + 16;
   if (Math.abs(tg.x - me.x) > 6) me.dir = tg.x < me.x ? -1 : 1;
   // 쿨타임이 찬 스킬이 있으면 순서대로 (스킬 칸 왼쪽부터)
-  if (!HT.dash && d < 6 * T) { const k = D.skills.find(k => HT.cd[k.s.id] <= 0 && (d <= ok || k.p.dash || k.p.wave)); if (k) return castSkill(k, tg, D); }
+  if (!HT.dash && d < 6 * T) { const k = D.skills.find(k => HT.cd[k.s.id] <= 0 && (d <= ok || k.p.dash || k.p.wave || k.p.any)); if (k) return castSkill(k, tg, D); }
   if (d > ok) { if (HT.atkT <= 0) { HT.atkT = D.gap * .6; me.swing = .18; if (!D.far) me.lunge = .12; } return; }   // 멀면 허공에 휘두르기만 (직접 다가가야 함)
   if (HT.atkT > D.gap * .45) return;   // 너무 빠른 연타는 막음 (서버 계산과 크게 다르지 않게)
   HT.atkT = D.gap; if (D.far) shoot(tg, D); else hitMon(tg, D);
@@ -8757,7 +8837,7 @@ function syncBars() {
   $('#peekPts').hidden = !me.points; $('#peekPts').textContent = `+${me.points}`;
   const pw = raidDps(D).toLocaleString(), pb = $('#mePow b'); if (pb.textContent !== pw) pb.textContent = pw;
   $('#coinChip').textContent = goldTxt(me.gold); renderWallet();
-  const nc = $('#nbChip'), nbOn = me.lv <= NEWBIE.max; nc.hidden = !nbOn; if (nbOn) nc.textContent = `🌱 초보자 ×2 · Lv${NEWBIE.max}까지`;   // 2026-11-21
+  const nc = $('#nbChip'), nbOn = me.lv <= NEWBIE.max; nc.hidden = !nbOn; if (nbOn) nc.textContent = innerWidth <= 760 && HT ? `🌱 ×2 ~Lv${NEWBIE.max}` : `🌱 초보자 ×2 · Lv${NEWBIE.max}까지`;   // 2026-11-21 · 2026-11-23 휴대폰 사냥 중엔 짧게 (칩 한 줄)
   const bf = buffNow(), bc = $('#buffChip'); bc.hidden = !bf; if (!bf && BFP.el) buffPopHide(); bc.style.cursor = 'pointer'; if (bf) bc.textContent = `${BUFFS[bf.k].i} ${fmtSec(Math.ceil((bf.until - Date.now()) / 1000))}`;
   { const el = $('#blessChip'), ms = (LIFE()?.wbl || 0) - Date.now(); el.hidden = ms <= 0; if (ms > 0) el.textContent = `📘 +${WISH_BLESS.fx.expP}% ${fmtSec(Math.ceil(ms / 1000))}`; }   // 2026-11-23 분수의 축복 (빌 때마다 경험치 +20% 3분)
   for (const [k, id] of [['exp', '#cpnExp'], ['gold', '#cpnGold']]) { const el = $(id), ms = cpnLeft(me, k); el.hidden = !ms;   // 🎟️ 쿠폰 (2026-11-21)
@@ -9734,29 +9814,104 @@ function jcTag(p, now) {
 }
 const jcHit = w => JCN.find(p => Math.abs(w.x - p.x) < 22 && w.y > p.y - 72 && w.y < p.y + 14);
 Object.assign(BC, { jc_sword: '#b8323a', jc_bow: '#4f8a34', jc_staff: '#5b4ab8' });
-// 전직 창: 아직 내용은 구상 중 → 틀만 (탭 3개 · 빈 칸 · 전직 버튼은 꺼 둠). 내용이 정해지면 각 탭의 body만 채우면 됨
-const JC_TABS = [['info', '📜 안내'], ['need', '🎯 조건'], ['job', '✨ 전직']];
+// 2026-11-23 전직 창 (지시문 11장): 안내(직업 고르기) · 조건(레벨 100 · 그 계열 무기 처치 20,000) · 전직(전직/직업 변경, 비용) · 스킬(전직관에서 해금)
+const JC_TABS = [['info', '📜 직업'], ['need', '🎯 조건'], ['job', '✨ 전직'], ['skill', '🔓 스킬']];
+S.jcSel = {};
 function jcSheet(p, keep) {
   reopen = () => jcSheet(p, true);
   const id = 'jc_' + p.cls, tab = btab(id, 'info', JC_TABS.map(t => t[0]));
   if (!keep || !p.greet) p.greet = jcLine(p);
-  const empty = (h, t) => `<div class="bs-card jc-empty"><h4>${h}</h4><p class="muted">${t}</p></div>`;
-  const body = `<div class="bs-card jc-hero"><canvas class="jc-pic" aria-hidden="true"></canvas><div class="jc-say"><b>${p.nm}</b><p>${p.greet}</p></div></div>`
-    + (tab === 'info' ? empty('📜 전직 안내', '🚧 준비 중이에요. 곧 이곳에 전직 이야기가 채워져요.')
-      : tab === 'need' ? empty('🎯 전직 조건', '🚧 준비 중이에요. 필요한 레벨·재료 등이 여기에 보여요.')
-        : empty('✨ 전직', '🚧 준비 중이에요. 전직하면 받는 것들이 여기에 보여요.'));
+  if (!JOB_OPEN) {   // 2026-11-23 전직 숨김 중: 예전 '준비 중' 창 (JOB_OPEN = true로 열면 아래 진짜 창)
+    return bsOpen({ id, icon: p.ico, name: `${p.role} ${p.nm}` }, { tag: { sword: '검의 길을 이끄는 노련한 기사', bow: '숲의 바람을 읽는 명궁', staff: '별과 달을 읽는 대마법사' }[p.cls],
+      body: `<div class="bs-card jc-hero"><canvas class="jc-pic" aria-hidden="true"></canvas><div class="jc-say"><b>${p.nm}</b><p>${p.greet}</p></div></div><div class="bs-card jc-empty"><h4>🚧 전직은 준비 중이에요</h4><p class="muted">곧 열려요! 조금만 기다려 주세요.</p></div>`,
+      foot: bbtn('none', '✨ 전직하기', '준비 중', { wide: true, dis: true }), ready: jcPicReady(p) }, () => {}, keep);
+  }
+  const mine = Object.keys(JOBS).filter(k => JOBS[k].cls === p.cls), cur = jobOf(me), CJ = JOBS[cur];
+  const sel = S.jcSel[p.cls] = mine.includes(S.jcSel[p.cls]) ? S.jcSel[p.cls] : mine.includes(cur) ? cur : mine[0], SJ = JOBS[sel];
+  const kills = jobKills(me, p.cls), lvOk = me.lv >= JOB_REQ.lv, kOk = kills >= JOB_REQ.kills, ready = lvOk && kOk, cost = cur ? jobCost(me.lv) : 0;
+  const emb = (k, big) => `<span class="jc-emb${big ? ' big' : ''}" style="--jc:${JOBS[k].c}">${JOBS[k].i}</span>`;
+  const skList = k => JOB_SK.map((s, i) => `<span class="c">Lv.${s.lv} ${JOBS[k].sk[i]}</span>`).join('');
+  let body = `<div class="bs-card jc-hero"><canvas class="jc-pic" aria-hidden="true"></canvas><div class="jc-say"><b>${p.nm}</b><p>${p.greet}</p></div></div>`;
+  body += `<div class="jc-now">지금 직업: ${cur ? `${emb(cur)} <b>${CJ.n}</b>${CJ.cls !== me.cls ? ` <small class="muted">(${CLASSES[CJ.cls].n} 클래스일 때만 켜져요)</small>` : ''}` : '<b>없음</b> <small class="muted">(전직 전)</small>'}</div>`;
+  let foot;
+  const jobBtn = () => cur === sel ? bbtn('none', `${SJ.n} 전직 중`, '지금 직업이에요', { wide: true, dis: true })
+    : !ready ? bbtn('none', '조건이 모자라요', !lvOk ? `Lv.${JOB_REQ.lv}부터` : `처치 ${fmtN(JOB_REQ.kills - kills)}마리 더`, { wide: true, dis: true })
+    : bbtn('pick', cur ? `${SJ.i} ${SJ.n}(으)로 직업 변경` : `${SJ.i} ${SJ.n}(으)로 전직하기`, cur ? `🪙 ${fmtN(cost)}` : '처음은 무료', { wide: true, main: true, dis: !!S.jcBusy || (cost > me.gold) });
+  if (tab === 'info') {
+    body += mine.map(k => { const J = JOBS[k]; return `<div class="bs-card jc-card${k === sel ? ' on' : ''}" data-x="sel:${k}" style="--jc:${J.c}">${emb(k, 1)}<div><h4>${J.n}${k === cur ? ' <small class="jc-tag">지금 직업</small>' : ''}</h4><p class="muted">${J.d}</p><div class="cs">${skList(k)}</div></div></div>`; }).join('');
+    body += `<p class="muted jc-note">두 직업 모두 스킬 효과는 같고, 모습과 연출만 달라요. 고른 뒤 ✨ 전직 탭에서 확정해요.</p>`;
+    foot = jobBtn();
+  } else if (tab === 'need') {
+    body += `<div class="bs-card"><h4>🎯 전직 조건 <small>${CLASSES[p.cls].n} 계열</small></h4>
+      <div class="jc-req"><span>캐릭터 레벨 ${lvOk ? '✅' : ''}</span>${pbar(me.lv / JOB_REQ.lv, `Lv.${me.lv} / ${JOB_REQ.lv}`)}</div>
+      <div class="jc-req"><span>${CLASSES[p.cls].n} 무기로 잡은 몬스터 ${kOk ? '✅' : ''}</span>${pbar(kills / JOB_REQ.kills, `${fmtN(kills)} / ${fmtN(JOB_REQ.kills)}`)}</div>
+      <p class="muted jc-note">시험이나 퀘스트는 없어요. 조건을 채우면 바로 전직할 수 있어요. 처치 수는 사냥터에서 ${CLASSES[p.cls].n} 클래스로 잡은 몬스터만 세요.</p></div>
+      <div class="bs-card"><h4>🪙 비용</h4><p>처음 전직은 <b>무료</b>예요. 그 뒤 다른 직업으로 바꾸면 <b>레벨 × 200,000 골드</b>예요.</p>
+      <div class="cs">${chip(`지금 Lv.${me.lv} → 🪙 ${fmtN(jobCost(me.lv))}`)}${chip(`가진 골드 🪙 ${fmtN(me.gold)}`)}</div>
+      <p class="muted jc-note">레벨 · 경험치 · 처치 기록 · 장비 · 강화는 그대로예요. 배운 스킬은 직업마다 따로 기억돼서, 다시 그 직업으로 돌아오면 새로 배울 필요가 없어요.</p></div>`;
+    foot = jobBtn();
+  } else if (tab === 'job') {
+    body += `<div class="bs-card jc-pickrow">${mine.map(k => `<button class="jc-pk${k === sel ? ' on' : ''}" data-x="sel:${k}" style="--jc:${JOBS[k].c}">${emb(k)} ${JOBS[k].n}</button>`).join('')}</div>
+      <div class="bs-card jc-card on" style="--jc:${SJ.c}">${emb(sel, 1)}<div><h4>${cur ? `${CJ.n} → ${SJ.n}` : SJ.n}</h4><p class="muted">${SJ.d}</p>
+      <div class="cs">${cur && cur !== sel ? `${chip(`비용 🪙 ${fmtN(cost)}`)}${chip(`가진 골드 🪙 ${fmtN(me.gold)}`)}${chip(`변경 후 🪙 ${fmtN(Math.max(0, me.gold - cost))}`, cost > me.gold ? 'no' : '')}` : cur === sel ? chip('지금 직업') : chip('처음 전직은 무료')}</div></div></div>`;
+    foot = jobBtn();
+  } else {   // 스킬 해금
+    if (!cur) body += `<div class="bs-card jc-empty"><h4>🔓 전직 스킬</h4><p class="muted">먼저 전직해야 스킬을 배울 수 있어요.</p></div>`;
+    else if (CJ.cls !== p.cls) body += `<div class="bs-card jc-empty"><h4>🔓 전직 스킬</h4><p class="muted">지금 직업 ${CJ.n}의 스킬은 ${{ sword: '헤럴드', bow: '델빈', staff: '멀린' }[CJ.cls]}에게서 배울 수 있어요.</p></div>`;
+    else {
+      const n = jobSkN(me, cur), can = JOB_SK.filter((s, i) => i >= n && me.lv >= s.lv && JOB_SK.slice(n, i).every(q => me.lv >= q.lv)).length;
+      body += `<div class="bs-card"><h4>🔓 ${CJ.n} 스킬 <small>레벨이 돼도 저절로 배워지지 않아요. 여기서 해금해요</small></h4><ul class="jc-sk">${JOB_SK.map((s, i) => {
+        const st = i < n ? 'on' : me.lv >= s.lv ? 'can' : 'lock', nw = (S.jcNew || []).includes(s.id);
+        return `<li class="${st}${nw ? ' jc-unl' : ''}" style="--jc:${CJ.c}"><span class="jc-ski">${st === 'on' ? s.i : '🔒'}</span><div><b>${CJ.sk[i]}</b> <small>Lv.${s.lv}</small><p class="muted">${s.d} · 쿨타임 ${s.cd}초</p></div>${chip(st === 'on' ? '해금됨' : st === 'can' ? '해금 가능' : `Lv.${s.lv}부터`, st === 'on' ? 'up' : st === 'lock' ? 'no' : '')}</li>`; }).join('')}</ul>
+        <p class="muted jc-note">스킬은 사냥터에서 쿨타임마다 자동으로 써요. 효과는 모든 직업이 같아요.</p></div>`;
+      foot = bbtn('unlock', can ? `🔓 스킬 해금 (${can}개)` : n >= JOB_SK.length ? '모든 스킬을 배웠어요' : `Lv.${JOB_SK[n].lv}부터 배울 수 있어요`, '', { wide: true, main: true, dis: !can || !!S.jcBusy });
+    }
+    foot ||= bbtn('none', '배울 스킬이 없어요', '', { wide: true, dis: true });
+  }
+  S.jcNew = null;
   bsOpen({ id, icon: p.ico, name: `${p.role} ${p.nm}` }, {
     tag: { sword: '검의 길을 이끄는 노련한 기사', bow: '숲의 바람을 읽는 명궁', staff: '별과 달을 읽는 대마법사' }[p.cls],
-    tabs: JC_TABS, tab, body,
-    foot: bbtn('job', '✨ 전직하기', '준비 중', { wide: true, main: true, dis: true }),
-    ready: el => {
-      const cv = el.querySelector('.jc-pic'); if (!cv) return; const d = Math.min(devicePixelRatio || 1, 2), w = 96, h = 112;
-      cv.width = w * d; cv.height = h * d;
-      const draw = () => { if (!cv.isConnected) return; const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
-        drawChar(g, w / 2, h * .9, { ...p, dir: 1, moving: false, still: true, bubble: null }, performance.now() / 1000, w / 42); requestAnimationFrame(draw); };
-      requestAnimationFrame(draw);
-    },
-  }, a => { if (a === 'job') toast('🚧 전직은 준비 중이에요'); }, keep);
+    tabs: JC_TABS, tab, body, foot, ready: jcPicReady(p),
+  }, async a => {
+    if (a.startsWith('sel:')) { S.jcSel[p.cls] = a.slice(4); return reopen(); }
+    if (a === 'pick') {
+      if (S.jcBusy) return;
+      const to = JOBS[sel], from = CJ, c0 = cur ? jobCost(me.lv) : 0;
+      const msg = from ? `${from.n} → ${to.n}\n비용: 🪙 ${fmtN(c0)} (Lv.${me.lv} × 200,000)\n가진 골드: 🪙 ${fmtN(me.gold)} → 바꾼 뒤 🪙 ${fmtN(me.gold - c0)}\n스킬: ${from.n}에서 배운 스킬은 쉬고, 다시 돌아오면 그대로 써요. ${to.n} 스킬은 ${jobSkN(me, sel) ? `배운 ${jobSkN(me, sel)}개가 바로 켜져요` : '전직관에게서 새로 해금해요'}`
+        : `${to.n}(으)로 전직할까요?\n처음 전직은 무료예요.\n전직하면 ${CLASSES[to.cls].n} 클래스로 바뀌고, 스킬은 ✨ 스킬 탭에서 해금해요.`;
+      if (!await ask(msg, { title: from ? '직업 변경' : '전직', ok: from ? '바꾸기' : '전직하기' })) return;
+      S.jcBusy = 1; reopen();
+      const j = await act('/api/job/pick', { job: sel }); S.jcBusy = 0;
+      if (!j) return reopen();
+      closeModal(); jobSuccess(sel, !!j.from);   // 서버가 확정한 뒤에만 성공 연출
+      return;
+    }
+    if (a === 'unlock') {
+      if (S.jcBusy) return; S.jcBusy = 1; reopen();
+      const j = await act('/api/job/unlock', {}); S.jcBusy = 0;
+      if (j) { S.jcNew = j.got; sfx('levelup'); toast(`🔓 ${j.got.map(k => JOBS[j.job].sk[JOB_SK.findIndex(s => s.id === k)]).join(' · ')} 해금!`); }
+      return reopen();
+    }
+  }, keep);
+}
+// 전직관 창 왼쪽 위 NPC 그림 (계속 움직임)
+const jcPicReady = p => el => {
+  const cv = el.querySelector('.jc-pic'); if (!cv) return; const d = Math.min(devicePixelRatio || 1, 2), w = 96, h = 112;
+  cv.width = w * d; cv.height = h * d;
+  const draw = () => { if (!cv.isConnected) return; const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
+    drawChar(g, w / 2, h * .9, { ...p, dir: 1, moving: false, still: true, bubble: null }, performance.now() / 1000, w / 42); requestAnimationFrame(draw); };
+  requestAnimationFrame(draw);
+};
+// 전직 성공 연출 (약 3.2초, 지시문 11장): 화면 35% 어둡게 → 발밑 직업 문양 70→110→100% + 대표색 조각 → 짧은 세로 빛줄기와 새 직업명 → 성공 문구·스킬. 흰 화면 번쩍임 없음
+function jobSuccess(job, change) {
+  const J = JOBS[job]; document.querySelector('#jobFx')?.remove();
+  const el = document.createElement('div'); el.id = 'jobFx'; el.style.setProperty('--jc', J.c);
+  const frag = Array.from({ length: 8 }, (_, i) => `<i style="--a:${i * 45 + Math.random() * 20}deg;--d:${70 + Math.random() * 50}px"></i>`).join('');
+  el.innerHTML = `<div class="jf-dim"></div><div class="jf-mid"><div class="jf-emb"><span>${J.i}</span><div class="jf-frag">${frag}</div></div><div class="jf-ray"></div>
+    <div class="jf-name">${J.n}</div><div class="jf-ok">${change ? '직업 변경 완료' : '전직 성공'}</div>
+    <div class="jf-sk">${JOB_SK.map((s, i) => `<span>${jobSkN(me, job) > i ? s.i : '🔒'} ${J.sk[i]} <small>Lv.${s.lv}</small></span>`).join('')}</div></div>`;
+  iconize?.(el); document.body.appendChild(el); sfx('levelup');
+  el.onclick = () => el.remove(); setTimeout(() => el.classList.add('out'), 3200); setTimeout(() => el.remove(), 3700);
 }
 function openJc(p) { S.pick = { o: p, t: performance.now() }; p.dir = me.x < p.x ? -1 : 1; jcSheet(p); }
 // 바로가기: [아이콘, 이름, x, y]. 2026-11-17 이름만 짧게 (한 화면에 다 들어오게)
@@ -11372,7 +11527,7 @@ const ADM_VIEW = {
       body: `<div class="adm-info">테스트 계정 전용이에요. <b>내 캐릭터만</b> 바뀌고, 쓴 기록은 서버에 남아요.</div>
         <div class="btns cheat">${B('raid', 0, '🐉 드래곤 레이드 지금 열기')}${B('raid', 1, '👹 오우거 레이드 지금 열기')}${B('god', 0, god ? '😇 갓모드 끄기' : '😇 갓모드 켜기')}</div>
         <div class="btns cheat">${B('gold', 1e6, '🪙 골드 +100만')}${B('gold', 1e8, '🪙 골드 +1억')}${B('lvup', 1, '⬆️ +1업')}${B('lvup', 10, '⏫ +10업')}${B('lv', 55, '🌟 55레벨')}${B('lv', 1, '🌱 1레벨로')}${B('pots', 0, '🥤 물약·체력 가득')}</div>
-        <div class="btns cheat">${B('gear', 0, '🗡️ 최고 장비 + 최고 강화')}${B('titles', 0, '🏷️ 칭호 모두')}${B('skins', 0, '👕 모든 스킨')}${B('rskmax', 0, '⭐ 레이드 스킨 최고')}${B('skmax', 0, '⚡ 스킬 최고')}</div>
+        <div class="btns cheat">${B('gear', 0, '🗡️ 최고 장비 + 최고 강화')}${B('titles', 0, '🏷️ 칭호 모두')}${B('skins', 0, '👕 모든 스킨')}${B('rskmax', 0, '⭐ 레이드 스킨 최고')}${B('skmax', 0, '⚡ 스킬 최고')}${JOB_OPEN ? B('jobk', 0, '🎖️ 전직 처치 수 채우기') + B('jobreset', 0, '🎖️ 전직 기록 지우기') : ''}</div>
         <div class="btns cheat">${B('wood', 1000, '🪵 목재 +1000')}${B('stone', 1000, '🪨 석재 +1000')}${B('fishmax', 1, '🎣 낚싯대·미끼 최고')}${B('farmmax', 1, '🧺 호미·비료 최고')}${B('farm', 0, '🌾 텃밭 다 자람')}${B('work', 0, '🪓 알바 창고 가득')}${B('cool', 0, '⏱️ 기다림 없애기')}</div>
         <label class="adm-ck"><input type="checkbox" data-x="lgonly:0" ${me.life?.lgOnly ? 'checked' : ''}> 🐟 전설 물고기만 낚이기 (던지면 늘 낚임)</label>
         <label class="adm-ck"><input type="checkbox" data-x="lgcrop:0" ${me.life?.lgCrop ? 'checked' : ''}> 🌾 전설 작물만 수확하기 (지금부터 심는 씨앗)</label>

@@ -388,7 +388,7 @@ export function derive(c, opt) {
   const god = !!c.life?.god, am = (1 + (fx.atkP || 0) / 100) * (god ? 10 : 1);   // god: 관리자 갓모드 (안 맞음 + 공격력 10배)
   const atk = Math.round(((staff ? 3 : wAtk) + ((bow ? dex * wt.k : str * (staff ? 2 : wt.k)) + c.lv) * (staff ? 1 : wt.gap)) * am), mag = Math.round(((staff ? wAtk : 0) + (int * (staff ? wt.k : 2) + c.lv) * (staff ? wt.gap : 1)) * am);
   const nb = o.nb === false ? 0 : newbie(c);   // 2026-11-21 초보자 버프 (1~50레벨): 경험치·골드 2배
-  return { god, b, str, dex, int, luk, atk, nb, mag, hit: staff ? mag : atk, magic: staff, far: !!wt.far, wt: cls, cls, fx, skills: mySkills(c, cls),
+  return { god, b, str, dex, int, luk, atk, nb, mag, hit: staff ? mag : atk, magic: staff, far: !!wt.far, wt: cls, cls, fx, skills: [...mySkills(c, cls), ...jobSkills(c, cls)],   /* 2026-11-23 전직 스킬도 같은 목록 */
     def: Math.round((def + str * .5) * (1 + (fx.defP || 0) / 100)), mdef: Math.round((def * .5 + int * .5) * (1 + ((fx.defP || 0) + (fx.mdefP || 0)) / 100)), maxHp: Math.round((100 + c.lv * 20 + str * 5 + dex * 2 + hp) * (1 + (fx.hpP || 0) / 100)),
     gap: wt.gap / Math.min(bow ? BOW_ASPD_MAX : 2, 1 + dex * .005) / (1 + (fx.aspd || 0) / 100), spd: Math.min(1.8, (1 + dex * .003) * (1 + (fx.spdP || 0) / 100)), crit: Math.min(CRIT_MAX, 5 + luk * .25 + (fx.crit || 0)), critRaw: 5 + luk * .25 + (fx.crit || 0), critOv: critOver(5 + luk * .25 + (fx.crit || 0)), critM: 1.5 + ((fx.critD || 0) + critOver(5 + luk * .25 + (fx.crit || 0))) / 100,
     eva: Math.min(45, dex * .2 + (fx.eva || 0)), sp: Math.min(SP_MAX, 5 + int * .1 + (fx.sp || 0)), spMul: Math.min(SPMUL_MAX, 2 + int * .02) * (wt.sp || 1), goldB: nbB(nb, NEWBIE.gold, Math.min(LUK_GOLD_MAX, luk) + (fx.goldP || 0)), expB: nbB(nb, NEWBIE.exp, fx.expP || 0), enhB: Math.min(15, luk * .05 + (fx.enhB || 0)),
@@ -713,7 +713,7 @@ export const WISH_BLESS = { min: 3, fx: { expP: 20 } }, WISH_BUFF_MIN = 30;
 export const WISH_N = { pots: [10, 100], bgc: [10, 30], tix: [1, 3] };
 //              [id, 아이콘, 이름, Lv.1 확률, Lv.100 확률]
 export const WISH_K = [['pots', '🍹', '음료', 50, 30], ['atk', '⚔️', '공격력 버프', 10, 18], ['gold', '💰', '골드 버프', 10, 18], ['exp', '📘', '경험치 버프', 10, 18],
-  ['bgc', '🎱', '빙고 코인', 5, 5], ['tix', '🎫', '황금 던전 티켓', 3, 5], ['golden', '👑', '황금기', 2, 5], ['jackpot', '💰', '잭팟', 10, 1]];
+  ['bgc', '🎱', '빙고 코인', 5, 5], ['tix', '🎫', '황금 던전 티켓', 3, 5], ['golden', '👑', '황금기', 2, 5.7], ['jackpot', '💰', '잭팟', 10, .3]];   // 2026-11-23 사용자: Lv.100 잭팟 1 → 0.3%, 줄어든 0.7%p는 황금기로 (5 → 5.7%)
 export const WISH_PICK = WISH_K.map(x => x[0]).filter(k => k !== 'pots' && k !== 'jackpot');   // 💎 큰 소원(10배 값)으로 노릴 수 있는 것: 그 확률 2배, 늘어난 만큼 음료에서 뺌. 음료·잭팟은 못 고름 (사용자 결정)
 const wLt = lv => Math.max(0, Math.min(1, ((lv | 0) - 1) / 99)), wLerp = (a, b, lv) => a + (b - a) * wLt(lv);
 export function wishOdds(lv, pick) {
@@ -923,6 +923,10 @@ export function buffFx(c) {
   for (const k in COUPONS) if (cpnLeft(c, k) > 0) addFx(fx, COUPONS[k].fx);   // 🎟️ 이벤트 상점 쿠폰
   return fx;
 }
+// 2026-11-23 사용자: 황금 던전은 기간제 버프를 하나도 안 씀 → 능력치·장비(옵션)·스킨·칭호·도감처럼 영구로 오른 것만
+// 빠지는 것: 분수 버프·황금기·축복 · 이벤트 쿠폰 · 마을 전체 효과(사건·방송·공동 건설) · 초보자 버프 · 전투 중 버프 스킬(전투 함성·매의 눈 등)
+export function pureFx(c) { const fx = titleFx(c); addFx(fx, skinFx(c)); addFx(fx, dexFx(c)); addFx(fx, gearFx(c)); return fx; }
+export function gdgDerive(c) { const D = derive(c, { fx: pureFx(c), nb: false }); D.skills = D.skills.filter(k => k.s.k !== 'buff' && k.s.k !== 'awake'); return D; }
 export function gearFx(c) { const fx = {}; for (const s of [...ARMOR_SLOTS, CLASSES[c.cls] ? c.cls : 'sword']) addFx(fx, Object.fromEntries(c.equip?.[s]?.o || [])); return fx; }
 // 세부 표 (2026-11-21): 능력치·레벨만 → 장비 → 스킨 → 도감 → 칭호 → 버프·마을 → 초보자 순서로 하나씩 더해 각 단계에서 오른 만큼. 다 더하면 지금 값과 같음
 export function deriveSteps(c) {
@@ -1201,6 +1205,50 @@ export function mySkills(c, cls = c.cls) {
   const o = c.life?.sk || {};
   return SKILLS.filter(s => s.cls === cls && o[s.id] > 0).map(s => ({ s, lv: Math.min(SK_MAX, skLv(o[s.id])), p: skPow(s, Math.min(SK_MAX, skLv(o[s.id]))) }));
 }
+// ───────── 🎖️ 전직 (2026-11-23, 원본: 사용자 지시문 「치복RPG_전직시스템」) ─────────
+// 기본 클래스(검사·궁수·마법사)는 예전처럼 언제든 무료로 바꿈. 전직은 그 위에 하나만 가짐: life.jc = { job, sk: { 직업id: 해금한 스킬 수 0~3 }, n: 전직·변경 횟수, at }
+// 전직 직업은 그 계열(cls) 클래스를 들고 있을 때만 켜짐 (다른 클래스로 바꾸면 전직 스킬은 쉬고, 돌아오면 다시 켜짐)
+// 조건: 레벨 100 + 그 계열 무기로 잡은 몬스터 20,000 (life.cnt.kw_<cls>, 사냥터 서버 계산 reward가 셈). 처음은 무료, 다른 전직 직업으로 바꾸면 레벨 × 200,000 골드
+// 2026-11-23 사용자: 먼저 다른 업데이트를 올리려고 전직은 잠시 숨김 → JOB_OPEN = false 동안 전직 스킬·전직·해금 모두 꺼짐 (전직관은 '준비 중' 창). 열 때 true로
+export const JOB_OPEN = false;
+export const JOB_REQ = { lv: 100, kills: 20000, cost: 200000 };
+export const jobCost = lv => Math.floor(lv) * JOB_REQ.cost;   // 레벨에 정비례 (제곱·반올림·가산 없음)
+// c 대표색 · hits 전 맵 광역 공격 타수 · sk 스킬 이름 [어그로, 광역, 각성] · d 설명 (색은 지시문 팔레트)
+export const JOBS = {
+  berserker: { cls: 'sword', n: '버서커', i: '🪓', c: '#A83732', hits: 5, sk: ['광전사의 포효', '피의 폭풍', '피의 각성'], d: '피를 끓이며 앞으로만 나아가는 광전사. 거친 일격으로 적을 베어 넘겨요' },
+  paladin: { cls: 'sword', n: '팔라딘', i: '🛡️', c: '#D8B767', hits: 5, sk: ['신성한 도발', '천상의 심판', '신성 강림'], d: '빛의 맹세를 지키는 성기사. 단정한 신성의 힘으로 적을 심판해요' },
+  ranger: { cls: 'bow', n: '레인저', i: '🎯', c: '#7A9C71', hits: 20, sk: ['유인 화살', '애로우 스톰', '극한 집중'], d: '바람을 읽는 정찰병. 끝없이 쏟아지는 화살로 전장을 덮어요' },
+  wildhunter: { cls: 'bow', n: '와일드헌터', i: '🐺', c: '#667F59', hits: 10, sk: ['야수의 포효', '야생의 대행진', '야수의 본능'], d: '숲의 짐승들과 함께 사냥하는 사냥꾼. 야수 무리가 적에게 돌진해요' },
+  summoner: { cls: 'staff', n: '서머너', i: '🔮', c: '#6497AE', hits: 5, sk: ['정령의 부름', '정령왕의 분노', '정령 동화'], d: '네 원소의 정령을 부리는 소환사. 화염·얼음·번개·대지가 차례로 몰아쳐요' },
+  warlock: { cls: 'staff', n: '워록', i: '💀', c: '#795A9A', hits: 10, sk: ['영혼의 낙인', '종말의 저주', '암흑 해방'], d: '금지된 저주를 다루는 흑마법사. 적의 발밑부터 서서히 무너뜨려요' },
+};
+// 전직 스킬 3단계 (직업이 달라도 효과·수치는 모두 같음. 이름·연출만 다름). 기존 스킬 목록(D.skills)에 끼워서 자동 사냥·쿨타임·현황판 아이콘을 그대로 씀
+//   aggro: dur초 동안 사냥터 일반 몬스터가 모두 나에게 몰려옴 → 서버 계산은 몬스터 사이를 걷는 시간 × walk
+//   storm: dur초 동안 사냥터 모든 몬스터에게 공격력 m배(총합). 타수(hits)만 직업마다 다르고 총피해는 같음 (치명타는 기대값으로 한 번에 계산 → 타수가 달라도 같음)
+//   awake: dur초 동안 공격력 +atk% · 공격 속도 +aspd% · 치명타 확률 +crit%p (기존 스킬 버프와 따로 켜짐)
+export const JOB_SK = [
+  { id: 'j_aggro', lv: 100, k: 'aggro', i: '📢', dur: 10, cd: 10, walk: .5, d: '사냥터의 모든 일반 몬스터가 10초 동안 나에게 몰려와요' },
+  { id: 'j_storm', lv: 110, k: 'storm', i: '🌪️', dur: 5, cd: 20, m: 10, d: '5초 동안 사냥터의 모든 몬스터에게 공격력 1,000%만큼 피해를 나눠 줘요' },
+  { id: 'j_awake', lv: 120, k: 'awake', i: '✨', dur: 15, cd: 60, atk: 30, aspd: 20, crit: 5, d: '15초 동안 공격력 +30% · 공격 속도 +20% · 치명타 확률 +5%p' },
+];
+export const JOB_AW = JOB_SK[2];
+export const jobOf = c => (JOBS[c?.life?.jc?.job] ? c.life.jc.job : '');
+export const jobKills = (c, cls) => c?.life?.cnt?.['kw_' + cls] || 0;
+// 그 직업으로 전직할 수 있나 (레벨 · 그 계열 무기 처치 수)
+export const jobReady = (c, job) => !!JOBS[job] && c.lv >= JOB_REQ.lv && jobKills(c, JOBS[job].cls) >= JOB_REQ.kills;
+// 해금한 스킬 수 (직업마다 따로 영구 저장 → 다른 직업으로 바꿨다 돌아와도 그대로)
+export const jobSkN = (c, job) => Math.max(0, Math.min(JOB_SK.length, c?.life?.jc?.sk?.[job] || 0));
+// 지금 쓸 수 있는 전직 스킬 (전직 계열 클래스를 들고 있고 · 해금했고 · 레벨이 되는 것). 모양은 mySkills와 같음 {s, lv, p}
+export function jobSkills(c, cls = c.cls) {
+  const j = jobOf(c); if (!JOB_OPEN || !j || JOBS[j].cls !== cls) return [];
+  return JOB_SK.slice(0, jobSkN(c, j)).filter(s => c.lv >= s.lv).map((s, i) => ({ s: { ...s, cls, job: j, n: JOBS[j].sk[JOB_SK.indexOf(s)], r: 3 }, lv: 1,
+    p: { cd: s.cd, dur: s.dur, m: s.m || 0, n: JOBS[j].hits, walk: s.walk || 1, atk: s.atk || 0, crit: s.crit || 0, aspd: s.aspd || 0, any: 1, job: j } }));
+}
+// 기존 데이터: 무기별 처치 수가 없던 때의 처치(cnt.kills)는 처음 한 번 지금 클래스 무기로 셈 (life.kwb 표시)
+export function jobFix(c) {
+  const L = c.life; if (!L || L.kwb) return; L.kwb = 1;
+  const k = L.cnt?.kills || 0; if (k > 0) L.cnt['kw_' + (CLASSES[c.cls] ? c.cls : 'sword')] = (L.cnt['kw_' + c.cls] || 0) + k;
+}
 // 스킬 뽑기: 직업 상관없이 18종 중에서 나옴. 많이 뽑을수록 뽑기 레벨이 올라 → 값이 오르고 전설 확률도 조금 오름
 export const SKILL_GACHA = {
   need: [20, 40, 70, 110, 160, 230, 320],                              // 다음 레벨까지 필요한 횟수 (Lv.1→2 …)
@@ -1257,7 +1305,7 @@ export const raidCrowd = n => 1 + Math.min(.6, Math.max(0, (n || 1) - 1) * .03);
 export const raidDps = D => {
   const cm = (1 + Math.min(CRIT_MAX, D.crit) / 100 * ((D.critM || 1.5) - 1)) * (1 + (D.bossP || 0) / 100);
   let sk = 0, bm = 1;
-  for (const { s, p } of D.skills || []) { if (s.k === 'hit') sk += D.hit * (p.m * p.n + p.dot) / p.cd; else if (s.k === 'summon') sk += D.hit * p.m * (p.dur / p.fr) / p.cd; else if (s.k === 'buff') bm += p.atk / 100 * Math.min(1, p.dur / p.cd); }
+  for (const { s, p } of D.skills || []) { if (s.k === 'hit') sk += D.hit * (p.m * p.n + p.dot) / p.cd; else if (s.k === 'summon') sk += D.hit * p.m * (p.dur / p.fr) / p.cd; else if (s.k === 'buff' || s.k === 'awake') bm += p.atk / 100 * Math.min(1, p.dur / p.cd); }   // 2026-11-23 전직 각성도 (레이드에선 광역·어그로는 안 씀)
   return Math.max(1, Math.round((D.hit / D.gap * (1 + (D.sp || 0) / 100 * ((D.spMul || 2) - 1)) * bm * (1 + (D.fx?.frz || 0) / 100 * FREEZE.raid) + sk) * cm));
 };
 // 보스 공격 순서 (시작 시각으로 정해짐 → 모두의 화면이 같음). at = 시작 뒤 초, k = 종류, x·y = 칸 좌표, warn = 미리 보여 주는 초

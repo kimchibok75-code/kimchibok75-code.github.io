@@ -15,6 +15,7 @@ import { Chzzk } from './chzzk.js';
 export { Chzzk };
 import { Raid } from './raid.js';
 import { Quiz } from './quiz.js';
+import { JOB_OPEN, JOBS, JOB_REQ, JOB_SK, jobCost, jobOf, jobKills, jobSkN, jobFix, gdgDerive } from '../../assets/js/game-rules.js';   // 2026-11-23 전직 · 황금 던전 버프 빼기
 import { bingoCoins, HALL_FUND, wishCost, WISH_PICK, WISH_BLESS, WISH_BUFF_MIN, wishBuff, HUNT_TIX, GOLD_DG, gdgCap, gdgSweep, gdgTix } from '../../assets/js/game-rules.js';
 import { maintGet, maintSet, MAINT_MSG } from './maint.js';
 import { track, bumpReject, scan, snapAll, restore, groups, hash as gHash, devOf } from './guard.js';
@@ -385,7 +386,7 @@ async function play(env, user, fn, pu) {   // pu: 사냥 중 화면에서 마신
   for (let tries = 0; tries < 4; tries++) {
     const r = await env.DB.prepare('SELECT * FROM characters WHERE user_id = ?').bind(user.id).first();
     const W = await world(env), c = toChar(r), at = now(), out = {}; c._adm = !!user.is_admin; c.gfx = worldFx(W, at); c._w = W;
-    const lv0 = c.lv, g0 = c.gold; c._spent = 0; dailyState(c, at); npcState(c, at); guideInit(c);
+    const lv0 = c.lv, g0 = c.gold; c._spent = 0; dailyState(c, at); npcState(c, at); guideInit(c); jobFix(c);   // jobFix: 예전 처치 수를 무기별 처치 수로 한 번 옮김 (전직 조건)
     if (guideQ(c)?.[0] === 'wish' && c.life.gq.wr !== c.life.gq.i) { c.life.wishAt = 0; c.life.gq.wr = c.life.gq.i; }   // 2026-11-20 가이드가 분수 단계가 되면 소원 쿨타임 한 번 없앰
     if (!c.hunt) {   // 마을: 체력이 1초에 2%씩 참
       const max = derive(c).maxHp;
@@ -574,6 +575,33 @@ const GAME = {
     gdgLock(c);
     c.cls = b.cls; c.hp = Math.min(c.hp, derive(c).maxHp);
   },
+  // 2026-11-23 🎖️ 전직 · 직업 변경 (전직의 숲 전직관). 처음은 무료, 그 뒤 다른 전직 직업으로 바꾸면 레벨 × 200,000 골드
+  // 조건은 바꿀 직업 계열 무기로 잡은 몬스터 수까지 다시 확인. 저장은 play()의 ver 확인으로 한 번만 됨 → 두 번 눌러도 두 번째는 '이미 그 직업'으로 거절 (이중 차감 없음)
+  '/api/job/pick'(c, b, at) {
+    if (!JOB_OPEN) fail(400, '전직은 준비 중이에요');
+    const job = String(b.job || ''); if (!own(JOBS, job)) fail(400, '없는 직업이에요');
+    townOnly(c); gdgLock(c);
+    const J = c.life.jc = { job: '', sk: {}, n: 0, ...(c.life.jc || {}) }; J.sk = { ...(J.sk || {}) };
+    if (J.job === job) fail(400, '이미 그 직업이에요');
+    if (c.lv < JOB_REQ.lv) fail(400, `${JOB_REQ.lv}레벨부터 전직할 수 있어요`);
+    const cls = JOBS[job].cls, kk = jobKills(c, cls);
+    if (kk < JOB_REQ.kills) fail(400, `${CLASSES[cls].n} 무기로 몬스터를 ${JOB_REQ.kills.toLocaleString()}마리 잡아야 해요 (지금 ${kk.toLocaleString()}마리)`);
+    const from = JOBS[J.job] ? J.job : '', cost = from ? jobCost(c.lv) : 0;
+    if (cost) spend(c, cost);
+    J.job = job; J.n = (J.n || 0) + 1; J.at = at;
+    c.cls = cls; c.hp = Math.min(c.hp, derive(c).maxHp);   // 전직한 계열 무기로 바로 바꿔 듦 (전직 스킬이 켜지게)
+    return { job, from, cost, log: ['job', `${from ? JOBS[from].n : '첫 전직'} → ${JOBS[job].n}${cost ? ` −${cost}` : ''}`] };
+  },
+  // 전직 스킬 해금: 그 직업 전직관에서 [스킬 해금]. 레벨이 되는 스킬을 순서대로 모두 (비용 없음, 직업마다 영구 저장)
+  '/api/job/unlock'(c) {
+    if (!JOB_OPEN) fail(400, '전직은 준비 중이에요');
+    const j = jobOf(c); if (!j) fail(400, '먼저 전직해 주세요');
+    const J = c.life.jc; J.sk = { ...(J.sk || {}) }; let n = jobSkN(c, j); const got = [];
+    while (n < JOB_SK.length && c.lv >= JOB_SK[n].lv) { got.push(JOB_SK[n].id); n++; }
+    if (!got.length) fail(400, n >= JOB_SK.length ? '모든 스킬을 이미 배웠어요' : `${JOB_SK[n].lv}레벨이 되면 배울 수 있어요`);
+    J.sk[j] = n;
+    return { got, job: j, log: ['job', `${JOBS[j].n} 스킬 해금 ${got.join(',')}`] };
+  },
   // 능력치 프리셋: 바꾸기 · 이름 정하기
   '/api/preset/use'(c, b) {
     const i = Number(b.i); if (!Number.isInteger(i) || i < 0 || i >= PRESETS) fail(400, '없는 프리셋이에요');
@@ -696,7 +724,7 @@ const GAME = {
   // 2026-11-22 v2: 입장하면 티켓 1장 + 시작 시각·초당 피해를 기억 (life.gdg.cur). 화면에서 진짜로 싸운 뒤 /api/gdg/end 로 처치 수를 보냄
   '/api/gdg/run'(c, b, at) {
     townOnly(c); if (c.jobAt) fail(400, '카페 알바 중에는 들어갈 수 없어요');
-    const g = gdgTicket(c, at), D = derive(c);
+    const g = gdgTicket(c, at), D = gdgDerive(c);   // 2026-11-23 기간제 버프 없이 (화면 enterGd와 같은 값)
     g.n--; g.runs = (g.runs || 0) + 1; g.cur = { at, dps: Math.round(raidDps(D) * 100) / 100 }; c.life.cnt.gdg = (c.life.cnt.gdg || 0) + 1;
     return { gdg: { start: at, hp0: D.maxHp, left: g.n }, log: ['gdg', '입장'] };
   },
@@ -1471,6 +1499,8 @@ function cheat(c, k, b, at, env, user) {
   if (k === 'pots') { for (const p of ['s', 'l', 'xl']) c.pots[p] = (c.pots[p] || 0) + 50; c.hp = derive(c).maxHp; return { msg: '물약 50개씩 + 체력 가득' }; }
   if (k === 'titles') { L.titles = TITLES.map(x => x.id); return { msg: `칭호 ${TITLES.length}개 모두 받음` }; }
   if (k === 'skins') { c.hats = [...new Set([...c.hats, ...HATS.map(h => h.id), ...EYE_SKINS.filter(e => e.id !== 'dot').map(e => 'eye:' + e.id), ...SUITS.map(s => 'suit:' + s.id), ...WSKINS.map(wskKey)])]; return { msg: '스킨 모두 받음' }; }
+  if (k === 'jobk') { for (const s of ['sword', 'bow', 'staff']) L.cnt['kw_' + s] = Math.max(L.cnt['kw_' + s] || 0, JOB_REQ.kills); L.kwb = 1; return { msg: `무기별 처치 수 모두 ${JOB_REQ.kills.toLocaleString()} (전직 시험)` }; }   // 2026-11-23 전직 시험용
+  if (k === 'jobreset') { delete L.jc; return { msg: '전직 기록을 지웠어요 (시험용)' }; }
   if (k === 'skmax') { L.sk = L.sk || {}; for (const x of SKILLS) L.sk[x.id] = Math.max(L.sk[x.id] || 0, SK_NEED[SK_MAX - 1]); return { msg: `스킬 ${SKILLS.length}개 모두 Lv.${SK_MAX}` }; }   // 2026-11-20 모든 스킬 최고 레벨
   if (k === 'rskmax') {   // 레이드 스킨 모두 + 최고 레벨 (2026-11-18)
     const keys = Object.values(RAID_BOSS).flatMap(b => raidSet(b.set)), need = 2 ** (RSK.max - 1);
