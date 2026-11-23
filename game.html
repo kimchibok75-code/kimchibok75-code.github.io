@@ -84,6 +84,7 @@ h3.sub { margin: 14px 0 6px; font-size: calc(15px * var(--fs)); }
 .gtable td b { display: block; }
 .opts { display: flex; flex-wrap: wrap; gap: 2px; justify-content: center; margin-top: 3px; }
 .opts small { font-size: calc(10.5px * var(--fs)); background: #fff4d6; color: #8a5a12; border-radius: 6px; padding: 1px 5px; white-space: nowrap; }
+#liveBanner:not([hidden]) + .roombtn { top: 102px; }   /* 2026-11-23 방송 중이면 "김치복 생방송 중" 띠 아래로 (치복동·집·전직의 숲에서 겹쳤음) */
 .roombtn { position: absolute; top: 58px; left: 50%; transform: translateX(-50%); z-index: 6; padding: 9px 16px; border-radius: 14px; border: 2px solid var(--ink); background: #fff4e0; font: inherit; font-weight: 800; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,.18); }
 .placebar { position: absolute; top: 100px; left: 50%; transform: translateX(-50%); z-index: 6; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; align-items: center; background: #fff; border: 2px solid var(--ink); border-radius: 14px; padding: 8px 10px; box-shadow: 0 6px 18px rgba(0,0,0,.18); font-weight: 700; max-width: calc(100% - 24px); }
 .roofdot { display: inline-block; width: 24px; height: 24px; border-radius: 7px; border: 2px solid var(--ink); }
@@ -9462,20 +9463,20 @@ function syncBars() {
 // 2026-11-23 사용자: 능력치 줄 옆 i 설명 (올리거나 누르면 보임)
 // 2026-11-23 전투 수치 i 설명 (짧고 쉽게: 무엇인지 → 무엇으로 오르는지)
 const DV_TIP = {
-  atk: '검·활로 때리는 세기예요. 검사는 힘, 궁수는 민첩 · 무기 · 강화로 올라요.',
-  mag: '지팡이로 때리는 세기예요. 마법사는 지력 · 지팡이 · 강화로 올라요.',
+  atk: '검·활로 때리는 세기예요. 검사는 힘, 궁수는 민첩(주 능력치)과 무기 · 강화로 올라요. 다른 직업의 주 능력치는 공격력에 안 들어가요.',
+  mag: '지팡이로 때리는 세기예요. 마법사는 지력(주 능력치)과 지팡이 · 강화로 올라요.',
   def: '몬스터의 보통 공격을 줄여요. 갑옷·모자·신발과 힘으로 올라요.',
   mdef: '🔮 마법 공격을 줄여요. 방어구와 지력으로 올라요.',
   maxHp: '체력이에요. 레벨 · 방어구 · 힘(+5) · 민첩(+2) · 마법사 지력(+3)으로 올라요.',
-  gap: '한 번 때리고 다음 공격까지 걸리는 시간이에요. 짧을수록 빨라요. 주 능력치 1점당 0.5% 빨라져요 (최대 2배, 활 2.3배).',
-  spd: '걷는 속도예요. 능력치로는 안 올라요. 검사는 기본 +30%, 나머지는 스킨·장비 옵션으로 올라요.',
+  get gap() { return `한 번 때리고 다음 공격까지 걸리는 시간이에요. 짧을수록 빨라요. 주 능력치 1점당 ${+(MAIN.aspd * 100).toFixed(2)}% 빨라져요 (최대 ${MAIN.aspdCap.sword}배, 활 ${MAIN.aspdCap.bow}배).`; },
+  spd: '걷는 속도예요. 능력치로는 안 올라요. 검사는 기본 +15%, 나머지는 스킨·장비 옵션으로 올라요.',
   crit: '보통 공격이 치명타로 터질 확률이에요. 주 능력치 1점당 +0.1%p, 최대 70% (궁수 매의 눈 중에는 100%).',
   critM: '치명타가 터지면 이만큼 더 아파요. 장비 옵션으로 올라요.',
   critOv: '매의 눈으로 100%를 넘긴 치명타 확률은 치명타 피해로 바뀌어요.',
   eva: '몬스터 공격을 아예 피할 확률이에요. 민첩 1점당 +0.2%, 최대 45%.',
   sp: '기본 공격과 전직 광역 스킬이 필살기로 터질 확률이에요. 필살기가 터지면 치명타는 안 굴려요. 검사·궁수 최대 10%, 마법사 30% (마법 보호막 중 40%).',
   spMul: '필살기가 터지면 이 배율만큼 세져요. 검사·궁수 최대 4배, 마법사 6.5배.',
-  goldB: '사냥 · 레이드 골드가 이만큼 늘어요. 운 1점당 +1% (최대 +100%), 장비·스킨·칭호로도 올라요.',
+  goldB: '사냥 · 레이드 골드가 이만큼 늘어요. 장비 · 스킨 · 칭호 · 버프로 올라요 (운과는 상관없어요).',
   expB: '경험치가 이만큼 늘어요. 스킨 · 칭호 · 버프로 올라요.',
   enhB: '대장간 강화 성공 확률이 이만큼 올라요. 운 1점당 +0.05%p.',
 };

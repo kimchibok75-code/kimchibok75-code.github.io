@@ -98,16 +98,28 @@ export const ITEM_NAMES = {
 };
 // 단계별 기본 수치 (일반 등급 기준). 무기 공격력 · 방어구 방어 · 방어구 체력
 export const W_ATK = [7, 15, 34, 72, 145, 280, 540, 1040, 2000], A_DEF = [3, 8, 17, 36, 72, 140, 270, 520, 1000], A_HP = [17, 38, 85, 180, 360, 700, 1350, 2600, 5000];
-export const STATS = {   // 2026-11-23 능력치 개편: 주 능력치(검사 힘 · 궁수 민첩 · 마법사 지력) 하나가 공격·공속·치명·필살을 같이 올림. d = 캐릭터창 i 설명 (줄바꿈 <br>)
-  str: { n: '힘', i: '💪', main: 'sword', d: '<b>검사의 주 능력치</b><br>⚔️ 공격력 +2.6, 공격력 +0.1% <small>(검사일 때)</small><br>⚡ 공격 속도 +0.5% <small>(최대 2배)</small><br>🎯 치명타 확률 +0.1%p <small>(최대 70%)</small><br>💥 필살기 확률 +0.03%p <small>(최대 10%)</small> · 필살기 피해 +1% <small>(최대 4배)</small><br>❤️ 체력 +5 · 🛡️ 물리 방어 +0.5 <small>(모든 직업)</small>' },
-  dex: { n: '민첩', i: '🏃', main: 'bow', d: '<b>궁수의 주 능력치</b><br>🏹 공격력 +2, 공격력 +0.115% <small>(궁수일 때)</small><br>⚡ 공격 속도 +0.5% <small>(최대 2.3배)</small><br>🎯 치명타 확률 +0.1%p <small>(최대 70%, 매의 눈 100%)</small><br>💥 필살기 확률 +0.03%p <small>(최대 10%)</small> · 필살기 피해 +1% <small>(최대 4배)</small><br>❤️ 체력 +2 · 💨 회피 +0.2% <small>(최대 45%, 모든 직업)</small>' },
-  int: { n: '지력', i: '🧠', main: 'staff', d: '<b>마법사의 주 능력치</b><br>🔮 마력 +1.7, 마력 +0.06% · 체력 +3 <small>(마법사일 때)</small><br>⚡ 공격 속도 +0.5% <small>(최대 2배)</small><br>🎯 치명타 확률 +0.1%p <small>(최대 70%)</small><br>💥 필살기 확률 +0.1%p <small>(최대 30%, 마법 보호막 중 40%)</small> · 필살기 피해 +2% <small>(최대 6.5배)</small><br>🛡️ 마법 방어 +0.5 <small>(모든 직업)</small>' },
-  luk: { n: '운', i: '🍀', d: '<b>살림 능력치</b> <small>(모든 직업, 전투에는 안 들어가요)</small><br>💰 골드 +1% <small>(최대 +100%)</small><br>🐟 물고기 · 작물 값 +0.1% <small>(최대 +30%)</small><br>🍀 행운 +0.01% <small>(최대 5%)</small>: 물고기 한 마리 더 · 나무·바위 두 배 · 작물 하나 더<br>🔨 강화 성공 +0.05%p<br><small>장비·스킬 뽑기 확률과는 상관없어요</small>' } };
+export const STATS = {   // 2026-11-24 설명 다시: 위 묶음 = 그 직업이 찍을 때(주 능력치), 아래 묶음 = 어떤 직업이든. 숫자는 MAIN에서 읽음 (d는 getter)
+  str: { n: '힘', i: '💪', main: 'sword', get d() { return statDesc('sword', '⚔️ 검사', '공격력', MELEE_K, ['❤️ 체력 +5', '🛡️ 물리 방어 +0.5']); } },
+  dex: { n: '민첩', i: '🏃', main: 'bow', get d() { return statDesc('bow', '🏹 궁수', '공격력', BOW_DEX, ['❤️ 체력 +2', '💨 회피 +0.2% <small>(최대 45%)</small>']); } },
+  int: { n: '지력', i: '🧠', main: 'staff', get d() { return statDesc('staff', '🔮 마법사', '마력', STAFF_K, ['🛡️ 마법 방어 +0.5'], ['❤️ 체력 +' + MAIN.staffHp]); } },
+  luk: { n: '운', i: '🍀', get d() { return ['<b>👥 어떤 직업이든</b> <small>(생활 능력치 · 사냥·레이드에는 영향 없어요)</small>', '· 🐟 물고기 · 작물 값 +' + LUK_VAL.k + '% <small>(최대 +' + LUK_VAL.max + '%)</small>', '· 🍀 행운 +' + LUCKY.k + '% <small>(최대 ' + LUCKY.max + '%)</small>: 물고기 한 마리 더 · 나무·바위 두 배 · 작물 하나 더', '· 🔨 강화 성공 +0.05%p', '<small>장비·스킬 뽑기 확률과는 상관없어요</small>'].join('<br>'); } } };
+// 능력치 한 줄 설명 만들기: cls = 이 능력치가 주 능력치인 직업
+function statDesc(cls, who, atkN, k, all, mainExtra = []) {
+  const pc = v => +(v * 100).toFixed(3) + '%', [spK, spC] = MAIN.sp[cls], [smK, smC] = MAIN.spm[cls];
+  return [`<b>${who}가 찍으면</b> <small>(주 능력치)</small>`,
+    `· ${cls === 'staff' ? '🔮' : '⚔️'} ${atkN} +${k} · 전체 ${atkN} +${pc(MAIN.atk[cls])}`,
+    `· ⚡ 공격 속도 +${pc(MAIN.aspd)} <small>(최대 ${MAIN.aspdCap[cls]}배)</small>`,
+    `· 🎯 치명타 확률 +${MAIN.crit}%p <small>(최대 ${CRIT_MAX}%${cls === 'bow' ? ', 매의 눈 100%' : ''})</small>`,
+    `· 💥 필살기 확률 +${spK}%p <small>(최대 ${spC}%${cls === 'staff' ? ', 마법 보호막 중 ' + MSHIELD.cap + '%' : ''})</small> · 필살기 피해 +${pc(smK)} <small>(최대 ${smC}배)</small>`,
+    ...mainExtra.map(x => '· ' + x),
+    '<b>👥 어떤 직업이든</b>', ...all.map(x => '· ' + x),
+    '<small>다른 직업이 찍으면 아래 묶음만 받아요</small>'].join('<br>');
+}
 // 강화: 장비가 아니라 장비 칸(슬롯)을 강화. 장비를 바꿔도 강화 단계는 그대로
 // 2026-11-23 능력치 개편 (사용자): 주 능력치(검사 힘 · 궁수 민첩 · 마법사 지력) 하나가 공격력·공격 속도·치명타·필살기를 같이 올림
-//   이동 속도는 능력치에서 뺌 (스킨으로) · 검사는 기본 이동 +30% · 궁수는 몬스터 사이 걷는 시간 ×0.85 · 마법사는 지력 1당 체력 +3
+//   이동 속도는 능력치에서 뺌 (스킨으로) · 검사는 기본 이동 +15% (2026-11-24 #46) · 궁수는 몬스터 사이 걷는 시간 ×0.85 · 마법사는 지력 1당 체력 +3
 //   운은 전투 능력치가 아님: 골드 · 물고기·작물 값 · 행운(가끔 두 배) · 강화 확률. 뽑기 확률과는 상관없음
-export const MAIN = { atk: { sword: .001, bow: .00115, staff: .0006 }, aspd: .005, crit: .1, sp: { sword: [.03, 10], bow: [.03, 10], staff: [.1, 30] }, spm: { sword: [.01, 4], bow: [.01, 4], staff: [.02, 6.5] }, swordSpd: .3, bowWalk: .85, staffHp: 3 };
+export const MAIN = { atk: { sword: .0004, bow: .00046, staff: .00015 }, aspd: .0025, aspdCap: { sword: 1.5, bow: 1.75, staff: 1.5 }, crit: .1, sp: { sword: [.03, 10], bow: [.03, 10], staff: [.1, 30] }, spm: { sword: [.01, 4], bow: [.01, 4], staff: [.02, 6.5] }, swordSpd: .15, bowWalk: .85, staffHp: 3 };
 export const MSHIELD = { add: 10, cap: 40, sec: 8 };   // 마법사 마법 보호막: 켜진 8초 동안 필살기 확률 +10%p (상한 40%)
 export const spNow = (D, on) => on && D.magic ? Math.min(MSHIELD.cap, D.sp + MSHIELD.add) : D.sp;
 export const spHit = (D, on) => Math.random() * 100 < spNow(D, on);   // 필살기 굴리기 (on = 마법 보호막이 켜져 있음)
@@ -446,8 +458,8 @@ export function derive(c, opt) {
   const nb = o.nb === false ? 0 : newbie(c);   // 2026-11-21 초보자 버프 (1~50레벨): 경험치·골드 2배
   return { god, b, str, dex, int, luk, atk, nb, mag, hit: staff ? mag : atk, magic: staff, far: !!wt.far, wt: cls, cls, fx, skills: [...mySkills(c, cls), ...jobSkills(c, cls)],   /* 2026-11-23 전직 스킬도 같은 목록 */
     def: Math.round((def + str * .5) * (1 + (fx.defP || 0) / 100)), mdef: Math.round((def * .5 + int * .5) * (1 + ((fx.defP || 0) + (fx.mdefP || 0)) / 100)), maxHp: Math.round((100 + c.lv * 20 + str * 5 + dex * 2 + (staff ? int * MAIN.staffHp : 0) + hp) * (1 + (fx.hpP || 0) / 100)),
-    gap: wt.gap / Math.min(bow ? BOW_ASPD_MAX : 2, 1 + mainSt * MAIN.aspd) / (1 + (fx.aspd || 0) / 100), spd: Math.min(1.8, (1 + (cls === 'sword' ? MAIN.swordSpd : 0)) * (1 + (fx.spdP || 0) / 100)), crit: Math.min(CRIT_MAX, critRaw), critRaw, critOv: 0, critM: 1.5 + (fx.critD || 0) / 100,
-    eva: Math.min(45, dex * .2 + (fx.eva || 0)), sp: Math.min(spC, 5 + mainSt * spK + (fx.sp || 0)), spMul: Math.min(smC, 2 + mainSt * smK), lucky: luckyP(luk), lukV: Math.min(LUK_VAL.max, luk * LUK_VAL.k), goldB: nbB(nb, NEWBIE.gold, Math.min(LUK_GOLD_MAX, luk) + (fx.goldP || 0)), expB: nbB(nb, NEWBIE.exp, fx.expP || 0), enhB: Math.min(15, luk * .05 + (fx.enhB || 0)),
+    gap: wt.gap / Math.min(MAIN.aspdCap[cls], 1 + mainSt * MAIN.aspd) / (1 + (fx.aspd || 0) / 100), spd: Math.min(1.8, (1 + (cls === 'sword' ? MAIN.swordSpd : 0)) * (1 + (fx.spdP || 0) / 100)), crit: Math.min(CRIT_MAX, critRaw), critRaw, critOv: 0, critM: 1.5 + (fx.critD || 0) / 100,
+    eva: Math.min(45, dex * .2 + (fx.eva || 0)), sp: Math.min(spC, 5 + mainSt * spK + (fx.sp || 0)), spMul: Math.min(smC, 2 + mainSt * smK), lucky: luckyP(luk), lukV: Math.min(LUK_VAL.max, luk * LUK_VAL.k), goldB: nbB(nb, NEWBIE.gold, fx.goldP || 0)   /* 2026-11-23 사용자: 운은 전투(사냥·레이드 골드)에 영향 없음 */, expB: nbB(nb, NEWBIE.exp, fx.expP || 0), enhB: Math.min(15, luk * .05 + (fx.enhB || 0)),
     bossP: fx.bossP || 0, steal: fx.steal || 0, walkM: (staff ? STAFF_WALK : bow ? MAIN.bowWalk : 1) * incWalk(c), cleave: cls === 'sword' ? CLEAVE.hit : 0, cleaveSk: cls === 'sword' ? CLEAVE.sk : 0, pierce: bow ? PIERCE.k : 0, regen: HUNT.huntRegen + (fx.regen || 0) / 100, potP: fx.potP || 0 };
 }
 
