@@ -1031,15 +1031,19 @@ export const DAILY_POOL = [
 export const DAILY_N = 4, STAMP_GOAL = 5;
 export const dailyGold = lv => 500 + lv * 100;               // 의뢰 하나 보상 (사냥 약 4분어치)
 export const weekBox = lv => ({ gold: 5000 + lv * 1500 + 3000, fish: 0, farm: 0 });   // 2026-11-20 텃밭 코인 15 → 골드 1,500   // 2026-11-20 낚시 코인 15 → 골드 1,500   // 도장 5개 상자 (사냥 약 1시간어치)
-export function dailyTasks(day) {
+// 2026-11-24 noEnh: 장비 칸이 모두 최대 강화인 사람은 '장비 칸 강화하기' 대신 다른 의뢰 (같은 날 같은 사람은 늘 같은 목록)
+export function dailyTasks(day, noEnh) {
   const r = seeded('daily' + day), pool = [...DAILY_POOL], out = [];
   while (out.length < DAILY_N) out.push(pool.splice(Math.floor(r() * pool.length), 1)[0]);
+  if (noEnh) { const i = out.findIndex(q => q.k === 'enhTry'); if (i >= 0) out[i] = pool.splice(Math.floor(r() * pool.length), 1)[0]; }
   return out;
 }
+export const dailyNoEnh = c => c.life?.daily?.noEnh ?? enhAllMax(c);
 const cntOf = (c, k) => c.life.cnt[k] || 0;
 export function dailyState(c, t) {
   const L = c.life, day = dayKey(t);
   if (!L.daily || L.daily.day !== day) L.daily = { day, base: Object.fromEntries(DAILY_POOL.map(q => [q.k, cntOf(c, q.k)])), done: [] };
+  if (L.daily.noEnh === undefined) L.daily.noEnh = enhAllMax(c);   // 2026-11-24 그날 처음 볼 때 정해서 하루 동안 그대로
   if (!L.stamp || L.stamp.week !== weekKey(t)) L.stamp = { week: weekKey(t), n: 0, box: false };
   return L.daily;
 }
@@ -1048,7 +1052,7 @@ const enhAllMax = c => Object.keys(SLOTS).every(k => (c.enh?.[k] || 0) >= ENH_MA
 export const dailyProg = (c, q) => (q.k === 'give' && ((c._w || c.world)?.lv || 0) >= VILLAGE.length) || (q.k === 'enhTry' && enhAllMax(c)) ? q.v : Math.max(0, cntOf(c, q.k) - (c.life.daily?.base?.[q.k] ?? cntOf(c, q.k)));
 // 다 한 의뢰는 바로 보상. 4개 다 하면 도장 1개, 그 주 도장 5개면 상자
 export function checkDaily(c, t) {
-  const d = dailyState(c, t), tasks = dailyTasks(d.day), got = [];
+  const d = dailyState(c, t), tasks = dailyTasks(d.day, d.noEnh), got = [];
   tasks.forEach((q, i) => {
     if (d.done.includes(i) || dailyProg(c, q) < q.v) return;
     d.done.push(i); const g = dailyGold(c.lv); c.gold += g; cntAdd(c, 'daily'); got.push({ n: q.n, i: q.i, gold: g });
