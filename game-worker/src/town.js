@@ -3,6 +3,7 @@
 // - 채팅 규칙(기획서 8-1)은 여기서 검사. 금칙어 목록은 서버에만 있음
 import { DurableObject } from 'cloudflare:workers';
 import { cleanChat } from './chat.js';
+import { CLAUDE_NPC, claudeCalled, claudeOn, claudeReply, claudeLog, clNear } from './claude-npc.js';   // 2026-11-25 🌱 클로드 NPC
 import { maintGet, MAINT_MSG } from './maint.js';
 import { T, MW, MH, FISH_BY, fishByName, CROP_BY, wolfPetOf } from '../../assets/js/game-rules.js';
 import { SPOTS } from '../../assets/js/game-map.js';
@@ -203,12 +204,13 @@ export class Town extends DurableObject {
     if (!r.ok) return r.warn ? this.warn(ws, a, r.why) : r.why && no(r.why);
     if (k.last.length >= 2 && k.last.slice(-2).every(x => x === r.text)) return no('같은 말을 3번 연속 보낼 수 없어요');
     k.last = [...k.last, r.text].slice(-3); k.sent.push(t); k.n++;
-    const o = { t: 'say', id: a.id, n: a.n, lv: a.look?.lv || 0, adm: a.adm ? 1 : 0, text: r.text, ch, at: t }; this.keep(o);
+    const o = { t: 'say', id: a.id, n: a.n, lv: a.look?.lv || 0, adm: a.adm ? 1 : 0, text: r.text, ch, at: t, ...(clNear(a) ? { cn: 1 } : {}) }; this.keep(o);   // cn = 클로드 근처에서 한 말 (2026-11-25)
     const out = JSON.stringify(o);
     for (const w of this.members()) {
       try { w.send(out); } catch {}
     }
     if (r.notes.length) this.send(ws, { t: 'note', notes: r.notes });
+    if (o.cn && claudeCalled(r.text)) this.ctx.waitUntil(this.claudeTry(a, r.text).catch(() => {}));   // 2026-11-25 '@클로드 …'로 부르면 (켜져 있을 때 가끔 대답)
     const DB = this.env.DB;
     await DB.prepare('INSERT INTO chat_log (user_id, nick, ch, text, at) VALUES (?, ?, ?, ?, ?)').bind(a.id, a.n, ch, r.text, t).run();
     if (Math.random() < .02)   // 채팅 기록은 30일 보관 (처리 안 된 신고 대상은 남겨 둠)
@@ -247,6 +249,27 @@ export class Town extends DurableObject {
     sys('관리자 명령어: /공지 내용 · /조용 닉네임 10분 · /내보내기 닉네임');
   }
   keep(o) { this.recent.push(o); if (this.recent.length > 30) this.recent.shift(); }
+  // 2026-11-25 🌱 클로드 NPC 대답 (claude-npc.js). 자주 안 함: 이 채널 20초에 한 번 · 같은 사람 60초에 한 번 · 하루 150번. 막히면 조용히 넘어감
+  async claudeTry(a, text) {
+    const t = Date.now();
+    if (this.clOn === undefined || t - (this.clAt || 0) > 60e3) { this.clOn = await claudeOn(this.env); this.clAt = t; }
+    if (!this.clOn) return;
+    const C = this.cl ||= { last: 0, day: '', n: 0, users: new Map(), busy: false }, day = new Date(t + 9 * 3600e3).toISOString().slice(0, 10);
+    if (C.day !== day) { C.day = day; C.n = 0; C.users.clear(); }
+    const lv = a.look?.lv || 0;
+    if (C.busy || t < (C.until || 0) || t - C.last < CLAUDE_NPC.gap || t - (C.users.get(a.id) || 0) < CLAUDE_NPC.userGap || C.n >= CLAUDE_NPC.day) return claudeLog(this.env, { uid: a.id, lv, q: text, kind: 'limit' });
+    C.busy = true;
+    try {
+      const r = claudeReply(text, lv);   // 2026-11-25 미리 써 둔 대답 모음에서 고름 (비용 없음)
+      await claudeLog(this.env, { uid: a.id, lv, q: text, a: r.text, topic: r.topic, kind: r.kind });   // 모든 질문 · 대답 기록 (개선용)
+      if (!r.text) return;
+      C.last = t; C.users.set(a.id, t); C.n++;
+      await new Promise(res => setTimeout(res, CLAUDE_NPC.wait));   // 2026-11-25 사용자: 1초 뒤 대답
+      C.until = Date.now() + CLAUDE_NPC.show;   // 말풍선이 사라질 때까지 다음 질문은 안 받음 (기록에는 limit)
+      const reply = r.text, o = { t: 'say', id: CLAUDE_NPC.id, n: CLAUDE_NPC.name, lv: 0, ai: 1, ms: CLAUDE_NPC.show, text: reply, ch: 'all', at: Date.now() }; this.keep(o); this.all(o);
+      await this.env.DB.prepare('INSERT INTO chat_log (user_id, nick, ch, text, at) VALUES (?, ?, ?, ?, ?)').bind(0, CLAUDE_NPC.name, 'all', reply, o.at).run().catch(() => {});
+    } finally { C.busy = false; }
+  }
   // 치지직 채팅: 닉네임이 완전히 같은 사람의 말을 이 채널 모두에게 보여 줌 (2026-11-21 어느 맵에 있든: 사냥·레이드·집 안·치복동도. 채팅 금지만 빼고)
   async chzzk(list) {
     if (!Array.isArray(list)) return new Response('bad', { status: 400 });
@@ -277,6 +300,7 @@ export class Town extends DurableObject {
     if (b.act === 'notice') { this.pin = b.text ? { text: b.text, at: Date.now() } : null; this.all({ t: 'notice', text: b.text }); }
     if (b.act === 'house') this.all({ t: 'house', h: b.h });   // 누가 집을 짓거나 옮김 → 그 집만 고쳐 그림
     if (b.act === 'event') this.all({ t: 'event', e: b.e });
+    if (b.act === 'claude') { this.clOn = !!b.on; this.clAt = Date.now(); this.all({ t: 'claude', on: !!b.on }); }   // 2026-11-25 클로드 NPC 켬/끔
     if (b.act === 'legend') this.all({ t: 'legend', k: b.k, v: b.v });   // 2026-11-21 전광판: 새 전설 물고기·작물
     if (b.act === 'raid') this.all({ t: 'raid', start: b.start });
     if (b.act === 'jack') this.all({ t: 'jack', start: b.start, n: b.n, pool: b.pool });   // 2026-11-23 💰 잭팟 레이드 열림

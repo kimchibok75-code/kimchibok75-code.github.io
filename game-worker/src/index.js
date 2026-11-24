@@ -18,6 +18,7 @@ import { Quiz } from './quiz.js';
 import { Jump } from './jump.js';
 import { Jack } from './jack.js';
 export { Jack };
+import { CLAUDE_OPEN, claudeOn, claudeSet } from './claude-npc.js';   // 2026-11-25
 import { raidDerive, raidExpPure, raidGold, raidRankMul, RAID as RAID_R, setJobSale, jobSaleOn, WOLF_PET, SKIN_PRESET, JOB_OPEN, JOBS, JOB_REQ, JOB_SK, jobCost, jobPickCost, jobHad, jobOf, jobKills, jobSkHas, jobSkReq, jobFix, kwNeedAsk, kwSplit, CLASSES as KW_CLS, gdgDerive } from '../../assets/js/game-rules.js';   // 2026-11-23 전직 · 황금 던전 버프 빼기
 import { SHARD_BACK, shardBackOf, shardOf, SHARD_SHOP, ITEM_NM_MAX, enhSum, RSCROLL, INV_MAX, rerollOpts, JACK, GDG_LOCK, bingoCoins, HALL_FUND, wishCost, WISH_PICK, WISH_BLESS, WISH_BUFF_MIN, wishBuff, HUNT_TIX, GOLD_DG, gdgCap, gdgSweep, gdgTix } from '../../assets/js/game-rules.js';
 import { maintGet, maintSet, MAINT_MSG } from './maint.js';
@@ -125,6 +126,7 @@ async function route(req, env, url) {
   if (m === 'GET' && p === '/api/houses') return json({ houses: (await env.DB.prepare('SELECT h.user_id AS id, u.nick, h.x, h.y, h.roof, h.lv FROM houses h JOIN users u ON u.id = h.user_id WHERE u.banned = 0').all()).results });
   if (m === 'GET' && p === '/api/news') return json(await news(env));
   if (m === 'GET' && p === '/api/fountain') return json(await fountain(env));
+  if (m === 'GET' && p === '/api/claude') return json({ on: await claudeOn(env) });   // 2026-11-25 🌱 클로드 NPC 켜짐 여부
   if (m === 'GET' && p === '/api/legend') return json(await legends(env));   // 2026-11-21 광장 전광판: 최근 전설 물고기·작물 1명씩   // 2026-11-21 분수 잭팟 금액 · 역대 당첨자
   if (m === 'GET' && p === '/api/jack') { const j = await (await jackDO(env).fetch('https://jack/state')).json(); return json({ ...j, now: now() }); }   // 2026-11-23 잭팟 레이드 모집·진행 상태
   if (m === 'GET' && p === '/api/jack/result') return json(await (await jackDO(env).fetch(`https://jack/result?start=${Number(url.searchParams.get('start'))}&uid=${s.user.id}`)).json());
@@ -1984,6 +1986,12 @@ async function admin(p, m, req, env, user, url) {
     if (u.banned) fail(400, '테스트 계정이 차단돼 있어요');
     await DB.prepare('UPDATE users SET is_admin = 1, last_login = ? WHERE id = ?').bind(t, u.id).run();
     await done('switch', TEST_NICK); return json({ token: await newSession(env, u.id, true), nick: u.nick });
+  }
+  if (m === 'POST' && p === '/api/admin/claude') {   // 2026-11-25 🌱 클로드 NPC 켜기/끄기 (김치복이 마을의 클로드를 누름)
+    if (!CLAUDE_OPEN) throw new HttpError(400, '클로드는 지금 숨겨 둔 상태예요');   // 2026-11-25 숨김
+    const on = !!body.on; await claudeSet(env, on);
+    try { await toRooms(env, { act: 'claude', on }); } catch {}
+    await done('claude', on ? '켬' : '끔'); return json({ ok: true, on });
   }
   if (m === 'POST' && p === '/api/admin/jobsale') {   // 2026-11-24 전직 할인 이벤트 켜기/끄기 (끌 때까지)
     const on = !!body.on;

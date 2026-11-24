@@ -70,6 +70,11 @@ function noise(o, bus = sfxBus) {
 }
 const N = n => 440 * Math.pow(2, (n - 69) / 12);   // 음 번호 → 주파수 (60 = 가운데 도)
 const arp = (notes, step, o = {}) => notes.forEach((n, i) => tone({ type: 'triangle', t: .16, v: .22, ...o, f: N(n), at: (o.at || 0) + i * step }));
+// 2026-11-25 전직 스킬 소리 재료
+const bell = (f, t, v, at = 0) => { tone({ type: 'sine', f, t, v, at }); tone({ type: 'sine', f: f * 2.76, t: t * .55, v: v * .45, at }); tone({ type: 'sine', f: f * 5.4, t: t * .3, v: v * .25, at }); };
+const choir = (notes, t, v, at = 0) => notes.forEach((n, i) => { tone({ type: 'sine', f: N(n), t, v, a: t * .6, at: at + i * .02 }); tone({ type: 'triangle', f: N(n), t, v: v * .5, a: t * .6, at: at + i * .02, det: 9 }); });
+const clink = (r, at = 0) => { tone({ type: 'square', f: 2300 * r, f2: 1900 * r, t: .06, v: .05, lp: 7000, at }); tone({ type: 'triangle', f: 3400 * r, t: .1, v: .04, at }); noise({ ft: 'highpass', f: 4500, t: .04, v: .12, at }); };
+const howl = (f, at = 0, v = 1) => { tone({ type: 'sine', f: f * .8, f2: f * 1.25, t: .45, v: .13 * v, a: .2, at }); tone({ type: 'sine', f: f * 1.25, f2: f * .95, t: .8, v: .12 * v, a: .05, at: at + .42 }); tone({ type: 'triangle', f: f * 2.5, f2: f * 1.9, t: .8, v: .02 * v, at: at + .42 }); noise({ ft: 'bandpass', f: f * 2, q: 3, t: 1.1, v: .05 * v, a: .3, at }); };
 
 // ───── 효과음 목록 ─────  r = 높낮이를 살짝 흔드는 값 (같은 소리가 똑같이 안 들리게)
 const FX = {
@@ -129,6 +134,37 @@ const FX = {
     [[60, 64, 67, 72], [65, 69, 72, 77], [67, 71, 74, 79], [72, 76, 79, 84]].forEach((c, k) => c.forEach(n => tone({ type: 'triangle', f: N(n), t: k === 3 ? 1.8 : .32, v: .1, at: B + .15 + k * .2 })));   // 빰 빰 빰 빠~
     arp([84, 88, 91, 96], .07, { type: 'sine', v: .07, at: B + .8, t: .6 });
   },
+  // ───── 2026-11-25 전직 스킬 전용 소리 (사용자: 괜찮은 스킬에는 괜찮은 소리 · 팔라딘 광역이 레벨업 소리와 같아 흠칫함) ─────
+  // bell: 종소리 (배음 3개가 천천히 사라짐). choir: 사인파 화음이 부드럽게 차오름
+  // 팔라딘 성역 전개: 하늘에서 성가대 화음이 차오르며 대검이 떨어지는 바람 소리
+  jSanct: r => { choir([69, 73, 76, 81], .7, .05, .1); noise({ ft: 'highpass', f: 7000 * r, f2: 700, t: .45, v: .14, a: .3 }); tone({ type: 'sine', f: N(93), f2: N(81), t: .42, v: .04, a: .35 }); },
+  // 대검이 꽂힘: 묵직한 쿵 + 길게 울리는 성스러운 종
+  jSanctHit: r => { noise({ ft: 'lowpass', f: 700 * r, f2: 80, t: .7, v: .5 }); tone({ f: 70 * r, f2: 34, t: .6, v: .38 }); bell(N(64) * r, 1.8, .13); bell(N(76) * r, 1.4, .06, .04); noise({ ft: 'highpass', f: 6000, t: 1.1, v: .05, at: .05 }); },
+  // 심판의 빛: 높은 종 두 번 + 위로 솟는 빛 소리 (레벨업 아르페지오와 다르게)
+  jJudge: r => { bell(N(81) * r, 1.6, .1); bell(N(88) * r, 1.3, .07, .22); choir([76, 81, 85, 88], .9, .04, .05); noise({ ft: 'bandpass', f: 1500, f2: 9000, q: 2, t: .8, v: .08, a: .5 }); },
+  // 빛 기둥 한 번: 찌잉 + 작은 종
+  jJudgeHit: r => { tone({ type: 'sine', f: 2400 * r, f2: 700, t: .18, v: .1 }); noise({ ft: 'highpass', f: 5000 * r, t: .14, v: .1 }); bell(N(84) * r, .5, .04); tone({ f: 140 * r, f2: 60, t: .16, v: .18 }); },
+  // 워록 죽음의 손아귀: 낮게 웅웅 차오르는 어둠 + 귓속말 같은 바람
+  jGrasp: r => { tone({ type: 'sawtooth', f: 55 * r, f2: 41, t: 1, v: .1, lp: 380, a: .35 }); tone({ type: 'sawtooth', f: 58 * r, f2: 43, t: 1, v: .08, lp: 380, a: .35, det: 25 }); noise({ ft: 'bandpass', f: 1300, f2: 500, q: 7, t: .9, v: .12, a: .45 }); noise({ ft: 'lowpass', f: 300, f2: 900, t: .4, v: .2, a: .38 }); },
+  // 구체가 열림: 둔탁한 쿵 + 낮게 갈라지는 소리
+  jGraspHit: r => { noise({ ft: 'lowpass', f: 500 * r, f2: 60, t: .9, v: .5 }); tone({ type: 'sawtooth', f: 90 * r, f2: 38, t: .8, v: .16, lp: 600 }); tone({ type: 'sine', f: 62 * r, f2: 30, t: .9, v: .3 }); },
+  // 죽음의 저주: 불길한 불협화음 + 사슬이 철컹철컹
+  jCurse: r => { tone({ type: 'sawtooth', f: N(45) * r, t: 1.1, v: .07, lp: 900, a: .2 }); tone({ type: 'sawtooth', f: N(51) * r, t: 1.1, v: .06, lp: 900, a: .2 }); tone({ type: 'sine', f: N(33) * r, t: 1.2, v: .2, a: .15 }); [.1, .22, .3, .45, .52].forEach(at => clink(r * (.9 + Math.random() * .3), at)); },
+  // 저주 한 번: 사슬 한 번 + 낮은 맥박
+  jCurseHit: r => { clink(r); tone({ type: 'sine', f: 75 * r, f2: 45, t: .2, v: .2 }); },
+  // 와일드헌터 늑대 몰이: 늑대 울음 두 마리
+  jHowl: r => { howl(N(62) * r, 0); howl(N(66) * r, .28, .7); noise({ ft: 'lowpass', f: 600, t: .3, v: .12 }); },
+  // 늑대 질풍: 거센 바람 + 짧은 울음
+  jGust: r => { noise({ ft: 'bandpass', f: 300 * r, f2: 2600, q: .8, t: .7, v: .3, a: .15 }); noise({ ft: 'bandpass', f: 2600, f2: 500, q: .8, t: .6, v: .2, at: .55 }); howl(N(67) * r, .1, .6); },
+  // 늑대가 물어뜯음: 딱 + 으르렁
+  jBite: r => { noise({ ft: 'highpass', f: 3000 * r, t: .04, v: .22 }); tone({ type: 'triangle', f: 700 * r, f2: 180, t: .07, v: .18 }); tone({ type: 'sawtooth', f: 110 * r, f2: 80, t: .16, v: .07, lp: 500, at: .03 }); },
+  // Lv.120 회전 베기: 칼바람이 휘익 두 바퀴 + 쇳소리
+  jSpin: r => { noise({ ft: 'bandpass', f: 600 * r, f2: 3500, q: 1.5, t: .18, v: .3 }); noise({ ft: 'bandpass', f: 3500, f2: 600, q: 1.5, t: .18, v: .26, at: .17 }); tone({ type: 'triangle', f: 1900 * r, f2: 1500, t: .35, v: .06, at: .05 }); tone({ type: 'triangle', f: 180 * r, f2: 80, t: .12, v: .25, at: .3 }); },
+  // Lv.120 강화 연속 사격: 화살 한 발 (팽! 슉)
+  jVolley: r => { tone({ type: 'triangle', f: 260 * r, f2: 140, t: .06, v: .14 }); noise({ ft: 'highpass', f: 3500 * r, f2: 7000, t: .16, v: .16, at: .01 }); tone({ type: 'sine', f: 1700 * r, f2: 900, t: .12, v: .05, at: .02 }); },
+  // Lv.120 폭발하는 불덩이: 날아감(후웅) / 터짐(콰광 + 타닥타닥)
+  jFireCast: r => { noise({ ft: 'lowpass', f: 500 * r, f2: 2400, t: .3, v: .22, a: .08 }); tone({ type: 'sawtooth', f: 120 * r, f2: 260, t: .25, v: .05, lp: 1200 }); },
+  jFireBoom: r => { noise({ ft: 'lowpass', f: 1400 * r, f2: 100, t: .8, v: .55 }); tone({ f: 85 * r, f2: 32, t: .6, v: .36 }); for (let i = 0; i < 7; i++) noise({ ft: 'highpass', f: 2500 + Math.random() * 3000, t: .03, v: .14, at: .12 + Math.random() * .5 }); },
   win: () => { arp([67, 72, 76, 79, 84], .09, { v: .2, t: .3 }); arp([72, 76, 79], 0, { type: 'sine', v: .1, at: .5, t: .9 }); },
 };
 const LIMIT = { chat: 2, hit: 4, coin: 3 };
