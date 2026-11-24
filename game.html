@@ -12383,15 +12383,20 @@ function openFarm(keep) {
     }, keep);
 }
 const JOB_FARM = () => me.job && (toast('☕ 알바 중에는 텃밭 일을 할 수 없어요. 알바를 끝낸 뒤에 해 주세요'), true);   // 2026-11-22
+// 2026-11-24 사용자: 심기 · 수확이 1초 늦음 (서버 왕복) → 밭 한 칸은 화면을 먼저 바꾸고, 서버가 거절하면 되돌림
 async function farmPlant(i) {
   if (JOB_FARM()) return null;
-  const j = await act('/api/farm/plant', i == null ? { all: 1 } : { i }); if (!j) return null;
-  emote(me, '🌱'); logAct(`🌱 수수께끼 씨앗 ${j.planted}칸 심음`); reopen?.(); return j;
+  const f = LIFE()?.farm; let undo = null;
+  if (i != null && f && !f.plots[i]) { const now = Date.now(); f.plots[i] = { at: now, r: now + FARM.growMin * 1000, opt: 1 }; undo = () => { if (f.plots[i]?.opt) f.plots[i] = null; }; sfx('plant'); emote(me, '🌱'); const P = PLOTS[i]; if (P) townFloat(P.x, P.y - 10, '🌱'); }
+  const j = await act('/api/farm/plant', i == null ? { all: 1 } : { i }); if (!j) { undo?.(); return null; }
+  if (!undo) emote(me, '🌱'); logAct(`🌱 수수께끼 씨앗 ${j.planted}칸 심음`); reopen?.(); return j;
 }
 async function farmHarvest(i) {
   if (JOB_FARM()) return null;
   if (cropFull() && !FG_KEYS.some(g => LIFE()?.farm?.sell?.[g])) return toast(`🎒 작물 가방이 꽉 찼어요 (${FARM.bag}개). 텃밭 창고에서 팔아 주세요`);
-  const j = await act('/api/farm/harvest', i == null ? { all: 1 } : { i }); if (!j) return null;
+  const f = LIFE()?.farm; let undo = null;
+  if (i != null && f?.plots[i]) { const old = f.plots[i]; f.plots[i] = null; undo = () => { if (!f.plots[i]) f.plots[i] = old; }; sfx('harvest'); const P = PLOTS[i]; if (P) townFloat(P.x, P.y - 10, '🧺'); }   /* 2026-11-24 먼저 밭을 비움 (작물은 서버가 정해서 결과는 응답 뒤) */
+  const j = await act('/api/farm/harvest', i == null ? { all: 1 } : { i }); if (!j) { undo?.(); return null; }
   const got = j.got.map(g => ({ ...g, x: CROP_BY[g.id] })).filter(g => g.x), best = got.reduce((a, g) => (!a || g.p > a.p ? g : a), null);
   if (best) {
     me.fz = null; me.brag = { crop: { id: best.id, i: best.x.i, n: best.x.n, grade: best.x.grade, g: best.g }, big: best.big, t0: performance.now() };
