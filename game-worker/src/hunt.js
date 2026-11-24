@@ -27,7 +27,7 @@ function fight(st, D, mon, boss) {
     if (!sp) /* 2026-11-23 사용자: 필살기가 터지면 치명타는 안 굴림 (둘이 같이 안 뜸) */ { const cm = critHit(D, (st.bt > 0 ? st.bcrit : 0) + (st.aw > 0 ? st.awC : 0)); if (cm) dmg *= cm; }
     if (boss) dmg *= 1 + D.bossP / 100;
     dmg = Math.max(1, Math.round(dmg));
-    if (side) { st.pre = (st.pre || 0) + dmg * CHAIN.k; return; }
+    if (side) { st.pre = (st.pre || 0) + dmg * (side === true ? CHAIN.k : side); return; }   // 2026-11-24 강화 스킬(side = 1): 다른 몬스터에게 그대로
     hp -= dmg;
     if (D.fx?.frz && Math.random() * 100 < D.fx.frz) { const f = FREEZE.sec * (boss ? .5 : 1); nextBite += f; nextGim += f; }   // 2026-11-22 서리 해골 군주 세트 빙결: 맞은 몬스터가 잠깐 얼어 공격이 늦어짐 (보스는 절반)
     if (!boss && D.cleave) st.pre = (st.pre || 0) + dmg * (m === 1 ? D.cleave : wave ? .8 : D.cleaveSk);   // 주변 몬스터도 같이 맞음
@@ -39,7 +39,7 @@ function fight(st, D, mon, boss) {
     let ready = null; for (const k of sk) if ((cd[k.s.id] || 0) <= 0 && (!ready || k.p.cd > ready.p.cd)) ready = k;
     if (ready) {
       const { s: S, p: P } = ready; cd[S.id] = P.cd; st.casts = (st.casts || 0) + 1;
-      if (S.k === 'hit') { wave = !!P.wave; for (let i = 0; i < P.n; i++) { if (P.chain && i > 0 && !boss) roll(P.m, true); else if (hp > 0) roll(P.m); } if (P.dot && hp > 0) hp -= Math.round(D.hit * P.dot); if (P.stun) { nextBite += P.stun; nextGim += P.stun; } wave = false; }
+      if (S.k === 'hit') { wave = !!P.wave; for (let i = 0; i < P.n; i++) { if (P.chain && i > 0 && !boss) roll(P.m, true); else if (P.spread && i > 0 && i < P.spread && !boss) roll(P.m, 1); else if (hp > 0) roll(P.m); } if (!boss) for (let i = 0; i < (P.spin ? P.spin - 1 : P.boom || 0); i++) roll(P.m, 1);   /* 2026-11-24 전직 Lv.120 강화 스킬: 회전 베기 둘레 · 연속 사격 다른 몬스터 · 불덩이 폭발 → 다음 몬스터에 미리 */ if (P.dot && hp > 0) hp -= Math.round(D.hit * P.dot); if (P.stun) { nextBite += P.stun; nextGim += P.stun; } wave = false; }
       else if (S.k === 'summon') { st.fy = P.dur; st.fn = .3; st.fm = P.m; st.fr = P.fr; }   // 2026-11-22 요정 소환: dur초 동안 fr초마다 공격
       // 2026-11-23 전직 스킬 (직업이 달라도 같은 계산)
       else if (S.k === 'aggro') { st.ag = P.dur; st.agw = P.walk; }   // 광역 어그로: 몬스터가 몰려옴 → 걷는 시간 줄어듦
@@ -102,20 +102,34 @@ export function startHunt(c, fi, at) {
 }
 
 // 마지막 정산 뒤 흐른 시간만큼 계산. 결과(이번에 늘어난 것)를 돌려줌
-export function settle(c, at, onGap = HUNT.onlineGap, pu) {   // onGap: 100%로 쳐 주는 시간 (화면 보호기 중이면 더 김) · pu: 화면에서 마신 물약 {종류: 개수}
+// 2026-11-24 사용자: 화면을 켜고 사냥하는 동안은 화면에서 실제로 쓰러뜨린 몬스터만큼 경험치·골드·처치 수 (서버 가상 계산 안 함)
+//   hk = 화면이 요청마다 같이 보내는 '지난 보고 뒤 쓰러뜨린 몬스터' {k: {몬스터 종류: 마리}}. hk가 왔거나 마지막 보고가 onlineGap 안이면 화면 모드
+//   화면 보호기 · 화면을 닫은 시간(offline)은 예전처럼 가상 계산. 보스는 예전처럼 서버가 보스 시간에 계산
+export function settle(c, at, onGap = HUNT.onlineGap, pu, hk) {   // onGap: 100%로 쳐 주는 시간 (화면 보호기 중이면 더 김) · pu: 화면에서 마신 물약 {종류: 개수}
   const h = c.hunt; if (!h) return null;
   const p0 = { ...(c.pots || {}) };   // 2026-11-22 정산 전 물약 (아래에서 화면에서 마신 개수와 맞춤)
   const gap = Math.max(0, (at - h.last) / 1000);
   const online = Math.min(gap, onGap), offline = Math.min(gap - online, HUNT.offlineMax);
+  const rep = hk && typeof hk === 'object' ? hk : null, scr = !!rep || (onGap === HUNT.onlineGap && h.scr > 0 && at - h.scr <= HUNT.onlineGap * 1000);
+  if (rep) h.scr = at;
   // 화면을 닫은 시간은 50% 효율(경험치만 10%), 최대 4시간. 그중 절반(offlineHunt)은 사냥, 나머지는 마을 일(offlineLife: 생활 경험치·골드·자원)
   // debt: 지난번에 미리 당겨 쓴 시간 (자주 불러도 빨라지지 않게)
   const offEff = offline * HUNT.offlineEff;
-  let sec = online + offEff * HUNT.offlineHunt - (h.debt || 0), offLeft = offEff * HUNT.offlineHunt;   // offLeft: 화면을 닫은 몫을 먼저 계산 (그동안 경험치는 OFF_XP배)
+  let sec = (scr ? 0 : online) + offEff * HUNT.offlineHunt - (h.debt || 0), offLeft = offEff * HUNT.offlineHunt;   // offLeft: 화면을 닫은 몫을 먼저 계산 (그동안 경험치는 OFF_XP배)
   h.last = at;
   const f = FIELDS[h.f], out = { sec: gap, offline, kills: 0, exp: 0, gold: 0, drops: [], sold: 0, up: 0, pots: 0, bosses: [], bossSkip: [], died: false };
   let D = derive(c);
   const st = { hp: Math.min(c.hp, D.maxHp), pots: c.pots, potAt: c.potAt, used: 0, cd: h.cd || {}, sh: 0, bt: 0, fy: h.fy?.[0] || 0, fn: h.fy?.[1] || 0, fm: h.fy?.[2] || 0, fr: h.fy?.[3] || .5, mapCnt: INCENSE.base + incLv(c) };   // fy: 요정 남은 초 (정산 사이에도 이어짐) · mapCnt: 사냥터 몬스터 수 (화면과 같음, 전직 광역 공격용)
   let steps = 0, onG = 0, onE = 0, onT = 0;   // 화면을 켜 둔 몫(offLeft가 다 쓰인 뒤)의 골드·경험치·시간 → life.hgr
+  if (scr) {   // 화면에서 쓰러뜨린 몬스터 (이 사냥터 몬스터만 · 고장 막기로 요청 한 번에 종류마다 2,000마리까지)
+    const K = rep?.k && typeof rep.k === 'object' ? rep.k : {};
+    for (const [k, v] of Object.entries(K)) {
+      if (!Object.hasOwn(MONS, k) || !f.mons.includes(k)) continue;
+      const n = Math.max(0, Math.min(2000, Math.floor(+v || 0)));
+      for (let i = 0; i < n; i++) { const lv0 = c.lv, [g, e] = reward(c, h, out, f, MONS[k], D, false, 1); onG += g; onE += e; if (c.lv !== lv0) D = derive(c); }
+    }
+    h.t += online + Math.max(0, Math.min(online * 4 + 5, +rep?.ex || 0)); onT += online;   // ex = 개발자 3배속으로 더 흐른 게임 시간 (테스트 서버만, index.js가 거름) → 보스 시계도 3배
+  }
   // 2026-11-21 보스 시간이 됐으면 남은 시간이 없어도 바로 보스전 (화면이 보스 시간에 맞춰 정산을 부름. 쓴 시간은 debt로 넘어감)
   while ((sec > 0 || (h.t >= h.boss && !out.died)) && steps++ < MAX_STEPS) {
     const lv0 = c.lv, isBoss = h.t >= h.boss;

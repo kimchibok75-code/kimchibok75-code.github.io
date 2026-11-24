@@ -18,7 +18,7 @@ import { Quiz } from './quiz.js';
 import { Jump } from './jump.js';
 import { Jack } from './jack.js';
 export { Jack };
-import { raidGold, raidRankMul, RAID as RAID_R, setJobSale, jobSaleOn, WOLF_PET, SKIN_PRESET, JOB_OPEN, JOBS, JOB_REQ, JOB_SK, jobCost, jobPickCost, jobHad, jobOf, jobKills, jobSkHas, jobSkReq, jobFix, kwNeedAsk, kwSplit, CLASSES as KW_CLS, gdgDerive } from '../../assets/js/game-rules.js';   // 2026-11-23 전직 · 황금 던전 버프 빼기
+import { raidDerive, raidExpPure, raidGold, raidRankMul, RAID as RAID_R, setJobSale, jobSaleOn, WOLF_PET, SKIN_PRESET, JOB_OPEN, JOBS, JOB_REQ, JOB_SK, jobCost, jobPickCost, jobHad, jobOf, jobKills, jobSkHas, jobSkReq, jobFix, kwNeedAsk, kwSplit, CLASSES as KW_CLS, gdgDerive } from '../../assets/js/game-rules.js';   // 2026-11-23 전직 · 황금 던전 버프 빼기
 import { SHARD_BACK, shardBackOf, shardOf, SHARD_SHOP, ITEM_NM_MAX, enhSum, RSCROLL, INV_MAX, rerollOpts, JACK, GDG_LOCK, bingoCoins, HALL_FUND, wishCost, WISH_PICK, WISH_BLESS, WISH_BUFF_MIN, wishBuff, HUNT_TIX, GOLD_DG, gdgCap, gdgSweep, gdgTix } from '../../assets/js/game-rules.js';
 import { maintGet, maintSet, MAINT_MSG } from './maint.js';
 import { track, bumpReject, scan, snapAll, restore, groups, hash as gHash, devOf } from './guard.js';
@@ -147,7 +147,7 @@ async function route(req, env, url) {
   if (m === 'POST' && p === '/api/tips/del') return tipsDel(req, env, s.user);
   const g = GAME[p];
   if (m === 'POST' && g) { const b = await readBody(req); if (b && typeof b === 'object') { for (const k of Object.keys(b)) if (k[0] === '_') delete b[k]; if (/^(localhost|127\.0\.0\.1)$/.test(url.hostname)) b._local = 1; }   // 2026-11-21 _로 시작하는 값은 서버 안에서만 씀 (예: 분수 _o를 보내 잭팟을 고르는 것 막기) · 2026-11-23 _local = 이 컴퓨터 테스트 서버
-    try { return await play(env, s.user, (c, at, out) => { statIn(c, b.st); return g(c, b, at, out, env, s.user); }, b.pu && typeof b.pu === 'object' ? b.pu : null); } catch (e) { if (e instanceof HttpError && e.status === 400) await bumpReject(env, s.user.id); throw e; } }
+    try { return await play(env, s.user, (c, at, out) => { statIn(c, b.st); return g(c, b, at, out, env, s.user); }, b.pu && typeof b.pu === 'object' ? b.pu : null, b.hk && typeof b.hk === 'object' ? (b._local ? b.hk : { k: b.hk.k }) : null); } catch (e) {   /* hk.ex(3배속 시계)는 이 컴퓨터 테스트 서버만 */ if (e instanceof HttpError && e.status === 400) await bumpReject(env, s.user.id); throw e; } }
   if (m === 'POST' && p === '/api/password') return changePw(req, env, s);
   if (m === 'POST' && p === '/api/nick') return changeNick(req, env, s);
   if (m === 'POST' && p === '/api/recovery-code') return newRecovery(req, env, s.user);
@@ -417,7 +417,7 @@ async function jobSaleGet(env, fresh) {
   if (fresh || Date.now() - JSALE_MEM.at > 15e3) { try { const r = await env.DB.prepare("SELECT v FROM settings WHERE k = 'job_sale'").first(); JSALE_MEM = { at: Date.now(), on: !!(r && JSON.parse(r.v).on) }; } catch { JSALE_MEM.at = Date.now(); } }
   setJobSale(JSALE_MEM.on); return JSALE_MEM.on;
 }
-async function play(env, user, fn, pu) {   // pu: 사냥 중 화면에서 마신 물약 (settle에 넘김)
+async function play(env, user, fn, pu, hk) {   // hk: 사냥 중 화면에서 쓰러뜨린 몬스터 (settle에 넘김, 2026-11-24)   // pu: 사냥 중 화면에서 마신 물약 (settle에 넘김)
   await jobSaleGet(env);
   for (let tries = 0; tries < 4; tries++) {
     const r = await env.DB.prepare('SELECT * FROM characters WHERE user_id = ?').bind(user.id).first();
@@ -427,7 +427,7 @@ async function play(env, user, fn, pu) {   // pu: 사냥 중 화면에서 마신
     if (!c.hunt) {   // 마을: 체력이 1초에 2%씩 참
       const max = derive(c).maxHp;
       c.hp = Math.min(max, Math.round(c.hp + Math.max(0, (at - (c.hpAt || at)) / 1000) * max * HUNT.townRegen)); c.hpAt = at;
-    } else out.hunt = settle(c, at, svLive(c, at) ? SAVER.gap : undefined, pu);   // 화면 보호기 신호가 오는 동안은 100% 구간이 더 김
+    } else { const sv = svLive(c, at); out.hunt = settle(c, at, sv ? SAVER.gap : undefined, pu, sv ? null : hk); }   // 화면 보호기 신호가 오는 동안은 100% 구간이 더 김
     // 2026-11-18 마을에서 화면을 닫아도 자리 비움: 마지막 접속 신호(life.seen) 뒤 5분 넘게 비었으면 효율 50%(경험치 10%)로 마을 일 + 사냥 반반 (최대 4시간)
     if (!c.hunt && !out.hunt) { const gap = c.life.seen ? (at - c.life.seen) / 1000 : 0;
       if (gap >= AWAY_MIN) { const off = Math.min(gap - HUNT.onlineGap, HUNT.offlineMax), eff = off * HUNT.offlineEff, life = offlineLife(c, eff * (1 - HUNT.offlineHunt)), hunt = offlineHuntAway(c, eff * HUNT.offlineHunt); if (life || hunt) out.away = { sec: Math.round(gap), off: Math.round(off), life, hunt }; } }   // 절반은 마을 일, 절반은 사냥
@@ -829,7 +829,7 @@ const GAME = {
   '/api/auto/sync'() {},
   // 레이드 참가 (정각 30초 모집 중에만). 체력은 가득 채워서 시작
   async '/api/raid/join'(c, b, at, out, env, user) {   /* 2026-11-24 사용자: 수락은 신청만 → 사냥은 계속, 시작 5초 전에 화면이 사냥터를 나와 레이드로 감 (예전 townOnly 뺌) */
-    const D = derive(c), dps = raidDps(D);
+    const D = raidDerive(c), dps = raidDps(D);   // 2026-11-24 기간제 버프 없이 (화면 레이드 전투와 같은 값)
     const look = lookOf(c);
     const res = await raidDO(env).fetch('https://raid/join', { method: 'POST', body: JSON.stringify({ start: Number(b.start), uid: user.id, nick: user.nick, lv: c.lv, dps, maxHp: D.maxHp, look }) });
     const j = await res.json(); if (!res.ok) fail(400, j.error || '참여하지 못했어요');
@@ -893,7 +893,7 @@ const GAME = {
     if (!res.ok) fail(res.status, j.error || '보상을 받지 못했어요');
     if (j.fail) { c.life.raidGot = start; raidStat(c, j); return { raid: { fail: 1, boss: j.boss, n: j.n, dmg: j.dmg, rank: j.rank }, log: ['raid-fail', j.boss] }; }   // 2026-11-22 5분 안에 못 잡음 / 강제 종료 → 보상 없음
     const D = derive(c), RW = raidReward(c.lv), m = (j.dead ? RAID.deadMul : 1) * (.85 + .3 * Math.min(1, j.share * j.n)) * raidCrowd(j.n10 ?? j.n) * (j.n === 1 ? RAID.solo : 1);   // 2026-11-21 혼자 잡으면 조금 적게 (RAID.solo)
-    let gold = raidGold(c.lv, j.rank); const rankMul = raidRankMul(j.rank); /* 2026-11-24 골드 = 레벨 × 66,000 × 순위 배율 (인원·혼자·골드 효과는 골드에 안 씀, 경험치는 그대로) */ const exp = Math.round(raidExpOf(c, D.expB) * m);   /* 2026-11-24 사용자: 내 사냥 30분어치 × 피해 몫·인원·혼자·쓰러짐 배율 */
+    let gold = raidGold(c.lv, j.rank); const rankMul = raidRankMul(j.rank); /* 2026-11-24 골드 = 레벨 × 66,000 × 순위 배율 (인원·혼자·골드 효과는 골드에 안 씀, 경험치는 그대로) */ const exp = Math.round(raidExpPure(c) *   /* 2026-11-24 기간제 버프 없이 */ m);   /* 2026-11-24 사용자: 내 사냥 30분어치 × 피해 몫·인원·혼자·쓰러짐 배율 */
     let skin = null, skinLv = 0, skinN = 0; const skins = [];
     // 2026-11-18 전용 스킨은 무조건 1개, RAID.drop2 확률로 2개. 세트 6부위 중 하나씩. 이미 있으면 개수가 늘어 레벨이 오름
     const nDrop = 1 + (Math.random() < RAID.drop2 ? 1 : 0);
@@ -1725,6 +1725,23 @@ function cheat(c, k, b, at, env, user) {
   if (k === 'rsc') { const R = L.rsc ||= {}; for (const x of [1, 2, 3]) R[x] = (R[x] | 0) + 10; return { msg: '장비 옵션 변경권 3종 +10장씩 (시험용)' }; }   // 2026-11-24
   if (k === 'jobk') { for (const s of ['sword', 'bow', 'staff']) L.cnt['kw_' + s] = Math.max(L.cnt['kw_' + s] || 0, JOB_REQ.kills); L.kwb = 3; for (const j of Object.keys(JOBS)) L.cnt['kj_' + j] = Math.max(L.cnt['kj_' + j] || 0, 80000); return { msg: `무기별 처치 수 ${JOB_REQ.kills.toLocaleString()} · 직업별 처치 80,000 (전직 시험)` }; }   // 2026-11-23 전직 시험용 (팔라딘 스킨 4부위까지 받게 8만)
   if (k === 'jobreset') { delete L.jc; return { msg: '전직 기록을 지웠어요 (시험용)' }; }
+  if (k === 'jobset') {   // 2026-11-24 개발자: 연출 · 비용 · 조건 없이 바로 전직 (Lv.100 스킬은 해금된 채로, 그 계열 클래스로 바꿈)
+    const j = String(b.id || ''); if (!Object.hasOwn(JOBS, j)) fail(400, '없는 직업이에요');
+    const J = L.jc = { ...(L.jc || {}) }; J.job = j; J.sk = { ...(J.sk || {}), [j]: (J.sk?.[j] | 0) | 1 }; J.had = [...new Set([...(J.had || []), j])]; J.at = at; c.cls = JOBS[j].cls;
+    return { msg: `${JOBS[j].n}(으)로 바로 전직했어요` };
+  }
+  if (k === 'jobadd') {   // 2026-11-24 개발자: 지금 직업의 전직 스킬 하나 바로 해금 (조건 없이)
+    const m = /^job:([012])$/.exec(String(b.id || '')), j = L.jc?.job; if (!m || !j) fail(400, '전직한 뒤에 쓸 수 있어요');
+    L.jc = { ...L.jc, sk: { ...(L.jc.sk || {}), [j]: (L.jc.sk?.[j] | 0) | (1 << +m[1]) } };
+    return { msg: `전직 스킬 Lv.${[100, 110, 120][+m[1]]}을 바로 배웠어요` };
+  }
+  if (k === 'skdel') {   // 2026-11-24 개발자: 스킬 하나 빼기 (기본 스킬 = 모은 장 0, 전직 스킬 job:번호 = 해금 지우기)
+    const id = String(b.id || ''), s = SKILLS.find(x => x.id === id);
+    if (s) { if (L.sk) delete L.sk[id]; return { msg: `${s.n} 스킬을 뺐어요` }; }
+    const m = /^job:([12])$/.exec(id), j = L.jc?.job;
+    if (m && j && L.jc.sk?.[j]) { L.jc.sk = { ...L.jc.sk, [j]: L.jc.sk[j] & ~(1 << +m[1]) }; return { msg: `전직 스킬 Lv.${[100, 110, 120][+m[1]]}을 뺐어요` }; }
+    fail(400, '없는 스킬이에요');
+  }
   if (k === 'skmax') { L.sk = L.sk || {}; for (const x of SKILLS) L.sk[x.id] = Math.max(L.sk[x.id] || 0, SK_NEED[SK_MAX - 1]); return { msg: `스킬 ${SKILLS.length}개 모두 Lv.${SK_MAX}` }; }   // 2026-11-20 모든 스킬 최고 레벨
   if (k === 'rskmax') {   // 레이드 스킨 모두 + 최고 레벨 (2026-11-18)
     const keys = Object.values(RAID_BOSS).flatMap(b => raidSet(b.set)), need = 2 ** (RSK.max - 1);

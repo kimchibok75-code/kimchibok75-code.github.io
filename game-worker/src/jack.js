@@ -77,6 +77,15 @@ export class Jack extends DurableObject {
   }
   winOnline(R, t) { return !!R.win.at && t - R.win.at < 1500 && this.ctx.getWebSockets().some(w => w.deserializeAttachment()?.uid === R.win.id); }
 
+  // 2026-11-24 자석: 바닥에 떨어진 코인마다 JACK.mag 안 가장 가까운 사람(당첨자 빼고) 쪽으로 JACK.magSp px/초 (화면도 같은 규칙으로 보여 줌)
+  magnet(R, t, dt) {
+    if (!R.coins.length || !(dt > 0)) return; const ps = Object.entries(R.players).filter(([id]) => +id !== R.win.id).map(([, p]) => p);
+    for (const c of R.coins) {
+      if (c.l > t) continue; let best = null, bd = JACK.mag;
+      for (const p of ps) { const d = Math.hypot(p.x - c.x, p.y - c.y); if (d < bd) { bd = d; best = p; } }
+      if (!best || bd < 1) continue; const st = Math.min(bd, JACK.magSp * dt); c.x += (best.x - c.x) / bd * st; c.y += (best.y - c.y) / bd * st; R.dirty = true;
+    }
+  }
   // 코인 줍기: 바닥에 떨어진(l 지남) 코인 중 그 사람 발 근처
   pick(R, uid, P, t) {
     if (!R.coins.length) return;
@@ -173,6 +182,7 @@ export class Jack extends DurableObject {
     if (!R.per) R.per = jackPer(R.pool, Object.keys(R.players).length);
     if (t < R.end) {
       if (!this.winOnline(R, t)) this.winAI(R, t, dt);
+      this.magnet(R, t, dt);   // 2026-11-24 자석: 떨어진 코인이 가까운 사람(당첨자 빼고)에게 끌려감
       for (const [id, p] of Object.entries(R.players)) this.pick(R, +id, p, t);   // 가만히 서 있는 사람도 떨어진 코인을 주움
       this.tell(R, t);
       if (t - (R.saved || 0) > 1000) await this.keep();

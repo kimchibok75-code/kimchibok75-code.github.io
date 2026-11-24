@@ -181,7 +181,7 @@ h3.sub { margin: 14px 0 6px; font-size: calc(15px * var(--fs)); }
 .bs-help > div { display: grid; gap: 7px; font-size: calc(14px * var(--fs)); line-height: 1.55; padding-bottom: 6px; }
 .bs-help p { margin: 0; }
 .bs-foot { position: sticky; bottom: 0; z-index: 2; margin: 4px -18px calc(-1 * var(--sb, 18px)); padding: 10px 18px var(--sb, 18px); background: var(--paper); box-shadow: 0 -1px 0 var(--line), 0 60px 0 var(--paper); }   /* 2026-11-24 사용자: 버튼 위에서 딱 잘리게 (예전엔 위가 투명해서 뒤 카드가 비침) */
-.bs-two { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; } .bs-two .bb { min-height: 54px; } .bs-two.bs-three { grid-template-columns: 1fr 1.2fr 1.2fr; } .gx-note { margin: 0 2px !important; padding-top: 11px; text-align: right; font-size: 13px; font-weight: 800; color: #c0392b; }
+.bs-two { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; } .bs-two .bb { min-height: 54px; } .bs-two.bs-three { grid-template-columns: 1fr 1.2fr 1.2fr; } .bs-two.bs-three:has(> :nth-child(4)) { grid-template-columns: 1fr 1fr; }   /* 2026-11-24 1000회 버튼까지 4개면 2줄 */ .gx-note { margin: 0 2px !important; padding-top: 11px; text-align: right; font-size: 13px; font-weight: 800; color: #c0392b; }
 .gd-tks { display: flex; gap: 6px; font-size: 30px; line-height: 1; margin-top: 4px; } .gd-tk { height: 30px; width: auto; display: block; } .gd-tk.sm { height: 16px; display: inline-block; vertical-align: -3px; } .gd-tk.used { opacity: .3; filter: grayscale(1); } .gd-how { margin: 8px 2px 0; font-size: 13px; line-height: 1.55; color: var(--ink2, #555); }   /* 2026-11-22 황금 던전 */
 .dg-list { display: grid; gap: 10px; } .dg-row { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px 14px; border: 2px solid #1f1414; border-radius: 14px; background: linear-gradient(180deg, #fff6d6, #f7dd8d); font: inherit; text-align: left; cursor: pointer; min-height: 72px; } .dg-row:hover:not([disabled]) { filter: brightness(1.04); transform: translateY(-1px); } .dg-row.soon { background: #ece8e0; opacity: .7; cursor: default; } .dg-ic { font-size: 36px; line-height: 1; text-align: center; } .dg-tx b { display: block; font-size: 17px; } .dg-tx small { display: block; color: #6b5a3a; font-size: 12.5px; margin-top: 2px; } .dg-tag { font-size: 12px; font-weight: 800; padding: 4px 9px; border-radius: 99px; background: #1f1414; color: #ffe27a; white-space: nowrap; } .dg-row.soon .dg-tag { background: #8a8378; color: #fff; } .dg-back { border: 1.5px solid var(--line); background: #fff; border-radius: 99px; font: inherit; font-size: 12.5px; font-weight: 800; color: #6b5a3a; cursor: pointer; padding: 3px 10px; margin-top: 3px; } .dg-back:hover { color: #1f1414; border-color: #1f1414; }
 .gd2-hero { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center; padding: 12px 14px; border-radius: 14px; background: linear-gradient(135deg, #fff3c4, #f6d77a); border: 1.5px solid #e4b84a; }
@@ -901,6 +901,7 @@ body.hunting .side { display: none; }
 .gsum { text-align: center; margin: 4px 0; }
 /* 뽑기 결과 (2026-11-17): 더 센 것(NEW)은 앞에 · 금빛 테, 분해된 것은 흐리게, 장착한 것은 초록 테 */
 .gres.still .gcard { animation: none; }
+.gres.huge .gcard { animation: none !important; }   /* 2026-11-24 1000회: 카드가 많으면 등장 애니메이션 없이 바로 */
 .gres.fast .gcard { animation-duration: .22s; animation-delay: calc(var(--i) * 6ms); } .gres.fast .gcard.shine { animation-duration: .22s, .9s; animation-delay: calc(var(--i) * 6ms), calc(var(--i) * 6ms + .22s); }   /* 2026-11-21 100회 뽑기는 카드가 빠르게 (약 0.8초) */
 .gcard.dim { opacity: .5; filter: saturate(.35); } .gcard.dim .gt { transform: scale(.9); }
 .gcard.on { box-shadow: 0 0 0 3px #4fbf6a; position: relative; }
@@ -1295,6 +1296,21 @@ body.hunting .zoom { display: none; }
 .hb-sk .sk img.ico { width: 22px; height: 22px; }
 .hb-sk .sk i { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(31,42,58,.6); pointer-events: none; }
 .hb-sk .sk.on { box-shadow: 0 0 0 2px #ffd45a; }
+.hb-fast { width: 100%; margin: 4px 0; padding: 10px; border: 3px solid var(--ink); border-radius: 12px; background: #ffd45a; color: var(--ink); font-size: 17px; font-weight: 900; cursor: pointer; } .hb-fast.on { background: #e8553a; color: #fff; }   /* 2026-11-24 개발자 3배속 */
+#skillList .skdel { margin-left: 6px; font-size: 11px; padding: 1px 6px; vertical-align: middle; }
+/* 2026-11-24 분신 시험 (개발자) */
+body.clone #app > :not(.stage), body.clone #chat, body.clone .hud, body.clone #questBox, body.clone #modal, body.clone #toast, body.clone #actPad { display: none !important; }
+#cloneTag { position: fixed; top: 6px; left: 50%; transform: translateX(-50%); z-index: 50; background: rgba(20,24,34,.82); color: #fff; padding: 4px 12px; border-radius: 999px; font-size: 13px; white-space: nowrap; }
+#cloneEnd { position: fixed; inset: 0; display: grid; place-content: center; text-align: center; gap: 6px; background: rgba(10,14,22,.6); color: #fff; z-index: 60; font-size: 15px; padding: 16px; } #cloneEnd b { font-size: 22px; color: #ffd45a; }
+#cloneRun { position: fixed; inset: 0; z-index: 9000; background: #10141c; display: flex; flex-direction: column; }
+#cloneRun .cr-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 12px; color: #fff; }
+#cloneRun .cr-x { border: 2px solid #fff; background: #e8553a; color: #fff; border-radius: 10px; padding: 6px 12px; font-weight: 800; cursor: pointer; }
+#cloneRun .cr-res { display: flex; gap: 14px; flex-wrap: wrap; padding: 0 12px 8px; color: #dfe6f0; font-size: 13px; } #cloneRun .cr-res span { border-left: 4px solid var(--jc); padding-left: 6px; }
+#cloneRun .cr-row { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; min-height: 0; } #cloneRun iframe { width: 100%; height: 100%; border: 0; background: #000; }
+#cloneRun .cr-final { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(8,10,16,.72); padding: 16px; } #cloneRun .cr-card { background: #fffdf7; color: var(--ink); border: 3px solid var(--ink); border-radius: 16px; padding: 18px 20px; max-width: 640px; width: 100%; } #cloneRun .cr-card table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 14px; } #cloneRun .cr-card th, #cloneRun .cr-card td { padding: 6px 4px; border-bottom: 1px solid #e3dccb; text-align: left; white-space: nowrap; } #cloneRun .cr-bar { display: inline-block; width: 70px; height: 9px; background: #ece5d4; border-radius: 9px; overflow: hidden; vertical-align: middle; } #cloneRun .cr-bar i { display: block; height: 100%; } #cloneRun .cr-card p { font-size: 12px; color: var(--ink-soft); margin: 0 0 10px; }
+@media (max-width: 760px) { #cloneRun .cr-row { grid-template-columns: 1fr; grid-template-rows: repeat(3, 1fr); } }
+.cl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; margin: 6px 0 12px; } .cl-f { display: flex; flex-direction: column; gap: 3px; font-size: 13px; font-weight: 700; } .cl-f input, .cl-f select { padding: 6px 8px; border: 2px solid var(--ink); border-radius: 8px; font: inherit; }
+.hb-sk .sk.up { background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--uc) 30%, #fff), color-mix(in srgb, var(--uc) 85%, #000)); border-color: color-mix(in srgb, var(--uc) 55%, #000); }   /* 2026-11-24 전직 Lv.120 강화 스킬: 직업 색 바탕 */
 .hb-sk small { color: var(--ink-soft); }
 .huntbox.min .hb-sk { display: none; }
 .skcls { margin-bottom: 8px; }
@@ -1810,6 +1826,7 @@ a.iconbtn { color: inherit; text-decoration: none; }
         <span><small>골드</small><b id="hbGold">+0</b></span><span hidden>아이템 <b id="hbDrops">0</b></span>
       </div>
       <div class="hb-sk" id="hbSk" aria-label="스킬 쿨타임"></div>
+      <button type="button" id="hbFast" class="hb-fast" hidden>⏩ 5배속 켜기</button>
       <div class="hb-row boss"><span id="hbBoss">👑 보스까지 30:00</span><button type="button" id="hbBossNow" class="hb-bnow" hidden>⚡ 바로 소환</button></div>
       <div class="hb-row man bf"><label title="꺼 두면 질 것 같은 보스는 피해요(손해 없음). 켜면 무조건 싸우고, 지면 쓰러져요"><input type="checkbox" id="hbBossF"> 💀 강한 보스도 싸우기</label><small>지면 쓰러짐</small></div>
       <div class="hb-row man"><label><input type="checkbox" id="hbMan"> 🎮 수동 전투</label><small id="hbManT">자동 전투 중</small></div>
@@ -1865,7 +1882,7 @@ a.iconbtn { color: inherit; text-decoration: none; }
 
 <script type="module">
 'use strict';
-import { FAR, JUMPMAP, jumpMap, jumpHaz, raidExpOf, SHARD_ST, shardOf, SHARD_SHOP, ITEM_NM_MAX, itemBaseName, OPT_MAX, enhSum, RSCROLL, INV_MAX, optPool, statTip, raidGold, SPLASH, spHit, MSHIELD, MAIN, LUCKY, LUK_VAL, luckyP, JACK, jackPer, GDG_LOCK, RDIVE, HALL_FUND, wishCost, OPT_G, optRange, critHit, critOver, critExp, critCap, CRIT_MAX, GOLD_DG, gdgTix, gdgGold, gdgHpF, gdgAtk, gdgSweep, gdgKind, cafeMul, LICH, FREEZE, lichSkPick, EVENT_SHOP, COUPONS, gachaCostN, skCostN, skAllMax, cpnLeft, BINGO, bingoCallAt, bingoLastAt, bingoLines, bingoNeed, bingoName, BINGO_LINES, BINGO_FLOOR, BINGO_WALK, BINGO_HOST, bingoCoins, NEWBIE, raidSlotStart, INCENSE, incLv, SAVER, CHAIN, CLEAVE, PIERCE, PRESET_CD, presetSkipCost, JOB_GUEST, GACHA_COST, CAFE, cafeLv, GUIDE_Q, guideProg, GUIDE_MARKS, TAG_COLORS, AURA_SETS, AURA_NEED, auraGot, auraOk, FISH_KING, KINGS, kingNext, kingNeed, kingGoal, kingReady, fkItem, jobGuests, gimOf, gimDmg, MON_GIM, GIMMICK, needExp, GRADES, WTYPES, SLOTS, STATS, CLASSES, WEAPON_SLOTS, ARMOR_SLOTS, ENH_RATE, ENH_COST, ENH_MAX, ENH_STEP, HATS, EYE_SKINS, SUITS, WSKINS, hairId, wskKey, raidSet, RAID, RAID_BOSS, RAID_HIT, OGRE_SWING, raidBossOf, raidPattern, raidReward, raidCrowd, raidDps, RSK, rskCount, rskLv, rskNeed, rskFx, AUTO_LIFE, lifeExpHour, lifeExp, HOUSE_TIERS, HOUSE_INC_CAP, houseSettle, HAIRS, HAIR_COLORS, itemStats, itemPower, itemIcon, itemName, itemDesc, dismantle, GACHA, GACHA_ODDS, GACHA_TEN, gachaInfo, SKILLS, SK_RARE, SK_NEED, SK_MAX, skLv, skText, skPow, SKILL_GACHA, skGachaInfo, PRESETS, derive as deriveOf, deriveSteps, pick, nickChecks as nickRule, pwChecks, newCharacter, MONS, FIELDS, POTS, HUNT, LV_CAP, spentPoints, biteDmg, enhRate, JOB, FISH_GRADES,
+import { raidDerive, raidExpPure, totalPoints, SK_UP, SK_UP_R, skUpJob, skUpDef, FAR, JUMPMAP, jumpMap, jumpHaz, raidExpOf, SHARD_ST, shardOf, SHARD_SHOP, ITEM_NM_MAX, itemBaseName, OPT_MAX, enhSum, RSCROLL, INV_MAX, optPool, statTip, raidGold, SPLASH, spHit, MSHIELD, MAIN, LUCKY, LUK_VAL, luckyP, JACK, jackPer, GDG_LOCK, RDIVE, HALL_FUND, wishCost, OPT_G, optRange, critHit, critOver, critExp, critCap, CRIT_MAX, GOLD_DG, gdgTix, gdgGold, gdgHpF, gdgAtk, gdgSweep, gdgKind, cafeMul, LICH, FREEZE, lichSkPick, EVENT_SHOP, COUPONS, gachaCostN, skCostN, skAllMax, cpnLeft, BINGO, bingoCallAt, bingoLastAt, bingoLines, bingoNeed, bingoName, BINGO_LINES, BINGO_FLOOR, BINGO_WALK, BINGO_HOST, bingoCoins, NEWBIE, raidSlotStart, INCENSE, incLv, SAVER, CHAIN, CLEAVE, PIERCE, PRESET_CD, presetSkipCost, JOB_GUEST, GACHA_COST, CAFE, cafeLv, GUIDE_Q, guideProg, GUIDE_MARKS, TAG_COLORS, AURA_SETS, AURA_NEED, auraGot, auraOk, FISH_KING, KINGS, kingNext, kingNeed, kingGoal, kingReady, fkItem, jobGuests, gimOf, gimDmg, MON_GIM, GIMMICK, needExp, GRADES, WTYPES, SLOTS, STATS, CLASSES, WEAPON_SLOTS, ARMOR_SLOTS, ENH_RATE, ENH_COST, ENH_MAX, ENH_STEP, HATS, EYE_SKINS, SUITS, WSKINS, hairId, wskKey, raidSet, RAID, RAID_BOSS, RAID_HIT, OGRE_SWING, raidBossOf, raidPattern, raidReward, raidCrowd, raidDps, RSK, rskCount, rskLv, rskNeed, rskFx, AUTO_LIFE, lifeExpHour, lifeExp, HOUSE_TIERS, HOUSE_INC_CAP, houseSettle, HAIRS, HAIR_COLORS, itemStats, itemPower, itemIcon, itemName, itemDesc, dismantle, GACHA, GACHA_ODDS, GACHA_TEN, gachaInfo, SKILLS, SK_RARE, SK_NEED, SK_MAX, skLv, skText, skPow, SKILL_GACHA, skGachaInfo, PRESETS, derive as deriveOf, deriveSteps, pick, nickChecks as nickRule, pwChecks, newCharacter, MONS, FIELDS, POTS, HUNT, LV_CAP, spentPoints, biteDmg, enhRate, JOB, FISH_GRADES,
   T, MW, MH, START, STAGES, maxSt, gachaOddsOf, ITEM_NAMES, makeItem, OPTS, OPT_N, W_OPTS, A_OPTS, optText, FISH_SHOP, FISHING, fishOdds, fishHit, fishCasts, isBigFish, DEX_STEP, DEX_FX, DEX_SKINS, dexN, dexSkinGot, SKIN_THEMES, themeKeys, themeGot, themeDone, BADGES, BADGE_GROUPS, badgeOf, hasBadge, FISH_RIVER, FISH_SEA, FISH_LIST, FISH_BY, fishByName, FG_KEYS, RODS, BAITS, FISH_BAG, FISH_STORE, CROP_STORE, CROP_LIST, CROP_BY, HOES, FERTS, FARM, farmPlots, cropPool, cropOdds, cropW, plotStage, isBigCrop, GATHER, RES, WORK, workSettle, WORK_PRO, workOne, workRate, HOUSE, costText, WISH, WISH_TABLE, wishTable, WISH_K, WISH_N, WISH_PICK, WISH_BLESS, WISH_BUFF_MIN, wishOdds, wishBuff, HUNT_TIX, BUFFS, wishGold, wishExp, huntGoldN, huntExpN,
   TITLES, TITLE_GROUPS, titleOf, titleName, titleProg, titleFx, skinFx, fxText,
   dayKey, dailyTasks, dailyNoEnh, dailyProg, DAILY_N, STAMP_GOAL, dailyGold, weekBox, eventNow, nextEvent, EVENTS, LIVE_FX, liveGift, VILLAGE, worldFx, NPC_MAX, npcBlk, npcLeft, npcList, npcProg, npcActive, npcGold, npcExp, npcRew, potPick, OFFLINE_LIFE } from './assets/js/game-rules.js?v=__BUILD__';
@@ -1879,6 +1896,13 @@ import { G, PATH, WATER, STONE, SOIL, DOCK, SAND, GRAVEL, FOREST, tileAt, isSoli
 import { UPDATES } from './assets/js/game-updates.js?v=__BUILD__';   // 2026-11-21 업데이트 노트
 import { DW, DH, DONG_NAME, dTileAt, dSolid, dSoft, DTREES, DBENCH, DGATE, DSPAWN, canHouseD, treeUnderHouse, LAKE } from './assets/js/game-dong.js?v=__BUILD__';
 import { CW, CH, JOBC_NAME, cTileAt, cSolid, cSoft, CTREES, JOBC, CGATE_X, CSPAWN, CEXIT_Y } from './assets/js/game-jobc.js?v=__BUILD__';   // 2026-11-23 전직의 숲 (전직 센터)
+// 2026-11-24 👥 분신 시험 (아래 "분신 시험" 블록 설명). 어디서나 먼저 쓸 수 있게 맨 위에
+const CLONE_JOBS = ['paladin', 'wildhunter', 'warlock'], CLONE_RAW = ['sword', 'bow', 'staff'], CLONE_RAW_LV = 90, CLONE_X = 10, CLONE_SEC = 900;   // 2026-11-24 사용자: 분신 시험 10배속   // 2026-11-24 Lv.90 전직 없는 시험(raw)도   // 2026-11-24 사용자: 5배속으로 6분 (보스 없이)
+const CLONE = (() => { try { const q = new URLSearchParams(location.search), j = q.get('clone'); return j && (JOBS[j] || CLASSES[j]) && window.parent !== window ? { job: j, f: Math.max(0, Math.min(FIELDS.length - 1, +q.get('cf') || 0)), on: false, deaths: 0, t0: 0 } : null; } catch { return null; } })();
+const CLN = (() => { let v = '0'; try { v = localStorage.getItem('cbt-clone') || '0'; } catch {} return { on: v === '1' || v === 'raw', mode: v === 'raw' ? 'raw' : 'job', pos: {}, res: {} }; })();   // cbt-clone: '1' 전직 분신 · 'raw' Lv.90 전직 없는 분신 · '0' 끔
+const CLIST = () => (CLN.mode === 'raw' ? CLONE_RAW : CLONE_JOBS);
+const CI = k => (JOBS[k] ? { n: JOBS[k].n, i: JOBS[k].i, c: JOBS[k].c, cls: JOBS[k].cls, job: k } : { n: CLASSES[k].n, i: CLASSES[k].i, c: { sword: '#b0473b', bow: '#5f8a3c', staff: '#6a55a8' }[k], cls: k, job: '' });
+const cloneCfgAll = () => { try { return JSON.parse(localStorage.getItem('cbt-clone-cfg')) || {}; } catch { return {}; } };
 const API = (location.hostname === 'localhost' && new URLSearchParams(location.search).get('api')) || 'https://kimchibok-game.kimchibok.workers.dev';   // 시험용: localhost에서만 ?api=http://localhost:8787 로 바꿀 수 있음
 // 테스트 서버 표시 (2026-11-21): 진짜 서버가 아니면 화면 위 가운데에 늘 빨간 '🧪 테스트 서버' 띠 + 탭 이름 앞에 [테스트]
 if (!API.startsWith('https://kimchibok-game.')) {
@@ -2452,12 +2476,12 @@ const S = { zoom: 1.6, live: false, sent: [], warns: 0, muteUntil: 0, coolUntil:
 
 // 규칙(숫자·계산식)은 assets/js/game-rules.js 에 있어요 (서버와 같이 씀)
 // 2026-11-20 내 능력치는 0.4초 동안 기억 (매 장면·0.15초·0.25초마다 부르던 계산). 서버 응답(applyMe)·syncMe·장비 수치가 바뀌면 바로 다시 계산
-let DV = 0, DC = null;
+let DV = 0, DC = null, DPURE = false;   // DPURE: 레이드 중 = 기간제 버프 없는 능력치 (enterRaid · exitRaid가 켜고 끔, 2026-11-24)
 const dKey = c => `${DV}|${c.lv}|${c.str}|${c.dex}|${c.int}|${c.luk}|${c.cls}|${c.hat}|${c.eyes}|${c.suit}|${c.hats?.length}|${c.title}|${JSON.stringify(c.enh)}|${JSON.stringify(c.equip)}|${JSON.stringify(c.wsk)}`;
 const derive = (c = me) => {
   if (c !== me) return deriveOf(c);
-  const t = performance.now(); if (DC && t - DC.t < 400 && DC.k === dKey(c)) return DC.d;
-  const d = deriveOf(c); DC = { t, k: dKey(c), d }; return d;
+  const t = performance.now(), k = (DPURE ? 'P' : '') + dKey(c); if (DC && t - DC.t < 400 && DC.k === k) return DC.d;
+  const d = DPURE ? raidDerive(c) : deriveOf(c); DC = { t, k, d }; return d;
 };
 const itemTag = it => `<span style="color:${GRADES[it.g].c}">${itemName(it)}</span>`;
 
@@ -2536,7 +2560,7 @@ function bootDone() { setTimeout(() => { try { localStorage.setItem('cbt-booting
 // 다 불러온 뒤에 마을을 시작함 (artReady). 못 불러온 그림은 예전 코드 그림을 그대로 씀
 const ART = {};
 // 2026-11-22 몬스터 모션 그림 (scripts/img-export/mon-motion.py): 공격 · 쓰러짐. [발 x 비율, 바라보는 쪽 (1 오른쪽 · -1 왼쪽 · 0 정면)]
-const MON_MO = { cknight: { atk: [.473, 0], dead: [.554, 0] }, gdrone: { atk: [.345, 0], dead: [.497, 0] }, cdoll: { atk: [.458, 0], dead: [.488, 0] }, clord: { atk: [.502, 0], dead: [.467, 0] }, grimoire: { atk: [.514, 0], dead: [.499, 0] }, inkm: { atk: [.528, 0], dead: [.548, 0] }, pgolem: { atk: [.48, 0], dead: [.476, 0] }, keeper: { atk: [.502, 0], dead: [.468, 0] }, flizard: { atk: [.499, 0], dead: [.502, 0] }, lslime: { atk: [.568, 0], dead: [.508, 0] }, vscorp: { atk: [.495, 0], dead: [.537, 0] }, lgiant: { atk: [.515, -1], dead: [.486, 0] },
+const MON_MO = { cknight: { atk: [.473, 0], dead: [.554, 0] }, gdrone: { atk: [.345, 0], dead: [.497, 0] }, cdoll: { atk: [.458, 0], dead: [.488, 0] }, clord: { atk: [.502, 0], dead: [.467, 0] }, grimoire: { atk: [.514, 0], dead: [.499, 0] }, inkm: { atk: [.528, 0], dead: [.548, 0] }, pgolem: { atk: [.48, 0], dead: [.476, 0] }, keeper: { atk: [.502, 0, .75, .85], dead: [.468, 0] } /* 2026-11-24 사용자: 금서의 관리자 공격 모션이 너무 커서 크기 ×.85 · 가로는 ×.75 (셋째 · 넷째 값 = 가로 · 세로 배율) */, flizard: { atk: [.499, 0], dead: [.502, 0] }, lslime: { atk: [.568, 0], dead: [.508, 0] }, vscorp: { atk: [.495, 0], dead: [.537, 0] }, lgiant: { atk: [.515, -1], dead: [.486, 0] },
   swolf: { atk: [.501, 0], dead: [.51, 0] }, fspider: { atk: [.499, 0], dead: [.509, 0] }, ispirit: { atk: [.497, 0], dead: [.47, 0] }, troll: { atk: [.562, 0], dead: [.513, 0] } };   // 2026-11-22 설원 (발 자리 = 눈 가운데가 기본 그림과 같은 곳)
 const MON_IMG = ['cknight', 'gdrone', 'cdoll', 'clord', 'grimoire', 'inkm', 'pgolem', 'keeper', 'ggoblin', 'gspider', 'ggolem', 'mimic', 'rat', 'hen', 'boar', 'wolf', 'shroom', 'vine', 'eagle', 'turtle', 'golem', 'drone', 'guard', 'fixbot', 'kingboar', 'bear', 'lord', 'boss', 'bat', 'spider', 'ogolem', 'mole', 'snake', 'croc', 'slime', 'cobra', 'flizard', 'lslime', 'vscorp', 'lgiant', 'swolf', 'fspider', 'ispirit', 'troll'];   // 2026-11-20 사용자 몬스터 그림 (mon-art.py), 2026-11-22 화산·설원
 const ART_N = ['sign', 'd-head', 'og-head', 'lk-head', 'fx-lich', ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'lc-' + n), ...FIELDS.map(f => 'hbg-' + f.id), ...MON_IMG.map(k => 'mon-' + k), ...Object.keys(MON_MO).flatMap(k => ['atk', 'dead'].map(m => `mon-${k}-${m}`)), 'fx-dragon', 'fx-ogre', 'fx-fishking', 'fx-farmking', 'fx-magic', 'fx-huntking', 'fx-cyber', 'fx-bingom', 'fx-maid', 'fx-paladin', 'b-farmrank', 'b-suggest', 'b-beginner', 'b-tips', 'b-aquarium', 'aq-front', 'aq-water', 'aq-surf', 'b-croprank', 'b-crystal', 'b-dex', 'bench', 'soon-sign', 'b-tower', 'b-kfr', 'dportal', 'dportal-hole', 'b-gacha', 'b-cafe', 'b-skin', 'b-hall', 'b-smith', 'b-fishshop', 'b-fishrank', 'b-lumber', 'b-quarry', 'b-farmshed', 'farm', 'fountain', 'fountain-water', ...[1, 2, 3, 4, 5, 6, 7, 8].map(i => 'hair-' + i),
@@ -3889,7 +3913,7 @@ function render(now) {
   if (vis(PORTAL.x, PORTAL.y)) list.push({ y: PORTAL.y, f: () => drawPortal(now) });
   for (const b of BENCHES) list.push({ y: b.y * T + 24, f: () => drawBench(b) });
   const chars = [me, ...gfxNear(people.filter(p => shown(p) && vis(p.x, p.y)))];
-  for (const c of chars) if (vis(c.x, c.y)) list.push({ y: c.y + (c.jfly ? 600 : 0), f: () => drawChar(ctx, c.x, c.y + 6, c, clock + (c.seed || 0)) });
+  for (const c of chars) if (vis(c.x, c.y)) list.push({ y: c.y + (c.jfly ? 600 : 0), f: () => c === me && CLN.on && !CLONE ? cloneDraw() : drawChar(ctx, c.x, c.y + 6, c, clock + (c.seed || 0)) });
   petPush(list, chars, vis, now);   // 더블 점프로 건물 위를 나는 중이면 건물보다 앞에
   for (const p of NPC.list) if (vis(p.x, p.y)) list.push({ y: p.y, f: () => drawChar(ctx, p.x, p.y + 6, p, clock + p.seed) });
   if (vis(KC.x, KC.y)) list.push({ y: KC.y, f: () => drawChar(ctx, KC.x, KC.y + 6, KC, clock + KC.seed) });   // 낚시왕 김참치
@@ -3943,7 +3967,7 @@ function renderDong(now) {
   for (const b of DBENCH) if (vis(b.x * T, b.y * T)) list.push({ y: b.y * T + 24, f: () => drawBench(b) });
   list.push({ y: GATE_D.y, f: () => drawGate(GATE_D, now) });
   const chars = [me, ...gfxNear(people.filter(p => shown(p) && vis(p.x, p.y)))];
-  for (const c of chars) if (vis(c.x, c.y)) list.push({ y: c.y + (c.jfly ? 600 : 0), f: () => drawChar(ctx, c.x, c.y + 6, c, clock + (c.seed || 0)) });
+  for (const c of chars) if (vis(c.x, c.y)) list.push({ y: c.y + (c.jfly ? 600 : 0), f: () => c === me && CLN.on && !CLONE ? cloneDraw() : drawChar(ctx, c.x, c.y + 6, c, clock + (c.seed || 0)) });
   petPush(list, chars, vis, now);
   list.sort((a, b) => a.y - b.y).forEach(o => o.f());
   drawPetFx(now);
@@ -3972,7 +3996,7 @@ function renderJobc(now) {
   if (JOBC.soon && ART['soon-sign']) list.push({ y: soonAt(JOBC).y, f: () => drawSoon(JOBC) });
   for (const p of JCN) if (vis(p.x, p.y)) list.push({ y: p.y, f: () => { if (S.hover === p || (S.pick?.o === p && !modal.hidden)) { ctx.fillStyle = 'rgba(140,210,255,.35)'; ctx.beginPath(); ctx.ellipse(p.x, p.y + 6, 17, 6.5, 0, 0, 7); ctx.fill(); } drawChar(ctx, p.x, p.y + 6, p, clock + p.seed); } });   // 전직관 3명
   const chars = [me, ...gfxNear(people.filter(p => shown(p) && vis(p.x, p.y)))];
-  for (const c of chars) if (vis(c.x, c.y)) list.push({ y: c.y + (c.jfly ? 600 : 0), f: () => drawChar(ctx, c.x, c.y + 6, c, clock + (c.seed || 0)) });
+  for (const c of chars) if (vis(c.x, c.y)) list.push({ y: c.y + (c.jfly ? 600 : 0), f: () => c === me && CLN.on && !CLONE ? cloneDraw() : drawChar(ctx, c.x, c.y + 6, c, clock + (c.seed || 0)) });
   petPush(list, chars, vis, now);
   list.sort((a, b) => a.y - b.y).forEach(o => o.f());
   drawPetFx(now);
@@ -4305,6 +4329,7 @@ function openHuntSelect() {
     <p class="muted">🔮 = 마법 공격</p><button class="close" data-close>닫기</button>`,
   el => el.querySelector('.actions').addEventListener('click', async e => {
     const bt = e.target.closest('[data-f]'), i = bt?.dataset.f; if (i == null || huntBusy) return;
+    if (CLN.on && !CLONE) { closeModal(); return cloneRun(+i); }   // 2026-11-24 분신 시험
     if (me.lv < FIELDS[+i].min) return toast(`Lv.${FIELDS[+i].min}부터 들어갈 수 있어요`);
     huntBusy = true;
     try { if (!ART['hbg-' + FIELDS[+i].id]) await Promise.race([loadHuntBg(FIELDS[+i]), new Promise(r => setTimeout(r, 6000))]);   // 바닥 그림을 먼저 받고 들어감
@@ -4388,10 +4413,10 @@ function raidSheet() {
       </div>
       <div class="rq-rew">
         <span>🪙<b>${fmtN(raidGold(me.lv))}</b><small>골드 (피해 1위 ×2)</small></span>
-        <span>✨<b>${fmtN(raidExpOf(me, derive().expB || 0))}</b><small>경험치 약</small></span>
+        <span>✨<b>${fmtN(raidExpPure(me))}</b><small>경험치 약</small></span>
         <span class="sk">${B.i}<b>스킨 1개 확정</b><small>30% 확률로 2개!</small></span>
       </div>
-      <ul class="rq-tips"><li>⚔️ 공격·스킬은 <b>자동</b>이에요. ${RAID_MOVE()} 빨간 공격만 피하세요</li><li>👥 10레벨 이상 한 명마다 보상 +3% (최대 +60%)${bonus ? ` · 내가 들어가면 +${bonus}%` : ''} ${itip('🔥 바닥이 빨개지면 피하세요\n🎯 보스는 사람이 모인 곳을 노려요\n🔥 체력 30% 아래면 광폭화 (더 아프고 단단해져요)\n👥 혼자 잡으면 골드·경험치 −15%\n💤 쓰러져도 끝까지 있으면 보상을 받아요\n🚪 중간에 나가면 그 레이드 보상은 없어요')}</li></ul>`,
+      <ul class="rq-tips"><li>⚔️ 공격·스킬은 <b>자동</b>이에요. ${RAID_MOVE()} 빨간 공격만 피하세요</li><li>🚫 기간제 버프(분수 · 쿠폰 · 축복 · 마을 효과 · 초보자)는 레이드에 적용 안 돼요</li><li>👥 10레벨 이상 한 명마다 보상 +3% (최대 +60%)${bonus ? ` · 내가 들어가면 +${bonus}%` : ''} ${itip('🔥 바닥이 빨개지면 피하세요\n🎯 보스는 사람이 모인 곳을 노려요\n🔥 체력 30% 아래면 광폭화 (더 아프고 단단해져요)\n👥 혼자 잡으면 골드·경험치 −15%\n💤 쓰러져도 끝까지 있으면 보상을 받아요\n🚪 중간에 나가면 그 레이드 보상은 없어요')}</li></ul>`,
     foot: `<div class="bs-two">${bbtn('no', '나중에')}${bbtn('join', '⚔️ 참여하기', '사냥은 계속하다가 시작 5초 전에 가요', { main: true })}</div>`,
     ready: el => {
       clearInterval(RAIDQ.tick);
@@ -4459,10 +4484,11 @@ setInterval(() => {
   if (!RD && t >= s - RAID_PRE) raidGo();
 }, 500);
 function enterRaid(start, boss) {
+  DPURE = true;   // 2026-11-24 레이드는 기간제 버프 없이
   setTimeout(lukWarn, 700);
   vfxClear(); jfxClear();   // 2026-11-23 전직 연출도 비움
   loadRaidArt();
-  bgm('raid-' + (boss || raidBossOf(start))); sfx('roar'); toast(`⚔️ 레이드는 공격·스킬이 자동이에요. ${RAID_MOVE()} ${(RAID_BOSS[boss] ? boss : raidBossOf(start)) === 'lich' ? '푸른 공격을 피하고 해골 병사부터 잡으세요!' : '빨간 공격만 피하세요!'}`);   // 2026-11-20 안내
+  bgm('raid-' + (boss || raidBossOf(start))); sfx('roar'); toast(`⚔️ 레이드는 공격·스킬이 자동이에요. 기간제 버프는 적용 안 돼요. ${RAID_MOVE()} ${(RAID_BOSS[boss] ? boss : raidBossOf(start)) === 'lich' ? '푸른 공격을 피하고 해골 병사부터 잡으세요!' : '빨간 공격만 피하세요!'}`);   // 2026-11-20 안내
   boss = RAID_BOSS[boss] ? boss : raidBossOf(start);
   try { localStorage.setItem('cbt-raid', String(start)); } catch {}
   RD = { start, boss, club: 0, back: { x: me.x, y: me.y }, ps: new Map(), hp: 1, max: 1, pat: raidPattern(start, boss), hits: new Set(), fx: [], floats: [], parts: [], atkT: 1, sendT: 0, acc: 0,
@@ -4746,6 +4772,7 @@ function raidStart(st) {
   raidHud();
 }
 function exitRaid() {
+  DPURE = false;
   vfxClear(); jfxClear();   // 2026-11-23 전직 연출도 비움
   if (!RD) return; bgm('town');
   try { RD.ws?.close(); } catch {}
@@ -5353,7 +5380,7 @@ async function jpLeave() {
 }
 function exitJump() { document.body.classList.remove('jumping'); $('#raidSk').hidden = false; exitRaid(); }
 // ───── 💰 잭팟 레이드 (2026-11-23) ─────
-// 분수 잭팟이 터지면(또는 관리자가 열면) 마을 모두에게 2분 모집 → 1분 동안 당첨자를 기본 공격으로 때려 튀어나온 코인을 주움
+// 분수 잭팟이 터지면(또는 관리자가 열면) 마을 모두에게 1분 모집 → 30초 동안 (2026-11-24, 예전 2분 · 1분) 당첨자를 기본 공격으로 때려 튀어나온 코인을 주움
 // 모두 같은 공격 속도·이동 속도(JACK), 스킬 없음, 수동 전투만. 당첨자는 모집이 끝나면 어디에 있든 불려 오고(강제로 꺼도 서버가 대신 움직임), 느리게 도망침
 // 레이드·빙고와 같은 RD 자리(RD.jk)를 써서 '레이드 중' 막기가 그대로 걸림. 맵 그림은 나중에 ART['jack-bg']
 const JKQ = { open: 0, start: 0, end: 0, win: null, pool: 0, joined: 0, asked: 0, busy: false, tick: null, resShown: 0 };
@@ -5549,6 +5576,8 @@ function jkAttack() {
   jkSendWS({ t: 'h' });
 }
 function jkUpdate(dt) {
+  { const t = srvNow(), W0 = jkWin(), ps = [...(RD.isWin ? [] : [me]), ...[...RD.ps.values()].filter(o => o !== W0 && o.id !== W0?.id)];   // 2026-11-24 자석: 떨어진 코인이 가까운 사람에게 끌려감 (서버 jack.js magnet과 같은 규칙, 보여 주기)
+    for (const c of RD.coins.values()) { if (c.l > t) continue; let best = null, bd = JACK.mag; for (const p of ps) { const d = Math.hypot(p.x - c.x, p.y - c.y); if (d < bd) { bd = d; best = p; } } if (best && bd > 1) { const st = Math.min(bd, JACK.magSp * dt); c.x += (best.x - c.x) / bd * st; c.y += (best.y - c.y) / bd * st; } } }
   RD.shake *= Math.exp(-10 * dt); RD.flash = Math.max(0, RD.flash - dt); me.swing = Math.max(0, (me.swing || 0) - dt); me.hurt = Math.max(0, (me.hurt || 0) - dt);
   for (const p of RD.parts) { p.t += dt; p.vy += 300 * dt; p.x += p.vx * dt; p.y += p.vy * dt; } RD.parts = RD.parts.filter(p => p.t < p.life);
   for (const f of RD.floats) f.t += dt; RD.floats = RD.floats.filter(f => f.t < 1.4);
@@ -5686,7 +5715,7 @@ setInterval(async () => {   // 모집·진행 중 인원
 // 🧪 관리자: 잭팟 레이드 강제 열기 (당첨자 = 나, 걸 돈은 내 골드 → 모자라면 마이너스)
 async function jkAdminOpen() {
   if (!me.admin) return;
-  if (!(await ask('지금부터 2분 모집하는 잭팟 레이드를 열어요. 당첨자는 가장 최근 분수 잭팟 당첨자, 걸리는 돈은 지금 잭팟 금액의 10%를 내 골드에서 빼요 (모자라면 마이너스).', { title: '💰 잭팟 레이드 강제로 열기', ok: '열기', danger: true }))) return;
+  if (!(await ask('지금부터 1분 모집하는 잭팟 레이드를 열어요. 당첨자는 가장 최근 분수 잭팟 당첨자, 걸리는 돈은 지금 잭팟 금액의 10%를 내 골드에서 빼요 (모자라면 마이너스).', { title: '💰 잭팟 레이드 강제로 열기', ok: '열기', danger: true }))) return;
   try { const j = await api('/api/admin/jack', {}); took(j); toast(`💰 잭팟 레이드를 열었어요 · 당첨자 ${j.jack.win || '?'} (${fmtN(j.jack.pool)}골드)`); JKQ.asked = 0; setTimeout(jkCheck, 300); }
   catch (x) { toast(x.message); }
 }
@@ -5812,7 +5841,7 @@ function gdUpdate(dt) {
       if (!nb) { p.done = true; continue; } p.m = nb;
     }
     const tx = p.m.x, ty = p.m.y - 18 * p.m.d.s, dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy); p.t += dt; p.a = Math.atan2(dy, dx);
-    if (d <= p.sp * dt + 6) { p.done = true; applyHit(p.m, p.h, D, p.k); if (p.k === 'arrow' && !p.pierced) pierceShot(p, D); if (p.k === 'magic') magicSplash(p, D); if (p.k === 'arrow' && jobTint() === 'green') jfxWildHit(p.m.x, p.m.y - 18 * p.m.d.s); continue; }
+    if (d <= p.sp * dt + 6) { p.done = true; applyHit(p.m, p.h, D, p.k); if (p.k === 'arrow' && !p.pierced) pierceShot(p, D); if (p.k === 'magic') magicSplash(p, D); if (p.boom) upBoom(p, D); if (p.k === 'arrow' && jobTint() === 'green') jfxWildHit(p.m.x, p.m.y - 18 * p.m.d.s); continue; }
     p.x += dx / d * p.sp * dt; p.y += dy / d * p.sp * dt;
   }
   H.shots = H.shots.filter(p => !p.done);
@@ -6966,6 +6995,7 @@ function exitHuntView() {
 }
 // 화면에서 체력이 0이 되면 바로 마을로 (손해는 서버가 계산: 이번 사냥 골드의 10%)
 async function huntDie() {
+  if (CLONE) { CLONE.deaths++; me.hp = derive().maxHp; floatText(me.x, me.y - 60, '💀 쓰러짐 → 다시 일어남', '#ff7b6b', 15, 1.2); return; }
   HT.dying = true; me.hp = 0; sfx('die'); floatText(me.x, me.y - 60, '쓰러짐…', '#ff7b6b', 18, 1.2);
   try { took(await api('/api/hunt/leave', { pu: puTake(), died: true })); }
   catch (x) { toast(x.message); if (HT) { HT.dying = false; me.hp = 1; } }
@@ -6980,7 +7010,7 @@ async function huntSync(force) {
 function bossAppear() {
   if (!HT || HT.mons.some(m => m.boss && !m.dead) || performance.now() - (HT.bossT || -1e9) < 30e3) return;   // 30초 안에 또 부르면 무시 (서버 정산이 조금 늦어도 두 번 안 나오게)
   HT.bossT = performance.now();
-  spawnMon(true); const m = HT.mons[HT.mons.length - 1], hp = Math.max(1, Math.min(m.d.hp, Math.round(raidDps(derive()) * 10)));
+  spawnMon(true); const m = HT.mons[HT.mons.length - 1], hp = CLONE ? m.d.hp : Math.max(1, Math.min(m.d.hp, Math.round(raidDps(derive()) * 10)));   /* 분신 시험은 진짜 보스 체력 */
   m.d = { ...m.d, hp }; m.hp = hp; m.aggro = true; m.wait = 0;
   const x = Math.max(2.5 * T, Math.min((HW - 2.5) * T, me.x + (me.dir < 0 ? -1 : 1) * 4 * T)), y = Math.max(2.5 * T, Math.min((HH - 2.5) * T, me.y));
   m.x = m.wx = x; m.y = m.wy = y; HT.target = m;
@@ -6988,6 +7018,9 @@ function bossAppear() {
   floatText(x, y - 70 * (m.d.s || 1), `👑 ${m.d.n} 등장!`, '#ffd45a', 20, 1.6, true); toast(`👑 보스 ${m.d.n} 등장!`);
 }
 // 2026-11-22 테스트 계정 전용 '⚡ 바로 소환': 서버 보스 타이머를 지금으로 바꾸고(치트 boss) → 화면 보스 등장 + 정산
+// 2026-11-24 개발자 전용 3배속 버튼 (사냥 현황판 맨 위 큰 버튼, DEVB()만). 화면 전투만 빨라짐 — 서버 보상 계산은 실제 시간 그대로
+const FAST = { on: false, sub: 0, n: 5 };   // 2026-11-24 사용자: 3배 → 5배
+$('#hbFast').onclick = () => { FAST.on = !FAST.on; const b = $('#hbFast'); b.classList.toggle('on', FAST.on); b.textContent = FAST.on ? `⏩ ${FAST.n}배속 중 (누르면 끔)` : `⏩ ${FAST.n}배속 켜기`; toast(FAST.on ? `⏩ 화면 전투 ${FAST.n}배속` : '보통 속도'); };
 $('#hbBossNow').onclick = async () => {
   if (!HT || !DEVB() || HT.mons.some(m => m.boss && !m.dead)) return;
   const bn = $('#hbBossNow'); bn.disabled = true;
@@ -7031,11 +7064,13 @@ function rollHit(D, m) {
 function shoot(m, D) {
   me.swing = .18; m.aggro = true;
   const sx = me.x + (me.dir || 1) * 16, sy = me.y - 30;
-  HT.shots.push({ k: D.magic ? 'magic' : 'arrow', x: sx, y: sy, m, h: rollHit(D, m), sp: D.magic ? 360 : 560, t: 0, a: 0 });
+  HT.shots.push({ k: D.magic ? 'magic' : 'arrow', x: sx, y: sy, m, h: rollHit(D, m), sp: 560, t: 0, a: 0 });   // 2026-11-24 마법 구슬도 화살과 같은 속도 (예전 360: 느려서 목표가 먼저 죽는 일이 잦았음)
   if (D.magic) { fxBurst(sx, sy, '#b98cff', 6, 70, 2.6, 0); fxRing(sx, sy, '#d8c2ff', 10, .2); }
   else fxBurst(sx, sy, '#ffffff', 3, 50, 2, 0);
 }
 function updateHunt(dt) {
+  if (FAST.on && !CLONE && !FAST.sub && !HT?.gd) { FAST.sub = 1; try { for (let i = 0; i < FAST.n; i++) updateHunt(dt); } finally { FAST.sub = 0; } hkFast(dt, FAST.n); return; }   // 2026-11-24 개발자 3배속 (화면 전투만 · 보상은 서버가 실제 시간으로)
+  if (CLONE && !CLONE.sub) { if (CLONE.done) return; CLONE.sub = 1; try { for (let i = 0; i < CLONE_X; i++) updateHunt(dt); } finally { CLONE.sub = 0; } hkFast(dt, CLONE_X); CLONE.gt = (CLONE.gt || 0) + dt * CLONE_X; if (CLONE.gt >= CLONE_SEC) cloneDone(); return; }   // 2026-11-24 분신 시험: 5배속 · 게임 시간 6분 재고 멈춤   // 2026-11-24 분신 시험: 3배속
   const D = derive(); if (me.hp > D.maxHp) me.hp = D.maxHp;
   HT.shake *= Math.exp(-14 * dt); if (HT.shake < .2) HT.shake = 0;
   me.hurt = Math.max(0, (me.hurt || 0) - dt);
@@ -7045,8 +7080,12 @@ function updateHunt(dt) {
   for (const p of HT.shots) {
     const tx = p.m.x, ty = p.m.y - 18 * p.m.d.s, dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy);
     p.t += dt; p.a = Math.atan2(dy, dx);
-    if (p.m.dead) { p.done = true; fxBurst(p.x, p.y, FXC[p.k], 4, 60, 2); continue; }
-    if (d <= p.sp * dt + 6) { p.done = true; applyHit(p.m, p.h, D, p.k); if (p.k === 'arrow' && !p.pierced) pierceShot(p, D); if (p.k === 'magic') magicSplash(p, D); if (p.k === 'arrow' && jobTint() === 'green') jfxWildHit(p.m.x, p.m.y - 18 * p.m.d.s); continue; }
+    if (p.m.dead) {   // 2026-11-24 사냥터도 황금 던전처럼: 날아가는 중에 목표가 죽으면 근처(3칸) 다른 몬스터로 (예전엔 사라져서 궁수·마법사 공격이 버려졌음)
+      let nb = null, bd = 3 * T; for (const o of HT.mons) { if (o.dead) continue; const k = Math.hypot(o.x - p.x, o.y - p.y); if (k < bd) { bd = k; nb = o; } }
+      if (!nb) { p.done = true; fxBurst(p.x, p.y, FXC[p.k], 4, 60, 2); } else p.m = nb;
+      continue;
+    }
+    if (d <= p.sp * dt + 6) { p.done = true; applyHit(p.m, p.h, D, p.k); if (p.k === 'arrow' && !p.pierced) pierceShot(p, D); if (p.k === 'magic') magicSplash(p, D); if (p.boom) upBoom(p, D); if (p.k === 'arrow' && jobTint() === 'green') jfxWildHit(p.m.x, p.m.y - 18 * p.m.d.s); continue; }
     p.x += dx / d * p.sp * dt; p.y += dy / d * p.sp * dt;
     if (p.k === 'magic' && Math.random() < .8) HT.parts.push({ x: p.x, y: p.y, vx: (Math.random() - .5) * 30, vy: (Math.random() - .5) * 30, life: .3, t: 0, c: Math.random() < .5 ? '#c9a2ff' : '#7fd0ff', s: 2.6, g: 0 });
   }
@@ -7072,7 +7111,9 @@ function updateHunt(dt) {
   HT.atkT = Math.max(0, HT.atkT - dt * atkMul() * (HT.aw > 0 ? 1 + JOB_AW.aspd / 100 : 1));   // 점액·빙결·돌풍이면 공격도 느려짐, 얼어붙으면 못 때림 · 전직 각성은 공격 속도 +20%
   meStatus(dt, D); HT.back = Math.max(0, (HT.back || 0) - dt); HT.backCD = Math.max(0, (HT.backCD || 0) - dt);
   if (!HT.dying && me.hp > 0) me.hp = Math.min(D.maxHp, me.hp + D.maxHp * D.regen * dt);   // 사냥 중 회복 (서버와 같게)
-  if (HT.manual) manualHunt(dt, D);
+  upSurvive(dt, D);   // 2026-11-24 전직 Lv.120 생존 효과
+  if (HT.svm) svStep(dt);
+  else if (HT.manual) manualHunt(dt, D);
   else if (tg && HT.ride > 0) {   // 2026-11-23 늑대 질풍: 늑대를 타고 목표 둘레를 빠르게(2.4배) 돌면서 멈추지 않고 쏨
     if (steerDir()) autoHint();
     const inX = x => Math.max(1.5 * T, Math.min((HW - 1.5) * T, x)), inY = y => Math.max(2 * T, Math.min((HH - 1.2) * T, y));
@@ -7206,9 +7247,10 @@ function fxBolt(a, b) {
 // 2026-11-20 궁수 관통 화살: 맞은 몬스터 뒤(날아온 방향으로 PIERCE.r칸 안)의 몬스터 하나에 PIERCE.k만큼 (보스 빼고). 서버 hunt.js와 같은 비율
 function pierceShot(p, D) {
   const m = p.m; if (!D.pierce || m.boss || !(p.h?.dmg > 0)) return;
-  const ux = Math.cos(p.a), uy = Math.sin(p.a); let best = null, bd = PIERCE.r * T;
-  for (const o of HT.mons) { if (o === m || o.dead || o.boss) continue; const dx = o.x - m.x, dy = o.y - m.y, along = dx * ux + dy * uy, d = Math.hypot(dx, dy); if (along > 0 && d < bd && Math.abs(dx * uy - dy * ux) < T * 1.2) { best = o; bd = d; } }
-  if (best) HT.shots.push({ k: 'arrow', x: m.x, y: m.y - 18 * m.d.s, m: best, h: { dmg: Math.max(1, Math.round(p.h.dmg * D.pierce)), kind: '' }, sp: 620, t: 0, a: p.a, pierced: true });
+  const ux = Math.cos(p.a), uy = Math.sin(p.a), list = [];
+  for (const o of HT.mons) { if (o === m || o.dead || o.boss) continue; const dx = o.x - m.x, dy = o.y - m.y, along = dx * ux + dy * uy, d = Math.hypot(dx, dy); if (along > 0 && d < PIERCE.r * T && Math.abs(dx * uy - dy * ux) < T * 1.2) list.push([o, d]); }
+  list.sort((a, b) => a[1] - b[1]);   // 2026-11-24 2단계: 뒤 가까운 순서로 두 마리 (첫째 PIERCE.k · 둘째 PIERCE.k2)
+  list.slice(0, 2).forEach(([o], i) => HT.shots.push({ k: 'arrow', x: m.x, y: m.y - 18 * m.d.s, m: o, h: { dmg: Math.max(1, Math.round(p.h.dmg * (i ? PIERCE.k2 : PIERCE.k))), kind: '' }, sp: 620, t: 0, a: p.a, pierced: true }));
 }
 // 2026-11-24 마법사 마법 폭발: 맞은 몬스터 옆 하나에 SPLASH.k (서버 hunt.js는 D.pierce로 같은 몫)
 function magicSplash(p, D) {
@@ -7304,6 +7346,7 @@ function castSkill({ s, p }, tg, D) {
   const TJ = jobTint(), col = TJ === 'lite' ? '#ffe9a0' : TJ === 'purple' ? '#d2b4ff' : TJ === 'green' ? '#b8e88a' : SK_COL[s.cls], cy = y => y - 22; vfxTint(TJ);   // 2026-11-23 팔라딘: 모든 스킬 이펙트 빛노란색
   if (s.job) return jobCast(s, p, D);   // 2026-11-23 전직 스킬 (절제된 연출, 아래)
   floatText(me.x, me.y - 80, `${s.i} ${s.n}!`, col, 17, 1.1, true); fxRing(me.x, cy(me.y), col, 44, .45); me.swing = .22;
+  if (p.up && (p.spin || p.spread || p.boom)) return upCast(s, p, tg, D, col);   // 2026-11-24 전직 Lv.120 강화 스킬
   if (p.dash && tg && !tg.dead) {   // 돌진: 몬스터 바로 앞까지
     const dx = tg.x - me.x, dy = tg.y - me.y, d = Math.hypot(dx, dy) || 1, stop = Math.min(d, 20 + tg.d.s * 10);
     HT.dash = { x0: me.x, y0: me.y, x1: tg.x - dx / d * stop, y1: tg.y - dy / d * stop, t: 0, dur: .16, tg, stop: 20 + tg.d.s * 10 };   /* 2026-11-24 목표를 따라가고, 도착하면 벰 (go) */ me.dir = dx < 0 ? -1 : 1; sfx('warp');
@@ -7353,6 +7396,88 @@ function castSkill({ s, p }, tg, D) {
   } else if (s.k === 'shield') { HT.sh = Math.max(HT.sh, p.sh); HT.shRoll = s.id === 'b_roll'; if (s.id === 'm_shield') HT.spb = MSHIELD.sec; if (HT.shRoll) { floatText(me.x, me.y - 60, '💨 회피 준비', '#cfe9ff', 14); fxBurst(me.x, me.y - 6, '#e7eef5', 10, 90, 2.4, 0); } else fxRing(me.x, me.y - 22, '#8fd3ff', 36, .5); }
   else { HT.bt = p.dur; HT.batk = p.atk; HT.bcrit = p.crit; HT.bname = `${s.i} ${s.n}`; fxBurst(me.x, me.y - 24, col, 16, 160, 3, -60); }
 }
+// ───────── ⭐ 전직 Lv.120 강화 스킬 (2026-11-24, 규칙 SK_UP) ─────────
+// 회전 베기: 둘레 SK_UP_R.spin칸 안 가까운 몬스터부터 최대 p.spin마리 · 연속 사격: 서로 다른 몬스터에게 먼저 (모자라면 앞 목표에게 다시)
+// 폭발하는 불덩이: 맞은 자리 SK_UP_R.boom칸 안 다른 몬스터 최대 p.boom마리 (주 목표는 폭발 피해 없음). 그림 원 크기 = 피해 범위
+const upAround = (x, y, r, skip = []) => HT.mons.filter(o => !o.dead && !skip.includes(o) && Math.hypot(o.x - x, o.y - y) < r + o.d.s * 8).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y));
+function upStun(m, sec) { m.atkT += sec; m.gT += sec; if (m.g?.ph === 'warn') { m.g = null; floatText(m.x, m.y - 64 * m.d.s, '기믹 끊음!', '#9fe0ff', 13, 1); } floatText(m.x, m.y - 50 * m.d.s, '💫 기절!', '#9fe0ff', 13, .9); }
+function upCast(s, p, tg, D, col) {
+  const uc = JOBS[p.up]?.c || col;
+  if (p.spin) {
+    const R = SK_UP_R.spin * T, hit = upAround(me.x, me.y, R).slice(0, p.spin);
+    me.swing = .36; me.lunge = .1; sfx('crit'); sfx('warp'); fxShake(8); HT.freeze = Math.max(HT.freeze, .06);
+    HT.fx.push({ k: 'spin', x: me.x, y: me.y - 14, r: R, t: 0, life: .45, c: uc, dir: me.dir || 1 });
+    fxBurst(me.x, me.y - 8, '#e9e2d2', 16, 260, 3, 0);
+    for (const m of hit) { const h = skHit(m, D, p.m); applyHit(m, h, D, 'melee'); upStun(m, p.stun); }
+    return;
+  }
+  if (p.spread) {
+    const live = tg && !tg.dead && Math.hypot(tg.x - me.x, tg.y - me.y) < 6 * T ? [tg] : [];
+    const list = [...live, ...upAround(me.x, me.y, 6 * T, live)].slice(0, p.spread);
+    if (!list.length) return;
+    for (let i = 0; i < p.n; i++) HT.q.push({ t: i * .09, f: () => {
+      let m = list[i % list.length]; if (m.dead) m = list.find(o => !o.dead) || upAround(me.x, me.y, 6 * T)[0]; if (!m) return;
+      me.dir = m.x < me.x ? -1 : 1; me.swing = .14; sfx('arrow');
+      const sx = me.x + (me.dir || 1) * 16, sy = me.y - 30 + (i - 1) * 9;   // 화살마다 다른 높이에서 출발 → 따로 날아감
+      HT.shots.push({ k: 'arrow', x: sx, y: sy, m, h: skHit(m, D, p.m), sp: 760, t: 0, a: 0 });
+    } });
+    return;
+  }
+  // 폭발하는 불덩이
+  const m = tg && !tg.dead ? tg : upAround(me.x, me.y, 6 * T)[0]; if (!m) return;
+  const sx = me.x + (me.dir || 1) * 16, sy = me.y - 30; me.dir = m.x < me.x ? -1 : 1; sfx('magic');
+  HT.shots.push({ k: 'magic', fire: 1, x: sx, y: sy, m, h: skHit(m, D, p.m), sp: 560, t: 0, a: 0, boom: { n: p.boom, m: p.m } });
+}
+function upBoom(sh, D) {   // 불덩이가 닿은 순간: 주 목표 자리에서 폭발
+  const m = sh.m, x = m.x, y = m.y - 10, R = SK_UP_R.boom * T;
+  HT.fx.push({ k: 'boom', x, y, r: R, t: 0, life: .5 }); fxShake(10); sfx('boom');
+  fxBurst(x, y, '#ff9f43', 34, 340, 4.6); fxBurst(x, y, '#ffd34d', 18, 220, 3);
+  for (const o of upAround(m.x, m.y, R, [m]).slice(0, sh.boom.n)) applyHit(o, skHit(o, D, sh.boom.m), D, 'magic');
+}
+// 생존 효과: 붙은 몬스터(몬스터가 나를 때리는 거리 안)가 SK_UP_R.near마리 이상이면 저절로. 공격 쿨타임과 따로 HT.svCd
+function svSpot(path) {   // 대시 · 순간이동 갈 곳: 덜 붐비고 몬스터에게서 먼 곳 (맵 밖 X, 대시는 가는 길도 맵 안). 없으면 null
+  const L = SK_UP_R.dist * T, x0 = 1.2 * T, x1 = (HW - 1.2) * T, y0 = 1.8 * T, y1 = (HH - 1) * T, live = HT.mons.filter(m => !m.dead);
+  const inB = (x, y) => x >= x0 && x <= x1 && y >= y0 && y <= y1, dens = (x, y) => live.reduce((s, m) => s + 1 / Math.max(.5, Math.hypot(m.x - x, m.y - y) / T), 0), now = dens(me.x, me.y);
+  let best = null, bs = Infinity;
+  for (let i = 0; i < 24; i++) for (const f of [1, .7]) {
+    const a = i / 24 * 6.283, x = me.x + Math.cos(a) * L * f, y = me.y + Math.sin(a) * L * f;
+    if (!inB(x, y)) continue;
+    if (path) { let ok = true; for (let j = 1; j < 8; j++) if (!inB(me.x + (x - me.x) * j / 8, me.y + (y - me.y) * j / 8)) ok = false; if (!ok) continue; }
+    const d = dens(x, y); if (d >= now) continue;
+    const sc = d - Math.min(...live.map(m => Math.hypot(m.x - x, m.y - y))) / T * .3;
+    if (sc < bs) { bs = sc; best = [x, y]; }
+  }
+  return best;
+}
+function upSurvive(dt, D) {
+  if (HT.guard > 0 && (HT.guard -= dt) <= 0) fxBurst(me.x, me.y - 24, '#ff8a7a', 10, 80, 2.4, -30);   // 방어 오라 사라짐
+  if (HT.svImm > 0) HT.svImm -= dt;
+  HT.svCd = Math.max(0, (HT.svCd || 0) - dt);
+  if (HT.svCd > 0 || HT.svm || HT.dash || HT.dying || me.hp <= 0 || HT.gd || HT.ride > 0 || me.jn || HT.guard > 0) return;
+  const k = D.skills.find(x => x.p.up && x.p.sv); if (!k) return;
+  const stuck = HT.mons.filter(m => !m.dead && !(m.frz > 0) && !m.g?.under && Math.hypot(m.x - me.x, m.y - me.y) <= 26 + m.d.s * 10 + 14).length;
+  if (stuck < SK_UP_R.near) return;
+  const U = SK_UP[k.s.cls];
+  if (U.sv === 'guard') {
+    HT.guard = U.svSec; HT.svCd = U.svCd; sfx('crit'); fxShake(5);
+    fxRing(me.x, me.y - 20, '#ff4a3a', 70, .45); fxRing(me.x, me.y - 20, '#ffb0a0', 46, .35); fxBurst(me.x, me.y - 24, '#ff6a5a', 16, 180, 3, 0);
+    return floatText(me.x, me.y - 70, `🛡️ 받는 피해 −${U.svRed}%`, '#ff8a7a', 15, 1.1, true);
+  }
+  const dst = svSpot(U.sv === 'dash'); if (!dst) return;   // 갈 곳이 없으면 보류 (쿨타임 안 씀)
+  HT.svCd = U.svCd; HT.mt = null; HT.mgo = null; if (Math.abs(dst[0] - me.x) > 4) me.dir = dst[0] < me.x ? -1 : 1;
+  if (U.sv === 'dash') { HT.svm = { x0: me.x, y0: me.y, x1: dst[0], y1: dst[1], t: 0, dur: .24 }; sfx('warp'); fxBurst(me.x, me.y - 6, '#e7eef5', 12, 160, 2.6, 0); return floatText(me.x, me.y - 62, '💨 대시!', '#cfe9ff', 15, 1, true); }
+  const warp = (x, y) => { fxRing(x, y - 22, '#b06bff', 52, .45); fxRing(x, y - 22, '#e2c6ff', 30, .35); fxBurst(x, y - 22, '#b98bff', 22, 200, 3, 0); fxBurst(x, y - 22, '#ffffff', 6, 120, 2.2, 0); };
+  warp(me.x, me.y); me.x = dst[0]; me.y = dst[1]; warp(me.x, me.y); HT.svImm = U.svImm; sfx('warp');
+  floatText(me.x, me.y - 62, '✨ 순간이동!', '#d9b8ff', 15, 1, true);
+}
+function svStep(dt) {   // 궁수 대시 (잔상)
+  const E = HT.svm; E.t += dt; const k = Math.min(1, E.t / E.dur), f = 1 - (1 - k) ** 2;
+  me.x = E.x0 + (E.x1 - E.x0) * f; me.y = E.y0 + (E.y1 - E.y0) * f; me.moving = true;
+  (HT.trail ||= []).push({ x: me.x, y: me.y, t: 0 });
+  if (k >= 1) HT.svm = null;
+}
+const svSafe = () => !!(HT?.svm || HT?.svImm > 0);   // 대시 중 · 순간이동 직후 무적
+const svRed = d => (HT?.guard > 0 && d > 0 ? Math.max(1, Math.round(d * (1 - SK_UP.sword.svRed / 100))) : d);   // 검사 방어 오라
 // ───────── 🎖️ 전직 스킬 (2026-11-23): 효과는 직업이 달라도 같음 · 연출만 다름 (game-jobfx.js). 서버 hunt.js가 같은 규칙으로 실제 결과를 계산 ─────────
 function jobCast(s, p, D) {
   const c = JOB_COL[p.job] || '#ccc'; me.swing = .3;
@@ -7400,8 +7525,8 @@ function stormHit(m, dmg, D, vis, big, kind, col) {   // 가벼운 타격: 넉�
   if (m.hp <= 0) killMon(m, D);
 }
 function renderHbSk(D, el = $('#hbSk'), cd = HT.cd) {
-  const sig = D.skills.map(k => k.s.id + k.lv).join() || '-';
-  if (el.dataset.sig !== sig) { el.dataset.sig = sig; el.innerHTML = D.skills.length ? D.skills.map(k => `<span class="sk" data-id="${k.s.id}" title="${k.s.n} Lv.${k.lv}">${k.s.i}<i></i></span>`).join('') : '<small>스킬 없음 · 가챠센터에서 뽑아요</small>'; iconize(el); }
+  const sig = D.skills.map(k => k.s.id + k.lv + (k.p.up || '')).join() || '-';
+  if (el.dataset.sig !== sig) { el.dataset.sig = sig; el.innerHTML = D.skills.length ? D.skills.map(k => `<span class="sk${k.p.up ? ' up' : ''}" data-id="${k.s.id}" title="${k.s.n} Lv.${k.lv}"${k.p.up ? ` style="--uc:${JOBS[k.p.up].c}"` : ''}>${k.s.i}<i></i></span>`).join('') : '<small>스킬 없음 · 가챠센터에서 뽑아요</small>'; iconize(el); }
   for (const k of D.skills) { const x = el.querySelector(`[data-id="${k.s.id}"]`); if (!x) continue; const r = Math.max(0, Math.min(1, (cd[k.s.id] || 0) / k.p.cd)); x.querySelector('i').style.height = `${r * 100}%`; x.classList.toggle('on', r === 0); }
 }
 // ───────── 몬스터 기믹 (2026-11-17, game-rules.js GIMMICK): 예고 → 큰 공격. 피하면(맞는 자리에 없으면) 안 맞음 ─────────
@@ -7438,7 +7563,8 @@ function envDmg(now1, burn, why) {
   if (HT.dying || me.hp <= 0) return;
   const D = derive(); if (D.god) return floatText(me.x, me.y - 56, '무적', '#ffe27a');
   // 2026-11-24 사용자: 맵 사건은 막기 · 회피를 무시하고 최대 체력의 %로 깎음 (20% 이상)
-  const a = Math.round(D.maxHp * now1); me.hp -= a; me.hurt = .4; HT.freeze = Math.max(HT.freeze, .1); fxShake(11); sfx('hurt');
+  if (svSafe()) return;
+  const a = svRed(Math.round(D.maxHp * now1)); me.hp -= a; me.hurt = .4; HT.freeze = Math.max(HT.freeze, .1); fxShake(11); sfx('hurt');
   floatText(me.x, me.y - 58, `-${a}`, '#ff5a4a', 22, 1.2, true); if (why) floatText(me.x, me.y - 84, why, '#ffb070', 15, 1.1, true);
   if (burn) burnAdd(Math.round(D.maxHp * burn));
 }
@@ -8119,9 +8245,10 @@ function gimStart(m) {
 }
 function gimHit(m, D) {
   const G = m.gim; m.g.hit = true;
+  if (svSafe()) return;
   if (HT.sh > 0) { HT.sh--; if (HT.shRoll) { fxBurst(me.x, me.y - 6, '#e7eef5', 10, 120, 2.4, 0); return floatText(me.x, me.y - 52, '회피!', '#cfe9ff', 16); } fxRing(me.x, me.y - 26 - (me.jz || 0), '#8fd3ff', 40, .4); fxBurst(me.x, me.y - 26, '#bfefff', 12, 140, 2.8, 0); return floatText(me.x, me.y - 56, '막음!', LTC('#8fd3ff'), 18, 1, true); }
   if (Math.random() * 100 < D.eva) { fxBurst(me.x, me.y - 26, '#bfefff', 8, 110, 2.6, 0); return floatText(me.x, me.y - 56, '회피!', '#9fe0ff', 17, 1, true); }
-  const dmg = gimDmg(m.d, D, G);
+  const dmg = svRed(gimDmg(m.d, D, G));
   if (!dmg) return floatText(me.x, me.y - 56, '무적', '#ffe27a');
   let now1 = dmg;
   if (G.k === 'venom' || G.k === 'spit') { now1 = Math.round(dmg * .5); HT.psn = { t: 4, dps: (dmg - now1) / 4, acc: 0, tick: .8 }; floatText(me.x, me.y - 80, '☠ 중독!', '#8be06a', 15, 1.1, true); }   // 피해 절반은 4초 동안 독으로
@@ -8205,9 +8332,10 @@ function drawGimWarn(now) {
   }
 }
 function hitMe(m, D) {
+  if (svSafe()) return;   // 2026-11-24 대시 · 순간이동 무적
   if (HT.sh > 0) { HT.sh--; if (HT.shRoll) { fxBurst(me.x, me.y - 6, '#e7eef5', 10, 120, 2.4, 0); return floatText(me.x, me.y - 52, '회피!', '#cfe9ff', 16); } fxRing(me.x, me.y - 26 - (me.jz || 0), '#8fd3ff', 34, .35); fxBurst(me.x, me.y - 26, '#bfefff', 8, 110, 2.6, 0); return floatText(me.x, me.y - 52, '막음!', LTC('#8fd3ff'), 16); }
   if (Math.random() * 100 < D.eva) { fxBurst(me.x, me.y - 26, '#bfefff', 5, 90, 2.4, 0); return floatText(me.x, me.y - 52, '회피', '#9fe0ff'); }
-  const dmg = biteDmg(m.d, D);
+  const dmg = svRed(biteDmg(m.d, D));
   if (!dmg) { fxBurst(me.x, me.y - 26, '#ffe27a', 5, 90, 2.4, 0); return floatText(me.x, me.y - 52, '무적', '#ffe27a'); }
   me.hp -= dmg; me.hurt = .22; fxShake(m.boss ? 7 : 3.5); m.sq = .6; sfx('hurt');
   fxBurst(me.x, me.y - 26, m.d.mg ? '#c9a2ff' : '#ff8a7a', 7, 130, 2.8);
@@ -8220,8 +8348,13 @@ function killMon(m, D) {   // 보여 주기용: 진짜 경험치·골드·장비
   if (HT.gd) { fxBurst(m.x, cy, '#ffe28a', 8, 180, 3); return gdKill(m); }   // 2026-11-22 황금 던전: 골드만 (몸 색 조각 + 금빛 반짝이)
   fxBurst(m.x, cy, m.d.c, m.boss ? 40 : 18, m.boss ? 320 : 230, m.boss ? 5 : 4); fxBurst(m.x, cy, '#ffe28a', m.boss ? 20 : 8, 160, 2.4, 120);
   sfx(m.boss ? 'boom' : 'kill'); fxRing(m.x, cy, '#ffffff', m.boss ? 70 : 38, .35); fxShake(m.boss ? 12 : 4.5); HT.freeze = Math.max(HT.freeze, m.boss ? .2 : .07);
-  const e = Math.max(1, Math.round(m.d.exp * expPen(me.lv, m.d.lv)));
-  if (!m.boss) { HT.loc.kills++; HT.loc.exp += e; HT.loc.gold += Math.max(1, Math.round(m.d.gold * (1 + D.goldB / 100))); syncBars(); }
+  const e = Math.max(1, Math.round(m.d.exp * expPen(me.lv, m.d.lv) * (1 + (D.expB || 0) / 100)));   // 2026-11-24 서버 reward와 같은 식 (경험치 효과 포함)
+  if (!m.boss) {   // 2026-11-24 사용자: 쓰러지는 순간 경험치 · 처치 수가 바로 들어옴 → 서버에는 다음 요청 때 HT.rep으로 보고 (그 마리 수로 실제 보상)
+    const g = Math.max(1, Math.round(m.d.gold * HUNT.goldMul * (1 + D.goldB / 100)));
+    HT.loc.kills++; HT.loc.exp += e; HT.loc.gold += g;
+    if (!CLONE) { const R = HT.rep ||= { k: {}, kills: 0, exp: 0, gold: 0 }; R.k[m.d.k] = (R.k[m.d.k] || 0) + 1; R.kills++; R.exp += e; R.gold += g; }
+    syncBars();
+  }
   floatText(m.x, m.y - 14, `+${e} EXP`, '#ffe9a8', 13, 1.3);
 }
 const expPen = () => 1;   // 2026-11-21 낮은 사냥터 경험치 감소 삭제 (game-rules.js expPenalty와 같음)
@@ -8267,6 +8400,18 @@ function drawFx() {
   for (const e of HT.fx) {
     const k = e.t / e.life;
     if (e.k === 'goo') continue;
+    if (e.k === 'spin') {   // 2026-11-24 회전 베기: 묵직한 원형 참격 (반지름 = 피해 범위)
+      const a0 = k * 6.283 * 1.1 * e.dir; ctx.save(); ctx.translate(e.x, e.y); ctx.scale(1, .62);
+      ctx.globalAlpha = (1 - k) * .28; ctx.fillStyle = e.c; ctx.beginPath(); ctx.arc(0, 0, e.r, 0, 7); ctx.fill();
+      for (const [w, c, al] of [[16, e.c, .75], [7, '#ffffff', .95]]) { ctx.globalAlpha = (1 - k) * al; ctx.strokeStyle = c; ctx.lineWidth = w * (1 - k * .5); ctx.beginPath(); ctx.arc(0, 0, e.r * (.82 + k * .18), a0 - 2.4 * e.dir, a0, e.dir < 0); ctx.stroke(); }
+      ctx.globalAlpha = (1 - k) * .55; ctx.strokeStyle = e.c; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, e.r, 0, 7); ctx.stroke(); ctx.restore(); continue;
+    }
+    if (e.k === 'boom') {   // 2026-11-24 폭발하는 불덩이: 원형 화염 폭발 (반지름 = 피해 범위)
+      const r = e.r * Math.min(1, .35 + k * 3); ctx.save(); ctx.translate(e.x, e.y); ctx.scale(1, .7);
+      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, `rgba(255,250,210,${.95 * (1 - k)})`); g.addColorStop(.45, `rgba(255,150,50,${.8 * (1 - k)})`); g.addColorStop(1, 'rgba(220,60,20,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill();
+      ctx.globalAlpha = (1 - k) * .9; ctx.strokeStyle = '#ffb35a'; ctx.lineWidth = 4 * (1 - k) + 1; ctx.beginPath(); ctx.arc(0, 0, e.r, 0, 7); ctx.stroke(); ctx.restore(); continue;
+    }
     if (e.k === 'wave') { drawWave(ctx, e.x0 + Math.cos(e.a) * e.sp * e.t, e.y0 + Math.sin(e.a) * e.sp * e.t, e.a, k > .8 ? (1 - k) * 5 : 1, 1); continue; }   // 점액 웅덩이는 바닥(drawGimWarn)에서
     if (e.k === 'star') {   // 맞은 자리 번쩍 (네 갈래 별)
       const r = e.r * (1 - k * .4); ctx.save(); ctx.translate(e.x, e.y); ctx.rotate(e.rot); ctx.globalAlpha = 1 - k;
@@ -8287,7 +8432,7 @@ function drawFx() {
     ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a);
     if (p.k === 'magic') {
       const r = 6 + Math.sin(p.t * 40) * 1.2, g = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 2.4);
-      g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.35, 'rgba(190,150,255,.95)'); g.addColorStop(1, 'rgba(120,90,255,0)');
+      g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.35, p.fire ? 'rgba(255,160,60,.95)' : 'rgba(190,150,255,.95)'); g.addColorStop(1, p.fire ? 'rgba(255,80,20,0)' : 'rgba(120,90,255,0)');
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r * 2.4, 0, 7); ctx.fill();
       ctx.fillStyle = 'rgba(170,130,255,.35)'; ctx.beginPath(); ctx.ellipse(-12, 0, 12, r * .8, 0, 0, 7); ctx.fill();
     } else {   // 화살: 몸통 + 촉 + 깃 + 잔상
@@ -8326,6 +8471,8 @@ function renderHunt(now) {
   list.push({ y: me.y, f: () => { const LJ = !!jobTint(); for (const g of HT.trail || []) { ctx.save(); ctx.globalAlpha = (LJ ? .5 : .35) * (1 - g.t / .22); if (LJ) ctx.globalCompositeOperation = 'lighter'; drawChar(ctx, g.x, g.y + 6, me, clock); ctx.restore(); }   // 2026-11-23 팔라딘: 돌진 잔상이 빛처럼 환하게
     if (HT.ride > 0) { jfxRide(ctx, me.x + lx, me.y + 6, me.dir || 1, me.moving, clock, me.jz || 0); drawChar(ctx, me.x + lx, me.y + 6, { ...me, jz: (me.jz || 0) + RIDE_UP, moving: false }, clock); }   // 늑대 등에 탐 (걷는 다리 움직임 없이)
     else drawChar(ctx, me.x + lx, me.y + 6, me, clock);
+    if (HT.guard > 0) { ctx.save(); const ga = Math.min(1, HT.guard / .35); ctx.globalAlpha = (.2 + Math.sin(clock * 6) * .05) * ga; ctx.fillStyle = '#ff4a3a'; ctx.beginPath(); ctx.ellipse(me.x + lx, me.y - 20 - (me.jz || 0), 30, 38, 0, 0, 7); ctx.fill(); ctx.globalAlpha = .55 * ga; ctx.strokeStyle = '#ff8a7a'; ctx.lineWidth = 2; ctx.stroke(); ctx.restore(); }   // 2026-11-24 검사 방어 오라
+    if (HT.svImm > 0) { ctx.save(); ctx.globalAlpha = .35 * Math.min(1, HT.svImm / .2); ctx.fillStyle = '#b06bff'; ctx.beginPath(); ctx.ellipse(me.x + lx, me.y - 20, 26, 34, 0, 0, 7); ctx.fill(); ctx.restore(); }
     drawMe3(me.x + lx, me.y + 6 - (me.jz || 0)); drawMe4(me.x + lx, me.y + 6 - (me.jz || 0));
     if (HT.sh > 0 && !HT.shRoll) { ctx.save(); ctx.globalAlpha = .28 + Math.sin(clock * 6) * .06; const SY = jobTint(); ctx.fillStyle = SY === 'lite' ? '#ffd45c' : SY === 'purple' ? '#a46bff' : SY === 'green' ? '#8ed05a' : '#8fd3ff'; ctx.beginPath(); ctx.ellipse(me.x + lx, me.y - 18 - (me.jz || 0), 26, 32, 0, 0, 7); ctx.fill(); ctx.globalAlpha = .8; ctx.strokeStyle = SY === 'lite' ? '#fff1b8' : SY === 'purple' ? '#e2ccff' : SY === 'green' ? '#e4ffc8' : '#d6f1ff'; ctx.lineWidth = 2; ctx.stroke(); ctx.restore(); }
     if (HT.bt > 0) { ctx.save(); ctx.globalAlpha = .5; ctx.strokeStyle = SK_COL[me.cls] || '#ffcf5a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(me.x + lx, me.y + 6, 20 + Math.sin(clock * 8) * 2, 7, 0, 0, 7); ctx.stroke(); ctx.restore(); } } });
@@ -8797,9 +8944,90 @@ function drawStick() {
   ctx.fillStyle = 'rgba(232,85,58,.85)'; ctx.beginPath(); ctx.arc(down.x + dx * k, down.y + dy * k, 13, 0, 7); ctx.fill();
 }
 
+// ───────── 👥 분신 시험 (2026-11-24, 개발자 치트) ─────────
+// 치트에서 켜면 마을에서 내 캐릭터가 팔라딘 · 와일드헌터 · 워록 셋으로 나뉘어 나란히 걸음. 분신을 누르면 그 분신의 레벨 · 능력치 · 무기를 따로 정함 (이 기기 localStorage cbt-clone-cfg)
+// 사냥터에 들어가면 서버 사냥 대신 화면 3개(iframe, game.html?clone=직업&cf=사냥터)가 나란히 열림 → 각자 혼자(서버에 아무것도 안 보냄) 3배속으로 싸우다 5분 보스를 잡으면 멈춤
+//   분신은 스킬 모두 Lv.10 · 그 직업 전직 스킬 모두 해금(Lv.120 강화 포함) · 물약 999개. 쓰러지면 다시 일어나고 횟수만 셈
+function cloneToggle(mode = 'job') { if (CLN.on && CLN.mode === mode) CLN.on = false; else { CLN.on = true; CLN.mode = mode; } try { localStorage.setItem('cbt-clone', CLN.on ? (CLN.mode === 'raw' ? 'raw' : '1') : '0'); } catch {} toast(CLN.on ? `👥 ${CLN.mode === 'raw' ? `Lv.${CLONE_RAW_LV} 전직 없는 ` : ''}분신 시험 켬 — 분신을 누르면 설정, 사냥터에 들어가면 셋이 따로 사냥` : '👥 분신 시험 끔'); }
+function cloneDef(job) {   // 처음 값: 내 캐릭터 (가장 높은 힘·민첩·지력을 그 직업 주 능력치로 · 가장 좋은 무기 단계·등급·강화). Lv.90 전직 없는 분신은 Lv.90 포인트를 모두 주 능력치에
+  const I = CI(job), mk = { sword: 0, bow: 1, staff: 2 }[I.cls]; let s = [me.str, me.dex, me.int, me.luk]; const hi = s.slice(0, 3).indexOf(Math.max(me.str, me.dex, me.int));
+  [s[hi], s[mk]] = [s[mk], s[hi]];
+  if (!I.job) { s = [5, 5, 5, 5]; s[mk] += totalPoints(CLONE_RAW_LV); }
+  const best = ['sword', 'bow', 'staff'].map(k => me.equip?.[k]).filter(Boolean).sort((a, b) => b.st - a.st || GRADES[b.g].m - GRADES[a.g].m)[0];
+  return { lv: I.job ? Math.max(me.lv, 120) : CLONE_RAW_LV, s, st: best?.st || 1, g: best?.g || 'normal', e: Math.max(0, ...['sword', 'bow', 'staff'].map(k => me.enh?.[k] || 0)) };
+}
+function cloneApply(job) {
+  const I = CI(job), cls = I.cls, C = { ...cloneDef(job), ...(cloneCfgAll()[job] || {}) }, src = me.equip?.[cls] || ['sword', 'bow', 'staff'].map(k => me.equip?.[k]).find(Boolean) || {};
+  me.cls = cls; me.lv = C.lv; [me.str, me.dex, me.int, me.luk] = C.s;
+  me.equip = { ...me.equip, [cls]: { ...src, id: 'clone-' + cls, slot: cls, st: C.st, g: C.g } }; me.enh = { ...me.enh, [cls]: C.e };
+  me.life = { ...me.life, jc: I.job ? { job, sk: { [job]: 7 }, had: [job] } : undefined, sk: Object.fromEntries(SKILLS.map(s => [s.id, SK_NEED[SK_MAX - 1]])) };
+  me.equip = Object.fromEntries(Object.entries(me.equip || {}).map(([k, it]) => [k, it ? { ...it, o: [] } : it]));   // 2026-11-24 사용자: 장비 옵션은 모두 빼고 비교
+  me.pots = { s: 999, l: 999, xl: 999 }; DV++;
+}
+function cloneDraw() {   // 마을: 셋이 나란히
+  CLIST().forEach((job, i) => {
+    const J = CI(job), x = me.x + (i - 1) * 34, y = me.y; CLN.pos[job] = [x, y];
+    drawChar(ctx, x, y + 6, { ...me, cls: J.cls, life: { ...me.life, jc: J.job ? { job, sk: { [job]: 7 } } : undefined } }, clock + i * .21);
+    ctx.save(); ctx.font = '800 11px "IBM Plex Sans KR", sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = '#1f2a3a'; ctx.fillStyle = '#fff';
+    ctx.strokeText(J.n, x, y + 24); ctx.fillText(J.n, x, y + 24); ctx.restore();
+  });
+}
+function cloneSheet(job) {
+  const J = CI(job), C = { ...cloneDef(job), ...(cloneCfgAll()[job] || {}) }, W = { sword: '검', bow: '활', staff: '지팡이' }[J.cls];
+  const num = (id, v, mn, mx, lab) => `<label class="cl-f"><span>${lab}</span><input type="number" id="${id}" value="${v}" min="${mn}" max="${mx}"></label>`;
+  openModal(`<h3>${J.i} ${J.n} 분신 설정</h3><p class="muted">분신 시험에서만 쓰는 값이에요. 이 컴퓨터에만 저장되고 진짜 캐릭터는 그대로예요. 스킬은 모두 Lv.10, ${J.job ? '전직 스킬은 모두 해금' : '전직 없음'}, 물약 999개.</p>
+    <h4>레벨 · 능력치</h4><div class="cl-grid">${num('clLv', C.lv, 1, LV_CAP, '레벨')}${num('clS0', C.s[0], 0, 9999, '힘')}${num('clS1', C.s[1], 0, 9999, '민첩')}${num('clS2', C.s[2], 0, 9999, '지력')}${num('clS3', C.s[3], 0, 9999, '운')}</div>
+    <h4>무기 (${W})</h4><div class="cl-grid">${num('clSt', C.st, 1, STAGES, '단계')}<label class="cl-f"><span>등급</span><select id="clG">${Object.entries(GRADES).map(([k, g]) => `<option value="${k}"${k === C.g ? ' selected' : ''}>${g.n}</option>`).join('')}</select></label>${num('clE', C.e, 0, ENH_MAX, '강화')}</div>
+    <div class="actions"><button type="button" class="btn main" data-cl="save">저장</button><button type="button" class="btn" data-cl="reset">내 캐릭터 값으로</button></div><button class="close" data-close>닫기</button>`,
+    el => el.addEventListener('click', e => {
+      const a = e.target.closest('[data-cl]')?.dataset.cl; if (!a) return; const A = cloneCfgAll(), v = id => Math.max(0, Math.round(+el.querySelector('#' + id).value || 0));
+      if (a === 'reset') delete A[job];
+      else A[job] = { lv: Math.max(1, Math.min(LV_CAP, v('clLv'))), s: [v('clS0'), v('clS1'), v('clS2'), v('clS3')], st: Math.max(1, Math.min(STAGES, v('clSt'))), g: el.querySelector('#clG').value, e: Math.min(ENH_MAX, v('clE')) };
+      try { localStorage.setItem('cbt-clone-cfg', JSON.stringify(A)); } catch {}
+      toast(a === 'reset' ? `${J.n} 분신을 내 캐릭터 값으로 되돌렸어요` : `${J.n} 분신 설정을 저장했어요`); closeModal();
+    }));
+}
+function cloneRun(fi) {   // 부모 화면: 사냥터 3개를 나란히
+  document.getElementById('cloneRun')?.remove(); CLN.res = {};
+  const q = new URLSearchParams(location.search), el = document.createElement('div'); el.id = 'cloneRun';
+  el.innerHTML = `<div class="cr-top"><b>👥 분신 시험 · ${FIELDS[fi].i} ${FIELDS[fi].n} · ⏩ ${CLONE_X}배속 · 게임 시간 ${CLONE_SEC / 60}분 · ${CLN.mode === 'raw' ? `Lv.${CLONE_RAW_LV} 전직 없음 · ` : ''}장비 옵션 없음 · 보스 없음</b><button type="button" class="cr-x">✕ 끝내기</button></div><div class="cr-res" id="crRes"></div>
+    <div class="cr-row">${CLIST().map(j => { q.set('clone', j); q.set('cf', fi); return `<iframe src="game.html?${q}" title="${CI(j).n}"></iframe>`; }).join('')}</div>`;
+  document.body.appendChild(el); iconize(el); el.querySelector('.cr-x').onclick = () => el.remove(); crShow();
+}
+function crShow() {
+  const el = document.getElementById('crRes'); if (!el) return;
+  el.innerHTML = CLIST().map(j => { const r = CLN.res[j], I = CI(j); return `<span style="--jc:${I.c}">${I.i} ${I.n}: ${r ? `${CLONE_SEC / 60}분 처치 ${r.kills}마리 · 쓰러짐 ${r.deaths}번 · 초당 피해 ${fmtTile(r.dps)}` : '사냥 중…'}</span>`; }).join(''); iconize(el);
+}
+addEventListener('message', e => { if (CLONE || e.origin !== location.origin || !e.data?.clone || !(JOBS[e.data.clone] || CLASSES[e.data.clone])) return; CLN.res[e.data.clone] = e.data; crShow(); if (CLIST().every(j => CLN.res[j])) crFinal(); });
+function crFinal() {   // 2026-11-24 셋 다 끝나면 결과 창 (가장 많이 잡은 직업 = 100%)
+  const run = document.getElementById('cloneRun'); if (!run || run.querySelector('.cr-final')) return;
+  const best = Math.max(1, ...CLIST().map(j => CLN.res[j].kills)), min = CLONE_SEC / 60;
+  const el = document.createElement('div'); el.className = 'cr-final';
+  el.innerHTML = `<div class="cr-card"><h3>📊 분신 시험 결과 · ${min}분${CLN.mode === 'raw' ? ` · Lv.${CLONE_RAW_LV} 전직 없음` : ''}</h3><table><tr><th>직업</th><th>처치</th><th>1분당</th><th>비교</th><th>쓰러짐</th><th>초당 피해</th></tr>${CLIST().map(j => { const r = CLN.res[j], p = Math.round(r.kills / best * 100), I = CI(j); return `<tr><td style="color:${I.c}"><b>${I.i} ${I.n}</b></td><td><b>${r.kills}</b></td><td>${(r.kills / min).toFixed(1)}</td><td><span class="cr-bar"><i style="width:${p}%;background:${I.c}"></i></span> ${p}%</td><td>${r.deaths}</td><td>${fmtTile(r.dps)}</td></tr>`; }).join('')}</table>
+    <p>⏩ ${CLONE_X}배속 · 장비 옵션 없음 · 보스 없음 · 스킬 모두 Lv.10</p><div class="actions"><button type="button" class="btn" data-crf="close">결과 닫기</button><button type="button" class="btn main" data-crf="end">✕ 분신 시험 끝내기</button></div></div>`;
+  run.appendChild(el); iconize(el);
+  el.addEventListener('click', e => { const a = e.target.closest('[data-crf]')?.dataset.crf; if (a === 'close') el.remove(); if (a === 'end') run.remove(); });
+}
+function cloneEnter() {   // iframe 안: 마을 없이 바로 그 사냥터
+  $('#gate').hidden = true; $('#app').hidden = false; document.body.classList.add('clone');
+  cloneApply(CLONE.job); me.hp = derive().maxHp; CLONE.on = true; resize();
+  const tag = document.createElement('div'); tag.id = 'cloneTag'; tag.textContent = `${CI(CLONE.job).i} ${CI(CLONE.job).n} · Lv.${me.lv} · ⏩ ${CLONE_X}배속 · ${CLONE_SEC / 60}분`; document.body.appendChild(tag); iconize(tag);
+  const f = FIELDS[CLONE.f];
+  Promise.race([loadHuntBg(f), new Promise(r => setTimeout(r, 6000))]).then(() => {
+    enterHunt({ f: CLONE.f, start: Date.now(), t: 0, boss: 1e6, cd: {}, kills: 0, exp: 0, gold: 0, drops: 0 });   // 2026-11-24 6분 재는 동안 보스 없음 (직업마다 보스전 시간이 달라 비교가 흐려짐)
+    HT.cd = {}; CLONE.t0 = performance.now();
+  });
+}
+function cloneDone() {
+  if (CLONE.done) return; CLONE.done = 1;
+  const r = { clone: CLONE.job, kills: HT.loc.kills, deaths: CLONE.deaths, sec: Math.round(CLONE.gt || 0), dps: Math.round(raidDps(derive())) };
+  try { parent.postMessage(r, location.origin); } catch {}
+  const el = document.createElement('div'); el.id = 'cloneEnd'; el.innerHTML = `<b>⏱ ${CLONE_SEC / 60}분 끝!</b><span>${CI(CLONE.job).n} · 게임 시간 ${fmtSec(r.sec)}</span><span>처치 ${r.kills}마리 · 쓰러짐 ${r.deaths}번</span>`; document.body.appendChild(el);
+}
 function tap(sx, sy, wIn) {
   closePanel(); ROAM.pause = 15; GA = null;   // 직접 움직이면 자유 행동은 잠깐 쉼
   const w = wIn || toWorld(sx, sy);
+  if (CLN.on && !HT && !RD) { const hit = CLIST().find(j => CLN.pos[j] && Math.abs(w.x - CLN.pos[j][0]) < 15 && w.y > CLN.pos[j][1] - 54 && w.y < CLN.pos[j][1] + 10); if (hit) return cloneSheet(hit); }   // 2026-11-24 분신 시험: 분신을 누르면 그 분신 설정
   if (RD) { if (!RD.dead) RD.goal = { x: w.x, y: w.y }; return; }   // 레이드: 누른 곳으로 피하기
   // 사냥 중: 몬스터를 누르면 그 몬스터부터 공격
   if (HT) {
@@ -9874,7 +10102,7 @@ function showSkillPulls(j) {
   const nNew = j.got.filter(o => o.isNew).length, nUp = j.got.filter(o => o.up && !o.isNew).length, ten = skTen();
   openModal(bsWrap({ id: 'gacha', icon: '📘', name: '스킬 뽑기 결과' }, { tag: '같은 스킬이 또 나오면 모아서 레벨 업', wal: ['gold'],
     body: `<div class="cs" style="margin:0">${nNew ? chip(`✨ 새 스킬 ${nNew}개`, 'up') : ''}${nUp ? chip(`▲ 레벨 업 ${nUp}개`, 'up') : ''}${j.back ? chip(`🪙 +${fmtN(j.back)} (모두 최고 레벨이라 남은 횟수 돌려받음)`, 'gold') : ''}${j.lvUp ? chip(`🎉 스킬 뽑기 Lv.${j.lvUp}`, 'up') : ''}</div>
-      <div class="gres${j.got.length > 10 ? ' fast' : ''}">${cards}</div>${bbtn('see', '📘 내 스킬 보기', '', { wide: true })}`,
+      <div class="gres${j.got.length > 10 ? ' fast' : ''}${j.got.length > 100 ? ' huge' : ''}">${cards}</div>${bbtn('see', '📘 내 스킬 보기', '', { wide: true })}`,
     foot: `<div class="bs-two">${bbtn('back', '가챠센터로')}${bbtn('again', skAllMax(me) ? '🏆 모든 스킬 최고 레벨' : '🎰 10회 더 뽑기', skAllMax(me) ? '' : `🪙 ${fmtN(ten)}`, { main: !skAllMax(me), dis: skAllMax(me) || me.gold < ten })}</div>` }), el => wire(el, async x => {
     if (x === 'back') return openBuilding(gachaB());
     if (x === 'see') { closeModal(); skTab = SKILLS.find(s => s.id === j.got[0]?.id)?.cls || me.cls; renderSkills(); return openPanelTab('skill'); }
@@ -9903,20 +10131,20 @@ function gachaSheet(b, keep) {
   reopen = () => gachaSheet(b, true);
   const tab = btab('gacha', 'w', ['w', 'a', 'sk']);
   if (!keep || (S.godds && S.godds.tab !== tab)) S.godds = null;
-  let body, one, ten, x1, x10, hund, x100, allMax = false;
+  let body, one, ten, x1, x10, hund, x100, thou, x1000, allMax = false;
   const head = (i, gi) => `<div class="bs-card hero"><div class="gx-h"><span class="gx-i">${i}</span><div>${pbar(gi.need ? gi.now / gi.need : 1, gi.need ? `뽑기 Lv.${gi.lv + 1}까지 ${gi.need - gi.now}회` : '최고 레벨')}</div><span class="gx-lv"><span class="glv">Lv.${gi.lv}</span><button type="button" class="oddi${S.godds ? ' on' : ''}" data-x="odds" aria-label="확률 보기">i</button></span></div>${S.godds ? gachaOdds(tab, S.godds.lv) : ''}</div>`;
   if (tab === 'sk') {
     const gi = skGachaInfo(me.life?.skg || 0), own = me.life?.sk || {};
-    one = gi.cost; ten = skTen(); x1 = 'sk:1'; x10 = 'sk:10'; hund = skCostN(me.life?.skg || 0, 100); x100 = 'sk:100'; allMax = skAllMax(me);
+    one = gi.cost; ten = skTen(); x1 = 'sk:1'; x10 = 'sk:10'; hund = skCostN(me.life?.skg || 0, 100); x100 = 'sk:100'; thou = skCostN(me.life?.skg || 0, 1000); x1000 = 'sk:1000'; allMax = skAllMax(me);
     body = head('📘', gi) + `<p class="muted gx-own">모은 스킬 <b>${SKILLS.filter(s => own[s.id]).length} / ${SKILLS.length}</b></p>` + (allMax ? `<div class="bs-card hero" style="text-align:center"><h4>🏆 모든 스킬이 최고 레벨이에요!</h4><p class="muted">더 뽑을 스킬이 없어서 스킬 뽑기는 닫혀 있어요</p></div>` : '');
   } else {
     const G = GACHA[tab], gi = gachaInfo(me.gacha[tab]);
-    one = gi.cost; ten = tenCost(gi); x1 = `${tab}:1`; x10 = `${tab}:10`; hund = gachaCostN(me.gacha[tab], 100); x100 = `${tab}:100`;
+    one = gi.cost; ten = tenCost(gi); x1 = `${tab}:1`; x10 = `${tab}:10`; hund = gachaCostN(me.gacha[tab], 100); x100 = `${tab}:100`; thou = gachaCostN(me.gacha[tab], 1000); x1000 = `${tab}:1000`;
     body = head(G.i, gi) + `<div class="bs-card"><h4>현재 장비</h4><div class="gx-gear">${G.slots.map(k => { const it = me.equip[k]; return `<div>${it ? gIcon(it) : `<span class="emp">${SLOTS[k].i}</span>`}<small>${it ? `${it.st}단계 <b style="color:${GRADES[it.g].c}">${GRADES[it.g].n}</b>` : '비어 있음'}</small></div>`; }).join('')}</div></div>`;
   }
   bsOpen(b, { tag: '골드로 장비 · 스킬 뽑기', wal: ['gold'], tabs: [['w', '⚔️ 무기'], ['a', '🛡️ 방어구'], ['sk', '📘 스킬']], tab,
     body,
-    foot: `<div class="bs-two bs-three">${bbtn(x1, '1회 뽑기', `🪙 ${fmtN(one)}`, { dis: allMax || me.gold < one })}${bbtn(x10, '10회 뽑기<em>10%↓</em>', `🪙 ${fmtN(ten)}`, { main: !allMax, dis: allMax || me.gold < ten })}${bbtn(x100, '100회 뽑기<em>10%↓</em>', `🪙 ${fmtN(hund)}`, { main: !allMax, dis: allMax || me.gold < hund })}</div><p class="gx-note">연속 뽑기 중 레벨이 오르는 경우가 고려된 가격입니다.</p>` },
+    foot: `<div class="bs-two bs-three">${bbtn(x1, '1회 뽑기', `🪙 ${fmtN(one)}`, { dis: allMax || me.gold < one })}${bbtn(x10, '10회 뽑기<em>10%↓</em>', `🪙 ${fmtN(ten)}`, { main: !allMax, dis: allMax || me.gold < ten })}${bbtn(x100, '100회 뽑기<em>10%↓</em>', `🪙 ${fmtN(hund)}`, { main: !allMax, dis: allMax || me.gold < hund })}${bbtn(x1000, '1000회 뽑기<em>10%↓</em>', `🪙 ${fmtN(thou)}`, { main: !allMax, dis: allMax || me.gold < thou })}</div><p class="gx-note">연속 뽑기 중 레벨이 오르는 경우가 고려된 가격입니다.</p>` },
     async x => {
       if (x === 'table') return gachaTable();
       if (x === 'odds') { S.godds = S.godds ? null : { tab, lv: tab === 'sk' ? skGachaInfo(me.life?.skg || 0).lv : gachaInfo(me.gacha[tab]).lv }; return gachaSheet(b, true); }
@@ -9947,9 +10175,10 @@ function pullState() {
 }
 const pwName = it => (itemStats(it, 0).atk != null ? (it.slot === 'staff' ? '마력' : '공격') : '방어');
 const pwVal = (it, e) => { const x = itemStats(it, e); return x.atk ?? x.def; };
+const againN = () => ((S.pull?.n || me.bag?.length || 0) >= 1000 ? 1000 : 100);   // 2026-11-24 사용자: 1000회로 뽑았으면 결과의 '다시'도 1000번 (그 밖엔 100번)
 function showPulls(j, box) {
   if (j) {
-    S.pull = { box, lvUp: j.lvUp, sel: pullDefault() }; pullSave();
+    S.pull = { box, lvUp: j.lvUp, sel: pullDefault(), n: j.items.length }; pullSave();   // n: 이번에 뽑은 수 (1000회였으면 '다시'도 1000번)
     const gs = Object.keys(GRADES), top = Math.max(0, ...j.items.map(it => gs.indexOf(it.g))); sfx('gacha'); setTimeout(() => sfx('reveal', top), 420);
     const best = j.items.filter(it => ['legend', 'myth'].includes(it.g));
     for (const it of best) { toast(`✨ ${GRADES[it.g].n}! ${itemName(it)}`); sysMsg(`✨ ${GRADES[it.g].n} 장비: ${it.st}단계 ${itemName(it)}`); }
@@ -9975,8 +10204,8 @@ function showPulls(j, box) {
     wal: ['gold'],
     body: `<div class="cs" style="margin:0">${take.length ? chip(`✅ 착용 ${take.length}개`, 'up') : chip('착용할 장비 없음')}${chip(`🔨 분해 ${rest.length + take.filter(it => me.equip[it.slot]).length}개 · 💠 ${fmtN(shd)}`)}${P.lvUp ? chip(`🎉 뽑기 Lv.${P.lvUp}`, 'up') : ''}</div>
       ${P.keepMode ? '<p class="pk-hint">📦 보관할 장비를 눌러 체크하세요</p>' : ''}
-      <div class="gres${j ? '' : ' still'}${me.bag.length > 10 ? ' fast' : ''}${P.keepMode ? ' kmode' : ''}">${cards}</div><p class="gx-tip"><b class="gx-warn">선택하지 않은 장비는 자동으로 분해됩니다.</b></p>`,
-    foot: `<div class="pk-bar"><button type="button" class="btn${P.keepMode ? ' on' : ''}" data-x="kmode">📦 ${P.keepMode ? '보관 고르기 끝' : '가방에 보관'}</button><button type="button" class="btn" data-x="bag">🎒 가방 열기 (${invList().length}/${INV_MAX})</button></div>` + (P.keepMode ? bbtn('keepgo', `📦 ${(P.keep || []).length}개 보관하기`, `가방 남은 칸 ${INV_MAX - invList().length}`, { wide: true, main: !!(P.keep || []).length, dis: !(P.keep || []).length }) : `<div class="bs-two">${bbtn('done', '✔️ 선택 완료', take.length ? `${take.length}개 착용 · 나머지 분해 💠 ${fmtN(shd)}` : `모두 분해 · 💠 ${fmtN(shd)}`, { main: true })}${P.box ? bbtn('again', '🔁 선택 완료 + 100번 다시', `🪙 ${fmtN(gachaCostN(me.gacha[P.box], 100))}`, { dis: me.gold < gachaCostN(me.gacha[P.box], 100) }) : ''}</div>`   /* 2026-11-24 사용자: 100번 다시 뽑기 */),
+      <div class="gres${j ? '' : ' still'}${me.bag.length > 10 ? ' fast' : ''}${me.bag.length > 100 ? ' huge' : ''}${P.keepMode ? ' kmode' : ''}">${cards}</div><p class="gx-tip"><b class="gx-warn">선택하지 않은 장비는 자동으로 분해됩니다.</b></p>`,
+    foot: `<div class="pk-bar"><button type="button" class="btn${P.keepMode ? ' on' : ''}" data-x="kmode">📦 ${P.keepMode ? '보관 고르기 끝' : '가방에 보관'}</button><button type="button" class="btn" data-x="bag">🎒 가방 열기 (${invList().length}/${INV_MAX})</button></div>` + (P.keepMode ? bbtn('keepgo', `📦 ${(P.keep || []).length}개 보관하기`, `가방 남은 칸 ${INV_MAX - invList().length}`, { wide: true, main: !!(P.keep || []).length, dis: !(P.keep || []).length }) : `<div class="bs-two">${bbtn('done', '✔️ 선택 완료', take.length ? `${take.length}개 착용 · 나머지 분해 💠 ${fmtN(shd)}` : `모두 분해 · 💠 ${fmtN(shd)}`, { main: true })}${P.box ? bbtn('again', `🔁 선택 완료 + ${againN()}번 다시`, `🪙 ${fmtN(gachaCostN(me.gacha[P.box], againN()))}`, { dis: me.gold < gachaCostN(me.gacha[P.box], againN()) }) : ''}</div>`   /* 2026-11-24 사용자: 100번 다시 뽑기 */),
   }), el => wire(el, async x => {
     if (x === 'kmode') { P.keepMode = !P.keepMode; pullSave(); return showPulls(); }
     if (x === 'bag') return invSheet(() => showPulls());
@@ -10000,7 +10229,7 @@ function showPulls(j, box) {
       toast(ids.length ? `✅ ${ids.length}개 착용 · 분해 💠 ${fmtN(k.sh || 0)}` : `🔨 모두 분해 · 💠 ${fmtN(k.sh || 0)}`); logAct(`장비 고르기: ${names.join(', ') || '없음'} 착용 +${k.got}`);
       if (ids.length) emote(me, '🎉');
       S.pull = null; pullSave();
-      if (x === 'again' && box) { const j2 = await act('/api/gacha/pull', { box, n: 100 }); if (j2) return showPulls(j2, box); }   // 선택을 끝낸 뒤 같은 상자로 100번 다시
+      if (x === 'again' && box) { const j2 = await act('/api/gacha/pull', { box, n: againN() }); if (j2) return showPulls(j2, box); }   // 선택을 끝낸 뒤 같은 상자로 100번 다시
       return openBuilding(gachaB());
     }
   }), !j);
@@ -10236,7 +10465,7 @@ function trySend(raw) {
   return true;
 }
 // ───── 소리 ─────
-sndUnlock();
+if (!CLONE) sndUnlock();   // 분신 시험 화면은 소리 없음
 // i 아이콘 설명: 창 밖(body)에 띄워서 창 테두리에 잘리지 않게. 누르면 열고, 다른 곳을 누르면 닫힘
 function itipShow(t, on) {
   document.querySelector('.itip-pop')?.remove(); document.querySelectorAll('.itip.on').forEach(x => x !== t && x.classList.remove('on'));
@@ -10507,8 +10736,7 @@ function padIcon() { const D = derive(), c = D.magic ? 'staff' : D.far ? 'bow' :
 const EXPV = { lv: 0, ex: 0 };
 function huntExpAdd() {
   if (!HT?.loc || HT.gd) return 0;
-  const r = LIFE()?.hgr; if (!(Array.isArray(r) && r[2] >= 60 && r[1] > 0)) return HT.loc.exp;   // 속도 기록이 아직 없으면 예전처럼
-  return Math.min(HT.loc.exp, Math.round(r[1] * Math.max(0, performance.now() - (HT.locAt || performance.now())) / 60000 * 1.1));
+  return HT.loc.exp;   // 2026-11-24 화면에서 쓰러뜨린 만큼이 실제 보상이 됨 → 막지 않고 그대로
 }
 function syncBars() {
   const D = derive(), hp = Math.max(0, Math.round(me.hp));
@@ -10534,11 +10762,12 @@ function syncBars() {
   if ($('#ptsLeft').textContent !== String(me.points)) renderStats();
   { const b = skBuffNow(), sg = b ? b.n + Math.ceil(b.left) : ''; if (sg !== SKB_SIG) { SKB_SIG = sg; renderStats(); } }   // 스킬 버프가 켜지고 꺼질 때 · 남은 초
   if (HT && !HT.gd) {
-    const fightB = HT.mons.some(m => m.boss && !m.dead), sec = Math.max(0, Math.floor((Date.now() - HT.t0) / 1000)), b = fightB ? 0 : Math.max(0, Math.ceil((HT.bossAt - performance.now()) / 1000)), v = HT.srv;   // 2026-11-21 화면 보스와 싸우는 동안은 타이머를 멈춤 → 잡으면 다시 돎
+    const fightB = HT.mons.some(m => m.boss && !m.dead), sec = Math.max(0, Math.floor((Date.now() - HT.t0) / 1000 + (HT.extra || 0))), b = fightB ? 0 : Math.max(0, Math.ceil((HT.bossAt - performance.now()) / 1000)), v = HT.srv;   // 2026-11-21 화면 보스와 싸우는 동안은 타이머를 멈춤 → 잡으면 다시 돎
     { const L = LIFE(); $('#hbWish').classList.toggle('on', !!L && Date.now() >= (L.wishAt || 0) + wishCd(Date.now())); }   // 2026-11-23 빌 수 있으면 ⛲ 버튼이 빛남
     $('#hbTime').textContent = `⏱ ${sec >= 3600 ? Math.floor(sec / 3600) + ':' : ''}${String(Math.floor(sec % 3600 / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
     const L = HT.loc;   // 서버 정산(30초마다) 뒤에 화면에서 잡은 만큼 더해서 보여 줌
     $('#hbKills').textContent = fmtTile(v.kills + L.kills); $('#hbExp').textContent = `+${fmtTile(v.exp + hAdd)}`; $('#hbGold').textContent = `+${fmtTile(v.gold + L.gold)}`; $('#hbDrops').textContent = v.drops;
+    { const fb = $('#hbFast'), on = TEST_SRV && !CLONE;   /* 2026-11-24 사용자: 개발자 버튼은 테스트 서버에서만 (화면 처치가 보상이 되므로 진짜 서버엔 3배속 없음) */ if (fb.hidden === on) fb.hidden = !on; if (!on && FAST.on) fb.click(); }
     { const bn = $('#hbBossNow'), on = DEVB(); if (bn.hidden === on) bn.hidden = !on; if (on) bn.disabled = fightB; }   // 테스트 계정에만 '바로 소환'
     $('#hbBoss').textContent = b ? `👑 보스까지 ${Math.floor(b / 60)}:${String(b % 60).padStart(2, '0')}` : `👑 보스와 싸우는 중!`;
     if (!b && !HT.bossCall && !HT.dying) { HT.bossCall = 1; bossAppear(); setTimeout(() => huntSync(true), 1200); }   // 2026-11-21 보스 시간이 되면 바로 화면에 보스 + 서버 정산
@@ -10564,7 +10793,7 @@ const DV_TIP = {
   spMul: '필살기가 터지면 이 배율만큼 세져요. 검사·궁수 최대 4배, 마법사 6.5배.',
   goldB: '사냥 · 레이드 골드가 이만큼 늘어요. 장비 · 스킨 · 칭호 · 버프로 올라요 (운과는 상관없어요).',
   expB: '경험치가 이만큼 늘어요. 스킨 · 칭호 · 버프로 올라요.',
-  enhB: '대장간 강화 성공 확률이 이만큼 올라요. 운 1점당 +0.05%p.', lucky: '생활 대박 확률이에요. 터지면 물고기 한 마리 더 · 채집량 두 배 · 작물 하나 더. 운 1점당 +0.005% (운 400에서 최대 2%) + 겨울 준비 스킨 (부위마다 +0.1%).',   /* 2026-11-24 사용자: 능력치 목록에 대박 (예전 이름 행운) */
+  enhB: '대장간 강화 성공 확률이 이만큼 올라요. 운 1점당 +0.05%p. 운 · 칭호 · 축제를 다 합쳐 최대 15%p.', lucky: '생활 대박 확률이에요. 터지면 물고기 한 마리 더 · 채집량 두 배 · 작물 하나 더. 운 1점당 +0.005% (운 400에서 최대 2%) + 겨울 준비 스킨 (부위마다 +0.1%).',   /* 2026-11-24 사용자: 능력치 목록에 대박 (예전 이름 행운) */
 };
 const DV_ROWS = D => [[D.magic ? '공격력' : '공격력 ⚔️', 'atk'], [D.magic ? '마력 ⚔️' : '마력', 'mag'], ['물리 방어', 'def'], ['마법 방어', 'mdef'], ['최대 체력', 'maxHp'], ['공격 간격', 'gap'], ['이동 속도', 'spd'], ['치명타 확률', 'crit'], ['치명타 피해', 'critM'], ...(D.critOv > 0 ? [[`↳ 100% 넘은 ${(D.critRaw - 100).toFixed(1)}%p → 치명타 피해`, 'critOv']] : []), ['회피', 'eva'], ['필살기 확률', 'sp'], ['필살기 피해', 'spMul'], ['골드 보너스', 'goldB'], ['경험치 보너스', 'expB'], ['강화 확률', 'enhB'], ['🍀 대박', 'lucky']];
 const DV_F = { atk: fmtN, mag: fmtN, def: fmtN, mdef: fmtN, maxHp: fmtN, gap: v => `${v.toFixed(2)}초`, spd: v => `${Math.round(v * 100)}%`, crit: v => `${v.toFixed(1)}%`, critM: v => `+${Math.round((v - 1) * 1000) / 10}%`, critOv: v => `+${v.toFixed(1)}%`, eva: v => `${v.toFixed(1)}%`, sp: v => `${v.toFixed(1)}%`, spMul: v => `×${v.toFixed(2)}`, goldB: v => `+${v.toFixed(1)}%`, expB: v => `+${v.toFixed(1)}%`, enhB: v => `+${v.toFixed(2)}%p`, lucky: v => `${v.toFixed(2)}%` };
@@ -10838,8 +11067,9 @@ function hairPicker(el, after) {
 // 스킬 탭: 직업별 6종 (가진 것은 레벨·다음 레벨까지 장 수, 없는 것은 흐리게)
 let skTab = null;
 const skRow = (s, n) => {
-  const lv = n ? Math.min(SK_MAX, skLv(n)) : 0, next = SK_NEED[lv], prev = lv ? SK_NEED[lv - 1] : 0, rc = SK_RARE[s.r].c;
-  return `<li class="${n ? '' : 'off'}" style="--rc:${rc}"><span class="ski">${s.i}</span><div><span class="lvb">${n ? (lv >= SK_MAX ? 'Lv.MAX' : `Lv.${lv}`) : '없음'}</span><b>${s.n}</b><span class="rt">${SK_RARE[s.r].n}</span>
+  const uj = skUpJob(me, s.cls), up = uj && SK_UP[s.cls].id === s.id; if (up) s = skUpDef(s, uj);   // 2026-11-24 전직 Lv.120 강화: 직업 색 칸
+  const lv = n ? Math.min(SK_MAX, skLv(n)) : 0, next = SK_NEED[lv], prev = lv ? SK_NEED[lv - 1] : 0, rc = up ? JOBS[uj].c : SK_RARE[s.r].c;
+  return `<li class="${n ? '' : 'off'}${up ? ` jsk jsk-${uj}` : ''}" style="--rc:${rc}"><span class="ski">${s.i}</span><div><span class="lvb">${n ? (lv >= SK_MAX ? 'Lv.MAX' : `Lv.${lv}`) : '없음'}</span><b>${s.n}</b><span class="rt">${up ? `⭐ ${JOBS[uj].n} 강화` : SK_RARE[s.r].n}${n && TEST_SRV ? `<button type="button" class="mini skdel" data-skdel="${s.id}">🧪 빼기</button>` : ''}</span>
     <p>${s.k === 'shield' ? '' : s.d + '<br>'}${skText(s, Math.max(1, lv))}</p>${n && lv < SK_MAX ? `<div class="skbar" title="다음 레벨까지 ${next - n}장"><i style="width:${(n - prev) / (next - prev) * 100}%"></i></div><p>다음 레벨까지 ${next - n}장 더 (${n}장 모음)</p>` : ''}</div></li>`;
 };
 function renderSkills() {
@@ -10849,7 +11079,7 @@ function renderSkills() {
   iconize($('#skillList')); iconize($('#skClsBar'));
 }
 // 2026-11-23 사용자: 전직 스킬도 스킬 탭 맨 위에 (그 계열 탭에서). 해금은 전직관에게서만
-const JOB_SK_N = ['광역 어그로', '전 맵 광역 공격', '전투 각성'];
+const JOB_SK_N = ['광역 어그로', '전 맵 광역 공격', '첫 스킬 강화'];
 // ───────── 🐺 와일드헌터 동행 늑대 (2026-11-23 사용자) ─────────
 // 스킬 탭 맨 위에서 5마리 중 하나 고름 (life.wolf, 기본 1 = 검은 늑대). 마을·치복동·전직의 숲에서만 나를 한 템포 늦게 따라다님, 크기는 캐릭터 절반
 // 다른 사람에게도 보임 (town.js lookRow의 wolf). 너무 멀어지면(더블 점프 등) 연기와 함께 옆으로 순간이동. 나중에 들어올 '펫'과는 다른 것
@@ -10919,10 +11149,14 @@ function jobSkRows(cls) {
   return wolfRow + JOB_SK.map((s, i) => {
     const on = mine && jobSkHas(me, cur, i), st = on ? '해금' : !mine ? '전직 필요' : jobSkOk(me, cur, i) ? '해금 가능' : '조건 부족';
     const tip = !mine ? `전직의 숲 ${adv}에게서 전직하면 배울 수 있어요` : on ? '' : `전직의 숲 ${adv}에게서 해금해요`;
-    return `<li class="jsk jsk-${cur}${on ? '' : ' off'}" style="--rc:${mine ? J.c : '#8a8f99'}"><span class="ski">${mine ? jobSkDef(cur, i).i : s.i}</span><div>${on ? '' : `<span class="lvb">${st}</span>`}<b>${mine ? J.sk[i] : JOB_SK_N[i]}</b><span class="rt">${mine ? J.n : `전직 Lv.${s.lv}`}</span>
+    return `<li class="jsk jsk-${cur}${on ? '' : ' off'}" style="--rc:${mine ? J.c : '#8a8f99'}"><span class="ski">${mine ? jobSkDef(cur, i).i : s.i}</span><div>${on ? '' : `<span class="lvb">${st}</span>`}<b>${mine ? J.sk[i] : JOB_SK_N[i]}</b><span class="rt">${mine ? J.n : `전직 Lv.${s.lv}`}${on && i > 0 && TEST_SRV ? `<button type="button" class="mini skdel" data-skdel="job:${i}">🧪 빼기</button>` : ''}${!on && mine && TEST_SRV ? `<button type="button" class="mini skdel" data-jskadd="job:${i}">🧪 추가</button>` : ''}</span>
       <p>${mine ? `${JOB_SKD[cur][i]}<br>` : ''}${jobSkEff(i, mine ? cur : '')}${tip ? `<br><small>${tip}</small>` : ''}</p></div></li>`;
   }).join('');
 }
+$('#skillList').addEventListener('click', async e => {   // 2026-11-24 개발자: 스킬 빼기 (Lv.100 전직 스킬은 전직하면 늘 다시 생겨서 버튼 없음)
+  const b = e.target.closest('[data-skdel], [data-jskadd]'); if (!b) return; e.stopPropagation();
+  const add = 'jskadd' in b.dataset, j = await act('/api/admin/cheat', { k: add ? 'jobadd' : 'skdel', n: 0, id: add ? b.dataset.jskadd : b.dataset.skdel }); if (j) { toast('🧪 ' + j.msg); renderSkills(); }
+});
 $('#skClsBar').addEventListener('click', e => { const k = e.target.closest('[data-skc]')?.dataset.skc; if (k) { skTab = k; renderSkills(); } });
 function renderBag() {
   const P = ['s', 'l', 'xl'].map(k => [k, POTS[k].i, POTS[k].n, POTS[k].d]);
@@ -11026,11 +11260,24 @@ const topTagOf = id => { const tg = topTagsOf(id); if (!tg.length) return null; 
 const STC = { walk: 0, jump: 0, chat: 0, emote: 0, dance: 0 }, ST_NO = /^\/api\/(move|character|admin|block|report|suggest|tips|errlog|nick|password|recovery-code|reset|signup|login|recover|logout|skinpreset\/name)/;
 const stAdd = (k, n = 1) => { STC[k] += n; };
 const stHas = () => STC.walk >= 1 || STC.jump || STC.chat || STC.emote || STC.dance;
+// 2026-11-24 사냥 중이면 게임 요청마다 '지난 보고 뒤 화면에서 쓰러뜨린 몬스터'(hk)를 같이 보냄 → 서버가 그 마리 수로 보상. 실패하면 되돌려 다음에 다시
+// 2026-11-24 3배속이면 시계도 3배: 더 흐른 시간(dt × 2)을 사냥 시간 · 보스까지 남은 시간에 더하고, 서버(테스트 서버만)에도 ex초로 알려 보스 시계를 맞춤
+function hkFast(dt, n) {
+  if (!HT) return; const x = dt * (n - 1); HT.extra = (HT.extra || 0) + x; HT.bossAt -= x * 1000;
+  if (!CLONE) { const R = HT.rep ||= { k: {}, kills: 0, exp: 0, gold: 0 }; R.ex = (R.ex || 0) + x; }
+}
+function hkTake() { const R = HT?.rep; if (!R) return null; HT.rep = null; HT.repOut = HT.repOut || []; HT.repOut.push(R); return R; }
+function hkBack(R) { if (!R || !HT) return; const N = HT.rep ||= { k: {}, kills: 0, exp: 0, gold: 0 }; for (const k in R.k) N.k[k] = (N.k[k] || 0) + R.k[k]; N.kills += R.kills; N.exp += R.exp; N.gold += R.gold; N.ex = (N.ex || 0) + (R.ex || 0); }
 async function api(path, body, opts = {}) {
+  let hk = null; if (body && typeof body === 'object' && !Array.isArray(body) && !ST_NO.test(path) && HT && !HT.gd && !CLONE && !SV.on) { const R = hkTake(); hk = R || { k: {}, kills: 0, exp: 0, gold: 0 }; body = { ...body, hk: { k: hk.k, ...(hk.ex ? { ex: +hk.ex.toFixed(2) } : {}) } }; }
+  try { return await api1(path, body, opts); } catch (x) { if (hk) hkBack(hk); throw x; } finally { if (hk && HT?.repOut) HT.repOut = HT.repOut.filter(r => r !== hk); }
+}
+async function api1(path, body, opts = {}) {
   let st = null; if (body && typeof body === 'object' && !Array.isArray(body) && !ST_NO.test(path) && stHas()) { st = { ...STC, walk: Math.floor(STC.walk) }; STC.walk -= st.walk; STC.jump = STC.chat = STC.emote = STC.dance = 0; body = { ...body, st }; }
   try { return await api0(path, body, opts); } catch (x) { if (st) for (const k in st) STC[k] += st[k]; throw x; }
 }
 async function api0(path, body, opts = {}) {
+  if (CLONE?.on) return new Promise(() => {});   // 2026-11-24 분신 시험 화면은 서버에 아무것도 안 보냄
   let r; if (body) apiAt = Date.now();
   try { r = await fetch(API + path, { method: body ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json', ...(devId() ? { 'X-Dev': devId() } : {}), ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: body ? JSON.stringify(body) : undefined, keepalive: !!opts.keepalive }); }
   catch { limitCheck(); throw new Error('서버에 연결할 수 없어요. 인터넷 연결을 확인해 주세요'); }   // 무료 한도 초과일 수도 있어서 확인
@@ -11095,7 +11342,7 @@ function took(j) {
   if (inTown) {
     if (srv && !HT && !RD) enterHunt(srv);
     else if (!srv && HT && !HT.gd) exitHuntView();   // 2026-11-22 황금 던전도 HT를 쓰므로 건드리지 않음 (예전엔 던전 중 아무 응답이나 오면 HT가 사라져 멈췄음)
-    else if (srv && HT && !HT.gd) { HT.srv = srv; HT.loc = { kills: 0, exp: 0, gold: 0 }; HT.locAt = performance.now(); HT.bossAt = performance.now() + Math.max(1, srv.boss - srv.t) * 1000; HT.bossCall = 0; }   // 서버는 보스전이 끝난 때부터 5분을 셈. 화면 보스와 싸우는 동안 타이머는 멈춰 보임
+    else if (srv && HT && !HT.gd) { HT.srv = srv; HT.loc = { kills: 0, exp: 0, gold: 0 }; for (const R of [HT.rep, ...(HT.repOut || [])]) if (R) { HT.loc.kills += R.kills; HT.loc.exp += R.exp; HT.loc.gold += R.gold; } HT.locAt = performance.now(); HT.bossAt = performance.now() + Math.max(1, srv.boss - srv.t) * 1000; HT.bossCall = 0; }   // 서버는 보스전이 끝난 때부터 5분을 셈. 화면 보스와 싸우는 동안 타이머는 멈춰 보임
     for (const id of j.newTitles || []) { const x = titleOf(id); toast(`🏷️ 새 칭호 「${x.n}」!`); sysMsg(`🏷️ 새 칭호를 얻었어요: 「${x.n}」 · ${fxText(x.fx) || '효과 없음'} · 캐릭터창의 칭호를 눌러 달 수 있어요`); emote(me, '🎉'); }
     if (j.bonus) { toast(`🎁 오늘 첫 접속 보너스 🪙 ${j.bonus.toLocaleString()}`); sysMsg(`🎁 오늘 첫 접속 보너스: 골드 ${j.bonus.toLocaleString()} (레벨 × 20) · 📋 소식판에서 오늘 의뢰를 확인해 보세요!`); setTimeout(() => { if (modal.hidden && !guideOn()) openNews('daily'); }, 900); }
     if (j.daily?.length) tookDaily(j.daily);
@@ -11418,6 +11665,7 @@ setInterval(() => {   // 5분 동안 조작이 없으면 보호기
 }, 5000);
 function svBeat(on) { return api('/api/saver', { k: SV.k, on, au: AU.on ? AU.kind : '' }).then(j => { if (j.hunt && SV.on) { for (const x of ['kills', 'exp', 'gold']) SV.hunt[x] += j.hunt[x] || 0; SV.tix += j.hunt.tix || 0; } if (j.saver?.got) SV.got = j.saver.got; took(j); return j; }); }
 function svStart(k) {
+  if (CLONE) return;
   netSend({ t: 'sv', on: 1 });   /* 2026-11-24 다른 사람 화면에서는 돌아다니며 일하는 것처럼 보임 */
   SV.on = true; SV.k = k; SV.at = Date.now(); SV.got = {}; SV.hunt = { kills: 0, exp: 0, gold: 0 }; SV.tix = 0;
   STEER.key.clear(); STEER.drag = null;
@@ -11701,7 +11949,7 @@ const ES_LINES = () => {   // 2026-11-24 전체 검토: 실제 규칙과 맞춤 
     // 강화 규칙
     '강화는 실패해도 단계가 안 떨어져! 잃는 건 골드뿐이지. …그게 제일 아프긴 하지만.',
     '+9까지는 그래도 할 만해. +10을 노릴 땐 30%, 마지막 +20은 5%야. 마음을 단단히 먹게.',
-    '운 1점마다 강화 성공 확률이 0.05%p 올라. 다 모아도 10%p까지지만, +19에선 그것도 크다네.',
+    '운 1점마다 강화 성공 확률이 0.05%p 올라. 칭호 · 축제까지 다 합쳐 15%p까지지만, +19에선 그것도 크다네.',
     '강화는 장비가 아니라 칸에 붙어. 장비를 바꿔 껴도 강화 단계는 그대로야. 마음 놓고 갈아 끼우게.',
     low && low[1] < ENH_MAX ? `자네 ${SLOTS[low[0]].n} 칸이 +${low[1]}로 제일 낮군. 그쪽부터 올리는 게 싸고 확실하지.` : '여섯 칸이 다 +20이라니… 자네 망치 좀 빌려 가도 되겠나?',
     // 옵션 변경 · 파편 · 가방
@@ -13192,7 +13440,7 @@ function monSprite(d, white, mo) {
   const k = d.k, im = ART['mon-' + k], mi = mo && ART[`mon-${k}-${mo}`];
   const wa = MON_MO[k] && ART[`mon-${k}-atk`] ? .42 : .92;   // 2026-11-23 사용자: 모션(공격·쓰러짐) 그림이 있는 몬스터는 맞거나 죽을 때 덜 하얗게 (그림이 보이게)
   if (im && mi) return sprite(`mm:${k}:${mo}${white ? ':w' : ''}:${monRk(d)}`, 150, 110, 75, 100, g => {   // 모션 그림: 기본 그림과 같은 배율, 발 자리 = MON_MO
-    const sc = MON_SZ / Math.max(im.width, im.height), w = mi.width * sc, h = mi.height * sc, x = -MON_MO[k][mo][0] * w, y = 2 - h;
+    const S = MON_MO[k][mo], sc = MON_SZ / Math.max(im.width, im.height), w = mi.width * sc * (S[2] || 1), h = mi.height * sc * (S[3] || S[2] || 1), x = -S[0] * w, y = 2 - h;
     if (!white) return inkImage(g, mi, x, y, w, h, 1.6);
     const t = document.createElement('canvas'); t.width = mi.width; t.height = mi.height; const q = t.getContext('2d');
     q.drawImage(mi, 0, 0); q.globalCompositeOperation = 'source-atop'; q.fillStyle = `rgba(255,255,255,${wa})`; q.fillRect(0, 0, t.width, t.height);
@@ -13692,7 +13940,8 @@ const ADM_VIEW = {
       body: `<div class="adm-info">테스트 계정 전용이에요. <b>내 캐릭터만</b> 바뀌고, 쓴 기록은 서버에 남아요.</div>
         <div class="btns cheat">${B('raid', 0, '🐉 드래곤 레이드 지금 열기')}${B('raid', 1, '👹 오우거 레이드 지금 열기')}${B('god', 0, god ? '😇 갓모드 끄기' : '😇 갓모드 켜기')}</div>
         <div class="btns cheat">${B('gold', 1e6, '🪙 골드 +100만')}${B('gold', 1e8, '🪙 골드 +1억')}${B('lvup', 1, '⬆️ +1업')}${B('lvup', 10, '⏫ +10업')}${B('lv', 55, '🌟 55레벨')}${B('lv', 1, '🌱 1레벨로')}${B('pots', 0, '🥤 물약·체력 가득')}</div>
-        <div class="btns cheat">${B('gear', 0, '🗡️ 최고 장비 + 최고 강화')}${B('titles', 0, '🏷️ 칭호 모두')}${B('skins', 0, '👕 모든 스킨')}${B('rskmax', 0, '⭐ 레이드 스킨 최고')}${B('skmax', 0, '⚡ 스킬 최고')}${JOB_OPEN ? B('jobk', 0, '🎖️ 전직 처치 수 채우기') + B('jobreset', 0, '🎖️ 전직 기록 지우기') : ''}${B('rsc', 0, '🔄 옵션 변경권 +10장씩')}</div>
+        <div class="btns cheat">${B('gear', 0, '🗡️ 최고 장비 + 최고 강화')}${B('titles', 0, '🏷️ 칭호 모두')}${B('skins', 0, '👕 모든 스킨')}${B('rskmax', 0, '⭐ 레이드 스킨 최고')}${B('skmax', 0, '⚡ 스킬 최고')}${JOB_OPEN ? B('jobk', 0, '🎖️ 전직 처치 수 채우기') + B('jobreset', 0, '🎖️ 전직 기록 지우기') : ''}${B('rsc', 0, '🔄 옵션 변경권 +10장씩')}${TEST_SRV ? B('clone', 'job', CLN.on && CLN.mode === 'job' ? '👥 분신 시험 끄기' : '👥 분신 시험 (전직)') + B('clone', 'raw', CLN.on && CLN.mode === 'raw' ? `👥 Lv.${CLONE_RAW_LV} 분신 끄기` : `👥 Lv.${CLONE_RAW_LV} 분신 시험 (전직 없이)`) : ''}</div>
+        ${TEST_SRV ? `<div class="btns cheat"><b style="width:100%">🎖️ 바로 전직 (연출 · 비용 · 조건 없음)</b>${Object.keys(JOBS).map(j => B('jobset', j, `${JOBS[j].i} ${JOBS[j].n}${jobOf(me) === j ? ' ✔' : ''}`)).join('')}</div>` : ''}
         <div class="btns cheat">${B('wood', 1000, '🪵 목재 +1000')}${B('stone', 1000, '🪨 석재 +1000')}${B('fishmax', 1, '🎣 낚싯대·미끼 최고')}${B('farmmax', 1, '🧺 호미·비료 최고')}${B('farm', 0, '🌾 텃밭 다 자람')}${B('work', 0, '🪓 알바 창고 가득')}${B('cool', 0, '⏱️ 기다림 없애기')}</div>
         <label class="adm-ck"><input type="checkbox" data-x="lgonly:0" ${me.life?.lgOnly ? 'checked' : ''}> 🐟 전설 물고기만 낚이기 (던지면 늘 낚임)</label>
         <label class="adm-ck"><input type="checkbox" data-x="lgcrop:0" ${me.life?.lgCrop ? 'checked' : ''}> 🌾 전설 작물만 수확하기 (지금부터 심는 씨앗)</label>
@@ -13700,6 +13949,8 @@ const ADM_VIEW = {
       async on(x, btn, el) {
         let [k, n] = x.split(':');
         if (k === 'raid') { const bs = ['rdragon', 'ogre', 'lich'][+n] || 'rdragon'; await api('/api/admin/raid', { boss: bs }); closeModal(); toast(`${{ ogre: '👹 오우거', lich: '☠️ 서리 해골 군주' }[bs] || '🐉 드래곤'} 레이드 모집을 열었어요 (2분, 모두에게 창이 떠요)`); RAIDQ.asked = 0; setTimeout(raidCheck, 300); return; }
+        if (k === 'clone') { cloneToggle(n === 'raw' ? 'raw' : 'job'); return openAdmin('cheat', true); }
+        if (k === 'jobset') { const j = await act('/api/admin/cheat', { k, n: 0, id: n }); if (!j) return; toast('🧪 ' + j.msg); sysMsg('🧪 치트: ' + j.msg); renderCls?.(); renderSkills(); lookChanged?.(); return openAdmin('cheat', true); }   // 2026-11-24 개발자 바로 전직   // 2026-11-24 이 기기에서만 (서버 안 거침)
         if (k === 'custom') { k = el.querySelector('#cK').value; n = el.querySelector('#cN').value; }
         if (k === 'lv' && !(await ask('능력치가 다시 계산돼요.', { title: `${n}레벨로 바꿀까요?` }))) return;
         const j = await act('/api/admin/cheat', { k, n: Number(n) }); if (!j) return;
@@ -14234,7 +14485,7 @@ showAuth('login');
 {
   const meP = token ? groundReady.then(() => bootStep(82, '내 정보 불러오는 중…')).then(() => api('/api/me')).catch(() => null) : null;
   Promise.all([groundReady, meP, artReady]).then(async ([, j]) => {
-    if (j) { await bootStep(92, '마을에 들어가는 중…'); applyMe(j.me); enterTown(j); await new Promise(r => setTimeout(r, 200)); }   // 첫 화면을 한 번 그린 뒤에 걷음
+    if (j) { await bootStep(92, '마을에 들어가는 중…'); applyMe(j.me); if (CLONE) cloneEnter(); else enterTown(j); await new Promise(r => setTimeout(r, 200)); }   // 첫 화면을 한 번 그린 뒤에 걷음
     bootDone();
   });
   setTimeout(bootDone, 25e3);   // 혹시 멈춰도 25초 뒤에는 걷음

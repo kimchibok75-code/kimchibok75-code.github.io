@@ -84,9 +84,9 @@ export const WTYPES = { sword: { n: '검', i: '🗡️', gap: 1.0, m: 1, st: 'st
 export const STAFF_WALK = .97;   // 2026-11-24 .8 → .97 (시뮬: 대신 마법 폭발 SPLASH로 처치 수를 맞춤)   // 2026-11-20 마법사는 멀리서 마법을 쏴서 몬스터 사이를 덜 걸음 (이동이 느려 뒤처지던 것 보완)
 export const CHAIN = { r: 3, k: .7 };   // 2026-11-20 번개 사슬 연쇄: r칸 안 다른 몬스터로 튐. 서버는 튄 피해 × k를 다음 몬스터에 미리 넣음 (주변 몬스터가 늘 다 있진 않으니 조금 깎음)
 // 2026-11-20 궁수 관통 화살: 기본 공격·화살 스킬이 맞은 몬스터 뒤(r칸 안) 몬스터 하나에 k만큼 더 (보스 빼고). 서버는 다음 몬스터에 미리 넣음
-export const PIERCE = { k: .75, r: 3 };   // 2026-11-24 .3 → .75 (시뮬로 검사와 맞춤)
+export const PIERCE = { k: .75, k2: .4, r: 3 };   // 2026-11-24 2단계: 뒤 두 번째 몬스터에게도 k2 (분신 6분: 팔라딘 495 · 와일드헌터 365 · 워록 342)   // 2026-11-24 .3 → .75 (시뮬로 검사와 맞춤)
 // 2026-11-24 마법사 마법 폭발: 맞은 몬스터 옆(SPLASH.r칸 안) 몬스터 하나에 SPLASH.k만큼 (보스 빼고). 서버는 궁수 관통과 같은 D.pierce로 다음 몬스터에 미리 넣음
-export const SPLASH = { k: .35, r: 1.8 };
+export const SPLASH = { k: .5, r: 2.2 };   // 2026-11-24 2단계: .35 · 1.8칸 → .5 · 2.2칸
 export const CLEAVE = { hit: .35, sk: .6, r: 1.6 };   // 2026-11-20 검사 다수 타격: 기본 공격은 주변(r칸) 몬스터에 35% (100레벨 시험 뒤 25 → 35), 공격 스킬은 주변 모두에 60%
 export const FAR = { lead: FAR_LEAD, walk: FAR_WALK, kite: FAR_KITE, kiteMax: FAR_KITE_MAX, back: FAR_BACK };
 // 장비 칸 6개: 무기 3 + 방어구 3. k: 방어구 칸별 수치 배율
@@ -113,7 +113,7 @@ const ST_ALL = { str: [['❤️ 체력', '+5'], ['🛡️ 물리 방어', '+0.5'
 export function statTip(k, cls) {
   const pc = v => '+' + +(v * 100).toFixed(3) + '%', row = ([l, v, m]) => `<li><span>${l}</span><b>${v}</b>${m ? `<em>${m}</em>` : ''}</li>`;
   if (k === 'luk') return ['<div class="sd-h">🍀 생활 능력치 <small>(모든 직업 같아요)</small></div><div class="sd-s">1점 찍을 때마다</div><ul class="sd">',
-    ...[['🐟 물고기·작물 값', '+' + LUK_VAL.k + '%', '최대 ' + LUK_VAL.max + '%'], ['🍀 대박', '+' + LUCKY.k + '%', '최대 ' + LUCKY.max + '%'], ['🔨 강화 성공', '+0.05%p']].map(row),
+    ...[['🐟 물고기·작물 값', '+' + LUK_VAL.k + '%', '최대 ' + LUK_VAL.max + '%'], ['🍀 대박', '+' + LUCKY.k + '%', '최대 ' + LUCKY.max + '%'], ['🔨 강화 성공', '+0.05%p', '최대 15%p (칭호·축제 포함)']].map(row),   /* 2026-11-24 제보: 최대치가 설명에 없었음 (derive enhB 상한 15) */
     '</ul><div class="sd-n">🍀 대박: 물고기 한 마리 더 · 나무·바위 두 배 · 작물 하나 더<br>사냥·레이드 전투와 뽑기 확률에는 영향 없어요</div>'].join('');
   const main = { str: 'sword', dex: 'bow', int: 'staff' }[k], me = cls || main, own = me === main;
   const atkN = main === 'staff' ? '🔮 마력' : '⚔️ 공격력', kk = main === 'sword' ? MELEE_K : main === 'bow' ? BOW_DEX : STAFF_K, [spK, spC] = MAIN.sp[main], [smK, smC] = MAIN.spm[main];
@@ -128,6 +128,8 @@ export function statTip(k, cls) {
 // 2026-11-23 능력치 개편 (사용자): 주 능력치(검사 힘 · 궁수 민첩 · 마법사 지력) 하나가 공격력·공격 속도·치명타·필살기를 같이 올림
 //   이동 속도는 능력치에서 뺌 (스킨으로) · 검사는 기본 이동 +15% (2026-11-24 #46) · 궁수는 몬스터 사이 걷는 시간 ×0.85 · 마법사는 지력 1당 체력 +3
 //   운은 전투 능력치가 아님: 골드 · 물고기·작물 값 · 행운(가끔 두 배) · 강화 확률. 뽑기 확률과는 상관없음
+// 2026-11-24 클래스 피해 배율 (레벨과 상관없이 공격력 · 마력에 곱함). 분신 6분 시험: 궁수는 전직 전·후 모두 검사의 75% → 올림, 마법사는 전직 전 90% → 조금
+export const CLS_DMG = { sword: 1, bow: 1.62, staff: 1.33 };   // 2026-11-24 6단계 (2번 평균: 와헌 98.1% · 워록 100.3% · Lv.90 궁수 94.8% · 마법사 96.8%)   // 5단계 1.55   // 2026-11-24 5단계 (2번 평균: 와헌 99% · 워록 96% · Lv.90 궁수 92% · 마법사 94%)   // 4단계 1.42 · 1.24   // 2026-11-24 4단계 (15분: 와헌 88% · 워록 87% · Lv.90 궁수 82% · 마법사 87% → 98% 목표, 피해 1%당 처치 약 0.7%)
 export const MAIN = { atk: { sword: .0004, bow: .0006, staff: .00015 }, aspd: .0025, aspdCap: { sword: 1.5, bow: 1.75, staff: 1.5 }, crit: .1, sp: { sword: [.03, 10], bow: [.03, 10], staff: [.1, 30] }, spm: { sword: [.01, 4], bow: [.01, 4], staff: [.02, 6.5] }, swordSpd: .15, bowWalk: .97, staffHp: 3 };
 export const MSHIELD = { add: 10, cap: 40, sec: 8 };   // 마법사 마법 보호막: 켜진 8초 동안 필살기 확률 +10%p (상한 40%)
 export const spNow = (D, on) => on && D.magic ? Math.min(MSHIELD.cap, D.sp + MSHIELD.add) : D.sp;
@@ -140,7 +142,7 @@ export const presetSkipCost = lv => Math.max(1, lv | 0) * 1000;   // 2026-11-22 
 export const PRESET_CD = 10 * 60e3;   // 2026-11-20 능력치 프리셋은 10분에 한 번 바꿀 수 있음
 export const ENH_MAX = 20, ENH_STEP = .06;   // 2026-11-20 최대 +10 → +20
 export const ENH_RATE = [100, 95, 90, 80, 70, 60, 50, 40, 35, 30, 27, 24, 21, 18, 15, 12, 10, 8, 6, 5];   // 최소 5%
-// 운이 높으면 강화 성공 확률 증가 (1포인트당 +0.05%p, 최대 +10%p)
+// 운이 높으면 강화 성공 확률 증가 (1포인트당 +0.05%p). 운 · 칭호 · 마을 축제를 합쳐 최대 +15%p (derive의 enhB)
 export const enhRate = (enh, D) => Math.min(100, Math.max(5, ENH_RATE[enh] ?? 5) + (D?.enhB || 0));
 export const ENH_COST = [700, 1400, 2400, 3600, 5600, 8400, 12000, 17000, 22000, 30000, 40000, 52000, 66000, 82000, 100000, 125000, 155000, 190000, 230000, 280000];
 // fx = 보유 효과 (가지고만 있어도 붙음. 쓰고 있지 않아도 됨)
@@ -453,7 +455,7 @@ export const GACHA_NEED = [10, 30, 60, 100, 160, 240, 330, 440, 560, 700, 860, 1
 export const GACHA_COST = [150, 300, 500, 800, 1300, 2000, 2900, 4000, 5400, 7200, 9400, 12000, 15000, 18500, 22500];   // 레벨별 1회 가격
 export const GACHA_TEN = .9;   // 10회 뽑기는 10% 할인
 // 2026-11-21 100회 뽑기: 뽑는 동안 뽑기 레벨이 올라 값이 바뀌므로 한 번씩 값을 더한 뒤 10% 할인 (10회는 예전처럼 시작 레벨 값 × 10)
-export const PULL_NS = [1, 10, 100];
+export const PULL_NS = [1, 10, 100, 1000];   // 2026-11-24 사용자: 1000회 뽑기 추가 (값 = 100회처럼 한 번씩 그때 레벨 값을 더해 10% 할인)
 export const gachaCostN = (cnt, n) => n === 1 ? gachaInfo(cnt).cost : n === 10 ? Math.round(gachaInfo(cnt).cost * 10 * GACHA_TEN) : Math.round(Array.from({ length: n }, (_, k) => gachaInfo(cnt + k).cost).reduce((a, b) => a + b, 0) * GACHA_TEN);
 // 레벨별 단계 확률(%) [1단계 … 9단계]. 줄마다 합 100%. 무기·방어구 같음
 // 2026-11-22 Lv.11~15 추가 (사용자 결정): Lv.1~10의 1~6단계는 원래 표 그대로(가장 큰 칸에서 아주 조금만 뺌)
@@ -513,7 +515,7 @@ export function derive(c, opt) {
   // 공격력: 검은 힘, 활은 민첩. 마력: 지팡이는 지력. 기본 공격 피해 = hit
   // 능력치·레벨에서 오는 피해는 공격 간격만큼 곱함 → 느린 무기는 한 방이 세고, 빠른 무기는 약하게 여러 번 (초당 피해는 비슷)
   const god = !!c.life?.god, am = (1 + (fx.atkP || 0) / 100) * (god ? 10 : 1);   // god: 관리자 갓모드 (안 맞음 + 공격력 10배)
-  const mainSt = bow ? dex : staff ? int : str, mm = 1 + mainSt * MAIN.atk[cls];   // 2026-11-23 주 능력치 1점 = 공격력(또는 마력) 배율 +0.1% (궁수 0.115% · 마법사 0.06%)
+  const mainSt = bow ? dex : staff ? int : str, mm = (1 + mainSt * MAIN.atk[cls]) * (CLS_DMG[cls] || 1);   /* 2026-11-24 클래스 피해 배율 CLS_DMG */   // 2026-11-23 주 능력치 1점 = 공격력(또는 마력) 배율 +0.1% (궁수 0.115% · 마법사 0.06%)
   const atk = Math.round(((staff ? 3 : wAtk) + ((bow ? dex * wt.k : str * (staff ? 2 : wt.k)) + c.lv) * (staff ? 1 : wt.gap)) * am * (staff ? 1 : mm)), mag = Math.round(((staff ? wAtk : 0) + (int * (staff ? wt.k : 2) + c.lv) * (staff ? wt.gap : 1)) * am * (staff ? mm : 1));
   const critRaw = 5 + mainSt * MAIN.crit + (fx.crit || 0), [spK, spC] = MAIN.sp[cls], [smK, smC] = MAIN.spm[cls];
   const nb = o.nb === false ? 0 : newbie(c);   // 2026-11-21 초보자 버프 (1~50레벨): 경험치·골드 2배
@@ -521,7 +523,7 @@ export function derive(c, opt) {
     def: Math.round((def + str * .5) * (1 + (fx.defP || 0) / 100)), mdef: Math.round((def * .5 + int * .5) * (1 + ((fx.defP || 0) + (fx.mdefP || 0)) / 100)), maxHp: Math.round((100 + c.lv * 20 + str * 5 + dex * 2 + (staff ? int * MAIN.staffHp : 0) + hp) * (1 + (fx.hpP || 0) / 100)),
     gap: wt.gap / Math.min(MAIN.aspdCap[cls], 1 + mainSt * MAIN.aspd) / (1 + (fx.aspd || 0) / 100), spd: Math.min(1.8, (1 + (cls === 'sword' ? MAIN.swordSpd : 0)) * (1 + (fx.spdP || 0) / 100)), crit: Math.min(CRIT_MAX, critRaw), critRaw, critOv: 0, critM: 1.5 + (fx.critD || 0) / 100,
     eva: Math.min(45, dex * .2 + (fx.eva || 0)), sp: Math.min(spC, 5 + mainSt * spK + (fx.sp || 0)), spMul: Math.min(smC, 2 + mainSt * smK), lucky: luckyP(luk) + (fx.lucky || 0),   /* 2026-11-24 겨울 준비 스킨: 생활 대박(행운) 확률 */ lukV: Math.min(LUK_VAL.max, luk * LUK_VAL.k), goldB: nbB(nb, NEWBIE.gold, fx.goldP || 0)   /* 2026-11-23 사용자: 운은 전투(사냥·레이드 골드)에 영향 없음 */, expB: nbB(nb, NEWBIE.exp, fx.expP || 0), enhB: Math.min(15, luk * .05 + (fx.enhB || 0)),
-    bossP: fx.bossP || 0, steal: fx.steal || 0, walkM: (staff ? STAFF_WALK : bow ? MAIN.bowWalk : 1) * incWalk(c), cleave: cls === 'sword' ? CLEAVE.hit : 0, cleaveSk: cls === 'sword' ? CLEAVE.sk : 0, pierce: bow ? PIERCE.k : staff ? SPLASH.k : 0, regen: HUNT.huntRegen + (fx.regen || 0) / 100, potP: fx.potP || 0 };
+    bossP: fx.bossP || 0, steal: fx.steal || 0, walkM: (staff ? STAFF_WALK : bow ? MAIN.bowWalk : 1) * incWalk(c), cleave: cls === 'sword' ? CLEAVE.hit : 0, cleaveSk: cls === 'sword' ? CLEAVE.sk : 0, pierce: bow ? PIERCE.k + PIERCE.k2 : staff ? SPLASH.k : 0,   /* 서버(다음 몬스터에 미리)는 궁수 관통 두 마리 몫을 합쳐서 */ regen: HUNT.huntRegen + (fx.regen || 0) / 100, potP: fx.potP || 0 };
 }
 
 // 새 캐릭터 기본값: 무기 3개(1단계 일반) 모두 낌, 클래스는 검사
@@ -838,6 +840,10 @@ export const huntGoldN = (c, min) => { const r = hRate(c); return r ? Math.round
 export const huntExpN = (c, min) => { const r = hRate(c); return r ? Math.round(r[1] * min) : wishExp(c.lv, min); };
 // 2026-11-24 사용자: 레이드 경험치 = 내 실제 사냥 30분어치 (예전: 내 레벨 필요 경험치의 15% → 레벨이 올라도 안 느려졌음). 사냥 기록에는 경험치 효과가 이미 들어 있어서 기록이 없을 때만 expB를 곱함
 export const RAID_EXP_MIN = 30;
+// 2026-11-24 사용자: 레이드도 황금 던전처럼 기간제 버프(분수 버프 · 황금기 · 축복 · 쿠폰 · 마을 효과 · 초보자)를 안 씀. 내 버프 스킬(전투 함성 등)은 그대로
+//   raidDerive = 레이드 전투 힘 (서버 피해 한도 · 화면 전투 같이) · raidExpPure = 레이드 경험치 (사냥 기록에 섞인 지금 경험치 버프 몫도 뺌)
+export const raidDerive = c => derive(c, { fx: pureFx(c), nb: false });
+export function raidExpPure(c) { const D = derive(c), P = raidDerive(c), e = raidExpOf(c, P.expB || 0); return hRate(c) ? Math.round(e * (100 + (P.expB || 0)) / (100 + (D.expB || 0))) : e; }
 export const raidExpOf = (c, expB = 0) => hRate(c) ? huntExpN(c, RAID_EXP_MIN) : Math.round(wishExp(c.lv, RAID_EXP_MIN) * (1 + expB / 100));
 // 2026-11-22 주민 임무 보상 = 내 실제 사냥 NPC_REW분어치 (레벨에 걸맞게, 사용자 요청). 예전 값(npcGold+150 · npcExp)보다 작아지지는 않음. 화면·서버 같이 씀
 export const NPC_REW = 8;
@@ -1355,14 +1361,14 @@ export const SKILLS = [
   SK('b_eye', 'bow', '매의 눈', '👀', 2, 20, 'buff', { crit: 35, dur: 7 }, '치명타 강화'),
   SK('b_pierce', 'bow', '관통 화살', '🎯', 3, 15, 'hit', { m: 5 }, '강한 한 발'),
   SK('b_rain', 'bow', '화살비', '🌧️', 3, 22, 'hit', { m: 1.25, x: 5 }, '5연속 화살비'),
-  SK('m_fire', 'staff', '불덩이', '🔥', 1, 3.66, 'hit', { m: 2.1 }, '불덩이 발사'),   // 2026-11-24 연속 사격·불덩이 쿨타임 6 → 3.66 (최대 Lv.10에서 3초, skPow cd × .82)
-  SK('m_ice', 'staff', '얼음 창', '❄️', 1, 10, 'hit', { m: 1.6, stun: 2 }, '빙결 · 멈춤'),
-  SK('m_shield', 'staff', '마법 보호막', '🔮', 2, 16, 'shield', { x: 3 }, '공격 막기 · 필살기 확률 증가'),   // 2026-11-24 막기 스킬은 캐릭터창에서 설명 대신 지금 막는 횟수만 (skText)
-  SK('m_bolt', 'staff', '번개 사슬', '⚡', 2, 12, 'hit', { m: .85, x: 4, chain: 1 }, '최대 4마리 연쇄'),
+  SK('m_fire', 'staff', '불덩이', '🔥', 1, 3, 'hit', { m: 2.1 }, '불덩이 발사'),   // 2026-11-24 연속 사격·불덩이 쿨타임 6 → 3.66 (최대 Lv.10에서 3초, skPow cd × .82)
+  SK('m_ice', 'staff', '얼음 창', '❄️', 1, 8, 'hit', { m: 1.6, stun: 2 }, '빙결 · 멈춤'),   // 10 → 8   // 2026-11-24 마법사 쿨타임 조정 (5분 시험: 검사 243 · 궁수 190 · 마법사 162마리)
+  SK('m_shield', 'staff', '마법 보호막', '🔮', 2, 13.5, 'shield', { x: 3 }, '공격 막기 · 필살기 확률 증가'),   // 2026-11-24 막기 스킬은 캐릭터창에서 설명 대신 지금 막는 횟수만 (skText)
+  SK('m_bolt', 'staff', '번개 사슬', '⚡', 2, 9, 'hit', { m: .85, x: 4, chain: 1 }, '최대 4마리 연쇄'),
   // 2026-11-22 치유의 빛(회복, 거의 쓸모없었음) → 요정 소환: 작은 요정이 dur초 동안 내 둘레를 날며 fr초마다 목표를 공격 (피해 m배). id는 그대로 (모은 장 수 유지)
   //   cd = 요정이 있는 10초 + 그 뒤 쿨타임 10초 (쓴 때부터 20초)
-  SK('m_heal', 'staff', '요정 소환', '🧚', 3, 20, 'summon', { m: FAIRY.m, dur: FAIRY.dur, fr: FAIRY.fr }, '요정이 함께 공격'),
-  SK('m_meteor', 'staff', '메테오', '☄️', 3, 30, 'hit', { m: 8.5, stun: 1 }, '운석 강타 · 기절'),
+  SK('m_heal', 'staff', '요정 소환', '🧚', 3, 17, 'summon', { m: FAIRY.m, dur: FAIRY.dur, fr: FAIRY.fr }, '요정이 함께 공격'),
+  SK('m_meteor', 'staff', '메테오', '☄️', 3, 18, 'hit', { m: 6, stun: 1 }, '운석 강타 · 기절'),   // 30초 · 850% → 18초 · 600% (불덩이 3.66 → 3 · 보호막 16 → 13.5 · 번개 12 → 9 · 요정 쉬는 시간 10 → 7)   // 2026-11-24 마법사 쿨타임 조정 (5분 시험: 검사 243 · 궁수 190 · 마법사 162마리)
 ];
 export const skillOf = id => SKILLS.find(s => s.id === id);
 export const SK_RARE = { 1: { n: '보통', c: '#5d6b7e' }, 2: { n: '희귀', c: '#2f6fd0' }, 3: { n: '전설', c: '#e0731c' } };
@@ -1376,19 +1382,19 @@ export const skLv = n => SK_NEED.filter(x => n >= x).length;
 export function skPow(s, lv) {
   const L = Math.max(0, lv - 1);
   return { m: (s.m || 0) * (1 + .1 * L), n: s.x || 1, stun: s.stun || 0, dot: (s.dot || 0) * (1 + .1 * L), v: (s.v || 0) * (1 + .07 * L),
-    sh: (s.k === 'shield' ? s.x : 0) + Math.floor(L / 3), atk: (s.atk || 0) * (1 + .07 * L), crit: (s.crit || 0) * (1 + .07 * L), dur: s.dur || 0, dash: s.dash || 0, chain: s.chain || 0, wave: s.wave || 0, fr: s.fr || 0, cd: s.cd * (1 - .02 * L) };
+    sh: (s.k === 'shield' ? s.x : 0) + Math.floor(L / 3), atk: (s.atk || 0) * (1 + .07 * L), crit: (s.crit || 0) * (1 + .07 * L), dur: s.dur || 0, dash: s.dash || 0, spin: s.spin || 0, spread: s.spread || 0, boom: s.boom || 0, up: s.up || '', sv: s.sv || '', chain: s.chain || 0, wave: s.wave || 0, fr: s.fr || 0, cd: s.cd * (1 - .02 * L) };
 }
 export function skText(s, lv) {
   const p = skPow(s, lv), pc = x => Math.round(x * 100) + '%';
-  const eff = s.k === 'hit' ? `피해 ${pc(p.m)}${p.n > 1 ? ` × ${p.n}번` : ''}${p.stun ? ` · ${p.stun}초 멈춤` : ''}${p.dot ? ` · 독 ${pc(p.dot)}` : ''}`
+  const eff = s.k === 'hit' && p.spin ? `둘레 최대 ${p.spin}마리에게 각각 피해 ${pc(p.m)} · ${p.stun}초 기절` : s.k === 'hit' && p.spread ? `화살 ${p.n}발 × 피해 ${pc(p.m)} (서로 다른 ${p.spread}마리 먼저)` : s.k === 'hit' && p.boom ? `피해 ${pc(p.m)} + 둘레 최대 ${p.boom}마리 폭발 ${pc(p.m)}` : s.k === 'hit' ? `피해 ${pc(p.m)}${p.n > 1 ? ` × ${p.n}번` : ''}${p.stun ? ` · ${p.stun}초 멈춤` : ''}${p.dot ? ` · 독 ${pc(p.dot)}` : ''}`
     : s.k === 'summon' ? `${p.dur}초 · ${p.fr}초마다 피해 ${pc(p.m)}`
     : s.k === 'heal' ? `체력 ${Math.round(p.v)}% 회복` : s.k === 'shield' ? `공격 ${p.sh}번 ${s.id === 'b_roll' ? '피하기' : '막기'}${s.id === 'm_shield' ? ` · ${MSHIELD.sec}초 동안 필살기 확률 +${MSHIELD.add}%p (최대 ${MSHIELD.cap}%)` : ''}` : `${p.dur}초 동안 ${p.atk ? `공격력 +${Math.round(p.atk)}%` : `치명타 +${Math.round(p.crit)}%p · 상한 100% · 넘는 1%p당 치명 피해 +${CRIT_OVER.k}%`}`;
-  return `${eff} · 쿨타임 ${(s.k === 'summon' ? p.cd - p.dur : p.cd).toFixed(1)}초`;   // 요정: 요정이 사라진 뒤부터 센 쿨타임
+  return `${eff} · 쿨타임 ${(s.k === 'summon' ? p.cd - p.dur : p.cd).toFixed(1)}초${p.sv ? ' · ' + SV_TXT[p.sv] : ''}`;   // 요정: 요정이 사라진 뒤부터 센 쿨타임
 }
 // 가진 스킬: c.life.sk = { 스킬id: 모은 장 수 }. 지금 클래스 스킬만 사냥에서 씀
 export function mySkills(c, cls = c.cls) {
-  const o = c.life?.sk || {};
-  return SKILLS.filter(s => s.cls === cls && o[s.id] > 0).map(s => ({ s, lv: Math.min(SK_MAX, skLv(o[s.id])), p: skPow(s, Math.min(SK_MAX, skLv(o[s.id]))) }));
+  const o = c.life?.sk || {}, j = skUpJob(c, cls);   // 2026-11-24 전직 Lv.120: 첫 스킬이 강화판으로
+  return SKILLS.filter(s => s.cls === cls && o[s.id] > 0).map(s => { const S = j && SK_UP[cls]?.id === s.id ? skUpDef(s, j) : s, lv = Math.min(SK_MAX, skLv(o[s.id])); return { s: S, lv, p: skPow(S, lv) }; });
 }
 // ───────── 🎖️ 전직 (2026-11-23, 원본: 사용자 지시문 「치복RPG_전직시스템」) ─────────
 // 기본 클래스(검사·궁수·마법사)는 예전처럼 언제든 무료로 바꿈. 전직은 그 위에 하나만 가짐: life.jc = { job, sk: { 직업id: 해금한 스킬 수 0~3 }, n: 전직·변경 횟수, at }
@@ -1397,6 +1403,7 @@ export function mySkills(c, cls = c.cls) {
 // 2026-11-23 사용자: 먼저 다른 업데이트를 올리려고 전직은 잠시 숨김 → JOB_OPEN = false 동안 전직 스킬·전직·해금 모두 꺼짐 (전직관은 '준비 중' 창). 열 때 true로
 // 2026-11-23 스킨 프리셋 (사용자): 겉모습(얼굴·옷·헤어·헤어 색·모자·눈·의상·무기 스킨·세트 이펙트)을 5칸에 저장해 두고 한 번에 바꿈. 처음엔 모두 잠김, 차례로 골드로 열기
 export const SKIN_PRESET = { max: 3, cost: [1e6, 1e7, 5e7], keys: ['face', 'body', 'eyes', 'hat', 'hair', 'hairC', 'hatHair', 'suit', 'wsk', 'aura'] };
+export const SK_UP_ON = false;   // 2026-11-24 사용자: Lv.120 첫 스킬 강화는 숨김 (다음 업데이트에서 빼고 나중에 다시 맞춤). false면 전직 스킬 목록 · 해금 · 강화 모두 없음, true로 되돌리면 다시 켜짐
 export const JOB_OPEN = true;   // 2026-11-23 #42에서 진짜 서버에도 공개 (끄면 전직 스킬·전직·해금·전직의 숲 입구 모두 숨김)
 export const JOB_REQ = { lv: 100, kills: 20000, cost: 200000 };
 export const jobCost = lv => Math.floor(lv) * JOB_REQ.cost;   // 레벨에 정비례 (제곱·반올림·가산 없음)
@@ -1411,22 +1418,22 @@ export const jobSaleOn = () => !!JSALE;
 export const jobPickCost = (c, job) => (jobHad(c).includes(job) ? Math.round(jobCost(c.lv) * (JSALE ? 1 - JOB_SALE.pct / 100 : 1)) : 0);
 // c 대표색 · hits 전 맵 광역 공격 타수 · sk 스킬 이름 [어그로, 광역, 각성] · d 설명 (색은 지시문 팔레트)
 export const JOBS = {
-  berserker: { cls: 'sword', n: '버서커', i: '🪓', c: '#A83732', soon: 1, hits: 5, sk: ['광전사의 포효', '피의 폭풍', '피의 각성'], d: '피를 끓이며 앞으로만 나아가는 광전사. 거친 일격으로 적을 베어 넘겨요' },
+  berserker: { cls: 'sword', n: '버서커', i: '🪓', c: '#A83732', soon: 1, hits: 5, sk: ['광전사의 포효', '피의 폭풍', '회전 베기'], d: '피를 끓이며 앞으로만 나아가는 광전사. 거친 일격으로 적을 베어 넘겨요' },
   // 2026-11-23 사용자: 팔라딘 먼저 개편 — 스킬 수치를 직업마다 바꿀 수 있게 sko (JOB_SK 위에 덮어씀, jobSkDef), lite = 빛노란 이펙트 (전직의 특징)
-  paladin: { cls: 'sword', n: '팔라딘', i: '🛡️', c: '#C99A2E',   /* 2026-11-23 사용자: 아이콘이 잘 안 보여서 화면용 색은 더 어두운 노랑 (이펙트 빛 색은 game-jobfx.js JOB_COL) */ lite: 1, hits: 3, sk: ['성역 전개', '심판의 빛'], d: '빛의 맹세를 지키는 성기사. 빛의 대검으로 성역을 펼치고 적을 심판해요',
+  paladin: { cls: 'sword', n: '팔라딘', i: '🛡️', c: '#C99A2E',   /* 2026-11-23 사용자: 아이콘이 잘 안 보여서 화면용 색은 더 어두운 노랑 (이펙트 빛 색은 game-jobfx.js JOB_COL) */ lite: 1, hits: 3, sk: ['성역 전개', '심판의 빛', '회전 베기'], d: '빛의 맹세를 지키는 성기사. 빛의 대검으로 성역을 펼치고 적을 심판해요',
     // 2026-11-23 사용자 글·수치: 심판의 빛 = 5초마다 500%로 3번 (dur 15 = 5초 × 3, m 15 = 총합), 쿨타임 30초
     sko: [{ i: '⚜️', dur: 30, cd: 60, wait: 0, sanct: 1, e: '30초 동안 중앙으로 몬스터 유인 · 쿨타임 60초' },
       { i: '🔆', dur: 15, cd: 30, wait: 0, m: 13, hits: 3, judge: 1, e: '5초마다 433% 데미지로 3번 공격 · 쿨타임 30초' }] },
-  ranger: { cls: 'bow', n: '레인저', i: '🎯', c: '#7A9C71', soon: 1, hits: 20, sk: ['유인 화살', '애로우 스톰', '극한 집중'], d: '바람을 읽는 정찰병. 끝없이 쏟아지는 화살로 전장을 덮어요' },
+  ranger: { cls: 'bow', n: '레인저', i: '🎯', c: '#7A9C71', soon: 1, hits: 20, sk: ['유인 화살', '애로우 스톰', '연속 사격 강화'], d: '바람을 읽는 정찰병. 끝없이 쏟아지는 화살로 전장을 덮어요' },
   // soon = 2026-11-23 사용자: 추후 업데이트 (진짜 서버에서는 못 고름, 이 컴퓨터 테스트 서버에서만 고를 수 있음)
-  wildhunter: { cls: 'bow', n: '와일드헌터', i: '🐺', c: '#667F59', tint: 'green', hits: 50,   /* tint: 와일드헌터일 때 모든 스킬 이펙트 초록 (2026-11-23 사용자) */ sk: ['늑대 몰이', '늑대 질풍'],   /* 2026-11-23 사용자: 와일드헌터 구현 — 늑대 5마리 (내 디자인/와일드 헌터 늑대들.png → wh-wolf1~5). 수치는 팔라딘·워록과 같은 총량 (끌기 30초·쿨 60초 / 총 1,500%·쿨 30초) */
+  wildhunter: { cls: 'bow', n: '와일드헌터', i: '🐺', c: '#667F59', tint: 'green', hits: 50,   /* tint: 와일드헌터일 때 모든 스킬 이펙트 초록 (2026-11-23 사용자) */ sk: ['늑대 몰이', '늑대 질풍', '연속 사격 강화'],   /* 2026-11-23 사용자: 와일드헌터 구현 — 늑대 5마리 (내 디자인/와일드 헌터 늑대들.png → wh-wolf1~5). 수치는 팔라딘·워록과 같은 총량 (끌기 30초·쿨 60초 / 총 1,500%·쿨 30초) */
     sko: [{ i: '🐾', dur: 30, cd: 60, wait: 0, herd: 1, e: '30초 동안 중앙으로 몬스터 유인 · 쿨타임 60초' },
-      { i: '🐺', dur: 15, cd: 30, wait: 0, m: 15, hits: 50, gust: 1, e: '0.3초마다 30% 데미지로 50번 공격 · 쿨타임 30초' }], d: '숲의 짐승들과 함께 사냥하는 사냥꾼. 야수 무리가 적에게 돌진해요' },
-  summoner: { cls: 'staff', n: '서머너', i: '🔮', c: '#6497AE', soon: 1, hits: 5, sk: ['정령의 부름', '정령왕의 분노', '정령 동화'], d: '네 원소의 정령을 부리는 소환사. 화염·얼음·번개·대지가 차례로 몰아쳐요' },
+      { i: '🐺', dur: 15, cd: 30, wait: 0, m: 12, hits: 50, gust: 1, e: '0.3초마다 24% 데미지로 50번 공격 · 쿨타임 30초' }   /* 2026-11-24 6단계 1,250 → 1,200% */   /* 2026-11-24 1,500% → 1,250% (활 피해 배율을 올린 만큼 와일드헌터가 넘치지 않게) */], d: '숲의 짐승들과 함께 사냥하는 사냥꾼. 야수 무리가 적에게 돌진해요' },
+  summoner: { cls: 'staff', n: '서머너', i: '🔮', c: '#6497AE', soon: 1, hits: 5, sk: ['정령의 부름', '정령왕의 분노', '폭발하는 불덩이'], d: '네 원소의 정령을 부리는 소환사. 화염·얼음·번개·대지가 차례로 몰아쳐요' },
   // 2026-11-23 사용자: 워록 개편 — 죽음의 손아귀(가운데 검은 구체에서 사슬 손아귀가 몬스터를 끌고 옴) · 죽음의 저주(1초마다 100% × 15번)
-  warlock: { cls: 'staff', n: '워록', i: '💀', c: '#795A9A', tint: 'purple', hits: 15, sk: ['죽음의 손아귀', '죽음의 저주'],   /* tint = 워록일 때 모든 스킬 이펙트 보라 (2026-11-23 사용자) */
+  warlock: { cls: 'staff', n: '워록', i: '💀', c: '#795A9A', tint: 'purple', hits: 15, sk: ['죽음의 손아귀', '죽음의 저주', '폭발하는 불덩이'],   /* tint = 워록일 때 모든 스킬 이펙트 보라 (2026-11-23 사용자) */
     sko: [{ i: '🖐️', dur: 30, cd: 60, wait: 0, grasp: 1, e: '30초 동안 중앙으로 몬스터 유인 · 쿨타임 60초' },
-      { i: '⛓️', dur: 15, cd: 30, wait: 0, m: 10, hits: 30, curse: 1, e: '0.5초마다 33% 데미지로 30번 공격 · 쿨타임 30초' }],   /* 2026-11-23 사용자: 쿨타임 30초 · 0.5초마다 50% × 30번 (dur 15 = 0.5초 × 30, m 15 = 총합) */ d: '금지된 저주를 다루는 흑마법사. 적의 발밑부터 서서히 무너뜨려요' },
+      { i: '⛓️', dur: 15, cd: 30, wait: 0, m: 14, hits: 30, curse: 1, e: '0.5초마다 47% 데미지로 30번 공격 · 쿨타임 30초' }]   /* 2026-11-24 총 1,000% → 1,400% (워록이 팔라딘의 72%) */,   /* 2026-11-23 사용자: 쿨타임 30초 · 0.5초마다 50% × 30번 (dur 15 = 0.5초 × 30, m 15 = 총합) */ d: '금지된 저주를 다루는 흑마법사. 적의 발밑부터 서서히 무너뜨려요' },
 };
 // 전직 스킬 3단계 (직업이 달라도 효과·수치는 모두 같음. 이름·연출만 다름). 기존 스킬 목록(D.skills)에 끼워서 자동 사냥·쿨타임·현황판 아이콘을 그대로 씀
 //   aggro: dur초 동안 사냥터 일반 몬스터가 모두 나에게 몰려옴 → 서버 계산은 몬스터 사이를 걷는 시간 × walk
@@ -1436,31 +1443,48 @@ export const JOBS = {
 export const JOB_SK = [
   { id: 'j_aggro', lv: 100, k: 'aggro', i: '📢', dur: 30, cd: 60, wait: 30, walk: .5, d: '사냥터의 모든 일반 몬스터가 30초 동안 나에게 몰려와요' },
   { id: 'j_storm', lv: 110, k: 'storm', i: '🌪️', dur: 5, cd: 15, wait: 10, m: 10, d: '5초 동안 사냥터의 모든 몬스터에게 공격력 1,000%만큼 피해를 나눠 줘요' },
+  ...(SK_UP_ON ? [{ id: 'j_up', lv: 120, k: 'up', i: '⭐', d: '기본 직업 첫 스킬 강화' }] : []),   // 2026-11-24 새 칸이 아니라 첫 스킬을 강화 (SK_UP). jobSkills에는 안 들어감. SK_UP_ON이 꺼져 있으면 목록에서 빠짐 (화면 · 서버 해금 모두)
 ];
 // 2026-11-23 사용자: Lv.120 스킬은 모든 직업에서 일단 없앰 → 각성 값은 남겨 두기만 (예전 각성 코드가 읽어도 안전하게, 목록에는 없음)
 export const JOB_AW = { id: 'j_awake', lv: 120, k: 'awake', i: '✨', dur: 15, cd: 60, atk: 30, aspd: 20, crit: 5 };
 // 직업마다 바뀐 스킬 값 (JOBS[job].sko[i]가 있으면 덮어씀)
-export const jobSkDef = (job, i) => ({ ...JOB_SK[i], ...(JOBS[job]?.sko?.[i] || {}) });
+export const jobSkDef = (job, i) => ({ ...JOB_SK[i], ...(JOB_SK[i].k === 'up' && JOBS[job] ? { i: SK_UP[JOBS[job].cls].i } : {}), ...(JOBS[job]?.sko?.[i] || {}) });
+// ── 2026-11-24 전직 Lv.120 = 기본 직업 첫 스킬 강화 (새 스킬 칸 없음, 사용자 지시서) ──
+//   해금하면 그 계열 첫 스킬(돌진 베기 · 연속 사격 · 불덩이)이 강화판으로 바뀜. 그 스킬을 가지고 있고 전직 계열 클래스를 들고 있을 때만
+//   스킬 레벨 구조는 그대로 → 지시서 숫자가 Lv.10(최고)에서 나오게: 피해 m × 1.9 (Lv.10) · 쿨타임 cd × .82 (Lv.10)
+//   sv = 붙은 몬스터가 SK_UP_R.near마리 이상이면 저절로 나오는 생존 효과 (화면 전투만, 공격 쿨타임과 따로 svCd초)
+//     guard: svSec초 동안 받는 피해 −svRed% · dash: 빈 곳으로 대시 (그동안 무적) · blink: 빈 곳으로 순간이동 + svImm초 무적
+export const SK_UP = {
+  sword: { id: 's_bash', n: '회전 베기', i: '🌀', d: '제자리에서 크게 한 바퀴 베어 둘레 몬스터를 기절시킴', cd: 5 / .82, m: 3 / 1.9, x: 1, stun: .5, dash: 0, spin: 5, sv: 'guard', svCd: 12, svSec: 3, svRed: 30 },
+  bow: { id: 'b_multi', n: '연속 사격', i: '🏹', d: '서로 다른 몬스터 3마리에게 화살을 연달아 쏨', cd: 3.5 / .82, m: 3 / 1.9, x: 3, spread: 3, sv: 'dash', svCd: 8 },
+  staff: { id: 'm_fire', n: '폭발하는 불덩이', i: '💥', d: '맞은 자리에서 불덩이가 터져 둘레 몬스터까지 태움', cd: 6 / .82, m: 4 / 1.9, x: 1, boom: 4, sv: 'blink', svCd: 10, svImm: .5 },
+};
+// 칸 단위: spin 회전 베기 반지름 · boom 폭발 반지름 (그림 크기도 같음) · near 생존 효과가 나오는 붙은 몬스터 수 · dist 대시·순간이동 거리 (근접 사거리 약 1.5칸 × 3)
+export const SK_UP_R = { spin: 2.4, boom: 1.9, near: 3, dist: 4.5 };
+export const SV_TXT = { guard: '🛡️ 몬스터 3마리 이상 붙으면 3초 동안 받는 피해 −30% (12초마다)', dash: '💨 몬스터 3마리 이상 붙으면 빈 곳으로 대시, 대시 중 무적 (8초마다)', blink: '✨ 몬스터 3마리 이상 붙으면 빈 곳으로 순간이동 + 0.5초 무적 (10초마다)' };
+export const skUpJob = (c, cls = c?.cls) => { const j = jobOf(c); return SK_UP_ON && JOB_OPEN && j && JOBS[j].cls === cls && jobSkHas(c, j, 2) && c.lv >= JOB_SK[2].lv ? j : ''; };
+export const skUpDef = (s, job) => ({ ...s, ...SK_UP[s.cls], id: s.id, cls: s.cls, r: s.r, up: job });
 export const jobSoon = job => !!JOBS[job]?.soon;
 // 2026-11-23 사용자: 스킬 설명은 효과만이 아니라 스킬답게 → 직업마다 3개씩 (기존 스킬 d처럼 '~함' 말투). 수치는 jobSkEff 한 줄로 따로
 export const JOB_SKD = {
-  berserker: ['무기를 땅에 내리찍고 포효해 주변 몬스터를 모두 나에게 끌어들임', '피처럼 붉은 검기를 다섯 번 휘둘러 사냥터 전체를 베어 넘김'],
-  paladin: ['거대한 빛의 검으로 성역을 전개합니다.', '모든 몬스터에게 빛의 심판을 내립니다.'],
-  ranger: ['하늘로 신호 화살을 쏘아 올려 몬스터들을 내 쪽으로 불러들임', '하늘을 뒤덮는 화살 스무 발을 쏟아부어 사냥터를 휩씀'],
-  wildhunter: ['늑대 무리를 풀어 사냥터 가장자리의 몬스터들을 가운데로 몰아옵니다.', '늑대들이 돌풍처럼 몬스터 사이를 휘젓고 다니며 물어뜯습니다.'],
-  summoner: ['네 원소의 결정을 불러 몬스터들을 나에게 끌어들임', '화염·얼음·번개·대지가 차례로, 마지막엔 한꺼번에 사냥터를 덮침'],
-  warlock: ['어두운 차원을 열어 죽음의 손아귀를 불러 냅니다.', '모든 몬스터에게 죽음의 저주를 겁니다.'],
+  berserker: ['무기를 땅에 내리찍고 포효해 주변 몬스터를 모두 나에게 끌어들임', '피처럼 붉은 검기를 다섯 번 휘둘러 사냥터 전체를 베어 넘김', '돌진 베기를 버리고 제자리에서 크게 휘도는 회전 베기를 익힙니다.'],
+  paladin: ['거대한 빛의 검으로 성역을 전개합니다.', '모든 몬스터에게 빛의 심판을 내립니다.', '돌진 베기를 버리고 제자리에서 크게 휘도는 회전 베기를 익힙니다.'],
+  ranger: ['하늘로 신호 화살을 쏘아 올려 몬스터들을 내 쪽으로 불러들임', '하늘을 뒤덮는 화살 스무 발을 쏟아부어 사냥터를 휩씀', '한 몬스터만 노리던 연속 사격이 여러 몬스터를 동시에 꿰뚫습니다.'],
+  wildhunter: ['늑대 무리를 풀어 사냥터 가장자리의 몬스터들을 가운데로 몰아옵니다.', '늑대들이 돌풍처럼 몬스터 사이를 휘젓고 다니며 물어뜯습니다.', '한 몬스터만 노리던 연속 사격이 여러 몬스터를 동시에 꿰뚫습니다.'],
+  summoner: ['네 원소의 결정을 불러 몬스터들을 나에게 끌어들임', '화염·얼음·번개·대지가 차례로, 마지막엔 한꺼번에 사냥터를 덮침', '불덩이가 부딪힌 자리에서 크게 터져 둘레까지 불태웁니다.'],
+  warlock: ['어두운 차원을 열어 죽음의 손아귀를 불러 냅니다.', '모든 몬스터에게 죽음의 저주를 겁니다.', '불덩이가 부딪힌 자리에서 크게 터져 둘레까지 불태웁니다.'],
 };
 // 수치 한 줄 (기존 skText처럼). job이 없으면 타수 없이. 직업이 따로 정한 글(sko의 e)이 있으면 그것
 export function jobSkEff(i, job) {
   const s = jobSkDef(job, i), h = s.hits || JOBS[job]?.hits;
   if (s.e) return s.e;
+  if (s.k === 'up') { const cls = JOBS[job]?.cls; return cls ? `「${SKILLS.find(x => x.id === SK_UP[cls].id).n}」 강화 → ${SK_UP[cls].n}: ${SK_UP[cls].d} (그 스킬을 가지고 있어야 해요)` : '기본 직업 첫 스킬 강화'; }
   return [`${s.dur}초 동안 사냥터 일반 몬스터를 모두 끌어옴`, `${s.dur}초 동안 사냥터 모든 몬스터에게 피해 ${(s.m * 100).toLocaleString()}%${h ? ` (${h}번 나눠서)` : ''}`][i] + (s.wait ? ` · 끝나고 ${s.wait}초 뒤 다시` : ` · 쿨타임 ${s.cd}초`);
 }
 // ── 전직 스킬 해금 (2026-11-23 사용자: 스킬마다 따로 버튼 · 조건) ──
 // Lv.100 스킬: 그 직업 계열(클래스) 스킬 6개 모두 최고 레벨 / Lv.110: 전직한 뒤 그 직업으로 잡은 몬스터 20,000 / Lv.120: 50,000 (레벨도 그 이상)
 // 전직 뒤 직업별 처치 = life.cnt.kj_<직업> (hunt.js reward가 그 직업이 켜져 있을 때만 셈)
-export const JOB_SK_KILLS = [0, 20000];
+export const JOB_SK_KILLS = [0, 20000, 50000];
 export const jobJobKills = (c, job) => c?.life?.cnt?.['kj_' + job] || 0;
 export function jobSkReq(c, job, i) {
   const s = JOB_SK[i], J = JOBS[job], out = [{ t: `캐릭터 Lv.${s.lv}`, v: c.lv, need: s.lv }];
@@ -1483,7 +1507,7 @@ export const jobReady = (c, job) => !!JOBS[job] && c.lv >= JOB_REQ.lv && jobKill
 // 지금 쓸 수 있는 전직 스킬 (전직 계열 클래스를 들고 있고 · 해금했고 · 레벨이 되는 것). 모양은 mySkills와 같음 {s, lv, p}
 export function jobSkills(c, cls = c.cls) {
   const j = jobOf(c); if (!JOB_OPEN || !j || JOBS[j].cls !== cls) return [];
-  return JOB_SK.map((x, i) => [jobSkDef(j, i), i]).filter(([s, i]) => jobSkHas(c, j, i) && c.lv >= s.lv).map(([s, i]) => ({ s: { ...s, cls, job: j, n: JOBS[j].sk[i], r: 3 }, lv: 1,
+  return JOB_SK.map((x, i) => [jobSkDef(j, i), i]).filter(([s, i]) => s.k !== 'up' && jobSkHas(c, j, i) && c.lv >= s.lv).map(([s, i]) => ({ s: { ...s, cls, job: j, n: JOBS[j].sk[i], r: 3 }, lv: 1,
     p: { cd: s.cd, dur: s.dur, m: s.m || 0, n: s.hits || JOBS[j].hits, walk: s.walk || 1, atk: s.atk || 0, crit: s.crit || 0, aspd: s.aspd || 0, any: 1, job: j, sanct: s.sanct || 0, judge: s.judge || 0, grasp: s.grasp || 0, curse: s.curse || 0, herd: s.herd || 0, gust: s.gust || 0, lite: JOBS[j].lite || 0 } }));
 }
 // 기존 데이터: 무기별 처치 수가 없던 때의 처치 (2026-11-23 사용자: 세 무기에 같은 값을 주는 건 아님 → 처음 접속할 때 한 번 물어봄)
@@ -1795,7 +1819,7 @@ export function houseSettle(h, now) {
 // 2026-11-23 💰 잭팟 레이드: 분수 잭팟이 터지면 2분 모집 → 1분 동안 모두가 당첨자를 때려 코인을 주움 (수동 전투 · 기본 공격만 · 모두 같은 공격 속도)
 // 걸린 돈 = 당첨금 × share (나머지는 당첨자가 바로 받음). 남은 코인·줍지 못한 코인은 당첨자에게 돌아감. 당첨자는 느리게 도망 (접속 중이면 직접, 아니면 서버가 움직임)
 // tick = 서버가 위치를 알리는 간격(초) · send = 화면이 내 위치를 보내는 간격 · per = 한 대에 나오는 돈 = 걸린 돈 ÷ max(minHits, 참가자 × hitsPer)
-export const JACK = { recruit: 120e3, fight: 60e3, outro: 6e3, share: .1, cap: 150, W: 40, H: 28, aspd: .22, range: 64, far: 150, minN: 4, spd: 165, winSpd: 180, coinN: 3, coinR: 26, land: .55, minHits: 200, hitsPer: 120, tick: .1, send: .1 };
+export const JACK = { recruit: 60e3, fight: 30e3, outro: 6e3, share: .1, cap: 150, W: 40, H: 28, aspd: .22, range: 64, far: 150, minN: 4, spd: 165, winSpd: 180, coinN: 5, coinR: 26, land: .55, minHits: 80, hitsPer: 50, mag: 140, magSp: 520, tick: .1, send: .1 };   // 2026-11-24 사용자: 모집 2분 → 1분 · 싸움 1분 → 30초 · 한 대에 코인 더 많이 (minHits 200 → 80, hitsPer 120 → 50, coinN 3 → 5) · 자석(mag칸 px 안의 가장 가까운 사람에게 magSp px/초로 끌려감)
 export const jackPer = (pool, n) => Math.max(1, Math.floor(pool / Math.max(JACK.minHits, n * JACK.hitsPer)));
 // ───────── 🦘 점프맵 (2026-11-24 사용자: 빙고처럼 관리자가 열면 모집 → 다 같이 2D 옆모습 맵을 위로 올라가는 경주. 좌우 이동 + 점프만) ─────────
 // 맵은 판마다 무작위(seed, 서버가 정함) → 화면 · 서버가 jumpMap(seed)로 같은 발판 · 방해물을 만듦. 좌표는 픽셀, y는 아래로 갈수록 큼 (발 높이)
