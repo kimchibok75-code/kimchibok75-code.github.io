@@ -1439,7 +1439,8 @@ async function fishOnce(c, b, at, env, user, now) {
   const gone = Array.isArray(c.life.fsh) ? c.life.fsh : (c.life.fsh = []), p = Array.isArray(b.p) && b.p.length === 2 && b.p.every(Number.isFinite) ? b.p : null;
   // 그림자 판정 (2026-11-18 후하게): 찌 자리 또는 누른 자리(찌에서 5칸 안) · 지금/3초 전/6초 전 그림자 위치
   const q = Array.isArray(b?.q) && p && Number.isFinite(+b.q[0]) && Number.isFinite(+b.q[1]) && Math.hypot(b.q[0] - p[0], b.q[1] - p[1]) < 5 * T ? [+b.q[0], +b.q[1]] : null;
-  let sh = null; if (p) for (const dt of [0, 3000, 6000]) { sh = shadowAt(at - dt, p[0], p[1], gone) || (q && shadowAt(at - dt, q[0], q[1], gone)); if (sh) break; }
+  const reps = Array.isArray(c.life.fsr) ? c.life.fsr : [];   // 2026-11-24 낚을 때마다 새로 생긴 그림자
+  let sh = null; if (p) for (const dt of [0, 3000, 6000]) { sh = shadowAt(at - dt, p[0], p[1], gone, reps) || (q && shadowAt(at - dt, q[0], q[1], gone, reps)); if (sh) break; }
   const D = derive(c), F = c.life.fish, wait = 0;
   // 2026-11-20 새 규칙: 먼저 낚을 확률(낚싯대) → 낚았으면 물고기 정하기(미끼·낚싯대). 그림자 근처면 미끼 +3단계로 두 번 굴려 비싼 것
   let fish = rollFish(F.rod, F.bait, sea);
@@ -1458,7 +1459,8 @@ async function fishOnce(c, b, at, env, user, now) {
   const luckyF = Math.random() * 100 < D.lucky && (auto || bag.length < FISH_BAG);   // 2026-11-23 🍀 행운: 같은 물고기 한 마리 더
   if (luckyF) { if (auto) { c.gold += sell; cntAdd(c, 'fishSold'); cntAdd(c, 'fishG', sell); } else { const k = c.life.fbk = (c.life.fbk || 0) + 1; bag.push({ k, id: fish.id, len: fish.len, p: sell, at: now }); } cntAdd(c, 'fish'); cntAdd(c, 'lucky'); }
   cntAdd(c, 'fish'); cntAdd(c, 'fc_' + fish.id); if (fish.grade === 'legend') cntAdd(c, 'lf_' + fish.id);   // fc_ = 도감용 어종별 수, lf_ = 전설 칭호
-  if (sh) { const old = (Math.floor(at / FSHADOW.slot) - 8) * 10; c.life.fsh = [...gone.filter(id => id >= old), sh.id]; }   // 낚은 그림자는 사라짐
+  if (sh) { const old = (Math.floor(at / FSHADOW.slot) - 8) * 10, keep = FSHADOW.life + 10000; c.life.fsh = [...gone.filter(id => (id > 1e11 ? id >= at - keep - 1500 : id >= old)), sh.id];   // 낚은 그림자는 사라짐 (새로 생긴 그림자 번호 = 시각이라 따로 정리)
+    c.life.fsr = [...reps.filter(r => Array.isArray(r) && r[0] >= at - keep), [at, sh.id % 100000]]; }   // 2026-11-24 다른 곳에 하나 새로 (전체 수 그대로)
   const lexp = lifeExp(c, 'fish'); addExp(c, lexp);
   if (big) cntAdd(c, 'perfect'); if (fish.grade === 'legend') cntAdd(c, 'legendFish'); if (fish.n === '낡은 장화') cntAdd(c, 'boot');
   return { ...base, caught: true, big, lexp, lucky: luckyF ? { k: 'fish', n: 1 } : 0, fish: { ...fish, price: sell }, sold: auto ? 1 : 0, bagN: bag.length, tired: tired < 1, chron: fish.grade === 'legend' ? ['fish', `전설 물고기 ${fish.n} ${fish.len}cm를 낚았어요!`] : null, legend: fish.grade === 'legend' ? ['fish', { id: fish.id, n: fish.n, len: fish.len, p: sell }] : null,

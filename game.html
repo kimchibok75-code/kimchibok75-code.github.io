@@ -281,6 +281,11 @@ h3.sub { margin: 14px 0 6px; font-size: calc(15px * var(--fs)); }
 .hrec { display: block; margin-top: 2px; font-size: 11.5px; font-weight: 800; color: #2f7a1e; }   /* 2026-11-24 사냥터 시간당 경험치 */
 .jobnow { display: flex; align-items: center; gap: 9px; margin: 0; padding: 8px 11px; border: 2px solid var(--jc, #8a8f99); border-radius: 12px; background: color-mix(in srgb, var(--jc, #8a8f99) 12%, #fff); }   /* 2026-11-23 현재 직업 칸 */
 .jobnow .jn-ic { font-size: 20px; width: 26px; text-align: center; }
+/* 2026-11-24 전직했으면 스킬 탭 전직 칸과 같은 직업 색 바탕 (와일드헌터 초록 · 팔라딘 금빛 · 그 밖은 직업 색 섞인 어두운 바탕) */
+.jobnow.jn-on { background: linear-gradient(135deg, color-mix(in srgb, var(--jc) 38%, #17121f), color-mix(in srgb, var(--jc) 18%, #0f0b16)); border-color: color-mix(in srgb, var(--jc) 55%, #000); }
+.jobnow.jn-on .jn-t b { color: #fff; } .jobnow.jn-on .jn-t small, .jobnow.jn-on .jn-s { color: color-mix(in srgb, var(--jc) 35%, #fff); }
+.jobnow.jn-wildhunter { background: linear-gradient(135deg, #4f9a32, #2a5e1f); border-color: #1f4716; } .jobnow.jn-wildhunter .jn-t small, .jobnow.jn-wildhunter .jn-s { color: #d4f7a8; }
+.jobnow.jn-paladin { background: linear-gradient(135deg, #f7df84, #dcae3a); border-color: #a87c16; } .jobnow.jn-paladin .jn-t b { color: #3b2a05; } .jobnow.jn-paladin .jn-t small, .jobnow.jn-paladin .jn-s { color: #6b5216; }
 .jobnow .jn-t { display: grid; line-height: 1.15; } .jobnow .jn-t small { font-size: calc(11px * var(--fs)); color: var(--muted, #6b7280); font-weight: 700; } .jobnow .jn-t b { font-size: calc(15px * var(--fs)); }
 .jobnow .jn-s { margin-left: auto; font-size: calc(12px * var(--fs)); font-weight: 700; color: var(--muted, #6b7280); text-align: right; }
 .jc-emb { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: var(--jc); color: #fff; font-size: 15px; flex: none; } .jc-emb img { width: 23px; height: 23px; }
@@ -290,7 +295,7 @@ h3.sub { margin: 14px 0 6px; font-size: calc(15px * var(--fs)); }
 .jc-card h4 { margin: 0 0 3px; justify-content: flex-start; } .bs-card.jc-card h4 small.jc-tag { margin: 0 0 0 2px; color: #fff; font-weight: 800; font-size: calc(11.5px * var(--fs)); padding: 2px 8px; }   /* 2026-11-23 사용자: '지금 직업'은 직업 이름 바로 오른쪽에 흰 글씨로 */ .jc-card p { margin: 0 0 6px; font-size: calc(13px * var(--fs)); line-height: 1.5; } .jc-tag { padding: 1px 6px; border-radius: 6px; background: var(--jc); color: #fff; font-size: 11px; text-shadow: 0 1px 2px rgba(0,0,0,.55); } .jc-tag.soon { background: #6b7280; }
 img.ico[alt^="🐾"], img.ico[alt^="🐺"] { object-fit: contain; }   /* 2026-11-23 와일드헌터 스킬 아이콘 = 늑대 그림 (세로로 김) */
 img.ico[alt^="⚜"], img.ico[alt^="🔆"], img.ico[alt^="🖐"], img.ico[alt^="⛓"], img.ico[alt^="🐾"], img.ico[alt^="🐺"] { transform: scale(1.45); transform-origin: center; }   /* 2026-11-23 사용자: 성역 전개 · 심판의 빛 아이콘(사용자 그림)을 더 크게 */
-:is(.ski, .jc-ski, .hb-sk .sk, .ski2) img.ico:is([alt^="⚜"], [alt^="🔆"], [alt^="🖐"], [alt^="⛓"], [alt^="🐾"], [alt^="🐺"]) { transform: scale(1.2); }   /* 2026-11-23 사용자: 스킬 칸 안에서는 칸 밖으로 안 나오게 (칸 안쪽 크기에 맞춤) */
+:is(.ski, .jc-ski, .hb-sk .sk, .ski2) img.ico:is([alt^="⚜"], [alt^="🔆"], [alt^="🖐"], [alt^="⛓"], [alt^="🐾"], [alt^="🐺"], [alt^="🔱"], [alt^="🎇"], [alt^="🎆"]) { transform: scale(1.2); }   /* 2026-11-23 사용자: 스킬 칸 안에서는 칸 밖으로 안 나오게 (칸 안쪽 크기에 맞춤) */
 :is(.ski, .jc-ski) { overflow: hidden; }
 .jc-note { font-size: calc(12.5px * var(--fs)); margin: 6px 2px 0; line-height: 1.5; } .jc-cost { margin: 2px 2px 4px; }
 /* 2026-11-23 사용자: 와일드헌터 스킬 칸은 녹색, 팔라딘은 노란색 */
@@ -1887,7 +1892,7 @@ import { raidDerive, raidExpPure, totalPoints, SK_UP, SK_UP_R, skUpJob, skUpDef,
   TITLES, TITLE_GROUPS, titleOf, titleName, titleProg, titleFx, skinFx, fxText,
   dayKey, dailyTasks, dailyNoEnh, dailyProg, DAILY_N, STAMP_GOAL, dailyGold, weekBox, eventNow, nextEvent, EVENTS, LIVE_FX, liveGift, VILLAGE, worldFx, NPC_MAX, npcBlk, npcLeft, npcList, npcProg, npcActive, npcGold, npcExp, npcRew, potPick, OFFLINE_LIFE } from './assets/js/game-rules.js?v=__BUILD__';
 import { sfx, bgm, SND, sndSave, sndUnlock, sndMix } from './assets/js/game-sound.js?v=__BUILD__';
-import { vfxCast, vfxHit, vfxDraw, vfxClear, vfxEnv, vfxLevel, vfxTint, vfxOn, lite, fairyStart, fairyFollow, fairyShot } from './assets/js/game-vfx.js?v=__BUILD__';   // 2026-11-21 스킬 이펙트
+import { vfxUp, vfxCast, vfxHit, vfxDraw, vfxClear, vfxEnv, vfxLevel, vfxTint, vfxOn, lite, fairyStart, fairyFollow, fairyShot } from './assets/js/game-vfx.js?v=__BUILD__';   // 2026-11-21 스킬 이펙트
 import { setJobSale, jobSaleOn, JOB_SALE, wishCd, WOLF_PET, wolfPick, wolfPetOf, SKIN_PRESET, JOB_KING, kwNeedAsk, JOB_OPEN, JOBS, JOB_REQ, JOB_SK, JOB_SKD, jobSkEff, jobSkDef, JOB_AW, jobCost, jobPickCost, jobHad, jobOf, jobKills, jobSkN, jobSkHas, jobSkReq, jobSkOk, jobReady, gdgDerive } from './assets/js/game-rules.js?v=__BUILD__';   // 2026-11-23 전직 · 황금 던전 버프 빼기
 import { jfxPet, SUMMON_SLOTS, JOB_COL, jfxLoad, jfxArt, jfxEmb, jfxLevel, jfxOn, jfxAggro, jfxStormCast, jfxStormHit, jfxAwake, jfxAura, jfxPull, jfxDrawGround, jfxDraw, jfxClear, jfxSanctCast, jfxSanct, jfxSanctEnd, jfxDrag, jfxJudgeCast, jfxJudgeHit, jfxLightSlash, SANCT_R, jfxGraspCast, jfxGrasp, jfxGraspEnd, jfxCurseCast, jfxCurse, jfxCurseHit, jfxHerdCast, jfxHerd, jfxHerdEnd, jfxGustStart, jfxGustTick, jfxGustDraw, jfxWildHit, jfxRide, RIDE_UP } from './assets/js/game-jobfx.js?v=__BUILD__';   // 2026-11-23 전직 스킬 연출 · 소환수 이미지 슬롯
 import { iconize, preloadIcons, fillTextIco, measureTextIco, drawIco, emojiKey, ico, icoImgFlat, setIconOverride } from './assets/js/game-icons.js?v=__BUILD__';
@@ -2542,9 +2547,9 @@ const fmtExp = n => { n = Math.round(n || 0); if (!EXPSUM.on || Math.abs(n) < 1e
 function goptSave() { try { localStorage.setItem('cbt-gopt', JSON.stringify(GOPT)); } catch {} }
 function goptUi() { document.documentElement.style.setProperty('--uia', String(GOPT.ui / 100)); }
 const SHK = v => GOPT.shake ? v : 0;   // 흔들림을 끄면 0
-const GFX = { lv: GFX_LV, ...({ high: { dpr: 2, fps: 0, fx: 1, ppl: 999, deco: 2 }, mid: { dpr: 1.5, fps: 60, fx: .6, ppl: 30, deco: 1 }, low: { dpr: PHONE ? 1.15 : 1, fps: 30, fx: .3, ppl: 12, deco: 0 } })[GFX_LV] };
+const GFX = { lv: GFX_LV, ...({ high: { dpr: 2, fps: PHONE ? 60 : 0, fx: 1, ppl: 999, deco: 2 }, mid: { dpr: 1.5, fps: 60, fx: .6, ppl: 30, deco: 1 }, low: { dpr: PHONE ? 1.15 : 1, fps: 30, fx: .3, ppl: 12, deco: 0 } })[GFX_LV] };
 const GFX_LOW = GFX.lv === 'low';
-vfxLevel(GFX.fx); jfxLevel(GFX.fx); vfxOn(GOPT.fx); jfxOn(GOPT.fx); goptUi(); jfxLoad(); jfxArt(k => ART[k]); setIconOverride('sanct', 'assets/img/town/sk-sanct.webp'); setIconOverride('judge', 'assets/img/town/sk-judge.webp'); setIconOverride('grasp', 'assets/img/town/sk-grasp.webp'); setIconOverride('curse', 'assets/img/town/sk-curse.webp'); setIconOverride('herd', 'assets/img/town/sk-herd.webp'); setIconOverride('gust', 'assets/img/town/sk-gust.webp');   /* 2026-11-23 팔라딘 스킬 아이콘 (사용자 그림) */   /* 2026-11-23 전직 연출: 그래픽 설정 · 소환수 이미지 슬롯 불러오기 (assets/img/summon/, 없으면 도형) */ if (GFX_LOW) document.documentElement.classList.add('gfx-low');   // 낮음: 창·글자 그림자도 끔 (CSS .gfx-low)
+vfxLevel(GFX.fx); jfxLevel(GFX.fx); vfxOn(GOPT.fx); jfxOn(GOPT.fx); goptUi(); jfxLoad(); jfxArt(k => ART[k]); setIconOverride('sanct', 'assets/img/town/sk-sanct.webp'); setIconOverride('upsword', 'assets/img/town/sk-upsword.webp'); setIconOverride('upbow', 'assets/img/town/sk-upbow.webp'); setIconOverride('upstaff', 'assets/img/town/sk-upstaff.webp');   /* 2026-11-24 Lv.120 강화 스킬 */ setIconOverride('judge', 'assets/img/town/sk-judge.webp'); setIconOverride('grasp', 'assets/img/town/sk-grasp.webp'); setIconOverride('curse', 'assets/img/town/sk-curse.webp'); setIconOverride('herd', 'assets/img/town/sk-herd.webp'); setIconOverride('gust', 'assets/img/town/sk-gust.webp');   /* 2026-11-23 팔라딘 스킬 아이콘 (사용자 그림) */   /* 2026-11-23 전직 연출: 그래픽 설정 · 소환수 이미지 슬롯 불러오기 (assets/img/summon/, 없으면 도형) */ if (GFX_LOW) document.documentElement.classList.add('gfx-low');   // 낮음: 창·글자 그림자도 끔 (CSS .gfx-low)
 const SPR_K = Math.min(PHONE ? [1.5, 1.25, 1, 1][LOWMEM] : 2, { high: 9, mid: PHONE ? 1.25 : 1.5, low: 1 }[GFX.lv]);   // 건물·나무 그림 해상도
 let GK = Math.min(PHONE ? [1, .75, .6, .5][LOWMEM] : 1.6, { high: 9, mid: PHONE ? .75 : 1.25, low: PHONE ? .6 : 1 }[GFX.lv]), ground = null;
 // 그리는 다른 사람 수 제한: 많으면 나와 가까운 사람부터
@@ -3735,7 +3740,7 @@ document.addEventListener('click', e => { if (e.target.closest?.('#nbChip')) toa
 addEventListener('unhandledrejection', e => showErr(e.reason));
 function frame(now) {
   requestAnimationFrame(frame);
-  if (GFX.fps && now - last < 1000 / GFX.fps - 4) return;   // 2026-11-22 그래픽 '보통'·'낮음'은 1초에 60·30번만 그림
+  if (GFX.fps && now - last < 1000 / GFX.fps - 4) return;   // 2026-11-24 휴대폰은 '높음'도 60번까지 (90·120Hz 화면에서 배터리를 두 배로 쓰던 것) · 2026-11-22 그래픽 '보통'·'낮음'은 1초에 60·30번만 그림
   const dt = Math.min(.05, (now - last) / 1000); last = now; clock += dt;
   if (!$('#app').hidden && !S.away && !SV.on) { try { update(dt, now); render(now); drawStick(); } catch (e) { showErr(e); } }   // 화면 보호기 중에는 안 그림   // 오류가 나도 게임이 멈추지 않게
 }
@@ -3870,7 +3875,7 @@ function drawWater(now, vx0, vy0, vw, vh) {
 const SH_GONE = new Set();
 function drawShadows(now, vx0, vy0, vw, vh) {
   const gone = me.life?.fsh || [], t = now / 1000;
-  for (const s of fishShadows(srvNow())) {
+  for (const s of fishShadows(srvNow(), me.life?.fsr)) {
     if (SH_GONE.has(s.id) || gone.includes(s.id)) continue;
     const x = s.x * T, y = s.y * T; if (x < vx0 - T || x > vx0 + vw + T || y < vy0 - T || y > vy0 + vh + T) continue;
     const wig = Math.sin(t * 7 + s.id) * .25, L = s.sea ? 30 : 24;
@@ -5841,7 +5846,7 @@ function gdUpdate(dt) {
       if (!nb) { p.done = true; continue; } p.m = nb;
     }
     const tx = p.m.x, ty = p.m.y - 18 * p.m.d.s, dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy); p.t += dt; p.a = Math.atan2(dy, dx);
-    if (d <= p.sp * dt + 6) { p.done = true; applyHit(p.m, p.h, D, p.k); if (p.k === 'arrow' && !p.pierced) pierceShot(p, D); if (p.k === 'magic') magicSplash(p, D); if (p.boom) upBoom(p, D); if (p.k === 'arrow' && jobTint() === 'green') jfxWildHit(p.m.x, p.m.y - 18 * p.m.d.s); continue; }
+    if (d <= p.sp * dt + 6) { p.done = true; applyHit(p.m, p.h, D, p.k); if (p.upHit) vfxUp('arrowHit', { tx: p.m.x, ty: p.m.y - 18 * p.m.d.s }); if (p.k === 'arrow' && !p.pierced) pierceShot(p, D); if (p.k === 'magic') magicSplash(p, D); if (p.boom) upBoom(p, D); if (p.k === 'arrow' && jobTint() === 'green') jfxWildHit(p.m.x, p.m.y - 18 * p.m.d.s); continue; }
     p.x += dx / d * p.sp * dt; p.y += dy / d * p.sp * dt;
   }
   H.shots = H.shots.filter(p => !p.done);
@@ -7085,7 +7090,7 @@ function updateHunt(dt) {
       if (!nb) { p.done = true; fxBurst(p.x, p.y, FXC[p.k], 4, 60, 2); } else p.m = nb;
       continue;
     }
-    if (d <= p.sp * dt + 6) { p.done = true; applyHit(p.m, p.h, D, p.k); if (p.k === 'arrow' && !p.pierced) pierceShot(p, D); if (p.k === 'magic') magicSplash(p, D); if (p.boom) upBoom(p, D); if (p.k === 'arrow' && jobTint() === 'green') jfxWildHit(p.m.x, p.m.y - 18 * p.m.d.s); continue; }
+    if (d <= p.sp * dt + 6) { p.done = true; applyHit(p.m, p.h, D, p.k); if (p.upHit) vfxUp('arrowHit', { tx: p.m.x, ty: p.m.y - 18 * p.m.d.s }); if (p.k === 'arrow' && !p.pierced) pierceShot(p, D); if (p.k === 'magic') magicSplash(p, D); if (p.boom) upBoom(p, D); if (p.k === 'arrow' && jobTint() === 'green') jfxWildHit(p.m.x, p.m.y - 18 * p.m.d.s); continue; }
     p.x += dx / d * p.sp * dt; p.y += dy / d * p.sp * dt;
     if (p.k === 'magic' && Math.random() < .8) HT.parts.push({ x: p.x, y: p.y, vx: (Math.random() - .5) * 30, vy: (Math.random() - .5) * 30, life: .3, t: 0, c: Math.random() < .5 ? '#c9a2ff' : '#7fd0ff', s: 2.6, g: 0 });
   }
@@ -7406,9 +7411,9 @@ function upCast(s, p, tg, D, col) {
   if (p.spin) {
     const R = SK_UP_R.spin * T, hit = upAround(me.x, me.y, R).slice(0, p.spin);
     me.swing = .36; me.lunge = .1; sfx('crit'); sfx('warp'); fxShake(8); HT.freeze = Math.max(HT.freeze, .06);
-    HT.fx.push({ k: 'spin', x: me.x, y: me.y - 14, r: R, t: 0, life: .45, c: uc, dir: me.dir || 1 });
-    fxBurst(me.x, me.y - 8, '#e9e2d2', 16, 260, 3, 0);
-    for (const m of hit) { const h = skHit(m, D, p.m); applyHit(m, h, D, 'melee'); upStun(m, p.stun); }
+    HT.fx.push({ k: 'spin', x: me.x, y: me.y - 14, r: R, t: 0, life: .45, c: uc, dir: me.dir || 1 }); HT.q.push({ t: .1, f: () => HT?.fx.push({ k: 'spin', x: me.x, y: me.y - 14, r: R * .8, t: 0, life: .4, c: '#ffffff', dir: -(me.dir || 1) }) });   // 두 겹으로 휘돎
+    fxBurst(me.x, me.y - 8, '#e9e2d2', 30, 320, 3.4, 0); fxShake(12); vfxUp('spin', { x: me.x, y: me.y, r: R });
+    for (const m of hit) { const h = skHit(m, D, p.m); applyHit(m, h, D, 'melee'); upStun(m, p.stun); vfxUp('spinHit', { tx: m.x, ty: m.y - 18 * m.d.s }); }
     return;
   }
   if (p.spread) {
@@ -7419,18 +7424,18 @@ function upCast(s, p, tg, D, col) {
       let m = list[i % list.length]; if (m.dead) m = list.find(o => !o.dead) || upAround(me.x, me.y, 6 * T)[0]; if (!m) return;
       me.dir = m.x < me.x ? -1 : 1; me.swing = .14; sfx('arrow');
       const sx = me.x + (me.dir || 1) * 16, sy = me.y - 30 + (i - 1) * 9;   // 화살마다 다른 높이에서 출발 → 따로 날아감
-      HT.shots.push({ k: 'arrow', x: sx, y: sy, m, h: skHit(m, D, p.m), sp: 760, t: 0, a: 0 });
+      HT.shots.push({ k: 'arrow', x: sx, y: sy, m, h: skHit(m, D, p.m), sp: 760, t: 0, a: 0, upHit: 1 }); vfxUp('arrowShot', { x: sx, y: sy });
     } });
     return;
   }
   // 폭발하는 불덩이
   const m = tg && !tg.dead ? tg : upAround(me.x, me.y, 6 * T)[0]; if (!m) return;
   const sx = me.x + (me.dir || 1) * 16, sy = me.y - 30; me.dir = m.x < me.x ? -1 : 1; sfx('magic');
-  HT.shots.push({ k: 'magic', fire: 1, x: sx, y: sy, m, h: skHit(m, D, p.m), sp: 560, t: 0, a: 0, boom: { n: p.boom, m: p.m } });
+  HT.shots.push({ k: 'magic', fire: 1, x: sx, y: sy, m, h: skHit(m, D, p.m), sp: 560, t: 0, a: 0, boom: { n: p.boom, m: p.m } }); vfxUp('boomCast', { x: me.x, y: me.y, hx: sx, hy: sy });
 }
 function upBoom(sh, D) {   // 불덩이가 닿은 순간: 주 목표 자리에서 폭발
   const m = sh.m, x = m.x, y = m.y - 10, R = SK_UP_R.boom * T;
-  HT.fx.push({ k: 'boom', x, y, r: R, t: 0, life: .5 }); fxShake(10); sfx('boom');
+  HT.fx.push({ k: 'boom', x, y, r: R, t: 0, life: .5 }); fxShake(14); sfx('boom'); vfxUp('boom', { tx: x, ty: y, r: R });
   fxBurst(x, y, '#ff9f43', 34, 340, 4.6); fxBurst(x, y, '#ffd34d', 18, 220, 3);
   for (const o of upAround(m.x, m.y, R, [m]).slice(0, sh.boom.n)) applyHit(o, skHit(o, D, sh.boom.m), D, 'magic');
 }
@@ -7525,8 +7530,8 @@ function stormHit(m, dmg, D, vis, big, kind, col) {   // 가벼운 타격: 넉�
   if (m.hp <= 0) killMon(m, D);
 }
 function renderHbSk(D, el = $('#hbSk'), cd = HT.cd) {
-  const sig = D.skills.map(k => k.s.id + k.lv + (k.p.up || '')).join() || '-';
-  if (el.dataset.sig !== sig) { el.dataset.sig = sig; el.innerHTML = D.skills.length ? D.skills.map(k => `<span class="sk${k.p.up ? ' up' : ''}" data-id="${k.s.id}" title="${k.s.n} Lv.${k.lv}"${k.p.up ? ` style="--uc:${JOBS[k.p.up].c}"` : ''}>${k.s.i}<i></i></span>`).join('') : '<small>스킬 없음 · 가챠센터에서 뽑아요</small>'; iconize(el); }
+  const sig = D.skills.map(k => k.s.id + k.lv + (k.p.up || k.s.job || '')).join() || '-';
+  if (el.dataset.sig !== sig) { el.dataset.sig = sig; el.innerHTML = D.skills.length ? D.skills.map(k => { const uj = k.p.up || k.s.job; return `<span class="sk${uj ? ' up' : ''}" data-id="${k.s.id}" title="${k.s.n} Lv.${k.lv}"${uj ? ` style="--uc:${JOBS[uj].c}"` : ''}>${k.s.i}<i></i></span>`; }).join('')   /* 2026-11-24 전직 스킬 칸도 직업 색 바탕 */ : '<small>스킬 없음 · 가챠센터에서 뽑아요</small>'; iconize(el); }
   for (const k of D.skills) { const x = el.querySelector(`[data-id="${k.s.id}"]`); if (!x) continue; const r = Math.max(0, Math.min(1, (cd[k.s.id] || 0) / k.p.cd)); x.querySelector('i').style.height = `${r * 100}%`; x.classList.toggle('on', r === 0); }
 }
 // ───────── 몬스터 기믹 (2026-11-17, game-rules.js GIMMICK): 예고 → 큰 공격. 피하면(맞는 자리에 없으면) 안 맞음 ─────────
@@ -8431,12 +8436,13 @@ function drawFx() {
   for (const p of HT.shots) {
     ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a);
     if (p.k === 'magic') {
-      const r = 6 + Math.sin(p.t * 40) * 1.2, g = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 2.4);
+      const r = (p.boom ? 11 : 6) + Math.sin(p.t * 40) * 1.2, g = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 2.4);   /* 2026-11-24 폭발 불덩이는 더 크게 */
       g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.35, p.fire ? 'rgba(255,160,60,.95)' : 'rgba(190,150,255,.95)'); g.addColorStop(1, p.fire ? 'rgba(255,80,20,0)' : 'rgba(120,90,255,0)');
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r * 2.4, 0, 7); ctx.fill();
       ctx.fillStyle = 'rgba(170,130,255,.35)'; ctx.beginPath(); ctx.ellipse(-12, 0, 12, r * .8, 0, 0, 7); ctx.fill();
     } else {   // 화살: 몸통 + 촉 + 깃 + 잔상
       const GRN = jobTint() === 'green';   // 2026-11-23 와일드헌터: 초록 바람을 두른 화살
+      if (p.upHit) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const [w, a] of [[18, .14], [9, .28], [4, .6]]) { ctx.strokeStyle = GRN ? `rgba(170,240,120,${a})` : `rgba(190,235,255,${a})`; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-70, 0); ctx.lineTo(10, 0); ctx.stroke(); } ctx.restore(); }   // 2026-11-24 강화 연속 사격: 굵게 빛나는 꼬리
       if (GRN) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const [w, a] of [[10, .18], [5, .35]]) { ctx.strokeStyle = `rgba(152,214,90,${a})`; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-46, 0); ctx.lineTo(6, 0); ctx.stroke(); } ctx.restore(); }
       ctx.strokeStyle = GRN ? 'rgba(234,255,214,.7)' : 'rgba(255,255,255,.45)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-34, 0); ctx.lineTo(-14, 0); ctx.stroke();
       ctx.strokeStyle = '#1f2a3a'; ctx.lineWidth = 3.6; ctx.beginPath(); ctx.moveTo(-14, 0); ctx.lineTo(8, 0); ctx.stroke();
@@ -8772,7 +8778,7 @@ function spaceTarget() {
     const tx = Math.floor(me.x / T), ty = Math.floor(me.y / T); let wb = null;   // 물: 가까운 물 칸 (낚시)
     for (let y = ty - 2; y <= ty + 2; y++) for (let x = tx - 2; x <= tx + 2; x++) if (waterIn(x, y)) { const k = d((x + .5) * T, (y + .5) * T) - T / 2; if (!wb || k < wb[0]) wb = [k, (x + .5) * T, (y + .5) * T]; }
     if (wb) {
-      const gone = LIFE()?.fsh || [], sh = fishShadows(Date.now()).filter(s => s.a >= .3 && !gone.includes(s.id)).map(s => [Math.hypot(s.x * T - me.x, s.y * T - me.y), s]).filter(([k]) => k < 4.5 * T).sort((a, b) => a[0] - b[0])[0];
+      const gone = LIFE()?.fsh || [], sh = fishShadows(Date.now(), LIFE()?.fsr).filter(s => s.a >= .3 && !gone.includes(s.id)).map(s => [Math.hypot(s.x * T - me.x, s.y * T - me.y), s]).filter(([k]) => k < 4.5 * T).sort((a, b) => a[0] - b[0])[0];
       const [px, py] = sh ? [sh[1].x * T, sh[1].y * T] : [wb[1], wb[2]];
       add(wb[0], wb[1], wb[2], wb[1], wb[2], () => fishAtWater(px, py));
     }
@@ -10222,6 +10228,7 @@ function showPulls(j, box) {
     }
     if (x === 'done' || x === 'again') {
       const box = P.box;
+      const rn = againN();   // 2026-11-24 고친 것: 아래에서 결과(S.pull)와 가방을 비운 뒤에 세면 늘 100이었음 → 먼저 기억
       const ids = me.bag.filter(on).map(it => it.id), names = me.bag.filter(on).map(itemName);
       { const lost = [...me.bag.filter(it => !on(it)), ...me.bag.filter(on).map(it => me.equip[it.slot]).filter(Boolean)].filter(warnDis);   /* 2026-11-24 사용자: 지금 뽑을 수 있는 가장 높은 단계의 전설·신화만 한 번 확인 */
         if (lost.length && !(await ask(`전설 · 신화 등급 장비가 포함되어 있습니다.\n정말 교체하시겠습니까?\n\n분해되는 장비: ${lost.map(it => `${GRADES[it.g].n} ${itemName(it)}`).join(', ')}`, { title: '⚠️ 확인', ok: '교체하기', no: '취소', danger: true }))) return; }
@@ -10229,7 +10236,7 @@ function showPulls(j, box) {
       toast(ids.length ? `✅ ${ids.length}개 착용 · 분해 💠 ${fmtN(k.sh || 0)}` : `🔨 모두 분해 · 💠 ${fmtN(k.sh || 0)}`); logAct(`장비 고르기: ${names.join(', ') || '없음'} 착용 +${k.got}`);
       if (ids.length) emote(me, '🎉');
       S.pull = null; pullSave();
-      if (x === 'again' && box) { const j2 = await act('/api/gacha/pull', { box, n: againN() }); if (j2) return showPulls(j2, box); }   // 선택을 끝낸 뒤 같은 상자로 100번 다시
+      if (x === 'again' && box) { const j2 = await act('/api/gacha/pull', { box, n: rn }); if (j2) return showPulls(j2, box); }   // 선택을 끝낸 뒤 같은 상자로 100번 다시
       return openBuilding(gachaB());
     }
   }), !j);
@@ -10853,7 +10860,7 @@ function renderCls() {
     if (el) el.innerHTML = on
       ? `<span class="jc-emb" style="--jc:${J.c}"><img src="assets/img/town/emb-${j}.webp" alt="" draggable="false"></span><span class="jn-t"><small>현재 직업</small><b>${J.n}</b></span><span class="jn-s">${C.n} 전직</span>`
       : `<span class="jn-ic">${C.i}</span><span class="jn-t"><small>현재 직업</small><b>${C.n}</b></span><span class="jn-s">${J ? `${J.n}은 ${CLASSES[J.cls].n}일 때만` : '전직 전'}</span>`;
-    if (el) el.style.setProperty('--jc', on ? J.c : '#8a8f99');
+    if (el) { el.style.setProperty('--jc', on ? J.c : '#8a8f99'); el.className = 'jobnow' + (on ? ` jn-on jn-${j}` : ''); }   // 2026-11-24 사용자: 스킬 칸처럼 직업 색 바탕
     if (el) el.hidden = !JOB_OPEN;   // 2026-11-23 전직 숨김 중엔 현재 직업 칸도 안 보임
   }
   $('#clsBar').innerHTML = Object.entries(CLASSES).map(([k, c]) => { const it = me.equip[k]; return `<button type="button" data-cls="${k}" aria-pressed="${me.cls === k}"><span class="cn">${c.i}${c.n}</span><small>${STATS[c.st].n}${it ? ` · ${pwrTxt(it)}` : ''}</small></button>`; }).join('');
@@ -12328,7 +12335,7 @@ function auWater(sea) {   // 무작위 물가 자리 (지난 자리와 8칸 넘�
 }
 function auShadow(sea) {   // 같은 물(강/바다)에 보이는 아직 안 낚은 물고기 그림자 중 가장 가까운 것 (30칸 안)
   const gone = LIFE()?.fsh || []; let b = null, bd = 30 * T;
-  for (const sh of fishShadows(Date.now())) { if (sh.a < .3 || gone.includes(sh.id) || !!sh.sea !== sea) continue; const d = Math.hypot(sh.x * T - me.x, sh.y * T - me.y); if (d < bd) { bd = d; b = sh; } }
+  for (const sh of fishShadows(Date.now(), LIFE()?.fsr)) { if (sh.a < .3 || gone.includes(sh.id) || !!sh.sea !== sea) continue; const d = Math.hypot(sh.x * T - me.x, sh.y * T - me.y); if (d < bd) { bd = d; b = sh; } }
   return b;
 }
 function auFarm(now) {   // 텃밭 할 일이 있는 칸 번호 — 없으면 null (두둑을 누르면 모두 수확 / 모두 심기)
@@ -13610,7 +13617,8 @@ function netFlush(t) { if (!TRK.buf.length) return; netSend({ t: 'mv', p: TRK.bu
 function netRecv(p, list) {
   const now = performance.now();
   for (const s of list) { const o = now - s[0]; if (p.off == null || o < p.off) p.off = o; }   // 상대 시계 → 내 시계 (가장 빨리 온 것 기준)
-  if (!p.buf?.length) { p.buf = []; p.path = []; p.then = null; p.net = null; const f = list[0]; if (f && Math.hypot(p.x - f[1], p.y - f[2]) > 8 * T) { p.x = f[1]; p.y = f[2]; } }
+  if (!p.buf?.length) { p.buf = []; p.path = []; p.then = null; p.net = null; const f = list[0], d = f ? Math.hypot(p.x - f[1], p.y - f[2]) : 0;
+    if (d > 20 * T) { wolfPoof(p.x, p.y); p.x = f[1]; p.y = f[2]; wolfPoof(p.x, p.y); } else if (d > 6) p.glide = true; }   // 2026-11-24 순간이동처럼 보인다는 제보: 멀면 빠르게 미끄러져 따라감 (20칸 넘을 때만 연기와 함께 옮김)
   for (const s of list) { const lt = s[0] + p.off, b = p.buf, z = b[b.length - 1]; if (!z || lt > z[0]) b.push([lt, s[1], s[2], s[3], s[4]]); }
   if (p.buf.length > 60) p.buf.splice(0, p.buf.length - 60);
 }
@@ -13618,7 +13626,8 @@ function netRecv(p, list) {
 // 2026-11-24 사용자: 자동 생활 중 창을 내리거나 다른 앱으로 가면(화면 보호기 없이) 브라우저가 게임을 멈춰서 다른 사람에게는 멈춰 보였음 → 화면이 숨으면 보호기와 똑같이 'sv' 신호 (마을에서만, 보이면 끔)
 document.addEventListener('visibilitychange', () => { try { if (!token || $('#app').hidden) return; if (document.visibilityState === 'hidden') { if (!HT && !RD) netSend({ t: 'sv', on: 1 }); } else if (!SV.on) netSend({ t: 'sv', on: 0 }); } catch {} });
 function svFakeSet(p, on) {
-  p.sv = on; p.path = []; p.tool = null; p.toolT = 0; p.svW = .5 + Math.random();
+  p.sv = on; p.path = []; p.tool = null; p.toolT = 0; p.svW = 5 + Math.random() * 2;   // 2026-11-24 순간이동 제보: 잠깐 앱을 바꾸는 정도(5초 안)는 그 자리에 서 있음
+  if (on) { p.svA = { x: p.x, y: p.y }; }   // 숨기 전 자리 (둘레만 걸어 다님 → 돌아와도 거의 그 자리)
   if (on) p.buf = [];   // 깨어나면 실제 움직임 기록이 다시 와서 그 자리로 (netPlay)
 }
 // 2026-11-24 사용자: 헛손질(도끼·곡괭이질)은 빼고 맵 전체를 돌아다니기만. 마을이면 지도 아무 데나, 치복동·집 안이면 지금 자리 둘레
@@ -13627,9 +13636,9 @@ function svFake(p, dt) {
   p.moving = false; p.tool = null;
   if ((p.svW -= dt) > 0) return;
   p.svW = 1 + Math.random() * 3;   // 도착하면 1~4초 쉬고 다음 곳으로
-  const town = !p.room;
+  const A = p.svA || p;   // 2026-11-24 지도 전체 → 숨기 전 자리 둘레 3칸 (돌아왔을 때 멀리서 순간이동하지 않게)
   for (let i = 0; i < 8; i++) {
-    const x = town ? (2 + Math.random() * (MW - 4)) * T : p.x + (Math.random() - .5) * 10 * T, y = town ? (2 + Math.random() * (MH - 4)) * T : p.y + (Math.random() - .5) * 8 * T;
+    const x = A.x + (Math.random() - .5) * 6 * T, y = A.y + (Math.random() - .5) * 5 * T;
     if (walkTo(p, x, y)) return;
   }
 }
@@ -13640,7 +13649,9 @@ function netPlay(p, dt) {
   let x, y, z, f;
   if (b.length > 1 && rt < b[1][0]) { const a = b[0], c = b[1], k = (rt - a[0]) / (c[0] - a[0]); x = a[1] + (c[1] - a[1]) * k; y = a[2] + (c[2] - a[2]) * k; z = a[3] + (c[3] - a[3]) * k; f = a[4] || c[4]; }
   else { const c = b[b.length - 1]; [, x, y, z, f] = c; if (b.length > 1) b.splice(0, b.length - 1); }
-  const ox = p.x, oy = p.y; p.x = x; p.y = y; p.jz = Math.max(0, z); p.jfly = !!f; p.rz = f > 1 ? f - 2 : 0;
+  const ox = p.x, oy = p.y;
+  if (p.glide) { const d = Math.hypot(x - ox, y - oy); if (d < 6) p.glide = false; else { const st = Math.min(d, Math.max(320, d * 4) * dt); x = ox + (x - ox) / d * st; y = oy + (y - oy) / d * st; } }   // 따라잡는 중: 기록 자리까지 빠르게 걸어감
+  p.x = x; p.y = y; p.jz = Math.max(0, z); p.jfly = !!f; p.rz = f > 1 ? f - 2 : 0;
   p.moving = Math.hypot(x - ox, y - oy) > 20 * dt; if (Math.abs(x - ox) > .15) p.dir = x < ox ? -1 : 1;
 }
 // 받은 자리에서 받은 속도로 지금쯤 있을 곳(예측)을 계산하고, 그쪽으로 부드럽게 다가감

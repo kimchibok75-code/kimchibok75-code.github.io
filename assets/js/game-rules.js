@@ -451,8 +451,8 @@ export const SHARD_SHOP = [
 // ───────── 가챠센터 (뽑기) ─────────
 // 많이 뽑을수록 뽑기 레벨이 올라 높은 단계가 나옴. 상자마다 레벨 따로
 export const GACHA = { w: { n: '무기 뽑기', i: '⚔️', slots: WEAPON_SLOTS }, a: { n: '방어구 뽑기', i: '🛡️', slots: ARMOR_SLOTS } };
-export const GACHA_NEED = [10, 30, 60, 100, 160, 240, 330, 440, 560, 700, 860, 1040, 1240, 1460];   // 2026-11-22 뽑기 레벨 15까지        // 다음 뽑기 레벨까지 필요한 횟수 (Lv.1→2, 2→3 …)
-export const GACHA_COST = [150, 300, 500, 800, 1300, 2000, 2900, 4000, 5400, 7200, 9400, 12000, 15000, 18500, 22500];   // 레벨별 1회 가격
+export const GACHA_NEED = [10, 30, 60, 100, 160, 240, 330, 440, 560, 700, 860, 1040, 1240, 1460, 3000, 5000];   // 2026-11-24 Lv.17까지 (사용자: 15→16 3,000번 · 16→17 5,000번)   // 2026-11-22 뽑기 레벨 15까지        // 다음 뽑기 레벨까지 필요한 횟수 (Lv.1→2, 2→3 …)
+export const GACHA_COST = [150, 300, 500, 800, 1300, 2000, 2900, 4000, 5400, 7200, 9400, 12000, 15000, 18500, 22500, 27000, 32000];   // 레벨별 1회 가격
 export const GACHA_TEN = .9;   // 10회 뽑기는 10% 할인
 // 2026-11-21 100회 뽑기: 뽑는 동안 뽑기 레벨이 올라 값이 바뀌므로 한 번씩 값을 더한 뒤 10% 할인 (10회는 예전처럼 시작 레벨 값 × 10)
 export const PULL_NS = [1, 10, 100, 1000];   // 2026-11-24 사용자: 1000회 뽑기 추가 (값 = 100회처럼 한 번씩 그때 레벨 값을 더해 10% 할인)
@@ -471,6 +471,8 @@ export const GACHA_ODDS = [
   [0, 0, 0, 13, 42, 32, 10.5, 2.2, .3],
   [0, 0, 0, 8, 38, 36, 14, 3.3, .7],
   [0, 0, 0, 5, 33, 39, 18, 4, 1],
+  [0, 0, 0, 3, 28, 40, 21.5, 6, 1.5],   // Lv.16 (2026-11-24 사용자: 17레벨까지)
+  [0, 0, 0, 1, 23, 40, 25, 8, 3],   // Lv.17 (사용자: 9단계 3%)
 ];
 // 상자별 확률 줄 (예전엔 방어구가 6단계까지라 따로 계산했음)
 export const gachaOddsOf = (box, lv) => GACHA_ODDS[lv - 1];   // 2026-11-22 방어구도 9단계라 무기와 같은 줄
@@ -1386,7 +1388,7 @@ export function skPow(s, lv) {
 }
 export function skText(s, lv) {
   const p = skPow(s, lv), pc = x => Math.round(x * 100) + '%';
-  const eff = s.k === 'hit' && p.spin ? `둘레 최대 ${p.spin}마리에게 각각 피해 ${pc(p.m)} · ${p.stun}초 기절` : s.k === 'hit' && p.spread ? `화살 ${p.n}발 × 피해 ${pc(p.m)} (서로 다른 ${p.spread}마리 먼저)` : s.k === 'hit' && p.boom ? `피해 ${pc(p.m)} + 둘레 최대 ${p.boom}마리 폭발 ${pc(p.m)}` : s.k === 'hit' ? `피해 ${pc(p.m)}${p.n > 1 ? ` × ${p.n}번` : ''}${p.stun ? ` · ${p.stun}초 멈춤` : ''}${p.dot ? ` · 독 ${pc(p.dot)}` : ''}`
+  const eff = s.k === 'hit' && p.spin ? `둘레 ${p.spin}마리 · 각 ${pc(p.m)} · 기절 ${p.stun}초` : s.k === 'hit' && p.spread ? `${p.n}발 · 각 ${pc(p.m)} · 서로 다른 적 먼저` : s.k === 'hit' && p.boom ? `${pc(p.m)} + 둘레 ${p.boom}마리 폭발 ${pc(p.m)}` : s.k === 'hit' ? `피해 ${pc(p.m)}${p.n > 1 ? ` × ${p.n}번` : ''}${p.stun ? ` · ${p.stun}초 멈춤` : ''}${p.dot ? ` · 독 ${pc(p.dot)}` : ''}`
     : s.k === 'summon' ? `${p.dur}초 · ${p.fr}초마다 피해 ${pc(p.m)}`
     : s.k === 'heal' ? `체력 ${Math.round(p.v)}% 회복` : s.k === 'shield' ? `공격 ${p.sh}번 ${s.id === 'b_roll' ? '피하기' : '막기'}${s.id === 'm_shield' ? ` · ${MSHIELD.sec}초 동안 필살기 확률 +${MSHIELD.add}%p (최대 ${MSHIELD.cap}%)` : ''}` : `${p.dur}초 동안 ${p.atk ? `공격력 +${Math.round(p.atk)}%` : `치명타 +${Math.round(p.crit)}%p · 상한 100% · 넘는 1%p당 치명 피해 +${CRIT_OVER.k}%`}`;
   return `${eff} · 쿨타임 ${(s.k === 'summon' ? p.cd - p.dur : p.cd).toFixed(1)}초${p.sv ? ' · ' + SV_TXT[p.sv] : ''}`;   // 요정: 요정이 사라진 뒤부터 센 쿨타임
@@ -1403,7 +1405,7 @@ export function mySkills(c, cls = c.cls) {
 // 2026-11-23 사용자: 먼저 다른 업데이트를 올리려고 전직은 잠시 숨김 → JOB_OPEN = false 동안 전직 스킬·전직·해금 모두 꺼짐 (전직관은 '준비 중' 창). 열 때 true로
 // 2026-11-23 스킨 프리셋 (사용자): 겉모습(얼굴·옷·헤어·헤어 색·모자·눈·의상·무기 스킨·세트 이펙트)을 5칸에 저장해 두고 한 번에 바꿈. 처음엔 모두 잠김, 차례로 골드로 열기
 export const SKIN_PRESET = { max: 3, cost: [1e6, 1e7, 5e7], keys: ['face', 'body', 'eyes', 'hat', 'hair', 'hairC', 'hatHair', 'suit', 'wsk', 'aura'] };
-export const SK_UP_ON = false;   // 2026-11-24 사용자: Lv.120 첫 스킬 강화는 숨김 (다음 업데이트에서 빼고 나중에 다시 맞춤). false면 전직 스킬 목록 · 해금 · 강화 모두 없음, true로 되돌리면 다시 켜짐
+export const SK_UP_ON = true;   // 2026-11-24 사용자: Lv.120 첫 스킬 강화는 숨김 (다음 업데이트에서 빼고 나중에 다시 맞춤). false면 전직 스킬 목록 · 해금 · 강화 모두 없음, true로 되돌리면 다시 켜짐
 export const JOB_OPEN = true;   // 2026-11-23 #42에서 진짜 서버에도 공개 (끄면 전직 스킬·전직·해금·전직의 숲 입구 모두 숨김)
 export const JOB_REQ = { lv: 100, kills: 20000, cost: 200000 };
 export const jobCost = lv => Math.floor(lv) * JOB_REQ.cost;   // 레벨에 정비례 (제곱·반올림·가산 없음)
@@ -1455,41 +1457,42 @@ export const jobSkDef = (job, i) => ({ ...JOB_SK[i], ...(JOB_SK[i].k === 'up' &&
 //   sv = 붙은 몬스터가 SK_UP_R.near마리 이상이면 저절로 나오는 생존 효과 (화면 전투만, 공격 쿨타임과 따로 svCd초)
 //     guard: svSec초 동안 받는 피해 −svRed% · dash: 빈 곳으로 대시 (그동안 무적) · blink: 빈 곳으로 순간이동 + svImm초 무적
 export const SK_UP = {
-  sword: { id: 's_bash', n: '회전 베기', i: '🌀', d: '제자리에서 크게 한 바퀴 베어 둘레 몬스터를 기절시킴', cd: 5 / .82, m: 3 / 1.9, x: 1, stun: .5, dash: 0, spin: 5, sv: 'guard', svCd: 12, svSec: 3, svRed: 30 },
-  bow: { id: 'b_multi', n: '연속 사격', i: '🏹', d: '서로 다른 몬스터 3마리에게 화살을 연달아 쏨', cd: 3.5 / .82, m: 3 / 1.9, x: 3, spread: 3, sv: 'dash', svCd: 8 },
-  staff: { id: 'm_fire', n: '폭발하는 불덩이', i: '💥', d: '맞은 자리에서 불덩이가 터져 둘레 몬스터까지 태움', cd: 6 / .82, m: 4 / 1.9, x: 1, boom: 4, sv: 'blink', svCd: 10, svImm: .5 },
+  sword: { id: 's_bash', n: '회전 베기', i: '🔱',   /* 2026-11-24 아이콘 = 사용자 그림 sk-upsword (game-icons 'upsword') */ d: '둘레를 한 바퀴 베고 기절', cd: 2.5 / .82, m: 3.2 / 1.9, x: 1, stun: .5, dash: 0, spin: 8,   /* 2026-11-24 2차: 쿨타임·피해를 올려도 +7%뿐 → 한 번에 베는 수 5 → 8마리 · 범위 2.4 → 3칸 */   /* 2026-11-24 Lv.120 시험: 5초 · 300%면 돌진 베기보다 약해짐 → 2.5초 · 320% (셋 다 +12% 목표) */ sv: 'guard', svCd: 12, svSec: 3, svRed: 30 },
+  bow: { id: 'b_multi', n: '연속 사격', i: '🎇', d: '여러 적에게 연사', cd: 3.5 / .82, m: 3 / 1.9, x: 3, spread: 3, sv: 'dash', svCd: 8 },
+  staff: { id: 'm_fire', n: '폭발하는 불덩이', i: '🎆', d: '맞은 자리에서 폭발', cd: 4.5 / .82, m: 4.6 / 1.9, x: 1, boom: 6,   /* 2026-11-24 2차: 피해 460%로 올려도 처치 그대로(이미 한 방에 죽음) → 쿨타임 6 → 4.5초 · 폭발 4 → 6마리 */   /* 2026-11-24 400% → 460% */ sv: 'blink', svCd: 10, svImm: .5 },
 };
 // 칸 단위: spin 회전 베기 반지름 · boom 폭발 반지름 (그림 크기도 같음) · near 생존 효과가 나오는 붙은 몬스터 수 · dist 대시·순간이동 거리 (근접 사거리 약 1.5칸 × 3)
-export const SK_UP_R = { spin: 2.4, boom: 1.9, near: 3, dist: 4.5 };
-export const SV_TXT = { guard: '🛡️ 몬스터 3마리 이상 붙으면 3초 동안 받는 피해 −30% (12초마다)', dash: '💨 몬스터 3마리 이상 붙으면 빈 곳으로 대시, 대시 중 무적 (8초마다)', blink: '✨ 몬스터 3마리 이상 붙으면 빈 곳으로 순간이동 + 0.5초 무적 (10초마다)' };
+export const SK_UP_R = { spin: 3, boom: 2.2, near: 3, dist: 4.5 };   // 2026-11-24 2차: 회전 베기 2.4 → 3칸 · 폭발 1.9 → 2.2칸
+export const SV_TXT = { guard: '🛡️ 3마리 이상 붙으면 3초간 받는 피해 −30% (12초)', dash: '💨 3마리 이상 붙으면 대시 · 무적 (8초)', blink: '✨ 3마리 이상 붙으면 순간이동 · 0.5초 무적 (10초)' };   // 2026-11-24 축약
 export const skUpJob = (c, cls = c?.cls) => { const j = jobOf(c); return SK_UP_ON && JOB_OPEN && j && JOBS[j].cls === cls && jobSkHas(c, j, 2) && c.lv >= JOB_SK[2].lv ? j : ''; };
 export const skUpDef = (s, job) => ({ ...s, ...SK_UP[s.cls], id: s.id, cls: s.cls, r: s.r, up: job });
 export const jobSoon = job => !!JOBS[job]?.soon;
 // 2026-11-23 사용자: 스킬 설명은 효과만이 아니라 스킬답게 → 직업마다 3개씩 (기존 스킬 d처럼 '~함' 말투). 수치는 jobSkEff 한 줄로 따로
 export const JOB_SKD = {
-  berserker: ['무기를 땅에 내리찍고 포효해 주변 몬스터를 모두 나에게 끌어들임', '피처럼 붉은 검기를 다섯 번 휘둘러 사냥터 전체를 베어 넘김', '돌진 베기를 버리고 제자리에서 크게 휘도는 회전 베기를 익힙니다.'],
-  paladin: ['거대한 빛의 검으로 성역을 전개합니다.', '모든 몬스터에게 빛의 심판을 내립니다.', '돌진 베기를 버리고 제자리에서 크게 휘도는 회전 베기를 익힙니다.'],
-  ranger: ['하늘로 신호 화살을 쏘아 올려 몬스터들을 내 쪽으로 불러들임', '하늘을 뒤덮는 화살 스무 발을 쏟아부어 사냥터를 휩씀', '한 몬스터만 노리던 연속 사격이 여러 몬스터를 동시에 꿰뚫습니다.'],
-  wildhunter: ['늑대 무리를 풀어 사냥터 가장자리의 몬스터들을 가운데로 몰아옵니다.', '늑대들이 돌풍처럼 몬스터 사이를 휘젓고 다니며 물어뜯습니다.', '한 몬스터만 노리던 연속 사격이 여러 몬스터를 동시에 꿰뚫습니다.'],
-  summoner: ['네 원소의 결정을 불러 몬스터들을 나에게 끌어들임', '화염·얼음·번개·대지가 차례로, 마지막엔 한꺼번에 사냥터를 덮침', '불덩이가 부딪힌 자리에서 크게 터져 둘레까지 불태웁니다.'],
-  warlock: ['어두운 차원을 열어 죽음의 손아귀를 불러 냅니다.', '모든 몬스터에게 죽음의 저주를 겁니다.', '불덩이가 부딪힌 자리에서 크게 터져 둘레까지 불태웁니다.'],
+  berserker: ['무기를 땅에 내리찍고 포효해 주변 몬스터를 모두 나에게 끌어들임', '피처럼 붉은 검기를 다섯 번 휘둘러 사냥터 전체를 베어 넘김', '돌진 베기가 더 강한 회전 베기로 바뀝니다.'],
+  paladin: ['거대한 빛의 검으로 성역을 전개합니다.', '모든 몬스터에게 빛의 심판을 내립니다.', '돌진 베기가 더 강한 회전 베기로 바뀝니다.'],
+  ranger: ['하늘로 신호 화살을 쏘아 올려 몬스터들을 내 쪽으로 불러들임', '하늘을 뒤덮는 화살 스무 발을 쏟아부어 사냥터를 휩씀', '연속 사격이 여러 적을 노리고 더 강해집니다.'],
+  wildhunter: ['늑대 무리를 풀어 사냥터 가장자리의 몬스터들을 가운데로 몰아옵니다.', '늑대들이 돌풍처럼 몬스터 사이를 휘젓고 다니며 물어뜯습니다.', '연속 사격이 여러 적을 노리고 더 강해집니다.'],
+  summoner: ['네 원소의 결정을 불러 몬스터들을 나에게 끌어들임', '화염·얼음·번개·대지가 차례로, 마지막엔 한꺼번에 사냥터를 덮침', '불덩이가 더 강한 폭발하는 불덩이로 바뀝니다.'],
+  warlock: ['어두운 차원을 열어 죽음의 손아귀를 불러 냅니다.', '모든 몬스터에게 죽음의 저주를 겁니다.', '불덩이가 더 강한 폭발하는 불덩이로 바뀝니다.'],
 };
 // 수치 한 줄 (기존 skText처럼). job이 없으면 타수 없이. 직업이 따로 정한 글(sko의 e)이 있으면 그것
 export function jobSkEff(i, job) {
   const s = jobSkDef(job, i), h = s.hits || JOBS[job]?.hits;
   if (s.e) return s.e;
-  if (s.k === 'up') { const cls = JOBS[job]?.cls; return cls ? `「${SKILLS.find(x => x.id === SK_UP[cls].id).n}」 강화 → ${SK_UP[cls].n}: ${SK_UP[cls].d} (그 스킬을 가지고 있어야 해요)` : '기본 직업 첫 스킬 강화'; }
+  if (s.k === 'up') { const cls = JOBS[job]?.cls; if (!cls) return '첫 스킬 강화'; const b = SKILLS.find(x => x.id === SK_UP[cls].id).n, u = SK_UP[cls].n; return `${b === u ? `「${u}」 강화` : `「${b}」 → 「${u}」 강화`} · ${SV_TXT[SK_UP[cls].sv]}`; }
   return [`${s.dur}초 동안 사냥터 일반 몬스터를 모두 끌어옴`, `${s.dur}초 동안 사냥터 모든 몬스터에게 피해 ${(s.m * 100).toLocaleString()}%${h ? ` (${h}번 나눠서)` : ''}`][i] + (s.wait ? ` · 끝나고 ${s.wait}초 뒤 다시` : ` · 쿨타임 ${s.cd}초`);
 }
 // ── 전직 스킬 해금 (2026-11-23 사용자: 스킬마다 따로 버튼 · 조건) ──
 // Lv.100 스킬: 그 직업 계열(클래스) 스킬 6개 모두 최고 레벨 / Lv.110: 전직한 뒤 그 직업으로 잡은 몬스터 20,000 / Lv.120: 50,000 (레벨도 그 이상)
 // 전직 뒤 직업별 처치 = life.cnt.kj_<직업> (hunt.js reward가 그 직업이 켜져 있을 때만 셈)
-export const JOB_SK_KILLS = [0, 20000, 50000];
+export const JOB_SK_KILLS = [0, 10000, 30000];   // 2026-11-24 사용자: Lv.110 2만 → 1만 · Lv.120 5만 → 3만 (경험치 효과를 많이 받으면 레벨이 처치보다 훨씬 빨라서)
 export const jobJobKills = (c, job) => c?.life?.cnt?.['kj_' + job] || 0;
 export function jobSkReq(c, job, i) {
   const s = JOB_SK[i], J = JOBS[job], out = [{ t: `캐릭터 Lv.${s.lv}`, v: c.lv, need: s.lv }];
   if (i === 0) out.push({ t: `${J.n}(으)로 전직하면 바로 배움`, v: jobOf(c) === job ? 1 : 0, need: 1 });   // 2026-11-23 사용자: Lv.100 스킬은 전직하면 해금된 채로 (예전 조건: 계열 스킬 6개 MAX) }
   else out.push({ t: `${J.n}(으)로 잡은 몬스터`, v: jobJobKills(c, job), need: JOB_SK_KILLS[i] });
+  if (s.k === 'up' && J) { const b = SKILLS.find(x => x.id === SK_UP[J.cls].id), n = c?.life?.sk?.[b.id] || 0; out.push({ t: `「${b.n}」 스킬 Lv.MAX`, v: n ? Math.min(SK_MAX, skLv(n)) : 0, need: SK_MAX }); }   // 2026-11-24 사용자: Lv.120 강화는 강화될 스킬이 최고 레벨이어야
   return out.map(r => ({ ...r, ok: r.v >= r.need }));
 }
 // 해금 기록: life.jc.sk[직업] = 비트 (1 = Lv.100, 2 = Lv.110, 4 = Lv.120). 직업마다 영구 저장

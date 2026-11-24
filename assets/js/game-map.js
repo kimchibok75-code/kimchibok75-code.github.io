@@ -361,8 +361,17 @@ function shSpots() {   // 사방이 물이고, 3칸 안에 걸어갈 수 있는 
 }
 const shRand = (k, j, s) => { const h = Math.sin(k * 127.1 + j * 311.7 + s * 74.7) * 43758.5453; return h - Math.floor(h); };
 // 지금 보이는 그림자들: { id, x, y (칸 단위, 소수), a (0~1 나타남/사라짐), sea }
-export function fishShadows(now) {
+// 2026-11-24 사용자: 그림자를 낚으면 다른 곳에 하나가 새로 생겨 전체 수가 그대로 → reps = 그 사람이 낚을 때 생긴 그림자 [[낚은 시각 ms, 낚은 그림자 번호], …] (life.fsr)
+//   새 그림자 번호 = 낚은 시각(ms, 원래 그림자 번호와 겹치지 않음) · 1.5초 뒤 나타나 FSHADOW.life 동안 · 자리는 그 두 수로 정함 (화면 · 서버 같은 계산)
+export function fishShadows(now, reps) {
   const S = FSHADOW, sp = shSpots(), out = []; if (!sp.length) return out;
+  for (const r of Array.isArray(reps) ? reps : []) {
+    if (!Array.isArray(r) || !Number.isFinite(r[0])) continue;
+    const at = r[0], sd = (r[1] || 0) % 100000, born = at + 1500, age = now - born; if (age < 0 || age > S.life) continue;
+    const [ax, ay] = sp[Math.floor(shRand(sd, at % 100000, 5) * sp.length)], ph = shRand(sd, at % 1000, 6) * 6.28, t = age / 1000, w = .35 + shRand(sd, at % 777, 7) * .25;
+    const x = ax + .5 + Math.cos(t * w + ph) * S.swim, y = ay + .5 + Math.sin(t * w * 1.4 + ph) * S.swim * .6;
+    out.push({ id: at, x, y, a: Math.min(1, age / 4000, (S.life - age) / 4000), dir: -Math.sin(t * w + ph) >= 0 ? 1 : -1, sea: seaAt(ax, ay) });
+  }
   const k1 = Math.floor(now / S.slot), back = Math.ceil(S.life / S.slot);
   for (let k = k1 - back; k <= k1; k++) for (let j = 0; j < S.n; j++) {
     const born = k * S.slot + shRand(k, j, 1) * S.slot * .5, age = now - born; if (age < 0 || age > S.life) continue;
@@ -374,9 +383,9 @@ export function fishShadows(now) {
   return out;
 }
 // 찌 자리(픽셀)에서 가까운 그림자 (없으면 null). gone = 이미 낚은 번호들
-export function shadowAt(now, px, py, gone = []) {
+export function shadowAt(now, px, py, gone = [], reps) {
   let best = null, bd = FSHADOW.range;
-  for (const s of fishShadows(now)) { if (s.a < .3 || gone.includes(s.id)) continue; const d = Math.hypot(px / T - s.x, py / T - s.y); if (d < bd) { bd = d; best = s; } }
+  for (const s of fishShadows(now, reps)) { if (s.a < .3 || gone.includes(s.id)) continue; const d = Math.hypot(px / T - s.x, py / T - s.y); if (d < bd) { bd = d; best = s; } }
   return best;
 }
 // 17) 2026-11-20: 농사 랭킹판 (텃밭 창고 오른쪽 옆). 맨 마지막에 놓아서 나무·돌 번호 그대로

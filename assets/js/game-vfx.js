@@ -127,6 +127,49 @@ export function vfxCast(id, o) {
 }
 
 // ───── 맞는 순간 ─────
+// ───── 2026-11-24 ⭐ 전직 Lv.120 강화 스킬 전용 이펙트 (예전 스킬보다 약 3배 화려하게) ─────
+// vfxUp('spin', {x, y, r}) 회전 베기 · ('spinHit', {tx, ty}) 회전 베기에 맞은 몬스터 · ('arrowShot', {x, y}) 강화 화살 쏠 때 · ('arrowHit', {tx, ty}) 맞을 때
+// ('boomCast', {x, y, hx, hy}) 폭발 불덩이 던질 때 · ('boom', {tx, ty, r}) 폭발 (r = 실제 피해 범위와 같은 크기)
+export function vfxUp(k, o) {
+  if (!FXON) return;
+  const ang = n => Array.from({ length: n }, (_, i) => i / n * 6.283);
+  if (k === 'spin') {
+    const { x, y, r } = o, cy = y - 16;
+    shape({ k: 'spin', x, y: cy, r: r * .92, c: '#ffe7a0', n: 5, life: .7, sp: 22 }); later(.1, () => shape({ k: 'spin', x, y: cy, r: r * .7, c: '#ffffff', n: 3, life: .55, sp: -26 }));
+    flash(x, cy, '#fff3c4', r * .9, .3); ring(x, y - 4, '#fff3c4', 20, r * 1.15, .6, 12); later(.08, () => ring(x, y - 4, '#ffd35a', 10, r * 1.3, .6, 8)); later(.18, () => ring(x, y - 4, '#ffffff', 10, r * 1.45, .5, 4));
+    crack(x, y + 10, r * .8, '#ffcf8a', 10, 1);
+    for (const a of ang(8)) slash(x + Math.cos(a) * r * .62, cy + Math.sin(a) * r * .36, 36, a + 1.57, '#fff3c4', .32, 1.6, 1);
+    for (let n = 0; n < 48; n++) { const a = Math.random() * 6.283, rr = r * (.5 + Math.random() * .6); part({ x: x + Math.cos(a) * rr, y: cy + Math.sin(a) * rr * .55, vx: -Math.sin(a) * 420, vy: Math.cos(a) * 220, c: n % 3 ? '#fff8dc' : '#ffd35a', s: rnd(3, 7), life: rnd(.3, .6), drag: 3.5 }); }
+    for (let n = 0; n < 16; n++) part({ x: x + rnd(-r * .6, r * .6), y: y + 6, vx: rnd(-200, 200), vy: rnd(-320, -120), g: 800, c: '#c9a06a', s: rnd(3, 6), life: rnd(.4, .7), drag: .5 });
+    return;
+  }
+  if (k === 'spinHit') {
+    const { tx, ty } = o; slash(tx, ty, 34, rnd(0, 6.28), '#fff3c4', .26, 1.5, 1); slash(tx, ty, 30, rnd(0, 6.28), '#ffd35a', .26, 1.4, -1);
+    flash(tx, ty, '#fff3c4', 46, .2); burst(tx, ty, '#ffe8a0', 14, 280); ring(tx, ty, '#ffffff', 6, 40, .25, 4, 1); return;
+  }
+  if (k === 'arrowShot') {
+    const { x, y } = o; flash(x, y, '#dff4ff', 34, .18); ring(x, y, '#bfe8ff', 4, 30, .25, 4, 1); burst(x, y, '#bfe8ff', 10, 200); return;
+  }
+  if (k === 'arrowHit') {
+    const { tx, ty } = o; flash(tx, ty, '#dff4ff', 56, .22); ring(tx, ty, '#bfe8ff', 6, 52, .3, 6, 1); later(.06, () => ring(tx, ty, '#ffffff', 4, 34, .22, 3, 1));
+    burst(tx, ty, '#bfe8ff', 22, 320); burst(tx, ty, '#ffffff', 8, 180);
+    for (const a of ang(4)) streak(tx, ty, tx + Math.cos(a + .4) * 40, ty + Math.sin(a + .4) * 40, '#dff4ff', 5, .2, .2); return;
+  }
+  if (k === 'boomCast') {
+    const { x, y, hx, hy } = o; circle(x, y + 2, 46, '#ff9a3a', .7, .45); flash(hx, hy, '#ffb35a', 40, .2); burst(hx, hy, '#ffd34d', 12, 180); return;
+  }
+  if (k === 'boom') {
+    const { tx, ty, r } = o;
+    flash(tx, ty, '#ff9a3a', r * 1.3, .45); flash(tx, ty, '#ffffff', r * .55, .18);
+    ring(tx, ty + 10, '#ffcf8a', 10, r, .55, 14); later(.07, () => ring(tx, ty + 10, '#ff7a3a', 10, r * .85, .5, 9)); later(.15, () => ring(tx, ty + 10, '#ffe08a', 6, r * 1.1, .45, 4));
+    crack(tx, ty + 14, r * .75, '#ff8a3a', 9, 1.1); pillar(tx, ty + 10, 46, 170, '#ff8a3a', .5);
+    burst(tx, ty, '#ff8a3a', 46, 460, { g: -40 }); burst(tx, ty, '#ffe08a', 24, 300);
+    for (let n = 0; n < 18; n++) part({ x: tx + rnd(-20, 20), y: ty, vx: rnd(-300, 300), vy: rnd(-480, -180), g: 900, c: '#a07850', s: rnd(4, 8), life: rnd(.5, .9), drag: .3 });
+    for (let n = 0; n < 14; n++) part({ x: tx + rnd(-r * .5, r * .5), y: ty + rnd(-10, 10), vx: rnd(-40, 40), vy: rnd(-140, -60), c: '#ff6a2a', s: rnd(12, 20), life: rnd(.45, .7), drag: 1, grow: 1 });
+    for (let n = 0; n < 18; n++) later(rnd(.1, .7), () => part({ x: tx + rnd(-r * .6, r * .6), y: ty + rnd(-10, 20), vx: rnd(-20, 20), vy: rnd(-80, -30), c: '#ffb35a', s: rnd(3, 5), life: rnd(.6, 1), drag: .2 }));
+    return;
+  }
+}
 export function vfxHit(id, o) {
   if (!FXON) return;
   const { x, y, tx, ty } = o, i = o.i || 0, a = Math.atan2(ty - y, tx - x), d = Math.hypot(tx - x, ty - y), dur = o.dur ?? Math.min(.35, d / 620);
