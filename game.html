@@ -636,7 +636,7 @@ button.chip { cursor: pointer; font: inherit; font-weight: 700; }
 .placeh { margin: 12px 0 2px; font-size: 14px; color: #4a5566; } .placeh:first-of-type { margin-top: 6px; }
 /* 휴대폰 점프·공격 버튼 (2026-11-19): 오른쪽 아래, 아래 창 바로 위 (--padb = 아래 창 높이, padPos가 맞춤) */
 .actpad { display: none; position: fixed; right: 12px; bottom: calc(var(--padb, 130px) + 12px); z-index: 6; align-items: flex-end; gap: 10px; touch-action: none; user-select: none; -webkit-user-select: none; }
-@media (hover: none), (pointer: coarse) { body.ingame .actpad { display: flex; } }
+@media (hover: none), (pointer: coarse) { body.ingame .actpad { display: flex; } body.jacking:not(.modal-open):not(.chat-open) .actpad { display: flex !important; } body.jacking .actpad .ap-atk { display: grid !important; } }   /* 2026-11-24 휴대폰 잭팟 레이드: 공격 버튼이 안 보이던 문제 → 잭팟 중엔 늘 보이게 (가로 화면 포함) */
 body.raiding:not(.jacking) .actpad .ap-atk, body.modal-open .actpad { display: none; }   /* 2026-11-23 잭팟 레이드는 공격 버튼 보임 */
 .jk-top { margin: 0 0 10px; padding-left: 0; list-style: none; display: grid; gap: 4px; } .jk-top li { display: flex; gap: 8px; align-items: center; } .jk-top li.me { font-weight: 800; color: var(--accent, #e8553a); } .jk-top small { margin-left: auto; }
 .actpad button { border: 3px solid #1f2a3a; border-radius: 50%; display: grid; place-items: center; align-content: center; gap: 0; color: #1f2a3a; font-weight: 900; box-shadow: 0 4px 0 #1f2a3a; -webkit-tap-highlight-color: transparent; padding: 0; }
@@ -5093,7 +5093,7 @@ function jkSheet() {
 // 위쪽 칩: 모집·진행 중이면 남은 시간. 시작 시각이 되면 참가자·당첨자는 잭팟 맵으로
 function jkChip() {
   const c = $('#jkChip'), start = JKQ.start, t = srvNow(); if (!c) return;
-  const mine = !!start && (jkMine() === start || jkIsWin()), on = !!start && !RD && t < (JKQ.end || start + JACK.fight) - 1000;
+  const mine = !!start && (jkMine() === start || jkIsWin()), on = !!start && !RD && JKQ.left !== start && t < (JKQ.end || start + JACK.fight) - 1000;   /* 끝났거나 나간 판은 칩도 숨김 */
   ttlMark(JK_TTL, on && !mine);
   if (start && t >= start && mine && !RD && t < JKQ.end && JKQ.left !== start) { enterJack(start); }   // 2026-11-24 스스로 나간 판은 다시 안 들어감
   if (!on) { c.hidden = true; return; }
@@ -5120,7 +5120,7 @@ async function enterJack(start) {
     standUp(me); loadArt('jack-bg'); sfx('warp'); closeModal(); closePanel();
     if (me.fz) netSend({ t: 'fish', s: 0 });
     GA = null; me.tool = null; me.toolW = undefined; me.toolT = 0; me.toolBusy = false; me.fz = null; me.brag = null; me.bubble = null; me.then = null; me.afterLand = null;
-    jkSetMine(start);
+    jkSetMine(start); document.body.classList.remove('panel-open', 'chat-open', 'bingoing'); $('#chat')?.classList.remove('expanded');
     const isWin = jkIsWin();
     RD = { jk: true, start, end: JKQ.end || start + JACK.fight, isWin, back: { x: me.x, y: me.y }, ps: new Map(), w: null, coins: new Map(), pool: JKQ.pool, left: JKQ.pool, g: 0,
       floats: [], parts: [], fx: [], goal: null, sendT: 0, hudT: 0, atkT: 0, shake: 0, flash: 0, ended: false, ws: null, tries: 0, hi: false };
