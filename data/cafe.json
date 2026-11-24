@@ -1,8 +1,21 @@
 {
-  "updatedAt": 1795351423993,
+  "updatedAt": 1795487894625,
   "cafeId": 31260801,
   "url": "https://cafe.naver.com/kimchibok",
   "items": [
+    {
+      "id": 209,
+      "title": "변경계 김치전문점 운영하기 [ 림월드 김치안즈 개발 (1) ]",
+      "board": "⏰ 영상 알림",
+      "head": "풀치복",
+      "author": "김치복",
+      "time": 1795482691603,
+      "comments": 0,
+      "likes": 0,
+      "image": false,
+      "thumb": null,
+      "url": "https://cafe.naver.com/kimchibok/209"
+    },
     {
       "id": 208,
       "title": "생방송 성형표 [ 김치안즈 26.11 ]",
@@ -249,19 +262,6 @@
       "image": false,
       "thumb": null,
       "url": "https://cafe.naver.com/kimchibok/190"
-    },
-    {
-      "id": 189,
-      "title": "11월 13(금), 14(토), 15(일) 밤 9시",
-      "board": "🎥 방송 일정",
-      "head": null,
-      "author": "김치복",
-      "time": 1794555664003,
-      "comments": 0,
-      "likes": 0,
-      "image": false,
-      "thumb": null,
-      "url": "https://cafe.naver.com/kimchibok/189"
     }
   ]
 }
