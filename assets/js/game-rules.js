@@ -113,8 +113,8 @@ const ST_ALL = { str: [['❤️ 체력', '+5'], ['🛡️ 물리 방어', '+0.5'
 export function statTip(k, cls) {
   const pc = v => '+' + +(v * 100).toFixed(3) + '%', row = ([l, v, m]) => `<li><span>${l}</span><b>${v}</b>${m ? `<em>${m}</em>` : ''}</li>`;
   if (k === 'luk') return ['<div class="sd-h">🍀 생활 능력치 <small>(모든 직업 같아요)</small></div><div class="sd-s">1점 찍을 때마다</div><ul class="sd">',
-    ...[['🐟 물고기·작물 값', '+' + LUK_VAL.k + '%', '최대 ' + LUK_VAL.max + '%'], ['🍀 행운', '+' + LUCKY.k + '%', '최대 ' + LUCKY.max + '%'], ['🔨 강화 성공', '+0.05%p']].map(row),
-    '</ul><div class="sd-n">🍀 행운: 물고기 한 마리 더 · 나무·바위 두 배 · 작물 하나 더<br>사냥·레이드 전투와 뽑기 확률에는 영향 없어요</div>'].join('');
+    ...[['🐟 물고기·작물 값', '+' + LUK_VAL.k + '%', '최대 ' + LUK_VAL.max + '%'], ['🍀 대박', '+' + LUCKY.k + '%', '최대 ' + LUCKY.max + '%'], ['🔨 강화 성공', '+0.05%p']].map(row),
+    '</ul><div class="sd-n">🍀 대박: 물고기 한 마리 더 · 나무·바위 두 배 · 작물 하나 더<br>사냥·레이드 전투와 뽑기 확률에는 영향 없어요</div>'].join('');
   const main = { str: 'sword', dex: 'bow', int: 'staff' }[k], me = cls || main, own = me === main;
   const atkN = main === 'staff' ? '🔮 마력' : '⚔️ 공격력', kk = main === 'sword' ? MELEE_K : main === 'bow' ? BOW_DEX : STAFF_K, [spK, spC] = MAIN.sp[main], [smK, smC] = MAIN.spm[main];
   const mine = [[atkN, '+' + kk], ['📈 전체 ' + atkN.slice(3), pc(MAIN.atk[main])], ['⚡ 공격 속도', pc(MAIN.aspd), '최대 ' + MAIN.aspdCap[main] + '배'],
@@ -132,7 +132,7 @@ export const MAIN = { atk: { sword: .0004, bow: .0006, staff: .00015 }, aspd: .0
 export const MSHIELD = { add: 10, cap: 40, sec: 8 };   // 마법사 마법 보호막: 켜진 8초 동안 필살기 확률 +10%p (상한 40%)
 export const spNow = (D, on) => on && D.magic ? Math.min(MSHIELD.cap, D.sp + MSHIELD.add) : D.sp;
 export const spHit = (D, on) => Math.random() * 100 < spNow(D, on);   // 필살기 굴리기 (on = 마법 보호막이 켜져 있음)
-export const LUCKY = { k: .01, max: 5 };   // 운 1당 행운 0.01% (최대 5%): 물고기 두 마리 · 채집 두 배 · 작물 하나 더
+export const LUCKY = { k: .005, max: 2 };   // 2026-11-24 사용자: 최대 5% → 2%, 운 400에서 끝. 운 1당 대박 0.005% (최대 2%): 물고기 두 마리 · 채집 두 배 · 작물 하나 더
 export const LUK_VAL = { k: .1, max: 30 };   // 운 1당 물고기·작물 값 +0.1% (최대 +30%)
 export const luckyP = luk => Math.min(LUCKY.max, (luk || 0) * LUCKY.k);
 export const LUK_GOLD_MAX = 100;   // 2026-11-20 운으로 오르는 골드는 최대 +100% (2배)
@@ -152,6 +152,10 @@ export const HATS = [{ id: 'none', n: '없음', price: 0 }, { id: 'clear', n: '�
   { id: 'lich', n: '☠️ 서리 왕관', price: 0, raid: 'lich', fx: { atkP: 3, crit: 2 } },   // 2026-11-22 서리 해골 군주 레이드 (경험치 효과 없음 — 사용자 요청)
   { id: 'magic', n: '💗 마법소녀 왕관', price: 30000, fx: { expP: 4, crit: 2 } },
   { id: 'cyber', n: '⚡ 사이버 전사 헬멧', price: 50000, fx: { defP: 3, expP: 2 } },   // 2026-11-21 사이버 전사 세트 (스킨샵): 값은 높게, 효과는 마법소녀 정도로만
+  { id: 'winter', n: '🧣 겨울 털모자', price: 1000000, fx: { lucky: 0.1 } },   // 2026-11-24 겨울 준비 세트 (스킨샵, 부위마다 100만 골드 · 생활 대박 확률 +0.1%, winter-skin.py)
+  { id: 'mecha', n: '🤖 메카 헬멧', price: 600000, fx: { atkP: 2 } },   // 2026-11-24 메카 세트 (스킨샵, 부위마다 60만 골드 · 공격력 +2%, mecha-skin.py)
+  { id: 'cheetah', n: '🐆 치타 헌터 고글 모자', price: 300000, fx: { spdP: 2 } },   // 2026-11-24 치타 헌터 세트 (스킨샵, 부위마다 30만 골드 · 이동 속도 +2%, cheetah-skin.py)
+  { id: 'wind', n: '🌪️ 바람의 정령 투구', price: 200000, fx: { aspd: 2 } },   // 2026-11-24 바람의 정령 세트 (스킨샵, 부위마다 20만 골드 · 공격 속도 +2%, wind-skin.py)
   { id: 'fishking', n: '🎣 낚시왕 모자', price: 0, fk: 1, fx: { fishP: 8, fishZ: 2 } },
   { id: 'mineking', n: '⛏️ 채굴왕 헬멧', price: 0, fk: 1, fx: { gather: 1, hpP: 3 } },
   { id: 'lumberking', n: '🪓 벌목왕 모자', price: 0, fk: 1, fx: { gather: 1, atkP: 2 } },   // 2026-11-23 벌목왕 세트 (벌목소 보상, 채굴왕과 같은 방식)
@@ -168,6 +172,10 @@ export const EYE_SKINS = [{ id: 'dot', n: '👀 기본 눈', price: 0 }, { id: '
   { id: 'lich', n: '☠️ 서리 눈', price: 0, raid: 'lich', fx: { crit: 3, defP: 2 } },
   { id: 'magic', n: '💗 반짝 마법 눈', price: 30000, fx: { crit: 2, goldP: 3 } },
   { id: 'cyber', n: '⚡ 사이버 눈', price: 45000, fx: { crit: 2, expP: 2 } },
+  { id: 'winter', n: '🧣 겨울 눈', price: 1000000, fx: { lucky: 0.1 } },
+  { id: 'mecha', n: '🤖 메카 눈', price: 600000, fx: { atkP: 2 } },
+  { id: 'cheetah', n: '🐆 치타 헌터 눈', price: 300000, fx: { spdP: 2 } },
+  { id: 'wind', n: '🌪️ 바람의 정령 눈', price: 200000, fx: { aspd: 2 } },
   { id: 'fishking', n: '🎣 낚시왕 눈', price: 0, fk: 1, fx: { crit: 2, fishZ: 2 } },
   { id: 'mineking', n: '⛏️ 채굴왕 눈', price: 0, fk: 1, fx: { crit: 2, defP: 2 } },
   { id: 'lumberking', n: '🪓 벌목왕 눈', price: 0, fk: 1, fx: { crit: 2, atkP: 2 } },
@@ -190,6 +198,10 @@ export const SUITS = [
   { id: 'lich', n: '☠️ 서리 갑옷', price: 0, raid: 'lich', fx: { hpP: 6, defP: 4 } },
   { id: 'magic', n: '💗 마법소녀 드레스', price: 30000, fx: { hpP: 5, expP: 3 } },
   { id: 'cyber', n: '⚡ 사이버 전사 아머', price: 60000, fx: { hpP: 4, defP: 3 } },
+  { id: 'winter', n: '🧣 겨울 패딩', price: 1000000, fx: { lucky: 0.1 } },
+  { id: 'mecha', n: '🤖 메카 아머', price: 600000, fx: { atkP: 2 } },
+  { id: 'cheetah', n: '🐆 치타 헌터 망토', price: 300000, fx: { spdP: 2 } },
+  { id: 'wind', n: '🌪️ 바람의 정령 갑옷', price: 200000, fx: { aspd: 2 } },
   { id: 'fishking', n: '🎣 낚시왕 조끼', price: 0, fk: 1, fx: { hpP: 4, fishC: 10 } },
   { id: 'mineking', n: '⛏️ 채굴왕 작업복', price: 0, fk: 1, fx: { defP: 5, hpP: 3 } },
   { id: 'lumberking', n: '🪓 벌목왕 작업복', price: 0, fk: 1, fx: { hpP: 5, defP: 3 } },
@@ -230,6 +242,18 @@ export const WSKINS = [
   { t: 'sword', id: 'cyber', n: '⚡ 사이버 광선 대검', price: 55000, fx: { atkP: 3, crit: 1 } },
   { t: 'bow', id: 'cyber', n: '⚡ 사이버 레이저 활', price: 55000, fx: { atkP: 3, crit: 1 } },
   { t: 'staff', id: 'cyber', n: '⚡ 사이버 코어 지팡이', price: 55000, fx: { atkP: 3, crit: 1 } },
+  { t: 'sword', id: 'winter', n: '🧣 겨울 눈삽', price: 1000000, fx: { lucky: 0.1 } },
+  { t: 'bow', id: 'winter', n: '🧣 눈사람 활', price: 1000000, fx: { lucky: 0.1 } },
+  { t: 'staff', id: 'winter', n: '🧣 군고구마 지팡이', price: 1000000, fx: { lucky: 0.1 } },
+  { t: 'sword', id: 'mecha', n: '🤖 메카 블레이드', price: 600000, fx: { atkP: 2 } },
+  { t: 'bow', id: 'mecha', n: '🤖 메카 활', price: 600000, fx: { atkP: 2 } },
+  { t: 'staff', id: 'mecha', n: '🤖 메카 지팡이', price: 600000, fx: { atkP: 2 } },
+  { t: 'sword', id: 'cheetah', n: '🐆 치타 헌터 단검', price: 300000, fx: { spdP: 2 } },
+  { t: 'bow', id: 'cheetah', n: '🐆 치타 헌터 활', price: 300000, fx: { spdP: 2 } },
+  { t: 'staff', id: 'cheetah', n: '🐆 치타 헌터 지팡이', price: 300000, fx: { spdP: 2 } },
+  { t: 'sword', id: 'wind', n: '🌪️ 바람의 정령 검', price: 200000, fx: { aspd: 2 } },
+  { t: 'bow', id: 'wind', n: '🌪️ 바람의 정령 활', price: 200000, fx: { aspd: 2 } },
+  { t: 'staff', id: 'wind', n: '🌪️ 바람의 정령 지팡이', price: 200000, fx: { aspd: 2 } },
   { t: 'sword', id: 'ogre', n: '👹 오우거 돌칼', price: 0, raid: 'ogre', fx: { atkP: 3, hpP: 3 } },
   { t: 'bow', id: 'ogre', n: '👹 오우거 뼈활', price: 0, raid: 'ogre', fx: { atkP: 3, hpP: 3 } },
   { t: 'staff', id: 'ogre', n: '👹 오우거 돌 지팡이', price: 0, raid: 'ogre', fx: { atkP: 3, hpP: 3 } },
@@ -468,7 +492,7 @@ export function derive(c, opt) {
   return { god, b, str, dex, int, luk, atk, nb, mag, hit: staff ? mag : atk, magic: staff, far: !!wt.far, wt: cls, cls, fx, skills: [...mySkills(c, cls), ...jobSkills(c, cls)],   /* 2026-11-23 전직 스킬도 같은 목록 */
     def: Math.round((def + str * .5) * (1 + (fx.defP || 0) / 100)), mdef: Math.round((def * .5 + int * .5) * (1 + ((fx.defP || 0) + (fx.mdefP || 0)) / 100)), maxHp: Math.round((100 + c.lv * 20 + str * 5 + dex * 2 + (staff ? int * MAIN.staffHp : 0) + hp) * (1 + (fx.hpP || 0) / 100)),
     gap: wt.gap / Math.min(MAIN.aspdCap[cls], 1 + mainSt * MAIN.aspd) / (1 + (fx.aspd || 0) / 100), spd: Math.min(1.8, (1 + (cls === 'sword' ? MAIN.swordSpd : 0)) * (1 + (fx.spdP || 0) / 100)), crit: Math.min(CRIT_MAX, critRaw), critRaw, critOv: 0, critM: 1.5 + (fx.critD || 0) / 100,
-    eva: Math.min(45, dex * .2 + (fx.eva || 0)), sp: Math.min(spC, 5 + mainSt * spK + (fx.sp || 0)), spMul: Math.min(smC, 2 + mainSt * smK), lucky: luckyP(luk), lukV: Math.min(LUK_VAL.max, luk * LUK_VAL.k), goldB: nbB(nb, NEWBIE.gold, fx.goldP || 0)   /* 2026-11-23 사용자: 운은 전투(사냥·레이드 골드)에 영향 없음 */, expB: nbB(nb, NEWBIE.exp, fx.expP || 0), enhB: Math.min(15, luk * .05 + (fx.enhB || 0)),
+    eva: Math.min(45, dex * .2 + (fx.eva || 0)), sp: Math.min(spC, 5 + mainSt * spK + (fx.sp || 0)), spMul: Math.min(smC, 2 + mainSt * smK), lucky: luckyP(luk) + (fx.lucky || 0),   /* 2026-11-24 겨울 준비 스킨: 생활 대박(행운) 확률 */ lukV: Math.min(LUK_VAL.max, luk * LUK_VAL.k), goldB: nbB(nb, NEWBIE.gold, fx.goldP || 0)   /* 2026-11-23 사용자: 운은 전투(사냥·레이드 골드)에 영향 없음 */, expB: nbB(nb, NEWBIE.exp, fx.expP || 0), enhB: Math.min(15, luk * .05 + (fx.enhB || 0)),
     bossP: fx.bossP || 0, steal: fx.steal || 0, walkM: (staff ? STAFF_WALK : bow ? MAIN.bowWalk : 1) * incWalk(c), cleave: cls === 'sword' ? CLEAVE.hit : 0, cleaveSk: cls === 'sword' ? CLEAVE.sk : 0, pierce: bow ? PIERCE.k : staff ? SPLASH.k : 0, regen: HUNT.huntRegen + (fx.regen || 0) / 100, potP: fx.potP || 0 };
 }
 
@@ -728,7 +752,7 @@ export const plotStage = (p, now) => !p ? 'empty' : now >= p.r ? 'ready' : (now 
 export const FARM_COIN_GOLD = 100;
 
 // ───────── 채집 (마을의 나무 · 바위) · 알바 고용 ─────────
-export const GATHER = { tree: { n: '나무', res: 'wood', amt: [2, 4], regrow: [3 * MIN, 6 * MIN], sec: 1.6 }, rock: { n: '바위', res: 'stone', amt: [1, 3], regrow: [4 * MIN, 8 * MIN], sec: 2 }, gap: 1200 };
+export const GATHER = { tree: { n: '나무', res: 'wood', amt: [2, 4], regrow: [1.5 * MIN, 3 * MIN], sec: 1.6 }, rock: { n: '바위', res: 'stone', amt: [1, 3], regrow: [2 * MIN, 4 * MIN], sec: 2 }, gap: 1200 };   // 2026-11-24 사용자: 다시 자라는 시간 절반 (나무 3~6분 → 1.5~3분, 바위 4~8분 → 2~4분)
 export const RES = { wood: { n: '목재', i: '🪵' }, stone: { n: '석재', i: '🪨' } };
 // rate: 알바 1명이 1시간에 모으는 양 · cap: 쌓이는 최대 시간 · hire(k): k번째 알바 비용
 // 알바 고용 값 (2026-11-19 사용자 요청: 처음은 싸게, 뒤로 갈수록 크게): 골드 1,500 → 3,600 → 8,600 → 20,700 → 49,800 (2.4배씩), 목재·석재는 고용 번호의 제곱
@@ -841,7 +865,7 @@ export function optScore(it) { return (it?.o || []).reduce((a, [k, v]) => a + v 
 
 // ───────── 칭호 (도전 과제를 깨면 생김. 갖고만 있어도 효과) ─────────
 // k: 세는 것 (lv·str·dex·int·luk = 캐릭터 값, 나머지 = life.cnt) · v: 목표 · fx: 보유 효과
-export const FX_N = { atkP: ['공격력', '%'], defP: ['방어', '%'], hpP: ['최대 체력', '%'], crit: ['치명타', '%p'], eva: ['회피', '%p'], goldP: ['골드', '%'], expP: ['경험치', '%'], spdP: ['이동 속도', '%'],
+export const FX_N = { atkP: ['공격력', '%'], defP: ['방어', '%'], hpP: ['최대 체력', '%'], crit: ['치명타', '%p'], eva: ['회피', '%p'], goldP: ['골드', '%'], expP: ['경험치', '%'], spdP: ['이동 속도', '%'], lucky: ['생활 대박 확률', '%'],
   fishC: ['물고기 값', '%'], frz: ['빙결 확률', '%'], cafeP: ['카페 알바비·팁', '%'], fishZ: ['낚을 확률', '%p'], farmP: ['작물 값', '%'], farmC: ['작물 값', '%'], gather: ['채집량', '개'], fishP: ['물고기 값', '%'], enhB: ['강화 확률', '%p'], bossP: ['보스 피해', '%'], regen: ['사냥 중 회복', '%p/초'], jsk_paladin: ['팔라딘 스킬 공격력', '%'], jsk_warlock: ['워록 스킬 공격력', '%'], jsk_wildhunter: ['와일드헌터 스킬 공격력', '%'] };
 const tt = (id, n, g, k, v, fx, d) => ({ id, n, g, k, v, fx, d });
 // 전설 물고기 칭호 이름: '강의 용을 낚은', '은하 고래를 낚은' (받침에 따라 을/를)
@@ -941,7 +965,7 @@ export const SKIN_THEMES = [
 ];
 export const themeKeys = id => kingKeys(id);
 // 2026-11-22 세트 이펙트(등 뒤 문양)는 입은 스킨이 아니라 '모은' 스킨으로: 그 세트 6부위 중 AURA_NEED개를 가지면 열리고, 캐릭터창 → 스킨에서 따로 고름 (life.aura, '' = 없음)
-export const AURA_SETS = { rdragon: '레드 드래곤', ogre: '오우거', lich: '서리 해골 군주', fishking: '낚시왕', farmking: '농사왕', huntking: '사냥왕', magic: '마법소녀', cyber: '사이버 전사', bingom: '빙고 마스터', maid: '알바왕', lumberking: '벌목왕', paladin: '팔라딘', warlock: '워록', wildhunter: '와일드헌터' }, AURA_NEED = 3;
+export const AURA_SETS = { wind: '바람의 정령', cheetah: '치타 헌터', mecha: '메카', winter: '겨울 준비', rdragon: '레드 드래곤', ogre: '오우거', lich: '서리 해골 군주', fishking: '낚시왕', farmking: '농사왕', huntking: '사냥왕', magic: '마법소녀', cyber: '사이버 전사', bingom: '빙고 마스터', maid: '알바왕', lumberking: '벌목왕', paladin: '팔라딘', warlock: '워록', wildhunter: '와일드헌터' }, AURA_NEED = 3;
 export const auraGot = (hats, id) => { const own = Array.isArray(hats) ? hats : []; return kingKeys(id).filter(k => own.includes(k)).length; };
 export const auraOk = (hats, id) => Object.hasOwn(AURA_SETS, id) && auraGot(hats, id) >= AURA_NEED;
 export const themeGot = (c, id) => { const own = Array.isArray(c.hats) ? c.hats : []; return themeKeys(id).filter(k => own.includes(k)).length; };
@@ -1732,7 +1756,7 @@ export const bingoCoins = (rank, n) => (rank > 0 ? Math.max(1, BINGO_MIN[rank] |
 //   결과는 화면이 보냄 → 서버는 내 초당 피해로 낼 수 있는 만큼(gdgCap)까지만 인정
 // 2026-11-23 마을 금고: 골드를 쓰는 모든 곳(공동 건설 기부·쓰러져 잃은 골드 빼고)의 rate만큼 마을회관에 모임 (모두 볼 수 있음, 쓸 곳은 나중에)
 export const HALL_FUND = { rate: .01 };
-export const GDG_LOCK = true;   // 2026-11-23 사용자: 능력치 개편 전까지 황금 던전 잠금 (입장·소탕 모두 막음, 티켓 충전은 그대로)
+export const GDG_LOCK = false;   // 2026-11-24 사용자: 황금 던전 다시 엶 (2026-11-23부터 능력치 개편 동안 잠갔었음. true면 입장·소탕 모두 막음, 티켓 충전은 그대로)
 export const GOLD_DG = { tickets: 3, tixMax: 10, dur: 30, n: 20, stageSec: 1.5, gold: 10, hp0: .22, hpMul: 2.25, atkK: .09, pen: .6, hard: 14, hardMul: 2, cleaveK: .15, clsAtk: { sword: .85, staff: 1.2 }, clsHp: { staff: 1.3 },   // pen = 몬스터 공격이 방어력을 무시하는 비율, cleaveK = 검사 주변 피해(광역)를 던전에서는 이만큼만 (몬스터가 빽빽해서 너무 셌음)
   hitGap: 1,
   spawnGap: .075,           // 0.075초마다 하나씩 → 한 스테이지 20마리가 1.5초에 다 나오고 바로 다음 스테이지

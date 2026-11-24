@@ -106,13 +106,15 @@ export class Jack extends DurableObject {
     if (!a.uid || !R || R.done) return;
     const isWin = a.uid === R.win.id, P = isWin ? R.win : R.players[a.uid]; if (!P) return;
     if (m.t === 'p' && Number.isFinite(m.x) && Number.isFinite(m.y)) {   // 내 자리: 속도는 서버가 자름 (순간이동 막기)
-      const dt = Math.min(1, Math.max(.03, (t - (P.at || t - 100)) / 1000)), last = P.at;
-      if (last && t - last < 50) return;
-      P.at = t;
+      /* 2026-11-24 당첨자가 끊겨 못 달림: 예전엔 50ms 안에 몰려 온 위치는 버리고 한 번에 '속도 × 지난 시간'만 허락 → 휴대폰 데이터처럼 위치가 몰려 오면 서버 자리가 뒤처졌음.
+         이제 이동 예산: 흐른 시간만큼 (속도 × 1.3) 쌓이고(최대 0.6초어치) 움직인 만큼 씀 → 몰려 와도 다 받고, 순간이동은 여전히 막힘 */
+      const el = Math.min(1, Math.max(0, (t - (P.at || t)) / 1000)); P.at = t;
       if (isWin && t < R.start) return;   // 모집 중에는 당첨자가 가운데 묶여 있음
-      const sp = (isWin ? JACK.winSpd : JACK.spd) * 1.5, max = sp * dt + 10;
-      let nx = clampX(m.x), ny = clampY(m.y); const dx = nx - P.x, dy = ny - P.y, d = Math.hypot(dx, dy);
-      if (d > max) { nx = P.x + dx / d * max; ny = P.y + dy / d * max; }
+      const sp = (isWin ? JACK.winSpd : JACK.spd) * 1.3;
+      P.bud = Math.min(sp * .6, (P.bud ?? sp * .3) + el * sp);
+      let nx = clampX(m.x), ny = clampY(m.y); const dx = nx - P.x, dy = ny - P.y, d = Math.hypot(dx, dy), ok = Math.min(d, P.bud + 6);
+      if (d > ok) { nx = P.x + dx / d * ok; ny = P.y + dy / d * ok; }
+      P.bud = Math.max(0, P.bud - ok);
       P.x = nx; P.y = ny;
       if (!isWin && this.live(R, t)) this.pick(R, a.uid, P, t);
       return;

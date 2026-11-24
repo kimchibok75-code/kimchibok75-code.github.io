@@ -369,9 +369,9 @@ async function fountain(env) {
 // 2026-11-23 💰 잭팟 레이드 열기 (당첨자 = user). 이미 진행 중이면 null → 당첨금을 다 받음
 // 레이드·빙고·잭팟 맵에서 다른 사람에게 보일 겉모습 (2026-11-23: 고른 세트 이펙트 aura · 뱃지 · 이름표 색도 같이 — 예전엔 빠져서 레이드에서 고른 이펙트 대신 예전 규칙으로 보였음)
 const lookOf = c => ({ lv: c.lv, title: c.title, badge: typeof c.life?.badge === 'string' ? c.life.badge : '', tagc: c.life?.tagc || '', aura: typeof c.life?.aura === 'string' ? c.life.aura : null, face: c.face, body: c.body, eyes: c.eyes, hat: c.hat, hair: c.hair, hairC: c.hairC, hatHair: c.hatHair, suit: c.suit, wsk: c.wsk, cls: c.cls, enh: c.enh, equip: c.equip });
-async function jackOpen(env, user, c, pool, admin) {
+async function jackOpen(env, user, c, pool, admin, look0) {
   if (!(pool > 0)) return null;
-  const look = lookOf(c);
+  const look = look0 || lookOf(c);   /* look0: 관리자가 다른 사람(최근 당첨자)을 당첨자로 열 때 그 사람 겉모습 */
   const j = await (await jackDO(env).fetch('https://jack/open', { method: 'POST', body: JSON.stringify({ uid: user.id, nick: user.nick, look, pool, admin: !!admin }) })).json().catch(() => ({}));
   if (!j.start) return null;
   await toRooms(env, { act: 'jack', start: j.start, n: user.nick, pool });
@@ -743,8 +743,7 @@ const GAME = {
   '/api/auto/stop'(c) { if (c.life.auto) c.life.auto.on = 0; return { log: ['auto', 'off'] }; },
   '/api/auto/sync'() {},
   // 레이드 참가 (정각 30초 모집 중에만). 체력은 가득 채워서 시작
-  async '/api/raid/join'(c, b, at, out, env, user) {
-    townOnly(c);
+  async '/api/raid/join'(c, b, at, out, env, user) {   /* 2026-11-24 사용자: 수락은 신청만 → 사냥은 계속, 시작 5초 전에 화면이 사냥터를 나와 레이드로 감 (예전 townOnly 뺌) */
     const D = derive(c), dps = raidDps(D);
     const look = lookOf(c);
     const res = await raidDO(env).fetch('https://raid/join', { method: 'POST', body: JSON.stringify({ start: Number(b.start), uid: user.id, nick: user.nick, lv: c.lv, dps, maxHp: D.maxHp, look }) });
@@ -1718,11 +1717,15 @@ async function admin(p, m, req, env, user, url) {
     if (body.all) await DB.prepare('DELETE FROM errlog').run(); else await DB.prepare('DELETE FROM errlog WHERE sig = ?').bind(cut(body.sig, 400)).run();
     return json({ ok: true });
   }
-  if (m === 'POST' && p === '/api/admin/jack') {   // 2026-11-23 관리자: 잭팟 레이드 강제 열기 (당첨자 = 나). 걸 돈은 내 골드에서 — 모자라면 마이너스(빚) (사용자 결정)
+  if (m === 'POST' && p === '/api/admin/jack') {   // 2026-11-23 관리자: 잭팟 레이드 강제 열기 (2026-11-24부터 당첨자 = 가장 최근 분수 잭팟 당첨자). 걸 돈은 내 골드에서 — 모자라면 마이너스(빚) (사용자 결정)
     const F = await fountain(env), pool = Math.max(1000, Math.floor(Number(body.pool) || Math.round(Math.max(F.prize, WISH.cost * WISH.jpMul) * JACK.share)));
     return play(env, user, async (c, at) => {
-      const r = await jackOpen(env, user, c, pool, true); if (!r) fail(400, '이미 잭팟 레이드가 진행 중이에요');
-      c.gold -= pool; c._noEarn = 1; await done('jack', `${pool}골드 · 빚 ${c.gold < 0 ? -c.gold : 0}`);
+      /* 2026-11-24 사용자: 당첨자 = 나가 아니라 가장 최근 분수 잭팟 당첨자 (걸 돈은 예전처럼 관리자 골드에서) */
+      const w = await DB.prepare('SELECT user_id, nick FROM fountain_win ORDER BY id DESC LIMIT 1').first(); if (!w) fail(400, '아직 분수 잭팟 당첨자가 없어요');
+      const wc = await DB.prepare('SELECT * FROM characters WHERE user_id = ?').bind(w.user_id).first(); if (!wc) fail(400, '최근 당첨자 캐릭터를 찾지 못했어요');
+      const r = await jackOpen(env, { id: w.user_id, nick: w.nick }, c, pool, true, lookRow(wc)); if (!r) fail(400, '이미 잭팟 레이드가 진행 중이에요');
+      c.gold -= pool; c._noEarn = 1; await done('jack', `당첨자 ${w.nick} · ${pool}골드 · 빚 ${c.gold < 0 ? -c.gold : 0}`);
+      r.win = w.nick;
       return { jack: r };
     });
   }
