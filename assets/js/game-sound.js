@@ -145,6 +145,11 @@ export function sfx(k, arg) {
 const SONGS = {
   town: { bpm: 92, root: 60, prog: [[0, 4, 7], [-3, 0, 4], [5, 9, 12], [7, 11, 14]], scale: [0, 2, 4, 7, 9, 12, 14, 16], lead: 'triangle', rest: .35, bass: 'sine', pad: .045, seed: 7 },
   hunt: { bpm: 118, root: 57, prog: [[0, 3, 7], [-4, 0, 3], [-2, 2, 5], [-5, -1, 2]], scale: [0, 2, 3, 5, 7, 10, 12, 15], lead: 'square', rest: .3, bass: 'triangle', pad: .03, seed: 3, drum: 1 },
+  // 2026-11-24 사용자: 용암 지대부터 마도서관까지 사냥터마다 따로 (코드 노래)
+  'hunt-volcano': { bpm: 128, root: 50, prog: [[0, 3, 7], [1, 5, 8], [-2, 2, 5], [0, 3, 7]], scale: [0, 1, 3, 5, 7, 8, 12, 13], lead: 'sawtooth', rest: .28, bass: 'sawtooth', pad: .028, seed: 21, drum: 2 },   // 화산: 낮고 무거운 프리지안, 몰아치는 북
+  'hunt-snow': { bpm: 92, root: 64, prog: [[0, 3, 7], [-4, 0, 3], [-7, -3, 0], [-2, 2, 5]], scale: [0, 2, 3, 7, 9, 12, 14, 15], lead: 'triangle', rest: .42, bass: 'sine', pad: .055, seed: 33, drum: 1 },   // 설원: 높고 차가운 종소리, 느릿하게
+  'hunt-clock': { bpm: 120, root: 55, prog: [[0, 4, 7], [7, 11, 14], [9, 12, 16], [5, 9, 12]], scale: [0, 2, 4, 5, 7, 9, 11, 12], lead: 'square', rest: .12, bass: 'triangle', pad: .03, seed: 45, drum: 2 },   // 성채: 째깍째깍 촘촘한 박자, 밝은 장조
+  'hunt-library': { bpm: 80, root: 52, prog: [[0, 3, 7], [-4, 0, 3], [-1, 2, 5], [0, 3, 7]], scale: [0, 2, 3, 5, 7, 8, 11, 12], lead: 'triangle', rest: .45, bass: 'sine', pad: .065, seed: 57, drum: 0 },   // 마도서관: 신비로운 화성 단음계, 북 없이 잔잔하게
   raid: { bpm: 136, root: 50, prog: [[0, 3, 7], [1, 5, 8], [0, 3, 7], [-2, 2, 5]], scale: [0, 1, 3, 5, 7, 8, 12, 13], lead: 'sawtooth', rest: .25, bass: 'sawtooth', pad: .025, seed: 11, drum: 2 },
 };
 const M = { mode: null, want: null, timer: null, next: 0, step: 0 };
@@ -226,6 +231,6 @@ function musicKick() {
   M.step = 0; M.next = A.currentTime + .15; M.timer = setInterval(schedule, 120); schedule();
 }
 // 배경 음악 바꾸기 (null = 끔)
-export function bgm(mode) { if (mode && !FILES[mode] && mode.includes('-')) mode = mode.split('-')[0]; M.want = mode; musicKick(); }   // 'hunt-plain'처럼 파일이 없으면 코드 노래 'hunt'
+export function bgm(mode) { if (mode && !FILES[mode] && !SONGS[mode] && mode.includes('-')) mode = mode.split('-')[0]; M.want = mode; musicKick(); }   // 'hunt-plain'처럼 파일이 없으면 코드 노래 'hunt'
 // 지금 소리 상태 (확인용): 'running'이면 소리가 남
 export const sndState = () => ({ ctx: A?.state || 'none', music: M.mode, playing: total, mix: SND.mix, buf: BS?.mode || null, file: Object.keys(FA).filter(k => !FA[k].el.paused) });

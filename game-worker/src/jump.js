@@ -1,0 +1,120 @@
+// 치복 타운 🦘 점프맵 방 (Cloudflare Durable Object, 하나만 씀) — 2026-11-24
+// - 관리자가 열면 2분 모집 → 모집이 끝나면 참가자가 다 같이 들어와 위로 올라가는 경주 (총 JUMPMAP.time초, 1등 도착 뒤 JUMPMAP.after초에 끝)
+// - 맵은 판마다 무작위 seed (jumpMap(seed)를 화면 · 여기가 같이 씀). 세이브 포인트 없음, 목표는 맨 위 왕관 발판 하나
+// - 움직임은 각 화면이 계산하고, 여기서는 자리 알림 · 완주 순위만 확인함
+//   자리 {t:'p'}: 한꺼번에 너무 높이 오르면(순간이동) 무시 · 완주 {t:'goal'}: 맨 위 근처까지 실제로 올라왔고 시작 뒤 JUMPMAP.minClear초가 지났을 때만
+// - 보상(칭호 · 뱃지)은 끝난 뒤 각자 /api/jump/claim (여기서는 순위 · 최고 높이만 기억)
+import { DurableObject } from 'cloudflare:workers';
+import { JUMPMAP, jumpMap } from '../../assets/js/game-rules.js';
+
+const now = () => Date.now();
+const J = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json' } });
+async function sha256(s) {
+  const d = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
+  return btoa(String.fromCharCode(...d)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+export class Jump extends DurableObject {
+  constructor(ctx, env) { super(ctx, env); this.r = undefined; }
+  async load() { if (this.r === undefined) this.r = (await this.ctx.storage.get('r')) || null; return this.r; }
+  async keep() { await this.ctx.storage.put('r', this.r); }
+
+  async fetch(req) {
+    const url = new URL(req.url), p = url.pathname, t = now(), R = await this.load();
+    await this.kick(R, t);
+    if (p === '/force') {
+      if (R && !R.done) return J({ error: '이미 점프맵이 진행 중이에요' }, 400);
+      const start = t + JUMPMAP.recruit;
+      this.r = { start, endAt: start + JUMPMAP.time * 1000, seed: 1 + Math.floor(Math.random() * 2e9), players: {}, wins: [], done: false, rv: 0 };
+      await this.keep(); await this.ctx.storage.setAlarm(start);
+      return J({ start, seed: this.r.seed });
+    }
+    if (p === '/now') {   // 개발자(테스트 계정 · 테스트 서버): 모집을 건너뛰고 3초 뒤 바로 시작
+      if (!R || R.done || t >= R.start) return J({ error: '모집 중인 점프맵이 없어요' }, 400);
+      R.start = t + 3000; R.endAt = R.start + JUMPMAP.time * 1000; await this.keep(); await this.ctx.storage.setAlarm(R.start);
+      return J({ start: R.start, end: R.endAt, seed: R.seed });
+    }
+    if (p === '/state') return J({ open: R && !R.done && t < R.start ? R.start : 0, joined: R && !R.done ? Object.keys(R.players).length : 0, run: R && !R.done ? R.start : 0, end: R && !R.done ? R.endAt : 0, seed: R && !R.done ? R.seed : 0, last: R?.done ? R.start : 0 });
+    if (p === '/join') {
+      const b = await req.json();
+      if (!R || R.done || b.start !== R.start || t >= R.start) return J({ error: '점프맵 모집 시간이 아니에요' }, 400);
+      if (!R.players[b.uid] && Object.keys(R.players).length >= JUMPMAP.cap) return J({ error: '이번 점프맵은 자리가 꽉 찼어요' }, 400);
+      if (!R.players[b.uid]) { R.rv++; R.players[b.uid] = { n: b.nick, look: b.look, x: Math.round(JUMPMAP.W * (.15 + Math.random() * .7)), y: JUMPMAP.H - 40, at: 0, top: JUMPMAP.H - 40, rank: 0 }; }
+      await this.keep();
+      return J({ start: R.start, seed: R.seed, n: Object.keys(R.players).length });
+    }
+    if (p === '/result') {
+      const st = Number(url.searchParams.get('start')), uid = Number(url.searchParams.get('uid'));
+      if (!R || R.start !== st) return J({ error: '점프맵 기록이 없어요' }, 404);
+      if (!R.done) return J({ error: '점프맵이 아직 끝나지 않았어요' }, 400);
+      const me = R.players[uid]; if (!me) return J({ error: '이 점프맵에 참여하지 않았어요' }, 404);
+      const G = jumpMap(R.seed).goal, h = Math.round(Math.max(0, Math.min(1, (JUMPMAP.H - 40 - me.top) / (JUMPMAP.H - 40 - G.y))) * 100);
+      return J({ rank: me.rank, high: me.rank ? 100 : h, n: Object.keys(R.players).length, wins: R.wins.length, time: me.rank ? R.wins.find(w => w.id === uid)?.at : 0 });
+    }
+    if (p === '/ws') {
+      if (req.headers.get('Upgrade') !== 'websocket') return new Response('websocket only', { status: 426 });
+      const [client, server] = Object.values(new WebSocketPair());
+      this.ctx.acceptWebSocket(server); server.serializeAttachment({ pending: true, at: t });
+      return new Response(null, { status: 101, webSocket: client });
+    }
+    return J({ error: 'not found' }, 404);
+  }
+
+  send(ws, o) { try { ws.send(JSON.stringify(o)); } catch {} }
+  all(o) { const s = JSON.stringify(o); for (const w of this.ctx.getWebSockets()) { const a = w.deserializeAttachment(); if (a?.uid) try { w.send(s); } catch {} } }
+  pub(R, full) { return { ps: Object.entries(R.players).map(([id, p]) => full ? { id: +id, n: p.n, look: p.look, x: p.x, y: p.y, rank: p.rank } : [+id, p.x, p.y, p.rank]) }; }
+  tell(R, t) { const full = R.rv && R.rv !== R.rvSent; if (full) R.rvSent = R.rv; this.all({ t: 's', ...this.pub(R, full), full: full ? 1 : 0, now: t }); R.bAt = t; }
+
+  async webSocketMessage(ws, msg) {
+    if (typeof msg !== 'string' || msg.length > 200) return;
+    let m; try { m = JSON.parse(msg); } catch { return; }
+    const a = ws.deserializeAttachment() || {}, R = await this.load(), t = now();
+    await this.kick(R, t);
+    if (a.pending) {
+      if (m.t !== 'auth' || !/^[\w-]{20,}$/.test(String(m.token || ''))) return ws.close(4401, 'auth');
+      const u = await this.env.DB.prepare('SELECT u.id FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > ?').bind(await sha256(m.token), t).first();
+      if (!u || !R || !R.players[u.id] || R.done) { this.send(ws, { t: 'gone' }); return ws.close(4403, 'not in jump'); }
+      for (const w of this.ctx.getWebSockets()) if (w !== ws && w.deserializeAttachment()?.uid === u.id) try { w.close(4002, 'dup'); } catch {}
+      ws.serializeAttachment({ uid: u.id }); R.rvSent = 0;
+      const P = R.players[u.id];
+      return this.send(ws, { t: 'hi', id: u.id, ...this.pub(R, true), me: { x: P.x, y: P.y }, rank: P.rank, wins: R.wins, start: R.start, endAt: R.endAt, seed: R.seed, now: t });
+    }
+    if (!a.uid || !R || R.done || t < R.start) return;
+    const P = R.players[a.uid]; if (!P) return;
+    if (m.t === 'p' && Number.isFinite(m.x) && Number.isFinite(m.y)) {
+      if (P.at && t - P.at < 150) return;
+      const ny = Math.max(0, Math.min(JUMPMAP.H, Math.round(m.y))), dt = P.at ? (t - P.at) / 1000 : 1;
+      if (P.y - ny > 260 + dt * 500) return;   // 한꺼번에 너무 높이 오름 (점프로는 못 감) → 무시
+      P.x = Math.max(0, Math.min(JUMPMAP.W, Math.round(m.x))); P.y = ny; P.at = t; P.top = Math.min(P.top ?? ny, ny);
+      if (t - (R.bAt || 0) > 400) this.tell(R, t);
+      return;
+    }
+    if (m.t === 'goal') {
+      const G = jumpMap(R.seed).goal;
+      if (P.rank || t >= R.endAt || Math.abs(P.y - G.y) > 160 || t - R.start < JUMPMAP.minClear * 1000) return this.send(ws, { t: 'nogoal' });
+      P.rank = R.wins.length + 1;
+      const w = { id: a.uid, n: P.n, r: P.rank, at: t - R.start };
+      R.wins.push(w);
+      if (P.rank === 1) R.endAt = Math.min(R.endAt, t + JUMPMAP.after * 1000);   // 2026-11-24 사용자: 1등 도착 뒤 30초
+      if (R.wins.length >= Object.keys(R.players).length) R.endAt = Math.min(R.endAt, t + JUMPMAP.outro * 1000);   // 모두 완주 → 곧 끝
+      await this.keep();
+      this.all({ t: 'win', ...w, endAt: R.endAt, now: t });
+    }
+  }
+  async webSocketClose(ws) { try { ws.close(); } catch {} }
+  async kick(R, t) {
+    if (!R || R.done || t < R.start) return;
+    const al = await this.ctx.storage.getAlarm();
+    if (!al) await this.ctx.storage.setAlarm(t + 50);
+    else if (al < t - 2000) await this.alarm();
+  }
+  async alarm() {
+    const R = await this.load(), t = now(); if (!R || R.done) return;
+    if (t < R.start - 50) return this.ctx.storage.setAlarm(R.start);
+    if (!Object.keys(R.players).length) { R.done = true; return this.keep(); }
+    if (t >= R.endAt) { R.done = true; await this.keep(); this.all({ t: 'end', now: t }); return; }
+    this.tell(R, t);
+    if (t - (R.kAt || 0) > 5000) { R.kAt = t; await this.keep(); }   // 자리 · 최고 높이는 5초마다 저장
+    await this.ctx.storage.setAlarm(t + 500);
+  }
+}

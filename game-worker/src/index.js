@@ -15,6 +15,7 @@ import { Chzzk } from './chzzk.js';
 export { Chzzk };
 import { Raid } from './raid.js';
 import { Quiz } from './quiz.js';
+import { Jump } from './jump.js';
 import { Jack } from './jack.js';
 export { Jack };
 import { raidGold, raidRankMul, RAID as RAID_R, setJobSale, jobSaleOn, WOLF_PET, SKIN_PRESET, JOB_OPEN, JOBS, JOB_REQ, JOB_SK, jobCost, jobPickCost, jobHad, jobOf, jobKills, jobSkHas, jobSkReq, jobFix, kwNeedAsk, kwSplit, CLASSES as KW_CLS, gdgDerive } from '../../assets/js/game-rules.js';   // 2026-11-23 전직 · 황금 던전 버프 빼기
@@ -22,9 +23,10 @@ import { SHARD_BACK, shardBackOf, shardOf, SHARD_SHOP, ITEM_NM_MAX, enhSum, RSCR
 import { maintGet, maintSet, MAINT_MSG } from './maint.js';
 import { track, bumpReject, scan, snapAll, restore, groups, hash as gHash, devOf } from './guard.js';
 export { Raid };
-export { Quiz };
+export { Quiz, Jump };
 const raidDO = env => env.RAID.get(env.RAID.idFromName('main'));
 const jackDO = env => env.JACK.get(env.JACK.idFromName('main'));   // 2026-11-23 💰 잭팟 레이드 방도 하나
+const jumpDO = env => env.JUMP.get(env.JUMP.idFromName('main'));   // 2026-11-24 점프맵 방 하나
 const quizDO = env => env.QUIZ.get(env.QUIZ.idFromName('main'));   // 2026-11-21 빙고 방도 하나 (클래스 이름은 Quiz)   // 레이드 방은 하나
 
 const ORIGINS = ['https://kimchibok75-code.github.io', 'https://kimchibok.com', 'https://www.kimchibok.com', 'http://localhost:5173', 'http://127.0.0.1:5173'];
@@ -79,6 +81,11 @@ export default {
       if (!ORIGINS.includes(origin)) return new Response('forbidden', { status: 403 });
       return jackDO(env).fetch(new Request('https://jack/ws', req));
     }
+    if (new URL(req.url).pathname === '/jump-ws') {   // 2026-11-24 점프맵
+      if (req.headers.get('Upgrade') !== 'websocket') return new Response('websocket only', { status: 426 });
+      if (!ORIGINS.includes(origin)) return new Response('forbidden', { status: 403 });
+      return jumpDO(env).fetch(new Request('https://jump/ws', req));
+    }
     if (new URL(req.url).pathname === '/bingo-ws') {   // 2026-11-21 빙고 (로그인·참가자 확인은 빙고 방이 첫 메시지로 함)
       if (req.headers.get('Upgrade') !== 'websocket') return new Response('websocket only', { status: 426 });
       if (!ORIGINS.includes(origin)) return new Response('forbidden', { status: 403 });
@@ -121,6 +128,7 @@ async function route(req, env, url) {
   if (m === 'GET' && p === '/api/legend') return json(await legends(env));   // 2026-11-21 광장 전광판: 최근 전설 물고기·작물 1명씩   // 2026-11-21 분수 잭팟 금액 · 역대 당첨자
   if (m === 'GET' && p === '/api/jack') { const j = await (await jackDO(env).fetch('https://jack/state')).json(); return json({ ...j, now: now() }); }   // 2026-11-23 잭팟 레이드 모집·진행 상태
   if (m === 'GET' && p === '/api/jack/result') return json(await (await jackDO(env).fetch(`https://jack/result?start=${Number(url.searchParams.get('start'))}&uid=${s.user.id}`)).json());
+  if (m === 'GET' && p === '/api/jump') { const j = await (await jumpDO(env).fetch('https://jump/state')).json(); return json({ ...j, now: now() }); }   // 2026-11-24 점프맵 모집·진행 상태
   if (m === 'GET' && p === '/api/bingo') { const j = await (await quizDO(env).fetch('https://quiz/state')).json(); return json({ ...j, now: now() }); }   // 2026-11-21 빙고 모집·진행 상태
   if (m === 'GET' && p === '/api/raid') { const j = await (await raidDO(env).fetch('https://raid/state')).json(); return json({ ...j, now: now() }); }
   if (m === 'GET' && p === '/api/whoami') return json({ nick: s.user.nick, admin: !!s.user.is_admin });   // 홈페이지(모드 추천 편집 버튼)용. 게임 정산은 안 함
@@ -838,6 +846,22 @@ const GAME = {
     /* 2026-11-24 사냥 중에도 신청만 받음 (시작 시각에 화면이 사냥터를 나와 잭팟 맵으로 감) */
     const jobQuit = c.jobAt ? GAME['/api/job/quit'](c, {}, at) : null;
     return { jack: { start: j.start, end: j.end, n: j.n, win: j.win || 0 }, jobQuit };
+  },
+  async '/api/jump/join'(c, b, at, out, env, user) {   // 2026-11-24 점프맵 참여 (빙고와 같음)
+    townOnly(c);
+    const res = await jumpDO(env).fetch('https://jump/join', { method: 'POST', body: JSON.stringify({ start: Number(b.start), uid: user.id, nick: user.nick, look: lookOf(c) }) });
+    const j = await res.json(); if (!res.ok) fail(400, j.error || '참여하지 못했어요');
+    const jobQuit = c.jobAt ? GAME['/api/job/quit'](c, {}, at) : null;
+    return { jump: { start: j.start, seed: j.seed, n: j.n }, jobQuit };
+  },
+  // 점프맵 끝: 칭호 · 뱃지용 기록만 (사용자: 보상은 칭호 · 뱃지만). cnt.jumpPlay 참여 · jumpClear 완주 · jump1 1위 · jumpBest 가장 빠른 완주(ms)
+  async '/api/jump/claim'(c, b, at, out, env, user) {
+    const start = Number(b.start); if (c.life.jpGot === start) fail(400, '이미 기록했어요');
+    const res = await jumpDO(env).fetch(`https://jump/result?start=${start}&uid=${user.id}`), j = await res.json(); if (!res.ok) fail(400, j.error || '기록이 없어요');
+    c.life.jpGot = start; cntAdd(c, 'jumpPlay');
+    const rank = Math.max(0, j.rank | 0), cn = c.life.cnt;
+    if (rank) { cntAdd(c, 'jumpClear'); if (rank === 1) cntAdd(c, 'jump1'); if (j.time) cn.jumpBest = cn.jumpBest ? Math.min(cn.jumpBest, j.time) : j.time; }
+    return { jump: { rank, high: j.high || 0, n: j.n, wins: j.wins, time: j.time || 0, clears: cn.jumpClear || 0, plays: cn.jumpPlay || 0 }, log: ['jump', rank ? `${rank}위` : `높이 ${j.high}%`], chron: rank === 1 ? ['jump', `점프맵 1위! (${j.n}명 중)`] : null };
   },
   async '/api/bingo/join'(c, b, at, out, env, user) {
     townOnly(c);
@@ -1809,6 +1833,11 @@ async function admin(p, m, req, env, user, url) {
       return { jack: r };
     });
   }
+  if (m === 'POST' && p === '/api/admin/jump') {   // 2026-11-24 점프맵: 지금부터 2분 모집
+    const res = await jumpDO(env).fetch('https://jump/force', { method: 'POST', body: '{}' }), j = await res.json(); if (!res.ok) fail(400, j.error);
+    await toRooms(env, { act: 'jump', start: j.start }); await done('jump', String(j.start));
+    return json({ ok: true, start: j.start });
+  }
   if (m === 'POST' && p === '/api/admin/bingo') {   // 2026-11-21 빙고: 지금부터 2분 모집 (김치복 캐릭터가 숫자를 불러 줌)
     const ku = await DB.prepare("SELECT c.* FROM characters c JOIN users u ON u.id = c.user_id WHERE u.nick = '김치복'").first();
     const host = ku ? { n: '김치복', ...lookRow(ku) } : null;
@@ -1846,6 +1875,12 @@ async function admin(p, m, req, env, user, url) {
     const use = cols.filter(c => c in src);
     await DB.prepare(`UPDATE characters SET ${use.map(c => c + ' = ?').join(', ')}, ver = ver + 1 WHERE user_id = ?`).bind(...use.map(c => src[c]), user.id).run();
     await done(p.endsWith('top') ? 'play-top' : 'play-back', src.top_nick || ''); return json({ ok: true, msg });
+  }
+  if (m === 'POST' && p === '/api/admin/jump-now') {   // 2026-11-24 점프맵 모집 건너뛰기 (개발자)
+    if (!isDev) fail(403, '테스트 계정에서만 쓸 수 있어요');
+    const res = await jumpDO(env).fetch('https://jump/now', { method: 'POST', body: '{}' }), j = await res.json(); if (!res.ok) fail(400, j.error);
+    await toRooms(env, { act: 'jump', start: j.start }); await done('jump-now', String(j.start));
+    return json({ ok: true, start: j.start, end: j.end, seed: j.seed });
   }
   if (m === 'POST' && p === '/api/admin/raid-now') {   // 2026-11-22 레이드 모집 건너뛰기 (테스트 계정만)
     if (!isDev) fail(403, '테스트 계정에서만 쓸 수 있어요');

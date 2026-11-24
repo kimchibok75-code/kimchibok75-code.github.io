@@ -557,6 +557,10 @@ export const MONS = {
   // 2026-11-22 화산 지대(85~105, 화상) · 설원 지대(105~125, 빙결). 예전보다 공격적: 더 멀리서 알아채고 빨리 쫓아옴 (화면 FIELD_AGGRO)
   // 2026-11-22 화산 몬스터 크기 키움 (사용자: 작아 보임) — 도마뱀·슬라임 1.3 · 전갈 1.4 · 용암 거인 2.8
   flizard: M('불꽃 도마뱀', 90, 48000, 1500, 3500, 770, '#e0582c', 1.3, 'ears', false, 'flizard'), lslime: M('용암 슬라임', 95, 58000, 1650, 4150, 910, '#ff7a2a', 1.3, 'cap', true, 'lslime'), vscorp: M('화산 전갈', 100, 70000, 1820, 4850, 1070, '#7a3a2a', 1.4, 'ears', false, 'vscorp'),
+  // 2026-11-24 사용자: 너무 잘 잡혀서 체력 ×2 · 공격 ×1.4 (보스도) → 그 뒤 경험치 성채 ×1.25 · 마도서관 ×1.35 (위 사냥터에 갈 이유)
+  // 2026-11-24 시계태엽 성채(125~145, 태엽 · 시간 지연) · 봉인된 마도서관(145~165, 마법 · 봉인). 고레벨답게 더 세고 공격적 (화면 FIELD_AGGRO · 기믹)
+  cknight: M('태엽 기사', 130, 430000, 6160, 16250, 2450, '#c9a64a', 1.45, 'ears', false, 'cknight'), gdrone: M('톱니바퀴 드론', 135, 500000, 6720, 18125, 2800, '#e0b040', 1.35, 'bot', true, 'gdrone'), cdoll: M('태엽 인형', 140, 580000, 7350, 20000, 3150, '#e8c8a0', 1.35, 'ears', true, 'cdoll'),
+  grimoire: M('마법서', 150, 860000, 10360, 27000, 3900, '#6a3fa0', 1.35, 'wing', true, 'grimoire'), inkm: M('잉크 괴물', 155, 1020000, 11340, 30375, 4400, '#3a2a5a', 1.45, 'cap', true, 'inkm'), pgolem: M('종이 골렘', 160, 1200000, 12320, 33750, 4900, '#e8dcc0', 1.5, 'rock', false, 'pgolem'),
   swolf: M('설원 늑대', 110, 100000, 2600, 7800, 1380, '#d8e4f0', 1.4, 'ears', false, 'swolf'), fspider: M('서리 거미', 115, 120000, 2850, 9200, 1620, '#8fc8e8', 1.35, 'ears', true, 'fspider'), ispirit: M('얼음 정령', 120, 142000, 3100, 10600, 1870, '#bfe8ff', 1.35, 'wing', true, 'ispirit'),
 };
 export const FIELDS = [
@@ -568,6 +572,9 @@ export const FIELDS = [
   { id: 'swamp', n: '독안개 늪지', i: '🐊', min: 70, max: 85, tier: 5, mons: ['snake', 'croc', 'slime'], boss: M('거대 코브라', 87, 832000, 2310, 80600, 32500, '#5c3a6e', 2.4, 'ears', true, 'cobra'), g: ['#5d7a4a', '#566f44'], deco: 'tree' },
   { id: 'volcano', n: '불타는 화산 지대', i: '🌋', min: 85, max: 105, tier: 6, mons: ['flizard', 'lslime', 'vscorp'], boss: M('용암 거인', 107, 1300000, 4000, 150000, 60000, '#5a2a1e', 2.8, 'rock', false, 'lgiant'), g: ['#5a3a30', '#523428'], deco: 'rock' },
   { id: 'snow', n: '얼어붙은 설원 지대', i: '❄️', min: 105, max: 125, tier: 7, mons: ['swolf', 'fspider', 'ispirit'], boss: M('설원 트롤', 127, 2300000, 6600, 275000, 92000, '#9fb6c8', 3, 'ears', false, 'troll'), g: ['#e6eef5', '#dde7f0'], deco: 'rock' },
+  // 2026-11-24 벽이 있는 그림 (wall): 그림 전체를 더 크게 그리고, 몬스터가 다니는 바닥(그림 픽셀 x0~x1, y0~y1)만 놀이 자리 hw × hh칸 (보통 26 × 18과 넓이가 비슷)
+  { id: 'clock', n: '시계태엽 성채', i: '⚙️', min: 125, max: 145, tier: 8, mons: ['cknight', 'gdrone', 'cdoll'], boss: M('기계장치의 군주', 147, 9400000, 15700, 590000, 150000, '#d4a640', 2.6, 'bot', false, 'clord'), g: ['#6a6068', '#625860'], deco: 'rock', wall: { x0: 150, y0: 215, x1: 1390, y1: 850, hw: 25, hh: 13 } },
+  { id: 'library', n: '봉인된 마도서관', i: '📚', min: 145, max: 165, tier: 9, mons: ['grimoire', 'inkm', 'pgolem'], boss: M('금서의 관리자', 167, 19200000, 26600, 1080000, 260000, '#5a3a8a', 2.6, 'wing', true, 'keeper'), g: ['#5a4a6a', '#524262'], deco: 'rock', wall: { x0: 135, y0: 230, x1: 1400, y1: 850, hw: 25, hh: 13 } },
 ];
 // 2026-11-21 사냥터 보스를 더 크게(그림 ×1.3) · 조금 더 세게(체력 ×1.25, 공격 ×1.15). 보상은 그대로
 export const BOSS_BUFF = { s: 1.3, hp: 1.25, atk: 1.15 };
@@ -607,9 +614,18 @@ export const GIMMICK = {
   icetrap: { n: '빙결 거미줄', i: '🕸️', cd: 5.5, m: 1.6, hp: .06, warn: .75, chill: 2, slow: .6 }, // 얼음 거미줄 뭉치 → 빙결 2
   shards: { n: '고드름 비', i: '🧊', cd: 5.5, m: 2.2, hp: .07, warn: 1, chill: 1, slow: .4 },     // 내 둘레 하늘에서 고드름 5개가 떨어짐
   avalanche: { n: '눈사태', i: '🏔️', cd: 6, m: 3.2, hp: .1, warn: 1.1, chill: 2, slow: .8 },      // 내려찍어 둘레로 얼음 가시가 퍼져 나감
+  // 2026-11-24 성채(slow: 시간 지연) · 마도서관(sil: 봉인 = 그 초 동안 스킬을 못 씀, 화면만). 고레벨이라 화려하고 아픔
+  gearslash: { n: '톱니 돌진 베기', i: '⚙️', cd: 4.5, m: 2.4, hp: .07, warn: .65 },               // 빨간 줄 예고 → 톱니바퀴를 두르고 일직선으로 돌진하며 벰
+  sawbolt: { n: '회전 톱날', i: '🪚', cd: 5, m: 2, hp: .06, warn: .7 },                           // 톱날 3개를 부채꼴로 쏨 → 끝까지 갔다가 되돌아옴
+  windup: { n: '태엽 폭발', i: '🎎', cd: 6, m: 2.6, hp: .08, warn: 1.1, slow: .5 },              // 태엽을 끝까지 감았다가 톱니 고리 두 겹이 퍼져 나감 → 맞으면 느려짐
+  clockstop: { n: '시간 정지', i: '🕰️', cd: 6, m: 3.3, hp: .1, warn: 1.3, slow: .8 },             // 내 발밑에 거대한 시계판 → 바늘이 한 바퀴 돌면 시간이 멈춤 (맞으면 잠깐 못 움직임)
+  pagestorm: { n: '마법서 폭풍', i: '📖', cd: 4.5, m: 1.9, hp: .06, warn: .6, sil: 2 },          // 빛나는 책장 5장을 부채꼴로 날림 (조금씩 따라옴) → 맞으면 봉인
+  inkpool: { n: '잉크 늪', i: '🖋️', cd: 5.5, m: 1.8, hp: .06, warn: .8, slow: .5 },              // 잉크 덩이 3개를 던짐 → 떨어진 자리에 잉크 웅덩이 (밟으면 느려지고 앞이 어두워짐)
+  papercut: { n: '종이 칼날 폭풍', i: '📜', cd: 6, m: 2.8, hp: .09, warn: .9 },                  // 땅을 내려쳐 종이 칼날이 8방향으로 퍼져 나감
+  forbid: { n: '금서 해방', i: '🔮', cd: 6, m: 3.4, hp: .1, warn: 1.3, sil: 3 },                 // 내 발밑에 봉인 마법진 + 둘레를 도는 마법 구슬 8개가 한꺼번에 날아듦 → 맞으면 봉인
   bossCd: 1, bossHp: .4,   // 보스: 쿨타임 그대로, 체력 % 피해는 40%만 (보스는 원래 세서)
 };
-export const MON_GIM = { rat: 'run', hen: 'fly', boar: 'dash', wolf: 'run', shroom: 'jump', vine: 'dash', eagle: 'fly', turtle: 'dash', golem: 'jump', drone: 'fly', guard: 'dash', fixbot: 'jump', kingboar: 'dash', bear: 'jump', lord: 'jump', boss: 'fly', bat: 'sonic', spider: 'web', ogolem: 'shard', mole: 'burrow', snake: 'venom', croc: 'sweep', slime: 'goo', cobra: 'spit', flizard: 'flame', lslime: 'magma', vscorp: 'tail', lgiant: 'erupt', swolf: 'frostbite', fspider: 'icetrap', ispirit: 'shards', troll: 'avalanche' };
+export const MON_GIM = { cknight: 'gearslash', gdrone: 'sawbolt', cdoll: 'windup', clord: 'clockstop', grimoire: 'pagestorm', inkm: 'inkpool', pgolem: 'papercut', keeper: 'forbid', rat: 'run', hen: 'fly', boar: 'dash', wolf: 'run', shroom: 'jump', vine: 'dash', eagle: 'fly', turtle: 'dash', golem: 'jump', drone: 'fly', guard: 'dash', fixbot: 'jump', kingboar: 'dash', bear: 'jump', lord: 'jump', boss: 'fly', bat: 'sonic', spider: 'web', ogolem: 'shard', mole: 'burrow', snake: 'venom', croc: 'sweep', slime: 'goo', cobra: 'spit', flizard: 'flame', lslime: 'magma', vscorp: 'tail', lgiant: 'erupt', swolf: 'frostbite', fspider: 'icetrap', ispirit: 'shards', troll: 'avalanche' };
 export const gimOf = (mon, boss) => { const k = MON_GIM[mon.k]; if (!k || GIMMICK.off) return null; const G = GIMMICK[k]; return { k, ...G, cd: G.cd * (boss ? GIMMICK.bossCd : 1), hp: G.hp * (boss ? GIMMICK.bossHp : 1) }; };
 // 기믹 한 번의 피해 = 보통 공격 × m + 최대 체력 × hp
 export const gimDmg = (mon, D, gm) => D.god ? 0 : Math.round(biteDmg(mon, D) * gm.m + D.maxHp * gm.hp);
@@ -964,6 +980,7 @@ export const TITLES = [
   tt('bg1', '첫 빙고를 외친', '빙고', 'bingo', 1, { expP: 1 }, '빙고 1번 성공'), tt('bg10', '빙고에 익숙한', '빙고', 'bingo', 10, { expP: 2 }, '빙고 10번 성공'),
   tt('bg50', '숫자를 놓치지 않는', '빙고', 'bingo', 50, { expP: 3, goldP: 1 }, '빙고 50번 성공'),
   tt('bgt3', '손이 빠른', '빙고', 'bingoTop3', 3, { expP: 2 }, '빙고 3위 안에 3번'), tt('bgw1', '빙고왕인', '빙고', 'bingo1', 1, { expP: 2, goldP: 1 }, '빙고 1위'),
+  tt('jp1', '하늘에 닿은', '점프맵', 'jumpClear', 1, { spdP: 2 }, '점프맵 완주'), tt('jp10', '발이 가벼운', '점프맵', 'jumpClear', 10, { spdP: 3, expP: 1 }, '점프맵 10번 완주'), tt('jpw1', '점프왕인', '점프맵', 'jump1', 1, { expP: 2 }, '점프맵 1위'),   // 2026-11-24 점프맵 칭호
   tt('bgw10', '전설의 빙고왕인', '빙고', 'bingo1', 10, { expP: 3, goldP: 2 }, '빙고 1위 10번'), tt('bgp20', '빙고판을 사랑하는', '빙고', 'bingoPlay', 20, { goldP: 2 }, '빙고 20번 참여'),
   tt('wi10', '소원을 비는', '마을', 'wish', 10, { goldP: 1 }, '소원 10번'), tt('wi100', '분수의 단골인', '마을', 'wish', 100, { goldP: 2, expP: 1 }, '소원 100번'),
   tt('jack', '대박이 난', '마을', 'jackpot', 1, { goldP: 3 }, '분수에서 대박 (아주 드묾)'),
@@ -1047,7 +1064,8 @@ export const BADGES = [
   { id: 'rdragon', n: '레드 드래곤 뱃지', g: '레이드', d: '레드 드래곤 레이드 스킨 6개를 모두 모으기', raid: 'rdragon' },
   { id: 'ogre', n: '오우거 뱃지', g: '레이드', d: '오우거 레이드 스킨 6개를 모두 모으기', raid: 'ogre' },
   { id: 'lich', n: '서리 해골 군주 뱃지', g: '레이드', d: '서리 해골 군주 레이드 스킨 6개를 모두 모으기', raid: 'lich' },
-  { id: 'bingo', n: '빙고 뱃지', g: '빙고', d: '빙고 10번 성공', bingo: 10 },   // 2026-11-21
+  { id: 'bingo', n: '빙고 뱃지', g: '빙고', d: '빙고 10번 성공', bingo: 10 },
+  { id: 'jump', n: '점프 뱃지', g: '점프맵', d: '점프맵 완주', jump: 1 },   // 2026-11-24   // 2026-11-21
   ...FISH_LIST.map(f => ({ id: 'f_' + f.id, n: `${f.n} 뱃지`, g: f.sea ? '바다 물고기' : '민물 물고기', d: `${f.n} 낚기`, fish: f.id })),
   ...CROP_LIST.map(x => ({ id: 'c_' + x.id, n: `${x.n} 뱃지`, g: '작물', d: `${x.n} 수확하기`, crop: x.id })),   // 2026-11-20
   // 2026-11-21 몬스터 뱃지: 일반 몬스터는 100마리, 보스는 10마리 잡으면 (서버 hunt.js가 cnt.mk_종류로 셈)
@@ -1062,6 +1080,7 @@ export const hasBadge = (c, id) => { const b = badgeOf(id); if (!b) return false
   if (b.crop) return !!c.life?.cnt?.['cc_' + b.crop];
   if (b.mon) return (c.life?.cnt?.['mk_' + b.mon] || 0) >= b.need;
   if (b.bingo) return (c.life?.cnt?.bingo || 0) >= b.bingo;
+  if (b.jump) return (c.life?.cnt?.jumpClear || 0) >= b.jump;
   return true; };
 export function titleFx(c) { const fx = {}; for (const id of c.life?.titles || []) addFx(fx, titleOf(id)?.fx || {}); return fx; }
 // 효과 합계: 가진 칭호 전부 + 지금 버프 + 장비 옵션(방어구 3칸 + 지금 클래스 무기)
@@ -1322,27 +1341,28 @@ const SK = (id, cls, n, i, r, cd, k, o, d) => ({ id, cls, n, i, r, cd, k, ...o, 
 export const FAIRY = { dur: 10, fr: .5, m: .5 };
 export const SKILLS = [
   SK('s_bash', 'sword', '돌진 베기', '🏃', 1, 2.3, 'hit', { m: 1.7, stun: .3, dash: 1 },   // 2026-11-22 쿨타임 2.5 → 2.3초 (검사 쿨타임 약 10% 줄임). 2026-11-21 쿨타임 6 → 2.5초 (사용자 요청), 대신 피해·기절 조금 줄임
-  '멀리 있는 몬스터에게 순식간에 달려들어 베고 잠깐 휘청이게 함 (주변 몬스터도 함께)'),
-  SK('s_whirl', 'sword', '회오리 베기', '⚔️', 1, 9, 'hit', { m: .75, x: 3 }, '몸을 돌리며 빠르게 세 번 벰 (주변 몬스터 모두)'),
-  SK('s_guard', 'sword', '철벽 방패', '🛡️', 2, 13.5, 'shield', { x: 2 }, '방패를 들어 다음 공격을 막음'),
-  SK('s_roar', 'sword', '전투 함성', '📣', 2, 18, 'buff', { atk: 30, dur: 6 }, '함성을 질러 잠깐 공격력이 오름'),
-  SK('s_quake', 'sword', '대지 가르기', '⛰️', 3, 16, 'hit', { m: 4.6, stun: 1.5 }, '땅을 갈라 주변 몬스터 모두에게 큰 피해를 주고 멈추게 함'),
+  '달려들어 베기 · 기절'),
+  SK('s_whirl', 'sword', '회오리 베기', '⚔️', 1, 9, 'hit', { m: .75, x: 3 }, '주변 3연속 베기'),
+  SK('s_guard', 'sword', '철벽 방패', '🛡️', 2, 13.5, 'shield', { x: 2 }, '공격 막기'),
+  SK('s_roar', 'sword', '전투 함성', '📣', 2, 18, 'buff', { atk: 30, dur: 6 }, '공격력 증가'),
+  SK('s_quake', 'sword', '대지 가르기', '⛰️', 3, 16, 'hit', { m: 4.6, stun: 1.5 }, '주변 강타 · 기절'),
   // 2026-11-21 불굴의 의지(회복) → 검기 날리기: 초승달 검기를 멀리 날려 지나가는 길의 몬스터 모두 벰. id는 그대로 (모은 장 수 유지)
-  SK('s_will', 'sword', '검기 날리기', '🌙', 3, 12.5, 'hit', { m: 4.2, wave: 1 }, '검을 크게 휘둘러 초승달 검기를 멀리 날림 (지나가는 길의 몬스터 모두)'),
-  SK('b_multi', 'bow', '연속 사격', '🏹', 1, 3.66, 'hit', { m: .8, x: 3 }, '화살 세 발을 빠르게 연달아 쏨'),
-  SK('b_poison', 'bow', '독화살', '🧪', 1, 9, 'hit', { m: 1, dot: 1.6 }, '독 묻은 화살. 맞은 몬스터가 몇 초 동안 독 피해를 입음'),
-  SK('b_roll', 'bow', '뒤로 구르기', '💨', 2, 13, 'shield', { x: 2 }, '재빨리 굴러서 다음 공격을 피함'),
-  SK('b_eye', 'bow', '매의 눈', '👀', 2, 20, 'buff', { crit: 35, dur: 7 }, '약점을 꿰뚫어 봐 잠깐 치명타 확률이 크게 오름. 그동안 치명타 상한이 70% → 100%로 풀리고, 100%를 넘는 확률은 치명타 피해로 바뀜'),
-  SK('b_pierce', 'bow', '관통 화살', '🎯', 3, 15, 'hit', { m: 5 }, '힘껏 당겨 쏘는 묵직한 한 발'),
-  SK('b_rain', 'bow', '화살비', '🌧️', 3, 22, 'hit', { m: 1.25, x: 5 }, '하늘에서 화살이 다섯 번 쏟아짐'),
-  SK('m_fire', 'staff', '불덩이', '🔥', 1, 3.66, 'hit', { m: 2.1 }, '뜨거운 불덩이를 날림'),   // 2026-11-24 연속 사격·불덩이 쿨타임 6 → 3.66 (최대 Lv.10에서 3초, skPow cd × .82)
-  SK('m_ice', 'staff', '얼음 창', '❄️', 1, 10, 'hit', { m: 1.6, stun: 2 }, '얼음 창으로 찌르고 몬스터를 얼려 멈추게 함'),
-  SK('m_shield', 'staff', '마법 보호막', '🔮', 2, 16, 'shield', { x: 3 }, '보호막이 다음 공격 세 번을 막음'),
-  SK('m_bolt', 'staff', '번개 사슬', '⚡', 2, 12, 'hit', { m: .85, x: 4, chain: 1 }, '번개가 주변 몬스터로 튀며 최대 네 마리를 때림 (혼자면 같은 몬스터를 네 번)'),
+  // 2026-11-24 사용자: 스킬 설명은 짧게 (자세한 숫자는 skText 줄)
+  SK('s_will', 'sword', '검기 날리기', '🌙', 3, 12.5, 'hit', { m: 4.2, wave: 1 }, '관통 검기'),
+  SK('b_multi', 'bow', '연속 사격', '🏹', 1, 3.66, 'hit', { m: .8, x: 3 }, '3연발'),
+  SK('b_poison', 'bow', '독화살', '🧪', 1, 9, 'hit', { m: 1, dot: 1.6 }, '독 피해'),
+  SK('b_roll', 'bow', '뒤로 구르기', '💨', 2, 13, 'shield', { x: 2 }, '공격 회피'),
+  SK('b_eye', 'bow', '매의 눈', '👀', 2, 20, 'buff', { crit: 35, dur: 7 }, '치명타 강화'),
+  SK('b_pierce', 'bow', '관통 화살', '🎯', 3, 15, 'hit', { m: 5 }, '강한 한 발'),
+  SK('b_rain', 'bow', '화살비', '🌧️', 3, 22, 'hit', { m: 1.25, x: 5 }, '5연속 화살비'),
+  SK('m_fire', 'staff', '불덩이', '🔥', 1, 3.66, 'hit', { m: 2.1 }, '불덩이 발사'),   // 2026-11-24 연속 사격·불덩이 쿨타임 6 → 3.66 (최대 Lv.10에서 3초, skPow cd × .82)
+  SK('m_ice', 'staff', '얼음 창', '❄️', 1, 10, 'hit', { m: 1.6, stun: 2 }, '빙결 · 멈춤'),
+  SK('m_shield', 'staff', '마법 보호막', '🔮', 2, 16, 'shield', { x: 3 }, '공격 막기 · 필살기 확률 증가'),   // 2026-11-24 막기 스킬은 캐릭터창에서 설명 대신 지금 막는 횟수만 (skText)
+  SK('m_bolt', 'staff', '번개 사슬', '⚡', 2, 12, 'hit', { m: .85, x: 4, chain: 1 }, '최대 4마리 연쇄'),
   // 2026-11-22 치유의 빛(회복, 거의 쓸모없었음) → 요정 소환: 작은 요정이 dur초 동안 내 둘레를 날며 fr초마다 목표를 공격 (피해 m배). id는 그대로 (모은 장 수 유지)
   //   cd = 요정이 있는 10초 + 그 뒤 쿨타임 10초 (쓴 때부터 20초)
-  SK('m_heal', 'staff', '요정 소환', '🧚', 3, 20, 'summon', { m: FAIRY.m, dur: FAIRY.dur, fr: FAIRY.fr }, '작은 요정을 불러 10초 동안 내 둘레를 날며 함께 공격함'),
-  SK('m_meteor', 'staff', '메테오', '☄️', 3, 30, 'hit', { m: 8.5, stun: 1 }, '하늘에서 운석을 떨어뜨림'),
+  SK('m_heal', 'staff', '요정 소환', '🧚', 3, 20, 'summon', { m: FAIRY.m, dur: FAIRY.dur, fr: FAIRY.fr }, '요정이 함께 공격'),
+  SK('m_meteor', 'staff', '메테오', '☄️', 3, 30, 'hit', { m: 8.5, stun: 1 }, '운석 강타 · 기절'),
 ];
 export const skillOf = id => SKILLS.find(s => s.id === id);
 export const SK_RARE = { 1: { n: '보통', c: '#5d6b7e' }, 2: { n: '희귀', c: '#2f6fd0' }, 3: { n: '전설', c: '#e0731c' } };
@@ -1361,8 +1381,8 @@ export function skPow(s, lv) {
 export function skText(s, lv) {
   const p = skPow(s, lv), pc = x => Math.round(x * 100) + '%';
   const eff = s.k === 'hit' ? `피해 ${pc(p.m)}${p.n > 1 ? ` × ${p.n}번` : ''}${p.stun ? ` · ${p.stun}초 멈춤` : ''}${p.dot ? ` · 독 ${pc(p.dot)}` : ''}`
-    : s.k === 'summon' ? `${p.dur}초 동안 요정이 ${p.fr}초마다 공격 · 한 번 피해 ${pc(p.m)}`
-    : s.k === 'heal' ? `체력 ${Math.round(p.v)}% 회복` : s.k === 'shield' ? `공격 ${p.sh}번 막기${s.id === 'm_shield' ? ` · ${MSHIELD.sec}초 동안 필살기 확률 +${MSHIELD.add}%p (최대 ${MSHIELD.cap}%)` : ''}` : `${p.dur}초 동안 ${p.atk ? `공격력 +${Math.round(p.atk)}%` : `치명타 +${Math.round(p.crit)}%p · 치명타 상한 100% · 넘는 1%p당 치명타 피해 +${CRIT_OVER.k}%`}`;
+    : s.k === 'summon' ? `${p.dur}초 · ${p.fr}초마다 피해 ${pc(p.m)}`
+    : s.k === 'heal' ? `체력 ${Math.round(p.v)}% 회복` : s.k === 'shield' ? `공격 ${p.sh}번 ${s.id === 'b_roll' ? '피하기' : '막기'}${s.id === 'm_shield' ? ` · ${MSHIELD.sec}초 동안 필살기 확률 +${MSHIELD.add}%p (최대 ${MSHIELD.cap}%)` : ''}` : `${p.dur}초 동안 ${p.atk ? `공격력 +${Math.round(p.atk)}%` : `치명타 +${Math.round(p.crit)}%p · 상한 100% · 넘는 1%p당 치명 피해 +${CRIT_OVER.k}%`}`;
   return `${eff} · 쿨타임 ${(s.k === 'summon' ? p.cd - p.dur : p.cd).toFixed(1)}초`;   // 요정: 요정이 사라진 뒤부터 센 쿨타임
 }
 // 가진 스킬: c.life.sk = { 스킬id: 모은 장 수 }. 지금 클래스 스킬만 사냥에서 씀
@@ -1777,6 +1797,45 @@ export function houseSettle(h, now) {
 // tick = 서버가 위치를 알리는 간격(초) · send = 화면이 내 위치를 보내는 간격 · per = 한 대에 나오는 돈 = 걸린 돈 ÷ max(minHits, 참가자 × hitsPer)
 export const JACK = { recruit: 120e3, fight: 60e3, outro: 6e3, share: .1, cap: 150, W: 40, H: 28, aspd: .22, range: 64, far: 150, minN: 4, spd: 165, winSpd: 180, coinN: 3, coinR: 26, land: .55, minHits: 200, hitsPer: 120, tick: .1, send: .1 };
 export const jackPer = (pool, n) => Math.max(1, Math.floor(pool / Math.max(JACK.minHits, n * JACK.hitsPer)));
+// ───────── 🦘 점프맵 (2026-11-24 사용자: 빙고처럼 관리자가 열면 모집 → 다 같이 2D 옆모습 맵을 위로 올라가는 경주. 좌우 이동 + 점프만) ─────────
+// 맵은 판마다 무작위(seed, 서버가 정함) → 화면 · 서버가 jumpMap(seed)로 같은 발판 · 방해물을 만듦. 좌표는 픽셀, y는 아래로 갈수록 큼 (발 높이)
+// 목표는 맨 위 👑 왕관 발판 하나. 세이브 포인트 없음 (사용자) → 떨어지면 아래 발판으로 그대로 떨어짐
+// 방해물: 발판 위를 굴러다니는 가시 공 · 가로로 날아다니는 새 → 닿으면 밀려남 (시작 뒤 흐른 시간으로 자리가 정해져서 모두 같은 자리에 보임)
+// 보상은 칭호 · 뱃지만 (사용자): cnt.jumpPlay 참여 · jumpClear 완주 · jump1 1위
+// 2026-11-24 사용자: 점프 덜 과하게 (vj 800 → 620, 2단 점프 .7), 발판 간격도 그에 맞춤
+export const JUMPMAP = { recruit: 120e3, time: 300, cap: 150, outro: 6, W: 640, H: 5000, g: 1900, vj: 620, v2: .7, sp: 220, fall: 360, minClear: 30, cpGap: 3, after: 30, knock: [330, 260], stun: .45 };   // after: 1등이 도착하면 그때부터 30초 뒤 끝 (사용자)
+// 2단 점프(꼭대기에서 한 번 더)까지 써서 dy만큼 높은 곳에 내릴 때 갈 수 있는 가장 먼 가로 거리 (화면 jpJump와 같은 숫자)
+export const jumpReach = dy => { const M = JUMPMAP; let x = 0, y = 0, vy = M.vj, d2 = false, best = 0; for (let i = 0; i < 600; i++) { const dt = .005; vy -= M.g * dt; if (!d2 && vy <= 0) { vy = M.vj * M.v2; d2 = true; } y += vy * dt; x += M.sp * dt; if (d2 && vy < 0 && y <= dy) break; if (d2 && y >= dy) best = x; } return best; };
+const JM_MEM = new Map();
+export function jumpMap(seed = 1) {
+  if (JM_MEM.has(seed)) return JM_MEM.get(seed);
+  const M = JUMPMAP; let s = seed >>> 0; const rnd = () => { s = (s + 0x6D2B79F5) >>> 0; let z = s; z = Math.imul(z ^ (z >>> 15), z | 1); z ^= z + Math.imul(z ^ (z >>> 7), z | 61); return ((z ^ (z >>> 14)) >>> 0) / 4294967296; };
+  const P = [{ x: 0, y: M.H - 40, w: M.W, ground: 1 }], Z = []; let y = M.H - 40, x = M.W / 2 - 60, n = 0, cp = 0; const isCpN = () => false;   /* 2026-11-24 사용자: 세이브 포인트(깃발) 없음 */
+  while (y > 330) {
+    const hard = 1 - y / M.H;   // 위로 갈수록 어려움 (0 → 1)
+    const dy = 72 + rnd() * (14 + hard * 14); y -= dy; n++;
+    const reach = jumpReach(dy), far = !isCpN(n) && hard > .15 && rnd() < .22 + hard * .2, lim = far ? reach * (.84 + hard * .08) : reach * (.42 + rnd() * .12);   // 위로 갈수록 가끔 2단 점프 한계까지 멀리
+    const isCp = isCpN(n), w = isCp ? 160 : Math.round(140 - hard * 70 - rnd() * 20);
+    const pw = P[P.length - 1].ground ? 120 : P[P.length - 1].w;
+    let dir = rnd() < .5 ? -1 : 1; { const room = d => d > 0 ? M.W - 16 - (x + pw) - w : x - 16 - w; if (room(dir) < (far ? lim : 40)) dir = -dir; }
+    let nx = far ? (dir > 0 ? x + pw + lim : x - lim - w) : x + dir * (40 + rnd() * (lim + 10)); nx = Math.max(16, Math.min(M.W - w - 16, nx));
+    const gap = nx > x ? nx - (x + pw) : x - (nx + w); if (gap > lim) nx += (nx > x ? -1 : 1) * (gap - lim);   // 너무 멀면 당김
+    const p = { x: Math.round(nx), y: Math.round(y), w, ...(isCp ? { cp: ++cp } : {}) }; P.push(p); x = nx;
+    if (!isCp && !far && hard > .12 && w >= 70 && rnd() < .18 + hard * .2) Z.push({ k: 'ball', pi: P.length - 1, ph: rnd() * 6.28, v: .7 + rnd() * .8 + hard * .6 });   // 가시 공: 발판 위를 오감
+    if (hard > .2 && n % 6 === 3 && rnd() < .8) Z.push({ k: 'bird', y: Math.round(y - 50 - rnd() * 20), ph: rnd() * 2000, v: 110 + rnd() * 70 + hard * 60, d: rnd() < .5 ? 1 : -1 });   // 새: 가로로 날아감
+  }
+  P.push({ x: Math.round(M.W / 2 - 110), y: Math.round(y - 95), w: 220, goal: 1 });
+  const out = { seed, plats: P, cps: [P[0], ...P.filter(q => q.cp)], goal: P[P.length - 1], haz: Z };
+  JM_MEM.set(seed, out); return out;
+}
+// 방해물 자리 (시작 뒤 흐른 초 tt): 가시 공 {x, y, r} · 새 {x, y, r}
+export function jumpHaz(map, tt) {
+  const M = JUMPMAP;
+  return map.haz.map(h => {
+    if (h.k === 'ball') { const p = map.plats[h.pi], u = .5 + .5 * Math.sin(tt * h.v * 2.2 / Math.max(1, p.w / 100) + h.ph); return { k: 'ball', x: p.x + 14 + (p.w - 28) * u, y: p.y - 13, r: 13 }; }
+    const span = M.W + 240, u = ((tt * h.v + h.ph) % span + span) % span; return { k: 'bird', x: h.d > 0 ? u - 120 : M.W + 120 - u, y: h.y + Math.sin(tt * 3 + h.ph) * 10, r: 16, d: h.d };
+  });
+}
 export const BINGO = { recruit: 120e3, cap: 150, max: 50, size: 5, intro: 6, every: 3.5, maxCalls: 45, outro: 6, penalty: 3, markPen: 1, W: 24, H: 16 };   // markPen: 안 나온 숫자를 누르면 그만큼(초) 칸을 못 누름 (2026-11-21)
 // 빙고 종류 (2026-11-21): need = 이기려면 필요한 줄 수. 1 = 보통 빙고, 3 = 3빙고 (3줄을 채우고 '3빙고!'를 외쳐야 함)
 export const bingoNeed = n => (n === 3 ? 3 : 1);

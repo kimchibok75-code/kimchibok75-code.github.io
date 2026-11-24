@@ -19,10 +19,13 @@ SHEETS = [
     # 2026-11-22 황금 던전 몬스터 (한 줄에 4마리)
     ('황금 고블린, 황금 거미, 황금 골렘, 미믹.png', ['ggoblin', 'gspider', 'ggolem', 'mimic']),
     ('설원 늑대, 서리 거미, 얼음 정령, 설원 트롤(보스).png', ['swolf', 'fspider', 'ispirit', 'troll'], {'th': 150, 'min': 40, 'cut': 70, 'cols': [0, 470, 900, 1400]}),
+    # 2026-11-24 시계태엽 성채(125~145) · 봉인된 마도서관(145~165)
+    ('태엽 기사, 톱니바퀴 드론, 태엽 인형, 기계장치의 군주(보스).png', ['cknight', 'gdrone', 'cdoll', 'clord'], {'th': 120, 'min': 40, 'cut': 60, 'cols': [0, 526, 1036, 1480]}),
+    ('마법서, 잉크 괴물, 종이 골렘, 금서의 관리자(보스).png', ['grimoire', 'inkm', 'pgolem', 'keeper'], {'th': 120, 'min': 40, 'cut': 60, 'cols': [0, 494, 940, 1506]}),
 ]
 import sys
 ONLY = sys.argv[1:]   # 몬스터 id를 주면 그 판만 다시 만듦 (예: python mon-art.py flizard swolf)
-BOSS = {'kingboar', 'bear', 'lord', 'boss', 'mole', 'cobra', 'lgiant', 'troll'}   # 2026-11-22 보스는 크게 보이니 768px로
+BOSS = {'kingboar', 'bear', 'lord', 'boss', 'mole', 'cobra', 'lgiant', 'troll', 'clord', 'keeper'}   # 2026-11-22 보스는 크게 보이니 768px로
 D = 4   # 덩어리 찾기는 1/4 크기로
 meta = {}
 for fn, ids, *opt in SHEETS:

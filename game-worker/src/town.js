@@ -280,7 +280,8 @@ export class Town extends DurableObject {
     if (b.act === 'legend') this.all({ t: 'legend', k: b.k, v: b.v });   // 2026-11-21 전광판: 새 전설 물고기·작물
     if (b.act === 'raid') this.all({ t: 'raid', start: b.start });
     if (b.act === 'jack') this.all({ t: 'jack', start: b.start, n: b.n, pool: b.pool });   // 2026-11-23 💰 잭팟 레이드 열림
-    if (b.act === 'bingo') this.all({ t: 'bingo', start: b.start });   // 2026-11-21 관리자가 빙고를 엶   // 관리자가 레이드를 엶   // 마을 사건·공동 건설 소식
+    if (b.act === 'bingo') this.all({ t: 'bingo', start: b.start });
+    if (b.act === 'jump') this.all({ t: 'jump', start: b.start });   // 2026-11-24 관리자가 점프맵을 엶   // 2026-11-21 관리자가 빙고를 엶   // 관리자가 레이드를 엶   // 마을 사건·공동 건설 소식
     if (b.act === 'maint') for (const w of this.members()) {   // 2026-11-20 점검 시작: 관리자가 아닌 사람은 모두 내보냄
       const a = this.info(w); if (a.adm || a.gone) continue;
       a.gone = true; this.save(w, a); this.send(w, { t: 'maint', msg: b.msg || MAINT_MSG }); try { w.close(4003, 'maint'); } catch {} this.all({ t: 'leave', id: a.id }, w);

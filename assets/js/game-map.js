@@ -495,3 +495,12 @@ for (const b of [{ id: 'woodrank', name: '벌목 랭킹판', icon: '🏆', x: 28
   b.door = { x: b.x + Math.floor(b.w / 2), y: b.y + b.h }; BUILDINGS.push(b);
   for (let y = b.y; y < b.y + b.h; y++) for (let x = b.x; x < b.x + b.w; x++) block(x, y);
 }
+// 27) 2026-11-24 사용자: 💎 수정 기둥 4개 (마을 네 모서리). 누르면 '이 수정 기둥은 뭘까?'만 (game.html crystalTalk). 그림 b-crystal 하나를 같이 씀 (art)
+//     둘레의 꾸밈 나무 · 캘 수 있는 나무/돌은 빼고(번호 그대로, off) 기둥 칸만 막음. 맨 마지막이라 나무 · 돌 번호 그대로
+for (const [i, x, y] of [[1, 3, 4], [2, 76, 4], [3, 3, 57], [4, 76, 56]]) {
+  const b = { id: 'crystal' + i, art: 'crystal', name: '수정 기둥', icon: '💎', x, y, w: 1, h: 1 };
+  const near = (px, py) => Math.abs(px - x) <= 2 && py >= y - 4 && py <= y + 2;
+  for (let k = DECO.length - 1; k >= 0; k--) { const d = DECO[k]; if (near(d.x, d.y)) { if (tileAt(d.x, d.y) !== WATER) solid[d.y * MW + d.x] = 0; DECO.splice(k, 1); } }
+  for (const n of NODES) if (!n.off && near(n.x, n.y)) { n.off = true; if (tileAt(n.x, n.y) !== WATER) solid[n.y * MW + n.x] = 0; }
+  b.door = { x, y: y + 1 }; BUILDINGS.push(b); block(x, y);
+}
