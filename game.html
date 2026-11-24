@@ -5329,14 +5329,14 @@ function jkRender(now) {
 }
 async function jkEnd() {
   if (!RD?.jk || RD.ended) return; RD.ended = true; sfx('win');
-  const st = RD.start, res = RD.res;
+  const st = RD.start, res = RD.res; JKQ.left = st;
   try { RD.ws?.close(); } catch {}
   await new Promise(r => setTimeout(r, 1500));
   if (RD?.jk) exitJack();
   jkResult(st, res);
 }
 async function jkResult(start, res) {
-  JKQ.resShown = start; jkSetMine(0);
+  JKQ.resShown = start; JKQ.left = start; jkSetMine(0);   /* 2026-11-24 끝났거나 취소된 판은 다시 안 들어감 (사람이 모자라 취소되면 들어갔다 나갔다를 되풀이했음) */
   let r = res;
   if (!r) { for (let k = 0; k < 3 && !r; k++) { try { r = await api(`/api/jack/result?start=${start}`); if (r.error) r = null; } catch {} if (!r) await new Promise(z => setTimeout(z, 1200)); } }
   try { took(await api('/api/me')); } catch {}   // 서버가 골드를 바로 더했음 → 내 골드 새로 읽기
