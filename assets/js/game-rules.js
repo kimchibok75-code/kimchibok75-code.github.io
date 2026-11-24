@@ -158,7 +158,8 @@ export const HATS = [{ id: 'none', n: '없음', price: 0 }, { id: 'clear', n: '�
   { id: 'wind', n: '🌪️ 바람의 정령 투구', price: 200000, fx: { aspd: 2 } },   // 2026-11-24 바람의 정령 세트 (스킨샵, 부위마다 20만 골드 · 공격 속도 +2%, wind-skin.py)
   { id: 'fishking', n: '🎣 낚시왕 모자', price: 0, fk: 1, fx: { fishP: 8, fishZ: 2 } },
   { id: 'mineking', n: '⛏️ 채굴왕 헬멧', price: 0, fk: 1, fx: { gather: 1, hpP: 3 } },
-  { id: 'lumberking', n: '🪓 벌목왕 모자', price: 0, fk: 1, fx: { gather: 1, atkP: 2 } },   // 2026-11-23 벌목왕 세트 (벌목소 보상, 채굴왕과 같은 방식)
+  { id: 'lumberking', n: '🪓 벌목왕 모자', price: 0, fk: 1, fx: { gather: 1, atkP: 2 } },
+  { id: 'enhking', n: '🔨 강화왕 고글 투구', price: 0, fk: 1, fx: { atkP: 2 } },   // 2026-11-24 강화왕 세트 (대장간 강화왕 탭, 6칸 강화 합으로 받음)   // 2026-11-23 벌목왕 세트 (벌목소 보상, 채굴왕과 같은 방식)
   { id: 'farmking', n: '🌾 농사왕 밀짚모자', price: 0, fk: 1, fx: { farmP: 8, goldP: 2 } },
   { id: 'huntking', n: '⚔️ 사냥왕 모자', price: 0, fk: 1, fx: { atkP: 2, expP: 2 } },
   { id: 'bingom', n: '🎱 빙고 마스터 모자', price: 0, fk: 1, bgc: 1, fx: { goldP: 2, expP: 1 } },
@@ -179,6 +180,7 @@ export const EYE_SKINS = [{ id: 'dot', n: '👀 기본 눈', price: 0 }, { id: '
   { id: 'fishking', n: '🎣 낚시왕 눈', price: 0, fk: 1, fx: { crit: 2, fishZ: 2 } },
   { id: 'mineking', n: '⛏️ 채굴왕 눈', price: 0, fk: 1, fx: { crit: 2, defP: 2 } },
   { id: 'lumberking', n: '🪓 벌목왕 눈', price: 0, fk: 1, fx: { crit: 2, atkP: 2 } },
+  { id: 'enhking', n: '🔨 강화왕 눈', price: 0, fk: 1, fx: { atkP: 2 } },   // 2026-11-24 강화왕 세트 (대장간 강화왕 탭, 6칸 강화 합으로 받음)
   { id: 'farmking', n: '🌾 농사왕 눈', price: 0, fk: 1, fx: { crit: 2, farmP: 4 } },
   { id: 'huntking', n: '⚔️ 사냥왕 눈', price: 0, fk: 1, fx: { crit: 2, bossP: 3 } },
   { id: 'bingom', n: '🎱 빙고 마스터 눈', price: 0, fk: 1, bgc: 1, fx: { crit: 1, goldP: 2 } },
@@ -205,6 +207,7 @@ export const SUITS = [
   { id: 'fishking', n: '🎣 낚시왕 조끼', price: 0, fk: 1, fx: { hpP: 4, fishC: 10 } },
   { id: 'mineking', n: '⛏️ 채굴왕 작업복', price: 0, fk: 1, fx: { defP: 5, hpP: 3 } },
   { id: 'lumberking', n: '🪓 벌목왕 작업복', price: 0, fk: 1, fx: { hpP: 5, defP: 3 } },
+  { id: 'enhking', n: '🔨 강화왕 대장장이 앞치마', price: 0, fk: 1, fx: { atkP: 2 } },   // 2026-11-24 강화왕 세트 (대장간 강화왕 탭, 6칸 강화 합으로 받음)
   { id: 'farmking', n: '🌾 농사왕 멜빵바지', price: 0, fk: 1, fx: { hpP: 4, farmP: 10 } },
   { id: 'huntking', n: '⚔️ 사냥왕 갑옷', price: 0, fk: 1, fx: { hpP: 4, defP: 3 } },
   { id: 'bingom', n: '🎱 빙고 마스터 코트', price: 0, fk: 1, bgc: 1, fx: { hpP: 1, goldP: 2 } },
@@ -269,6 +272,9 @@ export const WSKINS = [
   { t: 'sword', id: 'lumberking', n: '🪓 벌목왕 도끼', price: 0, fk: 1, fx: { atkP: 3, hpP: 3 } },
   { t: 'bow', id: 'lumberking', n: '🪓 벌목왕 활', price: 0, fk: 1, fx: { atkP: 3, hpP: 3 } },
   { t: 'staff', id: 'lumberking', n: '🪓 벌목왕 지팡이', price: 0, fk: 1, fx: { atkP: 3, hpP: 3 } },
+  { t: 'sword', id: 'enhking', n: '🔨 강화왕 달군 쇳덩이 검', price: 0, fk: 1, fx: { atkP: 2 } },   // 2026-11-24 강화왕 세트 (대장간 강화왕 탭, 6칸 강화 합으로 받음)
+  { t: 'bow', id: 'enhking', n: '🔨 강화왕 강철 활', price: 0, fk: 1, fx: { atkP: 2 } },   // 2026-11-24 강화왕 세트 (대장간 강화왕 탭, 6칸 강화 합으로 받음)
+  { t: 'staff', id: 'enhking', n: '🔨 강화왕 모루 망치', price: 0, fk: 1, fx: { atkP: 2 } },   // 2026-11-24 강화왕 세트 (대장간 강화왕 탭, 6칸 강화 합으로 받음)
   { t: 'sword', id: 'farmking', n: '🌾 농사왕 검', price: 0, fk: 1, fx: { atkP: 3, farmP: 4 } },
   { t: 'bow', id: 'farmking', n: '🌾 농사왕 활', price: 0, fk: 1, fx: { atkP: 3, farmP: 4 } },
   { t: 'staff', id: 'farmking', n: '🌾 농사왕 지팡이', price: 0, fk: 1, fx: { atkP: 3, farmP: 4 } },
@@ -291,9 +297,11 @@ const kingKeys = id => [id, 'suit:' + id, 'eye:' + id, 'wsk:sword:' + id, 'wsk:b
 // 🎁 이벤트 상점 (2026-11-21): 빙고 코인(life.bgc)으로 스킨 사기. 서버 /api/event/buy {k}
 // 2026-11-21 쓰는 물건 3종 (사면 바로 효과): 골드 주머니 = 내 레벨 사냥 min분어치 골드 · 쿠폰 = min분 동안 ×1.5 (같은 쿠폰을 또 사면 시간이 이어 붙음)
 export const EVENT_SHOP = { bingo: { coin: 'bgc', cost: 30, keys: kingKeys('bingom'), items: [
-  { k: 'pouch', n: '골드 주머니', img: 'ev-pouch', cost: 10, min: 30 },
+  { k: 'pouch', n: '골드 주머니', img: 'ev-pouch', cost: 10, min: 60 },   // 2026-11-24 사용자: 내 사냥 1시간어치 (예전 30분)
   { k: 'cexp', n: '경험치 1.5배 쿠폰', img: 'ev-cexp', cost: 10, min: 30, cpn: 'exp' },
-  { k: 'cgold', n: '골드 1.5배 쿠폰', img: 'ev-cgold', cost: 10, min: 30, cpn: 'gold' }] } };
+  { k: 'cgold', n: '골드 1.5배 쿠폰', img: 'ev-cgold', cost: 10, min: 30, cpn: 'gold' },
+  { k: 'rs1', n: '허름한 옵션 변경권', img: 'rs1', cost: 10, rs: 1 },
+  { k: 'rs2', n: '평범한 옵션 변경권', img: 'rs2', cost: 40, rs: 2 }] } };   // 2026-11-24 사용자: 빙고 코인 허름한 10 · 평범한 40
 // 쿠폰 효과: 저장 life.cpn = { exp: 끝나는 시각, gold: 끝나는 시각 }. 분수 버프와 따로라 같이 받음
 export const COUPONS = { exp: { n: '경험치 1.5배 쿠폰', s: 'EXP ×1.5', img: 'ev-cexp', fx: { expP: 50 } }, gold: { n: '골드 1.5배 쿠폰', s: 'GOLD ×1.5', img: 'ev-cgold', fx: { goldP: 50 } } };
 export const cpnLeft = (c, k, now = Date.now()) => Math.max(0, (c.life?.cpn?.[k] || 0) - now);
@@ -315,6 +323,8 @@ export const KINGS = {
   ] },
   mine: { id: 'mineking', n: '채굴왕', i: '⛏️', cnt: 'stone', every: 100, what: '캔 석재', unit: '개', keys: kingKeys('mineking') },
   wood: { id: 'lumberking', n: '벌목왕', i: '🪓', cnt: 'wood', every: 100, what: '벤 목재', unit: '개', keys: kingKeys('lumberking') },   // 2026-11-23 벌목왕: 손으로 벤 목재 100개마다 (알바가 모은 건 안 셈)
+  // 2026-11-24 강화왕 (대장간 '강화왕' 탭): 6칸 강화 단계 합(최대 120)이 20 · 40 · 60 · 80 · 100 · 120이 될 때마다 하나씩. cnt.enhSum = 지금 합 (서버·화면이 넣어 줌)
+  enh: { id: 'enhking', n: '강화왕', i: '🔨', set: '세트 효과: 공격력 +2%', cnt: 'enhSum', every: 20, what: '강화 단계 합', unit: '', keys: kingKeys('enhking').reverse(), /* 2026-11-24 사용자: 지팡이(20) → 활 → 검 → 눈 → 의상 → 모자(120), 목록도 이 순서 */ goals: [20, 40, 60, 80, 100, 120].map(n => ({ t: `6칸 강화 단계 합 ${n} 달성`, u: '', need: n, v: c => c.enhSum || 0 })) },
   // 2026-11-20 농사왕 (텃밭 창고 '농사왕' 탭): 부위마다 다른 목표, 이룬 것부터 받음
   farm: { id: 'farmking', n: '농사왕', i: '🌾', cnt: 'crops', every: 100, what: '작물', unit: '개', keys: kingKeys('farmking'), goals: [
     { t: '작물 100개 수확하기', u: '개', need: 100, v: c => c.crops || 0 },
@@ -365,6 +375,7 @@ export const KINGS = {
     { t: '와일드헌터로 몬스터 80,000마리 잡기', u: '마리', need: 80000, v: c => c.kj_wildhunter || 0 },
   ] },
 };
+export const enhSum = c => ['sword', 'bow', 'staff', 'hat', 'armor', 'shoes'].reduce((a, k) => a + (c?.enh?.[k] || 0), 0);   // 2026-11-24 강화왕: 6칸 강화 단계 합
 export const PAL_SET = { gold: 5 };   // 직업 세트(팔라딘 · 워록) 4부위를 모두 가지고 그 직업(계열 클래스)으로 사냥할 때 골드 +5%
 export const JOB_KING = { paladin: 'sword', warlock: 'staff', wildhunter: 'bow' };   // 직업 스킨 세트가 있는 직업 → 계열 클래스
 export const palSetOn = c => { const j = c?.life?.jc?.job; return !!(JOB_KING[j] && c.cls === JOB_KING[j] && Array.isArray(c?.hats) && KINGS[j].keys.every(k => c.hats.includes(k))); };
@@ -409,14 +420,31 @@ export function itemStats(it, enh = 0) {
 // 랜덤 옵션도 조금 반영 (옵션 점수 1 = 1%)
 export const itemPower = (it, enh = 0) => { if (!it) return 0; const x = itemStats(it, enh); return Math.round((x.atk ?? x.def * 4 + x.hp) * (1 + optScore(it) / 100)); };
 export const itemIcon = it => SLOTS[it.slot].i;
-export const itemName = it => ITEM_NAMES[it.slot][it.st - 1];
+export const itemName = it => it.nm || ITEM_NAMES[it.slot][it.st - 1];   // 2026-11-24 사용자: 장비 이름 바꾸기 (it.nm, 없으면 원래 이름)
+export const itemBaseName = it => ITEM_NAMES[it.slot][it.st - 1];
+export const ITEM_NM_MAX = 12;
 export function itemDesc(it, enh = 0) {
   const x = itemStats(it, enh);
   return [`${it.st}단계 ${GRADES[it.g].n}`, ...(x.atk != null ? [`${it.slot === 'staff' ? '마력' : '공격력'} ${x.atk}`] : [`방어 ${x.def}`, `체력 +${x.hp}`]), ...(it.o || []).map(optText)].join(' · ');
 }
 // 분해하면 받는 골드
 export const DISMANTLE = [20, 45, 100, 220, 450, 900, 1800, 3600, 7200];
-export const dismantle = it => Math.round(DISMANTLE[it.st - 1] * GRADES[it.g].d);
+export const dismantle = it => 0;   // 2026-11-24 사용자: 분해하면 골드 없이 파편만 (예전 값: DISMANTLE[단계] × GRADES.d)
+// 2026-11-24 💠 장비 파편: 분해하면 골드와 같이 받음 (단계 기본값 × 등급 배율 GRADES.d). 저장 life.shard
+// 뽑기 2천만 골드어치면 대략 Lv.3 15만 · Lv.8 31만 · Lv.15 47만 개 (시험 계산, 높은 뽑기 레벨일수록 골드당 더 많음)
+export const SHARD_ST = [1, 3, 9, 27, 81, 243, 729, 2187, 6561];   // 2026-11-24 사용자: 단계가 오를 때마다 3배 (뽑기 레벨이 낮다고 골드당 파편이 더 나오지 않게)
+export const shardOf = it => Math.max(1, Math.round(SHARD_ST[it.st - 1] * GRADES[it.g].d));
+// 2026-11-24 사용자: 지금까지 뽑은 장비 뽑기 몫의 일부(SHARD_BACK 20%)를 파편으로 한 번 돌려줌 (뽑은 횟수 × 그때 뽑기 레벨의 평균 파편, 무작위 없이 계산). life.shardBack = 1이면 받음
+export const SHARD_BACK = .2;
+export const shardAvg = (box, lv) => { const od = gachaOddsOf(box, lv), gs = Object.entries(GRADES), gp = gs.reduce((a, [, g]) => a + g.p, 0), sp = od.reduce((a, b) => a + b, 0);
+  let s = 0; od.forEach((p, i) => { if (p > 0) for (const [k, g] of gs) s += (p / sp) * (g.p / gp) * shardOf({ st: i + 1, g: k }); }); return s; };
+export const shardBackOf = gacha => { let t = 0; for (const box of ['w', 'a']) { const n = gacha?.[box] || 0; let i = 0; while (i < n) { const lv = gachaInfo(i).lv; let j = i; while (j < n && gachaInfo(j).lv === lv) j++; t += (j - i) * shardAvg(box, lv); i = j; } } return Math.round(t); };
+// 대장간 '파편' 탭 교환 (값 = 파편 수). 2026-11-24 사용자: 옵션 변경권 3종만
+export const SHARD_SHOP = [
+  { k: 'rs1', n: '허름한 옵션 변경권', img: 'rs1', cost: 120000, rs: 1 },
+  { k: 'rs2', n: '평범한 옵션 변경권', img: 'rs2', cost: 480000, rs: 2 },
+  { k: 'rs3', n: '화려한 옵션 변경권', img: 'rs3', cost: 1200000, rs: 3 }   // 2026-11-24 사용자: 뽑기 최고 레벨에서 화려한 하나에 약 5천만 골드 (100회 1번에 파편 평균 약 4.84만 · 202.5만 골드). 비율은 사용자가 정한 1 : 4 : 10
+];
 
 // ───────── 가챠센터 (뽑기) ─────────
 // 많이 뽑을수록 뽑기 레벨이 올라 높은 단계가 나옴. 상자마다 레벨 따로
@@ -509,7 +537,7 @@ export function newCharacter() {
 export const spentPoints = c => c.str + c.dex + c.int + c.luk - 20;
 
 // ───────── 사냥터 (기획서 4장) ─────────
-export const LV_CAP = 999;           // 최고 레벨 (2026-11-20 55 → 999: 도달하라는 게 아니라 열어 두기만)
+export const LV_CAP = 200;           // 최고 레벨 (2026-11-20 55 → 999, 2026-11-24 사용자: 200으로 제한)
 export const HUNT = { offlineMax: 4 * 3600, offlineEff: .5, offlineExp: .1, offlineHunt: .5, onlineGap: 90, bossEvery: 300, deathLoss: .1, townRegen: .02, huntRegen: .015, goldMul: .6 };   // huntRegen 2026-11-17 .02 → .015 (몬스터 기믹과 함께: 물약이 필요하게)   // 2026-11-16 1.15 → .6 (사냥 골드가 낚시·알바보다 너무 많아서 절반쯤으로)   // goldMul: 사냥에서 장비가 안 떨어지는 대신 골드 +15%
 // 2026-11-17: 모두 최대 체력 비율로 (작은 20% · 큰 50% · 특대 100%)
 export const POTS = { s: { n: '작은 음료', i: '🥤', d: '최대 체력의 20%', price: 40, heal: max => Math.round(max * .2) }, l: { n: '큰 음료', i: '🧋', d: '최대 체력의 50%', price: 140, heal: max => Math.round(max * .5) }, xl: { n: '특대 음료', i: '🍹', d: '최대 체력의 100%', price: 400, heal: max => Math.round(max) } };
@@ -792,6 +820,9 @@ export const HUNT_RATE = { min: 60, keep: 1800 };   // 2026-11-21 min 120 → 60
 const hRate = c => { const r = c.life?.hgr; return Array.isArray(r) && r[2] >= HUNT_RATE.min ? r : null; };
 export const huntGoldN = (c, min) => { const r = hRate(c); return r ? Math.round(r[0] * min) : wishGold(c.lv, min); };
 export const huntExpN = (c, min) => { const r = hRate(c); return r ? Math.round(r[1] * min) : wishExp(c.lv, min); };
+// 2026-11-24 사용자: 레이드 경험치 = 내 실제 사냥 30분어치 (예전: 내 레벨 필요 경험치의 15% → 레벨이 올라도 안 느려졌음). 사냥 기록에는 경험치 효과가 이미 들어 있어서 기록이 없을 때만 expB를 곱함
+export const RAID_EXP_MIN = 30;
+export const raidExpOf = (c, expB = 0) => hRate(c) ? huntExpN(c, RAID_EXP_MIN) : Math.round(wishExp(c.lv, RAID_EXP_MIN) * (1 + expB / 100));
 // 2026-11-22 주민 임무 보상 = 내 실제 사냥 NPC_REW분어치 (레벨에 걸맞게, 사용자 요청). 예전 값(npcGold+150 · npcExp)보다 작아지지는 않음. 화면·서버 같이 씀
 export const NPC_REW = 8;
 export const npcRew = (c, expB = 0) => ({ gold: Math.max(npcGold(c.lv) + 150, huntGoldN(c, NPC_REW)), exp: Math.max(Math.round(npcExp(c.lv) * (1 + expB / 100)), huntExpN(c, NPC_REW)) });
@@ -851,14 +882,38 @@ export const W_OPTS = ['atkP', 'crit', 'critD', 'aspd', 'sp', 'bossP', 'steal', 
 export const OPT_N = { poor: 0, normal: 1, uncommon: 1, rare: 2, epic: 2, legend: 3, myth: 3 };
 export const OPT_G = { poor: .8, normal: 1, uncommon: 1.1, rare: 1.25, epic: 1.4, legend: 1.6, myth: 1.85 };
 // 옵션 수치 범위 [최소, 최대] (rollOpts와 같은 계산, 안내판 확률 탭에 보여 줌): 1단계 일반 범위 × (1 + 0.2 × (단계−1)) × 등급 세기
-export const optRange = (key, st, g) => OPTS[key].w.map(x => Math.round(x * (1 + .2 * (st - 1)) * OPT_G[g] * 10) / 10);
+// 2026-11-24 사용자: 옵션 최대치 (단계·등급이 높아도 이 값을 넘지 않음). 뽑기 · 옵션 변경 모두. 이미 가진 장비 값은 그대로
+export const OPT_MAX = { crit: 10, critD: 40, sp: 5, goldP: 20, expP: 20, spdP: 20 };
+export const optVal = (key, raw, st, g) => Math.min(OPT_MAX[key] ?? Infinity, Math.round(raw * (1 + .2 * (st - 1)) * OPT_G[g] * 10) / 10);
+export const optRange = (key, st, g) => OPTS[key].w.map(x => optVal(key, x, st, g));
 export function rollOpts(slot, st, g) {
   const pool = [...(WEAPON_SLOTS.includes(slot) ? W_OPTS : A_OPTS)], out = [];
   for (let k = 0; k < OPT_N[g] && pool.length; k++) {
     const key = pool.splice(Math.floor(Math.random() * pool.length), 1)[0], [a, b] = OPTS[key].w;
-    out.push([key, Math.round((a + Math.random() * (b - a)) * (1 + .2 * (st - 1)) * OPT_G[g] * 10) / 10]);
+    out.push([key, optVal(key, a + Math.random() * (b - a), st, g)]);
   }
   return out;
+}
+// ───────── 장비 옵션 변경권 · 장비 가방 (2026-11-24 사용자) ─────────
+// 허름한(1): 옵션을 모두 새로 굴림 · 평범한(2): 고른 옵션만 새로 굴림 · 화려한(3): 고른 옵션만, 높은 수치가 잘 나오고(두 번 굴려 큰 쪽) 예전·새 옵션 중 골라서 정함
+// 한 장비에 같은 옵션은 두 번 안 나옴 (새로 굴린 옵션은 다른 줄의 예전·새 옵션 이름을 피함)
+export const RSCROLL = {
+  1: { n: '허름한 옵션 변경권', s: '허름한 옵션 변경권', d: '모든 옵션을 새로 굴려요' },
+  2: { n: '평범한 옵션 변경권', s: '평범한 옵션 변경권', d: '고른 옵션 1개만 새로 굴려요' },   // 2026-11-24 사용자: 평범한·화려한은 1개만
+  3: { n: '화려한 옵션 변경권', s: '화려한 옵션 변경권', d: '고른 옵션 1개만 새로 굴려요 · 높은 수치가 잘 나오고, 예전 옵션과 새 옵션 중 골라요' },
+};
+export const INV_MAX = 50;   // 장비 가방 칸
+export const optPool = slot => (WEAPON_SLOTS.includes(slot) ? W_OPTS : A_OPTS);
+export function rollOneOpt(slot, st, g, avoid = [], hi = false) {
+  const pool = optPool(slot).filter(k => !avoid.includes(k)), key = pool[Math.floor(Math.random() * pool.length)], [a, b] = OPTS[key].w;
+  const r = hi ? Math.max(Math.random(), Math.random()) : Math.random();   // 화려한: 두 번 굴려 큰 쪽 → 높은 수치가 잘 나옴
+  return [key, optVal(key, a + r * (b - a), st, g)];
+}
+// 고른 줄(lines)만 새로 굴림. 피할 이름 = 다른 줄의 예전 이름 + 앞에서 새로 나온 이름
+export function rerollOpts(it, lines, hi) {
+  const old = it.o || [], now = old.map(o => [...o]), got = [];
+  for (const i of lines) { const avoid = [...old.filter((o, j) => j !== i).map(o => o[0]), ...got]; const o = rollOneOpt(it.slot, it.st, it.g, avoid, hi); now[i] = o; got.push(o[0]); }
+  return now;
 }
 export const optText = ([k, v]) => `${OPTS[k]?.n || k} +${v}${OPTS[k]?.u || ''}`;
 export function optScore(it) { return (it?.o || []).reduce((a, [k, v]) => a + v * (OPTS[k]?.s || 0), 0); }
@@ -958,6 +1013,7 @@ export const SKIN_THEMES = [
   { id: 'fishking', n: '낚시왕', g: '낚시점', fx: { fishP: 5, fishZ: 2 } },
   { id: 'mineking', n: '채굴왕', g: '채석장', fx: { defP: 3, goldP: 3 } },
   { id: 'lumberking', n: '벌목왕', g: '벌목소', fx: { atkP: 3, goldP: 3 } },
+  { id: 'enhking', n: '강화왕', g: '대장간', fx: { atkP: 2 } },   // 2026-11-24 사용자: 강화왕 세트 효과 공격력 +2%
   { id: 'farmking', n: '농사왕', g: '텃밭 창고', fx: { farmP: 5, goldP: 2 } },
   { id: 'huntking', n: '사냥왕', g: '사냥꾼 쉼터', fx: { atkP: 2, bossP: 3, crit: 1 } },
   { id: 'bingom', n: '빙고 마스터', g: '이벤트 상점', fx: { goldP: 3, hpP: 2 } },

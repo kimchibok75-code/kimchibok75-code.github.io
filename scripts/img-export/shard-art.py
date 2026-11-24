@@ -1,0 +1,14 @@
+# 2026-11-24 장비 파편 (사용자 그림 내 디자인/장비 파편.png) → assets/img/town/shard.webp (256px, 번진 파란 빛 정리)
+# 실행: 프로젝트 폴더에서 PYTHONUTF8=1 python scripts/img-export/shard-art.py
+import os, sys
+import numpy as np
+from PIL import Image
+sys.path.insert(0, os.path.dirname(__file__))
+from edge_clean import _label
+SRC = os.path.join('텍스쳐 템플릿', '내 디자인', '장비 파편.png'); OUT = os.path.join('assets', 'img', 'town')
+p = np.asarray(Image.open(SRC).convert('RGBA')).copy(); p[p[:, :, 3] < 110] = 0
+lab, n = _label(p[:, :, 3] > 0)
+if n: sz = np.bincount(lab.ravel()); sz[0] = 0; p[~(sz > sz.max() * .01)[lab]] = 0
+ys, xs = np.where(p[:, :, 3] > 40); p = p[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+img = Image.fromarray(p, 'RGBA'); img.thumbnail((256, 256), Image.LANCZOS)
+img.save(os.path.join(OUT, 'shard.webp'), 'WEBP', quality=92, method=6); print('shard', img.size)

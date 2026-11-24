@@ -4,7 +4,7 @@ import { cafeMul, INCENSE, SAVER, saverLife, jobGuests, CAFE, cafeLv, cafeGain, 
   GACHA, GACHA_TEN, gachaInfo, rollGacha, itemPower, dismantle, GRADES, PRESETS, defaultPresets, totalPoints,
   fixLife, cntAdd, checkTitles, titleOf, FISH_SHOP, FISH_BY, FISH_BAG, FISH_STORE, CROP_STORE, FISH_COIN_GOLD, FISH_PRICE_MAX, FG_KEYS, CROP_BY, HOES, FERTS, FARM, farmPlots, rollCrop, isBigCrop, FARM_COIN_GOLD, GATHER, WORK, workSettle, HOUSE, WISH, rollWish, wishGold, wishExp, START, LV_CAP, TITLES, rollOpts, STAGES, maxSt,
   SKILLS, SK_RARE, SK_NEED, SK_MAX, skLv, SKILL_GACHA, skGachaInfo, rollSkill, skAllMax,
-  offlineLife, offlineHuntAway, PRESET_CD, presetSkipCost, dayKey, dailyState, checkDaily, eventNow, wishCd, worldFx, VILLAGE, giveScore, liveGift, fxText, addExp, RAID, RAID_BOSS, raidReward, raidCrowd, raidDps, raidSet, autoSettle, lifeExp, RSK, rskCount, rskLv, HOUSE_TIERS, houseSettle, EVENT_SHOP, PULL_NS, gachaCostN, skCostN, NPC_MAX, npcBlk, npcList, npcState, npcProg, npcActive, npcGold, npcExp, fishWait, fishCasts, huntGoldN, npcRew, huntExpN, workRate } from '../../assets/js/game-rules.js';
+  offlineLife, offlineHuntAway, PRESET_CD, presetSkipCost, dayKey, dailyState, checkDaily, eventNow, wishCd, worldFx, VILLAGE, giveScore, liveGift, fxText, addExp, RAID, RAID_BOSS, raidReward, raidCrowd, raidDps, raidSet, autoSettle, lifeExp, RSK, rskCount, rskLv, HOUSE_TIERS, houseSettle, EVENT_SHOP, PULL_NS, gachaCostN, skCostN, NPC_MAX, npcBlk, npcList, npcState, npcProg, npcActive, npcGold, npcExp, fishWait, fishCasts, huntGoldN, npcRew, huntExpN, raidExpOf, workRate } from '../../assets/js/game-rules.js';
 import { isSolid, NODES, BACK, tileAt, WATER, waterIn, seaAt, shadowAt, FSHADOW } from '../../assets/js/game-map.js';
 import { canHouseD } from '../../assets/js/game-dong.js';
 import { scanBad } from './filter.js';
@@ -18,7 +18,7 @@ import { Quiz } from './quiz.js';
 import { Jack } from './jack.js';
 export { Jack };
 import { raidGold, raidRankMul, RAID as RAID_R, setJobSale, jobSaleOn, WOLF_PET, SKIN_PRESET, JOB_OPEN, JOBS, JOB_REQ, JOB_SK, jobCost, jobPickCost, jobHad, jobOf, jobKills, jobSkHas, jobSkReq, jobFix, kwNeedAsk, kwSplit, CLASSES as KW_CLS, gdgDerive } from '../../assets/js/game-rules.js';   // 2026-11-23 전직 · 황금 던전 버프 빼기
-import { JACK, GDG_LOCK, bingoCoins, HALL_FUND, wishCost, WISH_PICK, WISH_BLESS, WISH_BUFF_MIN, wishBuff, HUNT_TIX, GOLD_DG, gdgCap, gdgSweep, gdgTix } from '../../assets/js/game-rules.js';
+import { SHARD_BACK, shardBackOf, shardOf, SHARD_SHOP, ITEM_NM_MAX, enhSum, RSCROLL, INV_MAX, rerollOpts, JACK, GDG_LOCK, bingoCoins, HALL_FUND, wishCost, WISH_PICK, WISH_BLESS, WISH_BUFF_MIN, wishBuff, HUNT_TIX, GOLD_DG, gdgCap, gdgSweep, gdgTix } from '../../assets/js/game-rules.js';
 import { maintGet, maintSet, MAINT_MSG } from './maint.js';
 import { track, bumpReject, scan, snapAll, restore, groups, hash as gHash, devOf } from './guard.js';
 export { Raid };
@@ -427,6 +427,8 @@ async function play(env, user, fn, pu) {   // pu: 사냥 중 화면에서 마신
     if (c.life.fish?.pack > 0) { const g = c.life.fish.pack * 9; c.gold += g; out.refund = g; c._noEarn = 1; c.life.fish.pack = 0; }   // 2026-11-18 자동 낚시 삭제: 남은 자동 미끼 1개 = 9골드
     if (c.life.auto?.on) { const g = autoSettle(c, at); if (g) out.auto = g; c.life.auto.on = 0; }   // 예전 자동 생활(시간으로 계산): 2026-11-17 마지막 정산 후 끔. 새 자동 생활은 화면이 직접 함
     const res = (await fn(c, at, out)) || {};
+    if (!c.life.rsGift) { c.life.rsGift = 1; const s = c.life.rsc = { ...(c.life.rsc || {}) }; for (const k of [1, 2, 3]) s[k] = (s[k] || 0) + 1; out.rsGift = 1; }   // 2026-11-24 사용자: 업데이트 기념 옵션 변경권 3종 1장씩 (한 번)
+    if (!c.life.shardBack) { c.life.shardBack = 1; const n = Math.round(shardBackOf(c.gacha) * SHARD_BACK); if (n > 0) { c.life.shard = (c.life.shard || 0) + n; out.shardBack = n; } }   // 2026-11-24 사용자: 지금까지 뽑은 몫의 20%를 파편으로 한 번
     if (c.life.coins?.fish > 0) { const g = c.life.coins.fish * FISH_COIN_GOLD; c.gold += g; c.life.coins.fish = 0; out.fishCoin = (out.fishCoin || 0) + g; }
     if (c.life.coins?.farm > 0) { const g = c.life.coins.farm * FARM_COIN_GOLD; c.gold += g; c.life.coins.farm = 0; out.farmCoin = (out.farmCoin || 0) + g; c._noEarn = 1; }   // 2026-11-20 텃밭 코인도 1개 = 100골드   // 2026-11-20 낚시 코인은 쓸 곳이 없어져서 1개 = 100골드로 바꿈
     if (c.life.auto?.on && (c.hunt || c.jobAt)) c.life.auto.on = 0;   // 사냥·알바를 시작하면 자동 생활은 꺼짐
@@ -600,21 +602,96 @@ const GAME = {
   // 선택 완료: take = 착용할 장비 id 목록 (칸마다 첫 번째 하나만). 고른 것은 끼고(쓰던 것은 분해), 나머지는 모두 분해
   '/api/gacha/done'(c, b) {
     const take = Array.isArray(b.take) ? b.take.slice(0, 20).map(String) : [], done = new Set(), on = [];
-    let got = 0;
+    let got = 0, sh = 0;   // sh = 💠 장비 파편 (2026-11-24)
     for (const it of c.bag) {
-      if (take.includes(it.id) && !done.has(it.slot)) { done.add(it.slot); if (c.equip[it.slot]) got += dismantle(c.equip[it.slot]); c.equip[it.slot] = it; on.push(itemName(it)); }
-      else got += dismantle(it);
+      if (take.includes(it.id) && !done.has(it.slot)) { done.add(it.slot); if (c.equip[it.slot]) { got += dismantle(c.equip[it.slot]); sh += shardOf(c.equip[it.slot]); } c.equip[it.slot] = it; on.push(itemName(it)); }
+      else { got += dismantle(it); sh += shardOf(it); }
     }
-    const n = c.bag.length; c.bag = []; c.gold += got; c.hp = Math.min(c.hp, derive(c).maxHp);
-    return { got, on: on.length, log: ['gacha-done', `${n}개 중 ${on.join(', ') || '없음'} 장착, 나머지 분해 +${got}`] };
+    const n = c.bag.length; c.bag = []; c.gold += got; c.life.shard = (c.life.shard || 0) + sh; c.hp = Math.min(c.hp, derive(c).maxHp);
+    return { got, sh, on: on.length, log: ['gacha-done', `${n}개 중 ${on.join(', ') || '없음'} 장착, 나머지 분해 +${got}`] };
   },
   // (예전 화면용) 비교 창에서 고르기: take = 바꾸기(쓰던 것은 분해) / 아니면 새 장비를 분해
+  // ───── 2026-11-24 장비 옵션 변경권 · 장비 가방 ─────
+  // 옵션 변경: {slot, k: 1|2|3, lines: [줄 번호]} (k 1은 모든 줄). 화려한(3)은 결과를 life.rrp에 두고 /api/gear/reroll-pick으로 줄마다 예전·새 옵션을 골라 정함
+  '/api/gear/reroll'(c, b) {
+    townOnly(c);
+    const slot = String(b.slot || ''), it = own(SLOTS, slot) ? c.equip[slot] : null; if (!it) fail(400, '그 칸에 착용 장비가 없어요');
+    const n = (it.o || []).length; if (!n) fail(400, '옵션이 없는 장비예요 (빈약 등급)');
+    const k = [1, 2, 3].includes(+b.k) ? +b.k : 0; if (!k) fail(400, '변경권을 골라 주세요');
+    if (c.life.rrp) fail(400, '먼저 화려한 변경권 결과를 골라 주세요');
+    const R = c.life.rsc ||= {}; if (!((R[k] | 0) > 0)) fail(400, `${RSCROLL[k].s}이 없어요`);
+    const lines = k === 1 ? [...Array(n).keys()] : [...new Set((Array.isArray(b.lines) ? b.lines : []).map(Number))].filter(i => Number.isInteger(i) && i >= 0 && i < n);
+    if (!lines.length) fail(400, '바꿀 옵션을 골라 주세요');
+    if (k !== 1 && lines.length !== 1) fail(400, '평범한 · 화려한 변경권은 옵션 1개만 골라요');   // 2026-11-24 사용자
+    R[k]--; cntAdd(c, 'reroll');
+    const old = it.o.map(o => [...o]), now = k === 1 ? rollOpts(slot, it.st, it.g).slice(0, n) : rerollOpts(it, lines, k === 3);
+    if (k === 3) { c.life.rrp = { slot, id: it.id, old, now, lines }; return { reroll: { slot, k, old, now, lines, pend: 1 } }; }
+    it.o = now; c.hp = Math.min(c.hp, derive(c).maxHp);
+    return { reroll: { slot, k, old, now, lines }, log: ['reroll', `${SLOTS[slot].n} ${RSCROLL[k].s}`] };
+  },
+  '/api/gear/reroll-pick'(c, b) {   // {picks: {줄 번호: 'new' | 'old'}}
+    const P = c.life.rrp; if (!P) fail(400, '고를 결과가 없어요');
+    const it = c.equip[P.slot]; if (!it || it.id !== P.id) { delete c.life.rrp; fail(400, '장비가 바뀌어서 결과가 사라졌어요'); }
+    const pk = b.picks && typeof b.picks === 'object' ? b.picks : {};
+    it.o = P.old.map((o, i) => (P.lines.includes(i) && pk[i] === 'new' ? P.now[i] : o));
+    delete c.life.rrp; c.hp = Math.min(c.hp, derive(c).maxHp);
+    return { picked: { slot: P.slot, o: it.o }, log: ['reroll', `${SLOTS[P.slot].n} 화려한 변경권 고름`] };
+  },
+  // 장비 가방 (life.inv, 최대 INV_MAX). 뽑기 결과에서 보관 / 낀 장비 보관 / 가방에서 착용(낀 것은 가방으로) · 분해
+  '/api/gacha/keep'(c, b) {   // 뽑기 결과(c.bag) 중 고른 것을 가방으로 {ids}
+    const ids = Array.isArray(b.ids) ? b.ids.map(String) : [], inv = c.life.inv ||= [], pick = c.bag.filter(it => ids.includes(it.id));
+    if (!pick.length) fail(400, '보관할 장비를 골라 주세요');
+    if (inv.length + pick.length > INV_MAX) fail(400, `장비 가방 자리가 모자라요 (남은 ${INV_MAX - inv.length}칸)`);
+    inv.push(...pick); c.bag = c.bag.filter(it => !ids.includes(it.id));
+    return { kept: pick.length, log: ['inv', `뽑기 결과 ${pick.length}개 보관`] };
+  },
+  '/api/inv/put'(c, b) {   // 낀 장비를 가방으로 {slot}
+    const slot = String(b.slot || ''), it = own(SLOTS, slot) ? c.equip[slot] : null; if (!it) fail(400, '그 칸에 착용 장비가 없어요');
+    if (c.life.rrp?.slot === slot) fail(400, '먼저 화려한 변경권 결과를 골라 주세요');
+    const inv = c.life.inv ||= []; if (inv.length >= INV_MAX) fail(400, '장비 가방이 꽉 찼어요');
+    inv.push(it); c.equip[slot] = null; c.hp = Math.min(c.hp, derive(c).maxHp);
+    return { log: ['inv', `${SLOTS[slot].n} 보관`] };
+  },
+  '/api/shard/buy'(c, b, at) {   // 2026-11-24 💠 파편 교환 {k}
+    const it = SHARD_SHOP.find(x => x.k === String(b.k || '')); if (!it) fail(400, '없는 물건이에요');
+    const have = c.life.shard || 0; if (have < it.cost) fail(400, `장비 파편이 ${it.cost - have}개 모자라요`);
+    const r = { k: it.k };
+    if (it.rs) { const s = c.life.rsc = { ...(c.life.rsc || {}) }; s[it.rs] = (s[it.rs] || 0) + 1; r.rsn = s[it.rs]; }
+    else if (it.tix) { const g = gdgTicket(c, at, false); if (g.n >= HUNT_TIX.max) fail(400, `황금 던전 티켓은 ${HUNT_TIX.max}장까지예요`); g.n += 1; r.n = g.n; }
+    else if (it.pot) { if ((c.pots[it.pot] || 0) + it.pn > 999) fail(400, '음료는 종류마다 999개까지예요'); c.pots[it.pot] = (c.pots[it.pot] || 0) + it.pn; r.n = c.pots[it.pot]; }
+    else if (it.cpn) { const cp = c.life.cpn = { ...(c.life.cpn || {}) }; cp[it.cpn] = Math.max(cp[it.cpn] || 0, at) + it.min * 60e3; r.until = cp[it.cpn]; }
+    c.life.shard = have - it.cost; r.shard = c.life.shard;
+    return { ...r, log: ['shard-buy', `${it.n} -${it.cost}`] };
+  },
+  '/api/item/name'(c, b) {   // 2026-11-24 장비 이름 바꾸기 {id, n} — 가방 장비 · 낀 장비 모두. 빈 이름 = 원래 이름으로
+    const id = String(b.id || ''), it = (c.life.inv || []).find(x => x.id === id) || Object.values(c.equip || {}).find(x => x?.id === id);
+    if (!it) fail(400, '없는 장비예요');
+    const n = String(b.n || '').replace(/\s+/g, ' ').trim();
+    if (n.length > ITEM_NM_MAX) fail(400, `이름은 ${ITEM_NM_MAX}글자까지예요`);
+    if (n && /[<>"'`&]/.test(n)) fail(400, '쓸 수 없는 글자가 있어요');
+    if (n && scanBad(n).hit) fail(400, '이름에 쓸 수 없는 말이 들어 있어요');
+    if (n) it.nm = n; else delete it.nm;
+    return { id, n, log: ['item-name', n || '(원래 이름)'] };
+  },
+  '/api/inv/equip'(c, b) {   // 가방의 장비를 낌 (그 칸에 낀 것은 가방으로) {id}
+    const inv = c.life.inv ||= [], i = inv.findIndex(it => it.id === String(b.id)); if (i < 0) fail(400, '가방에 없는 장비예요');
+    const it = inv[i]; if (c.life.rrp?.slot === it.slot) fail(400, '먼저 화려한 변경권 결과를 골라 주세요');
+    const cur = c.equip[it.slot]; inv.splice(i, 1); if (cur) inv.push(cur); c.equip[it.slot] = it; c.hp = Math.min(c.hp, derive(c).maxHp);
+    return { log: ['inv', `${itemName(it)} 착용`] };
+  },
+  '/api/inv/dismantle'(c, b) {   // 가방의 장비 분해 {ids}
+    const ids = Array.isArray(b.ids) ? b.ids.map(String) : [], inv = c.life.inv ||= []; let got = 0, n = 0, sh = 0;
+    c.life.inv = inv.filter(it => { if (!ids.includes(it.id)) return true; got += dismantle(it); sh += shardOf(it); n++; return false; });
+    if (!n) fail(400, '분해할 장비를 골라 주세요');
+    c.gold += got; c.life.shard = (c.life.shard || 0) + sh; return { got, sh, n, log: ['inv', `가방 장비 ${n}개 분해 +${got}`] };
+  },
   '/api/gacha/pick'(c, b) {
     const i = findBag(c, b.id), it = c.bag[i]; c.bag.splice(i, 1);
     let got;
-    if (b.take) { got = c.equip[it.slot] ? dismantle(c.equip[it.slot]) : 0; c.equip[it.slot] = it; }
-    else got = dismantle(it);
-    c.gold += got; c.hp = Math.min(c.hp, derive(c).maxHp);
+    let sh = 0;
+    if (b.take) { got = c.equip[it.slot] ? dismantle(c.equip[it.slot]) : 0; sh = c.equip[it.slot] ? shardOf(c.equip[it.slot]) : 0; c.equip[it.slot] = it; }
+    else { got = dismantle(it); sh = shardOf(it); }
+    c.gold += got; c.life.shard = (c.life.shard || 0) + sh; c.hp = Math.min(c.hp, derive(c).maxHp);
     return { got, take: !!b.take, log: ['gacha-pick', `${itemName(it)} ${b.take ? '장착' : '분해'} +${got}`] };
   },
   // 스킬 뽑기 1회·10회: 직업 상관없이 18종 중에서. 같은 스킬이 또 나오면 모은 장 수가 늘어 레벨이 자동으로 오름
@@ -792,7 +869,7 @@ const GAME = {
     if (!res.ok) fail(res.status, j.error || '보상을 받지 못했어요');
     if (j.fail) { c.life.raidGot = start; raidStat(c, j); return { raid: { fail: 1, boss: j.boss, n: j.n, dmg: j.dmg, rank: j.rank }, log: ['raid-fail', j.boss] }; }   // 2026-11-22 5분 안에 못 잡음 / 강제 종료 → 보상 없음
     const D = derive(c), RW = raidReward(c.lv), m = (j.dead ? RAID.deadMul : 1) * (.85 + .3 * Math.min(1, j.share * j.n)) * raidCrowd(j.n10 ?? j.n) * (j.n === 1 ? RAID.solo : 1);   // 2026-11-21 혼자 잡으면 조금 적게 (RAID.solo)
-    let gold = raidGold(c.lv, j.rank); const rankMul = raidRankMul(j.rank); /* 2026-11-24 골드 = 레벨 × 66,000 × 순위 배율 (인원·혼자·골드 효과는 골드에 안 씀, 경험치는 그대로) */ const exp = Math.round(RW.exp * m * (1 + D.expB / 100));
+    let gold = raidGold(c.lv, j.rank); const rankMul = raidRankMul(j.rank); /* 2026-11-24 골드 = 레벨 × 66,000 × 순위 배율 (인원·혼자·골드 효과는 골드에 안 씀, 경험치는 그대로) */ const exp = Math.round(raidExpOf(c, D.expB) * m);   /* 2026-11-24 사용자: 내 사냥 30분어치 × 피해 몫·인원·혼자·쓰러짐 배율 */
     let skin = null, skinLv = 0, skinN = 0; const skins = [];
     // 2026-11-18 전용 스킨은 무조건 1개, RAID.drop2 확률로 2개. 세트 6부위 중 하나씩. 이미 있으면 개수가 늘어 레벨이 오름
     const nDrop = 1 + (Math.random() < RAID.drop2 ? 1 : 0);
@@ -860,6 +937,7 @@ const GAME = {
       const have = c.life[S.coin] || 0; if (have < it.cost) fail(400, `빙고 코인이 ${it.cost - have}개 모자라요`);
       c.life[S.coin] = have - it.cost; const r = { ev: k, log: ['event-buy', k] };
       if (k === 'pouch') { r.gold = huntGoldN(c, it.min); c.gold += r.gold; }
+      else if (it.rs) { const s = c.life.rsc = { ...(c.life.rsc || {}) }; s[it.rs] = (s[it.rs] || 0) + 1; r.rs = it.rs; r.rsn = s[it.rs]; }   // 옵션 변경권 1장
       else { const cp = c.life.cpn = { ...(c.life.cpn || {}) }; cp[it.cpn] = Math.max(cp[it.cpn] || 0, at) + it.min * 60e3; r.until = cp[it.cpn]; }
       return r;
     }
@@ -1078,6 +1156,7 @@ const GAME = {
   '/api/farm/autosell'(c, b) { const g = b?.g || {}; c.life.farm.sell = Object.fromEntries(FG_KEYS.map(k => [k, g[k] ? 1 : 0])); },   // 수확하자마자 팔기 (등급별)
   '/api/farm/king'(c, b) { return kingClaim(c, 'farm', b); },
   '/api/hunt/king'(c, b) { return kingClaim(c, 'hunt', b); },
+  '/api/enh/king'(c, b) { c.life.cnt = c.life.cnt || {}; c.life.cnt.enhSum = enhSum(c); return kingClaim(c, 'enh', b); },   // 2026-11-24 강화왕: 6칸 강화 단계 합
   '/api/job/skin'(c, b) { if (!JOB_OPEN) fail(400, '전직은 준비 중이에요'); const set = ['warlock', 'wildhunter'].includes(b.set) ? b.set : 'paladin';   /* 2026-11-23 와일드헌터 세트도 */ return kingClaim(c, set, b); },   // 2026-11-23 워록 세트도 (b.set)   // 2026-11-23 팔라딘 세트 (전직관 헤럴드 '스킨' 탭, 팔라딘으로 잡은 몬스터 2만·4만·6만·8만)
   '/api/cafe/king'(c, b) { (c.life.cnt ||= {}).cafeLv = Math.max(c.life.cnt.cafeLv || 0, cafeLv(c)); return kingClaim(c, 'cafe', b); },   // 2026-11-22 알바왕(메이드복) 세트 (카페)   // 2026-11-21 사냥왕 세트 (사냥꾼 쉼터)
   '/api/hunt/incense'(c) {   // 2026-11-21 사냥꾼 쉼터 향로 올리기 (사냥터 몬스터 +1마리)
@@ -1619,6 +1698,7 @@ function cheat(c, k, b, at, env, user) {
   if (k === 'pots') { for (const p of ['s', 'l', 'xl']) c.pots[p] = (c.pots[p] || 0) + 50; c.hp = derive(c).maxHp; return { msg: '물약 50개씩 + 체력 가득' }; }
   if (k === 'titles') { L.titles = TITLES.map(x => x.id); return { msg: `칭호 ${TITLES.length}개 모두 받음` }; }
   if (k === 'skins') { c.hats = [...new Set([...c.hats, ...HATS.map(h => h.id), ...EYE_SKINS.filter(e => e.id !== 'dot').map(e => 'eye:' + e.id), ...SUITS.map(s => 'suit:' + s.id), ...WSKINS.map(wskKey)])]; return { msg: '스킨 모두 받음' }; }
+  if (k === 'rsc') { const R = L.rsc ||= {}; for (const x of [1, 2, 3]) R[x] = (R[x] | 0) + 10; return { msg: '장비 옵션 변경권 3종 +10장씩 (시험용)' }; }   // 2026-11-24
   if (k === 'jobk') { for (const s of ['sword', 'bow', 'staff']) L.cnt['kw_' + s] = Math.max(L.cnt['kw_' + s] || 0, JOB_REQ.kills); L.kwb = 3; for (const j of Object.keys(JOBS)) L.cnt['kj_' + j] = Math.max(L.cnt['kj_' + j] || 0, 80000); return { msg: `무기별 처치 수 ${JOB_REQ.kills.toLocaleString()} · 직업별 처치 80,000 (전직 시험)` }; }   // 2026-11-23 전직 시험용 (팔라딘 스킨 4부위까지 받게 8만)
   if (k === 'jobreset') { delete L.jc; return { msg: '전직 기록을 지웠어요 (시험용)' }; }
   if (k === 'skmax') { L.sk = L.sk || {}; for (const x of SKILLS) L.sk[x.id] = Math.max(L.sk[x.id] || 0, SK_NEED[SK_MAX - 1]); return { msg: `스킬 ${SKILLS.length}개 모두 Lv.${SK_MAX}` }; }   // 2026-11-20 모든 스킬 최고 레벨
