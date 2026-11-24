@@ -102,5 +102,7 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .
+      - name: 업로드가 GitHub에 보이기를 잠깐 기다림 (2026-11-24 바로 배포하면 "No artifacts named github-pages" 오류가 계속 났음)
+        run: sleep 25
       - id: deployment
         uses: actions/deploy-pages@v4
