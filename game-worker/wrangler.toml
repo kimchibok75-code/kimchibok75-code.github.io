@@ -5,6 +5,11 @@ name = "kimchibok-game"
 main = "src/index.js"
 compatibility_date = "2026-10-01"
 
+# 2026-11-24 서버 지연 개선: 한국 요청이 시애틀(SEA)에서 처리되고 D1은 아시아(APAC)라 DB를 한 번 물을 때마다 태평양을 오갔음 (클릭 한 번 약 2초)
+# → Smart Placement: Cloudflare가 이 Worker를 D1 가까이에서 돌림. 문제가 생기면 이 두 줄을 지우고 다시 배포하면 원래대로
+[placement]
+mode = "smart"
+
 [[d1_databases]]
 binding = "DB"
 database_name = "kimchibok-game"
