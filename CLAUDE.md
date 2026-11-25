@@ -1410,6 +1410,7 @@
 - 서버 DO `Jack` (`game-worker/src/jack.js`, 인스턴스 'main', wrangler 마이그레이션 **v5**, 바인딩 `JACK`, 웹소켓 `/jack-ws`): 싸우는 동안 0.1초마다 위치 알림, 맞기(`h`)·줍기(`g`)는 받는 즉시. 끝나면 D1 `characters.gold`에 주운 만큼 · 남은 돈은 당첨자에게 바로 더함 (ver + 1)
 - index.js: `jackOpen`, `/api/jack`, `/api/jack/result`, `/api/jack/join`, `/api/wish`의 잭팟(r.jk), 관리자 `/api/admin/jack` = 당첨자 나, 걸 돈은 내 골드에서 → 모자라면 마이너스(빚, 사용자 결정). 화면: 분수 창 아래 관리자 버튼
 - 화면 game.html "💰 잭팟 레이드" 블록 (JKQ, jkCheck, jkSheet, jkChip `#jkChip`, enterJack, jkMsg, jkUpdate, jkRender, jkEnd, jkResult): RD.jk (레이드 자리 같이 씀). 맵 그림은 나중에 `ART['jack-bg']` (지금은 임시 금빛 바닥)
+- **2026-11-25 잭팟 레이드 꺼 둠** (`JACK_ON = false`, game-rules.js): 분수 잭팟 당첨금은 모두 당첨자에게, 관리자 강제 열기도 막힘 · 버튼 숨김. 다시 켜려면 true + 사이트·게임 서버 배포
 - 황금 던전 잠금: game-rules.js `GDG_LOCK = true` (서버 `/api/gdg/run|sweep` 거절, 던전 목록 '점검 중'). 열 때 false로
 - 레이드·빙고·잭팟 참가 겉모습은 index.js `lookOf(c)` 하나로 (고른 세트 이펙트 aura · 뱃지 · 이름표 색 포함. 예전엔 aura가 빠져 레이드에서 고른 이펙트 대신 예전 규칙으로 보였음)
 - **능력치 개편 (2026-11-23, #45 배포)**: game-rules.js `MAIN`(주 능력치 1점 = 공격 배율 · 공속 0.5% · 치명 0.1%p · 필살), `MSHIELD`(마법 보호막 8초 필살 +10%p, `spNow`/`spHit`), `LUCKY`·`luckyP`(운 행운: 물고기·채집·작물 두 배), `LUK_VAL`(운 → 물고기·작물 값), `BOW_DEX` 2. 이동 속도는 능력치에서 뺌(검사 기본 +30%, 궁수 걷기 ×0.85). 전직 광역 스킬도 필살 먼저(심판 m 13 · 저주 m 10). 능력치 i 설명 = `STATS[*].d`(main = 그 클래스의 주 능력치 ★), 전투 수치 i = game.html `DV_TIP`. 시험 결과 `plan/주스탯-의존도-시험-2026-11-23.md` "★ 최종 종합 시험"
