@@ -280,7 +280,7 @@ h3.sub { margin: 14px 0 6px; font-size: calc(15px * var(--fs)); }
 .eqv-nm { display: grid; gap: 3px; min-width: 0; } .eqv-nm b { font-size: 18px; line-height: 1.2; } .eqv-nm small { font-size: 12.5px; color: var(--muted, #6b7280); font-weight: 700; } .eqv-nm em { font-style: normal; font-weight: 800; }
 .eqv-main { display: flex; gap: 18px; padding: 10px 16px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted, #6b7280); font-weight: 700; } .eqv-main b { color: var(--ink, #1f2a3a); font-size: 18px; margin-left: 4px; }
 .eqv-op { list-style: none; margin: 0; padding: 4px 16px 10px; border-top: 1px solid var(--line); } .eqv-op li { display: flex; justify-content: space-between; padding: 7px 0; font-size: 14px; font-weight: 700; } .eqv-op li + li { border-top: 1px dashed var(--line); } .eqv-op li b { color: #2f8a1e; }
-.eqv-none { margin: 0; padding: 10px 16px; border-top: 1px solid var(--line); color: var(--muted, #6b7280); font-size: 13px; } .inv-ed.eq-ed { top: 6px; right: 6px; --gc: #c9c2b0; } #equipList li[data-eq]:hover { background: #fff7e6; }
+.eqv-none { margin: 0; padding: 10px 16px; border-top: 1px solid var(--line); color: var(--muted, #6b7280); font-size: 13px; } .inv-ed.eq-ed { top: 6px; right: 6px; --gc: #c9c2b0; } .inv-ed.eq-lk { right: 36px; } .inv-ed.inv-lk { right: auto; left: -7px; } .inv-ed.eq-lk.on, .inv-ed.inv-lk.on { background: #fff4c2; border-color: #e0a800; }   /* 2026-11-25 🔒 장비 잠금 */ #equipList li[data-eq]:hover { background: #fff7e6; }
 .ena-st { margin: 4px 0 0; text-align: center; font-size: 12.5px; font-weight: 800; color: #7a4bd0; }   /* 2026-11-24 자동 강화 */
 .hrec { display: block; margin-top: 2px; font-size: 11.5px; font-weight: 800; color: #2f7a1e; }   /* 2026-11-24 사냥터 시간당 경험치 */
 .jobnow { display: flex; align-items: center; gap: 9px; margin: 0; padding: 8px 11px; border: 2px solid var(--jc, #8a8f99); border-radius: 12px; background: color-mix(in srgb, var(--jc, #8a8f99) 12%, #fff); }   /* 2026-11-23 현재 직업 칸 */
@@ -1371,6 +1371,7 @@ body.clone #app > :not(.stage), body.clone #chat, body.clone .hud, body.clone #q
 .huntbox .hb-sk { gap: 5px; } .huntbox .hb-sk .sk { width: 36px; height: 36px; }
 .huntbox .hb-row { flex-wrap: nowrap; padding-top: 7px; border-top: 1px dashed var(--line); }
 .huntbox .hb-row.boss { font-weight: 700; }
+.hbsrv { justify-content: flex-start !important; gap: 4px; padding: 0 2px; font-size: 11px; color: var(--muted, #8a93a3); font-weight: 600; } .hbsrv .itip { width: 16px; height: 16px; font-size: 10px; }   /* 2026-11-25 서버 갱신 시각 */
 .hb-bnow { flex: none; font: inherit; font-size: calc(12px * var(--fs)); font-weight: 800; padding: 3px 9px; border-radius: 999px; border: 1.5px solid #e8553a; background: #fff1ec; color: #c43a20; cursor: pointer; }   /* 2026-11-22 테스트 계정 전용 */
 .hb-bnow:hover { background: #ffe0d4; } .hb-bnow:disabled { opacity: .5; cursor: default; }
 .huntbox .hb-row.man small { flex: 1 1 auto; min-width: 0; text-align: right; line-height: 1.25; font-size: calc(12px * var(--fs)); }   /* 2026-11-22 자리가 모자라면 줄바꿈 (예전 nowrap은 창 밖으로 잘렸음) */
@@ -1849,6 +1850,7 @@ a.iconbtn { color: inherit; text-decoration: none; }
     <section class="bgpanel" id="bgPanel" hidden aria-label="빙고"></section>
     <section class="huntbox" id="huntBox" hidden aria-label="자동 사냥">
       <div class="hb-top"><b id="hbField">🌾 바람 들판</b><span id="hbTime">⏱ 00:00</span><button class="hbmin hbwish" id="hbWish" type="button" title="소원 분수" aria-label="소원 분수 열기">⛲</button><button class="hbmin" id="hbMin" type="button" aria-label="현황판 접기" aria-expanded="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button></div>
+      <div class="hb-row hbsrv"><span id="hbSrv">🛡️ 다음 서버 갱신: 60초</span><button type="button" class="itip" aria-label="설명" data-tip="왜 갱신 후 처치 수가 떨어졌나요?&#10;&#10;화면의 처치 · 경험치 · 골드는 잡는 순간 바로 올라가는 미리 보기예요. 1분마다 서버가 실제로 확인한 숫자로 다시 맞추는데, 그때 화면 숫자와 조금 다르면 줄어 보일 수 있어요.&#10;&#10;· 연결이 잠깐 끊겨 아직 서버에 못 간 몫은 다음 갱신 때 다시 보내서 들어가요&#10;· 보스 처치는 서버가 따로 계산해요&#10;· 실제로 받은 보상은 서버 숫자가 맞아요">i</button></div>
       <div class="hb-stats">
         <span><small>처치</small><b id="hbKills">0</b></span><span><small>경험치</small><b id="hbExp">+0</b></span>
         <span><small>골드</small><b id="hbGold">+0</b></span><span hidden>아이템 <b id="hbDrops">0</b></span>
@@ -7350,7 +7352,7 @@ function enterHunt(h) {
   for (let i = 0; i < INCENSE.base + incLv(me); i++) spawnMon(false);   // 2026-11-21 사냥꾼 쉼터 향로: 단계마다 +1마리
   document.body.classList.add('hunting'); $('#huntBox').hidden = false; $('#hbField').textContent = `${f.i} ${f.n}`;
   setPlace(f.n);
-  clearInterval(syncT); syncT = setInterval(huntSync, 60e3);   // 서버는 90초까지 100%로 쳐 줌
+  clearInterval(syncT); HT.nextSync = Date.now() + 60e3; syncT = setInterval(() => { if (HT) HT.nextSync = Date.now() + 60e3; huntSync(); }, 60e3);   /* 2026-11-25 nextSync = 다음 정기 서버 갱신 (현황판 표시) */   // 서버는 90초까지 100%로 쳐 줌
   netSend({ t: 'hunt', on: true });
 }
 function exitHuntView() {
@@ -10474,10 +10476,17 @@ function invSheet(back, keep) {
   const L = [...invList()].sort((a, b) => b.st - a.st || Object.keys(GRADES).indexOf(b.g) - Object.keys(GRADES).indexOf(a.g));
   openModal(bsWrap({ id: 'inv', icon: '🎒', name: '장비 가방' }, {
     tag: `${back ? '<button class="dg-back" data-x="back">← 돌아가기</button> ' : ''}${invList().length} / ${INV_MAX}칸 · 장비를 누르면 착용 · 분해`,
-    body: L.length ? `<div class="inv-grid">${L.map(it => `<button type="button" class="inv-c" data-x="it:${it.id}" style="--gc:${GRADES[it.g].c}" title="${it.st}단계 ${GRADES[it.g].n} ${esc(itemName(it))}"><span class="inv-ed" data-x="nm:${it.id}" title="이름 바꾸기">✏️</span>${gIcon(it)}<small style="color:${GRADES[it.g].c}">${GRADES[it.g].n}</small><span>${esc(itemName(it))}</span></button>`).join('')}</div>` : '<p class="muted" style="text-align:center;padding:20px 0">가방이 비어 있어요. 뽑기 결과에서 「가방에 보관」으로 넣을 수 있어요</p>',
-  }), el => wire(el, x => { if (x === 'back') return back(); if (x.startsWith('nm:')) return itemNameSheet(x.slice(3), () => invSheet(back, true)); if (x.startsWith('it:')) invDetail(x.slice(3), back); }), keep);
+    body: L.length ? `<div class="inv-grid">${L.map(it => `<button type="button" class="inv-c" data-x="it:${it.id}" style="--gc:${GRADES[it.g].c}" title="${it.st}단계 ${GRADES[it.g].n} ${esc(itemName(it))}"><span class="inv-ed" data-x="nm:${it.id}" title="이름 바꾸기">✏️</span><span class="inv-ed inv-lk${it.lk ? ' on' : ''}" data-x="lk:${it.id}" title="${it.lk ? '잠금 풀기' : '잠그기'}">${it.lk ? '🔒' : '🔓'}</span>${gIcon(it)}<small style="color:${GRADES[it.g].c}">${GRADES[it.g].n}</small><span>${esc(itemName(it))}</span></button>`).join('')}</div>` : '<p class="muted" style="text-align:center;padding:20px 0">가방이 비어 있어요. 뽑기 결과에서 「가방에 보관」으로 넣을 수 있어요</p>',
+  }), el => wire(el, x => { if (x === 'back') return back(); if (x.startsWith('lk:')) return itemLock(x.slice(3), () => invSheet(back, true)); if (x.startsWith('nm:')) return itemNameSheet(x.slice(3), () => invSheet(back, true)); if (x.startsWith('it:')) invDetail(x.slice(3), back); }), keep);
 }
 // 2026-11-24 사용자: 장비 이름 바꾸기 (가방 카드 오른쪽 위 ✏️). 빈 칸으로 저장하면 원래 이름
+// 2026-11-25 제보: 뽑기 하다가 좋은 장비를 잃음 → 🔒 잠그면 분해 안 되고, 뽑기로 바꾸면 가방으로 들어감
+async function itemLock(id, back) {
+  const it = invList().find(x => x.id === id) || Object.values(me.equip).find(x => x?.id === id); if (!it) return;
+  const j = await act('/api/item/lock', { id, on: it.lk ? 0 : 1 }); if (!j) return;
+  it.lk = j.lk ? 1 : undefined; toast(j.lk ? `🔒 ${itemName(it)} 잠금 · 분해되지 않고, 뽑기로 바꾸면 장비 가방으로 들어가요` : `🔓 ${itemName(it)} 잠금을 풀었어요`);
+  renderEquip?.(); back?.();
+}
 function itemNameSheet(id, back) {
   const it = invList().find(x => x.id === id) || Object.values(me.equip).find(x => x?.id === id); if (!it) return back();
   reopen = null;
@@ -10507,9 +10516,10 @@ function invDetail(id, back) {
     tag: '<button class="dg-back" data-x="bag">← 가방으로</button>',
     body: `<div class="cmp">${card(cur, '착용 장비')}<div class="cmp-arrow">➜</div>${card(it, '가방 장비')}</div>
       <div class="cmp-big">${main[0]} <span class="n">${main[1]}</span> → <span class="n ${d > 0 ? 'up' : 'down'}">${main[2]}</span> <span class="${d > 0 ? 'up' : 'down'}">${d > 0 ? '▲' : d < 0 ? '▼' : ''}${d ? Math.abs(d) : '같음'}</span></div>`,
-    foot: `<div class="bs-two">${bbtn('dis', '🔨 분해하기', `💠 ${fmtN(shardOf(it))}`)}${bbtn('eq', '✅ 착용하기', cur ? '착용 장비는 가방으로' : '바로 장착', { main: true })}</div>`,
+    foot: `<div class="bs-two">${it.lk ? bbtn('lk', '🔒 잠금 풀기', '잠긴 장비는 분해할 수 없어요') : bbtn('dis', '🔨 분해하기', `💠 ${fmtN(shardOf(it))}`)}${bbtn('eq', '✅ 착용하기', cur ? '착용 장비는 가방으로' : '바로 장착', { main: true })}</div>`,
   }), el => wire(el, async x => {
     if (x === 'bag') return invSheet(back, true);
+    if (x === 'lk') return itemLock(id, () => invDetail(id, back));
     if (x === 'eq') { if (await act('/api/inv/equip', { id })) { toast(`✅ ${itemName(it)} 착용`); emote(me, '🎉'); } return invSheet(back, true); }
     if (x === 'dis') {
       if (warnDis(it) && !(await ask(`${GRADES[it.g].n} 등급 장비예요.\n정말 분해할까요?`, { title: '⚠️ 분해 확인', ok: '분해하기', no: '취소', danger: true }))) return invDetail(id, back);
@@ -10673,11 +10683,12 @@ function showPulls(j, box) {
       const box = P.box;
       const rn = againN();   // 2026-11-24 고친 것: 아래에서 결과(S.pull)와 가방을 비운 뒤에 세면 늘 100이었음 → 먼저 기억
       const ids = me.bag.filter(on).map(it => it.id), names = me.bag.filter(on).map(itemName);
-      { const lost = [...me.bag.filter(it => !on(it)), ...me.bag.filter(on).map(it => me.equip[it.slot]).filter(Boolean)].filter(warnDis);   /* 2026-11-24 사용자: 지금 뽑을 수 있는 가장 높은 단계의 전설·신화만 한 번 확인 */
+      { const lost = [...me.bag.filter(it => !on(it)), ...me.bag.filter(on).map(it => me.equip[it.slot]).filter(x => x && !x.lk)].filter(warnDis);   /* 2026-11-24 사용자: 지금 뽑을 수 있는 가장 높은 단계의 전설·신화만 한 번 확인 */
         if (lost.length && !(await ask(`전설 · 신화 등급 장비가 포함되어 있습니다.\n정말 교체하시겠습니까?\n\n분해되는 장비: ${lost.map(it => `${GRADES[it.g].n} ${itemName(it)}`).join(', ')}`, { title: '⚠️ 확인', ok: '교체하기', no: '취소', danger: true }))) return; }
       const k = await act('/api/gacha/done', { take: ids }); if (!k) return;
       toast(ids.length ? `✅ ${ids.length}개 착용 · 분해 💠 ${fmtN(k.sh || 0)}` : `🔨 모두 분해 · 💠 ${fmtN(k.sh || 0)}`); logAct(`장비 고르기: ${names.join(', ') || '없음'} 착용 +${k.got}`);
       if (ids.length) emote(me, '🎉');
+      if (k.kept?.length) { sysMsg(`🔒 잠긴 장비 ${k.kept.join(', ')}은(는) 분해되지 않고 장비 가방으로 들어갔어요`); await ask(`🔒 잠겨 있어서 장비 가방으로 들어갔어요\n\n${k.kept.join('\n')}`, { title: '🔒 잠긴 장비', ok: '확인', no: '' }); }
       S.pull = null; pullSave();
       if (x === 'again' && box) { const j2 = await act('/api/gacha/pull', { box, n: rn }); if (j2) return showPulls(j2, box); }   // 선택을 끝낸 뒤 같은 상자로 100번 다시
       return openBuilding(gachaB());
@@ -11221,6 +11232,7 @@ function syncBars() {
     $('#hbKills').textContent = fmtTile(v.kills + L.kills); $('#hbExp').textContent = `+${fmtTile(v.exp + hAdd)}`; $('#hbGold').textContent = `+${fmtTile(v.gold + L.gold)}`; $('#hbDrops').textContent = v.drops;
     { const fb = $('#hbFast'), on = TEST_SRV && !CLONE;   /* 2026-11-24 사용자: 개발자 버튼은 테스트 서버에서만 (화면 처치가 보상이 되므로 진짜 서버엔 3배속 없음) */ if (fb.hidden === on) fb.hidden = !on; if (!on && FAST.on) fb.click(); }
     { const bn = $('#hbBossNow'), on = DEVB(); if (bn.hidden === on) bn.hidden = !on; if (on) bn.disabled = fightB; }   // 테스트 계정에만 '바로 소환'
+    { const s = Math.max(0, Math.ceil(((HT.nextSync || Date.now()) - Date.now()) / 1000)), el = $('#hbSrv'); if (el) el.textContent = `🛡️ 다음 서버 갱신: ${s}초`; }   // 2026-11-25 사용자: 남은 시간으로
     $('#hbBoss').textContent = b ? `👑 보스까지 ${Math.floor(b / 60)}:${String(b % 60).padStart(2, '0')}` : `👑 보스와 싸우는 중!`;
     if (!b && !HT.bossCall && !HT.dying) { HT.bossCall = 1; bossAppear(); setTimeout(() => huntSync(true), 1200); }   // 2026-11-21 보스 시간이 되면 바로 화면에 보스 + 서버 정산
     { const ps = `${me.pots.s}|${me.pots.l}|${me.pots.xl}`, el = $('#hbPots'); if (el.dataset.sig !== ps) { el.dataset.sig = ps; el.innerHTML = [['🥤', me.pots.s], ['🧋', me.pots.l], ['🍹', me.pots.xl]].map(([i, n]) => `<i class="${n ? '' : 'no'}">${i} ${n}</i>`).join(''); iconize(el); } }
@@ -11316,11 +11328,11 @@ $('#statRows').addEventListener('click', e => {
   const b = e.target.closest('[data-s]'); if (b) addStat(b.dataset.s, +b.dataset.n || 1);
 });
 addEventListener('pointerdown', e => { if (!e.target.closest('#statRows .stn')) document.querySelectorAll('#statRows .stn.open').forEach(x => { x.classList.remove('open'); x.querySelector('.info').setAttribute('aria-expanded', 'false'); }); });
-$('#equipList').addEventListener('click', e => { const nm = e.target.closest('[data-nm]')?.dataset.nm; if (nm) return itemNameSheet(nm, () => closeModal()); const s = e.target.closest('[data-eq]')?.dataset.eq; if (s) eqSheet(s); });   /* 2026-11-24 ✏️ = 이름 바꾸기 */   // 2026-11-24 낀 장비 → 가방에 보관
+$('#equipList').addEventListener('click', e => { const lk = e.target.closest('[data-lk]')?.dataset.lk; if (lk) return itemLock(lk); const nm = e.target.closest('[data-nm]')?.dataset.nm; if (nm) return itemNameSheet(nm, () => closeModal()); const s = e.target.closest('[data-eq]')?.dataset.eq; if (s) eqSheet(s); });   /* 2026-11-24 ✏️ = 이름 바꾸기 */   // 2026-11-24 낀 장비 → 가방에 보관
 $('#invBtn').addEventListener('click', () => invSheet());
 function renderEquip() {
   $('#equipList').innerHTML = Object.entries(SLOTS).map(([k, sl]) => { const it = me.equip[k], l = me.enh[k] || 0, tag = `<b class="slotname">${sl.n}${l ? ` +${l}` : ''}</b>${k === me.cls ? ' <span class="tagok">사용 중</span>' : ''}`;
-    return it ? row(gIcon(it), itemTag(it), `${tag} · ${itemDesc(it, l)}`, '').replace('<li', `<li data-eq="${k}"`).replace(/(<li[^>]*>)/, `$1<span class="inv-ed eq-ed" data-nm="${it.id}" title="이름 바꾸기">✏️</span>`) : row(sl.i, '<span class="muted">비어 있음</span>', `${tag} · 가챠센터에서 뽑아요`, '', true); }).join('');
+    return it ? row(gIcon(it), itemTag(it), `${tag} · ${itemDesc(it, l)}`, '').replace('<li', `<li data-eq="${k}"`).replace(/(<li[^>]*>)/, `$1<span class="inv-ed eq-ed" data-nm="${it.id}" title="이름 바꾸기">✏️</span><span class="inv-ed eq-ed eq-lk${it.lk ? ' on' : ''}" data-lk="${it.id}" title="${it.lk ? '잠금 풀기' : '잠그기 (분해 · 교체로 잃지 않게)'}">${it.lk ? '🔒' : '🔓'}</span>`) : row(sl.i, '<span class="muted">비어 있음</span>', `${tag} · 가챠센터에서 뽑아요`, '', true); }).join('');
   $('#invBtn').textContent = `🎒 장비 가방 (${invList().length}/${INV_MAX})`;   /* 2026-11-24 */
 }
 function renderCls() {
@@ -11746,7 +11758,7 @@ function hkTake() { const R = HT?.rep; if (!R) return null; HT.rep = null; HT.re
 function hkBack(R) { if (!R || !HT) return; const N = HT.rep ||= { k: {}, kills: 0, exp: 0, gold: 0 }; for (const k in R.k) N.k[k] = (N.k[k] || 0) + R.k[k]; N.kills += R.kills; N.exp += R.exp; N.gold += R.gold; N.ex = (N.ex || 0) + (R.ex || 0); }
 async function api(path, body, opts = {}) {
   let hk = null; if (body && typeof body === 'object' && !Array.isArray(body) && !ST_NO.test(path) && HT && !HT.gd && !CLONE && !SV.on) { const R = hkTake(); hk = R || { k: {}, kills: 0, exp: 0, gold: 0 }; body = { ...body, hk: { k: hk.k, ...(hk.ex ? { ex: +hk.ex.toFixed(2) } : {}) } }; }
-  try { return await api1(path, body, opts); } catch (x) { if (hk) hkBack(hk); throw x; } finally { if (hk && HT?.repOut) HT.repOut = HT.repOut.filter(r => r !== hk); }
+  try { const j = await api1(path, body, opts); if (hk && HT) HT.srvAt = Date.now(); return j; } catch (x) { if (hk) hkBack(hk); throw x; }   /* 2026-11-25 현황판 '서버 갱신: N초 전' */ finally { if (hk && HT?.repOut) HT.repOut = HT.repOut.filter(r => r !== hk); }
 }
 async function api1(path, body, opts = {}) {
   let st = null; if (body && typeof body === 'object' && !Array.isArray(body) && !ST_NO.test(path) && stHas()) { st = { ...STC, walk: Math.floor(STC.walk) }; STC.walk -= st.walk; STC.jump = STC.chat = STC.emote = STC.dance = 0; body = { ...body, st }; }
@@ -14281,7 +14293,7 @@ const fmtT = t => new Date(t).toLocaleString('ko-KR', { month: 'numeric', day: '
 const ADM = { tab: 'ops', done: false, chat: null, user: null, flags: null, reports: null, ov: null, cnt: { reports: 0, flags: 0 }, q: { nick: '', text: '', who: '' }, msg: '' };
 const ADM_B = { id: 'admin', icon: '🛡️', name: '관리자 화면' };
 // 의심 종류 (서버 guard.js의 k)
-const FLAG_K = { 'multi-ip': '🌐 같은 IP', 'multi-dev': '📱 같은 기기', 'fast-exp': '⚡ 빠른 성장', 'fast-gold': '💰 빠른 돈', 'bot-hours': '🤖 쉬지 않음', 'bot-repeat': '🔁 같은 일 반복',
+const FLAG_K = { 'hunt-kill': '🗡️ 불가능한 사냥', 'multi-ip': '🌐 같은 IP', 'multi-dev': '📱 같은 기기', 'fast-exp': '⚡ 빠른 성장', 'fast-gold': '💰 빠른 돈', 'bot-hours': '🤖 쉬지 않음', 'bot-repeat': '🔁 같은 일 반복',
   rejects: '⛔ 거절 많음', 'report-ring': '🗳️ 짜고 신고', 'raid-ring': '🐉 같이 레이드', 'new-top': '🆕 새 계정 상위권' };
 const daysAgo = t => { const d = Math.floor((Date.now() - t) / 864e5); return d < 1 ? '오늘' : `${d}일 전`; };
 function admBadge(c) {
@@ -14340,7 +14352,7 @@ const ADM_VIEW = {
       body: `<div class="adm-info">한 시간마다 서버가 6가지를 검사해요. <b>자동으로 막지 않아요</b> — 보고 판단해 주세요. ${itip('① 같은 IP·기기에서 만든 계정 묶음\n② 보통보다 몇 배 빠른 경험치·골드\n③ 하루 20시간 넘게 활동 · 같은 일만 계속 (매크로 의심)\n④ 서버가 거절한 요청이 많음 (조작 시도 의심)\n⑤ 같은 묶음 계정끼리 같은 사람 신고 · 같은 레이드\n⑥ 만든 지 7일 안 된 계정이 순위 10위 안\n\n같은 집 와이파이나 같은 통신사(휴대폰)는 IP가 같을 수 있어요.\n\'문제 없음\'을 누르면 30일 동안 목록에서 숨겨요.')}</div>
         ${F.users.length ? `<ul class="adm-list">${F.users.map(u => `<li class="adm-card${u.score >= 5 ? ' hot' : ''}">
           <div class="adm-top">${admUserBtn(u.id, u.nick)}<small>Lv.${u.lv ?? '-'} · 가입 ${daysAgo(u.created_at)}${u.banned ? ' · 차단됨' : ''}</small><span class="adm-score">점수 ${u.score}</span></div>
-          <ul class="adm-why">${u.list.map(f => `<li><b>${FLAG_K[f.k] || esc(f.k)}</b> ${esc(f.why)}</li>`).join('')}</ul>
+          <ul class="adm-why">${u.list.map(f => `<li><b>${FLAG_K[f.k] || esc(f.k)}</b> ${esc(f.why)}${f.k === 'hunt-kill' ? ` <small class="muted">· ${f.n || 1}번 · 마지막 ${new Date(f.at).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</small>` : ''}</li>`).join('')}</ul>
           <div class="adm-acts"><button class="mini" data-x="who:${u.id}">👤 자세히</button><button class="mini" data-x="ok:${u.id}">✅ 문제 없음</button></div></li>`).join('')}</ul>`
           : '<p class="adm-empty">이상한 계정이 없어요 👍</p>'}`,
       foot: bbtn('scan', '🔄 지금 다시 검사', '보통은 한 시간마다 저절로 해요', { wide: true }),

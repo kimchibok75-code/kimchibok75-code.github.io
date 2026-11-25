@@ -111,6 +111,7 @@ export function settle(c, at, onGap = HUNT.onlineGap, pu, hk) {   // onGap: 100%
   const gap = Math.max(0, (at - h.last) / 1000);
   const online = Math.min(gap, onGap), offline = Math.min(gap - online, HUNT.offlineMax);
   const rep = hk && typeof hk === 'object' ? hk : null, scr = !!rep || (onGap === HUNT.onlineGap && h.scr > 0 && at - h.scr <= HUNT.onlineGap * 1000);
+  const repFrom = h.scr || h.start || h.last;   // 2026-11-25 보안: 지난 보고(없으면 사냥 시작) 뒤 서버 기준 흐른 시간
   if (rep) h.scr = at;
   // 화면을 닫은 시간은 50% 효율(경험치만 10%), 최대 4시간. 그중 절반(offlineHunt)은 사냥, 나머지는 마을 일(offlineLife: 생활 경험치·골드·자원)
   // debt: 지난번에 미리 당겨 쓴 시간 (자주 불러도 빨라지지 않게)
@@ -123,9 +124,14 @@ export function settle(c, at, onGap = HUNT.onlineGap, pu, hk) {   // onGap: 100%
   let steps = 0, onG = 0, onE = 0, onT = 0;   // 화면을 켜 둔 몫(offLeft가 다 쓰인 뒤)의 골드·경험치·시간 → life.hgr
   if (scr) {   // 화면에서 쓰러뜨린 몬스터 (이 사냥터 몬스터만 · 고장 막기로 요청 한 번에 종류마다 2,000마리까지)
     const K = rep?.k && typeof rep.k === 'object' ? rep.k : {};
+    // 2026-11-25 보안: 처치 수 상한 = 그 시간 동안 사냥터에 나올 수 있는 몬스터 수 (화면은 몬스터가 쓰러지고 3초 뒤에 새로 나옴 → 한 자리에서 3초에 1마리가 최대)
+    //   자리 수 = 향로까지 더한 사냥터 몬스터 수. 넉넉하게 2.5초에 1마리 + 처음 자리 수 + 여유 10 (네트워크 지연 · 재시도 · 광역 · 필살 모두 이 안). 능력치와 상관없이 정상 플레이는 절대 못 넘음
+    const slots = INCENSE.base + incLv(c), el = Math.max(0, (at - repFrom) / 1000) + Math.max(0, +rep?.ex || 0), allow = Math.ceil(slots * (el + 6) / 2.5) + slots + 10;
+    let req = 0; for (const [k, v] of Object.entries(K)) if (Object.hasOwn(MONS, k) && f.mons.includes(k)) req += Math.max(0, Math.min(2000, Math.floor(+v || 0)));
+    let left = Math.min(req, allow); if (req > allow) out.cheat = { req, allow, sec: Math.round(el), f: f.n };   // 넘친 몫은 안 줌 → index.js가 의심 기록
     for (const [k, v] of Object.entries(K)) {
       if (!Object.hasOwn(MONS, k) || !f.mons.includes(k)) continue;
-      const n = Math.max(0, Math.min(2000, Math.floor(+v || 0)));
+      const n = Math.min(left, Math.max(0, Math.min(2000, Math.floor(+v || 0)))); left -= n;
       for (let i = 0; i < n; i++) { const lv0 = c.lv, [g, e] = reward(c, h, out, f, MONS[k], D, false, 1); onG += g; onE += e; if (c.lv !== lv0) D = derive(c); }
     }
     h.t += online + Math.max(0, Math.min(online * 4 + 5, +rep?.ex || 0)); onT += online;   // ex = 개발자 3배속으로 더 흐른 게임 시간 (테스트 서버만, index.js가 거름) → 보스 시계도 3배

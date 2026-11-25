@@ -431,7 +431,7 @@ async function play(env, user, fn, pu, hk) {   // hk: 사냥 중 화면에서 �
     if (!c.hunt) {   // 마을: 체력이 1초에 2%씩 참
       const max = derive(c).maxHp;
       c.hp = Math.min(max, Math.round(c.hp + Math.max(0, (at - (c.hpAt || at)) / 1000) * max * HUNT.townRegen)); c.hpAt = at;
-    } else { const sv = svLive(c, at); out.hunt = settle(c, at, sv ? SAVER.gap : undefined, pu, sv ? null : hk); }   // 화면 보호기 신호가 오는 동안은 100% 구간이 더 김
+    } else { const sv = svLive(c, at); out.hunt = settle(c, at, sv ? SAVER.gap : undefined, pu, sv ? null : hk); if (out.hunt?.cheat) { c._cheat = out.hunt.cheat; delete out.hunt.cheat; } }   // 2026-11-25 보안: 불가능한 처치 수 → 아래에서 의심 기록   // 화면 보호기 신호가 오는 동안은 100% 구간이 더 김
     // 2026-11-18 마을에서 화면을 닫아도 자리 비움: 마지막 접속 신호(life.seen) 뒤 5분 넘게 비었으면 효율 50%(경험치 10%)로 마을 일 + 사냥 반반 (최대 4시간)
     if (!c.hunt && !out.hunt) { const gap = c.life.seen ? (at - c.life.seen) / 1000 : 0;
       if (gap >= AWAY_MIN) { const w = offlineAway(c, gap - HUNT.onlineGap); if (w) out.away = { ...w, gap: Math.round(gap) }; } }   // 2026-11-25 사용자: 최근 사냥 속도 50%(버프 뺌) · 최대 8시간, 생활 보상 없음
@@ -455,6 +455,8 @@ async function play(env, user, fn, pu, hk) {   // hk: 사냥 중 화면에서 �
       if (res.log) await log(env, user.id, res.log[0], res.log[1] || '');
       if (res.after) await res.after();   // 캐릭터 저장이 끝난 뒤 할 일 (낚시 기록 등)
       if (c._fund > 0 && user.nick !== TEST_NICK && !user.nick.startsWith('zz')) { await env.DB.prepare('UPDATE village SET fund = fund + ? WHERE id = 1').bind(c._fund).run().catch(() => {}); WORLD.at = NEWS.at = 0; }   // 마을 금고 (테스트 계정은 안 셈)
+      if (c._cheat) { const x = c._cheat; await env.DB.prepare(`INSERT INTO flags (user_id, k, why, score, at) VALUES (?, 'hunt-kill', ?, 1, ?) ON CONFLICT(user_id, k) DO UPDATE SET why = excluded.why, score = flags.score + 1, at = excluded.at`)
+        .bind(user.id, `불가능한 사냥 처치 수: 요청 ${x.req.toLocaleString()}마리 · 허용 ${x.allow.toLocaleString()}마리 (${x.sec}초, ${x.f}) — 넘친 몫은 안 줌`.slice(0, 300), Date.now()).run().catch(() => {}); }   // 2026-11-25 보안: 이상할 때만 기록 (score = 발생 횟수)
       if (res.chron) await chron(env, res.chron[0], `${user.nick}님이 ${res.chron[1]}`);
       if (res.legend) await legendSet(env, user, res.legend[0], res.legend[1]);
       if (lv0 < LV_CAP && c.lv >= LV_CAP) await chron(env, 'lv', `${user.nick}님이 ${LV_CAP}레벨이 되었어요!`);
@@ -615,12 +617,14 @@ const GAME = {
   '/api/gacha/done'(c, b) {
     const take = Array.isArray(b.take) ? b.take.slice(0, 20).map(String) : [], done = new Set(), on = [];
     let got = 0, sh = 0;   // sh = 💠 장비 파편 (2026-11-24)
+    const inv = c.life.inv ||= [], kept = [];   // 2026-11-25 🔒 잠긴 착용 장비는 분해하지 않고 가방으로
+    { const need = c.bag.filter(it => take.includes(it.id)).map(it => c.equip[it.slot]).filter(x => x?.lk).length; if (need && inv.length + need > INV_MAX) fail(400, `잠긴 장비를 넣을 장비 가방 자리가 모자라요 (남은 ${INV_MAX - inv.length}칸)`); }
     for (const it of c.bag) {
-      if (take.includes(it.id) && !done.has(it.slot)) { done.add(it.slot); if (c.equip[it.slot]) { got += dismantle(c.equip[it.slot]); sh += shardOf(c.equip[it.slot]); } c.equip[it.slot] = it; on.push(itemName(it)); }
+      if (take.includes(it.id) && !done.has(it.slot)) { done.add(it.slot); const old = c.equip[it.slot]; if (old?.lk) { inv.push(old); kept.push(itemName(old)); } else if (old) { got += dismantle(old); sh += shardOf(old); } c.equip[it.slot] = it; on.push(itemName(it)); }
       else { got += dismantle(it); sh += shardOf(it); }
     }
     const n = c.bag.length; c.bag = []; c.gold += got; c.life.shard = (c.life.shard || 0) + sh; c.hp = Math.min(c.hp, derive(c).maxHp);
-    return { got, sh, on: on.length, log: ['gacha-done', `${n}개 중 ${on.join(', ') || '없음'} 장착, 나머지 분해 +${got}`] };
+    return { got, sh, on: on.length, kept, log: ['gacha-done', `${n}개 중 ${on.join(', ') || '없음'} 장착, 나머지 분해 +${got}`] };
   },
   // (예전 화면용) 비교 창에서 고르기: take = 바꾸기(쓰던 것은 분해) / 아니면 새 장비를 분해
   // ───── 2026-11-24 장비 옵션 변경권 · 장비 가방 ─────
@@ -685,6 +689,12 @@ const GAME = {
     if (n) it.nm = n; else delete it.nm;
     return { id, n, log: ['item-name', n || '(원래 이름)'] };
   },
+  '/api/item/lock'(c, b) {   // 2026-11-25 🔒 장비 잠금 {id, on} — 잠긴 장비는 분해되지 않음 (뽑기로 바꾸면 가방으로)
+    const id = String(b.id || ''), it = (c.life.inv || []).find(x => x.id === id) || Object.values(c.equip || {}).find(x => x?.id === id);
+    if (!it) fail(400, '없는 장비예요');
+    if (b.on) it.lk = 1; else delete it.lk;
+    return { id, lk: !!it.lk, log: ['item-lock', `${itemName(it)} ${it.lk ? '잠금' : '잠금 풂'}`] };
+  },
   '/api/inv/equip'(c, b) {   // 가방의 장비를 낌 (그 칸에 낀 것은 가방으로) {id}
     const inv = c.life.inv ||= [], i = inv.findIndex(it => it.id === String(b.id)); if (i < 0) fail(400, '가방에 없는 장비예요');
     const it = inv[i]; if (c.life.rrp?.slot === it.slot) fail(400, '먼저 화려한 변경권 결과를 골라 주세요');
@@ -693,15 +703,15 @@ const GAME = {
   },
   '/api/inv/dismantle'(c, b) {   // 가방의 장비 분해 {ids}
     const ids = Array.isArray(b.ids) ? b.ids.map(String) : [], inv = c.life.inv ||= []; let got = 0, n = 0, sh = 0;
-    c.life.inv = inv.filter(it => { if (!ids.includes(it.id)) return true; got += dismantle(it); sh += shardOf(it); n++; return false; });
-    if (!n) fail(400, '분해할 장비를 골라 주세요');
+    c.life.inv = inv.filter(it => { if (!ids.includes(it.id) || it.lk) return true; got += dismantle(it); sh += shardOf(it); n++; return false; });
+    if (!n) fail(400, inv.some(it => ids.includes(it.id) && it.lk) ? '잠긴 장비는 분해할 수 없어요 (🔒를 먼저 풀어 주세요)' : '분해할 장비를 골라 주세요');
     c.gold += got; c.life.shard = (c.life.shard || 0) + sh; return { got, sh, n, log: ['inv', `가방 장비 ${n}개 분해 +${got}`] };
   },
   '/api/gacha/pick'(c, b) {
     const i = findBag(c, b.id), it = c.bag[i]; c.bag.splice(i, 1);
     let got;
     let sh = 0;
-    if (b.take) { got = c.equip[it.slot] ? dismantle(c.equip[it.slot]) : 0; sh = c.equip[it.slot] ? shardOf(c.equip[it.slot]) : 0; c.equip[it.slot] = it; }
+    if (b.take) { const old = c.equip[it.slot]; if (old?.lk) { const inv = c.life.inv ||= []; if (inv.length >= INV_MAX) fail(400, '잠긴 장비를 넣을 장비 가방 자리가 없어요'); inv.push(old); got = 0; } else { got = old ? dismantle(old) : 0; sh = old ? shardOf(old) : 0; } c.equip[it.slot] = it; }
     else { got = dismantle(it); sh = shardOf(it); }
     c.gold += got; c.life.shard = (c.life.shard || 0) + sh; c.hp = Math.min(c.hp, derive(c).maxHp);
     return { got, take: !!b.take, log: ['gacha-pick', `${itemName(it)} ${b.take ? '장착' : '분해'} +${got}`] };
@@ -1990,7 +2000,7 @@ async function admin(p, m, req, env, user, url) {
   if (m === 'GET' && p === '/api/admin/flags') {   // 의심 계정 (점수 높은 순)
     const rows = (await DB.prepare(`SELECT f.user_id AS id, u.nick, u.created_at, u.banned, c.lv, f.k, f.why, f.score, f.at FROM flags f JOIN users u ON u.id = f.user_id LEFT JOIN characters c ON c.user_id = f.user_id
       WHERE f.ok_until < ? ORDER BY f.at DESC LIMIT 400`).bind(t).all()).results, by = new Map();
-    for (const r of rows) { let x = by.get(r.id); if (!x) by.set(r.id, x = { id: r.id, nick: r.nick, lv: r.lv, created_at: r.created_at, banned: r.banned, score: 0, list: [] }); x.score += r.score; x.list.push({ k: r.k, why: r.why, at: r.at }); }
+    for (const r of rows) { let x = by.get(r.id); if (!x) by.set(r.id, x = { id: r.id, nick: r.nick, lv: r.lv, created_at: r.created_at, banned: r.banned, score: 0, list: [] }); x.score += r.score; x.list.push({ k: r.k, why: r.why, at: r.at, n: r.score }); }
     return json({ users: [...by.values()].sort((a, b) => b.score - a.score), groups: (await groups(env, t)).filter(g => g.ids.length >= 2).length });
   }
   if (m === 'POST' && p === '/api/admin/flag-ok') {   // 문제 없음 → 그 기간 동안 의심 목록에서 숨김
