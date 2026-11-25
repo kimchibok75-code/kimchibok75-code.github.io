@@ -84,6 +84,10 @@ h3.sub { margin: 14px 0 6px; font-size: calc(15px * var(--fs)); }
 .gtable td b { display: block; }
 .opts { display: flex; flex-wrap: wrap; gap: 2px; justify-content: center; margin-top: 3px; }
 .opts small { font-size: calc(10.5px * var(--fs)); background: #fff4d6; color: #8a5a12; border-radius: 6px; padding: 1px 5px; white-space: nowrap; }
+/* 2026-11-25 사용자: '방송하는 척' 띠에 마우스를 올리면(휴대폰은 누르면) 안내 */
+#liveBanner.fake { cursor: help; pointer-events: auto; }
+#liveBanner.fake::after { content: '매일 밤 9시부터 11시까지\A경험치·골드 1.5배 · 마을 걷기 1.2배\A\A방송이 없어서 아쉬운 분들을 위해 만들었어요.\A실제 방송 효과보다는 적은 효과예요.'; white-space: pre; position: absolute; left: 50%; top: calc(100% + 8px); transform: translateX(-50%); padding: 9px 12px; border-radius: 10px; background: #1f2a3a; color: #fff; font-size: 13px; font-weight: 600; line-height: 1.5; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,.25); opacity: 0; visibility: hidden; transition: opacity .15s; z-index: 5; pointer-events: none; }
+#liveBanner.fake:hover::after, #liveBanner.fake.on::after { opacity: 1; visibility: visible; }
 #liveBanner:not([hidden]) + .roombtn { top: 102px; }   /* 2026-11-23 방송 중이면 "김치복 생방송 중" 띠 아래로 (치복동·집·전직의 숲에서 겹쳤음) */
 .roombtn { position: absolute; top: 58px; left: 50%; transform: translateX(-50%); z-index: 6; padding: 9px 16px; border-radius: 14px; border: 2px solid var(--ink); background: #fff4e0; font: inherit; font-weight: 800; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,.18); }
 .placebar { position: absolute; top: 100px; left: 50%; transform: translateX(-50%); z-index: 6; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; align-items: center; background: #fff; border: 2px solid var(--ink); border-radius: 14px; padding: 8px 10px; box-shadow: 0 6px 18px rgba(0,0,0,.18); font-weight: 700; max-width: calc(100% - 24px); }
@@ -847,7 +851,8 @@ body.hunting .side { display: none; }
 .derived { display: grid; grid-template-columns: 1fr; gap: 0 12px; font-size: calc(13px * var(--fs)); margin: 0; }
 .derived div { display: flex; justify-content: space-between; border-bottom: 1px dashed var(--line); padding: 4px 0; }
 .derived dt { color: var(--ink-soft); } .derived dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
-.derived dd em { font-style: normal; margin-left: 8px; font-weight: 800; font-size: .92em; } .derived em.g { color: #2f9a4a; } .derived em.r { color: #c0392b; }
+.derived dd em { font-style: normal; margin-left: 8px; font-weight: 800; font-size: .92em; } .derived em.g { color: #2f9a4a; } .derived em.p { color: #8b3fd9; }   /* 2026-11-25 스킬로 오른 몫 */ .derived em.r { color: #c0392b; }
+.derived .dvlock { margin-left: 4px; padding: 0 5px; border-radius: 6px; background: #fde68a; color: #7a4b00; font-size: .78em; font-weight: 800; white-space: nowrap; }   /* 2026-11-25 최종 상한에 닿음 */
 .derived .dv-sum { font-weight: 600; color: var(--muted, #6b7280); font-size: .92em; white-space: nowrap; }
 .derived .dv-buff { margin: 6px 0 0; padding: 5px 8px; border-radius: 8px; background: #fff4d6; border: 1.5px solid #f0b43a; color: #8a4b00; font-weight: 700; font-size: calc(11.5px * var(--fs)); }
 .derived .dv-note { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 6px 0 0; font-size: calc(11.5px * var(--fs)); color: var(--ink-soft); } .derived .dv-note em { margin: 0; }
@@ -855,7 +860,7 @@ body.hunting .side { display: none; }
 .dvt-wrap { overflow-x: auto; margin: 8px 0; border: 1px solid var(--line); border-radius: 10px; }
 .dvt { border-collapse: collapse; width: 100%; font-size: calc(12.5px * var(--fs)); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .dvt th, .dvt td { padding: 6px 8px; border-bottom: 1px dashed var(--line); text-align: right; } .dvt thead th { background: var(--card, #fff); font-size: .9em; color: var(--ink-soft); }
-.dvt tbody th { text-align: left; color: var(--ink-soft); font-weight: 600; position: sticky; left: 0; background: var(--card, #fff); } .dvt td em { font-style: normal; font-weight: 800; } .dvt em.g { color: #2f9a4a; } .dvt em.r { color: #c0392b; }
+.dvt tbody th { text-align: left; color: var(--ink-soft); font-weight: 600; position: sticky; left: 0; background: var(--card, #fff); } .dvt td em { font-style: normal; font-weight: 800; } .dvt em.p { color: #8b3fd9; } .dvt th.skc, .dvt td.skc { background: #f4ecff; } .dvt em.g { color: #2f9a4a; } .dvt em.r { color: #c0392b; }
 .dvt .z { color: var(--line); } .dvt td.sum { font-weight: 800; }
 .ilist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .ilist li { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 7px 9px; border: 1px solid var(--line); border-radius: 10px; background: #fff; font-size: calc(14px * var(--fs)); }
@@ -1580,6 +1585,7 @@ a.iconbtn { color: inherit; text-decoration: none; }
 .admform { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
 .admform input { flex: 1; min-width: 120px; padding: 8px 10px; border: 2px solid var(--line); border-radius: 10px; font: inherit; font-size: calc(16px * var(--fs)); }
 .rank .ic { font-weight: 800; font-size: calc(16px * var(--fs)); }
+  .oddt { display: inline-flex; align-items: center; min-height: 0; margin-left: 6px; padding: 3px 10px; border-radius: 999px; border: 1.5px solid currentColor; background: none; color: var(--muted, #7a8494); font-family: inherit; font-weight: 700; font-size: 12px; line-height: 1.2; width: auto; height: auto; cursor: pointer; vertical-align: middle; } .oddt:hover { color: var(--ink); }   /* 2026-11-25 사용자: 대장간 옵션 변경 i → '확률 보기' */
   .oddi { position: relative; display: inline-grid; place-items: center; width: 22px; height: 22px; min-height: 0; padding: 0; margin-left: 4px; border-radius: 50%; border: 2px solid currentColor; background: none; color: var(--muted, #7a8494); font: 800 13px/1 Georgia, serif; font-style: italic; cursor: pointer; box-shadow: none; }
   .oddi:hover, .oddi.on { color: #1f2a3a; }
   .itip { position: relative; display: inline-grid; place-items: center; width: 20px; height: 20px; min-height: 0; padding: 0; margin-left: 4px; border-radius: 50%; border: 2px solid currentColor; background: none; color: var(--muted, #7a8494); font: 800 12px/1 Georgia, serif; font-style: italic; vertical-align: middle; cursor: pointer; box-shadow: none; }
@@ -1899,7 +1905,7 @@ a.iconbtn { color: inherit; text-decoration: none; }
 
 <script type="module">
 'use strict';
-import { raidDerive, raidExpPure, totalPoints, SK_UP, SK_UP_R, skUpJob, skUpDef, FAR, JUMPMAP, jumpMap, jumpHaz, raidExpOf, SHARD_ST, shardOf, SHARD_SHOP, ITEM_NM_MAX, itemBaseName, OPT_MAX, enhSum, RSCROLL, INV_MAX, optPool, statTip, raidGold, SPLASH, spHit, MSHIELD, MAIN, LUCKY, LUK_VAL, luckyP, JACK, JACK_ON, RAID_STRONG, raidHitDmg, jackPer, GDG_LOCK, RDIVE, HALL_FUND, wishCost, OPT_G, optRange, critHit, critOver, critExp, critCap, CRIT_MAX, GOLD_DG, gdgTix, gdgGold, gdgHpF, gdgAtk, gdgSweep, gdgKind, cafeMul, LICH, FREEZE, lichSkPick, EVENT_SHOP, COUPONS, gachaCostN, skCostN, skAllMax, cpnLeft, BINGO, bingoCallAt, bingoLastAt, bingoLines, bingoNeed, bingoName, BINGO_LINES, BINGO_FLOOR, BINGO_WALK, BINGO_HOST, bingoCoins, NEWBIE, raidSlotStart, INCENSE, incLv, SAVER, CHAIN, CLEAVE, PIERCE, PRESET_CD, presetSkipCost, JOB_GUEST, GACHA_COST, CAFE, cafeLv, GUIDE_Q, guideProg, GUIDE_MARKS, TAG_COLORS, AURA_SETS, AURA_NEED, auraGot, auraOk, FISH_KING, KINGS, kingNext, kingNeed, kingGoal, kingReady, fkItem, jobGuests, gimOf, gimDmg, MON_GIM, GIMMICK, needExp, GRADES, WTYPES, SLOTS, STATS, CLASSES, WEAPON_SLOTS, ARMOR_SLOTS, ENH_RATE, ENH_COST, ENH_MAX, ENH_STEP, HATS, EYE_SKINS, SUITS, WSKINS, hairId, wskKey, raidSet, RAID, RAID_BOSS, RAID_HIT, OGRE_SWING, raidBossOf, raidPattern, raidReward, raidCrowd, raidDps, RSK, rskCount, rskLv, rskNeed, rskFx, AUTO_LIFE, lifeExpHour, lifeExp, HOUSE_TIERS, HOUSE_INC_CAP, houseSettle, HAIRS, HAIR_COLORS, itemStats, itemPower, itemIcon, itemName, itemDesc, dismantle, GACHA, GACHA_ODDS, GACHA_TEN, gachaInfo, SKILLS, SK_RARE, SK_NEED, SK_MAX, skLv, skText, skPow, SKILL_GACHA, skGachaInfo, PRESETS, derive as deriveOf, deriveSteps, pick, nickChecks as nickRule, pwChecks, newCharacter, MONS, FIELDS, POTS, HUNT, LV_CAP, spentPoints, biteDmg, enhRate, JOB, FISH_GRADES,
+import { spNow, raidDerive, raidExpPure, totalPoints, SK_UP, SK_UP_R, skUpJob, skUpDef, FAR, JUMPMAP, jumpMap, jumpHaz, raidExpOf, SHARD_ST, shardOf, SHARD_SHOP, ITEM_NM_MAX, itemBaseName, OPT_MAX, enhSum, RSCROLL, INV_MAX, optPool, statTip, raidGold, SPLASH, spHit, MSHIELD, MAIN, LUCKY, LUK_VAL, luckyP, JACK, JACK_ON, RAID_STRONG, raidHitDmg, jackPer, GDG_LOCK, RDIVE, HALL_FUND, wishCost, OPT_G, optRange, critHit, critOver, critExp, critCap, CRIT_MAX, GOLD_DG, gdgTix, gdgGold, gdgHpF, gdgAtk, gdgSweep, gdgKind, cafeMul, LICH, FREEZE, lichSkPick, EVENT_SHOP, COUPONS, gachaCostN, skCostN, skAllMax, cpnLeft, BINGO, bingoCallAt, bingoLastAt, bingoLines, bingoNeed, bingoName, BINGO_LINES, BINGO_FLOOR, BINGO_WALK, BINGO_HOST, bingoCoins, NEWBIE, raidSlotStart, INCENSE, incLv, SAVER, CHAIN, CLEAVE, PIERCE, PRESET_CD, presetSkipCost, JOB_GUEST, GACHA_COST, CAFE, cafeLv, GUIDE_Q, guideProg, GUIDE_MARKS, TAG_COLORS, AURA_SETS, AURA_NEED, auraGot, auraOk, FISH_KING, KINGS, kingNext, kingNeed, kingGoal, kingReady, fkItem, jobGuests, gimOf, gimDmg, MON_GIM, GIMMICK, needExp, GRADES, WTYPES, SLOTS, STATS, CLASSES, WEAPON_SLOTS, ARMOR_SLOTS, ENH_RATE, ENH_COST, ENH_MAX, ENH_STEP, HATS, EYE_SKINS, SUITS, WSKINS, hairId, wskKey, raidSet, RAID, RAID_BOSS, RAID_HIT, OGRE_SWING, raidBossOf, raidPattern, raidReward, raidCrowd, raidDps, RSK, rskCount, rskLv, rskNeed, rskFx, AUTO_LIFE, lifeExpHour, lifeExp, HOUSE_TIERS, HOUSE_INC_CAP, houseSettle, HAIRS, HAIR_COLORS, itemStats, itemPower, itemIcon, itemName, itemDesc, dismantle, GACHA, GACHA_ODDS, GACHA_TEN, gachaInfo, SKILLS, SK_RARE, SK_NEED, SK_MAX, skLv, skText, skPow, SKILL_GACHA, skGachaInfo, PRESETS, derive as deriveOf, deriveSteps, pick, nickChecks as nickRule, pwChecks, newCharacter, MONS, FIELDS, POTS, HUNT, LV_CAP, spentPoints, biteDmg, enhRate, JOB, FISH_GRADES,
   T, MW, MH, START, STAGES, maxSt, gachaOddsOf, ITEM_NAMES, makeItem, OPTS, OPT_N, W_OPTS, A_OPTS, optText, FISH_SHOP, FISHING, fishOdds, fishHit, fishCasts, isBigFish, DEX_STEP, DEX_FX, DEX_SKINS, dexN, dexSkinGot, SKIN_THEMES, themeKeys, themeGot, themeDone, BADGES, BADGE_GROUPS, badgeOf, hasBadge, FISH_RIVER, FISH_SEA, FISH_LIST, FISH_BY, fishByName, FG_KEYS, RODS, BAITS, FISH_BAG, FISH_STORE, CROP_STORE, CROP_LIST, CROP_BY, HOES, FERTS, FARM, farmPlots, cropPool, cropOdds, cropW, plotStage, isBigCrop, GATHER, RES, WORK, workSettle, WORK_PRO, workOne, workRate, HOUSE, costText, WISH, WISH_TABLE, wishTable, WISH_K, WISH_N, WISH_PICK, WISH_BLESS, WISH_BUFF_MIN, wishOdds, wishBuff, HUNT_TIX, BUFFS, wishGold, wishExp, huntGoldN, huntExpN,
   TITLES, TITLE_GROUPS, titleOf, titleName, titleProg, titleFx, skinFx, fxText,
   dayKey, dailyTasks, dailyNoEnh, dailyProg, DAILY_N, STAMP_GOAL, dailyGold, weekBox, eventNow, nextEvent, EVENTS, LIVE_FX, FAKE_LIVE, fakeLive, liveGift, VILLAGE, worldFx, NPC_MAX, npcBlk, npcLeft, npcList, npcProg, npcActive, npcGold, npcExp, npcRew, potPick, OFFLINE_LIFE } from './assets/js/game-rules.js?v=__BUILD__';
@@ -5979,6 +5985,7 @@ function gdUpdate(dt) {
     if (R.died) { gdFloat(me.x, me.y - 86, '쓰러짐…', '#ff7b6b', 19); sfx('die'); } else { gdFloat(me.x, me.y - 86, '시간 끝!', '#fff2b0', 19); sfx('win'); }
     gdSend();
   }
+  if (!R.sent && (R.saveT = (R.saveT || 0) - dt) <= 0) { R.saveT = 1; try { localStorage.setItem('cbt-gdrun', JSON.stringify({ at: R.r?.start || 0, kills: R.kills.map(k => k || 0), pots: R.pots || {} })); } catch {} }   // 2026-11-25 튕겨도 잡은 만큼 받게
   if (R.ended && !R.done && R.t - R.endAt > GD_OUTRO) { R.done = true; gdFinish(); return; }
   follow(dt, GDW(), GDH());
   if ((R.hudT = (R.hudT || 0) - dt) <= 0) { R.hudT = .2; gdHud(); }
@@ -5987,7 +5994,17 @@ function gdUpdate(dt) {
 function gdSend() {
   const R = RD; if (!R?.gd || R.sent) return R?.res; R.sent = true;
   const kills = []; for (let s = 0; s < R.kills.length; s++) kills.push(R.kills[s] || 0);
-  return R.res = act('/api/gdg/end', { kills, died: R.died ? 1 : 0, pots: R.pots });
+  return R.res = act('/api/gdg/end', { kills, died: R.died ? 1 : 0, pots: R.pots }).then(j => { try { localStorage.removeItem('cbt-gdrun'); } catch {} return j; });
+}
+// 2026-11-25 제보: 황금 던전에서 튕기면 쫓겨나고 잡은 골드도 사라지고 제약도 안 풀림 → 다시 들어오면 적어 둔 처치 수로 정산해서 끝냄
+async function gdRecover() {
+  if (RD) return; let s = null; try { s = JSON.parse(localStorage.getItem('cbt-gdrun') || 'null'); } catch {}
+  const cur = me.life?.gdg?.cur; if (!cur || srvNow() - cur.at > 590e3) { try { localStorage.removeItem('cbt-gdrun'); } catch {} return; }
+  const ok = s && Math.abs((s.at || 0) - cur.at) < 5000;
+  let j = null; try { j = await api('/api/gdg/end', { kills: ok ? s.kills : [], died: 0, pots: ok ? s.pots : {} }); } catch {}
+  try { localStorage.removeItem('cbt-gdrun'); } catch {}
+  if (!j) return; took(j);
+  const r = j.gdg; sysMsg(`🪙 끊긴 황금 던전을 정리했어요${r?.gold ? ` · 잡은 만큼 +${r.gold.toLocaleString()} 골드` : ''}`); if (r?.gold) toast(`🪙 끊긴 황금 던전 정산 +${goldTxt(r.gold)}`);
 }
 function gdHud() {
   if (!RD?.gd) return;
@@ -10144,7 +10161,7 @@ const BG_SYS = [
   ['🏡', '내 집', '치복동에 집 짓기 · 키우면 임대 수입'],
   ['🎨', '꾸미고 모으기', '스킨샵 · 도감 센터(칭호·뱃지) · 🏆 랭킹'],
   ['👋', '함께 놀기', '채팅 · 이모트 · 소원 분수 · 공동 건설'],
-  ['💤', '쉬는 동안에도', '게임을 닫아도 최대 4시간 조금씩 성장'],
+  ['💤', '쉬는 동안에도', '게임을 꺼도 최대 8시간 사냥 속도의 50%'],
 ];
 // 2026-11-20 📲 앱으로 설치 안내 (크롬의 자동 설치 안내는 막고, 가이드에서만 알려 줌)
 const APP_ON = () => matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone === true;
@@ -10325,7 +10342,7 @@ function optSheet(b, keep) {
     return `<button type="button" class="rr-item${it && n ? '' : ' off'}" data-x="${it && n ? 'rr:' + s : 'no:' + s}"><span class="bs-ri">${it ? gIcon(it) : SLOTS[s].i}</span><span class="rr-it"><b>${SLOTS[s].n}${it ? ` · <span style="color:${GRADES[it.g].c}">${itemName(it)}</span>` : ''}</b>${it ? (n ? `<span class="rr-ol">${it.o.map(o => `<small>${optText(o)}</small>`).join('')}</span>` : '<small class="muted">옵션이 없는 장비예요</small>') : '<small class="muted">비어 있음</small>'}</span></button>`; };
   bsOpen(b, { tag: '옵션 변경권으로 착용 장비의 옵션을 바꿔요', wal: ['gold'], tabs: SM_TABS, tab: 'opt',
     body: `<div class="rs-bar">${have}</div>
-      <div class="bs-sec">🧰 바꿀 장비 고르기 <button type="button" class="oddi" data-x="info" title="옵션 변경 모든 정보">i</button></div>
+      <div class="bs-sec">🧰 바꿀 장비 고르기 <button type="button" class="oddt" data-x="info">확률 보기</button></div>
       <div class="rr-list">${[...WEAPON_SLOTS, ...ARMOR_SLOTS].map(rowOf).join('')}</div>` },
     x => { if (x === 'info') return optInfoSheet(() => optSheet(b, true)); if (x.startsWith('rr:')) { RR.slot = x.slice(3); RR.k = 0; RR.lines = []; return rrSheet(); } if (x.startsWith('no:')) toast(me.equip[x.slice(3)] ? '옵션이 없는 장비예요 (빈약 등급)' : '그 칸은 비어 있어요'); }, keep);
 }
@@ -10337,7 +10354,7 @@ function optInfoSheet(back, st) {
   const gs = Object.entries(GRADES).filter(([k]) => OPT_N[k]);
   const rng = (k, g) => { const [a, b] = optRange(k, S, g); return `${a}~${b}${OPTS[k].u}`; };
   const tb = L => sgTable(['옵션', ...gs.map(([, g]) => `<span style="color:${g.c}">${g.n}</span>`)], L.map(k => [`<b>${OPTS[k].n}</b>`, ...gs.map(([g]) => rng(k, g))]));
-  openModal(bsWrap({ id: 'smith', icon: '🔄', name: '옵션 변경 · 모든 정보' }, {
+  openModal(bsWrap({ id: 'smith', icon: '🔄', name: '옵션 변경 · 확률 보기' }, {
     tag: '<button class="dg-back" data-x="back">← 돌아가기</button>',
     body: sgSec('📜 변경권 3종', sgTable(['변경권', '바꾸는 옵션', '수치', '고르기'], [
         [`${rsImg(1)}<b>허름한</b>`, '모든 옵션 (고를 수 없음)', '보통', '새 옵션으로 바로 바뀜'],
@@ -10392,7 +10409,7 @@ function rrSheet(keep) {
     body: `<div class="rr-card" style="--gc:${GRADES[it.g].c}">${gIcon(it)}<div><b style="color:${GRADES[it.g].c}">${it.st}단계 ${GRADES[it.g].n}</b><span>${itemName(it)}</span></div></div>
       <div class="bs-sec">현재 옵션${pick ? ' <small class="muted">· 바꿀 옵션 1개를 눌러 고르기</small>' : ''}</div>
       <div class="rr-opts${pick ? ' pick' : ''}">${it.o.map((o, i) => { const on = k === 1 || (pick && L.includes(i)); return `<button type="button" class="rr-opt${on ? ' on' : ''}" data-x="ln:${i}"${pick ? '' : ' tabindex="-1"'}><span class="ck">${k === 1 ? (on ? '☑' : '☐') : on ? '◉' : '○'}</span>${optText(o)}</button>`; }).join('')}</div>
-      <div class="bs-sec">변경권 고르기 <button type="button" class="oddi" data-x="info" title="옵션 변경 모든 정보">i</button></div>
+      <div class="bs-sec">변경권 고르기 <button type="button" class="oddt" data-x="info">확률 보기</button></div>
       <div class="rs-pick">${[1, 2, 3].map(n => `<button type="button" class="rs-btn${k === n ? ' on' : ''}${rsHave(n) ? '' : ' none'}" data-x="k:${n}">${rsImg(n)}<b>${RSCROLL[n].s}</b><em class="rs-d">${RS_D[n]}</em><small>× ${rsHave(n)}</small></button>`).join('')}</div>
       <p class="rr-desc${ready ? ' ok' : ''}">${desc}</p>`,
     foot: bbtn('go', '🔄 변경하기', '', { wide: true, main: ready, dis: !ready }),
@@ -10769,7 +10786,7 @@ const SIGN_INFO = {
     ['⚠️', '기믹', '바닥에 빨간 표시가 뜨면 큰 공격이 와요. 피하세요'],
     ['🥤', '음료', '체력이 정한 % 아래면 카페 음료를 자동으로 마셔요'],
     ['💀', '쓰러지면', '그 사냥에서 번 골드의 10%를 잃고 마을로 돌아와요'],
-    ['💤', '자리 비움', '게임을 닫아도 최대 4시간 조금씩 (골드 50% · 경험치 10%)'] ] }),
+    ['💤', '자리 비움', '게임을 꺼도 최대 8시간 · 최근 사냥 속도의 50% (경험치·골드, 시간제 버프 뺌)'] ] }),
   farmshed: () => ({ intro: '작물을 심고 팔고 농사 도구를 사는 곳', list: [
     ['🌱', '씨앗', '수수께끼 씨앗 하나뿐이에요. 무료로 얼마든지, 3분이면 자라요'],
     ['🤫', '비밀', '무엇이 자랄지는 수확할 때까지 비밀이에요'],
@@ -11207,59 +11224,73 @@ function syncBars() {
 // 캐릭터창 전투 수치 줄 (2026-11-21): [이름, derive 키]. 공격 간격만 낮을수록 좋음
 // 2026-11-23 사용자: 능력치 줄 옆 i 설명 (올리거나 누르면 보임)
 // 2026-11-23 전투 수치 i 설명 (짧고 쉽게: 무엇인지 → 무엇으로 오르는지)
-const DV_TIP = {
-  atk: '검·활로 때리는 세기예요. 검사는 힘, 궁수는 민첩(주 능력치)과 무기 · 강화로 올라요. 다른 직업의 주 능력치는 공격력에 안 들어가요.',
-  mag: '지팡이로 때리는 세기예요. 마법사는 지력(주 능력치)과 지팡이 · 강화로 올라요.',
-  def: '몬스터의 보통 공격을 줄여요. 갑옷·모자·신발과 힘으로 올라요.',
-  mdef: '🔮 마법 공격을 줄여요. 방어구와 지력으로 올라요.',
-  maxHp: '체력이에요. 레벨 · 방어구 · 힘(+5) · 민첩(+2) · 마법사 지력(+3)으로 올라요.',
-  get gap() { return `한 번 때리고 다음 공격까지 걸리는 시간이에요. 짧을수록 빨라요. 주 능력치 1점당 ${+(MAIN.aspd * 100).toFixed(2)}% 빨라져요 (최대 ${MAIN.aspdCap.sword}배, 활 ${MAIN.aspdCap.bow}배).`; },
-  spd: '걷는 속도예요. 능력치로는 안 올라요. 검사는 기본 +15%, 나머지는 스킨·장비 옵션으로 올라요.',
-  crit: '보통 공격이 치명타로 터질 확률이에요. 주 능력치 1점당 +0.1%p, 최대 70% (궁수 매의 눈 중에는 100%).',
-  critM: '치명타가 터지면 이만큼 더 아파요. 장비 옵션으로 올라요.',
-  critOv: '매의 눈으로 100%를 넘긴 치명타 확률은 치명타 피해로 바뀌어요.',
-  eva: '몬스터 공격을 아예 피할 확률이에요. 민첩 1점당 +0.2%, 최대 45%.',
-  sp: '기본 공격과 전직 광역 스킬이 필살기로 터질 확률이에요. 필살기가 터지면 치명타는 안 굴려요. 검사·궁수 최대 10%, 마법사 30% (마법 보호막 중 40%).',
-  spMul: '필살기가 터지면 이 배율만큼 세져요. 검사·궁수 최대 4배, 마법사 6.5배.',
-  goldB: '사냥 · 레이드 골드가 이만큼 늘어요. 장비 · 스킨 · 칭호 · 버프로 올라요 (운과는 상관없어요).',
-  expB: '경험치가 이만큼 늘어요. 스킨 · 칭호 · 버프로 올라요.',
-  enhB: '대장간 강화 성공 확률이 이만큼 올라요. 운 1점당 +0.05%p. 운 · 칭호 · 축제를 다 합쳐 최대 15%p.', lucky: '생활 대박 확률이에요. 터지면 물고기 한 마리 더 · 채집량 두 배 · 작물 하나 더. 운 1점당 +0.005% (운 400에서 최대 2%) + 겨울 준비 스킨 (부위마다 +0.1%).',   /* 2026-11-24 사용자: 능력치 목록에 대박 (예전 이름 행운) */
+const DV_TIP = {   // 2026-11-25 사용자: 짧고 바로 알게
+  atk: '검·활 공격 세기. 주 능력치 · 무기 · 강화로 올라요.',
+  mag: '지팡이 공격 세기. 지력 · 지팡이 · 강화로 올라요.',
+  def: '보통 공격 피해를 줄여요. 방어구 · 힘으로 올라요.',
+  mdef: '마법 공격 피해를 줄여요. 방어구 · 지력으로 올라요.',
+  maxHp: '체력. 레벨 · 방어구 · 주 능력치로 올라요.',
+  get aspdP() { return `검사 기본 = 100%. 높을수록 빨라요. 주 능력치 1점당 +${+(MAIN.aspd * 100).toFixed(2)}%, 장비 · 스킨으로 더.`; },
+  spd: '걷는 속도. 장비 · 스킨 · 칭호로 올라요.',
+  crit: '치명타가 터질 확률. 주 능력치 1점당 +0.1%.',
+  critM: '치명타가 터지면 더 들어가는 피해. 무기 옵션으로 올라요.',
+  critOv: '매의 눈으로 100%를 넘긴 치명타 확률 → 치명타 피해로.',
+  eva: '공격을 아예 피할 확률. 민첩 1점당 +0.2%.',
+  sp: '필살기가 터질 확률.',
+  spMul: '필살기가 터지면 더 들어가는 피해. 주 능력치로 올라요.',
+  goldB: '사냥 · 레이드 골드 증가. 장비 · 스킨 · 칭호 · 버프로 올라요.',
+  expB: '경험치 증가. 장비 · 스킨 · 칭호 · 버프로 올라요.',
+  enhB: '강화 성공 확률 증가. 운 1점당 +0.05%, 칭호 · 축제로도.',
+  lucky: '물고기 한 마리 더 · 채집 두 배 · 작물 하나 더 확률. 운 1점당 +0.005%.',
 };
-const DV_ROWS = D => [[D.magic ? '공격력' : '공격력 ⚔️', 'atk'], [D.magic ? '마력 ⚔️' : '마력', 'mag'], ['물리 방어', 'def'], ['마법 방어', 'mdef'], ['최대 체력', 'maxHp'], ['공격 간격', 'gap'], ['이동 속도', 'spd'], ['치명타 확률', 'crit'], ['치명타 피해', 'critM'], ...(D.critOv > 0 ? [[`↳ 100% 넘은 ${(D.critRaw - 100).toFixed(1)}%p → 치명타 피해`, 'critOv']] : []), ['회피', 'eva'], ['필살기 확률', 'sp'], ['필살기 피해', 'spMul'], ['골드 보너스', 'goldB'], ['경험치 보너스', 'expB'], ['강화 확률', 'enhB'], ['🍀 대박', 'lucky']];
-const DV_F = { atk: fmtN, mag: fmtN, def: fmtN, mdef: fmtN, maxHp: fmtN, gap: v => `${v.toFixed(2)}초`, spd: v => `${Math.round(v * 100)}%`, crit: v => `${v.toFixed(1)}%`, critM: v => `+${Math.round((v - 1) * 1000) / 10}%`, critOv: v => `+${v.toFixed(1)}%`, eva: v => `${v.toFixed(1)}%`, sp: v => `${v.toFixed(1)}%`, spMul: v => `×${v.toFixed(2)}`, goldB: v => `+${v.toFixed(1)}%`, expB: v => `+${v.toFixed(1)}%`, enhB: v => `+${v.toFixed(2)}%p`, lucky: v => `${v.toFixed(2)}%` };
-const DV_D = { gap: d => `${d.toFixed(2)}초`, spd: d => `${Math.round(d * 100)}%`, critM: d => `${Math.round(d * 1000) / 10}%`, critOv: d => `${d.toFixed(1)}%`, spMul: d => d.toFixed(2), crit: d => `${d.toFixed(1)}%`, eva: d => `${d.toFixed(1)}%`, sp: d => `${d.toFixed(1)}%`, goldB: d => `${d.toFixed(1)}%`, expB: d => `${d.toFixed(1)}%`, enhB: d => `${d.toFixed(2)}%p` };
-const dvDiff = (k, d) => { const eps = ['gap', 'critM', 'spMul', 'spd'].includes(k) ? .005 : .05; if (!(Math.abs(d) > eps)) return '';
-  return `<em class="${(k === 'gap' ? d < 0 : d > 0) ? 'g' : 'r'}">${d > 0 ? '+' : '−'}${(DV_D[k] || fmtN)(Math.abs(d))}</em>`; };
+// 2026-11-25 사용자: 상한 표기 → 전투 수치 i마다 한 줄 '능력치 상한: ○ / 외부 상한: ○'
+//   능력치 상한 = 능력치로 오를 수 있는 최대 · 외부 상한 = 장비 · 스킨 · 칭호 · 버프로 그 위에 더 오를 수 있는 만큼 (못 올림 = 더 못 넘음, 없음 = 끝없이)
+//   최종 상한에 닿은 값은 숫자 옆 🔒최대
+const DV_CAP = (k, D) => { const c = D.cls || 'sword', [, spC] = MAIN.sp[c], [, smC] = MAIN.spm[c], NO = '없음', Z = '못 올림';
+  return ({ atk: [NO, NO], mag: [NO, NO], def: [NO, NO], mdef: [NO, NO], maxHp: [NO, NO],
+    aspdP: [(q => `${q('sword')}% (궁수는 ${q('bow')}%, 마법사는 ${q('staff')}%)`)(x => Math.round(WTYPES.sword.gap / WTYPES[x].gap * MAIN.aspdCap[x] * 100)), NO], spd: [NO, NO],
+    crit: ['70%', Z, D.crit > CRIT_MAX + .001 ? 100 : CRIT_MAX], critM: [NO, NO],
+    eva: ['45%', Z, 45], sp: [`검사·궁수 ${MAIN.sp.sword[1]}% / 마법사 ${MAIN.sp.staff[1]}% (마법 보호막 사용 시 ${MSHIELD.cap}%까지)`, Z, D.sp > spC + .001 ? MSHIELD.cap : spC], spMul: [`검사·궁수 ${Math.round((MAIN.spm.sword[1] - 1) * 100)}% / 마법사 ${Math.round((MAIN.spm.staff[1] - 1) * 100)}%`, Z, smC],
+    goldB: [NO, NO], expB: [NO, NO], enhB: ['15%', Z, 15], lucky: [LUCKY.max + '%', NO] })[k]; };
+const dvCapTxt = (k, D) => { const x = DV_CAP(k, D); return x ? '\n능력치 상한: ' + x[0] + ' / 외부 상한: ' + x[1] + (k === 'crit' ? '\n궁수 매의 눈 사용 시 치명타 확률 최종 상한 100% 도달 가능' : '') : ''; };
+const dvLock = (k, D) => { const x = DV_CAP(k, D); return x?.[2] != null && D[k] >= x[2] - .001 ? '<span class="dvlock">🔒최대</span>' : ''; };
+const DV_ROWS = D => [[D.magic ? '공격력' : '공격력 ⚔️', 'atk'], [D.magic ? '마력 ⚔️' : '마력', 'mag'], ['물리 방어', 'def'], ['마법 방어', 'mdef'], ['최대 체력', 'maxHp'], ['공격 속도', 'aspdP'], ['이동 속도', 'spd'], ['치명타 확률', 'crit'], ['치명타 피해', 'critM'], ...(D.critOv > 0 ? [[`↳ 100% 넘은 ${(D.critRaw - 100).toFixed(1)}%p → 치명타 피해`, 'critOv']] : []), ['회피', 'eva'], ['필살기 확률', 'sp'], ['필살기 피해', 'spMul'], ['골드 보너스', 'goldB'], ['경험치 보너스', 'expB'], ['강화 확률', 'enhB'], ['🍀 대박', 'lucky']];
+const DV_F = { atk: fmtN, mag: fmtN, def: fmtN, mdef: fmtN, maxHp: fmtN, gap: v => `${v.toFixed(2)}초`, aspdP: v => `${Math.round(v)}%`, spd: v => `${Math.round(v * 100)}%`, crit: v => `${v.toFixed(1)}%`, critM: v => `+${Math.round((v - 1) * 1000) / 10}%`, critOv: v => `+${v.toFixed(1)}%`, eva: v => `${v.toFixed(1)}%`, sp: v => `${v.toFixed(1)}%`, spMul: v => `+${Math.round((v - 1) * 100)}%`, goldB: v => `+${v.toFixed(1)}%`, expB: v => `+${v.toFixed(1)}%`, enhB: v => `+${v.toFixed(2)}%`, lucky: v => `${v.toFixed(2)}%` };
+const DV_D = { gap: d => `${d.toFixed(2)}초`, aspdP: d => `${Math.round(d)}%`, spd: d => `${Math.round(d * 100)}%`, critM: d => `${Math.round(d * 1000) / 10}%`, critOv: d => `${d.toFixed(1)}%`, spMul: d => `${Math.round(d * 100)}%`, crit: d => `${d.toFixed(1)}%`, eva: d => `${d.toFixed(1)}%`, sp: d => `${d.toFixed(1)}%`, goldB: d => `${d.toFixed(1)}%`, expB: d => `${d.toFixed(1)}%`, enhB: d => `${d.toFixed(2)}%` };
+const dvDiff = (k, d, sk) => { const eps = ['gap', 'critM', 'spMul', 'spd'].includes(k) ? .005 : k === 'aspdP' ? .5 : .05; if (!(Math.abs(d) > eps)) return '';
+  return `<em class="${sk ? 'p' : (k === 'gap' ? d < 0 : d > 0) ? 'g' : 'r'}">${d > 0 ? '+' : '−'}${(DV_D[k] || fmtN)(Math.abs(d))}</em>`; };
 // 2026-11-22 스킬 버프(매의 눈 · 함성 등)가 켜져 있는 동안은 능력치 창에도 더해서 보여 줌 (사냥터·레이드)
-function skBuffNow() { const o = RD?.bt > 0 ? RD : HT?.bt > 0 ? HT : null; return o ? { atk: o.batk || 0, crit: o.bcrit || 0, left: o.bt, n: o.bname || '⚡ 스킬' } : null; }
+function skBuffNow() { const o = RD?.bt > 0 ? RD : HT?.bt > 0 ? HT : null, m = [RD, HT].find(x => x?.spb > 0 && me.cls === 'staff');   // 2026-11-25 제보: 마법 보호막 중 필살기 확률이 능력치 창에 안 보였음
+  if (!o && !m) return null;
+  return { atk: o?.batk || 0, crit: o?.bcrit || 0, sp: m ? 1 : 0, left: Math.max(o?.bt || 0, m?.spb || 0), n: [o && (o.bname || '⚡ 스킬'), m && '🛡️ 마법 보호막'].filter(Boolean).join(' · ') }; }
 function withSkBuff(D, b) {
   if (!b) return D;
   const raw = (D.critRaw ?? D.crit) + b.crit, ov = b.crit > 0 ? critOver(raw) : 0, k = 1 + b.atk / 100;   // 2026-11-23 매의 눈일 때만 상한 100% + 넘는 몫 → 치명타 피해
-  return { ...D, atk: D.magic ? D.atk : Math.round(D.atk * k), mag: D.magic ? Math.round(D.mag * k) : D.mag, crit: Math.min(critCap(b.crit), raw), critRaw: raw, critOv: ov, critM: D.critM + ov / 100 };
+  return { ...D, atk: D.magic ? D.atk : Math.round(D.atk * k), mag: D.magic ? Math.round(D.mag * k) : D.mag, crit: Math.min(critCap(b.crit), raw), critRaw: raw, critOv: ov, critM: D.critM + ov / 100, sp: b.sp ? spNow(D, true) : D.sp };
 }
-const skBuffTxt = b => [b.atk && `공격력 +${Math.round(b.atk)}%`, b.crit && `치명타 확률 +${Math.round(b.crit)}%p`].filter(Boolean).join(' · ');
+const skBuffTxt = b => [b.atk && `공격력 +${Math.round(b.atk)}%`, b.crit && `치명타 확률 +${Math.round(b.crit)}%`, b.sp && `필살기 확률 +${MSHIELD.add}% (최대 ${MSHIELD.cap}%)`].filter(Boolean).join(' · ');
 let SKB_SIG = '';
 // 📊 세부 표: 능력치·레벨 → 장비 → 스킨 → 도감 → 칭호 → 버프·마을 → 초보자, 차례로 더하며 각자 오른 만큼 (다 더하면 지금 값)
 function openStatDetail() {
-  const S = deriveSteps(me), sb = skBuffNow(); if (sb) S.push({ n: sb.n, D: withSkBuff(S[S.length - 1].D, sb) });   // 스킬 버프 칸
+  const S = deriveSteps(me), sb = skBuffNow(); if (sb) S.push({ n: sb.n, D: withSkBuff(S[S.length - 1].D, sb), sk: 1 });   // 스킬 버프 칸
   const D = S[S.length - 1].D, rows = DV_ROWS(D);
   const cols = S.slice(1).map((s, i) => ({ ...s, d: rows.map(([, k]) => s.D[k] - S[i].D[k]) })).filter(s => s.d.some((d, j) => dvDiff(rows[j][1], d)));
   openModal(`<h3>📊 전투 수치 세부</h3><p class="muted">능력치·레벨로 정해진 값에 장비 · 스킨 · 도감 · 칭호 · 버프를 차례로 더한 거예요. 오른 만큼만 칸에 적혀요.</p>
-    <div class="dvt-wrap"><table class="dvt"><thead><tr><th>항목</th><th>능력치·레벨</th>${cols.map(c => `<th>${c.n}</th>`).join('')}<th>합계</th></tr></thead>
-    <tbody>${rows.map(([a, k], j) => `<tr><th>${a}</th><td>${DV_F[k](S[0].D[k])}</td>${cols.map(c => `<td>${dvDiff(k, c.d[j]) || '<span class="z">·</span>'}</td>`).join('')}<td class="sum">${DV_F[k](D[k])}</td></tr>`).join('')}</tbody></table></div>
-    ${cols.length ? '' : '<p class="muted">아직 장비 · 스킨 · 도감 · 칭호 · 버프로 오른 값이 없어요.</p>'}<p class="muted">공격 간격은 줄어들수록 좋아서 초록 −로 보여요. 여러 효과가 곱해지는 값은 더한 순서에 따라 칸이 조금 다를 수 있어요.</p>
+    <div class="dvt-wrap"><table class="dvt"><thead><tr><th>항목</th><th>능력치·레벨</th>${cols.map(c => `<th${c.sk ? ' class="skc"' : ''}>${c.n}</th>`).join('')}<th>합계</th></tr></thead>
+    <tbody>${rows.map(([a, k], j) => `<tr><th>${a}</th><td>${DV_F[k](S[0].D[k])}</td>${cols.map(c => `<td${c.sk ? ' class="skc"' : ''}>${dvDiff(k, c.d[j], c.sk) || '<span class="z">·</span>'}</td>`).join('')}<td class="sum">${DV_F[k](D[k])}</td></tr>`).join('')}</tbody></table></div>
+    ${cols.length ? '' : '<p class="muted">아직 장비 · 스킨 · 도감 · 칭호 · 버프로 오른 값이 없어요.</p>'}<p class="muted"><em class="p" style="font-style:normal;font-weight:800;color:#8b3fd9">보라색</em>은 지금 켜진 스킬 버프로 오른 몫이에요. 여러 효과가 곱해지는 값은 더한 순서에 따라 칸이 조금 다를 수 있어요.</p>
     <button class="btn main" data-close>확인</button>`);
 }
 document.addEventListener('click', e => { if (e.target.closest('#dvMore')) openStatDetail(); });
 function renderStats() {
-  const sb = skBuffNow(), D = withSkBuff(derive(), sb);
+  const sb = skBuffNow(), D1 = derive(), D = withSkBuff(D1, sb);
   $('#ptsLeft').textContent = me.points;
   $('#presetBar').innerHTML = (me.presets || []).map((p, i) => `<button type="button" data-pr="${i}" aria-pressed="${i === me.preset}">${esc(p.n)}</button>`).join('') + '<button type="button" data-pr="name" aria-label="지금 프리셋 이름 바꾸기">✏️</button>';
   $('#statRows').innerHTML = Object.entries(STATS).map(([k, s]) => `<div class="stat"><span class="stn${s.main === (me.cls || 'sword') ? ' main' : ''}"><b>${s.i} ${s.n}${s.main === (me.cls || 'sword') ? ' <small class="stmain">★ 주 능력치</small>' : ''}</b><button type="button" class="info" aria-label="${s.n}: 무엇이 오르는지 보기" aria-expanded="false">i</button><span class="tip" role="tooltip">${statTip(k, me.cls || 'sword')}</span></span><span class="val">${D[k]}${D.b[k] ? `<em> (+${D.b[k]})</em>` : ''}</span>${[1, 10, 100].map(n => `<button class="plus ${n === 1 ? 'p1' : 'p10'}" data-s="${k}" data-n="${n}" aria-label="${s.n} ${n} 올리기${n > 1 ? ' (포인트가 모자라면 남은 만큼)' : ''}"${n > 1 ? ` title="한 번에 ${n} (모자라면 남은 만큼)"` : ''} ${me.points ? '' : 'disabled'}>+${n}</button>`).join('')}</div>`).join('');
   // 2026-11-21 한 줄에 한 항목: 값 + 초록 +N (장비·스킨·도감·칭호·버프 등 효과로 오른 만큼 = 지금 값 − 능력치·레벨만의 값)
   const B0 = deriveOf(me, true);
-  $('#derived').innerHTML = DV_ROWS(D).map(([a, k]) => { const dd = dvDiff(k, D[k] - (B0[k] || 0)); return `<div><dt>${a}${DV_TIP[k] ? ' ' + itip(DV_TIP[k]) : ''}</dt><dd>${DV_F[k](D[k])}${dd ? `<span class="dv-sum"> (${DV_F[k](B0[k] || 0)}${dd})</span>` : ''}</dd></div>`; }).join('')   // 2026-11-22 사용자 요청: 총합 (원래 + 오른 만큼)
-    + (sb ? `<p class="dv-buff">${sb.n} ${Math.ceil(sb.left)}초 남음 · ${skBuffTxt(sb)} (위 값에 포함)</p>` : '')
+  $('#derived').innerHTML = DV_ROWS(D).map(([a, k]) => { const dd = dvDiff(k, D1[k] - (B0[k] || 0)) + (sb ? dvDiff(k, D[k] - D1[k], 1) : ''); return `<div><dt>${a}${DV_TIP[k] ? ' ' + itip(DV_TIP[k] + dvCapTxt(k, D)) : ''}</dt><dd>${DV_F[k](D[k])}${dvLock(k, D)}${dd ? `<span class="dv-sum"> (${DV_F[k](B0[k] || 0)}${dd})</span>` : ''}</dd></div>`; }).join('')   // 2026-11-22 사용자 요청: 총합 (원래 + 오른 만큼)
+    + (sb ? `<p class="dv-buff">${sb.n} ${Math.ceil(sb.left)}초 남음 · ${skBuffTxt(sb)} (<em class="p">보라색</em> 숫자)</p>` : '')
     + '<p class="dv-note"><span><em class="g">+초록</em> = 장비 · 스킨 · 도감 · 칭호 · 버프 등으로 오른 만큼 · 큰 숫자는 다 더한 값 (원래 + 오른 만큼)</span><button type="button" class="btn dv-more" id="dvMore">📊 세부</button></p>';
   $('#resetStats').textContent = `🔄 능력치 초기화 · ${goldTxt(me.lv * 100)}`; $('#resetStats').disabled = !spentPoints(me);
   me.spd0 = 165 * D.spd; me.speed = me.spd0 * fakeSpd();   // 2026-11-25 밤 9~11시 '방송하는 척'이면 마을 걷기 1.2배. 민첩 → 이동 속도 (마을 걷기, 2026-11-16 1.5배)
@@ -11756,10 +11787,7 @@ function took(j) {
     if (h.bossSkip?.length) sysMsg(`👑 보스 ${h.bossSkip[0]}가 너무 강해서 피했어요 (손해 없음 · 현황판 '강한 보스도 싸우기'를 켜면 싸워요)`);
     for (const it of h.drops || []) if (it.g && ['epic', 'legend', 'myth'].includes(it.g)) { toast(`✨ ${GRADES[it.g].n} 장비! ${itemName(it)}`); sysMsg(`✨ ${GRADES[it.g].n} 장비 획득: ${itemName(it)}`); }
     if (HT && h.drops?.length) h.drops.slice(0, 3).forEach((it, i) => floatText(me.x + (i - 1) * 26, me.y - 84 - i * 10, `${itemIcon(it)} ${GRADES[it.g].n}`, it.g === 'normal' ? '#e6ebf2' : GRADES[it.g].c, 14, 1.8));
-    if (h.offline >= 60 && !h.died) { const L = h.life || {}, n = v => (v || 0).toLocaleString();
-      openModal(`<h3>🌙 자리 비운 동안 ${awayTip()}</h3><p>${awayWhen(h.sec)} 부지런히 움직였어요! 사냥도 하고 마을 일도 했어요.</p>
-      <h4 class="placeh">⚔️ 사냥</h4><table class="ruletable"><tbody><tr><td>처치</td><td>${h.kills.toLocaleString()}마리</td></tr><tr><td>경험치</td><td>+${h.exp.toLocaleString()}${h.up ? ` (레벨 +${h.up})` : ''}</td></tr><tr><td>골드</td><td>+${h.gold.toLocaleString()}</td></tr><tr><td>물약</td><td>${h.pots}개 마심</td></tr></tbody></table>
-      ${h.life ? `<h4 class="placeh">🧺 생활</h4><table class="ruletable"><tbody><tr><td>생활 경험치</td><td>+${n(L.exp)}${L.up ? ` (레벨 +${L.up})` : ''}</td></tr><tr><td>골드</td><td>+${n(L.gold)}</td></tr><tr><td>목재 · 석재</td><td>🪵 +${n(L.wood)} · 🪨 +${n(L.stone)}</td></tr><tr><td>코인</td><td>${COIN.farm[0]} +${n(L.farm)}</td></tr></tbody></table>` : ''}<button class="btn main" data-close>확인</button>`); }
+    if (h.away && !h.died) awaySheet({ ...h.away, gap: h.sec });   // 2026-11-25 방치 보상 새로 (최근 사냥 속도 50% · 버프 뺌 · 최대 8시간)
     if (h.died) {
       if (HT) exitHuntView();
       emote(me, '💤');
@@ -12064,17 +12092,17 @@ $('#makeDone').onclick = async () => {
 // 자리 비운 동안 (마을에서 화면을 닫았을 때): 서버가 효율 50%로 마을 일을 해 둠
 // i 아이콘: 누르거나 마우스를 올리면 작은 설명 (2026-11-19: 방치 효율 같은 설명은 글로 다 적지 않고 여기로)
 const itip = t => `<button type="button" class="itip" aria-label="설명" data-tip="${esc(t)}">i</button>`;
-const awayTip = () => itip(`화면을 닫아 둔 시간은 최대 ${HUNT.offlineMax / 3600}시간까지, 효율 ${Math.round(HUNT.offlineEff * 100)}%로 계산해요 (경험치는 ${Math.round(HUNT.offlineExp * 100)}%). 절반은 사냥, 절반은 마을 일이에요.`);
-// 비운 시간 글 (2026-11-19): 4시간(offlineMax)을 넘으면 '그중 4시간만 계산'이라고 같이 보여 줌 (예전엔 실제로 비운 시간만 보여서 4시간 넘게 받은 것처럼 보였음)
+const awayTip = () => itip(`게임을 완전히 끈 시간은 최대 ${HUNT.offlineMax / 3600}시간까지, 최근 사냥 속도의 ${Math.round(HUNT.offlineEff * 100)}%로 경험치·골드를 받아요. 분수 버프·황금기·축복·쿠폰·마을 사건·방송 같은 시간제 버프는 빼고 계산해요. 화면 보호기 중에는 100%예요.`);
+// 2026-11-25 사용자: 방치 보상 새로 — 최근 사냥 속도(버프 뺌)의 50%, 최대 8시간. 생활 보상은 없앰
 const awayHM = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? `${h}시간${m ? ` ${m}분` : ''}` : `${m}분`; };
-const awayWhen = sec => sec - HUNT.onlineGap > HUNT.offlineMax ? `${awayHM(sec)} 비웠는데, 그중 <b>최대 ${awayHM(HUNT.offlineMax)}</b>만 계산해서` : `${awayHM(sec)} 동안`;
 function awaySheet(a) {
-  const L = a.life || {}, n = v => (v || 0).toLocaleString(), hm = s => `${Math.floor(s / 3600)}시간 ${Math.floor(s % 3600 / 60)}분`;
-  const H = a.hunt || {}, up = (L.up || 0) + (H.up || 0);
-  const show = () => openModal(`<h3>🌙 자리 비운 동안 ${awayTip()}</h3><p>${awayWhen(a.sec)} <b>사냥</b>과 <b>마을 일</b>을 열심히 했어요!</p>
-    <table class="ruletable"><tbody><tr><td>⚔️ 사냥</td><td>몬스터 ${n(H.kill)}마리 처치</td></tr><tr><td>경험치</td><td>+${n((L.exp || 0) + (H.exp || 0))}${up ? ` (레벨 +${up})` : ''} <small class="muted">(사냥 ${n(H.exp)} · 마을 일 ${n(L.exp)})</small></td></tr><tr><td>골드</td><td>+${n((L.gold || 0) + (H.gold || 0))} <small class="muted">(사냥 ${n(H.gold)} · 마을 일 ${n(L.gold)})</small></td></tr><tr><td>목재 · 석재</td><td>🪵 +${n(L.wood)} · 🪨 +${n(L.stone)}</td></tr><tr><td>코인</td><td>${COIN.farm[0]} +${n(L.farm)}</td></tr></tbody></table>
+  const n = v => (v || 0).toLocaleString(), gap = a.gap || a.sec;
+  const when = gap - HUNT.onlineGap > HUNT.offlineMax ? `${awayHM(gap)} 비웠는데, 그중 <b>최대 ${awayHM(HUNT.offlineMax)}</b>만 계산해서` : `${awayHM(gap)} 동안 자리를 비워서`;
+  const show = () => openModal(`<h3>🌙 자리 비운 동안 ${awayTip()}</h3><p>${when} <b>사냥 ${awayHM((a.min || 0) * 60)}어치</b>를 받았어요!</p>
+    <table class="ruletable"><tbody><tr><td>경험치</td><td>+${n(a.exp)}${a.up ? ` (레벨 +${a.up})` : ''}</td></tr><tr><td>골드</td><td>+${n(a.gold)}</td></tr></tbody></table>
+    <p class="muted">최근 사냥 속도의 ${Math.round(HUNT.offlineEff * 100)}% · 시간제 버프는 빼고 계산해요</p>
     <button class="btn main" data-close>확인</button>`);
-  logAct(`자리 비운 동안 ${hm(a.sec)}: 골드 +${n((L.gold || 0) + (H.gold || 0))}`);
+  logAct(`자리 비운 동안 ${awayHM(a.sec)}: 경험치 +${n(a.exp)} · 골드 +${n(a.gold)}`);
   if (modal.hidden) show(); else { const t = setInterval(() => { if (modal.hidden) { clearInterval(t); show(); } }, 500); }
 }
 // 화면이 켜져 있다는 신호 (2분마다). 화면을 다시 볼 때도 바로 보내서 자리 비운 결과를 받음
@@ -12148,7 +12176,7 @@ let liveT = null;
 function enterTown(first) {
   if (CL_OPEN) api('/api/claude').then(j => { CLD.on = !!j?.on; }).catch(() => {});   // 2026-11-25 🌱 클로드 켜짐 여부
   bgm('town');   // first: 방금 받은 /api/me 결과 (자리 비운 동안 결과가 들어 있을 수 있음)
-  setTimeout(() => { raidWatch(); raidCheck(); bgCheck(); jkCheck(); jpCheck(); }, 1500);   // 30분마다 레이드
+  setTimeout(() => { raidWatch(); raidCheck(); bgCheck(); jkCheck(); jpCheck(); gdRecover(); }, 1500);   // 30분마다 레이드
   $('#gate').hidden = true; $('#app').hidden = false; lastSaved = `${Math.round(me.x)},${Math.round(me.y)}`;
   setTimeout(() => {
     resize(); me.hp = Math.min(me.hp, derive().maxHp); syncMe();
@@ -14681,10 +14709,13 @@ const liveOn = () => S.live || !!me.world?.live;
 // 2026-11-25 사용자: 매일 밤 9~11시는 '방송하는 척' (진짜 방송이 켜지면 꺼지고 방송 보너스로)
 const fakeOn = () => !liveOn() && fakeLive(srvNow());
 const fakeSpd = () => fakeOn() ? FAKE_LIVE.town : 1;
+document.getElementById('liveBanner')?.addEventListener('click', e => { const b = e.currentTarget; if (!b.classList.contains('fake')) return; b.classList.add('on'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('on'), 5000); });   // 휴대폰: 누르면 5초 안내
 setInterval(() => {
   const on = fakeOn(); if (me.spd0) me.speed = me.spd0 * (on ? FAKE_LIVE.town : 1);
   const b = document.getElementById('liveBanner'); if (!b) return;
   if (on !== !!S.fakeOn) { const was = S.fakeOn; S.fakeOn = on; if (on && token) sysMsg('📺 방송하는 척 시간! 밤 11시까지 마을 모두 경험치·골드 1.5배 · 마을 걷기 1.2배'); else if (was && !liveOn() && token) sysMsg('📺 방송하는 척 시간이 끝났어요'); if (on || was) setTimeout(() => { try { syncMe?.(); } catch {} }, 0); }
+  b.classList.toggle('fake', on);
+  if (RD) { b.hidden = true; return; }   // 2026-11-25 제보: 레이드에서 보스 체력 막대와 겹침 → 레이드 · 빙고 · 던전 · 점프맵 · 잭팟 중엔 숨김
   if (liveOn()) { b.textContent = '🔴 김치복 생방송 중!'; b.hidden = false; } else if (on) { b.textContent = '📺 방송하는 척 중 · 경험치·골드 1.5배'; b.hidden = false; } else b.hidden = true;
 }, 1000);
 
@@ -14706,7 +14737,7 @@ const GUIDE = () => [
   ]],
   ['⚔️', '사냥', [
     ['시작', '마을 오른쪽 끝 보라색 포탈을 눌러 사냥터를 골라요. 사냥은 자동으로 해요.'],
-    ['화면을 닫아도', `최대 ${HUNT.offlineMax / 3600}시간까지 효율 ${Math.round(HUNT.offlineEff * 100)}%(경험치는 ${Math.round(HUNT.offlineExp * 100)}%)로 계속 움직여요. 절반은 사냥(경험치·골드), 절반은 생활(생활 경험치·골드·목재·석재·코인)로 받아요.`],
+    ['화면을 닫아도', `게임을 완전히 꺼도 최대 ${HUNT.offlineMax / 3600}시간까지, 최근 사냥 속도의 ${Math.round(HUNT.offlineEff * 100)}%로 경험치·골드를 받아요 (시간제 버프는 빼고 계산).`],
     ['보스', '사냥터마다 보스가 있어요. 이길 수 있을 만큼 세지면 자동으로 싸워요.'],
     ['몬스터 기믹', '몬스터는 가끔 💨 돌진 · 💢 달려들기 · 🪶 급강하 · 💥 내려찍기를 써요. 빨간 표시가 뜨면 곧 크게 아파요! 체력 음료를 꼭 챙기고, 기절 스킬로 끊을 수도 있어요.'],
     ['쓰러지면', `그 사냥에서 번 골드의 ${Math.round(HUNT.deathLoss * 100)}%를 잃고 마을로 돌아와요. 카페 음료(물약)를 챙겨요.`],

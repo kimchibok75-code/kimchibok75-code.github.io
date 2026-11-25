@@ -4,7 +4,7 @@ import { cafeMul, INCENSE, SAVER, saverLife, jobGuests, CAFE, cafeLv, cafeGain, 
   GACHA, GACHA_TEN, gachaInfo, rollGacha, itemPower, dismantle, GRADES, PRESETS, defaultPresets, totalPoints,
   fixLife, cntAdd, checkTitles, titleOf, FISH_SHOP, FISH_BY, FISH_BAG, FISH_STORE, CROP_STORE, FISH_COIN_GOLD, FISH_PRICE_MAX, FG_KEYS, CROP_BY, HOES, FERTS, FARM, farmPlots, rollCrop, isBigCrop, FARM_COIN_GOLD, GATHER, WORK, workSettle, HOUSE, WISH, rollWish, wishGold, wishExp, START, LV_CAP, TITLES, rollOpts, STAGES, maxSt,
   SKILLS, SK_RARE, SK_NEED, SK_MAX, skLv, SKILL_GACHA, skGachaInfo, rollSkill, skAllMax,
-  offlineLife, offlineHuntAway, PRESET_CD, presetSkipCost, dayKey, dailyState, checkDaily, eventNow, wishCd, worldFx, VILLAGE, giveScore, liveGift, fxText, addExp, RAID, RAID_BOSS, raidReward, raidCrowd, raidDps, raidSet, autoSettle, lifeExp, RSK, rskCount, rskLv, HOUSE_TIERS, houseSettle, EVENT_SHOP, PULL_NS, gachaCostN, skCostN, NPC_MAX, npcBlk, npcList, npcState, npcProg, npcActive, npcGold, npcExp, fishWait, fishCasts, huntGoldN, npcRew, huntExpN, raidExpOf, workRate } from '../../assets/js/game-rules.js';
+  offlineLife, offlineHuntAway, offlineAway, PRESET_CD, presetSkipCost, dayKey, dailyState, checkDaily, eventNow, wishCd, worldFx, VILLAGE, giveScore, liveGift, fxText, addExp, RAID, RAID_BOSS, raidReward, raidCrowd, raidDps, raidSet, autoSettle, lifeExp, RSK, rskCount, rskLv, HOUSE_TIERS, houseSettle, EVENT_SHOP, PULL_NS, gachaCostN, skCostN, NPC_MAX, npcBlk, npcList, npcState, npcProg, npcActive, npcGold, npcExp, fishWait, fishCasts, huntGoldN, npcRew, huntExpN, raidExpOf, workRate } from '../../assets/js/game-rules.js';
 import { isSolid, NODES, BACK, tileAt, WATER, waterIn, seaAt, shadowAt, FSHADOW } from '../../assets/js/game-map.js';
 import { canHouseD } from '../../assets/js/game-dong.js';
 import { scanBad } from './filter.js';
@@ -434,7 +434,7 @@ async function play(env, user, fn, pu, hk) {   // hk: 사냥 중 화면에서 �
     } else { const sv = svLive(c, at); out.hunt = settle(c, at, sv ? SAVER.gap : undefined, pu, sv ? null : hk); }   // 화면 보호기 신호가 오는 동안은 100% 구간이 더 김
     // 2026-11-18 마을에서 화면을 닫아도 자리 비움: 마지막 접속 신호(life.seen) 뒤 5분 넘게 비었으면 효율 50%(경험치 10%)로 마을 일 + 사냥 반반 (최대 4시간)
     if (!c.hunt && !out.hunt) { const gap = c.life.seen ? (at - c.life.seen) / 1000 : 0;
-      if (gap >= AWAY_MIN) { const off = Math.min(gap - HUNT.onlineGap, HUNT.offlineMax), eff = off * HUNT.offlineEff, life = offlineLife(c, eff * (1 - HUNT.offlineHunt)), hunt = offlineHuntAway(c, eff * HUNT.offlineHunt); cntAdd(c, 'offG', (life?.gold || 0) + (hunt?.gold || 0)); if (life || hunt) out.away = { sec: Math.round(gap), off: Math.round(off), life, hunt }; } }   // 절반은 마을 일, 절반은 사냥
+      if (gap >= AWAY_MIN) { const w = offlineAway(c, gap - HUNT.onlineGap); if (w) out.away = { ...w, gap: Math.round(gap) }; } }   // 2026-11-25 사용자: 최근 사냥 속도 50%(버프 뺌) · 최대 8시간, 생활 보상 없음
     c.life.seen = at;
     if (c.life.fish?.pack > 0) { const g = c.life.fish.pack * 9; c.gold += g; out.refund = g; c._noEarn = 1; cntAdd(c, 'convG', g); c.life.fish.pack = 0; }   // 2026-11-18 자동 낚시 삭제: 남은 자동 미끼 1개 = 9골드
     if (c.life.auto?.on) { const g = autoSettle(c, at); if (g) { out.auto = g; cntAdd(c, 'offG', g.gold || 0); } c.life.auto.on = 0; }   // 예전 자동 생활(시간으로 계산): 2026-11-17 마지막 정산 후 끔. 새 자동 생활은 화면이 직접 함
@@ -537,7 +537,7 @@ function saverRank(env, user, g) {
   };
 }
 // 2026-11-22 황금 던전 안에서는 직업·프리셋을 못 바꿈 (사용자 요청). 입장(/api/gdg/run) 뒤 끝(/api/gdg/end) 전까지, 최대 10분
-const gdgLock = c => { const cur = c.life?.gdg?.cur; if (cur && Date.now() - cur.at < 600e3) fail(400, '황금 던전 안에서는 직업과 프리셋을 바꿀 수 없어요'); };
+const gdgLock = c => { const cur = c.life?.gdg?.cur; if (cur && Date.now() - cur.at < (GOLD_DG.dur + 20) * 1000) fail(400, '황금 던전 안에서는 직업과 프리셋을 바꿀 수 없어요'); };
 const GAME = {
   '/api/seen'() {},
   // 화면 보호기 (2026-11-20): on 1 = 시작·4분마다 신호, on 0 = 돌아옴. 자동 생활이면 신호 사이 시간만큼 서버가 계산 (효율 100%, 최대 SAVER.gap초씩)

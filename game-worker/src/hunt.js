@@ -1,6 +1,6 @@
 // 자동 사냥 계산 (기획서 4장). 화면의 전투는 보여 주기용이고, 실제 결과는 여기서 정해짐.
 // 흐른 시간만큼 몬스터를 한 마리씩 잡는 과정을 빠르게 흉내 냄.
-import { spHit, MSHIELD, JOBS, jobOf, CRIT_MAX, critExp, INCENSE, incLv, FREEZE, CHAIN, FIELDS, MONS, HUNT, POTS, FAR, derive, expPenalty, addExp, pick, biteDmg, cntAdd, gimOf, gimDmg, potPick, offlineLife, OFF_XP, HUNT_RATE, HUNT_TIX, gdgTix, critHit } from '../../assets/js/game-rules.js';
+import { spHit, MSHIELD, JOBS, jobOf, CRIT_MAX, critExp, INCENSE, incLv, FREEZE, CHAIN, FIELDS, MONS, HUNT, POTS, FAR, derive, expPenalty, addExp, pick, biteDmg, cntAdd, gimOf, gimDmg, potPick, offlineAway, awayFx, OFF_XP, HUNT_RATE, HUNT_TIX, gdgTix, critHit } from '../../assets/js/game-rules.js';
 
 const MAX_STEPS = 300000;   // 한 번 계산할 때 최대 반복 (안전장치)
 
@@ -114,8 +114,8 @@ export function settle(c, at, onGap = HUNT.onlineGap, pu, hk) {   // onGap: 100%
   if (rep) h.scr = at;
   // 화면을 닫은 시간은 50% 효율(경험치만 10%), 최대 4시간. 그중 절반(offlineHunt)은 사냥, 나머지는 마을 일(offlineLife: 생활 경험치·골드·자원)
   // debt: 지난번에 미리 당겨 쓴 시간 (자주 불러도 빨라지지 않게)
-  const offEff = offline * HUNT.offlineEff;
-  let sec = (scr ? 0 : online) + offEff * HUNT.offlineHunt - (h.debt || 0), offLeft = offEff * HUNT.offlineHunt;   // offLeft: 화면을 닫은 몫을 먼저 계산 (그동안 경험치는 OFF_XP배)
+  // 2026-11-25 사용자: 화면을 닫은 시간은 더 가상 사냥하지 않음 → 아래 offlineAway(최근 사냥 속도 50%, 버프 뺌, 최대 8시간)
+  let sec = (scr ? 0 : online) - (h.debt || 0), offLeft = 0;   // offLeft: 화면을 닫은 몫을 먼저 계산 (그동안 경험치는 OFF_XP배)
   h.last = at;
   const f = FIELDS[h.f], out = { sec: gap, offline, kills: 0, exp: 0, gold: 0, drops: [], sold: 0, up: 0, pots: 0, bosses: [], bossSkip: [], died: false };
   let D = derive(c);
@@ -164,7 +164,9 @@ export function settle(c, at, onGap = HUNT.onlineGap, pu, hk) {   // onGap: 100%
   // 2026-11-21 내 실제 사냥 속도 (1분당 골드·경험치): 최근 30분(HUNT_RATE.keep)쯤을 무게로 한 평균
   if (c.life && onT >= 10) {
     const [g0, e0, w0] = Array.isArray(c.life.hgr) ? c.life.hgr : [0, 0, 0], w = Math.min(HUNT_RATE.keep, w0 + onT), k = onT / (Math.min(HUNT_RATE.keep, w0) + onT);
-    c.life.hgr = [Math.round(g0 + (onG / onT * 60 - g0) * k), Math.round(e0 + (onE / onT * 60 - e0) * k), Math.round(w)];
+    const P = derive(c, { fx: awayFx(c) }), pg = (100 + (P.goldB || 0)) / (100 + (D.goldB || 0)), pe = (100 + (P.expB || 0)) / (100 + (D.expB || 0));   // 2026-11-25 버프 뺀 몫도 따로 (방치 보상용)
+    const g3 = c.life.hgr?.[3] ?? g0 * pg, e3 = c.life.hgr?.[4] ?? e0 * pe;
+    c.life.hgr = [Math.round(g0 + (onG / onT * 60 - g0) * k), Math.round(e0 + (onE / onT * 60 - e0) * k), Math.round(w), Math.round(g3 + (onG * pg / onT * 60 - g3) * k), Math.round(e3 + (onE * pe / onT * 60 - e3) * k)];
   }
   // 2026-11-22 황금 던전 티켓 드랍 (아주 드묾): 화면을 켜 둔 사냥 시간(onT)으로만, 5시간에 1장꼴. 화면을 닫은 몫은 안 침
   if (c.life && onT > 0 && Math.random() < 1 - Math.exp(-onT / HUNT_TIX.sec)) {
@@ -173,7 +175,7 @@ export function settle(c, at, onGap = HUNT.onlineGap, pu, hk) {   // onGap: 100%
   }
   cntAdd(c, 'kills', out.kills); if (out.bosses.length) cntAdd(c, 'boss', out.bosses.length);
   if (out.gold > 0) cntAdd(c, 'huntG', out.gold); if (onT > 0) cntAdd(c, 'huntSec', Math.round(onT));   // 2026-11-23 세부 기록
-  if (offline >= 60 && !out.died) out.life = offlineLife(c, offEff * (1 - HUNT.offlineHunt));
+  if (offline >= 60 && !out.died) out.away = offlineAway(c, offline);   // 2026-11-25 방치 보상 (생활 보상은 없앰)
   if (out.died) {
     cntAdd(c, 'died');
     const lost = Math.floor(h.gold * HUNT.deathLoss);

@@ -113,13 +113,13 @@ const ST_ALL = { str: [['❤️ 체력', '+5'], ['🛡️ 물리 방어', '+0.5'
 export function statTip(k, cls) {
   const pc = v => '+' + +(v * 100).toFixed(3) + '%', row = ([l, v, m]) => `<li><span>${l}</span><b>${v}</b>${m ? `<em>${m}</em>` : ''}</li>`;
   if (k === 'luk') return ['<div class="sd-h">🍀 생활 능력치 <small>(모든 직업 같아요)</small></div><div class="sd-s">1점 찍을 때마다</div><ul class="sd">',
-    ...[['🐟 물고기·작물 값', '+' + LUK_VAL.k + '%', '최대 ' + LUK_VAL.max + '%'], ['🍀 대박', '+' + LUCKY.k + '%', '최대 ' + LUCKY.max + '%'], ['🔨 강화 성공', '+0.05%p', '최대 15%p (칭호·축제 포함)']].map(row),   /* 2026-11-24 제보: 최대치가 설명에 없었음 (derive enhB 상한 15) */
+    ...[['🐟 물고기·작물 값', '+' + LUK_VAL.k + '%', '최대 ' + LUK_VAL.max + '%'], ['🍀 대박', '+' + LUCKY.k + '%', '최대 ' + LUCKY.max + '%'], ['🔨 강화 성공', '+0.05%', '최대 15% (칭호·축제 포함)']].map(row),   /* 2026-11-24 제보: 최대치가 설명에 없었음 (derive enhB 상한 15) */
     '</ul><div class="sd-n">🍀 대박: 물고기 한 마리 더 · 나무·바위 두 배 · 작물 하나 더<br>사냥·레이드 전투와 뽑기 확률에는 영향 없어요</div>'].join('');
   const main = { str: 'sword', dex: 'bow', int: 'staff' }[k], me = cls || main, own = me === main;
   const atkN = main === 'staff' ? '🔮 마력' : '⚔️ 공격력', kk = main === 'sword' ? MELEE_K : main === 'bow' ? BOW_DEX : STAFF_K, [spK, spC] = MAIN.sp[main], [smK, smC] = MAIN.spm[main];
   const mine = [[atkN, '+' + kk], ['📈 전체 ' + atkN.slice(3), pc(MAIN.atk[main])], ['⚡ 공격 속도', pc(MAIN.aspd), '최대 ' + MAIN.aspdCap[main] + '배'],
-    ['🎯 치명타 확률', '+' + MAIN.crit + '%p', '최대 ' + CRIT_MAX + '%' + (main === 'bow' ? ' (매의 눈 100%)' : '')],
-    ['💥 필살기 확률', '+' + spK + '%p', '최대 ' + spC + '%' + (main === 'staff' ? ' (보호막 중 ' + MSHIELD.cap + '%)' : '')], ['💥 필살기 피해', pc(smK), '최대 ' + smC + '배'],
+    ['🎯 치명타 확률', '+' + MAIN.crit + '%', '최대 ' + CRIT_MAX + '%' + (main === 'bow' ? ' (매의 눈 100%)' : '')],
+    ['💥 필살기 확률', '+' + spK + '%', '최대 ' + spC + '%' + (main === 'staff' ? ' (보호막 중 ' + MSHIELD.cap + '%)' : '')], ['💥 필살기 피해', pc(smK), '최대 ' + smC + '배'],
     ...(main === 'staff' ? [['❤️ 체력', '+' + MAIN.staffHp]] : [])];
   if (own) return `<div class="sd-h">★ ${ST_CN[me]}의 주 능력치</div><div class="sd-s">1점 찍을 때마다</div><ul class="sd">${[...mine, ...ST_ALL[k]].map(row).join('')}</ul>`;
   return `<div class="sd-h">${ST_CN[me]}에게는 보조 능력치</div><div class="sd-s">1점 찍을 때마다</div><ul class="sd">${ST_ALL[k].map(row).join('')}</ul><div class="sd-n">공격력 · 공격 속도 · 치명타 · 필살기는 ${ST_CN[main]}가 찍을 때만 올라요</div>`;
@@ -523,7 +523,7 @@ export function derive(c, opt) {
   const nb = o.nb === false ? 0 : newbie(c);   // 2026-11-21 초보자 버프 (1~50레벨): 경험치·골드 2배
   return { god, b, str, dex, int, luk, atk, nb, mag, hit: staff ? mag : atk, magic: staff, far: !!wt.far, wt: cls, cls, fx, skills: [...mySkills(c, cls), ...jobSkills(c, cls)],   /* 2026-11-23 전직 스킬도 같은 목록 */
     def: Math.round((def + str * .5) * (1 + (fx.defP || 0) / 100)), mdef: Math.round((def * .5 + int * .5) * (1 + ((fx.defP || 0) + (fx.mdefP || 0)) / 100)), maxHp: Math.round((100 + c.lv * 20 + str * 5 + dex * 2 + (staff ? int * MAIN.staffHp : 0) + hp) * (1 + (fx.hpP || 0) / 100)),
-    gap: wt.gap / Math.min(MAIN.aspdCap[cls], 1 + mainSt * MAIN.aspd) / (1 + (fx.aspd || 0) / 100), spd: Math.min(1.8, (1 + (cls === 'sword' ? MAIN.swordSpd : 0)) * (1 + (fx.spdP || 0) / 100)), crit: Math.min(CRIT_MAX, critRaw), critRaw, critOv: 0, critM: 1.5 + (fx.critD || 0) / 100,
+    gap: wt.gap / Math.min(MAIN.aspdCap[cls], 1 + mainSt * MAIN.aspd) / (1 + (fx.aspd || 0) / 100), spd: (1 + (cls === 'sword' ? MAIN.swordSpd : 0)) * (1 + (fx.spdP || 0) / 100),   /* 2026-11-25 사용자: 이동 속도 상한(1.8배) 없앰 */ get aspdP() { return WTYPES.sword.gap / this.gap * 100; },   /* 2026-11-25 사용자: 공격 속도 % (검사 기본 공격 속도 = 100%) */ crit: Math.min(CRIT_MAX, critRaw), critRaw, critOv: 0, critM: 1.5 + (fx.critD || 0) / 100,
     eva: Math.min(45, dex * .2 + (fx.eva || 0)), sp: Math.min(spC, 5 + mainSt * spK + (fx.sp || 0)), spMul: Math.min(smC, 2 + mainSt * smK), lucky: luckyP(luk) + (fx.lucky || 0),   /* 2026-11-24 겨울 준비 스킨: 생활 대박(행운) 확률 */ lukV: Math.min(LUK_VAL.max, luk * LUK_VAL.k), goldB: nbB(nb, NEWBIE.gold, fx.goldP || 0)   /* 2026-11-23 사용자: 운은 전투(사냥·레이드 골드)에 영향 없음 */, expB: nbB(nb, NEWBIE.exp, fx.expP || 0), enhB: Math.min(15, luk * .05 + (fx.enhB || 0)),
     bossP: fx.bossP || 0, steal: fx.steal || 0, walkM: (staff ? STAFF_WALK : bow ? MAIN.bowWalk : 1) * incWalk(c), cleave: cls === 'sword' ? CLEAVE.hit : 0, cleaveSk: cls === 'sword' ? CLEAVE.sk : 0, pierce: bow ? PIERCE.k + PIERCE.k2 : staff ? SPLASH.k : 0,   /* 서버(다음 몬스터에 미리)는 궁수 관통 두 마리 몫을 합쳐서 */ regen: HUNT.huntRegen + (fx.regen || 0) / 100, potP: fx.potP || 0 };
 }
@@ -542,7 +542,7 @@ export const spentPoints = c => c.str + c.dex + c.int + c.luk - 20;
 
 // ───────── 사냥터 (기획서 4장) ─────────
 export const LV_CAP = 200;           // 최고 레벨 (2026-11-20 55 → 999, 2026-11-24 사용자: 200으로 제한)
-export const HUNT = { offlineMax: 4 * 3600, offlineEff: .5, offlineExp: .1, offlineHunt: .5, onlineGap: 90, bossEvery: 300, deathLoss: .1, townRegen: .02, huntRegen: .015, goldMul: .6 };   // huntRegen 2026-11-17 .02 → .015 (몬스터 기믹과 함께: 물약이 필요하게)   // 2026-11-16 1.15 → .6 (사냥 골드가 낚시·알바보다 너무 많아서 절반쯤으로)   // goldMul: 사냥에서 장비가 안 떨어지는 대신 골드 +15%
+export const HUNT = { offlineMax: 8 * 3600, offlineEff: .5, offlineExp: .1, offlineHunt: .5, onlineGap: 90, bossEvery: 300, deathLoss: .1, townRegen: .02, huntRegen: .015, goldMul: .6 };   // huntRegen 2026-11-17 .02 → .015 (몬스터 기믹과 함께: 물약이 필요하게)   // 2026-11-16 1.15 → .6 (사냥 골드가 낚시·알바보다 너무 많아서 절반쯤으로)   // goldMul: 사냥에서 장비가 안 떨어지는 대신 골드 +15%
 // 2026-11-17: 모두 최대 체력 비율로 (작은 20% · 큰 50% · 특대 100%)
 export const POTS = { s: { n: '작은 음료', i: '🥤', d: '최대 체력의 20%', price: 40, heal: max => Math.round(max * .2) }, l: { n: '큰 음료', i: '🧋', d: '최대 체력의 50%', price: 140, heal: max => Math.round(max * .5) }, xl: { n: '특대 음료', i: '🍹', d: '최대 체력의 100%', price: 400, heal: max => Math.round(max) } };
 // 어떤 음료를 마실지 (화면·서버 같은 규칙): 많이 다쳤을수록 큰 것부터, 없으면 있는 것
@@ -1817,6 +1817,23 @@ export function offlineLife(c, sec) {
 // kill: 2026-11-19 경험치에서 거꾸로 셈 (그 레벨 사냥터 몬스터 평균 경험치로 나눔). 예전 60 + 레벨×2는 경험치에 비해 17배쯤 적어서 '4마리에 경험치 2만'처럼 보였음
 const fieldMonExp = lv => { const f = [...FIELDS].reverse().find(f => lv >= f.min) || FIELDS[0]; return f.mons.reduce((a, k) => a + MONS[k].exp * expPenalty(lv, MONS[k].lv), 0) / f.mons.length; };
 export const OFFLINE_HUNT = lv => { const exp = huntIdleExp(lv) / .7; return { exp, gold: (1500 * lv + 8000) * .55, kill: exp / fieldMonExp(lv) }; };
+// 2026-11-25 사용자: 게임을 완전히 끈 동안(화면 보호기 아님) 방치 보상 새로 — 최근 사냥 속도의 offlineEff(50%), 경험치·골드, 최대 offlineMax(8시간)
+//   시간제 버프(분수 버프 · 황금기 · 축복 · 쿠폰 · 마을 사건 · 방송)는 일절 뺌: 사냥 기록 life.hgr[3·4] = 버프 뺀 1분당 골드·경험치 (hunt.js가 기록)
+//   생활 보상(offlineLife)은 없앰 (나중에 다시). 사냥터에 있었든 마을에 있었든 같음
+export function awayFx(c) { const fx = pureFx(c); for (let i = 0; i < Math.min(c._w?.lv || 0, VILLAGE.length); i++) addFx(fx, VILLAGE[i].fx); return fx; }   // 버프 뺀 효과 (칭호·스킨·도감·장비 + 다 지은 공동 건설)
+export function awayRate(c) {   // 버프 뺀 1분당 [골드, 경험치]
+  const r = hRate(c);
+  if (r && r[3] != null && r[4] != null) return [r[3], r[4]];
+  const D = derive(c), P = derive(c, { fx: awayFx(c) });
+  if (r) return [r[0] * (100 + (P.goldB || 0)) / (100 + (D.goldB || 0)), r[1] * (100 + (P.expB || 0)) / (100 + (D.expB || 0))];
+  const O = OFFLINE_HUNT(c.lv); return [O.gold / 60 * (1 + (P.goldB || 0) / 100), O.exp / 60 * (1 + (P.expB || 0) / 100)];
+}
+export function offlineAway(c, sec) {
+  const s = Math.min(HUNT.offlineMax, Math.max(0, sec)); if (s < 60) return null;
+  const [g, e] = awayRate(c), m = s / 60 * HUNT.offlineEff, got = { sec: Math.round(s), min: Math.round(m), gold: Math.round(g * m), exp: Math.round(e * m) };
+  c.gold += got.gold; got.up = addExp(c, got.exp); if (c.life?.cnt) cntAdd(c, 'offG', got.gold);
+  return got;
+}
 export function offlineHuntAway(c, sec) {
   if (sec < 1) return null;
   const D = derive(c), P = OFFLINE_HUNT(c.lv), h = sec / 3600;
