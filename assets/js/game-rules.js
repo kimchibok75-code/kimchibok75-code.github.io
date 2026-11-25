@@ -522,10 +522,11 @@ export function derive(c, opt) {
   // 능력치·레벨에서 오는 피해는 공격 간격만큼 곱함 → 느린 무기는 한 방이 세고, 빠른 무기는 약하게 여러 번 (초당 피해는 비슷)
   const god = !!c.life?.god, am = (1 + (fx.atkP || 0) / 100) * (god ? 10 : 1);   // god: 관리자 갓모드 (안 맞음 + 공격력 10배)
   const mainSt = bow ? dex : staff ? int : str, mm = (1 + mainSt * MAIN.atk[cls]) * (CLS_DMG[cls] || 1);   /* 2026-11-24 클래스 피해 배율 CLS_DMG */   // 2026-11-23 주 능력치 1점 = 공격력(또는 마력) 배율 +0.1% (궁수 0.115% · 마법사 0.06%)
-  const atk = Math.round(((staff ? 3 : wAtk) + ((bow ? dex * wt.k : str * (staff ? 2 : wt.k)) + c.lv) * (staff ? 1 : wt.gap)) * am * (staff ? 1 : mm)), mag = Math.round(((staff ? wAtk : 0) + (int * (staff ? wt.k : 2) + c.lv) * (staff ? wt.gap : 1)) * am * (staff ? mm : 1));
+  const noWpn = !c.equip?.[cls];   // 2026-11-25 사용자: 지금 직업 무기를 안 끼면 공격력·마력 0 (어디서도 공격 못 함)
+  const atk = noWpn ? 0 : Math.round(((staff ? 3 : wAtk) + ((bow ? dex * wt.k : str * (staff ? 2 : wt.k)) + c.lv) * (staff ? 1 : wt.gap)) * am * (staff ? 1 : mm)), mag = noWpn ? 0 : Math.round(((staff ? wAtk : 0) + (int * (staff ? wt.k : 2) + c.lv) * (staff ? wt.gap : 1)) * am * (staff ? mm : 1));
   const critRaw = 5 + mainSt * MAIN.crit + (fx.crit || 0), [spK, spC] = MAIN.sp[cls], [smK, smC] = MAIN.spm[cls];
   const nb = o.nb === false ? 0 : newbie(c);   // 2026-11-21 초보자 버프 (1~50레벨): 경험치·골드 2배
-  return { god, b, str, dex, int, luk, atk, nb, mag, hit: staff ? mag : atk, magic: staff, far: !!wt.far, wt: cls, cls, fx, skills: [...mySkills(c, cls), ...jobSkills(c, cls)],   /* 2026-11-23 전직 스킬도 같은 목록 */
+  return { god, b, str, dex, int, luk, atk, nb, mag, noWpn, hit: staff ? mag : atk, magic: staff, far: !!wt.far, wt: cls, cls, fx, skills: [...mySkills(c, cls), ...jobSkills(c, cls)],   /* 2026-11-23 전직 스킬도 같은 목록 */
     def: Math.round((def + str * .5) * (1 + (fx.defP || 0) / 100)), mdef: Math.round((def * .5 + int * .5) * (1 + ((fx.defP || 0) + (fx.mdefP || 0)) / 100)), maxHp: Math.round((100 + c.lv * 20 + str * 5 + dex * 2 + (staff ? int * MAIN.staffHp : 0) + hp) * (1 + (fx.hpP || 0) / 100)),
     gap: wt.gap / Math.min(MAIN.aspdCap[cls], 1 + mainSt * MAIN.aspd) / (1 + (fx.aspd || 0) / 100), spd: (1 + (cls === 'sword' ? MAIN.swordSpd : 0)) * (1 + (fx.spdP || 0) / 100),   /* 2026-11-25 사용자: 이동 속도 상한(1.8배) 없앰 */ get aspdP() { return WTYPES.sword.gap / this.gap * 100; },   /* 2026-11-25 사용자: 공격 속도 % (검사 기본 공격 속도 = 100%) */ crit: Math.min(CRIT_MAX, critRaw), critRaw, critOv: 0, critM: 1.5 + (fx.critD || 0) / 100,
     eva: Math.min(45, dex * .2 + (fx.eva || 0)), sp: Math.min(spC, 5 + mainSt * spK) + (fx.sp || 0),   /* 2026-11-25 사용자: 필살기 확률은 능력치 몫만 상한, 장비·스킨 등 외부 몫은 상한 없음 */ spMul: Math.min(smC, 2 + mainSt * smK), lucky: luckyP(luk) + (fx.lucky || 0),   /* 2026-11-24 겨울 준비 스킨: 생활 대박(행운) 확률 */ lukV: Math.min(LUK_VAL.max, luk * LUK_VAL.k), goldB: nbB(nb, NEWBIE.gold, fx.goldP || 0)   /* 2026-11-23 사용자: 운은 전투(사냥·레이드 골드)에 영향 없음 */, expB: nbB(nb, NEWBIE.exp, fx.expP || 0), enhB: Math.min(15, luk * .05 + (fx.enhB || 0)),
@@ -901,7 +902,7 @@ export function rollWish(lv, pick) {
 // ───────── 장비 랜덤 옵션 (뽑을 때 붙음) ─────────
 // w: 1단계 일반 기준 범위 · s: 비교 점수 배율 · u: 단위
 export const OPTS = {
-  atkP: { n: '공격력', u: '%', w: [2, 5], s: 1 }, crit: { n: '치명타', u: '%p', w: [1, 3], s: 1 }, critD: { n: '치명타 피해', u: '%', w: [5, 12], s: .4 }, aspd: { n: '공격 속도', u: '%', w: [2, 5], s: 1 },
+  atkP: { n: '공격력/마력', u: '%', w: [2, 5], s: 1 }, crit: { n: '치명타', u: '%p', w: [1, 3], s: 1 }, critD: { n: '치명타 피해', u: '%', w: [5, 12], s: .4 }, aspd: { n: '공격 속도', u: '%', w: [2, 5], s: 1 },
   sp: { n: '필살기 확률', u: '%p', w: [1, 2.5], s: 1 }, bossP: { n: '보스 피해', u: '%', w: [4, 10], s: .3 }, steal: { n: '흡혈', u: '%', w: [.5, 1.5], s: 2 },
   goldP: { n: '골드 획득', u: '%', w: [2, 6], s: .3 }, expP: { n: '경험치', u: '%', w: [2, 5], s: .3 }, hpP: { n: '최대 체력', u: '%', w: [2, 6], s: .7 }, defP: { n: '물리 방어', u: '%', w: [3, 7], s: .7 },
   mdefP: { n: '마법 방어', u: '%', w: [3, 7], s: .5 }, eva: { n: '회피', u: '%p', w: [.5, 2], s: 1.2 }, regen: { n: '사냥 중 회복', u: '%p/초', w: [.2, .5], s: 3 }, potP: { n: '물약 회복', u: '%', w: [5, 15], s: .2 }, spdP: { n: '이동 속도', u: '%', w: [2, 5], s: .3 },

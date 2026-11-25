@@ -561,6 +561,7 @@ const GAME = {
   },   // 화면이 켜져 있다는 신호 (자리 비움 계산용)
   // 사냥
   '/api/hunt/start'(c, b, at) {
+    if (!c.equip?.[c.cls || 'sword']) fail(400, '무기를 끼지 않아 공격할 수 없어요. 캐릭터창 → 장비에서 무기를 끼워 주세요');   /* 2026-11-25 무기 없으면 못 들어감 */ 
     if (c.hunt) fail(400, '이미 사냥 중이에요');
     notWorking(c);
     const fi = Number(b.f); if (!Number.isInteger(fi) || !FIELDS[fi]) fail(400, '없는 사냥터예요');
@@ -678,6 +679,7 @@ const GAME = {
   },
   '/api/inv/put'(c, b) {   // 낀 장비를 가방으로 {slot}
     const slot = String(b.slot || ''), it = own(SLOTS, slot) ? c.equip[slot] : null; if (!it) fail(400, '그 칸에 착용 장비가 없어요');
+    if (c.hunt && slot === (c.cls || 'sword')) fail(400, '사냥 중에는 지금 쓰는 무기를 뺄 수 없어요');   // 2026-11-25
     if (c.life.rrp?.slot === slot) fail(400, '먼저 화려한 변경권 결과를 골라 주세요');
     const inv = c.life.inv ||= []; if (inv.length >= INV_MAX) fail(400, '장비 가방이 꽉 찼어요');
     inv.push(it); c.equip[slot] = null; c.hp = Math.min(c.hp, derive(c).maxHp);
@@ -758,6 +760,7 @@ const GAME = {
   '/api/class'(c, b, at) {
     if (!own(CLASSES, b.cls)) fail(400, '없는 클래스예요');
     gdgLock(c);
+    if (c.hunt && !c.equip?.[b.cls]) fail(400, '사냥 중에는 무기가 없는 직업으로 바꿀 수 없어요');   // 2026-11-25 무기 없으면 공격 못 함
     const rj = c.life?.rjoin;   /* 2026-11-24 레이드 시작 3초 전부터 끝날 때까지 무기(클래스) 바꾸기 금지 (보상을 받으면 풀림) */
     if (rj && c.life.raidGot !== rj && at >= rj - 3000 && at < rj + RAID_R.max + 15e3) fail(400, '⚔️ 레이드 시작 3초 전부터는 무기를 바꿀 수 없어요');
     c.cls = b.cls; c.hp = Math.min(c.hp, derive(c).maxHp);
@@ -858,7 +861,8 @@ const GAME = {
   '/api/auto/stop'(c) { if (c.life.auto) c.life.auto.on = 0; return { log: ['auto', 'off'] }; },
   '/api/auto/sync'() {},
   // 레이드 참가 (정각 30초 모집 중에만). 체력은 가득 채워서 시작
-  async '/api/raid/join'(c, b, at, out, env, user) {   /* 2026-11-24 사용자: 수락은 신청만 → 사냥은 계속, 시작 5초 전에 화면이 사냥터를 나와 레이드로 감 (예전 townOnly 뺌) */
+  async '/api/raid/join'(c, b, at, out, env, user) {
+    if (!c.equip?.[c.cls || 'sword']) fail(400, '무기를 끼지 않아 공격할 수 없어요. 캐릭터창 → 장비에서 무기를 끼워 주세요');   /* 2026-11-25 무기 없으면 못 들어감 */    /* 2026-11-24 사용자: 수락은 신청만 → 사냥은 계속, 시작 5초 전에 화면이 사냥터를 나와 레이드로 감 (예전 townOnly 뺌) */
     const D = raidDerive(c), dps = raidDps(D);   // 2026-11-24 기간제 버프 없이 (화면 레이드 전투와 같은 값)
     const look = lookOf(c);
     const res = await raidDO(env).fetch('https://raid/join', { method: 'POST', body: JSON.stringify({ start: Number(b.start), uid: user.id, nick: user.nick, lv: c.lv, dps, maxHp: D.maxHp, def: Math.round(D.def || 0), mdef: Math.round(D.mdef || 0), look }) });   /* 2026-11-25 def·mdef: 약한 공격 피해를 평균 방어력과 비교 */
@@ -870,6 +874,7 @@ const GAME = {
   // 2026-11-21 빙고 참가 (2분 모집 중에만). 겉모습은 빙고 맵에서 다른 사람에게 보이게
   // 2026-11-23 💰 잭팟 레이드 참가 (누구나, 끝나기 3초 전까지). 당첨자는 저절로 들어가 있음
   async '/api/jack/join'(c, b, at, out, env, user) {
+    if (!c.equip?.[c.cls || 'sword']) fail(400, '무기를 끼지 않아 공격할 수 없어요. 캐릭터창 → 장비에서 무기를 끼워 주세요');   /* 2026-11-25 무기 없으면 못 들어감 */ 
     const look = lookOf(c);
     const res = await jackDO(env).fetch('https://jack/join', { method: 'POST', body: JSON.stringify({ start: Number(b.start), uid: user.id, nick: user.nick, look }) });
     const j = await res.json(); if (!res.ok) fail(400, j.error || '참여하지 못했어요');
@@ -964,6 +969,7 @@ const GAME = {
   // 🎁 이벤트 상점 (2026-11-21): 빙고 코인으로 스킨 하나씩 (EVENT_SHOP)
   // 2026-11-22 v2: 입장하면 티켓 1장 + 시작 시각·초당 피해를 기억 (life.gdg.cur). 화면에서 진짜로 싸운 뒤 /api/gdg/end 로 처치 수를 보냄
   '/api/gdg/run'(c, b, at) {
+    if (!c.equip?.[c.cls || 'sword']) fail(400, '무기를 끼지 않아 공격할 수 없어요. 캐릭터창 → 장비에서 무기를 끼워 주세요');   /* 2026-11-25 무기 없으면 못 들어감 */ 
     if (GDG_LOCK && !c._adm) fail(400, '황금 던전은 점검 중이에요. 곧 다시 열려요');   // 2026-11-24 관리자는 점검 중에도 (개발자 버튼)
     townOnly(c); if (c.jobAt) fail(400, '카페 알바 중에는 들어갈 수 없어요');
     const g = gdgTicket(c, at), D = gdgDerive(c);   // 2026-11-23 기간제 버프 없이 (화면 enterGd와 같은 값)
@@ -979,6 +985,7 @@ const GAME = {
     return { gdg: { ...r, died: !!b.died, left: gdgTix(g, at).n, bestNow: g.best }, log: ['gdg', `${r.best}단계 +${r.gold}`] };
   },
   '/api/gdg/sweep'(c, b, at) {
+    if (!c.equip?.[c.cls || 'sword']) fail(400, '무기를 끼지 않아 공격할 수 없어요. 캐릭터창 → 장비에서 무기를 끼워 주세요');   /* 2026-11-25 무기 없으면 못 들어감 */ 
     if (GDG_LOCK && !c._adm) fail(400, '황금 던전은 점검 중이에요. 곧 다시 열려요');   // 2026-11-24 관리자는 점검 중에도 (개발자 버튼)
     townOnly(c);
     const g = gdgTicket(c, at); if (!g.best) fail(400, '아직 다 물리친 스테이지가 없어요. 먼저 한 번 도전해 주세요');

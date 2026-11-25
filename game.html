@@ -291,7 +291,13 @@ img.sh-it[src*="/gus.webp"] { filter: none; }   /* 2026-11-25 등급 업 주문�
 .sh-it { width: 40px; height: 40px; object-fit: contain; } img.sh-it { filter: drop-shadow(1.5px 0 0 #1b1410) drop-shadow(-1.5px 0 0 #1b1410) drop-shadow(0 1.5px 0 #1b1410) drop-shadow(0 -1.5px 0 #1b1410); } .sh-it.ico { display: grid; place-items: center; font-size: 28px; } .sh-row .bs-ri { display: grid; place-items: center; }
 .inv-c { position: relative; } .inv-ed { position: absolute; top: -7px; right: -7px; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: #fff; border: 2px solid var(--gc, #c9c2b0); font-size: 12px; line-height: 1; box-shadow: 0 1px 2px rgba(0,0,0,.15); cursor: pointer; } .inv-ed:hover { background: #fff4d6; }
 .inv-grid { padding-top: 6px; } .nm-in { display: flex; align-items: center; gap: 8px; margin-top: 10px; } .nm-in input { flex: 1; min-width: 0; font-size: 16px; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--line); } .nm-in small { color: var(--muted, #6b7280); font-weight: 700; }
-.inv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; } .inv-c { display: grid; justify-items: center; gap: 2px; padding: 8px 4px; border-radius: 12px; background: #fff; border: 2px solid var(--gc); cursor: pointer; text-align: center; } .inv-c small { font-weight: 800; font-size: 11px; } .inv-c span { font-size: 11.5px; line-height: 1.25; }
+.inv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; align-items: stretch; }
+/* 2026-11-25 가방 카드: 위 = 그림 · 단계/등급 · 이름 · 주 수치, 아래 = 옵션 */
+.inv-grid .inv-c { display: flex; flex-direction: column; justify-items: stretch; align-items: stretch; gap: 6px; padding: 12px 10px 10px; text-align: left; min-width: 0; }
+.inv-c .ic-top { display: flex; align-items: center; gap: 8px; min-width: 0; } .inv-c .ic-top > :first-child { flex: none; }
+.inv-c .ic-tx { display: grid; gap: 1px; min-width: 0; } .inv-c .ic-tx small { font-size: 11px; font-weight: 800; } .inv-c .ic-tx b { font-size: 13px; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .inv-c .ic-tx b span { font-size: inherit; line-height: inherit; } .inv-c .ic-tx em { font-style: normal; font-size: 11.5px; font-weight: 700; color: var(--ink-soft); }
+.inv-c .ic-op { display: flex; flex-wrap: wrap; gap: 4px; padding-top: 6px; border-top: 1px dashed var(--line); } .inv-c .ic-op i { font-style: normal; font-size: 11px; font-weight: 700; line-height: 1.3; padding: 2px 6px; border-radius: 6px; background: #f3efe4; color: #5d4a1f; } .inv-c .ic-op.none { font-size: 11px; color: var(--muted, #8a93a3); }
+@media (max-width: 760px) { .inv-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .inv-grid .inv-c { padding: 12px 8px 8px; } .inv-c .ic-top { flex-direction: column; align-items: flex-start; gap: 4px; } .inv-c .ic-tx b { white-space: normal; } .inv-c .ic-op i { font-size: 10.5px; } } .inv-c { display: grid; justify-items: center; gap: 2px; padding: 8px 4px; border-radius: 12px; background: #fff; border: 2px solid var(--gc); cursor: pointer; text-align: center; } .inv-c small { font-weight: 800; font-size: 11px; } .inv-c span { font-size: 11.5px; line-height: 1.25; }
 #equipList li[data-eq] { cursor: pointer; position: relative; }
 .eqv { border: 2px solid var(--gc); border-radius: 16px; background: #fff; overflow: hidden; margin-bottom: 10px; }
 .sheet:has(> .bs .eqv) { width: min(480px, 100%) !important; }   /* 2026-11-24 사용자: 낀 장비 창은 좁게 */
@@ -7663,7 +7669,7 @@ function cleaveAround(m, dmg, D) {
 const dj = n => Math.max(1, Math.round(n * (.97 + Math.random() * .06)));
 function hitStop(s, force) { if (!HT) return; const t = performance.now(); if (!force && t < (HT.fzAt || 0)) return; HT.freeze = Math.max(HT.freeze || 0, s); HT.fzAt = t + 400; }
 function applyHit(m, h, D, src) {
-  if (m.dead) return;
+  if (m.dead || D.noWpn) return;   // 2026-11-25 무기가 없으면 공격 안 들어감
   const big = !!h.kind, cy = m.y - 18 * m.d.s, c = h.kind === 'sk' ? '#ffcf8a' : h.kind === 'sp' ? '#e2c6ff' : h.kind === 'crit' ? '#ffd166' : FXC[src];
   m.hp -= h.dmg; m.aggro = true; m.hitT = big ? .14 : .1; m.sq = 1;
   if (HT.gd && m.hp < 0) gdCarry(m, -m.hp, D);   // 2026-11-22 황금 던전: 남는 피해는 옆 몬스터로
@@ -10540,12 +10546,14 @@ const invList = () => me.life?.inv || [];
 // 2026-11-24 사용자: 분해 경고는 지금 뽑기 레벨에서 나올 수 있는 가장 높은 단계의 전설 · 신화만
 const topSt = slot => { const box = WEAPON_SLOTS.includes(slot) ? 'w' : 'a', row = GACHA_ODDS[gachaInfo(me.gacha?.[box] || 0).lv - 1] || []; let s = 1; row.forEach((p, i) => { if (p > 0) s = i + 1; }); return s; };
 const warnDis = it => ['legend', 'myth'].includes(it.g) && it.st >= topSt(it.slot);
+// 2026-11-25 사용자: 가방 카드를 넓게 + 아래에 옵션 (주 수치는 그 칸 강화를 넣은 값 = 끼면 이 값)
+const invMain = it => { const x = itemStats(it, me.enh?.[it.slot] || 0); return x.atk != null ? `${it.slot === 'staff' ? '🔮 마력' : '⚔️ 공격력'} ${fmtN(x.atk)}` : `🛡️ 방어 ${fmtN(x.def)} · ❤️ ${fmtN(x.hp)}`; };
 function invSheet(back, keep) {
   reopen = () => invSheet(back, true);
   const L = [...invList()].sort((a, b) => b.st - a.st || Object.keys(GRADES).indexOf(b.g) - Object.keys(GRADES).indexOf(a.g));
   openModal(bsWrap({ id: 'inv', icon: '🎒', name: '장비 가방' }, {
     tag: `${back ? '<button class="dg-back" data-x="back">← 돌아가기</button> ' : ''}${invList().length} / ${INV_MAX}칸 · 장비를 누르면 착용 · 분해`,
-    body: L.length ? `<div class="inv-grid">${L.map(it => `<button type="button" class="inv-c" data-x="it:${it.id}" style="--gc:${GRADES[it.g].c}" title="${it.st}단계 ${GRADES[it.g].n} ${esc(itemName(it))}"><span class="inv-ed" data-x="nm:${it.id}" title="이름 바꾸기">✏️</span><span class="inv-ed inv-lk${it.lk ? ' on' : ''}" data-x="lk:${it.id}" title="${it.lk ? '잠금 풀기' : '잠그기'}">${it.lk ? '🔒' : '🔓'}</span>${gIcon(it)}<small style="color:${GRADES[it.g].c}">${GRADES[it.g].n}</small><span>${esc(itemName(it))}</span></button>`).join('')}</div>` : '<p class="muted" style="text-align:center;padding:20px 0">가방이 비어 있어요. 뽑기 결과에서 「가방에 보관」으로 넣을 수 있어요</p>',
+    body: L.length ? `<div class="inv-grid">${L.map(it => `<button type="button" class="inv-c" data-x="it:${it.id}" style="--gc:${GRADES[it.g].c}" title="${it.st}단계 ${GRADES[it.g].n} ${esc(itemName(it))}"><span class="inv-ed" data-x="nm:${it.id}" title="이름 바꾸기">✏️</span><span class="inv-ed inv-lk${it.lk ? ' on' : ''}" data-x="lk:${it.id}" title="${it.lk ? '잠금 풀기' : '잠그기'}">${it.lk ? '🔒' : '🔓'}</span><span class="ic-top">${gIcon(it)}<span class="ic-tx"><b><span style="color:${GRADES[it.g].c}">${GRADES[it.g].n}</span> ${esc(itemName(it))}</b><em>${invMain(it)}</em></span></span>${it.o?.length ? `<span class="ic-op">${it.o.map(o => `<i>${optText(o)}</i>`).join('')}</span>` : '<span class="ic-op none">옵션 없음</span>'}</button>`).join('')}</div>` : '<p class="muted" style="text-align:center;padding:20px 0">가방이 비어 있어요. 뽑기 결과에서 「가방에 보관」으로 넣을 수 있어요</p>',
   }), el => wire(el, x => { if (x === 'back') return back(); if (x.startsWith('lk:')) return itemLock(x.slice(3), () => invSheet(back, true)); if (x.startsWith('nm:')) return itemNameSheet(x.slice(3), () => invSheet(back, true)); if (x.startsWith('it:')) invDetail(x.slice(3), back); }), keep);
 }
 // 2026-11-24 사용자: 장비 이름 바꾸기 (가방 카드 오른쪽 위 ✏️). 빈 칸으로 저장하면 원래 이름

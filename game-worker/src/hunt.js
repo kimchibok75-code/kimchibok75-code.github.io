@@ -123,7 +123,7 @@ export function settle(c, at, onGap = HUNT.onlineGap, pu, hk) {   // onGap: 100%
   const st = { hp: Math.min(c.hp, D.maxHp), pots: c.pots, potAt: c.potAt, used: 0, cd: h.cd || {}, sh: 0, bt: 0, fy: h.fy?.[0] || 0, fn: h.fy?.[1] || 0, fm: h.fy?.[2] || 0, fr: h.fy?.[3] || .5, mapCnt: INCENSE.base + incLv(c) };   // fy: 요정 남은 초 (정산 사이에도 이어짐) · mapCnt: 사냥터 몬스터 수 (화면과 같음, 전직 광역 공격용)
   let steps = 0, onG = 0, onE = 0, onT = 0;   // 화면을 켜 둔 몫(offLeft가 다 쓰인 뒤)의 골드·경험치·시간 → life.hgr
   if (scr) {   // 화면에서 쓰러뜨린 몬스터 (이 사냥터 몬스터만 · 고장 막기로 요청 한 번에 종류마다 2,000마리까지)
-    const K = rep?.k && typeof rep.k === 'object' ? rep.k : {};
+    const K = rep?.k && typeof rep.k === 'object' && D.hit > 0 ? rep.k : {};   // 2026-11-25 무기가 없으면 처치 보상 없음
     // 2026-11-25 보안: 처치 수 상한 = 그 시간 동안 사냥터에 나올 수 있는 몬스터 수 (화면은 몬스터가 쓰러지고 3초 뒤에 새로 나옴 → 한 자리에서 3초에 1마리가 최대)
     //   자리 수 = 향로까지 더한 사냥터 몬스터 수. 넉넉하게 2.5초에 1마리 + 처음 자리 수 + 여유 10 (네트워크 지연 · 재시도 · 광역 · 필살 모두 이 안). 능력치와 상관없이 정상 플레이는 절대 못 넘음
     const slots = INCENSE.base + incLv(c), el = Math.max(0, (at - repFrom) / 1000) + Math.max(0, +rep?.ex || 0), allow = Math.ceil(slots * (el + 6) / 2.5) + slots + 10;
@@ -137,7 +137,8 @@ export function settle(c, at, onGap = HUNT.onlineGap, pu, hk) {   // onGap: 100%
     h.t += online + Math.max(0, Math.min(online * 4 + 5, +rep?.ex || 0)); onT += online;   // ex = 개발자 3배속으로 더 흐른 게임 시간 (테스트 서버만, index.js가 거름) → 보스 시계도 3배
   }
   // 2026-11-21 보스 시간이 됐으면 남은 시간이 없어도 바로 보스전 (화면이 보스 시간에 맞춰 정산을 부름. 쓴 시간은 debt로 넘어감)
-  while ((sec > 0 || (h.t >= h.boss && !out.died)) && steps++ < MAX_STEPS) {
+  if (D.hit <= 0) sec = 0;   // 2026-11-25 무기가 없으면 공격 못 함 → 아무것도 못 잡음 (보스도)
+  while (D.hit > 0 && (sec > 0 || (h.t >= h.boss && !out.died)) && steps++ < MAX_STEPS) {
     const lv0 = c.lv, isBoss = h.t >= h.boss;
     if (isBoss) {
       h.boss += HUNT.bossEvery;
