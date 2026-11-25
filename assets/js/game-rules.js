@@ -1822,6 +1822,7 @@ export function houseSettle(h, now) {
 // 2026-11-23 💰 잭팟 레이드: 분수 잭팟이 터지면 2분 모집 → 1분 동안 모두가 당첨자를 때려 코인을 주움 (수동 전투 · 기본 공격만 · 모두 같은 공격 속도)
 // 걸린 돈 = 당첨금 × share (나머지는 당첨자가 바로 받음). 남은 코인·줍지 못한 코인은 당첨자에게 돌아감. 당첨자는 느리게 도망 (접속 중이면 직접, 아니면 서버가 움직임)
 // tick = 서버가 위치를 알리는 간격(초) · send = 화면이 내 위치를 보내는 간격 · per = 한 대에 나오는 돈 = 걸린 돈 ÷ max(minHits, 참가자 × hitsPer)
+export const JACK_ON = false;   // 2026-11-25 사용자: 잭팟 레이드 잠시 끔 (끄면 분수 잭팟 당첨금은 모두 당첨자에게 · 관리자 강제 열기도 막힘). 다시 켜려면 true
 export const JACK = { recruit: 60e3, fight: 30e3, outro: 6e3, share: .1, cap: 150, W: 40, H: 28, aspd: .22, range: 64, far: 150, minN: 4, spd: 165, winSpd: 180, coinN: 5, coinR: 26, land: .55, minHits: 80, hitsPer: 50, mag: 140, magSp: 520, tick: .1, send: .1 };   // 2026-11-24 사용자: 모집 2분 → 1분 · 싸움 1분 → 30초 · 한 대에 코인 더 많이 (minHits 200 → 80, hitsPer 120 → 50, coinN 3 → 5) · 자석(mag칸 px 안의 가장 가까운 사람에게 magSp px/초로 끌려감)
 export const jackPer = (pool, n) => Math.max(1, Math.floor(pool / Math.max(JACK.minHits, n * JACK.hitsPer)));
 // ───────── 🦘 점프맵 (2026-11-24 사용자: 빙고처럼 관리자가 열면 모집 → 다 같이 2D 옆모습 맵을 위로 올라가는 경주. 좌우 이동 + 점프만) ─────────

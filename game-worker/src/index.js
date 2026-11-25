@@ -20,7 +20,7 @@ import { Jack } from './jack.js';
 export { Jack };
 import { CLAUDE_OPEN, claudeOn, claudeSet } from './claude-npc.js';   // 2026-11-25
 import { raidDerive, raidExpPure, raidGold, raidRankMul, RAID as RAID_R, setJobSale, jobSaleOn, WOLF_PET, SKIN_PRESET, JOB_OPEN, JOBS, JOB_REQ, JOB_SK, jobCost, jobPickCost, jobHad, jobOf, jobKills, jobSkHas, jobSkReq, jobFix, kwNeedAsk, kwSplit, CLASSES as KW_CLS, gdgDerive } from '../../assets/js/game-rules.js';   // 2026-11-23 전직 · 황금 던전 버프 빼기
-import { SHARD_BACK, shardBackOf, shardOf, SHARD_SHOP, ITEM_NM_MAX, enhSum, RSCROLL, INV_MAX, rerollOpts, JACK, GDG_LOCK, bingoCoins, HALL_FUND, wishCost, WISH_PICK, WISH_BLESS, WISH_BUFF_MIN, wishBuff, HUNT_TIX, GOLD_DG, gdgCap, gdgSweep, gdgTix } from '../../assets/js/game-rules.js';
+import { SHARD_BACK, shardBackOf, shardOf, SHARD_SHOP, ITEM_NM_MAX, enhSum, RSCROLL, INV_MAX, rerollOpts, JACK, JACK_ON, GDG_LOCK, bingoCoins, HALL_FUND, wishCost, WISH_PICK, WISH_BLESS, WISH_BUFF_MIN, wishBuff, HUNT_TIX, GOLD_DG, gdgCap, gdgSweep, gdgTix } from '../../assets/js/game-rules.js';
 import { maintGet, maintSet, MAINT_MSG } from './maint.js';
 import { track, bumpReject, scan, snapAll, restore, groups, hash as gHash, devOf } from './guard.js';
 export { Raid };
@@ -1248,7 +1248,7 @@ const GAME = {
     if (o.k === 'tix') { const g = gdgTicket(c, at, false); r.n = Math.max(0, Math.min(o.n, HUNT_TIX.max - g.n)); g.n += r.n; }   // 황금 던전 티켓 (사냥 티켓과 같은 99장까지)
     const wb = wishBuff(o.k, c.lv);
     if (wb) { L.buff = { k: o.k, until: at + WISH_BUFF_MIN * 60e3, fx: wb.fx, d: wb.d }; r.buff = o.k; r.min = WISH_BUFF_MIN; r.d = wb.d; }   // 버프는 한 칸 (새로 받으면 바뀜)
-    if (o.k === 'jackpot') { b._jp ??= await jackpot(env, user); r.gold = b._jp; b._jk ??= await jackOpen(env, user, c, Math.floor(r.gold * JACK.share)); r.jk = b._jk; c.gold += r.gold - (b._jk?.pool || 0); c._noEarn = 1; cntAdd(c, 'jackpot'); }   // 2026-11-23 잭팟 레이드에 당첨금 일부를 검
+    if (o.k === 'jackpot') { b._jp ??= await jackpot(env, user); r.gold = b._jp; b._jk ??= JACK_ON ? await jackOpen(env, user, c, Math.floor(r.gold * JACK.share)) : null; r.jk = b._jk; c.gold += r.gold - (b._jk?.pool || 0); c._noEarn = 1; cntAdd(c, 'jackpot'); }   // 2026-11-23 잭팟 레이드에 당첨금 일부를 검
     return { wish: r, log: ['wish', o.k], chron: o.k === 'jackpot' ? ['wish', `소원 분수에서 💰 잭팟! 🪙 ${r.gold.toLocaleString()}골드를 받았어요`] : null,
       after: () => env.DB.prepare('UPDATE fountain SET pool = pool + ?, cnt = cnt + 1 WHERE id = 1').bind(cost).run().then(() => { FOUNT.at = 0; }).catch(() => {}) };   // 던진 골드는 분수에 모임
   },
@@ -1842,7 +1842,8 @@ async function admin(p, m, req, env, user, url) {
     if (body.all) await DB.prepare('DELETE FROM errlog').run(); else await DB.prepare('DELETE FROM errlog WHERE sig = ?').bind(cut(body.sig, 400)).run();
     return json({ ok: true });
   }
-  if (m === 'POST' && p === '/api/admin/jack') {   // 2026-11-23 관리자: 잭팟 레이드 강제 열기 (2026-11-24부터 당첨자 = 가장 최근 분수 잭팟 당첨자). 걸 돈은 내 골드에서 — 모자라면 마이너스(빚) (사용자 결정)
+  if (m === 'POST' && p === '/api/admin/jack') {
+    if (!JACK_ON) fail(400, '잭팟 레이드는 지금 꺼 둔 상태예요');   // 2026-11-25   // 2026-11-23 관리자: 잭팟 레이드 강제 열기 (2026-11-24부터 당첨자 = 가장 최근 분수 잭팟 당첨자). 걸 돈은 내 골드에서 — 모자라면 마이너스(빚) (사용자 결정)
     const F = await fountain(env), pool = Math.max(1000, Math.floor(Number(body.pool) || Math.round(Math.max(F.prize, WISH.cost * WISH.jpMul) * JACK.share)));
     return play(env, user, async (c, at) => {
       /* 2026-11-24 사용자: 당첨자 = 나가 아니라 가장 최근 분수 잭팟 당첨자 (걸 돈은 예전처럼 관리자 골드에서) */
