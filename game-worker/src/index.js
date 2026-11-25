@@ -1929,7 +1929,7 @@ async function admin(p, m, req, env, user, url) {
     const nick = q('nick').toLowerCase(), text = q('q');
     const u = nick ? await DB.prepare('SELECT id FROM users WHERE nick_key = ?').bind(nick).first() : null;
     if (nick && !u) return json({ lines: [] });
-    const rows = (await DB.prepare(`SELECT nick, ch, text, at FROM chat_log WHERE (? = 0 OR user_id = ?) AND (? = '' OR text LIKE ?) ORDER BY at DESC LIMIT 200`)
+    const rows = (await DB.prepare(`SELECT user_id, nick, ch, text, at FROM chat_log WHERE (? = 0 OR user_id = ?) AND (? = '' OR text LIKE ?) ORDER BY at DESC LIMIT 200`)
       .bind(u ? 1 : 0, u?.id || 0, text, `%${text}%`).all()).results;
     return json({ lines: rows });
   }

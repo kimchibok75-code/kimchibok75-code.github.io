@@ -1100,6 +1100,15 @@ body.hunting .side { display: none; }
 .adm-mini li { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: calc(13px * var(--fs)); } .adm-mini small { color: var(--ink-soft); }
 .adm-ck { display: flex; gap: 8px; align-items: center; margin: 4px 0; cursor: pointer; } .adm-ck input { width: 20px; height: 20px; }
 .admlog.tall { max-height: 360px; }
+/* 2026-11-25 관리자 채팅 탭: 최근 대화 200개 채팅처럼 */
+.admchat { list-style: none; padding: 8px; margin: 6px 0; max-height: 52vh; overflow: auto; display: flex; flex-direction: column; gap: 4px; background: #f4f1ff; border-radius: 10px; font-size: calc(13px * var(--fs)); }
+.admchat .acd { align-self: center; font-size: .82em; color: var(--ink-soft); background: rgba(0,0,0,.07); padding: 2px 10px; border-radius: 99px; margin: 6px 0 2px; }
+.admchat .acm { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; padding: 4px 8px; background: #fff; border: 1px solid var(--line); border-radius: 8px; line-height: 1.4; }
+.admchat .act { font-size: .8em; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.admchat .acc { font-size: .75em; padding: 0 5px; border-radius: 4px; background: rgba(0,0,0,.08); }
+.admchat .acn { font-weight: 700; border: 0; background: none; padding: 0; color: #4a3aa8; cursor: pointer; font: inherit; font-weight: 800; }
+.admchat .acn.ai { color: #2a9d5c; cursor: default; }
+.admchat .acx { flex: 1 1 60%; overflow-wrap: anywhere; }
 /* ───── 빙고 (2026-11-21, OX 퀴즈 대신) ───── */
 .bg-ic { display: inline-grid; place-items: center; width: 1.5em; height: 1.5em; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffe48a, #f0a81c); color: #7a3d00; font-weight: 900; font-size: .85em; border: 2px solid #8a5200; }
 .chip.bgc { background: linear-gradient(90deg, #e08a12, #d4462f); }
@@ -13887,7 +13896,9 @@ async function admLoad(tab) {   // 탭마다 필요한 것을 서버에서 읽�
   if (tab === 'flags') ADM.flags = await api('/api/admin/flags');
   if (tab === 'reports') ADM.reports = (await api(`/api/admin/reports${ADM.done ? '?done=1' : ''}`)).reports;
   if (tab === 'errs') ADM.errs = (await api('/api/admin/errors')).list;   // 2026-11-21 오류 기록
+  if (tab === 'chat') await admChatLoad();   // 2026-11-25 열면 바로 최근 대화 200개
 }
+async function admChatLoad() { const q = ADM.q; ADM.chat = (await api(`/api/admin/chat?nick=${encodeURIComponent(q.nick)}&q=${encodeURIComponent(q.text)}`)).lines.reverse(); }   // 오래된 것 → 최근 (채팅처럼 맨 아래가 최근)
 async function admFind(q) {   // q: 닉네임 또는 {id}
   ADM.user = await api(q.id ? `/api/admin/user?id=${q.id}` : `/api/admin/user?nick=${encodeURIComponent(q)}`); ADM.q.who = ADM.user.user.nick; return openAdmin('user', true);
 }
@@ -13902,6 +13913,7 @@ async function openAdmin(tab = ADM.tab, keep) {
   const V = ADM_VIEW[tab](), isTest = me.name === TEST_NICK;
   const sw = `<div class="adm-sw"><span>지금 계정: <b>${esc(me.name)}</b>${isTest ? ' (테스트)' : ' · 랭킹에 나와요'}</span><button class="mini main" data-x="switch">${isTest ? `↩️ ${esc(store.get('cbt-token-main') ? '김치복' : '김치복 (다시 로그인)')}으로 돌아가기` : '🧪 테스트 계정으로 전환'}</button></div>`;
   bsOpen(ADM_B, { tag, tabs, tab, body: sw + V.body, foot: V.foot }, async (x, btn) => { try { if (x === 'switch') return await admSwitch(); await V.on(x, btn, sheet); } catch (err) { toast(err.message); } }, true);
+  if (tab === 'chat') { const l = document.querySelector('#modal .admchat'); if (l) l.scrollTop = l.scrollHeight; }   // 맨 아래(가장 최근)부터 보이게
 }
 // 2026-11-20 김치복 ↔ 테스트 계정 바로 전환 (김치복 로그인은 cbt-token-main에 기억해 두고 돌아올 때 씀)
 const TEST_NICK = '테스트';
@@ -14014,12 +14026,24 @@ const ADM_VIEW = {
       },
     };
   },
-  chat() {
-    const q = ADM.q;
+  chat() {   // 2026-11-25 사용자: 최근 대화 200개를 채팅처럼 (위 = 오래된 것, 맨 아래 = 가장 최근)
+    const q = ADM.q, L = ADM.chat || [], filt = q.nick || q.text;
+    let day = '';
+    const row = l => {
+      const d = new Date(l.at), dk = d.toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'short' });
+      const sep = dk !== day ? `<li class="acd">${(day = dk)}</li>` : '';
+      const who = l.user_id ? `<button class="acn" data-x="who:${l.user_id}">${esc(l.nick)}</button>` : `<b class="acn ai">${esc(l.nick)}</b>`;
+      return `${sep}<li class="acm"><span class="act">${d.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}</span>${l.ch ? `<span class="acc">${l.ch}채널</span>` : ''}${who}<span class="acx">${esc(l.text)}</span></li>`;
+    };
     return {
-      body: `<div class="admform"><input id="aNick" placeholder="닉네임 (비우면 모두)" value="${esc(q.nick)}"><input id="aText" placeholder="찾을 말 (비우면 모두)" value="${esc(q.text)}"><button class="mini main" data-x="find">찾기</button></div>
-        <ul class="admlog tall">${ADM.chat ? ADM.chat.map(l => `<li><small class="muted">${fmtT(l.at)}</small> <b>${esc(l.nick)}</b> ${esc(l.text)}</li>`).join('') || '<li class="muted">없어요</li>' : '<li class="muted">최근 30일 채팅에서 찾아요 (최대 200줄)</li>'}</ul>`,
-      async on(x, btn, el) { q.nick = el.querySelector('#aNick').value.trim(); q.text = el.querySelector('#aText').value.trim(); ADM.chat = (await api(`/api/admin/chat?nick=${encodeURIComponent(q.nick)}&q=${encodeURIComponent(q.text)}`)).lines; openAdmin('chat', true); },
+      body: `<div class="admform"><input id="aNick" placeholder="닉네임 (비우면 모두)" value="${esc(q.nick)}"><input id="aText" placeholder="찾을 말 (비우면 모두)" value="${esc(q.text)}"><button class="mini main" data-x="find">찾기</button>${filt ? '<button class="mini" data-x="all">전체 보기</button>' : ''}</div>
+        <div class="adm-info">${filt ? '찾은 결과' : '최근 대화'} ${L.length}개 (최대 200개 · 30일 안) · 닉네임을 누르면 그 사람 정보 <button class="mini" data-x="reload">🔄 새로 고침</button></div>
+        <ul class="admchat">${L.map(row).join('') || '<li class="muted">없어요</li>'}</ul>`,
+      async on(x, btn, el) {
+        if (x.startsWith('who:')) return admFind({ id: +x.slice(4) });
+        if (x === 'all') { q.nick = q.text = ''; } else if (x === 'find') { q.nick = el.querySelector('#aNick').value.trim(); q.text = el.querySelector('#aText').value.trim(); }
+        await admChatLoad(); openAdmin('chat', true);
+      },
     };
   },
   ops() {
