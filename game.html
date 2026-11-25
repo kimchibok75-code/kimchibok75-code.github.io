@@ -848,15 +848,19 @@ body.hunting .side { display: none; }
 .stat .val em { font-style: normal; font-family: var(--font-body); font-size: calc(12px * var(--fs)); color: var(--leaf); font-weight: 700; }
 .plus { width: 36px; height: 36px; border: 2px solid var(--ink); border-radius: 10px; background: var(--leaf); color: #fff; font-size: calc(20px * var(--fs)); font-weight: 700; line-height: 1; padding: 0; }
 .plus:disabled { background: var(--paper-2); color: var(--line); border-color: var(--line); cursor: default; }
-.derived { display: grid; grid-template-columns: 1fr; gap: 0 12px; font-size: calc(13px * var(--fs)); margin: 0; }
-.derived div { display: flex; justify-content: space-between; border-bottom: 1px dashed var(--line); padding: 4px 0; }
-.derived dt { color: var(--ink-soft); } .derived dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
-.derived dd em { font-style: normal; margin-left: 8px; font-weight: 800; font-size: .92em; } .derived em.g { color: #2f9a4a; } .derived em.p { color: #8b3fd9; }   /* 2026-11-25 스킬로 오른 몫 */ .derived em.r { color: #c0392b; }
-.derived .dvlock { margin-left: 4px; padding: 0 5px; border-radius: 6px; background: #fde68a; color: #7a4b00; font-size: .78em; font-weight: 800; white-space: nowrap; }   /* 2026-11-25 최종 상한에 닿음 */
-.derived .dv-sum { font-weight: 600; color: var(--muted, #6b7280); font-size: .92em; white-space: nowrap; }
-.derived .dv-buff { margin: 6px 0 0; padding: 5px 8px; border-radius: 8px; background: #fff4d6; border: 1.5px solid #f0b43a; color: #8a4b00; font-weight: 700; font-size: calc(11.5px * var(--fs)); }
-.derived .dv-note { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 6px 0 0; font-size: calc(11.5px * var(--fs)); color: var(--ink-soft); } .derived .dv-note em { margin: 0; }
-.derived .dv-more { flex: none; min-height: 32px; padding: 4px 12px; font-size: calc(12.5px * var(--fs)); }
+/* 2026-11-25 능력치 UI 최적화 (사용자 지시서): 이름 왼쪽 · 값 오른쪽, 그룹, 행 높이 일정, 줄바꿈 없음 */
+.derived { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; font-size: calc(13px * var(--fs)); }
+.derived .dvh { display: flex; align-items: center; gap: 6px; margin: 2px 0 2px; font-weight: 800; font-size: calc(13px * var(--fs)); }
+.derived .dvh .dv-more { margin-left: auto; min-height: 0; padding: 3px 10px; border: 1.5px solid var(--line); border-radius: 999px; background: none; font: inherit; font-size: calc(11.5px * var(--fs)); font-weight: 700; cursor: pointer; color: var(--ink-soft); }
+.derived .dvg { margin: 6px 0 1px; font-size: calc(11px * var(--fs)); font-weight: 800; color: var(--muted, #8a93a3); letter-spacing: .02em; }
+.derived .dvr { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: calc(26px * var(--fs)); padding: 0 4px; border-radius: 6px; cursor: help; white-space: nowrap; }
+.derived .dvr:hover, .derived .dvr.on { background: rgba(0, 0, 0, .06); }
+.derived dt { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--ink-soft); }
+.derived dd { margin: 0; flex: none; display: flex; align-items: center; gap: 4px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.derived .dvr.skb dd { color: #8b3fd9; }
+.derived .dvmax { padding: 0 4px; border-radius: 4px; background: #fde68a; color: #7a4b00; font-size: calc(9.5px * var(--fs)); font-weight: 900; line-height: 1.5; }
+.derived .dv-buff { margin: 6px 0 0; padding: 4px 8px; border-radius: 8px; background: #f4ecff; color: #6a2fb0; font-weight: 700; font-size: calc(11.5px * var(--fs)); }
+.rstat { display: block; margin: 8px 0 0 auto; min-height: 0; padding: 5px 12px; font-size: calc(12px * var(--fs)); }
 .dvt-wrap { overflow-x: auto; margin: 8px 0; border: 1px solid var(--line); border-radius: 10px; }
 .dvt { border-collapse: collapse; width: 100%; font-size: calc(12.5px * var(--fs)); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .dvt th, .dvt td { padding: 6px 8px; border-bottom: 1px dashed var(--line); text-align: right; } .dvt thead th { background: var(--card, #fff); font-size: .9em; color: var(--ink-soft); }
@@ -1761,8 +1765,8 @@ a.iconbtn { color: inherit; text-decoration: none; }
         <div class="points"><span>남은 포인트</span><span id="ptsLeft">0</span></div>
         <div class="pane" id="statRows"></div>
         <dl class="derived" id="derived"></dl>
-        <button class="btn" id="resetStats" type="button" style="width:100%;margin-top:8px">🔄 능력치 초기화</button>
-        <p class="muted">레벨이 오르면 포인트 4개를 받아요. 프리셋 5개마다 따로 찍을 수 있고, 위에서 누르면 바로 바뀌어요 (✏️로 이름 바꾸기). 잘못 찍었으면 초기화(지금 프리셋만, 레벨 × 100 골드).</p>
+        <button class="btn rstat" id="resetStats" type="button">🔄 능력치 초기화</button>
+        
       </div>
       <div class="pane" data-pane="equip" hidden>
         <button type="button" class="btn invbtn" id="invBtn">🎒 장비 가방</button>
@@ -10913,7 +10917,7 @@ function trySend(raw) {
 if (!CLONE) sndUnlock();   // 분신 시험 화면은 소리 없음
 // i 아이콘 설명: 창 밖(body)에 띄워서 창 테두리에 잘리지 않게. 누르면 열고, 다른 곳을 누르면 닫힘
 function itipShow(t, on) {
-  document.querySelector('.itip-pop')?.remove(); document.querySelectorAll('.itip.on').forEach(x => x !== t && x.classList.remove('on'));
+  document.querySelector('.itip-pop')?.remove(); document.querySelectorAll('.itip.on, .dvr.on').forEach(x => x !== t && x.classList.remove('on'));
   if (!t || !on) { t?.classList.remove('on'); return; }
   t.classList.add('on'); const d = document.createElement('div'); d.className = 'itip-pop'; d.textContent = t.dataset.tip; document.body.append(d);
   const r = t.getBoundingClientRect(), w = d.offsetWidth, h = d.offsetHeight;
@@ -10941,12 +10945,12 @@ function buffPopShow(sec, bless) {
   bl.style.cursor = 'pointer';
   document.addEventListener('click', e => { if (e.target.closest?.('#buffChip')) { if (!fine) buffPopShow(5); } else if (e.target.closest?.('#blessChip')) { if (!fine) buffPopShow(5, true); } else if (BFP.el) buffPopHide(); }, true);
 }
-document.addEventListener('click', e => { const t = e.target.closest?.('.itip'); if (t) { e.stopPropagation(); t.dataset.hv = ''; itipShow(t, !t.classList.contains('on') || !t.dataset.click); t.dataset.click = t.classList.contains('on') ? '1' : ''; } else itipShow(null); }, true);
+document.addEventListener('click', e => { const t = e.target.closest?.('.itip, .dvr'); if (t) { e.stopPropagation(); t.dataset.hv = ''; itipShow(t, !t.classList.contains('on') || !t.dataset.click); t.dataset.click = t.classList.contains('on') ? '1' : ''; } else itipShow(null); }, true);
 setInterval(() => { if (document.querySelector('.itip-pop') && !document.querySelector('.itip.on')) document.querySelector('.itip-pop').remove(); }, 500);   // 창이 다시 그려져 i가 사라지면 설명도 닫음
 // 2026-11-23 사용자: PC는 i에 마우스를 올려도 설명이 보임 (내리면 닫힘, 누른 것은 그대로)
 if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
-  document.addEventListener('mouseover', e => { const t = e.target.closest?.('.itip'); if (t && !t.classList.contains('on')) { t.dataset.hv = '1'; t.dataset.click = ''; itipShow(t, true); } });
-  document.addEventListener('mouseout', e => { const t = e.target.closest?.('.itip'); if (t && t.dataset.hv && !t.contains(e.relatedTarget)) { t.dataset.hv = ''; itipShow(t, false); } });
+  document.addEventListener('mouseover', e => { const t = e.target.closest?.('.itip, .dvr'); if (t && !t.classList.contains('on')) { t.dataset.hv = '1'; t.dataset.click = ''; itipShow(t, true); } });
+  document.addEventListener('mouseout', e => { const t = e.target.closest?.('.itip, .dvr'); if (t && t.dataset.hv && !t.contains(e.relatedTarget)) { t.dataset.hv = ''; itipShow(t, false); } });
 }
 document.addEventListener('click', e => { const b = e.target.closest('button, .gcard, [data-x], [data-a]'); if (b && !b.disabled && !b.closest('[data-close], .close')) sfx('click'); }, true);
 // 서버 버튼(act)이 성공했을 때 소리
@@ -11250,13 +11254,14 @@ const DV_CAP = (k, D) => { const c = D.cls || 'sword', [, spC] = MAIN.sp[c], [, 
   return ({ atk: [NO, NO], mag: [NO, NO], def: [NO, NO], mdef: [NO, NO], maxHp: [NO, NO],
     aspdP: [(q => `${q('sword')}% (궁수는 ${q('bow')}%, 마법사는 ${q('staff')}%)`)(x => Math.round(WTYPES.sword.gap / WTYPES[x].gap * MAIN.aspdCap[x] * 100)), NO], spd: [NO, NO],
     crit: ['70%', Z, D.crit > CRIT_MAX + .001 ? 100 : CRIT_MAX], critM: [NO, NO],
-    eva: ['45%', Z, 45], sp: [`검사·궁수 ${MAIN.sp.sword[1]}% / 마법사 ${MAIN.sp.staff[1]}% (마법 보호막 사용 시 ${MSHIELD.cap}%까지)`, Z, D.sp > spC + .001 ? MSHIELD.cap : spC], spMul: [`검사·궁수 ${Math.round((MAIN.spm.sword[1] - 1) * 100)}% / 마법사 ${Math.round((MAIN.spm.staff[1] - 1) * 100)}%`, Z, smC],
+    eva: ['45%', Z, 45], sp: [`검사·궁수 ${MAIN.sp.sword[1]}% / 마법사 ${MAIN.sp.staff[1]}%`, `없음 (마법 보호막 사용 시 +${MSHIELD.add}%)`], spMul: [`검사·궁수 ${Math.round((MAIN.spm.sword[1] - 1) * 100)}% / 마법사 ${Math.round((MAIN.spm.staff[1] - 1) * 100)}%`, Z, smC],
     goldB: [NO, NO], expB: [NO, NO], enhB: ['15%', Z, 15], lucky: [LUCKY.max + '%', NO] })[k]; };
 const dvCapTxt = (k, D) => { const x = DV_CAP(k, D); return x ? '\n능력치 상한: ' + x[0] + ' / 외부 상한: ' + x[1] + (k === 'crit' ? '\n궁수 매의 눈 사용 시 치명타 확률 최종 상한 100% 도달 가능' : '') : ''; };
-const dvLock = (k, D) => { const x = DV_CAP(k, D); return x?.[2] != null && D[k] >= x[2] - .001 ? '<span class="dvlock">🔒최대</span>' : ''; };
-const DV_ROWS = D => [[D.magic ? '공격력' : '공격력 ⚔️', 'atk'], [D.magic ? '마력 ⚔️' : '마력', 'mag'], ['물리 방어', 'def'], ['마법 방어', 'mdef'], ['최대 체력', 'maxHp'], ['공격 속도', 'aspdP'], ['이동 속도', 'spd'], ['치명타 확률', 'crit'], ['치명타 피해', 'critM'], ...(D.critOv > 0 ? [[`↳ 100% 넘은 ${(D.critRaw - 100).toFixed(1)}%p → 치명타 피해`, 'critOv']] : []), ['회피', 'eva'], ['필살기 확률', 'sp'], ['필살기 피해', 'spMul'], ['골드 보너스', 'goldB'], ['경험치 보너스', 'expB'], ['강화 확률', 'enhB'], ['🍀 대박', 'lucky']];
-const DV_F = { atk: fmtN, mag: fmtN, def: fmtN, mdef: fmtN, maxHp: fmtN, gap: v => `${v.toFixed(2)}초`, aspdP: v => `${Math.round(v)}%`, spd: v => `${Math.round(v * 100)}%`, crit: v => `${v.toFixed(1)}%`, critM: v => `+${Math.round((v - 1) * 1000) / 10}%`, critOv: v => `+${v.toFixed(1)}%`, eva: v => `${v.toFixed(1)}%`, sp: v => `${v.toFixed(1)}%`, spMul: v => `+${Math.round((v - 1) * 100)}%`, goldB: v => `+${v.toFixed(1)}%`, expB: v => `+${v.toFixed(1)}%`, enhB: v => `+${v.toFixed(2)}%`, lucky: v => `${v.toFixed(2)}%` };
-const DV_D = { gap: d => `${d.toFixed(2)}초`, aspdP: d => `${Math.round(d)}%`, spd: d => `${Math.round(d * 100)}%`, critM: d => `${Math.round(d * 1000) / 10}%`, critOv: d => `${d.toFixed(1)}%`, spMul: d => `${Math.round(d * 100)}%`, crit: d => `${d.toFixed(1)}%`, eva: d => `${d.toFixed(1)}%`, sp: d => `${d.toFixed(1)}%`, goldB: d => `${d.toFixed(1)}%`, expB: d => `${d.toFixed(1)}%`, enhB: d => `${d.toFixed(2)}%` };
+const dvLock = (k, D) => { const x = DV_CAP(k, D); return x?.[2] != null && D[k] >= x[2] - .001 ? '<b class="dvmax">MAX</b>' : ''; };
+const DV_ROWS = D => [[D.magic ? '공격력' : '공격력 ⚔️', 'atk'], [D.magic ? '마력 ⚔️' : '마력', 'mag'], ['물리 방어', 'def'], ['마법 방어', 'mdef'], ['최대 체력', 'maxHp'], ['공격 속도', 'aspdP'], ['이동 속도', 'spd'], ['치명타 확률', 'crit'], ['치명타 피해', 'critM'], ...(D.critOv > 0 ? [['↳ 100% 넘은 몫 → 치명타 피해', 'critOv']] : []), ['회피', 'eva'], ['필살기 확률', 'sp'], ['필살기 피해', 'spMul'], ['골드 보너스', 'goldB'], ['경험치 보너스', 'expB'], ['강화 확률', 'enhB'], ['🍀 대박', 'lucky']];
+const tz = (v, d = 1) => (+(+v).toFixed(d)).toLocaleString('ko-KR', { maximumFractionDigits: d });   // 2026-11-25 능력치 UI: 끝 0 지우기 · 천 단위 쉼표
+const DV_F = { atk: fmtN, mag: fmtN, def: fmtN, mdef: fmtN, maxHp: fmtN, gap: v => `${tz(v, 2)}초`, aspdP: v => `${tz(v, 0)}%`, spd: v => `${tz(v * 100, 0)}%`, crit: v => `${tz(v)}%`, critM: v => `+${tz((v - 1) * 100)}%`, critOv: v => `+${tz(v)}%`, eva: v => `${tz(v)}%`, sp: v => `${tz(v)}%`, spMul: v => `+${tz((v - 1) * 100, 0)}%`, goldB: v => `+${tz(v)}%`, expB: v => `+${tz(v)}%`, enhB: v => `+${tz(v, 2)}%`, lucky: v => `${tz(v, 2)}%` };
+const DV_D = { gap: d => `${tz(d, 2)}초`, aspdP: d => `${tz(d, 0)}%`, spd: d => `${tz(d * 100, 0)}%`, critM: d => `${tz(d * 100)}%`, critOv: d => `${tz(d)}%`, spMul: d => `${tz(d * 100, 0)}%`, crit: d => `${tz(d)}%`, eva: d => `${tz(d)}%`, sp: d => `${tz(d)}%`, goldB: d => `${tz(d)}%`, expB: d => `${tz(d)}%`, enhB: d => `${tz(d, 2)}%`, lucky: d => `${tz(d, 2)}%` };
 const dvDiff = (k, d, sk) => { const eps = ['gap', 'critM', 'spMul', 'spd'].includes(k) ? .005 : k === 'aspdP' ? .5 : .05; if (!(Math.abs(d) > eps)) return '';
   return `<em class="${sk ? 'p' : (k === 'gap' ? d < 0 : d > 0) ? 'g' : 'r'}">${d > 0 ? '+' : '−'}${(DV_D[k] || fmtN)(Math.abs(d))}</em>`; };
 // 2026-11-22 스킬 버프(매의 눈 · 함성 등)가 켜져 있는 동안은 능력치 창에도 더해서 보여 줌 (사냥터·레이드)
@@ -11268,7 +11273,7 @@ function withSkBuff(D, b) {
   const raw = (D.critRaw ?? D.crit) + b.crit, ov = b.crit > 0 ? critOver(raw) : 0, k = 1 + b.atk / 100;   // 2026-11-23 매의 눈일 때만 상한 100% + 넘는 몫 → 치명타 피해
   return { ...D, atk: D.magic ? D.atk : Math.round(D.atk * k), mag: D.magic ? Math.round(D.mag * k) : D.mag, crit: Math.min(critCap(b.crit), raw), critRaw: raw, critOv: ov, critM: D.critM + ov / 100, sp: b.sp ? spNow(D, true) : D.sp };
 }
-const skBuffTxt = b => [b.atk && `공격력 +${Math.round(b.atk)}%`, b.crit && `치명타 확률 +${Math.round(b.crit)}%`, b.sp && `필살기 확률 +${MSHIELD.add}% (최대 ${MSHIELD.cap}%)`].filter(Boolean).join(' · ');
+const skBuffTxt = b => [b.atk && `공격력 +${Math.round(b.atk)}%`, b.crit && `치명타 확률 +${Math.round(b.crit)}%`, b.sp && `필살기 확률 +${MSHIELD.add}%`].filter(Boolean).join(' · ');
 let SKB_SIG = '';
 // 📊 세부 표: 능력치·레벨 → 장비 → 스킨 → 도감 → 칭호 → 버프·마을 → 초보자, 차례로 더하며 각자 오른 만큼 (다 더하면 지금 값)
 function openStatDetail() {
@@ -11289,9 +11294,16 @@ function renderStats() {
   $('#statRows').innerHTML = Object.entries(STATS).map(([k, s]) => `<div class="stat"><span class="stn${s.main === (me.cls || 'sword') ? ' main' : ''}"><b>${s.i} ${s.n}${s.main === (me.cls || 'sword') ? ' <small class="stmain">★ 주 능력치</small>' : ''}</b><button type="button" class="info" aria-label="${s.n}: 무엇이 오르는지 보기" aria-expanded="false">i</button><span class="tip" role="tooltip">${statTip(k, me.cls || 'sword')}</span></span><span class="val">${D[k]}${D.b[k] ? `<em> (+${D.b[k]})</em>` : ''}</span>${[1, 10, 100].map(n => `<button class="plus ${n === 1 ? 'p1' : 'p10'}" data-s="${k}" data-n="${n}" aria-label="${s.n} ${n} 올리기${n > 1 ? ' (포인트가 모자라면 남은 만큼)' : ''}"${n > 1 ? ` title="한 번에 ${n} (모자라면 남은 만큼)"` : ''} ${me.points ? '' : 'disabled'}>+${n}</button>`).join('')}</div>`).join('');
   // 2026-11-21 한 줄에 한 항목: 값 + 초록 +N (장비·스킨·도감·칭호·버프 등 효과로 오른 만큼 = 지금 값 − 능력치·레벨만의 값)
   const B0 = deriveOf(me, true);
-  $('#derived').innerHTML = DV_ROWS(D).map(([a, k]) => { const dd = dvDiff(k, D1[k] - (B0[k] || 0)) + (sb ? dvDiff(k, D[k] - D1[k], 1) : ''); return `<div><dt>${a}${DV_TIP[k] ? ' ' + itip(DV_TIP[k] + dvCapTxt(k, D)) : ''}</dt><dd>${DV_F[k](D[k])}${dvLock(k, D)}${dd ? `<span class="dv-sum"> (${DV_F[k](B0[k] || 0)}${dd})</span>` : ''}</dd></div>`; }).join('')   // 2026-11-22 사용자 요청: 총합 (원래 + 오른 만큼)
-    + (sb ? `<p class="dv-buff">${sb.n} ${Math.ceil(sb.left)}초 남음 · ${skBuffTxt(sb)} (<em class="p">보라색</em> 숫자)</p>` : '')
-    + '<p class="dv-note"><span><em class="g">+초록</em> = 장비 · 스킨 · 도감 · 칭호 · 버프 등으로 오른 만큼 · 큰 숫자는 다 더한 값 (원래 + 오른 만큼)</span><button type="button" class="btn dv-more" id="dvMore">📊 세부</button></p>';
+  // 2026-11-25 사용자 지시서: 이름 왼쪽 · 최종 값 오른쪽, 그룹별, 기본/추가는 줄을 누르거나 마우스를 올리면 (툴팁), MAX는 작게
+  const pm = (k, d) => (d > 0 ? '+' : '−') + (DV_D[k] || fmtN)(Math.abs(d));
+  const row = ([a, k]) => { const base = B0[k] || 0, ex = D1[k] - base, skx = sb ? D[k] - D1[k] : 0, eps = ['gap', 'critM', 'spMul', 'spd'].includes(k) ? .005 : k === 'aspdP' ? .5 : .05;
+    const tip = (DV_TIP[k] || a) + `\n기본 ${DV_F[k](base)}${Math.abs(ex) > eps ? ` · 장비 등 ${pm(k, ex)}` : ''}${Math.abs(skx) > eps ? ` · 스킬 ${pm(k, skx)}` : ''}` + dvCapTxt(k, D);
+    return `<div class="dvr${Math.abs(skx) > eps ? ' skb' : ''}" data-tip="${esc(tip)}"><dt>${a.replace(/ ⚔️$/, '')}</dt><dd>${DV_F[k](D[k])}${dvLock(k, D)}</dd></div>`; };
+  const all = DV_ROWS(D), grp = (n, ks) => { const r = all.filter(([, k]) => ks.includes(k)); return r.length ? `<div class="dvg">${n}</div>${r.map(row).join('')}` : ''; };
+  const help = '줄을 누르면(PC는 마우스를 올리면) 기본 값 · 오른 만큼 · 상한이 보여요.\n보라색 숫자 = 지금 켜진 스킬 버프가 들어간 값\n\n레벨이 오르면 포인트 4개를 받아요. 프리셋마다 따로 찍을 수 있고, 위에서 누르면 바로 바뀌어요 (✏️로 이름 바꾸기). 잘못 찍었으면 초기화 (지금 프리셋만, 레벨 × 100 골드).';
+  $('#derived').innerHTML = `<div class="dvh"><span>전투 능력치</span>${itip(help)}<button type="button" class="dv-more" id="dvMore">📊 세부</button></div>`
+    + grp('기본', ['atk', 'mag', 'def', 'mdef', 'maxHp', 'aspdP', 'spd']) + grp('특수', ['crit', 'critM', 'critOv', 'eva', 'sp', 'spMul']) + grp('성장 · 보너스', ['goldB', 'expB', 'enhB', 'lucky'])
+    + (sb ? `<p class="dv-buff">${sb.n} ${Math.ceil(sb.left)}초 · ${skBuffTxt(sb)}</p>` : '');
   $('#resetStats').textContent = `🔄 능력치 초기화 · ${goldTxt(me.lv * 100)}`; $('#resetStats').disabled = !spentPoints(me);
   me.spd0 = 165 * D.spd; me.speed = me.spd0 * fakeSpd();   // 2026-11-25 밤 9~11시 '방송하는 척'이면 마을 걷기 1.2배. 민첩 → 이동 속도 (마을 걷기, 2026-11-16 1.5배)
 }

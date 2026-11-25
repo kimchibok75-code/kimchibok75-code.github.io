@@ -119,7 +119,7 @@ export function statTip(k, cls) {
   const atkN = main === 'staff' ? '🔮 마력' : '⚔️ 공격력', kk = main === 'sword' ? MELEE_K : main === 'bow' ? BOW_DEX : STAFF_K, [spK, spC] = MAIN.sp[main], [smK, smC] = MAIN.spm[main];
   const mine = [[atkN, '+' + kk], ['📈 전체 ' + atkN.slice(3), pc(MAIN.atk[main])], ['⚡ 공격 속도', pc(MAIN.aspd), '최대 ' + MAIN.aspdCap[main] + '배'],
     ['🎯 치명타 확률', '+' + MAIN.crit + '%', '최대 ' + CRIT_MAX + '%' + (main === 'bow' ? ' (매의 눈 100%)' : '')],
-    ['💥 필살기 확률', '+' + spK + '%', '최대 ' + spC + '%' + (main === 'staff' ? ' (보호막 중 ' + MSHIELD.cap + '%)' : '')], ['💥 필살기 피해', pc(smK), '최대 ' + smC + '배'],
+    ['💥 필살기 확률', '+' + spK + '%', '최대 ' + spC + '% · 장비로 더'] , ['💥 필살기 피해', pc(smK), '최대 ' + smC + '배'],
     ...(main === 'staff' ? [['❤️ 체력', '+' + MAIN.staffHp]] : [])];
   if (own) return `<div class="sd-h">★ ${ST_CN[me]}의 주 능력치</div><div class="sd-s">1점 찍을 때마다</div><ul class="sd">${[...mine, ...ST_ALL[k]].map(row).join('')}</ul>`;
   return `<div class="sd-h">${ST_CN[me]}에게는 보조 능력치</div><div class="sd-s">1점 찍을 때마다</div><ul class="sd">${ST_ALL[k].map(row).join('')}</ul><div class="sd-n">공격력 · 공격 속도 · 치명타 · 필살기는 ${ST_CN[main]}가 찍을 때만 올라요</div>`;
@@ -131,8 +131,8 @@ export function statTip(k, cls) {
 // 2026-11-24 클래스 피해 배율 (레벨과 상관없이 공격력 · 마력에 곱함). 분신 6분 시험: 궁수는 전직 전·후 모두 검사의 75% → 올림, 마법사는 전직 전 90% → 조금
 export const CLS_DMG = { sword: 1, bow: 1.62, staff: 1.33 };   // 2026-11-24 6단계 (2번 평균: 와헌 98.1% · 워록 100.3% · Lv.90 궁수 94.8% · 마법사 96.8%)   // 5단계 1.55   // 2026-11-24 5단계 (2번 평균: 와헌 99% · 워록 96% · Lv.90 궁수 92% · 마법사 94%)   // 4단계 1.42 · 1.24   // 2026-11-24 4단계 (15분: 와헌 88% · 워록 87% · Lv.90 궁수 82% · 마법사 87% → 98% 목표, 피해 1%당 처치 약 0.7%)
 export const MAIN = { atk: { sword: .0004, bow: .0006, staff: .00015 }, aspd: .0025, aspdCap: { sword: 1.5, bow: 1.75, staff: 1.5 }, crit: .1, sp: { sword: [.03, 10], bow: [.03, 10], staff: [.1, 30] }, spm: { sword: [.01, 4], bow: [.01, 4], staff: [.02, 6.5] }, swordSpd: .15, bowWalk: .97, staffHp: 3 };
-export const MSHIELD = { add: 10, cap: 40, sec: 8 };   // 마법사 마법 보호막: 켜진 8초 동안 필살기 확률 +10%p (상한 40%)
-export const spNow = (D, on) => on && D.magic ? Math.min(MSHIELD.cap, D.sp + MSHIELD.add) : D.sp;
+export const MSHIELD = { add: 10, cap: 40, sec: 8 };   // 마법사 마법 보호막: 켜진 8초 동안 필살기 확률 +10% (2026-11-25 상한 없앰, cap은 안 씀)
+export const spNow = (D, on) => on && D.magic ? D.sp + MSHIELD.add : D.sp;   // 2026-11-25 마법 보호막 +10%도 상한 없이 (외부 몫)
 export const spHit = (D, on) => Math.random() * 100 < spNow(D, on);   // 필살기 굴리기 (on = 마법 보호막이 켜져 있음)
 export const LUCKY = { k: .005, max: 2 };   // 2026-11-24 사용자: 최대 5% → 2%, 운 400에서 끝. 운 1당 대박 0.005% (최대 2%): 물고기 두 마리 · 채집 두 배 · 작물 하나 더
 export const LUK_VAL = { k: .1, max: 30 };   // 운 1당 물고기·작물 값 +0.1% (최대 +30%)
@@ -524,7 +524,7 @@ export function derive(c, opt) {
   return { god, b, str, dex, int, luk, atk, nb, mag, hit: staff ? mag : atk, magic: staff, far: !!wt.far, wt: cls, cls, fx, skills: [...mySkills(c, cls), ...jobSkills(c, cls)],   /* 2026-11-23 전직 스킬도 같은 목록 */
     def: Math.round((def + str * .5) * (1 + (fx.defP || 0) / 100)), mdef: Math.round((def * .5 + int * .5) * (1 + ((fx.defP || 0) + (fx.mdefP || 0)) / 100)), maxHp: Math.round((100 + c.lv * 20 + str * 5 + dex * 2 + (staff ? int * MAIN.staffHp : 0) + hp) * (1 + (fx.hpP || 0) / 100)),
     gap: wt.gap / Math.min(MAIN.aspdCap[cls], 1 + mainSt * MAIN.aspd) / (1 + (fx.aspd || 0) / 100), spd: (1 + (cls === 'sword' ? MAIN.swordSpd : 0)) * (1 + (fx.spdP || 0) / 100),   /* 2026-11-25 사용자: 이동 속도 상한(1.8배) 없앰 */ get aspdP() { return WTYPES.sword.gap / this.gap * 100; },   /* 2026-11-25 사용자: 공격 속도 % (검사 기본 공격 속도 = 100%) */ crit: Math.min(CRIT_MAX, critRaw), critRaw, critOv: 0, critM: 1.5 + (fx.critD || 0) / 100,
-    eva: Math.min(45, dex * .2 + (fx.eva || 0)), sp: Math.min(spC, 5 + mainSt * spK + (fx.sp || 0)), spMul: Math.min(smC, 2 + mainSt * smK), lucky: luckyP(luk) + (fx.lucky || 0),   /* 2026-11-24 겨울 준비 스킨: 생활 대박(행운) 확률 */ lukV: Math.min(LUK_VAL.max, luk * LUK_VAL.k), goldB: nbB(nb, NEWBIE.gold, fx.goldP || 0)   /* 2026-11-23 사용자: 운은 전투(사냥·레이드 골드)에 영향 없음 */, expB: nbB(nb, NEWBIE.exp, fx.expP || 0), enhB: Math.min(15, luk * .05 + (fx.enhB || 0)),
+    eva: Math.min(45, dex * .2 + (fx.eva || 0)), sp: Math.min(spC, 5 + mainSt * spK) + (fx.sp || 0),   /* 2026-11-25 사용자: 필살기 확률은 능력치 몫만 상한, 장비·스킨 등 외부 몫은 상한 없음 */ spMul: Math.min(smC, 2 + mainSt * smK), lucky: luckyP(luk) + (fx.lucky || 0),   /* 2026-11-24 겨울 준비 스킨: 생활 대박(행운) 확률 */ lukV: Math.min(LUK_VAL.max, luk * LUK_VAL.k), goldB: nbB(nb, NEWBIE.gold, fx.goldP || 0)   /* 2026-11-23 사용자: 운은 전투(사냥·레이드 골드)에 영향 없음 */, expB: nbB(nb, NEWBIE.exp, fx.expP || 0), enhB: Math.min(15, luk * .05 + (fx.enhB || 0)),
     bossP: fx.bossP || 0, steal: fx.steal || 0, walkM: (staff ? STAFF_WALK : bow ? MAIN.bowWalk : 1) * incWalk(c), cleave: cls === 'sword' ? CLEAVE.hit : 0, cleaveSk: cls === 'sword' ? CLEAVE.sk : 0, pierce: bow ? PIERCE.k + PIERCE.k2 : staff ? SPLASH.k : 0,   /* 서버(다음 몬스터에 미리)는 궁수 관통 두 마리 몫을 합쳐서 */ regen: HUNT.huntRegen + (fx.regen || 0) / 100, potP: fx.potP || 0 };
 }
 
@@ -854,7 +854,7 @@ export const npcRew = (c, expB = 0) => ({ gold: Math.max(npcGold(c.lv) + 150, hu
 export const BUFFS = { gold: { n: '반짝이는 물보라', i: '💰', d: '골드 +30%', fx: { goldP: 30 } }, exp: { n: '맑은 물결', i: '📘', d: '경험치 +30%', fx: { expP: 30 } },
   atk: { n: '용기의 물방울', i: '⚔️', d: '공격력 +20%', fx: { atkP: 20 } }, fish: { n: '물고기의 노래', i: '🎣', d: '물고기 값 +30% · 낚을 확률 +10%p', fx: { fishP: 30, fishZ: 10 } },
   luck: { n: '무지개 축복', i: '🌈', d: '골드 +30% · 경험치 +30% · 치명타 +5%p', fx: { goldP: 30, expP: 30, crit: 5 } },
-  golden: { n: '황금기', i: '👑', d: '공격력 +20% · 골드 +50% · 경험치 +50% · 필살기 확률 +5%p', fx: { atkP: 20, goldP: 50, fishP: 50, farmP: 50, expP: 50, sp: 5 } } };
+  golden: { n: '황금기', i: '👑', d: '공격력 +20% · 골드 +50% · 경험치 +50%', fx: { atkP: 20, goldP: 50, fishP: 50, farmP: 50, expP: 50 } } };   // 2026-11-25 사용자: 황금기 필살기 확률 뺌
 // [무게(%), 결과] — 꽝 50% (2026-11-21 30 → 50, 나머지는 같은 비율로 줄임)
 // 2026-11-21 골드·경험치가 내 실제 사냥 5분어치가 돼서 확률을 줄임 (골드 12 → 3, 경험치 9.3 → 2.3). 줄인 몫은 음료(4.3 → 17.3)와 빙고 코인 1개(3)로
 export const WISH_TABLE = [[50, { k: 'none' }], [3, { k: 'gold', m: 5 }], [2.3, { k: 'exp', m: 5 }], [7, { k: 'buff', b: 'exp', min: 60 }], [7, { k: 'buff', b: 'gold', min: 60 }],
@@ -877,13 +877,13 @@ export function wishOdds(lv, pick) {
   if (pick && WISH_PICK.includes(pick)) { o.pots -= o[pick]; o[pick] *= 2; }
   return o;
 }
-// 버프 세기: 공격력 +20% · 골드/경험치 +50%(Lv.1) → +30%(Lv.100) · 황금기 공격력 +20 → +30%, 골드·경험치 +50%, 필살기 확률 +5%p
+// 버프 세기: 공격력 +20% · 골드/경험치 +50%(Lv.1) → +30%(Lv.100) · 황금기 공격력 +20 → +30%, 골드·경험치 +50% (2026-11-25 필살기 확률 뺌)
 export function wishBuff(k, lv) {
   const v = Math.round(wLerp(50, 30, lv));
   if (k === 'atk') return { fx: { atkP: 20 }, d: '공격력 +20%' };
   if (k === 'gold') return { fx: { goldP: v, fishP: v, farmP: v }, d: `골드 +${v}% (사냥 · 물고기 · 작물)` };
   if (k === 'exp') return { fx: { expP: v }, d: `경험치 +${v}% (사냥 · 생활)` };
-  if (k === 'golden') { const a = Math.round(wLerp(20, 30, lv)); return { fx: { atkP: a, goldP: 50, fishP: 50, farmP: 50, expP: 50, sp: 5 }, d: `공격력 +${a}% · 골드 +50% · 경험치 +50% · 필살기 확률 +5%p` }; }
+  if (k === 'golden') { const a = Math.round(wLerp(20, 30, lv)); return { fx: { atkP: a, goldP: 50, fishP: 50, farmP: 50, expP: 50 }, d: `공격력 +${a}% · 골드 +50% · 경험치 +50%` }; }
   return null;
 }
 const wRand = ([a, b]) => a + Math.floor(Math.random() * (b - a + 1));
@@ -1400,7 +1400,7 @@ export function skText(s, lv) {
   const p = skPow(s, lv), pc = x => Math.round(x * 100) + '%';
   const eff = s.k === 'hit' && p.spin ? `${p.dash ? '돌진 뒤 ' : ''}둘레 ${p.spin}마리 · 각 ${pc(p.m)} · 기절 ${p.stun}초` : s.k === 'hit' && p.spread ? `${p.n}발 · 각 ${pc(p.m)} · 서로 다른 적 먼저` : s.k === 'hit' && p.boom ? `${pc(p.m)} + 둘레 ${p.boom}마리 폭발 ${pc(p.m)}` : s.k === 'hit' ? `피해 ${pc(p.m)}${p.n > 1 ? ` × ${p.n}번` : ''}${p.stun ? ` · ${p.stun}초 멈춤` : ''}${p.dot ? ` · 독 ${pc(p.dot)}` : ''}`
     : s.k === 'summon' ? `${p.dur}초 · ${p.fr}초마다 피해 ${pc(p.m)}`
-    : s.k === 'heal' ? `체력 ${Math.round(p.v)}% 회복` : s.k === 'shield' ? `공격 ${p.sh}번 ${s.id === 'b_roll' ? '피하기' : '막기'}${s.id === 'm_shield' ? ` · ${MSHIELD.sec}초 동안 필살기 확률 +${MSHIELD.add}%p (최대 ${MSHIELD.cap}%)` : ''}` : `${p.dur}초 동안 ${p.atk ? `공격력 +${Math.round(p.atk)}%` : `치명타 +${Math.round(p.crit)}%p · 상한 100% · 넘는 1%p당 치명 피해 +${CRIT_OVER.k}%`}`;
+    : s.k === 'heal' ? `체력 ${Math.round(p.v)}% 회복` : s.k === 'shield' ? `공격 ${p.sh}번 ${s.id === 'b_roll' ? '피하기' : '막기'}${s.id === 'm_shield' ? ` · ${MSHIELD.sec}초 동안 필살기 확률 +${MSHIELD.add}%` : ''}` : `${p.dur}초 동안 ${p.atk ? `공격력 +${Math.round(p.atk)}%` : `치명타 +${Math.round(p.crit)}%p · 상한 100% · 넘는 1%p당 치명 피해 +${CRIT_OVER.k}%`}`;
   return `${eff} · 쿨타임 ${(s.k === 'summon' ? p.cd - p.dur : p.cd).toFixed(1)}초${p.sv ? ' · ' + SV_TXT[p.sv] : ''}`;   // 요정: 요정이 사라진 뒤부터 센 쿨타임
 }
 // 가진 스킬: c.life.sk = { 스킬id: 모은 장 수 }. 지금 클래스 스킬만 사냥에서 씀
@@ -1599,7 +1599,7 @@ export const raidCrowd = n => 1 + Math.min(.6, Math.max(0, (n || 1) - 1) * .03);
 // 초당 피해 (서버가 화면이 보낸 피해를 이 값으로 막음)
 // 스킬도 자동으로 쓰니까 스킬 평균 피해(공격 스킬 · 독 · 공격 버프)까지 더함
 export const raidDps = D => {
-  const cr = 1 + Math.min(CRIT_MAX, D.crit) / 100 * ((D.critM || 1.5) - 1), cm = cr * (1 + (D.bossP || 0) / 100), sp = (D.sp || 0) / 100;   // 2026-11-23 필살기가 터지면 치명타 없음 → 기본 공격 = (1−필살) × 치명 기대 + 필살 × 필살 배율
+  const cr = 1 + Math.min(CRIT_MAX, D.crit) / 100 * ((D.critM || 1.5) - 1), cm = cr * (1 + (D.bossP || 0) / 100), sp = Math.min(1, (D.sp || 0) / 100);   /* 2026-11-25 외부 필살기 확률 상한을 풀어서 100% 넘으면 계산이 깨지지 않게 */   // 2026-11-23 필살기가 터지면 치명타 없음 → 기본 공격 = (1−필살) × 치명 기대 + 필살 × 필살 배율
   let sk = 0, bm = 1;
   for (const { s, p } of D.skills || []) { if (s.k === 'hit') sk += D.hit * (p.m * p.n + p.dot) / p.cd; else if (s.k === 'summon') sk += D.hit * p.m * (p.dur / p.fr) / p.cd; else if (s.k === 'storm') sk += D.hit * p.m / p.cd * (1 + (D.fx?.['jsk_' + p.job] || 0) / 100); else if (s.k === 'buff' || s.k === 'awake') bm += p.atk / 100 * Math.min(1, p.dur / p.cd); }   // 2026-11-23 전직 각성 · 광역 공격도 (레이드에서 보스에게 씀, 어그로는 연출만)
   return Math.max(1, Math.round((D.hit / D.gap * ((1 - sp) + sp * (D.spMul || 2) / cr) * bm * (1 + (D.fx?.frz || 0) / 100 * FREEZE.raid) + sk) * cm));
