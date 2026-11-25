@@ -1046,6 +1046,8 @@ export const SKIN_THEMES = [
 ];
 export const themeKeys = id => kingKeys(id);
 // 2026-11-22 세트 이펙트(등 뒤 문양)는 입은 스킨이 아니라 '모은' 스킨으로: 그 세트 6부위 중 AURA_NEED개를 가지면 열리고, 캐릭터창 → 스킨에서 따로 고름 (life.aura, '' = 없음)
+// 2026-11-25 사용자: 레이드에 마을 주민 3~5명이 도와주러 옴 (스킨 세트·전직 무작위, 세기 = 참가자 평균 초당 피해, 순위·인원 보너스에는 안 들어감). on: false면 안 옴
+export const RAID_HELP = { on: true, min: 3, max: 3, pow: [.9, 1.1], spd: 4, melee: 11.2, far: [14.5, 17.5], move: [5e3, 9e3], js: [22e3, 38e3], jsFirst: [8e3, 20e3] };
 export const AURA_SETS = { wind: '바람의 정령', cheetah: '치타 헌터', mecha: '메카', winter: '겨울 준비', rdragon: '레드 드래곤', ogre: '오우거', lich: '서리 해골 군주', fishking: '낚시왕', farmking: '농사왕', huntking: '사냥왕', magic: '마법소녀', cyber: '사이버 전사', bingom: '빙고 마스터', maid: '알바왕', lumberking: '벌목왕', paladin: '팔라딘', warlock: '워록', wildhunter: '와일드헌터' }, AURA_NEED = 3;
 export const auraGot = (hats, id) => { const own = Array.isArray(hats) ? hats : []; return kingKeys(id).filter(k => own.includes(k)).length; };
 export const auraOk = (hats, id) => Object.hasOwn(AURA_SETS, id) && auraGot(hats, id) >= AURA_NEED;
@@ -1617,19 +1619,38 @@ export function raidPattern(start, boss) {
   }
   // 오우거 (2026-11-20 드래곤과 다르게 개편): 몽둥이 내려찍기(원) · 바위 던지기 · 지진 고리(도넛 2번: 가운데 → 바깥, 사이 틈이 안전)
   //   · 돌진(세로 줄: 그 줄로 달려 내려옴) · 몽둥이 대회전(맵 전체, 초록 안전 원만 안전)
+  // 2026-11-25 오우거 개편 (사용자: 더 공격적으로): 공격 사이 1.9~3.2초 (예전 3~5), 예고 조금 짧게, 여러 번 몰아치기
+  //   · 죽음의 회오리 doom: 맵 전체, 초록 안전 구역(2~3개) 밖이면 최대 체력 50% (보호막·회피 무시) — 약 26초에 처음, 그 뒤 36~46초마다
+  //   · 난동 돌진 ramp: 맵 전체를 5곳 이리저리 들이받고 제자리로 (지나가는 길에 닿으면 맞음) — 약 46초에 처음, 그 뒤 38~50초마다
+  //   · 가만히 서 있으면 오우거가 그 자리에 바위를 내리꽂음 (화면에서 계산, 계속 서 있으면 점점 아픔 — game.html ogStill)
   if (boss === 'ogre') {
-    while (t < RAID.max / 1000) {
-      const k = ['slam', 'rock', 'quake', 'charge', 'spin', 'slam', 'charge', 'quake'][Math.floor(rnd() * 8)];
-      if (k === 'quake') { out.push({ at: t, k, r0: 0, r1: 4.2, warn: 1.5 }); out.push({ at: t + 1.4, k, r0: 6.6, r1: 12, warn: 1.4 }); t += 1.4; }
-      if (k === 'charge') { const n = 1 + Math.floor(rnd() * 2); for (let i = 0; i < n; i++) out.push({ at: t + i * 1.3, k, x: 3 + rnd() * (RAID.W - 6), w: 1.7, warn: 1.5 }); t += (n - 1) * 1.3; }
-      if (k === 'spin') { const n = 2 + Math.floor(rnd() * 2), s = []; for (let i = 0; i < n; i++) s.push([3 + rnd() * (RAID.W - 6), 11 + rnd() * (RAID.H - 13)]); out.push({ at: t, k, s, r: 1.9, warn: 2.4 }); t += .6; }
-      if (k === 'slam') { const n = 1 + Math.floor(rnd() * 2); for (let i = 0; i < n; i++) out.push({ at: t + i * .9, k, x: 3 + rnd() * (RAID.W - 6), y: 11 + rnd() * (RAID.H - 14), r: 2.6, warn: 1.4 }); }
-      if (k === 'rock') { const n = 3 + Math.floor(rnd() * 3); for (let i = 0; i < n; i++) out.push({ at: t + i * .35, k, x: 2 + rnd() * (RAID.W - 4), y: 10 + rnd() * (RAID.H - 12), r: 1.5, warn: 1.3 }); }
-      if (k === 'swing') out.push({ at: t, k, a: (rnd() - .5) * 1.2, warn: 1.5 });   // a = 방향 (아래쪽 기준)
-      if (k === 'roar') out.push({ at: t, k, warn: 1.2 });
-      t += 3 + rnd() * 2;
+    const end = RAID.max / 1000 - 8, big = [];
+    for (let a = 26 + rnd() * 4; a < end; a += 36 + rnd() * 10) {
+      const n = rnd() < .3 ? 3 : 2, s = [];
+      for (let g = 0; s.length < n && g < 60; g++) { const x = 4 + rnd() * (RAID.W - 8), y = 12 + rnd() * (RAID.H - 15); if (s.every(([u, v]) => Math.hypot(u - x, v - y) > 6.5)) s.push([+x.toFixed(2), +y.toFixed(2)]); }
+      out.push({ at: a, k: 'doom', s, r: 2.15, warn: 3.4 }); big.push([a - 3.4 - .6, a + 1.6]);
     }
-    return out;
+    for (let a = 46 + rnd() * 5; a < end; a += 38 + rnd() * 12) {
+      if (big.some(([x, y]) => a + 4.5 > x && a - 2.4 < y)) { a += 9; if (a >= end) break; }
+      const pts = []; let side = rnd() < .5 ? -1 : 1;
+      for (let i = 0; i < 5; i++) { pts.push([+(RAID.W / 2 + side * (4 + rnd() * (RAID.W / 2 - 6))).toFixed(2), +(11 + rnd() * (RAID.H - 13)).toFixed(2)]); side = -side; }
+      const seg = .62; out.push({ at: a, k: 'ramp', pts, seg, w: 1.7, warn: 1.9 });
+      pts.forEach(([x, y], i) => out.push({ at: a + (i + 1) * seg, k: 'rstep', x, y, warn: 0 }));
+      big.push([a - 1.9 - .6, a + (pts.length + 1) * seg + 1]);
+    }
+    const busy = x => big.find(([a, b]) => x + 2.6 > a && x - .3 < b);
+    while (t < end + 6) {
+      const bz = busy(t); if (bz) { t = bz[1] + .4 + rnd() * .5; continue; }
+      const k = ['slam', 'rock', 'quake', 'charge', 'spin', 'slam', 'charge', 'rock', 'swing', 'slam'][Math.floor(rnd() * 10)];
+      if (k === 'quake') { out.push({ at: t, k, r0: 0, r1: 4.4, warn: 1.35 }); out.push({ at: t + 1.25, k, r0: 6.4, r1: 12.5, warn: 1.3 }); t += 1.25; }
+      if (k === 'charge') { const n = 2 + Math.floor(rnd() * 2); for (let i = 0; i < n; i++) out.push({ at: t + i * 1.05, k, x: 3 + rnd() * (RAID.W - 6), w: 1.7, warn: 1.35 }); t += (n - 1) * 1.05; }
+      if (k === 'spin') { const n = 2 + Math.floor(rnd() * 2), s = []; for (let i = 0; i < n; i++) s.push([3 + rnd() * (RAID.W - 6), 11 + rnd() * (RAID.H - 13)]); out.push({ at: t, k, s, r: 1.9, warn: 2.1 }); t += .6; }
+      if (k === 'slam') { const n = 2 + Math.floor(rnd() * 2); for (let i = 0; i < n; i++) out.push({ at: t + i * .7, k, x: 3 + rnd() * (RAID.W - 6), y: 11 + rnd() * (RAID.H - 14), r: 2.6, warn: 1.25 }); t += (n - 1) * .7; }
+      if (k === 'rock') { const n = 4 + Math.floor(rnd() * 4); for (let i = 0; i < n; i++) out.push({ at: t + i * .28, k, x: 2 + rnd() * (RAID.W - 4), y: 10 + rnd() * (RAID.H - 12), r: 1.5, warn: 1.15 }); t += (n - 1) * .28; }
+      if (k === 'swing') out.push({ at: t, k, a: (rnd() - .5) * 1.2, warn: 1.3 });   // a = 방향 (아래쪽 기준)
+      t += 1.9 + rnd() * 1.3;
+    }
+    return out.sort((a, b) => a.at - b.at);
   }
   // 레드 드래곤 (2026-11-23 개편: 더 공격적으로). 공격 사이 2.2~3.6초 (예전 3.2~5.2), 예고도 조금 짧게, 연속기 추가
   //   🌋 급강하(dive): 하늘로 날아올라 맵 가운데로 떨어지며 충격파 → 모두 최대 체력 50% (피할 수 없음) → 다시 날아서 제자리로. 약 22~28초에 처음, 그 뒤 38~48초마다
@@ -1674,7 +1695,11 @@ export function raidAim(p, pts, rnd = Math.random, used = []) {
 // 2026-11-23 레드 드래곤 급강하: 예고(warn) 동안 웅크림 → 날아오름 → 가운데로 떨어짐, 떨어진 뒤 back초 동안 그 자리 → 다시 날아서 제자리
 //   충격파 = 최대 체력 × hit (피할 수 없음 · 보호막·광폭화 상관없이 똑같이, 체력 1은 남김)
 export const RDIVE = { warn: 3.6, back: 2.8, y: 12.5, hit: .5 };
-export const RAID_HIT = { dive: RDIVE.hit, breath: .36, meteor: .3, tail: .4, roar: .12, slam: .4, rock: .28, swing: .36, quake: .34, charge: .45, spin: .32, frost: .3, beam: .42, nova: .36 };
+// 2026-11-25 사용자: 강한 공격만 최대 체력 % (보호막·회피 무시). 나머지는 '참가자 평균 체력 × 비율'을 내 방어력으로 줄이고 보호막·회피로 막을 수 있음
+export const RAID_STRONG = new Set(['dive', 'doom', 'ramp', 'trk', 'charge', 'beam', 'tail', 'slam']), RAID_MAG = new Set(['breath', 'meteor', 'frost', 'nova']);
+export const raidHitDmg = (k, frac, D, av, rage) => { if (D.god) return 0; const r = rage ? RAID.rage.atk : 1; if (RAID_STRONG.has(k)) return Math.round(D.maxHp * frac * r);
+  const [ah, ad, am] = av || [], mg = RAID_MAG.has(k), my = mg ? D.mdef : D.def, avg = (mg ? am : ad) ?? my; return Math.max(1, Math.round((ah || D.maxHp) * frac * r * (100 + (avg || 0)) / (100 + (my || 0)) * (.9 + Math.random() * .2))); };
+export const RAID_HIT = { doom: .5, rstep: .3, ramp: .38, dive: RDIVE.hit, breath: .36, meteor: .3, tail: .4, roar: .12, slam: .4, rock: .28, swing: .36, quake: .34, charge: .45, spin: .32, frost: .3, beam: .42, nova: .36 };
 // 2026-11-22 서리 해골 군주 · 해골 병사. 해골 체력 = 참가자 평균 초당 피해 × hpSec(5초) × 종류 배율
 //   마릿수는 인원에 맞춤 (사용자: 혼자도 깰 수 있게): 혼자 3 · 2명 4 · 3명 5 · 4명 6 · 5명부터 7. 거인은 5마리 이상일 때만
 //   해골이 하나라도 살아 있으면 서리 해골 군주가 1초에 최대 체력의 heal만큼 회복. 해골 공격 피해 = 내 최대 체력 × dmg

@@ -4,9 +4,34 @@
 // - 보스는 무조건 잡힘: 1초마다 최대 체력의 1/RAID.drain 만큼 저절로 깎임 + 참가자가 보낸 피해 (초당 피해로 막음)
 // - 보상은 끝난 뒤 각자 /api/raid/claim 으로 받음 (여기서는 누가 얼마나 때렸는지만 기억)
 import { DurableObject } from 'cloudflare:workers';
-import { RAID, RAID_BOSS, isHourlyRaid, raidBossOf, raidPattern, raidAim, RAID_AIM, LICH, lichSkHp, lichSkPick } from '../../assets/js/game-rules.js';
+import { RAID_HELP, AURA_SETS, NPC_NAMES, HATS, EYE_SKINS, SUITS, WSKINS, HAIRS, HAIR_COLORS, FACES, BODIES, JOBS, RAID, RAID_BOSS, isHourlyRaid, raidBossOf, raidPattern, raidAim, RAID_AIM, LICH, lichSkHp, lichSkPick } from '../../assets/js/game-rules.js';
 
 const now = () => Date.now();
+const rnd = (a, b) => a + Math.random() * (b - a), pick = L => L[Math.floor(Math.random() * L.length)];
+const JOB_SETS = { paladin: 'sword', warlock: 'staff', wildhunter: 'bow' }, HELP_JS = { paladin: ['sanct', 'judge'], wildhunter: ['herd', 'gust'], warlock: ['grasp', 'curse'] }, JS_DUR = { sanct: [30, 1], grasp: [30, 1], herd: [30, 1], judge: [15, 3], curse: [15, 30], gust: [15, 50] };
+// 2026-11-25 도우미 주민 대사 (사용자: 도와주러 왔다 · 보스 감상 · 사람 7명 넘으면 감탄)
+const HS = {
+  hi: ['도와주러 왔어요!', '마을 주민도 힘을 보탤게요!', '혼자 싸우게 두진 않아요!', '저도 끼워 주세요!', '소식 듣고 달려왔어요!', '같이 싸워요, 이웃님들!', '가게 문 닫고 왔어요. 빨리 끝내요!', '오늘은 제가 지켜 드릴게요!'],
+  crowd: ['우와, 사람 정말 많다!', '이렇게 많이 모인 건 처음 봐요!', '마을 사람 다 모였네요!', '이 정도면 금방 끝나겠어요!', '든든하다 든든해!', '와… 줄 서서 때려야겠는데요?'],
+  rdragon: ['저 불길 좀 봐요… 눈썹 탈 뻔했어요!', '드래곤 비늘 하나만 주워 가도 될까요?', '하늘로 날아오르면 그림자를 피하세요!', '용암 냄새… 빵 굽기 딱 좋은 온도네요', '저렇게 큰 날개는 처음 봐요!', '꼬리 조심해요! 휘두르면 아파요!'],
+  ogre: ['몽둥이 한 방이면 집 한 채 날아가겠어요!', '저 덩치에 저 속도라니…!', '바위 던진다! 피해요!', '오우거 씻긴 해요? 냄새가…', '배고파 보여요. 우릴 간식으로 보나 봐요!', '땅이 울려요! 다리 조심!'],
+  lich: ['으스스해… 손이 시려요!', '해골부터 부숴요! 회복하잖아요!', '얼음 광선 조심해요!', '저 왕관 반짝이는 거 봐요…', '숨 쉬면 하얀 김이 나와요!', '뼈다귀 군단이다! 침착하게!'],
+  any: ['조금만 더요!', '잘하고 있어요!', '제 몫은 할게요!', '와, 방금 그 공격 멋졌어요!', '다치지 마세요!', '끝나면 카페에서 한잔해요!', '힘내요, 다들!'],
+  rage: ['화났다! 조심해요!', '눈빛이 달라졌어요…!', '광폭화다! 흩어져요!', '이제부터 진짜예요!'],
+  low: ['거의 다 왔어요!', '마지막 힘을 내요!', '조금만, 조금만 더!', '쓰러지기 직전이에요!'],
+  win: ['해냈다!', '우리가 이겼어요!', '마을의 평화를 지켰어요!', '오늘 저녁은 잔치다!', '다들 수고했어요!'],
+  fail: ['다음엔 꼭 이겨요…', '너무 셌어요…', '아쉽다… 다시 모여요!'],
+};
+// 2026-11-25 도우미 주민 한 명: 열린 전직 중 하나 → 그 계열 무기, 스킨 세트 하나 (전직 세트는 그 전직일 때만), 장비·강화는 참가자 한 명 것을 빌려 입음
+function helperMake(i, used, list, dps, lv) {
+  const jobs = Object.keys(JOBS).filter(k => !JOBS[k].soon), job = pick(jobs), cls = JOBS[job].cls;
+  const sets = Object.keys(AURA_SETS).filter(s => !JOB_SETS[s] || s === job), set = pick(sets), has = (L, k = 'id') => L.some(o => o[k] === set);
+  const src = pick(list)?.look || {}, names = NPC_NAMES.filter(n => !used.has(n)), n = pick(names.length ? names : NPC_NAMES); used.add(n);
+  const look = { lv, title: '', badge: '', tagc: '', aura: set, face: pick(FACES.slice(0, 4)), body: pick(BODIES), eyes: has(EYE_SKINS) ? set : 'dot', hat: has(HATS) ? set : 'none',
+    hair: pick(HAIRS.filter(h => h.id !== 'none')).id, hairC: pick(HAIR_COLORS), hatHair: true, suit: has(SUITS) ? set : '', wsk: WSKINS.some(o => o.t === cls && o.id === set) ? { [cls]: set } : {}, cls, enh: src.enh || {}, equip: src.equip || {}, job, npc: 1 };
+  const far = cls !== 'sword';
+  return { id: -(i + 1), n, look, job, far, dps: dps * rnd(...RAID_HELP.pow), x: RAID.W / 2 + rnd(-6, 6), y: RAID.H - 2.5, gx: 0, gy: 0, mvAt: 0, js: 0, bd: 0 };
+}
 const J = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json' } });
 async function sha256(s) {   // index.js 와 같은 방식 (base64url)
   const d = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
@@ -64,7 +89,7 @@ export class Raid extends DurableObject {
       const R = this.r;
       if (!R.players[b.uid] && Object.keys(R.players).length >= RAID.cap) return J({ error: '이번 레이드는 자리가 꽉 찼어요' }, 400);
       if (!R.players[b.uid]) R.rv = (R.rv || 0) + 1;   // 2026-11-20 사람이 늘면 다음 알림에 겉모습까지 보냄 (늦게 온 사람도 보이게)
-      R.players[b.uid] = { n: b.nick, look: b.look, dps: b.dps, maxHp: b.maxHp, lv: b.lv, dmg: 0, dead: false, x: (RAID.W / 2 + (Math.random() - .5) * 8) * 32, y: (RAID.H - 3) * 32, at: 0, claimed: false };
+      R.players[b.uid] = { n: b.nick, look: b.look, dps: b.dps, maxHp: b.maxHp, def: +b.def || 0, mdef: +b.mdef || 0, lv: b.lv, dmg: 0, dead: false, x: (RAID.W / 2 + (Math.random() - .5) * 8) * 32, y: (RAID.H - 3) * 32, at: 0, claimed: false };
       await this.keep(); await this.ctx.storage.setAlarm(st);
       return J({ start: st, n: Object.keys(R.players).length, boss: R.boss });
     }
@@ -104,9 +129,9 @@ export class Raid extends DurableObject {
     for (const i of Object.keys(A)) if (this.pat(R)[i].at < e - 3) delete A[i];   // 지난 것은 지움
   }
   aimOut(R) { return Object.entries(R.aim || {}).filter(([, v]) => v).map(([i, { t, ...v }]) => [+i, v]); }   // t(노린 사람 자리)는 서버만 씀
-  pub(R, full) { return { start: R.start, boss: R.boss, hp: Math.max(0, Math.round(R.hp)), max: R.max, done: R.done, fail: R.fail ? 1 : 0, rage: R.rage ? 1 : 0, aim: this.aimOut(R), sk: (R.sk || []).map(k => [k.id, k.k, Math.round(k.x * 10), Math.round(k.y * 10), Math.max(1, Math.round(k.hp / k.max * 1000)), k.tg || 0]), ps: Object.entries(R.players).map(([id, p]) => full ? { id: +id, n: p.n, look: p.look, x: Math.round(p.x), y: Math.round(p.y), dead: p.dead, ride: p.ride > now() ? 1 : 0 } : [+id, Math.round(p.x), Math.round(p.y), p.dead ? 1 : 0, Math.round(p.bd || 0), p.ride > now() ? 1 : 0]) }; }   // full: 겉모습까지 (처음 한 번)
+  pub(R, full) { const H = R.hlp || [], PL = Object.values(R.players), av = PL.length ? [0, 0, 0].map((_, i) => Math.round(PL.reduce((a, p) => a + (+[p.maxHp, p.def, p.mdef][i] || 0), 0) / PL.length)) : null; return { av,   /* 2026-11-25 참가자 평균 [체력, 방어, 마법 방어] (약한 공격 피해) */ start: R.start, boss: R.boss, hp: Math.max(0, Math.round(R.hp)), max: R.max, done: R.done, fail: R.fail ? 1 : 0, rage: R.rage ? 1 : 0, aim: this.aimOut(R), sk: (R.sk || []).map(k => [k.id, k.k, Math.round(k.x * 10), Math.round(k.y * 10), Math.max(1, Math.round(k.hp / k.max * 1000)), k.tg || 0]), ps: Object.entries(R.players).map(([id, p]) => full ? { id: +id, n: p.n, look: p.look, x: Math.round(p.x), y: Math.round(p.y), dead: p.dead, ride: p.ride > now() ? 1 : 0 } : [+id, Math.round(p.x), Math.round(p.y), p.dead ? 1 : 0, Math.round(p.bd || 0), p.ride > now() ? 1 : 0]).concat(H.map(h => full ? { id: h.id, n: h.n, look: h.look, x: Math.round(h.x * 32), y: Math.round(h.y * 32), dead: false, ride: 0 } : [h.id, Math.round(h.x * 32), Math.round(h.y * 32), 0, Math.round(h.bd || 0), 0])) }; }   // 2026-11-25 도우미 주민도 같은 목록에 (id가 음수)   // full: 겉모습까지 (처음 한 번)
   // 모두에게 상황 알림 (2026-11-20): 새 사람이 있으면 겉모습까지(full), 아니면 위치 + 지난 알림 뒤 준 피해(bd → 다른 화면이 공격 효과·숫자를 그림)
-  tell(R, t, k = 's') { const full = R.rv && R.rv !== R.rvSent; if (full) R.rvSent = R.rv; this.all({ t: k, ...this.pub(R, full), full: full ? 1 : 0, now: t }); for (const p of Object.values(R.players)) p.bd = 0; R.bAt = t; }
+  tell(R, t, k = 's') { const full = R.rv && R.rv !== R.rvSent; if (full) R.rvSent = R.rv; this.all({ t: k, ...this.pub(R, full), full: full ? 1 : 0, now: t }); for (const p of Object.values(R.players)) p.bd = 0; for (const h of R.hlp || []) h.bd = 0; R.bAt = t; }
 
   async webSocketMessage(ws, msg) {
     if (typeof msg !== 'string' || msg.length > 300) return;
@@ -172,6 +197,37 @@ export class Raid extends DurableObject {
     }
   }
 
+  // 2026-11-25 도우미 주민: 1초마다 움직이고 실제로 피해를 줌 (해골이 있으면 해골 먼저). 순위(players)에는 없음
+  help(R, t, sec) {
+    if (!R.hlp?.length) return;
+    const k = R.hp / R.max, crowd = Object.keys(R.players).length >= 7;
+    const say = (h, key) => { const L = HS[key]; if (!L?.length) return; R.hsl ||= []; const s = pick(L.filter(x => !R.hsl.includes(x)).length ? L.filter(x => !R.hsl.includes(x)) : L); R.hsl = [...R.hsl, s].slice(-8); this.all({ t: 'hs', id: h.id, s }); };   // 최근 8줄은 다시 안 함
+    if (R.rage && !R.hsRage) { R.hsRage = 1; pick(R.hlp).sayAt = t + 400; for (const h of R.hlp) if (h.sayK !== 'hi') h.sayK = 'rage'; }
+    if (k < .15 && !R.hsLow) { R.hsLow = 1; const h = pick(R.hlp); h.sayAt = t + 300; h.sayK = 'low'; }
+    for (const h of R.hlp) {
+      if (h.crowdAt && t >= h.crowdAt) { h.crowdAt = 0; say(h, 'crowd'); h.next = t + rnd(9e3, 15e3); }
+      if (h.sayAt && t >= h.sayAt) { say(h, h.sayK || 'any'); h.sayAt = 0; h.sayK = ''; h.next = t + rnd(10e3, 20e3); }
+      else if (!h.sayAt && h.next && t >= h.next) {   // 가끔 혼잣말: 보스 감상 > 응원 > (사람 많으면) 감탄
+        const r = Math.random(); say(h, r < .55 ? R.boss : crowd && r < .7 ? 'crowd' : 'any'); h.next = t + rnd(14e3, 26e3);
+      }
+    }
+    for (const h of R.hlp) {
+      const sk = R.boss === 'lich' && R.sk?.length ? R.sk.reduce((a, k) => !a || Math.hypot(k.x - h.x, k.y - h.y) < Math.hypot(a.x - h.x, a.y - h.y) ? k : a, null) : null;
+      if (sk) { const r = h.far ? 4 : 1.1, d = Math.hypot(sk.x - h.x, sk.y - h.y) || 1; h.gx = sk.x - (sk.x - h.x) / d * r; h.gy = sk.y - (sk.y - h.y) / d * r; }
+      else if (t >= h.mvAt) { h.mvAt = t + rnd(...RAID_HELP.move); h.gx = RAID.W / 2 + (h.far ? rnd(-7, 7) : rnd(-4, 4)); h.gy = h.far ? rnd(...RAID_HELP.far) : RAID_HELP.melee + rnd(-.4, .8); }
+      const dx = h.gx - h.x, dy = h.gy - h.y, d = Math.hypot(dx, dy), mv = Math.min(d, RAID_HELP.spd * sec);
+      if (d > .05) { h.x += dx / d * mv; h.y += dy / d * mv; }
+      h.x = Math.max(1, Math.min(RAID.W - 1, h.x)); h.y = Math.max(10, Math.min(RAID.H - .6, h.y));
+      let dmg = h.dps * sec * (R.rage ? RAID.rage.def : 1);
+      if (sk) { const g = Math.min(dmg, sk.hp); sk.hp -= g; dmg -= g; h.bd += g; if (sk.hp <= 0) R.sk = R.sk.filter(o => o.hp > 0); }
+      R.hp -= dmg; h.bd += dmg;
+      if (!h.js) h.js = t + rnd(...RAID_HELP.jsFirst);
+      else if (t >= h.js) {   // 가끔 전직 스킬 연출 (모두의 화면에, 같은 스킬이 이미 보이면 화면이 안 그림)
+        h.js = t + rnd(...RAID_HELP.js); const k = pick(HELP_JS[h.job] || []); if (k) this.all({ t: 'js', id: h.id, k, x: Math.round(h.x * 32), y: Math.round(h.y * 32), d: JS_DUR[k][0], n: JS_DUR[k][1] });
+      }
+    }
+  }
+
   // 시작 시각에 한 번 → 그 뒤 1초마다: 보스 체력 깎기 · 모두에게 상황 알림 · 끝나면 멈춤
   async alarm() {
     const R = await this.load(), t = now(); if (!R || R.done) return;
@@ -179,16 +235,26 @@ export class Raid extends DurableObject {
     if (!R.max) {   // 시작: 보스 체력 = 참가자 초당 피해 합 × hpSec
       const list = Object.values(R.players);
       if (!list.length) { R.done = true; R.endAt = t; return this.keep(); }
-      R.max = R.hp = Math.round(list.reduce((a, p) => a + p.dps, 0) * RAID.hpSec); R.last = t;
+      R.last = t;
+      if (RAID_HELP.on) {   // 2026-11-25 마을 주민 3~5명이 도와주러 옴 (세기 = 참가자 평균 초당 피해 · 레벨 = 평균 레벨)
+        const n = RAID_HELP.min + Math.floor(Math.random() * (RAID_HELP.max - RAID_HELP.min + 1)), avg = list.reduce((a, p) => a + p.dps, 0) / list.length, lv = 0, used = new Set();
+        R.hlp = Array.from({ length: n }, (_, i) => helperMake(i, used, list, avg, lv)); R.rv = (R.rv || 0) + 1;
+        R.hlp.forEach((h, i) => { h.sayAt = t + 1200 + i * rnd(700, 1400); h.sayK = 'hi'; });   // 하나씩 인사
+        if (list.length >= 7) { const h = pick(R.hlp); h.crowdAt = t + 1200 + n * 1400 + rnd(500, 1500); }   // 사람이 7명 이상이면 감탄
+        this.all({ t: 'help', n, ns: R.hlp.map(h => h.n) });
+      }
+      R.max = R.hp = Math.round((list.reduce((a, p) => a + p.dps, 0) + (R.hlp || []).reduce((a, h) => a + h.dps, 0)) * RAID.hpSec);   // 2026-11-25 사용자: 보스 체력에 도우미 주민 몫도 넣음 (주민이 와도 잡는 시간은 원래처럼)
     }
     const sec = Math.min(3, (t - R.last) / 1000); R.last = t;
     if (R.boss === 'lich') this.lich(R, t, sec);
+    this.help(R, t, sec);
+    const alive = Object.values(R.players).some(p => !p.dead); if (!alive && Object.keys(R.players).length) R.hp = Math.max(1, R.hp);   // 2026-11-25 사용자: 주민이 남아 있어도 참가자가 모두 쓰러지면 패배
     if (R.boss === 'lich' && R.sk?.length && !Object.values(R.players).some(p => !p.dead)) R.sk = [];   // 2026-11-22 모두 쓰러지면 해골도 무너짐 (계속 회복하지 않게)
     if (R.boss === 'lich' && R.sk?.length) R.hp = Math.min(R.max, R.hp + R.max * LICH.heal * sec);   // 2026-11-22 해골이 살아 있으면 회복 (저절로 깎이는 것도 멈춤)
     else R.hp -= R.max / RAID.drain * sec;
     if (!R.rage && R.hp > 0 && R.hp <= R.max * RAID.rage.hp) R.rage = t;   // 2026-11-21 체력 30% 아래 → 광폭화 (한 번 켜지면 끝까지)
     this.aim(R, t);
-    if (R.hp <= 0 || t >= R.start + RAID.max) { if (R.hp > 0) R.fail = 1; else R.hp = 0; R.done = true; R.endAt = t; R.sk = []; await this.keep(); this.all({ t: 'end', ...this.pub(R) }); return; }   // 2026-11-22 5분 안에 못 잡으면 실패
+    if (R.hp <= 0 || t >= R.start + RAID.max || !alive) { for (const h of R.hlp || []) if (Math.random() < .7) this.all({ t: 'hs', id: h.id, s: pick(HS[R.hp > 0 ? 'fail' : 'win']) });   /* 2026-11-25 도우미 주민 마지막 한마디 */ if (R.hp > 0) R.fail = 1; else R.hp = 0; R.done = true; R.endAt = t; R.sk = []; await this.keep(); this.all({ t: 'end', ...this.pub(R) }); return; }   // 2026-11-22 5분 안에 못 잡으면 실패
     this.tell(R, t);
     if ((t - R.start) % 10e3 < 1000) await this.keep();   // 10초마다 저장 (방이 잠깐 내려가도 이어지게)
     await this.ctx.storage.setAlarm(t + 1000);

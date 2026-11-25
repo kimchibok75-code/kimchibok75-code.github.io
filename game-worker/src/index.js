@@ -835,7 +835,7 @@ const GAME = {
   async '/api/raid/join'(c, b, at, out, env, user) {   /* 2026-11-24 사용자: 수락은 신청만 → 사냥은 계속, 시작 5초 전에 화면이 사냥터를 나와 레이드로 감 (예전 townOnly 뺌) */
     const D = raidDerive(c), dps = raidDps(D);   // 2026-11-24 기간제 버프 없이 (화면 레이드 전투와 같은 값)
     const look = lookOf(c);
-    const res = await raidDO(env).fetch('https://raid/join', { method: 'POST', body: JSON.stringify({ start: Number(b.start), uid: user.id, nick: user.nick, lv: c.lv, dps, maxHp: D.maxHp, look }) });
+    const res = await raidDO(env).fetch('https://raid/join', { method: 'POST', body: JSON.stringify({ start: Number(b.start), uid: user.id, nick: user.nick, lv: c.lv, dps, maxHp: D.maxHp, def: Math.round(D.def || 0), mdef: Math.round(D.mdef || 0), look }) });   /* 2026-11-25 def·mdef: 약한 공격 피해를 평균 방어력과 비교 */
     const j = await res.json(); if (!res.ok) fail(400, j.error || '참여하지 못했어요');
     c.hp = D.maxHp; c.life.rjoin = j.start;   // 2026-11-24 무기 바꾸기 잠금용
     const jobQuit = c.jobAt ? GAME['/api/job/quit'](c, {}, at) : null;   // 2026-11-21 레이드에 가면 카페 알바는 그만둠 (그때까지 온 손님 팁만)
