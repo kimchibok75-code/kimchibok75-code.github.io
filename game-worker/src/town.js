@@ -308,6 +308,7 @@ export class Town extends DurableObject {
     if (b.act === 'notice') { this.pin = b.text ? { text: b.text, at: Date.now() } : null; this.all({ t: 'notice', text: b.text }); }
     if (b.act === 'house') this.all({ t: 'house', h: b.h });   // 누가 집을 짓거나 옮김 → 그 집만 고쳐 그림
     if (b.act === 'event') this.all({ t: 'event', e: b.e });
+    if (b.act === 'brag') this.all({ t: 'brag', text: String(b.text || '').slice(0, 120) });   // 2026-11-25 9단계 신화 · 잭팟 채팅 알림
     if (b.act === 'claude') { this.clOn = !!b.on; this.clAt = Date.now(); this.all({ t: 'claude', on: !!b.on }); }   // 2026-11-25 클로드 NPC 켬/끔
     if (b.act === 'legend') this.all({ t: 'legend', k: b.k, v: b.v });   // 2026-11-21 전광판: 새 전설 물고기·작물
     if (b.act === 'raid') this.all({ t: 'raid', start: b.start });

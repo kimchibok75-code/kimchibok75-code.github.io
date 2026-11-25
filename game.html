@@ -252,6 +252,26 @@ h3.sub { margin: 14px 0 6px; font-size: calc(15px * var(--fs)); }
 .rr-opts { display: grid; gap: 6px; } .rr-opt { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 12px; background: #fff; border: 1.5px solid var(--line); font-weight: 800; text-align: left; cursor: default; } .rr-opts.pick .rr-opt { cursor: pointer; } .rr-opt .ck { font-size: 16px; color: #b0a58a; } .rr-opt.on { border-color: #e0a33a; background: #fff7df; } .rr-opt.on .ck { color: #c98a10; }
 .rs-pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .rs-btn { display: grid; justify-items: center; gap: 3px; padding: 8px 6px; border-radius: 12px; background: #fff; border: 2px solid var(--line); cursor: pointer; } .rs-btn b { font-size: 12.5px; } .rs-d { font-style: normal; font-size: 11px; font-weight: 700; color: #7a4bd0; text-align: center; line-height: 1.25; } .rs-btn small { color: var(--muted, #6b7280); } .rs-btn.on { border-color: #7a4bd0; background: #f4eefe; box-shadow: 0 0 0 2px #c9b2f2 inset; } .rs-btn.none { opacity: .45; }
 .rr-desc { margin: 2px 0 0; padding: 8px 12px; border-radius: 10px; background: #f3efe6; font-size: 13px; font-weight: 700; color: #7a6a4a; } .rr-desc.ok { background: #effbe8; color: #2f6b1e; }
+img.sh-it[src*="/gus.webp"] { filter: none; }   /* 2026-11-25 등급 업 주문서는 그림에 테두리를 넣어 둠 */
+.gu-hero { display: flex; align-items: center; gap: 12px; } .gu-hero h4 { margin: 0 0 4px; } .gu-img { width: 64px; height: 64px; object-fit: contain; flex: none; } .gu-ar { font-size: 12px; }
+.gu-anim { position: relative; display: grid; place-items: center; gap: 14px; padding: 46px 0 30px; overflow: hidden; } .gu-anim .gu-img { width: 140px; height: 140px; position: relative; z-index: 1; } .gu-anim b { position: relative; z-index: 1; font-size: 18px; }
+.gu-ring { position: absolute; left: 50%; top: 116px; width: 200px; height: 200px; margin: -100px 0 0 -100px; border-radius: 50%; border: 3px solid rgba(255, 200, 80, .7); opacity: 0; }
+.gu-anim.beat .gu-img { animation: guBeat .5s ease-in-out infinite; } .gu-anim.beat .gu-ring { animation: guRing 1s ease-out infinite; } .gu-anim.beat .gu-ring.r2 { animation-delay: .5s; }
+@keyframes guBeat { 0%, 100% { transform: scale(1); filter: drop-shadow(0 0 4px rgba(255, 200, 80, .5)); } 15% { transform: scale(1.14); filter: drop-shadow(0 0 18px rgba(255, 200, 80, .95)); } 30% { transform: scale(1.02); } 45% { transform: scale(1.1); } }
+@keyframes guRing { from { opacity: .9; transform: scale(.5); } to { opacity: 0; transform: scale(1.5); } }
+.gu-anim.ok .gu-img { animation: guOk .9s ease-out forwards; } .gu-anim.ok b { color: #e0731c; animation: guPop .5s ease-out; }
+@keyframes guOk { 0% { transform: scale(1); filter: brightness(1); } 30% { transform: scale(1.35) rotate(-6deg); filter: brightness(2.2) drop-shadow(0 0 30px #ffd54a); } 100% { transform: scale(1.12); filter: brightness(1.15) drop-shadow(0 0 18px #ffd54a); } }
+.gu-sp { position: absolute; left: 50%; top: 116px; width: 10px; height: 10px; margin: -5px; border-radius: 50%; background: radial-gradient(circle, #fff, #ffd54a 50%, rgba(255, 213, 74, 0) 70%); animation: guSp 1s ease-out var(--d) forwards; }
+@keyframes guSp { from { transform: rotate(var(--a)) translateY(0) scale(1.4); opacity: 1; } to { transform: rotate(var(--a)) translateY(-130px) scale(.3); opacity: 0; } }
+.gu-anim.fail .gu-img { animation: guFail .6s ease-in-out forwards; } .gu-anim.fail b { color: #6b7280; }
+@keyframes guFail { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-10px) rotate(-4deg); } 40% { transform: translateX(10px) rotate(4deg); } 60% { transform: translateX(-6px); } 80% { transform: translateX(6px); filter: grayscale(.8) brightness(.8); } 100% { filter: grayscale(.8) brightness(.8); } }
+.gu-anim.boom .gu-img { animation: guBoom .7s ease-in forwards; } .gu-anim.boom b { color: #e0202e; animation: guPop .5s ease-out; } .gu-anim.boom { animation: guShake .4s linear; }
+@keyframes guBoom { 0% { transform: scale(1); filter: brightness(1); } 40% { transform: scale(1.25); filter: brightness(3) sepia(1) hue-rotate(-30deg) saturate(4); } 100% { transform: scale(.2) rotate(40deg); opacity: 0; } }
+.gu-sh { position: absolute; left: 50%; top: 116px; width: 14px; height: 6px; margin: -3px -7px; border-radius: 2px; background: linear-gradient(90deg, #ff6a3d, #ffd54a); animation: guSh .9s ease-out var(--d) forwards; }
+@keyframes guSh { from { transform: rotate(var(--a)) translateX(0); opacity: 1; } to { transform: rotate(var(--a)) translateX(150px) rotate(200deg); opacity: 0; } }
+@keyframes guShake { 0%, 100% { transform: translate(0); } 25% { transform: translate(-6px, 3px); } 50% { transform: translate(6px, -3px); } 75% { transform: translate(-4px, -2px); } }
+@keyframes guPop { from { transform: scale(.4); } 70% { transform: scale(1.25); } to { transform: scale(1); } }
+.gu-msg { text-align: center; font-weight: 800; font-size: 15px; } .gu-msg.boom { color: #e0202e; } .gu-msg.fail { color: #6b7280; }
 .rr-anim { position: relative; display: grid; place-items: center; gap: 14px; padding: 46px 0 30px; } .rr-anim .rs-img { width: 130px; height: 130px; position: relative; z-index: 1; animation: rrSpin 2s ease-in-out forwards; }
 .rr-anim b { position: relative; z-index: 1; font-size: 16px; } .rr-glow { position: absolute; left: 50%; top: 104px; width: 220px; height: 220px; margin: -110px 0 0 -110px; border-radius: 50%; background: radial-gradient(circle, rgba(255,230,140,.9), rgba(255,230,140,0) 65%); animation: rrGlow 2s ease-in-out forwards; }
 .rr-anim.rs3 .rr-glow { background: radial-gradient(circle, rgba(200,150,255,.95), rgba(200,150,255,0) 65%); } .rr-anim.rs2 .rr-glow { background: radial-gradient(circle, rgba(140,190,255,.9), rgba(140,190,255,0) 65%); }
@@ -702,6 +722,7 @@ body.hunting .side { display: none; }
 .chat-log b { font-weight: 700; }
 .chat-log .sys { color: #5d4a1f; background: #fff7e2; border-radius: 8px; padding: 3px 8px; margin: 3px 0; font-size: calc(13px * var(--fs) * var(--chat-fs)); line-height: 1.45; }
 .chat-log .sys.warn { color: #9b2c1a; background: #ffece7; }
+.chat-log .sys.brag, #feed .sys.brag { color: #e0202e; background: #fff0f0; font-weight: 800; }   /* 2026-11-25 9단계 신화 · 잭팟 */
 .chat-log li.mine, .chat-log li.adm { color: #1c5bd6; }
 .chat-log li.mine b, .chat-log li.adm b { color: #1447b0; }
 .chat-log .admtag, .feed .admtag { display: inline-block; font-size: calc(11px * var(--fs) * var(--chat-fs)); font-weight: 700; color: #fff; background: #1c5bd6; border-radius: 6px; padding: 0 5px; margin-right: 4px; vertical-align: 1px; }
@@ -1912,7 +1933,7 @@ a.iconbtn { color: inherit; text-decoration: none; }
 
 <script type="module">
 'use strict';
-import { spNow, raidDerive, raidExpPure, totalPoints, SK_UP, SK_UP_R, skUpJob, skUpDef, FAR, JUMPMAP, jumpMap, jumpHaz, raidExpOf, SHARD_ST, shardOf, SHARD_SHOP, ITEM_NM_MAX, itemBaseName, OPT_MAX, enhSum, RSCROLL, INV_MAX, optPool, statTip, raidGold, SPLASH, spHit, MSHIELD, MAIN, LUCKY, LUK_VAL, luckyP, JACK, JACK_ON, RAID_STRONG, raidHitDmg, jackPer, GDG_LOCK, RDIVE, HALL_FUND, wishCost, OPT_G, optRange, critHit, critOver, critExp, critCap, CRIT_MAX, GOLD_DG, gdgTix, gdgGold, gdgHpF, gdgAtk, gdgSweep, gdgKind, cafeMul, LICH, FREEZE, lichSkPick, EVENT_SHOP, COUPONS, gachaCostN, skCostN, skAllMax, cpnLeft, BINGO, bingoCallAt, bingoLastAt, bingoLines, bingoNeed, bingoName, BINGO_LINES, BINGO_FLOOR, BINGO_WALK, BINGO_HOST, bingoCoins, NEWBIE, raidSlotStart, INCENSE, incLv, SAVER, CHAIN, CLEAVE, PIERCE, PRESET_CD, presetSkipCost, JOB_GUEST, GACHA_COST, CAFE, cafeLv, GUIDE_Q, guideProg, GUIDE_MARKS, TAG_COLORS, AURA_SETS, AURA_NEED, auraGot, auraOk, FISH_KING, KINGS, kingNext, kingNeed, kingGoal, kingReady, fkItem, jobGuests, gimOf, gimDmg, MON_GIM, GIMMICK, needExp, GRADES, WTYPES, SLOTS, STATS, CLASSES, WEAPON_SLOTS, ARMOR_SLOTS, ENH_RATE, ENH_COST, ENH_MAX, ENH_STEP, HATS, EYE_SKINS, SUITS, WSKINS, hairId, wskKey, raidSet, RAID, RAID_BOSS, RAID_HIT, OGRE_SWING, raidBossOf, raidPattern, raidReward, raidCrowd, raidDps, RSK, rskCount, rskLv, rskNeed, rskFx, AUTO_LIFE, lifeExpHour, lifeExp, HOUSE_TIERS, HOUSE_INC_CAP, houseSettle, HAIRS, HAIR_COLORS, itemStats, itemPower, itemIcon, itemName, itemDesc, dismantle, GACHA, GACHA_ODDS, GACHA_TEN, gachaInfo, SKILLS, SK_RARE, SK_NEED, SK_MAX, skLv, skText, skPow, SKILL_GACHA, skGachaInfo, PRESETS, derive as deriveOf, deriveSteps, pick, nickChecks as nickRule, pwChecks, newCharacter, MONS, FIELDS, POTS, HUNT, LV_CAP, spentPoints, biteDmg, enhRate, JOB, FISH_GRADES,
+import { GRADE_UP, gradeNext, spNow, raidDerive, raidExpPure, totalPoints, SK_UP, SK_UP_R, skUpJob, skUpDef, FAR, JUMPMAP, jumpMap, jumpHaz, raidExpOf, SHARD_ST, shardOf, SHARD_SHOP, ITEM_NM_MAX, itemBaseName, OPT_MAX, enhSum, RSCROLL, INV_MAX, optPool, statTip, raidGold, SPLASH, spHit, MSHIELD, MAIN, LUCKY, LUK_VAL, luckyP, JACK, JACK_ON, RAID_STRONG, raidHitDmg, jackPer, GDG_LOCK, RDIVE, HALL_FUND, wishCost, OPT_G, optRange, critHit, critOver, critExp, critCap, CRIT_MAX, GOLD_DG, gdgTix, gdgGold, gdgHpF, gdgAtk, gdgSweep, gdgKind, cafeMul, LICH, FREEZE, lichSkPick, EVENT_SHOP, COUPONS, gachaCostN, skCostN, skAllMax, cpnLeft, BINGO, bingoCallAt, bingoLastAt, bingoLines, bingoNeed, bingoName, BINGO_LINES, BINGO_FLOOR, BINGO_WALK, BINGO_HOST, bingoCoins, NEWBIE, raidSlotStart, INCENSE, incLv, SAVER, CHAIN, CLEAVE, PIERCE, PRESET_CD, presetSkipCost, JOB_GUEST, GACHA_COST, CAFE, cafeLv, GUIDE_Q, guideProg, GUIDE_MARKS, TAG_COLORS, AURA_SETS, AURA_NEED, auraGot, auraOk, FISH_KING, KINGS, kingNext, kingNeed, kingGoal, kingReady, fkItem, jobGuests, gimOf, gimDmg, MON_GIM, GIMMICK, needExp, GRADES, WTYPES, SLOTS, STATS, CLASSES, WEAPON_SLOTS, ARMOR_SLOTS, ENH_RATE, ENH_COST, ENH_MAX, ENH_STEP, HATS, EYE_SKINS, SUITS, WSKINS, hairId, wskKey, raidSet, RAID, RAID_BOSS, RAID_HIT, OGRE_SWING, raidBossOf, raidPattern, raidReward, raidCrowd, raidDps, RSK, rskCount, rskLv, rskNeed, rskFx, AUTO_LIFE, lifeExpHour, lifeExp, HOUSE_TIERS, HOUSE_INC_CAP, houseSettle, HAIRS, HAIR_COLORS, itemStats, itemPower, itemIcon, itemName, itemDesc, dismantle, GACHA, GACHA_ODDS, GACHA_TEN, gachaInfo, SKILLS, SK_RARE, SK_NEED, SK_MAX, skLv, skText, skPow, SKILL_GACHA, skGachaInfo, PRESETS, derive as deriveOf, deriveSteps, pick, nickChecks as nickRule, pwChecks, newCharacter, MONS, FIELDS, POTS, HUNT, LV_CAP, spentPoints, biteDmg, enhRate, JOB, FISH_GRADES,
   T, MW, MH, START, STAGES, maxSt, gachaOddsOf, ITEM_NAMES, makeItem, OPTS, OPT_N, W_OPTS, A_OPTS, optText, FISH_SHOP, FISHING, fishOdds, fishHit, fishCasts, isBigFish, DEX_STEP, DEX_FX, DEX_SKINS, dexN, dexSkinGot, SKIN_THEMES, themeKeys, themeGot, themeDone, BADGES, BADGE_GROUPS, badgeOf, hasBadge, FISH_RIVER, FISH_SEA, FISH_LIST, FISH_BY, fishByName, FG_KEYS, RODS, BAITS, FISH_BAG, FISH_STORE, CROP_STORE, CROP_LIST, CROP_BY, HOES, FERTS, FARM, farmPlots, cropPool, cropOdds, cropW, plotStage, isBigCrop, GATHER, RES, WORK, workSettle, WORK_PRO, workOne, workRate, HOUSE, costText, WISH, WISH_TABLE, wishTable, WISH_K, WISH_N, WISH_PICK, WISH_BLESS, WISH_BUFF_MIN, wishOdds, wishBuff, HUNT_TIX, BUFFS, wishGold, wishExp, huntGoldN, huntExpN,
   TITLES, TITLE_GROUPS, titleOf, titleName, titleProg, titleFx, skinFx, fxText,
   dayKey, dailyTasks, dailyNoEnh, dailyProg, DAILY_N, STAMP_GOAL, dailyGold, weekBox, eventNow, nextEvent, EVENTS, LIVE_FX, FAKE_LIVE, fakeLive, liveGift, VILLAGE, worldFx, NPC_MAX, npcBlk, npcLeft, npcList, npcProg, npcActive, npcGold, npcExp, npcRew, potPick, OFFLINE_LIFE } from './assets/js/game-rules.js?v=__BUILD__';
@@ -10311,13 +10332,14 @@ function cafeSheet(b, keep) {
     }, keep);
 }
 // ───────── 대장간: 칸 강화 (지금 클래스 무기가 맨 위) ─────────
-const SM_TABS = [['enh', '🔨 강화'], ['opt', '🔄 옵션 변경'], ['shard', '💠 파편'], ['king', '👑 강화왕']];   // 2026-11-24 파편 교환 탭   // 2026-11-24 강화왕 탭   // 2026-11-24 사용자: 대장간 탭 2개
+const SM_TABS = [['enh', '🔨 강화'], ['opt', '🔄 옵션 변경'], ['gu', '⬆️ 등급 업'], ['shard', '💠 파편'], ['king', '👑 강화왕']];   // 2026-11-24 파편 교환 탭   // 2026-11-24 강화왕 탭   // 2026-11-24 사용자: 대장간 탭 2개
 function smithSheet(b, keep) {
   reopen = () => smithSheet(b, true);
   if (me.life?.rrp) return rrPickSheet(keep);   // 화려한 변경권 결과를 아직 안 골랐으면 그 화면부터
   const tab = btab('smith', 'enh', SM_TABS.map(x => x[0]));
   if (tab === 'opt') return optSheet(b, keep);
   if (tab === 'shard') return shardSheet(b, keep);
+  if (tab === 'gu') return guSheet(b, keep);
   if (tab === 'king') return kingSheet(b, keep, KINGS.enh, SM_TABS, () => smithSheet(b, true), '/api/enh/king');
   const D = derive();
   const pw = (it, l) => { const x = itemStats(it, l); return x.atk ?? x.def; }, pn = it => (itemStats(it, 0).atk != null ? (it.slot === 'staff' ? '마력' : '공격') : '방어');
@@ -10388,7 +10410,7 @@ function shardSheet(b, keep) {
   reopen = () => smithSheet(b, true);
   const have = LIFE()?.shard || 0;
   const ic = it => it.img ? `<img class="sh-it" src="assets/img/town/${it.img}.webp?v=__BUILD__" alt="">` : `<span class="sh-it ico">${it.i}</span>`;
-  const sub = it => it.rs ? `보유 ${rsHave(it.rs)}` : it.tix ? `보유 ${gdLeft()}` : it.pot ? `보유 ${fmtN(me.pots?.[it.pot] || 0)}` : '';   /* 2026-11-24 사용자: 설명 줄이기 */
+  const sub = it => it.gus ? `보유 ${me.life?.gus | 0}` : it.rs ? `보유 ${rsHave(it.rs)}` : it.tix ? `보유 ${gdLeft()}` : it.pot ? `보유 ${fmtN(me.pots?.[it.pot] || 0)}` : '';   /* 2026-11-24 사용자: 설명 줄이기 */
   const row = it => { const ok = have >= it.cost;
     return `<li class="bs-row sh-row"><span class="bs-ri">${ic(it)}</span><div><b class="t">${it.n}</b></div><div class="bs-act">${bbtn('sb:' + it.k, '교환', `💠 ${fmtN(it.cost)}`, { main: ok, dis: !ok })}</div></li>`; };
   const tb = sgTable(['단계', ...Object.values(GRADES).map(g => `<span style="color:${g.c}">${g.n}</span>`)], SHARD_ST.map((v, i) => [`${i + 1}단계`, ...Object.keys(GRADES).map(g => fmtN(shardOf({ st: i + 1, g })))]));
@@ -10403,6 +10425,53 @@ function shardSheet(b, keep) {
       const j = await act('/api/shard/buy', { k: it.k }); if (!j) return;
       toast(`💠 ${it.n} 교환했어요! (남은 파편 ${fmtN(j.shard)}개)`); sfx('levelup'); logAct(`파편 교환: ${it.n}`); syncBars?.(); shardSheet(b, true);
     }, keep);
+}
+// ───────── ⬆️ 등급 업 (2026-11-25 사용자) ─────────
+// 착용 장비 하나 → 주문서 1장 → 3초 두근두근 → 성공(한 등급 위) · 실패(그대로) · 파괴(사라짐). 주문서는 파편 탭에서 100만 개
+const guImg = (c = '') => `<img class="gu-img ${c}" src="assets/img/town/gus.webp?v=__BUILD__" alt="">`;
+function guSheet(b, keep) {
+  reopen = () => smithSheet(b, true);
+  const have = me.life?.gus | 0;
+  const rowOf = s => { const it = me.equip[s], to = it ? gradeNext(it.g) : null;
+    return `<button type="button" class="rr-item${it && to ? '' : ' off'}" data-x="${it && to ? 'gu:' + s : 'no:' + s}"><span class="bs-ri">${it ? gIcon(it) : SLOTS[s].i}</span><span class="rr-it"><b>${SLOTS[s].n}${it ? ` · <span style="color:${GRADES[it.g].c}">${itemName(it)}</span>` : ''}${it?.lk ? ' 🔒' : ''}</b>${it ? (to ? `<span class="gu-ar"><b style="color:${GRADES[it.g].c}">${GRADES[it.g].n}</b> → <b style="color:${GRADES[to].c}">${GRADES[to].n}</b></span>` : '<span class="muted">신화 (최고 등급)</span>') : '<span class="muted">비어 있음</span>'}</span></button>`; };
+  bsOpen(b, { tag: '주문서로 착용 장비의 등급을 한 단계 올려요', wal: ['gold'], tabs: SM_TABS, tab: 'gu',
+    body: `<div class="bs-card hero gu-hero">${guImg()}<div><h4>등급 업 주문서 <b>× ${have}</b></h4><div class="cs">${chip(`성공 ${GRADE_UP.ok}%`, 'hi')}${chip(`실패 ${GRADE_UP.fail}% (그대로)`, 'mid')}${chip(`파괴 ${GRADE_UP.boom}% (장비 사라짐)`, 'lo')}</div><small class="muted">💠 파편 탭에서 장비 파편 ${fmtN(SHARD_SHOP.find(x => x.gus).cost)}개로 교환</small></div></div>
+      <div class="bs-sec">⬆️ 올릴 장비 고르기</div>
+      <div class="rr-list">${[...WEAPON_SLOTS, ...ARMOR_SLOTS].map(rowOf).join('')}</div>` },
+    async x => {
+      if (x.startsWith('no:')) return toast(me.equip[x.slice(3)] ? '이미 신화 등급이에요' : '그 칸은 비어 있어요');
+      if (!x.startsWith('gu:')) return; const s = x.slice(3), it = me.equip[s], to = it && gradeNext(it.g); if (!to) return;
+      if (!have) return toast('등급 업 주문서가 없어요 · 💠 파편 탭에서 교환하세요');
+      if (!await ask(`${itemName(it)}\n${GRADES[it.g].n} → ${GRADES[to].n}\n\n성공 ${GRADE_UP.ok}% · 실패 ${GRADE_UP.fail}% · 파괴 ${GRADE_UP.boom}%\n파괴되면 장비가 사라져요${it.lk ? ' (🔒 잠금도 막지 못해요)' : ''}`, { title: '⬆️ 등급 업', ok: '주문서 사용', danger: true })) return;
+      const j = await act('/api/gear/gradeup', { slot: s }); if (!j?.gu) return;
+      await guAnim(j.gu); guResult(j.gu, b);
+    }, keep);
+}
+// 3초 두근두근 → 결과 연출 (성공 · 실패 · 파괴)
+function guAnim(r) {
+  reopen = null; sfx('skill');
+  openModal(`<div class="gu-anim beat">${guImg()}<i class="gu-ring"></i><i class="gu-ring r2"></i><b>두근두근…</b></div>`);
+  const beat = setInterval(() => sfx('click'), 500);
+  return new Promise(res => setTimeout(() => {
+    clearInterval(beat); const el = document.querySelector('.gu-anim'); if (!el) return res();
+    el.classList.remove('beat'); el.classList.add(r.res);
+    el.querySelector('b').textContent = r.res === 'ok' ? '✨ 성공!' : r.res === 'fail' ? '실패…' : '💥 파괴…';
+    if (r.res === 'ok') { sfx('levelup'); el.insertAdjacentHTML('beforeend', Array.from({ length: 16 }, (_, i) => `<i class="gu-sp" style="--a:${i * 22.5}deg;--d:${(i % 4) * .06}s"></i>`).join('')); }
+    else if (r.res === 'fail') sfx('error');
+    else { sfx('die'); el.insertAdjacentHTML('beforeend', Array.from({ length: 12 }, (_, i) => `<i class="gu-sh" style="--a:${i * 30 + 8}deg;--d:${(i % 3) * .05}s"></i>`).join('')); }
+    setTimeout(res, 1500);
+  }, 3000));
+}
+function guResult(r, b) {
+  const it = me.equip[r.slot];
+  const msg = r.res === 'ok' ? `<b style="color:${GRADES[r.to].c}">${GRADES[r.from].n} → ${GRADES[r.to].n}</b> 등급이 올랐어요!` : r.res === 'fail' ? '등급이 그대로예요. 장비는 무사해요.' : '장비가 파괴되어 사라졌어요…';
+  if (r.res === 'ok') { emote(me, '🎉'); sysMsg(`⬆️ 등급 업 성공: ${r.name} ${GRADES[r.from].n} → ${GRADES[r.to].n}`); } else if (r.res === 'boom') sysMsg(`💥 등급 업 파괴: ${r.name}`);
+  logAct(`등급 업 ${r.res === 'ok' ? '성공' : r.res === 'fail' ? '실패' : '파괴'}: ${r.name}`);
+  openModal(bsWrap({ id: 'smith', icon: r.res === 'ok' ? '✨' : r.res === 'fail' ? '😢' : '💥', name: '등급 업 결과' }, {
+    tag: `남은 주문서 ${r.left}장`,
+    body: `${it ? `<div class="rr-card" style="--gc:${GRADES[it.g].c}">${gIcon(it)}<div><b style="color:${GRADES[it.g].c}">${it.st}단계 ${GRADES[it.g].n}</b><span>${itemName(it)}</span></div></div>` : `<div class="rr-card"><span style="font-size:40px">💥</span><div><b>${r.name}</b><span>사라졌어요</span></div></div>`}<p class="gu-msg ${r.res}">${msg}</p>`,
+    foot: bbtn('back', '← 등급 업으로', '', { wide: true, main: true }),
+  }), el => wire(el, () => { S.btab.smith = 'gu'; openBuilding(smithB(), true); }));
 }
 const RR = { slot: '', k: 0, lines: [] };
 function rrSheet(keep) {
@@ -10974,6 +11043,7 @@ function addChat(m) {
   const li = document.createElement('li');
   if (m.sys) { const t = String(m.text), em = /^\p{Extended_Pictographic}/u.test(t), bad = /^(⚠️|🚫|🚨|⛔)|금지|경고|차단|쉬어/.test(t); li.className = bad ? 'sys warn' : 'sys'; li.textContent = em ? t : `${bad ? '⚠️' : '💬'} ${t}`; }
   else { if (m.mine) li.classList.add('mine'); if (m.adm) li.classList.add('adm'); if (m.chz) li.classList.add('chz'); /* 2026-11-23 1위·왕 딱지가 있으면 치지직 꼬리표는 안 보임 */ const t1 = topTagOf(m.uid), tg = t1 ? [t1] : []; li.innerHTML = `${tg.map(([, t, col]) => `<span class="toptag" style="background:${col}" title="랭킹 1위">${t}</span>`).join('')}${m.chz && !tg.length ? '<span class="chztag" title="치지직 채팅에서 온 말">치지직</span>' : ''}${m.adm ? '<span class="admtag">시장</span>' : ''}${m.lv ? `<span class="chlv">[Lv.${m.lv}]</span> ` : ''}<b>${esc(m.who)}</b> ${esc(m.text)}`; }   // 2026-11-22 이름 왼쪽에 [Lv.N]
+  if (m.brag) li.classList.add('brag');
   if (m.ai && !m.sys) { li.classList.add('ai'); li.insertAdjacentHTML('afterbegin', '<span class="aitag">NPC</span>'); }   // 2026-11-25 클로드
   const toLog = m.sys && !m.chat, log = $(toLog ? '#sysLog' : '#chatLog'); log.append(li); while (log.children.length > 80) log.firstChild.remove(); log.scrollTop = log.scrollHeight;
   if (log.hidden) $(toLog ? '#logDot' : '#chatDot')?.removeAttribute('hidden');
@@ -14271,6 +14341,7 @@ function onNet(m) {
   else if (m.t === 'jack') { JKQ.asked = 0; jkCheck(); }   // 2026-11-23 잭팟 레이드 열림
   else if (m.t === 'bingo') { BGQ.asked = 0; bgCheck(); }
   else if (m.t === 'jump') { JPQ.asked = 0; jpCheck(); }   // 2026-11-24 관리자가 점프맵을 엶   // 관리자가 빙고를 엶   // 관리자가 레이드를 엶
+  else if (m.t === 'brag') addChat({ sys: true, chat: true, brag: true, text: m.text });   // 2026-11-25 빨간 알림
   else if (m.t === 'notice') { setPin(m.text); if (!m.text) return; chatSys(`📢 공지: ${m.text}`); if (PHONE) toast(`📢 ${m.text}`); else showNotice(m.text); }
   else if (m.t === 'kick' || m.t === 'bye') { NET.want = false; chatSys(m.why); toast(m.why); }
   else if (m.t === 'maint') showMaint(m.msg);
@@ -14513,7 +14584,7 @@ const ADM_VIEW = {
       body: `<div class="adm-info">테스트 계정 전용이에요. <b>내 캐릭터만</b> 바뀌고, 쓴 기록은 서버에 남아요.</div>
         <div class="btns cheat">${B('raid', 0, '🐉 드래곤 레이드 지금 열기')}${B('raid', 1, '👹 오우거 레이드 지금 열기')}${B('god', 0, god ? '😇 갓모드 끄기' : '😇 갓모드 켜기')}</div>
         <div class="btns cheat">${B('gold', 1e6, '🪙 골드 +100만')}${B('gold', 1e8, '🪙 골드 +1억')}${B('lvup', 1, '⬆️ +1업')}${B('lvup', 10, '⏫ +10업')}${B('lv', 55, '🌟 55레벨')}${B('lv', 1, '🌱 1레벨로')}${B('pots', 0, '🥤 물약·체력 가득')}</div>
-        <div class="btns cheat">${B('gear', 0, '🗡️ 최고 장비 + 최고 강화')}${B('titles', 0, '🏷️ 칭호 모두')}${B('skins', 0, '👕 모든 스킨')}${B('rskmax', 0, '⭐ 레이드 스킨 최고')}${B('skmax', 0, '⚡ 스킬 최고')}${JOB_OPEN ? B('jobk', 0, '🎖️ 전직 처치 수 채우기') + B('jobreset', 0, '🎖️ 전직 기록 지우기') : ''}${B('rsc', 0, '🔄 옵션 변경권 +10장씩')}${TEST_SRV ? B('clonesweep', 0, '🔬 Lv.120 검증: 태엽 · 마도서관 · Lv.120 있음 3번씩 · 10분 (10배속)') + B('clonegrid', 0, '👥 한꺼번에 시험: 태엽·마도서관 × 3직업 (5배속)') + B('clone', 'job', CLN.on && CLN.mode === 'job' ? '👥 분신 시험 끄기' : '👥 분신 시험 (전직)') + B('clone', 'raw', CLN.on && CLN.mode === 'raw' ? `👥 Lv.${CLONE_RAW_LV} 분신 끄기` : `👥 Lv.${CLONE_RAW_LV} 분신 시험 (전직 없이)`) : ''}</div>
+        <div class="btns cheat">${B('gear', 0, '🗡️ 최고 장비 + 최고 강화')}${B('titles', 0, '🏷️ 칭호 모두')}${B('skins', 0, '👕 모든 스킨')}${B('rskmax', 0, '⭐ 레이드 스킨 최고')}${B('skmax', 0, '⚡ 스킬 최고')}${JOB_OPEN ? B('jobk', 0, '🎖️ 전직 처치 수 채우기') + B('jobreset', 0, '🎖️ 전직 기록 지우기') : ''}${B('rsc', 0, '🔄 옵션 변경권 +10장씩')}${B('gus', 0, '⬆️ 등급 업 주문서 +10')}${TEST_SRV ? B('clonesweep', 0, '🔬 Lv.120 검증: 태엽 · 마도서관 · Lv.120 있음 3번씩 · 10분 (10배속)') + B('clonegrid', 0, '👥 한꺼번에 시험: 태엽·마도서관 × 3직업 (5배속)') + B('clone', 'job', CLN.on && CLN.mode === 'job' ? '👥 분신 시험 끄기' : '👥 분신 시험 (전직)') + B('clone', 'raw', CLN.on && CLN.mode === 'raw' ? `👥 Lv.${CLONE_RAW_LV} 분신 끄기` : `👥 Lv.${CLONE_RAW_LV} 분신 시험 (전직 없이)`) : ''}</div>
         ${TEST_SRV ? `<div class="btns cheat"><b style="width:100%">🎖️ 바로 전직 (연출 · 비용 · 조건 없음)</b>${Object.keys(JOBS).map(j => B('jobset', j, `${JOBS[j].i} ${JOBS[j].n}${jobOf(me) === j ? ' ✔' : ''}`)).join('')}</div>` : ''}
         <div class="btns cheat">${B('wood', 1000, '🪵 목재 +1000')}${B('stone', 1000, '🪨 석재 +1000')}${B('fishmax', 1, '🎣 낚싯대·미끼 최고')}${B('farmmax', 1, '🧺 호미·비료 최고')}${B('farm', 0, '🌾 텃밭 다 자람')}${B('work', 0, '🪓 알바 창고 가득')}${B('cool', 0, '⏱️ 기다림 없애기')}</div>
         <label class="adm-ck"><input type="checkbox" data-x="lgonly:0" ${me.life?.lgOnly ? 'checked' : ''}> 🐟 전설 물고기만 낚이기 (던지면 늘 낚임)</label>

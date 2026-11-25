@@ -442,10 +442,14 @@ export const shardAvg = (box, lv) => { const od = gachaOddsOf(box, lv), gs = Obj
   let s = 0; od.forEach((p, i) => { if (p > 0) for (const [k, g] of gs) s += (p / sp) * (g.p / gp) * shardOf({ st: i + 1, g: k }); }); return s; };
 export const shardBackOf = gacha => { let t = 0; for (const box of ['w', 'a']) { const n = gacha?.[box] || 0; let i = 0; while (i < n) { const lv = gachaInfo(i).lv; let j = i; while (j < n && gachaInfo(j).lv === lv) j++; t += (j - i) * shardAvg(box, lv); i = j; } } return Math.round(t); };
 // 대장간 '파편' 탭 교환 (값 = 파편 수). 2026-11-24 사용자: 옵션 변경권 3종만
+// 2026-11-25 사용자: ⬆️ 등급 업 주문서 — 착용 장비 하나의 등급을 한 단계 올림 (최대 신화). 성공 20% · 실패 60%(그대로) · 파괴 20%(장비 사라짐)
+export const GRADE_UP = { ok: 20, fail: 60, boom: 20 };
+export const gradeNext = g => { const K = Object.keys(GRADES), i = K.indexOf(g); return i >= 0 && i < K.length - 1 ? K[i + 1] : null; };
 export const SHARD_SHOP = [
   { k: 'rs1', n: '허름한 옵션 변경권', img: 'rs1', cost: 120000, rs: 1 },
   { k: 'rs2', n: '평범한 옵션 변경권', img: 'rs2', cost: 480000, rs: 2 },
-  { k: 'rs3', n: '화려한 옵션 변경권', img: 'rs3', cost: 1200000, rs: 3 }   // 2026-11-24 사용자: 뽑기 최고 레벨에서 화려한 하나에 약 5천만 골드 (100회 1번에 파편 평균 약 4.84만 · 202.5만 골드). 비율은 사용자가 정한 1 : 4 : 10
+  { k: 'rs3', n: '화려한 옵션 변경권', img: 'rs3', cost: 1200000, rs: 3 },
+  { k: 'gus', n: '등급 업 주문서', img: 'gus', cost: 1000000, gus: 1 },   // 2026-11-25 사용자: 파편 100만 개   // 2026-11-24 사용자: 뽑기 최고 레벨에서 화려한 하나에 약 5천만 골드 (100회 1번에 파편 평균 약 4.84만 · 202.5만 골드). 비율은 사용자가 정한 1 : 4 : 10
 ];
 
 // ───────── 가챠센터 (뽑기) ─────────
