@@ -3,7 +3,7 @@
 // - 채팅 규칙(기획서 8-1)은 여기서 검사. 금칙어 목록은 서버에만 있음
 import { DurableObject } from 'cloudflare:workers';
 import { cleanChat } from './chat.js';
-import { CLAUDE_NPC, claudeCalled, claudeOn, claudeReply, claudeLog, clNear } from './claude-npc.js';   // 2026-11-25 🌱 클로드 NPC
+import { CLAUDE_NPC, claudeCalled, claudeOn, claudeReply, claudeLog, clNear, clClose } from './claude-npc.js';   // 2026-11-25 🌱 클로드 NPC
 import { maintGet, MAINT_MSG } from './maint.js';
 import { T, MW, MH, FISH_BY, fishByName, CROP_BY, wolfPetOf } from '../../assets/js/game-rules.js';
 import { SPOTS } from '../../assets/js/game-map.js';
@@ -211,7 +211,7 @@ export class Town extends DurableObject {
       try { w.send(out); } catch {}
     }
     if (r.notes.length) this.send(ws, { t: 'note', notes: r.notes });
-    if (o.cn && claudeCalled(r.text)) this.ctx.waitUntil(this.claudeTry(a, r.text).catch(() => {}));   // 2026-11-25 '@클로드 …'로 부르면 (켜져 있을 때 가끔 대답)
+    if (o.cn && (claudeCalled(r.text) || clClose(a))) this.ctx.waitUntil(this.claudeTry(a, r.text, claudeCalled(r.text)).catch(() => {}));   // 2026-11-25 사용자: 바로 옆(3칸)이면 부르지 않아도 대답   // 2026-11-25 '@클로드 …'로 부르면 (켜져 있을 때 가끔 대답)
     const DB = this.env.DB;
     await DB.prepare('INSERT INTO chat_log (user_id, nick, ch, text, at) VALUES (?, ?, ?, ?, ?)').bind(a.id, a.n, ch, r.text, t).run();
     if (Math.random() < .02)   // 채팅 기록은 30일 보관 (처리 안 된 신고 대상은 남겨 둠)
@@ -251,18 +251,25 @@ export class Town extends DurableObject {
   }
   keep(o) { this.recent.push(o); if (this.recent.length > 30) this.recent.shift(); }
   // 2026-11-25 🌱 클로드 NPC 대답 (claude-npc.js). 자주 안 함: 이 채널 20초에 한 번 · 같은 사람 60초에 한 번 · 하루 150번. 막히면 조용히 넘어감
-  async claudeTry(a, text) {
+  async claudeTry(a, text, called = true) {
     const t = Date.now();
     if (this.clOn === undefined || t - (this.clAt || 0) > 60e3) { this.clOn = await claudeOn(this.env); this.clAt = t; }
     if (!this.clOn) return;
     const C = this.cl ||= { last: 0, day: '', n: 0, users: new Map(), busy: false }, day = new Date(t + 9 * 3600e3).toISOString().slice(0, 10);
     if (C.day !== day) { C.day = day; C.n = 0; C.users.clear(); }
     const lv = a.look?.lv || 0;
-    if (C.busy || t < (C.until || 0) || t - C.last < CLAUDE_NPC.gap || t - (C.users.get(a.id) || 0) < CLAUDE_NPC.userGap || C.n >= CLAUDE_NPC.day) return claudeLog(this.env, { uid: a.id, lv, q: text, kind: 'limit' });
+    if (C.busy || t < (C.until || 0)) {   // 2026-11-25 사용자: 대답을 못 함 → 말풍선이 떠 있는 동안 온 질문은 버리지 않고 기다렸다가 대답 (가장 최근 것 하나, 부른 말이 먼저)
+      const had = !!C.q; if (!C.q || called || !C.q.called) C.q = { a, text, called };
+      if (had) return;
+      for (let i = 0; i < 40 && (C.busy || Date.now() < (C.until || 0)); i++) await new Promise(res => setTimeout(res, Math.max(150, (C.until || 0) - Date.now() + 150)));
+      const nx = C.q; C.q = null; if (nx) return this.claudeTry(nx.a, nx.text, nx.called);
+      return;
+    }
+    if (t - C.last < CLAUDE_NPC.gap || t - (C.users.get(a.id) || 0) < CLAUDE_NPC.userGap || C.n >= CLAUDE_NPC.day) return called ? claudeLog(this.env, { uid: a.id, lv, q: text, kind: 'limit' }) : undefined;
     C.busy = true;
     try {
-      const r = claudeReply(text, lv);   // 2026-11-25 미리 써 둔 대답 모음에서 고름 (비용 없음)
-      await claudeLog(this.env, { uid: a.id, lv, q: text, a: r.text, topic: r.topic, kind: r.kind });   // 모든 질문 · 대답 기록 (개선용)
+      const r = claudeReply(text, lv, called);   // 2026-11-25 미리 써 둔 대답 모음 + 규칙 기반 대화 데이터에서 고름 (비용 없음)
+      if (called || r.text) await claudeLog(this.env, { uid: a.id, lv, q: text, a: r.text, topic: r.topic, kind: called ? r.kind : r.kind + '·near' });   // 옆에서 한 말은 대답했을 때만 기록   // 모든 질문 · 대답 기록 (개선용)
       if (!r.text) return;
       C.last = t; C.users.set(a.id, t); C.n++;
       await new Promise(res => setTimeout(res, CLAUDE_NPC.wait));   // 2026-11-25 사용자: 1초 뒤 대답

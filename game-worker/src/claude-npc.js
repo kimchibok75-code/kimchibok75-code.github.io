@@ -6,14 +6,17 @@
 // - 모든 질문과 대답(무대응 · 모르는 말 · 너무 잦음 포함)은 D1 claude_log에 기록 → 대답 모음을 고칠 때 봄 (90일 보관)
 import { scanBad } from './filter.js';
 import { T } from '../../assets/js/game-rules.js';
-import { claudeLine, INTENTS } from './claude-lines.js';
+import { claudeLine, INTENTS, FALLBACK } from './claude-lines.js';
+import { INT, RESP, QA, CRISIS } from './claude-data.js';   // 2026-11-25 사용자가 준 규칙 기반 대화 데이터 (scripts/claude-data.py)
 import { PLAZA_C } from '../../assets/js/game-map.js';
 // 2026-11-25 사용자: 클로드 주위에서 하는 대화만 인식 → 마을(집 · 치복동 · 사냥 중 아님)에서 클로드 자리(광장 남쪽, 화면 game.html CL과 같은 식) CL_NEAR칸 안에 있는 사람의 말만
 export const CL_POS = { x: (PLAZA_C.x + 3.2) * T, y: (PLAZA_C.y + 3.6) * T }, CL_NEAR = 7;
+export const CL_CLOSE = 3;   // 2026-11-25 사용자: '클로드야' 없이도 바로 옆(3칸)에서 한 말에는 대답
+export const clClose = a => !!a && !a.hunt && !a.room2 && Number.isFinite(a.x) && Number.isFinite(a.y) && Math.hypot(a.x - CL_POS.x, a.y - CL_POS.y) < CL_CLOSE * T;
 export const clNear = a => !!a && !a.hunt && !a.room2 && Number.isFinite(a.x) && Number.isFinite(a.y) && Math.hypot(a.x - CL_POS.x, a.y - CL_POS.y) < CL_NEAR * T;
 
 // 2026-11-25 사용자: 클로드 관련 요소 모두 숨김 → false면 부름 · 켜기 · 상태를 모두 무시 (화면 game.html의 CL_OPEN과 같이 바꿀 것)
-export const CLAUDE_OPEN = false;
+export const CLAUDE_OPEN = false;   // 2026-11-25 사용자: 다시 열었다가 또 숨김 (코드는 그대로)
 export const CLAUDE_NPC = { id: -77, name: '클로드', gap: 0, userGap: 0, day: 1e9, maxLen: 140, wait: 1000, show: 7000 };   /* 2026-11-25 사용자: 1초 뒤 대답 · 그 말풍선(show)이 사라진 뒤에 다음 질문을 받음 */   // 2026-11-25 사용자: AI를 안 쓰니 기다릴 필요 없음 → 바로 대답 (도배는 채팅 규칙이 이미 막음: 1초 1번 · 10초 5번)
 export const claudeCalled = text => /^\s*(클로드야|@\s*클로드)/.test(String(text || ''));   // 2026-11-25 사용자: '클로드야'로 시작하면 (예전 '@클로드'도 됨)
 
@@ -34,7 +37,7 @@ const SENSITIVE = [
   /김치복.*(나이|얼굴|집|주소|실명|본명|여친|남친|애인|학교|직장|연봉|수입|돈\s*얼마)/i,
 ];
 // 대답이 무언가를 해 준 · 해 줄 것처럼 말하면 버림 (권한이 있는 척 금지)
-const PROMISE = /(지급|드렸|줬어|줄게|드릴게|보내\s*드|넣어\s*드|올려\s*드|껐어|끌게|꺼\s*드|삭제했|지웠어|막았어|풀어\s*드|해결해\s*드|처리했|처리해\s*드)/;
+const PROMISE = /(지급했|지급해\s*드|지급할게|드렸|줬어|(골드|아이템|보상|코인|티켓|돈)\S*\s*줄게|드릴게|보내\s*드|넣어\s*드|올려\s*드|껐어|끌게|꺼\s*드|삭제했|지웠어|막았어|풀어\s*드|해결해\s*드|처리했|처리해\s*드)/;
 export const claudeSensitive = text => SENSITIVE.some(re => re.test(String(text || '')));
 
 let MEM = { at: 0, on: false };
@@ -49,14 +52,39 @@ export async function claudeSet(env, on) {
   MEM = { at: Date.now(), on: !!on };
 }
 
-// 대답 고르기: { text, topic, kind } (kind: ans · fallback · sensitive). 민감하면 text 없음
-export function claudeReply(q, lv) {
-  if (claudeSensitive(q)) return { text: null, topic: '', kind: 'sensitive' };
-  const s = String(q || '').replace(/^\s*(클로드야|@\s*클로드)[\s,!?~]*/, '').trim(), it = INTENTS.find(x => x.re.test(s));
-  let text = claudeLine(q, { lv: lv || 1, now: Date.now() });
+// 2026-11-25 규칙 기반 대화 데이터: 예시 질문 6,829개와 글자 두 개씩 묶음(bigram)으로 얼마나 닮았는지 비교 → 가장 닮은 질문의 의도
+const NORM = s => String(s || '').replace(/[\s.,!?~·…'"()[\]{}:;/\\-]+/g, '').toLowerCase();
+const BIG = s => { const o = new Set(); if (s.length < 2) { if (s) o.add(s); return o; } for (let i = 0; i < s.length - 1; i++) o.add(s.slice(i, i + 2)); return o; };
+const QB = QA.map(([q, i]) => [q, i, BIG(q)]);
+export function clMatch(text) {
+  const q = NORM(text); if (!q) return null; const A = BIG(q); let best = null, bs = 0;
+  for (const [s, i, B] of QB) { if (s === q) return { i, sc: 1 }; let n = 0; for (const g of A) if (B.has(g)) n++; const sc = 2 * n / (A.size + B.size); if (sc > bs) { bs = sc; best = i; } }
+  return best == null ? null : { i: best, sc: bs };
+}
+const pickA = L => L[Math.floor(Math.random() * L.length)];
+const isCrisis = text => { const q = NORM(text); return CRISIS.some(p => q.includes(NORM(p))); };
+const REFUSE = ['그 이야기는 제가 답하기 어려워요. 게임 이야기를 해 볼까요? 🌱', '그건 대답할 수 없어요. 사냥이나 레이드 이야기라면 언제든 좋아요!'];
+// 대답 고르기: { text, topic, kind } (kind: ans · data · fallback · sensitive · crisis · skip). text가 없으면 대답 안 함
+// called = '클로드야'로 불렀음. 부르지 않고 옆에서 한 말은 확실히 알아들은 것만 대답 (아무 말에나 끼어들지 않게)
+export function claudeReply(q, lv, called = true) {
+  const s = String(q || '').replace(/^\s*(클로드야|@\s*클로드)[\s,!?~]*/, '').trim();
+  if (isCrisis(s)) return { text: pickA(RESP[INT.findIndex(x => x[0] === 'CRISIS')] || ['지금 안전이 가장 중요해요. 자살예방 상담전화 109, 긴급 시 112 · 119에 연락해 주세요.']), topic: 'CRISIS', kind: 'crisis' };   // 현실 위기 신호는 무엇보다 먼저
+  const m = s ? clMatch(s) : null, mi = m ? INT[m.i] : null;
+  const comfort = /우울|외로|힘들|지쳤|지쳐/.test(s);   /* 2026-11-25 위로가 필요한 말은 거절 대신 위로 (현실 위기 신호는 위에서 먼저 걸름) */
+  if (claudeSensitive(comfort ? q.replace(/우울/g, '') : q) || (!comfort && mi && mi[1] === 'block' && m.sc >= .5)) {   // 민감 · 권한 · 지시 바꾸기: 부르면 정중히 거절, 옆에서 한 말이면 무대응
+    if (!called) return { text: null, topic: mi?.[0] || '', kind: 'sensitive' };
+    return { text: mi && mi[1] === 'block' && m.sc >= .5 ? pickA(RESP[m.i]) : pickA(REFUSE), topic: mi?.[0] || '', kind: 'sensitive' };
+  }
+  const it = s ? INTENTS.find(x => x.re.test(s)) : INTENTS.find(x => x.k === '부름');   /* 2026-11-25 이 게임 대답(질문 모양별)이 먼저, 없으면 대화 데이터. '클로드야'만 했으면 부름 */
+  let text = null, topic = '', kind = 'skip';
+  if (it) { text = claudeLine(s, { lv: lv || 1, now: Date.now() }); topic = it.k; kind = 'ans'; }   // 이 게임 이야기(직접 쓴 대답)가 먼저
+  else if (mi && RESP[m.i] && ['reply', 'clear', 'context', 'repeat'].includes(mi[1]) && m.sc >= (called ? .45 : .62) && (called || mi[1] === 'reply' || mi[1] === 'clear')) { text = pickA(RESP[m.i]); topic = mi[0]; kind = 'data'; }
+  else if (called) { text = pickA(FALLBACK); kind = 'fallback'; topic = mi ? mi[0] + '?' : ''; }
+  if (!text) return { text: null, topic: mi?.[0] || '', kind: 'skip' };
   text = String(text).replace(/\s+/g, ' ').trim();
-  if (scanBad(text).hit || PROMISE.test(text)) return { text: null, topic: it?.k || '', kind: 'sensitive' };
-  return { text: [...text].length > CLAUDE_NPC.maxLen ? [...text].slice(0, CLAUDE_NPC.maxLen - 1).join('') + '…' : text, topic: it?.k || '', kind: it ? 'ans' : 'fallback' };
+  text = String(typeof text === 'function' ? text({ lv: lv || 1, now: Date.now() }) : text).replace(/\s+/g, ' ').trim();
+  if (scanBad(text).hit || PROMISE.test(text)) return { text: null, topic, kind: 'sensitive' };
+  return { text: [...text].length > CLAUDE_NPC.maxLen ? [...text].slice(0, CLAUDE_NPC.maxLen - 1).join('') + '…' : text, topic, kind };
 }
 // 기록 (모든 질문 · 대답)
 export async function claudeLog(env, o) {

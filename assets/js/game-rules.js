@@ -1332,6 +1332,11 @@ export const VILLAGE = [
   { id: 'spa', n: '마을 온천', i: '💧', need: { wood: 6000, stone: 10000, gold: 5000000 }, fx: { hpP: 5, regen: .5 } },
   { id: 'bridge', n: '무지개 다리', i: '🌈', need: { wood: 14000, stone: 14000, gold: 10000000 }, fx: { atkP: 5 } },
   { id: 'tower', n: '김치복 기념탑', i: '👑', need: { wood: 25000, stone: 25000, gold: 25000000 }, fx: { expP: 5, goldP: 5 } },
+  // 2026-11-25 사용자: 6개가 다 지어져서 가이드 '기부하기'가 막힘 → 아주 빡센 4개 추가 (골드 특히 많이, 목재 · 석재도 많이)
+  { id: 'gate', n: '황금 성문', i: '🚪', need: { wood: 100000, stone: 100000, gold: 500000000 }, fx: { goldP: 2 } },   /* 사용자: 효과는 작게 */
+  { id: 'wheel', n: '마을 대관람차', i: '🎆', need: { wood: 150000, stone: 150000, gold: 1250000000 }, fx: { expP: 2 } },
+  { id: 'wtree', n: '세계수', i: '🌳', need: { wood: 250000, stone: 250000, gold: 2500000000 }, fx: { atkP: 2, hpP: 2 } },
+  { id: 'star', n: '별빛 천문대', i: '🌟', need: { wood: 400000, stone: 400000, gold: 5000000000 }, fx: { goldP: 2, expP: 2, fishC: 5 } },
 ];
 export const giveScore = g => (g.wood || 0) + (g.stone || 0) * 1.2 + (g.gold || 0) / 500;   // 골드는 벌기 쉬워서 낮게
 // 마을 전체 효과 합계 (사건 + 방송 + 다 지은 건물)

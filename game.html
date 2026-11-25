@@ -12227,10 +12227,10 @@ const KC = (() => { const [dx, dy] = door('fishshop');
 // 김치복(관리자)이 누르면 켜고 끔 (서버 settings 'claude_npc'), 다른 사람이 누르면 안내 창
 const CLD = { on: false };
 // 2026-11-25 사용자: 클로드 관련 요소 모두 숨김 → false면 마을에 안 보이고 누를 수도 없고 채팅 대답 · 알림도 없음 (서버 claude-npc.js의 CLAUDE_OPEN과 같이 바꿀 것)
-const CL_OPEN = false;
+const CL_OPEN = false;   // 2026-11-25 사용자: 다시 열었다가 또 숨김 (서버 claude-npc.js CLAUDE_OPEN도 false)
 const CL = { cl: true, name: '🌱 클로드', x: (PLAZA_C.x + 3.2) * T, y: (PLAZA_C.y + 3.6) * T, dir: -1, seed: 2.9, sit: -1, path: [], moving: false, face: FACES[1], body: BODIES[4], eyes: 'cyber', hat: 'wind', hatHair: true, hair: 'h5', hairC: HAIR_COLORS[1],
   suit: 'wind', wsk: { staff: 'wind' }, cls: 'staff', aura: 'wind',   /* 2026-11-25 사용자: 사야 하는 것까지 전체 스킨에서 → 클로드가 고름: 바람의 정령 (보이지 않게 곁에서 돕는 바람) + 사이버 눈 (AI라는 표시) + 바람 세트 이펙트 */ equip: {}, enh: {}, lv: 1, next: 6, bubble: null };
-const CL_HINT = ['가까이 와서 \'클로드야\'라고 불러 봐요!', '궁금한 거 있어요? \'클로드야 사냥터\'처럼 물어봐요', '오늘은 어느 사냥터 가요?', '분수에 소원 빌어 봤어요?'];
+const CL_HINT = ['바로 옆에 와서 말을 걸어 봐요!', '궁금한 거 있어요? \'클로드야 사냥터\'처럼 물어봐요', '오늘은 어느 사냥터 가요?', '분수에 소원 빌어 봤어요?'];
 function clTick(dt) {
   const near = Math.hypot(me.x - CL.x, me.y - CL.y) < 9 * T;
   if (near && Math.abs(me.x - CL.x) > 8) CL.dir = me.x < CL.x ? -1 : 1;
@@ -12248,10 +12248,10 @@ const clHit = w => !me.room && Math.abs(w.x - CL.x) < 16 && w.y > CL.y - 58 && w
 async function clTap() {
   if (me.admin) {   // 김치복: 누르면 켜고 끔
     const on = !CLD.on, j = await act('/api/admin/claude', { on }); if (!j) return;
-    CLD.on = !!j.on; toast(CLD.on ? '🌱 클로드를 깨웠어요 (가까이에서 「클로드야 …」로 부르면 대답해요)' : '🌱 클로드를 재웠어요'); return;
+    CLD.on = !!j.on; toast(CLD.on ? '🌱 클로드를 깨웠어요 (바로 옆에서 말하면 대답해요)' : '🌱 클로드를 재웠어요'); return;
   }
   openModal(`<h3>🌱 클로드</h3><p>광장을 지키는 <b>안내 주민</b>이에요. 미리 준비한 대답으로 게임을 알려 줘요. ${CLD.on ? '지금 깨어 있어요.' : '지금은 자고 있어요. 김치복님이 깨우면 대답해요.'}</p>
-    <ul class="muted" style="padding-left:18px;line-height:1.6"><li>클로드 <b>가까이(7칸 안)</b>에서 채팅으로 <b>클로드야</b>로 시작해서 말하면 대답해요. 멀리서 한 말은 안 들려요</li><li>예: <b>클로드야 사냥터 추천</b> · <b>클로드야 레이드 언제야</b> · <b>클로드야 전직</b></li><li>게임 이야기에만 대답해요. 개인적이거나 민감한 질문에는 대답하지 않아요</li><li>클로드에게 한 말과 대답은 더 좋은 대답을 만들려고 기록돼요. <b>개인정보는 보내지 마세요</b></li></ul><button class="close" data-close>닫기</button>`);
+    <ul class="muted" style="padding-left:18px;line-height:1.6"><li>클로드 <b>바로 옆(3칸 안)</b>에서 채팅하면 알아들은 말에 대답해요. 조금 떨어져서(7칸 안)는 <b>클로드야</b>로 시작해서 불러 주세요. 멀리서 한 말은 안 들려요</li><li>예: <b>클로드야 사냥터 추천</b> · <b>클로드야 레이드 언제야</b> · <b>클로드야 전직</b></li><li>게임 이야기에만 대답해요. 개인적이거나 민감한 질문에는 대답하지 않아요</li><li>클로드에게 한 말과 대답은 더 좋은 대답을 만들려고 기록돼요. <b>개인정보는 보내지 마세요</b></li></ul><button class="close" data-close>닫기</button>`);
 }
 const KC_LINES = () => {
   const h = Math.max(1, Math.floor((Date.now() - KC_SINCE) / 3600e3)), L = LIFE(), r = L?.fish?.rod ?? 0, nx = r < 9 ? RODS[r + 1] : null, casts = fishCasts(L?.cnt);
@@ -14138,7 +14138,7 @@ function netMove(p, m) {
 }
 function onNet(m) {
   if (m.t === 'busy') { NET.busyKind = m.kind; return; }
-  if (m.t === 'claude' && CL_OPEN) { CLD.on = !!m.on; addChat({ sys: true, chat: true, text: CLD.on ? '🌱 클로드가 깨어났어요! 광장 남쪽 클로드 가까이에서 「클로드야 …」로 부르면 대답해요 (한 말은 기록돼요 · 개인정보는 보내지 마세요)' : '🌱 클로드가 잠들었어요' }); }   // 2026-11-25
+  if (m.t === 'claude' && CL_OPEN) { CLD.on = !!m.on; addChat({ sys: true, chat: true, text: CLD.on ? '🌱 클로드가 깨어났어요! 광장 남쪽 클로드 바로 옆에서 말을 걸면 대답해요 (한 말은 기록돼요 · 개인정보는 보내지 마세요)' : '🌱 클로드가 잠들었어요' }); }   // 2026-11-25
   if (m.t === 'legend' && (m.k === 'fish' || m.k === 'crop')) LEG[m.k] = m.v;   // 2026-11-21 새 전설 물고기·작물 → 전광판
   if (m.t === 'hi') {
     legendLoad(); setPin(m.pin?.text);
