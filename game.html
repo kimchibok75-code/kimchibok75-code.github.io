@@ -1022,8 +1022,8 @@ body.hunting .side { display: none; }
 @keyframes rlIn { from { opacity: 0; transform: translate(-50%, -20px); } } @keyframes rlSpin { to { transform: rotate(360deg); } } @keyframes rlShake { 50% { transform: translateX(-50%) scale(1.03); } }
 @media (max-width: 600px) { #rlBox { flex-wrap: wrap; } #rlBox button { width: 100%; } }
 /* 2026-11-22 공지: PC는 화면 위 가운데에 크게 (휴대폰은 예전처럼 토스트) */
-#noticeBox { position: fixed; left: 50%; top: max(130px, 18vh); transform: translateX(-50%); z-index: 9998; display: flex; align-items: center; gap: 14px; max-width: min(820px, calc(100vw - 40px)); padding: 14px 26px 14px 18px; border-radius: 18px;
-  background: rgba(31,42,58,.94); color: #fff; box-shadow: 0 12px 40px rgba(0,0,0,.4), 0 0 0 3px #ffd166; animation: rlIn .35s ease-out; pointer-events: none; transition: opacity .6s; }
+#noticeBox { position: fixed; left: 50%; top: 14px; transform: translateX(-50%); z-index: 9998; display: flex; align-items: center; gap: 10px; max-width: min(620px, calc(100vw - 40px)); padding: 8px 18px 8px 12px; border-radius: 14px; cursor: pointer;   /* 2026-11-25 건의: 가운데 크게 떠서 화면을 가림 → 맨 위에 작게, 누르면 닫힘 */
+  background: rgba(31,42,58,.94); color: #fff; box-shadow: 0 12px 40px rgba(0,0,0,.4), 0 0 0 3px #ffd166; animation: rlIn .35s ease-out; transition: opacity .6s; }
 #wishPop { position: fixed; left: 50%; top: 42%; transform: translate(-50%, -50%); z-index: 10000; display: flex; align-items: center; gap: 14px; width: max-content; max-width: min(560px, calc(100vw - 32px)); box-sizing: border-box; padding: 16px 24px 16px 18px; border-radius: 20px;
   background: rgba(31,42,58,.95); color: #fff; box-shadow: 0 14px 44px rgba(0,0,0,.45), 0 0 0 3px #7fd3ff; animation: wpIn .3s cubic-bezier(.2,1.4,.4,1); transition: opacity .5s; cursor: pointer; }   /* 2026-11-23 소원 결과 3초 팝업 */
 #lukWarn { position: fixed; left: 50%; top: 38%; transform: translate(-50%, -50%); z-index: 10001; display: grid; gap: 6px; text-align: center; width: max-content; max-width: calc(100vw - 32px); padding: 16px 22px; border-radius: 16px; background: rgba(40, 6, 6, .92); border: 3px solid #ff3b30; color: #fff; box-shadow: 0 0 0 4px rgba(255,59,48,.25), 0 12px 40px rgba(0,0,0,.5); cursor: pointer; animation: lwIn .35s ease-out; transition: opacity .5s; font-family: "IBM Plex Sans KR", sans-serif; }
@@ -1039,8 +1039,8 @@ body.hunting .side { display: none; }
 }
 @keyframes wpInM { from { opacity: 0; transform: translate(-50%, -12px) scale(.92); } to { opacity: 1; transform: translateX(-50%) scale(1); } }
 @keyframes wpIn { from { opacity: 0; transform: translate(-50%, -50%) scale(.7); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
-#noticeBox.out { opacity: 0; } #noticeBox .nb-ic { font-size: 34px; flex: none; } #noticeBox .nb-ic img { width: 40px; height: 40px; }
-#noticeBox .nb-tx { display: grid; gap: 2px; min-width: 0; } #noticeBox small { font-size: 13px; font-weight: 800; color: #ffd166; letter-spacing: .05em; } #noticeBox b { font-size: 24px; line-height: 1.35; word-break: keep-all; overflow-wrap: anywhere; }
+#noticeBox.out { opacity: 0; pointer-events: none; } #noticeBox .nb-ic { font-size: 22px; flex: none; } #noticeBox .nb-ic img { width: 26px; height: 26px; }
+#noticeBox .nb-tx { display: grid; gap: 2px; min-width: 0; } #noticeBox small { font-size: 11px; font-weight: 800; color: #ffd166; letter-spacing: .05em; } #noticeBox b { font-size: 16px; line-height: 1.35; word-break: keep-all; overflow-wrap: anywhere; }
 .tagpv { display: inline-block; margin-left: 8px; padding: 1px 9px; border-radius: 999px; color: #fff; font-size: 12px; font-weight: 800; vertical-align: middle; }
 .tagsw { display: flex; flex-wrap: wrap; gap: 6px; } .tagsw .tsw { min-width: 30px; height: 30px; border-radius: 15px; border: 2px solid rgba(31,42,58,.25); background: var(--tc); color: #fff; font-size: 11px; font-weight: 800; padding: 0 8px; cursor: pointer; } .tagsw .tsw.on { border-color: var(--ink); box-shadow: 0 0 0 2px #fff inset; }
 .arow > button { width: 32px; height: 32px; border-radius: 9px; border: 2px solid var(--ink); background: #fff; font-weight: 700; font-size: calc(15px * min(var(--fs), 1.15)); line-height: 1; padding: 0; display: grid; place-items: center; }
@@ -1438,10 +1438,10 @@ body.clone #app > :not(.stage), body.clone #chat, body.clone .hud, body.clone #q
   .hud #placeChip, .hud #homeBtn, .hud #setBtn { display: none; }
   .hud { padding-right: 60px; }
   /* 2026-11-23 사용자: 사냥 중엔 오른쪽 버튼 줄이 숨으니 그 자리까지 쓰고, 칩은 줄바꿈 없이 한 줄 (넘치면 긴 칩이 … 으로 줄어듦) */
-  body.hunting .hud { padding-right: 46px; flex-wrap: nowrap; }
+  body.hunting .hud { padding-right: 46px; flex-wrap: wrap; }   /* 2026-11-25 사용자: 한 줄로 줄이면 칩 글씨가 잘리고 밖으로 튀어나감 → 다시 줄바꿈 (사냥 현황판은 칩 줄 아래로 저절로 내려감) */
   /* 2026-11-23 사용자: 사냥터에서는 ☰ 메뉴가 숨으니 오른쪽 위에 ⚙️ 설정 버튼 */
   body.hunting .hud #setBtn { display: grid; position: absolute; top: 0; right: 0; flex-shrink: 0; }
-  body.hunting .hud .chip { flex-shrink: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  body.hunting .hud .chip { flex-shrink: 0; white-space: nowrap; }
   body.hunting .hud #coinChip { flex-shrink: 0; }
   /* 오른쪽: ☰ 메뉴(누르면 펼쳐짐) · 바로가기 · 자동. 확대 +/- 없앰 (두 손가락으로 확대) */
   .rcol { top: 8px; }
@@ -4577,8 +4577,16 @@ function raidMsg(m) {
   if (m.t === 'end') { RD.fail = !!m.fail; raidEnd(); }
 }
 // 드래곤 체력 바 (2026-11-18): 화면 위 창 대신 드래곤 발 아래에 바로 그림
-function raidHpBar(x, y, e) {
-  const k = e < 0 || !RD.max ? 1 : Math.max(0, Math.min(1, RD.hp / RD.max)), w = 230, h = 18, l = x - w / 2;   // 깨어나기 전에는 가득
+// 2026-11-25 사용자: 보스 체력은 화면 위 가운데 (위쪽 상자들과 안 겹치는 높이, 휴대폰도). 예전엔 보스 발밑 지도 위에 있었음
+const RHB = { at: 0, y: 12, w: 300 };
+function raidHpTop() {
+  const t0 = performance.now(); if (t0 - RHB.at < 400) return RHB.y; RHB.at = t0;
+  const cr = cv.getBoundingClientRect(), w = RHB.w = Math.max(160, Math.min(PHONE ? 320 : 420, W - 24)), l = cr.left + W / 2 - w / 2 - 6, r = l + w + 12; let y = 10;
+  for (const el of document.querySelectorAll('.hud > *, #raidBox, .rcol, #questBox')) { if (el.hidden) continue; const b = el.getBoundingClientRect(); if (!b.width || !b.height || b.top - cr.top > H * .45 || b.right < l || b.left > r) continue; y = Math.max(y, b.bottom - cr.top + 8); }
+  return RHB.y = y;
+}
+function raidHpBar(x, y, e, w = 230, h = 18) {
+  const k = e < 0 || !RD.max ? 1 : Math.max(0, Math.min(1, RD.hp / RD.max)), l = x - w / 2;   // 깨어나기 전에는 가득
   RD.hpShow = RD.hpShow == null ? k : RD.hpShow + (k - RD.hpShow) * .12;   // 깎인 만큼 하얗게 남았다가 따라옴
   ctx.save();
   ctx.fillStyle = INK; rr(ctx, l - 3, y - 3, w + 6, h + 6, 11); ctx.fill();
@@ -4588,8 +4596,8 @@ function raidHpBar(x, y, e) {
   if (RD.hpShow > k) { ctx.fillStyle = 'rgba(255,240,220,.85)'; ctx.fillRect(l, y, w * RD.hpShow, h); }
   if (k > 0) { const og = RD.boss === 'ogre', lk = RD.boss === 'lich', gr = ctx.createLinearGradient(l, 0, l + w, 0); gr.addColorStop(0, og ? '#5f9a2e' : lk ? '#4a6cff' : '#ff3d23'); gr.addColorStop(1, og ? '#c7e05a' : lk ? '#a8ecff' : '#ffb02e'); const bw = Math.max(2, w * k); ctx.fillStyle = gr; ctx.fillRect(l, y, bw, h); ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(l + bw - 1.5, y, 1.5, h); ctx.fillStyle = 'rgba(255,255,255,.28)'; ctx.fillRect(l, y + 2, bw, 4); }
   ctx.restore();
-  const label = RD.ended ? '처치!' : e < 0 ? `${Math.ceil(-e)}초 뒤 깨어나요` : `${RD.rage ? '🔥 광폭화 · ' : ''}${RB().n} ${Math.ceil(k * 100)}%${lichHealing() ? ' · 💚 회복 중' : ''}`;
-  ctx.font = '800 12.5px "IBM Plex Sans KR", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const label = RD.ended ? (RD.fail ? '실패' : '처치!') : e < 0 ? `${Math.ceil(-e)}초 뒤 깨어나요` : `${RD.rage ? '🔥 광폭화 · ' : ''}${RB().n} ${Math.ceil(k * 100)}%${lichHealing() ? ' · 💚 회복 중' : ''} · ⏱ ${fmtSec(Math.max(0, Math.ceil(RAID.max / 1000 - e)))}`;
+  ctx.font = `800 ${h >= 20 ? 14 : 12.5}px "IBM Plex Sans KR", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.lineJoin = 'round'; ctx.strokeText(label, x, y + h / 2 + .5);
   ctx.fillStyle = '#fff'; ctx.fillText(label, x, y + h / 2 + .5);
   ctx.restore();
@@ -4608,11 +4616,11 @@ function raidHud() {
   if (!RD.ended && e > RAID.max / 1000 + 15) { RD.ended = true; try { RD.ws?.close(); } catch {} raidClaim(RD.start); }   // 끝났다는 알림을 못 받았으면 직접 물어봄 (끝없이 남지 않게)
   $('#raidN').textContent = `${RPN()}명${RD.hlpN ? ` + 주민 ${RD.hlpN}` : ''}`;
   { const on = DEVB() && e < -1 && !RD.ended; if ($('#raidNow').hidden === on) $('#raidNow').hidden = !on; }   // 2026-11-22 개발자 '바로 시작'은 모집 중 테스트 계정에만
-  $('#raidMsg').textContent = RD.ended ? (RD.fail ? `💀 시간 안에 ${RB().obj} 쓰러뜨리지 못했어요… (보상 없음)` : `🎉 ${RB().obj} 쓰러뜨렸어요!`) : RD.rage && !RD.dead ? `🔥 광폭화! 보스 공격이 더 아프고 단단해졌어요. 사람이 모인 곳을 노려요 — 흩어져서 피하세요` : RD.dead ? '💤 쓰러졌어요… 끝날 때까지 응원해 주세요 (보상은 받아요)' : lichHealing() ? '💀 해골 병사가 살아 있는 동안 서리 해골 군주가 회복해요 — 해골부터 잡으세요!' : e < 0 ? `곧 ${RB().n} 보스가 깨어나요! ${RD.boss === 'lich' ? '바닥에 푸른 표시가 뜨면' : '바닥이 빨개지면'} 피하세요` : `${RD.boss === 'lich' ? '바닥에 푸른 표시가 뜨면' : '바닥이 빨개지면'} 피하세요! 공격·스킬은 자동이에요 (${PHONE ? '바닥을 눌러 이동' : `화살표·WASD·클릭으로 이동, ${KN('jump')} 점프`})`;
+  $('#raidMsg').textContent = RD.ended ? (RD.fail ? `💀 시간 안에 ${RB().obj} 쓰러뜨리지 못했어요… (보상 없음)` : `🎉 ${RB().obj} 쓰러뜨렸어요!`) : RD.rage && !RD.dead ? `🔥 광폭화! 보스 공격이 더 아프고 단단해졌어요. 사람이 모인 곳을 노려요 — 흩어져서 피하세요` : RD.dead ? '💤 쓰러졌어요… 끝날 때까지 응원해 주세요 (쓰러지면 골드·경험치 절반)' : lichHealing() ? '💀 해골 병사가 살아 있는 동안 서리 해골 군주가 회복해요 — 해골부터 잡으세요!' : e < 0 ? `곧 ${RB().n} 보스가 깨어나요! ${RD.boss === 'lich' ? '바닥에 푸른 표시가 뜨면' : '바닥이 빨개지면'} 피하세요` : `${RD.boss === 'lich' ? '바닥에 푸른 표시가 뜨면' : '바닥이 빨개지면'} 피하세요! 공격·스킬은 자동이에요 (${PHONE ? '바닥을 눌러 이동' : `화살표·WASD·클릭으로 이동, ${KN('jump')} 점프`})`;
 }
 // 보스 공격이 닿는 곳인지 (x, y = 픽셀)
 // 2026-11-25 사용자: 휴대폰은 피하기 힘들다 → 예고를 1.35배 일찍 보여 주고, 맞는 범위 82%, 안전 구역 판정 118%, 노림은 더 늦게
-const RAID_EASE = PHONE ? { warn: 1.35, hit: .82, safe: 1.18, still: 2.3, trk: 1.35 } : { warn: 1, hit: 1, safe: 1, still: 1.5, trk: 1 };
+const RAID_EASE = PHONE ? { warn: 1.5, hit: .75, safe: 1.25, still: 3.5, trk: 1.5, rest: 2.2 } : { warn: 1, hit: 1, safe: 1, still: 1.5, trk: 1, rest: .45 };   // 2026-11-25 사용자: 휴대폰 더 너그럽게 (가만히 3.5초 · 바위 뒤 2.2초 쉼 · 예고 1.5배 · 맞는 범위 75%)
 function raidIn(p, x, y) {
   const D0 = DRAGON(), H = RAID_EASE.hit, SF = RAID_EASE.safe;
   if (p.k === 'ramp' || p.k === 'rstep') return false;   // 2026-11-25 난동 돌진은 ogTick이 길 위에서 따로 봄
@@ -4784,7 +4792,7 @@ async function raidClaim(start) {
   for (const x of list) sysMsg(`${B.i} 레이드 전용 스킨: ${skName(x.skin)} Lv.${x.lv || 1} (${x.n || 1}개)`);
   if (list.length) emote(me, '🎉');
   const skLi = x => `<li class="raidskin">${B.i} <b>${(x.lv || 1) > 1 || (x.n || 1) > 1 ? '한 개 더!' : '새 스킨!'}</b> ${skName(x.skin)} <b>Lv.${x.lv || 1}</b>${x.lv > 1 && x.n === 2 ** (x.lv - 1) ? ' ⬆️ 레벨 업!' : ''}<br><small>${rskNeed(x.lv || 1) ? `다음 레벨까지 ${x.n || 1} / ${rskNeed(x.lv || 1)}개` : '최고 레벨'}</small></li>`;
-  openModal(`<h3>🎉 ${B.n} 처치!</h3><p>${r.n}명이 함께 싸웠어요. 내 피해 <b>${(r.dmg || 0).toLocaleString()}</b> (${r.rank}등)${r.dead ? ' · 쓰러졌지만 끝까지 함께했어요' : ''}</p>
+  openModal(`<h3>🎉 ${B.n} 처치!</h3><p>${r.n}명이 함께 싸웠어요. 내 피해 <b>${(r.dmg || 0).toLocaleString()}</b> (${r.rank}등)${r.dead ? ' · 쓰러져서 골드·경험치 50%' : ''}</p>
     <ul class="raidinfo"><li>🪙 골드 <b>+${r.gold.toLocaleString()}</b> <small>(Lv × 66,000${r.rankMul > 1 ? ` · 피해 ${r.rank}위 ×${r.rankMul}` : ''})</small></li><li>✨ 경험치 <b>+${r.exp.toLocaleString()}</b>${r.up ? ` · <b>레벨 업!</b>` : ''}</li>
     ${list.length ? `<li class="muted" style="list-style:none">🎁 전용 스킨 <b>${list.length}개</b>${list.length > 1 ? ' (행운의 2개!)' : ''} · 가지고만 있어도 효과</li>` + list.map(skLi).join('') : '<li class="muted">전용 스킨이 모두 최고 레벨이라 골드로 받았어요</li>'}</ul>
     <button class="btn main" data-close>마을로</button>`);
@@ -6924,7 +6932,7 @@ function ogTick(dt, e, live) {   // 오우거 레이드 매 장면: 파편·먼�
   if (RD.trk && (RD.trk.t += dt) >= OG2.trkWarn * RAID_EASE.trk) {
     const q = RD.trk; RD.trk = null; ogSlam(q.x, q.y, 1.5, 1); sfx('boom');
     if (Math.hypot(me.x - q.x, me.y - q.y) < OG2.trkR * T * RAID_EASE.hit) ogDmg(Math.min(OG2.trkHit[2], OG2.trkHit[0] + OG2.trkHit[1] * q.n), q.n ? '또 노림!' : '노림!', true);
-    RD.trkN = (RD.trkN || 0) + 1; RD.stT = RAID_EASE.still - OG2.rest * RAID_EASE.trk;   // 계속 서 있으면 바로 또 (점점 아픔)
+    RD.trkN = (RD.trkN || 0) + 1; RD.stT = RAID_EASE.still - RAID_EASE.rest;   // 계속 서 있으면 바로 또 (점점 아픔)
   }
 }
 function ogDoomWarn(p, k, now, left) {   // 죽음의 회오리 예고: 맵 전체 붉게 + 안쪽으로 빨려 드는 바람 + 초록 안전 구역 빛기둥 + 큰 숫자
@@ -7227,7 +7235,11 @@ function renderRaid(now) {
   let others = [...RD.ps.values()].filter(inV); if (PHONE && others.length > 25) others = others.sort((a, b) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y)).slice(0, 25); others = gfxNear(others);
   if (RD.boss === 'lich' && RD.sk) for (const o of RD.sk.values()) if (inV(o)) list.push({ y: o.y, f: () => lichSkDraw(o) });   // 2026-11-22 해골 병사
   for (const o of others) list.push({ y: o.y, f: () => { ctx.save(); if (o.dead) ctx.globalAlpha = .45; if (o.ride) { jfxRide(ctx, o.x, o.y + 6, o.dir || 1, o.moving, clock + o.seed, o.jz || 0); drawChar(ctx, o.x, o.y + 6, { ...o, jz: (o.jz || 0) + RIDE_UP, moving: false }, clock + o.seed); } else drawChar(ctx, o.x, o.y + 6, o, clock + o.seed); ctx.restore(); } });
-  list.push({ y: me.y, f: () => { ctx.save(); if (RD.dead) ctx.globalAlpha = .5; if (me.hurt > 0 && Math.floor(clock * 16) % 2) ctx.globalAlpha *= .45; if (RD.ride > 0) { jfxRide(ctx, me.x, me.y + 6, me.dir || 1, me.moving, clock, me.jz || 0); drawChar(ctx, me.x, me.y + 6, { ...me, jz: (me.jz || 0) + RIDE_UP, moving: false }, clock); } else drawChar(ctx, me.x, me.y + 6, me, clock); ctx.restore(); raidAura(); } });
+  // 2026-11-25 사용자: 레이드에서 내가 거의 안 보임 → 내 캐릭터는 정렬 목록에서 빼고 효과까지 다 그린 뒤 맨 위에 초록 테두리로 (아래 meTop)
+  const meTop = () => { let a = RD.dead ? .5 : 1; if (me.hurt > 0 && Math.floor(clock * 16) % 2) a *= .45;
+    if (RD.ride > 0) { ctx.save(); ctx.globalAlpha = a; jfxRide(ctx, me.x, me.y + 6, me.dir || 1, me.moving, clock, me.jz || 0); ctx.restore(); jkGlow({ ...me, jz: (me.jz || 0) + RIDE_UP, moving: false }, clock, '#35e06b', a); }
+    else jkGlow(me, clock, '#35e06b', a);
+    raidAura(); };
   list.sort((a, b) => a.y - b.y).forEach(o => o.f());
   if (RD.boss === 'lich') { lichArrows(); lichTop(now, D0, e); }
   if (RD.boss === 'ogre') ogTop(e, D0, now); else if (RD.ox?.length || RD.od?.length) ogTop(e, D0, now);
@@ -7249,7 +7261,7 @@ function renderRaid(now) {
   jfxGustDraw(ctx);   // 2026-11-23 늑대 질풍 (레이드)
   if (RD.curse) jfxCurse(ctx, 1, RD.curse, clock, [{ x: D0.x + (RD.ldx || 0), y: D0.y + (RD.ldy || 0) - 60, d: { s: 1.6 } }]);   // 보스 머리 위 해골 인장
   jfxDraw(ctx);   // 2026-11-23 전직 스킬 연출 (레이드)
-  raidHpBar(D0.x + (RD.boss === 'lich' ? RD.ldx || 0 : 0), D0.y + 22 + (RD.boss === 'lich' ? RD.ldy || 0 : 0), e);
+  meTop();
   // 이름표 · 숫자
   for (const o of others) { ctx.save(); if (o.dead) ctx.globalAlpha = .55; nameTag(o, now); ctx.restore(); }
   nameTag(me, now);
@@ -7257,6 +7269,7 @@ function renderRaid(now) {
   for (const f of RD.floats) { ctx.globalAlpha = Math.min(1, (1 - f.t) * 2.5) * DMA(); ctx.font = `900 ${f.size}px "IBM Plex Sans KR", sans-serif`; ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(31,42,58,.9)'; const y = f.y - f.t * 40; ctx.strokeText(f.text, f.x, y); ctx.fillStyle = f.color; fillTextIco(ctx, f.text, f.x, y); }
   ctx.globalAlpha = 1;
   raidIntro(e);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); raidHpBar(W / 2, raidHpTop(), e, RHB.w, PHONE ? 18 : 22);
   if (RD.lflash > 0) { ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = `rgba(225,245,255,${RD.lflash * 1.3})`; ctx.fillRect(0, 0, W, H); }   // 서리 폭발 번쩍
   // 맞으면 화면 가장자리 빨갛게
   if (RD.flash > 0) { ctx.setTransform(DPR, 0, 0, DPR, 0, 0); const g = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .3, W / 2, H / 2, Math.max(W, H) * .7); g.addColorStop(0, 'rgba(255,0,0,0)'); g.addColorStop(1, `rgba(255,40,30,${RD.flash * 1.4})`); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
@@ -10975,6 +10988,7 @@ addEventListener('mousemove', e => { if (!CMIN.on) return; const r = $('#chat').
 addEventListener('resize', () => { if (CMIN.on && !isPC()) { $('#chat').classList.remove('mini'); } else if (CMIN.on) $('#chat').classList.add('mini'); });
 $('#chatIn').addEventListener('blur', () => $('#chat').classList.remove('typing'));   // 2026-11-24 사용자: 최소화 상태에서도 Enter로 채팅 (입력칸만 잠깐, 창은 그대로 최소화)
 requestAnimationFrame(() => chatMinSet(CMIN.on));
+if (!isPC()) $('#chatMinBtn').style.display = 'none';   // 2026-11-25 사용자: 채팅 최소화(—)는 PC에만
 $('#chatSizeReset').onclick = () => { SZ.cw = 460; SZ.ch = 132; applySize(true); };
 addEventListener('pointerdown', e => { if (!$('#chatPop').hidden && !e.target.closest('#chatPop, #chatSetBtn')) { $('#chatPop').hidden = true; $('#chatSetBtn').setAttribute('aria-expanded', 'false'); } });
 // 오른쪽 위 손잡이를 끌면 채팅창 너비·높이가 바로 바뀜 (왼쪽 아래가 고정)
@@ -11132,7 +11146,7 @@ function menuDotSync() { const a = $('#admBtn'), on = (!a.hidden && !!a.dataset.
 var PAD_COVER = 0;   // 휴대폰에서 아래 창이 가리는 높이 (follow가 지도 맨 아래도 보이게 씀)
 function padPos() { const p = $('#panel'); if (!p) return; const r = p.getBoundingClientRect(), dock = r.height && r.width >= innerWidth * .9, b = dock ? Math.max(0, innerHeight - r.top) : 0;   /* 2026-11-24 아래에 붙은 창(휴대폰 세로)일 때만. 가로 휴대폰·태블릿은 캐릭터창이 왼쪽 세로 줄이라 예전엔 화면 높이 전체만큼 올라가 점프·공격 버튼이 화면 밖으로 사라졌음 */ PAD_COVER = b; document.documentElement.style.setProperty('--padb', Math.round(b) + 'px'); }
 addEventListener('resize', padPos); try { new ResizeObserver(padPos).observe($('#panel')); } catch {}
-setInterval(() => { padPos(); try { document.body.classList.toggle('panel-open', $('#panel').classList.contains('open')); document.body.classList.toggle('chat-open', $('#chat').classList.contains('expanded') || $('#chat').contains(document.activeElement)); menuDotSync(); document.body.classList.toggle('raiding', !!RD); document.body.classList.toggle('ingame', !$('#app').hidden && !S.away); document.body.classList.toggle('modal-open', !modal.hidden); padIcon(); $('#apUse').classList.toggle('off', !spaceTarget()); auSync(); } catch {} }, 250);
+setInterval(() => { padPos(); try { document.body.classList.toggle('panel-open', $('#panel').classList.contains('open')); document.body.classList.toggle('chat-open', $('#chat').classList.contains('expanded') || $('#chat').contains(document.activeElement) && document.activeElement.matches('input, textarea'));   /* 2026-11-25 건의: 채팅을 접은 뒤에도 접기 버튼에 포커스가 남아 점프·공격 버튼이 숨던 것 → 입력칸일 때만 */ menuDotSync(); document.body.classList.toggle('raiding', !!RD); document.body.classList.toggle('ingame', !$('#app').hidden && !S.away); document.body.classList.toggle('modal-open', !modal.hidden); padIcon(); $('#apUse').classList.toggle('off', !spaceTarget()); auSync(); } catch {} }, 250);
 {
   const J = $('#apJump'), A = $('#apAtk'), U = $('#apUse'); let held = null;
   for (const el of [J, A, U]) el.addEventListener('touchstart', e => e.preventDefault(), { passive: false });   // 빠르게 두 번 눌러도 화면이 확대·이동되지 않게 (채팅창이 올라가 보이던 문제)
@@ -12677,10 +12691,10 @@ function openJc(p) { S.pick = { o: p, t: performance.now() }; p.dir = me.x < p.x
 const PLACES = [['⛲', '광장', START.x, START.y], ['🏛️', '회관', ...door('hall')], ['🌀', '사냥', BACK.x, BACK.y],
   ['🎰', '가챠', ...door('gacha')], ['🔨', '강화', ...door('smith')], ['👕', '스킨', ...door('skin')], ['☕', '카페', ...door('cafe')], ['🪝', '낚시', ...door('fishshop')], ['📖', '도감', ...door('dex')],
   ['🎣', '강', FISH_AT.x, FISH_AT.y], ['🐚', '바다', SEA_AT.x, SEA_AT.y], ['🌾', '텃밭', ...door('farmshed')], ['🪓', '벌목', ...door('lumber')], ['⛏️', '채석', ...door('quarry')],
-  ['🎁', '이벤트', ...door('event')], ['🔥', '쉼터', ...door('hrest')], ['🪙', '던전', ...door('dungeon')], ['🗼', '무한탑', ...door('tower')], ['🍳', '볶음밥', ...door('kfr')], ['🏆', '낚시순위', ...door('fishrank')], ['🏆', '농사순위', ...door('farmrank')], ['🏆', '사냥순위', ...door('huntrank')], ['💬', '건의', ...door('suggest')], ['📖', '공략', ...door('tips')], ['📘', '가이드', ...door('beginner')]];   // 2026-11-22 빠졌던 건물 추가
+  ['🎁', '이벤트', ...door('event')], ['🔥', '쉼터', ...door('hrest')], ['🪙', '던전', ...door('dungeon')], ['🗼', '무한탑', ...door('tower')], ['🍳', '볶음밥', ...door('kfr')], ['🏆', '낚시순위', ...door('fishrank')], ['🏆', '농사순위', ...door('farmrank')], ['🏆', '사냥순위', ...door('huntrank')], ['💬', '건의', ...door('suggest')], ['📘', '가이드', ...door('beginner')]];   // 2026-11-22 빠졌던 건물 추가
 // 바로가기로 가면 그 시설 창도 바로 열기
 function placeOpen(n) {
-  const bid = { '가챠': 'gacha', '카페': 'cafe', '스킨': 'skin', '강화': 'smith', '회관': 'hall', '낚시': 'fishshop', '도감': 'dex', '벌목': 'lumber', '채석': 'quarry', '이벤트': 'event', '쉼터': 'hrest', '던전': 'dungeon', '무한탑': 'tower', '볶음밥': 'kfr', '낚시순위': 'fishrank', '농사순위': 'farmrank', '사냥순위': 'huntrank', '건의': 'suggest', '공략': 'tips', '가이드': 'beginner' }[n];
+  const bid = { '가챠': 'gacha', '카페': 'cafe', '스킨': 'skin', '강화': 'smith', '회관': 'hall', '낚시': 'fishshop', '도감': 'dex', '벌목': 'lumber', '채석': 'quarry', '이벤트': 'event', '쉼터': 'hrest', '던전': 'dungeon', '무한탑': 'tower', '볶음밥': 'kfr', '낚시순위': 'fishrank', '농사순위': 'farmrank', '사냥순위': 'huntrank', '건의': 'suggest', '가이드': 'beginner' }[n];
   if (bid) return openBuilding(BUILDINGS.find(b => b.id === bid));
   if (n === '광장') return openWish();
   if (n === '강') return openFishing();
@@ -12815,8 +12829,9 @@ function autoPace(dt) {
   { const i = auFarm(now), f = LIFE()?.farm, key = i === null ? '' : `${i}:${f.plots[i]?.at || '-'}`;
     // 2026-11-21 텃밭이 절대 먼저: 할 일이 남아 있으면 다른 일(벌목·채광·낚시)로 안 넘어감. 예전엔 같은 칸을 6초 안에 다시 안 누르는 사이에 나무·바위로 가 버렸음
     // 같은 칸이 30초 넘게 안 바뀌면(서버가 계속 거절 등) 그때만 1분 동안 텃밭을 쉬고 다른 일
+    if (i !== null && FMB.n) { AU.wait = .3; return; }   // 2026-11-25 앞 칸 요청을 기다림
     if (i !== null && now >= (AU.farmOff || 0)) {
-      if (key !== AU.fk) { if (!AU.fk) say(me, pick(AU_SAY.farm), 1800); AU.fk = key; AU.fkAt = now; AU.farmT = now + 6000; farmTap(i); AU.wait = .6; return; }
+      if (key !== AU.fk) { if (!AU.fk) say(me, pick(AU_SAY.farm), 1800); AU.fk = key; AU.fkAt = now; AU.farmT = now + 6000; farmTap(i); AU.wait = .8 + Math.random() * .4; return; }   /* 2026-11-25 칸 사이 살짝 텀 */
       if (now - AU.fkAt > 30e3) { AU.farmOff = now + 60e3; AU.fk = ''; }
       else { if (now >= AU.farmT) { AU.farmT = now + 6000; farmTap(i); } AU.wait = .5; return; }
     }
@@ -13083,8 +13098,12 @@ function openFarm(keep) {
 }
 const JOB_FARM = () => me.job && (toast('☕ 알바 중에는 텃밭 일을 할 수 없어요. 알바를 끝낸 뒤에 해 주세요'), true);   // 2026-11-22
 // 2026-11-24 사용자: 심기 · 수확이 1초 늦음 (서버 왕복) → 밭 한 칸은 화면을 먼저 바꾸고, 서버가 거절하면 되돌림
+const FMB = { n: 0 };   // 2026-11-25 건의: 자동 생활이 빈 밭을 못 심고 서 있음 → 텃밭 요청이 끝나기 전엔 자동 생활이 다음 칸을 안 누름 (겹친 요청이 서로 덮어써 되돌려지던 것)
 async function farmPlant(i) {
   if (JOB_FARM()) return null;
+  FMB.n++; try { return await farmPlant0(i); } finally { FMB.n--; }
+}
+async function farmPlant0(i) {
   const f = LIFE()?.farm; let undo = null;
   if (i != null && f && !f.plots[i]) { const now = Date.now(); f.plots[i] = { at: now, r: now + FARM.growMin * 1000, opt: 1 }; undo = () => { if (f.plots[i]?.opt) f.plots[i] = null; }; sfx('plant'); emote(me, '🌱'); const P = PLOTS[i]; if (P) townFloat(P.x, P.y - 10, '🌱'); }
   const j = await act('/api/farm/plant', i == null ? { all: 1 } : { i }); if (!j) { undo?.(); return null; }
@@ -13092,6 +13111,9 @@ async function farmPlant(i) {
 }
 async function farmHarvest(i) {
   if (JOB_FARM()) return null;
+  FMB.n++; try { return await farmHarvest0(i); } finally { FMB.n--; }
+}
+async function farmHarvest0(i) {
   if (cropFull() && !FG_KEYS.some(g => LIFE()?.farm?.sell?.[g])) return toast(`🎒 작물 가방이 꽉 찼어요 (${FARM.bag}개). 텃밭 창고에서 팔아 주세요`);
   const f = LIFE()?.farm; let undo = null;
   if (i != null && f?.plots[i]) { const old = f.plots[i]; f.plots[i] = null; undo = () => { if (!f.plots[i]) f.plots[i] = old; }; sfx('harvest'); const P = PLOTS[i]; if (P) townFloat(P.x, P.y - 10, '🧺'); }   /* 2026-11-24 먼저 밭을 비움 (작물은 서버가 정해서 결과는 응답 뒤) */
@@ -13111,6 +13133,7 @@ async function farmHarvest(i) {
 }
 function legendCropPop(g) {
   sfx('levelup'); emote(me, '🎉'); sysMsg(`🌟 전설 작물! ${g.x.n} ${cropW(g.g)} (${g.p.toLocaleString()} 골드)`);
+  if (AU.on && !auHeld()) return toast(`🌟 전설 작물! ${g.x.i} ${g.x.n} ${cropW(g.g)} · ${goldTxt(g.p)}`);   // 2026-11-25 건의: 자동 생활 중엔 창을 안 띄움 (창이 열리면 자동 생활이 멈췄음)
   openModal(`<div class="legendpop"><p class="lp-k">🌟 전설 작물 🌟</p>${cropPic(g.x, 'big')}<h3>${esc(g.x.n)}</h3><p><b>${cropW(g.g)}</b> · ${goldTxt(g.p)}</p><p class="muted">🍀 ${esc(g.x.n)} 뱃지가 생겼어요</p><button class="btn main" data-close>멋져요!</button></div>`);
 }
 // 💰 팔기: 작물 가방에서 골라서(여러 개) 팔기 + 등급으로 고르기
@@ -14585,6 +14608,7 @@ function fishShow(j, here) {
 // 전설 물고기: 크게 축하
 function legendPop(f) {
   sfx('levelup'); emote(me, '🎉'); sysMsg(`🌟 전설 물고기! ${f.n} ${fmtCm(f.len)} (${f.price.toLocaleString()} 골드)`);
+  if (AU.on && !auHeld()) return toast(`🌟 전설 물고기! ${f.i || '🐟'} ${f.n} ${fmtCm(f.len)} · ${goldTxt(f.price)}`);   // 2026-11-25 건의: 자동 생활 중엔 창을 안 띄움
   const t = TITLES.find(x => x.id === 'lf_' + f.id);
   openModal(`<div class="legendpop"><p class="lp-k">🌟 전설 물고기 🌟</p>${fishPic(f, 'big')}<h3>${esc(f.n)}</h3><p><b>${fmtCm(f.len)}</b> · ${goldTxt(f.price)}</p>${t ? `<p class="muted">🏅 전용 칭호 「${esc(t.n)}」</p>` : ''}<button class="btn main" data-close>멋져요!</button></div>`);
 }
@@ -14969,7 +14993,8 @@ let noticeT; function showNotice(text) {
   let el = $('#noticeBox'); if (!el) { el = document.createElement('div'); el.id = 'noticeBox'; document.body.appendChild(el); }
   el.innerHTML = '<span class="nb-ic">📢</span><span class="nb-tx"><small>공지</small><b></b></span>'; el.querySelector('b').textContent = text; iconize(el);
   el.classList.remove('out'); el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
-  clearTimeout(noticeT); noticeT = setTimeout(() => { el.classList.add('out'); noticeT = setTimeout(() => el.remove(), 700); }, Math.min(15000, 7000 + text.length * 120));
+  const bye = () => { el.classList.add('out'); clearTimeout(noticeT); noticeT = setTimeout(() => el.remove(), 700); }; el.onclick = bye;
+  clearTimeout(noticeT); noticeT = setTimeout(bye, Math.min(10000, 5000 + text.length * 80));
 }
 let toastT; function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2600); }
 // 이모지 → 직접 그린 그림 (화면 글자는 자동, 캔버스는 fillTextIco)

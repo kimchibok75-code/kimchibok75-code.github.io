@@ -436,9 +436,9 @@ for (const b of [{ id: 'hrest', name: '사냥꾼 쉼터', icon: '🔥', x: 71, y
 {
   const sg = BUILDINGS.find(q => q.id === 'suggest'), bg = BUILDINGS.find(q => q.id === 'beginner');
   for (const b of [sg, bg]) for (let y = b.y; y < b.y + b.h; y++) for (let x = b.x; x < b.x + b.w; x++) solid[y * MW + x] = 0;   // 예전 자리 풀기
-  const tips = { id: 'tips', name: '공략 게시판', icon: '📖', x: 39, y: 37, w: 2, h: 1 }; BUILDINGS.push(tips);
+  // 2026-11-25 사용자: 공략 게시판 삭제 (가운데 자리는 비워 둠)
   sg.x = 36; bg.x = 42;
-  for (const b of [sg, tips, bg]) {
+  for (const b of [sg, bg]) {
     for (let k = DECO.length - 1; k >= 0; k--) { const d = DECO[k]; if (d.x >= b.x - 1 && d.x <= b.x + b.w && d.y >= b.y - 1 && d.y <= b.y + b.h) { if (tileAt(d.x, d.y) !== WATER) solid[d.y * MW + d.x] = 0; DECO.splice(k, 1); } }
     b.door = { x: b.x + Math.floor(b.w / 2), y: b.y + b.h };
     for (let y = b.y; y < b.y + b.h; y++) for (let x = b.x; x < b.x + b.w; x++) block(x, y);
