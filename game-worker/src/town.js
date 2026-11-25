@@ -70,6 +70,7 @@ export class Town extends DurableObject {
       const a = this.info(w), x = a.tx ?? a.x, y = a.ty ?? a.y;
       return Response.json({ ch: a.room, n: a.n, near: Number.isFinite(x) && nearPlaza(x, y), hunt: !!a.hunt, room: a.room2 || 0, mute: a.mute > now(), limited: !!a.limited });
     }
+    if (url.pathname === '/count') return new Response(String(this.members().length));   // 2026-11-25 동시 접속 기록 (크론이 5분마다)
     if (url.pathname === '/has') {   // 다른 채널에서 물어봄: 이 사람이 여기 접속해 있나? (어느 기기인지)
       const id = Number(url.searchParams.get('id')), w = this.members().find(w => this.info(w).id === id);
       return Response.json(w ? { dev: this.info(w).dev, kind: this.info(w).kind } : null);

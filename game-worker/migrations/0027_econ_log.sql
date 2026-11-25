@@ -1,0 +1,3 @@
+-- 2026-11-25 경제 기록 (생활 대개편 준비): 5분마다 동시 접속 수, 하루 한 번 출처별 골드 합계
+CREATE TABLE IF NOT EXISTS ccu (at INTEGER PRIMARY KEY, n INTEGER NOT NULL, ch TEXT);
+CREATE TABLE IF NOT EXISTS econ_day (day TEXT PRIMARY KEY, at INTEGER NOT NULL, data TEXT NOT NULL);

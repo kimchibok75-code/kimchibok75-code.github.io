@@ -46,6 +46,7 @@ export default {
   // 5분마다: 치지직 채팅 연결 담당(Chzzk)을 깨움. 그 뒤로는 Chzzk가 알아서 1분(방송 중 20초)마다 확인
   async scheduled(ev, env, ctx) {
     ctx.waitUntil(env.CHZZK.get(env.CHZZK.idFromName('main')).fetch('https://chzzk/tick').catch(() => {}));
+    ctx.waitUntil(ccuLog(env, ev.scheduledTime || Date.now()).catch(e => console.error('ccu', e?.stack || e)));   // 2026-11-25 동시 접속 수 (5분마다)
     // 2026-11-20 한 시간에 한 번 (정각 뒤 첫 5분): 오래된 기록 지우기 (활동 90일 · 연대기 60일 · 끝난 로그인 · 가입 기록 3일)
     if (new Date(ev.scheduledTime || Date.now()).getUTCMinutes() < 5) {
       const t = Date.now(), d = 864e5;
@@ -55,10 +56,11 @@ export default {
         env.DB.prepare('DELETE FROM sessions WHERE expires_at < ?').bind(t),
         env.DB.prepare('DELETE FROM signups WHERE at < ?').bind(t - 8 * d),   // 기기 가입 제한(일주일) 때문에 8일 보관
         env.DB.prepare('DELETE FROM access WHERE last_at < ?').bind(t - 60 * d),
-        env.DB.prepare('DELETE FROM errlog WHERE last_at < ?').bind(t - 14 * d),   // 2026-11-21 오류 기록 14일
+        env.DB.prepare('DELETE FROM errlog WHERE last_at < ?').bind(t - 14 * d),
+        env.DB.prepare('DELETE FROM ccu WHERE at < ?').bind(t - 90 * d),   // 2026-11-25 동시 접속 기록 90일   // 2026-11-21 오류 기록 14일
       ]).catch(() => {}));
       ctx.waitUntil(scan(env).catch(e => console.error('scan', e?.stack || e)));   // 2026-11-20 어뷰징 감시 (한 시간마다)
-      if (new Date(t + 9 * 3600e3).getUTCHours() === 4) ctx.waitUntil(snapAll(env, dayKey(t)).catch(e => console.error('snap', e?.stack || e)));   // 매일 새벽 4시 캐릭터 사본
+      if (new Date(t + 9 * 3600e3).getUTCHours() === 4) ctx.waitUntil(snapAll(env, dayKey(t)).catch(e => console.error('snap', e?.stack || e))); ctx.waitUntil(econDay(env, dayKey(t)).catch(e => console.error('econ', e?.stack || e)));   // 매일 새벽 4시 캐릭터 사본
     }
   },
   async fetch(req, env) {
@@ -432,17 +434,17 @@ async function play(env, user, fn, pu, hk) {   // hk: 사냥 중 화면에서 �
     } else { const sv = svLive(c, at); out.hunt = settle(c, at, sv ? SAVER.gap : undefined, pu, sv ? null : hk); }   // 화면 보호기 신호가 오는 동안은 100% 구간이 더 김
     // 2026-11-18 마을에서 화면을 닫아도 자리 비움: 마지막 접속 신호(life.seen) 뒤 5분 넘게 비었으면 효율 50%(경험치 10%)로 마을 일 + 사냥 반반 (최대 4시간)
     if (!c.hunt && !out.hunt) { const gap = c.life.seen ? (at - c.life.seen) / 1000 : 0;
-      if (gap >= AWAY_MIN) { const off = Math.min(gap - HUNT.onlineGap, HUNT.offlineMax), eff = off * HUNT.offlineEff, life = offlineLife(c, eff * (1 - HUNT.offlineHunt)), hunt = offlineHuntAway(c, eff * HUNT.offlineHunt); if (life || hunt) out.away = { sec: Math.round(gap), off: Math.round(off), life, hunt }; } }   // 절반은 마을 일, 절반은 사냥
+      if (gap >= AWAY_MIN) { const off = Math.min(gap - HUNT.onlineGap, HUNT.offlineMax), eff = off * HUNT.offlineEff, life = offlineLife(c, eff * (1 - HUNT.offlineHunt)), hunt = offlineHuntAway(c, eff * HUNT.offlineHunt); cntAdd(c, 'offG', (life?.gold || 0) + (hunt?.gold || 0)); if (life || hunt) out.away = { sec: Math.round(gap), off: Math.round(off), life, hunt }; } }   // 절반은 마을 일, 절반은 사냥
     c.life.seen = at;
-    if (c.life.fish?.pack > 0) { const g = c.life.fish.pack * 9; c.gold += g; out.refund = g; c._noEarn = 1; c.life.fish.pack = 0; }   // 2026-11-18 자동 낚시 삭제: 남은 자동 미끼 1개 = 9골드
-    if (c.life.auto?.on) { const g = autoSettle(c, at); if (g) out.auto = g; c.life.auto.on = 0; }   // 예전 자동 생활(시간으로 계산): 2026-11-17 마지막 정산 후 끔. 새 자동 생활은 화면이 직접 함
+    if (c.life.fish?.pack > 0) { const g = c.life.fish.pack * 9; c.gold += g; out.refund = g; c._noEarn = 1; cntAdd(c, 'convG', g); c.life.fish.pack = 0; }   // 2026-11-18 자동 낚시 삭제: 남은 자동 미끼 1개 = 9골드
+    if (c.life.auto?.on) { const g = autoSettle(c, at); if (g) { out.auto = g; cntAdd(c, 'offG', g.gold || 0); } c.life.auto.on = 0; }   // 예전 자동 생활(시간으로 계산): 2026-11-17 마지막 정산 후 끔. 새 자동 생활은 화면이 직접 함
     const res = (await fn(c, at, out)) || {};
     if (!c.life.rsGift) { c.life.rsGift = 1; const s = c.life.rsc = { ...(c.life.rsc || {}) }; for (const k of [1, 2, 3]) s[k] = (s[k] || 0) + 1; out.rsGift = 1; }   // 2026-11-24 사용자: 업데이트 기념 옵션 변경권 3종 1장씩 (한 번)
     if (!c.life.shardBack) { c.life.shardBack = 1; const n = Math.round(shardBackOf(c.gacha) * SHARD_BACK); if (n > 0) { c.life.shard = (c.life.shard || 0) + n; out.shardBack = n; } }   // 2026-11-24 사용자: 지금까지 뽑은 몫의 20%를 파편으로 한 번
-    if (c.life.coins?.fish > 0) { const g = c.life.coins.fish * FISH_COIN_GOLD; c.gold += g; c.life.coins.fish = 0; out.fishCoin = (out.fishCoin || 0) + g; }
-    if (c.life.coins?.farm > 0) { const g = c.life.coins.farm * FARM_COIN_GOLD; c.gold += g; c.life.coins.farm = 0; out.farmCoin = (out.farmCoin || 0) + g; c._noEarn = 1; }   // 2026-11-20 텃밭 코인도 1개 = 100골드   // 2026-11-20 낚시 코인은 쓸 곳이 없어져서 1개 = 100골드로 바꿈
+    if (c.life.coins?.fish > 0) { const g = c.life.coins.fish * FISH_COIN_GOLD; c.gold += g; c.life.coins.fish = 0; cntAdd(c, 'convG', g); out.fishCoin = (out.fishCoin || 0) + g; }
+    if (c.life.coins?.farm > 0) { const g = c.life.coins.farm * FARM_COIN_GOLD; c.gold += g; c.life.coins.farm = 0; cntAdd(c, 'convG', g); out.farmCoin = (out.farmCoin || 0) + g; c._noEarn = 1; }   // 2026-11-20 텃밭 코인도 1개 = 100골드   // 2026-11-20 낚시 코인은 쓸 곳이 없어져서 1개 = 100골드로 바꿈
     if (c.life.auto?.on && (c.hunt || c.jobAt)) c.life.auto.on = 0;   // 사냥·알바를 시작하면 자동 생활은 꺼짐
-    const dq = checkDaily(c, at); if (dq.length) out.daily = dq;   // 매일 의뢰 · 도장
+    const dg0 = c.gold, dq = checkDaily(c, at); if (c.gold > dg0) cntAdd(c, 'dailyG', c.gold - dg0); if (dq.length) out.daily = dq;   // 매일 의뢰 · 도장
     const got = checkTitles(c); if (got.length) out.newTitles = got;   // 새로 깬 칭호
     { const e = c.gold - g0 + c._spent; if (e > 0 && !c._noEarn) c.life.earn = (c.life.earn || 0) + Math.round(e); }   // 번 돈 (랭킹): 이번에 늘어난 골드 + 쓴 골드
     const w = await env.DB.prepare(`UPDATE characters SET title = ?, x = ?, y = ?, lv = ?, exp = ?, gold = ?, s_str = ?, s_dex = ?, s_int = ?, s_luk = ?, points = ?, hp = ?, hp_at = ?,
@@ -466,7 +468,7 @@ async function play(env, user, fn, pu, hk) {   // hk: 사냥 중 화면에서 �
 function dailyBonus(c, at) {
   const day = new Date(at + 9 * 3600e3).toISOString().slice(0, 10);
   if (c.bonusDay === day) return;
-  c.bonusDay = day; const g = c.lv * 20; c.gold += g; cntAdd(c, 'days');
+  c.bonusDay = day; const g = c.lv * 20; c.gold += g; cntAdd(c, 'days'); cntAdd(c, 'loginG', g);
   return { bonus: g };
 }
 const fundAdd = (c, n) => { if (n) c._fund = Math.max(0, (c._fund || 0) + n * HALL_FUND.rate); };   // 2026-11-23 마을 금고: 골드를 쓰는 모든 곳의 1% (spend가 자동으로, 공동 건설 기부는 빼고)
@@ -544,7 +546,7 @@ const GAME = {
     if (live && sv.k === 'life' && sv.cafe && !c.hunt) saverJobs(c, at, sv);   // 2026-11-22 '카페 알바만' 자동: 1분 알바를 끝내고 다시 시작 (예전엔 화면이 멈춰 알바가 한 번도 안 늘었음)
     else if (live && sv.k === 'life' && !c.hunt && !c.jobAt) {
       const cn = L.cnt || (L.cnt = {}); for (const ck of ['trees', 'rocks']) if (cn[ck] === undefined) cn[ck] = gatherGuess(cn, ck);   // 캔 횟수를 처음 세는 계정은 예전 개수로 어림 (손으로 캘 때와 같게)
-      const g = saverLife(c, Math.min((at - sv.last) / 1000, SAVER.gap), sv.au);
+      const sg0 = c.gold, g = saverLife(c, Math.min((at - sv.last) / 1000, SAVER.gap), sv.au); if (c.gold > sg0) cntAdd(c, 'svG', c.gold - sg0);
       if (g) { for (const x in g) if (x[0] !== '_') sv.got[x] = (sv.got[x] || 0) + g[x]; after = saverRank(env, user, g);
         if (g._lf) { legend = ['fish', { id: g._lf.id, n: g._lf.n, len: g._lf.len, p: g._lf.price }]; chronL = ['fish', `전설 물고기 ${g._lf.n} ${g._lf.len}cm를 낚았어요!`]; }   // 보호기 중 전설도 손으로 낚을 때처럼 알림
         else if (g._lc) { const x = CROP_BY[g._lc.id]; legend = ['crop', { id: g._lc.id, n: x.n, g: g._lc.g, p: g._lc.p }]; chronL = ['farm', `전설 작물 ${x.n}을(를) 수확했어요!`]; } }   // 2026-11-23 보호기 중에 낚은·수확한 것도 낚시·농사 랭킹판에
@@ -753,7 +755,7 @@ const GAME = {
     const cls = JOBS[job].cls, kk = jobKills(c, cls);
     if (kk < JOB_REQ.kills) fail(400, `${CLASSES[cls].n} 무기로 몬스터를 ${JOB_REQ.kills.toLocaleString()}마리 잡아야 해요 (지금 ${kk.toLocaleString()}마리)`);
     const from = JOBS[J.job] ? J.job : '', cost = jobPickCost(c, job);   // 2026-11-23 사용자: 직업마다 처음 한 번은 무료
-    if (cost) spend(c, cost);
+    if (cost) spend(c, cost, 'jobG');
     J.had = [...new Set([...jobHad(c), job])];
     J.job = job; J.n = (J.n || 0) + 1; J.at = at;
     J.sk[job] = (J.sk[job] | 0) | 1;   // 2026-11-23 사용자: 전직하면 Lv.100 스킬은 해금된 채로 받음
@@ -777,7 +779,7 @@ const GAME = {
     if (i === c.preset) return;
     gdgLock(c);
     const left = (c.life.pAt || 0) + PRESET_CD - Date.now();   // 2026-11-20 10분에 한 번
-    if (left > 0) { if (!b.pay) fail(400, `프리셋은 10분에 한 번 바꿀 수 있어요 (${Math.ceil(left / 60e3)}분 뒤)`); spend(c, presetSkipCost(c.lv)); }   // 2026-11-22 골드를 내면 바로
+    if (left > 0) { if (!b.pay) fail(400, `프리셋은 10분에 한 번 바꿀 수 있어요 (${Math.ceil(left / 60e3)}분 뒤)`); spend(c, presetSkipCost(c.lv), 'presetG'); }   // 2026-11-22 골드를 내면 바로
     c.life.pAt = Date.now();
     c.presets[c.preset].s = [c.str, c.dex, c.int, c.luk];
     [c.str, c.dex, c.int, c.luk] = c.presets[i].s; c.preset = i;
@@ -786,7 +788,7 @@ const GAME = {
   // 2026-11-23 스킨 프리셋: 열기(차례로 골드) · 지금 모습 저장 · 이름. 쓰기는 화면이 저장된 모습을 /api/character · /api/aura 로 보냄 (거기서 가진 스킨인지 확인)
   '/api/skinpreset/buy'(c) {
     const P = skinPre(c); if (P.n >= SKIN_PRESET.max) fail(400, '스킨 프리셋을 모두 열었어요');
-    const cost = SKIN_PRESET.cost[P.n]; spend(c, cost); P.n++;
+    const cost = SKIN_PRESET.cost[P.n]; spend(c, cost, 'skpG'); P.n++;
     return { log: ['skin-preset', `${P.n}칸 −${cost}`] };
   },
   '/api/skinpreset/save'(c, b) {
@@ -821,7 +823,7 @@ const GAME = {
   },
   '/api/reset-stats'(c) {   // 캐릭터창 → 능력치에서 (사냥 중에도 가능)
     const n = spentPoints(c); if (!n) fail(400, '찍은 포인트가 없어요');
-    spend(c, c.lv * 100);
+    spend(c, c.lv * 100, 'statResetG');
     c.points += n; c.str = c.dex = c.int = c.luk = 5; c.hp = Math.min(c.hp, derive(c).maxHp);
     return { n, log: ['reset-stats', String(n)] };
   },
@@ -907,7 +909,7 @@ const GAME = {
       skins.push({ skin: k, lv: rskLv(rsk[k]), n: rsk[k] });
     }
     if (skins[0]) ({ skin, lv: skinLv, n: skinN } = skins[0]);
-    c.gold += gold; const up = addExp(c, exp); c.life.raidGot = start; cntAdd(c, 'raid'); raidStat(c, j); c.hp = D.maxHp; c.hpAt = at;
+    c.gold += gold; cntAdd(c, 'raidG', gold); const up = addExp(c, exp); c.life.raidGot = start; cntAdd(c, 'raid'); raidStat(c, j); c.hp = D.maxHp; c.hpAt = at;
     return { raid: { boss: j.boss, gold, exp, up, skin, skinLv, skinN, skins, rankMul, crowd: Math.round((raidCrowd(j.n10 ?? j.n) - 1) * 100), solo: j.n === 1 ? Math.round((1 - RAID.solo) * 100) : 0, dead: j.dead, rank: j.rank, n: j.n, dmg: j.dmg }, log: ['raid', `${gold} ${exp} ${skins.map(x => x.skin).join(' ')}`.trim()],
       chron: ['raid', `${RAID_BOSS[j.boss]?.n || '레이드'} 레이드에 성공했어요!`] };   // 2026-11-20 마을 소식에서는 한 레이드를 한 줄로 묶어 보여 줌 (news)
   },
@@ -947,14 +949,14 @@ const GAME = {
     const g = c.life.gdg = { ...(c.life.gdg || {}) }, cur = g.cur; if (!cur || at - cur.at > 600e3) { delete g.cur; fail(400, '진행 중인 황금 던전이 없어요'); }
     const r = gdgCap(Array.isArray(b.kills) ? b.kills.slice(0, 60) : [], cur.dps, (at - cur.at) / 1000 - 1);   // 시작 안내(1.6초)를 조금 빼고 셈
     const pu = b.pots && typeof b.pots === 'object' ? b.pots : {}; for (const k of Object.keys(POTS)) { const n = Math.max(0, Math.min(c.pots?.[k] || 0, Math.floor(+pu[k] || 0), 200)); if (n) c.pots[k] -= n; }   // 던전에서 마신 물약
-    delete g.cur; g.best = Math.max(g.best || 0, r.best); g.top = Math.max(g.top || 0, r.gold); c.gold += r.gold;
+    delete g.cur; g.best = Math.max(g.best || 0, r.best); g.top = Math.max(g.top || 0, r.gold); c.gold += r.gold; cntAdd(c, 'gdgG', r.gold);
     return { gdg: { ...r, died: !!b.died, left: gdgTix(g, at).n, bestNow: g.best }, log: ['gdg', `${r.best}단계 +${r.gold}`] };
   },
   '/api/gdg/sweep'(c, b, at) {
     if (GDG_LOCK && !c._adm) fail(400, '황금 던전은 점검 중이에요. 곧 다시 열려요');   // 2026-11-24 관리자는 점검 중에도 (개발자 버튼)
     townOnly(c);
     const g = gdgTicket(c, at); if (!g.best) fail(400, '아직 다 물리친 스테이지가 없어요. 먼저 한 번 도전해 주세요');
-    const gold = gdgSweep(g.best); g.n--; c.gold += gold;
+    const gold = gdgSweep(g.best); g.n--; c.gold += gold; cntAdd(c, 'gdgG', gold);
     return { gdgSweep: { gold, best: g.best, left: g.n }, log: ['gdg-sweep', `${g.best}단계 +${gold}`] };
   },
   '/api/event/buy'(c, b, at) {
@@ -962,7 +964,7 @@ const GAME = {
     if (it) {   // 쓰는 물건: 사면 바로 효과
       const have = c.life[S.coin] || 0; if (have < it.cost) fail(400, `빙고 코인이 ${it.cost - have}개 모자라요`);
       c.life[S.coin] = have - it.cost; const r = { ev: k, log: ['event-buy', k] };
-      if (k === 'pouch') { r.gold = huntGoldN(c, it.min); c.gold += r.gold; }
+      if (k === 'pouch') { r.gold = huntGoldN(c, it.min); c.gold += r.gold; cntAdd(c, 'eventG', r.gold); }
       else if (it.rs) { const s = c.life.rsc = { ...(c.life.rsc || {}) }; s[it.rs] = (s[it.rs] || 0) + 1; r.rs = it.rs; r.rsn = s[it.rs]; }   // 옵션 변경권 1장
       else { const cp = c.life.cpn = { ...(c.life.cpn || {}) }; cp[it.cpn] = Math.max(cp[it.cpn] || 0, at) + it.min * 60e3; r.until = cp[it.cpn]; }
       return r;
@@ -1008,7 +1010,7 @@ const GAME = {
       g[k] = Math.max(0, Math.min(n, have[k], P.need[k] - W[k]));
     }
     if (!g.wood && !g.stone && !g.gold) fail(400, '보낼 수 있는 게 없어요 (가진 것이 없거나 이미 다 모였어요)');
-    c.life.res.wood -= g.wood; c.life.res.stone -= g.stone; c.gold -= g.gold; cntAdd(c, 'give');
+    c.life.res.wood -= g.wood; c.life.res.stone -= g.stone; c.gold -= g.gold; cntAdd(c, 'give'); cntAdd(c, 'giveG', g.gold);
     const score = giveScore(g);
     return { gave: g, log: ['give', JSON.stringify(g)], after: async () => {
       const DB = env.DB;
@@ -1059,7 +1061,7 @@ const GAME = {
     if (!q || q.s !== 0) fail(400, '받은 임무가 없어요');
     if (npcProg(c, q, p.task) < p.task.v) fail(400, '아직 임무를 다 하지 못했어요');
     q.s = 1; const { gold, exp } = npcRew(c, derive(c).expB || 0);   // 2026-11-22 내 사냥 8분어치 (레벨에 걸맞게)
-    c.gold += gold; addExp(c, exp); cntAdd(c, 'npc');
+    c.gold += gold; addExp(c, exp); cntAdd(c, 'npc'); cntAdd(c, 'npcG', gold);
     return { npcDone: { i: p.i, gold, coin: 0 }, lexp: exp, log: ['npc-done', p.task.n] };
   },
   '/api/npc/drop'(c, b, at) {
@@ -1079,7 +1081,7 @@ const GAME = {
   },
   '/api/guide/claim'(c) {
     const P = guideProg(c); if (!P) fail(400, '가이드 퀘스트를 모두 끝냈어요'); if (!P.ok) fail(400, `아직 다 못 했어요 (${P.n} / ${P.v})`);
-    const r = P.q[8], exp = guideExp(c.lv); c.gold += r.gold || 0; c.life.res.wood += r.wood || 0; c.life.res.stone += r.stone || 0; addExp(c, exp);
+    const r = P.q[8], exp = guideExp(c.lv); c.gold += r.gold || 0; cntAdd(c, 'guideG', r.gold || 0); c.life.res.wood += r.wood || 0; c.life.res.stone += r.stone || 0; addExp(c, exp);
     const nx = guideNext(c); if (!nx) cntAdd(c, 'guideDone'); c._noEarn = 1;
     return { guide: { done: P.q[0], r, exp, end: !nx }, lexp: exp, log: ['guide', P.q[0]] };
   },
@@ -1094,7 +1096,7 @@ const GAME = {
     const k = b.k; if (!own(FISH_SHOP, k)) fail(400, '없는 물건이에요'); const S = FISH_SHOP[k];
     const l = c.life.fish[k] || 0; if (l >= S.cost.length) fail(400, '이미 최고 단계예요');
     const n = fishCasts(c.life.cnt); if (n < S.need[l]) fail(400, `낚시를 ${S.need[l] - n}번 더 해야 해요 (낚시 ${S.need[l]}번 필요)`);   // 2026-11-20 낚시 횟수 조건
-    spend(c, S.cost[l]); c.life.fish[k] = l + 1;
+    spend(c, S.cost[l], 'fishShopG'); c.life.fish[k] = l + 1;
     return { log: ['fish-shop', `${k} Lv${l + 2}`] };
   },
   // 물고기 가방 팔기 (낚시점): ks = 팔 물고기 번호들. 확인 창의 값(want)과 다르면 거절 (그 사이 바뀐 경우)
@@ -1176,7 +1178,7 @@ const GAME = {
     const f = c.life.farm, k = b.k === 'hoe' ? 'hoe' : b.k === 'fert' ? 'fert' : null; if (!k) fail(400, '없는 물건이에요');
     const T = k === 'hoe' ? HOES : FERTS, l = f[k] || 0; if (l >= T.length - 1) fail(400, '이미 최고 단계예요');
     const nx = T[l + 1], have = c.life.cnt.crops || 0; if (have < nx[5]) fail(400, `수확을 ${nx[5] - have}번 더 해야 해요 (누적 수확 ${nx[5]}번 필요)`);
-    spend(c, nx[4]); f[k] = l + 1;
+    spend(c, nx[4], 'farmShopG'); f[k] = l + 1;
     return { log: ['farm-shop', `${k} Lv${l + 2}`] };
   },
   '/api/farm/autosell'(c, b) { const g = b?.g || {}; c.life.farm.sell = Object.fromEntries(FG_KEYS.map(k => [k, g[k] ? 1 : 0])); },   // 수확하자마자 팔기 (등급별)
@@ -1189,7 +1191,7 @@ const GAME = {
     if (c.hunt) fail(400, '사냥 중에는 올릴 수 없어요');
     const l = c.life.inc || 0; if (l >= INCENSE.max) fail(400, '이미 최고 단계예요');
     const [gold, need, lvNeed] = INCENSE.lv[l], have = c.life.cnt?.kills || 0; if (c.lv < lvNeed) fail(400, `Lv.${lvNeed}부터 올릴 수 있어요`); if (have < need) fail(400, `몬스터를 ${(need - have).toLocaleString()}마리 더 잡아야 해요 (누적 ${need.toLocaleString()}마리 필요)`);
-    spend(c, gold); c.life.inc = l + 1;
+    spend(c, gold, 'incG'); c.life.inc = l + 1;
     return { log: ['incense', `Lv${l + 1}`] };
   },   // 농사왕 세트 (텃밭 창고 '농사왕' 탭)
   // 채집: 마을의 나무·바위 (사람마다 따로 자람)
@@ -1219,7 +1221,7 @@ const GAME = {
     const cost = W.hire(w.n + 1);
     if (c.gold < cost.gold) fail(400, '골드가 부족해요');
     for (const r of ['wood', 'stone']) if (cost[r] && c.life.res[r] < cost[r]) fail(400, `${r === 'wood' ? '목재' : '석재'}가 부족해요`);
-    workSettle(w, k, at); c.gold -= cost.gold; fundAdd(c, cost.gold); for (const r of ['wood', 'stone']) if (cost[r]) c.life.res[r] -= cost[r];
+    workSettle(w, k, at); c.gold -= cost.gold; fundAdd(c, cost.gold); cntAdd(c, 'hireG', cost.gold); for (const r of ['wood', 'stone']) if (cost[r]) c.life.res[r] -= cost[r];
     w.n++; cntAdd(c, 'hire');
     return { log: ['hire', `${k} ${w.n}`] };
   },
@@ -1248,7 +1250,7 @@ const GAME = {
     if (o.k === 'tix') { const g = gdgTicket(c, at, false); r.n = Math.max(0, Math.min(o.n, HUNT_TIX.max - g.n)); g.n += r.n; }   // 황금 던전 티켓 (사냥 티켓과 같은 99장까지)
     const wb = wishBuff(o.k, c.lv);
     if (wb) { L.buff = { k: o.k, until: at + WISH_BUFF_MIN * 60e3, fx: wb.fx, d: wb.d }; r.buff = o.k; r.min = WISH_BUFF_MIN; r.d = wb.d; }   // 버프는 한 칸 (새로 받으면 바뀜)
-    if (o.k === 'jackpot') { b._jp ??= await jackpot(env, user); r.gold = b._jp; b._jk ??= JACK_ON ? await jackOpen(env, user, c, Math.floor(r.gold * JACK.share)) : null; r.jk = b._jk; c.gold += r.gold - (b._jk?.pool || 0); c._noEarn = 1; cntAdd(c, 'jackpot'); }   // 2026-11-23 잭팟 레이드에 당첨금 일부를 검
+    if (o.k === 'jackpot') { b._jp ??= await jackpot(env, user); r.gold = b._jp; b._jk ??= JACK_ON ? await jackOpen(env, user, c, Math.floor(r.gold * JACK.share)) : null; r.jk = b._jk; c.gold += r.gold - (b._jk?.pool || 0); c._noEarn = 1; cntAdd(c, 'jackpot'); cntAdd(c, 'jpG', r.gold - (b._jk?.pool || 0)); }   // 2026-11-23 잭팟 레이드에 당첨금 일부를 검
     return { wish: r, log: ['wish', o.k], chron: o.k === 'jackpot' ? ['wish', `소원 분수에서 💰 잭팟! 🪙 ${r.gold.toLocaleString()}골드를 받았어요`] : null,
       after: () => env.DB.prepare('UPDATE fountain SET pool = pool + ?, cnt = cnt + 1 WHERE id = 1').bind(cost).run().then(() => { FOUNT.at = 0; }).catch(() => {}) };   // 던진 골드는 분수에 모임
   },
@@ -1263,7 +1265,7 @@ const GAME = {
     const cost = !had ? HOUSE.cost : c.life.house.d ? HOUSE.move : { gold: 0, wood: 0, stone: 0 };
     if (c.gold < cost.gold) fail(400, '골드가 부족해요');
     for (const r of ['wood', 'stone']) if (c.life.res[r] < cost[r]) fail(400, `${r === 'wood' ? '목재' : '석재'}가 부족해요`);
-    c.gold -= cost.gold; fundAdd(c, cost.gold); c.life.res.wood -= cost.wood; c.life.res.stone -= cost.stone;
+    c.gold -= cost.gold; fundAdd(c, cost.gold); cntAdd(c, 'houseG', cost.gold); c.life.res.wood -= cost.wood; c.life.res.stone -= cost.stone;
     c.life.house = { ...(had ? c.life.house : { lv: 0 }), x, y, d: 1, roof: had ? c.life.house.roof : roof }; if (!had) cntAdd(c, 'house');
     const h = c.life.house;
     return { moved: had, log: ['house', `${x},${y}`], chron: had ? null : ['house', '치복동에 집을 지었어요'],
@@ -1278,7 +1280,7 @@ const GAME = {
     if (c.gold < cost.gold) fail(400, '골드가 부족해요');
     for (const r of ['wood', 'stone']) if (c.life.res[r] < cost[r]) fail(400, `${r === 'wood' ? '목재' : '석재'}가 부족해요`);
     houseSettle(h, at);
-    c.gold -= cost.gold; fundAdd(c, cost.gold); c.life.res.wood -= cost.wood; c.life.res.stone -= cost.stone; h.lv = (h.lv || 0) + 1; if (nx.inc && !h.at) h.at = at;
+    c.gold -= cost.gold; fundAdd(c, cost.gold); cntAdd(c, 'houseG', cost.gold); c.life.res.wood -= cost.wood; c.life.res.stone -= cost.stone; h.lv = (h.lv || 0) + 1; if (nx.inc && !h.at) h.at = at;
     return { log: ['house-up', String(h.lv)], chron: h.lv >= 3 ? ['house', `집을 ${nx.n}(으)로 올렸어요!`] : null,
       after: async () => { await env.DB.prepare('UPDATE houses SET lv = ? WHERE user_id = ?').bind(h.lv, user.id).run(); await toRooms(env, { act: 'house', h: { id: user.id, nick: user.nick, ...h } }); } };
   },
@@ -1287,7 +1289,7 @@ const GAME = {
     const h = c.life.house; if (!h) fail(400, '먼저 집을 지어 주세요');
     const s = houseSettle(h, at); if (!s.rate) fail(400, `${HOUSE_TIERS.findIndex(t => t.inc) + 1}단계 ${HOUSE_TIERS.find(t => t.inc)?.n}부터 임대 수입이 시작돼요`);
     if (s.have < 1) fail(400, '아직 모인 수입이 없어요');
-    c.gold += s.have; h.acc -= s.have;
+    c.gold += s.have; h.acc -= s.have; cntAdd(c, 'rentG', s.have);
     return { got: s.have, log: ['house-inc', String(s.have)] };
   },
   async '/api/house/roof'(c, b, at, out, env, user) {
@@ -1493,6 +1495,19 @@ const RANK_MEM = {};
 const rankFish = s => { try { return s ? JSON.parse(s) : null; } catch { return null; } };
 // 랭킹에 안 나오는 계정 (2026-11-17 사용자 요청: 김치복 · 테스트, 그리고 시험용 zz 계정)
 const RANK_MEM_CLEAR = () => { for (const k in RANK_MEM) delete RANK_MEM[k]; };
+// 2026-11-25 경제 기록 (생활 대개편 준비, 기록만 하고 게임에는 안 씀)
+// ccuLog: 5분마다 마을 채널별 접속 인원 → ccu 표 / econDay: 매일 새벽 4시 모든 캐릭터의 life.cnt 합계(출처별 골드 *G 키 등) + 보유 골드 → econ_day 표 (테스트 · zz 계정 뺌)
+async function ccuLog(env, t) {
+  const ns = []; for (let ch = 1; ch <= MAX_CH; ch++) { let n = 0; try { n = +(await (await env.TOWN.get(env.TOWN.idFromName('town-' + ch)).fetch('https://town/count')).text()) || 0; } catch {} ns.push(n); }
+  await env.DB.prepare('INSERT OR REPLACE INTO ccu (at, n, ch) VALUES (?, ?, ?)').bind(Math.floor(t / 3e5) * 3e5, ns.reduce((a, b) => a + b, 0), ns.join(',')).run();
+}
+async function econDay(env, day) {
+  const rows = (await env.DB.prepare("SELECT c.gold, c.lv, c.life FROM characters c JOIN users u ON u.id = c.user_id WHERE u.nick <> ? AND u.nick NOT LIKE 'zz%'").bind(TEST_NICK).all()).results;
+  const sum = {}, skip = /^(fc_|cc_|mk_|kw_|kj_)/; let gold = 0;
+  for (const r of rows) { gold += r.gold || 0; let L; try { L = JSON.parse(r.life || '{}'); } catch { continue; } for (const [k, v] of Object.entries(L.cnt || {})) if (typeof v === 'number' && !skip.test(k)) sum[k] = (sum[k] || 0) + v; sum.earn = (sum.earn || 0) + (+L.earn || 0); }
+  const fund = (await env.DB.prepare('SELECT fund FROM village WHERE id = 1').first().catch(() => null))?.fund ?? null;
+  await env.DB.prepare('INSERT OR REPLACE INTO econ_day (day, at, data) VALUES (?, ?, ?)').bind(day, Date.now(), JSON.stringify({ n: rows.length, gold, fund, cnt: sum })).run();
+}
 const TEST_NICK = '테스트';   // 관리자 화면 '테스트 계정으로 전환' 계정 (랭킹 · 어뷰징 검사에서 빠짐)
 const RANK_HIDE = "u.nick <> '테스트' AND u.nick NOT LIKE 'zz%'";   // 2026-11-20 김치복도 랭킹에 들어감
 // 2026-11-23 랭킹 1위 딱지 (이름표·채팅): lv 레벨 1위 · fish 낚시 많이 (낚시 랭킹판 '제일 많이') · farm 농사 많이 (농사 랭킹판 '제일 많이') · hunt 사냥 많이 (사냥 랭킹 = 잡은 몬스터 수)
