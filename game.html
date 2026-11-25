@@ -13453,6 +13453,7 @@ function wishDesc(k) {
 function openWish(msg, keep) {
   if (RD || HT?.gd) return;   // 2026-11-23 사냥터(현황판 ⛲)에서는 열림, 레이드·빙고·던전에서는 안 열림
   reopen = () => openWish(msg, true); ftLoad();
+  if (!keep && LIFE()?.wbp && !WCH.busy) { const p = LIFE().wbp, c = LIFE().buff; setTimeout(() => wishChoose({ old: c ? { k: c.k, d: c.d, left: Math.ceil((c.until - srvNow()) / 1000) } : null, now: { k: p.k, d: p.d, min: 30 } }), 450); }   // 고르지 않고 나갔던 버프
   const L = LIFE(), left = Math.max(0, Math.ceil((L.wishAt + wishCd(Date.now()) - Date.now()) / 1000)), b = buffNow(), poor = me.gold < wishCost(me.lv), poorB = me.gold < wishCost(me.lv, 1);
   const pk = wishPick(), od = wishOdds(me.lv), odB = wishOdds(me.lv, pk), p1 = v => +v.toFixed(1), bl = Math.ceil(((L.wbl || 0) - Date.now()) / 1000);
   const n = L.cnt?.wish || 0, F0 = FT.v;
@@ -13497,7 +13498,7 @@ async function doWish(big) {
     bgc: `🎱 <b>빙고 코인 ${w.n}개</b>가 반짝이며 떠올랐어요`,
     tix: w.n ? `🎫 <b>황금 던전 티켓 ${w.n}장</b>이 떠올랐어요` : `🎫 황금 던전 티켓이 떠올랐지만 이미 ${HUNT_TIX.max}장이라 못 받았어요`,
     jackpot: `💰💰 <b>잭팟!!!</b> 분수에 모인 돈 × ${WISH.jpMul} = 🪙 <b>${fmtN(w.gold || 0)}</b>`,
-  }[w.k] || (w.buff ? `${BUFFS[w.buff].i} <b>${BUFFS[w.buff].n}</b>! ${w.d} (${w.min}분)` : '💧 퐁당!');
+  }[w.k] || (w.buff ? `${BUFFS[w.buff].i} <b>${BUFFS[w.buff].n}</b>! ${w.d} (${w.min}분)${w.choose ? ' · 지금 버프와 골라 주세요' : ''}` : '💧 퐁당!');
   const full = `${msg}<br><small>📘 분수의 축복: 경험치 +${WISH_BLESS.fx.expP}% (${w.bless || WISH_BLESS.min}분)</small>`;
   wishPop({ pots: '🍹', bgc: '🎱', tix: '🎫', jackpot: '💰' }[w.k] || (w.buff ? BUFFS[w.buff]?.i : '') || '⛲', msg, w.k === 'jackpot' || w.k === 'golden');   // 2026-11-23 사용자: 뭐가 나왔는지 3초 팝업
   emote(me, '🎉'); if (!HT) townFloat(fx, fy - 20, w.gold ? `+${fmtN(w.gold)}` : '✨', '#ffe28a');
@@ -13505,7 +13506,26 @@ async function doWish(big) {
   if (w.k === 'golden') { sfx('levelup'); sysMsg('⛲ 분수에서 👑 황금기가 나왔어요!'); }
   logAct(`소원: ${msg.replace(/<[^>]+>/g, '')}`);
   syncBars(); ftLoad(true); openWish(full);
+  if (w.choose) setTimeout(() => wishChoose(w.choose), 450);   // 2026-11-25 다른 버프가 걸려 있으면 고르기
 }
+// 2026-11-25 사용자: 분수에서 버프가 나왔는데 다른 버프가 걸려 있으면 어느 쪽을 쓸지 고름 (같은 버프면 그냥 덮어씀)
+async function wishChoose(ch) {
+  if (WCH.busy) return; WCH.busy = 1;
+  try {
+    const B = k => BUFFS[k] || { i: '✨', n: k }, o = ch?.old, n = ch?.now || {};
+    const oldTxt = o ? `${B(o.k).i} ${B(o.k).n} ${o.d || ''} (남은 ${Math.max(1, Math.ceil((o.left || 0) / 60))}분)` : '지금 버프';
+    const take = await ask(`지금 버프
+${oldTxt}
+
+새로 나온 버프
+${B(n.k).i} ${B(n.k).n} ${n.d || ''} (${n.min || 30}분)
+
+버프는 한 개만 가질 수 있어요. 어느 쪽을 쓸까요?`, { title: '⛲ 버프 고르기', ok: '새 버프 받기', no: '지금 버프 유지' });
+    const j = await act('/api/wish/pick', { take: take ? 1 : 0 }); if (!j) return;
+    toast(take ? `${B(n.k).i} ${B(n.k).n}로 바꿨어요 (30분)` : '지금 버프를 그대로 써요'); syncBars(); if (!$('#modal').hidden && reopen) reopen();
+  } finally { WCH.busy = 0; }
+}
+const WCH = { busy: 0 };
 
 // ───────── 칭호 ─────────
 function openTitles(tab) {

@@ -1249,10 +1249,23 @@ const GAME = {
     if (o.k === 'bgc') { r.n = o.n; L.bgc = (L.bgc || 0) + o.n; }
     if (o.k === 'tix') { const g = gdgTicket(c, at, false); r.n = Math.max(0, Math.min(o.n, HUNT_TIX.max - g.n)); g.n += r.n; }   // 황금 던전 티켓 (사냥 티켓과 같은 99장까지)
     const wb = wishBuff(o.k, c.lv);
-    if (wb) { L.buff = { k: o.k, until: at + WISH_BUFF_MIN * 60e3, fx: wb.fx, d: wb.d }; r.buff = o.k; r.min = WISH_BUFF_MIN; r.d = wb.d; }   // 버프는 한 칸 (새로 받으면 바뀜)
+    delete L.wbp;   // 고르지 않고 또 빌면 예전 고르기는 '지금 버프 유지'로 끝
+    if (wb) {   // 버프는 한 칸. 2026-11-25 사용자: 다른 버프가 걸려 있으면 고르게 (같은 버프면 그냥 새로 덮어씀)
+      const nb = { k: o.k, until: at + WISH_BUFF_MIN * 60e3, fx: wb.fx, d: wb.d }, cur = L.buff && L.buff.until > at ? L.buff : null;
+      r.buff = o.k; r.min = WISH_BUFF_MIN; r.d = wb.d;
+      if (cur && cur.k !== o.k) { L.wbp = { ...nb, at }; r.choose = { old: { k: cur.k, d: cur.d, left: Math.ceil((cur.until - at) / 1000) }, now: { k: o.k, d: wb.d, min: WISH_BUFF_MIN } }; }
+      else L.buff = nb;
+    }
     if (o.k === 'jackpot') { b._jp ??= await jackpot(env, user); r.gold = b._jp; b._jk ??= JACK_ON ? await jackOpen(env, user, c, Math.floor(r.gold * JACK.share)) : null; r.jk = b._jk; c.gold += r.gold - (b._jk?.pool || 0); c._noEarn = 1; cntAdd(c, 'jackpot'); cntAdd(c, 'jpG', r.gold - (b._jk?.pool || 0)); }   // 2026-11-23 잭팟 레이드에 당첨금 일부를 검
     return { wish: r, log: ['wish', o.k], chron: o.k === 'jackpot' ? ['wish', `소원 분수에서 💰 잭팟! 🪙 ${r.gold.toLocaleString()}골드를 받았어요`] : null,
       after: () => env.DB.prepare('UPDATE fountain SET pool = pool + ?, cnt = cnt + 1 WHERE id = 1').bind(cost).run().then(() => { FOUNT.at = 0; }).catch(() => {}) };   // 던진 골드는 분수에 모임
+  },
+  // 2026-11-25 분수에서 다른 버프가 나왔을 때 고르기: take 1 = 새 버프(지금부터 30분), 0 = 지금 버프 유지
+  '/api/wish/pick'(c, b, at) {
+    const L = c.life, p = L.wbp; if (!p) fail(400, '고를 버프가 없어요');
+    delete L.wbp;
+    if (+b.take === 1) { L.buff = { k: p.k, until: at + WISH_BUFF_MIN * 60e3, fx: p.fx, d: p.d }; return { wpick: { take: 1, k: p.k } }; }
+    return { wpick: { take: 0 } };
   },
   // 집: 짓기(처음) · 옮기기(이사) · 지붕 색. 집 자리는 서버가 지도로 확인
   async '/api/house/build'(c, b, at, out, env, user) {
