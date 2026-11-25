@@ -8736,12 +8736,13 @@ function huntSummary(h) {
 function setHbMin(on) { $('#huntBox').classList.toggle('min', on); $('#hbMin').setAttribute('aria-expanded', String(!on)); $('#hbMin').setAttribute('aria-label', on ? '현황판 펼치기' : '현황판 접기'); try { localStorage.setItem('cbt-hbmin', on ? '1' : '0'); } catch {} }
 $('#hbMin').onclick = () => setHbMin(!$('#huntBox').classList.contains('min'));
 // 2026-11-23 사용자: 휴대폰 사냥터에서 현황판(화면 너비 가득)이 위쪽 칩(버프·쿠폰·축복 등)을 가림 → 칩 줄 바로 아래로 현황판을 내림 (칩이 늘거나 줄면 같이 움직임)
-{ const hb = $('#huntBox'), hud = document.querySelector('.hud'), st = $('#stage');
-  const place = () => {
-    if (hb.hidden || innerWidth > 760) { if (hb.style.top) hb.style.top = ''; return; }
+{ const hud = document.querySelector('.hud'), st = $('#stage');
+  // 2026-11-25 사용자: 휴대폰 레이드에서 레이드 상자가 위쪽 칩과 겹침 → 레이드 상자도 같은 방법으로 칩 줄 아래로
+  const place = () => { for (const hb of [$('#huntBox'), $('#raidBox')]) {
+    if (hb.hidden || innerWidth > 760) { if (hb.style.top) hb.style.top = ''; continue; }
     let b = 0; for (const c of hud.children) if (!c.hidden && c.offsetParent) b = Math.max(b, c.getBoundingClientRect().bottom);
     const top = Math.max(56, Math.round(b - st.getBoundingClientRect().top + 6)) + 'px'; if (hb.style.top !== top) hb.style.top = top;
-  };
+  } };
   setInterval(place, 500); addEventListener('resize', place); }
 $('#hbWish').onclick = () => openWish();   // 2026-11-23 사냥 중에도 소원 분수 창
 $('#wishBtn').onclick = () => openWish();   // 2026-11-23 마을에서도 어디서든 (오른쪽 ⛲ 분수)
@@ -11093,7 +11094,7 @@ $('#chatIn').addEventListener('input', e => { const n = [...e.target.value].leng
 $('#chatForm').addEventListener('submit', e => { e.preventDefault(); const v = $('#chatIn').value; if (!v.trim()) return; if (trySend(v) !== false) { $('#chatIn').value = ''; $('#chatCount').textContent = '0/60'; $('#chatCount').classList.remove('full'); $('#chatIn').focus(); } });   // 2026-11-20 요청: 보낸 뒤에도 채팅 칸 그대로 → Enter 없이 바로 다음 말. 끝내려면 빈 칸에서 Enter · Esc · 바닥 누르기
 $('#emoBtn').onclick = () => { $('#emotes').hidden = !$('#emotes').hidden; if (innerWidth <= 760) $('#chat').classList.add('expanded'); };
 $('#emotes').addEventListener('click', e => { const em = e.target.closest('[data-e]')?.dataset.e; if (em) { if (em === '💃') danceToggle(); else if (em === '🤸') danceToggle('break'); else emote(me, em); $('#emotes').hidden = true; } });
-$('#chatExp').onclick = () => $('#chat').classList.toggle('expanded');
+$('#chatExp').onclick = () => { const on = $('#chat').classList.toggle('expanded'); if (!on && $('#chat').contains(document.activeElement)) document.activeElement.blur(); };   // 2026-11-25 건의: 접을 때 입력칸 포커스도 풀어서 점프·공격 버튼이 바로 돌아오게
 
 // ───────── 캐릭터창: 능력치 · 장비 · 스킨 · 가방 ─────────
 function syncMe() {
@@ -11146,7 +11147,7 @@ function menuDotSync() { const a = $('#admBtn'), on = (!a.hidden && !!a.dataset.
 var PAD_COVER = 0;   // 휴대폰에서 아래 창이 가리는 높이 (follow가 지도 맨 아래도 보이게 씀)
 function padPos() { const p = $('#panel'); if (!p) return; const r = p.getBoundingClientRect(), dock = r.height && r.width >= innerWidth * .9, b = dock ? Math.max(0, innerHeight - r.top) : 0;   /* 2026-11-24 아래에 붙은 창(휴대폰 세로)일 때만. 가로 휴대폰·태블릿은 캐릭터창이 왼쪽 세로 줄이라 예전엔 화면 높이 전체만큼 올라가 점프·공격 버튼이 화면 밖으로 사라졌음 */ PAD_COVER = b; document.documentElement.style.setProperty('--padb', Math.round(b) + 'px'); }
 addEventListener('resize', padPos); try { new ResizeObserver(padPos).observe($('#panel')); } catch {}
-setInterval(() => { padPos(); try { document.body.classList.toggle('panel-open', $('#panel').classList.contains('open')); document.body.classList.toggle('chat-open', $('#chat').classList.contains('expanded') || $('#chat').contains(document.activeElement) && document.activeElement.matches('input, textarea'));   /* 2026-11-25 건의: 채팅을 접은 뒤에도 접기 버튼에 포커스가 남아 점프·공격 버튼이 숨던 것 → 입력칸일 때만 */ menuDotSync(); document.body.classList.toggle('raiding', !!RD); document.body.classList.toggle('ingame', !$('#app').hidden && !S.away); document.body.classList.toggle('modal-open', !modal.hidden); padIcon(); $('#apUse').classList.toggle('off', !spaceTarget()); auSync(); } catch {} }, 250);
+setInterval(() => { padPos(); try { document.body.classList.toggle('panel-open', $('#panel').classList.contains('open')); document.body.classList.toggle('chat-open', $('#chat').classList.contains('expanded') || $('#chat').contains(document.activeElement) && document.activeElement.matches('input, textarea') && (!PHONE || (visualViewport?.height || innerHeight) < innerHeight - 120));   /* 2026-11-25 휴대폰은 키보드가 떠 있을 때만 (뒤로 가기로 키보드만 내리면 입력칸 포커스가 남아 버튼이 계속 숨었음) */   /* 2026-11-25 건의: 채팅을 접은 뒤에도 접기 버튼에 포커스가 남아 점프·공격 버튼이 숨던 것 → 입력칸일 때만 */ menuDotSync(); document.body.classList.toggle('raiding', !!RD); document.body.classList.toggle('ingame', !$('#app').hidden && !S.away); document.body.classList.toggle('modal-open', !modal.hidden); if (RD && !$('#autoChip').hidden) $('#autoChip').hidden = true;   /* 2026-11-25 레이드 중엔 자동 생활 칩 숨김 */ padIcon(); $('#apUse').classList.toggle('off', !spaceTarget()); auSync(); } catch {} }, 250);
 {
   const J = $('#apJump'), A = $('#apAtk'), U = $('#apUse'); let held = null;
   for (const el of [J, A, U]) el.addEventListener('touchstart', e => e.preventDefault(), { passive: false });   // 빠르게 두 번 눌러도 화면이 확대·이동되지 않게 (채팅창이 올라가 보이던 문제)
