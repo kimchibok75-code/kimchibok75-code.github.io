@@ -1,16 +1,29 @@
 {
-  "updatedAt": 1795586002842,
+  "updatedAt": 1795648619264,
   "cafeId": 31260801,
   "url": "https://cafe.naver.com/kimchibok",
   "items": [
     {
+      "id": 211,
+      "title": "치복 타운 가구 만드는 중인데 AI 새로운 활용법을 알아 버렸다",
+      "board": "💬 치복 타운 자유 게시판",
+      "head": null,
+      "author": "김치복",
+      "time": 1795626506610,
+      "comments": 0,
+      "likes": 0,
+      "image": true,
+      "thumb": "https://cafeptthumb-phinf.pstatic.net/MjAyNjExMjZfMTQ3/MDAxNzk1NjI2MTk4NDIy.rTM7ezR3mQSbLyw_qm3txfbdEhQz9e_vW4g2HoecJRAg.4Pnp-FIcnnlULP_VcKX9LSTAZoVZ11qRIfeaDMw3KfAg.PNG/image.png",
+      "url": "https://cafe.naver.com/kimchibok/211"
+    },
+    {
       "id": 210,
       "title": "과거의? 치복 타운에서 사는 남자",
-      "board": "👾 게임 게시판",
-      "head": "잡담",
+      "board": "💬 치복 타운 자유 게시판",
+      "head": null,
       "author": "재빵인데",
       "time": 1795582552137,
-      "comments": 0,
+      "comments": 1,
       "likes": 0,
       "image": true,
       "thumb": "https://cafeptthumb-phinf.pstatic.net/MjAyNjExMjVfNTUg/MDAxNzk1NTgyNDI1NjE3.TFV69Jc_x8tyM81Ucf-XftcDWWYMxCkRyReOaUe2f8kg.BsR_Z0bmlV25W1bkVNqp69gaaG8ZqteABFqmqXyqPyAg.JPEG/1000003292.jpg",
@@ -249,19 +262,6 @@
       "image": true,
       "thumb": "https://cafeptthumb-phinf.pstatic.net/MjAyNjExMTRfMTEz/MDAxNzk0NjU3NDE4MjY3.IzU4E_aqejj5Ci0hoIWFKNmIJEf4x4bWPnRLtNXAeD4g.6yOyV4UigP9x0ZfGDEzTcalxbwTJtzXEz0n0Jhj_5cMg.JPEG/1_%25EB%2582%25A8%25EC%259E%2590%25ED%2597%25A4%25EC%2596%25B4_1.jpg",
       "url": "https://cafe.naver.com/kimchibok/192"
-    },
-    {
-      "id": 191,
-      "title": "랜디야... 나 무서워... [ 림월드 500% 상한해제 (5) ]",
-      "board": "⏰ 영상 알림",
-      "head": "풀치복",
-      "author": "김치복",
-      "time": 1794630685197,
-      "comments": 0,
-      "likes": 0,
-      "image": false,
-      "thumb": null,
-      "url": "https://cafe.naver.com/kimchibok/191"
     }
   ]
 }
