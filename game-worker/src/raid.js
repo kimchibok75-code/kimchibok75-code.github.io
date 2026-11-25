@@ -160,7 +160,13 @@ export class Raid extends DurableObject {
       if (m.dead) P.dead = true;
       if (Number.isFinite(m.r)) P.ride = m.r > 0 && !P.dead ? t + Math.min(16, m.r) * 1000 : 0;   // 2026-11-23 와일드헌터 늑대 질풍: 늑대를 타고 있음 (남은 초)
       // 2026-11-20 화면은 1초마다 보고. 0.7초 안에 또 온 보고는 피해를 안 셈 (예전엔 메시지마다 최소 0.2초어치 한도를 줘서 빨리 보내면 피해가 부풀었음)
-      if (P.at && t - P.at < 700) return;
+      if (P.at && t - P.at < 700) {   // 2026-11-25 버그: 예전엔 이 보고의 딜을 통째로 버렸음 (화면은 이미 0으로 비움) → 모아 뒀다가 다음 보고에 더함
+        if (Number.isFinite(m.d) && m.d > 0) P.hold = Math.min((P.hold || 0) + m.d, P.dps * 30);
+        if (m.s && typeof m.s === 'object') { P.holdS ||= {}; for (const [id, v] of Object.entries(m.s).slice(0, 10)) if (Number(v) > 0) P.holdS[id] = (P.holdS[id] || 0) + Number(v); }
+        return;
+      }
+      if (P.hold) { m.d = (Number.isFinite(m.d) && m.d > 0 ? m.d : 0) + P.hold; P.hold = 0; }
+      if (P.holdS) { m.s = { ...(m.s && typeof m.s === 'object' ? m.s : {}) }; for (const [id, v] of Object.entries(P.holdS)) m.s[id] = (Number(m.s[id]) || 0) + v; P.holdS = null; }
       if (t >= R.start && !P.dead && ((Number.isFinite(m.d) && m.d > 0) || m.s)) {
         const sec = Math.min(3, Math.max(0, (t - (P.at || R.start)) / 1000));
         // 스킬은 한 번에 크게 들어가니까, 안 쓴 한도를 8초어치까지 모아 둠
