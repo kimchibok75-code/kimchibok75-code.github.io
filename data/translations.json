@@ -511,6 +511,12 @@
       "ko": "⚠ 이 모드는 현재 알파 버전입니다.",
       "at": 1795474964085
     },
+    "3844212734": {
+      "src": "machine gun turret - adds machine gun turret to the tank",
+      "full": "기관총 포탑 - 탱크에 기관총 포탑을 추가합니다.",
+      "ko": "기관총 포탑 - 탱크에 기관총 포탑을 추가합니다.",
+      "at": 1795613337370
+    },
     "3844425399": {
       "src": "A new spacer-tier warcasket for Vanilla Factions Expanded - Pirates, made for sanguophages.",
       "full": "Sanguophages를 위해 제작된 Vanilla Factions Expanded - Pirates를 위한 새로운 스페이서 티어 전투통입니다.",
@@ -566,10 +572,10 @@
       "at": 1795497439120
     },
     "3845260548": {
-      "src": "(The Dead Man's Switch - More Synthetics)",
-      "full": "(The Dead Man's Switch - 더 많은 합성 물질)",
-      "ko": "(The Dead Man's Switch - 더 많은 합성 물질)",
-      "at": 1795574162057
+      "src": "2. Add compatibility for hairstyle switching",
+      "full": "2. 헤어스타일 전환 호환성 추가",
+      "ko": "2. 헤어스타일 전환 호환성 추가",
+      "at": 1795613335714
     }
   }
 }

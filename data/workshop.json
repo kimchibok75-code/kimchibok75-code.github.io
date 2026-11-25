@@ -1,5 +1,5 @@
 {
-  "updatedAt": 1795606151615,
+  "updatedAt": 1795613337770,
   "source": "https://steamcommunity.com/workshop/browse/?appid=294100&section=readytouseitems&days=7",
   "items": [
     {
@@ -8,10 +8,10 @@
       "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3842174841",
       "title": "Map Vehicles – Ocean Expansion",
       "preview": "https://images.steamusercontent.com/ugc/12361424904922403995/E03AF7854E9214FF0AD018F37BA2526193F5202C/",
-      "subs": 10296,
-      "current": 9366,
-      "favorited": 1581,
-      "views": 37144,
+      "subs": 10371,
+      "current": 9424,
+      "favorited": 1590,
+      "views": 37459,
       "tags": [
         "Mod",
         "1.7"
@@ -30,10 +30,10 @@
       "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3844916996",
       "title": "Mechanoid Hive Style",
       "preview": "https://images.steamusercontent.com/ugc/14048720775759973310/60CF61255D66DDC794B02CA8F64BCAB872D55E30/",
-      "subs": 1078,
-      "current": 1052,
-      "favorited": 247,
-      "views": 4404,
+      "subs": 1161,
+      "current": 1132,
+      "favorited": 264,
+      "views": 4881,
       "tags": [
         "Mod",
         "1.7"
@@ -43,7 +43,7 @@
       "size": 9074463,
       "collection": false,
       "summary": "This mod add a new style fitted to imitate mechanoid style. Originally it was part of Mechanoid Repurposing Mod, now it is a separate mod adding only a style but the main mod integrates it's content (chimeras use it). Th",
-      "prevRank": 3,
+      "prevRank": 2,
       "ko": "이 모드는 메카노이드 스타일을 모방하는 데 적합한 새로운 스타일을 추가합니다."
     },
     {
@@ -52,10 +52,10 @@
       "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3844977589",
       "title": "Odyssey Additions",
       "preview": "https://images.steamusercontent.com/ugc/10621863221487533529/479846D0A15DC507328C55F60850824ADD63C16E/",
-      "subs": 2620,
-      "current": 2531,
-      "favorited": 496,
-      "views": 11850,
+      "subs": 2710,
+      "current": 2613,
+      "favorited": 511,
+      "views": 12315,
       "tags": [
         "Mod",
         "1.7"
@@ -65,7 +65,7 @@
       "size": 6077546,
       "collection": false,
       "summary": "Welcome to a small flavor pack for Odyssey! This mod is a tiny collection of a few things I made and wanted for Odyssey: 2 new shuttles, a new very weak vac suit and a new grav belt! This is the GitHub link: GitHub link ",
-      "prevRank": 4,
+      "prevRank": 3,
       "ko": "이 모드는 제가 Odyssey를 위해 만들고 원했던 몇 가지 것들의 작은 모음입니다: 2개의 새로운 셔틀, 새로운 매우 약한 진공 슈트 및 새로운 중력 벨트!"
     },
     {
@@ -74,10 +74,10 @@
       "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3844595326",
       "title": "The Dead Man's Switch Universe - Furniture Pack",
       "preview": "https://images.steamusercontent.com/ugc/10259946772054179067/2F79C622C68C7C352AF669C223EA9A5D03DC45D1/",
-      "subs": 4219,
-      "current": 4040,
-      "favorited": 535,
-      "views": 11100,
+      "subs": 4344,
+      "current": 4153,
+      "favorited": 548,
+      "views": 11380,
       "tags": [
         "Mod",
         "1.7"
@@ -87,19 +87,41 @@
       "size": 830612,
       "collection": false,
       "summary": "The mods of the Dead Man's Switch universe are full of gorgeous building art, and a good part of it goes to buildings that players can neither build nor obtain. A bit of a waste, isn't it? This mod exists for exactly tha",
-      "prevRank": 5,
+      "prevRank": 4,
       "ko": "이 모드는 바로 그런 이유로 존재합니다."
     },
     {
       "rank": 5,
+      "id": "3845260548",
+      "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3845260548",
+      "title": "The Dead Man's Switch - Synthetic Facial Animation",
+      "preview": "https://images.steamusercontent.com/ugc/13075894440031915555/B449D94919EBB077F1038BA18EA582B7D0DDE145/",
+      "subs": 1803,
+      "current": 1756,
+      "favorited": 202,
+      "views": 3437,
+      "tags": [
+        "Mod",
+        "1.7"
+      ],
+      "created": 1795529442000,
+      "updated": 1795605009000,
+      "size": 18973438,
+      "collection": false,
+      "summary": "Synthetic Facial Animation Compatible mods The Dead Man's Switch - Synthetic The Dead Man's Switch - Synthriada The Dead Man's Switch - FairyWing （Not Compatible - Pandora） The amount of used power corresponds to the emo",
+      "prevRank": 14,
+      "ko": "2. 헤어스타일 전환 호환성 추가"
+    },
+    {
+      "rank": 6,
       "id": "3843594817",
       "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3843594817",
       "title": "[DG]Simple Popcorn Machine",
       "preview": "https://images.steamusercontent.com/ugc/15608232008660672236/8BF88FF8D6CC4255897BF7A3D42AF475777E4815/",
-      "subs": 1682,
-      "current": 1604,
-      "favorited": 287,
-      "views": 5070,
+      "subs": 1714,
+      "current": 1634,
+      "favorited": 292,
+      "views": 5154,
       "tags": [
         "Mod",
         "1.7",
@@ -110,19 +132,19 @@
       "size": 1629345,
       "collection": false,
       "summary": "Simple Popcorn Machine This feature is still being tested and may cause errors. You can enable popcorn crumbs, a type of filth, in the mod settings. Harmony is required.",
-      "prevRank": 6,
+      "prevRank": 5,
       "ko": "모드 설정에서 오물의 일종인 팝콘 부스러기를 활성화할 수 있습니다."
     },
     {
-      "rank": 6,
+      "rank": 7,
       "id": "3842486043",
       "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3842486043",
       "title": "Endless Horizon",
       "preview": "https://images.steamusercontent.com/ugc/12189564076114325880/5B60AA80DB80561733D145B759031D065D3B5EB8/",
-      "subs": 20584,
-      "current": 18969,
-      "favorited": 2367,
-      "views": 35937,
+      "subs": 20726,
+      "current": 19094,
+      "favorited": 2379,
+      "views": 36102,
       "tags": [
         "Mod",
         "1.7"
@@ -132,63 +154,19 @@
       "size": 830403,
       "collection": false,
       "summary": "Endless Horizon One day, I built a castle. It was a beautiful castle... until I realized I'd built it way too close to the map border. Ever built a beautiful colony, only to realize that the world just... ends at the edg",
-      "prevRank": 7,
+      "prevRank": 6,
       "ko": "어느 날 나는 성을 쌓았습니다. 그것은 아름다운 성이었습니다... 지도 경계에 너무 가깝게 지었다는 것을 깨닫기 전까지는요."
     },
     {
-      "rank": 7,
-      "id": "3844669162",
-      "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3844669162",
-      "title": "Baby Air Defense System (BADS)",
-      "preview": "https://images.steamusercontent.com/ugc/15594714874122208095/C0FEADE3EEF7C73F88895285BF6952A04A59EA9A/",
-      "subs": 85,
-      "current": 83,
-      "favorited": 33,
-      "views": 1273,
-      "tags": [
-        "Mod",
-        "1.7"
-      ],
-      "created": 1795428804000,
-      "updated": 1795428804000,
-      "size": 244364,
-      "collection": false,
-      "summary": "Baby Air Defense System (BADS) BABY INTERCEPTED. Are too many babies falling from the sky? Are you tired of unexpected infants arriving at your colony? Introducing Baby Air Defense System (BADS) , the ultimate solution t",
-      "prevRank": 17,
-      "ko": "매우 특정한 문제에 대한 궁극적인 솔루션인 BADS(Baby Air Defense System)를 소개합니다."
-    },
-    {
       "rank": 8,
-      "id": "3844020959",
-      "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3844020959",
-      "title": "HYRAX",
-      "preview": "https://images.steamusercontent.com/ugc/13345122958797760538/E8DD665C7E623FF9F1FF4FBE6A2E07F06ACABF9D/",
-      "subs": 2479,
-      "current": 2295,
-      "favorited": 135,
-      "views": 5144,
-      "tags": [
-        "Mod",
-        "1.7"
-      ],
-      "created": 1795338421000,
-      "updated": 1795433013000,
-      "size": 961834,
-      "collection": false,
-      "summary": "What does this mod do? Adds the rock hyrax, a small mammal that spawns in small groups in arid regions. Any mod compatibility issues? Probably not. What does he even do? He's doing his best. AWAWA! Awawa.",
-      "prevRank": 9,
-      "ko": "건조한 지역에서 소그룹으로 산란하는 작은 포유류인 바위너구리를 추가합니다."
-    },
-    {
-      "rank": 9,
       "id": "3840581099",
       "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3840581099",
       "title": "Pirates Have Feelings",
       "preview": "https://images.steamusercontent.com/ugc/11151364330835842724/3F1DCAC4AFE5A1D8E9160322A7BDD7D2DF4CE8F0/",
-      "subs": 1140,
-      "current": 1104,
-      "favorited": 218,
-      "views": 4481,
+      "subs": 1235,
+      "current": 1190,
+      "favorited": 237,
+      "views": 4993,
       "tags": [
         "Mod",
         "1.7"
@@ -198,8 +176,30 @@
       "size": 655084,
       "collection": false,
       "summary": "Pirates and Savage Tribes are always hostile, but that doesn't mean they don't have feelings . With this mod, how you've treated them and how they see you changes how they raid, how they act in defeat, and how they'll re",
-      "prevRank": 2,
+      "prevRank": 9,
       "ko": "이 모드를 사용하면 당신이 그들을 대하는 방식과 그들이 당신을 보는 방식에 따라 공격 방식, 패배 시 행동 방식, 계획되지 않은 만남 중에 반응하는 방식이 변경됩니다."
+    },
+    {
+      "rank": 9,
+      "id": "3844020959",
+      "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3844020959",
+      "title": "HYRAX",
+      "preview": "https://images.steamusercontent.com/ugc/13345122958797760538/E8DD665C7E623FF9F1FF4FBE6A2E07F06ACABF9D/",
+      "subs": 2516,
+      "current": 2325,
+      "favorited": 136,
+      "views": 5217,
+      "tags": [
+        "Mod",
+        "1.7"
+      ],
+      "created": 1795338421000,
+      "updated": 1795433013000,
+      "size": 961834,
+      "collection": false,
+      "summary": "What does this mod do? Adds the rock hyrax, a small mammal that spawns in small groups in arid regions. Any mod compatibility issues? Probably not. What does he even do? He's doing his best. AWAWA! Awawa.",
+      "prevRank": 8,
+      "ko": "건조한 지역에서 소그룹으로 산란하는 작은 포유류인 바위너구리를 추가합니다."
     },
     {
       "rank": 10,
@@ -207,10 +207,10 @@
       "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3844207954",
       "title": "RimExodus: Delta-V [ALPHA]",
       "preview": "https://images.steamusercontent.com/ugc/17881195716121517903/CF611B9238D6EB43691CDCFA9C193FAE4B78EB98/",
-      "subs": 1365,
-      "current": 1316,
-      "favorited": 712,
-      "views": 7545,
+      "subs": 1419,
+      "current": 1371,
+      "favorited": 731,
+      "views": 7793,
       "tags": [
         "Mod",
         "1.7",
@@ -221,7 +221,7 @@
       "size": 97456237,
       "collection": false,
       "summary": "RimExodus: Delta-V ⚠ This mod is currently in alpha. Its save-data structure is mostly stable and its core mechanics are relatively complete, but mechanics and numerical values are still changing frequently, and there is",
-      "prevRank": 11,
+      "prevRank": 10,
       "ko": "⚠ 이 모드는 현재 알파 버전입니다."
     },
     {
@@ -230,10 +230,10 @@
       "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3844425399",
       "title": "Hemophage Warcasket",
       "preview": "https://images.steamusercontent.com/ugc/15637601569876783442/9C52B4E40A02C2623AA69D1DD2D17DE329BF34F0/",
-      "subs": 5993,
-      "current": 5807,
-      "favorited": 525,
-      "views": 11272,
+      "subs": 6085,
+      "current": 5892,
+      "favorited": 530,
+      "views": 11459,
       "tags": [
         "Mod",
         "1.7",
@@ -244,7 +244,7 @@
       "size": 879364,
       "collection": false,
       "summary": "A new spacer-tier warcasket for Vanilla Factions Expanded - Pirates, made for sanguophages. About The Hemophage is an off-record 10th-generation warcasket that enhances hemogenic pilots. Rumor blames sanguophages either ",
-      "prevRank": 10,
+      "prevRank": 11,
       "ko": "Sanguophages를 위해 제작된 Vanilla Factions Expanded - Pirates를 위한 새로운 스페이서 티어 전투통입니다."
     },
     {
@@ -253,10 +253,10 @@
       "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3843123097",
       "title": "Farm and Ranch - Greenhouses",
       "preview": "https://images.steamusercontent.com/ugc/17030585089295733279/231422D943A82FF56950EEC95C08D8DB809315E2/",
-      "subs": 3607,
-      "current": 3316,
-      "favorited": 373,
-      "views": 7830,
+      "subs": 3656,
+      "current": 3354,
+      "favorited": 379,
+      "views": 7929,
       "tags": [
         "Mod",
         "1.7"
@@ -275,10 +275,10 @@
       "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3844019895",
       "title": "Beyond Our Reach :: Redux",
       "preview": "https://images.steamusercontent.com/ugc/10529206572059357625/72985069E742BCFBDF62779F731CE619B5C31955/",
-      "subs": 1872,
-      "current": 1785,
-      "favorited": 583,
-      "views": 12755,
+      "subs": 1893,
+      "current": 1804,
+      "favorited": 587,
+      "views": 12963,
       "tags": [
         "Mod",
         "1.7"
@@ -288,63 +288,19 @@
       "size": 83936972,
       "collection": false,
       "summary": "Welcome to the future. Beyond Our Reach :: Redux is the culmination of work that began in 2016, when I first started my journey with RimWorld. There were many iterations along the way: an unnamed mod pack created locally",
-      "prevRank": 8,
+      "prevRank": 13,
       "ko": "이 모드는 바닐라를 넘어서는 5개의 새로운 기술 계층을 도입합니다."
     },
     {
       "rank": 14,
-      "id": "3845260548",
-      "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3845260548",
-      "title": "The Dead Man's Switch - Synthetic Facial Animation",
-      "preview": "https://images.steamusercontent.com/ugc/13075894440031915555/B449D94919EBB077F1038BA18EA582B7D0DDE145/",
-      "subs": 1508,
-      "current": 1473,
-      "favorited": 175,
-      "views": 2871,
-      "tags": [
-        "Mod",
-        "1.7"
-      ],
-      "created": 1795529442000,
-      "updated": 1795605009000,
-      "size": 18973438,
-      "collection": false,
-      "summary": "Synthetic real Facial Animation Compatible with mods The Dead Man's Switch - Synthetic The Dead Man's Switch - Synthriada (The Dead Man's Switch - More Synthetics) The Dead Man's Switch - FairyWing (Not Compatible - Pand",
-      "prevRank": 15,
-      "ko": "(The Dead Man's Switch - 더 많은 합성 물질)"
-    },
-    {
-      "rank": 15,
-      "id": "3843409375",
-      "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3843409375",
-      "title": "OfficeUI",
-      "preview": "https://images.steamusercontent.com/ugc/16415899518142258754/B37A86FD443A54BC38B17EBF791D4D7BE694DF7C/",
-      "subs": 299,
-      "current": 279,
-      "favorited": 209,
-      "views": 5607,
-      "tags": [
-        "Mod",
-        "1.7"
-      ],
-      "created": 1795256558000,
-      "updated": 1795517764000,
-      "size": 2204311,
-      "collection": false,
-      "summary": "Restyles Rimworld's UI and map into an Office software look with everything rendered as text, great for pretending to work on spreadsheets at the office or simply adding extra challenge for fun. Also can export your curr",
-      "prevRank": 16,
-      "ko": "UI 전용 모드입니다. 저장 데이터에 영향을 주지 않으며 언제든지 기존 저장 파일에 추가하거나 제거해도 안전합니다."
-    },
-    {
-      "rank": 16,
       "id": "3843656465",
       "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3843656465",
       "title": "Glitterworld Destroyer 5 - More Events",
       "preview": "https://images.steamusercontent.com/ugc/12761100293295474395/8D4701D8A6833F964D62744EA6E42ECC611A6F62/",
-      "subs": 2525,
-      "current": 2428,
-      "favorited": 305,
-      "views": 9535,
+      "subs": 2572,
+      "current": 2472,
+      "favorited": 307,
+      "views": 9638,
       "tags": [
         "Mod",
         "1.7"
@@ -354,19 +310,19 @@
       "size": 6393499,
       "collection": false,
       "summary": "Wish Glitterworld Destroyer had more events? Give this mod a try! It adds over a dozen new events to keep you on your toes. For the full experience, load Glitterworld Destroyer 5 - Mechanoid Addon, Glitterworld Destroyer",
-      "prevRank": 13,
+      "prevRank": 16,
       "ko": "glitterworld Destroyer 5 Expansion 전용 3개와 MechFusion 전용 3개를 포함하여 총 13개의 새로운 이벤트와 퀘스트가 있습니다."
     },
     {
-      "rank": 17,
+      "rank": 15,
       "id": "3843118832",
       "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3843118832",
       "title": "Perspective Shift Activities: Sleep",
       "preview": "https://images.steamusercontent.com/ugc/13410580094293161120/3909040850C49EB6AF77A342A2CF10399374FCDA/",
-      "subs": 385,
-      "current": 360,
-      "favorited": 112,
-      "views": 4002,
+      "subs": 390,
+      "current": 366,
+      "favorited": 113,
+      "views": 4054,
       "tags": [
         "Mod",
         "1.7"
@@ -376,8 +332,52 @@
       "size": 388268,
       "collection": false,
       "summary": "Perspective Shift Activities: Sleeping Count sheep while your character sleeps. A submod for Perspective Shift . When Perspective Shift's Sleeping prevents vision setting is on, normally you just stare at the black scree",
-      "prevRank": 14,
+      "prevRank": 17,
       "ko": "이 하위 모드를 사용하면 더 빨리 잠들 수 있는 미니게임을 플레이하게 됩니다."
+    },
+    {
+      "rank": 16,
+      "id": "3843409375",
+      "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3843409375",
+      "title": "OfficeUI",
+      "preview": "https://images.steamusercontent.com/ugc/16415899518142258754/B37A86FD443A54BC38B17EBF791D4D7BE694DF7C/",
+      "subs": 310,
+      "current": 290,
+      "favorited": 216,
+      "views": 5775,
+      "tags": [
+        "Mod",
+        "1.7"
+      ],
+      "created": 1795256558000,
+      "updated": 1795517764000,
+      "size": 2204311,
+      "collection": false,
+      "summary": "Restyles Rimworld's UI and map into an Office software look with everything rendered as text, great for pretending to work on spreadsheets at the office or simply adding extra challenge for fun. Also can export your curr",
+      "prevRank": 15,
+      "ko": "UI 전용 모드입니다. 저장 데이터에 영향을 주지 않으며 언제든지 기존 저장 파일에 추가하거나 제거해도 안전합니다."
+    },
+    {
+      "rank": 17,
+      "id": "3844669162",
+      "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3844669162",
+      "title": "Baby Air Defense System (BADS)",
+      "preview": "https://images.steamusercontent.com/ugc/15594714874122208095/C0FEADE3EEF7C73F88895285BF6952A04A59EA9A/",
+      "subs": 93,
+      "current": 89,
+      "favorited": 36,
+      "views": 1379,
+      "tags": [
+        "Mod",
+        "1.7"
+      ],
+      "created": 1795428804000,
+      "updated": 1795428804000,
+      "size": 244364,
+      "collection": false,
+      "summary": "Baby Air Defense System (BADS) BABY INTERCEPTED. Are too many babies falling from the sky? Are you tired of unexpected infants arriving at your colony? Introducing Baby Air Defense System (BADS) , the ultimate solution t",
+      "prevRank": 7,
+      "ko": "매우 특정한 문제에 대한 궁극적인 솔루션인 BADS(Baby Air Defense System)를 소개합니다."
     },
     {
       "rank": 18,
@@ -385,17 +385,17 @@
       "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3842797428",
       "title": "Rimsenal - Plants Pack",
       "preview": "https://images.steamusercontent.com/ugc/10568093661749197548/637DCDAD1F7D6CD16C8D38F78A7588E790CEBD64/",
-      "subs": 3008,
-      "current": 2874,
-      "favorited": 371,
-      "views": 10749,
+      "subs": 3032,
+      "current": 2895,
+      "favorited": 373,
+      "views": 10815,
       "tags": [
         "Mod",
         "1.7"
       ],
       "created": 1795158971000,
-      "updated": 1795522267000,
-      "size": 2769615,
+      "updated": 1795610795000,
+      "size": 3221998,
       "collection": false,
       "summary": "“Holy Randy, boss! Connie's gone plum crazy and even taken hostages! Says if we keep makin' her grow them damn Hyperffids, she's gonna blow the whole damn colony sky-high!” “Connie...? The gardener? Sigh... Listen, Poguo",
       "prevRank": 18,
@@ -407,10 +407,10 @@
       "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3844956726",
       "title": "Imperial Knights of the Rim",
       "preview": "https://images.steamusercontent.com/ugc/9385793258686864221/2BFA97688239113D5EA412F94315504B75D6FE1E/",
-      "subs": 1029,
-      "current": 989,
-      "favorited": 282,
-      "views": 3456,
+      "subs": 1101,
+      "current": 1057,
+      "favorited": 298,
+      "views": 3752,
       "tags": [
         "Mod",
         "1.6",
@@ -426,26 +426,25 @@
     },
     {
       "rank": 20,
-      "id": "3844811843",
-      "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3844811843",
-      "title": "Silversol's Mechanoid Overlord",
-      "preview": "https://images.steamusercontent.com/ugc/13936783229664496685/A1E5F4154055A3C88F744E467779BD11FF38E506/",
-      "subs": 1541,
-      "current": 1517,
-      "favorited": 227,
-      "views": 4485,
+      "id": "3844212734",
+      "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3844212734",
+      "title": "Xiphias Main Battle Tank",
+      "preview": "https://images.steamusercontent.com/ugc/13738351091124217925/30BC274B78AB12AFDEDA31971B498FE65B08CEA7/",
+      "subs": 373,
+      "current": 350,
+      "favorited": 96,
+      "views": 1597,
       "tags": [
         "Mod",
-        "1.7",
-        "1.6"
+        "1.7"
       ],
-      "created": 1795449471000,
-      "updated": 1795582612000,
-      "size": 129613042,
+      "created": 1795360523000,
+      "updated": 1795360523000,
+      "size": 4317082,
       "collection": false,
-      "summary": "Overview Mechanoid Overlord is a mod that adds various mechanoid companions and new threats. But these threats won't be uninvited guests that show up without caring about your schedule. Instead, they'll be challenges you",
-      "prevRank": 20,
-      "ko": "Mechanoid Overlord는 다양한 메카노이드 동료와 새로운 위협을 추가하는 모드입니다."
+      "summary": "Xiphias MBT The Xiphias Main Battle Tank or more commonly known as the Swordfish is a product of Mitsufishi Heavy Industry Cooperative. An export variant for an railgun tank mostly for colonial worlds sold to many factio",
+      "prevRank": null,
+      "ko": "기관총 포탑 - 탱크에 기관총 포탑을 추가합니다."
     }
   ]
 }
