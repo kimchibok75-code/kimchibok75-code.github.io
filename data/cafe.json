@@ -1,8 +1,21 @@
 {
-  "updatedAt": 1795487894625,
+  "updatedAt": 1795586002842,
   "cafeId": 31260801,
   "url": "https://cafe.naver.com/kimchibok",
   "items": [
+    {
+      "id": 210,
+      "title": "과거의? 치복 타운에서 사는 남자",
+      "board": "👾 게임 게시판",
+      "head": "잡담",
+      "author": "재빵인데",
+      "time": 1795582552137,
+      "comments": 0,
+      "likes": 0,
+      "image": true,
+      "thumb": "https://cafeptthumb-phinf.pstatic.net/MjAyNjExMjVfNTUg/MDAxNzk1NTgyNDI1NjE3.TFV69Jc_x8tyM81Ucf-XftcDWWYMxCkRyReOaUe2f8kg.BsR_Z0bmlV25W1bkVNqp69gaaG8ZqteABFqmqXyqPyAg.JPEG/1000003292.jpg",
+      "url": "https://cafe.naver.com/kimchibok/210"
+    },
     {
       "id": 209,
       "title": "변경계 김치전문점 운영하기 [ 림월드 김치안즈 개발 (1) ]",
@@ -249,19 +262,6 @@
       "image": false,
       "thumb": null,
       "url": "https://cafe.naver.com/kimchibok/191"
-    },
-    {
-      "id": 190,
-      "title": "이제는 메카 동물도 타는 기디업2 메카노이드 탑승",
-      "board": "💽 모드 추천/제작",
-      "head": "소개",
-      "author": "펩사이신",
-      "time": 1794563397813,
-      "comments": 0,
-      "likes": 0,
-      "image": false,
-      "thumb": null,
-      "url": "https://cafe.naver.com/kimchibok/190"
     }
   ]
 }
