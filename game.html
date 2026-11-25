@@ -1409,6 +1409,7 @@ body.clone #app > :not(.stage), body.clone #chat, body.clone .hud, body.clone #q
   .chat.expanded .chat-tabs { display: flex; }
   .chat.expanded .chat-log:not([hidden]) { display: flex; height: 30vh; }
   .chat.expanded .chat-log:not([hidden]) { margin-bottom: 48px; }   /* 2026-11-21 아래 정보창 줄(46px)에 마지막 채팅이 가리지 않게 */
+  .chat.expanded .chat-log:not([hidden]):has(~ .chat-pin:not([hidden])) { margin-bottom: 0; } .chat.expanded .chat-pin:not([hidden]) { margin-bottom: 48px; }   /* 2026-11-25 사용자: 고정 공지가 아래 정보창에 가려 빈칸만 보였음 → 여백을 공지 아래로 */
   body.chat-open .actpad, body.bingoing .actpad { display: none !important; }
   body.jumping .actpad .ap-atk { display: none !important; }   /* 2026-11-24 점프맵은 점프만 */   /* 채팅을 펼치면 점프·공격 버튼이 채팅을 덮지 않게 */
   .chat-input { border-top: 0; gap: 5px; padding: 8px 8px 8px; }
@@ -1901,7 +1902,7 @@ a.iconbtn { color: inherit; text-decoration: none; }
 import { raidDerive, raidExpPure, totalPoints, SK_UP, SK_UP_R, skUpJob, skUpDef, FAR, JUMPMAP, jumpMap, jumpHaz, raidExpOf, SHARD_ST, shardOf, SHARD_SHOP, ITEM_NM_MAX, itemBaseName, OPT_MAX, enhSum, RSCROLL, INV_MAX, optPool, statTip, raidGold, SPLASH, spHit, MSHIELD, MAIN, LUCKY, LUK_VAL, luckyP, JACK, JACK_ON, RAID_STRONG, raidHitDmg, jackPer, GDG_LOCK, RDIVE, HALL_FUND, wishCost, OPT_G, optRange, critHit, critOver, critExp, critCap, CRIT_MAX, GOLD_DG, gdgTix, gdgGold, gdgHpF, gdgAtk, gdgSweep, gdgKind, cafeMul, LICH, FREEZE, lichSkPick, EVENT_SHOP, COUPONS, gachaCostN, skCostN, skAllMax, cpnLeft, BINGO, bingoCallAt, bingoLastAt, bingoLines, bingoNeed, bingoName, BINGO_LINES, BINGO_FLOOR, BINGO_WALK, BINGO_HOST, bingoCoins, NEWBIE, raidSlotStart, INCENSE, incLv, SAVER, CHAIN, CLEAVE, PIERCE, PRESET_CD, presetSkipCost, JOB_GUEST, GACHA_COST, CAFE, cafeLv, GUIDE_Q, guideProg, GUIDE_MARKS, TAG_COLORS, AURA_SETS, AURA_NEED, auraGot, auraOk, FISH_KING, KINGS, kingNext, kingNeed, kingGoal, kingReady, fkItem, jobGuests, gimOf, gimDmg, MON_GIM, GIMMICK, needExp, GRADES, WTYPES, SLOTS, STATS, CLASSES, WEAPON_SLOTS, ARMOR_SLOTS, ENH_RATE, ENH_COST, ENH_MAX, ENH_STEP, HATS, EYE_SKINS, SUITS, WSKINS, hairId, wskKey, raidSet, RAID, RAID_BOSS, RAID_HIT, OGRE_SWING, raidBossOf, raidPattern, raidReward, raidCrowd, raidDps, RSK, rskCount, rskLv, rskNeed, rskFx, AUTO_LIFE, lifeExpHour, lifeExp, HOUSE_TIERS, HOUSE_INC_CAP, houseSettle, HAIRS, HAIR_COLORS, itemStats, itemPower, itemIcon, itemName, itemDesc, dismantle, GACHA, GACHA_ODDS, GACHA_TEN, gachaInfo, SKILLS, SK_RARE, SK_NEED, SK_MAX, skLv, skText, skPow, SKILL_GACHA, skGachaInfo, PRESETS, derive as deriveOf, deriveSteps, pick, nickChecks as nickRule, pwChecks, newCharacter, MONS, FIELDS, POTS, HUNT, LV_CAP, spentPoints, biteDmg, enhRate, JOB, FISH_GRADES,
   T, MW, MH, START, STAGES, maxSt, gachaOddsOf, ITEM_NAMES, makeItem, OPTS, OPT_N, W_OPTS, A_OPTS, optText, FISH_SHOP, FISHING, fishOdds, fishHit, fishCasts, isBigFish, DEX_STEP, DEX_FX, DEX_SKINS, dexN, dexSkinGot, SKIN_THEMES, themeKeys, themeGot, themeDone, BADGES, BADGE_GROUPS, badgeOf, hasBadge, FISH_RIVER, FISH_SEA, FISH_LIST, FISH_BY, fishByName, FG_KEYS, RODS, BAITS, FISH_BAG, FISH_STORE, CROP_STORE, CROP_LIST, CROP_BY, HOES, FERTS, FARM, farmPlots, cropPool, cropOdds, cropW, plotStage, isBigCrop, GATHER, RES, WORK, workSettle, WORK_PRO, workOne, workRate, HOUSE, costText, WISH, WISH_TABLE, wishTable, WISH_K, WISH_N, WISH_PICK, WISH_BLESS, WISH_BUFF_MIN, wishOdds, wishBuff, HUNT_TIX, BUFFS, wishGold, wishExp, huntGoldN, huntExpN,
   TITLES, TITLE_GROUPS, titleOf, titleName, titleProg, titleFx, skinFx, fxText,
-  dayKey, dailyTasks, dailyNoEnh, dailyProg, DAILY_N, STAMP_GOAL, dailyGold, weekBox, eventNow, nextEvent, EVENTS, LIVE_FX, liveGift, VILLAGE, worldFx, NPC_MAX, npcBlk, npcLeft, npcList, npcProg, npcActive, npcGold, npcExp, npcRew, potPick, OFFLINE_LIFE } from './assets/js/game-rules.js?v=__BUILD__';
+  dayKey, dailyTasks, dailyNoEnh, dailyProg, DAILY_N, STAMP_GOAL, dailyGold, weekBox, eventNow, nextEvent, EVENTS, LIVE_FX, FAKE_LIVE, fakeLive, liveGift, VILLAGE, worldFx, NPC_MAX, npcBlk, npcLeft, npcList, npcProg, npcActive, npcGold, npcExp, npcRew, potPick, OFFLINE_LIFE } from './assets/js/game-rules.js?v=__BUILD__';
 import { sfx, bgm, SND, sndSave, sndUnlock, sndMix } from './assets/js/game-sound.js?v=__BUILD__';
 import { vfxUp, vfxCast, vfxHit, vfxDraw, vfxClear, vfxEnv, vfxLevel, vfxTint, vfxOn, lite, fairyStart, fairyFollow, fairyShot } from './assets/js/game-vfx.js?v=__BUILD__';   // 2026-11-21 스킬 이펙트
 import { setJobSale, jobSaleOn, JOB_SALE, wishCd, WOLF_PET, wolfPick, wolfPetOf, SKIN_PRESET, JOB_KING, kwNeedAsk, JOB_OPEN, JOBS, JOB_REQ, JOB_SK, JOB_SKD, jobSkEff, jobSkDef, JOB_AW, jobCost, jobPickCost, jobHad, jobOf, jobKills, jobSkN, jobSkHas, jobSkReq, jobSkOk, jobReady, gdgDerive } from './assets/js/game-rules.js?v=__BUILD__';   // 2026-11-23 전직 · 황금 던전 버프 빼기
@@ -11261,7 +11262,7 @@ function renderStats() {
     + (sb ? `<p class="dv-buff">${sb.n} ${Math.ceil(sb.left)}초 남음 · ${skBuffTxt(sb)} (위 값에 포함)</p>` : '')
     + '<p class="dv-note"><span><em class="g">+초록</em> = 장비 · 스킨 · 도감 · 칭호 · 버프 등으로 오른 만큼 · 큰 숫자는 다 더한 값 (원래 + 오른 만큼)</span><button type="button" class="btn dv-more" id="dvMore">📊 세부</button></p>';
   $('#resetStats').textContent = `🔄 능력치 초기화 · ${goldTxt(me.lv * 100)}`; $('#resetStats').disabled = !spentPoints(me);
-  me.speed = 165 * D.spd;   // 민첩 → 이동 속도 (마을 걷기, 2026-11-16 1.5배)
+  me.spd0 = 165 * D.spd; me.speed = me.spd0 * fakeSpd();   // 2026-11-25 밤 9~11시 '방송하는 척'이면 마을 걷기 1.2배. 민첩 → 이동 속도 (마을 걷기, 2026-11-16 1.5배)
 }
 $('#statRows').addEventListener('click', e => {
   const inf = e.target.closest('.info');
@@ -14677,6 +14678,15 @@ async function fishRankSheet(b, keep) {
 }
 
 const liveOn = () => S.live || !!me.world?.live;
+// 2026-11-25 사용자: 매일 밤 9~11시는 '방송하는 척' (진짜 방송이 켜지면 꺼지고 방송 보너스로)
+const fakeOn = () => !liveOn() && fakeLive(srvNow());
+const fakeSpd = () => fakeOn() ? FAKE_LIVE.town : 1;
+setInterval(() => {
+  const on = fakeOn(); if (me.spd0) me.speed = me.spd0 * (on ? FAKE_LIVE.town : 1);
+  const b = document.getElementById('liveBanner'); if (!b) return;
+  if (on !== !!S.fakeOn) { const was = S.fakeOn; S.fakeOn = on; if (on && token) sysMsg('📺 방송하는 척 시간! 밤 11시까지 마을 모두 경험치·골드 1.5배 · 마을 걷기 1.2배'); else if (was && !liveOn() && token) sysMsg('📺 방송하는 척 시간이 끝났어요'); if (on || was) setTimeout(() => { try { syncMe?.(); } catch {} }, 0); }
+  if (liveOn()) { b.textContent = '🔴 김치복 생방송 중!'; b.hidden = false; } else if (on) { b.textContent = '📺 방송하는 척 중 · 경험치·골드 1.5배'; b.hidden = false; } else b.hidden = true;
+}, 1000);
 
 // ───────── 마을 소식판 (기획서 4-8): 오늘 의뢰 · 공동 건설 · 마을 소식 ─────────
 // ───────── 📖 가이드: 모든 놀거리 설명 (오른쪽 세로 버튼, 자동 밑) ─────────
@@ -14924,7 +14934,7 @@ function villageView() {
 function newsView() {
   const t = Date.now(), e = eventNow(t), n = nextEvent(t), live = liveOn(), W = NEWS.data?.village, fx = worldFx({ lv: W?.lv ?? me.world?.lv ?? 0, live }, t);
   return `<div class="nbox ${e ? 'on' : ''}"><span class="big">${e ? e.i : '⏳'}</span><div>${e ? `<b>지금 마을 사건: ${e.n}</b><small>${e.d} · ${fmtLeft(Math.ceil((e.end - t) / 1000))} 남음</small>` : `<b>다음 마을 사건: ${n.n}</b><small>${n.d} · ${fmtLeft(Math.ceil((n.start - t) / 1000))} 뒤 시작</small>`}</div></div>
-    <div class="nbox ${live ? 'live' : ''}"><span class="big">🔴</span><div>${live ? `<b>김치복님 방송 중!</b><small>마을 모두 경험치·골드 2배!</small>` : `<b>방송 보너스</b><small>김치복님이 방송하면 마을 모두 경험치·골드 2배</small>`}</div></div>
+    <div class="nbox ${live || fakeOn() ? 'live' : ''}"><span class="big">${live ? '🔴' : '📺'}</span><div>${live ? `<b>김치복님 방송 중!</b><small>마을 모두 경험치·골드 2배!</small>` : fakeOn() ? `<b>방송하는 척 중! (밤 11시까지)</b><small>마을 모두 경험치·골드 1.5배 · 마을 걷기 1.2배</small>` : `<b>방송 보너스</b><small>김치복님이 방송하면 마을 모두 경험치·골드 2배 · 매일 밤 9~11시는 방송하는 척 1.5배</small>`}</div></div>
     <p class="muted" style="margin:6px 0">지금 마을 전체 효과: <b>${fxText(fx) || '없음'}</b></p>
     <h4 class="sub">마을 연대기</h4>
     <ul class="chron">${(NEWS.data?.chron || []).map(c => `<li><small>${fmtT(c.at)}</small> ${esc(c.text)}</li>`).join('') || '<li class="muted">아직 큰일이 없었어요. 첫 기록의 주인공이 되어 보세요!</li>'}</ul>

@@ -1322,6 +1322,9 @@ export function nextEvent(t) { const e = eventAt(t); return t < e.start ? e : ev
 
 // 방송 보너스: 김치복님이 방송 중이면 마을 모두
 export const LIVE_FX = { expP: 100, goldP: 100 };   // 방송 중: 경험치·골드 2배
+// 2026-11-25 사용자: 매일 밤 9~11시(한국 시간)는 '방송하는 척' — 경험치·골드 1.5배 + 마을 걷기 1.2배. 진짜 방송이 켜지면 이건 꺼지고 방송 보너스로
+export const FAKE_LIVE = { h0: 21, h1: 23, fx: { expP: 50, goldP: 50 }, town: 1.2 };
+export const fakeLive = t => { const h = new Date(t + 9 * 3600e3).getUTCHours(); return h >= FAKE_LIVE.h0 && h < FAKE_LIVE.h1; };
 export const liveGift = () => 0;   // 방송 출석 선물은 없음 (출석은 칭호용으로만 셈)
 
 // 마을 공동 건설: 모두가 목재·석재·골드를 모아 하나씩 지음. 다 지으면 마을 모두에게 영원히 효과
@@ -1343,7 +1346,7 @@ export const giveScore = g => (g.wood || 0) + (g.stone || 0) * 1.2 + (g.gold || 
 export function worldFx(w, t) {
   const fx = {}; const add = o => { for (const [k, v] of Object.entries(o)) fx[k] = Math.round(((fx[k] || 0) + v) * 100) / 100; };
   const e = eventNow(t); if (e) add(e.fx);
-  if (w?.live) add(LIVE_FX);
+  if (w?.live) add(LIVE_FX); else if (fakeLive(t)) add(FAKE_LIVE.fx);
   for (let i = 0; i < Math.min(w?.lv || 0, VILLAGE.length); i++) add(VILLAGE[i].fx);
   return fx;
 }
