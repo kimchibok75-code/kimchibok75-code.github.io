@@ -29,6 +29,7 @@ export class Heist extends DurableObject {
   }
   jailUntil(uid) { let u = 0; for (const c of Object.values(this.s.cases)) { if (c.ph === 'jail' && c.uid === uid) u = Math.max(u, c.until); if (c.acc?.id === uid) u = Math.max(u, c.acc.until); } return u; }
   busy() { return Object.values(this.s.cases).find(c => c.ph === 'choose' || c.ph === 'recruit'); }
+  jailing() { const t = now(); return Object.values(this.s.cases).find(c => (c.ph === 'jail' && c.until > t) || (c.acc && !c.accOut && c.acc.until > t)); }   // 2026-11-26 사용자: 감옥은 하나만 · 감옥이 닫히기 전까지 분수 빌기 막음
   say(text) { return toRooms(this.env, { act: 'brag', text }).catch(() => {}); }
   tell(c, extra = {}) { return toRooms(this.env, { act: 'heist', h: { ...pub(c), ...extra } }).catch(() => {}); }
   log(uid, d) { return this.env.DB.prepare('INSERT INTO activity (user_id, kind, detail, at) VALUES (?, ?, ?, ?)').bind(uid, 'heist', String(d).slice(0, 300), now()).run().catch(() => {}); }
@@ -36,6 +37,10 @@ export class Heist extends DurableObject {
   jailSet(uid, until, id, role) {   // 감옥: life.jail = {until, case, role} + 사냥 끝냄
     return this.env.DB.prepare("UPDATE characters SET life = json_set(CASE WHEN json_valid(life) THEN life ELSE '{}' END, '$.jail', json(?)), hunt = '', ver = ver + 1 WHERE user_id = ?").bind(JSON.stringify({ until, case: id, role }), uid);
   }
+  cnt(uid, k) {   // 2026-11-26 감옥 칭호용 기록: life.cnt[k] + 1 (그 사람 다음 요청 때 칭호를 받음)
+    return this.env.DB.prepare(`UPDATE characters SET life = json_set(CASE WHEN json_valid(life) THEN life ELSE '{}' END, '$.cnt.${k}', COALESCE(json_extract(life, '$.cnt.${k}'), 0) + 1), ver = ver + 1 WHERE user_id = ?`).bind(uid);
+  }
+  cnts(list) { const st = list.filter(([u]) => u).map(([u, k]) => this.cnt(u, k)); return st.length ? this.env.DB.batch(st).catch(() => {}) : null; }
   jailOff(uid, id) {   // 이 사건으로 들어간 감옥만 풂 (다른 사건으로 더 오래 갇혀 있으면 그대로)
     return this.env.DB.prepare("UPDATE characters SET life = json_remove(life, '$.jail'), ver = ver + 1 WHERE user_id = ? AND json_valid(life) AND json_extract(life, '$.jail.case') = ?").bind(uid, id);
   }
@@ -58,7 +63,7 @@ export class Heist extends DurableObject {
     } catch (e) { return J({ error: e.message || '오류' }, e.st || 500); }
   }
   state(uid) {
-    const t = now(), out = { now: t, jail: this.jailUntil(uid), cases: [] }, a = this.busy();
+    const t = now(), out = { now: t, jail: this.jailUntil(uid), jailOn: this.jailing() ? 1 : 0, jailEnd: Math.max(0, ...Object.values(this.s.cases).map(c => Math.max(c.ph === 'jail' ? c.until || 0 : 0, c.acc && !c.accOut ? c.acc.until || 0 : 0))), cases: [] }, a = this.busy();
     if (a) out.active = { id: a.id, ph: a.ph, end: a.ph === 'choose' ? a.chooseEnd : a.recEnd, n: a.wit.length, need: HEIST.need, mine: a.uid === uid, joined: a.wit.some(w => w.id === uid) };
     if (a?.uid === uid && a.ph === 'choose') out.choose = { id: a.id, amount: a.amount, end: a.chooseEnd };
     for (const c of Object.values(this.s.cases)) if ((c.ph === 'jail' || (c.acc && c.acc.until > t)) && (c.uid === uid || c.acc?.id === uid || c.wit.some(w => w.id === uid))) out.cases.push({ ...pub(c), me: c.uid === uid ? 'thief' : c.acc?.id === uid ? 'acc' : 'wit' });
@@ -66,7 +71,7 @@ export class Heist extends DurableObject {
   }
   // 잭팟 → 사건 열기 (index.js /api/wish). 고르기·모집 중인 사건이 있으면 busy
   async open(b) {
-    if (this.busy()) return { busy: true };
+    if (this.busy() || this.jailing()) return { busy: true };
     const id = 'h' + (++this.s.seq) + '-' + now().toString(36), t = now();
     const c = this.s.cases[id] = { id, uid: b.uid, nick: b.nick, look: b.look, amount: Math.max(0, Math.floor(b.amount)), pool0: Math.max(0, Math.floor(b.pool0 || 0)), ph: 'choose', at: t, chooseEnd: t + HEIST.choose * 1000, wit: [], visit: [] };
     await this.save(); this.log(b.uid, `잭팟 ${fmt(c.amount)} · 고르기 시작 (${id})`);
@@ -74,6 +79,7 @@ export class Heist extends DurableObject {
   }
   // 2026-11-26 사용자: 관리자 '감옥 보내기' — 대상을 고르면 바로 목격자 모집 → 5명 이상이면 감옥 (돈 · 보상 없음, 매수 · 공범 없음)
   async admJail(b) {
+    if (this.jailing()) throw new E('감옥이 진행 중입니다.');
     if (this.busy()) throw new E('지금 다른 사건이 진행 중이에요');
     if (this.jailUntil(b.uid) > now()) throw new E('이미 감옥에 있어요');
     const id = 'h' + (++this.s.seq) + '-' + now().toString(36), t = now();
@@ -98,6 +104,7 @@ export class Heist extends DurableObject {
     c.ph = 'done'; c.res = 'honest'; await this.save();
     const DB = this.env.DB, r = await DB.prepare('SELECT gold FROM characters WHERE user_id = ?').bind(c.uid).first(), d = Math.max(0, Math.floor((r?.gold || 0) * HEIST.honest));
     await DB.batch([DB.prepare('UPDATE characters SET gold = gold - ?, ver = ver + 1 WHERE user_id = ? AND gold >= ?').bind(d, c.uid, d), DB.prepare('UPDATE fountain SET pool = pool + ? WHERE id = 1').bind(c.pool0 + d)]).catch(() => {});
+    await this.cnts([[c.uid, 'hsHonest']]);
     c.donate = d; await this.save(); this.log(c.uid, `정직하게 살기${auto ? ' (60초 자동)' : ''} · 기부 ${fmt(d)} (${c.id})`);
     await this.say(`😇 ${c.nick}님이 분수의 돈을 훔치려다가 정직하게 살기로 마음먹었습니다! 분수에 ${fmt(d)}골드를 얹었습니다.`); await this.tell(c, { donate: d, auto: !!auto });
     return { ok: true, ph: 'done', res: 'honest', donate: d };
@@ -106,7 +113,7 @@ export class Heist extends DurableObject {
     const c = this.s.cases[b.id]; if (!c || c.ph !== 'recruit') throw new E('목격자 모집이 끝났어요');
     if (c.uid === b.uid) throw new E('범인은 목격자가 될 수 없어요');
     if (this.jailUntil(b.uid) > now()) throw new E('감옥에 있는 동안은 목격할 수 없어요');
-    if (!c.wit.some(w => w.id === b.uid)) { c.wit.push({ id: b.uid, nick: b.nick, look: b.look, at: now() }); await this.save(); await this.tell(c); }
+    if (!c.wit.some(w => w.id === b.uid)) { c.wit.push({ id: b.uid, nick: b.nick, look: b.look, at: now() }); await this.save(); await this.cnts([[b.uid, 'hsWit']]); await this.tell(c); }
     return { ok: true, n: c.wit.length };
   }
   // 모집 끝 → 체포 / 도주
@@ -115,11 +122,11 @@ export class Heist extends DurableObject {
     if (c.adm && n < HEIST.need) { c.ph = 'done'; c.res = 'escape'; await this.save(); this.log(c.uid, `감옥 보내기 실패 · 목격자 ${n}명 (${c.id})`); await this.say(`🍃 목격자가 ${n}명뿐이라 ${c.nick}님은 감옥에 가지 않았습니다!`); await this.tell(c, { escape: 1 }); return; }
     if (n >= HEIST.need) {
       c.ph = 'jail'; c.until = now() + HEIST.jail * 1000; c.res = 'jail'; await this.save();
-      await this.jailSet(c.uid, c.until, c.id, 'thief').run().catch(() => {}); this.log(c.uid, `체포 · 목격자 ${n}명 (${c.id}) ${c.wit.map(w => w.nick).join(',')}`);
+      await this.jailSet(c.uid, c.until, c.id, 'thief').run().catch(() => {}); await this.cnts([[c.uid, 'hsJail'], ...c.wit.map(w => [w.id, 'hsCatch'])]); this.log(c.uid, `체포 · 목격자 ${n}명 (${c.id}) ${c.wit.map(w => w.nick).join(',')}`);
       if (c.adm) await this.say(`🚔 목격자 ${n}명이 모여 ${c.nick}님이 감옥에 갔습니다! ${HEIST.jail / 60}분 동안 돌을 캐야 합니다.`); else await this.say(`🚔 목격자 ${n}명이 모여 ${c.nick}님이 체포되었습니다! ${c.nick}님은 앞으로 ${HEIST.jail / 60}분 동안 감옥에서 돌을 캐야 합니다.`); await this.tell(c, { arrest: 1 });
     } else {
       c.ph = 'done'; c.res = 'escape'; await this.save();
-      await this.pay(c.uid, c.amount)?.run().catch(() => {}); this.log(c.uid, `도주 성공 · 목격자 ${n}명 · +${fmt(c.amount)} (${c.id})`);
+      await this.pay(c.uid, c.amount)?.run().catch(() => {}); await this.cnts([[c.uid, 'hsEscape']]); this.log(c.uid, `도주 성공 · 목격자 ${n}명 · +${fmt(c.amount)} (${c.id})`);
       await this.say(`🏃 ${c.nick}님이 목격자들의 눈을 피해 도주하는 데 성공했습니다! 분수에서 ${fmt(c.amount)}골드를 훔쳤습니다.`); await this.tell(c, { escape: 1 });
     }
   }
@@ -128,7 +135,7 @@ export class Heist extends DurableObject {
     if (c.ph !== 'jail' || c.lock) return; c.lock = 1;
     try {
       c.ph = 'done'; const acc = c.acc ? Math.floor(c.amount * HEIST.acc) : 0, me = c.amount - acc; c.paidOut = 1; await this.save();
-      const st = [this.pay(c.uid, me), c.acc && this.pay(c.acc.id, acc), this.jailOff(c.uid, c.id)].filter(Boolean); await this.env.DB.batch(st).catch(() => {});
+      const st = [this.pay(c.uid, me), c.acc && this.pay(c.acc.id, acc), this.jailOff(c.uid, c.id), !c.acc && this.cnt(c.uid, 'hsFull')].filter(Boolean); await this.env.DB.batch(st).catch(() => {});
       this.log(c.uid, `출소 · +${fmt(me)}${c.acc ? ` · 공범 ${c.acc.nick} +${fmt(acc)}` : ''} (${c.id})`); if (c.acc) this.log(c.acc.id, `공범 몫 +${fmt(acc)} (${c.id})`);
       if (c.adm) await this.say(`🔓 ${c.nick}님이 형기를 마치고 출소했습니다!`); else await this.say(c.acc ? `🔓 ${c.nick}님이 형기를 마치고 출소했습니다! 공범 ${c.acc.nick}님과 ${fmt(me)} · ${fmt(acc)}골드를 나눠 가졌습니다.` : `🔓 ${c.nick}님이 모든 형기를 마치고 출소했습니다! 훔친 ${fmt(me)}골드를 무사히 챙겼습니다.`);
       await this.tell(c, { out: 1, got: me, accGot: acc });
@@ -141,7 +148,7 @@ export class Heist extends DurableObject {
     try {
       const n = c.wit.length, per = Math.floor(c.amount * HEIST.bribe / n), me = c.amount - per * n;
       c.bribed = 1; c.ph = 'done'; c.res = 'bribe'; c.until = now(); await this.save();
-      await this.env.DB.batch([this.pay(c.uid, me), ...c.wit.map(w => this.pay(w.id, per)), this.jailOff(c.uid, c.id)].filter(Boolean)).catch(() => {});
+      await this.env.DB.batch([this.pay(c.uid, me), ...c.wit.map(w => this.pay(w.id, per)), this.jailOff(c.uid, c.id), this.cnt(c.uid, 'hsBribe'), ...c.wit.map(w => this.cnt(w.id, 'hsPaid'))].filter(Boolean)).catch(() => {});
       this.log(c.uid, `매수 · 목격자 ${n}명 × ${fmt(per)} · 본인 +${fmt(me)} (${c.id})`); for (const w of c.wit) this.log(w.id, `매수 받음 +${fmt(per)} (${c.id} ${c.nick})`);
       await this.say(`🤫 ${c.nick}님이 목격자들을 매수했습니다! 목격자 ${n}명이 총 ${fmt(per * n)}골드를 나누어 받았으며, ${c.nick}님은 즉시 풀려났습니다.`); await this.tell(c, { bribe: 1, per, got: me });
       return { ok: true, per, got: me };
@@ -156,7 +163,7 @@ export class Heist extends DurableObject {
     try {
       const until = Math.max(this.jailUntil(w.id), now() + HEIST.jail * 1000);
       c.acc = { id: w.id, nick: w.nick, look: w.look, until, at: now() }; await this.save();
-      await this.jailSet(w.id, until, c.id, 'acc').run().catch(() => {});
+      await this.jailSet(w.id, until, c.id, 'acc').run().catch(() => {}); await this.cnts([[w.id, 'hsAcc']]);
       this.log(c.uid, `공범 지목: ${w.nick} (${c.id})`); this.log(w.id, `공범으로 지목됨 by ${c.nick} (${c.id})`);
       await this.say(`⛓️ ${c.nick}님이 ${w.nick}님을 공범으로 지목했습니다! 두 사람은 훔친 골드를 절반씩 나누어 가지기로 했습니다. ${w.nick}님은 앞으로 ${HEIST.jail / 60}분 동안 감옥에서 돌을 캐야 합니다!`);
       await this.tell(c, { accNew: w.id });

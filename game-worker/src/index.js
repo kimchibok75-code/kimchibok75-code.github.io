@@ -392,7 +392,7 @@ let D1_FULL = 0;   // 이 서버가 마지막으로 D1 무료 한도 초과를 �
 async function fountain(env) {
   if (FOUNT.v && Date.now() - FOUNT.at < 15e3) return FOUNT.v;
   const [f, w] = await Promise.all([env.DB.prepare('SELECT pool, since FROM fountain WHERE id = 1').first(), env.DB.prepare('SELECT nick, gold, at, wait, n FROM fountain_win ORDER BY id DESC LIMIT 5').all()]);
-  const pool = f?.pool || 0; FOUNT = { at: Date.now(), v: { pool, prize: Math.round(pool * WISH.jpMul), since: f?.since || 0, wins: w.results } };   // since = 지금 돈이 모이기 시작한 때
+  const pool = f?.pool || 0; FOUNT = { at: Date.now(), v: { pool, prize: Math.round(pool * WISH.jpMul), since: f?.since || 0, wins: w.results, jail: await heistJailEnd(env) } };   // jail: 감옥이 끝나는 시각 (그때까지 잭팟 안 터짐)   // since = 지금 돈이 모이기 시작한 때
   return FOUNT.v;
 }
 // 2026-11-23 💰 잭팟 레이드 열기 (당첨자 = user). 이미 진행 중이면 null → 당첨금을 다 받음
@@ -414,7 +414,8 @@ async function jackpot(env, user, info) {
   FOUNT.at = 0; if (info) info.last = r?.last || 0; return g;
 }
 // ───── 💰 분수 도둑 사건 (2026-11-26) ─────
-async function heistBusy(env) { try { return !!(await (await heistDO(env).fetch('https://heist/state?uid=0')).json()).active; } catch { return false; } }
+async function heistJailEnd(env) { try { const j = await (await heistDO(env).fetch('https://heist/state?uid=0')).json(); return j.jailOn ? j.jailEnd || 0 : 0; } catch { return 0; } }   // 2026-11-26 감옥이 열려 있으면 끝나는 시각
+async function heistBusy(env) { try { const j = await (await heistDO(env).fetch('https://heist/state?uid=0')).json(); return !!j.active || !!j.jailOn; } catch { return false; } }   // 2026-11-26 감옥 중에도 (사용자: 감옥 5분 동안 잭팟 안 터짐)
 async function heistOpen(env, user, c, amount, pool0) { const j = await (await heistDO(env).fetch('https://heist/open', { method: 'POST', body: JSON.stringify({ uid: user.id, nick: user.nick, look: lookOf(c), amount, pool0 }) })).json().catch(() => ({})); return j.id ? { id: j.id, amount: j.amount, end: j.end } : null; }
 // 감옥에 있는 동안 막는 것: 골드·경험치를 버는 능동 활동 (채팅 · 가방 · 꾸미기는 됨). 시간은 서버가 적어 둔 life.jail.until
 const JAIL_NO = /^\/api\/(hunt\/start|fish\/(hand|reel)|gather|farm\/(plant|harvest)|job\/start|work\/|raid\/join|gdg\/|jack\/join|bingo\/join|jump\/join|wish|npc\/done|gacha\/pull|skill\/pull|enhance|gear\/)/;
@@ -1344,7 +1345,7 @@ const GAME = {
       else L.buff = nb;
     }
     if (o.k === 'jackpot') b._hon ??= HEIST.on && (await heistOnGet(env)) ? 1 : 0;   // 2026-11-26 관리자가 켰을 때만 도둑 사건
-    if (o.k === 'jackpot' && b._hon && (b._hb ??= (await heistBusy(env)) ? 1 : 0)) { o.k = 'golden'; const g2 = wishBuff('golden', c.lv); r.k = 'golden'; r.buff = 'golden'; r.min = WISH_BUFF_MIN; r.d = g2.d; L.buff = { k: 'golden', until: at + WISH_BUFF_MIN * 60e3, fx: g2.fx, d: g2.d }; }   // 2026-11-26 다른 도둑 사건을 고르거나 모집하는 중이면 잭팟 대신 황금기
+    if (o.k === 'jackpot' && (b._hb ??= (await heistBusy(env)) ? 1 : 0)) {   /* 2026-11-26 사용자: 감옥 · 도둑 사건 중엔 잭팟 대신 황금기 (도둑 사건이 꺼져 있어도) */ o.k = 'golden'; const g2 = wishBuff('golden', c.lv); r.k = 'golden'; r.buff = 'golden'; r.min = WISH_BUFF_MIN; r.d = g2.d; L.buff = { k: 'golden', until: at + WISH_BUFF_MIN * 60e3, fx: g2.fx, d: g2.d }; }   // 2026-11-26 다른 도둑 사건을 고르거나 모집하는 중이면 잭팟 대신 황금기
     else if (o.k === 'jackpot' && b._hon) {   // 2026-11-26 사용자: 잭팟은 바로 안 주고 도둑 사건으로 (고르기 60초)
       if (!b._hs) { const info = {}; const g = await jackpot(env, user, info); b._hs = await heistOpen(env, user, c, g, info.last || 0); }
       r.heist = b._hs; r.gold = b._hs?.amount || 0; cntAdd(c, 'jackpot');

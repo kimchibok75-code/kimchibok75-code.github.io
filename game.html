@@ -270,6 +270,7 @@ img.sh-it[src*="/gus.webp"] { filter: none; }   /* 2026-11-25 등급 업 주문�
 .hs-bars { position: absolute; inset: 0; display: flex; justify-content: space-around; } .hs-bars i { width: 14px; height: 100%; background: linear-gradient(90deg, #2b2b31, #6a6a74 40%, #2b2b31); transform: translateY(-100%); animation: hsBar .45s cubic-bezier(.3,1.6,.6,1) forwards; } .hs-bars.open i { transform: none; animation: hsBarUp .8s ease-in .9s forwards; }
 .hs-at { position: relative; display: grid; justify-items: center; gap: 4px; padding: 18px 28px; border-radius: 18px; background: #fff; border: 3px solid #1f2a3a; box-shadow: 0 6px 0 #1f2a3a; animation: guPop .5s ease-out .25s both; } .hs-at b { font-size: 34px; color: #e0202e; } .hs-arrest.out .hs-at b { color: #2f9a4a; } .hs-at small { font-size: 14px; font-weight: 700; } .hs-cuff { font-size: 44px; animation: guBeat .6s ease-in-out infinite; }
 @keyframes hsBar { to { transform: translateY(0); } } @keyframes hsBarUp { to { transform: translateY(-100%); } } @keyframes hsFade { from { opacity: 0; } }
+.jpgold { position: relative; } .jp-lock { position: absolute; inset: -4px -6px; display: grid; place-content: center; text-align: center; border-radius: 12px; background: rgba(31,24,40,.86); color: #fff; font-size: 13px; font-weight: 700; line-height: 1.35; } .jp-lock b { font-size: 18px; color: #ffd166; }   /* 2026-11-26 감옥 중 잭팟 안내 */
 .jail-panel { position: fixed; left: 50%; bottom: calc(var(--padb, 0px) + 18px); transform: translateX(-50%); z-index: 55; display: flex; gap: 10px; } .jail-panel .btn { display: grid; gap: 2px; justify-items: center; min-height: 0; padding: 9px 16px; font-size: 15px; } .jail-panel .btn small { font-size: 11px; font-weight: 600; } .jail-panel p { margin: 0; padding: 8px 14px; border-radius: 12px; background: rgba(255,255,255,.92); border: 2px solid #1f2a3a; font-weight: 700; font-size: 13px; }
 .hs-wl { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; } .hs-w { display: grid; justify-items: center; gap: 2px; padding: 8px 4px; border-radius: 12px; border: 2px solid var(--line); background: #fff; cursor: pointer; font: inherit; } .hs-w:hover { border-color: #e0202e; } .hs-wp { width: 64px; height: 76px; } .hs-w small { font-size: 11px; color: var(--ink-soft); }
 @media (min-width: 761px) { .jail-panel { top: 64px; bottom: auto; gap: 14px; } .jail-panel .btn { padding: 14px 28px; font-size: 19px; border-radius: 14px; box-shadow: 0 4px 0 #1f2a3a; } .jail-panel .btn small { font-size: 13px; } .jail-panel p { font-size: 15px; padding: 10px 18px; } }   /* 2026-11-26 사용자: 매수 · 공범 버튼 크게, PC는 위쪽 가운데 */
@@ -700,7 +701,7 @@ button.chip { cursor: pointer; font: inherit; font-weight: 700; }
 /* 휴대폰 점프·공격 버튼 (2026-11-19): 오른쪽 아래, 아래 창 바로 위 (--padb = 아래 창 높이, padPos가 맞춤) */
 .actpad { display: none; position: fixed; right: 12px; bottom: calc(var(--padb, 130px) + 12px); z-index: 6; align-items: flex-end; gap: 10px; touch-action: none; user-select: none; -webkit-user-select: none; }
 @media (hover: none), (pointer: coarse) { body.ingame .actpad { display: flex; } body.jacking:not(.modal-open):not(.chat-open) .actpad { display: flex !important; } body.jacking .actpad .ap-atk { display: grid !important; } }   /* 2026-11-24 휴대폰 잭팟 레이드: 공격 버튼이 안 보이던 문제 → 잭팟 중엔 늘 보이게 (가로 화면 포함) */
-body.raiding:not(.jacking) .actpad .ap-atk, body.modal-open .actpad { display: none; }   /* 2026-11-23 잭팟 레이드는 공격 버튼 보임 */
+body.raiding:not(.jacking):not(.jailing) .actpad .ap-atk, body.modal-open .actpad { display: none; }   /* 2026-11-23 잭팟 레이드는 공격 버튼 보임 */
 .jk-top { margin: 0 0 10px; padding-left: 0; list-style: none; display: grid; gap: 4px; } .jk-top li { display: flex; gap: 8px; align-items: center; } .jk-top li.me { font-weight: 800; color: var(--accent, #e8553a); } .jk-top small { margin-left: auto; }
 .actpad button { border: 3px solid #1f2a3a; border-radius: 50%; display: grid; place-items: center; align-content: center; gap: 0; color: #1f2a3a; font-weight: 900; box-shadow: 0 4px 0 #1f2a3a; -webkit-tap-highlight-color: transparent; padding: 0; }
 .actpad button small { font-size: 10px; line-height: 1; margin-top: 1px; }
@@ -2585,6 +2586,7 @@ const TOWN = { w: MW, h: MH, bad: (x, y) => { if (!isSolid(x, y)) return false; 
 const DONGS = { w: DW, h: DH, bad: (x, y) => dSolid(x, y) || HB[y * DW + x] === 1 };
 const ROOM = { w: ROOM_W, h: ROOM_H, bad: (x, y) => x < 0 || y < 0 || x >= ROOM_W || y >= ROOM_H || y < 2 };
 // 2026-11-23 me.room -2 = 전직의 숲 (타운 벌목소 위쪽 길 끝으로 올라가면)
+const JAILR = -3;   // 2026-11-26 감옥 = 마을 방 -3 (감옥 안 사람끼리만 움직임 · 공격 · 말풍선을 주고받음)
 const JOBCR = -2, JOBCS = { w: CW, h: CH, bad: (x, y) => cSolid(x, y) };
 const JOBC_TOP = { x: 29.7, y: .5 };   // 타운에서 들어가는 자리 (북쪽 길 끝, 칸)
 const sceneOf = ch => (ch.room === DONG ? DONGS : ch.room === JOBCR ? JOBCS : ch.room ? ROOM : TOWN);
@@ -5688,7 +5690,7 @@ async function enterJail(h, role) {
   const p = jlSpot(role, 0); me.x = p.x; me.y = p.y; me.path = []; me.moving = false; me.sit = -1; me.jz = 0; cam = { x: JAIL.W * T / 2, y: JAIL.H * T / 2 };
   S.zoom = Math.min(PHONE ? 1.2 : 1.6, Math.max(.5, Math.min(W / (JAIL.W * T + 30), H / (JAIL.H * T + 60))));
   document.body.classList.add('hunting', 'raiding', 'jailing'); $('#raidBox').hidden = false; setPlace('감옥'); $('#raidTitle').textContent = '⛓️ 감옥'; $('#raidSk').hidden = true;
-  netSend({ t: 'hunt', on: true }); bgm('raid');
+  me.room = JAILR; netSend({ t: 'room', r: JAILR, x: Math.round(me.x), y: Math.round(me.y) }); TRK.last = null; TRK.buf = []; bgm('raid');   /* 2026-11-26 사용자: 다른 사람 움직임이 안 보였음 → 감옥 방에서 마을처럼 주고받음 */
   if (role === 'wit') api('/api/heist/visit', { id: h.id, on: 1 }).catch(() => {});
   else toast(role === 'thief' ? '⛓️ 감옥에 들어왔어요. 돌을 캐며 형기를 채워요 (매수 · 공범 지목은 아래 버튼)' : '⛓️ 공범으로 끌려왔어요. 형기가 끝날 때까지 나갈 수 없어요');
   jlPanel(true);
@@ -5702,7 +5704,8 @@ function jlLeave() {
 }
 function jlExit() {
   if (!RD?.jl) return; const id = RD.id, wit = RD.role === 'wit';
-  document.getElementById('jailPanel')?.remove(); document.body.classList.remove('jailing'); $('#raidSk').hidden = false; exitRaid();
+  document.getElementById('jailPanel')?.remove(); document.body.classList.remove('jailing'); $('#raidSk').hidden = false;
+  me.room = 0; if (RD.back) netSend({ t: 'room', r: 0, x: Math.round(RD.back.x), y: Math.round(RD.back.y) }); exitRaid();
   if (wit) api('/api/heist/visit', { id, on: 0 }).catch(() => {});
 }
 function jailOut(gold, why) {
@@ -5749,11 +5752,14 @@ function jlHud() {
   $('#raidMsg').textContent = c.adm ? '⛓️ 관리자가 보낸 감옥이에요 (보상 없음)' : `💰 걸린 돈 🪙 ${fmtN(c.amount)}${c.acc ? ` · 공범 ${c.acc.nick}` : ''}`;
 }
 function jlUpdate(dt) {
+  townAtkTick(dt); me.swing = Math.max(0, (me.swing || 0) - dt);
+  for (const p of people) if (p.room === JAILR) { p.swing = Math.max(0, (p.swing || 0) - dt); if (p.buf?.length) netPlay(p, dt); }   // 2026-11-26 감옥 안 다른 사람 움직임 · 공격
+  netTrack();
   if (RD.role === 'wit') {   // 2026-11-26 사용자: 구경꾼은 관람 구역(철창 아래) 안에서 화살표 · 끌기 · 바닥 누르기로 자유롭게
     const sd = steerDir(); let vx = 0, vy = 0;
     if (sd) { const l = Math.hypot(sd[0], sd[1]) || 1; vx = sd[0] / l; vy = sd[1] / l; RD.goal = null; }
     else if (RD.goal) { const dx = RD.goal.x - me.x, dy = RD.goal.y - me.y, d = Math.hypot(dx, dy); if (d < 4) RD.goal = null; else { vx = dx / d; vy = dy / d; } }
-    if (vx || vy) { const sp = me.speed || 165; me.x = Math.max(20, Math.min(JAIL.W * T - 20, me.x + vx * sp * dt)); me.y = Math.max((JAIL.bars + 1.1) * T, Math.min(JAIL.H * T - 14, me.y + vy * sp * dt)); me.moving = true; if (Math.abs(vx) > .15) me.dir = vx < 0 ? -1 : 1; } else me.moving = false;
+    if (vx || vy) { const sp = me.speed || 165; me.x = Math.max(20, Math.min(JAIL.W * T - 20, me.x + vx * sp * dt)); me.y = Math.max((JAIL.bars + 1.1) * T, Math.min(JAIL.H * T - 14, me.y + vy * sp * dt)); me.moving = true; me.fdir = [vx, vy]; if (Math.abs(vx) > .15) me.dir = vx < 0 ? -1 : 1; } else me.moving = false;
   }
   if ((RD.hudT = (RD.hudT || 0) - dt) <= 0) { RD.hudT = .25; jlHud(); jlPanel(); }
   for (const p of RD.parts) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 420 * dt; } RD.parts = RD.parts.filter(p => p.t < p.life);
@@ -5797,14 +5803,15 @@ function jlRender(now) {
   ctx.fillStyle = '#3a3a40'; ctx.fillRect(0, by - 8, JW, 10); ctx.fillStyle = '#5d5d66'; ctx.fillRect(0, by - 8, JW, 3);
   // 목격자 (관람 구역)
   const vis = new Set(c.visit || []); let wi = 0;
-  for (const w of c.wit || []) { if (pris.some(p => p.id === w.id)) continue; /* 2026-11-26 공범으로 끌려간 목격자는 관람 구역에 또 그리지 않음 */ if (!vis.has(w.id) && w.id !== me.uid) continue; const sp = jlSpot('wit', wi++), isMe = w.id === me.uid, o = isMe ? me : { ...w.look, x: sp.x, y: sp.y, dir: (wi % 2 ? 1 : -1), moving: false, sit: -1, jz: 0, bubble: jlBub(w.id, 1), name: `👀 ${w.nick}` }; chars.push(o); }   /* 2026-11-26 사용자: 구경꾼은 관람 구역 안에서 자유롭게 움직임 (내 자리는 jlUpdate가) */
+  for (const w of c.wit || []) { if (pris.some(p => p.id === w.id)) continue; /* 2026-11-26 공범으로 끌려간 목격자는 관람 구역에 또 그리지 않음 */ if (!vis.has(w.id) && w.id !== me.uid) continue; const sp = jlSpot('wit', wi++), isMe = w.id === me.uid, P = !isMe && personOf(w.id), live = P && P.room === JAILR, o = isMe ? me : live ? { ...P, bubble: jlBub(w.id, 1) || P.bubble, name: `👀 ${w.nick}` } : { ...w.look, x: sp.x, y: sp.y, dir: (wi % 2 ? 1 : -1), moving: false, sit: -1, jz: 0, bubble: jlBub(w.id, 1), name: `👀 ${w.nick}` }; chars.push(o); }   /* 2026-11-26 감옥 방에 있으면 실제 움직임 */   /* 2026-11-26 사용자: 구경꾼은 관람 구역 안에서 자유롭게 움직임 (내 자리는 jlUpdate가) */
   if (RD.role !== 'wit' && !pris.some(p => p.id === me.uid)) chars.push(me);
-  chars.sort((a, b) => a.y - b.y).forEach(o => drawChar(ctx, o.x, o.y, o, clock));
-  for (let x = 6; x < JW; x += 22) { ctx.fillStyle = '#2b2b31'; ctx.fillRect(x, by - 70, 6, 76); ctx.fillStyle = '#6a6a74'; ctx.fillRect(x + 1, by - 70, 2, 76); }   // 창살은 수감자 앞
+  for (let x = 6; x < JW; x += 22) { ctx.fillStyle = '#2b2b31'; ctx.fillRect(x, by - 70, 6, 76); ctx.fillStyle = '#6a6a74'; ctx.fillRect(x + 1, by - 70, 2, 76); }   // 2026-11-26 사용자: 창살은 캐릭터 밑 (캐릭터를 나중에 그림)
   ctx.fillStyle = '#3a3a40'; ctx.fillRect(0, by - 74, JW, 8);
+  chars.sort((a, b) => a.y - b.y).forEach(o => drawChar(ctx, o.x, o.y, o, clock));
   for (const p of RD.parts) { ctx.globalAlpha = 1 - p.t / p.life; ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); } ctx.globalAlpha = 1;
   // 출입구 · 이름표
   ctx.fillStyle = '#5a4630'; ctx.fillRect(JW - 2.2 * T, JH - 1.2 * T, 1.6 * T, 1.2 * T); ctx.fillStyle = '#fff'; ctx.font = '700 11px "IBM Plex Sans KR", sans-serif'; ctx.fillText('🚪 출입구', JW - 1.4 * T, JH - 1.4 * T);
+  drawTownAtk();   // 2026-11-26 감옥 기본 공격
   for (const o of chars) nameTag(o, now);
 }
 // 처음 들어올 때 (새로 고침 · 재접속): 고르기 · 모집 · 감옥 상태 다시 잡기
@@ -9570,9 +9577,14 @@ const TJ = [];
 const TATK = [];
 function myAttack() {
   if (S.away) return;
-  if (RD) { if (RD.jk) jkAttack(); return; }   // 2026-11-23 잭팟 레이드만 기본 공격
+  if (RD) { if (RD.jk) jkAttack(); else if (RD.jl) jlAttack(); return; }   // 2026-11-23 잭팟 레이드 · 2026-11-26 감옥도 기본 공격
   if (HT) return huntZ();
   if (BUSY() || me.sit >= 0) return;
+  const now = performance.now(); if (now - (me.zAt || 0) < 320) return; me.zAt = now;
+  const f = me.fdir || [me.dir || 1, 0], l = Math.hypot(f[0], f[1]) || 1, a = Math.atan2(f[1] / l, f[0] / l);
+  townAtk(me, a); netSend({ t: 'atk', a: Math.round(a * 100) / 100 });
+}
+function jlAttack() {   // 2026-11-26 사용자: 감옥에서도 마을처럼 기본 공격 (보여 주기만)
   const now = performance.now(); if (now - (me.zAt || 0) < 320) return; me.zAt = now;
   const f = me.fdir || [me.dir || 1, 0], l = Math.hypot(f[0], f[1]) || 1, a = Math.atan2(f[1] / l, f[0] / l);
   townAtk(me, a); netSend({ t: 'atk', a: Math.round(a * 100) / 100 });
@@ -9590,7 +9602,7 @@ function townAtkTick(dt) {
     o.t += dt;
     if (o.k === 'slash') continue;
     o.x += Math.cos(o.a) * o.sp * dt; o.y += Math.sin(o.a) * o.sp * dt;
-    if (!o.end && !inScene(sceneOf({ room: o.room }), o.x, o.y + 22)) o.end = o.t;
+    if (!o.end && o.room !== JAILR && !inScene(sceneOf({ room: o.room }), o.x, o.y + 22)) o.end = o.t;
     if (o.k === 'magic' && !o.end) (o.tr ||= []).push({ x: o.x, y: o.y, t: o.t });
   }
   for (let i = TATK.length - 1; i >= 0; i--) if (TATK[i].t > TATK[i].life || (TATK[i].end && TATK[i].t - TATK[i].end > .1)) TATK.splice(i, 1);
@@ -13989,7 +14001,7 @@ function openWish(msg, keep) {
     <div class="bs-card hero" data-ft><h4>${left ? '💤 분수가 잔잔해요' : '✨ 분수가 반짝여요'}<small>${left ? `${fmtLeft(left)} 뒤에` : '지금 빌 수 있어요'}</small></h4>
       ${thinBar(left ? 1 - left / (wishCd(Date.now()) / 1000) : 1)}
       <div class="cs">${chip(`🪙 ${fmtN(wishCost(me.lv))} / 1번 (Lv × ${WISH.cost})`)}${chip(`⏱ ${wishCd(Date.now()) / 60e3}분에 한 번${wishCd(Date.now()) < WISH.cd ? ' (⛲ 별이 빛나는 분수)' : ''}`)}${chip(`🙏 지금까지 ${fmtN(n)}번`)}${chip(bl > 0 ? `📘 축복 ${fmtLeft(bl)} 남음` : `📘 빌 때마다 경험치 +${WISH_BLESS.fx.expP}% ${WISH_BLESS.min}분`)}</div></div>
-    <div class="bs-card jpcard"><h4>💰 잭팟 당첨금<small>모인 돈 × ${WISH.jpMul}</small></h4><div class="jpgold">🪙 ${F0 ? fmtN(F0.prize) : '…'}</div>
+    <div class="bs-card jpcard"><h4>💰 잭팟 당첨금<small>모인 돈 × ${WISH.jpMul}</small></h4><div class="jpgold">🪙 ${F0 ? fmtN(F0.prize) : '…'}${F0?.jail > srvNow() ? `<div class="jp-lock">⛓️ 감옥이 진행 중이라<br><b>${hsMS(hsLeft(F0.jail))}</b> 동안 잭팟이 터지지 않아요</div>` : ''}</div>
       <p class="muted">모두가 던진 동전이 분수에 모여요 (지금 ${F0 ? fmtN(F0.pool) : '…'}골드). 잭팟이 나오면 한 번에 받고, 0부터 다시 모여요.</p>${F0?.since ? `<div class="cs">${chip(`⏳ ${wins.length ? '지난 잭팟' : '잭팟 시작'}부터 ${jpWait(Date.now() - F0.since)}째`)}</div>` : ''}</div>
     <div class="bs-card wod${S.wodOpen ? ' open' : ''}"><h4 data-x="wod" role="button" title="눌러서 ${S.wodOpen ? '접기' : '자세히 보기'}">🎲 나올 수 있는 것<small>Lv.${me.lv} 기준 · ${S.wodOpen ? '접기 ▲' : '자세히 ▼'}</small></h4>
       ${S.wodOpen ? '' : `<p class="muted wod-sum">하나가 꼭 나와요: ${odds.map(([nm]) => nm).join(' · ')}</p>`}
@@ -14592,7 +14604,7 @@ function netGo() { if (HT) return; const d = me.path[me.path.length - 1] || me; 
 // 조금 늦게 보이는 대신, 간 길 그대로 · 멈춤 없이 · 순간 이동 없이. 메시지가 늦게 와도 기다렸다가 이어서 움직임
 const NET_DELAY = 750, TRK = { at: 0, sent: 0, buf: [], last: null, idle: true };
 function netTrack() {
-  if (HT || RD || S.away) return;
+  if (HT || (RD && !RD.jl) || S.away) return;   /* 2026-11-26 감옥에서도 움직임을 보냄 */
   const t = performance.now(), slow = AU.on && !auHeld(); if (t - TRK.at < (slow ? 140 : 100)) return; TRK.at = t;   // 2026-11-20 자동 생활 중엔 더 드물게
   const s = [Math.round(t), Math.round(me.x), Math.round(me.y), Math.round(me.jz || 0), me.roof ? 2 + me.roof.h : me.jfly ? 1 : 0], L = TRK.last;
   const same = L && L[1] === s[1] && L[2] === s[2] && L[3] === s[3] && L[4] === s[4];
