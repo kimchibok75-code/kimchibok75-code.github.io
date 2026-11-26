@@ -274,7 +274,7 @@ img.sh-it[src*="/gus.webp"] { filter: none; }   /* 2026-11-25 등급 업 주문�
 .hs-wl { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; } .hs-w { display: grid; justify-items: center; gap: 2px; padding: 8px 4px; border-radius: 12px; border: 2px solid var(--line); background: #fff; cursor: pointer; font: inherit; } .hs-w:hover { border-color: #e0202e; } .hs-wp { width: 64px; height: 76px; } .hs-w small { font-size: 11px; color: var(--ink-soft); }
 @media (min-width: 761px) { .jail-panel { top: 64px; bottom: auto; gap: 14px; } .jail-panel .btn { padding: 14px 28px; font-size: 19px; border-radius: 14px; box-shadow: 0 4px 0 #1f2a3a; } .jail-panel .btn small { font-size: 13px; } .jail-panel p { font-size: 15px; padding: 10px 18px; } }   /* 2026-11-26 사용자: 매수 · 공범 버튼 크게, PC는 위쪽 가운데 */
 @media (min-width: 761px) { .hs-box { top: 64px; bottom: auto; right: auto; left: calc(50% - 160px); width: 320px; } .hs-box.min { left: 50%; transform: translateX(-50%); animation: none; } }   /* 2026-11-26 사용자: PC는 위쪽 가운데 */
-@media (max-width: 760px) { .hs-box { right: 8px; left: 8px; width: auto; bottom: calc(var(--padb, 0px) + 60px); } .hs-btns .btn { font-size: 14px; } .hs-amt { font-size: 24px; } .jail-panel { width: calc(100vw - 20px); justify-content: center; } .jail-panel .btn { flex: 1; padding: 8px 6px; font-size: 13px; } }
+@media (max-width: 760px) { .hs-box { right: 8px; left: 8px; width: auto; bottom: calc(var(--padb, 0px) + 60px); } .hs-btns .btn { font-size: 14px; } .hs-amt { font-size: 24px; } .jail-panel { top: 62px; bottom: auto; left: auto; right: 8px; transform: none; width: min(40vw, 170px); flex-direction: column; gap: 6px; } .jail-panel .btn { padding: 7px 6px; font-size: 12.5px; } .jail-panel .btn small { font-size: 10px; } .jail-panel p { font-size: 11.5px; padding: 6px 9px; } }   /* 2026-11-26 사용자: 휴대폰은 아래 채팅을 가려서 오른쪽 위로 (레이드 칸은 왼쪽 위) */
 .sheet:has(.cfb-re) { position: relative; } .cfb-re { position: absolute; top: 18px; right: 70px; z-index: 4; padding: 6px 12px; border-radius: 10px; border: 2px solid #1f2a3a; background: #fff; box-shadow: 0 2px 0 #1f2a3a; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; } .cfb-re:hover { background: #eef7ea; }   /* 2026-11-26 팬카페 갱신 버튼 (오른쪽 위) */
 .cfb-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; } .cfb-list li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; background: #fff; border: 1.5px solid var(--line); } .cfb-list li > div { flex: 1; min-width: 0; display: grid; gap: 2px; } .cfb-list b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .cfb-list small { font-size: 11.5px; color: var(--ink-soft); } .cfb-list .btn.cfb-go { flex: none; min-height: 0; padding: 7px 12px; background: #2f6b3a !important; color: #fff !important; border-color: #1f2a3a; font-size: 13px; font-weight: 800; white-space: nowrap; }   /* 2026-11-26 팬카페 게시판 */
 .gu-hero { display: flex; align-items: center; gap: 12px; } .gu-hero h4 { margin: 0 0 4px; } .gu-img { width: 64px; height: 64px; object-fit: contain; flex: none; } .gu-ar { font-size: 12px; }
@@ -1966,7 +1966,7 @@ a.iconbtn { color: inherit; text-decoration: none; }
 <script type="module">
 'use strict';
 import { NPC_DELIV, HEIST, GRADE_UP, gradeNext, spNow, raidDerive, raidExpPure, totalPoints, SK_UP, SK_UP_R, skUpJob, skUpDef, FAR, JUMPMAP, jumpMap, jumpHaz, raidExpOf, SHARD_ST, shardOf, SHARD_SHOP, ITEM_NM_MAX, itemBaseName, OPT_MAX, enhSum, RSCROLL, INV_MAX, optPool, statTip, raidGold, SPLASH, spHit, MSHIELD, MAIN, LUCKY, LUK_VAL, luckyP, JACK, JACK_ON, RAID_STRONG, raidHitDmg, jackPer, GDG_LOCK, RDIVE, HALL_FUND, wishCost, OPT_G, optRange, critHit, critOver, critExp, critCap, CRIT_MAX, GOLD_DG, gdgTix, gdgGold, gdgHpF, gdgAtk, gdgSweep, gdgKind, cafeMul, LICH, FREEZE, lichSkPick, EVENT_SHOP, COUPONS, gachaCostN, skCostN, skAllMax, cpnLeft, BINGO, bingoCallAt, bingoLastAt, bingoLines, bingoNeed, bingoName, BINGO_LINES, BINGO_FLOOR, BINGO_WALK, BINGO_HOST, bingoCoins, NEWBIE, raidSlotStart, INCENSE, incLv, SAVER, CHAIN, CLEAVE, PIERCE, PRESET_CD, presetSkipCost, JOB_GUEST, GACHA_COST, CAFE, cafeLv, GUIDE_Q, guideProg, GUIDE_MARKS, TAG_COLORS, AURA_SETS, AURA_NEED, auraGot, auraOk, FISH_KING, KINGS, kingNext, kingNeed, kingGoal, kingReady, fkItem, jobGuests, gimOf, gimDmg, MON_GIM, GIMMICK, needExp, GRADES, WTYPES, SLOTS, STATS, CLASSES, WEAPON_SLOTS, ARMOR_SLOTS, ENH_RATE, ENH_COST, ENH_MAX, ENH_STEP, HATS, EYE_SKINS, SUITS, WSKINS, hairId, wskKey, raidSet, RAID, RAID_BOSS, RAID_HIT, OGRE_SWING, raidBossOf, raidPattern, raidReward, raidCrowd, raidDps, RSK, rskCount, rskLv, rskNeed, rskFx, AUTO_LIFE, lifeExpHour, lifeExp, HOUSE_TIERS, HOUSE_INC_CAP, houseSettle, HAIRS, HAIR_COLORS, itemStats, itemPower, itemIcon, itemName, itemDesc, dismantle, GACHA, GACHA_ODDS, GACHA_TEN, gachaInfo, SKILLS, SK_RARE, SK_NEED, SK_MAX, skLv, skText, skPow, SKILL_GACHA, skGachaInfo, PRESETS, derive as deriveOf, deriveSteps, pick, nickChecks as nickRule, pwChecks, newCharacter, MONS, FIELDS, POTS, HUNT, LV_CAP, spentPoints, biteDmg, enhRate, JOB, FISH_GRADES,
-  T, MW, MH, START, STAGES, maxSt, gachaOddsOf, ITEM_NAMES, makeItem, OPTS, OPT_N, W_OPTS, A_OPTS, optText, FISH_SHOP, FISHING, fishOdds, fishHit, fishCasts, isBigFish, DEX_STEP, DEX_FX, DEX_SKINS, dexN, dexSkinGot, SKIN_THEMES, themeKeys, themeGot, themeDone, BADGES, BADGE_GROUPS, badgeOf, hasBadge, FISH_RIVER, FISH_SEA, FISH_LIST, FISH_BY, fishByName, FG_KEYS, RODS, BAITS, FISH_BAG, FISH_STORE, CROP_STORE, CROP_LIST, CROP_BY, HOES, FERTS, FARM, farmPlots, cropPool, cropOdds, cropW, plotStage, isBigCrop, GATHER, RES, WORK, workSettle, WORK_PRO, workOne, workRate, HOUSE, costText, WISH, WISH_TABLE, wishTable, WISH_K, WISH_N, WISH_PICK, WISH_BLESS, WISH_BUFF_MIN, wishOdds, wishBuff, HUNT_TIX, BUFFS, wishGold, wishExp, huntGoldN, huntExpN,
+  T, MW, MH, START, STAGES, maxSt, gachaOddsOf, ITEM_NAMES, makeItem, OPTS, OPT_N, W_OPTS, A_OPTS, optText, FISH_SHOP, FISHING, fishOdds, fishHit, fishCasts, isBigFish, DEX_STEP, DEX_FX, DEX_SKINS, dexN, dexSkinGot, SKIN_THEMES, themeKeys, themeGot, themeDone, BADGES, BADGE_GROUPS, badgeOf, hasBadge, FISH_RIVER, FISH_SEA, FISH_LIST, FISH_BY, fishByName, FG_KEYS, RODS, BAITS, FISH_BAG, FISH_STORE, CROP_STORE, CROP_LIST, CROP_BY, HOES, FERTS, FARM, farmPlots, cropPool, cropOdds, cropW, plotStage, isBigCrop, GATHER, RES, WORK, workSettle, WORK_PRO, workOne, workRate, HOUSE, costText, WISH, WISH_TABLE, wishTable, WISH_K, WISH_N, WISH_PICK, WISH_BLESS, WISH_BUFF_MIN, wishOdds, setWishTop, wishBuff, HUNT_TIX, BUFFS, wishGold, wishExp, huntGoldN, huntExpN,
   TITLES, TITLE_GROUPS, titleOf, titleName, titleProg, titleFx, skinFx, fxText,
   dayKey, dailyTasks, dailyNoEnh, dailyProg, DAILY_N, STAMP_GOAL, dailyGold, weekBox, eventNow, nextEvent, EVENTS, LIVE_FX, FAKE_LIVE, fakeLive, liveGift, VILLAGE, worldFx, NPC_MAX, npcBlk, npcLeft, npcList, npcProg, npcActive, npcGold, npcExp, npcRew, potPick, OFFLINE_LIFE } from './assets/js/game-rules.js?v=__BUILD__';
 import { sfx, bgm, SND, sndSave, sndUnlock, sndMix } from './assets/js/game-sound.js?v=__BUILD__';
@@ -5739,9 +5739,24 @@ function jlHud() {
   $('#raidMsg').textContent = `💰 걸린 돈 🪙 ${fmtN(c.amount)}${c.acc ? ` · 공범 ${c.acc.nick}` : ''}`;
 }
 function jlUpdate(dt) {
+  if (RD.role === 'wit') {   // 2026-11-26 사용자: 구경꾼은 관람 구역(철창 아래) 안에서 화살표 · 끌기 · 바닥 누르기로 자유롭게
+    const sd = steerDir(); let vx = 0, vy = 0;
+    if (sd) { const l = Math.hypot(sd[0], sd[1]) || 1; vx = sd[0] / l; vy = sd[1] / l; RD.goal = null; }
+    else if (RD.goal) { const dx = RD.goal.x - me.x, dy = RD.goal.y - me.y, d = Math.hypot(dx, dy); if (d < 4) RD.goal = null; else { vx = dx / d; vy = dy / d; } }
+    if (vx || vy) { const sp = me.speed || 165; me.x = Math.max(20, Math.min(JAIL.W * T - 20, me.x + vx * sp * dt)); me.y = Math.max((JAIL.bars + 1.1) * T, Math.min(JAIL.H * T - 14, me.y + vy * sp * dt)); me.moving = true; if (Math.abs(vx) > .15) me.dir = vx < 0 ? -1 : 1; } else me.moving = false;
+  }
   if ((RD.hudT = (RD.hudT || 0) - dt) <= 0) { RD.hudT = .25; jlHud(); jlPanel(); }
   for (const p of RD.parts) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 420 * dt; } RD.parts = RD.parts.filter(p => p.t < p.life);
   if (RD.role !== 'wit' && jlUntil(RD.c, RD.role) && srvNow() > jlUntil(RD.c, RD.role) + 8000 && !RD.waitOut) { RD.waitOut = 1; api('/api/heist').then(j => { if (!(j.jail > srvNow())) jailOut(0, '형기를 마쳤어요'); else RD.waitOut = 0; }).catch(() => { RD.waitOut = 0; }); }   // 알림을 놓쳤을 때만 한 번 물어봄
+}
+// 2026-11-26 사용자: 감옥 안 말풍선 — 채팅하면 머리 위에, 채팅이 없는 구경꾼은 가끔 범인을 비난하는 혼잣말
+const JL_TSK = ['에휴... 쯧쯧...', '어머 돈을 훔쳤대', '분수 돈에 손을 대다니…', '세상에, 저 사람이래', '착하게 살아야지 쯧', '돌 캐는 거 힘들겠다…', '저럴 줄 알았어', '아이고 창피해라', '그 돈이면 음료가 몇 개야', '다음엔 정직하게 살아요!', '감옥 밥은 맛있나?', '분수 돈은 모두의 돈이라고요!', '쯧쯧쯧…', '어휴, 부끄러운 줄 알아야지'];
+function jlBub(id, wit) {
+  const n = performance.now(), b = RD.wb?.[id]; if (b && b.until > n) return b;
+  if (!wit) return null;
+  const k = (RD.tk ||= {})[id] ||= { next: n + 1500 + Math.random() * 6000 };
+  if (n >= k.next) { let s; do s = JL_TSK[Math.floor(Math.random() * JL_TSK.length)]; while (s === k.last && JL_TSK.length > 1); k.last = s; k.b = { text: s, until: n + 3500 }; k.next = n + 9000 + Math.random() * 9000; }
+  return k.b && k.b.until > n ? k.b : null;
 }
 // 그림: 돌벽 · 노동 구역 바닥 · 바위 · 철창 · 관람 구역 · 수감자(자동 채석) · 목격자
 function jlRender(now) {
@@ -5763,15 +5778,16 @@ function jlRender(now) {
   // 수감자 (범인 · 공범): 곡괭이를 휘두르며 자동 채석
   const pris = []; if (c.ph === 'jail' && c.until > t) pris.push({ role: 'thief', id: c.uid, nick: c.nick, look: c.look, until: c.until }); if (c.acc && c.acc.until > t) pris.push({ role: 'acc', id: c.acc.id, nick: c.acc.nick, look: c.acc.look, until: c.acc.until });
   const chars = [];
-  for (const p of pris) { const sp = jlSpot(p.role), isMe = p.id === me.uid, base = isMe ? me : (p.look || {}), ph = ((now / 1000) * .9 + (p.role === 'acc' ? .45 : 0)) % 1;
-    const o = { ...base, x: sp.x, y: sp.y, dir: 1, moving: false, sit: -1, jz: 0, tool: 'pick', toolW: chopPose(ph), toolBusy: false, bubble: null, name: `${p.role === 'acc' ? '⛓️ 공범' : '🦹 범인'} ${p.nick} · ${hsMS(hsLeft(p.until))}` };
+  for (const p of pris) { const sp = jlSpot(p.role), isMe = p.id === me.uid; if (isMe) { me.x = sp.x; me.y = sp.y; }   /* 2026-11-26 관람하다 공범이 되면 내 자리도 노동 구역으로 */
+    const base = isMe ? me : (p.look || {}), ph = ((now / 1000) * .9 + (p.role === 'acc' ? .45 : 0)) % 1;
+    const o = { ...base, x: sp.x, y: sp.y, dir: 1, moving: false, sit: -1, jz: 0, tool: 'pick', toolW: chopPose(ph), toolBusy: false, bubble: isMe ? me.bubble : jlBub(p.id, 0), name: `${p.role === 'acc' ? '⛓️ 공범' : '🦹 범인'} ${p.nick} · ${hsMS(hsLeft(p.until))}` };
     if (ph > .97 && !(RD['hit' + p.role] > now - 400)) { RD['hit' + p.role] = now; for (let i = 0; i < 7; i++) RD.parts.push({ x: sp.x + 22, y: sp.y - 4, vx: (Math.random() - .3) * 160, vy: -80 - Math.random() * 140, t: 0, life: .7, c: i % 2 ? '#a8a39c' : '#d9d2c4', r: 2 + Math.random() * 2.5 }); if (isMe || RD.role === 'wit') sfx('mine'); }
     chars.push(o); }
   // 철창 (가로 기둥 + 세로 쇠창살)
   ctx.fillStyle = '#3a3a40'; ctx.fillRect(0, by - 8, JW, 10); ctx.fillStyle = '#5d5d66'; ctx.fillRect(0, by - 8, JW, 3);
   // 목격자 (관람 구역)
   const vis = new Set(c.visit || []); let wi = 0;
-  for (const w of c.wit || []) { if (!vis.has(w.id) && w.id !== me.uid) continue; const sp = jlSpot('wit', wi++), isMe = w.id === me.uid, o = isMe ? me : { ...w.look, x: sp.x, y: sp.y, dir: (wi % 2 ? 1 : -1), moving: false, sit: -1, jz: 0, bubble: null, name: `👀 ${w.nick}` }; if (isMe) { me.x = sp.x; me.y = sp.y; } chars.push(o); }
+  for (const w of c.wit || []) { if (pris.some(p => p.id === w.id)) continue; /* 2026-11-26 공범으로 끌려간 목격자는 관람 구역에 또 그리지 않음 */ if (!vis.has(w.id) && w.id !== me.uid) continue; const sp = jlSpot('wit', wi++), isMe = w.id === me.uid, o = isMe ? me : { ...w.look, x: sp.x, y: sp.y, dir: (wi % 2 ? 1 : -1), moving: false, sit: -1, jz: 0, bubble: jlBub(w.id, 1), name: `👀 ${w.nick}` }; chars.push(o); }   /* 2026-11-26 사용자: 구경꾼은 관람 구역 안에서 자유롭게 움직임 (내 자리는 jlUpdate가) */
   if (RD.role !== 'wit' && !pris.some(p => p.id === me.uid)) chars.push(me);
   chars.sort((a, b) => a.y - b.y).forEach(o => drawChar(ctx, o.x, o.y, o, clock));
   for (let x = 6; x < JW; x += 22) { ctx.fillStyle = '#2b2b31'; ctx.fillRect(x, by - 70, 6, 76); ctx.fillStyle = '#6a6a74'; ctx.fillRect(x + 1, by - 70, 2, 76); }   // 창살은 수감자 앞
@@ -12182,7 +12198,7 @@ async function api0(path, body, opts = {}) {
   try { r = await fetch(API + path, { method: body ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json', ...(devId() ? { 'X-Dev': devId() } : {}), ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: body ? JSON.stringify(body) : undefined, keepalive: !!opts.keepalive }); }
   catch { limitCheck(); throw new Error('서버에 연결할 수 없어요. 인터넷 연결을 확인해 주세요'); }   // 무료 한도 초과일 수도 있어서 확인
   const j = await r.json().catch(() => ({}));
-  if (j.tops && typeof j.tops === 'object') { TOPS = j.tops; meTopSync(); }
+  if (j.tops && typeof j.tops === 'object') { TOPS = j.tops; setWishTop(TOPS.lvN); meTopSync(); }   // 2026-11-26 분수 잭팟 확률 = 1위 레벨 기준
   if ('jsale' in j) setJobSale(j.jsale);   // 2026-11-24 전직 할인 이벤트
   if (j.limit) showLimit();   // 2026-11-21 서버가 무료 한도 초과라고 알려 줌 (D1 하루 쓰기 한도)
   if (r.status === 429 && !j.error || r.status >= 500 && /exceed|limit|quota/i.test(j.error || '')) limitCheck();
@@ -14679,6 +14695,7 @@ function onNet(m) {
     const mine = m.id === NET.me, p = mine ? me : personOf(m.id);
     if (p && (mine || shown(p))) say(p, m.text);
     const ro = !mine && RD?.ps?.get(m.id); if (ro) say(ro, m.text);
+    if (RD?.jl) (RD.wb ||= {})[m.id] = { text: m.text, until: performance.now() + 5000 };   // 2026-11-26 감옥: 범인 · 공범 · 구경꾼 채팅도 머리 위에
     if (m.ai && CL_OPEN) say(CL, m.text, m.ms || 7000);   // 2026-11-25 클로드 대답은 클로드 머리 위에도   // 2026-11-21 레이드 안 사람 머리 위 말풍선
     addChat({ who: m.n, uid: m.id, lv: m.lv || (mine ? me.lv : p?.lv) || 0, text: m.text, mine, adm: !!m.adm, chz: !!m.chz, ai: !!m.ai });
   }

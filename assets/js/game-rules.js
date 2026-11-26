@@ -880,11 +880,15 @@ export const WISH_N = { pots: [10, 100], bgc: [10, 30], tix: [1, 3] };
 export const WISH_K = [['pots', '🍹', '음료', 50, 30], ['atk', '⚔️', '공격력 버프', 10, 18], ['gold', '💰', '골드 버프', 10, 18], ['exp', '📘', '경험치 버프', 10, 18],
   ['bgc', '🎱', '빙고 코인', 5, 5], ['tix', '🎫', '황금 던전 티켓', 3, 5], ['golden', '👑', '황금기', 2, 5.7], ['jackpot', '💰', '잭팟', 10, .3]];   // 2026-11-23 사용자: Lv.100 잭팟 1 → 0.3%, 줄어든 0.7%p는 황금기로 (5 → 5.7%)
 export const WISH_PICK = WISH_K.map(x => x[0]).filter(k => k !== 'pots' && k !== 'jackpot');   // 💎 큰 소원(10배 값)으로 노릴 수 있는 것: 그 확률 2배, 늘어난 만큼 음료에서 뺌. 음료·잭팟은 못 고름 (사용자 결정)
-export const WISH_JP_LV = 150;   // 2026-11-26 사용자: 잭팟 확률이 가장 낮은 값(0.3%)에 닿는 레벨 (다른 결과는 Lv.100 그대로)
+// 2026-11-26 사용자: 잭팟은 Lv.1 10% → 랭킹 1위 레벨에서 0.5%(최저). 1위 레벨은 서버 tops()의 lvN을 setWishTop으로 넣음 (화면 · 서버 같이). 다른 결과는 Lv.100 그대로
+export const WISH_JP = { min: .5, top: 150, noLv: 50 };   // noLv: 이 레벨까지 잭팟 0%
+export const setWishTop = lv => { if ((lv | 0) > 1) WISH_JP.top = lv | 0; };
 const wLt = lv => Math.max(0, Math.min(1, ((lv | 0) - 1) / 99)), wLerp = (a, b, lv) => a + (b - a) * wLt(lv);
 export function wishOdds(lv, pick) {
   const o = Object.fromEntries(WISH_K.map(([k, , , a, b]) => [k, wLerp(a, b, lv)]));
-  { const j = WISH_K.find(x => x[0] === 'jackpot'), jl = Math.max(0, Math.min(1, ((lv | 0) - 1) / (WISH_JP_LV - 1))), d = j[3] + (j[4] - j[3]) * jl - o.jackpot; o.jackpot += d; o.golden -= d; }   /* 2026-11-26 사용자: 잭팟은 Lv.150에서 0.3%. 줄어드는 몫은 예전처럼 황금기로 (합 100%) */
+  { const j = WISH_K.find(x => x[0] === 'jackpot'), L = lv | 0, N = WISH_JP.noLv;   /* 2026-11-26 사용자: Lv.50까지 0% · Lv.51 10% → 랭킹 1위 레벨 0.5%(최저) */
+    const jp = L <= N ? 0 : j[3] + (WISH_JP.min - j[3]) * Math.max(0, Math.min(1, (L - N - 1) / Math.max(1, WISH_JP.top - N - 1))), d = jp - o.jackpot;
+    o.jackpot = jp; if (L > N && d < 0) o.golden -= d; else o.pots -= d; }   /* 원래 표보다 줄어든 몫: Lv.50까지는 음료로 · 그 뒤로는 황금기로 / 늘어난 몫은 음료에서 뺌 */
   if (pick && WISH_PICK.includes(pick)) { o.pots -= o[pick]; o[pick] *= 2; }
   return o;
 }
