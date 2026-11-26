@@ -6,7 +6,7 @@ import sys, re
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 DIR = '텍스쳐 템플릿/char/'; OUT = 'assets/img/town/'
-NAMES = {'b1': '덥수룩', 'b2': '염소', 'b3': '산신령', 'b4': '땋은바이킹', 'b5': '마법사', 'b6': '신사콧수염'}
+NAMES = {'b1': '덥수룩', 'b2': '염소', 'b3': '산신령', 'b4': '땋은바이킹', 'b5': '마법사', 'b6': '신사콧수염', 'b7': '말린콧수염'}
 K = 4; OX, OY = 192, 336; HY = -45   # 머리 꼭대기 (게임 단위)
 px = lambda x, y: (OX + x * K, OY + y * K)
 def acc_b():
