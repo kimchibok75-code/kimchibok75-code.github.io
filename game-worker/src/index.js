@@ -429,6 +429,11 @@ async function heistApi(p, m, req, env, user) {
   else if (p === '/api/heist/bribe') res = await post('bribe', { id });
   else if (p === '/api/heist/acc') res = await post('acc', { id, target: Number(b.target) });
   else if (p === '/api/heist/visit') res = await post('visit', { id, on: !!b.on });
+  else if (p === '/api/heist/admjail') {   // 2026-11-26 사용자: 관리자 → 운영 '감옥 보내기' → 마을에서 대상 누르기 (보상 없음)
+    if (!user.is_admin) fail(403, '관리자만 할 수 있어요');
+    const tid = Number(b.target), row = await env.DB.prepare('SELECT c.*, u.nick AS unick FROM characters c JOIN users u ON u.id = c.user_id WHERE c.user_id = ?').bind(tid).first(); if (!row) fail(400, '그 사람을 찾지 못했어요');
+    const c = toChar(row); res = await D.fetch('https://heist/admjail', { method: 'POST', body: JSON.stringify({ uid: tid, nick: row.unick, look: lookOf(c), by: user.nick }) });
+  }
   else if (p === '/api/heist/devclose') { if (!user.is_admin && !/^(localhost|127\.0\.0\.1)$/.test(new URL(req.url).hostname)) fail(403, '관리자만 할 수 있어요'); res = await D.fetch('https://heist/close', { method: 'POST', body: '{}' }); }   // 2026-11-26 사건 모두 닫기
   else if (p === '/api/heist/devopen' && /^(localhost|127\.0\.0\.1)$/.test(new URL(req.url).hostname)) { const row = await env.DB.prepare('SELECT * FROM characters WHERE user_id = ?').bind(user.id).first(); return json(await heistOpen(env, user, toChar(row), Math.floor(+b.amount || 1e6), 0)); }   // 테스트 서버에서만: 잭팟 없이 사건 열기
   else fail(404, '없는 주소예요');
