@@ -1,8 +1,34 @@
 {
-  "updatedAt": 1795673364215,
+  "updatedAt": 1795674188624,
   "cafeId": 31260801,
   "url": "https://cafe.naver.com/kimchibok",
   "items": [
+    {
+      "id": 215,
+      "title": "아니;; 첫 잭팟 당첨 됐는데... 이러고 감옥도 못 감",
+      "board": "💬 치복 타운 자유 게시판",
+      "head": null,
+      "author": "김치복",
+      "time": 1795674025480,
+      "comments": 0,
+      "likes": 0,
+      "image": true,
+      "thumb": "https://cafeptthumb-phinf.pstatic.net/MjAyNjExMjZfMTcg/MDAxNzk1Njc0MDA5NjAz.Hqdq2Ku40wcr4LLtyRMgVedZJ-PZ2idI_cHm8S8RhjEg._RrN6Q8EeVqVrfwYp7zbfD99ujiG6J2XtdJpEX0y50sg.PNG/image.png",
+      "url": "https://cafe.naver.com/kimchibok/215"
+    },
+    {
+      "id": 214,
+      "title": "내 캐릭터 귀엽다",
+      "board": "💬 치복 타운 자유 게시판",
+      "head": null,
+      "author": "김치복",
+      "time": 1795673552040,
+      "comments": 0,
+      "likes": 0,
+      "image": true,
+      "thumb": "https://cafeptthumb-phinf.pstatic.net/MjAyNjExMjZfMTcg/MDAxNzk1NjczNTM2MzIw.qzxVLc2GvSskC2DJxTFPRJBMw3OikSRhR3o0DTlyRgUg.hpVWfkiEkU2TNfqtovZYrH7obqlkmYdsEijsmOcAWTEg.PNG/image.png",
+      "url": "https://cafe.naver.com/kimchibok/214"
+    },
     {
       "id": 213,
       "title": "안녕하세요 좀 뒤늦게 인사드립니다.",
@@ -10,7 +36,7 @@
       "head": null,
       "author": "햄찌시녀김켈",
       "time": 1795672603843,
-      "comments": 0,
+      "comments": 1,
       "likes": 0,
       "image": true,
       "thumb": "https://cafeptthumb-phinf.pstatic.net/MjAyNjExMjZfMTAw/MDAxNzk1NjcyMTM4Mjc1.2hrR2leTg6li-_H4TsZwEZuuDWGHqcNdvz1ZhzAR3_8g.kDxC0YUgLYusX1SE0Kdz5oP3EKHpGuyiQUMk4vVWkBwg.JPEG/20261029021103_1.jpg",
@@ -236,32 +262,6 @@
       "image": true,
       "thumb": "https://cafeptthumb-phinf.pstatic.net/MjAyNjExMTVfMTY4/MDAxNzk0Njc0MTUzNzA1.flOM0JkTlrCeAyRq7dMuDO9xy449NoanLDLKD8Rs4pIg.9JkrbuPxuxrpvMOYNbEC2p4ViNrQzYDh7qSgOikTuykg.JPEG/20261114143410_1.jpg",
       "url": "https://cafe.naver.com/kimchibok/196"
-    },
-    {
-      "id": 195,
-      "title": "림월드 바다 속에서 살아남기라니!!!",
-      "board": "🗺️ 림월드 자유 게시판",
-      "head": null,
-      "author": "김치복",
-      "time": 1794680592143,
-      "comments": 2,
-      "likes": 0,
-      "image": false,
-      "thumb": null,
-      "url": "https://cafe.naver.com/kimchibok/195"
-    },
-    {
-      "id": 194,
-      "title": "제군들 우주로 나아가라 The Dead Man's Switch - Expedition",
-      "board": "💽 모드 추천/제작",
-      "head": "소개",
-      "author": "로드ROAD",
-      "time": 1794668996787,
-      "comments": 2,
-      "likes": 0,
-      "image": false,
-      "thumb": null,
-      "url": "https://cafe.naver.com/kimchibok/194"
     }
   ]
 }
