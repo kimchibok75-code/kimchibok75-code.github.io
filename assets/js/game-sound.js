@@ -1,4 +1,4 @@
-// 치복 타운 소리: 효과음과 배경 음악을 코드(Web Audio)로 만들어 냄. 마을 배경 음악만 파일 (assets/audio/town.mp3, 2026-11-20)
+// 치복 온라인 소리: 효과음과 배경 음악을 코드(Web Audio)로 만들어 냄. 마을 배경 음악만 파일 (assets/audio/town.mp3, 2026-11-20)
 // sfx('coin') → 효과음, bgm('town' | 'hunt' | 'raid' | null) → 배경 음악
 // 설정은 이 기기에만 저장 (localStorage cbt-snd = { sfx, bgm, mute })
 

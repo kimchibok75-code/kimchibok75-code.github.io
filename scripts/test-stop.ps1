@@ -1,4 +1,4 @@
-﻿# 치복 타운 테스트 서버 끄기 (2026-11-23): 숨김으로 켠 화면 서버(serve.mjs)·게임 서버(wrangler dev)와 그걸 돌리던 powershell을 끔
+﻿# 치복 온라인 테스트 서버 끄기 (2026-11-23): 숨김으로 켠 화면 서버(serve.mjs)·게임 서버(wrangler dev)와 그걸 돌리던 powershell을 끔
 # 이 프로젝트의 테스트 서버만 끔 (다른 node 프로그램은 건드리지 않음)
 $ErrorActionPreference = 'SilentlyContinue'
 $P = Get-CimInstance Win32_Process

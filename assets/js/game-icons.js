@@ -1,4 +1,4 @@
-// 치복 타운 아이콘 — 이모지 대신 직접 그린 그림 (게임과 같은 그림 방식: 바깥 테두리만 두꺼운 검은 선 + 색 면)
+// 치복 온라인 아이콘 — 이모지 대신 직접 그린 그림 (게임과 같은 그림 방식: 바깥 테두리만 두꺼운 검은 선 + 색 면)
 // 화면(DOM)의 이모지는 iconize()가 자동으로 그림으로 바꾸고, 캔버스는 drawIco · fillTextIco로 그림
 const INK = '#22262e';
 // 모양 만들기. f: '' 보통(테두리 있음) · 'f' 테두리 없음(안쪽 무늬) · 'a' 위에 한 겹 더(자기 테두리) · 'd' 맨 위 장식(테두리 없음)
@@ -196,6 +196,7 @@ export const ICONS = {
   monitor: [R(3.5, 5, 25, 17, DARK, 2.5), R(6, 7.5, 20, 12, SKY, 1.5, 'f'), R(13.5, 22, 5, 4, GREY, 1), R(9, 26, 14, 2.5, DARK, 1.2)],
   paper: [R(4, 6, 24, 21, WHITE, 2.5), R(7, 9, 18, 4, DARK, 1, 'f'), R(7, 15.5, 8, 7.5, SKY, 1.2, 'f'), R(17, 15.5, 8, 1.8, GREY, .8, 'f'), R(17, 18.5, 8, 1.8, GREY, .8, 'f'), R(17, 21.5, 6, 1.8, GREY, .8, 'f')],
   thumb: [P('M11 14 L15.5 5 Q19 4.5 18.5 9 L17.5 13 L25.5 13 Q28.5 13 28 16.5 L26.5 25.5 Q26 28 23 28 L11 28Z', '#ffc9a0'), R(4, 13.5, 6.5, 14.5, BLUE, 1.5)],
+  bingo: [C(16, 16, 12.5, '#2b2f3a'), C(16, 16, 6, '#fff', 'f'), L('M14.5 14 L17.5 14 L17.5 19', '#2b2f3a', 1.8)],   // 2026-11-26 빙고(🎱) — 화면에서는 예전 빙고 코인 그림(bingo-badge)으로 바뀜
   bingocoin: [C(16, 16, 12.5, GOLD), C(16, 16, 9, GOLD2, 'f'), C(11.5, 16, 3, '#fff1b0', 'f'), L('M18.5 13 L23.5 19 M23.5 13 L18.5 19', '#fff1b0', 2.2)],   // 2026-11-21 빙고 코인 (화면에서는 사용자 그림으로 바뀜)
   trophy: [P('M9 4 L23 4 L23 11 Q23 19 16 19.5 Q9 19 9 11Z', GOLD), S('M9 7 Q3.5 7 4.5 12 Q5.5 15.5 10 15.5 M23 7 Q28.5 7 27.5 12 Q26.5 15.5 22 15.5', GOLD2, 2.4), R(14, 19, 4, 4.5, GOLD2, .5), R(9.5, 23, 13, 5, BROWN, 1.5), P('M12.5 7 L14.5 7 L14 14 Q12.5 12 12.5 7Z', '#fff1b0', 'f')],
   gold1: medal(GOLD, GOLD2), gold2: medal('#d6dde5', '#aab4bf'), gold3: medal('#e09a5a', '#b9733a'),
@@ -215,7 +216,7 @@ export const ICONS = {
 
 // 이모지 → 그림 이름
 export const EMOJI = {
-  '🟡': 'bingocoin', '🎱': 'bingocoin', '🪙': 'coin', '🏷️': 'tag', '🏷': 'tag', '💰': 'money', '🪵': 'wood', '🪨': 'stone', '🐚': 'fishcoin', '🌻': 'farmcoin', '🌷': 'tulip', '📘': 'book', '📖': 'book', '⭐': 'star', '🎯': 'target', '🖥️': 'monitor', '🖥': 'monitor', '🌟': 'star', '✨': 'sparkle', '🧚': 'fairy',
+  '🟡': 'bingocoin', '🎱': 'bingo', '🪙': 'coin', '🏷️': 'tag', '🏷': 'tag', '💰': 'money', '🪵': 'wood', '🪨': 'stone', '🐚': 'fishcoin', '🌻': 'farmcoin', '🌷': 'tulip', '📘': 'book', '📖': 'book', '⭐': 'star', '🎯': 'target', '🖥️': 'monitor', '🖥': 'monitor', '🌟': 'star', '✨': 'sparkle', '🧚': 'fairy',
   '🗡️': 'sword', '🗡': 'sword', '⚔️': 'swords', '⚔': 'swords', '🏹': 'bow', '🪄': 'staff', '🛡️': 'shield', '🛡': 'shield', '⛑️': 'helmet', '⛑': 'helmet', '🧥': 'armor', '👢': 'boots', '👒': 'hat', '🎀': 'ribbon', '👑': 'crown',
   '🔨': 'hammer', '⚒️': 'hammer', '⚒': 'hammer', '🪓': 'axe', '⛏️': 'pick', '⛏': 'pick', '🔥': 'fire', '🔮': 'orb', '🌀': 'portal', '💪': 'muscle', '🏃': 'run', '🧠': 'brain', '🍀': 'clover',
   '❤️': 'heart', '❤': 'heart', '♥': 'heart', '💗': 'heartPink',
@@ -228,10 +229,12 @@ export const EMOJI = {
   '🎁': 'gift', '🎉': 'party', '💃': 'dance', '🤸': 'breakdance', '🎈': 'balloon', '🎰': 'slot', '🎨': 'palette', '👕': 'shirt', '👀': 'eyes', '👥': 'people', '👋': 'wave', '🚶': 'walk', '👷': 'worker', '📦': 'box', '🚚': 'truck',
   '➕': 'plus', '✅': 'check', '🚫': 'ban', '⚠️': 'warn', '⚠': 'warn', '🚨': 'siren', '❗': 'exclaim', '❓': 'question', '⏳': 'hourglass', '⏱️': 'timer', '⏱': 'timer', '💤': 'zzz', '💨': 'wind', '🔄': 'refresh',
   '↔️': 'swap', '↔': 'swap', '⛶': 'full', '🗗': 'win', '🌙': 'moon', '💥': 'blast', '🌧️': 'rain', '🌧': 'rain', '❄️': 'snow', '❄': 'snow', '⚡': 'bolt', '☄️': 'meteor', '☄': 'meteor', '☀️': 'sun', '☀': 'sun', '📱': 'phone', '💻': 'pc', '💬': 'chat', '🔴': 'live', '📺': 'tv', '📰': 'paper', '👍': 'thumb', '🏆': 'trophy', '🥇': 'gold1', '🥈': 'gold2', '🥉': 'gold3',
+  '🌄': 'fi_plain', '🎑': 'fi_forest', '🏜️': 'fi_canyon', '🏜': 'fi_canyon', '🏭': 'fi_factory', '🛤️': 'fi_mine', '🛤': 'fi_mine', '🌫️': 'fi_swamp', '🌫': 'fi_swamp', '🗻': 'fi_volcano', '🗾': 'fi_snow', '🕍': 'fi_clock', '🔯': 'fi_library',   /* 2026-11-26 사냥터 아이콘 (그림으로 바뀜) */
   '⚜️': 'sanct', '⚜': 'sanct', '🔆': 'judge', '🖐️': 'grasp', '🖐': 'grasp', '⛓️': 'curse', '⛓': 'curse', '🐾': 'herd', '🐺': 'gust', '🔱': 'upsword', '🎇': 'upbow', '🎆': 'upstaff',   /* 2026-11-24 전직 Lv.120 강화 스킬 (사용자 그림) */   // 2026-11-23 팔라딘 스킬 (game.html이 사용자 그림 sk-sanct·sk-judge로 바꿔 씀)
   '🧪': 'tube', '😇': 'angel', '🌈': 'rainbow', '😵': 'dizzy', '🐱': 'cat', '🙈': 'hide', '😀': 'smile', '😂': 'laugh', '😑': 'meh', '😉': 'wink', '😢': 'sad',
 };
-ICONS.sanct = ICONS.shield; ICONS.judge = ICONS.sun; ICONS.grasp = ICONS.lich; ICONS.curse = ICONS.lich; ICONS.herd = ICONS.wind; ICONS.gust = ICONS.wind; ICONS.upsword = ICONS.sanct; ICONS.upbow = ICONS.wind; ICONS.upstaff = ICONS.blast;   // 그림을 못 불러왔을 때 대신 보일 것
+ICONS.sanct = ICONS.shield; for (const k of ['plain', 'forest', 'canyon', 'factory', 'mine', 'swamp', 'volcano', 'snow', 'clock', 'library']) ICONS['fi_' + k] = ICONS.trophy;   /* 2026-11-26 사냥터 아이콘: 그림(fi-*.webp)으로 바뀜 */
+ ICONS.judge = ICONS.sun; ICONS.grasp = ICONS.lich; ICONS.curse = ICONS.lich; ICONS.herd = ICONS.wind; ICONS.gust = ICONS.wind; ICONS.upsword = ICONS.sanct; ICONS.upbow = ICONS.wind; ICONS.upstaff = ICONS.blast;   // 그림을 못 불러왔을 때 대신 보일 것
 
 // SVG 글 만들기
 const attrs = o => Object.entries(o).map(([k, v]) => `${k}="${typeof v === 'number' ? +v.toFixed(2) : v}"`).join(' ');

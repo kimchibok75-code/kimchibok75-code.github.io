@@ -1,4 +1,4 @@
-// 치복 타운 빙고 방 (Cloudflare Durable Object, 하나만 씀) — 2026-11-21 (OX 퀴즈 대신. 클래스 이름 Quiz 는 그대로)
+// 치복 온라인 빙고 레이스 방 (Cloudflare Durable Object, 하나만 씀) — 2026-11-21 (OX 퀴즈 대신. 클래스 이름 Quiz 는 그대로)
 // - 관리자가 열면 2분 모집 → 신청한 사람마다 5×5 숫자판(1~50 중 25개)을 만들어 둠 → 웹소켓으로 들어옴
 // - 시작 뒤 BINGO.every초마다 숫자 하나씩 부름 (순서는 이 방만 앎). 화면은 내 판에서 그 숫자를 직접 눌러 지움 ({t:'mk', i})
 // - '빙고!' ({t:'bingo'}): 지운 칸으로 한 줄이 되면 누른 순서대로 순위. 아니면 BINGO.penalty초 동안 못 누름
@@ -26,7 +26,7 @@ export class Quiz extends DurableObject {
     const url = new URL(req.url), p = url.pathname, t = now(), R = await this.load();
     await this.kick(R, t);
     if (p === '/force') {   // 관리자: 지금부터 2분 모집. 부를 숫자 순서는 여기서 정해 둠
-      if (R && !R.done) return J({ error: '이미 빙고가 진행 중이에요' }, 400);
+      if (R && !R.done) return J({ error: '이미 빙고 레이스가 진행 중이에요' }, 400);
       const b = await req.json().catch(() => ({}));
       this.r = { start: t + BINGO.recruit, need: bingoNeed(b.need), seq: nums().slice(0, BINGO.maxCalls), host: b.host || null, players: {}, ci: -1, wins: [], endAt: 0, done: false };
       await this.keep(); await this.ctx.storage.setAlarm(this.r.start);
@@ -35,8 +35,8 @@ export class Quiz extends DurableObject {
     if (p === '/state') return J({ need: bingoNeed(R?.need), open: R && !R.done && t < R.start ? R.start : 0, joined: R && t < R.start ? Object.keys(R.players).length : 0, run: R && !R.done ? R.start : 0, last: R?.done ? R.start : 0 });
     if (p === '/join') {
       const b = await req.json();
-      if (!R || R.done || b.start !== R.start || t >= R.start) return J({ error: '빙고 모집 시간이 아니에요' }, 400);
-      if (!R.players[b.uid] && Object.keys(R.players).length >= BINGO.cap) return J({ error: '이번 빙고는 자리가 꽉 찼어요' }, 400);
+      if (!R || R.done || b.start !== R.start || t >= R.start) return J({ error: '빙고 레이스 모집 시간이 아니에요' }, 400);
+      if (!R.players[b.uid] && Object.keys(R.players).length >= BINGO.cap) return J({ error: '이번 빙고 레이스는 자리가 꽉 찼어요' }, 400);
       if (!R.players[b.uid]) {
         R.rv = (R.rv || 0) + 1;
         R.players[b.uid] = { n: b.nick, look: b.look, x: Math.round(MW * (.2 + Math.random() * .6)), y: Math.round(MH * (.84 + Math.random() * .08)), at: 0, b: nums().slice(0, 25), m: 0, rank: 0, pen: 0 };
@@ -46,9 +46,9 @@ export class Quiz extends DurableObject {
     }
     if (p === '/result') {   // 보상 받기 전 확인 (받았는지는 캐릭터의 life.bgGot 이 지킴)
       const st = Number(url.searchParams.get('start')), uid = Number(url.searchParams.get('uid'));
-      if (!R || R.start !== st) return J({ error: '빙고 기록이 없어요' }, 404);
-      if (!R.done) return J({ error: '빙고가 아직 끝나지 않았어요' }, 400);
-      const me = R.players[uid]; if (!me) return J({ error: '이 빙고에 참여하지 않았어요' }, 404);
+      if (!R || R.start !== st) return J({ error: '빙고 레이스 기록이 없어요' }, 404);
+      if (!R.done) return J({ error: '빙고 레이스가 아직 끝나지 않았어요' }, 400);
+      const me = R.players[uid]; if (!me) return J({ error: '이 빙고 레이스에 참여하지 않았어요' }, 404);
       return J({ need: bingoNeed(R.need), rank: me.rank, lines: bingoLines(me.m), n: Object.keys(R.players).length, wins: R.wins.length, calls: R.ci + 1 });
     }
     if (p === '/ws') {

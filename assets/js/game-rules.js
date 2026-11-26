@@ -1,4 +1,4 @@
-// 치복 타운 — 게임 규칙 (화면 game.html 과 서버 game-worker 가 같이 씀)
+// 치복 온라인 — 게임 규칙 (화면 game.html 과 서버 game-worker 가 같이 씀)
 // 숫자는 plan/웹게임-기획서.md 3장·4장과 같아요. 여기를 고치면 화면과 서버가 함께 바뀌어요.
 
 import { FISH_TABLE } from './game-fish.js';
@@ -167,7 +167,7 @@ export const HATS = [{ id: 'none', n: '없음', price: 0 }, { id: 'clear', n: '�
   { id: 'bingom', n: '🎱 빙고 마스터 모자', price: 0, fk: 1, bgc: 1, fx: { goldP: 2, expP: 1 } },
   { id: 'maid', n: '🎀 알바왕 머리띠', price: 0, fk: 1, fx: { goldP: 2, hpP: 1, cafeP: 10 } },
   { id: 'paladin', n: '🛡️ 팔라딘 투구', price: 0, fk: 1, fx: { jsk_paladin: 10 } },
-  { id: 'warlock', n: '💀 워록 두건', price: 0, fk: 1, fx: { jsk_warlock: 10 } }, { id: 'wildhunter', n: '🐺 와일드헌터 늑대 두건', price: 0, fk: 1, fx: { jsk_wildhunter: 10 } }];   // 2026-11-23 와일드헌터 세트 (전직관 델빈 '스킨' 탭, 4부위: 두건·갑옷·눈·활)   // 2026-11-23 워록 세트 (전직관 멀린 '스킨' 탭)   // 2026-11-23 팔라딘 세트 (전직관 헤럴드 '스킨' 탭, 4부위: 투구·갑옷·눈·검). jobSk = 팔라딘 스킬 공격력   // 2026-11-22 알바왕(메이드복) 세트: 카페 '알바왕' 탭 보상. 경험치 효과는 넣지 않음 (사용자 요청)   // 2026-11-21 빙고 마스터 (이벤트 상점 빙고코인샵, 효과는 임시)   // 2026-11-21 사냥왕 (사냥꾼 쉼터 보상)   // fk = 낚시점 '낚시왕' 보상 (2026-11-19, 상점에 안 팖)   // 2026-11-18 마법소녀 세트 (스킨샵)   // raid = 레이드에서만 얻음 (상점에 안 팖)
+  { id: 'warlock', n: '💀 워록 두건', price: 0, fk: 1, fx: { jsk_warlock: 10 } }, { id: 'wildhunter', n: '🐺 와일드헌터 늑대 두건', price: 0, fk: 1, fx: { jsk_wildhunter: 10 } }];   // 2026-11-23 와일드헌터 세트 (전직관 델빈 '스킨' 탭, 4부위: 두건·갑옷·눈·활)   // 2026-11-23 워록 세트 (전직관 멀린 '스킨' 탭)   // 2026-11-23 팔라딘 세트 (전직관 헤럴드 '스킨' 탭, 4부위: 투구·갑옷·눈·검). jobSk = 팔라딘 스킬 공격력   // 2026-11-22 알바왕(메이드복) 세트: 카페 '알바왕' 탭 보상. 경험치 효과는 넣지 않음 (사용자 요청)   // 2026-11-21 빙고 마스터 (이벤트 상점 이벤트 코인 상점, 효과는 임시)   // 2026-11-21 사냥왕 (사냥꾼 쉼터 보상)   // fk = 낚시점 '낚시왕' 보상 (2026-11-19, 상점에 안 팖)   // 2026-11-18 마법소녀 세트 (스킨샵)   // raid = 레이드에서만 얻음 (상점에 안 팖)
 // 눈 모양 스킨 (가진 것은 hats 목록에 'eye:별' 처럼 저장). dot은 기본
 // 2026-11-26 사용자: 🕶️ 악세사리 (안경 · 수염). 가진 것 = hats의 'acc:id', 낀 것 = life.acc {g 안경, b 수염} (안경 하나 + 수염 하나 같이 낄 수 있음)
 // 보유 효과는 모두 공격력/마력 +0.5%. 값은 살수록 두 배: 처음 2만 → 4만 → 8만 … (가진 악세사리 수로 정함)
@@ -307,14 +307,14 @@ export const WSKINS = [
 // 낚시왕 보상 (2026-11-19, 낚시점 '낚시왕' 탭): 물고기 50마리마다 한 부위씩, '받기'를 눌러야 받음. 순서 = 모자 · 의상 · 눈 · 검 · 활 · 지팡이
 // '왕' 세트 (2026-11-19): 낚시왕(낚시점, 물고기 50마리마다) · 채굴왕(채석장, 손으로 캔 석재 100개마다). cnt = life.cnt 의 어느 값으로 셈
 const kingKeys = id => [id, 'suit:' + id, 'eye:' + id, 'wsk:sword:' + id, 'wsk:bow:' + id, 'wsk:staff:' + id];
-// 🎁 이벤트 상점 (2026-11-21): 빙고 코인(life.bgc)으로 스킨 사기. 서버 /api/event/buy {k}
+// 🎁 이벤트 상점 (2026-11-21): 이벤트 코인(life.bgc)으로 스킨 사기. 서버 /api/event/buy {k}
 // 2026-11-21 쓰는 물건 3종 (사면 바로 효과): 골드 주머니 = 내 레벨 사냥 min분어치 골드 · 쿠폰 = min분 동안 ×1.5 (같은 쿠폰을 또 사면 시간이 이어 붙음)
 export const EVENT_SHOP = { bingo: { coin: 'bgc', cost: 30, keys: kingKeys('bingom'), items: [
-  { k: 'pouch', n: '골드 주머니', img: 'ev-pouch', cost: 10, min: 60 },   // 2026-11-24 사용자: 내 사냥 1시간어치 (예전 30분)
+  { k: 'pouch', n: '골드 주머니', img: 'ev-pouch', cost: 10, min: 20 },   // 2026-11-26 사용자: 내 실제 사냥 20분어치 (예전 1시간)
   { k: 'cexp', n: '경험치 1.5배 쿠폰', img: 'ev-cexp', cost: 10, min: 30, cpn: 'exp' },
   { k: 'cgold', n: '골드 1.5배 쿠폰', img: 'ev-cgold', cost: 10, min: 30, cpn: 'gold' },
   { k: 'rs1', n: '허름한 옵션 변경권', img: 'rs1', cost: 10, rs: 1 },
-  { k: 'rs2', n: '평범한 옵션 변경권', img: 'rs2', cost: 40, rs: 2 }] } };   // 2026-11-24 사용자: 빙고 코인 허름한 10 · 평범한 40
+  { k: 'rs2', n: '평범한 옵션 변경권', img: 'rs2', cost: 40, rs: 2 }] } };   // 2026-11-24 사용자: 이벤트 코인 허름한 10 · 평범한 40
 // 쿠폰 효과: 저장 life.cpn = { exp: 끝나는 시각, gold: 끝나는 시각 }. 분수 버프와 따로라 같이 받음
 export const COUPONS = { exp: { n: '경험치 1.5배 쿠폰', s: 'EXP ×1.5', img: 'ev-cexp', fx: { expP: 50 } }, gold: { n: '골드 1.5배 쿠폰', s: 'GOLD ×1.5', img: 'ev-cgold', fx: { goldP: 50 } } };
 export const cpnLeft = (c, k, now = Date.now()) => Math.max(0, (c.life?.cpn?.[k] || 0) - now);
@@ -588,17 +588,17 @@ export const MONS = {
   swolf: M('설원 늑대', 110, 100000, 2600, 7800, 1380, '#d8e4f0', 1.4, 'ears', false, 'swolf'), fspider: M('서리 거미', 115, 120000, 2850, 9200, 1620, '#8fc8e8', 1.35, 'ears', true, 'fspider'), ispirit: M('얼음 정령', 120, 142000, 3100, 10600, 1870, '#bfe8ff', 1.35, 'wing', true, 'ispirit'),
 };
 export const FIELDS = [
-  { id: 'plain', n: '바람 들판', i: '🌾', min: 1, max: 10, tier: 0, mons: ['rat', 'hen', 'boar'], boss: M('왕 멧돼지', 12, 2000, 40, 400, 300, '#7d4f33', 2, 'snout', false, 'kingboar'), g: ['#9ad27f', '#91ca75'], deco: 'flower' },
-  { id: 'forest', n: '깊은 숲', i: '🌲', min: 10, max: 25, tier: 1, mons: ['wolf', 'shroom', 'vine'], boss: M('숲의 거대 곰', 27, 12000, 120, 2500, 1500, '#6b4a33', 2.2, 'ears', false, 'bear'), g: ['#5f9e58', '#589651'], deco: 'tree' },
-  { id: 'canyon', n: '바위 협곡', i: '⛰️', min: 25, max: 40, tier: 2, mons: ['eagle', 'turtle', 'golem'], boss: M('협곡의 주인', 42, 50000, 260, 9000, 4000, '#7a746b', 2.3, 'rock', true, 'lord'), g: ['#d2b48a', '#c9ab80'], deco: 'rock' },
-  { id: 'factory', n: '고장 난 공장', i: '🏚️', min: 40, max: 55, tier: 3, mons: ['drone', 'guard', 'fixbot'], boss: M('공장장 기계', 57, 160000, 520, 25000, 10000, '#5e6b7d', 2.4, 'bot', true, 'boss'), g: ['#a3abb5', '#9aa2ad'], deco: 'pipe' },
-  { id: 'mine', n: '버려진 폐광', i: '⛏️', min: 55, max: 70, tier: 4, mons: ['bat', 'spider', 'ogolem'], boss: M('거대 두더지', 72, 320000, 790, 42000, 17000, '#7a5640', 2.3, 'snout', false, 'mole'), g: ['#6d6359', '#655b52'], deco: 'rock' },
-  { id: 'swamp', n: '독안개 늪지', i: '🐊', min: 70, max: 85, tier: 5, mons: ['snake', 'croc', 'slime'], boss: M('거대 코브라', 87, 832000, 2310, 80600, 32500, '#5c3a6e', 2.4, 'ears', true, 'cobra'), g: ['#5d7a4a', '#566f44'], deco: 'tree' },
-  { id: 'volcano', n: '불타는 화산 지대', i: '🌋', min: 85, max: 105, tier: 6, mons: ['flizard', 'lslime', 'vscorp'], boss: M('용암 거인', 107, 1300000, 4000, 150000, 60000, '#5a2a1e', 2.8, 'rock', false, 'lgiant'), g: ['#5a3a30', '#523428'], deco: 'rock' },
-  { id: 'snow', n: '얼어붙은 설원 지대', i: '❄️', min: 105, max: 125, tier: 7, mons: ['swolf', 'fspider', 'ispirit'], boss: M('설원 트롤', 127, 2300000, 6600, 275000, 92000, '#9fb6c8', 3, 'ears', false, 'troll'), g: ['#e6eef5', '#dde7f0'], deco: 'rock' },
+  { id: 'plain', n: '엘로아 바람 들판', i: '🌄', min: 1, max: 10, tier: 0, mons: ['rat', 'hen', 'boar'], boss: M('왕 멧돼지', 12, 2000, 40, 400, 300, '#7d4f33', 2, 'snout', false, 'kingboar'), g: ['#9ad27f', '#91ca75'], deco: 'flower' },
+  { id: 'forest', n: '벨로스 깊은 숲', i: '🎑', min: 10, max: 25, tier: 1, mons: ['wolf', 'shroom', 'vine'], boss: M('숲의 거대 곰', 27, 12000, 120, 2500, 1500, '#6b4a33', 2.2, 'ears', false, 'bear'), g: ['#5f9e58', '#589651'], deco: 'tree' },
+  { id: 'canyon', n: '카르덴 바위 협곡', i: '🏜️', min: 25, max: 40, tier: 2, mons: ['eagle', 'turtle', 'golem'], boss: M('협곡의 주인', 42, 50000, 260, 9000, 4000, '#7a746b', 2.3, 'rock', true, 'lord'), g: ['#d2b48a', '#c9ab80'], deco: 'rock' },
+  { id: 'factory', n: '볼테크 폐공장', i: '🏭', min: 40, max: 55, tier: 3, mons: ['drone', 'guard', 'fixbot'], boss: M('공장장 기계', 57, 160000, 520, 25000, 10000, '#5e6b7d', 2.4, 'bot', true, 'boss'), g: ['#a3abb5', '#9aa2ad'], deco: 'pipe' },
+  { id: 'mine', n: '드워른 폐광', i: '🛤️', min: 55, max: 70, tier: 4, mons: ['bat', 'spider', 'ogolem'], boss: M('거대 두더지', 72, 320000, 790, 42000, 17000, '#7a5640', 2.3, 'snout', false, 'mole'), g: ['#6d6359', '#655b52'], deco: 'rock' },
+  { id: 'swamp', n: '모르가 독안개 늪지', i: '🌫️', min: 70, max: 85, tier: 5, mons: ['snake', 'croc', 'slime'], boss: M('거대 코브라', 87, 832000, 2310, 80600, 32500, '#5c3a6e', 2.4, 'ears', true, 'cobra'), g: ['#5d7a4a', '#566f44'], deco: 'tree' },
+  { id: 'volcano', n: '이그란 화산 지대', i: '🗻', min: 85, max: 105, tier: 6, mons: ['flizard', 'lslime', 'vscorp'], boss: M('용암 거인', 107, 1300000, 4000, 150000, 60000, '#5a2a1e', 2.8, 'rock', false, 'lgiant'), g: ['#5a3a30', '#523428'], deco: 'rock' },
+  { id: 'snow', n: '노르벤 설원 지대', i: '🗾', min: 105, max: 125, tier: 7, mons: ['swolf', 'fspider', 'ispirit'], boss: M('설원 트롤', 127, 2300000, 6600, 275000, 92000, '#9fb6c8', 3, 'ears', false, 'troll'), g: ['#e6eef5', '#dde7f0'], deco: 'rock' },
   // 2026-11-24 벽이 있는 그림 (wall): 그림 전체를 더 크게 그리고, 몬스터가 다니는 바닥(그림 픽셀 x0~x1, y0~y1)만 놀이 자리 hw × hh칸 (보통 26 × 18과 넓이가 비슷)
-  { id: 'clock', n: '시계태엽 성채', i: '⚙️', min: 125, max: 145, tier: 8, mons: ['cknight', 'gdrone', 'cdoll'], boss: M('기계장치의 군주', 147, 9400000, 15700, 590000, 150000, '#d4a640', 2.6, 'bot', false, 'clord'), g: ['#6a6068', '#625860'], deco: 'rock', wall: { x0: 150, y0: 215, x1: 1390, y1: 850, hw: 25, hh: 13 } },
-  { id: 'library', n: '봉인된 마도서관', i: '📚', min: 145, max: 165, tier: 9, mons: ['grimoire', 'inkm', 'pgolem'], boss: M('금서의 관리자', 167, 19200000, 26600, 1080000, 260000, '#5a3a8a', 2.6, 'wing', true, 'keeper'), g: ['#5a4a6a', '#524262'], deco: 'rock', wall: { x0: 135, y0: 230, x1: 1400, y1: 850, hw: 25, hh: 13 } },
+  { id: 'clock', n: '크로노스 시계태엽 성채', i: '🕍', min: 125, max: 145, tier: 8, mons: ['cknight', 'gdrone', 'cdoll'], boss: M('기계장치의 군주', 147, 9400000, 15700, 590000, 150000, '#d4a640', 2.6, 'bot', false, 'clord'), g: ['#6a6068', '#625860'], deco: 'rock', wall: { x0: 150, y0: 215, x1: 1390, y1: 850, hw: 25, hh: 13 } },
+  { id: 'library', n: '아르카나 봉인된 마도서관', i: '🔯', min: 145, max: 165, tier: 9, mons: ['grimoire', 'inkm', 'pgolem'], boss: M('금서의 관리자', 167, 19200000, 26600, 1080000, 260000, '#5a3a8a', 2.6, 'wing', true, 'keeper'), g: ['#5a4a6a', '#524262'], deco: 'rock', wall: { x0: 135, y0: 230, x1: 1400, y1: 850, hw: 25, hh: 13 } },
 ];
 // 2026-11-21 사냥터 보스를 더 크게(그림 ×1.3) · 조금 더 세게(체력 ×1.25, 공격 ×1.15). 보상은 그대로
 export const BOSS_BUFF = { s: 1.3, hp: 1.25, atk: 1.15 };
@@ -876,7 +876,7 @@ export const BUFFS = { gold: { n: '반짝이는 물보라', i: '💰', d: '골�
   luck: { n: '무지개 축복', i: '🌈', d: '골드 +30% · 경험치 +30% · 치명타 +5%p', fx: { goldP: 30, expP: 30, crit: 5 } },
   golden: { n: '황금기', i: '👑', d: '공격력 +20% · 골드 +50% · 경험치 +50%', fx: { atkP: 20, goldP: 50, fishP: 50, farmP: 50, expP: 50 } } };   // 2026-11-25 사용자: 황금기 필살기 확률 뺌
 // [무게(%), 결과] — 꽝 50% (2026-11-21 30 → 50, 나머지는 같은 비율로 줄임)
-// 2026-11-21 골드·경험치가 내 실제 사냥 5분어치가 돼서 확률을 줄임 (골드 12 → 3, 경험치 9.3 → 2.3). 줄인 몫은 음료(4.3 → 17.3)와 빙고 코인 1개(3)로
+// 2026-11-21 골드·경험치가 내 실제 사냥 5분어치가 돼서 확률을 줄임 (골드 12 → 3, 경험치 9.3 → 2.3). 줄인 몫은 음료(4.3 → 17.3)와 이벤트 코인 1개(3)로
 export const WISH_TABLE = [[50, { k: 'none' }], [3, { k: 'gold', m: 5 }], [2.3, { k: 'exp', m: 5 }], [7, { k: 'buff', b: 'exp', min: 60 }], [7, { k: 'buff', b: 'gold', min: 60 }],
   [4.3, { k: 'buff', b: 'atk', min: 60 }], [4.3, { k: 'buff', b: 'fish', min: 60 }], [17.3, { k: 'pots', n: 5 }], [3, { k: 'bgc', n: 1 }], [1.5, { k: 'rainbow', m: 30, b: 'luck', min: 90 }], [.3, { k: 'jackpot' }]];
 export const WISH_TABLE_BIG = WISH_TABLE.map(([w, o]) => [o.k === 'none' ? w - .3 : o.k === 'jackpot' ? w + .3 : w, o]);   // 💎 큰 소원: 꽝 49.7% · 잭팟 0.6%
@@ -889,7 +889,7 @@ export const WISH_BLESS = { min: 3, fx: { expP: 20 } }, WISH_BUFF_MIN = 30;
 export const WISH_N = { pots: [10, 100], bgc: [10, 30], tix: [1, 3] };
 //              [id, 아이콘, 이름, Lv.1 확률, Lv.100 확률]
 export const WISH_K = [['pots', '🍹', '음료', 50, 30], ['atk', '⚔️', '공격력 버프', 10, 18], ['gold', '💰', '골드 버프', 10, 18], ['exp', '📘', '경험치 버프', 10, 18],
-  ['bgc', '🎱', '빙고 코인', 5, 5], ['tix', '🎫', '황금 던전 티켓', 3, 5], ['golden', '👑', '황금기', 2, 5.7], ['jackpot', '💰', '잭팟', 10, .3]];   // 2026-11-23 사용자: Lv.100 잭팟 1 → 0.3%, 줄어든 0.7%p는 황금기로 (5 → 5.7%)
+  ['bgc', '🟡', '이벤트 코인', 5, 5], ['tix', '🎫', '황금 던전 티켓', 3, 5], ['golden', '👑', '황금기', 2, 5.7], ['jackpot', '💰', '잭팟', 10, .3]];   // 2026-11-23 사용자: Lv.100 잭팟 1 → 0.3%, 줄어든 0.7%p는 황금기로 (5 → 5.7%)
 export const WISH_PICK = WISH_K.map(x => x[0]).filter(k => k !== 'pots' && k !== 'jackpot');   // 💎 큰 소원(10배 값)으로 노릴 수 있는 것: 그 확률 2배, 늘어난 만큼 음료에서 뺌. 음료·잭팟은 못 고름 (사용자 결정)
 // 2026-11-26 사용자: 잭팟은 Lv.1 10% → 랭킹 1위 레벨에서 0.5%(최저). 1위 레벨은 서버 tops()의 lvN을 setWishTop으로 넣음 (화면 · 서버 같이). 다른 결과는 Lv.100 그대로
 export const WISH_JP = { min: .5, top: 150, noLv: 50 };   // noLv: 이 레벨까지 잭팟 0%
@@ -899,7 +899,7 @@ export function wishOdds(lv, pick) {
   const o = Object.fromEntries(WISH_K.map(([k, , , a, b]) => [k, wLerp(a, b, lv)]));
   { const j = WISH_K.find(x => x[0] === 'jackpot'), L = lv | 0, N = WISH_JP.noLv;   /* 2026-11-26 사용자: Lv.50까지 0% · Lv.51 10% → 랭킹 1위 레벨 0.5%(최저) */
     const jp = L <= N ? 0 : j[3] + (WISH_JP.min - j[3]) * Math.max(0, Math.min(1, (L - N - 1) / Math.max(1, WISH_JP.top - N - 1))), d = jp - o.jackpot;
-    o.jackpot = jp; if (L > N && d < 0) o.golden -= d; else o.pots -= d; }   /* 원래 표보다 줄어든 몫: Lv.50까지는 음료로 · 그 뒤로는 황금기로 / 늘어난 몫은 음료에서 뺌 */
+    o.jackpot = jp; o.pots -= d; }   /* 2026-11-26 사용자: 원래 표보다 줄어든 잭팟 몫은 모두 음료로 (늘어난 몫은 음료에서 뺌) */
   if (pick && WISH_PICK.includes(pick)) { o.pots -= o[pick]; o[pick] *= 2; }
   return o;
 }
@@ -976,9 +976,9 @@ const tt = (id, n, g, k, v, fx, d) => ({ id, n, g, k, v, fx, d });
 // 전설 물고기 칭호 이름: '강의 용을 낚은', '은하 고래를 낚은' (받침에 따라 을/를)
 const josa = w => { const c = w.charCodeAt(w.length - 1) - 0xac00; return c >= 0 && c < 11172 && c % 28 ? '을' : '를'; };
 const legendTitle = n => `${n}${josa(n)} 낚은`;
-export const TITLE_GROUPS = ['마을', '성장', '사냥', '낚시', '전설 물고기', '텃밭', '채집', '장비', '빙고', '감옥'];   // 2026-11-26 감옥 탭
+export const TITLE_GROUPS = ['마을', '미션', '성장', '사냥', '낚시', '전설 물고기', '텃밭', '채집', '장비', '빙고 레이스', '감옥'];   // 2026-11-26 감옥 탭
 export const TITLES = [
-  tt('new', '새로 온', '마을', 'lv', 1, {}, '치복 타운에 처음 왔어요'),
+  tt('new', '새로 온', '마을', 'lv', 1, {}, '치복 온라인에 처음 왔어요'),
   tt('guide', '마을을 한 바퀴 돈', '마을', 'guideDone', 1, { expP: 2, goldP: 2 }, '📘 가이드 퀘스트를 모두 끝내기'),
   tt('lv5', '첫발을 뗀', '성장', 'lv', 5, { hpP: 1 }, '5레벨 달성'), tt('lv10', '10레벨을 달성한', '성장', 'lv', 10, { atkP: 1 }, '10레벨 달성'),
   tt('lv20', '20레벨을 달성한', '성장', 'lv', 20, { hpP: 2 }, '20레벨 달성'), tt('lv30', '30레벨을 달성한', '성장', 'lv', 30, { atkP: 2 }, '30레벨 달성'),
@@ -1027,20 +1027,22 @@ export const TITLES = [
   tt('hp1', '입막음 값을 받은', '감옥', 'hsPaid', 1, { goldP: .5 }, '매수로 골드 받기 1번'),
   tt('ha1', '억울한', '감옥', 'hsAcc', 1, { goldP: .5 }, '공범으로 지목되기 1번'),
   tt('ha3', '같이 돌을 캔', '감옥', 'hsAcc', 3, { goldP: .5 }, '공범으로 지목되기 3번'),
-  tt('bg1', '첫 빙고를 외친', '빙고', 'bingo', 1, { expP: 1 }, '빙고 1번 성공'), tt('bg10', '빙고에 익숙한', '빙고', 'bingo', 10, { expP: 2 }, '빙고 10번 성공'),
-  tt('bg50', '숫자를 놓치지 않는', '빙고', 'bingo', 50, { expP: 3, goldP: 1 }, '빙고 50번 성공'),
-  tt('bgt3', '손이 빠른', '빙고', 'bingoTop3', 3, { expP: 2 }, '빙고 3위 안에 3번'), tt('bgw1', '빙고왕인', '빙고', 'bingo1', 1, { expP: 2, goldP: 1 }, '빙고 1위'),
-  tt('jp1', '하늘에 닿은', '점프맵', 'jumpClear', 1, { spdP: 2 }, '점프맵 완주'), tt('jp10', '발이 가벼운', '점프맵', 'jumpClear', 10, { spdP: 3, expP: 1 }, '점프맵 10번 완주'), tt('jpw1', '점프왕인', '점프맵', 'jump1', 1, { expP: 2 }, '점프맵 1위'),   // 2026-11-24 점프맵 칭호
-  tt('bgw10', '전설의 빙고왕인', '빙고', 'bingo1', 10, { expP: 3, goldP: 2 }, '빙고 1위 10번'), tt('bgp20', '빙고판을 사랑하는', '빙고', 'bingoPlay', 20, { goldP: 2 }, '빙고 20번 참여'),
+  tt('bg1', '첫 빙고를 외친', '빙고 레이스', 'bingo', 1, { expP: 1 }, '빙고 1번 성공'), tt('bg10', '빙고에 익숙한', '빙고 레이스', 'bingo', 10, { expP: 2 }, '빙고 10번 성공'),
+  tt('bg50', '숫자를 놓치지 않는', '빙고 레이스', 'bingo', 50, { expP: 3, goldP: 1 }, '빙고 50번 성공'),
+  tt('bgt3', '손이 빠른', '빙고 레이스', 'bingoTop3', 3, { expP: 2 }, '빙고 레이스 3위 안에 3번'), tt('bgw1', '빙고왕인', '빙고 레이스', 'bingo1', 1, { expP: 2, goldP: 1 }, '빙고 레이스 1위'),
+  tt('jp1', '하늘에 닿은', '점프 레이스', 'jumpClear', 1, { spdP: 2 }, '점프 레이스 완주'), tt('jp10', '발이 가벼운', '점프 레이스', 'jumpClear', 10, { spdP: 3, expP: 1 }, '점프 레이스 10번 완주'), tt('jpw1', '점프왕인', '점프 레이스', 'jump1', 1, { expP: 2 }, '점프 레이스 1위'),   // 2026-11-24 점프 레이스 칭호
+  tt('bgw10', '전설의 빙고왕인', '빙고 레이스', 'bingo1', 10, { expP: 3, goldP: 2 }, '빙고 레이스 1위 10번'), tt('bgp20', '빙고판을 사랑하는', '빙고 레이스', 'bingoPlay', 20, { goldP: 2 }, '빙고 레이스 20번 참여'),
   tt('wi10', '소원을 비는', '마을', 'wish', 10, { goldP: 1 }, '소원 10번'), tt('wi100', '분수의 단골인', '마을', 'wish', 100, { goldP: 2, expP: 1 }, '소원 100번'),
   tt('jack', '대박이 난', '마을', 'jackpot', 1, { goldP: 3 }, '분수에서 대박 (아주 드묾)'),
-  tt('dq10', '의뢰를 해결하는', '마을', 'daily', 10, { goldP: 1 }, '매일 의뢰 10개'), tt('dq100', '마을의 해결사인', '마을', 'daily', 100, { goldP: 2, expP: 2 }, '매일 의뢰 100개'),
-  tt('wb1', '도장을 다 모은', '마을', 'weekBox', 1, { expP: 1 }, '한 주에 도장 5개'), tt('wb8', '두 달을 성실하게 보낸', '마을', 'weekBox', 8, { expP: 2, hpP: 2 }, '도장 상자 8번'),
+  tt('dq10', '미션을 해결하는', '미션', 'daily', 10, { goldP: 1 }, '일일 미션 10개'), tt('dq100', '마을의 해결사인', '미션', 'daily', 100, { goldP: 2, expP: 2 }, '일일 미션 100개'),
+  ...[[1, '주간 미션을 처음 끝낸', 1], [2, '두 주를 성실히 보낸', 1], [4, '한 달을 꾸준히 보낸', 2], [8, '두 달을 성실하게 보낸', 4], [12, '석 달을 함께한', 4], [16, '넉 달을 함께한', 4],
+    [20, '다섯 달을 함께한', 4], [24, '반년을 함께한', 4], [28, '일곱 달을 함께한', 4], [32, '여덟 달을 함께한', 4], [36, '아홉 달을 함께한', 4], [40, '마을의 터줏대감인', 4]]
+    .map(([n, nm, a]) => tt('wb' + n, nm, '미션', 'weekBox', n, { atkP: a }, `주간 미션 ${n}회 클리어`)),   // 2026-11-27 사용자: 주간 미션 클리어 칭호 (공격력, 합 +44%)
   tt('give1', '마을을 함께 짓는', '마을', 'give', 1, { hpP: 1 }, '공동 건설에 기부'), tt('give50', '마을의 기둥인', '마을', 'give', 50, { goldP: 2, hpP: 2 }, '공동 건설 기부 50번'),
   tt('live1', '방송을 함께 본', '마을', 'live', 1, { expP: 1 }, '방송 중에 마을에 들름'), tt('live10', '방송의 단골인', '마을', 'live', 10, { expP: 2, goldP: 2 }, '방송 중에 10일 들름'),
   tt('day7', '일주일을 함께한', '마을', 'days', 7, { expP: 1 }, '7일 접속'), tt('day30', '한 달을 함께한', '마을', 'days', 30, { expP: 3 }, '30일 접속'),
   tt('job10', '카페에서 일하는', '마을', 'job', 10, { goldP: 1 }, '카페 알바 10번'), tt('job100', '바리스타가 된', '마을', 'job', 100, { goldP: 2, spdP: 2 }, '카페 알바 100번'),
-  tt('chief', '마을을 지키는', '마을', 'adm', 1, { hpP: 3 }, '치복 타운 관리자'),
+  tt('chief', '마을을 지키는', '마을', 'adm', 1, { hpP: 3 }, '치복 온라인 관리자'),
 ];
 export const titleOf = id => TITLES.find(x => x.id === id);
 export const titleName = id => titleOf(id)?.n || '';
@@ -1113,19 +1115,19 @@ export function dexFx(c) {
 // 뱃지: 이름 왼쪽에 다는 작은 그림 (효과 없음). life.badge = 단 뱃지 id
 export const MON_BADGE = { mon: 100, boss: 10 };
 export const BADGES = [
-  { id: 'leaf', n: '새내기 뱃지', g: '기본', d: '치복 타운 주민이라면 누구나' },
+  { id: 'leaf', n: '새내기 뱃지', g: '기본', d: '치복 온라인 주민이라면 누구나' },
   { id: 'rdragon', n: '레드 드래곤 뱃지', g: '레이드', d: '레드 드래곤 레이드 스킨 6개를 모두 모으기', raid: 'rdragon' },
   { id: 'ogre', n: '오우거 뱃지', g: '레이드', d: '오우거 레이드 스킨 6개를 모두 모으기', raid: 'ogre' },
   { id: 'lich', n: '서리 해골 군주 뱃지', g: '레이드', d: '서리 해골 군주 레이드 스킨 6개를 모두 모으기', raid: 'lich' },
   { id: 'bingo', n: '빙고 뱃지', g: '빙고', d: '빙고 10번 성공', bingo: 10 },
-  { id: 'jump', n: '점프 뱃지', g: '점프맵', d: '점프맵 완주', jump: 1 },   // 2026-11-24   // 2026-11-21
+  { id: 'jump', n: '점프 뱃지', g: '점프 레이스', d: '점프 레이스 완주', jump: 1 },   // 2026-11-24   // 2026-11-21
   ...FISH_LIST.map(f => ({ id: 'f_' + f.id, n: `${f.n} 뱃지`, g: f.sea ? '바다 물고기' : '민물 물고기', d: `${f.n} 낚기`, fish: f.id })),
   ...CROP_LIST.map(x => ({ id: 'c_' + x.id, n: `${x.n} 뱃지`, g: '작물', d: `${x.n} 수확하기`, crop: x.id })),   // 2026-11-20
   // 2026-11-21 몬스터 뱃지: 일반 몬스터는 100마리, 보스는 10마리 잡으면 (서버 hunt.js가 cnt.mk_종류로 셈)
   ...Object.values(MONS).map(m => ({ id: 'm_' + m.k, n: `${m.n} 뱃지`, g: '몬스터', d: `${m.n} ${MON_BADGE.mon}마리 잡기`, mon: m.k, need: MON_BADGE.mon })),
   ...FIELDS.map(f => ({ id: 'm_' + f.boss.k, n: `${f.boss.n} 뱃지`, g: '보스', d: `${f.boss.n} ${MON_BADGE.boss}번 잡기`, mon: f.boss.k, need: MON_BADGE.boss })),
 ];
-export const BADGE_GROUPS = ['기본', '레이드', '빙고', '몬스터', '보스', '민물 물고기', '바다 물고기', '작물'];
+export const BADGE_GROUPS = ['기본', '레이드', '빙고 레이스', '몬스터', '보스', '민물 물고기', '바다 물고기', '작물'];
 export const badgeOf = id => BADGES.find(b => b.id === id);
 export const hasBadge = (c, id) => { const b = badgeOf(id); if (!b) return false;
   if (b.raid) return raidSet(b.raid).every(k => (c.hats || []).includes(k));
@@ -1178,45 +1180,42 @@ export const weekKey = t => { const d = new Date(t + 9 * 3600e3); d.setUTCDate(d
 const hash = s => { let h = 2166136261; for (const ch of String(s)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 const seeded = s => { let x = hash(s) || 1; return () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; }; };
 
-// 매일 의뢰: 날마다 4개 (모두 같은 의뢰). k = 세는 기록(cnt), v = 목표
-export const DAILY_POOL = [
-  { k: 'kills', n: '몬스터 잡기', v: 80, i: '⚔️' }, { k: 'fish', n: '물고기 낚기', v: 8, i: '🎣' }, { k: 'crops', n: '작물 수확하기', v: 6, i: '🌾' },
-  { k: 'plant', n: '텃밭에 씨앗 심기', v: 12, i: '🌱' }, { k: 'wood', n: '목재 모으기', v: 20, i: '🪵' }, { k: 'stone', n: '석재 모으기', v: 15, i: '🪨' },
-  { k: 'wish', n: '분수에 소원 빌기', v: 2, i: '⛲' }, { k: 'gacha', n: '장비 뽑기', v: 10, i: '🎰' }, { k: 'enhTry', n: '장비 칸 강화하기', v: 3, i: '🔨' },
-  { k: 'give', n: '공동 건설에 기부하기', v: 1, i: '🏗️' }, { k: 'job', n: '카페 알바 하기', v: 1, i: '☕' }, { k: 'perfect', n: '완벽하게 낚기', v: 2, i: '🌟' },
+// 2026-11-27 사용자: 오늘 의뢰 → 일일 미션 (날마다 같은 9개). 6개 하면 주간 미션 1개, 주간 미션 5개면 주간 보상. k = 세는 기록(cnt), v = 목표
+export const DAILY_MISSIONS = [
+  { k: 'kills', n: '몬스터 잡기', v: 100, i: '⚔️' }, { k: 'raid', n: '레이드 참여', v: 1, i: '🐉' }, { k: 'wish', n: '분수 소원', v: 3, i: '⛲' },
+  { k: 'cast', n: '낚시하기', v: 10, i: '🎣' }, { k: 'crops', n: '작물 수확', v: 10, i: '🌾' }, { k: 'job', n: '카페 알바', v: 5, i: '☕' },
+  { k: 'trees', n: '나무 베기', v: 10, i: '🪵' }, { k: 'rocks', n: '바위 캐기', v: 10, i: '🪨' }, { k: 'cafeClick', n: '팬카페 글 보기', v: 1, i: '📋' },
 ];
-export const DAILY_N = 4, STAMP_GOAL = 5;
-export const dailyGold = lv => 500 + lv * 100;               // 의뢰 하나 보상 (사냥 약 4분어치)
-export const weekBox = lv => ({ gold: 5000 + lv * 1500 + 3000, fish: 0, farm: 0 });   // 2026-11-20 텃밭 코인 15 → 골드 1,500   // 2026-11-20 낚시 코인 15 → 골드 1,500   // 도장 5개 상자 (사냥 약 1시간어치)
-// 2026-11-24 noEnh: 장비 칸이 모두 최대 강화인 사람은 '장비 칸 강화하기' 대신 다른 의뢰 (같은 날 같은 사람은 늘 같은 목록)
-export function dailyTasks(day, noEnh) {
-  const r = seeded('daily' + day), pool = [...DAILY_POOL], out = [];
-  while (out.length < DAILY_N) out.push(pool.splice(Math.floor(r() * pool.length), 1)[0]);
-  if (noEnh) { const i = out.findIndex(q => q.k === 'enhTry'); if (i >= 0) out[i] = pool.splice(Math.floor(r() * pool.length), 1)[0]; }
-  return out;
-}
-export const dailyNoEnh = c => c.life?.daily?.noEnh ?? enhAllMax(c);
+export const DAILY_POOL = DAILY_MISSIONS;
+export const DAILY_N = DAILY_MISSIONS.length, DAILY_NEED = 6, STAMP_GOAL = 5;   // 6개 = 주간 미션 1개, 주간 미션 5개 = 주간 보상
+// 보상 = 내 실제 사냥 N분어치 골드 · 경험치 (버프 뺀 속도 awayRate: 버프가 두 번 곱해지지 않게). 미션 1개 10분 · 주간 보상 30분
+export const MISSION_MIN = { day: 10, week: 30 };
+export const missionRew = (c, min) => { const [g, e] = awayRate(c); return { gold: Math.max(0, Math.round(g * min)), exp: Math.max(0, Math.round(e * min)) }; };   // 2026-11-27 사용자: 기간제 버프만 뺌 (칭호 · 스킨 등 늘 붙는 효과는 그대로)
+// 주간 미션 클리어 칭호 (cnt.weekBox = 주간 보상을 받은 횟수). 화면 표시용
+export const WEEK_TITLE_AT = [1, 2, 4, 8, 12, 16, 20, 24, 28, 32, 36, 40];
+export const dailyTasks = () => DAILY_MISSIONS;
+export const dailyNoEnh = () => false;
 const cntOf = (c, k) => c.life.cnt[k] || 0;
 export function dailyState(c, t) {
   const L = c.life, day = dayKey(t);
-  if (!L.daily || L.daily.day !== day) L.daily = { day, base: Object.fromEntries(DAILY_POOL.map(q => [q.k, cntOf(c, q.k)])), done: [] };
-  if (L.daily.noEnh === undefined) L.daily.noEnh = enhAllMax(c);   // 2026-11-24 그날 처음 볼 때 정해서 하루 동안 그대로
+  if (!L.daily || L.daily.day !== day || L.daily.v !== 2) {   // v2 = 일일 미션 (예전 오늘 의뢰를 받던 날이면 그날 도장은 이미 받은 것으로)
+    const was = L.daily && L.daily.day === day ? L.daily.stamped : false;
+    L.daily = { v: 2, day, base: Object.fromEntries(DAILY_MISSIONS.map(q => [q.k, cntOf(c, q.k)])), done: [], stamped: !!was };
+  }
   if (!L.stamp || L.stamp.week !== weekKey(t)) L.stamp = { week: weekKey(t), n: 0, box: false };
   return L.daily;
 }
-// 2026-11-24: 장비 칸이 모두 최대 강화면 강화 의뢰는 할 수 없으니 바로 완료
-const enhAllMax = c => Object.keys(SLOTS).every(k => (c.enh?.[k] || 0) >= ENH_MAX);
-export const dailyProg = (c, q) => (q.k === 'give' && ((c._w || c.world)?.lv || 0) >= VILLAGE.length) || (q.k === 'enhTry' && enhAllMax(c)) ? q.v : Math.max(0, cntOf(c, q.k) - (c.life.daily?.base?.[q.k] ?? cntOf(c, q.k)));
-// 다 한 의뢰는 바로 보상. 4개 다 하면 도장 1개, 그 주 도장 5개면 상자
+export const dailyProg = (c, q) => Math.max(0, cntOf(c, q.k) - (c.life.daily?.base?.[q.k] ?? cntOf(c, q.k)));
+// 다 한 미션은 바로 보상(받는 그때 사냥 10분어치, 받은 값은 daily.paid에 기록). 6개 하면 주간 미션 1개(그날 한 번), 주간 미션 5개면 주간 보상(그 주 한 번)
 export function checkDaily(c, t) {
-  const d = dailyState(c, t), tasks = dailyTasks(d.day, d.noEnh), got = [];
-  tasks.forEach((q, i) => {
+  const d = dailyState(c, t), got = [];
+  DAILY_MISSIONS.forEach((q, i) => {
     if (d.done.includes(i) || dailyProg(c, q) < q.v) return;
-    d.done.push(i); const g = dailyGold(c.lv); c.gold += g; cntAdd(c, 'daily'); got.push({ n: q.n, i: q.i, gold: g });
+    d.done.push(i); const r = missionRew(c, MISSION_MIN.day); c.gold += r.gold; addExp(c, r.exp); cntAdd(c, 'daily'); (d.paid ||= {})[i] = [r.gold, r.exp]; got.push({ n: q.n, i: q.i, gold: r.gold, exp: r.exp });
   });
-  if (got.length && d.done.length >= tasks.length && !d.stamped) {
-    d.stamped = true; const s = c.life.stamp; s.n++; c.gold += 600; got.push({ stamp: s.n });   // 2026-11-20 텃밭 코인 3 → 골드 300
-    if (s.n >= STAMP_GOAL && !s.box) { s.box = true; const b = weekBox(c.lv); c.gold += b.gold; c.life.coins.fish += b.fish; c.life.coins.farm += b.farm; cntAdd(c, 'weekBox'); got.push({ box: b }); }
+  if (d.done.length >= DAILY_NEED && !d.stamped) {
+    d.stamped = true; const s = c.life.stamp; s.n++; got.push({ stamp: s.n });
+    if (s.n >= STAMP_GOAL && !s.box) { s.box = true; const b = missionRew(c, MISSION_MIN.week); c.gold += b.gold; addExp(c, b.exp); s.paid = [b.gold, b.exp]; cntAdd(c, 'weekBox'); got.push({ box: b }); }
   }
   return got;
 }
@@ -1396,7 +1395,10 @@ export const VILLAGE = [
   { id: 'wtree', n: '세계수', i: '🌳', need: { wood: 250000, stone: 250000, gold: 2500000000 }, fx: { atkP: 2, hpP: 2 } },
   { id: 'star', n: '별빛 천문대', i: '🌟', need: { wood: 400000, stone: 400000, gold: 5000000000 }, fx: { goldP: 2, expP: 2, fishC: 5 } },
 ];
-export const giveScore = g => (g.wood || 0) + (g.stone || 0) * 1.2 + (g.gold || 0) / 500;   // 골드는 벌기 쉬워서 낮게
+// 2026-11-27 공동 건설 기여 점수 계수 (관리자가 여기만 바꾸면 됨 · 점수는 읽을 때 계산). 근거: 후반 공사 필요량이 목재 : 석재 : 골드 = 1 : 1 : 5,000
+// → 공사 하나를 같은 비중으로 채우게 골드 5,000 = 1점. 석재는 캐는 곳 · 고용 효율(시간당 8 vs 목재 11)이 낮아 1.2점. 예전(골드 500 = 1점)은 골드 많은 사람만 압도적이었음
+export const VILLAGE_SCORE = { wood: 1, stone: 1.2, gold: 1 / 5000 };
+export const giveScore = g => (g.wood || 0) * VILLAGE_SCORE.wood + (g.stone || 0) * VILLAGE_SCORE.stone + (g.gold || 0) * VILLAGE_SCORE.gold;
 // 마을 전체 효과 합계 (사건 + 방송 + 다 지은 건물)
 export function worldFx(w, t) {
   const fx = {}; const add = o => { for (const [k, v] of Object.entries(o)) fx[k] = Math.round(((fx[k] || 0) + v) * 100) / 100; };
@@ -1469,7 +1471,7 @@ export function mySkills(c, cls = c.cls) {
 // 조건: 레벨 100 + 그 계열 무기로 잡은 몬스터 20,000 (life.cnt.kw_<cls>, 사냥터 서버 계산 reward가 셈). 처음은 무료, 다른 전직 직업으로 바꾸면 레벨 × 200,000 골드
 // 2026-11-23 사용자: 먼저 다른 업데이트를 올리려고 전직은 잠시 숨김 → JOB_OPEN = false 동안 전직 스킬·전직·해금 모두 꺼짐 (전직관은 '준비 중' 창). 열 때 true로
 // 2026-11-23 스킨 프리셋 (사용자): 겉모습(얼굴·옷·헤어·헤어 색·모자·눈·의상·무기 스킨·세트 이펙트)을 5칸에 저장해 두고 한 번에 바꿈. 처음엔 모두 잠김, 차례로 골드로 열기
-export const SKIN_PRESET = { max: 3, cost: [1e6, 1e7, 5e7], keys: ['face', 'body', 'eyes', 'hat', 'hair', 'hairC', 'hatHair', 'suit', 'wsk', 'aura'] };
+export const SKIN_PRESET = { max: 3, cost: [1e6, 1e7, 5e7], keys: ['face', 'body', 'eyes', 'hat', 'hair', 'hairC', 'hatHair', 'suit', 'wsk', 'aura', 'acc'] };   // 2026-11-26 acc = 악세사리 {g 안경, b 수염, c 수염 색}
 export const SK_UP_ON = true;   // 2026-11-24 사용자: Lv.120 첫 스킬 강화는 숨김 (다음 업데이트에서 빼고 나중에 다시 맞춤). false면 전직 스킬 목록 · 해금 · 강화 모두 없음, true로 되돌리면 다시 켜짐
 export const JOB_OPEN = true;   // 2026-11-23 #42에서 진짜 서버에도 공개 (끄면 전직 스킬·전직·해금·전직의 숲 입구 모두 숨김)
 export const JOB_REQ = { lv: 100, kills: 20000, cost: 200000 };
@@ -1718,7 +1720,9 @@ export function raidPattern(start, boss) {
   // 레드 드래곤 (2026-11-23 개편: 더 공격적으로). 공격 사이 2.2~3.6초 (예전 3.2~5.2), 예고도 조금 짧게, 연속기 추가
   //   🌋 급강하(dive): 하늘로 날아올라 맵 가운데로 떨어지며 충격파 → 모두 최대 체력 50% (피할 수 없음) → 다시 날아서 제자리로. 약 22~28초에 처음, 그 뒤 38~48초마다
   const dives = []; for (let d = 22 + rnd() * 6; d < RAID.max / 1000 - 8; d += 38 + rnd() * 10) dives.push(d);
-  for (const at of dives) out.push({ at, k: 'dive', x: RAID.W / 2, y: RDIVE.y, warn: RDIVE.warn });
+  for (const at of dives) { const ds = [], n = RDIVE.dn[0] + Math.floor(rnd() * (RDIVE.dn[1] - RDIVE.dn[0] + 1));
+    for (let i = 0, g = 0; i < n && g < 80; g++) { const x = 2 + rnd() * (RAID.W - 4), y = 9 + rnd() * (RAID.H - 11); if (ds.some(([a, b]) => Math.hypot(a - x, b - y) < 5)) continue; ds.push([+x.toFixed(2), +y.toFixed(2)]); i++; }   // 서로 떨어진 작은 즉사 구역
+    out.push({ at, k: 'dive', x: RAID.W / 2, y: RDIVE.y, warn: RDIVE.warn, ds, dr: RDIVE.dr }); }
   const busy = t0 => dives.find(d => t0 + 3.4 > d - RDIVE.warn - .3 && t0 - 1.5 < d + RDIVE.back + .4);   // 급강하 앞뒤로는 다른 공격 없음 (연속기는 시작 뒤 최대 약 3.4초 · 예고는 최대 1.4초 앞)
   while (t < RAID.max / 1000) {
     const dv = busy(t); if (dv) { t = dv + RDIVE.back + 1.9 + rnd() * .6; continue; }
@@ -1757,7 +1761,7 @@ export function raidAim(p, pts, rnd = Math.random, used = []) {
 // 보스 공격 피해 (최대 체력 비율): 3번 맞으면 쓰러짐
 // 2026-11-23 레드 드래곤 급강하: 예고(warn) 동안 웅크림 → 날아오름 → 가운데로 떨어짐, 떨어진 뒤 back초 동안 그 자리 → 다시 날아서 제자리
 //   충격파 = 최대 체력 × hit (피할 수 없음 · 보호막·광폭화 상관없이 똑같이, 체력 1은 남김)
-export const RDIVE = { warn: 3.6, back: 2.8, y: 12.5, hit: .5 };
+export const RDIVE = { warn: 3.6, back: 2.8, y: 12.5, hit: .5, dn: [4, 6], dr: 2.1 };   /* 2026-11-27 사용자: 즉사 원 더 크게 (1.35 → 2.1칸) */   // 2026-11-26 사용자: 충격파 50% + 맵 여기저기 작은 즉사 구역 dn개(반지름 dr칸)
 // 2026-11-25 사용자: 강한 공격만 최대 체력 % (보호막·회피 무시). 나머지는 '참가자 평균 체력 × 비율'을 내 방어력으로 줄이고 보호막·회피로 막을 수 있음
 export const RAID_STRONG = new Set(['dive', 'doom', 'ramp', 'trk', 'charge', 'beam', 'tail', 'slam']), RAID_MAG = new Set(['breath', 'meteor', 'frost', 'nova']);
 export const raidHitDmg = (k, frac, D, av, rage) => { if (D.god) return 0; const r = rage ? RAID.rage.atk : 1; if (RAID_STRONG.has(k)) return Math.round(D.maxHp * frac * r);
@@ -1919,7 +1923,7 @@ export function houseSettle(h, now) {
   h.at = now; return { have: Math.floor(h.acc || 0), cap, rate };
 }
 
-// ───── 빙고 (2026-11-21, OX 퀴즈 대신): 관리자가 엶 → 2분 모집 → 빙고 맵에서 한 판
+// ───── 빙고 (2026-11-21, OX 퀴즈 대신): 관리자가 엶 → 2분 모집 → 빙고 레이스 맵에서 한 판
 // - 참가자마다 1~50 중 25개로 만든 5×5 숫자판 (서버가 만들어 줌)
 // - 시작 뒤 intro초가 지나면 every초마다 숫자 하나씩 (서버만 순서를 앎). 내 판에 있는 숫자는 직접 눌러 지움
 // - 지운 칸으로 가로·세로·대각선 한 줄이 되면 '빙고!' 버튼. 누른 순서대로 순위. 줄이 안 됐는데 누르면 penalty초 동안 못 누름
@@ -1930,32 +1934,36 @@ export function houseSettle(h, now) {
 export const JACK_ON = false;   // 2026-11-25 사용자: 잭팟 레이드 잠시 끔 (끄면 분수 잭팟 당첨금은 모두 당첨자에게 · 관리자 강제 열기도 막힘). 다시 켜려면 true
 export const JACK = { recruit: 60e3, fight: 30e3, outro: 6e3, share: .1, cap: 150, W: 40, H: 28, aspd: .22, range: 64, far: 150, minN: 4, spd: 165, winSpd: 180, coinN: 5, coinR: 26, land: .55, minHits: 80, hitsPer: 50, mag: 140, magSp: 520, tick: .1, send: .1 };   // 2026-11-24 사용자: 모집 2분 → 1분 · 싸움 1분 → 30초 · 한 대에 코인 더 많이 (minHits 200 → 80, hitsPer 120 → 50, coinN 3 → 5) · 자석(mag칸 px 안의 가장 가까운 사람에게 magSp px/초로 끌려감)
 export const jackPer = (pool, n) => Math.max(1, Math.floor(pool / Math.max(JACK.minHits, n * JACK.hitsPer)));
-// ───────── 🦘 점프맵 (2026-11-24 사용자: 빙고처럼 관리자가 열면 모집 → 다 같이 2D 옆모습 맵을 위로 올라가는 경주. 좌우 이동 + 점프만) ─────────
+// ───────── 🦘 점프 레이스 (2026-11-24 사용자: 빙고처럼 관리자가 열면 모집 → 다 같이 2D 옆모습 맵을 위로 올라가는 경주. 좌우 이동 + 점프만) ─────────
 // 맵은 판마다 무작위(seed, 서버가 정함) → 화면 · 서버가 jumpMap(seed)로 같은 발판 · 방해물을 만듦. 좌표는 픽셀, y는 아래로 갈수록 큼 (발 높이)
-// 목표는 맨 위 👑 왕관 발판 하나. 세이브 포인트 없음 (사용자) → 떨어지면 아래 발판으로 그대로 떨어짐
+// 목표는 맨 위 👑 왕관 발판 하나. 2026-11-26 사용자: 세이브 라인 다시 (9발판마다 넓은 발판 + 가로 선. 그 높이까지 올라가면(선을 건드리면) 저장 → 그보다 fall만큼 떨어지면 그 발판으로)
 // 방해물: 발판 위를 굴러다니는 가시 공 · 가로로 날아다니는 새 → 닿으면 밀려남 (시작 뒤 흐른 시간으로 자리가 정해져서 모두 같은 자리에 보임)
-// 보상은 칭호 · 뱃지만 (사용자): cnt.jumpPlay 참여 · jumpClear 완주 · jump1 1위
+// 보상: 칭호 · 뱃지 + 2026-11-26 이벤트 코인 (JUMP_COIN). cnt.jumpPlay 참여 · jumpClear 완주 · jump1 1위
 // 2026-11-24 사용자: 점프 덜 과하게 (vj 800 → 620, 2단 점프 .7), 발판 간격도 그에 맞춤
 export const JUMPMAP = { recruit: 120e3, time: 300, cap: 150, outro: 6, W: 640, H: 5000, g: 1900, vj: 620, v2: .7, sp: 220, fall: 360, minClear: 30, cpGap: 3, after: 30, knock: [330, 260], stun: .45 };   // after: 1등이 도착하면 그때부터 30초 뒤 끝 (사용자)
 // 2단 점프(꼭대기에서 한 번 더)까지 써서 dy만큼 높은 곳에 내릴 때 갈 수 있는 가장 먼 가로 거리 (화면 jpJump와 같은 숫자)
+export const JUMP_COIN = r => [5, 30, 25, 20, 18, 15][r] ?? 10;   // 2026-11-26 사용자: 1~5위 30 · 25 · 20 · 18 · 15, 나머지 완주 10, 못 함(0) 5
+export const JUMP_M = 40;   // 화면의 '꼭대기까지 N m': 40픽셀 = 1m
 export const jumpReach = dy => { const M = JUMPMAP; let x = 0, y = 0, vy = M.vj, d2 = false, best = 0; for (let i = 0; i < 600; i++) { const dt = .005; vy -= M.g * dt; if (!d2 && vy <= 0) { vy = M.vj * M.v2; d2 = true; } y += vy * dt; x += M.sp * dt; if (d2 && vy < 0 && y <= dy) break; if (d2 && y >= dy) best = x; } return best; };
 const JM_MEM = new Map();
 export function jumpMap(seed = 1) {
   if (JM_MEM.has(seed)) return JM_MEM.get(seed);
   const M = JUMPMAP; let s = seed >>> 0; const rnd = () => { s = (s + 0x6D2B79F5) >>> 0; let z = s; z = Math.imul(z ^ (z >>> 15), z | 1); z ^= z + Math.imul(z ^ (z >>> 7), z | 61); return ((z ^ (z >>> 14)) >>> 0) / 4294967296; };
-  const P = [{ x: 0, y: M.H - 40, w: M.W, ground: 1 }], Z = []; let y = M.H - 40, x = M.W / 2 - 60, n = 0, cp = 0; const isCpN = () => false;   /* 2026-11-24 사용자: 세이브 포인트(깃발) 없음 */
+  const P = [{ x: 0, y: M.H - 40, w: M.W, ground: 1 }], Z = []; let y = M.H - 40, x = M.W / 2 - 60, n = 0, cp = 0; const isCpN = n => n % 9 === 0;   /* 2026-11-26 사용자: 세이브 라인 다시 (9발판마다) */
+  let hardAt = 3 + Math.floor(rnd() * 5);   // 2026-11-27 사용자: 세이브 구획마다 어려운 구간 하나 (2단 점프 한계 가까이 멀고 좁은 발판, p.hard)
   while (y > 330) {
     const hard = 1 - y / M.H;   // 위로 갈수록 어려움 (0 → 1)
-    const dy = 72 + rnd() * (14 + hard * 14); y -= dy; n++;
-    const reach = jumpReach(dy), far = !isCpN(n) && hard > .15 && rnd() < .22 + hard * .2, lim = far ? reach * (.84 + hard * .08) : reach * (.42 + rnd() * .12);   // 위로 갈수록 가끔 2단 점프 한계까지 멀리
-    const isCp = isCpN(n), w = isCp ? 160 : Math.round(140 - hard * 70 - rnd() * 20);
+    const dy = 66 + rnd() * (10 + hard * 10); y -= dy; n++;   // 2026-11-26 완화 (예전 72 + 14~28)
+    const reach = jumpReach(dy), hs = n === hardAt, far = hs || (!isCpN(n) && hard > .2 && rnd() < .1 + hard * .12), lim = hs ? reach * .88 : far ? reach * (.72 + hard * .06) : reach * (.38 + rnd() * .1);   /* 2026-11-26 완화: 먼 점프 덜 · 덜 멀리 */   // 위로 갈수록 가끔 2단 점프 한계까지 멀리
+    const isCp = isCpN(n), w = isCp ? 200 : hs ? Math.round(64 + rnd() * 12) : Math.round(160 - hard * 50 - rnd() * 20);   // 2026-11-26 완화: 발판 넓게
     const pw = P[P.length - 1].ground ? 120 : P[P.length - 1].w;
     let dir = rnd() < .5 ? -1 : 1; { const room = d => d > 0 ? M.W - 16 - (x + pw) - w : x - 16 - w; if (room(dir) < (far ? lim : 40)) dir = -dir; }
     let nx = far ? (dir > 0 ? x + pw + lim : x - lim - w) : x + dir * (40 + rnd() * (lim + 10)); nx = Math.max(16, Math.min(M.W - w - 16, nx));
     const gap = nx > x ? nx - (x + pw) : x - (nx + w); if (gap > lim) nx += (nx > x ? -1 : 1) * (gap - lim);   // 너무 멀면 당김
-    const p = { x: Math.round(nx), y: Math.round(y), w, ...(isCp ? { cp: ++cp } : {}) }; P.push(p); x = nx;
-    if (!isCp && !far && hard > .12 && w >= 70 && rnd() < .18 + hard * .2) Z.push({ k: 'ball', pi: P.length - 1, ph: rnd() * 6.28, v: .7 + rnd() * .8 + hard * .6 });   // 가시 공: 발판 위를 오감
-    if (hard > .2 && n % 6 === 3 && rnd() < .8) Z.push({ k: 'bird', y: Math.round(y - 50 - rnd() * 20), ph: rnd() * 2000, v: 110 + rnd() * 70 + hard * 60, d: rnd() < .5 ? 1 : -1 });   // 새: 가로로 날아감
+    const p = { x: Math.round(nx), y: Math.round(y), w, ...(isCp ? { cp: ++cp } : {}), ...(hs ? { hard: 1 } : {}) }; P.push(p); x = nx;
+    if (isCp) hardAt = n + 3 + Math.floor(rnd() * 5);   // 다음 구획의 어려운 구간
+    if (!isCp && !far && !hs && hard > .12 && w >= 70 && rnd() < .1 + hard * .12) Z.push({ k: 'ball', pi: P.length - 1, ph: rnd() * 6.28, v: .7 + rnd() * .8 + hard * .6 });   // 가시 공: 발판 위를 오감
+    if (hard > .25 && n % 8 === 4 && rnd() < .65) Z.push({ k: 'bird', y: Math.round(y - 50 - rnd() * 20), ph: rnd() * 2000, v: 110 + rnd() * 70 + hard * 60, d: rnd() < .5 ? 1 : -1 });   // 새: 가로로 날아감
   }
   P.push({ x: Math.round(M.W / 2 - 110), y: Math.round(y - 95), w: 220, goal: 1 });
   const out = { seed, plats: P, cps: [P[0], ...P.filter(q => q.cp)], goal: P[P.length - 1], haz: Z };
@@ -1987,7 +1995,7 @@ export const bingoLines = m => BINGO_LINES.filter(L => L.every(i => (m >>> i) & 
 export const BINGO_FLOOR = { tl: [468, 243], tr: [1068, 243], bl: [452, 780], br: [1088, 780] };
 export const BINGO_WALK = { x0: .05, x1: .95, y0: .2, y1: .95 };   // 걸을 수 있는 곳 (맵 비율)
 export const BINGO_HOST = { x: .5, y: .16 };                       // 김치복(숫자를 불러 주는 사람) 자리
-// 보상 = 빙고 코인 (life.bgc, 이벤트 상점 → 빙고코인샵에서 씀). 2026-11-21 사용자 결정: 1위 = 참가자 수, 2위부터 하나씩 적게 (13명 → 13·12·11…, 4명 → 4·3·2·1)
+// 보상 = 이벤트 코인 (life.bgc, 이벤트 상점 → 이벤트 코인 상점에서 씀). 2026-11-21 사용자 결정: 1위 = 참가자 수, 2위부터 하나씩 적게 (13명 → 13·12·11…, 4명 → 4·3·2·1)
 // 빙고를 못 한 사람은 0 (BINGO_JOIN_COIN). 순위가 참가자 수보다 뒤일 일은 없지만 최소 1
 export const BINGO_JOIN_COIN = 0;
 // 2026-11-21 사용자 결정: 1위 최소 30개 · 2위 최소 20개 · 3위 최소 10개 보장 (사람이 많으면 참가자 수 기준이 더 큼)

@@ -245,7 +245,8 @@ bg.resize((1344, round(1344 * bg.height / bg.width)), Image.LANCZOS).save(os.pat
 META['ogre-bg'] = [bg.width, bg.height]
 # 2026-11-21 OX 퀴즈 맵 (1536×1024 그대로)
 Image.open(os.path.join(SRC, '배경 빙고.png')).convert('RGB').save(os.path.join(OUT, 'bingo-bg.webp'), 'WEBP', quality=86, method=6)   # 2026-11-21 빙고 맵 (OX 퀴즈 대신)
-_bc = Image.open(os.path.join(SRC, '빙고 코인.png')).convert('RGBA'); _bc = _bc.crop(_bc.getchannel('A').point(lambda v: 255 if v > 60 else 0).getbbox()); _bc.thumbnail((192, 192), Image.LANCZOS); _bc.save(os.path.join(OUT, 'bingocoin.webp'), 'WEBP', quality=90, method=6)   # 2026-11-21 빙고 코인 (사용자 그림)
+_bc = Image.open(os.path.join(SRC, '빙고 코인.png')).convert('RGBA'); _bc = _bc.crop(_bc.getchannel('A').point(lambda v: 255 if v > 60 else 0).getbbox()); _bc.thumbnail((192, 192), Image.LANCZOS); _bc.save(os.path.join(OUT, 'bingo-badge.webp'), 'WEBP', quality=90, method=6)   # 2026-11-26 빙고 뱃지는 예전 빙고 코인 그림 그대로
+_bc = Image.open(os.path.join(SRC + '2', '이벤트 코인.png')).convert('RGBA'); _bc = _bc.crop(_bc.getchannel('A').point(lambda v: 255 if v > 60 else 0).getbbox()); _bc.thumbnail((192, 192), Image.LANCZOS); _bc.save(os.path.join(OUT, 'bingocoin.webp'), 'WEBP', quality=90, method=6)   # 2026-11-26 이벤트 코인 (내 디자인2, 예전 빙고 코인 · 파일 이름은 그대로)
 TPL = os.path.join('텍스쳐 템플릿')
 # 템플릿 틀 그대로 그린 스킨 세트 → <prefix>-<부위>.webp + META[prefix] = {부위: [x, y, w, h]} (게임 단위, 발/손잡이 기준)
 def tpl_set(tag, prefix, cut=0):   # cut: 그 값보다 옅은 알파(은은한 빛)는 지우고 나머지는 불투명하게 (2026-11-21 사이버 전사)

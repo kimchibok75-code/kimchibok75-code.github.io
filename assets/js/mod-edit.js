@@ -1,5 +1,5 @@
 // 모드 추천 — 순서 편집 (김치복 관리자 계정만)
-// 로그인은 치복 타운과 같은 계정·같은 토큰(cbt-token)을 씀. 저장은 게임 서버(D1 mod_order)에, 사이트는 그걸 바로 읽음
+// 로그인은 치복 온라인과 같은 계정·같은 토큰(cbt-token)을 씀. 저장은 게임 서버(D1 mod_order)에, 사이트는 그걸 바로 읽음
 // 드래그: SortableJS (편집을 켤 때만 불러옴)
 const API = (location.hostname === 'localhost' && new URLSearchParams(location.search).get('api')) || 'https://kimchibok-game.kimchibok.workers.dev';
 const SORTABLE = 'https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.6/Sortable.min.js';
@@ -33,7 +33,7 @@ export function initModEdit(x) {
     <div class="ed-entry"><button class="ed-faint" id="edOpen">✏️ 추천 순서 편집</button></div>
     <dialog class="modal ed-login" id="edLogin"><form method="dialog" class="modal-box glass">
       <h3>관리자 로그인</h3>
-      <p class="muted">치복 타운과 같은 닉네임·비밀번호예요</p>
+      <p class="muted">치복 온라인과 같은 닉네임·비밀번호예요</p>
       <label>닉네임<input id="edNick" autocomplete="username" required></label>
       <label>비밀번호<input id="edPw" type="password" autocomplete="current-password" required></label>
       <label class="ed-keep"><input type="checkbox" id="edKeep" checked> 이 기기에서 30일 동안 로그인 유지</label>

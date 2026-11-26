@@ -1,4 +1,4 @@
-﻿# 치복 타운 테스트 서버 켜기 (이 컴퓨터 안에서만, 진짜 서버와 따로)
+﻿# 치복 온라인 테스트 서버 켜기 (이 컴퓨터 안에서만, 진짜 서버와 따로)
 # 2026-11-23 사용자: 서버 창 2개가 거슬림 → 창 없이(숨김) 켜고, 끌 때는 '테스트 서버 끄기.bat'. 서버가 찍는 글은 %TEMP%\chibok-test-*.log 에 남김
 $ErrorActionPreference = 'SilentlyContinue'
 $root = Split-Path -Parent $PSScriptRoot
@@ -6,7 +6,7 @@ $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [En
 function Test-Port($p) { $c = New-Object Net.Sockets.TcpClient; try { $c.Connect('127.0.0.1', $p); $true } catch { $false } finally { $c.Close() } }
 $logW = Join-Path $env:TEMP 'chibok-test-web.log'; $logG = Join-Path $env:TEMP 'chibok-test-game.log'
 
-Write-Host '치복 타운 테스트 서버를 켜는 중이에요...' -ForegroundColor Yellow
+Write-Host '치복 온라인 테스트 서버를 켜는 중이에요...' -ForegroundColor Yellow
 if (-not (Test-Port 5173)) {
   Start-Process powershell -WindowStyle Hidden -WorkingDirectory $root -ArgumentList '-NoProfile', '-Command', "`$host.UI.RawUI.WindowTitle = '테스트 - 화면'; node scripts/serve.mjs *> '$logW'"
 }

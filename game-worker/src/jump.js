@@ -1,4 +1,4 @@
-// 치복 타운 🦘 점프맵 방 (Cloudflare Durable Object, 하나만 씀) — 2026-11-24
+// 치복 온라인 🦘 점프 레이스 방 (Cloudflare Durable Object, 하나만 씀) — 2026-11-24
 // - 관리자가 열면 2분 모집 → 모집이 끝나면 참가자가 다 같이 들어와 위로 올라가는 경주 (총 JUMPMAP.time초, 1등 도착 뒤 JUMPMAP.after초에 끝)
 // - 맵은 판마다 무작위 seed (jumpMap(seed)를 화면 · 여기가 같이 씀). 세이브 포인트 없음, 목표는 맨 위 왕관 발판 하나
 // - 움직임은 각 화면이 계산하고, 여기서는 자리 알림 · 완주 순위만 확인함
@@ -23,31 +23,31 @@ export class Jump extends DurableObject {
     const url = new URL(req.url), p = url.pathname, t = now(), R = await this.load();
     await this.kick(R, t);
     if (p === '/force') {
-      if (R && !R.done) return J({ error: '이미 점프맵이 진행 중이에요' }, 400);
+      if (R && !R.done) return J({ error: '이미 점프 레이스가 진행 중이에요' }, 400);
       const start = t + JUMPMAP.recruit;
       this.r = { start, endAt: start + JUMPMAP.time * 1000, seed: 1 + Math.floor(Math.random() * 2e9), players: {}, wins: [], done: false, rv: 0 };
       await this.keep(); await this.ctx.storage.setAlarm(start);
       return J({ start, seed: this.r.seed });
     }
     if (p === '/now') {   // 개발자(테스트 계정 · 테스트 서버): 모집을 건너뛰고 3초 뒤 바로 시작
-      if (!R || R.done || t >= R.start) return J({ error: '모집 중인 점프맵이 없어요' }, 400);
+      if (!R || R.done || t >= R.start) return J({ error: '모집 중인 점프 레이스가 없어요' }, 400);
       R.start = t + 3000; R.endAt = R.start + JUMPMAP.time * 1000; await this.keep(); await this.ctx.storage.setAlarm(R.start);
       return J({ start: R.start, end: R.endAt, seed: R.seed });
     }
     if (p === '/state') return J({ open: R && !R.done && t < R.start ? R.start : 0, joined: R && !R.done ? Object.keys(R.players).length : 0, run: R && !R.done ? R.start : 0, end: R && !R.done ? R.endAt : 0, seed: R && !R.done ? R.seed : 0, last: R?.done ? R.start : 0 });
     if (p === '/join') {
       const b = await req.json();
-      if (!R || R.done || b.start !== R.start || t >= R.start) return J({ error: '점프맵 모집 시간이 아니에요' }, 400);
-      if (!R.players[b.uid] && Object.keys(R.players).length >= JUMPMAP.cap) return J({ error: '이번 점프맵은 자리가 꽉 찼어요' }, 400);
+      if (!R || R.done || b.start !== R.start || t >= R.start) return J({ error: '점프 레이스 모집 시간이 아니에요' }, 400);
+      if (!R.players[b.uid] && Object.keys(R.players).length >= JUMPMAP.cap) return J({ error: '이번 점프 레이스는 자리가 꽉 찼어요' }, 400);
       if (!R.players[b.uid]) { R.rv++; R.players[b.uid] = { n: b.nick, look: b.look, x: Math.round(JUMPMAP.W * (.15 + Math.random() * .7)), y: JUMPMAP.H - 40, at: 0, top: JUMPMAP.H - 40, rank: 0 }; }
       await this.keep();
       return J({ start: R.start, seed: R.seed, n: Object.keys(R.players).length });
     }
     if (p === '/result') {
       const st = Number(url.searchParams.get('start')), uid = Number(url.searchParams.get('uid'));
-      if (!R || R.start !== st) return J({ error: '점프맵 기록이 없어요' }, 404);
-      if (!R.done) return J({ error: '점프맵이 아직 끝나지 않았어요' }, 400);
-      const me = R.players[uid]; if (!me) return J({ error: '이 점프맵에 참여하지 않았어요' }, 404);
+      if (!R || R.start !== st) return J({ error: '점프 레이스 기록이 없어요' }, 404);
+      if (!R.done) return J({ error: '점프 레이스가 아직 끝나지 않았어요' }, 400);
+      const me = R.players[uid]; if (!me) return J({ error: '이 점프 레이스에 참여하지 않았어요' }, 404);
       const G = jumpMap(R.seed).goal, h = Math.round(Math.max(0, Math.min(1, (JUMPMAP.H - 40 - me.top) / (JUMPMAP.H - 40 - G.y))) * 100);
       return J({ rank: me.rank, high: me.rank ? 100 : h, n: Object.keys(R.players).length, wins: R.wins.length, time: me.rank ? R.wins.find(w => w.id === uid)?.at : 0 });
     }
@@ -84,7 +84,8 @@ export class Jump extends DurableObject {
     if (m.t === 'p' && Number.isFinite(m.x) && Number.isFinite(m.y)) {
       if (P.at && t - P.at < 150) return;
       const ny = Math.max(0, Math.min(JUMPMAP.H, Math.round(m.y))), dt = P.at ? (t - P.at) / 1000 : 1;
-      if (P.y - ny > 260 + dt * 500) return;   // 한꺼번에 너무 높이 오름 (점프로는 못 감) → 무시
+      const cpOk = jumpMap(R.seed).cps.some(q => Math.abs(q.y - ny) <= 2 && P.top <= q.y + 6);   // 2026-11-26 세이브 라인: 이미 올라가 본 세이브 발판으로 돌아가는 건 됨
+      if (!cpOk && P.y - ny > 260 + dt * 500) return;   // 한꺼번에 너무 높이 오름 (점프로는 못 감) → 무시
       P.x = Math.max(0, Math.min(JUMPMAP.W, Math.round(m.x))); P.y = ny; P.at = t; P.top = Math.min(P.top ?? ny, ny);
       if (t - (R.bAt || 0) > 400) this.tell(R, t);
       return;

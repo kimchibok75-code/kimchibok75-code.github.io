@@ -1,4 +1,4 @@
-// 치복 타운 PC 실행기 (2026-11-18)
+// 치복 온라인 PC 실행기 (2026-11-18)
 // 크롬(없으면 엣지)을 "앱 창 모드"로 열어 게임만 창으로 띄움. 주소창·탭 없음
 // 따로 쓰는 프로필 폴더(%LOCALAPPDATA%\ChibokTown)라서 브라우저와 섞이지 않고, 로그인은 이 창에서 한 번 하면 유지됨
 // 만들기: windows-app\build.bat
@@ -25,7 +25,7 @@ static class Launcher {
     string exe = null;
     foreach (string c in cands) if (File.Exists(c)) { exe = c; break; }
     if (exe == null) {
-      MessageBox.Show("엣지나 크롬 브라우저를 찾지 못했어요.\n브라우저를 설치한 뒤 다시 실행해 주세요.", "치복 타운", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+      MessageBox.Show("엣지나 크롬 브라우저를 찾지 못했어요.\n브라우저를 설치한 뒤 다시 실행해 주세요.", "치복 온라인", MessageBoxButtons.OK, MessageBoxIcon.Warning);
       return;
     }
     string profile = Path.Combine(local, exe.Contains("chrome") ? "ChibokTownChrome" : "ChibokTown");
@@ -37,6 +37,6 @@ static class Launcher {
     string args = "--app=\"" + URL + "\" --user-data-dir=\"" + profile + "\" --window-size=" + w + "," + h + " --window-position=" + x + "," + y
       + " --no-first-run --no-default-browser-check --disable-features=msEdgeSidebarV2,msHubApps,msWelcomePage";
     try { Process.Start(new ProcessStartInfo(exe, args) { UseShellExecute = false }); }
-    catch (Exception e) { MessageBox.Show("실행하지 못했어요: " + e.Message, "치복 타운", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+    catch (Exception e) { MessageBox.Show("실행하지 못했어요: " + e.Message, "치복 온라인", MessageBoxButtons.OK, MessageBoxIcon.Error); }
   }
 }

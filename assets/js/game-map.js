@@ -1,4 +1,4 @@
-// 치복 타운 마을 지도 — 화면(game.html)과 서버(game-worker)가 같이 씀
+// 치복 온라인 마을 지도 — 화면(game.html)과 서버(game-worker)가 같이 씀
 // 삼각함수(sin·cos) 없이 정수 계산 + 곱셈·제곱근만으로 만들어서, 어느 브라우저·서버에서나 똑같은 지도가 나와요.
 // 지도를 바꾸면 화면과 서버가 함께 바뀌어요 (집 자리 검사도 이 지도로 함).
 const T = 32, MW = 80, MH = 72;   // game-rules.js 의 T · MW · MH 와 꼭 같게 (화면이 규칙 파일을 두 번 불러오지 않게 여기 따로 적음)
@@ -405,7 +405,7 @@ for (const b of [{ id: 'hrest', name: '사냥꾼 쉼터', icon: '🔥', x: 71, y
   for (let y = b.y; y < b.y + b.h; y++) for (let x = b.x; x < b.x + b.w; x++) block(x, y);
   set(b.door.x, b.door.y, PATH);
 }
-// 19) 2026-11-21: 스킨샵 오른쪽 이벤트 상점 (빙고코인샵). 맨 마지막에 놓아서 나무·돌 번호 그대로
+// 19) 2026-11-21: 스킨샵 오른쪽 이벤트 상점 (이벤트 코인 상점). 맨 마지막에 놓아서 나무·돌 번호 그대로
 {
   const b = { id: 'event', name: '이벤트 상점', icon: '🎁', x: 55, y: 24, w: 4, h: 3 };
   for (let k = DECO.length - 1; k >= 0; k--) { const d = DECO[k]; if (d.x >= b.x - 1 && d.x <= b.x + b.w && d.y >= b.y - 1 && d.y <= b.y + b.h) { if (tileAt(d.x, d.y) !== WATER) solid[d.y * MW + d.x] = 0; DECO.splice(k, 1); } }

@@ -1,10 +1,10 @@
-// 치복 타운 서버 (Cloudflare Worker + D1) — 1단계: 계정 · 로그인 · 저장 / 2단계: 사냥 · 상점 · 강화
+// 치복 온라인 서버 (Cloudflare Worker + D1) — 1단계: 계정 · 로그인 · 저장 / 2단계: 사냥 · 상점 · 강화
 // 계산과 검사는 전부 서버가 함. 화면이 보낸 숫자는 믿지 않음.
 import { ACCS, accCost, cafeMul, INCENSE, SAVER, saverLife, jobGuests, CAFE, cafeLv, cafeGain, GUIDE_Q, GUIDE_MARKS, guideQ, guideProg, guideInit, guideNext, npcExp as guideExp, TAG_COLORS, auraOk, RODS, BAITS, KINGS, kingNext, kingNeed, kingGoal, kingReady, hasBadge, fkItem, OWNER_NICK, jobTips, nickChecks, pwChecks, allOk, newCharacter, derive, makeItem, FACES, BODIES, HAIRS, hairId, HAIR_COLORS, EYES, MW, MH, T, STATS, SLOTS, CLASSES, HATS, EYE_SKINS, SUITS, WSKINS, wskKey, POTS, FIELDS, ENH_COST, ENH_MAX, HUNT, spentPoints, itemName, enhRate, JOB, FISHING, rollFish, fishHit, isBigFish,
   GACHA, GACHA_TEN, gachaInfo, rollGacha, itemPower, dismantle, GRADES, PRESETS, defaultPresets, totalPoints,
   fixLife, cntAdd, checkTitles, titleOf, FISH_SHOP, FISH_BY, FISH_BAG, FISH_STORE, CROP_STORE, FISH_COIN_GOLD, FISH_PRICE_MAX, FG_KEYS, CROP_BY, HOES, FERTS, FARM, farmPlots, rollCrop, isBigCrop, FARM_COIN_GOLD, GATHER, WORK, workSettle, HOUSE, WISH, rollWish, setWishTop, wishGold, wishExp, START, LV_CAP, TITLES, rollOpts, STAGES, maxSt,
   SKILLS, SK_RARE, SK_NEED, SK_MAX, skLv, SKILL_GACHA, skGachaInfo, rollSkill, skAllMax,
-  offlineLife, offlineHuntAway, offlineAway, PRESET_CD, presetSkipCost, dayKey, dailyState, checkDaily, eventNow, wishCd, worldFx, VILLAGE, giveScore, liveGift, fxText, addExp, RAID, RAID_BOSS, raidReward, raidCrowd, raidDps, raidSet, autoSettle, lifeExp, RSK, rskCount, rskLv, HOUSE_TIERS, houseSettle, EVENT_SHOP, PULL_NS, gachaCostN, skCostN, NPC_MAX, npcBlk, npcList, npcState, npcProg, npcActive, npcGold, npcExp, fishWait, fishCasts, huntGoldN, npcRew, huntExpN, raidExpOf, workRate } from '../../assets/js/game-rules.js';
+  offlineLife, offlineHuntAway, offlineAway, PRESET_CD, presetSkipCost, dayKey, dailyState, checkDaily, eventNow, wishCd, worldFx, VILLAGE, giveScore, VILLAGE_SCORE, liveGift, fxText, addExp, RAID, RAID_BOSS, raidReward, raidCrowd, raidDps, raidSet, autoSettle, lifeExp, RSK, rskCount, rskLv, HOUSE_TIERS, houseSettle, EVENT_SHOP, PULL_NS, gachaCostN, skCostN, NPC_MAX, npcBlk, npcList, npcState, npcProg, npcActive, npcGold, npcExp, fishWait, fishCasts, huntGoldN, npcRew, huntExpN, raidExpOf, workRate } from '../../assets/js/game-rules.js';
 import { isSolid, NODES, BACK, tileAt, WATER, waterIn, seaAt, shadowAt, FSHADOW } from '../../assets/js/game-map.js';
 import { canHouseD } from '../../assets/js/game-dong.js';
 import { scanBad } from './filter.js';
@@ -22,7 +22,7 @@ import { Heist } from './heist.js';   // 2026-11-26 💰 분수 도둑 사건
 export { Heist };
 import { CLAUDE_OPEN, claudeOn, claudeSet } from './claude-npc.js';   // 2026-11-25
 import { raidDerive, raidExpPure, raidGold, raidRankMul, RAID as RAID_R, setJobSale, jobSaleOn, WOLF_PET, SKIN_PRESET, JOB_OPEN, JOBS, JOB_REQ, JOB_SK, jobCost, jobPickCost, jobHad, jobOf, jobKills, jobSkHas, jobSkReq, jobFix, kwNeedAsk, kwSplit, CLASSES as KW_CLS, gdgDerive } from '../../assets/js/game-rules.js';   // 2026-11-23 전직 · 황금 던전 버프 빼기
-import { NPC_DELIV, HEIST, GRADE_UP, gradeNext, OPT_N, rollOneOpt, SHARD_BACK, shardBackOf, shardOf, SHARD_SHOP, ITEM_NM_MAX, enhSum, RSCROLL, INV_MAX, rerollOpts, JACK, JACK_ON, GDG_LOCK, bingoCoins, HALL_FUND, wishCost, WISH_PICK, WISH_BLESS, WISH_BUFF_MIN, wishBuff, HUNT_TIX, GOLD_DG, gdgCap, gdgSweep, gdgTix } from '../../assets/js/game-rules.js';
+import { JUMP_COIN, NPC_DELIV, HEIST, GRADE_UP, gradeNext, OPT_N, rollOneOpt, SHARD_BACK, shardBackOf, shardOf, SHARD_SHOP, ITEM_NM_MAX, enhSum, RSCROLL, INV_MAX, rerollOpts, JACK, JACK_ON, GDG_LOCK, bingoCoins, HALL_FUND, wishCost, WISH_PICK, WISH_BLESS, WISH_N, WISH_BUFF_MIN, wishBuff, HUNT_TIX, GOLD_DG, gdgCap, gdgSweep, gdgTix } from '../../assets/js/game-rules.js';
 import { maintGet, maintSet, MAINT_MSG } from './maint.js';
 import { track, bumpReject, scan, snapAll, restore, groups, hash as gHash, devOf } from './guard.js';
 export { Raid };
@@ -30,8 +30,8 @@ export { Quiz, Jump };
 const raidDO = env => env.RAID.get(env.RAID.idFromName('main'));
 const jackDO = env => env.JACK.get(env.JACK.idFromName('main'));
 const heistDO = env => env.HEIST.get(env.HEIST.idFromName('main'));   // 2026-11-26 분수 도둑 사건 (하나)   // 2026-11-23 💰 잭팟 레이드 방도 하나
-const jumpDO = env => env.JUMP.get(env.JUMP.idFromName('main'));   // 2026-11-24 점프맵 방 하나
-const quizDO = env => env.QUIZ.get(env.QUIZ.idFromName('main'));   // 2026-11-21 빙고 방도 하나 (클래스 이름은 Quiz)   // 레이드 방은 하나
+const jumpDO = env => env.JUMP.get(env.JUMP.idFromName('main'));   // 2026-11-24 점프 레이스 방 하나
+const quizDO = env => env.QUIZ.get(env.QUIZ.idFromName('main'));   // 2026-11-21 빙고 레이스 방도 하나 (클래스 이름은 Quiz)   // 레이드 방은 하나
 
 const ORIGINS = ['https://kimchibok75-code.github.io', 'https://kimchibok.com', 'https://www.kimchibok.com', 'http://localhost:5173', 'http://127.0.0.1:5173'];
 const TERMS_VER = '2026-11-18';   // 가입 안내(개인 팬 게임·수익 없음·언제든 바뀜·운영 미흡) 판. 화면 game.html의 TERMS_VER와 같게
@@ -87,12 +87,12 @@ export default {
       if (!ORIGINS.includes(origin)) return new Response('forbidden', { status: 403 });
       return jackDO(env).fetch(new Request('https://jack/ws', req));
     }
-    if (new URL(req.url).pathname === '/jump-ws') {   // 2026-11-24 점프맵
+    if (new URL(req.url).pathname === '/jump-ws') {   // 2026-11-24 점프 레이스
       if (req.headers.get('Upgrade') !== 'websocket') return new Response('websocket only', { status: 426 });
       if (!ORIGINS.includes(origin)) return new Response('forbidden', { status: 403 });
       return jumpDO(env).fetch(new Request('https://jump/ws', req));
     }
-    if (new URL(req.url).pathname === '/bingo-ws') {   // 2026-11-21 빙고 (로그인·참가자 확인은 빙고 방이 첫 메시지로 함)
+    if (new URL(req.url).pathname === '/bingo-ws') {   // 2026-11-21 빙고 (로그인·참가자 확인은 빙고 레이스 방이 첫 메시지로 함)
       if (req.headers.get('Upgrade') !== 'websocket') return new Response('websocket only', { status: 426 });
       if (!ORIGINS.includes(origin)) return new Response('forbidden', { status: 403 });
       return quizDO(env).fetch(new Request('https://quiz/ws', req));
@@ -123,7 +123,7 @@ async function cafeNew(force) {   // 2026-11-26 사용자: 자동 갱신 30분 �
 }
 async function route(req, env, url) {
   const p = url.pathname, m = req.method;
-  if (p === '/' || p === '/api/health') { const M = await maintGet(env); return json({ ok: true, name: '치복 타운 서버', stage: 4, maint: M.on ? (M.msg || MAINT_MSG) : '', full: Date.now() - D1_FULL < 10 * 60e3 ? 1 : 0 }); }   // full = 최근 10분 안에 D1 한도 초과를 봄
+  if (p === '/' || p === '/api/health') { const M = await maintGet(env); return json({ ok: true, name: '치복 온라인 서버', stage: 4, maint: M.on ? (M.msg || MAINT_MSG) : '', full: Date.now() - D1_FULL < 10 * 60e3 ? 1 : 0 }); }   // full = 최근 10분 안에 D1 한도 초과를 봄
   if (m === 'GET' && p === '/api/cafe') return json(await cafeNew(url.searchParams.get('force') === '1'));   // 2026-11-26 force=1: 게시판 갱신 버튼 (서버도 1분에 한 번까지)   // 2026-11-26 팬카페 게시판: 네이버 카페 최신 글 (5분 기억, 누구나)
   if (m === 'GET' && p === '/api/mods-order') return json(await modOrderGet(env));   // 누구나 읽기 (홈페이지 모드 추천 순서)
   if (m === 'POST' && p === '/api/signup') return signup(req, env);
@@ -143,14 +143,15 @@ async function route(req, env, url) {
   if (m === 'POST' && p === '/api/errlog') return errLog(req, env, s.user);   // 2026-11-21 화면 오류 모으기
   if (m === 'GET' && p === '/api/houses') return json({ houses: (await env.DB.prepare('SELECT h.user_id AS id, u.nick, h.x, h.y, h.roof, h.lv FROM houses h JOIN users u ON u.id = h.user_id WHERE u.banned = 0').all()).results });
   if (m === 'GET' && p === '/api/news') return json(await news(env));
+  if (m === 'GET' && p === '/api/village/rank') return json(await villageRank(env, s.user, url.searchParams.get('k') === 'all' ? 'all' : 'cur'));
   if (m === 'GET' && p === '/api/fountain') return json(await fountain(env));
   if (m === 'GET' && p === '/api/claude') return json({ on: await claudeOn(env) });   // 2026-11-25 🌱 클로드 NPC 켜짐 여부
   if (m === 'GET' && p === '/api/legend') return json(await legends(env));   // 2026-11-21 광장 전광판: 최근 전설 물고기·작물 1명씩   // 2026-11-21 분수 잭팟 금액 · 역대 당첨자
   if (p.startsWith('/api/heist')) return heistApi(p, m, req, env, s.user);   // 2026-11-26 분수 도둑 사건
   if (m === 'GET' && p === '/api/jack') { const j = await (await jackDO(env).fetch('https://jack/state')).json(); return json({ ...j, now: now() }); }   // 2026-11-23 잭팟 레이드 모집·진행 상태
   if (m === 'GET' && p === '/api/jack/result') return json(await (await jackDO(env).fetch(`https://jack/result?start=${Number(url.searchParams.get('start'))}&uid=${s.user.id}`)).json());
-  if (m === 'GET' && p === '/api/jump') { const j = await (await jumpDO(env).fetch('https://jump/state')).json(); return json({ ...j, now: now() }); }   // 2026-11-24 점프맵 모집·진행 상태
-  if (m === 'GET' && p === '/api/bingo') { const j = await (await quizDO(env).fetch('https://quiz/state')).json(); return json({ ...j, now: now() }); }   // 2026-11-21 빙고 모집·진행 상태
+  if (m === 'GET' && p === '/api/jump') { const j = await (await jumpDO(env).fetch('https://jump/state')).json(); return json({ ...j, now: now() }); }   // 2026-11-24 점프 레이스 모집·진행 상태
+  if (m === 'GET' && p === '/api/bingo') { const j = await (await quizDO(env).fetch('https://quiz/state')).json(); return json({ ...j, now: now() }); }   // 2026-11-21 빙고 레이스 모집·진행 상태
   if (m === 'GET' && p === '/api/raid') { const j = await (await raidDO(env).fetch('https://raid/state')).json(); return json({ ...j, now: now() }); }
   if (m === 'GET' && p === '/api/whoami') return json({ nick: s.user.nick, admin: !!s.user.is_admin });   // 홈페이지(모드 추천 편집 버튼)용. 게임 정산은 안 함
   if (m === 'POST' && p === '/api/admin/mods-order') return modsOrder(req, env, s.user);
@@ -283,6 +284,7 @@ async function resetAccount(req, env, user) {
     env.DB.prepare('DELETE FROM fishing WHERE user_id = ?').bind(user.id),
     env.DB.prepare('DELETE FROM farming WHERE user_id = ?').bind(user.id),
     env.DB.prepare('DELETE FROM village_give WHERE user_id = ?').bind(user.id),
+    env.DB.prepare('DELETE FROM village_give2 WHERE user_id = ?').bind(user.id),
     env.DB.prepare('INSERT INTO activity (user_id, kind, detail, at) VALUES (?, ?, ?, ?)').bind(user.id, 'reset', '계정 초기화', t),
   ]);
   RANK_MEM_CLEAR();   // 2026-11-20 초기화하면 랭킹 기록도 바로 사라지게 (레벨·번 돈·강화는 캐릭터와 같이, 낚시·농사·기여도는 위에서 지움)
@@ -365,6 +367,22 @@ async function world(env, fresh) {
   WORLD = { at: Date.now(), v: { lv: v?.lv || 0, wood: v?.wood || 0, stone: v?.stone || 0, gold: v?.gold || 0, fund: Math.floor(v?.fund || 0), live: live || (v?.live_until || 0) > Date.now(), liveUntil: v?.live_until || 0 } };
   return WORLD.v;
 }
+// 2026-11-27 공동 건설 기여도 순위: cur = 지금 공사 · all = 역대 누적. 순위표(100명)는 30초 기억, 내 줄은 그때그때 (공사 창을 열 때 · 기부한 뒤에만 부름)
+const VRANK = new Map();
+const VSC = `(SUM(g.wood) * ${VILLAGE_SCORE.wood} + SUM(g.stone) * ${VILLAGE_SCORE.stone} + SUM(g.gold) * ${VILLAGE_SCORE.gold})`;
+async function villageRank(env, user, k) {
+  const W = await world(env), where = k === 'cur' ? 'WHERE g.lv = ' + (W.lv | 0) : '', key = k + ':' + W.lv;
+  let L = VRANK.get(key); if (!L || Date.now() - L.at > 30e3) {
+    const r = await env.DB.prepare(`SELECT g.user_id id, u.nick, ${VSC} sc FROM village_give2 g JOIN users u ON u.id = g.user_id ${where} GROUP BY g.user_id HAVING sc > 0 ORDER BY sc DESC, g.user_id LIMIT 100`).all();
+    L = { at: Date.now(), list: r.results.map((x, i) => ({ r: i + 1, id: x.id, nick: x.nick, sc: Math.round(x.sc) })) }; VRANK.set(key, L); }
+  let me = null; if (user) {
+    const [mine, cur] = await env.DB.batch([env.DB.prepare(`SELECT SUM(wood) wood, SUM(stone) stone, SUM(gold) gold, ${VSC.replace(/g\./g, '')} sc FROM village_give2 WHERE user_id = ?`).bind(user.id), env.DB.prepare('SELECT wood, stone, gold FROM village_give2 WHERE user_id = ? AND lv = ?').bind(user.id, W.lv)]);
+    const a = mine.results[0] || {}, c = cur.results[0] || {}, my = k === 'cur' ? giveScore(c) : (a.sc || 0);
+    let rank = L.list.find(x => x.id === user.id)?.r || 0; if (!rank && my > 0) { const q = await env.DB.prepare(`SELECT COUNT(*) n FROM (SELECT ${VSC} sc FROM village_give2 g ${where} GROUP BY g.user_id HAVING sc > ?)`).bind(my).first(); rank = (q?.n || 0) + 1; }
+    me = { rank, sc: Math.round(my), cur: { wood: c.wood || 0, stone: c.stone || 0, gold: c.gold || 0, sc: Math.round(giveScore(c)) }, all: { wood: a.wood || 0, stone: a.stone || 0, gold: a.gold || 0, sc: Math.round(a.sc || 0) } }; }
+  return { k, lv: W.lv, list: L.list, me, since: VRANK_SINCE, w: VILLAGE_SCORE };
+}
+const VRANK_SINCE = '2026-11-16';   // 기부 기록(activity)이 처음부터 남아 있어서 첫 공사부터 다 들어 있음
 async function news(env) {
   if (NEWS.v && Date.now() - NEWS.at < 20e3) return NEWS.v;
   const [W, top, chron] = await Promise.all([world(env),
@@ -391,7 +409,7 @@ let FOUNT = { at: 0, v: null };
 let D1_FULL = 0;   // 이 서버가 마지막으로 D1 무료 한도 초과를 본 때
 async function fountain(env) {
   if (FOUNT.v && Date.now() - FOUNT.at < 15e3) return FOUNT.v;
-  const [f, w] = await Promise.all([env.DB.prepare('SELECT pool, since FROM fountain WHERE id = 1').first(), env.DB.prepare('SELECT nick, gold, at, wait, n FROM fountain_win ORDER BY id DESC LIMIT 5').all()]);
+  const [f, w] = await Promise.all([env.DB.prepare('SELECT pool, since FROM fountain WHERE id = 1').first(), env.DB.prepare('SELECT nick, gold, at, wait, n, res, det FROM fountain_win ORDER BY id DESC LIMIT 5').all()]);
   const pool = f?.pool || 0; FOUNT = { at: Date.now(), v: { pool, prize: Math.round(pool * WISH.jpMul), since: f?.since || 0, wins: w.results, jail: await heistJailEnd(env) } };   // jail: 감옥이 끝나는 시각 (그때까지 잭팟 안 터짐)   // since = 지금 돈이 모이기 시작한 때
   return FOUNT.v;
 }
@@ -406,17 +424,18 @@ async function jackOpen(env, user, c, pool, admin, look0) {
   await toRooms(env, { act: 'jack', start: j.start, n: user.nick, pool });
   return { start: j.start, pool };
 }
-async function jackpot(env, user, info) {
+async function jackpot(env, user, info) {   // info.defer: 도둑 사건 → 명단(fountain_win)은 사건이 끝날 때 heist.js가 결과와 같이 적음
   const t = now(), r = await env.DB.prepare('UPDATE fountain SET last = pool, pool = 0, prev = since, since = ?, cnt = 0 WHERE id = 1 RETURNING last, prev, cnt').bind(t).first();   // RETURNING의 cnt는 바꾸기 전 값   // SET 오른쪽은 바꾸기 전 값 → prev = 지난 잭팟 시각
   const g = Math.max(Math.round(WISH.cost * WISH.jpMul), Math.round((r?.last || 0) * WISH.jpMul)), wait = r?.prev ? t - r.prev : 0, n = (r?.cnt || 0) + 1;   // n = 몇 번째 소원에서 (당첨된 소원 포함, 2026-11-21 cnt 열로 셈)
-  await env.DB.batch([env.DB.prepare('INSERT INTO fountain_win (user_id, nick, gold, at, wait, n) VALUES (?, ?, ?, ?, ?, ?)').bind(user.id, user.nick, g, t, wait, n),
+  if (info?.defer) info.win = { at: t, wait, n };
+  else await env.DB.batch([env.DB.prepare('INSERT INTO fountain_win (user_id, nick, gold, at, wait, n) VALUES (?, ?, ?, ?, ?, ?)').bind(user.id, user.nick, g, t, wait, n),
     env.DB.prepare('DELETE FROM fountain_win WHERE id NOT IN (SELECT id FROM fountain_win ORDER BY id DESC LIMIT 5)')]);
   FOUNT.at = 0; if (info) info.last = r?.last || 0; return g;
 }
 // ───── 💰 분수 도둑 사건 (2026-11-26) ─────
 async function heistJailEnd(env) { try { const j = await (await heistDO(env).fetch('https://heist/state?uid=0')).json(); return j.jailOn ? j.jailEnd || 0 : 0; } catch { return 0; } }   // 2026-11-26 감옥이 열려 있으면 끝나는 시각
 async function heistBusy(env) { try { const j = await (await heistDO(env).fetch('https://heist/state?uid=0')).json(); return !!j.active || !!j.jailOn; } catch { return false; } }   // 2026-11-26 감옥 중에도 (사용자: 감옥 5분 동안 잭팟 안 터짐)
-async function heistOpen(env, user, c, amount, pool0) { const j = await (await heistDO(env).fetch('https://heist/open', { method: 'POST', body: JSON.stringify({ uid: user.id, nick: user.nick, look: lookOf(c), amount, pool0 }) })).json().catch(() => ({})); return j.id ? { id: j.id, amount: j.amount, end: j.end } : null; }
+async function heistOpen(env, user, c, amount, pool0, win) { const j = await (await heistDO(env).fetch('https://heist/open', { method: 'POST', body: JSON.stringify({ uid: user.id, nick: user.nick, look: lookOf(c), amount, pool0, win }) })).json().catch(() => ({})); return j.id ? { id: j.id, amount: j.amount, end: j.end } : null; }
 // 감옥에 있는 동안 막는 것: 골드·경험치를 버는 능동 활동 (채팅 · 가방 · 꾸미기는 됨). 시간은 서버가 적어 둔 life.jail.until
 const JAIL_NO = /^\/api\/(hunt\/start|fish\/(hand|reel)|gather|farm\/(plant|harvest)|job\/start|work\/|raid\/join|gdg\/|jack\/join|bingo\/join|jump\/join|wish|npc\/done|gacha\/pull|skill\/pull|enhance|gear\/)/;
 function jailCheck(c, p, at) { const j = c.life?.jail; if (j && j.until > at && JAIL_NO.test(p)) fail(400, `⛓️ 감옥에 있어요 (남은 형량 ${Math.ceil((j.until - at) / 1000)}초)`); }
@@ -870,7 +889,7 @@ const GAME = {
   '/api/skinpreset/save'(c, b) {
     const P = skinPre(c), i = Number(b.i); if (!Number.isInteger(i) || i < 0 || i >= P.n) fail(400, '열린 프리셋 칸이 아니에요');
     const l = b.l && typeof b.l === 'object' ? b.l : fail(400, '저장할 모습이 없어요'), o = {}, str = v => (typeof v === 'string' ? v.slice(0, 40) : '');
-    for (const k of SKIN_PRESET.keys) if (k === 'hatHair') o[k] = l[k] !== false; else if (k === 'wsk') { o.wsk = {}; for (const t of ['sword', 'bow', 'staff']) o.wsk[t] = str(l.wsk?.[t]); } else o[k] = str(l[k]);
+    for (const k of SKIN_PRESET.keys) if (k === 'hatHair') o[k] = l[k] !== false; else if (k === 'acc') o.acc = { g: str(l.acc?.g), b: str(l.acc?.b), c: Number.isInteger(l.acc?.c) ? l.acc.c : '' }; else if (k === 'wsk') { o.wsk = {}; for (const t of ['sword', 'bow', 'staff']) o.wsk[t] = str(l.wsk?.[t]); } else o[k] = str(l[k]);
     P.s[i] = { n: P.s[i]?.n || `스킨 ${i + 1}`, l: o };
   },
   '/api/skinpreset/name'(c, b) {
@@ -918,7 +937,7 @@ const GAME = {
     const jobQuit = c.jobAt ? GAME['/api/job/quit'](c, {}, at) : null;   // 2026-11-21 레이드에 가면 카페 알바는 그만둠 (그때까지 온 손님 팁만)
     return { raid: { start: j.start, n: j.n, dps, boss: j.boss }, jobQuit };
   },
-  // 2026-11-21 빙고 참가 (2분 모집 중에만). 겉모습은 빙고 맵에서 다른 사람에게 보이게
+  // 2026-11-21 빙고 참가 (2분 모집 중에만). 겉모습은 빙고 레이스 맵에서 다른 사람에게 보이게
   // 2026-11-23 💰 잭팟 레이드 참가 (누구나, 끝나기 3초 전까지). 당첨자는 저절로 들어가 있음
   async '/api/jack/join'(c, b, at, out, env, user) {
     if (!c.equip?.[c.cls || 'sword']) fail(400, '무기를 끼지 않아 공격할 수 없어요. 캐릭터창 → 장비에서 무기를 끼워 주세요');   /* 2026-11-25 무기 없으면 못 들어감 */ 
@@ -929,21 +948,22 @@ const GAME = {
     const jobQuit = c.jobAt ? GAME['/api/job/quit'](c, {}, at) : null;
     return { jack: { start: j.start, end: j.end, n: j.n, win: j.win || 0 }, jobQuit };
   },
-  async '/api/jump/join'(c, b, at, out, env, user) {   // 2026-11-24 점프맵 참여 (빙고와 같음)
+  async '/api/jump/join'(c, b, at, out, env, user) {   // 2026-11-24 점프 레이스 참여 (빙고와 같음)
     townOnly(c);
     const res = await jumpDO(env).fetch('https://jump/join', { method: 'POST', body: JSON.stringify({ start: Number(b.start), uid: user.id, nick: user.nick, look: lookOf(c) }) });
     const j = await res.json(); if (!res.ok) fail(400, j.error || '참여하지 못했어요');
     const jobQuit = c.jobAt ? GAME['/api/job/quit'](c, {}, at) : null;
     return { jump: { start: j.start, seed: j.seed, n: j.n }, jobQuit };
   },
-  // 점프맵 끝: 칭호 · 뱃지용 기록만 (사용자: 보상은 칭호 · 뱃지만). cnt.jumpPlay 참여 · jumpClear 완주 · jump1 1위 · jumpBest 가장 빠른 완주(ms)
+  // 점프 레이스 끝: 칭호 · 뱃지용 기록만 (사용자: 보상은 칭호 · 뱃지만). cnt.jumpPlay 참여 · jumpClear 완주 · jump1 1위 · jumpBest 가장 빠른 완주(ms)
   async '/api/jump/claim'(c, b, at, out, env, user) {
     const start = Number(b.start); if (c.life.jpGot === start) fail(400, '이미 기록했어요');
     const res = await jumpDO(env).fetch(`https://jump/result?start=${start}&uid=${user.id}`), j = await res.json(); if (!res.ok) fail(400, j.error || '기록이 없어요');
     c.life.jpGot = start; cntAdd(c, 'jumpPlay');
     const rank = Math.max(0, j.rank | 0), cn = c.life.cnt;
     if (rank) { cntAdd(c, 'jumpClear'); if (rank === 1) cntAdd(c, 'jump1'); if (j.time) cn.jumpBest = cn.jumpBest ? Math.min(cn.jumpBest, j.time) : j.time; }
-    return { jump: { rank, high: j.high || 0, n: j.n, wins: j.wins, time: j.time || 0, clears: cn.jumpClear || 0, plays: cn.jumpPlay || 0 }, log: ['jump', rank ? `${rank}위` : `높이 ${j.high}%`], chron: rank === 1 ? ['jump', `점프맵 1위! (${j.n}명 중)`] : null };
+    const coin = JUMP_COIN(rank); c.life.bgc = Math.max(0, (c.life.bgc | 0) + coin);   // 2026-11-26 사용자: 점프 레이스 이벤트 코인
+    return { jump: { rank, coin, high: j.high || 0, n: j.n, wins: j.wins, time: j.time || 0, clears: cn.jumpClear || 0, plays: cn.jumpPlay || 0 }, log: ['jump', rank ? `${rank}위` : `높이 ${j.high}%`], chron: rank === 1 ? ['jump', `점프 레이스 1위! (${j.n}명 중)`] : null };
   },
   async '/api/bingo/join'(c, b, at, out, env, user) {
     townOnly(c);
@@ -953,7 +973,7 @@ const GAME = {
     const jobQuit = c.jobAt ? GAME['/api/job/quit'](c, {}, at) : null;   // 빙고도 같음
     return { bingo: { start: j.start, n: j.n }, jobQuit };
   },
-  // 빙고 보상: 순위에 따라 빙고 코인 (bingoCoins → life.bgc). 1위 = 참가자 수, 2위부터 하나씩 적게. 빙고를 못 하면 0
+  // 빙고 레이스 보상: 순위에 따라 이벤트 코인 (bingoCoins → life.bgc). 1위 = 참가자 수, 2위부터 하나씩 적게. 빙고를 못 하면 0
   // 기록 = cnt.bingoPlay(참여) · cnt.bingo(빙고 성공) · cnt.bingo1(1위) · cnt.bingoTop3(3위 안) · cnt.bingoBest(가장 좋은 순위)
   async '/api/bingo/claim'(c, b, at, out, env, user) {
     const start = Number(b.start); if (c.life.bgGot === start) fail(400, '이미 보상을 받았어요');
@@ -964,7 +984,7 @@ const GAME = {
     const cn = c.life.cnt;
     if (rank) { cntAdd(c, 'bingo'); if (rank === 1) cntAdd(c, 'bingo1'); if (rank <= 3) cntAdd(c, 'bingoTop3'); cn.bingoBest = cn.bingoBest ? Math.min(cn.bingoBest, rank) : rank; }
     return { bingo: { need: j.need || 1, rank, coin, have: c.life.bgc, n: j.n, wins: j.wins, calls: j.calls, total: cn.bingo || 0, plays: cn.bingoPlay || 0 }, log: ['bingo', rank ? `${rank}위` : '빙고 못 함'],
-      chron: rank === 1 ? ['bingo', `빙고 1위! (${j.n}명 중)`] : null };
+      chron: rank === 1 ? ['bingo', `빙고 레이스 1위! (${j.n}명 중)`] : null };
   },
   // 레이드 보상: 레이드 방에서 기록을 읽고 → 골드·경험치 + 확률로 전용 스킨. life.raidGot 으로 한 번만
   async '/api/raid/claim'(c, b, at, out, env, user) {
@@ -1013,7 +1033,7 @@ const GAME = {
     spend(c, h.price, 'skinG'); c.hats.push(h.id); c.hat = h.id;
     return { log: ['skin', h.id] };
   },
-  // 🎁 이벤트 상점 (2026-11-21): 빙고 코인으로 스킨 하나씩 (EVENT_SHOP)
+  // 🎁 이벤트 상점 (2026-11-21): 이벤트 코인으로 스킨 하나씩 (EVENT_SHOP)
   // 2026-11-22 v2: 입장하면 티켓 1장 + 시작 시각·초당 피해를 기억 (life.gdg.cur). 화면에서 진짜로 싸운 뒤 /api/gdg/end 로 처치 수를 보냄
   '/api/gdg/run'(c, b, at) {
     if (!c.equip?.[c.cls || 'sword']) fail(400, '무기를 끼지 않아 공격할 수 없어요. 캐릭터창 → 장비에서 무기를 끼워 주세요');   /* 2026-11-25 무기 없으면 못 들어감 */ 
@@ -1042,7 +1062,7 @@ const GAME = {
   '/api/event/buy'(c, b, at) {
     const S = EVENT_SHOP.bingo, k = String(b.k || ''), it = S.items.find(x => x.k === k);
     if (it) {   // 쓰는 물건: 사면 바로 효과
-      const have = c.life[S.coin] || 0; if (have < it.cost) fail(400, `빙고 코인이 ${it.cost - have}개 모자라요`);
+      const have = c.life[S.coin] || 0; if (have < it.cost) fail(400, `이벤트 코인이 ${it.cost - have}개 모자라요`);
       c.life[S.coin] = have - it.cost; const r = { ev: k, log: ['event-buy', k] };
       if (k === 'pouch') { r.gold = huntGoldN(c, it.min); c.gold += r.gold; cntAdd(c, 'eventG', r.gold); }
       else if (it.rs) { const s = c.life.rsc = { ...(c.life.rsc || {}) }; s[it.rs] = (s[it.rs] || 0) + 1; r.rs = it.rs; r.rsn = s[it.rs]; }   // 옵션 변경권 1장
@@ -1051,7 +1071,7 @@ const GAME = {
     }
     if (!S.keys.includes(k)) fail(400, '없는 물건이에요');
     if (c.hats.includes(k)) fail(400, '이미 가지고 있어요');
-    const have = c.life[S.coin] || 0; if (have < S.cost) fail(400, `빙고 코인이 ${S.cost - have}개 모자라요`);
+    const have = c.life[S.coin] || 0; if (have < S.cost) fail(400, `이벤트 코인이 ${S.cost - have}개 모자라요`);
     c.life[S.coin] = have - S.cost; c.hats.push(k);
     return { ev: k, log: ['event-buy', k] };
   },
@@ -1072,6 +1092,7 @@ const GAME = {
     return { pay, tips, lexp, cafe: { xp: cx, up, lv: cafeLv(c) }, log: ['job', String(pay + tips)] };
   },
   // 그만두면 알바비는 없고, 그때까지 온 손님 팁만 받음
+  '/api/cafe/click'(c, b, at) { const L = c.life, d = dayKey(at); if (L.cafeDay !== d) { L.cafeDay = d; cntAdd(c, 'cafeClick'); } return {}; },   // 2026-11-27 일일 미션: 네이버 팬카페 글 보기 (하루 한 번만 셈)
   '/api/job/quit'(c, b, at) { const cl = cafeLv(c), tips = c.jobAt ? Math.round(jobTips(c.jobAt, cl, at) * cafeMul(derive(c).fx)) : 0, n = c.jobAt ? jobGuests(c.jobAt, cl).filter(g => c.jobAt + g.t <= at).length : 0; c.gold += tips; c.jobAt = 0; if (tips) cntAdd(c, 'cafeG', tips); const cx = n * 3, up = cx ? cafeGain(c, cx) : 0; if (n) cntAdd(c, 'guest', n); (c.life.cnt ||= {}).cafeLv = Math.max(c.life.cnt.cafeLv || 0, cafeLv(c)); return { tips, cafe: { xp: cx, up, lv: cafeLv(c) } }; },   // 그만두면 손님 경험치만
   // 손 낚시: 물을 누르면 바로. 서버가 결과를 정하고, 화면은 wait(ms) 뒤에 입질 → 결과를 보여 줌
   // 손 낚시 (2026-11-19 나눔): 던지기(hand) → 입질 시간(wait) 뒤 당기기(reel). 자리를 떠나면 화면이 cancel → 아무것도 안 낚임
@@ -1091,12 +1112,16 @@ const GAME = {
     }
     if (!g.wood && !g.stone && !g.gold) fail(400, '보낼 수 있는 게 없어요 (가진 것이 없거나 이미 다 모였어요)');
     c.life.res.wood -= g.wood; c.life.res.stone -= g.stone; c.gold -= g.gold; cntAdd(c, 'give'); cntAdd(c, 'giveG', g.gold);
-    const score = giveScore(g);
     return { gave: g, log: ['give', JSON.stringify(g)], after: async () => {
       const DB = env.DB;
-      await DB.batch([
-        DB.prepare('UPDATE village SET wood = MIN(?, wood + ?), stone = MIN(?, stone + ?), gold = MIN(?, gold + ?), at = ? WHERE id = 1 AND lv = ?').bind(P.need.wood, g.wood, P.need.stone, g.stone, P.need.gold, g.gold, at, W.lv),
-        DB.prepare('INSERT INTO village_give (user_id, score, at) VALUES (?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET score = score + excluded.score, at = excluded.at').bind(user.id, score, at)]);
+      // 2026-11-27 동시에 기부해도 필요량을 넘게 빠지지 않게: 먼저 더해 보고(RETURNING) 넘친 만큼은 돌려준 뒤 필요량으로 맞춤. 실제로 들어간 양만 기여도에
+      const r1 = await DB.prepare('UPDATE village SET wood = wood + ?, stone = stone + ?, gold = gold + ?, at = ? WHERE id = 1 AND lv = ? RETURNING wood, stone, gold').bind(g.wood, g.stone, g.gold, at, W.lv).first();
+      const acc = {}, back = {}; for (const k of ['wood', 'stone', 'gold']) { const over = r1 ? Math.min(g[k], Math.max(0, r1[k] - P.need[k])) : g[k]; back[k] = over; acc[k] = g[k] - over; }
+      const st = [DB.prepare('UPDATE village SET wood = MIN(?, wood), stone = MIN(?, stone), gold = MIN(?, gold) WHERE id = 1 AND lv = ?').bind(P.need.wood, P.need.stone, P.need.gold, W.lv)];
+      if (back.wood || back.stone || back.gold) st.push(DB.prepare("UPDATE characters SET gold = gold + ?, life = json_set(life, '$.res.wood', COALESCE(json_extract(life, '$.res.wood'), 0) + ?, '$.res.stone', COALESCE(json_extract(life, '$.res.stone'), 0) + ?), ver = ver + 1 WHERE user_id = ?").bind(back.gold, back.wood, back.stone, user.id));
+      if (acc.wood || acc.stone || acc.gold) st.push(DB.prepare('INSERT INTO village_give (user_id, score, at) VALUES (?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET score = score + excluded.score, at = excluded.at').bind(user.id, giveScore(acc), at),
+        DB.prepare('INSERT INTO village_give2 (user_id, lv, wood, stone, gold, at) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(user_id, lv) DO UPDATE SET wood = wood + excluded.wood, stone = stone + excluded.stone, gold = gold + excluded.gold, at = excluded.at').bind(user.id, W.lv, acc.wood, acc.stone, acc.gold, at));
+      await DB.batch(st); VRANK.clear();
       const v = await DB.prepare('SELECT * FROM village WHERE id = 1').first();
       if (v && v.lv === W.lv && v.wood >= P.need.wood && v.stone >= P.need.stone && v.gold >= P.need.gold) {
         const done = await DB.prepare('UPDATE village SET lv = lv + 1, wood = 0, stone = 0, gold = 0 WHERE id = 1 AND lv = ?').bind(W.lv).run();
@@ -1183,6 +1208,12 @@ const GAME = {
     if (b.t === 'c') { const i = b.id === '' || b.id == null ? '' : Number(b.id); if (i !== '' && !(Number.isInteger(i) && i >= 0 && i < HAIR_COLORS.length)) fail(400, '없는 색이에요'); c.life.acc = { ...(c.life.acc || {}), c: i }; return {}; }
     const t = b.t === 'b' ? 'b' : 'g', id = String(b.id || ''); if (id && !(ACCS.some(x => x.id === id && x.t === t) && c.hats.includes('acc:' + id))) fail(400, '가지고 있지 않아요');
     c.life.acc = { ...(c.life.acc || {}), [t]: id }; return {};
+  },
+  '/api/acc/set'(c, b) {   // 2026-11-26 스킨 프리셋: 안경 · 수염 · 수염 색을 한 번에 ('' = 없음). 가진 것만
+    const g = String(b.g || ''), bd = String(b.b || ''), ok = (id, t) => !id || (ACCS.some(x => x.id === id && x.t === t) && c.hats.includes('acc:' + id));
+    if (!ok(g, 'g') || !ok(bd, 'b')) fail(400, '가지고 있지 않은 악세사리예요');
+    const A = { ...(c.life.acc || {}), g, b: bd }; if (b.c !== undefined) { const i = b.c === '' || b.c == null ? '' : Number(b.c); if (i !== '' && !(Number.isInteger(i) && i >= 0 && i < HAIR_COLORS.length)) fail(400, '없는 색이에요'); A.c = i; }
+    c.life.acc = A; return {};
   },
   '/api/aura'(c, b) { const v = String(b.k || ''); if (v && !auraOk(c.hats, v)) fail(400, '그 세트 스킨을 3개 모아야 써요'); c.life.aura = v; },   // 2026-11-22 세트 이펙트 고르기 ('' = 없음)
   '/api/tagc'(c, b) { const v = String(b.c || ''); if (!TAG_COLORS.includes(v)) fail(400, '없는 색이에요'); c.life.tagc = v; },   // 이름표 배경색
@@ -1341,6 +1372,8 @@ const GAME = {
     spend(c, cost, 'wishG'); L.wishAt = at; cntAdd(c, 'wish'); L.wbl = at + WISH_BLESS.min * 60e3;
     if (!b._o) setWishTop((await tops(env))?.lvN);   // 2026-11-26 잭팟 확률 = 랭킹 1위 레벨 기준
     const o = b._o ||= rollWish(c.lv, pick), r = { k: o.k, big, pick, bless: WISH_BLESS.min };
+    if (o.k === 'jackpot' && (b._hb ??= (await heistBusy(env)) ? 1 : 0)) {   // 2026-11-26 사용자: 감옥 · 도둑 사건 중엔 잭팟 대신 음료 (예전 황금기)
+      o.k = 'pots'; o.t = ['s', 'l', 'xl'][Math.floor(Math.random() * 3)]; o.n = WISH_N.pots[0] + Math.floor(Math.random() * (WISH_N.pots[1] - WISH_N.pots[0] + 1)); r.k = 'pots'; r.jpLock = 1; }
     if (o.k === 'pots') {   // 음료 10~100개 (최대 999는 못 넘음). 고른 종류가 꽉 찼으면 자리 있는 종류로
       const ks = [o.t, ...['s', 'l', 'xl'].filter(k => k !== o.t)], t = ks.find(k => (c.pots[k] || 0) < 999) || o.t;
       r.t = t; r.n = Math.max(0, Math.min(o.n, 999 - (c.pots[t] || 0))); c.pots[t] = (c.pots[t] || 0) + r.n;
@@ -1356,9 +1389,8 @@ const GAME = {
       else L.buff = nb;
     }
     if (o.k === 'jackpot') b._hon ??= HEIST.on && (await heistOnGet(env)) ? 1 : 0;   // 2026-11-26 관리자가 켰을 때만 도둑 사건
-    if (o.k === 'jackpot' && (b._hb ??= (await heistBusy(env)) ? 1 : 0)) {   /* 2026-11-26 사용자: 감옥 · 도둑 사건 중엔 잭팟 대신 황금기 (도둑 사건이 꺼져 있어도) */ o.k = 'golden'; const g2 = wishBuff('golden', c.lv); r.k = 'golden'; r.buff = 'golden'; r.min = WISH_BUFF_MIN; r.d = g2.d; L.buff = { k: 'golden', until: at + WISH_BUFF_MIN * 60e3, fx: g2.fx, d: g2.d }; }   // 2026-11-26 다른 도둑 사건을 고르거나 모집하는 중이면 잭팟 대신 황금기
-    else if (o.k === 'jackpot' && b._hon) {   // 2026-11-26 사용자: 잭팟은 바로 안 주고 도둑 사건으로 (고르기 60초)
-      if (!b._hs) { const info = {}; const g = await jackpot(env, user, info); b._hs = await heistOpen(env, user, c, g, info.last || 0); }
+    if (o.k === 'jackpot' && b._hon) {   // 2026-11-26 사용자: 잭팟은 바로 안 주고 도둑 사건으로 (고르기 60초)
+      if (!b._hs) { const info = { defer: 1 }; const g = await jackpot(env, user, info); b._hs = await heistOpen(env, user, c, g, info.last || 0, info.win); }   // 2026-11-26 사용자: 역대 당첨자 명단은 사건 결과가 나온 뒤에 (heist.js winRow)
       r.heist = b._hs; r.gold = b._hs?.amount || 0; cntAdd(c, 'jackpot');
     }
     else if (o.k === 'jackpot') { b._jp ??= await jackpot(env, user); r.gold = b._jp; b._jk ??= JACK_ON ? await jackOpen(env, user, c, Math.floor(r.gold * JACK.share)) : null; r.jk = b._jk; c.gold += r.gold - (b._jk?.pool || 0); c._noEarn = 1; cntAdd(c, 'jackpot'); cntAdd(c, 'jpG', r.gold - (b._jk?.pool || 0)); }   // 2026-11-23 잭팟 레이드에 당첨금 일부를 검
@@ -1990,7 +2022,7 @@ async function admin(p, m, req, env, user, url) {
       return { jack: r };
     });
   }
-  if (m === 'POST' && p === '/api/admin/jump') {   // 2026-11-24 점프맵: 지금부터 2분 모집
+  if (m === 'POST' && p === '/api/admin/jump') {   // 2026-11-24 점프 레이스: 지금부터 2분 모집
     const res = await jumpDO(env).fetch('https://jump/force', { method: 'POST', body: '{}' }), j = await res.json(); if (!res.ok) fail(400, j.error);
     await toRooms(env, { act: 'jump', start: j.start }); await done('jump', String(j.start));
     return json({ ok: true, start: j.start });
@@ -2033,7 +2065,7 @@ async function admin(p, m, req, env, user, url) {
     await DB.prepare(`UPDATE characters SET ${use.map(c => c + ' = ?').join(', ')}, ver = ver + 1 WHERE user_id = ?`).bind(...use.map(c => src[c]), user.id).run();
     await done(p.endsWith('top') ? 'play-top' : 'play-back', src.top_nick || ''); return json({ ok: true, msg });
   }
-  if (m === 'POST' && p === '/api/admin/jump-now') {   // 2026-11-24 점프맵 모집 건너뛰기 (개발자)
+  if (m === 'POST' && p === '/api/admin/jump-now') {   // 2026-11-24 점프 레이스 모집 건너뛰기 (개발자)
     if (!isDev) fail(403, '테스트 계정에서만 쓸 수 있어요');
     const res = await jumpDO(env).fetch('https://jump/now', { method: 'POST', body: '{}' }), j = await res.json(); if (!res.ok) fail(400, j.error);
     await toRooms(env, { act: 'jump', start: j.start }); await done('jump-now', String(j.start));

@@ -1,4 +1,4 @@
-// 치복 타운 실시간 방 (Cloudflare Durable Object). 마을 채널 하나 = 방 하나, 최대 50명
+// 치복 온라인 실시간 방 (Cloudflare Durable Object). 마을 채널 하나 = 방 하나, 최대 50명
 // - 위치는 "어디서 어디로 걷기 시작"만 주고받음 (길은 각자 화면이 똑같이 계산) → 메시지가 아주 적음
 // - 채팅 규칙(기획서 8-1)은 여기서 검사. 금칙어 목록은 서버에만 있음
 import { DurableObject } from 'cloudflare:workers';
@@ -316,7 +316,7 @@ export class Town extends DurableObject {
     if (b.act === 'raid') this.all({ t: 'raid', start: b.start });
     if (b.act === 'jack') this.all({ t: 'jack', start: b.start, n: b.n, pool: b.pool });   // 2026-11-23 💰 잭팟 레이드 열림
     if (b.act === 'bingo') this.all({ t: 'bingo', start: b.start });
-    if (b.act === 'jump') this.all({ t: 'jump', start: b.start });   // 2026-11-24 관리자가 점프맵을 엶   // 2026-11-21 관리자가 빙고를 엶   // 관리자가 레이드를 엶   // 마을 사건·공동 건설 소식
+    if (b.act === 'jump') this.all({ t: 'jump', start: b.start });   // 2026-11-24 관리자가 점프 레이스를 엶   // 2026-11-21 관리자가 빙고를 엶   // 관리자가 레이드를 엶   // 마을 사건·공동 건설 소식
     if (b.act === 'maint') for (const w of this.members()) {   // 2026-11-20 점검 시작: 관리자가 아닌 사람은 모두 내보냄
       const a = this.info(w); if (a.adm || a.gone) continue;
       a.gone = true; this.save(w, a); this.send(w, { t: 'maint', msg: b.msg || MAINT_MSG }); try { w.close(4003, 'maint'); } catch {} this.all({ t: 'leave', id: a.id }, w);
