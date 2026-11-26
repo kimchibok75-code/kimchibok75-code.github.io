@@ -1,8 +1,21 @@
 {
-  "updatedAt": 1795666166219,
+  "updatedAt": 1795673364215,
   "cafeId": 31260801,
   "url": "https://cafe.naver.com/kimchibok",
   "items": [
+    {
+      "id": 213,
+      "title": "안녕하세요 좀 뒤늦게 인사드립니다.",
+      "board": "🍀 가입 인사",
+      "head": null,
+      "author": "햄찌시녀김켈",
+      "time": 1795672603843,
+      "comments": 0,
+      "likes": 0,
+      "image": true,
+      "thumb": "https://cafeptthumb-phinf.pstatic.net/MjAyNjExMjZfMTAw/MDAxNzk1NjcyMTM4Mjc1.2hrR2leTg6li-_H4TsZwEZuuDWGHqcNdvz1ZhzAR3_8g.kDxC0YUgLYusX1SE0Kdz5oP3EKHpGuyiQUMk4vVWkBwg.JPEG/20261029021103_1.jpg",
+      "url": "https://cafe.naver.com/kimchibok/213"
+    },
     {
       "id": 212,
       "title": "치복 타운 생활 컨텐츠 대규모 업데이트 개발 스샷",
@@ -249,19 +262,6 @@
       "image": false,
       "thumb": null,
       "url": "https://cafe.naver.com/kimchibok/194"
-    },
-    {
-      "id": 193,
-      "title": "안녕하세요",
-      "board": "🍀 가입 인사",
-      "head": null,
-      "author": "Vinherom",
-      "time": 1794664091170,
-      "comments": 1,
-      "likes": 0,
-      "image": false,
-      "thumb": null,
-      "url": "https://cafe.naver.com/kimchibok/193"
     }
   ]
 }
