@@ -297,7 +297,7 @@ function renderDayDetail() {
   const color = { plan: 'var(--accent)', live: 'var(--green)', yt: '#ff3355', event: 'var(--purple)', off: 'var(--faint)' };
   $('#calDetail').innerHTML = `<h3>${m}월 ${d}일 (${dow})</h3>` + (items.length ? items.map(it => {
     const ph = `<span class="ph ph-${it.type}"><svg><use href="#i-${it.type === 'yt' ? 'yt' : 'chzzk'}"/></svg></span>`;
-    const inner = `${it.thumb ? `<img src="${esc(it.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML=this.dataset.ph" data-ph="${esc(ph)}">` : `<span class="bar" style="background:${color[it.type]}"></span>`}<span><strong>${esc(it.title)}</strong><small>${esc(it.sub || '')}</small></span>`;
+    const inner = `${it.thumb ? `<img src="${esc(it.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="var a=this.closest('a');if(a&&this.dataset.ch)a.href=this.dataset.ch;this.outerHTML=this.dataset.ph" data-ph="${esc(ph)}" data-ch="${it.type === 'live' ? esc(S.cfg.chzzk.url) : ''}">` : `<span class="bar" style="background:${color[it.type]}"></span>`}<span><strong>${esc(it.title)}</strong><small>${esc(it.sub || '')}</small></span>`;
     return it.url ? `<a class="ev" href="${esc(it.url)}" target="_blank" rel="noopener">${inner}</a>` : `<div class="ev">${inner}</div>`;
   }).join('') : '<p class="muted">일정이 없어요</p>');
 }
