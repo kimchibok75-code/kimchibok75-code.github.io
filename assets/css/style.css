@@ -271,6 +271,9 @@ main, .footer { width: min(1180px, calc(100% - 32px)); margin: 0 auto; }
 .ev { display: flex; gap: 12px; padding: 12px; border-radius: 12px; background: var(--glass); border: 1px solid var(--stroke); margin-bottom: 8px; align-items: center; }
 .ev .bar { width: 4px; align-self: stretch; border-radius: 4px; flex: none; }
 .ev img { width: 72px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; flex: none; }
+.ev .ph { width: 72px; aspect-ratio: 16 / 9; border-radius: 8px; flex: none; display: grid; place-items: center; background: #12241d; color: #00d38b; }
+.ev .ph svg { width: 26px; height: 26px; }
+.ev .ph-yt { background: #2a1418; color: #ff3355; }
 .ev strong { display: block; font-size: 16.5px; line-height: 1.35; }
 .ev small { color: var(--muted); font-size: 15px; }
 a.ev:hover { background: var(--glass-hover); }
