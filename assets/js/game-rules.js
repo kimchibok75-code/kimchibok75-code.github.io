@@ -169,6 +169,17 @@ export const HATS = [{ id: 'none', n: '없음', price: 0 }, { id: 'clear', n: '�
   { id: 'paladin', n: '🛡️ 팔라딘 투구', price: 0, fk: 1, fx: { jsk_paladin: 10 } },
   { id: 'warlock', n: '💀 워록 두건', price: 0, fk: 1, fx: { jsk_warlock: 10 } }, { id: 'wildhunter', n: '🐺 와일드헌터 늑대 두건', price: 0, fk: 1, fx: { jsk_wildhunter: 10 } }];   // 2026-11-23 와일드헌터 세트 (전직관 델빈 '스킨' 탭, 4부위: 두건·갑옷·눈·활)   // 2026-11-23 워록 세트 (전직관 멀린 '스킨' 탭)   // 2026-11-23 팔라딘 세트 (전직관 헤럴드 '스킨' 탭, 4부위: 투구·갑옷·눈·검). jobSk = 팔라딘 스킬 공격력   // 2026-11-22 알바왕(메이드복) 세트: 카페 '알바왕' 탭 보상. 경험치 효과는 넣지 않음 (사용자 요청)   // 2026-11-21 빙고 마스터 (이벤트 상점 빙고코인샵, 효과는 임시)   // 2026-11-21 사냥왕 (사냥꾼 쉼터 보상)   // fk = 낚시점 '낚시왕' 보상 (2026-11-19, 상점에 안 팖)   // 2026-11-18 마법소녀 세트 (스킨샵)   // raid = 레이드에서만 얻음 (상점에 안 팖)
 // 눈 모양 스킨 (가진 것은 hats 목록에 'eye:별' 처럼 저장). dot은 기본
+// 2026-11-26 사용자: 🕶️ 악세사리 (안경 · 수염). 가진 것 = hats의 'acc:id', 낀 것 = life.acc {g 안경, b 수염} (안경 하나 + 수염 하나 같이 낄 수 있음)
+// 보유 효과는 모두 공격력/마력 +0.5%. 값은 살수록 두 배: 처음 2만 → 4만 → 8만 … (가진 악세사리 수로 정함)
+export const ACCS = [
+  { id: 'g1', t: 'g', n: '🕶️ 웰링턴 안경' }, { id: 'g2', t: 'g', n: '🕶️ 동글 금테 안경' }, { id: 'g3', t: 'g', n: '🕶️ 네모 뿔테 안경' }, { id: 'g4', t: 'g', n: '🕶️ 보잉 선글라스' },
+  { id: 'g5', t: 'g', n: '🕶️ 사이버 바이저' }, { id: 'g6', t: 'g', n: '🕶️ 픽셀 선글라스' }, { id: 'g7', t: 'g', n: '🕶️ 동그란 철테 안경' },
+  { id: 'b1', t: 'b', n: '🧔 덥수룩 수염' }, { id: 'b2', t: 'b', n: '🧔 염소 수염' }, { id: 'b3', t: 'b', n: '🧔 산신령 수염' }, { id: 'b4', t: 'b', n: '🧔 땋은 바이킹 수염' },
+  { id: 'b5', t: 'b', n: '🧔 마법사 수염' }, { id: 'b6', t: 'b', n: '🧔 신사 콧수염' },
+].map(a => ({ ...a, fx: { atkP: .5 } }));
+export const ACC_PRICE = 20000;
+export const accOwned = hats => (Array.isArray(hats) ? hats : []).filter(k => typeof k === 'string' && k.startsWith('acc:')).length;
+export const accCost = hats => ACC_PRICE * 2 ** accOwned(hats);   // 다음에 살 악세사리 값
 export const EYE_SKINS = [{ id: 'dot', n: '👀 기본 눈', price: 0 }, { id: 'line', n: '😑 실눈', price: 10000, fx: { defP: 3 } }, { id: 'star', n: '⭐ 별 눈', price: 10000, fx: { expP: 3 } }, { id: 'wink', n: '😉 윙크', price: 15000, fx: { crit: 2, atkP: 0.5 } }, { id: 'heart', n: '💗 하트 눈', price: 15000, fx: { hpP: 4 } }, { id: 'cat', n: '🐱 고양이 눈', price: 15000, fx: { fishC: 8 } }, { id: 'big', n: '✨ 반짝 큰 눈', price: 20000, fx: { goldP: 5 } },
   { id: 'rdragon', n: '🐉 용의 눈', price: 0, raid: 'rdragon', fx: { crit: 3, expP: 5 } },
   { id: 'ogre', n: '👹 오우거 눈', price: 0, raid: 'ogre', fx: { atkP: 2, hpP: 3 } },
@@ -1048,6 +1059,7 @@ export function skinFx(c) {
   for (const e of EYE_SKINS) add(e, 'eye:' + e.id);
   for (const s of SUITS) add(s, 'suit:' + s.id);
   for (const w of WSKINS) add(w, wskKey(w));
+  for (const a of ACCS) add(a, 'acc:' + a.id);   // 2026-11-26 악세사리
   if (palSetOn(c)) addFx(fx, { goldP: PAL_SET.gold });   // 2026-11-23 팔라딘 세트 효과
   return fx;
 }

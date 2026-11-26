@@ -1,6 +1,6 @@
 // 치복 타운 서버 (Cloudflare Worker + D1) — 1단계: 계정 · 로그인 · 저장 / 2단계: 사냥 · 상점 · 강화
 // 계산과 검사는 전부 서버가 함. 화면이 보낸 숫자는 믿지 않음.
-import { cafeMul, INCENSE, SAVER, saverLife, jobGuests, CAFE, cafeLv, cafeGain, GUIDE_Q, GUIDE_MARKS, guideQ, guideProg, guideInit, guideNext, npcExp as guideExp, TAG_COLORS, auraOk, RODS, BAITS, KINGS, kingNext, kingNeed, kingGoal, kingReady, hasBadge, fkItem, OWNER_NICK, jobTips, nickChecks, pwChecks, allOk, newCharacter, derive, makeItem, FACES, BODIES, HAIRS, hairId, HAIR_COLORS, EYES, MW, MH, T, STATS, SLOTS, CLASSES, HATS, EYE_SKINS, SUITS, WSKINS, wskKey, POTS, FIELDS, ENH_COST, ENH_MAX, HUNT, spentPoints, itemName, enhRate, JOB, FISHING, rollFish, fishHit, isBigFish,
+import { ACCS, accCost, cafeMul, INCENSE, SAVER, saverLife, jobGuests, CAFE, cafeLv, cafeGain, GUIDE_Q, GUIDE_MARKS, guideQ, guideProg, guideInit, guideNext, npcExp as guideExp, TAG_COLORS, auraOk, RODS, BAITS, KINGS, kingNext, kingNeed, kingGoal, kingReady, hasBadge, fkItem, OWNER_NICK, jobTips, nickChecks, pwChecks, allOk, newCharacter, derive, makeItem, FACES, BODIES, HAIRS, hairId, HAIR_COLORS, EYES, MW, MH, T, STATS, SLOTS, CLASSES, HATS, EYE_SKINS, SUITS, WSKINS, wskKey, POTS, FIELDS, ENH_COST, ENH_MAX, HUNT, spentPoints, itemName, enhRate, JOB, FISHING, rollFish, fishHit, isBigFish,
   GACHA, GACHA_TEN, gachaInfo, rollGacha, itemPower, dismantle, GRADES, PRESETS, defaultPresets, totalPoints,
   fixLife, cntAdd, checkTitles, titleOf, FISH_SHOP, FISH_BY, FISH_BAG, FISH_STORE, CROP_STORE, FISH_COIN_GOLD, FISH_PRICE_MAX, FG_KEYS, CROP_BY, HOES, FERTS, FARM, farmPlots, rollCrop, isBigCrop, FARM_COIN_GOLD, GATHER, WORK, workSettle, HOUSE, WISH, rollWish, setWishTop, wishGold, wishExp, START, LV_CAP, TITLES, rollOpts, STAGES, maxSt,
   SKILLS, SK_RARE, SK_NEED, SK_MAX, skLv, SKILL_GACHA, skGachaInfo, rollSkill, skAllMax,
@@ -397,7 +397,7 @@ async function fountain(env) {
 }
 // 2026-11-23 💰 잭팟 레이드 열기 (당첨자 = user). 이미 진행 중이면 null → 당첨금을 다 받음
 // 레이드·빙고·잭팟 맵에서 다른 사람에게 보일 겉모습 (2026-11-23: 고른 세트 이펙트 aura · 뱃지 · 이름표 색도 같이 — 예전엔 빠져서 레이드에서 고른 이펙트 대신 예전 규칙으로 보였음)
-const lookOf = c => ({ lv: c.lv, title: c.title, badge: typeof c.life?.badge === 'string' ? c.life.badge : '', tagc: c.life?.tagc || '', aura: typeof c.life?.aura === 'string' ? c.life.aura : null, face: c.face, body: c.body, eyes: c.eyes, hat: c.hat, hair: c.hair, hairC: c.hairC, hatHair: c.hatHair, suit: c.suit, wsk: c.wsk, cls: c.cls, enh: c.enh, equip: c.equip });
+const lookOf = c => ({ acc: c.life?.acc || null, lv: c.lv, title: c.title, badge: typeof c.life?.badge === 'string' ? c.life.badge : '', tagc: c.life?.tagc || '', aura: typeof c.life?.aura === 'string' ? c.life.aura : null, face: c.face, body: c.body, eyes: c.eyes, hat: c.hat, hair: c.hair, hairC: c.hairC, hatHair: c.hatHair, suit: c.suit, wsk: c.wsk, cls: c.cls, enh: c.enh, equip: c.equip });
 async function jackOpen(env, user, c, pool, admin, look0) {
   if (!(pool > 0)) return null;
   const look = look0 || lookOf(c);   /* look0: 관리자가 다른 사람(최근 당첨자)을 당첨자로 열 때 그 사람 겉모습 */
@@ -1173,6 +1173,17 @@ const GAME = {
     return { guide: { done: P.q[0], r, exp, end: !nx }, lexp: exp, log: ['guide', P.q[0]] };
   },
   '/api/wolf'(c, b) { const v = Number(b.k); if (!Number.isInteger(v) || v < 1 || v > WOLF_PET.n) fail(400, '없는 늑대예요'); if (jobOf(c) !== 'wildhunter') fail(400, '와일드헌터만 늑대를 고를 수 있어요'); c.life.wolf = v; },   // 2026-11-23 동행 늑대
+  '/api/acc/buy'(c, b) {   // 2026-11-26 악세사리 사기 (값은 가진 악세사리 수만큼 두 배씩) → 바로 낌
+    townOnly(c); const a = ACCS.find(x => x.id === String(b.id || '')); if (!a) fail(400, '없는 악세사리예요');
+    const key = 'acc:' + a.id; if (c.hats.includes(key)) fail(400, '이미 가지고 있어요');
+    const cost = accCost(c.hats); spend(c, cost, 'skinG'); c.hats.push(key);
+    c.life.acc = { ...(c.life.acc || {}), [a.t]: a.id }; return { cost, log: ['acc', a.id, cost] };
+  },
+  '/api/acc/wear'(c, b) {   // {t: 'g'|'b', id: '' = 벗기} · {t: 'c', id: 헤어 색 번호 | '' = 헤어 색 따라가기} = 수염 색 (2026-11-26)
+    if (b.t === 'c') { const i = b.id === '' || b.id == null ? '' : Number(b.id); if (i !== '' && !(Number.isInteger(i) && i >= 0 && i < HAIR_COLORS.length)) fail(400, '없는 색이에요'); c.life.acc = { ...(c.life.acc || {}), c: i }; return {}; }
+    const t = b.t === 'b' ? 'b' : 'g', id = String(b.id || ''); if (id && !(ACCS.some(x => x.id === id && x.t === t) && c.hats.includes('acc:' + id))) fail(400, '가지고 있지 않아요');
+    c.life.acc = { ...(c.life.acc || {}), [t]: id }; return {};
+  },
   '/api/aura'(c, b) { const v = String(b.k || ''); if (v && !auraOk(c.hats, v)) fail(400, '그 세트 스킨을 3개 모아야 써요'); c.life.aura = v; },   // 2026-11-22 세트 이펙트 고르기 ('' = 없음)
   '/api/tagc'(c, b) { const v = String(b.c || ''); if (!TAG_COLORS.includes(v)) fail(400, '없는 색이에요'); c.life.tagc = v; },   // 이름표 배경색
   // 2026-11-23 왕 딱지 고르기 (여러 개면 하나만 보임): '' = 기본. 바로 딱지 기억(TOPS)에도 반영 → 다른 서버 인스턴스는 2분 안에
