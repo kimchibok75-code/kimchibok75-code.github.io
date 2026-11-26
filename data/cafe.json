@@ -1,8 +1,21 @@
 {
-  "updatedAt": 1795648619264,
+  "updatedAt": 1795666166219,
   "cafeId": 31260801,
   "url": "https://cafe.naver.com/kimchibok",
   "items": [
+    {
+      "id": 212,
+      "title": "치복 타운 생활 컨텐츠 대규모 업데이트 개발 스샷",
+      "board": "💬 치복 타운 자유 게시판",
+      "head": null,
+      "author": "김치복",
+      "time": 1795663693567,
+      "comments": 1,
+      "likes": 0,
+      "image": true,
+      "thumb": "https://cafeptthumb-phinf.pstatic.net/MjAyNjExMjZfMTAw/MDAxNzk1NjYzMzc5MjAx.SxbnPuJPZHFtpp1VnuNs1ByLI770UOhqqb95AmozYDYg.a4NFvSGJRDwiB5bdHNeF4bQCuKSbgZk72znA8AseUMog.PNG/image.png",
+      "url": "https://cafe.naver.com/kimchibok/212"
+    },
     {
       "id": 211,
       "title": "치복 타운 가구 만드는 중인데 AI 새로운 활용법을 알아 버렸다",
@@ -10,7 +23,7 @@
       "head": null,
       "author": "김치복",
       "time": 1795626506610,
-      "comments": 0,
+      "comments": 1,
       "likes": 0,
       "image": true,
       "thumb": "https://cafeptthumb-phinf.pstatic.net/MjAyNjExMjZfMTQ3/MDAxNzk1NjI2MTk4NDIy.rTM7ezR3mQSbLyw_qm3txfbdEhQz9e_vW4g2HoecJRAg.4Pnp-FIcnnlULP_VcKX9LSTAZoVZ11qRIfeaDMw3KfAg.PNG/image.png",
@@ -249,19 +262,6 @@
       "image": false,
       "thumb": null,
       "url": "https://cafe.naver.com/kimchibok/193"
-    },
-    {
-      "id": 192,
-      "title": "생방송 성형,뽑기 표 [ 랜패철 500% 26.11 ]",
-      "board": "📢 공지사항",
-      "head": "생방송",
-      "author": "김치복",
-      "time": 1794657482867,
-      "comments": 0,
-      "likes": 0,
-      "image": true,
-      "thumb": "https://cafeptthumb-phinf.pstatic.net/MjAyNjExMTRfMTEz/MDAxNzk0NjU3NDE4MjY3.IzU4E_aqejj5Ci0hoIWFKNmIJEf4x4bWPnRLtNXAeD4g.6yOyV4UigP9x0ZfGDEzTcalxbwTJtzXEz0n0Jhj_5cMg.JPEG/1_%25EB%2582%25A8%25EC%259E%2590%25ED%2597%25A4%25EC%2596%25B4_1.jpg",
-      "url": "https://cafe.naver.com/kimchibok/192"
     }
   ]
 }
