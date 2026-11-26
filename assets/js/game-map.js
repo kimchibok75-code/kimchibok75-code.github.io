@@ -108,7 +108,7 @@ export const BACK = { x: 73.5 * T, y: 32.5 * T };            // 사냥에서 돌
 export const FISH_AT = { x: (Math.floor(riverX(DOCK_Y)) + .3) * T, y: (DOCK_Y + 1) * T };   // 낚시하는 자리
 // 텃밭 칸 9개 (3줄 × 3칸, 픽셀 가운데)
 // 2026-11-18 텃밭 그림(333×157px, 가운데 (56, 48)칸)의 1·3·5번째 고랑에 3칸씩
-export const PLOTS = Array.from({ length: 9 }, (_, i) => ({ x: (52.9 + (i % 3) * 3.1) * T, y: [46.48, 48.11, 49.58][Math.floor(i / 3)] * T }));   // 2026-11-18 텃밭 그림 세로 1.08배에 맞춤
+export const PLOTS = Array.from({ length: 9 }, (_, i) => ({ x: (52.9 + (i % 3) * 3.1) * T, y: [46.46, 48.27, 49.90][Math.floor(i / 3)] * T }));   /* 2026-11-26 텃밭 그림을 아래로만 1.2배 (위 끝 그대로) */   // 2026-11-26 텃밭 그림 세로 1.14배에 맞춤 (예전 1.08배: 46.48 · 48.11 · 49.58)
 // 벤치 (광장 가장자리)
 export const BENCHES = [{ x: 35, y: 28 }, { x: 45, y: 28 }, { x: 34, y: 33 }, { x: 46, y: 33 }, { x: 36, y: 25 }, { x: 44, y: 25 }];
 for (const b of BENCHES) { set(b.x, b.y, STONE); block(b.x, b.y); }
@@ -512,4 +512,32 @@ for (const [i, x, y] of [[1, 3, 4], [2, 76, 4], [3, 3, 57], [4, 76, 56]]) {
   for (let k = DECO.length - 1; k >= 0; k--) { const d = DECO[k]; if (near(d.x, d.y)) { if (tileAt(d.x, d.y) !== WATER) solid[d.y * MW + d.x] = 0; DECO.splice(k, 1); } }
   for (const n of NODES) if (!n.off && near(n.x, n.y)) { n.off = true; if (tileAt(n.x, n.y) !== WATER) solid[n.y * MW + n.x] = 0; }
   b.door = { x, y: y + 1 }; BUILDINGS.push(b); block(x, y);
+}
+// 28) 2026-11-26 사용자: 📋 네이버 팬카페 게시판 (광장 쪽) · 김치볶음밥 전문점은 없앰 (사용자 그림)
+//     예전 광장 → 볶음밥 사이 비스듬한 길(31~32줄)은 새 볶음밥 자리에 덮이므로 풀밭으로. 두 건물 문은 33줄 큰길에 바로 닿음. 맨 마지막이라 나무 · 돌 번호 그대로
+{
+  const kfr = BUILDINGS.find(b => b.id === 'kfr');
+  for (let y = kfr.y; y < kfr.y + kfr.h; y++) for (let x = kfr.x; x < kfr.x + kfr.w; x++) solid[y * MW + x] = 0;
+  if (tileAt(kfr.door.x, kfr.door.y) === PATH && kfr.door.y < 33) set(kfr.door.x, kfr.door.y, G);
+  for (let y = 31; y <= 32; y++) for (let x = 47; x <= 58; x++) if (tileAt(x, y) === PATH) set(x, y, G);
+  BUILDINGS.splice(BUILDINGS.indexOf(kfr), 1);   /* 2026-11-26 사용자: 김치볶음밥 전문점은 없앰 (자리는 풀밭) */
+  const cb = { id: 'cafeboard', name: '네이버 팬카페 게시판', icon: '📋', x: 51, y: 30, w: 6, h: 3 };   /* 팬카페는 크게 · 2026-11-26 사용자 그림: 광장에서 조금 떨어진 오른쪽 */
+  cb.door = { x: cb.x + Math.floor(cb.w / 2), y: cb.y + cb.h }; BUILDINGS.push(cb);
+  for (const b of [cb]) {
+    const near = (px, py) => px >= b.x - 1 && px <= b.x + b.w && py >= b.y - 1 && py <= b.y + b.h;
+    for (let k = DECO.length - 1; k >= 0; k--) { const d = DECO[k]; if (near(d.x, d.y)) { if (tileAt(d.x, d.y) !== WATER) solid[d.y * MW + d.x] = 0; DECO.splice(k, 1); } }
+    for (const n of NODES) if (!n.off && near(n.x, n.y)) { n.off = true; if (tileAt(n.x, n.y) !== WATER) solid[n.y * MW + n.x] = 0; }
+    for (let y = b.y; y < b.y + b.h; y++) for (let x = b.x; x < b.x + b.w; x++) block(x, y);
+    set(b.door.x, b.door.y, PATH);
+  }
+  road([[45.8, 33.4], [48.6, 33.5], [cb.door.x + .5, cb.door.y + .5]], .9, 38);   // 광장 → 큰길 → 게시판 문 (사이 풀밭이 끊겨 보이던 것 잇기)
+}
+// 29) 2026-11-26 사용자: 건의 게시판 · 초보자 가이드를 가운데로 모음 (공략 게시판이 빠진 자리. 분수 가운데 x 40 양옆, 한 칸 띄움)
+{
+  for (const [id, nx] of [['suggest', 38], ['beginner', 41]]) {
+    const b = BUILDINGS.find(q => q.id === id); if (!b) continue;
+    for (let y = b.y; y < b.y + b.h; y++) for (let x = b.x; x < b.x + b.w; x++) if (tileAt(x, y) !== WATER) solid[y * MW + x] = 0;
+    b.x = nx; b.door = { x: b.x + Math.floor(b.w / 2), y: b.y + b.h };
+    for (let y = b.y; y < b.y + b.h; y++) for (let x = b.x; x < b.x + b.w; x++) block(x, y);
+  }
 }

@@ -23,12 +23,30 @@ const HS = {
   fail: ['다음엔 꼭 이겨요…', '너무 셌어요…', '아쉽다… 다시 모여요!'],
 };
 // 2026-11-25 도우미 주민 한 명: 열린 전직 중 하나 → 그 계열 무기, 스킨 세트 하나 (전직 세트는 그 전직일 때만), 장비·강화는 참가자 한 명 것을 빌려 입음
-function helperMake(i, used, list, dps, lv) {
+// 2026-11-26 사용자: 도우미 중 한 명은 마을의 이름 있는 주민 (김참치 · 심어라 · 야채만 · 손미끌) — 마을에 서 있는 모습 그대로
+// [이름, 세트 id, 얼굴 번호, 옷 번호, 헤어, 헤어 색 번호, 모자 위 헤어, 직업, 대사]
+const HELP_NPC = [
+  ['김참치', 'fishking', 2, 7, 'short', 0, false, 'paladin', ['낚싯대 대신 칼을 들었어요!', '이 녀석, 월척보다 크네요!']],
+  ['심어라', 'farmking', 1, 3, 'h7', 7, true, 'warlock', ['밭일하다 왔어요! 흙 묻은 건 봐주세요', '이거 끝나면 씨앗 뿌리러 가야 해요!']],
+  ['야채만', 'huntking', 1, 0, 'h4', 3, true, 'wildhunter', ['사냥이라면 제가 전문이죠!', '이 정도 보스는 몇 번 잡아 봤어요!']],
+  ['손미끌', 'enhking', 2, 0, 'h1', 1, true, 'warlock', ['강화보다 쉽죠, 이 정도는!', '한 방에 +20처럼 깔끔하게!']],
+];
+// 2026-11-26 사용자: 3명 중 한 명만 이름 있는 주민, 나머지는 예전처럼 무작위 마을 주민
+function helperMake(i, used, list, dps, lv) { return i === 0 ? helperNpc(i, used, list, dps, lv) : helperMakeOld(i, used, list, dps, lv); }
+function helperNpc(i, used, list, dps, lv) {
+  const left = HELP_NPC.filter(h => !used.has(h[0])), H = pick(left.length ? left : HELP_NPC); used.add(H[0]);
+  const [n, set, fi, bi, hair, hc, hh, job, lines] = H, cls = JOBS[job]?.cls || 'sword', src = pick(list)?.look || {};
+  const look = { lv, title: '', badge: '', tagc: '', aura: AURA_SETS[set] ? set : '', face: FACES[fi], body: BODIES[bi], eyes: set, hat: set, hair, hairC: HAIR_COLORS[hc], hatHair: hh, suit: set,
+    wsk: { sword: set, bow: set, staff: set }, cls, enh: src.enh || {}, equip: src.equip || {}, job, npc: 1 };
+  return { id: -(i + 1), n, look, job, far: cls !== 'sword', lines, dps: dps * rnd(...RAID_HELP.pow), x: RAID.W / 2 + rnd(-6, 6), y: RAID.H - 2.5, gx: 0, gy: 0, mvAt: 0, js: 0, bd: 0 };
+}
+function helperMakeOld(i, used, list, dps, lv) {
   const jobs = Object.keys(JOBS).filter(k => !JOBS[k].soon), job = pick(jobs), cls = JOBS[job].cls;
   const sets = Object.keys(AURA_SETS).filter(s => !JOB_SETS[s] || s === job), set = pick(sets), has = (L, k = 'id') => L.some(o => o[k] === set);
   const src = pick(list)?.look || {}, names = NPC_NAMES.filter(n => !used.has(n)), n = pick(names.length ? names : NPC_NAMES); used.add(n);
-  const look = { lv, title: '', badge: '', tagc: '', aura: set, face: pick(FACES.slice(0, 4)), body: pick(BODIES), eyes: has(EYE_SKINS) ? set : 'dot', hat: has(HATS) ? set : 'none',
+  const look = { lv, title: '', badge: '', tagc: '', aura: set, face: pick(FACES.slice(0, 4)), body: pick(BODIES), eyes: 'dot', hat: has(HATS) ? set : 'none',
     hair: pick(HAIRS.filter(h => h.id !== 'none')).id, hairC: pick(HAIR_COLORS), hatHair: true, suit: has(SUITS) ? set : '', wsk: WSKINS.some(o => o.t === cls && o.id === set) ? { [cls]: set } : {}, cls, enh: src.enh || {}, equip: src.equip || {}, job, npc: 1 };
+  if (/할아버지|할머니/.test(n)) { look.hairC = '#eeeeee'; look.eyes = 'line'; }   // 2026-11-26 사용자: 레이드 주민은 눈 스킨 없음 · 할아버지 · 할머니는 흰머리 · 실눈 (마을과 같게)
   const far = cls !== 'sword';
   return { id: -(i + 1), n, look, job, far, dps: dps * rnd(...RAID_HELP.pow), x: RAID.W / 2 + rnd(-6, 6), y: RAID.H - 2.5, gx: 0, gy: 0, mvAt: 0, js: 0, bd: 0 };
 }
@@ -207,7 +225,7 @@ export class Raid extends DurableObject {
   help(R, t, sec) {
     if (!R.hlp?.length) return;
     const k = R.hp / R.max, crowd = Object.keys(R.players).length >= 7;
-    const say = (h, key) => { const L = HS[key]; if (!L?.length) return; R.hsl ||= []; const s = pick(L.filter(x => !R.hsl.includes(x)).length ? L.filter(x => !R.hsl.includes(x)) : L); R.hsl = [...R.hsl, s].slice(-8); this.all({ t: 'hs', id: h.id, s }); };   // 최근 8줄은 다시 안 함
+    const say = (h, key) => { const L = key === 'any' && h.lines?.length && Math.random() < .5 ? h.lines : HS[key]; if (!L?.length) return; R.hsl ||= []; const s = pick(L.filter(x => !R.hsl.includes(x)).length ? L.filter(x => !R.hsl.includes(x)) : L); R.hsl = [...R.hsl, s].slice(-8); this.all({ t: 'hs', id: h.id, s }); };   // 최근 8줄은 다시 안 함
     if (R.rage && !R.hsRage) { R.hsRage = 1; pick(R.hlp).sayAt = t + 400; for (const h of R.hlp) if (h.sayK !== 'hi') h.sayK = 'rage'; }
     if (k < .15 && !R.hsLow) { R.hsLow = 1; const h = pick(R.hlp); h.sayAt = t + 300; h.sayK = 'low'; }
     for (const h of R.hlp) {

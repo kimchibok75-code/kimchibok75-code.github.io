@@ -121,7 +121,7 @@ export function settle(c, at, onGap = HUNT.onlineGap, pu, hk) {   // onGap: 100%
   const f = FIELDS[h.f], out = { sec: gap, offline, kills: 0, exp: 0, gold: 0, drops: [], sold: 0, up: 0, pots: 0, bosses: [], bossSkip: [], died: false };
   let D = derive(c);
   const st = { hp: Math.min(c.hp, D.maxHp), pots: c.pots, potAt: c.potAt, used: 0, cd: h.cd || {}, sh: 0, bt: 0, fy: h.fy?.[0] || 0, fn: h.fy?.[1] || 0, fm: h.fy?.[2] || 0, fr: h.fy?.[3] || .5, mapCnt: INCENSE.base + incLv(c) };   // fy: 요정 남은 초 (정산 사이에도 이어짐) · mapCnt: 사냥터 몬스터 수 (화면과 같음, 전직 광역 공격용)
-  let steps = 0, onG = 0, onE = 0, onT = 0;   // 화면을 켜 둔 몫(offLeft가 다 쓰인 뒤)의 골드·경험치·시간 → life.hgr
+  let steps = 0, onG = 0, onE = 0, onT = 0, scrK = 0;   // scrK: 화면에서 실제로 잡은 마리 수 (life.hkr 분당 처치 속도)   // 화면을 켜 둔 몫(offLeft가 다 쓰인 뒤)의 골드·경험치·시간 → life.hgr
   if (scr) {   // 화면에서 쓰러뜨린 몬스터 (이 사냥터 몬스터만 · 고장 막기로 요청 한 번에 종류마다 2,000마리까지)
     const K = rep?.k && typeof rep.k === 'object' && D.hit > 0 ? rep.k : {};   // 2026-11-25 무기가 없으면 처치 보상 없음
     // 2026-11-25 보안: 처치 수 상한 = 그 시간 동안 사냥터에 나올 수 있는 몬스터 수 (화면은 몬스터가 쓰러지고 3초 뒤에 새로 나옴 → 한 자리에서 3초에 1마리가 최대)
@@ -131,10 +131,18 @@ export function settle(c, at, onGap = HUNT.onlineGap, pu, hk) {   // onGap: 100%
     let left = Math.min(req, allow); if (req > allow) out.cheat = { req, allow, sec: Math.round(el), f: f.n };   // 넘친 몫은 안 줌 → index.js가 의심 기록
     for (const [k, v] of Object.entries(K)) {
       if (!Object.hasOwn(MONS, k) || !f.mons.includes(k)) continue;
-      const n = Math.min(left, Math.max(0, Math.min(2000, Math.floor(+v || 0)))); left -= n;
+      const n = Math.min(left, Math.max(0, Math.min(2000, Math.floor(+v || 0)))); left -= n; scrK += n;
       for (let i = 0; i < n; i++) { const lv0 = c.lv, [g, e] = reward(c, h, out, f, MONS[k], D, false, 1); onG += g; onE += e; if (c.lv !== lv0) D = derive(c); }
     }
     h.t += online + Math.max(0, Math.min(online * 4 + 5, +rep?.ex || 0)); onT += online;   // ex = 개발자 3배속으로 더 흐른 게임 시간 (테스트 서버만, index.js가 거름) → 보스 시계도 3배
+  }
+  // 2026-11-26 제보 (민대21: 갱신하면 분당 처치 100 → 60): 화면 보호기(창이 가려지거나 내려감) 동안은 서버가 가상 전투로 계산해서 실제 화면보다 느렸음
+  //   → 화면에서 실제로 잡던 분당 처치 수(life.hkr, 최근 30분 무게 평균)가 1분 넘게 쌓여 있으면 그 속도로 이 사냥터 몬스터를 잡은 것으로 침. 보스는 예전처럼 아래에서
+  const svk = !scr && onGap !== HUNT.onlineGap && Array.isArray(c.life?.hkr) && c.life.hkr[1] >= 60 && c.life.hkr[0] > 0 ? c.life.hkr[0] : 0;
+  if (svk && sec > 0) {
+    const want = sec * svk / 60 + (h.kfr || 0), n = Math.min(5000, Math.floor(want)); h.kfr = want - n;
+    for (let i = 0; i < n; i++) { const lv0 = c.lv, [g, e] = reward(c, h, out, f, MONS[pick(f.mons)], D, false, 1); onG += g; onE += e; if (c.lv !== lv0) D = derive(c); }
+    h.t += sec; onT += sec; sec = 0;
   }
   // 2026-11-21 보스 시간이 됐으면 남은 시간이 없어도 바로 보스전 (화면이 보스 시간에 맞춰 정산을 부름. 쓴 시간은 debt로 넘어감)
   if (D.hit <= 0) sec = 0;   // 2026-11-25 무기가 없으면 공격 못 함 → 아무것도 못 잡음 (보스도)
@@ -169,6 +177,7 @@ export function settle(c, at, onGap = HUNT.onlineGap, pu, hk) {   // onGap: 100%
   }
   c.hp = Math.max(0, Math.round(st.hp)); out.pots = used; h.pots += used;
   // 2026-11-21 내 실제 사냥 속도 (1분당 골드·경험치): 최근 30분(HUNT_RATE.keep)쯤을 무게로 한 평균
+  if (c.life && scr && online >= 5 && D.hit > 0) { const [k0, w0] = Array.isArray(c.life.hkr) ? c.life.hkr : [0, 0], w = Math.min(HUNT_RATE.keep, w0 + online), k = online / (Math.min(HUNT_RATE.keep, w0) + online); c.life.hkr = [Math.round((k0 + (scrK / online * 60 - k0) * k) * 10) / 10, Math.round(w)]; }   // 2026-11-26 화면에서 잡은 분당 처치 수 (화면 보호기 계산용)
   if (c.life && onT >= 10) {
     const [g0, e0, w0] = Array.isArray(c.life.hgr) ? c.life.hgr : [0, 0, 0], w = Math.min(HUNT_RATE.keep, w0 + onT), k = onT / (Math.min(HUNT_RATE.keep, w0) + onT);
     const P = derive(c, { fx: awayFx(c) }), pg = (100 + (P.goldB || 0)) / (100 + (D.goldB || 0)), pe = (100 + (P.expB || 0)) / (100 + (D.expB || 0));   // 2026-11-25 버프 뺀 몫도 따로 (방치 보상용)

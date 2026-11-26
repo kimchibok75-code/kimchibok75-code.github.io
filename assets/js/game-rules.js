@@ -442,6 +442,10 @@ export const shardAvg = (box, lv) => { const od = gachaOddsOf(box, lv), gs = Obj
   let s = 0; od.forEach((p, i) => { if (p > 0) for (const [k, g] of gs) s += (p / sp) * (g.p / gp) * shardOf({ st: i + 1, g: k }); }); return s; };
 export const shardBackOf = gacha => { let t = 0; for (const box of ['w', 'a']) { const n = gacha?.[box] || 0; let i = 0; while (i < n) { const lv = gachaInfo(i).lv; let j = i; while (j < n && gachaInfo(j).lv === lv) j++; t += (j - i) * shardAvg(box, lv); i = j; } } return Math.round(t); };
 // 대장간 '파편' 탭 교환 (값 = 파편 수). 2026-11-24 사용자: 옵션 변경권 3종만
+// 2026-11-26 사용자: 💰 분수 잭팟 개편 = 도둑 사건 (심리전). 숫자는 여기서만 바꾸면 됨
+// 잭팟이 나오면 당첨자가 '돈 훔치기' / '정직하게 살기'(보유 골드 10% 기부) 고름 → 훔치면 30초 목격자 모집 → 5명 이상이면 체포(5분 감옥, 자동 채석)
+// 감옥에서 언제든 목격자 매수(잭팟 30%를 목격자에게 나눔 · 바로 출소) 또는 공범 지목(목격자 1명이 50% · 그 사람도 5분 감옥)
+export const HEIST = { on: true, honest: .1, choose: 60, recruit: 30, need: 5, jail: 300, bribe: .3, acc: .5, keepDone: 1800 };
 // 2026-11-25 사용자: ⬆️ 등급 업 주문서 — 착용 장비 하나의 등급을 한 단계 올림 (최대 신화). 성공 20% · 실패 60%(그대로) · 파괴 20%(장비 사라짐)
 export const GRADE_UP = { ok: 20, fail: 60, boom: 20 };
 export const gradeNext = g => { const K = Object.keys(GRADES), i = K.indexOf(g); return i >= 0 && i < K.length - 1 ? K[i + 1] : null; };
@@ -1186,7 +1190,7 @@ export function checkDaily(c, t) {
 // ───────── 마을 주민 NPC 임무 (2026-11-17) ─────────
 // 6시간마다 (2026-11-20 3 → 6시간) 주민 5명이 새로 옴 (시간으로 정해져서 화면·서버가 똑같이 계산). 주민마다 소소한 임무 하나, 한 번에 3개까지 받음
 // 저장: life.npc = { blk, q: { 주민 번호: { b: 받을 때의 cnt 값, s: 0 하는 중 / 1 끝, t: 안부 전함 } } }
-export const NPC_BLOCK = 6 * 3600e3, NPC_N = 5, NPC_MAX = 3;
+export const NPC_BLOCK = 6 * 3600e3, NPC_N = 5, NPC_MAX = 5;   // 2026-11-26 사용자: 다섯 명 임무를 다 받을 수 있게 (예전 3개)
 export const NPC_NAMES = ['떡집 할머니', '우체부 민수', '꼬마 하늘이', '어부 박씨', '꽃집 수아', '나무꾼 철이', '여행자 루루', '고양이 집사 은비', '농부 덕배', '화가 모네', '제빵사 호두', '기자 나래',
   '탐정 콩이', '음유시인 솔', '약초꾼 다래', '견습 대장장이 쇠돌', '산책하는 할아버지', '수다쟁이 봄이', '모험가 지호', '낚시광 도리'];
 // k = 세는 기록(cnt) · v = [최소, 최대] · ask = 부탁하는 말 · thx = 끝났을 때 말 ({v} = 개수, {to} = 안부 받을 주민)
@@ -1199,22 +1203,34 @@ export const NPC_TASKS = [
   { k: 'wish', n: '분수에 소원 빌기', v: [1, 1], i: '⛲', ask: ['광장 분수에 소원을 빌면 이루어진대요. 저 대신 한 번 빌어 줄래요?'], thx: '제 소원도 이루어지겠죠? 헤헤' },
   { k: 'job', n: '카페 알바 하기', v: [1, 1], i: '☕', ask: ['카페 사장님이 일손이 모자라대요. 알바 한 번만 도와줄래요?'], thx: '사장님이 엄청 고마워하셨어요!' },
   { k: 'gacha', n: '장비 뽑기 {v}번', v: [1, 3], i: '🎰', ask: ['가챠센터 새 상자가 궁금해! 대신 {v}번만 뽑아 봐 줄래?'], thx: '오, 뭐 나왔어? 다음엔 나도 해 봐야지!' },
+  // 2026-11-26 사용자: 몬스터 처치 (10 · 30마리) · 왕 주민에게 배달
+  { k: 'kills', n: '몬스터 {v}마리 잡기', v: [10, 10], i: '⚔️', ask: ['마을 밖 몬스터 때문에 무서워서 못 나가겠어요… {v}마리만 혼내 줄래요?', '사냥터 몬스터가 늘었대요. {v}마리만 잡아 줘요!'], thx: '덕분에 마음 놓고 다닐 수 있겠어요!' },
+  { k: 'kills', n: '몬스터 {v}마리 잡기', v: [30, 30], i: '⚔️', ask: ['몬스터가 너무 많아졌어요! {v}마리만 싹 정리해 줄래요?', '용감한 이웃님, 몬스터 {v}마리만 부탁해요!'], thx: '역시 든든해요! 마을이 조용해졌어요' },
+  { k: 'deliv', n: '{to}에게 배달하기', v: [1, 1], i: '📦', ask: ['이 꾸러미를 {to}에게 배달해 줄래요? 꼭 직접 전해 주세요!', '{to}가 주문한 물건이 왔어요. 대신 갖다줄래요?'], thx: '배달 고마워요! 받았다고 연락 왔어요' },
   { k: 'talk', n: '{to}에게 안부 전하기', v: [1, 1], i: '💌', ask: ['{to}에게 안부 좀 전해 줄래요? 요즘 통 못 봤거든요', '이 편지를 {to}에게 전해 주세요!'], thx: '안부 잘 전해 줬군요! 고마워요' },
 ];
 export const npcBlk = t => Math.floor(t / NPC_BLOCK);
 export const npcLeft = t => (npcBlk(t) + 1) * NPC_BLOCK - t;
 // 그 시간대 주민 목록: { i, name, face, body, eyes, hair, hairC, sp(자리 번호 씨앗), task: { k, n, v, i, ask, thx, to } }
+// 배달 받는 사람: 건물 앞 왕 주민 (화면 KC · SM · BS · ES)
+export const NPC_DELIV = [['kc', '낚시왕 김참치'], ['sm', '농사왕 심어라'], ['bs', '사냥왕 야채만'], ['es', '강화왕 손미끌']];
+export const NPC_V2 = 83136;   // 2026-11-27 09:00(한국)부터 새 규칙: 다섯 주민의 임무 종류가 겹치지 않음 + 새 임무 (그 전 주민은 예전 그대로라 받은 임무가 안 바뀜)
 export function npcList(blk) {
   const r = seeded('npc' + blk), names = [...NPC_NAMES], pick = a => a[Math.floor(r() * a.length)], out = [];
   for (let i = 0; i < NPC_N; i++) {
     const name = names.splice(Math.floor(r() * names.length), 1)[0];
-    out.push({ i, name, face: pick(FACES), body: pick(BODIES), eyes: pick(['dot', 'dot', 'happy']), hair: pick(HAIRS.filter(h => h.id !== 'none')).id, hairC: pick(HAIR_COLORS), sp: Math.floor(r() * 1e6), tk: Math.floor(r() * NPC_TASKS.length), vr: r(), ar: r() });
+    out.push({ i, name, face: pick(FACES.slice(0, 8)),   /* 2026-11-26 사용자: 9번 · 10번 피부색(흰색 · 회색)은 주민에게 안 나옴 */ body: pick(BODIES), eyes: pick(['dot', 'dot', 'happy']), hair: pick(HAIRS.filter(h => h.id !== 'none')).id, hairC: pick(HAIR_COLORS), sp: Math.floor(r() * 1e6), tk: Math.floor(r() * 9) /* 예전 임무 9종 그대로 (난수 순서 유지) */, vr: r(), ar: r() });
   }
+  for (const p of out) if (/할아버지|할머니/.test(p.name)) { p.hairC = '#eeeeee'; p.eyes = 'line'; }   // 2026-11-26 사용자: 할아버지 · 할머니는 흰머리 · 실눈
+  const OLD = NPC_TASKS.filter(x => x.k !== 'kills' && x.k !== 'deliv'), used = new Set();
   for (const p of out) {
-    const T0 = NPC_TASKS[p.tk], v = T0.v[0] + Math.floor(p.vr * (T0.v[1] - T0.v[0] + 1));
-    const to = T0.k === 'talk' ? out[(p.i + 1 + Math.floor(p.ar * (NPC_N - 1))) % NPC_N] : null;
-    const fill = s => s.replace('{v}', v).replace('{to}', to?.name || '');
-    p.task = { k: T0.k, v, i: T0.i, n: fill(T0.n), ask: fill(T0.ask[Math.floor(p.ar * T0.ask.length)]), thx: T0.thx, to: to ? to.i : -1 };
+    let T0;
+    if (blk < NPC_V2) T0 = OLD[p.tk];   /* 예전 규칙 (그 시간대 주민은 그대로) */
+    else { const free = NPC_TASKS.filter(x => !used.has(x.k)); T0 = free[Math.floor(p.ar * 7919) % free.length]; used.add(T0.k); }   /* 2026-11-26 사용자: 이미 뜬 임무 종류는 안 나옴 */
+    const v = T0.v[0] + Math.floor(p.vr * (T0.v[1] - T0.v[0] + 1));
+    const to = T0.k === 'talk' ? out[(p.i + 1 + Math.floor(p.ar * (NPC_N - 1))) % NPC_N] : null, dv = T0.k === 'deliv' ? Math.floor(p.vr * 977) % NPC_DELIV.length : -1;
+    const fill = s => s.replace('{v}', v).replace('{to}', to?.name || (dv >= 0 ? NPC_DELIV[dv][1] : ''));
+    p.task = { k: T0.k, v, i: T0.i, n: fill(T0.n), ask: fill(T0.ask[Math.floor(p.ar * T0.ask.length)]), thx: T0.thx, to: to ? to.i : -1, dv };
   }
   return out;
 }
@@ -1223,7 +1239,7 @@ export function npcState(c, t) {
   if (!L.npc || typeof L.npc !== 'object' || L.npc.blk !== blk || !L.npc.q || typeof L.npc.q !== 'object') L.npc = { blk, q: {} };
   return L.npc;
 }
-export const npcProg = (c, q, task) => task.k === 'talk' ? (q.t ? 1 : 0) : Math.max(0, (c.life.cnt[task.k] || 0) - q.b);
+export const npcProg = (c, q, task) => task.k === 'talk' || task.k === 'deliv' ? (q.t ? 1 : 0) : Math.max(0, (c.life.cnt[task.k] || 0) - q.b);
 export const npcActive = st => Object.values(st.q).filter(q => q.s === 0).length;
 // 보상: 골드 (사냥 약 2분어치) + 경험치 (사냥 방치 약 3분어치) + 코인 1~2
 export const npcGold = lv => 400 + lv * 80;
