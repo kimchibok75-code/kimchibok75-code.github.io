@@ -1,8 +1,47 @@
 {
-  "updatedAt": 1795674188624,
+  "updatedAt": 1795700501930,
   "cafeId": 31260801,
   "url": "https://cafe.naver.com/kimchibok",
   "items": [
+    {
+      "id": 218,
+      "title": "광란의 광장 댄스 파티",
+      "board": "💬 치복 타운 자유 게시판",
+      "head": null,
+      "author": "김치복",
+      "time": 1795695084617,
+      "comments": 0,
+      "likes": 0,
+      "image": true,
+      "thumb": "https://cafeptthumb-phinf.pstatic.net/MjAyNjExMjZfMjEx/MDAxNzk1Njk1MDc3MDM1.omL0jjSZr4uFp1CMltOPnfRkIT6ztLwdhOOGqdIuKhwg._n0LHACnjd7i3xERbbPvlmlEZF7CiHe6aD_h2-MVpL4g.PNG/image.png",
+      "url": "https://cafe.naver.com/kimchibok/218"
+    },
+    {
+      "id": 217,
+      "title": "신나는? 감옥 생활",
+      "board": "💬 치복 타운 자유 게시판",
+      "head": null,
+      "author": "김치복",
+      "time": 1795676286750,
+      "comments": 0,
+      "likes": 0,
+      "image": true,
+      "thumb": "https://cafeptthumb-phinf.pstatic.net/MjAyNjExMjZfMTU2/MDAxNzk1Njc2MDUzMTc1.MBKmOM342IasuDdjCge-WOC-EL0cX4rVPmGTukjEX_Qg.uL-RhWVBgS-HXuLroSRGPKX_4pwzASgN8_CH_eMRSQQg.PNG/image.png",
+      "url": "https://cafe.naver.com/kimchibok/217"
+    },
+    {
+      "id": 216,
+      "title": "레인보우 배추와 신나는 추억",
+      "board": "💬 치복 타운 자유 게시판",
+      "head": null,
+      "author": "김치복",
+      "time": 1795675711453,
+      "comments": 1,
+      "likes": 0,
+      "image": true,
+      "thumb": "https://cafeptthumb-phinf.pstatic.net/MjAyNjExMjZfMTk1/MDAxNzk1Njc1NjkyMTg1.uWzuGvZGjZPUrJKgZx5ypJojD1DYDJ-ScE-Qnf8BDcgg.Rt_wEmkkU6vRXYJSfx87y-ktOf11AiXoq-ls4a7hrGog.PNG/image.png",
+      "url": "https://cafe.naver.com/kimchibok/216"
+    },
     {
       "id": 215,
       "title": "아니;; 첫 잭팟 당첨 됐는데... 이러고 감옥도 못 감",
@@ -10,7 +49,7 @@
       "head": null,
       "author": "김치복",
       "time": 1795674025480,
-      "comments": 0,
+      "comments": 1,
       "likes": 0,
       "image": true,
       "thumb": "https://cafeptthumb-phinf.pstatic.net/MjAyNjExMjZfMTcg/MDAxNzk1Njc0MDA5NjAz.Hqdq2Ku40wcr4LLtyRMgVedZJ-PZ2idI_cHm8S8RhjEg._RrN6Q8EeVqVrfwYp7zbfD99ujiG6J2XtdJpEX0y50sg.PNG/image.png",
@@ -23,7 +62,7 @@
       "head": null,
       "author": "김치복",
       "time": 1795673552040,
-      "comments": 0,
+      "comments": 1,
       "likes": 0,
       "image": true,
       "thumb": "https://cafeptthumb-phinf.pstatic.net/MjAyNjExMjZfMTcg/MDAxNzk1NjczNTM2MzIw.qzxVLc2GvSskC2DJxTFPRJBMw3OikSRhR3o0DTlyRgUg.hpVWfkiEkU2TNfqtovZYrH7obqlkmYdsEijsmOcAWTEg.PNG/image.png",
@@ -223,45 +262,6 @@
       "image": false,
       "thumb": null,
       "url": "https://cafe.naver.com/kimchibok/199"
-    },
-    {
-      "id": 198,
-      "title": "나만의 편의성 모드 업데이트 했습니다!",
-      "board": "🗺️ 림월드 자유 게시판",
-      "head": null,
-      "author": "김치복",
-      "time": 1794763328553,
-      "comments": 1,
-      "likes": 0,
-      "image": false,
-      "thumb": null,
-      "url": "https://cafe.naver.com/kimchibok/198"
-    },
-    {
-      "id": 197,
-      "title": "안녕하세요 반갑습니다",
-      "board": "🍀 가입 인사",
-      "head": null,
-      "author": "진다희",
-      "time": 1794755119557,
-      "comments": 1,
-      "likes": 0,
-      "image": false,
-      "thumb": null,
-      "url": "https://cafe.naver.com/kimchibok/197"
-    },
-    {
-      "id": 196,
-      "title": "림월드 다양한 인종형 구울로 만들기",
-      "board": "📋 공략, 팁",
-      "head": null,
-      "author": "뿔베리",
-      "time": 1794712681817,
-      "comments": 4,
-      "likes": 0,
-      "image": true,
-      "thumb": "https://cafeptthumb-phinf.pstatic.net/MjAyNjExMTVfMTY4/MDAxNzk0Njc0MTUzNzA1.flOM0JkTlrCeAyRq7dMuDO9xy449NoanLDLKD8Rs4pIg.9JkrbuPxuxrpvMOYNbEC2p4ViNrQzYDh7qSgOikTuykg.JPEG/20261114143410_1.jpg",
-      "url": "https://cafe.naver.com/kimchibok/196"
     }
   ]
 }
