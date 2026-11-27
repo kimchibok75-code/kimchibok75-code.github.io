@@ -1,6 +1,6 @@
 // 치복 온라인 서버 (Cloudflare Worker + D1) — 1단계: 계정 · 로그인 · 저장 / 2단계: 사냥 · 상점 · 강화
 // 계산과 검사는 전부 서버가 함. 화면이 보낸 숫자는 믿지 않음.
-import { ACCS, accCost, cafeMul, INCENSE, SAVER, saverLife, jobGuests, CAFE, cafeLv, cafeGain, GUIDE_Q, GUIDE_MARKS, guideQ, guideProg, guideInit, guideNext, npcExp as guideExp, TAG_COLORS, auraOk, RODS, BAITS, KINGS, kingNext, kingNeed, kingGoal, kingReady, hasBadge, fkItem, OWNER_NICK, jobTips, nickChecks, pwChecks, allOk, newCharacter, derive, makeItem, FACES, BODIES, HAIRS, hairId, HAIR_COLORS, EYES, MW, MH, T, STATS, SLOTS, CLASSES, HATS, EYE_SKINS, SUITS, WSKINS, wskKey, POTS, FIELDS, ENH_COST, ENH_MAX, HUNT, spentPoints, itemName, enhRate, JOB, FISHING, rollFish, fishHit, isBigFish,
+import { cropW, ACCS, accCost, cafeMul, INCENSE, SAVER, saverLife, jobGuests, CAFE, cafeLv, cafeGain, GUIDE_Q, GUIDE_MARKS, guideQ, guideProg, guideInit, guideNext, npcExp as guideExp, TAG_COLORS, auraOk, RODS, BAITS, KINGS, kingNext, kingNeed, kingGoal, kingReady, hasBadge, fkItem, OWNER_NICK, jobTips, nickChecks, pwChecks, allOk, newCharacter, derive, makeItem, FACES, BODIES, HAIRS, hairId, HAIR_COLORS, EYES, MW, MH, T, STATS, SLOTS, CLASSES, HATS, EYE_SKINS, SUITS, WSKINS, wskKey, POTS, FIELDS, ENH_COST, ENH_MAX, HUNT, spentPoints, itemName, enhRate, JOB, FISHING, rollFish, fishHit, isBigFish,
   GACHA, GACHA_TEN, gachaInfo, rollGacha, itemPower, dismantle, GRADES, PRESETS, defaultPresets, totalPoints,
   fixLife, cntAdd, checkTitles, titleOf, FISH_SHOP, FISH_BY, FISH_BAG, FISH_STORE, CROP_STORE, FISH_COIN_GOLD, FISH_PRICE_MAX, FG_KEYS, CROP_BY, HOES, FERTS, FARM, farmPlots, rollCrop, isBigCrop, FARM_COIN_GOLD, GATHER, WORK, workSettle, HOUSE, WISH, rollWish, setWishTop, wishGold, wishExp, START, LV_CAP, TITLES, rollOpts, STAGES, maxSt,
   SKILLS, SK_RARE, SK_NEED, SK_MAX, skLv, SKILL_GACHA, skGachaInfo, rollSkill, skAllMax,
@@ -617,7 +617,7 @@ const GAME = {
       const sg0 = c.gold, g = saverLife(c, Math.min((at - sv.last) / 1000, SAVER.gap), sv.au, sv.aup);   /* 2026-11-28 체크한 일(aup)대로 */ if (c.gold > sg0) cntAdd(c, 'svG', c.gold - sg0);
       if (g) { for (const x in g) if (x[0] !== '_') sv.got[x] = (sv.got[x] || 0) + g[x]; after = saverRank(env, user, g);
         if (g._lf) { legend = ['fish', { id: g._lf.id, n: g._lf.n, len: g._lf.len, p: g._lf.price }]; chronL = ['fish', `전설 물고기 ${g._lf.n} ${g._lf.len}cm를 낚았어요!`]; }   // 보호기 중 전설도 손으로 낚을 때처럼 알림
-        else if (g._lc) { const x = CROP_BY[g._lc.id]; legend = ['crop', { id: g._lc.id, n: x.n, g: g._lc.g, p: g._lc.p }]; chronL = ['farm', `전설 작물 ${x.n}을(를) 수확했어요!`]; } }   // 2026-11-23 보호기 중에 낚은·수확한 것도 낚시·농사 랭킹판에
+        else if (g._lc) { const x = CROP_BY[g._lc.id]; legend = ['crop', { id: g._lc.id, n: x.n, g: g._lc.g, p: g._lc.p }]; chronL = ['farm', `전설 작물 ${x.n} ${cropW(g._lc.g)}을(를) 수확했어요!`]; } }   // 2026-11-23 보호기 중에 낚은·수확한 것도 낚시·농사 랭킹판에
     }
     const au = ['all', 'tree', 'rock', 'fish', 'farm', 'cafe', 'woodonly', 'mineonly'].includes(b.au) ? b.au : '';
     const aup = Array.isArray(b.aup) ? [...new Set(b.aup.filter(x => ['farm', 'tree', 'rock', 'fish', 'sea'].includes(x)))] : undefined;   // 2026-11-28 체크한 일 (카페는 au='cafe')   // 2026-11-23 자동 생활 종류도 기억 (낚시만이면 낚시만 계산)
@@ -1287,7 +1287,7 @@ const GAME = {
         best_w_crop = CASE WHEN excluded.best_w > best_w THEN excluded.best_w_crop ELSE best_w_crop END, best_w = MAX(best_w, excluded.best_w)`)
       .bind(user.id, got.length, bp.p, info(bp), bw.g, info(bw)).run();
     const lg = got.filter(g => g.grade === 'legend').reduce((a, x) => (!a || x.p > a.p ? x : a), null);
-    return { got, lexp, after, lucky: lucky ? { k: 'crop', n: lucky } : 0, legend: lg ? ['crop', { id: lg.id, n: CROP_BY[lg.id].n, g: lg.g, p: lg.p }] : null, log: ['harvest', `${got.length}개`], chron: got.some(g => g.grade === 'legend') ? ['farm', `전설 작물 ${got.filter(g => g.grade === 'legend').map(g => CROP_BY[g.id].n).join(', ')}을(를) 수확했어요!`] : null };
+    return { got, lexp, after, lucky: lucky ? { k: 'crop', n: lucky } : 0, legend: lg ? ['crop', { id: lg.id, n: CROP_BY[lg.id].n, g: lg.g, p: lg.p }] : null, log: ['harvest', `${got.length}개`], chron: got.some(g => g.grade === 'legend') ? ['farm', `전설 작물 ${got.filter(g => g.grade === 'legend').map(g => `${CROP_BY[g.id].n} ${cropW(g.g)}`).join(', ')}을(를) 수확했어요!`]   /* 2026-11-28 사용자: 작물도 무게 */ : null };
   },
   // 작물 가방 팔기: ks = 팔 작물 번호들. 확인 창의 합계(want)와 다르면 거절
   '/api/farm/sell'(c, b) {
