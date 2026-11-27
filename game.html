@@ -2845,9 +2845,9 @@ function drawChar(ctx, x, y, c, t = 0, scale = 1) {
   // 벌목·채광·낚시 중에는 무기 대신 도구 (c.tool: axe 도끼 · pick 곡괭이 · rod 낚싯대). 도끼·곡괭이는 팔을 들었다 내려찍음
   const tool = HT || dn >= 0 ? null : c.tool, tw = tool === 'axe' || tool === 'pick' ? (c.toolBusy ? 1 : c.toolW ?? Math.sin((c.toolT || 0) * 10 - 1.6) * .5 + .5) : 0;   // toolW: gatherTick이 타격 박자에 맞춰 정함 (1 = 내려찍은 자세)
   const cl = c.cls || 'sword', wk = c.wsk?.[cl], W = c.fz || tool || dn >= 0 ? null : eq[cl]?.st ? eq[cl] : wk ? { slot: cl, st: 1 } : null, wt = W?.slot, far = wt === 'staff' || wt === 'bow', sw = c.swing > 0 ? Math.min(1, c.swing / (c.swMax || .18)) : 0;
-  const arm = tool === 'axe' || tool === 'pick' ? -2.5 + tw * 2.3 : (c.fz || tool === 'rod') && !HT ? -1.25 : sw ? (far ? -1.5 + sw * .35 : -3.5 + (1 - sw ** 2) * 3) : dn >= 0 ? dR : -.25 - walk * .45, sx = 9, sy = -17 - bob;   // 2026-11-20 근접: 머리 뒤에서 앞 아래로 내려베기 (처음에 빠르게)
+  const arm = tool === 'ladle' ? -.3 - (c.pourW || 0) * 1.9 : tool === 'axe' || tool === 'pick' ? -2.5 + tw * 2.3 : (c.fz || tool === 'rod') && !HT ? -1.25 : sw ? (far ? -1.5 + sw * .35 : -3.5 + (1 - sw ** 2) * 3) : dn >= 0 ? dR : -.25 - walk * .45, sx = 9, sy = -17 - bob;   // 2026-11-20 근접: 머리 뒤에서 앞 아래로 내려베기 (처음에 빠르게)
   P.push({ path: at(sx, sy, arm, R(-2.5, 0, 5, 10, 2.5)), c: su?.sleeve || c.face });
-  if (tool && TOOL_P[tool] && !(tool === 'rod' && c.fz)) for (const p of TOOL_P[tool]) P.push({ ...p, path: at(sx, sy, arm, at(0, 9, tool === 'rod' ? 1.95 : 1.25, p.path)) });   // 도구 (낚싯대는 던졌을 때 drawRods가 그림)
+  if (tool && TOOL_P[tool] && !(tool === 'rod' && c.fz)) for (const p of TOOL_P[tool]) P.push({ ...p, path: at(sx, sy, arm, at(0, 9, tool === 'rod' ? 1.95 : tool === 'ladle' ? 1.05 + (c.pourTip || 0) * .22 - arm : 1.25, p.path)) });   // 도구 (낚싯대는 던졌을 때 drawRods가 그림)
   if (W) { const tilt = wt === 'bow' ? (sw ? -arm : .8) : wt === 'staff' ? (sw ? -arm + .5 : .75) : sw ? 2.85 : 1.2;   /* 2026-11-20 검: 휘두를 때는 칼날을 팔 방향으로 펴서 칼끝이 위→아래로 지나감 (예전엔 칼날이 팔 반대쪽이라 올려치기처럼 보였음) */ /* 2026-11-18: 서 있을 때 활·지팡이를 바깥으로 기울여 얼굴을 덜 가림 */ for (const p of (wk ? wskParts(wt, wk) : weaponParts(W))) P.push({ ...p, path: at(sx, sy, arm, at(0, 9, tilt, p.path)), ...(p.after && { after: at(sx, sy, arm, at(0, 9, tilt, p.after)) }), ...(p.ink && { ink: (g, O) => at(sx, sy, arm, at(0, 9, tilt, q => p.ink(q, O)))(g) }) }); }
   P.push({ path: at(sx, sy, arm, E(0, 9, 3.1, 3.1)), c: c.face });
   if (bInv > 0) {   // 브레이크: 머리 꼭대기(0, -45)를 축으로 뒤집으며 바닥으로 → 헤드스핀은 좌우로 납작해졌다 펴지며 빙글빙글
@@ -6450,30 +6450,53 @@ function saPick(x, y, r = 24) {
   SA.pills.forEach((s, i) => { const d = Math.hypot(x - (s.x - s.hd * 18), y - s.y); if (d < bd) { bd = d; best = 100 + i; } });
   return best;
 }
-const SA_ST = { x: 385, y: 290, box: [298, 212, 472, 368], cd: 2.2 };
+// ♨️ 화로에 물 붓기 (2026-11-28 사용자: 손에 바가지를 들고 위에서 천천히 부음). 화로 왼쪽/오른쪽에 서서 바가지를 들어 올림 → 천천히 기울임 → 물줄기가 돌에 떨어지며 취이익 + 김
+//   다른 사람에게도: 실시간 atk a: 4 (서버는 그대로 넘겨 줌). 자세는 drawChar의 tool 'ladle' (pourW 들어 올림 0~1 · pourTip 기울임 0~1)
+const SA_ST = { x: 385, y: 290, box: [298, 212, 472, 368], dur: 3, land: [332, 438] };
 const saStoveHit = (x, y) => x > SA_ST.box[0] && x < SA_ST.box[2] && y > SA_ST.box[1] && y < SA_ST.box[3];
 const saStoveNear = () => me.x > SA_ST.box[0] - 34 && me.x < SA_ST.box[2] + 34 && me.y > SA_ST.box[1] - 30 && me.y < SA_ST.box[3] + 40;
-function saStoveGo() {   // 화로 둘레에서 가장 가까운 빈 자리로
-  if (saStoveNear()) return saPour();
-  const [a, b, c, d] = SA_ST.box, cand = [[me.x, b - 14], [me.x, d + 12], [a - 16, me.y], [c + 16, me.y]].map(([x, y]) => [Math.max(a - 16, Math.min(c + 16, x)), Math.max(b - 14, Math.min(d + 12, y))]).filter(([x, y]) => saFree(x, y));
-  if (!cand.length) return saPour();
-  cand.sort((p, q) => Math.hypot(p[0] - me.x, p[1] - me.y) - Math.hypot(q[0] - me.x, q[1] - me.y));
-  if (me.sp >= 0) saPose(-1);
-  RD.goal = { x: cand[0][0], y: cand[0][1] }; RD.pend = 'pour';
+const saStoveSpot = () => { const L = me.x < SA_ST.x; return { x: L ? SA_ST.box[0] - 14 : SA_ST.box[2] + 14, y: Math.max(284, Math.min(298, me.y)) }; };
+function saStoveGo() {
+  if (me.pm) return;
+  const s = saStoveSpot(); if (me.sp >= 0) saPose(-1);
+  if (Math.hypot(s.x - me.x, s.y - me.y) < 8) return saPour();
+  RD.goal = { x: s.x, y: s.y }; RD.pend = 'pour';
 }
 function saPour() {
-  const now = performance.now(); if (now - (RD.pourAt || 0) < SA_ST.cd * 1000) return; RD.pourAt = now;
-  if (me.sp >= 0) saPose(-1);
-  if (Math.abs(SA_ST.x - me.x) > 4) me.dir = SA_ST.x < me.x ? -1 : 1;
-  saPourFx(me); netSend({ t: 'atk', a: 4 });
+  if (me.pm) return; if (me.sp >= 0) saPose(-1);
+  me.dir = SA_ST.x < me.x ? -1 : 1; me.pm = { t: 0 }; netSend({ t: 'atk', a: 4 });
 }
-function saPourFx(p) {   // 바가지 물줄기 → 0.35초 뒤 돌에 닿으며 취이익 + 김 왈칵
-  const sx = p.x + (SA_ST.x < p.x ? -12 : 12), sy = p.y - 30, tx = SA_ST.x + (Math.random() - .5) * 40, ty = SA_ST.y + 8 + (Math.random() - .5) * 20;
-  (RD.pour ||= []).push({ sx, sy, tx, ty, t: 0 });
-  if (p === me || Math.hypot(p.x - me.x, p.y - me.y) < 260) sfx('water', 1);
-  setTimeout(() => { if (!RD?.sa) return; if (p === me || Math.hypot(p.x - me.x, p.y - me.y) < 320) sfx('sizzle'); if (p === me) RD.shake = Math.max(RD.shake || 0, .12);
-    for (let i = 0; i < 26; i++) RD.steam.push({ x: tx + (Math.random() - .5) * 70, y: ty - Math.random() * 16, t: 0, life: 2.6 + Math.random() * 2.4, r: 14 + Math.random() * 14, g: 50 + Math.random() * 50, vy: 38 + Math.random() * 46, ph: Math.random() * 6.28, sw: 8 + Math.random() * 12, a: .22 + Math.random() * .16 });
-    for (let i = 0; i < 10; i++) (RD.drops ||= []).push({ x: tx, y: ty, vx: (Math.random() - .5) * 130, vy: -60 - Math.random() * 90, t: 0 }); }, 350);
+function saPourFx(p) { if (!p.pm) { p.pm = { t: 0 }; p.dir = SA_ST.x < p.x ? -1 : 1; } }
+const saEz = k => k * k * (3 - 2 * k);
+function saPmPose(pm) {   // 0~.7초 들어 올림 → .7~2.4초 천천히 기울임 → 2.4~3초 내림
+  const t = pm.t; if (t < .7) return { pw: saEz(t / .7), tip: 0 };
+  if (t < 2.4) return { pw: 1, tip: saEz((t - .7) / 1.7) };
+  const k = saEz(Math.min(1, (t - 2.4) / .6)); return { pw: 1 - k, tip: 1 - k };
+}
+const saPm = c => { if (!c.pm) return {}; const P = saPmPose(c.pm); return { tool: 'ladle', pourW: P.pw, pourTip: P.tip }; };
+function saLip(o) {   // 바가지 끝 (drawChar와 같은 계산: 어깨 (9, -17) → 손 → 도구)
+  const P = saPmPose(o.pm), a = -.3 - P.pw * 1.9, th = 1.05 + P.tip * .22, hx = 9 - 9 * Math.sin(a), hy = -17 + 9 * Math.cos(a), px = -1.5, py = -38;
+  const lx = hx + px * Math.cos(th) - py * Math.sin(th), ly = hy + px * Math.sin(th) + py * Math.cos(th), d = o.dir < 0 ? -1 : 1;
+  return { x: o.x + d * lx, y: o.y + ly, d, P };
+}
+function saPourTick(o, dt) {   // 물줄기가 흐르는 동안 돌에서 김 · 물방울 · 소리
+  if (!o.pm) return; o.pm.t += dt; if (o.pm.t >= SA_ST.dur) { o.pm = null; return; }
+  const L = saLip(o); if (L.P.tip < .22 || o.pm.t > 2.45) return;
+  const lx = Math.max(SA_ST.land[0], Math.min(SA_ST.land[1], L.x + L.d * 3)), ly = o.y - 12;
+  if (!o.pm.sz) { o.pm.sz = 1; if (o === me || Math.hypot(o.x - me.x, o.y - me.y) < 320) sfx('sizzle'); }
+  else if (o.pm.t - (o.pm.sz2 || 0) > .95 && o.pm.t < 2) { o.pm.sz2 = o.pm.t; if (o === me || Math.hypot(o.x - me.x, o.y - me.y) < 320) sfx('sizzle'); }
+  if (Math.random() < dt * 16) RD.steam.push({ x: lx + (Math.random() - .5) * 26, y: ly - Math.random() * 6, t: 0, life: 2.4 + Math.random() * 2.2, r: 10 + Math.random() * 10, g: 46 + Math.random() * 44, vy: 32 + Math.random() * 34, ph: Math.random() * 6.28, sw: 6 + Math.random() * 10, a: .2 + Math.random() * .14 });
+  if (Math.random() < dt * 14) (RD.drops ||= []).push({ x: lx, y: ly, vx: (Math.random() - .5) * 70, vy: -30 - Math.random() * 50, t: 0 });
+}
+function saStream(o) {   // 바가지 끝에서 돌까지 가늘게 흐르는 물줄기
+  if (!o.pm) return; const L = saLip(o); if (L.P.tip < .22 || o.pm.t > 2.5) return;
+  const lx = Math.max(SA_ST.land[0], Math.min(SA_ST.land[1], L.x + L.d * 3)), ly = o.y - 12, k = Math.min(1, (L.P.tip - .22) / .2) * (o.pm.t > 2.4 ? 1 - (o.pm.t - 2.4) / .1 : 1);
+  if (ly <= L.y) return; const n = 10, w0 = 1.9 * k + .4;
+  ctx.save(); ctx.globalAlpha = .78; ctx.fillStyle = 'rgba(160,210,250,1)'; ctx.beginPath();
+  const pts = []; for (let i = 0; i <= n; i++) { const q = i / n, x = L.x + (lx - L.x) * q * q + Math.sin(clock * 22 + i) * .35 * q, y = L.y + (ly - L.y) * q; pts.push([x, y, w0 * (1 - q * .45)]); }
+  pts.forEach(([x, y, w], i) => i ? ctx.lineTo(x - w, y) : ctx.moveTo(x - w, y)); for (let i = pts.length - 1; i >= 0; i--) { const [x, y, w] = pts[i]; ctx.lineTo(x + w, y); } ctx.closePath(); ctx.fill();
+  ctx.globalAlpha = .55; ctx.strokeStyle = '#eef8ff'; ctx.lineWidth = .7; ctx.beginPath(); pts.forEach(([x, y, w], i) => i ? ctx.lineTo(x - w * .3, y) : ctx.moveTo(x - w * .3, y)); ctx.stroke();
+  ctx.globalAlpha = .5 * k; ctx.fillStyle = '#dff1ff'; ctx.beginPath(); ctx.ellipse(lx, ly, 4 + Math.sin(clock * 30) * .8, 1.6, 0, 0, 7); ctx.fill(); ctx.restore();
 }
 const saSignHit = (x, y) => Math.abs(x - SA.sign.x) < 24 && y > SA.sign.y - 52 && y < SA.sign.y + 8;
 function saTap(x, y) {
@@ -6488,7 +6511,7 @@ function saTap(x, y) {
 function saUse() {
   if (Math.hypot(me.x - SA.sign.x, me.y - SA.sign.y) < 46) return saSign();
   if (me.sp >= 0) return saPose(-1);
-  if (saStoveNear()) return saPour();   // 2026-11-28 화로 옆이면 물 붓기
+  if (saStoveNear()) return saStoveGo();   // 2026-11-28 화로 옆이면 물 붓기
   const k = saPick(me.x, me.y - 6, 46); if (k != null) { const s = saSpot(k); RD.goal = { x: s.ax, y: s.ay }; RD.pend = k; }
 }
 function saSign() {
@@ -6519,6 +6542,7 @@ function saUpdate(dt) {
   if (sd) { const l = Math.hypot(sd[0], sd[1]) || 1; vx = sd[0] / l; vy = sd[1] / l; RD.goal = null; RD.pend = null; }
   else if (RD.goal) { const dx = RD.goal.x - me.x, dy = RD.goal.y - me.y, d = Math.hypot(dx, dy); if (d < 5) { RD.goal = null; if (RD.pend != null) { const k = RD.pend; RD.pend = null; if (k === 'pour') saPour(); else saPose(k); } } else { vx = dx / d; vy = dy / d; } }
   if ((vx || vy) && me.sp >= 0) saPose(-1);
+  if (vx || vy) me.pm = null;
   let moved = false;
   if (vx || vy) { const sp = me.speed || 165, nx = me.x + vx * sp * dt, ny = me.y + vy * sp * dt;
     if (saFree(nx, ny)) { me.x = nx; me.y = ny; moved = true; } else if (saFree(nx, me.y)) { me.x = nx; moved = true; } else if (saFree(me.x, ny)) { me.y = ny; moved = true; } else { RD.goal = null; RD.pend = null; }
@@ -6527,7 +6551,7 @@ function saUpdate(dt) {
   me.moving = moved && me.sp < 0;
   if (Math.random() < dt * 3.2) RD.steam.push({ x: 340 + Math.random() * 90, y: 262 + Math.random() * 26, t: 0, life: 5.5 + Math.random() * 3, r: 16 + Math.random() * 10, g: 40 + Math.random() * 30, vy: 9 + Math.random() * 6, ph: Math.random() * 6.28, sw: 5 + Math.random() * 7, a: .09 + Math.random() * .07 });
   for (const p of RD.steam) { p.t += dt; p.y -= p.vy * dt; p.vy *= 1 - dt * .12; }   /* 2026-11-28 사용자: 김을 더 리얼하게 흐리게 */ RD.steam = RD.steam.filter(p => p.t < p.life);
-  if (RD.pour) { for (const w of RD.pour) w.t += dt; RD.pour = RD.pour.filter(w => w.t < .45); }
+  saPourTick(me, dt); for (const p of people) if (p.room === SAUNAR) saPourTick(p, dt);
   if (RD.drops) { for (const d of RD.drops) { d.t += dt; d.x += d.vx * dt; d.y += d.vy * dt; d.vy += 420 * dt; } RD.drops = RD.drops.filter(d => d.t < .5); }
   if (RD.shake > 0) RD.shake = Math.max(0, RD.shake - dt);
   if ((RD.hudT = (RD.hudT || 0) - dt) <= 0) { RD.hudT = .25; saHud(); }
@@ -6549,7 +6573,7 @@ function saObj(c, isMe) {
   const k = isMe ? me.sp : (c.sp ?? -1), base = saLook(c);
   if (k >= 100 && SA.pills[k - 100]) { const s = SA.pills[k - 100]; return { ...base, x: s.fx, y: s.fy, dir: 1, lie: s.hd, eyes: 'sleep', sit: -1, moving: false, jz: 0, ty: s.fy + 26 }; }
   if (k >= 0 && SA.seats[k]) { const s = SA.seats[k]; return { ...base, x: s.x, y: s.y, dir: s.side || c.dir || 1, sit: 0, sitSide: !!s.side, moving: false, jz: 0 }; }
-  return { ...base, sit: -1, jz: 0 };
+  return { ...base, sit: -1, jz: 0, ...saPm(isMe ? me : c) };
 }
 function saRender(now) {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = '#2a1d14'; ctx.fillRect(0, 0, W, H);
@@ -6567,8 +6591,7 @@ function saRender(now) {
   const list = [saObj(me, true)];
   for (const p of people) if (p.room === SAUNAR && shown(p)) list.push(saObj(p, false));
   list.sort((a, b) => (a.ty ?? a.y) - (b.ty ?? b.y)).forEach(o => drawChar(ctx, o.x, o.y, o, clock));
-  for (const w of RD.pour || []) { const k = Math.min(1, w.t / .35), n = 7; ctx.fillStyle = 'rgba(170,215,255,.85)';   // 2026-11-28 바가지 물줄기
-    for (let i = 0; i < n; i++) { const q = Math.max(0, k - i * .05); if (q <= 0) continue; const x = w.sx + (w.tx - w.sx) * q, y = w.sy + (w.ty - w.sy) * q - Math.sin(q * Math.PI) * 26; ctx.globalAlpha = (1 - i / n) * (w.t < .35 ? 1 : 1 - (w.t - .35) / .1); ctx.beginPath(); ctx.ellipse(x, y, 2.6 - i * .2, 3.4 - i * .25, 0, 0, 7); ctx.fill(); } ctx.globalAlpha = 1; }
+  for (const o of list) saStream(o);   // 2026-11-28 바가지 물줄기
   for (const d of RD.drops || []) { ctx.globalAlpha = 1 - d.t / .5; ctx.fillStyle = '#d8eeff'; ctx.beginPath(); ctx.arc(d.x, d.y, 1.6, 0, 7); ctx.fill(); } ctx.globalAlpha = 1;
   { const im = saSteamImg(); for (const p of RD.steam) { const k = p.t / p.life, fade = Math.min(1, k / .25) * Math.min(1, (1 - k) / .45), r = p.r + p.g * k, x = p.x + Math.sin(p.ph + p.t * .9) * p.sw * k; ctx.globalAlpha = p.a * fade * fade; ctx.drawImage(im, x - r, p.y - r * .85, r * 2, r * 1.7); } ctx.globalAlpha = 1; }
   saSpaceHint(now);
@@ -14711,7 +14734,8 @@ function renderWallet() {
 let GA = null;   // 채집 중 { node, t, dur, busy }
 const AXE = [{ path: R(-1.6, -20, 3.2, 24, 1.5), c: '#9a6a3a' }, { path: PG([[1, -21], [10, -25], [11, -13], [1, -15]]), c: '#cfd6de' }, { flat: 1, path: PG([[8, -24], [10.5, -24.5], [11, -14], [9, -14.5]]), c: '#fff' }];
 const PICK = [{ path: R(-1.6, -20, 3.2, 24, 1.5), c: '#9a6a3a' }, { path: PG([[-12, -14], [-5, -21], [5, -21], [12, -14], [5, -18], [-5, -18]]), c: '#a7b1bd' }];
-const TOOL_P = { axe: AXE, pick: PICK, rod: [{ path: R(-1.3, -34, 2.6, 40, 1.3), c: '#8a5a2b' }, { path: R(-2.4, -2, 4.8, 6, 2), c: '#3a4456' }, { path: E(2.6, -4, 2.4, 2.4), c: '#cfd6de' }] };
+const LADLE = [{ path: R(-1.1, -32, 2.2, 34, 1.1), c: '#b07a43' }, { path: E(1.2, -36, 5.2, 6.2), c: '#8a5a2b' }, { path: E(.2, -36.5, 3.4, 4.4), c: '#7cc0ec' }];   // 2026-11-28 사우나 바가지
+const TOOL_P = { ladle: LADLE, axe: AXE, pick: PICK, rod: [{ path: R(-1.3, -34, 2.6, 40, 1.3), c: '#8a5a2b' }, { path: R(-2.4, -2, 4.8, 6, 2), c: '#3a4456' }, { path: E(2.6, -4, 2.4, 2.4), c: '#cfd6de' }] };
 function startGather(n) {
   if (!nodeReady(n)) { const l = Math.max(1, Math.ceil((LIFE().nodes[n.i] - Date.now()) / 60e3)); return toast(`${n.k === 'tree' ? '🌳 나무' : '🪨 바위'}가 다시 자라는 중이에요 (약 ${l}분)`); }
   const go = () => { GA = { node: n, t: 0, dur: GATHER[n.k].sec }; me.dir = (n.x + .5) * T < me.x ? -1 : 1; };
