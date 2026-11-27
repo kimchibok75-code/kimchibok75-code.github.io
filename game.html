@@ -5956,7 +5956,6 @@ function jpPlat(p, now) {
     return;
   }
   { const w = p.w + 10, want = w / JP_PH; let im = null, bd = 1e9; for (const k of ['jp-plat1', 'jp-plat2', 'jp-plat3']) { const a = ART[k]; if (!a) continue; const d = Math.abs(Math.log(a.width / a.height / want)); if (d < bd) { bd = d; im = a; } }
-    if (p.hard) { ctx.save(); ctx.font = '900 12px "IBM Plex Sans KR", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(31,20,20,.85)'; const ly = p.y - 20 + Math.sin(now / 300 + p.x) * 2; ctx.strokeText('⚠️ 어려운 구간', p.x + p.w / 2, ly); ctx.fillStyle = '#ffb4a8'; fillTextIco(ctx, '⚠️ 어려운 구간', p.x + p.w / 2, ly); ctx.restore(); }   // 2026-11-27 구획마다 하나
     if (im) { inkImage(ctx, im, p.x - 5, p.y - JP_PH * .12, w, JP_PH, JP_INK); if (p.cp) { ctx.fillStyle = 'rgba(126,240,168,.35)'; rr(ctx, p.x - 5, p.y - JP_PH * .12, w, 6, 3); ctx.fill(); } return; } }
   // 흙 · 돌 덩이
   ctx.fillStyle = 'rgba(0,0,0,.18)'; rr(ctx, p.x + 4, p.y + 10, p.w, th, 10); ctx.fill();

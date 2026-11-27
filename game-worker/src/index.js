@@ -624,6 +624,7 @@ function saverRank(env, user, g) {
 }
 // 2026-11-22 황금 던전 안에서는 직업·프리셋을 못 바꿈 (사용자 요청). 입장(/api/gdg/run) 뒤 끝(/api/gdg/end) 전까지, 최대 10분
 const gdgLock = c => { const cur = c.life?.gdg?.cur; if (cur && Date.now() - cur.at < (GOLD_DG.dur + 20) * 1000) fail(400, '황금 던전 안에서는 직업과 프리셋을 바꿀 수 없어요'); };
+const ENH_BRAG = 25;   // 2026-11-28 사용자: 이 강화 단계부터 성공하면 마을 채팅에 축하
 const GAME = {
   '/api/seen'() {},
   // 화면 보호기 (2026-11-20): on 1 = 시작·4분마다 신호, on 0 = 돌아옴. 자동 생활이면 신호 사이 시간만큼 서버가 계산 (효율 100%, 최대 SAVER.gap초씩)
@@ -933,7 +934,9 @@ const GAME = {
     else { cntAdd(c, 'enhFail'); c.life.enhFs = (c.life.enhFs || 0) + 1; c.life.cnt.enhFsMax = Math.max(c.life.cnt.enhFsMax || 0, c.life.enhFs); }   // 2026-11-23 실패 · 연속 실패 기록   // 실패해도 단계가 떨어지지 않음 (골드만 사라짐)
     c.hp = Math.min(c.hp, derive(c).maxHp);
     const first20 = ok && l + 1 === 20 && !/^(테스트|zz)/.test(user.nick || '') ? 1 : 0;   // 처음 +20 (마을 첫 번째만 settings에 남음)
-    return { ok, slot, lv: c.enh[slot] || 0, ...(first20 ? { after: () => env.DB.prepare("INSERT OR IGNORE INTO settings (k, v) VALUES ('first_enh20', ?)").bind(JSON.stringify({ id: user.id, nick: user.nick, slot, at: now() })).run().catch(() => {}) } : {}), log: ['enhance', `${SLOTS[slot].n} 칸 +${l + 1} ${ok ? '성공' : '실패'} -${cost}`] };
+    const brag = ok && l + 1 >= ENH_BRAG && !/^zz/.test(user.nick || '');   // 2026-11-28 사용자: +25부터는 마을 채팅에 축하 (빨간 알림)
+    const after = async () => { if (first20) await env.DB.prepare("INSERT OR IGNORE INTO settings (k, v) VALUES ('first_enh20', ?)").bind(JSON.stringify({ id: user.id, nick: user.nick, slot, at: now() })).run().catch(() => {}); if (brag) await toRooms(env, { act: 'brag', text: `🔨 ${user.nick}님이 ${SLOTS[slot].n} 칸 +${l + 1} 강화에 성공하셨습니다! 축하해 주세요!` }).catch(() => {}); };
+    return { ok, slot, lv: c.enh[slot] || 0, ...(first20 || brag ? { after } : {}), log: ['enhance', `${SLOTS[slot].n} 칸 +${l + 1} ${ok ? '성공' : '실패'} -${cost}`] };
   },
   '/api/reset-stats'(c) {   // 캐릭터창 → 능력치에서 (사냥 중에도 가능)
     const n = spentPoints(c); if (!n) fail(400, '찍은 포인트가 없어요');
