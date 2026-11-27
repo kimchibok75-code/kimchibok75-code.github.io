@@ -113,7 +113,7 @@ const ST_ALL = { str: [['❤️ 체력', '+5'], ['🛡️ 물리 방어', '+0.5'
 export function statTip(k, cls) {
   const pc = v => '+' + +(v * 100).toFixed(3) + '%', row = ([l, v, m]) => `<li><span>${l}</span><b>${v}</b>${m ? `<em>${m}</em>` : ''}</li>`;
   if (k === 'luk') return ['<div class="sd-h">🍀 생활 능력치 <small>(모든 직업 같아요)</small></div><div class="sd-s">1점 찍을 때마다</div><ul class="sd">',
-    ...[['🐟 물고기·작물 값', '+' + LUK_VAL.k + '%', '최대 ' + LUK_VAL.max + '%'], ['🍀 대박', '+' + LUCKY.k + '%', '최대 ' + LUCKY.max + '%'], ['🔨 강화 성공', '+0.05%', '최대 15% (칭호·축제 포함)']].map(row),   /* 2026-11-24 제보: 최대치가 설명에 없었음 (derive enhB 상한 15) */
+    ...[['🐟 물고기·작물 값', '+' + LUK_VAL.k + '%', '최대 ' + LUK_VAL.max + '%'], ['🍀 대박', '+' + LUCKY.k + '%', '최대 ' + LUCKY.max + '%'], ['🔨 강화 성공', '+0.05%p', '최대 10%p (칭호 포함, 축제 +3%p는 따로)']].map(row),   /* 2026-11-24 제보: 최대치가 설명에 없었음 (derive enhB 상한 15) */
     '</ul><div class="sd-n">🍀 대박: 물고기 한 마리 더 · 나무·바위 두 배 · 작물 하나 더<br>사냥·레이드 전투와 뽑기 확률에는 영향 없어요</div>'].join('');
   const main = { str: 'sword', dex: 'bow', int: 'staff' }[k], me = cls || main, own = me === main;
   const atkN = main === 'staff' ? '🔮 마력' : '⚔️ 공격력', kk = main === 'sword' ? MELEE_K : main === 'bow' ? BOW_DEX : STAFF_K, [spK, spC] = MAIN.sp[main], [smK, smC] = MAIN.spm[main];
@@ -140,11 +140,13 @@ export const luckyP = luk => Math.min(LUCKY.max, (luk || 0) * LUCKY.k);
 export const LUK_GOLD_MAX = 100;   // 2026-11-20 운으로 오르는 골드는 최대 +100% (2배)
 export const presetSkipCost = lv => Math.max(1, lv | 0) * 1000;   // 2026-11-22 기다리지 않고 바로 바꾸는 값 (100레벨 = 10만 골드)
 export const PRESET_CD = 10 * 60e3;   // 2026-11-20 능력치 프리셋은 10분에 한 번 바꿀 수 있음
-export const ENH_MAX = 20, ENH_STEP = .06;   // 2026-11-20 최대 +10 → +20
-export const ENH_RATE = [100, 95, 90, 80, 70, 60, 50, 40, 35, 30, 27, 24, 21, 18, 15, 12, 10, 8, 6, 5];   // 최소 5%
+export const ENH_MAX = 30, ENH_STEP = .06;   // 2026-11-20 최대 +10 → +20 · 2026-11-28 사용자: +30
+export const ENH_RATE = [100, 95, 90, 80, 70, 60, 50, 40, 35, 30, 27, 24, 21, 18, 15, 12, 10, 8, 6, 5, 5, 4.7, 4.3, 4, 3.7, 3.3, 3, 2.7, 2.3, 2];   // 2026-11-28 +20 → +30: 5% → 2%
 // 운이 높으면 강화 성공 확률 증가 (1포인트당 +0.05%p). 운 · 칭호 · 마을 축제를 합쳐 최대 +15%p (derive의 enhB)
-export const enhRate = (enh, D) => Math.min(100, Math.max(5, ENH_RATE[enh] ?? 5) + (D?.enhB || 0));
-export const ENH_COST = [700, 1400, 2400, 3600, 5600, 8400, 12000, 17000, 22000, 30000, 40000, 52000, 66000, 82000, 100000, 125000, 155000, 190000, 230000, 280000];
+export const enhRate = (enh, D) => Math.round(Math.min(100, (ENH_RATE[enh] ?? 2) + (D?.enhB || 0)) * 10) / 10;
+export const ENH_COST = [700, 1400, 2400, 3600, 5600, 8400, 12000, 17000, 22000, 30000, 40000, 52000, 66000, 82000, 100000, 125000, 155000, 190000, 230000, 280000,
+  19e6, 25e6, 32e6, 42e6, 54e6, 70e6, 90e6, 116e6, 150e6, 194e6];   // 2026-11-28 사용자: +20 → +30 (한 부위 기대 비용 약 50억: 보너스 10%p + 대장장이 축제 3%p일 때)
+export const ENH_BONUS_MAX = 10;   // 2026-11-28 사용자: 강화 확률 보너스(운 · 칭호) 상한 15 → 10%p. 대장장이 축제 +3%p는 상한과 따로
 // fx = 보유 효과 (가지고만 있어도 붙음. 쓰고 있지 않아도 됨)
 // 스킨샵 값 (2026-11-18 평균화): 최소 10,000 · 10k ≈ 효과 3점, 15k ≈ 4점, 20k ≈ 5점, 30k ≈ 7점 (공격·경험치·골드·체력·방어 1% = 1점, 치명타 1%p = 1.5점, 생활 효과는 절반)
 // clear = 투명 모자 (2026-11-19): 아무 효과 없음. 2026-11-20부터 스킨샵에서 무료로 받음 (가이드 단계, 예전에 받은 사람은 그대로). 쓰면 머리 장비가 안 보이고 헤어는 그대로
@@ -544,7 +546,7 @@ export function derive(c, opt) {
   return { god, b, str, dex, int, luk, atk, nb, mag, noWpn, hit: staff ? mag : atk, magic: staff, far: !!wt.far, wt: cls, cls, fx, skills: [...mySkills(c, cls), ...jobSkills(c, cls)],   /* 2026-11-23 전직 스킬도 같은 목록 */
     def: Math.round((def + str * .5) * (1 + (fx.defP || 0) / 100)), mdef: Math.round((def * .5 + int * .5) * (1 + ((fx.defP || 0) + (fx.mdefP || 0)) / 100)), maxHp: Math.round((100 + c.lv * 20 + str * 5 + dex * 2 + (staff ? int * MAIN.staffHp : 0) + hp) * (1 + (fx.hpP || 0) / 100)),
     gap: wt.gap / Math.min(MAIN.aspdCap[cls], 1 + mainSt * MAIN.aspd) / (1 + (fx.aspd || 0) / 100), spd: (1 + (cls === 'sword' ? MAIN.swordSpd : 0)) * (1 + (fx.spdP || 0) / 100),   /* 2026-11-25 사용자: 이동 속도 상한(1.8배) 없앰 */ get aspdP() { return WTYPES.sword.gap / this.gap * 100; },   /* 2026-11-25 사용자: 공격 속도 % (검사 기본 공격 속도 = 100%) */ crit: Math.min(CRIT_MAX, critRaw), critRaw, critOv: 0, critM: 1.5 + (fx.critD || 0) / 100,
-    eva: Math.min(45, dex * .2 + (fx.eva || 0)), sp: Math.min(spC, 5 + mainSt * spK) + (fx.sp || 0),   /* 2026-11-25 사용자: 필살기 확률은 능력치 몫만 상한, 장비·스킨 등 외부 몫은 상한 없음 */ spMul: Math.min(smC, 2 + mainSt * smK), lucky: luckyP(luk) + (fx.lucky || 0),   /* 2026-11-24 겨울 준비 스킨: 생활 대박(행운) 확률 */ lukV: Math.min(LUK_VAL.max, luk * LUK_VAL.k), goldB: nbB(nb, NEWBIE.gold, fx.goldP || 0)   /* 2026-11-23 사용자: 운은 전투(사냥·레이드 골드)에 영향 없음 */, expB: nbB(nb, NEWBIE.exp, fx.expP || 0), enhB: Math.min(15, luk * .05 + (fx.enhB || 0)),
+    eva: Math.min(45, dex * .2 + (fx.eva || 0)), sp: Math.min(spC, 5 + mainSt * spK) + (fx.sp || 0),   /* 2026-11-25 사용자: 필살기 확률은 능력치 몫만 상한, 장비·스킨 등 외부 몫은 상한 없음 */ spMul: Math.min(smC, 2 + mainSt * smK), lucky: luckyP(luk) + (fx.lucky || 0),   /* 2026-11-24 겨울 준비 스킨: 생활 대박(행운) 확률 */ lukV: Math.min(LUK_VAL.max, luk * LUK_VAL.k), goldB: nbB(nb, NEWBIE.gold, fx.goldP || 0)   /* 2026-11-23 사용자: 운은 전투(사냥·레이드 골드)에 영향 없음 */, expB: nbB(nb, NEWBIE.exp, fx.expP || 0), enhB: (() => { const fest = eventNow(Date.now())?.k === 'smith' ? (EVENTS.find(e => e.k === 'smith')?.fx.enhB || 0) : 0; return Math.min(ENH_BONUS_MAX, luk * .05 + (fx.enhB || 0) - fest) + fest; })(),
     bossP: fx.bossP || 0, steal: fx.steal || 0, walkM: (staff ? STAFF_WALK : bow ? MAIN.bowWalk : 1) * incWalk(c), cleave: cls === 'sword' ? CLEAVE.hit : 0, cleaveSk: cls === 'sword' ? CLEAVE.sk : 0, pierce: bow ? PIERCE.k + PIERCE.k2 : staff ? SPLASH.k : 0,   /* 서버(다음 몬스터에 미리)는 궁수 관통 두 마리 몫을 합쳐서 */ regen: HUNT.huntRegen + (fx.regen || 0) / 100, potP: fx.potP || 0 };
 }
 
@@ -1009,7 +1011,7 @@ export const TITLES = [
     `${f.sea ? '바다' : '민물'} 전설 ${f.n} 낚기 (낚싯대 Lv${f.rod} 이상)`)),
   tt('c1', '첫 수확을 한', '텃밭', 'crops', 1, { farmP: 2 }, '작물 수확 1번'), tt('c100', '텃밭을 가꾸는', '텃밭', 'crops', 100, { farmP: 5, goldP: 1 }, '작물 수확 100번'),
   tt('c500', '농사의 달인인', '텃밭', 'crops', 500, { farmP: 10, goldP: 2 }, '작물 수확 500번'), tt('w100', '씨앗을 아끼지 않는', '텃밭', 'plant', 300, { farmP: 5 }, '씨앗 300번 심기'),
-  tt('gold1', '황금 배추를 키운', '텃밭', 'goldCrop', 1, { goldP: 2 }, '황금 배추 수확'),
+  // 2026-11-28 사용자: '황금 배추를 키운'(gold1) 삭제 — 텃밭 개편 때 황금 배추가 없어져 얻을 수 없었음. 예전에 받은 기록은 남아도 효과 · 표시 없음
   tt('wd100', '나무를 베는', '채집', 'wood', 100, { gather: 1 }, '목재 100개'), tt('wd1000', '숲을 아는', '채집', 'wood', 1000, { gather: 1, hpP: 1 }, '목재 1,000개'),
   tt('st100', '돌을 캐는', '채집', 'stone', 100, { gather: 1 }, '석재 100개'), tt('st1000', '바위를 부수는', '채집', 'stone', 1000, { gather: 1, defP: 1 }, '석재 1,000개'),
   tt('hire1', '알바를 고용한', '채집', 'hire', 1, { goldP: 1 }, '알바 1명 고용'), tt('hire10', '사장님 소리를 듣는', '채집', 'hire', 10, { goldP: 3 }, '알바 10명 고용 (벌목소+채석장)'),
@@ -1379,6 +1381,17 @@ export function eventAt(t) {
 }
 export const eventNow = t => { const e = eventAt(t); return t >= e.start && t < e.end ? e : null; };
 export const wishCd = t => WISH.cd * (eventNow(t)?.k === 'wish' ? .5 : 1);   // 2026-11-23 분수 쿨타임 (마을 사건 '별이 빛나는 분수'면 절반) — 화면·서버 같이
+// 2026-11-28 사용자: 다시 빌 수 있는 시각. 쿨타임이 '별이 빛나는 분수' 동안 2배 빠르게 흐르고 평소엔 보통으로 흐름 (예전엔 사건이 끝나는 순간
+//   남은 2초가 2분 남짓으로 튀었음 → 이제 남은 2초는 사건이 끝나면 4초). 화면 · 서버 같이
+export function wishReadyAt(w) {
+  let t = w || 0, need = WISH.cd;
+  for (let k = 0; k < 20 && need > 0; k++) {
+    const e = eventAt(t), inEv = t >= e.start && t < e.end, sp = inEv && e.k === 'wish' ? 2 : 1;
+    const nb = inEv ? e.end : t < e.start ? e.start : (Math.floor(t / EVENT_BLOCK) + 1) * EVENT_BLOCK, dt = Math.min(nb - t, need / sp);
+    t += dt; need -= dt * sp;
+  }
+  return t;
+}
 export function nextEvent(t) { const e = eventAt(t); return t < e.start ? e : eventAt((Math.floor(t / EVENT_BLOCK) + 1) * EVENT_BLOCK); }
 
 // 방송 보너스: 김치복님이 방송 중이면 마을 모두
@@ -1643,7 +1656,7 @@ export const RAID = {
   solo: .85,                         // 2026-11-21 혼자 잡으면 골드·경험치 ×0.85
   aimLead: 1.5,                      // 2026-11-21 보스 공격 조준: 빨간 표시가 뜨기 이 초 전에 서버가 사람 많은 곳을 골라 모두에게 알려 줌
 };
-export const RAID_BOSS = { rdragon: { n: '레드 드래곤', obj: '레드 드래곤을', i: '🐉', set: 'rdragon', at: '정각' }, ogre: { n: '오우거', obj: '오우거를', i: '👹', set: 'ogre', at: '30분' }, lich: { n: '서리 해골 군주', obj: '서리 해골 군주를', i: '☠️', set: 'lich', at: '' } };
+export const RAID_BOSS = { rdragon: { n: '레드 드래곤', obj: '레드 드래곤을', i: '🐉', set: 'rdragon', at: '정각' }, ogre: { n: '오우거', obj: '오우거를', i: '👹', set: 'ogre', at: '30분' }, lich: { n: '서리 해골 군주', obj: '서리 해골 군주를', i: '☠️', set: 'lich', at: '' }, mirror: { n: '거울 마녀', obj: '거울 마녀를', i: '🪞', set: 'mirror', at: '' } };   // 2026-11-28 거울 마녀: 정규 레이드(RAID_BOSSES)에는 아직 없음 — 개발자만 부름
 export const RAID_BOSSES = ['rdragon', 'ogre', 'lich'];
 // 이 시각에 시작하는 정기 레이드의 보스 (예전: 정각 칸 = 레드 드래곤, 30분 칸 = 오우거)
 // 2026-11-22 정각·30분마다 세 보스 중 무작위 (레이드 칸 번호로 정해짐 → 화면·서버가 같은 보스). 바로 앞 레이드와 같은 보스는 안 나옴
@@ -1670,6 +1683,7 @@ export const raidDps = D => {
 };
 // 보스 공격 순서 (시작 시각으로 정해짐 → 모두의 화면이 같음). at = 시작 뒤 초, k = 종류, x·y = 칸 좌표, warn = 미리 보여 주는 초
 export function raidPattern(start, boss) {
+  if (boss === 'mirror') return [];   // 2026-11-28 거울 마녀는 패턴을 서버(raid.js)가 그때그때 정함
   let sd = (start / 1000) % 2147483647 | 0; const rnd = () => ((sd = (sd * 16807) % 2147483647) - 1) / 2147483646;
   const out = []; let t = 4;
   // 2026-11-22 서리 해골 군주: 해골 병사 소환(6초 · 약 48초 · 약 92초, 5~7마리) + 서리 가시(조준 원 여러 개) · 영혼 광선(지팡이에서 곧은 줄) · 서리 폭발(서리 해골 군주 둘레 큰 원)
@@ -1770,13 +1784,34 @@ export function raidAim(p, pts, rnd = Math.random, used = []) {
 //   충격파 = 최대 체력 × hit (피할 수 없음 · 보호막·광폭화 상관없이 똑같이, 체력 1은 남김)
 export const RDIVE = { warn: 3.6, back: 2.8, y: 12.5, hit: .5, dn: [4, 6], dr: 2.1 };   /* 2026-11-27 사용자: 즉사 원 더 크게 (1.35 → 2.1칸) */   // 2026-11-26 사용자: 충격파 50% + 맵 여기저기 작은 즉사 구역 dn개(반지름 dr칸)
 // 2026-11-25 사용자: 강한 공격만 최대 체력 % (보호막·회피 무시). 나머지는 '참가자 평균 체력 × 비율'을 내 방어력으로 줄이고 보호막·회피로 막을 수 있음
-export const RAID_STRONG = new Set(['dive', 'doom', 'ramp', 'trk', 'charge', 'beam', 'tail', 'slam']), RAID_MAG = new Set(['breath', 'meteor', 'frost', 'nova']);
+export const RAID_STRONG = new Set(['dive', 'doom', 'ramp', 'trk', 'charge', 'beam', 'tail', 'slam', 'mrefl', 'mray', 'mleap', 'mshot', 'mshat', 'msplit']), RAID_MAG = new Set(['breath', 'meteor', 'frost', 'nova', 'mbeam', 'mray', 'mshot', 'mshat']);
 export const raidHitDmg = (k, frac, D, av, rage) => { if (D.god) return 0; const r = rage ? RAID.rage.atk : 1; if (RAID_STRONG.has(k)) return Math.round(D.maxHp * frac * r);
   const [ah, ad, am] = av || [], mg = RAID_MAG.has(k), my = mg ? D.mdef : D.def, avg = (mg ? am : ad) ?? my; return Math.max(1, Math.round((ah || D.maxHp) * frac * r * (100 + (avg || 0)) / (100 + (my || 0)) * (.9 + Math.random() * .2))); };
-export const RAID_HIT = { doom: .5, rstep: .3, ramp: .38, dive: RDIVE.hit, breath: .36, meteor: .3, tail: .4, roar: .12, slam: .4, rock: .28, swing: .36, quake: .34, charge: .45, spin: .32, frost: .3, beam: .42, nova: .36 };
+export const RAID_HIT = { mbeam: .36, mshat: .14, mrefl: .6, mleap: .22, msplit: .5, mray: .07, mshot: .3,  doom: .5, rstep: .3, ramp: .38, dive: RDIVE.hit, breath: .36, meteor: .3, tail: .4, roar: .12, slam: .4, rock: .28, swing: .36, quake: .34, charge: .45, spin: .32, frost: .3, beam: .42, nova: .36 };
 // 2026-11-22 서리 해골 군주 · 해골 병사. 해골 체력 = 참가자 평균 초당 피해 × hpSec(5초) × 종류 배율
 //   마릿수는 인원에 맞춤 (사용자: 혼자도 깰 수 있게): 혼자 3 · 2명 4 · 3명 5 · 4명 6 · 5명부터 7. 거인은 5마리 이상일 때만
 //   해골이 하나라도 살아 있으면 서리 해골 군주가 1초에 최대 체력의 heal만큼 회복. 해골 공격 피해 = 내 최대 체력 × dmg
+// ───────── 🪞 거울 마녀 (2026-11-28 사용자 지시서) ─────────
+// 패턴 · 지목 · 분신 정답 · 체력은 서버(raid.js mirror)가 정하고, 화면은 연출과 피하기 판정을 함 (다른 보스와 같은 방식). 숫자는 모두 여기서
+// 맵: RAID.W × RAID.H 칸, 보스 처음 자리 (14, 9). 패턴이 쓰는 싸움터 ar (칸)
+export const MIRROR = {
+  ar: { x0: 1.5, x1: 26.5, y0: 10.6, y1: 20.2 }, home: [14, 9], edge: { x0: .8, x1: 27.2, y0: 6.6, y1: 20.6 },   // edge = 맵 끝 (도약 · 반사광)
+  hpMul: 2.4, drainMul: 2.2,                      // 보스 체력 = 보통 레이드 × 2.4 · 저절로 깎이는 속도 ÷ 2.2 (페이즈 · 기믹을 다 겪게 약 2분, 5분 안에)
+  ph: [.7, .3],                                   // 2페이즈 70% · 3페이즈 30% (한 번 들어가면 안 돌아감)
+  cd: { 1: [4.4, 5.8], 2: [3.8, 5.2], 3: [3, 4.2] },   // 일반 패턴 사이 (초, 패턴이 끝난 뒤부터)
+  sp: { 2: [20, 26], 3: [14, 19] }, spFirst: 4,   // 특수 기믹 간격 (2페이즈 들어가고 spFirst초 뒤 첫 기믹)
+  beam: { n: [3, 4], warn: 1.5, w: .95, gap: 2.8, show: .5, waves: 2, wgap: 2.2 },   /* 2026-11-28 사용자: 두 패턴이 겹쳐 보여 위험 → 두 번째 줄은 첫 광선이 다 사라진 뒤 예고 */   // 거울 광선 (2026-11-28 더 공격적으로): 2번 연달아 · 줄 5~7개 · 줄 반폭 w칸 · 같은 방향 줄 사이 최소 gap칸
+  shat: { warn: 1.3, v: 12, th: 1.9, r: 20, n: 3, gap: .32, stun: .8 },   // 산산조각: 고리 n개가 gap초 간격 · 고리마다 최대 체력 % (회피 · 방어 무시) + stun초 기절
+  refl: { n: 6, warn: 2.5, r: 2.4, safeN: [2, 2], safeR: 2 },       // 저주받은 반영 (전맵기, 2026-11-28 더 위협적으로): 거울상 최대 6명 → 맵 전체 폭발 60%, 안전 구역 2곳(반지름 2칸)
+  leap: { warn: 1.4, w: 1, n: [4, 5], hop: .32, min: 7 },          // 거울 속 도약 (2026-11-28): 거울 n개를 띄우고 hop초마다 다음 거울로 (한 번 지날 때마다 피해)
+  split: { warn: 2.6, show: .6 },                                    // 2026-11-28 거울 분할: 맵을 세로로 갈라 한쪽 절반에 피해 · 그동안 모두 좌우 반전
+  self: { dur: 15, hpSec: 6, heal: 1, grog: 5, fail: .5, intro: 1.2, help: 5, helpK: .4,   // help초 뒤부터 도우미 주민이 진짜 분신을 때림 (주민 초당 피해 × helpK)
+    pos: [[3.6, 7.2], [24.2, 7.2], [4.2, 17.6], [24.4, 17.6]] },   // 2026-11-28 사용자: 분신 4개를 네 귀퉁이에 (발 자리, 칸)   // 일그러진 자아: 정답 분신 체력 = 평균 초당 피해 × hpSec × 인원 보정 · 오답 회복 배율 heal (100%)
+  ray: { n: [10, 13], warn: 3, dur: 5, w: .65, tick: .5, safeN: [2, 2], safeR: 2.9 },   // 무한 반사 (전맵기, 2026-11-28 맵 벽에서 벽으로 크게 튕김) · 0.5초마다 최대 체력 %
+  jail: { dur: 10, hpSec: 3.5, fail: .5 },                          // 거울 감옥: 감옥 체력 = 평균 초당 피해 × hpSec × 인원 보정
+  ult: { helpK: .5, at: .1, dur: 20, n: 6, hpSec: 2.4, every: 1.5, warn: 1.2, w: .7, fail: .8, grog: 10, intro: 2 },   // 마지막 거울
+  crowd: n => Math.max(1, Math.pow(Math.max(1, n), .7)),            // 참여 인원 보정
+};
 export const LICH = { heal: .008, hpSec: 5, skMin: 3, skMax: 7, beamY: 2.4, beamLen: 20, novaY: 0,
   sk: { 1: { n: '해골 병사', hp: 1, dmg: .04, gap: 1.6, range: 1.15, spd: 2.1 }, 2: { n: '해골 궁수', hp: .8, dmg: .035, gap: 2.6, range: 6.5, spd: 1.6 }, 3: { n: '해골 거인', hp: 2.2, dmg: .08, gap: 2.8, range: 1.6, spd: 1.3 } } };   // 2026-11-22 혼자 시험해 보니 너무 아파서 줄임
 export const lichSkHp = (avgDps, k) => Math.round(avgDps * LICH.hpSec * (LICH.sk[k]?.hp || 1));

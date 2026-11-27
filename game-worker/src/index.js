@@ -4,7 +4,7 @@ import { cropW, ACCS, accCost, cafeMul, INCENSE, SAVER, saverLife, jobGuests, CA
   GACHA, GACHA_TEN, gachaInfo, rollGacha, itemPower, dismantle, GRADES, PRESETS, defaultPresets, totalPoints,
   fixLife, cntAdd, checkTitles, titleOf, FISH_SHOP, FISH_BY, FISH_BAG, FISH_STORE, CROP_STORE, FISH_COIN_GOLD, FISH_PRICE_MAX, FG_KEYS, CROP_BY, HOES, FERTS, FARM, farmPlots, rollCrop, isBigCrop, FARM_COIN_GOLD, GATHER, WORK, workSettle, HOUSE, WISH, rollWish, setWishTop, wishGold, wishExp, START, LV_CAP, TITLES, rollOpts, STAGES, maxSt,
   SKILLS, SK_RARE, SK_NEED, SK_MAX, skLv, SKILL_GACHA, skGachaInfo, rollSkill, skAllMax,
-  offlineLife, offlineHuntAway, offlineAway, PRESET_CD, presetSkipCost, dayKey, dailyState, checkDaily, eventNow, wishCd, worldFx, VILLAGE, giveScore, VILLAGE_SCORE, liveGift, fxText, addExp, RAID, RAID_BOSS, raidReward, raidCrowd, raidDps, raidSet, autoSettle, lifeExp, RSK, rskCount, rskLv, HOUSE_TIERS, houseSettle, EVENT_SHOP, PULL_NS, gachaCostN, skCostN, NPC_MAX, npcBlk, npcList, npcState, npcProg, npcActive, npcGold, npcExp, fishWait, fishCasts, huntGoldN, npcRew, huntExpN, raidExpOf, workRate } from '../../assets/js/game-rules.js';
+  offlineLife, offlineHuntAway, offlineAway, PRESET_CD, presetSkipCost, dayKey, dailyState, checkDaily, eventNow, wishCd, wishReadyAt, worldFx, VILLAGE, giveScore, VILLAGE_SCORE, liveGift, fxText, addExp, RAID, RAID_BOSS, raidReward, raidCrowd, raidDps, raidSet, autoSettle, lifeExp, RSK, rskCount, rskLv, HOUSE_TIERS, houseSettle, EVENT_SHOP, PULL_NS, gachaCostN, skCostN, NPC_MAX, npcBlk, npcList, npcState, npcProg, npcActive, npcGold, npcExp, fishWait, fishCasts, huntGoldN, npcRew, huntExpN, raidExpOf, workRate } from '../../assets/js/game-rules.js';
 import { isSolid, NODES, BACK, tileAt, WATER, waterIn, seaAt, shadowAt, FSHADOW } from '../../assets/js/game-map.js';
 import { canHouseD } from '../../assets/js/game-dong.js';
 import { scanBad } from './filter.js';
@@ -932,7 +932,7 @@ const GAME = {
     if (ok) { c.enh[slot] = l + 1; cntAdd(c, 'enhOk'); c.life.cnt.enhMax = Math.max(c.life.cnt.enhMax || 0, l + 1); c.life.enhFs = 0; }
     else { cntAdd(c, 'enhFail'); c.life.enhFs = (c.life.enhFs || 0) + 1; c.life.cnt.enhFsMax = Math.max(c.life.cnt.enhFsMax || 0, c.life.enhFs); }   // 2026-11-23 실패 · 연속 실패 기록   // 실패해도 단계가 떨어지지 않음 (골드만 사라짐)
     c.hp = Math.min(c.hp, derive(c).maxHp);
-    const first20 = ok && l + 1 === ENH_MAX && !/^(테스트|zz)/.test(user.nick || '') ? 1 : 0;   // 처음 +20 (마을 첫 번째만 settings에 남음)
+    const first20 = ok && l + 1 === 20 && !/^(테스트|zz)/.test(user.nick || '') ? 1 : 0;   // 처음 +20 (마을 첫 번째만 settings에 남음)
     return { ok, slot, lv: c.enh[slot] || 0, ...(first20 ? { after: () => env.DB.prepare("INSERT OR IGNORE INTO settings (k, v) VALUES ('first_enh20', ?)").bind(JSON.stringify({ id: user.id, nick: user.nick, slot, at: now() })).run().catch(() => {}) } : {}), log: ['enhance', `${SLOTS[slot].n} 칸 +${l + 1} ${ok ? '성공' : '실패'} -${cost}`] };
   },
   '/api/reset-stats'(c) {   // 캐릭터창 → 능력치에서 (사냥 중에도 가능)
@@ -1382,7 +1382,7 @@ const GAME = {
   // 소원 분수: 5분에 한 번, 100골드 (2026-11-21 개편: 꽝 30%, 사냥 N분어치 골드·경험치, 버프 60분, 잭팟 = 모인 돈 × 2)
   // play()가 다시 시도해도 같은 결과가 나오게 굴린 값·잭팟 금액은 b에 기억 (잭팟을 두 번 받지 않게)
   async '/api/wish'(c, b, at, out, env, user) {   // 2026-11-23 사용자: 사냥 중에도 현황판 ⛲ 버튼으로 빌 수 있게 (townOnly 뺌)
-    const L = c.life, left = Math.ceil((L.wishAt + wishCd(at) - at) / 1000);
+    const L = c.life, left = Math.ceil((wishReadyAt(L.wishAt) - at) / 1000);
     if (left > 0) fail(400, `분수가 아직 잔잔해요. ${Math.ceil(left / 60)}분 뒤에 다시 빌 수 있어요`);
     // 2026-11-23 개편: 값 = 레벨 × 100 (💎 큰 소원 × 1000 = 고른 효과 확률 2배, 음료 확률에서 뺌). 빌 때마다 📘 분수의 축복(경험치 +20% 3분) + 결과 하나 (꽝 없음)
     const big = !!b.big, pick = big ? String(b.pick || '') : '';
@@ -1659,6 +1659,7 @@ const RANK = {
   fishl: { v: 'COALESCE(f.best_len, 0)', t: 'COALESCE(f.count, 0)', i: 'f.best_len_fish' },       // 제일 큰 물고기
   fishn: { v: 'COALESCE(f.count, 0)', t: 'COALESCE(f.best_price, 0)' },                              // 제일 많이 잡은 (2026-11-20)
   enh: { v: `(${ENH_SUM})`, t: 'c.lv' },
+  enhG: { v: jx('c.life', '$.cnt.enhG'), t: 'c.lv' },   // 2026-11-28 사용자: 대장간 랭킹 = 강화에 쓴 골드 (2026-11-23부터 센 값) · 1위 = 강화왕 왕관
   give: { v: 'ROUND(COALESCE(g.score, 0))', t: 'c.lv' },   // 기여도: 공동 건설에 기부한 점수
 };
 const RANK_MEM = {};
@@ -1683,7 +1684,7 @@ const RANK_HIDE = "u.nick <> '테스트' AND u.nick NOT LIKE 'zz%'";   // 2026-1
 // 2026-11-23 랭킹 1위 딱지 (이름표·채팅): lv 레벨 1위 · fish 낚시 많이 (낚시 랭킹판 '제일 많이') · farm 농사 많이 (농사 랭킹판 '제일 많이') · hunt 사냥 많이 (사냥 랭킹 = 잡은 몬스터 수)
 // 4종을 한 번에 2분마다 한 번만 물어봄 (응답마다 붙여도 DB는 2분에 한 번)
 let TOPS = { at: 0, v: {} };
-const TOP_KEYS = ['lv', 'fish', 'farm', 'hunt', 'give', 'earn'];   // 2026-11-28 사용자: 강화왕('enh') 딱지 우선 뺌 (다시 넣으려면 여기와 game.html TOP_TAGS에 'enh')
+const TOP_KEYS = ['lv', 'fish', 'farm', 'hunt', 'give', 'enh', 'earn'];   // 2026-11-28 강화왕 다시: 강화에 쓴 골드 1위   // 2026-11-28 사용자: 강화왕('enh') 딱지 우선 뺌 (다시 넣으려면 여기와 game.html TOP_TAGS에 'enh')
 async function tops(env) {
   if (now() - TOPS.at < 120e3) return TOPS.v;
   TOPS.at = now();
@@ -1696,10 +1697,10 @@ async function tops(env) {
       env.DB.prepare(`SELECT u.id FROM farming f JOIN users u ON u.id = f.user_id WHERE ${H} AND f.count > 0 ORDER BY f.count DESC, u.id LIMIT 1`),
       env.DB.prepare(`SELECT u.id FROM characters c JOIN users u ON u.id = c.user_id WHERE ${H} AND ${kills} > 0 ORDER BY ${kills} DESC, c.lv DESC, u.id LIMIT 1`),
       env.DB.prepare(`SELECT u.id FROM village_give g JOIN users u ON u.id = g.user_id WHERE ${H} AND g.score > 0 ORDER BY g.score DESC, u.id LIMIT 1`),
-      env.DB.prepare(`SELECT u.id FROM characters c JOIN users u ON u.id = c.user_id WHERE ${H} AND (${ENH_SUM}) > 0 ORDER BY (${ENH_SUM}) DESC, c.lv DESC, u.id LIMIT 1`),
+      env.DB.prepare(`SELECT u.id FROM characters c JOIN users u ON u.id = c.user_id WHERE ${H} AND ${jx('c.life', '$.cnt.enhG')} > 0 ORDER BY ${jx('c.life', '$.cnt.enhG')} DESC, c.lv DESC, u.id LIMIT 1`),   /* 2026-11-28 강화왕 = 강화에 쓴 골드 1위 */
       env.DB.prepare(`SELECT u.id FROM characters c JOIN users u ON u.id = c.user_id WHERE ${H} AND ${earn} > 0 ORDER BY ${earn} DESC, c.lv DESC, u.id LIMIT 1`)]);
     const id = r => r.results[0]?.id || 0;
-    const v = { lvN: lv.results[0]?.lv || 0, lv: id(lv), fish: id(fish), farm: id(farm), hunt: id(hunt), give: id(give), enh: 0, earn: id(inc), pick: {} };
+    const v = { lvN: lv.results[0]?.lv || 0, lv: id(lv), fish: id(fish), farm: id(farm), hunt: id(hunt), give: id(give), enh: id(enh), earn: id(inc), pick: {} };
     const ids = [...new Set(TOP_KEYS.map(k => v[k]).filter(Boolean))];
     if (ids.length) { const r = await env.DB.prepare(`SELECT c.user_id AS u, ${jx('c.life', '$.toptag')} AS k FROM characters c WHERE c.user_id IN (${ids.map(() => '?').join(',')})`).bind(...ids).all(); for (const x of r.results) if (x.k) v.pick[x.u] = x.k; }
     TOPS.v = v;
@@ -2054,6 +2055,7 @@ async function admin(p, m, req, env, user, url) {
     return json({ ok: true, start: j.start, need: j.need });
   }
   if (m === 'POST' && p === '/api/admin/raid') {   // 지금부터 30초 모집하는 레이드를 엶 (시험용)
+    if (body?.boss === 'mirror' && !/^(localhost|127\.0\.0\.1)$/.test(url.hostname)) fail(403, '거울 마녀는 아직 개발 중이라 테스트 서버에서만 부를 수 있어요');   // 2026-11-28
     const res = await raidDO(env).fetch('https://raid/force', { method: 'POST', body: JSON.stringify({ boss: body?.boss }) }), j = await res.json(); if (!res.ok) fail(400, j.error);
     await toRooms(env, { act: 'raid', start: j.start }); await done('raid', String(j.start));
     return json({ ok: true, start: j.start });

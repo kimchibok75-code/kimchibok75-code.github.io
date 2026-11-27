@@ -4,7 +4,7 @@
 // - 보스는 무조건 잡힘: 1초마다 최대 체력의 1/RAID.drain 만큼 저절로 깎임 + 참가자가 보낸 피해 (초당 피해로 막음)
 // - 보상은 끝난 뒤 각자 /api/raid/claim 으로 받음 (여기서는 누가 얼마나 때렸는지만 기억)
 import { DurableObject } from 'cloudflare:workers';
-import { RAID_HELP, AURA_SETS, NPC_NAMES, HATS, EYE_SKINS, SUITS, WSKINS, HAIRS, HAIR_COLORS, FACES, BODIES, JOBS, RAID, RAID_BOSS, isHourlyRaid, raidBossOf, raidPattern, raidAim, RAID_AIM, LICH, lichSkHp, lichSkPick } from '../../assets/js/game-rules.js';
+import { RAID_HELP, AURA_SETS, NPC_NAMES, HATS, EYE_SKINS, SUITS, WSKINS, HAIRS, HAIR_COLORS, FACES, BODIES, JOBS, RAID, RAID_BOSS, isHourlyRaid, raidBossOf, raidPattern, raidAim, RAID_AIM, LICH, lichSkHp, lichSkPick, MIRROR } from '../../assets/js/game-rules.js';
 
 const now = () => Date.now();
 const rnd = (a, b) => a + Math.random() * (b - a), pick = L => L[Math.floor(Math.random() * L.length)];
@@ -49,6 +49,94 @@ function helperMakeOld(i, used, list, dps, lv) {
   if (/할아버지|할머니/.test(n)) { look.hairC = '#eeeeee'; look.eyes = 'line'; }   // 2026-11-26 사용자: 레이드 주민은 눈 스킨 없음 · 할아버지 · 할머니는 흰머리 · 실눈 (마을과 같게)
   const far = cls !== 'sword';
   return { id: -(i + 1), n, look, job, far, dps: dps * rnd(...RAID_HELP.pow), x: RAID.W / 2 + rnd(-6, 6), y: RAID.H - 2.5, gx: 0, gy: 0, mvAt: 0, js: 0, bd: 0 };
+}
+// ───── 🪞 거울 마녀 (2026-11-28 사용자 지시서) ─────
+// 서버가 패턴 · 지목 · 자리 · 분신 정답 · 감옥/거울 체력 · 성공/실패 · 페이즈 · 궁극기를 정함. 화면은 받은 값으로 연출 + 피하기 판정
+// 패턴 정보는 시작할 때 한 번 알림(그 뒤 1초 알림에도 같이). 분신 정답은 R.mw.ans에만 (화면에 안 보냄)
+const MW = MIRROR, AR = MW.ar, mwR = (a, b) => a + Math.random() * (b - a);
+const mwVis = L => L ? { face: L.face, body: L.body, eyes: L.eyes, hat: L.hat, hair: L.hair, hairC: L.hairC, hatHair: L.hatHair, suit: L.suit, wsk: { ...(L.wsk || {}) }, cls: L.cls || 'sword', job: L.job, lv: L.lv,
+  equip: Object.fromEntries(Object.entries(L.equip || {}).filter(([, it]) => it && typeof it === 'object').map(([k, it]) => [k, { slot: it.slot, st: it.st, g: it.g }])) } : {};
+// 일그러진 자아: 외형 한 곳만 눈에 띄게 다른 것으로 (투명 모자 · 모자 없음은 서로 같아 보여서 빼고, 같은 것은 안 고름). 못 바꾸면 null
+function mwLookDiff(look) {
+  const L = mwVis(look), noHat = h => !h || h === 'none' || h === 'clear', opts = [];
+  const hats = HATS.filter(h => !noHat(h.id) && h.id !== L.hat); if (hats.length) opts.push(['hat', () => { L.hat = pick(hats).id; L.hatHair = true; }]);
+  const eyes = EYE_SKINS.filter(e => e.id !== (L.eyes || 'dot') && e.id !== 'dot'); if (eyes.length) opts.push(['eyes', () => { L.eyes = pick(eyes).id; }]);
+  const suits = SUITS.filter(s => s.id && s.id !== L.suit); if (suits.length) opts.push(['suit', () => { L.suit = pick(suits).id; }]);
+  const ws = WSKINS.filter(w => w.t === L.cls && w.id !== (L.wsk[L.cls] || '')); if (ws.length) opts.push(['wsk', () => { L.wsk[L.cls] = pick(ws).id; }]);
+  if (!opts.length) return null; const o = pick(opts); o[1](); return { look: L, slot: o[0] };
+}
+const mwAlive = R => Object.entries(R.players).filter(([, p]) => !p.dead);
+const mwAvg = R => { const L = Object.values(R.players); return L.reduce((a, p) => a + (+p.dps || 0), 0) / Math.max(1, L.length); };
+const mwPt = () => [mwR(AR.x0, AR.x1), mwR(AR.y0, AR.y1)];
+const mwNear = (ent, h) => { let b = null, bd = 1e9; for (const e of Object.values(ent)) if (e.k === 'u' && e.hp > 0) { const d = Math.hypot(e.x - h.x, e.y - h.y); if (d < bd) { bd = d; b = e; } } return b; };
+function mwSafe(S) {   // 2026-11-28 전맵기 안전 구역: 서로 6칸 넘게 떨어진 2~3곳
+  const n = Math.round(mwR(S.safeN[0], S.safeN[1] + .99) - .49), out = [];
+  for (let i = 0; i < 80 && out.length < n; i++) { const q = [mwR(AR.x0 + 2, AR.x1 - 2), mwR(AR.y0 + 1.6, AR.y1 - 1.4)]; if (out.every(o => Math.hypot(o[0] - q[0], o[1] - q[1]) > 6)) out.push(q.map(v => +v.toFixed(2))); }
+  return out;
+}
+function mwSpan(ph) { const c = MW.cd[ph] || MW.cd[1]; return mwR(c[0], c[1]) * 1000; }
+// 일반 패턴 4종
+function mwNormal(R, t, k) {
+  const M = R.mw, id = ++M.seq;
+  if (k === 'beam') {   // 거울 광선: 가장자리 거울 → 맞은편까지 곧은 줄 5~7개, 2번 연달아 (2026-11-28 더 공격적으로). 같은 방향 줄끼리 gap칸 넘게 떨어뜨려 피할 곳을 남김
+    const B = MW.beam, mk = () => { const n = Math.round(mwR(B.n[0], B.n[1] + .99) - .49), segs = [], ys = [], xs = [];
+      for (let tries = 0; segs.length < n && tries < 80; tries++) {
+        const hor = ys.length < 3 && (Math.random() < .45 || xs.length >= 4);
+        if (hor) { const y = mwR(AR.y0 + .6, AR.y1 - .4); if (ys.some(v => Math.abs(v - y) < B.gap)) continue; ys.push(y); const L = Math.random() < .5; segs.push(L ? [AR.x0 - 1, y, AR.x1 + 1.2, y] : [AR.x1 + 1, y, AR.x0 - 1.2, y]); }
+        else { const x = mwR(AR.x0 + 1, AR.x1 - 1); if (xs.some(v => Math.abs(v - x) < B.gap)) continue; xs.push(x); segs.push([x, AR.y0 - 1.2, x, AR.y1 + .8]); }
+      } return segs; };
+    const waves = Array.from({ length: B.waves }, (_, i) => ({ at: t + (B.warn + i * B.wgap) * 1000, segs: mk() }));
+    return { k, id, at: waves[0].at, warn: B.warn, end: waves[waves.length - 1].at + B.show * 1000, waves, segs: waves[0].segs, w: B.w };
+  }
+  if (k === 'shat') { const S = MW.shat; return { k, id, at: t + S.warn * 1000, warn: S.warn, end: t + (S.warn + (S.n - 1) * S.gap + S.r / S.v + .2) * 1000, x: M.bx, y: M.by + .6, v: S.v, th: S.th, r: S.r, n: S.n, gap: S.gap, stun: S.stun }; }
+  if (k === 'split') { const S = MW.split; return { k, id, at: t + S.warn * 1000, warn: S.warn, end: t + (S.warn + S.show) * 1000, side: Math.random() < .5 ? 0 : 1, mx: (AR.x0 + AR.x1) / 2, line: '거울 속 세상에선 왼쪽이 오른쪽이야. 후후.' }; }   // 2026-11-28 거울 분할: 한쪽 절반에 피해 · 좌우 반전
+  if (k === 'refl') {
+    const S = MW.refl, al = mwAlive(R).sort(() => Math.random() - .5).slice(0, S.n);
+    if (!al.length) return null;
+    return { k, id, at: t + S.warn * 1000, warn: S.warn, end: t + (S.warn + .7) * 1000, r: S.r, safe: mwSafe(S), sr: S.safeR, cl: al.map(([uid, p]) => ({ x: +(p.x / 32).toFixed(2), y: +(p.y / 32).toFixed(2), n: p.n, look: mwVis(p.look) })) };
+  }
+  if (k === 'leap') {   // 2026-11-28 사용자: 거울 여러 개를 띄우고 무작위 자리로 빠르게 연달아 도약
+    const S = MW.leap, E = MW.edge, n = Math.round(mwR(S.n[0], S.n[1] + .99) - .49), pts = [[+M.bx.toFixed(2), +M.by.toFixed(2)]];
+    for (let i = 0; i < n; i++) { let q; for (let j = 0; j < 40; j++) { q = [mwR(E.x0 + 1, E.x1 - 1), mwR(E.y0 + 2, E.y1 - .6)]; const L = pts[pts.length - 1]; if (Math.hypot(q[0] - L[0], q[1] - L[1]) >= S.min) break; } pts.push(q.map(v => +v.toFixed(2))); }
+    return { k, id, at: t + S.warn * 1000, warn: S.warn, hop: S.hop, end: t + (S.warn + n * S.hop + .6) * 1000, pts, w: S.w };
+  }
+  return null;
+}
+// 특수 기믹 3종 (2페이즈부터)
+function mwSpecial(R, t, k) {
+  const M = R.mw, id = ++M.seq, al = mwAlive(R), n = al.length || 1, avg = mwAvg(R);
+  if (k === 'self') {
+    if (!al.length) return null;
+    const [uid, p] = pick(al), d = mwLookDiff(p.look); if (!d) return null;   // 다르게 보이게 못 바꾸면 이 기믹은 건너뜀 (오류로 피해 주지 않음)
+    const pos = MW.self.pos, ans = Math.floor(Math.random() * pos.length), base = mwVis(p.look), S = MW.self;
+    const hp = Math.max(1, Math.round(avg * S.hpSec * MW.crowd(n)));
+    M.ans = 'c' + ans; M.ent = {}; pos.forEach((q, i) => { M.ent['c' + i] = i === ans ? { k: 'c', x: q[0], y: q[1], hp, max: hp } : { k: 'c', x: q[0], y: q[1], wrong: 1 }; });
+    return { k, id, at: t, end: t + (S.intro + S.dur) * 1000, intro: S.intro, tn: p.n, tu: +uid, line: '거울은 모든 것을 비추지만, 언제나 진실을 보여주지는 않지.', cl: pos.map((q, i) => ({ id: 'c' + i, x: q[0], y: q[1], n: p.n, look: i === ans ? d.look : base })) };
+  }
+  if (k === 'ray') {
+    const S = MW.ray, E = MW.edge, cnt = Math.round(mwR(S.n[0], S.n[1] + .99) - .49), pts = [[M.bx, M.by]]; let side = -1;   // 2026-11-28 사용자: 맵 벽에서 벽으로 크게 튕김
+    const onSide = s => s === 0 ? [E.x0, mwR(E.y0, E.y1)] : s === 1 ? [E.x1, mwR(E.y0, E.y1)] : s === 2 ? [mwR(E.x0, E.x1), E.y0] : [mwR(E.x0, E.x1), E.y1];
+    for (let i = 0; i < cnt; i++) { let s; do s = Math.floor(Math.random() * 4); while (s === side); side = s; pts.push(onSide(s).map(v => +v.toFixed(2))); }
+    return { k, id, at: t + S.warn * 1000, warn: S.warn, end: t + (S.warn + S.dur) * 1000, pts, w: S.w, tick: S.tick, safe: mwSafe(S), sr: S.safeR, line: '어디로 도망치든, 빛은 너를 찾아낼 거야.' };
+  }
+  if (k === 'jail') {
+    const c = n < 2 ? 0 : n < 5 ? 1 : 2; if (!c) return null;
+    let pool = al.filter(([u]) => !(M.pvJail || []).includes(+u)); if (pool.length < c) pool = al;
+    const tg = pool.sort(() => Math.random() - .5).slice(0, Math.min(c, n - 1)); if (!tg.length) return null;   // 모두가 갇히지는 않게
+    const hp = Math.max(1, Math.round(avg * MW.jail.hpSec * MW.crowd(n - tg.length)));
+    M.ent = {}; for (const [uid, p] of tg) M.ent['p' + uid] = { k: 'p', uid: +uid, x: p.x / 32, y: p.y / 32, hp, max: hp };
+    M.pvJail = tg.map(([u]) => +u);
+    return { k, id, at: t, end: t + MW.jail.dur * 1000, tg: tg.map(([u]) => +u), line: '그 아름다운 모습을 영원히 간직해 줄게.' };
+  }
+  return null;
+}
+function mwUlt(R, t) {   // 마지막 거울: 가운데 거대 거울 속으로 (무적) → 가장자리 거울 6개가 번갈아 광선
+  const M = R.mw, id = ++M.seq, U = MW.ult, al = mwAlive(R), n = al.length || 1, hp = Math.max(1, Math.round(mwAvg(R) * U.hpSec * MW.crowd(n)));
+  const ms = [[AR.x0 + .6, AR.y0 + .4], [AR.x1 - .6, AR.y0 + .4], [AR.x0 + .2, (AR.y0 + AR.y1) / 2], [AR.x1 - .2, (AR.y0 + AR.y1) / 2], [AR.x0 + 1.4, AR.y1 - .2], [AR.x1 - 1.4, AR.y1 - .2]];
+  M.ent = {}; ms.forEach((q, i) => { M.ent['u' + i] = { k: 'u', x: q[0], y: q[1], hp, max: hp }; });
+  const shots = []; for (let s = 0; s < U.dur / U.every; s++) { const mi = Math.floor(Math.random() * U.n), q = mwPt(); shots.push([mi, Math.round(t + (U.intro + s * U.every) * 1000), +q[0].toFixed(2), +q[1].toFixed(2)]); }
+  M.bx = RAID.W / 2; M.by = (AR.y0 + AR.y1) / 2 - .5; M.ult = 1;
+  return { k: 'ult', id, at: t, end: t + (U.intro + U.dur) * 1000, intro: U.intro, ms, shots, w: U.w, warn: U.warn, line: '이 세계가 산산조각 나더라도, 마지막까지 아름다운 것은 나여야 해!' };
 }
 const J = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json' } });
 async function sha256(s) {   // index.js 와 같은 방식 (base64url)
@@ -96,7 +184,7 @@ export class Raid extends DurableObject {
     }
     if (p === '/end') {   // 2026-11-22 개발자: 진행 중·모집 중인 레이드 강제 종료 (실패 처리, 보상 없음)
       if (!r || r.done) return J({ error: '진행 중인 레이드가 없어요' }, 400);
-      r.done = true; r.fail = 1; r.endAt = t; r.sk = []; if (t < r.start) r.orig ||= r.start;
+      r.done = true; r.fail = 1; r.endAt = t; r.sk = []; if (r.mw) { r.mw.ev = null; r.mw.ent = {}; r.mw.inv = 0; } if (t < r.start) r.orig ||= r.start;
       await this.keep(); await this.ctx.storage.deleteAlarm(); this.all({ t: 'end', ...this.pub(r) });
       return J({ ok: true, boss: r.boss });
     }
@@ -147,7 +235,7 @@ export class Raid extends DurableObject {
     for (const i of Object.keys(A)) if (this.pat(R)[i].at < e - 3) delete A[i];   // 지난 것은 지움
   }
   aimOut(R) { return Object.entries(R.aim || {}).filter(([, v]) => v).map(([i, { t, ...v }]) => [+i, v]); }   // t(노린 사람 자리)는 서버만 씀
-  pub(R, full) { const H = R.hlp || [], PL = Object.values(R.players), av = PL.length ? [0, 0, 0].map((_, i) => Math.round(PL.reduce((a, p) => a + (+[p.maxHp, p.def, p.mdef][i] || 0), 0) / PL.length)) : null; return { av,   /* 2026-11-25 참가자 평균 [체력, 방어, 마법 방어] (약한 공격 피해) */ start: R.start, boss: R.boss, hp: Math.max(0, Math.round(R.hp)), max: R.max, done: R.done, fail: R.fail ? 1 : 0, rage: R.rage ? 1 : 0, aim: this.aimOut(R), sk: (R.sk || []).map(k => [k.id, k.k, Math.round(k.x * 10), Math.round(k.y * 10), Math.max(1, Math.round(k.hp / k.max * 1000)), k.tg || 0]), ps: Object.entries(R.players).map(([id, p]) => full ? { id: +id, n: p.n, look: p.look, x: Math.round(p.x), y: Math.round(p.y), dead: p.dead, ride: p.ride > now() ? 1 : 0 } : [+id, Math.round(p.x), Math.round(p.y), p.dead ? 1 : 0, Math.round(p.bd || 0), p.ride > now() ? 1 : 0]).concat(H.map(h => full ? { id: h.id, n: h.n, look: h.look, x: Math.round(h.x * 32), y: Math.round(h.y * 32), dead: false, ride: 0 } : [h.id, Math.round(h.x * 32), Math.round(h.y * 32), 0, Math.round(h.bd || 0), 0])) }; }   // 2026-11-25 도우미 주민도 같은 목록에 (id가 음수)   // full: 겉모습까지 (처음 한 번)
+  pub(R, full) { const H = R.hlp || [], PL = Object.values(R.players), av = PL.length ? [0, 0, 0].map((_, i) => Math.round(PL.reduce((a, p) => a + (+[p.maxHp, p.def, p.mdef][i] || 0), 0) / PL.length)) : null; return { av,   /* 2026-11-25 참가자 평균 [체력, 방어, 마법 방어] (약한 공격 피해) */ start: R.start, boss: R.boss, hp: Math.max(0, Math.round(R.hp)), max: R.max, done: R.done, fail: R.fail ? 1 : 0, rage: R.rage ? 1 : 0, aim: this.aimOut(R), ...(R.boss === 'mirror' && R.mw ? { mw: this.mwPub(R) } : {}), sk: (R.sk || []).map(k => [k.id, k.k, Math.round(k.x * 10), Math.round(k.y * 10), Math.max(1, Math.round(k.hp / k.max * 1000)), k.tg || 0]), ps: Object.entries(R.players).map(([id, p]) => full ? { id: +id, n: p.n, look: p.look, x: Math.round(p.x), y: Math.round(p.y), dead: p.dead, ride: p.ride > now() ? 1 : 0 } : [+id, Math.round(p.x), Math.round(p.y), p.dead ? 1 : 0, Math.round(p.bd || 0), p.ride > now() ? 1 : 0]).concat(H.map(h => full ? { id: h.id, n: h.n, look: h.look, x: Math.round(h.x * 32), y: Math.round(h.y * 32), dead: false, ride: 0 } : [h.id, Math.round(h.x * 32), Math.round(h.y * 32), 0, Math.round(h.bd || 0), 0])) }; }   // 2026-11-25 도우미 주민도 같은 목록에 (id가 음수)   // full: 겉모습까지 (처음 한 번)
   // 모두에게 상황 알림 (2026-11-20): 새 사람이 있으면 겉모습까지(full), 아니면 위치 + 지난 알림 뒤 준 피해(bd → 다른 화면이 공격 효과·숫자를 그림)
   tell(R, t, k = 's') { const full = R.rv && R.rv !== R.rvSent; if (full) R.rvSent = R.rv; this.all({ t: k, ...this.pub(R, full), full: full ? 1 : 0, now: t }); for (const p of Object.values(R.players)) p.bd = 0; for (const h of R.hlp || []) h.bd = 0; R.bAt = t; }
 
@@ -190,12 +278,26 @@ export class Raid extends DurableObject {
         // 스킬은 한 번에 크게 들어가니까, 안 쓴 한도를 8초어치까지 모아 둠
         let allow = P.dps * 2.5 * sec * (R.rage ? RAID.rage.def : 1) + (P.spare || 0);   /* 2026-11-21 광폭화 중에는 보스가 단단해져서 한도도 줄임 */
         let kill = 0;
+        if (R.boss === 'mirror' && R.mw) {   // 2026-11-28 거울 마녀: 분신 · 감옥 · 궁극기 거울에 준 피해 (같은 한도 안에서 먼저). 갇힌 사람은 못 때림 · 마녀가 숨어 있으면 보스 피해 없음
+          const M = R.mw, heal = []; let ch = 0;
+          if (M.ent['p' + a.uid]) { m.d = 0; m.s = null; }
+          if (m.s && typeof m.s === 'object') for (const [id, v] of Object.entries(m.s).slice(0, 10)) {
+            const E = M.ent[id]; if (!E || !(Number(v) > 0)) continue;
+            const d = Math.min(Number(v), allow); allow -= d; if (d <= 0) continue;
+            if (E.wrong) { const h = Math.round(d * MIRROR.self.heal); R.hp = Math.min(R.max, R.hp + h); heal.push([id, h]); }   // 오답 분신: 그 피해만큼 마녀 회복
+            else { const dd = Math.min(d, E.hp); E.hp -= dd; P.dmg += dd; if (E.hp <= 0) { delete M.ent[id]; ch = 1; } }
+          }
+          if (heal.length) this.all({ t: 'mwh', h: heal, hp: Math.round(R.hp), now: t });
+          if (M.inv) m.d = 0;
+          if (ch) this.mwCheck(R, t);
+        }
         if (m.s && typeof m.s === 'object' && R.sk?.length) for (const [id, v] of Object.entries(m.s).slice(0, 10)) {   // 2026-11-22 서리 해골 군주 해골 병사에게 준 피해 (같은 한도 안에서 먼저)
           const k = R.sk.find(o => o.id === +id); if (!k || !(Number(v) > 0)) continue;
           const d = Math.min(Number(v), allow, k.hp); allow -= d; k.hp -= d; P.dmg += d; if (k.hp <= 0) kill = 1;
         }
         if (kill) R.sk = R.sk.filter(o => o.hp > 0);
         const d = Number.isFinite(m.d) && m.d > 0 ? Math.min(m.d, allow) : 0; P.spare = Math.min(P.dps * 8, allow - d); P.dmg += d; R.hp -= d; P.bd = (P.bd || 0) + d;
+        if (R.boss === 'mirror' && R.mw && !R.mw.ult) R.hp = Math.max(R.hp, R.max * MIRROR.ult.at);   // 2026-11-28 마지막 거울은 건너뛸 수 없음 (10%에서 멈춤)
         if (kill && t - (R.bAt || 0) > 250) { P.at = t; return this.tell(R, t); }   // 해골이 쓰러지면 바로 알림
       }
       P.at = t;
@@ -221,6 +323,62 @@ export class Raid extends DurableObject {
     }
   }
 
+  // 🪞 거울 마녀 진행 (1초마다 + 피해로 감옥 · 거울이 깨질 때). 한 번에 한 패턴만, 기믹 중엔 기본 공격도 멈춤, 궁극기가 먼저
+  mwPub(R) {
+    const M = R.mw, E = Object.entries(M.ent || {}).filter(([, e]) => e.k !== 'c').map(([id, e]) => [id, e.k, Math.round(e.x * 10), Math.round(e.y * 10), Math.max(1, Math.round(e.hp / e.max * 1000)), e.uid || 0]);
+    return { ph: M.ph, bx: +M.bx.toFixed(2), by: +M.by.toFixed(2), grog: M.grog, ult: M.ult, ev: M.ev, e: E, cl: M.ev?.k === 'self' ? Object.keys(M.ent).filter(k => k[0] === 'c') : undefined };   // cl = 아직 남은 분신 id (정답 표시 없음)
+  }
+  mwEnd(R, t, ok, extra = {}) {
+    const M = R.mw, ev = M.ev; if (!ev) return;
+    const k = ev.k, left = Object.values(M.ent || {}).filter(e => e.k === 'p').map(e => e.uid);
+    M.ev = null; M.ent = {}; M.inv = 0; M.ans = '';
+    if (k === 'self') { if (ok) M.grog = t + MIRROR.self.grog * 1000; this.all({ t: 'mwr', k, ok: ok ? 1 : 0, dmg: ok ? 0 : MIRROR.self.fail, now: t }); }
+    if (k === 'jail') this.all({ t: 'mwr', k, ok: ok ? 1 : 0, tg: ok ? [] : left, dmg: MIRROR.jail.fail, now: t });
+    if (k === 'ult') { M.ult = 2; if (ok) M.grog = t + MIRROR.ult.grog * 1000; this.all({ t: 'mwr', k, ok: ok ? 1 : 0, dmg: ok ? 0 : MIRROR.ult.fail, now: t }); }
+    if (extra.cancel) this.all({ t: 'mwr', k, ok: 0, cancel: 1, now: t });
+    M.next = Math.max(M.next, t + 2200);
+    this.tell(R, t);
+  }
+  mwCheck(R, t) {   // 분신 · 감옥 · 거울이 깨졌을 때: 다 깨졌으면 성공
+    const M = R.mw, ev = M.ev; if (!ev) return;
+    if (ev.k === 'self' && !M.ent[M.ans]) return this.mwEnd(R, t, true);
+    if (ev.k === 'jail' && !Object.values(M.ent).some(e => e.k === 'p')) return this.mwEnd(R, t, true);
+    if (ev.k === 'ult' && !Object.values(M.ent).some(e => e.k === 'u')) return this.mwEnd(R, t, true);
+    if (t - (R.bAt || 0) > 250) this.tell(R, t);
+  }
+  mirror(R, t) {
+    const M = R.mw ||= { ph: 1, bx: MIRROR.home[0], by: MIRROR.home[1], next: t + 3500, spAt: 0, last: '', lastSp: '', ev: null, ent: {}, grog: 0, ult: 0, seq: 0, inv: 0, pvJail: [] };
+    const k = R.hp / R.max, ph = k <= MIRROR.ph[1] ? 3 : k <= MIRROR.ph[0] ? 2 : 1;
+    if (ph > M.ph) { M.ph = ph; if (!M.spAt || ph === 2) M.spAt = t + MIRROR.spFirst * 1000; this.all({ t: 'mwph', ph, now: t }); }   // 페이즈는 앞으로만
+    if (!mwAlive(R).length) { if (M.ev) this.mwEnd(R, t, false, { cancel: 1 }); return; }
+    if (!M.ult && R.hp <= R.max * MIRROR.ult.at + 1) {   // 마지막 거울: 지금 패턴을 정리하고 바로
+      if (M.ev) { M.ev = null; M.ent = {}; this.all({ t: 'mwr', k: 'cancel', ok: 0, cancel: 1, now: t }); }
+      M.grog = 0; M.ev = mwUlt(R, t); M.inv = 1; return this.tell(R, t);
+    }
+    const ev = M.ev;
+    if (ev) {
+      if (ev.k === 'leap' && !ev.moved && t >= ev.at + (ev.pts.length - 1) * ev.hop * 1000) { ev.moved = 1; const L = ev.pts[ev.pts.length - 1]; M.bx = L[0]; M.by = L[1]; }
+      if (ev.k === 'jail') for (const [id, e] of Object.entries(M.ent)) if (e.k === 'p' && R.players[e.uid]?.dead) delete M.ent[id];   // 갇힌 사람이 쓰러지면 그 감옥은 없어짐
+      if (ev.k === 'jail' && !Object.values(M.ent).some(e => e.k === 'p')) return this.mwEnd(R, t, true);
+      if (t >= ev.end) {
+        if (ev.k === 'self' || ev.k === 'jail' || ev.k === 'ult') return this.mwEnd(R, t, false);
+        M.ev = null; M.next = t + mwSpan(M.ph);
+      }
+      return;
+    }
+    if (t < M.grog || t < M.next) return;
+    let nev = null;
+    if (M.ph >= 2 && M.spAt && t >= M.spAt) {   // 특수 기믹 (같은 기믹 연속 없음)
+      const ks = ['self', 'ray'].filter(x => x !== M.lastSp)   /* 2026-11-28 사용자: 거울 감옥 삭제 */.sort(() => Math.random() - .5);
+      for (const x of ks) { nev = mwSpecial(R, t, x); if (nev) { M.lastSp = x; break; } }
+      const sp = MIRROR.sp[M.ph] || MIRROR.sp[2]; M.spAt = t + mwR(sp[0], sp[1]) * 1000;
+    }
+    if (!nev) { const ks = ['beam', 'shat', 'refl', 'leap', 'split'].filter(x => x !== M.last); for (let i = 0; i < 4 && !nev; i++) { const x = pick(ks); nev = mwNormal(R, t, x); if (nev) M.last = x; } }
+    if (!nev) { M.next = t + 1500; return; }
+    M.ev = nev; M.inv = nev.k === 'self' || nev.k === 'ult' ? 1 : 0;
+    this.tell(R, t);
+  }
+
   // 2026-11-25 도우미 주민: 1초마다 움직이고 실제로 피해를 줌 (해골이 있으면 해골 먼저). 순위(players)에는 없음
   help(R, t, sec) {
     if (!R.hlp?.length) return;
@@ -236,14 +394,17 @@ export class Raid extends DurableObject {
       }
     }
     for (const h of R.hlp) {
-      const sk = R.boss === 'lich' && R.sk?.length ? R.sk.reduce((a, k) => !a || Math.hypot(k.x - h.x, k.y - h.y) < Math.hypot(a.x - h.x, a.y - h.y) ? k : a, null) : null;
+      const mev = R.boss === 'mirror' ? R.mw?.ev : null, mc = mev?.k === 'self' && t >= mev.at + (MW.self.intro + MW.self.help) * 1000 ? R.mw.ent[R.mw.ans] : mev?.k === 'ult' && t >= mev.at + MW.ult.intro * 1000 ? mwNear(R.mw.ent, h) : null, mcId = mc && Object.keys(R.mw.ent).find(id => R.mw.ent[id] === mc);   // 마지막 거울: 주민도 가까운 거울을 때림 (2026-11-28 사용자: 혼자면 못 잡음)   // 2026-11-28 사용자: 일그러진 자아 5초 뒤 주민이 진짜 분신을 때리러 감
+      if (mc && mev.k === 'self' && !mev.hlpSay) { mev.hlpSay = 1; this.all({ t: 'hs', id: pick(R.hlp).id, s: pick(['저쪽이 진짜예요! 같이 쳐요!', '찾았다! 저 분신이에요!', '모습이 다른 건 저거예요!']) }); }
+      const sk = mc || (R.boss === 'lich' && R.sk?.length ? R.sk.reduce((a, k) => !a || Math.hypot(k.x - h.x, k.y - h.y) < Math.hypot(a.x - h.x, a.y - h.y) ? k : a, null) : null);
       if (sk) { const r = h.far ? 4 : 1.1, d = Math.hypot(sk.x - h.x, sk.y - h.y) || 1; h.gx = sk.x - (sk.x - h.x) / d * r; h.gy = sk.y - (sk.y - h.y) / d * r; }
       else if (t >= h.mvAt) { h.mvAt = t + rnd(...RAID_HELP.move); h.gx = RAID.W / 2 + (h.far ? rnd(-7, 7) : rnd(-4, 4)); h.gy = h.far ? rnd(...RAID_HELP.far) : RAID_HELP.melee + rnd(-.4, .8); }
       const dx = h.gx - h.x, dy = h.gy - h.y, d = Math.hypot(dx, dy), mv = Math.min(d, RAID_HELP.spd * sec);
       if (d > .05) { h.x += dx / d * mv; h.y += dy / d * mv; }
-      h.x = Math.max(1, Math.min(RAID.W - 1, h.x)); h.y = Math.max(10, Math.min(RAID.H - .6, h.y));
-      let dmg = h.dps * sec * (R.rage ? RAID.rage.def : 1);
-      if (sk) { const g = Math.min(dmg, sk.hp); sk.hp -= g; dmg -= g; h.bd += g; if (sk.hp <= 0) R.sk = R.sk.filter(o => o.hp > 0); }
+      h.x = Math.max(1, Math.min(RAID.W - 1, h.x)); h.y = Math.max(R.boss === 'mirror' ? 6.2 : 10, Math.min(RAID.H - .6, h.y));
+      let dmg = h.dps * sec * (R.rage ? RAID.rage.def : 1); if (R.boss === 'mirror' && R.mw?.inv) dmg = 0;   // 2026-11-28 거울 마녀가 숨어 있으면 주민도 못 때림
+      if (mc) { const g = Math.min(h.dps * sec * (mev.k === 'ult' ? MW.ult.helpK : MW.self.helpK), mc.hp); mc.hp -= g; h.bd += g; if (mc.hp <= 0) { delete R.mw.ent[mcId]; this.mwCheck(R, t); } }
+      else if (sk) { const g = Math.min(dmg, sk.hp); sk.hp -= g; dmg -= g; h.bd += g; if (sk.hp <= 0) R.sk = R.sk.filter(o => o.hp > 0); }
       R.hp -= dmg; h.bd += dmg;
       if (!h.js) h.js = t + rnd(...RAID_HELP.jsFirst);
       else if (t >= h.js) {   // 가끔 전직 스킬 연출 (모두의 화면에, 같은 스킬이 이미 보이면 화면이 안 그림)
@@ -267,18 +428,20 @@ export class Raid extends DurableObject {
         if (list.length >= 7) { const h = pick(R.hlp); h.crowdAt = t + 1200 + n * 1400 + rnd(500, 1500); }   // 사람이 7명 이상이면 감탄
         this.all({ t: 'help', n, ns: R.hlp.map(h => h.n) });
       }
-      R.max = R.hp = Math.round((list.reduce((a, p) => a + p.dps, 0) + (R.hlp || []).reduce((a, h) => a + h.dps, 0)) * RAID.hpSec);   // 2026-11-25 사용자: 보스 체력에 도우미 주민 몫도 넣음 (주민이 와도 잡는 시간은 원래처럼)
+      R.max = R.hp = Math.round((list.reduce((a, p) => a + p.dps, 0) + (R.hlp || []).reduce((a, h) => a + h.dps, 0)) * RAID.hpSec * (R.boss === 'mirror' ? MIRROR.hpMul : 1));   // 2026-11-25 사용자: 보스 체력에 도우미 주민 몫도 넣음 (주민이 와도 잡는 시간은 원래처럼)
     }
     const sec = Math.min(3, (t - R.last) / 1000); R.last = t;
     if (R.boss === 'lich') this.lich(R, t, sec);
+    if (R.boss === 'mirror') this.mirror(R, t);
     this.help(R, t, sec);
     const alive = Object.values(R.players).some(p => !p.dead); if (!alive && Object.keys(R.players).length) R.hp = Math.max(1, R.hp);   // 2026-11-25 사용자: 주민이 남아 있어도 참가자가 모두 쓰러지면 패배
     if (R.boss === 'lich' && R.sk?.length && !Object.values(R.players).some(p => !p.dead)) R.sk = [];   // 2026-11-22 모두 쓰러지면 해골도 무너짐 (계속 회복하지 않게)
     if (R.boss === 'lich' && R.sk?.length) R.hp = Math.min(R.max, R.hp + R.max * LICH.heal * sec);   // 2026-11-22 해골이 살아 있으면 회복 (저절로 깎이는 것도 멈춤)
-    else R.hp -= R.max / RAID.drain * sec;
+    else if (!(R.boss === 'mirror' && R.mw?.inv)) R.hp -= R.max / (RAID.drain * (R.boss === 'mirror' ? MIRROR.drainMul : 1)) * sec;
+    if (R.boss === 'mirror' && R.mw && !R.mw.ult) R.hp = Math.max(R.hp, R.max * MIRROR.ult.at);
     if (!R.rage && R.hp > 0 && R.hp <= R.max * RAID.rage.hp) R.rage = t;   // 2026-11-21 체력 30% 아래 → 광폭화 (한 번 켜지면 끝까지)
     this.aim(R, t);
-    if (R.hp <= 0 || t >= R.start + RAID.max || !alive) { for (const h of R.hlp || []) if (Math.random() < .7) this.all({ t: 'hs', id: h.id, s: pick(HS[R.hp > 0 ? 'fail' : 'win']) });   /* 2026-11-25 도우미 주민 마지막 한마디 */ if (R.hp > 0) R.fail = 1; else R.hp = 0; R.done = true; R.endAt = t; R.sk = []; await this.keep(); this.all({ t: 'end', ...this.pub(R) }); return; }   // 2026-11-22 5분 안에 못 잡으면 실패
+    if (R.hp <= 0 || t >= R.start + RAID.max || !alive) { for (const h of R.hlp || []) if (Math.random() < .7) this.all({ t: 'hs', id: h.id, s: pick(HS[R.hp > 0 ? 'fail' : 'win']) });   /* 2026-11-25 도우미 주민 마지막 한마디 */ if (R.hp > 0) R.fail = 1; else R.hp = 0; R.done = true; R.endAt = t; R.sk = []; if (R.mw) { R.mw.ev = null; R.mw.ent = {}; R.mw.inv = 0; } await this.keep(); this.all({ t: 'end', ...this.pub(R) }); return; }   // 2026-11-22 5분 안에 못 잡으면 실패
     this.tell(R, t);
     if ((t - R.start) % 10e3 < 1000) await this.keep();   // 10초마다 저장 (방이 잠깐 내려가도 이어지게)
     await this.ctx.storage.setAlarm(t + 1000);
