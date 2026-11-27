@@ -140,6 +140,9 @@ export const luckyP = luk => Math.min(LUCKY.max, (luk || 0) * LUCKY.k);
 export const LUK_GOLD_MAX = 100;   // 2026-11-20 운으로 오르는 골드는 최대 +100% (2배)
 export const presetSkipCost = lv => Math.max(1, lv | 0) * 1000;   // 2026-11-22 기다리지 않고 바로 바꾸는 값 (100레벨 = 10만 골드)
 export const PRESET_CD = 10 * 60e3;   // 2026-11-20 능력치 프리셋은 10분에 한 번 바꿀 수 있음
+// 2026-11-28 사용자: +21부터 강화 시도에 캐릭터 레벨 제한 (목표 단계 → 필요한 캐릭터 레벨). +20까지는 제한 없음
+export const ENH_LVREQ = { 21: 120, 22: 130, 23: 140, 24: 150, 25: 160, 26: 165, 27: 170, 28: 175, 29: 180, 30: 190 };
+export const enhNeed = cur => ENH_LVREQ[cur + 1] || 0;   // 지금 +cur → 다음 단계에 필요한 캐릭터 레벨 (0 = 제한 없음)
 export const ENH_MAX = 30, ENH_STEP = .06;   // 2026-11-20 최대 +10 → +20 · 2026-11-28 사용자: +30
 export const ENH_RATE = [100, 95, 90, 80, 70, 60, 50, 40, 35, 30, 27, 24, 21, 18, 15, 12, 10, 8, 6, 5, 5, 4.7, 4.3, 4, 3.7, 3.3, 3, 2.7, 2.3, 2];   // 2026-11-28 +20 → +30: 5% → 2%
 // 운이 높으면 강화 성공 확률 증가 (1포인트당 +0.05%p). 운 · 칭호 · 마을 축제를 합쳐 최대 +15%p (derive의 enhB)
@@ -477,7 +480,7 @@ export const GACHA_COST = [150, 300, 500, 800, 1300, 2000, 2900, 4000, 5400, 720
 export const GACHA_TEN = .9;   // 10회 뽑기는 10% 할인
 // 2026-11-21 100회 뽑기: 뽑는 동안 뽑기 레벨이 올라 값이 바뀌므로 한 번씩 값을 더한 뒤 10% 할인 (10회는 예전처럼 시작 레벨 값 × 10)
 export const PULL_NS = [1, 10, 100, 1000];   // 2026-11-24 사용자: 1000회 뽑기 추가 (값 = 100회처럼 한 번씩 그때 레벨 값을 더해 10% 할인)
-export const gachaCostN = (cnt, n) => n === 1 ? gachaInfo(cnt).cost : n === 10 ? Math.round(gachaInfo(cnt).cost * 10 * GACHA_TEN) : Math.round(Array.from({ length: n }, (_, k) => gachaInfo(cnt + k).cost).reduce((a, b) => a + b, 0) * GACHA_TEN);
+export const gachaCostN = (cnt, n, cap) => n === 1 ? gachaInfo(cnt, cap).cost : n === 10 ? Math.round(gachaInfo(cnt, cap).cost * 10 * GACHA_TEN) : Math.round(Array.from({ length: n }, (_, k) => gachaInfo(cnt + k, cap).cost).reduce((a, b) => a + b, 0) * GACHA_TEN);
 // 레벨별 단계 확률(%) [1단계 … 9단계]. 줄마다 합 100%. 무기·방어구 같음
 // 2026-11-22 Lv.11~15 추가 (사용자 결정): Lv.1~10의 1~6단계는 원래 표 그대로(가장 큰 칸에서 아주 조금만 뺌)
 // 새 단계는 계단처럼 아주 낮게 시작해 레벨마다 늘어남: 7단계 Lv.8부터(0.1%) · 8단계 Lv.9부터(0.03%) · 9단계 Lv.10부터(0.01%)
@@ -499,11 +502,19 @@ export const GACHA_ODDS = [
 export const gachaOddsOf = (box, lv) => GACHA_ODDS[lv - 1];   // 2026-11-22 방어구도 9단계라 무기와 같은 줄
 export const GACHA_MAX = GACHA_ODDS.length;
 // 뽑은 횟수 → { lv, now(이번 레벨에서 뽑은 수), need(다음 레벨까지), cost }
-export function gachaInfo(n = 0) {
+// cap = 캐릭터 레벨로 쓸 수 있는 최고 뽑기 레벨 (gachaCap). lv · cost는 cap까지, raw = 뽑은 횟수로 오른 진짜 레벨 (횟수는 계속 쌓임)
+export function gachaInfo(n = 0, cap = GACHA_MAX) {
   let lv = 1, base = 0;
   while (lv < GACHA_MAX && n >= base + GACHA_NEED[lv - 1]) { base += GACHA_NEED[lv - 1]; lv++; }
-  return { lv, now: n - base, need: lv < GACHA_MAX ? GACHA_NEED[lv - 1] : 0, cost: GACHA_COST[lv - 1] };
+  const use = Math.min(lv, Math.max(1, cap));
+  return { lv: use, raw: lv, capped: use < lv, now: n - base, need: lv < GACHA_MAX ? GACHA_NEED[lv - 1] : 0, cost: GACHA_COST[use - 1] };
 }
+// 2026-11-28 사용자: 뽑기 Lv.15부터 캐릭터 레벨 제한 (뽑기 레벨 → 필요한 캐릭터 레벨). Lv.14까지는 제한 없음
+export const GACHA_LVREQ = { 15: 135, 16: 145, 17: 160 };
+// 제한이 생기기 전에 이미 올린 뽑기 레벨(life.gk = {w, a})은 그대로 인정
+export const gachaKeep = c => { const L = c.life ||= {}; if (!L.gk) L.gk = { w: gachaInfo(c.gacha?.w || 0).lv, a: gachaInfo(c.gacha?.a || 0).lv }; return L.gk; };
+export const gachaLvCap = lv => { let g = GACHA_MAX; while (g > 1 && GACHA_LVREQ[g] && lv < GACHA_LVREQ[g]) g--; return g; };
+export const gachaCap = (c, box) => Math.max(gachaLvCap(c.lv || 1), c.life?.gk?.[box] || 1);
 const roll = (list, w) => { let r = Math.random() * w.reduce((a, b) => a + b, 0); for (let i = 0; i < list.length; i++) { r -= w[i]; if (r < 0) return list[i]; } return list[list.length - 1]; };
 export function rollGacha(box, lv) {
   const od = gachaOddsOf(box, lv), st = roll(od.map((_, i) => i + 1), od), g = roll(Object.keys(GRADES), Object.values(GRADES).map(x => x.p));
@@ -610,9 +621,10 @@ for (const f of FIELDS) { const b = f.boss; b.s = +(b.s * BOSS_BUFF.s).toFixed(2
 export const expPenalty = () => 1;
 // 레벨업 (최고 레벨에서는 경험치가 더 쌓이지 않음). 올라간 레벨 수를 돌려줌
 export function addExp(c, n) {
+  if (c.lv >= LV_CAP) { c.exp = 0; return 0; }   // 2026-11-28 사용자: 최고 레벨이면 경험치가 아예 안 오르고 0
   let up = 0; c.exp += n;
   while (c.lv < LV_CAP && c.exp >= needExp(c.lv)) { c.exp -= needExp(c.lv); c.lv++; c.points += POINTS_PER_LV; up++; }
-  if (c.lv >= LV_CAP) c.exp = Math.min(c.exp, needExp(c.lv) - 1);
+  if (c.lv >= LV_CAP) c.exp = 0;
   return up;
 }
 // ───────── 몬스터 기믹 (2026-11-17): 가끔 예고(warn초) 뒤 큰 공격 → 물약이 필요하게 ─────────
@@ -888,6 +900,12 @@ export const wishTable = big => (big ? WISH_TABLE_BIG : WISH_TABLE);   // (예�
 // 확률·세기는 Lv.1 값 → Lv.100 값 사이를 레벨에 따라 고르게 바꿈 (100레벨부터는 100 값). 낮은 레벨은 음료·잭팟, 높을수록 버프 중심
 // 골드 버프는 사냥 골드 + 물고기 값 + 작물 값 (황금 던전 골드는 원래 골드 효과를 안 받음)
 export const WISH_BLESS = { min: 3, fx: { expP: 20 } }, WISH_BUFF_MIN = 30;
+// 2026-11-28 사용자: ♨️ 사우나 — 머무는 동안 10분에 사냥 1분어치 경험치 · 30분 머물면 '사우나 효과'(경험치 +30% 30분, 나갈 때 시작, 겹치지 않음)
+// tick: 화면이 1분마다 알림 → 한 번에 최대 tickMax초만 셈 (레이드 등으로 튕겨 있던 시간은 안 셈, 머문 시간은 이어짐) · gap 넘게 소식이 없으면 새로 시작
+export const SAUNA = { open: false, expDiv: 10, buffSec: 1800, buffMin: 30, fx: { expP: 30 }, tickMax: 90, gap: 1800 };
+// 2026-11-28 사용자: 광장을 돌아다니는 민대21 NPC (첫 Lv.200). 말 걸면 공격력/마력 +5% 20분 · 쿨타임 20분. 민대21 본인이 말 걸면 '현재 모습으로 바꿀까요?'
+export const MINDAE = { nick: '민대21', fx: { atkP: 5 }, min: 20, cd: 20 };
+export const saunaBuffLeft = c => Math.max(0, (c.life?.sauB || 0) - Date.now());
 export const WISH_N = { pots: [10, 100], bgc: [10, 30], tix: [1, 3] };
 //              [id, 아이콘, 이름, Lv.1 확률, Lv.100 확률]
 export const WISH_K = [['pots', '🍹', '음료', 50, 30], ['atk', '⚔️', '공격력 버프', 10, 18], ['gold', '💰', '골드 버프', 10, 18], ['exp', '📘', '경험치 버프', 10, 18],
@@ -1161,6 +1179,8 @@ export function buffFx(c) {
   if (c.gfx) addFx(fx, c.gfx);   // 마을 전체 효과 (사건 · 방송 · 공동 건설)
   if (b && b.until > Date.now() && BUFFS[b.k]) addFx(fx, b.fx || BUFFS[b.k].fx);   // 2026-11-23 분수 버프는 받을 때 세기(fx)를 같이 저장
   if (c.life?.wbl > Date.now()) addFx(fx, WISH_BLESS.fx);   // 📘 분수의 축복 (빌 때마다 3분)
+  if (c.life?.sauB > Date.now()) addFx(fx, SAUNA.fx);   // ♨️ 사우나 효과 (2026-11-28)
+  if (c.life?.mdB > Date.now()) addFx(fx, MINDAE.fx);   // 🌟 민대21의 응원 (2026-11-28)
   for (const k in COUPONS) if (cpnLeft(c, k) > 0) addFx(fx, COUPONS[k].fx);   // 🎟️ 이벤트 상점 쿠폰
   return fx;
 }

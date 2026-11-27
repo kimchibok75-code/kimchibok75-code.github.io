@@ -67,7 +67,7 @@ export class Town extends DurableObject {
   // 사람별 채팅 기록 (sent: 최근 10초, last: 최근 3개, cool: 쉬는 시간 끝, day/n: 오늘 보낸 수)
   talkOf(id) { let k = this.talk.get(id); if (!k) { k = { sent: [], last: [], cool: 0, day: '', n: 0 }; this.talk.set(id, k); if (this.talk.size > 500) this.talk.delete(this.talk.keys().next().value); } return k; }
   members(except) { return this.ctx.getWebSockets().filter(w => w !== except && this.info(w).id && !this.info(w).gone); }
-  pub(a) { return { id: a.id, n: a.n, adm: a.adm, ...a.look, x: a.x, y: a.y, tx: a.tx, ty: a.ty, hunt: a.hunt, au: a.au || 0, sv: a.sv || 0, dn: a.dn || 0, sit: a.sit ?? -1, room: a.room2 || 0 }; }
+  pub(a) { return { id: a.id, n: a.n, adm: a.adm, ...a.look, x: a.x, y: a.y, tx: a.tx, ty: a.ty, hunt: a.hunt, au: a.au || 0, sv: a.sv || 0, dn: a.dn || 0, sit: a.sit ?? -1, sp: a.sp ?? -1, room: a.room2 || 0 }; }
   send(ws, o) { try { ws.send(JSON.stringify(o)); } catch {} }
   all(o, except) { const s = JSON.stringify(o); for (const w of this.members(except)) try { w.send(s); } catch {} }
   // 2026-11-20 움직임처럼 자주 오는 것은 같은 방(마을 0 · 치복동 -1 · 집)에 있고 사냥 중이 아닌 사람에게만
@@ -139,6 +139,11 @@ export class Town extends DurableObject {
       const st = m.st === 1 && num(m.v, 1000) ? { st: 1, v: Math.round(m.v) } : {};   // 방향 이동: 속도도 같이 (다른 화면이 미리 움직임)
       return this.all({ t: 'go', id: a.id, x: m.x, y: m.y, tx: m.tx, ty: m.ty, ...st }, ws);
     }
+    if (m.t === 'sp') {   // 2026-11-28 사우나: 의자에 앉기 (0~99) · 목침에 눕기 (100~199) · -1 일어남. 같은 방에 이미 누가 있으면 거절
+      const k = Number.isInteger(m.k) && m.k >= -1 && m.k < 200 ? m.k : -1; if ((a.room2 || 0) !== -4 && k >= 0) return;
+      if (k >= 0 && this.members(ws).some(w => { const o = this.info(w); return o.id !== a.id && (o.room2 || 0) === -4 && o.sp === k; })) return ws.send(JSON.stringify({ t: 'sp', id: a.id, k: -1, busy: 1 }));
+      a.sp = k; this.save(ws, a); return this.all({ t: 'sp', id: a.id, k }, ws);
+    }
     if (m.t === 'sit') {   // 벤치에 앉기 (b = 벤치 번호 0~7, -1 = 일어남)
       const b = Number.isInteger(m.b) && m.b >= -1 && m.b < 8 ? m.b : -1;
       if (b >= 0 && this.members(ws).some(w => { const o = this.info(w); return o.id !== a.id && o.sit === b; })) return;   // 이미 누가 앉아 있음
@@ -147,7 +152,7 @@ export class Town extends DurableObject {
     // 집 안에 들어감 (r = 집 주인 id, 0 = 마을). 같은 방에 있는 사람끼리만 보임
     if (m.t === 'room') {
       if (!num(m.x, MW * T) || !num(m.y, MH * T)) return;
-      const r = Number.isInteger(m.r) && m.r >= -3 && m.r < 1e9 ? m.r : 0;   /* -3 = 감옥 (2026-11-26) */ Object.assign(a, { room2: r, sit: -1, x: m.x | 0, y: m.y | 0, tx: m.x | 0, ty: m.y | 0 }); this.save(ws, a); return this.all({ t: 'room', id: a.id, r, x: a.x, y: a.y }, ws);
+      const r = Number.isInteger(m.r) && m.r >= -4 && m.r < 1e9 ? m.r : 0;   /* -3 = 감옥 (2026-11-26) · -4 = 사우나 (2026-11-28) */ Object.assign(a, { room2: r, sit: -1, sp: -1, x: m.x | 0, y: m.y | 0, tx: m.x | 0, ty: m.y | 0 }); this.save(ws, a); return this.all({ t: 'room', id: a.id, r, x: a.x, y: a.y }, ws);
     }
     if (m.t === 'dance') { const v = m.on === 2 ? 2 : m.on ? 1 : 0; if (a.dn === v || t - (a.dnAt || 0) < 300) return; a.dn = v; a.dnAt = t; this.save(ws, a); return this.all({ t: 'dance', id: a.id, on: v }, ws); }   // 2026-11-21 춤 (1 춤 · 2 브레이크 댄스, 움직이면 화면이 끔)
     if (m.t === 'sv') { const v = m.on ? 1 : 0; if (a.sv === v) return; a.sv = v; this.save(ws, a); return this.all({ t: 'sv', id: a.id, on: v }, ws); }   // 2026-11-24 화면 보호기 중 → 다른 화면이 그 사람을 근처에서 돌아다니며 일하는 것처럼 그림 (보여 주기만)

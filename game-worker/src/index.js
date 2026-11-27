@@ -1,7 +1,7 @@
 // 치복 온라인 서버 (Cloudflare Worker + D1) — 1단계: 계정 · 로그인 · 저장 / 2단계: 사냥 · 상점 · 강화
 // 계산과 검사는 전부 서버가 함. 화면이 보낸 숫자는 믿지 않음.
 import { cropW, ACCS, accCost, cafeMul, INCENSE, SAVER, saverLife, jobGuests, CAFE, cafeLv, cafeGain, GUIDE_Q, GUIDE_MARKS, guideQ, guideProg, guideInit, guideNext, npcExp as guideExp, TAG_COLORS, auraOk, RODS, BAITS, KINGS, kingNext, kingNeed, kingGoal, kingReady, hasBadge, fkItem, OWNER_NICK, jobTips, nickChecks, pwChecks, allOk, newCharacter, derive, makeItem, FACES, BODIES, HAIRS, hairId, HAIR_COLORS, EYES, MW, MH, T, STATS, SLOTS, CLASSES, HATS, EYE_SKINS, SUITS, WSKINS, wskKey, POTS, FIELDS, ENH_COST, ENH_MAX, HUNT, spentPoints, itemName, enhRate, JOB, FISHING, rollFish, fishHit, isBigFish,
-  GACHA, GACHA_TEN, gachaInfo, rollGacha, itemPower, dismantle, GRADES, PRESETS, defaultPresets, totalPoints,
+  GACHA, GACHA_TEN, gachaInfo, gachaCap, gachaKeep, enhNeed, SAUNA, MINDAE, rollGacha, itemPower, dismantle, GRADES, PRESETS, defaultPresets, totalPoints,
   fixLife, cntAdd, checkTitles, titleOf, FISH_SHOP, FISH_BY, FISH_BAG, FISH_STORE, CROP_STORE, FISH_COIN_GOLD, FISH_PRICE_MAX, FG_KEYS, CROP_BY, HOES, FERTS, FARM, farmPlots, rollCrop, isBigCrop, FARM_COIN_GOLD, GATHER, WORK, workSettle, HOUSE, WISH, rollWish, setWishTop, wishGold, wishExp, START, LV_CAP, TITLES, rollOpts, STAGES, maxSt,
   SKILLS, SK_RARE, SK_NEED, SK_MAX, skLv, SKILL_GACHA, skGachaInfo, rollSkill, skAllMax,
   offlineLife, offlineHuntAway, offlineAway, PRESET_CD, presetSkipCost, dayKey, dailyState, checkDaily, eventNow, wishCd, wishReadyAt, worldFx, VILLAGE, giveScore, VILLAGE_SCORE, liveGift, fxText, addExp, RAID, RAID_BOSS, raidReward, raidCrowd, raidDps, raidSet, autoSettle, lifeExp, RSK, rskCount, rskLv, HOUSE_TIERS, houseSettle, EVENT_SHOP, PULL_NS, gachaCostN, skCostN, NPC_MAX, npcBlk, npcList, npcState, npcProg, npcActive, npcGold, npcExp, fishWait, fishCasts, huntGoldN, npcRew, huntExpN, raidExpOf, workRate } from '../../assets/js/game-rules.js';
@@ -163,6 +163,12 @@ async function route(req, env, url) {
   if (m === 'GET' && p === '/api/village/rank') return json(await villageRank(env, s.user, url.searchParams.get('k') === 'all' ? 'all' : 'cur'));
   if (m === 'GET' && p === '/api/fountain') return json(await fountain(env));
   if (m === 'GET' && p === '/api/claude') return json({ on: await claudeOn(env) });   // 2026-11-25 🌱 클로드 NPC 켜짐 여부
+  if (m === 'GET' && p === '/api/mindae') {   // 2026-11-28 민대21 NPC 모습 (저장한 모습, 없으면 민대21 캐릭터 그대로) · 1분 기억
+    if (Date.now() - MD_MEM.at > 60e3) { let look = null; try { const s = await env.DB.prepare("SELECT v FROM settings WHERE k = 'npc_mindae'").first(); if (s?.v) look = JSON.parse(s.v); } catch {}
+      if (!look) { const r = await env.DB.prepare('SELECT c.* FROM characters c JOIN users u ON u.id = c.user_id WHERE u.nick = ?').bind(MINDAE.nick).first(); if (r) look = lookRow(r); }
+      MD_MEM.look = look; MD_MEM.at = Date.now(); }
+    return json({ look: MD_MEM.look });
+  }
   if (m === 'GET' && p === '/api/legend') return json(await legends(env));   // 2026-11-21 광장 전광판: 최근 전설 물고기·작물 1명씩   // 2026-11-21 분수 잭팟 금액 · 역대 당첨자
   if (p.startsWith('/api/heist')) return heistApi(p, m, req, env, s.user);   // 2026-11-26 분수 도둑 사건
   if (m === 'GET' && p === '/api/jack') { const j = await (await jackDO(env).fetch('https://jack/state')).json(); return json({ ...j, now: now() }); }   // 2026-11-23 잭팟 레이드 모집·진행 상태
@@ -433,6 +439,7 @@ async function fountain(env) {
 }
 // 2026-11-23 💰 잭팟 레이드 열기 (당첨자 = user). 이미 진행 중이면 null → 당첨금을 다 받음
 // 레이드·빙고·잭팟 맵에서 다른 사람에게 보일 겉모습 (2026-11-23: 고른 세트 이펙트 aura · 뱃지 · 이름표 색도 같이 — 예전엔 빠져서 레이드에서 고른 이펙트 대신 예전 규칙으로 보였음)
+const MD_MEM = { at: 0, look: null };
 const lookOf = c => ({ acc: c.life?.acc || null, lv: c.lv, title: c.title, badge: typeof c.life?.badge === 'string' ? c.life.badge : '', tagc: c.life?.tagc || '', aura: typeof c.life?.aura === 'string' ? c.life.aura : null, face: c.face, body: c.body, eyes: c.eyes, hat: c.hat, hair: c.hair, hairC: c.hairC, hatHair: c.hatHair, suit: c.suit, wsk: c.wsk, cls: c.cls, enh: c.enh, equip: c.equip });
 async function jackOpen(env, user, c, pool, admin, look0) {
   if (!(pool > 0)) return null;
@@ -510,7 +517,7 @@ async function play(env, user, fn, pu, hk) {   // hk: 사냥 중 화면에서 �
   for (let tries = 0; tries < 4; tries++) {
     const r = await env.DB.prepare('SELECT * FROM characters WHERE user_id = ?').bind(user.id).first();
     const W = await world(env), c = toChar(r), at = now(), out = {}; c._adm = !!user.is_admin; c.gfx = worldFx(W, at); c._w = W;
-    const lv0 = c.lv, g0 = c.gold; c._spent = 0; dailyState(c, at); npcState(c, at); guideInit(c); jobFix(c); statDay(c, at);   // jobFix: 예전 처치 수를 무기별 처치 수로 한 번 옮김 (전직 조건)
+    const lv0 = c.lv, g0 = c.gold; c._spent = 0; dailyState(c, at); npcState(c, at); guideInit(c); jobFix(c); gachaKeep(c); saStale(c, at); statDay(c, at);   // jobFix: 예전 처치 수를 무기별 처치 수로 한 번 옮김 (전직 조건)
     if (guideQ(c)?.[0] === 'wish' && c.life.gq.wr !== c.life.gq.i) { c.life.wishAt = 0; c.life.gq.wr = c.life.gq.i; }   // 2026-11-20 가이드가 분수 단계가 되면 소원 쿨타임 한 번 없앰
     if (!c.hunt) {   // 마을: 체력이 1초에 2%씩 참
       const max = derive(c).maxHp;
@@ -543,7 +550,7 @@ async function play(env, user, fn, pu, hk) {   // hk: 사냥 중 화면에서 �
         .bind(user.id, `불가능한 사냥 처치 수: 요청 ${x.req.toLocaleString()}마리 · 허용 ${x.allow.toLocaleString()}마리 (${x.sec}초, ${x.f}) — 넘친 몫은 안 줌`.slice(0, 300), Date.now()).run().catch(() => {}); }   // 2026-11-25 보안: 이상할 때만 기록 (score = 발생 횟수)
       if (res.chron) await chron(env, res.chron[0], `${user.nick}님이 ${res.chron[1]}`);
       if (res.legend) await legendSet(env, user, res.legend[0], res.legend[1]);
-      if (lv0 < LV_CAP && c.lv >= LV_CAP) await chron(env, 'lv', `${user.nick}님이 ${LV_CAP}레벨이 되었어요!`);
+      if (lv0 < LV_CAP && c.lv >= LV_CAP) { await chron(env, 'lv', `${user.nick}님이 ${LV_CAP}레벨이 되었어요!`); if (!/^zz/.test(user.nick || '')) await toRooms(env, { act: 'brag', text: `👑 ${user.nick}님이 최고 레벨 Lv.${LV_CAP}을 달성했습니다! 모두 축하해 주세요!` }).catch(() => {}); }   // 2026-11-28 사용자: 200레벨 축하 (마을 채팅 빨간 알림)
       delete res.log; delete res.after; delete res.chron; delete res.legend;
       return json({ me: meOut(user, c), ...out, ...res, tops: await tops(env), jsale: jobSaleOn() ? 1 : 0 });
     }
@@ -578,6 +585,12 @@ const own = (o, k) => typeof k === 'string' && Object.hasOwn(o, k);   // "__prot
 const findBag = (c, id) => { const i = c.bag.findIndex(it => it.id === String(id)); if (i < 0) fail(400, '이미 고른 장비예요'); return i; };
 // 황금 던전 티켓: 날짜가 바뀌면 다시 3장. 다 썼으면 거절
 const gdgTicket = (c, at, need = true) => { const g = c.life.gdg = { ...(c.life.gdg || {}) }, t = gdgTix(g, at); g.n = t.n; g.day = t.day; delete g.used; if (need && g.n < 1) fail(400, `티켓이 없어요. 내일 0시(한국 시간)에 ${GOLD_DG.tickets}장이 생겨요`); return g; };
+// ───── ♨️ 사우나 (2026-11-28 사용자) ─────
+// life.sau = { sec 머문 초, exp 얻은 경험치, got 30분 채움, last 마지막으로 센 시각 } · life.sauB = 사우나 효과 끝나는 시각
+const saTick = (c, at) => { const s = c.life.sau; if (!s) return 0; const add = Math.max(0, Math.min(SAUNA.tickMax, (at - s.last) / 1000)); s.last = at; s.sec += add;
+  const e = Math.round(huntExpN(c, add / 60 / SAUNA.expDiv)); if (e > 0) { addExp(c, e); s.exp += e; } if (!s.got && s.sec >= SAUNA.buffSec) s.got = 1; return e; };
+const saBuff = (c, from) => { c.life.sauB = Math.max(c.life.sauB || 0, from + SAUNA.buffMin * 60e3); cntAdd(c, 'saunaBuff'); };   // 겹치지 않음: 더 늦게 끝나는 쪽 하나만
+const saStale = (c, at) => { const s = c.life.sau; if (s && at - s.last > SAUNA.gap * 1000) { if (s.got) saBuff(c, s.last); delete c.life.sau; } };
 const townOnly = c => { if (c.hunt) fail(400, '사냥 중에는 할 수 없어요. 마을로 돌아온 뒤에 해 주세요'); };
 const notWorking = c => { if (c.jobAt) fail(400, '카페 알바 중이에요. 알바를 끝내거나 그만둔 뒤에 해 주세요'); };
 
@@ -627,6 +640,17 @@ const gdgLock = c => { const cur = c.life?.gdg?.cur; if (cur && Date.now() - cur
 const ENH_BRAG = 25;   // 2026-11-28 사용자: 이 강화 단계부터 성공하면 마을 채팅에 축하
 const GAME = {
   '/api/seen'() {},
+  '/api/mindae/buff'(c, b, at) {   // 2026-11-28 민대21 NPC: 공격력/마력 +5% 20분, 쿨타임 20분
+    const w = (c.life.mdAt || 0) + MINDAE.cd * 60e3 - at; if (w > 0) fail(400, `민대21의 응원은 ${Math.ceil(w / 60e3)}분 뒤에 다시 받을 수 있어요`);
+    c.life.mdAt = at; c.life.mdB = at + MINDAE.min * 60e3; cntAdd(c, 'mindae'); return { mdB: c.life.mdB };
+  },
+  '/api/mindae/look'(c, b, at, out, env, user) {   // 민대21 본인만: NPC 모습을 지금 모습으로
+    if (user.nick !== MINDAE.nick) fail(403, '민대21님만 바꿀 수 있어요');
+    const look = lookOf(c); return { look, after: async () => { await env.DB.prepare("INSERT INTO settings (k, v) VALUES ('npc_mindae', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(JSON.stringify(look)).run(); MD_MEM.at = 0; } };
+  },
+  '/api/sauna/enter'(c, b, at) { if (!SAUNA.open && !b._local) fail(400, '사우나는 아직 준비 중이에요'); townOnly(c); notWorking(c); const s = c.life.sau, resume = !!s; if (s) s.last = at; else { c.life.sau = { sec: 0, exp: 0, got: 0, last: at }; cntAdd(c, 'sauna'); } return { sau: c.life.sau, resume }; },
+  '/api/sauna/tick'(c, b, at) { if (!c.life.sau) fail(400, '사우나에 있지 않아요'); const e = saTick(c, at); return { sau: c.life.sau, e }; },
+  '/api/sauna/leave'(c, b, at) { const s = c.life.sau; if (!s) return { sau: null }; saTick(c, at); const got = !!s.got; if (got) saBuff(c, at); cntAdd(c, 'saunaSec', Math.round(s.sec)); delete c.life.sau; return { sau: null, got, sec: Math.round(s.sec), exp: s.exp, sauB: c.life.sauB || 0 }; },
   // 화면 보호기 (2026-11-20): on 1 = 시작·4분마다 신호, on 0 = 돌아옴. 자동 생활이면 신호 사이 시간만큼 서버가 계산 (효율 100%, 최대 SAVER.gap초씩)
   '/api/saver'(c, b, at, out, env, user) {
     let after = null, legend = null, chronL = null; const L = c.life, k = ['hunt', 'life', 'idle'].includes(b.k) ? b.k : 'idle', sv = L.sv, live = svLive(c, at);
@@ -687,15 +711,15 @@ const GAME = {
     if (c.bag.length) fail(400, '먼저 지난 뽑기 결과를 골라 주세요');
     const box = b.box, n = Number(b.n);
     if (!own(GACHA, box) || !PULL_NS.includes(n)) fail(400, '잘못된 요청이에요');
-    const g0 = gachaInfo(c.gacha[box]), cost = gachaCostN(c.gacha[box], n);
+    const cap = gachaCap(c, box), g0 = gachaInfo(c.gacha[box], cap), cost = gachaCostN(c.gacha[box], n, cap);   // 2026-11-28 뽑기 Lv.15부터 캐릭터 레벨 제한
     spend(c, cost, 'gachaG');
     const items = []; let got = 0;
     for (let k = 0; k < n; k++) {
-      const it = rollGacha(box, gachaInfo(c.gacha[box]).lv); c.gacha[box]++; items.push(it); cntAdd(c, 'gacha');
+      const it = rollGacha(box, gachaInfo(c.gacha[box], cap).lv); c.gacha[box]++; items.push(it); cntAdd(c, 'gacha');
       if (it.g === 'legend') cntAdd(c, 'gotLegend'); if (it.g === 'myth') cntAdd(c, 'gotMyth');
       c.bag.push(it);
     }
-    const g1 = gachaInfo(c.gacha[box]), keep = new Set(c.bag.map(p => p.id));
+    const g1 = gachaInfo(c.gacha[box], cap), keep = new Set(c.bag.map(p => p.id));
     const myth = items.find(it => it.g === 'myth');
     return { items: items.map(it => ({ ...it, keep: keep.has(it.id) })), got, cost, lvUp: g1.lv > g0.lv ? g1.lv : 0, chron: myth ? ['myth', `신화 장비 「${itemName(myth)}」를 뽑았어요!`] : null,
       after: async () => { for (const it of items.filter(x => x.g === 'myth' && x.st >= 9).slice(0, 3)) await toRooms(env, { act: 'brag', text: `🎉 ${user.nick}님이 ${it.st}단계 신화 등급 ${itemName(it)}을(를) 뽑으셨습니다!` }); },   // 2026-11-25 사용자: 9단계 신화 → 마을 채팅 빨간 알림
@@ -928,6 +952,7 @@ const GAME = {
     townOnly(c);
     const slot = String(b.slot || ''); if (!own(SLOTS, slot)) fail(400, '없는 칸이에요');
     const l = c.enh[slot] || 0; if (l >= ENH_MAX) fail(400, `이미 최대 강화(+${ENH_MAX})예요`);
+    if (enhNeed(l) > c.lv) fail(400, `+${l + 1} 강화는 캐릭터 Lv.${enhNeed(l)}부터 할 수 있어요`);   // 2026-11-28 사용자: +21부터 레벨 제한
     const cost = ENH_COST[l]; spend(c, cost, 'enhG'); cntAdd(c, 'enhTry');
     const ok = Math.random() * 100 < enhRate(l, derive(c));   // 운이 높으면 성공 확률 조금 더
     if (ok) { c.enh[slot] = l + 1; cntAdd(c, 'enhOk'); c.life.cnt.enhMax = Math.max(c.life.cnt.enhMax || 0, l + 1); c.life.enhFs = 0; }

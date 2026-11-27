@@ -1089,6 +1089,13 @@ body.hunting .side { display: none; }
 .gcard .wear { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); z-index: 1; white-space: nowrap; background: #4fbf6a; color: #fff; font-weight: 800; font-size: calc(10.5px * var(--fs)); border-radius: 999px; padding: 1px 7px; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
 .gres { padding-top: 8px; }
 .gx-lv { display: inline-flex; align-items: center; gap: 2px; }
+body.saunaing .actpad .ap-atk, body.saunaing .actpad .ap-jump { display: none !important; }   /* 2026-11-28 사우나: 공격 · 점프 없음 */
+.sa-ask { margin: 12px 0 0; padding: 9px 12px; border-radius: 10px; background: #fff3e6; color: #a8521c; font-weight: 800; text-align: center; }
+body.saunaing #raidBox .rb-bar, body.saunaing #raidMin { display: none !important; }   /* 2026-11-28 사우나 현황판: 세 줄만 */
+.sa-hud { display: grid; gap: 5px; margin-top: 2px; } .sa-hud > span { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; } .sa-hud em { font-style: normal; opacity: .8; } .sa-hud b { font-variant-numeric: tabular-nums; } .sa-hud b.ok { color: #8fe08a; }
+.sa-bar { display: block; height: 6px; border-radius: 99px; background: rgba(255,255,255,.18); overflow: hidden; margin-top: 3px; } .sa-bar s { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #ffb066, #ff7a3d); }
+.sa-rules { margin: 0; padding-left: 4px; list-style: none; display: grid; gap: 8px; font-size: calc(14px * var(--fs)); line-height: 1.55; }
+.gx-cap { margin: 8px 0 0; padding: 7px 10px; border-radius: 10px; background: #fff4e0; color: #8a5a12; font-size: calc(13px * var(--fs)); font-weight: 700; }   /* 2026-11-28 뽑기 레벨 제한 안내 */
 .gx-odds { margin-top: 10px; padding-top: 8px; border-top: 1.5px dashed var(--line); }
 .gx-pg { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 8px; margin-bottom: 6px; text-align: center; }
 .gx-pg .bbtn, .gx-pg button { min-height: 36px; padding: 0; }
@@ -2192,6 +2199,8 @@ a.iconbtn { color: inherit; text-decoration: none; }
       <button type="button" class="chip" id="autoChip" hidden title="자동 생활 중 (누르면 멈춤)">🧺 자동 생활</button>
       <span class="chip" id="buffChip" hidden></span>
       <span class="chip" id="blessChip" hidden></span>
+      <span class="chip" id="sauChip" hidden></span>
+      <span class="chip" id="mdChip" hidden></span>
       <span class="chip nb" id="nbChip" hidden title="초보자 버프"></span>
       <button type="button" class="chip cpn exp" id="cpnExp" hidden title="경험치 1.5배 쿠폰 (누르면 설명)"></button>
       <button type="button" class="chip cpn gold" id="cpnGold" hidden title="골드 1.5배 쿠폰 (누르면 설명)"></button>
@@ -2287,7 +2296,7 @@ a.iconbtn { color: inherit; text-decoration: none; }
 
 <script type="module">
 'use strict';
-import { JUMP_M, WISH_JP, ENH_BONUS_MAX, eventAt, EVENT_BLOCK, MIRROR, ACCS, accCost, accOwned, NPC_DELIV, HEIST, GRADE_UP, gradeNext, spNow, raidDerive, raidExpPure, totalPoints, SK_UP, SK_UP_R, skUpJob, skUpDef, FAR, JUMPMAP, jumpMap, jumpHaz, raidExpOf, SHARD_ST, shardOf, SHARD_SHOP, ITEM_NM_MAX, itemBaseName, OPT_MAX, enhSum, RSCROLL, INV_MAX, optPool, statTip, raidGold, SPLASH, spHit, MSHIELD, MAIN, LUCKY, LUK_VAL, luckyP, JACK, JACK_ON, RAID_STRONG, raidHitDmg, jackPer, GDG_LOCK, RDIVE, HALL_FUND, wishCost, OPT_G, optRange, critHit, critOver, critExp, critCap, CRIT_MAX, GOLD_DG, gdgTix, gdgGold, gdgHpF, gdgAtk, gdgSweep, gdgKind, cafeMul, LICH, FREEZE, lichSkPick, EVENT_SHOP, COUPONS, gachaCostN, skCostN, skAllMax, cpnLeft, BINGO, bingoCallAt, bingoLastAt, bingoLines, bingoNeed, bingoName, BINGO_LINES, BINGO_FLOOR, BINGO_WALK, BINGO_HOST, bingoCoins, NEWBIE, raidSlotStart, INCENSE, incLv, SAVER, CHAIN, CLEAVE, PIERCE, PRESET_CD, presetSkipCost, JOB_GUEST, GACHA_COST, CAFE, cafeLv, GUIDE_Q, guideProg, GUIDE_MARKS, TAG_COLORS, AURA_SETS, AURA_NEED, auraGot, auraOk, FISH_KING, KINGS, kingNext, kingNeed, kingGoal, kingReady, fkItem, jobGuests, gimOf, gimDmg, MON_GIM, GIMMICK, needExp, GRADES, WTYPES, SLOTS, STATS, CLASSES, WEAPON_SLOTS, ARMOR_SLOTS, ENH_RATE, ENH_COST, ENH_MAX, ENH_STEP, HATS, EYE_SKINS, SUITS, WSKINS, hairId, wskKey, raidSet, RAID, RAID_BOSS, RAID_HIT, OGRE_SWING, raidBossOf, raidPattern, raidReward, raidCrowd, raidDps, RSK, rskCount, rskLv, rskNeed, rskFx, AUTO_LIFE, lifeExpHour, lifeExp, HOUSE_TIERS, HOUSE_INC_CAP, houseSettle, HAIRS, HAIR_COLORS, itemStats, itemPower, itemIcon, itemName, itemDesc, dismantle, GACHA, GACHA_ODDS, GACHA_TEN, gachaInfo, SKILLS, SK_RARE, SK_NEED, SK_MAX, skLv, skText, skPow, SKILL_GACHA, skGachaInfo, PRESETS, derive as deriveOf, deriveSteps, pick, nickChecks as nickRule, pwChecks, newCharacter, MONS, FIELDS, POTS, HUNT, LV_CAP, spentPoints, biteDmg, enhRate, JOB, FISH_GRADES,
+import { JUMP_M, WISH_JP, ENH_BONUS_MAX, eventAt, EVENT_BLOCK, MIRROR, ACCS, accCost, accOwned, NPC_DELIV, HEIST, GRADE_UP, gradeNext, spNow, raidDerive, raidExpPure, totalPoints, SK_UP, SK_UP_R, skUpJob, skUpDef, FAR, JUMPMAP, jumpMap, jumpHaz, raidExpOf, SHARD_ST, shardOf, SHARD_SHOP, ITEM_NM_MAX, itemBaseName, OPT_MAX, enhSum, RSCROLL, INV_MAX, optPool, statTip, raidGold, SPLASH, spHit, MSHIELD, MAIN, LUCKY, LUK_VAL, luckyP, JACK, JACK_ON, RAID_STRONG, raidHitDmg, jackPer, GDG_LOCK, RDIVE, HALL_FUND, wishCost, OPT_G, optRange, critHit, critOver, critExp, critCap, CRIT_MAX, GOLD_DG, gdgTix, gdgGold, gdgHpF, gdgAtk, gdgSweep, gdgKind, cafeMul, LICH, FREEZE, lichSkPick, EVENT_SHOP, COUPONS, gachaCostN, skCostN, skAllMax, cpnLeft, BINGO, bingoCallAt, bingoLastAt, bingoLines, bingoNeed, bingoName, BINGO_LINES, BINGO_FLOOR, BINGO_WALK, BINGO_HOST, bingoCoins, NEWBIE, raidSlotStart, INCENSE, incLv, SAVER, CHAIN, CLEAVE, PIERCE, PRESET_CD, presetSkipCost, JOB_GUEST, GACHA_COST, CAFE, cafeLv, GUIDE_Q, guideProg, GUIDE_MARKS, TAG_COLORS, AURA_SETS, AURA_NEED, auraGot, auraOk, FISH_KING, KINGS, kingNext, kingNeed, kingGoal, kingReady, fkItem, jobGuests, gimOf, gimDmg, MON_GIM, GIMMICK, needExp, GRADES, WTYPES, SLOTS, STATS, CLASSES, WEAPON_SLOTS, ARMOR_SLOTS, ENH_RATE, ENH_COST, ENH_MAX, ENH_STEP, HATS, EYE_SKINS, SUITS, WSKINS, hairId, wskKey, raidSet, RAID, RAID_BOSS, RAID_HIT, OGRE_SWING, raidBossOf, raidPattern, raidReward, raidCrowd, raidDps, RSK, rskCount, rskLv, rskNeed, rskFx, AUTO_LIFE, lifeExpHour, lifeExp, HOUSE_TIERS, HOUSE_INC_CAP, houseSettle, HAIRS, HAIR_COLORS, itemStats, itemPower, itemIcon, itemName, itemDesc, dismantle, GACHA, GACHA_ODDS, GACHA_TEN, gachaInfo, gachaCap, GACHA_LVREQ, enhNeed, SAUNA, MINDAE, SKILLS, SK_RARE, SK_NEED, SK_MAX, skLv, skText, skPow, SKILL_GACHA, skGachaInfo, PRESETS, derive as deriveOf, deriveSteps, pick, nickChecks as nickRule, pwChecks, newCharacter, MONS, FIELDS, POTS, HUNT, LV_CAP, spentPoints, biteDmg, enhRate, JOB, FISH_GRADES,
   T, MW, MH, START, STAGES, maxSt, gachaOddsOf, ITEM_NAMES, makeItem, OPTS, OPT_N, W_OPTS, A_OPTS, optText, FISH_SHOP, FISHING, fishOdds, fishHit, fishCasts, isBigFish, DEX_STEP, DEX_FX, DEX_SKINS, dexN, dexSkinGot, SKIN_THEMES, themeKeys, themeGot, themeDone, BADGES, BADGE_GROUPS, badgeOf, hasBadge, FISH_RIVER, FISH_SEA, FISH_LIST, FISH_BY, fishByName, FG_KEYS, RODS, BAITS, FISH_BAG, FISH_STORE, CROP_STORE, CROP_LIST, CROP_BY, HOES, FERTS, FARM, farmPlots, cropPool, cropOdds, cropW, plotStage, isBigCrop, GATHER, RES, WORK, workSettle, WORK_PRO, workOne, workRate, HOUSE, costText, WISH, WISH_TABLE, wishTable, WISH_K, WISH_N, WISH_PICK, WISH_BLESS, WISH_BUFF_MIN, wishOdds, setWishTop, wishBuff, HUNT_TIX, BUFFS, wishGold, wishExp, huntGoldN, huntExpN,
   TITLES, TITLE_GROUPS, titleOf, titleName, titleProg, titleFx, skinFx, fxText,
   dayKey, dailyTasks, dailyNoEnh, dailyProg, DAILY_N, DAILY_NEED, STAMP_GOAL, MISSION_MIN, missionRew, WEEK_TITLE_AT, eventNow, nextEvent, EVENTS, LIVE_FX, FAKE_LIVE, fakeLive, liveGift, VILLAGE, VILLAGE_SCORE, worldFx, NPC_MAX, npcBlk, npcLeft, npcList, npcProg, npcActive, npcGold, npcExp, npcRew, potPick, OFFLINE_LIFE } from './assets/js/game-rules.js?v=__BUILD__';
@@ -2591,6 +2600,7 @@ function suitParts(id, bob, hy) {
     case 'enhking': case 'wind': case 'cheetah': case 'mecha': case 'winter': case 'jcw': case 'jca': case 'jcm': case 'lich': case 'ogre': case 'magic': case 'fishking': case 'mineking': case 'lumberking': case 'farmking': case 'cyber': case 'huntking': case 'bingom': case 'maid': case 'paladin': case 'warlock': case 'wildhunter': { sl = { enhking: '#6b4a34', winter: '#7a2a36', mecha: '#d9dde3', cheetah: '#c99a3a', wind: '#bfe6e0', paladin: '#e6e9f0', warlock: '#2e1a44', wildhunter: '#3a3238', jcw: '#3b3f4f', jca: '#4f7a34', jcm: '#3f3f9a', lumberking: '#5a7d3a', lich: '#5b6f8f', maid: '#2b2530', ogre: '#7d9a3c', magic: '#f7b6cf', cyber: '#e9eef3', huntking: '#7a5232', bingom: '#3a2f5a', fishking: '#e9d9b0', mineking: '#d9a441', farmking: '#3f6f9a' }[id]; const [pf, ps] = TSK[id];
       if (ART[pf + '-suit']) { F.push(imgPart(pf + '-suit', ps.suit[0], y + ps.suit[1] + 20, ps.suit[2], ps.suit[3])); break; }
       F.push(body(sl)); break; }
+    case 'sauna': sl = '#f08a3c'; F.push(body('#f39a4a'), { flat: 1, path: R(-9, y + 7, 18, 1.6, 0), c: '#d9742a' }); break;   // 2026-11-28 사우나 옷 (주황, 스킨샵엔 없음)
     case 'prison': sl = '#ecece6'; F.push(body('#f2f2ec'), ...[1.6, 4.6, 7.6, 10.6].map(d => ({ flat: 1, path: R(-9, y + d, 18, 1.7, 0), c: '#26262b' })), { flat: 1, path: R(-4, y + 4.4, 8, 3.4, .6), c: '#f2f2ec' }, { flat: 1, path: R(-3.3, y + 5, 6.6, 2.2, .4), c: '#26262b' }); break;   // 2026-11-28 사용자: 감옥 죄수복 (검정 · 흰 가로 줄무늬 + 가슴 번호표, 스킨샵엔 없음)
     case 'rdragon': sl = '#a8322a';
       if (ART['rd-suit']) { F.push(imgPart('rd-suit', -14.5, y - 3.25, 29, 21)); break; }   // 템플릿 틀 그대로 (몸 위치 y = -20 기준)
@@ -2680,6 +2690,7 @@ function helmParts(it, hy) {
 }
 // 모자 스킨
 function hatParts(kind, hy, face) {
+  if (kind === 'sauna') return ART['sauna-hat'] ? [imgPart('sauna-hat', -31.25, hy - 13, 62, 35.25)] : [{ path: E(0, hy + 2, 15, 7), c: '#f4efe8' }];   // 2026-11-28 사우나 양머리 수건 (템플릿 틀 그대로)
   if (kind === 'clear') return [];   // 투명 모자: 아무것도 안 그림 (머리 장비만 가려짐)
   if (TSK[kind]) { const [pf, ps] = TSK[kind]; return ART[pf + '-hat'] ? [imgPart(pf + '-hat', ps.hat[0], hy + ps.hat[1] + 45, ps.hat[2], ps.hat[3])] : []; }
   if (kind === 'rdragon' && ART['rd-hat']) return [imgPart('rd-hat', -25.25, hy - 21.5, 50.5, 50.75)];   // 템플릿 틀 그대로 (머리 꼭대기 hy = -45 기준), 얼굴 자리는 뚫려 있음
@@ -2772,7 +2783,7 @@ function drawChar(ctx, x, y, c, t = 0, scale = 1) {
   const bInv = !brk ? 0 : BC < 1.6 ? 0 : BC < 1.95 ? ez((BC - 1.6) / .35) : BC < 4.9 ? 1 : BC < 5.25 ? 1 - ez((BC - 4.9) / .35) : 0;   // 1 = 물구나무 (머리가 바닥)
   const spin = brk && BC >= 1.95 && BC < 4.9, bPose = brk && BC >= 5.25, DB = dn * (brk ? 11 : 7.3);   // DB = 박자 (브레이크는 더 빠르게)
   const dflip = dn < 0 || bInv > 0 || bPose ? 1 : brk ? (Math.floor(BC / .45) % 2 ? -1 : 1) : Math.floor(dn / 1.65) % 2 ? -1 : 1;   // 박자마다 반대쪽을 봄 (브레이크 탑록은 더 자주)
-  ctx.save(); ctx.translate(x, y - (sit ? 12 : 0) - jz); ctx.scale(scale * (c.dir < 0 ? -1 : 1) * dflip, scale);
+  ctx.save(); ctx.translate(x, y - (sit ? 12 : 0) - jz); if (c.lie) ctx.rotate(c.lie * Math.PI / 2); ctx.scale(scale * (c.dir < 0 ? -1 : 1) * dflip, scale);
   if (dn >= 0 && !bInv && !bPose) ctx.rotate(Math.sin(DB / 2) * (brk ? .18 : .09));   // 몸을 좌우로 흔듦
   const walk = bInv > .5 || bPose ? 0 : dn >= 0 ? Math.sin(DB) * (brk ? 2.6 : 1.7) : c.moving && !sit ? Math.sin(t * 14) : 0;
   const bob = bInv || bPose ? 0 : dn >= 0 ? Math.abs(Math.sin(DB)) * (brk ? 4.6 : 3.2) : c.moving && !sit ? Math.abs(Math.sin(t * 14)) * 2 : Math.sin(t * 2.2 + (c.seed || 0)) * .6;
@@ -2781,7 +2792,7 @@ function drawChar(ctx, x, y, c, t = 0, scale = 1) {
   const dmv = dn >= 0 ? Math.floor(dn / 3.3) % 3 : -1, ds = Math.sin(DB);
   const dL = brk ? (bPose ? .95 : spin ? 1.65 + ds * .25 : bInv ? 2.6 : .3 + Math.max(0, ds) * 2.7) : dmv === 0 ? 2.45 + ds * .45 : dmv === 1 ? .35 + Math.max(0, ds) * 2.4 : 1.1 + Math.sin(DB / 2) * .9;
   const dR = brk ? (bPose ? -2.95 : spin ? -1.65 - ds * .25 : bInv ? -2.6 : -.3 - Math.max(0, -ds) * 2.7) : dmv === 0 ? -2.45 + ds * .45 : dmv === 1 ? -.35 - Math.max(0, -ds) * 2.4 : Math.sin(DB / 2) > 0 ? -2.75 : -.5;
-  if (!sit) { const rb = c.still ? 0 : c === me ? (me.roof?.h || 0) : (c.rz || 0), dz = Math.max(0, jz - rb), k = Math.max(.45, 1 - dz / 160); ctx.fillStyle = `rgba(31,42,58,${.18 * k})`; ctx.beginPath(); ctx.ellipse(0, dz, 11 * k, 3.5 * k, 0, 0, Math.PI * 2); ctx.fill(); }   // 지붕 위면 그림자도 지붕에
+  if (!sit && !c.lie) { const rb = c.still ? 0 : c === me ? (me.roof?.h || 0) : (c.rz || 0), dz = Math.max(0, jz - rb), k = Math.max(.45, 1 - dz / 160); ctx.fillStyle = `rgba(31,42,58,${.18 * k})`; ctx.beginPath(); ctx.ellipse(0, dz, 11 * k, 3.5 * k, 0, 0, Math.PI * 2); ctx.fill(); }   // 지붕 위면 그림자도 지붕에
   { const fk = (GFX.deco || c === me) && raidFxOf(c); if (fk) setAura(ctx, fk, t + (c.seed || 0)); }   // 2026-11-20 레이드 세트를 다 입으면 캐릭터 뒤에 문양 (드래곤 붉게 · 오우거 초록)
   const eq = c.equip || {}, hy = -45 - bob, P = [];
   // 뒷머리(긴 머리·묶은 머리)는 몸·팔보다 먼저 그려서 몸 뒤로
@@ -2791,19 +2802,25 @@ function drawChar(ctx, x, y, c, t = 0, scale = 1) {
   if (su) P.push(...su.back);
   // 다리 + 신발
   const shoeC = eq.shoes ? (su && suitShoe(c.suit)) || SHOE_C[eq.shoes.st - 1] : null;
+  const legC = c.suit === 'sauna' ? '#e8813a' : '#3a4456';   // 2026-11-28 사우나 옷은 바지도 주황
   for (const [lx, w] of [[-6, walk * 1.2], [1, -walk * 1.2]]) {
+    if (sit && c.sitSide) {   // 2026-11-28 사우나 옆 의자: 다리를 옆(바라보는 쪽)으로 뻗음
+      P.push({ path: R(-5, -9 + (lx < 0 ? 0 : 1.5), 15, 5, 2.5), c: legC });
+      P.push({ path: R(8, -6 + (lx < 0 ? 0 : 1.5), 6, 4.6, 2), c: shoeC || legC });
+      continue;
+    }
     if (sit) {   // 앉음: 허벅지가 앞으로 나오고 발이 벤치 아래로
-      P.push({ path: R(lx, -8, 5, 11, 2.5), c: '#3a4456' });
-      P.push({ path: R(lx - 1, 1, 7, 4.6, [1.5, 2.5, 2.3, 2.3]), c: shoeC || '#3a4456' });
+      P.push({ path: R(lx, -8, 5, 11, 2.5), c: legC });
+      P.push({ path: R(lx - 1, 1, 7, 4.6, [1.5, 2.5, 2.3, 2.3]), c: shoeC || legC });
       continue;
     }
     if (bInv > .3) {   // 브레이크 물구나무: 다리를 V자로 벌림 (헤드스핀 중엔 가위차기)
       const la2 = (lx < 0 ? 1 : -1) * ((spin ? .7 : .45) + (spin ? Math.sin(DB * 1.3 + (lx < 0 ? 0 : 2)) * .3 : 0));
-      P.push({ path: at(lx + 2.5, -8, la2, R(-2.5, 0, 5, 8, 2.5)), c: '#3a4456' });
+      P.push({ path: at(lx + 2.5, -8, la2, R(-2.5, 0, 5, 8, 2.5)), c: legC });
       if (shoeC) P.push({ path: at(lx + 2.5, -8, la2, R(-3.5, 4, 7, 4.6, [1.5, 2.5, 2.3, 2.3])), c: shoeC });
       continue;
     }
-    P.push({ path: R(lx, -8 + w, 5, 8, 2.5), c: '#3a4456' });
+    P.push({ path: R(lx, -8 + w, 5, 8, 2.5), c: legC });
     const bn = shoeC && !su && a7(lx < 0 ? 'shoeL' : 'shoeR', eq.shoes.st);
     if (bn) P.push(boot7(bn, lx + 2.5, 1.2 + w));
     else if (shoeC) P.push({ path: R(lx - 1, -4 + w, 7, 4.6, [1.5, 2.5, 2.3, 2.3]), c: shoeC });
@@ -2995,7 +3012,7 @@ const ART = {};
 const MON_MO = { cknight: { atk: [.473, 0], dead: [.554, 0] }, gdrone: { atk: [.345, 0], dead: [.497, 0] }, cdoll: { atk: [.458, 0], dead: [.488, 0] }, clord: { atk: [.502, 0], dead: [.467, 0] }, grimoire: { atk: [.514, 0], dead: [.499, 0] }, inkm: { atk: [.528, 0], dead: [.548, 0] }, pgolem: { atk: [.48, 0], dead: [.476, 0] }, keeper: { atk: [.502, 0, .75, .85], dead: [.468, 0] } /* 2026-11-24 사용자: 금서의 관리자 공격 모션이 너무 커서 크기 ×.85 · 가로는 ×.75 (셋째 · 넷째 값 = 가로 · 세로 배율) */, flizard: { atk: [.499, 0], dead: [.502, 0] }, lslime: { atk: [.568, 0], dead: [.508, 0] }, vscorp: { atk: [.495, 0], dead: [.537, 0] }, lgiant: { atk: [.515, -1], dead: [.486, 0] },
   swolf: { atk: [.501, 0], dead: [.51, 0] }, fspider: { atk: [.499, 0], dead: [.509, 0] }, ispirit: { atk: [.497, 0], dead: [.47, 0] }, troll: { atk: [.562, 0], dead: [.513, 0] } };   // 2026-11-22 설원 (발 자리 = 눈 가운데가 기본 그림과 같은 곳)
 const MON_IMG = ['cknight', 'gdrone', 'cdoll', 'clord', 'grimoire', 'inkm', 'pgolem', 'keeper', 'ggoblin', 'gspider', 'ggolem', 'mimic', 'rat', 'hen', 'boar', 'wolf', 'shroom', 'vine', 'eagle', 'turtle', 'golem', 'drone', 'guard', 'fixbot', 'kingboar', 'bear', 'lord', 'boss', 'bat', 'spider', 'ogolem', 'mole', 'snake', 'croc', 'slime', 'cobra', 'flizard', 'lslime', 'vscorp', 'lgiant', 'swolf', 'fspider', 'ispirit', 'troll'];   // 2026-11-20 사용자 몬스터 그림 (mon-art.py), 2026-11-22 화산·설원
-const ART_N = [...['g1', 'g2', 'g3', 'g4', 'g5', 'g6', 'g7', 'b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7'].map(k => 'ac-' + k), 'sign', 'd-head', 'og-head', 'lk-head', 'fx-lich', ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'lc-' + n), ...FIELDS.map(f => 'hbg-' + f.id), ...MON_IMG.map(k => 'mon-' + k), ...Object.keys(MON_MO).flatMap(k => ['atk', 'dead'].map(m => `mon-${k}-${m}`)), 'fx-dragon', 'fx-ogre', 'fx-fishking', 'fx-farmking', 'fx-magic', 'fx-huntking', 'fx-cyber', 'fx-bingom', 'fx-maid', 'fx-paladin', 'b-farmrank', 'b-suggest', 'b-beginner', 'b-tips', 'b-aquarium', 'aq-front', 'aq-water', 'aq-surf', 'b-croprank', 'b-cafeboard', 'b-auction', 'b-workshop', 'b-jeweler', 'b-restaurant', 'b-sauna', 'b-crystal', 'b-dex', 'bench', 'soon-sign', 'b-tower', 'b-kfr', 'dportal', 'dportal-hole', 'b-gacha', 'b-cafe', 'b-skin', 'b-hall', 'b-smith', 'b-fishshop', 'b-fishrank', 'b-lumber', 'b-quarry', 'b-farmshed', 'farm', 'fountain', 'fountain-water', ...[1, 2, 3, 4, 5, 6, 7, 8].map(i => 'hair-' + i),
+const ART_N = ['sauna-hat', ...['g1', 'g2', 'g3', 'g4', 'g5', 'g6', 'g7', 'b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7'].map(k => 'ac-' + k), 'sign', 'd-head', 'og-head', 'lk-head', 'fx-lich', ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'lc-' + n), ...FIELDS.map(f => 'hbg-' + f.id), ...MON_IMG.map(k => 'mon-' + k), ...Object.keys(MON_MO).flatMap(k => ['atk', 'dead'].map(m => `mon-${k}-${m}`)), 'fx-dragon', 'fx-ogre', 'fx-fishking', 'fx-farmking', 'fx-magic', 'fx-huntking', 'fx-cyber', 'fx-bingom', 'fx-maid', 'fx-paladin', 'b-farmrank', 'b-suggest', 'b-beginner', 'b-tips', 'b-aquarium', 'aq-front', 'aq-water', 'aq-surf', 'b-croprank', 'b-cafeboard', 'b-auction', 'b-workshop', 'b-jeweler', 'b-restaurant', 'b-sauna', 'b-crystal', 'b-dex', 'bench', 'soon-sign', 'b-tower', 'b-kfr', 'dportal', 'dportal-hole', 'b-gacha', 'b-cafe', 'b-skin', 'b-hall', 'b-smith', 'b-fishshop', 'b-fishrank', 'b-lumber', 'b-quarry', 'b-farmshed', 'farm', 'fountain', 'fountain-water', ...[1, 2, 3, 4, 5, 6, 7, 8].map(i => 'hair-' + i),
   ...[1, 2, 3, 4, 5].map(i => 'tree-' + i), ...[1, 2, 3, 4, 5, 6, 7, 8].flatMap(i => ['house-' + i, 'house-' + i + '-roof']),
   'rd-hat', 'rd-suit', 'rd-sword', 'rd-bow', 'rd-staff', 'portal', 'portal-hole',
   ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'og-' + n), ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'wt-' + n), ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'mc-' + n), ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'ch-' + n), ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'wd-' + n), ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].flatMap(n => ['ek-' + n, 'mg-' + n, 'fk-' + n, 'mk-' + n, 'wk-' + n, 'fa-' + n, 'cy-' + n, 'hk-' + n, 'bm-' + n, 'md-' + n]), ...['berserker', 'paladin', 'ranger', 'wildhunter', 'summoner', 'warlock'].map(j => 'emb-' + j), 'pal-sword', 'pal-circle', 'pal-circle2', 'wl-circle', 'wl-hand', 'wl-seal', 'wl-magic', ...[1, 2, 3, 4, 5].flatMap(i => ['wh-wolf' + i, 'wh-atk' + i, 'wh-howl' + i]), 'wh-threat', 'wh-zone', ...['hat', 'suit', 'eyes', 'sword'].map(n => 'pl-' + n), ...['hat', 'suit', 'eyes', 'staff'].map(n => 'wls-' + n), 'fx-warlock', 'fx-wildhunter', 'fx-wind', 'fx-cheetah', 'fx-mecha', 'fx-winter', ...['hat', 'suit', 'eyes', 'bow'].map(n => 'whs-' + n), ...[['jw', 'sword'], ['ja', 'bow'], ['jm', 'staff']].flatMap(([p, w]) => ['hat', 'suit', 'eyes', w].map(n => p + '-' + n)), 'b-hrest', 'b-huntrank', 'b-woodrank', 'b-minerank', 'fx-lumberking', 'b-jobc', 'b-event', 'b-dungeon', 'dungeon-hole', 'bingocoin', 'bingo-badge', ...['sword', 'bow', 'staff'].flatMap(w => [7, 8, 9].map(n => `w-${w}-${n}`)), ...['hat', 'armor', 'shoeL', 'shoeR'].flatMap(w => [7, 8, 9].map(n => `a-${w}-${n}`))];
@@ -3284,7 +3301,7 @@ function stepChar(ch, dt) {
 let people = [];
 function mkPerson(d) {
   return { id: d.id, name: d.n, adm: d.adm, acc: d.acc || null, lv: d.lv, title: d.title, badge: d.badge || "", tagc: d.tagc || '', aura: d.aura ?? null, wolf: d.wolf | 0, intro: d.intro, face: d.face, body: d.body, eyes: d.eyes, hat: d.hat, hair: d.hair, hairC: d.hairC, hatHair: d.hatHair !== false, suit: d.suit || '', wsk: d.wsk || {}, equip: d.equip || {}, cls: d.cls || 'sword', enh: d.enh || {},
-    x: d.tx ?? d.x, y: d.ty ?? d.y, path: [], seed: (d.id % 17) * .37, speed: 195, hunt: !!d.hunt, au: !!d.au, sv: !!d.sv, dance: d.dn ? performance.now() - (d.id % 7) * 300 : 0, dk: d.dn === 2 ? 'break' : '', room: d.room || 0, sit: -1, bubble: null, emote: null };
+    x: d.tx ?? d.x, y: d.ty ?? d.y, path: [], seed: (d.id % 17) * .37, speed: 195, hunt: !!d.hunt, au: !!d.au, sv: !!d.sv, dance: d.dn ? performance.now() - (d.id % 7) * 300 : 0, dk: d.dn === 2 ? 'break' : '', room: d.room || 0, sit: -1, sp: d.sp ?? -1, bubble: null, emote: null };
 }
 const personOf = id => people.find(p => p.id === id);
 const shown = p => !p.hunt && !S.blocked.has(p.id) && (p.room || 0) === (me.room || 0);
@@ -4412,7 +4429,7 @@ function render(now) {
   if (me.path.length && !STEER.on) { const d = me.path[me.path.length - 1]; ctx.strokeStyle = 'rgba(232,85,58,.85)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(d.x, d.y + 6, 9 + Math.sin(now / 150) * 2, 4, 0, 0, 7); ctx.stroke(); }
   const m = 5 * T, vis = (x, y) => x > vx0 - m && x < vx0 + vw + m && y > vy0 - m && y < vy0 + vh + m * 1.6;
   const list = [];
-  for (const b of BUILDINGS) if (vis(b.x * T + b.w * T / 2, (b.y + b.h) * T)) { list.push({ y: (b.y + b.h) * T, f: () => drawBuilding(b, now) }); if (b.soon && ART['soon-sign']) list.push({ y: soonAt(b).y, f: () => drawSoon(b) }); }
+  for (const b of BUILDINGS) if (vis(b.x * T + b.w * T / 2, (b.y + b.h) * T)) { list.push({ y: (b.y + b.h) * T, f: () => drawBuilding(b, now) }); if (b.soon && !(b.id === 'sauna' && saOpen()) && ART['soon-sign']) list.push({ y: soonAt(b).y, f: () => drawSoon(b) }); }
   if (ART.sign) for (const sg of signList()) if (vis(sg.x, sg.y)) list.push({ y: sg.y, f: () => drawSign(sg) });   // 2026-11-20 안내판
   if (vis(DPORTAL.x, DPORTAL.y)) list.push({ y: DPORTAL.y, f: () => drawGate(GATE_T, now) });
   for (const d of DECO) if (vis(d.x * T, d.y * T)) list.push({ y: d.y * T + T - 3, f: () => drawDeco(d) });
@@ -4428,6 +4445,7 @@ function render(now) {
   if (CL_OPEN && vis(CL.x, CL.y)) list.push({ y: CL.y, f: () => drawCharC(CL, CL.x, CL.y + 6, clock + CL.seed) });   // 2026-11-25 🌱 클로드
   if (vis(SM.x, SM.y)) list.push({ y: SM.y, f: () => drawCharC(SM, SM.x, SM.y + 6, clock + SM.seed) });   // 농사왕 심어라
   if (vis(BS.x, BS.y)) list.push({ y: BS.y, f: () => drawCharC(BS, BS.x, BS.y + 6, clock + BS.seed) });
+  if (MD.look && vis(MD.x, MD.y)) list.push({ y: MD.y, f: () => drawCharC(MD, MD.x, MD.y + 6, clock + MD.seed) });   // 2026-11-28 민대21
   if (vis(ES.x, ES.y)) list.push({ y: ES.y, f: () => drawCharC(ES, ES.x, ES.y + 6, clock + ES.seed) });   // 강화왕 손미끌 (2026-11-24)   // 사냥왕 야채만 (2026-11-22)
   list.sort((a, b) => a.y - b.y).forEach(o => o.f());
   drawPetFx(now);
@@ -4438,6 +4456,7 @@ function render(now) {
   if (CL_OPEN && vis(CL.x, CL.y)) clTag(now);
   if (vis(SM.x, SM.y)) smTag(now);
   if (vis(BS.x, BS.y)) bsTag(now);
+  if (MD.look && vis(MD.x, MD.y)) mdTag(now);
   if (vis(ES.x, ES.y)) esTag(now);
   for (const c of chars) if (vis(c.x, c.y)) nameTag(c, now);
   drawSpaceHint(now);   // 이름표·말풍선보다 위에
@@ -4854,7 +4873,7 @@ let huntBusy = false, syncT = null;
 // 보스 공격 순서는 시작 시각으로 정해져서 모두의 화면이 같음 (raidPattern). 보스 체력은 레이드 방(서버)이 1초마다 알려 줌
 let RD = null;                   // 지금 레이드 중인 상태
 const RAIDQ = { asked: 0, skew: 0, t: null, tick: null };   // asked = 이미 물어본 레이드, skew = 서버 시계 - 내 시계
-const RW = () => RD?.jl ? JAIL.W * T : RD?.jp ? JUMPMAP.W : (RD?.bg ? BINGO.W : RD?.gd ? GOLD_DG.W : RD?.jk ? JACK.W : RAID.W) * T, RH = () => RD?.jl ? JAIL.H * T : RD?.jp ? JUMPMAP.H : (RD?.bg ? BINGO.H : RD?.gd ? GOLD_DG.H : RD?.jk ? JACK.H : RAID.H) * T;   // 빙고 레이스 맵도 같은 자리(RD)를 씀
+const RW = () => RD?.sa ? SA.W : RD?.jl ? JAIL.W * T : RD?.jp ? JUMPMAP.W : (RD?.bg ? BINGO.W : RD?.gd ? GOLD_DG.W : RD?.jk ? JACK.W : RAID.W) * T, RH = () => RD?.sa ? SA.H : RD?.jl ? JAIL.H * T : RD?.jp ? JUMPMAP.H : (RD?.bg ? BINGO.H : RD?.gd ? GOLD_DG.H : RD?.jk ? JACK.H : RAID.H) * T;   // 빙고 레이스 맵도 같은 자리(RD)를 씀
 const srvNow = () => Date.now() + RAIDQ.skew;
 const DRAGON = () => ({ x: RW() / 2, y: 9 * T });   // 드래곤 발 (가운데 위)
 const DMOUTH = 4.6 * T;   // 발에서 입까지 높이 (불 뿜는 곳)
@@ -4983,6 +5002,7 @@ async function raidJoin(start) {
 }
 // 시작 5초 전: 하던 사냥·낚시를 정리하고 레이드 맵으로 (사냥터에서 왔으면 끝난 뒤 그 사냥터로)
 async function raidGo() {
+  if (RD?.sa && RAIDQ.mine) saYield();   // 2026-11-28 사우나에 있으면 잠깐 나갔다가 끝나면 돌아옴
   const start = RAIDQ.mine; if (!start || RD || RAIDQ.going) return; RAIDQ.going = true;
   try {
     if (SV.on) svWake();
@@ -5094,6 +5114,7 @@ function raidHpBar(x, y, e, w = 230, h = 18) {
 }
 // 화면 위 레이드 현황 (보스 체력 · 남은 시간 · 인원)
 function raidHud() {
+  if (RD?.sa) return saHud();
   if (RD?.jl) return jlHud();
   if (RD?.jp) return jpHud();
   if (RD?.bg) return bgHud();
@@ -5142,6 +5163,7 @@ function raidRage() {
 function raidFloat(x, y, text, color, size = 15) { RD.floats.push({ x, y, text, color, size, t: 0, vx: (Math.random() - .5) * 30 }); }
 function raidBurst(x, y, c, n, sp = 160, s = 3.5) { if (RD.parts.length > 300) return; for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = sp * (.3 + Math.random() * .7); RD.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, c, s: s * (.6 + Math.random() * .7), t: 0, life: .4 + Math.random() * .4 }); } }
 function updateRaid(dt) {
+  if (RD.sa) return saUpdate(dt);   // 2026-11-28 사우나
   if (RD.jl) return jlUpdate(dt);   // 2026-11-26 감옥
   if (RD.jp) return jpUpdate(dt);
   if (RD.bg) return bgUpdate(dt);
@@ -5300,6 +5322,7 @@ async function raidClaim(start) {
 }
 // 레이드 나가기 (2026-11-18): 끝나기 전에 나가면 이번 레이드 보상은 없음. 끝난 뒤에는 보상 받고 바로 마을로
 async function leaveRaid() {
+  if (RD?.sa) return saLeaveAsk();
   if (RD?.jl) return jlLeave();
   if (RD?.jp) return jpLeave();
   if (RD?.bg) return bgLeave();
@@ -5338,6 +5361,7 @@ function exitRaid() {
   netSend({ t: 'hunt', on: false }); netGo();
   let back = -1; try { back = +(localStorage.getItem('cbt-raidback') ?? -1); localStorage.removeItem('cbt-raidback'); } catch {}
   if (FIELDS[back]) setTimeout(() => huntBack(back), 700);
+  if (S.saYield) S.saYield = false; else if (saWant()) setTimeout(saResume, 900);   // 2026-11-28 사우나에서 불려 갔으면 다시 사우나로
 }
 // 2026-11-21 레이드 전에 있던 사냥터로 다시 (레벨이 모자라거나 실패하면 마을에 남음)
 async function huntBack(i) {
@@ -5441,6 +5465,7 @@ async function bgJoin(start) {
   } catch (x) { toast(x.message); } finally { BGQ.busy = false; }
 }
 function enterBingo(start) {
+  if (RD?.sa) saYield();
   if (RD) return;
   if (HT) { api('/api/hunt/leave', { pu: puTake(), }).then(took).catch(() => {}); exitHuntView(); }
   if (me.room) toTown();
@@ -5729,6 +5754,7 @@ async function jpJoin(start) {
   } catch (x) { toast(x.message); } finally { JPQ.busy = false; }
 }
 function enterJump(start) {
+  if (RD?.sa) saYield();
   if (RD) return;
   if (HT) { api('/api/hunt/leave', { pu: puTake() }).then(took).catch(() => {}); exitHuntView(); }
   if (me.room) toTown();
@@ -6192,6 +6218,7 @@ function hsVisitChip(c) {
 // ───── 🚨 감옥 맵 (RD.jl) ─────
 const JAIL = { W: 20, H: 13, bars: 7.2 };   // 칸. 위쪽(0 ~ bars) = 노동 구역 · 아래 = 목격자 관람 구역
 async function enterJail(h, role) {
+  if (RD?.sa && role !== 'wit') saYield();
   if (RD && !RD.jl) { if (role === 'wit') return toast('🚨 범인이 체포됐어요! 끝나면 사건 칩에서 감옥에 가 볼 수 있어요'); exitRaid(); }
   if (RD?.jl) { RD.c = { ...RD.c, ...h }; if (role !== 'wit') RD.role = role; jlPanel(true); return; }
   if (HT) { api('/api/hunt/leave', { pu: puTake() }).then(took).catch(() => {}); exitHuntView(); }
@@ -6338,6 +6365,177 @@ async function heistInit() {
   for (const c of j.cases || []) if (c.me === 'wit') hsVisitChip(c);
   for (const c of j.cases || []) { if (c.me === 'thief' && c.ph === 'jail') return enterJail(c, 'thief'); if (c.me === 'acc' && c.acc?.until > srvNow()) return enterJail(c, 'acc'); }
 }
+// ───── ♨️ 사우나 (2026-11-28 사용자) ─────
+// 마을 방 -4. 들어가면 안경 · 수염만 남기고 양머리 수건 + 주황 사우나 옷 (보이는 모습만), 공격 · 점프 없음
+// 머무는 동안 10분에 사냥 1분어치 경험치 (화면이 1분마다 /api/sauna/tick) · 30분 머물면 사우나 효과 (나갈 때 30분 시작, 겹치지 않음)
+// 의자(0~99)에 앉기 · 목침(100~)에 눕기 = 실시간 {t:'sp', k}. 레이드 · 이벤트 · 업데이트로 튕기면 돌아올 때 머문 시간 이어짐 (localStorage cbt-sauna)
+const SAUNAR = -4;
+const SA = (() => {
+  const seats = [], pills = [];
+  for (let i = 0; i < 8; i++) seats.push({ x: 182 + i * 58, y: 146, side: 0, ax: 182 + i * 58, ay: 170 });   // 뒤 의자 (앞을 봄)
+  for (const y of [180, 226, 272, 318, 362]) { seats.push({ x: 62, y, side: 1, ax: 110, ay: y }); seats.push({ x: 706, y, side: -1, ax: 658, ay: y }); }   // 옆 의자 (다리가 옆을 향함)
+  for (const [x, y, hd] of [[124, 208, -1], [124, 300, -1], [644, 208, 1], [644, 300, 1], [196, 448, -1], [572, 448, 1]]) pills.push({ x, y, hd, fx: x - hd * 34, fy: y + 1, ax: x - hd * 40, ay: y + 14 });   // 목침 (hd: 머리 쪽)
+  return { W: 768, H: 512, floor: [100, 158, 668, 482], exit: [305, 463], blocks: [[298, 212, 472, 368], [84, 370, 154, 444], [618, 370, 688, 444], [370, 384, 398, 404]], sign: { x: 384, y: 402 }, door: { x: 384, y: 470 }, seats, pills };
+})();
+const saOpen = () => SAUNA.open || TEST_SRV;
+const saWant = () => { try { return localStorage.getItem('cbt-sauna') === '1'; } catch { return false; } };
+const saSpot = k => k >= 100 ? SA.pills[k - 100] : SA.seats[k];
+function saFree(x, y) {
+  const [x0, y0, x1, y1] = SA.floor, inF = x >= x0 && x <= x1 && y >= y0 && y <= y1, inExit = x >= SA.exit[0] && x <= SA.exit[1] && y > y1 && y <= SA.H - 4;
+  if (!inF && !inExit) return false;
+  return !SA.blocks.some(([a, b, c, d]) => x > a && x < c && y > b && y < d);
+}
+const saLook = b => { const A = accOf(b); return { ...b, hat: 'sauna', hatHair: false, hair: 'none', eyes: 'dot', suit: 'sauna', wsk: {}, equip: {}, aura: '', tool: null, toolW: undefined, fz: null, brag: null, dance: 0, acc: A ? { g: A.g, b: A.b, c: A.c } : null }; };
+const saZoom = () => Math.max(.6, Math.min(PHONE ? 1.7 : 2.2, Math.min(W / SA.W, H / SA.H) * (PHONE ? 1.3 : 1)));
+async function saEnter(resume) {
+  if (RD) return toast('지금은 사우나에 들어갈 수 없어요');
+  if (HT) return toast('사냥 중에는 들어갈 수 없어요');
+  if (me.job) return toast('☕ 알바 중에는 들어갈 수 없어요');
+  let j; try { j = await api('/api/sauna/enter', {}); took(j); } catch (x) { if (resume) { try { localStorage.removeItem('cbt-sauna'); } catch {} } return toast(x.message); }
+  if (RD || HT) return;
+  loadArt('sauna-bg');
+  if (me.room) toTown();
+  if (me.fz) netSend({ t: 'fish', s: 0 });
+  sfx('warp'); closeModal(); closePanel();
+  if (me.sit >= 0) standUp(me);
+  GA = null; me.tool = null; me.toolW = undefined; me.toolT = 0; me.toolBusy = false; me.fz = null; me.brag = null; me.bubble = null; me.then = null; me.afterLand = null; me.dance = 0;
+  RD = { sa: true, back: { x: me.x, y: me.y }, sau: j.sau, at: performance.now(), gotShown: !!j.sau?.got, ps: new Map(), floats: [], parts: [], fx: [], shake: 0, ended: false, steam: [] };
+  me.x = SA.door.x; me.y = SA.door.y - 10; me.path = []; me.moving = false; me.jz = 0; me.jn = 0; me.sp = -1; me.dir = 1;
+  cam = { x: me.x, y: me.y }; S.zoom = saZoom();
+  document.body.classList.add('hunting', 'raiding', 'saunaing'); $('#raidBox').hidden = false; setPlace('사우나'); $('#raidTitle').textContent = '♨️ 사우나'; $('#raidSk').hidden = true; $('#raidNow').hidden = true;
+  me.room = SAUNAR; netSend({ t: 'room', r: SAUNAR, x: Math.round(me.x), y: Math.round(me.y) }); TRK.last = null; TRK.buf = [];
+  try { localStorage.setItem('cbt-sauna', '1'); } catch {}
+  $('#raidMsg').dataset.h = '';   // 현황판을 새로 그리게
+  RD.iv = setInterval(saTick, 60e3);
+  toast(j.resume ? '♨️ 사우나로 돌아왔어요. 머문 시간이 이어져요' : '♨️ 사우나에 들어왔어요. 가운데 팻말에 설명이 있어요');
+  saHud();
+}
+async function saTick() {
+  if (!RD?.sa) return;
+  try { const j = await api('/api/sauna/tick', {}); took(j); if (!RD?.sa) return; RD.sau = j.sau; RD.at = performance.now();
+    if (j.sau?.got && !RD.gotShown) { RD.gotShown = true; sfx('levelup'); toast(`♨️ 30분! 사우나 효과 획득 · 나가는 순간부터 경험치 +${SAUNA.fx.expP}% ${SAUNA.buffMin}분`); } } catch {}
+}
+const saSec = () => (RD?.sau?.sec || 0) + Math.min(SAUNA.tickMax, (performance.now() - (RD?.at || 0)) / 1000);
+function saExit(keep) {
+  if (!RD?.sa) return; clearInterval(RD.iv);
+  if (!keep) { try { localStorage.removeItem('cbt-sauna'); } catch {} }
+  if (me.sp >= 0) netSend({ t: 'sp', k: -1 }); me.sp = -1;
+  document.body.classList.remove('saunaing'); $('#raidSk').hidden = false;
+  const b = RD.back; me.room = 0; netSend({ t: 'room', r: 0, x: Math.round(b.x), y: Math.round(b.y) }); exitRaid();
+}
+// 레이드 · 빙고 · 점프 · 잭팟 · 감옥이 데려갈 때: 서버 기록은 그대로 두고 화면만 나감 → 끝나면 exitRaid가 다시 데려옴
+function saYield() { if (!RD?.sa) return; S.saYield = true; saExit(true); }
+function saResume() { if (RD || HT || !saWant()) return; if (!LIFE()?.sau) { try { localStorage.removeItem('cbt-sauna'); } catch {} return; } saEnter(true); }
+async function saLeaveAsk() {
+  if (!RD?.sa || RD.asking) return; RD.asking = true;
+  try {
+    if (!(await ask('정말 나가시겠습니까?\n머문 시간은 이어지지 않습니다.', { title: '♨️ 사우나 나가기', ok: '나가기', no: '더 있을래요', danger: true }))) return;
+    let j; try { j = await api('/api/sauna/leave', {}); took(j); } catch (x) { return toast(x.message); }
+    saExit();
+    if (j.got) { sfx('levelup'); toast(`♨️ 사우나 효과 시작! ${SAUNA.buffMin}분 동안 경험치 +${SAUNA.fx.expP}%`); } else toast(`♨️ 사우나에서 나왔어요 · 경험치 +${fmtN(j.exp || 0)}`);
+  } finally { if (RD?.sa) { RD.asking = false; if (me.y > SA.floor[3] - 4) me.y = SA.floor[3] - 14; } }
+}
+function saPose(k) {
+  if (k === me.sp) return;
+  if (k < 0) { const s = saSpot(me.sp); me.sp = -1; netSend({ t: 'sp', k: -1 }); if (s) { me.x = s.ax; me.y = s.ay; } return; }
+  if (people.some(p => p.room === SAUNAR && p.sp === k)) return toast('이미 다른 사람이 쓰고 있어요');
+  if (me.sp >= 0) netSend({ t: 'sp', k: -1 });
+  const s = saSpot(k); me.sp = k; me.x = s.ax; me.y = s.ay; me.moving = false; if (k < 100) me.dir = s.side || me.dir; netSend({ t: 'sp', k }); sfx('click');
+}
+function saPick(x, y, r = 24) {
+  let best = null, bd = r;
+  SA.seats.forEach((s, i) => { const d = Math.hypot(x - s.x, y - (s.y - 14)); if (d < bd) { bd = d; best = i; } });
+  SA.pills.forEach((s, i) => { const d = Math.hypot(x - (s.x - s.hd * 18), y - s.y); if (d < bd) { bd = d; best = 100 + i; } });
+  return best;
+}
+const saSignHit = (x, y) => Math.abs(x - SA.sign.x) < 24 && y > SA.sign.y - 52 && y < SA.sign.y + 8;
+function saTap(x, y) {
+  if (saSignHit(x, y)) return saSign();
+  if (x >= SA.exit[0] && x <= SA.exit[1] && y > SA.floor[3] + 2) return saLeaveAsk();
+  const k = saPick(x, y);
+  if (k != null) { if (k === me.sp) return saPose(-1); const s = saSpot(k); if (me.sp >= 0) saPose(-1); RD.goal = { x: s.ax, y: s.ay }; RD.pend = k; return; }
+  if (me.sp >= 0) saPose(-1);
+  RD.goal = { x, y }; RD.pend = null;
+}
+function saUse() {
+  if (Math.hypot(me.x - SA.sign.x, me.y - SA.sign.y) < 46) return saSign();
+  if (me.sp >= 0) return saPose(-1);
+  const k = saPick(me.x, me.y - 6, 46); if (k != null) { const s = saSpot(k); RD.goal = { x: s.ax, y: s.ay }; RD.pend = k; }
+}
+function saSign() {
+  openModal(bsWrap({ id: 'sauna', icon: '♨️', name: '사우나 안내' }, { tag: '뜨끈하게 쉬어 가는 곳이에요',
+    body: `<div class="bs-card"><ul class="sa-rules">
+      <li>⏱ 머무는 동안 <b>10분마다 사냥 1분어치 경험치</b>를 받아요 (1분마다 조금씩 쌓여요)</li>
+      <li>♨️ <b>30분</b> 머물면 <b>사우나 효과</b>를 얻어요 → 나가는 순간부터 <b>${SAUNA.buffMin}분 동안 경험치 +${SAUNA.fx.expP}%</b></li>
+      <li>🔁 사우나 효과는 겹치지 않아요 (이미 있으면 더 늘어나지 않아요)</li>
+      <li>🚪 나가면 머문 시간은 처음부터 다시 세요</li>
+      <li>🛡️ 레이드 · 이벤트 · 업데이트로 잠깐 튕기면 다시 들어올 때 머문 시간이 이어져요</li>
+      <li>🪑 의자를 누르면 앉고, 목침을 누르면 누워서 쉬어요 (다시 누르거나 움직이면 일어나요)</li>
+      <li>👕 안경 · 수염만 빼고 모두 사우나 옷으로 바뀌어요 (보이는 모습만, 장비는 그대로)</li>
+      <li>🚫 사우나에서는 공격 · 점프를 할 수 없어요</li></ul><p class="sa-ask">📮 사우나 관련 건의 받습니다!</p></div>` }));
+}
+function saHud() {
+  if (!RD?.sa) return; const s = saSec(), got = RD.sau?.got || s >= SAUNA.buffSec;
+  $('#raidN').textContent = `👥 ${people.filter(p => p.room === SAUNAR && shown(p)).length + 1}명`;
+  // 2026-11-28 사용자: 현황판 = 머문 시간 · 얻은 경험치 · 사우나 효과 (세 줄 + 30분 막대)
+  const el = $('#raidMsg'), h = `<span class="sa-hud"><span><em>⏱ 머문 시간</em><b>${fmtSec(Math.floor(s))}</b></span><span><em>✨ 얻은 경험치</em><b>+${fmtN(RD.sau?.exp || 0)}</b></span><span><em>♨️ 사우나 효과</em><b class="${got ? 'ok' : ''}">${got ? '획득 ✅' : `미획득 · ${fmtSec(Math.max(0, Math.ceil(SAUNA.buffSec - s)))} 남음`}</b></span><i class="sa-bar"><s style="width:${Math.min(100, s / SAUNA.buffSec * 100).toFixed(1)}%"></s></i></span>`;
+  if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; }
+}
+function saUpdate(dt) {
+  for (const p of people) if (p.room === SAUNAR && p.buf?.length) netPlay(p, dt);
+  netTrack();
+  const sd = steerDir(); let vx = 0, vy = 0;
+  if (sd) { const l = Math.hypot(sd[0], sd[1]) || 1; vx = sd[0] / l; vy = sd[1] / l; RD.goal = null; RD.pend = null; }
+  else if (RD.goal) { const dx = RD.goal.x - me.x, dy = RD.goal.y - me.y, d = Math.hypot(dx, dy); if (d < 5) { RD.goal = null; if (RD.pend != null) { const k = RD.pend; RD.pend = null; saPose(k); } } else { vx = dx / d; vy = dy / d; } }
+  if ((vx || vy) && me.sp >= 0) saPose(-1);
+  let moved = false;
+  if (vx || vy) { const sp = me.speed || 165, nx = me.x + vx * sp * dt, ny = me.y + vy * sp * dt;
+    if (saFree(nx, ny)) { me.x = nx; me.y = ny; moved = true; } else if (saFree(nx, me.y)) { me.x = nx; moved = true; } else if (saFree(me.x, ny)) { me.y = ny; moved = true; } else { RD.goal = null; RD.pend = null; }
+    me.fdir = [vx, vy]; if (Math.abs(vx) > .15) me.dir = vx < 0 ? -1 : 1;
+    if (me.y > SA.floor[3] + 8 && !RD.asking) { RD.goal = null; saLeaveAsk(); } }
+  me.moving = moved && me.sp < 0;
+  if (Math.random() < dt * 3.2) RD.steam.push({ x: 340 + Math.random() * 90, y: 262 + Math.random() * 26, t: 0, life: 5.5 + Math.random() * 3, r: 16 + Math.random() * 10, g: 40 + Math.random() * 30, vy: 9 + Math.random() * 6, ph: Math.random() * 6.28, sw: 5 + Math.random() * 7, a: .09 + Math.random() * .07 });
+  for (const p of RD.steam) { p.t += dt; p.y -= p.vy * dt; p.vy *= 1 - dt * .12; }   /* 2026-11-28 사용자: 김을 더 리얼하게 흐리게 */ RD.steam = RD.steam.filter(p => p.t < p.life);
+  if ((RD.hudT = (RD.hudT || 0) - dt) <= 0) { RD.hudT = .25; saHud(); }
+}
+const saSteamImg = () => saSteamImg.c ||= (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 96; const g = cv.getContext('2d'), gr = g.createRadialGradient(48, 48, 0, 48, 48, 48); gr.addColorStop(0, 'rgba(255,250,244,1)'); gr.addColorStop(.35, 'rgba(255,248,240,.55)'); gr.addColorStop(.7, 'rgba(255,246,236,.16)'); gr.addColorStop(1, 'rgba(255,246,236,0)'); g.fillStyle = gr; g.fillRect(0, 0, 96, 96); return cv; })();
+// PC: 스페이스바로 이용할 것(팻말 · 의자 · 목침) 위에 'Space' 표시 (saUse와 같은 규칙)
+function saSpaceHint(now) {
+  if (!PC_KEYS || me.sp >= 0 || RD.goal) return;
+  let lx, ly;
+  if (Math.hypot(me.x - SA.sign.x, me.y - SA.sign.y) < 46) { lx = SA.sign.x; ly = SA.sign.y - 64; }
+  else { const k = saPick(me.x, me.y - 6, 46); if (k == null || people.some(p => p.room === SAUNAR && p.sp === k)) return; const s = saSpot(k); if (k >= 100) { lx = s.x - s.hd * 18; ly = s.y - 20; } else { lx = s.x; ly = s.y - 54; } }
+  const y = ly + Math.sin(now / 260) * 1.5;
+  ctx.save(); ctx.globalAlpha = .92; ctx.font = '800 9px "IBM Plex Sans KR", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const kt = KN('use'), w = ctx.measureText(kt).width + 10;
+  ctx.fillStyle = 'rgba(31,42,58,.82)'; rr(ctx, lx - w / 2, y - 7, w, 14, 4); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(kt, lx, y + .5); ctx.restore();
+}
+function saObj(c, isMe) {
+  const k = isMe ? me.sp : (c.sp ?? -1), base = saLook(c);
+  if (k >= 100 && SA.pills[k - 100]) { const s = SA.pills[k - 100]; return { ...base, x: s.fx, y: s.fy, dir: 1, lie: s.hd, eyes: 'sleep', sit: -1, moving: false, jz: 0, ty: s.fy + 26 }; }
+  if (k >= 0 && SA.seats[k]) { const s = SA.seats[k]; return { ...base, x: s.x, y: s.y, dir: s.side || c.dir || 1, sit: 0, sitSide: !!s.side, moving: false, jz: 0 }; }
+  return { ...base, sit: -1, jz: 0 };
+}
+function saRender(now) {
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = '#2a1d14'; ctx.fillRect(0, 0, W, H);
+  const z = S.zoom, hw = W / 2 / z, hh = H / 2 / z;
+  cam.x = SA.W <= hw * 2 ? SA.W / 2 : Math.max(hw, Math.min(SA.W - hw, me.x));
+  cam.y = SA.H <= hh * 2 ? SA.H / 2 : Math.max(hh, Math.min(SA.H - hh, me.y - 20));
+  const ox = pxR(W / 2 - cam.x * z), oy = pxR(H / 2 - cam.y * z);
+  ctx.setTransform(DPR * z, 0, 0, DPR * z, ox * DPR, oy * DPR);
+  if (ART['sauna-bg']) ctx.drawImage(ART['sauna-bg'], 0, 0, SA.W, SA.H); else { ctx.fillStyle = '#8a6a4a'; ctx.fillRect(0, 0, SA.W, SA.H); }
+  // 목침 (임시 그림: 나무 토막)
+  for (const p of SA.pills) { ctx.fillStyle = 'rgba(40,24,10,.25)'; ctx.beginPath(); ctx.ellipse(p.x, p.y + 6, 15, 4, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#8a5a2e'; rr(ctx, p.x - 14, p.y - 5, 28, 10, 3); ctx.fill(); ctx.fillStyle = '#b98249'; rr(ctx, p.x - 14, p.y - 9, 28, 7, 3); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(p.x - 11, p.y - 8, 22, 1.5); }
+  // 가운데 팻말
+  { const s = SA.sign, im = ART.sign; if (im) { const w = 46, h = w * im.height / im.width; ctx.drawImage(im, s.x - w / 2, s.y - h, w, h); } else { ctx.fillStyle = '#7a5530'; ctx.fillRect(s.x - 2, s.y - 30, 4, 30); ctx.fillStyle = '#e9d2a8'; ctx.fillRect(s.x - 20, s.y - 46, 40, 20); }
+    ctx.font = '800 9px "IBM Plex Sans KR", sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(31,24,16,.85)'; ctx.strokeText('♨️ 사우나 안내', s.x, s.y - 50); ctx.fillStyle = '#ffe9b8'; fillTextIco(ctx, '♨️ 사우나 안내', s.x, s.y - 50); }
+  const list = [saObj(me, true)];
+  for (const p of people) if (p.room === SAUNAR && shown(p)) list.push(saObj(p, false));
+  list.sort((a, b) => (a.ty ?? a.y) - (b.ty ?? b.y)).forEach(o => drawChar(ctx, o.x, o.y, o, clock));
+  { const im = saSteamImg(); for (const p of RD.steam) { const k = p.t / p.life, fade = Math.min(1, k / .25) * Math.min(1, (1 - k) / .45), r = p.r + p.g * k, x = p.x + Math.sin(p.ph + p.t * .9) * p.sw * k; ctx.globalAlpha = p.a * fade * fade; ctx.drawImage(im, x - r, p.y - r * .85, r * 2, r * 1.7); } ctx.globalAlpha = 1; }
+  saSpaceHint(now);
+  for (const o of list) nameTag(o.lie ? { ...o, y: o.y + 22 } : o, now);
+}
 // ───── 💰 잭팟 레이드 (2026-11-23) ─────
 // 분수 잭팟이 터지면(또는 관리자가 열면) 마을 모두에게 1분 모집 → 30초 동안 (2026-11-24, 예전 2분 · 1분) 당첨자를 기본 공격으로 때려 튀어나온 코인을 주움
 // 모두 같은 공격 속도·이동 속도(JACK), 스킬 없음, 수동 전투만. 당첨자는 모집이 끝나면 어디에 있든 불려 오고(강제로 꺼도 서버가 대신 움직임), 느리게 도망침
@@ -6412,6 +6610,7 @@ async function jkJoin(start) {
   } catch (x) { toast(x.message); } finally { JKQ.busy = false; }
 }
 async function enterJack(start) {
+  if (RD?.sa) saYield();
   if (RD || JKQ.entering) return; JKQ.entering = true;
   try {
     const back = HT ? FIELDS.findIndex(f => f.id === HT.f?.id) : -1; /* 2026-11-24 시작할 때 사냥터에 있었으면 끝난 뒤 그 사냥터로 */
@@ -8417,6 +8616,7 @@ function diveWarn(p, k, now) {
   ctx.drawImage(T1, x - T1.lw * sc / 2, y + 3.6 * T - T1.lh * sc / 2, T1.lw * sc, T1.lh * sc); ctx.drawImage(T2, x - T2.lw / 2, y + 4.5 * T - T2.lh / 2, T2.lw, T2.lh);
 }
 function renderRaid(now) {
+  if (RD.sa) return saRender(now);   // 2026-11-28 사우나
   if (RD.jl) return jlRender(now);   // 2026-11-26 감옥
   if (RD.jp) return jpRender(now);
   if (RD.bg) return bgRender(now);
@@ -9979,7 +10179,7 @@ function killMon(m, D) {   // 보여 주기용: 진짜 경험치·골드·장비
   if (HT.gd) { fxBurst(m.x, cy, '#ffe28a', 8, 180, 3); return gdKill(m); }   // 2026-11-22 황금 던전: 골드만 (몸 색 조각 + 금빛 반짝이)
   fxBurst(m.x, cy, m.d.c, m.boss ? 40 : 18, m.boss ? 320 : 230, m.boss ? 5 : 4); fxBurst(m.x, cy, '#ffe28a', m.boss ? 20 : 8, 160, 2.4, 120);
   sfx(m.boss ? 'boom' : 'kill'); fxRing(m.x, cy, '#ffffff', m.boss ? 70 : 38, .35); fxShake(m.boss ? 12 : 4.5); hitStop(m.boss ? .2 : .07, m.boss);
-  const e = Math.max(1, Math.round(m.d.exp * expPen(me.lv, m.d.lv) * (1 + (D.expB || 0) / 100)));   // 2026-11-24 서버 reward와 같은 식 (경험치 효과 포함)
+  const e = me.lv >= LV_CAP ? 0 : Math.max(1, Math.round(m.d.exp * expPen(me.lv, m.d.lv) * (1 + (D.expB || 0) / 100)));   // 최고 레벨이면 0   // 2026-11-24 서버 reward와 같은 식 (경험치 효과 포함)
   if (!m.boss) {   // 2026-11-24 사용자: 쓰러지는 순간 경험치 · 처치 수가 바로 들어옴 → 서버에는 다음 요청 때 HT.rep으로 보고 (그 마리 수로 실제 보상)
     const g = Math.max(1, Math.round(m.d.gold * HUNT.goldMul * (1 + D.goldB / 100)));
     HT.loc.kills++; HT.loc.exp += e; HT.loc.gold += g;
@@ -10307,6 +10507,7 @@ function jumpGo(ch, n) {
   ch.roof = null; ch.hop = null;   // 지붕에서 뛰면 지붕 높이(jz)에서 시작
 }
 function myJump() {
+  if (RD?.sa) return;   // 2026-11-28 사우나: 점프 없음
   if (RD?.jp) return jpJump();   // 2026-11-24 점프 레이스: 옆모습 점프
   if (S.away || (me.jn || 0) >= 2) return;
   if (HT && !HT.manual) return autoHint();   // 자동 전투 중에는 점프 안 됨
@@ -10423,6 +10624,7 @@ function spaceTarget() {
   return best;
 }
 function spaceAct() {
+  if (RD?.sa) return saUse();   // 2026-11-28 사우나
   const c = spaceTarget(); if (!c) return toast('가까이에 이용할 수 있는 게 없어요');
   closePanel(); ROAM.pause = 15; GA = null;
   if (c.kind !== 'npc') { auHold(); if (BUSY()) return tap(0, 0, { x: c.x, y: c.y - 4 }); }   // 알바·자동 중에는 클릭과 같은 규칙
@@ -10449,6 +10651,7 @@ const TJ = [];
 const TATK = [];
 function myAttack() {
   if (S.away) return;
+  if (RD?.sa) return;   // 2026-11-28 사우나: 공격 없음
   if (RD) { if (RD.jk) jkAttack(); else if (RD.jl) jlAttack(); else if (RD.man) RD.hitReq = performance.now(); return; }   // 2026-11-26 레이드 수동 전투   // 2026-11-23 잭팟 레이드 · 2026-11-26 감옥도 기본 공격
   if (HT) return huntZ();
   if (BUSY() || me.sit >= 0) return;
@@ -10735,7 +10938,9 @@ function tap(sx, sy, wIn) {
   closePanel(); ROAM.pause = 15; GA = null;   // 직접 움직이면 자유 행동은 잠깐 쉼
   const w = wIn || toWorld(sx, sy);
   if (CL_OPEN && !HT && !RD && clHit(w)) return clTap();   // 2026-11-25 🌱 클로드
+  if (mdHit(w)) return mdTap();   // 2026-11-28 🌟 민대21
   if (CLN.on && !HT && !RD) { const hit = CLIST().find(j => CLN.pos[j] && Math.abs(w.x - CLN.pos[j][0]) < 15 && w.y > CLN.pos[j][1] - 54 && w.y < CLN.pos[j][1] + 10); if (hit) return cloneSheet(hit); }   // 2026-11-24 분신 시험: 분신을 누르면 그 분신 설정
+  if (RD?.sa) return saTap(w.x, w.y);   // 2026-11-28 사우나
   if (RD) { if (RD.boss === 'mirror' && !RD.dead && mwTap(w.x, w.y)) return; if (!RD.dead && !mwJailed()) RD.goal = mwRevOn() ? { x: Math.max(0, Math.min(RW(), me.x * 2 - w.x)), y: w.y } : { x: w.x, y: w.y }; return; }   // 레이드: 누른 곳으로 피하기
   // 사냥 중: 몬스터를 누르면 그 몬스터부터 공격
   if (HT) {
@@ -10905,7 +11110,7 @@ function guestBye(g, now) {   // 손님 돌아감: 원래 자리로
   if (now) { p.path = []; p.moving = false; } walkNear(p, p.hx, p.hy);
 }
 function npcTick(dt) {
-  npcSync(); guestTick(); kcTick(dt); if (CL_OPEN) clTick(dt); smTick(dt); bsTick(dt); esTick(dt);
+  npcSync(); guestTick(); kcTick(dt); if (CL_OPEN) clTick(dt); smTick(dt); bsTick(dt); esTick(dt); mdTick(dt);
   for (const p of NPC.list) {
     stepChar(p, dt);
     if (p.guest) continue;   // 카페 손님 노릇 중
@@ -11315,6 +11520,7 @@ function openBuilding(b, keep) {
   if (id === 'cafe') return cafeSheet(b, keep);
   if (id === 'gacha') return gachaSheet(b, keep);
   if (id === 'smith') return smithSheet(b, keep);
+  if (id === 'sauna' && saOpen()) return saEnter();   // 2026-11-28 ♨️ 사우나
   if (b.art === 'crystal') return crystalTalk();   // 2026-11-24 수정 기둥
   if (id === 'skin') return skinShop(b, keep);
   if (id === 'hall') return hallSheet(b, keep);
@@ -11603,10 +11809,10 @@ function smithSheet(b, keep) {
   if (tab === 'rank') return smithRankSheet(b, keep);
   const D = derive();
   const pw = (it, l) => { const x = itemStats(it, l); return x.atk ?? x.def; }, pn = it => (itemStats(it, 0).atk != null ? (it.slot === 'staff' ? '마력' : '공격') : '방어');
-  const rowOf = k => { const sl = SLOTS[k], l = me.enh[k] || 0, it = me.equip[k], max = l >= ENH_MAX, cost = ENH_COST[l], r = +enhRate(l, D).toFixed(1);
+  const rowOf = k => { const sl = SLOTS[k], l = me.enh[k] || 0, it = me.equip[k], max = l >= ENH_MAX, cost = ENH_COST[l], r = +enhRate(l, D).toFixed(1), need = max ? 0 : enhNeed(l), lock = need > me.lv;   // lock: 2026-11-28 +21부터 캐릭터 레벨 제한
     return `<li class="bs-row${k === me.cls ? ' cur' : ''}"><span class="bs-ri">${it ? gIcon(it) : sl.i}</span><div><b class="t">${sl.n} <span class="lv">+${l}</span>${k === me.cls ? chip('사용 중', 'up') : ''}</b>${thinBar(l / ENH_MAX)}
-      <div class="cs">${max ? chip('최대 강화', 'gold') : `${it ? chip(`${pn(it)} ${pw(it, l)} → <b>${pw(it, l + 1)}</b>`) : chip('장비 없음')}${chip(`성공 ${r}%`, r >= 70 ? 'hi' : r >= 30 ? 'mid' : 'lo')}`}</div></div>
-      <div class="bs-act">${max ? '' : bbtn(k, '강화', `🪙 ${fmtN(cost)}`, { main: me.gold >= cost, dis: me.gold < cost })}</div></li>`; };
+      <div class="cs">${max ? chip('최대 강화', 'gold') : `${it ? chip(`${pn(it)} ${pw(it, l)} → <b>${pw(it, l + 1)}</b>`) : chip('장비 없음')}${chip(`성공 ${r}%`, r >= 70 ? 'hi' : r >= 30 ? 'mid' : 'lo')}${lock ? chip(`🔒 캐릭터 Lv.${need}부터`, 'lo') : ''}`}</div></div>
+      <div class="bs-act">${max ? '' : lock ? bbtn(k, '🔒 잠김', `Lv.${need}부터`, { dis: true }) : bbtn(k, '강화', `🪙 ${fmtN(cost)}`, { main: me.gold >= cost, dis: me.gold < cost })}</div></li>`; };
   const wpn = [me.cls, ...WEAPON_SLOTS.filter(s => s !== me.cls)].filter(k => WEAPON_SLOTS.includes(k));
   bsOpen(b, { tag: '장비 칸 강화 · 실패해도 안 떨어져요', wal: ['gold'], tabs: SM_TABS, tab: 'enh',
     body: `<div class="bs-card hero"><div class="cs">${chip(`${CLASSES[me.cls].i} ${CLASSES[me.cls].n}`)}${chip(`⚔️ ${me.cls === 'staff' ? '마력' : '공격'} ${fmtN(D.hit)}`)}${chip(`🛡️ 방어 ${fmtN(D.def)}`)}${chip(`❤️ 체력 ${fmtN(D.maxHp)}`)}</div></div>
@@ -11798,7 +12004,8 @@ function rrPickSheet(keep) {
 // ───────── 🎒 장비 가방 (2026-11-24 사용자, 최대 INV_MAX칸) ─────────
 const invList = () => me.life?.inv || [];
 // 2026-11-24 사용자: 분해 경고는 지금 뽑기 레벨에서 나올 수 있는 가장 높은 단계의 전설 · 신화만
-const topSt = slot => { const box = WEAPON_SLOTS.includes(slot) ? 'w' : 'a', row = GACHA_ODDS[gachaInfo(me.gacha?.[box] || 0).lv - 1] || []; let s = 1; row.forEach((p, i) => { if (p > 0) s = i + 1; }); return s; };
+const GCAP = box => gachaCap(me, box);   // 2026-11-28 뽑기 Lv.15부터 캐릭터 레벨 제한 (이미 올린 레벨은 me.life.gk로 인정)
+const topSt = slot => { const box = WEAPON_SLOTS.includes(slot) ? 'w' : 'a', row = GACHA_ODDS[gachaInfo(me.gacha?.[box] || 0, GCAP(box)).lv - 1] || []; let s = 1; row.forEach((p, i) => { if (p > 0) s = i + 1; }); return s; };
 const warnDis = it => ['legend', 'myth'].includes(it.g) && it.st >= topSt(it.slot);
 // 2026-11-25 사용자: 가방 카드를 넓게 + 아래에 옵션 (주 수치는 그 칸 강화를 넣은 값 = 끼면 이 값)
 const invMain = it => { const x = itemStats(it, me.enh?.[it.slot] || 0); return x.atk != null ? `${it.slot === 'staff' ? '🔮 마력' : '⚔️ 공격력'} ${fmtN(x.atk)}` : `🛡️ 방어 ${fmtN(x.def)} · ❤️ ${fmtN(x.hp)}`; };
@@ -11912,7 +12119,7 @@ const oddsBar = L => { L = L.filter(x => x[1] > 0); return `<div class="bs-odds"
 // 2026-11-20 뽑기 창 정리: 제목·단계 확률은 숨기고, Lv 옆 i를 누르면 확률이 나옴 (◀ ▶로 레벨마다 넘겨 보기)
 // S.godds = { tab, lv } (열려 있으면)
 function gachaOdds(tab, lv) {
-  const sk = tab === 'sk', max = sk ? SKILL_GACHA.odds.length : GACHA_ODDS.length, cur = sk ? skGachaInfo(me.life?.skg || 0).lv : gachaInfo(me.gacha[tab]).lv;
+  const sk = tab === 'sk', max = sk ? SKILL_GACHA.odds.length : GACHA_ODDS.length, cur = sk ? skGachaInfo(me.life?.skg || 0).lv : gachaInfo(me.gacha[tab], GCAP(tab)).lv;
   lv = Math.max(1, Math.min(max, lv));
   const bar = sk ? oddsBar([1, 2, 3].map(r => [SK_RARE[r].n, SKILL_GACHA.odds[lv - 1][r - 1], SK_RARE[r].c])) : oddsBar(gachaOddsOf(tab, lv).map((q, i) => [`${i + 1}단계`, q, STG_C[i]]));
   const cost = sk ? SKILL_GACHA.cost[lv - 1] : GACHA_COST[lv - 1];
@@ -11925,14 +12132,14 @@ function gachaSheet(b, keep) {
   const tab = btab('gacha', 'w', ['w', 'a', 'sk']);
   if (!keep || (S.godds && S.godds.tab !== tab)) S.godds = null;
   let body, one, ten, x1, x10, hund, x100, thou, x1000, allMax = false;
-  const head = (i, gi) => `<div class="bs-card hero"><div class="gx-h"><span class="gx-i">${i}</span><div>${pbar(gi.need ? gi.now / gi.need : 1, gi.need ? `뽑기 Lv.${gi.lv + 1}까지 ${gi.need - gi.now}회` : '최고 레벨')}</div><span class="gx-lv"><span class="glv">Lv.${gi.lv}</span><button type="button" class="oddi${S.godds ? ' on' : ''}" data-x="odds" aria-label="확률 보기">i</button></span></div>${S.godds ? gachaOdds(tab, S.godds.lv) : ''}</div>`;
+  const head = (i, gi) => `<div class="bs-card hero"><div class="gx-h"><span class="gx-i">${i}</span><div>${pbar(gi.need ? gi.now / gi.need : 1, gi.need ? `뽑기 Lv.${(gi.raw || gi.lv) + 1}까지 ${gi.need - gi.now}회${GACHA_LVREQ[(gi.raw || gi.lv) + 1] > me.lv ? ` · 캐릭터 Lv.${GACHA_LVREQ[(gi.raw || gi.lv) + 1]} 필요` : ''}` : '최고 레벨')}</div><span class="gx-lv"><span class="glv">Lv.${gi.lv}</span><button type="button" class="oddi${S.godds ? ' on' : ''}" data-x="odds" aria-label="확률 보기">i</button></span></div>${gi.capped ? `<p class="gx-cap">🔒 뽑기 Lv.${gi.raw}까지 모았지만, 지금은 Lv.${gi.lv} 확률 · 값으로 뽑아요 · 캐릭터 Lv.${GACHA_LVREQ[gi.lv + 1]}부터 Lv.${gi.lv + 1}</p>` : ''}${S.godds ? gachaOdds(tab, S.godds.lv) : ''}</div>`;
   if (tab === 'sk') {
     const gi = skGachaInfo(me.life?.skg || 0), own = me.life?.sk || {};
     one = gi.cost; ten = skTen(); x1 = 'sk:1'; x10 = 'sk:10'; hund = skCostN(me.life?.skg || 0, 100); x100 = 'sk:100'; thou = skCostN(me.life?.skg || 0, 1000); x1000 = 'sk:1000'; allMax = skAllMax(me);
     body = head('📘', gi) + `<p class="muted gx-own">모은 스킬 <b>${SKILLS.filter(s => own[s.id]).length} / ${SKILLS.length}</b></p>` + (allMax ? `<div class="bs-card hero" style="text-align:center"><h4>🏆 모든 스킬이 최고 레벨이에요!</h4><p class="muted">더 뽑을 스킬이 없어서 스킬 뽑기는 닫혀 있어요</p></div>` : '');
   } else {
-    const G = GACHA[tab], gi = gachaInfo(me.gacha[tab]);
-    one = gi.cost; ten = tenCost(gi); x1 = `${tab}:1`; x10 = `${tab}:10`; hund = gachaCostN(me.gacha[tab], 100); x100 = `${tab}:100`; thou = gachaCostN(me.gacha[tab], 1000); x1000 = `${tab}:1000`;
+    const G = GACHA[tab], gi = gachaInfo(me.gacha[tab], GCAP(tab));
+    one = gi.cost; ten = tenCost(gi); x1 = `${tab}:1`; x10 = `${tab}:10`; hund = gachaCostN(me.gacha[tab], 100, GCAP(tab)); x100 = `${tab}:100`; thou = gachaCostN(me.gacha[tab], 1000, GCAP(tab)); x1000 = `${tab}:1000`;
     body = head(G.i, gi) + `<div class="bs-card"><h4>현재 장비</h4><div class="gx-gear">${G.slots.map(k => { const it = me.equip[k]; return `<div>${it ? gIcon(it) : `<span class="emp">${SLOTS[k].i}</span>`}<small>${it ? `${it.st}단계 <b style="color:${GRADES[it.g].c}">${GRADES[it.g].n}</b>` : '비어 있음'}</small></div>`; }).join('')}</div></div>`;
   }
   bsOpen(b, { tag: '골드로 장비 · 스킬 뽑기', wal: ['gold'], tabs: [['w', '⚔️ 무기'], ['a', '🛡️ 방어구'], ['sk', '📘 스킬']], tab,
@@ -11940,7 +12147,7 @@ function gachaSheet(b, keep) {
     foot: `<div class="bs-two bs-three">${bbtn(x1, '1회 뽑기', `🪙 ${fmtN(one)}`, { dis: allMax || me.gold < one })}${bbtn(x10, '10회 뽑기<em>10%↓</em>', `🪙 ${fmtN(ten)}`, { main: !allMax, dis: allMax || me.gold < ten })}${bbtn(x100, '100회 뽑기<em>10%↓</em>', `🪙 ${fmtN(hund)}`, { main: !allMax, dis: allMax || me.gold < hund })}${bbtn(x1000, '1000회 뽑기<em>10%↓</em>', `🪙 ${fmtN(thou)}`, { main: !allMax, dis: allMax || me.gold < thou })}</div><p class="gx-note">연속 뽑기 중 레벨이 오르는 경우가 고려된 가격입니다.</p>` },
     async x => {
       if (x === 'table') return gachaTable();
-      if (x === 'odds') { S.godds = S.godds ? null : { tab, lv: tab === 'sk' ? skGachaInfo(me.life?.skg || 0).lv : gachaInfo(me.gacha[tab]).lv }; return gachaSheet(b, true); }
+      if (x === 'odds') { S.godds = S.godds ? null : { tab, lv: tab === 'sk' ? skGachaInfo(me.life?.skg || 0).lv : gachaInfo(me.gacha[tab], GCAP(tab)).lv }; return gachaSheet(b, true); }
       if (x.startsWith('olv:')) { if (S.godds) S.godds.lv += +x.slice(4); return gachaSheet(b, true); }
       if (x.startsWith('sk:')) { const j = await act('/api/skill/pull', { n: +x.slice(3) }); if (j) showSkillPulls(j); return; }
       const [k, n] = x.split(':'), j = await act('/api/gacha/pull', { box: k, n: +n });
@@ -12574,6 +12781,7 @@ function syncBars() {
   if (lv > me.lv && HT && !HT.dying && Date.now() - (HT.lvSyncAt || 0) > 8000) { HT.lvSyncAt = Date.now(); huntSync(); }
   if (lv > me.lv) { lv = me.lv; ex = needExp(lv) - 1; }   // 서버가 확인해 줄 때까지 막대는 꽉 찬 채로
   if (HT && !HT.gd) { if (EXPV.lv === lv && ex < EXPV.ex) ex = EXPV.ex; EXPV.lv = lv; EXPV.ex = ex; } else EXPV.lv = 0;   // 사냥 중엔 같은 레벨에서 막대가 줄지 않음 (서버 값이 따라올 때까지 그 자리)
+  if (lv >= LV_CAP) ex = 0;   // 2026-11-28 사용자: 최고 레벨이면 경험치 0
   const need = needExp(lv), pe = Math.min(100, ex / need * 100);
   $('#hpFill').style.width = `${hp / D.maxHp * 100}%`; $('#hpText').textContent = `체력 ${hp.toLocaleString()} / ${D.maxHp.toLocaleString()}`;
   $('#expFill').style.width = `${pe}%`; $('#expText').textContent = `경험치 ${fmtExpBar(ex, need)} (${pe.toFixed(1)}%)`;
@@ -12583,6 +12791,8 @@ function syncBars() {
   $('#coinChip').textContent = goldTxt(me.gold); renderWallet();
   const nc = $('#nbChip'), nbOn = me.lv <= NEWBIE.max; nc.hidden = !nbOn; if (nbOn) nc.textContent = innerWidth <= 760 && HT ? `🌱 ×2 ~Lv${NEWBIE.max}` : `🌱 초보자 ×2 · Lv${NEWBIE.max}까지`;   // 2026-11-21 · 2026-11-23 휴대폰 사냥 중엔 짧게 (칩 한 줄)
   const bf = buffNow(), bc = $('#buffChip'); bc.hidden = !bf; if (!bf && BFP.el && !BFP.bless) buffPopHide(); /* 2026-11-24 축복 설명창은 닫지 않음 (버프가 없을 때 축복 창이 바로 사라졌음) */ bc.style.cursor = 'pointer'; if (bf) bc.textContent = `${BUFFS[bf.k].i} ${fmtSec(Math.ceil((bf.until - Date.now()) / 1000))}`;
+  { const el = $('#mdChip'), ms = (LIFE()?.mdB || 0) - Date.now(); el.hidden = ms <= 0; if (ms > 0) el.textContent = `🌟 공/마 +${MINDAE.fx.atkP}% ${fmtSec(Math.ceil(ms / 1000))}`; }   // 2026-11-28 민대21의 응원
+  { const el = $('#sauChip'), ms = (LIFE()?.sauB || 0) - Date.now(); el.hidden = ms <= 0; if (ms > 0) el.textContent = `♨️ +${SAUNA.fx.expP}% ${fmtSec(Math.ceil(ms / 1000))}`; }   // 2026-11-28 사우나 효과
   { const el = $('#blessChip'), ms = (LIFE()?.wbl || 0) - Date.now(); el.hidden = ms <= 0; if (ms > 0) el.textContent = `📘 +${WISH_BLESS.fx.expP}% ${fmtSec(Math.ceil(ms / 1000))}`; }   // 2026-11-23 분수의 축복 (빌 때마다 경험치 +20% 3분)
   for (const [k, id] of [['exp', '#cpnExp'], ['gold', '#cpnGold']]) { const el = $(id), ms = cpnLeft(me, k); el.hidden = !ms;   // 🎟️ 쿠폰 (2026-11-21)
     if (ms) { const t = `${COUPONS[k].s} ${fmtSec(Math.ceil(ms / 1000))}`; if (el.dataset.t !== t) { el.dataset.t = t; el.innerHTML = `<img src="assets/img/town/${COUPONS[k].img}.webp?v=__BUILD__" alt=""><b>${t}</b>`; } } }
@@ -13599,7 +13809,7 @@ let liveT = null;
 function enterTown(first) {
   if (CL_OPEN) api('/api/claude').then(j => { CLD.on = !!j?.on; }).catch(() => {});   // 2026-11-25 🌱 클로드 켜짐 여부
   bgm('town');   // first: 방금 받은 /api/me 결과 (자리 비운 동안 결과가 들어 있을 수 있음)
-  setTimeout(() => { raidWatch(); raidCheck(); bgCheck(); jkCheck(); jpCheck(); gdRecover(); heistInit(); }, 1500);   // 30분마다 레이드
+  setTimeout(() => { raidWatch(); raidCheck(); bgCheck(); jkCheck(); jpCheck(); gdRecover(); heistInit(); setTimeout(saResume, 1200); mdLoad(); setInterval(mdLoad, 5 * 60e3); }, 1500);   // 30분마다 레이드
   $('#gate').hidden = true; $('#app').hidden = false; lastSaved = `${Math.round(me.x)},${Math.round(me.y)}`;
   setTimeout(() => {
     resize(); me.hp = Math.min(me.hp, derive().maxHp); syncMe();
@@ -13645,6 +13855,7 @@ const ENA = { on: false, slot: '', n: 0, ok: 0, gold: 0 };
 const enaStop = why => { if (!ENA.on) return; ENA.on = false; if (why) toast(why); };
 async function doEnhance(slot) {
   const l = me.enh[slot] || 0; if (l >= ENH_MAX) return enaStop();
+  if (enhNeed(l) > me.lv) { const m = `🔒 +${l + 1} 강화는 캐릭터 Lv.${enhNeed(l)}부터 할 수 있어요`; if (ENA.on) return enaStop(`🔁 자동 강화 끝: ${m.slice(2)}`); return toast(m); }
   if (ENA.on && ENA.slot !== slot) ENA.on = false;
   const smith = BUILDINGS.find(b => b.id === 'smith'), rate = enhRate(l, derive()), cost = ENH_COST[l], it = me.equip[slot];
   if (me.gold < cost) { if (ENA.on) return enaStop(`🔁 자동 강화 끝: 골드가 모자라요 (${ENA.n}번 · 성공 ${ENA.ok}번)`); return toast('골드가 부족해요'); }
@@ -13667,6 +13878,7 @@ async function doEnhance(slot) {
   const nl = me.enh[slot] || 0, nc = ENH_COST[nl];
   if (ENA.on) {   // 자동: 잠깐 보여 주고 다음 강화
     if (nl >= ENH_MAX) enaStop(`🔁 자동 강화 끝: +${ENH_MAX} 달성! (${ENA.n}번 · 성공 ${ENA.ok}번 · 🪙 ${fmtN(ENA.gold)})`);
+    else if (enhNeed(nl) > me.lv) enaStop(`🔁 자동 강화 끝: +${nl + 1}은 캐릭터 Lv.${enhNeed(nl)}부터예요 (${ENA.n}번 · 성공 ${ENA.ok}번 · 🪙 ${fmtN(ENA.gold)})`);
     else if (me.gold < nc) enaStop(`🔁 자동 강화 끝: 골드가 모자라요 (${ENA.n}번 · 성공 ${ENA.ok}번 · 🪙 ${fmtN(ENA.gold)})`);
     else { btns.innerHTML = '<button class="btn danger-main" data-x="stop">⏹ 자동 강화 멈추기</button>'; wire(sheet, x => { if (x === 'stop') { enaStop('⏹ 자동 강화를 멈췄어요'); doEnhanceBtns(slot, smith); } }); setTimeout(() => { if (ENA.on && $('#anvil')) doEnhance(slot); else if (ENA.on) enaStop(); }, 600); return; }
   }
@@ -13674,7 +13886,7 @@ async function doEnhance(slot) {
 }
 function doEnhanceBtns(slot, smith) {
   const btns = $('#enhBtns'); if (!btns) return; const nl = me.enh[slot] || 0, nc = ENH_COST[nl];
-  btns.innerHTML = `${nl < ENH_MAX ? `<button class="btn main" data-x="again" ${me.gold < nc ? 'disabled' : ''}>🔨 한 번 더 (+${nl} → +${nl + 1})<small>${goldTxt(nc)} · 성공 ${+enhRate(nl, derive()).toFixed(2)}%</small></button><button class="btn" data-x="auto" ${me.gold < nc ? 'disabled' : ''}>🔁 자동 강화<small>+${ENH_MAX}까지 · 골드가 떨어지면 멈춤</small></button>` : ''}<button class="btn" data-x="back">대장간으로</button>`;
+  btns.innerHTML = `${nl < ENH_MAX && enhNeed(nl) > me.lv ? `<button class="btn" disabled>🔒 +${nl + 1} 강화는 캐릭터 Lv.${enhNeed(nl)}부터</button>` : ''}${nl < ENH_MAX && enhNeed(nl) <= me.lv ? `<button class="btn main" data-x="again" ${me.gold < nc ? 'disabled' : ''}>🔨 한 번 더 (+${nl} → +${nl + 1})<small>${goldTxt(nc)} · 성공 ${+enhRate(nl, derive()).toFixed(2)}%</small></button><button class="btn" data-x="auto" ${me.gold < nc ? 'disabled' : ''}>🔁 자동 강화<small>+${ENH_MAX}까지 · 골드가 떨어지면 멈춤</small></button>` : ''}<button class="btn" data-x="back">대장간으로</button>`;
   wire(sheet, x => { if (x === 'again') return doEnhance(slot); if (x === 'auto') { Object.assign(ENA, { on: true, slot, n: 0, ok: 0, gold: 0 }); return doEnhance(slot); } ENA.on = false; openBuilding(smith); });
 }
 
@@ -13809,6 +14021,35 @@ function smTag(now) {
 }
 // ───────── ⚔️ 사냥왕 야채만 (2026-11-22): 사냥꾼 쉼터 문 오른쪽에 서 있는 주민 (김참치·심어라와 같은 자리 잡기). 사냥·레이드 꿀팁과 허풍을 혼자 떠듦. 사냥왕 세트 · 뾰족 머리(h4) · 붉은 머리 ─────────
 const BS_SINCE = Date.UTC(2026, 10, 22, 9);
+// ───────── 🌟 민대21 (2026-11-28 사용자): 광장을 돌아다니는 주민 NPC. 모습 = 서버 /api/mindae (민대21이 '현재 모습으로' 바꿀 수 있음)
+// 말 걸면 공격력/마력 +5% 20분 (쿨타임 20분). 가까우면 가끔 '레벨 200을 달성한 민대21입니다.'
+const MD = { kc: true, name: '🌟 민대21', x: (PLAZA_C.x + 4) * T, y: (PLAZA_C.y + 3) * T, dir: 1, seed: 2.1, sit: -1, path: [], moving: false, look: null, next: 4, wait: 1, tx: 0, ty: 0, ang: .6, bubble: null };
+async function mdLoad() { try { const j = await api('/api/mindae'); if (j.look) { MD.look = j.look; Object.assign(MD, j.look, { name: '🌟 민대21', kc: true }); } } catch {} }
+function mdTick(dt) {
+  if (!MD.look || me.room || HT) return;
+  if (MD.wait > 0) { MD.wait -= dt; MD.moving = false; if (MD.wait <= 0) { MD.ang += (Math.random() < .5 ? -1 : 1) * (.5 + Math.random() * .9); const r = (3.4 + Math.random() * (PLAZA_R - 4.4)) * T; MD.tx = PLAZA_C.x * T + Math.cos(MD.ang) * r; MD.ty = PLAZA_C.y * T + Math.sin(MD.ang) * r * .8; } }
+  else { const dx = MD.tx - MD.x, dy = MD.ty - MD.y, d = Math.hypot(dx, dy); if (d < 3) { MD.wait = 1.5 + Math.random() * 3.5; MD.moving = false; } else { const sp = 62; MD.x += dx / d * Math.min(d, sp * dt); MD.y += dy / d * Math.min(d, sp * dt); MD.moving = true; if (Math.abs(dx) > 2) MD.dir = dx < 0 ? -1 : 1; } }
+  const near = Math.hypot(me.x - MD.x, me.y - MD.y) < 9 * T;
+  if ((MD.next -= dt) > 0 || !near) return;
+  MD.next = 8 + Math.random() * 7; say(MD, '레벨 200을 달성한 민대21입니다.', 4200);
+}
+function mdTag(now) {
+  const p = MD; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = '700 11.5px "IBM Plex Sans KR", sans-serif'; const tw = ctx.measureText(p.name).width + 12;
+  ctx.fillStyle = 'rgba(168,118,14,.95)'; rr(ctx, p.x - tw / 2, p.y - 66, tw, 17, 8.5); ctx.fill();
+  ctx.fillStyle = '#fff'; fillTextIco(ctx, p.name, p.x, p.y - 57.5);
+  if (p.bubble && p.bubble.until > now) bubbleAt(p.x, p.y - 68, p.bubble.text);
+}
+const mdHit = w => MD.look && !me.room && !HT && !RD && Math.abs(w.x - MD.x) < 15 && w.y > MD.y - 54 && w.y < MD.y + 10;
+async function mdTap() {
+  if (me.name === MINDAE.nick && await ask('현재 모습으로 바꿀까요?', { title: '🌟 민대21 NPC', ok: '바꾸기', no: '그대로' })) {
+    const j = await act('/api/mindae/look', {}); if (j?.look) { MD.look = j.look; Object.assign(MD, j.look, { name: '🌟 민대21', kc: true }); toast('🌟 NPC가 지금 내 모습으로 바뀌었어요'); }
+  }
+  const w = (LIFE()?.mdAt || 0) + MINDAE.cd * 60e3 - Date.now();
+  if (w > 0) { say(MD, '조금 있다가 다시 와요! 응원은 아껴 둬야죠.', 3200); return toast(`🌟 민대21의 응원은 ${Math.ceil(w / 60e3)}분 뒤에 다시 받을 수 있어요`); }
+  const j = await act('/api/mindae/buff', {}); if (!j) return;
+  say(MD, '힘내요! 200레벨 금방이에요!', 3600); sfx('levelup'); toast(`🌟 민대21의 응원! ${MINDAE.min}분 동안 공격력/마력 +${MINDAE.fx.atkP}%`);
+}
 const BS = (() => { const [dx, dy] = door('hrest');
   return { kc: true, name: '⚔️ 사냥왕 야채만', x: dx + 1.7 * T, y: dy + .35 * T, dir: -1, seed: 4.3, sit: -1, path: [], moving: false, face: FACES[1], body: BODIES[0], eyes: 'huntking', hat: 'huntking', hatHair: true, hair: 'h4', hairC: HAIR_COLORS[3],
     suit: 'huntking', wsk: { sword: 'huntking', bow: 'huntking', staff: 'huntking' }, cls: 'sword', equip: {}, enh: {}, lv: 99, next: 6, bubble: null }; })();
@@ -15629,7 +15870,7 @@ function netGo() { if (HT) return; const d = me.path[me.path.length - 1] || me; 
 // 조금 늦게 보이는 대신, 간 길 그대로 · 멈춤 없이 · 순간 이동 없이. 메시지가 늦게 와도 기다렸다가 이어서 움직임
 const NET_DELAY = 750, TRK = { at: 0, sent: 0, buf: [], last: null, idle: true };
 function netTrack() {
-  if (HT || (RD && !RD.jl) || S.away) return;   /* 2026-11-26 감옥에서도 움직임을 보냄 */
+  if (HT || (RD && !RD.jl && !RD.sa) || S.away) return;   /* 2026-11-26 감옥에서도 움직임을 보냄 · 2026-11-28 사우나도 */
   const t = performance.now(), slow = AU.on && !auHeld(); if (t - TRK.at < (slow ? 140 : 100)) return; TRK.at = t;   // 2026-11-20 자동 생활 중엔 더 드물게
   const s = [Math.round(t), Math.round(me.x), Math.round(me.y), Math.round(me.jz || 0), me.roof ? 2 + me.roof.h : me.jfly ? 1 : 0], L = TRK.last;
   const same = L && L[1] === s[1] && L[2] === s[2] && L[3] === s[3] && L[4] === s[4];
@@ -15723,9 +15964,10 @@ function onNet(m) {
     if (me.dance) netSend({ t: 'dance', on: me.dk ? 2 : 1 });   // 다시 붙었을 때 춤 상태
   }
   else if (m.t === 'join') { people = people.filter(p => p.id !== m.p.id); if (m.p.id !== NET.me) { const p = mkPerson(m.p); people.push(p); if (m.p.sit >= 0) sitDown(p, m.p.sit); } }
+  else if (m.t === 'sp') { const p = personOf(m.id); if (p) p.sp = m.k; if (m.busy && RD?.sa && me.sp >= 0) { me.sp = -1; toast('이미 다른 사람이 쓰고 있어요'); } }   // 2026-11-28 사우나 의자 · 목침
   else if (m.t === 'sit') { const p = personOf(m.id); if (p) { if (m.b >= 0) sitDown(p, m.b); else standUp(p); } }
   else if (m.t === 'leave') people = people.filter(p => p.id !== m.id);
-  else if (m.t === 'room') { const p = personOf(m.id); if (p) Object.assign(p, { room: m.r || 0, x: m.x, y: m.y, path: [], sit: -1, buf: null }); }
+  else if (m.t === 'room') { const p = personOf(m.id); if (p) Object.assign(p, { room: m.r || 0, x: m.x, y: m.y, path: [], sit: -1, sp: -1, buf: null }); }
   else if (m.t === 'house' && m.h && Number.isInteger(m.h.id)) setHouses([...HOUSES.filter(h => h.id !== m.h.id), m.h]);
   else if (m.t === 'go') { const p = personOf(m.id); if (p) { standUp(p); netMove(p, m); } }
   else if (m.t === 'au') { const p = personOf(m.id); if (p) p.au = !!m.on; }
