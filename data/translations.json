@@ -578,10 +578,16 @@
       "at": 1795497439120
     },
     "3845260548": {
-      "src": "2. Add compatibility for hairstyle switching",
-      "full": "2. 헤어스타일 전환 호환성 추가",
-      "ko": "2. 헤어스타일 전환 호환성 추가",
-      "at": 1795613335714
+      "src": "3. Add compatibility for hairstyle switching",
+      "full": "3. 헤어스타일 전환 호환성 추가",
+      "ko": "3. 헤어스타일 전환 호환성 추가",
+      "at": 1795781184831
+    },
+    "3846099533": {
+      "src": "DuskHaven 是一座建在夜里的花园。",
+      "full": "DuskHaven은 밤에 만들어진 정원입니다.",
+      "ko": "DuskHaven은 밤에 만들어진 정원입니다.",
+      "at": 1795781187342
     }
   }
 }
