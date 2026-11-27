@@ -284,6 +284,8 @@ img.sh-it[src*="/gus.webp"] { filter: none; }   /* 2026-11-25 등급 업 주문�
 @media (max-width: 760px) { .hs-box { right: 8px; left: 8px; width: auto; bottom: calc(var(--padb, 0px) + 60px); } .hs-btns .btn { font-size: 14px; } .hs-amt { font-size: 24px; } .jail-panel { top: 62px; bottom: auto; left: auto; right: 8px; transform: none; width: min(40vw, 170px); flex-direction: column; gap: 6px; } .jail-panel .btn { padding: 7px 6px; font-size: 12.5px; } .jail-panel .btn small { font-size: 10px; } .jail-panel p { font-size: 11.5px; padding: 6px 9px; } }   /* 2026-11-26 사용자: 휴대폰은 아래 채팅을 가려서 오른쪽 위로 (레이드 칸은 왼쪽 위) */
 .sheet:has(.cfb-re) { position: relative; } .cfb-re { position: absolute; top: 18px; right: 70px; z-index: 4; padding: 6px 12px; border-radius: 10px; border: 2px solid #1f2a3a; background: #fff; box-shadow: 0 2px 0 #1f2a3a; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; } .cfb-re:hover { background: #eef7ea; }   /* 2026-11-26 팬카페 갱신 버튼 (오른쪽 위) */
 .cfb-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; } .cfb-list li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; background: #fff; border: 1.5px solid var(--line); } .cfb-list li > div { flex: 1; min-width: 0; display: grid; gap: 2px; } .cfb-list b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .cfb-list small { font-size: 11.5px; color: var(--ink-soft); } .cfb-list .btn.cfb-go { flex: none; min-height: 0; padding: 7px 12px; background: #2f6b3a !important; color: #fff !important; border-color: #1f2a3a; font-size: 13px; font-weight: 800; white-space: nowrap; }   /* 2026-11-26 팬카페 게시판 */
+.cfb-list li { min-height: 76px; padding: 12px 12px; } .cfb-list li > div { gap: 5px; } .cfb-list b { font-size: 15px; } .cfb-th { flex: none; width: 64px; height: 64px; object-fit: cover; border-radius: 9px; background: #eef1f4; }   /* 2026-11-27 사용자: 줄 높이 늘리고 그림 있는 글은 미리보기 */
+@media (max-width: 760px) { .cfb-list li { min-height: 66px; padding: 10px; gap: 8px; } .cfb-th { width: 52px; height: 52px; } .cfb-list b { font-size: 14px; } }
 .cfb-new { font-style: normal; font-size: 11px; font-weight: 900; color: #fff; background: #e8202a; border-radius: 6px; padding: 1px 5px; margin-right: 6px; animation: cfbGlow 2.2s ease-in-out infinite; }
 @keyframes cfbGlow { 0%, 100% { box-shadow: 0 0 2px rgba(255,60,60,.35); } 50% { box-shadow: 0 0 9px rgba(255,60,60,.85); } }   /* 2026-11-26 사용자: 살짝씩만 빛나게 */
 .ev-have { display: flex; align-items: center; gap: 10px; } .ev-have .evh-n { font-size: 30px; font-weight: 900; color: #b36b00; font-variant-numeric: tabular-nums; line-height: 1; } .ev-have .evh-n small { font-size: 15px; margin-left: 2px; } .ev-have h4 { margin: 0; flex: 1; } .ev-src { margin: 8px 0 0; padding-left: 18px; font-size: 13px; line-height: 1.6; } .ev-src b { color: #7a4a00; }   /* 2026-11-26 이벤트 코인 상점 머리 */
@@ -1330,7 +1332,8 @@ body.hunting .side { display: none; }
 .wf-tb { width: 100%; border-collapse: collapse; margin: 6px 0; } .wf-tb th { font-size: 11.5px; color: var(--muted, #6b7280); text-align: right; font-weight: 600; padding: 4px 0 4px 8px; } .wf-tb th:first-child { text-align: left; padding-left: 0; } .wf-tb td { padding: 6px 0 6px 8px; border-top: 1px solid #e6e9ed; vertical-align: top; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; } .wf-tb td:first-child { text-align: left; white-space: normal; padding-left: 0; } .wf-tb td small { display: block; font-size: 11px; color: var(--muted, #6b7280); font-weight: 500; line-height: 1.35; } .wf-tb tr.on td b { color: #7a3fd0; }
 .wf-ul { margin: 6px 0 0; padding-left: 16px; line-height: 1.5; color: #374151; } .wf-ul li { margin: 3px 0; }
 .wf-wins { list-style: none; margin: 0; padding: 0; } .wf-w { border-top: 1px solid var(--line, #eef1f4); } .wf-w:first-child { border-top: 0; } .wf-w > button { display: grid; gap: 2px; width: 100%; text-align: left; background: none; border: 0; font: inherit; padding: 9px 2px; cursor: pointer; color: inherit; }
-.wf-w1, .wf-w2, .wf-w3 { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; min-width: 0; } .wf-wn { font-size: 14px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; } .wf-wr { font-size: 12px; font-weight: 800; flex: none; }
+.wf-w1, .wf-w2, .wf-w3 { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; min-width: 0; } .wf-w1 .wf-wr { flex: none; align-self: center; padding: 2px 9px; border-radius: 999px; background: #7b3fc4; color: #fff !important; font-size: 11.5px; font-weight: 800; line-height: 1.5; white-space: nowrap; }   /* 2026-11-27 사용자: 결과는 보라 칩 + 흰 글씨 */
+.wf-wn { font-size: 14px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; } .wf-wr { font-size: 12px; font-weight: 800; flex: none; }
 .wf-wg { font-size: 17px; font-weight: 900; color: #b36b00; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; } .wf-w2 small { font-size: 12px; color: var(--muted, #6b7280); flex: none; }
 .wf-got { font-size: 12.5px; color: #4b5563; font-variant-numeric: tabular-nums; } .wf-got.blue { color: #2e6fb0; } .wf-w3 i { font-style: normal; font-size: 11px; color: #9ca3af; margin-left: auto; }
 .wf-wd { list-style: none; margin: 0 0 8px; padding: 8px 10px; background: #f7f8fa; border-radius: 8px; font-size: 12.5px; display: grid; gap: 3px; } .wf-wd li { display: flex; justify-content: space-between; gap: 10px; } .wf-wd li span { color: var(--muted, #6b7280); flex: none; } .wf-wd li b { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; } .wf-wd li.names b { font-weight: 600; overflow-wrap: anywhere; }
@@ -1471,6 +1474,8 @@ body.hunting .side { display: none; }
 .bg-rank li b { text-align: center; } .bg-rank li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .bg-rank li small { color: #e8d9c4; }
 .bg-rank li.me { background: rgba(255,209,102,.35); outline: 2px solid #ffd166; }
 .bg-rank p { margin: 4px 0; font-size: 13px; color: #e8d9c4; text-align: center; }
+.bg-rank li.gap { background: none; display: none; text-align: center; padding: 0; line-height: .8; color: #e8d9c4; } .bg-rank .bgr-more { display: none; }   /* 2026-11-27 순위판: PC는 모두, 휴대폰은 3위 + 나 */
+.jp-rank { position: fixed; top: 70px; right: 44px; z-index: 30; max-height: calc(100vh - 200px); }
 .bg-me { position: absolute; right: 12px; bottom: 14px; display: flex; align-items: stretch; gap: 10px; padding: 10px; background: rgba(255,252,244,.97); border: 2.5px solid var(--ink); border-radius: 18px; box-shadow: var(--shadow); }
 .bg-board { display: grid; grid-template-columns: repeat(5, 54px); gap: 5px; position: relative; }
 .bg-board .bg-x { position: absolute; inset: -6px; display: none; place-items: center; font-style: normal; font-weight: 900; font-size: var(--xs, 200px); line-height: 1; color: #e53935; text-shadow: 0 0 0 #fff, 0 4px 0 rgba(0,0,0,.25); -webkit-text-stroke: 6px #fff; paint-order: stroke fill; background: rgba(255,255,255,.35); border-radius: 14px; pointer-events: none; z-index: 3; }
@@ -1496,9 +1501,12 @@ body.bingoing .raidbox { width: min(220px, calc(40% - 12px)); }
   .bg-calls { top: var(--bgtop, 160px); left: 10px; right: 10px; transform: none; max-width: none; min-width: 0; min-height: 0; padding: 6px 10px; gap: 8px; }
   .bgc-new { width: 50px; height: 50px; } .bgc-new b { font-size: 23px; }
   .bgc-old span { width: 27px; height: 27px; font-size: 12.5px; } .bgc-old span:nth-child(n+7) { display: none; }
-  .bg-rank { top: 62px; right: 10px; width: min(150px, 40%); max-height: 46px; padding: 4px 8px; overflow: hidden; }
-  .bg-rank h4 { font-size: 12.5px; margin: 0; } .bg-rank ol, .bg-rank p { display: none; }
-  .bg-rank.open { max-height: 50vh; overflow: auto; } .bg-rank.open ol, .bg-rank.open p { display: grid; }
+  .bg-rank { top: 62px; right: 10px; width: min(170px, 44%); max-height: none; padding: 4px 8px; overflow: visible; }
+  .bg-rank h4 { font-size: 12.5px; margin: 0 0 4px; } .bg-rank ol { gap: 3px; }
+  .bg-rank:not(.open) li.x { display: none; } .bg-rank:not(.open) li.gap { display: block; }
+  .bg-rank.open { max-height: 55vh; overflow: auto; }
+  .bg-rank .bgr-more { display: block; width: 100%; margin-top: 4px; padding: 3px 0; border: 0; border-radius: 7px; background: rgba(255,255,255,.14); color: #fff; font: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer; } .bg-rank .bgr-more .c, .bg-rank.open .bgr-more .o { display: none; } .bg-rank.open .bgr-more .c { display: inline; }
+  .jp-rank { top: 108px; right: 30px; }
   .bg-rank li { font-size: 12px; grid-template-columns: 28px 1fr auto; }
   .bg-me { bottom: calc(var(--padb, 108px) + 6px); left: 8px; right: 8px; transform: none; flex-direction: column; padding: 8px; gap: 8px; }
   .bg-board { grid-template-columns: repeat(5, 1fr); gap: 4px; }
@@ -2586,7 +2594,7 @@ function hairTint(id, col) {
 const ACC_G = { g1: [31, .34], g2: [31, .43], g3: [31, .344], g4: [31, .355], g5: [32, .348], g6: [31, .242], g7: [31, .398] };   // [너비, 세로/가로]
 // [너비, 세로/가로, 위 끝 = hy + 이 값]. 2026-11-26 사용자: 수염이 눈까지 올라왔음 → 그림마다 입 구멍(또는 수염 가운데 윗줄)을 재서 입 자리에 맞춤
 // 얼굴 = hy ~ hy + 26, 눈 hy + 16, 입 hy + 22.5 · 콧수염 윗줄 hy + 20 → 구레나룻은 눈 옆 아래에서 시작, 수염 덩어리는 턱 밑으로 내려옴
-const ACC_B = { b1: [31.5, 0.579, 17.0], b2: [30.75, 0.683, 17.5], b3: [33.25, 0.474, 16.75], b4: [29.25, 0.675, 17.0], b5: [26.5, 0.698, 20.25], b6: [22.0, 0.659, 20.25], b7: [20.5, 0.341, 19.25] };   /* b7 말린 콧수염 (틀 hy+18.75 + 다른 수염처럼 2 내림) */   // 2026-11-26 사용자가 틀에 직접 그린 최종 수염 (beard-tpl.py build) · 그 뒤 '다 내려' → 모두 2 내림
+const ACC_B = { b1: [31.5, 0.579, 17.0], b2: [30.75, 0.683, 17.5], b3: [33.25, 0.474, 16.75], b4: [29.25, 0.675, 17.0], b5: [26.5, 0.698, 20.25], b6: [22.0, 0.659, 20.25], b7: [17.0, 0.341, 19.85] };   /* b7 말린 콧수염 (틀 hy+18.75 + 다른 수염처럼 2 내림) */   // 2026-11-26 사용자가 틀에 직접 그린 최종 수염 (beard-tpl.py build) · 그 뒤 '다 내려' → 모두 2 내림
 const ACC_TINT = new Map();
 function accTint(id, col) {
   const k = id + col; if (ART['ac|' + k]) return 'ac|' + k; const im = ART['ac-' + id]; if (!im) return null;
@@ -3453,7 +3461,7 @@ async function cafeBoardSheet(b, keep) {
   const L = CAFEB.items.slice(0, 12);
   openModal(bsWrap({ id: 'cafeboard', icon: '📋', name: '네이버 팬카페 게시판' }, {
     tag: `김치복 팬카페 최신 글 · ▶를 누르면 새 탭으로 열려요<button type="button" class="cfb-re" data-x="re">🔄 갱신${CAFEB.reAt && Date.now() - CAFEB.reAt < 60e3 ? ` (${Math.ceil((60e3 - (Date.now() - CAFEB.reAt)) / 1000)}초)` : ''}</button>`,
-    body: L.length ? `<ul class="cfb-list">${L.map((x, i) => `<li><div><b>${cafeNew(x) ? '<i class="cfb-new">NEW</i>' : ''}${esc(x.title)}</b><small>${esc(x.board || '')} · ${esc(x.author || '')} · ${cafeAgo(x.time)}</small></div><button type="button" class="btn cfb-go" data-x="go:${i}" aria-label="새 탭으로 열기">▶ 바로가기</button></li>`).join('')}</ul>` : '<p class="muted">글을 불러오지 못했어요.</p>',
+    body: L.length ? `<ul class="cfb-list">${L.map((x, i) => `<li>${x.thumb ? `<img class="cfb-th" src="${esc(x.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<div><b>${cafeNew(x) ? '<i class="cfb-new">NEW</i>' : ''}${esc(x.title)}</b><small>${esc(x.board || '')} · ${esc(x.author || '')} · ${cafeAgo(x.time)}</small></div><button type="button" class="btn cfb-go" data-x="go:${i}" aria-label="새 탭으로 열기">▶ 바로가기</button></li>`).join('')}</ul>` : '<p class="muted">글을 불러오지 못했어요.</p>',
     foot: bbtn('cafe', '☕ 팬카페 가기', '', { wide: true, main: true }),
   }), el => wire(el, async x => { if (x === 're') { const left = 60e3 - (Date.now() - (CAFEB.reAt || 0)); if (left > 0) return toast(`🔄 ${Math.ceil(left / 1000)}초 뒤에 다시 갱신할 수 있어요`); CAFEB.reAt = Date.now(); await cafeLoad(true, true); toast('🔄 팬카페 새 글을 불러왔어요'); return cafeBoardSheet(b, true); }   // 2026-11-26 갱신 버튼 (1분에 한 번)
     if (x === 'cafe') return void open(CAFEB.url, '_blank', 'noopener'); if (x.startsWith('go:')) { const it = L[+x.slice(3)]; if (it?.url) { open(it.url, '_blank', 'noopener'); if (me.life?.cafeDay !== dayKey(Date.now())) api('/api/cafe/click', {}).then(took).catch(() => {}); } } }));   // 2026-11-27 일일 미션 '팬카페 글 보기'
@@ -3909,7 +3917,7 @@ function screenSlide(k, r, K, f, now) {
     }
     return;
   }
-  if (k === 'jp') {   // 분수 잭팟: 지금 받을 수 있는 금액(모인 돈 × 3) + 지난 당첨자 → 분수에 소원 빌기 독려
+  if (k === 'jp') {   // 분수 잭팟: 지금 받을 수 있는 금액(모인 돈 × WISH.jpMul) + 지난 당첨자 → 분수에 소원 빌기 독려
     const v = FT.v, w = v.wins?.[0], cx = r.x + r.w / 2, pul = .5 + .5 * Math.sin(now / 260);
     const glow = ctx.createRadialGradient(cx, r.y + r.h * .48, 0, cx, r.y + r.h * .48, r.w * .45);
     glow.addColorStop(0, `rgba(255,200,60,${.22 + .12 * pul})`); glow.addColorStop(1, 'rgba(255,200,60,0)'); ctx.fillStyle = glow; ctx.fillRect(r.x, r.y, r.w, r.h);
@@ -5303,6 +5311,14 @@ const BGW = () => BINGO.W * T, BGH = () => BINGO.H * T;
 const BG_TTL = '🎱 빙고 레이스 모집! · ';
 const bgMine = () => { try { return +localStorage.getItem('cbt-bingo') || 0; } catch { return 0; } };
 const bgRankTxt = r => (r === 1 ? '🥇' : r === 2 ? '🥈' : r === 3 ? '🥉' : `${r}위`);
+// 2026-11-27 사용자: 순위판 (빙고 · 점프맵 같이). PC = 모두 (스크롤), 휴대폰 = 1~3위 + 내 순위, '전체 보기'로 모두
+// rows = [{ id, n 이름, r 순위, s 오른쪽 작은 글 }] (순위 순서)
+function rankHtml(title, sub, rows, empty) {
+  if (!rows.length) return `<h4>${title} <small>${sub}</small></h4><p>${empty}</p>`;
+  const mi = rows.findIndex(w => w.id === me.uid);
+  const li = rows.map((w, i) => (i === mi && mi > 3 ? '<li class="gap">⋯</li>' : '') + `<li class="${i === mi ? 'me' : ''}${i >= 3 && i !== mi ? ' x' : ''}"><b>${bgRankTxt(w.r)}</b><span>${esc(w.n || '')}</span><small>${w.s || ''}</small></li>`).join('');
+  return `<h4>${title} <small>${sub}</small></h4><ol>${li}</ol>${rows.length > 3 ? `<button type="button" class="bgr-more"><span class="o">▼ 전체 ${rows.length}명 보기</span><span class="c">▲ 접기</span></button>` : ''}`;
+}
 async function bgCheck() {
   if (RD || !token || $('#app').hidden) return;
   let j; try { j = await api('/api/bingo'); } catch { return; }
@@ -5478,7 +5494,7 @@ function bgBuild(force) {
       <button type="button" class="bg-go" id="bgGo">${BGN()}!</button></div>`;
   box.querySelector('#bgBoard').addEventListener('pointerdown', e => { const c = e.target.closest('[data-i]'); if (c) { e.preventDefault(); bgMark(+c.dataset.i); } });
   box.querySelector('#bgGo').addEventListener('pointerdown', e => { e.preventDefault(); bgPress(); });
-  box.querySelector('#bgRank').addEventListener('click', e => e.currentTarget.classList.toggle('open'));   // 휴대폰: 순위를 누르면 펼침
+  box.querySelector('#bgRank').addEventListener('click', e => { if (e.target.closest('.bgr-more')) e.currentTarget.classList.toggle('open'); });   // 휴대폰: '전체 보기'를 누르면 펼침
   box.dataset.sig = '';
 }
 function bgHud() {
@@ -5497,9 +5513,7 @@ function bgHud() {
   const cEl = $('#bgCalls'); if (cEl.dataset.h !== callsH) { cEl.dataset.h = callsH; cEl.innerHTML = callsH; }
   // 순위
   const W = RD.wins.slice().sort((a, b) => a.r - b.r), mine = W.find(w => w.id === me.uid);
-  const show = PHONE ? W.slice(0, 3) : W.slice(0, 12);
-  if (mine && !show.includes(mine)) show.push(mine);
-  const rankH = `<h4>🏆 순위 <small>${W.length}명 ${BGN()}</small></h4>${W.length ? `<ol>${show.map(w => `<li class="${w.id === me.uid ? 'me' : ''}"><b>${bgRankTxt(w.r)}</b><span>${esc(w.n)}</span><small>${(w.at / 1000).toFixed(1)}초</small></li>`).join('')}</ol>` : '<p>아직 아무도 없어요</p>'}`;
+  const rankH = rankHtml('🏆 순위', `${W.length}명 ${BGN()}`, W.map(w => ({ id: w.id, n: w.n, r: w.r, s: `${(w.at / 1000).toFixed(1)}초` })), '아직 아무도 없어요');   /* 2026-11-27 예전엔 PC 12명까지만 + 나를 맨 끝에 붙여서 내 뒤 순위가 안 보였음 */
   const rEl = $('#bgRank'); if (rEl.dataset.h !== rankH) { rEl.dataset.h = rankH; rEl.innerHTML = rankH; }
   // 내 판
   const pen = RD.pen > t, sig = `${RD.board.join()}|${RD.m}|${ci}|${RD.rank}|${pen}|${lines}`;
@@ -5738,6 +5752,18 @@ function jpHud() {
   $('#raidHpT').textContent = t < RD.start ? `${Math.ceil((RD.start - t) / 1000)}초 뒤 시작` : RD.rank ? '👑 도착!' : `👑 꼭대기까지 ${jpLeftM()}m · 최고 ${Math.round(RD.top * 100)}%`;
   $('#raidN').textContent = `${RD.ps.size + 1}명`;
   $('#raidMsg').textContent = RD.rank ? `완주! ${bgRankTxt(RD.rank)} · 다른 사람을 기다려요` : `👑 맨 위 왕관까지!${RD.wins.length ? ` · 완주 ${RD.wins.length}명` : ''}`;
+  jpRankBox();
+}
+// 2026-11-27 사용자: 점프맵 순위판 (빙고와 같은 모양) — 도착한 사람(도착 순) 다음 아직 오르는 사람(지금 높은 순)
+function jpRankBox() {
+  let el = document.getElementById('jpRank');
+  if (!el) { el = document.createElement('aside'); el.id = 'jpRank'; el.className = 'bg-rank jp-rank'; el.addEventListener('click', e => { if (e.target.closest('.bgr-more')) el.classList.toggle('open'); }); document.body.append(el); }
+  const W = RD.wins.slice().sort((a, b) => a.r - b.r), done = new Set(W.map(w => w.id));
+  const rest = [...[...RD.ps.values()].map(o => ({ id: o.id, n: o.name, y: o.ty ?? o.y })), { id: me.uid, n: me.name, y: me.y }].filter(o => !done.has(o.id)).sort((a, b) => a.y - b.y);
+  const rows = [...W.map(w => ({ id: w.id, n: w.n, r: w.r, s: `👑 ${(w.at / 1000).toFixed(1)}초` })), ...rest.map((o, i) => ({ id: o.id, n: o.n, r: W.length + i + 1, s: `${jpLeftM(o.y)}m` }))];
+  const h = rankHtml('🏆 순위', `완주 ${W.length} / ${rows.length}명`, rows, '');
+  if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; }
+  el.hidden = false;
 }
 function jpUpdate(dt) {
   const M = JUMPMAP;
@@ -6022,7 +6048,7 @@ async function jpLeave() {
   if (!(await ask('지금 나가면 이번 점프 레이스 기록은 남지 않아요.', { title: '🚪 점프 레이스에서 나갈까요?', ok: '나가기', danger: true }))) return;
   exitJump(); jpSetMine(0); toast('🚪 점프 레이스에서 나왔어요');
 }
-function exitJump() { document.body.classList.remove('jumping'); $('#raidSk').hidden = false; exitRaid(); }
+function exitJump() { document.getElementById('jpRank')?.remove(); document.body.classList.remove('jumping'); $('#raidSk').hidden = false; exitRaid(); }
 // ───── 💰 분수 도둑 사건 (2026-11-26, 사용자 지시서) ─────
 // 서버 heist.js가 사건을 맡고, 화면은 마을 알림({t:'heist'})과 /api/heist로만 갱신 (반복 요청 없음). 시간은 서버 시각으로 카운트다운
 // 당첨자 고르기 창(heistChoose) → 목격 팝업(#hsBox) → 체포 연출 → 감옥 맵(RD.jl: 자동 채석 · 매수 · 공범 지목 · 목격자 관람)
@@ -6073,14 +6099,14 @@ function hsBox() {
   const s = hsLeft(r.end), joined = HSQ.joined === r.id, tip = itip(`목격자가 ${r.need}명 이상 모이면 범인이 감옥에 가요.\n그러면 범인이 목격자를 매수해 돈을 나눠 줄 수도 있지만,\n목격자 한 명을 공범으로 지목해 함께 감옥(${HEIST.jail / 60}분)에 보낼 수도 있어요.\n목격해도 지금 하던 사냥·생활은 그대로예요.`);
   HSQ.box.innerHTML = `<div class="hs-bh">🚨 <b>${r.adm ? `${esc(r.nick || '')}님을 감옥에 보내려 해요!` : '누군가 분수의 돈을 훔쳤습니다!'}</b> ${r.adm ? '' : tip}</div>
     <div class="hs-bn"><span>👀 목격자 <b>${r.n}</b> / ${r.need}명</span><span>⏱ ${s}초</span></div>
-    ${mine ? (r.adm ? '<p class="hs-bm">😱 나를 감옥에 보내려 해요… 목격자가 적게 모이길!</p>' : '<p class="hs-bm">🦹 내가 훔친 돈이에요… 목격자가 적게 모이길!</p>') : jailed ? '<p class="hs-bm">⛓️ 감옥에 있어서 목격할 수 없어요</p>' : joined ? '<p class="hs-bm">✅ 목격 중 · 체포되면 감옥 관람 구역으로 가요</p>'
+    ${mine ? (r.adm ? '<p class="hs-bm">😱 나를 감옥에 보내려 해요… 목격자가 적게 모이길!</p>' : '<p class="hs-bm">🦹 내가 훔친 돈이에요… 목격자가 적게 모이길!</p>') : jailed ? '<p class="hs-bm">🚨 감옥에 있어서 목격할 수 없어요</p>' : joined ? '<p class="hs-bm">✅ 목격 중 · 체포되면 감옥 관람 구역으로 가요</p>'
       : `<div class="hs-bb"><button type="button" class="btn danger-main" data-w="go">👀 목격하기</button><button type="button" class="btn" data-w="no">모른 척하기</button></div>`}
     <button type="button" class="hs-open" data-w="open">🚨 도둑 사건 · ${r.n}/${r.need} · ${s}초</button>`;
 }
 // 2026-11-26 사용자: 관리자 감옥 보내기 (보상 없음) — 대상을 누르면 확인 → 목격자 모집
 async function admJailPick(p) {
-  if (!(await ask(`${p.name}님을 감옥에 보낼까요?\n\n마을 모두에게 목격자 모집(${HEIST.recruit}초)이 떠요.\n목격자 ${HEIST.need}명 이상이면 ${HEIST.jail / 60}분 동안 감옥에 가요. (보상 없음)`, { title: '⛓️ 감옥 보내기', ok: '보내기', danger: true }))) return;
-  const j = await hact('/api/heist/admjail', { target: p.id }); if (j?.ok) toast(`⛓️ ${p.name}님 감옥 보내기 · 목격자 모집 시작`);
+  if (!(await ask(`${p.name}님을 감옥에 보낼까요?\n\n마을 모두에게 목격자 모집(${HEIST.recruit}초)이 떠요.\n목격자 ${HEIST.need}명 이상이면 ${HEIST.jail / 60}분 동안 감옥에 가요. (보상 없음)`, { title: '🚨 감옥 보내기', ok: '보내기', danger: true }))) return;
+  const j = await hact('/api/heist/admjail', { target: p.id }); if (j?.ok) toast(`🚨 ${p.name}님 감옥 보내기 · 목격자 모집 시작`);
 }
 // 마을 알림 받기
 function heistMsg(h) {
@@ -6094,7 +6120,7 @@ function heistMsg(h) {
   if (h.escape && h.adm) { if (mine) toast('🍃 목격자가 모이지 않아 감옥에 가지 않았어요'); return; }
   if (h.escape) { if (mine) { sfx('levelup'); emote(me, '🎉'); toast(`🏃 도주 성공! 🪙 +${fmtN(h.amount)}`); api('/api/me').then(took).catch(() => {}); } return; }
   if (h.arrest) { if (mine || wit) arrestFx(h, mine); if (wit) hsVisitChip(h); return; }
-  if (h.accNew) { if (h.accNew === meId) { toast('⛓️ 공범으로 지목되어 감옥에 끌려가요!'); arrestFx(h, false, true); } return; }
+  if (h.accNew) { if (h.accNew === meId) { toast('🚨 공범으로 지목되어 감옥에 끌려가요!'); arrestFx(h, false, true); } return; }
   if ((h.out || h.bribe || h.accOut) && HSQ.visit?.id === h.id && !(h.acc && h.acc.until > srvNow() && !h.accOut)) hsVisitChip(null);
   if (h.out || h.bribe) {
     if (mine) { jailOut(h.got ?? h.amount, h.bribe ? '목격자를 매수하고 풀려났어요' : '형기를 마치고 출소했어요'); return; }
@@ -6117,12 +6143,12 @@ function hsVisitChip(c) {
   HSQ.visit = c; let el = document.getElementById('hsVisit');
   if (!c) { el?.remove(); return; }
   if (!el) { el = document.createElement('button'); el.type = 'button'; el.id = 'hsVisit'; el.className = 'chip hs-chip'; el.onclick = () => { if (RD) return toast('지금은 갈 수 없어요'); enterJail(HSQ.visit, 'wit'); }; document.querySelector('.hud')?.append(el); }
-  el.textContent = '⛓️ 감옥 구경 가기';
+  el.textContent = '🚨 감옥 구경 가기';
 }
-// ───── ⛓️ 감옥 맵 (RD.jl) ─────
+// ───── 🚨 감옥 맵 (RD.jl) ─────
 const JAIL = { W: 20, H: 13, bars: 7.2 };   // 칸. 위쪽(0 ~ bars) = 노동 구역 · 아래 = 목격자 관람 구역
 async function enterJail(h, role) {
-  if (RD && !RD.jl) { if (role === 'wit') return toast('⛓️ 범인이 체포됐어요! 끝나면 사건 칩에서 감옥에 가 볼 수 있어요'); exitRaid(); }
+  if (RD && !RD.jl) { if (role === 'wit') return toast('🚨 범인이 체포됐어요! 끝나면 사건 칩에서 감옥에 가 볼 수 있어요'); exitRaid(); }
   if (RD?.jl) { RD.c = { ...RD.c, ...h }; if (role !== 'wit') RD.role = role; jlPanel(true); return; }
   if (HT) { api('/api/hunt/leave', { pu: puTake() }).then(took).catch(() => {}); exitHuntView(); }
   if (me.room) toTown();
@@ -6132,17 +6158,17 @@ async function enterJail(h, role) {
   RD = { jl: true, id: h.id, c: h, role, start: 0, back: { x: me.x, y: me.y }, ps: new Map(), floats: [], parts: [], fx: [], shake: 0, ended: false };
   const p = jlSpot(role, 0); me.x = p.x; me.y = p.y; me.path = []; me.moving = false; me.sit = -1; me.jz = 0; cam = { x: JAIL.W * T / 2, y: JAIL.H * T / 2 };
   S.zoom = Math.min(PHONE ? 1.2 : 1.6, Math.max(.5, Math.min(W / (JAIL.W * T + 30), H / (JAIL.H * T + 60))));
-  document.body.classList.add('hunting', 'raiding', 'jailing'); $('#raidBox').hidden = false; setPlace('감옥'); $('#raidTitle').textContent = '⛓️ 감옥'; $('#raidSk').hidden = true;
+  document.body.classList.add('hunting', 'raiding', 'jailing'); $('#raidBox').hidden = false; setPlace('감옥'); $('#raidTitle').textContent = '🚨 감옥'; $('#raidSk').hidden = true;
   me.room = JAILR; netSend({ t: 'room', r: JAILR, x: Math.round(me.x), y: Math.round(me.y) }); TRK.last = null; TRK.buf = []; bgm('raid');   /* 2026-11-26 사용자: 다른 사람 움직임이 안 보였음 → 감옥 방에서 마을처럼 주고받음 */
   if (role === 'wit') api('/api/heist/visit', { id: h.id, on: 1 }).catch(() => {});
-  else toast(role === 'thief' ? '⛓️ 감옥에 들어왔어요. 돌을 캐며 형기를 채워요 (매수 · 공범 지목은 아래 버튼)' : '⛓️ 공범으로 끌려왔어요. 형기가 끝날 때까지 나갈 수 없어요');
+  else toast(role === 'thief' ? '🚨 감옥에 들어왔어요. 돌을 캐며 형기를 채워요 (매수 · 공범 지목은 아래 버튼)' : '🚨 공범으로 끌려왔어요. 형기가 끝날 때까지 나갈 수 없어요');
   jlPanel(true);
 }
 function jlSpot(role, i) { return role === 'wit' ? { x: (3 + (i * 2.3) % 14) * T, y: (JAIL.bars + 2.6 + Math.floor(i / 7) * 1.4) * T } : { x: (role === 'acc' ? 13 : 7) * T, y: 4.6 * T }; }
 function jlUntil(c, role) { return role === 'acc' ? c.acc?.until || 0 : c.until || 0; }
 function jlLeave() {
   if (!RD?.jl) return;
-  if (RD.role !== 'wit' && jlUntil(RD.c, RD.role) > srvNow()) return toast(`⛓️ 형기가 끝나야 나갈 수 있어요 (남은 ${hsMS(hsLeft(jlUntil(RD.c, RD.role)))})`);
+  if (RD.role !== 'wit' && jlUntil(RD.c, RD.role) > srvNow()) return toast(`🚨 형기가 끝나야 나갈 수 있어요 (남은 ${hsMS(hsLeft(jlUntil(RD.c, RD.role)))})`);
   jlExit();
 }
 function jlExit() {
@@ -6170,29 +6196,29 @@ function jlPanel(force) {
   }
   const sig = [c.id, c.ph, role, !!c.acc, !!c.bribed, (c.visit || []).length].join(); if (!force && el.dataset.sig === sig) return; el.dataset.sig = sig;
   const can = role === 'thief' && c.ph === 'jail' && !c.acc && !c.bribed && !c.adm;   /* adm(관리자 감옥 보내기)은 매수 · 공범 없음 */
-  el.innerHTML = role === 'thief' ? (can ? `<button type="button" class="btn" data-j="bribe">🤫 목격자 매수<small>${Math.round(HEIST.bribe * 100)}% 나누고 바로 출소</small></button><button type="button" class="btn danger-main" data-j="acc">⛓️ 공범 지목<small>1명에게 절반 · 함께 감옥</small></button>`
-      : `<p>${c.acc ? `⛓️ 공범 ${esc(c.acc.nick)}님과 반씩 나눠요` : '형기가 끝나면 출소해요'}</p>`)
-    : role === 'acc' ? '<p>⛓️ 공범으로 지목됐어요. 형기가 끝나면 출소해요</p>' : '<button type="button" class="btn" data-j="leave">🚪 감옥에서 나가기</button>';
+  el.innerHTML = role === 'thief' ? (can ? `<button type="button" class="btn" data-j="bribe">🤫 목격자 매수<small>${Math.round(HEIST.bribe * 100)}% 나누고 바로 출소</small></button><button type="button" class="btn danger-main" data-j="acc">🚨 공범 지목<small>1명에게 절반 · 함께 감옥</small></button>`
+      : `<p>${c.acc ? `🚨 공범 ${esc(c.acc.nick)}님과 반씩 나눠요` : '형기가 끝나면 출소해요'}</p>`)
+    : role === 'acc' ? '<p>🚨 공범으로 지목됐어요. 형기가 끝나면 출소해요</p>' : '<button type="button" class="btn" data-j="leave">🚪 감옥에서 나가기</button>';
 }
 async function jlAccSheet() {
   const C = RD?.c; if (!C) return; reopen = null;
   const half = Math.floor(C.amount * HEIST.acc), mineG = C.amount - half, vis = new Set(C.visit || []), on = id => !!personOf(id);
-  openModal(bsWrap({ id: 'jail', icon: '⛓️', name: '공범 지목' }, {
+  openModal(bsWrap({ id: 'jail', icon: '🚨', name: '공범 지목' }, {
     tag: `목격자 중 1명 · 그 사람이 🪙 ${fmtN(half)} · 나는 🪙 ${fmtN(mineG)} · 지목하면 바꿀 수 없어요`,
     body: `<div class="hs-wl">${C.wit.map(w => `<button type="button" class="hs-w" data-x="w:${w.id}"><canvas class="hs-wp" data-wid="${w.id}"></canvas><b>${esc(w.nick)}</b><small>${vis.has(w.id) ? '👀 관람 중' : on(w.id) ? '🟢 접속 중' : '⚪ 감옥 밖'}</small></button>`).join('')}</div>` }),
   el => {
     for (const cv of el.querySelectorAll('.hs-wp')) { const w = C.wit.find(x => x.id === +cv.dataset.wid); if (!w) continue; const d = Math.min(devicePixelRatio || 1, 2); cv.width = 64 * d; cv.height = 76 * d; const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); drawChar(g, 32, 68, { ...w.look, dir: 1, moving: false, still: true, bubble: null }, performance.now() / 1000, 64 / 42); }
     wire(el, async x => { if (!x.startsWith('w:')) return; const w = C.wit.find(q => q.id === +x.slice(2)); if (!w) return;
-      if (!(await ask(`${w.nick}님을 공범으로 지목할까요?\n\n나: 🪙 ${fmtN(mineG)}\n${w.nick}님: 🪙 ${fmtN(half)}\n${w.nick}님은 지금부터 ${HEIST.jail / 60}분 동안 감옥에 갇혀요.\n지목은 취소할 수 없어요.`, { title: '⛓️ 공범 지목', ok: '지목하기', danger: true }))) return;
-      const j = await hact('/api/heist/acc', { id: C.id, target: w.id }); if (!j) return; RD.c.acc = j.acc; closeModal(); jlPanel(true); toast(`⛓️ ${w.nick}님을 공범으로 지목했어요!`); });
+      if (!(await ask(`${w.nick}님을 공범으로 지목할까요?\n\n나: 🪙 ${fmtN(mineG)}\n${w.nick}님: 🪙 ${fmtN(half)}\n${w.nick}님은 지금부터 ${HEIST.jail / 60}분 동안 감옥에 갇혀요.\n지목은 취소할 수 없어요.`, { title: '🚨 공범 지목', ok: '지목하기', danger: true }))) return;
+      const j = await hact('/api/heist/acc', { id: C.id, target: w.id }); if (!j) return; RD.c.acc = j.acc; closeModal(); jlPanel(true); toast(`🚨 ${w.nick}님을 공범으로 지목했어요!`); });
   });
 }
 function jlHud() {
   const c = RD.c, t = srvNow(), my = RD.role === 'wit' ? 0 : jlUntil(c, RD.role), s = hsLeft(my || c.until || t);
-  $('#raidN').textContent = RD.role === 'wit' ? `👀 관람 중 · 목격자 ${c.wit?.length || 0}명` : RD.role === 'acc' ? '⛓️ 공범' : '🦹 범인';
+  $('#raidN').textContent = RD.role === 'wit' ? `👀 관람 중 · 목격자 ${c.wit?.length || 0}명` : RD.role === 'acc' ? '🚨 공범' : '🦹 범인';
   const tot = HEIST.jail; $('#raidHp').style.width = `${Math.min(100, (my ? s : hsLeft(c.until || t)) / tot * 100).toFixed(1)}%`;
   $('#raidHpT').textContent = `남은 형량 ${hsMS(my ? s : hsLeft(c.until || t))}`;
-  $('#raidMsg').textContent = c.adm ? '⛓️ 관리자가 보낸 감옥이에요 (보상 없음)' : `💰 걸린 돈 🪙 ${fmtN(c.amount)}${c.acc ? ` · 공범 ${c.acc.nick}` : ''}`;
+  $('#raidMsg').textContent = c.adm ? '🚨 관리자가 보낸 감옥이에요 (보상 없음)' : `💰 걸린 돈 🪙 ${fmtN(c.amount)}${c.acc ? ` · 공범 ${c.acc.nick}` : ''}`;
 }
 function jlUpdate(dt) {
   townAtkTick(dt); me.swing = Math.max(0, (me.swing || 0) - dt);
@@ -6230,7 +6256,7 @@ function jlRender(now) {
   for (let i = 0; i < 60; i++) { ctx.fillStyle = i % 2 ? 'rgba(0,0,0,.08)' : 'rgba(255,255,255,.05)'; ctx.beginPath(); ctx.arc((i * 97) % JW, 1.8 * T + (i * 53) % (by - 2 * T), 3 + i % 4, 0, 7); ctx.fill(); }
   ctx.fillStyle = '#8a8478'; ctx.fillRect(0, by, JW, JH - by);
   for (let x = 0; x < JW; x += 32) for (let y = by; y < JH; y += 32) { ctx.strokeStyle = 'rgba(0,0,0,.12)'; ctx.strokeRect(x, y, 32, 32); }
-  ctx.fillStyle = '#2d2a30'; ctx.font = '800 15px "IBM Plex Sans KR", sans-serif'; ctx.textAlign = 'center'; ctx.fillText('⛓️ 치복 온라인 감옥 · 노동 구역', JW / 2, .9 * T);
+  ctx.fillStyle = '#2d2a30'; ctx.font = '800 15px "IBM Plex Sans KR", sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🚨 치복 온라인 감옥 · 노동 구역', JW / 2, .9 * T);
   // 바위 (수감자 자리 앞)
   const rocks = [[7.9, 4.3], [13.9, 4.3], [3.2, 3.2], [17, 3.4], [10.5, 2.7]];
   for (const [rx, ry] of rocks) { const x = rx * T, y = ry * T; ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(x, y + 14, 26, 8, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#7d7a80'; ctx.beginPath(); ctx.moveTo(x - 26, y + 12); ctx.lineTo(x - 18, y - 14); ctx.lineTo(x + 4, y - 22); ctx.lineTo(x + 24, y - 6); ctx.lineTo(x + 26, y + 12); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#9a979c'; ctx.beginPath(); ctx.moveTo(x - 18, y - 14); ctx.lineTo(x + 4, y - 22); ctx.lineTo(x + 8, y - 6); ctx.lineTo(x - 10, y - 2); ctx.closePath(); ctx.fill(); }
@@ -6239,7 +6265,7 @@ function jlRender(now) {
   const chars = [];
   for (const p of pris) { const sp = jlSpot(p.role), isMe = p.id === me.uid; if (isMe) { me.x = sp.x; me.y = sp.y; }   /* 2026-11-26 관람하다 공범이 되면 내 자리도 노동 구역으로 */
     const base = isMe ? me : (p.look || {}), ph = ((now / 1000) * .9 + (p.role === 'acc' ? .45 : 0)) % 1;
-    const o = { ...base, x: sp.x, y: sp.y, dir: 1, moving: false, sit: -1, jz: 0, tool: 'pick', toolW: chopPose(ph), toolBusy: false, bubble: isMe ? me.bubble : jlBub(p.id, 0), name: `${p.role === 'acc' ? '⛓️ 공범' : '🦹 범인'} ${p.nick} · ${hsMS(hsLeft(p.until))}` };
+    const o = { ...base, x: sp.x, y: sp.y, dir: 1, moving: false, sit: -1, jz: 0, tool: 'pick', toolW: chopPose(ph), toolBusy: false, bubble: isMe ? me.bubble : jlBub(p.id, 0), name: `${p.role === 'acc' ? '🚨 공범' : '🦹 범인'} ${p.nick} · ${hsMS(hsLeft(p.until))}` };
     if (ph > .97 && !(RD['hit' + p.role] > now - 400)) { RD['hit' + p.role] = now; for (let i = 0; i < 7; i++) RD.parts.push({ x: sp.x + 22, y: sp.y - 4, vx: (Math.random() - .3) * 160, vy: -80 - Math.random() * 140, t: 0, life: .7, c: i % 2 ? '#a8a39c' : '#d9d2c4', r: 2 + Math.random() * 2.5 }); if (isMe || RD.role === 'wit') sfx('mine'); }
     chars.push(o); }
   // 철창 (가로 기둥 + 세로 쇠창살)
@@ -10324,7 +10350,7 @@ function tap(sx, sy, wIn) {
   }
   if (me.roof && !wIn) { const r = me.roof, fy = w.y + r.h; if (inRoof(r, w.x, fy)) { me.path = [{ x: w.x, y: fy }]; me.then = null; return; } }   // 지붕 위를 걷기
   const hitP = !wIn && people.filter(shown).find(p => Math.abs(w.x - p.x) < 16 && w.y > p.y - 66 && w.y < p.y + 10), onMe = !wIn && !PHONE && Math.abs(w.x - me.x) < 14 && w.y > me.y - 56 && w.y < me.y + 8;
-  if (S.jailPick) { S.jailPick = 0; if (!hitP) return toast('⛓️ 감옥 보내기를 취소했어요'); return admJailPick(hitP); }   // 2026-11-26 관리자 감옥 보내기: 대상 고르기
+  if (S.jailPick) { S.jailPick = 0; if (!hitP) return toast('🚨 감옥 보내기를 취소했어요'); return admJailPick(hitP); }   // 2026-11-26 관리자 감옥 보내기: 대상 고르기
   if (me.room === DONG) {   // 치복동
     if (S.place) return setPlaceAt(w.x, w.y);   // 집 자리 고르는 중
     if (hitP) return openProfile(hitP);
@@ -10899,7 +10925,7 @@ function openBuilding(b, keep) {
   if (id === 'dex') return dexSheet(b, keep);
   if (id === 'suggest') return suggestSheet(b, keep);
   if (id === 'tips') return tipsSheet(b, keep);   // 2026-11-22 공략 게시판
-  if (id === 'beginner') return beginnerSheet(b, keep);
+  if (id === 'beginner') return openGuideBook();   // 2026-11-27 사용자: 광장 초보자 가이드 게시판 → 새로 정리한 가이드 (예전 beginnerSheet는 안 씀)
   if (id === 'lumber' || id === 'quarry') return workSheet(b, keep);
   if (id === 'farmshed') return openFarm(keep);
   if (id === 'dungeon') return dgSelect(b, keep);   // 2026-11-22 던전 고르기 → 안내 · 입장   // 2026-11-22 황금 던전
@@ -11311,10 +11337,10 @@ function rrSheet(keep) {
   openModal(bsWrap({ id: 'smith', icon: '🔄', name: `${SLOTS[slot].n} 옵션 변경` }, {
     tag: '<button class="dg-back" data-x="back">← 뒤로</button>',
     body: `<div class="rr-card" style="--gc:${GRADES[it.g].c}">${gIcon(it)}<div><b style="color:${GRADES[it.g].c}">${it.st}단계 ${GRADES[it.g].n}</b><span>${itemName(it)}</span></div></div>
-      <div class="bs-sec">현재 옵션${pick ? ' <small class="muted">· 바꿀 옵션 1개를 눌러 고르기</small>' : ''}</div>
-      <div class="rr-opts${pick ? ' pick' : ''}">${it.o.map((o, i) => { const on = k === 1 || (pick && L.includes(i)); return `<button type="button" class="rr-opt${on ? ' on' : ''}" data-x="ln:${i}"${pick ? '' : ' tabindex="-1"'}><span class="ck">${k === 1 ? (on ? '☑' : '☐') : on ? '◉' : '○'}</span>${optText(o)}</button>`; }).join('')}</div>
       <div class="bs-sec">변경권 고르기 <button type="button" class="oddt" data-x="info">확률 보기</button></div>
       <div class="rs-pick">${[1, 2, 3].map(n => `<button type="button" class="rs-btn${k === n ? ' on' : ''}${rsHave(n) ? '' : ' none'}" data-x="k:${n}">${rsImg(n)}<b>${RSCROLL[n].s}</b><em class="rs-d">${RS_D[n]}</em><small>× ${rsHave(n)}</small></button>`).join('')}</div>
+      <div class="bs-sec">현재 옵션${pick ? ' <small class="muted">· 바꿀 옵션 1개를 눌러 고르기</small>' : ''}</div>
+      <div class="rr-opts${pick ? ' pick' : ''}">${it.o.map((o, i) => { const on = k === 1 || (pick && L.includes(i)); return `<button type="button" class="rr-opt${on ? ' on' : ''}" data-x="ln:${i}"${pick ? '' : ' tabindex="-1"'}><span class="ck">${k === 1 ? (on ? '☑' : '☐') : on ? '◉' : '○'}</span>${optText(o)}</button>`; }).join('')}</div>
       <p class="rr-desc${ready ? ' ok' : ''}">${desc}</p>`,
     foot: bbtn('go', '🔄 변경하기', '', { wide: true, main: ready, dis: !ready }),
   }), el => wire(el, async x => {
@@ -13097,7 +13123,7 @@ async function svWake() {
   const tix = tix0 + (j.hunt?.tix || 0);   // 2026-11-22 보호기 중 주운 황금 던전 티켓
   const rows = k === 'hunt' ? [['처치', `${n(g.kills)}마리`], ['경험치', `+${n(g.exp)}`], ['골드', `+${n(g.gold)}`], ...(tix ? [['🎫 황금 던전 티켓', `+${tix}장`]] : [])]
     : g.job ? [['카페 알바', `${n(g.job)}번`], ['손님', `${n(g.guest)}명`], ['골드 (알바비 + 팁)', `+${n(g.gold)}`], ['생활 경험치', `+${n(g.exp)}`], ...(g.cafeUp ? [['알바 레벨', `Lv.${g.cafeUp}`]] : [])]   // 2026-11-22 카페 알바만 자동
-    : [['생활 경험치', `+${n(g.exp)}${g.up ? ` (레벨 +${g.up})` : ''}`], ['골드 (물고기·작물 판 값)', `+${n(g.gold)}`], ['목재 · 석재', `🪵 +${n(g.wood)} · 🪨 +${n(g.stone)}`], ['낚은 물고기 · 수확한 작물', `${n(g.fish)}마리 · ${n(g.crop)}포기`]];
+    : [['생활 경험치', `+${n(g.exp)}${g.up ? ` (레벨 +${g.up})` : ''}`], ['골드 (자동 판매한 물고기·작물 값)', `+${n(g.gold)}`], ['목재 · 석재', `🪵 +${n(g.wood)} · 🪨 +${n(g.stone)}`], ['낚은 물고기 · 수확한 작물', `${n(g.fish)}마리 · ${n(g.crop)}포기`], ...(g.fishKeep || g.cropKeep ? [['🎒 가방에 넣음 (자동 판매 안 하는 등급)', `🐟 ${n(g.fishKeep)}마리 · 🌾 ${n(g.cropKeep)}포기`]] : []), ...(g.fishFull ? [['⚠️ 물고기 가방', `꽉 차서 낚시를 멈췄어요 (${FISH_BAG}마리)`]] : []), ...(g.cropFull ? [['⚠️ 작물 가방', `꽉 차서 수확을 멈췄어요 (${FARM.bag}포기)`]] : [])];   /* 2026-11-27 자동 판매 설정대로 */
   if (!modal.hidden) return;
   openModal(`<h3>${SV_TXT[k][0]} ${SV_TXT[k][1].replace(' 중', '')} 결과</h3><p>화면 보호기 동안 (${awayHM(s.sec)}) 모은 것이에요. 효율 100%로 계산했어요.</p>
     <table class="ruletable"><tbody>${rows.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</tbody></table><button class="btn main" data-close>좋아요</button>`);
@@ -14430,12 +14456,12 @@ function kingSheet(b, keep, K, tabs, back, url, go, extra) {
 // ───────── 소원 분수 ─────────
 const buffNow = () => { const b = LIFE()?.buff; return b && b.until > Date.now() && BUFFS[b.k] ? b : null; };
 // 2026-11-18 건물 창 틀(bsOpen)로: 머리 → 지갑 → 결과 → 분수 상태(남은 시간 막대) → 잭팟 → 나올 확률 → 역대 당첨자 → 아래 고정 버튼
-// 2026-11-21 개편: 100골드 · 꽝 50%(2026-11-21 30 → 50) · 사냥 N분어치 골드·경험치 · 60분 버프 · 💰 잭팟 = 분수에 모인 돈 × 3 (서버 /api/fountain)
+// 2026-11-21 개편: 100골드 · 꽝 50%(2026-11-21 30 → 50) · 사냥 N분어치 골드·경험치 · 60분 버프 · 💰 잭팟 = 분수에 모인 돈 × 2 (서버 /api/fountain, 2026-11-27 × 3 → × 2)
 // 2026-11-23 값은 레벨 × 100 (큰 소원 × 1000, wishCost)
 // 2026-11-21 💎 큰 소원 버튼: 1000골드 · 잭팟 0.6% (꽝 −0.3%p). 쿨타임은 보통 소원과 같이
 const FT = { at: 0, v: null };
 function ftLoad(force) { if (!force && FT.v && Date.now() - FT.at < 15e3) return; FT.at = Date.now(); api('/api/fountain').then(v => { FT.v = v; if (modalHtml.includes('data-ft')) reopen?.(); }).catch(() => {}); }
-const JP_RES = { escape: '🏃 도주', solo: '⛓️ 단독 노역', acc: '🤝 공범 불기', bribe: '🤫 목격자 매수', honest: '😇 정직' };   // 2026-11-26 사용자: 역대 당첨자에 도둑 사건 결과 (결과가 나온 뒤에만 명단에 올라옴)
+const JP_RES = { escape: '🏃 도주', solo: '🚨 단독 노역', acc: '🤝 공범 불기', bribe: '🤫 목격자 매수', honest: '😇 정직' };   // 2026-11-26 사용자: 역대 당첨자에 도둑 사건 결과 (결과가 나온 뒤에만 명단에 올라옴)
 const jpWait = ms => { const m = Math.max(1, Math.round(ms / 60e3)), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60), mm = m % 60; return d ? `${d}일${h ? ` ${h}시간` : ''}` : h ? `${h}시간${mm ? ` ${mm}분` : ''}` : `${mm}분`; };   // 잭팟까지 걸린 시간
 // 2026-11-23 개편 (사용자 결정): 빌 때마다 📘 분수의 축복(경험치 +20% 3분) + 결과 하나 (꽝 없음). 확률은 레벨에 따라 (wishOdds)
 // 💎 큰 소원(값 10배): 노릴 효과를 하나 골라 그 확률 2배 (음료 확률에서 뺌). 고른 것은 이 기기에 기억 (cbt-wpick)
@@ -14465,7 +14491,7 @@ function openWish(msg, keep) {
   const n = L.cnt?.wish || 0, F0 = FT.v, jail = F0?.jail > srvNow(), wins = (F0?.wins || []).slice(0, 5);
   if (!S.jwOpen) S.jwOpen = {};
   // ① 잭팟 당첨금
-  const jp = `<div class="wf-jp">${jail ? `<div class="jp-lock">⛓️ 감옥이 진행 중이에요<b>${hsMS(hsLeft(F0.jail))}</b>동안 잭팟이 터지지 않아요<small>그동안 잭팟 확률은 🍹 음료로 바뀌어요</small></div>` : ''}
+  const jp = `<div class="wf-jp">${jail ? `<div class="jp-lock"><span>🚨 감옥이 진행 중이에요</span><b>${hsMS(hsLeft(F0.jail))}</b>동안 잭팟이 터지지 않아요<small>그동안 잭팟 확률은 🍹 음료로 바뀌어요</small></div>` : ''}
       <div class="wf-jph"><span>🏆 현재 잭팟 당첨금</span><small>적립금 × ${WISH.jpMul}</small></div>
       <div class="wf-jpv">${F0 ? wfG(F0.prize) : '…'}</div>
       <div class="wf-jps"><div><small>현재 분수 적립금</small><b>${F0 ? wfG(F0.pool) : '…'}</b></div><div><small>${wins.length ? '마지막 당첨 이후' : '적립 시작 이후'}</small><b>${F0?.since ? jpWait(Date.now() - F0.since) : '…'}</b></div></div></div>`;
@@ -14485,7 +14511,7 @@ function openWish(msg, keep) {
       <ul class="wf-ul">
         <li><b>잭팟</b>: Lv.${WISH_JP.noLv} 이하는 <b>0%</b> · Lv.${WISH_JP.noLv + 1}부터 <b>10%</b>에서 시작해 랭킹 1위 레벨에 가까울수록 줄어 <b>${WISH_JP.min}%</b>까지 (레벨에 따라 차등)${noJp ? ` · 지금 Lv.${me.lv}라 잭팟이 안 나와요` : ''}</li>
         <li>잭팟 확률이 줄어든 만큼은 🍹 <b>음료</b>로 가요. 큰 소원으로 늘어난 확률만큼은 음료에서 빠져요 (지금 음료 ${p1(od.pots)}% → 큰 소원 ${p1(odB.pots)}%)</li>
-        <li>⛓️ 감옥이 열려 있는 동안은 잭팟이 안 터지고, 그 몫은 음료로 나와요</li>
+        <li>🚨 감옥이 열려 있는 동안은 잭팟이 안 터지고, 그 몫은 음료로 나와요</li>
         <li>💰 당첨금 = 분수 적립금 × ${WISH.jpMul}. 모두가 던진 동전이 적립되고, 잭팟이 터지면 적립금은 0부터 다시 모여요</li>
         <li>버프는 ${WISH_BUFF_MIN}분 · 한 번에 하나 (다른 버프가 있으면 바꿀지 골라요). 골드 버프는 사냥 골드 · 물고기 값 · 작물 값에 붙고 황금 던전 골드에는 안 붙어요</li>
         <li>버프 외 확률은 레벨에 따라 바뀌어요 (Lv.100부터는 잭팟만 계속 바뀜). 음료는 999개, 황금 던전 티켓은 ${HUNT_TIX.max}장까지 받아요</li>
@@ -14500,7 +14526,7 @@ function openWish(msg, keep) {
       w.res === 'bribe' ? `<li><span>목격자 매수</span><b>${(d.w || []).length}명 · 1인당 ${wfG(d.p)}</b></li>${(d.w || []).length ? `<li class="names"><span>목격자</span><b>${d.w.map(esc).join(', ')}</b></li>` : ''}` : '',
       w.res === 'acc' ? `<li><span>공범</span><b>${esc(d.a || '?')}</b></li><li><span>공범 몫</span><b>${wfG(d.ag)}</b></li>` : '',
       d.g && w.res !== 'honest' ? `<li><span>당첨자 실수령</span><b>${wfG(d.g)}</b></li>` : '', w.res === 'honest' && d.d ? `<li><span>분수에 기부</span><b>${wfG(d.d)}</b></li>` : ''].join('');
-    return `<li class="wf-w${open ? ' open' : ''}"><button type="button" data-x="jw:${i}"><div class="wf-w1"><b class="wf-wn">${esc(w.nick)}</b>${r ? `<span class="wf-wr" style="color:${WF_RES_C[w.res]}">${r}</span>` : ''}</div>
+    return `<li class="wf-w${open ? ' open' : ''}"><button type="button" data-x="jw:${i}"><div class="wf-w1"><b class="wf-wn">${esc(w.nick)}</b>${r ? `<span class="wf-wr">${r}</span>` : ''}</div>
       <div class="wf-w2"><b class="wf-wg">${wfG(w.gold)}</b><small>${fmtT(w.at)}</small></div><div class="wf-w3">${got}<i>${det ? (open ? '▲' : '▼') : ''}</i></div></button>${open && det ? `<ul class="wf-wd">${det}</ul>` : ''}</li>`;
   };
   const winsH = `<div class="wf-sec"><h4>🏆 최근 잭팟 당첨자</h4><small>최근 ${wins.length || 5}건</small></div>${wins.length ? `<ol class="wf-wins">${wins.map(winRow).join('')}</ol>` : `<p class="muted wf-none">${F0 ? '아직 당첨자가 없어요. 첫 주인공이 되어 보세요!' : '불러오는 중…'}</p>`}`;
@@ -14527,7 +14553,7 @@ async function doWish(big) {
   if (w.heist) { closeModal(); sfx('levelup'); emote(me, '😮'); logAct(`소원: 💰 잭팟! (${fmtN(w.heist.amount)})`); return setTimeout(() => heistChoose(w.heist), 200); }   // 2026-11-26 잭팟 = 도둑 사건 고르기
   if (!HT) townFloat(fx, fy, '🪙', '#ffd166');
   const msg = {
-    pots: w.jpLock ? `⛓️ 감옥이 진행 중이라 잭팟 대신 🍹 <b>${POTS[w.t]?.n || '음료'} ${w.n}개</b>가 떠올랐어요` : w.n ? `🍹 <b>${POTS[w.t]?.n || '음료'} ${w.n}개</b>가 떠올랐어요` : '🍹 음료가 떠올랐지만 꽉 차서(999개) 못 받았어요',
+    pots: w.jpLock ? `🚨 감옥이 진행 중이라 잭팟 대신 🍹 <b>${POTS[w.t]?.n || '음료'} ${w.n}개</b>가 떠올랐어요` : w.n ? `🍹 <b>${POTS[w.t]?.n || '음료'} ${w.n}개</b>가 떠올랐어요` : '🍹 음료가 떠올랐지만 꽉 차서(999개) 못 받았어요',
     bgc: `🟡 <b>이벤트 코인 ${w.n}개</b>가 반짝이며 떠올랐어요`,
     tix: w.n ? `🎫 <b>황금 던전 티켓 ${w.n}장</b>이 떠올랐어요` : `🎫 황금 던전 티켓이 떠올랐지만 이미 ${HUNT_TIX.max}장이라 못 받았어요`,
     jackpot: `💰💰 <b>잭팟!!!</b> 분수에 모인 돈 × ${WISH.jpMul} = 🪙 <b>${fmtN(w.gold || 0)}</b>`,
@@ -15450,10 +15476,10 @@ const ADM_VIEW = {
           <div class="adm-card"><h4 class="adm-h">🦘 점프 레이스 지금 열기 ${itip('2분 모집 창이 마을 모두에게 떠요. 참여한 사람은 옆모습 점프 레이스에서 다 같이 맨 위까지 올라가는 경주를 해요. 보상은 칭호 · 뱃지.')}</h4><div class="adm-acts"><button class="mini" data-x="jumpopen">🦘 점프 레이스 열기</button>${DEVB() ? '<button class="mini" data-x="jumpnow" title="모집을 건너뛰고 3초 뒤 시작 (개발자)">⚡ 바로 시작</button>' : ''}</div></div>
           <div class="adm-card"><h4 class="adm-h">🎖️ 전직 할인 이벤트 ${itip('켜면 끌 때까지 전직 비용(이미 해 본 직업으로 돌아갈 때) ' + JOB_SALE.pct + '% 할인. 켜고 끌 때 마을에 공지가 떠요.')}</h4><div class="adm-acts"><button class="mini${jobSaleOn() ? ' on' : ''}" data-x="jobsale">${jobSaleOn() ? '🟢 할인 중 · 끄기' : '켜기 (' + JOB_SALE.pct + '% 할인)'}</button></div></div>
           <div class="adm-card"><h4 class="adm-h">💰 분수 도둑 사건 ${itip('켜면 분수 잭팟이 \'도둑 사건\'으로 바뀌어요 (훔치기 / 정직하게 살기 → 목격자 → 감옥). 끄면 예전처럼 잭팟 골드를 바로 받아요.')}</h4><div class="adm-acts"><button class="mini${ADM.ov?.heist ? ' on' : ''}" data-x="heiston">${ADM.ov?.heist ? '🟢 켜짐 · 끄기' : '꺼짐 · 켜기'}</button></div></div>
-          <div class="adm-card"><h4 class="adm-h">⛓️ 감옥 보내기 ${itip('누른 뒤 마을에서 사람을 누르면, 마을 모두에게 목격자 모집(' + HEIST.recruit + '초)이 떠요.\n목격자 ' + HEIST.need + '명 이상이면 그 사람은 ' + HEIST.jail / 60 + '분 동안 감옥에 가요.\n보상 · 돈은 없어요. 도둑 사건을 꺼 둬도 돼요.')}</h4><div class="adm-acts"><button class="mini" data-x="admjail">⛓️ 감옥 보내기 · 대상 고르기</button></div></div>
+          <div class="adm-card"><h4 class="adm-h">🚨 감옥 보내기 ${itip('누른 뒤 마을에서 사람을 누르면, 마을 모두에게 목격자 모집(' + HEIST.recruit + '초)이 떠요.\n목격자 ' + HEIST.need + '명 이상이면 그 사람은 ' + HEIST.jail / 60 + '분 동안 감옥에 가요.\n보상 · 돈은 없어요. 도둑 사건을 꺼 둬도 돼요.')}</h4><div class="adm-acts"><button class="mini" data-x="admjail">🚨 감옥 보내기 · 대상 고르기</button></div></div>
           <div class="adm-card"><h4 class="adm-h">📸 캐릭터 사본 ${itip('매일 새벽 4시에 저절로 만들어요 (7일 보관).\n큰 패치 전에 한 번 더 만들어 두면 좋아요.\n한 사람만 되돌리기: 👤 사람 탭에서.')}</h4><div class="adm-acts"><button class="mini" data-x="snap">지금 모두 사본 만들기</button></div></div></div>`,
       async on(x, btn, el) {
-        if (x === 'admjail') { closeModal(); S.jailPick = 1; return toast('⛓️ 마을에서 감옥에 보낼 사람을 눌러 주세요 (빈 곳을 누르면 취소)', 5000); }   // 2026-11-26 사용자: 관리자 감옥 보내기
+        if (x === 'admjail') { closeModal(); S.jailPick = 1; return toast('🚨 마을에서 감옥에 보낼 사람을 눌러 주세요 (빈 곳을 누르면 취소)', 5000); }   // 2026-11-26 사용자: 관리자 감옥 보내기
         if (x === 'heiston') {   // 2026-11-26 분수 도둑 사건 켜기/끄기
           const on = !ADM.ov?.heist; if (!(await ask(on ? '분수 잭팟이 도둑 사건으로 바뀌어요.' : '분수 잭팟이 예전처럼 바로 골드를 줘요. (진행 중인 사건은 그대로 끝까지 가요)', { title: on ? '💰 도둑 사건을 켤까요?' : '💰 도둑 사건을 끌까요?', ok: on ? '켜기' : '끄기' }))) return;
           const j = await api('/api/admin/heist', { on }); ADM.ov = { ...ADM.ov, heist: j.on }; toast(j.on ? '💰 도둑 사건을 켰어요' : '💰 도둑 사건을 껐어요'); return openAdmin('ops', true);
@@ -15850,7 +15876,7 @@ const GUIDE = () => {
     ['방송 보너스', `김치복 방송 중에는 경험치 · 골드 <b>2배</b>. 매일 밤 ${FAKE_LIVE.h0}~${FAKE_LIVE.h1}시는 방송이 없어도 <b>1.5배</b> 핫타임!`],
     ['전광판', '광장 북쪽 큰 화면. 방송 중이면 썸네일이 뜨고, 누르면 치지직으로 가요.'],
     ['치지직 채팅', '치지직 닉네임이 게임 닉네임과 똑같으면, 방송 채팅이 게임 채팅에도 떠요. 닉네임 창의 🔗 연동 확인으로 확인해요.'],
-    ['⛲ 분수', `<b>5분</b>마다 레벨 × 100골드로 소원! 빌 때마다 분수의 축복(경험치 +${WISH_BLESS.fx.expP}%, ${WISH_BLESS.min}분) + 음료 · ${WISH_BUFF_MIN}분 버프 · 이벤트 코인 · 던전 티켓 · 황금기 · 잭팟 중 하나. 💎 큰 소원(10배 값)은 고른 효과 확률 2배. 잭팟은 Lv.51부터예요. 확률은 분수 창에서.`],
+    ['⛲ 분수', `<b>5분</b>마다 레벨 × 100골드로 소원! 빌 때마다 분수의 축복(경험치 +${WISH_BLESS.fx.expP}%, ${WISH_BLESS.min}분) + 음료 · ${WISH_BUFF_MIN}분 버프 · 이벤트 코인 · 던전 티켓 · 황금기 · 잭팟 중 하나. 💎 큰 소원(10배 값)은 고른 효과 확률 2배. 잭팟은 Lv.51부터, 당첨금은 분수 적립금 × ${WISH.jpMul}이에요. 확률은 분수 창에서.`],
     ['이벤트', '관리자가 여는 🎱 빙고 레이스 · 🦘 점프 레이스에 참여하면 이벤트 코인! 🎁 이벤트 상점에서 스킨 · 쿠폰 · 옵션 변경권으로 바꿔요.'],
     ['채팅', '아래 채팅은 같은 채널 모두에게 보여요. 😊 버튼으로 이모트 · 춤. 귓속말 · 친구 · 거래는 없어요.'],
   ] },

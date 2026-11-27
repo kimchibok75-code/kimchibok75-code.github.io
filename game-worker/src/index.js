@@ -115,7 +115,7 @@ async function cafeNew(force) {   // 2026-11-26 사용자: 자동 갱신 30분 �
   if (CAFE_MEM.v && Date.now() - CAFE_MEM.at < (force ? 60e3 : 1800e3)) return CAFE_MEM.v;
   try {
     const r = await fetch('https://apis.naver.com/cafe-web/cafe-boardlist-api/v1/cafes/31260801/menus/0/articles?page=1&pageSize=20&sortBy=TIME&viewType=L', { headers: { 'User-Agent': 'Mozilla/5.0', Referer: 'https://cafe.naver.com/kimchibok' } });
-    const j = await r.json(), items = (j?.result?.articleList || []).filter(a => a.type === 'ARTICLE' && !a.item?.blindArticle).map(({ item: a }) => ({ id: a.articleId, title: a.subject, board: (a.menuName || '').trim(), author: a.writerInfo?.nickName || '', time: a.writeDateTimestamp, url: 'https://cafe.naver.com/kimchibok/' + a.articleId })).filter(a => a.title);
+    const j = await r.json(), items = (j?.result?.articleList || []).filter(a => a.type === 'ARTICLE' && !a.item?.blindArticle).map(({ item: a }) => ({ id: a.articleId, title: a.subject, board: (a.menuName || '').trim(), author: a.writerInfo?.nickName || '', time: a.writeDateTimestamp, thumb: a.representImage || null, url: 'https://cafe.naver.com/kimchibok/' + a.articleId }))   /* 2026-11-27 thumb = 게시판 미리보기 그림 */.filter(a => a.title);
     if (items.length) CAFE_MEM = { at: Date.now(), v: { updatedAt: Date.now(), url: 'https://cafe.naver.com/kimchibok', items } };
     else CAFE_MEM.at = Date.now() - 1740e3;   // 실패하면 1분 뒤 다시
   } catch { CAFE_MEM.at = Date.now() - 1740e3; }
@@ -404,7 +404,7 @@ function raidGroup(rows) {
   for (const g of grp.values()) { const n = g.who.length; g.text = `${g.who[n - 1]}님${n > 1 ? ` 외 ${n - 1}명` : ''}이 ${g.boss} 레이드에 성공했어요!`; delete g.who; delete g.boss; }
   return out;
 }
-// 소원 분수 잭팟 (2026-11-21): 모인 돈(pool)을 한 번에 0으로 바꾸며 그 값을 읽음 → × 1.5. 당첨자는 최근 10명만 남김
+// 소원 분수 잭팟 (2026-11-21): 모인 돈(pool)을 한 번에 0으로 바꾸며 그 값을 읽음 → × WISH.jpMul(2). 당첨자는 최근 5명만 남김
 let FOUNT = { at: 0, v: null };
 let D1_FULL = 0;   // 이 서버가 마지막으로 D1 무료 한도 초과를 본 때
 async function fountain(env) {
@@ -438,7 +438,7 @@ async function heistBusy(env) { try { const j = await (await heistDO(env).fetch(
 async function heistOpen(env, user, c, amount, pool0, win) { const j = await (await heistDO(env).fetch('https://heist/open', { method: 'POST', body: JSON.stringify({ uid: user.id, nick: user.nick, look: lookOf(c), amount, pool0, win }) })).json().catch(() => ({})); return j.id ? { id: j.id, amount: j.amount, end: j.end } : null; }
 // 감옥에 있는 동안 막는 것: 골드·경험치를 버는 능동 활동 (채팅 · 가방 · 꾸미기는 됨). 시간은 서버가 적어 둔 life.jail.until
 const JAIL_NO = /^\/api\/(hunt\/start|fish\/(hand|reel)|gather|farm\/(plant|harvest)|job\/start|work\/|raid\/join|gdg\/|jack\/join|bingo\/join|jump\/join|wish|npc\/done|gacha\/pull|skill\/pull|enhance|gear\/)/;
-function jailCheck(c, p, at) { const j = c.life?.jail; if (j && j.until > at && JAIL_NO.test(p)) fail(400, `⛓️ 감옥에 있어요 (남은 형량 ${Math.ceil((j.until - at) / 1000)}초)`); }
+function jailCheck(c, p, at) { const j = c.life?.jail; if (j && j.until > at && JAIL_NO.test(p)) fail(400, `🚨 감옥에 있어요 (남은 형량 ${Math.ceil((j.until - at) / 1000)}초)`); }
 async function heistApi(p, m, req, env, user) {
   const D = heistDO(env), post = (k, o) => D.fetch('https://heist/' + k, { method: 'POST', body: JSON.stringify({ ...o, uid: user.id }) });
   if (m === 'GET' && p === '/api/heist') return json(await (await D.fetch('https://heist/state?uid=' + user.id)).json());
@@ -1360,7 +1360,7 @@ const GAME = {
     w.acc -= have; c.life.res[W.res] += have; cntAdd(c, 'w_' + W.res, have);   // 2026-11-23 알바가 모은 건 따로 셈 (cnt.wood·stone은 손으로 캔 것만 = 벌목왕·채굴왕·랭킹 규칙)
     return { res: W.res, amt: have };
   },
-  // 소원 분수: 5분에 한 번, 100골드 (2026-11-21 개편: 꽝 30%, 사냥 N분어치 골드·경험치, 버프 60분, 잭팟 = 모인 돈 × 1.5)
+  // 소원 분수: 5분에 한 번, 100골드 (2026-11-21 개편: 꽝 30%, 사냥 N분어치 골드·경험치, 버프 60분, 잭팟 = 모인 돈 × 2)
   // play()가 다시 시도해도 같은 결과가 나오게 굴린 값·잭팟 금액은 b에 기억 (잭팟을 두 번 받지 않게)
   async '/api/wish'(c, b, at, out, env, user) {   // 2026-11-23 사용자: 사냥 중에도 현황판 ⛲ 버튼으로 빌 수 있게 (townOnly 뺌)
     const L = c.life, left = Math.ceil((L.wishAt + wishCd(at) - at) / 1000);

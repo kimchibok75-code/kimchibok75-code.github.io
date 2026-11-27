@@ -846,9 +846,9 @@ export const HOUSE = { cost: { gold: 10000, wood: 60, stone: 40 }, move: { gold:
 export const costText = o => Object.entries(o).map(([k, v]) => `${k === 'gold' ? '🪙' : RES[k].i} ${v.toLocaleString()}`).join(' · ');
 
 // ───────── 소원 분수: 5분에 한 번, 100골드 (2026-11-21 개편) ─────────
-// 던진 골드는 분수에 모이고(서버 fountain.pool), 아주 드물게 💰 잭팟 = 모인 돈의 3배를 한 번에 받음 → 0부터 다시 모임
+// 던진 골드는 분수에 모이고(서버 fountain.pool), 아주 드물게 💰 잭팟 = 모인 돈의 2배(2026-11-27, 예전 3배)를 한 번에 받음 → 0부터 다시 모임
 // 2026-11-21 잭팟 1.5 → 3배 · 💎 큰 소원(big): 1000골드, 잭팟 0.3 → 0.6% (꽝에서 0.3%p 가져옴). 쿨타임은 보통 소원과 같이 씀
-export const WISH = { cost: 100, big: 1000, cd: 5 * MIN, jpMul: 3 };
+export const WISH = { cost: 100, big: 1000, cd: 5 * MIN, jpMul: 2 };   // 2026-11-27 사용자: 잭팟 = 분수 적립금 × 2 (예전 × 3)
 // 2026-11-23 값 = 내 레벨 × cost (큰 소원 × big). 예: Lv.30 = 3,000 · 큰 소원 30,000
 export const wishCost = (lv, big) => (big ? WISH.big : WISH.cost) * Math.max(1, lv | 0);   // 2026-11-18 쿨타임 10분 → 5분 · 2026-11-21 10 → 100골드
 // 바로 받는 골드·경험치는 내 레벨 사냥 N분어치 (레벨이 올라도 쓸모 있게)
@@ -934,7 +934,14 @@ export const OPT_G = { poor: .8, normal: 1, uncommon: 1.1, rare: 1.25, epic: 1.4
 // 옵션 수치 범위 [최소, 최대] (rollOpts와 같은 계산, 안내판 확률 탭에 보여 줌): 1단계 일반 범위 × (1 + 0.2 × (단계−1)) × 등급 세기
 // 2026-11-24 사용자: 옵션 최대치 (단계·등급이 높아도 이 값을 넘지 않음). 뽑기 · 옵션 변경 모두. 이미 가진 장비 값은 그대로
 export const OPT_MAX = { crit: 10, critD: 40, sp: 5, goldP: 20, expP: 20, spdP: 20 };
-export const optVal = (key, raw, st, g) => Math.min(OPT_MAX[key] ?? Infinity, Math.round(raw * (1 + .2 * (st - 1)) * OPT_G[g] * 10) / 10);
+// 2026-11-27 사용자: 최대치를 넘는 범위를 최대치로 자르던 것(9단계 신화 필살기 98% 최대치) → 범위 전체를 최대치 안으로 줄임
+//   최대치를 넘는 단계 · 등급이면 [원래 최소(최대치의 80%까지), 최대치] 안에 고르게 나옴 (높은 단계일수록 최소가 높음). 최대치를 안 넘으면 예전과 같음
+export const optVal = (key, raw, st, g) => {
+  const m = (1 + .2 * (st - 1)) * OPT_G[g], cap = OPT_MAX[key], [a, b] = OPTS[key].w, r1 = v => Math.round(v * 10) / 10;
+  if (cap === undefined || b * m <= cap) return Math.min(cap ?? Infinity, r1(raw * m));
+  const lo = Math.min(a * m, cap * .8), u = Math.max(0, Math.min(1, (raw - a) / (b - a)));
+  return Math.min(cap, r1(lo + u * (cap - lo)));
+};
 export const optRange = (key, st, g) => OPTS[key].w.map(x => optVal(key, x, st, g));
 export function rollOpts(slot, st, g) {
   const pool = [...(WEAPON_SLOTS.includes(slot) ? W_OPTS : A_OPTS)], out = [];
@@ -1819,7 +1826,7 @@ export const SAVER = { idle: 300e3, beat: 60e3, gap: 330, life: { trees: 80, roc
   fishOnly: { trees: 0, rocks: 0, casts: 200, harvest: 0 } };   // 2026-11-23 '낚시만' 자동: 낚시만 함 (던지기 1번 ≈ 입질 6.5초 + 쉬기 3초 + 더 쉬기 5초 + 자리 옮기기). 예전엔 모드와 상관없이 나무·바위·텃밭까지 다 줬음
 // 2026-11-23 제보 '자동 낚시 숫자가 안 올라감': 화면 보호기(5분 가만히) 중 자동 생활은 이 계산으로 넘어가는데, 예전엔 평균 값으로 골드·자원만 주고
 //   기록(cnt)을 하나도 안 셌음 → 낚은 수·낚시 횟수·도감·캔 나무/바위·수확 수가 멈춰서 왕 세트·랭킹·주민 임무·가이드·칭호가 안 올라갔음
-//   → 던지기·캐기·수확을 한 번씩 굴려서 손으로 한 것과 같은 기록을 셈 (받는 양의 평균은 예전과 같음). 낚은 물고기·작물은 예전처럼 바로 팔림
+//   → 던지기·캐기·수확을 한 번씩 굴려서 손으로 한 것과 같은 기록을 셈 (받는 양의 평균은 예전과 같음). 2026-11-27부터 낚은 물고기·작물은 낚시점 · 텃밭 창고 자동 판매 설정대로 (안 파는 등급은 가방, 꽉 차면 멈춤)
 //   돌려줌의 fishBest·cropBest·fishN·cropN = 서버가 낚시·농사 랭킹판 기록에 씀 (sv.got에 쌓이지 않게 _로 시작)
 export function saverLife(c, sec, kind) {
   if (!(sec >= 1)) return null;
@@ -1832,25 +1839,34 @@ export function saverLife(c, sec, kind) {
   for (let i = 0; i < nr; i++) got.stone += ri(GATHER.rock.amt);
   if (nt) { cntAdd(c, 'trees', nt); cntAdd(c, 'wood', got.wood); } if (nr) { cntAdd(c, 'rocks', nr); cntAdd(c, 'stone', got.stone); }
   // 낚시: 던질 때마다 낚을 확률 → 물고기 (강·바다 번갈아). 낚자마자 팔림
-  const casts = R(S.casts * h), hit = fishHit(rod, fx), fm = 1 + ((fx.fishP || 0) + (fx.fishC || 0)) / 100;
-  if (casts) cn.cast = fishCasts(cn) + casts;
+  // 2026-11-27 사용자: 낚시점 '낚자마자 팔기'(life.fsell) 설정대로 — 체크 안 한 등급은 물고기 가방에 넣음. 가방이 꽉 차면 그때 낚시를 멈춤 (손 낚시와 같음)
+  const casts = R(S.casts * h), hit = fishHit(rod, fx), fm = 1 + ((fx.fishP || 0) + (fx.fishC || 0)) / 100, fbag = Array.isArray(L.fbag) ? L.fbag : (L.fbag = []), now = Date.now();
+  let done = 0; const cast0 = fishCasts(cn);
   for (let i = 0; i < casts; i++) {
+    done++;
     if (Math.random() >= Math.min(.99, hit)) continue;
-    const f = rollFish(rod, bait, i % 2 === 1), sell = Math.min(FISH_PRICE_MAX, Math.round(f.price * fm)), big = isBigFish(f);
-    got.fish++; got.gold += sell;
-    cntAdd(c, 'fish'); cntAdd(c, 'fc_' + f.id); cntAdd(c, 'fishSold'); cntAdd(c, 'fishG', sell);
+    const f = rollFish(rod, bait, i % 2 === 1), sell = Math.min(FISH_PRICE_MAX, Math.round(f.price * fm)), big = isBigFish(f), keep = !L.fsell?.[f.grade];
+    if (keep && fbag.length >= FISH_BAG) { got.fishFull = 1; done--; break; }
+    got.fish++; cntAdd(c, 'fish'); cntAdd(c, 'fc_' + f.id);
+    if (keep) { fbag.push({ k: L.fbk = (L.fbk || 0) + 1, id: f.id, len: f.len, p: sell, at: now }); got.fishKeep = (got.fishKeep || 0) + 1; }
+    else { got.gold += sell; cntAdd(c, 'fishSold'); cntAdd(c, 'fishG', sell); }
     if (f.grade === 'legend') { cntAdd(c, 'lf_' + f.id); cntAdd(c, 'legendFish'); }
     if (big) cntAdd(c, 'perfect'); if (f.n === '낡은 장화') cntAdd(c, 'boot');
     const it = { id: f.id, i: f.i, n: f.n, grade: f.grade, len: f.len, price: sell };
     if (!out.fp || sell > out.fp.price) out.fp = it; if (!out.fl || f.len > out.fl.len) out.fl = it;
     if (f.grade === 'legend' && (!out.lf || sell > out.lf.price)) out.lf = it;   // 전설은 마을 소식·광장 전광판에도
   }
+  if (done) cn.cast = cast0 + done;
   // 텃밭: 칸마다 수확 (심기도 같이 셈). 다 자란 작물은 바로 팔림
   const crops = R(S.harvest * farmPlots(hoe) * h), cm = 1 + (fx.farmP || 0) / 100, best = L.cbest || (L.cbest = {});
+  const F = L.farm || {}, cbag = Array.isArray(F.bag) ? F.bag : null;   // 2026-11-27 사용자: 텃밭 창고 '수확하자마자 팔기'(farm.sell) 설정대로 — 체크 안 한 등급은 작물 가방에. 가방이 꽉 차면 멈춤
   for (let i = 0; i < crops; i++) {
     const r = rollCrop(hoe, fert); if (!r) break; const x = CROP_BY[r.id]; if (!x) continue;
-    const p = Math.min(FARM.priceMax, Math.round(r.p * cm)); got.crop++; got.gold += p;
-    cntAdd(c, 'cc_' + x.id); cntAdd(c, 'cropSold'); cntAdd(c, 'cropG', p); if (!best[x.id] || r.g > best[x.id]) best[x.id] = r.g;
+    const p = Math.min(FARM.priceMax, Math.round(r.p * cm)), keep = !!cbag && !F.sell?.[x.grade];
+    if (keep && cbag.length >= FARM.bag) { got.cropFull = 1; break; }
+    got.crop++; cntAdd(c, 'cc_' + x.id);
+    if (keep) { cbag.push({ k: (F.seq = (F.seq || 0) + 1), id: x.id, g: r.g, p, at: Date.now() }); got.cropKeep = (got.cropKeep || 0) + 1; }
+    else { got.gold += p; cntAdd(c, 'cropSold'); cntAdd(c, 'cropG', p); } if (!best[x.id] || r.g > best[x.id]) best[x.id] = r.g;
     if (x.grade === 'rare') cntAdd(c, 'rareCrop'); if (x.grade === 'legend') cntAdd(c, 'legendCrop'); if (isBigCrop(x.id, r.g)) cntAdd(c, 'bigCrop');
     const it = { id: x.id, g: r.g, p }; if (!out.cp || p > out.cp.p) out.cp = it; if (!out.cw || r.g > out.cw.g) out.cw = it;
     if (x.grade === 'legend' && (!out.lc || p > out.lc.p)) out.lc = it;

@@ -174,7 +174,7 @@ export class Heist extends DurableObject {
       c.acc = { id: w.id, nick: w.nick, look: w.look, until, at: now() }; await this.save();
       await this.jailSet(w.id, until, c.id, 'acc').run().catch(() => {}); await this.cnts([[w.id, 'hsAcc']]);
       this.log(c.uid, `공범 지목: ${w.nick} (${c.id})`); this.log(w.id, `공범으로 지목됨 by ${c.nick} (${c.id})`);
-      await this.say(`⛓️ ${c.nick}님이 ${w.nick}님을 공범으로 지목했습니다! 두 사람은 훔친 골드를 절반씩 나누어 가지기로 했습니다. ${w.nick}님은 앞으로 ${HEIST.jail / 60}분 동안 감옥에서 돌을 캐야 합니다!`);
+      await this.say(`🚨 ${c.nick}님이 ${w.nick}님을 공범으로 지목했습니다! 두 사람은 훔친 골드를 절반씩 나누어 가지기로 했습니다. ${w.nick}님은 앞으로 ${HEIST.jail / 60}분 동안 감옥에서 돌을 캐야 합니다!`);
       await this.tell(c, { accNew: w.id });
       return { ok: true, acc: c.acc };
     } finally { c.lock = 0; await this.save(); }
