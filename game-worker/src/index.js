@@ -43,6 +43,23 @@ const kTime = t => { const d = new Date(t + 9 * 3600e3); return `${d.getUTCMonth
 
 class HttpError extends Error { constructor(status, msg) { super(msg); this.status = status; } }
 const fail = (status, msg) => { throw new HttpError(status, msg); };
+// 2026-11-28 사용자: 예전 화면으로 계속 하는 사람 막기. 화면은 게임 요청마다 X-Ver(게임 파일 지문)를 보냄 →
+//   사이트의 game-version.txt(배포할 때 바뀜)와 다르면 426으로 거절 → 화면이 바로 새로 고침. 바뀐 직후 3분은 예전 지문도 받아 줌 (하던 일 마무리)
+//   서버가 사이트를 못 읽으면 막지 않음 (게임이 멈추지 않게). 테스트 서버(localhost)는 확인 안 함
+const VER = { cur: '', at: 0, prev: '', until: 0 };
+async function verNow(force) {
+  if (!force && Date.now() - VER.at < 60e3) return VER.cur;
+  if (force && Date.now() - VER.at < 5e3) return VER.cur;
+  VER.at = Date.now();
+  try { const r = await fetch(`https://kimchibok.com/game-version.txt?t=${Date.now()}`, { cf: { cacheTtl: 0 } }); const v = (await r.text()).trim();
+    if (r.ok && /^[0-9a-f]{8}$/.test(v)) { if (VER.cur && v !== VER.cur) { VER.prev = VER.cur; VER.until = Date.now() + 3 * 60e3; } VER.cur = v; } } catch {}
+  return VER.cur;
+}
+async function verOk(req) {
+  const v = String(req.headers.get('X-Ver') || '');
+  let cur = await verNow(); if (!cur || v === cur || (v && v === VER.prev && Date.now() < VER.until)) return true;
+  cur = await verNow(true); return !cur || v === cur || (v && v === VER.prev && Date.now() < VER.until);
+}
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
 
 export default {
@@ -68,7 +85,7 @@ export default {
   },
   async fetch(req, env) {
     const origin = req.headers.get('Origin') || '';
-    const cors = { 'Access-Control-Allow-Origin': ORIGINS.includes(origin) ? origin : ORIGINS[0], 'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Dev', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Max-Age': '86400', Vary: 'Origin' };
+    const cors = { 'Access-Control-Allow-Origin': ORIGINS.includes(origin) ? origin : ORIGINS[0], 'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Dev, X-Ver', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Max-Age': '86400', Vary: 'Origin' };
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     // 실시간 마을 (WebSocket): 로그인 확인은 방(Durable Object)이 첫 메시지로 함
     if (new URL(req.url).pathname === '/ws') {
@@ -168,6 +185,7 @@ async function route(req, env, url) {
   if (m === 'POST' && p === '/api/tips/edit') return tipsEdit(req, env, s.user);
   if (m === 'POST' && p === '/api/tips/del') return tipsDel(req, env, s.user);
   const g = GAME[p];
+  if (m === 'POST' && g && !/^(localhost|127\.0\.0\.1)$/.test(url.hostname) && !(await verOk(req))) return json({ error: '게임이 새로 바뀌었어요. 새로 고침할게요', ver: VER.cur, old: 1 }, 426);   // 2026-11-28 예전 화면 막기
   if (m === 'POST' && g) { const b = await readBody(req); if (b && typeof b === 'object') { for (const k of Object.keys(b)) if (k[0] === '_') delete b[k]; if (/^(localhost|127\.0\.0\.1)$/.test(url.hostname)) b._local = 1; }   // 2026-11-21 _로 시작하는 값은 서버 안에서만 씀 (예: 분수 _o를 보내 잭팟을 고르는 것 막기) · 2026-11-23 _local = 이 컴퓨터 테스트 서버
     try { return await play(env, s.user, (c, at, out) => { statIn(c, b.st); jailCheck(c, p, at); return g(c, b, at, out, env, s.user); }, b.pu && typeof b.pu === 'object' ? b.pu : null, b.hk && typeof b.hk === 'object' ? (b._local ? b.hk : { k: b.hk.k }) : null); } catch (e) {   /* hk.ex(3배속 시계)는 이 컴퓨터 테스트 서버만 */ if (e instanceof HttpError && e.status === 400) await bumpReject(env, s.user.id); throw e; } }
   if (m === 'POST' && p === '/api/password') return changePw(req, env, s);

@@ -12752,7 +12752,7 @@ async function api1(path, body, opts = {}) {
 async function api0(path, body, opts = {}) {
   if (CLONE?.on) return new Promise(() => {});   // 2026-11-24 분신 시험 화면은 서버에 아무것도 안 보냄
   let r; if (body) apiAt = Date.now();
-  try { r = await fetch(API + path, { method: body ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json', ...(devId() ? { 'X-Dev': devId() } : {}), ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: body ? JSON.stringify(body) : undefined, keepalive: !!opts.keepalive }); }
+  try { r = await fetch(API + path, { method: body ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json', ...(devId() ? { 'X-Dev': devId() } : {}), ...('__GAMEV__'.startsWith('__') ? {} : { 'X-Ver': '__GAMEV__' }), ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: body ? JSON.stringify(body) : undefined, keepalive: !!opts.keepalive }); }
   catch { limitCheck(); throw new Error('서버에 연결할 수 없어요. 인터넷 연결을 확인해 주세요'); }   // 무료 한도 초과일 수도 있어서 확인
   const j = await r.json().catch(() => ({}));
   if (j.tops && typeof j.tops === 'object') { TOPS = j.tops; setWishTop(TOPS.lvN); meTopSync(); }   // 2026-11-26 분수 잭팟 확률 = 1위 레벨 기준
@@ -12761,6 +12761,7 @@ async function api0(path, body, opts = {}) {
   if (r.status === 429 && !j.error || r.status >= 500 && /exceed|limit|quota/i.test(j.error || '')) limitCheck();
   if (r.status === 401 && token && !opts.quiet401) { token = null; store.del('cbt-token'); }
   if (r.status === 503 && j.error) showMaint(j.error);
+  if (r.status === 426 && j.old && !verNew) { let tried = null; try { tried = JSON.parse(sessionStorage.getItem('cbt-verto') || 'null'); } catch {} if (!(tried && Date.now() - tried.at < 60e3)) { verNew = true; verTo = j.ver || ''; reloadSoon(); } }   /* 1분 안에 또 새로 고치지 않게 (혹시 서버와 사이트가 잠깐 어긋나도 계속 새로 고침하지 않게) */   // 2026-11-28 서버가 예전 화면이라고 거절 → 바로 새로 고침 (10초 알림)
   if (!r.ok) { const e = new Error(j.error || `문제가 생겼어요 (${r.status})`); e.status = r.status; throw e; }
   return j;
 }
