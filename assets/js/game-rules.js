@@ -883,7 +883,7 @@ export function raidExpPure(c) { const D = derive(c), P = raidDerive(c), e = rai
 export const raidExpOf = (c, expB = 0) => hRate(c) ? huntExpN(c, RAID_EXP_MIN) : Math.round(wishExp(c.lv, RAID_EXP_MIN) * (1 + expB / 100));
 // 2026-11-22 주민 임무 보상 = 내 실제 사냥 NPC_REW분어치 (레벨에 걸맞게, 사용자 요청). 예전 값(npcGold+150 · npcExp)보다 작아지지는 않음. 화면·서버 같이 씀
 export const NPC_REW = 8;
-export const npcRew = (c, expB = 0) => { const r = { gold: Math.max(npcGold(c.lv) + 150, huntGoldN(c, NPC_REW)), exp: Math.max(Math.round(npcExp(c.lv) * (1 + expB / 100)), huntExpN(c, NPC_REW)) }; if (c.lv >= LV_CAP) { r.gold += Math.round(r.exp * capGpe(c)); r.exp = 0; } return r; };   // 2026-11-28 최고 레벨이면 경험치 몫도 골드
+export const npcRew = (c, expB = 0) => { const r = { gold: Math.max(npcGold(c.lv) + 150, huntGoldN(c, NPC_REW)), exp: Math.max(Math.round(npcExp(c.lv) * (1 + expB / 100)), huntExpN(c, NPC_REW)) }; if (c.lv >= LV_CAP) r.exp = 0; return r; };   // 2026-11-28 최고 레벨이면 경험치는 안 줌
 // 버프 (하나만, 새로 받으면 바뀜)
 export const BUFFS = { gold: { n: '반짝이는 물보라', i: '💰', d: '골드 +30%', fx: { goldP: 30 } }, exp: { n: '맑은 물결', i: '📘', d: '경험치 +30%', fx: { expP: 30 } },
   atk: { n: '용기의 물방울', i: '⚔️', d: '공격력 +20%', fx: { atkP: 20 } }, fish: { n: '물고기의 노래', i: '🎣', d: '물고기 값 +30% · 낚을 확률 +10%p', fx: { fishP: 30, fishZ: 10 } },
@@ -921,7 +921,6 @@ export function wishOdds(lv, pick) {
     const jp = L <= N ? 0 : j[3] + (WISH_JP.min - j[3]) * Math.max(0, Math.min(1, (L - N - 1) / Math.max(1, WISH_JP.top - N - 1))), d = jp - o.jackpot;
     o.jackpot = jp; o.pots -= d; }   /* 2026-11-26 사용자: 원래 표보다 줄어든 잭팟 몫은 모두 음료로 (늘어난 몫은 음료에서 뺌) */
   if (pick && WISH_PICK.includes(pick)) { o.pots -= o[pick]; o[pick] *= 2; }
-  if ((lv | 0) >= LV_CAP) { o.gold += o.exp; o.exp = 0; }   // 2026-11-28 최고 레벨이면 경험치 버프 대신 골드 버프
   return o;
 }
 // 버프 세기: 공격력 +20% · 골드/경험치 +50%(Lv.1) → +30%(Lv.100) · 황금기 공격력 +20 → +30%, 골드·경험치 +50% (2026-11-25 필살기 확률 뺌)
@@ -1175,16 +1174,14 @@ export function statFx(c) {
   addFx(fx, gearFx(c));   // 장비 옵션
   return fx;
 }
-// 2026-11-28 사용자: 최고 레벨(경험치 0)이면 경험치만 주는 기간제 효과(분수 경험치 버프 · 축복 · 사우나 · 경험치 쿠폰)를 같은 % 골드로
-const capFx = (c, f) => c.lv >= LV_CAP && f && Object.keys(f).length && Object.keys(f).every(k => k === 'expP') ? { goldP: f.expP } : f;
 export function buffFx(c) {
   const fx = {}, b = c.life?.buff;
   if (c.gfx) addFx(fx, c.gfx);   // 마을 전체 효과 (사건 · 방송 · 공동 건설)
-  if (b && b.until > Date.now() && BUFFS[b.k]) addFx(fx, capFx(c, b.fx || BUFFS[b.k].fx));   // 2026-11-23 분수 버프는 받을 때 세기(fx)를 같이 저장
-  if (c.life?.wbl > Date.now()) addFx(fx, capFx(c, WISH_BLESS.fx));   // 📘 분수의 축복 (빌 때마다 3분)
-  if (c.life?.sauB > Date.now()) addFx(fx, capFx(c, SAUNA.fx));   // ♨️ 사우나 효과 (2026-11-28)
+  if (b && b.until > Date.now() && BUFFS[b.k]) addFx(fx, b.fx || BUFFS[b.k].fx);   // 2026-11-23 분수 버프는 받을 때 세기(fx)를 같이 저장
+  if (c.life?.wbl > Date.now()) addFx(fx, WISH_BLESS.fx);   // 📘 분수의 축복 (빌 때마다 3분)
+  if (c.life?.sauB > Date.now()) addFx(fx, SAUNA.fx);   // ♨️ 사우나 효과 (2026-11-28)
   if (c.life?.mdB > Date.now()) addFx(fx, MINDAE.fx);   // 🌟 민대21의 응원 (2026-11-28)
-  for (const k in COUPONS) if (cpnLeft(c, k) > 0) addFx(fx, capFx(c, COUPONS[k].fx));   // 🎟️ 이벤트 상점 쿠폰
+  for (const k in COUPONS) if (cpnLeft(c, k) > 0) addFx(fx, COUPONS[k].fx);   // 🎟️ 이벤트 상점 쿠폰
   return fx;
 }
 // 2026-11-23 사용자: 황금 던전은 기간제 버프를 하나도 안 씀 → 능력치·장비(옵션)·스킨·칭호·도감처럼 영구로 오른 것만
@@ -1222,7 +1219,7 @@ export const DAILY_POOL = DAILY_MISSIONS;
 export const DAILY_N = DAILY_MISSIONS.length, DAILY_NEED = 6, STAMP_GOAL = 5;   // 6개 = 주간 미션 1개, 주간 미션 5개 = 주간 보상
 // 보상 = 내 실제 사냥 N분어치 골드 · 경험치 (버프 뺀 속도 awayRate: 버프가 두 번 곱해지지 않게). 미션 1개 10분 · 주간 보상 30분
 export const MISSION_MIN = { day: 10, week: 30 };
-export const missionRew = (c, min) => { const [g, e] = awayRate(c); return capped(c) ? { gold: Math.max(0, Math.round(g * min * 2)), exp: 0 } : { gold: Math.max(0, Math.round(g * min)), exp: Math.max(0, Math.round(e * min)) }; };   // 2026-11-28 최고 레벨이면 경험치 몫도 골드   // 2026-11-27 사용자: 기간제 버프만 뺌 (칭호 · 스킨 등 늘 붙는 효과는 그대로)
+export const missionRew = (c, min) => { const [g, e] = awayRate(c); return { gold: Math.max(0, Math.round(g * min)), exp: capped(c) ? 0 : Math.max(0, Math.round(e * min)) }; };   // 2026-11-28 최고 레벨이면 경험치는 안 줌   // 2026-11-27 사용자: 기간제 버프만 뺌 (칭호 · 스킨 등 늘 붙는 효과는 그대로)
 // 주간 미션 클리어 칭호 (cnt.weekBox = 주간 보상을 받은 횟수). 화면 표시용
 export const WEEK_TITLE_AT = [1, 2, 4, 8, 12, 16, 20, 24, 28, 32, 36, 40];
 export const dailyTasks = () => DAILY_MISSIONS;
@@ -1961,10 +1958,9 @@ export const OFFLINE_HUNT = lv => { const exp = huntIdleExp(lv) / .7; return { e
 //   시간제 버프(분수 버프 · 황금기 · 축복 · 쿠폰 · 마을 사건 · 방송)는 일절 뺌: 사냥 기록 life.hgr[3·4] = 버프 뺀 1분당 골드·경험치 (hunt.js가 기록)
 //   생활 보상(offlineLife)은 없앰 (나중에 다시). 사냥터에 있었든 마을에 있었든 같음
 export function awayFx(c) { const fx = pureFx(c); for (let i = 0; i < Math.min(c._w?.lv || 0, VILLAGE.length); i++) addFx(fx, VILLAGE[i].fx); return fx; }   // 버프 뺀 효과 (칭호·스킨·도감·장비 + 다 지은 공동 건설)
-// 2026-11-28 사용자: 최고 레벨이면 경험치 보상을 같은 사냥 시간어치 골드로 (미션 · 주민 임무 · 레이드 · 사우나 · 가이드)
-export function capGpe(c) { const [g, e] = awayRate(c); if (g > 0 && e > 0) return g / e; const O = OFFLINE_HUNT(c.lv); return O.gold / O.exp; }
+// 2026-11-28 사용자: 최고 레벨이면 경험치 보상은 그냥 안 줌 (골드로 바꾸지 않음)
 export const capped = c => c.lv >= LV_CAP;
-export function giveExp(c, n) { if (!(n > 0)) return { up: 0, gold: 0 }; if (!capped(c)) return { up: addExp(c, n), gold: 0 }; const g = Math.round(n * capGpe(c)); c.gold += g; c.exp = 0; return { up: 0, gold: g }; }
+export function giveExp(c, n) { if (!(n > 0) || capped(c)) { if (capped(c)) c.exp = 0; return { up: 0, gold: 0 }; } return { up: addExp(c, n), gold: 0 }; }
 export function awayRate(c) {   // 버프 뺀 1분당 [골드, 경험치]
   const r = hRate(c);
   if (r && r[3] != null && r[4] != null) return [r[3], r[4]];

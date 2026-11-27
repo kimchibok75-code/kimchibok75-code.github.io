@@ -6434,7 +6434,7 @@ async function saLeaveAsk() {
     if (!(await ask('정말 나가시겠습니까?\n머문 시간은 이어지지 않습니다.', { title: '♨️ 사우나 나가기', ok: '나가기', no: '더 있을래요', danger: true }))) return;
     let j; try { j = await api('/api/sauna/leave', {}); took(j); } catch (x) { return toastErr(x); }
     saExit();
-    if (j.got) { sfx('levelup'); toast(`♨️ 사우나 효과 시작! ${SAUNA.buffMin}분 동안 ${me.lv >= LV_CAP ? "골드" : "경험치"} +${SAUNA.fx.expP}%`); } else toast(me.lv >= LV_CAP ? `♨️ 사우나에서 나왔어요 · 골드 +${fmtN(j.gold || 0)}` : `♨️ 사우나에서 나왔어요 · 경험치 +${fmtN(j.exp || 0)}`);
+    if (j.got) { sfx('levelup'); toast(`♨️ 사우나 효과 시작! ${SAUNA.buffMin}분 동안 경험치 +${SAUNA.fx.expP}%`); } else toast(me.lv >= LV_CAP ? '♨️ 사우나에서 나왔어요' : `♨️ 사우나에서 나왔어요 · 경험치 +${fmtN(j.exp || 0)}`);
   } finally { if (RD?.sa) { RD.asking = false; if (me.y > SA.floor[3] - 4) me.y = SA.floor[3] - 14; } }
 }
 function saPose(k) {
@@ -6509,7 +6509,7 @@ function saHud() {
   if (!RD?.sa) return; const s = saSec(), got = RD.sau?.got || s >= SAUNA.buffSec;
   $('#raidN').textContent = `👥 ${people.filter(p => p.room === SAUNAR && shown(p)).length + 1}명`;
   // 2026-11-28 사용자: 현황판 = 머문 시간 · 얻은 경험치 · 사우나 효과 (세 줄 + 30분 막대)
-  const el = $('#raidMsg'), h = `<span class="sa-hud"><span><em>⏱ 머문 시간</em><b>${fmtSec(Math.floor(s))}</b></span>${me.lv >= LV_CAP ? `<span><em>🪙 얻은 골드</em><b>+${fmtN(RD.sau?.gold || 0)}</b></span>` : `<span><em>✨ 얻은 경험치</em><b>+${fmtN(RD.sau?.exp || 0)}</b></span>`}<span><em>♨️ 사우나 효과</em><b class="${got ? 'ok' : ''}">${got ? '획득 ✅' : `미획득 · ${fmtSec(Math.max(0, Math.ceil(SAUNA.buffSec - s)))} 남음`}</b></span><i class="sa-bar"><s style="width:${Math.min(100, s / SAUNA.buffSec * 100).toFixed(1)}%"></s></i></span>`;
+  const el = $('#raidMsg'), h = `<span class="sa-hud"><span><em>⏱ 머문 시간</em><b>${fmtSec(Math.floor(s))}</b></span><span><em>✨ 얻은 경험치</em><b>${me.lv >= LV_CAP ? '최고 레벨' : '+' + fmtN(RD.sau?.exp || 0)}</b></span><span><em>♨️ 사우나 효과</em><b class="${got ? 'ok' : ''}">${got ? '획득 ✅' : `미획득 · ${fmtSec(Math.max(0, Math.ceil(SAUNA.buffSec - s)))} 남음`}</b></span><i class="sa-bar"><s style="width:${Math.min(100, s / SAUNA.buffSec * 100).toFixed(1)}%"></s></i></span>`;
   if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; }
 }
 function saUpdate(dt) {
@@ -16846,7 +16846,7 @@ function dailyInfo() {
   const done = list.filter(q => q.ok).length, s = me.life.stamp || { n: 0, box: false }, wb = me.life.cnt?.weekBox || 0;
   return { list, done, n: list.length, need: DAILY_NEED, stamped: !!d.stamped, s, r: missionRew(me, MISSION_MIN.day), w: s.box && s.paid ? { gold: s.paid[0], exp: s.paid[1] } : missionRew(me, MISSION_MIN.week), wb, nextT: WEEK_TITLE_AT.find(n => n > wb) };
 }
-const hX = n => me.lv >= LV_CAP && !n ? '경험치 대신 골드 2배' : `${fmtN(Math.round(n || 0))} EXP`;   // 2026-11-28 최고 레벨
+const hX = n => me.lv >= LV_CAP && !n ? '경험치 없음 (최고 레벨)' : `${fmtN(Math.round(n || 0))} EXP`;   // 2026-11-28 최고 레벨
 const msTile = q => `<div class="ms-t${q.ok ? ' ok' : ''}"><span class="ic">${q.i}</span><b>${q.n}</b><small>${q.ok ? '✓ 완료' : `${fmtN(q.p)}/${fmtN(q.v)}`}</small><i><b style="width:${q.ok ? 100 : q.p / q.v * 100}%"></b></i></div>`;
 const msHead = D => `<div class="ms-top"><div class="ms-ring" style="--p:${Math.min(1, D.done / D.need) * 100}%"><b>${Math.min(D.done, D.need)}<small>/${D.need}</small></b></div>
   <div class="ms-tx"><b>${D.stamped ? '✅ 오늘 주간 미션 +1 달성!' : `${D.need - D.done}개 더 하면 주간 미션 +1`}</b><small>미션 1개 = 사냥 ${MISSION_MIN.day}분</small><span><b class="g">${hG(D.r.gold)}</b> · <b class="x">${hX(D.r.exp)}</b></span></div></div>`;
