@@ -1,8 +1,21 @@
 {
-  "updatedAt": 1795739522797,
+  "updatedAt": 1795743271702,
   "cafeId": 31260801,
   "url": "https://cafe.naver.com/kimchibok",
   "items": [
+    {
+      "id": 222,
+      "title": "잭팟에서 2.8억 나옴ㄷㄷㄷ",
+      "board": "💬 치복 온라인 게시판",
+      "head": null,
+      "author": "김치복",
+      "time": 1795742755187,
+      "comments": 0,
+      "likes": 0,
+      "image": true,
+      "thumb": "https://cafeptthumb-phinf.pstatic.net/MjAyNjExMjdfMTMx/MDAxNzk1NzQyMDg3NDgw.--sr28XVgQpxnlEOJfu5fY0bafr66ToetCt_UZ691TYg.jhtlmIk7KrZxVEsylNhnIP6xT_sjxcQMNntu6Qa4cRUg.PNG/image.png",
+      "url": "https://cafe.naver.com/kimchibok/222"
+    },
     {
       "id": 221,
       "title": "제 돈을 훔쳐간 치복님을 찾습니다...",
@@ -36,7 +49,7 @@
       "head": null,
       "author": "김치복",
       "time": 1795717153360,
-      "comments": 1,
+      "comments": 2,
       "likes": 0,
       "image": true,
       "thumb": "https://cafeptthumb-phinf.pstatic.net/MjAyNjExMjdfMTUz/MDAxNzk1NzE3MDIzMzE4.s2RnZhTy8up9yEwuXSRJNUXQWcjCWvg-YFmoA3GUi5Mg.iKvoNCrMx9e4Tuz20WyZIlNNOplT2C2njuqsCkgmfbog.PNG/665d08e2-cec8-4ae9-862a-c5d7d2544560.png",
@@ -249,19 +262,6 @@
       "image": true,
       "thumb": "https://cafeptthumb-phinf.pstatic.net/MjAyNjExMThfMjY2/MDAxNzk1MDA1NzYwMzY5.kCeiyfTrMFm2kuLCTQF2RVrQsm716UmHYq5ImJhB_csg.-DCFPmNbim_jdhwjyZq0IcZ4Cb_rlHeEIMptz6n4HBcg.PNG/image.png",
       "url": "https://cafe.naver.com/kimchibok/203"
-    },
-    {
-      "id": 202,
-      "title": "수능 응원글",
-      "board": "💬 자유 게시판",
-      "head": null,
-      "author": "화이트블록",
-      "time": 1794991693180,
-      "comments": 0,
-      "likes": 0,
-      "image": true,
-      "thumb": "https://cafeptthumb-phinf.pstatic.net/MjAyNjExMThfMjk3/MDAxNzk0OTkxNTUwMjA1.XB68mVoS1r8GkrH9JvyJAlhY7vtXOhISY7pJcL9BzEEg.WWkGkjyMhSdQWbFPmycrCarKiaekpEOpy71Mmu0yadMg.PNG/IMG_6872.png",
-      "url": "https://cafe.naver.com/kimchibok/202"
     }
   ]
 }
