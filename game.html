@@ -728,6 +728,13 @@ button.chip { cursor: pointer; font: inherit; font-weight: 700; }
 .placeh { margin: 12px 0 2px; font-size: 14px; color: #4a5566; } .placeh:first-of-type { margin-top: 6px; }
 /* 휴대폰 점프·공격 버튼 (2026-11-19): 오른쪽 아래, 아래 창 바로 위 (--padb = 아래 창 높이, padPos가 맞춤) */
 .actpad { display: none; position: fixed; right: 12px; bottom: calc(var(--padb, 130px) + 12px); z-index: 6; align-items: flex-end; gap: 10px; touch-action: none; user-select: none; -webkit-user-select: none; }
+/* 2026-11-28 사용자: 태블릿 · 휴대폰 점프 레이스는 이동 · 점프 버튼과 왼쪽 위 나가기만 */
+.jp-out { display: none; }
+@media (hover: none), (pointer: coarse) {
+  body.jumping #stage > :not(#map):not(#jpOut), body.jumping #panel, body.jumping #jpRank, body.jumping #toast, body.jumping .itip-pop { display: none !important; }
+  body.jumping .jp-out { display: inline-flex; align-items: center; gap: 6px; position: absolute; z-index: 30; left: calc(10px + env(safe-area-inset-left, 0px)); top: calc(10px + env(safe-area-inset-top, 0px)); min-height: 44px; padding: 0 16px; border: 2px solid rgba(255,255,255,.85); border-radius: 999px; background: rgba(31,42,58,.72); color: #fff; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; }
+  body.jumping:not(.modal-open) .actpad { display: flex !important; } body.jumping .actpad .ap-atk, body.jumping .actpad .ap-use { display: none !important; }
+}
 @media (hover: none), (pointer: coarse) { body.ingame .actpad { display: flex; } body.jacking:not(.modal-open):not(.chat-open) .actpad { display: flex !important; } body.jacking .actpad .ap-atk { display: grid !important; } }   /* 2026-11-24 휴대폰 잭팟 레이드: 공격 버튼이 안 보이던 문제 → 잭팟 중엔 늘 보이게 (가로 화면 포함) */
 body.raiding:not(.jacking):not(.jailing) .actpad .ap-atk, body.modal-open .actpad { display: none; }   /* 2026-11-23 잭팟 레이드는 공격 버튼 보임 */
 .jk-top { margin: 0 0 10px; padding-left: 0; list-style: none; display: grid; gap: 4px; } .jk-top li { display: flex; gap: 8px; align-items: center; } .jk-top li.me { font-weight: 800; color: var(--accent, #e8553a); } .jk-top small { margin-left: auto; }
@@ -2173,6 +2180,7 @@ a.iconbtn { color: inherit; text-decoration: none; }
 
   <main class="stage" id="stage">
     <canvas id="map" aria-label="치복 온라인 지도. 바닥을 누르면 걸어가고, 건물을 누르면 바로 이용해요."></canvas>
+    <button type="button" class="jp-out" id="jpOut" aria-label="점프 레이스 나가기">🚪 나가기</button>
     <div class="hud">
       <span class="chip" id="placeChip">📍 광장</span>
       <span class="chip hide-m" id="onlineChip">👥 23명</span>
@@ -5303,7 +5311,7 @@ async function leaveRaid() {
   exitRaid(); try { localStorage.removeItem('cbt-raid'); } catch {}
   toast('🚪 레이드에서 나왔어요');
 }
-$('#raidOut').onclick = leaveRaid;
+$('#raidOut').onclick = leaveRaid; $('#jpOut').onclick = leaveRaid;
 // 2026-11-22 개발자 기능: 레이드 모집을 건너뛰고 3초 뒤 보스 등장 (테스트 계정만, 나가기 옆)
 $('#raidNow').onclick = async () => {
   if (!RD || RD.bg || RD.gd || RD.jk || RD.jp || !DEVB() || srvNow() >= RD.start) return;
@@ -6014,6 +6022,7 @@ function jpHazDraw(h, now) {
   ctx.fillStyle = '#3f4c66'; ctx.beginPath(); ctx.moveTo(-2, -2); ctx.quadraticCurveTo(-8, -16 * f - 6, -18, -12 * f - 2); ctx.quadraticCurveTo(-8, 0, -2, 3); ctx.fill();
   ctx.restore();
 }
+const JP_BARE = matchMedia('(hover: none), (pointer: coarse)');   // 2026-11-28 사용자: 터치 화면 점프 레이스는 화면 글씨 없이
 function jpRender(now) {
   const M = JUMPMAP, z = S.zoom, sh = SHK(RD.shake);
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0); jpSky(now);
@@ -6046,11 +6055,11 @@ function jpRender(now) {
   ctx.globalAlpha = 1;
   // 오른쪽 높이 막대 (나 · 다른 사람 · 왕관)
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-  { const bx = W - 22, by = PHONE ? 150 : 90, bh = H - by - (PHONE ? 220 : 120); ctx.fillStyle = 'rgba(20,24,40,.35)'; rr(ctx, bx - 5, by, 10, bh, 5); ctx.fill();
+  if (!JP_BARE.matches) { const bx = W - 22, by = PHONE ? 150 : 90, bh = H - by - (PHONE ? 220 : 120); ctx.fillStyle = 'rgba(20,24,40,.35)'; rr(ctx, bx - 5, by, 10, bh, 5); ctx.fill();
     const yo = hh => by + bh * (1 - hh); for (const o of others) { const hh = Math.max(0, Math.min(1, (M.H - 40 - o.y) / (M.H - 40 - RD.map.goal.y))); ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.beginPath(); ctx.arc(bx, yo(hh), 3, 0, 7); ctx.fill(); }
     ctx.fillStyle = '#ffd166'; ctx.beginPath(); ctx.arc(bx, yo(jpH()), 6, 0, 7); ctx.fill(); ctx.strokeStyle = '#1f2a3a'; ctx.lineWidth = 2; ctx.stroke();
     ctx.font = '16px serif'; ctx.textAlign = 'center'; ctx.fillText('👑', bx, by - 10); }
-  { const left = Math.max(0, Math.ceil((RD.endAt - srvNow()) / 1000)); if (srvNow() >= RD.start && !RD.ended) { ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `900 ${PHONE ? 26 : 34}px "IBM Plex Sans KR", sans-serif`; ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(31,42,58,.9)'; const s = `⏱ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`; const ty = PHONE ? 118 : 34; ctx.strokeText(s, W / 2, ty); ctx.fillStyle = left <= 30 ? (left % 2 ? '#ff6b6b' : '#ffd166') : '#fff'; ctx.fillText(s, W / 2, ty);
+  if (!JP_BARE.matches) { const left = Math.max(0, Math.ceil((RD.endAt - srvNow()) / 1000)); if (srvNow() >= RD.start && !RD.ended) { ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `900 ${PHONE ? 26 : 34}px "IBM Plex Sans KR", sans-serif`; ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(31,42,58,.9)'; const s = `⏱ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`; const ty = PHONE ? 118 : 34; ctx.strokeText(s, W / 2, ty); ctx.fillStyle = left <= 30 ? (left % 2 ? '#ff6b6b' : '#ffd166') : '#fff'; ctx.fillText(s, W / 2, ty);
     if (!RD.rank) { const ms = `👑 꼭대기까지 ${jpLeftM()}m`, my = ty + (PHONE ? 30 : 38); ctx.font = `900 ${PHONE ? 17 : 21}px "IBM Plex Sans KR", sans-serif`; ctx.lineWidth = 5; ctx.strokeText(ms, W / 2, my); ctx.fillStyle = '#ffe28a'; fillTextIco(ctx, ms, W / 2, my); } } }   /* 2026-11-26 사용자: 꼭대기까지 남은 m */
   if (srvNow() < RD.start) { ctx.font = '900 54px "IBM Plex Sans KR", sans-serif'; ctx.lineWidth = 8; ctx.strokeStyle = 'rgba(31,42,58,.9)'; const s = String(Math.ceil((RD.start - srvNow()) / 1000)); ctx.strokeText(s, W / 2, H / 3); ctx.fillStyle = '#ffd166'; ctx.fillText(s, W / 2, H / 3); }
   if (RD.flash > 0) { ctx.fillStyle = `rgba(255,80,60,${RD.flash * 1.2})`; ctx.fillRect(0, 0, W, H); }
