@@ -1,16 +1,55 @@
 {
-  "updatedAt": 1795700501930,
+  "updatedAt": 1795739522797,
   "cafeId": 31260801,
   "url": "https://cafe.naver.com/kimchibok",
   "items": [
     {
+      "id": 221,
+      "title": "제 돈을 훔쳐간 치복님을 찾습니다...",
+      "board": "💬 치복 온라인 게시판",
+      "head": null,
+      "author": "재빵인데",
+      "time": 1795719586570,
+      "comments": 2,
+      "likes": 0,
+      "image": true,
+      "thumb": "https://cafeptthumb-phinf.pstatic.net/MjAyNjExMjdfNzkg/MDAxNzk1NzE5NDg1MjY5.BRbiEX0jkKGgEk0ixRnnQNMVRwFqFWKXnLmb66SG0jQg.xstZEQ29x13nQZakPrO55rkiUnLDx6aGdBQIvdW3IYYg.PNG/%25EC%258A%25A4%25ED%2581%25AC%25EB%25A6%25B0%25EC%2583%25B7_2026-11-27_035632.png",
+      "url": "https://cafe.naver.com/kimchibok/221"
+    },
+    {
+      "id": 220,
+      "title": "나이스 잭팟 도파민 새벽반 아자뵤",
+      "board": "💬 치복 온라인 게시판",
+      "head": null,
+      "author": "김치복",
+      "time": 1795717634733,
+      "comments": 2,
+      "likes": 0,
+      "image": true,
+      "thumb": "https://cafeptthumb-phinf.pstatic.net/MjAyNjExMjdfMzEg/MDAxNzk1NzE3NjExNTMx.We8fAE0q5oUHxLvtzX72dnY6dIcjWagx6puOn5QZSgkg.-vXAyEuYkpwruvNJGBzDANykao5iHRo2oJqK0S-jexcg.PNG/image.png",
+      "url": "https://cafe.naver.com/kimchibok/220"
+    },
+    {
+      "id": 219,
+      "title": "내 캐릭터랑 전직관 3명 AI 일러스트",
+      "board": "💬 치복 온라인 게시판",
+      "head": null,
+      "author": "김치복",
+      "time": 1795717153360,
+      "comments": 1,
+      "likes": 0,
+      "image": true,
+      "thumb": "https://cafeptthumb-phinf.pstatic.net/MjAyNjExMjdfMTUz/MDAxNzk1NzE3MDIzMzE4.s2RnZhTy8up9yEwuXSRJNUXQWcjCWvg-YFmoA3GUi5Mg.iKvoNCrMx9e4Tuz20WyZIlNNOplT2C2njuqsCkgmfbog.PNG/665d08e2-cec8-4ae9-862a-c5d7d2544560.png",
+      "url": "https://cafe.naver.com/kimchibok/219"
+    },
+    {
       "id": 218,
       "title": "광란의 광장 댄스 파티",
-      "board": "💬 치복 타운 자유 게시판",
+      "board": "💬 치복 온라인 게시판",
       "head": null,
       "author": "김치복",
       "time": 1795695084617,
-      "comments": 0,
+      "comments": 1,
       "likes": 0,
       "image": true,
       "thumb": "https://cafeptthumb-phinf.pstatic.net/MjAyNjExMjZfMjEx/MDAxNzk1Njk1MDc3MDM1.omL0jjSZr4uFp1CMltOPnfRkIT6ztLwdhOOGqdIuKhwg._n0LHACnjd7i3xERbbPvlmlEZF7CiHe6aD_h2-MVpL4g.PNG/image.png",
@@ -19,7 +58,7 @@
     {
       "id": 217,
       "title": "신나는? 감옥 생활",
-      "board": "💬 치복 타운 자유 게시판",
+      "board": "💬 치복 온라인 게시판",
       "head": null,
       "author": "김치복",
       "time": 1795676286750,
@@ -32,7 +71,7 @@
     {
       "id": 216,
       "title": "레인보우 배추와 신나는 추억",
-      "board": "💬 치복 타운 자유 게시판",
+      "board": "💬 치복 온라인 게시판",
       "head": null,
       "author": "김치복",
       "time": 1795675711453,
@@ -45,7 +84,7 @@
     {
       "id": 215,
       "title": "아니;; 첫 잭팟 당첨 됐는데... 이러고 감옥도 못 감",
-      "board": "💬 치복 타운 자유 게시판",
+      "board": "💬 치복 온라인 게시판",
       "head": null,
       "author": "김치복",
       "time": 1795674025480,
@@ -58,7 +97,7 @@
     {
       "id": 214,
       "title": "내 캐릭터 귀엽다",
-      "board": "💬 치복 타운 자유 게시판",
+      "board": "💬 치복 온라인 게시판",
       "head": null,
       "author": "김치복",
       "time": 1795673552040,
@@ -84,7 +123,7 @@
     {
       "id": 212,
       "title": "치복 타운 생활 컨텐츠 대규모 업데이트 개발 스샷",
-      "board": "💬 치복 타운 자유 게시판",
+      "board": "💬 치복 온라인 게시판",
       "head": null,
       "author": "김치복",
       "time": 1795663693567,
@@ -97,7 +136,7 @@
     {
       "id": 211,
       "title": "치복 타운 가구 만드는 중인데 AI 새로운 활용법을 알아 버렸다",
-      "board": "💬 치복 타운 자유 게시판",
+      "board": "💬 치복 온라인 게시판",
       "head": null,
       "author": "김치복",
       "time": 1795626506610,
@@ -110,7 +149,7 @@
     {
       "id": 210,
       "title": "과거의? 치복 타운에서 사는 남자",
-      "board": "💬 치복 타운 자유 게시판",
+      "board": "💬 치복 온라인 게시판",
       "head": null,
       "author": "재빵인데",
       "time": 1795582552137,
@@ -223,45 +262,6 @@
       "image": true,
       "thumb": "https://cafeptthumb-phinf.pstatic.net/MjAyNjExMThfMjk3/MDAxNzk0OTkxNTUwMjA1.XB68mVoS1r8GkrH9JvyJAlhY7vtXOhISY7pJcL9BzEEg.WWkGkjyMhSdQWbFPmycrCarKiaekpEOpy71Mmu0yadMg.PNG/IMG_6872.png",
       "url": "https://cafe.naver.com/kimchibok/202"
-    },
-    {
-      "id": 201,
-      "title": "이제 우리 행복할 수 있을까? [ 림월드 500% 상한해제 (7) ]",
-      "board": "⏰ 영상 알림",
-      "head": "풀치복",
-      "author": "김치복",
-      "time": 1794968487723,
-      "comments": 0,
-      "likes": 0,
-      "image": false,
-      "thumb": null,
-      "url": "https://cafe.naver.com/kimchibok/201"
-    },
-    {
-      "id": 200,
-      "title": "쉬는 시간에 이러고 놉니다 [ 림월드 500% 상한해제 (6.5) ]",
-      "board": "⏰ 영상 알림",
-      "head": "풀치복",
-      "author": "김치복",
-      "time": 1794877589560,
-      "comments": 0,
-      "likes": 0,
-      "image": false,
-      "thumb": null,
-      "url": "https://cafe.naver.com/kimchibok/200"
-    },
-    {
-      "id": 199,
-      "title": "타이난 집 주소 불러라 [ 림월드 500% 상한해제 (6) ]",
-      "board": "⏰ 영상 알림",
-      "head": "풀치복",
-      "author": "김치복",
-      "time": 1794828812343,
-      "comments": 0,
-      "likes": 0,
-      "image": false,
-      "thumb": null,
-      "url": "https://cafe.naver.com/kimchibok/199"
     }
   ]
 }
