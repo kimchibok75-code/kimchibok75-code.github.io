@@ -103,6 +103,7 @@ const FX = {
   bite: r => { tone({ f: 900 * r, t: .05, v: .14 }); tone({ f: 900 * r, t: .05, v: .14, at: .09 }); },
   catch: () => { FX.splash(1.1); arp([67, 72, 76, 79], .07, { v: .17, at: .1 }); },
   plant: r => { noise({ ft: 'lowpass', f: 700 * r, t: .12, v: .22 }); tone({ f: 330 * r, f2: 420 * r, t: .1, v: .1, at: .05 }); },
+  sizzle: () => { noise({ ft: 'highpass', f: 2600, f2: 5200, t: 1.3, v: .22, a: .02 }); noise({ ft: 'bandpass', f: 4200, q: 1.2, t: .9, v: .12, at: .05 }); noise({ ft: 'lowpass', f: 900, f2: 300, t: .5, v: .1 }); },   // 2026-11-28 사우나 물 붓기 (취이익)
   water: r => { for (let i = 0; i < 4; i++) noise({ f: 2600 * r + i * 300, q: 4, t: .08, v: .1, at: i * .06 }); },
   harvest: r => { tone({ f: 500 * r, f2: 900 * r, t: .08, v: .15 }); FX.coin(r * .9); },
   hammer: r => { tone({ type: 'square', f: 1900 * r, t: .03, v: .07, lp: 7000 }); tone({ f: 2800 * r, t: .25, v: .06 }); noise({ ft: 'highpass', f: 4000, t: .05, v: .2 }); },

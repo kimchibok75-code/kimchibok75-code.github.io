@@ -22,7 +22,7 @@ import { Heist } from './heist.js';   // 2026-11-26 💰 분수 도둑 사건
 export { Heist };
 import { CLAUDE_OPEN, claudeOn, claudeSet } from './claude-npc.js';   // 2026-11-25
 import { raidDerive, raidExpPure, raidGold, raidRankMul, RAID as RAID_R, setJobSale, jobSaleOn, WOLF_PET, SKIN_PRESET, JOB_OPEN, JOBS, JOB_REQ, JOB_SK, jobCost, jobPickCost, jobHad, jobOf, jobKills, jobSkHas, jobSkReq, jobFix, kwNeedAsk, kwSplit, CLASSES as KW_CLS, gdgDerive } from '../../assets/js/game-rules.js';   // 2026-11-23 전직 · 황금 던전 버프 빼기
-import { JUMP_COIN, NPC_DELIV, HEIST, GRADE_UP, gradeNext, OPT_N, rollOneOpt, SHARD_BACK, shardBackOf, shardOf, SHARD_SHOP, ITEM_NM_MAX, enhSum, RSCROLL, INV_MAX, rerollOpts, JACK, JACK_ON, GDG_LOCK, bingoCoins, HALL_FUND, wishCost, WISH_PICK, WISH_BLESS, WISH_N, WISH_BUFF_MIN, wishBuff, HUNT_TIX, GOLD_DG, gdgCap, gdgSweep, gdgTix } from '../../assets/js/game-rules.js';
+import { giveExp, JUMP_COIN, NPC_DELIV, HEIST, GRADE_UP, gradeNext, OPT_N, rollOneOpt, SHARD_BACK, shardBackOf, shardOf, SHARD_SHOP, ITEM_NM_MAX, enhSum, RSCROLL, INV_MAX, rerollOpts, JACK, JACK_ON, GDG_LOCK, bingoCoins, HALL_FUND, wishCost, WISH_PICK, WISH_BLESS, WISH_N, WISH_BUFF_MIN, wishBuff, HUNT_TIX, GOLD_DG, gdgCap, gdgSweep, gdgTix } from '../../assets/js/game-rules.js';
 import { maintGet, maintSet, MAINT_MSG } from './maint.js';
 import { track, bumpReject, scan, snapAll, restore, groups, hash as gHash, devOf } from './guard.js';
 export { Raid };
@@ -588,7 +588,7 @@ const gdgTicket = (c, at, need = true) => { const g = c.life.gdg = { ...(c.life.
 // ───── ♨️ 사우나 (2026-11-28 사용자) ─────
 // life.sau = { sec 머문 초, exp 얻은 경험치, got 30분 채움, last 마지막으로 센 시각 } · life.sauB = 사우나 효과 끝나는 시각
 const saTick = (c, at) => { const s = c.life.sau; if (!s) return 0; const add = Math.max(0, Math.min(SAUNA.tickMax, (at - s.last) / 1000)); s.last = at; s.sec += add;
-  const e = Math.round(huntExpN(c, add / 60 / SAUNA.expDiv)); if (e > 0) { addExp(c, e); s.exp += e; } if (!s.got && s.sec >= SAUNA.buffSec) s.got = 1; return e; };
+  const e = Math.round(huntExpN(c, add / 60 / SAUNA.expDiv)); if (e > 0) { const x = giveExp(c, e); if (x.gold) s.gold = (s.gold || 0) + x.gold; else s.exp += e; }   /* 2026-11-28 최고 레벨이면 골드 */ if (!s.got && s.sec >= SAUNA.buffSec) s.got = 1; return e; };
 const saBuff = (c, from) => { c.life.sauB = Math.max(c.life.sauB || 0, from + SAUNA.buffMin * 60e3); cntAdd(c, 'saunaBuff'); };   // 겹치지 않음: 더 늦게 끝나는 쪽 하나만
 const saStale = (c, at) => { const s = c.life.sau; if (s && at - s.last > SAUNA.gap * 1000) { if (s.got) saBuff(c, s.last); delete c.life.sau; } };
 const townOnly = c => { if (c.hunt) fail(400, '사냥 중에는 할 수 없어요. 마을로 돌아온 뒤에 해 주세요'); };
@@ -650,7 +650,7 @@ const GAME = {
   },
   '/api/sauna/enter'(c, b, at) { if (!SAUNA.open && !b._local) fail(400, '사우나는 아직 준비 중이에요'); townOnly(c); notWorking(c); const s = c.life.sau, resume = !!s; if (s) s.last = at; else { c.life.sau = { sec: 0, exp: 0, got: 0, last: at }; cntAdd(c, 'sauna'); } return { sau: c.life.sau, resume }; },
   '/api/sauna/tick'(c, b, at) { if (!c.life.sau) fail(400, '사우나에 있지 않아요'); const e = saTick(c, at); return { sau: c.life.sau, e }; },
-  '/api/sauna/leave'(c, b, at) { const s = c.life.sau; if (!s) return { sau: null }; saTick(c, at); const got = !!s.got; if (got) saBuff(c, at); cntAdd(c, 'saunaSec', Math.round(s.sec)); delete c.life.sau; return { sau: null, got, sec: Math.round(s.sec), exp: s.exp, sauB: c.life.sauB || 0 }; },
+  '/api/sauna/leave'(c, b, at) { const s = c.life.sau; if (!s) return { sau: null }; saTick(c, at); const got = !!s.got; if (got) saBuff(c, at); cntAdd(c, 'saunaSec', Math.round(s.sec)); delete c.life.sau; return { sau: null, got, sec: Math.round(s.sec), exp: s.exp, gold: s.gold || 0, sauB: c.life.sauB || 0 }; },
   // 화면 보호기 (2026-11-20): on 1 = 시작·4분마다 신호, on 0 = 돌아옴. 자동 생활이면 신호 사이 시간만큼 서버가 계산 (효율 100%, 최대 SAVER.gap초씩)
   '/api/saver'(c, b, at, out, env, user) {
     let after = null, legend = null, chronL = null; const L = c.life, k = ['hunt', 'life', 'idle'].includes(b.k) ? b.k : 'idle', sv = L.sv, live = svLive(c, at);
@@ -1042,7 +1042,7 @@ const GAME = {
     if (!res.ok) fail(res.status, j.error || '보상을 받지 못했어요');
     if (j.fail) { c.life.raidGot = start; raidStat(c, j); return { raid: { fail: 1, boss: j.boss, n: j.n, dmg: j.dmg, rank: j.rank }, log: ['raid-fail', j.boss] }; }   // 2026-11-22 5분 안에 못 잡음 / 강제 종료 → 보상 없음
     const D = derive(c), RW = raidReward(c.lv), m = (j.dead ? RAID.deadMul : 1) * (.85 + .3 * Math.min(1, j.share * j.n)) * raidCrowd(j.n10 ?? j.n) * (j.n === 1 ? RAID.solo : 1);   // 2026-11-21 혼자 잡으면 조금 적게 (RAID.solo)
-    let gold = Math.round(raidGold(c.lv, j.rank) * (j.dead ? RAID.deadMul : 1)); /* 2026-11-25 사용자: 쓰러지면 골드도 50% */ const rankMul = raidRankMul(j.rank); /* 2026-11-24 골드 = 레벨 × 66,000 × 순위 배율 (인원·혼자·골드 효과는 골드에 안 씀, 경험치는 그대로) */ const exp = Math.round(raidExpPure(c) *   /* 2026-11-24 기간제 버프 없이 */ m);   /* 2026-11-24 사용자: 내 사냥 30분어치 × 피해 몫·인원·혼자·쓰러짐 배율 */
+    let gold = Math.round(raidGold(c.lv, j.rank) * (j.dead ? RAID.deadMul : 1)); /* 2026-11-25 사용자: 쓰러지면 골드도 50% */ const rankMul = raidRankMul(j.rank); /* 2026-11-24 골드 = 레벨 × 66,000 × 순위 배율 (인원·혼자·골드 효과는 골드에 안 씀, 경험치는 그대로) */ let exp = Math.round(raidExpPure(c) *   /* 2026-11-24 기간제 버프 없이 */ m);   /* 2026-11-24 사용자: 내 사냥 30분어치 × 피해 몫·인원·혼자·쓰러짐 배율 */
     let skin = null, skinLv = 0, skinN = 0; const skins = [];
     // 2026-11-18 전용 스킨은 무조건 1개, RAID.drop2 확률로 2개. 세트 6부위 중 하나씩. 이미 있으면 개수가 늘어 레벨이 오름
     const nDrop = 1 + (Math.random() < RAID.drop2 ? 1 : 0);
@@ -1054,7 +1054,7 @@ const GAME = {
       skins.push({ skin: k, lv: rskLv(rsk[k]), n: rsk[k] });
     }
     if (skins[0]) ({ skin, lv: skinLv, n: skinN } = skins[0]);
-    c.gold += gold; cntAdd(c, 'raidG', gold); const up = addExp(c, exp); c.life.raidGot = start; cntAdd(c, 'raid'); raidStat(c, j); c.hp = D.maxHp; c.hpAt = at;
+    const gx = giveExp(c, exp); if (gx.gold) { gold += gx.gold; exp = 0; } /* 2026-11-28 최고 레벨이면 경험치 몫도 골드 */ c.gold += gold - gx.gold; cntAdd(c, 'raidG', gold); const up = gx.up; c.life.raidGot = start; cntAdd(c, 'raid'); raidStat(c, j); c.hp = D.maxHp; c.hpAt = at;
     return { raid: { boss: j.boss, gold, exp, up, skin, skinLv, skinN, skins, rankMul, crowd: Math.round((raidCrowd(j.n10 ?? j.n) - 1) * 100), solo: j.n === 1 ? Math.round((1 - RAID.solo) * 100) : 0, dead: j.dead, rank: j.rank, n: j.n, dmg: j.dmg }, log: ['raid', `${gold} ${exp} ${skins.map(x => x.skin).join(' ')}`.trim()],
       chron: ['raid', `${RAID_BOSS[j.boss]?.n || '레이드'} 레이드에 성공했어요!`] };   // 2026-11-20 마을 소식에서는 한 레이드를 한 줄로 묶어 보여 줌 (news)
   },
@@ -1111,6 +1111,7 @@ const GAME = {
     if (it) {   // 쓰는 물건: 사면 바로 효과
       const have = c.life[S.coin] || 0; if (have < it.cost) fail(400, `이벤트 코인이 ${it.cost - have}개 모자라요`);
       c.life[S.coin] = have - it.cost; const r = { ev: k, log: ['event-buy', k] };
+      if (it.cpn === 'exp' && c.lv >= LV_CAP) fail(400, '최고 레벨이라 경험치 쿠폰은 쓸 수 없어요');   // 2026-11-28
       if (k === 'pouch') { r.gold = huntGoldN(c, it.min); c.gold += r.gold; cntAdd(c, 'eventG', r.gold); }
       else if (it.rs) { const s = c.life.rsc = { ...(c.life.rsc || {}) }; s[it.rs] = (s[it.rs] || 0) + 1; r.rs = it.rs; r.rsn = s[it.rs]; }   // 옵션 변경권 1장
       else { const cp = c.life.cpn = { ...(c.life.cpn || {}) }; cp[it.cpn] = Math.max(cp[it.cpn] || 0, at) + it.min * 60e3; r.until = cp[it.cpn]; }
@@ -1240,9 +1241,9 @@ const GAME = {
   },
   '/api/guide/claim'(c) {
     const P = guideProg(c); if (!P) fail(400, '가이드 퀘스트를 모두 끝냈어요'); if (!P.ok) fail(400, `아직 다 못 했어요 (${P.n} / ${P.v})`);
-    const r = P.q[8], exp = guideExp(c.lv); c.gold += r.gold || 0; cntAdd(c, 'guideG', r.gold || 0); c.life.res.wood += r.wood || 0; c.life.res.stone += r.stone || 0; addExp(c, exp);
+    const r = P.q[8], exp = guideExp(c.lv); c.gold += r.gold || 0; cntAdd(c, 'guideG', r.gold || 0); c.life.res.wood += r.wood || 0; c.life.res.stone += r.stone || 0; const gx = giveExp(c, exp);   /* 2026-11-28 최고 레벨이면 경험치 몫도 골드 */
     const nx = guideNext(c); if (!nx) cntAdd(c, 'guideDone'); c._noEarn = 1;
-    return { guide: { done: P.q[0], r, exp, end: !nx }, lexp: exp, log: ['guide', P.q[0]] };
+    return { guide: { done: P.q[0], r: gx.gold ? { ...r, gold: (r.gold || 0) + gx.gold } : r, exp: gx.gold ? 0 : exp, end: !nx }, lexp: gx.gold ? 0 : exp, log: ['guide', P.q[0]] };
   },
   '/api/wolf'(c, b) { const v = Number(b.k); if (!Number.isInteger(v) || v < 1 || v > WOLF_PET.n) fail(400, '없는 늑대예요'); if (jobOf(c) !== 'wildhunter') fail(400, '와일드헌터만 늑대를 고를 수 있어요'); c.life.wolf = v; },   // 2026-11-23 동행 늑대
   '/api/acc/buy'(c, b) {   // 2026-11-26 악세사리 사기 (값은 가진 악세사리 수만큼 두 배씩) → 바로 낌

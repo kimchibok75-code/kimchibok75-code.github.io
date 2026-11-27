@@ -2223,7 +2223,7 @@ a.iconbtn { color: inherit; text-decoration: none; }
     <div class="placebar" id="placeBar" hidden><span id="placeMsg"></span><button class="mini main" id="placeOk" type="button">여기에 짓기</button><button class="mini" id="placeNo" type="button">취소</button></div>
     <section class="qbox" id="questBox" hidden aria-label="임무"></section>
     <section class="raidbox" id="raidBox" hidden aria-label="레이드">
-      <div class="rb-top"><b id="raidTitle">🐉 레드 드래곤 레이드</b><span id="raidN">1명</span><button class="rb-out" id="raidNow" type="button" hidden title="개발자: 모집을 건너뛰고 바로 시작">⚡ 바로 시작</button><label class="rb-auto" id="raidAutoL" hidden title="끄면 직접 움직이고 공격 키(버튼)로 공격해요"><input type="checkbox" id="raidAuto" checked> 자동 전투</label><button class="rb-out" id="raidOut" type="button">🚪 나가기</button><button class="rb-min" id="raidMin" type="button" aria-label="레이드 정보 접기" title="접기 / 펼치기">▲</button></div>
+      <div class="rb-top"><b id="raidTitle">🐉 레드 드래곤 레이드</b><span id="raidN">1명</span><button class="hbmin hbwish" id="saWish" type="button" hidden title="소원 분수" aria-label="소원 분수 열기">⛲</button><button class="rb-out" id="raidNow" type="button" hidden title="개발자: 모집을 건너뛰고 바로 시작">⚡ 바로 시작</button><label class="rb-auto" id="raidAutoL" hidden title="끄면 직접 움직이고 공격 키(버튼)로 공격해요"><input type="checkbox" id="raidAuto" checked> 자동 전투</label><button class="rb-out" id="raidOut" type="button">🚪 나가기</button><button class="rb-min" id="raidMin" type="button" aria-label="레이드 정보 접기" title="접기 / 펼치기">▲</button></div>
       <div class="rb-bar"><i id="raidHp"></i><span id="raidHpT">100%</span></div>
       <p id="raidMsg"></p>
       <div class="hb-sk" id="raidSk" aria-label="스킬 쿨타임"></div>
@@ -4210,6 +4210,8 @@ function showErr(e) {
 }
 // 2026-11-21 오류를 서버에 모음 (관리자 화면 → 🐞 오류). 같은 오류는 한 번만, 한 번 켤 때 모두 8개까지, 3초 모아서 보냄
 const ERRQ = { seen: new Set(), q: [], t: null, n: 0 };
+// 2026-11-28 사용자: 버튼 처리 중 생긴 코드 오류(영어 글)는 토스트로만 보이고 오류 기록에 안 남았음 → 서버가 보낸 안내(한국어 · status 있음)가 아니면 오류 기록으로도 보냄
+function toastErr(x) { try { toast(x?.message || String(x)); } catch {} if (x && !x.status && !/[가-힣]/.test(String(x.message || x))) errSend(x); }
 function errSend(e) {
   try {
     if (!token) return;
@@ -4863,7 +4865,7 @@ function openHuntSelect() {
     huntBusy = true;
     try { if (!ART['hbg-' + FIELDS[+i].id]) await Promise.race([loadHuntBg(FIELDS[+i]), new Promise(r => setTimeout(r, 6000))]);   // 바닥 그림을 먼저 받고 들어감
       const j = await api('/api/hunt/start', { f: +i }); took(j); try { localStorage.setItem('cbt-lastf', i); } catch {} closeModal(); closePanel(); sysMsg(`${FIELDS[+i].i} ${FIELDS[+i].n}에 들어왔어요. 자동 사냥 시작!`); logAct(`${FIELDS[+i].n} 사냥 시작`); }
-    catch (x) { toast(x.message); } finally { huntBusy = false; }
+    catch (x) { toastErr(x); } finally { huntBusy = false; }
   }));
 }
 let huntBusy = false, syncT = null;
@@ -4988,7 +4990,7 @@ async function raidQuick(bs) {
     await raidJoin(o.start); if (RAIDQ.mine !== o.start) return;
     const r = await api('/api/admin/raid-now', {}); RAIDQ.mine = r.start; RAIDQ.mboss = bs; try { localStorage.setItem('cbt-raidjoin', String(r.start)); } catch {}
     toast('⚡ 3초 뒤 시작해요'); raidGo();
-  } catch (e) { toast(e.message); }
+  } catch (e) { toastErr(e); }
 }
 async function raidJoin(start) {
   if (RD || RAIDQ.busy) return; RAIDQ.busy = true;
@@ -4998,7 +5000,7 @@ async function raidJoin(start) {
     closeModal(); raidChip(); sfx('pop');
     toast(HT ? '✅ 레이드 참여 신청! 사냥은 계속하고, 시작 5초 전에 레이드로 가요 (끝나면 이 사냥터로 돌아와요)' : '✅ 레이드 참여 신청! 하던 일은 계속하고, 시작 5초 전에 레이드로 가요');
     if (srvNow() >= start - RAID_PRE) raidGo();
-  } catch (x) { toast(x.message); } finally { RAIDQ.busy = false; }
+  } catch (x) { toastErr(x); } finally { RAIDQ.busy = false; }
 }
 // 시작 5초 전: 하던 사냥·낚시를 정리하고 레이드 맵으로 (사냥터에서 왔으면 끝난 뒤 그 사냥터로)
 async function raidGo() {
@@ -5340,7 +5342,7 @@ $('#raidOut').onclick = leaveRaid; $('#jpOut').onclick = leaveRaid;
 $('#raidNow').onclick = async () => {
   if (!RD || RD.bg || RD.gd || RD.jk || RD.jp || !DEVB() || srvNow() >= RD.start) return;
   const bn = $('#raidNow'); bn.disabled = true;
-  try { const r = await api('/api/admin/raid-now', {}); raidStart(r.start); toast('⚡ 3초 뒤 보스가 나와요'); } catch (e) { toast(e.message); }
+  try { const r = await api('/api/admin/raid-now', {}); raidStart(r.start); toast('⚡ 3초 뒤 보스가 나와요'); } catch (e) { toastErr(e); }
   bn.disabled = false;
 };
 // 서버가 레이드 시작 시각을 앞당기면 (바로 시작) 모두의 화면도 맞춤
@@ -5367,7 +5369,7 @@ function exitRaid() {
 async function huntBack(i) {
   if (HT || RD || huntBusy || me.lv < FIELDS[i].min) return; huntBusy = true;
   try { const j = await api('/api/hunt/start', { f: i }); took(j); sysMsg(`${FIELDS[i].i} ${FIELDS[i].n}(으)로 돌아왔어요. 자동 사냥 다시 시작!`); toast(`${FIELDS[i].i} 레이드 전에 있던 ${FIELDS[i].n}(으)로 돌아왔어요`); }
-  catch (x) { toast(x.message); } finally { huntBusy = false; }
+  catch (x) { toastErr(x); } finally { huntBusy = false; }
 }
 // ───── 빙고 (2026-11-21, OX 퀴즈 대신) ─────
 // 관리자가 열면 마을 모두에게 2분 모집 창 → 참여하면 모집이 끝날 때 빙고 레이스 맵(RD.bg)으로. 레이드와 같은 RD 자리를 써서 '레이드 중' 막기(사냥·낚시·저장 등)가 그대로 걸림
@@ -5462,7 +5464,7 @@ async function bgJoin(start) {
     const j = await api('/api/bingo/join', { start }); took(j); jobQuitMsg(j.jobQuit); BGQ.joined = j.bingo?.n || BGQ.joined;
     try { localStorage.setItem('cbt-bingo', String(start)); } catch {}
     closeModal(); toast('✅ 빙고 레이스 참여 신청! 모집이 끝나면 빙고 레이스 맵으로 가요'); bgChip();
-  } catch (x) { toast(x.message); } finally { BGQ.busy = false; }
+  } catch (x) { toastErr(x); } finally { BGQ.busy = false; }
 }
 function enterBingo(start) {
   if (RD?.sa) saYield();
@@ -5730,7 +5732,7 @@ function jpSheet() {
 }
 // 2026-11-24 개발자: 참여 안 했으면 참여하고 → 모집을 건너뛰어 3초 뒤 시작
 async function jpNow(start) {
-  try { if (jpMine() !== start) await jpJoin(start); const r = await api('/api/admin/jump-now', {}); JPQ.open = r.start; JPQ.end = r.end; if (r.seed) JPQ.seed = r.seed; jpSetMine(r.start); closeModal(); toast('⚡ 3초 뒤 점프 레이스가 시작돼요'); jpChip(); } catch (e) { toast(e.message); }
+  try { if (jpMine() !== start) await jpJoin(start); const r = await api('/api/admin/jump-now', {}); JPQ.open = r.start; JPQ.end = r.end; if (r.seed) JPQ.seed = r.seed; jpSetMine(r.start); closeModal(); toast('⚡ 3초 뒤 점프 레이스가 시작돼요'); jpChip(); } catch (e) { toastErr(e); }
 }
 function jpChip() {
   const c = $('#jpChip'), start = JPQ.open, l = start ? Math.ceil((start - srvNow()) / 1000) : 0, mine = !!start && jpMine() === start;
@@ -5751,7 +5753,7 @@ async function jpJoin(start) {
     standUp(me);
     const j = await api('/api/jump/join', { start }); took(j); jobQuitMsg(j.jobQuit); JPQ.joined = j.jump?.n || JPQ.joined; if (j.jump?.seed) JPQ.seed = j.jump.seed;
     jpSetMine(start); closeModal(); toast('✅ 점프 레이스 참여 신청! 모집이 끝나면 점프 레이스로 가요'); jpChip();
-  } catch (x) { toast(x.message); } finally { JPQ.busy = false; }
+  } catch (x) { toastErr(x); } finally { JPQ.busy = false; }
 }
 function enterJump(start) {
   if (RD?.sa) saYield();
@@ -6122,7 +6124,7 @@ function exitJump() { document.getElementById('jpRank')?.remove(); document.body
 // ───── 💰 분수 도둑 사건 (2026-11-26, 사용자 지시서) ─────
 // 서버 heist.js가 사건을 맡고, 화면은 마을 알림({t:'heist'})과 /api/heist로만 갱신 (반복 요청 없음). 시간은 서버 시각으로 카운트다운
 // 당첨자 고르기 창(heistChoose) → 목격 팝업(#hsBox) → 체포 연출 → 감옥 맵(RD.jl: 자동 채석 · 매수 · 공범 지목 · 목격자 관람)
-const hact = async (p, b) => { try { const j = await api(p, b); actSnd?.(p); return j; } catch (x) { sfx('error'); toast(x.message); return null; } };   // 도둑 사건 API는 내 정보(me)를 안 돌려줘서 act 대신 (예전엔 took이 'char' 오류)
+const hact = async (p, b) => { try { const j = await api(p, b); actSnd?.(p); return j; } catch (x) { sfx('error'); toastErr(x); return null; } };   // 도둑 사건 API는 내 정보(me)를 안 돌려줘서 act 대신 (예전엔 took이 'char' 오류)
 const HSQ = { mine: '', choose: null, rec: null, joined: '', box: null, tick: null, chip: null };
 const hsLeft = end => Math.max(0, Math.ceil((end - srvNow()) / 1000));
 const hsMS = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
@@ -6385,13 +6387,13 @@ function saFree(x, y) {
   if (!inF && !inExit) return false;
   return !SA.blocks.some(([a, b, c, d]) => x > a && x < c && y > b && y < d);
 }
-const saLook = b => { const A = accOf(b); return { ...b, hat: 'sauna', hatHair: false, hair: 'none', suit: 'sauna', wsk: {}, equip: {}, aura: '', tool: null, toolW: undefined, fz: null, brag: null, dance: 0, acc: A ? { g: A.g, b: A.b, c: A.c } : null }; };
+const saLook = b => { const A = accOf(b); return { ...b, hat: 'sauna', hatHair: true, suit: 'sauna', wsk: {}, equip: {}, aura: '', tool: null, toolW: undefined, fz: null, brag: null, dance: 0, acc: A ? { g: A.g, b: A.b, c: A.c } : null }; };
 const saZoom = () => Math.max(.6, Math.min(PHONE ? 1.7 : 2.2, Math.min(W / SA.W, H / SA.H) * (PHONE ? 1.3 : 1)));
 async function saEnter(resume) {
   if (RD) return toast('지금은 사우나에 들어갈 수 없어요');
   if (HT) return toast('사냥 중에는 들어갈 수 없어요');
   if (me.job) return toast('☕ 알바 중에는 들어갈 수 없어요');
-  let j; try { j = await api('/api/sauna/enter', {}); took(j); } catch (x) { if (resume) { try { localStorage.removeItem('cbt-sauna'); } catch {} } return toast(x.message); }
+  let j; try { j = await api('/api/sauna/enter', {}); took(j); } catch (x) { if (resume) { try { localStorage.removeItem('cbt-sauna'); } catch {} } return toastErr(x); }
   if (RD || HT) return;
   loadArt('sauna-bg');
   if (me.room) toTown();
@@ -6430,9 +6432,9 @@ async function saLeaveAsk() {
   if (!RD?.sa || RD.asking) return; RD.asking = true;
   try {
     if (!(await ask('정말 나가시겠습니까?\n머문 시간은 이어지지 않습니다.', { title: '♨️ 사우나 나가기', ok: '나가기', no: '더 있을래요', danger: true }))) return;
-    let j; try { j = await api('/api/sauna/leave', {}); took(j); } catch (x) { return toast(x.message); }
+    let j; try { j = await api('/api/sauna/leave', {}); took(j); } catch (x) { return toastErr(x); }
     saExit();
-    if (j.got) { sfx('levelup'); toast(`♨️ 사우나 효과 시작! ${SAUNA.buffMin}분 동안 경험치 +${SAUNA.fx.expP}%`); } else toast(`♨️ 사우나에서 나왔어요 · 경험치 +${fmtN(j.exp || 0)}`);
+    if (j.got) { sfx('levelup'); toast(`♨️ 사우나 효과 시작! ${SAUNA.buffMin}분 동안 ${me.lv >= LV_CAP ? "골드" : "경험치"} +${SAUNA.fx.expP}%`); } else toast(me.lv >= LV_CAP ? `♨️ 사우나에서 나왔어요 · 골드 +${fmtN(j.gold || 0)}` : `♨️ 사우나에서 나왔어요 · 경험치 +${fmtN(j.exp || 0)}`);
   } finally { if (RD?.sa) { RD.asking = false; if (me.y > SA.floor[3] - 4) me.y = SA.floor[3] - 14; } }
 }
 function saPose(k) {
@@ -6448,9 +6450,35 @@ function saPick(x, y, r = 24) {
   SA.pills.forEach((s, i) => { const d = Math.hypot(x - (s.x - s.hd * 18), y - s.y); if (d < bd) { bd = d; best = 100 + i; } });
   return best;
 }
+const SA_ST = { x: 385, y: 290, box: [298, 212, 472, 368], cd: 2.2 };
+const saStoveHit = (x, y) => x > SA_ST.box[0] && x < SA_ST.box[2] && y > SA_ST.box[1] && y < SA_ST.box[3];
+const saStoveNear = () => me.x > SA_ST.box[0] - 34 && me.x < SA_ST.box[2] + 34 && me.y > SA_ST.box[1] - 30 && me.y < SA_ST.box[3] + 40;
+function saStoveGo() {   // 화로 둘레에서 가장 가까운 빈 자리로
+  if (saStoveNear()) return saPour();
+  const [a, b, c, d] = SA_ST.box, cand = [[me.x, b - 14], [me.x, d + 12], [a - 16, me.y], [c + 16, me.y]].map(([x, y]) => [Math.max(a - 16, Math.min(c + 16, x)), Math.max(b - 14, Math.min(d + 12, y))]).filter(([x, y]) => saFree(x, y));
+  if (!cand.length) return saPour();
+  cand.sort((p, q) => Math.hypot(p[0] - me.x, p[1] - me.y) - Math.hypot(q[0] - me.x, q[1] - me.y));
+  if (me.sp >= 0) saPose(-1);
+  RD.goal = { x: cand[0][0], y: cand[0][1] }; RD.pend = 'pour';
+}
+function saPour() {
+  const now = performance.now(); if (now - (RD.pourAt || 0) < SA_ST.cd * 1000) return; RD.pourAt = now;
+  if (me.sp >= 0) saPose(-1);
+  if (Math.abs(SA_ST.x - me.x) > 4) me.dir = SA_ST.x < me.x ? -1 : 1;
+  saPourFx(me); netSend({ t: 'atk', a: 4 });
+}
+function saPourFx(p) {   // 바가지 물줄기 → 0.35초 뒤 돌에 닿으며 취이익 + 김 왈칵
+  const sx = p.x + (SA_ST.x < p.x ? -12 : 12), sy = p.y - 30, tx = SA_ST.x + (Math.random() - .5) * 40, ty = SA_ST.y + 8 + (Math.random() - .5) * 20;
+  (RD.pour ||= []).push({ sx, sy, tx, ty, t: 0 });
+  if (p === me || Math.hypot(p.x - me.x, p.y - me.y) < 260) sfx('water', 1);
+  setTimeout(() => { if (!RD?.sa) return; if (p === me || Math.hypot(p.x - me.x, p.y - me.y) < 320) sfx('sizzle'); if (p === me) RD.shake = Math.max(RD.shake || 0, .12);
+    for (let i = 0; i < 26; i++) RD.steam.push({ x: tx + (Math.random() - .5) * 70, y: ty - Math.random() * 16, t: 0, life: 2.6 + Math.random() * 2.4, r: 14 + Math.random() * 14, g: 50 + Math.random() * 50, vy: 38 + Math.random() * 46, ph: Math.random() * 6.28, sw: 8 + Math.random() * 12, a: .22 + Math.random() * .16 });
+    for (let i = 0; i < 10; i++) (RD.drops ||= []).push({ x: tx, y: ty, vx: (Math.random() - .5) * 130, vy: -60 - Math.random() * 90, t: 0 }); }, 350);
+}
 const saSignHit = (x, y) => Math.abs(x - SA.sign.x) < 24 && y > SA.sign.y - 52 && y < SA.sign.y + 8;
 function saTap(x, y) {
   if (saSignHit(x, y)) return saSign();
+  if (saStoveHit(x, y)) return saStoveGo();   // 2026-11-28 화로에 물 붓기
   if (x >= SA.exit[0] && x <= SA.exit[1] && y > SA.floor[3] + 2) return saLeaveAsk();
   const k = saPick(x, y);
   if (k != null) { if (k === me.sp) return saPose(-1); const s = saSpot(k); if (me.sp >= 0) saPose(-1); RD.goal = { x: s.ax, y: s.ay }; RD.pend = k; return; }
@@ -6460,6 +6488,7 @@ function saTap(x, y) {
 function saUse() {
   if (Math.hypot(me.x - SA.sign.x, me.y - SA.sign.y) < 46) return saSign();
   if (me.sp >= 0) return saPose(-1);
+  if (saStoveNear()) return saPour();   // 2026-11-28 화로 옆이면 물 붓기
   const k = saPick(me.x, me.y - 6, 46); if (k != null) { const s = saSpot(k); RD.goal = { x: s.ax, y: s.ay }; RD.pend = k; }
 }
 function saSign() {
@@ -6471,14 +6500,16 @@ function saSign() {
       <li>🚪 나가면 머문 시간은 처음부터 다시 세요</li>
       <li>🛡️ 레이드 · 이벤트 · 업데이트로 잠깐 튕기면 다시 들어올 때 머문 시간이 이어져요</li>
       <li>🪑 의자를 누르면 앉고, 목침을 누르면 누워서 쉬어요 (다시 누르거나 움직이면 일어나요)</li>
-      <li>👕 안경 · 수염 · 눈 스킨만 빼고 모두 사우나 옷으로 바뀌어요 (보이는 모습만, 장비는 그대로)</li>
+      <li>👕 헤어 · 안경 · 수염 · 눈 스킨만 빼고 모두 사우나 옷으로 바뀌어요 (보이는 모습만, 장비는 그대로)</li>
+      <li>💧 가운데 화로를 누르면 물을 부어 김을 올려요</li>
+      <li>⛲ 위쪽 현황판의 ⛲ 버튼으로 사우나에서도 분수를 빌 수 있어요</li>
       <li>🚫 사우나에서는 공격 · 점프를 할 수 없어요</li></ul><p class="sa-ask">📮 사우나 관련 건의 받습니다!</p></div>` }));
 }
 function saHud() {
   if (!RD?.sa) return; const s = saSec(), got = RD.sau?.got || s >= SAUNA.buffSec;
   $('#raidN').textContent = `👥 ${people.filter(p => p.room === SAUNAR && shown(p)).length + 1}명`;
   // 2026-11-28 사용자: 현황판 = 머문 시간 · 얻은 경험치 · 사우나 효과 (세 줄 + 30분 막대)
-  const el = $('#raidMsg'), h = `<span class="sa-hud"><span><em>⏱ 머문 시간</em><b>${fmtSec(Math.floor(s))}</b></span><span><em>✨ 얻은 경험치</em><b>+${fmtN(RD.sau?.exp || 0)}</b></span><span><em>♨️ 사우나 효과</em><b class="${got ? 'ok' : ''}">${got ? '획득 ✅' : `미획득 · ${fmtSec(Math.max(0, Math.ceil(SAUNA.buffSec - s)))} 남음`}</b></span><i class="sa-bar"><s style="width:${Math.min(100, s / SAUNA.buffSec * 100).toFixed(1)}%"></s></i></span>`;
+  const el = $('#raidMsg'), h = `<span class="sa-hud"><span><em>⏱ 머문 시간</em><b>${fmtSec(Math.floor(s))}</b></span>${me.lv >= LV_CAP ? `<span><em>🪙 얻은 골드</em><b>+${fmtN(RD.sau?.gold || 0)}</b></span>` : `<span><em>✨ 얻은 경험치</em><b>+${fmtN(RD.sau?.exp || 0)}</b></span>`}<span><em>♨️ 사우나 효과</em><b class="${got ? 'ok' : ''}">${got ? '획득 ✅' : `미획득 · ${fmtSec(Math.max(0, Math.ceil(SAUNA.buffSec - s)))} 남음`}</b></span><i class="sa-bar"><s style="width:${Math.min(100, s / SAUNA.buffSec * 100).toFixed(1)}%"></s></i></span>`;
   if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; }
 }
 function saUpdate(dt) {
@@ -6486,7 +6517,7 @@ function saUpdate(dt) {
   netTrack();
   const sd = steerDir(); let vx = 0, vy = 0;
   if (sd) { const l = Math.hypot(sd[0], sd[1]) || 1; vx = sd[0] / l; vy = sd[1] / l; RD.goal = null; RD.pend = null; }
-  else if (RD.goal) { const dx = RD.goal.x - me.x, dy = RD.goal.y - me.y, d = Math.hypot(dx, dy); if (d < 5) { RD.goal = null; if (RD.pend != null) { const k = RD.pend; RD.pend = null; saPose(k); } } else { vx = dx / d; vy = dy / d; } }
+  else if (RD.goal) { const dx = RD.goal.x - me.x, dy = RD.goal.y - me.y, d = Math.hypot(dx, dy); if (d < 5) { RD.goal = null; if (RD.pend != null) { const k = RD.pend; RD.pend = null; if (k === 'pour') saPour(); else saPose(k); } } else { vx = dx / d; vy = dy / d; } }
   if ((vx || vy) && me.sp >= 0) saPose(-1);
   let moved = false;
   if (vx || vy) { const sp = me.speed || 165, nx = me.x + vx * sp * dt, ny = me.y + vy * sp * dt;
@@ -6496,6 +6527,9 @@ function saUpdate(dt) {
   me.moving = moved && me.sp < 0;
   if (Math.random() < dt * 3.2) RD.steam.push({ x: 340 + Math.random() * 90, y: 262 + Math.random() * 26, t: 0, life: 5.5 + Math.random() * 3, r: 16 + Math.random() * 10, g: 40 + Math.random() * 30, vy: 9 + Math.random() * 6, ph: Math.random() * 6.28, sw: 5 + Math.random() * 7, a: .09 + Math.random() * .07 });
   for (const p of RD.steam) { p.t += dt; p.y -= p.vy * dt; p.vy *= 1 - dt * .12; }   /* 2026-11-28 사용자: 김을 더 리얼하게 흐리게 */ RD.steam = RD.steam.filter(p => p.t < p.life);
+  if (RD.pour) { for (const w of RD.pour) w.t += dt; RD.pour = RD.pour.filter(w => w.t < .45); }
+  if (RD.drops) { for (const d of RD.drops) { d.t += dt; d.x += d.vx * dt; d.y += d.vy * dt; d.vy += 420 * dt; } RD.drops = RD.drops.filter(d => d.t < .5); }
+  if (RD.shake > 0) RD.shake = Math.max(0, RD.shake - dt);
   if ((RD.hudT = (RD.hudT || 0) - dt) <= 0) { RD.hudT = .25; saHud(); }
 }
 const saSteamImg = () => saSteamImg.c ||= (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 96; const g = cv.getContext('2d'), gr = g.createRadialGradient(48, 48, 0, 48, 48, 48); gr.addColorStop(0, 'rgba(255,250,244,1)'); gr.addColorStop(.35, 'rgba(255,248,240,.55)'); gr.addColorStop(.7, 'rgba(255,246,236,.16)'); gr.addColorStop(1, 'rgba(255,246,236,0)'); g.fillStyle = gr; g.fillRect(0, 0, 96, 96); return cv; })();
@@ -6504,6 +6538,7 @@ function saSpaceHint(now) {
   if (!PC_KEYS || me.sp >= 0 || RD.goal) return;
   let lx, ly;
   if (Math.hypot(me.x - SA.sign.x, me.y - SA.sign.y) < 46) { lx = SA.sign.x; ly = SA.sign.y - 64; }
+  else if (saStoveNear()) { lx = SA_ST.x; ly = SA_ST.box[1] - 8; }   // 2026-11-28 화로 물 붓기
   else { const k = saPick(me.x, me.y - 6, 46); if (k == null || people.some(p => p.room === SAUNAR && p.sp === k)) return; const s = saSpot(k); if (k >= 100) { lx = s.x - s.hd * 18; ly = s.y - 20; } else { lx = s.x; ly = s.y - 54; } }
   const y = ly + Math.sin(now / 260) * 1.5;
   ctx.save(); ctx.globalAlpha = .92; ctx.font = '800 9px "IBM Plex Sans KR", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -6532,6 +6567,9 @@ function saRender(now) {
   const list = [saObj(me, true)];
   for (const p of people) if (p.room === SAUNAR && shown(p)) list.push(saObj(p, false));
   list.sort((a, b) => (a.ty ?? a.y) - (b.ty ?? b.y)).forEach(o => drawChar(ctx, o.x, o.y, o, clock));
+  for (const w of RD.pour || []) { const k = Math.min(1, w.t / .35), n = 7; ctx.fillStyle = 'rgba(170,215,255,.85)';   // 2026-11-28 바가지 물줄기
+    for (let i = 0; i < n; i++) { const q = Math.max(0, k - i * .05); if (q <= 0) continue; const x = w.sx + (w.tx - w.sx) * q, y = w.sy + (w.ty - w.sy) * q - Math.sin(q * Math.PI) * 26; ctx.globalAlpha = (1 - i / n) * (w.t < .35 ? 1 : 1 - (w.t - .35) / .1); ctx.beginPath(); ctx.ellipse(x, y, 2.6 - i * .2, 3.4 - i * .25, 0, 0, 7); ctx.fill(); } ctx.globalAlpha = 1; }
+  for (const d of RD.drops || []) { ctx.globalAlpha = 1 - d.t / .5; ctx.fillStyle = '#d8eeff'; ctx.beginPath(); ctx.arc(d.x, d.y, 1.6, 0, 7); ctx.fill(); } ctx.globalAlpha = 1;
   { const im = saSteamImg(); for (const p of RD.steam) { const k = p.t / p.life, fade = Math.min(1, k / .25) * Math.min(1, (1 - k) / .45), r = p.r + p.g * k, x = p.x + Math.sin(p.ph + p.t * .9) * p.sw * k; ctx.globalAlpha = p.a * fade * fade; ctx.drawImage(im, x - r, p.y - r * .85, r * 2, r * 1.7); } ctx.globalAlpha = 1; }
   saSpaceHint(now);
   for (const o of list) nameTag(o.lie ? { ...o, y: o.y + 22 } : o, now);
@@ -6607,7 +6645,7 @@ async function jkJoin(start) {
     const j = await api('/api/jack/join', { start }); took(j); jobQuitMsg(j.jobQuit); JKQ.joined = j.jack?.n || JKQ.joined; if (j.jack?.end) JKQ.end = j.jack.end;
     jkSetMine(start); closeModal();
     if (srvNow() >= start) enterJack(start); else { toast(HT ? '✅ 잭팟 레이드 참여 신청! 사냥은 계속하고, 시작하면 잭팟 맵으로 가요 (끝나면 이 사냥터로 돌아와요)' : '✅ 잭팟 레이드 참여 신청! 시작하면 잭팟 맵으로 가요'); jkChip(); }
-  } catch (x) { toast(x.message); } finally { JKQ.busy = false; }
+  } catch (x) { toastErr(x); } finally { JKQ.busy = false; }
 }
 async function enterJack(start) {
   if (RD?.sa) saYield();
@@ -6875,7 +6913,7 @@ async function jkAdminOpen() {
   if (!me.admin) return;
   if (!(await ask('지금부터 1분 모집하는 잭팟 레이드를 열어요. 당첨자는 가장 최근 분수 잭팟 당첨자, 걸리는 돈은 지금 잭팟 금액의 10%를 내 골드에서 빼요 (모자라면 마이너스).', { title: '💰 잭팟 레이드 강제로 열기', ok: '열기', danger: true }))) return;
   try { const j = await api('/api/admin/jack', {}); took(j); toast(`💰 잭팟 레이드를 열었어요 · 당첨자 ${j.jack.win || '?'} (${fmtN(j.jack.pool)}골드)`); JKQ.asked = 0; setTimeout(jkCheck, 300); }
-  catch (x) { toast(x.message); }
+  catch (x) { toastErr(x); }
 }
 // ───── 🪙 던전 (2026-11-22) ─────
 // 던전 입구 → 던전 고르기(dgSelect) → 그 던전 안내 + 입장(gdgSheet) → 티켓 1장으로 30초
@@ -8809,7 +8847,7 @@ async function huntDie() {
   if (CLONE) { CLONE.deaths++; me.hp = derive().maxHp; floatText(me.x, me.y - 60, '💀 쓰러짐 → 다시 일어남', '#ff7b6b', 15, 1.2); return; }
   HT.dying = true; me.hp = 0; sfx('die'); floatText(me.x, me.y - 60, '쓰러짐…', '#ff7b6b', 18, 1.2);
   try { took(await api('/api/hunt/leave', { pu: puTake(), died: true })); }
-  catch (x) { toast(x.message); if (HT) { HT.dying = false; me.hp = 1; } }
+  catch (x) { toastErr(x); if (HT) { HT.dying = false; me.hp = 1; } }
 }
 async function huntSync(force) {
   if (SV.on || !HT || HT.gd || HT.dying || huntBusy || S.away || (!force && document.visibilityState === 'hidden')) return;
@@ -10218,14 +10256,15 @@ $('#hbMin').onclick = () => setHbMin(!$('#huntBox').classList.contains('min'));
     const top = Math.max(56, Math.round(b - st.getBoundingClientRect().top + 6)) + 'px'; if (hb.style.top !== top) hb.style.top = top;
   } };
   setInterval(place, 500); addEventListener('resize', place); }
-$('#hbWish').onclick = () => openWish();   // 2026-11-23 사냥 중에도 소원 분수 창
+$('#hbWish').onclick = () => openWish();
+$('#saWish').onclick = () => openWish();   // 2026-11-28 사용자: 사우나에서도 분수   // 2026-11-23 사냥 중에도 소원 분수 창
 $('#wishBtn').onclick = () => openWish();   // 2026-11-23 마을에서도 어디서든 (오른쪽 ⛲ 분수)
-setInterval(() => { const L = me?.life; if (!L) return; const on = Date.now() >= wishReadyAt(L.wishAt || 0); $('#wishBtn').classList.toggle('on', on); $('#hbWish').classList.toggle('on', on); }, 1000);   // 빌 수 있으면 선명하게
+setInterval(() => { const L = me?.life; if (!L) return; const on = Date.now() >= wishReadyAt(L.wishAt || 0); $('#wishBtn').classList.toggle('on', on); $('#hbWish').classList.toggle('on', on); const sw = $('#saWish'); sw.hidden = !RD?.sa; sw.classList.toggle('on', on); }, 1000);   // 빌 수 있으면 선명하게
 setHbMin(false);   // 처음엔 펼친 채로
 $('#hbBack').onclick = async () => {
   if (huntBusy) return; huntBusy = true;
   try { const j = await api('/api/hunt/leave', { pu: puTake(), }); const died = j.hunt?.died; took(j); if (!died && j.summary) { openModal(`<h3>🏠 마을로 돌아왔어요</h3>${huntSummary(j.summary)}<button class="btn main" data-close>확인</button>`); logAct(`${FIELDS[j.summary.f].n} 사냥: ${j.summary.kills}마리, +${j.summary.exp} EXP`); } }
-  catch (x) { toast(x.message); } finally { huntBusy = false; }
+  catch (x) { toastErr(x); } finally { huntBusy = false; }
 };
 // 효과 그리기: 퍼지는 고리 · 베기 자국 · 마법 구슬 · 화살 · 불꽃 조각
 function drawFx() {
@@ -11162,7 +11201,7 @@ function npcSheet(p, said) {
   else if (q.s === 1) { line = `${t.thx} 다음에 또 놀러 와요~`; btns = '<button class="btn main" data-close>잘 있어요!</button>'; }
   else if (done) { line = '벌써 다 했어요? 정말 고마워요! 이건 제 작은 성의예요.'; btns = '<button class="btn main" data-x="done">🎁 보상 받기</button>'; }
   else { line = t.k === 'talk' ? `${NPC.list[t.to]?.name || ''}에게 안부 전하는 거, 잊지 말아 주세요!` : t.k === 'deliv' ? `${NPC_DELIV[t.dv]?.[1] || ''}에게 꾸러미 배달하는 거, 잊지 말아 주세요! (건물 앞에 서 있어요)` : '천천히 해도 괜찮아요~ 기다리고 있을게요.'; btns = '<button class="btn" data-x="drop">포기하기</button><button class="btn main" data-close>알겠어요</button>'; }
-  const R = npcRew(me, derive().expB || 0), rew = `${goldTxt(R.gold)} · ✨ ${R.exp.toLocaleString()}`;   // 2026-11-22 내 사냥 8분어치
+  const R = npcRew(me, derive().expB || 0), rew = R.exp ? `${goldTxt(R.gold)} · ✨ ${R.exp.toLocaleString()}` : goldTxt(R.gold);   // 2026-11-22 내 사냥 8분어치
   openModal(`<div class="npcd"><canvas id="npcPic"></canvas><div><b>${esc(p.name)}</b><p class="npcsay">${esc(said || line)}</p></div></div>
     <div class="npcq"><span class="qn">${t.i} ${esc(t.n)}</span>${q && q.s === 0 ? `<small>진행 ${prog} / ${t.v}</small>${bar(prog, t.v, done ? 'ok' : '')}` : ''}<small>보상: ${rew}</small>${q?.s === 1 ? '' : `<small>💡 ${NPC_WHERE[t.k] || ''}</small>`}</div>
     ${!q && n >= NPC_MAX ? `<p class="muted">임무는 한 번에 ${NPC_MAX}개까지 받을 수 있어요. 하던 임무를 먼저 끝내 주세요.</p>` : ''}
@@ -12421,7 +12460,7 @@ async function profGet(id) {
 }
 // 랭킹에서 이름 누르기: 서버에서 겉모습·장비·기록을 받아 같은 프로필 창으로
 async function openProfileId(id, back) {
-  try { const v = await profGet(id); openProfile({ ...v, name: v.nick }, back); } catch (x) { toast(x.message); }
+  try { const v = await profGet(id); openProfile({ ...v, name: v.nick }, back); } catch (x) { toastErr(x); }
 }
 function openProfile(p, back) {
   const gear = Object.entries(p.equip || {}).filter(([, it]) => it?.st);
@@ -12443,7 +12482,7 @@ function openProfile(p, back) {
       if (a === 'back') return back();
       if (a === 'home') { const h = HOUSES.find(x => x.id === p.id); if (!h) return toast(`${p.name}님은 아직 집이 없어요`); visitHouse(h); }
       else if (a === 'wave') { closeModal(); emote(me, '👋'); }
-      else if (a === 'block') { api('/api/block', { id: p.id }).then(() => { S.blocked.set(p.id, p.name); closeModal(); toast(`${p.name}님을 차단했어요. 설정 → 차단 목록에서 풀 수 있어요`); }).catch(x => toast(x.message)); }
+      else if (a === 'block') { api('/api/block', { id: p.id }).then(() => { S.blocked.set(p.id, p.name); closeModal(); toast(`${p.name}님을 차단했어요. 설정 → 차단 목록에서 풀 수 있어요`); }).catch(x => toastErr(x)); }
       else if (a === 'report') openReport(p);
     });
   });
@@ -12453,7 +12492,7 @@ function openReport(p) {
   openModal(`<h3>🚨 ${esc(p.name)}님 신고</h3><p class="muted">신고하면 이 사람의 <b>최근 채팅 20줄</b>이 함께 김치복님에게 전달돼요. 장난 신고는 반대로 제재될 수 있어요.</p>
     <div class="reasons">${reasons.map((r, i) => `<label><input type="radio" name="rr" value="${r}" ${i === 0 ? 'checked' : ''}> ${r}</label>`).join('')}</div>
     <button class="btn main" id="doReport">신고 보내기</button><button class="close" data-close>취소</button>`, el => {
-    el.querySelector('#doReport').onclick = async () => { const r = el.querySelector('input[name=rr]:checked').value; try { await api('/api/report', { id: p.id, reason: r }); closeModal(); sysMsg(`${p.name}님 신고 접수 (${r}) · 최근 채팅 20줄 첨부됨 · 김치복님이 확인할 거예요`); toast('신고가 접수됐어요'); } catch (x) { toast(x.message); } };
+    el.querySelector('#doReport').onclick = async () => { const r = el.querySelector('input[name=rr]:checked').value; try { await api('/api/report', { id: p.id, reason: r }); closeModal(); sysMsg(`${p.name}님 신고 접수 (${r}) · 최근 채팅 20줄 첨부됨 · 김치복님이 확인할 거예요`); toast('신고가 접수됐어요'); } catch (x) { toastErr(x); } };
   });
 }
 
@@ -13068,7 +13107,7 @@ async function setWear(id) {
   const w = { ...(me.wsk || {}) }; for (const t of ['sword', 'bow', 'staff']) if (own(`wsk:${t}:${id}`)) w[t] = id; me.wsk = w;
   ARROWS.forEach(f => f()); skinSig = ''; syncMe(); renderSkins();
   clearTimeout(lookT); const look = { face: me.face, body: me.body, eyes: me.eyes, hat: me.hat, hair: me.hair, hairC: me.hairC, hatHair: me.hatHair !== false, suit: me.suit || '', wsk: me.wsk || {} };
-  try { await api('/api/character', look); } catch (x) { return toast(x.message); }
+  try { await api('/api/character', look); } catch (x) { return toastErr(x); }
   Object.assign(me, look);
   if (RAID_FX[id] && auraOk(me.hats, id) && (LIFE()?.aura ?? '') !== id) { const j = await act('/api/aura', { k: id }); if (j) Object.assign(me, look); }   // 세트 이펙트도
   skinSig = ''; ARROWS.forEach(f => f()); syncMe(); renderSkins(); lookChanged(); guideMark?.('gWear');
@@ -13087,7 +13126,7 @@ async function skpUse(i) {
   SKP.sel = i; ARROWS.forEach(f => f()); skinSig = ''; syncMe(); renderSkins();
   // 겉모습은 바로 서버에 저장 (saveLook처럼 0.7초 기다리면 그 사이 다른 응답이 예전 모습으로 되돌림)
   clearTimeout(lookT); const look = { face: me.face, body: me.body, eyes: me.eyes, hat: me.hat, hair: me.hair, hairC: me.hairC, hatHair: me.hatHair !== false, suit: me.suit || '', wsk: me.wsk || {} };
-  try { await api('/api/character', look); } catch (x) { return toast(x.message); }
+  try { await api('/api/character', look); } catch (x) { return toastErr(x); }
   Object.assign(me, look);
   { const A = l.acc || {}, cur = LIFE()?.acc || {}, okA = (id, t) => !id || own('acc:' + id), g = okA(A.g, 'g') ? A.g || '' : (miss.push('안경'), cur.g || ''), bd = okA(A.b, 'b') ? A.b || '' : (miss.push('수염'), cur.b || '');   // 2026-11-26 사용자: 예전 프리셋에 악세사리가 없으면 안경 · 수염 없음으로
     if (g !== (cur.g || '') || bd !== (cur.b || '') || (A.c !== undefined && A.c !== cur.c)) await act('/api/acc/set', { g, b: bd, ...(A.c !== undefined ? { c: A.c } : {}) }); }
@@ -13235,7 +13274,7 @@ function renderBag() {
   $('#potList').innerHTML = P.map(([k, ic, n, d]) => row(ic, `${n} × ${me.pots[k]}`, d, !me.pots[k] ? '' : `<button type="button" class="mini cbrag" data-brag="${esc(n)} ×${me.pots[k]}" data-bn="${esc(n)}" data-bv="${me.pots[k]}" data-bd="${esc(d)}">💬 자랑</button>`)).join('');
 }
 function setPotAt(v) { me.potAt = +v; $('#potAt').value = v; $('#hbPot').value = v; }
-const savePotAt = e => { setPotAt(e.target.value); api('/api/pot-at', { v: me.potAt }).catch(x => toast(x.message)); };
+const savePotAt = e => { setPotAt(e.target.value); api('/api/pot-at', { v: me.potAt }).catch(x => toastErr(x)); };
 $('#potAt').onchange = savePotAt; $('#hbPot').onchange = savePotAt;
 $('#ptabs').addEventListener('click', e => { const p = e.target.closest('[data-p]')?.dataset.p; if (p) showTab(p); });
 function showTab(p) { $$('#ptabs [data-p]').forEach(b => b.setAttribute('aria-selected', b.dataset.p === p)); $$('.panel-body > .pane').forEach(el => (el.hidden = el.dataset.pane !== p)); }
@@ -13448,7 +13487,7 @@ function took(j) {
 }
 // 버튼 하나 = 서버 요청 하나. 실패하면 이유를 알려 주고 null
 async function act(path, body) {
-  try { const j = await api(path, body); took(j); actSnd(path); return j; } catch (x) { sfx('error'); toast(x.message); return null; }
+  try { const j = await api(path, body); took(j); actSnd(path); return j; } catch (x) { sfx('error'); toastErr(x); return null; }
 }
 // 위치 저장: 멈췄을 때 (너무 자주는 안 보냄)
 let lastSaved = '', moveT = null, savedAt = 0;
@@ -13506,7 +13545,7 @@ let lookT = null;
 function saveLook() {
   clearTimeout(lookT); guideMark('gLook');   // 가이드: 내 모습 꾸미기
   if ((me.hat && me.hat !== 'none') || me.suit || (me.eyes && me.eyes !== 'dot') || Object.values(me.wsk || {}).some(Boolean)) guideMark('gWear');   // 가이드: 스킨 착용하기
-  lookT = setTimeout(() => api('/api/character', { face: me.face, body: me.body, eyes: me.eyes, hat: me.hat, hair: me.hair, hairC: me.hairC, hatHair: me.hatHair !== false, suit: me.suit || '', wsk: me.wsk || {} }).catch(e => toast(e.message)), 700);
+  lookT = setTimeout(() => api('/api/character', { face: me.face, body: me.body, eyes: me.eyes, hat: me.hat, hair: me.hair, hairC: me.hairC, hatHair: me.hatHair !== false, suit: me.suit || '', wsk: me.wsk || {} }).catch(e => toastErr(e)), 700);
 }
 // 실제 김치복 방송 상태 (홈페이지와 같은 Worker)
 const LIVE_IMG = new Image(); let liveInfo = null;
@@ -13529,7 +13568,7 @@ function laterSheet(id, icon, name) {
 let statBusy = false;
 async function addStat(k, n = 1) {
   if (statBusy || !me.points) return; statBusy = true;
-  try { took(await api('/api/stats', { add: { [k]: Math.min(n, me.points) } })); } catch (e) { toast(e.message); } finally { statBusy = false; }
+  try { took(await api('/api/stats', { add: { [k]: Math.min(n, me.points) } })); } catch (e) { toastErr(e); } finally { statBusy = false; }
 }
 
 $('#setBtn').onclick = () => openModal(`<h3>⚙️ 설정</h3>${soundSetHtml()}${sizeSetHtml()}<div class="actions">
@@ -13564,7 +13603,7 @@ function resetSheet() {
       try { await api('/api/reset', { ok: inp.value.trim() }); netSend({ t: 'house' });
         for (const k of ['cbt-pull', 'cbt-raid', 'cbt-seed', 'cbt-auto', 'cbt-guide']) try { localStorage.removeItem(k); } catch {}
         toast('계정을 초기화했어요. 처음부터 시작해요!'); setTimeout(() => location.reload(), 900);
-      } catch (e) { toast(e.message); go.disabled = false; }
+      } catch (e) { toastErr(e); go.disabled = false; }
     };
   });
 }
@@ -13718,7 +13757,7 @@ me.hair = me.hair || 'none'; me.hairC = me.hairC || HAIR_COLORS[0]; hairPicker($
 $('#makeDone').onclick = async () => {
   const btn = $('#makeDone'); busy(btn, true, '저장하는 중…');
   try { const j = await api('/api/character', { face: me.face, body: me.body, hair: me.hair, hairC: me.hairC, intro: $('#introIn').value.trim() }); applyMe(j.me); enterTown(); }
-  catch (x) { toast(x.message); }
+  catch (x) { toastErr(x); }
   finally { busy(btn, false, '치복 온라인으로 출발!'); }
 };
 
@@ -14024,6 +14063,7 @@ const BS_SINCE = Date.UTC(2026, 10, 22, 9);
 // ───────── 🌟 민대21 (2026-11-28 사용자): 광장을 돌아다니는 주민 NPC. 모습 = 서버 /api/mindae (민대21이 '현재 모습으로' 바꿀 수 있음)
 // 말 걸면 공격력/마력 +5% 20분 (쿨타임 20분). 가까우면 가끔 '레벨 200을 달성한 민대21입니다.'
 const MD = { kc: true, name: '🌟 민대21', x: (PLAZA_C.x + 4) * T, y: (PLAZA_C.y + 3) * T, dir: 1, seed: 2.1, sit: -1, path: [], moving: false, look: null, next: 4, wait: 1, tx: 0, ty: 0, ang: .6, bubble: null };
+const MD_LINES = ['레벨 200을 달성한 민대21입니다.', '내 머리는 밑으로 자라지', '나는 200레벨이 될 때까지 분수 잭팟이 한 번도 안 나왔다!', '200레벨의 비결은 잭팟대신 황금기를 뽑는 능력이라네'];
 async function mdLoad() { try { const j = await api('/api/mindae'); if (j.look) { MD.look = j.look; Object.assign(MD, j.look, { name: '🌟 민대21', kc: true }); } } catch {} }
 function mdTick(dt) {
   if (!MD.look || me.room || HT) return;
@@ -14031,7 +14071,7 @@ function mdTick(dt) {
   else { const dx = MD.tx - MD.x, dy = MD.ty - MD.y, d = Math.hypot(dx, dy); if (d < 3) { MD.wait = 1.5 + Math.random() * 3.5; MD.moving = false; } else { const sp = 62; MD.x += dx / d * Math.min(d, sp * dt); MD.y += dy / d * Math.min(d, sp * dt); MD.moving = true; if (Math.abs(dx) > 2) MD.dir = dx < 0 ? -1 : 1; } }
   const near = Math.hypot(me.x - MD.x, me.y - MD.y) < 9 * T;
   if ((MD.next -= dt) > 0 || !near) return;
-  MD.next = 8 + Math.random() * 7; say(MD, '레벨 200을 달성한 민대21입니다.', 4200);
+  MD.next = 8 + Math.random() * 7; let s; do s = pickOne(MD_LINES); while (s === MD.last && MD_LINES.length > 1); MD.last = s; say(MD, s, 4600);   // 2026-11-28 사용자: 대사 추가 (같은 말 연달아 안 함)
 }
 function mdTag(now) {
   const p = MD; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -14692,7 +14732,7 @@ function gatherTick(dt) {
   api('/api/gather', { node: n.i, x: Math.round(me.x), y: Math.round(me.y) })
     .then(j => { const K = n.k === 'tree' ? KINGS.wood : KINGS.mine, k0 = kingNext(K, me.hats), was = k0 && kReady(K); took(j); townFloat((n.x + .5) * T, n.y * T - 6, `+${j.amt} ${RES[j.res].i}`, '#ffe9a8'); logAct(`${RES[j.res].n} +${j.amt}`);
       if (k0 && !was && kReady(K)) setTimeout(() => toast(j.res === 'stone' ? `⛏️ 캔 석재 ${fmtN(kCnt(K))}개! 채석장 → 채굴왕에서 ${fkItem(k0).n}을(를) 받아 가세요` : `🪓 벤 목재 ${fmtN(kCnt(K))}개! 벌목소 → 벌목왕에서 ${fkItem(k0).n}을(를) 받아 가세요`), 1200); })
-    .catch(x => { toast(x.message);
+    .catch(x => { toastErr(x);
       // 2026-11-23 제보: 서버에서 없어진 나무·바위(새 길 등)가 옛 화면에 남아 있으면 자동 생활이 끝없이 캐려 했음 → 이 화면에서도 지움
       if (/없는 자원/.test(x.message || '')) { n.off = true; AU.bad.add(n.i); NODE_AT.delete(n.y * MW + n.x); if (S.pick?.o === n) S.pick = null; } })
     .finally(() => { GA = null; });
@@ -14943,9 +14983,9 @@ function eventSheet(b, keep) {
   const row = k => { const it = fkItem(k), own = me.hats.includes(k);
     const st = own ? chip('✔ 가짐', 'up') : bbtn('buy:' + k, have >= S.cost ? '사기' : `${S.cost - have}개 모자람`, `🎱 ${S.cost}`, { main: have >= S.cost, dis: have < S.cost });
     return `<li class="bs-row fk-row${own ? ' own' : ''}"><span class="bs-ri fk-ic"><canvas data-k="${k}"></canvas></span><div><b class="t">${it.n}</b><div class="cs">${chip(kindOf(k))}${chip(fxText(it.fx || {}), 'up')}</div></div><div class="bs-act">${st}</div></li>`; };
-  const useRow = it => { const ok = have >= it.cost, cp = it.cpn && cpnLeft(me, it.cpn);   // 2026-11-21 쓰는 물건 (사면 바로 효과)
+  const useRow = it => { const capX = it.cpn === 'exp' && me.lv >= LV_CAP, ok = have >= it.cost && !capX, cp = it.cpn && cpnLeft(me, it.cpn);   // 2026-11-28 최고 레벨은 경험치 쿠폰 못 삼   // 2026-11-21 쓰는 물건 (사면 바로 효과)
     const d = it.rs ? chip(`🔄 ${RSCROLL[it.rs].d} · 대장간 → 옵션 변경에서 써요`, 'up') + chip(`가진 것 ${rsHave(it.rs)}장`) : it.k === 'pouch' ? chip(`💰 지금 받으면 ${goldTxt(huntGoldN(me, it.min))} (내 실제 사냥 ${it.min}분어치)`, 'up') : chip(`${it.min}분 동안 ${it.cpn === 'exp' ? '경험치' : '골드'} ×1.5`, 'up') + (cp ? chip(`⏳ ${fmtLeft(Math.ceil(cp / 1000))} 남음 · 사면 ${it.min}분 늘어나요`, 'gold') : '');
-    return `<li class="bs-row ev-row"><span class="bs-ri ev-ic"><img src="assets/img/town/${it.img}.webp?v=__BUILD__" alt=""></span><div><b class="t">${it.n}</b><div class="cs">${d}</div></div><div class="bs-act">${bbtn('use:' + it.k, ok ? '사기' : `${it.cost - have}개 모자람`, `🎱 ${it.cost}`, { main: ok, dis: !ok })}</div></li>`; };
+    return `<li class="bs-row ev-row"><span class="bs-ri ev-ic"><img src="assets/img/town/${it.img}.webp?v=__BUILD__" alt=""></span><div><b class="t">${it.n}</b><div class="cs">${d}</div></div><div class="bs-act">${bbtn('use:' + it.k, capX ? '최고 레벨' : ok ? '사기' : `${it.cost - have}개 모자람`, `🎱 ${it.cost}`, { main: ok, dis: !ok })}</div></li>`; };
   bsOpen(b, { tag: '이벤트에서 모은 코인으로 특별한 물건을 바꿔요', wal: ['bgc'], tabs: EV_TABS, tab,
     body: `<div class="bs-card hero"><div class="ev-have"><h4>🟡 이벤트 코인</h4>${bbtn('src', S_EVSRC.open ? '획득처 닫기' : '📍 획득처 보기')}<span class="evh-n">${fmtN(have)}<small>개</small></span></div>${S_EVSRC.open ? `<ul class="ev-src">${EV_SRC.map(([a, b2]) => `<li><b>${a}</b> · ${b2}</li>`).join('')}</ul>` : ''}</div>
       ${tab === 'skin' ? `<ul class="bs-list fk-list">${S.keys.map(row).join('')}</ul>` : `<ul class="bs-list ev-list">${S.items.map(useRow).join('')}</ul>`}`,
@@ -15207,7 +15247,7 @@ const WF_RES_C = { honest: '#2e86de', escape: '#2f9e44', bribe: '#d68910', acc: 
 const WF_RES_N = { honest: '정직', escape: '도주', bribe: '목격자 매수', acc: '공범 불기', solo: '단독 노역' };
 const wfG = n => `${fmtN(Math.round(n || 0))} G`;
 function openWish(msg, keep) {
-  if (RD || HT?.gd) return;   // 2026-11-23 사냥터(현황판 ⛲)에서는 열림, 레이드·빙고·던전에서는 안 열림
+  if ((RD && !RD.sa) || HT?.gd) return;   // 2026-11-28 사우나에서는 열림 · 2026-11-23 사냥터(현황판 ⛲)에서는 열림, 레이드·빙고·던전에서는 안 열림
   reopen = () => openWish(msg, true); ftLoad();
   if (!keep && LIFE()?.wbp && !WCH.busy) { const p = LIFE().wbp, c = LIFE().buff; setTimeout(() => wishChoose({ old: c ? { k: c.k, d: c.d, left: Math.ceil((c.until - srvNow()) / 1000) } : null, now: { k: p.k, d: p.d, min: 30 } }), 450); }   // 고르지 않고 나갔던 버프
   const L = LIFE(), cd = wishCd(Date.now()), left = Math.max(0, Math.ceil((wishReadyAt(L.wishAt) - Date.now()) / 1000)), b = buffNow(), c1 = wishCost(me.lv), c2 = wishCost(me.lv, 1), poor = me.gold < c1, poorB = me.gold < c2;
@@ -15979,7 +16019,7 @@ function onNet(m) {
   else if (m.t === 'emo') { const p = personOf(m.id); if (p && !S.blocked.has(p.id)) emote(p, m.e); const o = RD?.ps?.get(m.id); if (o && !S.blocked.has(m.id)) emote(o, m.e); }   // 2026-11-21 레이드 안 사람에게도
   else if (m.t === 'nick') { const p = personOf(m.id); if (p) p.name = m.n; if (m.id === me.uid) { me.name = m.n; syncMe(); } }
   else if (m.t === 'mv') { const p = personOf(m.id); if (p && Array.isArray(m.p)) netRecv(p, m.p); }
-  else if (m.t === 'atk') { const p = personOf(m.id); if (p && shown(p) && Number.isFinite(m.a)) townAtk(p, m.a); }
+  else if (m.t === 'atk') { const p = personOf(m.id); if (p && RD?.sa && p.room === SAUNAR) { if (m.a === 4) saPourFx(p); } else if (p && shown(p) && Number.isFinite(m.a) && m.a !== 4) townAtk(p, m.a); }   // 2026-11-28 사우나 물 붓기 (a: 4)
   else if (m.t === 'look') { const p = personOf(m.p.id), d = m.p; if (p) Object.assign(p, { acc: d.acc || null, lv: d.lv, title: d.title, badge: d.badge || "", tagc: d.tagc || '', aura: d.aura ?? null, wolf: d.wolf | 0, intro: d.intro, face: d.face, body: d.body, eyes: d.eyes, hat: d.hat, hair: d.hair, hairC: d.hairC, hatHair: d.hatHair !== false, suit: d.suit || '', wsk: d.wsk || {}, equip: d.equip || {}, cls: d.cls || 'sword', enh: d.enh || {} }); }
   else if (m.t === 'say') {
     if (S.blocked.has(m.id)) return;
@@ -16015,7 +16055,7 @@ function loadBlocks() { api('/api/blocks').then(j => { S.blocked = new Map(j.blo
 function openBlocks() {
   openModal(`<h3>🙈 차단 목록</h3><p class="muted">차단한 사람의 말과 캐릭터는 나에게 안 보여요. 상대는 차단된 걸 몰라요.</p>
     <ul class="ilist">${[...S.blocked].map(([id, n]) => row('🙈', esc(n), '', `<button class="mini" data-x="${id}">풀기</button>`)).join('') || '<li><span></span><span class="muted">차단한 사람이 없어요</span><span></span></li>'}</ul><button class="close" data-close>닫기</button>`,
-    el => wire(el, async id => { try { await api('/api/block', { id: +id, off: true }); S.blocked.delete(+id); toast('차단을 풀었어요'); openBlocks(); } catch (x) { toast(x.message); } }));
+    el => wire(el, async id => { try { await api('/api/block', { id: +id, off: true }); S.blocked.delete(+id); toast('차단을 풀었어요'); openBlocks(); } catch (x) { toastErr(x); } }));
 }
 
 // ───────── 관리자 화면 (2026-11-20 새로 정리): 🚨 의심 · 📮 신고 · 👤 사람 · 💬 채팅 · 🛠️ 운영(점검·공지·사본) · 🧪 치트 ─────────
@@ -16045,7 +16085,7 @@ async function admFind(q) {   // q: 닉네임 또는 {id}
 }
 async function openAdmin(tab = ADM.tab, keep) {
   ADM.tab = tab; S.btab.admin = tab;
-  if (!keep) { openModal(bsWrap(ADM_B, { tag: '불러오는 중…', body: '<p class="muted" style="text-align:center;padding:24px 0">불러오는 중…</p>' })); try { await admLoad(tab); } catch (x) { toast(x.message); } }
+  if (!keep) { openModal(bsWrap(ADM_B, { tag: '불러오는 중…', body: '<p class="muted" style="text-align:center;padding:24px 0">불러오는 중…</p>' })); try { await admLoad(tab); } catch (x) { toastErr(x); } }
   reopen = () => openAdmin(S.btab.admin);   // 탭을 바꾸면 그 탭 내용을 새로 읽음
   const o = ADM.ov, c = ADM.cnt;
   const tabs = [['ops', o?.maint?.on ? '🔒 운영' : '🛠️ 운영'], ['flags', '🚨 의심', c.flags], ['reports', '📮 신고', c.reports], ['user', '👤 사람'], ['chat', '💬 채팅'], ['errs', '🐞 오류', ADM.ov?.errs || 0],   /* 2026-11-24 사용자: 운영이 맨 왼쪽 · 처음 열면 운영 */ ...(DEVB() ? [['cheat', '🧪 치트']] : [])];   // 2026-11-20 치트는 테스트 계정에서만
@@ -16053,7 +16093,7 @@ async function openAdmin(tab = ADM.tab, keep) {
   const tag = o ? `전체 ${fmtN(o.users)}명 · 오늘 가입 ${o.signups} · 하루 접속 ${o.active}${o.maint?.on ? ' · 🔒 점검 중 (관리자만 접속)' : ''}` : '';
   const V = ADM_VIEW[tab](), isTest = me.name === TEST_NICK;
   const sw = `<div class="adm-sw"><span>지금 계정: <b>${esc(me.name)}</b>${isTest ? ' (테스트)' : ' · 랭킹에 나와요'}</span><button class="mini main" data-x="switch">${isTest ? `↩️ ${esc(store.get('cbt-token-main') ? '김치복' : '김치복 (다시 로그인)')}으로 돌아가기` : '🧪 테스트 계정으로 전환'}</button></div>`;
-  bsOpen(ADM_B, { tag, tabs, tab, body: sw + V.body, foot: V.foot }, async (x, btn) => { try { if (x === 'switch') return await admSwitch(); await V.on(x, btn, sheet); } catch (err) { toast(err.message); } }, true);
+  bsOpen(ADM_B, { tag, tabs, tab, body: sw + V.body, foot: V.foot }, async (x, btn) => { try { if (x === 'switch') return await admSwitch(); await V.on(x, btn, sheet); } catch (err) { toastErr(err); } }, true);
   if (tab === 'chat') { const l = document.querySelector('#modal .admchat'); if (l) l.scrollTop = l.scrollHeight; }   // 맨 아래(가장 최근)부터 보이게
 }
 // 2026-11-20 김치복 ↔ 테스트 계정 바로 전환 (김치복 로그인은 cbt-token-main에 기억해 두고 돌아올 때 씀)
@@ -16366,7 +16406,7 @@ async function handFish(px, py) {
   const [bx, by] = bobberAt(px, py), r = me.life.fish.rod || 0;
   rodOut(me, bx, by, r); const mine = me.fz; netSend({ t: 'fish', s: 1, bx: Math.round(bx), by: Math.round(by), r }); sfx('cast');
   let j; try { j = await api('/api/fish/hand', { w: [Math.floor(bx / T), Math.floor(by / T)], p: [Math.round(bx), Math.round(by)], q: [Math.round(px), Math.round(py)] }); took(j); }
-  catch (x) { F.busy = false; if (me.fz === mine) { me.fz = null; netSend({ t: 'fish', s: 0 }); } toast(x.message); return; }
+  catch (x) { F.busy = false; if (me.fz === mine) { me.fz = null; netSend({ t: 'fish', s: 0 }); } toastErr(x); return; }
   F.nextAt = Date.now() + j.cooldown;
   // 기다리는 동안 자리를 떠나면(걷기 등으로 낚싯대를 거두면) 바로 취소 → 서버에서도 안 낚임
   const quit = () => { F.busy = false; api('/api/fish/cancel', {}).catch(() => {}); toast('🎣 자리를 떠나서 낚시가 취소됐어요'); };
@@ -16376,7 +16416,7 @@ async function handFish(px, py) {
   if (me.fz !== mine) return quit();
   const kr0 = kReadyL(FISH_KING);
   let res; try { res = await api('/api/fish/reel', {}); took(res); }
-  catch (x) { F.busy = false; if (me.fz === mine) { me.fz = null; netSend({ t: 'fish', s: 0 }); } toast(x.message); return; }
+  catch (x) { F.busy = false; if (me.fz === mine) { me.fz = null; netSend({ t: 'fish', s: 0 }); } toastErr(x); return; }
   F.busy = false; F.nextAt = Math.max(F.nextAt, Date.now() + FISHING.cooldown);   // 결과가 나온 뒤 3초 쉬어야 다시 던짐
   fishShow(res, me.fz === mine);
   const kr = kReadyL(FISH_KING); if (kr.some(k => !kr0.includes(k))) setTimeout(() => toast(`👑 낚시왕 목표 달성! 낚시점 → 낚시왕에서 ${fkItem(kr.find(k => !kr0.includes(k))).n}을(를) 받아 가세요`), 1800);
@@ -16806,7 +16846,7 @@ function dailyInfo() {
   const done = list.filter(q => q.ok).length, s = me.life.stamp || { n: 0, box: false }, wb = me.life.cnt?.weekBox || 0;
   return { list, done, n: list.length, need: DAILY_NEED, stamped: !!d.stamped, s, r: missionRew(me, MISSION_MIN.day), w: s.box && s.paid ? { gold: s.paid[0], exp: s.paid[1] } : missionRew(me, MISSION_MIN.week), wb, nextT: WEEK_TITLE_AT.find(n => n > wb) };
 }
-const hX = n => `${fmtN(Math.round(n || 0))} EXP`;
+const hX = n => me.lv >= LV_CAP && !n ? '경험치 대신 골드 2배' : `${fmtN(Math.round(n || 0))} EXP`;   // 2026-11-28 최고 레벨
 const msTile = q => `<div class="ms-t${q.ok ? ' ok' : ''}"><span class="ic">${q.i}</span><b>${q.n}</b><small>${q.ok ? '✓ 완료' : `${fmtN(q.p)}/${fmtN(q.v)}`}</small><i><b style="width:${q.ok ? 100 : q.p / q.v * 100}%"></b></i></div>`;
 const msHead = D => `<div class="ms-top"><div class="ms-ring" style="--p:${Math.min(1, D.done / D.need) * 100}%"><b>${Math.min(D.done, D.need)}<small>/${D.need}</small></b></div>
   <div class="ms-tx"><b>${D.stamped ? '✅ 오늘 주간 미션 +1 달성!' : `${D.need - D.done}개 더 하면 주간 미션 +1`}</b><small>미션 1개 = 사냥 ${MISSION_MIN.day}분</small><span><b class="g">${hG(D.r.gold)}</b> · <b class="x">${hX(D.r.exp)}</b></span></div></div>`;
