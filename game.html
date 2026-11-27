@@ -13822,7 +13822,7 @@ function enterTown(first) {
     cam = { x: me.x, y: me.y };
     if (!S.greeted) { S.greeted = true; addChat({ sys: true, chat: true, text: `${me.name}님, 치복 온라인에 온 걸 환영해요!` }); logAct('치복 온라인 도착'); }
     if (first) took(first); else act('/api/me');   // 사냥 정산(자리 비운 동안 결과)과 오늘 첫 접속 보너스
-    setTimeout(() => { if (JOB_OPEN && kwNeedAsk(me) && modal.hidden) kwAsk(); else if (me.bag?.length && !HT) showPulls(); else if (updNew() && modal.hidden) showUpdPop(); else if (guideOn() && modal.hidden) showGuide(); }, 700);   // 2026-11-23 예전 처치 수 나누기를 먼저 (한 번만)
+    setTimeout(() => { if (JOB_OPEN && kwNeedAsk(me) && modal.hidden) kwAsk(); else if (updNew() && modal.hidden) showUpdPop(); else if (guideOn() && modal.hidden) showGuide(); }, 700);   // 2026-11-23 예전 처치 수 나누기를 먼저 (한 번만)
     checkLive(); clearInterval(liveT); liveT = setInterval(checkLive, 180e3);
     loadBlocks(); netConnect(); loadHouses();   // 그 뒤로는 누가 집을 지으면 서버가 알려 줌 ({t:'house', h})
   });

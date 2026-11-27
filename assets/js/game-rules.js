@@ -902,7 +902,7 @@ export const wishTable = big => (big ? WISH_TABLE_BIG : WISH_TABLE);   // (예�
 export const WISH_BLESS = { min: 3, fx: { expP: 20 } }, WISH_BUFF_MIN = 30;
 // 2026-11-28 사용자: ♨️ 사우나 — 머무는 동안 10분에 사냥 1분어치 경험치 · 30분 머물면 '사우나 효과'(경험치 +30% 30분, 나갈 때 시작, 겹치지 않음)
 // tick: 화면이 1분마다 알림 → 한 번에 최대 tickMax초만 셈 (레이드 등으로 튕겨 있던 시간은 안 셈, 머문 시간은 이어짐) · gap 넘게 소식이 없으면 새로 시작
-export const SAUNA = { open: false, expDiv: 10, buffSec: 1800, buffMin: 30, fx: { expP: 30 }, tickMax: 90, gap: 1800 };
+export const SAUNA = { open: true, expDiv: 10, buffSec: 1800, buffMin: 30, fx: { expP: 30 }, tickMax: 90, gap: 1800 };
 // 2026-11-28 사용자: 광장을 돌아다니는 민대21 NPC (첫 Lv.200). 말 걸면 공격력/마력 +5% 20분 · 쿨타임 20분. 민대21 본인이 말 걸면 '현재 모습으로 바꿀까요?'
 export const MINDAE = { nick: '민대21', fx: { atkP: 5 }, min: 20, cd: 20 };
 export const saunaBuffLeft = c => Math.max(0, (c.life?.sauB || 0) - Date.now());
@@ -1010,7 +1010,7 @@ export const TITLES = [
   tt('lv5', '첫발을 뗀', '성장', 'lv', 5, { hpP: 1 }, '5레벨 달성'), tt('lv10', '10레벨을 달성한', '성장', 'lv', 10, { atkP: 1 }, '10레벨 달성'),
   tt('lv20', '20레벨을 달성한', '성장', 'lv', 20, { hpP: 2 }, '20레벨 달성'), tt('lv30', '30레벨을 달성한', '성장', 'lv', 30, { atkP: 2 }, '30레벨 달성'),
   tt('lv40', '40레벨을 달성한', '성장', 'lv', 40, { defP: 2 }, '40레벨 달성'), tt('lv50', '50레벨을 달성한', '성장', 'lv', 50, { atkP: 3 }, '50레벨 달성'),
-  tt('lv55', '마을에서 제일 센', '성장', 'lv', 55, { crit: 2, hpP: 2 }, '55레벨 달성'),
+  tt('lv55', '마을에서 제일 센', '성장', 'lv', 55, { crit: 2, hpP: 2 }, '55레벨 달성'), tt('lv200', '200레벨을 달성한', '성장', 'lv', 200, { expP: 3 }, '최고 레벨 200 달성'),   // 2026-11-28 사용자
   tt('str100', '힘이 넘치는', '성장', 'str', 100, { hpP: 2 }, '힘 100'), tt('dex100', '날렵한', '성장', 'dex', 100, { eva: 1 }, '민첩 100'),
   tt('int100', '똑똑한', '성장', 'int', 100, { defP: 2 }, '지력 100'), tt('luk100', '운이 좋은', '성장', 'luk', 100, { goldP: 2 }, '운 100'),
   tt('k100', '사냥을 시작한', '사냥', 'kills', 100, { goldP: 1 }, '몬스터 100마리'), tt('k1000', '몬스터를 잡는', '사냥', 'kills', 1000, { atkP: 1 }, '몬스터 1,000마리'),
