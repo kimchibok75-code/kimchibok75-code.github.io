@@ -1,8 +1,21 @@
 {
-  "updatedAt": 1795781191399,
+  "updatedAt": 1795783345593,
   "cafeId": 31260801,
   "url": "https://cafe.naver.com/kimchibok",
   "items": [
+    {
+      "id": 223,
+      "title": "네..",
+      "board": "💬 치복 온라인 게시판",
+      "head": null,
+      "author": "민대21",
+      "time": 1795782472080,
+      "comments": 1,
+      "likes": 0,
+      "image": true,
+      "thumb": "https://cafeptthumb-phinf.pstatic.net/MjAyNjExMjdfMjAw/MDAxNzk1NzgyNDYzMTIx.UApCAevdlhd_L0fzYzTD5E7cOteJo5y-6eC7RaeD2Xog.dzKMVaCe7sIuFXbFPehG77fvXSbv7ofY4mOyt6KnKG8g.PNG/Screenshot_20261127-212551.png",
+      "url": "https://cafe.naver.com/kimchibok/223"
+    },
     {
       "id": 222,
       "title": "잭팟에서 2.8억 나옴ㄷㄷㄷ",
@@ -249,19 +262,6 @@
       "image": true,
       "thumb": "https://cafeptthumb-phinf.pstatic.net/MjAyNjExMThfMTc2/MDAxNzk1MDA1MTEwMTQw.iSxRaj-rnpZjBDlJbZO7LOVRAXs7SqXxU9XzlQlSzT0g.ztGVp1CESIB1zUj6aCuY5ukTE6IcVQQflP2S3Qzl3_Ag.PNG/%25EB%25B3%2580%25EA%25B2%25BD%25EA%25B3%2584%25EB%258A%25A5%25EB%25A0%25A5%25ED%258F%2589%25EA%25B0%2580_Biotech_%25EA%25B8%25B0%25EB%25B3%25B8_202611001.png",
       "url": "https://cafe.naver.com/kimchibok/204"
-    },
-    {
-      "id": 203,
-      "title": "이번 주 방송에서 치복 타운 첫 공개하겠습니다~!",
-      "board": "💬 자유 게시판",
-      "head": null,
-      "author": "김치복",
-      "time": 1795005793127,
-      "comments": 1,
-      "likes": 0,
-      "image": true,
-      "thumb": "https://cafeptthumb-phinf.pstatic.net/MjAyNjExMThfMjY2/MDAxNzk1MDA1NzYwMzY5.kCeiyfTrMFm2kuLCTQF2RVrQsm716UmHYq5ImJhB_csg.-DCFPmNbim_jdhwjyZq0IcZ4Cb_rlHeEIMptz6n4HBcg.PNG/image.png",
-      "url": "https://cafe.naver.com/kimchibok/203"
     }
   ]
 }
