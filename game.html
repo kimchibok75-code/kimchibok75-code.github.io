@@ -1378,6 +1378,19 @@ body.hunting .side { display: none; }
 #lukWarn { position: fixed; left: 50%; top: 38%; transform: translate(-50%, -50%); z-index: 10001; display: grid; gap: 6px; text-align: center; width: max-content; max-width: calc(100vw - 32px); padding: 16px 22px; border-radius: 16px; background: rgba(40, 6, 6, .92); border: 3px solid #ff3b30; color: #fff; box-shadow: 0 0 0 4px rgba(255,59,48,.25), 0 12px 40px rgba(0,0,0,.5); cursor: pointer; animation: lwIn .35s ease-out; transition: opacity .5s; font-family: "IBM Plex Sans KR", sans-serif; }
 #lukWarn b { color: #ff6b5e; font-size: 20px; } #lukWarn span { font-size: 15px; color: #ffd9d6; } #lukWarn.out { opacity: 0; }
 @keyframes lwIn { from { opacity: 0; transform: translate(-50%, -50%) scale(.85); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }   /* 2026-11-24 운 경고 */
+/* 2026-11-27 생방송 시작 큰 안내 (사용자) */
+#livePop { position: fixed; inset: 0; z-index: 10001; display: grid; place-items: center; background: rgba(10,14,22,.45); padding: 16px; }
+#livePop .lp-box { width: min(440px, 100%); box-sizing: border-box; padding: 26px 24px 18px; border-radius: 22px; background: linear-gradient(180deg, #ff3b3b, #c8102e); color: #fff; text-align: center; box-shadow: 0 18px 50px rgba(0,0,0,.5), 0 0 0 4px rgba(255,255,255,.25); animation: lpIn .35s cubic-bezier(.2,1.4,.4,1); }
+#livePop .lp-tag { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: #fff; color: #d0102c; font-weight: 900; font-size: 18px; letter-spacing: .06em; }
+#livePop .lp-tag i { width: 11px; height: 11px; border-radius: 50%; background: #e8102e; animation: lpDot 1s infinite; }
+#livePop h3 { margin: 16px 0 6px; font-size: calc(26px * var(--fs, 1)); line-height: 1.3; }
+#livePop .lp-ti { margin: 0 0 8px; font-size: 15px; font-weight: 700; opacity: .92; overflow-wrap: anywhere; }
+#livePop .lp-fx { margin: 0 0 18px; font-size: 15px; opacity: .95; }
+#livePop .lp-close { width: 100%; min-height: 48px; border: 0; border-radius: 14px; background: #fff; color: #c8102e; font: inherit; font-size: 17px; font-weight: 900; cursor: pointer; }
+#livePop label { display: inline-flex; align-items: center; gap: 7px; margin-top: 12px; font-size: 14px; font-weight: 700; cursor: pointer; opacity: .95; }
+#livePop label input { width: 18px; height: 18px; accent-color: #fff; }
+@keyframes lpIn { from { transform: scale(.7); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes lpDot { 50% { opacity: .25; } }
 #wishPop.big { box-shadow: 0 14px 44px rgba(0,0,0,.45), 0 0 0 3px #ffd166, 0 0 40px rgba(255,209,102,.6); }
 #wishPop.out { opacity: 0; pointer-events: none; } #wishPop .wp-ic { font-size: 40px; flex: none; } #wishPop .wp-ic img { width: 46px; height: 46px; }
 #wishPop .wp-tx { display: grid; gap: 3px; min-width: 0; } #wishPop small { font-size: 13px; font-weight: 800; color: #7fd3ff; } #wishPop.big small { color: #ffd166; }
@@ -13282,7 +13295,7 @@ const CHZZK_ID = 'd44a982c742226605f4fcf3b6b4e7629';
 async function checkLive() {
   if (SV.on) return;   // 화면 보호기 중에는 안 물어봄
   try { const j = await (await fetch(LIVE_API, { cache: 'no-store' })).json(); if (LIVE_FIX) j.open = true; liveInfo = j;
-    if (j.open && j.thumb) { const u = j.thumb + (j.thumb.includes('?') ? '&' : '?') + 't=' + Math.floor(Date.now() / 60e3); if (LIVE_IMG.src !== u) LIVE_IMG.src = u; } if (!!j.open !== S.live) { S.live = !!j.open; $('#liveBanner').hidden = !S.live; if (S.live) sysMsg(`🔴 김치복님 생방송 중! ${j.title || ''} · 방송 중에는 마을 모두 경험치·골드 2배!`); } } catch {}
+    if (j.open && j.thumb) { const u = j.thumb + (j.thumb.includes('?') ? '&' : '?') + 't=' + Math.floor(Date.now() / 60e3); if (LIVE_IMG.src !== u) LIVE_IMG.src = u; } S.liveTitle = j.title || ''; if (!!j.open !== S.live) { S.live = !!j.open; $('#liveBanner').hidden = !S.live; if (S.live) sysMsg(`🔴 김치복님 생방송 중! ${j.title || ''} · 방송 중에는 마을 모두 경험치·골드 2배!`); } } catch {}
   liveCheckin();
 }
 
@@ -16224,6 +16237,7 @@ setInterval(() => {
   if (on !== !!S.fakeOn) { const was = S.fakeOn; S.fakeOn = on; if (on && token) sysMsg('📺 방송하는 척 시간! 밤 11시까지 마을 모두 경험치·골드 1.5배 · 마을 걷기 1.2배'); else if (was && !liveOn() && token) sysMsg('📺 방송하는 척 시간이 끝났어요'); if (on || was) setTimeout(() => { try { syncMe?.(); } catch {} }, 0); }
   b.classList.toggle('fake', on);
   { const c = document.getElementById('liveChip'); if (c) { const lv = liveOn(); c.hidden = !(lv || on); c.classList.toggle('fake', !lv && on); const h = lv ? '<i></i>LIVE' : '<i></i>LIVE ×1.5'; if (c.innerHTML !== h) c.innerHTML = h; } }   // 2026-11-26 휴대폰 LIVE 칩 (레이드 중에도 위쪽 칩 줄에 작게)
+  livePopTick();
   if (RD) { b.hidden = true; return; }   // 2026-11-25 제보: 레이드에서 보스 체력 막대와 겹침 → 레이드 · 빙고 · 던전 · 점프 레이스 · 잭팟 중엔 숨김
   if (liveOn()) { b.textContent = '🔴 김치복 생방송 중!'; b.hidden = false; } else if (on) { b.textContent = '📺 방송하는 척 중 · 경험치·골드 1.5배'; b.hidden = false; } else b.hidden = true;
 }, 1000);
@@ -16650,6 +16664,19 @@ setInterval(() => {
   if (c.dataset.k !== k) { c.dataset.k = k; if (e) c.innerHTML = `${e.i} <span class="evn">${e.n}</span> ${fmtSec(Math.ceil((e.end - t) / 1000))}`; else if (liveOn()) c.innerHTML = '🔴 <span class="evn">방송 </span>보너스'; }
   c.title = e ? e.d : '방송 중: 경험치·골드 보너스';
 }, 1000);
+// 2026-11-27 생방송 시작 큰 안내 (사용자): 방송 중이면 처음 한 번 가운데 빨간 상자, 닫기 + 하루 동안 보지 않기
+function livePopTick() {
+  if (!liveOn() || S.livePopped || !token || $('#app').hidden || RD || document.hidden) return;
+  if (document.getElementById('boot')) return;   // 로딩 화면이 다 걷힌 뒤
+  S.livePopped = true;
+  try { if (localStorage.getItem('cbt-livepop') === dayKey(Date.now())) return; } catch {}
+  const d = document.createElement('div'); d.id = 'livePop';
+  d.innerHTML = `<div class="lp-box" role="dialog" aria-label="김치복 생방송 시작"><span class="lp-tag"><i></i>LIVE</span><h3>김치복님이<br>생방송을 시작했어요!</h3>${S.liveTitle ? `<p class="lp-ti">${esc(S.liveTitle)}</p>` : ''}<p class="lp-fx">방송 중에는 마을 모두 경험치·골드 2배!</p><button class="lp-close" type="button">닫기</button><label><input type="checkbox"> 하루 동안 보지 않기</label></div>`;
+  const close = () => { try { if (d.querySelector('input').checked) localStorage.setItem('cbt-livepop', dayKey(Date.now())); } catch {} d.remove(); };
+  d.querySelector('.lp-close').onclick = close;
+  d.addEventListener('click', e => { if (e.target === d) close(); });
+  document.body.appendChild(d);
+}
 // 방송 출석 (방송 중이면 하루 한 번 자동)
 async function liveCheckin() {
   if (!liveOn() || !token || $('#app').hidden || me.life?.liveDay === dayKey(Date.now()) || S.checkin) return;
