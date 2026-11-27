@@ -733,6 +733,7 @@ button.chip { cursor: pointer; font: inherit; font-weight: 700; }
 @media (hover: none), (pointer: coarse) {
   body.jumping #stage > :not(#map):not(#jpOut), body.jumping #panel, body.jumping #jpRank, body.jumping #toast, body.jumping .itip-pop { display: none !important; }
   body.jumping .jp-out { display: inline-flex; align-items: center; gap: 6px; position: absolute; z-index: 30; left: calc(10px + env(safe-area-inset-left, 0px)); top: calc(10px + env(safe-area-inset-top, 0px)); min-height: 44px; padding: 0 16px; border: 2px solid rgba(255,255,255,.85); border-radius: 999px; background: rgba(31,42,58,.72); color: #fff; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; }
+  body.jumping #stage { grid-column: 1 / -1; }   /* 2026-11-28 태블릿 제보: 캐릭터창을 숨기면 지도가 왼쪽 300px 칸에만 그려졌음 → 화면 전체로 */
   body.jumping:not(.modal-open) .actpad { display: flex !important; } body.jumping .actpad .ap-atk, body.jumping .actpad .ap-use { display: none !important; }
 }
 @media (hover: none), (pointer: coarse) { body.ingame .actpad { display: flex; } body.jacking:not(.modal-open):not(.chat-open) .actpad { display: flex !important; } body.jacking .actpad .ap-atk { display: grid !important; } }   /* 2026-11-24 휴대폰 잭팟 레이드: 공격 버튼이 안 보이던 문제 → 잭팟 중엔 늘 보이게 (가로 화면 포함) */
