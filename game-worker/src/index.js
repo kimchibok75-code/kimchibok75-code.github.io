@@ -426,7 +426,7 @@ function raidGroup(rows) {
 let FOUNT = { at: 0, v: null };
 let D1_FULL = 0;   // 이 서버가 마지막으로 D1 무료 한도 초과를 본 때
 async function fountain(env) {
-  if (FOUNT.v && Date.now() - FOUNT.at < 15e3) return FOUNT.v;
+  if (FOUNT.v && Date.now() - FOUNT.at < 4e3) return FOUNT.v;   // 2026-11-28 15초 → 4초 (잭팟 금액 실시간)
   const [f, w] = await Promise.all([env.DB.prepare('SELECT pool, since FROM fountain WHERE id = 1').first(), env.DB.prepare('SELECT nick, gold, at, wait, n, res, det FROM fountain_win ORDER BY id DESC LIMIT 5').all()]);
   const pool = f?.pool || 0; FOUNT = { at: Date.now(), v: { pool, prize: Math.round(pool * WISH.jpMul), since: f?.since || 0, wins: w.results, jail: await heistJailEnd(env) } };   // jail: 감옥이 끝나는 시각 (그때까지 잭팟 안 터짐)   // since = 지금 돈이 모이기 시작한 때
   return FOUNT.v;
