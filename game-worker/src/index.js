@@ -1630,7 +1630,7 @@ async function fishOnce(c, b, at, env, user, now) {
   const big = isBigFish(fish), price = Math.round(fish.price * tired), info = JSON.stringify({ id: fish.id, i: fish.i, n: fish.n, grade: fish.grade, len: fish.len, price });
   const sell = Math.min(FISH_PRICE_MAX, Math.round(price * (1 + ((D.fx.fishP || 0) + (D.fx.fishC || 0) + D.lukV) / 100)));   // 2026-11-23 운: 물고기 값
   const info2 = JSON.stringify({ id: fish.id, i: fish.i, n: fish.n, grade: fish.grade, len: fish.len, price: sell });
-  // 물고기 가방에 넣음 (최대 50). 그 등급을 '낚자마자 팔기'로 해 두었거나 가방이 꽉 찼으면 바로 팔림
+  // 물고기 가방에 넣음 (최대 FISH_BAG). 그 등급을 '낚자마자 팔기'로 해 두었거나 가방이 꽉 찼으면 바로 팔림
   const bag = fishBag(c), auto = !!c.life.fsell?.[fish.grade] || bag.length >= FISH_BAG;
   if (auto) { c.gold += sell; cntAdd(c, 'fishSold'); cntAdd(c, 'fishG', sell); } else {   /* 2026-11-23 낚자마자 팔린 것도 '판 물고기'로 셈 (작물은 원래 셈) */ const k = c.life.fbk = (c.life.fbk || 0) + 1; bag.push({ k, id: fish.id, len: fish.len, p: sell, at: now }); }
   const luckyF = Math.random() * 100 < D.lucky && (auto || bag.length < FISH_BAG);   // 2026-11-23 🍀 행운: 같은 물고기 한 마리 더

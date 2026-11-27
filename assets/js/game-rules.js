@@ -661,7 +661,7 @@ export const biteDmg = (mon, D) => D.god ? 0 : Math.max(1, Math.round(mon.atk * 
 // ───────── 낚시 (2026-11-20 대개편: 텍스쳐 템플릿/내 디자인/물고기/낚시게임_최종규칙.txt · 최종밸런스표.xlsx) ─────────
 // 물고기 69종 표는 game-fish.js (엑셀에서 자동으로 만듦). 민물 32종 · 바다 37종, 등급은 일반 · 희귀 · 전설
 // 낚싯대(10단계): 낚을 확률 · 낚을 수 있는 가장 큰 크기 · 전설 물고기 최소 단계 / 미끼(10단계): 일반·희귀·전설 중 무엇을 만날지. 둘 다 골드로 한 번 사면 영구
-// 낚은 물고기는 물고기 가방(최대 50마리)에 들어가고, 낚시점에서 팔아야 골드가 됨. 등급별 '낚자마자 팔기'도 있음
+// 낚은 물고기는 물고기 가방(최대 FISH_BAG마리)에 들어가고, 낚시점에서 팔아야 골드가 됨. 등급별 '낚자마자 팔기'도 있음
 export const FISH_GRADES = {
   normal: { n: '일반', c: '#6f7a8a' }, rare: { n: '희귀', c: '#2f6fd0' }, legend: { n: '전설', c: '#e0731c' },
   uncommon: { n: '고급', c: '#2f8f45', old: 1 }, epic: { n: '영웅', c: '#8a48cc', old: 1 },   // 예전 기록(순위 등) 보여 주기용
@@ -673,7 +673,7 @@ export const FISH_BY = Object.fromEntries(FISH_LIST.map(f => [f.id, f]));
 const byWater = sea => Object.fromEntries(FG_KEYS.map(g => [g, FISH_LIST.filter(f => f.sea === sea && f.grade === g)]));
 export const FISH_RIVER = byWater(false), FISH_SEA = byWater(true);
 export const fishByName = (n, g) => FISH_LIST.find(f => f.n === n && (!g || f.grade === g));
-export const FISH_PRICE_MAX = 5e6, FISH_LEGEND_MIN = 5e3, FISH_BAG = 50;
+export const FISH_PRICE_MAX = 5e6, FISH_LEGEND_MIN = 5e3, FISH_BAG = 300;   // 2026-11-28 사용자: 50 → 300
 // 2026-11-22 창고 (낚시점 · 텃밭 창고): 가방과 따로 보관. 창고에 넣은 것은 팔기·자동 판매에 안 나옴 (life.fstore, life.farm.store)
 export const FISH_STORE = 100, CROP_STORE = 300;
 // 낚싯대 10단계: [이름, 가장 큰 크기 cm, 낚을 확률, 그 단계로 올리는 값(골드), 필요한 낚시 횟수]
@@ -782,7 +782,7 @@ export const CROP_LIST = CROP_TABLE.map(([id, grade, i, n, min, max, base, hoe, 
 export const CROP_BY = Object.fromEntries(CROP_LIST.map(x => [x.id, x]));
 // 호미 [이름, 최대 무게 g, 밭 칸 수, 자라는 시간 줄임, 값, 필요 누적 수확] · 비료 [이름, 일반 %, 희귀 %, 전설 %, 값, 필요 누적 수확] (둘 다 10단계, 저장은 0~9)
 export const HOES = HOE_TABLE, FERTS = FERT_TABLE;
-export const FARM = { growMin: 180, growMax: 180, maxPlots: 9, priceMin: 2, priceMax: 5e6, bag: 200, big: .7 };
+export const FARM = { growMin: 180, growMax: 180, maxPlots: 9, priceMin: 2, priceMax: 5e6, bag: 300, big: .7 };   // 2026-11-28 사용자: 작물 가방 200 → 300
 const lv9 = v => Math.max(0, Math.min(9, v | 0));
 export const farmPlots = hoe => HOES[lv9(hoe)][2];
 export const newFarm = () => ({ v: 2, hoe: 0, fert: 0, plots: Array(9).fill(null), bag: [] });

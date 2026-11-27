@@ -16045,7 +16045,7 @@ setInterval(async () => {
   }
 }, 1000);
 
-// ───────── 낚시 (2026-11-20 대개편): 물을 누르면 던짐 → 낚은 물고기는 🎒 물고기 가방(최대 50) → 낚시점에서 팔기 ─────────
+// ───────── 낚시 (2026-11-20 대개편): 물을 누르면 던짐 → 낚은 물고기는 🎒 물고기 가방(최대 FISH_BAG) → 낚시점에서 팔기 ─────────
 const FG = FISH_GRADES, fgOf = g => FG[g] || FG.normal;
 const fishDef = f => (f?.id && FISH_BY[f.id]) || (f?.n ? fishByName(f.n) : null);
 // 물고기 그림 (그림이 없는 물고기는 아이콘)
@@ -16106,7 +16106,7 @@ function shoreFor(px, py) {
 function fishAtWater(px, py) {
   if (me.job) return toast('☕ 알바 중에는 낚시를 할 수 없어요');
   if (F.busy) return toast('🎣 지금 낚시 중이에요');
-  if (bagFull()) return toast(`🎒 물고기 가방이 꽉 찼어요 (${FISH_BAG}마리). 낚시점에서 팔아 주세요`);
+  if (bagFull()) { say(me, '가방이 꽉 찼어요!', 3000); return toast(`🎒 물고기 가방이 꽉 찼어요 (${FISH_BAG}마리). 낚시점에서 팔아 주세요`); }   // 2026-11-28 사용자: 머리 위 말풍선도
   // 2026-11-21 이미 물가(물에서 2칸 안)에 있고 누른 물이 7칸 안이면 그 자리에서 바로 던짐 (예전엔 누른 곳에서 가장 가까운 물가 = 건너편 땅으로 걸어가곤 했음)
   { const [mx, my] = meTile(), d = Math.hypot(px - me.x, py - me.y); if (nearWaterR(mx, my, 2) && d < 7 * T) return handFish(px, py); }
   const s = shoreFor(px, py); if (!s) return toast('여기서는 물가로 갈 수 없어요');
@@ -16118,7 +16118,7 @@ async function handFish(px, py) {
   if (F.busy || HT || me.room) return;
   const w = Math.ceil((F.nextAt - Date.now()) / 1000); if (w > 0) return toast(`⏳ ${w}초 뒤에 다시 던질 수 있어요`);
   if (!nearWaterR(...meTile(), 2)) return toast('물가에서만 낚시할 수 있어요');
-  if (bagFull()) return toast(`🎒 물고기 가방이 꽉 찼어요 (${FISH_BAG}마리). 낚시점에서 팔아 주세요`);
+  if (bagFull()) { say(me, '가방이 꽉 찼어요!', 3000); return toast(`🎒 물고기 가방이 꽉 찼어요 (${FISH_BAG}마리). 낚시점에서 팔아 주세요`); }   // 2026-11-28 사용자: 머리 위 말풍선도
   F.busy = true; if (me.sit >= 0) standUp(me); me.path = []; me.moving = false;
   const [bx, by] = bobberAt(px, py), r = me.life.fish.rod || 0;
   rodOut(me, bx, by, r); const mine = me.fz; netSend({ t: 'fish', s: 1, bx: Math.round(bx), by: Math.round(by), r }); sfx('cast');
