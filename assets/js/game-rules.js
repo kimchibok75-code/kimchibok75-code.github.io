@@ -1822,15 +1822,22 @@ export function autoSettle(c, now) {
 // ───────── 화면 보호기 (2026-11-20): 5분 동안 아무 조작이 없으면 화면이 '자동 사냥 중… / 자동 생활 중…'으로 바뀌고 요청을 멈춤 ─────────
 // 화면은 4분마다 신호(/api/saver)만 보냄. 신호가 오는 동안은 효율 100% (사용자 결정): 사냥은 settle의 100% 구간을 gap초까지, 자동 생활은 서버가 시간으로 계산
 // 신호가 끊기면(화면을 닫으면) 원래 자리 비움 규칙. life: 자동 생활 1시간에 하는 양 (나무·바위 캐기 횟수, 낚시 던지기, 텃밭 칸마다 수확)
-export const SAVER = { idle: 300e3, beat: 60e3, gap: 330, life: { trees: 80, rocks: 80, casts: 130, harvest: 12 },
+export const SAVER = { idle: 300e3, beat: 60e3, gap: 330, woodOnly: { trees: 160, rocks: 0, casts: 0, harvest: 0 }, mineOnly: { trees: 0, rocks: 160, casts: 0, harvest: 0 }, life: { trees: 80, rocks: 80, casts: 130, harvest: 12 },   /* 2026-11-28 생활 브랜치에서 가져옴: 벌목만 · 채광만 */
   fishOnly: { trees: 0, rocks: 0, casts: 200, harvest: 0 } };   // 2026-11-23 '낚시만' 자동: 낚시만 함 (던지기 1번 ≈ 입질 6.5초 + 쉬기 3초 + 더 쉬기 5초 + 자리 옮기기). 예전엔 모드와 상관없이 나무·바위·텃밭까지 다 줬음
 // 2026-11-23 제보 '자동 낚시 숫자가 안 올라감': 화면 보호기(5분 가만히) 중 자동 생활은 이 계산으로 넘어가는데, 예전엔 평균 값으로 골드·자원만 주고
 //   기록(cnt)을 하나도 안 셌음 → 낚은 수·낚시 횟수·도감·캔 나무/바위·수확 수가 멈춰서 왕 세트·랭킹·주민 임무·가이드·칭호가 안 올라갔음
 //   → 던지기·캐기·수확을 한 번씩 굴려서 손으로 한 것과 같은 기록을 셈 (받는 양의 평균은 예전과 같음). 2026-11-27부터 낚은 물고기·작물은 낚시점 · 텃밭 창고 자동 판매 설정대로 (안 파는 등급은 가방, 꽉 차면 멈춤)
 //   돌려줌의 fishBest·cropBest·fishN·cropN = 서버가 낚시·농사 랭킹판 기록에 씀 (sv.got에 쌓이지 않게 _로 시작)
-export function saverLife(c, sec, kind) {
+// 2026-11-28 (생활 브랜치에서 가져옴) 자동 생활 체크(pick = ['farm','tree','rock','fish','sea'])대로만 정산. 걸어 다니는 일(벌목 · 채광 · 낚시)은 시간을 나눠 씀:
+//   각 일 = 그 일만 할 때(벌목 160 · 채광 160 · 낚시 200번/시간) × min(1, 1.5 / 고른 일 수). 강 · 바다를 둘 다 고르면 번갈아, 하나만이면 그 물만. 텃밭은 고를 때만. 체크가 없으면 예전 종류(kind)로
+export const SAVER_PICK = { tree: 160, rock: 160, fish: 200, harvest: 12, share: 1.5 };
+export function saverRates(pick) {
+  const P = new Set(pick), walk = ['tree', 'rock', P.has('fish') || P.has('sea') ? 'fishing' : ''].filter(k => k && (k === 'fishing' || P.has(k))), k = walk.length ? Math.min(1, SAVER_PICK.share / walk.length) : 0;
+  return { trees: P.has('tree') ? SAVER_PICK.tree * k : 0, rocks: P.has('rock') ? SAVER_PICK.rock * k : 0, casts: P.has('fish') || P.has('sea') ? SAVER_PICK.fish * k : 0, harvest: P.has('farm') ? SAVER_PICK.harvest : 0, river: P.has('fish'), sea: P.has('sea') };
+}
+export function saverLife(c, sec, kind, pick) {
   if (!(sec >= 1)) return null;
-  const D = derive(c), fx = D.fx || {}, h = sec / 3600, L = c.life, S = kind === 'fish' ? SAVER.fishOnly : SAVER.life, R = n => Math.floor(n) + (Math.random() < n % 1 ? 1 : 0);
+  const D = derive(c), fx = D.fx || {}, h = sec / 3600, L = c.life, S = Array.isArray(pick) && pick.length ? saverRates(pick) : kind === 'fish' ? SAVER.fishOnly : kind === 'woodonly' ? SAVER.woodOnly : kind === 'mineonly' ? SAVER.mineOnly : SAVER.life, R = n => Math.floor(n) + (Math.random() < n % 1 ? 1 : 0);
   const cn = L.cnt || (L.cnt = {}), rod = L.fish?.rod || 0, bait = L.fish?.bait || 0, hoe = L.farm?.hoe || 0, fert = L.farm?.fert || 0, ri = a => a[0] + Math.floor(Math.random() * (a[1] - a[0] + 1));
   const got = { wood: 0, stone: 0, fish: 0, crop: 0, gold: 0 }, out = {};
   // 나무·바위 (캔 횟수 trees/rocks, 얻은 개수 wood/stone)
@@ -1845,7 +1852,7 @@ export function saverLife(c, sec, kind) {
   for (let i = 0; i < casts; i++) {
     done++;
     if (Math.random() >= Math.min(.99, hit)) continue;
-    const f = rollFish(rod, bait, i % 2 === 1), sell = Math.min(FISH_PRICE_MAX, Math.round(f.price * fm)), big = isBigFish(f), keep = !L.fsell?.[f.grade];
+    const f = rollFish(rod, bait, S.river === undefined ? i % 2 === 1 : S.river && S.sea ? i % 2 === 1 : !!S.sea), sell = Math.min(FISH_PRICE_MAX, Math.round(f.price * fm)), big = isBigFish(f), keep = !L.fsell?.[f.grade];
     if (keep && fbag.length >= FISH_BAG) { got.fishFull = 1; done--; break; }
     got.fish++; cntAdd(c, 'fish'); cntAdd(c, 'fc_' + f.id);
     if (keep) { fbag.push({ k: L.fbk = (L.fbk || 0) + 1, id: f.id, len: f.len, p: sell, at: now }); got.fishKeep = (got.fishKeep || 0) + 1; }

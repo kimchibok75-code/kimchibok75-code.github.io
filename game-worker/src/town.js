@@ -41,6 +41,17 @@ export async function toRooms(env, body, skip) {
     env.TOWN.get(env.TOWN.idFromName('town-' + ch)).fetch('https://town/admin', { method: 'POST', body: JSON.stringify(body) }).catch(() => {})));
 }
 
+// 2026-11-28 채팅 자랑 정보 검사: 정해진 칸 · 길이만 남김 (화면은 이 값으로 정보 창을 그림)
+const bgS = (v, n) => (typeof v === 'string' ? v.slice(0, n) : '');
+const bgN = (v, lo, hi) => (Number.isFinite(+v) ? Math.max(lo, Math.min(hi, +v)) : lo);
+function cleanBg(b) {
+  if (!b || typeof b !== 'object') return null;
+  if (b.k === 'eq') { const it = b.it || {}; return { k: 'eq', it: { slot: bgS(it.slot, 8), st: bgN(it.st, 1, 9) | 0, g: bgS(it.g, 10), nm: bgS(it.nm, 24), o: (Array.isArray(it.o) ? it.o : []).slice(0, 4).map(x => [bgS(x?.[0], 10), bgN(x?.[1], 0, 1e4)]) }, l: bgN(b.l, 0, 30) | 0 }; }
+  if (b.k === 'fish') return { k: 'fish', id: bgS(b.id, 8), len: bgN(b.len, 0, 1e6), p: bgN(b.p, 0, 1e9) | 0 };
+  if (b.k === 'crop') return { k: 'crop', id: bgS(b.id, 8), g: bgN(b.g, 0, 1e9), p: bgN(b.p, 0, 1e9) | 0 };
+  if (b.k === 'it') return { k: 'it', n: bgS(b.n, 24), v: bgN(b.v, 0, 1e15), d: bgS(b.d, 80) };
+  return null;
+}
 export class Town extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
@@ -206,7 +217,8 @@ export class Town extends DurableObject {
     if (!r.ok) return r.warn ? this.warn(ws, a, r.why) : r.why && no(r.why);
     if (k.last.length >= 2 && k.last.slice(-2).every(x => x === r.text)) return no('같은 말을 3번 연속 보낼 수 없어요');
     k.last = [...k.last, r.text].slice(-3); k.sent.push(t); k.n++;
-    const o = { t: 'say', id: a.id, n: a.n, lv: a.look?.lv || 0, adm: a.adm ? 1 : 0, text: r.text, ch, at: t, ...(clNear(a) ? { cn: 1 } : {}) }; this.keep(o);   // cn = 클로드 근처에서 한 말 (2026-11-25)
+    const bg = /^\[[^\]]+\] 보세요!$/.test(r.text) ? cleanBg(m.bg) : null;   // 2026-11-28 💬 채팅 자랑: 이름을 누르면 정보 창 (검사한 값만)
+    const o = { t: 'say', id: a.id, n: a.n, lv: a.look?.lv || 0, adm: a.adm ? 1 : 0, text: r.text, ch, at: t, ...(clNear(a) ? { cn: 1 } : {}), ...(bg ? { bg } : {}) }; this.keep(o);   // cn = 클로드 근처에서 한 말 (2026-11-25)
     const out = JSON.stringify(o);
     for (const w of this.members()) {
       try { w.send(out); } catch {}

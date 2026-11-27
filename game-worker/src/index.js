@@ -614,13 +614,14 @@ const GAME = {
     if (live && sv.k === 'life' && sv.cafe && !c.hunt) saverJobs(c, at, sv);   // 2026-11-22 '카페 알바만' 자동: 1분 알바를 끝내고 다시 시작 (예전엔 화면이 멈춰 알바가 한 번도 안 늘었음)
     else if (live && sv.k === 'life' && !c.hunt && !c.jobAt) {
       const cn = L.cnt || (L.cnt = {}); for (const ck of ['trees', 'rocks']) if (cn[ck] === undefined) cn[ck] = gatherGuess(cn, ck);   // 캔 횟수를 처음 세는 계정은 예전 개수로 어림 (손으로 캘 때와 같게)
-      const sg0 = c.gold, g = saverLife(c, Math.min((at - sv.last) / 1000, SAVER.gap), sv.au); if (c.gold > sg0) cntAdd(c, 'svG', c.gold - sg0);
+      const sg0 = c.gold, g = saverLife(c, Math.min((at - sv.last) / 1000, SAVER.gap), sv.au, sv.aup);   /* 2026-11-28 체크한 일(aup)대로 */ if (c.gold > sg0) cntAdd(c, 'svG', c.gold - sg0);
       if (g) { for (const x in g) if (x[0] !== '_') sv.got[x] = (sv.got[x] || 0) + g[x]; after = saverRank(env, user, g);
         if (g._lf) { legend = ['fish', { id: g._lf.id, n: g._lf.n, len: g._lf.len, p: g._lf.price }]; chronL = ['fish', `전설 물고기 ${g._lf.n} ${g._lf.len}cm를 낚았어요!`]; }   // 보호기 중 전설도 손으로 낚을 때처럼 알림
         else if (g._lc) { const x = CROP_BY[g._lc.id]; legend = ['crop', { id: g._lc.id, n: x.n, g: g._lc.g, p: g._lc.p }]; chronL = ['farm', `전설 작물 ${x.n}을(를) 수확했어요!`]; } }   // 2026-11-23 보호기 중에 낚은·수확한 것도 낚시·농사 랭킹판에
     }
-    const au = ['all', 'tree', 'rock', 'fish', 'farm', 'cafe'].includes(b.au) ? b.au : '';   // 2026-11-23 자동 생활 종류도 기억 (낚시만이면 낚시만 계산)
-    if (b.on) { L.sv = live ? { ...sv, k, last: at, cafe: au === 'cafe' ? 1 : 0, au } : { k, at, last: at, got: {}, cafe: au === 'cafe' ? 1 : 0, au };
+    const au = ['all', 'tree', 'rock', 'fish', 'farm', 'cafe', 'woodonly', 'mineonly'].includes(b.au) ? b.au : '';
+    const aup = Array.isArray(b.aup) ? [...new Set(b.aup.filter(x => ['farm', 'tree', 'rock', 'fish', 'sea'].includes(x)))] : undefined;   // 2026-11-28 체크한 일 (카페는 au='cafe')   // 2026-11-23 자동 생활 종류도 기억 (낚시만이면 낚시만 계산)
+    if (b.on) { L.sv = live ? { ...sv, k, last: at, cafe: au === 'cafe' ? 1 : 0, au, aup } : { k, at, last: at, got: {}, cafe: au === 'cafe' ? 1 : 0, au, aup };
       if (L.sv.cafe && k === 'life' && !c.hunt && !c.jobAt) c.jobAt = at;   // 알바를 안 하던 중이면 바로 시작
       return { saver: { k, sec: Math.round((at - L.sv.at) / 1000), got: L.sv.got }, after, legend, chron: chronL }; }
     delete L.sv; return { saver: live ? { k: sv.k, sec: Math.round((at - sv.at) / 1000), got: sv.got || {} } : null, after, legend, chron: chronL };
@@ -1664,7 +1665,7 @@ const RANK_HIDE = "u.nick <> '테스트' AND u.nick NOT LIKE 'zz%'";   // 2026-1
 // 2026-11-23 랭킹 1위 딱지 (이름표·채팅): lv 레벨 1위 · fish 낚시 많이 (낚시 랭킹판 '제일 많이') · farm 농사 많이 (농사 랭킹판 '제일 많이') · hunt 사냥 많이 (사냥 랭킹 = 잡은 몬스터 수)
 // 4종을 한 번에 2분마다 한 번만 물어봄 (응답마다 붙여도 DB는 2분에 한 번)
 let TOPS = { at: 0, v: {} };
-const TOP_KEYS = ['lv', 'fish', 'farm', 'hunt', 'give', 'enh', 'earn'];
+const TOP_KEYS = ['lv', 'fish', 'farm', 'hunt', 'give', 'earn'];   // 2026-11-28 사용자: 강화왕('enh') 딱지 우선 뺌 (다시 넣으려면 여기와 game.html TOP_TAGS에 'enh')
 async function tops(env) {
   if (now() - TOPS.at < 120e3) return TOPS.v;
   TOPS.at = now();
@@ -1680,7 +1681,7 @@ async function tops(env) {
       env.DB.prepare(`SELECT u.id FROM characters c JOIN users u ON u.id = c.user_id WHERE ${H} AND (${ENH_SUM}) > 0 ORDER BY (${ENH_SUM}) DESC, c.lv DESC, u.id LIMIT 1`),
       env.DB.prepare(`SELECT u.id FROM characters c JOIN users u ON u.id = c.user_id WHERE ${H} AND ${earn} > 0 ORDER BY ${earn} DESC, c.lv DESC, u.id LIMIT 1`)]);
     const id = r => r.results[0]?.id || 0;
-    const v = { lvN: lv.results[0]?.lv || 0, lv: id(lv), fish: id(fish), farm: id(farm), hunt: id(hunt), give: id(give), enh: id(enh), earn: id(inc), pick: {} };
+    const v = { lvN: lv.results[0]?.lv || 0, lv: id(lv), fish: id(fish), farm: id(farm), hunt: id(hunt), give: id(give), enh: 0, earn: id(inc), pick: {} };
     const ids = [...new Set(TOP_KEYS.map(k => v[k]).filter(Boolean))];
     if (ids.length) { const r = await env.DB.prepare(`SELECT c.user_id AS u, ${jx('c.life', '$.toptag')} AS k FROM characters c WHERE c.user_id IN (${ids.map(() => '?').join(',')})`).bind(...ids).all(); for (const x of r.results) if (x.k) v.pick[x.u] = x.k; }
     TOPS.v = v;
