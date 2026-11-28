@@ -4933,6 +4933,7 @@ function raidAsk(start, joined, boss) {
 function raidSheet() {
   loadRaidArt();
   const start = RAIDQ.open; if (!start || RD) return;
+  if (RAIDQ.mine === start) return;   // 2026-11-28 이미 신청한 레이드면 모집 창을 다시 띄우지 않음 (다른 창 갔다 오면 화면 보호기 깨기에서 다시 떴음)
   const R = raidReward(me.lv), B = RB(), n = RAIDQ.joined || 0, n10 = RAIDQ.j10 ?? n, bonus = me.lv >= 10 ? Math.round((raidCrowd(n10 + 1) - 1) * 100) : 0;   // 2026-11-20 인원 보너스는 10레벨 이상만 셈
   const left = () => Math.max(0, Math.ceil((start - srvNow()) / 1000)), ring = l => `${(l / (RAID.recruit / 1000)) * 100.5} 100.5`;
   const hi = bossHeadImg(RAIDQ.boss), ic = hi ? '<img class="rq-ic" src="' + hi.src + '" alt="">' : B.i;
@@ -13866,7 +13867,7 @@ async function svWake() {
   if (!SV.on) return; SV.on = false; SV.byHide = false; SV.wakeAt = performance.now(); netSend({ t: 'sv', on: 0 }); clearInterval(SV.beatT); clearInterval(SV.tick);
   const k = SV.k, h = { ...SV.hunt }, tix0 = SV.tix || 0; $('#saver').hidden = true; document.body.classList.remove('saver'); SV.input = performance.now();
   let j = null; try { j = await svBeat(0); } catch {}
-  if (RAIDQ.open && !RD && srvNow() < RAIDQ.open) { raidSheet(); return; }   // 2026-11-21 보호기 중 레이드 모집이 열렸으면 돌아오자마자 모집 창 (결과 창보다 먼저)
+  if (RAIDQ.open && !RD && srvNow() < RAIDQ.open && RAIDQ.mine !== RAIDQ.open) { raidSheet(); return; }   // 2026-11-21 보호기 중 레이드 모집이 열렸으면 돌아오자마자 모집 창 (결과 창보다 먼저)
   const s = j?.saver; if (!s || s.sec < 60) return;
   const g = k === 'hunt' ? { ...h, ...(j.hunt ? { kills: h.kills + (j.hunt.kills || 0), exp: h.exp + (j.hunt.exp || 0), gold: h.gold + (j.hunt.gold || 0) } : {}) } : s.got || {}, n = v => (v || 0).toLocaleString();
   if (k === 'idle') return;
