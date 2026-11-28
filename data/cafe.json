@@ -1,8 +1,34 @@
 {
-  "updatedAt": 1795783345593,
+  "updatedAt": 1795847674787,
   "cafeId": 31260801,
   "url": "https://cafe.naver.com/kimchibok",
   "items": [
+    {
+      "id": 225,
+      "title": "김치로 돈 벌고 현질하기 [ 림월드 김치안즈 개발 (2) ]",
+      "board": "⏰ 영상 알림",
+      "head": "풀치복",
+      "author": "김치복",
+      "time": 1795846620543,
+      "comments": 0,
+      "likes": 0,
+      "image": false,
+      "thumb": null,
+      "url": "https://cafe.naver.com/kimchibok/225"
+    },
+    {
+      "id": 224,
+      "title": "오늘 아침에 자다 깨서 찍은 혼자하는 레이드",
+      "board": "💬 치복 온라인 게시판",
+      "head": null,
+      "author": "민들래",
+      "time": 1795833530483,
+      "comments": 1,
+      "likes": 0,
+      "image": true,
+      "thumb": "https://cafeptthumb-phinf.pstatic.net/MjAyNjExMjhfMTU2/MDAxNzk1ODMzNTI5MTc5.t4GV0paJjezpgs-RY6ZR3Rx6jA0z-fECmxIiitJ6NBYg.YtbwkCC5oBVkhf6Dz6yLTxu1TqHr2hkQ5fIIs52K1hwg.JPEG/Screenshot_20261128_080202_Samsung_Browser.jpg",
+      "url": "https://cafe.naver.com/kimchibok/224"
+    },
     {
       "id": 223,
       "title": "네..",
@@ -236,32 +262,6 @@
       "image": false,
       "thumb": null,
       "url": "https://cafe.naver.com/kimchibok/206"
-    },
-    {
-      "id": 205,
-      "title": "정착지 터짐 [ 림월드 500% 상한해제 (8) ]",
-      "board": "⏰ 영상 알림",
-      "head": "풀치복",
-      "author": "김치복",
-      "time": 1795239339687,
-      "comments": 0,
-      "likes": 0,
-      "image": false,
-      "thumb": null,
-      "url": "https://cafe.naver.com/kimchibok/205"
-    },
-    {
-      "id": 204,
-      "title": "변경계능력평가 - Biotech 기본",
-      "board": "🗺️ 림월드 자유 게시판",
-      "head": null,
-      "author": "뿔베리",
-      "time": 1795007201780,
-      "comments": 2,
-      "likes": 0,
-      "image": true,
-      "thumb": "https://cafeptthumb-phinf.pstatic.net/MjAyNjExMThfMTc2/MDAxNzk1MDA1MTEwMTQw.iSxRaj-rnpZjBDlJbZO7LOVRAXs7SqXxU9XzlQlSzT0g.ztGVp1CESIB1zUj6aCuY5ukTE6IcVQQflP2S3Qzl3_Ag.PNG/%25EB%25B3%2580%25EA%25B2%25BD%25EA%25B3%2584%25EB%258A%25A5%25EB%25A0%25A5%25ED%258F%2589%25EA%25B0%2580_Biotech_%25EA%25B8%25B0%25EB%25B3%25B8_202611001.png",
-      "url": "https://cafe.naver.com/kimchibok/204"
     }
   ]
 }
