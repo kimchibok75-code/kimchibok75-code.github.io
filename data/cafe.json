@@ -1,8 +1,21 @@
 {
-  "updatedAt": 1795847674787,
+  "updatedAt": 1795883070866,
   "cafeId": 31260801,
   "url": "https://cafe.naver.com/kimchibok",
   "items": [
+    {
+      "id": 226,
+      "title": "혹시 지금 저만 이런 상태인가요...?",
+      "board": "💬 치복 온라인 게시판",
+      "head": null,
+      "author": "재빵인데요",
+      "time": 1795882783810,
+      "comments": 2,
+      "likes": 0,
+      "image": true,
+      "thumb": "https://cafeptthumb-phinf.pstatic.net/MjAyNjExMjlfMTEz/MDAxNzk1ODgyNzQ3Nzgx.FuJdGZ3iuoXspqcHPmAZj7XOQQ3g5oahJwizWx8d-_Ag.FX4Od2AaEK7sVQ0wI2VMNxTTeD_uMsPRkxG6p92usvEg.PNG/%25EC%258A%25A4%25ED%2581%25AC%25EB%25A6%25B0%25EC%2583%25B7_2026-11-29_011756.png",
+      "url": "https://cafe.naver.com/kimchibok/226"
+    },
     {
       "id": 225,
       "title": "김치로 돈 벌고 현질하기 [ 림월드 김치안즈 개발 (2) ]",
@@ -249,19 +262,6 @@
       "image": false,
       "thumb": null,
       "url": "https://cafe.naver.com/kimchibok/207"
-    },
-    {
-      "id": 206,
-      "title": "끝없는 지평선",
-      "board": "💽 모드 추천/제작",
-      "head": "소개",
-      "author": "펩사이신",
-      "time": 1795241565973,
-      "comments": 2,
-      "likes": 0,
-      "image": false,
-      "thumb": null,
-      "url": "https://cafe.naver.com/kimchibok/206"
     }
   ]
 }

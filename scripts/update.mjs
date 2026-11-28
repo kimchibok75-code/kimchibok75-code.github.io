@@ -1,14 +1,11 @@
-// 자동 데이터 갱신 — GitHub Actions가 주기적으로 실행합니다.
-//   node scripts/update.mjs              → 전부
-//   node scripts/update.mjs live youtube → 일부만
+// 자동 데이터 갱신 — 2026-11-29부터 Cloudflare 서버(worker/의 kimchibok-live)가 주기적으로 run()을 부름 (GitHub 자동 실행은 끔)
+//   이 컴퓨터에서 직접: node scripts/update.mjs              → 전부
+//                       node scripts/update.mjs mods         → 일부만 (data/ 파일에 씀)
 // 새 영상 / 방송 시작을 감지하면 OneSignal 푸시를 보냅니다.
-import { config, get, readJson, writeJson, decodeXml, steamDetails, sendPush } from './lib.mjs';
+import { config, ENV, get, readJson, writeJson, decodeXml, steamDetails, sendPush } from './lib-core.mjs';
 import { koreanSummaries } from './translate.mjs';
 
-const tasks = process.argv.slice(2);
-const want = t => !tasks.length || tasks.includes(t);
-const state = readJson('state.json', { seenVideos: [], live: { open: false, liveId: null } });
-const firstRun = !state.seenVideos.length;
+let want = () => true, state = null, firstRun = false;
 const NEW_VIDEO_WINDOW = 1000 * 60 * 60 * 48; // 48시간 이내 업로드만 알림
 
 // ───────────────────────────── 유튜브 ─────────────────────────────
@@ -175,8 +172,8 @@ async function updateLive() {
 // ───────────────────────────── 스팀 창작마당 주간 TOP ─────────────────────────────
 async function weeklyIds() {
   const { appId, count } = config.workshop;
-  if (process.env.STEAM_API_KEY) { // 키가 있으면 공식 API 사용
-    const q = new URLSearchParams({ key: process.env.STEAM_API_KEY, query_type: '3', days: '7', appid: String(appId), numperpage: String(count), include_recent_votes_only: 'false', 'requiredtags[0]': 'Mod', return_short_description: 'true' });
+  if (ENV.STEAM_API_KEY) { // 키가 있으면 공식 API 사용
+    const q = new URLSearchParams({ key: ENV.STEAM_API_KEY, query_type: '3', days: '7', appid: String(appId), numperpage: String(count), include_recent_votes_only: 'false', 'requiredtags[0]': 'Mod', return_short_description: 'true' });
     const j = await get(`https://api.steampowered.com/IPublishedFileService/QueryFiles/v1/?${q}`, { type: 'json' });
     const ids = (j.response?.publishedfiledetails || []).map(d => d.publishedfileid);
     if (ids.length) return ids;
@@ -265,10 +262,20 @@ async function updateCafe() {
 
 // ───────────────────────────── 실행 ─────────────────────────────
 const jobs = { youtube: updateYoutube, live: updateLive, workshop: updateWorkshop, mods: updateMods, cafe: updateCafe };
-let failed = 0;
-for (const [name, fn] of Object.entries(jobs)) {
-  if (!want(name)) continue;
-  try { await fn(); } catch (e) { failed++; console.error(`[${name}] 실패:`, e.message); }
+export async function run(tasks = []) {
+  want = t => !tasks.length || tasks.includes(t);
+  state = readJson('state.json', { seenVideos: [], live: { open: false, liveId: null } });
+  firstRun = !state.seenVideos.length;
+  let failed = 0;
+  for (const [name, fn] of Object.entries(jobs)) {
+    if (!want(name)) continue;
+    try { await fn(); } catch (e) { failed++; console.error(`[${name}] 실패:`, e.message); }
+  }
+  writeJson('state.json', state);
+  return failed;
 }
-writeJson('state.json', state);
-if (failed) process.exitCode = 1;
+// 이 컴퓨터에서 node scripts/update.mjs 로 직접 실행했을 때만 (Cloudflare 서버에서는 run()만 부름)
+if (globalThis.process?.argv?.[1] && /update\.mjs$/.test(process.argv[1]) && !globalThis.navigator?.userAgent?.includes('Cloudflare')) {
+  await import(new URL('./lib.mjs', import.meta.url).href);   // 주소로 불러서 Cloudflare 서버로 묶을 때 node 전용 파일이 안 들어감
+  if (await run(process.argv.slice(2))) process.exitCode = 1;
+}

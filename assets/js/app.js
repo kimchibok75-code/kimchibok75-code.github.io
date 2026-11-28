@@ -773,7 +773,9 @@ async function main() {
   initTheme();
   // 페이지마다 필요한 데이터만 불러옴
   const need = { home: ['youtube', 'live', 'schedule', 'posts'], community: ['cafe', 'youtube'], schedule: ['youtube', 'live', 'schedule'], mods: ['mods'], weekly: ['workshop'], read: ['posts'], post: ['posts'] }[PAGE] || [];
-  const get = name => (need.includes(name) ? load(`data/${name}.json`) : null);
+  // 2026-11-29 유튜브 · 카페 · 창작마당은 Cloudflare 서버가 자동 갱신 (GitHub 자동 커밋 대신). 못 받으면 사이트에 들어 있는 파일
+  const LIVE_DATA = ['youtube', 'cafe', 'workshop'], DATA_API = 'https://kimchibok-live.kimchibok.workers.dev/data/';
+  const get = name => (!need.includes(name) ? null : LIVE_DATA.includes(name) ? fetch(DATA_API + name + '.json').then(r => (r.ok ? r.json() : null)).catch(() => null).then(j => (j?.updatedAt ? j : load(`data/${name}.json`))) : load(`data/${name}.json`));
   [S.cfg, S.yt, S.live, S.mods, S.ws, S.sched, S.cafe, S.posts] = await Promise.all([
     load('config/site.json'), get('youtube'), get('live'), get('mods'), get('workshop'), get('schedule'), get('cafe'), get('posts'),
   ]);

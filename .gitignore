@@ -10,3 +10,6 @@ game-worker/.wrangler/
 game-worker/node_modules/
 game-worker/.dev.vars
 worker/.dev.vars
+
+# 2026-11-29 실행 파일은 저장소에 올리지 않음 (새 계정이 실행 파일을 올리면 GitHub 자동 검사가 의심함)
+windows-app/*.exe

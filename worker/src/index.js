@@ -1,3 +1,4 @@
+import { dataTick, PUBLIC } from './data.js';
 // 김치복 생방송 감지 서버 (Cloudflare Workers, 무료 플랜)
 //  - 1분마다 치지직 방송 상태 확인 → 방송이 켜지면 OneSignal 푸시 발송
 //  - GET /live → 홈페이지가 실시간으로 방송 상태를 읽어 감 (CORS 허용)
@@ -66,10 +67,14 @@ const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods
 export default {
   async scheduled(_event, env, ctx) {
     ctx.waitUntil(check(env));
+    ctx.waitUntil(dataTick(env).catch(e => console.log('data fail', e.message)));   // 2026-11-29 홈페이지 자동 갱신 (GitHub 대신)
   },
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors });
+    { const m = url.pathname.match(/^\/data\/([a-z]+)\.json$/); if (m && PUBLIC.includes(m[1])) {   // 2026-11-29 사이트가 읽는 자동 갱신 데이터
+      const v = await env.STATE.get('d:' + m[1] + '.json');
+      return new Response(v || '{}', { status: v ? 200 : 404, headers: { ...cors, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=60' } }); } }
     if (url.pathname !== '/live') return new Response('kimchibok live', { headers: cors });
     // 30초 캐시: 방문자가 많아도 치지직에 요청이 몰리지 않게
     const cache = caches.default;

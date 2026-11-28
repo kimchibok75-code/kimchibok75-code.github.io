@@ -2,7 +2,7 @@
 // 1) 설명에서 "모드가 뭘 하는지" 말하는 문단을 고르고 (면책·크레딧·업데이트 안내 등은 건너뜀)
 // 2) 한국어 문단이 이미 있으면 그대로 쓰고, 없으면 구글 번역(무료 엔드포인트)으로 번역
 // 3) 결과는 data/translations.json 에 저장해 두고, 같은 문장은 다시 번역하지 않음
-import { get, readJson, writeJson } from './lib.mjs';
+import { get, readJson, writeJson } from './lib-core.mjs';
 
 const SKIP_SECTION = /disclaimer|credit|thank|changelog|change ?log|permission|license|support|patreon|ko-?fi|donat|compat|install|requirement|known issue|faq|translation|special note|鸣谢|特别注意|注意/i;
 const BOILERPLATE = /^(update of|temporary|original mod|requires?\b|full credit|this is my first|please note|mod:|note:|credits?|thanks|special thanks|load (after|before)|save[- ]?(safe|compatible)|should not be added|【.*】$)/i;

@@ -11,6 +11,16 @@
 >   - 새로 들어온 그림(아직 게임에 안 넣음): `텍스쳐 템플릿/내 디자인/`의 스킨 겨울 준비·깃털·깃털 갑주·남자 교복(지팡이 빼고/지팡이만)·여자 교복·독수리 헌터·메카·바람용1·2·바람의 정령·스트릿 패션·치타·치타헌터·카레이서 — 사용자가 시키면 스킨으로 넣기
 >   - #51 확인할 것: 레이드 골드(레벨 × 66,000 × 피해 순위 배율)가 실제로 잘 들어오는지, 운 경고가 잘 뜨는지, 잭팟 3명 이하 취소
 
+## 🚨 2026-11-29 GitHub 계정 숨김 → 배포 · 자동 갱신을 Cloudflare로 옮김 (꼭 먼저 읽기)
+- 2026-11-29 01:0x(KST) 업데이트를 올린 직후 GitHub가 계정 kimchibok75-code를 숨김(flag): 로그인하면 정상, 밖에서는 계정 · 저장소 · Pages 모두 404, gh 토큰도 끊김. GitHub 장애 아님. 원인 추정 = 새 계정 + 5분마다 자동 실행 · 봇 커밋(하루 최대 100개) · 잦은 배포 · 저장소의 실행 파일. 해제는 사용자가 GitHub 지원팀에 요청함
+- **사이트 배포 = `사이트 올리기.bat`** (`node scripts/deploy-site.mjs`, `--dry`는 만들기만): **마지막 커밋(HEAD)** 을 꺼내 예전 update.yml과 같은 준비(game-version.txt · __GAMEV__ · __BUILD__ · 안 올릴 폴더 빼기) → `wrangler pages deploy` → Cloudflare Pages 프로젝트 **kimchibok** (https://kimchibok.pages.dev). 꼭 커밋한 뒤에 (커밋 안 한 수정은 안 올라감). 예전 `git push` → gh run watch 순서는 이제 안 씀
+- **데이터 자동 갱신 = Cloudflare** `worker/`(kimchibok-live)의 1분 크론이 `worker/src/data.js` → `scripts/update.mjs`의 `run()`: 카페 10분 · 유튜브 30분(새 영상 푸시도) · 창작마당 6시간. 저장은 KV STATE의 `d:<이름>.json`, 사이트는 `https://kimchibok-live.kimchibok.workers.dev/data/<youtube|cafe|workshop>.json`을 먼저 읽고(app.js LIVE_DATA) 못 받으면 사이트 안 data/ 파일. **봇 커밋 없음**
+  - scripts/lib-core.mjs = node · Cloudflare 공용 (파일 대신 STORE), scripts/lib.mjs = node용(data/ 폴더). 이 컴퓨터에서 `node scripts/update.mjs mods` 등은 예전처럼 data/ 파일에 씀
+  - 모드 스팀 정보(update.mjs mods)는 자동으로 안 돎 → 가끔 이 컴퓨터에서 돌리고 커밋 · 사이트 올리기
+- GitHub 자동 실행은 끔: `.github/workflows/update.yml` → `.github/update.yml.off` (다시 켜지 말 것). 실행 파일 `windows-app/*.exe`는 저장소에서 뺌(.gitignore, 파일은 컴퓨터에 그대로)
+- 게임 서버 ORIGINS에 https://kimchibok.pages.dev 추가 · 버전 확인(verNow)은 kimchibok.com → kimchibok.pages.dev 순서로
+- 아직: kimchibok.com 주소 연결(www CNAME → kimchibok.pages.dev + Cloudflare Pages Custom domains, 후이즈는 사용자가). GitHub가 풀리면 저장소는 코드 보관(집 ↔ 사무실)용으로만, 비공개 추천
+
 ## 🌱 생활 대규모 업데이트 = 별도 폴더 · `life` 브랜치 (2026-11-25 사용자 결정)
 - 작업 폴더가 둘: **`김치복 홈페이지`** (main = 진짜 서버와 같음, 급한 수정용) / **`김치복 홈페이지 (생활)`** (life 브랜치 = 생활 대개편, git worktree로 연결된 같은 저장소)
   - 지금 열린 폴더가 어느 쪽인지 `git branch --show-current`로 먼저 확인. 생활 개편 코드는 **life 폴더에서만**, 급한 수정은 **main 폴더에서만**

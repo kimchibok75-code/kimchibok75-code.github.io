@@ -1,3 +1,6 @@
+# 2026-11-29 꺼 둠 (예전 GitHub 자동 갱신 · 배포). GitHub 계정이 숨겨진 뒤 Cloudflare로 옮김:
+#   데이터 자동 갱신 = worker/ (kimchibok-live) 크론 · 사이트 배포 = 사이트 올리기.bat (scripts/deploy-site.mjs)
+#   .github/workflows/ 밖에 있어서 GitHub가 실행하지 않음. 다시 쓰지 말 것
 name: 데이터 자동 갱신 & 배포
 
 on:
