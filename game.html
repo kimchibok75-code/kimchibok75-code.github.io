@@ -4914,11 +4914,12 @@ function raidWatch() {
 }
 // 2026-11-21 레이드 알림 안전망: 30분 타이머 하나만 믿으면 컴퓨터가 잠깐 잠들거나(절전) · 탭이 숨겨져 타이머가 밀리거나 · 그 순간 요청이 실패하면 그 레이드 알림이 안 왔음
 // → 15초마다 내 시계로 '지금 모집 중인가'만 보고, 아직 못 물어봤으면 서버에 물어봄 (모집 시간이 아니면 요청 안 함). 화면 보호기 중에도 돎
-function raidMiss() { const t = srvNow(), st = raidSlotStart(t); if (!RD && token && t < st - 3000 && RAIDQ.asked !== st && Date.now() - (RAIDQ.ckAt || 0) > 10e3) { RAIDQ.ckAt = Date.now(); raidCheck(); } }
+const RDX = () => !!RD && !RD.sa;   // 2026-11-28 사우나가 아닌 다른 화면(레이드 · 빙고 등)에 있음
+function raidMiss() { const t = srvNow(), st = raidSlotStart(t); if (!RDX() && token && t < st - 3000 && RAIDQ.asked !== st && Date.now() - (RAIDQ.ckAt || 0) > 10e3) { RAIDQ.ckAt = Date.now(); raidCheck(); } }
 setInterval(raidMiss, 15e3);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(raidMiss, 800); });
 async function raidCheck() {
-  if (RD || !token || $('#app').hidden) return;
+  if (RDX() || !token || $('#app').hidden) return;
   let j; try { j = await api('/api/raid'); } catch { return; }
   RAIDQ.skew = j.now - Date.now();
   let mine = 0; try { mine = +localStorage.getItem('cbt-raid') || 0; } catch {}
@@ -4939,7 +4940,7 @@ function raidAsk(start, joined, boss) {
 }
 function raidSheet() {
   loadRaidArt();
-  const start = RAIDQ.open; if (!start || RD) return;
+  const start = RAIDQ.open; if (!start || RDX()) return;
   if (RAIDQ.mine === start) return;   // 2026-11-28 이미 신청한 레이드면 모집 창을 다시 띄우지 않음 (다른 창 갔다 오면 화면 보호기 깨기에서 다시 떴음)
   const R = raidReward(me.lv), B = RB(), n = RAIDQ.joined || 0, n10 = RAIDQ.j10 ?? n, bonus = me.lv >= 10 ? Math.round((raidCrowd(n10 + 1) - 1) * 100) : 0;   // 2026-11-20 인원 보너스는 10레벨 이상만 셈
   const left = () => Math.max(0, Math.ceil((start - srvNow()) / 1000)), ring = l => `${(l / (RAID.recruit / 1000)) * 100.5} 100.5`;
@@ -4974,7 +4975,7 @@ const RAID_TTL = '🔔 레이드 모집! · ';
 const ttlMark = (pre, on) => { const base = document.title.split(pre).join(''), want = on ? pre + base : base; if (document.title !== want) document.title = want; };
 function raidChip() {
   const c = $('#raidChip'), start = RAIDQ.open, l = start ? Math.ceil((start - srvNow()) / 1000) : 0;
-  const on = start && l > 0 && !RD;   // 2026-11-21 모집 중이면 탭 이름 앞에 표시 (창을 내려 둬도 보이게)
+  const on = start && l > 0 && !RDX();   // 2026-11-21 모집 중이면 탭 이름 앞에 표시 (창을 내려 둬도 보이게)
   ttlMark(RAID_TTL, on);
   if (!start || l <= 0 || RD) { c.hidden = true; if (start && l <= 0 && !RD) { RAIDQ.open = 0; toast('레이드 모집이 끝났어요'); } return; }
   const mj = RAIDQ.mine === start, sig = `${l}|${RAIDQ.joined}|${mj}`; if (c.hidden || c.dataset.sig !== sig) { c.dataset.sig = sig; c.innerHTML = mj ? `✅ ${RB().i} 레이드 신청 완료 · <b>${Math.floor(Math.max(0, l - 5) / 60)}:${String(Math.max(0, l - 5) % 60).padStart(2, '0')}</b> 뒤 출발` : `${RB().i} 레이드 <b>${Math.floor(l / 60)}:${String(l % 60).padStart(2, '0')}</b> · ${RAIDQ.joined || 0}명`; iconize(c); } c.hidden = false;
@@ -5001,7 +5002,7 @@ async function raidQuick(bs) {
   } catch (e) { toastErr(e); }
 }
 async function raidJoin(start) {
-  if (RD || RAIDQ.busy) return; RAIDQ.busy = true;
+  if (RDX() || RAIDQ.busy) return; RAIDQ.busy = true;
   try {
     const j = await api('/api/raid/join', { start }); took(j); jobQuitMsg(j.jobQuit);
     RAIDQ.mine = start; RAIDQ.mboss = j.raid?.boss || RAIDQ.boss; try { localStorage.setItem('cbt-raidjoin', String(start)); } catch {}
@@ -5023,6 +5024,7 @@ async function raidGo() {
     if (me.room) toTown();
     standUp(me); closeModal(); closePanel();
     RAIDQ.mine = 0; RAIDQ.open = 0; $('#raidChip').hidden = true; try { localStorage.removeItem('cbt-raidjoin'); } catch {}
+    if (RD?.sa) saYield();
     if (!RD) enterRaid(start, RAIDQ.mboss || raidBossOf(start));
   } finally { RAIDQ.going = false; }
 }
@@ -5031,9 +5033,12 @@ setInterval(() => {
   const s = RAIDQ.mine; if (!s || RAIDQ.going) return;
   const t = srvNow();
   if (t > s + RAID.max * 1000) { RAIDQ.mine = 0; try { localStorage.removeItem('cbt-raidjoin'); } catch {} return; }
-  if (!RD && t >= s - RAID_PRE) raidGo();
+  if (!RDX() && t >= s - RAID_PRE) raidGo();   // 2026-11-28 사우나에 있어도 (사우나는 마을과 같음)
 }, 500);
+// 이미 지나간 보스 공격은 맞은 것으로 치지 않음 (늦게 들어오거나 시작 시각 · 보스가 바뀔 때)
+function raidSkipPast() { if (!RD?.pat) return; const e = (srvNow() - RD.start) / 1000 + .3; RD.pat.forEach((p, i) => { if (p.at <= e) RD.hits.add(i); }); }
 function enterRaid(start, boss) {
+  if (RD?.sa) saYield();   // 2026-11-28 사우나에서 바로 들어가는 경우 (새로 고침 뒤 진행 중인 레이드 등)
   { const a = $('#raidAuto'); a.checked = true; $('#raidAutoL').hidden = false; document.body.classList.remove('raid-man'); }   // 2026-11-26 사용자: 들어갈 때는 늘 자동 전투
   DPURE = true;   // 2026-11-24 레이드는 기간제 버프 없이
   setTimeout(lukWarn, 700);
@@ -5046,6 +5051,7 @@ function enterRaid(start, boss) {
     dead: false, ended: false, goal: null, ctl: 0, shake: 0, flash: 0, ws: null, tries: 0,
     cd: {}, q: [], skT: 1.2, sh: 0, bt: 0, batk: 0, bcrit: 0, emb: [], mt: new Map(), mwHit: new Set(), inAt: performance.now() };   /* inAt = 들어온 때 (처음부터 연결이 안 되면 6초 뒤 다시 붙음) */   // mt · mwHit = 거울 마녀 (공격할 것 · 이미 맞은 패턴)   // cd·q·skT = 스킬, sh = 보호막, bt = 버프, emb = 불티
   me.x = RW() / 2 + (Math.random() - .5) * 6 * T; me.y = RH() - 3 * T; me.path = []; me.moving = false; me.sit = -1; me.hp = derive().maxHp; cam = { x: me.x, y: me.y - 4 * T };
+  raidSkipPast();   // 2026-11-28 늦게 들어오면(사우나 등) 이미 지나간 보스 공격이 한꺼번에 맞아 쓰러진 채로 시작하던 것
   // 2026-11-21 레이드는 깨끗한 상태로: 들고 있던 도끼·곡괭이·낚싯대, 들고 있던 물고기·작물, 말풍선을 치우고 무기를 다시 듦
   if (me.fz) netSend({ t: 'fish', s: 0 });
   GA = null; me.tool = null; me.toolW = undefined; me.toolT = 0; me.toolBusy = false; me.fz = null; me.brag = null; me.bubble = null; me.then = null; me.afterLand = null;
@@ -5077,7 +5083,7 @@ function raidMsg(m) {
   if (m.t === 'hs') { const o = RD.ps.get(m.id); if (o && !RD.ended) say(o, m.s, 4800); return; }   // 2026-11-25 도우미 주민 대사
   if (m.t === 'help') { RD.hlpN = m.n; sfx('alarm'); raidFloat(me.x, me.y - 110, `🏘️ 마을 주민 ${m.n}명이 도와주러 왔어요!`, '#9be86a', 22); sysMsg(`🏘️ ${(m.ns || []).join(', ')}님이 레이드를 도와주러 왔어요! (순위에는 안 들어가요)`); return; }   // 2026-11-25 도우미 주민
   if (m.t === 'js') { if (m.id !== me.uid && !RD.ended && jfxClaim(m.k, m.d + .6)) raidJobVis(m.k, m.x, m.y, m.d, m.n); return; }   // 2026-11-23 다른 사람의 전직 스킬 (같은 스킬이 이미 보이면 안 그림)
-  if (m.t === 'hi' && RAID_BOSS[m.boss] && m.boss !== RD.boss) { RD.boss = m.boss; RD.pat = raidPattern(RD.start, m.boss); RD.hits = new Set(); setPlace(`${RB().n} 레이드`); $('#raidTitle').textContent = `${RB().i} ${RB().n} 레이드`; iconize($('#raidTitle')); }
+  if (m.t === 'hi' && RAID_BOSS[m.boss] && m.boss !== RD.boss) { RD.boss = m.boss; RD.pat = raidPattern(RD.start, m.boss); RD.hits = new Set(); raidSkipPast(); setPlace(`${RB().n} 레이드`); $('#raidTitle').textContent = `${RB().i} ${RB().n} 레이드`; iconize($('#raidTitle')); }
   if ((m.t === 'hi' || m.t === 's') && m.start) raidStart(m.start);   // 2026-11-22 바로 시작
   if (m.t === 'hi' || m.t === 's' || m.t === 'end') {
     RD.hp = m.hp; RD.max = m.max || RD.max; if (m.av) RD.av = m.av;
@@ -5356,7 +5362,7 @@ $('#raidNow').onclick = async () => {
 // 서버가 레이드 시작 시각을 앞당기면 (바로 시작) 모두의 화면도 맞춤
 function raidStart(st) {
   if (!RD || RD.bg || RD.gd || RD.jk || RD.jp || !st || st === RD.start) return;
-  RD.start = st; RD.pat = raidPattern(st, RD.boss); RD.hits = new Set();
+  RD.start = st; RD.pat = raidPattern(st, RD.boss); RD.hits = new Set(); raidSkipPast();
   try { localStorage.setItem('cbt-raid', String(st)); } catch {}
   raidHud();
 }
@@ -5398,7 +5404,7 @@ function rankHtml(title, sub, rows, empty) {
   return `<h4>${title} <small>${sub}</small></h4><ol>${li}</ol>${rows.length > 3 ? `<button type="button" class="bgr-more"><span class="o">▼ 전체 ${rows.length}명 보기</span><span class="c">▲ 접기</span></button>` : ''}`;
 }
 async function bgCheck() {
-  if (RD || !token || $('#app').hidden) return;
+  if (RDX() || !token || $('#app').hidden) return;
   let j; try { j = await api('/api/bingo'); } catch { return; }
   RAIDQ.skew = j.now - Date.now(); BGQ.need = bingoNeed(j.need);
   const mine = bgMine();
@@ -5420,7 +5426,7 @@ function raceSplash(seq) {
 }
 function bgSheet() {
   racePre();
-  const start = BGQ.open; if (!start || RD) return;
+  const start = BGQ.open; if (!start || RDX()) return;
   const mine = bgMine() === start;
   const left = () => Math.max(0, Math.ceil((start - srvNow()) / 1000)), ring = l => `${(l / (BINGO.recruit / 1000)) * 100.5} 100.5`;
   bsOpen({ id: 'bingo', icon: '<span class="bg-ic">B</span>', name: BGN() + ' 레이스' }, {
@@ -5451,7 +5457,7 @@ function bgSheet() {
 // 위쪽 칩: 모집 중이면 남은 시간 + 인원 (참여했으면 '참여 완료'). 모집이 끝나는 순간 참여한 사람은 빙고 레이스 맵으로
 function bgChip() {
   const c = $('#bgChip'), start = BGQ.open, l = start ? Math.ceil((start - srvNow()) / 1000) : 0, mine = !!start && bgMine() === start;
-  const on = start && l > 0 && !RD;
+  const on = start && l > 0 && !RDX();
   ttlMark(BG_TTL, on && !mine);
   if (start && l <= 0 && !RD) { BGQ.open = 0; if (mine) enterBingo(start); }
   if (!on) { c.hidden = true; return; }
@@ -5464,7 +5470,7 @@ setInterval(async () => {   // 모집 중 인원
   try { const j = await api('/api/bingo'); if (j.open === BGQ.open) BGQ.joined = j.joined || 0; } catch {}
 }, 6000);
 async function bgJoin(start) {
-  if (RD || BGQ.busy) return; BGQ.busy = true;
+  if (RDX() || BGQ.busy) return; BGQ.busy = true;
   try {
     if (HT) { took(await api('/api/hunt/leave', { pu: puTake(), })); if (HT) exitHuntView(); }
     if (me.room) toTown();
@@ -5713,7 +5719,7 @@ const JP_TTL = '🦘 점프 레이스 모집! · ';
 const jpMine = () => { try { return +localStorage.getItem('cbt-jump') || 0; } catch { return 0; } };
 const jpSetMine = v => { try { v ? localStorage.setItem('cbt-jump', String(v)) : localStorage.removeItem('cbt-jump'); } catch {} };
 async function jpCheck() {
-  if (RD || !token || $('#app').hidden) return;
+  if (RDX() || !token || $('#app').hidden) return;
   let j; try { j = await api('/api/jump'); } catch { return; }
   RAIDQ.skew = j.now - Date.now(); JPQ.end = j.end || 0; if (j.seed) JPQ.seed = j.seed;
   const mine = jpMine();
@@ -5726,7 +5732,7 @@ async function jpCheck() {
 }
 function jpSheet() {
   racePre();
-  const start = JPQ.open; if (!start || RD) return;
+  const start = JPQ.open; if (!start || RDX()) return;
   const mine = jpMine() === start, left = () => Math.max(0, Math.ceil((start - srvNow()) / 1000));
   bsOpen({ id: 'jump', icon: '🦘', name: '점프 레이스' }, {
     tag: '좌우로 움직이고 점프해서 맨 위 왕관까지!',
@@ -5744,7 +5750,7 @@ async function jpNow(start) {
 }
 function jpChip() {
   const c = $('#jpChip'), start = JPQ.open, l = start ? Math.ceil((start - srvNow()) / 1000) : 0, mine = !!start && jpMine() === start;
-  const on = start && l > 0 && !RD;
+  const on = start && l > 0 && !RDX();
   ttlMark(JP_TTL, on && !mine);
   if (start && l <= 0 && !RD) { JPQ.open = 0; if (mine) enterJump(start); }
   if (!on) { c.hidden = true; return; }
@@ -5754,7 +5760,7 @@ $('#jpChip').onclick = () => jpSheet();
 setInterval(jpChip, 1000);
 setInterval(async () => { if (!JPQ.open || RD || SV.on || document.visibilityState !== 'visible') return; try { const j = await api('/api/jump'); if (j.open === JPQ.open) JPQ.joined = j.joined || 0; } catch {} }, 6000);
 async function jpJoin(start) {
-  if (RD || JPQ.busy) return; JPQ.busy = true;
+  if (RDX() || JPQ.busy) return; JPQ.busy = true;
   try {
     if (HT) { took(await api('/api/hunt/leave', { pu: puTake() })); if (HT) exitHuntView(); }
     if (me.room) toTown();
@@ -6434,6 +6440,7 @@ function saExit(keep) {
   const b = RD.back; me.room = 0; netSend({ t: 'room', r: 0, x: Math.round(b.x), y: Math.round(b.y) }); exitRaid();
 }
 // 레이드 · 빙고 · 점프 · 잭팟 · 감옥이 데려갈 때: 서버 기록은 그대로 두고 화면만 나감 → 끝나면 exitRaid가 다시 데려옴
+// 2026-11-28 사용자: 사우나도 마을과 똑같이 → 레이드 · 빙고 · 점프 · 잭팟 확인은 사우나(RD.sa)를 '마을'로 봄. RDX() = 사우나가 아닌 다른 화면(레이드 등)에 있음
 function saYield() { if (!RD?.sa) return; S.saYield = true; saExit(true); }
 function saResume() { if (RD || HT || !saWant()) return; if (!LIFE()?.sau) { try { localStorage.removeItem('cbt-sauna'); } catch {} return; } saEnter(true); }
 async function saLeaveAsk() {
@@ -6634,7 +6641,7 @@ const jkMine = () => { try { return +localStorage.getItem('cbt-jack') || 0; } ca
 const jkSetMine = v => { try { v ? localStorage.setItem('cbt-jack', String(v)) : localStorage.removeItem('cbt-jack'); } catch {} };
 const jkIsWin = () => !!JKQ.win && JKQ.win.id === me.uid;
 async function jkCheck() {
-  if (RD || !token || $('#app').hidden || S.away) return;
+  if (RDX() || !token || $('#app').hidden || S.away) return;
   let j; try { j = await api('/api/jack'); } catch { return; }
   RAIDQ.skew = j.now - Date.now();
   JKQ.win = j.win; JKQ.pool = j.pool; JKQ.joined = j.joined || 0; JKQ.end = j.end || 0;
@@ -6650,7 +6657,7 @@ async function jkCheck() {
   else if (mine && j.last !== mine) jkSetMine(0);
 }
 function jkSheet() {
-  const start = JKQ.start; if (!start || RD) return;
+  const start = JKQ.start; if (!start || RDX()) return;
   const mine = jkMine() === start || jkIsWin(), win = JKQ.win?.n || '당첨자', live = srvNow() >= start;
   const left = () => Math.max(0, Math.ceil(((srvNow() < start ? start : JKQ.end) - srvNow()) / 1000));
   bsOpen({ id: 'jack', icon: '💰', name: '잭팟 레이드' }, {
@@ -6680,7 +6687,7 @@ function jkSheet() {
 // 위쪽 칩: 모집·진행 중이면 남은 시간. 시작 시각이 되면 참가자·당첨자는 잭팟 맵으로
 function jkChip() {
   const c = $('#jkChip'), start = JKQ.start, t = srvNow(); if (!c) return;
-  const mine = !!start && (jkMine() === start || jkIsWin()), on = !!start && !RD && JKQ.left !== start && t < (JKQ.end || start + JACK.fight) - 1000;   /* 끝났거나 나간 판은 칩도 숨김 */
+  const mine = !!start && (jkMine() === start || jkIsWin()), on = !!start && !RDX() && JKQ.left !== start && t < (JKQ.end || start + JACK.fight) - 1000;   /* 끝났거나 나간 판은 칩도 숨김 */
   ttlMark(JK_TTL, on && !mine);
   if (start && t >= start && mine && !RD && t < JKQ.end && JKQ.left !== start) { enterJack(start); }   // 2026-11-24 스스로 나간 판은 다시 안 들어감
   if (!on) { c.hidden = true; return; }
@@ -6688,7 +6695,7 @@ function jkChip() {
   const sig = `${l}|${JKQ.joined}|${mine}|${t >= start}`; if (c.hidden || c.dataset.sig !== sig) { c.dataset.sig = sig; c.innerHTML = `💰 잭팟 ${t >= start ? '진행 ' : ''}<b>${Math.floor(l / 60)}:${String(l % 60).padStart(2, '0')}</b> · ${jkIsWin() ? '당첨자!' : mine ? '참여 완료' : JKQ.joined + '명'}`; } c.hidden = false;
 }
 async function jkJoin(start) {
-  if (RD || JKQ.busy) return; JKQ.busy = true;
+  if (RDX() || JKQ.busy) return; JKQ.busy = true;
   try {
     /* 2026-11-24 신청만 함: 사냥·집 안이어도 그대로 두고, 시작 시각이 되면 enterJack이 데려감 (사용자: 강제 소환 불쾌) */
     const j = await api('/api/jack/join', { start }); took(j); jobQuitMsg(j.jobQuit); JKQ.joined = j.jack?.n || JKQ.joined; if (j.jack?.end) JKQ.end = j.jack.end;
@@ -13941,11 +13948,19 @@ function diffList(a, b) {
 }
 // 2026-11-24 사용자: 🔁 자동 강화 = 알아서 계속 (최대 강화 · 골드 부족 · 멈추기 · 창 닫기까지). 한 번에 0.8초
 const ENA = { on: false, slot: '', n: 0, ok: 0, gold: 0 };
+const ENW = { at: 0 };
 const enaStop = why => { if (!ENA.on) return; ENA.on = false; if (why) toast(why); };
 async function doEnhance(slot) {
   const l = me.enh[slot] || 0; if (l >= ENH_MAX) return enaStop();
   if (enhNeed(l) > me.lv) { const m = `🔒 +${l + 1} 강화는 캐릭터 Lv.${enhNeed(l)}부터 할 수 있어요`; if (ENA.on) return enaStop(`🔁 자동 강화 끝: ${m.slice(2)}`); return toast(m); }
   if (ENA.on && ENA.slot !== slot) ENA.on = false;
+  if (!(ENA.on && ENA.n > 0) && Date.now() - ENW.at > 600e3) {   // 2026-11-28 사용자: 운보다 주력 능력치가 높으면 강화 전에 경고 (운이 강화 확률을 올림). '예'를 누르면 10분 동안 다시 안 물음, 자동 강화는 시작할 때만
+    const D = derive(), mk = { sword: 'str', bow: 'dex', staff: 'int' }[me.cls || 'sword'], mv = Math.round(D[mk] || 0), lv = Math.round(D.luk || 0);
+    if (mv > lv) { if (!(await ask(`지금 주력 능력치(${STATS[mk].i} ${STATS[mk].n} ${fmtN(mv)})가 운(🍀 ${fmtN(lv)})보다 높아요.
+운이 높아야 강화 확률이 높아져요.
+
+그래도 하시겠습니까?`, { title: '⚠️ 강화 전에 확인', ok: '예', no: '아니오', danger: true }))) { ENA.on = false; return; } ENW.at = Date.now(); }
+  }
   const smith = BUILDINGS.find(b => b.id === 'smith'), rate = enhRate(l, derive()), cost = ENH_COST[l], it = me.equip[slot];
   if (me.gold < cost) { if (ENA.on) return enaStop(`🔁 자동 강화 끝: 골드가 모자라요 (${ENA.n}번 · 성공 ${ENA.ok}번)`); return toast('골드가 부족해요'); }
   openModal(`<h3>⚒️ ${SLOTS[slot].n} 칸 강화</h3><p style="text-align:center"><b>+${l} → +${l + 1}</b> · 성공 ${+rate.toFixed(2)}% · ${goldTxt(cost)}</p>
@@ -17064,7 +17079,9 @@ showAuth('login');
 {
   const meP = token ? groundReady.then(() => bootStep(82, '내 정보 불러오는 중…')).then(() => api('/api/me')).catch(() => null) : null;
   Promise.all([groundReady, meP, artReady]).then(async ([, j]) => {
-    if (j) { await bootStep(92, '마을에 들어가는 중…'); applyMe(j.me); if (CLONE) cloneEnter(); else enterTown(j); await new Promise(r => setTimeout(r, 200)); }   // 첫 화면을 한 번 그린 뒤에 걷음
+    if (j) { await bootStep(92, '마을에 들어가는 중…'); applyMe(j.me); if (CLONE) cloneEnter(); else enterTown(j);
+      if (!CLONE && saWant() && LIFE()?.sau && !HT && !RD) { await bootStep(96, '사우나로 가는 중…'); await loadArt('sauna-bg'); try { await saEnter(true); } catch {} }   // 2026-11-28 사용자: 사우나에서 다시 접속하면 마을이 보였다가 사우나로 감 → 로딩 화면에서 사우나까지 들어간 뒤 보여 줌
+      await new Promise(r => setTimeout(r, 200)); }   // 첫 화면을 한 번 그린 뒤에 걷음
     bootDone();
   });
   setTimeout(bootDone, 25e3);   // 혹시 멈춰도 25초 뒤에는 걷음
