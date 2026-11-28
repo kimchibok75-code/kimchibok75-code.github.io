@@ -12523,7 +12523,7 @@ function m2Html(m2) {
   const g = k => m2?.[k] || 0;
   const rows = FIELDS.map(f => { const L = [...f.mons.map(k => MONS[k]), f.boss].filter(m => m?.k), tot = L.reduce((a, m) => a + g(m.k), 0);
     return `<details class="m2-f"${tot ? '' : ' data-z'}><summary><span>${f.i} ${esc(f.n)}</span><b>${fmtN(tot)}마리</b></summary><div class="m2-g">${L.map(m => `<span><em>${m === f.boss ? '👑 ' : ''}${esc(m.n)}</em><b>${fmtN(g(m.k))}</b></span>`).join('')}</div></details>`; }).join('');
-  return `<p class="pstat-h">⭐ 200레벨 이후 잡은 몬스터</p><p class="m2-note">Lv.200(최고 레벨)이 된 뒤부터 센 수예요 · 사냥터를 누르면 몬스터별로 보여요</p>${rows}`;
+  return `<p class="pstat-h">⭐ 200레벨 이후 잡은 몬스터</p><p class="m2-note">Lv.200(최고 레벨)이 된 뒤부터 센 수예요 · 나중에 생활 콘텐츠가 들어올 때 반영돼요 · 사냥터를 누르면 몬스터별로 보여요</p>${rows}`;
 }
 async function profGet(id) {
   const c = PROFC.get(id); if (c && Date.now() - c.at < 60e3) return c.v;
