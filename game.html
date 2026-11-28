@@ -2793,7 +2793,7 @@ function drawChar(ctx, x, y, c, t = 0, scale = 1) {
   const dL = brk ? (bPose ? .95 : spin ? 1.65 + ds * .25 : bInv ? 2.6 : .3 + Math.max(0, ds) * 2.7) : dmv === 0 ? 2.45 + ds * .45 : dmv === 1 ? .35 + Math.max(0, ds) * 2.4 : 1.1 + Math.sin(DB / 2) * .9;
   const dR = brk ? (bPose ? -2.95 : spin ? -1.65 - ds * .25 : bInv ? -2.6 : -.3 - Math.max(0, -ds) * 2.7) : dmv === 0 ? -2.45 + ds * .45 : dmv === 1 ? -.35 - Math.max(0, -ds) * 2.4 : Math.sin(DB / 2) > 0 ? -2.75 : -.5;
   if (!sit && !c.lie) { const rb = c.still ? 0 : c === me ? (me.roof?.h || 0) : (c.rz || 0), dz = Math.max(0, jz - rb), k = Math.max(.45, 1 - dz / 160); ctx.fillStyle = `rgba(31,42,58,${.18 * k})`; ctx.beginPath(); ctx.ellipse(0, dz, 11 * k, 3.5 * k, 0, 0, Math.PI * 2); ctx.fill(); }   // 지붕 위면 그림자도 지붕에
-  { const fk = (GFX.deco || c === me) && raidFxOf(c); if (fk) setAura(ctx, fk, t + (c.seed || 0)); }   // 2026-11-20 레이드 세트를 다 입으면 캐릭터 뒤에 문양 (드래곤 붉게 · 오우거 초록)
+  { const fk = (c === me || (GFX.deco && AP.cap >= 999)) && raidFxOf(c); if (fk) setAura(ctx, fk, t + (c.seed || 0)); }   // 2026-11-20 레이드 세트를 다 입으면 캐릭터 뒤에 문양 (드래곤 붉게 · 오우거 초록)
   const eq = c.equip || {}, hy = -45 - bob, P = [];
   // 뒷머리(긴 머리·묶은 머리)는 몸·팔보다 먼저 그려서 몸 뒤로
   const hp = hairParts(c.hair, c.hairC || HAIR_COLORS[0], hy);
@@ -2997,7 +2997,14 @@ vfxLevel(GFX.fx); jfxLevel(GFX.fx); vfxOn(GOPT.fx); jfxOn(GOPT.fx); goptUi(); jf
 const SPR_K = Math.min(PHONE ? [1.5, 1.25, 1, 1][LOWMEM] : 2, { high: 9, mid: PHONE ? 1.25 : 1.5, low: 1 }[GFX.lv]);   // 건물·나무 그림 해상도
 let GK = Math.min(PHONE ? [1, .75, .6, .5][LOWMEM] : 1.6, { high: 9, mid: PHONE ? .75 : 1.25, low: PHONE ? .6 : 1 }[GFX.lv]), ground = null;
 // 그리는 다른 사람 수 제한: 많으면 나와 가까운 사람부터
-const gfxNear = list => list.length <= GFX.ppl ? list : [...list].sort((a, b) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y)).slice(0, GFX.ppl);
+// 2026-11-28 사용자: 사람이 많아 화면이 느려지면(1초에 그리는 횟수가 목표의 70% 아래로 2초) 그리는 사람 수를 줄이고 다른 사람 세트 이펙트를 뺌 → 6초 동안 괜찮으면 다시 늘림
+const AP = { cap: 999, ema: 16, slow: 0, ok: 0, seen: 0 };
+function apTick(iv) {
+  if (iv > 250) return; AP.ema += (iv - AP.ema) * .06; const tg = 1000 / Math.min(60, GFX.fps || 60);
+  if (AP.ema > tg * 1.45) { AP.ok = 0; if ((AP.slow += iv) > 2000) { AP.slow = 0; if (AP.seen > 10) AP.cap = Math.max(10, Math.floor(Math.min(AP.cap, AP.seen) * .75)); } }
+  else if (AP.ema < tg * 1.15) { AP.slow = 0; if (AP.cap < 999 && (AP.ok += iv) > 6000) { AP.ok = 0; AP.cap = AP.cap + 5 >= Math.max(AP.seen, 10) + 5 ? 999 : AP.cap + 5; } }
+}
+const gfxNear = list => { AP.seen = list.length; const n = Math.min(GFX.ppl, AP.cap); return list.length <= n ? list : [...list].sort((a, b) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y)).slice(0, n); };
 // 로딩 막대 (pct = 0~100)
 function bootStep(pct, msg) {
   const b = document.getElementById('bootBar'), m = document.getElementById('bootMsg');
@@ -4233,7 +4240,7 @@ function frame(now) {
   frame.n ||= 0;
   requestAnimationFrame(frame);
   if (GFX.fps && now - last < 1000 / GFX.fps - 4) return;   // 2026-11-24 휴대폰은 '높음'도 60번까지 (90·120Hz 화면에서 배터리를 두 배로 쓰던 것) · 2026-11-22 그래픽 '보통'·'낮음'은 1초에 60·30번만 그림
-  const dt = Math.min(.05, (now - last) / 1000); last = now; clock += dt;
+  apTick(now - last); const dt = Math.min(.05, (now - last) / 1000); last = now; clock += dt;
   if (!$('#app').hidden && !S.away && !SV.on) { try { update(dt, now); if (!CLONE || ++frame.n % 8 === 0) { const r0 = performance.now(); render(now); drawStick(); if (TEST_SRV) perfTick(performance.now() - r0); } } catch (e) { showErr(e); } }   // 2026-11-25 분신 시험 화면은 8번에 한 번만 그림 (계산은 매번)   // 화면 보호기 중에는 안 그림   // 오류가 나도 게임이 멈추지 않게
 }
 // 화면 이동은 실제 화면 점(기기 픽셀) 단위로 맞춤: 배율 125%·150% 화면에서 1칸·2칸씩 들쭉날쭉 움직이며 떨리던 것 해결
@@ -4279,7 +4286,7 @@ const PERF = { n: 0, ms: 0, at: performance.now(), el: null, txt: '' };
 function perfTick(ms) {
   PERF.n++; PERF.ms += ms; const t = performance.now(); if (t - PERF.at < 1000) return;
   if (!PERF.el) { PERF.el = document.createElement('div'); PERF.el.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:9999;padding:3px 8px;border-radius:6px;background:rgba(0,0,0,.65);color:#9f9;font:700 12px monospace;pointer-events:none'; document.body.append(PERF.el); }
-  PERF.el.textContent = `그리기 ${(PERF.ms / PERF.n).toFixed(2)}ms · ${Math.round(PERF.n * 1000 / (t - PERF.at))}fps · 캐릭터 저장 ${CHC.hit}/${CHC.hit + CHC.miss} · 이름표 ${NTAG.hit}/${NTAG.hit + NTAG.miss}`;
+  PERF.el.textContent = `그리기 ${(PERF.ms / PERF.n).toFixed(2)}ms · ${Math.round(PERF.n * 1000 / (t - PERF.at))}fps · 캐릭터 저장 ${CHC.hit}/${CHC.hit + CHC.miss} · 이름표 ${NTAG.hit}/${NTAG.hit + NTAG.miss} · 그리는 사람 ${AP.cap >= 999 ? '전부' : AP.cap} (${AP.seen})`;
   PERF.n = 0; PERF.ms = 0; PERF.at = t; CHC.hit = CHC.miss = 0; NTAG.hit = NTAG.miss = 0;
 }
 // ② 서 있는 다른 캐릭터는 그림을 저장해 두고 0.15초마다만 다시 그림 (모자 · 옷 · 눈 · 무기 · 테두리 · 세트 이펙트를 매 장면 다시 그리던 것)
@@ -13473,6 +13480,7 @@ function applyMe(m, keep) {
   Object.assign(me, { name: m.nick, nickAt: m.nickAt || 0, admin: m.admin, face: c.face, body: c.body, eyes: c.eyes, hat: c.hat, hair: hairId(c.hair), hairC: c.hairC || HAIR_COLORS[0], hatHair: c.hatHair !== false, suit: c.suit || '', wsk: c.wsk || {}, intro: c.intro, title: c.title, ...(keepPos ? {} : { x: c.x, y: c.y }), lv: c.lv, exp: c.exp, gold: c.gold,
     str: c.str, dex: c.dex, int: c.int, luk: c.luk, points: c.points, hp: c.hp || derive().maxHp, equip: c.equip, bag: c.bag, hats: c.hats, pots: puView(c.pots), potAt: c.potAt,
     cls: c.cls || 'sword', enh: c.enh || {}, presets: c.presets, preset: c.preset || 0, gacha: c.gacha || { w: 0, a: 0 }, life: c.life || me.life, uid: m.id ?? me.uid, gfx: m.gfx || {}, world: m.world || me.world });
+  farmPendFix(me.life);   // 2026-11-28 보내는 중인 텃밭 칸은 화면 모습 유지
   me.job = c.job; me.jobEnd = c.job ? Date.now() + c.job.left * 1000 : 0;
   if ($('#admBtn')) $('#admBtn').hidden = !m.admin;   // 관리자만 보임
   if ($('#autoBtn')) setTimeout(autoUi);
@@ -14889,14 +14897,21 @@ function openFarm(keep) {
 const JOB_FARM = () => me.job && (toast('☕ 알바 중에는 텃밭 일을 할 수 없어요. 알바를 끝낸 뒤에 해 주세요'), true);   // 2026-11-22
 // 2026-11-24 사용자: 심기 · 수확이 1초 늦음 (서버 왕복) → 밭 한 칸은 화면을 먼저 바꾸고, 서버가 거절하면 되돌림
 const FMB = { n: 0 };   // 2026-11-25 건의: 자동 생활이 빈 밭을 못 심고 서 있음 → 텃밭 요청이 끝나기 전엔 자동 생활이 다음 칸을 안 누름 (겹친 요청이 서로 덮어써 되돌려지던 것)
+// 2026-11-28 사용자: 심으면 작물이 생겼다 → 사라졌다 → 다시 생김 (버벅임). 심기 요청이 가는 동안 다른 요청(위치 · 사냥 정산 등) 응답이 먼저 와서 예전 밭으로 덮어썼음
+//   → 보내는 중인 칸(FPEND)은 서버 밭이 아직 예전 그대로면 화면에서 바꾼 모습을 유지 (applyMe가 farmPendFix를 부름)
+const FPEND = {};
+function farmPendFix(life) {
+  const f = life?.farm; if (!f?.plots) return; const now = Date.now();
+  for (const i in FPEND) { const P = FPEND[i]; if (now > P.until) { delete FPEND[i]; continue; } const s = f.plots[i]; if (P.k === 'p') { if (!s) f.plots[i] = P.o; } else if (s && s.at === P.at) f.plots[i] = null; }
+}
 async function farmPlant(i) {
   if (JOB_FARM()) return null;
   FMB.n++; try { return await farmPlant0(i); } finally { FMB.n--; }
 }
 async function farmPlant0(i) {
   const f = LIFE()?.farm; let undo = null;
-  if (i != null && f && !f.plots[i]) { const now = Date.now(); f.plots[i] = { at: now, r: now + FARM.growMin * 1000, opt: 1 }; undo = () => { if (f.plots[i]?.opt) f.plots[i] = null; }; sfx('plant'); emote(me, '🌱'); const P = PLOTS[i]; if (P) townFloat(P.x, P.y - 10, '🌱'); }
-  const j = await act('/api/farm/plant', i == null ? { all: 1 } : { i }); if (!j) { undo?.(); return null; }
+  if (i != null && f && !f.plots[i]) { const now = Date.now(), o = { at: now, r: now + Math.max(1, Math.ceil(FARM.growMin * (1 - (HOES[f.hoe || 0]?.[3] || 0)))) * 1000, opt: 1 }; f.plots[i] = o; FPEND[i] = { k: 'p', o, until: now + 10e3 }; undo = () => { const F = LIFE()?.farm; if (F?.plots[i]?.opt) F.plots[i] = null; }; sfx('plant'); emote(me, '🌱'); const P = PLOTS[i]; if (P) townFloat(P.x, P.y - 10, '🌱'); }
+  let j; try { j = await act('/api/farm/plant', i == null ? { all: 1 } : { i }); } finally { if (i != null) delete FPEND[i]; } if (!j) { undo?.(); return null; }
   if (!undo) emote(me, '🌱'); logAct(`🌱 수수께끼 씨앗 ${j.planted}칸 심음`); reopen?.(); return j;
 }
 async function farmHarvest(i) {
@@ -14906,8 +14921,8 @@ async function farmHarvest(i) {
 async function farmHarvest0(i) {
   if (cropFull() && !FG_KEYS.some(g => LIFE()?.farm?.sell?.[g])) return toast(`🎒 작물 가방이 꽉 찼어요 (${FARM.bag}개). 텃밭 창고에서 팔아 주세요`);
   const f = LIFE()?.farm; let undo = null;
-  if (i != null && f?.plots[i]) { const old = f.plots[i]; f.plots[i] = null; undo = () => { if (!f.plots[i]) f.plots[i] = old; }; sfx('harvest'); const P = PLOTS[i]; if (P) townFloat(P.x, P.y - 10, '🧺'); }   /* 2026-11-24 먼저 밭을 비움 (작물은 서버가 정해서 결과는 응답 뒤) */
-  const j = await act('/api/farm/harvest', i == null ? { all: 1 } : { i }); if (!j) { undo?.(); return null; }
+  if (i != null && f?.plots[i]) { const old = f.plots[i]; f.plots[i] = null; FPEND[i] = { k: 'h', at: old.at, until: Date.now() + 10e3 }; undo = () => { const F = LIFE()?.farm; if (F && !F.plots[i]) F.plots[i] = old; }; sfx('harvest'); const P = PLOTS[i]; if (P) townFloat(P.x, P.y - 10, '🧺'); }   /* 2026-11-24 먼저 밭을 비움 (작물은 서버가 정해서 결과는 응답 뒤) */
+  let j; try { j = await act('/api/farm/harvest', i == null ? { all: 1 } : { i }); } finally { if (i != null) delete FPEND[i]; } if (!j) { undo?.(); return null; }
   const got = j.got.map(g => ({ ...g, x: CROP_BY[g.id] })).filter(g => g.x), best = got.reduce((a, g) => (!a || g.p > a.p ? g : a), null);
   if (best) {
     me.fz = null; me.brag = { crop: { id: best.id, i: best.x.i, n: best.x.n, grade: best.x.grade, g: best.g }, big: best.big, t0: performance.now() };
@@ -15951,6 +15966,7 @@ function netGo() { if (HT) return; const d = me.path[me.path.length - 1] || me; 
 // ───────── 움직임 기록 · 재생 (2026-11-18) ─────────
 // 예측하지 않음: 내가 실제로 있던 자리(+ 점프 높이)를 0.1초마다 적어 0.25초마다 묶어 보냄 → 다른 화면은 NET_DELAY만큼 늦게 그 기록을 그대로 이어 그림
 // 조금 늦게 보이는 대신, 간 길 그대로 · 멈춤 없이 · 순간 이동 없이. 메시지가 늦게 와도 기다렸다가 이어서 움직임
+const NET_MAXD = 2000, b0Ahead = p => { const b = p.buf; return b?.length ? b[b.length - 1][0] - (performance.now() - (p.dl || NET_DELAY)) : 0; };
 const NET_DELAY = 750, TRK = { at: 0, sent: 0, buf: [], last: null, idle: true };
 function netTrack() {
   if (HT || (RD && !RD.jl && !RD.sa) || S.away) return;   /* 2026-11-26 감옥에서도 움직임을 보냄 · 2026-11-28 사우나도 */
@@ -15971,6 +15987,7 @@ function netRecv(p, list) {
   if (!p.buf?.length) { p.buf = []; p.path = []; p.then = null; p.net = null; const f = list[0], d = f ? Math.hypot(p.x - f[1], p.y - f[2]) : 0;
     if (d > 20 * T) { wolfPoof(p.x, p.y); p.x = f[1]; p.y = f[2]; wolfPoof(p.x, p.y); } else if (d > 6) p.glide = true; }   // 2026-11-24 순간이동처럼 보인다는 제보: 멀면 빠르게 미끄러져 따라감 (20칸 넘을 때만 연기와 함께 옮김)
   for (const s of list) { const lt = s[0] + p.off, b = p.buf, z = b[b.length - 1]; if (!z || lt > z[0]) b.push([lt, s[1], s[2], s[3], s[4]]); }
+  if (list.length) { const lt0 = list[0][0] + p.off, need = now - lt0 + 150; if (need > (p.dl || NET_DELAY)) p.dl = Math.min(NET_MAXD, need); }   // 2026-11-28 순간이동 제보: 기록이 기다리는 시간보다 늦게 오면(인터넷 들쭉날쭉) 그 사람만 더 기다림
   if (p.buf.length > 60) p.buf.splice(0, p.buf.length - 60);
 }
 // 2026-11-24 사용자: 화면 보호기에 들어간 사람은 멈춰 있어 어색함 → 다른 사람 화면에서만 처음 자리 둘레(3.5칸)를 걸어 다니다 멈춰서 도끼·곡괭이질 (실제 작업은 안 함, 통신도 안 늘어남)
@@ -15994,13 +16011,15 @@ function svFake(p, dt) {
   }
 }
 function netPlay(p, dt) {
-  const rt = performance.now() - NET_DELAY, b = p.buf;
+  if (p.dl > NET_DELAY && b0Ahead(p) > 500) p.dl = Math.max(NET_DELAY, p.dl - dt * 60);   // 여유가 생기면 천천히 원래대로
+  const rt = performance.now() - (p.dl || NET_DELAY), b = p.buf;
   while (b.length > 2 && b[1][0] <= rt) b.shift();
   if (rt < b[0][0]) { p.moving = false; return; }   // 아직 첫 기록 시각 전: 그 자리에서 기다림
   let x, y, z, f;
   if (b.length > 1 && rt < b[1][0]) { const a = b[0], c = b[1], k = (rt - a[0]) / (c[0] - a[0]); x = a[1] + (c[1] - a[1]) * k; y = a[2] + (c[2] - a[2]) * k; z = a[3] + (c[3] - a[3]) * k; f = a[4] || c[4]; }
   else { const c = b[b.length - 1]; [, x, y, z, f] = c; if (b.length > 1) b.splice(0, b.length - 1); }
   const ox = p.x, oy = p.y;
+  if (!p.glide && Math.hypot(x - ox, y - oy) > 40 && !(f > 1)) { if (Math.hypot(x - ox, y - oy) > 20 * T) { wolfPoof(ox, oy); wolfPoof(x, y); } else p.glide = true; }   // 2026-11-28 그래도 건너뛰면 순간이동 대신 빠르게 걸어 따라감 (20칸 넘으면 연기와 함께)
   if (p.glide) { const d = Math.hypot(x - ox, y - oy); if (d < 6) p.glide = false; else { const st = Math.min(d, Math.max(320, d * 4) * dt); x = ox + (x - ox) / d * st; y = oy + (y - oy) / d * st; } }   // 따라잡는 중: 기록 자리까지 빠르게 걸어감
   p.x = x; p.y = y; p.jz = Math.max(0, z); p.jfly = !!f; p.rz = f > 1 ? f - 2 : 0;
   p.moving = Math.hypot(x - ox, y - oy) > 20 * dt; if (Math.abs(x - ox) > .15) p.dir = x < ox ? -1 : 1;
