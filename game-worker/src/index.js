@@ -1703,7 +1703,7 @@ async function ccuLog(env, t) {
 }
 async function econDay(env, day) {
   const rows = (await env.DB.prepare("SELECT c.gold, c.lv, c.life FROM characters c JOIN users u ON u.id = c.user_id WHERE u.nick <> ? AND u.nick NOT LIKE 'zz%'").bind(TEST_NICK).all()).results;
-  const sum = {}, skip = /^(fc_|cc_|mk_|kw_|kj_)/; let gold = 0;
+  const sum = {}, skip = /^(fc_|cc_|mk_|m2_|kw_|kj_)/; let gold = 0;
   for (const r of rows) { gold += r.gold || 0; let L; try { L = JSON.parse(r.life || '{}'); } catch { continue; } for (const [k, v] of Object.entries(L.cnt || {})) if (typeof v === 'number' && !skip.test(k)) sum[k] = (sum[k] || 0) + v; sum.earn = (sum.earn || 0) + (+L.earn || 0); }
   const fund = (await env.DB.prepare('SELECT fund FROM village WHERE id = 1').first().catch(() => null))?.fund ?? null;
   await env.DB.prepare('INSERT OR REPLACE INTO econ_day (day, at, data) VALUES (?, ?, ?)').bind(day, Date.now(), JSON.stringify({ n: rows.length, gold, fund, cnt: sum })).run();
@@ -1765,7 +1765,8 @@ async function profile(env, idS) {
     trees: cn.trees === undefined ? gatherGuess(cn, 'trees') : g('trees'), rocks: cn.rocks === undefined ? gatherGuess(cn, 'rocks') : g('rocks'),
     raid: g('raid'), bingo: g('bingo'),
     kw: { sword: g('kw_sword'), bow: g('kw_bow'), staff: g('kw_staff') },   // 2026-11-23 무기별 처치
-    kj: Object.fromEntries(Object.keys(cn).filter(k => k.startsWith('kj_')).map(k => [k.slice(3), g(k)])) } };   // 2026-11-23 직업을 달고 잡은 수
+    kj: Object.fromEntries(Object.keys(cn).filter(k => k.startsWith('kj_')).map(k => [k.slice(3), g(k)])),
+    m2: Object.fromEntries(Object.keys(cn).filter(k => k.startsWith('m2_')).map(k => [k.slice(3), g(k)])) } };   // 2026-11-28 200레벨 이후 몬스터 종류별 수   // 2026-11-23 직업을 달고 잡은 수
   if (PROF_MEM.size > 400) PROF_MEM.clear();
   PROF_MEM.set(id, { at: now(), v });
   return json(v);

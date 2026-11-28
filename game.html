@@ -421,6 +421,13 @@ img.ico[alt^="⚜"], img.ico[alt^="🔆"], img.ico[alt^="🖐"], img.ico[alt^="�
 .pstat > div { display: grid; justify-items: center; gap: 1px; padding: 7px 4px; border-radius: 12px; background: #fbf7ee; border: 1.5px solid var(--line); text-align: center; }
 .pstat b { font-size: calc(16px * var(--fs)); } .pstat small { font-size: 11.5px; color: #7a7060; }
 .pstat-h { margin: 12px 0 0; font-size: 13px; font-weight: 800; color: #6b6355; }
+.m2-note { margin: 2px 0 6px; font-size: 11.5px; color: #8a8070; }
+.m2-f { border: 1.5px solid var(--line); border-radius: 10px; background: #fbf7ee; margin: 4px 0; }
+.m2-f[data-z] { opacity: .6; }
+.m2-f summary { display: flex; justify-content: space-between; gap: 8px; padding: 7px 10px; cursor: pointer; font-size: 13px; font-weight: 700; }
+.m2-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 0 8px 8px; }
+.m2-g span { display: flex; justify-content: space-between; gap: 6px; padding: 4px 8px; border-radius: 8px; background: #fff; font-size: 12px; }
+.m2-g em { font-style: normal; color: #6b6355; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pstat-wait { margin: 10px 0; text-align: center; color: #8a8070; font-size: 13px; }
 .rk-n { text-align: center; font-weight: 800; font-size: calc(16px * var(--fs)); color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 .rk-list li.top .rk-n { font-size: 24px; }
@@ -12509,7 +12516,15 @@ const pstatHtml = v => { if (!v) return '<p class="pstat-wait">기록 불러오�
   const kj = Object.entries(v.stats?.kj || {}).filter(([j, n]) => JOBS[j] && n > 0);
   return `<div class="pstat">${PSTAT.map(r => cell(r)).join('')}</div>`
     + (v.stats?.kw ? `<p class="pstat-h">🗡️ 무기별 처치</p><div class="pstat">${PSTAT_KW.map(r => cell(r, v.stats.kw[r[0].slice(3)])).join('')}</div>` : '')
-    + (JOB_OPEN && kj.length ? `<p class="pstat-h">🎖️ 직업을 달고 처치</p><div class="pstat">${kj.map(([j, n]) => cell(['', JOBS[j].i, `${JOBS[j].n}(으)로 처치`], n)).join('')}</div>` : ''); };
+    + (JOB_OPEN && kj.length ? `<p class="pstat-h">🎖️ 직업을 달고 처치</p><div class="pstat">${kj.map(([j, n]) => cell(['', JOBS[j].i, `${JOBS[j].n}(으)로 처치`], n)).join('')}</div>` : '')
+    + m2Html(v.stats?.m2); };
+// 2026-11-28 사용자: 200레벨(최고 레벨) 이후 잡은 몬스터를 사냥터(스테이지)마다 종류별로 (내 정보 맨 아래, 서버 cnt.m2_종류 · 2026-11-28부터 센 값)
+function m2Html(m2) {
+  const g = k => m2?.[k] || 0;
+  const rows = FIELDS.map(f => { const L = [...f.mons.map(k => MONS[k]), f.boss].filter(m => m?.k), tot = L.reduce((a, m) => a + g(m.k), 0);
+    return `<details class="m2-f"${tot ? '' : ' data-z'}><summary><span>${f.i} ${esc(f.n)}</span><b>${fmtN(tot)}마리</b></summary><div class="m2-g">${L.map(m => `<span><em>${m === f.boss ? '👑 ' : ''}${esc(m.n)}</em><b>${fmtN(g(m.k))}</b></span>`).join('')}</div></details>`; }).join('');
+  return `<p class="pstat-h">⭐ 200레벨 이후 잡은 몬스터</p><p class="m2-note">Lv.200(최고 레벨)이 된 뒤부터 센 수예요 · 사냥터를 누르면 몬스터별로 보여요</p>${rows}`;
+}
 async function profGet(id) {
   const c = PROFC.get(id); if (c && Date.now() - c.at < 60e3) return c.v;
   const v = await api(`/api/profile?id=${id}`); PROFC.set(id, { at: Date.now(), v }); return v;

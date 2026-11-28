@@ -1,6 +1,6 @@
 // 자동 사냥 계산 (기획서 4장). 화면의 전투는 보여 주기용이고, 실제 결과는 여기서 정해짐.
 // 흐른 시간만큼 몬스터를 한 마리씩 잡는 과정을 빠르게 흉내 냄.
-import { spHit, MSHIELD, JOBS, jobOf, CRIT_MAX, critExp, INCENSE, incLv, FREEZE, CHAIN, FIELDS, MONS, HUNT, POTS, FAR, derive, expPenalty, addExp, pick, biteDmg, cntAdd, gimOf, gimDmg, potPick, offlineAway, awayFx, OFF_XP, HUNT_RATE, HUNT_TIX, gdgTix, critHit } from '../../assets/js/game-rules.js';
+import { LV_CAP, spHit, MSHIELD, JOBS, jobOf, CRIT_MAX, critExp, INCENSE, incLv, FREEZE, CHAIN, FIELDS, MONS, HUNT, POTS, FAR, derive, expPenalty, addExp, pick, biteDmg, cntAdd, gimOf, gimDmg, potPick, offlineAway, awayFx, OFF_XP, HUNT_RATE, HUNT_TIX, gdgTix, critHit } from '../../assets/js/game-rules.js';
 
 const MAX_STEPS = 300000;   // 한 번 계산할 때 최대 반복 (안전장치)
 
@@ -207,6 +207,7 @@ function reward(c, h, out, f, mon, D, boss, xm = 1) {
   c.gold += g; out.kills++; out.exp += e; out.gold += g; h.kills++; h.exp += e; h.gold += g;
   if (boss) h.bosses++;
   if (mon.k) cntAdd(c, 'mk_' + mon.k);   // 2026-11-21 몬스터 뱃지: 종류별 처치 수
+  if (mon.k && c.lv >= LV_CAP) cntAdd(c, 'm2_' + mon.k);   // 2026-11-28 사용자: 200레벨(최고 레벨) 이후 잡은 몬스터 종류별 수 (내 정보 맨 아래)
   cntAdd(c, 'kw_' + (D.cls || 'sword'));   // 2026-11-23 전직 조건: 무기(클래스)별 처치 수 (서버 정산에서 한 마리에 한 번만 셈)
   { const j = jobOf(c); if (j && JOBS[j].cls === D.cls) cntAdd(c, 'kj_' + j); }   // 2026-11-23 전직 뒤 그 직업으로 잡은 수 (Lv.110·120 스킬 해금 조건)
   return [g, e];
