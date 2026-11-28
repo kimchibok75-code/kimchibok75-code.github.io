@@ -33,7 +33,7 @@ const heistDO = env => env.HEIST.get(env.HEIST.idFromName('main'));   // 2026-11
 const jumpDO = env => env.JUMP.get(env.JUMP.idFromName('main'));   // 2026-11-24 점프 레이스 방 하나
 const quizDO = env => env.QUIZ.get(env.QUIZ.idFromName('main'));   // 2026-11-21 빙고 레이스 방도 하나 (클래스 이름은 Quiz)   // 레이드 방은 하나
 
-const ORIGINS = ['https://kimchibok75-code.github.io', 'https://kimchibok.com', 'https://www.kimchibok.com', 'http://localhost:5173', 'http://127.0.0.1:5173'];
+const ORIGINS = ['https://kimchibok.pages.dev', 'https://kimchibok75-code.github.io', 'https://kimchibok.com', 'https://www.kimchibok.com', 'http://localhost:5173', 'http://127.0.0.1:5173'];
 const TERMS_VER = '2026-11-18';   // 가입 안내(개인 팬 게임·수익 없음·언제든 바뀜·운영 미흡) 판. 화면 game.html의 TERMS_VER와 같게
 const PBKDF2_ITER = 30000;            // 비밀번호 해시 반복 횟수 (무료 요금제 CPU 한도 안에서)
 const DAY = 864e5;
@@ -51,8 +51,8 @@ async function verNow(force) {
   if (!force && Date.now() - VER.at < 60e3) return VER.cur;
   if (force && Date.now() - VER.at < 5e3) return VER.cur;
   VER.at = Date.now();
-  try { const r = await fetch(`https://kimchibok.com/game-version.txt?t=${Date.now()}`, { cf: { cacheTtl: 0 } }); const v = (await r.text()).trim();
-    if (r.ok && /^[0-9a-f]{8}$/.test(v)) { if (VER.cur && v !== VER.cur) { VER.prev = VER.cur; VER.until = Date.now() + 3 * 60e3; } VER.cur = v; } } catch {}
+  for (const host of ['https://kimchibok.com', 'https://kimchibok.pages.dev']) try { const r = await fetch(`${host}/game-version.txt?t=${Date.now()}`, { cf: { cacheTtl: 0 } }); const v = (await r.text()).trim();   // 2026-11-29 GitHub 계정이 숨겨져 사이트가 내려감 → Cloudflare Pages(kimchibok.pages.dev)도 봄
+    if (r.ok && /^[0-9a-f]{8}$/.test(v)) { if (VER.cur && v !== VER.cur) { VER.prev = VER.cur; VER.until = Date.now() + 3 * 60e3; } VER.cur = v; break; } } catch {}
   return VER.cur;
 }
 async function verOk(req) {
