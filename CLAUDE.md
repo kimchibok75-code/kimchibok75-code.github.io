@@ -1664,6 +1664,13 @@
 - 2026-11-24 전직 스킬 처치 조건 낮춤 (사용자): Lv.110 2만 → 1만 · Lv.120 5만 → 3만 (`JOB_SK_KILLS`). 직업 스킨 세트(2만·4만·6만·8만)는 그대로
 - 2026-11-24 사냥터 렉(혼자): 맞을 때마다 걸리던 멈칫(hit-stop, 0.05~0.1초 동안 8% 속도)이 #57 뒤 여러 마리 동시 타격으로 거의 끊이지 않았음 → `hitStop(s, force)` 실제 시간 0.4초에 한 번까지 (보스 처치는 늘). 사람이 맞는 멈칫(gimHit · envDmg)은 그대로. drawPetFx 음수 반지름 오류(본 서버 오류 기록)도 고침
 
+### ⚔️ 한 몸 두뇌: 채팅 배틀 (사우나 미니게임) — 2026-11-29 (아직 배포 안 함, 사용자 지시서 Downloads/sauna_chat_battle_spec.pdf v1.0)
+- **사우나 안에서만**. 꺼짐이 기본, 김치복(관리자 is_admin)이 사우나 현황판 바로 아래 `#btBox` '개발자 전용 · 채팅 배틀 활성화' → 20초 모집(2~20명, 사우나에 있는 사람만 참가 · 취소) → 무작위 두 팀(차이 최대 1) → 3초 → 120초 경기 → 결과 60초 뒤 꺼짐. 보상 없음
+- 규칙 game-rules.js `BATTLE` · `BATTLE_CMDS` · `battleCmd`(공백 지우고 정확히 같을 때만) · `battleTally`(1등 하나, 동률 · 없음 = 대기) · `battleTurn`(이동 · 충돌 → 방어 → 공격/스킬 → 피해 동시 → 쿨타임 · 승패) · `battleTeams`. 9×7, 장애물 4칸, 시작 r(1,3) b(7,3)
+- 서버 DO **`Battle`** (`game-worker/src/battle.js`, 바인딩 BATTLE, wrangler 마이그레이션 **v8**, 웹소켓 `/battle-ws`): 0.25초 알람(우리 팀 표 1초 4번까지 `t:v`) · 1초 턴(`t:turn` 모두에게). 한 팀 전원 끊김 10초 → 몰수패, 양 팀 → 취소. 관리자 `/api/admin/battle {act: open|stop}` (켤 때 관리자가 사우나에 있어야), `GET /api/battle`, `/api/battle/join|leave`(life.sau 확인). town.js act 'battle' → 화면이 상태 다시 봄
+- 화면 game.html "⚔️ 한 몸 두뇌" 블록(saUpdate 바로 위): `btCard`(사우나 카드) · `btOpen/btBuild/btDraw`(`#btPop` 팝업: 체력 · 남은 시간 · 다음 행동 막대 · 9×7 전장 · 직전 턴 한 줄 · 우리 팀 투표 중 / 직전 턴 결과 · 팀 채팅 · 명령 버튼 7개 · 입력) · CSS `bt-`
+- 시험: 규칙 30개(scratch bt-test.mjs) · 서버 방 31개(가짜 연결 20명, bt-do-test.mjs) 통과. 화면은 아직 실제로 안 봄 (테스트 서버에서 사용자가 확인)
+
 ### ⭐ 200레벨 이후 몬스터 기록 — 2026-11-29 (사용자)
 - hunt.js `reward`가 Lv.200(LV_CAP)이면 `cnt.m2_종류`를 셈 (보스 포함, 2026-11-29 배포부터 센 값). `/api/profile`의 `stats.m2` → 화면 `m2Html` (내 정보 맨 아래, 사냥터별 접기). **나중에 생활 콘텐츠 도입 때 반영하기로 함** — 화면 · 업데이트 소식에도 그렇게 적어 둠
 

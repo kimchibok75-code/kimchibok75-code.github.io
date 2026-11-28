@@ -1096,6 +1096,84 @@ body.hunting .side { display: none; }
 .gcard .wear { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); z-index: 1; white-space: nowrap; background: #4fbf6a; color: #fff; font-weight: 800; font-size: calc(10.5px * var(--fs)); border-radius: 999px; padding: 1px 7px; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
 .gres { padding-top: 8px; }
 .gx-lv { display: inline-flex; align-items: center; gap: 2px; }
+/* ───── 2026-11-29 ⚔️ 채팅 배틀 (사우나 미니게임). 시안: 연한 베이지 바탕 · 진한 초록 글씨 · 홍팀 #c85a4f · 청팀 #4f7fbf ───── */
+.bt-box { margin-top: 9px; padding: 9px 10px; border-radius: 11px; background: rgba(226,236,226,.96); color: #2f4a3c; }
+.bt-box[hidden] { display: none; }
+.bt-dev { display: grid; width: 100%; gap: 1px; padding: 2px 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; font: inherit; }
+.bt-dev small { font-size: 11px; font-weight: 700; opacity: .7; } .bt-dev b { font-size: 14px; }
+.bt-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .bt-row b { font-size: 13.5px; }
+.bt-pill { flex: none; padding: 1px 8px; border-radius: 999px; background: #3f6a54; color: #fff; font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.bt-sub { margin: 3px 0 0; font-size: 12px; color: #55705f; }
+.bt-btns { display: flex; gap: 6px; margin-top: 7px; }
+.bt-b { flex: 1; min-height: 32px; border: 0; border-radius: 9px; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+.bt-b.go { background: #3f6a54; color: #fff; } .bt-b.ghost { background: #fff; color: #3f6a54; box-shadow: inset 0 0 0 1.5px #a9c2b2; } .bt-b.warn { flex: none; padding: 0 10px; background: #fff; color: #b0483d; box-shadow: inset 0 0 0 1.5px #e3b1aa; }
+
+.bt-pop { position: fixed; inset: 0; z-index: 38; display: grid; place-items: center; padding: 12px; background: rgba(20, 28, 24, .5); }
+.bt-pop[hidden] { display: none; }
+.bt-card { width: min(760px, 100%); max-height: calc(100dvh - 24px); overflow: auto; display: grid; gap: 10px; padding: 16px 18px 14px; border-radius: 18px; background: #f1efe8; color: #263029; box-shadow: 0 18px 50px rgba(0,0,0,.35); }
+.bt-head { display: flex; align-items: center; gap: 10px; } .bt-head > b { font-size: 21px; letter-spacing: -.3px; } .bt-me { flex: 1; }
+.bt-tag { display: inline-block; padding: 2px 9px; border-radius: 999px; background: #6c7a71; color: #fff; font-size: 12px; font-weight: 800; }
+.bt-x { border: 0; background: none; color: #6b746e; font: inherit; font-size: 13px; cursor: pointer; padding: 6px 4px; }
+.bt-score { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 14px; }
+.bt-side { display: grid; gap: 3px; } .bt-side.b { text-align: right; }
+.bt-tn { font-size: 14px; font-weight: 800; } .bt-side.r .bt-tn { color: #c85a4f; } .bt-side.b .bt-tn { color: #4f7fbf; }
+.bt-side > b { font-size: 22px; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.bt-hp { height: 9px; border-radius: 99px; background: #dcddd6; overflow: hidden; } .bt-hp s { display: block; height: 100%; border-radius: inherit; transition: width .35s ease; }
+.bt-side.r .bt-hp s { background: #c85a4f; } .bt-side.b .bt-hp s { background: #4f7fbf; margin-left: auto; }
+.bt-side small { font-size: 11.5px; color: #7a817c; } .bt-side small.rd { color: #a07a1e; font-weight: 700; }
+.bt-mid { display: grid; justify-items: center; gap: 2px; min-width: 120px; } .bt-mid > small { font-size: 11.5px; color: #7a817c; font-variant-numeric: tabular-nums; }
+.bt-mid > b { font-size: 26px; font-variant-numeric: tabular-nums; line-height: 1; } .bt-mid > b.low { color: #c85a4f; }
+.bt-next { width: 100%; height: 4px; border-radius: 99px; background: #dcddd6; overflow: hidden; } .bt-next s { display: block; height: 100%; background: #3f6a54; }
+.bt-board { position: relative; aspect-ratio: calc(var(--w) + 1.2) / calc(var(--h) + .8); width: 100%; border-radius: 13px; background: #29332d; overflow: hidden; }
+.bt-grid { position: absolute; inset: 4% 6.5%; display: grid; grid-template-columns: repeat(var(--w), 1fr); grid-template-rows: repeat(var(--h), 1fr); gap: 3px; }
+.bt-grid i { border-radius: 5px; background: #3a463f; } .bt-grid i.alt { background: #435048; }
+.bt-grid i.ob { background: #7b847d; box-shadow: inset 0 0 0 7px #435048; }
+.bt-lay, .bt-fx { position: absolute; inset: 4% 6.5%; pointer-events: none; }
+.bt-tok { position: absolute; width: calc(77% / var(--w)); aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; display: grid; place-items: center; transition: left .28s ease, top .28s ease; z-index: 2; box-shadow: 0 3px 0 rgba(0,0,0,.25); }
+.bt-tok.r { background: #c85a4f; } .bt-tok.b { background: #4f7fbf; }
+.bt-tok .eye { position: absolute; top: 34%; width: 52%; height: 22%; border-radius: 6px; background: #f6f1e4; }
+.bt-tok .eye::before, .bt-tok .eye::after { content: ''; position: absolute; top: 22%; width: 18%; height: 56%; border-radius: 2px; background: #2a2a2a; } .bt-tok .eye::before { left: 22%; } .bt-tok .eye::after { right: 22%; }
+.bt-tok em { position: absolute; bottom: -2px; right: -4px; padding: 0 4px; border-radius: 6px; background: #fff; color: #333; font-style: normal; font-size: 10px; font-weight: 800; }
+.bt-tok.me { outline: 3px solid #ffe27a; outline-offset: 2px; }
+.bt-tok.def::after { content: ''; position: absolute; inset: -14%; border-radius: 50%; border: 3px solid rgba(150, 210, 255, .9); box-shadow: 0 0 12px rgba(150, 210, 255, .8), inset 0 0 10px rgba(150, 210, 255, .5); animation: btShield 1s ease-in-out infinite; }
+@keyframes btShield { 50% { transform: scale(1.06); opacity: .7; } }
+.bt-hl { position: absolute; width: calc(100% / var(--w) - 3px); height: calc(100% / var(--h) - 3px); transform: translate(-50%, -50%); border-radius: 5px; animation: btHl .8s ease-out forwards; }
+.bt-hl.atk { background: rgba(200, 90, 79, .75); } .bt-hl.sk { background: rgba(192, 146, 72, .8); }
+@keyframes btHl { from { opacity: 1; } to { opacity: 0; } }
+.bt-dmg { position: absolute; transform: translate(-50%, -110%); color: #fff; font-weight: 900; font-size: 20px; text-shadow: 0 2px 0 #000, 0 0 6px rgba(0,0,0,.6); animation: btDmg .9s ease-out forwards; z-index: 3; }
+@keyframes btDmg { to { transform: translate(-50%, -210%); opacity: 0; } }
+.bt-over { position: absolute; inset: 0; z-index: 4; display: grid; place-content: center; justify-items: center; gap: 8px; background: rgba(20, 26, 22, .62); color: #fff; text-align: center; }
+.bt-over[hidden] { display: none; }
+.bt-cd { font-size: 72px; line-height: 1; } .bt-res { font-size: 44px; } .bt-res.win { color: #ffe27a; } .bt-res.draw { color: #cfe3d6; }
+.bt-over small { font-size: 14px; opacity: .9; }
+.bt-back { margin-top: 6px; min-height: 40px; padding: 0 18px; border: 0; border-radius: 10px; background: #3f6a54; color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
+.bt-log { margin: 0; text-align: center; font-size: 14px; font-weight: 700; color: #34403a; min-height: 1.4em; }
+.bt-tally { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.bt-tb h4 { margin: 0 0 5px; font-size: 14px; } .bt-tb h4 small { margin-left: 4px; font-size: 11.5px; font-weight: 600; color: #7a817c; }
+.bt-tb ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 3px; }
+.bt-tb li { display: grid; grid-template-columns: 46px 1fr 18px; align-items: center; gap: 8px; font-size: 12.5px; }
+.bt-tb li i { height: 7px; border-radius: 99px; background: #dcddd6; overflow: hidden; } .bt-tb li s { display: block; height: 100%; border-radius: inherit; transition: width .2s; }
+.bt-tb li b { text-align: right; font-variant-numeric: tabular-nums; color: #6b746e; font-weight: 600; }
+.bt-tb li.pick span, .bt-tb li.pick b { font-weight: 900; color: #263029; }
+.bt-tb ul.sm { gap: 1px; } .bt-tb ul.sm li { grid-template-columns: 38px 1fr 14px; font-size: 11px; gap: 5px; } .bt-tb ul.sm li i { height: 5px; }
+.bt-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .bt-two h5 { margin: 0 0 3px; font-size: 12.5px; }
+.bt-empty { margin: 4px 0 0; font-size: 12px; color: #7a817c; }
+.bt-chat { min-height: 52px; max-height: 92px; overflow: auto; padding: 8px 12px; border-radius: 12px; background: #fff; font-size: 13px; line-height: 1.5; }
+.bt-chat p { margin: 0; } .bt-chat p b { margin-right: 4px; } .bt-chat p.mine b { color: #3f6a54; } .bt-chat p.cmd em { font-style: normal; font-size: 11px; color: #3f6a54; font-weight: 800; } .bt-chat p.sys { color: #8a918c; }
+.bt-cmds { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; } .bt-cmds[hidden] { display: none; }
+.bt-cmds button { min-height: 36px; border: 0; border-radius: 9px; background: #fff; color: #2f4a3c; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; box-shadow: inset 0 0 0 1.5px #d5d9d1; }
+.bt-cmds button.on { background: #3f6a54; color: #fff; box-shadow: none; } .bt-cmds button:disabled { opacity: .45; cursor: default; }
+.bt-in { display: grid; grid-template-columns: 1fr auto; gap: 8px; } .bt-in[hidden] { display: none; }
+.bt-in input { min-width: 0; min-height: 40px; padding: 0 14px; border: 0; border-radius: 11px; background: #fff; font: inherit; font-size: 14px; }
+.bt-in button { min-height: 40px; padding: 0 22px; border: 0; border-radius: 11px; background: #3f6a54; color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
+@media (max-width: 760px) {
+  .bt-pop { padding: 0; place-items: end center; }
+  .bt-card { max-height: 100dvh; border-radius: 16px 16px 0 0; padding: 12px 12px calc(10px + env(safe-area-inset-bottom, 0px)); gap: 8px; }
+  .bt-head > b { font-size: 18px; } .bt-side > b { font-size: 17px; } .bt-mid > b { font-size: 22px; } .bt-mid { min-width: 92px; }
+  .bt-tally { grid-template-columns: 1fr; gap: 8px; } .bt-tb li { grid-template-columns: 42px 1fr 16px; font-size: 12px; }
+  .bt-cmds { grid-template-columns: repeat(4, 1fr); } .bt-cmds button { min-height: 38px; }
+  .bt-chat { max-height: 70px; }
+}
 body.saunaing .actpad .ap-atk, body.saunaing .actpad .ap-jump { display: none !important; }   /* 2026-11-28 사우나: 공격 · 점프 없음 */
 .sa-ask { margin: 12px 0 0; padding: 9px 12px; border-radius: 10px; background: #fff3e6; color: #a8521c; font-weight: 800; text-align: center; }
 body.saunaing #raidBox .rb-bar, body.saunaing #raidMin { display: none !important; }   /* 2026-11-28 사우나 현황판: 세 줄만 */
@@ -2233,9 +2311,11 @@ a.iconbtn { color: inherit; text-decoration: none; }
       <div class="rb-top"><b id="raidTitle">🐉 레드 드래곤 레이드</b><span id="raidN">1명</span><button class="hbmin hbwish" id="saWish" type="button" hidden title="소원 분수" aria-label="소원 분수 열기">⛲</button><button class="rb-out" id="raidNow" type="button" hidden title="개발자: 모집을 건너뛰고 바로 시작">⚡ 바로 시작</button><label class="rb-auto" id="raidAutoL" hidden title="끄면 직접 움직이고 공격 키(버튼)로 공격해요"><input type="checkbox" id="raidAuto" checked> 자동 전투</label><button class="rb-out" id="raidOut" type="button">🚪 나가기</button><button class="rb-min" id="raidMin" type="button" aria-label="레이드 정보 접기" title="접기 / 펼치기">▲</button></div>
       <div class="rb-bar"><i id="raidHp"></i><span id="raidHpT">100%</span></div>
       <p id="raidMsg"></p>
+      <div class="bt-box" id="btBox" hidden></div>
       <div class="hb-sk" id="raidSk" aria-label="스킬 쿨타임"></div>
     </section>
     <section class="bgpanel" id="bgPanel" hidden aria-label="빙고 레이스"></section>
+    <section class="bt-pop" id="btPop" hidden aria-label="채팅 배틀"></section>
     <section class="huntbox" id="huntBox" hidden aria-label="자동 사냥">
       <div class="hb-top"><b id="hbField">🌄 엘로아 바람 들판</b><span id="hbTime">⏱ 00:00</span><button class="hbmin hbwish" id="hbWish" type="button" title="소원 분수" aria-label="소원 분수 열기">⛲</button><button class="hbmin" id="hbMin" type="button" aria-label="현황판 접기" aria-expanded="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button></div>
       <div class="hb-row hbsrv"><span id="hbSrv">🛡️ 다음 서버 갱신: 60초</span><button type="button" class="itip" aria-label="설명" data-tip="왜 갱신 후 처치 수가 떨어졌나요?&#10;&#10;화면의 처치 · 경험치 · 골드는 잡는 순간 바로 올라가는 미리 보기예요. 1분마다 서버가 실제로 확인한 숫자로 다시 맞추는데, 그때 화면 숫자와 조금 다르면 줄어 보일 수 있어요.&#10;&#10;· 연결이 잠깐 끊겨 아직 서버에 못 간 몫은 다음 갱신 때 다시 보내서 들어가요&#10;· 보스 처치는 서버가 따로 계산해요&#10;· 실제로 받은 보상은 서버 숫자가 맞아요">i</button></div>
@@ -2303,7 +2383,7 @@ a.iconbtn { color: inherit; text-decoration: none; }
 
 <script type="module">
 'use strict';
-import { JUMP_M, WISH_JP, ENH_BONUS_MAX, eventAt, EVENT_BLOCK, MIRROR, ACCS, accCost, accOwned, NPC_DELIV, HEIST, GRADE_UP, gradeNext, spNow, raidDerive, raidExpPure, totalPoints, SK_UP, SK_UP_R, skUpJob, skUpDef, FAR, JUMPMAP, jumpMap, jumpHaz, raidExpOf, SHARD_ST, shardOf, SHARD_SHOP, ITEM_NM_MAX, itemBaseName, OPT_MAX, enhSum, RSCROLL, INV_MAX, optPool, statTip, raidGold, SPLASH, spHit, MSHIELD, MAIN, LUCKY, LUK_VAL, luckyP, JACK, JACK_ON, RAID_STRONG, raidHitDmg, jackPer, GDG_LOCK, RDIVE, HALL_FUND, wishCost, OPT_G, optRange, critHit, critOver, critExp, critCap, CRIT_MAX, GOLD_DG, gdgTix, gdgGold, gdgHpF, gdgAtk, gdgSweep, gdgKind, cafeMul, LICH, FREEZE, lichSkPick, EVENT_SHOP, COUPONS, gachaCostN, skCostN, skAllMax, cpnLeft, BINGO, bingoCallAt, bingoLastAt, bingoLines, bingoNeed, bingoName, BINGO_LINES, BINGO_FLOOR, BINGO_WALK, BINGO_HOST, bingoCoins, NEWBIE, raidSlotStart, INCENSE, incLv, SAVER, CHAIN, CLEAVE, PIERCE, PRESET_CD, presetSkipCost, JOB_GUEST, GACHA_COST, CAFE, cafeLv, GUIDE_Q, guideProg, GUIDE_MARKS, TAG_COLORS, AURA_SETS, AURA_NEED, auraGot, auraOk, FISH_KING, KINGS, kingNext, kingNeed, kingGoal, kingReady, fkItem, jobGuests, gimOf, gimDmg, MON_GIM, GIMMICK, needExp, GRADES, WTYPES, SLOTS, STATS, CLASSES, WEAPON_SLOTS, ARMOR_SLOTS, ENH_RATE, ENH_COST, ENH_MAX, ENH_STEP, HATS, EYE_SKINS, SUITS, WSKINS, hairId, wskKey, raidSet, RAID, RAID_BOSS, RAID_HIT, OGRE_SWING, raidBossOf, raidPattern, raidReward, raidCrowd, raidDps, RSK, rskCount, rskLv, rskNeed, rskFx, AUTO_LIFE, lifeExpHour, lifeExp, HOUSE_TIERS, HOUSE_INC_CAP, houseSettle, HAIRS, HAIR_COLORS, itemStats, itemPower, itemIcon, itemName, itemDesc, dismantle, GACHA, GACHA_ODDS, GACHA_TEN, gachaInfo, gachaCap, GACHA_LVREQ, enhNeed, SAUNA, MINDAE, SKILLS, SK_RARE, SK_NEED, SK_MAX, skLv, skText, skPow, SKILL_GACHA, skGachaInfo, PRESETS, derive as deriveOf, deriveSteps, pick, nickChecks as nickRule, pwChecks, newCharacter, MONS, FIELDS, POTS, HUNT, LV_CAP, spentPoints, biteDmg, enhRate, JOB, FISH_GRADES,
+import { BATTLE, BATTLE_CMDS, JUMP_M, WISH_JP, ENH_BONUS_MAX, eventAt, EVENT_BLOCK, MIRROR, ACCS, accCost, accOwned, NPC_DELIV, HEIST, GRADE_UP, gradeNext, spNow, raidDerive, raidExpPure, totalPoints, SK_UP, SK_UP_R, skUpJob, skUpDef, FAR, JUMPMAP, jumpMap, jumpHaz, raidExpOf, SHARD_ST, shardOf, SHARD_SHOP, ITEM_NM_MAX, itemBaseName, OPT_MAX, enhSum, RSCROLL, INV_MAX, optPool, statTip, raidGold, SPLASH, spHit, MSHIELD, MAIN, LUCKY, LUK_VAL, luckyP, JACK, JACK_ON, RAID_STRONG, raidHitDmg, jackPer, GDG_LOCK, RDIVE, HALL_FUND, wishCost, OPT_G, optRange, critHit, critOver, critExp, critCap, CRIT_MAX, GOLD_DG, gdgTix, gdgGold, gdgHpF, gdgAtk, gdgSweep, gdgKind, cafeMul, LICH, FREEZE, lichSkPick, EVENT_SHOP, COUPONS, gachaCostN, skCostN, skAllMax, cpnLeft, BINGO, bingoCallAt, bingoLastAt, bingoLines, bingoNeed, bingoName, BINGO_LINES, BINGO_FLOOR, BINGO_WALK, BINGO_HOST, bingoCoins, NEWBIE, raidSlotStart, INCENSE, incLv, SAVER, CHAIN, CLEAVE, PIERCE, PRESET_CD, presetSkipCost, JOB_GUEST, GACHA_COST, CAFE, cafeLv, GUIDE_Q, guideProg, GUIDE_MARKS, TAG_COLORS, AURA_SETS, AURA_NEED, auraGot, auraOk, FISH_KING, KINGS, kingNext, kingNeed, kingGoal, kingReady, fkItem, jobGuests, gimOf, gimDmg, MON_GIM, GIMMICK, needExp, GRADES, WTYPES, SLOTS, STATS, CLASSES, WEAPON_SLOTS, ARMOR_SLOTS, ENH_RATE, ENH_COST, ENH_MAX, ENH_STEP, HATS, EYE_SKINS, SUITS, WSKINS, hairId, wskKey, raidSet, RAID, RAID_BOSS, RAID_HIT, OGRE_SWING, raidBossOf, raidPattern, raidReward, raidCrowd, raidDps, RSK, rskCount, rskLv, rskNeed, rskFx, AUTO_LIFE, lifeExpHour, lifeExp, HOUSE_TIERS, HOUSE_INC_CAP, houseSettle, HAIRS, HAIR_COLORS, itemStats, itemPower, itemIcon, itemName, itemDesc, dismantle, GACHA, GACHA_ODDS, GACHA_TEN, gachaInfo, gachaCap, GACHA_LVREQ, enhNeed, SAUNA, MINDAE, SKILLS, SK_RARE, SK_NEED, SK_MAX, skLv, skText, skPow, SKILL_GACHA, skGachaInfo, PRESETS, derive as deriveOf, deriveSteps, pick, nickChecks as nickRule, pwChecks, newCharacter, MONS, FIELDS, POTS, HUNT, LV_CAP, spentPoints, biteDmg, enhRate, JOB, FISH_GRADES,
   T, MW, MH, START, STAGES, maxSt, gachaOddsOf, ITEM_NAMES, makeItem, OPTS, OPT_N, W_OPTS, A_OPTS, optText, FISH_SHOP, FISHING, fishOdds, fishHit, fishCasts, isBigFish, DEX_STEP, DEX_FX, DEX_SKINS, dexN, dexSkinGot, SKIN_THEMES, themeKeys, themeGot, themeDone, BADGES, BADGE_GROUPS, badgeOf, hasBadge, FISH_RIVER, FISH_SEA, FISH_LIST, FISH_BY, fishByName, FG_KEYS, RODS, BAITS, FISH_BAG, FISH_STORE, CROP_STORE, CROP_LIST, CROP_BY, HOES, FERTS, FARM, farmPlots, cropPool, cropOdds, cropW, plotStage, isBigCrop, GATHER, RES, WORK, workSettle, WORK_PRO, workOne, workRate, HOUSE, costText, WISH, WISH_TABLE, wishTable, WISH_K, WISH_N, WISH_PICK, WISH_BLESS, WISH_BUFF_MIN, wishOdds, setWishTop, wishBuff, HUNT_TIX, BUFFS, wishGold, wishExp, huntGoldN, huntExpN,
   TITLES, TITLE_GROUPS, titleOf, titleName, titleProg, titleFx, skinFx, fxText,
   dayKey, dailyTasks, dailyNoEnh, dailyProg, DAILY_N, DAILY_NEED, STAMP_GOAL, MISSION_MIN, missionRew, WEEK_TITLE_AT, eventNow, nextEvent, EVENTS, LIVE_FX, FAKE_LIVE, fakeLive, liveGift, VILLAGE, VILLAGE_SCORE, worldFx, NPC_MAX, npcBlk, npcLeft, npcList, npcProg, npcActive, npcGold, npcExp, npcRew, potPick, OFFLINE_LIFE } from './assets/js/game-rules.js?v=__BUILD__';
@@ -6440,6 +6520,7 @@ async function saTick() {
 }
 const saSec = () => (RD?.sau?.sec || 0) + Math.min(SAUNA.tickMax, (performance.now() - (RD?.at || 0)) / 1000);
 function saExit(keep) {
+  if (BT.open) btClose(); if (BT.ws) { try { BT.ws.close(1000); } catch {} BT.ws = null; }   // 2026-11-29 채팅 배틀은 사우나 안에서만
   if (!RD?.sa) return; clearInterval(RD.iv);
   if (!keep) { try { localStorage.removeItem('cbt-sauna'); } catch {} }
   if (me.sp >= 0) netSend({ t: 'sp', k: -1 }); me.sp = -1;
@@ -6573,6 +6654,214 @@ function saHud() {
   // 2026-11-28 사용자: 현황판 = 머문 시간 · 얻은 경험치 · 사우나 효과 (세 줄 + 30분 막대)
   const el = $('#raidMsg'), h = `<span class="sa-hud"><span><em>⏱ 머문 시간</em><b>${fmtSec(Math.floor(s))}</b></span><span><em>✨ 얻은 경험치</em><b>${me.lv >= LV_CAP ? '최고 레벨' : '+' + fmtN(RD.sau?.exp || 0)}</b></span><span><em>♨️ 사우나 효과</em><b class="${got ? 'ok' : ''}">${got ? '획득 ✅' : `미획득 · ${fmtSec(Math.max(0, Math.ceil(SAUNA.buffSec - s)))} 남음`}</b></span><i class="sa-bar"><s style="width:${Math.min(100, s / SAUNA.buffSec * 100).toFixed(1)}%"></s></i></span>`;
   if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; }
+}
+// ───────── ⚔️ 한 몸 두뇌: 채팅 배틀 (사우나 미니게임, 2026-11-29 사용자 지시서 v1.0) ─────────
+// 사우나 현황판 바로 아래 카드(#btBox): 꺼짐이면 김치복(관리자)에게만 '개발자 전용 · 채팅 배틀 활성화', 모집 중이면 모두에게 참가 · 취소, 경기 중이면 전투 화면 · 관전
+// 전투 화면(#btPop): 서버(battle.js)가 1초마다 보내는 턴 결과로 그림. 화면은 채팅(명령)만 보냄
+const BT = { st: null, at: 0, busy: false, ws: null, hi: false, tries: 0, open: false, spec: false, team: null, S: null, last: null, roster: [], chat: [], votes: {}, mine: null, fx: [], view: null };
+const BTN = k => BATTLE.team[k]?.n || '';
+const BTC = k => BATTLE.team[k]?.c || '#888';
+const BT_NAME = Object.fromEntries(BATTLE_CMDS.map(([k, n]) => [k, n]));
+const btIn = () => !!RD?.sa;   // 사우나에 있을 때만
+async function btPoll(force) {
+  if (!btIn() || !token) return;
+  if (!force && Date.now() - BT.at < (BT.st && BT.st.st !== 'off' ? 3000 : 15000)) return;
+  BT.at = Date.now();
+  try { const j = await api('/api/battle'); RAIDQ.skew = (j.now || Date.now()) - Date.now(); if (j.st === 'rec' || j.st === 'off') { BT.closed = false; BT.team = null; BT.view = null; BT.last = null; BT.chat = []; }   /* 새 경기: 지난 경기 화면 기록 비움 */ BT.st = j; btCard(); if ((j.st === 'cnt' || j.st === 'run') && j.in && !BT.ws && !BT.closed) btOpen(); } catch {}
+}
+setInterval(() => { if (btIn()) { btPoll(); btCard(); } }, 1000);
+// 사우나 현황판 바로 아래 카드
+function btCard() {
+  const el = $('#btBox'); if (!el) return;
+  const j = BT.st, adm = !!(j?.admin || me.admin);
+  if (!btIn() || !j || (j.st === 'off' && !adm)) { if (!el.hidden) { el.hidden = true; el.innerHTML = ''; el.dataset.h = ''; } return; }
+  const t = srvNow(), sec = v => Math.max(0, Math.ceil((v - t) / 1000));
+  let h = '';
+  if (j.st === 'off') h = `<button type="button" class="bt-dev" data-bt="open"><small>개발자 전용</small><b>⚔️ 채팅 배틀 활성화</b></button>`;
+  else if (j.st === 'rec') h = `<div class="bt-row"><b>⚔️ 채팅 배틀 모집 중</b><span class="bt-pill">${sec(j.recEnd)}초</span></div><p class="bt-sub">${j.n} / ${j.max}명 · 최소 ${j.min}명이면 시작</p>`
+    + `<div class="bt-btns">${j.in ? '<button type="button" class="bt-b ghost" data-bt="leave">참가 취소</button>' : '<button type="button" class="bt-b go" data-bt="join">⚔️ 참가하기</button>'}${adm ? '<button type="button" class="bt-b warn" data-bt="stop">모집 취소</button>' : ''}</div>`;
+  else if (j.st === 'cnt' || j.st === 'run') h = `<div class="bt-row"><b>⚔️ 채팅 배틀 ${j.st === 'cnt' ? '곧 시작' : '경기 중'}</b>${j.team ? `<span class="bt-pill" style="background:${BTC(j.team)}">${BTN(j.team)}</span>` : ''}</div>`
+    + `<div class="bt-btns"><button type="button" class="bt-b go" data-bt="pop">${j.in ? '전투 화면 열기' : '👀 관전하기'}</button>${adm ? '<button type="button" class="bt-b warn" data-bt="stop">강제 종료</button>' : ''}</div>`;
+  else if (j.st === 'end') h = `<div class="bt-row"><b>⚔️ 채팅 배틀 끝</b></div><p class="bt-sub">${btResultText(j.win, j.why, j.team)}</p>`;
+  if (el.dataset.h === h) { el.hidden = false; return; }
+  el.dataset.h = h; el.innerHTML = h; el.hidden = false; iconize(el);
+}
+$('#btBox').addEventListener('click', async e => {
+  const b = e.target.closest('[data-bt]'); if (!b || BT.busy) return;
+  const k = b.dataset.bt; BT.busy = true;
+  try {
+    if (k === 'open' || k === 'stop') {
+      if (k === 'stop' && !(await ask(BT.st?.st === 'rec' ? '채팅 배틀 모집을 취소할까요?' : '진행 중인 채팅 배틀을 강제로 끝낼까요?\n승패로 기록되지 않아요.', { title: '⚔️ 채팅 배틀', ok: k === 'stop' ? '끝내기' : '확인', no: '아니요', danger: true }))) return;
+      await api('/api/admin/battle', { act: k }); toast(k === 'open' ? '⚔️ 채팅 배틀 모집을 시작했어요 (20초)' : '⚔️ 채팅 배틀을 끝냈어요');
+    } else if (k === 'join') { took(await api('/api/battle/join', {})); sfx('pop'); toast('⚔️ 채팅 배틀에 참가했어요. 모집이 끝나면 팀이 정해져요'); }
+    else if (k === 'leave') { took(await api('/api/battle/leave', {})); toast('참가를 취소했어요'); }
+    else if (k === 'pop') { BT.closed = false; btOpen(); }
+  } catch (x) { toastErr(x); } finally { BT.busy = false; await btPoll(true); }
+});
+function btResultText(win, why, team) {
+  if (why === 'few') return '사람이 모자라서 취소됐어요';
+  if (why === 'stop' || why === 'left' || win === 'cancel' || win === 'stop') return '중단됐어요 (승패 기록 없음)';
+  if (win === 'draw') return '무승부!';
+  const w = `${BTN(win)} 승리${why === 'forfeit' ? ' (상대 팀 전원 이탈)' : why === 'time' ? ' (시간 종료 · 체력 많음)' : ''}`;
+  return team ? (team === win ? '🏆 우리 팀 승리! · ' : '아쉽게 패배 · ') + w : w;
+}
+
+// ─── 전투 화면 ───
+function btOpen() {
+  if (!btIn()) return;
+  const el = $('#btPop'); BT.open = true; el.hidden = false; document.body.classList.add('bt-on');
+  if (!el.dataset.built) btBuild();
+  if (!BT.ws) btConnect();
+  btDraw();
+}
+function btClose() {
+  BT.open = false; BT.closed = true; $('#btPop').hidden = true; document.body.classList.remove('bt-on');
+  if (BT.ws && (BT.view?.st === 'end' || !BT.team)) { try { BT.ws.close(1000); } catch {} BT.ws = null; BT.hi = false; }   // 관전 · 끝난 경기는 연결도 닫음 (참가자는 계속 붙어 있어 팀이 이탈로 안 잡힘)
+  btCard();
+}
+function btConnect() {
+  let ws; try { ws = new WebSocket(API.replace(/^http/, 'ws') + '/battle-ws'); } catch { return; }
+  BT.ws = ws; BT.hi = false;
+  ws.onopen = () => ws.send(JSON.stringify({ t: 'auth', token }));
+  ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch { return; } btMsg(m); };
+  ws.onclose = ev => { if (BT.ws !== ws) return; BT.ws = null; BT.hi = false; if (ev.code === 4403 || ev.code === 1000 || !btIn()) return; if (BT.tries++ < 20) setTimeout(() => { if (!BT.ws && btIn() && (BT.open || BT.team)) btConnect(); }, 1500); };   // 끊기면 다시 붙어서 그 경기로 복귀
+}
+const btSend = s => { if (BT.hi && BT.ws?.readyState === 1) { BT.ws.send(JSON.stringify({ t: 'c', s })); return true; } return false; };
+function btMsg(m) {
+  if (m.now) RAIDQ.skew = m.now - Date.now();
+  if (m.t === 'gone') { BT.view = null; btClose(); return; }
+  if (m.t === 'hi') {
+    BT.hi = true; BT.tries = 0; BT.team = m.team; BT.spec = !m.team; BT.roster = m.roster || []; BT.chat = (m.chat || []).slice(-30); BT.votes = m.votes || {}; BT.mine = m.mine;
+    BT.view = m; BT.S = m.S; BT.last = m.last; BT.pos = null; btBuild(); btDraw(); return;
+  }
+  if (m.t === 'go' || m.t === 'turn' || m.t === 'end') {
+    const prev = BT.S; BT.view = { ...BT.view, ...m }; BT.S = m.S; BT.last = m.last || BT.last;
+    if (m.t === 'turn') { BT.votes = {}; BT.mine = null; btTurnFx(prev, m); }
+    if (m.t === 'go') sfx('alarm');
+    if (m.t === 'end') { sfx(BT.team && m.win === BT.team ? 'win' : 'pop'); BT.st = { ...(BT.st || {}), st: 'end', win: m.win, why: m.why }; btCard(); if (!BT.open && BT.team) btOpen(); }
+    btDraw(); return;
+  }
+  if (m.t === 'v') { BT.votes = m.votes || {}; btVotes(); return; }
+  if (m.t === 'c') { BT.chat.push(m); if (BT.chat.length > 40) BT.chat.shift(); if (m.id === me.uid && m.cmd) BT.mine = m.cmd; btChat(); return; }
+  if (m.t === 'no') { toast('⚠️ ' + m.why); }
+}
+// 화면 뼈대 (한 번만)
+function btBuild() {
+  const el = $('#btPop'); el.dataset.built = 1;
+  const cells = []; for (let y = 0; y < BATTLE.H; y++) for (let x = 0; x < BATTLE.W; x++) cells.push(`<i class="${BATTLE.obs.some(([a, b]) => a === x && b === y) ? 'ob' : ''}${(x + y) % 2 ? ' alt' : ''}" data-c="${x},${y}"></i>`);
+  el.innerHTML = `<div class="bt-card" role="dialog" aria-label="채팅 배틀">
+    <div class="bt-head"><b>⚔️ 한 몸 두뇌</b><span class="bt-me" id="btMe"></span><button type="button" class="bt-x" id="btX" aria-label="닫기">닫기 ✕</button></div>
+    <div class="bt-score">
+      <div class="bt-side r"><span class="bt-tn" id="btRn"></span><b id="btRh"></b><div class="bt-hp"><s id="btRb"></s></div><small id="btRcd"></small></div>
+      <div class="bt-mid"><small id="btTl">남은 시간</small><b id="btTime">2:00</b><div class="bt-next"><s id="btNext"></s></div><small id="btTurn"></small></div>
+      <div class="bt-side b"><span class="bt-tn" id="btBn"></span><b id="btBh"></b><div class="bt-hp"><s id="btBb"></s></div><small id="btBcd"></small></div>
+    </div>
+    <div class="bt-board" id="btBoard" style="--w:${BATTLE.W};--h:${BATTLE.H}"><div class="bt-grid">${cells.join('')}</div>
+      <div class="bt-lay"><div class="bt-tok r" id="btTokR"><span class="eye"></span><em>홍</em></div><div class="bt-tok b" id="btTokB"><span class="eye"></span><em>청</em></div></div>
+      <div class="bt-fx" id="btFx"></div><div class="bt-over" id="btOver" hidden></div></div>
+    <p class="bt-log" id="btLog">명령을 채팅으로 보내 주세요</p>
+    <div class="bt-tally">
+      <div class="bt-tb" id="btMine"></div>
+      <div class="bt-tb" id="btPrev"></div>
+    </div>
+    <div class="bt-chat" id="btChat"></div>
+    <div class="bt-cmds" id="btCmds">${BATTLE_CMDS.map(([k, n]) => `<button type="button" data-cmd="${n}" data-k="${k}">${n}</button>`).join('')}</div>
+    <form class="bt-in" id="btForm"><input id="btInput" maxlength="60" autocomplete="off" placeholder="팀 채팅 (위 / 아래 / 왼쪽 / 오른쪽 / 공격 / 방어 / 스킬)"><button type="submit">전송</button></form>
+  </div>`;
+  $('#btX').onclick = btClose;
+  el.onclick = e => { if (e.target === el) btClose(); };
+  $('#btCmds').onclick = e => { const b = e.target.closest('[data-cmd]'); if (!b || b.disabled) return; if (!btSend(b.dataset.cmd)) toast('연결 중이에요. 잠시 뒤에 눌러 주세요'); };
+  $('#btForm').onsubmit = e => { e.preventDefault(); const i = $('#btInput'), s = i.value.trim(); if (!s) return; if (btSend(s)) i.value = ''; else toast('연결 중이에요. 잠시 뒤에 보내 주세요'); };
+  $('#btInput').addEventListener('keydown', e => e.stopPropagation());   // 게임 키(이동 · 채팅 Enter)로 안 넘어가게
+  iconize(el);
+}
+// 칸 위치(%)
+const btXY = ([x, y]) => [`${(x + .5) / BATTLE.W * 100}%`, `${(y + .5) / BATTLE.H * 100}%`];
+function btDraw() {
+  if (!BT.open || !$('#btPop').dataset.built) return;
+  const V = BT.view || {}, S = BT.S, t = srvNow(), cnt = (n, tm) => BT.roster.filter(p => p.team === tm).length;
+  $('#btMe').innerHTML = BT.spec ? '<span class="bt-tag">👀 관전 중</span>' : BT.team ? `<span class="bt-tag" style="background:${BTC(BT.team)}">우리 팀: ${BTN(BT.team)}</span>` : '';
+  for (const tm of ['r', 'b']) {
+    const U = tm.toUpperCase(), hp = S?.hp?.[tm] ?? BATTLE.hp, cd = S?.cd?.[tm] || 0;
+    $(`#bt${U}n`).textContent = `${BTN(tm)} ${cnt(0, tm)}명`;
+    $(`#bt${U}h`).textContent = `${hp} / ${BATTLE.hp}`;
+    $(`#bt${U}b`).style.width = `${hp / BATTLE.hp * 100}%`;
+    $(`#bt${U}cd`).textContent = cd ? `✨ 스킬 ${cd}턴 뒤` : '✨ 스킬 준비됨';
+    $(`#bt${U}cd`).classList.toggle('rd', !cd);
+    const tok = $(`#btTok${U}`), p = S?.pos?.[tm] || BATTLE.start[tm], [lx, ly] = btXY(p);
+    tok.style.left = lx; tok.style.top = ly; tok.classList.toggle('def', !!BT.last?.def?.[tm] && V.st === 'run'); tok.classList.toggle('me', BT.team === tm);
+  }
+  // 오버레이: 카운트다운 · 결과
+  const ov = $('#btOver');
+  if (V.st === 'cnt') { ov.hidden = false; ov.innerHTML = `<b class="bt-cd">${Math.max(1, Math.ceil(((V.startAt || t) - t) / 1000))}</b><small>${BT.team ? `${BTN(BT.team)}으로 싸워요!` : '곧 시작해요'}</small>`; }
+  else if (V.st === 'end') { const tx = btResultText(V.win, V.why, BT.team), good = BT.team && V.win === BT.team; ov.hidden = false; ov.innerHTML = `<b class="bt-res ${good ? 'win' : V.win === 'draw' ? 'draw' : ''}">${good ? '승리!' : V.win === 'draw' ? '무승부' : (V.why === 'stop' || V.why === 'left' || V.win === 'cancel') ? '중단' : BT.team ? '패배' : BTN(V.win) + ' 승리'}</b><small>${esc(tx)}</small><button type="button" class="bt-back" id="btBack">사우나로 돌아가기</button>`; $('#btBack').onclick = btClose; }
+  else ov.hidden = true;
+  // 스킬 버튼: 쿨타임이면 막고 남은 턴
+  const cd = BT.team ? S?.cd?.[BT.team] || 0 : 0;
+  for (const b of $('#btCmds').children) { const k = b.dataset.k; b.disabled = BT.spec || V.st !== 'run' || (k === 'skill' && cd > 0); b.textContent = k === 'skill' && cd > 0 ? `스킬 ${cd}` : BT_NAME[k]; b.classList.toggle('on', BT.mine === k); }
+  $('#btForm').hidden = BT.spec; $('#btCmds').hidden = BT.spec;
+  btVotes(); btChat(); btLog(); btClock();
+}
+function btClock() {
+  if (!BT.open) return;
+  const V = BT.view || {}, t = srvNow();
+  const left = V.st === 'run' ? Math.max(0, Math.ceil(((V.endAt || t) - t) / 1000)) : V.st === 'cnt' ? BATTLE.sec : 0;
+  $('#btTime').textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+  $('#btTime').classList.toggle('low', V.st === 'run' && left <= 10);
+  const k = V.st === 'run' && V.nextAt ? Math.max(0, Math.min(1, 1 - (V.nextAt - t) / BATTLE.tick)) : 0;
+  $('#btNext').style.width = `${k * 100}%`;
+  $('#btTurn').textContent = V.st === 'run' ? `턴 ${V.turn || 1} · 다음 행동 ${Math.max(0, (V.nextAt - t) / 1000).toFixed(1)}초` : V.st === 'cnt' ? '곧 시작' : V.st === 'end' ? '경기 끝' : '';
+  if (V.st === 'cnt') { const n = Math.max(1, Math.ceil(((V.startAt || t) - t) / 1000)), b = $('#btOver .bt-cd'); if (b && b.textContent !== String(n)) b.textContent = n; }
+}
+setInterval(() => { if (BT.open) btClock(); }, 100);
+// 우리 팀 지금 표 · 직전 턴 결과
+function btBars(counts, color, pick) {
+  const mx = Math.max(1, ...Object.values(counts || {}));
+  return BATTLE_CMDS.map(([k, n]) => { const v = counts?.[k] || 0; return `<li class="${pick === k ? 'pick' : ''}"><span>${n}</span><i><s style="width:${v / mx * 100}%;background:${color}"></s></i><b>${v}</b></li>`; }).join('');
+}
+function btVotes() {
+  if (!BT.open) return;
+  const L = BT.last, V = BT.view || {};
+  $('#btMine').innerHTML = BT.team ? `<h4 style="color:${BTC(BT.team)}">우리 팀 투표 중 <small>턴 ${V.turn || 1}${BT.mine ? ` · 내 표: ${BT_NAME[BT.mine]}` : ''}</small></h4><ul>${btBars(BT.votes, BTC(BT.team))}</ul>`
+    : `<h4>👀 관전 중 <small>투표는 팀원만 볼 수 있어요</small></h4><p class="bt-empty">상대 팀 명령은 턴이 끝난 뒤에 공개돼요</p>`;
+  const side = tm => `<div><h5 style="color:${BTC(tm)}">${BTN(tm)} → ${L?.act?.[tm] ? BT_NAME[L.act[tm]] : '대기'}</h5><ul class="sm">${btBars(L?.counts?.[tm], BTC(tm), L?.act?.[tm])}</ul></div>`;
+  $('#btPrev').innerHTML = `<h4>직전 턴 결과 <small>${L ? `턴 ${L.turn}` : '아직 없음'}</small></h4><div class="bt-two">${side('r')}${side('b')}</div>`;
+}
+function btChat() {
+  if (!BT.open) return;
+  const el = $('#btChat'), atEnd = el.scrollTop + el.clientHeight >= el.scrollHeight - 8;
+  el.innerHTML = BT.chat.length ? BT.chat.map(c => `<p class="${c.cmd ? 'cmd' : ''}${c.id === me.uid ? ' mine' : ''}"><b>${esc(c.n)}</b> ${esc(c.s)}${c.cmd ? ' <em>✓ 투표</em>' : ''}</p>`).join('') : `<p class="sys">${BT.spec ? '팀 채팅은 팀원만 볼 수 있어요' : '명령어를 그대로 쓰면 투표돼요. "공격해!"처럼 다른 말이 붙으면 그냥 대화예요'}</p>`;
+  if (atEnd) el.scrollTop = el.scrollHeight;
+}
+// 직전 턴 한 줄 설명
+function btLog() {
+  const L = BT.last, el = $('#btLog'); if (!el) return;
+  if (!L) { el.textContent = BT.view?.st === 'run' ? '첫 턴 집계 중… 명령어를 채팅으로 보내 주세요' : '명령을 채팅으로 보내 주세요'; return; }
+  const part = tm => {
+    const a = L.act?.[tm], o = tm === 'r' ? 'b' : 'r', nm = `<b style="color:${BTC(tm)}">${BTN(tm)}</b>`;
+    if (!a) return `${nm} 대기`;
+    if (a === 'atk' || a === 'skill') {
+      const n = a === 'atk' ? '공격' : '스킬';
+      if (!L.hit?.[tm]) return `${nm} ${n}! 빗나감`;
+      const raw = a === 'atk' ? BATTLE.atk : BATTLE.skill, real = L.def?.[o] ? Math.round(raw * BATTLE.def) : raw;
+      return L.def?.[o] ? `${nm} ${n}! ${BTN(o)} 방어로 피해 ${raw - real} 감소 · 실제 피해 ${real}` : `${nm} ${n}! 피해 ${real}`;
+    }
+    if (a === 'def') return `${nm} 방어`;
+    return `${nm} ${BT_NAME[a]}${L.ev?.some(e => e.k === 'wall' && e.t === tm) ? ' (막힘)' : ''}`;
+  };
+  el.innerHTML = `${part('r')} · ${part('b')}${L.ev?.some(e => e.k === 'bump') ? ' · 부딪혀서 제자리' : ''}`;
+}
+// 턴 연출: 범위 하이라이트 · 피해 숫자 · 보호막 (다음 턴을 늦추지 않음)
+function btTurnFx(prev, m) {
+  const L = m.last, fx = $('#btFx'); if (!L || !fx || !BT.open) return;
+  const at = (p, cls, html = '') => { const [x, y] = btXY(p), d = document.createElement('div'); d.className = cls; d.style.left = x; d.style.top = y; d.innerHTML = html; fx.append(d); setTimeout(() => d.remove(), 900); };
+  for (const tm of ['r', 'b']) {
+    const a = L.act?.[tm], p = m.S.pos[tm], o = tm === 'r' ? 'b' : 'r';
+    if (a === 'atk') for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) at([p[0] + dx, p[1] + dy], 'bt-hl atk');
+    if (a === 'skill') for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) if (dx || dy) at([p[0] + dx, p[1] + dy], 'bt-hl sk');
+    if (L.dmg?.[o]) { at(m.S.pos[o], 'bt-dmg', `-${L.dmg[o]}`); sfx('hit'); }
+  }
+  if (L.ev?.some(e => e.k === 'bump')) sfx('pop');
 }
 function saUpdate(dt) {
   for (const p of people) if (p.room === SAUNAR && p.buf?.length) netPlay(p, dt);
@@ -10581,7 +10870,7 @@ addEventListener('keydown', e => {
   kbHold(e);
   const act = c === KB.atk || c === KB.jump || c === KB.use;
   if (!KEYDIR[c] && !act) return;
-  if ((e.ctrlKey && !kbMod('Control')) || (e.altKey && !kbMod('Alt')) || e.metaKey || $('#app').hidden || !modal.hidden) return;   // 공격·점프가 Ctrl·Alt면 누른 채로도 걷기·다른 키 됨
+  if ((e.ctrlKey && !kbMod('Control')) || (e.altKey && !kbMod('Alt')) || e.metaKey || $('#app').hidden || !modal.hidden || BT.open) return;   // 2026-11-29 채팅 배틀 화면이 열려 있으면 걷기 안 함   // 공격·점프가 Ctrl·Alt면 누른 채로도 걷기·다른 키 됨
   const el = document.activeElement; if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable)) return;
   e.preventDefault();
   if (c === KB.jump) { if (!e.repeat) myJump(); return; }
@@ -16130,6 +16419,7 @@ function onNet(m) {
   else if (m.t === 'raid') raidCheck();
   else if (m.t === 'jack') { JKQ.asked = 0; jkCheck(); }   // 2026-11-23 잭팟 레이드 열림
   else if (m.t === 'bingo') { BGQ.asked = 0; bgCheck(); }
+  else if (m.t === 'battle') { if (btIn()) btPoll(true); }   // 2026-11-29 ⚔️ 채팅 배틀이 켜지거나 꺼짐
   else if (m.t === 'jump') { JPQ.asked = 0; jpCheck(); }   // 2026-11-24 관리자가 점프 레이스를 엶   // 관리자가 빙고를 엶   // 관리자가 레이드를 엶
   else if (m.t === 'heist') heistMsg(m.h);   // 2026-11-26 분수 도둑 사건
   else if (m.t === 'brag') addChat({ sys: true, chat: true, brag: true, text: m.text });   // 2026-11-25 빨간 알림

@@ -2133,3 +2133,64 @@ export function gdgCap(kills, dps, sec) {
   let best = 0; while (out[best] === G.n) best++;
   return { kills: out, best, gold: out.reduce((a, k, i) => a + k * gdgGold(i + 1), 0) };
 }
+
+// ─────────────── ⚔️ 한 몸 두뇌: 채팅 배틀 (사우나 미니게임, 2026-11-29 사용자 지시서 v1.0) ───────────────
+// 홍팀 · 청팀이 캐릭터 하나씩을 같이 조종. 1초마다 팀별 채팅 명령을 모아 가장 많이 나온 행동을 양 팀 동시에 실행 (확률 없음)
+// 서버(game-worker/src/battle.js)가 판정, 화면은 명령만 보냄. 김치복(관리자)이 사우나에서 켰을 때만 열림
+export const BATTLE = {
+  W: 9, H: 7, hp: 100, sec: 120, tick: 1000, recruit: 20e3, min: 2, max: 20, count: 3e3, grace: 10e3, after: 60e3,
+  atk: 10, skill: 25, cd: 3, def: .3,
+  obs: [[1, 1], [7, 1], [1, 5], [7, 5]],          // 장애물 칸 [x, y]
+  start: { r: [1, 3], b: [7, 3] },                // 시작 자리 (상대 시작 칸으로는 못 감)
+  team: { r: { n: '홍팀', c: '#c85a4f' }, b: { n: '청팀', c: '#4f7fbf' } },
+};
+// 명령 (공백을 다 지운 글자가 정확히 같을 때만)
+export const BATTLE_CMDS = [['up', '위', ['위', '상']], ['down', '아래', ['아래', '하']], ['left', '왼쪽', ['왼쪽', '좌']], ['right', '오른쪽', ['오른쪽', '우']], ['atk', '공격', ['공격']], ['def', '방어', ['방어']], ['skill', '스킬', ['스킬']]];
+const BT_WORD = Object.fromEntries(BATTLE_CMDS.flatMap(([k, , w]) => w.map(x => [x, k])));
+export const battleCmd = s => BT_WORD[String(s || '').replace(/\s+/g, '')] || null;
+export const BATTLE_DIR = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+// 투표 → 실행할 명령: 가장 많이 나온 것 하나. 아무도 안 냈거나 1등이 둘 이상이면 대기(null)
+export function battleTally(votes) {
+  const n = {}; for (const k of Object.values(votes || {})) if (k) n[k] = (n[k] || 0) + 1;
+  let best = null, top = 0, tie = false;
+  for (const [k, v] of Object.entries(n)) { if (v > top) { best = k; top = v; tie = false; } else if (v === top) tie = true; }
+  return { counts: n, act: tie ? null : best };
+}
+// 한 턴 판정 (서버 · 시험이 같이 씀). S = { pos: {r:[x,y], b:[x,y]}, hp: {r, b}, cd: {r, b} }, A = { r: 명령|null, b: 명령|null }
+// 순서: 명령 확정 → 이동 · 충돌 → 방어 → 공격 · 스킬 → 피해 동시 적용 → 쿨타임 · 승패
+export function battleTurn(S, A) {
+  const B = BATTLE, T = ['r', 'b'], o = t => (t === 'r' ? 'b' : 'r'), ev = [];
+  const act = { r: A.r, b: A.b };
+  for (const t of T) if (act[t] === 'skill' && S.cd[t] > 0) act[t] = null;   // 쿨타임 중 스킬은 대기 (입력에서 이미 막지만 한 번 더)
+  // 2) 이동
+  const blocked = (x, y, t) => x < 0 || y < 0 || x >= B.W || y >= B.H || B.obs.some(([a, b]) => a === x && b === y) || (B.start[o(t)][0] === x && B.start[o(t)][1] === y);
+  const want = {}; for (const t of T) { const d = BATTLE_DIR[act[t]]; if (!d) { want[t] = S.pos[t]; continue; } const nx = S.pos[t][0] + d[0], ny = S.pos[t][1] + d[1]; want[t] = blocked(nx, ny, t) ? (ev.push({ k: 'wall', t }), S.pos[t]) : [nx, ny]; }
+  const eq = (p, q) => p[0] === q[0] && p[1] === q[1];
+  let to = { r: want.r, b: want.b };
+  if (eq(to.r, to.b)) { to = { r: S.pos.r, b: S.pos.b }; ev.push({ k: 'bump' }); }   // 같은 칸 → 둘 다 제자리
+  else if (eq(to.r, S.pos.b) && eq(to.b, S.pos.r)) { to = { r: S.pos.r, b: S.pos.b }; ev.push({ k: 'bump' }); }   // 자리 바꾸기 금지
+  else for (const t of T) if (eq(to[t], to[o(t)])) to[t] = S.pos[t];   // (안전) 겹치면 제자리
+  for (const t of T) if (eq(to[t], S.pos[o(t)]) && eq(to[o(t)], S.pos[o(t)])) { to[t] = S.pos[t]; ev.push({ k: 'bump' }); }   // 가만히 있는 상대 칸으로는 못 감
+  // 3) 방어 · 4) 공격 · 스킬 (이동 뒤 자리 기준)
+  const def = { r: act.r === 'def', b: act.b === 'def' }, raw = { r: 0, b: 0 }, hit = { r: false, b: false };
+  const dx = Math.abs(to.r[0] - to.b[0]), dy = Math.abs(to.r[1] - to.b[1]);
+  for (const t of T) {
+    if (act[t] === 'atk') { hit[t] = dx + dy === 1; if (hit[t]) raw[o(t)] += B.atk; }
+    if (act[t] === 'skill') { hit[t] = Math.max(dx, dy) === 1; if (hit[t]) raw[o(t)] += B.skill; }
+  }
+  // 5) 피해 동시 적용 (방어면 70% 감소, 정수 반올림)
+  const dmg = { r: 0, b: 0 }, hp = { ...S.hp };
+  for (const t of T) { dmg[t] = def[t] ? Math.round(raw[t] * B.def) : raw[t]; hp[t] = Math.max(0, hp[t] - dmg[t]); }
+  // 6) 쿨타임: 한 턴 지날 때마다 1 줄고, 이번 턴에 스킬을 썼으면(빗나가도) 다음 3턴 못 씀
+  const cd = {}; for (const t of T) cd[t] = act[t] === 'skill' ? B.cd : Math.max(0, S.cd[t] - 1);
+  const dead = { r: hp.r <= 0, b: hp.b <= 0 };
+  const win = dead.r && dead.b ? 'draw' : dead.r ? 'b' : dead.b ? 'r' : null;
+  return { pos: to, hp, cd, act, def, raw, dmg, hit, ev, win };
+}
+export const battleTimeWin = hp => (hp.r > hp.b ? 'r' : hp.b > hp.r ? 'b' : 'draw');
+// 팀 나누기: 섞어서 번갈아 (인원 차이 최대 1명)
+export function battleTeams(ids, rnd = Math.random) {
+  const a = [...ids]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  const first = rnd() < .5 ? 'r' : 'b', second = first === 'r' ? 'b' : 'r';
+  return Object.fromEntries(a.map((id, i) => [id, i % 2 ? second : first]));
+}

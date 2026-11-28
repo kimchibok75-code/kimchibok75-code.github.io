@@ -15,6 +15,8 @@ import { Chzzk } from './chzzk.js';
 export { Chzzk };
 import { Raid } from './raid.js';
 import { Quiz } from './quiz.js';
+import { Battle } from './battle.js';   // 2026-11-29 ⚔️ 사우나 채팅 배틀
+export { Battle };
 import { Jump } from './jump.js';
 import { Jack } from './jack.js';
 export { Jack };
@@ -31,6 +33,7 @@ const raidDO = env => env.RAID.get(env.RAID.idFromName('main'));
 const jackDO = env => env.JACK.get(env.JACK.idFromName('main'));
 const heistDO = env => env.HEIST.get(env.HEIST.idFromName('main'));   // 2026-11-26 분수 도둑 사건 (하나)   // 2026-11-23 💰 잭팟 레이드 방도 하나
 const jumpDO = env => env.JUMP.get(env.JUMP.idFromName('main'));   // 2026-11-24 점프 레이스 방 하나
+const battleDO = env => env.BATTLE.get(env.BATTLE.idFromName('main'));   // 2026-11-29 ⚔️ 채팅 배틀 방 하나
 const quizDO = env => env.QUIZ.get(env.QUIZ.idFromName('main'));   // 2026-11-21 빙고 레이스 방도 하나 (클래스 이름은 Quiz)   // 레이드 방은 하나
 
 const ORIGINS = ['https://kimchibok.pages.dev', 'https://kimchibok75-code.github.io', 'https://kimchibok.com', 'https://www.kimchibok.com', 'http://localhost:5173', 'http://127.0.0.1:5173'];
@@ -109,6 +112,11 @@ export default {
       if (!ORIGINS.includes(origin)) return new Response('forbidden', { status: 403 });
       return jumpDO(env).fetch(new Request('https://jump/ws', req));
     }
+    if (new URL(req.url).pathname === '/battle-ws') {   // 2026-11-29 ⚔️ 채팅 배틀 (로그인 · 참가자 확인은 배틀 방이 첫 메시지로 함)
+      if (req.headers.get('Upgrade') !== 'websocket') return new Response('websocket only', { status: 426 });
+      if (!ORIGINS.includes(origin)) return new Response('forbidden', { status: 403 });
+      return battleDO(env).fetch(new Request('https://battle/ws', req));
+    }
     if (new URL(req.url).pathname === '/bingo-ws') {   // 2026-11-21 빙고 (로그인·참가자 확인은 빙고 레이스 방이 첫 메시지로 함)
       if (req.headers.get('Upgrade') !== 'websocket') return new Response('websocket only', { status: 426 });
       if (!ORIGINS.includes(origin)) return new Response('forbidden', { status: 403 });
@@ -174,6 +182,7 @@ async function route(req, env, url) {
   if (m === 'GET' && p === '/api/jack') { const j = await (await jackDO(env).fetch('https://jack/state')).json(); return json({ ...j, now: now() }); }   // 2026-11-23 잭팟 레이드 모집·진행 상태
   if (m === 'GET' && p === '/api/jack/result') return json(await (await jackDO(env).fetch(`https://jack/result?start=${Number(url.searchParams.get('start'))}&uid=${s.user.id}`)).json());
   if (m === 'GET' && p === '/api/jump') { const j = await (await jumpDO(env).fetch('https://jump/state')).json(); return json({ ...j, now: now() }); }   // 2026-11-24 점프 레이스 모집·진행 상태
+  if (m === 'GET' && p === '/api/battle') { const j = await (await battleDO(env).fetch(`https://battle/state?uid=${s.user.id}`)).json(); return json({ ...j, admin: !!s.user.is_admin }); }   // 2026-11-29 ⚔️ 채팅 배틀 상태 (사우나 화면이 봄)
   if (m === 'GET' && p === '/api/bingo') { const j = await (await quizDO(env).fetch('https://quiz/state')).json(); return json({ ...j, now: now() }); }   // 2026-11-21 빙고 레이스 모집·진행 상태
   if (m === 'GET' && p === '/api/raid') { const j = await (await raidDO(env).fetch('https://raid/state')).json(); return json({ ...j, now: now() }); }
   if (m === 'GET' && p === '/api/whoami') return json({ nick: s.user.nick, admin: !!s.user.is_admin });   // 홈페이지(모드 추천 편집 버튼)용. 게임 정산은 안 함
@@ -1011,6 +1020,16 @@ const GAME = {
     if (rank) { cntAdd(c, 'jumpClear'); if (rank === 1) cntAdd(c, 'jump1'); if (j.time) cn.jumpBest = cn.jumpBest ? Math.min(cn.jumpBest, j.time) : j.time; }
     const coin = JUMP_COIN(rank); c.life.bgc = Math.max(0, (c.life.bgc | 0) + coin);   // 2026-11-26 사용자: 점프 레이스 이벤트 코인
     return { jump: { rank, coin, high: j.high || 0, n: j.n, wins: j.wins, time: j.time || 0, clears: cn.jumpClear || 0, plays: cn.jumpPlay || 0 }, log: ['jump', rank ? `${rank}위` : `높이 ${j.high}%`], chron: rank === 1 ? ['jump', `점프 레이스 1위! (${j.n}명 중)`] : null };
+  },
+  // 2026-11-29 ⚔️ 채팅 배틀: 사우나에 있는 사람만 참가 · 취소 (보상 없음, 캐릭터는 안 바뀜)
+  async '/api/battle/join'(c, b, at, out, env, user) {
+    if (!c.life.sau) fail(400, '채팅 배틀은 사우나에서만 참가할 수 있어요');
+    const res = await battleDO(env).fetch('https://battle/join', { method: 'POST', body: JSON.stringify({ uid: user.id, nick: user.nick, look: lookOf(c) }) }), j = await res.json(); if (!res.ok) fail(400, j.error || '참가하지 못했어요');
+    return { battle: j };
+  },
+  async '/api/battle/leave'(c, b, at, out, env, user) {
+    const res = await battleDO(env).fetch('https://battle/leave', { method: 'POST', body: JSON.stringify({ uid: user.id }) }), j = await res.json(); if (!res.ok) fail(400, j.error || '취소하지 못했어요');
+    return { battle: j };
   },
   async '/api/bingo/join'(c, b, at, out, env, user) {
     townOnly(c);
@@ -2071,6 +2090,13 @@ async function admin(p, m, req, env, user, url) {
       r.win = w.nick;
       return { jack: r };
     });
+  }
+  if (m === 'POST' && p === '/api/admin/battle') {   // 2026-11-29 ⚔️ 채팅 배틀 켜기(open) · 모집 취소 / 강제 종료(stop). 관리자 권한은 admin() 맨 위에서 확인
+    const act = body?.act === 'stop' ? 'stop' : 'open';
+    if (act === 'open') { const ch = await DB.prepare('SELECT life FROM characters WHERE user_id = ?').bind(user.id).first(); let L = {}; try { L = JSON.parse(ch?.life || '{}'); } catch {} if (!L.sau) fail(400, '채팅 배틀은 사우나 안에서 켤 수 있어요'); }
+    const res = await battleDO(env).fetch('https://battle/' + act, { method: 'POST', body: '{}' }), j = await res.json(); if (!res.ok) fail(400, j.error);
+    await toRooms(env, { act: 'battle' }); await done('battle', act);
+    return json({ ok: true, battle: j });
   }
   if (m === 'POST' && p === '/api/admin/jump') {   // 2026-11-24 점프 레이스: 지금부터 2분 모집
     const res = await jumpDO(env).fetch('https://jump/force', { method: 'POST', body: '{}' }), j = await res.json(); if (!res.ok) fail(400, j.error);
