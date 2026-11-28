@@ -42,6 +42,6 @@ console.log(`📦 만든 파일 ${count}개 · 커밋 ${B} · 게임 지문 ${GV
 if (DRY) process.exit(0);
 
 // 5) Cloudflare Pages에 올림 (게임 서버와 같은 Cloudflare 로그인)
-execFileSync('npx', ['--yes', 'wrangler@4.45.0', 'pages', 'deploy', OUT, '--project-name', 'kimchibok', '--branch', 'main', '--commit-dirty=true', '--commit-message', B],
-  { cwd: path.join(ROOT, 'game-worker'), stdio: 'inherit', shell: true });
+try { execFileSync('npx', ['--yes', 'wrangler@4.45.0', 'pages', 'deploy', OUT, '--project-name', 'kimchibok', '--branch', 'main', '--commit-dirty=true', '--commit-message', B], { cwd: ROOT, stdio: 'inherit', shell: true }); }
+catch (e) { if (e.status !== 3221226505) throw e; }   // 윈도우에서 wrangler가 끝날 때 이 번호로 꺼지는 일이 있음 (올리기는 이미 끝남)
 console.log('✅ 사이트를 올렸어요: https://kimchibok.pages.dev (kimchibok.com을 연결했으면 거기도)');
