@@ -133,7 +133,7 @@ export function statTip(k, cls) {
 export const CLS_DMG = { sword: 1, bow: 1.62, staff: 1.33 };   // 2026-11-24 6단계 (2번 평균: 와헌 98.1% · 워록 100.3% · Lv.90 궁수 94.8% · 마법사 96.8%)   // 5단계 1.55   // 2026-11-24 5단계 (2번 평균: 와헌 99% · 워록 96% · Lv.90 궁수 92% · 마법사 94%)   // 4단계 1.42 · 1.24   // 2026-11-24 4단계 (15분: 와헌 88% · 워록 87% · Lv.90 궁수 82% · 마법사 87% → 98% 목표, 피해 1%당 처치 약 0.7%)
 export const MAIN = { atk: { sword: .0004, bow: .0006, staff: .00015 }, aspd: .0025, aspdCap: { sword: 1.5, bow: 1.75, staff: 1.5 }, crit: .1, sp: { sword: [.03, 10], bow: [.03, 10], staff: [.1, 30] }, spm: { sword: [.01, 4], bow: [.01, 4], staff: [.02, 6.5] }, swordSpd: .15, bowWalk: .97, staffHp: 3 };
 // 2026-11-29 사용자: 주 능력치로 보스 피해 (검사 = 힘 · 마법사 = 지력, 궁수는 없음). [1점당 %, 상한 %] — 약 Lv.120 (주 능력치 476점)에 상한
-export const MAIN_BOSS = { sword: [.672, 320], staff: [.294, 140] };
+export const MAIN_BOSS = { sword: [.588, 280], staff: [.252, 120] };
 export const MSHIELD = { add: 10, cap: 40, sec: 8 };   // 마법사 마법 보호막: 켜진 8초 동안 필살기 확률 +10% (2026-11-25 상한 없앰, cap은 안 씀)
 export const spNow = (D, on) => on && D.magic ? D.sp + MSHIELD.add : D.sp;   // 2026-11-25 마법 보호막 +10%도 상한 없이 (외부 몫)
 export const spHit = (D, on) => Math.random() * 100 < spNow(D, on);   // 필살기 굴리기 (on = 마법 보호막이 켜져 있음)
