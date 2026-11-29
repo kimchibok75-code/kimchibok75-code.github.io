@@ -2390,7 +2390,7 @@ a.iconbtn { color: inherit; text-decoration: none; }
 
 <script type="module">
 'use strict';
-import { MAIN_BOSS, raidAim, BATTLE, BATTLE_CMDS, JUMP_M, WISH_JP, ENH_BONUS_MAX, eventAt, EVENT_BLOCK, MIRROR, ACCS, accCost, accOwned, NPC_DELIV, HEIST, GRADE_UP, gradeNext, spNow, raidDerive, raidExpPure, totalPoints, SK_UP, SK_UP_R, skUpJob, skUpDef, FAR, JUMPMAP, jumpMap, jumpHaz, raidExpOf, SHARD_ST, shardOf, SHARD_SHOP, ITEM_NM_MAX, itemBaseName, OPT_MAX, enhSum, RSCROLL, INV_MAX, optPool, statTip, raidGold, SPLASH, spHit, MSHIELD, MAIN, LUCKY, LUK_VAL, luckyP, JACK, JACK_ON, RAID_STRONG, raidHitDmg, jackPer, GDG_LOCK, RDIVE, HALL_FUND, wishCost, OPT_G, optRange, critHit, critOver, critExp, critCap, CRIT_MAX, GOLD_DG, gdgTix, gdgGold, gdgHpF, gdgAtk, gdgSweep, gdgKind, cafeMul, LICH, FREEZE, lichSkPick, EVENT_SHOP, COUPONS, gachaCostN, skCostN, skAllMax, cpnLeft, BINGO, bingoCallAt, bingoLastAt, bingoLines, bingoNeed, bingoName, BINGO_LINES, BINGO_FLOOR, BINGO_WALK, BINGO_HOST, bingoCoins, NEWBIE, raidSlotStart, INCENSE, incLv, SAVER, CHAIN, CLEAVE, PIERCE, PRESET_CD, presetSkipCost, JOB_GUEST, GACHA_COST, CAFE, cafeLv, GUIDE_Q, guideProg, GUIDE_MARKS, TAG_COLORS, AURA_SETS, AURA_NEED, auraGot, auraOk, FISH_KING, KINGS, kingNext, kingNeed, kingGoal, kingReady, fkItem, jobGuests, gimOf, gimDmg, MON_GIM, GIMMICK, needExp, GRADES, WTYPES, SLOTS, STATS, CLASSES, WEAPON_SLOTS, ARMOR_SLOTS, ENH_RATE, ENH_COST, ENH_MAX, ENH_STEP, HATS, EYE_SKINS, SUITS, WSKINS, hairId, wskKey, raidSet, RAID, RAID_BOSS, RAID_HIT, OGRE_SWING, raidBossOf, raidPattern, raidReward, raidCrowd, raidDps, RSK, rskCount, rskLv, rskNeed, rskFx, AUTO_LIFE, lifeExpHour, lifeExp, HOUSE_TIERS, HOUSE_INC_CAP, houseSettle, HAIRS, HAIR_COLORS, itemStats, itemPower, itemIcon, itemName, itemDesc, dismantle, GACHA, GACHA_ODDS, GACHA_TEN, gachaInfo, gachaCap, GACHA_LVREQ, enhNeed, SAUNA, MINDAE, SKILLS, SK_RARE, SK_NEED, SK_MAX, skLv, skText, skPow, SKILL_GACHA, skGachaInfo, PRESETS, derive as deriveOf, deriveSteps, pick, nickChecks as nickRule, pwChecks, newCharacter, MONS, FIELDS, POTS, HUNT, LV_CAP, spentPoints, biteDmg, enhRate, JOB, FISH_GRADES,
+import { lichSkHp, MAIN_BOSS, raidAim, BATTLE, BATTLE_CMDS, JUMP_M, WISH_JP, ENH_BONUS_MAX, eventAt, EVENT_BLOCK, MIRROR, ACCS, accCost, accOwned, NPC_DELIV, HEIST, GRADE_UP, gradeNext, spNow, raidDerive, raidExpPure, totalPoints, SK_UP, SK_UP_R, skUpJob, skUpDef, FAR, JUMPMAP, jumpMap, jumpHaz, raidExpOf, SHARD_ST, shardOf, SHARD_SHOP, ITEM_NM_MAX, itemBaseName, OPT_MAX, enhSum, RSCROLL, INV_MAX, optPool, statTip, raidGold, SPLASH, spHit, MSHIELD, MAIN, LUCKY, LUK_VAL, luckyP, JACK, JACK_ON, RAID_STRONG, raidHitDmg, jackPer, GDG_LOCK, RDIVE, HALL_FUND, wishCost, OPT_G, optRange, critHit, critOver, critExp, critCap, CRIT_MAX, GOLD_DG, gdgTix, gdgGold, gdgHpF, gdgAtk, gdgSweep, gdgKind, cafeMul, LICH, FREEZE, lichSkPick, EVENT_SHOP, COUPONS, gachaCostN, skCostN, skAllMax, cpnLeft, BINGO, bingoCallAt, bingoLastAt, bingoLines, bingoNeed, bingoName, BINGO_LINES, BINGO_FLOOR, BINGO_WALK, BINGO_HOST, bingoCoins, NEWBIE, raidSlotStart, INCENSE, incLv, SAVER, CHAIN, CLEAVE, PIERCE, PRESET_CD, presetSkipCost, JOB_GUEST, GACHA_COST, CAFE, cafeLv, GUIDE_Q, guideProg, GUIDE_MARKS, TAG_COLORS, AURA_SETS, AURA_NEED, auraGot, auraOk, FISH_KING, KINGS, kingNext, kingNeed, kingGoal, kingReady, fkItem, jobGuests, gimOf, gimDmg, MON_GIM, GIMMICK, needExp, GRADES, WTYPES, SLOTS, STATS, CLASSES, WEAPON_SLOTS, ARMOR_SLOTS, ENH_RATE, ENH_COST, ENH_MAX, ENH_STEP, HATS, EYE_SKINS, SUITS, WSKINS, hairId, wskKey, raidSet, RAID, RAID_BOSS, RAID_HIT, OGRE_SWING, raidBossOf, raidPattern, raidReward, raidCrowd, raidDps, RSK, rskCount, rskLv, rskNeed, rskFx, AUTO_LIFE, lifeExpHour, lifeExp, HOUSE_TIERS, HOUSE_INC_CAP, houseSettle, HAIRS, HAIR_COLORS, itemStats, itemPower, itemIcon, itemName, itemDesc, dismantle, GACHA, GACHA_ODDS, GACHA_TEN, gachaInfo, gachaCap, GACHA_LVREQ, enhNeed, SAUNA, MINDAE, SKILLS, SK_RARE, SK_NEED, SK_MAX, skLv, skText, skPow, SKILL_GACHA, skGachaInfo, PRESETS, derive as deriveOf, deriveSteps, pick, nickChecks as nickRule, pwChecks, newCharacter, MONS, FIELDS, POTS, HUNT, LV_CAP, spentPoints, biteDmg, enhRate, JOB, FISH_GRADES,
   T, MW, MH, START, STAGES, maxSt, gachaOddsOf, ITEM_NAMES, makeItem, OPTS, OPT_N, W_OPTS, A_OPTS, optText, FISH_SHOP, FISHING, fishOdds, fishHit, fishCasts, isBigFish, DEX_STEP, DEX_FX, DEX_SKINS, dexN, dexSkinGot, SKIN_THEMES, themeKeys, themeGot, themeDone, BADGES, BADGE_GROUPS, badgeOf, hasBadge, FISH_RIVER, FISH_SEA, FISH_LIST, FISH_BY, fishByName, FG_KEYS, RODS, BAITS, FISH_BAG, FISH_STORE, CROP_STORE, CROP_LIST, CROP_BY, HOES, FERTS, FARM, farmPlots, cropPool, cropOdds, cropW, plotStage, isBigCrop, GATHER, RES, WORK, workSettle, WORK_PRO, workOne, workRate, HOUSE, costText, WISH, WISH_TABLE, wishTable, WISH_K, WISH_N, WISH_PICK, WISH_BLESS, WISH_BUFF_MIN, wishOdds, setWishTop, wishBuff, HUNT_TIX, BUFFS, wishGold, wishExp, huntGoldN, huntExpN,
   TITLES, TITLE_GROUPS, titleOf, titleName, titleProg, titleFx, skinFx, fxText,
   dayKey, dailyTasks, dailyNoEnh, dailyProg, DAILY_N, DAILY_NEED, STAMP_GOAL, MISSION_MIN, missionRew, WEEK_TITLE_AT, eventNow, nextEvent, EVENTS, LIVE_FX, FAKE_LIVE, fakeLive, liveGift, VILLAGE, VILLAGE_SCORE, worldFx, NPC_MAX, npcBlk, npcLeft, npcList, npcProg, npcActive, npcGold, npcExp, npcRew, potPick, OFFLINE_LIFE } from './assets/js/game-rules.js?v=__BUILD__';
@@ -11388,8 +11388,8 @@ const RT_BOSS = ['rdragon', 'ogre', 'lich'], RT_SEC = 180, RT_X = 10;
 const RT_WO = { paladin: ['atkP', 'crit', 'critD'], wildhunter: ['atkP', 'critD', 'aspd'], warlock: ['atkP', 'critD', 'aspd'] };
 function rtEnter() {   // iframe 안
   const start = srvNow() + 2000; enterRaid(start, CLONE.rt);
-  if (RD) { RD.tries = 99; if (RD.ws) { RD.ws.onmessage = RD.ws.onclose = null; try { RD.ws.close(); } catch {} } RD.max = RD.hp = 1e15; RD.rtAim = {}; }
-  CLONE.gt = 0; CLONE.hits = CLONE.deaths = CLONE.hurt = 0;
+  if (RD) { RD.tries = 99; if (RD.ws) { RD.ws.onmessage = RD.ws.onclose = null; try { RD.ws.close(); } catch {} } RD.rtAim = {}; RD.rtMax = Math.max(1, Math.round(raidDps(derive()) * RAID.hpSec)); RD.max = RD.hp = RD.rtMax; RD.rtHeal = 0; RD.rtSk = []; RD.rtSum = new Set(); }
+  CLONE.gt = 0; CLONE.hits = CLONE.deaths = CLONE.hurt = 0; CLONE.skKill = CLONE.skDmg = 0; CLONE.rageAt = 0;
   try { parent.postMessage({ otReady: CLONE.vk }, location.origin); } catch {}
 }
 function rtAim(e) {   // 서버 대신 보스 공격 자리를 나에게 (빨간 표시가 뜨기 RAID.aimLead초 전)
@@ -11414,7 +11414,9 @@ function rtStep(dt) {   // iframe 안: 배속만큼 여러 번 (서버 시계 RA
     if (i) RAIDQ.skew += dt * 1000;
     const e = (srvNow() - RD.start) / 1000, hp0 = me.hp, hu0 = me.hurt || 0;
     if (e >= -1) { rtAim(e); if (e >= 0) rtDodge(e); }
+    if (RD.boss === 'lich' && e >= 0) rtLich(e, dt);
     updateRaid(dt);
+    if (RD) rtBoss(e, dt);
     if ((me.hurt || 0) > hu0 + .01) CLONE.hits++;
     if (me.hp < hp0) CLONE.hurt += hp0 - me.hp;
     if (RD.dead) { CLONE.deaths++; RD.dead = false; me.hp = derive().maxHp; }   // 쓰러지면 바로 일어남 (횟수만)
@@ -11422,9 +11424,27 @@ function rtStep(dt) {   // iframe 안: 배속만큼 여러 번 (서버 시계 RA
   }
   if (CLONE.gt >= CLONE.sec) rtDone();
 }
+// 2026-11-29 사용자: 해골 병사 · 광폭화도 넣어서 계산 (서버 raid.js lich()와 같은 규칙을 화면에서)
+//   소환 시각에 lichSkPick(혼자 = 3마리) · 체력 = 내 초당 피해 × LICH.hpSec × 종류 배율 · 가장 가까운 사람(나)에게 다가옴 · 공격은 원래 화면 규칙(lichUpdate)
+//   내 공격은 원래처럼 해골 먼저(lichTgt) → 다 잡으면 다시 보스. 해골이 살아 있는 동안 보스가 1초에 LICH.heal만큼 회복 → 보스에게 넣은 피해에서 뺌
+function rtLich(e, dt) {
+  RD.pat.forEach((p, i) => { if (p.k !== 'summon' || p.at > e || RD.rtSum.has(i)) return; RD.rtSum.add(i); const dps = raidDps(derive());
+    for (const [k, x, y] of lichSkPick(p.sk, 1)) { const hp = Math.max(1, lichSkHp(dps, k)); RD.rtSk.push({ id: (RD.rtSkN = (RD.rtSkN || 0) + 1), k, x, y, hp, max: hp }); } });
+  if (RD.skAcc) { for (const [id, v] of Object.entries(RD.skAcc)) { const o = RD.rtSk.find(q => q.id === +id); if (!o) continue; const g = Math.min(v, o.hp); o.hp -= g; CLONE.skDmg += g; if (o.hp <= 0) CLONE.skKill++; } RD.skAcc = {}; RD.rtSk = RD.rtSk.filter(o => o.hp > 0); }
+  for (const o of RD.rtSk) { const S = LICH.sk[o.k], d = Math.hypot(me.x / T - o.x, me.y / T - o.y), stop = S.range * .8;
+    if (d > stop) { const mv = Math.min(d - stop, S.spd * dt); o.x += (me.x / T - o.x) / d * mv; o.y += (me.y / T - o.y) / d * mv; }
+    o.x = Math.max(1, Math.min(RAID.W - 1, o.x)); o.y = Math.max(10, Math.min(RAID.H - .6, o.y)); }
+  if (RD.rtSk.length) RD.rtHeal += RD.rtMax * LICH.heal * dt;
+  lichSkMsg(RD.rtSk.map(o => [o.id, o.k, Math.round(o.x * 10), Math.round(o.y * 10), Math.max(1, Math.round(o.hp / o.max * 1000)), me.uid]));
+}
+function rtBoss(e, dt) {   // 보스 체력 = 처음 체력 − (넣은 피해 − 회복). 30% 아래면 광폭화. 0이 되어도 시험 끝까지 계속 (체력 표시는 1)
+  const left = RD.rtMax - (RD.acc - RD.rtHeal);
+  RD.max = RD.rtMax; RD.hp = Math.max(1, Math.min(RD.rtMax, left));
+  if (!RD.rage && left < RD.rtMax * RAID.rage.hp) { raidRage(); CLONE.rageAt = Math.round(Math.max(0, e)); }
+}
 function rtDone() {
   if (CLONE.done) return; CLONE.done = 1;
-  const r = { clone: CLONE.job, vk: CLONE.vk, rt: CLONE.rt, dmg: Math.round(RD?.acc || 0), sec: Math.round(CLONE.gt), hits: CLONE.hits, deaths: CLONE.deaths, hurt: Math.round(CLONE.hurt), maxHp: Math.round(derive().maxHp), dps: Math.round(raidDps(derive())) };
+  const r = { clone: CLONE.job, vk: CLONE.vk, rt: CLONE.rt, dmg: Math.round((RD?.acc || 0) - (RD?.rtHeal || 0)), raw: Math.round(RD?.acc || 0), heal: Math.round(RD?.rtHeal || 0), skKill: CLONE.skKill, skDmg: Math.round(CLONE.skDmg), rageAt: CLONE.rageAt, bossMax: RD?.rtMax || 0, sec: Math.round(CLONE.gt), hits: CLONE.hits, deaths: CLONE.deaths, hurt: Math.round(CLONE.hurt), maxHp: Math.round(derive().maxHp), dps: Math.round(raidDps(derive())) };
   try { parent.postMessage(r, location.origin); } catch {}
   const el = document.createElement('div'); el.id = 'cloneEnd'; el.innerHTML = `<b>⏱ ${Math.round(CLONE.sec / 60)}분 끝!</b><span>${CI(CLONE.job).n} · ${RAID_BOSS[CLONE.rt].n}</span><span>초당 피해 ${fmtTile(r.dmg / Math.max(1, r.sec))} · 맞음 ${r.hits}번 · 쓰러짐 ${r.deaths}번</span>`; document.body.appendChild(el);
 }
@@ -11446,8 +11466,8 @@ function rtFinal(part) {   // 보스마다 가장 센 직업 = 100% · 맨 아�
   const el = document.createElement('div'); el.className = 'cr-final';
   el.innerHTML = `<div class="cr-card otr" style="--jc:${CI(top).c}"><div class="otr-head"><span class="otr-ico">🐉</span><div><small>⚔️ 레이드 딜량 시험 결과${part ? ' · 지금까지' : ''}</small><b>레이드에서 누가 가장 셀까?</b><em>Lv.${OT_LV} · 무기 옵션 직업별 1위 조합 · 게임 ${RT_SEC / 60}분 · ${RT_X}배속 · 쓰러지지 않음 · 예고를 자동으로 피함</em></div></div>
     <div class="otr-best"><small>세 보스 평균 1위</small><b>${CI(top).i} ${CI(top).n}</b><span>${order.map((j, k) => `<i>${med[k]} ${CI(j).n} ${avg[j].toFixed(1)}%</i>`).join('')}</span></div>
-    ${RT_BOSS.map(b => { const best = Math.max(1, ...CLONE_JOBS.map(j => dps(R(b, j)))), L = [...CLONE_JOBS].sort((x, y) => dps(R(b, y)) - dps(R(b, x))); return `<h4 class="rt-h">${RAID_BOSS[b].i} ${RAID_BOSS[b].n}</h4><ol class="otr-list">${L.map((j, k) => { const r = R(b, j), p = dps(r) / best * 100, I = CI(j); return `<li${k === 0 && r ? ' class="top"' : ''} style="--jc:${I.c}"><span class="otr-rk">${r ? med[k] : '…'}</span><div class="otr-nm"><b>${I.i} ${I.n}</b><small>${RT_WO[j].map(o => OPTS[o].n).join(' · ')}</small></div><div class="otr-bar"><i style="width:${Math.max(2, p)}%"></i><span>${r ? '초당 ' + fmtTile(dps(r)) : '아직'}</span></div><div class="otr-pc"><b>${r ? p.toFixed(1) + '%' : '-'}</b><small>${r ? `맞음 ${r.hits} · 쓰러짐 ${r.deaths}` : ''}</small></div></li>`; }).join('')}</ol>`; }).join('')}
-    <p class="otr-note">💡 초당 피해 = ${RT_SEC / 60}분 동안 보스에게 넣은 피해 ÷ 시간 (예고를 피하느라 못 때린 시간 · 드래곤이 하늘에 있는 시간 포함). '맞음'은 피하지 못하고 맞은 횟수예요.<br>서버만 아는 것(해골 병사 · 광폭화 · 도우미 주민)은 없어요. 그래서 서리 해골 군주는 해골 없이 보스만 때린 값이에요. 같은 조건도 돌릴 때마다 조금씩 흔들려요.</p><div class="actions"><button type="button" class="btn" data-crf="close">결과 닫기</button><button type="button" class="btn main" data-crf="end">✕ 시험 끝내기</button></div></div>`;
+    ${RT_BOSS.map(b => { const best = Math.max(1, ...CLONE_JOBS.map(j => dps(R(b, j)))), L = [...CLONE_JOBS].sort((x, y) => dps(R(b, y)) - dps(R(b, x))); return `<h4 class="rt-h">${RAID_BOSS[b].i} ${RAID_BOSS[b].n}</h4><ol class="otr-list">${L.map((j, k) => { const r = R(b, j), p = dps(r) / best * 100, I = CI(j); return `<li${k === 0 && r ? ' class="top"' : ''} style="--jc:${I.c}"><span class="otr-rk">${r ? med[k] : '…'}</span><div class="otr-nm"><b>${I.i} ${I.n}</b><small>${RT_WO[j].map(o => OPTS[o].n).join(' · ')}</small></div><div class="otr-bar"><i style="width:${Math.max(2, p)}%"></i><span>${r ? '초당 ' + fmtTile(dps(r)) : '아직'}</span></div><div class="otr-pc"><b>${r ? p.toFixed(1) + '%' : '-'}</b><small>${r ? `맞음 ${r.hits} · 쓰러짐 ${r.deaths}${r.rageAt ? ` · 광폭화 ${r.rageAt}초` : ''}${b === 'lich' ? ` · 해골 ${r.skKill}마리 · 회복 ${fmtTile(r.heal)}` : ''}` : ''}</small></div></li>`; }).join('')}</ol>`; }).join('')}
+    <p class="otr-note">💡 초당 피해 = ${RT_SEC / 60}분 동안 보스에게 넣은 피해 ÷ 시간 (예고를 피하느라 · 해골을 잡느라 못 때린 시간 · 드래곤이 하늘에 있는 시간 포함). '맞음'은 피하지 못하고 맞은 횟수예요.<br>보스 체력은 실제 레이드처럼 혼자 초당 피해 × ${RAID.hpSec}초 → 30% 아래면 광폭화(보스 공격 ×${RAID.rage.atk} · 내 피해 ×${RAID.rage.def}). 서리 해골 군주는 해골 병사(혼자 3마리)를 먼저 다 잡고 다시 보스를 때리며, 해골이 살아 있는 동안 보스가 회복한 만큼은 피해에서 뺐어요. 도우미 주민 · 다른 참가자는 없어요.</p><div class="actions"><button type="button" class="btn" data-crf="close">결과 닫기</button><button type="button" class="btn main" data-crf="end">✕ 시험 끝내기</button></div></div>`;
   run.appendChild(el); iconize(el);
   el.addEventListener('click', e => { const a = e.target.closest('[data-crf]')?.dataset.crf; if (a === 'close') el.remove(); if (a === 'end') { run.remove(); CLN.ot = null; CLN.run = false; } });
 }
