@@ -165,7 +165,9 @@ export const HATS = [{ id: 'none', n: '없음', price: 0 }, { id: 'clear', n: '�
   { id: 'lich', n: '☠️ 서리 왕관', price: 0, raid: 'lich', fx: { atkP: 3, crit: 2 } },   // 2026-11-22 서리 해골 군주 레이드 (경험치 효과 없음 — 사용자 요청)
   { id: 'magic', n: '💗 마법소녀 왕관', price: 30000, fx: { expP: 4, crit: 2 } },
   { id: 'cyber', n: '⚡ 사이버 전사 헬멧', price: 50000, fx: { defP: 3, expP: 2 } },   // 2026-11-21 사이버 전사 세트 (스킨샵): 값은 높게, 효과는 마법소녀 정도로만
-  { id: 'winter', n: '🧣 겨울 털모자', price: 1000000, fx: { lucky: 0.1 } },   // 2026-11-24 겨울 준비 세트 (스킨샵, 부위마다 100만 골드 · 생활 대박 확률 +0.1%, winter-skin.py)
+  { id: 'winter', n: '🧣 겨울 털모자', price: 1000000, fx: { lucky: 0.1 } },
+  { id: 'office', n: '☕ 야근 머리', price: 100000000, fx: { critD: 0.5 } },   // 2026-11-29 스킨샵 (부위마다 1억 골드 · 치명타 피해 +0.5%, shop-skin2.py) 직장인 세트
+  { id: 'carrot', n: '🥕 당근 모자', price: 100000000, fx: { critD: 0.5 } },   // 2026-11-29 스킨샵 (부위마다 1억 골드 · 치명타 피해 +0.5%, shop-skin2.py) 당근 잠옷 세트   // 2026-11-24 겨울 준비 세트 (스킨샵, 부위마다 100만 골드 · 생활 대박 확률 +0.1%, winter-skin.py)
   { id: 'mecha', n: '🤖 메카 헬멧', price: 600000, fx: { atkP: 2 } },   // 2026-11-24 메카 세트 (스킨샵, 부위마다 60만 골드 · 공격력 +2%, mecha-skin.py)
   { id: 'cheetah', n: '🐆 치타 헌터 고글 모자', price: 300000, fx: { spdP: 2 } },   // 2026-11-24 치타 헌터 세트 (스킨샵, 부위마다 30만 골드 · 이동 속도 +2%, cheetah-skin.py)
   { id: 'wind', n: '🌪️ 바람의 정령 투구', price: 200000, fx: { aspd: 2 } },   // 2026-11-24 바람의 정령 세트 (스킨샵, 부위마다 20만 골드 · 공격 속도 +2%, wind-skin.py)
@@ -198,6 +200,8 @@ export const EYE_SKINS = [{ id: 'dot', n: '👀 기본 눈', price: 0 }, { id: '
   { id: 'magic', n: '💗 반짝 마법 눈', price: 30000, fx: { crit: 2, goldP: 3 } },
   { id: 'cyber', n: '⚡ 사이버 눈', price: 45000, fx: { crit: 2, expP: 2 } },
   { id: 'winter', n: '🧣 겨울 눈', price: 1000000, fx: { lucky: 0.1 } },
+  { id: 'office', n: '☕ 퀭한 눈', price: 100000000, fx: { critD: 0.5 } },
+  { id: 'carrot', n: '🥕 당근 눈', price: 100000000, fx: { critD: 0.5 } },
   { id: 'mecha', n: '🤖 메카 눈', price: 600000, fx: { atkP: 2 } },
   { id: 'cheetah', n: '🐆 치타 헌터 눈', price: 300000, fx: { spdP: 2 } },
   { id: 'wind', n: '🌪️ 바람의 정령 눈', price: 200000, fx: { aspd: 2 } },
@@ -225,6 +229,8 @@ export const SUITS = [
   { id: 'magic', n: '💗 마법소녀 드레스', price: 30000, fx: { hpP: 5, expP: 3 } },
   { id: 'cyber', n: '⚡ 사이버 전사 아머', price: 60000, fx: { hpP: 4, defP: 3 } },
   { id: 'winter', n: '🧣 겨울 패딩', price: 1000000, fx: { lucky: 0.1 } },
+  { id: 'office', n: '☕ 와이셔츠', price: 100000000, fx: { critD: 0.5 } },
+  { id: 'carrot', n: '🥕 당근 잠옷', price: 100000000, fx: { critD: 0.5 } },
   { id: 'mecha', n: '🤖 메카 아머', price: 600000, fx: { atkP: 2 } },
   { id: 'cheetah', n: '🐆 치타 헌터 망토', price: 300000, fx: { spdP: 2 } },
   { id: 'wind', n: '🌪️ 바람의 정령 갑옷', price: 200000, fx: { aspd: 2 } },
@@ -272,6 +278,12 @@ export const WSKINS = [
   { t: 'sword', id: 'winter', n: '🧣 겨울 눈삽', price: 1000000, fx: { lucky: 0.1 } },
   { t: 'bow', id: 'winter', n: '🧣 눈사람 활', price: 1000000, fx: { lucky: 0.1 } },
   { t: 'staff', id: 'winter', n: '🧣 군고구마 지팡이', price: 1000000, fx: { lucky: 0.1 } },
+  { t: 'sword', id: 'office', n: '☕ 장우산', price: 100000000, fx: { critD: 0.5 } },
+  { t: 'bow', id: 'office', n: '☕ 자 활', price: 100000000, fx: { critD: 0.5 } },
+  { t: 'staff', id: 'office', n: '☕ 커피 지팡이', price: 100000000, fx: { critD: 0.5 } },
+  { t: 'sword', id: 'carrot', n: '🥕 당근 검', price: 100000000, fx: { critD: 0.5 } },
+  { t: 'bow', id: 'carrot', n: '🥕 당근 활', price: 100000000, fx: { critD: 0.5 } },
+  { t: 'staff', id: 'carrot', n: '🥕 당근 요술봉', price: 100000000, fx: { critD: 0.5 } },
   { t: 'sword', id: 'mecha', n: '🤖 메카 블레이드', price: 600000, fx: { atkP: 2 } },
   { t: 'bow', id: 'mecha', n: '🤖 메카 활', price: 600000, fx: { atkP: 2 } },
   { t: 'staff', id: 'mecha', n: '🤖 메카 지팡이', price: 600000, fx: { atkP: 2 } },
