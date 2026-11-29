@@ -55,8 +55,10 @@ async function verNow(force) {
     if (r.ok && /^[0-9a-f]{8}$/.test(v)) { if (VER.cur && v !== VER.cur) { VER.prev = VER.cur; VER.until = Date.now() + 3 * 60e3; } VER.cur = v; break; } } catch {}
   return VER.cur;
 }
+const VER_OLD = ['4fe27212', 'a31b6023'], VER_OLD_UNTIL = Date.parse('2026-12-01T12:00:00+09:00');
 async function verOk(req) {
   const v = String(req.headers.get('X-Ver') || '');
+  if (VER_OLD.includes(v) && Date.now() < VER_OLD_UNTIL) return true;   // 2026-11-29 도메인을 Cloudflare로 옮기는 중: 컴퓨터가 아직 예전 GitHub 주소를 기억하면 예전 화면만 받음 → 막으면 새로 고침만 반복돼서 이틀 동안은 받아 줌
   let cur = await verNow(); if (!cur || v === cur || (v && v === VER.prev && Date.now() < VER.until)) return true;
   cur = await verNow(true); return !cur || v === cur || (v && v === VER.prev && Date.now() < VER.until);
 }
