@@ -52,11 +52,14 @@ function cleanBg(b) {
   if (b.k === 'it') return { k: 'it', n: bgS(b.n, 24), v: bgN(b.v, 0, 1e15), d: bgS(b.d, 80) };
   return null;
 }
+const RECENT_N = 50, RECENT_MS = 3 * 3600e3;   // 2026-11-29 최근 채팅 보관 (줄 · 시간)
 export class Town extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));   // 연결 유지용 (방을 깨우지 않음)
-    this.recent = [];   // 2026-11-21 최근 채팅 30줄 (10분): 다시 붙은 사람이 그 사이 놓친 채팅을 받음
+    this.recent = [];   // 2026-11-21 최근 채팅: 다시 붙은 사람이 그 사이 놓친 채팅을 받음
+    // 2026-11-29 사용자: 쉬었다 오면 채팅이 사라져 있음 → 방이 잠들면(hibernation) 메모리가 비어 사라졌음. 저장소에 두고 깨어날 때 다시 읽음. 50줄 · 3시간
+    ctx.blockConcurrencyWhile(async () => { try { const r = await ctx.storage.get('recent'); if (Array.isArray(r)) this.recent = r; } catch {} });
     this.cache = new Map(); this.rate = new Map(); this.talk = new Map();   // 연결 정보 캐시 · 메시지 속도 · 사람별 채팅 기록 (다시 접속해도 이어짐)
   }
   info(ws) { let a = this.cache.get(ws); if (!a) { a = ws.deserializeAttachment() || {}; this.cache.set(ws, a); } return a; }
@@ -117,7 +120,7 @@ export class Town extends DurableObject {
       look: lookRow(c), x: c.x, y: c.y, tx: c.x, ty: c.y, hunt: !!c.hunt, sit: -1, room2: 0, sent: [], last: [], cool: 0, lookAt: 0, emoAt: 0, houseAt: 0 });
     this.save(ws, a);
     this.ctx.waitUntil(this.env.CHZZK?.get(this.env.CHZZK.idFromName('main')).fetch('https://chzzk/nick').catch(() => {}));   // 2026-11-20 새로 들어온 사람도 치지직 채팅이 바로 이어지게 (닉네임 기억 비움)
-    const ct = now(); this.recent = this.recent.filter(x => ct - x.at < 600e3);
+    const ct = now(); this.recent = this.recent.filter(x => ct - x.at < RECENT_MS);
     if (this.pin === undefined) { try { const r = await this.env.DB.prepare("SELECT v FROM settings WHERE k = 'notice'").first(); this.pin = r ? JSON.parse(r.v) : null; } catch { this.pin = null; } }
     this.send(ws, { t: 'hi', id: a.id, ch: a.room, list: others.map(w => this.pub(this.info(w))), chat: this.recent, pin: this.pin });
     this.all({ t: 'join', p: this.pub(a) }, ws);
@@ -132,6 +135,7 @@ export class Town extends DurableObject {
     const a = this.info(ws);
     if (a.pending) return m.t === 'auth' ? this.join(ws, a, m.token, m) : ws.close(4401, 'auth');
     if (!a.id || a.gone) return;
+    if (m.t === 'rc') { const at = Number(m.at) || 0, ct = now(); if (t0 - (a.rcAt || 0) < 5000) return; a.rcAt = t0; this.save(ws, a); return this.send(ws, { t: 'rc', chat: this.recent.filter(x => x.at > at && ct - x.at < RECENT_MS) }); }   // 2026-11-29 화면으로 돌아오면 그 사이 채팅을 다시 받음
     const t = now(), num = (v, max) => Number.isFinite(v) && v >= 0 && v <= max;
     if (m.t === 'go') {   // 걷기 시작 (x,y → tx,ty). 순간 이동은 tx=x
       if (![m.x, m.tx].every(v => num(v, MW * T)) || ![m.y, m.ty].every(v => num(v, MH * T))) return;
@@ -267,7 +271,7 @@ export class Town extends DurableObject {
     }
     sys('관리자 명령어: /공지 내용 · /조용 닉네임 10분 · /내보내기 닉네임');
   }
-  keep(o) { this.recent.push(o); if (this.recent.length > 30) this.recent.shift(); }
+  keep(o) { this.recent.push(o); if (this.recent.length > RECENT_N) this.recent.shift(); this.ctx.storage.put('recent', this.recent).catch(() => {}); }
   // 2026-11-25 🌱 클로드 NPC 대답 (claude-npc.js). 자주 안 함: 이 채널 20초에 한 번 · 같은 사람 60초에 한 번 · 하루 150번. 막히면 조용히 넘어감
   async claudeTry(a, text, called = true) {
     const t = Date.now();

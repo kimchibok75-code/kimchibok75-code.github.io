@@ -16475,6 +16475,13 @@ function netDead(ws) {
   clearInterval(NET.pingT); NET.ws = null; NET.ready = false; people = []; setOnline(); if (NET.want) netRetry();
 }
 // 화면을 다시 보면 바로 확인 (잠든 사이 끊겼으면 5초 안에 다시 붙음)
+// 2026-11-29 사용자: 쉬었다 오거나 다른 걸 하고 오면 채팅이 최신이 아님 → 화면으로 돌아오거나(보이기 · 창 선택) 한동안 가만히 있다가 다시 누르면 서버에 그 사이 채팅을 물어봄
+function chatFill(list, myId) { for (const c of list || []) if (c.at > (NET.chatAt || 0) && !S.blocked.has(c.id)) { NET.chatAt = c.at; addChat({ who: c.n, uid: c.id, lv: c.lv || 0, text: c.text, mine: c.id === myId, adm: !!c.adm, chz: !!c.chz, bg: c.bg }); } }
+const CATCH = { at: 0, act: Date.now() };
+function chatCatch() { const ws = NET.ws; if (!ws || ws.readyState !== 1 || !NET.ready || Date.now() - CATCH.at < 6000) return; CATCH.at = Date.now(); netSend({ t: 'rc', at: NET.chatAt || 0 }); }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(chatCatch, 400); });
+addEventListener('focus', () => setTimeout(chatCatch, 400));
+for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => { const n = Date.now(); if (n - CATCH.act > 30e3) setTimeout(chatCatch, 100); CATCH.act = n; }, true);
 document.addEventListener('visibilitychange', () => { const ws = NET.ws; if (document.visibilityState !== 'visible' || !ws || ws.readyState !== 1) return; const t0 = Date.now(); try { ws.send('ping'); } catch {} setTimeout(() => { if (NET.ws === ws && NET.seenAt < t0) netDead(ws); }, 5000); });
 // 다른 기기와 겹칠 때: busy = 다른 기기에서 하는 중(여기서 이어서 할지 물어봄), dup = 다른 기기가 이어받아서 여기는 끊김
 function showAway(why, kind) {
@@ -16590,7 +16597,7 @@ function onNet(m) {
     if (NET.take) { NET.take = false; api('/api/me').then(j => { took(j); me.path = []; me.moving = false; cam = { x: me.x, y: me.y }; }).catch(() => {}); }   // 다른 기기에서 하던 걸 이어받음
     Object.assign(NET, { ready: true, me: m.id, ch: m.ch, full: 0, okAt: Date.now() });   // tries는 30초 넘게 붙어 있어야 0으로 (netRetry)
     people = m.list.filter(d => d.id !== m.id).map(d => { const p = mkPerson(d); if (d.sit >= 0) sitDown(p, d.sit); return p; });
-    for (const c of m.chat || []) if (c.at > (NET.chatAt || 0) && !S.blocked.has(c.id)) { NET.chatAt = c.at; addChat({ who: c.n, uid: c.id, lv: c.lv || 0, text: c.text, mine: c.id === m.id, adm: !!c.adm, chz: !!c.chz, bg: c.bg }); }   // 2026-11-21 끊긴 사이 놓친 채팅 (처음 들어오면 최근 10분)
+    chatFill(m.chat, m.id);   // 2026-11-21 끊긴 사이 놓친 채팅 (처음 들어오면 최근 10분)
     if (me.sit >= 0) netSend({ t: 'sit', b: me.sit });
     if (me.room) netSend({ t: 'room', r: me.room, x: Math.round(me.x), y: Math.round(me.y) });
     if (HT) netSend({ t: 'hunt', on: true }); else netGo();
@@ -16615,6 +16622,7 @@ function onNet(m) {
   else if (m.t === 'mv') { const p = personOf(m.id); if (p && Array.isArray(m.p)) netRecv(p, m.p); }
   else if (m.t === 'atk') { const p = personOf(m.id); if (p && RD?.sa && p.room === SAUNAR) { if (m.a === 4) saPourFx(p); } else if (p && shown(p) && Number.isFinite(m.a) && m.a !== 4) townAtk(p, m.a); }   // 2026-11-28 사우나 물 붓기 (a: 4)
   else if (m.t === 'look') { const p = personOf(m.p.id), d = m.p; if (p) Object.assign(p, { acc: d.acc || null, lv: d.lv, title: d.title, badge: d.badge || "", tagc: d.tagc || '', aura: d.aura ?? null, wolf: d.wolf | 0, intro: d.intro, face: d.face, body: d.body, eyes: d.eyes, hat: d.hat, hair: d.hair, hairC: d.hairC, hatHair: d.hatHair !== false, suit: d.suit || '', wsk: d.wsk || {}, equip: d.equip || {}, cls: d.cls || 'sword', enh: d.enh || {} }); }
+  else if (m.t === 'rc') chatFill(m.chat, NET.me);   // 2026-11-29 돌아왔을 때 놓친 채팅
   else if (m.t === 'say') {
     if (S.blocked.has(m.id)) return;
     if (m.at) NET.chatAt = Math.max(NET.chatAt || 0, m.at);
