@@ -2,12 +2,12 @@
 //   GitHub가 5분마다 데이터를 커밋하던 자동 실행이 계정 숨김의 원인으로 보여서 → 이제 커밋 없이 KV(STATE)에 저장하고 /data/<이름>.json 으로 내줌
 //   계산은 이 컴퓨터의 scripts/update.mjs와 같은 코드 (scripts/lib-core.mjs가 파일 대신 KV를 씀)
 import cfg from '../../config/site.json';
-import { setConfig, ENV, STORE } from '../../scripts/lib-core.mjs';
+import { setConfig, ENV, STORE, steamDetails } from '../../scripts/lib-core.mjs';
 import { run } from '../../scripts/update.mjs';
 
-const EVERY = { cafe: 10, youtube: 30, workshop: 360 };   // 몇 분마다
-const KEEP = ['youtube.json', 'cafe.json', 'workshop.json', 'state.json', 'translations.json'];
-export const PUBLIC = ['youtube', 'cafe', 'workshop'];   // 사이트가 읽는 것
+const EVERY = { cafe: 10, youtube: 30, workshop: 360, mods: 720 };   // mods = 모드 추천의 스팀 정보 (12시간, 2026-11-29 사용자)   // 몇 분마다
+const KEEP = ['youtube.json', 'cafe.json', 'workshop.json', 'state.json', 'translations.json', 'modsteam.json'];
+export const PUBLIC = ['youtube', 'cafe', 'workshop', 'modsteam'];   // 사이트가 읽는 것
 
 export async function dataTick(env, force) {
   const now = Date.now(), last = JSON.parse((await env.STATE.get('data-last')) || '{}');
@@ -21,8 +21,18 @@ export async function dataTick(env, force) {
   STORE.write = (n, t) => { mem[n] = t; dirty.add(n); };
   setConfig(cfg);
   Object.assign(ENV, { ONESIGNAL_APP_ID: env.ONESIGNAL_APP_ID, ONESIGNAL_REST_API_KEY: env.ONESIGNAL_REST_API_KEY, STEAM_API_KEY: env.STEAM_API_KEY });
-  const failed = await run(due);
+  let failed = await run(due.filter(k => k !== 'mods'));
+  if (due.includes('mods')) try { mem['modsteam.json'] = JSON.stringify(await modSteam()); dirty.add('modsteam.json'); } catch (e) { failed++; console.log('mods fail', e.message); }
   await Promise.all([...dirty].filter(n => KEEP.includes(n)).map(n => env.STATE.put('d:' + n, mem[n])));
   console.log('data', due.join(','), 'failed', failed, 'wrote', [...dirty].join(','));
   return { due, failed, wrote: [...dirty] };
+}
+
+// 모드 추천의 스팀 정보(썸네일 · 구독자 · 태그)만 따로 저장. 목록 자체(data/mods.json)는 사이트 파일이 원본이라 건드리지 않음
+//   → 사이트(app.js)가 목록을 읽은 뒤 이걸 덮어씀. 순서 · 지운 모드는 원래처럼 게임 서버(/api/mods-order)에서 바로 적용
+async function modSteam() {
+  const db = await (await fetch('https://kimchibok.pages.dev/data/mods.json?t=' + Date.now())).json();
+  const s = await steamDetails((db.items || []).map(m => m.steamId));
+  if (!Object.keys(s).length) throw new Error('스팀 정보 0개');
+  return { updatedAt: Date.now(), s };
 }
