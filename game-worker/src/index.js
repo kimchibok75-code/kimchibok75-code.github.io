@@ -24,6 +24,7 @@ import { Heist } from './heist.js';   // 2026-11-26 💰 분수 도둑 사건
 export { Heist };
 import { CLAUDE_OPEN, claudeOn, claudeSet } from './claude-npc.js';   // 2026-11-25
 import { raidDerive, raidExpPure, raidGold, raidRankMul, RAID as RAID_R, setJobSale, jobSaleOn, WOLF_PET, SKIN_PRESET, JOB_OPEN, JOBS, JOB_REQ, JOB_SK, jobCost, jobPickCost, jobHad, jobOf, jobKills, jobSkHas, jobSkReq, jobFix, kwNeedAsk, kwSplit, CLASSES as KW_CLS, gdgDerive } from '../../assets/js/game-rules.js';   // 2026-11-23 전직 · 황금 던전 버프 빼기
+import { fishGear, farmGear, gTier, GEAR_LV, repriceLife } from '../../assets/js/game-rules.js';   // 2026-11-29 생활 수입 개편
 import { giveExp, JUMP_COIN, NPC_DELIV, HEIST, GRADE_UP, gradeNext, OPT_N, rollOneOpt, SHARD_BACK, shardBackOf, shardOf, SHARD_SHOP, ITEM_NM_MAX, enhSum, RSCROLL, INV_MAX, rerollOpts, JACK, JACK_ON, GDG_LOCK, bingoCoins, HALL_FUND, wishCost, WISH_PICK, WISH_BLESS, WISH_N, WISH_BUFF_MIN, wishBuff, HUNT_TIX, GOLD_DG, gdgCap, gdgSweep, gdgTix } from '../../assets/js/game-rules.js';
 import { maintGet, maintSet, MAINT_MSG } from './maint.js';
 import { track, bumpReject, scan, snapAll, restore, groups, hash as gHash, devOf } from './guard.js';
@@ -542,6 +543,7 @@ async function play(env, user, fn, pu, hk) {   // hk: 사냥 중 화면에서 �
     if (c.life.auto?.on) { const g = autoSettle(c, at); if (g) { out.auto = g; cntAdd(c, 'offG', g.gold || 0); } c.life.auto.on = 0; }   // 예전 자동 생활(시간으로 계산): 2026-11-17 마지막 정산 후 끔. 새 자동 생활은 화면이 직접 함
     const res = (await fn(c, at, out)) || {};
     if (!c.life.rsGift) { c.life.rsGift = 1; const s = c.life.rsc = { ...(c.life.rsc || {}) }; for (const k of [1, 2, 3]) s[k] = (s[k] || 0) + 1; out.rsGift = 1; }   // 2026-11-24 사용자: 업데이트 기념 옵션 변경권 3종 1장씩 (한 번)
+    { const rp = repriceLife(c); if (rp) out.reprice = rp; }   // 2026-11-29 생활 수입 개편: 가진 물고기 · 작물 새 값으로 (한 번)
     if (!c.life.shardBack) { c.life.shardBack = 1; const n = Math.round(shardBackOf(c.gacha) * SHARD_BACK); if (n > 0) { c.life.shard = (c.life.shard || 0) + n; out.shardBack = n; } }   // 2026-11-24 사용자: 지금까지 뽑은 몫의 20%를 파편으로 한 번
     if (c.life.coins?.fish > 0) { const g = c.life.coins.fish * FISH_COIN_GOLD; c.gold += g; c.life.coins.fish = 0; cntAdd(c, 'convG', g); out.fishCoin = (out.fishCoin || 0) + g; }
     if (c.life.coins?.farm > 0) { const g = c.life.coins.farm * FARM_COIN_GOLD; c.gold += g; c.life.coins.farm = 0; cntAdd(c, 'convG', g); out.farmCoin = (out.farmCoin || 0) + g; c._noEarn = 1; }   // 2026-11-20 텃밭 코인도 1개 = 100골드   // 2026-11-20 낚시 코인은 쓸 곳이 없어져서 1개 = 100골드로 바꿈
@@ -1294,6 +1296,7 @@ const GAME = {
   '/api/fish/shop'(c, b) {
     const k = b.k; if (!own(FISH_SHOP, k)) fail(400, '없는 물건이에요'); const S = FISH_SHOP[k];
     const l = c.life.fish[k] || 0; if (l >= S.cost.length) fail(400, '이미 최고 단계예요');
+    if ((c.lv || 1) < GEAR_LV[l + 1]) fail(400, `Lv.${GEAR_LV[l + 1]}부터 살 수 있어요`);   // 2026-11-29 레벨 제한
     const n = fishCasts(c.life.cnt); if (n < S.need[l]) fail(400, `낚시를 ${S.need[l] - n}번 더 해야 해요 (낚시 ${S.need[l]}번 필요)`);   // 2026-11-20 낚시 횟수 조건
     spend(c, S.cost[l], 'fishShopG'); c.life.fish[k] = l + 1;
     return { log: ['fish-shop', `${k} Lv${l + 2}`] };
@@ -1318,11 +1321,11 @@ const GAME = {
   // 심는 순간 작물·무게·값·다 자라는 시각을 정해서 저장 (그 뒤 장비를 바꿔도 안 바뀜). 화면에는 수확 전까지 작물을 안 알려 줌(meOut)
   '/api/farm/plant'(c, b, at) {   // i = 칸 번호 · all = 빈 칸 모두
     notWorking(c);   // 2026-11-22 알바 중에는 텃밭 일 안 됨
-    const f = c.life.farm, n = farmPlots(f.hoe);
+    const f = c.life.farm, G = farmGear(c), n = farmPlots(G.hoe);   // 2026-11-29 레벨 제한
     let idx;
     if (b.all) { idx = []; for (let i = 0; i < n; i++) if (!f.plots[i]) idx.push(i); if (!idx.length) fail(400, '빈 밭이 없어요'); }
     else { const i = Number(b.i); if (!Number.isInteger(i) || i < 0 || i >= FARM.maxPlots) fail(400, '없는 밭이에요'); if (i >= n) fail(400, '아직 잠긴 밭이에요. 호미를 올리면 열려요'); if (f.plots[i]) fail(400, '이미 심은 밭이에요'); idx = [i]; }
-    for (const i of idx) { let r = rollCrop(f.hoe, f.fert); if (!r) fail(500, '씨앗을 심을 수 없어요 (설정 오류)');
+    for (const i of idx) { let r = rollCrop(G.hoe, G.fert); if (!r) fail(500, '씨앗을 심을 수 없어요 (설정 오류)');
       if (c.life.lgCrop) for (let k = 0; k < 400 && CROP_BY[r.id]?.grade !== 'legend'; k++) r = rollCrop(9, 9) || r;   /* 관리자 치트: 전설 작물만 */
       f.plots[i] = { at, r: at + r.sec * 1000, id: r.id, g: r.g, p: r.p }; }
     cntAdd(c, 'plant', idx.length);
@@ -1376,6 +1379,7 @@ const GAME = {
   '/api/farm/shop'(c, b) {
     const f = c.life.farm, k = b.k === 'hoe' ? 'hoe' : b.k === 'fert' ? 'fert' : null; if (!k) fail(400, '없는 물건이에요');
     const T = k === 'hoe' ? HOES : FERTS, l = f[k] || 0; if (l >= T.length - 1) fail(400, '이미 최고 단계예요');
+    if ((c.lv || 1) < GEAR_LV[l + 1]) fail(400, `Lv.${GEAR_LV[l + 1]}부터 살 수 있어요`);   // 2026-11-29 레벨 제한
     const nx = T[l + 1], have = c.life.cnt.crops || 0; if (have < nx[5]) fail(400, `수확을 ${nx[5] - have}번 더 해야 해요 (누적 수확 ${nx[5]}번 필요)`);
     spend(c, nx[4], 'farmShopG'); f[k] = l + 1;
     return { log: ['farm-shop', `${k} Lv${l + 2}`] };
@@ -1666,10 +1670,10 @@ async function fishOnce(c, b, at, env, user, now) {
   const q = Array.isArray(b?.q) && p && Number.isFinite(+b.q[0]) && Number.isFinite(+b.q[1]) && Math.hypot(b.q[0] - p[0], b.q[1] - p[1]) < 5 * T ? [+b.q[0], +b.q[1]] : null;
   const reps = Array.isArray(c.life.fsr) ? c.life.fsr : [];   // 2026-11-24 낚을 때마다 새로 생긴 그림자
   let sh = null; if (p) for (const dt of [0, 3000, 6000]) { sh = shadowAt(at - dt, p[0], p[1], gone, reps) || (q && shadowAt(at - dt, q[0], q[1], gone, reps)); if (sh) break; }
-  const D = derive(c), F = c.life.fish, wait = 0;
+  const D = derive(c), F = fishGear(c), wait = 0, tv = gTier(F.rod, F.bait);   // 2026-11-29 레벨 제한: 레벨이 쓸 수 있는 장비 단계까지만
   // 2026-11-20 새 규칙: 먼저 낚을 확률(낚싯대) → 낚았으면 물고기 정하기(미끼·낚싯대). 그림자 근처면 미끼 +3단계로 두 번 굴려 비싼 것
   let fish = rollFish(F.rod, F.bait, sea);
-  if (sh) { const b2 = Math.min(9, F.bait + FSHADOW.bait), f2 = rollFish(F.rod, b2, sea), f3 = rollFish(F.rod, b2, sea); fish = f2.price >= f3.price ? f2 : f3; }
+  if (sh) { const b2 = Math.min(9, F.bait + FSHADOW.bait), f2 = rollFish(F.rod, b2, sea, tv), f3 = rollFish(F.rod, b2, sea, tv); fish = f2.price >= f3.price ? f2 : f3; }
   const lgOnly = !!c.life.lgOnly;   // 관리자 치트: 전설만 + 늘 낚임
   if (lgOnly) for (let i = 0; i < 400 && fish.grade !== 'legend'; i++) fish = rollFish(RODS.length - 1, BAITS.length - 1, sea);
   const base = { wait, cooldown: FISHING.cooldown, sea, sh: sh ? sh.id : 0 };

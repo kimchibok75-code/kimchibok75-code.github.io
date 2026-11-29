@@ -854,6 +854,8 @@ body.hunting .side { display: none; }
 .chat-tabs .ctdot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--kimchi); margin-left: 4px; vertical-align: 2px; }
 .chat-tabs .ctdot[hidden], .chat-log[hidden] { display: none !important; }
 .chat-pin { display: flex; gap: 8px; align-items: baseline; padding: 6px 12px; border-top: 2px dashed rgba(0,0,0,.18); background: #fff4d6; font-size: calc(14px * var(--fs) * var(--chat-fs)); line-height: 1.4; } .chat-pin[hidden] { display: none; } .chat-pin b { flex: none; color: #b36b00; } .chat-pin span { min-width: 0; word-break: break-all; font-weight: 700; }
+.chat-new { position: absolute; left: 50%; transform: translateX(-50%); z-index: 3; max-width: calc(100% - 24px); display: flex; gap: 6px; align-items: center; padding: 4px 12px; border: 2px solid var(--ink); border-radius: 999px; background: #2b6fd6; color: #fff; font: inherit; font-size: 12px; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.25); white-space: nowrap; }
+.chat-new b { flex: none; } .chat-new span { overflow: hidden; text-overflow: ellipsis; opacity: .9; font-size: 11.5px; } .chat-new[hidden] { display: none; }   /* 2026-11-29 새 채팅 팝업 · 맨 아래로 */
 .chat-log { list-style: none; margin: 0; padding: 6px 12px; height: var(--chat-h); overflow-y: auto; display: flex; flex-direction: column; gap: 3px; font-size: calc(14px * var(--fs) * var(--chat-fs)); }
 .chat-log li { line-height: 1.4; overflow-wrap: anywhere; }
 .chat-log b { font-weight: 700; }
@@ -1789,6 +1791,7 @@ body.clone #app > :not(.stage), body.clone #chat, body.clone .hud, body.clone #q
 #cloneTag { position: fixed; top: 6px; left: 50%; transform: translateX(-50%); z-index: 50; background: rgba(20,24,34,.82); color: #fff; padding: 4px 12px; border-radius: 999px; font-size: 13px; white-space: nowrap; }
 #cloneEnd { position: fixed; inset: 0; display: grid; place-content: center; text-align: center; gap: 6px; background: rgba(10,14,22,.6); color: #fff; z-index: 60; font-size: 15px; padding: 16px; } #cloneEnd b { font-size: 22px; color: #ffd45a; }
 #cloneRun { position: fixed; inset: 0; z-index: 9000; background: #10141c; display: flex; flex-direction: column; }
+#cloneRun .lt-life { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 0 12px 8px; } #cloneRun .lt-card { background: rgba(255,255,255,.1); border-radius: 10px; padding: 6px 10px; color: #fff; display: grid; gap: 1px; } #cloneRun .lt-card em { font-style: normal; font-weight: 800; color: #ffd76a; } #cloneRun .lt-card span, #cloneRun .lt-card small { font-size: 11px; opacity: .8; }   /* 2026-11-29 생활 수입 시험 */
 #cloneRun .cr-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 12px; color: #fff; }
 #cloneRun .cr-x { border: 2px solid #fff; background: #e8553a; color: #fff; border-radius: 10px; padding: 6px 12px; font-weight: 800; cursor: pointer; }
 #cloneRun .cr-res { display: flex; gap: 14px; flex-wrap: wrap; padding: 0 12px 8px; color: #dfe6f0; font-size: 13px; } #cloneRun .cr-res span { border-left: 4px solid var(--jc); padding-left: 6px; }
@@ -2351,6 +2354,7 @@ a.iconbtn { color: inherit; text-decoration: none; }
         <button class="chatset chatmin-btn" id="chatMinBtn" type="button" aria-label="채팅창 최소화" title="채팅창 최소화 (글만 보이게)">—</button>
       </div>
       <ul class="chat-log" id="chatLog" aria-live="polite"></ul>
+      <button type="button" class="chat-new" id="chatNew" hidden></button>
       <ul class="chat-log syslog" id="sysLog" hidden></ul>
       <div class="chat-pin" id="chatPin" hidden title="고정된 공지"><b>📌 공지</b><span id="chatPinT"></span></div>
       <div class="emotes" id="emotes" hidden>
@@ -2396,6 +2400,7 @@ import { lichSkN, lichSkHp, MAIN_BOSS, raidAim, BATTLE, BATTLE_CMDS, JUMP_M, WIS
   dayKey, dailyTasks, dailyNoEnh, dailyProg, DAILY_N, DAILY_NEED, STAMP_GOAL, MISSION_MIN, missionRew, WEEK_TITLE_AT, eventNow, nextEvent, EVENTS, LIVE_FX, FAKE_LIVE, fakeLive, liveGift, VILLAGE, VILLAGE_SCORE, worldFx, NPC_MAX, npcBlk, npcLeft, npcList, npcProg, npcActive, npcGold, npcExp, npcRew, potPick, OFFLINE_LIFE } from './assets/js/game-rules.js?v=__BUILD__';
 import { sfx, bgm, SND, sndSave, sndUnlock, sndMix } from './assets/js/game-sound.js?v=__BUILD__';
 import { vfxUp, vfxCast, vfxHit, vfxDraw, vfxClear, vfxEnv, vfxLevel, vfxTint, vfxOn, lite, fairyStart, fairyFollow, fairyShot } from './assets/js/game-vfx.js?v=__BUILD__';   // 2026-11-21 스킬 이펙트
+import { fishGear, farmGear, GEAR_LV, cafeCap, cafeLvRaw, FISH_TV, CROP_TV, gTier, rollFish, rollCrop, fishWait, FISH_PRICE_MAX } from './assets/js/game-rules.js?v=__BUILD__';   // 2026-11-29 생활 수입 개편 · 레벨 제한
 import { JOB_SK_KILLS, PULL_NS, RAID_GOLD, RAID_EXP_MIN, NPC_N, setJobSale, jobSaleOn, JOB_SALE, wishCd, wishReadyAt, WOLF_PET, wolfPick, wolfPetOf, SKIN_PRESET, JOB_KING, kwNeedAsk, JOB_OPEN, JOBS, JOB_REQ, JOB_SK, JOB_SKD, jobSkEff, jobSkDef, JOB_AW, jobCost, jobPickCost, jobHad, jobOf, jobKills, jobSkN, jobSkHas, jobSkReq, jobSkOk, jobReady, gdgDerive } from './assets/js/game-rules.js?v=__BUILD__';   // 2026-11-23 전직 · 황금 던전 버프 빼기
 import { jfxPet, SUMMON_SLOTS, JOB_COL, jfxLoad, jfxArt, jfxEmb, jfxLevel, jfxOn, jfxAggro, jfxStormCast, jfxStormHit, jfxAwake, jfxAura, jfxPull, jfxDrawGround, jfxDraw, jfxClear, jfxSanctCast, jfxSanct, jfxSanctEnd, jfxDrag, jfxJudgeCast, jfxJudgeHit, jfxLightSlash, SANCT_R, jfxGraspCast, jfxGrasp, jfxGraspEnd, jfxCurseCast, jfxCurse, jfxCurseHit, jfxHerdCast, jfxHerd, jfxHerdEnd, jfxGustStart, jfxGustTick, jfxGustDraw, jfxWildHit, jfxRide, RIDE_UP } from './assets/js/game-jobfx.js?v=__BUILD__';   // 2026-11-23 전직 스킬 연출 · 소환수 이미지 슬롯
 import { iconize, preloadIcons, fillTextIco, measureTextIco, drawIco, emojiKey, ico, icoImgFlat, setIconOverride } from './assets/js/game-icons.js?v=__BUILD__';
@@ -2406,7 +2411,7 @@ import { DW, DH, DONG_NAME, dTileAt, dSolid, dSoft, DTREES, DBENCH, DGATE, DSPAW
 import { CW, CH, JOBC_NAME, cTileAt, cSolid, cSoft, CTREES, JOBC, CGATE_X, CSPAWN, CEXIT_Y } from './assets/js/game-jobc.js?v=__BUILD__';   // 2026-11-23 전직의 숲 (전직 센터)
 // 2026-11-24 👥 분신 시험 (아래 "분신 시험" 블록 설명). 어디서나 먼저 쓸 수 있게 맨 위에
 const CLONE_JOBS = ['paladin', 'wildhunter', 'warlock'], CLONE_RAW = ['sword', 'bow', 'staff'], CLONE_RAW_LV = 90, CLONE_X = 10, CLONE_SEC = 900;   // 2026-11-24 사용자: 분신 시험 10배속   // 2026-11-24 Lv.90 전직 없는 시험(raw)도   // 2026-11-24 사용자: 5배속으로 6분 (보스 없이)
-const CLONE = (() => { try { const q = new URLSearchParams(location.search), j = q.get('clone'); return j && (JOBS[j] || CLASSES[j]) && window.parent !== window ? { job: j, f: Math.max(0, Math.min(FIELDS.length - 1, +q.get('cf') || 0)), x: Math.max(1, Math.min(20, +q.get('x') || CLONE_X)), vk: q.get('vk') || '', ot: q.has('ot') ? +q.get('ot') : null, rt: RAID_BOSS[q.get('rt')] ? q.get('rt') : '', bh: +q.get('bh') || 0, ad: +q.get('ad') || 0, rg: q.get('rg') === '1', wo: q.get('wo') || '', sec: Math.max(60, +q.get('sec') || CLONE_SEC), on: false, deaths: 0, t0: 0 } : null; } catch { return null; } })();
+const CLONE = (() => { try { const q = new URLSearchParams(location.search), j = q.get('clone'); return j && (JOBS[j] || CLASSES[j]) && window.parent !== window ? { job: j, f: Math.max(0, Math.min(FIELDS.length - 1, +q.get('cf') || 0)), x: Math.max(1, Math.min(20, +q.get('x') || CLONE_X)), vk: q.get('vk') || '', ot: q.has('ot') ? +q.get('ot') : null, rt: RAID_BOSS[q.get('rt')] ? q.get('rt') : '', bh: +q.get('bh') || 0, ad: +q.get('ad') || 0, rg: q.get('rg') === '1', wo: q.get('wo') || '', lv: +q.get('lv') || 0, lt: q.get('lt') === '1', sec: Math.max(60, +q.get('sec') || CLONE_SEC), on: false, deaths: 0, t0: 0 } : null; } catch { return null; } })();
 // 2026-11-25 값 비교 시험: 주소 sr(회전 베기 칸) · sn(마리) · sm(회전 베기 %) · bx(강화 연속 사격 발) · bm(그 %) · fm(폭발하는 불덩이 %) → 이 화면에서만 Lv.120 값을 바꿈
 if (CLONE) { const q = new URLSearchParams(location.search), g = k => q.has(k) ? +q.get(k) : NaN;
   if (g('sr') > 0) SK_UP_R.spin = g('sr'); if (g('sn') > 0) SK_UP.sword.spin = g('sn'); if (g('sm') > 0) SK_UP.sword.m = g('sm') / 100 / 1.9;
@@ -4253,7 +4258,7 @@ function cropPlant0(x, y, st, k, idx, now, h, O) {
 }
 function drawPlots(now) {
   const f = me.life?.farm; if (!f || me.room) return;
-  const n = farmPlots(f.hoe), t = Date.now();
+  const n = farmPlots(farmGear(me).hoe), t = Date.now();
   PLOTS.forEach((P, i) => {
     const bx = P.x - BED_W / 2, by = P.y - BED_H / 2;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -4279,12 +4284,12 @@ function farmTap(i) {
   const P = PLOTS[i];
   const doIt = async () => {
     const f = LIFE().farm, p = f.plots[i], st = plotStage(p, Date.now());
-    if (i >= farmPlots(f.hoe)) return toast(`🔒 호미를 Lv${plotNeed(i)}로 올리면 열리는 밭이에요 (텃밭 창고)`);
+    if (i >= farmPlots(farmGear(me).hoe)) return toast(i < farmPlots(f.hoe) ? `🔒 캐릭터 Lv.${GEAR_LV[plotNeed(i) - 1]}부터 쓸 수 있는 밭이에요` : `🔒 호미를 Lv${plotNeed(i)}로 올리면 열리는 밭이에요 (텃밭 창고)`);
     if (st === 'empty') return farmPlant(i);
     if (st === 'ready') return farmHarvest(i);
     toast(`🌱 무엇이 자랄까요? ${fmtLeft(plotLeftS(p))} 뒤에 다 자라요`);
   };
-  if (i >= farmPlots(LIFE().farm.hoe)) return doIt();
+  if (i >= farmPlots(farmGear(me).hoe)) return doIt();
   if (Math.hypot(me.x - P.x, me.y - (P.y + BED_H / 2 + 8)) < 60) return doIt();
   walkNear(me, P.x, P.y + BED_H / 2 + 10, doIt);
 }
@@ -5468,13 +5473,19 @@ function raidStart(st) {
   try { localStorage.setItem('cbt-raid', String(st)); } catch {}
   raidHud();
 }
+function unstickTown() {   // 마을(또는 지금 장면)에서 서 있을 수 없는 자리면 가장 가까운 빈 곳으로, 없으면 시작 자리
+  const Sc = sceneOf(me); if (inScene(Sc, me.x, me.y) && freeAt(Sc, me.x, me.y)) return;
+  let best = null; for (let r = 6; r <= 14 * T && !best; r += 6) for (let i = 0; i < 32; i++) { const a = i / 32 * Math.PI * 2, x = me.x + Math.cos(a) * r, y = me.y + Math.sin(a) * r; if (inScene(Sc, x, y) && freeAt(Sc, x, y)) { best = [x, y]; break; } }
+  if (best) [me.x, me.y] = best; else { me.x = START.x; me.y = START.y; }
+}
 function exitRaid() {
   $('#raidAutoL').hidden = true; document.body.classList.remove('raid-man');
   DPURE = false;
   vfxClear(); jfxClear();   // 2026-11-23 전직 연출도 비움
   if (!RD) return; bgm('town');
   try { RD.ws?.close(); } catch {}
-  me.x = RD.back.x; me.y = RD.back.y; me.path = []; me.moving = false; me.swing = 0; me.hurt = 0; RD = null;
+  me.x = RD.back.x; me.y = RD.back.y; me.path = []; me.moving = false; me.swing = 0; me.hurt = 0; RD = null; me.jz = 0; me.jfly = false; me.roof = null;
+  unstickTown();   // 2026-11-29 제보: 사냥터 · 사우나 등에서 불려 가면 그곳 좌표가 돌아올 자리로 남아 마을 물 위에 나타났음 → 막힌 곳이면 가장 가까운 빈 땅으로
   document.body.classList.remove('hunting', 'raiding'); $('#raidBox').hidden = true; loadZoom(); cam = { x: me.x, y: me.y }; syncBars();
   netSend({ t: 'hunt', on: false }); netGo();
   let back = -1; try { back = +(localStorage.getItem('cbt-raidback') ?? -1); localStorage.removeItem('cbt-raidback'); } catch {}
@@ -10580,7 +10591,7 @@ function hitMe(m, D) {
 function killMon(m, D) {   // 보여 주기용: 진짜 경험치·골드·장비는 서버가 계산해서 30초마다 알려 줌
   m.dead = true; m.deadT = 0; m.hp = 0; m.g = null; if (HT.target === m) HT.target = null;
   if (m.boss && m.won) { toast(`👑 보스 ${m.won}를 쓰러뜨렸어요!`); sysMsg(`👑 보스 ${m.won} 처치!`); }
-  if (m.boss && CLONE) { CLONE.boss = (CLONE.boss || 0) + 1; HT.bossCall = 0; HT.bossT = -1e9; HT.bossAt = performance.now() + HUNT.bossEvery * 1000; }   // 2026-11-29 분신 시험(보스 포함): 서버가 없으니 화면이 다음 보스 시간을 정함 (hkFast가 배속만큼 당김)
+  if (m.boss && CLONE) { CLONE.bossG = (CLONE.bossG || 0) + Math.max(1, Math.round((m.d.gold || 0) * HUNT.goldMul * (1 + (D.goldB || 0) / 100))); CLONE.boss = (CLONE.boss || 0) + 1; HT.bossCall = 0; HT.bossT = -1e9; HT.bossAt = performance.now() + HUNT.bossEvery * 1000; }   // 2026-11-29 분신 시험(보스 포함): 서버가 없으니 화면이 다음 보스 시간을 정함 (hkFast가 배속만큼 당김)
   const cy = m.y - 18 * m.d.s;   // 쓰러질 때 펑!
   if (HT.gd) { fxBurst(m.x, cy, '#ffe28a', 8, 180, 3); return gdKill(m); }   // 2026-11-22 황금 던전: 골드만 (몸 색 조각 + 금빛 반짝이)
   fxBurst(m.x, cy, m.d.c, m.boss ? 40 : 18, m.boss ? 320 : 230, m.boss ? 5 : 4); fxBurst(m.x, cy, '#ffe28a', m.boss ? 20 : 8, 160, 2.4, 120);
@@ -11333,13 +11344,15 @@ const OT_SET = OT_KEYS.flatMap((a, x) => OT_KEYS.slice(x + 1).flatMap((b, y) => 
 const OT_LV = 180, OT_SEC = 600, OT_X = 10, OT_REP = 1, OT_F = 'library';
 const otLine = k => [k, optRange(k, 9, 'myth')[1]];
 function otApply(job, wo) {   // iframe 안: 시험 조건으로 캐릭터를 바꿈 (서버에는 안 보냄). wo = 무기 옵션 목록 (없으면 주소의 wo · ot)
-  const I = CI(job), cls = I.cls, mk = { sword: 0, bow: 1, staff: 2 }[cls], s = [5, 5, 5, 5]; s[mk] += totalPoints(OT_LV);
-  me.lv = OT_LV; [me.str, me.dex, me.int, me.luk] = s;
+  const LV = CLONE?.lv || OT_LV, I = CI(job), cls = I.cls, mk = { sword: 0, bow: 1, staff: 2 }[cls], s = [5, 5, 5, 5]; s[mk] += totalPoints(LV);
+  me.lv = LV; [me.str, me.dex, me.int, me.luk] = s;
   me.equip = Object.fromEntries([...WEAPON_SLOTS, ...ARMOR_SLOTS].map(k => [k, { id: 'ot-' + k, slot: k, st: 9, g: 'myth', o: k === cls ? (wo || (CLONE?.wo ? CLONE.wo.split(',').filter(o => OPTS[o]) : OT_SET[CLONE?.ot]?.o || [])).map(otLine) : [] }]));
   me.enh = Object.fromEntries([...WEAPON_SLOTS, ...ARMOR_SLOTS].map(k => [k, 20]));
   const raid = Object.values(RAID_BOSS).flatMap(b => raidSet(b.set)), need = 2 ** (RSK.max - 1);
   me.hats = [...new Set([...(me.hats || []), ...HATS.map(h => h.id), ...EYE_SKINS.filter(e => e.id !== 'dot').map(e => 'eye:' + e.id), ...SUITS.map(x => 'suit:' + x.id), ...WSKINS.map(wskKey), ...ACCS.map(a => 'acc:' + a.id), ...raid])];
-  me.life = { ...me.life, rsk: Object.fromEntries(raid.map(k => [k, need])) }; DV++;
+  me.life = { ...me.life, rsk: Object.fromEntries(raid.map(k => [k, need])) };
+  if (CLONE?.lt) { me.life = { ...me.life, buff: null, cpn: {}, wbl: 0 }; me.gfx = {}; }   // 2026-11-29 생활 수입 시험: 기간제 버프 · 마을 효과 없이 (낚시 · 농사와 같은 조건)
+  DV++;
 }
 function optTest(job) {
   document.getElementById('cloneRun')?.remove(); closeModal();
@@ -11374,6 +11387,7 @@ function otShow() {
 }
 function otFinal(part) {   // 조합마다 끝난 것만 평균 → 가장 많이 잡은 조합 = 100%   (part: 덜 끝났어도 지금까지 결과)
   if (CLN.ot?.rt) return rtFinal(part);   // 2026-11-29 레이드 딜량 시험
+  if (CLN.ot?.lt) return ltFinal(part);   // 2026-11-29 생활 수입 시험
   const run = document.getElementById('cloneRun'); if (!run) return; run.querySelector('.cr-final')?.remove();
   const got = (i, k) => Array.from({ length: OT_REP }, (_, r) => CLN.res[i + '_' + r]).filter(Boolean).map(x => x[k] || 0), av = (i, k) => { const a = got(i, k); return a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0; };
   const rows = OT_SET.map((v, i) => ({ v, n: got(i, 'kills').length, boss: av(i, 'boss'), kills: av(i, 'kills'), dps: av(i, 'dps'), deaths: av(i, 'deaths'), spread: got(i, 'kills').length ? Math.max(...got(i, 'kills')) - Math.min(...got(i, 'kills')) : 0 })).sort((a, b) => b.kills - a.kills);
@@ -11386,6 +11400,90 @@ function otFinal(part) {   // 조합마다 끝난 것만 평균 → 가장 많�
     <p class="otr-note">💡 ${OT_REP > 1 ? `같은 조합도 돌릴 때마다 최대 ${good}마리쯤 흔들려요.` : '같은 조합도 돌릴 때마다 ±5%쯤 흔들려요 (앞의 3번씩 시험 기준).'} 그보다 작은 차이는 거의 같은 세기예요. 5분마다 보스가 나와요 (보스를 빨리 잡을수록 일반 몬스터를 더 잡음).<br>조건: 방어구 옵션 없음 · 모든 스킨(레이드 스킨 최고) · 6칸 9단계 신화 +20 · 스킬 모두 Lv.10 · 전직 스킬 모두</p><div class="actions"><button type="button" class="btn" data-crf="close">결과 닫기</button><button type="button" class="btn main" data-crf="end">✕ 시험 끝내기</button></div></div>`;
   run.appendChild(el); iconize(el);
   el.addEventListener('click', e => { const a = e.target.closest('[data-crf]')?.dataset.crf; if (a === 'close') el.remove(); if (a === 'end') { run.remove(); CLN.ot = null; CLN.run = false; } });
+}
+// 2026-11-29 사용자: 생활 수입 시험 — ① 작물만 ② 낚시만 ③ 작물 + 낚시 ④ 사냥(팔라딘 · 와일드헌터 · 워록)을 동시에 10배속 · 게임 10분 → 골드 비교
+//   모든 조건 최고치: Lv.200 · 모든 스킨(레이드 스킨 최고) · 기간제 버프 · 마을 효과 없음
+//   사냥 = 화면 3개 (무기 옵션 시험과 같은 분신, 6칸 9단계 신화 +20 · 무기 옵션은 직업별 1위 조합 · 봉인된 마도서관 · 보스 5분마다, 보스 골드 포함)
+//   낚시 · 농사 = 바깥 화면이 진짜 규칙(rollFish · rollCrop · 입질 시간 · 쿨타임 · 대박)으로 시간을 흘려 계산. 낚싯대 · 미끼 · 호미 · 비료 최고, 운은 남는 포인트 모두 (물고기 · 작물 값 +30% · 대박 최대)
+//   낚시는 던지기 0.5초 + 입질 4~9초 + 쉬는 3초 · 농사는 칸마다 누르기 0.4초(수확 + 심기) · 같이 하면 밭이 다 자랄 때마다 오가는 데 12초 (그동안 낚시 못 함). 전설 운이 커서 낚시 · 농사는 LT.rep번씩 돌려 평균
+const LT = { sec: 1800, hrep: 1, x: 10, rep: 300,   /* 2026-11-29 사용자: 30분 · 사냥은 직업마다 1번. 생활(낚시 · 농사)은 전설 운에 크게 흔들려서 300번 평균 (9번이면 ±50%) */ cast: .5, click: .4, trip: 12, f: 'library' };
+const LT_MODE = [['farm', '🌾 작물만'], ['fish', '🎣 낚시만'], ['both', '🌾🎣 작물 + 낚시']];
+function ltChar() {   // 생활 시험용 캐릭터 (바깥 화면, me는 안 바꿈)
+  const raid = Object.values(RAID_BOSS).flatMap(b => raidSet(b.set)), need = 2 ** (RSK.max - 1), s = [5, 5, 5, 5 + totalPoints(LV_CAP)];
+  const c = { ...me, lv: LV_CAP, str: s[0], dex: s[1], int: s[2], luk: s[3], gfx: {},
+    hats: [...new Set([...(me.hats || []), ...HATS.map(h => h.id), ...EYE_SKINS.filter(e => e.id !== 'dot').map(e => 'eye:' + e.id), ...SUITS.map(x => 'suit:' + x.id), ...WSKINS.map(wskKey), ...ACCS.map(a => 'acc:' + a.id), ...raid])],
+    life: { ...me.life, rsk: Object.fromEntries(raid.map(k => [k, need])), buff: null, cpn: {}, wbl: 0, fish: { ...(me.life?.fish || {}), rod: 9, bait: 9 }, farm: { ...(me.life?.farm || {}), hoe: 9, fert: 9 } } };
+  return { c, D: derive(c) };
+}
+function ltRun(mode, D) {   // 한 판: 시간을 흘리며 낚시 · 농사 (게임 초)
+  const fm = 1 + ((D.fx.fishP || 0) + (D.fx.fishC || 0) + D.lukV) / 100, cm = 1 + ((D.fx.farmP || 0) + D.lukV) / 100, hit = fishHit(9, D.fx), plots = farmPlots(9);
+  const F = mode !== 'farm', C = mode !== 'fish';
+  const R = { mode, t: 0, gold: 0, fish: 0, crop: 0, leg: 0, legG: 0, sea: false, busy: 0, castEnd: -1, ready: 1e9, nextCast: 1e9 };
+  if (C) { R.busy = plots * LT.click; R.ready = R.busy + rollCrop(9, 9).sec; }
+  if (F) R.nextCast = R.busy;
+  const harvest = () => {   // 밭: 다 자라면 모두 수확 + 다시 심기
+    for (let i = 0; i < plots; i++) { const r = rollCrop(9, 9), x = CROP_BY[r.id], p = Math.min(FARM.priceMax, Math.round(r.p * cm)), n = 1 + (Math.random() * 100 < D.lucky ? 1 : 0);
+      R.gold += p * n; R.crop += n; if (x.grade === 'legend') { R.leg += n; R.legG += p * n; } }
+    R.busy = R.t + (F ? LT.trip : 0) + plots * LT.click * 2; R.ready = R.busy + rollCrop(9, 9).sec; if (F) R.nextCast = Math.max(R.nextCast, R.busy);
+  };
+  const reel = () => {   // 찌를 당김
+    R.castEnd = -1;
+    if (Math.random() < hit) { const f = rollFish(9, 9, R.sea = !R.sea), p = Math.min(FISH_PRICE_MAX, Math.round(f.price * fm)), n = 1 + (Math.random() * 100 < D.lucky ? 1 : 0);
+      R.gold += p * n; R.fish += n; if (f.grade === 'legend') { R.leg += n; R.legG += p * n; } }
+    R.nextCast = R.t + FISHING.cooldown / 1000;
+  };
+  R.step = dt => { const t1 = Math.min(LT.sec, R.t + dt);
+    for (let guard = 0; guard < 10000; guard++) {
+      const tc = R.castEnd >= 0 ? R.castEnd : 1e9, th = C ? Math.max(R.ready, R.busy) : 1e9, tn = F && R.castEnd < 0 ? Math.max(R.nextCast, R.busy) : 1e9, ev = Math.min(tc, th, tn);
+      if (ev > t1) break; R.t = ev;
+      if (ev === tc) reel();
+      else if (ev === th && R.castEnd < 0) harvest();
+      else if (ev === th) R.ready = R.castEnd;   // 찌를 다 당긴 뒤 밭으로
+      else { if (C && R.t >= R.ready) harvest(); else R.castEnd = R.t + LT.cast + fishWait() / 1000; }
+    }
+    R.t = t1; return R.t >= LT.sec; };
+  return R;
+}
+function lifeTest() {
+  document.getElementById('cloneRun')?.remove(); closeModal();
+  const fi = FIELDS.findIndex(x => x.id === LT.f), { D } = ltChar();
+  CLN.mode = 'job'; CLN.res = {}; CLN.grid = CLN.sweep = null; CLN.ot = { lt: 1, fi, job: CLONE_JOBS[0] }; CLN.run = true;
+  CLN.lt = LT_MODE.map(([m]) => Array.from({ length: LT.rep }, () => ltRun(m, D)));
+  const el = document.createElement('div'); el.id = 'cloneRun';
+  const frames = CLONE_JOBS.flatMap(j => Array.from({ length: LT.hrep }, (_, r) => r)).map((r, i) => { const j = CLONE_JOBS[Math.floor(i / LT.hrep)], vk = j + '_' + r, q = new URLSearchParams(location.search); q.set('clone', j); q.set('cf', fi); q.set('x', LT.x); q.set('vk', vk); q.set('sec', LT.sec); q.set('ot', 0); q.set('wo', RT_WO[j].join(',')); q.set('lv', LV_CAP); q.set('lt', '1');
+    return `<div class="ot-slot" data-vk="${vk}"><iframe data-src="game.html?${q}" title="${CI(j).n}"></iframe><span>${CI(j).i} ${CI(j).n} ${r + 1}번 · 기다리는 중</span></div>`; }).join('');
+  el.innerHTML = `<div class="cr-top"><b>💰 생활 수입 시험 · Lv.${LV_CAP} · 최고 조건 · ⏩ ${LT.x}배속 · 게임 ${LT.sec / 60}분</b><span id="crRes"></span><button type="button" class="cr-x" data-otnow="1">지금까지 결과</button><button type="button" class="cr-x">✕ 끝내기</button></div><div class="lt-life" id="ltLife"></div><div class="cr-grid ot">${frames}</div>`;
+  document.body.appendChild(el); iconize(el);
+  el.querySelector('.cr-x:not([data-otnow])').onclick = () => { el.remove(); CLN.ot = null; CLN.run = false; clearInterval(CLN.ltT); };
+  el.querySelector('[data-otnow]').onclick = () => ltFinal(true);
+  otPump(); clearInterval(CLN.otT); CLN.otT = setInterval(() => { if (!document.body.contains(el)) return clearInterval(CLN.otT); otPump(); ltShow(); }, 2000);
+  clearInterval(CLN.ltT); CLN.ltT = setInterval(() => { if (!document.body.contains(el)) return clearInterval(CLN.ltT); let all = true; for (const g of CLN.lt) for (const R of g) if (!R.step(LT.x * .1)) all = false; ltShow(); if (all) clearInterval(CLN.ltT); }, 100);   // 0.1초마다 게임 1초 (10배속)
+}
+const ltAvg = (g, k) => g.reduce((a, R) => a + R[k], 0) / g.length;
+function ltShow() {
+  const box = document.getElementById('ltLife'); if (!box || !CLN.lt) return;
+  box.innerHTML = LT_MODE.map(([m, n], i) => { const g = CLN.lt[i], t = Math.min(...g.map(R => R.t)); return `<div class="lt-card"><b>${n}</b><span>${fmtSec(Math.round(t))} / ${LT.sec / 60}분</span><em>평균 🪙 ${fmtTile(Math.round(ltAvg(g, 'gold')))}</em><small>${LT.rep}번 평균 · 전설 ${ltAvg(g, 'leg').toFixed(2)}개</small></div>`; }).join('');
+  const el = document.getElementById('crRes'); if (!el) return;
+  const all = CLONE_JOBS.length * LT.hrep, n = Object.keys(CLN.res).length, life = CLN.lt.every(g => g.every(R => R.t >= LT.sec));
+  el.textContent = n < all || !life ? `사냥 ${n} / ${all} 끝 · 낚시 · 농사 ${life ? '끝' : '계산 중'}` : '다 끝났어요!';
+  if (n >= all && life && !document.querySelector('#cloneRun .cr-final')) ltFinal();
+}
+function ltFinal(part) {
+  const run = document.getElementById('cloneRun'); if (!run || !CLN.lt) return; run.querySelector('.cr-final')?.remove();
+  const H = LT.sec / 3600, M = LT.sec / 60, hr = j => Array.from({ length: LT.hrep }, (_, r) => CLN.res[j + '_' + r]).filter(Boolean);
+  const hunt = CLONE_JOBS.map(j => { const L = hr(j); return L.length ? { j, n: L.length, gold: L.reduce((a, x) => a + (x.gold || 0), 0) / L.length, kills: L.reduce((a, x) => a + x.kills, 0) / L.length, boss: L.reduce((a, x) => a + (x.boss || 0), 0) / L.length, deaths: L.reduce((a, x) => a + (x.deaths || 0), 0) / L.length, lo: Math.min(...L.map(x => x.gold || 0)), hi: Math.max(...L.map(x => x.gold || 0)) } : null; }).filter(Boolean);
+  const hAvg = hunt.length ? hunt.reduce((a, x) => a + x.gold, 0) / hunt.length : 0;
+  const rows = [...LT_MODE.map(([m, n], i) => { const g = CLN.lt[i]; return { ic: n.split(' ')[0], n: n.slice(n.indexOf(' ') + 1), c: '#3a9d5d', gold: ltAvg(g, 'gold'), sub: `물고기 ${fmtN(Math.round(ltAvg(g, 'fish')))} · 작물 ${fmtN(Math.round(ltAvg(g, 'crop')))} · 전설 ${ltAvg(g, 'leg').toFixed(1)}개 · ${LT.rep}번 평균 (${fmtTile(Math.min(...g.map(R => R.gold)))} ~ ${fmtTile(Math.max(...g.map(R => R.gold)))})` }; }),
+    ...hunt.map(x => ({ ic: CI(x.j).i, n: `사냥 · ${CI(x.j).n}`, c: CI(x.j).c, gold: x.gold, sub: `처치 ${fmtN(Math.round(x.kills))} · 보스 ${x.boss.toFixed(1)}번 · ${x.n}번 평균${x.n > 1 ? ` (${fmtTile(x.lo)} ~ ${fmtTile(x.hi)})` : ''}` }))];
+  if (hunt.length) rows.push({ ic: '⚔️', n: '사냥 세 직업 평균', c: '#c0392b', gold: hAvg, sub: '오른쪽 % 의 기준 (100%)', base: 1 });
+  const best = Math.max(1, ...rows.map(x => x.gold));
+  const el = document.createElement('div'); el.className = 'cr-final';
+  el.innerHTML = `<div class="cr-card otr" style="--jc:#d9a400"><div class="otr-head"><span class="otr-ico">💰</span><div><small>생활 수입 시험 결과${part ? ' · 지금까지' : ''}</small><b>${M}분 동안 얼마나 벌까?</b><em>Lv.${LV_CAP} · 최고 조건 · 기간제 버프 없음 · 게임 ${M}분 · ${LT.x}배속</em></div></div>
+    <ol class="otr-list">${rows.map(x => { const p = hAvg ? x.gold / hAvg * 100 : x.gold / best * 100; return `<li${x.base ? ' class="top"' : ''} style="--jc:${x.c}"><span class="otr-rk">${x.ic}</span><div class="otr-nm"><b>${x.n}</b><small>${x.sub}</small></div><div class="otr-bar"><i style="width:${Math.max(2, x.gold / best * 100).toFixed(1)}%"></i><span>🪙 ${fmtTile(Math.round(x.gold))}</span></div><div class="otr-pc"><b>${hAvg ? Math.round(p) + '%' : '-'}</b><small>1시간 ${fmtTile(Math.round(x.gold / H))}</small></div></li>`; }).join('')}</ol>
+    <p class="otr-note">💡 % = 사냥 세 직업 평균 대비. 낚시 · 농사는 전설 운에 따라 크게 흔들려서 ${LT.rep}번 평균, 사냥은 직업마다 ${LT.hrep}번 평균이에요. 낚시는 쉬지 않고 던질 때, 같이 하면 밭이 다 자랄 때마다 오가는 ${LT.trip}초 동안 낚시를 못 해요. 사냥 골드는 화면에서 쓰러뜨린 몬스터 + 보스.</p>
+    <div class="actions"><button type="button" class="btn" data-crf="close">결과 닫기</button><button type="button" class="btn main" data-crf="end">✕ 시험 끝내기</button></div></div>`;
+  run.appendChild(el); iconize(el);
+  el.addEventListener('click', e => { const a = e.target.closest('[data-crf]')?.dataset.crf; if (a === 'close') el.remove(); if (a === 'end') { run.remove(); CLN.ot = null; CLN.run = false; clearInterval(CLN.ltT); } });
 }
 // 2026-11-29 사용자: 레이드 딜량 시험 — 세 직업 × 세 레이드 보스(드래곤 · 오우거 · 서리 해골 군주) = 화면 9개를 동시에 10배속
 //   조건은 무기 옵션 시험과 같음 (Lv.180 · 모든 스킨 · 6칸 9단계 신화 +20) + 무기 옵션은 직업마다 무기 옵션 시험 1위 조합 (RT_WO)
@@ -11541,7 +11639,7 @@ function cloneEnter() {   // iframe 안: 마을 없이 바로 그 사냥터
 }
 function cloneDone() {
   if (CLONE.done) return; CLONE.done = 1;
-  const r = { clone: CLONE.job, f: CLONE.f, vk: CLONE.vk, kills: HT.loc.kills, boss: CLONE.boss || 0, exp: Math.round(HT.loc.exp || 0), deaths: CLONE.deaths, sec: Math.round(CLONE.gt || 0), dps: Math.round(raidDps(derive())) };
+  const r = { clone: CLONE.job, f: CLONE.f, vk: CLONE.vk, kills: HT.loc.kills, boss: CLONE.boss || 0, exp: Math.round(HT.loc.exp || 0), gold: Math.round((HT.loc.gold || 0) + (CLONE.bossG || 0)), deaths: CLONE.deaths, sec: Math.round(CLONE.gt || 0), dps: Math.round(raidDps(derive())) };
   try { parent.postMessage(r, location.origin); } catch {}
   const el = document.createElement('div'); el.id = 'cloneEnd'; el.innerHTML = `<b>⏱ ${CLONE.sec / 60}분 끝!</b><span>${CI(CLONE.job).n} · 게임 시간 ${fmtSec(r.sec)}</span><span>처치 ${r.kills}마리 · 쓰러짐 ${r.deaths}번</span>`; document.body.appendChild(el);
 }
@@ -11898,7 +11996,7 @@ function questDo(t) {
   if (t.k === 'fish') { const w = nearW(); if (!w) return false; toast('🎣 가장 가까운 물가로 낚시하러 가요'); fishAtWater(w[0], w[1]); return true; }
   if (t.k === 'crops' || t.k === 'plant') {
     const f = LIFE()?.farm; if (!f) return false;
-    const n = farmPlots(f.hoe), now = Date.now(), want = t.k === 'crops' ? 'ready' : 'empty', i = f.plots.findIndex((p, k) => k < n && plotStage(p, now) === want);
+    const n = farmPlots(farmGear(me).hoe), now = Date.now(), want = t.k === 'crops' ? 'ready' : 'empty', i = f.plots.findIndex((p, k) => k < n && plotStage(p, now) === want);
     if (i >= 0) { toast(t.k === 'crops' ? '🌾 다 자란 작물을 거두러 가요' : '🌱 빈 밭에 씨앗을 심으러 가요'); farmTap(i); return true; }
     toast(t.k === 'crops' ? '🌱 아직 다 자란 작물이 없어요. 텃밭으로 가요' : '🌾 빈 밭이 없어요. 텃밭으로 가요'); goB('farmshed'); return true;
   }
@@ -11951,7 +12049,7 @@ function questTick(dt) {   // true면 이번 장면은 임무가 맡음
   }
   if (t.k === 'crops' || t.k === 'plant') {
     const f = LIFE()?.farm; if (!f) { QL = null; return false; }
-    const n = farmPlots(f.hoe), want = t.k === 'crops' ? 'ready' : 'empty', i = f.plots.findIndex((pl, k) => k < n && plotStage(pl, now) === want);
+    const n = farmPlots(farmGear(me).hoe), want = t.k === 'crops' ? 'ready' : 'empty', i = f.plots.findIndex((pl, k) => k < n && plotStage(pl, now) === want);
     if (i >= 0) { if (t.k === 'crops' && cropFull() && !FG_KEYS.some(g => f.sell?.[g])) { questStop(`🎒 작물 가방이 꽉 찼어요 (${FARM.bag}개). 텃밭 창고에서 판 뒤 임무를 다시 눌러 주세요`); return false; } farmTap(i); QL.wait = 1; return true; }
     note(t.k === 'crops' ? '🌱 작물이 다 자랄 때까지 텃밭 옆에서 기다려요' : '🌾 빈 밭이 생길 때까지 텃밭 옆에서 기다려요');
     const P = PLOTS[0]; if (P && Math.hypot(me.x - P.x, me.y - (P.y + BED_H / 2 + 8)) > 4 * T) walkNear(me, P.x, P.y + BED_H / 2 + 10);
@@ -12392,7 +12490,7 @@ function cafeSheet(b, keep) {
   if (ctab === 'king') { const cn = LIFE()?.cnt; if (cn) cn.cafeLv = Math.max(cn.cafeLv || 0, cafeLv(me)); return kingSheet(b, keep, KINGS.cafe, CF_TABS, () => cafeSheet(b, true), '/api/cafe/king'); }
   reopen = () => cafeSheet(b, true);
   const cl = cafeLv(me), C = me.life?.cafe || { xp: 0 }, cm = cafeMul(derive().fx), pay = Math.round(JOB.pay(cl) * cm), left = me.job ? jobLeft() : 0;
-  const lvCard = `<div class="bs-card"><h4>☕ 알바 레벨 ${cl}${cl < CAFE.max ? `<small>다음 레벨 알바비 🪙 ${fmtN(Math.round(JOB.pay(cl + 1) * cm))}</small>` : '<small>최고 레벨!</small>'}</h4>${cl < CAFE.max ? pbar(C.xp / CAFE.need(cl), `알바 경험치 ${fmtN(C.xp)} / ${fmtN(CAFE.need(cl))}`) : ''}</div>`;
+  const lvCard = `<div class="bs-card"><h4>☕ 알바 레벨 ${cl}${cafeLvRaw(me) > cl ? ` <small style="color:#c0392b">(캐릭터 Lv.${GEAR_LV[Math.min(9, cl / 3)]}부터 Lv${Math.min(CAFE.max, cl + 3)})</small>` : ''}${cl < CAFE.max ? `<small>다음 레벨 알바비 🪙 ${fmtN(Math.round(JOB.pay(cl + 1) * cm))}</small>` : '<small>최고 레벨!</small>'}</h4>${cl < CAFE.max ? pbar(C.xp / CAFE.need(cl), `알바 경험치 ${fmtN(C.xp)} / ${fmtN(CAFE.need(cl))}`) : ''}</div>`;
   const pots = Object.entries(POTS).map(([k, p]) => `<li class="bs-row stack"><span class="bs-ri">${p.i}</span><div><b class="t">${p.n}</b><div class="cs">${chip(p.d, 'up')}${chip(`가진 것 ${me.pots[k]}개`)}</div></div><span></span>
     <div class="bs-qty">${[1, 10, 100].map(n => { const m = Math.max(0, Math.min(n, 999 - (me.pots[k] || 0))); return bbtn(`${k}:${n}`, m < n && m > 0 ? `${m}개` : `${n}개`, m ? `🪙 ${fmtN(p.price * m)}` : '가득 (999)', { main: n === 10, dis: !m || me.gold < p.price * m }); }).join('')}</div></li>`).join('');
   const job = me.job
@@ -12893,11 +12991,11 @@ const SIGN_INFO = {
     ['🎣', '낚시', '물가를 누르면 걸어가서 던져요. 강과 바다의 물고기가 달라요'],
     ['🐟', '물고기 그림자', '물 위 그림자 근처에 던지면 더 좋은 물고기가 잘 낚여요'],
     ['🎒', '가방 · 팔기', `낚은 물고기는 가방(최대 ${FISH_BAG}마리)에 들어가요. 여기서 팔아야 골드가 돼요. 등급마다 자동 판매도 돼요`],
-    ['💰', '값', '기본 값 × 0.5~1.5배 (클수록 비싸요). 전설은 최소 1만 골드'],
-    ['🛒', '낚싯대 · 미끼', '낚싯대는 낚을 확률·크기, 미끼는 희귀·전설 확률을 올려요. 한 번 사면 영원히, 낚시 횟수가 필요해요'],
+    ['💰', '값', '기본 값 × 0.5~1.5배 (클수록 비싸요) × 장비 단계 배율 (일반 · 희귀만, 낚싯대 · 미끼 단계 평균). 전설은 최소 5만, 가장 비싼 것 5천만 골드'],
+    ['🛒', '낚싯대 · 미끼', '낚싯대는 낚을 확률·크기, 미끼는 희귀·전설 확률을 올려요. 한 번 사면 영원히, 낚시 횟수와 캐릭터 레벨이 필요해요 (레벨보다 높은 단계는 그 레벨이 쓸 수 있는 단계까지만 효과)'],
     ['👑', '도감 · 낚시왕', '낚은 물고기는 도감에 남고, 목표를 이루면 낚시왕 스킨을 받아요'] ],
     odds: () => { const L = LIFE()?.fish || {};
-      return sgSec('🎣 낚싯대 · 낚을 확률', sgTable(['Lv', '낚싯대', '낚을 확률', '최대 크기'], RODS.map((r, i) => [i + 1, r[0], sgPc(r[2] * 100), `${fmtN(r[1])}cm`]), L.rod ?? 0), '물고기 그림자 근처: 낚을 확률 +12%p · 미끼 3단계 더 좋게')
+      return sgSec('🎣 낚싯대 · 낚을 확률', sgTable(['Lv', '낚싯대', '낚을 확률', '최대 크기', '레벨', '값 배율'], RODS.map((r, i) => [i + 1, r[0], sgPc(r[2] * 100), `${fmtN(r[1])}cm`, `Lv.${GEAR_LV[i]}`, `×${FISH_TV[i]}`]), L.rod ?? 0), '물고기 그림자 근처: 낚을 확률 +12%p · 미끼 3단계 더 좋게')
         + sgSec('🪱 미끼 · 등급 확률', sgTable(['Lv', '미끼', '일반', '희귀', '전설'], BAITS.map((r, i) => [i + 1, r[0], sgPc(r[1] * 100), sgPc(r[2] * 100), sgPc(r[3] * 100)]), L.bait ?? 0), '그 등급에 지금 낚싯대로 낚을 물고기가 없으면, 있는 등급끼리 나눠요'); } }),
   cafe: () => ({ intro: '체력 음료를 사고 알바하는 곳', list: [
     ['🥤', '음료', `${Object.values(POTS).map(p => `${p.n} ${p.d.replace('최대 체력의 ', '')}`).join(' · ')} 회복. 사냥 중 체력이 정한 % 아래면 자동으로 마셔요`],
@@ -12907,7 +13005,7 @@ const SIGN_INFO = {
     odds: () => sgSec('🙋 손님', sgList([
       ['⏱️', `1분에 ${JOB_GUEST.slots.length}번 기회`, `기회마다 ${Math.round(JOB_GUEST.chance * 100)}% 확률로 손님이 와요 (평균 약 ${(JOB_GUEST.slots.length * JOB_GUEST.chance).toFixed(1)}명)`],
       ['⭐', `VIP 손님 ${Math.round(JOB_GUEST.vip * 100)}%`, `팁을 ${JOB_GUEST.vipMul}배로 줘요`],
-      ['💵', '팁', `(10 + 알바 레벨 × 2.6) × 0.8~1.4배 · 지금 약 ${fmtN(Math.round(JOB_GUEST.tip(cafeLv(me))))}골드`] ])) }),
+      ['💵', '팁', `알바 레벨이 높을수록 크게 오름 × 0.8~1.4배 · 지금 약 ${fmtN(Math.round(JOB_GUEST.tip(cafeLv(me))))}골드`], ['🔒', '레벨 제한', `쓸 수 있는 알바 레벨 = 캐릭터 레벨에 따라 (Lv.165부터 30). 지금 최대 ${cafeCap(me.lv)}`] ])) }),
   dex: () => ({ intro: '칭호 · 뱃지 · 물고기 · 작물 · 스킨을 모아 보는 곳', list: [
     ['🏷️', '칭호', '조건을 이루면 얻어요. 가진 칭호의 효과는 모두 붙고, 하나를 골라 이름 위에 달아요'],
     ['🍀', '뱃지', '이름표 왼쪽에 달아요. 효과는 없고 자랑용이에요'],
@@ -12960,11 +13058,11 @@ const SIGN_INFO = {
     ['🤫', '비밀', '무엇이 자랄지는 수확할 때까지 비밀이에요'],
     ['👆', '심기 · 수확', '밭의 두둑을 누르면 하나씩 심고 거둬요'],
     ['🎒', '가방 · 팔기', `작물 가방은 최대 ${FARM.bag}개. 여기서 팔아야 골드가 돼요. 무거울수록 비싸요 (0.5~1.5배)`],
-    ['🛒', '호미 · 비료', '호미는 밭 칸·무게·속도, 비료는 희귀·전설 확률을 올려요. 한 번 사면 영원히, 누적 수확이 필요해요'],
+    ['🛒', '호미 · 비료', '호미는 밭 칸·무게·속도, 비료는 희귀·전설 확률을 올려요. 한 번 사면 영원히, 누적 수확과 캐릭터 레벨이 필요해요 (레벨보다 높은 단계는 그 레벨이 쓸 수 있는 단계까지만 효과)'],
     ['👑', '농사왕', '목표를 이루면 농사왕 스킨을 한 부위씩 받아요'] ],
     odds: () => { const F = LIFE()?.farm || {};
       return sgSec('🧪 비료 · 등급 확률', sgTable(['Lv', '비료', '일반', '희귀', '전설'], FERTS.map((r, i) => [i + 1, r[0], sgPc(r[1]), sgPc(r[2]), sgPc(r[3])]), F.fert ?? 0), '그 등급에 지금 호미로 키울 작물이 없으면, 있는 등급끼리 나눠요')
-        + sgSec('⛏️ 호미', sgTable(['Lv', '호미', '최대 무게', '밭', '시간'], HOES.map((r, i) => [i + 1, r[0], r[1] >= 1000 ? `${fmtN(r[1] / 1000)}kg` : `${r[1]}g`, `${r[2]}칸`, r[3] ? `-${Math.round(r[3] * 100)}%` : '-']), F.hoe ?? 0)); } }),
+        + sgSec('⛏️ 호미', sgTable(['Lv', '호미', '최대 무게', '밭', '시간', '레벨', '값 배율'], HOES.map((r, i) => [i + 1, r[0], r[1] >= 1000 ? `${fmtN(r[1] / 1000)}kg` : `${r[1]}g`, `${r[2]}칸`, r[3] ? `-${Math.round(r[3] * 100)}%` : '-', `Lv.${GEAR_LV[i]}`, `×${CROP_TV[i]}`]), F.hoe ?? 0)); } }),
 };
 function openSign(id, keep) {
   const I = SIGN_INFO[id]?.(); if (!I) return;
@@ -13137,10 +13235,25 @@ function addChat(m) {
   else { if (m.mine) li.classList.add('mine'); if (m.adm) li.classList.add('adm'); if (m.chz) li.classList.add('chz'); /* 2026-11-23 1위·왕 딱지가 있으면 치지직 꼬리표는 안 보임 */ const t1 = topTagOf(m.uid), tg = t1 ? [t1] : []; li.innerHTML = `${tg.map(([, t, col]) => `<span class="toptag" style="background:${col}" title="랭킹 1위">${t}</span>`).join('')}${m.chz && !tg.length ? '<span class="chztag" title="치지직 채팅에서 온 말">치지직</span>' : ''}${m.adm ? '<span class="admtag">시장</span>' : ''}${m.lv ? `<span class="chlv">[Lv.${m.lv}]</span> ` : ''}<b>${esc(m.who)}</b> ${m.bg ? (() => { const id = ++bgN; BGM.set(id, { bg: m.bg, who: m.who }); if (BGM.size > 200) BGM.delete(BGM.keys().next().value); return esc(m.text).replace(/^\[([^\]]*)\]/, `<a class="cbg" data-bgi="${id}">[$1]</a>`); })() : esc(m.text)}`; }   // 2026-11-22 이름 왼쪽에 [Lv.N]
   if (m.brag) li.classList.add('brag');
   if (m.ai && !m.sys) { li.classList.add('ai'); li.insertAdjacentHTML('afterbegin', '<span class="aitag">NPC</span>'); }   // 2026-11-25 클로드
-  const toLog = m.sys && !m.chat, log = $(toLog ? '#sysLog' : '#chatLog'); log.append(li); while (log.children.length > 80) log.firstChild.remove(); log.scrollTop = log.scrollHeight;
+  const toLog = m.sys && !m.chat, log = $(toLog ? '#sysLog' : '#chatLog'), end = log.hidden || chatAtEnd(log); log.append(li);
+  while (log.children.length > 80) { const h = log.firstChild.offsetHeight || 0; log.firstChild.remove(); if (!end) log.scrollTop -= h; }   // 위로 올려 보는 중이면 위 줄이 지워져도 보던 자리 그대로
+  if (end || m.mine) log.scrollTop = log.scrollHeight; else if (!toLog) { CNEW ||= { n: 0, last: '' }; CNEW.n++; CNEW.last = li.textContent.replace(/\s+/g, ' ').trim(); }   // 2026-11-29 사용자: 위로 올려 보는 중엔 새 채팅이 와도 안 내려감
+  chatNewSync();
   if (log.hidden) $(toLog ? '#logDot' : '#chatDot')?.removeAttribute('hidden');
   const f = $('#feed'); const fl = li.cloneNode(true); f.append(fl); while (f.children.length > 4) f.firstChild.remove(); setTimeout(() => fl.remove(), 6000);
 }
+// 2026-11-29 사용자: 채팅창을 위로 올려 보는 동안 새 채팅이 와도 안 내려감 → 아래에 최근 채팅 팝업(몇 개 · 가장 최근 한 줄) · 누르면 맨 아래로. 새 채팅이 없어도 올려 보는 중이면 '맨 아래로' 버튼
+var CNEW = { n: 0, last: '' };   // var · function: addChat가 먼저 불려도 괜찮게
+function chatAtEnd(el) { return el.scrollTop + el.clientHeight >= el.scrollHeight - 24; }
+function chatNewSync() {
+  const log = $('#chatLog'), b = $('#chatNew'); if (!log || !b || !CNEW) return;
+  const up = !log.hidden && log.scrollHeight > log.clientHeight + 4 && !chatAtEnd(log) && !$('#chat').classList.contains('mini'); if (!up) { CNEW.n = 0; CNEW.last = ''; }
+  b.hidden = !up; if (!up) return;
+  b.innerHTML = CNEW.n ? `<b>▼ 새 채팅 ${CNEW.n}</b><span>${esc(CNEW.last)}</span>` : '<b>▼ 맨 아래로</b>';
+  b.style.top = Math.max(log.offsetTop + 4, log.offsetTop + log.clientHeight - b.offsetHeight - 6) + 'px';
+}
+$('#chatLog').addEventListener('scroll', chatNewSync, { passive: true });
+$('#chatNew').addEventListener('click', e => { e.stopPropagation(); const l = $('#chatLog'); l.scrollTop = l.scrollHeight; CNEW.n = 0; chatNewSync(); });
 function sysMsg(t) { addChat({ sys: true, text: t }); return false; }
 // 2026-11-28 사용자: 💬 채팅 자랑 — 장비 · 가방 물건 · 물고기 · 작물을 '[이름] 보세요!'로 마을 채팅에 (채팅 규칙은 서버가 똑같이 검사)
 function chatBrag(label, bg) {
@@ -13173,7 +13286,7 @@ const eqLabel = (it, l) => `${it.st}단계 ${GRADES[it.g].n} ${itemName(it)}${l 
 const chatSys = t => { addChat({ sys: true, chat: true, text: t }); return false; };   // 채팅 탭에 보이는 안내 (경고·공지·환영)
 $('#chatTabs').addEventListener('click', e => { const b = e.target.closest('[data-ct]'); if (!b) return; const lg = b.dataset.ct === 'log';
   $('#chatTabs').querySelectorAll('[data-ct]').forEach(x => x.setAttribute('aria-selected', String(x === b))); $('#chatLog').hidden = lg; $('#sysLog').hidden = !lg;
-  $(lg ? '#logDot' : '#chatDot').hidden = true; const el = $(lg ? '#sysLog' : '#chatLog'); el.scrollTop = el.scrollHeight; });
+  $(lg ? '#logDot' : '#chatDot').hidden = true; const el = $(lg ? '#sysLog' : '#chatLog'); el.scrollTop = el.scrollHeight; chatNewSync(); });
 // ───────── 크기 설정: 화면(UI) · 글씨 · 채팅창 ─────────
 // PC 화면 크기: 예전 120%를 새 기본(100%)으로. 값은 실제 배율, 글자는 기본 대비
 const UI_STEPS = [[.96, '80%'], [1.08, '90%'], [1.2, '100%'], [1.32, '110%'], [1.44, '120%'], [1.56, '130%']];
@@ -14023,6 +14136,7 @@ function applyMe(m, keep) {
 function took(j) {
   if (j.adm) admBadge(j.adm);
   if (j.lucky) { const L = j.lucky, t = L.k === 'fish' ? '물고기 한 마리 더!' : L.k === 'crop' ? `작물 ${L.n}개 더!` : `${L.k === 'wood' ? '목재' : '석재'} 두 배! (+${L.n})`; if (!HT && !RD) townFloat(me.x, me.y - 80, '🍀 대박! ' + t, '#8ef08a'); toast('🍀 대박! ' + t); sfx('levelup'); }   // 2026-11-23 운: 가끔 두 배   // 관리자: 처리 안 한 신고 · 의심 계정 수
+  if (j.reprice) setTimeout(() => toast(`💰 가지고 있던 물고기 · 작물 ${fmtN(j.reprice.n)}개가 새 값으로 올랐어요 (+${fmtN(j.reprice.plus)}골드어치)`, 6000), 1500);   // 2026-11-29 생활 수입 개편
   if (j.shardBack || j.rsGift) ask([j.rsGift ? '업데이트 기념으로 허름한 · 평범한 · 화려한\n옵션 변경권을 1장씩 드렸어요!' : '', j.shardBack ? `지금까지 장비 뽑기를 한 만큼 계산해서\n그 일부를 💠 장비 파편 ${fmtN(j.shardBack)}개로 드렸어요!` : '', '대장간 → 옵션 변경 · 파편 탭에서 써 보세요.'].filter(Boolean).join('\n\n'), { title: '🎁 업데이트 선물', ok: '확인', no: '' });   // 2026-11-24 변경권 3종 1장씩 + 지난 뽑기 몫 파편   // 2026-11-24 지난 뽑기 몫 파편
   if (j.fishCoin) toast(`🐚 남은 낚시 코인을 골드로 바꿨어요 (+${j.fishCoin.toLocaleString()})`);   // 2026-11-20 낚시 코인 없앰
   if (j.farmCoin) toast(`🌱 남은 텃밭 코인을 골드로 바꿨어요 (+${j.farmCoin.toLocaleString()})`);   // 2026-11-20 텃밭 개편: 텃밭 코인 없앰
@@ -15133,7 +15247,7 @@ function auShadow(sea) {   // 같은 물(강/바다)에 보이는 아직 안 낚
 }
 function auFarm(now) {   // 텃밭 할 일이 있는 칸 번호 — 없으면 null (두둑을 누르면 모두 수확 / 모두 심기)
   const f = LIFE()?.farm; if (!f) return null;
-  const n = farmPlots(f.hoe), t = Date.now();
+  const n = farmPlots(farmGear(me).hoe), t = Date.now();
   // 2026-11-21 작물 가방이 꽉 차도 빈 칸 심기는 함 (수확만 쉼). 예전엔 텃밭 일을 통째로 건너뛰어 벌목·채광하러 가 버렸음
   const full = cropFull() && !FG_KEYS.some(g => f.sell?.[g]);
   const ripe = full ? -1 : f.plots.findIndex((p, i) => i < n && plotStage(p, t) === 'ready'); if (ripe >= 0) return ripe;
@@ -15172,7 +15286,7 @@ function autoPace(dt) {
     }
     if (i === null) AU.fk = '';
     if (i === null) {   // 곧 다 자라는 칸이 있으면 밭 옆에서 기다림 (농사 우선 25초, 다른 모드 12초)
-      const f2 = LIFE()?.farm, n2 = f2 ? farmPlots(f2.hoe) : 0, lim = auOnly('farm') ? 25e3 : 12e3, soon = cropFull() && !FG_KEYS.some(g => f2?.sell?.[g]) ? -1 : f2?.plots.findIndex((p, k) => k < n2 && p && p.r - now < lim);
+      const f2 = LIFE()?.farm, n2 = f2 ? farmPlots(farmGear(me).hoe) : 0, lim = auOnly('farm') ? 25e3 : 12e3, soon = cropFull() && !FG_KEYS.some(g => f2?.sell?.[g]) ? -1 : f2?.plots.findIndex((p, k) => k < n2 && p && p.r - now < lim);
       if (soon >= 0) { const P = PLOTS[soon]; if (Math.hypot(me.x - P.x, me.y - (P.y + BED_H / 2 + 8)) > 90) { AU.farmWalk = now; walkNear(me, P.x, P.y + BED_H / 2 + 10); } AU.wait = 1.5; return; } } }
   if (!AU.mode || AU.left <= 0) auNext();
   const m = AU.mode; if (!m) { AU.wait = 2; return; }   // 텃밭만 골랐는데 할 일이 없으면 기다림
@@ -15396,7 +15510,7 @@ const CIMG = {};
 const cropImgC = id => { if (!CROP_BY[id]?.img) return null; let im = CIMG[id]; if (!im) { im = CIMG[id] = new Image(); im.src = `assets/img/crop/${id}.webp?v=__BUILD__`; } return im.complete && im.naturalWidth ? im : null; };
 const cropPic = (x, cls = '') => (x?.img ? `<img class="fpic ${cls}" src="assets/img/crop/${x.id}.webp?v=__BUILD__" alt="">` : `<span class="fpic emo ${cls}">${x?.i || '🌱'}</span>`);
 const cropText = (x, g, big) => `${x.i} ${cropW(g)}짜리 ${x.n}${x.grade !== 'normal' ? `(${fgOf(x.grade).n})` : ''}${big ? ' 왕 큰 것!' : ''}`;
-const fmTabs = () => { const f = LIFE().farm, t = Date.now(), r = f.plots.filter((p, i) => i < farmPlots(f.hoe) && plotStage(p, t) === 'ready').length;
+const fmTabs = () => { const f = LIFE().farm, t = Date.now(), r = f.plots.filter((p, i) => i < farmPlots(farmGear(me).hoe) && plotStage(p, t) === 'ready').length;
   return [['field', '🌱 밭', r || ''], ['sell', '💰 팔기', cropBagL().length || ''], ['store', '📦 창고'], ['shop', '🛒 상점'], ['king', '👑 농사왕', kReady(KINGS.farm) ? '!' : '']]; };
 const goFarm = () => { closeModal(); teleport(...door('farmshed')); toast('🌱 텃밭 두둑을 누르면 심고 · 수확해요'); };
 function openFarm(keep) {
@@ -15408,7 +15522,7 @@ function openFarm(keep) {
   if (tab === 'king') return kingSheet(b, keep, KINGS.farm, fmTabs(), () => openFarm(true), '/api/farm/king', ['gofarm', '🌱 텃밭으로 가기']);
   if (tab === 'sell') return farmSell(b, keep);
   if (tab === 'shop') return farmShop(b, keep);
-  const L = LIFE(), f = L.farm, t = Date.now(), n = farmPlots(f.hoe), bag = cropBagL();
+  const L = LIFE(), f = L.farm, t = Date.now(), n = farmPlots(farmGear(me).hoe), bag = cropBagL();
   let ready = 0, empty = 0;
   const cells = PLOTS.map((_, i) => {
     if (i >= n) return `<button class="plot lock" data-x="lk:${i}"><span>🔒</span><small>호미 Lv${plotNeed(i)}</small></button>`;
@@ -15450,7 +15564,7 @@ async function farmPlant(i) {
 }
 async function farmPlant0(i) {
   const f = LIFE()?.farm; let undo = null;
-  if (i != null && f && !f.plots[i]) { const now = Date.now(), o = { at: now, r: now + Math.max(1, Math.ceil(FARM.growMin * (1 - (HOES[f.hoe || 0]?.[3] || 0)))) * 1000, opt: 1 }; f.plots[i] = o; FPEND[i] = { k: 'p', o, until: now + 10e3 }; undo = () => { const F = LIFE()?.farm; if (F?.plots[i]?.opt) F.plots[i] = null; }; sfx('plant'); emote(me, '🌱'); const P = PLOTS[i]; if (P) townFloat(P.x, P.y - 10, '🌱'); }
+  if (i != null && f && !f.plots[i]) { const now = Date.now(), o = { at: now, r: now + Math.max(1, Math.ceil(FARM.growMin * (1 - (HOES[farmGear(me).hoe]?.[3] || 0)))) * 1000, opt: 1 }; f.plots[i] = o; FPEND[i] = { k: 'p', o, until: now + 10e3 }; undo = () => { const F = LIFE()?.farm; if (F?.plots[i]?.opt) F.plots[i] = null; }; sfx('plant'); emote(me, '🌱'); const P = PLOTS[i]; if (P) townFloat(P.x, P.y - 10, '🌱'); }
   let j; try { j = await act('/api/farm/plant', i == null ? { all: 1 } : { i }); } finally { if (i != null) delete FPEND[i]; } if (!j) { undo?.(); return null; }
   if (!undo) emote(me, '🌱'); logAct(`🌱 수수께끼 씨앗 ${j.planted}칸 심음`); reopen?.(); return j;
 }
@@ -15550,13 +15664,14 @@ function farmShop(b, keep) {
   reopen = () => openFarm(true);
   const L = LIFE(), f = L.farm, have = L.cnt.crops || 0, pc = v => `${v < 1 && v > 0 ? +v.toFixed(3) : +v.toFixed(1)}%`;
   const desc = (k, l) => { const R = (k === 'hoe' ? HOES : FERTS)[l]; return k === 'hoe' ? `최대 ${cropW(R[1])} · 밭 ${R[2]}칸 · 자라는 시간 −${Math.round(R[3] * 100)}%` : `일반 ${pc(R[1])} · 희귀 ${pc(R[2])} · 전설 ${pc(R[3])}`; };
-  const item = (k, ic) => { const T0 = k === 'hoe' ? HOES : FERTS, l = f[k], max = l >= T0.length - 1, nx = max ? null : T0[l + 1], short = !max && have < nx[5];
-    return `<li class="bs-row"><span class="bs-ri">${ic}</span><div><b class="t">${T0[l][0]} <small>Lv${l + 1}</small>${max ? chip('최고', 'gold') : ''}</b><div class="cs">${chip(desc(k, l))}${max ? '' : chip(`다음 ${nx[0]}: ${desc(k, l + 1)}`, 'up')}${max ? '' : chip(`🌾 수확 ${fmtN(Math.min(have, nx[5]))} / ${fmtN(nx[5])}번`, short ? 'no' : 'up')}</div></div>
-      <div class="bs-act">${max ? '' : bbtn(k, short ? `수확 ${fmtN(nx[5] - have)}번 더` : '올리기', goldTxt(nx[4]), { main: !short, dis: short || me.gold < nx[4] })}</div></li>`; };
-  const odds = cropOdds(f.hoe, f.fert), P = cropPool(f.hoe, f.fert);
+  const G = farmGear(me), lvl = me.lv || 1;   // 2026-11-29 레벨 제한
+  const item = (k, ic) => { const T0 = k === 'hoe' ? HOES : FERTS, l = f[k], max = l >= T0.length - 1, nx = max ? null : T0[l + 1], lk = !max && lvl < GEAR_LV[l + 1], short = !max && (lk || have < nx[5]), capd = G[k] < l;
+    return `<li class="bs-row"><span class="bs-ri">${ic}</span><div><b class="t">${T0[l][0]} <small>Lv${l + 1}</small>${max ? chip('최고', 'gold') : ''}</b><div class="cs">${chip(desc(k, l))}${max ? '' : chip(`다음 ${nx[0]}: ${desc(k, l + 1)}`, 'up')}${max ? '' : chip(`🌾 수확 ${fmtN(Math.min(have, nx[5]))} / ${fmtN(nx[5])}번`, have < nx[5] ? 'no' : 'up')}${max ? '' : chip(`🔒 Lv.${GEAR_LV[l + 1]}부터`, lk ? 'no' : 'up')}${capd ? chip(`⚠️ 지금 레벨로는 Lv${G[k] + 1} 효과까지`, 'no') : ''}</div></div>
+      <div class="bs-act">${max ? '' : bbtn(k, lk ? `Lv.${GEAR_LV[l + 1]}부터` : short ? `수확 ${fmtN(nx[5] - have)}번 더` : '올리기', goldTxt(nx[4]), { main: !short, dis: short || me.gold < nx[4] })}</div></li>`; };
+  const odds = cropOdds(G.hoe, G.fert), P = cropPool(G.hoe, G.fert);
   bsOpen(b, { tag: '골드로 호미 · 비료 올리기 (한 번 사면 영원히)', wal: ['gold'], tabs: fmTabs(), tab: 'shop',
     body: `<div class="bs-sec">🛒 장비 올리기</div><ul class="bs-list fshop">${item('hoe', '⛏️')}${item('fert', '🧪')}</ul>
-      <div class="bs-card"><h4>📊 지금 장비로 나오는 작물</h4><table class="bs-table"><thead><tr><th>등급</th><th>확률</th><th>나올 수 있는 작물</th></tr></thead><tbody>
+      <div class="bs-card"><h4>📊 지금 장비로 나오는 작물 <small>일반 · 희귀 값 ×${CROP_TV[gTier(G.hoe, G.fert)]}</small></h4><table class="bs-table"><thead><tr><th>등급</th><th>확률</th><th>나올 수 있는 작물</th></tr></thead><tbody>
         ${FG_KEYS.map(g => `<tr><td style="color:${FG[g].c};font-weight:700">${FG[g].n}</td><td>${pc(odds[g])}</td><td>${(P.lists[g] || []).length}종</td></tr>`).join('')}</tbody></table>
         <p class="muted">호미가 감당 못 하는 무거운 작물과, 높은 호미가 필요한 작물은 안 나와요.</p></div>`,
     foot: `<div class="bs-two">${bbtn('rank', '🏆 농사 랭킹판')}${bbtn('gofarm', '🌱 텃밭으로 가기', '', { main: true })}</div>` },
@@ -15706,13 +15821,13 @@ function fishShop(b, keep) {
   reopen = () => fishShop(b, true);
   const L = LIFE(), F0 = L.fish, D = derive(), pc = v => `${v < 1 && v > 0 ? +v.toFixed(3) : +v.toFixed(1)}%`;
   const desc = (k, l) => { const R = k === 'rod' ? RODS[l] : BAITS[l]; return k === 'rod' ? `최대 ${fmtCm(R[1])} · 낚을 확률 ${Math.round(R[2] * 100)}%` : `일반 ${pc(R[1] * 100)} · 희귀 ${pc(R[2] * 100)} · 전설 ${pc(R[3] * 100)}`; };
-  const casts = fishCasts(L.cnt);   // 2026-11-20 낚시 횟수 조건
-  const item = k => { const S0 = FISH_SHOP[k], l = F0[k], max = l >= S0.cost.length, need = max ? 0 : S0.need[l], short = casts < need;
-    return `<li class="bs-row"><span class="bs-ri">${S0.i}</span><div><b class="t">${S0.names[l]} <small>Lv${l + 1}</small>${max ? chip('최고', 'gold') : ''}</b><div class="cs">${chip(desc(k, l))}${max ? '' : chip(`다음 ${S0.names[l + 1]}: ${desc(k, l + 1)}`, 'up')}${max ? '' : chip(`🎣 낚시 ${fmtN(Math.min(casts, need))} / ${fmtN(need)}번`, short ? 'no' : 'up')}</div></div>
-      <div class="bs-act">${max ? '' : bbtn(k, short ? `낚시 ${fmtN(need - casts)}번 더` : '올리기', goldTxt(S0.cost[l]), { main: !short, dis: short || me.gold < S0.cost[l] })}</div></li>`; };
-  const r = fishOdds(F0.rod, F0.bait, false), s = fishOdds(F0.rod, F0.bait, true);
+  const casts = fishCasts(L.cnt), G = fishGear(me), lvl = me.lv || 1;   // 2026-11-20 낚시 횟수 조건 · 2026-11-29 레벨 제한
+  const item = k => { const S0 = FISH_SHOP[k], l = F0[k], max = l >= S0.cost.length, need = max ? 0 : S0.need[l], lk = !max && lvl < GEAR_LV[l + 1], short = lk || casts < need, capd = G[k] < l;
+    return `<li class="bs-row"><span class="bs-ri">${S0.i}</span><div><b class="t">${S0.names[l]} <small>Lv${l + 1}</small>${max ? chip('최고', 'gold') : ''}</b><div class="cs">${chip(desc(k, l))}${max ? '' : chip(`다음 ${S0.names[l + 1]}: ${desc(k, l + 1)}`, 'up')}${max ? '' : chip(`🎣 낚시 ${fmtN(Math.min(casts, need))} / ${fmtN(need)}번`, casts < need ? 'no' : 'up')}${max ? '' : chip(`🔒 Lv.${GEAR_LV[l + 1]}부터`, lk ? 'no' : 'up')}${capd ? chip(`⚠️ 지금 레벨로는 Lv${G[k] + 1} 효과까지`, 'no') : ''}</div></div>
+      <div class="bs-act">${max ? '' : bbtn(k, lk ? `Lv.${GEAR_LV[l + 1]}부터` : short ? `낚시 ${fmtN(need - casts)}번 더` : '올리기', goldTxt(S0.cost[l]), { main: !short, dis: short || me.gold < S0.cost[l] })}</div></li>`; };
+  const r = fishOdds(G.rod, G.bait, false), s = fishOdds(G.rod, G.bait, true);
   bsOpen(b, { tag: '골드로 낚싯대 · 미끼 올리기 (한 번 사면 영원히)', wal: ['gold'], tabs: FS_TABS, tab,
-    body: `<div class="bs-card hero"><div class="cs">${chip(`🎯 낚을 확률 ${Math.round(fishHit(F0.rod, D.fx) * 100)}%`, 'up')}${chip(`📏 최대 ${fmtCm(RODS[F0.rod][1])}`)}${chip(`🎒 가방 ${fishBagL().length}/${FISH_BAG}`)}</div></div>
+    body: `<div class="bs-card hero"><div class="cs">${chip(`🎯 낚을 확률 ${Math.round(fishHit(G.rod, D.fx) * 100)}%`, 'up')}${chip(`📏 최대 ${fmtCm(RODS[G.rod][1])}`)}${chip(`💰 일반 · 희귀 값 ×${FISH_TV[gTier(G.rod, G.bait)]}`, 'up')}${chip(`🎒 가방 ${fishBagL().length}/${FISH_BAG}`)}</div></div>
       <div class="bs-sec">🛒 장비 올리기</div><ul class="bs-list fshop">${item('rod')}${item('bait')}</ul>
       <div class="bs-card"><h4>📊 지금 장비로 만나는 등급 ${fishLvTip(F0)}</h4><table class="bs-table"><thead><tr><th>등급</th><th>민물</th><th>바다</th></tr></thead><tbody>
         ${FG_KEYS.map(g => `<tr><td style="color:${FG[g].c};font-weight:700">${FG[g].n}</td><td>${pc(r[g])}</td><td>${pc(s[g])}</td></tr>`).join('')}</tbody></table>
@@ -15762,11 +15877,11 @@ function fishSell(b, keep) {
 // 📖 도감: 민물/바다 물고기 전부 (낚아 본 수, 지금 낚싯대로 못 낚는 것은 🔒)
 function fishDex(b, keep) {
   reopen = () => fishShop(b, true);
-  const L = LIFE(), cnt = L.cnt || {}, rod = L.fish.rod, sea = FSL.water === 'sea', P = sea ? FISH_SEA : FISH_RIVER;
+  const L = LIFE(), cnt = L.cnt || {}, rod = fishGear(me).rod, sea = FSL.water === 'sea', P = sea ? FISH_SEA : FISH_RIVER;
   const all = FISH_LIST.filter(f => f.sea === sea), got = all.filter(f => cnt['fc_' + f.id] || cnt['lf_' + f.id]).length;
   const needRod = f => Math.max(f.rod, RODS.findIndex(r => r[1] >= f.min) + 1);
   const row = f => { const c = cnt['fc_' + f.id] || cnt['lf_' + f.id] || 0, lock = f.min > RODS[rod][1] || rod + 1 < f.rod;
-    return `<div class="fdex${c ? ' got' : ''}${lock ? ' lock' : ''}" style="--gc:${FG[f.grade].c}">${fishPic(f)}<b>${esc(f.n)}</b><small>${fmtCm(f.min)} ~ ${fmtCm(f.max)}</small><small>🪙 ${fmtN(f.base)}</small>${lock ? `<em>🔒 낚싯대 Lv${needRod(f)}</em>` : c ? `<em>${fmtN(c)}마리</em>` : '<em>아직 못 낚음</em>'}</div>`; };
+    return `<div class="fdex${c ? ' got' : ''}${lock ? ' lock' : ''}" style="--gc:${FG[f.grade].c}">${fishPic(f)}<b>${esc(f.n)}</b><small>${fmtCm(f.min)} ~ ${fmtCm(f.max)}</small><small>🪙 ${fmtN(f.grade === 'legend' ? f.base : Math.round(f.base * FISH_TV[gTier(fishGear(me).rod, fishGear(me).bait)]))}</small>${lock ? `<em>🔒 낚싯대 Lv${needRod(f)}</em>` : c ? `<em>${fmtN(c)}마리</em>` : '<em>아직 못 낚음</em>'}</div>`; };
   bsOpen(b, { tag: `${sea ? '바다' : '민물'} 물고기 ${got} / ${all.length}종 낚음`, tabs: FS_TABS, tab: 'dex',
     body: `<div class="fwater">${[['river', '🏞️ 민물 (강·연못)'], ['sea', '🌊 바다']].map(([k, t]) => bbtn('w:' + k, t, '', { main: FSL.water === k })).join('')}</div>
       ${FG_KEYS.map(g => `<div class="bs-sec" style="color:${FG[g].c}">${FG[g].n} ${P[g].length}종</div><div class="fdexg">${P[g].map(row).join('')}</div>`).join('')}` },
@@ -16901,7 +17016,7 @@ const ADM_VIEW = {
       body: `<div class="adm-info">테스트 계정 전용이에요. <b>내 캐릭터만</b> 바뀌고, 쓴 기록은 서버에 남아요.</div>
         <div class="btns cheat">${B('raid', 0, '🐉 드래곤 레이드 지금 열기')}${B('raid', 1, '👹 오우거 레이드 지금 열기')}${B('god', 0, god ? '😇 갓모드 끄기' : '😇 갓모드 켜기')}</div>
         <div class="btns cheat">${B('gold', 1e6, '🪙 골드 +100만')}${B('gold', 1e8, '🪙 골드 +1억')}${B('lvup', 1, '⬆️ +1업')}${B('lvup', 10, '⏫ +10업')}${B('lv', 55, '🌟 55레벨')}${B('lv', 1, '🌱 1레벨로')}${B('pots', 0, '🥤 물약·체력 가득')}</div>
-        <div class="btns cheat">${B('gear', 0, '🗡️ 최고 장비 + 최고 강화')}${B('titles', 0, '🏷️ 칭호 모두')}${B('skins', 0, '👕 모든 스킨')}${B('rskmax', 0, '⭐ 레이드 스킨 최고')}${B('skmax', 0, '⚡ 스킬 최고')}${JOB_OPEN ? B('jobk', 0, '🎖️ 전직 처치 수 채우기') + B('jobreset', 0, '🎖️ 전직 기록 지우기') : ''}${B('rsc', 0, '🔄 옵션 변경권 +10장씩')}${B('gus', 0, '⬆️ 등급 업 주문서 +10')}${TEST_SRV ? B('heist', 0, '💰 도둑 사건 열기 (시험)') : ''}${B('heistclose', 0, '🔒 도둑 사건 모두 닫기')}${TEST_SRV ? B('raidtest', 0, '🐉 레이드 딜량 시험 (3직업 × 3보스)') + B('raidtest', 1, '🐉 레이드 딜량 시험 · 모두 보공 옵션') + B('raidgroup', 0, '🤝 레이드 같이 잡기 시험 (세 직업이 한 보스)') + B('raidgroup', 1, '🤝 같이 잡기 시험 · 모두 보공 옵션') + CLONE_JOBS.map(j => B('opttest', j, `⚔️ 무기 옵션 시험 · ${JOBS[j].i} ${JOBS[j].n} (Lv.${OT_LV} · 조합 ${OT_SET.length}개)`)).join('') + B('clonesweep', 0, '🔬 Lv.120 검증: 태엽 · 마도서관 · Lv.120 있음 3번씩 · 10분 (10배속)') + B('clonegrid', 0, '👥 한꺼번에 시험: 태엽·마도서관 × 3직업 (5배속)') + B('clone', 'job', CLN.on && CLN.mode === 'job' ? '👥 분신 시험 끄기' : '👥 분신 시험 (전직)') + B('clone', 'raw', CLN.on && CLN.mode === 'raw' ? `👥 Lv.${CLONE_RAW_LV} 분신 끄기` : `👥 Lv.${CLONE_RAW_LV} 분신 시험 (전직 없이)`) : ''}</div>
+        <div class="btns cheat">${B('gear', 0, '🗡️ 최고 장비 + 최고 강화')}${B('titles', 0, '🏷️ 칭호 모두')}${B('skins', 0, '👕 모든 스킨')}${B('rskmax', 0, '⭐ 레이드 스킨 최고')}${B('skmax', 0, '⚡ 스킬 최고')}${JOB_OPEN ? B('jobk', 0, '🎖️ 전직 처치 수 채우기') + B('jobreset', 0, '🎖️ 전직 기록 지우기') : ''}${B('rsc', 0, '🔄 옵션 변경권 +10장씩')}${B('gus', 0, '⬆️ 등급 업 주문서 +10')}${TEST_SRV ? B('heist', 0, '💰 도둑 사건 열기 (시험)') : ''}${B('heistclose', 0, '🔒 도둑 사건 모두 닫기')}${TEST_SRV ? B('lifetest', 0, '💰 생활 수입 시험 (작물 · 낚시 · 같이 · 사냥, 10분 10배속)') + B('raidtest', 0, '🐉 레이드 딜량 시험 (3직업 × 3보스)') + B('raidtest', 1, '🐉 레이드 딜량 시험 · 모두 보공 옵션') + B('raidgroup', 0, '🤝 레이드 같이 잡기 시험 (세 직업이 한 보스)') + B('raidgroup', 1, '🤝 같이 잡기 시험 · 모두 보공 옵션') + CLONE_JOBS.map(j => B('opttest', j, `⚔️ 무기 옵션 시험 · ${JOBS[j].i} ${JOBS[j].n} (Lv.${OT_LV} · 조합 ${OT_SET.length}개)`)).join('') + B('clonesweep', 0, '🔬 Lv.120 검증: 태엽 · 마도서관 · Lv.120 있음 3번씩 · 10분 (10배속)') + B('clonegrid', 0, '👥 한꺼번에 시험: 태엽·마도서관 × 3직업 (5배속)') + B('clone', 'job', CLN.on && CLN.mode === 'job' ? '👥 분신 시험 끄기' : '👥 분신 시험 (전직)') + B('clone', 'raw', CLN.on && CLN.mode === 'raw' ? `👥 Lv.${CLONE_RAW_LV} 분신 끄기` : `👥 Lv.${CLONE_RAW_LV} 분신 시험 (전직 없이)`) : ''}</div>
         ${TEST_SRV ? `<div class="btns cheat"><b style="width:100%">🎖️ 바로 전직 (연출 · 비용 · 조건 없음)</b>${Object.keys(JOBS).map(j => B('jobset', j, `${JOBS[j].i} ${JOBS[j].n}${jobOf(me) === j ? ' ✔' : ''}`)).join('')}</div>` : ''}
         <div class="btns cheat">${B('wood', 1000, '🪵 목재 +1000')}${B('stone', 1000, '🪨 석재 +1000')}${B('fishmax', 1, '🎣 낚싯대·미끼 최고')}${B('farmmax', 1, '🧺 호미·비료 최고')}${B('farm', 0, '🌾 텃밭 다 자람')}${B('work', 0, '🪓 알바 창고 가득')}${B('cool', 0, '⏱️ 기다림 없애기')}</div>
         <label class="adm-ck"><input type="checkbox" data-x="lgonly:0" ${me.life?.lgOnly ? 'checked' : ''}> 🐟 전설 물고기만 낚이기 (던지면 늘 낚임)</label>
@@ -16912,6 +17027,7 @@ const ADM_VIEW = {
         if (k === 'raid') { const bs = ['rdragon', 'ogre', 'lich'][+n] || 'rdragon'; await api('/api/admin/raid', { boss: bs }); closeModal(); toast(`${{ ogre: '👹 오우거', lich: '☠️ 서리 해골 군주' }[bs] || '🐉 드래곤'} 레이드 모집을 열었어요 (2분, 모두에게 창이 떠요)`); RAIDQ.asked = 0; setTimeout(raidCheck, 300); return; }
         if (k === 'raidtest') return raidTest(0, +n === 1);
         if (k === 'raidgroup') return raidTest(1, +n === 1);   // 2026-11-29 세 직업 같이 잡기   // 2026-11-29 레이드 딜량 시험
+        if (k === 'lifetest') return lifeTest();   // 2026-11-29 생활 수입 시험
         if (k === 'opttest') return optTest(n);   // 2026-11-29 무기 옵션 시험
         if (k === 'clonesweep') return cloneSweep();   // 2026-11-25
         if (k === 'clonegrid') return cloneGrid();   // 2026-11-25 누르면 바로 시작
@@ -17017,7 +17133,7 @@ async function handFish(px, py) {
   if (!nearWaterR(...meTile(), 2)) return toast('물가에서만 낚시할 수 있어요');
   if (bagFull()) { say(me, '가방이 꽉 찼어요!', 3000); return toast(`🎒 물고기 가방이 꽉 찼어요 (${FISH_BAG}마리). 낚시점에서 팔아 주세요`); }   // 2026-11-28 사용자: 머리 위 말풍선도
   F.busy = true; if (me.sit >= 0) standUp(me); me.path = []; me.moving = false;
-  const [bx, by] = bobberAt(px, py), r = me.life.fish.rod || 0;
+  const [bx, by] = bobberAt(px, py), r = fishGear(me).rod;
   rodOut(me, bx, by, r); const mine = me.fz; netSend({ t: 'fish', s: 1, bx: Math.round(bx), by: Math.round(by), r }); sfx('cast');
   let j; try { j = await api('/api/fish/hand', { w: [Math.floor(bx / T), Math.floor(by / T)], p: [Math.round(bx), Math.round(by)], q: [Math.round(px), Math.round(py)] }); took(j); }
   catch (x) { F.busy = false; if (me.fz === mine) { me.fz = null; netSend({ t: 'fish', s: 0 }); } toastErr(x); return; }

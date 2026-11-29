@@ -727,7 +727,31 @@ export const FISH_BY = Object.fromEntries(FISH_LIST.map(f => [f.id, f]));
 const byWater = sea => Object.fromEntries(FG_KEYS.map(g => [g, FISH_LIST.filter(f => f.sea === sea && f.grade === g)]));
 export const FISH_RIVER = byWater(false), FISH_SEA = byWater(true);
 export const fishByName = (n, g) => FISH_LIST.find(f => f.n === n && (!g || f.grade === g));
-export const FISH_PRICE_MAX = 5e6, FISH_LEGEND_MIN = 5e3, FISH_BAG = 300;   // 2026-11-28 사용자: 50 → 300
+export const FISH_PRICE_MAX = 5e7, FISH_LEGEND_MIN = 5e4, FISH_BAG = 300;   // 2026-11-29 사용자: 가장 비싼 물고기 5천만 (전설 기본가 ×10)
+// ───── 2026-11-29 생활 수입 개편 (사용자: 두르미 · 뿔베리 기준 1시간 낚시 + 농사를 같이 하면 1시간 사냥 골드의 70% (하나만이면 약 35%), 알바 최고 레벨 1시간 약 3천만 (알바왕 세트 포함)) ─────
+// 장비 단계(낚싯대·미끼 / 호미·비료 둘의 평균, 0~9)마다 일반·희귀 값 배율. 전설은 표의 기본가를 10배로 올림(배율 안 받음)
+// 단계마다 목표 1시간 수입(낚시 · 농사 각각, 보너스 포함 어림): 0.75만 · 1.5만 · 3만 · 5만 · 10만 · 25만 · 65만 · 150만 · 450만 · 1,700만 (둘을 합치면 그 단계 레벨 제한의 사냥 골드 약 70%). 1보다 작으면 1
+export const FISH_TV = [1.7, 1.9, 2.6, 2.7, 3.6, 4.8, 7.4, 14.5, 38.5, 166], CROP_TV = [2.7, 2.7, 3.7, 3.7, 4.8, 6.6, 9.8, 14.4, 37.2, 131.8];   // 2026-11-29 생활 수입 시험(최고 조건 · 30분) 뒤 사용자: 작물 + 낚시 같이 = 사냥의 80% (예전 47% → 모든 단계 수입 ×1.7)   // 단계가 올라도 배율이 줄지 않게 (전설이 비싸서 중간 단계는 전설 몫이 큼)
+// 장비 단계별 캐릭터 레벨 제한 (낚싯대 · 미끼 · 호미 · 비료 모두 같음, 단계 1~10). 레벨보다 높은 장비를 가졌으면 그 레벨이 쓸 수 있는 단계까지만 효과
+export const GEAR_LV = [1, 10, 20, 30, 50, 70, 90, 110, 140, 165];
+export const gearCap = lv => { let t = 0; for (let i = 0; i < GEAR_LV.length; i++) if ((lv || 1) >= GEAR_LV[i]) t = i; return t; };
+export const fishGear = c => { const F = c?.life?.fish || {}, m = gearCap(c?.lv); return { rod: Math.min(F.rod || 0, m), bait: Math.min(F.bait || 0, m), cap: m }; };
+export const farmGear = c => { const F = c?.life?.farm || {}, m = gearCap(c?.lv); return { hoe: Math.min(F.hoe || 0, m), fert: Math.min(F.fert || 0, m), cap: m }; };
+export const gTier = (a, b) => Math.floor((Math.max(0, Math.min(9, a | 0)) + Math.max(0, Math.min(9, b | 0))) / 2);   // 2026-11-28 사용자: 50 → 300
+// 2026-11-29 사용자: 이미 가진 물고기 · 작물(가방 · 창고 · 심어 둔 밭)도 새 값으로 한 번 바꿔 줌 (life.pv = 1). 낚을 때 붙은 보너스 배율(예전 값 ÷ 예전 기본 값)은 그대로 두고, 배율은 지금 장비 단계(레벨 제한 반영)
+const OLD_LEG = { f26: 5000, f27: 12500, f28: 37500, f29: 75000, f30: 175000, f31: 500000, f32: 2500000, f64: 10000, f65: 50000, f66: 250000, f67: 750000, f68: 2500000, f69: 5000000, c35: 5000, c36: 25000, c37: 75000, c38: 250000, c39: 1000000, c40: 5000000 };   // 2026-11-29 전에 쓰던 전설 기본가
+const oldFishP = f => (len) => { const r = (len - f.min) / (f.max - f.min || 1), b = f.grade === 'legend' ? OLD_LEG[f.id] ?? f.base / 10 : f.base; return Math.min(5e6, Math.max(f.grade === 'legend' ? 5e3 : 1, Math.round(b * (.5 + r)))); };
+const oldCropP = x => (g) => { const r = (g - x.min) / (x.max - x.min || 1), b = x.grade === 'legend' ? OLD_LEG[x.id] ?? x.base / 10 : x.base; return Math.min(5e6, Math.max(2, Math.round(b * (.5 + r)))); };
+export function repriceLife(c) {
+  const L = c?.life; if (!L || L.pv === 1) return 0; L.pv = 1;
+  const fg = fishGear(c), cg = farmGear(c), ftv = FISH_TV[gTier(fg.rod, fg.bait)], ctv = CROP_TV[gTier(cg.hoe, cg.fert)]; let n = 0, plus = 0;
+  const go = (arr, by, oldP, newP, size) => { if (!Array.isArray(arr)) return; for (const it of arr) { const d = it && by[it.id]; if (!d || !(it.p > 0)) continue;
+    const o = oldP(d)(it[size]), k = o > 0 ? Math.max(.5, Math.min(6, it.p / o)) : 1, np = newP(d, it[size], k); if (np > it.p) { plus += np - it.p; it.p = np; n++; } } };
+  const fP = (f, len, k) => Math.min(FISH_PRICE_MAX, Math.round(fishPrice(f, len, ftv) * k)), cP = (x, g, k) => Math.min(FARM.priceMax, Math.round(cropPrice(x, g, ctv) * k));
+  go(L.fbag, FISH_BY, oldFishP, fP, 'len'); go(L.fstore, FISH_BY, oldFishP, fP, 'len');
+  go(L.farm?.bag, CROP_BY, oldCropP, cP, 'g'); go(L.farm?.store, CROP_BY, oldCropP, cP, 'g'); go(L.farm?.plots, CROP_BY, oldCropP, cP, 'g');
+  return n ? { n, plus } : 0;
+}
 // 2026-11-22 창고 (낚시점 · 텃밭 창고): 가방과 따로 보관. 창고에 넣은 것은 팔기·자동 판매에 안 나옴 (life.fstore, life.farm.store)
 export const FISH_STORE = 100, CROP_STORE = 300;
 // 낚싯대 10단계: [이름, 가장 큰 크기 cm, 낚을 확률, 그 단계로 올리는 값(골드), 필요한 낚시 횟수]
@@ -764,16 +788,16 @@ export function fishPool(rod = 0, bait = 0, sea = false) {
 // 등급별 확률(%) — 화면 표시용
 export const fishOdds = (rod = 0, bait = 0, sea = false) => Object.fromEntries(FG_KEYS.map(g => [g, (fishPool(rod, bait, sea).grades[g] || 0) * 100]));
 // 물고기 한 마리 값: 기본가 × (0.5 + 크기 비율) (분모는 원래 크기 범위), 전설은 최소 1만, 모두 최대 1천만
-export const fishPrice = (f, len) => { const r = (len - f.min) / (f.max - f.min || 1); return Math.min(FISH_PRICE_MAX, Math.max(f.grade === 'legend' ? FISH_LEGEND_MIN : 1, Math.round(f.base * (.5 + r)))); };
+export const fishPrice = (f, len, tm = 1) => { const r = (len - f.min) / (f.max - f.min || 1); return Math.min(FISH_PRICE_MAX, Math.max(f.grade === 'legend' ? FISH_LEGEND_MIN : 1, Math.round(f.base * (.5 + r) * (f.grade === 'legend' ? 1 : tm)))); };   // tm = 장비 단계 배율 (FISH_TV, 2026-11-29)
 // 물고기 하나 정하기 (낚은 것으로 정해진 뒤): 등급 → 어종 → 크기(균등)
-export function rollFish(rod = 0, bait = 0, sea = false) {
+export function rollFish(rod = 0, bait = 0, sea = false, tv) {   // tv: 값 배율 단계를 따로 줄 때 (그림자 낚시는 미끼가 올라가도 내 장비 단계 배율)
   const P = fishPool(rod, bait, sea);
   let r = Math.random(), grade = 'normal';
   for (const [g, p] of Object.entries(P.grades)) { grade = g; if (r < p) break; r -= p; }
   const l = P.lists[grade], tot = l.reduce((a, f) => a + f.p, 0); let q = Math.random() * tot, f = l[l.length - 1];
   for (const x of l) { if (q < x.p) { f = x; break; } q -= x.p; }
   const hi = Math.min(f.max, P.maxLen), len = Math.round((f.min + Math.random() * (hi - f.min)) * 10) / 10;
-  return { id: f.id, i: f.i, n: f.n, grade, len, price: fishPrice(f, len), sea };
+  return { id: f.id, i: f.i, n: f.n, grade, len, price: fishPrice(f, len, FISH_TV[tv ?? gTier(rod, bait)]), sea };
 }
 // 대어: 그 물고기 원래 크기 범위의 위쪽 30%
 export const isBigFish = f => { const d = FISH_BY[f.id] || fishByName(f.n); return !!d && f.len >= d.min + (d.max - d.min) * .7; };
@@ -784,19 +808,25 @@ export const FISH_COIN_GOLD = 100;
 // 2026-11-20 카페 알바 레벨: 캐릭터 레벨이 아니라 알바 경험치로 오르는 '알바 레벨'(1~30)에 따라 알바비·팁이 늘어남. 저장 life.cafe = { lv, xp }
 // 알바 한 번(1분) = 경험치 15 + 손님 1명당 3 (평균 약 30). 다음 레벨까지 30 + 레벨×20 → 30레벨까지 약 300번
 export const CAFE = { max: 30, need: l => 30 + l * 20, xp: guests => 15 + guests * 3 };
-export const cafeLv = c => Math.min(CAFE.max, Math.max(1, c?.life?.cafe?.lv || 1));
+// 2026-11-29 알바 레벨도 캐릭터 레벨 제한: 장비와 같은 표로 쓸 수 있는 알바 레벨 = 3 × (단계 + 1) (Lv.165부터 30). 높은 알바 레벨을 가졌어도 그만큼만
+export const cafeCap = lv => Math.min(CAFE.max, 3 * (gearCap(lv) + 1));
+export const cafeLv = c => Math.min(CAFE.max, cafeCap(c?.lv), Math.max(1, c?.life?.cafe?.lv || 1));
+export const cafeLvRaw = c => Math.min(CAFE.max, Math.max(1, c?.life?.cafe?.lv || 1));
+// 알바비 · 팁 배율 (알바 레벨 3 · 6 · … · 30에서 그 단계 목표 수입, 사이는 고르게. 지금보다 깎이지는 않음). 알바 레벨 30 = 1시간 약 1,875만 · 알바왕 세트 6부위(+60%)면 약 3천만
+const CAFE_TV_K = [0.5, 0.7, 1.1, 1.5, 2.6, 5.7, 13.1, 27, 73.4, 223.8].map(v => v / 1.6);   // 알바왕 세트(+60%)까지 모으면 1시간 약 3천만
+export const cafeTV = cl => { const x = Math.max(3, Math.min(30, cl)) / 3 - 1, i = Math.min(8, Math.floor(x)), a = CAFE_TV_K[i], b = CAFE_TV_K[i + 1]; return Math.max(1, a * Math.pow(b / a, x - i)); };
 export function cafeGain(c, xp) {   // 경험치를 더하고 오른 레벨 수를 돌려줌
   const C = c.life.cafe ||= { lv: 1, xp: 0 }; C.lv = Math.max(1, C.lv || 1); C.xp = (C.xp || 0) + xp; let up = 0;
   while (C.lv < CAFE.max && C.xp >= CAFE.need(C.lv)) { C.xp -= CAFE.need(C.lv); C.lv++; up++; }
   if (C.lv >= CAFE.max) C.xp = 0;
   return up;
 }
-export const JOB = { sec: 60, pay: cl => 200 + cl * 32 };   // 2026-11-22 2배 (사용자 요청): 1 = 232 · 10 = 520 · 30 = 1,160 (2026-11-21 100 + 16×레벨)
+export const JOB = { sec: 60, pay: cl => Math.round((200 + cl * 32) * cafeTV(cl)) };   // 2026-11-29 × cafeTV   // 2026-11-22 2배 (사용자 요청): 1 = 232 · 10 = 520 · 30 = 1,160 (2026-11-21 100 + 16×레벨)
 // (예전)    // 카페 알바 1분: 알바 레벨 1 = 94 · 10 = 220 · 30 = 500 (예전 60 + 캐릭터 레벨×7)
 // 카페 손님 (2026-11-17): 알바 중 가끔 마을 주민이 와서 커피를 사 감 → 팁. 알바 시작 시각(jobAt)으로 정해져서 화면·서버 같은 계산
 // 1분을 7토막(5초부터 7초씩)으로 나눠 토막마다 chance 확률로 손님 1명 (평균 약 5명). 팁 = tip(레벨) × 0.8~1.4, vip 확률로 VIP 손님(팁 ×5)
 // 밸런스: 30레벨 1분에 알바비 270 + 팁 약 250 (사냥 방치 시간당 약 2.8만 ≈ 1분 470)
-export const JOB_GUEST = { slots: [[5, 11], [12, 18], [19, 25], [26, 32], [33, 39], [40, 46], [47, 53]], chance: .75, tip: cl => 20 + cl * 5.2,   /* 2026-11-22 2배 (사용자 요청), 2026-11-21 10 + 2.6×레벨 */ vip: .06, vipMul: 5,
+export const JOB_GUEST = { slots: [[5, 11], [12, 18], [19, 25], [26, 32], [33, 39], [40, 46], [47, 53]], chance: .75, tip: cl => (20 + cl * 5.2) * cafeTV(cl),   /* 2026-11-22 2배 (사용자 요청), 2026-11-21 10 + 2.6×레벨 */ vip: .06, vipMul: 5,
   menu: ['아메리카노', '카페라테', '바닐라 라테', '카푸치노', '핫초코', '딸기 스무디', '녹차 라테', '아이스티', '돌체 라테', '캐러멜 마키아토', '레몬에이드', '흑당 밀크티', '에스프레소', '김치 라테(?)', '고구마 라테', '자몽 허니 블랙티'] };
 export function jobGuests(jobAt, lv) {
   const r = seeded('job' + jobAt), out = [];
@@ -836,7 +866,7 @@ export const CROP_LIST = CROP_TABLE.map(([id, grade, i, n, min, max, base, hoe, 
 export const CROP_BY = Object.fromEntries(CROP_LIST.map(x => [x.id, x]));
 // 호미 [이름, 최대 무게 g, 밭 칸 수, 자라는 시간 줄임, 값, 필요 누적 수확] · 비료 [이름, 일반 %, 희귀 %, 전설 %, 값, 필요 누적 수확] (둘 다 10단계, 저장은 0~9)
 export const HOES = HOE_TABLE, FERTS = FERT_TABLE;
-export const FARM = { growMin: 180, growMax: 180, maxPlots: 9, priceMin: 2, priceMax: 5e6, bag: 300, big: .7 };   // 2026-11-28 사용자: 작물 가방 200 → 300
+export const FARM = { growMin: 180, growMax: 180, maxPlots: 9, priceMin: 2, priceMax: 5e7,   /* 2026-11-29 5천만 */ bag: 300, big: .7 };   // 2026-11-28 사용자: 작물 가방 200 → 300
 const lv9 = v => Math.max(0, Math.min(9, v | 0));
 export const farmPlots = hoe => HOES[lv9(hoe)][2];
 export const newFarm = () => ({ v: 2, hoe: 0, fert: 0, plots: Array(9).fill(null), bag: [] });
@@ -853,7 +883,7 @@ export function cropPool(hoe = 0, fert = 0) {
 }
 export const cropOdds = (hoe = 0, fert = 0) => Object.fromEntries(FG_KEYS.map(g => [g, (cropPool(hoe, fert).grades[g] || 0) * 100]));
 // 값 = 기본가 × (0.5 + 크기 비율) (분모는 작물 원래 무게 범위), 2 ~ 1천만
-export const cropPrice = (x, g) => { const r = (g - x.min) / (x.max - x.min || 1); return Math.min(FARM.priceMax, Math.max(FARM.priceMin, Math.round(x.base * (.5 + r)))); };
+export const cropPrice = (x, g, tm = 1) => { const r = (g - x.min) / (x.max - x.min || 1); return Math.min(FARM.priceMax, Math.max(FARM.priceMin, Math.round(x.base * (.5 + r) * (x.grade === 'legend' ? 1 : tm)))); };   // tm = 장비 단계 배율 (CROP_TV, 2026-11-29)
 // 무게: [최소, min(최대, 호미 최대)] 안에서 가운데가 가장 잘 나오는 삼각분포, g 정수
 const triG = (lo, hi) => { if (hi <= lo) return lo; const u = Math.random(), c = (lo + hi) / 2; return Math.round(u < .5 ? lo + Math.sqrt(u * (hi - lo) * (c - lo)) : hi - Math.sqrt((1 - u) * (hi - lo) * (hi - c))); };
 // 심을 때 한 번 정함: { id, g 무게, p 값, sec 자라는 시간(초) }. 후보가 하나도 없으면 null
@@ -864,7 +894,7 @@ export function rollCrop(hoe = 0, fert = 0) {
   const l = P.lists[grade], wt = x => (grade === 'legend' ? x.w || 1 : 1), tot = l.reduce((a, x) => a + wt(x), 0); let q = Math.random() * tot, x = l[l.length - 1];
   for (const y of l) { if (q < wt(y)) { x = y; break; } q -= wt(y); }
   const g = triG(x.min, Math.min(x.max, P.maxG)), base = FARM.growMin + Math.floor(Math.random() * (FARM.growMax - FARM.growMin + 1));
-  return { id: x.id, g, p: cropPrice(x, g), sec: Math.max(1, Math.ceil(base * (1 - HOES[lv9(hoe)][3]))) };
+  return { id: x.id, g, p: cropPrice(x, g, CROP_TV[gTier(hoe, fert)]), sec: Math.max(1, Math.ceil(base * (1 - HOES[lv9(hoe)][3]))) };
 }
 // 큰 작물: 그 작물 원래 무게 범위의 위쪽 30%
 export const isBigCrop = (id, g) => { const x = CROP_BY[id]; return !!x && g >= x.min + (x.max - x.min) * FARM.big; };
@@ -1900,7 +1930,7 @@ export const lifeExp = (c, k, n = 1) => c.lv >= LV_CAP ? 0 : Math.max(1, Math.ro
 // ───────── 자동 생활 (마을에서 벌목·채광·알바·낚시·농사를 알아서 돌아가며 함) ─────────
 // 직접 하는 것보다 효율이 낮음. 창을 닫아도 최대 8시간까지 계속. life.auto = { on, at, acc(소수점 남은 양) }
 export const AUTO_LIFE = { max: 8 * 3600,
-  perHour: lv => ({ wood: 36, stone: 24, fish: 0, farm: 0, gold: 6 * JOB.pay(lv) + 30 * lv + 1400 }) };   // 1시간에 모이는 양
+  perHour: lv => ({ wood: 36, stone: 24, fish: 0, farm: 0, gold: 6 * (200 + 32 * lv) + 30 * lv + 1400 }) };   /* 예전 자동 생활 (안 씀) */   // 1시간에 모이는 양
 // 마지막 정산 뒤 흐른 시간만큼 쌓아 줌. 받은 양(정수)을 돌려줌 (없으면 null)
 export function autoSettle(c, now) {
   const A = c.life.auto; if (!A?.on) return null;
@@ -1935,7 +1965,7 @@ export function saverRates(pick) {
 export function saverLife(c, sec, kind, pick) {
   if (!(sec >= 1)) return null;
   const D = derive(c), fx = D.fx || {}, h = sec / 3600, L = c.life, S = Array.isArray(pick) && pick.length ? saverRates(pick) : kind === 'fish' ? SAVER.fishOnly : kind === 'woodonly' ? SAVER.woodOnly : kind === 'mineonly' ? SAVER.mineOnly : SAVER.life, R = n => Math.floor(n) + (Math.random() < n % 1 ? 1 : 0);
-  const cn = L.cnt || (L.cnt = {}), rod = L.fish?.rod || 0, bait = L.fish?.bait || 0, hoe = L.farm?.hoe || 0, fert = L.farm?.fert || 0, ri = a => a[0] + Math.floor(Math.random() * (a[1] - a[0] + 1));
+  const cn = L.cnt || (L.cnt = {}), { rod, bait } = fishGear(c), { hoe, fert } = farmGear(c),   /* 2026-11-29 레벨 제한 */ ri = a => a[0] + Math.floor(Math.random() * (a[1] - a[0] + 1));
   const got = { wood: 0, stone: 0, fish: 0, crop: 0, gold: 0 }, out = {};
   // 나무·바위 (캔 횟수 trees/rocks, 얻은 개수 wood/stone)
   const nt = R(S.trees * h), nr = R(S.rocks * h);
