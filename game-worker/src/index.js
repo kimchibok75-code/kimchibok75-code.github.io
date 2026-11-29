@@ -548,6 +548,7 @@ async function play(env, user, fn, pu, hk) {   // hk: 사냥 중 화면에서 �
     if (c.life.auto?.on && (c.hunt || c.jobAt)) c.life.auto.on = 0;   // 사냥·알바를 시작하면 자동 생활은 꺼짐
     const dg0 = c.gold, dq = checkDaily(c, at); if (c.gold > dg0) cntAdd(c, 'dailyG', c.gold - dg0); if (dq.length) out.daily = dq;   // 매일 의뢰 · 도장
     const got = checkTitles(c); if (got.length) out.newTitles = got;   // 새로 깬 칭호
+    if (c.lv >= LV_CAP && !c.life.lv200) c.life.lv200 = lv0 < LV_CAP ? at : 0;   // 2026-11-29 최고 레벨 도달 시각 (레벨 랭킹: 먼저 도달한 사람이 위). 예전에 도달한 사람은 0 → 관리자가 채움
     { const e = c.gold - g0 + c._spent; if (e > 0 && !c._noEarn) c.life.earn = (c.life.earn || 0) + Math.round(e); }   // 번 돈 (랭킹): 이번에 늘어난 골드 + 쓴 골드
     const w = await env.DB.prepare(`UPDATE characters SET title = ?, x = ?, y = ?, lv = ?, exp = ?, gold = ?, s_str = ?, s_dex = ?, s_int = ?, s_luk = ?, points = ?, hp = ?, hp_at = ?,
         equip = ?, bag = ?, hats = ?, hat = ?, eyes = ?, pots = ?, pot_at = ?, hunt = ?, bonus_day = ?, job_at = ?, cls = ?, enh = ?, presets = ?, preset = ?, gacha = ?, life = ?, ver = ver + 1, updated_at = ? WHERE user_id = ? AND ver = ?`)
@@ -1700,7 +1701,7 @@ async function fishOnce(c, b, at, env, user, now) {
 const jx = (col, path) => `COALESCE(CASE WHEN json_valid(${col}) THEN json_extract(${col}, '${path}') END, 0)`;
 const ENH_SUM = ['sword', 'bow', 'staff', 'hat', 'armor', 'shoes'].map(k => jx('c.enh', '$.' + k)).join(' + ');
 const RANK = {
-  lv: { v: 'c.lv', t: 'c.exp', min: 10 },   // 2026-11-20 사용자 요청: 레벨 랭킹은 Lv.10부터
+  lv: { v: 'c.lv', t: `CASE WHEN c.lv >= ${LV_CAP} THEN -COALESCE(NULLIF(${jx('c.life', '$.lv200')}, 0), 9e15) ELSE c.exp END`, min: 10 },   // 2026-11-29 사용자: 최고 레벨끼리는 먼저 도달한 사람이 위 (life.lv200 = 도달 시각)   // 2026-11-20 사용자 요청: 레벨 랭킹은 Lv.10부터
   earn: { v: jx('c.life', '$.earn'), t: 'c.lv' },
   kills: { v: jx('c.life', '$.cnt.kills'), t: 'c.lv' },
   wood: { v: jx('c.life', '$.cnt.wood'), t: 'c.lv' },    // 2026-11-23 벌목 랭킹: 손으로 벤 목재 (/api/gather만 셈, 알바는 안 셈)
