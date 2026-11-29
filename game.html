@@ -11333,9 +11333,10 @@ function optTest(job) {
   const fi = FIELDS.findIndex(x => x.id === OT_F), I = CI(job);
   CLN.mode = 'job'; CLN.res = {}; CLN.grid = CLN.sweep = null; CLN.ot = { job, fi }; CLN.run = true;
   const el = document.createElement('div'); el.id = 'cloneRun';
-  const frames = OT_SET.flatMap((v, i) => Array.from({ length: OT_REP }, (_, r) => { const q = new URLSearchParams(location.search); q.set('clone', job); q.set('cf', fi); q.set('x', OT_X); q.set('vk', i + '_' + r); q.set('sec', OT_SEC); q.set('ot', i); return `<iframe src="game.html?${q}" title="${v.n} ${r + 1}"></iframe>`; })).join('');
-  el.innerHTML = `<div class="cr-top"><b>⚔️ 무기 옵션 시험 · ${I.i} ${I.n} · Lv.${OT_LV} · ${FIELDS[fi].i} ${FIELDS[fi].n} · 조합 ${OT_SET.length}개 × ${OT_REP}번 = 화면 ${OT_SET.length * OT_REP}개 · ⏩ ${OT_X}배속 · 게임 시간 ${OT_SEC / 60}분 · 화면이 거의 안 움직여도 계산은 돌아요</b><button type="button" class="cr-x">✕ 끝내기</button></div><div class="cr-res" id="crRes"></div><div class="cr-grid ot">${frames}</div>`;
-  document.body.appendChild(el); iconize(el); el.querySelector('.cr-x').onclick = () => { el.remove(); CLN.ot = null; CLN.run = false; }; otShow();
+  const frames = OT_SET.flatMap((v, i) => Array.from({ length: OT_REP }, (_, r) => { const q = new URLSearchParams(location.search); q.set('clone', job); q.set('cf', fi); q.set('x', OT_X); q.set('vk', i + '_' + r); q.set('sec', OT_SEC); q.set('ot', i); return `<iframe data-src="game.html?${q}" title="${v.n} ${r + 1}"></iframe>`; })).join('');   /* 2026-11-29 한꺼번에 18개를 열면 테스트 서버가 파일을 못 줘서 몇 개가 안 열림 → 하나씩 차례로 염 */
+  el.innerHTML = `<div class="cr-top"><b>⚔️ 무기 옵션 시험 · ${I.i} ${I.n} · Lv.${OT_LV} · ${FIELDS[fi].i} ${FIELDS[fi].n} · 조합 ${OT_SET.length}개 × ${OT_REP}번 = 화면 ${OT_SET.length * OT_REP}개 · ⏩ ${OT_X}배속 · 게임 시간 ${OT_SEC / 60}분 · 화면이 거의 안 움직여도 계산은 돌아요</b><button type="button" class="cr-x" data-otnow style="background:#3f6a54;margin-left:auto;margin-right:6px">📊 지금까지 결과 보기</button><button type="button" class="cr-x">✕ 끝내기</button></div><div class="cr-res" id="crRes"></div><div class="cr-grid ot">${frames}</div>`;
+  document.body.appendChild(el); iconize(el); el.querySelector('.cr-x:not([data-otnow])').onclick = () => { el.remove(); CLN.ot = null; CLN.run = false; }; el.querySelector('[data-otnow]').onclick = () => otFinal(true); otShow();
+  const fr = [...el.querySelectorAll('iframe[data-src]')], next = () => { const x = fr.shift(); if (!x || !document.body.contains(el)) return; x.onload = () => setTimeout(next, 1200); x.src = x.dataset.src; }; next();
 }
 function otShow() {
   const el = document.getElementById('crRes'); if (!el || !CLN.ot) return;
@@ -11343,14 +11344,14 @@ function otShow() {
   el.textContent = n < all ? `사냥 중… ${n} / ${all} 끝남` : '다 끝났어요!';
   if (n >= all) otFinal();
 }
-function otFinal() {   // 조합마다 3번 평균 → 가장 많이 잡은 조합 = 100%
-  const run = document.getElementById('cloneRun'); if (!run || run.querySelector('.cr-final')) return;
-  const got = (i, k) => Array.from({ length: OT_REP }, (_, r) => CLN.res[i + '_' + r]?.[k] || 0), av = (i, k) => got(i, k).reduce((a, b) => a + b, 0) / OT_REP;
-  const rows = OT_SET.map((v, i) => ({ v, kills: av(i, 'kills'), dps: av(i, 'dps'), deaths: av(i, 'deaths'), spread: Math.max(...got(i, 'kills')) - Math.min(...got(i, 'kills')) })).sort((a, b) => b.kills - a.kills);
+function otFinal(part) {   // 조합마다 끝난 것만 평균 → 가장 많이 잡은 조합 = 100%   (part: 덜 끝났어도 지금까지 결과)
+  const run = document.getElementById('cloneRun'); if (!run) return; run.querySelector('.cr-final')?.remove();
+  const got = (i, k) => Array.from({ length: OT_REP }, (_, r) => CLN.res[i + '_' + r]).filter(Boolean).map(x => x[k] || 0), av = (i, k) => { const a = got(i, k); return a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0; };
+  const rows = OT_SET.map((v, i) => ({ v, n: got(i, 'kills').length, kills: av(i, 'kills'), dps: av(i, 'dps'), deaths: av(i, 'deaths'), spread: got(i, 'kills').length ? Math.max(...got(i, 'kills')) - Math.min(...got(i, 'kills')) : 0 })).sort((a, b) => b.kills - a.kills);
   const best = Math.max(1, rows[0].kills), I = CI(CLN.ot.job), F = FIELDS[CLN.ot.fi];
   const el = document.createElement('div'); el.className = 'cr-final';
-  el.innerHTML = `<div class="cr-card" style="max-width:860px"><h3>⚔️ 무기 옵션 시험 결과 · ${I.i} ${I.n} · Lv.${OT_LV} · ${F.n} · ${OT_SEC / 60}분</h3><table><tr><th>순위</th><th>무기 옵션 (9단계 신화 최대치)</th><th>처치 (3번 평균)</th><th>1위 대비</th><th>3번 차이</th><th>초당 피해</th><th>쓰러짐</th></tr>
-    ${rows.map((x, k) => `<tr${k === 0 ? ' style="background:#fff1b8"' : ''}><td><b>${k + 1}</b></td><td><b>${x.v.n}</b><br><small>${x.v.o.map(o => `${OPTS[o].n} +${otLine(o)[1]}${OPTS[o].u}`).join(' · ')}</small></td><td><b>${Math.round(x.kills).toLocaleString()}</b></td><td><span class="cr-bar"><i style="width:${x.kills / best * 100}%;background:${I.c}"></i></span> ${(x.kills / best * 100).toFixed(1)}%</td><td>${Math.round(x.spread)}</td><td>${fmtTile(x.dps)}</td><td>${x.deaths.toFixed(1)}</td></tr>`).join('')}</table>
+  el.innerHTML = `<div class="cr-card" style="max-width:860px"><h3>⚔️ 무기 옵션 시험 결과 · ${I.i} ${I.n} · Lv.${OT_LV} · ${F.n} · ${OT_SEC / 60}분</h3><table><tr><th>순위</th><th>무기 옵션 (9단계 신화 최대치)</th><th>처치 (평균 · 끝난 수)</th><th>1위 대비</th><th>3번 차이</th><th>초당 피해</th><th>쓰러짐</th></tr>
+    ${rows.map((x, k) => `<tr${k === 0 ? ' style="background:#fff1b8"' : ''}><td><b>${k + 1}</b></td><td><b>${x.v.n}</b><br><small>${x.v.o.map(o => `${OPTS[o].n} +${otLine(o)[1]}${OPTS[o].u}`).join(' · ')}</small></td><td><b>${x.n ? Math.round(x.kills).toLocaleString() : '-'}</b> <small>(${x.n}/${OT_REP})</small></td><td><span class="cr-bar"><i style="width:${x.kills / best * 100}%;background:${I.c}"></i></span> ${(x.kills / best * 100).toFixed(1)}%</td><td>${Math.round(x.spread)}</td><td>${fmtTile(x.dps)}</td><td>${x.deaths.toFixed(1)}</td></tr>`).join('')}</table>
     <p>같은 조합을 3번 동시에 돌린 평균이에요. 순위 차이가 '3번 차이'(가장 많이 − 가장 적게)보다 작으면 운 차이일 수 있어요. 보스가 없는 시험이라 보스 피해 옵션은 힘을 못 써요. 방어구 옵션 없음 · 모든 스킨(레이드 스킨 최고) · 6칸 9단계 신화 +20 · 스킬 모두 Lv.10 · 전직 스킬 모두.</p><div class="actions"><button type="button" class="btn" data-crf="close">결과 닫기</button><button type="button" class="btn main" data-crf="end">✕ 시험 끝내기</button></div></div>`;
   run.appendChild(el); iconize(el);
   el.addEventListener('click', e => { const a = e.target.closest('[data-crf]')?.dataset.crf; if (a === 'close') el.remove(); if (a === 'end') { run.remove(); CLN.ot = null; CLN.run = false; } });
