@@ -178,6 +178,10 @@ export const HATS = [{ id: 'none', n: '없음', price: 0 }, { id: 'clear', n: '�
   { id: 'farmking', n: '🌾 농사왕 밀짚모자', price: 0, fk: 1, fx: { farmP: 8, goldP: 2 } },
   { id: 'huntking', n: '⚔️ 사냥왕 모자', price: 0, fk: 1, fx: { atkP: 2, expP: 2 } },
   { id: 'bingom', n: '🎱 빙고 마스터 모자', price: 0, fk: 1, bgc: 1, fx: { goldP: 2, expP: 1 } },
+  { id: 'jking', n: '👑 왕의 익선관', price: 0, fk: 1, bgc: 1, fx: { critD: 1 } },
+  { id: 'jqueen', n: '🎀 왕비의 큰머리', price: 0, fk: 1, bgc: 1, fx: { critD: 1 } },
+  { id: 'jgeneral', n: '⚔️ 장군 투구', price: 0, fk: 1, bgc: 1, fx: { atkP: 1 } },
+  { id: 'jscholar', n: '📖 선비 갓', price: 0, fk: 1, bgc: 1, fx: { atkP: 1 } },   // 2026-11-29 조선 세트 (이벤트 상점, 부위마다 이벤트 코인 30개, joseon-skin.py)
   { id: 'maid', n: '🎀 알바왕 머리띠', price: 0, fk: 1, fx: { goldP: 2, hpP: 1, cafeP: 10 } },
   { id: 'paladin', n: '🛡️ 팔라딘 투구', price: 0, fk: 1, fx: { jsk_paladin: 10 } },
   { id: 'warlock', n: '💀 워록 두건', price: 0, fk: 1, fx: { jsk_warlock: 10 } }, { id: 'wildhunter', n: '🐺 와일드헌터 늑대 두건', price: 0, fk: 1, fx: { jsk_wildhunter: 10 } }];   // 2026-11-23 와일드헌터 세트 (전직관 델빈 '스킨' 탭, 4부위: 두건·갑옷·눈·활)   // 2026-11-23 워록 세트 (전직관 멀린 '스킨' 탭)   // 2026-11-23 팔라딘 세트 (전직관 헤럴드 '스킨' 탭, 4부위: 투구·갑옷·눈·검). jobSk = 팔라딘 스킬 공격력   // 2026-11-22 알바왕(메이드복) 세트: 카페 '알바왕' 탭 보상. 경험치 효과는 넣지 않음 (사용자 요청)   // 2026-11-21 빙고 마스터 (이벤트 상점 이벤트 코인 상점, 효과는 임시)   // 2026-11-21 사냥왕 (사냥꾼 쉼터 보상)   // fk = 낚시점 '낚시왕' 보상 (2026-11-19, 상점에 안 팖)   // 2026-11-18 마법소녀 세트 (스킨샵)   // raid = 레이드에서만 얻음 (상점에 안 팖)
@@ -212,6 +216,10 @@ export const EYE_SKINS = [{ id: 'dot', n: '👀 기본 눈', price: 0 }, { id: '
   { id: 'farmking', n: '🌾 농사왕 눈', price: 0, fk: 1, fx: { crit: 2, farmP: 4 } },
   { id: 'huntking', n: '⚔️ 사냥왕 눈', price: 0, fk: 1, fx: { crit: 2, bossP: 3 } },
   { id: 'bingom', n: '🎱 빙고 마스터 눈', price: 0, fk: 1, bgc: 1, fx: { crit: 1, goldP: 2 } },
+  { id: 'jking', n: '👑 왕의 눈', price: 0, fk: 1, bgc: 1, fx: { critD: 1 } },
+  { id: 'jqueen', n: '🎀 왕비의 눈', price: 0, fk: 1, bgc: 1, fx: { critD: 1 } },
+  { id: 'jgeneral', n: '⚔️ 장군의 눈', price: 0, fk: 1, bgc: 1, fx: { atkP: 1 } },
+  { id: 'jscholar', n: '📖 선비의 눈', price: 0, fk: 1, bgc: 1, fx: { atkP: 1 } },
   { id: 'maid', n: '🎀 알바왕 눈', price: 0, fk: 1, fx: { crit: 1, goldP: 1, cafeP: 10 } },
   { id: 'paladin', n: '🛡️ 팔라딘 눈', price: 0, fk: 1, fx: { jsk_paladin: 10 } },
   { id: 'warlock', n: '💀 워록 눈', price: 0, fk: 1, fx: { jsk_warlock: 10 } }, { id: 'wildhunter', n: '🐺 와일드헌터 눈', price: 0, fk: 1, fx: { jsk_wildhunter: 10 } }];
@@ -241,6 +249,10 @@ export const SUITS = [
   { id: 'farmking', n: '🌾 농사왕 멜빵바지', price: 0, fk: 1, fx: { hpP: 4, farmP: 10 } },
   { id: 'huntking', n: '⚔️ 사냥왕 갑옷', price: 0, fk: 1, fx: { hpP: 4, defP: 3 } },
   { id: 'bingom', n: '🎱 빙고 마스터 코트', price: 0, fk: 1, bgc: 1, fx: { hpP: 1, goldP: 2 } },
+  { id: 'jking', n: '👑 곤룡포', price: 0, fk: 1, bgc: 1, fx: { critD: 1 } },
+  { id: 'jqueen', n: '🎀 왕비의 대례복', price: 0, fk: 1, bgc: 1, fx: { critD: 1 } },
+  { id: 'jgeneral', n: '⚔️ 장군 갑옷', price: 0, fk: 1, bgc: 1, fx: { atkP: 1 } },
+  { id: 'jscholar', n: '📖 선비 도포', price: 0, fk: 1, bgc: 1, fx: { atkP: 1 } },
   { id: 'maid', n: '🎀 알바왕 메이드복', price: 0, fk: 1, fx: { hpP: 2, defP: 1, goldP: 1, cafeP: 10 } },
   { id: 'paladin', n: '🛡️ 팔라딘 갑옷', price: 0, fk: 1, fx: { jsk_paladin: 10 } },
   { id: 'warlock', n: '💀 워록 로브', price: 0, fk: 1, fx: { jsk_warlock: 10 } },
@@ -320,6 +332,18 @@ export const WSKINS = [
   { t: 'sword', id: 'bingom', n: '🎱 빙고 마스터 검', price: 0, fk: 1, bgc: 1, fx: { atkP: 1, goldP: 2 } },
   { t: 'bow', id: 'bingom', n: '🎱 빙고 마스터 활', price: 0, fk: 1, bgc: 1, fx: { atkP: 1, goldP: 2 } },
   { t: 'staff', id: 'bingom', n: '🎱 빙고 마스터 지팡이', price: 0, fk: 1, bgc: 1, fx: { atkP: 1, goldP: 2 } },
+  { t: 'sword', id: 'jking', n: '👑 왕의 검', price: 0, fk: 1, bgc: 1, fx: { critD: 1 } },
+  { t: 'bow', id: 'jking', n: '👑 왕의 활', price: 0, fk: 1, bgc: 1, fx: { critD: 1 } },
+  { t: 'staff', id: 'jking', n: '👑 용 지팡이', price: 0, fk: 1, bgc: 1, fx: { critD: 1 } },
+  { t: 'sword', id: 'jqueen', n: '🎀 왕비의 검', price: 0, fk: 1, bgc: 1, fx: { critD: 1 } },
+  { t: 'bow', id: 'jqueen', n: '🎀 왕비의 활', price: 0, fk: 1, bgc: 1, fx: { critD: 1 } },
+  { t: 'staff', id: 'jqueen', n: '🎀 연꽃 지팡이', price: 0, fk: 1, bgc: 1, fx: { critD: 1 } },
+  { t: 'sword', id: 'jgeneral', n: '⚔️ 장군의 검', price: 0, fk: 1, bgc: 1, fx: { atkP: 1 } },
+  { t: 'bow', id: 'jgeneral', n: '⚔️ 장군의 활', price: 0, fk: 1, bgc: 1, fx: { atkP: 1 } },
+  { t: 'staff', id: 'jgeneral', n: '⚔️ 거북선 지팡이', price: 0, fk: 1, bgc: 1, fx: { atkP: 1 } },
+  { t: 'sword', id: 'jscholar', n: '📖 선비의 검', price: 0, fk: 1, bgc: 1, fx: { atkP: 1 } },
+  { t: 'bow', id: 'jscholar', n: '📖 선비의 활', price: 0, fk: 1, bgc: 1, fx: { atkP: 1 } },
+  { t: 'staff', id: 'jscholar', n: '📖 합죽선', price: 0, fk: 1, bgc: 1, fx: { atkP: 1 } },
   { t: 'sword', id: 'maid', n: '🎀 알바왕 검', price: 0, fk: 1, fx: { atkP: 1, goldP: 2, cafeP: 10 } },
   { t: 'bow', id: 'maid', n: '🎀 알바왕 활', price: 0, fk: 1, fx: { atkP: 1, goldP: 2, cafeP: 10 } },
   { t: 'staff', id: 'maid', n: '🎀 알바왕 먼지떨이', price: 0, fk: 1, fx: { atkP: 1, goldP: 2, cafeP: 10 } },
@@ -332,7 +356,7 @@ export const WSKINS = [
 const kingKeys = id => [id, 'suit:' + id, 'eye:' + id, 'wsk:sword:' + id, 'wsk:bow:' + id, 'wsk:staff:' + id];
 // 🎁 이벤트 상점 (2026-11-21): 이벤트 코인(life.bgc)으로 스킨 사기. 서버 /api/event/buy {k}
 // 2026-11-21 쓰는 물건 3종 (사면 바로 효과): 골드 주머니 = 내 레벨 사냥 min분어치 골드 · 쿠폰 = min분 동안 ×1.5 (같은 쿠폰을 또 사면 시간이 이어 붙음)
-export const EVENT_SHOP = { bingo: { coin: 'bgc', cost: 30, keys: kingKeys('bingom'), items: [
+export const EVENT_SHOP = { bingo: { coin: 'bgc', cost: 30, keys: ['bingom', 'jking', 'jqueen', 'jgeneral', 'jscholar'].flatMap(kingKeys), items: [   // 2026-11-29 조선 왕 · 왕비 · 장군 · 선비 세트 (모두 30개)
   { k: 'pouch', n: '골드 주머니', img: 'ev-pouch', cost: 10, min: 20 },   // 2026-11-26 사용자: 내 실제 사냥 20분어치 (예전 1시간)
   { k: 'cexp', n: '경험치 1.5배 쿠폰', img: 'ev-cexp', cost: 10, min: 30, cpn: 'exp' },
   { k: 'cgold', n: '골드 1.5배 쿠폰', img: 'ev-cgold', cost: 10, min: 30, cpn: 'gold' },
