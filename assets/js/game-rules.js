@@ -948,7 +948,7 @@ export const SAUNA = { open: true, expDiv: 10, buffSec: 1800, buffMin: 30, fx: {
 // 2026-11-28 사용자: 광장을 돌아다니는 민대21 NPC (첫 Lv.200). 말 걸면 공격력/마력 +5% 20분 · 쿨타임 20분. 민대21 본인이 말 걸면 '현재 모습으로 바꿀까요?'
 export const MINDAE = { nick: '민대21', fx: { atkP: 5 }, min: 20, cd: 20 };
 export const saunaBuffLeft = c => Math.max(0, (c.life?.sauB || 0) - Date.now());
-export const WISH_N = { pots: [10, 100], bgc: [10, 30], tix: [1, 3] };
+export const WISH_N = { pots: [10, 100], bgc: [1, 20], tix: [1, 3] };   // 2026-11-29 사용자: 이벤트 코인 1~20개 (예전 10~30)
 //              [id, 아이콘, 이름, Lv.1 확률, Lv.100 확률]
 export const WISH_K = [['pots', '🍹', '음료', 50, 30], ['atk', '⚔️', '공격력 버프', 10, 18], ['gold', '💰', '골드 버프', 10, 18], ['exp', '📘', '경험치 버프', 10, 18],
   ['bgc', '🟡', '이벤트 코인', 5, 5], ['tix', '🎫', '황금 던전 티켓', 3, 5], ['golden', '👑', '황금기', 2, 5.7], ['jackpot', '💰', '잭팟', 10, .3]];   // 2026-11-23 사용자: Lv.100 잭팟 1 → 0.3%, 줄어든 0.7%p는 황금기로 (5 → 5.7%)
