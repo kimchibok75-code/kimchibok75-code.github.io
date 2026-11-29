@@ -1794,7 +1794,7 @@ body.clone #app > :not(.stage), body.clone #chat, body.clone .hud, body.clone #q
 #cloneRun .cr-res { display: flex; gap: 14px; flex-wrap: wrap; padding: 0 12px 8px; color: #dfe6f0; font-size: 13px; } #cloneRun .cr-res span { border-left: 4px solid var(--jc); padding-left: 6px; }
 #cloneRun .cr-row { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; min-height: 0; } #cloneRun iframe { width: 100%; height: 100%; border: 0; background: #000; }
 #cloneRun .cr-final { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(8,10,16,.72); padding: 16px; } #cloneRun .cr-card { background: #fffdf7; color: var(--ink); border: 3px solid var(--ink); border-radius: 16px; padding: 18px 20px; max-width: 640px; width: 100%; } #cloneRun .cr-card table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 14px; } #cloneRun .cr-card th, #cloneRun .cr-card td { padding: 6px 4px; border-bottom: 1px solid #e3dccb; text-align: left; white-space: nowrap; } #cloneRun .cr-bar { display: inline-block; width: 70px; height: 9px; background: #ece5d4; border-radius: 9px; overflow: hidden; vertical-align: middle; } #cloneRun .cr-bar i { display: block; height: 100%; } #cloneRun .cr-card p { font-size: 12px; color: var(--ink-soft); margin: 0 0 10px; }
-#cloneRun .cr-grid { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 1fr; gap: 3px; min-height: 0; } #cloneRun .cr-grid.sw { grid-template-columns: repeat(9, 1fr); } #cloneRun .cr-grid iframe { width: 100%; height: 100%; border: 0; background: #000; }
+#cloneRun .cr-grid { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 1fr; gap: 3px; min-height: 0; } #cloneRun .cr-grid.sw { grid-template-columns: repeat(9, 1fr); } #cloneRun .cr-grid.ot { grid-template-columns: repeat(6, 1fr); } #cloneRun .cr-grid iframe { width: 100%; height: 100%; border: 0; background: #000; }
 @media (max-width: 760px) { #cloneRun .cr-row { grid-template-columns: 1fr; grid-template-rows: repeat(3, 1fr); } }
 .cl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; margin: 6px 0 12px; } .cl-f { display: flex; flex-direction: column; gap: 3px; font-size: 13px; font-weight: 700; } .cl-f input, .cl-f select { padding: 6px 8px; border: 2px solid var(--ink); border-radius: 8px; font: inherit; }
 .hb-sk .sk.up { background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--uc) 30%, #fff), color-mix(in srgb, var(--uc) 85%, #000)); border-color: color-mix(in srgb, var(--uc) 55%, #000); }   /* 2026-11-24 전직 Lv.120 강화 스킬: 직업 색 바탕 */
@@ -2400,7 +2400,7 @@ import { DW, DH, DONG_NAME, dTileAt, dSolid, dSoft, DTREES, DBENCH, DGATE, DSPAW
 import { CW, CH, JOBC_NAME, cTileAt, cSolid, cSoft, CTREES, JOBC, CGATE_X, CSPAWN, CEXIT_Y } from './assets/js/game-jobc.js?v=__BUILD__';   // 2026-11-23 전직의 숲 (전직 센터)
 // 2026-11-24 👥 분신 시험 (아래 "분신 시험" 블록 설명). 어디서나 먼저 쓸 수 있게 맨 위에
 const CLONE_JOBS = ['paladin', 'wildhunter', 'warlock'], CLONE_RAW = ['sword', 'bow', 'staff'], CLONE_RAW_LV = 90, CLONE_X = 10, CLONE_SEC = 900;   // 2026-11-24 사용자: 분신 시험 10배속   // 2026-11-24 Lv.90 전직 없는 시험(raw)도   // 2026-11-24 사용자: 5배속으로 6분 (보스 없이)
-const CLONE = (() => { try { const q = new URLSearchParams(location.search), j = q.get('clone'); return j && (JOBS[j] || CLASSES[j]) && window.parent !== window ? { job: j, f: Math.max(0, Math.min(FIELDS.length - 1, +q.get('cf') || 0)), x: Math.max(1, Math.min(20, +q.get('x') || CLONE_X)), vk: q.get('vk') || '', sec: Math.max(60, +q.get('sec') || CLONE_SEC), on: false, deaths: 0, t0: 0 } : null; } catch { return null; } })();
+const CLONE = (() => { try { const q = new URLSearchParams(location.search), j = q.get('clone'); return j && (JOBS[j] || CLASSES[j]) && window.parent !== window ? { job: j, f: Math.max(0, Math.min(FIELDS.length - 1, +q.get('cf') || 0)), x: Math.max(1, Math.min(20, +q.get('x') || CLONE_X)), vk: q.get('vk') || '', ot: q.has('ot') ? +q.get('ot') : null, sec: Math.max(60, +q.get('sec') || CLONE_SEC), on: false, deaths: 0, t0: 0 } : null; } catch { return null; } })();
 // 2026-11-25 값 비교 시험: 주소 sr(회전 베기 칸) · sn(마리) · sm(회전 베기 %) · bx(강화 연속 사격 발) · bm(그 %) · fm(폭발하는 불덩이 %) → 이 화면에서만 Lv.120 값을 바꿈
 if (CLONE) { const q = new URLSearchParams(location.search), g = k => q.has(k) ? +q.get(k) : NaN;
   if (g('sr') > 0) SK_UP_R.spin = g('sr'); if (g('sn') > 0) SK_UP.sword.spin = g('sn'); if (g('sm') > 0) SK_UP.sword.m = g('sm') / 100 / 1.9;
@@ -3079,7 +3079,7 @@ function goptUi() { document.documentElement.style.setProperty('--uia', String(G
 if (CLONE) { GOPT.shake = false; GOPT.fx = false; GOPT.dmg = 15; }   // 2026-11-25 분신 시험 화면: 흔들림 · 스킬 이펙트 끔 (테스트 속도)
 const SHK = v => GOPT.shake ? v : 0;   // 흔들림을 끄면 0
 const GFX = { lv: GFX_LV, ...({ high: { dpr: 2, fps: PHONE ? 60 : 0, fx: 1, ppl: 999, deco: 2 }, mid: { dpr: 1.5, fps: 60, fx: .6, ppl: 30, deco: 1 }, low: { dpr: PHONE ? 1.15 : 1, fps: 30, fx: .3, ppl: 12, deco: 0 } })[GFX_LV] };
-if (CLONE) Object.assign(GFX, { lv: 'low', dpr: .5, fps: 0, fx: 0, ppl: 0, deco: 0 });   // 2026-11-25 분신 시험 화면: 해상도 낮게 · 꾸밈 없음
+if (CLONE) Object.assign(GFX, { lv: 'low', dpr: CLONE.ot != null ? .3 : .5, fps: 0, fx: 0, ppl: 0, deco: 0 });   // 2026-11-29 무기 옵션 시험(ot)은 해상도 더 낮게 · 30번에 한 번 그림 · 바깥 화면은 안 그림(CLN.run)   // 2026-11-25 분신 시험 화면: 해상도 낮게 · 꾸밈 없음
 const GFX_LOW = GFX.lv === 'low';
 vfxLevel(GFX.fx); jfxLevel(GFX.fx); vfxOn(GOPT.fx); jfxOn(GOPT.fx); goptUi(); jfxLoad(); jfxArt(k => ART[k]); for (const f of FIELDS) setIconOverride('fi_' + f.id, `assets/img/town/fi-${f.id}.webp?v=__BUILD__`);   /* 2026-11-26 사냥터 아이콘 그림 */ setIconOverride('sanct', 'assets/img/town/sk-sanct.webp'); setIconOverride('upsword', 'assets/img/town/sk-upsword.webp'); setIconOverride('upbow', 'assets/img/town/sk-upbow.webp'); setIconOverride('upstaff', 'assets/img/town/sk-upstaff.webp');   /* 2026-11-24 Lv.120 강화 스킬 */ setIconOverride('judge', 'assets/img/town/sk-judge.webp'); setIconOverride('grasp', 'assets/img/town/sk-grasp.webp'); setIconOverride('curse', 'assets/img/town/sk-curse.webp'); setIconOverride('herd', 'assets/img/town/sk-herd.webp'); setIconOverride('gust', 'assets/img/town/sk-gust.webp');   /* 2026-11-23 팔라딘 스킬 아이콘 (사용자 그림) */   /* 2026-11-23 전직 연출: 그래픽 설정 · 소환수 이미지 슬롯 불러오기 (assets/img/summon/, 없으면 도형) */ if (GFX_LOW) document.documentElement.classList.add('gfx-low');   // 낮음: 창·글자 그림자도 끔 (CSS .gfx-low)
 const SPR_K = Math.min(PHONE ? [1.5, 1.25, 1, 1][LOWMEM] : 2, { high: 9, mid: PHONE ? 1.25 : 1.5, low: 1 }[GFX.lv]);   // 건물·나무 그림 해상도
@@ -4329,7 +4329,7 @@ function frame(now) {
   requestAnimationFrame(frame);
   if (GFX.fps && now - last < 1000 / GFX.fps - 4) return;   // 2026-11-24 휴대폰은 '높음'도 60번까지 (90·120Hz 화면에서 배터리를 두 배로 쓰던 것) · 2026-11-22 그래픽 '보통'·'낮음'은 1초에 60·30번만 그림
   apTick(now - last); const dt = Math.min(.05, (now - last) / 1000); last = now; clock += dt;
-  if (!$('#app').hidden && !S.away && !SV.on) { try { update(dt, now); if (!CLONE || ++frame.n % 8 === 0) { const r0 = performance.now(); render(now); drawStick(); if (TEST_SRV) perfTick(performance.now() - r0); } } catch (e) { showErr(e); } }   // 2026-11-25 분신 시험 화면은 8번에 한 번만 그림 (계산은 매번)   // 화면 보호기 중에는 안 그림   // 오류가 나도 게임이 멈추지 않게
+  if (!$('#app').hidden && !S.away && !SV.on && !CLN.run) { try { update(dt, now); if (!CLONE || ++frame.n % (CLONE.ot != null ? 30 : 8) === 0) { const r0 = performance.now(); render(now); drawStick(); if (TEST_SRV) perfTick(performance.now() - r0); } } catch (e) { showErr(e); } }   // 2026-11-25 분신 시험 화면은 8번에 한 번만 그림 (계산은 매번)   // 화면 보호기 중에는 안 그림   // 오류가 나도 게임이 멈추지 않게
 }
 // 화면 이동은 실제 화면 점(기기 픽셀) 단위로 맞춤: 배율 125%·150% 화면에서 1칸·2칸씩 들쭉날쭉 움직이며 떨리던 것 해결
 const pxR = v => Math.round(v * DPR) / DPR;
@@ -11200,6 +11200,7 @@ function cloneApply(job) {
   me.life = { ...me.life, jc: I.job ? { job, sk: { [job]: 7 }, had: [job] } : undefined, sk: Object.fromEntries(SKILLS.map(s => [s.id, SK_NEED[SK_MAX - 1]])) };
   me.equip = Object.fromEntries(Object.entries(me.equip || {}).map(([k, it]) => [k, it ? { ...it, o: [] } : it]));   // 2026-11-24 사용자: 장비 옵션은 모두 빼고 비교
   me.pots = { s: 999, l: 999, xl: 999 }; DV++;
+  if (CLONE?.ot != null) otApply(job);   // 2026-11-29 무기 옵션 시험
 }
 function cloneDraw() {   // 마을: 셋이 나란히
   CLIST().forEach((job, i) => {
@@ -11300,7 +11301,7 @@ function crShow() {
   const el = document.getElementById('crRes'); if (!el) return;
   el.innerHTML = CLIST().map(j => { const r = CLN.res[j], I = CI(j); return `<span style="--jc:${I.c}">${I.i} ${I.n}: ${r ? `${CLONE_SEC / 60}분 처치 ${r.kills}마리 · 쓰러짐 ${r.deaths}번 · 초당 피해 ${fmtTile(r.dps)}` : '사냥 중…'}</span>`; }).join(''); iconize(el);
 }
-addEventListener('message', e => { if (CLONE || e.origin !== location.origin || !e.data?.clone || !(JOBS[e.data.clone] || CLASSES[e.data.clone])) return; if (CLN.sweep) { CLN.res[e.data.f + ':' + e.data.vk] = e.data; return sweepShow(); } if (CLN.grid) { CLN.res[e.data.f + ':' + e.data.clone] = e.data; return gridShow(); } CLN.res[e.data.clone] = e.data; crShow(); if (CLIST().every(j => CLN.res[j])) crFinal(); });
+addEventListener('message', e => { if (CLONE || e.origin !== location.origin || !e.data?.clone || !(JOBS[e.data.clone] || CLASSES[e.data.clone])) return; if (CLN.ot) { CLN.res[e.data.vk] = e.data; return otShow(); } if (CLN.sweep) { CLN.res[e.data.f + ':' + e.data.vk] = e.data; return sweepShow(); } if (CLN.grid) { CLN.res[e.data.f + ':' + e.data.clone] = e.data; return gridShow(); } CLN.res[e.data.clone] = e.data; crShow(); if (CLIST().every(j => CLN.res[j])) crFinal(); });
 function crFinal() {   // 2026-11-24 셋 다 끝나면 결과 창 (가장 많이 잡은 직업 = 100%)
   const run = document.getElementById('cloneRun'); if (!run || run.querySelector('.cr-final')) return;
   const best = Math.max(1, ...CLIST().map(j => CLN.res[j].kills)), min = CLONE_SEC / 60;
@@ -11310,10 +11311,54 @@ function crFinal() {   // 2026-11-24 셋 다 끝나면 결과 창 (가장 많이
   run.appendChild(el); iconize(el);
   el.addEventListener('click', e => { const a = e.target.closest('[data-crf]')?.dataset.crf; if (a === 'close') el.remove(); if (a === 'end') run.remove(); });
 }
+// 2026-11-29 사용자: 무기 옵션 시험 — 한 직업을 Lv.180 · 모든 스킨(레이드 스킨 최고) · 6칸 9단계 신화 +20 · 능력치는 주 능력치에 몰아서, 무기 옵션 세 줄(최대치)만 다르게
+// 대표 조합 6가지 × 같은 조합 3번(평균) = 화면 18개를 동시에 10배속. 방어구 옵션 · 보스는 없음 (보스 피해 옵션은 이 시험에선 힘이 안 남)
+const OT_SET = [
+  { n: '공격력 · 치명타 · 치명타 피해', o: ['atkP', 'crit', 'critD'] }, { n: '공격력 · 공격 속도 · 필살기', o: ['atkP', 'aspd', 'sp'] },
+  { n: '치명타 · 치명타 피해 · 필살기', o: ['crit', 'critD', 'sp'] }, { n: '공격력 · 보스 피해 · 필살기', o: ['atkP', 'bossP', 'sp'] },
+  { n: '공격 속도 · 치명타 · 치명타 피해', o: ['aspd', 'crit', 'critD'] }, { n: '공격력 · 치명타 · 공격 속도', o: ['atkP', 'crit', 'aspd'] },
+], OT_LV = 180, OT_SEC = 600, OT_X = 10, OT_REP = 3, OT_F = 'library';
+const otLine = k => [k, optRange(k, 9, 'myth')[1]];
+function otApply(job) {   // iframe 안: 시험 조건으로 캐릭터를 바꿈 (서버에는 안 보냄)
+  const I = CI(job), cls = I.cls, mk = { sword: 0, bow: 1, staff: 2 }[cls], s = [5, 5, 5, 5]; s[mk] += totalPoints(OT_LV);
+  me.lv = OT_LV; [me.str, me.dex, me.int, me.luk] = s;
+  me.equip = Object.fromEntries([...WEAPON_SLOTS, ...ARMOR_SLOTS].map(k => [k, { id: 'ot-' + k, slot: k, st: 9, g: 'myth', o: k === cls ? (OT_SET[CLONE.ot]?.o || []).map(otLine) : [] }]));
+  me.enh = Object.fromEntries([...WEAPON_SLOTS, ...ARMOR_SLOTS].map(k => [k, 20]));
+  const raid = Object.values(RAID_BOSS).flatMap(b => raidSet(b.set)), need = 2 ** (RSK.max - 1);
+  me.hats = [...new Set([...(me.hats || []), ...HATS.map(h => h.id), ...EYE_SKINS.filter(e => e.id !== 'dot').map(e => 'eye:' + e.id), ...SUITS.map(x => 'suit:' + x.id), ...WSKINS.map(wskKey), ...ACCS.map(a => 'acc:' + a.id), ...raid])];
+  me.life = { ...me.life, rsk: Object.fromEntries(raid.map(k => [k, need])) }; DV++;
+}
+function optTest(job) {
+  document.getElementById('cloneRun')?.remove(); closeModal();
+  const fi = FIELDS.findIndex(x => x.id === OT_F), I = CI(job);
+  CLN.mode = 'job'; CLN.res = {}; CLN.grid = CLN.sweep = null; CLN.ot = { job, fi }; CLN.run = true;
+  const el = document.createElement('div'); el.id = 'cloneRun';
+  const frames = OT_SET.flatMap((v, i) => Array.from({ length: OT_REP }, (_, r) => { const q = new URLSearchParams(location.search); q.set('clone', job); q.set('cf', fi); q.set('x', OT_X); q.set('vk', i + '_' + r); q.set('sec', OT_SEC); q.set('ot', i); return `<iframe src="game.html?${q}" title="${v.n} ${r + 1}"></iframe>`; })).join('');
+  el.innerHTML = `<div class="cr-top"><b>⚔️ 무기 옵션 시험 · ${I.i} ${I.n} · Lv.${OT_LV} · ${FIELDS[fi].i} ${FIELDS[fi].n} · 조합 ${OT_SET.length}개 × ${OT_REP}번 = 화면 ${OT_SET.length * OT_REP}개 · ⏩ ${OT_X}배속 · 게임 시간 ${OT_SEC / 60}분 · 화면이 거의 안 움직여도 계산은 돌아요</b><button type="button" class="cr-x">✕ 끝내기</button></div><div class="cr-res" id="crRes"></div><div class="cr-grid ot">${frames}</div>`;
+  document.body.appendChild(el); iconize(el); el.querySelector('.cr-x').onclick = () => { el.remove(); CLN.ot = null; CLN.run = false; }; otShow();
+}
+function otShow() {
+  const el = document.getElementById('crRes'); if (!el || !CLN.ot) return;
+  const n = Object.keys(CLN.res).length, all = OT_SET.length * OT_REP;
+  el.textContent = n < all ? `사냥 중… ${n} / ${all} 끝남` : '다 끝났어요!';
+  if (n >= all) otFinal();
+}
+function otFinal() {   // 조합마다 3번 평균 → 가장 많이 잡은 조합 = 100%
+  const run = document.getElementById('cloneRun'); if (!run || run.querySelector('.cr-final')) return;
+  const got = (i, k) => Array.from({ length: OT_REP }, (_, r) => CLN.res[i + '_' + r]?.[k] || 0), av = (i, k) => got(i, k).reduce((a, b) => a + b, 0) / OT_REP;
+  const rows = OT_SET.map((v, i) => ({ v, kills: av(i, 'kills'), dps: av(i, 'dps'), deaths: av(i, 'deaths'), spread: Math.max(...got(i, 'kills')) - Math.min(...got(i, 'kills')) })).sort((a, b) => b.kills - a.kills);
+  const best = Math.max(1, rows[0].kills), I = CI(CLN.ot.job), F = FIELDS[CLN.ot.fi];
+  const el = document.createElement('div'); el.className = 'cr-final';
+  el.innerHTML = `<div class="cr-card" style="max-width:860px"><h3>⚔️ 무기 옵션 시험 결과 · ${I.i} ${I.n} · Lv.${OT_LV} · ${F.n} · ${OT_SEC / 60}분</h3><table><tr><th>순위</th><th>무기 옵션 (9단계 신화 최대치)</th><th>처치 (3번 평균)</th><th>1위 대비</th><th>3번 차이</th><th>초당 피해</th><th>쓰러짐</th></tr>
+    ${rows.map((x, k) => `<tr${k === 0 ? ' style="background:#fff1b8"' : ''}><td><b>${k + 1}</b></td><td><b>${x.v.n}</b><br><small>${x.v.o.map(o => `${OPTS[o].n} +${otLine(o)[1]}${OPTS[o].u}`).join(' · ')}</small></td><td><b>${Math.round(x.kills).toLocaleString()}</b></td><td><span class="cr-bar"><i style="width:${x.kills / best * 100}%;background:${I.c}"></i></span> ${(x.kills / best * 100).toFixed(1)}%</td><td>${Math.round(x.spread)}</td><td>${fmtTile(x.dps)}</td><td>${x.deaths.toFixed(1)}</td></tr>`).join('')}</table>
+    <p>같은 조합을 3번 동시에 돌린 평균이에요. 순위 차이가 '3번 차이'(가장 많이 − 가장 적게)보다 작으면 운 차이일 수 있어요. 보스가 없는 시험이라 보스 피해 옵션은 힘을 못 써요. 방어구 옵션 없음 · 모든 스킨(레이드 스킨 최고) · 6칸 9단계 신화 +20 · 스킬 모두 Lv.10 · 전직 스킬 모두.</p><div class="actions"><button type="button" class="btn" data-crf="close">결과 닫기</button><button type="button" class="btn main" data-crf="end">✕ 시험 끝내기</button></div></div>`;
+  run.appendChild(el); iconize(el);
+  el.addEventListener('click', e => { const a = e.target.closest('[data-crf]')?.dataset.crf; if (a === 'close') el.remove(); if (a === 'end') { run.remove(); CLN.ot = null; CLN.run = false; } });
+}
 function cloneEnter() {   // iframe 안: 마을 없이 바로 그 사냥터
   $('#gate').hidden = true; $('#app').hidden = false; document.body.classList.add('clone');
   cloneApply(CLONE.job); me.hp = derive().maxHp; CLONE.on = true; resize();
-  const tag = document.createElement('div'); tag.id = 'cloneTag'; tag.textContent = `${FIELDS[CLONE.f].i} ${CI(CLONE.job).i} ${CI(CLONE.job).n} · Lv.${me.lv} · ⏩ ${CLONE.x}배속 · ${CLONE_SEC / 60}분`; document.body.appendChild(tag); iconize(tag);
+  const tag = document.createElement('div'); tag.id = 'cloneTag'; tag.textContent = `${FIELDS[CLONE.f].i} ${CI(CLONE.job).i} ${CI(CLONE.job).n} · Lv.${me.lv} · ⏩ ${CLONE.x}배속 · ${CLONE.sec / 60}분${CLONE.ot != null ? ' · ' + OT_SET[CLONE.ot]?.n : ''}`; document.body.appendChild(tag); iconize(tag);
   const f = FIELDS[CLONE.f];
   Promise.race([loadHuntBg(f), new Promise(r => setTimeout(r, 6000))]).then(() => {
     enterHunt({ f: CLONE.f, start: Date.now(), t: 0, boss: 1e6, cd: {}, kills: 0, exp: 0, gold: 0, drops: 0 });   // 2026-11-24 6분 재는 동안 보스 없음 (직업마다 보스전 시간이 달라 비교가 흐려짐)
@@ -11322,7 +11367,7 @@ function cloneEnter() {   // iframe 안: 마을 없이 바로 그 사냥터
 }
 function cloneDone() {
   if (CLONE.done) return; CLONE.done = 1;
-  const r = { clone: CLONE.job, f: CLONE.f, vk: CLONE.vk, kills: HT.loc.kills, deaths: CLONE.deaths, sec: Math.round(CLONE.gt || 0), dps: Math.round(raidDps(derive())) };
+  const r = { clone: CLONE.job, f: CLONE.f, vk: CLONE.vk, kills: HT.loc.kills, exp: Math.round(HT.loc.exp || 0), deaths: CLONE.deaths, sec: Math.round(CLONE.gt || 0), dps: Math.round(raidDps(derive())) };
   try { parent.postMessage(r, location.origin); } catch {}
   const el = document.createElement('div'); el.id = 'cloneEnd'; el.innerHTML = `<b>⏱ ${CLONE.sec / 60}분 끝!</b><span>${CI(CLONE.job).n} · 게임 시간 ${fmtSec(r.sec)}</span><span>처치 ${r.kills}마리 · 쓰러짐 ${r.deaths}번</span>`; document.body.appendChild(el);
 }
@@ -16673,7 +16718,7 @@ const ADM_VIEW = {
       body: `<div class="adm-info">테스트 계정 전용이에요. <b>내 캐릭터만</b> 바뀌고, 쓴 기록은 서버에 남아요.</div>
         <div class="btns cheat">${B('raid', 0, '🐉 드래곤 레이드 지금 열기')}${B('raid', 1, '👹 오우거 레이드 지금 열기')}${B('god', 0, god ? '😇 갓모드 끄기' : '😇 갓모드 켜기')}</div>
         <div class="btns cheat">${B('gold', 1e6, '🪙 골드 +100만')}${B('gold', 1e8, '🪙 골드 +1억')}${B('lvup', 1, '⬆️ +1업')}${B('lvup', 10, '⏫ +10업')}${B('lv', 55, '🌟 55레벨')}${B('lv', 1, '🌱 1레벨로')}${B('pots', 0, '🥤 물약·체력 가득')}</div>
-        <div class="btns cheat">${B('gear', 0, '🗡️ 최고 장비 + 최고 강화')}${B('titles', 0, '🏷️ 칭호 모두')}${B('skins', 0, '👕 모든 스킨')}${B('rskmax', 0, '⭐ 레이드 스킨 최고')}${B('skmax', 0, '⚡ 스킬 최고')}${JOB_OPEN ? B('jobk', 0, '🎖️ 전직 처치 수 채우기') + B('jobreset', 0, '🎖️ 전직 기록 지우기') : ''}${B('rsc', 0, '🔄 옵션 변경권 +10장씩')}${B('gus', 0, '⬆️ 등급 업 주문서 +10')}${TEST_SRV ? B('heist', 0, '💰 도둑 사건 열기 (시험)') : ''}${B('heistclose', 0, '🔒 도둑 사건 모두 닫기')}${TEST_SRV ? B('clonesweep', 0, '🔬 Lv.120 검증: 태엽 · 마도서관 · Lv.120 있음 3번씩 · 10분 (10배속)') + B('clonegrid', 0, '👥 한꺼번에 시험: 태엽·마도서관 × 3직업 (5배속)') + B('clone', 'job', CLN.on && CLN.mode === 'job' ? '👥 분신 시험 끄기' : '👥 분신 시험 (전직)') + B('clone', 'raw', CLN.on && CLN.mode === 'raw' ? `👥 Lv.${CLONE_RAW_LV} 분신 끄기` : `👥 Lv.${CLONE_RAW_LV} 분신 시험 (전직 없이)`) : ''}</div>
+        <div class="btns cheat">${B('gear', 0, '🗡️ 최고 장비 + 최고 강화')}${B('titles', 0, '🏷️ 칭호 모두')}${B('skins', 0, '👕 모든 스킨')}${B('rskmax', 0, '⭐ 레이드 스킨 최고')}${B('skmax', 0, '⚡ 스킬 최고')}${JOB_OPEN ? B('jobk', 0, '🎖️ 전직 처치 수 채우기') + B('jobreset', 0, '🎖️ 전직 기록 지우기') : ''}${B('rsc', 0, '🔄 옵션 변경권 +10장씩')}${B('gus', 0, '⬆️ 등급 업 주문서 +10')}${TEST_SRV ? B('heist', 0, '💰 도둑 사건 열기 (시험)') : ''}${B('heistclose', 0, '🔒 도둑 사건 모두 닫기')}${TEST_SRV ? CLONE_JOBS.map(j => B('opttest', j, `⚔️ 무기 옵션 시험 · ${JOBS[j].i} ${JOBS[j].n} (Lv.${OT_LV} · 18개)`)).join('') + B('clonesweep', 0, '🔬 Lv.120 검증: 태엽 · 마도서관 · Lv.120 있음 3번씩 · 10분 (10배속)') + B('clonegrid', 0, '👥 한꺼번에 시험: 태엽·마도서관 × 3직업 (5배속)') + B('clone', 'job', CLN.on && CLN.mode === 'job' ? '👥 분신 시험 끄기' : '👥 분신 시험 (전직)') + B('clone', 'raw', CLN.on && CLN.mode === 'raw' ? `👥 Lv.${CLONE_RAW_LV} 분신 끄기` : `👥 Lv.${CLONE_RAW_LV} 분신 시험 (전직 없이)`) : ''}</div>
         ${TEST_SRV ? `<div class="btns cheat"><b style="width:100%">🎖️ 바로 전직 (연출 · 비용 · 조건 없음)</b>${Object.keys(JOBS).map(j => B('jobset', j, `${JOBS[j].i} ${JOBS[j].n}${jobOf(me) === j ? ' ✔' : ''}`)).join('')}</div>` : ''}
         <div class="btns cheat">${B('wood', 1000, '🪵 목재 +1000')}${B('stone', 1000, '🪨 석재 +1000')}${B('fishmax', 1, '🎣 낚싯대·미끼 최고')}${B('farmmax', 1, '🧺 호미·비료 최고')}${B('farm', 0, '🌾 텃밭 다 자람')}${B('work', 0, '🪓 알바 창고 가득')}${B('cool', 0, '⏱️ 기다림 없애기')}</div>
         <label class="adm-ck"><input type="checkbox" data-x="lgonly:0" ${me.life?.lgOnly ? 'checked' : ''}> 🐟 전설 물고기만 낚이기 (던지면 늘 낚임)</label>
@@ -16682,6 +16727,7 @@ const ADM_VIEW = {
       async on(x, btn, el) {
         let [k, n] = x.split(':');
         if (k === 'raid') { const bs = ['rdragon', 'ogre', 'lich'][+n] || 'rdragon'; await api('/api/admin/raid', { boss: bs }); closeModal(); toast(`${{ ogre: '👹 오우거', lich: '☠️ 서리 해골 군주' }[bs] || '🐉 드래곤'} 레이드 모집을 열었어요 (2분, 모두에게 창이 떠요)`); RAIDQ.asked = 0; setTimeout(raidCheck, 300); return; }
+        if (k === 'opttest') return optTest(n);   // 2026-11-29 무기 옵션 시험
         if (k === 'clonesweep') return cloneSweep();   // 2026-11-25
         if (k === 'clonegrid') return cloneGrid();   // 2026-11-25 누르면 바로 시작
         if (k === 'clone') { cloneToggle(n === 'raw' ? 'raw' : 'job'); return openAdmin('cheat', true); }
