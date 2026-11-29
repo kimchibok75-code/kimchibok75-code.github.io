@@ -21,6 +21,8 @@
 - 게임 서버 ORIGINS에 https://kimchibok.pages.dev 추가 · 버전 확인(verNow)은 kimchibok.com → kimchibok.pages.dev 순서로
 - 2026-11-29 도메인: 후이즈 네임서버 → Cloudflare(lochlan · opal.ns.cloudflare.com), Cloudflare 존 kimchibok.com(Free). Pages 사용자 도메인 kimchibok.com · www.kimchibok.com 둘 다. **www는 모든 html 맨 위 스크립트가 www 없는 주소로 넘김** (로그인 · 설정이 주소마다 따로 저장되지 않게). 게임 서버 verNow는 pages.dev를 먼저 읽음 (주소가 옮겨 가는 동안 예전 사이트 버전을 읽어 최신 화면을 막았음). GitHub 계정은 다시 보이고 push 됨 — 코드 보관용으로만
 
+- 2026-11-29 그 밖에: 모드 추천 스팀 정보는 kimchibok-live가 12시간마다 KV d:modsteam.json → app.js가 mods.json 위에 덮어씀 · 레벨 랭킹 200레벨끼리는 life.lv200(도달 시각) 빠른 순 · 게임 서버 verOk는 2026-12-01 12시까지 예전 지문(4fe27212, a31b6023)도 받음(VER_OLD) · 저장소 비공개 전환은 하지 않기로 (사용자)
+
 ## 🌱 생활 대규모 업데이트 = 별도 폴더 · `life` 브랜치 (2026-11-25 사용자 결정)
 - 작업 폴더가 둘: **`김치복 홈페이지`** (main = 진짜 서버와 같음, 급한 수정용) / **`김치복 홈페이지 (생활)`** (life 브랜치 = 생활 대개편, git worktree로 연결된 같은 저장소)
   - 지금 열린 폴더가 어느 쪽인지 `git branch --show-current`로 먼저 확인. 생활 개편 코드는 **life 폴더에서만**, 급한 수정은 **main 폴더에서만**
@@ -1664,7 +1666,7 @@
 - 2026-11-24 전직 스킬 처치 조건 낮춤 (사용자): Lv.110 2만 → 1만 · Lv.120 5만 → 3만 (`JOB_SK_KILLS`). 직업 스킨 세트(2만·4만·6만·8만)는 그대로
 - 2026-11-24 사냥터 렉(혼자): 맞을 때마다 걸리던 멈칫(hit-stop, 0.05~0.1초 동안 8% 속도)이 #57 뒤 여러 마리 동시 타격으로 거의 끊이지 않았음 → `hitStop(s, force)` 실제 시간 0.4초에 한 번까지 (보스 처치는 늘). 사람이 맞는 멈칫(gimHit · envDmg)은 그대로. drawPetFx 음수 반지름 오류(본 서버 오류 기록)도 고침
 
-### ⚔️ 한 몸 두뇌: 채팅 배틀 (사우나 미니게임) — 2026-11-29 (아직 배포 안 함, 사용자 지시서 Downloads/sauna_chat_battle_spec.pdf v1.0)
+### ⚔️ 한 몸 두뇌: 채팅 배틀 (사우나 미니게임) — 2026-11-29 (**본 서버 배포함**, 배포 전 D1 북마크 00000364-00000e45-00005132-afac50d95d741bc91ca23aac1d763bcc, 사용자 지시서 Downloads/sauna_chat_battle_spec.pdf v1.0)
 - **사우나 안에서만**. 꺼짐이 기본, 김치복(관리자 is_admin)이 사우나 현황판 바로 아래 `#btBox` '개발자 전용 · 채팅 배틀 활성화' → 20초 모집(2~20명, 사우나에 있는 사람만 참가 · 취소) → 무작위 두 팀(차이 최대 1) → 3초 → 120초 경기 → 결과 60초 뒤 꺼짐. 보상 없음
 - 규칙 game-rules.js `BATTLE` · `BATTLE_CMDS` · `battleCmd`(공백 지우고 정확히 같을 때만) · `battleTally`(1등 하나, 동률 · 없음 = 대기) · `battleTurn`(이동 · 충돌 → 방어 → 공격/스킬 → 피해 동시 → 쿨타임 · 승패) · `battleTeams`. 9×7, 장애물 4칸, 시작 r(1,3) b(7,3)
 - 서버 DO **`Battle`** (`game-worker/src/battle.js`, 바인딩 BATTLE, wrangler 마이그레이션 **v8**, 웹소켓 `/battle-ws`): 0.25초 알람(우리 팀 표 1초 4번까지 `t:v`) · 1초 턴(`t:turn` 모두에게). 한 팀 전원 끊김 10초 → 몰수패, 양 팀 → 취소. 관리자 `/api/admin/battle {act: open|stop}` (켤 때 관리자가 사우나에 있어야), `GET /api/battle`, `/api/battle/join|leave`(life.sau 확인). town.js act 'battle' → 화면이 상태 다시 봄
