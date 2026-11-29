@@ -2406,7 +2406,7 @@ import { DW, DH, DONG_NAME, dTileAt, dSolid, dSoft, DTREES, DBENCH, DGATE, DSPAW
 import { CW, CH, JOBC_NAME, cTileAt, cSolid, cSoft, CTREES, JOBC, CGATE_X, CSPAWN, CEXIT_Y } from './assets/js/game-jobc.js?v=__BUILD__';   // 2026-11-23 전직의 숲 (전직 센터)
 // 2026-11-24 👥 분신 시험 (아래 "분신 시험" 블록 설명). 어디서나 먼저 쓸 수 있게 맨 위에
 const CLONE_JOBS = ['paladin', 'wildhunter', 'warlock'], CLONE_RAW = ['sword', 'bow', 'staff'], CLONE_RAW_LV = 90, CLONE_X = 10, CLONE_SEC = 900;   // 2026-11-24 사용자: 분신 시험 10배속   // 2026-11-24 Lv.90 전직 없는 시험(raw)도   // 2026-11-24 사용자: 5배속으로 6분 (보스 없이)
-const CLONE = (() => { try { const q = new URLSearchParams(location.search), j = q.get('clone'); return j && (JOBS[j] || CLASSES[j]) && window.parent !== window ? { job: j, f: Math.max(0, Math.min(FIELDS.length - 1, +q.get('cf') || 0)), x: Math.max(1, Math.min(20, +q.get('x') || CLONE_X)), vk: q.get('vk') || '', ot: q.has('ot') ? +q.get('ot') : null, rt: RAID_BOSS[q.get('rt')] ? q.get('rt') : '', wo: q.get('wo') || '', sec: Math.max(60, +q.get('sec') || CLONE_SEC), on: false, deaths: 0, t0: 0 } : null; } catch { return null; } })();
+const CLONE = (() => { try { const q = new URLSearchParams(location.search), j = q.get('clone'); return j && (JOBS[j] || CLASSES[j]) && window.parent !== window ? { job: j, f: Math.max(0, Math.min(FIELDS.length - 1, +q.get('cf') || 0)), x: Math.max(1, Math.min(20, +q.get('x') || CLONE_X)), vk: q.get('vk') || '', ot: q.has('ot') ? +q.get('ot') : null, rt: RAID_BOSS[q.get('rt')] ? q.get('rt') : '', bh: +q.get('bh') || 0, ad: +q.get('ad') || 0, wo: q.get('wo') || '', sec: Math.max(60, +q.get('sec') || CLONE_SEC), on: false, deaths: 0, t0: 0 } : null; } catch { return null; } })();
 // 2026-11-25 값 비교 시험: 주소 sr(회전 베기 칸) · sn(마리) · sm(회전 베기 %) · bx(강화 연속 사격 발) · bm(그 %) · fm(폭발하는 불덩이 %) → 이 화면에서만 Lv.120 값을 바꿈
 if (CLONE) { const q = new URLSearchParams(location.search), g = k => q.has(k) ? +q.get(k) : NaN;
   if (g('sr') > 0) SK_UP_R.spin = g('sr'); if (g('sn') > 0) SK_UP.sword.spin = g('sn'); if (g('sm') > 0) SK_UP.sword.m = g('sm') / 100 / 1.9;
@@ -11325,10 +11325,10 @@ const OT_KEYS = ['atkP', 'crit', 'critD', 'aspd', 'sp', 'bossP'], OT_SHORT = { a
 const OT_SET = OT_KEYS.flatMap((a, x) => OT_KEYS.slice(x + 1).flatMap((b, y) => OT_KEYS.slice(x + y + 2).map(c => ({ n: [a, b, c].map(k => OT_SHORT[k]).join(' · '), o: [a, b, c] }))));
 const OT_LV = 180, OT_SEC = 600, OT_X = 10, OT_REP = 1, OT_F = 'library';
 const otLine = k => [k, optRange(k, 9, 'myth')[1]];
-function otApply(job) {   // iframe 안: 시험 조건으로 캐릭터를 바꿈 (서버에는 안 보냄)
+function otApply(job, wo) {   // iframe 안: 시험 조건으로 캐릭터를 바꿈 (서버에는 안 보냄). wo = 무기 옵션 목록 (없으면 주소의 wo · ot)
   const I = CI(job), cls = I.cls, mk = { sword: 0, bow: 1, staff: 2 }[cls], s = [5, 5, 5, 5]; s[mk] += totalPoints(OT_LV);
   me.lv = OT_LV; [me.str, me.dex, me.int, me.luk] = s;
-  me.equip = Object.fromEntries([...WEAPON_SLOTS, ...ARMOR_SLOTS].map(k => [k, { id: 'ot-' + k, slot: k, st: 9, g: 'myth', o: k === cls ? (CLONE.wo ? CLONE.wo.split(',').filter(o => OPTS[o]) : OT_SET[CLONE.ot]?.o || []).map(otLine) : [] }]));
+  me.equip = Object.fromEntries([...WEAPON_SLOTS, ...ARMOR_SLOTS].map(k => [k, { id: 'ot-' + k, slot: k, st: 9, g: 'myth', o: k === cls ? (wo || (CLONE?.wo ? CLONE.wo.split(',').filter(o => OPTS[o]) : OT_SET[CLONE?.ot]?.o || [])).map(otLine) : [] }]));
   me.enh = Object.fromEntries([...WEAPON_SLOTS, ...ARMOR_SLOTS].map(k => [k, 20]));
   const raid = Object.values(RAID_BOSS).flatMap(b => raidSet(b.set)), need = 2 ** (RSK.max - 1);
   me.hats = [...new Set([...(me.hats || []), ...HATS.map(h => h.id), ...EYE_SKINS.filter(e => e.id !== 'dot').map(e => 'eye:' + e.id), ...SUITS.map(x => 'suit:' + x.id), ...WSKINS.map(wskKey), ...ACCS.map(a => 'acc:' + a.id), ...raid])];
@@ -11384,11 +11384,11 @@ function otFinal(part) {   // 조합마다 끝난 것만 평균 → 가장 많�
 //   조건은 무기 옵션 시험과 같음 (Lv.180 · 모든 스킨 · 6칸 9단계 신화 +20) + 무기 옵션은 직업마다 무기 옵션 시험 1위 조합 (RT_WO)
 //   서버 없이 화면 혼자 레이드: 보스 체력 무한 · 보스 공격은 나를 노림(raidAim) · 자동으로 예고를 피함(rtDodge) · 쓰러지면 바로 일어남(횟수만 셈)
 //   서버만 아는 것(해골 병사 · 광폭화 · 도우미 주민 · 다른 참가자)은 없음 → 보스에게 넣은 피해만 비교
-const RT_BOSS = ['rdragon', 'ogre', 'lich'], RT_SEC = 180, RT_X = 10;
+const RT_BOSS = ['rdragon', 'ogre', 'lich'], RT_SEC = RAID.max / 1000, RT_X = 10;   // 2026-11-29 사용자: 보스를 잡을 때까지 (제한 시간 = 실제 레이드 5분)
 const RT_WO = { paladin: ['atkP', 'crit', 'critD'], wildhunter: ['atkP', 'critD', 'aspd'], warlock: ['atkP', 'critD', 'aspd'] };
 function rtEnter() {   // iframe 안
   const start = srvNow() + 2000; enterRaid(start, CLONE.rt);
-  if (RD) { RD.tries = 99; if (RD.ws) { RD.ws.onmessage = RD.ws.onclose = null; try { RD.ws.close(); } catch {} } RD.rtAim = {}; RD.rtMax = Math.max(1, Math.round(raidDps(derive()) * RAID.hpSec)); RD.max = RD.hp = RD.rtMax; RD.rtHeal = 0; RD.rtSk = []; RD.rtSum = new Set(); }
+  if (RD) { RD.tries = 99; if (RD.ws) { RD.ws.onmessage = RD.ws.onclose = null; try { RD.ws.close(); } catch {} } RD.rtAim = {}; RD.rtMax = CLONE.bh || Math.max(1, Math.round(raidDps(derive()) * RAID.hpSec)); RD.max = RD.hp = RD.rtMax; RD.rtHeal = 0; RD.rtSk = []; RD.rtSum = new Set(); }
   CLONE.gt = 0; CLONE.hits = CLONE.deaths = CLONE.hurt = 0; CLONE.skKill = CLONE.skDmg = 0; CLONE.rageAt = 0;
   try { parent.postMessage({ otReady: CLONE.vk }, location.origin); } catch {}
 }
@@ -11415,8 +11415,10 @@ function rtStep(dt) {   // iframe 안: 배속만큼 여러 번 (서버 시계 RA
     const e = (srvNow() - RD.start) / 1000, hp0 = me.hp, hu0 = me.hurt || 0;
     if (e >= -1) { rtAim(e); if (e >= 0) rtDodge(e); }
     if (RD.boss === 'lich' && e >= 0) rtLich(e, dt);
-    updateRaid(dt);
+    const a0 = RD.acc; updateRaid(dt);
+    if (RD?.boss === 'lich' && RD.rtSk?.length && RD.acc > a0) { RD.rtDiv = (RD.rtDiv || 0) + RD.acc - a0; RD.acc = a0; }   // 해골이 있으면 보스 대신 해골
     if (RD) rtBoss(e, dt);
+    if (CLONE.killAt) break;
     if ((me.hurt || 0) > hu0 + .01) CLONE.hits++;
     if (me.hp < hp0) CLONE.hurt += hp0 - me.hp;
     if (RD.dead) { CLONE.deaths++; RD.dead = false; me.hp = derive().maxHp; }   // 쓰러지면 바로 일어남 (횟수만)
@@ -11429,8 +11431,11 @@ function rtStep(dt) {   // iframe 안: 배속만큼 여러 번 (서버 시계 RA
 //   내 공격은 원래처럼 해골 먼저(lichTgt) → 다 잡으면 다시 보스. 해골이 살아 있는 동안 보스가 1초에 LICH.heal만큼 회복 → 보스에게 넣은 피해에서 뺌
 function rtLich(e, dt) {
   RD.pat.forEach((p, i) => { if (p.k !== 'summon' || p.at > e || RD.rtSum.has(i)) return; RD.rtSum.add(i); const dps = raidDps(derive());
-    for (const [k, x, y] of lichSkPick(p.sk, 1)) { const hp = Math.max(1, lichSkHp(dps, k)); RD.rtSk.push({ id: (RD.rtSkN = (RD.rtSkN || 0) + 1), k, x, y, hp, max: hp }); } });
-  if (RD.skAcc) { for (const [id, v] of Object.entries(RD.skAcc)) { const o = RD.rtSk.find(q => q.id === +id); if (!o) continue; const g = Math.min(v, o.hp); o.hp -= g; CLONE.skDmg += g; if (o.hp <= 0) CLONE.skKill++; } RD.skAcc = {}; RD.rtSk = RD.rtSk.filter(o => o.hp > 0); }
+    for (const [k, x, y] of lichSkPick(p.sk, 1)) { const hp = Math.max(1, lichSkHp(CLONE.ad || dps, k)); RD.rtSk.push({ id: (RD.rtSkN = (RD.rtSkN || 0) + 1), k, x, y, hp, max: hp }); } });
+  if (RD.skAcc || RD.rtDiv) { let spare = RD.rtDiv || 0; RD.rtDiv = 0;
+    for (const [id, v] of Object.entries(RD.skAcc || {})) { const o = RD.rtSk.find(q => q.id === +id); if (!o) { spare += v; continue; } const g = Math.min(v, o.hp); o.hp -= g; CLONE.skDmg += g; spare += v - g; if (o.hp <= 0) CLONE.skKill++; }
+    for (const o of RD.rtSk) { if (spare <= 0) break; if (o.hp <= 0) continue; const g = Math.min(spare, o.hp); o.hp -= g; CLONE.skDmg += g; spare -= g; if (o.hp <= 0) CLONE.skKill++; }
+    RD.acc += spare; RD.skAcc = {}; RD.rtSk = RD.rtSk.filter(o => o.hp > 0); }
   for (const o of RD.rtSk) { const S = LICH.sk[o.k], d = Math.hypot(me.x / T - o.x, me.y / T - o.y), stop = S.range * .8;
     if (d > stop) { const mv = Math.min(d - stop, S.spd * dt); o.x += (me.x / T - o.x) / d * mv; o.y += (me.y / T - o.y) / d * mv; }
     o.x = Math.max(1, Math.min(RAID.W - 1, o.x)); o.y = Math.max(10, Math.min(RAID.H - .6, o.y)); }
@@ -11441,19 +11446,27 @@ function rtBoss(e, dt) {   // 보스 체력 = 처음 체력 − (넣은 피해 �
   const left = RD.rtMax - (RD.acc - RD.rtHeal);
   RD.max = RD.rtMax; RD.hp = Math.max(1, Math.min(RD.rtMax, left));
   if (!RD.rage && left < RD.rtMax * RAID.rage.hp) { raidRage(); CLONE.rageAt = Math.round(Math.max(0, e)); }
+  if (left <= 0 && !CLONE.killAt) { CLONE.killAt = Math.max(.1, CLONE.gt + dt); rtDone(); }   // 보스 처치 → 끝
 }
 function rtDone() {
   if (CLONE.done) return; CLONE.done = 1;
-  const r = { clone: CLONE.job, vk: CLONE.vk, rt: CLONE.rt, dmg: Math.round((RD?.acc || 0) - (RD?.rtHeal || 0)), raw: Math.round(RD?.acc || 0), heal: Math.round(RD?.rtHeal || 0), skKill: CLONE.skKill, skDmg: Math.round(CLONE.skDmg), rageAt: CLONE.rageAt, bossMax: RD?.rtMax || 0, sec: Math.round(CLONE.gt), hits: CLONE.hits, deaths: CLONE.deaths, hurt: Math.round(CLONE.hurt), maxHp: Math.round(derive().maxHp), dps: Math.round(raidDps(derive())) };
+  const r = { clone: CLONE.job, vk: CLONE.vk, rt: CLONE.rt, kill: CLONE.killAt ? +CLONE.killAt.toFixed(1) : 0, dmg: Math.round((RD?.acc || 0) + (CLONE.skDmg || 0)), boss: Math.round(RD?.acc || 0), raw: Math.round(RD?.acc || 0), heal: Math.round(RD?.rtHeal || 0), skKill: CLONE.skKill, skDmg: Math.round(CLONE.skDmg), rageAt: CLONE.rageAt, bossMax: RD?.rtMax || 0, sec: CLONE.killAt ? +CLONE.killAt.toFixed(1) : Math.round(CLONE.gt), hits: CLONE.hits, deaths: CLONE.deaths, hurt: Math.round(CLONE.hurt), maxHp: Math.round(derive().maxHp), dps: Math.round(raidDps(derive())) };
   try { parent.postMessage(r, location.origin); } catch {}
-  const el = document.createElement('div'); el.id = 'cloneEnd'; el.innerHTML = `<b>⏱ ${Math.round(CLONE.sec / 60)}분 끝!</b><span>${CI(CLONE.job).n} · ${RAID_BOSS[CLONE.rt].n}</span><span>초당 피해 ${fmtTile(r.dmg / Math.max(1, r.sec))} · 맞음 ${r.hits}번 · 쓰러짐 ${r.deaths}번</span>`; document.body.appendChild(el);
+  const el = document.createElement('div'); el.id = 'cloneEnd'; el.innerHTML = `<b>⏱ ${Math.round(CLONE.sec / 60)}분 끝!</b><span>${CI(CLONE.job).n} · ${RAID_BOSS[CLONE.rt].n}</span><span>${r.kill ? `⏱ ${r.kill}초에 처치` : '❌ 5분 안에 못 잡음'} · 총 피해 ${fmtTile(r.dmg)} · 초당 ${fmtTile(r.dmg / Math.max(1, r.sec))}</span>`; document.body.appendChild(el);
+}
+function rtAvgDps() {   // 바깥 화면: 내 캐릭터를 잠깐 시험 조건으로 바꿔 세 직업 레이드 초당 피해를 잰 뒤 되돌림
+  const K = ['cls', 'lv', 'str', 'dex', 'int', 'luk', 'equip', 'enh', 'life', 'hats', 'pots'], save = Object.fromEntries(K.map(k => [k, me[k]])), dp0 = DPURE, out = {};
+  try { for (const j of CLONE_JOBS) { cloneApply(j); otApply(j, RT_WO[j]); DPURE = true; DV++; out[j] = raidDps(derive()); } }
+  finally { Object.assign(me, save); DPURE = dp0; DV++; }
+  return out;
 }
 function raidTest() {   // 바깥 화면: 화면 9개 (하나씩 열고, 들어가면 다음 · 다 열리면 9개 동시)
   document.getElementById('cloneRun')?.remove(); closeModal();
+  const DP = rtAvgDps(), AD = Math.round(CLONE_JOBS.reduce((a, j) => a + DP[j], 0) / CLONE_JOBS.length), BH = AD * RAID.hpSec;   // 2026-11-29 사용자: 보스 체력은 세 직업 같게 (세 직업 평균 초당 피해 × RAID.hpSec초)
   const fi = FIELDS.findIndex(x => x.id === OT_F);
   CLN.mode = 'job'; CLN.res = {}; CLN.grid = CLN.sweep = null; CLN.ot = { rt: 1, fi }; CLN.run = true;
   const el = document.createElement('div'); el.id = 'cloneRun';
-  const frames = RT_BOSS.flatMap(b => CLONE_JOBS.map(j => { const q = new URLSearchParams(location.search); q.set('clone', j); q.set('cf', fi); q.set('x', RT_X); q.set('vk', b + ':' + j); q.set('sec', RT_SEC); q.set('rt', b); q.set('wo', RT_WO[j].join(',')); return `<div class="ot-slot" data-vk="${b}:${j}"><iframe data-src="game.html?${q}" title="${RAID_BOSS[b].n} ${CI(j).n}"></iframe><span>⏳ 대기 중 · ${RAID_BOSS[b].i} ${RAID_BOSS[b].n} · ${CI(j).i} ${CI(j).n}</span></div>`; })).join('');
+  const frames = RT_BOSS.flatMap(b => CLONE_JOBS.map(j => { const q = new URLSearchParams(location.search); q.set('clone', j); q.set('cf', fi); q.set('x', RT_X); q.set('vk', b + ':' + j); q.set('sec', RT_SEC); q.set('rt', b); q.set('wo', RT_WO[j].join(',')); q.set('bh', BH); q.set('ad', AD); return `<div class="ot-slot" data-vk="${b}:${j}"><iframe data-src="game.html?${q}" title="${RAID_BOSS[b].n} ${CI(j).n}"></iframe><span>⏳ 대기 중 · ${RAID_BOSS[b].i} ${RAID_BOSS[b].n} · ${CI(j).i} ${CI(j).n}</span></div>`; })).join('');
   el.innerHTML = `<div class="cr-top"><b>🐉 레이드 딜량 시험 · 3직업 × 3보스 = 화면 9개 · Lv.${OT_LV} · 무기 옵션은 직업마다 1위 조합 · ⏩ ${RT_X}배속 · 게임 ${RT_SEC / 60}분 · 쓰러지지 않음 · 자동 피하기</b><button type="button" class="cr-x" data-otnow style="background:#3f6a54;margin-left:auto;margin-right:6px">📊 지금까지 결과 보기</button><button type="button" class="cr-x">✕ 끝내기</button></div><div class="cr-res" id="crRes"></div><div class="cr-grid ot rt">${frames}</div>`;
   document.body.appendChild(el); iconize(el); el.querySelector('.cr-x:not([data-otnow])').onclick = () => { el.remove(); CLN.ot = null; CLN.run = false; }; el.querySelector('[data-otnow]').onclick = () => otFinal(true); otShow();
   otPump(); clearInterval(CLN.otT); CLN.otT = setInterval(() => { if (!document.body.contains(el)) return clearInterval(CLN.otT); otPump(); }, 2000);
@@ -11466,8 +11479,8 @@ function rtFinal(part) {   // 보스마다 가장 센 직업 = 100% · 맨 아�
   const el = document.createElement('div'); el.className = 'cr-final';
   el.innerHTML = `<div class="cr-card otr" style="--jc:${CI(top).c}"><div class="otr-head"><span class="otr-ico">🐉</span><div><small>⚔️ 레이드 딜량 시험 결과${part ? ' · 지금까지' : ''}</small><b>레이드에서 누가 가장 셀까?</b><em>Lv.${OT_LV} · 무기 옵션 직업별 1위 조합 · 게임 ${RT_SEC / 60}분 · ${RT_X}배속 · 쓰러지지 않음 · 예고를 자동으로 피함</em></div></div>
     <div class="otr-best"><small>세 보스 평균 1위</small><b>${CI(top).i} ${CI(top).n}</b><span>${order.map((j, k) => `<i>${med[k]} ${CI(j).n} ${avg[j].toFixed(1)}%</i>`).join('')}</span></div>
-    ${RT_BOSS.map(b => { const best = Math.max(1, ...CLONE_JOBS.map(j => dps(R(b, j)))), L = [...CLONE_JOBS].sort((x, y) => dps(R(b, y)) - dps(R(b, x))); return `<h4 class="rt-h">${RAID_BOSS[b].i} ${RAID_BOSS[b].n}</h4><ol class="otr-list">${L.map((j, k) => { const r = R(b, j), p = dps(r) / best * 100, I = CI(j); return `<li${k === 0 && r ? ' class="top"' : ''} style="--jc:${I.c}"><span class="otr-rk">${r ? med[k] : '…'}</span><div class="otr-nm"><b>${I.i} ${I.n}</b><small>${RT_WO[j].map(o => OPTS[o].n).join(' · ')}</small></div><div class="otr-bar"><i style="width:${Math.max(2, p)}%"></i><span>${r ? '초당 ' + fmtTile(dps(r)) : '아직'}</span></div><div class="otr-pc"><b>${r ? p.toFixed(1) + '%' : '-'}</b><small>${r ? `맞음 ${r.hits} · 쓰러짐 ${r.deaths}${r.rageAt ? ` · 광폭화 ${r.rageAt}초` : ''}${b === 'lich' ? ` · 해골 ${r.skKill}마리 · 회복 ${fmtTile(r.heal)}` : ''}` : ''}</small></div></li>`; }).join('')}</ol>`; }).join('')}
-    <p class="otr-note">💡 초당 피해 = ${RT_SEC / 60}분 동안 보스에게 넣은 피해 ÷ 시간 (예고를 피하느라 · 해골을 잡느라 못 때린 시간 · 드래곤이 하늘에 있는 시간 포함). '맞음'은 피하지 못하고 맞은 횟수예요.<br>보스 체력은 실제 레이드처럼 혼자 초당 피해 × ${RAID.hpSec}초 → 30% 아래면 광폭화(보스 공격 ×${RAID.rage.atk} · 내 피해 ×${RAID.rage.def}). 서리 해골 군주는 해골 병사(혼자 3마리)를 먼저 다 잡고 다시 보스를 때리며, 해골이 살아 있는 동안 보스가 회복한 만큼은 피해에서 뺐어요. 도우미 주민 · 다른 참가자는 없어요.</p><div class="actions"><button type="button" class="btn" data-crf="close">결과 닫기</button><button type="button" class="btn main" data-crf="end">✕ 시험 끝내기</button></div></div>`;
+    ${RT_BOSS.map(b => { const best = Math.max(1, ...CLONE_JOBS.map(j => dps(R(b, j)))), L = [...CLONE_JOBS].sort((x, y) => dps(R(b, y)) - dps(R(b, x))); return `<h4 class="rt-h">${RAID_BOSS[b].i} ${RAID_BOSS[b].n}</h4><ol class="otr-list">${L.map((j, k) => { const r = R(b, j), p = dps(r) / best * 100, I = CI(j); return `<li${k === 0 && r ? ' class="top"' : ''} style="--jc:${I.c}"><span class="otr-rk">${r ? med[k] : '…'}</span><div class="otr-nm"><b>${I.i} ${I.n}</b><small>${RT_WO[j].map(o => OPTS[o].n).join(' · ')}</small></div><div class="otr-bar"><i style="width:${Math.max(2, p)}%"></i><span>${r ? (r.kill ? '⏱ ' + r.kill + '초 처치' : '❌ 5분 안에 못 잡음') + ' · 초당 ' + fmtTile(dps(r)) : '아직'}</span></div><div class="otr-pc"><b>${r ? p.toFixed(1) + '%' : '-'}</b><small>${r ? `총 피해 ${fmtTile(r.dmg)} · 맞음 ${r.hits} · 쓰러짐 ${r.deaths}${r.rageAt ? ` · 광폭화 ${r.rageAt}초` : ''}${b === 'lich' ? ` · 해골 ${r.skKill}마리 · 회복 ${fmtTile(r.heal)}` : ''}` : ''}</small></div></li>`; }).join('')}</ol>`; }).join('')}
+    <p class="otr-note">💡 보스를 잡을 때까지 (실제 레이드처럼 5분 제한). 보스 체력은 세 직업 모두 같아요 (세 직업 평균 초당 피해 × ${RAID.hpSec}초). 총 피해 = 보스 + 해골에게 넣은 피해 · 초당 피해 = 총 피해 ÷ 처치 시간 (예고를 피하느라 · 해골을 잡느라 못 때린 시간 · 드래곤이 하늘에 있는 시간 포함). '맞음'은 피하지 못하고 맞은 횟수예요.<br>보스 체력은 실제 레이드처럼 혼자 초당 피해 × ${RAID.hpSec}초 → 30% 아래면 광폭화(보스 공격 ×${RAID.rage.atk} · 내 피해 ×${RAID.rage.def}). 서리 해골 군주는 해골 병사(혼자 3마리)를 먼저 다 잡고 다시 보스를 때리며, 해골이 살아 있는 동안 보스가 회복한 만큼은 피해에서 뺐어요. 도우미 주민 · 다른 참가자는 없어요.</p><div class="actions"><button type="button" class="btn" data-crf="close">결과 닫기</button><button type="button" class="btn main" data-crf="end">✕ 시험 끝내기</button></div></div>`;
   run.appendChild(el); iconize(el);
   el.addEventListener('click', e => { const a = e.target.closest('[data-crf]')?.dataset.crf; if (a === 'close') el.remove(); if (a === 'end') { run.remove(); CLN.ot = null; CLN.run = false; } });
 }
