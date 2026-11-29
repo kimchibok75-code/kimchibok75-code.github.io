@@ -179,7 +179,7 @@ export const HATS = [{ id: 'none', n: '없음', price: 0 }, { id: 'clear', n: '�
   { id: 'huntking', n: '⚔️ 사냥왕 모자', price: 0, fk: 1, fx: { atkP: 2, expP: 2 } },
   { id: 'bingom', n: '🎱 빙고 마스터 모자', price: 0, fk: 1, bgc: 1, fx: { goldP: 2, expP: 1 } },
   { id: 'jking', n: '👑 왕의 익선관', price: 0, fk: 1, bgc: 1, fx: { critD: 1 } },
-  { id: 'jqueen', n: '🎀 왕비의 큰머리', price: 0, fk: 1, bgc: 1, fx: { critD: 1 } },
+  { id: 'jqueen', n: '🎀 왕비의 대수머리', price: 0, fk: 1, bgc: 1, fx: { critD: 1 } },
   { id: 'jgeneral', n: '⚔️ 장군 투구', price: 0, fk: 1, bgc: 1, fx: { atkP: 1 } },
   { id: 'jscholar', n: '📖 선비 갓', price: 0, fk: 1, bgc: 1, fx: { atkP: 1 } },   // 2026-11-29 조선 세트 (이벤트 상점, 부위마다 이벤트 코인 30개, joseon-skin.py)
   { id: 'maid', n: '🎀 알바왕 머리띠', price: 0, fk: 1, fx: { goldP: 2, hpP: 1, cafeP: 10 } },

@@ -14,7 +14,7 @@ SETS = [   # (원본, 이름, 앞글자, 부위들: (부위, 판에서 자리, �
         ('hat', (90, 5, 525, 452), 'char/hat_guide', 'bottom', 1.25, 0, False),
         ('suit', (565, 25, 1005, 445), 'char/suit-front_guide', 'center', 1.0, 0, False),
         ('eyes', (1045, 165, 1465, 325), 'char/eyes_guide', 'center', 1.1, 0, False),
-        ('sword', (180, 448, 440, 1008), 'weapon/sword_guide', 'center', 1.0, 0, False),
+        ('sword', (180, 448, 440, 1008), 'weapon/sword_guide', 'center', 1.0, 180, False),   # 손잡이가 아래로 (2026-11-29 거꾸로 들고 있었음)
         ('bow', (635, 460, 885, 1008), 'weapon/bow_guide', 'center', 1.0, 0, True),
         ('staff', (1090, 440, 1400, 990), 'weapon/staff_guide', 'center', 1.0, 0, False),
     ]),
@@ -22,7 +22,7 @@ SETS = [   # (원본, 이름, 앞글자, 부위들: (부위, 판에서 자리, �
         ('hat', (20, 0, 565, 455), 'char/hat_guide', 'bottom', 1.25, 0, False),
         ('suit', (565, 30, 1005, 462), 'char/suit-front_guide', 'center', 1.0, 0, False),
         ('eyes', (1035, 165, 1465, 345), 'char/eyes_guide', 'center', 1.1, 0, False),
-        ('sword', (170, 462, 415, 1005), 'weapon/sword_guide', 'center', 1.0, 0, False),
+        ('sword', (170, 462, 415, 1005), 'weapon/sword_guide', 'center', 1.0, 180, False),   # 손잡이가 아래로 (2026-11-29 거꾸로 들고 있었음)
         ('bow', (615, 465, 875, 1010), 'weapon/bow_guide', 'center', 1.0, 0, True),
         ('staff', (1095, 455, 1405, 1010), 'weapon/staff_guide', 'center', 1.0, 0, False),
     ]),
@@ -30,7 +30,7 @@ SETS = [   # (원본, 이름, 앞글자, 부위들: (부위, 판에서 자리, �
         ('hat', (35, 0, 520, 455), 'char/hat_guide', 'bottom', 1.25, 0, False),
         ('suit', (555, 45, 985, 455), 'char/suit-front_guide', 'center', 1.0, 0, False),
         ('eyes', (1035, 160, 1445, 340), 'char/eyes_guide', 'center', 1.1, 0, False),
-        ('sword', (145, 470, 395, 1005), 'weapon/sword_guide', 'center', 1.0, 0, False),
+        ('sword', (145, 470, 395, 1005), 'weapon/sword_guide', 'center', 1.0, 180, False),   # 손잡이가 아래로 (2026-11-29 거꾸로 들고 있었음)
         ('bow', (605, 455, 840, 1005), 'weapon/bow_guide', 'center', 1.0, 0, True),
         ('staff', (1075, 440, 1405, 1005), 'weapon/staff_guide', 'center', 1.0, 0, False),
     ]),
@@ -38,7 +38,7 @@ SETS = [   # (원본, 이름, 앞글자, 부위들: (부위, 판에서 자리, �
         ('hat', (30, 15, 570, 380), 'char/hat_guide', 'bottom', 1.25, 0, False),
         ('suit', (575, 45, 970, 425), 'char/suit-front_guide', 'center', 1.0, 0, False),
         ('eyes', (1040, 165, 1455, 330), 'char/eyes_guide', 'center', 1.1, 0, False),
-        ('sword', (190, 445, 415, 995), 'weapon/sword_guide', 'center', 1.0, 0, False),
+        ('sword', (190, 445, 415, 995), 'weapon/sword_guide', 'center', 1.0, 180, False),   # 손잡이가 아래로 (2026-11-29 거꾸로 들고 있었음)
         ('bow', (645, 440, 865, 1010), 'weapon/bow_guide', 'center', 1.0, 0, True),
         ('staff', (1135, 475, 1370, 1005), 'weapon/staff_guide', 'center', 1.0, 0, False),
     ]),
