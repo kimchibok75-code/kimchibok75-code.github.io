@@ -1794,7 +1794,7 @@ body.clone #app > :not(.stage), body.clone #chat, body.clone .hud, body.clone #q
 #cloneRun .cr-res { display: flex; gap: 14px; flex-wrap: wrap; padding: 0 12px 8px; color: #dfe6f0; font-size: 13px; } #cloneRun .cr-res span { border-left: 4px solid var(--jc); padding-left: 6px; }
 #cloneRun .cr-row { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; min-height: 0; } #cloneRun iframe { width: 100%; height: 100%; border: 0; background: #000; }
 #cloneRun .cr-final { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(8,10,16,.72); padding: 16px; } #cloneRun .cr-card { background: #fffdf7; color: var(--ink); border: 3px solid var(--ink); border-radius: 16px; padding: 18px 20px; max-width: 640px; width: 100%; } #cloneRun .cr-card table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 14px; } #cloneRun .cr-card th, #cloneRun .cr-card td { padding: 6px 4px; border-bottom: 1px solid #e3dccb; text-align: left; white-space: nowrap; } #cloneRun .cr-bar { display: inline-block; width: 70px; height: 9px; background: #ece5d4; border-radius: 9px; overflow: hidden; vertical-align: middle; } #cloneRun .cr-bar i { display: block; height: 100%; } #cloneRun .cr-card p { font-size: 12px; color: var(--ink-soft); margin: 0 0 10px; }
-#cloneRun .cr-grid { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 1fr; gap: 3px; min-height: 0; } #cloneRun .cr-grid.sw { grid-template-columns: repeat(9, 1fr); } #cloneRun .cr-grid.ot { grid-template-columns: repeat(5, 1fr); } #cloneRun .ot-slot { position: relative; min-height: 0; } #cloneRun .ot-slot iframe { position: absolute; inset: 0; } #cloneRun .ot-slot span { position: absolute; inset: 0; display: grid; place-items: center; padding: 6px; text-align: center; color: #9fb0c6; font-size: 12px; font-weight: 700; } #cloneRun .ot-slot[data-st=on] span, #cloneRun .ot-slot[data-st=load] span { display: none; } #cloneRun .ot-slot[data-st=done] span { color: #9be3b0; } /* 2026-11-29 무기 옵션 시험 결과 카드 */ #cloneRun .cr-final { overflow: auto; } #cloneRun .otr { max-width: 760px; padding: 20px 22px; display: grid; gap: 14px; border-radius: 20px; }
+#cloneRun .cr-grid { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 1fr; gap: 3px; min-height: 0; } #cloneRun .cr-grid.sw { grid-template-columns: repeat(9, 1fr); } #cloneRun .cr-grid.ot { grid-template-columns: repeat(5, 1fr); } #cloneRun .cr-grid.ot.rt { grid-template-columns: repeat(3, 1fr); } #cloneRun .rt-h { margin: 6px 0 -4px; font-size: 15px; } #cloneRun .ot-slot { position: relative; min-height: 0; } #cloneRun .ot-slot iframe { position: absolute; inset: 0; } #cloneRun .ot-slot span { position: absolute; inset: 0; display: grid; place-items: center; padding: 6px; text-align: center; color: #9fb0c6; font-size: 12px; font-weight: 700; } #cloneRun .ot-slot[data-st=on] span, #cloneRun .ot-slot[data-st=load] span { display: none; } #cloneRun .ot-slot[data-st=done] span { color: #9be3b0; } /* 2026-11-29 무기 옵션 시험 결과 카드 */ #cloneRun .cr-final { overflow: auto; } #cloneRun .otr { max-width: 760px; padding: 20px 22px; display: grid; gap: 14px; border-radius: 20px; }
 #cloneRun .otr-head { display: flex; gap: 12px; align-items: center; } #cloneRun .otr-ico { flex: none; width: 52px; height: 52px; display: grid; place-items: center; font-size: 30px; border-radius: 14px; background: color-mix(in srgb, var(--jc) 18%, #fff); border: 2px solid var(--jc); } #cloneRun .otr-head > div { display: grid; gap: 1px; } #cloneRun .otr-head small { font-size: 12px; font-weight: 800; color: var(--jc); } #cloneRun .otr-head b { font-size: 21px; } #cloneRun .otr-head em { font-style: normal; font-size: 12px; color: var(--ink-soft); }
 #cloneRun .otr-best { display: grid; gap: 4px; padding: 14px 16px; border-radius: 16px; background: linear-gradient(135deg, #fff4c8, #ffe28a); border: 2px solid #e6b93a; } #cloneRun .otr-best small { font-size: 12px; font-weight: 800; color: #8a6510; } #cloneRun .otr-best b { font-size: 22px; } #cloneRun .otr-best span { display: flex; flex-wrap: wrap; gap: 6px; } #cloneRun .otr-best span i { font-style: normal; font-size: 12.5px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: #fff; color: #6b4e0a; } #cloneRun .otr-best em { font-style: normal; font-size: 13px; font-weight: 700; color: #8a6510; }
 #cloneRun .otr-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; } #cloneRun .otr-list li { display: grid; grid-template-columns: 34px minmax(0, 1.25fr) minmax(0, 1fr) 92px; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 13px; background: #f6f2e8; } #cloneRun .otr-list li.top { background: #fff8de; box-shadow: inset 0 0 0 2px #e6b93a; }
@@ -2390,7 +2390,7 @@ a.iconbtn { color: inherit; text-decoration: none; }
 
 <script type="module">
 'use strict';
-import { BATTLE, BATTLE_CMDS, JUMP_M, WISH_JP, ENH_BONUS_MAX, eventAt, EVENT_BLOCK, MIRROR, ACCS, accCost, accOwned, NPC_DELIV, HEIST, GRADE_UP, gradeNext, spNow, raidDerive, raidExpPure, totalPoints, SK_UP, SK_UP_R, skUpJob, skUpDef, FAR, JUMPMAP, jumpMap, jumpHaz, raidExpOf, SHARD_ST, shardOf, SHARD_SHOP, ITEM_NM_MAX, itemBaseName, OPT_MAX, enhSum, RSCROLL, INV_MAX, optPool, statTip, raidGold, SPLASH, spHit, MSHIELD, MAIN, LUCKY, LUK_VAL, luckyP, JACK, JACK_ON, RAID_STRONG, raidHitDmg, jackPer, GDG_LOCK, RDIVE, HALL_FUND, wishCost, OPT_G, optRange, critHit, critOver, critExp, critCap, CRIT_MAX, GOLD_DG, gdgTix, gdgGold, gdgHpF, gdgAtk, gdgSweep, gdgKind, cafeMul, LICH, FREEZE, lichSkPick, EVENT_SHOP, COUPONS, gachaCostN, skCostN, skAllMax, cpnLeft, BINGO, bingoCallAt, bingoLastAt, bingoLines, bingoNeed, bingoName, BINGO_LINES, BINGO_FLOOR, BINGO_WALK, BINGO_HOST, bingoCoins, NEWBIE, raidSlotStart, INCENSE, incLv, SAVER, CHAIN, CLEAVE, PIERCE, PRESET_CD, presetSkipCost, JOB_GUEST, GACHA_COST, CAFE, cafeLv, GUIDE_Q, guideProg, GUIDE_MARKS, TAG_COLORS, AURA_SETS, AURA_NEED, auraGot, auraOk, FISH_KING, KINGS, kingNext, kingNeed, kingGoal, kingReady, fkItem, jobGuests, gimOf, gimDmg, MON_GIM, GIMMICK, needExp, GRADES, WTYPES, SLOTS, STATS, CLASSES, WEAPON_SLOTS, ARMOR_SLOTS, ENH_RATE, ENH_COST, ENH_MAX, ENH_STEP, HATS, EYE_SKINS, SUITS, WSKINS, hairId, wskKey, raidSet, RAID, RAID_BOSS, RAID_HIT, OGRE_SWING, raidBossOf, raidPattern, raidReward, raidCrowd, raidDps, RSK, rskCount, rskLv, rskNeed, rskFx, AUTO_LIFE, lifeExpHour, lifeExp, HOUSE_TIERS, HOUSE_INC_CAP, houseSettle, HAIRS, HAIR_COLORS, itemStats, itemPower, itemIcon, itemName, itemDesc, dismantle, GACHA, GACHA_ODDS, GACHA_TEN, gachaInfo, gachaCap, GACHA_LVREQ, enhNeed, SAUNA, MINDAE, SKILLS, SK_RARE, SK_NEED, SK_MAX, skLv, skText, skPow, SKILL_GACHA, skGachaInfo, PRESETS, derive as deriveOf, deriveSteps, pick, nickChecks as nickRule, pwChecks, newCharacter, MONS, FIELDS, POTS, HUNT, LV_CAP, spentPoints, biteDmg, enhRate, JOB, FISH_GRADES,
+import { raidAim, BATTLE, BATTLE_CMDS, JUMP_M, WISH_JP, ENH_BONUS_MAX, eventAt, EVENT_BLOCK, MIRROR, ACCS, accCost, accOwned, NPC_DELIV, HEIST, GRADE_UP, gradeNext, spNow, raidDerive, raidExpPure, totalPoints, SK_UP, SK_UP_R, skUpJob, skUpDef, FAR, JUMPMAP, jumpMap, jumpHaz, raidExpOf, SHARD_ST, shardOf, SHARD_SHOP, ITEM_NM_MAX, itemBaseName, OPT_MAX, enhSum, RSCROLL, INV_MAX, optPool, statTip, raidGold, SPLASH, spHit, MSHIELD, MAIN, LUCKY, LUK_VAL, luckyP, JACK, JACK_ON, RAID_STRONG, raidHitDmg, jackPer, GDG_LOCK, RDIVE, HALL_FUND, wishCost, OPT_G, optRange, critHit, critOver, critExp, critCap, CRIT_MAX, GOLD_DG, gdgTix, gdgGold, gdgHpF, gdgAtk, gdgSweep, gdgKind, cafeMul, LICH, FREEZE, lichSkPick, EVENT_SHOP, COUPONS, gachaCostN, skCostN, skAllMax, cpnLeft, BINGO, bingoCallAt, bingoLastAt, bingoLines, bingoNeed, bingoName, BINGO_LINES, BINGO_FLOOR, BINGO_WALK, BINGO_HOST, bingoCoins, NEWBIE, raidSlotStart, INCENSE, incLv, SAVER, CHAIN, CLEAVE, PIERCE, PRESET_CD, presetSkipCost, JOB_GUEST, GACHA_COST, CAFE, cafeLv, GUIDE_Q, guideProg, GUIDE_MARKS, TAG_COLORS, AURA_SETS, AURA_NEED, auraGot, auraOk, FISH_KING, KINGS, kingNext, kingNeed, kingGoal, kingReady, fkItem, jobGuests, gimOf, gimDmg, MON_GIM, GIMMICK, needExp, GRADES, WTYPES, SLOTS, STATS, CLASSES, WEAPON_SLOTS, ARMOR_SLOTS, ENH_RATE, ENH_COST, ENH_MAX, ENH_STEP, HATS, EYE_SKINS, SUITS, WSKINS, hairId, wskKey, raidSet, RAID, RAID_BOSS, RAID_HIT, OGRE_SWING, raidBossOf, raidPattern, raidReward, raidCrowd, raidDps, RSK, rskCount, rskLv, rskNeed, rskFx, AUTO_LIFE, lifeExpHour, lifeExp, HOUSE_TIERS, HOUSE_INC_CAP, houseSettle, HAIRS, HAIR_COLORS, itemStats, itemPower, itemIcon, itemName, itemDesc, dismantle, GACHA, GACHA_ODDS, GACHA_TEN, gachaInfo, gachaCap, GACHA_LVREQ, enhNeed, SAUNA, MINDAE, SKILLS, SK_RARE, SK_NEED, SK_MAX, skLv, skText, skPow, SKILL_GACHA, skGachaInfo, PRESETS, derive as deriveOf, deriveSteps, pick, nickChecks as nickRule, pwChecks, newCharacter, MONS, FIELDS, POTS, HUNT, LV_CAP, spentPoints, biteDmg, enhRate, JOB, FISH_GRADES,
   T, MW, MH, START, STAGES, maxSt, gachaOddsOf, ITEM_NAMES, makeItem, OPTS, OPT_N, W_OPTS, A_OPTS, optText, FISH_SHOP, FISHING, fishOdds, fishHit, fishCasts, isBigFish, DEX_STEP, DEX_FX, DEX_SKINS, dexN, dexSkinGot, SKIN_THEMES, themeKeys, themeGot, themeDone, BADGES, BADGE_GROUPS, badgeOf, hasBadge, FISH_RIVER, FISH_SEA, FISH_LIST, FISH_BY, fishByName, FG_KEYS, RODS, BAITS, FISH_BAG, FISH_STORE, CROP_STORE, CROP_LIST, CROP_BY, HOES, FERTS, FARM, farmPlots, cropPool, cropOdds, cropW, plotStage, isBigCrop, GATHER, RES, WORK, workSettle, WORK_PRO, workOne, workRate, HOUSE, costText, WISH, WISH_TABLE, wishTable, WISH_K, WISH_N, WISH_PICK, WISH_BLESS, WISH_BUFF_MIN, wishOdds, setWishTop, wishBuff, HUNT_TIX, BUFFS, wishGold, wishExp, huntGoldN, huntExpN,
   TITLES, TITLE_GROUPS, titleOf, titleName, titleProg, titleFx, skinFx, fxText,
   dayKey, dailyTasks, dailyNoEnh, dailyProg, DAILY_N, DAILY_NEED, STAMP_GOAL, MISSION_MIN, missionRew, WEEK_TITLE_AT, eventNow, nextEvent, EVENTS, LIVE_FX, FAKE_LIVE, fakeLive, liveGift, VILLAGE, VILLAGE_SCORE, worldFx, NPC_MAX, npcBlk, npcLeft, npcList, npcProg, npcActive, npcGold, npcExp, npcRew, potPick, OFFLINE_LIFE } from './assets/js/game-rules.js?v=__BUILD__';
@@ -2406,7 +2406,7 @@ import { DW, DH, DONG_NAME, dTileAt, dSolid, dSoft, DTREES, DBENCH, DGATE, DSPAW
 import { CW, CH, JOBC_NAME, cTileAt, cSolid, cSoft, CTREES, JOBC, CGATE_X, CSPAWN, CEXIT_Y } from './assets/js/game-jobc.js?v=__BUILD__';   // 2026-11-23 전직의 숲 (전직 센터)
 // 2026-11-24 👥 분신 시험 (아래 "분신 시험" 블록 설명). 어디서나 먼저 쓸 수 있게 맨 위에
 const CLONE_JOBS = ['paladin', 'wildhunter', 'warlock'], CLONE_RAW = ['sword', 'bow', 'staff'], CLONE_RAW_LV = 90, CLONE_X = 10, CLONE_SEC = 900;   // 2026-11-24 사용자: 분신 시험 10배속   // 2026-11-24 Lv.90 전직 없는 시험(raw)도   // 2026-11-24 사용자: 5배속으로 6분 (보스 없이)
-const CLONE = (() => { try { const q = new URLSearchParams(location.search), j = q.get('clone'); return j && (JOBS[j] || CLASSES[j]) && window.parent !== window ? { job: j, f: Math.max(0, Math.min(FIELDS.length - 1, +q.get('cf') || 0)), x: Math.max(1, Math.min(20, +q.get('x') || CLONE_X)), vk: q.get('vk') || '', ot: q.has('ot') ? +q.get('ot') : null, sec: Math.max(60, +q.get('sec') || CLONE_SEC), on: false, deaths: 0, t0: 0 } : null; } catch { return null; } })();
+const CLONE = (() => { try { const q = new URLSearchParams(location.search), j = q.get('clone'); return j && (JOBS[j] || CLASSES[j]) && window.parent !== window ? { job: j, f: Math.max(0, Math.min(FIELDS.length - 1, +q.get('cf') || 0)), x: Math.max(1, Math.min(20, +q.get('x') || CLONE_X)), vk: q.get('vk') || '', ot: q.has('ot') ? +q.get('ot') : null, rt: RAID_BOSS[q.get('rt')] ? q.get('rt') : '', wo: q.get('wo') || '', sec: Math.max(60, +q.get('sec') || CLONE_SEC), on: false, deaths: 0, t0: 0 } : null; } catch { return null; } })();
 // 2026-11-25 값 비교 시험: 주소 sr(회전 베기 칸) · sn(마리) · sm(회전 베기 %) · bx(강화 연속 사격 발) · bm(그 %) · fm(폭발하는 불덩이 %) → 이 화면에서만 Lv.120 값을 바꿈
 if (CLONE) { const q = new URLSearchParams(location.search), g = k => q.has(k) ? +q.get(k) : NaN;
   if (g('sr') > 0) SK_UP_R.spin = g('sr'); if (g('sn') > 0) SK_UP.sword.spin = g('sn'); if (g('sm') > 0) SK_UP.sword.m = g('sm') / 100 / 1.9;
@@ -3085,7 +3085,7 @@ function goptUi() { document.documentElement.style.setProperty('--uia', String(G
 if (CLONE) { GOPT.shake = false; GOPT.fx = false; GOPT.dmg = 15; }   // 2026-11-25 분신 시험 화면: 흔들림 · 스킬 이펙트 끔 (테스트 속도)
 const SHK = v => GOPT.shake ? v : 0;   // 흔들림을 끄면 0
 const GFX = { lv: GFX_LV, ...({ high: { dpr: 2, fps: PHONE ? 60 : 0, fx: 1, ppl: 999, deco: 2 }, mid: { dpr: 1.5, fps: 60, fx: .6, ppl: 30, deco: 1 }, low: { dpr: PHONE ? 1.15 : 1, fps: 30, fx: .3, ppl: 12, deco: 0 } })[GFX_LV] };
-if (CLONE) Object.assign(GFX, { lv: 'low', dpr: CLONE.ot != null ? .3 : .5, fps: 0, fx: 0, ppl: 0, deco: 0 });   // 2026-11-29 무기 옵션 시험(ot)은 해상도 더 낮게 · 30번에 한 번 그림 · 바깥 화면은 안 그림(CLN.run)   // 2026-11-25 분신 시험 화면: 해상도 낮게 · 꾸밈 없음
+if (CLONE) Object.assign(GFX, { lv: 'low', dpr: CLONE.ot != null || CLONE.rt ? .3 : .5, fps: 0, fx: 0, ppl: 0, deco: 0 });   // 2026-11-29 무기 옵션 시험(ot)은 해상도 더 낮게 · 30번에 한 번 그림 · 바깥 화면은 안 그림(CLN.run)   // 2026-11-25 분신 시험 화면: 해상도 낮게 · 꾸밈 없음
 const GFX_LOW = GFX.lv === 'low';
 vfxLevel(GFX.fx); jfxLevel(GFX.fx); vfxOn(GOPT.fx); jfxOn(GOPT.fx); goptUi(); jfxLoad(); jfxArt(k => ART[k]); for (const f of FIELDS) setIconOverride('fi_' + f.id, `assets/img/town/fi-${f.id}.webp?v=__BUILD__`);   /* 2026-11-26 사냥터 아이콘 그림 */ setIconOverride('sanct', 'assets/img/town/sk-sanct.webp'); setIconOverride('upsword', 'assets/img/town/sk-upsword.webp'); setIconOverride('upbow', 'assets/img/town/sk-upbow.webp'); setIconOverride('upstaff', 'assets/img/town/sk-upstaff.webp');   /* 2026-11-24 Lv.120 강화 스킬 */ setIconOverride('judge', 'assets/img/town/sk-judge.webp'); setIconOverride('grasp', 'assets/img/town/sk-grasp.webp'); setIconOverride('curse', 'assets/img/town/sk-curse.webp'); setIconOverride('herd', 'assets/img/town/sk-herd.webp'); setIconOverride('gust', 'assets/img/town/sk-gust.webp');   /* 2026-11-23 팔라딘 스킬 아이콘 (사용자 그림) */   /* 2026-11-23 전직 연출: 그래픽 설정 · 소환수 이미지 슬롯 불러오기 (assets/img/summon/, 없으면 도형) */ if (GFX_LOW) document.documentElement.classList.add('gfx-low');   // 낮음: 창·글자 그림자도 끔 (CSS .gfx-low)
 const SPR_K = Math.min(PHONE ? [1.5, 1.25, 1, 1][LOWMEM] : 2, { high: 9, mid: PHONE ? 1.25 : 1.5, low: 1 }[GFX.lv]);   // 건물·나무 그림 해상도
@@ -4335,7 +4335,7 @@ function frame(now) {
   requestAnimationFrame(frame);
   if (GFX.fps && now - last < 1000 / GFX.fps - 4) return;   // 2026-11-24 휴대폰은 '높음'도 60번까지 (90·120Hz 화면에서 배터리를 두 배로 쓰던 것) · 2026-11-22 그래픽 '보통'·'낮음'은 1초에 60·30번만 그림
   apTick(now - last); const dt = Math.min(.05, (now - last) / 1000); last = now; clock += dt;
-  if (!$('#app').hidden && !S.away && !SV.on && !CLN.run) { try { update(dt, now); if (!CLONE || ++frame.n % (CLONE.ot != null ? 30 : 8) === 0) { const r0 = performance.now(); render(now); drawStick(); if (TEST_SRV) perfTick(performance.now() - r0); } } catch (e) { showErr(e); } }   // 2026-11-25 분신 시험 화면은 8번에 한 번만 그림 (계산은 매번)   // 화면 보호기 중에는 안 그림   // 오류가 나도 게임이 멈추지 않게
+  if (!$('#app').hidden && !S.away && !SV.on && !CLN.run) { try { update(dt, now); if (!CLONE || ++frame.n % (CLONE.ot != null || CLONE.rt ? 30 : 8) === 0) { const r0 = performance.now(); render(now); drawStick(); if (TEST_SRV) perfTick(performance.now() - r0); } } catch (e) { showErr(e); } }   // 2026-11-25 분신 시험 화면은 8번에 한 번만 그림 (계산은 매번)   // 화면 보호기 중에는 안 그림   // 오류가 나도 게임이 멈추지 않게
 }
 // 화면 이동은 실제 화면 점(기기 픽셀) 단위로 맞춤: 배율 125%·150% 화면에서 1칸·2칸씩 들쭉날쭉 움직이며 떨리던 것 해결
 const pxR = v => Math.round(v * DPR) / DPR;
@@ -4354,6 +4354,7 @@ function update(dt, now) {
   S.barT -= dt; if (S.barT <= 0) { S.barT = .15; syncBars(); }
   jumpTick(me, dt);
   danceTick();
+  if (RD && CLONE?.rt) { rtStep(dt); if (RD) follow(dt, RW(), RH()); return; }   // 2026-11-29 레이드 딜량 시험 (배속)
   if (RD) { updateRaid(dt); follow(dt, RW(), RH()); return; }
   if (HT) { updateHunt(dt, now); const wb = !HT.gd && wallBox(HT.f); if (wb) follow(dt, wb.W, wb.H, -wb.ox, -wb.oy); else follow(dt, HW * T, HH * T); return; }   // 2026-11-24 벽 있는 사냥터는 벽까지 보임
   steerTick(dt); if (!STEER.on) stepChar(me, dt); roamTick(dt); gatherTick(dt); townAtkTick(dt); netTrack();
@@ -11207,7 +11208,7 @@ function cloneApply(job) {
   me.life = { ...me.life, jc: I.job ? { job, sk: { [job]: 7 }, had: [job] } : undefined, sk: Object.fromEntries(SKILLS.map(s => [s.id, SK_NEED[SK_MAX - 1]])) };
   me.equip = Object.fromEntries(Object.entries(me.equip || {}).map(([k, it]) => [k, it ? { ...it, o: [] } : it]));   // 2026-11-24 사용자: 장비 옵션은 모두 빼고 비교
   me.pots = { s: 999, l: 999, xl: 999 }; DV++;
-  if (CLONE?.ot != null) otApply(job);   // 2026-11-29 무기 옵션 시험
+  if (CLONE?.ot != null || CLONE?.rt) otApply(job);   // 2026-11-29 무기 옵션 시험 · 레이드 딜량 시험
 }
 function cloneDraw() {   // 마을: 셋이 나란히
   CLIST().forEach((job, i) => {
@@ -11327,7 +11328,7 @@ const otLine = k => [k, optRange(k, 9, 'myth')[1]];
 function otApply(job) {   // iframe 안: 시험 조건으로 캐릭터를 바꿈 (서버에는 안 보냄)
   const I = CI(job), cls = I.cls, mk = { sword: 0, bow: 1, staff: 2 }[cls], s = [5, 5, 5, 5]; s[mk] += totalPoints(OT_LV);
   me.lv = OT_LV; [me.str, me.dex, me.int, me.luk] = s;
-  me.equip = Object.fromEntries([...WEAPON_SLOTS, ...ARMOR_SLOTS].map(k => [k, { id: 'ot-' + k, slot: k, st: 9, g: 'myth', o: k === cls ? (OT_SET[CLONE.ot]?.o || []).map(otLine) : [] }]));
+  me.equip = Object.fromEntries([...WEAPON_SLOTS, ...ARMOR_SLOTS].map(k => [k, { id: 'ot-' + k, slot: k, st: 9, g: 'myth', o: k === cls ? (CLONE.wo ? CLONE.wo.split(',').filter(o => OPTS[o]) : OT_SET[CLONE.ot]?.o || []).map(otLine) : [] }]));
   me.enh = Object.fromEntries([...WEAPON_SLOTS, ...ARMOR_SLOTS].map(k => [k, 20]));
   const raid = Object.values(RAID_BOSS).flatMap(b => raidSet(b.set)), need = 2 ** (RSK.max - 1);
   me.hats = [...new Set([...(me.hats || []), ...HATS.map(h => h.id), ...EYE_SKINS.filter(e => e.id !== 'dot').map(e => 'eye:' + e.id), ...SUITS.map(x => 'suit:' + x.id), ...WSKINS.map(wskKey), ...ACCS.map(a => 'acc:' + a.id), ...raid])];
@@ -11351,7 +11352,7 @@ function otPump() {
   const run = document.getElementById('cloneRun'); if (!run || !CLN.ot) return;
   const slots = [...run.querySelectorAll('.ot-slot')], now = Date.now(), open = d => { const fr = d.querySelector('iframe'); d.dataset.st = 'load'; d.dataset.at = now; d.dataset.try = +(d.dataset.try || 0) + 1; fr.src = fr.dataset.src + (d.dataset.try > 1 ? '&re=' + now : ''); };
   for (const d of slots) { const fr = d.querySelector('iframe'), vk = d.dataset.vk;
-    if (CLN.res[vk] && d.dataset.st !== 'done') { d.dataset.st = 'done'; fr.removeAttribute('src'); d.querySelector('span').textContent = `✅ 끝 · ${CLN.res[vk].kills.toLocaleString()}마리 · 보스 ${CLN.res[vk].boss || 0}`; }
+    if (CLN.res[vk] && d.dataset.st !== 'done') { d.dataset.st = 'done'; fr.removeAttribute('src'); d.querySelector('span').textContent = CLN.res[vk].rt ? `✅ 끝 · 초당 ${fmtTile(CLN.res[vk].dmg / Math.max(1, CLN.res[vk].sec))} · 맞음 ${CLN.res[vk].hits}` : `✅ 끝 · ${CLN.res[vk].kills.toLocaleString()}마리 · 보스 ${CLN.res[vk].boss || 0}`; }
     else if (d.dataset.st === 'load' && now - +d.dataset.at > OT_READY) open(d);   // 로그인 화면 등에 멈춤 → 다시
     else if (d.dataset.st === 'on' && now - +d.dataset.at > OT_STUCK) open(d); }
   if (slots.some(d => d.dataset.st === 'load')) return;   // 하나씩: 지금 여는 화면이 사냥터에 들어가야 다음
@@ -11360,11 +11361,12 @@ function otPump() {
 function otReady(vk) { const d = document.querySelector(`#cloneRun .ot-slot[data-vk="${vk}"]`); if (d && d.dataset.st === 'load') { d.dataset.st = 'on'; d.dataset.at = Date.now(); } otPump(); }
 function otShow() {
   const el = document.getElementById('crRes'); if (!el || !CLN.ot) return;
-  const n = Object.keys(CLN.res).length, all = OT_SET.length * OT_REP;
+  const n = Object.keys(CLN.res).length, all = document.querySelectorAll('#cloneRun .ot-slot').length || OT_SET.length * OT_REP;
   el.textContent = n < all ? `사냥 중… ${n} / ${all} 끝남` : '다 끝났어요!';
   if (n >= all) otFinal();
 }
 function otFinal(part) {   // 조합마다 끝난 것만 평균 → 가장 많이 잡은 조합 = 100%   (part: 덜 끝났어도 지금까지 결과)
+  if (CLN.ot?.rt) return rtFinal(part);   // 2026-11-29 레이드 딜량 시험
   const run = document.getElementById('cloneRun'); if (!run) return; run.querySelector('.cr-final')?.remove();
   const got = (i, k) => Array.from({ length: OT_REP }, (_, r) => CLN.res[i + '_' + r]).filter(Boolean).map(x => x[k] || 0), av = (i, k) => { const a = got(i, k); return a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0; };
   const rows = OT_SET.map((v, i) => ({ v, n: got(i, 'kills').length, boss: av(i, 'boss'), kills: av(i, 'kills'), dps: av(i, 'dps'), deaths: av(i, 'deaths'), spread: got(i, 'kills').length ? Math.max(...got(i, 'kills')) - Math.min(...got(i, 'kills')) : 0 })).sort((a, b) => b.kills - a.kills);
@@ -11378,9 +11380,80 @@ function otFinal(part) {   // 조합마다 끝난 것만 평균 → 가장 많�
   run.appendChild(el); iconize(el);
   el.addEventListener('click', e => { const a = e.target.closest('[data-crf]')?.dataset.crf; if (a === 'close') el.remove(); if (a === 'end') { run.remove(); CLN.ot = null; CLN.run = false; } });
 }
+// 2026-11-29 사용자: 레이드 딜량 시험 — 세 직업 × 세 레이드 보스(드래곤 · 오우거 · 서리 해골 군주) = 화면 9개를 동시에 10배속
+//   조건은 무기 옵션 시험과 같음 (Lv.180 · 모든 스킨 · 6칸 9단계 신화 +20) + 무기 옵션은 직업마다 무기 옵션 시험 1위 조합 (RT_WO)
+//   서버 없이 화면 혼자 레이드: 보스 체력 무한 · 보스 공격은 나를 노림(raidAim) · 자동으로 예고를 피함(rtDodge) · 쓰러지면 바로 일어남(횟수만 셈)
+//   서버만 아는 것(해골 병사 · 광폭화 · 도우미 주민 · 다른 참가자)은 없음 → 보스에게 넣은 피해만 비교
+const RT_BOSS = ['rdragon', 'ogre', 'lich'], RT_SEC = 180, RT_X = 10;
+const RT_WO = { paladin: ['atkP', 'crit', 'critD'], wildhunter: ['atkP', 'critD', 'aspd'], warlock: ['atkP', 'critD', 'aspd'] };
+function rtEnter() {   // iframe 안
+  const start = srvNow() + 2000; enterRaid(start, CLONE.rt);
+  if (RD) { RD.tries = 99; if (RD.ws) { RD.ws.onmessage = RD.ws.onclose = null; try { RD.ws.close(); } catch {} } RD.max = RD.hp = 1e15; RD.rtAim = {}; }
+  CLONE.gt = 0; CLONE.hits = CLONE.deaths = CLONE.hurt = 0;
+  try { parent.postMessage({ otReady: CLONE.vk }, location.origin); } catch {}
+}
+function rtAim(e) {   // 서버 대신 보스 공격 자리를 나에게 (빨간 표시가 뜨기 RAID.aimLead초 전)
+  const pts = [[me.x / T, me.y / T]];
+  RD.pat.forEach((p, i) => { if (RD.rtAim[i] || p.at - (p.warn || 1.5) > e + RAID.aimLead || p.at < e) return; RD.rtAim[i] = 1; const v = raidAim(p, pts); if (v) { const { t, ...o } = v; Object.assign(p, o); } });
+}
+function rtDanger(x, y, e, ahead) { return RD.pat.some((p, i) => !RD.hits.has(i) && p.at > e && p.at - e < ahead && e >= p.at - (p.warn || 1.5) - .15 && raidIn(p, x, y - 10)); }
+function rtDodge(e) {   // 예고가 뜬 공격 안에 있으면 가장 가까운 안전한 자리로
+  const ahead = 3.2;
+  if (RD.goal && RD.goal.rt && !rtDanger(RD.goal.x, RD.goal.y, e, ahead)) return;   // 가던 피할 자리가 아직 안전
+  if (!rtDanger(me.x, me.y, e, ahead)) { if (RD.goal?.rt) RD.goal = null; return; }
+  const y0 = DRAGON().y + .9 * T, cl = (v, a, b) => Math.max(a, Math.min(b, v)), C = [];
+  for (const r of [1.4, 2.2, 3, 4, 5.5, 7, 9, 12]) for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2; C.push([cl(me.x + Math.cos(a) * r * T, .6 * T, RW() - .6 * T), cl(me.y + Math.sin(a) * r * T, y0, RH() - .5 * T)]); }
+  for (const p of RD.pat) if (p.s && p.at > e && p.at - e < ahead) for (const [sx, sy] of p.s) C.push([sx * T, sy * T]);   // 안전 원이 있는 공격(회오리 등)은 그 가운데도 후보
+  let best = null, bd = 1e9; const D0 = DRAGON();
+  for (const [x, y] of C) { if (rtDanger(x, y, e, ahead)) continue; const d = Math.hypot(x - me.x, y - me.y) + Math.hypot(x - D0.x, y - D0.y) * .15; if (d < bd) { bd = d; best = { x, y, rt: 1 }; } }
+  if (best) RD.goal = best;
+}
+function rtStep(dt) {   // iframe 안: 배속만큼 여러 번 (서버 시계 RAIDQ.skew를 같이 당겨 보스 공격 시각도 빨라짐)
+  if (CLONE.done) return;
+  for (let i = 0; i < CLONE.x && RD; i++) {
+    if (i) RAIDQ.skew += dt * 1000;
+    const e = (srvNow() - RD.start) / 1000, hp0 = me.hp, hu0 = me.hurt || 0;
+    if (e >= -1) { rtAim(e); if (e >= 0) rtDodge(e); }
+    updateRaid(dt);
+    if ((me.hurt || 0) > hu0 + .01) CLONE.hits++;
+    if (me.hp < hp0) CLONE.hurt += hp0 - me.hp;
+    if (RD.dead) { CLONE.deaths++; RD.dead = false; me.hp = derive().maxHp; }   // 쓰러지면 바로 일어남 (횟수만)
+    if (e >= 0) CLONE.gt += dt;
+  }
+  if (CLONE.gt >= CLONE.sec) rtDone();
+}
+function rtDone() {
+  if (CLONE.done) return; CLONE.done = 1;
+  const r = { clone: CLONE.job, vk: CLONE.vk, rt: CLONE.rt, dmg: Math.round(RD?.acc || 0), sec: Math.round(CLONE.gt), hits: CLONE.hits, deaths: CLONE.deaths, hurt: Math.round(CLONE.hurt), maxHp: Math.round(derive().maxHp), dps: Math.round(raidDps(derive())) };
+  try { parent.postMessage(r, location.origin); } catch {}
+  const el = document.createElement('div'); el.id = 'cloneEnd'; el.innerHTML = `<b>⏱ ${Math.round(CLONE.sec / 60)}분 끝!</b><span>${CI(CLONE.job).n} · ${RAID_BOSS[CLONE.rt].n}</span><span>초당 피해 ${fmtTile(r.dmg / Math.max(1, r.sec))} · 맞음 ${r.hits}번 · 쓰러짐 ${r.deaths}번</span>`; document.body.appendChild(el);
+}
+function raidTest() {   // 바깥 화면: 화면 9개 (하나씩 열고, 들어가면 다음 · 다 열리면 9개 동시)
+  document.getElementById('cloneRun')?.remove(); closeModal();
+  const fi = FIELDS.findIndex(x => x.id === OT_F);
+  CLN.mode = 'job'; CLN.res = {}; CLN.grid = CLN.sweep = null; CLN.ot = { rt: 1, fi }; CLN.run = true;
+  const el = document.createElement('div'); el.id = 'cloneRun';
+  const frames = RT_BOSS.flatMap(b => CLONE_JOBS.map(j => { const q = new URLSearchParams(location.search); q.set('clone', j); q.set('cf', fi); q.set('x', RT_X); q.set('vk', b + ':' + j); q.set('sec', RT_SEC); q.set('rt', b); q.set('wo', RT_WO[j].join(',')); return `<div class="ot-slot" data-vk="${b}:${j}"><iframe data-src="game.html?${q}" title="${RAID_BOSS[b].n} ${CI(j).n}"></iframe><span>⏳ 대기 중 · ${RAID_BOSS[b].i} ${RAID_BOSS[b].n} · ${CI(j).i} ${CI(j).n}</span></div>`; })).join('');
+  el.innerHTML = `<div class="cr-top"><b>🐉 레이드 딜량 시험 · 3직업 × 3보스 = 화면 9개 · Lv.${OT_LV} · 무기 옵션은 직업마다 1위 조합 · ⏩ ${RT_X}배속 · 게임 ${RT_SEC / 60}분 · 쓰러지지 않음 · 자동 피하기</b><button type="button" class="cr-x" data-otnow style="background:#3f6a54;margin-left:auto;margin-right:6px">📊 지금까지 결과 보기</button><button type="button" class="cr-x">✕ 끝내기</button></div><div class="cr-res" id="crRes"></div><div class="cr-grid ot rt">${frames}</div>`;
+  document.body.appendChild(el); iconize(el); el.querySelector('.cr-x:not([data-otnow])').onclick = () => { el.remove(); CLN.ot = null; CLN.run = false; }; el.querySelector('[data-otnow]').onclick = () => otFinal(true); otShow();
+  otPump(); clearInterval(CLN.otT); CLN.otT = setInterval(() => { if (!document.body.contains(el)) return clearInterval(CLN.otT); otPump(); }, 2000);
+}
+function rtFinal(part) {   // 보스마다 가장 센 직업 = 100% · 맨 아래 세 보스 평균
+  const run = document.getElementById('cloneRun'); if (!run) return; run.querySelector('.cr-final')?.remove();
+  const R = (b, j) => CLN.res[b + ':' + j], dps = r => r ? r.dmg / Math.max(1, r.sec) : 0;
+  const avg = Object.fromEntries(CLONE_JOBS.map(j => [j, RT_BOSS.reduce((a, b) => { const best = Math.max(1, ...CLONE_JOBS.map(k => dps(R(b, k)))); return a + dps(R(b, j)) / best * 100; }, 0) / RT_BOSS.length]));
+  const order = [...CLONE_JOBS].sort((a, b) => avg[b] - avg[a]), top = order[0], med = ['🥇', '🥈', '🥉'];
+  const el = document.createElement('div'); el.className = 'cr-final';
+  el.innerHTML = `<div class="cr-card otr" style="--jc:${CI(top).c}"><div class="otr-head"><span class="otr-ico">🐉</span><div><small>⚔️ 레이드 딜량 시험 결과${part ? ' · 지금까지' : ''}</small><b>레이드에서 누가 가장 셀까?</b><em>Lv.${OT_LV} · 무기 옵션 직업별 1위 조합 · 게임 ${RT_SEC / 60}분 · ${RT_X}배속 · 쓰러지지 않음 · 예고를 자동으로 피함</em></div></div>
+    <div class="otr-best"><small>세 보스 평균 1위</small><b>${CI(top).i} ${CI(top).n}</b><span>${order.map((j, k) => `<i>${med[k]} ${CI(j).n} ${avg[j].toFixed(1)}%</i>`).join('')}</span></div>
+    ${RT_BOSS.map(b => { const best = Math.max(1, ...CLONE_JOBS.map(j => dps(R(b, j)))), L = [...CLONE_JOBS].sort((x, y) => dps(R(b, y)) - dps(R(b, x))); return `<h4 class="rt-h">${RAID_BOSS[b].i} ${RAID_BOSS[b].n}</h4><ol class="otr-list">${L.map((j, k) => { const r = R(b, j), p = dps(r) / best * 100, I = CI(j); return `<li${k === 0 && r ? ' class="top"' : ''} style="--jc:${I.c}"><span class="otr-rk">${r ? med[k] : '…'}</span><div class="otr-nm"><b>${I.i} ${I.n}</b><small>${RT_WO[j].map(o => OPTS[o].n).join(' · ')}</small></div><div class="otr-bar"><i style="width:${Math.max(2, p)}%"></i><span>${r ? '초당 ' + fmtTile(dps(r)) : '아직'}</span></div><div class="otr-pc"><b>${r ? p.toFixed(1) + '%' : '-'}</b><small>${r ? `맞음 ${r.hits} · 쓰러짐 ${r.deaths}` : ''}</small></div></li>`; }).join('')}</ol>`; }).join('')}
+    <p class="otr-note">💡 초당 피해 = ${RT_SEC / 60}분 동안 보스에게 넣은 피해 ÷ 시간 (예고를 피하느라 못 때린 시간 · 드래곤이 하늘에 있는 시간 포함). '맞음'은 피하지 못하고 맞은 횟수예요.<br>서버만 아는 것(해골 병사 · 광폭화 · 도우미 주민)은 없어요. 그래서 서리 해골 군주는 해골 없이 보스만 때린 값이에요. 같은 조건도 돌릴 때마다 조금씩 흔들려요.</p><div class="actions"><button type="button" class="btn" data-crf="close">결과 닫기</button><button type="button" class="btn main" data-crf="end">✕ 시험 끝내기</button></div></div>`;
+  run.appendChild(el); iconize(el);
+  el.addEventListener('click', e => { const a = e.target.closest('[data-crf]')?.dataset.crf; if (a === 'close') el.remove(); if (a === 'end') { run.remove(); CLN.ot = null; CLN.run = false; } });
+}
 function cloneEnter() {   // iframe 안: 마을 없이 바로 그 사냥터
   $('#gate').hidden = true; $('#app').hidden = false; document.body.classList.add('clone');
-  cloneApply(CLONE.job); me.hp = derive().maxHp; CLONE.on = true; resize(); if (CLONE.ot != null) try { parent.postMessage({ otReady: CLONE.vk }, location.origin); } catch {}   /* 2026-11-29 무기 옵션 시험: 들어갔다고 알림 → 다음 화면을 엶 */
+  cloneApply(CLONE.job); me.hp = derive().maxHp; CLONE.on = true; resize(); if (CLONE.rt) return rtEnter(); if (CLONE.ot != null) try { parent.postMessage({ otReady: CLONE.vk }, location.origin); } catch {}   /* 2026-11-29 무기 옵션 시험: 들어갔다고 알림 → 다음 화면을 엶 */
   const tag = document.createElement('div'); tag.id = 'cloneTag'; tag.textContent = `${FIELDS[CLONE.f].i} ${CI(CLONE.job).i} ${CI(CLONE.job).n} · Lv.${me.lv} · ⏩ ${CLONE.x}배속 · ${CLONE.sec / 60}분${CLONE.ot != null ? ' · ' + OT_SET[CLONE.ot]?.n : ''}`; document.body.appendChild(tag); iconize(tag);
   const f = FIELDS[CLONE.f];
   Promise.race([loadHuntBg(f), new Promise(r => setTimeout(r, 6000))]).then(() => {
@@ -16741,7 +16814,7 @@ const ADM_VIEW = {
       body: `<div class="adm-info">테스트 계정 전용이에요. <b>내 캐릭터만</b> 바뀌고, 쓴 기록은 서버에 남아요.</div>
         <div class="btns cheat">${B('raid', 0, '🐉 드래곤 레이드 지금 열기')}${B('raid', 1, '👹 오우거 레이드 지금 열기')}${B('god', 0, god ? '😇 갓모드 끄기' : '😇 갓모드 켜기')}</div>
         <div class="btns cheat">${B('gold', 1e6, '🪙 골드 +100만')}${B('gold', 1e8, '🪙 골드 +1억')}${B('lvup', 1, '⬆️ +1업')}${B('lvup', 10, '⏫ +10업')}${B('lv', 55, '🌟 55레벨')}${B('lv', 1, '🌱 1레벨로')}${B('pots', 0, '🥤 물약·체력 가득')}</div>
-        <div class="btns cheat">${B('gear', 0, '🗡️ 최고 장비 + 최고 강화')}${B('titles', 0, '🏷️ 칭호 모두')}${B('skins', 0, '👕 모든 스킨')}${B('rskmax', 0, '⭐ 레이드 스킨 최고')}${B('skmax', 0, '⚡ 스킬 최고')}${JOB_OPEN ? B('jobk', 0, '🎖️ 전직 처치 수 채우기') + B('jobreset', 0, '🎖️ 전직 기록 지우기') : ''}${B('rsc', 0, '🔄 옵션 변경권 +10장씩')}${B('gus', 0, '⬆️ 등급 업 주문서 +10')}${TEST_SRV ? B('heist', 0, '💰 도둑 사건 열기 (시험)') : ''}${B('heistclose', 0, '🔒 도둑 사건 모두 닫기')}${TEST_SRV ? CLONE_JOBS.map(j => B('opttest', j, `⚔️ 무기 옵션 시험 · ${JOBS[j].i} ${JOBS[j].n} (Lv.${OT_LV} · 조합 ${OT_SET.length}개)`)).join('') + B('clonesweep', 0, '🔬 Lv.120 검증: 태엽 · 마도서관 · Lv.120 있음 3번씩 · 10분 (10배속)') + B('clonegrid', 0, '👥 한꺼번에 시험: 태엽·마도서관 × 3직업 (5배속)') + B('clone', 'job', CLN.on && CLN.mode === 'job' ? '👥 분신 시험 끄기' : '👥 분신 시험 (전직)') + B('clone', 'raw', CLN.on && CLN.mode === 'raw' ? `👥 Lv.${CLONE_RAW_LV} 분신 끄기` : `👥 Lv.${CLONE_RAW_LV} 분신 시험 (전직 없이)`) : ''}</div>
+        <div class="btns cheat">${B('gear', 0, '🗡️ 최고 장비 + 최고 강화')}${B('titles', 0, '🏷️ 칭호 모두')}${B('skins', 0, '👕 모든 스킨')}${B('rskmax', 0, '⭐ 레이드 스킨 최고')}${B('skmax', 0, '⚡ 스킬 최고')}${JOB_OPEN ? B('jobk', 0, '🎖️ 전직 처치 수 채우기') + B('jobreset', 0, '🎖️ 전직 기록 지우기') : ''}${B('rsc', 0, '🔄 옵션 변경권 +10장씩')}${B('gus', 0, '⬆️ 등급 업 주문서 +10')}${TEST_SRV ? B('heist', 0, '💰 도둑 사건 열기 (시험)') : ''}${B('heistclose', 0, '🔒 도둑 사건 모두 닫기')}${TEST_SRV ? B('raidtest', 0, '🐉 레이드 딜량 시험 (3직업 × 3보스)') + CLONE_JOBS.map(j => B('opttest', j, `⚔️ 무기 옵션 시험 · ${JOBS[j].i} ${JOBS[j].n} (Lv.${OT_LV} · 조합 ${OT_SET.length}개)`)).join('') + B('clonesweep', 0, '🔬 Lv.120 검증: 태엽 · 마도서관 · Lv.120 있음 3번씩 · 10분 (10배속)') + B('clonegrid', 0, '👥 한꺼번에 시험: 태엽·마도서관 × 3직업 (5배속)') + B('clone', 'job', CLN.on && CLN.mode === 'job' ? '👥 분신 시험 끄기' : '👥 분신 시험 (전직)') + B('clone', 'raw', CLN.on && CLN.mode === 'raw' ? `👥 Lv.${CLONE_RAW_LV} 분신 끄기` : `👥 Lv.${CLONE_RAW_LV} 분신 시험 (전직 없이)`) : ''}</div>
         ${TEST_SRV ? `<div class="btns cheat"><b style="width:100%">🎖️ 바로 전직 (연출 · 비용 · 조건 없음)</b>${Object.keys(JOBS).map(j => B('jobset', j, `${JOBS[j].i} ${JOBS[j].n}${jobOf(me) === j ? ' ✔' : ''}`)).join('')}</div>` : ''}
         <div class="btns cheat">${B('wood', 1000, '🪵 목재 +1000')}${B('stone', 1000, '🪨 석재 +1000')}${B('fishmax', 1, '🎣 낚싯대·미끼 최고')}${B('farmmax', 1, '🧺 호미·비료 최고')}${B('farm', 0, '🌾 텃밭 다 자람')}${B('work', 0, '🪓 알바 창고 가득')}${B('cool', 0, '⏱️ 기다림 없애기')}</div>
         <label class="adm-ck"><input type="checkbox" data-x="lgonly:0" ${me.life?.lgOnly ? 'checked' : ''}> 🐟 전설 물고기만 낚이기 (던지면 늘 낚임)</label>
@@ -16750,6 +16823,7 @@ const ADM_VIEW = {
       async on(x, btn, el) {
         let [k, n] = x.split(':');
         if (k === 'raid') { const bs = ['rdragon', 'ogre', 'lich'][+n] || 'rdragon'; await api('/api/admin/raid', { boss: bs }); closeModal(); toast(`${{ ogre: '👹 오우거', lich: '☠️ 서리 해골 군주' }[bs] || '🐉 드래곤'} 레이드 모집을 열었어요 (2분, 모두에게 창이 떠요)`); RAIDQ.asked = 0; setTimeout(raidCheck, 300); return; }
+        if (k === 'raidtest') return raidTest();   // 2026-11-29 레이드 딜량 시험
         if (k === 'opttest') return optTest(n);   // 2026-11-29 무기 옵션 시험
         if (k === 'clonesweep') return cloneSweep();   // 2026-11-25
         if (k === 'clonegrid') return cloneGrid();   // 2026-11-25 누르면 바로 시작
