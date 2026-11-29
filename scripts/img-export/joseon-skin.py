@@ -40,7 +40,7 @@ SETS = [   # (원본, 이름, 앞글자, 부위들: (부위, 판에서 자리, �
         ('eyes', (1040, 165, 1455, 330), 'char/eyes_guide', 'center', 1.1, 0, False),
         ('sword', (190, 445, 415, 995), 'weapon/sword_guide', 'center', 1.0, 180, False),   # 손잡이가 아래로 (2026-11-29 거꾸로 들고 있었음)
         ('bow', (645, 440, 865, 1010), 'weapon/bow_guide', 'center', 1.0, 0, True),
-        ('staff', (1135, 475, 1370, 1005), 'weapon/staff_guide', 'center', 1.0, 0, False),
+        ('staff', (1080, 455, 1380, 1008), 'weapon/staff_guide', 'center', 1.0, 0, False),
     ]),
 ]
 
