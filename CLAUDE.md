@@ -19,7 +19,7 @@
   - 모드 스팀 정보(update.mjs mods)는 자동으로 안 돎 → 가끔 이 컴퓨터에서 돌리고 커밋 · 사이트 올리기
 - GitHub 자동 실행은 끔: `.github/workflows/update.yml` → `.github/update.yml.off` (다시 켜지 말 것). 실행 파일 `windows-app/*.exe`는 저장소에서 뺌(.gitignore, 파일은 컴퓨터에 그대로)
 - 게임 서버 ORIGINS에 https://kimchibok.pages.dev 추가 · 버전 확인(verNow)은 kimchibok.com → kimchibok.pages.dev 순서로
-- 아직: kimchibok.com 주소 연결(www CNAME → kimchibok.pages.dev + Cloudflare Pages Custom domains, 후이즈는 사용자가). GitHub가 풀리면 저장소는 코드 보관(집 ↔ 사무실)용으로만, 비공개 추천
+- 2026-11-29 도메인: 후이즈 네임서버 → Cloudflare(lochlan · opal.ns.cloudflare.com), Cloudflare 존 kimchibok.com(Free). Pages 사용자 도메인 kimchibok.com · www.kimchibok.com 둘 다. **www는 모든 html 맨 위 스크립트가 www 없는 주소로 넘김** (로그인 · 설정이 주소마다 따로 저장되지 않게). 게임 서버 verNow는 pages.dev를 먼저 읽음 (주소가 옮겨 가는 동안 예전 사이트 버전을 읽어 최신 화면을 막았음). GitHub 계정은 다시 보이고 push 됨 — 코드 보관용으로만
 
 ## 🌱 생활 대규모 업데이트 = 별도 폴더 · `life` 브랜치 (2026-11-25 사용자 결정)
 - 작업 폴더가 둘: **`김치복 홈페이지`** (main = 진짜 서버와 같음, 급한 수정용) / **`김치복 홈페이지 (생활)`** (life 브랜치 = 생활 대개편, git worktree로 연결된 같은 저장소)
