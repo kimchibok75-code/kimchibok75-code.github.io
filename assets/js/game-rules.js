@@ -120,7 +120,7 @@ export function statTip(k, cls) {
   const mine = [[atkN, '+' + kk], ['📈 전체 ' + atkN.slice(3), pc(MAIN.atk[main])], ['⚡ 공격 속도', pc(MAIN.aspd), '최대 ' + MAIN.aspdCap[main] + '배'],
     ['🎯 치명타 확률', '+' + MAIN.crit + '%', '최대 ' + CRIT_MAX + '%' + (main === 'bow' ? ' (매의 눈 100%)' : '')],
     ['💥 필살기 확률', '+' + spK + '%', '최대 ' + spC + '% · 장비로 더'] , ['💥 필살기 피해', pc(smK), '최대 ' + smC + '배'],
-    ...(MAIN_BOSS[main] ? [['👑 보스 피해', '+' + MAIN_BOSS[main][0] + '%', '최대 ' + MAIN_BOSS[main][1] + '% · 장비로 더']] : []),   /* 2026-11-29 */
+    ...(MAIN_BOSS[main] ? [['👑 보스 피해', '+' + MAIN_BOSS[main][0] + '%', '최대 ' + MAIN_BOSS[main][1] + '% · 다른 보스 피해와 따로 곱함']] : []),   /* 2026-11-29 */
     ...(main === 'staff' ? [['❤️ 체력', '+' + MAIN.staffHp]] : [])];
   if (own) return `<div class="sd-h">★ ${ST_CN[me]}의 주 능력치</div><div class="sd-s">1점 찍을 때마다</div><ul class="sd">${[...mine, ...ST_ALL[k]].map(row).join('')}</ul>`;
   return `<div class="sd-h">${ST_CN[me]}에게는 보조 능력치</div><div class="sd-s">1점 찍을 때마다</div><ul class="sd">${ST_ALL[k].map(row).join('')}</ul><div class="sd-n">공격력 · 공격 속도 · 치명타 · 필살기는 ${ST_CN[main]}가 찍을 때만 올라요</div>`;
@@ -133,7 +133,10 @@ export function statTip(k, cls) {
 export const CLS_DMG = { sword: 1, bow: 1.62, staff: 1.33 };   // 2026-11-24 6단계 (2번 평균: 와헌 98.1% · 워록 100.3% · Lv.90 궁수 94.8% · 마법사 96.8%)   // 5단계 1.55   // 2026-11-24 5단계 (2번 평균: 와헌 99% · 워록 96% · Lv.90 궁수 92% · 마법사 94%)   // 4단계 1.42 · 1.24   // 2026-11-24 4단계 (15분: 와헌 88% · 워록 87% · Lv.90 궁수 82% · 마법사 87% → 98% 목표, 피해 1%당 처치 약 0.7%)
 export const MAIN = { atk: { sword: .0004, bow: .0006, staff: .00015 }, aspd: .0025, aspdCap: { sword: 1.5, bow: 1.75, staff: 1.5 }, crit: .1, sp: { sword: [.03, 10], bow: [.03, 10], staff: [.1, 30] }, spm: { sword: [.01, 4], bow: [.01, 4], staff: [.02, 6.5] }, swordSpd: .15, bowWalk: .97, staffHp: 3 };
 // 2026-11-29 사용자: 주 능력치로 보스 피해 (검사 = 힘 · 마법사 = 지력, 궁수는 없음). [1점당 %, 상한 %] — 약 Lv.120 (주 능력치 476점)에 상한
-export const MAIN_BOSS = { sword: [.588, 280], staff: [.235, 112] };
+// 2026-11-29 사용자: 능력치 몫은 다른 보스 피해(장비 · 스킨 · 칭호)와 더하지 않고 따로 곱함 → 장비 보공 옵션이 세 직업 모두에게 같은 비율로 늘어남
+//   (더하기였을 때 최대 280% · 112%와 같은 세기: 스킨 보스 피해 약 +170% 기준)
+export const MAIN_BOSS = { sword: [.2185, 104], staff: [.0872, 41.5] };
+export const mainBossP = (cls, mainSt) => MAIN_BOSS[cls] ? Math.min(MAIN_BOSS[cls][1], mainSt * MAIN_BOSS[cls][0]) : 0;
 export const MSHIELD = { add: 10, cap: 40, sec: 8 };   // 마법사 마법 보호막: 켜진 8초 동안 필살기 확률 +10% (2026-11-25 상한 없앰, cap은 안 씀)
 export const spNow = (D, on) => on && D.magic ? D.sp + MSHIELD.add : D.sp;   // 2026-11-25 마법 보호막 +10%도 상한 없이 (외부 몫)
 export const spHit = (D, on) => Math.random() * 100 < spNow(D, on);   // 필살기 굴리기 (on = 마법 보호막이 켜져 있음)
@@ -561,7 +564,7 @@ export function derive(c, opt) {
     def: Math.round((def + str * .5) * (1 + (fx.defP || 0) / 100)), mdef: Math.round((def * .5 + int * .5) * (1 + ((fx.defP || 0) + (fx.mdefP || 0)) / 100)), maxHp: Math.round((100 + c.lv * 20 + str * 5 + dex * 2 + (staff ? int * MAIN.staffHp : 0) + hp) * (1 + (fx.hpP || 0) / 100)),
     gap: wt.gap / Math.min(MAIN.aspdCap[cls], 1 + mainSt * MAIN.aspd) / (1 + (fx.aspd || 0) / 100), spd: (1 + (cls === 'sword' ? MAIN.swordSpd : 0)) * (1 + (fx.spdP || 0) / 100),   /* 2026-11-25 사용자: 이동 속도 상한(1.8배) 없앰 */ get aspdP() { return WTYPES.sword.gap / this.gap * 100; },   /* 2026-11-25 사용자: 공격 속도 % (검사 기본 공격 속도 = 100%) */ crit: Math.min(CRIT_MAX, critRaw), critRaw, critOv: 0, critM: 1.5 + (fx.critD || 0) / 100,
     eva: Math.min(45, dex * .2 + (fx.eva || 0)), sp: Math.min(spC, 5 + mainSt * spK) + (fx.sp || 0),   /* 2026-11-25 사용자: 필살기 확률은 능력치 몫만 상한, 장비·스킨 등 외부 몫은 상한 없음 */ spMul: Math.min(smC, 2 + mainSt * smK), lucky: luckyP(luk) + (fx.lucky || 0),   /* 2026-11-24 겨울 준비 스킨: 생활 대박(행운) 확률 */ lukV: Math.min(LUK_VAL.max, luk * LUK_VAL.k), goldB: nbB(nb, NEWBIE.gold, fx.goldP || 0)   /* 2026-11-23 사용자: 운은 전투(사냥·레이드 골드)에 영향 없음 */, expB: nbB(nb, NEWBIE.exp, fx.expP || 0), enhB: (() => { const fest = eventNow(Date.now())?.k === 'smith' ? (EVENTS.find(e => e.k === 'smith')?.fx.enhB || 0) : 0; return Math.min(ENH_BONUS_MAX, luk * .05 + (fx.enhB || 0) - fest) + fest; })(),
-    bossP: (fx.bossP || 0) + (MAIN_BOSS[cls] ? Math.min(MAIN_BOSS[cls][1], mainSt * MAIN_BOSS[cls][0]) : 0), steal: fx.steal || 0, walkM: (staff ? STAFF_WALK : bow ? MAIN.bowWalk : 1) * incWalk(c), cleave: cls === 'sword' ? CLEAVE.hit : 0, cleaveSk: cls === 'sword' ? CLEAVE.sk : 0, pierce: bow ? PIERCE.k + PIERCE.k2 : staff ? SPLASH.k : 0,   /* 서버(다음 몬스터에 미리)는 궁수 관통 두 마리 몫을 합쳐서 */ regen: HUNT.huntRegen + (fx.regen || 0) / 100, potP: fx.potP || 0 };
+    bossP: ((1 + (fx.bossP || 0) / 100) * (1 + mainBossP(cls, mainSt) / 100) - 1) * 100, steal: fx.steal || 0, walkM: (staff ? STAFF_WALK : bow ? MAIN.bowWalk : 1) * incWalk(c), cleave: cls === 'sword' ? CLEAVE.hit : 0, cleaveSk: cls === 'sword' ? CLEAVE.sk : 0, pierce: bow ? PIERCE.k + PIERCE.k2 : staff ? SPLASH.k : 0,   /* 서버(다음 몬스터에 미리)는 궁수 관통 두 마리 몫을 합쳐서 */ regen: HUNT.huntRegen + (fx.regen || 0) / 100, potP: fx.potP || 0 };
 }
 
 // 새 캐릭터 기본값: 무기 3개(1단계 일반) 모두 낌, 클래스는 검사
