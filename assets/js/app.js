@@ -776,9 +776,11 @@ async function main() {
   // 2026-11-29 유튜브 · 카페 · 창작마당은 Cloudflare 서버가 자동 갱신 (GitHub 자동 커밋 대신). 못 받으면 사이트에 들어 있는 파일
   const LIVE_DATA = ['youtube', 'cafe', 'workshop'], DATA_API = 'https://kimchibok-live.kimchibok.workers.dev/data/';
   const get = name => (!need.includes(name) ? null : LIVE_DATA.includes(name) ? fetch(DATA_API + name + '.json').then(r => (r.ok ? r.json() : null)).catch(() => null).then(j => (j?.updatedAt ? j : load(`data/${name}.json`))) : load(`data/${name}.json`));
+  const modSteam = need.includes('mods') ? fetch(DATA_API + 'modsteam.json').then(r => (r.ok ? r.json() : null)).catch(() => null) : null;   // 2026-11-29 스팀 정보(구독자 · 썸네일)는 12시간마다 자동
   [S.cfg, S.yt, S.live, S.mods, S.ws, S.sched, S.cafe, S.posts] = await Promise.all([
     load('config/site.json'), get('youtube'), get('live'), get('mods'), get('workshop'), get('schedule'), get('cafe'), get('posts'),
   ]);
+  { const ms = await modSteam; if (ms?.s && S.mods?.items) for (const m of S.mods.items) if (m.steamId && ms.s[m.steamId]) m.steam = ms.s[m.steamId]; }
   if (!S.cfg) { document.body.insertAdjacentHTML('afterbegin', '<p style="padding:20px">설정 파일을 불러오지 못했어요. 로컬에서는 <code>npm run dev</code>로 열어 주세요.</p>'); return; }
   if (PAGE === 'home') {
     renderHero(); renderLive();
