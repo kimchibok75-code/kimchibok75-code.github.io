@@ -977,6 +977,9 @@ export const WISH_BLESS = { min: 3, fx: { expP: 20 } }, WISH_BUFF_MIN = 30;
 export const SAUNA = { open: true, expDiv: 10, buffSec: 1800, buffMin: 30, fx: { expP: 30 }, tickMax: 90, gap: 1800 };
 // 2026-11-28 사용자: 광장을 돌아다니는 민대21 NPC (첫 Lv.200). 말 걸면 공격력/마력 +5% 20분 · 쿨타임 20분. 민대21 본인이 말 걸면 '현재 모습으로 바꿀까요?'
 export const MINDAE = { nick: '민대21', fx: { atkP: 5 }, min: 20, cd: 20 };
+// 2026-11-30 사용자: 스드1 NPC도 민대21처럼 (응원은 둘 중 한 명에게만 · 쿨타임도 같이). 효과 fx · 화면 글자 t: 민대21 공격력/마력 +5% · 스드1 공격 속도 +5%. key = settings에 저장하는 NPC 모습
+export const STAR_NPC = { md: { nick: '민대21', key: 'npc_mindae', fx: { atkP: 5 }, t: '공격력/마력 +5%', s: '공/마 +5%' }, sd: { nick: '스드1', key: 'npc_sd1', fx: { aspd: 5 }, t: '공격 속도 +5%', s: '공속 +5%' } };
+export const starOf = c => STAR_NPC[c?.life?.mdW] || STAR_NPC.md;
 export const saunaBuffLeft = c => Math.max(0, (c.life?.sauB || 0) - Date.now());
 export const WISH_N = { pots: [10, 100], bgc: [1, 20], tix: [1, 3] };   // 2026-11-29 사용자: 이벤트 코인 1~20개 (예전 10~30)
 //              [id, 아이콘, 이름, Lv.1 확률, Lv.100 확률]
@@ -1252,7 +1255,7 @@ export function buffFx(c) {
   if (b && b.until > Date.now() && BUFFS[b.k]) addFx(fx, b.fx || BUFFS[b.k].fx);   // 2026-11-23 분수 버프는 받을 때 세기(fx)를 같이 저장
   if (c.life?.wbl > Date.now()) addFx(fx, WISH_BLESS.fx);   // 📘 분수의 축복 (빌 때마다 3분)
   if (c.life?.sauB > Date.now()) addFx(fx, SAUNA.fx);   // ♨️ 사우나 효과 (2026-11-28)
-  if (c.life?.mdB > Date.now()) addFx(fx, MINDAE.fx);   // 🌟 민대21의 응원 (2026-11-28)
+  if (c.life?.mdB > Date.now()) addFx(fx, starOf(c).fx);   // 🌟 민대21의 응원 (2026-11-28)
   for (const k in COUPONS) if (cpnLeft(c, k) > 0) addFx(fx, COUPONS[k].fx);   // 🎟️ 이벤트 상점 쿠폰
   return fx;
 }
@@ -1467,9 +1470,19 @@ export const EVENTS = [
   { k: 'smith', n: '대장장이 축제', i: '🔨', d: '강화 확률 +3%p', fx: { enhB: 3 } },
   { k: 'wish', n: '별이 빛나는 분수', i: '⛲', d: '소원 대기 시간 절반', fx: {} },
 ];
+// 2026-11-30 사용자: 순서는 매일 무작위지만 하루(한국 시간)에 모든 축제가 한 번씩은 꼭 나옴.
+//   2시간 칸이 하루 12개 (한국 시간 01 · 03 · … · 23시 시작) → 앞 7칸 = 7개 축제를 섞은 순서, 뒤 5칸 = 다시 섞어 5개 (바로 앞과 같은 축제는 안 이어지게)
+const EV_DAY = new Map();
+function evDayOrder(day) {
+  if (EV_DAY.has(day)) return EV_DAY.get(day);
+  const r = seeded('evd' + day), mix = () => { const a = EVENTS.map((_, i) => i); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const a = mix(), b = mix(); if (b[0] === a[a.length - 1]) [b[0], b[1]] = [b[1], b[0]];
+  const o = [...a, ...b].slice(0, Math.round(864e5 / EVENT_BLOCK)); if (EV_DAY.size > 20) EV_DAY.clear(); EV_DAY.set(day, o); return o;
+}
 export function eventAt(t) {
   const b = Math.floor(t / EVENT_BLOCK), r = seeded('ev' + b), start = b * EVENT_BLOCK + Math.floor(r() * (EVENT_BLOCK - EVENT_LEN) / 60e3) * 60e3;
-  return { ...EVENTS[Math.floor(r() * EVENTS.length)], start, end: start + EVENT_LEN };
+  const k = b * EVENT_BLOCK + 9 * 3600e3, day = Math.floor(k / 864e5), slot = Math.floor((k % 864e5) / EVENT_BLOCK);   // 한국 시간 날짜 · 그날 몇 번째 칸
+  return { ...EVENTS[evDayOrder(day)[slot]], start, end: start + EVENT_LEN };
 }
 export const eventNow = t => { const e = eventAt(t); return t >= e.start && t < e.end ? e : null; };
 export const wishCd = t => WISH.cd * (eventNow(t)?.k === 'wish' ? .5 : 1);   // 2026-11-23 분수 쿨타임 (마을 사건 '별이 빛나는 분수'면 절반) — 화면·서버 같이

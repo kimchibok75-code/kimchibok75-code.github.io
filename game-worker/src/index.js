@@ -1,7 +1,7 @@
 // 치복 온라인 서버 (Cloudflare Worker + D1) — 1단계: 계정 · 로그인 · 저장 / 2단계: 사냥 · 상점 · 강화
 // 계산과 검사는 전부 서버가 함. 화면이 보낸 숫자는 믿지 않음.
 import { cropW, ACCS, accCost, cafeMul, INCENSE, SAVER, saverLife, jobGuests, CAFE, cafeLv, cafeGain, GUIDE_Q, GUIDE_MARKS, guideQ, guideProg, guideInit, guideNext, npcExp as guideExp, TAG_COLORS, auraOk, RODS, BAITS, KINGS, kingNext, kingNeed, kingGoal, kingReady, hasBadge, fkItem, OWNER_NICK, jobTips, nickChecks, pwChecks, allOk, newCharacter, derive, makeItem, FACES, BODIES, HAIRS, hairId, HAIR_COLORS, EYES, MW, MH, T, STATS, SLOTS, CLASSES, HATS, EYE_SKINS, SUITS, WSKINS, wskKey, POTS, FIELDS, ENH_COST, ENH_MAX, HUNT, spentPoints, itemName, enhRate, JOB, FISHING, rollFish, fishHit, isBigFish,
-  GACHA, GACHA_TEN, gachaInfo, gachaCap, gachaKeep, enhNeed, SAUNA, MINDAE, rollGacha, itemPower, dismantle, GRADES, PRESETS, defaultPresets, totalPoints,
+  GACHA, GACHA_TEN, gachaInfo, gachaCap, gachaKeep, enhNeed, SAUNA, MINDAE, STAR_NPC, rollGacha, itemPower, dismantle, GRADES, PRESETS, defaultPresets, totalPoints,
   fixLife, cntAdd, checkTitles, titleOf, FISH_SHOP, FISH_BY, FISH_BAG, FISH_STORE, CROP_STORE, FISH_COIN_GOLD, FISH_PRICE_MAX, FG_KEYS, CROP_BY, HOES, FERTS, FARM, farmPlots, rollCrop, isBigCrop, FARM_COIN_GOLD, GATHER, WORK, workSettle, HOUSE, WISH, rollWish, setWishTop, wishGold, wishExp, START, LV_CAP, TITLES, rollOpts, STAGES, maxSt,
   SKILLS, SK_RARE, SK_NEED, SK_MAX, skLv, SKILL_GACHA, skGachaInfo, rollSkill, skAllMax,
   offlineLife, offlineHuntAway, offlineAway, PRESET_CD, presetSkipCost, dayKey, dailyState, checkDaily, eventNow, wishCd, wishReadyAt, worldFx, VILLAGE, giveScore, VILLAGE_SCORE, liveGift, fxText, addExp, RAID, RAID_BOSS, raidReward, raidCrowd, raidDps, raidSet, autoSettle, lifeExp, RSK, rskCount, rskLv, HOUSE_TIERS, houseSettle, EVENT_SHOP, PULL_NS, gachaCostN, skCostN, NPC_MAX, npcBlk, npcList, npcState, npcProg, npcActive, npcGold, npcExp, fishWait, fishCasts, huntGoldN, npcRew, huntExpN, raidExpOf, workRate } from '../../assets/js/game-rules.js';
@@ -174,11 +174,12 @@ async function route(req, env, url) {
   if (m === 'GET' && p === '/api/village/rank') return json(await villageRank(env, s.user, url.searchParams.get('k') === 'all' ? 'all' : 'cur'));
   if (m === 'GET' && p === '/api/fountain') return json(await fountain(env));
   if (m === 'GET' && p === '/api/claude') return json({ on: await claudeOn(env) });   // 2026-11-25 🌱 클로드 NPC 켜짐 여부
-  if (m === 'GET' && p === '/api/mindae') {   // 2026-11-28 민대21 NPC 모습 (저장한 모습, 없으면 민대21 캐릭터 그대로) · 1분 기억
-    if (Date.now() - MD_MEM.at > 60e3) { let look = null; try { const s = await env.DB.prepare("SELECT v FROM settings WHERE k = 'npc_mindae'").first(); if (s?.v) look = JSON.parse(s.v); } catch {}
-      if (!look) { const r = await env.DB.prepare('SELECT c.* FROM characters c JOIN users u ON u.id = c.user_id WHERE u.nick = ?').bind(MINDAE.nick).first(); if (r) look = lookRow(r); }
-      MD_MEM.look = look; MD_MEM.at = Date.now(); }
-    return json({ look: MD_MEM.look });
+  if (m === 'GET' && p === '/api/mindae') {   // 2026-11-28 민대21 NPC 모습 (저장한 모습, 없으면 그 캐릭터 그대로) · 1분 기억. 2026-11-30 ?who=sd → 스드1
+    const wq = url.searchParams.get('who'), who = own(STAR_NPC, wq) ? wq : 'md', N = STAR_NPC[who], M = (MD_MEM[who] ||= { at: 0, look: null });
+    if (Date.now() - M.at > 60e3) { let look = null; try { const s = await env.DB.prepare('SELECT v FROM settings WHERE k = ?').bind(N.key).first(); if (s?.v) look = JSON.parse(s.v); } catch {}
+      if (!look) { const r = await env.DB.prepare('SELECT c.* FROM characters c JOIN users u ON u.id = c.user_id WHERE u.nick = ?').bind(N.nick).first(); if (r) look = lookRow(r); }
+      M.look = look; M.at = Date.now(); }
+    return json({ look: M.look });
   }
   if (m === 'GET' && p === '/api/legend') return json(await legends(env));   // 2026-11-21 광장 전광판: 최근 전설 물고기·작물 1명씩   // 2026-11-21 분수 잭팟 금액 · 역대 당첨자
   if (p.startsWith('/api/heist')) return heistApi(p, m, req, env, s.user);   // 2026-11-26 분수 도둑 사건
@@ -451,7 +452,7 @@ async function fountain(env) {
 }
 // 2026-11-23 💰 잭팟 레이드 열기 (당첨자 = user). 이미 진행 중이면 null → 당첨금을 다 받음
 // 레이드·빙고·잭팟 맵에서 다른 사람에게 보일 겉모습 (2026-11-23: 고른 세트 이펙트 aura · 뱃지 · 이름표 색도 같이 — 예전엔 빠져서 레이드에서 고른 이펙트 대신 예전 규칙으로 보였음)
-const MD_MEM = { at: 0, look: null };
+const MD_MEM = {};   // NPC마다 { at, look }
 const lookOf = c => ({ acc: c.life?.acc || null, lv: c.lv, title: c.title, badge: typeof c.life?.badge === 'string' ? c.life.badge : '', tagc: c.life?.tagc || '', aura: typeof c.life?.aura === 'string' ? c.life.aura : null, face: c.face, body: c.body, eyes: c.eyes, hat: c.hat, hair: c.hair, hairC: c.hairC, hatHair: c.hatHair, suit: c.suit, wsk: c.wsk, cls: c.cls, enh: c.enh, equip: c.equip });
 async function jackOpen(env, user, c, pool, admin, look0) {
   if (!(pool > 0)) return null;
@@ -655,12 +656,13 @@ const ENH_BRAG = 25;   // 2026-11-28 사용자: 이 강화 단계부터 성공�
 const GAME = {
   '/api/seen'() {},
   '/api/mindae/buff'(c, b, at) {   // 2026-11-28 민대21 NPC: 공격력/마력 +5% 20분, 쿨타임 20분
-    const w = (c.life.mdAt || 0) + MINDAE.cd * 60e3 - at; if (w > 0) fail(400, `민대21의 응원은 ${Math.ceil(w / 60e3)}분 뒤에 다시 받을 수 있어요`);
-    c.life.mdAt = at; c.life.mdB = at + MINDAE.min * 60e3; cntAdd(c, 'mindae'); return { mdB: c.life.mdB };
+    const who = own(STAR_NPC, b.who) ? b.who : 'md', w = (c.life.mdAt || 0) + MINDAE.cd * 60e3 - at;   // 2026-11-30 스드1도 같은 응원 · 같은 쿨타임 (둘 중 한 명에게만)
+    if (w > 0) { const g = STAR_NPC[c.life.mdW]?.nick || MINDAE.nick; fail(400, g === STAR_NPC[who].nick ? `${g}의 응원은 ${Math.ceil(w / 60e3)}분 뒤에 다시 받을 수 있어요` : `이미 ${g}의 응원을 받았어요. 응원은 둘 중 한 명에게만 받을 수 있어요 (${Math.ceil(w / 60e3)}분 뒤)`); }
+    c.life.mdAt = at; c.life.mdB = at + MINDAE.min * 60e3; c.life.mdW = who; cntAdd(c, 'mindae'); return { mdB: c.life.mdB };
   },
   '/api/mindae/look'(c, b, at, out, env, user) {   // 민대21 본인만: NPC 모습을 지금 모습으로
-    if (user.nick !== MINDAE.nick) fail(403, '민대21님만 바꿀 수 있어요');
-    const look = lookOf(c); return { look, after: async () => { await env.DB.prepare("INSERT INTO settings (k, v) VALUES ('npc_mindae', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(JSON.stringify(look)).run(); MD_MEM.at = 0; } };
+    const who = Object.keys(STAR_NPC).find(k => STAR_NPC[k].nick === user.nick); if (!who) fail(403, '그 NPC 본인만 바꿀 수 있어요');
+    const look = lookOf(c); return { look, after: async () => { await env.DB.prepare('INSERT INTO settings (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v').bind(STAR_NPC[who].key, JSON.stringify(look)).run(); if (MD_MEM[who]) MD_MEM[who].at = 0; } };
   },
   '/api/sauna/enter'(c, b, at) { if (!SAUNA.open && !b._local) fail(400, '사우나는 아직 준비 중이에요'); townOnly(c); notWorking(c); const s = c.life.sau, resume = !!s; if (s) s.last = at; else { c.life.sau = { sec: 0, exp: 0, got: 0, last: at }; cntAdd(c, 'sauna'); } return { sau: c.life.sau, resume }; },
   '/api/sauna/tick'(c, b, at) { if (!c.life.sau) fail(400, '사우나에 있지 않아요'); const e = saTick(c, at); return { sau: c.life.sau, e }; },

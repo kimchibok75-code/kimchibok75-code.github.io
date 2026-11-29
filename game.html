@@ -1419,6 +1419,20 @@ body.saunaing #raidBox .rb-bar, body.saunaing #raidMin { display: none !importan
 .hx-ev.on { background: #fff8e6; border-color: #f1dea9; } .hx-ev.on small:first-child { color: #b9770e; }
 .hx-bc.on { background: #fff0f0; border-color: #f3c6c6; } .hx-bc .mul { display: grid; gap: 1px; text-align: right; font-size: calc(12px * var(--fs)); color: var(--ink-soft); } .hx-bc .mul b { color: #c0392b; font-size: calc(16px * var(--fs)); }
 .hx-bc:not(.on) { background: #f7f8f6; }
+/* 2026-11-30 마을 사건 시간표 (오늘 · 내일) */
+.hx-days { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0 0 6px; }
+.hx-days button { min-height: 36px; border: 1.5px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink); font: inherit; font-weight: 800; font-size: calc(13.5px * var(--fs)); cursor: pointer; }
+.hx-days button small { margin-left: 4px; font-weight: 600; opacity: .7; font-size: calc(12px * var(--fs)); }
+.hx-days button.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+.hx-tt { list-style: none; margin: 0 0 6px; padding: 0; display: grid; gap: 4px; }
+.hx-tt li { display: grid; grid-template-columns: auto 26px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 10px; background: #fff; border: 1.5px solid var(--line); }
+.hx-tt .tm { font-variant-numeric: tabular-nums; font-weight: 800; font-size: calc(12.5px * var(--fs)); color: var(--ink); white-space: nowrap; } .hx-tt .tm i { font-style: normal; margin: 0 2px; color: var(--ink-soft); font-weight: 600; }
+.hx-tt .ic { font-size: 20px; text-align: center; line-height: 1; }
+.hx-tt .nm { display: grid; gap: 1px; min-width: 0; } .hx-tt .nm b { font-size: calc(13.5px * var(--fs)); } .hx-tt .nm small { font-size: calc(11.5px * var(--fs)); color: #2f7a3a; font-weight: 700; }
+.hx-tt .st { justify-self: end; padding: 2px 8px; border-radius: 999px; background: #eef0ec; color: var(--ink-soft); font-size: calc(11px * var(--fs)); font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.hx-tt .st.now { background: #b9770e; color: #fff; } .hx-tt .st.next { background: #e6f3e8; color: #2f7a3a; }
+.hx-tt li.past { opacity: .5; background: #f7f8f6; } .hx-tt li.now { background: #fff8e6; border-color: #f1dea9; } .hx-tt li.next { border-color: #9cc7a4; }
+@media (max-width: 420px) { .hx-tt li { grid-template-columns: auto 22px minmax(0, 1fr); } .hx-tt .st { grid-column: 3; justify-self: start; } .hx-tt .tm { font-size: calc(11.5px * var(--fs)); } }
 .hx-ul { margin: 4px 2px 0; padding-left: 18px; display: grid; gap: 3px; font-size: calc(12.5px * var(--fs)); color: var(--ink-soft); line-height: 1.45; } .hx-ul b { color: var(--ink); }
 .hx-ch { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .hx-ch li { display: grid; grid-template-columns: 24px 1fr auto; gap: 6px; align-items: start; font-size: calc(13px * var(--fs)); line-height: 1.4; padding: 5px 2px; border-bottom: 1px solid #eef1ec; } .hx-ch .ic { text-align: center; } .hx-ch small { color: var(--ink-soft); font-size: calc(11px * var(--fs)); white-space: nowrap; } .hx-ch b.gold { color: #b9770e; }
@@ -1979,7 +1993,9 @@ body.clone #app > :not(.stage), body.clone #chat, body.clone .hud, body.clone #q
 @media (min-width: 761px) { .feed { display: none; } .chatexp { display: none; }
   .app { grid-template-columns: calc(300px * var(--ui)) minmax(0, 1fr); }
   .panel, .hud, .rcol, .chat, .huntbox, .raidbox, .banner, .roombtn, .placebar, .modal, .away, .toast { zoom: var(--ui); }
-  .hud { flex-wrap: wrap; }
+  .hud { flex-wrap: wrap; padding-right: 134px; row-gap: 5px; }   /* 2026-11-30: 창을 세로로 길게(좁게) 하면 칩이 두 줄이 되며 홈페이지 · 전체화면 · 설정 버튼이 아래 줄로 내려갔음 → 세 버튼은 오른쪽 위에 고정 */
+  .hud .spacer { display: none; }
+  .hud #homeBtn { position: absolute; top: 0; right: 88px; } .hud #fsBtn { position: absolute; top: 0; right: 44px; } .hud #setBtn { position: absolute; top: 0; right: 0; }
   .hud .chip { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 }
 @media (max-width: 760px) { .chgrip { display: none; } }
@@ -2394,7 +2410,7 @@ a.iconbtn { color: inherit; text-decoration: none; }
 
 <script type="module">
 'use strict';
-import { lichSkN, lichSkHp, MAIN_BOSS, raidAim, BATTLE, BATTLE_CMDS, JUMP_M, WISH_JP, ENH_BONUS_MAX, eventAt, EVENT_BLOCK, MIRROR, ACCS, accCost, accOwned, NPC_DELIV, HEIST, GRADE_UP, gradeNext, spNow, raidDerive, raidExpPure, totalPoints, SK_UP, SK_UP_R, skUpJob, skUpDef, FAR, JUMPMAP, jumpMap, jumpHaz, raidExpOf, SHARD_ST, shardOf, SHARD_SHOP, ITEM_NM_MAX, itemBaseName, OPT_MAX, enhSum, RSCROLL, INV_MAX, optPool, statTip, raidGold, SPLASH, spHit, MSHIELD, MAIN, LUCKY, LUK_VAL, luckyP, JACK, JACK_ON, RAID_STRONG, raidHitDmg, jackPer, GDG_LOCK, RDIVE, HALL_FUND, wishCost, OPT_G, optRange, critHit, critOver, critExp, critCap, CRIT_MAX, GOLD_DG, gdgTix, gdgGold, gdgHpF, gdgAtk, gdgSweep, gdgKind, cafeMul, LICH, FREEZE, lichSkPick, EVENT_SHOP, COUPONS, gachaCostN, skCostN, skAllMax, cpnLeft, BINGO, bingoCallAt, bingoLastAt, bingoLines, bingoNeed, bingoName, BINGO_LINES, BINGO_FLOOR, BINGO_WALK, BINGO_HOST, bingoCoins, NEWBIE, raidSlotStart, INCENSE, incLv, SAVER, CHAIN, CLEAVE, PIERCE, PRESET_CD, presetSkipCost, JOB_GUEST, GACHA_COST, CAFE, cafeLv, GUIDE_Q, guideProg, GUIDE_MARKS, TAG_COLORS, AURA_SETS, AURA_NEED, auraGot, auraOk, FISH_KING, KINGS, kingNext, kingNeed, kingGoal, kingReady, fkItem, jobGuests, gimOf, gimDmg, MON_GIM, GIMMICK, needExp, GRADES, WTYPES, SLOTS, STATS, CLASSES, WEAPON_SLOTS, ARMOR_SLOTS, ENH_RATE, ENH_COST, ENH_MAX, ENH_STEP, HATS, EYE_SKINS, SUITS, WSKINS, hairId, wskKey, raidSet, RAID, RAID_BOSS, RAID_HIT, OGRE_SWING, raidBossOf, raidPattern, raidReward, raidCrowd, raidDps, RSK, rskCount, rskLv, rskNeed, rskFx, AUTO_LIFE, lifeExpHour, lifeExp, HOUSE_TIERS, HOUSE_INC_CAP, houseSettle, HAIRS, HAIR_COLORS, itemStats, itemPower, itemIcon, itemName, itemDesc, dismantle, GACHA, GACHA_ODDS, GACHA_TEN, gachaInfo, gachaCap, GACHA_LVREQ, enhNeed, SAUNA, MINDAE, SKILLS, SK_RARE, SK_NEED, SK_MAX, skLv, skText, skPow, SKILL_GACHA, skGachaInfo, PRESETS, derive as deriveOf, deriveSteps, pick, nickChecks as nickRule, pwChecks, newCharacter, MONS, FIELDS, POTS, HUNT, LV_CAP, spentPoints, biteDmg, enhRate, JOB, FISH_GRADES,
+import { lichSkN, lichSkHp, MAIN_BOSS, raidAim, BATTLE, BATTLE_CMDS, JUMP_M, WISH_JP, ENH_BONUS_MAX, eventAt, EVENT_BLOCK, MIRROR, ACCS, accCost, accOwned, NPC_DELIV, HEIST, GRADE_UP, gradeNext, spNow, raidDerive, raidExpPure, totalPoints, SK_UP, SK_UP_R, skUpJob, skUpDef, FAR, JUMPMAP, jumpMap, jumpHaz, raidExpOf, SHARD_ST, shardOf, SHARD_SHOP, ITEM_NM_MAX, itemBaseName, OPT_MAX, enhSum, RSCROLL, INV_MAX, optPool, statTip, raidGold, SPLASH, spHit, MSHIELD, MAIN, LUCKY, LUK_VAL, luckyP, JACK, JACK_ON, RAID_STRONG, raidHitDmg, jackPer, GDG_LOCK, RDIVE, HALL_FUND, wishCost, OPT_G, optRange, critHit, critOver, critExp, critCap, CRIT_MAX, GOLD_DG, gdgTix, gdgGold, gdgHpF, gdgAtk, gdgSweep, gdgKind, cafeMul, LICH, FREEZE, lichSkPick, EVENT_SHOP, COUPONS, gachaCostN, skCostN, skAllMax, cpnLeft, BINGO, bingoCallAt, bingoLastAt, bingoLines, bingoNeed, bingoName, BINGO_LINES, BINGO_FLOOR, BINGO_WALK, BINGO_HOST, bingoCoins, NEWBIE, raidSlotStart, INCENSE, incLv, SAVER, CHAIN, CLEAVE, PIERCE, PRESET_CD, presetSkipCost, JOB_GUEST, GACHA_COST, CAFE, cafeLv, GUIDE_Q, guideProg, GUIDE_MARKS, TAG_COLORS, AURA_SETS, AURA_NEED, auraGot, auraOk, FISH_KING, KINGS, kingNext, kingNeed, kingGoal, kingReady, fkItem, jobGuests, gimOf, gimDmg, MON_GIM, GIMMICK, needExp, GRADES, WTYPES, SLOTS, STATS, CLASSES, WEAPON_SLOTS, ARMOR_SLOTS, ENH_RATE, ENH_COST, ENH_MAX, ENH_STEP, HATS, EYE_SKINS, SUITS, WSKINS, hairId, wskKey, raidSet, RAID, RAID_BOSS, RAID_HIT, OGRE_SWING, raidBossOf, raidPattern, raidReward, raidCrowd, raidDps, RSK, rskCount, rskLv, rskNeed, rskFx, AUTO_LIFE, lifeExpHour, lifeExp, HOUSE_TIERS, HOUSE_INC_CAP, houseSettle, HAIRS, HAIR_COLORS, itemStats, itemPower, itemIcon, itemName, itemDesc, dismantle, GACHA, GACHA_ODDS, GACHA_TEN, gachaInfo, gachaCap, GACHA_LVREQ, enhNeed, SAUNA, MINDAE, STAR_NPC, starOf, SKILLS, SK_RARE, SK_NEED, SK_MAX, skLv, skText, skPow, SKILL_GACHA, skGachaInfo, PRESETS, derive as deriveOf, deriveSteps, pick, nickChecks as nickRule, pwChecks, newCharacter, MONS, FIELDS, POTS, HUNT, LV_CAP, spentPoints, biteDmg, enhRate, JOB, FISH_GRADES,
   T, MW, MH, START, STAGES, maxSt, gachaOddsOf, ITEM_NAMES, makeItem, OPTS, OPT_N, W_OPTS, A_OPTS, optText, FISH_SHOP, FISHING, fishOdds, fishHit, fishCasts, isBigFish, DEX_STEP, DEX_FX, DEX_SKINS, dexN, dexSkinGot, SKIN_THEMES, themeKeys, themeGot, themeDone, BADGES, BADGE_GROUPS, badgeOf, hasBadge, FISH_RIVER, FISH_SEA, FISH_LIST, FISH_BY, fishByName, FG_KEYS, RODS, BAITS, FISH_BAG, FISH_STORE, CROP_STORE, CROP_LIST, CROP_BY, HOES, FERTS, FARM, farmPlots, cropPool, cropOdds, cropW, plotStage, isBigCrop, GATHER, RES, WORK, workSettle, WORK_PRO, workOne, workRate, HOUSE, costText, WISH, WISH_TABLE, wishTable, WISH_K, WISH_N, WISH_PICK, WISH_BLESS, WISH_BUFF_MIN, wishOdds, setWishTop, wishBuff, HUNT_TIX, BUFFS, wishGold, wishExp, huntGoldN, huntExpN,
   TITLES, TITLE_GROUPS, titleOf, titleName, titleProg, titleFx, skinFx, fxText,
   dayKey, dailyTasks, dailyNoEnh, dailyProg, DAILY_N, DAILY_NEED, STAMP_GOAL, MISSION_MIN, missionRew, WEEK_TITLE_AT, eventNow, nextEvent, EVENTS, LIVE_FX, FAKE_LIVE, fakeLive, liveGift, VILLAGE, VILLAGE_SCORE, worldFx, NPC_MAX, npcBlk, npcLeft, npcList, npcProg, npcActive, npcGold, npcExp, npcRew, potPick, OFFLINE_LIFE } from './assets/js/game-rules.js?v=__BUILD__';
@@ -4561,7 +4577,7 @@ function render(now) {
   if (CL_OPEN && vis(CL.x, CL.y)) list.push({ y: CL.y, f: () => drawCharC(CL, CL.x, CL.y + 6, clock + CL.seed) });   // 2026-11-25 🌱 클로드
   if (vis(SM.x, SM.y)) list.push({ y: SM.y, f: () => drawCharC(SM, SM.x, SM.y + 6, clock + SM.seed) });   // 농사왕 심어라
   if (vis(BS.x, BS.y)) list.push({ y: BS.y, f: () => drawCharC(BS, BS.x, BS.y + 6, clock + BS.seed) });
-  if (MD.look && vis(MD.x, MD.y)) list.push({ y: MD.y, f: () => drawCharC(MD, MD.x, MD.y + 6, clock + MD.seed) });   // 2026-11-28 민대21
+  for (const P of STARS) if (P.look && vis(P.x, P.y)) list.push({ y: P.y, f: () => drawCharC(P, P.x, P.y + 6, clock + P.seed) });   // 2026-11-28 민대21 · 2026-11-30 스드1
   if (vis(ES.x, ES.y)) list.push({ y: ES.y, f: () => drawCharC(ES, ES.x, ES.y + 6, clock + ES.seed) });   // 강화왕 손미끌 (2026-11-24)   // 사냥왕 야채만 (2026-11-22)
   list.sort((a, b) => a.y - b.y).forEach(o => o.f());
   drawPetFx(now);
@@ -4572,7 +4588,7 @@ function render(now) {
   if (CL_OPEN && vis(CL.x, CL.y)) clTag(now);
   if (vis(SM.x, SM.y)) smTag(now);
   if (vis(BS.x, BS.y)) bsTag(now);
-  if (MD.look && vis(MD.x, MD.y)) mdTag(now);
+  for (const P of STARS) if (P.look && vis(P.x, P.y)) mdTag(P, now);
   if (vis(ES.x, ES.y)) esTag(now);
   for (const c of chars) if (vis(c.x, c.y)) nameTag(c, now);
   drawSpaceHint(now);   // 이름표·말풍선보다 위에
@@ -4653,7 +4669,7 @@ function renderJobc(now) {
 }
 async function enterJobc() {
   if (!JOB_OPEN || HT || RD || me.room) return;
-  if (BUSY()) { if (!S.jcWarn || Date.now() - S.jcWarn > 4000) { S.jcWarn = Date.now(); busyToast(); } return; }
+  if (busyGo()) { if (!S.jcWarn || Date.now() - S.jcWarn > 4000) { S.jcWarn = Date.now(); busyToast(); } return; }
   S.jcBusy = 1; standUp(me); GA = null; closeModal(); closePanel();
   try { if (!jcGround) { toast(`🌲 ${JOBC_NAME}(으)로 가는 중…`); await jcPaint(); } } finally { S.jcBusy = 0; }
   if (me.room || HT || RD) return;
@@ -4694,7 +4710,7 @@ let dongGround = null, dongBusy = null;
 function dongPaint() { return dongBusy ||= paintGround(() => new Promise(r => setTimeout(r)), MAP_D).then(cv => (dongGround = cv)).catch(x => { dongBusy = null; console.warn('치복동 바닥', x.message); }); }
 async function enterDong(at) {
   if (HT || RD) return;
-  if (BUSY()) { busyToast(); return false; }
+  if (busyGo()) { busyToast(); return false; }
   standUp(me); GA = null; closeModal(); closePanel();
   if (!dongGround) { toast(`🏘️ ${DONG_NAME}(으)로 가는 중…`); await dongPaint(); }
   me.room = DONG; me.sit = -1; me.path = []; me.moving = false;   guideMark('gDong');
@@ -10819,7 +10835,7 @@ function steerTick(dt) {
   const d = HT || S.away ? null : steerDir();
   if (S.place?.cam) { if (d) { const v = 560 * dt / S.zoom; S.place.cam.x += d[0] * v; S.place.cam.y += d[1] * v; } if (STEER.on) { STEER.on = false; me.moving = false; } return; }   // 2026-11-20 집 자리 고르는 중: 화살표 = 카메라 이동
   if (d) auHold();
-  if (d && BUSY()) { STEER.key.clear(); STEER.drag = null; busyToast(); return; }
+  if (d && busyGo()) { STEER.key.clear(); STEER.drag = null; busyToast(); return; }
   if (d) me.fdir = d;   // 바라보는 방향 (Z 공격이 나가는 쪽)
   if (me.jn === 2) {   // 2026-11-21 더블 점프 중: 공중 속도(airStep)로 움직임
     const l = d ? Math.hypot(d[0], d[1]) || 1 : 1, s0 = (me.speed || 165) * JUMP.air2, [ax, ay] = airStep(me, d ? d[0] / l * s0 : 0, d ? d[1] / l * s0 : 0, dt);
@@ -11647,7 +11663,7 @@ function tap(sx, sy, wIn) {
   closePanel(); ROAM.pause = 15; GA = null;   // 직접 움직이면 자유 행동은 잠깐 쉼
   const w = wIn || toWorld(sx, sy);
   if (CL_OPEN && !HT && !RD && clHit(w)) return clTap();   // 2026-11-25 🌱 클로드
-  if (mdHit(w)) return mdTap();   // 2026-11-28 🌟 민대21
+  { const P = mdHit(w); if (P) return mdTap(P); }   // 2026-11-28 🌟 민대21 · 2026-11-30 스드1
   if (CLN.on && !HT && !RD) { const hit = CLIST().find(j => CLN.pos[j] && Math.abs(w.x - CLN.pos[j][0]) < 15 && w.y > CLN.pos[j][1] - 54 && w.y < CLN.pos[j][1] + 10); if (hit) return cloneSheet(hit); }   // 2026-11-24 분신 시험: 분신을 누르면 그 분신 설정
   if (RD?.sa) return saTap(w.x, w.y);   // 2026-11-28 사우나
   if (RD) { if (RD.boss === 'mirror' && !RD.dead && mwTap(w.x, w.y)) return; if (!RD.dead && !mwJailed()) RD.goal = mwRevOn() ? { x: Math.max(0, Math.min(RW(), me.x * 2 - w.x)), y: w.y } : { x: w.x, y: w.y }; return; }   // 레이드: 누른 곳으로 피하기
@@ -11697,7 +11713,8 @@ function tap(sx, sy, wIn) {
     if ((bk === 'job' || bk === 'auto') && cb) return openBuilding(cb);   // 알바·자동 생활 중에도 건물 창·구매는 됨 (2026-11-22 알바도). 텃밭 심기·수확은 farmPlant/farmHarvest가 막음
     if (bk === 'job' || bk === 'auto') { const sg = signAtW(w); if (sg) { S.pick = { o: sg, t: performance.now() }; return openSign(sg.id); } }
     if (bk === 'fish' && (Math.hypot(w.x - FSPOT.x, w.y - FSPOT.y) < 3 * T || waterIn(Math.floor(w.x / T), Math.floor(w.y / T)))) return openFishing();
-    return busyToast();
+    if (bk !== 'job') return busyToast();
+    jobStop();   // 2026-11-30 알바 중 바닥 · 분수 · 나무 등을 누르면 알바를 그만두고 그대로 함
   }
   { const sg = signAtW(w); if (sg) { S.pick = { o: sg, t: performance.now() }; return openSign(sg.id); } }   // 2026-11-20 안내판 (2026-11-23 누르면 테두리)
   { const ss = SPOTS.find(s => s.id === 'screen'), r = screenRect(ss); if (w.x > r.x - 10 && w.x < r.x + r.w + 10 && w.y > r.y - 10 && w.y < r.base) return openSpot(ss); }   // 큰 전광판
@@ -12079,7 +12096,7 @@ document.addEventListener('click', e => {
   const p = NPC.list[+li.dataset.go]; if (!p) return;
   const was = QL?.pi; if (was === p.i) return questStop('📜 임무 자동 진행을 멈췄어요');   // 2026-11-22 같은 임무를 다시 누르면 멈춤
   auHold();
-  if (BUSY()) return busyToast();
+  if (busyGo()) return busyToast();
   if (me.room) return toast('집에서 나간 뒤에 찾아가 주세요');
   { const q = npcQ(p.i), t = p.task; if (q?.s === 0 && t.k !== 'talk' && npcProg(me, q, t) < t.v) {   /* 배달 · 몬스터도 questDo */ if (questDo(t)) { if (QLOOP.has(t.k)) questLoop(p); return; } } }   // 2026-11-21 하는 중인 임무는 주민 대신 그 일을 하러 감
   if (Math.hypot(me.x - p.x, me.y - p.y) < 2 * T) return openNpc(p);
@@ -13523,7 +13540,7 @@ function syncBars() {
   $('#coinChip').textContent = goldTxt(me.gold); renderWallet();
   const nc = $('#nbChip'), nbOn = me.lv <= NEWBIE.max; nc.hidden = !nbOn; if (nbOn) nc.textContent = innerWidth <= 760 && HT ? `🌱 ×2 ~Lv${NEWBIE.max}` : `🌱 초보자 ×2 · Lv${NEWBIE.max}까지`;   // 2026-11-21 · 2026-11-23 휴대폰 사냥 중엔 짧게 (칩 한 줄)
   const bf = buffNow(), bc = $('#buffChip'); bc.hidden = !bf; if (!bf && BFP.el && !BFP.bless) buffPopHide(); /* 2026-11-24 축복 설명창은 닫지 않음 (버프가 없을 때 축복 창이 바로 사라졌음) */ bc.style.cursor = 'pointer'; if (bf) bc.textContent = `${BUFFS[bf.k].i} ${fmtSec(Math.ceil((bf.until - Date.now()) / 1000))}`;
-  { const el = $('#mdChip'), ms = (LIFE()?.mdB || 0) - Date.now(); el.hidden = ms <= 0; if (ms > 0) el.textContent = `🌟 공/마 +${MINDAE.fx.atkP}% ${fmtSec(Math.ceil(ms / 1000))}`; }   // 2026-11-28 민대21의 응원
+  { const el = $('#mdChip'), ms = (LIFE()?.mdB || 0) - Date.now(); el.hidden = ms <= 0; if (ms > 0) el.textContent = `🌟 ${starOf(me).s} ${fmtSec(Math.ceil(ms / 1000))}`; }   // 2026-11-28 민대21의 응원
   { const el = $('#sauChip'), ms = (LIFE()?.sauB || 0) - Date.now(); el.hidden = ms <= 0; if (ms > 0) el.textContent = `♨️ +${SAUNA.fx.expP}% ${fmtSec(Math.ceil(ms / 1000))}`; }   // 2026-11-28 사우나 효과
   { const el = $('#blessChip'), ms = (LIFE()?.wbl || 0) - Date.now(); el.hidden = ms <= 0; if (ms > 0) el.textContent = `📘 +${WISH_BLESS.fx.expP}% ${fmtSec(Math.ceil(ms / 1000))}`; }   // 2026-11-23 분수의 축복 (빌 때마다 경험치 +20% 3분)
   for (const [k, id] of [['exp', '#cpnExp'], ['gold', '#cpnGold']]) { const el = $(id), ms = cpnLeft(me, k); el.hidden = !ms;   // 🎟️ 쿠폰 (2026-11-21)
@@ -14766,33 +14783,45 @@ function smTag(now) {
 const BS_SINCE = Date.UTC(2026, 10, 22, 9);
 // ───────── 🌟 민대21 (2026-11-28 사용자): 광장을 돌아다니는 주민 NPC. 모습 = 서버 /api/mindae (민대21이 '현재 모습으로' 바꿀 수 있음)
 // 말 걸면 공격력/마력 +5% 20분 (쿨타임 20분). 가까우면 가끔 '레벨 200을 달성한 민대21입니다.'
-const MD = { kc: true, name: '🌟 민대21', x: (PLAZA_C.x + 4) * T, y: (PLAZA_C.y + 3) * T, dir: 1, seed: 2.1, sit: -1, path: [], moving: false, look: null, next: 4, wait: 1, tx: 0, ty: 0, ang: .6, bubble: null };
 const MD_LINES = ['레벨 200을 달성한 민대21입니다.', '내 머리는 밑으로 자라지', '나는 200레벨이 될 때까지 분수 잭팟이 한 번도 안 나왔다!', '200레벨의 비결은 잭팟대신 황금기를 뽑는 능력이라네'];
-async function mdLoad() { try { const j = await api('/api/mindae'); if (j.look) { MD.look = j.look; Object.assign(MD, j.look, { name: '🌟 민대21', kc: true }); } } catch {} }
-function mdTick(dt) {
+const MD = { kc: true, who: 'md', name: '🌟 민대21', x: (PLAZA_C.x + 4) * T, y: (PLAZA_C.y + 3) * T, dir: 1, seed: 2.1, sit: -1, path: [], moving: false, look: null, next: 4, wait: 1, tx: 0, ty: 0, ang: .6, bubble: null, lines: MD_LINES };
+// 2026-11-30 사용자: 🌟 스드1도 민대21과 똑같이 (광장을 돌아다님 · 같은 응원이라 둘 중 한 명에게만). 대사는 lines
+const SD = { kc: true, who: 'sd', name: '🌟 스드1', x: (PLAZA_C.x - 4) * T, y: (PLAZA_C.y + 3) * T, dir: -1, seed: 3.7, sit: -1, path: [], moving: false, look: null, next: 6, wait: 2, tx: 0, ty: 0, ang: 2.6, bubble: null, lines: ['대머리 찰싹!', '대머리니까 대충 할아버지 하는 거로.. 라고 200렙 멘트로 하면 안 되겠죠? 어흠.. 에헴, 다른 게에~ 뭐가~ 있으려나아~~'] };
+const STARS = [MD, SD];
+const starNm = P => STAR_NPC[P.who].nick;
+// 2026-11-30: 테스트 서버(이 컴퓨터 DB)에는 민대21 · 스드1 캐릭터가 없어서 모습이 없음 → 테스트 서버에서만 임시 모습으로 세움 (진짜 서버는 그 캐릭터 모습)
+const STAR_TMP = who => ({ face: FACES[who === 'sd' ? 2 : 0], body: BODIES[who === 'sd' ? 3 : 1], eyes: 'dot', hat: '', hatHair: true, hair: who === 'sd' ? 'none' : 'h2', hairC: HAIR_COLORS[1], suit: '', wsk: {}, cls: 'sword', equip: {}, enh: {}, lv: 200 });
+async function mdLoad() { for (const P of STARS) try { const j = await api('/api/mindae?who=' + P.who), look = j.look || (TEST_SRV ? STAR_TMP(P.who) : null); if (look) { P.look = look; Object.assign(P, look, { name: '🌟 ' + starNm(P), kc: true }); } } catch {} }
+function mdTick(dt) { for (const P of STARS) starTick(P, dt); }
+const starBench = (i, self) => me.sit === i || people.some(p => p.sit === i) || STARS.some(o => o !== self && (o.sit === i || o.goB === i));
+function starTick(MD, dt) {
   if (!MD.look || me.room || HT) return;
-  if (MD.wait > 0) { MD.wait -= dt; MD.moving = false; if (MD.wait <= 0) { MD.ang += (Math.random() < .5 ? -1 : 1) * (.5 + Math.random() * .9); const r = (3.4 + Math.random() * (PLAZA_R - 4.4)) * T; MD.tx = PLAZA_C.x * T + Math.cos(MD.ang) * r; MD.ty = PLAZA_C.y * T + Math.sin(MD.ang) * r * .8; } }
-  else { const dx = MD.tx - MD.x, dy = MD.ty - MD.y, d = Math.hypot(dx, dy); if (d < 3) { MD.wait = 1.5 + Math.random() * 3.5; MD.moving = false; } else { const sp = 62; MD.x += dx / d * Math.min(d, sp * dt); MD.y += dy / d * Math.min(d, sp * dt); MD.moving = true; if (Math.abs(dx) > 2) MD.dir = dx < 0 ? -1 : 1; } }
+  // 2026-11-30 사용자: 가끔 광장 벤치에 앉음 (15~45초). 사람이나 다른 NPC가 앉은 벤치는 안 고르고, 앉아 있는데 사람이 그 벤치에 앉으면 일어남
+  if (MD.sit >= 0) { MD.moving = false; if ((MD.sitT -= dt) <= 0 || starBench(MD.sit, MD)) { standUp(MD); MD.wait = 1 + Math.random() * 2; } }
+  else if (MD.wait > 0) { MD.wait -= dt; MD.moving = false; if (MD.wait <= 0) { MD.goB = -1; const fr = Math.random() < .3 ? BENCHES.map((_, i) => i).filter(i => !starBench(i, MD)) : [];
+      if (fr.length) { const i = pickOne(fr), [fx, fy] = benchFront(BENCHES[i]); MD.goB = i; MD.tx = fx * T + T / 2; MD.ty = fy * T + T / 2; }
+      else { MD.ang += (Math.random() < .5 ? -1 : 1) * (.5 + Math.random() * .9); const r = (3.4 + Math.random() * (PLAZA_R - 4.4)) * T; MD.tx = PLAZA_C.x * T + Math.cos(MD.ang) * r; MD.ty = PLAZA_C.y * T + Math.sin(MD.ang) * r * .8; } } }
+  else { const dx = MD.tx - MD.x, dy = MD.ty - MD.y, d = Math.hypot(dx, dy); if (d < 3) { MD.wait = 1.5 + Math.random() * 3.5; MD.moving = false; if (MD.goB >= 0) { if (!starBench(MD.goB, MD)) { sitDown(MD, MD.goB); MD.sitT = 15 + Math.random() * 30; } MD.goB = -1; } } else { const sp = 62; MD.x += dx / d * Math.min(d, sp * dt); MD.y += dy / d * Math.min(d, sp * dt); MD.moving = true; if (Math.abs(dx) > 2) MD.dir = dx < 0 ? -1 : 1; } }
   const near = Math.hypot(me.x - MD.x, me.y - MD.y) < 9 * T;
-  if ((MD.next -= dt) > 0 || !near) return;
-  MD.next = 8 + Math.random() * 7; let s; do s = pickOne(MD_LINES); while (s === MD.last && MD_LINES.length > 1); MD.last = s; say(MD, s, 4600);   // 2026-11-28 사용자: 대사 추가 (같은 말 연달아 안 함)
+  if ((MD.next -= dt) > 0 || !near || !MD.lines.length) return;
+  MD.next = 8 + Math.random() * 7; let s; do s = pickOne(MD.lines); while (s === MD.last && MD.lines.length > 1); MD.last = s; say(MD, s, Math.max(4600, [...s].length * 110));   // 2026-11-28 사용자: 대사 추가 (같은 말 연달아 안 함)
 }
-function mdTag(now) {
-  const p = MD; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+function mdTag(p, now) { ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.font = '700 11.5px "IBM Plex Sans KR", sans-serif'; const tw = ctx.measureText(p.name).width + 12;
   ctx.fillStyle = 'rgba(168,118,14,.95)'; rr(ctx, p.x - tw / 2, p.y - 66, tw, 17, 8.5); ctx.fill();
   ctx.fillStyle = '#fff'; fillTextIco(ctx, p.name, p.x, p.y - 57.5);
   if (p.bubble && p.bubble.until > now) bubbleAt(p.x, p.y - 68, p.bubble.text);
 }
-const mdHit = w => MD.look && !me.room && !HT && !RD && Math.abs(w.x - MD.x) < 15 && w.y > MD.y - 54 && w.y < MD.y + 10;
-async function mdTap() {
-  if (me.name === MINDAE.nick && await ask('현재 모습으로 바꿀까요?', { title: '🌟 민대21 NPC', ok: '바꾸기', no: '그대로' })) {
-    const j = await act('/api/mindae/look', {}); if (j?.look) { MD.look = j.look; Object.assign(MD, j.look, { name: '🌟 민대21', kc: true }); toast('🌟 NPC가 지금 내 모습으로 바뀌었어요'); }
+const mdHit = w => (!me.room && !HT && !RD && STARS.find(P => P.look && Math.abs(w.x - P.x) < 15 && w.y > P.y - 54 && w.y < P.y + 10)) || null;
+async function mdTap(MD) {
+  const nm = starNm(MD);
+  if (me.name === nm && await ask('현재 모습으로 바꿀까요?', { title: `🌟 ${nm} NPC`, ok: '바꾸기', no: '그대로' })) {
+    const j = await act('/api/mindae/look', {}); if (j?.look) { MD.look = j.look; Object.assign(MD, j.look, { name: '🌟 ' + nm, kc: true }); toast('🌟 NPC가 지금 내 모습으로 바뀌었어요'); }
   }
-  const w = (LIFE()?.mdAt || 0) + MINDAE.cd * 60e3 - Date.now();
-  if (w > 0) { say(MD, '조금 있다가 다시 와요! 응원은 아껴 둬야죠.', 3200); return toast(`🌟 민대21의 응원은 ${Math.ceil(w / 60e3)}분 뒤에 다시 받을 수 있어요`); }
-  const j = await act('/api/mindae/buff', {}); if (!j) return;
-  say(MD, '힘내요! 200레벨 금방이에요!', 3600); sfx('levelup'); toast(`🌟 민대21의 응원! ${MINDAE.min}분 동안 공격력/마력 +${MINDAE.fx.atkP}%`);
+  const L = LIFE(), w = (L?.mdAt || 0) + MINDAE.cd * 60e3 - Date.now(), g = STAR_NPC[L?.mdW]?.nick || MINDAE.nick;
+  if (w > 0) { say(MD, '조금 있다가 다시 와요! 응원은 아껴 둬야죠.', 3200); return toast(g === nm ? `🌟 ${nm}의 응원은 ${Math.ceil(w / 60e3)}분 뒤에 다시 받을 수 있어요` : `🌟 이미 ${g}의 응원을 받았어요. 응원은 둘 중 한 명에게만 받을 수 있어요 (${Math.ceil(w / 60e3)}분 뒤)`); }
+  const j = await act('/api/mindae/buff', { who: MD.who }); if (!j) return;
+  say(MD, '힘내요! 200레벨 금방이에요!', 3600); sfx('levelup'); toast(`🌟 ${nm}의 응원! ${MINDAE.min}분 동안 ${STAR_NPC[MD.who].t}`);
 }
 const BS = (() => { const [dx, dy] = door('hrest');
   return { kc: true, name: '⚔️ 사냥왕 야채만', x: dx + 1.7 * T, y: dy + .35 * T, dir: -1, seed: 4.3, sit: -1, path: [], moving: false, face: FACES[1], body: BODIES[0], eyes: 'huntking', hat: 'huntking', hatHair: true, hair: 'h4', hairC: HAIR_COLORS[3],
@@ -15143,7 +15172,7 @@ function placeOpen(n) {
 }
 function teleport(px, py, quiet) {
   if (!quiet) auHold();
-  if (BUSY() && !quiet) { busyToast(); return false; }
+  if (!quiet && busyGo()) { busyToast(); return false; }
   if (me.room) toTown([px, py]);
   if (TOWN.bad(Math.floor(px / T), Math.floor(py / T))) return toast('거기는 갈 수 없어요');
   if (me.fz) { netSend({ t: 'fish', s: 0 }); me.fz = null; }   // 낚시 중 순간이동 → 낚싯대 거둠 (기다리던 낚시는 취소)
@@ -15161,7 +15190,7 @@ $('#townBtn').onclick = () => {
 };
 // 바로가기 '전직': 전직의 숲으로 들어가 전직관 세 명 바로 앞에 섬 (이미 숲이면 그 자리로)
 async function goJobc() {
-  auHold(); if (BUSY()) return busyToast();
+  auHold(); if (busyGo()) return busyToast();
   if (me.room && me.room !== JOBCR) toTown();
   if (me.room !== JOBCR) await enterJobc();
   if (me.room !== JOBCR) return;
@@ -15176,6 +15205,13 @@ try { localStorage.removeItem('cbt-roam'); } catch {}
 const POI = () => PLACES.map(p => [p[2], p[3]]);
 // ───────── 알바·자동 낚시 중: 그 자리에서만 (카페 앞 서성이기 · 강가에서 낚시) ─────────
 // 2026-11-21 레이드·빙고에 들어가면 카페 알바는 서버가 그만두게 함 (예전엔 레이드를 뛰면서 알바도 했음)
+// 2026-11-30 사용자: 알바 중에도 분수 · 바닥 누르기 · 화살표 · 바로가기 · 치복동 · 전직의 숲 등 움직이는 건 다 되게 → 카페 알바를 그만두고 그대로 함
+//   jobStop: 화면은 바로 알바를 끝낸 것으로 (다음 동작이 막히지 않게), 서버에는 그만두기를 보냄 (실패하면 되돌림). busyGo() = 알바면 그만두고, 아직 막혀 있으면 true
+async function jobStop() {
+  if (!me.job || jobStop.on) return; jobStop.on = 1; const was = [me.job, me.jobEnd]; me.job = null; me.jobEnd = 0;
+  try { const j = await act('/api/job/quit', {}); if (!j) { [me.job, me.jobEnd] = was; return; } jobQuitMsg(j); if (j.cafe?.up) toast(`☕ 알바 레벨 ${j.cafe.lv}! 알바비가 올랐어요`); } finally { jobStop.on = 0; }
+}
+const busyGo = () => { if (BUSY() === 'job') jobStop(); return !!BUSY(); };
 const jobQuitMsg = q => { if (q) toast(`☕ 카페 알바는 그만뒀어요${q.tips ? ` · 손님 팁 🪙 +${fmtN(q.tips)}` : ''}`); };
 const BUSY = () => (HT || RD ? null : me.job ? 'job' : F.auto ? 'fish' : AU.on && !me.room && !auHeld() ? 'auto' : null);
 // 자동 생활 중 직접 조작 (2026-11-18): 누르기·화살표·바로가기를 쓰면 자동 생활이 잠깐 쉬고 그 명령을 그대로 함.
@@ -16353,6 +16389,7 @@ function hallSheet(b, keep) {
       if (a === 'updcopy') return updCopy(+v);
       if (a === 'q' || a === 'give') return villageAct(x);
       if (a === 'vk') { S.vk = v; S.vAll = 0; vrLoad(v); return reopen?.(); }
+      if (a === 'evd') { S.evDay = +v; return reopen?.(); }   // 2026-11-30 마을 사건 시간표 오늘 · 내일
       const tg = { vall: 'vAll', vme: 'vMe', vdone: 'vDone', bcm: 'bcMore', chm: 'chMore', evm: 'evMore' }[a]; if (tg) { S[tg] = !S[tg]; return reopen?.(); }
       if (a === 'roof') { S.roof = +v; return reopen?.(); }
       if (a === 'reroof') { const j = await act('/api/house/roof', { roof: +v }); if (j) { await loadHouses(); toast('🎨 지붕 색을 바꿨어요'); reopen?.(); } return; }
@@ -17630,6 +17667,19 @@ function vPlanSync(el) {   // 입력할 때마다: 최대를 넘지 않게 · �
   const p = el.querySelector('#vPlan'), b = el.querySelector('[data-x="give"]'); if (p) p.innerHTML = txt ? `기부 예정: <b>${txt}</b>` : ''; if (b) b.disabled = !txt;
 }
 // ── 마을 소식 ──
+// 2026-11-30 사용자: 마을 사건 시간표 (오늘 · 내일). 하루 = 한국 시간 01시 칸 ~ 23시 칸 12개 (eventAt이 정한 진짜 시작 · 끝 시각)
+function evSched(t) {
+  const d = S.evDay ? 1 : 0, K = 9 * 3600e3, D = 864e5, day0 = Math.floor((t + K) / D) * D - K + d * D;   // 그날 한국 시간 0시
+  const hm = x => { const k = new Date(x + K); return `${String(k.getUTCHours()).padStart(2, '0')}:${String(k.getUTCMinutes()).padStart(2, '0')}`; };
+  const md = x => { const k = new Date(x + K); return `${k.getUTCMonth() + 1}/${k.getUTCDate()}`; };
+  const L = Array.from({ length: 12 }, (_, i) => eventAt(day0 + 3600e3 + i * EVENT_BLOCK)), nx = L.findIndex(x => x.start > t);
+  const rows = L.map((x, i) => { const st = t >= x.end ? 'past' : t >= x.start ? 'now' : i === nx ? 'next' : '';
+    const tag = st === 'past' ? '<span class="st">끝남</span>' : st === 'now' ? `<span class="st now">진행 중 · ${fmtLeft(Math.ceil((x.end - t) / 1000))}</span>` : st === 'next' ? `<span class="st next">다음 · ${fmtLeft(Math.ceil((x.start - t) / 1000))} 뒤</span>` : '';
+    return `<li class="${st}"><span class="tm">${hm(x.start)}<i>~</i>${hm(x.end)}</span><span class="ic">${x.i}</span><span class="nm"><b>${x.n}</b><small>${x.d}</small></span>${tag}</li>`; }).join('');
+  return `<div class="hx-sec"><h4>🗓️ 마을 사건 시간표</h4><small>하루에 모든 사건이 한 번씩</small></div>
+    <div class="hx-days"><button type="button" class="${d ? '' : 'on'}" data-x="evd:0">오늘 <small>${md(day0 - d * D)}</small></button><button type="button" class="${d ? 'on' : ''}" data-x="evd:1">내일 <small>${md(day0 + (1 - d) * D)}</small></button></div>
+    <ul class="hx-tt">${rows}</ul>`;
+}
 function newsView() {
   const t = Date.now(), e = eventNow(t), n = nextEvent(t), live = liveOn(), fk = !live && fakeOn(), W = NEWS.data?.village, lv = W?.lv ?? me.world?.lv ?? 0;
   const all = worldFx({ lv, live }, t), perm = doneFx(lv), temp = fxSub(all, perm);
@@ -17643,13 +17693,14 @@ function newsView() {
   const ch = NEWS.data?.chron || [], chN = S.chMore ? ch : ch.slice(0, 5), CH_I = { village: '🏗️', raid: '⚔️', jump: '🦘', bingo: '🎱', lv: '⭐' };
   const chLine = c => esc(c.text).replace(/^(.+?님)/, '<b>$1</b>').replace(/([\d,]{4,})\s?(골드|G)/g, '<b class="gold">$1 $2</b>');
   return `${e ? evc(e, 1) : ''}${evc(n, 0)}
+    ${evSched(t)}
     ${bc}${bcMore}
     <div class="hx-sec"><h4>마을 전체 효과</h4></div>
     ${Object.keys(perm).length ? `<p class="hx-lab">영구 (공동 건설)</p>${fxGrid(perm)}` : ''}${Object.keys(temp).length ? `<p class="hx-lab">지금만 (마을 사건 · 방송)</p>${fxGrid(temp, 'tmp')}` : ''}${!Object.keys(all).length ? '<p class="muted">지금은 없어요</p>' : ''}
     <div class="hx-sec"><h4>마을 연대기</h4></div>
     <ul class="hx-ch">${chN.map(c => `<li><span class="ic">${CH_I[c.kind] || '📜'}</span><span class="tx">${chLine(c)}</span><small>${fmtT(c.at)}</small></li>`).join('') || '<li class="muted">아직 큰일이 없었어요. 첫 기록의 주인공이 되어 보세요!</li>'}</ul>
     ${ch.length > 5 ? `<button type="button" class="hx-more" data-x="chm">${S.chMore ? '접기 ▲' : `연대기 더 보기 (${ch.length}건) ▼`}</button>` : ''}
-    <button type="button" class="hx-more" data-x="evm">마을 사건 안내 ${S.evMore ? '▲' : '▼'}</button>${S.evMore ? `<ul class="hx-ul"><li>마을 사건은 2시간마다 40분씩 열려요. 어떤 사건인지는 시간으로 정해져요</li>${EVENTS.map(x => `<li>${x.i} <b>${x.n}</b> · ${x.d}</li>`).join('')}</ul>` : ''}`;
+    <button type="button" class="hx-more" data-x="evm">마을 사건 안내 ${S.evMore ? '▲' : '▼'}</button>${S.evMore ? `<ul class="hx-ul"><li>마을 사건은 2시간마다 40분씩 열려요 (한국 시간 1 · 3 · 5 … 23시부터 2시간 안 어느 때)</li><li>순서는 매일 바뀌지만, 하루에 모든 사건이 한 번씩은 꼭 열려요</li>${EVENTS.map(x => `<li>${x.i} <b>${x.n}</b> · ${x.d}</li>`).join('')}</ul>` : ''}`;
 }
 // 2026-11-19: 소식판은 오늘 의뢰만. 공동 건설 · 마을 소식은 마을회관 탭 (openHall)
 function openHall(tab) { S.btab.hall = tab; NEWS.at = 0; openBuilding(BUILDINGS.find(b => b.id === 'hall')); }
