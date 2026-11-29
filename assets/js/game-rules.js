@@ -978,7 +978,8 @@ export const SAUNA = { open: true, expDiv: 10, buffSec: 1800, buffMin: 30, fx: {
 // 2026-11-28 사용자: 광장을 돌아다니는 민대21 NPC (첫 Lv.200). 말 걸면 공격력/마력 +5% 20분 · 쿨타임 20분. 민대21 본인이 말 걸면 '현재 모습으로 바꿀까요?'
 export const MINDAE = { nick: '민대21', fx: { atkP: 5 }, min: 20, cd: 20 };
 // 2026-11-30 사용자: 스드1 NPC도 민대21처럼 (응원은 둘 중 한 명에게만 · 쿨타임도 같이). 효과 fx · 화면 글자 t: 민대21 공격력/마력 +5% · 스드1 공격 속도 +5%. key = settings에 저장하는 NPC 모습
-export const STAR_NPC = { md: { nick: '민대21', key: 'npc_mindae', fx: { atkP: 5 }, t: '공격력/마력 +5%', s: '공/마 +5%' }, sd: { nick: '스드1', key: 'npc_sd1', fx: { aspd: 5 }, t: '공격 속도 +5%', s: '공속 +5%' } };
+export const STAR_NPC = { md: { nick: '민대21', key: 'npc_mindae', fx: { atkP: 5 }, t: '공격력/마력 +5%', s: '공/마 +5%' }, sd: { nick: '스드1', key: 'npc_sd1', fx: { aspd: 5 }, t: '공격 속도 +5%', s: '공속 +5%' },
+  ml: { nick: '민들래', key: 'npc_ml', fx: { lucky: .01 }, t: '대박 확률 +0.01%', s: '대박 +0.01%' } };   // 2026-11-30 사용자: 민들래 (200레벨) 대박 확률 +0.01%p
 export const starOf = c => STAR_NPC[c?.life?.mdW] || STAR_NPC.md;
 export const saunaBuffLeft = c => Math.max(0, (c.life?.sauB || 0) - Date.now());
 export const WISH_N = { pots: [10, 100], bgc: [1, 20], tix: [1, 3] };   // 2026-11-29 사용자: 이벤트 코인 1~20개 (예전 10~30)

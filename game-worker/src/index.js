@@ -657,7 +657,7 @@ const GAME = {
   '/api/seen'() {},
   '/api/mindae/buff'(c, b, at) {   // 2026-11-28 민대21 NPC: 공격력/마력 +5% 20분, 쿨타임 20분
     const who = own(STAR_NPC, b.who) ? b.who : 'md', w = (c.life.mdAt || 0) + MINDAE.cd * 60e3 - at;   // 2026-11-30 스드1도 같은 응원 · 같은 쿨타임 (둘 중 한 명에게만)
-    if (w > 0) { const g = STAR_NPC[c.life.mdW]?.nick || MINDAE.nick; fail(400, g === STAR_NPC[who].nick ? `${g}의 응원은 ${Math.ceil(w / 60e3)}분 뒤에 다시 받을 수 있어요` : `이미 ${g}의 응원을 받았어요. 응원은 둘 중 한 명에게만 받을 수 있어요 (${Math.ceil(w / 60e3)}분 뒤)`); }
+    if (w > 0) { const g = STAR_NPC[c.life.mdW]?.nick || MINDAE.nick; fail(400, g === STAR_NPC[who].nick ? `${g}의 응원은 ${Math.ceil(w / 60e3)}분 뒤에 다시 받을 수 있어요` : `이미 ${g}의 응원을 받았어요. 응원은 한 번에 한 명에게만 받을 수 있어요 (${Math.ceil(w / 60e3)}분 뒤)`); }
     c.life.mdAt = at; c.life.mdB = at + MINDAE.min * 60e3; c.life.mdW = who; cntAdd(c, 'mindae'); return { mdB: c.life.mdB };
   },
   '/api/mindae/look'(c, b, at, out, env, user) {   // 민대21 본인만: NPC 모습을 지금 모습으로

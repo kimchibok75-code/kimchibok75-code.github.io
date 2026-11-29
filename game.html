@@ -2771,7 +2771,7 @@ function accTint(id, col) {
   g.drawImage(im, 0, 0); g.globalCompositeOperation = 'multiply'; g.fillStyle = col; g.fillRect(0, 0, cv.width, cv.height); g.globalCompositeOperation = 'destination-in'; g.drawImage(im, 0, 0);
   ART['ac|' + k] = cv; return 'ac|' + k;
 }
-const accOf = c => c.acc !== undefined ? c.acc : c === me ? LIFE()?.acc : null;
+const accOf = c => c.acc !== undefined ? c.acc : (c === me || (me.uid && c.uid === me.uid)) ? LIFE()?.acc : null;   // 2026-11-30: {...me} 복사본(늑대 질풍 타기 등)도 내 악세사리
 function beardPart(c, hy) { const A = accOf(c), b = A?.b, s = ACC_B[b]; if (!s) return null; const key = accTint(b, (Number.isInteger(A.c) && HAIR_COLORS[A.c]) || c.hairC || HAIR_COLORS[0]);   /* 2026-11-26 수염 색 (없으면 헤어 색) */ if (!key) return null; const [w, r, top] = s; return imgPart(key, -w / 2, hy + top, w, w * r); }
 function glassPart(c, hy) { const g = accOf(c)?.g, s = ACC_G[g]; if (!s || !ART['ac-' + g]) return null; const [w, r] = s, h = w * r; return imgPart('ac-' + g, -w / 2, hy + 18 - h / 2, w, h); }   /* 2026-11-26 사용자: 전체적으로 조금 내림 */
 function hairParts(id, c, hy) {
@@ -3099,7 +3099,7 @@ const LOWMEM = (() => { let n = 0; try { n = +localStorage.getItem('cbt-lowmem')
 //   해상도(dpr) · 1초에 그리는 횟수(fps, 0 = 제한 없음) · 이펙트 알갱이 비율(fx) · 그리는 다른 사람 수(ppl) · 꾸밈(물결·연기·분위기·남의 세트 이펙트) · 창 그림자
 const GFX_LV = (() => { try { const v = localStorage.getItem('cbt-gfx'); return v === 'mid' || v === 'low' ? v : 'high'; } catch { return 'high'; } })();
 // 2026-11-23 그래픽 상세 설정 (사용자): 화면 흔들림 · 스킬 이펙트 켜기/끄기, UI 투명도. 이 기기에만 저장 (localStorage cbt-gopt), 새로 고침 없이 바로 적용
-const GOPT = (() => { const d = { shake: true, fx: true, ui: 100, dmg: 100 }; try { const o = JSON.parse(localStorage.getItem('cbt-gopt') || '{}'); return { shake: o.shake !== false, fx: o.fx !== false, ui: Math.max(30, Math.min(100, +o.ui || 100)), dmg: Math.max(15, Math.min(100, +o.dmg || 100)) }; } catch { return d; } })();
+const GOPT = (() => { const d = { shake: true, fx: true, ui: 100, dmg: 100, noP: false }; try { const o = JSON.parse(localStorage.getItem('cbt-gopt') || '{}'); return { noP: o.noP === true, shake: o.shake !== false, fx: o.fx !== false, ui: Math.max(30, Math.min(100, +o.ui || 100)), dmg: Math.max(15, Math.min(100, +o.dmg || 100)) }; } catch { return d; } })();
 const DMA = () => GOPT.dmg / 100;   // 2026-11-23 데미지 숫자 진하기 (사냥터·레이드·빙고·던전의 떠오르는 숫자)
 // 2026-11-24 사용자: 설정 → 경험치 요약 보기 (기본 켬). 켜면 1억부터 2.9억처럼 줄여 보여 줌 (1억 아래는 그대로). 이 기기에만 (localStorage cbt-expsum)
 const EXPSUM = { on: (() => { try { return localStorage.getItem('cbt-expsum') !== '0'; } catch { return true; } })() };
@@ -11676,7 +11676,7 @@ function tap(sx, sy, wIn) {
     return;
   }
   if (me.roof && !wIn) { const r = me.roof, fy = w.y + r.h; if (inRoof(r, w.x, fy)) { me.path = [{ x: w.x, y: fy }]; me.then = null; return; } }   // 지붕 위를 걷기
-  const hitP = !wIn && people.filter(shown).find(p => Math.abs(w.x - p.x) < 16 && w.y > p.y - 66 && w.y < p.y + 10), onMe = !wIn && !PHONE && Math.abs(w.x - me.x) < 14 && w.y > me.y - 56 && w.y < me.y + 8;
+  const hitP = !wIn && !GOPT.noP && people.filter(shown).find(p => Math.abs(w.x - p.x) < 16 && w.y > p.y - 66 && w.y < p.y + 10), onMe = !wIn && !PHONE && Math.abs(w.x - me.x) < 14 && w.y > me.y - 56 && w.y < me.y + 8;
   if (S.jailPick) { S.jailPick = 0; if (!hitP) return toast('🚨 감옥 보내기를 취소했어요'); return admJailPick(hitP); }   // 2026-11-26 관리자 감옥 보내기: 대상 고르기
   if (me.room === DONG) {   // 치복동
     if (S.place) return setPlaceAt(w.x, w.y);   // 집 자리 고르는 중
@@ -13540,7 +13540,7 @@ function syncBars() {
   $('#coinChip').textContent = goldTxt(me.gold); renderWallet();
   const nc = $('#nbChip'), nbOn = me.lv <= NEWBIE.max; nc.hidden = !nbOn; if (nbOn) nc.textContent = innerWidth <= 760 && HT ? `🌱 ×2 ~Lv${NEWBIE.max}` : `🌱 초보자 ×2 · Lv${NEWBIE.max}까지`;   // 2026-11-21 · 2026-11-23 휴대폰 사냥 중엔 짧게 (칩 한 줄)
   const bf = buffNow(), bc = $('#buffChip'); bc.hidden = !bf; if (!bf && BFP.el && !BFP.bless) buffPopHide(); /* 2026-11-24 축복 설명창은 닫지 않음 (버프가 없을 때 축복 창이 바로 사라졌음) */ bc.style.cursor = 'pointer'; if (bf) bc.textContent = `${BUFFS[bf.k].i} ${fmtSec(Math.ceil((bf.until - Date.now()) / 1000))}`;
-  { const el = $('#mdChip'), ms = (LIFE()?.mdB || 0) - Date.now(); el.hidden = ms <= 0; if (ms > 0) el.textContent = `🌟 ${starOf(me).s} ${fmtSec(Math.ceil(ms / 1000))}`; }   // 2026-11-28 민대21의 응원
+  { const el = $('#mdChip'), ms = (LIFE()?.mdB || 0) - Date.now(); el.hidden = ms <= 0; if (ms > 0) el.textContent = `👑 ${starOf(me).s} ${fmtSec(Math.ceil(ms / 1000))}`; }   // 2026-11-28 민대21의 응원
   { const el = $('#sauChip'), ms = (LIFE()?.sauB || 0) - Date.now(); el.hidden = ms <= 0; if (ms > 0) el.textContent = `♨️ +${SAUNA.fx.expP}% ${fmtSec(Math.ceil(ms / 1000))}`; }   // 2026-11-28 사우나 효과
   { const el = $('#blessChip'), ms = (LIFE()?.wbl || 0) - Date.now(); el.hidden = ms <= 0; if (ms > 0) el.textContent = `📘 +${WISH_BLESS.fx.expP}% ${fmtSec(Math.ceil(ms / 1000))}`; }   // 2026-11-23 분수의 축복 (빌 때마다 경험치 +20% 3분)
   for (const [k, id] of [['exp', '#cpnExp'], ['gold', '#cpnGold']]) { const el = $(id), ms = cpnLeft(me, k); el.hidden = !ms;   // 🎟️ 쿠폰 (2026-11-21)
@@ -14325,6 +14325,7 @@ const GFX_STEPS = [['high', '높음'], ['mid', '보통'], ['low', '낮음']];
 const gfxSetHtml = () => `<div class="uiset" id="gfxSet"><div><label>🖥️ 그래픽</label><div class="seg">${segHtml(GFX_STEPS, GFX.lv, 'gfx')}</div></div><p class="muted">게임이 버벅이면 '보통'이나 '낮음'으로 바꿔 보세요. 낮을수록 덜 선명하고 꾸밈 효과가 줄지만 가벼워요. 이 기기에만 저장돼요.</p>
   <div class="gopt"><b>🎛️ 그래픽 상세</b>
   <label class="chk"><input type="checkbox" id="goShake" ${GOPT.shake ? 'checked' : ''}> 📳 화면 흔들림</label>
+  <label class="chk"><input type="checkbox" id="goNoP" ${GOPT.noP ? 'checked' : ''}> <span>🙅 다른 사람 안 눌리게<small class="muted" style="display:block;font-weight:500">켜면 마을에서 다른 사람을 눌러도 정보창이 안 떠요 (사람이 많을 때 바닥 · 건물 누르기 편하게)</small></span></label>
   <label class="chk"><input type="checkbox" id="goExpSum" ${EXPSUM.on ? 'checked' : ''}> 🔢 경험치 요약 보기 <small class="muted">(1억부터 2.9억처럼)</small></label>
   <label class="chk"><input type="checkbox" id="goFx" ${GOPT.fx ? 'checked' : ''}> <span>✨ 스킬 이펙트<small class="muted" style="display:block;font-weight:500">끄면 빛·연기·마법진 같은 스킬 효과가 안 보여요 (와일드헌터 늑대·요정은 보여요)</small></span></label>
   <label class="gorange">🪟 UI 투명도 <input type="range" id="goUi" min="30" max="100" step="5" value="${GOPT.ui}"> <b id="goUiV">${GOPT.ui}%</b></label>
@@ -14332,6 +14333,7 @@ const gfxSetHtml = () => `<div class="uiset" id="gfxSet"><div><label>🖥️ 그
   <p class="muted">UI 투명도: 캐릭터창·채팅·버튼 같은 화면 위 칸이 흐려져요. 마우스를 올리면 잠깐 진하게 보여요.</p></div></div>`;
 function wireGfxSet(el) {
   el.querySelector('#goShake')?.addEventListener('change', e => { GOPT.shake = e.target.checked; goptSave(); });
+  el.querySelector('#goNoP')?.addEventListener('change', e => { GOPT.noP = e.target.checked; goptSave(); });   // 2026-11-30 사용자: 다른 사람 안 눌리게
   el.querySelector('#goExpSum')?.addEventListener('change', e => { EXPSUM.on = e.target.checked; try { localStorage.setItem('cbt-expsum', EXPSUM.on ? '1' : '0'); } catch {} try { syncBars(); } catch {} });
   el.querySelector('#goFx')?.addEventListener('change', e => { GOPT.fx = e.target.checked; vfxOn(GOPT.fx); jfxOn(GOPT.fx); goptSave(); });
   el.querySelector('#goDmg')?.addEventListener('input', e => { GOPT.dmg = +e.target.value; const v = el.querySelector('#goDmgV'); if (v) v.textContent = GOPT.dmg + '%'; goptSave(); });
@@ -14784,14 +14786,16 @@ const BS_SINCE = Date.UTC(2026, 10, 22, 9);
 // ───────── 🌟 민대21 (2026-11-28 사용자): 광장을 돌아다니는 주민 NPC. 모습 = 서버 /api/mindae (민대21이 '현재 모습으로' 바꿀 수 있음)
 // 말 걸면 공격력/마력 +5% 20분 (쿨타임 20분). 가까우면 가끔 '레벨 200을 달성한 민대21입니다.'
 const MD_LINES = ['레벨 200을 달성한 민대21입니다.', '내 머리는 밑으로 자라지', '나는 200레벨이 될 때까지 분수 잭팟이 한 번도 안 나왔다!', '200레벨의 비결은 잭팟대신 황금기를 뽑는 능력이라네'];
-const MD = { kc: true, who: 'md', name: '🌟 민대21', x: (PLAZA_C.x + 4) * T, y: (PLAZA_C.y + 3) * T, dir: 1, seed: 2.1, sit: -1, path: [], moving: false, look: null, next: 4, wait: 1, tx: 0, ty: 0, ang: .6, bubble: null, lines: MD_LINES };
-// 2026-11-30 사용자: 🌟 스드1도 민대21과 똑같이 (광장을 돌아다님 · 같은 응원이라 둘 중 한 명에게만). 대사는 lines
-const SD = { kc: true, who: 'sd', name: '🌟 스드1', x: (PLAZA_C.x - 4) * T, y: (PLAZA_C.y + 3) * T, dir: -1, seed: 3.7, sit: -1, path: [], moving: false, look: null, next: 6, wait: 2, tx: 0, ty: 0, ang: 2.6, bubble: null, lines: ['대머리 찰싹!', '대머리니까 대충 할아버지 하는 거로.. 라고 200렙 멘트로 하면 안 되겠죠? 어흠.. 에헴, 다른 게에~ 뭐가~ 있으려나아~~'] };
-const STARS = [MD, SD];
+const MD = { kc: true, who: 'md', name: '👑 민대21', x: (PLAZA_C.x + 4) * T, y: (PLAZA_C.y + 3) * T, dir: 1, seed: 2.1, sit: -1, path: [], moving: false, look: null, next: 4, wait: 1, tx: 0, ty: 0, ang: .6, bubble: null, lines: MD_LINES };
+// 2026-11-30 사용자: 👑 스드1도 민대21과 똑같이 (광장을 돌아다님 · 같은 응원이라 둘 중 한 명에게만). 대사는 lines
+const SD = { kc: true, who: 'sd', name: '👑 스드1', x: (PLAZA_C.x - 4) * T, y: (PLAZA_C.y + 3) * T, dir: -1, seed: 3.7, sit: -1, path: [], moving: false, look: null, next: 6, wait: 2, tx: 0, ty: 0, ang: 2.6, bubble: null, lines: ['대머리 찰싹!', '대머리니까 대충 할아버지 하는 거로.. 라고 200렙 멘트로 하면 안 되겠죠? 어흠.. 에헴, 다른 게에~ 뭐가~ 있으려나아~~'] };
+// 2026-11-30 사용자: 👑 민들래 (200레벨) — 효과 대박 확률 +0.01%p, 응원은 민대21 · 스드1과 같이 한 번에 한 명에게만
+const ML = { kc: true, who: 'ml', name: '👑 민들래', x: PLAZA_C.x * T, y: (PLAZA_C.y + 4.6) * T, dir: 1, seed: 5.3, sit: -1, path: [], moving: false, look: null, next: 7, wait: 3, tx: 0, ty: 0, ang: 1.6, bubble: null, lines: ['어... 그... 안녕히 주무세요...', '도움!', '** **** **** ***'] };
+const STARS = [MD, SD, ML];
 const starNm = P => STAR_NPC[P.who].nick;
 // 2026-11-30: 테스트 서버(이 컴퓨터 DB)에는 민대21 · 스드1 캐릭터가 없어서 모습이 없음 → 테스트 서버에서만 임시 모습으로 세움 (진짜 서버는 그 캐릭터 모습)
 const STAR_TMP = who => ({ face: FACES[who === 'sd' ? 2 : 0], body: BODIES[who === 'sd' ? 3 : 1], eyes: 'dot', hat: '', hatHair: true, hair: who === 'sd' ? 'none' : 'h2', hairC: HAIR_COLORS[1], suit: '', wsk: {}, cls: 'sword', equip: {}, enh: {}, lv: 200 });
-async function mdLoad() { for (const P of STARS) try { const j = await api('/api/mindae?who=' + P.who), look = j.look || (TEST_SRV ? STAR_TMP(P.who) : null); if (look) { P.look = look; Object.assign(P, look, { name: '🌟 ' + starNm(P), kc: true }); } } catch {} }
+async function mdLoad() { for (const P of STARS) try { const j = await api('/api/mindae?who=' + P.who), look = j.look || (TEST_SRV ? STAR_TMP(P.who) : null); if (look) { P.look = look; Object.assign(P, look, { name: '👑 ' + starNm(P), kc: true }); } } catch {} }
 function mdTick(dt) { for (const P of STARS) starTick(P, dt); }
 const starBench = (i, self) => me.sit === i || people.some(p => p.sit === i) || STARS.some(o => o !== self && (o.sit === i || o.goB === i));
 function starTick(MD, dt) {
@@ -14808,20 +14812,21 @@ function starTick(MD, dt) {
 }
 function mdTag(p, now) { ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.font = '700 11.5px "IBM Plex Sans KR", sans-serif'; const tw = ctx.measureText(p.name).width + 12;
-  ctx.fillStyle = 'rgba(168,118,14,.95)'; rr(ctx, p.x - tw / 2, p.y - 66, tw, 17, 8.5); ctx.fill();
-  ctx.fillStyle = '#fff'; fillTextIco(ctx, p.name, p.x, p.y - 57.5);
+  { const g = ctx.createLinearGradient(0, p.y - 66, 0, p.y - 49); g.addColorStop(0, '#fff1a8'); g.addColorStop(.45, '#f5c935'); g.addColorStop(1, '#c98a0c'); ctx.fillStyle = g; }   // 2026-11-30 사용자: 황금색 이름표
+  rr(ctx, p.x - tw / 2, p.y - 66, tw, 17, 8.5); ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = '#7a4f00'; ctx.stroke();
+  ctx.fillStyle = '#4a2c00'; fillTextIco(ctx, p.name, p.x, p.y - 57.5);
   if (p.bubble && p.bubble.until > now) bubbleAt(p.x, p.y - 68, p.bubble.text);
 }
 const mdHit = w => (!me.room && !HT && !RD && STARS.find(P => P.look && Math.abs(w.x - P.x) < 15 && w.y > P.y - 54 && w.y < P.y + 10)) || null;
 async function mdTap(MD) {
   const nm = starNm(MD);
-  if (me.name === nm && await ask('현재 모습으로 바꿀까요?', { title: `🌟 ${nm} NPC`, ok: '바꾸기', no: '그대로' })) {
-    const j = await act('/api/mindae/look', {}); if (j?.look) { MD.look = j.look; Object.assign(MD, j.look, { name: '🌟 ' + nm, kc: true }); toast('🌟 NPC가 지금 내 모습으로 바뀌었어요'); }
+  if (me.name === nm && await ask('현재 모습으로 바꿀까요?', { title: `👑 ${nm} NPC`, ok: '바꾸기', no: '그대로' })) {
+    const j = await act('/api/mindae/look', {}); if (j?.look) { MD.look = j.look; Object.assign(MD, j.look, { name: '👑 ' + nm, kc: true }); toast('👑 NPC가 지금 내 모습으로 바뀌었어요'); }
   }
   const L = LIFE(), w = (L?.mdAt || 0) + MINDAE.cd * 60e3 - Date.now(), g = STAR_NPC[L?.mdW]?.nick || MINDAE.nick;
-  if (w > 0) { say(MD, '조금 있다가 다시 와요! 응원은 아껴 둬야죠.', 3200); return toast(g === nm ? `🌟 ${nm}의 응원은 ${Math.ceil(w / 60e3)}분 뒤에 다시 받을 수 있어요` : `🌟 이미 ${g}의 응원을 받았어요. 응원은 둘 중 한 명에게만 받을 수 있어요 (${Math.ceil(w / 60e3)}분 뒤)`); }
+  if (w > 0) { say(MD, '조금 있다가 다시 와요! 응원은 아껴 둬야죠.', 3200); return toast(g === nm ? `👑 ${nm}의 응원은 ${Math.ceil(w / 60e3)}분 뒤에 다시 받을 수 있어요` : `👑 이미 ${g}의 응원을 받았어요. 응원은 한 번에 한 명에게만 받을 수 있어요 (${Math.ceil(w / 60e3)}분 뒤)`); }
   const j = await act('/api/mindae/buff', { who: MD.who }); if (!j) return;
-  say(MD, '힘내요! 200레벨 금방이에요!', 3600); sfx('levelup'); toast(`🌟 ${nm}의 응원! ${MINDAE.min}분 동안 ${STAR_NPC[MD.who].t}`);
+  say(MD, '힘내요! 200레벨 금방이에요!', 3600); sfx('levelup'); toast(`👑 ${nm}의 응원! ${MINDAE.min}분 동안 ${STAR_NPC[MD.who].t}`);
 }
 const BS = (() => { const [dx, dy] = door('hrest');
   return { kc: true, name: '⚔️ 사냥왕 야채만', x: dx + 1.7 * T, y: dy + .35 * T, dir: -1, seed: 4.3, sit: -1, path: [], moving: false, face: FACES[1], body: BODIES[0], eyes: 'huntking', hat: 'huntking', hatHair: true, hair: 'h4', hairC: HAIR_COLORS[3],
