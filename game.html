@@ -14785,13 +14785,15 @@ function smTag(now) {
 const BS_SINCE = Date.UTC(2026, 10, 22, 9);
 // ───────── 🌟 민대21 (2026-11-28 사용자): 광장을 돌아다니는 주민 NPC. 모습 = 서버 /api/mindae (민대21이 '현재 모습으로' 바꿀 수 있음)
 // 말 걸면 공격력/마력 +5% 20분 (쿨타임 20분). 가까우면 가끔 '레벨 200을 달성한 민대21입니다.'
-const MD_LINES = ['레벨 200을 달성한 민대21입니다.', '내 머리는 밑으로 자라지', '나는 200레벨이 될 때까지 분수 잭팟이 한 번도 안 나왔다!', '200레벨의 비결은 잭팟대신 황금기를 뽑는 능력이라네'];
+const MD_LINES = ['내 머리는 밑으로 자라지', '나는 200레벨이 될 때까지 분수 잭팟이 한 번도 안 나왔다!', '200레벨의 비결은 잭팟대신 황금기를 뽑는 능력이라네'];
 const MD = { kc: true, who: 'md', name: '👑 민대21', x: (PLAZA_C.x + 4) * T, y: (PLAZA_C.y + 3) * T, dir: 1, seed: 2.1, sit: -1, path: [], moving: false, look: null, next: 4, wait: 1, tx: 0, ty: 0, ang: .6, bubble: null, lines: MD_LINES };
 // 2026-11-30 사용자: 👑 스드1도 민대21과 똑같이 (광장을 돌아다님 · 같은 응원이라 둘 중 한 명에게만). 대사는 lines
 const SD = { kc: true, who: 'sd', name: '👑 스드1', x: (PLAZA_C.x - 4) * T, y: (PLAZA_C.y + 3) * T, dir: -1, seed: 3.7, sit: -1, path: [], moving: false, look: null, next: 6, wait: 2, tx: 0, ty: 0, ang: 2.6, bubble: null, lines: ['대머리 찰싹!', '대머리니까 대충 할아버지 하는 거로.. 라고 200렙 멘트로 하면 안 되겠죠? 어흠.. 에헴, 다른 게에~ 뭐가~ 있으려나아~~'] };
 // 2026-11-30 사용자: 👑 민들래 (200레벨) — 효과 대박 확률 +0.01%p, 응원은 민대21 · 스드1과 같이 한 번에 한 명에게만
 const ML = { kc: true, who: 'ml', name: '👑 민들래', x: PLAZA_C.x * T, y: (PLAZA_C.y + 4.6) * T, dir: 1, seed: 5.3, sit: -1, path: [], moving: false, look: null, next: 7, wait: 3, tx: 0, ty: 0, ang: 1.6, bubble: null, lines: ['어... 그... 안녕히 주무세요...', '도움!', '** **** **** ***'] };
 const STARS = [MD, SD, ML];
+// 2026-11-30 사용자: 만렙 NPC 공통 대사 '안녕하세요! N위로 200레벨을 달성한 ○○입니다!' (200레벨 도달 순서 = 진짜 서버 life.lv200: 민대21 1위 · 스드1 2위 · 민들래 3위). 민대21의 예전 '레벨 200을 달성한…' 대사는 이걸로 바꿈
+for (const [P, rk] of [[MD, 1], [SD, 2], [ML, 3]]) P.lines = [`안녕하세요! ${rk}위로 200레벨을 달성한 ${STAR_NPC[P.who].nick}입니다!`, ...P.lines];
 const starNm = P => STAR_NPC[P.who].nick;
 // 2026-11-30: 테스트 서버(이 컴퓨터 DB)에는 민대21 · 스드1 캐릭터가 없어서 모습이 없음 → 테스트 서버에서만 임시 모습으로 세움 (진짜 서버는 그 캐릭터 모습)
 const STAR_TMP = who => ({ face: FACES[who === 'sd' ? 2 : 0], body: BODIES[who === 'sd' ? 3 : 1], eyes: 'dot', hat: '', hatHair: true, hair: who === 'sd' ? 'none' : 'h2', hairC: HAIR_COLORS[1], suit: '', wsk: {}, cls: 'sword', equip: {}, enh: {}, lv: 200 });

@@ -624,6 +624,7 @@ function kingClaim(c, kind, b) {
 // 카페 문 앞까지 걸어가는 5초 뒤 다음 알바를 시작함. 신호가 끊긴 뒤(SAVER.gap 넘음)에는 새로 시작하지 않음
 function saverJobs(c, at, sv) {
   const g = sv.got, stop = Math.min(at, sv.last + SAVER.gap * 1000);
+  if (!c.jobAt && !c.hunt && sv.last + JOB.sec * 1000 <= stop) c.jobAt = sv.last;   // 2026-11-30: 알바와 알바 사이(5초 쉼)에 화면 보호기가 켜지면 알바가 없어서 보호기 내내 아무것도 안 했음 → 지난 신호 때 시작한 것으로
   for (let i = 0; i < 30 && c.jobAt && c.jobAt + JOB.sec * 1000 <= at; i++) {
     const end = c.jobAt + JOB.sec * 1000, r = GAME['/api/job/finish'](c, {}, end);
     g.job = (g.job || 0) + 1; g.gold = (g.gold || 0) + r.pay + r.tips; g.exp = (g.exp || 0) + (r.lexp || 0); g.guest = (g.guest || 0) + (r.cafe?.xp ? Math.round((r.cafe.xp - CAFE.xp(0)) / (CAFE.xp(1) - CAFE.xp(0))) : 0); if (r.cafe?.up) g.cafeUp = r.cafe.lv;
