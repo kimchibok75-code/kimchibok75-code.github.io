@@ -51,7 +51,7 @@ async function verNow(force) {
   if (!force && Date.now() - VER.at < 60e3) return VER.cur;
   if (force && Date.now() - VER.at < 5e3) return VER.cur;
   VER.at = Date.now();
-  for (const host of ['https://kimchibok.com', 'https://kimchibok.pages.dev']) try { const r = await fetch(`${host}/game-version.txt?t=${Date.now()}`, { cf: { cacheTtl: 0 } }); const v = (await r.text()).trim();   // 2026-11-29 GitHub 계정이 숨겨져 사이트가 내려감 → Cloudflare Pages(kimchibok.pages.dev)도 봄
+  for (const host of ['https://kimchibok.pages.dev', 'https://kimchibok.com']) try { const r = await fetch(`${host}/game-version.txt?t=${Date.now()}`, { cf: { cacheTtl: 0 } }); const v = (await r.text()).trim();   // 2026-11-29 늘 Cloudflare(pages.dev)를 먼저 읽음 (주소가 옮겨 가는 동안 예전 사이트 버전을 읽어 최신 화면을 막던 것) · GitHub 계정이 숨겨져 사이트가 내려감 → Cloudflare Pages(kimchibok.pages.dev)도 봄
     if (r.ok && /^[0-9a-f]{8}$/.test(v)) { if (VER.cur && v !== VER.cur) { VER.prev = VER.cur; VER.until = Date.now() + 3 * 60e3; } VER.cur = v; break; } } catch {}
   return VER.cur;
 }
