@@ -11308,7 +11308,7 @@ function crShow() {
   const el = document.getElementById('crRes'); if (!el) return;
   el.innerHTML = CLIST().map(j => { const r = CLN.res[j], I = CI(j); return `<span style="--jc:${I.c}">${I.i} ${I.n}: ${r ? `${CLONE_SEC / 60}분 처치 ${r.kills}마리 · 쓰러짐 ${r.deaths}번 · 초당 피해 ${fmtTile(r.dps)}` : '사냥 중…'}</span>`; }).join(''); iconize(el);
 }
-addEventListener('message', e => { if (CLONE || e.origin !== location.origin || !e.data?.clone || !(JOBS[e.data.clone] || CLASSES[e.data.clone])) return; if (CLN.ot) { CLN.res[e.data.vk] = e.data; otPump(); return otShow(); } if (CLN.sweep) { CLN.res[e.data.f + ':' + e.data.vk] = e.data; return sweepShow(); } if (CLN.grid) { CLN.res[e.data.f + ':' + e.data.clone] = e.data; return gridShow(); } CLN.res[e.data.clone] = e.data; crShow(); if (CLIST().every(j => CLN.res[j])) crFinal(); });
+addEventListener('message', e => { if (!CLONE && e.origin === location.origin && e.data?.otReady && CLN.ot) return otReady(String(e.data.otReady)); if (CLONE || e.origin !== location.origin || !e.data?.clone || !(JOBS[e.data.clone] || CLASSES[e.data.clone])) return; if (CLN.ot) { CLN.res[e.data.vk] = e.data; otPump(); return otShow(); } if (CLN.sweep) { CLN.res[e.data.f + ':' + e.data.vk] = e.data; return sweepShow(); } if (CLN.grid) { CLN.res[e.data.f + ':' + e.data.clone] = e.data; return gridShow(); } CLN.res[e.data.clone] = e.data; crShow(); if (CLIST().every(j => CLN.res[j])) crFinal(); });
 function crFinal() {   // 2026-11-24 셋 다 끝나면 결과 창 (가장 많이 잡은 직업 = 100%)
   const run = document.getElementById('cloneRun'); if (!run || run.querySelector('.cr-final')) return;
   const best = Math.max(1, ...CLIST().map(j => CLN.res[j].kills)), min = CLONE_SEC / 60;
@@ -11341,19 +11341,23 @@ function optTest(job) {
   const frames = OT_SET.flatMap((v, i) => Array.from({ length: OT_REP }, (_, r) => { const q = new URLSearchParams(location.search); q.set('clone', job); q.set('cf', fi); q.set('x', OT_X); q.set('vk', i + '_' + r); q.set('sec', OT_SEC); q.set('ot', i); return `<div class="ot-slot" data-vk="${i}_${r}"><iframe data-src="game.html?${q}" title="${v.n} ${r + 1}"></iframe><span>⏳ 대기 중 · ${v.n} (${r + 1}번째)</span></div>`; })).join('');   /* 2026-11-29 한꺼번에 18개를 열면 테스트 서버가 파일을 못 줘서 몇 개가 안 열림 → 하나씩 차례로 염 */
   el.innerHTML = `<div class="cr-top"><b>⚔️ 무기 옵션 시험 · ${I.i} ${I.n} · Lv.${OT_LV} · ${FIELDS[fi].i} ${FIELDS[fi].n} · 조합 ${OT_SET.length}개 × ${OT_REP}번 = 화면 ${OT_SET.length * OT_REP}개 · ⏩ ${OT_X}배속 · 게임 시간 ${OT_SEC / 60}분 · 화면이 거의 안 움직여도 계산은 돌아요</b><button type="button" class="cr-x" data-otnow style="background:#3f6a54;margin-left:auto;margin-right:6px">📊 지금까지 결과 보기</button><button type="button" class="cr-x">✕ 끝내기</button></div><div class="cr-res" id="crRes"></div><div class="cr-grid ot">${frames}</div>`;
   document.body.appendChild(el); iconize(el); el.querySelector('.cr-x:not([data-otnow])').onclick = () => { el.remove(); CLN.ot = null; CLN.run = false; }; el.querySelector('[data-otnow]').onclick = () => otFinal(true); otShow();
-  otPump(); clearInterval(CLN.otT); CLN.otT = setInterval(() => { if (!document.body.contains(el)) return clearInterval(CLN.otT); otPump(); }, 4000);
+  otPump(); clearInterval(CLN.otT); CLN.otT = setInterval(() => { if (!document.body.contains(el)) return clearInterval(CLN.otT); otPump(); }, 2000);
 }
-// 2026-11-29 사용자: 18개 모두 동시에 돌리되, 여는 건 6개씩 (한꺼번에 18개를 열면 테스트 서버가 파일을 못 줌) → 6개가 다 열리면 다음 6개
-const OT_WAVE = 6, OT_STUCK = 240e3;
+// 2026-11-29 사용자: 한꺼번에 열면 테스트 서버가 로그인 확인(/api/me)을 다 못 받아 몇 개가 로그인 화면으로 남음 → 하나씩 차례로 열고,
+//   그 화면이 사냥터에 들어간 신호(otReady)를 보내면 바로 다음 화면을 엶. 다 열린 뒤에는 20개가 모두 동시에 돎
+//   25초 안에 신호가 없으면(로그인 화면에 멈춤 등) 그 화면만 다시 엶. 사냥 중 4분 넘게 소식이 없어도 다시 엶
+const OT_READY = 25e3, OT_STUCK = 240e3;
 function otPump() {
   const run = document.getElementById('cloneRun'); if (!run || !CLN.ot) return;
-  const slots = [...run.querySelectorAll('.ot-slot')], now = Date.now();
+  const slots = [...run.querySelectorAll('.ot-slot')], now = Date.now(), open = d => { const fr = d.querySelector('iframe'); d.dataset.st = 'load'; d.dataset.at = now; d.dataset.try = +(d.dataset.try || 0) + 1; fr.src = fr.dataset.src + (d.dataset.try > 1 ? '&re=' + now : ''); };
   for (const d of slots) { const fr = d.querySelector('iframe'), vk = d.dataset.vk;
     if (CLN.res[vk] && d.dataset.st !== 'done') { d.dataset.st = 'done'; fr.removeAttribute('src'); d.querySelector('span').textContent = `✅ 끝 · ${CLN.res[vk].kills.toLocaleString()}마리 · 보스 ${CLN.res[vk].boss || 0}`; }
-    else if ((d.dataset.st === 'on' || d.dataset.st === 'load') && now - +d.dataset.at > OT_STUCK) { d.dataset.at = now; fr.src = fr.dataset.src + '&re=' + now; } }   // 4분 넘게 소식이 없으면 (파일을 못 받았을 때) 다시 엶
-  let on = slots.filter(d => d.dataset.st === 'load').length; if (on) return;   // 지금 여는 6개가 다 열려야 다음 6개
-  for (const d of slots) { if (on >= OT_WAVE) break; if (d.dataset.st) continue; const fr = d.querySelector('iframe'); d.dataset.st = 'load'; d.dataset.at = now; fr.onload = () => { if (d.dataset.st === 'load') d.dataset.st = 'on'; setTimeout(otPump, 800); }; fr.src = fr.dataset.src; on++; }
+    else if (d.dataset.st === 'load' && now - +d.dataset.at > OT_READY) open(d);   // 로그인 화면 등에 멈춤 → 다시
+    else if (d.dataset.st === 'on' && now - +d.dataset.at > OT_STUCK) open(d); }
+  if (slots.some(d => d.dataset.st === 'load')) return;   // 하나씩: 지금 여는 화면이 사냥터에 들어가야 다음
+  const d = slots.find(d => !d.dataset.st); if (d) open(d);
 }
+function otReady(vk) { const d = document.querySelector(`#cloneRun .ot-slot[data-vk="${vk}"]`); if (d && d.dataset.st === 'load') { d.dataset.st = 'on'; d.dataset.at = Date.now(); } otPump(); }
 function otShow() {
   const el = document.getElementById('crRes'); if (!el || !CLN.ot) return;
   const n = Object.keys(CLN.res).length, all = OT_SET.length * OT_REP;
@@ -11376,7 +11380,7 @@ function otFinal(part) {   // 조합마다 끝난 것만 평균 → 가장 많�
 }
 function cloneEnter() {   // iframe 안: 마을 없이 바로 그 사냥터
   $('#gate').hidden = true; $('#app').hidden = false; document.body.classList.add('clone');
-  cloneApply(CLONE.job); me.hp = derive().maxHp; CLONE.on = true; resize();
+  cloneApply(CLONE.job); me.hp = derive().maxHp; CLONE.on = true; resize(); if (CLONE.ot != null) try { parent.postMessage({ otReady: CLONE.vk }, location.origin); } catch {}   /* 2026-11-29 무기 옵션 시험: 들어갔다고 알림 → 다음 화면을 엶 */
   const tag = document.createElement('div'); tag.id = 'cloneTag'; tag.textContent = `${FIELDS[CLONE.f].i} ${CI(CLONE.job).i} ${CI(CLONE.job).n} · Lv.${me.lv} · ⏩ ${CLONE.x}배속 · ${CLONE.sec / 60}분${CLONE.ot != null ? ' · ' + OT_SET[CLONE.ot]?.n : ''}`; document.body.appendChild(tag); iconize(tag);
   const f = FIELDS[CLONE.f];
   Promise.race([loadHuntBg(f), new Promise(r => setTimeout(r, 6000))]).then(() => {
