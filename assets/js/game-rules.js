@@ -135,7 +135,7 @@ export const MAIN = { atk: { sword: .0004, bow: .0006, staff: .00015 }, aspd: .0
 // 2026-11-29 사용자: 주 능력치로 보스 피해 (검사 = 힘 · 마법사 = 지력, 궁수는 없음). [1점당 %, 상한 %] — 약 Lv.120 (주 능력치 476점)에 상한
 // 2026-11-29 사용자: 능력치 몫은 다른 보스 피해(장비 · 스킨 · 칭호)와 더하지 않고 따로 곱함 → 장비 보공 옵션이 세 직업 모두에게 같은 비율로 늘어남
 //   (더하기였을 때 최대 280% · 112%와 같은 세기: 스킨 보스 피해 약 +170% 기준)
-export const MAIN_BOSS = { sword: [.2185, 104], staff: [.0872, 41.5] };
+export const MAIN_BOSS = { sword: [.2185, 104], bow: [.0137, 6.5], staff: [.0872, 41.5] };   // 2026-11-29 궁수(민첩)도 조금 (같은 시험 와헌 92.7%)
 export const mainBossP = (cls, mainSt) => MAIN_BOSS[cls] ? Math.min(MAIN_BOSS[cls][1], mainSt * MAIN_BOSS[cls][0]) : 0;
 export const MSHIELD = { add: 10, cap: 40, sec: 8 };   // 마법사 마법 보호막: 켜진 8초 동안 필살기 확률 +10% (2026-11-25 상한 없앰, cap은 안 씀)
 export const spNow = (D, on) => on && D.magic ? D.sp + MSHIELD.add : D.sp;   // 2026-11-25 마법 보호막 +10%도 상한 없이 (외부 몫)

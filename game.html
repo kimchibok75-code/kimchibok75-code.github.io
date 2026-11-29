@@ -13445,7 +13445,7 @@ const DV_TIP = {   // 2026-11-25 사용자: 짧고 바로 알게
   goldB: '사냥 · 레이드 골드 증가. 장비 · 스킨 · 칭호 · 버프로 올라요.',
   expB: '경험치 증가. 장비 · 스킨 · 칭호 · 버프로 올라요.',
   enhB: `강화 성공 확률 증가. 운 1점당 +0.05%p, 칭호로도 (최대 ${ENH_BONUS_MAX}%p). 대장장이 축제 때는 +3%p 더 (상한과 따로).`,
-  bossP: `보스(사냥터 보스 · 레이드 보스)에게 주는 피해 증가. 장비 옵션 · 스킨 · 칭호로 오름. 검사는 힘 1점당 +${MAIN_BOSS.sword[0]}%(최대 ${MAIN_BOSS.sword[1]}%), 마법사는 지력 1점당 +${MAIN_BOSS.staff[0]}%(최대 ${MAIN_BOSS.staff[1]}%) 따로 곱해짐 (약 120레벨에 최대). 예: 장비 등 +100% · 힘 몫 +50% → 2 × 1.5 = 3배 (+200%).`,
+  bossP: `보스(사냥터 보스 · 레이드 보스)에게 주는 피해 증가. 장비 옵션 · 스킨 · 칭호로 오름. 검사는 힘 1점당 +${MAIN_BOSS.sword[0]}%(최대 ${MAIN_BOSS.sword[1]}%), 궁수는 민첩 1점당 +${MAIN_BOSS.bow[0]}%(최대 ${MAIN_BOSS.bow[1]}%), 마법사는 지력 1점당 +${MAIN_BOSS.staff[0]}%(최대 ${MAIN_BOSS.staff[1]}%) 따로 곱해짐 (약 120레벨에 최대). 예: 장비 등 +100% · 힘 몫 +50% → 2 × 1.5 = 3배 (+200%).`,
   lucky: '물고기 한 마리 더 · 채집 두 배 · 작물 하나 더 확률. 운 1점당 +0.005%.',
 };
 // 2026-11-25 사용자: 상한 표기 → 전투 수치 i마다 한 줄 '능력치 상한: ○ / 외부 상한: ○'
@@ -13456,7 +13456,7 @@ const DV_CAP = (k, D) => { const c = D.cls || 'sword', [, spC] = MAIN.sp[c], [, 
     aspdP: [(q => `${q('sword')}% (궁수는 ${q('bow')}%, 마법사는 ${q('staff')}%)`)(x => Math.round(WTYPES.sword.gap / WTYPES[x].gap * MAIN.aspdCap[x] * 100)), NO], spd: [NO, NO],
     crit: ['70%', Z, D.crit > CRIT_MAX + .001 ? 100 : CRIT_MAX], critM: [NO, NO],
     eva: ['45%', Z, 45], sp: [`검사·궁수 ${MAIN.sp.sword[1]}% / 마법사 ${MAIN.sp.staff[1]}%`, `없음 (마법 보호막 사용 시 +${MSHIELD.add}%)`], spMul: [`검사·궁수 ${Math.round((MAIN.spm.sword[1] - 1) * 100)}% / 마법사 ${Math.round((MAIN.spm.staff[1] - 1) * 100)}%`, Z, smC],
-    bossP: [`검사 ${MAIN_BOSS.sword[1]}% / 마법사 ${MAIN_BOSS.staff[1]}% (능력치 몫 · 따로 곱함, 궁수는 없음)`, NO], goldB: [NO, NO], expB: [NO, NO], enhB: [`${ENH_BONUS_MAX}%p (운 · 칭호)`, '3%p (대장장이 축제)', ENH_BONUS_MAX + (eventNow(Date.now())?.k === 'smith' ? 3 : 0)], lucky: [LUCKY.max + '%', NO] })[k]; };
+    bossP: [`검사 ${MAIN_BOSS.sword[1]}% / 궁수 ${MAIN_BOSS.bow[1]}% / 마법사 ${MAIN_BOSS.staff[1]}% (능력치 몫 · 따로 곱함)`, NO], goldB: [NO, NO], expB: [NO, NO], enhB: [`${ENH_BONUS_MAX}%p (운 · 칭호)`, '3%p (대장장이 축제)', ENH_BONUS_MAX + (eventNow(Date.now())?.k === 'smith' ? 3 : 0)], lucky: [LUCKY.max + '%', NO] })[k]; };
 const dvCapTxt = (k, D) => { const x = DV_CAP(k, D); return x ? '\n능력치 상한: ' + x[0] + ' / 외부 상한: ' + x[1] + (k === 'crit' ? '\n궁수 매의 눈 사용 시 치명타 확률 최종 상한 100% 도달 가능' : '') : ''; };
 const dvLock = (k, D) => { const x = DV_CAP(k, D); return x?.[2] != null && D[k] >= x[2] - .001 ? '<b class="dvmax">MAX</b>' : ''; };
 const DV_ROWS = D => [[D.magic ? '공격력' : '공격력 ⚔️', 'atk'], [D.magic ? '마력 ⚔️' : '마력', 'mag'], ['물리 방어', 'def'], ['마법 방어', 'mdef'], ['최대 체력', 'maxHp'], ['공격 속도', 'aspdP'], ['이동 속도', 'spd'], ['치명타 확률', 'crit'], ['치명타 피해', 'critM'], ...(D.critOv > 0 ? [['↳ 100% 넘은 몫 → 치명타 피해', 'critOv']] : []), ['회피', 'eva'], ['필살기 확률', 'sp'], ['필살기 피해', 'spMul'], ['보스 피해', 'bossP'], ['골드 보너스', 'goldB'], ['경험치 보너스', 'expB'], ['강화 확률', 'enhB'], ['🍀 대박', 'lucky']];
