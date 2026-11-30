@@ -3354,10 +3354,28 @@ const groundReady = artReady.then(async () => {
   for (const k of [GK, 1, .75, .5, .4]) {
     if (k > GK) continue; GK = k;
     try { const cv = await paintGround(n => bootStep(8 + n * 7, `마을 그리는 중… (${n}/10)`)); ground = cv;
-      if (PHONE && window.createImageBitmap) try { ground = await createImageBitmap(cv); cv.width = cv.height = 0; } catch { ground = cv; }
-      return; } catch (x) { console.warn('바닥 다시 그리기', k, x.message); }
+      if (PHONE && window.createImageBitmap) try { const bm = await createImageBitmap(cv); if (imgAlive(bm)) { ground = bm; cv.width = cv.height = 0; } } catch { ground = cv; }
+      groundK = GK; return; } catch (x) { console.warn('바닥 다시 그리기', k, x.message); }
   }
 });
+// 2026-11-30 제보: 휴대폰에서 마을 바닥이 사라지고 하늘색만 보임 (메모리가 모자라면 브라우저가 바닥 그림을 조용히 비움)
+// → 바닥 그림이 살아 있는지 가끔 확인하고, 비었으면 저절로 다시 그림 (실패하면 해상도를 낮춰서)
+let groundK = GK, grFix = null;
+function imgAlive(im) {
+  try { if (!im || !im.width || !im.height) return false; const c = imgAlive.c ||= document.createElement('canvas'); c.width = c.height = 4; const q = c.getContext('2d', { willReadFrequently: true }); q.clearRect(0, 0, 4, 4);
+    for (const [fx, fy] of [[.5, .5], [.3, .7], [.7, .3]]) { q.drawImage(im, Math.floor(im.width * fx), Math.floor(im.height * fy), 1, 1, 0, 0, 1, 1); if (q.getImageData(0, 0, 1, 1).data[3]) return true; } return false; } catch { return false; }
+}
+function groundCheck() {
+  if (grFix) return; if (ground && imgAlive(ground)) return;
+  grFix = (async () => { const keep = GK; try {
+    for (const k of [groundK, .75, .5, .4]) { if (k > groundK) continue; GK = k;
+      try { const cv = await paintGround(() => {}); let im = cv;
+        if (PHONE && window.createImageBitmap) try { const bm = await createImageBitmap(cv); if (imgAlive(bm)) { im = bm; cv.width = cv.height = 0; } } catch {}
+        if (ground && ground.close) try { ground.close(); } catch {}
+        ground = im; groundK = k; return; } catch (x) { console.warn('바닥 복구', k, x.message); } }
+  } finally { GK = keep; grFix = null; } })();
+}
+groundReady.then(() => { setInterval(() => { if (!document.hidden) groundCheck(); }, 15000); document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(groundCheck, 600); }); });
 
 // ───────── 길 찾기 (칸 단위 A* + 직선으로 줄이기) ─────────
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
@@ -4554,7 +4572,7 @@ function render(now) {
   // 화면에 보이는 부분만 바닥 그림
   const vx0 = cam.x - W / z / 2, vy0 = cam.y - H / z / 2, vw = W / z, vh = H / z;
   const sx = Math.max(0, Math.floor(vx0)), sy = Math.max(0, Math.floor(vy0)), sw = Math.min(MW * T - sx, Math.ceil(vw) + 2), sh = Math.min(MH * T - sy, Math.ceil(vh) + 2);
-  if (ground && sw > 0 && sh > 0) ctx.drawImage(ground, sx * GK, sy * GK, sw * GK, sh * GK, sx, sy, sw, sh);
+  if (ground && sw > 0 && sh > 0) ctx.drawImage(ground, sx * groundK, sy * groundK, sw * groundK, sh * groundK, sx, sy, sw, sh);   /* groundK: 바닥을 다시 그리면 해상도가 바뀔 수 있음 */
   if (GFX.deco) drawWater(now, vx0, vy0, vw, vh);
   drawShadows(now, vx0, vy0, vw, vh);
   drawPlots(now);
@@ -14041,6 +14059,15 @@ if (IS_EXE) addEventListener('keydown', e => { if (e.altKey && e.key === 'Enter'
 // 실행 파일 전체화면에서는 Esc를 게임이 받음 (창 닫기). 전체화면 끄기는 Alt+Enter만 (2026-11-19, 크롬 Keyboard Lock)
 document.addEventListener('fullscreenchange', () => { if (!IS_EXE) return; try { if (document.fullscreenElement) navigator.keyboard?.lock?.(['Escape'])?.catch?.(() => {}); else navigator.keyboard?.unlock?.(); } catch {} });
 document.addEventListener('fullscreenchange', () => { const on = !!document.fullscreenElement; $('#fsBtn').textContent = on ? '🗗' : '⛶'; $('#fsBtn').setAttribute('aria-label', on ? '전체화면 끄기' : '전체화면'); });
+// 2026-11-30 새로 고침(업데이트 · 연결 복구)해도 전체화면 이어 가기: 브라우저는 새로 고침하면 전체화면을 풀고, 다시 켜려면 사용자 동작이 꼭 필요함
+// → 전체화면이었다면 기억해 두고, 새로 고친 뒤 처음 누르기 · 키 입력 때 저절로 다시 켬
+let fsLeaving = false; addEventListener('beforeunload', () => { fsLeaving = true; }); addEventListener('pagehide', () => { fsLeaving = true; });
+document.addEventListener('fullscreenchange', () => { if (fsLeaving) return; try { sessionStorage.setItem('cbt-fs', document.fullscreenElement ? '1' : '0'); } catch {} });
+(() => { let want = false; try { want = sessionStorage.getItem('cbt-fs') === '1'; } catch {} if (!want || !document.documentElement.requestFullscreen) return;
+  const go = e => { if (e.type === 'keydown' && (e.key === 'Escape' || e.key === 'F11')) return; off(); if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); };
+  const off = () => { removeEventListener('pointerdown', go, true); removeEventListener('keydown', go, true); };
+  addEventListener('pointerdown', go, true); addEventListener('keydown', go, true);
+})();
 
 // ───────── 서버와 이야기하기 ─────────
 const store = { get: k => { try { return localStorage.getItem(k) || sessionStorage.getItem(k); } catch { return null; } },
@@ -14223,7 +14250,10 @@ async function checkVer() {
 const RL_SEC = 10;
 function verReload() {   // 새 버전 표시를 붙여 새로 고침 (예전 파일을 다시 받지 않게)
   try { sessionStorage.setItem('cbt-verto', JSON.stringify({ v: verTo, at: Date.now() })); } catch {}
-  try { const u = new URL(location.href); if (verTo) u.searchParams.set('v', verTo); location.replace(u.toString()); } catch { location.reload(); }
+  // 2026-11-30: 주소에 ?v=를 붙여 옮기면 설치한 앱(크롬 앱 · 휴대폰 앱)이 '다른 주소'로 보고 위아래에 주소창을 띄울 수 있음
+  // → 같은 주소 그대로, 새 파일을 먼저 받아 두고(cache: 'reload') 새로 고침
+  const go = () => { try { location.reload(); } catch {} };
+  try { fetch(location.pathname, { cache: 'reload' }).then(go, go); setTimeout(go, 4000); } catch { go(); }
 }
 function reloadSoon() {
   if (RD) return setTimeout(reloadSoon, 5000);
