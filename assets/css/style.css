@@ -164,6 +164,8 @@ main, .footer { width: min(1180px, calc(100% - 32px)); margin: 0 auto; }
 .week-head strong { font-size: 16.5px; }
 .week-head a { font-size: 15.5px; color: var(--muted); font-weight: 600; }
 .week-head a:hover { color: var(--accent); }
+.week-box { display: grid; gap: 12px; padding: 16px 18px; border-radius: 22px; margin-bottom: 16px; }   /* 2026-12-01 방송 일정 페이지 위 7일 일정 */
+.week-box .week-head { padding-top: 0; border-top: 0; }
 .week-strip { list-style: none; margin: -4px 0 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
 .wk { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 10px 4px; border-radius: 14px; border: 1px solid var(--stroke); background: var(--glass); text-align: center; min-width: 0; }
 .wk b { font-size: 16.5px; }

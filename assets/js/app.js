@@ -701,6 +701,7 @@ async function refreshLive() {
   if (!now.open) { l.viewers = null; }
   S.live = l;
   if (PAGE === 'home') { renderLive(); renderHero(); renderWeek(); }
+  if (PAGE === 'schedule') renderWeek();
   if (PAGE === 'schedule' && prev !== l.open) { renderCalendar(); tickNext(); }
   if (prev === false && l.open) toast('🔴 김치복 생방송이 시작됐어요!');
 }
@@ -789,7 +790,7 @@ async function main() {
     setInterval(tickBoard, 1000);
     refreshLive(); setInterval(refreshLive, 60e3);
   } else if (PAGE === 'schedule') {
-    initCalendar();
+    initCalendar(); renderWeek();
     refreshLive(); setInterval(refreshLive, 60e3);
   } else if (PAGE === 'community') {
     initCafe();
