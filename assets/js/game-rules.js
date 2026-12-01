@@ -2483,9 +2483,11 @@ const ldAvg = (L, k) => L.reduce((a, m) => a + (m[k] || 0), 0) / Math.max(1, L.l
 // 2026-12-02 사용자: 배경만 무작위가 아니라 몬스터도 모든 사냥터에서 무작위 (일반 = 모든 사냥터 일반 몬스터, 보스 = 모든 사냥터 보스)
 export const LDG_MONS = FIELDS.flatMap(f => f.mons), LDG_BOSSES = FIELDS.map(f => f.boss).filter(Boolean);
 export const ldgFieldOf = (d, boss) => FIELDS.findIndex(f => boss ? f.boss?.k === d?.k : f.mons.includes(d?.k));   // 그 몬스터가 원래 나오는 사냥터 (전리품 종류 · 세기 기준)
+// 사냥터 20레벨마다 몬스터가 커지는 비율 (설원 → 시계태엽 → 마도서관 평균): 체력 ×2 · 공격 ×1.7 · 경험치 ×1.7 · 골드 ×1.6
+export const LDG_GROW = { hp: 2, atk: 1.7, exp: 1.7, gold: 1.6 };
 export function ldgMon(fi, lv, d, boss) {   // d = 원래 몬스터 (그림 · 기믹은 그대로, 숫자만 기준 사냥터에 맞춤)
   const own = ldgFieldOf(d, boss), F = FIELDS[own >= 0 ? own : fi], R = FIELDS[ldgRef(lv)]; if (!F || !R || !d) return d;
-  const A = boss ? [F.boss] : F.mons.map(k => MONS[k]), B = boss ? [R.boss] : R.mons.map(k => MONS[k]), r = k => ldAvg(B, k) / Math.max(1e-9, ldAvg(A, k));
+  const A = boss ? [F.boss] : F.mons.map(k => MONS[k]), B = boss ? [R.boss] : R.mons.map(k => MONS[k]), r = k => ldAvg(B, k) / Math.max(1e-9, ldAvg(A, k)) * LDG_GROW[k] ** (Math.max(0, lv - R.max) / 20);   /* 2026-12-02 사용자: 가장 높은 사냥터보다 높은 레벨은 사냥터끼리 커지던 만큼 계속 세짐 */
   return { ...d, lv: Math.max(1, Math.floor(+lv || 1)),   /* 2026-12-02 사용자: 몬스터 레벨 = 내 레벨 그대로 (예전: 기준 사냥터 최고 + 10까지만) */ hp: Math.max(1, Math.round(d.hp * r('hp') * LOOTDG.hp)), atk: Math.max(1, Math.round(d.atk * r('atk') * LOOTDG.atk)), exp: Math.max(1, Math.round(d.exp * r('exp'))), gold: Math.max(1, Math.round(d.gold * r('gold'))) };
 }
 export const ldgTix = (g, at) => gdgTix(g, at);   // 충전 규칙은 황금 던전 티켓과 같음
