@@ -16,7 +16,7 @@ ok([[164, 27], [165, 27], [169, 27], [170, 28], [174, 28], [175, 29], [179, 29],
 { const c = R.newCharacter(); c.lv = 172; c.life.cafe = { lv: 30, xp: 0 }; ok(R.cafeLv(c) === 28 && R.cafeLvRaw(c) === 30 && c.life.cafe.lv === 30, '이미 알바 레벨 30인 Lv.172 → 지금은 28로 계산, 쌓인 30은 그대로'); c.lv = 180; ok(R.cafeLv(c) === 30, 'Lv.180이 되면 바로 30'); }
 
 // 3) 도끼 · 곡괭이
-for (const k of ['axe', 'pick']) { const T = L.toolsOf(k); ok(T.every((t, i) => !i || t.gold > T[i - 1].gold) && Math.abs(T.slice(1).reduce((a, t) => a + t.gold + Object.entries(L.toolMats(t)).reduce((b, [id, q]) => b + (L.MAT_BY[id]?.v || 0) * q, 0), 0) - 1e8) < 1e6 && T.every(t => t.spd === L.TOOLS[t.tier - 1].spd && t.rare === L.TOOLS[t.tier - 1].rare), `${k}: 골드 단계마다 늘어남 · 10단계 ${T[9].gold.toLocaleString()} · 속도 · 희귀는 그대로`); }
+for (const k of ['axe', 'pick']) { const T = L.toolsOf(k); ok(T.every((t, i) => !i || t.gold > T[i - 1].gold) && T[9].gold === 1e8 && T.every(t => t.spd === L.TOOLS[t.tier - 1].spd && t.rare === L.TOOLS[t.tier - 1].rare), `${k}: 골드 단계마다 늘어남 · 10단계 ${T[9].gold.toLocaleString()} · 속도 · 희귀는 그대로`); }
 { const c = R.newCharacter(); c.life.tool = { axe: 5, pick: 5 }; ok(L.toolNext(c, 'pick').next.gold === L.toolCostOf('pick', 7).gold && L.toolNext(c, 'axe').next.gold === L.toolCostOf('axe', 7).gold, '다음 단계 비용 = 도구마다 따로 (toolNext)'); }
 
 // 4) 반짝 미끼 · 비료
