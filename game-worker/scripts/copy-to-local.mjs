@@ -10,11 +10,11 @@ import { localSql } from './local-sql.mjs';
 
 const W = 'npx --yes wrangler@4.45.0 d1 execute kimchibok-game';
 const NICKS = ['김치복', '테스트'];
-const PER_USER = ['users:id', 'characters:user_id', 'houses:user_id', 'fishing:user_id', 'farming:user_id', 'village_give:user_id'];
+const PER_USER = ['users:id', 'characters:user_id', 'houses:user_id', 'fishing:user_id', 'farming:user_id', 'village_give:user_id', 'mk_items:owner'];   // 2026-12-02 장신구 · 가구 실물도
 const SHARED = ['village', 'fountain', 'fountain_win', 'mod_order'];
 // 이 컴퓨터에서 비울 표 (d1_migrations, sqlite_sequence는 빼고)
 const WIPE = ['sessions', 'signups', 'activity', 'chat_log', 'warnings', 'blocks', 'reports', 'login_fails', 'chronicle', 'suggestions', 'access', 'rejects', 'flags', 'growth', 'char_snap', 'settings',
-  'village_give', 'houses', 'fishing', 'farming', 'characters', 'users', ...SHARED];
+  'village_give', 'houses', 'fishing', 'farming', 'characters', 'users', 'mk_items', ...SHARED];
 
 const remote = sql => {
   const out = execSync(`${W} --remote --json --command "${sql.replace(/"/g, '\\"')}"`, { encoding: 'utf8', maxBuffer: 64 << 20, stdio: ['ignore', 'pipe', 'ignore'] });
