@@ -2477,11 +2477,14 @@ export const HUNT_TIX = { sec: 5 * 3600, max: 99 };
 // ═════ 2026-12-02 사용자: 🎁 전리품 던전 — 사냥터 하나(무작위) · 그 사냥터 몬스터가 내 레벨로 (체력 · 공격은 쉽게) · 전리품 3배(시간당 상한 없음) · 10분
 //   5분 · 10분에 보스 3마리씩. 10분이 지나면 일반 몬스터는 안 나오고 남은 보스를 다 잡아야 끝. 경험치 · 골드는 사냥터와 같음 (그 레벨 사냥터 몬스터 기준)
 //   티켓 life.ldg = {n, day}: 황금 던전 티켓과 같은 규칙 (하루 충전 · 사냥 중 드랍 · 분수 '던전 티켓')
-export const LOOTDG = { sec: 600, waves: [300, 600], bossN: 3, mul: 3, hp: .8, atk: .7, grace: 1800 };
+export const LOOTDG = { sec: 600, waves: [300, 600], bossN: 3, mul: 3, hp: .8, atk: .7, grace: 1800, over: 180 };   // over: 10분 뒤 남은 보스를 못 잡아도 이만큼 지나면 끝
 export const ldgRef = lv => { let r = 0; FIELDS.forEach((f, i) => { if (lv >= f.min) r = i; }); return r; };   // 내 레벨에 맞는 사냥터 (몬스터 세기 · 보상 기준)
 const ldAvg = (L, k) => L.reduce((a, m) => a + (m[k] || 0), 0) / Math.max(1, L.length);
+// 2026-12-02 사용자: 배경만 무작위가 아니라 몬스터도 모든 사냥터에서 무작위 (일반 = 모든 사냥터 일반 몬스터, 보스 = 모든 사냥터 보스)
+export const LDG_MONS = FIELDS.flatMap(f => f.mons), LDG_BOSSES = FIELDS.map(f => f.boss).filter(Boolean);
+export const ldgFieldOf = (d, boss) => FIELDS.findIndex(f => boss ? f.boss?.k === d?.k : f.mons.includes(d?.k));   // 그 몬스터가 원래 나오는 사냥터 (전리품 종류 · 세기 기준)
 export function ldgMon(fi, lv, d, boss) {   // d = 원래 몬스터 (그림 · 기믹은 그대로, 숫자만 기준 사냥터에 맞춤)
-  const F = FIELDS[fi], R = FIELDS[ldgRef(lv)]; if (!F || !R || !d) return d;
+  const own = ldgFieldOf(d, boss), F = FIELDS[own >= 0 ? own : fi], R = FIELDS[ldgRef(lv)]; if (!F || !R || !d) return d;
   const A = boss ? [F.boss] : F.mons.map(k => MONS[k]), B = boss ? [R.boss] : R.mons.map(k => MONS[k]), r = k => ldAvg(B, k) / Math.max(1e-9, ldAvg(A, k));
   return { ...d, lv: Math.max(d.lv, Math.min(lv, R.max + 10)), hp: Math.max(1, Math.round(d.hp * r('hp') * LOOTDG.hp)), atk: Math.max(1, Math.round(d.atk * r('atk') * LOOTDG.atk)), exp: Math.max(1, Math.round(d.exp * r('exp'))), gold: Math.max(1, Math.round(d.gold * r('gold'))) };
 }
