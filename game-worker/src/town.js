@@ -150,8 +150,8 @@ export class Town extends DurableObject {
       a.sp = k; this.save(ws, a); return this.all({ t: 'sp', id: a.id, k }, ws);
     }
     if (m.t === 'sit') {   // 벤치에 앉기 (b = 벤치 번호 0~7, -1 = 일어남)
-      const b = Number.isInteger(m.b) && m.b >= -1 && m.b < 8 ? m.b : -1;
-      if (b >= 0 && this.members(ws).some(w => { const o = this.info(w); return o.id !== a.id && o.sit === b; })) return;   // 이미 누가 앉아 있음
+      const b = Number.isInteger(m.b) && m.b >= -1 && (m.b < 8 || m.b === 9) ? m.b : -1;   // 2026-12-02 9 = 바닥에 앉기
+      if (b >= 0 && b < 8 && this.members(ws).some(w => { const o = this.info(w); return o.id !== a.id && o.sit === b; })) return;   // 이미 누가 앉아 있음
       a.sit = b; this.save(ws, a); return this.all({ t: 'sit', id: a.id, b }, ws);
     }
     // 집 안에 들어감 (r = 집 주인 id, 0 = 마을). 같은 방에 있는 사람끼리만 보임

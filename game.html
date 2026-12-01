@@ -1179,7 +1179,8 @@ button.chip { cursor: pointer; font: inherit; font-weight: 700; }
 .placegrid .pi { font-size: 18px; flex: none; } .placegrid .pt { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; } .placegrid .pt small { font-size: 11.5px; font-weight: 500; color: #6b7686; }
 .placeh { margin: 12px 0 2px; font-size: 14px; color: #4a5566; } .placeh:first-of-type { margin-top: 6px; }
 /* 휴대폰 점프·공격 버튼 (2026-11-19): 오른쪽 아래, 아래 창 바로 위 (--padb = 아래 창 높이, padPos가 맞춤) */
-.actpad { display: none; position: fixed; right: 12px; bottom: calc(var(--padb, 130px) + 12px); z-index: 6; align-items: flex-end; gap: 10px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.ap-sit { align-self: flex-end; width: 44px; height: 44px; border-radius: 50%; border: 2px solid rgba(255,255,255,.85); background: rgba(31,42,58,.55); color: #fff; font-size: 18px; display: grid; place-items: center; line-height: 1; padding: 0; } .ap-sit small { font-size: 9px; margin-top: -2px; } body.hunting .ap-sit, body.raiding .ap-sit, body.jumping .ap-sit, body.jacking .ap-sit, body:has(#saPanel:not([hidden])) .ap-sit { display: none !important; }   /* 2026-12-02 마을에서만 */
+.actpad { display: none; right: 12px; bottom: calc(var(--padb, 130px) + 12px); z-index: 6; align-items: flex-end; gap: 10px; touch-action: none; user-select: none; -webkit-user-select: none; }
 /* 2026-11-28 사용자: 태블릿 · 휴대폰 점프 레이스는 이동 · 점프 버튼과 왼쪽 위 나가기만 */
 .jp-out { display: none; }
 @media (hover: none), (pointer: coarse) {
@@ -2807,7 +2808,7 @@ a.iconbtn { color: inherit; text-decoration: none; }
 
 <!-- ─────────── 게임 ─────────── -->
 <div class="app" id="app" hidden>
-  <div class="actpad" id="actPad"><button class="ap-jump" id="apJump" type="button" aria-label="점프"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 13l6-6 6 6"/><path d="M6 19l6-6 6 6" opacity=".55"/></svg><small>점프</small></button><button class="ap-use" id="apUse" type="button" aria-label="이용"><span id="apUseI">✋</span><small>이용</small></button><button class="ap-atk" id="apAtk" type="button" aria-label="공격"><span id="apAtkI">🗡️</span><small>공격</small></button></div>
+  <div class="actpad" id="actPad"><button class="ap-sit" id="apSit" type="button" aria-label="앉기">🪑<small>앉기</small></button><button class="ap-jump" id="apJump" type="button" aria-label="점프"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 13l6-6 6 6"/><path d="M6 19l6-6 6 6" opacity=".55"/></svg><small>점프</small></button><button class="ap-use" id="apUse" type="button" aria-label="이용"><span id="apUseI">✋</span><small>이용</small></button><button class="ap-atk" id="apAtk" type="button" aria-label="공격"><span id="apAtkI">🗡️</span><small>공격</small></button></div>
   <button type="button" id="lf5Btn" class="lf5btn" hidden title="테스트 서버에서만 보여요: 걷기 · 채집 · 낚시 · 텃밭 · 생활 경험치 한도 · 제작 시간이 10배 빨라져요">⏩ 생활 10배속 켜기</button><!-- 2026-11-25 생활 시험용 (테스트 서버만) -->
   <aside class="panel" id="panel" aria-label="내 캐릭터">
     <button class="peek" id="peek" aria-expanded="false">
@@ -3529,14 +3530,14 @@ function drawChar(ctx, x, y, c, t = 0, scale = 1) {
   // (x, y) = 발 위치
   if (c.fz) c.chs = { x: c.x, y: c.y }; else if (c.chs && (Math.abs(c.x - c.chs.x) > 1.5 || Math.abs(c.y - c.chs.y) > 1.5 || c.jz || c.moving || c.sit >= 0 || c.dance)) c.chs = null;   // 2026-11-25 사용자: 낚시가 끝나도 움직이기 전까지 의자에 그대로
   const chair = (c.fz || c.chs) && !HT && !c.still && c.lsk?.chair && drawChair(ctx, x, y, c);   // 2026-11-25 낚시 의자 스킨이 있으면 앉아서 낚시
-  const sit = c.sit >= 0 && !HT && !c.still, jz = c.still ? 0 : c.jz || 0;   /* 2026-11-25 사용자: 의자 위로 올라가지 않음 (의자는 뒤에 크게) */
+  const sit = (c.sit >= 0 || c.gsit) && !HT && !c.still, jz = c.still ? 0 : c.jz || 0;   /* 2026-11-25 사용자: 의자 위로 올라가지 않음 (의자는 뒤에 크게) */
   const dn = c.dance && !sit && !c.still && !HT ? (performance.now() - c.dance) / 1000 : -1;   // 2026-11-21 춤: 춤춘 지 몇 초. 움직이기 전까지 계속 (루프)
   // 브레이크 댄스 (c.dk 'break'): 6초 한 바퀴 = 탑록(격렬한 스텝) 1.6초 → 머리를 바닥에 0.35초 → 헤드스핀 2.95초 → 일어남 0.35초 → 포즈 0.75초
   const brk = dn >= 0 && c.dk === 'break', BC = brk ? dn % 6 : 0, ez = k => k * k * (3 - 2 * k);
   const bInv = !brk ? 0 : BC < 1.6 ? 0 : BC < 1.95 ? ez((BC - 1.6) / .35) : BC < 4.9 ? 1 : BC < 5.25 ? 1 - ez((BC - 4.9) / .35) : 0;   // 1 = 물구나무 (머리가 바닥)
   const spin = brk && BC >= 1.95 && BC < 4.9, bPose = brk && BC >= 5.25, DB = dn * (brk ? 11 : 7.3);   // DB = 박자 (브레이크는 더 빠르게)
   const dflip = dn < 0 || bInv > 0 || bPose ? 1 : brk ? (Math.floor(BC / .45) % 2 ? -1 : 1) : Math.floor(dn / 1.65) % 2 ? -1 : 1;   // 박자마다 반대쪽을 봄 (브레이크 탑록은 더 자주)
-  ctx.save(); ctx.translate(x, y - (sit ? 12 : 0) - jz); if (c.lie) ctx.rotate(c.lie * Math.PI / 2); ctx.scale(scale * (c.dir < 0 ? -1 : 1) * dflip, scale);
+  ctx.save(); ctx.translate(x, y - (sit ? (c.gsit ? -4 : 12) : 0) - jz); if (c.lie) ctx.rotate(c.lie * Math.PI / 2); ctx.scale(scale * (c.dir < 0 ? -1 : 1) * dflip, scale);
   if (dn >= 0 && !bInv && !bPose) ctx.rotate(Math.sin(DB / 2) * (brk ? .18 : .09));   // 몸을 좌우로 흔듦
   const walk = bInv > .5 || bPose ? 0 : dn >= 0 ? Math.sin(DB) * (brk ? 2.6 : 1.7) : c.moving && !sit ? Math.sin(t * 14) : 0;
   const bob = bInv || bPose ? 0 : dn >= 0 ? Math.abs(Math.sin(DB)) * (brk ? 4.6 : 3.2) : c.moving && !sit ? Math.abs(Math.sin(t * 14)) * 2 : Math.sin(t * 2.2 + (c.seed || 0)) * .6;
@@ -3718,12 +3719,15 @@ const myHouse = () => HOUSES.find(h => h.id === me.uid) || null;
 const BUILDINGS = MAP_BUILDINGS;
 const benchFront = b => [[0, 1], [-1, 0], [1, 0], [0, -1]].map(([dx, dy]) => [b.x + dx, b.y + dy]).find(([x, y]) => !TOWN.bad(x, y)) || [b.x, b.y + 1];
 const benchTaken = i => people.some(p => p.sit === i && shown(p));
+const GSIT = 9;   // 2026-12-02 사용자: 바닥에 앉기 (벤치 번호 대신 9)
 function sitDown(ch, i) {
+  if (i === GSIT) { ch.gsit = 1; ch.path = []; ch.moving = false; if (ch === me) netSend({ t: 'sit', b: GSIT }); return; }
   const b = BENCHES[i]; if (!b) return;
   ch.sit = i; ch.path = []; ch.moving = false; ch.x = b.x * T + T / 2; ch.y = b.y * T + 25; ch.dir = 1;
   if (ch === me) netSend({ t: 'sit', b: i });
 }
 function standUp(ch) {
+  if (ch.gsit) { ch.gsit = 0; return; }
   if (!(ch.sit >= 0)) return;
   const [fx, fy] = benchFront(BENCHES[ch.sit]); ch.sit = -1; ch.x = fx * T + T / 2; ch.y = fy * T + T / 2;
 }
@@ -5068,7 +5072,7 @@ const townFloat = (x, y, text, color = '#fff') => TF.push({ x, y, text, color, t
 function update(dt, now) {
   S.barT -= dt; if (S.barT <= 0) { S.barT = .15; syncBars(); }
   jumpTick(me, dt);
-  danceTick();
+  danceTick(); if (me.gsit && (me.moving || me.path.length || me.jz > 0 || GA || HT || RD || me.dance || STEER.on)) { me.gsit = 0; netSend({ t: 'sit', b: -1 }); }   // 2026-12-02 움직이면 일어남
   if (RD && CLONE?.rt) { rtStep(dt); if (RD) follow(dt, RW(), RH()); return; }   // 2026-11-29 레이드 딜량 시험 (배속)
   if (RD) { updateRaid(dt); follow(dt, RW(), RH()); return; }
   if (HT) { updateHunt(dt, now); const wb = !HT.gd && wallBox(HT.f); if (wb) follow(dt, wb.W, wb.H, -wb.ox, -wb.oy); else follow(dt, HW * T, HH * T); return; }   // 2026-11-24 벽 있는 사냥터는 벽까지 보임
@@ -5148,7 +5152,7 @@ function nameTagStatic(c) {
   return out;
 }
 function nameTag(c, now) {
-  const oy = (c.sit >= 0 && !HT ? 12 : 0) + (c.jz || 0) + 8;   // 2026-11-20 +8: 큰 모자가 이름표에 가리지 않게
+  const oy = (c.sit >= 0 && !HT ? 12 : c.gsit && !HT ? -4 : 0) + (c.jz || 0) + 8;   // 2026-11-20 +8: 큰 모자가 이름표에 가리지 않게
   if (oy) { ctx.save(); ctx.translate(0, -oy); nameTagAt(c, now); ctx.restore(); return; }
   nameTagAt(c, now);
 }
@@ -11633,10 +11637,10 @@ function steerTick(dt) {
 // ───────── 키 설정 (PC, 2026-11-20): 공격·점프 키를 바꿀 수 있음. 이 기기에만 저장 (localStorage cbt-keys) ─────────
 // Ctrl·Alt(왼쪽)도 됨. 그 키를 누른 채 걷기·다른 키도 되게 하고, 브라우저 동작(Alt 메뉴·Alt+← 뒤로 가기·Ctrl+D·Ctrl+휠 확대)은 막음
 // Ctrl+W(탭 닫기)는 브라우저 규칙이라 못 막음 → Ctrl을 누른 지 2초 안에 페이지를 떠나려 하면 '나가시겠습니까?' 창
-const KEY_DEF = { atk: 'ControlLeft', jump: 'AltLeft', use: 'Space' },   // 2026-11-20 사용자 결정: 기본 왼쪽 Ctrl 공격 · 왼쪽 Alt 점프 · (2026-11-22) 이용 키도 바꿀 수 있음, 기본 스페이스바
-  KEY_ACT = { atk: '⚔️ 공격', jump: '🦘 점프', use: '✋ 이용' };
-const KB = (() => { const o = { ...KEY_DEF }; try { const j = JSON.parse(localStorage.getItem('cbt-keys') || '{}'); for (const k in o) if (typeof j[k] === 'string' && j[k]) o[k] = j[k]; } catch {} if (new Set(Object.values(o)).size < 3) Object.assign(o, KEY_DEF); return o; })();
-const kbSave = () => { try { localStorage.setItem('cbt-keys', JSON.stringify(KB)); } catch {} };
+const KEY_DEF = { atk: 'ControlLeft', jump: 'AltLeft', use: 'Space', sit: 'KeyZ' },   /* 2026-12-02 사용자: 앉기 기본 Z */   // 2026-11-20 사용자 결정: 기본 왼쪽 Ctrl 공격 · 왼쪽 Alt 점프 · (2026-11-22) 이용 키도 바꿀 수 있음, 기본 스페이스바
+  KEY_ACT = { atk: '⚔️ 공격', jump: '🦘 점프', use: '✋ 이용', sit: '🪑 앉기' };
+const KB = (() => { const o = { ...KEY_DEF }; try { const j = JSON.parse(localStorage.getItem('cbt-keys') || '{}'); for (const k in o) if (typeof j[k] === 'string' && j[k]) o[k] = j[k]; } catch {} if (new Set(Object.values(o)).size < Object.keys(o).length) Object.assign(o, KEY_DEF); o._sit = !!j?.sit; return o; })();
+const kbSave = () => { try { const { _sit, ...o } = KB; localStorage.setItem('cbt-keys', JSON.stringify(o)); } catch {} };
 const KEY_NM = { Space: 'Space', ControlLeft: '왼쪽 Ctrl', ControlRight: '오른쪽 Ctrl', AltLeft: '왼쪽 Alt', AltRight: '오른쪽 Alt', Backquote: '`', Minus: '-', Equal: '=', BracketLeft: '[', BracketRight: ']', Backslash: '\\', Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Slash: '/', IntlBackslash: '\\' };
 function keyName(c) { if (!c) return '?'; if (KEY_NM[c]) return KEY_NM[c]; let r; if ((r = /^Key([A-Z])$/.exec(c))) return r[1]; if ((r = /^Digit(\d)$/.exec(c))) return r[1]; if ((r = /^Numpad(.+)$/.exec(c))) return '숫자패드 ' + r[1]; return c; }
 const KN = k => keyName(KB[k]);   // 안내 글에 쓰는 지금 키 이름 (k: atk | jump | use)
@@ -11685,13 +11689,14 @@ addEventListener('keydown', e => {   // 키 설정 창에서 바꿀 키 받기 (
 addEventListener('keydown', e => {
   const c = e.code || ''; if (c.startsWith('Control')) ctrlAt = Date.now();   // 2026-11-21 자동 완성·한글 입력기가 보내는 keydown에는 code가 없을 때가 있음
   kbHold(e);
-  const act = c === KB.atk || c === KB.jump || c === KB.use;
+  const act = c === KB.atk || c === KB.jump || c === KB.use || c === KB.sit;
   if (!KEYDIR[c] && !act) return;
   if ((e.ctrlKey && !kbMod('Control')) || (e.altKey && !kbMod('Alt')) || e.metaKey || $('#app').hidden || !modal.hidden || BT.open) return;   // 2026-11-29 채팅 배틀 화면이 열려 있으면 걷기 안 함   // 공격·점프가 Ctrl·Alt면 누른 채로도 걷기·다른 키 됨
   const el = document.activeElement; if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable)) return;
   e.preventDefault();
   if (c === KB.jump) { if (!e.repeat) myJump(); return; }
   if (c === KB.atk) { if (!e.repeat || HT || RD?.jk || RD?.man) myAttack(); return; }   // 사냥터에서는 꾹 누르고 있으면 계속 공격
+  if (c === KB.sit) { if (!e.repeat) mySit(); return; }   // 2026-12-02 앉기
   if (c === KB.use) { if (!e.repeat) spaceAct(); return; }   // 가까이 있는 것 누르기 (이용 키, 기본 Space)
   STEER.key.add(c);
 });
@@ -11714,13 +11719,20 @@ function jumpGo(ch, n) {
   else { ch.jn = 2; ch.jv = JUMP.v2; ch.jfly = !HT && !RD; ch.av = null; }
   ch.roof = null; ch.hop = null;   // 지붕에서 뛰면 지붕 높이(jz)에서 시작
 }
+// 2026-12-02 사용자: 앉기 (기본 Z, 휴대폰은 마을에서만 작은 버튼). 앉아 있으면 일어남. 벤치에 앉아 있어도 일어남
+function mySit() {
+  if (S.away || HT || RD) return;
+  if (me.gsit || me.sit >= 0) { standUp(me); return netSend({ t: 'sit', b: -1 }); }
+  if (me.moving || me.path.length || me.jz > 0 || GA) return toast('멈춰 선 다음에 앉을 수 있어요');
+  if (me.dance) danceStop(); auHold(); sitDown(me, GSIT);
+}
 function myJump() {
   if (RD?.sa) return;   // 2026-11-28 사우나: 점프 없음
   if (RD?.jp) return jpJump();   // 2026-11-24 점프 레이스: 옆모습 점프
   if (S.away || (me.jn || 0) >= 2) return;
   if (HT && !HT.manual) return autoHint();   // 자동 전투 중에는 점프 안 됨
   manInput();
-  if (!HT && !RD && me.sit >= 0) { standUp(me); netSend({ t: 'sit', b: -1 }); }
+  if (!HT && !RD && (me.sit >= 0 || me.gsit)) { standUp(me); netSend({ t: 'sit', b: -1 }); }
   const n = (me.jn || 0) + 1; jumpGo(me, n); sfx(n === 1 ? 'pop' : 'warp');
   const x = me.x, y = me.y + 4; if (HT) { fxBurst(x, y, n === 1 ? '#d8c9ac' : '#bfefff', n === 1 ? 6 : 12, 90, 2.4, 0); if (n === 2) fxRing(x, me.y - me.jz, '#bfefff', 24, .3); }
   else TJ.push({ x, y: n === 1 ? y : me.y - me.jz + 6, n, t: 0 });
@@ -14308,7 +14320,8 @@ function padPos() { const p = $('#panel'); if (!p) return; const r = p.getBoundi
 addEventListener('resize', padPos); try { new ResizeObserver(padPos).observe($('#panel')); } catch {}
 setInterval(() => { padPos(); try { document.body.classList.toggle('panel-open', $('#panel').classList.contains('open')); document.body.classList.toggle('chat-open', $('#chat').classList.contains('expanded') || $('#chat').contains(document.activeElement) && document.activeElement.matches('input, textarea') && (!PHONE || (visualViewport?.height || innerHeight) < innerHeight - 120));   /* 2026-11-25 휴대폰은 키보드가 떠 있을 때만 (뒤로 가기로 키보드만 내리면 입력칸 포커스가 남아 버튼이 계속 숨었음) */   /* 2026-11-25 건의: 채팅을 접은 뒤에도 접기 버튼에 포커스가 남아 점프·공격 버튼이 숨던 것 → 입력칸일 때만 */ menuDotSync(); document.body.classList.toggle('raiding', !!RD); document.body.classList.toggle('ingame', !$('#app').hidden && !S.away); document.body.classList.toggle('modal-open', !modal.hidden); if (RD && !$('#autoChip').hidden) $('#autoChip').hidden = true;   /* 2026-11-25 레이드 중엔 자동 생활 칩 숨김 */ padIcon(); $('#apUse').classList.toggle('off', !spaceTarget()); auSync(); } catch {} }, 250);
 {
-  const J = $('#apJump'), A = $('#apAtk'), U = $('#apUse'); let held = null;
+  const J = $('#apJump'), A = $('#apAtk'), U = $('#apUse'), Si = $('#apSit'); let held = null;
+  press(Si, () => { if (!S.away) mySit(); }); Si.addEventListener('click', e => e.stopPropagation()); Si.addEventListener('touchstart', e => e.preventDefault(), { passive: false });   // 2026-12-02 앉기 (마을에서만)
   for (const el of [J, A, U]) el.addEventListener('touchstart', e => e.preventDefault(), { passive: false });   // 빠르게 두 번 눌러도 화면이 확대·이동되지 않게 (채팅창이 올라가 보이던 문제)
   const press = (el, f) => { el.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); el.classList.add('on'); f(); }); };
   const up = el => () => { el.classList.remove('on'); if (el === A) { clearInterval(held); held = null; } };
@@ -16232,6 +16245,7 @@ async function api0(path, body, opts = {}) {
 }
 // 서버에서 받은 내 정보로 캐릭터 맞추기
 function applyMe(m, keep) {
+  if (m?.nick === '김치복' && !KB._sit && KB.sit === KEY_DEF.sit && !Object.values(KB).includes('KeyV')) { KB.sit = 'KeyV'; KB._sit = true; kbSave(); }   // 2026-12-02 사용자: 김치복은 앉기 V (이 기기에 한 번만, 그 뒤엔 키 설정대로)
   DV++;   // keep: 지금 위치 그대로 (서버 저장 위치는 45초마다라서 예전 자리일 수 있음)
   const c = m.char, keepPos = keep || (HT && c.hunt);
   Object.assign(me, { name: m.nick, nickAt: m.nickAt || 0, admin: m.admin, face: c.face, body: c.body, eyes: c.eyes, hat: c.hat, hair: hairId(c.hair), hairC: c.hairC || HAIR_COLORS[0], hatHair: c.hatHair !== false, suit: c.suit || '', wsk: c.wsk || {}, intro: c.intro, title: c.title, ...(keepPos ? {} : { x: c.x, y: c.y }), lv: c.lv, exp: c.exp, gold: c.gold,
