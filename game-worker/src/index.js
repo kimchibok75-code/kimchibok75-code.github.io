@@ -550,7 +550,7 @@ async function play(env, user, fn, pu, hk) {   // hk: 사냥 중 화면에서 �
     const W = await world(env), c = toChar(r), at = now(), out = {}; c._adm = !!user.is_admin; c.gfx = worldFx(W, at); c._w = W; await accLoad(env, c, user.id);   // 2026-11-25 장착 장신구 실물 (장착이 있을 때만 DB 한 번)
     const lv0 = c.lv, g0 = c.gold, gc0 = Object.fromEntries([...GOLD_IN, ...GOLD_OUT].map(k => [k, +c.life?.cnt?.[k] || 0])); c._spent = 0; dailyState(c, at); npcState(c, at); guideInit(c); jobFix(c); gachaKeep(c); saStale(c, at); statDay(c, at);   // jobFix: 예전 처치 수를 무기별 처치 수로 한 번 옮김 (전직 조건)
     if (LIFE_ON && !c.life.lx?.cm) craftRetro(c, at);   // 2026-11-27 제작 레벨 소급 (한 번)
-    if (LIFE_ON && !(c.life.lx?.m?.v >= 1)) { const fc = await env.DB.prepare('SELECT count FROM fishing WHERE user_id = ?').bind(user.id).first(); const P = lifeMigrate(c, fc ? fc.count : null, at); if (P) c._lxMig = P; }   // 2026-11-25 예전 기록으로 생활 레벨 한 번 (Lv.50까지)   // jobFix: 예전 처치 수를 무기별 처치 수로 한 번 옮김 (전직 조건)
+    if (LIFE_ON && !(c.life.lx?.m?.v >= 1)) { const fc = await env.DB.prepare('SELECT count FROM fishing WHERE user_id = ?').bind(user.id).first(); const P = lifeMigrate(c, fc ? fc.count : null, at); if (P) { c._lxMig = P; out.lxMig = { lv: P.lv, n: Object.fromEntries(Object.entries(P.src || {}).map(([k, v]) => [k, v?.[1] || 0])) }; } }   /* 2026-12-01 사용자: 업데이트 보상 창에 보여 줌 */   // 2026-11-25 예전 기록으로 생활 레벨 한 번 (Lv.50까지)   // jobFix: 예전 처치 수를 무기별 처치 수로 한 번 옮김 (전직 조건)
     if (guideQ(c)?.[0] === 'wish' && c.life.gq.wr !== c.life.gq.i) { c.life.wishAt = 0; c.life.gq.wr = c.life.gq.i; }   // 2026-11-20 가이드가 분수 단계가 되면 소원 쿨타임 한 번 없앰
     if (!c.hunt) {   // 마을: 체력이 1초에 2%씩 참
       const max = derive(c).maxHp;
