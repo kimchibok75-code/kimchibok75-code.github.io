@@ -71,7 +71,7 @@ export const recLv = (c, r) => lifeState(c)[recSk(r)].lv;
 export const recOpen = (c, r) => recLv(c, r) >= r.min;
 export const craftLv = (c, r) => lifeState(c)[CRAFT_OF[r.bld]]?.lv || 0;
 // 숙련 혜택: 제작 시간 Lv.100 −30% (그 건물 모든 제작법, 주문할 때 정함) · 품질 (가구 · 장신구, recSkill) · 요리 하나 더 (Lv.100 30%, 받을 때)
-export const CRAFT_LV = { time: .3, cookMore: .3, qual: .6, xp: { furn: .2, acc: .2, cook: .3, proc: .3 }, ldXp: 60,   /* 2026-11-30 사용자: 요리 · 가구 · 장신구 제작 레벨이 너무 잘 오름 → 경험치 1/10 (낚시 1시간쯤과 비슷하게) */ retro: { crF: 40, crA: 60, lv: 50 } };
+export const CRAFT_LV = { time: .3, cookMore: .3, qual: .6, xp: { furn: .2, acc: .2, cook: .3, proc: .03 }, ldXp: 60,   /* 2026-12-02 사용자: 공방 · 세공소 가공품 경험치가 너무 많음 → 1/10 (.3 → .03, 가구 · 장신구 · 요리는 그대로) */   /* 2026-11-30 사용자: 요리 · 가구 · 장신구 제작 레벨이 너무 잘 오름 → 경험치 1/10 (낚시 1시간쯤과 비슷하게) */ retro: { crF: 40, crA: 60, lv: 50 } };
 // 🍽️ 2026-12-01 사용자: 음식 도감 = 찾은 숨겨진 전설 레시피(life.ldr) + 먹어 본 일반 요리(cnt.fu_, 대용량 빼고). FOOD_DEX.per개마다 요리 제작 속도 +FOOD_DEX.spd%
 export const FOOD_DEX = { per: 5, spd: 2 };
 export const foodDexN = c => { const R = c?.life?.ldr || {}, C = c?.life?.cnt || {}; return LDISH.filter(d => R[d.id]).length + FOOD_LIST.filter(F => !F.big && (C['fu_' + F.id] || C['fu_' + F.id + '_big'])).length; };
