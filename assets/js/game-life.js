@@ -274,7 +274,7 @@ export const dropP = D => D.pN * ((DROP_TICK.min + DROP_TICK.max) / 2) / D.roll;
 export const LOOT_BOX = { n: 10, boss: .15 };
 export const lootBoxList = () => ({ normal: Object.values(DROPS).map(d => d.normal), boss: Object.values(DROPS).map(d => d.boss) });
 export function lootBoxRoll(rnd = Math.random) { const L = lootBoxList(), b = rnd() < LOOT_BOX.boss, A = b ? L.boss : L.normal; return { k: A[Math.floor(rnd() * A.length) % A.length], n: LOOT_BOX.n, boss: b ? 1 : 0 }; }
-export const DROP_KILL = { p: .003, capN: 60, capB: 6 };
+export const DROP_KILL = { p: .0018, capN: 60, capB: 6 };   // 2026-12-02 사용자: 분당 136마리(김치복 테스트) 기준 1시간 약 15개 (0.3% → 0.18%, 분당 85마리면 약 9개)
 // 2026-12-02 사용자: 몬스터가 쓰러지는 순간 바로 전리품 (화면 · 서버 같은 계산) — 사냥 시작 시각 · 몬스터 종류 · 그 종류 몇 번째 처치로 정해지는 굴림
 //   화면은 쓰러뜨리자마자 이 굴림으로 현황판 · 머리 위에 보여 주고, 서버는 보고받은 마리 수로 똑같이 굴려서 줌 (h.dk = 종류마다 굴린 수)
 export function dropHash(seed, key, i) {
