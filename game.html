@@ -2751,6 +2751,26 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
   .huntbox.hb2 .hb-row.pot { grid-template-columns: auto 1fr; align-items: center; } .huntbox.hb2 .hb-pots i { padding: 3px 0; }
   .huntbox.hb2 .hb-foot button { padding: 8px 6px; }
 }
+
+/* 2026-12-02 사용자 2차 조정: 스킬 칸은 보스 막대 아래에 고르게 · 설정은 체크박스 · 포션 칸 크게 · 보스 막대 굵게 */
+.huntbox.hb2 .hb-bbar { height: 5px; background: #eedfba; } .huntbox.hb2 .hb-bbar i { background: #c9973a; }
+.huntbox.hb2 .hb-sk { display: grid; grid-template-columns: repeat(auto-fill, minmax(32px, 1fr)); gap: 6px; padding-top: 10px; padding-bottom: 10px; border-bottom: 1px solid #e6e7da; }
+.huntbox.hb2 .hb-sk .sk { width: auto; height: auto; aspect-ratio: 1; border-radius: 9px; }
+.huntbox.hb2 .hb-row.loot .hl-g { align-items: center; } .huntbox.hb2 .hb-row.loot .hl-e { font-size: calc(12px * var(--fs)); }
+.huntbox.hb2 .hb-row.loot .hl-n { color: #c9772f; }
+.huntbox.hb2 .hb-row.pot { gap: 10px; padding-top: 12px; padding-bottom: 12px; }
+.huntbox.hb2 .hb-pots i { padding: 9px 0; font-size: calc(14px * var(--fs)); }
+.huntbox.hb2 .hb-set { gap: 8px; }
+.huntbox.hb2 .hb-tg input { position: static; opacity: 1; pointer-events: auto; width: 18px; height: 18px; margin: 0; accent-color: #6b8a4e; cursor: pointer; }
+.huntbox.hb2 .hb-tg i { display: none; }
+.huntbox.hb2 .hb-set small { margin-top: -4px; color: #8a8e7e; }
+.huntbox.hb2 .hbwish.on { background: #ffe3b0; border-color: #f0b04a; }
+.huntbox.hb2 .hb-sk { grid-template-columns: repeat(auto-fill, minmax(27px, 1fr)); gap: 5px; }
+.huntbox.hb2 .hb-top { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; column-gap: 6px; row-gap: 3px; }
+.huntbox.hb2 .hb-tt { display: contents; } .huntbox.hb2 .hb-tt b { grid-row: 1; grid-column: 1; }
+.huntbox.hb2 .hb-tt small { grid-row: 2; grid-column: 1 / -1; }
+.huntbox.hb2 .hb-mode, .huntbox.hb2 .hbmin { grid-row: 1; align-self: center; margin: 0; }
+
 </style>
 </head>
 <body>
@@ -3018,15 +3038,15 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
         <span><small>처치</small><b id="hbKills">0</b></span><span><small>경험치</small><b id="hbExp">+0</b></span>
         <span class="g"><small>골드</small><b id="hbGold">+0</b></span><span hidden>아이템 <b id="hbDrops">0</b></span>
       </div>
-      <div class="hb-sk" id="hbSk" aria-label="스킬 쿨타임"></div>
       <div id="hbFast" class="hb-fastw" hidden><button type="button" class="hb-fast" data-n="5">⏩ 5배속 켜기</button><button type="button" class="hb-fast" data-n="10">⏩⏩ 10배속 켜기</button></div>
       <div class="hb-row boss"><div class="hb-bl"><span id="hbBoss">👑 다음 보스</span><b id="hbBossT"></b><button type="button" id="hbBossNow" class="hb-bnow" hidden>⚡ 바로 소환</button></div><i class="hb-bbar"><i id="hbBossBar"></i></i></div>
+      <div class="hb-sk" id="hbSk" aria-label="스킬 쿨타임"></div>
       <div class="hb-row loot" id="hbLoot" hidden></div>
       <div class="hb-row pot"><div class="hb-ph"><b>포션</b><label>체력 <select id="hbPot"><option>30</option><option selected>40</option><option>50</option><option>60</option><option>70</option></select>% 이하 자동 사용</label></div><span class="hb-pots" id="hbPots"></span></div>
-      <div class="hb-set" id="hbSet" hidden>
+      <div class="hb-set" id="hbSet">
         <label class="hb-tg"><span>자동 전투</span><input type="checkbox" id="hbMan" checked><i></i></label>
         <label class="hb-tg"><span>강한 보스도 싸우기</span><input type="checkbox" id="hbBossF"><i></i></label>
-        <small>강한 보스에게 패배하면 쓰러집니다.</small>
+        <small>패배하면 쓰러집니다.</small>
       </div>
       <div class="hb-foot"><button type="button" id="hbSetBtn">⚙ 전투 설정</button><button type="button" id="hbBack">마을 복귀</button></div>
     </section>
@@ -10099,7 +10119,7 @@ function enterHunt(h) {
   me.sit = -1; me.x = HW * T / 2; me.y = HH * T / 2; me.path = []; me.moving = false; cam = { x: me.x, y: me.y };
   for (let i = 0; i < INCENSE.base + incLv(me); i++) spawnMon(false);   // 2026-11-21 사냥꾼 쉼터 향로: 단계마다 +1마리
   if (HT.ld) for (let i = 0; i < HT.ldB; i++) ldBoss();
-  document.body.classList.add('hunting'); $('#huntBox').hidden = false; $('#hbField').textContent = HT.ld ? '전리품 던전' : f.n.split(' ')[0]; $('#hbField').title = f.n; $('#hbSet').hidden = true; $('#hbSetBtn').textContent = '⚙ 전투 설정';
+  document.body.classList.add('hunting'); $('#huntBox').hidden = false; $('#hbField').textContent = HT.ld ? '전리품 던전' : f.n.split(' ')[0]; $('#hbField').title = f.n; { const hid = (() => { try { return localStorage.getItem('cbt-hbset') === '0'; } catch { return false; } })(); $('#hbSet').hidden = hid; $('#hbSetBtn').textContent = hid ? '⚙ 전투 설정' : '설정 닫기'; }
   setPlace(f.n);
   const sp = HT.ld ? 10e3 : 60e3; clearInterval(syncT); HT.nextSync = Date.now() + sp; syncT = setInterval(() => { if (HT) HT.nextSync = Date.now() + sp; huntSync(); }, sp);   /* 2026-12-02 사용자: 전리품 던전은 10초마다 (전리품이 잡는 대로 바로 보이게) */   /* 2026-11-25 nextSync = 다음 정기 서버 갱신 (현황판 표시) */   // 서버는 90초까지 100%로 쳐 줌
   netSend({ t: 'hunt', on: true });
@@ -12093,7 +12113,7 @@ function manualHunt(dt, D) {
   if (g) { const dx = g.x - me.x, dy = g.y - me.y, dd = Math.hypot(dx, dy); if (dd < 3) { HT.mgo = null; me.moving = false; } else go(dx, dy, Math.min(sp, dd)); return; }
   me.moving = false;
 }
-$('#hbSetBtn').onclick = () => { const st = $('#hbSet'); st.hidden = !st.hidden; $('#hbSetBtn').textContent = st.hidden ? '⚙ 전투 설정' : '설정 닫기'; };   // 2026-12-02 새 현황판: 자동 전투 · 강한 보스 스위치는 여기 안에
+$('#hbSetBtn').onclick = () => { const st = $('#hbSet'); st.hidden = !st.hidden; $('#hbSetBtn').textContent = st.hidden ? '⚙ 전투 설정' : '설정 닫기'; try { localStorage.setItem('cbt-hbset', st.hidden ? '0' : '1'); } catch {} };   // 2026-12-02 새 현황판: 자동 전투 · 강한 보스 스위치는 여기 안에
 $('#hbMan').onchange = e => setManual(!e.target.checked);   // 2026-11-26 사용자: '자동 전투' 체크 (끄면 수동)
 $('#raidAuto').onchange = e => { if (!RD) return; RD.man = !e.target.checked; e.target.blur(); document.body.classList.toggle('raid-man', RD.man); RD.goal = null; toast(RD.man ? (PC_KEYS ? `🎮 수동 전투: 화살표 이동 · ${KN('atk')} 공격 (꾹 누르면 계속)` : '🎮 수동 전투: 끌어서 이동 · 공격 버튼으로 공격') : '🤖 자동 전투로 바꿨어요'); };
 $('#hbBossF').onchange = async e => { const on = e.target.checked; e.target.blur(); try { took(await api('/api/hunt/bossf', { on: on ? 1 : 0 })); toast(on ? '💀 이제 강한 보스와도 싸워요. 지면 쓰러져요' : '👑 질 것 같은 보스는 피해요 (손해 없음)'); } catch (er) { e.target.checked = !on; toast(er.message); } };
