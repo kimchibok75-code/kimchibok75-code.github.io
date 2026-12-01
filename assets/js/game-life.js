@@ -275,6 +275,31 @@ export const LOOT_BOX = { n: 10, boss: .15 };
 export const lootBoxList = () => ({ normal: Object.values(DROPS).map(d => d.normal), boss: Object.values(DROPS).map(d => d.boss) });
 export function lootBoxRoll(rnd = Math.random) { const L = lootBoxList(), b = rnd() < LOOT_BOX.boss, A = b ? L.boss : L.normal; return { k: A[Math.floor(rnd() * A.length) % A.length], n: LOOT_BOX.n, boss: b ? 1 : 0 }; }
 export const DROP_KILL = { p: .003, capN: 60, capB: 6 };
+// 2026-12-02 사용자: 몬스터가 쓰러지는 순간 바로 전리품 (화면 · 서버 같은 계산) — 사냥 시작 시각 · 몬스터 종류 · 그 종류 몇 번째 처치로 정해지는 굴림
+//   화면은 쓰러뜨리자마자 이 굴림으로 현황판 · 머리 위에 보여 주고, 서버는 보고받은 마리 수로 똑같이 굴려서 줌 (h.dk = 종류마다 굴린 수)
+export function dropHash(seed, key, i) {
+  let h = (Math.floor(+seed || 0) % 4294967296) >>> 0 ^ 0x9e3779b9; const s = `${key}:${i}`;
+  for (let j = 0; j < s.length; j++) { h = Math.imul(h ^ s.charCodeAt(j), 0x85ebca6b) >>> 0; h ^= h >>> 13; }
+  h = Math.imul(h, 0xc2b2ae35) >>> 0; h ^= h >>> 16; return (h >>> 0) / 4294967296;
+}
+export function killDropOf(fieldId, k, boss, i, seed, mul = 1, loot = 0) {   // 그 한 마리가 떨어뜨리는 것 (없으면 null)
+  const D = DROPS[fieldId]; if (!on2('drops') || !D) return null;
+  const p = Math.min(1, (boss ? D.pB : DROP_KILL.p) * (mul || 1) * (1 + Math.max(0, +loot || 0) / 100));
+  return dropHash(seed, (boss ? 'B' : '') + k, i) < p ? (boss ? D.boss : D.normal) : null;
+}
+// 서버: 화면에서 쓰러뜨린 몬스터 {종류: 마리} · 보스 {종류: 마리}를 같은 굴림으로 (일반 사냥은 시간당 상한, 전리품 던전은 없음)
+export function killDrops(c, h, KK, BB, fieldOf, at, mul, loot, nocap) {
+  if (!c.life) return null; const S = c.life.ldrop && typeof c.life.ldrop === 'object' ? c.life.ldrop : (c.life.ldrop = {}), H = 3600e3;
+  S.n = (Array.isArray(S.n) ? S.n : []).filter(t => t > at - H); S.b = (Array.isArray(S.b) ? S.b : []).filter(t => t > at - H);
+  const dk = h.dk ||= {}, got = {};
+  for (const [boss, M] of [[false, KK], [true, BB]]) for (const [k, n] of Object.entries(M || {})) {
+    const key = (boss ? 'B' : '') + k, i0 = dk[key] || 0; dk[key] = i0 + n; const fid = fieldOf(k, boss);
+    for (let i = i0; i < i0 + n; i++) { const it = killDropOf(fid, k, boss, i, h.start, mul, loot); if (!it) continue;
+      const Q = boss ? S.b : S.n; if (!nocap && Q.length >= (boss ? DROP_KILL.capB : DROP_KILL.capN)) continue;
+      if (matAdd(c, it, 1)) { if (!nocap) Q.push(at); got[it] = (got[it] || 0) + 1; if (boss) lskTrack(c, 'bossDrop'); } }
+  }
+  h.dl = Math.max(0, DROP_KILL.capN - S.n.length); return Object.keys(got).length ? got : null;
+}
 export function huntDrops(c, field, sec, bosses, at, rnd = Math.random, o = {}) {
   const D = DROPS[field]; if (!on2('drops') || !D || !c.life) return null;
   const S = c.life.ldrop && typeof c.life.ldrop === 'object' ? c.life.ldrop : (c.life.ldrop = {}), H = 3600e3;
