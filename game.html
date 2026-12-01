@@ -475,6 +475,8 @@ a.cbg { color: #1e6fe0; font-weight: 800; text-decoration: underline; cursor: po
 /* 2026-11-21 채팅 칸을 누르는 순간 바로 점프·공격 버튼 숨김 (아래 250ms 확인보다 먼저) */
 @media (pointer: coarse) { body:has(#chat :focus) .actpad { display: none !important; } }
 /* 2026-11-21 휴대폰: 탭이 5개 이상이면 3칸씩 두 줄 (마을회관 탭 글자가 겹쳤음) */
+[data-b="lbag"] .bs-tabs { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); } [data-b="lbag"] .bs-tabs button { min-height: 40px; font-size: calc(13.5px * var(--fs)); gap: 5px; } [data-b="lbag"] .bs-tabs .bdg { min-width: 18px; height: 18px; padding: 0 5px; font-size: 11px; }   /* 2026-12-02 사용자: 생활 가방 탭 8개 → 4칸 × 2줄 (한 줄이면 이름이 잘리고 숫자가 옆 탭에 겹침) */
+@media (max-width: 760px) { [data-b="lbag"] .bs-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; } [data-b="lbag"] .bs-tabs button { font-size: calc(12px * var(--fs)); padding: 4px 1px; gap: 3px; } }
 @media (max-width: 760px) { .bs-tabs:has(> button:nth-child(5)) { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 /* 2026-11-21 휴대폰: 상점 줄의 버튼을 아래 한 줄로 (사냥꾼 쉼터 향로 등에서 꼬리표와 버튼이 겹쳤음) */
 @media (max-width: 760px) { .bs-list.fshop .bs-row { grid-template-columns: 44px minmax(0, 1fr); } .bs-list.fshop .bs-row .cs { flex-wrap: wrap; } .bs-list.fshop .bs-act { grid-column: 1 / -1; } .bs-list.fshop .bs-act .bb { flex: 1; } }
