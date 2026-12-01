@@ -831,7 +831,8 @@ button.gd-row { width: 100%; text-align: left; font: inherit; color: inherit; cu
 .gd-key > span:first-child { display: flex; gap: 4px; min-width: 58px; font-weight: 700; white-space: nowrap; }
 .bs kbd { display: inline-block; padding: 1px 7px; border: 1px solid #b9c4b4; border-bottom-width: 3px; border-radius: 6px; background: #fff; font: 700 calc(12.5px * var(--fs)) var(--font-body); white-space: nowrap; }
 .gd-skip { display: flex; gap: 8px; align-items: center; justify-content: center; min-height: 32px; margin-bottom: 6px; font-size: calc(13.5px * var(--fs)); color: var(--ink-soft); cursor: pointer; } .gd-skip input { width: 18px; height: 18px; margin: 0; }
-.bs.rk .bs-tabs button { white-space: normal; line-height: 1.15; font-size: calc(12.5px * var(--fs)); padding: 4px 1px; }
+.bs.rk .bs-tabs { grid-auto-flow: row; grid-template-columns: repeat(7, minmax(0, 1fr)); }   /* 2026-12-01 사용자: 종목이 14개라 두 줄 */
+.bs.rk .bs-tabs button { white-space: nowrap; line-height: 1.15; font-size: calc(12.5px * var(--fs)); padding: 4px 2px; min-height: 38px; }
 .rk-me { background: #fff1ec; border-color: #f3b9a8; grid-template-columns: auto minmax(0, 1fr) auto; padding-left: 12px; } .rk-me span:first-child { color: var(--ink-soft); font-weight: 700; } .rk-me b { font-size: calc(17px * var(--fs)); }
 .bs .swatches button { width: 40px; height: 40px; }
 @media (max-width: 600px) { .bs { --sb: max(18px, env(safe-area-inset-bottom, 0px)); } .bs-head h3 { font-size: calc(19px * var(--fs)); } }
