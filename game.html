@@ -10028,7 +10028,7 @@ function enterHunt(h) {
   if (HT.ld) for (let i = 0; i < HT.ldB; i++) ldBoss();
   document.body.classList.add('hunting'); $('#huntBox').hidden = false; $('#hbField').textContent = HT.ld ? `🎁 전리품 던전 · ${f.n}` : `${f.i} ${f.n}`;
   setPlace(f.n);
-  clearInterval(syncT); HT.nextSync = Date.now() + 60e3; syncT = setInterval(() => { if (HT) HT.nextSync = Date.now() + 60e3; huntSync(); }, 60e3);   /* 2026-11-25 nextSync = 다음 정기 서버 갱신 (현황판 표시) */   // 서버는 90초까지 100%로 쳐 줌
+  const sp = HT.ld ? 10e3 : 60e3; clearInterval(syncT); HT.nextSync = Date.now() + sp; syncT = setInterval(() => { if (HT) HT.nextSync = Date.now() + sp; huntSync(); }, sp);   /* 2026-12-02 사용자: 전리품 던전은 10초마다 (전리품이 잡는 대로 바로 보이게) */   /* 2026-11-25 nextSync = 다음 정기 서버 갱신 (현황판 표시) */   // 서버는 90초까지 100%로 쳐 줌
   netSend({ t: 'hunt', on: true });
 }
 function exitHuntView() {
