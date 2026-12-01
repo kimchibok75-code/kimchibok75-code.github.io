@@ -15,7 +15,7 @@ spec = importlib.util.spec_from_file_location('lifeart', os.path.join(os.path.di
 ITEM_SHEETS = {   # 파일 이름 → 왼쪽부터 재료 id
   '목재, 고급 목재, 마력목, 황금목, 수액, 송진, 호박석.png': ['wood', 'fine_wood', 'magic_wood', 'gold_wood', 'sap', 'resin', 'amber'],
   '돌 · 구리광석 · 철광석 · 은광석 · 금광석 · 미스릴광석.png': ['stone', 'copper', 'iron', 'silver', 'gold_ore', 'mithril'],
-  '수정 · 자수정 · 루비 · 사파이어 · 에메랄드 · 다이아몬드.png': ['cut_quartz', 'cut_amethyst', 'cut_ruby', 'cut_sapphire', 'cut_emerald', 'cut_diamond']   # 2026-12-02 사용자: 원석 · 세공석 그림이 서로 바뀌어 있었음 → 판 이름과 반대로,
+  '수정 · 자수정 · 루비 · 사파이어 · 에메랄드 · 다이아몬드.png': ['cut_quartz', 'cut_amethyst', 'cut_ruby', 'cut_sapphire', 'cut_emerald', 'cut_diamond'],   # 2026-12-02 사용자: 원석 · 세공석 그림이 서로 바뀌어 있었음 → 판 이름과 반대로
   '진주 · 식물 섬유 · 야생 가죽 · 숲의 섬유 · 단단한 돌조각.png': ['pearl', 'fiber', 'drop_plain', 'drop_forest', 'drop_canyon'],
   '기계 부품 · 거미줄 · 독성 점액 · 화염 결정 · 서리 결정 · 정밀 톱니 · 마력의 종잇조각.png': ['drop_factory', 'drop_mine', 'drop_swamp', 'drop_volcano', 'drop_snow', 'drop_clock', 'drop_library'],
   '왕 멧돼지의 엄니 · 거대 곰의 가죽 · 협곡의 주인 핵 · 공장장의 동력핵 · 거대 두더지의 발톱 · 거대 코브라의 독니.png': ['boss_plain', 'boss_forest', 'boss_canyon', 'boss_factory', 'boss_mine', 'boss_swamp'],
@@ -37,10 +37,10 @@ NODE_SHEET = ('나무 · 고급 나무 · 마력 나무 · 황금 나무 · 바�
 STUMP_SHEET = '그루터기 돌조각 만.png'   # 윗줄 5번째 = 그루터기, 6번째 = 돌조각 (나머지는 안 씀)
 TOOL_SETS = {'독버섯': 'mushroom', '매혹의 심장': 'heart', '벚꽃': 'blossom', '불사조': 'phoenix', '블랙홀': 'blackhole', '블록 장난감': 'toyblock', '사이버펑크': 'cyberpunk',
              '스팀펑크': 'steampunk', '시계 태엽': 'clockwork', '심해 산호': 'coral', '오리': 'duck', '이집트': 'egypt', '해적왕': 'pirate', '흑요석': 'obsidian',
-             '고대 골렘': 'golem', '서리 해골 군주': 'frostlord', '종이접기': 'origami', '태양신의 가호': 'sungod'}   # 2026-11-25 4세트 추가
+             '고대 골렘': 'golem', '서리 해골 군주': 'frostlord', '종이접기': 'origami', '태양신의 가호': 'sungod', '기본': 'base'}   # 2026-12-02 기본: 스킨이 없을 때 쓰는 기본 도구 (사용자 그림)   # 2026-11-25 4세트 추가
 TOOLS = ['rod', 'bobber', 'axe', 'pick', 'hoe', 'chair']
 
-HALO = {'가공 가죽': 150}   # 둘레에 반투명 빛 번짐이 있는 판: 이 알파 아래는 지우고 위는 다시 늘림
+HALO = {'가공 가죽': 150, '도구 기본': 170}   # 둘레에 반투명 빛 번짐이 있는 판: 이 알파 아래는 지우고 위는 다시 늘림
 def load(name):
     a = np.asarray(Image.open(os.path.join(TPL, name)).convert('RGBA')).copy(); cut = next((v for k, v in HALO.items() if name.startswith(k)), 24)
     if cut > 24: al = a[:, :, 3].astype(np.float32); a[:, :, 3] = np.clip((al - cut) / (235 - cut) * 255, 0, 255).astype(np.uint8)

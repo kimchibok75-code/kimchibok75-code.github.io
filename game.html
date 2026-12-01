@@ -3518,19 +3518,20 @@ function setAura(g, k, t) {
 }
 // 2026-11-25 생활 도구 스킨 그림 조각 (LSK_BOX: 손 · 찌 가운데 · 의자 발 기준, life-art.py)
 const LSK_USE = 1.8, LSK_ROD = 1.5;   // 2026-11-25 사용자: 더 크게 (낚시 중 낚싯대 길이 1.5배) ·   // 2026-11-25 사용자: 도구를 쓸 때 더 크게 (손 기준) · 도끼는 날 방향 반대로 (좌우 뒤집기)
+const lskId = (c, p) => c?.lsk?.[p] || 'base';   // 2026-12-02 사용자 그림: 스킨이 없으면 기본 도구 그림 (lsk-base-*)
 function lskParts(c, part) {
-  const id = c.lsk?.[part], b = id && LSK_BOX[id]?.[part], k = `lsk-${id}-${part}`; if (!b || !lskArt(id, part)) return null;
+  const id = lskId(c, part), b = id && LSK_BOX[id]?.[part], k = `lsk-${id}-${part}`; if (!b || !lskArt(id, part)) return null;
   const P = imgPart(k, ...b), sx = (part === 'axe' ? -1 : 1) * LSK_USE, sy = LSK_USE;
   return [{ flat: 1, path: () => {}, ink: (g, O) => { g.save(); g.scale(sx, sy); P.ink(g, O / LSK_USE); g.restore(); }, after: g => { g.save(); g.scale(sx, sy); P.after(g); g.restore(); } }];
 }
 function drawChair(ctx, x, y, c, on) {   // on: 2026-12-02 앉기 = 의자 위에 바로 (낚시는 뒤에)   // 낚시 의자: 캐릭터 뒤 바닥에 (앉은 자세는 drawChar의 sit)
-  const id = c.lsk?.chair, b = id && LSK_BOX[id]?.chair, im = lskArt(id, 'chair'); if (!im || !b) return false;
+  const id = lskId(c, 'chair'), b = id && LSK_BOX[id]?.chair, im = lskArt(id, 'chair'); if (!im || !b) return false;
   const k = 2.2, f = c.dir < 0 ? -1 : 1; ctx.save();   /* 2026-11-25 사용자: 의자 방향 반대 → 그림을 뒤집어 그림 */ ctx.translate(x - (on ? f * 4 : f * 24), y + 2); ctx.scale(-f * k, k); inkImage(ctx, im, b[0], b[1], b[2], b[3], 2 / k); ctx.restore(); return true;   // 2026-11-25 사용자: 의자 더 크게(2.2배) · 캐릭터 뒤로 24px
 }
 function drawChar(ctx, x, y, c, t = 0, scale = 1) {
   // (x, y) = 발 위치
   if (c.fz) c.chs = { x: c.x, y: c.y }; else if (c.chs && (Math.abs(c.x - c.chs.x) > 1.5 || Math.abs(c.y - c.chs.y) > 1.5 || c.jz || c.moving || c.sit >= 0 || c.dance)) c.chs = null;   // 2026-11-25 사용자: 낚시가 끝나도 움직이기 전까지 의자에 그대로
-  const chair = (c.fz || c.chs || c.gsit) && !HT && !c.still && c.lsk?.chair && drawChair(ctx, x, y, c, !!c.gsit && !c.fz);   // 2026-12-02 사용자: 앉으면 낚시 의자에 앉음   // 2026-11-25 낚시 의자 스킨이 있으면 앉아서 낚시
+  const chair = (c.fz || c.chs || c.gsit) && !HT && !c.still && drawChair(ctx, x, y, c, !!c.gsit && !c.fz);   // 2026-12-02 사용자: 앉으면 낚시 의자에 앉음   // 2026-11-25 낚시 의자 스킨이 있으면 앉아서 낚시
   const sit = (c.sit >= 0 || c.gsit) && !HT && !c.still, jz = c.still ? 0 : c.jz || 0;   /* 2026-11-25 사용자: 의자 위로 올라가지 않음 (의자는 뒤에 크게) */
   const dn = c.dance && !sit && !c.still && !HT ? (performance.now() - c.dance) / 1000 : -1;   // 2026-11-21 춤: 춤춘 지 몇 초. 움직이기 전까지 계속 (루프)
   // 브레이크 댄스 (c.dk 'break'): 6초 한 바퀴 = 탑록(격렬한 스텝) 1.6초 → 머리를 바닥에 0.35초 → 헤드스핀 2.95초 → 일어남 0.35초 → 포즈 0.75초
@@ -3791,6 +3792,7 @@ const ART_N = ['sauna-hat', ...['g1', 'g2', 'g3', 'g4', 'g5', 'g6', 'g7', 'b1', 
   'rd-hat', 'rd-suit', 'rd-sword', 'rd-bow', 'rd-staff', 'portal', 'portal-hole',
   ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'og-' + n), ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'wt-' + n), ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'jk-' + n), ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'jq-' + n), ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'jg-' + n), ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'js-' + n), ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'ow-' + n), ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'cj-' + n), ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'mc-' + n), ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'ch-' + n), ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'wd-' + n), ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].flatMap(n => ['ek-' + n, 'mg-' + n, 'fk-' + n, 'mk-' + n, 'wk-' + n, 'fa-' + n, 'cy-' + n, 'hk-' + n, 'bm-' + n, 'md-' + n]), ...['berserker', 'paladin', 'ranger', 'wildhunter', 'summoner', 'warlock'].map(j => 'emb-' + j), 'pal-sword', 'pal-circle', 'pal-circle2', 'wl-circle', 'wl-hand', 'wl-seal', 'wl-magic', ...[1, 2, 3, 4, 5].flatMap(i => ['wh-wolf' + i, 'wh-atk' + i, 'wh-howl' + i]), 'wh-threat', 'wh-zone', ...['hat', 'suit', 'eyes', 'sword'].map(n => 'pl-' + n), ...['hat', 'suit', 'eyes', 'staff'].map(n => 'wls-' + n), 'fx-warlock', 'fx-wildhunter', 'fx-wind', 'fx-cheetah', 'fx-mecha', 'fx-winter', ...['hat', 'suit', 'eyes', 'bow'].map(n => 'whs-' + n), ...[['jw', 'sword'], ['ja', 'bow'], ['jm', 'staff']].flatMap(([p, w]) => ['hat', 'suit', 'eyes', w].map(n => p + '-' + n)), 'b-hrest', 'b-huntrank', 'b-woodrank', 'b-minerank', 'fx-lumberking', 'b-jobc', 'b-event', 'b-dungeon', 'dungeon-hole', 'bingocoin', 'bingo-badge', ...['sword', 'bow', 'staff'].flatMap(w => [7, 8, 9].map(n => `w-${w}-${n}`)), ...['hat', 'armor', 'shoeL', 'shoeR'].flatMap(w => [7, 8, 9].map(n => `a-${w}-${n}`))];
 // 2026-11-20 레이드 그림(배경·드래곤·오우거 조각)은 레이드 창을 열거나 들어갈 때 불러옴 (처음 접속할 때 메모리 아끼기)
+ART_N.push(...['rod', 'bobber', 'axe', 'pick', 'hoe', 'chair'].map(p => `lsk-base-${p}`));   // 2026-12-02 기본 도구 그림 (처음부터 불러옴)
 ART_N.push(...['tree', 'rock'].flatMap(k => (k === 'tree' ? ['fine', 'magic', 'legend'] : ['metal', 'crystal', 'legend']).map(v => `gather-${k}-${v}`)), 'b-auction', 'b-workshop', 'b-jeweler', 'gather-rock-normal', 'gather-tree-normal', ...[1, 2, 3, 4, 5].flatMap(i => [`gather-tree-normal-${i}`, `gather-rock-normal-${i}`]), 'node-stump', 'node-rubble', ...LSK_PARTS.map(([p]) => `lsk-moon-${p}`));   /* 2026-11-25 다른 도구 스킨 세트는 쓸 때 불러옴 (lskArt) · 바위 · 그루터기 · 돌조각 사용자 그림 */   // 2026-11-25 생활 2단계 (임시 그림은 텍스쳐 템플릿/생활/, life-art.py)
 const ART_RAID = ['mirror-bg', ...['idle', 'mag1', 'mag2', 'atk1', 'atk2', 'def', 'hit', 'into', 'mirror', 'fx1', 'fx2', 'circle'].map(n => 'mw-' + n), 'raid-bg', 'ogre-bg', ...['head', 'wing', 'arm', 'body', 'leg'].map(n => 'd-' + n), ...['head', 'body', 'rarm', 'larm', 'leg'].map(n => 'og-' + n), 'lich-bg', ...['cape', 'larm', 'body', 'rarm', 'head', 'sk1', 'sk2', 'sk3'].map(n => 'lk-' + n), ...[1, 2, 3].flatMap(k => ['atk', 'dead'].map(m => `lk-sk${k}-${m}`))];
 let raidArtP = null;
@@ -5153,7 +5155,7 @@ function nameTagStatic(c) {
   return out;
 }
 function nameTag(c, now) {
-  const oy = (c.sit >= 0 && !HT ? 12 : c.gsit && !HT ? (c.lsk?.chair ? 16 : -4) : 0) + (c.jz || 0) + 8;   // 2026-11-20 +8: 큰 모자가 이름표에 가리지 않게
+  const oy = (c.sit >= 0 && !HT ? 12 : c.gsit && !HT ? (LSK_BOX[lskId(c, 'chair')] ? 16 : -4) : 0) + (c.jz || 0) + 8;   // 2026-11-20 +8: 큰 모자가 이름표에 가리지 않게
   if (oy) { ctx.save(); ctx.translate(0, -oy); nameTagAt(c, now); ctx.restore(); return; }
   nameTagAt(c, now);
 }
@@ -14843,7 +14845,7 @@ const LFU = { sk: '', eq: '', ls: '' };
 const LF_EQ = [['rod', '🎣', '낚싯대'], ['bait', '🪱', '미끼'], ['hoe', '🌱', '호미'], ['fert', '🧪', '비료'], ['axe', '🪓', '도끼'], ['pick', '⛏️', '곡괭이']];
 function lfEquip(k) {   // → { nm 이름, lv 표시, d 자세히, im 그림(착용 스킨이 있으면 스킨) }
   const L = me.life || {}, F = L.fish || {}, FA = L.farm || {}, pc = v => `${Math.round(v * 1000) / 10}%`, sk = ['rod', 'hoe', 'axe', 'pick'].includes(k) ? lskOn(me, k) : '';
-  const im = sk ? `<img src="assets/img/town/lsk-${sk}-${k}.webp?v=__BUILD__" alt="" onerror="this.replaceWith(document.createTextNode('${LF_EQ.find(x => x[0] === k)[1]}'))">` : LF_EQ.find(x => x[0] === k)[1];
+  const im = sk || ['rod', 'hoe', 'axe', 'pick'].includes(k) ? `<img src="assets/img/town/lsk-${sk || 'base'}-${k}.webp?v=__BUILD__" alt="" onerror="this.replaceWith(document.createTextNode('${LF_EQ.find(x => x[0] === k)[1]}'))">` : LF_EQ.find(x => x[0] === k)[1];
   if (k === 'rod') { const l = F.rod || 0, R = RODS[l]; return { nm: R[0], lv: `Lv.${l + 1}`, d: `최대 ${fmtCm(R[1])} · 낚을 확률 ${Math.round(R[2] * 100)}% · 낚시점에서 올려요`, im }; }
   if (k === 'bait') { const l = F.bait || 0, R = BAITS[l]; return { nm: R[0], lv: `Lv.${l + 1}`, d: `일반 ${pc(R[1])} · 희귀 ${pc(R[2])} · 전설 ${pc(R[3])} · 낚시점에서 올려요`, im }; }
   if (k === 'hoe') { const l = FA.hoe || 0, R = HOES[l]; return { nm: R[0], lv: `Lv.${l + 1}`, d: `최대 ${cropW(R[1])} · 밭 ${R[2]}칸 · 자라는 시간 −${Math.round(R[3] * 100)}% · 텃밭 창고에서 올려요`, im }; }
@@ -17685,7 +17687,7 @@ function drawTool() {
 function toolSheet(b, keep, QT) {   // 2026-11-30 사용자: 도끼 · 곡괭이 화면 다시 (지금 → 다음 비교 · 조건 체크 목록 · 나올 확률 막대 · 레벨표)
   reopen = () => workSheet(b, true);   // 2026-11-30 탭을 누르면 벌목소 · 채석장 창이 그 탭을 그림 (예전엔 도구 화면을 다시 그려서 다른 탭이 안 눌렸음)
   const k = b.id === 'quarry' ? 'pick' : 'axe', K = TOOL_KIND[k], i = toolTier(me, k), cur = TOOLS[i], N = toolNext(me, k), st = lifeState(me)[K.sk], n = v => (v || 0).toLocaleString(), nx = N.next, sk = lskOn(me, k);
-  const pic = sk ? `<img class="tl-im" src="assets/img/town/lsk-${sk}-${k}.webp?v=__BUILD__" alt="">` : `<span class="tl-emo">${K.i}</span>`;
+  const pic = 1 ? `<img class="tl-im" src="assets/img/town/lsk-${sk || 'base'}-${k}.webp?v=__BUILD__" alt="">` : `<span class="tl-emo">${K.i}</span>`;
   const pips = TOOLS.map((t, q) => `<i class="${q <= i ? 'on' : ''}${q === i + 1 ? ' nx' : ''}"></i>`).join('');
   const stat = (lab, a, b2) => `<div class="tl-st"><small>${lab}</small><b>+${a}%</b>${b2 != null ? `<em>→ +${b2}%</em>` : ''}</div>`;
   const resIc = id => (id === 'gold' ? '🪙' : id === 'wood' ? '🪵' : id === 'stone' ? '🪨' : crIcon(id, 'tl-mi'));
@@ -19575,7 +19577,7 @@ const ROD_C = ['#8a5a32', '#c9b25e', '#7d6a4f', '#8e9aa8', '#3a3f47', '#b8c4cf',
 function drawRods(chars, now) {
   for (const c of chars) {
     const z = c.fz; if (!z) continue;
-    const rid = c.lsk?.rod, rb = rid && LSK_BOX[rid]?.rod, rim = lskArt(rid, 'rod'), RL = rim && rb ? LSK_ROD : 1;   // 2026-11-25 낚싯대 스킨은 더 길게 (줄도 그 끝에서)
+    const rid = lskId(c, 'rod'), rb = rid && LSK_BOX[rid]?.rod, rim = lskArt(rid, 'rod'), RL = rim && rb ? LSK_ROD : 1;   // 2026-11-25 낚싯대 스킨은 더 길게 (줄도 그 끝에서)
     const d = c.dir < 0 ? -1 : 1, up = 0, hx = c.x + d * 17, hy = c.y - 6 - up, tx = hx + d * 19 * RL, ty = hy - 44 * RL, t = (now - z.t0) / 1000;   // up: 낚시 의자에 앉으면 손이 위로
     ctx.lineCap = 'round';
     if (rim && rb) { ctx.save(); ctx.translate(hx, hy); ctx.rotate(Math.atan2(ty - hy, tx - hx) + Math.PI / 2); const k = Math.hypot(tx - hx, ty - hy) / -rb[1]; ctx.scale(k, k); inkImage(ctx, rim, rb[0], rb[1], rb[2], rb[3], 2 / k); ctx.restore(); }
@@ -19601,7 +19603,7 @@ function drawRods(chars, now) {
       ctx.restore(); continue;
     }
     if (z.ph === 'miss' && ke >= 1) continue;
-    const bid = c.lsk?.bobber, bb = bid && LSK_BOX[bid]?.bobber, bim = lskArt(bid, 'bobber');   // 2026-11-25 낚시찌 스킨 (물 위)
+    const bid = lskId(c, 'bobber'), bb = bid && LSK_BOX[bid]?.bobber, bim = lskArt(bid, 'bobber');   // 2026-11-25 낚시찌 스킨 (물 위)
     if (bim && bb) { inkImage(ctx, bim, bx + bb[0] * 1.4, by + bb[1] * 1.4, bb[2] * 1.4, bb[3] * 1.4, 1.6); continue; }
     ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(bx, by, 4.4, 0, 7); ctx.fill();
     ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(bx, by, 3, 0, 7); ctx.fill();
