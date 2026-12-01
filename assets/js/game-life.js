@@ -164,9 +164,9 @@ const CROP_ING = { c1: 'vegetable', c2: 'vegetable', c3: 'vegetable', c4: 'veget
   c41: 'grain', c42: 'grain', c43: 'grain', c44: 'grain', c45: 'grain', c46: 'grain', c47: 'grain', c48: 'grain', c49: 'grain', c50: 'grain', c51: 'grain' };   // 2026-12-01 새 곡물 11종
 export const PREP_LEGEND_K = 1 / 7;   // 2026-12-01 사용자: 전설 물고기 · 작물 손질이 너무 많이 나옴 (은하 고래 62,500개) → 7분의 1
 const prepOf = (base, to, grade) => { const v = MAT_BY[to]?.v || 1, r = base / v * (grade === 'legend' ? PREP_LEGEND_K : 1); return { to, n: r >= .75 ? Math.round(r) : Math.max(.01, Math.round(r * 100) / 100), legend: grade === 'legend' }; };   // 2026-11-27 사용자: 작은 물고기 · 작물도 손질 → 값만큼 조금 (1개 아래는 조각으로 쌓임, 서버 life.prepR)
-export const PREP_NO = new Set(['f15']);   // 2026-12-02 사용자: 낡은 장화는 손질 안 됨
-export const PREP_FISH = Object.fromEntries(Object.values(FISH_BY).filter(f => !PREP_NO.has(f.id)).map(f => [f.id, prepOf(f.base, f.grade === 'normal' ? 'fish_common' : 'fish_rare', f.grade)]));
-export const PREP_CROP = Object.fromEntries(Object.values(CROP_BY).map(x => [x.id, prepOf(x.base, CROP_ING[x.id] || 'vegetable', x.grade)]));
+export const PREP_NO = new Set(['f15']);   // 2026-12-02 사용자: 낡은 장화는 손질 안 됨   · 2026-12-02 사용자: 전설 물고기 · 작물은 손질 안 됨 (아래 두 표에서 뺌)
+export const PREP_FISH = Object.fromEntries(Object.values(FISH_BY).filter(f => !PREP_NO.has(f.id) && f.grade !== 'legend').map(f => [f.id, prepOf(f.base, f.grade === 'normal' ? 'fish_common' : 'fish_rare', f.grade)]));
+export const PREP_CROP = Object.fromEntries(Object.values(CROP_BY).filter(x => x.grade !== 'legend').map(x => [x.id, prepOf(x.base, CROP_ING[x.id] || 'vegetable', x.grade)]));
 export const prepOfItem = (kind, id) => (kind === 'fish' ? PREP_FISH : PREP_CROP)[id] || null;
 export const MAT_KIND_CAP = [[0, 100], [50, 150], [150, 200]];   // 통합 생활 레벨에 따라 가질 수 있는 재료 종류 수 (02 [1])
 export const matKindCap = c => MAT_KIND_CAP.reduce((a, [lv, n]) => (lifeSum(c) >= lv ? n : a), 100);
