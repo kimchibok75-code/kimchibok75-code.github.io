@@ -14939,7 +14939,7 @@ function lifeGuide(tab = LG.tab, keep) {
       ${lgRow('📋', '대기열', `공방 · 세공소가 같이 쓰는 <b>${CRAFT_C.queue}칸</b> (통합 생활 Lv.175부터 ${CRAFT_C.queue175}칸). 가공은 주문마다 1~${CRAFT_C.procMax}개 · 장신구는 1~${CRAFT_C.qtyMax}개, 한 번에 하나씩 차례로 만들어요. 가공 10초, 장신구 30~60초. 주문할 때 재료 · 골드를 먼저 내고, 시작 전 주문만 취소(그대로 돌려받음)할 수 있어요. 접속을 끊어도 시간이 지나면 만들어져요.`)}
       ${lgRow('✨', '품질 (장신구만)', `조잡함 · 보통 · 우수함 · 뛰어남 · 걸작 · 전설 6단계. 생활 레벨이 높을수록 좋은 품질이 잘 나와요 (실패 없음). 품질이 높으면 옵션 개수 · 기준 가치 · 경매장 마진 상한이 커져요. 결과는 주문할 때 정해져서 다시 접속해도 바뀌지 않아요.`)}
       ${lgRow('💍', '장신구 칸', `기본 반지 2 · 목걸이 1 · 귀걸이 1 · 팔찌 2 = 6칸, 골드로 늘려 최대 17칸 (반지 10 · 목걸이 2 · 팔찌 4). 같은 옵션은 합쳐서 옵션마다 상한까지. 전투 옵션은 일반 사냥 · 레이드 · 황금 던전, 생활 옵션은 그 생활에.`)}
-      ${lgRow('🔨', '분해', `가방 · 보관함의 장신구만 (장착 · 매물은 안 돼요). 넣은 재료의 30% (1개짜리는 0), 제작비 · 품질 · 옵션은 돌려받지 않아요.`)}
+      ${lgRow('🔨', '분해', `가방 · 보관함의 장신구만 (장착 · 매물은 안 돼요). 넣은 재료의 ${Math.round(CRAFT_C.salvage * 100)}% (적으면 0), 제작비 · 품질 · 옵션은 돌려받지 않아요.`)}
       ${lgRow('📦', '가방', `장신구 가방 ${CRAFT_C.bag}개. 꽉 차면 완성품은 보관함에 모였다가 자리가 나면 꺼내요.`)}`,
     skin: () => { const MS = lskMissionList(me), RN = { normal: '일반', rare: '희귀', legend: '전설' }, WH = { fish: '낚시 성공', wood: '벌목', mine: '채광', farm: '수확 두둑', hunt: '사냥 3분 기회' };   /* 2026-11-25 15세트 · 공유 풀 · 미션 */
       return `<p class="muted">낚싯대 · 낚시찌 · 도끼 · 곡괭이 · 호미 · 낚시 의자 6부위, <b>${LSKINS.length}세트</b>. <b>겉모습만</b> 바뀌고 성능은 그대로예요. 스킨샵 → 🎣 생활 도구에서 누르면 쓰기 / 벗기. 다른 사람에게도 보여요.</p>
@@ -15339,7 +15339,7 @@ async function cfAccAct(x) {
     if (!await ask(`장신구 ${pick.length}개를 분해할까요?${hi ? `
 ⚠️ 좋은 품질(우수 이상)이 ${hi}개 있어요` : ''}
 돌려받는 재료: ${Object.entries(back).map(([id, q]) => `${crName(id)} ${q}`).join(' · ') || '없음'}
-(넣은 재료의 30%, 제작비 · 품질 · 옵션은 돌려받지 않아요. 되돌릴 수 없어요)`, { title: '🔨 분해', ok: '분해하기', danger: true })) return;
+(넣은 재료의 ${Math.round(CRAFT_C.salvage * 100)}%, 제작비 · 품질 · 옵션은 돌려받지 않아요. 되돌릴 수 없어요)`, { title: '🔨 분해', ok: '분해하기', danger: true })) return;
     const j = await act('/api/acc/dismantle', { uuids: pick.map(it => it.uuid) }); if (j) { toast(`🔨 ${j.n || pick.length}개 분해했어요 ${Object.entries(j.back || {}).map(([id, q]) => `${crName(id)} +${q}`).join(' · ')}`); CF.acc.ds.clear(); CF.acc.dm = false; CRS.acc = null; } return reopen?.(); }
   if (a === 'asw') { CF.acc.sw = v; return reopen?.(); }
   if (x === 'afx') return jwFxPop();   // 2026-11-30 전체 효과 · 상한 팝업
