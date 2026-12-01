@@ -7,7 +7,7 @@ let fail = 0, n = 0; const ok = (c, m) => { n++; if (!c) { fail++; console.log('
 const LG = FISH_LIST.filter(f => f.grade === 'legend');
 // 1) 예전 전설 물고기 활용이 빠졌는지
 ok(!MAT_BY.fish_legend && !MAT_BY.legend_scale && !LURES.lure_bait_legend && !FURN_BY.furn_fish_mount && !FURN_BY.furn_coral_tank && !REC_BY.make_ring_dragon && !FOOD_BY.food_legend_feast && !HOUSE_TIERS[7].mats.legend_scale, '전설 생선살 · 비늘 · 미끼 · 용비늘 · 박제 · 수조 · 전설 요리 2종 · 빌라 비늘 없음');
-ok(LG.every(f => !PREP_FISH[f.id]), '전설 물고기는 손질 안 됨 (2026-12-02 사용자)');
+ok(LG.every(f => PREP_FISH[f.id]?.to === 'fish_rare' && PREP_FISH[f.id].n >= 100 && PREP_FISH[f.id].n <= 250), '전설 물고기 손질 = 고급 생선살 100 ~ 250개 (2026-12-02 사용자)');
 // 4) 요리 3칸
 const now = 1e12, F = (id, m) => ({ id, until: now + m * 60e3, at: now });
 ok(FOOD_SLOTS === 3, '요리는 3칸');
