@@ -672,11 +672,11 @@ function kingClaim(c, kind, b) {
 // 카페 문 앞까지 걸어가는 5초 뒤 다음 알바를 시작함. 신호가 끊긴 뒤(SAVER.gap 넘음)에는 새로 시작하지 않음
 function saverJobs(c, at, sv) {
   const g = sv.got, stop = Math.min(at, sv.last + SAVER.gap * 1000);
-  if (!c.jobAt && !c.hunt && sv.last + JOB.sec * 1000 <= stop) c.jobAt = sv.last;   // 2026-11-30: 알바와 알바 사이(5초 쉼)에 화면 보호기가 켜지면 알바가 없어서 보호기 내내 아무것도 안 했음 → 지난 신호 때 시작한 것으로
+  if (!c.jobAt && !c.hunt && sv.last + JOB.sec * 1000 <= stop) { c.jobAt = sv.last; c.life.svJob = 1; }   // 2026-11-30: 알바와 알바 사이(5초 쉼)에 화면 보호기가 켜지면 알바가 없어서 보호기 내내 아무것도 안 했음 → 지난 신호 때 시작한 것으로
   for (let i = 0; i < 30 && c.jobAt && c.jobAt + JOB.sec * 1000 <= at; i++) {
     const end = c.jobAt + JOB.sec * 1000, r = GAME['/api/job/finish'](c, {}, end);
     g.job = (g.job || 0) + 1; g.gold = (g.gold || 0) + r.pay + r.tips; g.exp = (g.exp || 0) + (r.lexp || 0); g.guest = (g.guest || 0) + (r.cafe?.xp ? Math.round((r.cafe.xp - CAFE.xp(0)) / (CAFE.xp(1) - CAFE.xp(0))) : 0); if (r.cafe?.up) g.cafeUp = r.cafe.lv;
-    if (end + 5000 <= stop) c.jobAt = end + 5000;
+    if (end + 5000 <= stop) { c.jobAt = end + 5000; c.life.svJob = 1; }
   }
 }
 // 2026-11-23 화면 보호기 자동 생활로 낚은 물고기·수확한 작물을 낚시·농사 랭킹판 표에도 (손으로 할 때 fishOnce·수확과 같은 표)
@@ -734,10 +734,12 @@ const GAME = {
         if (g._lf) { legend = ['fish', { id: g._lf.id, n: g._lf.n, len: g._lf.len, p: g._lf.price }]; chronL = ['fish', `전설 물고기 ${g._lf.n} ${g._lf.len}cm를 낚았어요!`]; }   // 보호기 중 전설도 손으로 낚을 때처럼 알림
         else if (g._lc) { const x = CROP_BY[g._lc.id]; legend = ['crop', { id: g._lc.id, n: x.n, g: g._lc.g, p: g._lc.p }]; chronL = ['farm', `전설 작물 ${x.n} ${cropW(g._lc.g)}을(를) 수확했어요!`]; } }   // 2026-11-23 보호기 중에 낚은·수확한 것도 낚시·농사 랭킹판에
     }
+    if (L.svJob && c.jobAt && (!b.on || b.au !== 'cafe')) GAME['/api/job/quit'](c, {}, at);   // 2026-12-01 사용자: 보호기가 '카페 알바만'으로 시작해 둔 알바가 깨운 뒤(또는 다른 일로 바꾼 뒤)에도 남아 캐릭터가 카페로 감 → 그때까지 팁만 주고 그만둠
+    if (!c.jobAt || !b.on || b.au !== 'cafe') delete L.svJob;
     const au = ['all', 'tree', 'rock', 'fish', 'farm', 'cafe', 'woodonly', 'mineonly'].includes(b.au) ? b.au : '';   // 2026-11-25 벌목만 · 채광만   // 2026-11-23 자동 생활 종류도 기억 (낚시만이면 낚시만 계산)
     const aup = Array.isArray(b.aup) ? [...new Set(b.aup.filter(x => ['farm', 'tree', 'rock', 'fish', 'sea'].includes(x)))] : undefined;   // 2026-11-25 체크한 일 (카페는 au='cafe')
     if (b.on) { L.sv = live ? { ...sv, k, last: at, cafe: au === 'cafe' ? 1 : 0, au, aup } : { k, at, last: at, got: {}, cafe: au === 'cafe' ? 1 : 0, au, aup };
-      if (L.sv.cafe && k === 'life' && !c.hunt && !c.jobAt) c.jobAt = at;   // 알바를 안 하던 중이면 바로 시작
+      if (L.sv.cafe && k === 'life' && !c.hunt && !c.jobAt) { c.jobAt = at; L.svJob = 1; }   // 알바를 안 하던 중이면 바로 시작
       return { saver: { k, sec: Math.round((at - L.sv.at) / 1000), got: L.sv.got }, after, legend, chron: chronL }; }
     delete L.sv; return { saver: live ? { k: sv.k, sec: Math.round((at - sv.at) / 1000), got: sv.got || {} } : null, after, legend, chron: chronL };
   },   // 화면이 켜져 있다는 신호 (자리 비움 계산용)
@@ -1268,7 +1270,7 @@ const GAME = {
   '/api/job/start'(c, b, at) {
     notSaverLife(c, at);
     townOnly(c); if (c.jobAt) fail(400, '이미 알바 중이에요');
-    c.jobAt = at;
+    c.jobAt = at; delete c.life.svJob;   // 손으로 시작한 알바는 보호기 알바가 아님
   },
   '/api/job/finish'(c, b, at) {
     notSaverLife(c, at);
