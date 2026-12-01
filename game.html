@@ -14909,6 +14909,7 @@ async function mkLoad(what = ['list', 'mine', 'stats']) {
   if (what.includes('mine')) run.push(api('/api/market/mine').then(j => (MKT.mine = j)).catch(() => {})); if (what.includes('stats')) run.push(api('/api/market/stats').then(j => (MKT.stats = j)).catch(() => {}));
   await Promise.all(run);
 }
+const mkPriceFree = P => Number.isSafeInteger(P) && P >= 1 && P <= 1e12;   // 2026-12-01 사용자: 직접 입력한 가격은 적정 범위 밖이어도 그대로 (1 ~ 1조 정수)
 function mkSellable() {   // 팔 수 있는 것: 목재 · 석재 + 재료 가방 + 개별 아이템(장신구 등)
   const L = LIFE() || {}, out = [];
   for (const id of ['wood', 'stone']) if ((L.res?.[id] || 0) > 0) out.push({ kind: 'stack', item: id, have: L.res[id] });
@@ -14976,13 +14977,13 @@ function marketSheet(b, keep, go) {
     let form = `<div class="mk2-pick0"><b>팔 물건을 골라 주세요</b><span>왼쪽 가방에서 누르면 여기서 수량과 가격을 정해요</span></div>`;
     if (sel) {
       const qty = sel.kind === 'stack' ? Math.max(1, Math.min(sel.have, MK.qtyMax, Math.floor(MKT.qty) || 1)) : 1, qmax = sel.kind === 'stack' ? Math.min(sel.have, MK.qtyMax) : 1, it = { kind: sel.kind, item: sel.item, qty, data: sel.data || {} }, v = mkValue(it), mx = mkMarginMax(it), m = Math.min(mx, Math.max(-MK_DISC, MKT.m));
-      const [lo, hi] = mkPriceRange(it, v), P = MKT.p != null && mkPriceOk(it, MKT.p, v) ? MKT.p : mkPrice(v, m), F = mkFee(P), st = (MKT.stats?.sold || []).find(r => r.item === sel.item), op = (MKT.stats?.open || []).find(r => r.item === sel.item), full = open.length >= slots;
+      const [lo, hi] = mkPriceRange(it, v), P = MKT.p != null && mkPriceFree(MKT.p) ? MKT.p : mkPrice(v, m), F = mkFee(P), st = (MKT.stats?.sold || []).find(r => r.item === sel.item), op = (MKT.stats?.open || []).find(r => r.item === sel.item), full = open.length >= slots;
       const pct = Math.round((P / v - 1) * 100), unitV = Math.round(v / qty);
       form = `<div class="mk2-fb" data-sc="mkf"><header class="mk2-fh">${mkIcon(sel.item, 'mk2-ic lg')}<div><h4>${esc(mkName(sel.item))} 팔기 ${mkQTag(sel.data?.q)}</h4><p>보유 ${n(sel.have)}개 · ${sel.kind === 'stack' ? `개당 기준가 ${n(unitV)} G` : `기준가 ${n(v)} G`}</p>${mkOptLine(sel) ? `<p class="mk2-ol">${esc(mkOptLine(sel))}</p>` : ''}${sel.npc ? `<p class="mk2-warn">주민 상인에게 산 몫 ${n(sel.npc)}개 포함 · 주민 상인은 다시 안 사요</p>` : ''}</div></header>
         ${sel.kind === 'stack' ? `<div class="mk2-fr"><span>수량</span><div class="mk2-qty"><button type="button" data-x="q:-1"${qty <= 1 ? ' disabled' : ''}>−</button><input id="mkQty" class="mk2-in" type="number" min="1" max="${qmax}" value="${qty}" inputmode="numeric"><small>/ ${n(qmax)}</small><button type="button" data-x="q:1"${qty >= qmax ? ' disabled' : ''}>+</button><button type="button" data-x="q:max">최대</button></div></div>` : ''}
-        <label class="mk2-fl">등록 총액 (G)${sel.kind === 'stack' ? ` <small>${n(qty)}개 묶음 · 개당 ${n(Math.round(P / qty))}</small>` : ''}</label><input id="mkP" class="mk2-in mk2-price" type="number" inputmode="numeric" min="${lo}" max="${hi}" step="1" value="${P}" aria-label="등록 총액">
-        <div class="mk2-quick"><button type="button" data-x="m:-1">−5%</button><button type="button" data-x="m:1">+5%</button><button type="button" class="${!MKT.p && m === -20 ? 'on' : ''}" data-x="mset:-20">빠른 판매</button><button type="button" class="${!MKT.p && m === 0 ? 'on' : ''}" data-x="mset:0">기준가</button><button type="button" class="${!MKT.p && m === mx ? 'on' : ''}" data-x="mset:${mx}">최대</button></div>
-        <p class="mk2-range">허용 ${goldN(lo)}~${goldN(hi)} · 기준가 대비 ${pct >= 0 ? '+' : ''}${pct}%</p>
+        <label class="mk2-fl">등록 총액 (G)${sel.kind === 'stack' ? ` <small>${n(qty)}개 묶음 · 개당 ${n(Math.round(P / qty))}</small>` : ''}</label><input id="mkP" class="mk2-in mk2-price" type="number" inputmode="numeric" min="1" step="1" value="${P}" aria-label="등록 총액">
+        <div class="mk2-quick"><button type="button" data-x="m:-1">−5%</button><button type="button" data-x="m:1">+5%</button><button type="button" class="${!MKT.p && m === -20 ? 'on' : ''}" data-x="mset:-20">빠른 판매</button><button type="button" class="${!MKT.p && m === 0 ? 'on' : ''}" data-x="mset:0">기준가</button><button type="button" class="${!MKT.p && m === mx ? 'on' : ''}" data-x="mset:${mx}">적정 최대</button></div>
+        <p class="mk2-range">적정 ${goldN(lo)} ~ 적정 최대가 ${goldN(hi)} · 기준가 대비 ${pct >= 0 ? '+' : ''}${pct}%${P > hi || P < lo ? ' · 직접 입력한 가격 그대로 올라가요' : ''}</p>
         <dl class="mk2-calc"><dt>평가 가치${sel.kind === 'stack' ? ` (${n(qty)}개)` : ''}</dt><dd>${n(v)}</dd><dt>수수료 ${Math.round(MK.fee * 100)}%</dt><dd>${n(F.fee)}</dd><dt class="b">판매 시 수령</dt><dd class="b ok">${n(F.seller)} G</dd></dl>
         <p class="mk2-mk">${st ? `최근 24시간 ${n(st.q)}개 팔림` : '최근 24시간 거래 없음'} · ${op ? `현재 매물 ${n(op.q)}개 · 최저 개당 ${n(Math.round(op.lo))}` : '현재 매물 없음'}</p></div>
         <footer class="mk2-ff">${full ? `<p class="mk2-warn">등록 칸이 꽉 찼어요 (${open.length} / ${slots})</p>` : ''}<button type="button" class="mk2-cta" data-x="list"${full || MKT.busy ? ' disabled' : ''}>${n(P)} G에 등록</button></footer>`;
@@ -15042,7 +15043,7 @@ function marketSheet(b, keep, go) {
       if (a === 'q') { const S0 = MKT.sel, mx = S0 ? Math.min(S0.have, MK.qtyMax) : 1; return mkSetQty(v === 'max' ? mx : (Math.floor(MKT.qty) || 1) + (+v)); }
       if (a === 'm') { MKT.m = Math.max(-MK_DISC, MKT.m + (+v) * MK.step); MKT.p = null; return reopen?.(); }
       if (a === 'mset') { MKT.m = +v; MKT.p = null; return reopen?.(); }
-      if (x === 'list') { const sel = MKT.sel; if (!sel || MKT.busy) return; const qty = sel.kind === 'stack' ? Math.max(1, Math.min(sel.have, MK.qtyMax, Math.floor(+($('#mkQty')?.value || MKT.qty)) || 1)) : 1, it = { kind: sel.kind, item: sel.item, qty, data: sel.data || {} }, vv = mkValue(it), m = Math.max(-MK_DISC, Math.min(mkMarginMax(it), MKT.m)), direct = MKT.p != null && mkPriceOk(it, MKT.p, vv), P = direct ? MKT.p : mkPrice(vv, m);
+      if (x === 'list') { const sel = MKT.sel; if (!sel || MKT.busy) return; const qty = sel.kind === 'stack' ? Math.max(1, Math.min(sel.have, MK.qtyMax, Math.floor(+($('#mkQty')?.value || MKT.qty)) || 1)) : 1, it = { kind: sel.kind, item: sel.item, qty, data: sel.data || {} }, vv = mkValue(it), m = Math.max(-MK_DISC, Math.min(mkMarginMax(it), MKT.m)), direct = MKT.p != null && mkPriceFree(MKT.p), P = direct ? MKT.p : mkPrice(vv, m);
         if (!await ask(`${mkName(sel.item)}${sel.kind === 'stack' ? ` ${qty}개` : ''}\n등록 총액 ${P.toLocaleString()} G\n팔리면 수수료 빼고 ${mkFee(P).seller.toLocaleString()} G를 받아요 (내 거래 → 정산)`, { title: '경매장 등록', ok: '등록' })) return;
         MKT.busy = true; reopen?.(); const j = await act('/api/market/list', { rid: mkRid(), kind: sel.kind, item: sel.item, qty, inst: sel.inst || undefined, price: P, want: P })   /* 2026-12-01 사용자: 화면에 보인 가격 그대로 올림 (마진 대신 총액을 보냄) */.finally(() => { MKT.busy = false; });
         if (j) { toast(`경매장에 ${P.toLocaleString()} G로 올렸어요`); MKT.sel = null; MKT.p = null; await mkLoad(['list', 'mine']); } return reopen?.(); }
