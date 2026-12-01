@@ -760,6 +760,7 @@ const GAME = {
   '/api/hunt/bossf'(c, b) { c.life.bossF = b.on ? 1 : 0; },   // 2026-11-21 '강한 보스도 싸우기' 체크 (기본 꺼짐 = 질 것 같으면 피함)
   '/api/hunt/leave'(c, b, at, out) {
     if (!c.hunt) return { summary: null };   // 이미 쓰러져서 마을에 있음
+    if (c.hunt.ld) { const n = Object.values(c.hunt.ld.m || {}).reduce((a, q) => a + q, 0), S = c.life.ldgS ||= {}; S.top = Math.max(S.top || 0, n); S.sum = (S.sum || 0) + n; }   // 2026-12-02 전리품 던전 기록 (한 번에 최고 · 모은 것)
     if (b.died) {   // 화면에서 체력이 0이 됨 → 바로 마을로 (쓰러짐 손해는 똑같이)
       const h = c.hunt, lost = Math.floor(h.gold * HUNT.deathLoss);
       { const lg = Math.min(c.gold, lost); c.gold -= lg; cntAdd(c, 'lostG', lg); } keepCd(c, at); c.hunt = null; c.hp = Math.round(derive(c).maxHp * .3); c.hpAt = at; c.x = BACK.x; c.y = BACK.y; cntAdd(c, 'died');
