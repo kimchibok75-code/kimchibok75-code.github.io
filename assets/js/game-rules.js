@@ -2486,7 +2486,7 @@ export const ldgFieldOf = (d, boss) => FIELDS.findIndex(f => boss ? f.boss?.k ==
 export function ldgMon(fi, lv, d, boss) {   // d = 원래 몬스터 (그림 · 기믹은 그대로, 숫자만 기준 사냥터에 맞춤)
   const own = ldgFieldOf(d, boss), F = FIELDS[own >= 0 ? own : fi], R = FIELDS[ldgRef(lv)]; if (!F || !R || !d) return d;
   const A = boss ? [F.boss] : F.mons.map(k => MONS[k]), B = boss ? [R.boss] : R.mons.map(k => MONS[k]), r = k => ldAvg(B, k) / Math.max(1e-9, ldAvg(A, k));
-  return { ...d, lv: Math.max(d.lv, Math.min(lv, R.max + 10)), hp: Math.max(1, Math.round(d.hp * r('hp') * LOOTDG.hp)), atk: Math.max(1, Math.round(d.atk * r('atk') * LOOTDG.atk)), exp: Math.max(1, Math.round(d.exp * r('exp'))), gold: Math.max(1, Math.round(d.gold * r('gold'))) };
+  return { ...d, lv: Math.max(1, Math.floor(+lv || 1)),   /* 2026-12-02 사용자: 몬스터 레벨 = 내 레벨 그대로 (예전: 기준 사냥터 최고 + 10까지만) */ hp: Math.max(1, Math.round(d.hp * r('hp') * LOOTDG.hp)), atk: Math.max(1, Math.round(d.atk * r('atk') * LOOTDG.atk)), exp: Math.max(1, Math.round(d.exp * r('exp'))), gold: Math.max(1, Math.round(d.gold * r('gold'))) };
 }
 export const ldgTix = (g, at) => gdgTix(g, at);   // 충전 규칙은 황금 던전 티켓과 같음
 
