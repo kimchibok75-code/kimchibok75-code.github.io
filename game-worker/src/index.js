@@ -1411,7 +1411,7 @@ const GAME = {
   '/api/aura'(c, b) { const v = String(b.k || ''); if (v && !auraOk(c.hats, v)) fail(400, '그 세트 스킨을 3개 모아야 써요'); c.life.aura = v; },   // 2026-11-22 세트 이펙트 고르기 ('' = 없음)
   '/api/tagc'(c, b) { const v = String(b.c || ''); if (!TAG_COLORS.includes(v)) fail(400, '없는 색이에요'); c.life.tagc = v; },   // 이름표 배경색
   // 2026-11-23 왕 딱지 고르기 (여러 개면 하나만 보임): '' = 기본. 바로 딱지 기억(TOPS)에도 반영 → 다른 서버 인스턴스는 2분 안에
-  '/api/toptag'(c, b, at, out, env, user) { const k = String(b.k || ''); if (k && !TOP_KEYS.includes(k)) fail(400, '잘못된 딱지예요'); c.life.toptag = k; return { after: async () => { if (TOPS.v) (TOPS.v.pick ||= {})[user.id] = k; } }; },
+  '/api/toptag'(c, b, at, out, env, user) { const k = String(b.k || ''); if (k && k !== 'off' && !TOP_KEYS.includes(k)) fail(400, '잘못된 딱지예요');   /* 2026-12-01 'off' = 왕관 숨김 */ c.life.toptag = k; return { after: async () => { if (TOPS.v) (TOPS.v.pick ||= {})[user.id] = k; } }; },
   '/api/badge'(c, b) { const id = String(b.id || ''); if (id && !hasBadge(c, id)) fail(400, '아직 없는 뱃지예요'); c.life.badge = id; },
   // 낚시점: 낚싯대 · 미끼 올리기 (2026-11-20부터 골드, 한 단계씩)
   '/api/fish/shop'(c, b) {

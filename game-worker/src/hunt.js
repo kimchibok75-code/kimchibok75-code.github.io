@@ -142,11 +142,12 @@ export function settle(c, at, onGap = HUNT.onlineGap, pu, hk) {   // onGap: 100%
   }
   // 2026-11-26 제보 (민대21: 갱신하면 분당 처치 100 → 60): 화면 보호기(창이 가려지거나 내려감) 동안은 서버가 가상 전투로 계산해서 실제 화면보다 느렸음
   //   → 화면에서 실제로 잡던 분당 처치 수(life.hkr, 최근 30분 무게 평균)가 1분 넘게 쌓여 있으면 그 속도로 이 사냥터 몬스터를 잡은 것으로 침. 보스는 예전처럼 아래에서
-  const svk = !scr && onGap !== HUNT.onlineGap && Array.isArray(c.life?.hkr) && c.life.hkr[1] >= 60 && c.life.hkr[0] > 0 ? c.life.hkr[0] : 0;
+  const svOn = !scr && onGap !== HUNT.onlineGap;   // 2026-12-01 사용자: 화면 보호기 사냥도 전리품 (시간 · 보스 모두, 시간당 상한은 huntDrops가 그대로)
+  const svk = svOn && Array.isArray(c.life?.hkr) && c.life.hkr[1] >= 60 && c.life.hkr[0] > 0 ? c.life.hkr[0] : 0;
   if (svk && sec > 0) {
     const want = sec * svk / 60 + (h.kfr || 0), n = Math.min(5000, Math.floor(want)); h.kfr = want - n;
     for (let i = 0; i < n; i++) { const lv0 = c.lv, [g, e] = reward(c, h, out, f, MONS[pick(f.mons)], D, false, 1); onG += g; onE += e; if (c.lv !== lv0) D = derive(c); }
-    h.t += sec; onT += sec; sec = 0;
+    h.t += sec; onT += sec; dropT += sec; sec = 0;
   }
   // 2026-11-21 보스 시간이 됐으면 남은 시간이 없어도 바로 보스전 (화면이 보스 시간에 맞춰 정산을 부름. 쓴 시간은 debt로 넘어감)
   if (D.hit <= 0) sec = 0;   // 2026-11-25 무기가 없으면 공격 못 함 → 아무것도 못 잡음 (보스도)
@@ -162,12 +163,12 @@ export function settle(c, at, onGap = HUNT.onlineGap, pu, hk) {   // onGap: 100%
       if (r.dead) { sec -= r.t; h.t += r.t; out.died = true; out.bossDied = f.boss.n; break; }
       sec -= r.t; h.t += r.t; h.boss = h.t + HUNT.bossEvery;   // 2026-11-21 다음 보스는 보스를 잡은 때부터 5분
       const on = offLeft <= 0, [g, e] = reward(c, h, out, f, f.boss, D, true, on ? 1 : OFF_XP()); offLeft -= r.t; if (on) { onG += g; onE += e; onT += r.t; }
-      out.bosses.push(f.boss.n); if (on && scr) bossOn++;
+      out.bosses.push(f.boss.n); if (on && (scr || svOn)) bossOn++;
     } else {
       const mon = MONS[pick(f.mons)], r = fight(st, D, mon, false);
       sec -= r.t; h.t += r.t;
       if (r.dead) { out.died = true; break; }
-      const on = offLeft <= 0, [g, e] = reward(c, h, out, f, mon, D, false, on ? 1 : OFF_XP()); offLeft -= r.t; if (on) { onG += g; onE += e; onT += r.t; }
+      const on = offLeft <= 0, [g, e] = reward(c, h, out, f, mon, D, false, on ? 1 : OFF_XP()); offLeft -= r.t; if (on) { onG += g; onE += e; onT += r.t; if (svOn) dropT += r.t; }
     }
     if (c.lv !== lv0) { D = derive(c); st.hp = D.maxHp; }   // 레벨업하면 체력 가득
   }

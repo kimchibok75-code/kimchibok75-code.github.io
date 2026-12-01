@@ -13976,11 +13976,12 @@ function addChat(m) {
   else { if (m.mine) li.classList.add('mine'); if (m.adm) li.classList.add('adm'); if (m.chz) li.classList.add('chz'); /* 2026-11-23 1위·왕 딱지가 있으면 치지직 꼬리표는 안 보임 */ const t1 = topTagOf(m.uid), tg = t1 ? [t1] : []; li.innerHTML = `${tg.map(([, t, col]) => `<span class="toptag" style="background:${col}" title="랭킹 1위">${t}</span>`).join('')}${m.chz && !tg.length ? '<span class="chztag" title="치지직 채팅에서 온 말">치지직</span>' : ''}${m.adm ? '<span class="admtag">시장</span>' : ''}${m.lv ? `<span class="chlv">[Lv.${m.lv}]</span> ` : ''}<b>${esc(m.who)}</b> ${m.bg ? (() => { const id = ++bgN; BGM.set(id, { bg: m.bg, who: m.who }); if (BGM.size > 200) BGM.delete(BGM.keys().next().value); return esc(m.text).replace(/^\[([^\]]*)\]/, `<a class="cbg" data-bgi="${id}">[$1]</a>`); })() : esc(m.text)}`; }   // 2026-11-22 이름 왼쪽에 [Lv.N]
   if (m.brag) li.classList.add('brag');
   if (m.ai && !m.sys) { li.classList.add('ai'); li.insertAdjacentHTML('afterbegin', '<span class="aitag">NPC</span>'); }   // 2026-11-25 클로드
-  const toLog = m.sys && !m.chat, log = $(toLog ? '#sysLog' : '#chatLog'), end = log.hidden || chatAtEnd(log); log.append(li);
+  const toLog = m.sys && (!m.chat || PHONE && (m.brag || m.cls === 'legend')), log =   /* 2026-12-01 사용자: 휴대폰은 다른 사람 기록(강화 · 잭팟 · 전설 · 200레벨 알림)을 채팅창 대신 '기록' 탭에만 */ $(toLog ? '#sysLog' : '#chatLog'), end = log.hidden || chatAtEnd(log); log.append(li);
   while (log.children.length > 80) { const h = log.firstChild.offsetHeight || 0; log.firstChild.remove(); if (!end) log.scrollTop -= h; }   // 위로 올려 보는 중이면 위 줄이 지워져도 보던 자리 그대로
   if (end || m.mine) log.scrollTop = log.scrollHeight; else if (!toLog) { CNEW ||= { n: 0, last: '' }; CNEW.n++; CNEW.last = li.textContent.replace(/\s+/g, ' ').trim(); }   // 2026-11-29 사용자: 위로 올려 보는 중엔 새 채팅이 와도 안 내려감
   chatNewSync();
   if (log.hidden) $(toLog ? '#logDot' : '#chatDot')?.removeAttribute('hidden');
+  if (PHONE && toLog && (m.brag || m.cls === 'legend')) return;   // 휴대폰: 다른 사람 기록은 위 떠오르는 줄에도 안 띄움
   const f = $('#feed'); const fl = li.cloneNode(true); f.append(fl); while (f.children.length > 4) f.firstChild.remove(); setTimeout(() => fl.remove(), 6000);
 }
 // 2026-11-29 사용자: 채팅창을 위로 올려 보는 동안 새 채팅이 와도 안 내려감 → 아래에 최근 채팅 팝업(몇 개 · 가장 최근 한 줄) · 누르면 맨 아래로. 새 채팅이 없어도 올려 보는 중이면 '맨 아래로' 버튼
@@ -14186,7 +14187,7 @@ function syncMe() {
 const CROWN_HOW = { lv: '레벨 랭킹 1위 (Lv.10부터)', fish: '낚시 랭킹판 「제일 많이」 1위', farm: '농사 랭킹판 「제일 많이」 1위', hunt: '사냥 랭킹판 1위 (잡은 몬스터 수)', give: '공동 건설 기여도 1위', enh: '대장간 랭킹 1위 (강화에 쓴 골드)', earn: '번 돈 1위' };
 function meTopSync() {
   const el = $('#meTop'); if (!el) return; const tg = topTagsOf(myUid()), t1 = topTagOf(myUid());
-  if (!t1) { el.hidden = true; return; }
+  if (!t1) { if (tg.length) { el.hidden = false; el.textContent = '👑 숨김'; el.style.background = '#9aa196'; el.title = '눌러서 왕관 보기'; iconize?.(el); } else el.hidden = true; return; }
   el.hidden = false; el.textContent = `👑 ${t1[1]}`; el.style.background = t1[2]; iconize?.(el);   // 2026-11-23 사용자: 다른 왕관 수(+N)는 헷갈려서 안 보임 (색 · 아이콘 줄이 주석에 들어가 빠졌던 것 고침)
   el.title = '눌러서 왕관 보기';
 }
@@ -14197,8 +14198,9 @@ function crownSheet(keep) {
     return `<li class="bs-row cr-row${own ? '' : ' off'}"><span class="bs-ri cr-ico" style="background:${own ? col : '#c3c8cf'}">👑</span><div><b class="t">${t} 왕관</b><div class="cs">${chip(CROWN_HOW[k])}</div></div><div class="bs-act">${on ? '<span class="cr-on">✅ 쓰는 중</span>' : own ? bbtn('use:' + k, '쓰기', '', { main: true }) : '<span class="cr-lock">🔒 아직</span>'}</div></li>`; };
   bsOpen({ id: 'crown', icon: '👑', name: '왕관' }, { tag: '랭킹 1위만 쓸 수 있는 왕관 · 머리 위와 채팅에 하나만 보여요',
     body: `<div class="bs-card hero"><div class="cs">${chip(tg.length ? `👑 가진 왕관 ${tg.length}개` : '아직 가진 왕관이 없어요', tg.length ? 'up' : '')}</div><p class="muted">1위 자리를 지키는 동안만 가질 수 있어요. 순위가 바뀌면 다른 사람에게 넘어가요.</p></div>
+      ${tg.length ? `<div class="bs-two">${cur ? bbtn('off', '🙈 왕관 숨기기 (머리 위 · 채팅에 안 보임)') : '<p class="muted">지금 왕관을 숨겨 두었어요. 아래에서 쓸 왕관을 고르면 다시 보여요.</p>'}</div>` : ''}
       <ul class="bs-list cr-list">${[...TOP_TAGS.filter(x => has.has(x[0])), ...TOP_TAGS.filter(x => !has.has(x[0]))].map(row).join('')}</ul>` },
-    async x => { if (x.startsWith('use:')) { const k = x.slice(4), t = TOP_TAGS.find(q => q[0] === k); const j = await act('/api/toptag', { k }); if (j) { meTopSync(); toast(`👑 ${t[1]} 왕관을 썼어요`); crownSheet(true); } } }, keep);
+    async x => { if (x === 'off') { const j = await act('/api/toptag', { k: 'off' }); if (j) { meTopSync(); toast('🙈 왕관을 숨겼어요'); netSend({ t: 'look' }); crownSheet(true); } return; } if (x.startsWith('use:')) { const k = x.slice(4), t = TOP_TAGS.find(q => q[0] === k); const j = await act('/api/toptag', { k }); if (j) { meTopSync(); toast(`👑 ${t[1]} 왕관을 썼어요`); crownSheet(true); } } }, keep);
 }
 // 캐릭터창 칭호 왼쪽 뱃지 (2026-11-20). 그림을 아직 불러오는 중이면 조금 뒤 다시
 function meBadgeSync() {
@@ -16059,7 +16061,7 @@ const TOP_TAGS = [['lv', '1위', '#e02424'], ['fish', '낚시왕', '#2aa6e8'], [
 const topTagsOf = id => id ? TOP_TAGS.filter(([k]) => TOPS[k] === id) : [];
 // 2026-11-23 딱지는 하나만 보임: 고른 것(내 것은 life.toptag, 남은 서버가 알려 준 TOPS.pick), 없거나 이제 아니면 첫 번째
 const myUid = () => me?.uid || NET.me;
-const topTagOf = id => { const tg = topTagsOf(id); if (!tg.length) return null; const p = id === myUid() ? LIFE()?.toptag : TOPS.pick?.[id]; return tg.find(([k]) => k === p) || tg[0]; };
+const topTagOf = id => { const tg = topTagsOf(id); if (!tg.length) return null; const p = id === myUid() ? LIFE()?.toptag : TOPS.pick?.[id]; if (p === 'off') return null; return tg.find(([k]) => k === p) || tg[0]; };   // 2026-12-01 사용자: 'off' = 왕관 숨김
 // 2026-11-23 세부 기록: 걸은 칸·점프·채팅·이모트·춤을 화면이 모았다가 게임 요청(POST)에 st로 같이 보냄 (따로 요청하지 않음). 실패하면 되돌려 놓음
 const STC = { walk: 0, jump: 0, chat: 0, emote: 0, dance: 0 }, ST_NO = /^\/api\/(move|character|admin|block|report|suggest|tips|errlog|nick|password|recovery-code|reset|signup|login|recover|logout|skinpreset\/name)/;
 const stAdd = (k, n = 1) => { STC[k] += n; };
@@ -16502,7 +16504,7 @@ setInterval(() => {   // 5분 동안 조작이 없으면 보호기
   if (SV.on || !token || $('#app').hidden || S.away || RD || S.place || performance.now() - SV.input < SAVER.idle) return;
   svStart(HT ? 'hunt' : AU.on ? 'life' : 'idle');
 }, 5000);
-function svBeat(on) { return api('/api/saver', { k: SV.k, on, au: AU.on ? AU.kind : '', aup: AU.on && !AU.pick.cafe ? AU_JOBS.map(j => j[0]).filter(k => AU.pick[k] && k !== 'cafe') : undefined }).then(j => { if (j.hunt && SV.on) { for (const x of ['kills', 'exp', 'gold']) SV.hunt[x] += j.hunt[x] || 0; SV.tix += j.hunt.tix || 0; } if (j.saver?.got) SV.got = j.saver.got; took(j); return j; }); }
+function svBeat(on) { return api('/api/saver', { k: SV.k, on, au: AU.on ? AU.kind : '', aup: AU.on && !AU.pick.cafe ? AU_JOBS.map(j => j[0]).filter(k => AU.pick[k] && k !== 'cafe') : undefined }).then(j => { if (j.hunt && SV.on) { for (const x of ['kills', 'exp', 'gold']) SV.hunt[x] += j.hunt[x] || 0; SV.tix += j.hunt.tix || 0; } if (j.hunt?.mats) { const M = SV.hunt.mats ||= {}; for (const [q, v] of Object.entries(j.hunt.mats)) M[q] = (M[q] || 0) + v; } if (j.saver?.got) SV.got = j.saver.got; took(j); return j; }); }
 function svStart(k) {
   if (CLONE) return;
   netSend({ t: 'sv', on: 1 });   /* 2026-11-24 다른 사람 화면에서는 돌아다니며 일하는 것처럼 보임 */
@@ -16539,7 +16541,7 @@ async function svWake() {
   const g = k === 'hunt' ? { ...h, ...(j.hunt ? { kills: h.kills + (j.hunt.kills || 0), exp: h.exp + (j.hunt.exp || 0), gold: h.gold + (j.hunt.gold || 0) } : {}) } : s.got || {}, n = v => (v || 0).toLocaleString();
   if (k === 'idle') return;
   const tix = tix0 + (j.hunt?.tix || 0);   // 2026-11-22 보호기 중 주운 황금 던전 티켓
-  const rows = k === 'hunt' ? [['처치', `${n(g.kills)}마리`], ['경험치', `+${n(g.exp)}`], ['골드', `+${n(g.gold)}`], ...(tix ? [['🎫 황금 던전 티켓', `+${tix}장`]] : [])]
+  const rows = k === 'hunt' ? [['처치', `${n(g.kills)}마리`], ['경험치', `+${n(g.exp)}`], ['골드', `+${n(g.gold)}`], ...(tix ? [['🎫 황금 던전 티켓', `+${tix}장`]] : []), ...(g.mats ? [['⚔️ 전리품', Object.entries(g.mats).map(([q, v]) => `${MAT_BY[q]?.n || q} ${n(v)}`).join(' · ')]] : [])]
     : g.job ? [['카페 알바', `${n(g.job)}번`], ['손님', `${n(g.guest)}명`], ['골드 (알바비 + 팁)', `+${n(g.gold)}`], ['생활 경험치', `+${n(g.exp)}`], ...(g.cafeUp ? [['알바 레벨', `Lv.${g.cafeUp}`]] : [])]   // 2026-11-22 카페 알바만 자동
     : [...(g.mat ? [['💎 새 재료', Object.entries(g.mat).map(([q, v]) => `${MAT_BY[q]?.n || q} ${v}`).join(' · ')]] : []), ['생활 경험치', g.lx ? (LIFE_SK.filter(q => g.lx[q]).map(q => `${LIFE_INFO[q].i} +${n(g.lx[q])}`).join(' · ') || '+0') : `+${n(g.exp)}${g.up ? ` (레벨 +${g.up})` : ''}`], ['골드 (자동 판매한 물고기·작물 값)', `+${n(g.gold)}`], ['목재 · 석재', `🪵 +${n(g.wood)} · 🪨 +${n(g.stone)}`], ['낚은 물고기 · 수확한 작물', `${n(g.fish)}마리 · ${n(g.crop)}포기`], ...(g.fishKeep || g.cropKeep ? [['🎒 가방에 넣음 (자동 판매 안 하는 등급)', `🐟 ${n(g.fishKeep)}마리 · 🌾 ${n(g.cropKeep)}포기`]] : []), ...(g.fishFull ? [['⚠️ 물고기 가방', `꽉 차서 낚시를 멈췄어요 (${FISH_BAG}마리)`]] : []), ...(g.cropFull ? [['⚠️ 작물 가방', `꽉 차서 수확을 멈췄어요 (${FARM.bag}포기)`]] : [])];   /* 2026-11-27 자동 판매 설정대로 */
   if (!modal.hidden) return;
