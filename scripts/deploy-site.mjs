@@ -37,6 +37,12 @@ for (const f of ['index.html', 'mods.html', 'weekly.html', 'schedule.html', 'com
   fs.writeFileSync(P(f), fs.readFileSync(P(f), 'utf8').replaceAll('__GAMEV__', GV).replaceAll('__BUILD__', B));
 }
 
+// 2026-12-01: 게임 js끼리 불러오는 줄(from './game-life.js')에도 같은 ?v=를 붙임. game.html은 ?v=를 붙여 부르고 js끼리는 안 붙여서
+//   같은 파일이 두 번(서로 다른 주소로) 불러와져 값이 둘로 갈라졌음 (경매장 가격이 화면 · 서버 2배 차이, 새 곡물이 안 보임 — kimchibok.com은 js를 4시간 기억)
+for (const f of fs.readdirSync(P('assets/js')).filter(f => f.endsWith('.js'))) {
+  const src = fs.readFileSync(P('assets/js/' + f), 'utf8'), out = src.replaceAll('__BUILD__', B).replace(/((?:from\s*|import\s*\(\s*)(['"])\.\/[\w.-]+\.js)\2/g, (m, a, q) => `${a}?v=${B}${q}`);
+  if (out !== src) fs.writeFileSync(P('assets/js/' + f), out);
+}
 const count = (d => { let n = 0; const w = p => { for (const e of fs.readdirSync(p, { withFileTypes: true })) e.isDirectory() ? w(path.join(p, e.name)) : n++; }; w(d); return n; })(OUT);
 console.log(`📦 만든 파일 ${count}개 · 커밋 ${B} · 게임 지문 ${GV} → ${OUT}`);
 if (DRY) process.exit(0);

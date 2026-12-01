@@ -5,7 +5,7 @@
 //   판 사람 대금 · 산 물건 · 돌려받는 물건은 정산함(mk_mail)에 → 받을 때(play) 가방 여유를 보고 넣음, 못 넣으면 그대로 둠
 import { npcInstOk } from '../../assets/js/game-market.js';
 import { outB } from '../../assets/js/game-craft.js';   // 2026-11-30 NPC 매입 기준 = 가장 싼 경로 원가
-import { MK, rhu, mkSlots, mkStackOk, mkCatOf, mkValue, mkMarginOk, mkPriceOk, mkPrice, mkFee, NPC_MK, npcBuyP, accSlot, mkName, ACC_BY, FURN_BY, MK_FULL, MK_PAGE, mkFilter, mkFKey, mkFActive, mkFNorm } from '../../assets/js/game-market.js';
+import { MK, rhu, mkSlots, mkStackOk, mkCatOf, mkValue, mkMarginOk, mkPriceOk, mkPriceRange, mkPrice, mkFee, NPC_MK, npcBuyP, accSlot, mkName, ACC_BY, FURN_BY, MK_FULL, MK_PAGE, mkFilter, mkFKey, mkFActive, mkFNorm } from '../../assets/js/game-market.js';
 import { furnRollOpt } from '../../assets/js/game-house.js';
 import { LDISH_BY } from '../../assets/js/game-legend.js';   // 2026-11-30 전설 요리 경매장   // 2026-11-30 가구 옵션 랜덤
 import { matAdd, matQty, LIFE2, MAT_BY } from '../../assets/js/game-life.js';
@@ -64,9 +64,9 @@ export async function mkListH(c, b, at, out, env, user) {
   }
   const v = mkValue(it); if (!(v > 0)) fail(400, '기준 가치가 없는 물건이에요');
   let m, P;   // 2026-11-25 7단계: 마진(5% 단위, 할인 포함) 또는 직접 가격(price, 정수 · 범위 검사)
-  if (b.price != null) { P = b.price; if (typeof P !== 'number' || !mkPriceOk(it, P, v)) fail(400, '등록할 수 없는 가격이에요 (범위 · 정수)'); m = Math.round((P / v - 1) * 100); }
+  if (b.price != null) { P = b.price; if (typeof P !== 'number' || !mkPriceOk(it, P, v)) fail(400, `등록할 수 없는 가격이에요 (${mkPriceRange(it, v).map(x => x.toLocaleString()).join(' ~ ')} G 사이 정수)`); m = Math.round((P / v - 1) * 100); }
   else { m = Math.floor(+b.margin); if (!mkMarginOk(it, m)) fail(400, '마진은 5% 단위, 범위 안에서만이에요'); P = mkPrice(v, m); }
-  if (+b.want !== P) fail(409, `가격이 바뀌었어요. 다시 확인해 주세요 (서버 ${P.toLocaleString()} G · 화면 ${(+b.want || 0).toLocaleString()} G · 기준 ${v.toLocaleString()} G)`);   // 2026-12-01 원인 찾기용 숫자
+  if (b.price == null && +b.want !== P) fail(409, '가격이 바뀌었어요. 다시 확인해 주세요');   // 2026-12-01 사용자: 가격을 직접 보내면 그대로 (범위만 확인)
   const id = crypto.randomUUID(), cat = mkCatOf(it.item), lim = mkSlots(c);
   tx.unshift(DB.prepare(`INSERT INTO mk_listing (id, seller, kind, item, qty, inst, data, cat, v, margin, price, status, at, exp, src)
       SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'open', ?, ?, ? WHERE (SELECT COUNT(*) FROM mk_listing WHERE seller = ? AND status = 'open') < ?`)

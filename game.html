@@ -15044,7 +15044,7 @@ function marketSheet(b, keep, go) {
       if (a === 'mset') { MKT.m = +v; MKT.p = null; return reopen?.(); }
       if (x === 'list') { const sel = MKT.sel; if (!sel || MKT.busy) return; const qty = sel.kind === 'stack' ? Math.max(1, Math.min(sel.have, MK.qtyMax, Math.floor(+($('#mkQty')?.value || MKT.qty)) || 1)) : 1, it = { kind: sel.kind, item: sel.item, qty, data: sel.data || {} }, vv = mkValue(it), m = Math.max(-MK_DISC, Math.min(mkMarginMax(it), MKT.m)), direct = MKT.p != null && mkPriceOk(it, MKT.p, vv), P = direct ? MKT.p : mkPrice(vv, m);
         if (!await ask(`${mkName(sel.item)}${sel.kind === 'stack' ? ` ${qty}개` : ''}\n등록 총액 ${P.toLocaleString()} G\n팔리면 수수료 빼고 ${mkFee(P).seller.toLocaleString()} G를 받아요 (내 거래 → 정산)`, { title: '경매장 등록', ok: '등록' })) return;
-        MKT.busy = true; reopen?.(); const j = await act('/api/market/list', { rid: mkRid(), kind: sel.kind, item: sel.item, qty, inst: sel.inst || undefined, ...(direct ? { price: P } : { margin: m }), want: P }).finally(() => { MKT.busy = false; });
+        MKT.busy = true; reopen?.(); const j = await act('/api/market/list', { rid: mkRid(), kind: sel.kind, item: sel.item, qty, inst: sel.inst || undefined, price: P, want: P })   /* 2026-12-01 사용자: 화면에 보인 가격 그대로 올림 (마진 대신 총액을 보냄) */.finally(() => { MKT.busy = false; });
         if (j) { toast(`경매장에 ${P.toLocaleString()} G로 올렸어요`); MKT.sel = null; MKT.p = null; await mkLoad(['list', 'mine']); } return reopen?.(); }
       if (a === 'buy') { const it = [...(Array.isArray(MKT.list) ? MKT.list : []), ...(Array.isArray(MKT.res) ? MKT.res : [])].find(q => q.id === v); if (!it || MKT.busy) return; const g0 = Math.floor(me.gold || 0);
         if (g0 < it.price) return toast(`골드가 모자라요 (${(it.price - g0).toLocaleString()} G 부족)`);
