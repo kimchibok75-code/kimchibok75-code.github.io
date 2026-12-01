@@ -8049,7 +8049,7 @@ const gdBest = () => LIFE()?.gdg?.best || 0;
 // 던전 목록 (새 던전은 여기에 한 줄: soon이면 '준비 중')
 const DUNGEONS = [
   { id: 'gold', i: '🪙', n: '황금 던전', d: GDG_LOCK ? '점검 중이에요. 곧 다시 열려요' : '황금 몬스터가 사방에서 쏟아지는 30초! 스테이지마다 골드 2배', soon: GDG_LOCK, soonT: '점검 중', tag: () => `티켓 ${gdLeft()} / ${GOLD_DG.tixMax}장` },
-  { id: 'loot', i: '🎁', n: '전리품 던전', d: '무작위 사냥터 10분 · 전리품 3배 · 5분 · 10분에 보스 3마리씩', tag: () => `티켓 ${ldLeft()} / ${GOLD_DG.tixMax}장` },   // 2026-12-02 사용자
+  { id: 'loot', i: '🎁', n: '전리품 던전', d: `모든 사냥터 몬스터 10분 · 전리품 ${LOOTDG.mul}배 · 5분 · 10분에 보스 3마리씩`, tag: () => `티켓 ${ldLeft()} / ${GOLD_DG.tixMax}장` },   // 2026-12-02 사용자
 ];
 // 2026-12-02 사용자: 🎁 랜덤 전리품 상자 룰렛 (결과는 이미 서버가 정해서 가방에 넣음 → 보여 주기만, 껐다 켜도 문제 없음)
 function lootRoulette(R) {
@@ -8112,7 +8112,7 @@ function ldBoss() {   // 보스 한 마리 (나오면 바로 덤빔). 서버가 
 function ldBig(left, nb, live, mm) {   // 화면 위 가운데 큰 남은 시간 (전리품 던전)
   let el = $('#ldBig'); if (!el) { el = document.createElement('div'); el.id = 'ldBig'; document.body.appendChild(el); }
   el.className = left > 0 && left <= 30 ? 'hot' : left <= 0 ? 'boss' : '';
-  el.innerHTML = left > 0 ? `<b>${mm(left)}</b><small>${LDA.on ? `🔁 자동 입장 · 티켓 ${ldLeft()}장 · ` : ''}🎁 남은 시간${nb != null ? ` · 👑 보스까지 ${mm(nb)}` : ''}${live ? ` · 보스 ${live}마리` : ''}</small>` : `<b>${live ? `👑 ${live}` : '🎉'}</b><small>${live ? `남은 보스를 잡으면 끝! · ${mm(Math.max(0, Math.ceil(LOOTDG.sec + LOOTDG.over - ldEl())))} 뒤 자동 종료` : '던전 끝!'}</small>`;
+  el.innerHTML = left > 0 ? `<b>${mm(left)}</b><small>${LDA.on ? `🔁 자동 입장 · 티켓 ${ldLeft()}장 · ` : ''}🎒 전리품 ${Object.values(HT.loot || {}).reduce((a, q) => a + q, 0)}개 · 남은 시간${nb != null ? ` · 👑 보스까지 ${mm(nb)}` : ''}${live ? ` · 보스 ${live}마리` : ''}</small>` : `<b>${live ? `👑 ${live}` : '🎉'}</b><small>${live ? `남은 보스를 잡으면 끝!` : '던전 끝!'}</small>`;
   el.style.display = '';
 }
 function ldBigOff() { const el = $('#ldBig'); if (el) el.style.display = 'none'; }
@@ -8122,7 +8122,7 @@ function ldTick() {   // 현황판 갱신마다 (1초쯤): 남은 시간 · 보�
   const left = Math.max(0, Math.ceil(LOOTDG.sec - el)), nx = W[HT.ldW], mm = t => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
   ldBig(left, nx != null ? Math.max(0, Math.ceil(nx - el)) : null, live, mm);   // 2026-12-02 사용자: 남은 시간 크게
   $('#hbBoss').textContent = left > 0 ? `🎁 남은 시간 ${mm(left)}${nx != null ? ` · 👑 보스까지 ${mm(Math.max(0, Math.ceil(nx - el)))}` : ''}${live ? ` · 보스 ${live}마리` : ''}` : live ? `👑 남은 보스 ${live}마리를 잡으면 끝!` : '🎉 던전 끝!';
-  if (left <= 0 && HT.ldW >= W.length && (!live || el >= LOOTDG.sec + LOOTDG.over) && !HT.ldEnd) { HT.ldEnd = 1; if (live) toast('⏱ 시간이 다 돼서 던전을 마쳐요'); setTimeout(ldFinish, 1200); }   // 2026-12-02 남은 보스를 못 잡아도 10분 + 3분이면 끝
+  if (left <= 0 && HT.ldW >= W.length && !live && !HT.ldEnd) { HT.ldEnd = 1; setTimeout(ldFinish, 1200); }   // 2026-12-02 사용자: 10분이 지나도 남은 보스를 다 잡아야 끝
 }
 async function ldFinish() {
   if (!HT?.ld) return; huntBusy = true;
