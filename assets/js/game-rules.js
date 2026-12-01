@@ -2477,7 +2477,7 @@ export const HUNT_TIX = { sec: 5 * 3600, max: 99 };
 // ═════ 2026-12-02 사용자: 🎁 전리품 던전 — 사냥터 하나(무작위) · 그 사냥터 몬스터가 내 레벨로 (체력 · 공격은 쉽게) · 전리품 3배(시간당 상한 없음) · 10분
 //   5분 · 10분에 보스 3마리씩. 10분이 지나면 일반 몬스터는 안 나오고 남은 보스를 다 잡아야 끝. 경험치 · 골드는 사냥터와 같음 (그 레벨 사냥터 몬스터 기준)
 //   티켓 life.ldg = {n, day}: 황금 던전 티켓과 같은 규칙 (하루 충전 · 사냥 중 드랍 · 분수 '던전 티켓')
-export const LOOTDG = { sec: 600, waves: [300, 600], bossN: 3, mul: 10, hp: .65, atk: .6, grace: 1800 };   /* 2026-12-02 사용자: 조금 더 약하게 (체력 .8 → .65 · 공격 .7 → .6) */   // 2026-12-02 사용자: 10분에 하나도 안 나올 때가 있음 → 전리품 3 → 10배 (보통 속도면 10분에 약 25~45개) · 10분 뒤엔 남은 보스를 다 잡아야 끝 (자동 종료 없음)
+export const LOOTDG = { sec: 600, waves: [300, 600], bossN: 3, mul: 10, hp: .65, atk: .6, exp: .5, grace: 1800 };   /* exp: 2026-12-02 사용자 경험치 50% */   /* 2026-12-02 사용자: 조금 더 약하게 (체력 .8 → .65 · 공격 .7 → .6) */   // 2026-12-02 사용자: 10분에 하나도 안 나올 때가 있음 → 전리품 3 → 10배 (보통 속도면 10분에 약 25~45개) · 10분 뒤엔 남은 보스를 다 잡아야 끝 (자동 종료 없음)
 export const ldgRef = lv => { let r = 0; FIELDS.forEach((f, i) => { if (lv >= f.min) r = i; }); return r; };   // 내 레벨에 맞는 사냥터 (몬스터 세기 · 보상 기준)
 const ldAvg = (L, k) => L.reduce((a, m) => a + (m[k] || 0), 0) / Math.max(1, L.length);
 // 2026-12-02 사용자: 배경만 무작위가 아니라 몬스터도 모든 사냥터에서 무작위 (일반 = 모든 사냥터 일반 몬스터, 보스 = 모든 사냥터 보스)
@@ -2488,7 +2488,7 @@ export const LDG_GROW = { hp: 2, atk: 1.7, exp: 1.7, gold: 1.6 };
 export function ldgMon(fi, lv, d, boss) {   // d = 원래 몬스터 (그림 · 기믹은 그대로, 숫자만 기준 사냥터에 맞춤)
   const own = ldgFieldOf(d, boss), F = FIELDS[own >= 0 ? own : fi], R = FIELDS[ldgRef(lv)]; if (!F || !R || !d) return d;
   const A = boss ? [F.boss] : F.mons.map(k => MONS[k]), B = boss ? [R.boss] : R.mons.map(k => MONS[k]), r = k => ldAvg(B, k) / Math.max(1e-9, ldAvg(A, k)) * LDG_GROW[k] ** (Math.max(0, lv - R.max) / 20);   /* 2026-12-02 사용자: 가장 높은 사냥터보다 높은 레벨은 사냥터끼리 커지던 만큼 계속 세짐 */
-  return { ...d, lv: Math.max(1, Math.floor(+lv || 1)),   /* 2026-12-02 사용자: 몬스터 레벨 = 내 레벨 그대로 (예전: 기준 사냥터 최고 + 10까지만) */ hp: Math.max(1, Math.round(d.hp * r('hp') * LOOTDG.hp)), atk: Math.max(1, Math.round(d.atk * r('atk') * LOOTDG.atk)), exp: Math.max(1, Math.round(d.exp * r('exp'))), gold: Math.max(1, Math.round(d.gold * r('gold'))) };
+  return { ...d, lv: Math.max(1, Math.floor(+lv || 1)),   /* 2026-12-02 사용자: 몬스터 레벨 = 내 레벨 그대로 (예전: 기준 사냥터 최고 + 10까지만) */ hp: Math.max(1, Math.round(d.hp * r('hp') * LOOTDG.hp)), atk: Math.max(1, Math.round(d.atk * r('atk') * LOOTDG.atk)), exp: Math.max(1, Math.round(d.exp * r('exp') * LOOTDG.exp)), gold: Math.max(1, Math.round(d.gold * r('gold'))) };
 }
 export const ldgTix = (g, at) => gdgTix(g, at);   // 충전 규칙은 황금 던전 티켓과 같음
 
