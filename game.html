@@ -2681,6 +2681,76 @@ a.iconbtn { color: inherit; text-decoration: none; }
   .mk2-form:has(.mk2-pick0) { display: none; }
   .mk2-claim { grid-template-columns: 1fr; } .mk2-hr { grid-template-columns: 84px minmax(0, 1fr) 90px; } .mk2-hr small { display: none; }
 }
+
+/* ───── 2026-12-02 사용자: 사냥 현황판 새 디자인 (hb2) — 이름 · 시간 | 처치 · 경험치 · 골드 | 다음 보스 막대 | 전리품 | 포션 | 전투 설정 · 마을 복귀 */
+.huntbox.hb2 { width: 300px; padding: 0; gap: 0; overflow: hidden; border-radius: 16px; background: #fbfaf3; border: 1.5px solid #cfd2bf; box-shadow: 0 6px 18px rgba(30,40,20,.22); }
+.huntbox.hb2 > * { padding-left: 14px; padding-right: 14px; }
+.huntbox.hb2 .hb-top { display: flex; align-items: center; gap: 6px; padding-top: 12px; padding-bottom: 10px; font-family: var(--font-body); }
+.huntbox.hb2 .hb-tt { flex: 1 1 auto; min-width: 0; display: grid; gap: 2px; }
+.huntbox.hb2 .hb-tt b { font-size: calc(19px * var(--fs)); font-weight: 900; color: #2d3328; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.huntbox.hb2 .hb-tt small { display: flex; justify-content: space-between; gap: 6px; font-size: calc(12px * var(--fs)); color: #747a69; white-space: nowrap; }
+.huntbox.hb2 .hb-tt small span { margin: 0; padding: 0; background: none; font-size: inherit !important; }
+.huntbox.hb2 .hb-srvw { display: inline-flex; align-items: center; gap: 3px; } .huntbox.hb2 .hb-srvw .itip { width: 15px; height: 15px; font-size: 10px; }
+.huntbox.hb2 .hb-mode { align-self: flex-start; margin: 2px 0 0; padding: 0; background: none; display: inline-flex; align-items: center; gap: 5px; font-size: calc(12.5px * var(--fs)) !important; color: #4f5745; white-space: nowrap; }
+.huntbox.hb2 .hb-mode::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #6b8a4e; }
+body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
+.huntbox.hb2 .hbmin { align-self: flex-start; width: 28px; height: 28px; border: 0; background: transparent; color: #4f5745; }
+.huntbox.hb2 .hbwish { border: 1.5px solid #d8d9c8; background: #fff; }
+.huntbox.hb2 .hb-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; padding: 0; background: #eef0e4; border-top: 1px solid #dfe1d2; border-bottom: 1px solid #dfe1d2; }
+.huntbox.hb2 .hb-stats span { display: grid; gap: 3px; text-align: center; padding: 9px 2px 10px; background: none; border: 0; border-radius: 0; }
+.huntbox.hb2 .hb-stats span + span { border-left: 1px solid #dcdecf; }
+.huntbox.hb2 .hb-stats small { font-size: calc(12px * var(--fs)); color: #747a69; }
+.huntbox.hb2 .hb-stats b { font-size: calc(19px * var(--fs)); font-weight: 900; color: #262b22; }
+.huntbox.hb2 .hb-stats .g b { color: #a87b2a; }
+.huntbox.hb2 .hb-sk { padding-top: 8px; padding-bottom: 2px; }
+.huntbox.hb2 .hb-sk:empty { display: none; }
+.huntbox.hb2 .hb-row { border-top: 0; padding-top: 0; margin: 0; }
+.huntbox.hb2 .hb-row.boss { display: grid; justify-content: stretch; align-items: stretch; gap: 6px; padding-top: 10px; padding-bottom: 10px; background: #fbf0d4; border-top: 1px solid #efe1b8; border-bottom: 1px solid #efe1b8; font-weight: 700; }
+.huntbox.hb2 .hb-bl { display: flex; align-items: center; gap: 6px; font-size: calc(13px * var(--fs)); color: #6a5422; }
+.huntbox.hb2 .hb-bl b { margin-left: auto; color: #8a6418; font-weight: 800; white-space: nowrap; }
+.huntbox.hb2 .hb-bl .hb-bnow { padding: 2px 6px; font-size: 11px; }
+.huntbox.hb2 .hb-bbar { display: block; height: 4px; border-radius: 4px; background: #efdcae; overflow: hidden; } .huntbox.hb2 .hb-bbar i { display: block; height: 100%; width: 0; background: #d39a2c; transition: width .4s; }
+.huntbox.hb2 .hb-row.loot { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; overflow: hidden; padding-top: 10px; padding-bottom: 10px; background: none; border-radius: 0; border-bottom: 1px solid #e6e7da; font-size: calc(13px * var(--fs)); }
+.huntbox.hb2 .hb-row.loot .hl-l { font-weight: 800; color: #3b4234; flex: none; }
+.huntbox.hb2 .hb-row.loot .hl-g { display: flex; flex-wrap: wrap; gap: 5px; flex: 1 1 auto; min-width: 0; }
+.huntbox.hb2 .hb-row.loot .hl-it { position: relative; width: 30px; height: 30px; border-radius: 8px; background: #e4ecd8; border: 1px solid #cfdcbf; display: grid; place-items: center; padding: 0; }
+.huntbox.hb2 .hb-row.loot .hl-it .hl-ic { width: 24px; height: 24px; object-fit: contain; }
+.huntbox.hb2 .hb-row.loot .hl-it b { position: absolute; right: 1px; bottom: -1px; font-size: 10px; font-weight: 900; color: #2d3328; text-shadow: 0 0 2px #fff, 0 0 2px #fff; }
+.huntbox.hb2 .hb-row.loot .hl-it.new { animation: hlNew2 .8s ease-out; } @keyframes hlNew2 { 0% { transform: scale(1.4); background: #fff3b0; } 100% { transform: none; } }
+.huntbox.hb2 .hb-row.loot .hl-n { flex: none; color: #5a7fa8; font-weight: 700; }
+.huntbox.hb2 .hb-row.loot .hl-e { color: #9a9e8e; font-size: 12px; }
+.huntbox.hb2 .hb-row.pot { display: grid; justify-content: stretch; align-items: stretch; gap: 7px; flex-direction: column; padding-top: 10px; padding-bottom: 10px; }
+.huntbox.hb2 .hb-ph { display: flex; align-items: center; gap: 6px; font-size: calc(13px * var(--fs)); } .huntbox.hb2 .hb-ph b { color: #3b4234; }
+.huntbox.hb2 .hb-ph label { margin-left: auto; display: inline-flex; align-items: center; gap: 2px; color: #59614d; font-weight: 600; white-space: nowrap; }
+.huntbox.hb2 .hb-ph select { border: 0; background: transparent; font: inherit; font-weight: 800; color: #3b4234; padding: 0; cursor: pointer; }
+.huntbox.hb2 .hb-pots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.huntbox.hb2 .hb-pots i { font-style: normal; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 6px 0; border-radius: 9px; background: #eef0e4; font-weight: 800; color: #2d3328; }
+.huntbox.hb2 .hb-pots i.no { color: #d14a32; }
+.huntbox.hb2 .hb-set { display: grid; gap: 10px; padding-top: 12px; padding-bottom: 12px; background: #eef0e4; border-top: 1px solid #dfe1d2; }
+.huntbox.hb2 .hb-set[hidden] { display: none; }
+.huntbox.hb2 .hb-tg { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 800; color: #2d3328; cursor: pointer; font-size: calc(14px * var(--fs)); }
+.huntbox.hb2 .hb-tg input { position: absolute; opacity: 0; pointer-events: none; }
+.huntbox.hb2 .hb-tg i { position: relative; width: 38px; height: 22px; border-radius: 99px; background: #c9ccbd; transition: background .2s; flex: none; }
+.huntbox.hb2 .hb-tg i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform .2s; }
+.huntbox.hb2 .hb-tg input:checked + i { background: #6b8a4e; } .huntbox.hb2 .hb-tg input:checked + i::after { transform: translateX(16px); }
+.huntbox.hb2 .hb-tg input:focus-visible + i { outline: 2px solid #6b8a4e; outline-offset: 2px; }
+.huntbox.hb2 .hb-set small { margin-top: -6px; font-size: calc(11.5px * var(--fs)); color: #8a8e7e; }
+.huntbox.hb2 .hb-foot { display: grid; grid-template-columns: 1fr 1fr; padding: 0; border-top: 1px solid #dfe1d2; }
+.huntbox.hb2 .hb-foot button { border: 0; background: #fbfaf3; padding: 12px 6px; font: inherit; font-weight: 700; font-size: calc(14px * var(--fs)); color: #4f5745; cursor: pointer; }
+.huntbox.hb2 .hb-foot button + button { border-left: 1px solid #dfe1d2; }
+.huntbox.hb2 .hb-foot #hbBack { color: #c24a3a; }
+.huntbox.hb2 .hb-foot button:hover { background: #f1f2e8; }
+.huntbox.hb2.min .hb-stats, .huntbox.hb2.min .hb-row, .huntbox.hb2.min .hb-set, .huntbox.hb2.min .hb-foot, .huntbox.hb2.min .hb-sk, .huntbox.hb2.min #hbFast { display: none; }
+.huntbox.hb2.min .hb-top { padding-bottom: 12px; }
+@media (max-width: 760px) {
+  .huntbox.hb2 { left: 10px; right: 10px; width: auto; padding: 0; gap: 0; }
+  .huntbox.hb2 > * { padding-left: 11px; padding-right: 11px; }
+  .huntbox.hb2 .hb-top { padding-top: 8px; padding-bottom: 6px; } .huntbox.hb2 .hb-tt b { font-size: calc(16px * var(--fs)); }
+  .huntbox.hb2 .hb-stats span { padding: 5px 2px 6px; } .huntbox.hb2 .hb-stats b { font-size: calc(15px * var(--fs)); }
+  .huntbox.hb2 .hb-row.boss, .huntbox.hb2 .hb-row.loot, .huntbox.hb2 .hb-row.pot { padding-top: 6px; padding-bottom: 6px; }
+  .huntbox.hb2 .hb-row.pot { grid-template-columns: auto 1fr; align-items: center; } .huntbox.hb2 .hb-pots i { padding: 3px 0; }
+  .huntbox.hb2 .hb-foot button { padding: 8px 6px; }
+}
 </style>
 </head>
 <body>
@@ -2942,21 +3012,23 @@ a.iconbtn { color: inherit; text-decoration: none; }
     </section>
     <section class="bgpanel" id="bgPanel" hidden aria-label="빙고 레이스"></section>
     <section class="bt-pop" id="btPop" hidden aria-label="채팅 배틀"></section>
-    <section class="huntbox" id="huntBox" hidden aria-label="자동 사냥">
-      <div class="hb-top"><b id="hbField">🌄 엘로아 바람 들판</b><span id="hbTime">⏱ 00:00</span><button class="hbmin hbwish" id="hbWish" type="button" title="소원 분수" aria-label="소원 분수 열기">⛲</button><button class="hbmin" id="hbMin" type="button" aria-label="현황판 접기" aria-expanded="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button></div>
-      <div class="hb-row hbsrv"><span id="hbSrv">🛡️ 다음 서버 갱신: 60초</span><button type="button" class="itip" aria-label="설명" data-tip="왜 갱신 후 처치 수가 떨어졌나요?&#10;&#10;화면의 처치 · 경험치 · 골드는 잡는 순간 바로 올라가는 미리 보기예요. 1분마다 서버가 실제로 확인한 숫자로 다시 맞추는데, 그때 화면 숫자와 조금 다르면 줄어 보일 수 있어요.&#10;&#10;· 연결이 잠깐 끊겨 아직 서버에 못 간 몫은 다음 갱신 때 다시 보내서 들어가요&#10;· 보스 처치는 서버가 따로 계산해요&#10;· 실제로 받은 보상은 서버 숫자가 맞아요">i</button></div>
+    <section class="huntbox hb2" id="huntBox" hidden aria-label="자동 사냥">
+      <div class="hb-top"><div class="hb-tt"><b id="hbField">엘로아</b><small><span id="hbTime">사냥 시간 0초</span><span class="hb-srvw"><span id="hbSrv">서버 갱신 60초 후</span><button type="button" class="itip" aria-label="설명" data-tip="왜 갱신 후 처치 수가 떨어졌나요?&#10;&#10;화면의 처치 · 경험치 · 골드는 잡는 순간 바로 올라가는 미리 보기예요. 1분마다 서버가 실제로 확인한 숫자로 다시 맞추는데, 그때 화면 숫자와 조금 다르면 줄어 보일 수 있어요.&#10;&#10;· 연결이 잠깐 끊겨 아직 서버에 못 간 몫은 다음 갱신 때 다시 보내서 들어가요&#10;· 보스 처치는 서버가 따로 계산해요&#10;· 실제로 받은 보상은 서버 숫자가 맞아요">i</button></span></small></div><span class="hb-mode" id="hbManT">자동 전투</span><button class="hbmin hbwish" id="hbWish" type="button" title="소원 분수" aria-label="소원 분수 열기">⛲</button><button class="hbmin" id="hbMin" type="button" aria-label="현황판 접기" aria-expanded="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button></div>
       <div class="hb-stats">
         <span><small>처치</small><b id="hbKills">0</b></span><span><small>경험치</small><b id="hbExp">+0</b></span>
-        <span><small>골드</small><b id="hbGold">+0</b></span><span hidden>아이템 <b id="hbDrops">0</b></span>
+        <span class="g"><small>골드</small><b id="hbGold">+0</b></span><span hidden>아이템 <b id="hbDrops">0</b></span>
       </div>
-      <div class="hb-row loot" id="hbLoot" hidden></div>
       <div class="hb-sk" id="hbSk" aria-label="스킬 쿨타임"></div>
       <div id="hbFast" class="hb-fastw" hidden><button type="button" class="hb-fast" data-n="5">⏩ 5배속 켜기</button><button type="button" class="hb-fast" data-n="10">⏩⏩ 10배속 켜기</button></div>
-      <div class="hb-row boss"><span id="hbBoss">👑 보스까지 30:00</span><button type="button" id="hbBossNow" class="hb-bnow" hidden>⚡ 바로 소환</button></div>
-      <div class="hb-row man bf"><label title="꺼 두면 질 것 같은 보스는 피해요(손해 없음). 켜면 무조건 싸우고, 지면 쓰러져요"><input type="checkbox" id="hbBossF"> 💀 강한 보스도 싸우기</label><small>지면 쓰러짐</small></div>
-      <div class="hb-row man"><label title="끄면 직접 움직이고 싸워요"><input type="checkbox" id="hbMan" checked> 🤖 자동 전투</label><small id="hbManT">자동 전투 중</small></div>
-      <div class="hb-row pot"><label>🥤 체력 <select id="hbPot"><option>30</option><option selected>40</option><option>50</option><option>60</option><option>70</option></select>% 아래면 마시기</label><span class="hb-pots" id="hbPots"></span></div>
-      <button class="btn main" id="hbBack" type="button">🏠 마을로 돌아가기</button>
+      <div class="hb-row boss"><div class="hb-bl"><span id="hbBoss">👑 다음 보스</span><b id="hbBossT"></b><button type="button" id="hbBossNow" class="hb-bnow" hidden>⚡ 바로 소환</button></div><i class="hb-bbar"><i id="hbBossBar"></i></i></div>
+      <div class="hb-row loot" id="hbLoot" hidden></div>
+      <div class="hb-row pot"><div class="hb-ph"><b>포션</b><label>체력 <select id="hbPot"><option>30</option><option selected>40</option><option>50</option><option>60</option><option>70</option></select>% 이하 자동 사용</label></div><span class="hb-pots" id="hbPots"></span></div>
+      <div class="hb-set" id="hbSet" hidden>
+        <label class="hb-tg"><span>자동 전투</span><input type="checkbox" id="hbMan" checked><i></i></label>
+        <label class="hb-tg"><span>강한 보스도 싸우기</span><input type="checkbox" id="hbBossF"><i></i></label>
+        <small>강한 보스에게 패배하면 쓰러집니다.</small>
+      </div>
+      <div class="hb-foot"><button type="button" id="hbSetBtn">⚙ 전투 설정</button><button type="button" id="hbBack">마을 복귀</button></div>
     </section>
     <ul class="feed" id="feed" aria-hidden="true"></ul>
 
@@ -8122,7 +8194,7 @@ function ldTick() {   // 현황판 갱신마다 (1초쯤): 남은 시간 · 보�
   while (HT.ldW < W.length && el >= W[HT.ldW]) { HT.ldW++; for (let i = 0; i < LOOTDG.bossN; i++) ldBoss(); fxShake(10); sfx('boom'); toast(`👑 보스 ${LOOTDG.bossN}마리 등장!`); floatText(me.x, me.y - 80, `👑 보스 ${LOOTDG.bossN}마리 등장!`, '#ffd45a', 20, 1.6, true); }
   const left = Math.max(0, Math.ceil(LOOTDG.sec - el)), nx = W[HT.ldW], mm = t => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
   ldBig(left, nx != null ? Math.max(0, Math.ceil(nx - el)) : null, live, mm);   // 2026-12-02 사용자: 남은 시간 크게
-  $('#hbBoss').textContent = left > 0 ? `🎁 남은 시간 ${mm(left)}${nx != null ? ` · 👑 보스까지 ${mm(Math.max(0, Math.ceil(nx - el)))}` : ''}${live ? ` · 보스 ${live}마리` : ''}` : live ? `👑 남은 보스 ${live}마리를 잡으면 끝!` : '🎉 던전 끝!';
+  $('#hbBoss').textContent = left > 0 ? (nx != null ? `👑 보스까지 ${mm(Math.max(0, Math.ceil(nx - el)))}` : '🎁 남은 시간') : live ? '👑 남은 보스' : '🎉 던전 끝!'; $('#hbBossT').textContent = left > 0 ? mm(left) : live ? `${live}마리` : ''; $('#hbBossBar').style.width = `${Math.min(100, el / LOOTDG.sec * 100)}%`;   /* 2026-12-02 새 현황판 */
   if (left <= 0 && HT.ldW >= W.length && !live && !HT.ldEnd) { HT.ldEnd = 1; setTimeout(ldFinish, 1200); }   // 2026-12-02 사용자: 10분이 지나도 남은 보스를 다 잡아야 끝
 }
 async function ldFinish() {
@@ -10022,12 +10094,12 @@ function enterHunt(h) {
   if (h.ld) { HT.ld = h.ld; HT.bossAt = Infinity; HT.ldW = LOOTDG.waves.filter(w => ldEl() >= w).length; HT.ldB = Math.max(0, HT.ldW * LOOTDG.bossN - (h.ld.bk || 0)); }   // 2026-12-02 전리품 던전 (다시 들어오면 아직 안 잡은 보스를 다시 부름)
   setHbMin(false);   // 현황판은 펼친 채로 시작
   $('#hbBossF').checked = !!me.life?.bossF;   // 2026-11-21 강한 보스도 싸우기 (서버에 저장)
-  $('#hbMan').checked = true; $('#hbManT').textContent = '자동 전투 중'; document.body.classList.remove('hunt-man');   // 들어갈 때는 늘 자동 전투
+  $('#hbMan').checked = true; $('#hbManT').textContent = '자동 전투'; document.body.classList.remove('hunt-man');   // 들어갈 때는 늘 자동 전투
   loadZoom();   // 사냥터 확대 값
   me.sit = -1; me.x = HW * T / 2; me.y = HH * T / 2; me.path = []; me.moving = false; cam = { x: me.x, y: me.y };
   for (let i = 0; i < INCENSE.base + incLv(me); i++) spawnMon(false);   // 2026-11-21 사냥꾼 쉼터 향로: 단계마다 +1마리
   if (HT.ld) for (let i = 0; i < HT.ldB; i++) ldBoss();
-  document.body.classList.add('hunting'); $('#huntBox').hidden = false; $('#hbField').textContent = HT.ld ? `🎁 전리품 던전 · ${f.n}` : `${f.i} ${f.n}`;
+  document.body.classList.add('hunting'); $('#huntBox').hidden = false; $('#hbField').textContent = HT.ld ? '전리품 던전' : f.n.split(' ')[0]; $('#hbField').title = f.n; $('#hbSet').hidden = true; $('#hbSetBtn').textContent = '⚙ 전투 설정';
   setPlace(f.n);
   const sp = HT.ld ? 10e3 : 60e3; clearInterval(syncT); HT.nextSync = Date.now() + sp; syncT = setInterval(() => { if (HT) HT.nextSync = Date.now() + sp; huntSync(); }, sp);   /* 2026-12-02 사용자: 전리품 던전은 10초마다 (전리품이 잡는 대로 바로 보이게) */   /* 2026-11-25 nextSync = 다음 정기 서버 갱신 (현황판 표시) */   // 서버는 90초까지 100%로 쳐 줌
   netSend({ t: 'hunt', on: true });
@@ -11982,7 +12054,7 @@ function setManual(on, why) {
   HT.manual = !!on; HT.mIn = performance.now(); HT.mt = null; HT.mgo = null; HT.chase = false; HT.back = 0;
   STEER.key.clear(); STEER.drag = null; me.moving = false;
   $('#hbMan').checked = !HT.manual; $('#hbMan').blur();
-  $('#hbManT').textContent = HT.manual ? '' : '자동 전투 중';
+  $('#hbManT').textContent = HT.manual ? '직접 조작' : '자동 전투';
   document.body.classList.toggle('hunt-man', HT.manual);
   if (why === 'idle') toast('🤖 1분 동안 조작이 없어서 자동 전투로 바꿨어요');
   else toast(HT.manual ? (PC_KEYS ? `🎮 수동 전투: 화살표 이동 · ${KN('atk')} 공격 · ${KN('jump')} 점프` : '🎮 수동 전투: 끌어서 이동 · 몬스터를 눌러 공격') : '🤖 자동 전투로 바꿨어요');
@@ -12021,6 +12093,7 @@ function manualHunt(dt, D) {
   if (g) { const dx = g.x - me.x, dy = g.y - me.y, dd = Math.hypot(dx, dy); if (dd < 3) { HT.mgo = null; me.moving = false; } else go(dx, dy, Math.min(sp, dd)); return; }
   me.moving = false;
 }
+$('#hbSetBtn').onclick = () => { const st = $('#hbSet'); st.hidden = !st.hidden; $('#hbSetBtn').textContent = st.hidden ? '⚙ 전투 설정' : '설정 닫기'; };   // 2026-12-02 새 현황판: 자동 전투 · 강한 보스 스위치는 여기 안에
 $('#hbMan').onchange = e => setManual(!e.target.checked);   // 2026-11-26 사용자: '자동 전투' 체크 (끄면 수동)
 $('#raidAuto').onchange = e => { if (!RD) return; RD.man = !e.target.checked; e.target.blur(); document.body.classList.toggle('raid-man', RD.man); RD.goal = null; toast(RD.man ? (PC_KEYS ? `🎮 수동 전투: 화살표 이동 · ${KN('atk')} 공격 (꾹 누르면 계속)` : '🎮 수동 전투: 끌어서 이동 · 공격 버튼으로 공격') : '🤖 자동 전투로 바꿨어요'); };
 $('#hbBossF').onchange = async e => { const on = e.target.checked; e.target.blur(); try { took(await api('/api/hunt/bossf', { on: on ? 1 : 0 })); toast(on ? '💀 이제 강한 보스와도 싸워요. 지면 쓰러져요' : '👑 질 것 같은 보스는 피해요 (손해 없음)'); } catch (er) { e.target.checked = !on; toast(er.message); } };
@@ -14412,20 +14485,20 @@ function syncBars() {
   if (HT && !HT.gd) {
     const fightB = HT.mons.some(m => m.boss && !m.dead), sec = Math.max(0, Math.floor((Date.now() - HT.t0) / 1000 + (HT.extra || 0))), b = fightB ? 0 : Math.max(0, Math.ceil((HT.bossAt - performance.now()) / 1000)), v = HT.srv;   // 2026-11-21 화면 보스와 싸우는 동안은 타이머를 멈춤 → 잡으면 다시 돎
     { const L = LIFE(); $('#hbWish').classList.toggle('on', !!L && Date.now() >= wishReadyAt(L.wishAt || 0)); }   // 2026-11-23 빌 수 있으면 ⛲ 버튼이 빛남
-    $('#hbTime').textContent = `⏱ ${sec >= 3600 ? Math.floor(sec / 3600) + ':' : ''}${String(Math.floor(sec % 3600 / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+    $('#hbTime').textContent = `사냥 시간 ${sec >= 3600 ? `${Math.floor(sec / 3600)}시간 ${Math.floor(sec % 3600 / 60)}분` : sec >= 60 ? `${Math.floor(sec / 60)}분 ${sec % 60}초` : `${sec}초`}`;   /* 2026-12-02 새 현황판 */
     const L = HT.loc;   // 서버 정산(30초마다) 뒤에 화면에서 잡은 만큼 더해서 보여 줌
     { const el = $('#hbLoot'), Dp = LIFE2.drops && DROPS[HT.f?.id]; if (el.hidden === !!Dp) el.hidden = !Dp;   /* 2026-11-26 사용자: 현황판 전리품 창 — 이번 사냥에서 얻은 것만 (확률 · 남은 시간은 안 보임, 잡다 보면 자연스럽게 나옴) */
       if (Dp) { const T = HT.loot || {}, got = Object.entries(T).filter(([, q]) => q > 0), sig = got.map(([k, q]) => k + q).join() || '-';
         if (el.dataset.s !== sig) { const nw = HT.lootNew || {}; el.dataset.s = sig; HT.lootNew = {};
-          el.innerHTML = `<span class="hl-l">🎒 획득 전리품</span><span class="hl-g">${got.length ? got.map(([k, q]) => `<span class="hl-it${nw[k] ? ' new' : ''}" title="${esc(MAT_BY[k]?.n || k)}">${matImg(k, 'hl-ic')}<b>×${q}</b></span>`).join('') : ''}</span>`; } } }
+          el.innerHTML = `<span class="hl-l">전리품</span><span class="hl-g">${got.length ? got.map(([k, q]) => `<span class="hl-it${nw[k] ? ' new' : ''}" title="${esc(MAT_BY[k]?.n || k)} ×${q}">${matImg(k, 'hl-ic')}<b>${q}</b></span>`).join('') : '<span class="hl-e">아직 없어요</span>'}</span><span class="hl-n">${got.reduce((a, [, q]) => a + q, 0)}개</span>`; } } }
     const C = HT.cum || { kills: 0, exp: 0, gold: 0 };   // 2026-11-26 사용자: 화면에서 잡은 누적(미리보기)을 더 믿음 → 서버 숫자가 더 작으면 화면 누적을 보여 줌 (갱신 때 줄어 보이지 않게)
     $('#hbKills').textContent = fmtTile(Math.max(v.kills + L.kills, C.kills)); $('#hbExp').textContent = `+${fmtTile(Math.max(v.exp + hAdd, C.exp))}`; $('#hbGold').textContent = `+${fmtTile(Math.max(v.gold + L.gold, C.gold))}`; $('#hbDrops').textContent = v.drops;
     { const fb = $('#hbFast'), on = TEST_SRV && !CLONE;   /* 2026-11-24 사용자: 개발자 버튼은 테스트 서버에서만 (화면 처치가 보상이 되므로 진짜 서버엔 3배속 없음) */ if (fb.hidden === on) fb.hidden = !on; if (!on && FAST.on) fastSet(0); }
     { const bn = $('#hbBossNow'), on = DEVB(); if (bn.hidden === on) bn.hidden = !on; if (on) bn.disabled = fightB; }   // 테스트 계정에만 '바로 소환'
-    { const s = Math.max(0, Math.ceil(((HT.nextSync || Date.now()) - Date.now()) / 1000)), el = $('#hbSrv'); if (el) el.textContent = `🛡️ 다음 서버 갱신: ${s}초`; }   // 2026-11-25 사용자: 남은 시간으로
-    $('#hbBoss').textContent = b ? `👑 보스까지 ${Math.floor(b / 60)}:${String(b % 60).padStart(2, '0')}` : `👑 보스와 싸우는 중!`;
+    { const s = Math.max(0, Math.ceil(((HT.nextSync || Date.now()) - Date.now()) / 1000)), el = $('#hbSrv'); if (el) el.textContent = `서버 갱신 ${s}초 후`; }   // 2026-11-25 사용자: 남은 시간으로
+    if (!HT.ld) { $('#hbBoss').textContent = b ? '👑 다음 보스' : '👑 보스와 싸우는 중!'; $('#hbBossT').textContent = b ? `${b >= 60 ? `${Math.floor(b / 60)}분 ` : ''}${b % 60}초 후` : ''; $('#hbBossBar').style.width = `${b ? Math.max(0, Math.min(100, (1 - b / HUNT.bossEvery) * 100)) : 100}%`; }
     if (HT.ld) ldTick(); else if (!b && !HT.bossCall && !HT.dying) { HT.bossCall = 1; bossAppear(); setTimeout(() => huntSync(true), 1200); }   // 2026-11-21 보스 시간이 되면 바로 화면에 보스 + 서버 정산
-    { const ps = `${me.pots.s}|${me.pots.l}|${me.pots.xl}`, el = $('#hbPots'); if (el.dataset.sig !== ps) { el.dataset.sig = ps; el.innerHTML = [['🥤', me.pots.s], ['🧋', me.pots.l], ['🍹', me.pots.xl]].map(([i, n]) => `<i class="${n ? '' : 'no'}">${i} ${n}</i>`).join(''); iconize(el); } }
+    { const ps = `${me.pots.s}|${me.pots.l}|${me.pots.xl}`, el = $('#hbPots'); if (el.dataset.sig !== ps) { el.dataset.sig = ps; el.innerHTML = [['🥤', me.pots.s], ['🧋', me.pots.l], ['🍹', me.pots.xl]].map(([i, n]) => `<i class="${n ? '' : 'no'}">${i} ${n.toLocaleString()}</i>`).join(''); iconize(el); } }
   }
 }
 // 캐릭터창 전투 수치 줄 (2026-11-21): [이름, derive 키]. 공격 간격만 낮을수록 좋음
