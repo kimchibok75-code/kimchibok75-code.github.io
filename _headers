@@ -1,0 +1,5 @@
+# 2026-12-01: 게임 js끼리 서로 불러오는 파일(game-crop.js 등)에는 ?v=가 없어서 브라우저가 4시간 동안 예전 파일을 썼음 → 매번 바뀌었는지 확인 (안 바뀌었으면 304로 가볍게)
+/assets/js/*
+  Cache-Control: no-cache
+/game-version.txt
+  Cache-Control: no-cache
