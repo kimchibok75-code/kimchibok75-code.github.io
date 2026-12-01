@@ -1,0 +1,35 @@
+diff --git a/assets/js/game-rules.js b/assets/js/game-rules.js
+index e428f2f..3b55162 100644
+--- a/assets/js/game-rules.js
++++ b/assets/js/game-rules.js
+@@ -1779,7 +1779,7 @@ export function saverLife(c, sec, kind) {
+     if (Math.random() >= Math.min(.99, hit)) continue;
+     const f = rollFish(rod, bait, i % 2 === 1), sell = Math.min(FISH_PRICE_MAX, Math.round(f.price * fm)), big = isBigFish(f);
+     got.fish++; got.gold += sell;
+-    cntAdd(c, 'fish'); cntAdd(c, 'fc_' + f.id); cntAdd(c, 'fishSold'); cntAdd(c, 'fishG', sell);
++    cntAdd(c, 'fish'); cntAdd(c, 'fc_' + f.id); cntAdd(c, 'fishSold'); cntAdd(c, 'fishG', sell); cntAdd(c, 'svFishG', sell);   /* 경제 기록 보완: 화면 보호기 몫을 따로 (직접 낚시 = fishG − svFishG) */
+     if (f.grade === 'legend') { cntAdd(c, 'lf_' + f.id); cntAdd(c, 'legendFish'); }
+     if (big) cntAdd(c, 'perfect'); if (f.n === '낡은 장화') cntAdd(c, 'boot');
+     const it = { id: f.id, i: f.i, n: f.n, grade: f.grade, len: f.len, price: sell };
+@@ -1791,7 +1791,7 @@ export function saverLife(c, sec, kind) {
+   for (let i = 0; i < crops; i++) {
+     const r = rollCrop(hoe, fert); if (!r) break; const x = CROP_BY[r.id]; if (!x) continue;
+     const p = Math.min(FARM.priceMax, Math.round(r.p * cm)); got.crop++; got.gold += p;
+-    cntAdd(c, 'cc_' + x.id); cntAdd(c, 'cropSold'); cntAdd(c, 'cropG', p); if (!best[x.id] || r.g > best[x.id]) best[x.id] = r.g;
++    cntAdd(c, 'cc_' + x.id); cntAdd(c, 'cropSold'); cntAdd(c, 'cropG', p); cntAdd(c, 'svCropG', p); /* 직접 농사 = cropG − svCropG */ if (!best[x.id] || r.g > best[x.id]) best[x.id] = r.g;
+     if (x.grade === 'rare') cntAdd(c, 'rareCrop'); if (x.grade === 'legend') cntAdd(c, 'legendCrop'); if (isBigCrop(x.id, r.g)) cntAdd(c, 'bigCrop');
+     const it = { id: x.id, g: r.g, p }; if (!out.cp || p > out.cp.p) out.cp = it; if (!out.cw || r.g > out.cw.g) out.cw = it;
+     if (x.grade === 'legend' && (!out.lc || p > out.lc.p)) out.lc = it;
+diff --git a/game-worker/src/hunt.js b/game-worker/src/hunt.js
+index d6a1d73..d5eff6e 100644
+--- a/game-worker/src/hunt.js
++++ b/game-worker/src/hunt.js
+@@ -173,7 +173,7 @@ export function settle(c, at, onGap = HUNT.onlineGap, pu, hk) {   // onGap: 100%
+   }
+   cntAdd(c, 'kills', out.kills); if (out.bosses.length) cntAdd(c, 'boss', out.bosses.length);
+   if (out.gold > 0) cntAdd(c, 'huntG', out.gold); if (onT > 0) cntAdd(c, 'huntSec', Math.round(onT));   // 2026-11-23 세부 기록
+-  if (offline >= 60 && !out.died) out.life = offlineLife(c, offEff * (1 - HUNT.offlineHunt));
++  if (offline >= 60 && !out.died) { out.life = offlineLife(c, offEff * (1 - HUNT.offlineHunt)); if (out.life?.gold > 0) cntAdd(c, 'offG', out.life.gold); }   // 경제 기록 보완: 사냥 중 자리 비움의 마을 일 골드도 offG (예전엔 빠졌음)
+   if (out.died) {
+     cntAdd(c, 'died');
+     const lost = Math.floor(h.gold * HUNT.deathLoss);

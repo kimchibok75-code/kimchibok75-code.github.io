@@ -1,0 +1,42 @@
+﻿치복 타운 생활 4단계 — 사용자가 그려 주실 이미지 목록 (2026-11-25)
+
+■ 1. 장신구 18종 — ✅ 2026-11-25 사용자 그림 적용 완료 (아래는 기록용)
+규격: 256×256 PNG, 투명 배경, 물건이 가운데, 검은 두꺼운 외곽선은 넣지 않아도 됨(스크립트가 넣음) — 또는 지난번처럼 한 판에 여러 개 그려서 파일 이름에 왼쪽부터 순서대로 이름을 적어 주셔도 됩니다.
+품질별 그림은 따로 안 그립니다 (품질은 화면 색 · 효과로 구분).
+넣을 곳: 텍스쳐 템플릿/생활/재료/item-<아이템 ID>.png (지금은 같은 이름의 임시 그림이 있음 → 덮어쓰기)
+게임 파일: assets/img/town/item-<아이템 ID>.webp (life-art.py가 만듦)
+
+1. 구리 반지 — ID ring_copper — 파일 item-ring_copper.png — 부위 반지 · 성향 균형
+2. 루비 반지 — ID ring_ruby — 파일 item-ring_ruby.png — 부위 반지 · 성향 전투
+3. 에메랄드 반지 — ID ring_emerald — 파일 item-ring_emerald.png — 부위 반지 · 성향 생활
+4. 호박석 반지 — ID ring_amber — 파일 item-ring_amber.png — 부위 반지 · 성향 생활
+5. 다이아 반지 — ID ring_diamond — 파일 item-ring_diamond.png — 부위 반지 · 성향 전투
+6. 엄니 반지 — ID ring_tusk — 파일 item-ring_tusk.png — 부위 반지 · 성향 전투
+7. 수정 목걸이 — ID neck_quartz — 파일 item-neck_quartz.png — 부위 목걸이 · 성향 균형
+8. 사파이어 목걸이 — ID neck_sapphire — 파일 item-neck_sapphire.png — 부위 목걸이 · 성향 생활
+9. 협곡의 목걸이 — ID neck_canyon — 파일 item-neck_canyon.png — 부위 목걸이 · 성향 전투
+10. 별빛 목걸이 — ID neck_star — 파일 item-neck_star.png — 부위 목걸이 · 성향 균형
+11. 구리 귀걸이 — ID ear_copper — 파일 item-ear_copper.png — 부위 귀걸이 · 성향 균형
+12. 자수정 귀걸이 — ID ear_amethyst — 파일 item-ear_amethyst.png — 부위 귀걸이 · 성향 생활
+13. 화염 귀걸이 — ID ear_ember — 파일 item-ear_ember.png — 부위 귀걸이 · 성향 전투
+14. 금서의 귀걸이 — ID ear_library — 파일 item-ear_library.png — 부위 귀걸이 · 성향 전투
+15. 원목 팔찌 — ID brace_wood — 파일 item-brace_wood.png — 부위 팔찌 · 성향 생활
+16. 독니 팔찌 — ID brace_cobra — 파일 item-brace_cobra.png — 부위 팔찌 · 성향 전투
+17. 태엽 팔찌 — ID brace_clock — 파일 item-brace_clock.png — 부위 팔찌 · 성향 전투
+18. 달빛 팔찌 — ID brace_moon — 파일 item-brace_moon.png — 부위 팔찌 · 성향 생활
+
+■ 2. 생활 건물 3종 — ✅ 2026-11-25 사용자 그림 적용 완료 (아래는 기록용)
+규격: 차지하는 칸 × 64px + 여백, 위에서 내려다본 80/20 시점, 투명 배경, 차지하는 칸의 왼쪽 위 기준
+넣을 곳: 텍스쳐 템플릿/생활/건물/
+1. 경매장 — b-auction.png — 6×4칸 (448×380)
+2. 공방 — b-workshop.png — 6×4칸 (448×380)
+3. 세공소 — b-jeweler.png — 5×4칸 (384×380)
+
+■ 3. 빠진 물고기 1종
+1. 대왕문어 — ID f60 — 텍스쳐 템플릿/내 디자인/물고기/물고기_0060_대왕문어.png (기존 물고기 그림과 같은 규격) → fish-art.py
+
+■ 4. 있으면 좋은 것 (지금은 이모지로 보임)
+1. 생활 스킨 교환권 조각 — 지금 🧩 — 256×256, 텍스쳐 템플릿/생활/재료/item-lsk_shard.png
+
+■ 다시 그리지 않아도 되는 것 (이미 적용됨)
+재료 · 가공품 · 세공석 · 전리품 · 보스 소재 57종, 장신구 18종, 생활 건물 3종(경매장 · 공방 · 세공소), 목재 · 석재, 기본 · 희귀 나무와 바위, 그루터기 · 돌조각, 생활 도구 스킨 15세트 90부위

@@ -1,0 +1,8 @@
+# D1 거래 안전 사전 시험용 작은 Worker (로컬에서만: wrangler dev --local). 진짜 DB와 연결 안 됨
+name = "d1tx-test"
+main = "worker.js"
+compatibility_date = "2026-10-01"
+[[d1_databases]]
+binding = "DB"
+database_name = "d1tx-test"
+database_id = "00000000-0000-0000-0000-000000000000"

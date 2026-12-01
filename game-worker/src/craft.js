@@ -1,0 +1,253 @@
+// 가공 · 제작 · 장신구 서버 (2026-11-25 생활 대개편 4단계, 개발 환경). 규칙: assets/js/game-craft.js
+// - 주문: 재료 · 골드를 먼저 빼고 life.cq에 씨앗(seed)과 함께 적음 → 결과는 씨앗 + 순번으로 정해짐 (재접속 · 반복 요청으로 재추첨 불가)
+// - 받기: 끝난 개수만큼 가공품은 재료 가방에, 장신구는 mk_items에 (uuid = 주문 id + 순번 → INSERT OR IGNORE, 캐릭터 저장과 한 batch라 두 번 생기지 않음)
+//   장신구 가방(state 'bag')이 100개면 완성품 보관(state 'stored')으로
+// - 장착 · 해제 · 분해 · 보관함에서 꺼내기도 캐릭터 저장과 같은 batch + 가드 (mk_g_item)
+import { QUALS, QUAL_BY, CRAFT, qtyMaxOf, REC_BY, ACC_BY, recOpen, recSk, craftTimeMul, craftXp, cookMoreP, cqCap, cqView, cqBld, haveOf, rollAcc, qualOdds, salvageOf, accSlotN, accSlotCost, accEquipped } from '../../assets/js/game-craft.js';
+import { ACC_SLOTS, accWorn, WEAR, WEAR_DAY, foodTake } from '../../assets/js/game-rules.js';
+import { FURN_BY, furnCheck, furnKeep, roomOf } from '../../assets/js/game-house.js';
+import { LIFE2, LIFE6, matAdd, lskTrack, prepOfItem, MAT_BY, LIFE_INFO, lifeGain } from '../../assets/js/game-life.js';
+import { LDISH_BY, LD_ING, ldKey, ldScore, ldRoll, gmEat, ldDishOf, LD_MEH_K } from '../../assets/js/game-legend.js';
+import { isBigFish, FISH_BY, CROP_BY } from '../../assets/js/game-rules.js';
+import { FOOD_BY, FOOD_MIN, foodOn, foodsOn, foodMin, FOOD_SLOTS, foodCraftMul, LURES, lureUseCheck, lureActivate, foodBase } from '../../assets/js/game-rules.js';
+
+const fail = (status, msg) => { const e = new Error(msg); e.status = status; e.mkHttp = true; throw e; };
+const G = DB => DB.prepare('INSERT INTO mk_g_item (x) SELECT 1 WHERE changes() = 0');
+const on = () => { if (!LIFE2.craft) fail(403, '제작은 아직 준비 중이에요'); };
+const cnt = (c, k, n = 1) => { const C = c.life.cnt || (c.life.cnt = {}); C[k] = (C[k] || 0) + n; };
+
+// 장착한 장신구 · 설치한 가구 실물 읽기 (play · 내 정보에서 한 번). 둘 다 없으면 DB를 안 읽음 (2026-11-25 가구도 같은 한 번에)
+export async function accLoad(env, c, uid) {
+  const acc = accEquipped(c), fu = (c.life.house?.furn || []).map(p => p.u), ids = [...acc, ...fu]; if (!ids.length) { c._acc = []; c._furn = []; return; }
+  const rows = (await env.DB.prepare(`SELECT uuid, tpl, data, state FROM mk_items WHERE owner = ? AND state IN ('equip', 'placed') AND uuid IN (${ids.map(() => '?').join(',')})`).bind(uid, ...ids).all()).results;
+  const map = r => ({ uuid: r.uuid, tpl: r.tpl, data: JSON.parse(r.data || '{}') });
+  c._acc = rows.filter(r => r.state === 'equip').map(map); c._furn = rows.filter(r => r.state === 'placed').map(map);
+  { const now = Date.now(), w = c._acc.filter(x => accWorn(x.data, now)); if (w.length) { c._worn = w.map(x => x.uuid); c._acc = c._acc.filter(x => !accWorn(x.data, now)); } }   // 2026-11-26 사용 기간이 끝난 장신구는 칸에서 빠짐 (play가 'worn'으로)
+  const ok = new Set(c._acc.map(x => x.uuid)); for (const t of Object.keys(c.life.jw || {})) c.life.jw[t] = (c.life.jw[t] || []).filter(u => ok.has(u));   // 없어진 것은 칸에서 뺌
+  const okF = new Set(c._furn.map(x => x.uuid)); if (c.life.house?.furn) c.life.house.furn = c.life.house.furn.filter(p => okF.has(p.u));   // 팔렸거나 없는 가구는 배치에서 뺌 (복구 · 복제 막기)
+}
+const take = (c, id, n) => { const L = c.life; if (id === 'wood' || id === 'stone') L.res[id] -= n; else L.mat[id] -= n; };
+// 2026-11-25 6단계 (GPT 2번): 가구 · 장신구 가방을 따로 100칸씩 (실물 저장소는 mk_items 그대로, tpl로 나눠 셈 → 지워지는 것 없음)
+const isFurn = tpl => String(tpl || '').startsWith('furn_');
+const bagCount = async (DB, uid, furn) => (await DB.prepare(`SELECT COUNT(*) n FROM mk_items WHERE owner = ? AND state = 'bag' AND substr(tpl, 1, 5) ${furn ? '=' : '<>'} 'furn_'`).bind(uid).first()).n || 0;
+const give = (c, id, n) => { const L = c.life; if (id === 'wood' || id === 'stone') { L.res[id] = (L.res[id] || 0) + n; return n; } return matAdd(c, id, n); };
+
+export function craftOrderH(c, b, at) {
+  on(); const r = REC_BY[String(b.r || '')], n = Math.floor(+b.n || 0); if (!r) fail(400, '없는 제작법이에요');
+  if (!recOpen(c, r)) fail(400, `${LIFE_INFO[recSk(r)].n} Lv.${r.min}부터 만들 수 있어요`);
+  if (!(n >= 1 && n <= qtyMaxOf(r))) fail(400, `수량은 1~${qtyMaxOf(r)}개예요`);
+  const Q = Array.isArray(c.life.cq) ? c.life.cq : (c.life.cq = []); if (Q.filter(o => cqBld(o) === r.bld).length >= cqCap(c)) fail(400, `${({ workshop: '공방', cafe: '카페', restaurant: '레스토랑', jeweler: '세공소' })[r.bld] || '제작'} 대기열이 꽉 찼어요 (${cqCap(c)}칸)`);   // 2026-11-25 건물마다 따로
+  for (const [id, q] of Object.entries(r.in)) if (haveOf(c, id) < q * n) fail(400, `재료가 모자라요 (${id} ${haveOf(c, id)} / ${q * n})`);
+  const fee = r.fee * n; if ((c.gold || 0) < fee) fail(400, '골드가 부족해요');
+  // NPC에게 산 재료가 들어가면 그 비율을 적어 둠 (결과물도 NPC 출처 → NPC가 다시 안 삼, 분해해도 따라감)
+  let npcIn = 0, allIn = 0; const N = c.life.matNpc || {};
+  for (const [id, q] of Object.entries(r.in)) { const need = q * n, t = Math.min(need, Math.floor(N[id] || 0)); if (t > 0) N[id] -= t; npcIn += t; allIn += need; take(c, id, need); }
+  const seed = crypto.randomUUID(), o = { id: 'o' + seed.slice(0, 12), r: r.id, n, at, seed, got: 0, npc: allIn ? Math.round(npcIn / allIn * 1000) / 1000 : 0, fee, ...(r.uniq && { qo: qualOdds(c, r) }), ...((sp => sp < 1 && { spd: Math.round(sp * 1e4) / 1e4 })(foodCraftMul(c, at) * craftTimeMul(c, r) / (b._local && b.lf5 ? 10 : 1))) };   /* 2026-11-27 제작 레벨: 시간 Lv.100 −30% (주문할 때) */   /* 2026-11-27 생활 10배속(테스트 서버만)이면 제작 시간 ÷10 */   /* 2026-11-25 과일차: 주문할 때만 정함 (이미 넣은 주문은 안 바뀜) */   // qo: 주문할 때의 품질 확률 (받는 때 레벨이 바뀌어도 같음)
+  Q.push(o); return { order: { id: o.id, r: r.id, n }, fee, _spend: fee };
+}
+export function craftCancelH(c, b, at) {
+  on(); const V = cqView(c, at), o = V.find(x => x.id === String(b.id || '')); if (!o) fail(400, '없는 주문이에요');
+  if (o.started || o.got) fail(400, '이미 시작한 주문은 취소할 수 없어요');
+  const r = REC_BY[o.r]; if (r.ld) { const Q0 = c.life.cq.find(x => x.id === o.id); for (const { t, v } of Q0.li || []) ldBag(c, t).push(v); if (Q0.lf) (c.life.fbag ||= []).push(Q0.lf); if (Q0.lc) (c.life.farm.bag ||= []).push(Q0.lc); c.life.cq = c.life.cq.filter(x => x.id !== o.id); return { cancelled: o.id }; }   // 2026-11-27 전설 요리: 물고기 · 작물을 가방으로 (가방 칸이 넘쳐도 돌려줌)
+  for (const [id, q] of Object.entries(r.in)) give(c, id, q * o.n);
+  const N = c.life.matNpc ||= {}; if (o.npc > 0) { const first = Object.keys(r.in)[0]; N[first] = (N[first] || 0) + Math.round(o.npc * Object.values(r.in).reduce((a, q) => a + q * o.n, 0)); }   // 출처 표시도 되돌림 (보수적으로 첫 재료에)
+  c.gold += o.fee || r.fee * o.n; c.life.cq = c.life.cq.filter(x => x.id !== o.id); return { cancelled: o.id, refund: o.fee || r.fee * o.n };
+}
+const CRAFT_XP_SK = r => ({ workshop: 'furn', jeweler: 'acc', restaurant: 'cook' })[r.bld];   // 경험치 = 그 건물 제작 분야 (가공품도 조금)
+export async function craftClaimH(c, b, at, out, env, user) {
+  on(); const V = cqView(c, at, ['workshop', 'jeweler', 'restaurant'].includes(b?.bld) ? b.bld : undefined).filter(o => o.ready > 0); if (!V.length) return { claimed: { mats: {}, items: [] } };   // bld: 그 건물 것만 받기 (없으면 모두). 받을 것이 없으면 바로 끝 (주석에 들어가 빠졌던 것 고침)
+  const DB = env.DB, bag = { a: await bagCount(DB, user.id, false), f: await bagCount(DB, user.id, true) }; const tx = [], mats = {}, items = [], lx = {}, moreN = {}, ldOut = [];
+  for (const o of V) {
+    const r = REC_BY[o.r], Q = c.life.cq.find(x => x.id === o.id);
+    cnt(c, 'cf_' + r.id, r.ld || r.uniq ? o.ready : o.ready * r.qty);   // 2026-11-27 제작법마다 만든 수 (경제 지표)
+    const xs = CRAFT_XP_SK(r); if (xs) { const g = lifeGain(c, xs, craftXp(r) * o.ready, at); if (g) (lx[xs] ||= { k: xs, got: 0, up: 0 }), lx[xs].got += g.got, lx[xs].up += g.up, lx[xs].lv = g.lv; }   // 2026-11-27 제작 경험치 (한 번 만들 때마다)
+    let more = 0; if (!r.uniq && !r.ld && r.bld === 'restaurant' && !r.lure && !r.big) { const p = cookMoreP(c); for (let i = 0; i < o.ready; i++) if (Math.random() < p) more++; }   // 요리 레벨: 하나 더 (Lv.100 30%)
+    if (r.ld) { for (let i = 0; i < o.ready; i++) ldOut.push(ldFinish(c, o, at)); }
+    else if (!r.uniq) { const k = o.ready * r.qty + more, got = give(c, r.out, k); if (more) moreN[r.out] = (moreN[r.out] || 0) + more; mats[r.out] = (mats[r.out] || 0) + got; if (o.npc > 0) { const N = c.life.matNpc ||= {}; N[r.out] = (N[r.out] || 0) + Math.ceil(got * o.npc); } lskTrack(c, 'procUnits', k); cnt(c, 'crP', k); }
+    else for (let i = o.got || 0; i < o.done; i++) {
+      const rolled = rollAcc(c, r, o.seed, i, Array.isArray(Q.qo) ? Q.qo : qualOdds(c, r)), uuid = `${o.id}-${i}`, bk = isFurn(r.out) ? 'f' : 'a', st = bag[bk] < CRAFT.bag ? 'bag' : 'stored'; if (st === 'bag') bag[bk]++;
+      const data = { ...rolled, maker: user.nick, at, ...(o.npc > 0 && { src: 'npc' }) };
+      tx.push(DB.prepare('INSERT OR IGNORE INTO mk_items (uuid, owner, state, tpl, data, at) VALUES (?, ?, ?, ?, ?, ?)').bind(uuid, user.id, st, r.out, JSON.stringify(data), at));
+      items.push({ uuid, tpl: r.out, state: st, ...data }); lskTrack(c, 'craftItems'); if (r.acc) { lskTrack(c, 'craftAcc'); cnt(c, 'crA'); } else cnt(c, 'crF'); cnt(c, 'crQ_' + data.q);
+    }
+    Q.got = o.done;
+  }
+  c.life.cq = c.life.cq.filter(x => x.got < x.n); return { claimed: { mats, items, lx: Object.values(lx), more: moreN, ...(ldOut.length && { ld: ldOut }) }, tx };
+}
+// 장착 칸 늘리기 (산 횟수 순서대로 10_slots 값, 부위마다 최대)
+export function accSlotH(c, b) {
+  on(); const t = String(b.t || ''); if (!ACC_SLOTS[t]) fail(400, '없는 부위예요');
+  if (accSlotN(c, t) >= ACC_SLOTS[t][1]) fail(400, '이 부위는 더 늘릴 수 없어요'); const cost = accSlotCost(c); if (cost == null) fail(400, '모든 칸을 늘렸어요');
+  if ((c.gold || 0) < cost) fail(400, '골드가 부족해요'); const B = c.life.accBuy ||= {}; B[t] = (B[t] || 0) + 1; return { slot: t, n: accSlotN(c, t), _spend: cost };
+}
+export async function accEquipH(c, b, at, out, env, user) {
+  on(); const DB = env.DB, u = String(b.uuid || ''), row = await DB.prepare("SELECT uuid, tpl, data FROM mk_items WHERE uuid = ? AND owner = ? AND state = 'bag'").bind(u, user.id).first(); if (!row) fail(400, '가방에 없는 장신구예요');
+  const d0 = JSON.parse(row.data || '{}'); if (accWorn(d0, at)) fail(400, '사용 기간이 끝난 장신구예요'); const first = !d0.ex; if (first) d0.ex = at + WEAR.accDays * WEAR_DAY; d0.bd = 1;   /* 2026-11-30 사용자: 한 번 착용하면 귀속 (경매장에 못 팖) */   // 2026-11-26 직접 만든 것은 처음 낄 때부터 2주
+  const t = ACC_BY[row.tpl]?.slot; if (!t) fail(400, '장신구가 아니에요'); const A = c.life.jw ||= {}, L = A[t] = (A[t] || []).filter(Boolean), tx = [];
+  if (L.length >= accSlotN(c, t)) { const off = String(b.swap || ''); if (!L.includes(off)) fail(400, `${t} 칸이 꽉 찼어요. 바꿀 장신구를 골라 주세요`);
+    L.splice(L.indexOf(off), 1); tx.push(DB.prepare("UPDATE mk_items SET state = 'bag' WHERE uuid = ? AND owner = ? AND state = 'equip'").bind(off, user.id), G(DB)); c._acc = (c._acc || []).filter(x => x.uuid !== off); }
+  L.push(u); tx.push(DB.prepare("UPDATE mk_items SET state = 'equip', data = ? WHERE uuid = ? AND owner = ? AND state = 'bag'").bind(JSON.stringify(d0), u, user.id), G(DB));
+  (c._acc ||= []).push({ uuid: u, tpl: row.tpl, data: d0 }); return { equipped: u, ex: d0.ex, started: first ? 1 : 0, tx };
+}
+export function accUnequipH(c, b, at, out, env, user) {
+  on(); const u = String(b.uuid || ''), A = c.life.jw || {}, t = Object.keys(A).find(k => (A[k] || []).includes(u)); if (!t) fail(400, '장착하지 않은 장신구예요');
+  A[t] = A[t].filter(x => x !== u); c._acc = (c._acc || []).filter(x => x.uuid !== u);
+  return { unequipped: u, tx: [env.DB.prepare("UPDATE mk_items SET state = 'bag' WHERE uuid = ? AND owner = ? AND state = 'equip'").bind(u, user.id), G(env.DB)] };
+}
+// 분해: 가방 · 보관함의 장신구만 (장착 · 매물 · 정산함은 안 됨). 재료 30% (1개짜리는 0), NPC 출처면 돌려받는 재료도 NPC 출처
+// 2026-11-30 사용자: 여러 개 한 번에 {uuids: [...]} (예전 {uuid}도 됨, 한 번에 100개까지)
+export async function accDismantleH(c, b, at, out, env, user) {
+  on(); const DB = env.DB, us = [...new Set((Array.isArray(b.uuids) ? b.uuids : [b.uuid]).map(x => String(x || '')).filter(Boolean))].slice(0, 100); if (!us.length) fail(400, '분해할 장신구를 골라 주세요');
+  const rows = (await DB.prepare(`SELECT uuid, tpl, data FROM mk_items WHERE owner = ? AND state IN ('bag', 'stored') AND uuid IN (${us.map(() => '?').join(',')})`).bind(user.id, ...us).all()).results;
+  if (rows.length !== us.length) fail(400, '분해할 수 없는 장신구가 있어요 (장착 · 매물 중이면 먼저 빼 주세요)');
+  const back = {}, tx = [];
+  for (const row of rows) { const d = JSON.parse(row.data || '{}'), rid = d.r || Object.values(REC_BY).find(r => r.out === row.tpl)?.id;
+    for (const [id, q] of salvageOf(rid)) { const g = give(c, id, q); back[id] = (back[id] || 0) + g; if (d.src === 'npc' && g > 0) { const N = c.life.matNpc ||= {}; N[id] = (N[id] || 0) + g; } }
+    cnt(c, 'crD'); tx.push(DB.prepare("DELETE FROM mk_items WHERE uuid = ? AND owner = ? AND state IN ('bag', 'stored')").bind(row.uuid, user.id), G(DB)); }
+  return { dismantled: us.length === 1 ? us[0] : us, n: rows.length, back, tx };
+}
+export async function accTakeH(c, b, at, out, env, user) {   // 보관함 → 가방 (가방 100개 미만일 때)
+  on(); const DB = env.DB, u = String(b.uuid || ''), row = await DB.prepare("SELECT tpl FROM mk_items WHERE uuid = ? AND owner = ? AND state = 'stored'").bind(u, user.id).first(); if (!row) fail(400, '보관함에 없는 물건이에요');
+  const F = isFurn(row.tpl), n = await bagCount(DB, user.id, F); if (n >= CRAFT.bag) fail(400, `${F ? '가구' : '장신구'} 가방이 꽉 찼어요 (${CRAFT.bag}개)`); return { taken: u, tx: [DB.prepare("UPDATE mk_items SET state = 'bag' WHERE uuid = ? AND owner = ? AND state = 'stored'").bind(u, user.id), G(DB)] };
+}
+// 내 장신구 전부 (가방 · 보관함 · 장착 · 매물 · 정산함)
+export async function accList(env, user) {
+  const rows = (await env.DB.prepare("SELECT uuid, tpl, data, state FROM mk_items WHERE owner = ? AND state IN ('bag', 'stored', 'equip', 'listed', 'mail') ORDER BY at DESC LIMIT 400").bind(user.id).all()).results;
+  return { items: rows.map(r => ({ uuid: r.uuid, tpl: r.tpl, state: r.state, data: JSON.parse(r.data || '{}') })), bag: CRAFT.bag, bagF: CRAFT.bag };   // 2026-11-25 가구 · 장신구 가방 각각 100
+}
+// 시험용 (테스트 서버 · localhost만): 대기열 시각을 ms만큼 앞으로 당김 = 그만큼 시간이 흐른 것과 같음 (접속을 끊은 동안 진행 시험)
+export function craftSkipH(c, b) { if (!b._local) fail(403, '테스트 서버에서만 돼요'); const ms = Math.max(0, Math.min(864e5, +b.ms || 0)); for (const o of c.life.cq || []) o.at -= ms; return { skipped: ms }; }
+
+// ── 2026-11-25 가구 설치 · 이동 · 철거 (5단계). 아이템 상태(mk_items)와 집 배치(life.house.furn)를 캐릭터 저장과 한 batch로 → 하나라도 어긋나면 모두 되돌림
+const houseOf = c => { const h = c.life.house; if (!h || !h.d) fail(400, '먼저 치복동에 집을 지어 주세요'); h.furn = Array.isArray(h.furn) ? h.furn : []; return h; };
+// 2026-11-25 돌리기: r = 0~3 (바닥 가구만, 정수 0~3이 아니면 furnCheck가 거절). 안 보내면 r0 (설치 = 0, 옮기기 = 지금 방향 그대로)
+const spot = (b, r0 = 0) => ({ x: Math.floor(+b.x), y: Math.floor(+b.y), f: +b.f ? 1 : 0, r: b.r == null || b.r === '' ? r0 : +b.r });
+export async function furnPlaceH(c, b, at, out, env, user) {
+  on(); const h = houseOf(c), DB = env.DB, u = String(b.uuid || ''), row = await DB.prepare("SELECT uuid, tpl, data FROM mk_items WHERE uuid = ? AND owner = ? AND state IN ('bag', 'stored')").bind(u, user.id).first();
+  if (!row || !FURN_BY[row.tpl]) fail(400, '가방에 없는 가구예요'); const it = { uuid: row.uuid, tpl: row.tpl, data: JSON.parse(row.data || '{}') }, P = [...h.furn, { u, ...spot(b) }], chk = furnCheck(h.lv, P, [...(c._furn || []), it]);
+  if (!chk.ok) fail(400, chk.err); h.furn = P; (c._furn ||= []).push(it); cnt(c, 'fuPlace');
+  return { placed: u, tx: [DB.prepare("UPDATE mk_items SET state = 'placed' WHERE uuid = ? AND owner = ? AND state IN ('bag', 'stored')").bind(u, user.id), G(DB)] };
+}
+export function furnMoveH(c, b, at, out, env, user) {   // 원래 자리 → 새 자리(· 방향)를 한 번에 (실패하면 원래 자리 그대로). 돌리기 = 같은 자리 + 새 r
+  on(); const h = houseOf(c), u = String(b.uuid || ''), i = h.furn.findIndex(p => p.u === u); if (i < 0) fail(400, '설치하지 않은 가구예요');
+  const P = h.furn.map((p, k) => (k === i ? { u, ...spot(b, p.r || 0) } : p)), chk = furnCheck(h.lv, P, c._furn || []); if (!chk.ok) fail(400, chk.err); h.furn = P;
+  return { moved: u, r: P[i].r, tx: [env.DB.prepare("UPDATE mk_items SET state = 'placed' WHERE uuid = ? AND owner = ? AND state = 'placed'").bind(u, user.id), G(env.DB)] };
+}
+export async function furnRemoveH(c, b, at, out, env, user) {   // 철거 → 가방 (꽉 차면 보관함). 배치 기록이 없는 '설치' 상태(복구 등으로 남은 것)도 여기서 꺼냄
+  on(); const h = houseOf(c), DB = env.DB, u = String(b.uuid || ''), n = await bagCount(DB, user.id, true), st = n < CRAFT.bag ? 'bag' : 'stored';
+  if (!h.furn.some(p => p.u === u) && !(c._furn || []).some(x => x.uuid === u)) fail(400, '설치하지 않은 가구예요');
+  h.furn = h.furn.filter(p => p.u !== u); c._furn = (c._furn || []).filter(x => x.uuid !== u);
+  return { removed: u, to: st, tx: [DB.prepare("UPDATE mk_items SET state = ? WHERE uuid = ? AND owner = ? AND state = 'placed'").bind(st, u, user.id), G(DB)] };
+}
+// 2026-11-26 집 꾸미기 새 편집기: 화면에서 마음대로 바꾼 뒤 '저장'에 한 번만 → 배치 전체를 받아 한꺼번에 검사 · 적용
+// b.layout = [{u, x, y, r, f}] (새 배치 전체), b.rid = 같은 저장을 두 번 보내도 한 번만 (선택)
+// - 내 가구(가방 · 보관함 · 설치)만, 같은 uuid 두 번 X, furnCheck(범위 · 겹침 · 한도 · 문 앞 · 갇힌 칸)로 배치 전체를 검사 → 하나라도 어긋나면 통째로 거절
+// - 새로 놓은 것 → 'placed', 빠진 것 → 'bag' (가구 가방이 꽉 차면 'stored', 지우지 않음), 그대로인 것도 '아직 설치 중'인지 가드 → 캐릭터 저장과 한 batch
+export async function furnSaveH(c, b, at, out, env, user) {
+  on(); const h = houseOf(c), DB = env.DB, L0 = b.layout;
+  if (!Array.isArray(L0)) fail(400, '배치가 이상해요'); if (L0.length > 200) fail(400, '가구가 너무 많아요');
+  const rid = b.rid == null ? '' : String(b.rid).slice(0, 40); if (rid && h.sr === rid) return { saved: h.furn.length, same: 1 };   // 같은 저장을 다시 보냄 (응답을 못 받고 다시 누름)
+  const L = L0.map(p => ({ u: String(p?.u ?? ''), x: +p?.x, y: +p?.y, f: p?.f == null || p?.f === '' ? 0 : +p.f, r: p?.r == null || p?.r === '' ? 0 : +p.r }));
+  const seen = new Set(); for (const p of L) { if (!p.u) fail(400, '없는 가구예요'); if (seen.has(p.u)) fail(400, '같은 가구를 두 번 놓을 수 없어요'); seen.add(p.u); }
+  const rows = L.length ? (await DB.prepare(`SELECT uuid, tpl, data, state FROM mk_items WHERE owner = ? AND state IN ('bag', 'stored', 'placed') AND uuid IN (${L.map(() => '?').join(',')})`).bind(user.id, ...L.map(p => p.u)).all()).results : [];
+  const byU = Object.fromEntries(rows.map(r => [r.uuid, r]));
+  for (const p of L) { const r = byU[p.u]; if (!r) fail(400, '내 가방 · 보관함에 없는 가구가 있어요'); if (!FURN_BY[r.tpl]) fail(400, '가구가 아닌 물건이 있어요'); }
+  const items = rows.map(r => ({ uuid: r.uuid, tpl: r.tpl, data: JSON.parse(r.data || '{}') })), chk = furnCheck(h.lv, L, items); if (!chk.ok) fail(400, chk.err);
+  const newU = new Set(L.map(p => p.u)), oldU = new Set([...h.furn.map(p => p.u), ...(c._furn || []).map(x => x.uuid)]);
+  const added = L.filter(p => byU[p.u].state !== 'placed'), kept = L.filter(p => byU[p.u].state === 'placed'), removed = [...oldU].filter(u => !newU.has(u));
+  const fromBag = added.filter(p => byU[p.u].state === 'bag').length; let room = removed.length ? CRAFT.bag - (await bagCount(DB, user.id, true) - fromBag) : 0;
+  const to = {}, tx = [];
+  for (const p of added) tx.push(DB.prepare("UPDATE mk_items SET state = 'placed' WHERE uuid = ? AND owner = ? AND state = ?").bind(p.u, user.id, byU[p.u].state), G(DB));
+  for (const p of kept) tx.push(DB.prepare("UPDATE mk_items SET state = 'placed' WHERE uuid = ? AND owner = ? AND state = 'placed'").bind(p.u, user.id), G(DB));   // 저장하는 사이 팔리거나 분해됐으면 통째로 되돌림
+  for (const u of removed) { const st = room > 0 ? 'bag' : 'stored'; if (st === 'bag') room--; to[u] = st; tx.push(DB.prepare("UPDATE mk_items SET state = ? WHERE uuid = ? AND owner = ? AND state = 'placed'").bind(st, u, user.id), G(DB)); }
+  h.furn = L.map(p => ({ u: p.u, x: p.x, y: p.y, f: p.f, r: p.r })); if (rid) h.sr = rid; c._furn = items; cnt(c, 'fuSave');
+  return { saved: L.length, added: added.length, removed: removed.length, to, tx };
+}
+// 집 단계가 바뀐 뒤 · 가구 크기가 바뀐 뒤 (2026-11-25 침대 · 테이블): 안 맞는 가구만 보관함으로 (지우지 않음). play()가 요청마다 부름 → 다 맞으면 바로 끝
+export async function furnRefit(c, env, user) {
+  const h = c.life.house; if (!h?.furn?.length || furnCheck(h.lv, h.furn, c._furn || []).ok) return []; const K = furnKeep(h.lv, h.furn, c._furn || []); if (!K.out.length) return [];
+  h.furn = K.keep; c._furn = (c._furn || []).filter(x => !K.out.some(p => p.u === x.uuid)); const st = 'stored'; return K.out.map(p => env.DB.prepare("UPDATE mk_items SET state = ? WHERE uuid = ? AND owner = ? AND state = 'placed'").bind(st, p.u, user.id));
+}
+// 다른 사람 집 안 (누구나): 단계 · 배치 · 가구 종류 · 품질 (15초 기억)
+const ROOM_MEM = new Map();
+export async function houseRoom(env, id) {
+  id = Math.floor(+id); const m = ROOM_MEM.get(id); if (m && Date.now() - m.at < 15e3) return m.v;
+  const r = await env.DB.prepare('SELECT life FROM characters WHERE user_id = ?').bind(id).first(); if (!r) fail(404, '없는 집이에요');
+  let h = {}; try { h = JSON.parse(r.life || '{}').house || {}; } catch {}
+  const P = Array.isArray(h.furn) ? h.furn : [], rows = P.length ? (await env.DB.prepare(`SELECT uuid, tpl, data FROM mk_items WHERE owner = ? AND state = 'placed' AND uuid IN (${P.map(() => '?').join(',')})`).bind(id, ...P.map(p => p.u)).all()).results : [];
+  const by = Object.fromEntries(rows.map(x => [x.uuid, x])), v = { lv: h.lv || 0, furn: P.filter(p => by[p.u]).map(p => ({ ...p, tpl: by[p.u].tpl, q: JSON.parse(by[p.u].data || '{}').q || 'normal', ...(h.aq?.[p.u]?.id && { aq: { id: h.aq[p.u].id, len: h.aq[p.u].len } }) })) };   // aq: 수조 물고기 (2026-11-26)
+  if (ROOM_MEM.size > 300) ROOM_MEM.clear(); ROOM_MEM.set(id, { at: Date.now(), v }); return v;
+}
+export const houseRoomReset = id => ROOM_MEM.delete(Math.floor(+id));
+
+// ── 2026-11-25 6단계: 카페 식재료 손질 · 요리 사용 ──
+// 손질: 물고기 가방(life.fbag) · 작물 가방(life.farm.bag)의 고른 것(k) → 식재료 (수율은 game-life.js PREP). 창고 · 도감 · 낚은 기록(cnt)은 그대로
+// 전설은 기본 대상이 아님: legend: 1을 같이 보내야 (화면이 한 번 더 확인)
+const cook = () => { if (!LIFE6.cook || !LIFE2.craft) fail(403, '요리는 아직 준비 중이에요'); };
+export function cookPrepH(c, b) {   // 2026-11-27 사용자: 식재료마다 합친 뒤 소수점 아래는 버림 (조각을 모아 두지 않음), 합쳐서 1개도 안 나오면 손질 안 됨
+  cook(); const L = c.life, tot = {}, n = { fish: 0, crop: 0 }, pick = {};
+  for (const [kind, list, src] of [['fish', b.fish, L.fbag || []], ['crop', b.crop, L.farm?.bag || []]]) {
+    const ks = new Set((Array.isArray(list) ? list : []).slice(0, 300).map(Number)); pick[kind] = ks;
+    for (const it of src.filter(x => ks.has(+x.k))) { const P = prepOfItem(kind, it.id); if (!P) fail(400, '손질할 수 없는 것이 있어요'); if (P.legend && !b.legend) fail(400, '전설은 따로 확인한 뒤 손질해요');
+      tot[P.to] = (tot[P.to] || 0) + P.n; for (const [id, q] of Object.entries(P.ex || {})) tot[id] = (tot[id] || 0) + q; n[kind]++; }
+  }
+  if (!n.fish && !n.crop) fail(400, '손질할 것을 골라 주세요');
+  const whole = Object.fromEntries(Object.entries(tot).map(([id, q]) => [id, Math.floor(Math.round(q * 100) / 100)]));
+  if (!Object.values(whole).some(q => q >= 1)) fail(400, '손질하면 식재료가 1개 이상 나와야 해요 (소수점 아래는 버려져요). 더 골라 주세요');
+  L.fbag = (L.fbag || []).filter(it => !pick.fish.has(+it.k)); if (L.farm) L.farm.bag = (L.farm.bag || []).filter(it => !pick.crop.has(+it.k));
+  const got = {}; for (const [id, q] of Object.entries(whole)) if (q >= 1) got[id] = matAdd(c, id, q);
+  delete L.prepR;   // 예전 조각 모으기 기록은 없앰
+  cnt(c, 'prepF', n.fish); cnt(c, 'prepC', n.crop); return { prepped: n, got };
+}
+// 요리 사용: 한 번에 1종 30분. 다른 요리가 켜져 있으면 replace: 1이 있어야 (화면 확인창), 같은 요리는 다시 30분으로 (쌓이지 않음)
+export function foodUseH(c, b, at) {
+  cook(); const id = String(b.id || ''), F = FOOD_BY[id]; if (!F) fail(400, '없는 요리예요');
+  if (Math.floor(c.life.mat?.[id] || 0) < 1) fail(400, '요리가 없어요');
+  // 2026-11-26 사용자: 동시에 3종까지. 같은 요리는 시간만 다시, 칸이 다 찼으면 drop(뺄 요리 id)이 있어야 (화면에서 고름)
+  const L = foodsOn(c, at).map(x => ({ ...x })), same = L.find(x => foodBase(x.id) === foodBase(id)), until = at + foodMin(F) * 60e3;   // 2026-12-01 대용량 · 보통은 같은 음식 (칸 하나)
+  if (same && same.until > until) fail(400, `${FOOD_BY[same.id].n} 효과가 더 오래 남아 있어요 (먹으면 시간이 줄어요)`);
+  if (!same && L.length >= FOOD_SLOTS) { const di = L.findIndex(x => x.id === b.drop); if (di < 0) fail(409, `요리 효과는 ${FOOD_SLOTS}개까지예요. 뺄 효과를 골라 주세요`); L.splice(di, 1); }
+  foodTake(c, id, 1); c.life.mat[id] -= 1; if (same) Object.assign(same, { id, until, at }); else L.push({ id, until, at }); c.life.food = L;   /* 2026-11-26 산 음식(기한 가까운 것)부터 먹음 */ cnt(c, 'foodUse'); cnt(c, 'fu_' + id); return { food: c.life.food };
+}
+// 🍱 2026-12-01 대용량 음식은 레스토랑 제작법 (game-craft.js make_big_*)
+// 🌟 2026-11-30 전설 요리 v2 (사용자): 전설 재료 아무거나 통째로 2개 (물고기 가방 · 작물 가방, 같은 종류 2개도 됨) → 그 조합의 요리. 실패 없음
+//   b.items = [{ t: 'f' | 'c', k }, { t, k }]. 대기열에서 개당 30분 (LD_SEC, 요리 레벨로 줄어듦). 옵션은 받을 때 랜덤 (두 재료 값이 비쌀수록 좋은 옵션)
+const ldBag = (c, t) => (t === 'f' ? (c.life.fbag ||= []) : ((c.life.farm ||= {}).bag ||= []));
+export function ldCookH(c, b, at) {
+  cook(); const L = c.life, it = Array.isArray(b.items) ? b.items.slice(0, 3) : [];
+  if (it.length !== 2) fail(400, '전설 재료 2개를 골라 주세요');
+  const pick = it.map(x => { const t = x?.t === 'c' ? 'c' : 'f', bag = ldBag(c, t), i = bag.findIndex(y => +y.k === +x.k), v = bag[i], D = v && (t === 'f' ? FISH_BY : CROP_BY)[v.id];
+    if (!v || D?.grade !== 'legend' || !LD_ING[v.id]) fail(400, '가방에서 전설 물고기 · 채소 · 과일을 골라 주세요'); return { t, v }; });
+  if (pick[0].t === pick[1].t) fail(400, '전설 물고기 하나 + 전설 채소 · 과일 하나를 골라 주세요');   // 2026-11-30 사용자: 물고기 + 작물만
+  if (!recOpen(c, REC_BY.make_ldish)) fail(400, `전설 요리는 요리 Lv.${REC_BY.make_ldish.min}부터 만들 수 있어요`);   // 2026-11-27 사용자
+  const Q = Array.isArray(L.cq) ? L.cq : (L.cq = []); if (Q.filter(o => cqBld(o) === 'restaurant').length >= cqCap(c)) fail(400, `레스토랑 대기열이 꽉 찼어요 (${cqCap(c)}칸)`);
+  for (const { t, v } of pick) { const bag = ldBag(c, t); bag.splice(bag.findIndex(y => y === v), 1); }
+  cnt(c, 'ldCook');
+  const r = REC_BY.make_ldish, sp = craftTimeMul(c, r) / (b._local && b.lf5 ? 10 : 1), seed = crypto.randomUUID(), key = ldKey(pick[0].v.id, pick[1].v.id);
+  const o = { id: 'o' + seed.slice(0, 12), r: r.id, n: 1, at, seed, got: 0, npc: 0, fee: 0, ld: key, li: pick.map(({ t, v }) => ({ t, v })), ...(sp < 1 && { spd: Math.round(sp * 1e4) / 1e4 }) }; Q.push(o);
+  return { order: { id: o.id, r: r.id, n: 1, ld: key } };
+}
+// 받을 때: 그 조합 요리 1개 + 랜덤 옵션 (처음 만든 조합이면 도감에 기록)
+function ldFinish(c, o, at) {
+  const L = c.life, Q = (L.cq || []).find(x => x.id === o.id) || o, li = Q.li || [{ v: Q.lf }, { v: Q.lc }], key = Q.ld || ldKey(li[0]?.v?.id, li[1]?.v?.id);
+  if (!key || !LDISH_BY[key]) return { err: 1 };
+  const d = ldDishOf(key), meh = d.id === 'meh', s0 = ldScore(li[0]?.v?.p, li[1]?.v?.p), s = meh ? Math.round(s0 * LD_MEH_K * 1000) / 1000 : s0;   // 2026-11-30 숨겨진 레시피가 아니면 그저 그런 요리 (점수 × LD_MEH_K)
+  const opt = ldRoll(s), R = L.ldr ||= {}, M = L.ldm ||= {}, fresh = meh ? !M[key] : !R[key], A = Array.isArray(L.ldi) ? L.ldi : (L.ldi = []);
+  const iv = Math.round((+li[0]?.v?.p || 0) + (+li[1]?.v?.p || 0) + (REC_BY.make_ldish?.fee || 0));   // 2026-11-30 지시서 32: 거래 기준 가치 = 재료 두 개 실제 값 + 제작비
+  const item = { k: L.ldk = (L.ldk || 0) + 1, d: d.id, o: opt, s, at, iv }; A.push(item); if (fresh) { if (meh) M[key] = at; else R[key] = [at, d.a, d.b]; }
+  return { id: d.id, combo: key, k: item.k, o: opt, s, fresh: fresh ? 1 : 0, meh: meh ? 1 : 0 };
+}
+// 먹기: 가진 전설 요리(k) 1개 → 옵션이 미식 스펙(life.gm)에 더해짐 (효과마다 상한). 먹은 횟수 cnt.ld_<조합>
+export function ldEatH(c, b) {
+  cook(); const A = Array.isArray(c.life.ldi) ? c.life.ldi : [], i = A.findIndex(x => +x.k === +b.k); if (i < 0) fail(400, '그 전설 요리가 없어요');
+  const x = A.splice(i, 1)[0], add = gmEat(c, x.o); cnt(c, 'ld_' + x.d); cnt(c, 'ldEat'); if ((x.o || []).some(o => +o?.[2] >= .9)) cnt(c, 'ldTop');   /* 2026-12-01 최상 등급 먹기 (칭호) */ return { ldEat: { d: x.d, k: x.k, add, gm: c.life.gm } };
+}
+// 2026-11-25 7단계: 특수 미끼 · 특수 비료 켜기 (재료 가방에서 1개 → life.lure 칸에 횟수). 규칙은 game-rules.js LURES
+// 같은 것이면 횟수를 더하고, 다른 것이 켜져 있으면 replace: 1이 있어야 (409, 화면 확인창). 이미 최고 단계라 효과가 없는 기본형은 거절 (아이템을 안 씀)
+export function lureUseH(c, b) {   // 2026-11-30 사용자: 체크박스 {id, on} — 켜 두면 쓸 때마다 소모 (같은 종류의 다른 것은 꺼짐), 끄면 뜯은 것은 그대로
+  cook(); const id = String(b.id || ''), L = LURES[id]; if (!L) fail(400, '없는 아이템이에요'); const on = b.on !== false && b.on !== 0;
+  const why = lureUseCheck(c, id, on); if (why) fail(400, why);
+  const s = lureActivate(c, id, on); if (on) cnt(c, 'lureUse'); return { lure: c.life.lure, on: s ? { k: L.k, ...s } : null };
+}
+// 2026-11-30 사용자: 같은 요리 자동으로 다시 먹기 켜기 · 끄기 {on}
+// 2026-12-01 사용자: 같은 요리 자동으로 다시 먹기 없앰 (foodAutoH)

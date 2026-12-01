@@ -1,0 +1,113 @@
+[
+ {
+  "tier": 1,
+  "전": {
+   "wood": 878,
+   "mine": 800,
+   "woodXp": 1200,
+   "mineXp": 1200,
+   "woodRare": 139689,
+   "mineRare": 218760,
+   "cast": 342,
+   "fish": 205,
+   "fishXp": 1026,
+   "fishG": 6513,
+   "perPlot": 20,
+   "plots": 6,
+   "crop": 120,
+   "farmXp": 960,
+   "cropG": 4172
+  },
+  "후": {
+   "wood": 814,
+   "mine": 735,
+   "woodXp": 1200,
+   "mineXp": 1200,
+   "woodRare": 129576,
+   "mineRare": 200902,
+   "cast": 304,
+   "fish": 182,
+   "fishXp": 912,
+   "fishG": 5784,
+   "perPlot": 16.7,
+   "plots": 6,
+   "crop": 100,
+   "farmXp": 800,
+   "cropG": 3629
+  }
+ },
+ {
+  "tier": 5,
+  "전": {
+   "wood": 904,
+   "mine": 827,
+   "woodXp": 1200,
+   "mineXp": 1200,
+   "woodRare": 143847,
+   "mineRare": 226208,
+   "cast": 341,
+   "fish": 273,
+   "fishXp": 1200,
+   "fishG": 34860,
+   "perPlot": 25,
+   "plots": 7,
+   "crop": 175,
+   "farmXp": 1200,
+   "cropG": 28554
+  },
+  "후": {
+   "wood": 842,
+   "mine": 762,
+   "woodXp": 1200,
+   "mineXp": 1200,
+   "woodRare": 133884,
+   "mineRare": 208466,
+   "cast": 304,
+   "fish": 243,
+   "fishXp": 1200,
+   "fishG": 30517,
+   "perPlot": 20.8,
+   "plots": 7,
+   "crop": 146,
+   "farmXp": 1167,
+   "cropG": 21371
+  }
+ },
+ {
+  "tier": 10,
+  "전": {
+   "wood": 934,
+   "mine": 858,
+   "woodXp": 1200,
+   "mineXp": 1200,
+   "woodRare": 148531,
+   "mineRare": 234670,
+   "cast": 342,
+   "fish": 339,
+   "fishXp": 1200,
+   "fishG": 1024724,
+   "perPlot": 40,
+   "plots": 9,
+   "crop": 360,
+   "farmXp": 1200,
+   "cropG": 320036
+  },
+  "후": {
+   "wood": 872,
+   "mine": 794,
+   "woodXp": 1200,
+   "mineXp": 1200,
+   "woodRare": 138771,
+   "mineRare": 217125,
+   "cast": 307,
+   "fish": 304,
+   "fishXp": 1200,
+   "fishG": 484877,
+   "perPlot": 33.3,
+   "plots": 9,
+   "crop": 300,
+   "farmXp": 1200,
+   "cropG": 229696
+  }
+ }
+]

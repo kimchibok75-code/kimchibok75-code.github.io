@@ -566,3 +566,34 @@ for (const b of [{ id: 'restaurant', name: '레스토랑', icon: '🍽️', x: 2
   for (const n of NODES) if (!n.off && tileAt(n.x, n.y) === PATH) { n.off = true; solid[n.y * MW + n.x] = 0; }
   for (const b of BUILDINGS) for (let y = b.y; y < b.y + b.h; y++) for (let x = b.x; x < b.x + b.w; x++) solid[y * MW + x] = 1;
 }
+// 32) 2026-11-25 (생활 29번) 사용자: 대장간 길 잇기 (사용자 그림) — ① 북쪽 길 끝(47, 40) → 대장간 왼쪽 아래 → 대장간 · 세공소 앞 길 ② 대장간 서쪽을 돌아 아래쪽(텃밭 위)으로 → 텃밭 쪽 길
+//     맨 마지막이라 나무 · 돌 번호 그대로 (길 위의 것만 치움, 건물 칸은 그대로 막힘)
+{
+  road([[47, 39.4], [47.4, 41.6], [48.6, 43.2], [50.6, 43.4]], .95, 38);
+  road([[45.6, 38.4], [45.2, 41.4], [45.9, 43.9], [47.8, 44.9], [52.5, 45], [56.6, 44.5]], .95, 39);
+  for (let k = DECO.length - 1; k >= 0; k--) { const d = DECO[k]; if (tileAt(d.x, d.y) === PATH) { solid[d.y * MW + d.x] = 0; DECO.splice(k, 1); } }
+  for (const n of NODES) if (!n.off && tileAt(n.x, n.y) === PATH) { n.off = true; solid[n.y * MW + n.x] = 0; }
+  for (const b of BUILDINGS) for (let y = b.y; y < b.y + b.h; y++) for (let x = b.x; x < b.x + b.w; x++) if (tileAt(x, y) === PATH) solid[y * MW + x] = 1;
+}
+// 33) 2026-11-26 (생활 30번) 사용자: 캘 수 있는 나무 · 바위를 1.5배로. 맨 마지막에 번호(i)를 이어 붙여서 예전 번호 · 캔 기록 그대로
+//     숲 · 풀밭에 나무, 자갈 · 풀밭에 바위 (지금 나무 : 바위 비율 그대로). 길 · 건물 · 광장 · 해안 · 가장자리는 피함
+{
+  const R2 = rng(20261126), live = NODES.filter(n => !n.off), nT = Math.round(live.filter(n => n.k === 'tree').length * .5), nR = Math.round(live.filter(n => n.k === 'rock').length * .5);
+  const nearPath = (x, y) => [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1]].some(([dx, dy]) => tileAt(x + dx, y + dy) === PATH);
+  const spot = (k, x, y) => { const t = tileAt(x, y), edge = Math.min(x, y, MW - 1 - x, OMH - 1 - y);
+    if (edge < 3 || coastY(x + .5) - (y + .5) < COAST_FADE || nearPath(x, y)) return false;
+    if (k === 'tree' ? t !== FOREST && t !== G : t !== GRAVEL && t !== G) return false;
+    if (t === G && inCore(x, y)) return false;
+    return freeFor(x, y) && !near(NODES, x, y, 2) && !near(DECO, x, y, 1.5); };
+  for (const [k, n0] of [['tree', nT], ['rock', nR]]) {
+    let n = n0;
+    for (let tries = 0; tries < 20000 && n > 0; tries++) {
+      const x = 2 + Math.floor(R2() * (MW - 4)), y = 2 + Math.floor(R2() * (OMH - 4)); if (!spot(k, x, y)) continue;
+      const v = k === 'rock' ? 'stone' : tileAt(x, y) === FOREST && R2() < .55 ? 'pine' : ['round', 'round', 'birch', 'cherry', 'maple'][(x * 7 + y * 13) % 5];
+      NODES.push({ i: NODES.length, k, x, y, v, s: .85 + R2() * .35 }); block(x, y); n--;
+    }
+  }
+}
+// 34) 2026-11-30 사용자: 텃밭에 바로 붙은 나무 삭제 (텃밭 울타리 바로 아래 · 오른쪽 끝, 번호는 그대로 두고 꺼 둠)
+{ const F = [...BUILDINGS, ...SPOTS].find(b => b.id === 'farm') || { x: 51, y: 45, w: 10, h: 6 };
+  for (const n of NODES) if (!n.off && n.k === 'tree' && n.x >= F.x - 1 && n.x <= F.x + F.w && n.y >= F.y - 1 && n.y <= F.y + F.h) { n.off = true; solid[n.y * MW + n.x] = 0; } }

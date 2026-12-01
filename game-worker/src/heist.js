@@ -33,7 +33,7 @@ export class Heist extends DurableObject {
   say(text) { return toRooms(this.env, { act: 'brag', text }).catch(() => {}); }
   tell(c, extra = {}) { return toRooms(this.env, { act: 'heist', h: { ...pub(c), ...extra } }).catch(() => {}); }
   log(uid, d) { return this.env.DB.prepare('INSERT INTO activity (user_id, kind, detail, at) VALUES (?, ?, ?, ?)').bind(uid, 'heist', String(d).slice(0, 300), now()).run().catch(() => {}); }
-  pay(uid, g) { return g > 0 ? this.env.DB.prepare('UPDATE characters SET gold = gold + ?, ver = ver + 1 WHERE user_id = ?').bind(Math.floor(g), uid) : null; }
+  pay(uid, g) { return g > 0 ? this.env.DB.prepare("UPDATE characters SET gold = gold + ?, life = CASE WHEN json_valid(life) THEN json_set(life, '$.cnt.jpHsG', COALESCE(json_extract(life, '$.cnt.jpHsG'), 0) + ?) ELSE life END, ver = ver + 1 WHERE user_id = ?").bind(Math.floor(g), Math.floor(g), uid) : null; }   // 2026-11-30 지시서 32: 회계 키 jpHsG
   jailSet(uid, until, id, role) {   // 감옥: life.jail = {until, case, role} + 사냥 끝냄
     return this.env.DB.prepare("UPDATE characters SET life = json_set(CASE WHEN json_valid(life) THEN life ELSE '{}' END, '$.jail', json(?)), hunt = '', ver = ver + 1 WHERE user_id = ?").bind(JSON.stringify({ until, case: id, role }), uid);
   }
@@ -110,7 +110,7 @@ export class Heist extends DurableObject {
   async honest(c, auto) {
     c.ph = 'done'; c.res = 'honest'; await this.save();
     const DB = this.env.DB, r = await DB.prepare('SELECT gold FROM characters WHERE user_id = ?').bind(c.uid).first(), d = Math.max(0, Math.floor((r?.gold || 0) * HEIST.honest));
-    await DB.batch([DB.prepare('UPDATE characters SET gold = gold - ?, ver = ver + 1 WHERE user_id = ? AND gold >= ?').bind(d, c.uid, d), DB.prepare('UPDATE fountain SET pool = pool + ? WHERE id = 1').bind(c.pool0 + d)]).catch(() => {});
+    await DB.batch([DB.prepare("UPDATE characters SET gold = gold - ?, life = CASE WHEN json_valid(life) THEN json_set(life, '$.cnt.hsOutG', COALESCE(json_extract(life, '$.cnt.hsOutG'), 0) + ?) ELSE life END, ver = ver + 1 WHERE user_id = ? AND gold >= ?").bind(d, d, c.uid, d), DB.prepare('UPDATE fountain SET pool = pool + ? WHERE id = 1').bind(c.pool0 + d)]).catch(() => {});
     await this.cnts([[c.uid, 'hsHonest']]);
     c.donate = d; await this.winRow(c, 'honest'); await this.save(); this.log(c.uid, `정직하게 살기${auto ? ' (60초 자동)' : ''} · 기부 ${fmt(d)} (${c.id})`);
     await this.say(`😇 ${c.nick}님이 분수의 돈을 훔치려다가 정직하게 살기로 마음먹었습니다! 분수에 ${fmt(d)}골드를 얹었습니다.`); await this.tell(c, { donate: d, auto: !!auto });

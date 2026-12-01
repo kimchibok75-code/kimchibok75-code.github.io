@@ -1,0 +1,30 @@
+// 📊 생활 경제 지표 시험 (서버 없이, node:sqlite로 D1 흉내): node game-worker/test/life-econ-unit.mjs  (2026-11-27)
+import { DatabaseSync } from 'node:sqlite';
+import { lifeEcon, econList, econDue, ECON } from '../src/econ.js';
+let fail = 0, n = 0; const ok = (c, m) => { n++; if (!c) { fail++; console.log('❌ ' + m); } };
+const db = new DatabaseSync(':memory:');
+db.exec(`CREATE TABLE users (id INTEGER PRIMARY KEY, nick TEXT); CREATE TABLE characters (user_id INTEGER PRIMARY KEY, gold INTEGER, life TEXT);
+  CREATE TABLE mk_items (uuid TEXT PRIMARY KEY, owner INTEGER, state TEXT, tpl TEXT, data TEXT, at INTEGER);
+  CREATE TABLE mk_ledger (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER, kind TEXT, uid INTEGER, lid TEXT, item TEXT, qty INTEGER, gold INTEGER, note TEXT);
+  CREATE TABLE mk_listing (id TEXT PRIMARY KEY, item TEXT, qty INTEGER, price INTEGER, status TEXT);`);
+db.exec('CREATE TABLE life_econ (at INTEGER PRIMARY KEY, data TEXT NOT NULL);');
+const st = (sql, args = []) => ({ bind: (...a) => st(sql, a), all: async () => ({ results: db.prepare(sql).all(...args) }), first: async () => db.prepare(sql).get(...args) ?? null, run: async () => db.prepare(sql).run(...args), _x: () => db.prepare(sql).run(...args) });
+const env = { DB: { prepare: sql => st(sql), batch: async L => L.map(q => q._x()) } };
+const put = (id, nick, gold, life) => { db.prepare('INSERT OR REPLACE INTO users VALUES (?, ?)').run(id, nick); db.prepare('INSERT OR REPLACE INTO characters VALUES (?, ?, ?)').run(id, gold, JSON.stringify(life)); };
+put(1, '가', 1000, { mat: { plank: 10, brick: 5 }, res: { wood: 100, stone: 50 }, cnt: { mt_plank: 30, mt_brick: 5, wood: 300, cf_make_plank: 30, fu_food_fish_steak: 2, fish: 7 }, fbag: [{ id: 'f1' }, { id: 'f26' }], farm: { bag: [{ id: 'c1' }] }, ldi: [{ k: 1, d: 'f32_c40', o: [], s: 1 }] });
+put(2, 'zz봇', 9e9, { mat: { plank: 9999 }, cnt: { mt_plank: 9999 } });   // 시험 계정은 빠짐
+put(3, '테스트', 9e9, { mat: { plank: 9999 } });
+db.prepare('INSERT INTO mk_items VALUES (?, ?, ?, ?, ?, ?)').run('a', 1, 'bag', 'ring_copper', '{}', 0);
+const T0 = 1_700_000_000_000 - (1_700_000_000_000 % ECON.every);
+db.prepare('INSERT INTO mk_ledger (at, kind, uid, item, qty, gold) VALUES (?, ?, ?, ?, ?, ?)').run(T0 - 3600e3, 'buy', 1, 'plank', 4, 800);
+db.prepare('INSERT INTO mk_listing VALUES (?, ?, ?, ?, ?)').run('L1', 'brick', 7, 120, 'open');
+const r1 = await lifeEcon(env, T0 + 60e3, '테스트'), L1 = (await econList(env, 5))[0];
+ok(r1.n === 1 && L1.at === T0, '3시간 칸으로 맞춤 · 시험 계정 뺌');
+ok(L1.held.plank === 10 && L1.held.wood === 100 && L1.held.ldish === 1 && L1.held.fishbag_normal === 1 && L1.held.fishbag_legend === 1 && L1.held.cropbag_normal === 1, '보유 (재료 · 목재 · 전설 요리 · 가방 등급별)');
+ok(L1.got.plank === 30 && L1.got.wood === 300 && L1.made.make_plank === 30 && L1.eat.food_fish_steak === 2 && L1.act.fish === 7, '누적 얻음 · 만듦 · 먹음 · 활동');
+ok(L1.items.ring_copper.bag === 1 && L1.mk.buy.plank[0] === 4 && L1.list.brick[0] === 7 && L1.gold === 1000, '실물 · 경매장 원장 (지난 3시간) · 열린 매물 · 골드');
+put(1, '가', 1500, { mat: { plank: 12 }, cnt: { mt_plank: 50 } }); await lifeEcon(env, T0 + ECON.every + 60e3, '테스트');
+const L2 = await econList(env, 5); ok(L2.length === 2 && L2[0].got.plank - L2[1].got.plank === 20 && L2[0].held.plank - L2[1].held.plank === 2, '다음 칸: 두 줄 차이로 3시간 흐름 (얻음 20 · 보유 +2 → 씀 18)');
+await lifeEcon(env, T0 + ECON.every + 120e3, '테스트'); ok((await econList(env, 9)).length === 2, '같은 칸에 또 모으면 덮어씀 (줄 수 그대로)');
+ok(econDue(Date.UTC(2026, 10, 27, 3, 2)) && !econDue(Date.UTC(2026, 10, 27, 4, 2)) && !econDue(Date.UTC(2026, 10, 27, 3, 6)), '크론: UTC 3의 배수 시 · 첫 5분만');
+console.log(fail ? `❌ 경제 지표 시험 ${n - fail}/${n}` : `✅ 경제 지표 시험 ${n}/${n}`); process.exit(fail ? 1 : 0);

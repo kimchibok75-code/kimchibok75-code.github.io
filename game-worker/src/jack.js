@@ -200,8 +200,9 @@ export class Jack extends DurableObject {
     R.res = { cancel: R.cancel ? 1 : 0, start: R.start, pool: R.pool, back, win: { id: R.win.id, n: R.win.n }, list: list.slice(0, 50), n: Object.keys(R.players).length, total: R.pool - back };
     R.coins = []; await this.keep();
     const DB = this.env.DB, st = [];
-    for (const x of list) if (x.g > 0) st.push(DB.prepare('UPDATE characters SET gold = gold + ?, ver = ver + 1 WHERE user_id = ?').bind(x.g, x.id));
-    if (back > 0) st.push(DB.prepare('UPDATE characters SET gold = gold + ?, ver = ver + 1 WHERE user_id = ?').bind(back, R.win.id));
+    const JK = "UPDATE characters SET gold = gold + ?, life = CASE WHEN json_valid(life) THEN json_set(life, '$.cnt.jpJkG', COALESCE(json_extract(life, '$.cnt.jpJkG'), 0) + ?) ELSE life END, ver = ver + 1 WHERE user_id = ?";   // 2026-11-30 지시서 33: 회계 키 jpJkG (잭팟 레이드는 지금 꺼져 있음)
+    for (const x of list) if (x.g > 0) st.push(DB.prepare(JK).bind(x.g, x.g, x.id));
+    if (back > 0) st.push(DB.prepare(JK).bind(back, back, R.win.id));
     st.push(DB.prepare('INSERT INTO activity (user_id, kind, detail, at) VALUES (?, ?, ?, ?)').bind(R.win.id, 'jack', `${R.cancel ? '취소 · ' : ''}걸린 ${R.pool} · 뺏김 ${R.pool - back} · ${R.res.n}명`, t));
     try { for (let i = 0; i < st.length; i += 50) await DB.batch(st.slice(i, i + 50)); } catch (e) { R.payErr = String(e); await this.keep(); }
     this.all({ t: 'end', ...R.res, now: t });

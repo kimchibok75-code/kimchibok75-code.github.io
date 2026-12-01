@@ -1,0 +1,232 @@
+{
+ "q1_noGuard": {
+  "ok": true,
+  "changes": [
+   0,
+   1,
+   1
+  ]
+ },
+ "q1_state": {
+  "ch": [
+   {
+    "id": 1,
+    "gold": 700,
+    "ver": 0
+   },
+   {
+    "id": 2,
+    "gold": 1000,
+    "ver": 0
+   },
+   {
+    "id": 3,
+    "gold": 50,
+    "ver": 0
+   },
+   {
+    "id": 9,
+    "gold": 0,
+    "ver": 0
+   }
+  ],
+  "lst": [
+   {
+    "id": "A",
+    "seller": 9,
+    "price": 300,
+    "status": "open",
+    "buyer": null,
+    "rid": null
+   },
+   {
+    "id": "B",
+    "seller": 9,
+    "price": 300,
+    "status": "sold",
+    "buyer": 2,
+    "rid": null
+   },
+   {
+    "id": "C",
+    "seller": 9,
+    "price": 300,
+    "status": "open",
+    "buyer": null,
+    "rid": null
+   }
+  ],
+  "mail": [
+   {
+    "id": 1,
+    "uid": 9,
+    "gold": 285,
+    "item": null,
+    "rid": null
+   }
+  ],
+  "req": []
+ },
+ "q2_checkFail": {
+  "ok": false,
+  "err": "D1_ERROR: CHECK constraint failed: gold >= 0: SQLITE_CONSTRAINT"
+ },
+ "q2_state": {
+  "id": "A",
+  "seller": 9,
+  "price": 300,
+  "status": "open",
+  "buyer": null,
+  "rid": null
+ },
+ "q3_changes": [
+  2,
+  0
+ ],
+ "q4_soldGuard": {
+  "ok": false,
+  "err": "D1_ERROR: CHECK constraint failed: guard: SQLITE_CONSTRAINT"
+ },
+ "q4_poor": {
+  "ok": false,
+  "err": "D1_ERROR: CHECK constraint failed: guard: SQLITE_CONSTRAINT"
+ },
+ "q4_ok": {
+  "ok": true,
+  "changes": [
+   1,
+   0,
+   1,
+   0,
+   2,
+   1
+  ]
+ },
+ "q4_state": {
+  "ch": [
+   {
+    "id": 1,
+    "gold": 700,
+    "ver": 1
+   },
+   {
+    "id": 2,
+    "gold": 1000,
+    "ver": 0
+   },
+   {
+    "id": 3,
+    "gold": 50,
+    "ver": 0
+   },
+   {
+    "id": 9,
+    "gold": 0,
+    "ver": 0
+   }
+  ],
+  "lst": [
+   {
+    "id": "A",
+    "seller": 9,
+    "price": 300,
+    "status": "sold",
+    "buyer": 1,
+    "rid": "r-ok"
+   },
+   {
+    "id": "B",
+    "seller": 9,
+    "price": 300,
+    "status": "sold",
+    "buyer": 2,
+    "rid": null
+   },
+   {
+    "id": "C",
+    "seller": 9,
+    "price": 300,
+    "status": "open",
+    "buyer": null,
+    "rid": null
+   }
+  ],
+  "mail": [
+   {
+    "id": 1,
+    "uid": 9,
+    "gold": 285,
+    "item": null,
+    "rid": "r-ok"
+   },
+   {
+    "id": 2,
+    "uid": 1,
+    "gold": 0,
+    "item": "A",
+    "rid": "r-ok"
+   }
+  ],
+  "req": [
+   {
+    "rid": "r-ok",
+    "res": "bought A"
+   }
+  ]
+ },
+ "q5_dup": {
+  "ok": false,
+  "err": "D1_ERROR: UNIQUE constraint failed: req.rid: SQLITE_CONSTRAINT"
+ },
+ "q5_state": {
+  "c": {
+   "id": "C",
+   "seller": 9,
+   "price": 300,
+   "status": "open",
+   "buyer": null,
+   "rid": null
+  },
+  "gold1": 700,
+  "req": {
+   "res": "bought A"
+  }
+ },
+ "q6_race": {
+  "success": 1,
+  "gold": [
+   [
+    1,
+    700
+   ],
+   [
+    2,
+    1000
+   ],
+   [
+    3,
+    50
+   ],
+   [
+    9,
+    0
+   ]
+  ],
+  "mails": 2,
+  "lstC": {
+   "id": "C",
+   "seller": 9,
+   "price": 300,
+   "status": "sold",
+   "buyer": 1,
+   "rid": "c1-0"
+  },
+  "reqs": 1
+ },
+ "q7_same": {
+  "success": 1,
+  "gold1": 700,
+  "mails": 2
+ },
+ "q8_msg": "D1_ERROR: CHECK constraint failed: guard: SQLITE_CONSTRAINT"
+}

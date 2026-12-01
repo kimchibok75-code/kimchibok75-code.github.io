@@ -1,0 +1,285 @@
+﻿분류,ID,이름,구역/종류,등급,가중치또는확률,기본가,최소크기,최대크기,단위,가격공식,획득조건,효과,비용,근거
+물고기,f1,송사리,민물(강·연못),일반,12,2,2,5,cm(전장(게임 기준)),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 1·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv1 이상 · 낚싯대 최대크기 ≥ 2cm · 미끼 일반 확률>0,assets/img/fish/f1.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f2,피라미,민물(강·연못),일반,11,15,5,20,cm(전장(게임 기준)),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 1·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv1 이상 · 낚싯대 최대크기 ≥ 5cm · 미끼 일반 확률>0,assets/img/fish/f2.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f3,미꾸라지,민물(강·연못),일반,10,30,5,25,cm(전장(게임 기준)),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 1·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv1 이상 · 낚싯대 최대크기 ≥ 5cm · 미끼 일반 확률>0,assets/img/fish/f3.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f4,붕어,민물(강·연못),일반,9,50,10,50,cm(전장(게임 기준)),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 1·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv1 이상 · 낚싯대 최대크기 ≥ 10cm · 미끼 일반 확률>0,assets/img/fish/f4.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f5,버들치,민물(강·연못),일반,8,20,5,15,cm(전장(게임 기준)),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 1·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv1 이상 · 낚싯대 최대크기 ≥ 5cm · 미끼 일반 확률>0,assets/img/fish/f5.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f6,빙어,민물(강·연못),일반,7,25,6,20,cm(전장(게임 기준)),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 1·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv1 이상 · 낚싯대 최대크기 ≥ 6cm · 미끼 일반 확률>0,assets/img/fish/f6.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f7,잉어,민물(강·연못),일반,6,80,20,120,cm(전장(게임 기준)),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 1·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv1 이상 · 낚싯대 최대크기 ≥ 20cm · 미끼 일반 확률>0,assets/img/fish/f7.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f8,쉬리,민물(강·연못),일반,5,45,6,20,cm(전장(게임 기준)),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 1·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv1 이상 · 낚싯대 최대크기 ≥ 6cm · 미끼 일반 확률>0,assets/img/fish/f8.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f9,블루길,민물(강·연못),일반,5,35,8,35,cm(전장(게임 기준)),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 1·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv1 이상 · 낚싯대 최대크기 ≥ 8cm · 미끼 일반 확률>0,assets/img/fish/f9.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f10,은어,민물(강·연못),일반,4,70,10,30,cm(전장(게임 기준)),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 1·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv1 이상 · 낚싯대 최대크기 ≥ 10cm · 미끼 일반 확률>0,assets/img/fish/f10.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f11,베스,민물(강·연못),일반,4,50,10,65,cm(전장(게임 기준)),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 1·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv1 이상 · 낚싯대 최대크기 ≥ 10cm · 미끼 일반 확률>0,assets/img/fish/f11.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f12,메기,민물(강·연못),일반,3,100,15,130,cm(전장(게임 기준)),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 1·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv1 이상 · 낚싯대 최대크기 ≥ 15cm · 미끼 일반 확률>0,assets/img/fish/f12.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f13,참게,민물(강·연못),일반,2,120,6,12,cm(갑각 너비),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 1·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv1 이상 · 낚싯대 최대크기 ≥ 6cm · 미끼 일반 확률>0,assets/img/fish/f13.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f14,가물치,민물(강·연못),일반,1.5,180,20,100,cm(전장(게임 기준)),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 1·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv1 이상 · 낚싯대 최대크기 ≥ 20cm · 미끼 일반 확률>0,assets/img/fish/f14.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f15,낡은 장화,민물(강·연못),일반,0.5,2,20,35,cm(물체 길이),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 1·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv1 이상 · 낚싯대 최대크기 ≥ 20cm · 미끼 일반 확률>0,assets/img/fish/f15.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f16,다슬기,민물(강·연못),희귀,2.3,400,1,4,cm(껍데기 길이),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 1·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv1 이상 · 낚싯대 최대크기 ≥ 1cm · 미끼 희귀 확률>0,assets/img/fish/f16.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f17,민물새우,민물(강·연못),희귀,1.8,500,2,8,cm(전장(게임 기준)),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 1·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv1 이상 · 낚싯대 최대크기 ≥ 2cm · 미끼 희귀 확률>0,assets/img/fish/f17.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f18,쏘가리,민물(강·연못),희귀,1.5,800,10,60,cm(전장(게임 기준)),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 1·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv1 이상 · 낚싯대 최대크기 ≥ 10cm · 미끼 희귀 확률>0,assets/img/fish/f18.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f19,산천어,민물(강·연못),희귀,1.3,900,10,50,cm(전장(게임 기준)),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 1·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv1 이상 · 낚싯대 최대크기 ≥ 10cm · 미끼 희귀 확률>0,assets/img/fish/f19.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f20,무지개송어,민물(강·연못),희귀,1.1,1000,15,100,cm(전장(게임 기준)),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 1·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv1 이상 · 낚싯대 최대크기 ≥ 15cm · 미끼 희귀 확률>0,assets/img/fish/f20.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f21,강준치,민물(강·연못),희귀,0.9,1200,20,100,cm(전장(게임 기준)),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 1·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv1 이상 · 낚싯대 최대크기 ≥ 20cm · 미끼 희귀 확률>0,assets/img/fish/f21.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f22,열목어,민물(강·연못),희귀,0.7,1500,15,70,cm(전장(게임 기준)),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 1·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv1 이상 · 낚싯대 최대크기 ≥ 15cm · 미끼 희귀 확률>0,assets/img/fish/f22.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f23,자라,민물(강·연못),희귀,0.6,1800,20,60,cm(등딱지 길이),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 1·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv1 이상 · 낚싯대 최대크기 ≥ 20cm · 미끼 희귀 확률>0,assets/img/fish/f23.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f24,장어,민물(강·연못),희귀,0.5,2000,25,150,cm(전장(게임 기준)),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 1·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv1 이상 · 낚싯대 최대크기 ≥ 25cm · 미끼 희귀 확률>0,assets/img/fish/f24.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f25,철갑상어,민물(강·연못),희귀,0.3,5000,50,600,cm(전장(게임 기준)),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 1·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv1 이상 · 낚싯대 최대크기 ≥ 50cm · 미끼 희귀 확률>0,assets/img/fish/f25.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f26,김치 잉어,민물(강·연못),전설,0.3,5000,150,1000,cm(전장(게임 기준)),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 5,000·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv6 이상 · 낚싯대 최대크기 ≥ 150cm · 미끼 전설 확률>0,assets/img/fish/f26.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f27,황금 붕어,민물(강·연못),전설,0.22,12500,80,500,cm(전장(게임 기준)),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 5,000·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv6 이상 · 낚싯대 최대크기 ≥ 80cm · 미끼 전설 확률>0,assets/img/fish/f27.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f28,루비 붕어,민물(강·연못),전설,0.17,37500,50,300,cm(전장(게임 기준)),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 5,000·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv7 이상 · 낚싯대 최대크기 ≥ 50cm · 미끼 전설 확률>0,assets/img/fish/f28.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f29,유리 잉어,민물(강·연못),전설,0.12,75000,100,800,cm(전장(게임 기준)),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 5,000·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv7 이상 · 낚싯대 최대크기 ≥ 100cm · 미끼 전설 확률>0,assets/img/fish/f29.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f30,괴물 메기,민물(강·연못),전설,0.09,175000,500,3000,cm(전장(게임 기준)),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 5,000·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv8 이상 · 낚싯대 최대크기 ≥ 500cm · 미끼 전설 확률>0,assets/img/fish/f30.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f31,다이아몬드 철갑상어,민물(강·연못),전설,0.06,500000,300,2000,cm(전장(게임 기준)),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 5,000·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv8 이상 · 낚싯대 최대크기 ≥ 300cm · 미끼 전설 확률>0,assets/img/fish/f31.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f32,강의 용,민물(강·연못),전설,0.04,2500000,1000,8000,cm(전장(게임 기준)),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 5,000·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv9 이상 · 낚싯대 최대크기 ≥ 1000cm · 미끼 전설 확률>0,assets/img/fish/f32.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f33,멸치,바다,일반,11,2,3,18,cm(전장(게임 기준)),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 1·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv1 이상 · 낚싯대 최대크기 ≥ 3cm · 미끼 일반 확률>0,assets/img/fish/f33.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f34,전갱이,바다,일반,10,20,10,40,cm(전장(게임 기준)),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 1·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv1 이상 · 낚싯대 최대크기 ≥ 10cm · 미끼 일반 확률>0,assets/img/fish/f34.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f35,고등어,바다,일반,9,40,15,60,cm(전장(게임 기준)),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 1·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv1 이상 · 낚싯대 최대크기 ≥ 15cm · 미끼 일반 확률>0,assets/img/fish/f35.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f36,불가사리,바다,일반,8,10,5,40,cm(전장(게임 기준)),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 1·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv1 이상 · 낚싯대 최대크기 ≥ 5cm · 미끼 일반 확률>0,assets/img/fish/f36.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f37,소라,바다,일반,8,30,5,20,cm(껍데기 길이),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 1·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv1 이상 · 낚싯대 최대크기 ≥ 5cm · 미끼 일반 확률>0,assets/img/fish/f37.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f38,쥐치,바다,일반,7,35,10,35,cm(전장(게임 기준)),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 1·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv1 이상 · 낚싯대 최대크기 ≥ 10cm · 미끼 일반 확률>0,assets/img/fish/f38.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f39,우럭,바다,일반,6,50,15,70,cm(전장(게임 기준)),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 1·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv1 이상 · 낚싯대 최대크기 ≥ 15cm · 미끼 일반 확률>0,assets/img/fish/f39.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f40,꽃게,바다,일반,5,60,10,25,cm(갑각 너비),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 1·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv1 이상 · 낚싯대 최대크기 ≥ 10cm · 미끼 일반 확률>0,assets/img/fish/f40.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f41,대하,바다,일반,5,50,8,30,cm(전장(게임 기준)),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 1·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv1 이상 · 낚싯대 최대크기 ≥ 8cm · 미끼 일반 확률>0,assets/img/fish/f41.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f42,해마,바다,일반,4,70,3,20,cm(전장(게임 기준)),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 1·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv1 이상 · 낚싯대 최대크기 ≥ 3cm · 미끼 일반 확률>0,assets/img/fish/f42.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f43,복어,바다,일반,3,80,15,60,cm(전장(게임 기준)),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 1·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv1 이상 · 낚싯대 최대크기 ≥ 15cm · 미끼 일반 확률>0,assets/img/fish/f43.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f44,참돔,바다,일반,3,100,15,100,cm(전장(게임 기준)),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 1·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv1 이상 · 낚싯대 최대크기 ≥ 15cm · 미끼 일반 확률>0,assets/img/fish/f44.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f45,광어,바다,일반,3,120,20,150,cm(전장(게임 기준)),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 1·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv1 이상 · 낚싯대 최대크기 ≥ 20cm · 미끼 일반 확률>0,assets/img/fish/f45.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f46,날치,바다,일반,2,90,20,45,cm(전장(게임 기준)),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 1·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv1 이상 · 낚싯대 최대크기 ≥ 20cm · 미끼 일반 확률>0,assets/img/fish/f46.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f47,해파리,바다,일반,2,70,20,200,cm(전장(게임 기준)),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 1·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv1 이상 · 낚싯대 최대크기 ≥ 20cm · 미끼 일반 확률>0,assets/img/fish/f47.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f48,문어,바다,일반,1,150,20,300,cm(다리 포함 길이),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 1·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv1 이상 · 낚싯대 최대크기 ≥ 20cm · 미끼 일반 확률>0,assets/img/fish/f48.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f49,갈치,바다,일반,1,180,30,200,cm(전장(게임 기준)),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 1·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv1 이상 · 낚싯대 최대크기 ≥ 30cm · 미끼 일반 확률>0,assets/img/fish/f49.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f50,초롱아귀,바다,희귀,2,500,5,100,cm(전장(게임 기준)),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 1·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv1 이상 · 낚싯대 최대크기 ≥ 5cm · 미끼 희귀 확률>0,assets/img/fish/f50.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f51,아귀,바다,희귀,1.6,600,20,150,cm(전장(게임 기준)),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 1·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv1 이상 · 낚싯대 최대크기 ≥ 20cm · 미끼 희귀 확률>0,assets/img/fish/f51.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f52,가오리,바다,희귀,1.4,800,30,700,cm(몸통 폭),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 1·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv1 이상 · 낚싯대 최대크기 ≥ 30cm · 미끼 희귀 확률>0,assets/img/fish/f52.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f53,바다거북,바다,희귀,1.2,900,50,200,cm(등딱지 길이),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 1·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv1 이상 · 낚싯대 최대크기 ≥ 50cm · 미끼 희귀 확률>0,assets/img/fish/f53.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f54,참치,바다,희귀,1,1000,50,450,cm(전장(게임 기준)),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 1·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv1 이상 · 낚싯대 최대크기 ≥ 50cm · 미끼 희귀 확률>0,assets/img/fish/f54.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f55,개복치,바다,희귀,0.9,1100,30,330,cm(전장(게임 기준)),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 1·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv1 이상 · 낚싯대 최대크기 ≥ 30cm · 미끼 희귀 확률>0,assets/img/fish/f55.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f56,돌고래,바다,희귀,0.8,1200,120,400,cm(전장(게임 기준)),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 1·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv1 이상 · 낚싯대 최대크기 ≥ 120cm · 미끼 희귀 확률>0,assets/img/fish/f56.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f57,상어,바다,희귀,0.65,1500,100,650,cm(전장(게임 기준)),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 1·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv1 이상 · 낚싯대 최대크기 ≥ 100cm · 미끼 희귀 확률>0,assets/img/fish/f57.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f58,청새치,바다,희귀,0.5,1800,100,500,cm(전장(게임 기준)),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 1·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv1 이상 · 낚싯대 최대크기 ≥ 100cm · 미끼 희귀 확률>0,assets/img/fish/f58.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f59,아기 고래,바다,희귀,0.4,2000,150,700,cm(전장(게임 기준)),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 1·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv1 이상 · 낚싯대 최대크기 ≥ 150cm · 미끼 희귀 확률>0,assets/img/fish/f59.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f60,대왕문어,바다,희귀,0.25,2500,100,600,cm(다리 포함 길이),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 1·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv1 이상 · 낚싯대 최대크기 ≥ 100cm · 미끼 희귀 확률>0,그림 없음(아이콘 🐙),,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f61,산갈치,바다,희귀,0.15,3000,150,800,cm(전장(게임 기준)),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 1·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv1 이상 · 낚싯대 최대크기 ≥ 150cm · 미끼 희귀 확률>0,assets/img/fish/f61.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f62,대왕오징어,바다,희귀,0.1,4000,200,1300,cm(다리 포함 길이),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 1·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv1 이상 · 낚싯대 최대크기 ≥ 200cm · 미끼 희귀 확률>0,assets/img/fish/f62.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f63,고래상어,바다,희귀,0.05,5000,300,1800,cm(전장(게임 기준)),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 1·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv1 이상 · 낚싯대 최대크기 ≥ 300cm · 미끼 희귀 확률>0,assets/img/fish/f63.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f64,황금 참치,바다,전설,0.42,10000,200,1500,cm(전장(게임 기준)),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 5,000·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv6 이상 · 낚싯대 최대크기 ≥ 200cm · 미끼 전설 확률>0,assets/img/fish/f64.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f65,망령 해파리,바다,전설,0.28,50000,300,3000,cm(전장(게임 기준)),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 5,000·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv7 이상 · 낚싯대 최대크기 ≥ 300cm · 미끼 전설 확률>0,assets/img/fish/f65.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f66,메카 심해어,바다,전설,0.18,250000,500,5000,cm(전장(게임 기준)),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 5,000·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv8 이상 · 낚싯대 최대크기 ≥ 500cm · 미끼 전설 확률>0,assets/img/fish/f66.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f67,기계 상어,바다,전설,0.107,750000,800,6000,cm(전장(게임 기준)),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 5,000·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv9 이상 · 낚싯대 최대크기 ≥ 800cm · 미끼 전설 확률>0,assets/img/fish/f67.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f68,은하 고래,바다,전설,0.01,2500000,2000,15000,cm(전장(게임 기준)),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 5,000·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv9 이상 · 낚싯대 최대크기 ≥ 2000cm · 미끼 전설 확률>0,assets/img/fish/f68.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+물고기,f69,수정 리바이어던,바다,전설,0.003,5000000,3000,30000,cm(전장(게임 기준)),"기본가×(0.5+(길이-최소)/(최대-최소)), 최소 5,000·최대 5,000,000, 길이는 [최소, min(최대, 낚싯대 최대크기)] 균등",낚싯대 Lv10 이상 · 낚싯대 최대크기 ≥ 3000cm · 미끼 전설 확률>0,assets/img/fish/f69.webp,,assets/js/game-fish.js FISH_TABLE · game-rules.js fishPool/rollFish/fishPrice
+작물,c1,콩나물,텃밭,일반,등급 안 균등,2,10,80,g,"기본가×(0.5+(무게-최소)/(최대-최소)), 2~5,000,000, 무게는 [최소, min(최대, 호미 최대무게)] 삼각분포",호미 Lv1 이상 · 호미 최대무게 ≥ 10g · 비료 일반 확률>0,assets/img/crop/c1.webp,수수께끼 씨앗(무료),assets/js/game-crop.js CROP_TABLE · game-rules.js cropPool/rollCrop/cropPrice
+작물,c2,상추,텃밭,일반,등급 안 균등,10,50,500,g,"기본가×(0.5+(무게-최소)/(최대-최소)), 2~5,000,000, 무게는 [최소, min(최대, 호미 최대무게)] 삼각분포",호미 Lv1 이상 · 호미 최대무게 ≥ 50g · 비료 일반 확률>0,assets/img/crop/c2.webp,수수께끼 씨앗(무료),assets/js/game-crop.js CROP_TABLE · game-rules.js cropPool/rollCrop/cropPrice
+작물,c3,시금치,텃밭,일반,등급 안 균등,15,50,500,g,"기본가×(0.5+(무게-최소)/(최대-최소)), 2~5,000,000, 무게는 [최소, min(최대, 호미 최대무게)] 삼각분포",호미 Lv1 이상 · 호미 최대무게 ≥ 50g · 비료 일반 확률>0,assets/img/crop/c3.webp,수수께끼 씨앗(무료),assets/js/game-crop.js CROP_TABLE · game-rules.js cropPool/rollCrop/cropPrice
+작물,c4,쪽파,텃밭,일반,등급 안 균등,15,50,400,g,"기본가×(0.5+(무게-최소)/(최대-최소)), 2~5,000,000, 무게는 [최소, min(최대, 호미 최대무게)] 삼각분포",호미 Lv1 이상 · 호미 최대무게 ≥ 50g · 비료 일반 확률>0,assets/img/crop/c4.webp,수수께끼 씨앗(무료),assets/js/game-crop.js CROP_TABLE · game-rules.js cropPool/rollCrop/cropPrice
+작물,c5,당근,텃밭,일반,등급 안 균등,20,100,800,g,"기본가×(0.5+(무게-최소)/(최대-최소)), 2~5,000,000, 무게는 [최소, min(최대, 호미 최대무게)] 삼각분포",호미 Lv1 이상 · 호미 최대무게 ≥ 100g · 비료 일반 확률>0,assets/img/crop/c5.webp,수수께끼 씨앗(무료),assets/js/game-crop.js CROP_TABLE · game-rules.js cropPool/rollCrop/cropPrice
+작물,c6,무,텃밭,일반,등급 안 균등,30,300,3000,g,"기본가×(0.5+(무게-최소)/(최대-최소)), 2~5,000,000, 무게는 [최소, min(최대, 호미 최대무게)] 삼각분포",호미 Lv1 이상 · 호미 최대무게 ≥ 300g · 비료 일반 확률>0,assets/img/crop/c6.webp,수수께끼 씨앗(무료),assets/js/game-crop.js CROP_TABLE · game-rules.js cropPool/rollCrop/cropPrice
+작물,c7,감자,텃밭,일반,등급 안 균등,25,100,1500,g,"기본가×(0.5+(무게-최소)/(최대-최소)), 2~5,000,000, 무게는 [최소, min(최대, 호미 최대무게)] 삼각분포",호미 Lv1 이상 · 호미 최대무게 ≥ 100g · 비료 일반 확률>0,assets/img/crop/c7.webp,수수께끼 씨앗(무료),assets/js/game-crop.js CROP_TABLE · game-rules.js cropPool/rollCrop/cropPrice
+작물,c8,고구마,텃밭,일반,등급 안 균등,35,100,2000,g,"기본가×(0.5+(무게-최소)/(최대-최소)), 2~5,000,000, 무게는 [최소, min(최대, 호미 최대무게)] 삼각분포",호미 Lv1 이상 · 호미 최대무게 ≥ 100g · 비료 일반 확률>0,assets/img/crop/c8.webp,수수께끼 씨앗(무료),assets/js/game-crop.js CROP_TABLE · game-rules.js cropPool/rollCrop/cropPrice
+작물,c9,양파,텃밭,일반,등급 안 균등,25,100,800,g,"기본가×(0.5+(무게-최소)/(최대-최소)), 2~5,000,000, 무게는 [최소, min(최대, 호미 최대무게)] 삼각분포",호미 Lv1 이상 · 호미 최대무게 ≥ 100g · 비료 일반 확률>0,assets/img/crop/c9.webp,수수께끼 씨앗(무료),assets/js/game-crop.js CROP_TABLE · game-rules.js cropPool/rollCrop/cropPrice
+작물,c10,마늘,텃밭,일반,등급 안 균등,30,20,150,g,"기본가×(0.5+(무게-최소)/(최대-최소)), 2~5,000,000, 무게는 [최소, min(최대, 호미 최대무게)] 삼각분포",호미 Lv1 이상 · 호미 최대무게 ≥ 20g · 비료 일반 확률>0,assets/img/crop/c10.webp,수수께끼 씨앗(무료),assets/js/game-crop.js CROP_TABLE · game-rules.js cropPool/rollCrop/cropPrice
+작물,c11,오이,텃밭,일반,등급 안 균등,35,100,800,g,"기본가×(0.5+(무게-최소)/(최대-최소)), 2~5,000,000, 무게는 [최소, min(최대, 호미 최대무게)] 삼각분포",호미 Lv1 이상 · 호미 최대무게 ≥ 100g · 비료 일반 확률>0,assets/img/crop/c11.webp,수수께끼 씨앗(무료),assets/js/game-crop.js CROP_TABLE · game-rules.js cropPool/rollCrop/cropPrice
+작물,c12,가지,텃밭,일반,등급 안 균등,40,100,1000,g,"기본가×(0.5+(무게-최소)/(최대-최소)), 2~5,000,000, 무게는 [최소, min(최대, 호미 최대무게)] 삼각분포",호미 Lv1 이상 · 호미 최대무게 ≥ 100g · 비료 일반 확률>0,assets/img/crop/c12.webp,수수께끼 씨앗(무료),assets/js/game-crop.js CROP_TABLE · game-rules.js cropPool/rollCrop/cropPrice
+작물,c13,토마토,텃밭,일반,등급 안 균등,45,50,1000,g,"기본가×(0.5+(무게-최소)/(최대-최소)), 2~5,000,000, 무게는 [최소, min(최대, 호미 최대무게)] 삼각분포",호미 Lv1 이상 · 호미 최대무게 ≥ 50g · 비료 일반 확률>0,assets/img/crop/c13.webp,수수께끼 씨앗(무료),assets/js/game-crop.js CROP_TABLE · game-rules.js cropPool/rollCrop/cropPrice
+작물,c14,고추,텃밭,일반,등급 안 균등,40,10,200,g,"기본가×(0.5+(무게-최소)/(최대-최소)), 2~5,000,000, 무게는 [최소, min(최대, 호미 최대무게)] 삼각분포",호미 Lv1 이상 · 호미 최대무게 ≥ 10g · 비료 일반 확률>0,assets/img/crop/c14.webp,수수께끼 씨앗(무료),assets/js/game-crop.js CROP_TABLE · game-rules.js cropPool/rollCrop/cropPrice
+작물,c15,옥수수,텃밭,일반,등급 안 균등,50,150,700,g,"기본가×(0.5+(무게-최소)/(최대-최소)), 2~5,000,000, 무게는 [최소, min(최대, 호미 최대무게)] 삼각분포",호미 Lv1 이상 · 호미 최대무게 ≥ 150g · 비료 일반 확률>0,assets/img/crop/c15.webp,수수께끼 씨앗(무료),assets/js/game-crop.js CROP_TABLE · game-rules.js cropPool/rollCrop/cropPrice
+작물,c16,양배추,텃밭,일반,등급 안 균등,60,500,5000,g,"기본가×(0.5+(무게-최소)/(최대-최소)), 2~5,000,000, 무게는 [최소, min(최대, 호미 최대무게)] 삼각분포",호미 Lv1 이상 · 호미 최대무게 ≥ 500g · 비료 일반 확률>0,assets/img/crop/c16.webp,수수께끼 씨앗(무료),assets/js/game-crop.js CROP_TABLE · game-rules.js cropPool/rollCrop/cropPrice
+작물,c17,배추,텃밭,일반,등급 안 균등,60,500,5000,g,"기본가×(0.5+(무게-최소)/(최대-최소)), 2~5,000,000, 무게는 [최소, min(최대, 호미 최대무게)] 삼각분포",호미 Lv1 이상 · 호미 최대무게 ≥ 500g · 비료 일반 확률>0,assets/img/crop/c17.webp,수수께끼 씨앗(무료),assets/js/game-crop.js CROP_TABLE · game-rules.js cropPool/rollCrop/cropPrice
+작물,c18,브로콜리,텃밭,일반,등급 안 균등,65,200,1500,g,"기본가×(0.5+(무게-최소)/(최대-최소)), 2~5,000,000, 무게는 [최소, min(최대, 호미 최대무게)] 삼각분포",호미 Lv1 이상 · 호미 최대무게 ≥ 200g · 비료 일반 확률>0,assets/img/crop/c18.webp,수수께끼 씨앗(무료),assets/js/game-crop.js CROP_TABLE · game-rules.js cropPool/rollCrop/cropPrice
+작물,c19,딸기,텃밭,일반,등급 안 균등,70,10,80,g,"기본가×(0.5+(무게-최소)/(최대-최소)), 2~5,000,000, 무게는 [최소, min(최대, 호미 최대무게)] 삼각분포",호미 Lv1 이상 · 호미 최대무게 ≥ 10g · 비료 일반 확률>0,assets/img/crop/c19.webp,수수께끼 씨앗(무료),assets/js/game-crop.js CROP_TABLE · game-rules.js cropPool/rollCrop/cropPrice
+작물,c20,수박,텃밭,일반,등급 안 균등,90,1000,20000,g,"기본가×(0.5+(무게-최소)/(최대-최소)), 2~5,000,000, 무게는 [최소, min(최대, 호미 최대무게)] 삼각분포",호미 Lv1 이상 · 호미 최대무게 ≥ 1000g · 비료 일반 확률>0,assets/img/crop/c20.webp,수수께끼 씨앗(무료),assets/js/game-crop.js CROP_TABLE · game-rules.js cropPool/rollCrop/cropPrice
+작물,c21,참외,텃밭,일반,등급 안 균등,70,300,2000,g,"기본가×(0.5+(무게-최소)/(최대-최소)), 2~5,000,000, 무게는 [최소, min(최대, 호미 최대무게)] 삼각분포",호미 Lv1 이상 · 호미 최대무게 ≥ 300g · 비료 일반 확률>0,assets/img/crop/c21.webp,수수께끼 씨앗(무료),assets/js/game-crop.js CROP_TABLE · game-rules.js cropPool/rollCrop/cropPrice
+작물,c22,호박,텃밭,일반,등급 안 균등,100,500,30000,g,"기본가×(0.5+(무게-최소)/(최대-최소)), 2~5,000,000, 무게는 [최소, min(최대, 호미 최대무게)] 삼각분포",호미 Lv1 이상 · 호미 최대무게 ≥ 500g · 비료 일반 확률>0,assets/img/crop/c22.webp,수수께끼 씨앗(무료),assets/js/game-crop.js CROP_TABLE · game-rules.js cropPool/rollCrop/cropPrice
+작물,c23,파프리카,텃밭,일반,등급 안 균등,80,100,600,g,"기본가×(0.5+(무게-최소)/(최대-최소)), 2~5,000,000, 무게는 [최소, min(최대, 호미 최대무게)] 삼각분포",호미 Lv1 이상 · 호미 최대무게 ≥ 100g · 비료 일반 확률>0,assets/img/crop/c23.webp,수수께끼 씨앗(무료),assets/js/game-crop.js CROP_TABLE · game-rules.js cropPool/rollCrop/cropPrice
+작물,c24,땅콩,텃밭,일반,등급 안 균등,50,10,150,g,"기본가×(0.5+(무게-최소)/(최대-최소)), 2~5,000,000, 무게는 [최소, min(최대, 호미 최대무게)] 삼각분포",호미 Lv1 이상 · 호미 최대무게 ≥ 10g · 비료 일반 확률>0,assets/img/crop/c24.webp,수수께끼 씨앗(무료),assets/js/game-crop.js CROP_TABLE · game-rules.js cropPool/rollCrop/cropPrice
+작물,c25,블루베리,텃밭,희귀,등급 안 균등,400,2,10,g,"기본가×(0.5+(무게-최소)/(최대-최소)), 2~5,000,000, 무게는 [최소, min(최대, 호미 최대무게)] 삼각분포",호미 Lv1 이상 · 호미 최대무게 ≥ 2g · 비료 희귀 확률>0,assets/img/crop/c25.webp,수수께끼 씨앗(무료),assets/js/game-crop.js CROP_TABLE · game-rules.js cropPool/rollCrop/cropPrice
+작물,c26,라즈베리,텃밭,희귀,등급 안 균등,500,3,15,g,"기본가×(0.5+(무게-최소)/(최대-최소)), 2~5,000,000, 무게는 [최소, min(최대, 호미 최대무게)] 삼각분포",호미 Lv1 이상 · 호미 최대무게 ≥ 3g · 비료 희귀 확률>0,assets/img/crop/c26.webp,수수께끼 씨앗(무료),assets/js/game-crop.js CROP_TABLE · game-rules.js cropPool/rollCrop/cropPrice
+작물,c27,아스파라거스,텃밭,희귀,등급 안 균등,600,20,150,g,"기본가×(0.5+(무게-최소)/(최대-최소)), 2~5,000,000, 무게는 [최소, min(최대, 호미 최대무게)] 삼각분포",호미 Lv1 이상 · 호미 최대무게 ≥ 20g · 비료 희귀 확률>0,assets/img/crop/c27.webp,수수께끼 씨앗(무료),assets/js/game-crop.js CROP_TABLE · game-rules.js cropPool/rollCrop/cropPrice
+작물,c28,황금향,텃밭,희귀,등급 안 균등,700,150,700,g,"기본가×(0.5+(무게-최소)/(최대-최소)), 2~5,000,000, 무게는 [최소, min(최대, 호미 최대무게)] 삼각분포",호미 Lv1 이상 · 호미 최대무게 ≥ 150g · 비료 희귀 확률>0,assets/img/crop/c28.webp,수수께끼 씨앗(무료),assets/js/game-crop.js CROP_TABLE · game-rules.js cropPool/rollCrop/cropPrice
+작물,c29,멜론,텃밭,희귀,등급 안 균등,800,500,5000,g,"기본가×(0.5+(무게-최소)/(최대-최소)), 2~5,000,000, 무게는 [최소, min(최대, 호미 최대무게)] 삼각분포",호미 Lv1 이상 · 호미 최대무게 ≥ 500g · 비료 희귀 확률>0,assets/img/crop/c29.webp,수수께끼 씨앗(무료),assets/js/game-crop.js CROP_TABLE · game-rules.js cropPool/rollCrop/cropPrice
+작물,c30,샤인머스캣,텃밭,희귀,등급 안 균등,1000,300,2000,g,"기본가×(0.5+(무게-최소)/(최대-최소)), 2~5,000,000, 무게는 [최소, min(최대, 호미 최대무게)] 삼각분포",호미 Lv1 이상 · 호미 최대무게 ≥ 300g · 비료 희귀 확률>0,assets/img/crop/c30.webp,수수께끼 씨앗(무료),assets/js/game-crop.js CROP_TABLE · game-rules.js cropPool/rollCrop/cropPrice
+작물,c31,인삼,텃밭,희귀,등급 안 균등,1200,20,500,g,"기본가×(0.5+(무게-최소)/(최대-최소)), 2~5,000,000, 무게는 [최소, min(최대, 호미 최대무게)] 삼각분포",호미 Lv1 이상 · 호미 최대무게 ≥ 20g · 비료 희귀 확률>0,assets/img/crop/c31.webp,수수께끼 씨앗(무료),assets/js/game-crop.js CROP_TABLE · game-rules.js cropPool/rollCrop/cropPrice
+작물,c32,송로버섯,텃밭,희귀,등급 안 균등,1500,10,1000,g,"기본가×(0.5+(무게-최소)/(최대-최소)), 2~5,000,000, 무게는 [최소, min(최대, 호미 최대무게)] 삼각분포",호미 Lv1 이상 · 호미 최대무게 ≥ 10g · 비료 희귀 확률>0,assets/img/crop/c32.webp,수수께끼 씨앗(무료),assets/js/game-crop.js CROP_TABLE · game-rules.js cropPool/rollCrop/cropPrice
+작물,c33,거대 호박,텃밭,희귀,등급 안 균등,2500,20000,1000000,g,"기본가×(0.5+(무게-최소)/(최대-최소)), 2~5,000,000, 무게는 [최소, min(최대, 호미 최대무게)] 삼각분포",호미 Lv1 이상 · 호미 최대무게 ≥ 20000g · 비료 희귀 확률>0,assets/img/crop/c33.webp,수수께끼 씨앗(무료),assets/js/game-crop.js CROP_TABLE · game-rules.js cropPool/rollCrop/cropPrice
+작물,c34,산삼,텃밭,희귀,등급 안 균등,5000,10,300,g,"기본가×(0.5+(무게-최소)/(최대-최소)), 2~5,000,000, 무게는 [최소, min(최대, 호미 최대무게)] 삼각분포",호미 Lv1 이상 · 호미 최대무게 ≥ 10g · 비료 희귀 확률>0,assets/img/crop/c34.webp,수수께끼 씨앗(무료),assets/js/game-crop.js CROP_TABLE · game-rules.js cropPool/rollCrop/cropPrice
+작물,c35,황금 당근,텃밭,전설,전설 안 가중치 420,5000,5000,100000,g,"기본가×(0.5+(무게-최소)/(최대-최소)), 2~5,000,000, 무게는 [최소, min(최대, 호미 최대무게)] 삼각분포",호미 Lv6 이상 · 호미 최대무게 ≥ 5000g · 비료 전설 확률>0,assets/img/crop/c35.webp,수수께끼 씨앗(무료),assets/js/game-crop.js CROP_TABLE · game-rules.js cropPool/rollCrop/cropPrice
+작물,c36,루비 딸기,텃밭,전설,전설 안 가중치 280,25000,10000,200000,g,"기본가×(0.5+(무게-최소)/(최대-최소)), 2~5,000,000, 무게는 [최소, min(최대, 호미 최대무게)] 삼각분포",호미 Lv7 이상 · 호미 최대무게 ≥ 10000g · 비료 전설 확률>0,assets/img/crop/c36.webp,수수께끼 씨앗(무료),assets/js/game-crop.js CROP_TABLE · game-rules.js cropPool/rollCrop/cropPrice
+작물,c37,무지개 배추,텃밭,전설,전설 안 가중치 180,75000,50000,500000,g,"기본가×(0.5+(무게-최소)/(최대-최소)), 2~5,000,000, 무게는 [최소, min(최대, 호미 최대무게)] 삼각분포",호미 Lv8 이상 · 호미 최대무게 ≥ 50000g · 비료 전설 확률>0,assets/img/crop/c37.webp,수수께끼 씨앗(무료),assets/js/game-crop.js CROP_TABLE · game-rules.js cropPool/rollCrop/cropPrice
+작물,c38,다이아몬드 호박,텃밭,전설,전설 안 가중치 107,250000,100000,2000000,g,"기본가×(0.5+(무게-최소)/(최대-최소)), 2~5,000,000, 무게는 [최소, min(최대, 호미 최대무게)] 삼각분포",호미 Lv8 이상 · 호미 최대무게 ≥ 100000g · 비료 전설 확률>0,assets/img/crop/c38.webp,수수께끼 씨앗(무료),assets/js/game-crop.js CROP_TABLE · game-rules.js cropPool/rollCrop/cropPrice
+작물,c39,은하 수박,텃밭,전설,전설 안 가중치 10,1000000,500000,10000000,g,"기본가×(0.5+(무게-최소)/(최대-최소)), 2~5,000,000, 무게는 [최소, min(최대, 호미 최대무게)] 삼각분포",호미 Lv9 이상 · 호미 최대무게 ≥ 500000g · 비료 전설 확률>0,assets/img/crop/c39.webp,수수께끼 씨앗(무료),assets/js/game-crop.js CROP_TABLE · game-rules.js cropPool/rollCrop/cropPrice
+작물,c40,세계수의 열매,텃밭,전설,전설 안 가중치 3,5000000,1000000,50000000,g,"기본가×(0.5+(무게-최소)/(최대-최소)), 2~5,000,000, 무게는 [최소, min(최대, 호미 최대무게)] 삼각분포",호미 Lv10 이상 · 호미 최대무게 ≥ 1000000g · 비료 전설 확률>0,assets/img/crop/c40.webp,수수께끼 씨앗(무료),assets/js/game-crop.js CROP_TABLE · game-rules.js cropPool/rollCrop/cropPrice
+채집,tree,나무 → 목재,마을 NODES,,,판매 불가,2,4,개/1회,,채집 1.6초 · 다시 자람 1.5~3분(사람마다 따로) · 연속 채집 간격 1.2초,"+gather 효과(개), 대박(lucky)이면 2배",,game-rules.js GATHER · index.js /api/gather
+채집,rock,바위 → 석재,마을 NODES,,,판매 불가,1,3,개/1회,,채집 2초 · 다시 자람 2~4분(사람마다 따로) · 연속 채집 간격 1.2초,"+gather 효과(개), 대박(lucky)이면 2배",,game-rules.js GATHER · index.js /api/gather
+낚싯대,rod1,낡은 낚싯대,낚시점,Lv1,낚을 확률 60%,,,30,cm(최대 크기),,처음부터,낚을 확률 60% · 최대 30cm · 전설은 Lv6부터,0,game-rules.js RODS · /api/fish/shop
+낚싯대,rod2,대나무 낚싯대,낚시점,Lv2,낚을 확률 65%,,,60,cm(최대 크기),,누적 낚시 횟수(cnt.cast) 20번,낚을 확률 65% · 최대 60cm · 전설은 Lv6부터,300,game-rules.js RODS · /api/fish/shop
+낚싯대,rod3,튼튼한 낚싯대,낚시점,Lv3,낚을 확률 70%,,,120,cm(최대 크기),,누적 낚시 횟수(cnt.cast) 70번,낚을 확률 70% · 최대 120cm · 전설은 Lv6부터,1000,game-rules.js RODS · /api/fish/shop
+낚싯대,rod4,강철 낚싯대,낚시점,Lv4,낚을 확률 75%,,,250,cm(최대 크기),,누적 낚시 횟수(cnt.cast) 180번,낚을 확률 75% · 최대 250cm · 전설은 Lv6부터,4000,game-rules.js RODS · /api/fish/shop
+낚싯대,rod5,강화 낚싯대,낚시점,Lv5,낚을 확률 80%,,,500,cm(최대 크기),,누적 낚시 횟수(cnt.cast) 400번,낚을 확률 80% · 최대 500cm · 전설은 Lv6부터,15000,game-rules.js RODS · /api/fish/shop
+낚싯대,rod6,합금 낚싯대,낚시점,Lv6,낚을 확률 85%,,,1000,cm(최대 크기),,누적 낚시 횟수(cnt.cast) 700번,낚을 확률 85% · 최대 1000cm · 전설은 Lv6부터,25000,game-rules.js RODS · /api/fish/shop
+낚싯대,rod7,티타늄 낚싯대,낚시점,Lv7,낚을 확률 90%,,,2000,cm(최대 크기),,누적 낚시 횟수(cnt.cast) 1200번,낚을 확률 90% · 최대 2000cm · 전설은 Lv6부터,70000,game-rules.js RODS · /api/fish/shop
+낚싯대,rod8,장인의 낚싯대,낚시점,Lv8,낚을 확률 93%,,,5000,cm(최대 크기),,누적 낚시 횟수(cnt.cast) 2000번,낚을 확률 93% · 최대 5000cm · 전설은 Lv6부터,200000,game-rules.js RODS · /api/fish/shop
+낚싯대,rod9,전설의 낚싯대,낚시점,Lv9,낚을 확률 96%,,,15000,cm(최대 크기),,누적 낚시 횟수(cnt.cast) 3500번,낚을 확률 96% · 최대 15000cm · 전설은 Lv6부터,900000,game-rules.js RODS · /api/fish/shop
+낚싯대,rod10,신화의 낚싯대,낚시점,Lv10,낚을 확률 99%,,,30000,cm(최대 크기),,누적 낚시 횟수(cnt.cast) 6000번,낚을 확률 99% · 최대 30000cm · 전설은 Lv6부터,3000000,game-rules.js RODS · /api/fish/shop
+미끼,bait1,평범한 미끼,낚시점,Lv1,일반 100.00% · 희귀 0.00% · 전설 0.00%,,,,,,처음부터,등급 확률(후보 없는 등급은 남은 등급에 나눔),0,game-rules.js BAITS
+미끼,bait2,향기로운 미끼,낚시점,Lv2,일반 98.00% · 희귀 2.00% · 전설 0.00%,,,,,,누적 낚시 횟수 15번,등급 확률(후보 없는 등급은 남은 등급에 나눔),200,game-rules.js BAITS
+미끼,bait3,신선한 미끼,낚시점,Lv3,일반 96.00% · 희귀 4.00% · 전설 0.00%,,,,,,누적 낚시 횟수 50번,등급 확률(후보 없는 등급은 남은 등급에 나눔),800,game-rules.js BAITS
+미끼,bait4,특제 미끼,낚시점,Lv4,일반 94.00% · 희귀 6.00% · 전설 0.00%,,,,,,누적 낚시 횟수 140번,등급 확률(후보 없는 등급은 남은 등급에 나눔),3000,game-rules.js BAITS
+미끼,bait5,고급 미끼,낚시점,Lv5,일반 92.00% · 희귀 8.00% · 전설 0.00%,,,,,,누적 낚시 횟수 300번,등급 확률(후보 없는 등급은 남은 등급에 나눔),12000,game-rules.js BAITS
+미끼,bait6,황금 미끼,낚시점,Lv6,일반 90.55% · 희귀 9.40% · 전설 0.05%,,,,,,누적 낚시 횟수 550번,등급 확률(후보 없는 등급은 남은 등급에 나눔),20000,game-rules.js BAITS
+미끼,bait7,마력 미끼,낚시점,Lv7,일반 89.65% · 희귀 10.20% · 전설 0.15%,,,,,,누적 낚시 횟수 950번,등급 확률(후보 없는 등급은 남은 등급에 나눔),50000,game-rules.js BAITS
+미끼,bait8,신비한 미끼,낚시점,Lv8,일반 89.05% · 희귀 10.70% · 전설 0.25%,,,,,,누적 낚시 횟수 1600번,등급 확률(후보 없는 등급은 남은 등급에 나눔),150000,game-rules.js BAITS
+미끼,bait9,전설의 미끼,낚시점,Lv9,일반 88.70% · 희귀 10.90% · 전설 0.40%,,,,,,누적 낚시 횟수 2800번,등급 확률(후보 없는 등급은 남은 등급에 나눔),600000,game-rules.js BAITS
+미끼,bait10,신화의 미끼,낚시점,Lv10,일반 88.50% · 희귀 11.00% · 전설 0.50%,,,,,,누적 낚시 횟수 5000번,등급 확률(후보 없는 등급은 남은 등급에 나눔),2000000,game-rules.js BAITS
+호미,hoe1,낡은 호미,텃밭 창고,Lv1,,,,1000,g(최대 무게),,처음부터,밭 6칸 · 자라는 시간 -0% (180초) · 최대 1000g,0,game-crop.js HOE_TABLE · /api/farm/shop
+호미,hoe2,나무 호미,텃밭 창고,Lv2,,,,3000,g(최대 무게),,누적 수확(cnt.crops) 30번,밭 6칸 · 자라는 시간 -5% (171초) · 최대 3000g,300,game-crop.js HOE_TABLE · /api/farm/shop
+호미,hoe3,튼튼한 호미,텃밭 창고,Lv3,,,,10000,g(최대 무게),,누적 수확(cnt.crops) 100번,밭 6칸 · 자라는 시간 -10% (162초) · 최대 10000g,1000,game-crop.js HOE_TABLE · /api/farm/shop
+호미,hoe4,강철 호미,텃밭 창고,Lv4,,,,30000,g(최대 무게),,누적 수확(cnt.crops) 250번,밭 7칸 · 자라는 시간 -15% (153초) · 최대 30000g,4000,game-crop.js HOE_TABLE · /api/farm/shop
+호미,hoe5,강화 호미,텃밭 창고,Lv5,,,,100000,g(최대 무게),,누적 수확(cnt.crops) 500번,밭 7칸 · 자라는 시간 -20% (144초) · 최대 100000g,15000,game-crop.js HOE_TABLE · /api/farm/shop
+호미,hoe6,합금 호미,텃밭 창고,Lv6,,,,300000,g(최대 무게),,누적 수확(cnt.crops) 900번,밭 7칸 · 자라는 시간 -25% (135초) · 최대 300000g,25000,game-crop.js HOE_TABLE · /api/farm/shop
+호미,hoe7,티타늄 호미,텃밭 창고,Lv7,,,,1000000,g(최대 무게),,누적 수확(cnt.crops) 1500번,밭 8칸 · 자라는 시간 -30% (126초) · 최대 1000000g,70000,game-crop.js HOE_TABLE · /api/farm/shop
+호미,hoe8,장인의 호미,텃밭 창고,Lv8,,,,3000000,g(최대 무게),,누적 수확(cnt.crops) 2300번,밭 8칸 · 자라는 시간 -35% (117초) · 최대 3000000g,200000,game-crop.js HOE_TABLE · /api/farm/shop
+호미,hoe9,전설의 호미,텃밭 창고,Lv9,,,,12000000,g(최대 무게),,누적 수확(cnt.crops) 3300번,밭 9칸 · 자라는 시간 -40% (108초) · 최대 12000000g,900000,game-crop.js HOE_TABLE · /api/farm/shop
+호미,hoe10,신화의 호미,텃밭 창고,Lv10,,,,50000000,g(최대 무게),,누적 수확(cnt.crops) 4500번,밭 9칸 · 자라는 시간 -50% (90초) · 최대 50000000g,3000000,game-crop.js HOE_TABLE · /api/farm/shop
+비료,fert1,평범한 흙,텃밭 창고,Lv1,일반 100% · 희귀 0% · 전설 0%,,,,,,처음부터,작물 등급 확률,0,game-crop.js FERT_TABLE
+비료,fert2,퇴비,텃밭 창고,Lv2,일반 98% · 희귀 2% · 전설 0%,,,,,,누적 수확 25번,작물 등급 확률,200,game-crop.js FERT_TABLE
+비료,fert3,영양 퇴비,텃밭 창고,Lv3,일반 96% · 희귀 4% · 전설 0%,,,,,,누적 수확 80번,작물 등급 확률,800,game-crop.js FERT_TABLE
+비료,fert4,특제 비료,텃밭 창고,Lv4,일반 94% · 희귀 6% · 전설 0%,,,,,,누적 수확 200번,작물 등급 확률,3000,game-crop.js FERT_TABLE
+비료,fert5,고급 비료,텃밭 창고,Lv5,일반 92% · 희귀 8% · 전설 0%,,,,,,누적 수확 400번,작물 등급 확률,12000,game-crop.js FERT_TABLE
+비료,fert6,황금 비료,텃밭 창고,Lv6,일반 90.5% · 희귀 9.4% · 전설 0.1%,,,,,,누적 수확 700번,작물 등급 확률,20000,game-crop.js FERT_TABLE
+비료,fert7,마력 비료,텃밭 창고,Lv7,일반 89.5% · 희귀 10.2% · 전설 0.3%,,,,,,누적 수확 1200번,작물 등급 확률,50000,game-crop.js FERT_TABLE
+비료,fert8,신비한 비료,텃밭 창고,Lv8,일반 88.8% · 희귀 10.7% · 전설 0.5%,,,,,,누적 수확 1900번,작물 등급 확률,150000,game-crop.js FERT_TABLE
+비료,fert9,전설의 비료,텃밭 창고,Lv9,일반 88.3% · 희귀 10.9% · 전설 0.8%,,,,,,누적 수확 2800번,작물 등급 확률,600000,game-crop.js FERT_TABLE
+비료,fert10,신화의 비료,텃밭 창고,Lv10,일반 88% · 희귀 11% · 전설 1%,,,,,,누적 수확 3800번,작물 등급 확률,2000000,game-crop.js FERT_TABLE
+텃밭 칸,plot6,밭 6칸,텃밭,,,,,,칸,,호미 Lv1,동시에 6칸,,game-rules.js farmPlots(HOES[2])
+텃밭 칸,plot7,밭 7칸,텃밭,,,,,,칸,,호미 Lv4,동시에 7칸,,game-rules.js farmPlots(HOES[2])
+텃밭 칸,plot8,밭 8칸,텃밭,,,,,,칸,,호미 Lv7,동시에 8칸,,game-rules.js farmPlots(HOES[2])
+텃밭 칸,plot9,밭 9칸,텃밭,,,,,,칸,,호미 Lv9,동시에 9칸,,game-rules.js farmPlots(HOES[2])
+알바 고용,lumber1,벌목소 1번째 알바,벌목소,일반,,,,,목재/시간,1명 시간당 11 · 누적 11/시간 · 최대 10시간치 쌓임,0명 고용 후,목재 시간당 +11,골드 1500 · 목재 20,game-rules.js WORK/hireGold/WORK_PRO · /api/work/hire
+알바 고용,lumber2,벌목소 2번째 알바,벌목소,일반,,,,,목재/시간,1명 시간당 11 · 누적 22/시간 · 최대 10시간치 쌓임,1명 고용 후,목재 시간당 +11,골드 3600 · 목재 80,game-rules.js WORK/hireGold/WORK_PRO · /api/work/hire
+알바 고용,lumber3,벌목소 3번째 알바,벌목소,일반,,,,,목재/시간,1명 시간당 11 · 누적 33/시간 · 최대 10시간치 쌓임,2명 고용 후,목재 시간당 +11,골드 8600 · 목재 180,game-rules.js WORK/hireGold/WORK_PRO · /api/work/hire
+알바 고용,lumber4,벌목소 4번째 알바,벌목소,일반,,,,,목재/시간,1명 시간당 11 · 누적 44/시간 · 최대 10시간치 쌓임,3명 고용 후,목재 시간당 +11,골드 20700 · 목재 320,game-rules.js WORK/hireGold/WORK_PRO · /api/work/hire
+알바 고용,lumber5,벌목소 5번째 알바,벌목소,일반,,,,,목재/시간,1명 시간당 11 · 누적 55/시간 · 최대 10시간치 쌓임,4명 고용 후,목재 시간당 +11,골드 49800 · 목재 500,game-rules.js WORK/hireGold/WORK_PRO · /api/work/hire
+알바 고용,lumber6,벌목소 6번째 알바(숙련),벌목소,숙련,,,,,목재/시간,1명 시간당 44 · 누적 99/시간 · 최대 10시간치 쌓임,5명 고용 후,목재 시간당 +44,골드 179200 · 목재 720,game-rules.js WORK/hireGold/WORK_PRO · /api/work/hire
+알바 고용,lumber7,벌목소 7번째 알바(숙련),벌목소,숙련,,,,,목재/시간,1명 시간당 44 · 누적 143/시간 · 최대 10시간치 쌓임,6명 고용 후,목재 시간당 +44,골드 430000 · 목재 980,game-rules.js WORK/hireGold/WORK_PRO · /api/work/hire
+알바 고용,lumber8,벌목소 8번째 알바(숙련),벌목소,숙련,,,,,목재/시간,1명 시간당 44 · 누적 187/시간 · 최대 10시간치 쌓임,7명 고용 후,목재 시간당 +44,골드 1032000 · 목재 1280,game-rules.js WORK/hireGold/WORK_PRO · /api/work/hire
+알바 고용,lumber9,벌목소 9번째 알바(숙련),벌목소,숙련,,,,,목재/시간,1명 시간당 44 · 누적 231/시간 · 최대 10시간치 쌓임,8명 고용 후,목재 시간당 +44,골드 2476700 · 목재 1620,game-rules.js WORK/hireGold/WORK_PRO · /api/work/hire
+알바 고용,lumber10,벌목소 10번째 알바(숙련),벌목소,숙련,,,,,목재/시간,1명 시간당 44 · 누적 275/시간 · 최대 10시간치 쌓임,9명 고용 후,목재 시간당 +44,골드 5944100 · 목재 2000,game-rules.js WORK/hireGold/WORK_PRO · /api/work/hire
+알바 고용,quarry1,채석장 1번째 알바,채석장,일반,,,,,석재/시간,1명 시간당 8 · 누적 8/시간 · 최대 10시간치 쌓임,0명 고용 후,석재 시간당 +8,골드 1500 · 석재 15,game-rules.js WORK/hireGold/WORK_PRO · /api/work/hire
+알바 고용,quarry2,채석장 2번째 알바,채석장,일반,,,,,석재/시간,1명 시간당 8 · 누적 16/시간 · 최대 10시간치 쌓임,1명 고용 후,석재 시간당 +8,골드 3600 · 석재 60,game-rules.js WORK/hireGold/WORK_PRO · /api/work/hire
+알바 고용,quarry3,채석장 3번째 알바,채석장,일반,,,,,석재/시간,1명 시간당 8 · 누적 24/시간 · 최대 10시간치 쌓임,2명 고용 후,석재 시간당 +8,골드 8600 · 석재 135,game-rules.js WORK/hireGold/WORK_PRO · /api/work/hire
+알바 고용,quarry4,채석장 4번째 알바,채석장,일반,,,,,석재/시간,1명 시간당 8 · 누적 32/시간 · 최대 10시간치 쌓임,3명 고용 후,석재 시간당 +8,골드 20700 · 석재 240,game-rules.js WORK/hireGold/WORK_PRO · /api/work/hire
+알바 고용,quarry5,채석장 5번째 알바,채석장,일반,,,,,석재/시간,1명 시간당 8 · 누적 40/시간 · 최대 10시간치 쌓임,4명 고용 후,석재 시간당 +8,골드 49800 · 석재 375,game-rules.js WORK/hireGold/WORK_PRO · /api/work/hire
+알바 고용,quarry6,채석장 6번째 알바(숙련),채석장,숙련,,,,,석재/시간,1명 시간당 32 · 누적 72/시간 · 최대 10시간치 쌓임,5명 고용 후,석재 시간당 +32,골드 179200 · 석재 540,game-rules.js WORK/hireGold/WORK_PRO · /api/work/hire
+알바 고용,quarry7,채석장 7번째 알바(숙련),채석장,숙련,,,,,석재/시간,1명 시간당 32 · 누적 104/시간 · 최대 10시간치 쌓임,6명 고용 후,석재 시간당 +32,골드 430000 · 석재 735,game-rules.js WORK/hireGold/WORK_PRO · /api/work/hire
+알바 고용,quarry8,채석장 8번째 알바(숙련),채석장,숙련,,,,,석재/시간,1명 시간당 32 · 누적 136/시간 · 최대 10시간치 쌓임,7명 고용 후,석재 시간당 +32,골드 1032000 · 석재 960,game-rules.js WORK/hireGold/WORK_PRO · /api/work/hire
+알바 고용,quarry9,채석장 9번째 알바(숙련),채석장,숙련,,,,,석재/시간,1명 시간당 32 · 누적 168/시간 · 최대 10시간치 쌓임,8명 고용 후,석재 시간당 +32,골드 2476700 · 석재 1215,game-rules.js WORK/hireGold/WORK_PRO · /api/work/hire
+알바 고용,quarry10,채석장 10번째 알바(숙련),채석장,숙련,,,,,석재/시간,1명 시간당 32 · 누적 200/시간 · 최대 10시간치 쌓임,9명 고용 후,석재 시간당 +32,골드 5944100 · 석재 1500,game-rules.js WORK/hireGold/WORK_PRO · /api/work/hire
+카페 알바 레벨,cafe1,알바 레벨 1,카페,,"손님 슬롯 7개×75%, VIP 6%(팁×5)",232,,,골드/1분,알바비 200+32×Lv · 팁 (20+5.2×Lv)×0.8~1.4 · 알바왕 cafeP 곱,처음,알바비 232 · 손님 팁 평균 180,,game-rules.js CAFE/JOB/JOB_GUEST · /api/job/finish
+카페 알바 레벨,cafe5,알바 레벨 5,카페,,"손님 슬롯 7개×75%, VIP 6%(팁×5)",360,,,골드/1분,알바비 200+32×Lv · 팁 (20+5.2×Lv)×0.8~1.4 · 알바왕 cafeP 곱,"알바 경험치 누적 (다음까지 30+Lv×20, 1회 15+손님×3)",알바비 360 · 손님 팁 평균 ,,game-rules.js CAFE/JOB/JOB_GUEST · /api/job/finish
+카페 알바 레벨,cafe10,알바 레벨 10,카페,,"손님 슬롯 7개×75%, VIP 6%(팁×5)",520,,,골드/1분,알바비 200+32×Lv · 팁 (20+5.2×Lv)×0.8~1.4 · 알바왕 cafeP 곱,"알바 경험치 누적 (다음까지 30+Lv×20, 1회 15+손님×3)",알바비 520 · 손님 팁 평균 514,,game-rules.js CAFE/JOB/JOB_GUEST · /api/job/finish
+카페 알바 레벨,cafe15,알바 레벨 15,카페,,"손님 슬롯 7개×75%, VIP 6%(팁×5)",680,,,골드/1분,알바비 200+32×Lv · 팁 (20+5.2×Lv)×0.8~1.4 · 알바왕 cafeP 곱,"알바 경험치 누적 (다음까지 30+Lv×20, 1회 15+손님×3)",알바비 680 · 손님 팁 평균 ,,game-rules.js CAFE/JOB/JOB_GUEST · /api/job/finish
+카페 알바 레벨,cafe20,알바 레벨 20,카페,,"손님 슬롯 7개×75%, VIP 6%(팁×5)",840,,,골드/1분,알바비 200+32×Lv · 팁 (20+5.2×Lv)×0.8~1.4 · 알바왕 cafeP 곱,"알바 경험치 누적 (다음까지 30+Lv×20, 1회 15+손님×3)",알바비 840 · 손님 팁 평균 885,,game-rules.js CAFE/JOB/JOB_GUEST · /api/job/finish
+카페 알바 레벨,cafe25,알바 레벨 25,카페,,"손님 슬롯 7개×75%, VIP 6%(팁×5)",1000,,,골드/1분,알바비 200+32×Lv · 팁 (20+5.2×Lv)×0.8~1.4 · 알바왕 cafeP 곱,"알바 경험치 누적 (다음까지 30+Lv×20, 1회 15+손님×3)",알바비 1000 · 손님 팁 평균 ,,game-rules.js CAFE/JOB/JOB_GUEST · /api/job/finish
+카페 알바 레벨,cafe30,알바 레벨 30,카페,,"손님 슬롯 7개×75%, VIP 6%(팁×5)",1160,,,골드/1분,알바비 200+32×Lv · 팁 (20+5.2×Lv)×0.8~1.4 · 알바왕 cafeP 곱,"알바 경험치 누적 (다음까지 30+Lv×20, 1회 15+손님×3)",알바비 1160 · 손님 팁 평균 1257,,game-rules.js CAFE/JOB/JOB_GUEST · /api/job/finish
+저장 한도,FISH_BAG,물고기 가방,낚시,,,,,50,마리,,,꽉 차면 던지기 거절(모든 등급 자동판매면 허용),,game-rules.js FISH_BAG · index.js fishCast
+저장 한도,FISH_STORE,물고기 창고,낚시점,,,,,100,마리,,,팔기·자동판매 대상 아님,,game-rules.js FISH_STORE
+저장 한도,CROP_BAG,작물 가방,텃밭,,,,,200,개,,,꽉 차면 수확 안 됨(자동판매 등급은 됨),,game-rules.js FARM.bag
+저장 한도,CROP_STORE,작물 창고,텃밭 창고,,,,,300,개,,,,,game-rules.js CROP_STORE
+저장 한도,WORK_CAP,알바 쌓이는 최대,벌목소·채석장,,,,,10,시간치,,,,,game-rules.js WORK.cap
+집,house,첫 집 짓기,마을회관,,,,,,,,,,골드 10000 · 목재 60 · 석재 40,game-rules.js HOUSE.cost
+집 단계,house1,빈약한 집,마을회관,Lv1,,,,,,,,,,game-rules.js HOUSE_TIERS
+집 단계,house2,평범한 집,마을회관,Lv2,,,,,,,,,gold 30000 · wood 300 · stone 200,game-rules.js HOUSE_TIERS
+집 단계,house3,좋은 집,마을회관,Lv3,,,,,,,,,gold 100000 · wood 700 · stone 500,game-rules.js HOUSE_TIERS
+집 단계,house4,호화로운 집,마을회관,Lv4,,,,,,,,임대 수입 시간당 5000,gold 300000 · wood 1500 · stone 1100,game-rules.js HOUSE_TIERS
+집 단계,house5,빈약한 빌라,마을회관,Lv5,,,,,,,,임대 수입 시간당 9000,gold 700000 · wood 2800 · stone 2100,game-rules.js HOUSE_TIERS
+집 단계,house6,평범한 빌라,마을회관,Lv6,,,,,,,,임대 수입 시간당 15000,gold 1500000 · wood 4500 · stone 3500,game-rules.js HOUSE_TIERS
+집 단계,house7,좋은 빌라,마을회관,Lv7,,,,,,,,임대 수입 시간당 25000,gold 3000000 · wood 7000 · stone 5500,game-rules.js HOUSE_TIERS
+집 단계,house8,호화로운 빌라,마을회관,Lv8,,,,,,,,임대 수입 시간당 45000,gold 6000000 · wood 10000 · stone 8000,game-rules.js HOUSE_TIERS
+칭호(생활),f1,첫 물고기를 낚은,cnt.fish,,,,,,,,cnt.fish ≥ 1,"{""fishZ"":2}",,game-rules.js TITLES
+칭호(생활),f50,낚시를 좋아하는,cnt.fish,,,,,,,,cnt.fish ≥ 50,"{""fishC"":5}",,game-rules.js TITLES
+칭호(생활),f300,강가의 단골인,cnt.fish,,,,,,,,cnt.fish ≥ 300,"{""fishC"":10,""fishZ"":3}",,game-rules.js TITLES
+칭호(생활),f1000,물고기와 친한,cnt.fish,,,,,,,,cnt.fish ≥ 1000,"{""fishC"":15,""goldP"":1}",,game-rules.js TITLES
+칭호(생활),fp30,손맛을 아는,cnt.perfect,,,,,,,,cnt.perfect ≥ 30,"{""fishZ"":4}",,game-rules.js TITLES
+칭호(생활),fl1,전설을 낚은,cnt.legendFish,,,,,,,,cnt.legendFish ≥ 1,"{""fishC"":10}",,game-rules.js TITLES
+칭호(생활),boot,낡은 장화를 건진,cnt.boot,,,,,,,,cnt.boot ≥ 1,"{""spdP"":1}",,game-rules.js TITLES
+칭호(생활),fs1000,수산 시장의 큰손인,cnt.fishSold,,,,,,,,cnt.fishSold ≥ 1000,"{""fishP"":3}",,game-rules.js TITLES
+칭호(생활),lf_f26,김치 잉어를 낚은,cnt.lf_f26,,,,,,,,cnt.lf_f26 ≥ 1,"{""fishP"":3,""fishZ"":1}",,game-rules.js TITLES
+칭호(생활),lf_f64,황금 참치를 낚은,cnt.lf_f64,,,,,,,,cnt.lf_f64 ≥ 1,"{""fishP"":3,""fishZ"":1}",,game-rules.js TITLES
+칭호(생활),lf_f27,황금 붕어를 낚은,cnt.lf_f27,,,,,,,,cnt.lf_f27 ≥ 1,"{""fishP"":3,""fishZ"":1}",,game-rules.js TITLES
+칭호(생활),lf_f28,루비 붕어를 낚은,cnt.lf_f28,,,,,,,,cnt.lf_f28 ≥ 1,"{""fishP"":3,""fishZ"":1}",,game-rules.js TITLES
+칭호(생활),lf_f65,망령 해파리를 낚은,cnt.lf_f65,,,,,,,,cnt.lf_f65 ≥ 1,"{""fishP"":5,""fishZ"":1,""goldP"":1}",,game-rules.js TITLES
+칭호(생활),lf_f29,유리 잉어를 낚은,cnt.lf_f29,,,,,,,,cnt.lf_f29 ≥ 1,"{""fishP"":5,""fishZ"":1,""goldP"":1}",,game-rules.js TITLES
+칭호(생활),lf_f30,괴물 메기를 낚은,cnt.lf_f30,,,,,,,,cnt.lf_f30 ≥ 1,"{""fishP"":5,""fishZ"":1,""goldP"":1}",,game-rules.js TITLES
+칭호(생활),lf_f66,메카 심해어를 낚은,cnt.lf_f66,,,,,,,,cnt.lf_f66 ≥ 1,"{""fishP"":5,""fishZ"":1,""goldP"":1}",,game-rules.js TITLES
+칭호(생활),lf_f31,다이아몬드 철갑상어를 낚은,cnt.lf_f31,,,,,,,,cnt.lf_f31 ≥ 1,"{""fishP"":8,""fishZ"":2,""goldP"":2}",,game-rules.js TITLES
+칭호(생활),lf_f67,기계 상어를 낚은,cnt.lf_f67,,,,,,,,cnt.lf_f67 ≥ 1,"{""fishP"":8,""fishZ"":2,""goldP"":2}",,game-rules.js TITLES
+칭호(생활),lf_f32,강의 용을 낚은,cnt.lf_f32,,,,,,,,cnt.lf_f32 ≥ 1,"{""fishP"":8,""fishZ"":2,""goldP"":2}",,game-rules.js TITLES
+칭호(생활),lf_f68,은하 고래를 낚은,cnt.lf_f68,,,,,,,,cnt.lf_f68 ≥ 1,"{""fishP"":12,""fishZ"":3,""goldP"":3,""expP"":2}",,game-rules.js TITLES
+칭호(생활),lf_f69,수정 리바이어던을 낚은,cnt.lf_f69,,,,,,,,cnt.lf_f69 ≥ 1,"{""fishP"":12,""fishZ"":3,""goldP"":3,""expP"":2}",,game-rules.js TITLES
+칭호(생활),c1,첫 수확을 한,cnt.crops,,,,,,,,cnt.crops ≥ 1,"{""farmP"":2}",,game-rules.js TITLES
+칭호(생활),c100,텃밭을 가꾸는,cnt.crops,,,,,,,,cnt.crops ≥ 100,"{""farmP"":5,""goldP"":1}",,game-rules.js TITLES
+칭호(생활),c500,농사의 달인인,cnt.crops,,,,,,,,cnt.crops ≥ 500,"{""farmP"":10,""goldP"":2}",,game-rules.js TITLES
+칭호(생활),w100,씨앗을 아끼지 않는,cnt.plant,,,,,,,,cnt.plant ≥ 300,"{""farmP"":5}",,game-rules.js TITLES
+칭호(생활),gold1,황금 배추를 키운,cnt.goldCrop,,,,,,,,cnt.goldCrop ≥ 1,"{""goldP"":2}",,game-rules.js TITLES
+칭호(생활),wd100,나무를 베는,cnt.wood,,,,,,,,cnt.wood ≥ 100,"{""gather"":1}",,game-rules.js TITLES
+칭호(생활),wd1000,숲을 아는,cnt.wood,,,,,,,,cnt.wood ≥ 1000,"{""gather"":1,""hpP"":1}",,game-rules.js TITLES
+칭호(생활),st100,돌을 캐는,cnt.stone,,,,,,,,cnt.stone ≥ 100,"{""gather"":1}",,game-rules.js TITLES
+칭호(생활),st1000,바위를 부수는,cnt.stone,,,,,,,,cnt.stone ≥ 1000,"{""gather"":1,""defP"":1}",,game-rules.js TITLES
+칭호(생활),hire1,알바를 고용한,cnt.hire,,,,,,,,cnt.hire ≥ 1,"{""goldP"":1}",,game-rules.js TITLES
+칭호(생활),hire10,사장님 소리를 듣는,cnt.hire,,,,,,,,cnt.hire ≥ 10,"{""goldP"":3}",,game-rules.js TITLES
+칭호(생활),job10,카페에서 일하는,cnt.job,,,,,,,,cnt.job ≥ 10,"{""goldP"":1}",,game-rules.js TITLES
+칭호(생활),job100,바리스타가 된,cnt.job,,,,,,,,cnt.job ≥ 100,"{""goldP"":2,""spdP"":2}",,game-rules.js TITLES
+왕 세트,fishking,낚시왕 1번째 부위,fish,,,,,,,,물고기 50마리 낚기,"{""fishP"":8,""fishZ"":2}",,game-rules.js KINGS
+왕 세트,suit:fishking,낚시왕 2번째 부위,fish,,,,,,,,낚시 300번 하기,"{""hpP"":4,""fishC"":10}",,game-rules.js KINGS
+왕 세트,eye:fishking,낚시왕 3번째 부위,fish,,,,,,,,희귀 물고기 15마리 낚기,"{""crit"":2,""fishZ"":2}",,game-rules.js KINGS
+왕 세트,wsk:sword:fishking,낚시왕 4번째 부위,fish,,,,,,,,도감 25종 채우기,"{""atkP"":3,""fishP"":4}",,game-rules.js KINGS
+왕 세트,wsk:bow:fishking,낚시왕 5번째 부위,fish,,,,,,,,대어 30마리 낚기,"{""atkP"":3,""fishP"":4}",,game-rules.js KINGS
+왕 세트,wsk:staff:fishking,낚시왕 6번째 부위,fish,,,,,,,,전설 물고기 낚기,"{""atkP"":3,""fishP"":4}",,game-rules.js KINGS
+왕 세트,mineking,채굴왕 1번째 부위,mine,,,,,,,,"캔 석재 100개 (cnt.stone, 순서대로)","{""gather"":1,""hpP"":3}",,game-rules.js KINGS
+왕 세트,suit:mineking,채굴왕 2번째 부위,mine,,,,,,,,"캔 석재 200개 (cnt.stone, 순서대로)","{""defP"":5,""hpP"":3}",,game-rules.js KINGS
+왕 세트,eye:mineking,채굴왕 3번째 부위,mine,,,,,,,,"캔 석재 300개 (cnt.stone, 순서대로)","{""crit"":2,""defP"":2}",,game-rules.js KINGS
+왕 세트,wsk:sword:mineking,채굴왕 4번째 부위,mine,,,,,,,,"캔 석재 400개 (cnt.stone, 순서대로)","{""atkP"":3,""defP"":3}",,game-rules.js KINGS
+왕 세트,wsk:bow:mineking,채굴왕 5번째 부위,mine,,,,,,,,"캔 석재 500개 (cnt.stone, 순서대로)","{""atkP"":3,""defP"":3}",,game-rules.js KINGS
+왕 세트,wsk:staff:mineking,채굴왕 6번째 부위,mine,,,,,,,,"캔 석재 600개 (cnt.stone, 순서대로)","{""atkP"":3,""defP"":3}",,game-rules.js KINGS
+왕 세트,lumberking,벌목왕 1번째 부위,wood,,,,,,,,"벤 목재 100개 (cnt.wood, 순서대로)","{""gather"":1,""atkP"":2}",,game-rules.js KINGS
+왕 세트,suit:lumberking,벌목왕 2번째 부위,wood,,,,,,,,"벤 목재 200개 (cnt.wood, 순서대로)","{""hpP"":5,""defP"":3}",,game-rules.js KINGS
+왕 세트,eye:lumberking,벌목왕 3번째 부위,wood,,,,,,,,"벤 목재 300개 (cnt.wood, 순서대로)","{""crit"":2,""atkP"":2}",,game-rules.js KINGS
+왕 세트,wsk:sword:lumberking,벌목왕 4번째 부위,wood,,,,,,,,"벤 목재 400개 (cnt.wood, 순서대로)","{""atkP"":3,""hpP"":3}",,game-rules.js KINGS
+왕 세트,wsk:bow:lumberking,벌목왕 5번째 부위,wood,,,,,,,,"벤 목재 500개 (cnt.wood, 순서대로)","{""atkP"":3,""hpP"":3}",,game-rules.js KINGS
+왕 세트,wsk:staff:lumberking,벌목왕 6번째 부위,wood,,,,,,,,"벤 목재 600개 (cnt.wood, 순서대로)","{""atkP"":3,""hpP"":3}",,game-rules.js KINGS
+왕 세트,farmking,농사왕 1번째 부위,farm,,,,,,,,작물 100개 수확하기,"{""farmP"":8,""goldP"":2}",,game-rules.js KINGS
+왕 세트,suit:farmking,농사왕 2번째 부위,farm,,,,,,,,씨앗 600번 심기,"{""hpP"":4,""farmP"":10}",,game-rules.js KINGS
+왕 세트,eye:farmking,농사왕 3번째 부위,farm,,,,,,,,희귀 작물 15개 수확하기,"{""crit"":2,""farmP"":4}",,game-rules.js KINGS
+왕 세트,wsk:sword:farmking,농사왕 4번째 부위,farm,,,,,,,,작물 도감 25종 채우기,"{""atkP"":3,""farmP"":4}",,game-rules.js KINGS
+왕 세트,wsk:bow:farmking,농사왕 5번째 부위,farm,,,,,,,,큰 작물 30개 수확하기,"{""atkP"":3,""farmP"":4}",,game-rules.js KINGS
+왕 세트,wsk:staff:farmking,농사왕 6번째 부위,farm,,,,,,,,전설 작물 수확하기,"{""atkP"":3,""farmP"":4}",,game-rules.js KINGS
+왕 세트,maid,알바왕 1번째 부위,cafe,,,,,,,,카페 알바 30번 끝내기,"{""goldP"":2,""hpP"":1,""cafeP"":10}",,game-rules.js KINGS
+왕 세트,suit:maid,알바왕 2번째 부위,cafe,,,,,,,,알바 레벨 10 되기,"{""hpP"":2,""defP"":1,""goldP"":1,""cafeP"":10}",,game-rules.js KINGS
+왕 세트,eye:maid,알바왕 3번째 부위,cafe,,,,,,,,손님 200명 맞이하기,"{""crit"":1,""goldP"":1,""cafeP"":10}",,game-rules.js KINGS
+왕 세트,wsk:sword:maid,알바왕 4번째 부위,cafe,,,,,,,,VIP 손님 15명 맞이하기,"{""atkP"":1,""goldP"":2,""cafeP"":10}",,game-rules.js KINGS
+왕 세트,wsk:bow:maid,알바왕 5번째 부위,cafe,,,,,,,,카페 알바 300번 끝내기,"{""atkP"":1,""goldP"":2,""cafeP"":10}",,game-rules.js KINGS
+왕 세트,wsk:staff:maid,알바왕 6번째 부위,cafe,,,,,,,,알바 레벨 20 되기,"{""atkP"":1,""goldP"":2,""cafeP"":10}",,game-rules.js KINGS
+도감 보너스,dexfish1,물고기 도감 5종,도감 센터,,,,,,,,cnt.fc_* 종류 5개,"{""fishP"":2}",,game-rules.js DEX_FX.fish
+도감 보너스,dexfish2,물고기 도감 10종,도감 센터,,,,,,,,cnt.fc_* 종류 10개,"{""fishZ"":1}",,game-rules.js DEX_FX.fish
+도감 보너스,dexfish3,물고기 도감 15종,도감 센터,,,,,,,,cnt.fc_* 종류 15개,"{""goldP"":1}",,game-rules.js DEX_FX.fish
+도감 보너스,dexfish4,물고기 도감 20종,도감 센터,,,,,,,,cnt.fc_* 종류 20개,"{""fishP"":3}",,game-rules.js DEX_FX.fish
+도감 보너스,dexfish5,물고기 도감 25종,도감 센터,,,,,,,,cnt.fc_* 종류 25개,"{""expP"":1}",,game-rules.js DEX_FX.fish
+도감 보너스,dexfish6,물고기 도감 30종,도감 센터,,,,,,,,cnt.fc_* 종류 30개,"{""fishZ"":1}",,game-rules.js DEX_FX.fish
+도감 보너스,dexfish7,물고기 도감 35종,도감 센터,,,,,,,,cnt.fc_* 종류 35개,"{""fishP"":3}",,game-rules.js DEX_FX.fish
+도감 보너스,dexfish8,물고기 도감 40종,도감 센터,,,,,,,,cnt.fc_* 종류 40개,"{""goldP"":2}",,game-rules.js DEX_FX.fish
+도감 보너스,dexfish9,물고기 도감 45종,도감 센터,,,,,,,,cnt.fc_* 종류 45개,"{""fishZ"":2}",,game-rules.js DEX_FX.fish
+도감 보너스,dexfish10,물고기 도감 50종,도감 센터,,,,,,,,cnt.fc_* 종류 50개,"{""fishP"":4}",,game-rules.js DEX_FX.fish
+도감 보너스,dexfish11,물고기 도감 55종,도감 센터,,,,,,,,cnt.fc_* 종류 55개,"{""expP"":2}",,game-rules.js DEX_FX.fish
+도감 보너스,dexfish12,물고기 도감 60종,도감 센터,,,,,,,,cnt.fc_* 종류 60개,"{""goldP"":3}",,game-rules.js DEX_FX.fish
+도감 보너스,dexfish13,물고기 도감 65종,도감 센터,,,,,,,,cnt.fc_* 종류 65개,"{""fishP"":5,""fishZ"":2}",,game-rules.js DEX_FX.fish
+도감 보너스,dexcrop1,작물 도감 5종,도감 센터,,,,,,,,cnt.cc_* 종류 5개,"{""farmP"":2}",,game-rules.js DEX_FX.crop
+도감 보너스,dexcrop2,작물 도감 10종,도감 센터,,,,,,,,cnt.cc_* 종류 10개,"{""goldP"":1}",,game-rules.js DEX_FX.crop
+도감 보너스,dexcrop3,작물 도감 15종,도감 센터,,,,,,,,cnt.cc_* 종류 15개,"{""farmP"":3}",,game-rules.js DEX_FX.crop
+도감 보너스,dexcrop4,작물 도감 20종,도감 센터,,,,,,,,cnt.cc_* 종류 20개,"{""expP"":1}",,game-rules.js DEX_FX.crop
+도감 보너스,dexcrop5,작물 도감 25종,도감 센터,,,,,,,,cnt.cc_* 종류 25개,"{""farmP"":3}",,game-rules.js DEX_FX.crop
+도감 보너스,dexcrop6,작물 도감 30종,도감 센터,,,,,,,,cnt.cc_* 종류 30개,"{""goldP"":2}",,game-rules.js DEX_FX.crop
+도감 보너스,dexcrop7,작물 도감 35종,도감 센터,,,,,,,,cnt.cc_* 종류 35개,"{""farmP"":4}",,game-rules.js DEX_FX.crop
+도감 보너스,dexcrop8,작물 도감 40종,도감 센터,,,,,,,,cnt.cc_* 종류 40개,"{""farmP"":5,""goldP"":2}",,game-rules.js DEX_FX.crop
+능력치,LUK_VAL,운 → 물고기·작물 값,운(luk),,,,,,%,"운 1당 +0.1%, 최대 +30%",,,,game-rules.js LUK_VAL · derive lukV
+능력치,LUCKY,운 → 생활 대박,운(luk),,,,,,%,"운 1당 0.005%, 최대 2% (+스킨 fx.lucky 별도)",,물고기 1마리 더 · 채집 2배 · 작물 1개 더,,game-rules.js LUCKY/luckyP
+그림자,FSHADOW,물고기 그림자,강·바다,,"45초마다 2개, 150초 유지, 판정 2.8칸",,,,,,찌를 그림자 근처에,미끼 +3단계로 2번 굴려 비싼 것 · 낚을 확률 +12%p,,game-map.js FSHADOW · index.js fishOnce

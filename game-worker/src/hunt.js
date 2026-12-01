@@ -1,6 +1,7 @@
 // 자동 사냥 계산 (기획서 4장). 화면의 전투는 보여 주기용이고, 실제 결과는 여기서 정해짐.
 // 흐른 시간만큼 몬스터를 한 마리씩 잡는 과정을 빠르게 흉내 냄.
 import { LV_CAP, spHit, MSHIELD, JOBS, jobOf, CRIT_MAX, critExp, INCENSE, incLv, FREEZE, CHAIN, FIELDS, MONS, HUNT, POTS, FAR, derive, expPenalty, addExp, pick, biteDmg, cntAdd, gimOf, gimDmg, potPick, offlineAway, awayFx, OFF_XP, HUNT_RATE, HUNT_TIX, gdgTix, critHit } from '../../assets/js/game-rules.js';
+import { lifeGainAll, huntDrops } from '../../assets/js/game-life.js';
 
 const MAX_STEPS = 300000;   // 한 번 계산할 때 최대 반복 (안전장치)
 
@@ -121,20 +122,23 @@ export function settle(c, at, onGap = HUNT.onlineGap, pu, hk) {   // onGap: 100%
   const f = FIELDS[h.f], out = { sec: gap, offline, kills: 0, exp: 0, gold: 0, drops: [], sold: 0, up: 0, pots: 0, bosses: [], bossSkip: [], died: false };
   let D = derive(c);
   const st = { hp: Math.min(c.hp, D.maxHp), pots: c.pots, potAt: c.potAt, used: 0, cd: h.cd || {}, sh: 0, bt: 0, fy: h.fy?.[0] || 0, fn: h.fy?.[1] || 0, fm: h.fy?.[2] || 0, fr: h.fy?.[3] || .5, mapCnt: INCENSE.base + incLv(c) };   // fy: 요정 남은 초 (정산 사이에도 이어짐) · mapCnt: 사냥터 몬스터 수 (화면과 같음, 전직 광역 공격용)
-  let steps = 0, onG = 0, onE = 0, onT = 0, scrK = 0;   // scrK: 화면에서 실제로 잡은 마리 수 (life.hkr 분당 처치 속도)   // 화면을 켜 둔 몫(offLeft가 다 쓰인 뒤)의 골드·경험치·시간 → life.hgr
+  let steps = 0, onG = 0, onE = 0, onT = 0, scrK = 0, dropT = 0, bossOn = 0;   // scrK: 화면에서 실제로 잡은 마리 수 (life.hkr) · dropT · bossOn: 2026-11-25 생활 전리품 (화면에서 실제로 잡은 시간 · 화면 사냥 중 보스)   // 화면을 켜 둔 몫(offLeft가 다 쓰인 뒤)의 골드·경험치·시간 → life.hgr
   if (scr) {   // 화면에서 쓰러뜨린 몬스터 (이 사냥터 몬스터만 · 고장 막기로 요청 한 번에 종류마다 2,000마리까지)
     const K = rep?.k && typeof rep.k === 'object' && D.hit > 0 ? rep.k : {};   // 2026-11-25 무기가 없으면 처치 보상 없음
     // 2026-11-25 보안: 처치 수 상한 = 그 시간 동안 사냥터에 나올 수 있는 몬스터 수 (화면은 몬스터가 쓰러지고 3초 뒤에 새로 나옴 → 한 자리에서 3초에 1마리가 최대)
     //   자리 수 = 향로까지 더한 사냥터 몬스터 수. 넉넉하게 2.5초에 1마리 + 처음 자리 수 + 여유 10 (네트워크 지연 · 재시도 · 광역 · 필살 모두 이 안). 능력치와 상관없이 정상 플레이는 절대 못 넘음
     const slots = INCENSE.base + incLv(c), el = Math.max(0, (at - repFrom) / 1000) + Math.max(0, +rep?.ex || 0), allow = Math.ceil(slots * (el + 6) / 2.5) + slots + 10;
     let req = 0; for (const [k, v] of Object.entries(K)) if (Object.hasOwn(MONS, k) && f.mons.includes(k)) req += Math.max(0, Math.min(2000, Math.floor(+v || 0)));
-    let left = Math.min(req, allow); if (req > allow) out.cheat = { req, allow, sec: Math.round(el), f: f.n };   // 넘친 몫은 안 줌 → index.js가 의심 기록
+    let got = 0, left = Math.min(req, allow); if (req > allow) out.cheat = { req, allow, sec: Math.round(el), f: f.n };   // 넘친 몫은 안 줌 → index.js가 의심 기록
     for (const [k, v] of Object.entries(K)) {
       if (!Object.hasOwn(MONS, k) || !f.mons.includes(k)) continue;
       const n = Math.min(left, Math.max(0, Math.min(2000, Math.floor(+v || 0)))); left -= n; scrK += n;
       for (let i = 0; i < n; i++) { const lv0 = c.lv, [g, e] = reward(c, h, out, f, MONS[k], D, false, 1); onG += g; onE += e; if (c.lv !== lv0) D = derive(c); }
+      got += n;
     }
-    h.t += online + Math.max(0, Math.min(online * 4 + 5, +rep?.ex || 0)); onT += online;   // ex = 개발자 3배속으로 더 흐른 게임 시간 (테스트 서버만, index.js가 거름) → 보스 시계도 3배
+    const exT = Math.max(0, Math.min(online * 9 + 5, +rep?.ex || 0));   // ex = 개발자 배속으로 더 흐른 게임 시간 (테스트 서버만, index.js가 거름)
+    if (got > 0 && rep) { dropT += Math.min(150, Math.max(0, (at - (h.dropAt || repFrom)) / 1000)) + exT; h.dropAt = at; }   /* 2026-11-26 지난번 전리품 시간을 센 뒤 흐른 시간 (보고 없는 요청 · 처치 0인 요청 사이 시간도 다음 처치 보고 때 같이 셈, 최대 150초) */   // 그 사이 실제로 잡은 몬스터가 있을 때만 전리품 시간 (2026-11-26 배속이면 전리품 시간도 빨리)
+    h.t += online + exT; onT += online;   // ex = 개발자 3배속으로 더 흐른 게임 시간 (테스트 서버만, index.js가 거름) → 보스 시계도 3배
   }
   // 2026-11-26 제보 (민대21: 갱신하면 분당 처치 100 → 60): 화면 보호기(창이 가려지거나 내려감) 동안은 서버가 가상 전투로 계산해서 실제 화면보다 느렸음
   //   → 화면에서 실제로 잡던 분당 처치 수(life.hkr, 최근 30분 무게 평균)가 1분 넘게 쌓여 있으면 그 속도로 이 사냥터 몬스터를 잡은 것으로 침. 보스는 예전처럼 아래에서
@@ -158,7 +162,7 @@ export function settle(c, at, onGap = HUNT.onlineGap, pu, hk) {   // onGap: 100%
       if (r.dead) { sec -= r.t; h.t += r.t; out.died = true; out.bossDied = f.boss.n; break; }
       sec -= r.t; h.t += r.t; h.boss = h.t + HUNT.bossEvery;   // 2026-11-21 다음 보스는 보스를 잡은 때부터 5분
       const on = offLeft <= 0, [g, e] = reward(c, h, out, f, f.boss, D, true, on ? 1 : OFF_XP()); offLeft -= r.t; if (on) { onG += g; onE += e; onT += r.t; }
-      out.bosses.push(f.boss.n);
+      out.bosses.push(f.boss.n); if (on && scr) bossOn++;
     } else {
       const mon = MONS[pick(f.mons)], r = fight(st, D, mon, false);
       sec -= r.t; h.t += r.t;
@@ -191,11 +195,12 @@ export function settle(c, at, onGap = HUNT.onlineGap, pu, hk) {   // onGap: 100%
   }
   cntAdd(c, 'kills', out.kills); if (out.bosses.length) cntAdd(c, 'boss', out.bosses.length);
   if (out.gold > 0) cntAdd(c, 'huntG', out.gold); if (onT > 0) cntAdd(c, 'huntSec', Math.round(onT));   // 2026-11-23 세부 기록
+  if (dropT > 0 || bossOn > 0) { const m = huntDrops(c, f.id, dropT, bossOn, at); if (m?._lsk) { out.lsk = m._lsk; delete m._lsk; } if (m && Object.keys(m).length) out.mats = m; }   // 2026-11-25 사냥 전리품 (오프라인 몫 · 황금 던전 · 레이드는 없음)
   if (offline >= 60 && !out.died) out.away = offlineAway(c, offline);   // 2026-11-25 방치 보상 (생활 보상은 없앰)
   if (out.died) {
     cntAdd(c, 'died');
     const lost = Math.floor(h.gold * HUNT.deathLoss);
-    c.gold = Math.max(0, c.gold - lost); out.lost = lost; out.summary = summary(h, at);
+    const lg = Math.min(c.gold, lost); c.gold -= lg; cntAdd(c, 'lostG', lg); out.lost = lost; out.summary = summary(h, at);   // 2026-11-30 회계: 쓰러짐 손해 = 소각 lostG
     keepCd(c, at); c.hunt = null; c.hp = Math.round(derive(c).maxHp * .3); c.hpAt = at;
   }
   return out;

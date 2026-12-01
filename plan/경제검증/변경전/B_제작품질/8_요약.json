@@ -1,0 +1,39 @@
+{
+ "칸늘리기총액": 163250000,
+ "cheapCombat": {
+  "ring": [
+   "make_ring_copper_drop_canyon",
+   178400
+  ],
+  "neck": [
+   "make_neck_canyon",
+   453000
+  ],
+  "ear": [
+   "make_ear_ember_drop_factory",
+   193400
+  ],
+  "brace": [
+   "make_brace_cobra",
+   1104000
+  ]
+ },
+ "cheapAll": {
+  "ring": [
+   "make_ring_copper",
+   36600
+  ],
+  "neck": [
+   "make_neck_quartz",
+   60800
+  ],
+  "ear": [
+   "make_ear_copper",
+   23400
+  ],
+  "brace": [
+   "make_brace_wood_sap",
+   21800
+  ]
+ }
+}

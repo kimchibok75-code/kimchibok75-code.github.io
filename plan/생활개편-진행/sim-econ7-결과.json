@@ -1,0 +1,9237 @@
+{
+ "RUNS": 5,
+ "seeds": "1000~1004",
+ "DAY": {
+  "top1": 406250000,
+  "top3": 337125000,
+  "top10": 216750000,
+  "mid": 27619897.959183674,
+  "newbie": 2000000,
+  "lifePro": 5000000
+ },
+ "SLOT_COST": 163250000,
+ "ringsDay": 28,
+ "legDay": 0.56,
+ "optStat": {
+  "make_ring_copper": 0.012666666666666666,
+  "make_ring_ruby": 0.019333333333333334,
+  "make_ring_emerald": 0.012666666666666666,
+  "make_ring_amber": 0.012666666666666666,
+  "make_ring_diamond": 0.018666666666666668,
+  "make_ring_tusk": 0.015666666666666666,
+  "make_neck_quartz": 0.011666666666666667,
+  "make_neck_sapphire": 0.009,
+  "make_neck_canyon": 0.012,
+  "make_neck_star": 0.009333333333333334,
+  "make_ear_copper": 0.010333333333333333,
+  "make_ear_amethyst": 0.009,
+  "make_ear_ember": 0.010333333333333333,
+  "make_ear_library": 0.014,
+  "make_brace_wood": 0.009,
+  "make_brace_cobra": 0.009666666666666667,
+  "make_brace_clock": 0.015,
+  "make_brace_moon": 0.011
+ },
+ "RES": {
+  "1명/1일/1%": {
+   "N": 1,
+   "days": 1,
+   "share": 0.01,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    },
+    "normal": {
+     "avg": 176618.6,
+     "med": 174824,
+     "min": 100000,
+     "max": 290917,
+     "rate": 0.1282051282051282,
+     "wait": 0
+    },
+    "good": {
+     "avg": 921368.4285714285,
+     "med": 737436,
+     "min": 588224,
+     "max": 1611189,
+     "rate": 0.15555555555555556,
+     "wait": 0
+    },
+    "great": {
+     "avg": 2000000,
+     "med": 2000000,
+     "min": 2000000,
+     "max": 2000000,
+     "rate": 0.05714285714285714,
+     "wait": 0
+    },
+    "master": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    },
+    "legend": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    }
+   },
+   "unsold": 25.2,
+   "unsoldByQ": [
+    0.4,
+    6.8,
+    7.6,
+    6.6,
+    3.6,
+    0.2
+   ],
+   "invValue": 251497104.4,
+   "transfer": {
+    "avg": 2153207.8,
+    "min": 1755440,
+    "max": 2650788
+   },
+   "burn": 90662.6,
+   "food": 3,
+   "sat": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "newbieFirst": null,
+   "rankerLegendSlots": 0,
+   "rankerFurnLegend": 0,
+   "rankerSlotsQ": -0.9058823529411765,
+   "rankerSpent": 2266534.4,
+   "lifeProIncomeH": 358867.9666666667
+  },
+  "1명/1일/5%": {
+   "N": 1,
+   "days": 1,
+   "share": 0.05,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    },
+    "normal": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    },
+    "good": {
+     "avg": 954724,
+     "med": 1316562,
+     "min": 592886,
+     "max": 1316562,
+     "rate": 0.044444444444444446,
+     "wait": 0
+    },
+    "great": {
+     "avg": 3467003.6363636362,
+     "med": 3273255,
+     "min": 2000000,
+     "max": 6420919,
+     "rate": 0.3142857142857143,
+     "wait": 0
+    },
+    "master": {
+     "avg": 8000000,
+     "med": 8000000,
+     "min": 8000000,
+     "max": 8000000,
+     "rate": 0.05555555555555555,
+     "wait": 0
+    },
+    "legend": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    }
+   },
+   "unsold": 25.2,
+   "unsoldByQ": [
+    0.4,
+    7.8,
+    8.6,
+    4.8,
+    3.4,
+    0.2
+   ],
+   "invValue": 244154341.2,
+   "transfer": {
+    "avg": 9128832.6,
+    "min": 4135250,
+    "max": 12899781
+   },
+   "burn": 384373.4,
+   "food": 3,
+   "sat": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "newbieFirst": null,
+   "rankerLegendSlots": 0,
+   "rankerFurnLegend": 0,
+   "rankerSlotsQ": -0.6823529411764706,
+   "rankerSpent": 9609297.6,
+   "lifeProIncomeH": 1521472.1
+  },
+  "1명/1일/10%": {
+   "N": 1,
+   "days": 1,
+   "share": 0.1,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    },
+    "normal": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    },
+    "good": {
+     "avg": 592886,
+     "med": 592886,
+     "min": 592886,
+     "max": 592886,
+     "rate": 0.022222222222222223,
+     "wait": 0
+    },
+    "great": {
+     "avg": 3288145.222222222,
+     "med": 3273255,
+     "min": 2000000,
+     "max": 6420919,
+     "rate": 0.2571428571428571,
+     "wait": 0
+    },
+    "master": {
+     "avg": 14380553.75,
+     "med": 17243009,
+     "min": 8000000,
+     "max": 18293250,
+     "rate": 0.2222222222222222,
+     "wait": 0
+    },
+    "legend": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    }
+   },
+   "unsold": 25.2,
+   "unsoldByQ": [
+    0.4,
+    7.8,
+    8.8,
+    5.2,
+    2.8,
+    0.2
+   ],
+   "invValue": 236221957.2,
+   "transfer": {
+    "avg": 16664597.4,
+    "min": 8787203,
+    "max": 23043974
+   },
+   "burn": 701668.6,
+   "food": 3,
+   "sat": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "newbieFirst": null,
+   "rankerLegendSlots": 0,
+   "rankerFurnLegend": 0,
+   "rankerSlotsQ": -0.6470588235294118,
+   "rankerSpent": 17541681.6,
+   "lifeProIncomeH": 2777432.9
+  },
+  "1명/1일/20%": {
+   "N": 1,
+   "days": 1,
+   "share": 0.2,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    },
+    "normal": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    },
+    "good": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    },
+    "great": {
+     "avg": 3072239.3333333335,
+     "med": 2305462,
+     "min": 2000000,
+     "max": 6420919,
+     "rate": 0.17142857142857143,
+     "wait": 0
+    },
+    "master": {
+     "avg": 19399140.75,
+     "med": 18293250,
+     "min": 8000000,
+     "max": 39370771,
+     "rate": 0.4444444444444444,
+     "wait": 0
+    },
+    "legend": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    }
+   },
+   "unsold": 25.2,
+   "unsoldByQ": [
+    0.4,
+    7.8,
+    9,
+    5.8,
+    2,
+    0.2
+   ],
+   "invValue": 219038326.4,
+   "transfer": {
+    "avg": 32989046.6,
+    "min": 19278587,
+    "max": 42823934
+   },
+   "burn": 1389013.8,
+   "food": 3,
+   "sat": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "newbieFirst": null,
+   "rankerLegendSlots": 0,
+   "rankerFurnLegend": 0,
+   "rankerSlotsQ": -0.6117647058823529,
+   "rankerSpent": 34725312.4,
+   "lifeProIncomeH": 5498174.433333334
+  },
+  "1명/1일/30%": {
+   "N": 1,
+   "days": 1,
+   "share": 0.3,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    },
+    "normal": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    },
+    "good": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    },
+    "great": {
+     "avg": 2402503.4,
+     "med": 2305462,
+     "min": 2000000,
+     "max": 3401593,
+     "rate": 0.14285714285714285,
+     "wait": 0
+    },
+    "master": {
+     "avg": 20488301.111111112,
+     "med": 18293250,
+     "min": 8000000,
+     "max": 39370771,
+     "rate": 0.5,
+     "wait": 0
+    },
+    "legend": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    }
+   },
+   "unsold": 25.2,
+   "unsoldByQ": [
+    0.4,
+    7.8,
+    9,
+    6,
+    1.8,
+    0.2
+   ],
+   "invValue": 214482193.4,
+   "transfer": {
+    "avg": 37317373,
+    "min": 19278587,
+    "max": 61612191
+   },
+   "burn": 1571259.2,
+   "food": 3,
+   "sat": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "newbieFirst": null,
+   "rankerLegendSlots": 0,
+   "rankerFurnLegend": 0,
+   "rankerSlotsQ": -0.6,
+   "rankerSpent": 39281445.4,
+   "lifeProIncomeH": 6219562.166666666
+  },
+  "1명/7일/1%": {
+   "N": 1,
+   "days": 7,
+   "share": 0.01,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    },
+    "normal": {
+     "avg": 283906.8,
+     "med": 290917,
+     "min": 100000,
+     "max": 535721,
+     "rate": 0.05649717514124294,
+     "wait": 0.6
+    },
+    "good": {
+     "avg": 1461912.2222222222,
+     "med": 1127758,
+     "min": 588224,
+     "max": 4345274,
+     "rate": 0.07792207792207792,
+     "wait": 1.2777777777777777
+    },
+    "great": {
+     "avg": 3572297.066666667,
+     "med": 3608629,
+     "min": 2000000,
+     "max": 5430869,
+     "rate": 0.08241758241758242,
+     "wait": 2.6666666666666665
+    },
+    "master": {
+     "avg": 9221847,
+     "med": 9221847,
+     "min": 9221847,
+     "max": 9221847,
+     "rate": 0.011904761904761904,
+     "wait": 2
+    },
+    "legend": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    }
+   },
+   "unsold": 115.8,
+   "unsoldByQ": [
+    2.4,
+    33.4,
+    42.4,
+    28,
+    8.2,
+    1.4
+   ],
+   "invValue": 764901436.4,
+   "transfer": {
+    "avg": 17472360.8,
+    "min": 11960500,
+    "max": 19801382
+   },
+   "burn": 735682.6,
+   "food": 21,
+   "sat": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "newbieFirst": null,
+   "rankerLegendSlots": 0,
+   "rankerFurnLegend": 0,
+   "rankerSlotsQ": -0.16470588235294117,
+   "rankerSpent": 18391958.2,
+   "lifeProIncomeH": 416008.59047619044
+  },
+  "1명/7일/5%": {
+   "N": 1,
+   "days": 7,
+   "share": 0.05,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    },
+    "normal": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    },
+    "good": {
+     "avg": 849304,
+     "med": 757335,
+     "min": 588224,
+     "max": 1316562,
+     "rate": 0.0211864406779661,
+     "wait": 0.8
+    },
+    "great": {
+     "avg": 4913446.76744186,
+     "med": 4490869,
+     "min": 2000000,
+     "max": 9991147,
+     "rate": 0.23369565217391305,
+     "wait": 1.5348837209302326
+    },
+    "master": {
+     "avg": 12591822.090909092,
+     "med": 11663387,
+     "min": 8000000,
+     "max": 18640107,
+     "rate": 0.25882352941176473,
+     "wait": 1.5909090909090908
+    },
+    "legend": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    }
+   },
+   "unsold": 114.4,
+   "unsoldByQ": [
+    2.6,
+    34.8,
+    45.2,
+    24.8,
+    5.6,
+    1.4
+   ],
+   "invValue": 714096988.6,
+   "transfer": {
+    "avg": 93583515.8,
+    "min": 76248989,
+    "max": 102591962
+   },
+   "burn": 3940365.2,
+   "food": 21,
+   "sat": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "newbieFirst": null,
+   "rankerLegendSlots": 0,
+   "rankerFurnLegend": 0,
+   "rankerSlotsQ": 1.0470588235294118,
+   "rankerSpent": 98508963.4,
+   "lifeProIncomeH": 2228178.947619048
+  },
+  "1명/7일/10%": {
+   "N": 1,
+   "days": 7,
+   "share": 0.1,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    },
+    "normal": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    },
+    "good": {
+     "avg": 592886,
+     "med": 592886,
+     "min": 592886,
+     "max": 592886,
+     "rate": 0.004366812227074236,
+     "wait": 0
+    },
+    "great": {
+     "avg": 4319221.033333333,
+     "med": 4056317,
+     "min": 2000000,
+     "max": 8986132,
+     "rate": 0.1595744680851064,
+     "wait": 1.5
+    },
+    "master": {
+     "avg": 19595098.744186047,
+     "med": 18166319,
+     "min": 8000000,
+     "max": 42461678,
+     "rate": 0.5,
+     "wait": 1.0232558139534884
+    },
+    "legend": {
+     "avg": 60898917,
+     "med": 60898917,
+     "min": 60898917,
+     "max": 60898917,
+     "rate": 0.09090909090909091,
+     "wait": 3
+    }
+   },
+   "unsold": 113.4,
+   "unsoldByQ": [
+    2.4,
+    34.8,
+    44.4,
+    27.4,
+    3,
+    1.4
+   ],
+   "invValue": 675523444.4,
+   "transfer": {
+    "avg": 196394959,
+    "min": 190272914,
+    "max": 200422351
+   },
+   "burn": 8269269.6,
+   "food": 21,
+   "sat": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "newbieFirst": null,
+   "rankerLegendSlots": 0,
+   "rankerFurnLegend": 0.2,
+   "rankerSlotsQ": 1.447058823529412,
+   "rankerSpent": 206731536,
+   "lifeProIncomeH": 4676070.452380953
+  },
+  "1명/7일/20%": {
+   "N": 1,
+   "days": 7,
+   "share": 0.2,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    },
+    "normal": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    },
+    "good": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    },
+    "great": {
+     "avg": 4178444,
+     "med": 4213367,
+     "min": 2000000,
+     "max": 7414226,
+     "rate": 0.10555555555555556,
+     "wait": 1.5789473684210527
+    },
+    "master": {
+     "avg": 23341510.45098039,
+     "med": 21723477,
+     "min": 8000000,
+     "max": 65864399,
+     "rate": 0.5795454545454546,
+     "wait": 0.9215686274509803
+    },
+    "legend": {
+     "avg": 94031664.83333333,
+     "med": 103673279,
+     "min": 64991150,
+     "max": 117375655,
+     "rate": 0.6,
+     "wait": 2
+    }
+   },
+   "unsold": 113.4,
+   "unsoldByQ": [
+    2.4,
+    35.2,
+    45.4,
+    27,
+    2.8,
+    0.6
+   ],
+   "invValue": 538251019.6,
+   "transfer": {
+    "avg": 348459516.8,
+    "min": 288914865,
+    "max": 376439146
+   },
+   "burn": 14671987.8,
+   "food": 21,
+   "sat": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "newbieFirst": null,
+   "rankerLegendSlots": 1,
+   "rankerFurnLegend": 0.2,
+   "rankerSlotsQ": 1.8705882352941177,
+   "rankerSpent": 366799491.6,
+   "lifeProIncomeH": 8296655.1619047625
+  },
+  "1명/7일/30%": {
+   "N": 1,
+   "days": 7,
+   "share": 0.3,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    },
+    "normal": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    },
+    "good": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    },
+    "great": {
+     "avg": 3277593.6363636362,
+     "med": 2949745,
+     "min": 2000000,
+     "max": 6190838,
+     "rate": 0.058823529411764705,
+     "wait": 1.3636363636363635
+    },
+    "master": {
+     "avg": 25529929.769230768,
+     "med": 21824123,
+     "min": 8000000,
+     "max": 67160231,
+     "rate": 0.6046511627906976,
+     "wait": 0.8846153846153846
+    },
+    "legend": {
+     "avg": 105686262.6,
+     "med": 117375655,
+     "min": 35573167,
+     "max": 146499339,
+     "rate": 0.9090909090909091,
+     "wait": 1.3
+    }
+   },
+   "unsold": 114.2,
+   "unsoldByQ": [
+    2.4,
+    34.6,
+    44.4,
+    29.2,
+    3.4,
+    0.2
+   ],
+   "invValue": 514178386,
+   "transfer": {
+    "avg": 459889775.8,
+    "min": 419887198,
+    "max": 508604610
+   },
+   "burn": 19363787.8,
+   "food": 21,
+   "sat": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "newbieFirst": null,
+   "rankerLegendSlots": 1.4,
+   "rankerFurnLegend": 0.6,
+   "rankerSlotsQ": 1.8470588235294116,
+   "rankerSpent": 484094500.8,
+   "lifeProIncomeH": 10949756.566666666
+  },
+  "1명/30일/1%": {
+   "N": 1,
+   "days": 30,
+   "share": 0.01,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    },
+    "normal": {
+     "avg": 395320.0909090909,
+     "med": 290917,
+     "min": 100000,
+     "max": 1509453,
+     "rate": 0.02669902912621359,
+     "wait": 1.2727272727272727
+    },
+    "good": {
+     "avg": 1527415.0674157303,
+     "med": 1424195,
+     "min": 588224,
+     "max": 4345274,
+     "rate": 0.16512059369202226,
+     "wait": 7.47191011235955
+    },
+    "great": {
+     "avg": 3470542.2688172045,
+     "med": 3197284,
+     "min": 2000000,
+     "max": 7861114,
+     "rate": 0.2080536912751678,
+     "wait": 3.3225806451612905
+    },
+    "master": {
+     "avg": 9221847,
+     "med": 9221847,
+     "min": 9221847,
+     "max": 9221847,
+     "rate": 0.004975124378109453,
+     "wait": 2
+    },
+    "legend": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    }
+   },
+   "unsold": 111.8,
+   "unsoldByQ": [
+    7.2,
+    68.8,
+    24.8,
+    6.6,
+    3.8,
+    0.6
+   ],
+   "invValue": 372904396.6,
+   "transfer": {
+    "avg": 89731439.2,
+    "min": 88508174,
+    "max": 92013377
+   },
+   "burn": 3778187.6,
+   "food": 90,
+   "sat": [
+    21,
+    19,
+    17,
+    18,
+    17
+   ],
+   "newbieFirst": null,
+   "rankerLegendSlots": 0,
+   "rankerFurnLegend": 0,
+   "rankerSlotsQ": 2.658823529411765,
+   "rankerSpent": 94454148,
+   "lifeProIncomeH": 498507.9955555556
+  },
+  "1명/30일/5%": {
+   "N": 1,
+   "days": 30,
+   "share": 0.05,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    },
+    "normal": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    },
+    "good": {
+     "avg": 1254841.2666666666,
+     "med": 1238342,
+     "min": 588224,
+     "max": 2372033,
+     "rate": 0.026929982046678635,
+     "wait": 6.733333333333333
+    },
+    "great": {
+     "avg": 4735191.654545454,
+     "med": 4343983,
+     "min": 2000000,
+     "max": 9991147,
+     "rate": 0.23706896551724138,
+     "wait": 2.381818181818182
+    },
+    "master": {
+     "avg": 20106442.55,
+     "med": 18044123,
+     "min": 8000000,
+     "max": 64039220,
+     "rate": 0.43010752688172044,
+     "wait": 0.9125
+    },
+    "legend": {
+     "avg": 40892264.5,
+     "med": 47202602,
+     "min": 34581927,
+     "max": 47202602,
+     "rate": 0.08,
+     "wait": 2.5
+    }
+   },
+   "unsold": 109.6,
+   "unsoldByQ": [
+    8.4,
+    67.2,
+    24.2,
+    8.2,
+    1,
+    0.6
+   ],
+   "invValue": 249946277.2,
+   "transfer": {
+    "avg": 423698790.4,
+    "min": 372432326,
+    "max": 445157667
+   },
+   "burn": 17839969.8,
+   "food": 90,
+   "sat": [
+    15,
+    13,
+    15,
+    15,
+    13
+   ],
+   "newbieFirst": null,
+   "rankerLegendSlots": 0,
+   "rankerFurnLegend": 0.4,
+   "rankerSlotsQ": 3.517647058823529,
+   "rankerSpent": 445998726.8,
+   "lifeProIncomeH": 2353882.168888889
+  },
+  "1명/30일/10%": {
+   "N": 1,
+   "days": 30,
+   "share": 0.1,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    },
+    "normal": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    },
+    "good": {
+     "avg": 1554019.9333333333,
+     "med": 1357717,
+     "min": 592886,
+     "max": 2372033,
+     "rate": 0.027124773960216998,
+     "wait": 7.933333333333334
+    },
+    "great": {
+     "avg": 4325369.303797469,
+     "med": 3863536,
+     "min": 2000000,
+     "max": 11883900,
+     "rate": 0.16666666666666666,
+     "wait": 2.632911392405063
+    },
+    "master": {
+     "avg": 27986479.991525423,
+     "med": 23880064,
+     "min": 8000000,
+     "max": 93792493,
+     "rate": 0.6310160427807486,
+     "wait": 0.6864406779661016
+    },
+    "legend": {
+     "avg": 61902215.428571425,
+     "med": 60898917,
+     "min": 43108867,
+     "max": 101971443,
+     "rate": 0.2692307692307692,
+     "wait": 1
+    }
+   },
+   "unsold": 110.8,
+   "unsoldByQ": [
+    7.8,
+    66.6,
+    26,
+    9.2,
+    1,
+    0.2
+   ],
+   "invValue": 187853263.6,
+   "transfer": {
+    "avg": 779139576.2,
+    "min": 694632514,
+    "max": 834072355
+   },
+   "burn": 32805900.2,
+   "food": 90,
+   "sat": [
+    14,
+    11,
+    11,
+    17,
+    12
+   ],
+   "newbieFirst": null,
+   "rankerLegendSlots": 0.4,
+   "rankerFurnLegend": 1,
+   "rankerSlotsQ": 3.976470588235294,
+   "rankerSpent": 820146924.2,
+   "lifeProIncomeH": 4328553.201111111
+  },
+  "1명/30일/20%": {
+   "N": 1,
+   "days": 30,
+   "share": 0.2,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    },
+    "normal": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    },
+    "good": {
+     "avg": 1503265.6923076923,
+     "med": 1337734,
+     "min": 874122,
+     "max": 2372033,
+     "rate": 0.024029574861367836,
+     "wait": 10.153846153846153
+    },
+    "great": {
+     "avg": 4057948.1896551726,
+     "med": 3552538,
+     "min": 2000000,
+     "max": 9488132,
+     "rate": 0.12419700214132762,
+     "wait": 2.6551724137931036
+    },
+    "master": {
+     "avg": 27700805.92982456,
+     "med": 23476983,
+     "min": 8000000,
+     "max": 107255464,
+     "rate": 0.5876288659793815,
+     "wait": 0.6578947368421053
+    },
+    "legend": {
+     "avg": 122309601.54166667,
+     "med": 117375655,
+     "min": 30000000,
+     "max": 273385806,
+     "rate": 0.8,
+     "wait": 1.0416666666666667
+    }
+   },
+   "unsold": 111,
+   "unsoldByQ": [
+    8,
+    66.8,
+    24.2,
+    9,
+    3,
+    0
+   ],
+   "invValue": 213615892.2,
+   "transfer": {
+    "avg": 1206162894.8,
+    "min": 700149330,
+    "max": 1635479028
+   },
+   "burn": 50785826.8,
+   "food": 90,
+   "sat": [
+    12,
+    11,
+    13,
+    12,
+    12
+   ],
+   "newbieFirst": null,
+   "rankerLegendSlots": 3.6,
+   "rankerFurnLegend": 1.2,
+   "rankerSlotsQ": 4.211764705882353,
+   "rankerSpent": 1269645152.4,
+   "lifeProIncomeH": 6700904.97111111
+  },
+  "1명/30일/30%": {
+   "N": 1,
+   "days": 30,
+   "share": 0.3,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    },
+    "normal": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    },
+    "good": {
+     "avg": 1379171.7692307692,
+     "med": 1220833,
+     "min": 874122,
+     "max": 2372033,
+     "rate": 0.02443609022556391,
+     "wait": 10.461538461538462
+    },
+    "great": {
+     "avg": 3823891.796296296,
+     "med": 3092919,
+     "min": 2000000,
+     "max": 9488132,
+     "rate": 0.11134020618556702,
+     "wait": 3.388888888888889
+    },
+    "master": {
+     "avg": 28732017.160377357,
+     "med": 23499755,
+     "min": 8000000,
+     "max": 98682971,
+     "rate": 0.5698924731182796,
+     "wait": 0.5283018867924528
+    },
+    "legend": {
+     "avg": 141834150.74074075,
+     "med": 129767827,
+     "min": 30000000,
+     "max": 353517256,
+     "rate": 0.9310344827586207,
+     "wait": 0.6666666666666666
+    }
+   },
+   "unsold": 113,
+   "unsoldByQ": [
+    9,
+    66.6,
+    24.6,
+    9.6,
+    3,
+    0.2
+   ],
+   "invValue": 280030846.6,
+   "transfer": {
+    "avg": 1348911703,
+    "min": 1213223613,
+    "max": 1654920019
+   },
+   "burn": 56796303,
+   "food": 90,
+   "sat": [
+    15,
+    11,
+    14,
+    12,
+    11
+   ],
+   "newbieFirst": null,
+   "rankerLegendSlots": 4,
+   "rankerFurnLegend": 1.4,
+   "rankerSlotsQ": 4.235294117647059,
+   "rankerSpent": 1419907055.8,
+   "lifeProIncomeH": 7493953.905555556
+  },
+  "1명/90일/1%": {
+   "N": 1,
+   "days": 90,
+   "share": 0.01,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    },
+    "normal": {
+     "avg": 395320.0909090909,
+     "med": 290917,
+     "min": 100000,
+     "max": 1509453,
+     "rate": 0.011363636363636364,
+     "wait": 1.2727272727272727
+    },
+    "good": {
+     "avg": 1526427.0329670329,
+     "med": 1424195,
+     "min": 588224,
+     "max": 4345274,
+     "rate": 0.07043343653250773,
+     "wait": 7.483516483516484
+    },
+    "great": {
+     "avg": 4054341.0945945946,
+     "med": 3608629,
+     "min": 2000000,
+     "max": 9488132,
+     "rate": 0.13805970149253732,
+     "wait": 2.3783783783783785
+    },
+    "master": {
+     "avg": 14332755.97826087,
+     "med": 11798981,
+     "min": 7200000,
+     "max": 34888562,
+     "rate": 0.09504132231404959,
+     "wait": 0.6956521739130435
+    },
+    "legend": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    }
+   },
+   "unsold": 113.8,
+   "unsoldByQ": [
+    15,
+    75,
+    11,
+    7.8,
+    4,
+    1
+   ],
+   "invValue": 332423059.6,
+   "transfer": {
+    "avg": 266494499.2,
+    "min": 253282860,
+    "max": 277237759
+   },
+   "burn": 11220854.8,
+   "food": 270,
+   "sat": [
+    21,
+    19,
+    17,
+    18,
+    17
+   ],
+   "newbieFirst": null,
+   "rankerLegendSlots": 0,
+   "rankerFurnLegend": 0,
+   "rankerSlotsQ": 3.223529411764706,
+   "rankerSpent": 280520527.6,
+   "lifeProIncomeH": 493508.33185185184
+  },
+  "1명/90일/5%": {
+   "N": 1,
+   "days": 90,
+   "share": 0.05,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    },
+    "normal": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    },
+    "good": {
+     "avg": 1254841.2666666666,
+     "med": 1238342,
+     "min": 588224,
+     "max": 2372033,
+     "rate": 0.011177347242921014,
+     "wait": 6.733333333333333
+    },
+    "great": {
+     "avg": 4713914.725663717,
+     "med": 4339052,
+     "min": 2000000,
+     "max": 9991147,
+     "rate": 0.10453283996299723,
+     "wait": 2.3185840707964602
+    },
+    "master": {
+     "avg": 21849646.021276597,
+     "med": 19533326,
+     "min": 8000000,
+     "max": 64039220,
+     "rate": 0.2770137524557957,
+     "wait": 0.7659574468085106
+    },
+    "legend": {
+     "avg": 101177729.45,
+     "med": 91517735,
+     "min": 30000000,
+     "max": 252244878,
+     "rate": 0.31746031746031744,
+     "wait": 0.55
+    }
+   },
+   "unsold": 115,
+   "unsoldByQ": [
+    15.2,
+    75,
+    10.4,
+    8.8,
+    5.4,
+    0.2
+   ],
+   "invValue": 312858818.8,
+   "transfer": {
+    "avg": 1074611437,
+    "min": 966881121,
+    "max": 1213461978
+   },
+   "burn": 45246825.2,
+   "food": 270,
+   "sat": [
+    15,
+    13,
+    15,
+    15,
+    13
+   ],
+   "newbieFirst": null,
+   "rankerLegendSlots": 1.8,
+   "rankerFurnLegend": 2.2,
+   "rankerSlotsQ": 4.105882352941176,
+   "rankerSpent": 1131169932.2,
+   "lifeProIncomeH": 1990021.1796296295
+  },
+  "1명/90일/10%": {
+   "N": 1,
+   "days": 90,
+   "share": 0.1,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    },
+    "normal": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    },
+    "good": {
+     "avg": 1554019.9333333333,
+     "med": 1357717,
+     "min": 592886,
+     "max": 2372033,
+     "rate": 0.011355034065102196,
+     "wait": 7.933333333333334
+    },
+    "great": {
+     "avg": 4408579.857142857,
+     "med": 4009588,
+     "min": 2000000,
+     "max": 11883900,
+     "rate": 0.07657247037374658,
+     "wait": 2.488095238095238
+    },
+    "master": {
+     "avg": 26930714.929078013,
+     "med": 21851900,
+     "min": 8000000,
+     "max": 93792493,
+     "rate": 0.28484848484848485,
+     "wait": 0.6312056737588653
+    },
+    "legend": {
+     "avg": 121768642.25581396,
+     "med": 101971443,
+     "min": 30000000,
+     "max": 280272087,
+     "rate": 0.6515151515151515,
+     "wait": 0.6511627906976745
+    }
+   },
+   "unsold": 114,
+   "unsoldByQ": [
+    14.6,
+    75.4,
+    11.6,
+    8,
+    4.4,
+    0
+   ],
+   "invValue": 229069397.4,
+   "transfer": {
+    "avg": 1791113550.4,
+    "min": 1534271281,
+    "max": 2144891364
+   },
+   "burn": 75415337,
+   "food": 270,
+   "sat": [
+    14,
+    11,
+    11,
+    17,
+    12
+   ],
+   "newbieFirst": null,
+   "rankerLegendSlots": 5.6,
+   "rankerFurnLegend": 3,
+   "rankerSlotsQ": 4.329411764705882,
+   "rankerSpent": 1885382685.8,
+   "lifeProIncomeH": 3316876.945185185
+  },
+  "1명/90일/20%": {
+   "N": 1,
+   "days": 90,
+   "share": 0.2,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    },
+    "normal": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    },
+    "good": {
+     "avg": 1448563.5714285714,
+     "med": 1337734,
+     "min": 737436,
+     "max": 2372033,
+     "rate": 0.010769230769230769,
+     "wait": 11.642857142857142
+    },
+    "great": {
+     "avg": 4129091.640625,
+     "med": 3637427,
+     "min": 2000000,
+     "max": 9488132,
+     "rate": 0.0576057605760576,
+     "wait": 2.4375
+    },
+    "master": {
+     "avg": 26089245.916030534,
+     "med": 21723477,
+     "min": 8000000,
+     "max": 107255464,
+     "rate": 0.26789366053169733,
+     "wait": 0.5801526717557252
+    },
+    "legend": {
+     "avg": 146064539.45454547,
+     "med": 142119238,
+     "min": 30000000,
+     "max": 361317657,
+     "rate": 0.88,
+     "wait": 0.4696969696969697
+    }
+   },
+   "unsold": 111.4,
+   "unsoldByQ": [
+    15.4,
+    72.8,
+    10.8,
+    7,
+    5.2,
+    0.2
+   ],
+   "invValue": 288912829.8,
+   "transfer": {
+    "avg": 2535073589.8,
+    "min": 2364182107,
+    "max": 2827693539
+   },
+   "burn": 106739968,
+   "food": 270,
+   "sat": [
+    12,
+    11,
+    13,
+    12,
+    12
+   ],
+   "newbieFirst": null,
+   "rankerLegendSlots": 9.8,
+   "rankerFurnLegend": 3.4,
+   "rankerSlotsQ": 4.576470588235294,
+   "rankerSpent": 2668498514.8,
+   "lifeProIncomeH": 4694580.721851852
+  },
+  "1명/90일/30%": {
+   "N": 1,
+   "days": 90,
+   "share": 0.3,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    },
+    "normal": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    },
+    "good": {
+     "avg": 1323008.5,
+     "med": 1220833,
+     "min": 592886,
+     "max": 2372033,
+     "rate": 0.010727969348659003,
+     "wait": 10.714285714285714
+    },
+    "great": {
+     "avg": 3946913.95,
+     "med": 3197284,
+     "min": 2000000,
+     "max": 9488132,
+     "rate": 0.05371530886302596,
+     "wait": 3.0833333333333335
+    },
+    "master": {
+     "avg": 27077127.20967742,
+     "med": 21403741,
+     "min": 8000000,
+     "max": 98682971,
+     "rate": 0.25833333333333336,
+     "wait": 0.49193548387096775
+    },
+    "legend": {
+     "avg": 136518008.8125,
+     "med": 117375655,
+     "min": 30000000,
+     "max": 361317657,
+     "rate": 0.927536231884058,
+     "wait": 0.421875
+    }
+   },
+   "unsold": 114,
+   "unsoldByQ": [
+    16.2,
+    73.2,
+    10.6,
+    7,
+    7,
+    0
+   ],
+   "invValue": 334622378.8,
+   "transfer": {
+    "avg": 2346510126.6,
+    "min": 2044312803,
+    "max": 2576106807
+   },
+   "burn": 98800452.8,
+   "food": 270,
+   "sat": [
+    15,
+    11,
+    14,
+    12,
+    11
+   ],
+   "newbieFirst": null,
+   "rankerLegendSlots": 9.2,
+   "rankerFurnLegend": 3.6,
+   "rankerSlotsQ": 4.541176470588236,
+   "rankerSpent": 2470010658.8,
+   "lifeProIncomeH": 4345389.123333333
+  },
+  "5명/1일/1%": {
+   "N": 5,
+   "days": 1,
+   "share": 0.01,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 107153.6,
+     "med": 51621,
+     "min": 40346,
+     "max": 307585,
+     "rate": 0.8333333333333334,
+     "wait": 0
+    },
+    "normal": {
+     "avg": 216857.2,
+     "med": 174824,
+     "min": 100000,
+     "max": 511597,
+     "rate": 0.32608695652173914,
+     "wait": 0
+    },
+    "good": {
+     "avg": 823729.8571428572,
+     "med": 737436,
+     "min": 592886,
+     "max": 1337734,
+     "rate": 0.16666666666666666,
+     "wait": 0
+    },
+    "great": {
+     "avg": 2000000,
+     "med": 2000000,
+     "min": 2000000,
+     "max": 2000000,
+     "rate": 0.05555555555555555,
+     "wait": 0
+    },
+    "master": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    },
+    "legend": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    }
+   },
+   "unsold": 23.2,
+   "unsoldByQ": [
+    0.2,
+    6.2,
+    7,
+    6.8,
+    2.6,
+    0.4
+   ],
+   "invValue": 223043182.4,
+   "transfer": {
+    "avg": 2575399.8,
+    "min": 1095127,
+    "max": 4217771
+   },
+   "burn": 108440.6,
+   "food": 12,
+   "sat": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "newbieFirst": null,
+   "rankerLegendSlots": 0,
+   "rankerFurnLegend": 0,
+   "rankerSlotsQ": -0.9176470588235294,
+   "rankerSpent": 1764673.2,
+   "lifeProIncomeH": 419493.1
+  },
+  "5명/1일/5%": {
+   "N": 5,
+   "days": 1,
+   "share": 0.05,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 40761,
+     "med": 41176,
+     "min": 40346,
+     "max": 41176,
+     "rate": 0.3333333333333333,
+     "wait": 0
+    },
+    "normal": {
+     "avg": 215565.9411764706,
+     "med": 198889,
+     "min": 100000,
+     "max": 507927,
+     "rate": 0.3695652173913043,
+     "wait": 0
+    },
+    "good": {
+     "avg": 1439685.3846153845,
+     "med": 1316562,
+     "min": 592886,
+     "max": 2890746,
+     "rate": 0.30952380952380953,
+     "wait": 0
+    },
+    "great": {
+     "avg": 3357313,
+     "med": 2880679,
+     "min": 2000000,
+     "max": 6420919,
+     "rate": 0.3611111111111111,
+     "wait": 0
+    },
+    "master": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    },
+    "legend": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    }
+   },
+   "unsold": 20,
+   "unsoldByQ": [
+    0.8,
+    5.8,
+    5.8,
+    4.6,
+    2.6,
+    0.4
+   ],
+   "invValue": 212532705,
+   "transfer": {
+    "avg": 12560353.6,
+    "min": 7379210,
+    "max": 17327229
+   },
+   "burn": 528861,
+   "food": 12,
+   "sat": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "newbieFirst": null,
+   "rankerLegendSlots": 0,
+   "rankerFurnLegend": 0,
+   "rankerSlotsQ": -0.5999999999999999,
+   "rankerSpent": 7646848.6,
+   "lifeProIncomeH": 2093392.2666666668
+  },
+  "5명/1일/10%": {
+   "N": 5,
+   "days": 1,
+   "share": 0.1,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 40761,
+     "med": 41176,
+     "min": 40346,
+     "max": 41176,
+     "rate": 0.3333333333333333,
+     "wait": 0
+    },
+    "normal": {
+     "avg": 193543.07142857142,
+     "med": 174824,
+     "min": 100000,
+     "max": 507927,
+     "rate": 0.30434782608695654,
+     "wait": 0
+    },
+    "good": {
+     "avg": 1367136.8666666667,
+     "med": 1010396,
+     "min": 592886,
+     "max": 2890746,
+     "rate": 0.35714285714285715,
+     "wait": 0
+    },
+    "great": {
+     "avg": 3367254.1428571427,
+     "med": 3401593,
+     "min": 2000000,
+     "max": 6420919,
+     "rate": 0.3888888888888889,
+     "wait": 0
+    },
+    "master": {
+     "avg": 16507405,
+     "med": 17243009,
+     "min": 13985956,
+     "max": 18293250,
+     "rate": 0.23076923076923078,
+     "wait": 0
+    },
+    "legend": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    }
+   },
+   "unsold": 19.4,
+   "unsoldByQ": [
+    0.8,
+    6.4,
+    5.4,
+    4.4,
+    2,
+    0.4
+   ],
+   "invValue": 201761739.2,
+   "transfer": {
+    "avg": 22792771,
+    "min": 9430028,
+    "max": 33361712
+   },
+   "burn": 959700.4,
+   "food": 12,
+   "sat": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "newbieFirst": null,
+   "rankerLegendSlots": 0,
+   "rankerFurnLegend": 0,
+   "rankerSlotsQ": -0.6235294117647059,
+   "rankerSpent": 15992052.2,
+   "lifeProIncomeH": 3798795.1666666665
+  },
+  "5명/1일/20%": {
+   "N": 5,
+   "days": 1,
+   "share": 0.2,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 44381,
+     "med": 41176,
+     "min": 40346,
+     "max": 51621,
+     "rate": 0.5,
+     "wait": 0
+    },
+    "normal": {
+     "avg": 115606.6,
+     "med": 115273,
+     "min": 100000,
+     "max": 147487,
+     "rate": 0.10869565217391304,
+     "wait": 0
+    },
+    "good": {
+     "avg": 1161303.4666666666,
+     "med": 1010396,
+     "min": 592886,
+     "max": 2572747,
+     "rate": 0.35714285714285715,
+     "wait": 0
+    },
+    "great": {
+     "avg": 4725411.631578947,
+     "med": 3542633,
+     "min": 2000000,
+     "max": 13338966,
+     "rate": 0.5277777777777778,
+     "wait": 0
+    },
+    "master": {
+     "avg": 21504467.833333332,
+     "med": 18410344,
+     "min": 13985956,
+     "max": 39370771,
+     "rate": 0.46153846153846156,
+     "wait": 0
+    },
+    "legend": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    }
+   },
+   "unsold": 19.4,
+   "unsoldByQ": [
+    0.6,
+    8.2,
+    5.4,
+    3.4,
+    1.4,
+    0.4
+   ],
+   "invValue": 178366058.2,
+   "transfer": {
+    "avg": 45018667.4,
+    "min": 30758220,
+    "max": 68043663
+   },
+   "burn": 1895528.2,
+   "food": 12,
+   "sat": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "newbieFirst": null,
+   "rankerLegendSlots": 0,
+   "rankerFurnLegend": 0,
+   "rankerSlotsQ": -0.48235294117647065,
+   "rankerSpent": 31881674.6,
+   "lifeProIncomeH": 7503111.233333334
+  },
+  "5명/1일/30%": {
+   "N": 5,
+   "days": 1,
+   "share": 0.3,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 40761,
+     "med": 41176,
+     "min": 40346,
+     "max": 41176,
+     "rate": 0.3333333333333333,
+     "wait": 0
+    },
+    "normal": {
+     "avg": 158739.75,
+     "med": 147487,
+     "min": 100000,
+     "max": 290917,
+     "rate": 0.17391304347826086,
+     "wait": 0
+    },
+    "good": {
+     "avg": 1301839.2307692308,
+     "med": 1010396,
+     "min": 592886,
+     "max": 2890746,
+     "rate": 0.30952380952380953,
+     "wait": 0
+    },
+    "great": {
+     "avg": 4607310,
+     "med": 4343983,
+     "min": 2000000,
+     "max": 10513079,
+     "rate": 0.6111111111111112,
+     "wait": 0
+    },
+    "master": {
+     "avg": 22604055.85714286,
+     "med": 18410344,
+     "min": 13985956,
+     "max": 39370771,
+     "rate": 0.5384615384615384,
+     "wait": 0
+    },
+    "legend": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    }
+   },
+   "unsold": 18.6,
+   "unsoldByQ": [
+    0.8,
+    7.6,
+    5.8,
+    2.8,
+    1.2,
+    0.4
+   ],
+   "invValue": 170181217.2,
+   "transfer": {
+    "avg": 52794266.6,
+    "min": 29763744,
+    "max": 88580469
+   },
+   "burn": 2222922,
+   "food": 12,
+   "sat": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "newbieFirst": 1,
+   "rankerLegendSlots": 0,
+   "rankerFurnLegend": 0,
+   "rankerSlotsQ": -0.5882352941176471,
+   "rankerSpent": 26537070.8,
+   "lifeProIncomeH": 8799044.433333334
+  },
+  "5명/7일/1%": {
+   "N": 5,
+   "days": 7,
+   "share": 0.01,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 157659.88888888888,
+     "med": 61189,
+     "min": 40346,
+     "max": 506053,
+     "rate": 0.45,
+     "wait": 0.3333333333333333
+    },
+    "normal": {
+     "avg": 384298.04545454547,
+     "med": 379454,
+     "min": 100000,
+     "max": 961345,
+     "rate": 0.22448979591836735,
+     "wait": 0.6818181818181818
+    },
+    "good": {
+     "avg": 1480661,
+     "med": 1222813,
+     "min": 588224,
+     "max": 4858015,
+     "rate": 0.1092436974789916,
+     "wait": 0.6923076923076923
+    },
+    "great": {
+     "avg": 3550771.388888889,
+     "med": 3792030,
+     "min": 2000000,
+     "max": 6221992,
+     "rate": 0.0891089108910891,
+     "wait": 2.6666666666666665
+    },
+    "master": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    },
+    "legend": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    }
+   },
+   "unsold": 114.6,
+   "unsoldByQ": [
+    2.2,
+    30.4,
+    41.8,
+    29.6,
+    9.2,
+    1.4
+   ],
+   "invValue": 792147701.8,
+   "transfer": {
+    "avg": 22940433.8,
+    "min": 21374978,
+    "max": 25483538
+   },
+   "burn": 965922.8,
+   "food": 84,
+   "sat": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "newbieFirst": null,
+   "rankerLegendSlots": 0,
+   "rankerFurnLegend": 0,
+   "rankerSlotsQ": -0.058823529411764705,
+   "rankerSpent": 18578802.4,
+   "lifeProIncomeH": 412959.95238095237
+  },
+  "5명/7일/5%": {
+   "N": 5,
+   "days": 7,
+   "share": 0.05,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 110298.88888888889,
+     "med": 61189,
+     "min": 40346,
+     "max": 307585,
+     "rate": 0.34615384615384615,
+     "wait": 0.5555555555555556
+    },
+    "normal": {
+     "avg": 463435.94444444444,
+     "med": 474407,
+     "min": 100000,
+     "max": 1380626,
+     "rate": 0.25116279069767444,
+     "wait": 0.7962962962962963
+    },
+    "good": {
+     "avg": 2072974.8095238095,
+     "med": 1673095,
+     "min": 500000,
+     "max": 5991050,
+     "rate": 0.1700404858299595,
+     "wait": 1
+    },
+    "great": {
+     "avg": 4653091.7375,
+     "med": 4511031,
+     "min": 2000000,
+     "max": 9176044,
+     "rate": 0.3404255319148936,
+     "wait": 1.325
+    },
+    "master": {
+     "avg": 12031232.227272727,
+     "med": 11495698,
+     "min": 9221847,
+     "max": 19533326,
+     "rate": 0.23655913978494625,
+     "wait": 0.7727272727272727
+    },
+    "legend": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    }
+   },
+   "unsold": 105.2,
+   "unsoldByQ": [
+    3.4,
+    32.2,
+    40.4,
+    21.6,
+    6.2,
+    1.4
+   ],
+   "invValue": 688990509,
+   "transfer": {
+    "avg": 142503348.8,
+    "min": 133577840,
+    "max": 150089241
+   },
+   "burn": 6000161.4,
+   "food": 84,
+   "sat": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "newbieFirst": 6,
+   "rankerLegendSlots": 0,
+   "rankerFurnLegend": 0,
+   "rankerSlotsQ": 1.3294117647058825,
+   "rankerSpent": 101387559.2,
+   "lifeProIncomeH": 3209983.457142857
+  },
+  "5명/7일/10%": {
+   "N": 5,
+   "days": 7,
+   "share": 0.1,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 131870.77777777778,
+     "med": 70728,
+     "min": 40346,
+     "max": 338366,
+     "rate": 0.375,
+     "wait": 0.7777777777777778
+    },
+    "normal": {
+     "avg": 404385.16,
+     "med": 374582,
+     "min": 100000,
+     "max": 1281038,
+     "rate": 0.24271844660194175,
+     "wait": 0.72
+    },
+    "good": {
+     "avg": 2087975.78,
+     "med": 2121116,
+     "min": 500000,
+     "max": 5610113,
+     "rate": 0.18115942028985507,
+     "wait": 1.12
+    },
+    "great": {
+     "avg": 5110501.91011236,
+     "med": 4853029,
+     "min": 2000000,
+     "max": 11967763,
+     "rate": 0.3869565217391304,
+     "wait": 0.9887640449438202
+    },
+    "master": {
+     "avg": 17515913.93478261,
+     "med": 16166342,
+     "min": 8000000,
+     "max": 37172386,
+     "rate": 0.46464646464646464,
+     "wait": 0.5869565217391305
+    },
+    "legend": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    }
+   },
+   "unsold": 104.6,
+   "unsoldByQ": [
+    3,
+    31.2,
+    43.2,
+    20.6,
+    5,
+    1.6
+   ],
+   "invValue": 696872964.2,
+   "transfer": {
+    "avg": 263410603.8,
+    "min": 229323347,
+    "max": 306433158
+   },
+   "burn": 11090997.4,
+   "food": 84,
+   "sat": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "newbieFirst": 6,
+   "rankerLegendSlots": 0,
+   "rankerFurnLegend": 0,
+   "rankerSlotsQ": 1.011764705882353,
+   "rankerSpent": 168122122.8,
+   "lifeProIncomeH": 6027633.333333334
+  },
+  "5명/7일/20%": {
+   "N": 5,
+   "days": 7,
+   "share": 0.2,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 131214.33333333334,
+     "med": 75449,
+     "min": 40346,
+     "max": 318231,
+     "rate": 0.36,
+     "wait": 0.6666666666666666
+    },
+    "normal": {
+     "avg": 393488.71794871794,
+     "med": 351223,
+     "min": 100000,
+     "max": 1152934,
+     "rate": 0.17333333333333334,
+     "wait": 1.0512820512820513
+    },
+    "good": {
+     "avg": 2049339.16,
+     "med": 2121116,
+     "min": 592886,
+     "max": 3977787,
+     "rate": 0.17482517482517482,
+     "wait": 0.86
+    },
+    "great": {
+     "avg": 5051523.244755245,
+     "med": 4511031,
+     "min": 2000000,
+     "max": 13724847,
+     "rate": 0.5909090909090909,
+     "wait": 0.7832167832167832
+    },
+    "master": {
+     "avg": 26279820.987012986,
+     "med": 23672193,
+     "min": 9221847,
+     "max": 70052933,
+     "rate": 0.7777777777777778,
+     "wait": 0.44155844155844154
+    },
+    "legend": {
+     "avg": 69938926,
+     "med": 72212389,
+     "min": 67665463,
+     "max": 72212389,
+     "rate": 0.13333333333333333,
+     "wait": 0.5
+    }
+   },
+   "unsold": 100.6,
+   "unsoldByQ": [
+    3.2,
+    36.8,
+    43,
+    14,
+    2,
+    1.6
+   ],
+   "invValue": 647437627,
+   "transfer": {
+    "avg": 570909311,
+    "min": 533628331,
+    "max": 614952189
+   },
+   "burn": 24038317.6,
+   "food": 84,
+   "sat": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "newbieFirst": 2,
+   "rankerLegendSlots": 0.2,
+   "rankerFurnLegend": 0.2,
+   "rankerSlotsQ": 2.7529411764705882,
+   "rankerSpent": 386349927.2,
+   "lifeProIncomeH": 13285791.03809524
+  },
+  "5명/7일/30%": {
+   "N": 5,
+   "days": 7,
+   "share": 0.3,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 102368,
+     "med": 75449,
+     "min": 40346,
+     "max": 318231,
+     "rate": 0.2916666666666667,
+     "wait": 0.42857142857142855
+    },
+    "normal": {
+     "avg": 379901.54545454547,
+     "med": 319565,
+     "min": 100000,
+     "max": 1004306,
+     "rate": 0.14537444933920704,
+     "wait": 0.696969696969697
+    },
+    "good": {
+     "avg": 2196823.716981132,
+     "med": 2276160,
+     "min": 592886,
+     "max": 4242065,
+     "rate": 0.18339100346020762,
+     "wait": 1.150943396226415
+    },
+    "great": {
+     "avg": 4636475.4635761585,
+     "med": 4490869,
+     "min": 2000000,
+     "max": 13006549,
+     "rate": 0.6188524590163934,
+     "wait": 0.695364238410596
+    },
+    "master": {
+     "avg": 30203514.213483147,
+     "med": 26507913,
+     "min": 8000000,
+     "max": 82219442,
+     "rate": 0.8557692307692307,
+     "wait": 0.30337078651685395
+    },
+    "legend": {
+     "avg": 100778788.33333333,
+     "med": 93305951,
+     "min": 67665463,
+     "max": 146499339,
+     "rate": 0.5294117647058824,
+     "wait": 1.7777777777777777
+    }
+   },
+   "unsold": 100.6,
+   "unsoldByQ": [
+    3.2,
+    38.4,
+    42.4,
+    14.2,
+    1.6,
+    0.8
+   ],
+   "invValue": 524757124.4,
+   "transfer": {
+    "avg": 840733782.6,
+    "min": 783937476,
+    "max": 916717408
+   },
+   "burn": 35399349.4,
+   "food": 84,
+   "sat": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "newbieFirst": 2,
+   "rankerLegendSlots": 1.2,
+   "rankerFurnLegend": 0.6,
+   "rankerSlotsQ": 2.5058823529411764,
+   "rankerSpent": 578119224.8,
+   "lifeProIncomeH": 19651024.171428572
+  },
+  "5명/30일/1%": {
+   "N": 5,
+   "days": 30,
+   "share": 0.01,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 169315.3,
+     "med": 113944,
+     "min": 35000,
+     "max": 611774,
+     "rate": 0.38461538461538464,
+     "wait": 0.1
+    },
+    "normal": {
+     "avg": 471865.4579439252,
+     "med": 474407,
+     "min": 100000,
+     "max": 1321222,
+     "rate": 0.2192622950819672,
+     "wait": 2.560747663551402
+    },
+    "good": {
+     "avg": 1242538.1813953489,
+     "med": 1127758,
+     "min": 576365,
+     "max": 4858015,
+     "rate": 0.3542009884678748,
+     "wait": 7.818604651162791
+    },
+    "great": {
+     "avg": 3330122.5166666666,
+     "med": 2973061,
+     "min": 1800000,
+     "max": 7239347,
+     "rate": 0.23622047244094488,
+     "wait": 3.6416666666666666
+    },
+    "master": {
+     "avg": 9221847,
+     "med": 9221847,
+     "min": 9221847,
+     "max": 9221847,
+     "rate": 0.0049504950495049506,
+     "wait": 2
+    },
+    "legend": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    }
+   },
+   "unsold": 108.6,
+   "unsoldByQ": [
+    9.6,
+    64.8,
+    21.2,
+    7.4,
+    4.8,
+    0.8
+   ],
+   "invValue": 385895568.2,
+   "transfer": {
+    "avg": 138994750,
+    "min": 133053277,
+    "max": 143121876
+   },
+   "burn": 5852458.8,
+   "food": 360,
+   "sat": [
+    null,
+    28,
+    29,
+    null,
+    29
+   ],
+   "newbieFirst": 27,
+   "rankerLegendSlots": 0,
+   "rankerFurnLegend": 0,
+   "rankerSlotsQ": 2.7058823529411766,
+   "rankerSpent": 94739479.8,
+   "lifeProIncomeH": 690944.5766666667
+  },
+  "5명/30일/5%": {
+   "N": 5,
+   "days": 30,
+   "share": 0.05,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 152686.54545454544,
+     "med": 132548,
+     "min": 40346,
+     "max": 323516,
+     "rate": 0.3283582089552239,
+     "wait": 0.2727272727272727
+    },
+    "normal": {
+     "avg": 504265.8938053097,
+     "med": 474407,
+     "min": 100000,
+     "max": 1422111,
+     "rate": 0.21042830540037244,
+     "wait": 2.893805309734513
+    },
+    "good": {
+     "avg": 1384163.0395683453,
+     "med": 1220833,
+     "min": 500000,
+     "max": 5991050,
+     "rate": 0.42507645259938837,
+     "wait": 6.323741007194244
+    },
+    "great": {
+     "avg": 4507826.517730497,
+     "med": 4339052,
+     "min": 2000000,
+     "max": 9769978,
+     "rate": 0.4895833333333333,
+     "wait": 1.7375886524822695
+    },
+    "master": {
+     "avg": 17221999,
+     "med": 15518708,
+     "min": 8000000,
+     "max": 61626843,
+     "rate": 0.42063492063492064,
+     "wait": 0.7452830188679245
+    },
+    "legend": {
+     "avg": 31123734,
+     "med": 31123734,
+     "min": 31123734,
+     "max": 31123734,
+     "rate": 0.025,
+     "wait": 3
+    }
+   },
+   "unsold": 107.2,
+   "unsoldByQ": [
+    8.8,
+    69.6,
+    17.2,
+    8.8,
+    2.2,
+    0.6
+   ],
+   "invValue": 287947477.2,
+   "transfer": {
+    "avg": 678870223.4,
+    "min": 650345741,
+    "max": 710121232
+   },
+   "burn": 28584090.6,
+   "food": 360,
+   "sat": [
+    18,
+    16,
+    14,
+    16,
+    15
+   ],
+   "newbieFirst": 10,
+   "rankerLegendSlots": 0,
+   "rankerFurnLegend": 0.2,
+   "rankerSlotsQ": 3.611764705882353,
+   "rankerSpent": 457018182.6,
+   "lifeProIncomeH": 3573845.4111111113
+  },
+  "5명/30일/10%": {
+   "N": 5,
+   "days": 30,
+   "share": 0.1,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 131172.55,
+     "med": 95040,
+     "min": 40346,
+     "max": 338366,
+     "rate": 0.26666666666666666,
+     "wait": 0.35
+    },
+    "normal": {
+     "avg": 434546.75294117647,
+     "med": 374582,
+     "min": 100000,
+     "max": 1281038,
+     "rate": 0.16037735849056603,
+     "wait": 1.6823529411764706
+    },
+    "good": {
+     "avg": 1465047.2686567164,
+     "med": 1316562,
+     "min": 500000,
+     "max": 5610113,
+     "rate": 0.3801418439716312,
+     "wait": 6.246268656716418
+    },
+    "great": {
+     "avg": 4807848.9815384615,
+     "med": 4397397,
+     "min": 2000000,
+     "max": 18904728,
+     "rate": 0.5443886097152428,
+     "wait": 1.3138461538461539
+    },
+    "master": {
+     "avg": 25034712.85802469,
+     "med": 21403741,
+     "min": 8000000,
+     "max": 76880175,
+     "rate": 0.6982758620689655,
+     "wait": 0.6049382716049383
+    },
+    "legend": {
+     "avg": 63927538,
+     "med": 57667086,
+     "min": 34581927,
+     "max": 116973916,
+     "rate": 0.275,
+     "wait": 1.0909090909090908
+    }
+   },
+   "unsold": 110,
+   "unsoldByQ": [
+    10.2,
+    70.6,
+    20.2,
+    7.8,
+    1,
+    0.2
+   ],
+   "invValue": 199147958,
+   "transfer": {
+    "avg": 1283178283.4,
+    "min": 1200296458,
+    "max": 1331393814
+   },
+   "burn": 54028647,
+   "food": 360,
+   "sat": [
+    15,
+    16,
+    13,
+    14,
+    14
+   ],
+   "newbieFirst": 8,
+   "rankerLegendSlots": 1.2,
+   "rankerFurnLegend": 0.8,
+   "rankerSlotsQ": 4.035294117647059,
+   "rankerSpent": 865395970.6,
+   "lifeProIncomeH": 6741882.961111111
+  },
+  "5명/30일/20%": {
+   "N": 5,
+   "days": 30,
+   "share": 0.2,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 186003.85,
+     "med": 168252,
+     "min": 35000,
+     "max": 481987,
+     "rate": 0.25316455696202533,
+     "wait": 0.45
+    },
+    "normal": {
+     "avg": 398142.0307692308,
+     "med": 290917,
+     "min": 100000,
+     "max": 1307484,
+     "rate": 0.11586452762923351,
+     "wait": 0.9076923076923077
+    },
+    "good": {
+     "avg": 1451885.1894273127,
+     "med": 1240987,
+     "min": 500000,
+     "max": 3977787,
+     "rate": 0.3113854595336077,
+     "wait": 5.903083700440528
+    },
+    "great": {
+     "avg": 5291809.163366336,
+     "med": 4883332,
+     "min": 2000000,
+     "max": 21309154,
+     "rate": 0.6835871404399323,
+     "wait": 0.8861386138613861
+    },
+    "master": {
+     "avg": 28971231.758139536,
+     "med": 25495185,
+     "min": 8000000,
+     "max": 93792493,
+     "rate": 0.83984375,
+     "wait": 0.3627906976744186
+    },
+    "legend": {
+     "avg": 110147827.5909091,
+     "med": 110279816,
+     "min": 43108867,
+     "max": 279372464,
+     "rate": 0.5641025641025641,
+     "wait": 0.5
+    }
+   },
+   "unsold": 112.4,
+   "unsoldByQ": [
+    11,
+    72.6,
+    21.6,
+    5,
+    2.2,
+    0
+   ],
+   "invValue": 214997602.8,
+   "transfer": {
+    "avg": 2118335683.6,
+    "min": 1815228746,
+    "max": 2731942530
+   },
+   "burn": 89193178.6,
+   "food": 360,
+   "sat": [
+    17,
+    12,
+    10,
+    10,
+    12
+   ],
+   "newbieFirst": 2,
+   "rankerLegendSlots": 2.6,
+   "rankerFurnLegend": 1.4,
+   "rankerSlotsQ": 4.152941176470588,
+   "rankerSpent": 1228519396.6,
+   "lifeProIncomeH": 11303205.562222224
+  },
+  "5명/30일/30%": {
+   "N": 5,
+   "days": 30,
+   "share": 0.3,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 102589.46153846153,
+     "med": 75449,
+     "min": 40346,
+     "max": 318231,
+     "rate": 0.18055555555555555,
+     "wait": 0.3076923076923077
+    },
+    "normal": {
+     "avg": 367669.2156862745,
+     "med": 271543,
+     "min": 100000,
+     "max": 1285485,
+     "rate": 0.08947368421052632,
+     "wait": 0.6078431372549019
+    },
+    "good": {
+     "avg": 1455973.2701421801,
+     "med": 1220833,
+     "min": 500000,
+     "max": 4242065,
+     "rate": 0.2971830985915493,
+     "wait": 5.440758293838862
+    },
+    "great": {
+     "avg": 5332288.97051597,
+     "med": 4883332,
+     "min": 2000000,
+     "max": 23415997,
+     "rate": 0.6564516129032258,
+     "wait": 0.7321867321867321
+    },
+    "master": {
+     "avg": 32382058.850877192,
+     "med": 26507913,
+     "min": 8000000,
+     "max": 125965489,
+     "rate": 0.8769230769230769,
+     "wait": 0.2631578947368421
+    },
+    "legend": {
+     "avg": 115317740.83870968,
+     "med": 95403641,
+     "min": 34581927,
+     "max": 279372464,
+     "rate": 0.775,
+     "wait": 0.8387096774193549
+    }
+   },
+   "unsold": 116.2,
+   "unsoldByQ": [
+    10.2,
+    73.6,
+    20.6,
+    10,
+    1.8,
+    0
+   ],
+   "invValue": 212501763.4,
+   "transfer": {
+    "avg": 2556544266.4,
+    "min": 1913584647,
+    "max": 3674835195
+   },
+   "burn": 107644066,
+   "food": 360,
+   "sat": [
+    12,
+    13,
+    11,
+    12,
+    11
+   ],
+   "newbieFirst": 2,
+   "rankerLegendSlots": 3.8,
+   "rankerFurnLegend": 1,
+   "rankerSlotsQ": 4.223529411764706,
+   "rankerSpent": 1441534901.4,
+   "lifeProIncomeH": 13686702.447777778
+  },
+  "5명/90일/1%": {
+   "N": 5,
+   "days": 90,
+   "share": 0.01,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 158650.78125,
+     "med": 121375,
+     "min": 35000,
+     "max": 611774,
+     "rate": 0.36363636363636365,
+     "wait": 0.953125
+    },
+    "normal": {
+     "avg": 409252.5543071161,
+     "med": 389372,
+     "min": 100000,
+     "max": 1321222,
+     "rate": 0.22343096234309623,
+     "wait": 13.00374531835206
+    },
+    "good": {
+     "avg": 1105558.527559055,
+     "med": 1010396,
+     "min": 500000,
+     "max": 4858015,
+     "rate": 0.25215089344804764,
+     "wait": 7.517060367454068
+    },
+    "great": {
+     "avg": 3719599.548148148,
+     "med": 3496489,
+     "min": 1800000,
+     "max": 9488132,
+     "rate": 0.22240527182866557,
+     "wait": 2.140740740740741
+    },
+    "master": {
+     "avg": 13457901.021276595,
+     "med": 12608543,
+     "min": 8000000,
+     "max": 25780356,
+     "rate": 0.08969465648854962,
+     "wait": 0.7446808510638298
+    },
+    "legend": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    }
+   },
+   "unsold": 112.2,
+   "unsoldByQ": [
+    16.6,
+    73.4,
+    10.4,
+    7.8,
+    3.2,
+    0.8
+   ],
+   "invValue": 293080917.6,
+   "transfer": {
+    "avg": 413716467.8,
+    "min": 402600879,
+    "max": 423581181
+   },
+   "burn": 17419746.2,
+   "food": 1080,
+   "sat": [
+    35,
+    28,
+    29,
+    32,
+    29
+   ],
+   "newbieFirst": 27,
+   "rankerLegendSlots": 0,
+   "rankerFurnLegend": 0,
+   "rankerSlotsQ": 3.1882352941176473,
+   "rankerSpent": 275488920,
+   "lifeProIncomeH": 711250.4381481481
+  },
+  "5명/90일/5%": {
+   "N": 5,
+   "days": 90,
+   "share": 0.05,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 142847.84,
+     "med": 95866,
+     "min": 40346,
+     "max": 323516,
+     "rate": 0.1497005988023952,
+     "wait": 0.36
+    },
+    "normal": {
+     "avg": 447369.64024390245,
+     "med": 384262,
+     "min": 100000,
+     "max": 1422111,
+     "rate": 0.13344182262001628,
+     "wait": 7.420731707317073
+    },
+    "good": {
+     "avg": 1323222.08,
+     "med": 1199762,
+     "min": 450000,
+     "max": 5991050,
+     "rate": 0.23719165085388993,
+     "wait": 5.792
+    },
+    "great": {
+     "avg": 4287197.554166666,
+     "med": 4041586,
+     "min": 2000000,
+     "max": 9769978,
+     "rate": 0.3715170278637771,
+     "wait": 1.3291666666666666
+    },
+    "master": {
+     "avg": 20806658.930894308,
+     "med": 19533326,
+     "min": 8000000,
+     "max": 61626843,
+     "rate": 0.422680412371134,
+     "wait": 0.7276422764227642
+    },
+    "legend": {
+     "avg": 91589342.64,
+     "med": 80264029,
+     "min": 30000000,
+     "max": 219646869,
+     "rate": 0.30120481927710846,
+     "wait": 0.56
+    }
+   },
+   "unsold": 116.2,
+   "unsoldByQ": [
+    16.2,
+    76.4,
+    13,
+    7.6,
+    2.6,
+    0.4
+   ],
+   "invValue": 323328175.4,
+   "transfer": {
+    "avg": 1907443170.2,
+    "min": 1786064514,
+    "max": 2055268609
+   },
+   "burn": 80313529.8,
+   "food": 1080,
+   "sat": [
+    18,
+    16,
+    14,
+    16,
+    15
+   ],
+   "newbieFirst": 10,
+   "rankerLegendSlots": 2.6,
+   "rankerFurnLegend": 2.4,
+   "rankerSlotsQ": 4.152941176470589,
+   "rankerSpent": 1205988396,
+   "lifeProIncomeH": 3256053.334074074
+  },
+  "5명/90일/10%": {
+   "N": 5,
+   "days": 90,
+   "share": 0.1,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 131172.55,
+     "med": 95040,
+     "min": 40346,
+     "max": 338366,
+     "rate": 0.14184397163120568,
+     "wait": 0.35
+    },
+    "normal": {
+     "avg": 405059.83478260867,
+     "med": 350704,
+     "min": 100000,
+     "max": 1281038,
+     "rate": 0.09326845093268452,
+     "wait": 7.947826086956522
+    },
+    "good": {
+     "avg": 1342418.7936046512,
+     "med": 1214947,
+     "min": 500000,
+     "max": 5610113,
+     "rate": 0.20635872825434912,
+     "wait": 6.505813953488372
+    },
+    "great": {
+     "avg": 4851121.911591356,
+     "med": 4511070,
+     "min": 2000000,
+     "max": 18904728,
+     "rate": 0.39093701996927804,
+     "wait": 1.0412573673870333
+    },
+    "master": {
+     "avg": 23726969.16993464,
+     "med": 20390407,
+     "min": 8000000,
+     "max": 90821666,
+     "rate": 0.5493716337522442,
+     "wait": 0.5784313725490197
+    },
+    "legend": {
+     "avg": 119787796.53333333,
+     "med": 83662674,
+     "min": 30000000,
+     "max": 364768947,
+     "rate": 0.6060606060606061,
+     "wait": 0.48333333333333334
+    }
+   },
+   "unsold": 111,
+   "unsoldByQ": [
+    15.2,
+    72.8,
+    13.4,
+    8,
+    1.6,
+    0
+   ],
+   "invValue": 151395177.8,
+   "transfer": {
+    "avg": 3311308372.6,
+    "min": 3034114551,
+    "max": 3805184710
+   },
+   "burn": 139423646.2,
+   "food": 1080,
+   "sat": [
+    15,
+    16,
+    13,
+    14,
+    14
+   ],
+   "newbieFirst": 8,
+   "rankerLegendSlots": 6,
+   "rankerFurnLegend": 3.2,
+   "rankerSlotsQ": 4.352941176470589,
+   "rankerSpent": 2092627992.2,
+   "lifeProIncomeH": 5878469.922962963
+  },
+  "5명/90일/20%": {
+   "N": 5,
+   "days": 90,
+   "share": 0.2,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 179107.2857142857,
+     "med": 95040,
+     "min": 35000,
+     "max": 481987,
+     "rate": 0.11931818181818182,
+     "wait": 0.42857142857142855
+    },
+    "normal": {
+     "avg": 390188.60493827163,
+     "med": 351223,
+     "min": 100000,
+     "max": 1307484,
+     "rate": 0.06418383518225039,
+     "wait": 5.567901234567901
+    },
+    "good": {
+     "avg": 1366763.3535353534,
+     "med": 1220833,
+     "min": 500000,
+     "max": 3977787,
+     "rate": 0.17773788150807898,
+     "wait": 6.111111111111111
+    },
+    "great": {
+     "avg": 5186214.758551308,
+     "med": 4815871,
+     "min": 1800000,
+     "max": 21309154,
+     "rate": 0.38527131782945734,
+     "wait": 0.8350100603621731
+    },
+    "master": {
+     "avg": 25826849.703896105,
+     "med": 21723477,
+     "min": 8000000,
+     "max": 93792493,
+     "rate": 0.6924460431654677,
+     "wait": 0.37142857142857144
+    },
+    "legend": {
+     "avg": 129314632.6984127,
+     "med": 109892874,
+     "min": 30000000,
+     "max": 364768947,
+     "rate": 0.7777777777777778,
+     "wait": 0.20634920634920634
+    }
+   },
+   "unsold": 112.6,
+   "unsoldByQ": [
+    16.8,
+    75,
+    9.4,
+    9.6,
+    1.8,
+    0
+   ],
+   "invValue": 215252695,
+   "transfer": {
+    "avg": 4010710563.6,
+    "min": 3582456763,
+    "max": 4398929543
+   },
+   "burn": 168872161,
+   "food": 1080,
+   "sat": [
+    17,
+    12,
+    10,
+    10,
+    12
+   ],
+   "newbieFirst": 2,
+   "rankerLegendSlots": 4.4,
+   "rankerFurnLegend": 1.8,
+   "rankerSlotsQ": 4.258823529411765,
+   "rankerSpent": 1717395766.2,
+   "lifeProIncomeH": 7217206.355555557
+  },
+  "5명/90일/30%": {
+   "N": 5,
+   "days": 90,
+   "share": 0.3,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 102589.46153846153,
+     "med": 75449,
+     "min": 40346,
+     "max": 318231,
+     "rate": 0.07878787878787878,
+     "wait": 0.3076923076923077
+    },
+    "normal": {
+     "avg": 359677,
+     "med": 271543,
+     "min": 100000,
+     "max": 1285485,
+     "rate": 0.04452830188679245,
+     "wait": 1.576271186440678
+    },
+    "good": {
+     "avg": 1398416.1742424243,
+     "med": 1220833,
+     "min": 500000,
+     "max": 4242065,
+     "rate": 0.16593337523570081,
+     "wait": 5.678030303030303
+    },
+    "great": {
+     "avg": 5017425.5407554675,
+     "med": 4511031,
+     "min": 2000000,
+     "max": 23415997,
+     "rate": 0.37176644493717664,
+     "wait": 0.7335984095427436
+    },
+    "master": {
+     "avg": 28190268.82718894,
+     "med": 23977401,
+     "min": 8000000,
+     "max": 125965489,
+     "rate": 0.7654320987654321,
+     "wait": 0.32027649769585254
+    },
+    "legend": {
+     "avg": 131097090.25316456,
+     "med": 108434649,
+     "min": 30000000,
+     "max": 364768947,
+     "rate": 0.8977272727272727,
+     "wait": 0.3291139240506329
+    }
+   },
+   "unsold": 115.4,
+   "unsoldByQ": [
+    18,
+    73.2,
+    12.2,
+    10.6,
+    1.4,
+    0
+   ],
+   "invValue": 206203002.2,
+   "transfer": {
+    "avg": 4846282180.6,
+    "min": 3819969704,
+    "max": 5565201154
+   },
+   "burn": 204054124.2,
+   "food": 1080,
+   "sat": [
+    12,
+    13,
+    11,
+    12,
+    11
+   ],
+   "newbieFirst": 2,
+   "rankerLegendSlots": 4.6,
+   "rankerFurnLegend": 1.6,
+   "rankerSlotsQ": 4.270588235294118,
+   "rankerSpent": 1674210424.4,
+   "lifeProIncomeH": 8637210.72037037
+  },
+  "10명/1일/1%": {
+   "N": 10,
+   "days": 1,
+   "share": 0.01,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 117514.66666666667,
+     "med": 61189,
+     "min": 40346,
+     "max": 307585,
+     "rate": 0.8571428571428571,
+     "wait": 0
+    },
+    "normal": {
+     "avg": 228044.84615384616,
+     "med": 174824,
+     "min": 100000,
+     "max": 542354,
+     "rate": 0.4262295081967213,
+     "wait": 0
+    },
+    "good": {
+     "avg": 765862.4545454546,
+     "med": 737436,
+     "min": 576365,
+     "max": 1413479,
+     "rate": 0.19642857142857142,
+     "wait": 0
+    },
+    "great": {
+     "avg": 2000000,
+     "med": 2000000,
+     "min": 2000000,
+     "max": 2000000,
+     "rate": 0.05128205128205128,
+     "wait": 0
+    },
+    "master": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    },
+    "legend": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    }
+   },
+   "unsold": 28,
+   "unsoldByQ": [
+    0.2,
+    7,
+    9,
+    7.4,
+    3.6,
+    0.8
+   ],
+   "invValue": 331912752.2,
+   "transfer": {
+    "avg": 3621161.2,
+    "min": 1755263,
+    "max": 5536833
+   },
+   "burn": 152473.4,
+   "food": 21,
+   "sat": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "newbieFirst": null,
+   "rankerLegendSlots": 0,
+   "rankerFurnLegend": 0,
+   "rankerSlotsQ": -0.8588235294117647,
+   "rankerSpent": 1747843.4,
+   "lifeProIncomeH": 424785.4666666666
+  },
+  "10명/1일/5%": {
+   "N": 10,
+   "days": 1,
+   "share": 0.05,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 44381,
+     "med": 41176,
+     "min": 40346,
+     "max": 51621,
+     "rate": 0.42857142857142855,
+     "wait": 0
+    },
+    "normal": {
+     "avg": 195090.95,
+     "med": 174824,
+     "min": 100000,
+     "max": 511597,
+     "rate": 0.32786885245901637,
+     "wait": 0
+    },
+    "good": {
+     "avg": 1258581.0882352942,
+     "med": 1043612,
+     "min": 576365,
+     "max": 3346715,
+     "rate": 0.6071428571428571,
+     "wait": 0
+    },
+    "great": {
+     "avg": 3726442.6875,
+     "med": 3596296,
+     "min": 2000000,
+     "max": 5497722,
+     "rate": 0.41025641025641024,
+     "wait": 0
+    },
+    "master": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    },
+    "legend": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    }
+   },
+   "unsold": 22.4,
+   "unsoldByQ": [
+    0.8,
+    8.2,
+    4.4,
+    4.6,
+    3.6,
+    0.8
+   ],
+   "invValue": 314434540,
+   "transfer": {
+    "avg": 20225462.2,
+    "min": 16185712,
+    "max": 26702608
+   },
+   "burn": 851605.2,
+   "food": 21,
+   "sat": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "newbieFirst": null,
+   "rankerLegendSlots": 0,
+   "rankerFurnLegend": 0,
+   "rankerSlotsQ": -0.611764705882353,
+   "rankerSpent": 8926661,
+   "lifeProIncomeH": 2793301.6333333333
+  },
+  "10명/1일/10%": {
+   "N": 10,
+   "days": 1,
+   "share": 0.1,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 48583,
+     "med": 51621,
+     "min": 40346,
+     "max": 61189,
+     "rate": 0.5714285714285714,
+     "wait": 0
+    },
+    "normal": {
+     "avg": 195334.57142857142,
+     "med": 174824,
+     "min": 100000,
+     "max": 511597,
+     "rate": 0.22950819672131148,
+     "wait": 0
+    },
+    "good": {
+     "avg": 1360785.611111111,
+     "med": 1108085,
+     "min": 576365,
+     "max": 3372757,
+     "rate": 0.6428571428571429,
+     "wait": 0
+    },
+    "great": {
+     "avg": 4342576.818181818,
+     "med": 4490869,
+     "min": 2000000,
+     "max": 7414226,
+     "rate": 0.5641025641025641,
+     "wait": 0
+    },
+    "master": {
+     "avg": 14591634.666666666,
+     "med": 13985956,
+     "min": 11495698,
+     "max": 18293250,
+     "rate": 0.16666666666666666,
+     "wait": 0
+    },
+    "legend": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    }
+   },
+   "unsold": 21.2,
+   "unsoldByQ": [
+    0.6,
+    9.4,
+    4,
+    3.4,
+    3,
+    0.8
+   ],
+   "invValue": 297478722,
+   "transfer": {
+    "avg": 36333489.2,
+    "min": 21789882,
+    "max": 52613794
+   },
+   "burn": 1529838.6,
+   "food": 21,
+   "sat": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "newbieFirst": null,
+   "rankerLegendSlots": 0,
+   "rankerFurnLegend": 0,
+   "rankerSlotsQ": -0.7294117647058823,
+   "rankerSpent": 15272552.8,
+   "lifeProIncomeH": 4760567.966666667
+  },
+  "10명/1일/20%": {
+   "N": 10,
+   "days": 1,
+   "share": 0.2,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 48583,
+     "med": 51621,
+     "min": 40346,
+     "max": 61189,
+     "rate": 0.5714285714285714,
+     "wait": 0
+    },
+    "normal": {
+     "avg": 143794.72727272726,
+     "med": 147487,
+     "min": 100000,
+     "max": 205313,
+     "rate": 0.18032786885245902,
+     "wait": 0
+    },
+    "good": {
+     "avg": 1350197.3448275863,
+     "med": 1043612,
+     "min": 576365,
+     "max": 3369105,
+     "rate": 0.5178571428571429,
+     "wait": 0
+    },
+    "great": {
+     "avg": 5512567.3,
+     "med": 5350935,
+     "min": 2000000,
+     "max": 12809950,
+     "rate": 0.7692307692307693,
+     "wait": 0
+    },
+    "master": {
+     "avg": 18108037.75,
+     "med": 18044123,
+     "min": 11495698,
+     "max": 30259558,
+     "rate": 0.4444444444444444,
+     "wait": 0
+    },
+    "legend": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    }
+   },
+   "unsold": 20.6,
+   "unsoldByQ": [
+    0.6,
+    10,
+    5.4,
+    1.8,
+    2,
+    0.8
+   ],
+   "invValue": 265489876.8,
+   "transfer": {
+    "avg": 66722892.4,
+    "min": 21789882,
+    "max": 93004189
+   },
+   "burn": 2809392.6,
+   "food": 21,
+   "sat": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "newbieFirst": 1,
+   "rankerLegendSlots": 0,
+   "rankerFurnLegend": 0,
+   "rankerSlotsQ": -0.6588235294117648,
+   "rankerSpent": 23629833.8,
+   "lifeProIncomeH": 7212061.033333334
+  },
+  "10명/1일/30%": {
+   "N": 10,
+   "days": 1,
+   "share": 0.3,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 77852.8,
+     "med": 51621,
+     "min": 40346,
+     "max": 194932,
+     "rate": 0.7142857142857143,
+     "wait": 0
+    },
+    "normal": {
+     "avg": 163970.7857142857,
+     "med": 174824,
+     "min": 100000,
+     "max": 267547,
+     "rate": 0.22950819672131148,
+     "wait": 0
+    },
+    "good": {
+     "avg": 1363367.0476190476,
+     "med": 1116559,
+     "min": 737436,
+     "max": 2572747,
+     "rate": 0.375,
+     "wait": 0
+    },
+    "great": {
+     "avg": 6780728.571428572,
+     "med": 5430869,
+     "min": 2000000,
+     "max": 17424163,
+     "rate": 0.8974358974358975,
+     "wait": 0
+    },
+    "master": {
+     "avg": 20058795.4,
+     "med": 18293250,
+     "min": 11495698,
+     "max": 34000175,
+     "rate": 0.5555555555555556,
+     "wait": 0
+    },
+    "legend": {
+     "avg": 52447336,
+     "med": 52447336,
+     "min": 52447336,
+     "max": 52447336,
+     "rate": 0.25,
+     "wait": 0
+    }
+   },
+   "unsold": 19.8,
+   "unsoldByQ": [
+    0.4,
+    9.4,
+    7,
+    0.8,
+    1.6,
+    0.6
+   ],
+   "invValue": 231389229.8,
+   "transfer": {
+    "avg": 99118506.6,
+    "min": 61100157,
+    "max": 150694796
+   },
+   "burn": 4173419.4,
+   "food": 21,
+   "sat": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "newbieFirst": 1,
+   "rankerLegendSlots": 0,
+   "rankerFurnLegend": 0.2,
+   "rankerSlotsQ": -0.611764705882353,
+   "rankerSpent": 38457319.6,
+   "lifeProIncomeH": 11226987.766666668
+  },
+  "10명/7일/1%": {
+   "N": 10,
+   "days": 7,
+   "share": 0.01,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 171262.90476190476,
+     "med": 153550,
+     "min": 40346,
+     "max": 524730,
+     "rate": 0.7636363636363637,
+     "wait": 0.14285714285714285
+    },
+    "normal": {
+     "avg": 447064.6617647059,
+     "med": 356034,
+     "min": 100000,
+     "max": 1440250,
+     "rate": 0.47058823529411764,
+     "wait": 0.49264705882352944
+    },
+    "good": {
+     "avg": 1293850.0120481928,
+     "med": 1160837,
+     "min": 500000,
+     "max": 2924568,
+     "rate": 0.25696594427244585,
+     "wait": 0.6265060240963856
+    },
+    "great": {
+     "avg": 2684928.466666667,
+     "med": 2352895,
+     "min": 2000000,
+     "max": 3712683,
+     "rate": 0.05813953488372093,
+     "wait": 1
+    },
+    "master": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    },
+    "legend": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    }
+   },
+   "unsold": 127,
+   "unsoldByQ": [
+    2.6,
+    30.4,
+    45.4,
+    35.4,
+    11.6,
+    1.6
+   ],
+   "invValue": 972190538,
+   "transfer": {
+    "avg": 40974888,
+    "min": 38465434,
+    "max": 44114765
+   },
+   "burn": 1725286.2,
+   "food": 147,
+   "sat": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "newbieFirst": null,
+   "rankerLegendSlots": 0,
+   "rankerFurnLegend": 0,
+   "rankerSlotsQ": 0.2235294117647059,
+   "rankerSpent": 19832381,
+   "lifeProIncomeH": 222176.5904761905
+  },
+  "10명/7일/5%": {
+   "N": 10,
+   "days": 7,
+   "share": 0.05,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 140274.14814814815,
+     "med": 93837,
+     "min": 40346,
+     "max": 405182,
+     "rate": 0.5625,
+     "wait": 0.4074074074074074
+    },
+    "normal": {
+     "avg": 512947.7482517483,
+     "med": 449851,
+     "min": 100000,
+     "max": 1600278,
+     "rate": 0.45110410094637227,
+     "wait": 0.46153846153846156
+    },
+    "good": {
+     "avg": 1804942.0068027212,
+     "med": 1467906,
+     "min": 576365,
+     "max": 5350278,
+     "rate": 0.39945652173913043,
+     "wait": 0.46258503401360546
+    },
+    "great": {
+     "avg": 4633164.768656717,
+     "med": 4601103,
+     "min": 2000000,
+     "max": 8277435,
+     "rate": 0.4944649446494465,
+     "wait": 0.8134328358208955
+    },
+    "master": {
+     "avg": 10910236.761904761,
+     "med": 10658646,
+     "min": 9221847,
+     "max": 14237402,
+     "rate": 0.17355371900826447,
+     "wait": 0.6666666666666666
+    },
+    "legend": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    }
+   },
+   "unsold": 109.6,
+   "unsoldByQ": [
+    4.2,
+    34.8,
+    42.4,
+    16.8,
+    10,
+    1.4
+   ],
+   "invValue": 853664351.4,
+   "transfer": {
+    "avg": 226560647.2,
+    "min": 217212749,
+    "max": 232059744
+   },
+   "burn": 9539442.2,
+   "food": 147,
+   "sat": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "newbieFirst": 3,
+   "rankerLegendSlots": 0,
+   "rankerFurnLegend": 0,
+   "rankerSlotsQ": 1.1294117647058823,
+   "rankerSpent": 96625006.4,
+   "lifeProIncomeH": 3690638.238095238
+  },
+  "10명/7일/10%": {
+   "N": 10,
+   "days": 7,
+   "share": 0.1,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 147725.5357142857,
+     "med": 95040,
+     "min": 35000,
+     "max": 514855,
+     "rate": 0.6086956521739131,
+     "wait": 0.2857142857142857
+    },
+    "normal": {
+     "avg": 419036.5950413223,
+     "med": 320431,
+     "min": 100000,
+     "max": 1419687,
+     "rate": 0.3611940298507463,
+     "wait": 0.6611570247933884
+    },
+    "good": {
+     "avg": 1918983.872611465,
+     "med": 1790950,
+     "min": 500000,
+     "max": 5212313,
+     "rate": 0.42091152815013405,
+     "wait": 0.5222929936305732
+    },
+    "great": {
+     "avg": 5219580.2,
+     "med": 5255268,
+     "min": 2000000,
+     "max": 15995281,
+     "rate": 0.6655844155844156,
+     "wait": 0.4292682926829268
+    },
+    "master": {
+     "avg": 17218860.740740743,
+     "med": 16970243,
+     "min": 8000000,
+     "max": 37172386,
+     "rate": 0.4576271186440678,
+     "wait": 0.5
+    },
+    "legend": {
+     "avg": 52466145.5,
+     "med": 57729689,
+     "min": 47202602,
+     "max": 57729689,
+     "rate": 0.09523809523809523,
+     "wait": 2.5
+    }
+   },
+   "unsold": 107,
+   "unsoldByQ": [
+    3.4,
+    41.4,
+    39.8,
+    14,
+    6.4,
+    2
+   ],
+   "invValue": 923923091.6,
+   "transfer": {
+    "avg": 467568135,
+    "min": 420944024,
+    "max": 508196391
+   },
+   "burn": 19687138.2,
+   "food": 147,
+   "sat": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "newbieFirst": 3,
+   "rankerLegendSlots": 0.2,
+   "rankerFurnLegend": 0.2,
+   "rankerSlotsQ": 1.4352941176470586,
+   "rankerSpent": 198443162.6,
+   "lifeProIncomeH": 8273992.3380952375
+  },
+  "10명/7일/20%": {
+   "N": 10,
+   "days": 7,
+   "share": 0.2,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 174082.25,
+     "med": 194932,
+     "min": 40346,
+     "max": 355290,
+     "rate": 0.5106382978723404,
+     "wait": 0.625
+    },
+    "normal": {
+     "avg": 293988.61904761905,
+     "med": 267547,
+     "min": 100000,
+     "max": 706520,
+     "rate": 0.25301204819277107,
+     "wait": 0.5714285714285714
+    },
+    "good": {
+     "avg": 1535255.5384615385,
+     "med": 1357717,
+     "min": 500000,
+     "max": 3369105,
+     "rate": 0.3333333333333333,
+     "wait": 0.5692307692307692
+    },
+    "great": {
+     "avg": 6577285.350746268,
+     "med": 5430869,
+     "min": 2000000,
+     "max": 24231397,
+     "rate": 0.8481012658227848,
+     "wait": 0.2835820895522388
+    },
+    "master": {
+     "avg": 24101787.387096774,
+     "med": 21723477,
+     "min": 8000000,
+     "max": 70052933,
+     "rate": 0.7380952380952381,
+     "wait": 0.2903225806451613
+    },
+    "legend": {
+     "avg": 74012484.14285715,
+     "med": 67665463,
+     "min": 43108867,
+     "max": 126532719,
+     "rate": 0.3333333333333333,
+     "wait": 1.1428571428571428
+    }
+   },
+   "unsold": 106,
+   "unsoldByQ": [
+    4.4,
+    45,
+    45,
+    6.2,
+    3.8,
+    1.6
+   ],
+   "invValue": 841137455,
+   "transfer": {
+    "avg": 902637240.8,
+    "min": 838245110,
+    "max": 937536403
+   },
+   "burn": 38005841.2,
+   "food": 147,
+   "sat": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "newbieFirst": 2,
+   "rankerLegendSlots": 0.6,
+   "rankerFurnLegend": 0.8,
+   "rankerSlotsQ": 1.952941176470588,
+   "rankerSpent": 393662269.8,
+   "lifeProIncomeH": 17286091.96190476
+  },
+  "10명/7일/30%": {
+   "N": 10,
+   "days": 7,
+   "share": 0.3,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 123264.875,
+     "med": 93641,
+     "min": 40346,
+     "max": 338366,
+     "rate": 0.47058823529411764,
+     "wait": 0.20833333333333334
+    },
+    "normal": {
+     "avg": 263956.734939759,
+     "med": 236495,
+     "min": 100000,
+     "max": 635868,
+     "rate": 0.23579545454545456,
+     "wait": 0.7228915662650602
+    },
+    "good": {
+     "avg": 1443712.9098360655,
+     "med": 1371895,
+     "min": 500000,
+     "max": 2691782,
+     "rate": 0.31443298969072164,
+     "wait": 0.5819672131147541
+    },
+    "great": {
+     "avg": 6878759.95221843,
+     "med": 5853765,
+     "min": 2000000,
+     "max": 18444962,
+     "rate": 0.8932926829268293,
+     "wait": 0.3003412969283277
+    },
+    "master": {
+     "avg": 31632555.56198347,
+     "med": 26328110,
+     "min": 8000000,
+     "max": 98682971,
+     "rate": 0.952755905511811,
+     "wait": 0.2892561983471074
+    },
+    "legend": {
+     "avg": 72500012.0909091,
+     "med": 67665463,
+     "min": 34581927,
+     "max": 126532719,
+     "rate": 0.5238095238095238,
+     "wait": 0.36363636363636365
+    }
+   },
+   "unsold": 105.2,
+   "unsoldByQ": [
+    5.2,
+    48.4,
+    45,
+    5.2,
+    0.2,
+    1.2
+   ],
+   "invValue": 554203819,
+   "transfer": {
+    "avg": 1299887993,
+    "min": 1240356516,
+    "max": 1395785035
+   },
+   "burn": 54732196,
+   "food": 147,
+   "sat": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "newbieFirst": 2,
+   "rankerLegendSlots": 1,
+   "rankerFurnLegend": 0.6,
+   "rankerSlotsQ": 2.588235294117647,
+   "rankerSpent": 565966760.2,
+   "lifeProIncomeH": 24951393.190476194
+  },
+  "10명/30일/1%": {
+   "N": 10,
+   "days": 30,
+   "share": 0.01,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 187359.1811023622,
+     "med": 163491,
+     "min": 35000,
+     "max": 717656,
+     "rate": 0.7055555555555556,
+     "wait": 0.25196850393700787
+    },
+    "normal": {
+     "avg": 443334.7621359223,
+     "med": 377277,
+     "min": 100000,
+     "max": 1452360,
+     "rate": 0.47465437788018433,
+     "wait": 0.5898058252427184
+    },
+    "good": {
+     "avg": 1200514.3920187794,
+     "med": 1199479,
+     "min": 500000,
+     "max": 2924568,
+     "rate": 0.4298688193743693,
+     "wait": 4.873239436619718
+    },
+    "great": {
+     "avg": 3028327.014388489,
+     "med": 2873924,
+     "min": 2000000,
+     "max": 5390095,
+     "rate": 0.19386331938633194,
+     "wait": 2.935251798561151
+    },
+    "master": {
+     "avg": 8000000,
+     "med": 8000000,
+     "min": 8000000,
+     "max": 8000000,
+     "rate": 0.003105590062111801,
+     "wait": 0
+    },
+    "legend": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    }
+   },
+   "unsold": 141.6,
+   "unsoldByQ": [
+    10.6,
+    77,
+    33,
+    12.2,
+    7.8,
+    1
+   ],
+   "invValue": 558741585.8,
+   "transfer": {
+    "avg": 217892969.8,
+    "min": 213803119,
+    "max": 221136318
+   },
+   "burn": 9174552.8,
+   "food": 630,
+   "sat": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "newbieFirst": 21,
+   "rankerLegendSlots": 0,
+   "rankerFurnLegend": 0,
+   "rankerSlotsQ": 2.682352941176471,
+   "rankerSpent": 95372263.8,
+   "lifeProIncomeH": 577916.638888889
+  },
+  "10명/30일/5%": {
+   "N": 10,
+   "days": 30,
+   "share": 0.05,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 159602.3116883117,
+     "med": 119583,
+     "min": 35000,
+     "max": 538121,
+     "rate": 0.4666666666666667,
+     "wait": 0.33766233766233766
+    },
+    "normal": {
+     "avg": 415049.4012345679,
+     "med": 350640,
+     "min": 100000,
+     "max": 1600278,
+     "rate": 0.33820459290187893,
+     "wait": 0.5524691358024691
+    },
+    "good": {
+     "avg": 1394059.6243822076,
+     "med": 1220833,
+     "min": 500000,
+     "max": 5350278,
+     "rate": 0.5615171137835338,
+     "wait": 3.2800658978583197
+    },
+    "great": {
+     "avg": 4928369.893410853,
+     "med": 4883332,
+     "min": 2000000,
+     "max": 11757856,
+     "rate": 0.6209386281588448,
+     "wait": 0.7926356589147286
+    },
+    "master": {
+     "avg": 16005778.671755726,
+     "med": 13985956,
+     "min": 8000000,
+     "max": 37353452,
+     "rate": 0.3484042553191489,
+     "wait": 0.732824427480916
+    },
+    "legend": {
+     "avg": 43108867,
+     "med": 43108867,
+     "min": 43108867,
+     "max": 43108867,
+     "rate": 0.0196078431372549,
+     "wait": 1
+    }
+   },
+   "unsold": 138.4,
+   "unsoldByQ": [
+    15,
+    84.2,
+    24.6,
+    9,
+    5.2,
+    0.4
+   ],
+   "invValue": 434803261.8,
+   "transfer": {
+    "avg": 1078414215.2,
+    "min": 1056393899,
+    "max": 1089137205
+   },
+   "burn": 45407081.8,
+   "food": 630,
+   "sat": [
+    23,
+    22,
+    17,
+    15,
+    15
+   ],
+   "newbieFirst": 8,
+   "rankerLegendSlots": 0,
+   "rankerFurnLegend": 0.2,
+   "rankerSlotsQ": 3.682352941176471,
+   "rankerSpent": 472038969.2,
+   "lifeProIncomeH": 4025779.7166666663
+  },
+  "10명/30일/10%": {
+   "N": 10,
+   "days": 30,
+   "share": 0.1,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 145187.29333333333,
+     "med": 95040,
+     "min": 35000,
+     "max": 538121,
+     "rate": 0.39267015706806285,
+     "wait": 0.26666666666666666
+    },
+    "normal": {
+     "avg": 358929.6487455197,
+     "med": 304624,
+     "min": 100000,
+     "max": 1419687,
+     "rate": 0.2754195459032576,
+     "wait": 0.7562724014336918
+    },
+    "good": {
+     "avg": 1438193.740942029,
+     "med": 1297232,
+     "min": 500000,
+     "max": 5212313,
+     "rate": 0.5101663585951941,
+     "wait": 3.0181159420289854
+    },
+    "great": {
+     "avg": 5575312.929765887,
+     "med": 4954372,
+     "min": 2000000,
+     "max": 18277040,
+     "rate": 0.7051886792452831,
+     "wait": 0.5769230769230769
+    },
+    "master": {
+     "avg": 24160296.7966805,
+     "med": 21403741,
+     "min": 8000000,
+     "max": 78631661,
+     "rate": 0.6602739726027397,
+     "wait": 0.47717842323651455
+    },
+    "legend": {
+     "avg": 62613507.2,
+     "med": 57729689,
+     "min": 35573167,
+     "max": 128089783,
+     "rate": 0.18518518518518517,
+     "wait": 1.7
+    }
+   },
+   "unsold": 144.6,
+   "unsoldByQ": [
+    17.4,
+    89.8,
+    25.8,
+    8.4,
+    2.6,
+    0.6
+   ],
+   "invValue": 526190142.4,
+   "transfer": {
+    "avg": 2030666243.8,
+    "min": 1941405461,
+    "max": 2108738103
+   },
+   "burn": 85501919,
+   "food": 630,
+   "sat": [
+    12,
+    17,
+    13,
+    19,
+    13
+   ],
+   "newbieFirst": 3,
+   "rankerLegendSlots": 0.6,
+   "rankerFurnLegend": 1.2,
+   "rankerSlotsQ": 4,
+   "rankerSpent": 867450369,
+   "lifeProIncomeH": 7962360.497777778
+  },
+  "10명/30일/20%": {
+   "N": 10,
+   "days": 30,
+   "share": 0.2,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 140618.31707317074,
+     "med": 95040,
+     "min": 40346,
+     "max": 355290,
+     "rate": 0.2411764705882353,
+     "wait": 0.4634146341463415
+    },
+    "normal": {
+     "avg": 272696.81920903956,
+     "med": 244167,
+     "min": 100000,
+     "max": 706520,
+     "rate": 0.1701923076923077,
+     "wait": 0.6101694915254238
+    },
+    "good": {
+     "avg": 1221220.2985971945,
+     "med": 1113887,
+     "min": 500000,
+     "max": 3369105,
+     "rate": 0.44434550311665183,
+     "wait": 3.649298597194389
+    },
+    "great": {
+     "avg": 6155127.7406876795,
+     "med": 5350935,
+     "min": 2000000,
+     "max": 24231397,
+     "rate": 0.7878103837471784,
+     "wait": 0.3438395415472779
+    },
+    "master": {
+     "avg": 31511211.301136363,
+     "med": 26402904,
+     "min": 8000000,
+     "max": 108750410,
+     "rate": 0.9190600522193212,
+     "wait": 0.18181818181818182
+    },
+    "legend": {
+     "avg": 102326908.43333334,
+     "med": 91774299,
+     "min": 34581927,
+     "max": 275936382,
+     "rate": 0.5660377358490566,
+     "wait": 0.8666666666666667
+    }
+   },
+   "unsold": 145,
+   "unsoldByQ": [
+    17,
+    95.6,
+    22.6,
+    9.4,
+    0.4,
+    0
+   ],
+   "invValue": 212869975.4,
+   "transfer": {
+    "avg": 3633076334.8,
+    "min": 3531863468,
+    "max": 3738870189
+   },
+   "burn": 152971818.4,
+   "food": 630,
+   "sat": [
+    14,
+    14,
+    16,
+    13,
+    16
+   ],
+   "newbieFirst": 2,
+   "rankerLegendSlots": 3,
+   "rankerFurnLegend": 1.6,
+   "rankerSlotsQ": 4.129411764705882,
+   "rankerSpent": 1364347138,
+   "lifeProIncomeH": 14071479.064444447
+  },
+  "10명/30일/30%": {
+   "N": 10,
+   "days": 30,
+   "share": 0.3,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 104912.32558139534,
+     "med": 78943,
+     "min": 36311,
+     "max": 338366,
+     "rate": 0.23626373626373626,
+     "wait": 0.3488372093023256
+    },
+    "normal": {
+     "avg": 265999.68,
+     "med": 244167,
+     "min": 100000,
+     "max": 635868,
+     "rate": 0.1392757660167131,
+     "wait": 1.0266666666666666
+    },
+    "good": {
+     "avg": 1161644.591006424,
+     "med": 1082398,
+     "min": 500000,
+     "max": 2691782,
+     "rate": 0.4110915492957746,
+     "wait": 3.428265524625268
+    },
+    "great": {
+     "avg": 6558164.667578659,
+     "med": 5430869,
+     "min": 2000000,
+     "max": 23925885,
+     "rate": 0.8222722159730034,
+     "wait": 0.2667578659370725
+    },
+    "master": {
+     "avg": 33913137.92091837,
+     "med": 28915864,
+     "min": 8000000,
+     "max": 103360212,
+     "rate": 0.9874055415617129,
+     "wait": 0.10204081632653061
+    },
+    "legend": {
+     "avg": 117800934.22727273,
+     "med": 105638090,
+     "min": 30000000,
+     "max": 361317657,
+     "rate": 0.8,
+     "wait": 0.25
+    }
+   },
+   "unsold": 148.2,
+   "unsoldByQ": [
+    17.2,
+    99.8,
+    20,
+    11.2,
+    0,
+    0
+   ],
+   "invValue": 189861014,
+   "transfer": {
+    "avg": 4533040656.4,
+    "min": 4330519872,
+    "max": 4719263525
+   },
+   "burn": 190865057.8,
+   "food": 630,
+   "sat": [
+    13,
+    13,
+    12,
+    11,
+    14
+   ],
+   "newbieFirst": 2,
+   "rankerLegendSlots": 3.4,
+   "rankerFurnLegend": 1,
+   "rankerSlotsQ": 4.047058823529412,
+   "rankerSpent": 1472218060.4,
+   "lifeProIncomeH": 18460465.664444443
+  },
+  "10명/90일/1%": {
+   "N": 10,
+   "days": 90,
+   "share": 0.01,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 165832.80662983426,
+     "med": 137965,
+     "min": 35000,
+     "max": 717656,
+     "rate": 0.41898148148148145,
+     "wait": 0.5082872928176796
+    },
+    "normal": {
+     "avg": 390613,
+     "med": 329639,
+     "min": 100000,
+     "max": 1452360,
+     "rate": 0.2773403324584427,
+     "wait": 2.865930599369085
+    },
+    "good": {
+     "avg": 1101496.7705345503,
+     "med": 1015959,
+     "min": 500000,
+     "max": 2924568,
+     "rate": 0.3091495364772269,
+     "wait": 4.810951760104302
+    },
+    "great": {
+     "avg": 3673689.9801324503,
+     "med": 3496489,
+     "min": 2000000,
+     "max": 9488132,
+     "rate": 0.25321408608160983,
+     "wait": 1.403973509933775
+    },
+    "master": {
+     "avg": 12501701.58,
+     "med": 11798981,
+     "min": 8000000,
+     "max": 25779946,
+     "rate": 0.06631299734748011,
+     "wait": 1.08
+    },
+    "legend": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    }
+   },
+   "unsold": 162.8,
+   "unsoldByQ": [
+    27.8,
+    101,
+    17,
+    11.8,
+    4.8,
+    0.4
+   ],
+   "invValue": 404362517,
+   "transfer": {
+    "avg": 648238011.6,
+    "min": 636877615,
+    "max": 658688577
+   },
+   "burn": 27294444,
+   "food": 1890,
+   "sat": [
+    38,
+    38,
+    38,
+    35,
+    36
+   ],
+   "newbieFirst": 26,
+   "rankerLegendSlots": 0,
+   "rankerFurnLegend": 0,
+   "rankerSlotsQ": 3.176470588235294,
+   "rankerSpent": 275326127,
+   "lifeProIncomeH": 687946.0192592593
+  },
+  "10명/90일/5%": {
+   "N": 10,
+   "days": 90,
+   "share": 0.05,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 153570.68604651163,
+     "med": 113737,
+     "min": 35000,
+     "max": 538121,
+     "rate": 0.2042755344418052,
+     "wait": 0.37209302325581395
+    },
+    "normal": {
+     "avg": 377571.4839449541,
+     "med": 292077,
+     "min": 100000,
+     "max": 1600278,
+     "rate": 0.1851380042462845,
+     "wait": 2.1857798165137616
+    },
+    "good": {
+     "avg": 1337374.3849259757,
+     "med": 1209113,
+     "min": 450000,
+     "max": 5350278,
+     "rate": 0.2864302235929067,
+     "wait": 3.2261103633916552
+    },
+    "great": {
+     "avg": 4629331.118663594,
+     "med": 4348923,
+     "min": 2000000,
+     "max": 11757856,
+     "rate": 0.45255474452554745,
+     "wait": 0.7430875576036866
+    },
+    "master": {
+     "avg": 19820322.769607842,
+     "med": 18571703,
+     "min": 8000000,
+     "max": 62654127,
+     "rate": 0.48862275449101794,
+     "wait": 0.5955882352941176
+    },
+    "legend": {
+     "avg": 84631473.26470588,
+     "med": 80264029,
+     "min": 30000000,
+     "max": 178587962,
+     "rate": 0.2677165354330709,
+     "wait": 0.5588235294117647
+    }
+   },
+   "unsold": 161.2,
+   "unsoldByQ": [
+    31.8,
+    97.4,
+    16.6,
+    13.6,
+    1.6,
+    0.2
+   ],
+   "invValue": 321665900.8,
+   "transfer": {
+    "avg": 3069244528.8,
+    "min": 2980272823,
+    "max": 3157847040
+   },
+   "burn": 129231608.4,
+   "food": 1890,
+   "sat": [
+    23,
+    22,
+    17,
+    15,
+    15
+   ],
+   "newbieFirst": 8,
+   "rankerLegendSlots": 3.8,
+   "rankerFurnLegend": 2.4,
+   "rankerSlotsQ": 4.223529411764706,
+   "rankerSpent": 1251395490.4,
+   "lifeProIncomeH": 3804016.2625925927
+  },
+  "10명/90일/10%": {
+   "N": 10,
+   "days": 90,
+   "share": 0.1,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 144315.65789473685,
+     "med": 95040,
+     "min": 35000,
+     "max": 538121,
+     "rate": 0.17551963048498845,
+     "wait": 0.2631578947368421
+    },
+    "normal": {
+     "avg": 346346.61818181816,
+     "med": 271543,
+     "min": 100000,
+     "max": 1419687,
+     "rate": 0.13301088270858524,
+     "wait": 1.8272727272727274
+    },
+    "good": {
+     "avg": 1302228.5644937586,
+     "med": 1127758,
+     "min": 450000,
+     "max": 5212313,
+     "rate": 0.2798913043478261,
+     "wait": 2.9639389736477115
+    },
+    "great": {
+     "avg": 5313761.195464362,
+     "med": 4883332,
+     "min": 2000000,
+     "max": 18277040,
+     "rate": 0.46509291813159215,
+     "wait": 0.5431965442764579
+    },
+    "master": {
+     "avg": 25706334.17137809,
+     "med": 21723477,
+     "min": 8000000,
+     "max": 79463685,
+     "rate": 0.7110552763819096,
+     "wait": 0.3869257950530035
+    },
+    "legend": {
+     "avg": 125005428.13157895,
+     "med": 117035835,
+     "min": 30000000,
+     "max": 377593273,
+     "rate": 0.608,
+     "wait": 0.6052631578947368
+    }
+   },
+   "unsold": 164.2,
+   "unsoldByQ": [
+    28.2,
+    100.8,
+    18.2,
+    15,
+    2,
+    0
+   ],
+   "invValue": 320736929.4,
+   "transfer": {
+    "avg": 5706632838.6,
+    "min": 5195683396,
+    "max": 6165461073
+   },
+   "burn": 240279555.2,
+   "food": 1890,
+   "sat": [
+    12,
+    17,
+    13,
+    19,
+    13
+   ],
+   "newbieFirst": 3,
+   "rankerLegendSlots": 8,
+   "rankerFurnLegend": 2.2,
+   "rankerSlotsQ": 4.470588235294118,
+   "rankerSpent": 2341271381.2,
+   "lifeProIncomeH": 7072422.080370371
+  },
+  "10명/90일/20%": {
+   "N": 10,
+   "days": 90,
+   "share": 0.2,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 141027.9534883721,
+     "med": 107584,
+     "min": 40346,
+     "max": 355290,
+     "rate": 0.10093896713615023,
+     "wait": 0.4418604651162791
+    },
+    "normal": {
+     "avg": 279765.5582524272,
+     "med": 253990,
+     "min": 100000,
+     "max": 706520,
+     "rate": 0.08505367464905036,
+     "wait": 2.4757281553398056
+    },
+    "good": {
+     "avg": 1210640.9773462783,
+     "med": 1119292,
+     "min": 500000,
+     "max": 3369105,
+     "rate": 0.23732718894009217,
+     "wait": 3.174757281553398
+    },
+    "great": {
+     "avg": 5732863.665924276,
+     "med": 5142528,
+     "min": 2000000,
+     "max": 24231397,
+     "rate": 0.4432379072063179,
+     "wait": 0.3975501113585746
+    },
+    "master": {
+     "avg": 29778227.170953102,
+     "med": 23974143,
+     "min": 8000000,
+     "max": 108750410,
+     "rate": 0.812039312039312,
+     "wait": 0.2314674735249622
+    },
+    "legend": {
+     "avg": 132148559.19148937,
+     "med": 113802901,
+     "min": 30000000,
+     "max": 400591008,
+     "rate": 0.8034188034188035,
+     "wait": 0.2765957446808511
+    }
+   },
+   "unsold": 164.2,
+   "unsoldByQ": [
+    28.2,
+    100.2,
+    17.6,
+    15.8,
+    2.4,
+    0
+   ],
+   "invValue": 345266377.4,
+   "transfer": {
+    "avg": 7232417698,
+    "min": 6721666019,
+    "max": 8310886292
+   },
+   "burn": 304523106.2,
+   "food": 1890,
+   "sat": [
+    14,
+    14,
+    16,
+    13,
+    16
+   ],
+   "newbieFirst": 2,
+   "rankerLegendSlots": 4.2,
+   "rankerFurnLegend": 2,
+   "rankerSlotsQ": 4.247058823529412,
+   "rankerSpent": 1776922783.6,
+   "lifeProIncomeH": 9379247.835185185
+  },
+  "10명/90일/30%": {
+   "N": 10,
+   "days": 90,
+   "share": 0.3,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 102543.82222222222,
+     "med": 78943,
+     "min": 36311,
+     "max": 338366,
+     "rate": 0.10227272727272728,
+     "wait": 0.3333333333333333
+    },
+    "normal": {
+     "avg": 269260.6941176471,
+     "med": 244167,
+     "min": 100000,
+     "max": 635868,
+     "rate": 0.068714632174616,
+     "wait": 2.5941176470588236
+    },
+    "good": {
+     "avg": 1173562.380782918,
+     "med": 1108477,
+     "min": 500000,
+     "max": 2691782,
+     "rate": 0.2179139201240791,
+     "wait": 3.0427046263345194
+    },
+    "great": {
+     "avg": 5917173.303477345,
+     "med": 5028923,
+     "min": 2000000,
+     "max": 23925885,
+     "rate": 0.46474045053868757,
+     "wait": 0.3256059009483667
+    },
+    "master": {
+     "avg": 31068004.414666668,
+     "med": 26516649,
+     "min": 8000000,
+     "max": 107247803,
+     "rate": 0.8886255924170616,
+     "wait": 0.13066666666666665
+    },
+    "legend": {
+     "avg": 147899641.68067226,
+     "med": 129276422,
+     "min": 30000000,
+     "max": 377593273,
+     "rate": 0.9153846153846154,
+     "wait": 0.09243697478991597
+    }
+   },
+   "unsold": 159.6,
+   "unsoldByQ": [
+    29.6,
+    99.6,
+    17.8,
+    11.2,
+    1.4,
+    0
+   ],
+   "invValue": 236969673.8,
+   "transfer": {
+    "avg": 8973013900.4,
+    "min": 8075269436,
+    "max": 9829228342
+   },
+   "burn": 377811377.2,
+   "food": 1890,
+   "sat": [
+    13,
+    13,
+    12,
+    11,
+    14
+   ],
+   "newbieFirst": 2,
+   "rankerLegendSlots": 4.2,
+   "rankerFurnLegend": 1,
+   "rankerSlotsQ": 4.247058823529412,
+   "rankerSpent": 1883690046.4,
+   "lifeProIncomeH": 11570272.767407408
+  },
+  "20명/1일/1%": {
+   "N": 20,
+   "days": 1,
+   "share": 0.01,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 143784.66666666666,
+     "med": 69242,
+     "min": 40346,
+     "max": 449004,
+     "rate": 1,
+     "wait": 0
+    },
+    "normal": {
+     "avg": 236009.71794871794,
+     "med": 198889,
+     "min": 100000,
+     "max": 544257,
+     "rate": 0.3979591836734694,
+     "wait": 0
+    },
+    "good": {
+     "avg": 769477.0645161291,
+     "med": 737436,
+     "min": 500000,
+     "max": 1127758,
+     "rate": 0.29245283018867924,
+     "wait": 0
+    },
+    "great": {
+     "avg": 2000000,
+     "med": 2000000,
+     "min": 2000000,
+     "max": 2000000,
+     "rate": 0.022988505747126436,
+     "wait": 0
+    },
+    "master": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    },
+    "legend": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    }
+   },
+   "unsold": 50.8,
+   "unsoldByQ": [
+    0,
+    11.8,
+    15,
+    17,
+    6.4,
+    0.6
+   ],
+   "invValue": 464993824,
+   "transfer": {
+    "avg": 7286924.4,
+    "min": 5352278,
+    "max": 9285704
+   },
+   "burn": 306825,
+   "food": 39,
+   "sat": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "newbieFirst": null,
+   "rankerLegendSlots": 0,
+   "rankerFurnLegend": 0,
+   "rankerSlotsQ": -0.7882352941176471,
+   "rankerSpent": 2053441.4,
+   "lifeProIncomeH": 471795.9666666667
+  },
+  "20명/1일/5%": {
+   "N": 20,
+   "days": 1,
+   "share": 0.05,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 164870.2857142857,
+     "med": 61189,
+     "min": 40346,
+     "max": 449004,
+     "rate": 0.7777777777777778,
+     "wait": 0
+    },
+    "normal": {
+     "avg": 263583.6451612903,
+     "med": 202079,
+     "min": 100000,
+     "max": 544257,
+     "rate": 0.3163265306122449,
+     "wait": 0
+    },
+    "good": {
+     "avg": 945430.1,
+     "med": 874122,
+     "min": 500000,
+     "max": 2192273,
+     "rate": 0.4716981132075472,
+     "wait": 0
+    },
+    "great": {
+     "avg": 3472745,
+     "med": 3542633,
+     "min": 2000000,
+     "max": 5497722,
+     "rate": 0.4367816091954023,
+     "wait": 0
+    },
+    "master": {
+     "avg": 8965919.333333334,
+     "med": 9411580,
+     "min": 8000000,
+     "max": 9486178,
+     "rate": 0.09375,
+     "wait": 0
+    },
+    "legend": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    }
+   },
+   "unsold": 41.2,
+   "unsoldByQ": [
+    0.4,
+    13.4,
+    11.2,
+    9.8,
+    5.8,
+    0.6
+   ],
+   "invValue": 429572518.4,
+   "transfer": {
+    "avg": 40937164.2,
+    "min": 35479393,
+    "max": 45496405
+   },
+   "burn": 1723683,
+   "food": 39,
+   "sat": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "newbieFirst": null,
+   "rankerLegendSlots": 0,
+   "rankerFurnLegend": 0,
+   "rankerSlotsQ": -0.6117647058823528,
+   "rankerSpent": 10630299.6,
+   "lifeProIncomeH": 2964127.1666666665
+  },
+  "20명/1일/10%": {
+   "N": 20,
+   "days": 1,
+   "share": 0.1,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 53012,
+     "med": 51621,
+     "min": 40346,
+     "max": 70728,
+     "rate": 0.5555555555555556,
+     "wait": 0
+    },
+    "normal": {
+     "avg": 239250,
+     "med": 198889,
+     "min": 100000,
+     "max": 544257,
+     "rate": 0.2653061224489796,
+     "wait": 0
+    },
+    "good": {
+     "avg": 913243.58,
+     "med": 874122,
+     "min": 500000,
+     "max": 1357717,
+     "rate": 0.4716981132075472,
+     "wait": 0
+    },
+    "great": {
+     "avg": 4557713.737704918,
+     "med": 4324364,
+     "min": 2000000,
+     "max": 10021600,
+     "rate": 0.7011494252873564,
+     "wait": 0
+    },
+    "master": {
+     "avg": 11484274,
+     "med": 11495698,
+     "min": 8000000,
+     "max": 16166342,
+     "rate": 0.25,
+     "wait": 0
+    },
+    "legend": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    }
+   },
+   "unsold": 37,
+   "unsoldByQ": [
+    0.8,
+    14.4,
+    11.2,
+    5.2,
+    4.8,
+    0.6
+   ],
+   "invValue": 388255776.2,
+   "transfer": {
+    "avg": 80188068.8,
+    "min": 67616115,
+    "max": 91120684
+   },
+   "burn": 3376354.8,
+   "food": 39,
+   "sat": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "newbieFirst": null,
+   "rankerLegendSlots": 0,
+   "rankerFurnLegend": 0,
+   "rankerSlotsQ": -0.6352941176470588,
+   "rankerSpent": 22497897,
+   "lifeProIncomeH": 5925954.5
+  },
+  "20명/1일/20%": {
+   "N": 20,
+   "days": 1,
+   "share": 0.2,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 53012,
+     "med": 51621,
+     "min": 40346,
+     "max": 70728,
+     "rate": 0.5555555555555556,
+     "wait": 0
+    },
+    "normal": {
+     "avg": 157136.05,
+     "med": 147487,
+     "min": 100000,
+     "max": 351223,
+     "rate": 0.20408163265306123,
+     "wait": 0
+    },
+    "good": {
+     "avg": 938307.3333333334,
+     "med": 934164,
+     "min": 500000,
+     "max": 1442876,
+     "rate": 0.4811320754716981,
+     "wait": 0
+    },
+    "great": {
+     "avg": 5496454.985714286,
+     "med": 4585247,
+     "min": 2000000,
+     "max": 15999086,
+     "rate": 0.8045977011494253,
+     "wait": 0
+    },
+    "master": {
+     "avg": 17153465.846153848,
+     "med": 13985956,
+     "min": 8000000,
+     "max": 37172386,
+     "rate": 0.40625,
+     "wait": 0
+    },
+    "legend": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    }
+   },
+   "unsold": 35.2,
+   "unsoldByQ": [
+    0.8,
+    15.6,
+    11,
+    3.4,
+    3.8,
+    0.6
+   ],
+   "invValue": 340862598,
+   "transfer": {
+    "avg": 125211588.2,
+    "min": 89732570,
+    "max": 167177617
+   },
+   "burn": 5272083.2,
+   "food": 39,
+   "sat": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "newbieFirst": 1,
+   "rankerLegendSlots": 0,
+   "rankerFurnLegend": 0,
+   "rankerSlotsQ": -0.6294117647058823,
+   "rankerSpent": 26998361.1,
+   "lifeProIncomeH": 9720329.583333332
+  },
+  "20명/1일/30%": {
+   "N": 20,
+   "days": 1,
+   "share": 0.3,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 78038.5,
+     "med": 61189,
+     "min": 40346,
+     "max": 203171,
+     "rate": 0.6666666666666666,
+     "wait": 0
+    },
+    "normal": {
+     "avg": 174300.39130434784,
+     "med": 174824,
+     "min": 100000,
+     "max": 351223,
+     "rate": 0.23469387755102042,
+     "wait": 0
+    },
+    "good": {
+     "avg": 980069.2093023256,
+     "med": 874122,
+     "min": 500000,
+     "max": 2953690,
+     "rate": 0.4056603773584906,
+     "wait": 0
+    },
+    "great": {
+     "avg": 6287527.525,
+     "med": 4883332,
+     "min": 2000000,
+     "max": 18444962,
+     "rate": 0.9195402298850575,
+     "wait": 0
+    },
+    "master": {
+     "avg": 21245782.82352941,
+     "med": 16166342,
+     "min": 8000000,
+     "max": 53602209,
+     "rate": 0.53125,
+     "wait": 0
+    },
+    "legend": {
+     "avg": 52447336,
+     "med": 52447336,
+     "min": 52447336,
+     "max": 52447336,
+     "rate": 0.3333333333333333,
+     "wait": 0
+    }
+   },
+   "unsold": 33,
+   "unsoldByQ": [
+    0.6,
+    15,
+    12.6,
+    1.4,
+    3,
+    0.4
+   ],
+   "invValue": 280014677.6,
+   "transfer": {
+    "avg": 183017112.8,
+    "min": 143650427,
+    "max": 217554435
+   },
+   "burn": 7706000.8,
+   "food": 39,
+   "sat": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "newbieFirst": 1,
+   "rankerLegendSlots": 0,
+   "rankerFurnLegend": 0.1,
+   "rankerSlotsQ": -0.6294117647058823,
+   "rankerSpent": 35566406.3,
+   "lifeProIncomeH": 13897620.533333335
+  },
+  "20명/7일/1%": {
+   "N": 20,
+   "days": 7,
+   "share": 0.01,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 184424.175,
+     "med": 170883,
+     "min": 40346,
+     "max": 651543,
+     "rate": 0.6153846153846154,
+     "wait": 0
+    },
+    "normal": {
+     "avg": 445120.1095238095,
+     "med": 377352,
+     "min": 100000,
+     "max": 1835187,
+     "rate": 0.43478260869565216,
+     "wait": 0.38571428571428573
+    },
+    "good": {
+     "avg": 1296162.8153846154,
+     "med": 1194738,
+     "min": 500000,
+     "max": 3652696,
+     "rate": 0.22727272727272727,
+     "wait": 0.6
+    },
+    "great": {
+     "avg": 2915695.875,
+     "med": 2873924,
+     "min": 2000000,
+     "max": 4178311,
+     "rate": 0.08016032064128256,
+     "wait": 1.25
+    },
+    "master": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    },
+    "legend": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    }
+   },
+   "unsold": 234.4,
+   "unsoldByQ": [
+    5,
+    54.6,
+    84.6,
+    68.4,
+    18.4,
+    3.4
+   ],
+   "invValue": 1788356855.2,
+   "transfer": {
+    "avg": 73336428,
+    "min": 69146776,
+    "max": 76222259
+   },
+   "burn": 3087889.2,
+   "food": 273,
+   "sat": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "newbieFirst": 7,
+   "rankerLegendSlots": 0,
+   "rankerFurnLegend": 0,
+   "rankerSlotsQ": 0.14705882352941177,
+   "rankerSpent": 18651689.1,
+   "lifeProIncomeH": 274735.8333333334
+  },
+  "20명/7일/5%": {
+   "N": 20,
+   "days": 7,
+   "share": 0.05,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 177958.19512195123,
+     "med": 163491,
+     "min": 35000,
+     "max": 452345,
+     "rate": 0.5256410256410257,
+     "wait": 0.04878048780487805
+    },
+    "normal": {
+     "avg": 441007.16267942585,
+     "med": 379454,
+     "min": 100000,
+     "max": 1724020,
+     "rate": 0.4034749034749035,
+     "wait": 0.39712918660287083
+    },
+    "good": {
+     "avg": 1881227.58008658,
+     "med": 1645316,
+     "min": 500000,
+     "max": 5317519,
+     "rate": 0.34841628959276016,
+     "wait": 0.8701298701298701
+    },
+    "great": {
+     "avg": 4663136.768292683,
+     "med": 4632470,
+     "min": 2000000,
+     "max": 9182003,
+     "rate": 0.47126436781609193,
+     "wait": 0.9105691056910569
+    },
+    "master": {
+     "avg": 11896924.901960785,
+     "med": 11495698,
+     "min": 8000000,
+     "max": 21015749,
+     "rate": 0.24757281553398058,
+     "wait": 0.5490196078431373
+    },
+    "legend": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    }
+   },
+   "unsold": 209.8,
+   "unsoldByQ": [
+    7.4,
+    61.8,
+    84,
+    37.2,
+    15.4,
+    4
+   ],
+   "invValue": 1828448937.2,
+   "transfer": {
+    "avg": 434701980.6,
+    "min": 415434122,
+    "max": 455297874
+   },
+   "burn": 18303321.2,
+   "food": 273,
+   "sat": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "newbieFirst": 6,
+   "rankerLegendSlots": 0,
+   "rankerFurnLegend": 0,
+   "rankerSlotsQ": 1.4764705882352942,
+   "rankerSpent": 107569959.1,
+   "lifeProIncomeH": 4048469.9928571424
+  },
+  "20명/7일/10%": {
+   "N": 20,
+   "days": 7,
+   "share": 0.1,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 166061.54545454544,
+     "med": 147135,
+     "min": 35000,
+     "max": 433667,
+     "rate": 0.4888888888888889,
+     "wait": 0.22727272727272727
+    },
+    "normal": {
+     "avg": 454174.18536585366,
+     "med": 364606,
+     "min": 100000,
+     "max": 1600278,
+     "rate": 0.3641207815275311,
+     "wait": 0.4975609756097561
+    },
+    "good": {
+     "avg": 1911225.4308300395,
+     "med": 1757197,
+     "min": 500000,
+     "max": 5534043,
+     "rate": 0.3671988388969521,
+     "wait": 0.6640316205533597
+    },
+    "great": {
+     "avg": 5334712.515789473,
+     "med": 5285399,
+     "min": 2000000,
+     "max": 11967763,
+     "rate": 0.6666666666666666,
+     "wait": 0.4052631578947368
+    },
+    "master": {
+     "avg": 17211058.5,
+     "med": 17889630,
+     "min": 8000000,
+     "max": 30356288,
+     "rate": 0.4890829694323144,
+     "wait": 0.45535714285714285
+    },
+    "legend": {
+     "avg": 30000000,
+     "med": 30000000,
+     "min": 30000000,
+     "max": 30000000,
+     "rate": 0.02564102564102564,
+     "wait": 0
+    }
+   },
+   "unsold": 208,
+   "unsoldByQ": [
+    9.2,
+    71.6,
+    82.4,
+    26.6,
+    13.2,
+    5
+   ],
+   "invValue": 1920733332.6,
+   "transfer": {
+    "avg": 868068533.2,
+    "min": 851415595,
+    "max": 889881497
+   },
+   "burn": 36550354.8,
+   "food": 273,
+   "sat": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "newbieFirst": 4,
+   "rankerLegendSlots": 0,
+   "rankerFurnLegend": 0.1,
+   "rankerSlotsQ": 2.1,
+   "rankerSpent": 215114954.4,
+   "lifeProIncomeH": 8918599.728571428
+  },
+  "20명/7일/20%": {
+   "N": 20,
+   "days": 7,
+   "share": 0.2,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 174363.64444444445,
+     "med": 147135,
+     "min": 40346,
+     "max": 603781,
+     "rate": 0.46875,
+     "wait": 0.28888888888888886
+    },
+    "normal": {
+     "avg": 352168.56470588234,
+     "med": 271543,
+     "min": 100000,
+     "max": 1597313,
+     "rate": 0.2857142857142857,
+     "wait": 0.5470588235294118
+    },
+    "good": {
+     "avg": 1605484.554263566,
+     "med": 1647756,
+     "min": 500000,
+     "max": 3076178,
+     "rate": 0.35537190082644626,
+     "wait": 0.810077519379845
+    },
+    "great": {
+     "avg": 6675812.065913371,
+     "med": 5471370,
+     "min": 2000000,
+     "max": 23659183,
+     "rate": 0.8939393939393939,
+     "wait": 0.2919020715630885
+    },
+    "master": {
+     "avg": 25625916.41758242,
+     "med": 23256051,
+     "min": 8000000,
+     "max": 60444208,
+     "rate": 0.7844827586206896,
+     "wait": 0.23626373626373626
+    },
+    "legend": {
+     "avg": 60560751,
+     "med": 67218427,
+     "min": 30000000,
+     "max": 98405665,
+     "rate": 0.2972972972972973,
+     "wait": 0.45454545454545453
+    }
+   },
+   "unsold": 192.4,
+   "unsoldByQ": [
+    10,
+    83,
+    81.4,
+    8.8,
+    5.8,
+    3.4
+   ],
+   "invValue": 1267860655.4,
+   "transfer": {
+    "avg": 1777805545,
+    "min": 1710909168,
+    "max": 1855872931
+   },
+   "burn": 74855090,
+   "food": 273,
+   "sat": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "newbieFirst": 2,
+   "rankerLegendSlots": 0.5,
+   "rankerFurnLegend": 0.5,
+   "rankerSlotsQ": 2.764705882352941,
+   "rankerSpent": 436828837.6,
+   "lifeProIncomeH": 19181955.928571425
+  },
+  "20명/7일/30%": {
+   "N": 20,
+   "days": 7,
+   "share": 0.3,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 170005.5,
+     "med": 161130,
+     "min": 40346,
+     "max": 603781,
+     "rate": 0.42696629213483145,
+     "wait": 0.2894736842105263
+    },
+    "normal": {
+     "avg": 314030.31847133755,
+     "med": 267547,
+     "min": 100000,
+     "max": 792314,
+     "rate": 0.2625418060200669,
+     "wait": 0.5605095541401274
+    },
+    "good": {
+     "avg": 1427545.8235294118,
+     "med": 1383923,
+     "min": 500000,
+     "max": 2953690,
+     "rate": 0.3242506811989101,
+     "wait": 0.8907563025210085
+    },
+    "great": {
+     "avg": 6902739.88384755,
+     "med": 5498467,
+     "min": 2000000,
+     "max": 23676838,
+     "rate": 0.9354838709677419,
+     "wait": 0.19056261343012704
+    },
+    "master": {
+     "avg": 31935045.310043667,
+     "med": 26655116,
+     "min": 8000000,
+     "max": 103360212,
+     "rate": 0.9462809917355371,
+     "wait": 0.1572052401746725
+    },
+    "legend": {
+     "avg": 84388209.6875,
+     "med": 80264029,
+     "min": 30000000,
+     "max": 126532719,
+     "rate": 0.45714285714285713,
+     "wait": 0.6875
+    }
+   },
+   "unsold": 188.2,
+   "unsoldByQ": [
+    9.6,
+    84.8,
+    83.4,
+    6.4,
+    1,
+    3
+   ],
+   "invValue": 1025175002.2,
+   "transfer": {
+    "avg": 2443830400.8,
+    "min": 2154532384,
+    "max": 2613180342
+   },
+   "burn": 102898247,
+   "food": 273,
+   "sat": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "newbieFirst": 2,
+   "rankerLegendSlots": 1.1,
+   "rankerFurnLegend": 0.4,
+   "rankerSlotsQ": 2.558823529411765,
+   "rankerSpent": 576115966,
+   "lifeProIncomeH": 25657180.607142854
+  },
+  "20명/30일/1%": {
+   "N": 20,
+   "days": 30,
+   "share": 0.01,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 188885.87272727274,
+     "med": 166042,
+     "min": 35000,
+     "max": 654578,
+     "rate": 0.6790123456790124,
+     "wait": 0.2545454545454545
+    },
+    "normal": {
+     "avg": 470131.1642441861,
+     "med": 413802,
+     "min": 100000,
+     "max": 1835187,
+     "rate": 0.47513812154696133,
+     "wait": 1.3415697674418605
+    },
+    "good": {
+     "avg": 1242008.397774687,
+     "med": 1203961,
+     "min": 500000,
+     "max": 3652696,
+     "rate": 0.43602183141297757,
+     "wait": 5.738525730180807
+    },
+    "great": {
+     "avg": 3014604.2310469314,
+     "med": 2873924,
+     "min": 2000000,
+     "max": 6448680,
+     "rate": 0.21096725057121096,
+     "wait": 3.046931407942238
+    },
+    "master": {
+     "avg": 8745313.5,
+     "med": 9221847,
+     "min": 8000000,
+     "max": 9221847,
+     "rate": 0.007407407407407408,
+     "wait": 1.5
+    },
+    "legend": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    }
+   },
+   "unsold": 236,
+   "unsoldByQ": [
+    15.6,
+    132.8,
+    50.8,
+    23.4,
+    11.6,
+    1.8
+   ],
+   "invValue": 1045303514.6,
+   "transfer": {
+    "avg": 402352941.8,
+    "min": 400105409,
+    "max": 406465355
+   },
+   "burn": 16941360.2,
+   "food": 1170,
+   "sat": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "newbieFirst": 18,
+   "rankerLegendSlots": 0,
+   "rankerFurnLegend": 0,
+   "rankerSlotsQ": 2.7,
+   "rankerSpent": 95199181.9,
+   "lifeProIncomeH": 703503.1516666667
+  },
+  "20명/30일/5%": {
+   "N": 20,
+   "days": 30,
+   "share": 0.05,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 181589.6496350365,
+     "med": 166042,
+     "min": 35000,
+     "max": 654448,
+     "rate": 0.5436507936507936,
+     "wait": 0.1678832116788321
+    },
+    "normal": {
+     "avg": 446385.99500831944,
+     "med": 379454,
+     "min": 100000,
+     "max": 1724020,
+     "rate": 0.37007389162561577,
+     "wait": 0.8452579034941764
+    },
+    "good": {
+     "avg": 1404437.844144144,
+     "med": 1220833,
+     "min": 500000,
+     "max": 5317519,
+     "rate": 0.5820660723649712,
+     "wait": 3.9126126126126124
+    },
+    "great": {
+     "avg": 4850393.173958333,
+     "med": 4686389,
+     "min": 2000000,
+     "max": 13145259,
+     "rate": 0.6336633663366337,
+     "wait": 0.8604166666666667
+    },
+    "master": {
+     "avg": 16258562.550847458,
+     "med": 14406161,
+     "min": 8000000,
+     "max": 44350054,
+     "rate": 0.3782051282051282,
+     "wait": 0.6694915254237288
+    },
+    "legend": {
+     "avg": 37562358.5,
+     "med": 43108867,
+     "min": 32015850,
+     "max": 43108867,
+     "rate": 0.020618556701030927,
+     "wait": 2.5
+    }
+   },
+   "unsold": 242.6,
+   "unsoldByQ": [
+    21.6,
+    155.6,
+    41.8,
+    16.4,
+    5.2,
+    2
+   ],
+   "invValue": 860751802.6,
+   "transfer": {
+    "avg": 1979914881.8,
+    "min": 1920254184,
+    "max": 2020920172
+   },
+   "burn": 83365155.2,
+   "food": 1170,
+   "sat": [
+    18,
+    16,
+    17,
+    22,
+    16
+   ],
+   "newbieFirst": 7,
+   "rankerLegendSlots": 0,
+   "rankerFurnLegend": 0.2,
+   "rankerSlotsQ": 3.6,
+   "rankerSpent": 469112080.3,
+   "lifeProIncomeH": 4138978.9722222215
+  },
+  "20명/30일/10%": {
+   "N": 20,
+   "days": 30,
+   "share": 0.1,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 162119.41739130433,
+     "med": 143355,
+     "min": 35000,
+     "max": 472541,
+     "rate": 0.4166666666666667,
+     "wait": 0.17391304347826086
+    },
+    "normal": {
+     "avg": 403359.516,
+     "med": 325727,
+     "min": 100000,
+     "max": 1600278,
+     "rate": 0.2995805871779509,
+     "wait": 0.638
+    },
+    "good": {
+     "avg": 1405358.8826815642,
+     "med": 1238162,
+     "min": 500000,
+     "max": 5534043,
+     "rate": 0.5301085883514314,
+     "wait": 3.5651769087523277
+    },
+    "great": {
+     "avg": 5433916.85936073,
+     "med": 4883332,
+     "min": 2000000,
+     "max": 18774086,
+     "rate": 0.7175622542595019,
+     "wait": 0.5424657534246575
+    },
+    "master": {
+     "avg": 23925258.110091742,
+     "med": 21293316,
+     "min": 8000000,
+     "max": 88368058,
+     "rate": 0.6876971608832808,
+     "wait": 0.44495412844036697
+    },
+    "legend": {
+     "avg": 60844747,
+     "med": 53978862,
+     "min": 30000000,
+     "max": 148909253,
+     "rate": 0.20224719101123595,
+     "wait": 0.5555555555555556
+    }
+   },
+   "unsold": 257.6,
+   "unsoldByQ": [
+    26,
+    160.2,
+    53.6,
+    14.8,
+    2.4,
+    0.6
+   ],
+   "invValue": 584744769.4,
+   "transfer": {
+    "avg": 3649222810.8,
+    "min": 3500357256,
+    "max": 3835089129
+   },
+   "burn": 153651815.8,
+   "food": 1170,
+   "sat": [
+    16,
+    16,
+    16,
+    13,
+    17
+   ],
+   "newbieFirst": 4,
+   "rankerLegendSlots": 0.8,
+   "rankerFurnLegend": 0.8,
+   "rankerSlotsQ": 4.029411764705882,
+   "rankerSpent": 850962402.5,
+   "lifeProIncomeH": 8268896.24111111
+  },
+  "20명/30일/20%": {
+   "N": 20,
+   "days": 30,
+   "share": 0.2,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 139143.4375,
+     "med": 93641,
+     "min": 35000,
+     "max": 603781,
+     "rate": 0.3254237288135593,
+     "wait": 0.22916666666666666
+    },
+    "normal": {
+     "avg": 322535.4301675978,
+     "med": 259981,
+     "min": 90000,
+     "max": 1597313,
+     "rate": 0.20935672514619882,
+     "wait": 0.6284916201117319
+    },
+    "good": {
+     "avg": 1202076.4790356394,
+     "med": 1105458,
+     "min": 500000,
+     "max": 3076178,
+     "rate": 0.4590952839268527,
+     "wait": 3.710691823899371
+    },
+    "great": {
+     "avg": 6181532.8605697155,
+     "med": 5350935,
+     "min": 2000000,
+     "max": 23720101,
+     "rate": 0.8234567901234567,
+     "wait": 0.29760119940029983
+    },
+    "master": {
+     "avg": 32209231.481054366,
+     "med": 28542128,
+     "min": 8000000,
+     "max": 101950544,
+     "rate": 0.9224924012158054,
+     "wait": 0.19439868204283361
+    },
+    "legend": {
+     "avg": 102773959.89285715,
+     "med": 69743849,
+     "min": 30000000,
+     "max": 426708241,
+     "rate": 0.6153846153846154,
+     "wait": 0.44642857142857145
+    }
+   },
+   "unsold": 247.2,
+   "unsoldByQ": [
+    29.8,
+    166.8,
+    39.2,
+    10.6,
+    0.8,
+    0
+   ],
+   "invValue": 356876067,
+   "transfer": {
+    "avg": 6617342134.2,
+    "min": 6346263277,
+    "max": 6858684999
+   },
+   "burn": 278625277,
+   "food": 1170,
+   "sat": [
+    13,
+    12,
+    13,
+    12,
+    15
+   ],
+   "newbieFirst": 2,
+   "rankerLegendSlots": 2.5,
+   "rankerFurnLegend": 1,
+   "rankerSlotsQ": 4.129411764705883,
+   "rankerSpent": 1370672263.5,
+   "lifeProIncomeH": 15163302.631111111
+  },
+  "20명/30일/30%": {
+   "N": 20,
+   "days": 30,
+   "share": 0.3,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 137195.89705882352,
+     "med": 78943,
+     "min": 35000,
+     "max": 603781,
+     "rate": 0.26153846153846155,
+     "wait": 0.20588235294117646
+    },
+    "normal": {
+     "avg": 292157.39597315434,
+     "med": 267547,
+     "min": 100000,
+     "max": 792314,
+     "rate": 0.1689342403628118,
+     "wait": 0.6073825503355704
+    },
+    "good": {
+     "avg": 1147832.8134328357,
+     "med": 1098750,
+     "min": 500000,
+     "max": 2953690,
+     "rate": 0.4522661523625844,
+     "wait": 3.3113006396588487
+    },
+    "great": {
+     "avg": 6538824.079970105,
+     "med": 5430869,
+     "min": 2000000,
+     "max": 23720101,
+     "rate": 0.8153564899451554,
+     "wait": 0.20179372197309417
+    },
+    "master": {
+     "avg": 32997516.013595168,
+     "med": 27551296,
+     "min": 8000000,
+     "max": 118810701,
+     "rate": 0.9851190476190477,
+     "wait": 0.07099697885196375
+    },
+    "legend": {
+     "avg": 128783593.26506025,
+     "med": 116791044,
+     "min": 30000000,
+     "max": 426708241,
+     "rate": 0.83,
+     "wait": 0.42168674698795183
+    }
+   },
+   "unsold": 254.8,
+   "unsoldByQ": [
+    26.8,
+    171.2,
+    36.2,
+    20.6,
+    0,
+    0
+   ],
+   "invValue": 328020394.2,
+   "transfer": {
+    "avg": 8066525965.8,
+    "min": 7686898463,
+    "max": 8367182201
+   },
+   "burn": 339643546.6,
+   "food": 1170,
+   "sat": [
+    15,
+    13,
+    10,
+    13,
+    15
+   ],
+   "newbieFirst": 2,
+   "rankerLegendSlots": 3.9,
+   "rankerFurnLegend": 0.8,
+   "rankerSlotsQ": 4,
+   "rankerSpent": 1422408534.8,
+   "lifeProIncomeH": 17776423.28888889
+  },
+  "20명/90일/1%": {
+   "N": 20,
+   "days": 90,
+   "share": 0.01,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 165400.63545150502,
+     "med": 132809,
+     "min": 35000,
+     "max": 654578,
+     "rate": 0.47086614173228347,
+     "wait": 0.6020066889632107
+    },
+    "normal": {
+     "avg": 412876.9972401104,
+     "med": 379454,
+     "min": 90000,
+     "max": 1835187,
+     "rate": 0.2910307898259705,
+     "wait": 3.96688132474701
+    },
+    "good": {
+     "avg": 1094751.6139194139,
+     "med": 1010396,
+     "min": 450000,
+     "max": 3652696,
+     "rate": 0.3326834023884962,
+     "wait": 5.533333333333333
+    },
+    "great": {
+     "avg": 3621860.372121212,
+     "med": 3454514,
+     "min": 2000000,
+     "max": 9488132,
+     "rate": 0.25821596244131456,
+     "wait": 1.5369696969696969
+    },
+    "master": {
+     "avg": 12473974.972222222,
+     "med": 11798981,
+     "min": 8000000,
+     "max": 21591973,
+     "rate": 0.07976366322008863,
+     "wait": 0.9907407407407407
+    },
+    "legend": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    }
+   },
+   "unsold": 280,
+   "unsoldByQ": [
+    40.6,
+    180.4,
+    25.8,
+    22,
+    9.8,
+    1.4
+   ],
+   "invValue": 838986119.2,
+   "transfer": {
+    "avg": 1202284305.6,
+    "min": 1192232929,
+    "max": 1216243901
+   },
+   "burn": 50622864.4,
+   "food": 3510,
+   "sat": [
+    37,
+    37,
+    40,
+    38,
+    37
+   ],
+   "newbieFirst": 23,
+   "rankerLegendSlots": 0,
+   "rankerFurnLegend": 0,
+   "rankerSlotsQ": 3.1999999999999997,
+   "rankerSpent": 281722104.8,
+   "lifeProIncomeH": 771865.3644444444
+  },
+  "20명/90일/5%": {
+   "N": 20,
+   "days": 90,
+   "share": 0.05,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 165541.8719512195,
+     "med": 146065,
+     "min": 35000,
+     "max": 654448,
+     "rate": 0.2578616352201258,
+     "wait": 0.27439024390243905
+    },
+    "normal": {
+     "avg": 405043.0743494424,
+     "med": 334118,
+     "min": 100000,
+     "max": 1724020,
+     "rate": 0.20383935337206366,
+     "wait": 2.489467162329616
+    },
+    "good": {
+     "avg": 1332589.9087048832,
+     "med": 1205402,
+     "min": 450000,
+     "max": 5317519,
+     "rate": 0.323489010989011,
+     "wait": 3.8336871903750884
+    },
+    "great": {
+     "avg": 4479711.333126551,
+     "med": 4191355,
+     "min": 2000000,
+     "max": 13145259,
+     "rate": 0.4642857142857143,
+     "wait": 0.7524813895781638
+    },
+    "master": {
+     "avg": 20577561.971014492,
+     "med": 19490232,
+     "min": 8000000,
+     "max": 53216074,
+     "rate": 0.5166780122532335,
+     "wait": 0.4769433465085639
+    },
+    "legend": {
+     "avg": 78162499.03225806,
+     "med": 73249974,
+     "min": 30000000,
+     "max": 183414788,
+     "rate": 0.28440366972477066,
+     "wait": 0.5806451612903226
+    }
+   },
+   "unsold": 278.4,
+   "unsoldByQ": [
+    44.4,
+    177,
+    30.8,
+    19.6,
+    5.8,
+    0.8
+   ],
+   "invValue": 765576285.8,
+   "transfer": {
+    "avg": 5685314384.6,
+    "min": 5490559646,
+    "max": 5830406602
+   },
+   "burn": 239382144.2,
+   "food": 3510,
+   "sat": [
+    18,
+    16,
+    17,
+    22,
+    16
+   ],
+   "newbieFirst": 7,
+   "rankerLegendSlots": 2.9,
+   "rankerFurnLegend": 3.1,
+   "rankerSlotsQ": 4.170588235294117,
+   "rankerSpent": 1252535113.6,
+   "lifeProIncomeH": 4034442.430740741
+  },
+  "20명/90일/10%": {
+   "N": 20,
+   "days": 90,
+   "share": 0.1,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 156749.33870967742,
+     "med": 134598,
+     "min": 35000,
+     "max": 472541,
+     "rate": 0.18960244648318042,
+     "wait": 0.1693548387096774
+    },
+    "normal": {
+     "avg": 383755.9716193656,
+     "med": 275615,
+     "min": 100000,
+     "max": 1600278,
+     "rate": 0.14826732673267326,
+     "wait": 2.348914858096828
+    },
+    "good": {
+     "avg": 1275884.2002892264,
+     "med": 1110813,
+     "min": 500000,
+     "max": 5534043,
+     "rate": 0.30529801324503314,
+     "wait": 3.70354302241504
+    },
+    "great": {
+     "avg": 5175090.062104658,
+     "med": 4879323,
+     "min": 2000000,
+     "max": 18774086,
+     "rate": 0.4969991426121749,
+     "wait": 0.5048878665899943
+    },
+    "master": {
+     "avg": 25038111.45198836,
+     "med": 21723477,
+     "min": 8000000,
+     "max": 88368058,
+     "rate": 0.7110344827586207,
+     "wait": 0.35208535402521823
+    },
+    "legend": {
+     "avg": 122011996.93421052,
+     "med": 95634057,
+     "min": 30000000,
+     "max": 391385885,
+     "rate": 0.6495726495726496,
+     "wait": 0.23026315789473684
+    }
+   },
+   "unsold": 278.8,
+   "unsoldByQ": [
+    45.8,
+    174.8,
+    28.6,
+    23,
+    6.6,
+    0
+   ],
+   "invValue": 544176900.4,
+   "transfer": {
+    "avg": 10520956001,
+    "min": 10037645465,
+    "max": 11281495662
+   },
+   "burn": 442988127,
+   "food": 3510,
+   "sat": [
+    16,
+    16,
+    16,
+    13,
+    17
+   ],
+   "newbieFirst": 4,
+   "rankerLegendSlots": 8.7,
+   "rankerFurnLegend": 2.5,
+   "rankerSlotsQ": 4.511764705882352,
+   "rankerSpent": 2418073004.3,
+   "lifeProIncomeH": 7773973.586666668
+  },
+  "20명/90일/20%": {
+   "N": 20,
+   "days": 90,
+   "share": 0.2,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 136528.47572815535,
+     "med": 87143,
+     "min": 35000,
+     "max": 603781,
+     "rate": 0.15014577259475217,
+     "wait": 0.22330097087378642
+    },
+    "normal": {
+     "avg": 316450.7188264059,
+     "med": 267547,
+     "min": 90000,
+     "max": 1597313,
+     "rate": 0.10245490981963928,
+     "wait": 1.6552567237163813
+    },
+    "good": {
+     "avg": 1179733.3226863227,
+     "med": 1073074,
+     "min": 500000,
+     "max": 3076178,
+     "rate": 0.2661290322580645,
+     "wait": 3.3366093366093366
+    },
+    "great": {
+     "avg": 5754425.143513204,
+     "med": 5126683,
+     "min": 2000000,
+     "max": 23720101,
+     "rate": 0.4883655733109055,
+     "wait": 0.3105625717566016
+    },
+    "master": {
+     "avg": 28962868.661157023,
+     "med": 24201838,
+     "min": 8000000,
+     "max": 101950544,
+     "rate": 0.8197831978319783,
+     "wait": 0.19173553719008266
+    },
+    "legend": {
+     "avg": 134758156.33513513,
+     "med": 100307617,
+     "min": 30000000,
+     "max": 485922508,
+     "rate": 0.8409090909090909,
+     "wait": 0.13513513513513514
+    }
+   },
+   "unsold": 283,
+   "unsoldByQ": [
+    45.4,
+    172.6,
+    36.6,
+    25,
+    3.4,
+    0
+   ],
+   "invValue": 465037181.8,
+   "transfer": {
+    "avg": 13600861913,
+    "min": 12509037334,
+    "max": 15422810177
+   },
+   "burn": 572668359.2,
+   "food": 3510,
+   "sat": [
+    13,
+    12,
+    13,
+    12,
+    15
+   ],
+   "newbieFirst": 2,
+   "rankerLegendSlots": 4.3,
+   "rankerFurnLegend": 1,
+   "rankerSlotsQ": 4.252941176470588,
+   "rankerSpent": 1920667446.7,
+   "lifeProIncomeH": 10102502.059814814
+  },
+  "20명/90일/30%": {
+   "N": 20,
+   "days": 90,
+   "share": 0.3,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 131709.2162162162,
+     "med": 78943,
+     "min": 35000,
+     "max": 603781,
+     "rate": 0.11028315946348734,
+     "wait": 0.20270270270270271
+    },
+    "normal": {
+     "avg": 290206.9607250755,
+     "med": 267547,
+     "min": 100000,
+     "max": 792314,
+     "rate": 0.08182941903584673,
+     "wait": 1.202416918429003
+    },
+    "good": {
+     "avg": 1154289.3797356829,
+     "med": 1110793,
+     "min": 500000,
+     "max": 2953690,
+     "rate": 0.2491767288693743,
+     "wait": 3.1444933920704847
+    },
+    "great": {
+     "avg": 5837368.42377702,
+     "med": 4883332,
+     "min": 2000000,
+     "max": 23720101,
+     "rate": 0.4868457490999723,
+     "wait": 0.257679180887372
+    },
+    "master": {
+     "avg": 31049006.40964723,
+     "med": 25605741,
+     "min": 8000000,
+     "max": 118810701,
+     "rate": 0.9090314136125655,
+     "wait": 0.10583153347732181
+    },
+    "legend": {
+     "avg": 137026541.52657005,
+     "med": 116791044,
+     "min": 30000000,
+     "max": 426708241,
+     "rate": 0.9241071428571429,
+     "wait": 0.16908212560386474
+    }
+   },
+   "unsold": 279.4,
+   "unsoldByQ": [
+    45.6,
+    174.6,
+    33,
+    24.2,
+    2,
+    0
+   ],
+   "invValue": 412384939.6,
+   "transfer": {
+    "avg": 15802220407,
+    "min": 14084530090,
+    "max": 17566615467
+   },
+   "burn": 665357145,
+   "food": 3510,
+   "sat": [
+    15,
+    13,
+    10,
+    13,
+    15
+   ],
+   "newbieFirst": 2,
+   "rankerLegendSlots": 4.1,
+   "rankerFurnLegend": 0.8,
+   "rankerSlotsQ": 4.241176470588234,
+   "rankerSpent": 1764754123.1,
+   "lifeProIncomeH": 11386450.594074074
+  },
+  "49명/1일/1%": {
+   "N": 49,
+   "days": 1,
+   "share": 0.01,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 140900.24137931035,
+     "med": 95675,
+     "min": 35000,
+     "max": 381374,
+     "rate": 0.90625,
+     "wait": 0
+    },
+    "normal": {
+     "avg": 244298.7525773196,
+     "med": 224234,
+     "min": 100000,
+     "max": 573160,
+     "rate": 0.5105263157894737,
+     "wait": 0
+    },
+    "good": {
+     "avg": 787954.9078947369,
+     "med": 737436,
+     "min": 500000,
+     "max": 1178777,
+     "rate": 0.3377777777777778,
+     "wait": 0
+    },
+    "great": {
+     "avg": 2000000,
+     "med": 2000000,
+     "min": 2000000,
+     "max": 2000000,
+     "rate": 0.016304347826086956,
+     "wait": 0
+    },
+    "master": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    },
+    "legend": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    }
+   },
+   "unsold": 101,
+   "unsoldByQ": [
+    0.6,
+    18.6,
+    29.8,
+    36.2,
+    13.2,
+    2.6
+   ],
+   "invValue": 1191945269,
+   "transfer": {
+    "avg": 17796856.4,
+    "min": 13874001,
+    "max": 19493923
+   },
+   "burn": 749360.6,
+   "food": 96,
+   "sat": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "newbieFirst": null,
+   "rankerLegendSlots": 0,
+   "rankerFurnLegend": 0,
+   "rankerSlotsQ": -0.7858823529411767,
+   "rankerSpent": 1868151.84,
+   "lifeProIncomeH": 550201.425
+  },
+  "49명/1일/5%": {
+   "N": 49,
+   "days": 1,
+   "share": 0.05,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 136751.5,
+     "med": 85458,
+     "min": 35000,
+     "max": 381374,
+     "rate": 0.4375,
+     "wait": 0
+    },
+    "normal": {
+     "avg": 269048.3185840708,
+     "med": 244167,
+     "min": 100000,
+     "max": 634434,
+     "rate": 0.5947368421052631,
+     "wait": 0
+    },
+    "good": {
+     "avg": 1007498.4568965518,
+     "med": 935951,
+     "min": 500000,
+     "max": 2412848,
+     "rate": 0.5155555555555555,
+     "wait": 0
+    },
+    "great": {
+     "avg": 3424231.023809524,
+     "med": 3436577,
+     "min": 2000000,
+     "max": 6834460,
+     "rate": 0.45652173913043476,
+     "wait": 0
+    },
+    "master": {
+     "avg": 9204134.714285715,
+     "med": 9411580,
+     "min": 8000000,
+     "max": 9486178,
+     "rate": 0.10606060606060606,
+     "wait": 0
+    },
+    "legend": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    }
+   },
+   "unsold": 75.2,
+   "unsoldByQ": [
+    3.6,
+    15.4,
+    21.8,
+    20,
+    11.8,
+    2.6
+   ],
+   "invValue": 1110428570.6,
+   "transfer": {
+    "avg": 95237719.2,
+    "min": 80021489,
+    "max": 103674521
+   },
+   "burn": 4010043.2,
+   "food": 96,
+   "sat": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "newbieFirst": null,
+   "rankerLegendSlots": 0,
+   "rankerFurnLegend": 0,
+   "rankerSlotsQ": -0.7600000000000001,
+   "rankerSpent": 9011360.72,
+   "lifeProIncomeH": 3387318.366666666
+  },
+  "49명/1일/10%": {
+   "N": 49,
+   "days": 1,
+   "share": 0.1,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 78991.25,
+     "med": 85458,
+     "min": 35000,
+     "max": 203171,
+     "rate": 0.5,
+     "wait": 0
+    },
+    "normal": {
+     "avg": 204718.5205479452,
+     "med": 194872,
+     "min": 100000,
+     "max": 543567,
+     "rate": 0.38421052631578945,
+     "wait": 0
+    },
+    "good": {
+     "avg": 1117789.4436090225,
+     "med": 1029526,
+     "min": 500000,
+     "max": 2748347,
+     "rate": 0.5911111111111111,
+     "wait": 0
+    },
+    "great": {
+     "avg": 4359034.549180328,
+     "med": 4149219,
+     "min": 2000000,
+     "max": 14968193,
+     "rate": 0.6630434782608695,
+     "wait": 0
+    },
+    "master": {
+     "avg": 11780856.8,
+     "med": 10618731,
+     "min": 8000000,
+     "max": 18756931,
+     "rate": 0.22727272727272727,
+     "wait": 0
+    },
+    "legend": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    }
+   },
+   "unsold": 70.2,
+   "unsoldByQ": [
+    3.2,
+    23.4,
+    18.4,
+    12.4,
+    10.2,
+    2.6
+   ],
+   "invValue": 1036000925.8,
+   "transfer": {
+    "avg": 165943980.4,
+    "min": 143301754,
+    "max": 182061124
+   },
+   "burn": 6987153,
+   "food": 96,
+   "sat": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "newbieFirst": 1,
+   "rankerLegendSlots": 0,
+   "rankerFurnLegend": 0,
+   "rankerSlotsQ": -0.6894117647058822,
+   "rankerSpent": 15702625.08,
+   "lifeProIncomeH": 5982043.708333334
+  },
+  "49명/1일/20%": {
+   "N": 49,
+   "days": 1,
+   "share": 0.2,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 82157,
+     "med": 85458,
+     "min": 35000,
+     "max": 203171,
+     "rate": 0.53125,
+     "wait": 0
+    },
+    "normal": {
+     "avg": 177935.45762711865,
+     "med": 174824,
+     "min": 100000,
+     "max": 306895,
+     "rate": 0.3105263157894737,
+     "wait": 0
+    },
+    "good": {
+     "avg": 1065267.1181102362,
+     "med": 1010396,
+     "min": 500000,
+     "max": 2662247,
+     "rate": 0.5644444444444444,
+     "wait": 0
+    },
+    "great": {
+     "avg": 5738333.99382716,
+     "med": 4883332,
+     "min": 2000000,
+     "max": 18444962,
+     "rate": 0.8804347826086957,
+     "wait": 0
+    },
+    "master": {
+     "avg": 21245951.657894738,
+     "med": 21723477,
+     "min": 8000000,
+     "max": 37952528,
+     "rate": 0.5757575757575758,
+     "wait": 0
+    },
+    "legend": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    }
+   },
+   "unsold": 61.4,
+   "unsoldByQ": [
+    3,
+    26.2,
+    19.6,
+    4.4,
+    5.6,
+    2.6
+   ],
+   "invValue": 833850789.8,
+   "transfer": {
+    "avg": 357986609.2,
+    "min": 338540857,
+    "max": 375320941
+   },
+   "burn": 15073163.8,
+   "food": 96,
+   "sat": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "newbieFirst": 1,
+   "rankerLegendSlots": 0,
+   "rankerFurnLegend": 0,
+   "rankerSlotsQ": -0.508235294117647,
+   "rankerSpent": 39714012.04,
+   "lifeProIncomeH": 12436056.366666667
+  },
+  "49명/1일/30%": {
+   "N": 49,
+   "days": 1,
+   "share": 0.3,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 104950.76190476191,
+     "med": 86571,
+     "min": 35000,
+     "max": 253305,
+     "rate": 0.65625,
+     "wait": 0
+    },
+    "normal": {
+     "avg": 191683.8309859155,
+     "med": 187517,
+     "min": 100000,
+     "max": 351223,
+     "rate": 0.3736842105263158,
+     "wait": 0
+    },
+    "good": {
+     "avg": 968643.1926605505,
+     "med": 912503,
+     "min": 500000,
+     "max": 2366468,
+     "rate": 0.48444444444444446,
+     "wait": 0
+    },
+    "great": {
+     "avg": 6489875.153409091,
+     "med": 5344178,
+     "min": 2000000,
+     "max": 24231397,
+     "rate": 0.9565217391304348,
+     "wait": 0
+    },
+    "master": {
+     "avg": 24812369.844444446,
+     "med": 24848173,
+     "min": 8000000,
+     "max": 53602209,
+     "rate": 0.6818181818181818,
+     "wait": 0
+    },
+    "legend": {
+     "avg": 51095297.333333336,
+     "med": 52447336,
+     "min": 43108867,
+     "max": 57729689,
+     "rate": 0.23076923076923078,
+     "wait": 0
+    }
+   },
+   "unsold": 57,
+   "unsoldByQ": [
+    2.2,
+    23.8,
+    23.2,
+    1.6,
+    4.2,
+    2
+   ],
+   "invValue": 703987563.2,
+   "transfer": {
+    "avg": 481356675,
+    "min": 427154125,
+    "max": 502228151
+   },
+   "burn": 20267694.6,
+   "food": 96,
+   "sat": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "newbieFirst": 1,
+   "rankerLegendSlots": 0.04,
+   "rankerFurnLegend": 0.08,
+   "rankerSlotsQ": -0.5741176470588235,
+   "rankerSpent": 48609117.36,
+   "lifeProIncomeH": 17120354.833333332
+  },
+  "49명/7일/1%": {
+   "N": 49,
+   "days": 7,
+   "share": 0.01,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 184463.3969465649,
+     "med": 137243,
+     "min": 35000,
+     "max": 654578,
+     "rate": 0.6858638743455497,
+     "wait": 0.05343511450381679
+    },
+    "normal": {
+     "avg": 471809.0060728745,
+     "med": 382474,
+     "min": 100000,
+     "max": 1743274,
+     "rate": 0.4731800766283525,
+     "wait": 0.25101214574898784
+    },
+    "good": {
+     "avg": 1325379.6893491123,
+     "med": 1204016,
+     "min": 500000,
+     "max": 3691868,
+     "rate": 0.2669826224328594,
+     "wait": 0.5266272189349113
+    },
+    "great": {
+     "avg": 2907681.798076923,
+     "med": 2688391,
+     "min": 2000000,
+     "max": 4809760,
+     "rate": 0.1051567239635996,
+     "wait": 1.5673076923076923
+    },
+    "master": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    },
+    "legend": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    }
+   },
+   "unsold": 486.6,
+   "unsoldByQ": [
+    12,
+    110,
+    179,
+    132,
+    47,
+    6.6
+   ],
+   "invValue": 3752451883.4,
+   "transfer": {
+    "avg": 191446964,
+    "min": 187779596,
+    "max": 193901217
+   },
+   "burn": 8061030.4,
+   "food": 672,
+   "sat": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "newbieFirst": null,
+   "rankerLegendSlots": 0,
+   "rankerFurnLegend": 0,
+   "rankerSlotsQ": 0.12235294117647058,
+   "rankerSpent": 19823291.88,
+   "lifeProIncomeH": 316063.4535714285
+  },
+  "49명/7일/5%": {
+   "N": 49,
+   "days": 7,
+   "share": 0.05,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 189218.11764705883,
+     "med": 166042,
+     "min": 35000,
+     "max": 667823,
+     "rate": 0.5895953757225434,
+     "wait": 0.18627450980392157
+    },
+    "normal": {
+     "avg": 479671.1707317073,
+     "med": 382548,
+     "min": 100000,
+     "max": 1862507,
+     "rate": 0.43967828418230565,
+     "wait": 0.21544715447154472
+    },
+    "good": {
+     "avg": 1973637.8782608695,
+     "med": 1713739,
+     "min": 500000,
+     "max": 5730419,
+     "rate": 0.40069686411149824,
+     "wait": 0.6469565217391304
+    },
+    "great": {
+     "avg": 4852921,
+     "med": 4898930,
+     "min": 2000000,
+     "max": 8077522,
+     "rate": 0.5013477088948787,
+     "wait": 0.9193548387096774
+    },
+    "master": {
+     "avg": 12173791.936507937,
+     "med": 11798981,
+     "min": 8000000,
+     "max": 18453895,
+     "rate": 0.2581967213114754,
+     "wait": 0.5555555555555556
+    },
+    "legend": {
+     "avg": 30000000,
+     "med": 30000000,
+     "min": 30000000,
+     "max": 30000000,
+     "rate": 0.013157894736842105,
+     "wait": 0
+    }
+   },
+   "unsold": 430.2,
+   "unsoldByQ": [
+    14.2,
+    125.4,
+    167.6,
+    74.8,
+    40.8,
+    7.4
+   ],
+   "invValue": 3897298079.4,
+   "transfer": {
+    "avg": 1075773903.8,
+    "min": 1058319830,
+    "max": 1100785935
+   },
+   "burn": 45295938.6,
+   "food": 672,
+   "sat": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "newbieFirst": 5,
+   "rankerLegendSlots": 0,
+   "rankerFurnLegend": 0.04,
+   "rankerSlotsQ": 1.2635294117647056,
+   "rankerSpent": 108049322.4,
+   "lifeProIncomeH": 4758684.4321428565
+  },
+  "49명/7일/10%": {
+   "N": 49,
+   "days": 7,
+   "share": 0.1,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 176123.39814814815,
+     "med": 154487,
+     "min": 35000,
+     "max": 734075,
+     "rate": 0.5869565217391305,
+     "wait": 0.35185185185185186
+    },
+    "normal": {
+     "avg": 464552.65680473374,
+     "med": 381666,
+     "min": 100000,
+     "max": 1731801,
+     "rate": 0.4132029339853301,
+     "wait": 0.3865877712031558
+    },
+    "good": {
+     "avg": 1953847.9915014165,
+     "med": 1931889,
+     "min": 500000,
+     "max": 4568922,
+     "rate": 0.463254593175853,
+     "wait": 0.5949008498583569
+    },
+    "great": {
+     "avg": 5728868.566168009,
+     "med": 5350935,
+     "min": 2000000,
+     "max": 14968193,
+     "rate": 0.7278056951423786,
+     "wait": 0.49712313003452246
+    },
+    "master": {
+     "avg": 17492707.501960784,
+     "med": 18044123,
+     "min": 8000000,
+     "max": 34074637,
+     "rate": 0.5039525691699605,
+     "wait": 0.28627450980392155
+    },
+    "legend": {
+     "avg": 43897113,
+     "med": 43108867,
+     "min": 30000000,
+     "max": 59667080,
+     "rate": 0.12345679012345678,
+     "wait": 0.7
+    }
+   },
+   "unsold": 392,
+   "unsoldByQ": [
+    15.2,
+    144,
+    153,
+    43.8,
+    28.4,
+    7.6
+   ],
+   "invValue": 3477040361.2,
+   "transfer": {
+    "avg": 2187273253,
+    "min": 2152438146,
+    "max": 2227035583
+   },
+   "burn": 92095971.8,
+   "food": 672,
+   "sat": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "newbieFirst": 3,
+   "rankerLegendSlots": 0.08,
+   "rankerFurnLegend": 0.28,
+   "rankerSlotsQ": 1.896470588235294,
+   "rankerSpent": 209901935.12,
+   "lifeProIncomeH": 10634495.036904762
+  },
+  "49명/7일/20%": {
+   "N": 49,
+   "days": 7,
+   "share": 0.2,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 169149.14285714287,
+     "med": 136548,
+     "min": 35000,
+     "max": 522578,
+     "rate": 0.5891089108910891,
+     "wait": 0.31092436974789917
+    },
+    "normal": {
+     "avg": 345539.1582914573,
+     "med": 294072,
+     "min": 100000,
+     "max": 1059386,
+     "rate": 0.308288148721921,
+     "wait": 0.4723618090452261
+    },
+    "good": {
+     "avg": 1615774.0452488689,
+     "med": 1592046,
+     "min": 500000,
+     "max": 2898720,
+     "rate": 0.4258188824662813,
+     "wait": 0.6108597285067874
+    },
+    "great": {
+     "avg": 6813322.208578638,
+     "med": 5639169,
+     "min": 2000000,
+     "max": 22592809,
+     "rate": 0.92890625,
+     "wait": 0.17661900756938603
+    },
+    "master": {
+     "avg": 26582211.75980392,
+     "med": 24330928,
+     "min": 8000000,
+     "max": 57794042,
+     "rate": 0.8176352705410822,
+     "wait": 0.23529411764705882
+    },
+    "legend": {
+     "avg": 61607511.54545455,
+     "med": 57729689,
+     "min": 30000000,
+     "max": 131628231,
+     "rate": 0.39285714285714285,
+     "wait": 0.5454545454545454
+    }
+   },
+   "unsold": 370.4,
+   "unsoldByQ": [
+    16.4,
+    171.6,
+    153.4,
+    13.8,
+    10.2,
+    5
+   ],
+   "invValue": 2330727798.8,
+   "transfer": {
+    "avg": 4219622950.2,
+    "min": 3938246118,
+    "max": 4464995476
+   },
+   "burn": 177668634.2,
+   "food": 672,
+   "sat": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "newbieFirst": 2,
+   "rankerLegendSlots": 0.4,
+   "rankerFurnLegend": 0.76,
+   "rankerSlotsQ": 2.5247058823529414,
+   "rankerSpent": 412741728.48,
+   "lifeProIncomeH": 21339825.52380952
+  },
+  "49명/7일/30%": {
+   "N": 49,
+   "days": 7,
+   "share": 0.3,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 154612.67826086958,
+     "med": 114976,
+     "min": 35000,
+     "max": 490534,
+     "rate": 0.5424528301886793,
+     "wait": 0.1826086956521739
+    },
+    "normal": {
+     "avg": 328125.24281984335,
+     "med": 274762,
+     "min": 100000,
+     "max": 814884,
+     "rate": 0.29552469135802467,
+     "wait": 0.39947780678851175
+    },
+    "good": {
+     "avg": 1443042.965231788,
+     "med": 1386667,
+     "min": 500000,
+     "max": 2565677,
+     "rate": 0.3852040816326531,
+     "wait": 0.7533112582781457
+    },
+    "great": {
+     "avg": 7557152.12933754,
+     "med": 6190838,
+     "min": 2000000,
+     "max": 24754056,
+     "rate": 0.9814241486068112,
+     "wait": 0.09621451104100946
+    },
+    "master": {
+     "avg": 33095114.062753037,
+     "med": 29594112,
+     "min": 8000000,
+     "max": 108750410,
+     "rate": 0.9782178217821782,
+     "wait": 0.1396761133603239
+    },
+    "legend": {
+     "avg": 91583627.67857143,
+     "med": 81463038,
+     "min": 34581927,
+     "max": 191352352,
+     "rate": 0.6829268292682927,
+     "wait": 0.48214285714285715
+    }
+   },
+   "unsold": 356,
+   "unsoldByQ": [
+    19.2,
+    175,
+    153.8,
+    4.6,
+    0.8,
+    2.6
+   ],
+   "invValue": 1243031432.2,
+   "transfer": {
+    "avg": 6094285858.8,
+    "min": 5684736790,
+    "max": 6375320537
+   },
+   "burn": 256601811.8,
+   "food": 672,
+   "sat": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "newbieFirst": 2,
+   "rankerLegendSlots": 1.16,
+   "rankerFurnLegend": 0.52,
+   "rankerSlotsQ": 2.3952941176470586,
+   "rankerSpent": 566441629.28,
+   "lifeProIncomeH": 30705677.103571426
+  },
+  "49명/30일/1%": {
+   "N": 49,
+   "days": 30,
+   "share": 0.01,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 187644.49047619046,
+     "med": 152918,
+     "min": 35000,
+     "max": 654578,
+     "rate": 0.711864406779661,
+     "wait": 0.13095238095238096
+    },
+    "normal": {
+     "avg": 474578.21225879685,
+     "med": 409000,
+     "min": 100000,
+     "max": 1761282,
+     "rate": 0.5216104203670812,
+     "wait": 1.0062429057888762
+    },
+    "good": {
+     "avg": 1213695.503033646,
+     "med": 1156390,
+     "min": 500000,
+     "max": 3691868,
+     "rate": 0.4826943556975506,
+     "wait": 5.000551571980143
+    },
+    "great": {
+     "avg": 3004740.148040639,
+     "med": 2895223,
+     "min": 2000000,
+     "max": 5101989,
+     "rate": 0.24346289752650177,
+     "wait": 2.568940493468795
+    },
+    "master": {
+     "avg": 8000000,
+     "med": 8000000,
+     "min": 8000000,
+     "max": 8000000,
+     "rate": 0.0017271157167530224,
+     "wait": 0.5
+    },
+    "legend": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    }
+   },
+   "unsold": 495.4,
+   "unsoldByQ": [
+    34,
+    282,
+    103.6,
+    48.8,
+    23.4,
+    3.6
+   ],
+   "invValue": 2021846760.6,
+   "transfer": {
+    "avg": 988325532.6,
+    "min": 984319164,
+    "max": 993151194
+   },
+   "burn": 41614182.6,
+   "food": 2880,
+   "sat": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "newbieFirst": 16,
+   "rankerLegendSlots": 0,
+   "rankerFurnLegend": 0,
+   "rankerSlotsQ": 2.710588235294117,
+   "rankerSpent": 95178572.12,
+   "lifeProIncomeH": 744044.4949999999
+  },
+  "49명/30일/5%": {
+   "N": 49,
+   "days": 30,
+   "share": 0.05,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 178343.7506775068,
+     "med": 153478,
+     "min": 35000,
+     "max": 695632,
+     "rate": 0.6201680672268908,
+     "wait": 0.0975609756097561
+    },
+    "normal": {
+     "avg": 434778.9568627451,
+     "med": 370733,
+     "min": 100000,
+     "max": 1862507,
+     "rate": 0.4064824654622742,
+     "wait": 0.8156862745098039
+    },
+    "good": {
+     "avg": 1410396.1917117117,
+     "med": 1242115,
+     "min": 500000,
+     "max": 5730419,
+     "rate": 0.6498829039812647,
+     "wait": 3.2176576576576577
+    },
+    "great": {
+     "avg": 5068267.587201442,
+     "med": 4897406,
+     "min": 2000000,
+     "max": 11170507,
+     "rate": 0.6683734939759036,
+     "wait": 0.7242000901306895
+    },
+    "master": {
+     "avg": 16206402.373029772,
+     "med": 14802940,
+     "min": 8000000,
+     "max": 37952528,
+     "rate": 0.40014015416958654,
+     "wait": 0.5569176882661997
+    },
+    "legend": {
+     "avg": 34171880.06666667,
+     "med": 34581927,
+     "min": 30000000,
+     "max": 52447336,
+     "rate": 0.06944444444444445,
+     "wait": 1.2666666666666666
+    }
+   },
+   "unsold": 491.4,
+   "unsoldByQ": [
+    41.4,
+    327,
+    72.6,
+    30.6,
+    16.2,
+    3.6
+   ],
+   "invValue": 2155297969.8,
+   "transfer": {
+    "avg": 4874980040.2,
+    "min": 4855783260,
+    "max": 4888352821
+   },
+   "burn": 205263094.2,
+   "food": 2880,
+   "sat": [
+    19,
+    20,
+    18,
+    20,
+    20
+   ],
+   "newbieFirst": 5,
+   "rankerLegendSlots": 0,
+   "rankerFurnLegend": 0.6,
+   "rankerSlotsQ": 3.5576470588235294,
+   "rankerSpent": 466048020.2,
+   "lifeProIncomeH": 4905140.5575
+  },
+  "49명/30일/10%": {
+   "N": 49,
+   "days": 30,
+   "share": 0.1,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 162350.78985507245,
+     "med": 132809,
+     "min": 35000,
+     "max": 734075,
+     "rate": 0.4233128834355828,
+     "wait": 0.19202898550724637
+    },
+    "normal": {
+     "avg": 401445.4370546318,
+     "med": 325971,
+     "min": 100000,
+     "max": 1731801,
+     "rate": 0.32293531066223474,
+     "wait": 0.5439429928741093
+    },
+    "good": {
+     "avg": 1395981.7315731572,
+     "med": 1220833,
+     "min": 500000,
+     "max": 4568922,
+     "rate": 0.6126713098180184,
+     "wait": 2.68976897689769
+    },
+    "great": {
+     "avg": 5768628.627176382,
+     "med": 5172491,
+     "min": 2000000,
+     "max": 22346441,
+     "rate": 0.7514220705346986,
+     "wait": 0.4307342922028766
+    },
+    "master": {
+     "avg": 24020695.69455253,
+     "med": 21560171,
+     "min": 8000000,
+     "max": 93045949,
+     "rate": 0.7075017205781142,
+     "wait": 0.29571984435797666
+    },
+    "legend": {
+     "avg": 59956714.961538464,
+     "med": 55175790,
+     "min": 30000000,
+     "max": 124447013,
+     "rate": 0.23963133640552994,
+     "wait": 0.9230769230769231
+    }
+   },
+   "unsold": 524,
+   "unsoldByQ": [
+    57.2,
+    343.6,
+    81.4,
+    37.2,
+    3.2,
+    1.4
+   ],
+   "invValue": 1367794105.4,
+   "transfer": {
+    "avg": 9007979359.2,
+    "min": 8679261304,
+    "max": 9278419554
+   },
+   "burn": 379284163.2,
+   "food": 2880,
+   "sat": [
+    16,
+    16,
+    15,
+    18,
+    17
+   ],
+   "newbieFirst": 3,
+   "rankerLegendSlots": 0.68,
+   "rankerFurnLegend": 1.24,
+   "rankerSlotsQ": 3.9764705882352938,
+   "rankerSpent": 853162148.44,
+   "lifeProIncomeH": 9627119.55138889
+  },
+  "49명/30일/20%": {
+   "N": 49,
+   "days": 30,
+   "share": 0.2,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 141574.79910714287,
+     "med": 94799,
+     "min": 35000,
+     "max": 559832,
+     "rate": 0.33990895295902884,
+     "wait": 0.19196428571428573
+    },
+    "normal": {
+     "avg": 312855.27397260274,
+     "med": 267547,
+     "min": 100000,
+     "max": 1059386,
+     "rate": 0.21960391075457508,
+     "wait": 0.6872146118721462
+    },
+    "good": {
+     "avg": 1209995.385020243,
+     "med": 1127758,
+     "min": 500000,
+     "max": 2898720,
+     "rate": 0.5350953206239168,
+     "wait": 2.582995951417004
+    },
+    "great": {
+     "avg": 6338238.035065349,
+     "med": 5430869,
+     "min": 2000000,
+     "max": 25020174,
+     "rate": 0.8450969827586207,
+     "wait": 0.19413452343002868
+    },
+    "master": {
+     "avg": 31892967.39427774,
+     "med": 27149597,
+     "min": 8000000,
+     "max": 114065513,
+     "rate": 0.9521594684385382,
+     "wait": 0.14096301465457084
+    },
+    "legend": {
+     "avg": 112408861.05,
+     "med": 83251321,
+     "min": 30000000,
+     "max": 382707224,
+     "rate": 0.6926406926406926,
+     "wait": 0.46875
+    }
+   },
+   "unsold": 508.2,
+   "unsoldByQ": [
+    56,
+    354,
+    69,
+    29,
+    0.2,
+    0
+   ],
+   "invValue": 644237600.6,
+   "transfer": {
+    "avg": 16504455492.4,
+    "min": 15666768104,
+    "max": 17405103313
+   },
+   "burn": 694925298.8,
+   "food": 2880,
+   "sat": [
+    17,
+    16,
+    13,
+    15,
+    16
+   ],
+   "newbieFirst": 2,
+   "rankerLegendSlots": 2.96,
+   "rankerFurnLegend": 1.08,
+   "rankerSlotsQ": 4.035294117647059,
+   "rankerSpent": 1345385287.4,
+   "lifeProIncomeH": 17964335.204444446
+  },
+  "49명/30일/30%": {
+   "N": 49,
+   "days": 30,
+   "share": 0.3,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 127326,
+     "med": 93641,
+     "min": 35000,
+     "max": 490534,
+     "rate": 0.2931547619047619,
+     "wait": 0.15228426395939088
+    },
+    "normal": {
+     "avg": 290699.5369897959,
+     "med": 244167,
+     "min": 100000,
+     "max": 879952,
+     "rate": 0.19084712755598832,
+     "wait": 0.7104591836734694
+    },
+    "good": {
+     "avg": 1151267.4244604316,
+     "med": 1068493,
+     "min": 500000,
+     "max": 2565677,
+     "rate": 0.5322271857051691,
+     "wait": 2.407673860911271
+    },
+    "great": {
+     "avg": 6856390.625612745,
+     "med": 5443722,
+     "min": 2000000,
+     "max": 28089713,
+     "rate": 0.8687782805429864,
+     "wait": 0.08272058823529412
+    },
+    "master": {
+     "avg": 34362478.74805195,
+     "med": 30164413,
+     "min": 8000000,
+     "max": 118810701,
+     "rate": 0.995475113122172,
+     "wait": 0.048701298701298704
+    },
+    "legend": {
+     "avg": 125253545.96728972,
+     "med": 103720652,
+     "min": 30000000,
+     "max": 388907922,
+     "rate": 0.9029535864978903,
+     "wait": 0.22897196261682243
+    }
+   },
+   "unsold": 519.6,
+   "unsoldByQ": [
+    60.6,
+    354,
+    64.4,
+    40.6,
+    0,
+    0
+   ],
+   "invValue": 663301166,
+   "transfer": {
+    "avg": 19994687577.6,
+    "min": 18280737256,
+    "max": 20881416709
+   },
+   "burn": 841882451.4,
+   "food": 2880,
+   "sat": [
+    15,
+    15,
+    13,
+    14,
+    12
+   ],
+   "newbieFirst": 2,
+   "rankerLegendSlots": 3.12,
+   "rankerFurnLegend": 0.68,
+   "rankerSlotsQ": 3.8117647058823523,
+   "rankerSpent": 1263162022.92,
+   "lifeProIncomeH": 21696830.258055553
+  },
+  "49명/90일/1%": {
+   "N": 49,
+   "days": 90,
+   "share": 0.01,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 169804.96675191817,
+     "med": 136702,
+     "min": 35000,
+     "max": 654578,
+     "rate": 0.4939987365761213,
+     "wait": 0.8695652173913043
+    },
+    "normal": {
+     "avg": 409757.1316526611,
+     "med": 366718,
+     "min": 90000,
+     "max": 1761282,
+     "rate": 0.3283135992642833,
+     "wait": 3.2787114845938374
+    },
+    "good": {
+     "avg": 1105912.1160071942,
+     "med": 1014982,
+     "min": 500000,
+     "max": 3691868,
+     "rate": 0.35963777490297544,
+     "wait": 4.509592326139089
+    },
+    "great": {
+     "avg": 3581213.468625498,
+     "med": 3496489,
+     "min": 2000000,
+     "max": 9488132,
+     "rate": 0.285917698989036,
+     "wait": 1.3481075697211156
+    },
+    "master": {
+     "avg": 12101562.84341637,
+     "med": 11495698,
+     "min": 7200000,
+     "max": 21723477,
+     "rate": 0.09255599472990778,
+     "wait": 0.9928825622775801
+    },
+    "legend": {
+     "avg": null,
+     "med": null,
+     "min": null,
+     "max": 0,
+     "rate": 0,
+     "wait": null
+    }
+   },
+   "unsold": 601.2,
+   "unsoldByQ": [
+    95.8,
+    380.6,
+    61.2,
+    39.8,
+    20.6,
+    3.2
+   ],
+   "invValue": 1680831593,
+   "transfer": {
+    "avg": 2960958554.2,
+    "min": 2921367126,
+    "max": 2979035041
+   },
+   "burn": 124672876,
+   "food": 8640,
+   "sat": [
+    42,
+    44,
+    42,
+    42,
+    42
+   ],
+   "newbieFirst": 19,
+   "rankerLegendSlots": 0,
+   "rankerFurnLegend": 0,
+   "rankerSlotsQ": 3.1905882352941184,
+   "rankerSpent": 283144673.68,
+   "lifeProIncomeH": 850975.7016666665
+  },
+  "49명/90일/5%": {
+   "N": 49,
+   "days": 90,
+   "share": 0.05,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 163157.1766055046,
+     "med": 132809,
+     "min": 35000,
+     "max": 695632,
+     "rate": 0.2631261315630658,
+     "wait": 0.10321100917431193
+    },
+    "normal": {
+     "avg": 397362.79115479114,
+     "med": 327737,
+     "min": 100000,
+     "max": 1862507,
+     "rate": 0.22131593257205004,
+     "wait": 2.288943488943489
+    },
+    "good": {
+     "avg": 1336303.0179372197,
+     "med": 1220833,
+     "min": 450000,
+     "max": 5730419,
+     "rate": 0.35801725867951034,
+     "wait": 3.0431614349775784
+    },
+    "great": {
+     "avg": 4599578.880426306,
+     "med": 4394999,
+     "min": 2000000,
+     "max": 11170507,
+     "rate": 0.5075197889182058,
+     "wait": 0.6402391473875747
+    },
+    "master": {
+     "avg": 20511578.337127373,
+     "med": 19145248,
+     "min": 7200000,
+     "max": 55788198,
+     "rate": 0.5567290283645142,
+     "wait": 0.3745257452574526
+    },
+    "legend": {
+     "avg": 82731918.54491018,
+     "med": 73249974,
+     "min": 30000000,
+     "max": 243131767,
+     "rate": 0.33134920634920634,
+     "wait": 0.5029940119760479
+    }
+   },
+   "unsold": 598,
+   "unsoldByQ": [
+    107,
+    372.6,
+    69.8,
+    37.2,
+    10.4,
+    1
+   ],
+   "invValue": 1383017468.6,
+   "transfer": {
+    "avg": 14250450552.4,
+    "min": 13746617950,
+    "max": 14577130247
+   },
+   "burn": 600020163.8,
+   "food": 8640,
+   "sat": [
+    19,
+    20,
+    18,
+    20,
+    20
+   ],
+   "newbieFirst": 5,
+   "rankerLegendSlots": 3.16,
+   "rankerFurnLegend": 2.88,
+   "rankerSlotsQ": 4.185882352941177,
+   "rankerSpent": 1312308653,
+   "lifeProIncomeH": 4648707.548055556
+  },
+  "49명/90일/10%": {
+   "N": 49,
+   "days": 90,
+   "share": 0.1,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 152209.93610223642,
+     "med": 114547,
+     "min": 35000,
+     "max": 734075,
+     "rate": 0.19190680564071122,
+     "wait": 0.1757188498402556
+    },
+    "normal": {
+     "avg": 383264.1247484909,
+     "med": 297107,
+     "min": 100000,
+     "max": 1731801,
+     "rate": 0.15936297563061136,
+     "wait": 1.5365526492287056
+    },
+    "good": {
+     "avg": 1265130.1900224215,
+     "med": 1066538,
+     "min": 500000,
+     "max": 4568922,
+     "rate": 0.34627329192546585,
+     "wait": 2.5524103139013454
+    },
+    "great": {
+     "avg": 5344477.109854604,
+     "med": 4883332,
+     "min": 2000000,
+     "max": 22346441,
+     "rate": 0.5461994201437035,
+     "wait": 0.3782598661435495
+    },
+    "master": {
+     "avg": 25111926.462439418,
+     "med": 21723477,
+     "min": 8000000,
+     "max": 106824966,
+     "rate": 0.7388839152491794,
+     "wait": 0.23747980613893377
+    },
+    "legend": {
+     "avg": 117857949.02694611,
+     "med": 92139459,
+     "min": 30000000,
+     "max": 476273488,
+     "rate": 0.6472868217054264,
+     "wait": 0.25748502994011974
+    }
+   },
+   "unsold": 614.8,
+   "unsoldByQ": [
+    110,
+    371.8,
+    69,
+    50.8,
+    13.2,
+    0
+   ],
+   "invValue": 1265818489.8,
+   "transfer": {
+    "avg": 24668151659,
+    "min": 21633516773,
+    "max": 26618421687
+   },
+   "burn": 1038660293.8,
+   "food": 8640,
+   "sat": [
+    16,
+    16,
+    15,
+    18,
+    17
+   ],
+   "newbieFirst": 3,
+   "rankerLegendSlots": 7.08,
+   "rankerFurnLegend": 2.36,
+   "rankerSlotsQ": 4.416470588235295,
+   "rankerSpent": 2164170065.76,
+   "lifeProIncomeH": 8392393.841481483
+  },
+  "49명/90일/20%": {
+   "N": 49,
+   "days": 90,
+   "share": 0.2,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 134408.13821138212,
+     "med": 93641,
+     "min": 35000,
+     "max": 559832,
+     "rate": 0.15175817396668723,
+     "wait": 0.18292682926829268
+    },
+    "normal": {
+     "avg": 301482.88986354775,
+     "med": 267547,
+     "min": 100000,
+     "max": 1059386,
+     "rate": 0.11108705067128627,
+     "wait": 1.2309941520467835
+    },
+    "good": {
+     "avg": 1178406.1187017001,
+     "med": 1073074,
+     "min": 500000,
+     "max": 2898720,
+     "rate": 0.3109978850221111,
+     "wait": 2.2581143740340033
+    },
+    "great": {
+     "avg": 5762513.139616464,
+     "med": 4883332,
+     "min": 2000000,
+     "max": 25020174,
+     "rate": 0.5282925623918953,
+     "wait": 0.2146866230121609
+    },
+    "master": {
+     "avg": 29297993.964127094,
+     "med": 24266071,
+     "min": 8000000,
+     "max": 115266146,
+     "rate": 0.8693198693198693,
+     "wait": 0.11650153741031773
+    },
+    "legend": {
+     "avg": 131487435.98222223,
+     "med": 108434649,
+     "min": 30000000,
+     "max": 451226442,
+     "rate": 0.8637236084452975,
+     "wait": 0.16666666666666666
+    }
+   },
+   "unsold": 610,
+   "unsoldByQ": [
+    108.6,
+    371.8,
+    72.8,
+    47.6,
+    9.2,
+    0
+   ],
+   "invValue": 1209662991.6,
+   "transfer": {
+    "avg": 33006725947.4,
+    "min": 30268795682,
+    "max": 34480557146
+   },
+   "burn": 1389758124.2,
+   "food": 8640,
+   "sat": [
+    17,
+    16,
+    13,
+    15,
+    16
+   ],
+   "newbieFirst": 2,
+   "rankerLegendSlots": 4.4,
+   "rankerFurnLegend": 1.16,
+   "rankerSlotsQ": 4.258823529411766,
+   "rankerSpent": 1924855936.92,
+   "lifeProIncomeH": 11586335.67462963
+  },
+  "49명/90일/30%": {
+   "N": 49,
+   "days": 90,
+   "share": 0.3,
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ],
+   "price": {
+    "rough": {
+     "avg": 122163.78341013825,
+     "med": 93641,
+     "min": 35000,
+     "max": 490534,
+     "rate": 0.132640586797066,
+     "wait": 0.14746543778801843
+    },
+    "normal": {
+     "avg": 280612.37694013305,
+     "med": 244167,
+     "min": 100000,
+     "max": 879952,
+     "rate": 0.09482758620689655,
+     "wait": 1.1097560975609757
+    },
+    "good": {
+     "avg": 1148126.6857701074,
+     "med": 1051789,
+     "min": 500000,
+     "max": 2565677,
+     "rate": 0.2947499760053748,
+     "wait": 2.102572451970042
+    },
+    "great": {
+     "avg": 6016847.056271186,
+     "med": 4883332,
+     "min": 1904823,
+     "max": 28089713,
+     "rate": 0.5425453653751839,
+     "wait": 0.12994350282485875
+    },
+    "master": {
+     "avg": 32695841.934381615,
+     "med": 27565681,
+     "min": 8000000,
+     "max": 124213232,
+     "rate": 0.9541257934218119,
+     "wait": 0.05261566374357424
+    },
+    "legend": {
+     "avg": 133107679.83236994,
+     "med": 113233764,
+     "min": 30000000,
+     "max": 476273488,
+     "rate": 0.9575645756457565,
+     "wait": 0.09441233140655106
+    }
+   },
+   "unsold": 607.8,
+   "unsoldByQ": [
+    103.4,
+    380.2,
+    72.4,
+    44,
+    7.8,
+    0
+   ],
+   "invValue": 1097769549.2,
+   "transfer": {
+    "avg": 39451239425.2,
+    "min": 36658280579,
+    "max": 42395534910
+   },
+   "burn": 1661106075.6,
+   "food": 8640,
+   "sat": [
+    15,
+    15,
+    13,
+    14,
+    12
+   ],
+   "newbieFirst": 2,
+   "rankerLegendSlots": 3.24,
+   "rankerFurnLegend": 0.68,
+   "rankerSlotsQ": 4.1905882352941175,
+   "rankerSpent": 1780760925.32,
+   "lifeProIncomeH": 13620306.847685184
+  }
+ }
+}

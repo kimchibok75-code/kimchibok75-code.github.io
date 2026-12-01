@@ -1,0 +1,21 @@
+﻿제작법,이름,종류,정규,개당원가,정규개당원가,배율,판정,메모
+make_ingot_iron,일반 주괴 (철광석 사용),가공 대체,make_ingot,1450,1300,1.12,정규 이상,
+make_fine_ingot_gold,고급 주괴 (금광석 사용),가공 대체,make_fine_ingot,16650,13800,1.21,정규 이상,
+make_cloth_drop_mine,직물 (거미줄 사용),가공 대체,make_cloth,13163,12300,1.07,정규 이상,
+make_ring_tusk_boss_forest,엄니 반지 (깊은 숲 재료),장신구 대체,make_ring_tusk,248400,218400,1.14,정규 이상,보통 평가가치 439550 (정규 421091) · 사냥소재면 전투 성향 O
+make_ring_copper_drop_canyon,구리 반지 (바위 협곡 재료),장신구 대체,make_ring_copper,178400,36600,4.87,정규 이상,보통 평가가치 393631 (정규 232159) · 사냥소재면 전투 성향 O
+make_ear_ember_drop_factory,화염 귀걸이 (고장 난 공장 재료),장신구 대체,make_ear_ember,193400,493500,0.39,⚠ 정규보다 쌈,보통 평가가치 404368 (정규 552570) · 사냥소재면 전투 성향 O
+make_neck_canyon_boss_factory,협곡의 목걸이 (고장 난 공장 재료),장신구 대체,make_neck_canyon,493400,453000,1.09,정규 이상,보통 평가가치 552532 (정규 537020) · 사냥소재면 전투 성향 O
+make_neck_canyon_boss_mine,협곡의 목걸이 (버려진 폐광 재료),장신구 대체,make_neck_canyon,973400,453000,2.15,정규 이상,보통 평가가치 692982 (정규 537020) · 사냥소재면 전투 성향 O
+make_ear_ember_drop_swamp,화염 귀걸이 (독안개 늪지 재료),장신구 대체,make_ear_ember,293400,493500,0.59,⚠ 정규보다 쌈,보통 평가가치 464634 (정규 552570) · 사냥소재면 전투 성향 O
+make_ear_library_boss_volcano,금서의 귀걸이 (화산 지대 재료),장신구 대체,make_ear_library,3341000,3240000,1.03,정규 이상,보통 평가가치 1045322 (정규 1034681) · 사냥소재면 전투 성향 O
+make_brace_clock_drop_snow,태엽 팔찌 (설원 지대 재료),장신구 대체,make_brace_clock,2116000,1625000,1.3,정규 이상,보통 평가가치 897697 (정규 822071) · 사냥소재면 전투 성향 O
+make_ear_library_boss_snow,금서의 귀걸이 (설원 지대 재료),장신구 대체,make_ear_library,3521000,3240000,1.09,정규 이상,보통 평가가치 1063768 (정규 1034681) · 사냥소재면 전투 성향 O
+make_ear_library_boss_clock,금서의 귀걸이 (시계태엽 성채 재료),장신구 대체,make_ear_library,3701000,3240000,1.14,정규 이상,보통 평가가치 1081594 (정규 1034681) · 사냥소재면 전투 성향 O
+make_brace_clock_drop_library,태엽 팔찌 (봉인된 마도서관 재료),장신구 대체,make_brace_clock,2201000,1625000,1.35,정규 이상,보통 평가가치 909560 (정규 822071) · 사냥소재면 전투 성향 O
+make_special_plank_gold,특수 판자 (황금목 사용),가공 대체,make_special_plank,30100,27300,1.1,정규 이상,
+make_brace_wood_sap,원목 팔찌 (수액 사용),장신구 대체,make_brace_wood,21800,26000,0.84,⚠ 정규보다 쌈,보통 평가가치 195334 (정규 207149) · 사냥소재면 전투 성향 X
+make_up_fine_plank,고급 판자 (일반 판자로 승급),승급,make_fine_plank,3700,3100,1.19,정규 이상,
+make_up_special_plank,특수 판자 (고급 판자로 승급),승급,make_special_plank,32200,27300,1.18,정규 이상,
+make_up_fine_ingot,고급 주괴 (일반 주괴로 승급),승급,make_fine_ingot,16400,13800,1.19,정규 이상,
+make_up_special_ingot,특수 주괴 (고급 주괴로 승급),승급,make_special_ingot,255400,211000,1.21,정규 이상,

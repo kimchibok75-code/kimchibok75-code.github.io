@@ -1,0 +1,13 @@
+﻿규칙,품질,종류마다 고른 수,10개 효과 평균 채움%,적용값이 상한 넘은 횟수,가구 1개가 혼자 상한 넘은 비율%,"버려지는 몫(효과마다 상한 대비, 평균)"
+전,보통,1,19.5,0,0,hp:0% attack:0% combat_xp:0% life_xp:0% fish_xp:0% farm_xp:0% life_gold:0% gather_speed:0% move:0% luck:0%
+전,보통,20,23.14,0,0,hp:0% attack:0.05% combat_xp:0.03% life_xp:0.1% fish_xp:0.09% farm_xp:0.01% life_gold:0.08% gather_speed:0% move:0.04% luck:0%
+전,걸작,1,52.2,0,0,hp:6.79% attack:10.64% combat_xp:7.07% life_xp:7.37% fish_xp:8.44% farm_xp:10.35% life_gold:6.86% gather_speed:8.37% move:6.73% luck:8.66%
+전,걸작,20,57.18,0,0,hp:15.1% attack:16.8% combat_xp:11.17% life_xp:13.04% fish_xp:14.46% farm_xp:14.57% life_gold:14.54% gather_speed:14.14% move:12% luck:16.56%
+전,전설,1,65.91,0,17.95,hp:32.06% attack:42.73% combat_xp:32.84% life_xp:32.67% fish_xp:35.62% farm_xp:41.96% life_gold:30.83% gather_speed:35.32% move:32.57% luck:36.45%
+전,전설,20,69.21,0,35.71,hp:52.39% attack:56.08% combat_xp:42.17% life_xp:49.03% fish_xp:50.47% farm_xp:50.64% life_gold:50.51% gather_speed:49.92% move:47.16% luck:56.17%
+후,보통,1,12.17,0,0,hp:0% attack:0% combat_xp:0% life_xp:0% fish_xp:0% farm_xp:0% life_gold:0% gather_speed:0% move:0% luck:0%
+후,보통,20,14.48,0,0,hp:0% attack:0% combat_xp:0% life_xp:0% fish_xp:0% farm_xp:0% life_gold:0% gather_speed:0% move:0% luck:0%
+후,걸작,1,36.98,0,0,hp:0.86% attack:1.59% combat_xp:1.05% life_xp:1.02% fish_xp:0.91% farm_xp:1.65% life_gold:0.69% gather_speed:0.81% move:0.9% luck:1.01%
+후,걸작,20,42.23,0,0,hp:2.89% attack:3.92% combat_xp:2.51% life_xp:3.34% fish_xp:2.32% farm_xp:3.71% life_gold:2.66% gather_speed:2.63% move:2.25% luck:3.25%
+후,전설,1,53.58,0,0,hp:9.24% attack:13.7% combat_xp:10.82% life_xp:10.24% fish_xp:9.46% farm_xp:13.54% life_gold:8.86% gather_speed:10.79% move:9.8% luck:9.43%
+후,전설,20,57.75,0,0,hp:17.41% attack:21.43% combat_xp:16.82% life_xp:19.19% fish_xp:16.2% farm_xp:20.11% life_gold:18.14% gather_speed:16.37% move:16.52% luck:20.35%

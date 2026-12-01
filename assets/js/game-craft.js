@@ -1,0 +1,164 @@
+// 가공 · 제작 · 장신구 (2026-11-25 생활 대개편 4단계) — 화면(game.html)과 서버(game-worker)가 같이 씀
+// 원본: 개발패키지 V1.1 02_상세규칙 [4] 제작 · [5] 장신구, 06_recipes · 07_accessories · 08_quality · 09_options · 10_slots (game-life-data.js)
+// - 제작 숙련도 = 기존 생활 레벨 (따로 제작 레벨 없음). 실패 없음. 품질은 장신구만 6단계 (가공품 · 소모품은 품질 없음)
+// - 주문할 때 재료 · 골드를 먼저 냄 (시작 전 취소만 돌려줌). 대기열은 공방 · 세공소 공용 3칸 (통합 생활 Lv.175부터 4칸), 한 번에 하나씩 차례로 (동시 제작 1개)
+//   주문당 수량 1~20, 한 주문 안에서도 하나씩. 접속을 끊어도 시간으로 진행 (서버가 시각으로 계산)
+// - 결과(품질 · 옵션)는 주문할 때 서버가 정한 씨앗(seed)과 순번으로 정해짐 → 다시 접속하거나 여러 번 받아도 같은 결과 (재추첨 불가)
+// - 장신구 실물은 mk_items 한 곳에만 (경매장과 같은 표). 캐릭터에는 장착한 uuid만 (life.acc)
+import { LIFE_DATA } from './game-life-data.js';
+import { gmFx, LDISH } from './game-legend.js';   // 2026-11-26 전설 물고기 (표에 줄을 더함)
+import { MAT_BY, lifeState, lifeSum, rand01, hash32, ECON_V2, LIFE6 } from './game-life.js';
+import { ACC_OPT, ACC_OPTS, accOptN, ACC_SLOTS, FOOD_BIG, LURES, FOOD_LIST, furnFxC, accFx, titleFx } from './game-rules.js';
+import { FURN_BY as FURN_BY_HS, furnRollOpt } from './game-house.js';   // 2026-11-30 가구 옵션 랜덤
+
+export const CRAFT = { queue: 3, queue175: 4, qtyMax: 20, procMax: 100, bag: 100, salvage: .3 };   // 2026-11-25 사용자: 가공은 주문당 100개까지 (V1.1은 20, 장신구는 20 그대로)
+export const qtyMaxOf = r => (r?.uniq ? CRAFT.qtyMax : CRAFT.procMax);   // 장신구 · 가구 20 · 가공 100
+export const FACS = { workshop: { n: '공방', i: '🪚', sk: 'wood' }, jeweler: { n: '세공소', i: '💎', sk: 'mine' }, restaurant: { n: '레스토랑', i: '🍽️', sk: 'fish' } };   // 2026-11-25 6단계 카페 요리 (요리 레벨은 따로 없음)
+const FAC_OF = { 공방: 'workshop', 세공소: 'jeweler', 카페: 'restaurant' };   // 2026-11-28 사용자: 요리는 레스토랑 (자동 데이터의 fac '카페' 그대로 → 건물만 레스토랑)
+export const ACC_BY = Object.fromEntries(LIFE_DATA.accessories.map(a => [a.id, a]));
+export const QUALS = LIFE_DATA.quality;   // rough 조잡함 → legend 전설 (mul · margin · opts · p0 · p100)
+export const QUAL_BY = Object.fromEntries(QUALS.map(q => [q.id, q]));
+// 1차(phase 1) 제작법만: 가공 19 · 장신구 30 (가구 · 요리는 5 · 6단계)
+// 2026-11-25 5단계: 가구 14종(공방, phase 2)도. uniq = 개별 아이템(장신구 · 가구, 품질 있음), furn = 가구(옵션 없음)
+export const RECIPES = LIFE_DATA.recipes.filter(r => FAC_OF[r.fac] && (r.phase === 1 || (r.phase === 2 && r.type === '가구') || (r.phase === 3 && r.type === '소모품' && LIFE6.cook))).map(r => ({ ...r, bld: FAC_OF[r.fac], acc: r.type === '장신구', furn: r.type === '가구', uniq: r.type === '장신구' || r.type === '가구', hunt: Object.keys(r.in).some(id => /^(drop|boss)_/.test(id)) }));
+// 2026-11-25 사용자: 아래 단계 가공품 → 위 단계로 승급 (모아 둔 목재 · 석재 쓸 곳). V1.1 표에 없는 추가 제작법 (보고서에 적음)
+// 기준 원가가 바로 만드는 것(그 단계 원물)보다 늘 비싸게 (×1.14~1.44) → 승급으로 이익이 나지 않음. 레벨 조건 · 숙련 가중치는 바로 만드는 제작법과 같음
+// 2026-11-25 6단계 (GPT): 경제 재조정 뒤 승급 원가 = 바로 만들기의 1.15~1.4배로 다시 맞춤 (ECON_V2 꺼짐이면 예전 값)
+const UPG = ECON_V2 ? [['make_up_fine_plank', 'make_fine_plank', { plank: 30, wood: 60 }, 100], ['make_up_special_plank', 'make_special_plank', { fine_plank: 9, wood: 200 }, 300],
+  ['make_up_fine_ingot', 'make_fine_ingot', { ingot: 11, stone: 60 }, 300], ['make_up_special_ingot', 'make_special_ingot', { fine_ingot: 18, stone: 200 }, 1000]]
+  : [['make_up_fine_plank', 'make_fine_plank', { plank: 20, wood: 30 }, 100], ['make_up_special_plank', 'make_special_plank', { fine_plank: 4, wood: 60 }, 300],
+  ['make_up_fine_ingot', 'make_fine_ingot', { ingot: 4, stone: 30 }, 300], ['make_up_special_ingot', 'make_special_ingot', { fine_ingot: 7, stone: 100 }, 1000]];
+// 2026-11-25 6단계 (GPT 4번): 비싼 원물 대체 제작법 = 개당 원가가 정규 제작법의 1.0~1.25배가 되게 수량 조정 (바뀐 재료 값 기준)
+const ALT_FIX = { make_ingot_iron: { in: { iron: 4 }, qty: 2 }, make_fine_ingot_gold: { qty: 2 }, make_cloth_drop_mine: { qty: 8 }, make_special_plank_gold: { in: { gold_wood: 1 }, qty: 3 } };
+if (ECON_V2) for (const r of RECIPES) if (ALT_FIX[r.id]) Object.assign(r, ALT_FIX[r.id], { alt: 1 });
+export const UPG_IDS = new Set(UPG.map(u => u[0]));
+for (const [id, base, inn, fee] of UPG) { const B = RECIPES.find(r => r.id === base); if (!B) continue; const from = Object.keys(inn)[0];
+  RECIPES.push({ ...B, id, in: inn, fee, sec: 20, n: `${MAT_BY[B.out]?.n || B.out} (${MAT_BY[from]?.n || from}로 승급)`, up: 1, hunt: false }); }
+// 2026-11-25 7단계: 특수 미끼 · 특수 비료 (카페, V1.1 표에 없는 추가 제작법). 남아도는 식재료를 많이 씀. 결과 1개 = 미끼 30번 / 비료 20번 (game-rules.js LURES)
+// 값 = 이 제작법 원가 그대로 (아래 recB) → 만들어 팔아도 이익 없음. 분해 없음 (스택 아이템)
+export const LURE_RECIPES = [['make_lure_bait', 'lure_bait', { fish_common: 30, grain: 20, sap: 1 }, 500], ['make_lure_bait_gold', 'lure_bait_gold', { fish_rare: 5, fruit: 15, fiber: 2, sap: 3 }, 2000],   /* 2026-12-01 사용자: 전설 확률 ×1.3을 더한 만큼 재료 · 제작비를 더 받음 (예전 2 · 6 · 1 · 2, 1000) */   /* 2026-11-30 지시서 33: 반짝 미끼 재료 고급 생선살 10 → 2 · 과일 20 → 6 (10단계 수입 ÷ 포기한 원물 판매가 1.63, plan/경제검증/G_최종/g2) */
+  ['make_lure_fert', 'lure_fert', { vegetable: 30, grain: 20, fiber: 1 }, 500], ['make_lure_fert_gold', 'lure_fert_gold', { fruit: 20, vegetable: 20, fiber: 3, sap: 2 }, 2000]];   /* 2026-12-01 사용자: 예전 8 · 8 · 2 · 1, 1000 */   // 2026-11-30 지시서 33: 반짝 비료 과일 25 → 8 · 채소 30 → 8 (10단계 1.71)
+for (const [, out] of LURE_RECIPES) if (MAT_BY[out] && LURES[out]) MAT_BY[out].n = LURES[out].n;   // 2026-12-01 사용자: 이름에 횟수 (특수 미끼 ×30)
+if (LIFE6.cook) for (const [id, out, inn, fee] of LURE_RECIPES) RECIPES.push({ id, n: MAT_BY[out]?.n || out, fac: '카페', phase: 3, in: inn, fee, sec: 20, min: 0, w: { fish: .5, farm: .5 }, out, qty: 1, type: '소모품', bld: 'restaurant', acc: false, furn: false, uniq: false, hunt: false, lure: 1 });
+// 🍱 2026-12-01 사용자: 대용량 음식 = 레스토랑 제작법 (일반 요리처럼 주문 → 대기열). 같은 음식 10개 → 1개, 효과 그대로 · 2시간 (game-rules FOOD_BIG)
+//   재료 표에도 넣음 (matAdd가 MAT_BY만 받음). 요리 경험치 있음 · 경매장 거래 됨 (사용자), '요리 하나 더'만 없음 (공짜로 늘어나지 않게)
+if (LIFE6.cook) for (const F of LIFE_DATA.food) { if (F.legend) continue; const base = RECIPES.find(r => r.out === F.id && r.bld === 'restaurant'), m = MAT_BY[F.id]; if (!base || !m) continue; const id = F.id + '_big';
+  MAT_BY[id] = { ...m, id, n: '대용량 ' + m.n, v: m.v * FOOD_BIG.n, v0: m.v * FOOD_BIG.n, big: F.id };
+  RECIPES.push({ id: 'make_big_' + F.id, n: '대용량 ' + m.n, fac: '카페', phase: 3, in: { [F.id]: FOOD_BIG.n }, fee: 0, sec: base.sec * 2, min: base.min, w: base.w, out: id, qty: 1, type: '소모품', bld: 'restaurant', acc: false, furn: false, uniq: false, hunt: false, big: 1 }); }
+// 화면 이름: 데이터 이름이 id 그대로인 가공 제작법은 결과물 이름으로, 같은 결과물의 다른 제작법은 (주재료 이름) 붙임
+for (const r of RECIPES) { const first = RECIPES.find(q => q.out === r.out), base = ACC_BY[r.out]?.n || MAT_BY[r.out]?.n || r.out, alt = first !== r, k = Object.keys(r.in).find(id => !(id in first.in)) || Object.keys(r.in)[0], main = MAT_BY[k]?.n || k;
+  if (/^[a-z_]+( 대체 제작)?$/.test(r.n) || /대체$|형$/.test(r.n)) r.n = alt ? `${base} (${main} 사용)` : base; }
+export const REC_BY = Object.fromEntries(RECIPES.map(r => [r.id, r]));
+// 2026-11-27 사용자: 🌟 전설 요리 (전설 물고기 1 + 전설 채소 · 과일 1)도 레스토랑 대기열에서 오래 (30분). RECIPES에는 없음 (요리 목록에 안 나옴) — 결과(어떤 요리인지)는 받을 때 서버가 정함
+export const LD_SEC = 1800, LD_LV = 40;   // 2026-11-27 사용자: 전설 요리는 요리 Lv.40부터
+REC_BY.make_ldish = { id: 'make_ldish', n: '전설 요리', bld: 'restaurant', fac: '카페', sec: LD_SEC, in: {}, fee: 0, qty: 1, out: 'ldish', ld: 1, uniq: false, min: LD_LV, w: { fish: .5, farm: .5 }, type: '요리' };
+// 2026-11-25 6단계: 재료 값이 바뀌었으니 가공품 · 장신구 · 가구 · 요리 기준 가치를 다시 계산 (배율을 또 곱하지 않음)
+// 가공품 = 정규 제작법(그 결과물의 첫 제작법 = 가장 싼 원물) 원가 ÷ 결과 수. 대체 · 승급 제작법으로 만들어도 같은 값 (02 [9])
+// 장신구 · 가구 · 요리 = 첫 제작법 원가 B (장신구 품질 · 옵션 배율은 경매장 mkValue에서)
+if (ECON_V2) {
+  for (const r of RECIPES) if (!r.uniq && !r.up && MAT_BY[r.out]?.type === '가공품' && RECIPES.find(q => q.out === r.out) === r) MAT_BY[r.out].v = Math.round((Object.entries(r.in).reduce((a, [id, q]) => a + (id === 'wood' ? 20 : id === 'stone' ? 30 : MAT_BY[id]?.v || 0) * q, 0) + r.fee) / (r.qty || 1));
+  for (const r of RECIPES) if (r.uniq || MAT_BY[r.out]?.food) { const first = RECIPES.find(q => q.out === r.out); if (first !== r) continue; const B = Object.entries(r.in).reduce((a, [id, q]) => a + (id === 'wood' ? 20 : id === 'stone' ? 30 : MAT_BY[id]?.v || 0) * q, 0) + r.fee;
+    const T = ACC_BY[r.out] || LIFE_DATA.furniture.find(f => f.id === r.out) || LIFE_DATA.food.find(f => f.id === r.out); if (T) { T.v0 ??= T.v; T.v = B; } if (MAT_BY[r.out]?.food) MAT_BY[r.out].v = B; }
+}
+const matV = id => (id === 'wood' ? 20 : id === 'stone' ? 30 : MAT_BY[id]?.v || 0);
+// 완성품 기준 원가 B = 넣은 재료의 기준 가치 합 + 제작비 (가공품의 결과 가치는 표의 고정값)
+export const recB = r => Object.entries(r.in).reduce((a, [id, q]) => a + matV(id) * q, 0) + r.fee;
+for (const r of RECIPES) if (r.lure && MAT_BY[r.out]) { r.std = recB(r); MAT_BY[r.out].v = MAT_BY[r.out].v0 = Math.round(recB(r) / (r.qty || 1)); }   // 7단계 특수 미끼 · 비료 값 = 원가
+// 2026-11-27 사용자: 제작 레벨 (가구 제작 · 장신구 제작 · 요리). 제작법 잠금 = 그 제작 레벨 (가공품은 예전처럼 벌목 · 채광 레벨)
+export const CRAFT_OF = { workshop: 'furn', jeweler: 'acc', restaurant: 'cook' };   // 건물 → 제작 분야 (시간 줄임 · 경험치)
+export const recSk = r => (r.furn ? 'furn' : r.acc ? 'acc' : r.bld === 'restaurant' ? 'cook' : FACS[r.bld].sk);   // 잠금에 쓰는 분야
+export const recLv = (c, r) => lifeState(c)[recSk(r)].lv;
+export const recOpen = (c, r) => recLv(c, r) >= r.min;
+export const craftLv = (c, r) => lifeState(c)[CRAFT_OF[r.bld]]?.lv || 0;
+// 숙련 혜택: 제작 시간 Lv.100 −30% (그 건물 모든 제작법, 주문할 때 정함) · 품질 (가구 · 장신구, recSkill) · 요리 하나 더 (Lv.100 30%, 받을 때)
+export const CRAFT_LV = { time: .3, cookMore: .3, qual: .6, xp: { furn: .2, acc: .2, cook: .3, proc: .3 }, ldXp: 60,   /* 2026-11-30 사용자: 요리 · 가구 · 장신구 제작 레벨이 너무 잘 오름 → 경험치 1/10 (낚시 1시간쯤과 비슷하게) */ retro: { crF: 40, crA: 60, lv: 50 } };
+// 🍽️ 2026-12-01 사용자: 음식 도감 = 찾은 숨겨진 전설 레시피(life.ldr) + 먹어 본 일반 요리(cnt.fu_, 대용량 빼고). FOOD_DEX.per개마다 요리 제작 속도 +FOOD_DEX.spd%
+export const FOOD_DEX = { per: 5, spd: 2 };
+export const foodDexN = c => { const R = c?.life?.ldr || {}, C = c?.life?.cnt || {}; return LDISH.filter(d => R[d.id]).length + FOOD_LIST.filter(F => !F.big && (C['fu_' + F.id] || C['fu_' + F.id + '_big'])).length; };
+export const foodDexMax = () => LDISH.length + FOOD_LIST.filter(F => !F.big).length;
+export const foodDexSpd = c => Math.floor(foodDexN(c) / FOOD_DEX.per) * FOOD_DEX.spd;
+export const craftTimeMul = (c, r) => (1 - CRAFT_LV.time * Math.min(100, craftLv(c, r)) / 100) / (1 + ((K => (gmFx(c)[K] || 0) + (furnFxC(c)[K] || 0) + (accFx(c)[K] || 0) + (titleFx(c)[K] || 0))(r.furn ? 'furnSpd' : r.acc ? 'accSpd' : r.bld === 'restaurant' ? 'cookSpd' : '') + (r.bld === 'restaurant' && !r.furn && !r.acc ? foodDexSpd(c) : 0)) / 100);   // 2026-12-01 미식 스펙 · 음식 도감   // 2026-12-01 미식 스펙 가구 · 장신구 · 요리 제작 속도 (가공품은 없음)
+export const cookMoreP = c => CRAFT_LV.cookMore * Math.min(100, lifeState(c).cook.lv) / 100;
+// 경험치 (한 번 만들 때): 원가^0.4 × 분야 배율 → 보통 가구 약 120 · 장신구 약 330 · 요리 약 70 · 가공품은 30%
+export const craftXp = r => { if (r.ld) return CRAFT_LV.ldXp; const k = r.uniq ? recSk(r) : r.bld === 'restaurant' ? 'cook' : 'proc'; return Math.max(1, Math.round(Math.pow(recB(r) / (r.uniq ? 1 : 1), .4) * CRAFT_LV.xp[k])); };
+// 품질 확률: 08_quality 초보(p0) → 최고(p100) 선형 보간. 숙련도 = 제작법 skill_weights로 생활 레벨 가중 평균
+export const recSkill = (c, r) => { const st = lifeState(c); let s = 0, w = 0; for (const [k, v] of Object.entries(r.w)) { s += (st[k]?.lv || 0) * v; w += v; } const g = w ? s / w : 0; return r.uniq ? CRAFT_LV.qual * craftLv(c, r) + (1 - CRAFT_LV.qual) * g : g; };   // 2026-11-27 가구 · 장신구 품질 = 제작 레벨 60% + 재료 쪽 생활 레벨 40%
+export function qualOdds(c, r) {
+  const s = Math.max(0, Math.min(100, recSkill(c, r))) / 100, raw = QUALS.map(q => [q.id, Math.max(0, q.p0 + (q.p100 - q.p0) * s)]), sum = raw.reduce((a, x) => a + x[1], 0) || 1;
+  return raw.map(([k, p]) => [k, p / sum]);
+}
+// 씨앗 → 그 순번의 난수 (같은 씨앗 · 순번이면 늘 같은 값)
+const rngOf = key => { let i = 0; return () => rand01(`${key}|${i++}`); };
+// 장신구 한 개 굴리기: 품질 → 옵션 개수(품질) → 옵션 (가중 비복원: 기본 1, 부위 선호 ×1.5, 장신구 성향(전투/생활) ×1.5, 사냥 소재 대체 제작법은 전투 ×1.5로 성향을 대신) → 수치 min~max 균등 0.01
+// 2026-11-30 지시서 32 (P1): 장신구 옵션 수치 × 재료 등급 배율 (시험 초기값). 결과물마다 등급을 정해 둠 → 대체 제작법(싼 재료 · 전리품)으로 만들어도 같은 물건은 같은 등급
+//   z(등급 표시 · 평가용 굴림 0~1)는 배율과 상관없이 그대로. 이미 가진 장신구는 안 바뀜 (만들 때 수치가 정해짐)
+export const ACC_TIER_MUL = { 1: .5, 2: .65, 3: .8, 4: .9, 5: 1 };
+export const ACC_TIER = { ring_copper: 1, neck_quartz: 1, ear_copper: 1, brace_wood: 1, ring_ruby: 2, ring_emerald: 2, ring_amber: 2, ring_tusk: 2, neck_sapphire: 2, ear_amethyst: 2,
+  neck_canyon: 3, ear_ember: 3, brace_cobra: 3, brace_moon: 3, ring_diamond: 4, brace_clock: 4, neck_star: 4, ear_library: 5 };
+export const ACC_TIER_K = id => ACC_TIER_MUL[ACC_TIER[id] || 1];
+export function rollAcc(c, r, seed, k, odds = qualOdds(c, r)) {
+  const R = rngOf(`${seed}|${k}`), A = ACC_BY[r.out], x = R(); let a = 0, q = odds[odds.length - 1][0];
+  for (const [id, p] of odds) { a += p; if (x < a) { q = id; break; } }
+  if (r.furn) return { q, o: [], fo: FURN_BY_HS[r.out] ? furnRollOpt(FURN_BY_HS[r.out], R) : undefined, b: recB(r), r: r.id };   // 가구: 품질 + 2026-11-30 랜덤 옵션 하나 (furnRollOpt)
+  const focus = r.hunt ? 'combat' : A.focus, pool = ACC_OPTS.map(o => [o, (o.fav === A.slot ? 1.5 : 1) * (focus !== 'balanced' && o.group === focus ? 1.5 : 1)]), o = [];
+  for (let n = QUAL_BY[q].opts; n > 0 && pool.length; n--) {
+    const tot = pool.reduce((s, p) => s + p[1], 0); let y = R() * tot, i = 0; for (; i < pool.length - 1; i++) { y -= pool[i][1]; if (y < 0) break; }
+    const [[O]] = pool.splice(i, 1), q0 = R(), v = Math.round((O.min + q0 * (O.max - O.min)) * ACC_TIER_K(r.out) * 100) / 100; o.push({ k: O.id, v, z: Math.round(q0 * 1000) / 1000 });
+  }
+  return { q, o, b: recB(r), r: r.id };
+}
+// 대기열: life.cq = [{ id, r, n(수량), at(주문 시각), seed, got(받은 수), npc(NPC 출처 재료 비율) }]
+// 2026-11-25 사용자: 공방 · 세공소 대기열을 따로 (V1.1은 공용 한 줄). 건물마다 칸 수 cqCap, 건물마다 앞 주문이 끝나야 다음 주문 시작 → 두 건물은 동시에 만듦
+export const cqCap = c => (lifeSum(c) >= 175 ? CRAFT.queue175 : CRAFT.queue);
+export const cqBld = o => REC_BY[o?.r]?.bld || 'workshop';
+export function cqView(c, now = Date.now(), bld) {
+  const t = {}; return (Array.isArray(c?.life?.cq) ? c.life.cq : []).map(o => {
+    const r = REC_BY[o.r], b = cqBld(o), sec = Math.round((r?.sec || 10) * 1000 * (o.spd || 1)),   /* 2026-11-25 과일차: 주문할 때 정한 제작 시간 배율 */ start = Math.max(o.at, t[b] || 0), end = start + o.n * sec; t[b] = end;
+    const done = now <= start ? 0 : Math.min(o.n, Math.floor((now - start) / sec)); return { ...o, bld: b, sec, start, end, done, ready: done - (o.got || 0), started: now > start };
+  }).filter(o => !bld || o.bld === bld);
+}
+// 주문 비용 · 가진 수 (목재 · 석재는 생활 자원, 나머지는 재료 가방)
+export const haveOf = (c, id) => Math.max(0, Math.floor(id === 'wood' || id === 'stone' ? c?.life?.res?.[id] || 0 : c?.life?.mat?.[id] || 0));
+export function orderNeed(c, r, n) { return Object.entries(r.in).map(([id, q]) => ({ id, need: q * n, have: haveOf(c, id) })).concat([{ id: 'gold', need: r.fee * n, have: Math.floor(c?.gold || 0) }]); }
+// 분해: 넣은 재료 종류마다 floor(수량 × 30%) (1개짜리는 0), 제작비 · 품질 · 옵션은 반영 안 함 → 넣은 것보다 많이 나올 수 없음
+export const salvageOf = rid => { const r = REC_BY[rid]; return r ? Object.entries(r.in).map(([id, q]) => [id, Math.floor(q * CRAFT.salvage)]).filter(x => x[1] > 0) : []; };
+// 장착 칸: 기본 반지 2 · 목걸이 1 · 귀걸이 1 · 팔찌 2 = 6, 늘려서 최대 17 (반지 10 · 목걸이 2 · 팔찌 4). 늘리는 값은 산 횟수 순서대로 10_slots
+export const ACC_SLOT_N = { ring: '반지', neck: '목걸이', ear: '귀걸이', brace: '팔찌' };
+export const accSlotN = (c, t) => ACC_SLOTS[t][0] + Math.max(0, Math.floor(c?.life?.accBuy?.[t] || 0));
+export const accBought = c => Object.keys(ACC_SLOTS).reduce((a, t) => a + Math.max(0, Math.floor(c?.life?.accBuy?.[t] || 0)), 0);
+export const accSlotCost = c => LIFE_DATA.slots[accBought(c)]?.cost ?? null;   // 다음 한 칸 값 (다 샀으면 null)
+export const accEquipped = c => Object.values(c?.life?.jw || {}).flat().filter(Boolean);
+export const optName = k => ACC_OPT[k]?.n || k;
+export const optText = o0 => { const o = accOptN(o0); return o ? `${optName(o.k)} +${o.v}${ACC_OPT[o.k]?.unit || ''}` : ''; };   // 2026-12-01 예전 옵션은 새 효과로 옮겨 보여 줌
+// ═════ 2026-11-25 7단계 (GPT): 값 세 가지를 나눔 — ① 제작 원가 B (data.b, 실제 투입 재료 + 제작비) ② 평가 가치 V (품질 · 옵션, 아래 evalOf) ③ 판매가 (유저가 경매장에서 정함)
+// 평가 가치는 NPC 즉시 판매가 · 확정 NPC 구매가로 쓰지 않음 (NPC는 원가 기준, game-market NPC_MK). 품질 가격 배율은 능력치 배율(옵션 수 · FURN_QMUL)과 따로
+// 보통 품질 평가 가치 = a × (B ÷ b0)^k: 싼 구리 장신구 ~ 다이아 · 보스 장신구의 원가 차이(약 140배)를 목표 가격대(보통 20만~100만)로 눌러 담음
+export const QV = { acc: { rough: .4, normal: 1, good: 4, great: 15, master: 70, legend: 300 }, furn: { rough: .35, normal: 1, good: 5, great: 20, master: 80, legend: 300 } };
+export const EN = { acc: [200000, 23400, 1 / 3], furn: [100000, 6300, .45] };
+// 옵션 수요 가중치 (전투 핵심 옵션 높게, 생활 옵션도 시장이 있게). 옵션 계수 = 0.7 + 0.9 × 평균(가중치 × 수치 비율 z) → 0.7 ~ 약 1.9
+export const OPT_W = { attack: 1.3, crit_dmg: 1.3, boss_dmg: 1.2, atk_speed: 1.25, crit: 1.15, ultimate: 1.15, hp: .8, pdef: .7, mdef: .7, combat_xp: .9, hunt_gold: .9,
+  life_xp: 1, life_lucky_pp: 1.1, rare_weight: 1.1, gather_speed: .9, fish_xp: .75, wood_xp: .75, mine_xp: .75, farm_xp: .75, move: .7 };
+export const optF = o => (Array.isArray(o) && o.length ? .7 + .9 * o.reduce((a, x) => a + (OPT_W[x.k] ?? .8) * Math.max(0, Math.min(1, +x.z || 0)), 0) / o.length : 1);
+export const evalKind = tpl => (ACC_BY[tpl] ? 'acc' : String(tpl || '').startsWith('furn_') ? 'furn' : null);
+export const evalNormal = (kind, B) => { const [a, b0, k] = EN[kind]; return a * Math.pow(Math.max(1, B) / b0, k); };
+// ═════ 2026-11-30 지시서 32 (P0): 평가 가치 = 기준 원가 B × 품질 배율 (예전 evalNormal은 원가와 따로 놀아 원가의 100~217배였음)
+//   B = 그 결과물을 만드는 제작법 중 가장 싼 것의 (재료 기준 가치 × 수량 + 제작비) ÷ 만드는 수 — 비싼 대체 제작법으로 같은 물건을 고평가할 수 없게. 실제로 넣은 원가 data.b는 기록 · 분해용으로만
+//   품질 배율 EV_Q (시험 초기값, 출시 확정 아님) · 옵션 계수는 0.85~1.15로 작게 (품질 배율과 겹쳐 과하게 커지지 않게)
+export const EVAL_V2 = true;
+export const EV_Q = { rough: .5, normal: 1.2, good: 2.5, great: 6, master: 15, legend: 60 };
+export const outB = (() => { const m = {}; for (const r of RECIPES) { if (r.ld) continue; const b = recB(r) / (r.qty || 1); if (!(r.out in m) || b < m[r.out]) m[r.out] = b; } return m; })();
+export const evOptF = o => (Array.isArray(o) && o.length ? .85 + .3 * o.reduce((a, x) => a + Math.max(0, Math.min(1, +x.z || 0)), 0) / o.length : 1);
+export function evalOfOld(tpl, data) {
+  const kind = evalKind(tpl); if (!kind) return 0;
+  const B = +data?.b || (kind === 'acc' ? ACC_BY[tpl]?.v : LIFE_DATA.furniture.find(f => f.id === tpl)?.v) || 0;
+  return Math.round(evalNormal(kind, B) * (QV[kind][data?.q] ?? 1) * (kind === 'acc' ? optF(data?.o) : 1));
+}
+export function evalOf(tpl, data) {
+  if (!EVAL_V2) return evalOfOld(tpl, data);
+  const kind = evalKind(tpl); if (!kind) return 0;
+  const B = outB[tpl] || (kind === 'acc' ? ACC_BY[tpl]?.v : LIFE_DATA.furniture.find(f => f.id === tpl)?.v) || 0;
+  return Math.max(1, Math.round(B * (EV_Q[data?.q] ?? 1) * (kind === 'acc' ? evOptF(data?.o) : 1)));
+}
+export const accV = it => evalOf(it?.tpl, it?.data);
+export const accV0 = it => Math.round((it?.data?.b || ACC_BY[it?.tpl]?.v || 0) * (QUAL_BY[it?.data?.q]?.mul || 1) * (1 + .25 * ((it?.data?.o || []).reduce((a, o) => a + (+o.z || 0), 0) / Math.max(1, (it?.data?.o || []).length))) + .5 - 1e-9);
+export { hash32 };

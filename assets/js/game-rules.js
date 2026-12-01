@@ -2,6 +2,9 @@
 // 숫자는 plan/웹게임-기획서.md 3장·4장과 같아요. 여기를 고치면 화면과 서버가 함께 바뀌어요.
 
 import { FISH_TABLE } from './game-fish.js';
+import { LIFE_DATA as LD_ACC } from './game-life-data.js';
+import { gmFx, LD_NAMED, ldRoll, ldHidden, LDISH as LDISH_T, GM_KEYS as GM_KEYS_T } from './game-legend.js';   // 2026-11-26 전설 물고기 재료 · 요리 · 장신구 · 가구 (표에 줄을 더함, 먼저 불러야 함)
+import { furnFx } from './game-house.js';   // 2026-11-25 가구 (5단계)   // 2026-11-25 장신구 옵션 (4단계)
 import { CROP_TABLE, HOE_TABLE, FERT_TABLE } from './game-crop.js';
 
 export const T = 32;                 // 타일 한 칸 크기 (px)
@@ -141,7 +144,13 @@ export const MSHIELD = { add: 10, cap: 40, sec: 8 };   // 마법사 마법 보�
 export const spNow = (D, on) => on && D.magic ? D.sp + MSHIELD.add : D.sp;   // 2026-11-25 마법 보호막 +10%도 상한 없이 (외부 몫)
 export const spHit = (D, on) => Math.random() * 100 < spNow(D, on);   // 필살기 굴리기 (on = 마법 보호막이 켜져 있음)
 export const LUCKY = { k: .005, max: 2 };   // 2026-11-24 사용자: 최대 5% → 2%, 운 400에서 끝. 운 1당 대박 0.005% (최대 2%): 물고기 두 마리 · 채집 두 배 · 작물 하나 더
-export const LUK_VAL = { k: .1, max: 30 };   // 운 1당 물고기·작물 값 +0.1% (최대 +30%)
+// ═════ 2026-11-30 지시서 32 (P0) 골드 회계: 모든 골드 증감을 아래 키로 나눠 셈 (life.cnt). 생성 = 서버가 새로 만든 골드 · 소각 = 사라진 골드 · 이전 = 유저 ↔ 분수 · 마을 금고 · 다른 유저
+//   요청마다 '보유 골드 변화 = 생성 − 소각 − 이전(나감) + 이전(들어옴)'을 확인하고, 안 맞는 차이는 goldUnk에 (원인 불명, 0이 정상)
+export const GOLD_IN = ['huntG', 'raidG', 'gdgG', 'eventG', 'offG', 'npcG', 'dailyG', 'loginG', 'guideG', 'convG', 'fishG', 'cropG', 'cafeG', 'rentG', 'jpG', 'jpHsG', 'svOtherG', 'craftBackG', 'giveBackG', 'mkSellG', 'npcMkG', 'jpJkG', 'dropG', 'adminG', 'houseRefG'];   /* 2026-12-01 houseRefG = 집 단계 초기화로 돌려준 골드 */   // 2026-11-30 지시서 33: npcMkG = NPC가 경매장에서 산 대금(새 골드) · jpJkG = 잭팟 레이드 지급(꺼져 있음)
+// 분류: 생성 = huntG · raidG · … · npcMkG · adminG / 유저 사이 이전 = mkSellG ↔ mkBuyG (차액은 수수료 소각 · 금고 1%) / 분수 → 유저 = jpG · jpHsG (분수에 모인 돈 = 유저가 이미 낸 wishG에서 온 돈) / 마을 금고 = 유저 돈이 아니라 따로 세는 숫자 (spend의 1%, 유저 잔액에서 두 번 빼지 않음)
+export const GOLD_OUT = ['gachaG', 'enhG', 'skgG', 'wishG', 'potG', 'skinG', 'incG', 'giveG', 'hireG', 'jobG', 'skpG', 'houseG', 'farmShopG', 'fishShopG', 'presetG', 'statResetG', 'craftG', 'accSlotG', 'toolG', 'lostG', 'hsOutG', 'mkBuyG', 'otherOutG'];   // hsOutG = 정직 선택으로 분수에 되돌린 돈 (유저 → 분수 이전)
+export const LIFE_PRICE_K = .4;   // 2026-11-30 사용자: 물고기 · 작물 값 효과를 모두 60% 줄임 (아래 맨 끝 lifePriceNerf가 표마다 곱함)
+export const LUK_VAL = { k: .04, max: 12 };   // 운 1당 물고기·작물 값 +0.04% (최대 +12%) — 2026-11-30 예전 0.1% · 30%에서 줄임
 export const luckyP = luk => Math.min(LUCKY.max, (luk || 0) * LUCKY.k);
 export const LUK_GOLD_MAX = 100;   // 2026-11-20 운으로 오르는 골드는 최대 +100% (2배)
 export const presetSkipCost = lv => Math.max(1, lv | 0) * 1000;   // 2026-11-22 기다리지 않고 바로 바꾸는 값 (100레벨 = 10만 골드)
@@ -358,12 +367,12 @@ const kingKeys = id => [id, 'suit:' + id, 'eye:' + id, 'wsk:sword:' + id, 'wsk:b
 // 2026-11-21 쓰는 물건 3종 (사면 바로 효과): 골드 주머니 = 내 레벨 사냥 min분어치 골드 · 쿠폰 = min분 동안 ×1.5 (같은 쿠폰을 또 사면 시간이 이어 붙음)
 export const EVENT_SHOP = { bingo: { coin: 'bgc', cost: 30, keys: ['bingom', 'jking', 'jqueen', 'jgeneral', 'jscholar'].flatMap(kingKeys), items: [   // 2026-11-29 조선 왕 · 왕비 · 장군 · 선비 세트 (모두 30개)
   { k: 'pouch', n: '골드 주머니', img: 'ev-pouch', cost: 10, min: 20 },   // 2026-11-26 사용자: 내 실제 사냥 20분어치 (예전 1시간)
-  { k: 'cexp', n: '경험치 1.5배 쿠폰', img: 'ev-cexp', cost: 10, min: 30, cpn: 'exp' },
+  { k: 'cexp', n: '전체 경험치 1.5배 쿠폰', img: 'ev-cexp', cost: 10, min: 30, cpn: 'exp' },
   { k: 'cgold', n: '골드 1.5배 쿠폰', img: 'ev-cgold', cost: 10, min: 30, cpn: 'gold' },
   { k: 'rs1', n: '허름한 옵션 변경권', img: 'rs1', cost: 10, rs: 1 },
   { k: 'rs2', n: '평범한 옵션 변경권', img: 'rs2', cost: 40, rs: 2 }] } };   // 2026-11-24 사용자: 이벤트 코인 허름한 10 · 평범한 40
 // 쿠폰 효과: 저장 life.cpn = { exp: 끝나는 시각, gold: 끝나는 시각 }. 분수 버프와 따로라 같이 받음
-export const COUPONS = { exp: { n: '경험치 1.5배 쿠폰', s: 'EXP ×1.5', img: 'ev-cexp', fx: { expP: 50 } }, gold: { n: '골드 1.5배 쿠폰', s: 'GOLD ×1.5', img: 'ev-cgold', fx: { goldP: 50 } } };
+export const COUPONS = { exp: { n: '전체 경험치 1.5배 쿠폰', s: 'EXP ×1.5', img: 'ev-cexp', fx: { expP: 50 } }, gold: { n: '골드 1.5배 쿠폰', s: 'GOLD ×1.5', img: 'ev-cgold', fx: { goldP: 50 } } };
 export const cpnLeft = (c, k, now = Date.now()) => Math.max(0, (c.life?.cpn?.[k] || 0) - now);
 // 🔥 사냥꾼 쉼터 향로 (2026-11-21): 단계마다 사냥터 몬스터 +1마리 (최대 +5). 서버는 몬스터가 많을수록 다음 몬스터까지 덜 걷는 것으로 계산
 // [골드, 필요한 누적 처치 수]
@@ -587,7 +596,7 @@ export function derive(c, opt) {
   const b = { str: 0, dex: 0, int: 0, luk: 0, crit: 0, gold: 0 }, E = c.enh || {}, fx = o.fx || statFx(c); let def = 0, hp = 0;
   if (!bare) for (const s of ARMOR_SLOTS) { const it = c.equip?.[s]; if (!it) continue; const x = itemStats(it, E[s] || 0); def += x.def; hp += x.hp; }
   const cls = CLASSES[c.cls] ? c.cls : 'sword', w = bare ? null : c.equip?.[cls], wt = WTYPES[cls], staff = wt.st === 'int', bow = wt.st === 'dex';
-  const str = c.str, dex = c.dex, int = c.int, luk = c.luk, wAtk = w ? itemStats(w, E[cls] || 0).atk : 3;
+  const str = c.str, dex = c.dex, int = c.int, luk = c.luk + Math.floor(fx.lukF || 0), wAtk = w ? itemStats(w, E[cls] || 0).atk : 3;
   // 공격력: 검은 힘, 활은 민첩. 마력: 지팡이는 지력. 기본 공격 피해 = hit
   // 능력치·레벨에서 오는 피해는 공격 간격만큼 곱함 → 느린 무기는 한 방이 세고, 빠른 무기는 약하게 여러 번 (초당 피해는 비슷)
   const god = !!c.life?.god, am = (1 + (fx.atkP || 0) / 100) * (god ? 10 : 1);   // god: 관리자 갓모드 (안 맞음 + 공격력 10배)
@@ -599,7 +608,7 @@ export function derive(c, opt) {
   return { god, b, str, dex, int, luk, atk, nb, mag, noWpn, hit: staff ? mag : atk, magic: staff, far: !!wt.far, wt: cls, cls, fx, skills: [...mySkills(c, cls), ...jobSkills(c, cls)],   /* 2026-11-23 전직 스킬도 같은 목록 */
     def: Math.round((def + str * .5) * (1 + (fx.defP || 0) / 100)), mdef: Math.round((def * .5 + int * .5) * (1 + ((fx.defP || 0) + (fx.mdefP || 0)) / 100)), maxHp: Math.round((100 + c.lv * 20 + str * 5 + dex * 2 + (staff ? int * MAIN.staffHp : 0) + hp) * (1 + (fx.hpP || 0) / 100)),
     gap: wt.gap / Math.min(MAIN.aspdCap[cls], 1 + mainSt * MAIN.aspd) / (1 + (fx.aspd || 0) / 100), spd: (1 + (cls === 'sword' ? MAIN.swordSpd : 0)) * (1 + (fx.spdP || 0) / 100),   /* 2026-11-25 사용자: 이동 속도 상한(1.8배) 없앰 */ get aspdP() { return WTYPES.sword.gap / this.gap * 100; },   /* 2026-11-25 사용자: 공격 속도 % (검사 기본 공격 속도 = 100%) */ crit: Math.min(CRIT_MAX, critRaw), critRaw, critOv: 0, critM: 1.5 + (fx.critD || 0) / 100,
-    eva: Math.min(45, dex * .2 + (fx.eva || 0)), sp: Math.min(spC, 5 + mainSt * spK) + (fx.sp || 0),   /* 2026-11-25 사용자: 필살기 확률은 능력치 몫만 상한, 장비·스킨 등 외부 몫은 상한 없음 */ spMul: Math.min(smC, 2 + mainSt * smK), lucky: luckyP(luk) + (fx.lucky || 0),   /* 2026-11-24 겨울 준비 스킨: 생활 대박(행운) 확률 */ lukV: Math.min(LUK_VAL.max, luk * LUK_VAL.k), goldB: nbB(nb, NEWBIE.gold, fx.goldP || 0)   /* 2026-11-23 사용자: 운은 전투(사냥·레이드 골드)에 영향 없음 */, expB: nbB(nb, NEWBIE.exp, fx.expP || 0), enhB: (() => { const fest = eventNow(Date.now())?.k === 'smith' ? (EVENTS.find(e => e.k === 'smith')?.fx.enhB || 0) : 0; return Math.min(ENH_BONUS_MAX, luk * .05 + (fx.enhB || 0) - fest) + fest; })(),
+    eva: Math.min(45, dex * .2 + (fx.eva || 0)), sp: Math.min(spC, 5 + mainSt * spK) + (fx.sp || 0),   /* 2026-11-25 사용자: 필살기 확률은 능력치 몫만 상한, 장비·스킨 등 외부 몫은 상한 없음 */ spMul: Math.min(smC, 2 + mainSt * smK), lucky: luckyP(luk) + (fx.lucky || 0),   /* 2026-11-24 겨울 준비 스킨: 생활 대박(행운) 확률 */ lukV: Math.min(LUK_VAL.max, luk * LUK_VAL.k), goldB: nbB(nb, NEWBIE.gold, (fx.goldP || 0) + (fx.goldH || 0))   /* 2026-11-23 사용자: 운은 전투(사냥·레이드 골드)에 영향 없음 */, expB: nbB(nb, NEWBIE.exp, (fx.expP || 0) + (fx.expC || 0)), enhB: (() => { const fest = eventNow(Date.now())?.k === 'smith' ? (EVENTS.find(e => e.k === 'smith')?.fx.enhB || 0) : 0; return Math.min(ENH_BONUS_MAX, luk * .05 + (fx.enhB || 0) - fest) + fest; })(),
     bossP: ((1 + (fx.bossP || 0) / 100) * (1 + mainBossP(cls, mainSt) / 100) - 1) * 100, steal: fx.steal || 0, walkM: (staff ? STAFF_WALK : bow ? MAIN.bowWalk : 1) * incWalk(c), cleave: cls === 'sword' ? CLEAVE.hit : 0, cleaveSk: cls === 'sword' ? CLEAVE.sk : 0, pierce: bow ? PIERCE.k + PIERCE.k2 : staff ? SPLASH.k : 0,   /* 서버(다음 몬스터에 미리)는 궁수 관통 두 마리 몫을 합쳐서 */ regen: HUNT.huntRegen + (fx.regen || 0) / 100, potP: fx.potP || 0 };
 }
 
@@ -721,6 +730,68 @@ export const FISH_GRADES = {
   uncommon: { n: '고급', c: '#2f8f45', old: 1 }, epic: { n: '영웅', c: '#8a48cc', old: 1 },   // 예전 기록(순위 등) 보여 주기용
 };
 export const FG_KEYS = ['normal', 'rare', 'legend'];
+// ───────── 2026-11-25 생활 7단계: 특수 미끼 · 특수 비료 (카페에서 요리처럼 만드는 소모품, 재료 가방 life.mat의 스택 아이템 · 경매장 거래 가능) ─────────
+// 영구 장비(낚시점 미끼 · 텃밭 창고 비료 단계)와 따로. 2026-11-30 사용자: 체크박스 방식 — life.lure = { bait: 켜 둔 id | '', fert: id | '', open: { id: 뜯은 묶음에 남은 횟수 } }
+//   켜 두면 쓸 때마다 뜯은 묶음에서 1번, 다 쓰면 재료 가방(life.mat)에서 하나를 뜯음. 끄거나 바꿔도 뜯은 것은 그대로 남음 (/api/lure/use {id, on})
+// - 특수 미끼 · 특수 비료: 남은 횟수 동안 내 영구 단계보다 2단계 위 확률표를 씀 (최대 10단계 = 0~9의 9)
+// - 반짝 특수 미끼 · 반짝 특수 비료: 영구 단계 그대로 + 희귀 확률 ×1.25 (일반에서 뺌). 전설 확률 · 생활 대박(행운)은 안 바뀜 → 최고 단계도 쓸모 있게
+// - 횟수: 미끼 = 낚시 횟수(던져서 당긴 것, 놓쳐도 1번. 30초 넘게 안 당겨 사라진 것은 안 셈) · 비료 = 심은 칸 수. 직접 · 자동 생활 · 화면 보호기 정산이 모두 씀 (자리 비움 · 고용 알바는 안 씀)
+// - 효과가 없는 한 번(확률표가 그대로: 이미 최고 단계 · 물고기 그림자로 이미 최고 · 그 등급 후보가 없음)은 횟수를 안 씀
+export const LURES = {
+  lure_bait: { k: 'bait', n: '특수 미끼 ×30', i: '🪱', up: 2, uses: 30, d: '내 미끼보다 2단계 위 확률로 낚시 (최대 Lv10)' },
+  lure_bait_gold: { k: 'bait', n: '반짝 특수 미끼 ×30', i: '✨', rare: 1.6, legend: 1.3, uses: 30, d: '희귀 물고기 확률 ×1.6 · 전설 확률 ×1.3' },   // 2026-12-01 사용자: 전설도 조금 (×1.3) · 재료 더 받음 (game-craft LURE_RECIPES) · 이름에 횟수   // 2026-11-30 지시서 33: ×1.25 → ×1.6 (늘어난 희귀 몫은 일반에서 뺌, lureRare)
+  lure_fert: { k: 'fert', n: '특수 비료 ×20', i: '🧪', up: 2, uses: 20, d: '내 비료보다 2단계 위 확률로 심기 (최대 Lv10)' },
+  lure_fert_gold: { k: 'fert', n: '반짝 특수 비료 ×20', i: '✨', rare: 1.6, legend: 1.3, uses: 20, d: '희귀 작물 확률 ×1.6 · 전설 확률 ×1.3' },
+};
+export const LURE_KINDS = { bait: '미끼', fert: '비료' }, LURE_LEFT_MAX = 999;
+// 등급 확률에 희귀 배율: 전설은 그대로, 희귀 × 배율 (전설을 뺀 몫까지), 남은 것이 일반. 희귀 후보가 없으면 그대로
+export function lureRare(grades, mod) {   // 2026-12-01 반짝 미끼 · 비료는 희귀 · 전설 둘 다 (늘어난 몫은 일반에서 뺌)
+  if (!mod || !('normal' in grades)) return grades;   // 일반 후보가 없으면 늘릴 곳이 없음
+  const g = { ...grades };
+  if (mod.legend && g.legend > 0) { const lg = Math.min(1, g.legend * mod.legend); g.normal = Math.max(0, g.normal - (lg - g.legend)); g.legend = lg; }
+  if (mod.rare && g.rare > 0) { const take = Math.min(g.normal, g.rare * (mod.rare - 1)); g.rare += take; g.normal -= take; }
+  return g;
+}
+export function lureSt(c) {   // 예전 { bait: { id, left } } → 새 형식으로 (뜯은 횟수는 open에)
+  const L = c?.life; if (!L) return { open: {} }; const st = L.lure && typeof L.lure === 'object' && !Array.isArray(L.lure) ? L.lure : (L.lure = {}); if (!st.open || typeof st.open !== 'object') st.open = {};
+  for (const k of Object.keys(LURE_KINDS)) { const v = st[k]; if (v && typeof v === 'object') { if (LURES[v.id] && v.left > 0) st.open[v.id] = (st.open[v.id] || 0) + Math.floor(v.left); st[k] = LURES[v.id]?.k === k ? v.id : ''; } else if (typeof v !== 'string') st[k] = ''; }
+  return st;
+}
+export const lureLeft = (c, id) => { const L = LURES[id]; if (!L) return 0; const st = lureSt(c); return Math.max(0, Math.floor(st.open[id] || 0)) + Math.max(0, Math.floor(c?.life?.mat?.[id] || 0)) * L.uses; };
+export const lureOn = (c, k) => { if (!c?.life) return null; const id = lureSt(c)[k]; if (!id || LURES[id]?.k !== k) return null; const left = lureLeft(c, id); return left > 0 ? { id, left } : null; };
+const lureTier = (c, k) => Math.max(0, Math.min(9, gearCap(c?.lv), Math.floor((k === 'bait' ? c?.life?.fish?.bait : c?.life?.farm?.fert) || 0)));   // 2026-11-30 본 서버 레벨 제한 반영
+const gradesSame = (a, b) => FG_KEYS.every(g => Math.abs((a[g] || 0) - (b[g] || 0)) < 1e-12);
+// 이번 한 번에 쓸 값: { t: 쓸 단계, mod, use: 효과가 있어서 횟수를 쓰는지 }. extra = 물고기 그림자 같은 덤 단계 (합쳐서 9까지)
+const dexLg = (c, k) => 1 + (dexFx(c)[k] || 0) / 100;   // 2026-12-01 도감 다 채우면 전설 확률 ×1.2 (미끼 · 비료 없이도)
+const withLg = (mod, g) => (g > 1 ? { ...(mod || {}), legend: (mod?.legend || 1) * g } : mod);
+export function lureFish(c, rod, sea, extra = 0) {
+  const g = dexLg(c, 'fishLg'), b = lureTier(c, 'bait'), s = lureOn(c, 'bait'), L = s && LURES[s.id]; if (!L) return { t: b, mod: withLg(null, g), use: false };
+  const t = L.up ? Math.min(9, b + L.up) : b, mod = L.rare || L.legend ? { ...(L.rare && { rare: L.rare }), ...(L.legend && { legend: L.legend }) } : null;
+  const use = !gradesSame(fishPool(rod, Math.min(9, b + extra), sea).grades, fishPool(rod, Math.min(9, t + extra), sea, mod).grades);
+  return use ? { t, mod: withLg(mod, g), use } : { t: b, mod: withLg(null, g), use: false };
+}
+export function lureCrop(c, hoe) {
+  const g = dexLg(c, 'farmLg'), f = lureTier(c, 'fert'), s = lureOn(c, 'fert'), L = s && LURES[s.id]; if (!L) return { t: f, mod: withLg(null, g), use: false };
+  const t = L.up ? Math.min(9, f + L.up) : f, mod = L.rare || L.legend ? { ...(L.rare && { rare: L.rare }), ...(L.legend && { legend: L.legend }) } : null;
+  const use = !gradesSame(cropPool(hoe, f).grades, cropPool(hoe, t, mod).grades);
+  return use ? { t, mod: withLg(mod, g), use } : { t: f, mod: withLg(null, g), use: false };
+}
+// 횟수 쓰기: 쓴 수를 돌려줌, 다 쓰면 칸을 비움. cnt.lu_<id> = 쓴 횟수 기록
+export function lureSpend(c, k, n = 1) {
+  const s = lureOn(c, k); if (!s || !(n > 0)) return 0; const id = s.id, L = LURES[id], st = lureSt(c), M = c.life.mat ||= {}; let u = Math.min(Math.floor(n), s.left);
+  const fromOpen = Math.min(u, Math.floor(st.open[id] || 0)); st.open[id] = Math.floor(st.open[id] || 0) - fromOpen; let rest = u - fromOpen;
+  if (rest > 0) { const packs = Math.ceil(rest / L.uses); M[id] = Math.floor(M[id] || 0) - packs; st.open[id] += packs * L.uses - rest; }
+  if (!(st.open[id] > 0)) delete st.open[id];
+  const C = c.life.cnt || (c.life.cnt = {}); C['lu_' + id] = (C['lu_' + id] || 0) + u; return u;
+}
+// 켜기 확인 (2026-11-30 체크박스): 가진 것(뜯은 것 포함)이 있어야 · 효과가 아예 없는 기본형(이미 최고 단계)은 거절. 같은 종류의 다른 것은 저절로 꺼짐
+export function lureUseCheck(c, id, on = true) {
+  const L = LURES[id]; if (!L) return '없는 아이템이에요'; if (!on) return '';
+  if (lureLeft(c, id) < 1) return `${L.n}이(가) 없어요`;
+  if (L.up && lureTier(c, L.k) >= 9) return `${LURE_KINDS[L.k]}가 이미 최고 단계(Lv10)라 효과가 없어요. 반짝 특수 ${LURE_KINDS[L.k]}를 써 보세요`;
+  return '';
+}
+export function lureActivate(c, id, on = true) { const L = LURES[id], st = lureSt(c); if (on) st[L.k] = id; else if (st[L.k] === id) st[L.k] = ''; return lureOn(c, L.k); }
 // 물고기 하나 = { id, sea, grade, i(아이콘), n(이름), min, max(cm), p(등장 가중치), base(기본 판매가), rod(최소 낚싯대 Lv), ms(크기 재는 곳), img(그림 있음) }
 export const FISH_LIST = FISH_TABLE.map(([id, w, grade, i, n, min, max, p, base, rod, ms, img]) => ({ id, sea: w === 'sea', grade, i, n, min, max, p, base, rod, ms, img: !!img }));
 export const FISH_BY = Object.fromEntries(FISH_LIST.map(f => [f.id, f]));
@@ -731,7 +802,7 @@ export const FISH_PRICE_MAX = 5e7, FISH_LEGEND_MIN = 5e4, FISH_BAG = 300;   // 2
 // ───── 2026-11-29 생활 수입 개편 (사용자: 두르미 · 뿔베리 기준 1시간 낚시 + 농사를 같이 하면 1시간 사냥 골드의 70% (하나만이면 약 35%), 알바 최고 레벨 1시간 약 3천만 (알바왕 세트 포함)) ─────
 // 장비 단계(낚싯대·미끼 / 호미·비료 둘의 평균, 0~9)마다 일반·희귀 값 배율. 전설은 표의 기본가를 10배로 올림(배율 안 받음)
 // 단계마다 목표 1시간 수입(낚시 · 농사 각각, 보너스 포함 어림): 0.75만 · 1.5만 · 3만 · 5만 · 10만 · 25만 · 65만 · 150만 · 450만 · 1,700만 (둘을 합치면 그 단계 레벨 제한의 사냥 골드 약 70%). 1보다 작으면 1
-export const FISH_TV = [1.7, 1.9, 2.6, 2.7, 3.6, 4.8, 7.4, 14.5, 38.5, 166], CROP_TV = [2.7, 2.7, 3.7, 3.7, 4.8, 6.6, 9.8, 14.4, 37.2, 131.8];   // 2026-11-29 생활 수입 시험(최고 조건 · 30분) 뒤 사용자: 작물 + 낚시 같이 = 사냥의 80% (예전 47% → 모든 단계 수입 ×1.7)   // 단계가 올라도 배율이 줄지 않게 (전설이 비싸서 중간 단계는 전설 몫이 큼)
+export const FISH_TV = [1.7, 1.9, 2.6, 2.7, 3.6, 4.8, 7.4, 14.5, 52, 166], CROP_TV = [2.7, 2.7, 3.7, 3.7, 4.8, 6.6, 9.8, 14.4, 50, 131.8];   /* 2026-11-30 지시서 32 (P2): 9단계 38.5 → 52 · 37.2 → 50 (9단계가 그 레벨 사냥 대비 8 · 10단계보다 낮던 구멍) */   // 2026-11-29 생활 수입 시험(최고 조건 · 30분) 뒤 사용자: 작물 + 낚시 같이 = 사냥의 80% (예전 47% → 모든 단계 수입 ×1.7)   // 단계가 올라도 배율이 줄지 않게 (전설이 비싸서 중간 단계는 전설 몫이 큼)
 // 장비 단계별 캐릭터 레벨 제한 (낚싯대 · 미끼 · 호미 · 비료 모두 같음, 단계 1~10). 레벨보다 높은 장비를 가졌으면 그 레벨이 쓸 수 있는 단계까지만 효과
 export const GEAR_LV = [1, 10, 20, 30, 50, 70, 90, 110, 140, 165];
 export const gearCap = lv => { let t = 0; for (let i = 0; i < GEAR_LV.length; i++) if ((lv || 1) >= GEAR_LV[i]) t = i; return t; };
@@ -760,12 +831,19 @@ export const RODS = [['낡은 낚싯대', 30, .6, 0, 0], ['대나무 낚싯대',
 // 미끼 10단계: [이름, 일반, 희귀, 전설 확률(합 1), 그 단계로 올리는 값(골드), 필요한 낚시 횟수]
 export const BAITS = [['평범한 미끼', 1, 0, 0, 0, 0], ['향기로운 미끼', .98, .02, 0, 200, 15], ['신선한 미끼', .96, .04, 0, 800, 50], ['특제 미끼', .94, .06, 0, 3000, 140], ['고급 미끼', .92, .08, 0, 12000, 300],
   ['황금 미끼', .9055 + .0005 * 2 / 3, .094, .0005 / 3, 20000, 550], ['마력 미끼', .8965 + .0015 * 2 / 3, .102, .0015 / 3, 50000, 950], ['신비한 미끼', .8905 + .0025 * 2 / 3, .107, .0025 / 3, 150000, 1600], ['전설의 미끼', .887 + .004 * 2 / 3, .109, .004 / 3, 600000, 2800], ['신화의 미끼', .885 + .005 * 2 / 3, .11, .005 / 3, 2000000, 5000]];   // 2026-11-20 전설 확률 절반 (최대 0.5%, 사용자 요청. 엑셀은 1%) → 2026-11-28 또 3분의 1 (최대 약 0.17%, 줄어든 만큼 일반)
+// 2026-11-27 사용자: 낚싯대 · 미끼 · 호미 · 비료 값 다시 (단계마다 약 3.7배) + 생활 레벨 조건 (낚싯대 · 미끼 = 낚시 Lv, 호미 · 비료 = 농사 Lv). 낚시 · 수확 횟수 조건은 그대로
+//   GEAR_LLV[단계] = 그 단계(화면 Lv = 단계+1)로 올릴 때 필요한 생활 레벨. 값은 표의 '값' 칸을 덮어씀
+export const GEAR_LLV = [0, 5, 10, 20, 30, 40, 50, 60, 75, 90];
+export const GEAR_GOLD = { rod: [0, 20000, 70000, 250000, 900000, 3500000, 13000000, 50000000, 180000000, 500000000], bait: [0, 12000, 40000, 150000, 550000, 2000000, 8000000, 30000000, 110000000, 300000000] };
+GEAR_GOLD.hoe = GEAR_GOLD.rod; GEAR_GOLD.fert = GEAR_GOLD.bait;
+RODS.forEach((r, i) => { r[3] = GEAR_GOLD.rod[i]; }); BAITS.forEach((r, i) => { r[4] = GEAR_GOLD.bait[i]; });
+export const gearLvNeed = l => GEAR_LLV[l + 1] ?? 0;   // 지금 단계 l에서 다음으로 올릴 때 필요한 생활 레벨
 // 낚시점 (저장: life.fish.rod / bait = 0~9, 화면에는 Lv 1~10). cost[l] = 지금(l)에서 다음 단계로 올리는 값
 export const FISH_SHOP = {
   rod: { n: '낚싯대', i: '🎣', names: RODS.map(r => r[0]), cost: RODS.slice(1).map(r => r[3]), need: RODS.slice(1).map(r => r[4]), d: '낚을 확률 ↑ · 더 큰 물고기 · 전설 물고기는 낚싯대 Lv6부터' },
   bait: { n: '미끼', i: '🪱', names: BAITS.map(b => b[0]), cost: BAITS.slice(1).map(b => b[4]), need: BAITS.slice(1).map(b => b[5]), d: '희귀 · 전설을 만날 확률 ↑ (전설은 미끼 Lv6부터)' },
 };
-export const FISHING = { cooldown: 3e3, waitMin: 4000, waitMax: 9000, dayFull: 400 };   // 2026-11-20 입질 +1초 · 쿨타임 +1초
+export const FISHING = { cooldown: 3e3, waitMin: 4800, waitMax: 10800, dayFull: 400 };   // 2026-11-25 사용자: 기본(1레벨) 시간 +20% (나중에 줄일 때 티가 나게)   // 2026-11-20 입질 +1초 · 쿨타임 +1초
 // 낚시 횟수 (던져서 당긴 횟수, 놓친 것도 셈) = cnt.cast. 예전 계정은 낚은 수(cnt.fish)부터 시작
 export const fishCasts = cnt => cnt?.cast ?? cnt?.fish ?? 0;   // wait: 던지고 입질까지(ms), fishWait로 무작위. dayFull: 하루에 이만큼 넘게 낚으면 값 절반
 // 낚을 확률: 낚싯대 단계 확률 + 칭호·스킨·마을 효과(fishZ, %p). 최대 99%
@@ -775,7 +853,8 @@ export const fishWait = () => { const r = Math.random(), lo = FISHING.waitMin, h
   return Math.round(r < .08 ? lo * (.6 + Math.random() * .4) : r < .15 ? hi * (1 + Math.random() * .3) : lo + Math.random() * (hi - lo)); };
 // 이 장비로 나올 수 있는 물고기 (규칙 7-3): 최소 크기 ≤ 낚싯대 최대 크기, 낚싯대 Lv ≥ 최소 Lv, 미끼의 그 등급 확률 > 0
 // 등급 확률은 후보가 있는 등급끼리 다시 100%로, 등급 안에서는 엑셀 가중치로
-export function fishPool(rod = 0, bait = 0, sea = false) {
+// 2026-11-25 7단계: mod = 특수 미끼 효과 { rare: 희귀 배율 } (반짝 특수 미끼). 전설 확률은 그대로 두고 희귀만 늘리고 일반에서 뺌 (lureRare)
+export function fishPool(rod = 0, bait = 0, sea = false, mod = null) {
   const R = RODS[Math.max(0, Math.min(9, rod))], B = BAITS[Math.max(0, Math.min(9, bait))], gp = { normal: B[1], rare: B[2], legend: B[3] };
   const lists = {}, gw = {};
   for (const g of FG_KEYS) {
@@ -783,15 +862,15 @@ export function fishPool(rod = 0, bait = 0, sea = false) {
     if (l.length) { lists[g] = l; gw[g] = gp[g]; }
   }
   const sum = Object.values(gw).reduce((a, b) => a + b, 0) || 1;
-  return { lists, grades: Object.fromEntries(Object.entries(gw).map(([g, p]) => [g, p / sum])), maxLen: R[1] };
+  return { lists, grades: lureRare(Object.fromEntries(Object.entries(gw).map(([g, p]) => [g, p / sum])), mod), maxLen: R[1] };
 }
 // 등급별 확률(%) — 화면 표시용
 export const fishOdds = (rod = 0, bait = 0, sea = false) => Object.fromEntries(FG_KEYS.map(g => [g, (fishPool(rod, bait, sea).grades[g] || 0) * 100]));
 // 물고기 한 마리 값: 기본가 × (0.5 + 크기 비율) (분모는 원래 크기 범위), 전설은 최소 1만, 모두 최대 1천만
 export const fishPrice = (f, len, tm = 1) => { const r = (len - f.min) / (f.max - f.min || 1); return Math.min(FISH_PRICE_MAX, Math.max(f.grade === 'legend' ? FISH_LEGEND_MIN : 1, Math.round(f.base * (.5 + r) * (f.grade === 'legend' ? 1 : tm)))); };   // tm = 장비 단계 배율 (FISH_TV, 2026-11-29)
 // 물고기 하나 정하기 (낚은 것으로 정해진 뒤): 등급 → 어종 → 크기(균등)
-export function rollFish(rod = 0, bait = 0, sea = false, tv) {   // tv: 값 배율 단계를 따로 줄 때 (그림자 낚시는 미끼가 올라가도 내 장비 단계 배율)
-  const P = fishPool(rod, bait, sea);
+export function rollFish(rod = 0, bait = 0, sea = false, mod = null, tv) {   // mod: 특수 미끼 (생활) · tv: 값 배율 단계를 따로 줄 때 (그림자 낚시 · 특수 미끼는 내 장비 단계 배율)
+  const P = fishPool(rod, bait, sea, mod);
   let r = Math.random(), grade = 'normal';
   for (const [g, p] of Object.entries(P.grades)) { grade = g; if (r < p) break; r -= p; }
   const l = P.lists[grade], tot = l.reduce((a, f) => a + f.p, 0); let q = Math.random() * tot, f = l[l.length - 1];
@@ -809,7 +888,9 @@ export const FISH_COIN_GOLD = 100;
 // 알바 한 번(1분) = 경험치 15 + 손님 1명당 3 (평균 약 30). 다음 레벨까지 30 + 레벨×20 → 30레벨까지 약 300번
 export const CAFE = { max: 30, need: l => 30 + l * 20, xp: guests => 15 + guests * 3 };
 // 2026-11-29 알바 레벨도 캐릭터 레벨 제한: 장비와 같은 표로 쓸 수 있는 알바 레벨 = 3 × (단계 + 1) (Lv.165부터 30). 높은 알바 레벨을 가졌어도 그만큼만
-export const cafeCap = lv => Math.min(CAFE.max, 3 * (gearCap(lv) + 1));
+// 2026-11-30 지시서 33: 알바 레벨 28 · 29 · 30은 캐릭터 Lv.170 · 175 · 180부터 (예전엔 Lv.165에 27 → 30이 한꺼번에 열려 Lv.165~179 알바가 사냥보다 많이 벌었음). 27 이하는 그대로. 쌓인 알바 레벨 · 경험치(life.cafe)는 지우지 않음 — 캐릭터 레벨이 오르면 바로 그 레벨로
+export const CAFE_HI = [[170, 28], [175, 29], [180, 30]];
+export const cafeCap = lv => { let m = Math.min(CAFE.max, 3 * (gearCap(lv) + 1)); if (m > 27) { m = 27; for (const [L, v] of CAFE_HI) if ((lv || 1) >= L) m = v; } return m; };
 export const cafeLv = c => Math.min(CAFE.max, cafeCap(c?.lv), Math.max(1, c?.life?.cafe?.lv || 1));
 export const cafeLvRaw = c => Math.min(CAFE.max, Math.max(1, c?.life?.cafe?.lv || 1));
 // 알바비 · 팁 배율 (알바 레벨 3 · 6 · … · 30에서 그 단계 목표 수입, 사이는 고르게. 지금보다 깎이지는 않음). 알바 레벨 30 = 1시간 약 1,875만 · 알바왕 세트 6부위(+60%)면 약 3천만
@@ -850,6 +931,12 @@ export function fixLife(l) {
   const d = newLife(); if (!l || typeof l !== 'object') return d;
   for (const k of Object.keys(d)) if (l[k] === undefined || l[k] === null && k !== 'buff') l[k] = d[k];
   for (const k of ['coins', 'res', 'fish']) l[k] = { ...d[k], ...l[k] };
+  if (l.ldb && typeof l.ldb === 'object' && !Array.isArray(l.ldb)) {   // 2026-11-30 전설 요리 v2: 예전 가진 전설 요리(이름 있는 13개, { id: 개수 })를 새 형식(옵션 있는 요리)으로 한 번 옮김 (옵션은 중간 점수로 굴림). 예전 레시피 기록 ldr도 조합 키로
+    const by = Object.fromEntries(Object.entries(LD_NAMED).map(([k, v]) => [v.img, k])), A = Array.isArray(l.ldi) ? l.ldi : (l.ldi = []);
+    for (const [id, n] of Object.entries(l.ldb)) if (by[id]) for (let i = 0; i < Math.min(50, Math.floor(n) || 0); i++) A.push({ k: l.ldk = (l.ldk || 0) + 1, d: by[id], o: ldRoll(.5), s: .5, at: Date.now() });
+    const R = {}; for (const [id, v] of Object.entries(l.ldr || {})) R[by[id] || id] = v; l.ldr = R; delete l.ldb;
+  }
+  if (l.acc && typeof l.acc === 'object') for (const k of Object.keys(l.acc)) if (Array.isArray(l.acc[k])) { (l.jw ||= {})[k] = l.acc[k]; delete l.acc[k]; }   // 2026-11-27 생활 장신구 장착 칸은 life.jw (life.acc = 본 서버 안경 · 수염 악세사리). 예전 생활 테스트 데이터 옮김
   if (!l.farm || l.farm.v !== 2) l.farm = newFarm();   // 2026-11-20 예전 텃밭(물 주기·씨앗 품종)은 새 텃밭으로
   if (!Array.isArray(l.farm.plots) || l.farm.plots.length !== 9) l.farm.plots = Array.from({ length: 9 }, (_, i) => l.farm.plots?.[i] || null);
   if (!Array.isArray(l.farm.bag)) l.farm.bag = [];
@@ -866,20 +953,21 @@ export const CROP_LIST = CROP_TABLE.map(([id, grade, i, n, min, max, base, hoe, 
 export const CROP_BY = Object.fromEntries(CROP_LIST.map(x => [x.id, x]));
 // 호미 [이름, 최대 무게 g, 밭 칸 수, 자라는 시간 줄임, 값, 필요 누적 수확] · 비료 [이름, 일반 %, 희귀 %, 전설 %, 값, 필요 누적 수확] (둘 다 10단계, 저장은 0~9)
 export const HOES = HOE_TABLE, FERTS = FERT_TABLE;
+HOES.forEach((r, i) => { r[4] = GEAR_GOLD.hoe[i]; }); FERTS.forEach((r, i) => { r[4] = GEAR_GOLD.fert[i]; });   // 2026-11-27 값 다시 (위 GEAR_GOLD)
 export const FARM = { growMin: 180, growMax: 180, maxPlots: 9, priceMin: 2, priceMax: 5e7,   /* 2026-11-29 5천만 */ bag: 300, big: .7 };   // 2026-11-28 사용자: 작물 가방 200 → 300
 const lv9 = v => Math.max(0, Math.min(9, v | 0));
 export const farmPlots = hoe => HOES[lv9(hoe)][2];
 export const newFarm = () => ({ v: 2, hoe: 0, fert: 0, plots: Array(9).fill(null), bag: [] });
 // 이 장비로 나올 수 있는 작물 (규칙 6): 호미 Lv ≥ 작물 최소 Lv, 호미 최대 무게 ≥ 작물 최소 무게, 비료의 그 등급 확률 > 0
 // 일반·희귀는 등급 안에서 같은 확률, 전설은 엑셀 가중치. 후보 없는 등급의 확률은 남은 등급에 나눠 줌
-export function cropPool(hoe = 0, fert = 0) {
+export function cropPool(hoe = 0, fert = 0, mod = null) {   // mod: 특수 비료 효과 (fishPool과 같음)
   const H = HOES[lv9(hoe)], F = FERTS[lv9(fert)], gp = { normal: F[1], rare: F[2], legend: F[3] }, lists = {}, gw = {};
   for (const g of FG_KEYS) {
     const l = gp[g] > 0 ? CROP_LIST.filter(x => x.grade === g && lv9(hoe) + 1 >= x.hoe && x.min <= H[1]) : [];
     if (l.length) { lists[g] = l; gw[g] = gp[g]; }
   }
   const sum = Object.values(gw).reduce((a, b) => a + b, 0) || 1;
-  return { lists, grades: Object.fromEntries(Object.entries(gw).map(([g, q]) => [g, q / sum])), maxG: H[1] };
+  return { lists, grades: lureRare(Object.fromEntries(Object.entries(gw).map(([g, q]) => [g, q / sum])), mod), maxG: H[1] };
 }
 export const cropOdds = (hoe = 0, fert = 0) => Object.fromEntries(FG_KEYS.map(g => [g, (cropPool(hoe, fert).grades[g] || 0) * 100]));
 // 값 = 기본가 × (0.5 + 크기 비율) (분모는 작물 원래 무게 범위), 2 ~ 1천만
@@ -887,14 +975,14 @@ export const cropPrice = (x, g, tm = 1) => { const r = (g - x.min) / (x.max - x.
 // 무게: [최소, min(최대, 호미 최대)] 안에서 가운데가 가장 잘 나오는 삼각분포, g 정수
 const triG = (lo, hi) => { if (hi <= lo) return lo; const u = Math.random(), c = (lo + hi) / 2; return Math.round(u < .5 ? lo + Math.sqrt(u * (hi - lo) * (c - lo)) : hi - Math.sqrt((1 - u) * (hi - lo) * (hi - c))); };
 // 심을 때 한 번 정함: { id, g 무게, p 값, sec 자라는 시간(초) }. 후보가 하나도 없으면 null
-export function rollCrop(hoe = 0, fert = 0) {
-  const P = cropPool(hoe, fert); if (!Object.keys(P.lists).length) return null;
+export function rollCrop(hoe = 0, fert = 0, mod = null, tv) {   // tv: 값 배율 단계를 따로 (특수 비료는 내 장비 단계 배율)
+  const P = cropPool(hoe, fert, mod); if (!Object.keys(P.lists).length) return null;
   let r = Math.random(), grade = Object.keys(P.grades)[0];
   for (const [g, q] of Object.entries(P.grades)) { grade = g; if (r < q) break; r -= q; }
   const l = P.lists[grade], wt = x => (grade === 'legend' ? x.w || 1 : 1), tot = l.reduce((a, x) => a + wt(x), 0); let q = Math.random() * tot, x = l[l.length - 1];
   for (const y of l) { if (q < wt(y)) { x = y; break; } q -= wt(y); }
   const g = triG(x.min, Math.min(x.max, P.maxG)), base = FARM.growMin + Math.floor(Math.random() * (FARM.growMax - FARM.growMin + 1));
-  return { id: x.id, g, p: cropPrice(x, g, CROP_TV[gTier(hoe, fert)]), sec: Math.max(1, Math.ceil(base * (1 - HOES[lv9(hoe)][3]))) };
+  return { id: x.id, g, p: cropPrice(x, g, CROP_TV[tv ?? gTier(hoe, fert)]), sec: Math.max(1, Math.ceil(base * (1 - HOES[lv9(hoe)][3]))) };
 }
 // 큰 작물: 그 작물 원래 무게 범위의 위쪽 30%
 export const isBigCrop = (id, g) => { const x = CROP_BY[id]; return !!x && g >= x.min + (x.max - x.min) * FARM.big; };
@@ -906,19 +994,19 @@ export const plotStage = (p, now) => !p ? 'empty' : now >= p.r ? 'ready' : (now 
 export const FARM_COIN_GOLD = 100;
 
 // ───────── 채집 (마을의 나무 · 바위) · 알바 고용 ─────────
-export const GATHER = { tree: { n: '나무', res: 'wood', amt: [2, 4], regrow: [1.5 * MIN, 3 * MIN], sec: 1.6 }, rock: { n: '바위', res: 'stone', amt: [1, 3], regrow: [2 * MIN, 4 * MIN], sec: 2 }, gap: 1200 };   // 2026-11-24 사용자: 다시 자라는 시간 절반 (나무 3~6분 → 1.5~3분, 바위 4~8분 → 2~4분)
+export const GATHER = { tree: { n: '나무', res: 'wood', amt: [2, 4], regrow: [1.5 * MIN, 3 * MIN], sec: 1.92 }, rock: { n: '바위', res: 'stone', amt: [1, 3], regrow: [2 * MIN, 4 * MIN], sec: 2.4 }, gap: 1200 };   // 2026-11-24 사용자: 다시 자라는 시간 절반 (나무 3~6분 → 1.5~3분, 바위 4~8분 → 2~4분)
 export const RES = { wood: { n: '목재', i: '🪵' }, stone: { n: '석재', i: '🪨' } };
 // rate: 알바 1명이 1시간에 모으는 양 · cap: 쌓이는 최대 시간 · hire(k): k번째 알바 비용
 // 알바 고용 값 (2026-11-19 사용자 요청: 처음은 싸게, 뒤로 갈수록 크게): 골드 1,500 → 3,600 → 8,600 → 20,700 → 49,800 (2.4배씩), 목재·석재는 고용 번호의 제곱
 // 2026-11-21 알바 5명 더 (최대 10명): 6번째부터는 '숙련 알바' — 골드 1.5배로 비싸지만 1명이 4배를 모아 옴 (WORK_PRO)
-// 값 (골드): 1,500 · 3,600 · 8,600 · 20,700 · 49,800 → 숙련 179,200 · 430,000 · 1,032,000 · 2,476,700 · 5,944,100. 10명이면 1시간에 목재 275 · 석재 200 (5명일 때 55 · 40)
+// 값 (골드): 1,500 · 3,600 · 8,600 · 20,700 · 49,800 → 숙련 179,200 · 430,000 · 1,032,000 · 2,476,700 · 5,944,100. 10명이면 1시간에 목재 75 · 석재 50 (5명일 때 15 · 10) — 2026-11-30 하향 뒤
 export const WORK_PRO = { from: 6, mul: 4, gold: 1.5 };
 const hireGold = k => Math.round(1500 * 2.4 ** (k - 1) * (k >= WORK_PRO.from ? WORK_PRO.gold : 1) / 100) * 100;
 export const workOne = (kind, k) => WORK[kind].rate * (k >= WORK_PRO.from ? WORK_PRO.mul : 1);   // k번째 알바가 1시간에 모으는 양
 export const workRate = (kind, n) => { let s = 0; for (let k = 1; k <= n; k++) s += workOne(kind, k); return s; };   // 알바 n명이 1시간에 모으는 양
 export const WORK = {
-  lumber: { n: '벌목소', res: 'wood', rate: 11, cap: 10, max: 10, hire: k => ({ gold: hireGold(k), wood: 20 * k * k }) },
-  quarry: { n: '채석장', res: 'stone', rate: 8, cap: 10, max: 10, hire: k => ({ gold: hireGold(k), stone: 15 * k * k }) },
+  lumber: { n: '벌목소', res: 'wood', rate: 3,   /* 2026-11-30 사용자: 알바가 모아 오는 양 대폭 하향 (11 → 3, 채석장 8 → 2) */ cap: 10, max: 10, hire: k => ({ gold: hireGold(k), wood: 20 * k * k }) },
+  quarry: { n: '채석장', res: 'stone', rate: 2, cap: 10, max: 10, hire: k => ({ gold: hireGold(k), stone: 15 * k * k }) },
 };
 export function workSettle(w, kind, now) {
   const W = WORK[kind], r = workRate(kind, w.n), cap = r * W.cap;
@@ -957,10 +1045,10 @@ export const raidExpOf = (c, expB = 0) => hRate(c) ? huntExpN(c, RAID_EXP_MIN) :
 export const NPC_REW = 8;
 export const npcRew = (c, expB = 0) => { const r = { gold: Math.max(npcGold(c.lv) + 150, huntGoldN(c, NPC_REW)), exp: Math.max(Math.round(npcExp(c.lv) * (1 + expB / 100)), huntExpN(c, NPC_REW)) }; if (c.lv >= LV_CAP) r.exp = 0; return r; };   // 2026-11-28 최고 레벨이면 경험치는 안 줌
 // 버프 (하나만, 새로 받으면 바뀜)
-export const BUFFS = { gold: { n: '반짝이는 물보라', i: '💰', d: '골드 +30%', fx: { goldP: 30 } }, exp: { n: '맑은 물결', i: '📘', d: '경험치 +30%', fx: { expP: 30 } },
-  atk: { n: '용기의 물방울', i: '⚔️', d: '공격력 +20%', fx: { atkP: 20 } }, fish: { n: '물고기의 노래', i: '🎣', d: '물고기 값 +30% · 낚을 확률 +10%p', fx: { fishP: 30, fishZ: 10 } },
-  luck: { n: '무지개 축복', i: '🌈', d: '골드 +30% · 경험치 +30% · 치명타 +5%p', fx: { goldP: 30, expP: 30, crit: 5 } },
-  golden: { n: '황금기', i: '👑', d: '공격력 +20% · 골드 +50% · 경험치 +50%', fx: { atkP: 20, goldP: 50, fishP: 50, farmP: 50, expP: 50 } } };   // 2026-11-25 사용자: 황금기 필살기 확률 뺌
+export const BUFFS = { gold: { n: '반짝이는 물보라', i: '💰', d: '골드 +30%', fx: { goldP: 30 } }, exp: { n: '맑은 물결', i: '📘', d: '전체 경험치 +30%', fx: { expP: 30 } },
+  atk: { n: '용기의 물방울', i: '⚔️', d: '공격력 +20%', fx: { atkP: 20 } }, fish: { n: '물고기의 노래', i: '🎣', d: '물고기 값 +12% · 낚을 확률 +10%p', fx: { fishP: 30, fishZ: 10 } },
+  luck: { n: '무지개 축복', i: '🌈', d: '골드 +30% · 전체 경험치 +30% · 치명타 +5%p', fx: { goldP: 30, expP: 30, crit: 5 } },
+  golden: { n: '황금기', i: '👑', d: '공격력 +20% · 골드 +50% · 전체 경험치 +50%', fx: { atkP: 20, goldP: 50, fishP: 50, farmP: 50, expP: 50 } } };   // 2026-11-25 사용자: 황금기 필살기 확률 뺌
 // [무게(%), 결과] — 꽝 50% (2026-11-21 30 → 50, 나머지는 같은 비율로 줄임)
 // 2026-11-21 골드·경험치가 내 실제 사냥 5분어치가 돼서 확률을 줄임 (골드 12 → 3, 경험치 9.3 → 2.3). 줄인 몫은 음료(4.3 → 17.3)와 이벤트 코인 1개(3)로
 export const WISH_TABLE = [[50, { k: 'none' }], [3, { k: 'gold', m: 5 }], [2.3, { k: 'exp', m: 5 }], [7, { k: 'buff', b: 'exp', min: 60 }], [7, { k: 'buff', b: 'gold', min: 60 }],
@@ -984,7 +1072,7 @@ export const starOf = c => STAR_NPC[c?.life?.mdW] || STAR_NPC.md;
 export const saunaBuffLeft = c => Math.max(0, (c.life?.sauB || 0) - Date.now());
 export const WISH_N = { pots: [10, 100], bgc: [1, 20], tix: [1, 3] };   // 2026-11-29 사용자: 이벤트 코인 1~20개 (예전 10~30)
 //              [id, 아이콘, 이름, Lv.1 확률, Lv.100 확률]
-export const WISH_K = [['pots', '🍹', '음료', 50, 30], ['atk', '⚔️', '공격력 버프', 10, 18], ['gold', '💰', '골드 버프', 10, 18], ['exp', '📘', '경험치 버프', 10, 18],
+export const WISH_K = [['pots', '🍹', '음료', 50, 30], ['atk', '⚔️', '공격력 버프', 10, 18], ['gold', '💰', '골드 버프', 10, 18], ['exp', '📘', '전체 경험치 버프', 10, 18],
   ['bgc', '🟡', '이벤트 코인', 5, 5], ['tix', '🎫', '황금 던전 티켓', 3, 5], ['golden', '👑', '황금기', 2, 5.7], ['jackpot', '💰', '잭팟', 10, .3]];   // 2026-11-23 사용자: Lv.100 잭팟 1 → 0.3%, 줄어든 0.7%p는 황금기로 (5 → 5.7%)
 export const WISH_PICK = WISH_K.map(x => x[0]).filter(k => k !== 'pots' && k !== 'jackpot');   // 💎 큰 소원(10배 값)으로 노릴 수 있는 것: 그 확률 2배, 늘어난 만큼 음료에서 뺌. 음료·잭팟은 못 고름 (사용자 결정)
 // 2026-11-26 사용자: 잭팟은 Lv.1 10% → 랭킹 1위 레벨에서 0.5%(최저). 1위 레벨은 서버 tops()의 lvN을 setWishTop으로 넣음 (화면 · 서버 같이). 다른 결과는 Lv.100 그대로
@@ -1003,9 +1091,9 @@ export function wishOdds(lv, pick) {
 export function wishBuff(k, lv) {
   const v = Math.round(wLerp(50, 30, lv));
   if (k === 'atk') return { fx: { atkP: 20 }, d: '공격력 +20%' };
-  if (k === 'gold') return { fx: { goldP: v, fishP: v, farmP: v }, d: `골드 +${v}% (사냥 · 물고기 · 작물)` };
-  if (k === 'exp') return { fx: { expP: v }, d: `경험치 +${v}% (사냥 · 생활)` };
-  if (k === 'golden') { const a = Math.round(wLerp(20, 30, lv)); return { fx: { atkP: a, goldP: 50, fishP: 50, farmP: 50, expP: 50 }, d: `공격력 +${a}% · 골드 +50% · 경험치 +50%` }; }
+  if (k === 'gold') { const w = Math.round(v * LIFE_PRICE_K); return { fx: { goldP: v, fishP: w, farmP: w }, d: `골드 +${v}% · 물고기 · 작물 값 +${w}%` }; }
+  if (k === 'exp') return { fx: { expP: v }, d: `전체 경험치 +${v}%` };
+  if (k === 'golden') { const a = Math.round(wLerp(20, 30, lv)); return { fx: { atkP: a, goldP: 50, fishP: 50 * LIFE_PRICE_K, farmP: 50 * LIFE_PRICE_K, expP: 50 }, d: `공격력 +${a}% · 골드 +50% · 전체 경험치 +50% · 물고기 · 작물 값 +${50 * LIFE_PRICE_K}%` }; }
   return null;
 }
 const wRand = ([a, b]) => a + Math.floor(Math.random() * (b - a + 1));
@@ -1021,7 +1109,7 @@ export function rollWish(lv, pick) {
 export const OPTS = {
   atkP: { n: '공격력/마력', u: '%', w: [2, 5], s: 1 }, crit: { n: '치명타', u: '%p', w: [1, 3], s: 1 }, critD: { n: '치명타 피해', u: '%', w: [5, 12], s: .4 }, aspd: { n: '공격 속도', u: '%', w: [2, 5], s: 1 },
   sp: { n: '필살기 확률', u: '%p', w: [1, 2.5], s: 1 }, bossP: { n: '보스 피해', u: '%', w: [4, 10], s: .3 }, steal: { n: '흡혈', u: '%', w: [.5, 1.5], s: 2 },
-  goldP: { n: '골드 획득', u: '%', w: [2, 6], s: .3 }, expP: { n: '경험치', u: '%', w: [2, 5], s: .3 }, hpP: { n: '최대 체력', u: '%', w: [2, 6], s: .7 }, defP: { n: '물리 방어', u: '%', w: [3, 7], s: .7 },
+  goldP: { n: '사냥 골드', u: '%', w: [2, 6], s: .3 }, expP: { n: '사냥 경험치', u: '%', w: [2, 5], s: .3 }, hpP: { n: '최대 체력', u: '%', w: [2, 6], s: .7 }, defP: { n: '물리 방어', u: '%', w: [3, 7], s: .7 },
   mdefP: { n: '마법 방어', u: '%', w: [3, 7], s: .5 }, eva: { n: '회피', u: '%p', w: [.5, 2], s: 1.2 }, regen: { n: '사냥 중 회복', u: '%p/초', w: [.2, .5], s: 3 }, potP: { n: '물약 회복', u: '%', w: [5, 15], s: .2 }, spdP: { n: '이동 속도', u: '%', w: [2, 5], s: .3 },
 };
 export const W_OPTS = ['atkP', 'crit', 'critD', 'aspd', 'sp', 'bossP', 'steal', 'goldP', 'expP'], A_OPTS = ['hpP', 'defP', 'mdefP', 'eva', 'regen', 'potP', 'goldP', 'expP', 'spdP'];
@@ -1073,13 +1161,40 @@ export function optScore(it) { return (it?.o || []).reduce((a, [k, v]) => a + v 
 
 // ───────── 칭호 (도전 과제를 깨면 생김. 갖고만 있어도 효과) ─────────
 // k: 세는 것 (lv·str·dex·int·luk = 캐릭터 값, 나머지 = life.cnt) · v: 목표 · fx: 보유 효과
-export const FX_N = { atkP: ['공격력', '%'], defP: ['방어', '%'], hpP: ['최대 체력', '%'], crit: ['치명타', '%p'], eva: ['회피', '%p'], goldP: ['골드', '%'], expP: ['경험치', '%'], spdP: ['이동 속도', '%'], lucky: ['생활 대박 확률', '%'],
-  fishC: ['물고기 값', '%'], frz: ['빙결 확률', '%'], cafeP: ['카페 알바비·팁', '%'], fishZ: ['낚을 확률', '%p'], farmP: ['작물 값', '%'], farmC: ['작물 값', '%'], gather: ['채집량', '개'], fishP: ['물고기 값', '%'], enhB: ['강화 확률', '%p'], bossP: ['보스 피해', '%'], regen: ['사냥 중 회복', '%p/초'], jsk_paladin: ['팔라딘 스킬 공격력', '%'], jsk_warlock: ['워록 스킬 공격력', '%'], jsk_wildhunter: ['와일드헌터 스킬 공격력', '%'] };
+export const FX_N = { atkP: ['공격력', '%'], defP: ['방어', '%'], hpP: ['최대 체력', '%'], crit: ['치명타', '%p'], eva: ['회피', '%p'], goldP: ['사냥 골드', '%'], expP: ['사냥 경험치', '%'], spdP: ['이동 속도', '%'], lucky: ['생활 대박 확률', '%'],
+  fishC: ['물고기 값', '%'], frz: ['빙결 확률', '%'], cafeP: ['카페 알바비·팁', '%'], fishZ: ['낚을 확률', '%p'], lxAll: ['생활 경험치', '%'], lxFish: ['낚시 경험치', '%'], lxFarm: ['농사 경험치', '%'], fishLg: ['전설 물고기 확률', '%'], farmLg: ['전설 작물 확률', '%'], fishSpd: ['낚시 속도', '%'], woodSpd: ['벌목 속도', '%'], mineSpd: ['채광 속도', '%'], growSpd: ['작물 성장 속도', '%'], furnSpd: ['가구 제작 속도', '%'], accSpd: ['장신구 제작 속도', '%'], cookSpd: ['요리 제작 속도', '%'], farmP: ['작물 값', '%'], farmC: ['작물 값', '%'], gather: ['채집량', '개'], fishP: ['물고기 값', '%'], enhB: ['강화 확률', '%p'], bossP: ['보스 피해', '%'], regen: ['사냥 중 회복', '%p/초'], jsk_paladin: ['팔라딘 스킬 공격력', '%'], jsk_warlock: ['워록 스킬 공격력', '%'], jsk_wildhunter: ['와일드헌터 스킬 공격력', '%'] };
 const tt = (id, n, g, k, v, fx, d) => ({ id, n, g, k, v, fx, d });
+// 2026-12-01 사용자: 전설 요리 칭호 대거 추가 (묶음 '전설 요리'). 효과는 미식 스펙 효과 중 하나씩, 작게
+function LD_TITLES() {
+  const G = '전설 요리', small = k => ({ crit: .1, spdP: .2, fishP: .1, farmP: .1, lucky: .01 }[k] ?? .3), fxOf = i => { const k = GM_KEYS_T[i % GM_KEYS_T.length]; return { [k]: small(k) }; };
+  const ldrN = c => Object.keys(c.life?.ldr || {}).filter(ldHidden).length, ldmN = c => Object.keys(c.life?.ldm || {}).length, gmN = c => Object.values(c.life?.gm || {}).filter(v => v > 0).length;
+  return [
+    // 숨겨진 레시피마다: 그 요리를 한 번 먹어 보기
+    ...LDISH_T.map((d, i) => tt('ldx_' + d.id, `「${d.n}」 맛을 본`, G, 'ld_' + d.id, 1, fxOf(i), `숨겨진 전설 요리 「${d.n}」 먹기`)),
+    // 만들기
+    tt('ldc5', '전설 요리에 눈뜬', G, 'ldCook', 5, { lxAll: .5 }, '전설 요리 5번 만들기'), tt('ldc10', '불 조절을 아는', G, 'ldCook', 10, { cookSpd: .5 }, '전설 요리 10번 만들기'),
+    tt('ldc50', '전설의 냄비를 쥔', G, 'ldCook', 50, { atkP: .5 }, '전설 요리 50번 만들기'), tt('ldc100', '백 번의 전설을 끓인', G, 'ldCook', 100, { lxAll: 1, cookSpd: 1 }, '전설 요리 100번 만들기'),
+    tt('ldc300', '주방의 전설이 된', G, 'ldCook', 300, { atkP: 1, hpP: 1 }, '전설 요리 300번 만들기'), tt('ldc1000', '천 개의 전설을 차린', G, 'ldCook', 1000, { atkP: 2, lxAll: 2, lucky: .03 }, '전설 요리 1,000번 만들기'),
+    // 먹기
+    tt('lde1', '처음 전설을 삼킨', G, 'ldEat', 1, { hpP: .3 }, '전설 요리 1번 먹기'), tt('lde30', '입맛이 까다로운', G, 'ldEat', 30, { expP: .5 }, '전설 요리 30번 먹기'),
+    tt('lde50', '전설을 즐기는', G, 'ldEat', 50, { goldP: .5, lxAll: .5 }, '전설 요리 50번 먹기'), tt('lde300', '전설로 몸을 만든', G, 'ldEat', 300, { hpP: 1, defP: 1 }, '전설 요리 300번 먹기'),
+    tt('lde500', '위장이 전설인', G, 'ldEat', 500, { atkP: 1, expP: 1 }, '전설 요리 500번 먹기'), tt('lde1000', '먹는 것이 곧 수련인', G, 'ldEat', 1000, { atkP: 2, bossP: 2, lucky: .03 }, '전설 요리 1,000번 먹기'),
+    // 레시피 찾기
+    { ...tt('ldr1', '첫 비밀을 맛본', G, 'ldr', 1, { lxAll: .3 }, '숨겨진 레시피 1개 찾기'), f: ldrN }, { ...tt('ldr5', '레시피를 모으는', G, 'ldr', 5, { lucky: .01 }, '숨겨진 레시피 5개 찾기'), f: ldrN },
+    { ...tt('ldr20', '비밀 수첩을 채우는', G, 'ldr', 20, { lxAll: 1, lucky: .02 }, '숨겨진 레시피 20개 찾기'), f: ldrN },
+    // 그저 그런 요리 (실패작도 기록)
+    { ...tt('ldm10', '실패도 맛있는', G, 'ldm', 10, { cookSpd: .5 }, '그저 그런 전설 요리 조합 10가지 만들기'), f: ldmN }, { ...tt('ldm48', '모든 실패를 겪은', G, 'ldm', 48, { cookSpd: 1, lxAll: 1 }, '그저 그런 전설 요리 조합 48가지 모두 만들기'), f: ldmN },
+    { ...tt('ldall', '78가지 맛을 모두 본', G, 'ldall', 78, { atkP: 2, lxAll: 2, lucky: .05 }, '전설 요리 조합 78가지 모두 만들기 (숨겨진 레시피 30 + 그저 그런 48)'), f: c => ldrN(c) + ldmN(c) },
+    // 최상 등급 · 미식 스펙
+    tt('ldtop1', '최상의 한 접시를 맛본', G, 'ldTop', 1, { crit: .1 }, '최상 등급 전설 요리 먹기'), tt('ldtop10', '최상만 고르는', G, 'ldTop', 10, { crit: .3, bossP: 1 }, '최상 등급 전설 요리 10번 먹기'),
+    { ...tt('gm5', '미식에 눈뜬', G, 'gmN', 5, { lxAll: .5 }, '미식 스펙 5가지 쌓기'), f: gmN }, { ...tt('gm10', '미식을 아는', G, 'gmN', 10, { expP: .5, lxAll: .5 }, '미식 스펙 10가지 쌓기'), f: gmN },
+    { ...tt('gm19', '모든 맛을 품은', G, 'gmN', 19, { atkP: 1, hpP: 1, lxAll: 1 }, '미식 스펙 19가지 모두 쌓기'), f: gmN },
+  ];
+}
 // 전설 물고기 칭호 이름: '강의 용을 낚은', '은하 고래를 낚은' (받침에 따라 을/를)
 const josa = w => { const c = w.charCodeAt(w.length - 1) - 0xac00; return c >= 0 && c < 11172 && c % 28 ? '을' : '를'; };
 const legendTitle = n => `${n}${josa(n)} 낚은`;
-export const TITLE_GROUPS = ['마을', '미션', '성장', '사냥', '낚시', '전설 물고기', '텃밭', '채집', '장비', '빙고 레이스', '감옥'];   // 2026-11-26 감옥 탭
+export const TITLE_GROUPS = ['마을', '미션', '성장', '사냥', '낚시', '전설 물고기', '텃밭', '채집', '장비', '빙고 레이스', '감옥', '전설 요리', '생활', '제작 · 요리'];   // 2026-11-30 생활 · 제작 · 요리   // 2026-11-27 전설 요리   // 2026-11-26 감옥 탭
 export const TITLES = [
   tt('new', '새로 온', '마을', 'lv', 1, {}, '치복 온라인에 처음 왔어요'),
   tt('guide', '마을을 한 바퀴 돈', '마을', 'guideDone', 1, { expP: 2, goldP: 2 }, '📘 가이드 퀘스트를 모두 끝내기'),
@@ -1146,10 +1261,30 @@ export const TITLES = [
   tt('day7', '일주일을 함께한', '마을', 'days', 7, { expP: 1 }, '7일 접속'), tt('day30', '한 달을 함께한', '마을', 'days', 30, { expP: 3 }, '30일 접속'),
   tt('job10', '카페에서 일하는', '마을', 'job', 10, { goldP: 1 }, '카페 알바 10번'), tt('job100', '바리스타가 된', '마을', 'job', 100, { goldP: 2, spdP: 2 }, '카페 알바 100번'),
   tt('chief', '마을을 지키는', '마을', 'adm', 1, { hpP: 3 }, '치복 온라인 관리자'),
+  // ── 2026-11-30 사용자: 생활 칭호 많이 (효과는 미미하게)
+  tt('tr500', '나무꾼의 손을 가진', '생활', 'trees', 500, { lucky: .02 }, '나무 500그루 베기'), tt('tr3000', '숲의 주인인', '생활', 'trees', 3000, { lucky: .03, hpP: .5 }, '나무 3,000그루 베기'),
+  tt('rk500', '돌을 다루는', '생활', 'rocks', 500, { lucky: .02 }, '바위 500번 캐기'), tt('rk3000', '산을 깎는', '생활', 'rocks', 3000, { lucky: .03, defP: .5 }, '바위 3,000번 캐기'),
+  tt('cs1000', '찌를 오래 바라본', '생활', 'cast', 1000, { fishZ: .5 }, '낚시 1,000번 던지기'), tt('cs5000', '물때를 읽는', '생활', 'cast', 5000, { fishZ: 1 }, '낚시 5,000번 던지기'),
+  tt('pl1000', '씨앗을 사랑하는', '생활', 'plant', 1000, { lucky: .02 }, '씨앗 1,000번 심기'), tt('cr2000', '들판을 일구는', '생활', 'crops', 2000, { lucky: .03 }, '작물 2,000번 수확'),
+  tt('jb500', '카페의 기둥인', '생활', 'job', 500, { cafeP: 1 }, '카페 알바 500번'), tt('jb2000', '카페의 전설인', '생활', 'job', 2000, { cafeP: 2 }, '카페 알바 2,000번'),
+  tt('gs1000', '손님을 반기는', '생활', 'guest', 1000, { cafeP: 1 }, '카페 손님 1,000명'),
+  tt('lk100', '운이 좋은', '생활', 'lucky', 100, { lucky: .02 }, '생활 대박 100번'), tt('lk1000', '대박이 익숙한', '생활', 'lucky', 1000, { lucky: .05 }, '생활 대박 1,000번'),
+  tt('lu10', '미끼를 아는', '생활', 'lureUse', 10, { fishZ: .5 }, '특수 미끼 · 비료 10번 켜기'),
+  tt('crp100', '손재주가 좋은', '제작 · 요리', 'crP', 100, { goldP: .5 }, '가공품 100개 만들기'), tt('crp1000', '공방의 장인인', '제작 · 요리', 'crP', 1000, { goldP: 1 }, '가공품 1,000개 만들기'),
+  tt('crf10', '가구를 짜는', '제작 · 요리', 'crF', 10, { hpP: .5 }, '가구 10개 만들기'), tt('crf100', '집을 꾸미는', '제작 · 요리', 'crF', 100, { hpP: 1 }, '가구 100개 만들기'),
+  tt('cra10', '보석을 깎는', '제작 · 요리', 'crA', 10, { expP: .5 }, '장신구 10개 만들기'), tt('cra100', '세공의 달인인', '제작 · 요리', 'crA', 100, { expP: 1 }, '장신구 100개 만들기'),
+  tt('crd50', '아낌없이 분해하는', '제작 · 요리', 'crD', 50, { lucky: .01 }, '장신구 50개 분해'),
+  tt('prf100', '칼질이 능숙한', '제작 · 요리', 'prepF', 100, { lucky: .01 }, '생선 100번 손질'), tt('prc100', '채소를 다듬는', '제작 · 요리', 'prepC', 100, { lucky: .01 }, '작물 100번 손질'),
+  tt('fu10', '배부른', '제작 · 요리', 'foodUse', 10, { hpP: .5 }, '요리 10번 먹기'), tt('fu100', '미식가인', '제작 · 요리', 'foodUse', 100, { hpP: 1 }, '요리 100번 먹기'),
+  tt('ldc1', '전설을 요리한', '제작 · 요리', 'ldCook', 1, { expP: .5 }, '전설 요리 1번 만들기'), tt('ldc30', '전설의 주방장인', '제작 · 요리', 'ldCook', 30, { expP: 1 }, '전설 요리 30번 만들기'),
+  tt('lde10', '전설을 맛본', '제작 · 요리', 'ldEat', 10, { goldP: .5 }, '전설 요리 10번 먹기'), tt('lde100', '전설로 배를 채운', '제작 · 요리', 'ldEat', 100, { goldP: 1 }, '전설 요리 100번 먹기'),
+  { ...tt('ldr10', '비밀 레시피를 찾는', '제작 · 요리', 'ldr', 10, { lucky: .02 }, '숨겨진 레시피 10개 찾기'), f: c => Object.keys(c.life?.ldr || {}).filter(ldHidden).length },
+  { ...tt('ldr30', '모든 비밀을 아는', '제작 · 요리', 'ldr', 30, { lucky: .05, expP: 1 }, '숨겨진 레시피 30개 모두 찾기'), f: c => Object.keys(c.life?.ldr || {}).filter(ldHidden).length },
+  ...LD_TITLES(),
 ];
 export const titleOf = id => TITLES.find(x => x.id === id);
 export const titleName = id => titleOf(id)?.n || '';
-export const titleProg = (c, x) => (['lv', 'str', 'dex', 'int', 'luk'].includes(x.k) ? c[x.k] : x.k === 'adm' ? (c._adm ? 1 : 0) : c.life?.cnt?.[x.k] || 0);
+export const titleProg = (c, x) => (x.f ? x.f(c) : ['lv', 'str', 'dex', 'int', 'luk'].includes(x.k) ? c[x.k] : x.k === 'adm' ? (c._adm ? 1 : 0) : c.life?.cnt?.[x.k] || 0);
 // 새로 깬 칭호를 life.titles 에 넣고, 새로 생긴 것 목록을 돌려줌
 export function checkTitles(c) {
   const got = []; for (const x of TITLES) if (!c.life.titles.includes(x.id) && titleProg(c, x) >= x.v) { c.life.titles.push(x.id); got.push(x.id); }
@@ -1170,11 +1305,13 @@ export function skinFx(c) {
 }
 // ───────── 📚 도감 센터 (2026-11-20): 물고기 · 스킨 도감은 모은 수 5개마다 효과, 뱃지(이름 왼쪽, 효과 없음) ─────────
 export const DEX_STEP = 5;
+export const DEX_DONE = { fish: { fishLg: 20 }, crop: { farmLg: 20 } };   // 2026-12-01 사용자: 물고기 · 작물 도감을 다 채우면 전설 확률 ×1.2 (lureFish · lureCrop가 mod.legend로)
 // 단계마다 더해지는 효과 (5개 → 첫 번째, 10개 → 두 번째까지 …). 각 13단계 (물고기 69종 · 스킨 65개)
 const SKIN_DEX_CYCLE = [{ hpP: 1 }, { atkP: 1 }, { goldP: 1 }, { defP: 1 }, { crit: 1 }, { hpP: 2 }, { atkP: 2 }, { goldP: 2 }, { defP: 2 }];   // 2026-11-21 사용자 요청: 스킨 도감·테마 효과에 경험치는 넣지 않음
 export const DEX_FX = {
-  fish: [{ fishP: 2 }, { fishZ: 1 }, { goldP: 1 }, { fishP: 3 }, { expP: 1 }, { fishZ: 1 }, { fishP: 3 }, { goldP: 2 }, { fishZ: 2 }, { fishP: 4 }, { expP: 2 }, { goldP: 3 }, { fishP: 5, fishZ: 2 }],
-  crop: [{ farmP: 2 }, { goldP: 1 }, { farmP: 3 }, { expP: 1 }, { farmP: 3 }, { goldP: 2 }, { farmP: 4 }, { farmP: 5, goldP: 2 }],   // 2026-11-20 작물 40종 → 8단계
+  // 2026-12-01 사용자: 사냥 효과(골드 · 경험치) 빼고 낚시 · 농사 효과만 (물고기 · 작물 값은 맨 끝 lifePriceNerf가 × LIFE_PRICE_K). 다 채우면 DEX_DONE (전설 확률)
+  fish: [{ fishP: 5 }, { fishSpd: 2 }, { lxFish: 2 }, { fishP: 5 }, { fishSpd: 2 }, { lxFish: 3 }, { fishP: 8 }, { fishSpd: 3 }, { lxFish: 3 }, { fishP: 8 }, { fishSpd: 3 }, { lxFish: 4 }, { fishP: 10, fishSpd: 3 }],
+  crop: [{ farmP: 5 }, { growSpd: 2 }, { lxFarm: 2 }, { farmP: 8 }, { growSpd: 3 }, { lxFarm: 3 }, { farmP: 10 }, { farmP: 10, growSpd: 3 }],   // 2026-11-20 작물 40종 → 8단계
   // 2026-11-21 스킨샵 스킨 수에 맞춰 단계가 저절로 늘어남 (스킨 수 ÷ 5단계, 효과는 아래 순서를 되풀이). 지금 47개 → 9단계
   get skin() { const n = Math.floor(DEX_SKINS().length / DEX_STEP); return Array.from({ length: n }, (_, i) => SKIN_DEX_CYCLE[i % SKIN_DEX_CYCLE.length]); },
 };
@@ -1213,6 +1350,7 @@ export function dexFx(c) {
   const fx = {};
   for (const k of ['fish', 'crop', 'skin']) { const st = Math.floor(dexN(c, k) / DEX_STEP); DEX_FX[k].slice(0, st).forEach(o => addFx(fx, o)); }
   for (const t of SKIN_THEMES) if (themeDone(c, t.id)) addFx(fx, t.fx);   // 🎨 테마 다 모으면
+  for (const [k, n, o] of [['fish', FISH_LIST.length, DEX_DONE.fish], ['crop', CROP_LIST.length, DEX_DONE.crop]]) if (dexN(c, k) >= n) addFx(fx, o);   // 2026-12-01 도감 다 채우면 전설 확률
   return fx;
 }
 // 뱃지: 이름 왼쪽에 다는 작은 그림 (효과 없음). life.badge = 단 뱃지 id
@@ -1240,14 +1378,18 @@ export const hasBadge = (c, id) => { const b = badgeOf(id); if (!b) return false
   if (b.bingo) return (c.life?.cnt?.bingo || 0) >= b.bingo;
   if (b.jump) return (c.life?.cnt?.jumpClear || 0) >= b.jump;
   return true; };
-export function titleFx(c) { const fx = {}; for (const id of c.life?.titles || []) addFx(fx, titleOf(id)?.fx || {}); return fx; }
+export const ldStack = (c, x) => (x?.stack ? Math.max(1, Math.floor(c?.life?.cnt?.[x.k] || 0)) : 1);   // 2026-11-27 전설 요리 칭호 = 먹은 횟수만큼
+export const titleFxOf = (c, x) => { const n = ldStack(c, x); if (n === 1) return x?.fx || {}; const o = {}; for (const [k, v] of Object.entries(x.fx || {})) o[k] = Math.round(v * n * 100) / 100; return o; };
+export function titleFx(c) { const fx = {}; for (const id of c.life?.titles || []) { const x = titleOf(id); if (x) addFx(fx, titleFxOf(c, x)); } return fx; }
 // 효과 합계: 가진 칭호 전부 + 지금 버프 + 장비 옵션(방어구 3칸 + 지금 클래스 무기)
 export function statFx(c) {
-  const fx = titleFx(c);
+  const fx = titleFx(c); addFx(fx, gmFx(c));   // 2026-11-30 🍽️ 미식 스펙 (전설 요리를 먹어 쌓인 영구 효과)
   addFx(fx, skinFx(c));   // 스킨 보유 효과
   addFx(fx, dexFx(c));    // 도감 효과 (물고기 · 스킨 5개마다)
   addFx(fx, buffFx(c));   // 버프 · 쿠폰 · 마을 전체 효과
   addFx(fx, gearFx(c));   // 장비 옵션
+  addFx(fx, furnFxC(c));  // 2026-11-25 설치한 가구 (pureFx에는 없음 → 레이드 · 황금 던전 빠짐)
+  addFx(fx, foodFx(c));   // 2026-11-25 요리 버프 (pureFx에는 없음)
   return fx;
 }
 export function buffFx(c) {
@@ -1262,9 +1404,100 @@ export function buffFx(c) {
 }
 // 2026-11-23 사용자: 황금 던전은 기간제 버프를 하나도 안 씀 → 능력치·장비(옵션)·스킨·칭호·도감처럼 영구로 오른 것만
 // 빠지는 것: 분수 버프·황금기·축복 · 이벤트 쿠폰 · 마을 전체 효과(사건·방송·공동 건설) · 초보자 버프 · 전투 중 버프 스킬(전투 함성·매의 눈 등)
-export function pureFx(c) { const fx = titleFx(c); addFx(fx, skinFx(c)); addFx(fx, dexFx(c)); addFx(fx, gearFx(c)); return fx; }
+export function pureFx(c) { const fx = titleFx(c); addFx(fx, gmFx(c)); addFx(fx, skinFx(c)); addFx(fx, dexFx(c)); addFx(fx, gearFx(c)); return fx; }
 export function gdgDerive(c) { const D = derive(c, { fx: pureFx(c), nb: false }); D.skills = D.skills.filter(k => k.s.k !== 'buff' && k.s.k !== 'awake'); return D; }
-export function gearFx(c) { const fx = {}; for (const s of [...ARMOR_SLOTS, CLASSES[c.cls] ? c.cls : 'sword']) addFx(fx, Object.fromEntries(c.equip?.[s]?.o || [])); return fx; }
+export function gearFx(c) { const fx = {}; for (const s of [...ARMOR_SLOTS, CLASSES[c.cls] ? c.cls : 'sword']) addFx(fx, Object.fromEntries(c.equip?.[s]?.o || [])); addFx(fx, accFx(c)); return fx; }   // 2026-11-25 장신구도 장비처럼 (사냥 · 레이드 · 황금 던전)
+// ── 2026-11-25 장신구 (생활 4단계): 장착한 장신구 옵션 합 → 옵션마다 장신구 상한(09 cap) → 기존 효과 키. 기존 최종 상한(치명 70% · 회피 45% 등)은 derive가 그대로
+//    실물 데이터는 서버가 mk_items에서 읽어 c._acc = [{uuid, tpl, data}]로 붙여 줌 (캐릭터 저장에는 uuid만, life.acc)
+// 2026-11-25 밸런스 (plan/sim-acc.mjs, 서버 사냥 계산): V1.1 상한 그대로면 17칸 전설 최적 조합이 DPS +46% · 처치 +56% (목표 +25%) → 기존 전투 수치는 안 건드리고
+//   피해 · 생존 옵션의 '장신구 상한'만 약 0.45배로 (GPT 지시: 신규 옵션 범위 · 가중치 · 합산 상한으로 조정). 옵션 하나의 수치 범위(min~max)는 V1.1 그대로. GPT 확인 대기
+export const ACC_CAP = { attack: 6.5, hp: 9, pdef: 9, mdef: 9, atk_speed: 2.7, crit: 1.8, crit_dmg: 6.5, ultimate: .7, boss_dmg: 6.5 };
+export const furnFxC = c => (Array.isArray(c?._furn) && c._furn.length ? furnFx(c._furn) : {});   // 서버가 c._furn = 설치된 가구 실물 (mk_items placed)
+for (const o of LD_ACC.options) if (o.id === 'life_xp') o.n = '생활 XP'; else if (o.id === 'combat_xp') o.n = '사냥 XP';   // 2026-12-01 사용자: '전체 생활 XP' → '생활 XP' (분야로 안 나뉜 것은 그냥 생활 경험치). 자동 데이터는 그대로 두고 이름만
+export const ACC_OPT_OLD = Object.fromEntries(LD_ACC.options.map(o => [o.id, { ...o, cap: ACC_CAP[o.id] ?? o.cap, cap0: o.cap }]));   // 2026-12-01 예전 옵션 (이미 가진 장신구를 읽을 때만)
+// 2026-12-01 사용자: 장신구 옵션도 미식 스펙과 같은 19가지 (id = 효과 키 그대로). [이름, 단위, 한 줄 최소, 최대, 합계 상한, 성향, 잘 나오는 부위]. 전투 상한은 예전처럼 연 칸 수에 따라 (accCap)
+const AO = (n, unit, min, max, cap, group, fav) => ({ n, unit, min, max, cap, group, fav });
+export const ACC_OPT = Object.fromEntries(Object.entries({
+  atkP: AO('공격력', '%', .3, 1.5, 6.5, 'combat', 'ring'), hpP: AO('최대 체력', '%', .5, 2, 9, 'combat', 'ring'), defP: AO('방어', '%', .5, 2, 9, 'combat', 'brace'), crit: AO('치명타', '%p', .1, .5, 1.8, 'combat', 'ring'),
+  bossP: AO('보스 피해', '%', .5, 2, 6.5, 'combat', 'neck'), expP: AO('사냥 경험치', '%', .5, 2, 15, 'combat', 'neck'), goldP: AO('사냥 골드', '%', .5, 1.5, 10, 'combat', 'neck'), spdP: AO('이동 속도', '%', .3, 1, 8, 'common', 'ear'),
+  fishP: AO('물고기 값', '%', .2, .8, 4, 'life', 'neck'), farmP: AO('작물 값', '%', .2, .8, 4, 'life', 'ear'), lucky: AO('생활 대박 확률', '%', .03, .1, .6, 'life', 'brace'), lxAll: AO('생활 경험치', '%', .5, 2, 15, 'life', 'neck'),
+  fishSpd: AO('낚시 속도', '%', .5, 2, 10, 'life', 'neck'), woodSpd: AO('벌목 속도', '%', .5, 2, 10, 'life', 'ring'), mineSpd: AO('채광 속도', '%', .5, 2, 10, 'life', 'brace'), growSpd: AO('작물 성장 속도', '%', .5, 2, 10, 'life', 'ear'),
+  furnSpd: AO('가구 제작 속도', '%', .5, 2, 10, 'life', 'ring'), accSpd: AO('장신구 제작 속도', '%', .5, 2, 10, 'life', 'brace'), cookSpd: AO('요리 제작 속도', '%', .5, 2, 10, 'life', 'ear'),
+}).map(([id, o]) => [id, { id, ...o, cap0: o.cap }]));
+export const ACC_OPTS = Object.values(ACC_OPT);
+// 예전 옵션 → 새 효과: 한 줄 값은 '예전 최대 대비 비율' 그대로 새 최대에 맞춤 (굴림 z 그대로)
+const ACC_OLD = { attack: 'atkP', hp: 'hpP', pdef: 'defP', mdef: 'defP', atk_speed: 'atkP', crit: 'crit', crit_dmg: 'bossP', ultimate: 'crit', boss_dmg: 'bossP', combat_xp: 'expP', hunt_gold: 'goldP',
+  fish_xp: 'fishSpd', wood_xp: 'woodSpd', mine_xp: 'mineSpd', farm_xp: 'growSpd', life_xp: 'lxAll', life_lucky_pp: 'lucky', gather_speed: 'woodSpd', rare_weight: 'lucky', move: 'spdP' };
+export const accOptN = o => { if (!o || ACC_OPT[o.k]) return o; const k = ACC_OLD[o.k], O0 = ACC_OPT_OLD[o.k]; if (!k || !O0) return null; return { k, v: Math.round((+o.v || 0) * ACC_OPT[k].max / O0.max * 100) / 100, z: o.z, old: o.k }; };
+export const accOptsOf = d => (d?.o || []).map(accOptN).filter(Boolean);
+export const ACC_SLOTS = { ring: [2, 10], neck: [1, 2], ear: [1, 1], brace: [2, 4] };   // [기본, 최대]
+export const ACC_FX = Object.fromEntries(Object.keys(ACC_OPT).map(k => [k, k]));   // 2026-12-01 옵션 id = 효과 키
+// ═════ 2026-11-26 사용자: 장신구 사용 기간 2주 · 음식 섭취 기한 5일 (낡아서 없어지면 새로 사고 만드는 회전)
+// 장신구는 '산 직후'부터 (그 전부터 도는 건 야박함), 직접 만든 장신구는 처음 낄 때부터. 음식은 만들 때(받을 때)부터 5일 (2026-11-26 사용자). 한 번 시작하면 되팔아도 이어서 돎
+export const WEAR = { accDays: 14, foodDays: 5 }, WEAR_DAY = 864e5;
+export const accWorn = (d, now = Date.now()) => !!d?.ex && d.ex <= now;   // d = mk_items data, ex = 끝나는 시각
+export const wearLeft = (ex, now = Date.now()) => (ex ? Math.max(0, ex - now) : null);   // null = 아직 시작 안 함
+export const wearTxt = (ex, now = Date.now()) => { if (!ex) return ''; const t = ex - now; if (t <= 0) return '기간 끝'; const d = Math.floor(t / WEAR_DAY), h = Math.floor(t % WEAR_DAY / 36e5); return d ? `${d}일 ${h}시간 남음` : h ? `${h}시간 남음` : `${Math.max(1, Math.ceil(t / 6e4))}분 남음`; };
+export const isFood = id => !!FOOD_BY[id];
+// 음식 묶음: life.fexp = { id: [[끝나는 시각, 수], …] } (끝나는 순). 묶음에 없는 새 음식(막 받은 요리 · 예전부터 가진 것)은 그때부터 5일 묶음이 됨
+export function foodLots(c, now = Date.now()) {   // 맞추기 + 기한 지난 것 없애기 → { id: 없어진 수 } 또는 null
+  const L = c?.life; if (!L) return null; let gone = null; const ids = new Set([...Object.keys(L.fexp || {}), ...FOOD_LIST.map(F => F.id).filter(id => (L.mat?.[id] || 0) > 0)]); if (!ids.size) return null; L.fexp ||= {};
+  for (const id of ids) {
+    let lots = (L.fexp[id] || []).filter(x => x && x[1] > 0).sort((a, b) => a[0] - b[0]);
+    for (const x of lots) if (x[0] <= now) { const q = Math.min(x[1], Math.floor(L.mat?.[id] || 0)); if (q > 0) { L.mat[id] -= q; (gone ||= {})[id] = (gone[id] || 0) + q; } x[1] = 0; }
+    lots = lots.filter(x => x[1] > 0); let over = lots.reduce((a, x) => a + x[1], 0) - Math.floor(L.mat?.[id] || 0);
+    for (const x of lots) { if (over <= 0) break; const k = Math.min(over, x[1]); x[1] -= k; over -= k; }   // 다른 곳에서 쓴 만큼 묶음도 줄임 (오래된 것부터)
+    lots = lots.filter(x => x[1] > 0); const under = Math.floor(L.mat?.[id] || 0) - lots.reduce((a, x) => a + x[1], 0); if (under > 0) { lots.push([now + WEAR.foodDays * WEAR_DAY, under]); lots.sort((a, b) => a[0] - b[0]); }   // 2026-11-26 새로 생긴 음식 = 지금부터 5일
+    if (lots.length) L.fexp[id] = lots; else delete L.fexp[id];
+  }
+  if (!Object.keys(L.fexp).length) delete L.fexp; return gone;
+}
+export function foodTake(c, id, n) {   // 가진 수를 줄이기 전에 부름: 산 것(기한 가까운 것)부터 n개 → 그중 가장 빠른 끝 시각 (산 것이 없으면 0)
+  const lots = c?.life?.fexp?.[id]; if (!lots?.length) return 0; let ex = 0;
+  for (const x of lots) { if (n <= 0) break; const k = Math.min(n, x[1]); if (k > 0 && (!ex || x[0] < ex)) ex = x[0]; x[1] -= k; n -= k; }
+  c.life.fexp[id] = lots.filter(x => x[1] > 0); if (!c.life.fexp[id].length) delete c.life.fexp[id]; return ex;
+}
+export function foodGive(c, id, n, ex) { if (!ex || n <= 0) return; const F = c.life.fexp ||= {}, lots = F[id] ||= []; const same = lots.find(x => x[0] === ex); if (same) same[1] += n; else lots.push([ex, n]); lots.sort((a, b) => a[0] - b[0]); }
+export const foodSoon = (c, id) => c?.life?.fexp?.[id]?.[0]?.[0] || 0;   // 2026-11-27 고침: 예전엔 묶음 [시각, 개수]를 통째로 돌려줘서 'NaN분 남음'   // 가장 빨리 끝나는 묶음 시각 (화면 표시)
+export function accSum(c) {   // 옵션 id → 합 (상한 전, 화면 표시용)
+  const on = new Set(Object.values(c?.life?.jw || {}).flat().filter(Boolean)), sum = {};
+  for (const it of Array.isArray(c?._acc) ? c._acc : []) if (on.has(it.uuid) && !accWorn(it.data)) for (const o of accOptsOf(it.data)) if (ACC_OPT[o.k]) sum[o.k] = Math.round(((sum[o.k] || 0) + (+o.v || 0)) * 100) / 100;
+  return sum;
+}
+// 2026-11-25 6단계 (GPT 3번): 전투 옵션 상한은 연 칸 수 N에 따라 = 최종 상한 × (0.6 + 0.4 × (N − 6) / 11). 기본 6칸 60% → 17칸 100%. 생활 옵션은 그대로
+export const ACC_CAP_GROW = { on: true, base: 6, max: 17, lo: .6 };
+export const accSlotsOpen = c => Object.entries(ACC_SLOTS).reduce((a, [t, [b0, mx]]) => a + Math.min(mx, b0 + Math.max(0, Math.floor(c?.life?.accBuy?.[t] || 0))), 0);
+export const accCapMul = n => (ACC_CAP_GROW.on ? Math.min(1, ACC_CAP_GROW.lo + (1 - ACC_CAP_GROW.lo) * Math.max(0, n - ACC_CAP_GROW.base) / (ACC_CAP_GROW.max - ACC_CAP_GROW.base)) : 1);
+export const accCap = (c, k, n = accSlotsOpen(c)) => { const O = ACC_OPT[k]; if (!O) return 0; return O.group === 'combat' ? Math.round(O.cap * accCapMul(n) * 100) / 100 : O.cap; };
+export function accFx(c) { const fx = {}, n = accSlotsOpen(c); for (const [k, v] of Object.entries(accSum(c))) { const key = ACC_FX[k]; if (key) fx[key] = Math.round(((fx[key] || 0) + Math.min(accCap(c, k, n), v)) * 100) / 100; } return fx; }
+// 2026-11-25 6단계 요리 (14_food): 한 번에 1종, 30분, 로그아웃 중에도 시간이 흐름 (끝나는 시각 저장). 전투 효과는 일반 사냥만 (pureFx에 없음)
+export const FOOD_LIST = [...LD_ACC.food], FOOD_BY = Object.fromEntries(FOOD_LIST.map(f => [f.id, f])), FOOD_MIN = 30;   // 2026-12-01 복사본 (대용량 음식을 뒤에 붙임, 자동 데이터는 그대로)
+// 2026-11-25 7단계 (GPT 14번): 전문 생활 경험치 요리는 +20% (전체 +10%인 생선 스테이크와 차이), 과일차는 대박 대신 제작 시간 −20% (주문할 때 서버가 정함)
+for (const [id, v] of Object.entries({ food_herb_salad: 20, food_wood_meal: 20, food_miner_meal: 20, food_fish_soup: 20 })) if (FOOD_BY[id]) FOOD_BY[id].val = v;
+if (FOOD_BY.food_fruit_tea) Object.assign(FOOD_BY.food_fruit_tea, { fx: 'craft_speed', val: 20 });
+// 2026-12-01 사용자: 특선 정식 공격력 3 → 10% · 과일 파이 이동 속도 3 → 10% · 생선 스튜 사냥 경험치 5 → 20% · 과일차 제작 시간 −20 → −10% (대용량도 아래에서 이 값을 복사)
+for (const [id, v] of Object.entries({ food_deluxe: 10, food_fruit_pie: 10, food_fish_stew: 20, food_fruit_tea: 10 })) if (FOOD_BY[id]) FOOD_BY[id].val = v;
+// 🍱 2026-12-01 사용자: 대용량 음식 = 같은 음식 10개를 합침 → 효과 그대로 · 지속 2시간. id = 원래 id + '_big' (F.big = 원래 id). 레스토랑 제작법 · 경매장 거래는 game-craft.js (MAT_BY에도 넣음)
+export const FOOD_BIG = { n: 10, min: 120 };
+for (const F of FOOD_LIST.slice()) if (!F.legend && !F.big) { const B = { ...F, id: F.id + '_big', n: '대용량 ' + F.n, min: FOOD_BIG.min, big: F.id }; FOOD_LIST.push(B); FOOD_BY[B.id] = B; }
+export const foodBase = id => FOOD_BY[id]?.big || id;   // 대용량 → 원래 음식 (같은 음식으로 침: 칸 하나, 그림)
+export const foodCraftMul = (c, now) => foodsOn(c, now).reduce((m, f) => (FOOD_BY[f.id].fx === 'craft_speed' ? m * (1 - FOOD_BY[f.id].val / 100) : m), 1);
+const FOOD_KEY = { life_xp: ['lxAll'], life_lucky_pp: ['lucky'], combat_xp: ['expC'], farm_xp: ['lxFarm'], life_gold: ['fishP', 'farmP'], wood_xp: ['lxWood'], mine_xp: ['lxMine'], fish_xp: ['lxFish'], move: ['spdP'], attack: ['atkP'] };
+// 2026-11-26 사용자: 요리는 한 사람이 동시에 최대 3종 (FOOD_SLOTS). life.food = [{ id, until, at }] (예전 한 개짜리 { id, until }도 읽음)
+//   같은 요리를 또 먹으면 그 요리 시간만 다시 시작 (쌓이지 않음), 다른 요리는 빈 칸에, 3칸이 다 차면 하나를 골라 뺌 (서버 drop)
+export const FOOD_SLOTS = 3;
+export const foodMin = F => F?.min || FOOD_MIN;   // 전설 요리 60분 · 다른 요리 30분
+export const foodsOn = (c, now = Date.now()) => { const f = c?.life?.food, L = Array.isArray(f) ? f : f ? [f] : []; return L.filter(x => x && x.until > now && FOOD_BY[x.id]).slice(0, FOOD_SLOTS); };
+export const foodOn = (c, now = Date.now()) => foodsOn(c, now)[0] || null;   // 예전 코드용 (첫 번째)
+// 2026-11-30 사용자: 같은 요리 자동으로 다시 먹기 (life.fauto, 기본 꺼짐). 효과가 끝난 칸의 요리를 가방에 가지고 있으면 그때부터 다시 (게임에 들어와 있을 때만 = 요청 때 서버가 부름)
+export function foodAuto(c, now = Date.now()) {
+  const Lf = c?.life; if (!Lf?.fauto) return null; const raw = Array.isArray(Lf.food) ? Lf.food : Lf.food ? [Lf.food] : [], ate = [];
+  for (const x of raw) { const F = x && FOOD_BY[x.id]; if (!F || x.until > now || Math.floor(Lf.mat?.[x.id] || 0) < 1) continue;
+    foodTake(c, x.id, 1); Lf.mat[x.id] -= 1; x.until = now + foodMin(F) * 60e3; x.at = now; ate.push(x.id); const C = Lf.cnt ||= {}; C.foodUse = (C.foodUse || 0) + 1; C['fu_' + x.id] = (C['fu_' + x.id] || 0) + 1; }
+  if (ate.length) Lf.food = raw.filter(x => x && x.until > now && FOOD_BY[x.id]).slice(0, FOOD_SLOTS);
+  return ate.length ? ate : null;
+}
+export const foodFx = (c, now) => { const o = {}; for (const f of foodsOn(c, now)) { const F = FOOD_BY[f.id]; for (const [fx, v] of [[F.fx, F.val], [F.fx2, F.val2]]) if (fx) for (const k of FOOD_KEY[fx] || []) o[k] = Math.round(((o[k] || 0) + v * (PRICE_KEYS.has(k) ? LIFE_PRICE_K : 1)) * 100) / 100; } return o; };   /* 2026-11-30 물고기 · 작물 값 × LIFE_PRICE_K */   // 2026-11-26 먹은 요리 효과를 모두 더함 (전설 요리는 효과 둘)
 // 세부 표 (2026-11-21): 능력치·레벨만 → 장비 → 스킨 → 도감 → 칭호 → 버프·마을 → 초보자 순서로 하나씩 더해 각 단계에서 오른 만큼. 다 더하면 지금 값과 같음
 export function deriveSteps(c) {
   const add = (a, f) => { const x = { ...a }; addFx(x, f); return x; };
@@ -1273,6 +1506,7 @@ export function deriveSteps(c) {
   fx = add(fx, skinFx(c)); out.push({ k: 'skin', n: '스킨', D: derive(c, { fx, nb: false }) });
   fx = add(fx, dexFx(c)); out.push({ k: 'dex', n: '도감', D: derive(c, { fx, nb: false }) });
   fx = add(fx, titleFx(c)); out.push({ k: 'title', n: '칭호', D: derive(c, { fx, nb: false }) });
+  fx = add(fx, gmFx(c)); out.push({ k: 'gm', n: '미식', D: derive(c, { fx, nb: false }) });   // 2026-11-30 미식 스펙
   fx = add(fx, buffFx(c)); out.push({ k: 'buff', n: '버프·마을', D: derive(c, { fx, nb: false }) });
   out.push({ k: 'nb', n: '초보자', D: derive(c, { fx }) });
   return out;
@@ -1406,7 +1640,7 @@ export const GUIDE_Q = [
   ['fish', '🎣', '물고기 3마리 낚기', '강이나 바다를 누르면 물가로 가서 낚싯대를 던져요. 물고기 그림자 근처가 좋아요.', 'fish', 3, '강', 0, { gold: 500 }],
   ['fishSold', '🪝', '물고기 팔기', '낚은 물고기는 가방에 모여요. 낚시점 → 팔기 탭에서 골드로 바꿔요.', 'fishSold', 1, '낚시', 1, { gold: 300 }],
   ['plant', '🌱', '씨앗 심기', '텃밭 두둑을 누르면 수수께끼 씨앗을 심어요. 무엇이 자랄지는 수확해 봐야 알아요.', 'plant', 1, '텃밭', 0, { gold: 300 }],
-  ['crops', '🧺', '작물 수확하기', '3분이면 다 자라요. 다 자란 두둑을 누르면 수확해요.', 'crops', 1, '텃밭', 0, { gold: 300 }],
+  ['crops', '🧺', '작물 수확하기', '3분 36초면 다 자라요. 다 자란 두둑을 누르면 수확해요.', 'crops', 1, '텃밭', 0, { gold: 300 }],
   ['cropSold', '💰', '작물 팔기', '텃밭 창고 → 팔기 탭에서 작물을 골드로 바꿔요.', 'cropSold', 1, '텃밭', 1, { gold: 300 }],
   ['job', '☕', '카페 알바 하기', '카페에서 1분 알바를 하면 알바비와 손님 팁을 받아요. 할수록 알바 레벨이 올라요.', 'job', 1, '카페', 1, { gold: 500 }],
   ['auto', '🧺', '자동 생활 켜 보기', '오른쪽 🧺 자동 버튼을 누르면 캐릭터가 알아서 텃밭·나무·바위·낚시를 돌아다니며 해요. 게임 화면을 켜 둔 동안만 해요.', 'gAuto', 1, '', 0, { gold: 300 }],   // 2026-11-20 사용자 요청
@@ -1463,8 +1697,8 @@ export const npcExp = lv => Math.round(huntIdleExp(lv) / 20);
 // 마을 사건: 2시간마다 한 번, 40분 동안. 시간으로 정해져서 화면·서버가 똑같이 계산 (저장할 것 없음)
 export const EVENT_BLOCK = 2 * 3600e3, EVENT_LEN = 40 * 60e3;
 export const EVENTS = [
-  { k: 'fish', n: '황금 물때', i: '🐟', d: '물고기 값 +80%', fx: { fishP: 50, fishC: 30 } },
-  { k: 'farm', n: '풍년 잔치', i: '🌾', d: '작물 값 +50%', fx: { farmP: 50 } },
+  { k: 'fish', n: '황금 물때', i: '🐟', d: '물고기 값 +32%', fx: { fishP: 50, fishC: 30 } },   /* 효과는 lifePriceNerf로 × LIFE_PRICE_K */
+  { k: 'farm', n: '풍년 잔치', i: '🌾', d: '작물 값 +20%', fx: { farmP: 50 } },
   { k: 'wind', n: '바람 부는 날', i: '🌳', d: '나무·바위 채집량 +2', fx: { gather: 2 } },
   { k: 'mons', n: '몬스터 대이동', i: '⚔️', d: '사냥 경험치 +25%', fx: { expP: 25 } },
   { k: 'market', n: '반짝 장날', i: '💰', d: '골드 +20%', fx: { goldP: 20 } },
@@ -1938,6 +2172,9 @@ export const LIFE_EXP_RATE = .5;
 export const lifeExpHour = lv => Math.round(huntIdleExp(lv) * LIFE_EXP_RATE);
 // 직접 하는 생활 한 번에 주는 경험치 = 자동 생활 1시간 경험치 ÷ 아래 숫자 (직접 하면 자동과 비슷하거나 조금 많게)
 //   낚시 성공 1마리(10초마다) · 채집 1번 · 카페 알바 1번(1분) · 작물 1포기 수확
+// 2026-11-25 생활 대개편 (life 브랜치): 생활 활동(낚시·벌목·채광·수확)은 전투 경험치 대신 생활 레벨 경험치 → assets/js/game-life.js
+//   LIFE_ON = false면 예전처럼 전투 경험치. 카페 알바 · 주민 임무 · 가이드는 예전처럼 전투 경험치 (개발 지시서)
+export const LIFE_ON = true, LIFE_XP_EACH = { fish: .5, farm: .55, wood: .4, mine: .45 }, LIFE_OFF_XP = .1;   // 2026-11-30 사용자: 채집 레벨이 너무 잘 오름 → 1/10, 그다음 네 분야를 맞춤 — 보통 손으로 1시간에 낚시 약 230마리 · 수확 약 220칸 · 벌목 약 300번 · 채광 약 260번 × 한 번 경험치 ≈ 시간당 상한 120 (LIFE_BUCKET)
 export const LIFE_EXP_DIV = { fish: 1000, gather: 300, job: 120, crop: 600 };   // 2026-11-20 텃밭 개편: 수확이 훨씬 잦아져서 crop 150 → 600   // 2026-11-17 너무 많이 올라서 줄임 (예전 250 · 60 · 55 · 40)
 export const lifeExp = (c, k, n = 1) => c.lv >= LV_CAP ? 0 : Math.max(1, Math.round(lifeExpHour(c.lv) / LIFE_EXP_DIV[k] * n * (1 + (derive(c).expB || 0) / 100)));
 
@@ -1992,12 +2229,14 @@ export function saverLife(c, sec, kind, pick) {
   let done = 0; const cast0 = fishCasts(cn);
   for (let i = 0; i < casts; i++) {
     done++;
+    const sea = S.river === undefined ? i % 2 === 1 : S.river && S.sea ? i % 2 === 1 : !!S.sea,   /* 체크: 강만 · 바다만 · 둘 다 번갈아 */ lu = lureFish(c, rod, sea);   // 2026-11-25 생활 7단계 특수 미끼: 던질 때마다 (놓쳐도) 1번, 효과 없으면 안 씀
+    if (lu.use) { lureSpend(c, 'bait'); got.lureB = (got.lureB || 0) + 1; }
     if (Math.random() >= Math.min(.99, hit)) continue;
-    const f = rollFish(rod, bait, S.river === undefined ? i % 2 === 1 : S.river && S.sea ? i % 2 === 1 : !!S.sea), sell = Math.min(FISH_PRICE_MAX, Math.round(f.price * fm)), big = isBigFish(f), keep = !L.fsell?.[f.grade];
+    const f = rollFish(rod, lu.t, sea, lu.mod, gTier(rod, bait)), sell = Math.min(FISH_PRICE_MAX, Math.round(f.price * fm)), big = isBigFish(f), keep = !L.fsell?.[f.grade];
     if (keep && fbag.length >= FISH_BAG) { got.fishFull = 1; done--; break; }
     got.fish++; cntAdd(c, 'fish'); cntAdd(c, 'fc_' + f.id);
     if (keep) { fbag.push({ k: L.fbk = (L.fbk || 0) + 1, id: f.id, len: f.len, p: sell, at: now }); got.fishKeep = (got.fishKeep || 0) + 1; }
-    else { got.gold += sell; cntAdd(c, 'fishSold'); cntAdd(c, 'fishG', sell); }
+    else { got.gold += sell; cntAdd(c, 'fishSold'); cntAdd(c, 'fishG', sell); cntAdd(c, 'svFishG', sell); }   /* 경제 기록 보완: 화면 보호기 몫을 따로 (직접 낚시 = fishG − svFishG) */
     if (f.grade === 'legend') { cntAdd(c, 'lf_' + f.id); cntAdd(c, 'legendFish'); }
     if (big) cntAdd(c, 'perfect'); if (f.n === '낡은 장화') cntAdd(c, 'boot');
     const it = { id: f.id, i: f.i, n: f.n, grade: f.grade, len: f.len, price: sell };
@@ -2009,19 +2248,23 @@ export function saverLife(c, sec, kind, pick) {
   const crops = R(S.harvest * farmPlots(hoe) * h), cm = 1 + (fx.farmP || 0) / 100, best = L.cbest || (L.cbest = {});
   const F = L.farm || {}, cbag = Array.isArray(F.bag) ? F.bag : null;   // 2026-11-27 사용자: 텃밭 창고 '수확하자마자 팔기'(farm.sell) 설정대로 — 체크 안 한 등급은 작물 가방에. 가방이 꽉 차면 멈춤
   for (let i = 0; i < crops; i++) {
-    const r = rollCrop(hoe, fert); if (!r) break; const x = CROP_BY[r.id]; if (!x) continue;
+    const lu = lureCrop(c, hoe), r = rollCrop(hoe, lu.t, lu.mod, gTier(hoe, fert)); if (!r) break;
+    if (lu.use) { lureSpend(c, 'fert'); got.lureF = (got.lureF || 0) + 1; }   // 2026-11-25 생활 7단계 특수 비료: 심을 때마다 1번 (보호기 수확 = 심기 한 번)
+    const x = CROP_BY[r.id]; if (!x) continue;
     const p = Math.min(FARM.priceMax, Math.round(r.p * cm)), keep = !!cbag && !F.sell?.[x.grade];
     if (keep && cbag.length >= FARM.bag) { got.cropFull = 1; break; }
     got.crop++; cntAdd(c, 'cc_' + x.id);
     if (keep) { cbag.push({ k: (F.seq = (F.seq || 0) + 1), id: x.id, g: r.g, p, at: Date.now() }); got.cropKeep = (got.cropKeep || 0) + 1; }
-    else { got.gold += p; cntAdd(c, 'cropSold'); cntAdd(c, 'cropG', p); } if (!best[x.id] || r.g > best[x.id]) best[x.id] = r.g;
+    else { got.gold += p; cntAdd(c, 'cropSold'); cntAdd(c, 'cropG', p); cntAdd(c, 'svCropG', p); } /* 직접 농사 = cropG − svCropG */ if (!best[x.id] || r.g > best[x.id]) best[x.id] = r.g;
     if (x.grade === 'rare') cntAdd(c, 'rareCrop'); if (x.grade === 'legend') cntAdd(c, 'legendCrop'); if (isBigCrop(x.id, r.g)) cntAdd(c, 'bigCrop');
     const it = { id: x.id, g: r.g, p }; if (!out.cp || p > out.cp.p) out.cp = it; if (!out.cw || r.g > out.cw.g) out.cw = it;
     if (x.grade === 'legend' && (!out.lc || p > out.lc.p)) out.lc = it;
   }
   if (got.crop) { cntAdd(c, 'crops', got.crop); cntAdd(c, 'plant', got.crop); }
-  got.exp = Math.round(lifeExpHour(c.lv) * ((nt + nr) / LIFE_EXP_DIV.gather + got.fish / LIFE_EXP_DIV.fish + got.crop / LIFE_EXP_DIV.crop) * (1 + (D.expB || 0) / 100));
-  L.res.wood += got.wood; L.res.stone += got.stone; c.gold += got.gold; got.up = addExp(c, got.exp);
+  got.trees = nt; got.rocks = nr;   // 2026-11-25 캔 횟수 (부르는 곳이 신규 재료를 행동마다 굴림)
+  if (LIFE_ON) { got.exp = 0; got.lx = { wood: nt * LIFE_XP_EACH.wood, mine: nr * LIFE_XP_EACH.mine, fish: got.fish * LIFE_XP_EACH.fish, farm: got.crop * LIFE_XP_EACH.farm }; }   // 2026-11-25 생활 경험치 (부르는 곳이 lifeGain으로 줌)
+  else got.exp = Math.round(lifeExpHour(c.lv) * ((nt + nr) / LIFE_EXP_DIV.gather + got.fish / LIFE_EXP_DIV.fish + got.crop / LIFE_EXP_DIV.crop) * (1 + (D.expB || 0) / 100));
+  L.res.wood += got.wood; L.res.stone += got.stone; c.gold += got.gold; got.up = got.exp ? addExp(c, got.exp) : 0;
   if (out.fp) got._fish = { n: got.fish, fp: out.fp, fl: out.fl }; if (out.cp) got._crop = { n: got.crop, cp: out.cp, cw: out.cw };
   if (out.lf) got._lf = out.lf; if (out.lc) got._lc = out.lc;
   return got;
@@ -2031,9 +2274,11 @@ export function offlineLife(c, sec) {
   if (sec < 1) return null;
   const D = derive(c), P = OFFLINE_LIFE(c.lv), h = sec / 3600, L = c.life, got = {};
   for (const k of ['wood', 'stone', 'fish', 'farm']) got[k] = Math.floor(P[k] * h);
-  got.gold = Math.round(P.gold * h * (1 + (D.goldB || 0) / 100)); got.exp = Math.round(P.exp * h * OFF_XP() * (1 + (D.expB || 0) / 100));
+  got.gold = Math.round(P.gold * h * (1 + (D.goldB || 0) / 100)); got.exp = LIFE_ON ? 0 : Math.round(P.exp * h * OFF_XP() * (1 + (D.expB || 0) / 100));
   if (L) { L.res.wood += got.wood; L.res.stone += got.stone; L.coins.fish += got.fish; L.coins.farm += got.farm; }
-  c.gold += got.gold; got.up = addExp(c, got.exp);
+  // 2026-11-25 생활 경험치: 마을 일에 배정된 시간(= sec ÷ 효율, 효율을 경험치에 또 곱하지 않음) × 화면 보호기 '전체' 기대 경험치 × 10%. 부르는 곳이 lifeGain으로 줌
+  if (LIFE_ON) { const lh = h / HUNT.offlineEff, S = SAVER.life, k = lh * LIFE_OFF_XP, hit = fishHit(L?.fish?.rod || 0, D.fx); got.lx = { wood: S.trees * LIFE_XP_EACH.wood * k, mine: S.rocks * LIFE_XP_EACH.mine * k, fish: S.casts * hit * LIFE_XP_EACH.fish * k, farm: S.harvest * farmPlots(L?.farm?.hoe || 0) * LIFE_XP_EACH.farm * k }; }
+  c.gold += got.gold; got.up = got.exp ? addExp(c, got.exp) : 0;
   return got;
 }
 // 마을에서 자리 비운 동안의 사냥 몫 (2026-11-18): 사냥터에 없으니 사냥 1시간 어림값(경험치·골드)만 받음
@@ -2073,16 +2318,34 @@ export function offlineHuntAway(c, sec) {
 // 2026-11-21 이름 바꿈 (사용자 요청: '저택'이 빌라보다 좋아 보여 헷갈림) → 빈약한·평범한·좋은·호화로운 집 → 같은 순서의 빌라. 그림·값은 그대로
 export const HOUSE_TIERS = [
   { n: '빈약한 집' },
-  { n: '평범한 집', cost: { gold: 30000, wood: 300, stone: 200 } },   // 2026-11-21 값 올림 (사용자 요청: 빌라가 너무 빨리 나옴). 골드 약 1.5~2.5배, 목재·석재 약 2~7배
-  { n: '좋은 집', cost: { gold: 100000, wood: 700, stone: 500 } },
-  { n: '호화로운 집', cost: { gold: 300000, wood: 1500, stone: 1100 }, inc: 5000 },
-  { n: '빈약한 빌라', cost: { gold: 700000, wood: 2800, stone: 2100 }, inc: 9000 },
-  { n: '평범한 빌라', cost: { gold: 1500000, wood: 4500, stone: 3500 }, inc: 15000 },
-  { n: '좋은 빌라', cost: { gold: 3000000, wood: 7000, stone: 5500 }, inc: 25000 },
-  { n: '호화로운 빌라', cost: { gold: 6000000, wood: 10000, stone: 8000 }, inc: 45000 },
+  // 2026-11-26 사용자: 집 안 크기(가구 칸)가 효과와 이어져서 다음 단계를 더 비싸게 + 생활 가공품(공방 제작) 필요. mats = { 재료 id: 개수 } (game-life MAT_BY)
+  //   골드는 예전의 약 3~10배 (위 단계일수록 더), 가공품은 단계마다 한 단계 위 재료 (판자 → 주괴 → 고급 → 직물 · 가죽 → 특수 · 세공석)
+  // 2026-11-27 사용자: 집 단계마다 🧱 벽돌 (일반 돌을 많이 쓰게: 벽돌 1 = 석재 3)
+  { n: '평범한 집', cost: { gold: 100000, wood: 300, stone: 200 }, mats: { plank: 20 , brick: 30} },
+  { n: '좋은 집', cost: { gold: 400000, wood: 700, stone: 500 }, mats: { plank: 40, ingot: 15 , brick: 80} },
+  { n: '호화로운 집', cost: { gold: 1500000, wood: 1500, stone: 1100 }, mats: { fine_plank: 15, ingot: 40 , brick: 150}, inc: 5000 },
+  { n: '빈약한 빌라', cost: { gold: 4000000, wood: 2800, stone: 2100 }, mats: { fine_plank: 30, fine_ingot: 15 , brick: 250}, inc: 9000 },
+  { n: '평범한 빌라', cost: { gold: 10000000, wood: 4500, stone: 3500 }, mats: { fine_plank: 50, fine_ingot: 30, cloth: 10 , brick: 400}, inc: 15000 },
+  { n: '좋은 빌라', cost: { gold: 25000000, wood: 7000, stone: 5500 }, mats: { special_plank: 15, fine_ingot: 50, leather: 15 , brick: 600}, inc: 25000 },
+  { n: '호화로운 빌라', cost: { gold: 60000000, wood: 10000, stone: 8000 }, mats: { special_plank: 30, special_ingot: 15, cut_quartz: 10 , brick: 900}, inc: 45000 },
 ];
 export const HOUSE_INC_CAP = 12;
 // 임대 수입 정산 (h = life.house). 돌려줌: { have(받을 수 있는 골드), cap, rate }
+// 2026-12-01 사용자: 생활 업데이트를 본 서버에 올릴 때 모든 집 단계를 1단계(빈약한 집)로. 올리는 데 쓴 재화는 본 서버 값(HOUSE_TIERS_OLD)으로 모두 돌려줌 · 쌓인 임대 수입도 줌 · 집 자리는 그대로
+//   한 번만 (life.house.rs = HOUSE_RESET.v). 끄려면 on: false. 새 단계 값(HOUSE_TIERS)은 가공품까지 필요해서 예전에 싸게 올린 단계를 그대로 두면 불공평
+export const HOUSE_RESET = { on: true, v: 1 };
+export const HOUSE_TIERS_OLD = [null, { gold: 30000, wood: 300, stone: 200 }, { gold: 100000, wood: 700, stone: 500 }, { gold: 300000, wood: 1500, stone: 1100 }, { gold: 700000, wood: 2800, stone: 2100 },
+  { gold: 1500000, wood: 4500, stone: 3500 }, { gold: 3000000, wood: 7000, stone: 5500 }, { gold: 6000000, wood: 10000, stone: 8000 }];   // 본 서버 game-rules.js HOUSE_TIERS (2026-11-21 값) 그대로
+const HOUSE_INC_OLD = [0, 0, 0, 5000, 9000, 15000, 25000, 45000];
+export function houseReset(c, now) {   // → null 또는 { lv, gold, wood, stone, rent }
+  const h = c?.life?.house; if (!HOUSE_RESET.on || !h || h.rs >= HOUSE_RESET.v) return null; h.rs = HOUSE_RESET.v;
+  const lv = Math.max(0, Math.min(HOUSE_TIERS_OLD.length - 1, Math.floor(h.lv || 0))); if (!lv) return null;
+  const r = { lv, gold: 0, wood: 0, stone: 0, rent: 0 }; for (let i = 1; i <= lv; i++) for (const k of ['gold', 'wood', 'stone']) r[k] += HOUSE_TIERS_OLD[i][k];
+  const rate = HOUSE_INC_OLD[lv] || 0; if (rate) r.rent = Math.floor(Math.min(rate * HOUSE_INC_CAP, (h.acc || 0) + (h.at ? rate * Math.max(0, now - h.at) / 3600e3 : 0)));
+  c.gold += r.gold + r.rent; c.life.res ||= {}; c.life.res.wood = (c.life.res.wood || 0) + r.wood; c.life.res.stone = (c.life.res.stone || 0) + r.stone;
+  const C = c.life.cnt ||= {}; C.houseRefG = (C.houseRefG || 0) + r.gold; if (r.rent) C.rentG = (C.rentG || 0) + r.rent;
+  h.lv = 0; h.acc = 0; delete h.at; return r;
+}
 export function houseSettle(h, now) {
   const rate = HOUSE_TIERS[h?.lv || 0]?.inc || 0, cap = rate * HOUSE_INC_CAP;
   if (!h || !rate) return { have: 0, cap: 0, rate: 0 };
@@ -2280,3 +2543,11 @@ export function battleTeams(ids, rnd = Math.random) {
   const first = rnd() < .5 ? 'r' : 'b', second = first === 'r' ? 'b' : 'r';
   return Object.fromEntries(a.map((id, i) => [id, i % 2 ? second : first]));
 }
+
+// ═════ 2026-11-30 사용자: 물고기 · 작물 값 효과를 모두 60% 줄임 (LIFE_PRICE_K). 숫자를 표마다 고치지 않고 불러올 때 한 번 곱함 → 화면 설명(fx를 읽는 곳)도 같이 바뀜
+//   대상: 스킨 · 칭호 · 도감 · 테마 · 마을 사건 · 공동 건설 · 분수 버프 표 / 분수 골드 버프 · 황금기(wishBuff) · 운(LUK_VAL) · 요리(foodFx) · 가구(game-house) · 미식 스펙(game-legend)은 따로
+const PRICE_KEYS = new Set(['fishP', 'fishC', 'farmP', 'farmC']);
+(function lifePriceNerf() {
+  const one = fx => { if (!fx || typeof fx !== 'object') return; for (const k of PRICE_KEYS) if (typeof fx[k] === 'number') fx[k] = Math.round(fx[k] * LIFE_PRICE_K * 10) / 10; };
+  for (const T of [HATS, EYE_SKINS, SUITS, WSKINS, TITLES, SKIN_THEMES, EVENTS, VILLAGE, Object.values(BUFFS), DEX_FX.fish, DEX_FX.crop, SKIN_DEX_CYCLE]) for (const x of T || []) one(x?.fx ? x.fx : x);
+})();

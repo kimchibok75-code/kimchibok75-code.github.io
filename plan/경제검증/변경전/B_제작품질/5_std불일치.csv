@@ -1,0 +1,70 @@
+﻿제작법,이름,std_예전,지금원가B,배율
+make_fine_plank,고급 판자,1600,3100,1.94
+make_special_plank,특수 판자,5700,27300,4.79
+make_ingot,일반 주괴,700,1300,1.86
+make_fine_ingot,고급 주괴,3000,13800,4.6
+make_special_ingot,특수 주괴,22000,211000,9.59
+make_leather,가공 가죽,4800,9300,1.94
+make_cloth,직물,6300,12300,1.95
+make_ingot_iron,일반 주괴 (철광석 사용),1150,2900,2.52
+make_fine_ingot_gold,고급 주괴 (금광석 사용),6900,33300,4.83
+make_cloth_drop_mine,직물 (거미줄 사용),10800,105300,9.75
+make_cut_quartz,수정 세공석,2000,8000,4
+make_cut_amethyst,자수정 세공석,5000,45500,9.1
+make_cut_ruby,루비 세공석,7500,70500,9.4
+make_cut_sapphire,사파이어 세공석,7500,70500,9.4
+make_cut_emerald,에메랄드 세공석,7500,70500,9.4
+make_cut_diamond,다이아몬드 세공석,24500,480500,19.61
+make_cut_amber,호박석 세공석,4000,35500,8.88
+make_ring_copper,구리 반지,17400,36600,2.1
+make_ring_ruby,루비 반지,55000,289000,5.25
+make_ring_emerald,에메랄드 반지,55000,289000,5.25
+make_ring_amber,호박석 반지,31500,106500,3.38
+make_ring_diamond,다이아 반지,176500,1766500,10.01
+make_ring_tusk,엄니 반지,54000,218400,4.04
+make_neck_quartz,수정 목걸이,27800,60800,2.19
+make_neck_sapphire,사파이어 목걸이,68500,354100,5.17
+make_neck_canyon,협곡의 목걸이,75000,453000,6.04
+make_neck_star,별빛 목걸이,241000,2371000,9.84
+make_ear_copper,구리 귀걸이,12600,23400,1.86
+make_ear_amethyst,자수정 귀걸이,44000,211400,4.8
+make_ear_ember,화염 귀걸이,66000,493500,7.48
+make_ear_library,금서의 귀걸이,207000,3240000,15.65
+make_brace_wood,원목 팔찌,14000,26000,1.86
+make_brace_cobra,독니 팔찌,96600,1104000,11.43
+make_brace_clock,태엽 팔찌,157500,1625000,10.32
+make_brace_moon,달빛 팔찌,76000,325000,4.28
+make_ring_tusk_boss_forest,엄니 반지 (깊은 숲 재료),60000,248400,4.14
+make_ring_copper_drop_canyon,구리 반지 (바위 협곡 재료),46000,178400,3.88
+make_ear_ember_drop_factory,화염 귀걸이 (고장 난 공장 재료),53000,193400,3.65
+make_neck_canyon_boss_factory,협곡의 목걸이 (고장 난 공장 재료),77000,493400,6.41
+make_neck_canyon_boss_mine,협곡의 목걸이 (버려진 폐광 재료),83000,973400,11.73
+make_ear_ember_drop_swamp,화염 귀걸이 (독안개 늪지 재료),57000,293400,5.15
+make_ear_library_boss_volcano,금서의 귀걸이 (화산 지대 재료),257000,3341000,13
+make_brace_clock_drop_snow,태엽 팔찌 (설원 지대 재료),218000,2116000,9.71
+make_ear_library_boss_snow,금서의 귀걸이 (설원 지대 재료),263000,3521000,13.39
+make_ear_library_boss_clock,금서의 귀걸이 (시계태엽 성채 재료),269000,3701000,13.76
+make_brace_clock_drop_library,태엽 팔찌 (봉인된 마도서관 재료),227000,2201000,9.7
+make_special_plank_gold,특수 판자 (황금목 사용),27300,90300,3.31
+make_brace_wood_sap,원목 팔찌 (수액 사용),14600,21800,1.49
+make_furn_bed,침대,32120,56120,1.75
+make_furn_nightstand,협탁,7140,8640,1.21
+make_furn_wardrobe,옷장,8000,9200,1.15
+make_furn_bookcase,책장,8100,14100,1.74
+make_furn_table,테이블,7840,9040,1.15
+make_furn_chair,의자,10440,14940,1.43
+make_furn_sofa,소파,68400,200400,2.93
+make_furn_aquarium,수조,9800,22240,2.27
+make_furn_planter,화분,6300,6120,0.97
+make_furn_lamp,조명,15600,38840,2.49
+make_furn_rug,카펫,65000,122000,1.88
+make_furn_display,진열장,21800,45800,2.1
+make_furn_statue,조각상,18000,58300,3.24
+make_furn_wall_art,벽 장식,18080,30080,1.66
+make_food_fruit_tea,과일차,1860,2260,1.22
+make_food_fish_soup,생선 수프,1780,2580,1.45
+make_brick,벽돌,100,110,1.1
+make_up_fine_plank,고급 판자 (일반 판자로 승급),1600,3700,2.31
+make_up_special_plank,특수 판자 (고급 판자로 승급),5700,32200,5.65
+make_up_fine_ingot,고급 주괴 (일반 주괴로 승급),3000,16400,5.47
+make_up_special_ingot,특수 주괴 (고급 주괴로 승급),22000,255400,11.61

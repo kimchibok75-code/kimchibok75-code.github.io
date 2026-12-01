@@ -1,0 +1,104 @@
+﻿id,이름,종류,단계,기존 기준가,변경 기준가,배율,시간당 기대 생산량,해금 조건,사용 제작법 수,사용 제작법,사냥 Lv100 분,사냥 Lv150 분,사냥 Lv200 분,레이드 포함 Lv150 분
+wood,목재,원물,-,20,20,1.00,,기본,3,make_plank make_up_fine_plank make_up_special_plank,0.00,0.00,0.00,0.000
+stone,석재,원물,-,30,30,1.00,,기본,4,make_furn_planter make_furn_statue make_up_fine_ingot make_up_special_ingot,0.00,0.00,0.00,0.000
+fine_wood,고급 목재,원물,초급,500,1000,2.00,57,벌목 노드 Lv.0,1,make_fine_plank,0.04,0.03,0.02,0.002
+magic_wood,마력목,원물,중급,1800,9000,5.00,4.1,벌목 노드 Lv.30,1,make_special_plank,0.38,0.24,0.20,0.016
+gold_wood,황금목,원물,상급,9000,90000,10.00,0.6,벌목 노드 Lv.60,2,make_neck_star make_special_plank_gold,3.75,2.41,1.96,0.159
+sap,수액,원물,초급,400,800,2.00,67,벌목 노드 Lv.0,3,make_brace_wood_sap make_food_fruit_tea make_food_fish_soup,0.03,0.02,0.02,0.001
+resin,송진,원물,초급,750,1500,2.00,26,벌목 노드 Lv.0,2,make_ring_amber make_furn_nightstand,0.06,0.04,0.03,0.003
+amber,호박석,원물,상급,3500,35000,10.00,2.3,벌목 노드 Lv.10,1,make_cut_amber,1.46,0.94,0.76,0.062
+copper,구리광석,원물,초급,200,400,2.00,128,채광 노드 Lv.0,1,make_ingot,0.02,0.01,0.01,0.001
+iron,철광석,원물,초급,350,700,2.00,80,채광 노드 Lv.0,1,make_ingot_iron,0.03,0.02,0.02,0.001
+silver,은광석,원물,중급,900,4500,5.00,12.1,채광 노드 Lv.10,1,make_fine_ingot,0.19,0.12,0.10,0.008
+gold_ore,금광석,원물,중급,2200,11000,5.00,4.8,채광 노드 Lv.10,1,make_fine_ingot_gold,0.46,0.29,0.24,0.019
+mithril,미스릴광석,원물,상급,7000,70000,10.00,1.05,채광 노드 Lv.10,1,make_special_ingot,2.92,1.87,1.52,0.124
+quartz,수정,원물,중급,1500,7500,5.00,13.3,채광 노드 Lv.0,1,make_cut_quartz,0.31,0.20,0.16,0.013
+amethyst,자수정,원물,상급,4500,45000,10.00,1.33,채광 노드 Lv.30,1,make_cut_amethyst,1.88,1.21,0.98,0.080
+ruby,루비,원물,상급,7000,70000,10.00,0.67,채광 노드 Lv.30,1,make_cut_ruby,2.92,1.87,1.52,0.124
+sapphire,사파이어,원물,상급,7000,70000,10.00,0.67,벌목 노드 Lv.30,1,make_cut_sapphire,2.92,1.87,1.52,0.124
+emerald,에메랄드,원물,상급,7000,70000,10.00,0.67,채광 노드 Lv.30,1,make_cut_emerald,2.92,1.87,1.52,0.124
+diamond,다이아몬드,원물,최상급,24000,480000,20.00,0.3,채광 노드 Lv.30,1,make_cut_diamond,20.00,12.86,10.43,0.849
+drop_plain,야생 가죽,전리품,초급,1500,3000,2.00,16,사냥 plain (Lv.1~),1,make_leather,0.13,0.08,0.07,0.005
+boss_plain,왕 멧돼지의 엄니,보스 소재,중급,18000,90000,5.00,3,사냥터 보스 plain (Lv.1~),1,make_ring_tusk,3.75,2.41,1.96,0.159
+drop_forest,숲의 섬유,전리품,초급,2000,4000,2.00,16,사냥 forest (Lv.10~),1,make_cloth,0.17,0.11,0.09,0.007
+boss_forest,거대 곰의 가죽,보스 소재,중급,24000,120000,5.00,3,사냥터 보스 forest (Lv.10~),2,make_ring_tusk_boss_forest make_furn_sofa,5.00,3.21,2.61,0.212
+drop_canyon,단단한 돌조각,전리품,중급,2500,12500,5.00,16,사냥 canyon (Lv.20~),2,make_ring_copper_drop_canyon make_furn_statue,0.52,0.33,0.27,0.022
+boss_canyon,협곡의 주인 핵,보스 소재,상급,30000,300000,10.00,3,사냥터 보스 canyon (Lv.20~),1,make_neck_canyon,12.50,8.04,6.52,0.531
+drop_factory,기계 부품,전리품,중급,3000,15000,5.00,16,사냥 factory (Lv.35~),2,make_ear_ember_drop_factory make_furn_lamp,0.63,0.40,0.33,0.027
+boss_factory,공장장의 동력핵,보스 소재,상급,36000,360000,10.00,3,사냥터 보스 factory (Lv.35~),1,make_neck_canyon_boss_factory,15.00,9.64,7.83,0.637
+drop_mine,거미줄,전리품,상급,3500,35000,10.00,16,사냥 mine (Lv.55~),1,make_cloth_drop_mine,1.46,0.94,0.76,0.062
+boss_mine,거대 두더지의 발톱,보스 소재,최상급,42000,840000,20.00,3,사냥터 보스 mine (Lv.55~),1,make_neck_canyon_boss_mine,35.00,22.50,18.26,1.486
+drop_swamp,독성 점액,전리품,상급,4000,40000,10.00,16,사냥 swamp (Lv.70~),1,make_ear_ember_drop_swamp,1.67,1.07,0.87,0.071
+boss_swamp,거대 코브라의 독니,보스 소재,최상급,48000,960000,20.00,3,사냥터 보스 swamp (Lv.70~),1,make_brace_cobra,40.00,25.71,20.87,1.698
+drop_volcano,화염 결정,전리품,최상급,4500,90000,20.00,16,사냥 volcano (Lv.85~),1,make_ear_ember,3.75,2.41,1.96,0.159
+boss_volcano,용암 거인의 심장,보스 소재,전설,54000,1620000,30.00,3,사냥터 보스 volcano (Lv.85~),1,make_ear_library_boss_volcano,67.50,43.39,35.22,2.866
+drop_snow,서리 결정,전리품,최상급,5000,100000,20.00,16,사냥 snow (Lv.105~),1,make_brace_clock_drop_snow,4.17,2.68,2.17,0.177
+boss_snow,설원 트롤의 핵,보스 소재,전설,60000,1800000,30.00,3,사냥터 보스 snow (Lv.105~),1,make_ear_library_boss_snow,75.00,48.21,39.13,3.184
+drop_clock,정밀 톱니,전리품,최상급,5500,110000,20.00,16,사냥 clock (Lv.125~),1,make_brace_clock,4.58,2.95,2.39,0.195
+boss_clock,기계장치의 군주 핵,보스 소재,전설,66000,1980000,30.00,3,사냥터 보스 clock (Lv.125~),1,make_ear_library_boss_clock,82.50,53.04,43.04,3.502
+drop_library,마력의 종잇조각,전리품,최상급,6000,120000,20.00,16,사냥 library (Lv.145~),1,make_brace_clock_drop_library,5.00,3.21,2.61,0.212
+boss_library,금서 관리자의 인장,보스 소재,전설,72000,2160000,30.00,3,사냥터 보스 library (Lv.145~),1,make_ear_library,90.00,57.86,46.96,3.821
+pearl,진주,원물,중급,2500,12500,5.00,3.9,바다 낚시 노드 Lv.0,1,make_neck_sapphire,0.52,0.33,0.27,0.022
+fiber,식물 섬유,원물,중급,300,1500,5.00,5.4,수확 노드 Lv.0,2,make_brace_wood make_furn_bookcase,0.06,0.04,0.03,0.003
+fish_common,일반 생선살,식재료,-,40,40,1.00,,카페 손질,4,make_food_fish_steak make_food_fish_stew make_food_miner_meal make_food_fish_soup,0.00,0.00,0.00,0.000
+fish_rare,희귀 생선살,식재료,-,400,400,1.00,,카페 손질,2,make_food_seafood make_food_deluxe,0.02,0.01,0.01,0.001
+vegetable,채소,식재료,-,50,50,1.00,,카페 손질,4,make_food_fish_steak make_food_herb_salad make_food_seafood make_food_wood_meal,0.00,0.00,0.00,0.000
+fruit,과일,식재료,-,80,80,1.00,,카페 손질,4,make_food_fruit_tea make_food_herb_salad make_food_fruit_pie make_food_deluxe,0.00,0.00,0.00,0.000
+grain,곡물,식재료,-,50,50,1.00,,카페 손질,5,make_food_fish_stew make_food_wood_meal make_food_miner_meal make_food_fruit_pie make_food_deluxe,0.00,0.00,0.00,0.000
+plank,일반 판자,가공품,-,80,80,1.00,,공방 Lv.0,13,make_brace_wood make_brace_wood_sap make_furn_bed make_furn_nightstand make_furn_wardrobe make_furn_bookcase,0.00,0.00,0.00,0.000
+fine_plank,고급 판자,가공품,-,1600,3100,1.94,,공방 Lv.20,3,make_brace_moon make_furn_display make_up_special_plank,0.13,0.08,0.07,0.005
+special_plank,특수 판자,가공품,-,5700,27300,4.79,,공방 Lv.40,0,,1.14,0.73,0.59,0.048
+ingot,일반 주괴,가공품,-,700,1300,1.86,,세공소 Lv.0,10,make_ring_copper make_ring_amber make_neck_quartz make_ear_copper make_brace_wood make_brace_wood_sap,0.05,0.03,0.03,0.002
+fine_ingot,고급 주괴,가공품,-,3000,13800,4.60,,세공소 Lv.20,16,make_ring_ruby make_ring_emerald make_ring_tusk make_neck_sapphire make_neck_canyon make_ear_amethyst,0.57,0.37,0.30,0.024
+special_ingot,특수 주괴,가공품,-,22000,211000,9.59,,세공소 Lv.60,9,make_ring_diamond make_neck_star make_ear_library make_brace_clock make_ear_library_boss_volcano make_brace_clock_drop_snow,8.79,5.65,4.59,0.373
+leather,가공 가죽,가공품,-,4800,9300,1.94,,공방 Lv.0,3,make_brace_cobra make_furn_chair make_furn_rug,0.39,0.25,0.20,0.016
+cloth,직물,가공품,-,6300,12300,1.95,,공방 Lv.0,5,make_neck_quartz make_furn_bed make_furn_sofa make_furn_rug make_furn_wall_art,0.51,0.33,0.27,0.022
+cut_quartz,수정 세공석,가공품,-,2000,8000,4.00,,세공소 Lv.0,18,make_ring_copper make_ring_tusk make_neck_quartz make_ear_copper make_ring_tusk_boss_forest make_ring_copper_drop_canyon,0.33,0.21,0.17,0.014
+cut_amethyst,자수정 세공석,가공품,-,5000,45500,9.10,,세공소 Lv.20,1,make_ear_amethyst,1.90,1.22,0.99,0.080
+cut_ruby,루비 세공석,가공품,-,7500,70500,9.40,,세공소 Lv.20,2,make_ring_ruby make_ear_ember,2.94,1.89,1.53,0.125
+cut_sapphire,사파이어 세공석,가공품,-,7500,70500,9.40,,세공소 Lv.20,2,make_neck_sapphire make_brace_moon,2.94,1.89,1.53,0.125
+cut_emerald,에메랄드 세공석,가공품,-,7500,70500,9.40,,세공소 Lv.20,1,make_ring_emerald,2.94,1.89,1.53,0.125
+cut_diamond,다이아몬드 세공석,가공품,-,24500,480500,19.61,,세공소 Lv.20,2,make_ring_diamond make_neck_star,20.02,12.87,10.45,0.850
+cut_amber,호박석 세공석,가공품,-,4000,35500,8.88,,세공소 Lv.20,1,make_ring_amber,1.48,0.95,0.77,0.063
+food_fish_steak,생선 스테이크,요리,-,1300,1300,1.00,,카페 Lv.0,0,,0.05,0.03,0.03,0.002
+food_fruit_tea,과일차,요리,-,1860,2260,1.22,,카페 Lv.0,0,,0.09,0.06,0.05,0.004
+food_fish_stew,생선 스튜,요리,-,1500,1500,1.00,,카페 Lv.0,0,,0.06,0.04,0.03,0.003
+food_herb_salad,채소 샐러드,요리,-,1900,1900,1.00,,카페 Lv.0,0,,0.08,0.05,0.04,0.003
+food_seafood,해산물 요리,요리,-,4200,4200,1.00,,카페 Lv.0,0,,0.17,0.11,0.09,0.007
+food_wood_meal,나무꾼 도시락,요리,-,1500,1500,1.00,,카페 Lv.0,0,,0.06,0.04,0.03,0.003
+food_miner_meal,광부 도시락,요리,-,1450,1450,1.00,,카페 Lv.0,0,,0.06,0.04,0.03,0.003
+food_fish_soup,생선 수프,요리,-,1780,2580,1.45,,카페 Lv.0,0,,0.11,0.07,0.06,0.005
+food_fruit_pie,과일 파이,요리,-,2200,2200,1.00,,카페 Lv.0,0,,0.09,0.06,0.05,0.004
+food_deluxe,특선 정식,요리,-,3800,3800,1.00,,카페 Lv.0,0,,0.16,0.10,0.08,0.007
+ring_copper,구리 반지,장신구(보통 품질 원가),-,17400,36600,2.10,,세공소 Lv.0,0,,1.52,0.98,0.80,0.065
+ring_ruby,루비 반지,장신구(보통 품질 원가),-,55000,289000,5.25,,세공소 Lv.20,0,,12.04,7.74,6.28,0.511
+ring_emerald,에메랄드 반지,장신구(보통 품질 원가),-,55000,289000,5.25,,세공소 Lv.20,0,,12.04,7.74,6.28,0.511
+ring_amber,호박석 반지,장신구(보통 품질 원가),-,31500,106500,3.38,,세공소 Lv.20,0,,4.44,2.85,2.32,0.188
+ring_diamond,다이아 반지,장신구(보통 품질 원가),-,176500,1766500,10.01,,세공소 Lv.60,0,,73.60,47.32,38.40,3.125
+ring_tusk,엄니 반지,장신구(보통 품질 원가),-,54000,218400,4.04,,세공소 Lv.20,0,,9.10,5.85,4.75,0.386
+neck_quartz,수정 목걸이,장신구(보통 품질 원가),-,27800,60800,2.19,,세공소 Lv.0,0,,2.53,1.63,1.32,0.108
+neck_sapphire,사파이어 목걸이,장신구(보통 품질 원가),-,68500,354100,5.17,,세공소 Lv.20,0,,14.75,9.48,7.70,0.626
+neck_canyon,협곡의 목걸이,장신구(보통 품질 원가),-,75000,453000,6.04,,세공소 Lv.40,0,,18.88,12.13,9.85,0.801
+neck_star,별빛 목걸이,장신구(보통 품질 원가),-,241000,2371000,9.84,,세공소 Lv.70,0,,98.79,63.51,51.54,4.194
+ear_copper,구리 귀걸이,장신구(보통 품질 원가),-,12600,23400,1.86,,세공소 Lv.0,0,,0.97,0.63,0.51,0.041
+ear_amethyst,자수정 귀걸이,장신구(보통 품질 원가),-,44000,211400,4.80,,세공소 Lv.20,0,,8.81,5.66,4.60,0.374
+ear_ember,화염 귀걸이,장신구(보통 품질 원가),-,66000,493500,7.48,,세공소 Lv.40,0,,20.56,13.22,10.73,0.873
+ear_library,금서의 귀걸이,장신구(보통 품질 원가),-,207000,3240000,15.65,,세공소 Lv.80,0,,135.00,86.79,70.43,5.731
+brace_wood,원목 팔찌,장신구(보통 품질 원가),-,14000,26000,1.86,,세공소 Lv.0,0,,1.08,0.70,0.57,0.046
+brace_cobra,독니 팔찌,장신구(보통 품질 원가),-,96600,1104000,11.43,,세공소 Lv.40,0,,46.00,29.57,24.00,1.953
+brace_clock,태엽 팔찌,장신구(보통 품질 원가),-,157500,1625000,10.32,,세공소 Lv.60,0,,67.71,43.53,35.33,2.874
+brace_moon,달빛 팔찌,장신구(보통 품질 원가),-,76000,325000,4.28,,세공소 Lv.40,0,,13.54,8.71,7.07,0.575
+furn_bed,침대,가구(보통 품질 원가),-,32120,56120,1.75,,공방 Lv.0,0,,2.34,1.50,1.22,0.099
+furn_nightstand,협탁,가구(보통 품질 원가),-,7140,8640,1.21,,공방 Lv.0,0,,0.36,0.23,0.19,0.015
+furn_wardrobe,옷장,가구(보통 품질 원가),-,8000,9200,1.15,,공방 Lv.0,0,,0.38,0.25,0.20,0.016
+furn_bookcase,책장,가구(보통 품질 원가),-,8100,14100,1.74,,공방 Lv.0,0,,0.59,0.38,0.31,0.025
+furn_table,테이블,가구(보통 품질 원가),-,7840,9040,1.15,,공방 Lv.0,0,,0.38,0.24,0.20,0.016
+furn_chair,의자,가구(보통 품질 원가),-,10440,14940,1.43,,공방 Lv.0,0,,0.62,0.40,0.32,0.026
+furn_sofa,소파,가구(보통 품질 원가),-,68400,200400,2.93,,공방 Lv.20,0,,8.35,5.37,4.36,0.354
+furn_aquarium,수조,가구(보통 품질 원가),-,9800,21800,2.22,,공방 Lv.0,0,,0.91,0.58,0.47,0.039
+furn_planter,화분,가구(보통 품질 원가),-,6300,6300,1.00,,공방 Lv.0,0,,0.26,0.17,0.14,0.011
+furn_lamp,조명,가구(보통 품질 원가),-,15600,38400,2.46,,공방 Lv.0,0,,1.60,1.03,0.83,0.068
+furn_rug,카펫,가구(보통 품질 원가),-,65000,122000,1.88,,공방 Lv.0,0,,5.08,3.27,2.65,0.216
+furn_display,진열장,가구(보통 품질 원가),-,21800,45800,2.10,,공방 Lv.20,0,,1.91,1.23,1.00,0.081
+furn_statue,조각상,가구(보통 품질 원가),-,18000,58000,3.22,,공방 Lv.0,0,,2.42,1.55,1.26,0.103
+furn_wall_art,벽 장식,가구(보통 품질 원가),-,18080,30080,1.66,,공방 Lv.0,0,,1.25,0.81,0.65,0.053

@@ -225,7 +225,9 @@ function fileOf(mode) {
   const f = FILES[mode]; if (!f || !A) return null;
   let o = FA[mode];
   if (!o) {
-    const el = new Audio(f.src); el.loop = true; el.preload = 'auto';
+    const el = new Audio(f.src); el.loop = false; el.preload = 'auto';
+    // 2026-12-01 사용자: 한 번만 나오고 반복 안 됨 → 서버가 Range(중간부터 읽기)를 안 줘서 loop가 처음으로 못 감음. 끝나면 다시 불러 처음부터
+    el.addEventListener('ended', () => { if (M.mode !== mode || SND.mix) return; el.load(); el.play().catch(() => {}); });   // load = 처음부터 (되감기가 안 되는 서버에서도 됨)
     const g = A.createGain(); g.gain.value = f.v;
     try { A.createMediaElementSource(el).connect(g); g.connect(bgmBus); } catch { return null; }
     o = FA[mode] = { el, g };

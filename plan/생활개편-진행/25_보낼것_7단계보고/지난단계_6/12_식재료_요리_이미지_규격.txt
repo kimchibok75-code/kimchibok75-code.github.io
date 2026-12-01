@@ -1,0 +1,35 @@
+식재료 · 요리 이미지 규격 (생활 대개편 6단계, 2026-11-25)
+
+넣는 곳: 텍스쳐 템플릿/생활/재료/  (같은 파일 이름으로 덮어쓰기)
+바꾸는 법: 덮어쓴 뒤 프로젝트 폴더에서  PYTHONUTF8=1 python scripts/img-export/life-art.py  → assets/img/town/item-<id>.webp
+           (덮어쓴 그림은 안 건드리고, 없는 것만 임시 그림을 만듦. 지금은 모두 임시 그림)
+
+공통 규칙
+- 크기: 256 × 256 px, 그림은 가운데 (긴 쪽 약 200px)
+- 배경: 투명 PNG
+- 외곽선: 다른 재료 · 장신구처럼 검은 두꺼운 외곽선을 그림에 넣음 (게임 화면 · 창 아이콘 모두 이 그림 그대로 씀)
+- 품질별 그림은 필요 없음 (식재료 · 요리는 품질 없음)
+- 그림자 넣지 않음
+
+식재료 (5)
+id            | 이름          | 파일
+fish_common   | 일반 생선살   | item-fish_common.png
+fish_rare     | 고급 생선살   | item-fish_rare.png
+vegetable     | 채소          | item-vegetable.png
+fruit         | 과일          | item-fruit.png
+grain         | 곡물          | item-grain.png
+
+요리 (10, 효과는 30분)
+id               | 이름           | 파일                     | 효과 (그림 참고용)
+food_fish_steak  | 생선 스테이크  | item-food_fish_steak.png | 전체 생활 경험치 +10%
+food_fruit_tea   | 과일차         | item-food_fruit_tea.png  | 생활 대박 확률 +0.5%p
+food_fish_stew   | 생선 스튜      | item-food_fish_stew.png  | 전투 경험치 +5%
+food_herb_salad  | 채소 샐러드    | item-food_herb_salad.png | 농사 경험치 +10%
+food_seafood     | 해산물 요리    | item-food_seafood.png    | 생활 골드 +10%
+food_wood_meal   | 나무꾼 도시락  | item-food_wood_meal.png  | 벌목 경험치 +10%
+food_miner_meal  | 광부 도시락    | item-food_miner_meal.png | 채광 경험치 +10%
+food_fish_soup   | 생선 수프      | item-food_fish_soup.png  | 낚시 경험치 +10%
+food_fruit_pie   | 과일 파이      | item-food_fruit_pie.png  | 이동 속도 +3%
+food_deluxe      | 특선 정식      | item-food_deluxe.png     | 공격력 +3%
+
+특수 미끼 · 특수 비료: 이번 단계에서는 기획 후보만 보고 (실제 아이템 없음) → 이미지 필요 없음

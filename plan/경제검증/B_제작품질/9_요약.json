@@ -1,0 +1,16 @@
+{
+ "N": 100000,
+ "caps": {
+  "hp": 10,
+  "attack": 3,
+  "combat_xp": 5,
+  "life_xp": 10,
+  "fish_xp": 5,
+  "farm_xp": 5,
+  "life_gold": 5,
+  "gather_speed": 5,
+  "move": 3,
+  "luck": 5
+ },
+ "가구원가합": 635820
+}
