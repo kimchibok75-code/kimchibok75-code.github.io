@@ -13183,7 +13183,7 @@ function soonSheet(b, keep) {
   const set = on => { rb.classList.toggle('min', on); btn.textContent = on ? '▼' : '▲'; btn.setAttribute('aria-label', on ? '레이드 정보 펼치기' : '레이드 정보 접기'); try { localStorage.setItem('cbt-rbmin', on ? '1' : '0'); } catch {} };
   set(v === null ? PHONE : v === '1'); btn.addEventListener('click', e => { e.stopPropagation(); set(!rb.classList.contains('min')); }); }
 const CF_TABS = [['work', '☕ 카페'], ['king', '🎀 알바왕']];
-const COOK_ON = () => LIFE6.cook && LIFE2.craft && TEST_SRV;   // 2026-11-25 6단계 요리 (테스트 서버만, 진짜 서버는 아직)
+const COOK_ON = () => LIFE6.cook && LIFE2.craft;   /* 2026-12-01 본 서버 공개 */   // 2026-11-25 6단계 요리 (테스트 서버만, 진짜 서버는 아직)
 const cafeTabs = () => CF_TABS;   // 2026-11-28 사용자: 카페는 알바 · 알바왕 · 음료만 (요리는 레스토랑)
 const restTabs = () => [['prep', '재료 손질'], ['cook', '일반 요리'], ['rcp', '전설 요리'], ['spec', '미식 스펙']];   // 2026-11-30 사용자: 미식 스펙 탭   // 2026-11-27 레스토랑 개편: 대기열 탭 없음 (모든 탭 아래 조리 현황)   // 2026-11-27 사용자: 내 요리는 생활 가방 → 🍲 요리로 · 🌟 전설 요리 탭   // 🍽️ 레스토랑   // 2026-11-22 알바왕(메이드복) 세트 탭
 function cafeSheet(b, keep) {

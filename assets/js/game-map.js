@@ -543,7 +543,7 @@ for (const [i, x, y] of [[1, 3, 4], [2, 76, 4], [3, 3, 57], [4, 76, 56]]) {
 }
 // 30) 2026-11-28 사용자: 생활 대개편(life 브랜치)의 새 건물 3곳만 먼저 — 기능 없이 soon = 준비 중 창 + 공사중 표지판
 //     자리 · 크기는 life 브랜치 28번과 같음 (그쪽을 합칠 때 겹치지 않게 같은 값). 둘레 1칸의 꾸밈 나무는 치우고 캘 수 있는 나무/돌은 off (번호 그대로)
-for (const b of [{ id: 'auction', name: '경매장', icon: '⚖️', x: 22, y: 40, w: 6, h: 4, soon: 1 }, { id: 'workshop', name: '종합 공방', icon: '🛠️', x: 9, y: 11, w: 6, h: 4, soon: 1 }, { id: 'jeweler', name: '세공소', icon: '💍', x: 55, y: 38, w: 5, h: 4, soon: 1 }]) {
+for (const b of [{ id: 'auction', name: '경매장', icon: '⚖️', x: 22, y: 40, w: 6, h: 4 }, { id: 'workshop', name: '종합 공방', icon: '🛠️', x: 9, y: 11, w: 6, h: 4 }, { id: 'jeweler', name: '세공소', icon: '💍', x: 55, y: 38, w: 5, h: 4 }]) {
   const near = (x, y) => x >= b.x - 1 && x <= b.x + b.w && y >= b.y - 1 && y <= b.y + b.h;
   for (let k = DECO.length - 1; k >= 0; k--) { const d = DECO[k]; if (near(d.x, d.y)) { if (tileAt(d.x, d.y) !== WATER) solid[d.y * MW + d.x] = 0; DECO.splice(k, 1); } }
   for (const n of NODES) if (!n.off && near(n.x, n.y)) { n.off = true; if (tileAt(n.x, n.y) !== WATER) solid[n.y * MW + n.x] = 0; }
@@ -552,7 +552,7 @@ for (const b of [{ id: 'auction', name: '경매장', icon: '⚖️', x: 22, y: 4
 }
 // 31) 2026-11-28 사용자: 🍽️ 레스토랑 (카페 왼쪽 위, 대형 수조와 카페 사이) · ♨️ 사우나 (채석장 왼쪽 위 풀밭). 그림 내 디자인2 → bld2-art.py. 아직 준비 중 (soon)
 //     길: 레스토랑 문 → 동쪽 광장 쪽 큰길 / 사우나 문 → 남쪽 채석장 앞 길. 길 위 캘 수 있는 나무 · 돌은 off, 꾸밈 나무는 치움 (번호 그대로)
-for (const b of [{ id: 'restaurant', name: '레스토랑', icon: '🍽️', x: 22, y: 17, w: 5, h: 4, soon: 1 }, { id: 'sauna', name: '사우나', icon: '♨️', x: 54, y: 5, w: 6, h: 4, soon: 1 }]) {
+for (const b of [{ id: 'restaurant', name: '레스토랑', icon: '🍽️', x: 22, y: 17, w: 5, h: 4 }, { id: 'sauna', name: '사우나', icon: '♨️', x: 54, y: 5, w: 6, h: 4, soon: 1 }]) {
   const near = (x, y) => x >= b.x - 1 && x <= b.x + b.w && y >= b.y - 1 && y <= b.y + b.h;
   for (let k = DECO.length - 1; k >= 0; k--) { const d = DECO[k]; if (near(d.x, d.y)) { if (tileAt(d.x, d.y) !== WATER) solid[d.y * MW + d.x] = 0; DECO.splice(k, 1); } }
   for (const n of NODES) if (!n.off && near(n.x, n.y)) { n.off = true; if (tileAt(n.x, n.y) !== WATER) solid[n.y * MW + n.x] = 0; }
