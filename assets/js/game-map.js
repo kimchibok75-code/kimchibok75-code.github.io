@@ -497,8 +497,8 @@ for (const b of [{ id: 'woodrank', name: '벌목 랭킹판', icon: '🏆', x: 28
 }
 // 26) 2026-11-24: 🏆 작물 순위대 (텃밭 창고 아래 빈 풀밭, 사용자 요청). 대형 수조처럼 제일 무거운 작물 1~3위를 진열대 위에 (그림은 game.html drawCropRank). 맨 마지막이라 나무·돌 번호 그대로
 {
-  const b = { id: 'croprank', name: '작물 순위대', icon: '🏆', x: 64, y: 50, w: 4, h: 2 };
-  const near = (x, y) => x >= b.x - 1 && x <= b.x + b.w && y >= b.y - 1 && y <= b.y + b.h;
+  const b = { id: 'croprank', name: '작물 순위대', icon: '🏆', x: 64, y: 52, w: 4, h: 2 };   // 2026-12-02 사용자: 2칸 아래로 (큰 작물이 농사왕 심어라를 가림)
+  const near = (x, y) => x >= b.x - 1 && x <= b.x + b.w && y >= 49 && y <= b.y + b.h;   // 예전 자리(50)에서 치운 나무 · 돌도 그대로 치움
   for (let k = DECO.length - 1; k >= 0; k--) { const d = DECO[k]; if (near(d.x, d.y)) { if (tileAt(d.x, d.y) !== WATER) solid[d.y * MW + d.x] = 0; DECO.splice(k, 1); } }
   for (const n of NODES) if (!n.off && near(n.x, n.y)) { n.off = true; if (tileAt(n.x, n.y) !== WATER) solid[n.y * MW + n.x] = 0; }
   b.door = { x: b.x + Math.floor(b.w / 2), y: b.y + b.h }; BUILDINGS.push(b);
