@@ -384,6 +384,16 @@ a.cbg { color: #1e6fe0; font-weight: 800; text-decoration: underline; cursor: po
   .sheet:has(> .bs.cf) { height: calc(100% - 12px); padding: 12px; }
   .cf-split { grid-template-columns: 1fr; } .cf-split .cf-right { display: none; } .cf-split.m-det .cf-left { display: none; } .cf-split.m-det .cf-right { display: flex; } .cf-back { display: block; }
   .cf-acc { display: block; overflow-y: auto; } .cf-aleft { border-right: 0; overflow: visible; border-bottom: 1px solid var(--line); } .cf-aright { min-height: 560px; } .cf-adet { height: auto; min-height: 200px; }
+  /* 2026-12-01 사용자: 휴대폰 장신구 창이 뒤틀림 — 칸 3묶음(2칸씩) + 반지 5칸이 화면보다 넓었음 → 칸을 줄이고 표 글자 줄바꿈 */
+  .cf-aleft { padding: 10px; gap: 14px; } .cf-sgs { grid-template-columns: repeat(3, auto); gap: 10px 12px; justify-content: center; }
+  .cf-sgc { grid-template-columns: repeat(2, 40px); gap: 5px; } .cf-sg-ring .cf-sgc { grid-template-columns: repeat(5, 40px); } .cf-sg-ear .cf-sgc { grid-template-columns: 40px; }
+  .cf-slot { width: 40px; height: 40px; } .cf-si, .cf-slot img { width: 30px; height: 30px; }
+  .cf-fx { table-layout: fixed; } .cf-fx td, .cf-fx th { white-space: normal; word-break: keep-all; overflow-wrap: anywhere; } .cf-fx .cfb { width: 22%; }
+  .cf-arow { grid-template-columns: minmax(0, 1fr) auto; } .cf-arow > :first-child { grid-column: 1 / -1; }
+  .cf-atool, .cf-grid { padding: 10px; } .cf-grid { grid-template-columns: repeat(auto-fill, 46px); } .cf-cell { width: 46px; height: 46px; }
+  .cf-asum > div { padding: 6px 8px; min-width: 0; } .cf-asum b { font-size: 13px; overflow-wrap: anywhere; }
+  .cf-cmp { table-layout: fixed; } .cf-cmp td { overflow-wrap: anywhere; } .cf-btns { flex-wrap: wrap; } .cf-btns .cf-btn { min-width: 40%; }
+  .cf-dmbar { flex-wrap: wrap; }
   .cf-qsum > div { padding: 8px 10px; } .cf-qsum b { font-size: 15px; }
   .cf-quick { margin-left: 0; }
 }
@@ -4982,7 +4992,9 @@ function showErr(e) {
 // 2026-11-21 오류를 서버에 모음 (관리자 화면 → 🐞 오류). 같은 오류는 한 번만, 한 번 켤 때 모두 8개까지, 3초 모아서 보냄
 const ERRQ = { seen: new Set(), q: [], t: null, n: 0 };
 // 2026-11-28 사용자: 버튼 처리 중 생긴 코드 오류(영어 글)는 토스트로만 보이고 오류 기록에 안 남았음 → 서버가 보낸 안내(한국어 · status 있음)가 아니면 오류 기록으로도 보냄
-function toastErr(x) { try { toast(x?.message || String(x)); } catch {} if (x && !x.status && !/[가-힣]/.test(String(x.message || x))) errSend(x); }
+// 2026-12-01 사용자: 자동 생활 중 '화면 보호기로 생활하는 중' 오류가 계속 뜸 — 깨울 때 보낸 '보호기 끝' 신호가 실패하거나 늦으면 서버가 5분 넘게 보호기로 봄 → 화면이 깨어 있으면 조용히 다시 끝내기 신호
+let svUnstickAt = 0; const svUnstick = () => { if (Date.now() - svUnstickAt < 4000) return; svUnstickAt = Date.now(); api('/api/saver', { k: 'life', on: 0 }).catch(() => {}); };
+function toastErr(x) { if (x?.status === 409 && /화면 보호기로 생활하는 중/.test(x?.message || '') && !SV.on) { svUnstick(); return; } try { toast(x?.message || String(x)); } catch {} if (x && !x.status && !/[가-힣]/.test(String(x.message || x))) errSend(x); }
 function errSend(e) {
   try {
     if (!token) return;
@@ -16150,7 +16162,7 @@ function took(j) {
     if (srv && !HT && !RD) enterHunt(srv);
     else if (!srv && HT && !HT.gd) exitHuntView();   // 2026-11-22 황금 던전도 HT를 쓰므로 건드리지 않음 (예전엔 던전 중 아무 응답이나 오면 HT가 사라져 멈췄음)
     else if (srv && HT && !HT.gd) { HT.srv = srv; HT.loc = { kills: 0, exp: 0, gold: 0 }; for (const R of [HT.rep, ...(HT.repOut || [])]) if (R) { HT.loc.kills += R.kills; HT.loc.exp += R.exp; HT.loc.gold += R.gold; } HT.locAt = performance.now(); HT.bossAt = performance.now() + Math.max(1, srv.boss - srv.t) * 1000; HT.bossCall = 0; }   // 서버는 보스전이 끝난 때부터 5분을 셈. 화면 보스와 싸우는 동안 타이머는 멈춰 보임
-    for (const id of j.newTitles || []) { const x = titleOf(id); toast(`🏷️ 새 칭호 「${x.n}」!`); sysMsg(`🏷️ 새 칭호를 얻었어요: 「${x.n}」 · ${fxText(x.fx) || '효과 없음'} · 캐릭터창의 칭호를 눌러 달 수 있어요`); emote(me, '🎉'); }
+    for (const id of j.newTitles || []) { const x = titleOf(id); if (!x) continue; toast(`🏷️ 새 칭호 「${x.n}」!`); sysMsg(`🏷️ 새 칭호를 얻었어요: 「${x.n}」 · ${fxText(x.fx) || '효과 없음'} · 캐릭터창의 칭호를 눌러 달 수 있어요`); emote(me, '🎉'); }
     if (j.bonus) { toast(`🎁 오늘 첫 접속 보너스 🪙 ${j.bonus.toLocaleString()}`); sysMsg(`🎁 오늘 첫 접속 보너스: 골드 ${j.bonus.toLocaleString()} (레벨 × 20) · 📋 소식판에서 오늘 의뢰를 확인해 보세요!`); setTimeout(() => { if (modal.hidden && !guideOn()) openNews('daily'); }, 900); }
     if (j.daily?.length) tookDaily(j.daily);
     renderNewsDot(); renderQuests();
@@ -17722,7 +17734,7 @@ function farmShop(b, keep) {
   const item = (k, ic) => { const T0 = k === 'hoe' ? HOES : FERTS, l = f[k], max = l >= T0.length - 1, nx = max ? null : T0[l + 1], lk = !max && lvl < GEAR_LV[l + 1], lvN = max ? 0 : gearLvNeed(l), lvShort = !max && plv < lvN, short = !max && (lk || lvShort || have < nx[5]), capd = G[k] < l;
     const R0 = T0[l], R1 = nx || R0, sts = k === 'hoe' ? [['최대 무게', cropW(R0[1]), cropW(R1[1])], ['밭', `${R0[2]}칸`, `${R1[2]}칸`], ['자라는 시간', `−${Math.round(R0[3] * 100)}%`, `−${Math.round(R1[3] * 100)}%`]] : [['일반', pc(R0[1]), pc(R1[1])], ['희귀', pc(R0[2]), pc(R1[2])], ['전설', pc(R0[3]), pc(R1[3])]];
     if (FARM_NEW) return gearCard({ k, ic, name: R0[0], next: nx?.[0] || '', l, n: T0.length, max, sts, cost: nx?.[4] || 0, dis: short || me.gold < (nx?.[4] || 0),
-      btn: lk ? `Lv.${GEAR_LV[l + 1]}부터` : lvShort ? `농사 Lv.${lvN} 필요` : short ? `수확 ${fmtN(nx[5] - have)}번 더` : me.gold < nx[4] ? '골드가 모자라요' : `${ic} Lv.${l + 2}로 올리기`,
+      btn: lk ? `Lv.${GEAR_LV[l + 1]}부터` : lvShort ? `농사 Lv.${lvN} 필요` : short ? `수확 ${fmtN(nx[5] - have)}번 더` : max ? '최고 단계' : me.gold < nx[4] ? '골드가 모자라요' : `${ic} Lv.${l + 2}로 올리기`,
       reqs: max ? [] : [['🔒', '캐릭터 레벨', lvl, GEAR_LV[l + 1], `Lv.${lvl} / ${GEAR_LV[l + 1]}`, `${GEAR_LV[l + 1] - lvl} 부족`], ['🌾', '농사 레벨', plv, lvN, `Lv.${plv} / ${lvN}`, `${lvN - plv} 부족`], ['🧺', '수확 횟수', have, nx[5], `${fmtN(Math.min(have, nx[5]))} / ${fmtN(nx[5])}`, `${fmtN(nx[5] - have)} 부족`], ['🪙', '골드', me.gold, nx[4], `${fmtN(Math.min(me.gold, nx[4]))} / ${fmtN(nx[4])}`, `${fmtN(nx[4] - me.gold)} 부족`]],
       warn: capd ? `<p class="wk-note">⚠️ 지금 캐릭터 레벨로는 Lv${G[k] + 1} 효과까지만 들어가요</p>` : '' });
     return `<li class="bs-row"><span class="bs-ri">${ic}</span><div><b class="t">${T0[l][0]} <small>Lv${l + 1}</small>${max ? chip('최고', 'gold') : ''}</b><div class="cs">${chip(desc(k, l))}${max ? '' : chip(`다음 ${nx[0]}: ${desc(k, l + 1)}`, 'up')}${max ? '' : chip(`🌾 농사 Lv.${plv} / ${lvN}`, lvShort ? 'no' : 'up')}${max ? '' : chip(`🌾 수확 ${fmtN(Math.min(have, nx[5]))} / ${fmtN(nx[5])}번`, have < nx[5] ? 'no' : 'up')}${max ? '' : chip(`🔒 Lv.${GEAR_LV[l + 1]}부터`, lk ? 'no' : 'up')}${capd ? chip(`⚠️ 지금 레벨로는 Lv${G[k] + 1} 효과까지`, 'no') : ''}</div></div>

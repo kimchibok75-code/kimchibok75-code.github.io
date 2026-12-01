@@ -159,8 +159,10 @@ for (const [id, L] of Object.entries(LURES)) MAT_BY[id] = { id, n: L.n, type: '�
 const CROP_ING = { c1: 'vegetable', c2: 'vegetable', c3: 'vegetable', c4: 'vegetable', c5: 'vegetable', c6: 'vegetable', c7: 'grain', c8: 'grain', c9: 'vegetable', c10: 'vegetable', c11: 'vegetable', c12: 'vegetable',
   c13: 'vegetable', c14: 'vegetable', c15: 'grain', c16: 'vegetable', c17: 'vegetable', c18: 'vegetable', c19: 'fruit', c20: 'fruit', c21: 'fruit', c22: 'vegetable', c23: 'vegetable', c24: 'grain',
   c25: 'fruit', c26: 'fruit', c27: 'vegetable', c28: 'fruit', c29: 'fruit', c30: 'fruit', c31: 'vegetable', c32: 'vegetable', c33: 'vegetable', c34: 'vegetable',
-  c35: 'vegetable', c36: 'fruit', c37: 'vegetable', c38: 'vegetable', c39: 'fruit', c40: 'fruit' };
-const prepOf = (base, to, grade) => { const v = MAT_BY[to]?.v || 1, r = base / v; return { to, n: r >= .75 ? Math.round(r) : Math.max(.01, Math.round(r * 100) / 100), legend: grade === 'legend' }; };   // 2026-11-27 사용자: 작은 물고기 · 작물도 손질 → 값만큼 조금 (1개 아래는 조각으로 쌓임, 서버 life.prepR)
+  c35: 'vegetable', c36: 'fruit', c37: 'vegetable', c38: 'vegetable', c39: 'fruit', c40: 'fruit',
+  c41: 'fruit', c42: 'fruit', c43: 'fruit', c44: 'fruit', c45: 'fruit', c46: 'fruit', c47: 'fruit', c48: 'fruit', c49: 'fruit', c50: 'fruit', c51: 'fruit' };   // 2026-12-01 새 과일 11종
+export const PREP_LEGEND_K = 1 / 7;   // 2026-12-01 사용자: 전설 물고기 · 작물 손질이 너무 많이 나옴 (은하 고래 62,500개) → 7분의 1
+const prepOf = (base, to, grade) => { const v = MAT_BY[to]?.v || 1, r = base / v * (grade === 'legend' ? PREP_LEGEND_K : 1); return { to, n: r >= .75 ? Math.round(r) : Math.max(.01, Math.round(r * 100) / 100), legend: grade === 'legend' }; };   // 2026-11-27 사용자: 작은 물고기 · 작물도 손질 → 값만큼 조금 (1개 아래는 조각으로 쌓임, 서버 life.prepR)
 export const PREP_FISH = Object.fromEntries(Object.values(FISH_BY).map(f => [f.id, prepOf(f.base, f.grade === 'normal' ? 'fish_common' : 'fish_rare', f.grade)]));
 export const PREP_CROP = Object.fromEntries(Object.values(CROP_BY).map(x => [x.id, prepOf(x.base, CROP_ING[x.id] || 'vegetable', x.grade)]));
 export const prepOfItem = (kind, id) => (kind === 'fish' ? PREP_FISH : PREP_CROP)[id] || null;

@@ -18,7 +18,7 @@ ok(foodsOn({ life: { food: [F('food_fish_steak', -1), F('food_deluxe', 3)] } }, 
 ok(foodCraftMul({ life: { food: [F('food_fruit_tea', 5)] } }, now) === .9, '과일차 제작 시간 −10% (2026-12-01)');
 // 5) 🌟 전설 요리 v2 (2026-11-30): 물고기 하나 + 작물 하나 · 조합 78가지 · 옵션 랜덤 (비쌀수록 좋게) · 미식 스펙
 const G = await import('../../assets/js/game-legend.js'), R = await import('../../assets/js/game-rules.js');
-const LI = [...FISH_LIST, ...R.CROP_LIST].filter(x => x.grade === 'legend');
+const LI = [...FISH_LIST, ...R.CROP_LIST].filter(x => x.grade === 'legend' && !['c49', 'c50', 'c51'].includes(x.id));   /* 2026-12-01 새 전설 과일 3종은 전설 요리 재료가 아님 */
 ok(LI.length === 19 && LI.every(x => G.LD_ING[x.id]), '전설 재료 19종 (물고기 13 · 채소/과일 6)');
 ok(G.LDISH.length === 30 && G.LD_HIDDEN.every(k => G.ldHidden(k)) && G.LDISH.every(d => d.a[0] === 'f' && d.b[0] === 'c') && new Set(G.LDISH.map(d => d.n)).size === 30 && G.ldDishOf('f26_c36').id === 'meh' && G.ldDishOf('f32_c40').id === 'f32_c40' && G.LDISH_BY.meh && Object.keys(G.LDISH_BY).length === 191, '숨겨진 레시피 30개 (물고기 + 작물) · 나머지 조합은 그저 그런 전설 요리 · 예전 조합도 찾을 수 있음');
 ok(G.ldKey('c40', 'f32') === G.ldKey('f32', 'c40') && G.LDISH_BY[G.ldKey('f32', 'c40')].n === '하늘을 거슬러 오른 잔치' && G.LDISH.every(d => !Object.values(G.LD_ING).some(w => d.n.includes(w))) && G.LDISH_BY.f32_c40.img === 'dragon_feast', '순서 상관없음 · 숨겨진 레시피 이름에 재료 이름이 없음 · 예전 그림 그대로');

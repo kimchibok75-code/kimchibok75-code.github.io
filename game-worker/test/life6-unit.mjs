@@ -20,7 +20,7 @@ c.life.jw = { ring: ['a'] }; c._acc = [{ uuid: 'a', tpl: 'ring_copper', data: { 
 c.life.accBuy = {}; ok(accFx(c).atkP === accCap(c, 'atkP'), '6칸 공격력 적용 = 60% 상한');
 // 3) 손질 수율: 값 차이 ±33% 안 · 작은 것은 손질 불가 · 전설 표시
 for (const [L, P, nm] of [[FISH_LIST, PREP_FISH, '물고기'], [CROP_LIST, PREP_CROP, '작물']]) {
-  const bad = L.filter(x => { const p = P[x.id]; if (!p) return false; const r = p.n * MAT_BY[p.to].v / x.base; return r < .66 || r > 1.34; });
+  const bad = L.filter(x => { const p = P[x.id]; if (!p) return false; const r = p.n * MAT_BY[p.to].v / x.base / (x.grade === 'legend' ? 1 / 7 : 1);   /* 2026-12-01 전설은 7분의 1 */ return r < .66 || r > 1.34; });
   ok(!bad.length, `${nm} 손질 값 비율 0.67~1.33 (${bad.map(x => x.n).join(', ')})`);
   ok(L.filter(x => x.grade === 'legend').every(x => !P[x.id] || P[x.id].legend), `${nm} 전설은 legend 표시`);
   ok(L.filter(x => P[x.id]).length > L.length * .6, `${nm} 손질 가능 ${L.filter(x => P[x.id]).length} / ${L.length}`);
