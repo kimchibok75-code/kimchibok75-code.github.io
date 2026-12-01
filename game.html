@@ -2773,6 +2773,18 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
 .huntbox.hb2 .hb-tt small { grid-row: 2; grid-column: 1 / -1; }
 .huntbox.hb2 .hb-mode, .huntbox.hb2 .hbmin { grid-row: 1; align-self: center; margin: 0; }
 
+
+/* 2026-12-02 사용자: 생활 가방 요리 상세 새로 (그림 · 이름 / 정보 / 효과 / 버튼 한 줄) · 탭 9개 = 5칸 × 2줄 */
+.fd-det.fd2 { display: grid; grid-template-columns: 56px minmax(0, 1fr); grid-template-areas: "ic t" "ic info" "fx fx" "btn btn"; align-items: center; gap: 4px 12px; padding: 12px 14px; }
+.fd2 .fd2-ic { grid-area: ic; width: 56px; height: 56px; object-fit: contain; align-self: start; }
+.fd2 .fd2-t { grid-area: t; display: flex; align-items: baseline; gap: 8px; min-width: 0; flex-direction: row; } .fd2 .fd2-t b { font-size: 16px; }
+.fd2 .fd2-n { font-size: 13px; font-weight: 800; color: #8a6a2a; }
+.fd2 .fd2-info { grid-area: info; display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12.5px; color: #6e6250; flex-direction: row; }
+.fd2 .fd2-fx { grid-area: fx; display: flex; flex-wrap: wrap; gap: 4px 10px; padding: 6px 0 2px; border-top: 1px dashed #e6d6a6; flex-direction: row; }
+.fd2 .fd2-btns { grid-area: btn; display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 6px; margin-top: 4px; }
+.fd2 .fd2-btns .btn { min-height: 40px; padding: 6px 4px; font-size: 13.5px; white-space: nowrap; }
+.fd2 .fd2-btns .btn:only-child { grid-column: 1 / -1; }
+[data-b="lbag"] .bs-tabs { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; }
 </style>
 </head>
 <body>
@@ -15008,7 +15020,7 @@ setInterval(() => { if (PM.m === 'life' && !$('#app').hidden && !document.hidden
 setTimeout(() => pmodeSet(PM.m));
 // ───────── 2026-11-25 🎒 생활 가방 (별도 창, 사용자): 물고기 · 작물 · 자원 · 재료 탭. 물고기 · 작물을 누르면 자랑하기 (예전 가방 탭과 같음) ─────────
 const LB = { tab: 'fish', dm: new Set(), dmOn: 0 };
-const LB_TABS = [['fish', '🐟 물고기'], ['crop', '🥕 작물'], ['mat', '🛠️ 제작 재료'], ['cook', '🥬 요리 재료'], ['food', '🍲 요리'], ['ldish', '🌟 전설 요리'], ['acc', '💍 장신구'], ['furn', '🪑 가구']];   /* 2026-12-02 사용자: 장신구 탭 · 가방에서 바로 분해 */   /* 2026-11-30 사용자: 가구 탭 */   // 2026-11-30 사용자: 전설 요리 탭 따로   // 2026-11-27 사용자: 자원은 제작 재료 안으로 · 요리 재료와 요리 따로 · 먹기는 가방에서 (레스토랑 내 요리 탭은 뺌)   // 2026-11-26 사용자: 제작 재료 · 요리 재료 나눔   // 재료 = 2026-11-25 2단계
+const LB_TABS = [['fish', '🐟 물고기'], ['crop', '🥕 작물'], ['mat', '🛠️ 제작 재료'], ['cook', '🥬 요리 재료'], ['food', '🍲 요리'], ['ldish', '🌟 전설 요리'], ['acc', '💍 장신구'], ['furn', '🪑 가구'], ['lure', '🎣 소모품']];   /* 2026-12-02 사용자: 장신구 탭 · 가방에서 바로 분해 */   /* 2026-11-30 사용자: 가구 탭 */   // 2026-11-30 사용자: 전설 요리 탭 따로   // 2026-11-27 사용자: 자원은 제작 재료 안으로 · 요리 재료와 요리 따로 · 먹기는 가방에서 (레스토랑 내 요리 탭은 뺌)   // 2026-11-26 사용자: 제작 재료 · 요리 재료 나눔   // 재료 = 2026-11-25 2단계
 // 2026-12-02 사용자: 가방에서 장신구 · 가구 분해 (가방 · 보관함에 있는 것만, 끼고 있음 · 집에 놓음 · 매물은 못 함)
 const lbDmCls = x => (LB.dmOn && DM_OK(x) ? ` lb-dmc${LB.dm.has(x.uuid) ? ' on' : ''}` : '');
 const lbDmAttr = x => (LB.dmOn && DM_OK(x) ? ` data-x="dms:${x.uuid}" role="button"` : '');
@@ -15044,7 +15056,7 @@ function openLifeBag(tab = LB.tab, keep) {
     const card = x => { const A = ACC_BY_C[x.tpl] || {}, q = x.data?.q || 'normal', o = accOptsOf(x.data || {}); return `<div class="fcard mt-card lb-furn${lbDmCls(x)}" style="--gc:${QCOL[q]}"${lbDmAttr(x)} title="${esc(A.n || x.tpl)}">${crIcon(x.tpl, 'mt-ic')}<b>${esc(A.n || x.tpl)}</b><em>${QUAL_BY[q]?.n || ''}${x.data?.bd ? ' · 🔒' : ''}</em><small>${o.map(z => esc(accOptText(z))).join('<br>')}</small></div>`; };
     const grp = ST.map(([s2, t]) => { const L2 = all.filter(x => x.state === s2).sort((a, b) => qi(b.data?.q) - qi(a.data?.q)); return L2.length ? `<div class="bs-sec">${t} <small>${L2.length}개</small></div><div class="fbag lb-grid">${L2.map(card).join('')}</div>` : ''; }).join('');
     return `${lbDmBar(all)}${grp || '<p class="muted">가진 장신구가 없어요. 💍 세공소에서 만들어요</p>'}`; };
-  const body = { fish: fishH, crop: cropH, mat: matH, cook: cookH, food: cfFood, ldish: ldishH, acc: accH, furn: furnH }[tab]();
+  const body = { fish: fishH, crop: cropH, mat: matH, cook: cookH, food: cfFood, ldish: ldishH, acc: accH, furn: furnH, lure: () => `<div class="cf-qw"><div class="cf-qbody" data-sc="lure">${cfLure() || '<p class="cf-empty">특수 미끼 · 비료가 없어요. 🍽️ 레스토랑에서 만들어요</p>'}</div></div>` }[tab]();   /* 2026-12-02 사용자: 특수 미끼 · 비료는 소모품 탭으로 따로 */
   const sc0 = keep && LB.lastTab === tab ? (document.querySelector('#modal .bs[data-b="lbag"] .bs-body')?.scrollTop || 0) : 0; const scIn = keep && LB.lastTab === tab ? Object.fromEntries([...document.querySelectorAll('#modal .bs[data-b="lbag"] [data-sc]')].map(p => [p.dataset.sc, p.scrollTop])) : {}; LB.lastTab = tab;   // 같은 탭을 다시 그리면 스크롤 그대로 (2026-11-30 안쪽 스크롤 칸도: 특수 미끼 체크하면 맨 위로 가던 것)
   openModal(bsWrap({ id: 'lbag', icon: '🎒', name: '생활 가방' }, { tag: '낚시 · 농사 · 채집으로 모은 것', tabs: LB_TABS.map(([k, t]) => [k, t, k === 'fish' ? fb.length : k === 'crop' ? cb.length : 0]), tab, body }), el => {
     el.querySelector('.bs-tabs').onclick = e => { const t = e.target.closest('[data-tab]')?.dataset.tab; if (t && t !== LB.tab) openLifeBag(t, true); };
@@ -15615,12 +15627,15 @@ function cfFood() {   // 2026-11-26 사용자: 요리 효과 3칸 (FOOD_SLOTS) �
   const soon = x => (x.F ? foodSoon(me, x.F.id) : 0), warn = x => { const t = soon(x); return t && t - now < WEAR_DAY; };
   const cell = x => `<button type="button" class="fd-cell${x.id === FDS.sel ? ' on' : ''}${x.d ? ' perm' : ''}" data-x="fsel:${x.id}" title="${esc(x.F?.n || x.d.n)}">${x.F ? crIcon(x.F.id, 'fd-ci') : ldImg(x.d, 'fd-ci')}<span class="fd-n">${nf(x.n)}</span>${warn(x) ? `<span class="fd-ex" title="유통 기한 ${esc(wearTxt(soon(x)))}">⏳</span>` : ''}${x.F && act.some(f => f.id === x.F.id) ? '<span class="fd-on">먹는 중</span>' : ''}</button>`;
   const s = shown.find(x => x.id === FDS.sel);
-  const det = !s ? '' : s.F ? (() => { const on = act.some(f => f.id === s.F.id), t = soon(s); return `<div class="fd-det">${crIcon(s.F.id, 'cf-ic')}<div><b>${esc(s.F.n)}${s.F.legend ? ' <span class="mk-q q-legend">전설</span>' : ''} <small>${nf(s.n)}개</small></b><small>⏱ 먹으면 ${foodMin(s.F)}분</small>${foodFxHtml(s.F)}${t ? `<small class="${warn(s) ? 'cf-wear' : ''}">⏳ 빠른 것 ${nf(L.fexp[s.F.id][0][1])}개 · ${wearTxt(t)}</small>` : ''}</div><span class="fd-btns"><button type="button" class="btn main" data-x="kuse:${s.F.id}">${on ? '다시 먹기' : '먹기'}</button><button type="button" class="btn sm" data-x="fdrop1:${s.F.id}">🗑️ 1개 버리기</button>${s.n > 1 ? `<button type="button" class="btn sm" data-x="fdropall:${s.F.id}">🗑️ 모두 버리기</button>` : ''}</span></div>`; })()
+  const det = !s ? '' : s.F ? (() => { const on = act.some(f => f.id === s.F.id), t = soon(s); return `<div class="fd-det fd2">${crIcon(s.F.id, 'fd2-ic')}<div class="fd2-t"><b>${esc(s.F.n)}${s.F.legend ? ' <span class="mk-q q-legend">전설</span>' : ''}</b><span class="fd2-n">${nf(s.n)}개</span></div>
+      <div class="fd2-info"><span>⏱ 먹으면 ${foodMin(s.F)}분</span>${t ? `<span class="${warn(s) ? 'cf-wear' : ''}">⏳ 빠른 것 ${nf(L.fexp[s.F.id][0][1])}개 · ${wearTxt(t)}</span>` : ''}</div>
+      <div class="fd2-fx">${foodFxHtml(s.F)}</div>
+      <div class="fd2-btns"><button type="button" class="btn main" data-x="kuse:${s.F.id}">${on ? '다시 먹기' : '먹기'}</button><button type="button" class="btn sm" data-x="fdrop1:${s.F.id}">🗑️ 1개 버리기</button>${s.n > 1 ? `<button type="button" class="btn sm" data-x="fdropall:${s.F.id}">🗑️ 모두 버리기</button>` : ''}</div></div>`; })()
     : `<div class="fd-det">${ldImg(s.d, 'cf-ic')}<div><b>${esc(s.d.n)} <span class="mk-q q-legend">영구</span></b><div class="ld-ops">${ldOptHtml(s.x.o)}</div><small>먹으면 🍽️ 미식 스펙에 영원히 더해져요</small></div><button type="button" class="btn main" data-x="ldeat:${s.x.k}">먹기</button></div>`;
   const chips = FD_CAT.filter(([k]) => !k || has.has(k)).map(([k, t]) => `<button type="button" class="${FDS.cat === k ? 'on' : ''}" data-x="fcat:${k}">${t}</button>`).join('');
   return `<div class="cf-qw"><div class="fd-slots">${slots}</div>
     <div class="cf-qbody" data-sc="food"><section><h5>내 요리 <small>${nf(items.reduce((a, x) => a + x.n, 0))}개</small> ${itip(`요리 효과는 동시에 ${FOOD_SLOTS}개까지예요. 다른 요리는 빈 칸에 들어가고, 칸이 다 찼으면 뺄 효과를 골라요. 같은 요리를 다시 먹으면 그 요리 시간만 처음부터 (쌓이지 않음). 보통 요리 ${FOOD_MIN}분 · 전설 요리 60분이고 접속을 끊어도 시간이 흘러요. 요리는 만든 때(받은 때)부터 ${WEAR.foodDays}일 안에 먹어야 해요 (하루 안 남으면 칸 오른쪽 위에 ⏳). 공격력 · 사냥 경험치는 일반 사냥에만 (레이드 · 황금 던전 제외). 🌟 전설 요리는 먹으면 🍽️ 미식 스펙에 영원히 쌓여요.`)}</h5>
-    ${items.length ? `<div class="cf-chips fd-cats">${chips}</div><div class="fd-grid">${shown.map(cell).join('')}</div>${det}` : '<p class="cf-empty">요리가 없어요. 🍽️ 레스토랑에서 만들어요</p>'}</section>${cfLure()}</div></div>`;
+    ${items.length ? `<div class="cf-chips fd-cats">${chips}</div><div class="fd-grid">${shown.map(cell).join('')}</div>${det}` : '<p class="cf-empty">요리가 없어요. 🍽️ 레스토랑에서 만들어요</p>'}</section></div></div>`;
 }
 // 2026-11-25 7단계: 특수 미끼 · 특수 비료 (영구 미끼 · 비료 단계와 따로, 종류마다 하나씩 켜고 횟수만큼)
 const lureTxt = id => { const L = LURES[id]; return `${L.d} · ${L.uses}번`; };
