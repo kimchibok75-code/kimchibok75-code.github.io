@@ -10,6 +10,7 @@ ok(lifeLv(0) === 0 && lifeLv(99) === 0 && lifeLv(100) === 1 && lifeLv(199) === 1
 ok(lifeLv(LXP_TOTAL[99]) === 99 && lifeLv(LXP_MAX - 1) === 99 && lifeLv(LXP_MAX) === 100 && lifeLv(1e9) === 100 && lifeLv(-5) === 0, '99~100 경계 · 범위 밖');
 for (let L = 0; L <= 100; L++) ok(lifeLv(LXP_TOTAL[L]) === L && (L === 0 || lifeLv(LXP_TOTAL[L] - 1) === L - 1), 'Lv' + L + ' 경계');
 
+LIFE_BUCKET.on = true;   // 2026-12-01 운영은 상한 없음 (on: false) — 상한 장치 자체는 시험
 // 2) 지급 · 전투 경험치 안 바뀜 · 상한 토큰
 { const c = ch(), t = 1e12; lifeMigrate(c, 0, t); const exp0 = c.exp, lv0 = c.lv;
   const r = lifeGain(c, 'fish', 5, t); ok(r.got === 5 && r.cut === 0, '낚시 5 지급 ' + JSON.stringify(r)); ok(c.exp === exp0 && c.lv === lv0, '전투 경험치 그대로');

@@ -18,7 +18,7 @@ export const LIFE_SK = [...LIFE_GATHER, ...CRAFT_SK];
 export const LIFE_INFO = { fish: { n: '낚시', i: '🎣' }, wood: { n: '벌목', i: '🪓' }, mine: { n: '채광', i: '⛏️' }, farm: { n: '농사', i: '🌾' }, furn: { n: '가구 제작', i: '🪑' }, acc: { n: '장신구 제작', i: '💍' }, cook: { n: '요리', i: '🍳' } };
 export const LIFE_MAX = 100, LIFE_SUM_MAX = 700;
 export const LXP_NEXT = LIFE_DATA.xp, LXP_TOTAL = LIFE_DATA.xpTotal, LXP_MAX = LXP_TOTAL[LIFE_MAX];   // 75,670
-export const LIFE_BUCKET = { max: 120, ms: 30000 };   // 토큰 하나 = 기본 경험치 1, 30초에 하나 (1시간 120) — 2026-11-30 사용자: 경험치 1/10과 같이 (예전 1,200)
+export const LIFE_BUCKET = { on: false, max: 120, ms: 30000 };   /* 2026-12-01 사용자: 시간당 경험치 상한 없앰 (on: false) */   // 토큰 하나 = 기본 경험치 1, 30초에 하나 (1시간 120) — 2026-11-30 사용자: 경험치 1/10과 같이 (예전 1,200)
 export const LIFE_RETRO = { v: 2, lv: 70 };             // 소급 버전 · 상한 레벨 (2026-11-25 GPT 결정: 50 → 70, v1(50)을 받은 계정은 차이만)
 export const LIFE_BONUS_NEW_CAP = 50;                   // 새 생활 전용 보너스 합계 상한 (%)
 // 통합 생활 레벨 칭호 (능력치 없음, 개발 지시서). 4단계부터 쓸 수 있게 이름만
@@ -70,8 +70,8 @@ function lxOf(c, now, fast = 1) {   // fast: 테스트 서버 5배속이면 토�
 // 기본 경험치 base(소수 가능)를 분야 k에 줌 → { k, base, cut(상한에 막힌 기본), got(실제 더한 경험치), up(오른 레벨), lv }
 export function lifeGain(c, k, base, now = Date.now(), bonus, fast = 1) {
   if (!LIFE_ON || !LIFE_INFO[k] || !(base > 0)) return null;
-  const x = lxOf(c, now, fast), want = Math.round(base * M), ok = Math.min(want, x.tk[k]);   // 2026-11-30 사용자: 제작 분야도 시간당 한도 (예전엔 제작은 한도 없음)
-  x.tk[k] -= ok;
+  const x = lxOf(c, now, fast), want = Math.round(base * M), ok = LIFE_BUCKET.on ? Math.min(want, x.tk[k]) : want;   // 2026-11-30 사용자: 제작 분야도 시간당 한도 (예전엔 제작은 한도 없음)
+  if (LIFE_BUCKET.on) x.tk[k] -= ok;
   const B = bonus ?? lifeXpBonus(c, now, k), lv0 = lifeLv(x.xp[k]);
   const milli = Math.floor(ok * (100 + B) / 100) + x.r[k];
   const room = (LXP_MAX - x.xp[k]) * M, take = Math.min(milli, room);   // Lv.100 넘치는 경험치는 버림

@@ -13,6 +13,6 @@ ok(craftTimeMul(C({}), F) === 1 && Math.abs(craftTimeMul(C({ furn: LXP_TOTAL[100
 ok(cookMoreP(C({})) === 0 && Math.abs(cookMoreP(C({ cook: LXP_TOTAL[100] })) - CRAFT_LV.cookMore) < 1e-9, '요리 하나 더: Lv.0 0% · Lv.100 30%');
 const good = o => o.filter(([q]) => !['rough', 'normal'].includes(q)).reduce((a, x) => a + x[1], 0);
 ok(good(qualOdds(C({ furn: LXP_TOTAL[100] }), F)) > good(qualOdds(C({}), F)) + .1, `가구 품질: 제작 레벨이 높으면 좋은 품질이 많이 (${good(qualOdds(C({}), F)).toFixed(2)} → ${good(qualOdds(C({ furn: LXP_TOTAL[100] }), F)).toFixed(2)})`);
-{ const c = C({}); let got = 0; for (let i = 0; i < 50; i++) got += lifeGain(c, 'furn', 1000, 1e12)?.got || 0; ok(got === LIFE_BUCKET.max, `제작 분야도 시간당 한도 (한 번에 기본 5만 → ${got})`); }   // 2026-11-30 사용자
+{ const c = C({}); let got = 0; for (let i = 0; i < 50; i++) got += lifeGain(c, 'furn', 1000, 1e12)?.got || 0; ok(got === (LIFE_BUCKET.on ? LIFE_BUCKET.max : 50000), `시간당 한도 ${LIFE_BUCKET.on ? '켜짐' : '없음 (2026-12-01)'} (한 번에 기본 5만 → ${got})`); }   // 2026-11-30 사용자
 { const c = C({}); c.life.cnt = { crF: 10, crA: 1000 }; const a = craftRetro(c, 1e12); ok(a.furn === 400 && a.acc === LXP_TOTAL[50] && craftRetro(c, 1e12) === null, '소급: 가구 × 40 · 장신구 × 60 (Lv.50까지) · 한 번만'); }
 console.log(fail ? `❌ 제작 레벨 시험 ${n - fail}/${n}` : `✅ 제작 레벨 시험 ${n}/${n}`); process.exit(fail ? 1 : 0);

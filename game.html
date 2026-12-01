@@ -14723,10 +14723,10 @@ function lfEquip(k) {   // → { nm 이름, lv 표시, d 자세히, im 그림(�
 function lifeUi(force) {
   const box = $('#lifeBox'); if (!box || PM.m !== 'life' || !me.life) return;
   const st = lifeState(me), n = v => (v || 0).toLocaleString(), gSum = LIFE_GATHER.reduce((a, k) => a + st[k].lv, 0), cSum = CRAFT_SK.reduce((a, k) => a + st[k].lv, 0);
-  const row = k => { const s = st[k], I = LIFE_INFO[k], craft = CRAFT_SK.includes(k), used = LIFE_BUCKET.max - lifeTok(k), warn = used >= LIFE_BUCKET.max * .8, pc = s.max ? 100 : Math.min(100, s.cur / Math.max(1, s.need) * 100), op = LFU.sk === k;
+  const row = k => { const s = st[k], I = LIFE_INFO[k], craft = CRAFT_SK.includes(k), used = LIFE_BUCKET.on ? LIFE_BUCKET.max - lifeTok(k) : 0, warn = LIFE_BUCKET.on && used >= LIFE_BUCKET.max * .8, pc = s.max ? 100 : Math.min(100, s.cur / Math.max(1, s.need) * 100), op = LFU.sk === k;
     return `<button type="button" class="lf2-sk${op ? ' open' : ''}${s.max ? ' max' : ''}" data-lfs="${k}"><span class="lf2-ic">${I.i}</span><span class="lf2-sn">${I.n}${warn ? ' <em class="lf2-warn" title="시간당 한도 80% 넘음">⚠️</em>' : ''}</span><b class="lf2-lv">Lv.${s.lv}</b>
       <span class="lf2-bar"><i style="width:${pc.toFixed(1)}%"></i></span><small class="lf2-pc">${s.max ? 'MAX' : pc.toFixed(1) + '%'}</small>
-      ${op ? `<span class="lf2-det"><span>이번 레벨 <b>${n(s.cur)} / ${n(s.need)}</b></span><span>누적 경험치 <b>${n(s.xp)}</b></span>${craft ? '<span>시간당 한도 <b>없음</b> · 완성품을 받을 때 올라요</span>' : `<span class="${warn ? 'lf-cap' : ''}">시간당 한도 <b>${n(used)} / ${n(LIFE_BUCKET.max)}</b>${used >= LIFE_BUCKET.max ? ' (꽉 참 · 경험치만 잠깐 멈춤)' : warn ? ' (곧 꽉 차요)' : ''}</span>`}</span>` : ''}</button>`; };
+      ${op ? `<span class="lf2-det"><span>이번 레벨 <b>${n(s.cur)} / ${n(s.need)}</b></span><span>누적 경험치 <b>${n(s.xp)}</b></span>${!LIFE_BUCKET.on ? (craft ? '<span>완성품을 받을 때 올라요</span>' : '') : craft ? '<span>시간당 한도 <b>없음</b> · 완성품을 받을 때 올라요</span>' : `<span class="${warn ? 'lf-cap' : ''}">시간당 한도 <b>${n(used)} / ${n(LIFE_BUCKET.max)}</b>${used >= LIFE_BUCKET.max ? ' (꽉 참 · 경험치만 잠깐 멈춤)' : warn ? ' (곧 꽉 차요)' : ''}</span>`}</span>` : ''}</button>`; };
   const eq = LF_EQ.map(([k, , t]) => { const E = lfEquip(k); return `<button type="button" class="lf2-eq${LFU.eq === k ? ' on' : ''}" data-lfe="${k}"><span class="lf2-eim">${E.im}</span><span class="lf2-et"><small>${t}</small><b>${E.lv}</b></span></button>`; }).join('');
   const eqd = LFU.eq ? (E => `<div class="lf2-info"><b>${esc(E.nm)} <span>${E.lv}</span></b><small>${E.d}</small></div>`)(lfEquip(LFU.eq)) : '';
   const worn = LSK_PARTS.filter(([p]) => lskOn(me, p)).length;
@@ -14801,7 +14801,7 @@ function lifeGuide(tab = LG.tab, keep) {
   const body = {
     lv: () => `${lgRow('🌱', '생활 레벨이란?', `낚시 · 벌목 · 채광 · 농사 · 가구 제작 · 장신구 제작 · 요리가 각각 <b>Lv.0~100</b>이고, 일곱 개를 더한 <b>합계는 최대 ${LIFE_SUM_MAX}</b>이에요. 전투 레벨과는 완전히 따로 쌓여요.`)}
       ${lgRow('✨', '경험치 얻는 법', LIFE_SK.map(k => `${LIFE_INFO[k].i} ${LIFE_INFO[k].n} <b>+${({ fish: '5 (낚시 성공)', farm: '8 (수확한 두둑마다)', wood: '2 (나무 한 번)', mine: '3 (바위 한 번)', furn: '65~260 (가구를 받을 때, 비쌀수록)', acc: '110~850 (장신구를 받을 때)', cook: '50~120 (요리를 받을 때)' })[k]}</b>`).join('<br>') + '<br><small>대박으로 하나 더 나온 것 · 놓친 것 · 알바 · 판매 · 씨 뿌리기는 경험치가 없어요.</small>')}
-      ${lgRow('⏳', '시간당 한도', `분야마다 1시간에 기본 경험치 <b>${n(LIFE_BUCKET.max)}</b>까지만 쌓여요. 생활 탭의 '⏳ 시간당 한도'가 0부터 차올라요. 꽉 차면 <b>경험치만</b> 잠깐 멈추고, 골드 · 재료는 그대로 받아요. 3초에 1씩 다시 줄어서 1시간이면 비어요.`)}
+      ${!LIFE_BUCKET.on ? '' : lgRow('⏳', '시간당 한도', `분야마다 1시간에 기본 경험치 <b>${n(LIFE_BUCKET.max)}</b>까지만 쌓여요. 생활 탭의 '⏳ 시간당 한도'가 0부터 차올라요. 꽉 차면 <b>경험치만</b> 잠깐 멈추고, 골드 · 재료는 그대로 받아요. 3초에 1씩 다시 줄어서 1시간이면 비어요.`)}
       ${lgRow('📈', '경험치 효과', '스킨 · 칭호 · 도감 · 장비 옵션 · 마을 효과의 경험치는 <b>사냥 경험치</b>라 생활엔 안 들어가요. 분수(경험치 버프 · 무지개 · 황금기 · 분수의 축복)와 이벤트 상점 경험치 쿠폰은 <b>전체 경험치</b>라 생활에도 들어가요. 그 밖에 생활 도구 스킨 · 장신구 · 가구 · 요리의 생활 경험치 효과도 받아요 (도구 스킨은 그 분야에만).')}
       ${lgRow('📜', '예전 기록 인정', '생활 레벨이 생기기 전에 낚은 수 · 수확한 수 · 벤 나무 · 캔 바위로 처음 한 번 레벨을 쳐 줬어요 (분야마다 최대 Lv.50).')}
       ${lgRow('🏆', '내 생활 레벨', `${LIFE_SK.map(k => `${LIFE_INFO[k].i} Lv.${st[k].lv}`).join(' · ')} · 합계 <b>Lv.${st.sum}</b> — 생활 랭킹에서 다른 사람과 비교할 수 있어요.`)}`,
@@ -15358,7 +15358,7 @@ const RS = { open: false };
 setInterval(() => { if (modal.hidden) return; const B = sheet.querySelector('.bs.rs'), el = B?.querySelector('.rs-status'); if (!el) return; const id = B.dataset.b, V = cqView(me, Date.now(), id); if (!V.length && !el.querySelector('.rs-slot:not(.empty)')) return;
   const h = rsStatus(V, cqCap(me), id === 'restaurant' ? '조리' : '제작'); if (RS.h === h) return; RS.h = h; el.outerHTML = h; }, 1000);
 // 2026-11-30 지시서 32 (P3): 한꺼번에 받으면 시간당 경험치 상한(기본 ${LIFE_BUCKET.max})을 넘는 몫은 버려짐 → 받기 전에 예상 손실을 보여 줌 (상한은 그대로)
-function claimXpWarn(V) {
+function claimXpWarn(V) { if (!LIFE_BUCKET.on) return '';   /* 2026-12-01 시간당 상한 없음 */
   const by = {}; for (const o of V) { const r = REC_BY_C[o.r]; if (!r || !(o.ready > 0)) continue; const k = CRAFT_OF[r.bld]; if (k) by[k] = (by[k] || 0) + craftXp(r) * o.ready; }
   const lx = me.life?.lx || {}, msg = Object.entries(by).map(([k, w]) => { const tk = Math.max(0, (lx.tk?.[k] ?? LIFE_BUCKET.max * 1000) / 1000 + Math.floor(Math.max(0, Date.now() - (lx.at?.[k] || Date.now())) / LIFE_BUCKET.ms)), cut = Math.max(0, Math.round(w - Math.min(LIFE_BUCKET.max, tk))); return cut > 0 ? `${LIFE_INFO[k].i} ${LIFE_INFO[k].n} 경험치 약 ${nf(cut)} (기본) 버려짐` : ''; }).filter(Boolean);
   return msg.length ? `<p class="rs-xpwarn">⚠️ 지금 받으면 시간당 경험치 상한 때문에 ${msg.join(' · ')} — 나눠서 받으면 덜 버려져요</p>` : '';
