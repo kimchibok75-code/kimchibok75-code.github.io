@@ -16087,29 +16087,26 @@ function applyMe(m, keep) {
   lifeUi();   // 2026-11-25 생활 탭
 }
 // ───────── 2026-12-01 사용자: 업데이트 보상 한 화면 (생활 레벨 소급 · 집 단계 환불 · 만렙 전리품). 서버는 한 번만 알려 주니 이 기기에 기억해 두고, '다시 보지 않기'를 체크할 때까지 접속할 때마다 보여 줌
-const UPR_KEY = 'cbt-upr';
-const updRewGet = () => { try { return JSON.parse(localStorage.getItem(UPR_KEY) || 'null'); } catch { return null; } };
-function updRewAdd(j) {
-  const R = updRewGet() || {}; if (j.lxMig) R.lx = j.lxMig; if (j.houseReset) R.house = j.houseReset; if (j.m2Loot) R.m2 = j.m2Loot; R.uid = me.uid;
-  try { localStorage.setItem(UPR_KEY, JSON.stringify(R)); } catch {}
-  clearTimeout(updRewAdd.t); updRewAdd.t = setTimeout(() => updRewShow(), 1500);
-}
-function updRewShow(force) {
-  const R = updRewGet(); if (!R || (R.uid && me.uid && R.uid !== me.uid)) return; if (!force && updRewShow.done) return; if (!modal.hidden && !force) { setTimeout(() => updRewShow(), 3000); return; } updRewShow.done = 1;
+const UPR_KEY = 'cbt-upr-no';   // 다시 보지 않기 (이 기기)
+function updRewAdd() { clearTimeout(updRewAdd.t); updRewAdd.t = setTimeout(() => updRewShow(), 1500); }
+async function updRewShow(force) {
+  try { if (!force && localStorage.getItem(UPR_KEY) === String(me.uid)) return; } catch {}
+  if (!force && updRewShow.done) return; if (!modal.hidden && !force) { clearTimeout(updRewShow.t); updRewShow.t = setTimeout(() => updRewShow(), 3000); return; } updRewShow.done = 1;
+  let R; try { R = (await api('/api/upr', {}))?.upr; } catch { updRewShow.done = 0; return; } if (!R) return; if (!modal.hidden && !force) { updRewShow.done = 0; return updRewShow(); }
   const sec = (ic, t, body) => `<section class="upr-s"><h4>${ic} ${t}</h4>${body}</section>`;
-  const LX = R.lx && Object.keys(R.lx.lv || {}).length ? sec('🌱', '생활 레벨 소급', `<p class="upr-d">예전에 한 만큼 생활 경험치로 바꿨어요 (최대 Lv.70)</p><div class="upr-lv">${['fish', 'farm', 'wood', 'mine'].filter(k => R.lx.lv[k] != null).map(k => { const lv = R.lx.lv[k] || 0; return `<div class="upr-lr"><span class="upr-li">${LIFE_INFO[k]?.i || ''}</span><b>${LIFE_INFO[k]?.n || k}</b><small>${fmtN(R.lx.n?.[k] || 0)}${k === 'fish' ? '번 던짐' : k === 'farm' ? '번 수확' : '번'}</small><i class="upr-bar"><i style="width:${Math.min(100, lv / 70 * 100)}%"></i></i><em>Lv.${lv}</em></div>`; }).join('')}</div>`) : '';
+  const LX = R.lx && Object.values(R.lx.n || {}).some(v => v > 0) ? sec('🌱', '생활 레벨 소급', `<p class="upr-d">예전에 한 만큼 생활 경험치로 바꿨어요 (최대 Lv.70)</p><div class="upr-lv">${['fish', 'farm', 'wood', 'mine'].filter(k => R.lx.lv[k] != null).map(k => { const lv = R.lx.lv[k] || 0; return `<div class="upr-lr"><span class="upr-li">${LIFE_INFO[k]?.i || ''}</span><b>${LIFE_INFO[k]?.n || k}</b><small>${fmtN(R.lx.n?.[k] || 0)}${k === 'fish' ? '번 던짐' : k === 'farm' ? '번 수확' : '번'}</small><i class="upr-bar"><i style="width:${Math.min(100, lv / 70 * 100)}%"></i></i><em>Lv.${lv}</em></div>`; }).join('')}</div>`) : '';
   const H = R.house, HS = H ? sec('🏠', '집 단계 초기화', `<p class="upr-d"><b>${HOUSE_TIERS[H.lv]?.n || H.lv + 1 + '단계'}</b> → <b>${HOUSE_TIERS[0].n}</b> (집 자리는 그대로)</p><div class="upr-chips"><span>🪙 <b>${fmtN(H.gold)}</b> 골드</span><span>🪵 목재 <b>${fmtN(H.wood)}</b></span><span>🪨 석재 <b>${fmtN(H.stone)}</b></span>${H.rent ? `<span>🏦 임대 수입 <b>${fmtN(H.rent)}</b> 골드</span>` : ''}</div><p class="upr-d sm">올리는 데 쓴 재화를 모두 돌려드렸어요 · 마을회관에서 다시 올릴 수 있어요 (이제 가공품도 필요해요)</p>`) : '';
   const M = R.m2 && Object.keys(R.m2).length ? sec('🎁', '만렙 전리품', `<p class="upr-d">200레벨 달성 뒤 사냥한 기록으로 드렸어요</p><div class="upr-items">${Object.entries(R.m2).map(([id, n]) => `<div class="upr-it">${crIcon(id, 'upr-ic')}<span>${crName(id)}</span><b>×${fmtN(n)}</b></div>`).join('')}</div><p class="upr-d sm">🎒 생활 가방 → 제작 재료</p>`) : '';
   if (!LX && !HS && !M) return;
   openModal(`<div class="upr"><h3>🎉 생활 대개편 업데이트 보상</h3><p class="muted">이번 업데이트로 내 캐릭터에 반영된 것들이에요</p>${LX}${HS}${M}
     <label class="upr-no"><input type="checkbox" id="uprNo"> 다시 보지 않기</label><div class="actions"><button type="button" class="btn main" id="uprOk">확인</button></div></div>`);
-  $('#uprOk').onclick = () => { if ($('#uprNo')?.checked) try { localStorage.removeItem(UPR_KEY); } catch {} closeModal(); };
+  $('#uprOk').onclick = () => { if ($('#uprNo')?.checked) try { localStorage.setItem(UPR_KEY, String(me.uid)); } catch {} closeModal(); };
 }
 // 서버 응답 처리: 내 정보 맞추기 + 사냥 결과 알려 주기
 function took(j) {
   if (j.adm) admBadge(j.adm);
   if (j.lucky) { const L = j.lucky, t = L.k === 'fish' ? '물고기 한 마리 더!' : L.k === 'crop' ? `작물 ${L.n}개 더!` : `${L.k === 'wood' ? '목재' : '석재'} 두 배! (+${L.n})`; if (!HT && !RD) townFloat(me.x, me.y - 80, '🍀 대박! ' + t, '#8ef08a'); toast('🍀 대박! ' + t); sfx('levelup'); }   // 2026-11-23 운: 가끔 두 배   // 관리자: 처리 안 한 신고 · 의심 계정 수
-  if (j.m2Loot || j.houseReset || j.lxMig) updRewAdd(j);   // 2026-12-01 사용자: 업데이트로 반영된 것 (생활 레벨 · 집 환불 · 만렙 전리품) 한 화면
+  if (j.m2Loot || j.houseReset || j.lxMig) updRewAdd();   // 2026-12-01 사용자: 업데이트로 반영된 것 (생활 레벨 · 집 환불 · 만렙 전리품) 한 화면
   if (j.reprice) setTimeout(() => toast(`💰 가지고 있던 물고기 · 작물 ${fmtN(j.reprice.n)}개가 새 값으로 올랐어요 (+${fmtN(j.reprice.plus)}골드어치)`, 6000), 1500);   // 2026-11-29 생활 수입 개편
   if (j.shardBack || j.rsGift) ask([j.rsGift ? '업데이트 기념으로 허름한 · 평범한 · 화려한\n옵션 변경권을 1장씩 드렸어요!' : '', j.shardBack ? `지금까지 장비 뽑기를 한 만큼 계산해서\n그 일부를 💠 장비 파편 ${fmtN(j.shardBack)}개로 드렸어요!` : '', '대장간 → 옵션 변경 · 파편 탭에서 써 보세요.'].filter(Boolean).join('\n\n'), { title: '🎁 업데이트 선물', ok: '확인', no: '' });   // 2026-11-24 변경권 3종 1장씩 + 지난 뽑기 몫 파편   // 2026-11-24 지난 뽑기 몫 파편
   if (j.foodGone) toast(`⏳ 섭취 기한(${WEAR.foodDays}일)이 지난 요리가 없어졌어요 · ${Object.entries(j.foodGone).map(([id, q]) => `${crName(id)} ${q}개`).join(' · ')}`);

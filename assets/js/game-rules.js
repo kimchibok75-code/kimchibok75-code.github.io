@@ -2344,7 +2344,14 @@ export function houseReset(c, now) {   // → null 또는 { lv, gold, wood, ston
   const rate = HOUSE_INC_OLD[lv] || 0; if (rate) r.rent = Math.floor(Math.min(rate * HOUSE_INC_CAP, (h.acc || 0) + (h.at ? rate * Math.max(0, now - h.at) / 3600e3 : 0)));
   c.gold += r.gold + r.rent; c.life.res ||= {}; c.life.res.wood = (c.life.res.wood || 0) + r.wood; c.life.res.stone = (c.life.res.stone || 0) + r.stone;
   const C = c.life.cnt ||= {}; C.houseRefG = (C.houseRefG || 0) + r.gold; if (r.rent) C.rentG = (C.rentG || 0) + r.rent;
-  h.lv = 0; h.acc = 0; delete h.at; return r;
+  h.lv = 0; h.acc = 0; delete h.at; h.rsr = r; return r;   // rsr = 돌려준 것 (업데이트 보상 창)
+}
+// 2026-12-01 업데이트 보상 창: 이미 처리된 계정도 다시 보여 주기 (집: 기록 h.rsr, 없으면 돌려준 골드 cnt.houseRefG로 단계를 되짚음)
+export function houseResetView(c) {
+  const h = c?.life?.house; if (!h?.rs) return null; if (h.rsr) return h.rsr;
+  const g = +c.life.cnt?.houseRefG || 0; if (!g) return null; const r = { lv: 0, gold: 0, wood: 0, stone: 0, rent: 0 };
+  for (let i = 1; i < HOUSE_TIERS_OLD.length && r.gold < g; i++) { r.lv = i; for (const k of ['gold', 'wood', 'stone']) r[k] += HOUSE_TIERS_OLD[i][k]; }
+  return r.gold === g ? r : { ...r, gold: g };
 }
 export function houseSettle(h, now) {
   const rate = HOUSE_TIERS[h?.lv || 0]?.inc || 0, cap = rate * HOUSE_INC_CAP;

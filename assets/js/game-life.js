@@ -283,17 +283,19 @@ export function huntDrops(c, field, sec, bosses, at, rnd = Math.random) {
 // 2026-12-01 사용자: 만렙 전리품 소급 — 200레벨 뒤 잡은 기록(cnt.m2_<몬스터>, 2026-11-29부터)으로 기대 개수의 25% (상한 없음). 생활 업데이트 뒤 처음 접속할 때 한 번 (life.m2d)
 //   사냥 시간 = 그 사냥터 보스 수 ÷ 12 (보스는 5분마다) → 일반 = 시간 × 1시간 기대 개수 × 25%, 보스 = 보스 수 × 보스 확률 × 25%. 반올림은 합계가 맞게 큰 나머지 순으로
 export const M2_LOOT = { on: true, k: .25, bossPerH: 12 };
-export function m2Loot(c) {
-  const L = c?.life; if (!M2_LOOT.on || !L || L.m2d) return null; L.m2d = 1; if ((c.lv || 0) < LV_CAP) return null;
-  const C = L.cnt || {}, rows = [];
+export function m2LootCalc(c) {   // 기대 개수 25% (지급하지 않고 계산만)
+  const C = c?.life?.cnt || {}, rows = [];
   for (const f of FIELDS) { const D = DROPS[f.id], bk = f.boss?.k; if (!D || !bk) continue; const b = +C['m2_' + bk] || 0; if (!b) continue;
     const h = b / M2_LOOT.bossPerH; rows.push([D.normal, h * 3600 / D.roll * D.pN * M2_LOOT.k], [D.boss, b * D.pB * M2_LOOT.k]); }
   const want = {}; for (const [id, v] of rows) want[id] = (want[id] || 0) + v;
   const ids = Object.keys(want); if (!ids.length) return null;
   const tot = Math.round(ids.reduce((a, id) => a + want[id], 0)), got = Object.fromEntries(ids.map(id => [id, Math.floor(want[id])]));
   let left = tot - ids.reduce((a, id) => a + got[id], 0); for (const id of [...ids].sort((a, b) => (want[b] % 1) - (want[a] % 1))) { if (left <= 0) break; got[id]++; left--; }
-  const out = {}; for (const [id, n] of Object.entries(got)) if (n > 0) { matAdd(c, id, n); out[id] = n; }
-  return Object.keys(out).length ? out : null;
+  const out = {}; for (const [id, n] of Object.entries(got)) if (n > 0) out[id] = n; return Object.keys(out).length ? out : null;
+}
+export function m2Loot(c) {
+  const L = c?.life; if (!M2_LOOT.on || !L || L.m2d) return null; L.m2d = 1; if ((c.lv || 0) < LV_CAP) return null;
+  const out = m2LootCalc(c); if (!out) return null; for (const [id, n] of Object.entries(out)) matAdd(c, id, n); L.m2g = out; return out;   // m2g = 준 것 (업데이트 보상 창에서 다시 보여 줌)
 }
 
 // ── 생활 도구 스킨 6부위 (02 [9]): 보유 = c.hats 에 'lsk:부위:id', 쓰는 것 = c.life.lsk = { 부위: id }. 성능과 따로 (겉모습 + 보유 효과)
