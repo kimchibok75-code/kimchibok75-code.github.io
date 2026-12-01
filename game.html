@@ -3522,14 +3522,14 @@ function lskParts(c, part) {
   const P = imgPart(k, ...b), sx = (part === 'axe' ? -1 : 1) * LSK_USE, sy = LSK_USE;
   return [{ flat: 1, path: () => {}, ink: (g, O) => { g.save(); g.scale(sx, sy); P.ink(g, O / LSK_USE); g.restore(); }, after: g => { g.save(); g.scale(sx, sy); P.after(g); g.restore(); } }];
 }
-function drawChair(ctx, x, y, c) {   // 낚시 의자: 캐릭터 뒤 바닥에 (앉은 자세는 drawChar의 sit)
+function drawChair(ctx, x, y, c, on) {   // on: 2026-12-02 앉기 = 의자 위에 바로 (낚시는 뒤에)   // 낚시 의자: 캐릭터 뒤 바닥에 (앉은 자세는 drawChar의 sit)
   const id = c.lsk?.chair, b = id && LSK_BOX[id]?.chair, im = lskArt(id, 'chair'); if (!im || !b) return false;
-  const k = 2.2, f = c.dir < 0 ? -1 : 1; ctx.save();   /* 2026-11-25 사용자: 의자 방향 반대 → 그림을 뒤집어 그림 */ ctx.translate(x - f * 24, y + 2); ctx.scale(-f * k, k); inkImage(ctx, im, b[0], b[1], b[2], b[3], 2 / k); ctx.restore(); return true;   // 2026-11-25 사용자: 의자 더 크게(2.2배) · 캐릭터 뒤로 24px
+  const k = 2.2, f = c.dir < 0 ? -1 : 1; ctx.save();   /* 2026-11-25 사용자: 의자 방향 반대 → 그림을 뒤집어 그림 */ ctx.translate(x - (on ? f * 4 : f * 24), y + 2); ctx.scale(-f * k, k); inkImage(ctx, im, b[0], b[1], b[2], b[3], 2 / k); ctx.restore(); return true;   // 2026-11-25 사용자: 의자 더 크게(2.2배) · 캐릭터 뒤로 24px
 }
 function drawChar(ctx, x, y, c, t = 0, scale = 1) {
   // (x, y) = 발 위치
   if (c.fz) c.chs = { x: c.x, y: c.y }; else if (c.chs && (Math.abs(c.x - c.chs.x) > 1.5 || Math.abs(c.y - c.chs.y) > 1.5 || c.jz || c.moving || c.sit >= 0 || c.dance)) c.chs = null;   // 2026-11-25 사용자: 낚시가 끝나도 움직이기 전까지 의자에 그대로
-  const chair = (c.fz || c.chs) && !HT && !c.still && c.lsk?.chair && drawChair(ctx, x, y, c);   // 2026-11-25 낚시 의자 스킨이 있으면 앉아서 낚시
+  const chair = (c.fz || c.chs || c.gsit) && !HT && !c.still && c.lsk?.chair && drawChair(ctx, x, y, c, !!c.gsit && !c.fz);   // 2026-12-02 사용자: 앉으면 낚시 의자에 앉음   // 2026-11-25 낚시 의자 스킨이 있으면 앉아서 낚시
   const sit = (c.sit >= 0 || c.gsit) && !HT && !c.still, jz = c.still ? 0 : c.jz || 0;   /* 2026-11-25 사용자: 의자 위로 올라가지 않음 (의자는 뒤에 크게) */
   const dn = c.dance && !sit && !c.still && !HT ? (performance.now() - c.dance) / 1000 : -1;   // 2026-11-21 춤: 춤춘 지 몇 초. 움직이기 전까지 계속 (루프)
   // 브레이크 댄스 (c.dk 'break'): 6초 한 바퀴 = 탑록(격렬한 스텝) 1.6초 → 머리를 바닥에 0.35초 → 헤드스핀 2.95초 → 일어남 0.35초 → 포즈 0.75초
@@ -3537,7 +3537,7 @@ function drawChar(ctx, x, y, c, t = 0, scale = 1) {
   const bInv = !brk ? 0 : BC < 1.6 ? 0 : BC < 1.95 ? ez((BC - 1.6) / .35) : BC < 4.9 ? 1 : BC < 5.25 ? 1 - ez((BC - 4.9) / .35) : 0;   // 1 = 물구나무 (머리가 바닥)
   const spin = brk && BC >= 1.95 && BC < 4.9, bPose = brk && BC >= 5.25, DB = dn * (brk ? 11 : 7.3);   // DB = 박자 (브레이크는 더 빠르게)
   const dflip = dn < 0 || bInv > 0 || bPose ? 1 : brk ? (Math.floor(BC / .45) % 2 ? -1 : 1) : Math.floor(dn / 1.65) % 2 ? -1 : 1;   // 박자마다 반대쪽을 봄 (브레이크 탑록은 더 자주)
-  ctx.save(); ctx.translate(x, y - (sit ? (c.gsit ? -4 : 12) : 0) - jz); if (c.lie) ctx.rotate(c.lie * Math.PI / 2); ctx.scale(scale * (c.dir < 0 ? -1 : 1) * dflip, scale);
+  ctx.save(); ctx.translate(x, y - (sit ? (c.gsit ? (chair ? 16 : -4) : 12) : 0) - jz); if (c.lie) ctx.rotate(c.lie * Math.PI / 2); ctx.scale(scale * (c.dir < 0 ? -1 : 1) * dflip, scale);
   if (dn >= 0 && !bInv && !bPose) ctx.rotate(Math.sin(DB / 2) * (brk ? .18 : .09));   // 몸을 좌우로 흔듦
   const walk = bInv > .5 || bPose ? 0 : dn >= 0 ? Math.sin(DB) * (brk ? 2.6 : 1.7) : c.moving && !sit ? Math.sin(t * 14) : 0;
   const bob = bInv || bPose ? 0 : dn >= 0 ? Math.abs(Math.sin(DB)) * (brk ? 4.6 : 3.2) : c.moving && !sit ? Math.abs(Math.sin(t * 14)) * 2 : Math.sin(t * 2.2 + (c.seed || 0)) * .6;
@@ -5152,7 +5152,7 @@ function nameTagStatic(c) {
   return out;
 }
 function nameTag(c, now) {
-  const oy = (c.sit >= 0 && !HT ? 12 : c.gsit && !HT ? -4 : 0) + (c.jz || 0) + 8;   // 2026-11-20 +8: 큰 모자가 이름표에 가리지 않게
+  const oy = (c.sit >= 0 && !HT ? 12 : c.gsit && !HT ? (c.lsk?.chair ? 16 : -4) : 0) + (c.jz || 0) + 8;   // 2026-11-20 +8: 큰 모자가 이름표에 가리지 않게
   if (oy) { ctx.save(); ctx.translate(0, -oy); nameTagAt(c, now); ctx.restore(); return; }
   nameTagAt(c, now);
 }
