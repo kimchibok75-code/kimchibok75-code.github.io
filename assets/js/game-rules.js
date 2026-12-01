@@ -370,7 +370,8 @@ export const EVENT_SHOP = { bingo: { coin: 'bgc', cost: 30, keys: ['bingom', 'jk
   { k: 'cexp', n: '전체 경험치 1.5배 쿠폰', img: 'ev-cexp', cost: 10, min: 30, cpn: 'exp' },
   { k: 'cgold', n: '골드 1.5배 쿠폰', img: 'ev-cgold', cost: 10, min: 30, cpn: 'gold' },
   { k: 'rs1', n: '허름한 옵션 변경권', img: 'rs1', cost: 10, rs: 1 },
-  { k: 'rs2', n: '평범한 옵션 변경권', img: 'rs2', cost: 40, rs: 2 }] } };   // 2026-11-24 사용자: 이벤트 코인 허름한 10 · 평범한 40
+  { k: 'rs2', n: '평범한 옵션 변경권', img: 'rs2', cost: 40, rs: 2 },
+  { k: 'lbox', n: '랜덤 전리품 상자', emo: '🎁', cost: 10, lbox: 1 }] } };   // 2026-12-02 사용자: 전리품 1종류 10개 (룰렛, 결과는 살 때 서버가 정함)   // 2026-11-24 사용자: 이벤트 코인 허름한 10 · 평범한 40
 // 쿠폰 효과: 저장 life.cpn = { exp: 끝나는 시각, gold: 끝나는 시각 }. 분수 버프와 따로라 같이 받음
 export const COUPONS = { exp: { n: '전체 경험치 1.5배 쿠폰', s: 'EXP ×1.5', img: 'ev-cexp', fx: { expP: 50 } }, gold: { n: '골드 1.5배 쿠폰', s: 'GOLD ×1.5', img: 'ev-cgold', fx: { goldP: 50 } } };
 export const cpnLeft = (c, k, now = Date.now()) => Math.max(0, (c.life?.cpn?.[k] || 0) - now);
@@ -1073,7 +1074,7 @@ export const saunaBuffLeft = c => Math.max(0, (c.life?.sauB || 0) - Date.now());
 export const WISH_N = { pots: [10, 100], bgc: [1, 20], tix: [1, 3] };   // 2026-11-29 사용자: 이벤트 코인 1~20개 (예전 10~30)
 //              [id, 아이콘, 이름, Lv.1 확률, Lv.100 확률]
 export const WISH_K = [['pots', '🍹', '음료', 50, 30], ['atk', '⚔️', '공격력 버프', 10, 18], ['gold', '💰', '골드 버프', 10, 18], ['exp', '📘', '전체 경험치 버프', 10, 18],
-  ['bgc', '🟡', '이벤트 코인', 5, 5], ['tix', '🎫', '황금 던전 티켓', 3, 5], ['golden', '👑', '황금기', 2, 5.7], ['jackpot', '💰', '잭팟', 10, .3]];   // 2026-11-23 사용자: Lv.100 잭팟 1 → 0.3%, 줄어든 0.7%p는 황금기로 (5 → 5.7%)
+  ['bgc', '🟡', '이벤트 코인', 5, 5], ['tix', '🎫', '던전 티켓', 3, 5] /* 2026-12-02 사용자: 황금 던전 · 전리품 던전 중 무작위 */, ['golden', '👑', '황금기', 2, 5.7], ['jackpot', '💰', '잭팟', 10, .3]];   // 2026-11-23 사용자: Lv.100 잭팟 1 → 0.3%, 줄어든 0.7%p는 황금기로 (5 → 5.7%)
 export const WISH_PICK = WISH_K.map(x => x[0]).filter(k => k !== 'pots' && k !== 'jackpot');   // 💎 큰 소원(10배 값)으로 노릴 수 있는 것: 그 확률 2배, 늘어난 만큼 음료에서 뺌. 음료·잭팟은 못 고름 (사용자 결정)
 // 2026-11-26 사용자: 잭팟은 Lv.1 10% → 랭킹 1위 레벨에서 0.5%(최저). 1위 레벨은 서버 tops()의 lvN을 setWishTop으로 넣음 (화면 · 서버 같이). 다른 결과는 Lv.100 그대로
 export const WISH_JP = { min: .5, top: 150, noLv: 50 };   // noLv: 이 레벨까지 잭팟 0%
@@ -1162,7 +1163,7 @@ export function optScore(it) { return (it?.o || []).reduce((a, [k, v]) => a + v 
 // ───────── 칭호 (도전 과제를 깨면 생김. 갖고만 있어도 효과) ─────────
 // k: 세는 것 (lv·str·dex·int·luk = 캐릭터 값, 나머지 = life.cnt) · v: 목표 · fx: 보유 효과
 export const FX_N = { atkP: ['공격력', '%'], defP: ['방어', '%'], hpP: ['최대 체력', '%'], crit: ['치명타', '%p'], eva: ['회피', '%p'], goldP: ['사냥 골드', '%'], expP: ['사냥 경험치', '%'], spdP: ['이동 속도', '%'], lucky: ['생활 대박 확률', '%'],
-  fishC: ['물고기 값', '%'], frz: ['빙결 확률', '%'], cafeP: ['카페 알바비·팁', '%'], fishZ: ['낚을 확률', '%p'], lxAll: ['생활 경험치', '%'], lxFish: ['낚시 경험치', '%'], lxFarm: ['농사 경험치', '%'], fishLg: ['전설 물고기 확률', '%'], farmLg: ['전설 작물 확률', '%'], fishSpd: ['낚시 속도', '%'], woodSpd: ['벌목 속도', '%'], mineSpd: ['채광 속도', '%'], growSpd: ['작물 성장 속도', '%'], furnSpd: ['가구 제작 속도', '%'], accSpd: ['장신구 제작 속도', '%'], cookSpd: ['요리 제작 속도', '%'], farmP: ['작물 값', '%'], farmC: ['작물 값', '%'], gather: ['채집량', '개'], fishP: ['물고기 값', '%'], enhB: ['강화 확률', '%p'], bossP: ['보스 피해', '%'], regen: ['사냥 중 회복', '%p/초'], jsk_paladin: ['팔라딘 스킬 공격력', '%'], jsk_warlock: ['워록 스킬 공격력', '%'], jsk_wildhunter: ['와일드헌터 스킬 공격력', '%'] };
+  fishC: ['물고기 값', '%'], frz: ['빙결 확률', '%'], cafeP: ['카페 알바비·팁', '%'], fishZ: ['낚을 확률', '%p'], lxAll: ['생활 경험치', '%'], lxFish: ['낚시 경험치', '%'], lxFarm: ['농사 경험치', '%'], fishLg: ['전설 물고기 확률', '%'], farmLg: ['전설 작물 확률', '%'], fishSpd: ['낚시 속도', '%'], woodSpd: ['벌목 속도', '%'], mineSpd: ['채광 속도', '%'], growSpd: ['작물 성장 속도', '%'], furnSpd: ['가구 제작 속도', '%'], accSpd: ['장신구 제작 속도', '%'], cookSpd: ['요리 제작 속도', '%'], lootP: ['전리품 확률', '%'], farmP: ['작물 값', '%'], farmC: ['작물 값', '%'], gather: ['채집량', '개'], fishP: ['물고기 값', '%'], enhB: ['강화 확률', '%p'], bossP: ['보스 피해', '%'], regen: ['사냥 중 회복', '%p/초'], jsk_paladin: ['팔라딘 스킬 공격력', '%'], jsk_warlock: ['워록 스킬 공격력', '%'], jsk_wildhunter: ['와일드헌터 스킬 공격력', '%'] };
 const tt = (id, n, g, k, v, fx, d) => ({ id, n, g, k, v, fx, d });
 // 2026-12-01 사용자: 전설 요리 칭호 대거 추가 (묶음 '전설 요리'). 효과는 미식 스펙 효과 중 하나씩, 작게
 function LD_TITLES() {
@@ -1422,7 +1423,7 @@ export const ACC_OPT = Object.fromEntries(Object.entries({
   bossP: AO('보스 피해', '%', .5, 2, 6.5, 'combat', 'neck'), expP: AO('사냥 경험치', '%', .5, 2, 15, 'combat', 'neck'), goldP: AO('사냥 골드', '%', .5, 1.5, 10, 'combat', 'neck'), spdP: AO('이동 속도', '%', .3, 1, 8, 'common', 'ear'),
   fishP: AO('물고기 값', '%', .2, .8, 4, 'life', 'neck'), farmP: AO('작물 값', '%', .2, .8, 4, 'life', 'ear'), lucky: AO('생활 대박 확률', '%', .03, .1, .6, 'life', 'brace'), lxAll: AO('생활 경험치', '%', .5, 2, 15, 'life', 'neck'),
   fishSpd: AO('낚시 속도', '%', .5, 2, 10, 'life', 'neck'), woodSpd: AO('벌목 속도', '%', .5, 2, 10, 'life', 'ring'), mineSpd: AO('채광 속도', '%', .5, 2, 10, 'life', 'brace'), growSpd: AO('작물 성장 속도', '%', .5, 2, 10, 'life', 'ear'),
-  furnSpd: AO('가구 제작 속도', '%', .5, 2, 10, 'life', 'ring'), accSpd: AO('장신구 제작 속도', '%', .5, 2, 10, 'life', 'brace'), cookSpd: AO('요리 제작 속도', '%', .5, 2, 10, 'life', 'ear'),
+  furnSpd: AO('가구 제작 속도', '%', .5, 2, 10, 'life', 'ring'), accSpd: AO('장신구 제작 속도', '%', .5, 2, 10, 'life', 'brace'), cookSpd: AO('요리 제작 속도', '%', .5, 2, 10, 'life', 'ear'), lootP: AO('전리품 확률', '%', .5, 2, 10, 'life', 'brace'),   /* 2026-12-02 사용자 */
 }).map(([id, o]) => [id, { id, ...o, cap0: o.cap }]));
 export const ACC_OPTS = Object.values(ACC_OPT);
 // 예전 옵션 → 새 효과: 한 줄 값은 '예전 최대 대비 비율' 그대로 새 최대에 맞춤 (굴림 z 그대로)
@@ -2174,7 +2175,7 @@ export const lifeExpHour = lv => Math.round(huntIdleExp(lv) * LIFE_EXP_RATE);
 //   낚시 성공 1마리(10초마다) · 채집 1번 · 카페 알바 1번(1분) · 작물 1포기 수확
 // 2026-11-25 생활 대개편 (life 브랜치): 생활 활동(낚시·벌목·채광·수확)은 전투 경험치 대신 생활 레벨 경험치 → assets/js/game-life.js
 //   LIFE_ON = false면 예전처럼 전투 경험치. 카페 알바 · 주민 임무 · 가이드는 예전처럼 전투 경험치 (개발 지시서)
-export const LIFE_ON = true, LIFE_XP_EACH = { fish: .5, farm: .55, wood: .4, mine: .45 }, LIFE_OFF_XP = .1;   // 2026-11-30 사용자: 채집 레벨이 너무 잘 오름 → 1/10, 그다음 네 분야를 맞춤 — 보통 손으로 1시간에 낚시 약 230마리 · 수확 약 220칸 · 벌목 약 300번 · 채광 약 260번 × 한 번 경험치 ≈ 시간당 상한 120 (LIFE_BUCKET)
+export const LIFE_ON = true, LIFE_XP_EACH = { fish: .5, farm: .55, wood: .6, mine: .675 }   /* 2026-12-02 사용자: 벌목 · 채광 1.5배 (장신구 제작보다 너무 느림) */, LIFE_OFF_XP = .1;   // 2026-11-30 사용자: 채집 레벨이 너무 잘 오름 → 1/10, 그다음 네 분야를 맞춤 — 보통 손으로 1시간에 낚시 약 230마리 · 수확 약 220칸 · 벌목 약 300번 · 채광 약 260번 × 한 번 경험치 ≈ 시간당 상한 120 (LIFE_BUCKET)
 export const LIFE_EXP_DIV = { fish: 1000, gather: 300, job: 120, crop: 600 };   // 2026-11-20 텃밭 개편: 수확이 훨씬 잦아져서 crop 150 → 600   // 2026-11-17 너무 많이 올라서 줄임 (예전 250 · 60 · 55 · 40)
 export const lifeExp = (c, k, n = 1) => c.lv >= LV_CAP ? 0 : Math.max(1, Math.round(lifeExpHour(c.lv) / LIFE_EXP_DIV[k] * n * (1 + (derive(c).expB || 0) / 100)));
 
@@ -2473,6 +2474,19 @@ export const gdgTix = (g, at) => {
 };
 // 2026-11-22 사냥터 드랍: 화면을 켜 둔 사냥 sec초에 1장꼴 (5시간). 받아서 쌓을 수 있는 최대 max장 (하루 충전 tixMax와 따로)
 export const HUNT_TIX = { sec: 5 * 3600, max: 99 };
+// ═════ 2026-12-02 사용자: 🎁 전리품 던전 — 사냥터 하나(무작위) · 그 사냥터 몬스터가 내 레벨로 (체력 · 공격은 쉽게) · 전리품 3배(시간당 상한 없음) · 10분
+//   5분 · 10분에 보스 3마리씩. 10분이 지나면 일반 몬스터는 안 나오고 남은 보스를 다 잡아야 끝. 경험치 · 골드는 사냥터와 같음 (그 레벨 사냥터 몬스터 기준)
+//   티켓 life.ldg = {n, day}: 황금 던전 티켓과 같은 규칙 (하루 충전 · 사냥 중 드랍 · 분수 '던전 티켓')
+export const LOOTDG = { sec: 600, waves: [300, 600], bossN: 3, mul: 3, hp: .8, atk: .7, grace: 1800 };
+export const ldgRef = lv => { let r = 0; FIELDS.forEach((f, i) => { if (lv >= f.min) r = i; }); return r; };   // 내 레벨에 맞는 사냥터 (몬스터 세기 · 보상 기준)
+const ldAvg = (L, k) => L.reduce((a, m) => a + (m[k] || 0), 0) / Math.max(1, L.length);
+export function ldgMon(fi, lv, d, boss) {   // d = 원래 몬스터 (그림 · 기믹은 그대로, 숫자만 기준 사냥터에 맞춤)
+  const F = FIELDS[fi], R = FIELDS[ldgRef(lv)]; if (!F || !R || !d) return d;
+  const A = boss ? [F.boss] : F.mons.map(k => MONS[k]), B = boss ? [R.boss] : R.mons.map(k => MONS[k]), r = k => ldAvg(B, k) / Math.max(1e-9, ldAvg(A, k));
+  return { ...d, lv: Math.max(d.lv, Math.min(lv, R.max + 10)), hp: Math.max(1, Math.round(d.hp * r('hp') * LOOTDG.hp)), atk: Math.max(1, Math.round(d.atk * r('atk') * LOOTDG.atk)), exp: Math.max(1, Math.round(d.exp * r('exp'))), gold: Math.max(1, Math.round(d.gold * r('gold'))) };
+}
+export const ldgTix = (g, at) => gdgTix(g, at);   // 충전 규칙은 황금 던전 티켓과 같음
+
 export const gdgSweep = best => best > 0 ? GOLD_DG.n * GOLD_DG.gold * (2 ** best - 1) : 0;   // 1~best 스테이지를 다 잡은 골드
 export const gdgKind = i => GOLD_DG.kinds[(Math.floor(i / GOLD_DG.n) * 3 + i * 7) % 4];
 // 서버 확인: 화면이 보낸 스테이지별 처치 수를 정리 (앞 스테이지를 다 잡아야 다음이 있음, 초당 피해로 낼 수 있는 만큼까지만)

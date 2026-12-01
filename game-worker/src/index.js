@@ -6,11 +6,11 @@ import { cropW, ACCS, accCost, cafeMul, INCENSE, SAVER, saverLife, jobGuests, CA
   fixLife, cntAdd, checkTitles, titleOf, FISH_SHOP, FISH_BY, FISH_BAG, FISH_STORE, CROP_STORE, FISH_COIN_GOLD, FISH_PRICE_MAX, FG_KEYS, CROP_BY, HOES, FERTS, FARM, farmPlots, rollCrop, isBigCrop, FARM_COIN_GOLD, GATHER, WORK, workSettle, HOUSE, WISH, rollWish, setWishTop, wishGold, wishExp, START, LV_CAP, TITLES, rollOpts, STAGES, maxSt,
   SKILLS, SK_RARE, SK_NEED, SK_MAX, skLv, SKILL_GACHA, skGachaInfo, rollSkill, skAllMax,
   foodLots, offlineLife, offlineHuntAway, offlineAway, PRESET_CD, presetSkipCost, dayKey, dailyState, checkDaily, eventNow, wishCd, wishReadyAt, worldFx, VILLAGE, giveScore, VILLAGE_SCORE, liveGift, fxText, addExp, RAID, RAID_BOSS, raidReward, raidCrowd, raidDps, raidSet, autoSettle, lifeExp, RSK, rskCount, rskLv, HOUSE_TIERS, houseSettle, houseReset, houseResetView, EVENT_SHOP, PULL_NS, gachaCostN, skCostN, NPC_MAX, npcBlk, npcList, npcState, npcProg, npcActive, npcGold, npcExp, fishWait, fishCasts, huntGoldN, npcRew, huntExpN, raidExpOf, workRate } from '../../assets/js/game-rules.js';
-import { GOLD_IN, GOLD_OUT, gearLvNeed, lureFish, lureCrop, lureSpend, lureOn, FISH_LIST, CROP_LIST, fishPrice, cropPrice } from '../../assets/js/game-rules.js';   // 2026-11-25 7단계 특수 미끼 · 특수 비료
+import { FOOD_BY, foodTake, GOLD_IN, GOLD_OUT, gearLvNeed, lureFish, lureCrop, lureSpend, lureOn, FISH_LIST, CROP_LIST, fishPrice, cropPrice } from '../../assets/js/game-rules.js';   // 2026-11-25 7단계 특수 미끼 · 특수 비료
 import { isSolid, NODES, BACK, tileAt, WATER, waterIn, seaAt, shadowAt, FSHADOW } from '../../assets/js/game-map.js';
 import { canHouseD } from '../../assets/js/game-dong.js';
 import { mkListH, mkCancelH, mkBuyH, mkClaimH, mkDevItemH, mkBrowse, mkMine, mkStats, mkTick, mkSettings, mkSettingsSave, mkRestoreBlock, MK_GUARD_MSG, mkBrowseReset } from './market.js';   // 2026-11-25 경매장 (생활 3단계)
-import { gatherSec, lifeState, matQty, MAT_BY, LIFE_ON, LIFE_XP_EACH, lifeGain, lifeGainAll, lifeMigrate, craftRetro, gatherRare, rollPearl, rollFiber, saverRare, TOOL_KIND, toolNext, toolPay, LSK_PARTS, LSKINS, lskKey, lskOwn, lskRoll, lskAchClaim, lskTrade, lskGrant, lskTrack, lskMissionClaim, LIFE2 as LIFE2S, LIFE_SK, LXP_MAX, m2Loot, m2LootCalc, lifeLv } from '../../assets/js/game-life.js';   // 2026-11-25 생활 레벨
+import { lootBoxRoll, matAdd, gatherSec, lifeState, matQty, MAT_BY, LIFE_ON, LIFE_XP_EACH, lifeGain, lifeGainAll, lifeMigrate, craftRetro, gatherRare, rollPearl, rollFiber, saverRare, TOOL_KIND, toolNext, toolPay, LSK_PARTS, LSKINS, lskKey, lskOwn, lskRoll, lskAchClaim, lskTrade, lskGrant, lskTrack, lskMissionClaim, LIFE2 as LIFE2S, LIFE_SK, LXP_MAX, m2Loot, m2LootCalc, lifeLv } from '../../assets/js/game-life.js';   // 2026-11-25 생활 레벨
 const LM_GEM = new Set(['gold_ore', 'quartz', 'amethyst', 'ruby', 'sapphire', 'emerald', 'diamond']);   // 2026-11-25 이집트 미션: 금광석 · 보석 채집
 // 생활 도구 스킨을 처음 얻으면 마을 소식 (중복은 알리지 않음)
 const lskChron = (user, L) => { const f = (L || []).find(x => x.new); if (!f) return undefined; const S = LSKINS.find(s => s.id === f.set), P = LSK_PARTS.find(p => p[0] === f.part); return ['lskin', `${S?.n || f.set} ${P?.[1] || f.part}을(를) 얻었어요! 🎉`]; };
@@ -224,7 +224,7 @@ async function route(req, env, url) {
   const g = GAME[p];
   if (m === 'POST' && g && !/^(localhost|127\.0\.0\.1)$/.test(url.hostname) && !(await verOk(req))) return json({ error: '게임이 새로 바뀌었어요. 새로 고침할게요', ver: VER.cur, old: 1 }, 426);   // 2026-11-28 예전 화면 막기
   if (m === 'POST' && g) { const b = await readBody(req); if (b && typeof b === 'object') { for (const k of Object.keys(b)) if (k[0] === '_') delete b[k]; if (/^(localhost|127\.0\.0\.1)$/.test(url.hostname)) b._local = 1; }   // 2026-11-21 _로 시작하는 값은 서버 안에서만 씀 (예: 분수 _o를 보내 잭팟을 고르는 것 막기) · 2026-11-23 _local = 이 컴퓨터 테스트 서버
-    try { return await play(env, s.user, (c, at, out) => { statIn(c, b.st); jailCheck(c, p, at); return g(c, b, at, out, env, s.user); }, b.pu && typeof b.pu === 'object' ? b.pu : null, b.hk && typeof b.hk === 'object' ? (b._local ? b.hk : { k: b.hk.k }) : null); } catch (e) {   /* hk.ex(3배속 시계)는 이 컴퓨터 테스트 서버만 */ if (e instanceof HttpError && e.status === 400) await bumpReject(env, s.user.id); throw e; } }
+    try { return await play(env, s.user, (c, at, out) => { statIn(c, b.st); jailCheck(c, p, at); return g(c, b, at, out, env, s.user); }, b.pu && typeof b.pu === 'object' ? b.pu : null, b.hk && typeof b.hk === 'object' ? (b._local ? b.hk : { k: b.hk.k, ...(b.hk.b > 0 && { b: Math.min(12, Math.floor(+b.hk.b) || 0) }) }) : null); } catch (e) {   /* hk.ex(3배속 시계)는 이 컴퓨터 테스트 서버만 */ if (e instanceof HttpError && e.status === 400) await bumpReject(env, s.user.id); throw e; } }
   if (m === 'POST' && p === '/api/password') return changePw(req, env, s);
   if (m === 'POST' && p === '/api/nick') return changeNick(req, env, s);
   if (m === 'POST' && p === '/api/recovery-code') return newRecovery(req, env, s.user);
@@ -403,7 +403,7 @@ function meOut(user, c) {
     char: { face: c.face, body: c.body, eyes: c.eyes, hat: c.hat, hair: c.hair, hairC: c.hairC, hatHair: c.hatHair, suit: c.suit, wsk: c.wsk, intro: c.intro, title: c.title, x: c.x, y: c.y, lv: c.lv, exp: c.exp, gold: c.gold,
       str: c.str, dex: c.dex, int: c.int, luk: c.luk, points: c.points, hp: c.hp, equip: c.equip, bag: c.bag, hats: c.hats, pots: c.pots, potAt: c.potAt,
       cls: c.cls, enh: c.enh, gacha: c.gacha, preset: c.preset, acc: c._acc || [], furn: c._furn || [], life: lifeOut(c.life), presets: c.presets.map((p, i) => (i === c.preset ? { ...p, s: [c.str, c.dex, c.int, c.luk] } : p)),
-      hunt: h ? { f: h.f, start: h.start, t: Math.round(h.t), boss: h.boss, kills: h.kills, exp: h.exp, gold: h.gold, drops: h.drops } : null,
+      hunt: h ? { f: h.f, start: h.start, t: Math.round(h.t), boss: h.boss, kills: h.kills, exp: h.exp, gold: h.gold, drops: h.drops, ...(h.ld && { ld: { at: h.ld.at, lv: h.ld.lv, bk: h.ld.bk || 0 } }) } : null,
       job: c.jobAt ? { at: c.jobAt, left: Math.max(0, Math.ceil((c.jobAt + JOB.sec * 1000 - Date.now()) / 1000)), pay: Math.round(JOB.pay(cafeLv(c)) * cafeMul(derive(c).fx)) } : null },
   };
 }
@@ -607,7 +607,7 @@ async function play(env, user, fn, pu, hk) {   // hk: 사냥 중 화면에서 �
       if (c._cheat) { const x = c._cheat; await env.DB.prepare(`INSERT INTO flags (user_id, k, why, score, at) VALUES (?, 'hunt-kill', ?, 1, ?) ON CONFLICT(user_id, k) DO UPDATE SET why = excluded.why, score = flags.score + 1, at = excluded.at`)
         .bind(user.id, `불가능한 사냥 처치 수: 요청 ${x.req.toLocaleString()}마리 · 허용 ${x.allow.toLocaleString()}마리 (${x.sec}초, ${x.f}) — 넘친 몫은 안 줌`.slice(0, 300), Date.now()).run().catch(() => {}); }   // 2026-11-25 보안: 이상할 때만 기록 (score = 발생 횟수)
       if (res.chron) await chron(env, res.chron[0], `${user.nick}님이 ${res.chron[1]}`);
-      { const nw = [...(res.lsk || []), ...(out.lsk || []), ...(out.hunt?.lsk || [])].filter(x => x?.new); if (nw.length) {   // 2026-11-25 생활 도구 스킨 처음 얻음 → 마을 채팅 알림
+      { const nw = [...(res.lsk || []), ...(out.lsk || []), ...(out.hunt?.lsk || [])].filter(x => x?.new && x.how === 'drop'); if (nw.length) {   /* 2026-12-02 사용자: 마을 알림은 우연히(드문 확률로) 나왔을 때만 (업적 · 교환은 안 알림) */   // 2026-11-25 생활 도구 스킨 처음 얻음 → 마을 채팅 알림
         const t = lskChron(user, nw)[1]; if (!res.lsk?.some(x => x.new)) await chron(env, 'lskin', `${user.nick}님이 ${t}`).catch(() => {});
         await toRooms(env, { act: 'event', e: { k: 'lskin', n: user.nick, t } }).catch(() => {}); } }
       if (res.legend) await legendSet(env, user, res.legend[0], res.legend[1]);
@@ -645,6 +645,7 @@ function statDay(c, at) { if (!c.life) return; c.life.st0 ||= at; const d = kDay
 const own = (o, k) => typeof k === 'string' && Object.hasOwn(o, k);   // "__proto__" 같은 이름으로 속이는 것 막기
 const findBag = (c, id) => { const i = c.bag.findIndex(it => it.id === String(id)); if (i < 0) fail(400, '이미 고른 장비예요'); return i; };
 // 황금 던전 티켓: 날짜가 바뀌면 다시 3장. 다 썼으면 거절
+const ldgTicket = (c, at, need = true) => { const g = c.life.ldg = { ...(c.life.ldg || {}) }, t = gdgTix(g, at); g.n = t.n; g.day = t.day; if (need && g.n < 1) fail(400, `전리품 던전 티켓이 없어요. 내일 0시(한국 시간)에 ${GOLD_DG.tickets}장이 생겨요`); return g; };   // 2026-12-02 전리품 던전 티켓 (황금 던전과 같은 규칙)
 const gdgTicket = (c, at, need = true) => { const g = c.life.gdg = { ...(c.life.gdg || {}) }, t = gdgTix(g, at); g.n = t.n; g.day = t.day; delete g.used; if (need && g.n < 1) fail(400, `티켓이 없어요. 내일 0시(한국 시간)에 ${GOLD_DG.tickets}장이 생겨요`); return g; };
 // ───── ♨️ 사우나 (2026-11-28 사용자) ─────
 // life.sau = { sec 머문 초, exp 얻은 경험치, got 30분 채움, last 마지막으로 센 시각 } · life.sauB = 사우나 효과 끝나는 시각
@@ -1166,6 +1167,14 @@ const GAME = {
   '/api/food/use'(c, b, at) { return foodUseH(c, b, at); },
   '/api/ldish/cook'(c, b, at) { return ldCookH(c, b, at); },   // 2026-11-27 전설 전설 요리
   '/api/ldish/eat'(c, b) { return ldEatH(c, b); },
+  '/api/food/drop'(c, b) {   // 2026-12-02 사용자: 가방에서 음식 버리기 (돌려받는 것 없음)
+    const id = String(b.id || ''); if (!FOOD_BY[id]) fail(400, '없는 요리예요'); const have = Math.floor(c.life.mat?.[id] || 0), n = Math.max(1, Math.min(have, Math.floor(+b.n || 1)));
+    if (have < 1) fail(400, '가진 것이 없어요'); foodTake(c, id, n); c.life.mat[id] = have - n; if (!c.life.mat[id]) delete c.life.mat[id]; cntAdd(c, 'foodDrop', n); return { foodDrop: { id, n } };
+  },
+  '/api/ldish/drop'(c, b) {   // 2026-12-02 사용자: 전설 요리 버리기 (돌려받는 것 없음)
+    const A = Array.isArray(c.life.ldi) ? c.life.ldi : [], ks = new Set((Array.isArray(b.ks) ? b.ks : [b.k]).map(Number)), n0 = A.length; c.life.ldi = A.filter(x => !ks.has(+x.k)); const n = n0 - c.life.ldi.length;
+    if (!n) fail(400, '그 전설 요리가 없어요'); return { ldDrop: n };
+  },
   '/api/lure/use'(c, b) { return lureUseH(c, b); },
    // 2026-12-01 /api/food/auto 없앰 (자동으로 다시 먹기)   // 2026-11-25 7단계 특수 미끼 · 특수 비료 켜기
   async '/api/furn/place'(c, b, at, out, env, user) { const r = await furnPlaceH(c, b, at, out, env, user); houseRoomReset(user.id); return r; },   // 2026-11-25 5단계 가구
@@ -1196,6 +1205,11 @@ const GAME = {
     const r = lskTrade(c, String(b.id || ''), String(b.part || '')); if (r.err) fail(400, r.err);
     return { lsk: [r], chron: lskChron(user, [r]), log: ['lskin-trade', `${b.part}:${b.id}`] };
   },
+  '/api/lskin/set'(c, b) {   // 2026-12-02 사용자: 생활 도구 스킨 세트 바로 착용 (가진 부위만 그 세트로, 없는 부위는 지금 것 그대로)
+    const id = String(b.id || ''), own = LSK_PARTS.map(p => p[0]).filter(p => lskOwn(c, p, id)); if (!own.length) fail(400, '이 세트 스킨이 하나도 없어요');
+    const W = c.life.lsk && typeof c.life.lsk === 'object' ? c.life.lsk : (c.life.lsk = {}); for (const p of own) W[p] = id;
+    return { lskset: { id, parts: own } };
+  },
   '/api/lskin/wear'(c, b) {
     const part = String(b.part || ''), id = String(b.id || ''); if (!LSK_PARTS.some(p => p[0] === part)) fail(400, '잘못된 요청이에요');
     if (id && !lskOwn(c, part, id)) fail(400, '가지고 있지 않은 스킨이에요');
@@ -1225,6 +1239,14 @@ const GAME = {
   },
   // 🎁 이벤트 상점 (2026-11-21): 이벤트 코인으로 스킨 하나씩 (EVENT_SHOP)
   // 2026-11-22 v2: 입장하면 티켓 1장 + 시작 시각·초당 피해를 기억 (life.gdg.cur). 화면에서 진짜로 싸운 뒤 /api/gdg/end 로 처치 수를 보냄
+  '/api/ldg/run'(c, b, at) {   // 2026-12-02 사용자: 🎁 전리품 던전 입장 → 무작위 사냥터 하나를 사냥 상태 그대로 (c.hunt.ld)
+    if (!c.equip?.[c.cls || 'sword']) fail(400, '무기를 끼지 않아 공격할 수 없어요. 캐릭터창 → 장비에서 무기를 끼워 주세요');
+    if (c.hunt) fail(400, '사냥 중에는 들어갈 수 없어요. 사냥터를 나온 뒤 들어와 주세요');
+    townOnly(c); notWorking(c); if (c.hp < 1) fail(400, '체력이 없어요. 잠깐 쉬었다 가세요');
+    const g = ldgTicket(c, at), fi = b._fi ??= Math.floor(Math.random() * FIELDS.length); g.n--; cntAdd(c, 'ldg');
+    startHunt(c, fi, at); c.hunt.ld = { at, lv: c.lv, bk: 0 }; c.hunt.boss = 1e12;
+    return { ldg: { f: fi, left: g.n }, log: ['ldg', FIELDS[fi].n] };
+  },
   '/api/gdg/run'(c, b, at) {
     if (!c.equip?.[c.cls || 'sword']) fail(400, '무기를 끼지 않아 공격할 수 없어요. 캐릭터창 → 장비에서 무기를 끼워 주세요');   /* 2026-11-25 무기 없으면 못 들어감 */ 
     if (GDG_LOCK && !c._adm) fail(400, '황금 던전은 점검 중이에요. 곧 다시 열려요');   // 2026-11-24 관리자는 점검 중에도 (개발자 버튼)
@@ -1256,6 +1278,7 @@ const GAME = {
       c.life[S.coin] = have - it.cost; const r = { ev: k, log: ['event-buy', k] };
       if (it.cpn === 'exp' && c.lv >= LV_CAP) fail(400, '최고 레벨이라 경험치 쿠폰은 쓸 수 없어요');   // 2026-11-28
       if (k === 'pouch') { r.gold = huntGoldN(c, it.min); c.gold += r.gold; cntAdd(c, 'eventG', r.gold); }
+      else if (it.lbox) { const P = b._lb ||= lootBoxRoll(); r.lbox = { ...P, got: matAdd(c, P.k, P.n) ? P.n : 0 }; c.life.lbox = { at, k: P.k, n: P.n }; cntAdd(c, 'lbox'); r.log = ['event-lbox', `${P.k}×${P.n}`]; }   // 2026-12-02 결과는 사는 순간 정해지고 바로 가방에 (화면 룰렛은 보여 주기만)
       else if (it.rs) { const s = c.life.rsc = { ...(c.life.rsc || {}) }; s[it.rs] = (s[it.rs] || 0) + 1; r.rs = it.rs; r.rsn = s[it.rs]; }   // 옵션 변경권 1장
       else { const cp = c.life.cpn = { ...(c.life.cpn || {}) }; cp[it.cpn] = Math.max(cp[it.cpn] || 0, at) + it.min * 60e3; r.until = cp[it.cpn]; }
       return r;
@@ -1585,7 +1608,7 @@ const GAME = {
       r.t = t; r.n = Math.max(0, Math.min(o.n, 999 - (c.pots[t] || 0))); c.pots[t] = (c.pots[t] || 0) + r.n;
     }
     if (o.k === 'bgc') { r.n = o.n; L.bgc = (L.bgc || 0) + o.n; }
-    if (o.k === 'tix') { const g = gdgTicket(c, at, false); r.n = Math.max(0, Math.min(o.n, HUNT_TIX.max - g.n)); g.n += r.n; }   // 황금 던전 티켓 (사냥 티켓과 같은 99장까지)
+    if (o.k === 'tix') { const lt = (o.w ??= Math.random() < .5 ? 'l' : 'g') === 'l', g = lt ? ldgTicket(c, at, false) : gdgTicket(c, at, false); r.w = o.w; r.n = Math.max(0, Math.min(o.n, HUNT_TIX.max - g.n)); g.n += r.n; }   // 2026-12-02 사용자: '던전 티켓' = 황금 던전 · 전리품 던전 중 무작위   // 황금 던전 티켓 (사냥 티켓과 같은 99장까지)
     const wb = wishBuff(o.k, c.lv);
     delete L.wbp;   // 고르지 않고 또 빌면 예전 고르기는 '지금 버프 유지'로 끝
     if (wb) {   // 버프는 한 칸. 2026-11-25 사용자: 다른 버프가 걸려 있으면 고르게 (같은 버프면 그냥 새로 덮어씀)
@@ -2187,7 +2210,7 @@ function cheat(c, k, b, at, env, user) {
     return { msg: '벌목소·채석장 창고 가득' };
   }
   if (k === 'gdg') {   // 2026-11-22 황금 던전 티켓 초기화 (가득 채움)
-    L.gdg = { ...(L.gdg || {}), n: GOLD_DG.tixMax, day: Math.floor((at + 9 * 3600e3) / 864e5) }; delete L.gdg.used; delete L.gdg.cur; return { msg: '황금 던전 티켓 10장' };
+    L.gdg = { ...(L.gdg || {}), n: GOLD_DG.tixMax, day: Math.floor((at + 9 * 3600e3) / 864e5) }; delete L.gdg.used; delete L.gdg.cur; L.ldg = { n: GOLD_DG.tixMax, day: L.gdg.day }; return { msg: '황금 · 전리품 던전 티켓 10장씩' };
   }
   if (k === 'boss') {   // 2026-11-22 사냥터 보스 바로 소환 (보스 타이머를 지금으로)
     if (!c.hunt) return { msg: '사냥터에서만 쓸 수 있어요' };

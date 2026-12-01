@@ -176,6 +176,7 @@ export class Town extends DurableObject {
     }
     // 점프 (n: 1 점프 · 2 더블 점프) · Z 공격 (a = 바라보는 방향 각도). 보여 주기만
     if (m.t === 'jmp') { if ((m.n !== 1 && m.n !== 2) || t - (a.jmpAt || 0) < 120) return; a.jmpAt = t; a.sit = -1; this.save(ws, a); return this.all({ t: 'jmp', id: a.id, n: m.n }, ws); }
+    if (m.t === 'tool') { const k = ['axe', 'pick', 'hoe'].includes(m.k) ? m.k : ''; if (a.tool === k && k) return; a.tool = k; return this.room({ t: 'tool', id: a.id, k }, ws, a.room2); }   // 2026-12-02 채집 도구 (다른 사람에게 도끼 · 곡괭이 · 호미 스킨이 보이게)
     if (m.t === 'atk') { if (!Number.isFinite(m.a) || Math.abs(m.a) > 4 || t - (a.atkAt || 0) < 280) return; a.atkAt = t; return this.room({ t: 'atk', id: a.id, a: m.a }, ws, a.room2); }
     if (m.t === 'emo') { if (!EMOTES.includes(m.e) || t - a.emoAt < 800) return; a.emoAt = t; this.save(ws, a); return this.all({ t: 'emo', id: a.id, e: m.e }, ws); }
     // 낚시 모습 (다른 사람 화면에 낚싯대·찌·자랑 보여 주기). s: 1 던짐(bx,by = 찌 자리, r = 낚싯대 단계) · 2 낚음(g,n,len) · 3 놓침 · 0 낚싯대 넣음

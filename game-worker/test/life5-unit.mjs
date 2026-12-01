@@ -79,5 +79,5 @@ if (H) {
   const fx = H.furnFx([{ uuid: 'x', tpl: 'furn_bed', data: { q: 'good', fo: { k: 'attack', v: .3 } } }, { uuid: 'y', tpl: 'furn_bed', data: { q: 'normal', fo: { k: 'hp', v: 1 } } }, { uuid: 'z', tpl: 'furn_nightstand', data: { q: 'normal' } }]);
   ok(fx.atkP === .75 && !fx.hpP && fx.lucky > 0, `같은 종류는 가장 센 하나만 · 예전 효과(공격력 .3/3 → 새 5 × .1 × 1.5) · 옵션 없는 예전 가구도 새 효과로 ${JSON.stringify(fx)}`);
   const big = H.furnFx(Object.keys(H.FURN_STR).map((t, i) => ({ uuid: 'b' + i, tpl: t, data: { q: 'legend', fo: { k: 'atkP', v: 5 } } }))); ok(big.atkP === Object.keys(H.FURN_STR).length * 25, `상한 없음: 전설 공격력 가구 ${Object.keys(H.FURN_STR).length}종 → +${big.atkP}%`);
-  ok(Object.keys(H.FURN_FX).length === 19 && Object.values(H.FURN_FX).every(D => D[0] === Object.keys(H.FURN_FX).find(k => H.FURN_FX[k] === D)), '가구 효과 = 미식 스펙 19가지'); }
+  ok(Object.keys(H.FURN_FX).length === 20 && Object.values(H.FURN_FX).every(D => D[0] === Object.keys(H.FURN_FX).find(k => H.FURN_FX[k] === D)), '가구 효과 = 미식 스펙 20가지 (2026-12-02 전리품 확률)'); }
 console.log(fail ? `❌ 생활 5단계 시험 ${n - fail}/${n}` : `✅ 생활 5단계 시험 ${n}/${n}`); process.exit(fail ? 1 : 0);

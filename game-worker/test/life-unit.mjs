@@ -35,7 +35,7 @@ LIFE_BUCKET.on = true;   // 2026-12-01 운영은 상한 없음 (on: false) — �
 // 5) 소급
 { const c = ch({ life: { cnt: { fish: 999, crops: 100, wood: 30, stone: 21 } } });
   const P = lifeRetroPlan(c, 673); ok(P.src.fish[0] === 'fishing.count' && Math.abs(P.xp.fish - 673 * LIFE_XP_EACH.fish) < 1e-6, '낚시는 fishing.count 기준');
-  ok(P.src.wood[0] === 'cnt.wood/3' && Math.abs(P.xp.wood - 10 * LIFE_XP_EACH.wood) < 1e-6 && P.src.mine[0] === 'cnt.stone/2' && Math.abs(P.xp.mine - 10 * LIFE_XP_EACH.mine) < 1e-6, '나무·바위 횟수가 없으면 개수로');
+  ok(P.src.wood[0] === 'cnt.wood/3' && Math.abs(P.xp.wood - 10 * .4) < 1e-6 && P.src.mine[0] === 'cnt.stone/2' && Math.abs(P.xp.mine - 10 * .45) < 1e-6, '나무·바위 횟수가 없으면 개수로');
   ok(lifeRetroPlan(c, null).src.fish[0] === 'cnt.fish', 'fishing 없으면 cnt.fish');
   { const cc = ch({ life: { cnt: { cast: 2000, fish: 999 } } }), PC = lifeRetroPlan(cc, 673); ok(PC.src.fish[0] === 'cnt.cast' && Math.abs(PC.xp.fish - 2000 * LIFE_XP_EACH.fish) < 1e-6, '던진 횟수가 있으면 cnt.cast 기준 (2026-12-01)'); }
   const big = ch({ life: { cnt: { trees: 1e6, rocks: 0, crops: 0 } } }); const PB = lifeRetroPlan(big, 0); ok(PB.xp.wood === LXP_TOTAL[LIFE_RETRO.lv] && PB.lv.wood === LIFE_RETRO.lv && PB.cut.wood > 0, `Lv.${LIFE_RETRO.lv} 상한`);

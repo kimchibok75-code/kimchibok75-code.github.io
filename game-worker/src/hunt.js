@@ -1,6 +1,6 @@
 // 자동 사냥 계산 (기획서 4장). 화면의 전투는 보여 주기용이고, 실제 결과는 여기서 정해짐.
 // 흐른 시간만큼 몬스터를 한 마리씩 잡는 과정을 빠르게 흉내 냄.
-import { LV_CAP, spHit, MSHIELD, JOBS, jobOf, CRIT_MAX, critExp, INCENSE, incLv, FREEZE, CHAIN, FIELDS, MONS, HUNT, POTS, FAR, derive, expPenalty, addExp, pick, biteDmg, cntAdd, gimOf, gimDmg, potPick, offlineAway, awayFx, OFF_XP, HUNT_RATE, HUNT_TIX, gdgTix, critHit } from '../../assets/js/game-rules.js';
+import { LOOTDG, ldgMon, LV_CAP, spHit, MSHIELD, JOBS, jobOf, CRIT_MAX, critExp, INCENSE, incLv, FREEZE, CHAIN, FIELDS, MONS, HUNT, POTS, FAR, derive, expPenalty, addExp, pick, biteDmg, cntAdd, gimOf, gimDmg, potPick, offlineAway, awayFx, OFF_XP, HUNT_RATE, HUNT_TIX, gdgTix, critHit } from '../../assets/js/game-rules.js';
 import { lifeGainAll, huntDrops } from '../../assets/js/game-life.js';
 
 const MAX_STEPS = 300000;   // 한 번 계산할 때 최대 반복 (안전장치)
@@ -122,7 +122,7 @@ export function settle(c, at, onGap = HUNT.onlineGap, pu, hk) {   // onGap: 100%
   const f = FIELDS[h.f], out = { sec: gap, offline, kills: 0, exp: 0, gold: 0, drops: [], sold: 0, up: 0, pots: 0, bosses: [], bossSkip: [], died: false };
   let D = derive(c);
   const st = { hp: Math.min(c.hp, D.maxHp), pots: c.pots, potAt: c.potAt, used: 0, cd: h.cd || {}, sh: 0, bt: 0, fy: h.fy?.[0] || 0, fn: h.fy?.[1] || 0, fm: h.fy?.[2] || 0, fr: h.fy?.[3] || .5, mapCnt: INCENSE.base + incLv(c) };   // fy: 요정 남은 초 (정산 사이에도 이어짐) · mapCnt: 사냥터 몬스터 수 (화면과 같음, 전직 광역 공격용)
-  let steps = 0, onG = 0, onE = 0, onT = 0, scrK = 0, dropT = 0, bossOn = 0;   // scrK: 화면에서 실제로 잡은 마리 수 (life.hkr) · dropT · bossOn: 2026-11-25 생활 전리품 (화면에서 실제로 잡은 시간 · 화면 사냥 중 보스)   // 화면을 켜 둔 몫(offLeft가 다 쓰인 뒤)의 골드·경험치·시간 → life.hgr
+  let steps = 0, onG = 0, onE = 0, onT = 0, scrK = 0, dropT = 0, bossOn = 0, dropK = 0;   /* dropK: 2026-12-02 전리품 = 몬스터마다 확률 (잡은 일반 몬스터 수) */   // scrK: 화면에서 실제로 잡은 마리 수 (life.hkr) · dropT · bossOn: 2026-11-25 생활 전리품 (화면에서 실제로 잡은 시간 · 화면 사냥 중 보스)   // 화면을 켜 둔 몫(offLeft가 다 쓰인 뒤)의 골드·경험치·시간 → life.hgr
   if (scr) {   // 화면에서 쓰러뜨린 몬스터 (이 사냥터 몬스터만 · 고장 막기로 요청 한 번에 종류마다 2,000마리까지)
     const K = rep?.k && typeof rep.k === 'object' && D.hit > 0 ? rep.k : {};   // 2026-11-25 무기가 없으면 처치 보상 없음
     // 2026-11-25 보안: 처치 수 상한 = 그 시간 동안 사냥터에 나올 수 있는 몬스터 수 (화면은 몬스터가 쓰러지고 3초 뒤에 새로 나옴 → 한 자리에서 3초에 1마리가 최대)
@@ -133,21 +133,28 @@ export function settle(c, at, onGap = HUNT.onlineGap, pu, hk) {   // onGap: 100%
     for (const [k, v] of Object.entries(K)) {
       if (!Object.hasOwn(MONS, k) || !f.mons.includes(k)) continue;
       const n = Math.min(left, Math.max(0, Math.min(2000, Math.floor(+v || 0)))); left -= n; scrK += n;
-      for (let i = 0; i < n; i++) { const lv0 = c.lv, [g, e] = reward(c, h, out, f, MONS[k], D, false, 1); onG += g; onE += e; if (c.lv !== lv0) D = derive(c); }
+      const mk = h.ld ? ldgMon(h.f, h.ld.lv, MONS[k], false) : MONS[k];   /* 2026-12-02 전리품 던전: 내 레벨에 맞춘 몬스터 */
+      for (let i = 0; i < n; i++) { const lv0 = c.lv, [g, e] = reward(c, h, out, f, mk, D, false, 1); onG += g; onE += e; if (c.lv !== lv0) D = derive(c); }
       got += n;
     }
+    if (h.ld && rep?.b > 0) {   // 2026-12-02 전리품 던전 보스: 화면에서 잡은 수 (나온 웨이브 × 3까지만)
+      const el = (at - h.ld.at) / 1000 + 5, due = LOOTDG.waves.filter(w => el >= w).length * LOOTDG.bossN, nb = Math.max(0, Math.min(Math.floor(+rep.b || 0), due - (h.ld.bk || 0))), bm = ldgMon(h.f, h.ld.lv, f.boss, true);
+      for (let i = 0; i < nb; i++) { const [g, e] = reward(c, h, out, f, bm, D, true, 1); onG += g; onE += e; out.bosses.push(f.boss.n); bossOn++; h.ld.bk = (h.ld.bk || 0) + 1; }
+      if (nb) D = derive(c);
+    }
     const exT = Math.max(0, Math.min(online * 9 + 5, +rep?.ex || 0));   // ex = 개발자 배속으로 더 흐른 게임 시간 (테스트 서버만, index.js가 거름)
-    if (got > 0 && rep) { dropT += Math.min(150, Math.max(0, (at - (h.dropAt || repFrom)) / 1000)) + exT; h.dropAt = at; }   /* 2026-11-26 지난번 전리품 시간을 센 뒤 흐른 시간 (보고 없는 요청 · 처치 0인 요청 사이 시간도 다음 처치 보고 때 같이 셈, 최대 150초) */   // 그 사이 실제로 잡은 몬스터가 있을 때만 전리품 시간 (2026-11-26 배속이면 전리품 시간도 빨리)
+    dropK += got; if (got > 0 && rep) { dropT += Math.min(150, Math.max(0, (at - (h.dropAt || repFrom)) / 1000)) + exT; h.dropAt = at; }   /* 2026-11-26 지난번 전리품 시간을 센 뒤 흐른 시간 (보고 없는 요청 · 처치 0인 요청 사이 시간도 다음 처치 보고 때 같이 셈, 최대 150초) */   // 그 사이 실제로 잡은 몬스터가 있을 때만 전리품 시간 (2026-11-26 배속이면 전리품 시간도 빨리)
     h.t += online + exT; onT += online;   // ex = 개발자 3배속으로 더 흐른 게임 시간 (테스트 서버만, index.js가 거름) → 보스 시계도 3배
   }
   // 2026-11-26 제보 (민대21: 갱신하면 분당 처치 100 → 60): 화면 보호기(창이 가려지거나 내려감) 동안은 서버가 가상 전투로 계산해서 실제 화면보다 느렸음
   //   → 화면에서 실제로 잡던 분당 처치 수(life.hkr, 최근 30분 무게 평균)가 1분 넘게 쌓여 있으면 그 속도로 이 사냥터 몬스터를 잡은 것으로 침. 보스는 예전처럼 아래에서
   const svOn = !scr && onGap !== HUNT.onlineGap;   // 2026-12-01 사용자: 화면 보호기 사냥도 전리품 (시간 · 보스 모두, 시간당 상한은 huntDrops가 그대로)
-  const svk = svOn && Array.isArray(c.life?.hkr) && c.life.hkr[1] >= 60 && c.life.hkr[0] > 0 ? c.life.hkr[0] : 0;
+  if (h.ld) { sec = 0; h.boss = h.t + 1e9; }   // 2026-12-02 전리품 던전: 가상 사냥 · 서버 보스 없음 (화면에서 잡은 것만)
+  const svk = !h.ld && svOn && Array.isArray(c.life?.hkr) && c.life.hkr[1] >= 60 && c.life.hkr[0] > 0 ? c.life.hkr[0] : 0;
   if (svk && sec > 0) {
     const want = sec * svk / 60 + (h.kfr || 0), n = Math.min(5000, Math.floor(want)); h.kfr = want - n;
     for (let i = 0; i < n; i++) { const lv0 = c.lv, [g, e] = reward(c, h, out, f, MONS[pick(f.mons)], D, false, 1); onG += g; onE += e; if (c.lv !== lv0) D = derive(c); }
-    h.t += sec; onT += sec; dropT += sec; sec = 0;
+    h.t += sec; onT += sec; dropT += sec; dropK += n; sec = 0;
   }
   // 2026-11-21 보스 시간이 됐으면 남은 시간이 없어도 바로 보스전 (화면이 보스 시간에 맞춰 정산을 부름. 쓴 시간은 debt로 넘어감)
   if (D.hit <= 0) sec = 0;   // 2026-11-25 무기가 없으면 공격 못 함 → 아무것도 못 잡음 (보스도)
@@ -168,7 +175,7 @@ export function settle(c, at, onGap = HUNT.onlineGap, pu, hk) {   // onGap: 100%
       const mon = MONS[pick(f.mons)], r = fight(st, D, mon, false);
       sec -= r.t; h.t += r.t;
       if (r.dead) { out.died = true; break; }
-      const on = offLeft <= 0, [g, e] = reward(c, h, out, f, mon, D, false, on ? 1 : OFF_XP()); offLeft -= r.t; if (on) { onG += g; onE += e; onT += r.t; if (svOn) dropT += r.t; }
+      const on = offLeft <= 0, [g, e] = reward(c, h, out, f, mon, D, false, on ? 1 : OFF_XP()); offLeft -= r.t; if (on) { onG += g; onE += e; onT += r.t; if (svOn) { dropT += r.t; dropK++; } }
     }
     if (c.lv !== lv0) { D = derive(c); st.hp = D.maxHp; }   // 레벨업하면 체력 가득
   }
@@ -182,8 +189,8 @@ export function settle(c, at, onGap = HUNT.onlineGap, pu, hk) {   // onGap: 100%
   }
   c.hp = Math.max(0, Math.round(st.hp)); out.pots = used; h.pots += used;
   // 2026-11-21 내 실제 사냥 속도 (1분당 골드·경험치): 최근 30분(HUNT_RATE.keep)쯤을 무게로 한 평균
-  if (c.life && scr && online >= 5 && D.hit > 0) { const [k0, w0] = Array.isArray(c.life.hkr) ? c.life.hkr : [0, 0], w = Math.min(HUNT_RATE.keep, w0 + online), k = online / (Math.min(HUNT_RATE.keep, w0) + online); c.life.hkr = [Math.round((k0 + (scrK / online * 60 - k0) * k) * 10) / 10, Math.round(w)]; }   // 2026-11-26 화면에서 잡은 분당 처치 수 (화면 보호기 계산용)
-  if (c.life && onT >= 10) {
+  if (c.life && !h.ld && scr && online >= 5 && D.hit > 0) { const [k0, w0] = Array.isArray(c.life.hkr) ? c.life.hkr : [0, 0], w = Math.min(HUNT_RATE.keep, w0 + online), k = online / (Math.min(HUNT_RATE.keep, w0) + online); c.life.hkr = [Math.round((k0 + (scrK / online * 60 - k0) * k) * 10) / 10, Math.round(w)]; }   // 2026-11-26 화면에서 잡은 분당 처치 수 (화면 보호기 계산용)
+  if (c.life && !h.ld && onT >= 10) {
     const [g0, e0, w0] = Array.isArray(c.life.hgr) ? c.life.hgr : [0, 0, 0], w = Math.min(HUNT_RATE.keep, w0 + onT), k = onT / (Math.min(HUNT_RATE.keep, w0) + onT);
     const P = derive(c, { fx: awayFx(c) }), pg = (100 + (P.goldB || 0)) / (100 + (D.goldB || 0)), pe = (100 + (P.expB || 0)) / (100 + (D.expB || 0));   // 2026-11-25 버프 뺀 몫도 따로 (방치 보상용)
     const g3 = c.life.hgr?.[3] ?? g0 * pg, e3 = c.life.hgr?.[4] ?? e0 * pe;
@@ -194,10 +201,14 @@ export function settle(c, at, onGap = HUNT.onlineGap, pu, hk) {   // onGap: 100%
     const g = c.life.gdg = { ...(c.life.gdg || {}) }, t = gdgTix(g, at);
     if (t.n < HUNT_TIX.max) { g.n = t.n + 1; g.day = t.day; delete g.used; out.tix = 1; cntAdd(c, 'huntTix'); }
   }
+  if (c.life && onT > 0 && Math.random() < 1 - Math.exp(-onT / HUNT_TIX.sec)) {   // 2026-12-02 전리품 던전 티켓도 같은 확률로 따로
+    const g = c.life.ldg = { ...(c.life.ldg || {}) }, t = gdgTix(g, at);
+    if (t.n < HUNT_TIX.max) { g.n = t.n + 1; g.day = t.day; out.ltix = 1; cntAdd(c, 'huntLtix'); }
+  }
   cntAdd(c, 'kills', out.kills); if (out.bosses.length) cntAdd(c, 'boss', out.bosses.length);
   if (out.gold > 0) cntAdd(c, 'huntG', out.gold); if (onT > 0) cntAdd(c, 'huntSec', Math.round(onT));   // 2026-11-23 세부 기록
-  if (dropT > 0 || bossOn > 0) { const m = huntDrops(c, f.id, dropT, bossOn, at); if (m?._lsk) { out.lsk = m._lsk; delete m._lsk; } if (m && Object.keys(m).length) out.mats = m; }   // 2026-11-25 사냥 전리품 (오프라인 몫 · 황금 던전 · 레이드는 없음)
-  if (offline >= 60 && !out.died) out.away = offlineAway(c, offline);   // 2026-11-25 방치 보상 (생활 보상은 없앰)
+  if (dropT > 0 || bossOn > 0 || dropK > 0) { const m = huntDrops(c, f.id, dropT, bossOn, at, Math.random, { kills: dropK, loot: D.fx?.lootP || 0, mul: h.ld ? LOOTDG.mul : 1, nocap: !!h.ld }); if (h.ld && m) { const T = h.ld.m ||= {}; for (const [k, q] of Object.entries(m)) if (k !== '_lsk') T[k] = (T[k] || 0) + q; } if (m?._lsk) { out.lsk = m._lsk; delete m._lsk; } if (m && Object.keys(m).length) out.mats = m; }   // 2026-11-25 사냥 전리품 (오프라인 몫 · 황금 던전 · 레이드는 없음)
+  if (offline >= 60 && !out.died && !h.ld) out.away = offlineAway(c, offline);   // 2026-11-25 방치 보상 (생활 보상은 없앰)
   if (out.died) {
     cntAdd(c, 'died');
     const lost = Math.floor(h.gold * HUNT.deathLoss);
@@ -219,7 +230,7 @@ function reward(c, h, out, f, mon, D, boss, xm = 1) {
   return [g, e];
 }
 export function summary(h, at) {
-  return { f: h.f, sec: Math.round((at - h.start) / 1000), kills: h.kills, exp: h.exp, gold: h.gold, pots: h.pots, drops: h.drops, sold: h.sold, bosses: h.bosses, best: h.best };
+  return { f: h.f, sec: Math.round((at - h.start) / 1000), kills: h.kills, exp: h.exp, gold: h.gold, pots: h.pots, drops: h.drops, sold: h.sold, bosses: h.bosses, best: h.best, ...(h.ld && { ld: { m: h.ld.m || {}, bk: h.ld.bk || 0 } }) };
 }
 
 // 사냥터를 떠날 때 부름: 남은 스킬 쿨타임 기억 (2026-11-23)

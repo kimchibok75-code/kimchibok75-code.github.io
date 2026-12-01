@@ -101,9 +101,10 @@ export function lifeRetroPlan(c, fishCount) {
   return retroFromSrc(src);
 }
 // 기록(src = {분야: [기준 이름, 횟수]})으로 상한까지 계산 — v1 → v2 차이 계산에도 씀 (그때 기록한 횟수 그대로)
+const RETRO_XP = { fish: .5, farm: .55, wood: .4, mine: .45 };   // 2026-12-02 소급은 예전 값 그대로 (벌목 · 채광 경험치를 1.5배로 올려도 소급은 안 바뀜)
 export function retroFromSrc(src, capLv = LIFE_RETRO.lv) {
   const capXp = LXP_TOTAL[capLv], xp = {}, raw = {}, cut = {};
-  for (const k of LIFE_GATHER) { raw[k] = Math.max(0, Math.floor(+src?.[k]?.[1] || 0)) * LIFE_XP_EACH[k]; xp[k] = Math.min(capXp, raw[k]); cut[k] = raw[k] - xp[k]; }
+  for (const k of LIFE_GATHER) { raw[k] = Math.max(0, Math.floor(+src?.[k]?.[1] || 0)) * RETRO_XP[k]; xp[k] = Math.min(capXp, raw[k]); cut[k] = raw[k] - xp[k]; }
   return { src, raw, xp, cut, lv: Object.fromEntries(LIFE_GATHER.map(k => [k, lifeLv(xp[k])])) };
 }
 export function lifeMigrate(c, fishCount, now = Date.now()) {
@@ -163,7 +164,8 @@ const CROP_ING = { c1: 'vegetable', c2: 'vegetable', c3: 'vegetable', c4: 'veget
   c41: 'grain', c42: 'grain', c43: 'grain', c44: 'grain', c45: 'grain', c46: 'grain', c47: 'grain', c48: 'grain', c49: 'grain', c50: 'grain', c51: 'grain' };   // 2026-12-01 새 곡물 11종
 export const PREP_LEGEND_K = 1 / 7;   // 2026-12-01 사용자: 전설 물고기 · 작물 손질이 너무 많이 나옴 (은하 고래 62,500개) → 7분의 1
 const prepOf = (base, to, grade) => { const v = MAT_BY[to]?.v || 1, r = base / v * (grade === 'legend' ? PREP_LEGEND_K : 1); return { to, n: r >= .75 ? Math.round(r) : Math.max(.01, Math.round(r * 100) / 100), legend: grade === 'legend' }; };   // 2026-11-27 사용자: 작은 물고기 · 작물도 손질 → 값만큼 조금 (1개 아래는 조각으로 쌓임, 서버 life.prepR)
-export const PREP_FISH = Object.fromEntries(Object.values(FISH_BY).map(f => [f.id, prepOf(f.base, f.grade === 'normal' ? 'fish_common' : 'fish_rare', f.grade)]));
+export const PREP_NO = new Set(['f15']);   // 2026-12-02 사용자: 낡은 장화는 손질 안 됨
+export const PREP_FISH = Object.fromEntries(Object.values(FISH_BY).filter(f => !PREP_NO.has(f.id)).map(f => [f.id, prepOf(f.base, f.grade === 'normal' ? 'fish_common' : 'fish_rare', f.grade)]));
 export const PREP_CROP = Object.fromEntries(Object.values(CROP_BY).map(x => [x.id, prepOf(x.base, CROP_ING[x.id] || 'vegetable', x.grade)]));
 export const prepOfItem = (kind, id) => (kind === 'fish' ? PREP_FISH : PREP_CROP)[id] || null;
 export const MAT_KIND_CAP = [[0, 100], [50, 150], [150, 200]];   // 통합 생활 레벨에 따라 가질 수 있는 재료 종류 수 (02 [1])
@@ -266,20 +268,24 @@ export const DROPS = Object.fromEntries(LIFE_DATA.drops.map(d => [d.field, d]));
 // 2026-11-26 사용자: 전리품 기회는 '몬스터를 잡는 시간' 50~70초마다 (매번 무작위, 자연스럽게) · 확률은 화면에 안 보임. 한 번 확률 = 원래 180초 확률 × (60 ÷ 180) → 1시간 기대 개수는 예전과 같음 (상한도 그대로)
 export const DROP_TICK = { min: 50, max: 70 };
 export const dropP = D => D.pN * ((DROP_TICK.min + DROP_TICK.max) / 2) / D.roll;
-export function huntDrops(c, field, sec, bosses, at, rnd = Math.random) {
+// 2026-12-02 사용자: 일반 전리품도 몬스터마다 확률 (예전: 잡은 시간 50~70초마다). 운영 기준 보통 분당 85마리 × 0.3% ≈ 1시간 15개 (예전 16개와 비슷), 많이 잡을수록 더 나옴
+//   kills = 이 정산에서 잡은 일반 몬스터 수 · bosses = 보스 처치 수 · o.mul = 배율 (전리품 던전 3배) · o.nocap = 시간당 상한 없이 · 전리품 확률 효과(lootP %)는 derive(c).fx에서
+// 2026-12-02 사용자: 🎁 랜덤 전리품 상자 (이벤트 상점, 코인 10개) — 사냥터 전리품 한 종류 × 10개. 일반 전리품 85% · 보스 전리품 15% (종류는 고르게)
+export const LOOT_BOX = { n: 10, boss: .15 };
+export const lootBoxList = () => ({ normal: Object.values(DROPS).map(d => d.normal), boss: Object.values(DROPS).map(d => d.boss) });
+export function lootBoxRoll(rnd = Math.random) { const L = lootBoxList(), b = rnd() < LOOT_BOX.boss, A = b ? L.boss : L.normal; return { k: A[Math.floor(rnd() * A.length) % A.length], n: LOOT_BOX.n, boss: b ? 1 : 0 }; }
+export const DROP_KILL = { p: .003, capN: 60, capB: 6 };
+export function huntDrops(c, field, sec, bosses, at, rnd = Math.random, o = {}) {
   const D = DROPS[field]; if (!on2('drops') || !D || !c.life) return null;
   const S = c.life.ldrop && typeof c.life.ldrop === 'object' ? c.life.ldrop : (c.life.ldrop = {}), H = 3600e3;
-  S.n = (Array.isArray(S.n) ? S.n : []).filter(t => t > at - H); S.b = (Array.isArray(S.b) ? S.b : []).filter(t => t > at - H);
-  S.acc = Math.max(0, +S.acc || 0) + Math.max(0, sec); S.la = Math.max(0, +S.la || 0) + Math.max(0, sec);
-  const tick = () => DROP_TICK.min + Math.floor(rnd() * (DROP_TICK.max - DROP_TICK.min + 1));
-  if (!(S.nx >= DROP_TICK.min)) S.nx = tick();
-  const got = {};
-  const lsk = [];
-  while (S.la >= D.roll) { S.la -= D.roll; lsk.push(...lskRoll(c, 'hunt', rnd)); }   /* 낚시 의자 등 생활 도구 스킨: 예전처럼 180초 기회마다 따로 (상한과 무관) */
-  while (S.acc >= S.nx) { S.acc -= S.nx; S.nx = tick();
-    if (S.n.length < D.capN && rnd() < dropP(D) && matAdd(c, D.normal, 1)) { S.n.push(at); got[D.normal] = (got[D.normal] || 0) + 1; } }
+  S.n = (Array.isArray(S.n) ? S.n : []).filter(t => t > at - H); S.b = (Array.isArray(S.b) ? S.b : []).filter(t => t > at - H); delete S.acc; delete S.nx;
+  S.la = Math.max(0, +S.la || 0) + Math.max(0, sec);
+  const got = {}, lsk = [], K = (o.mul || 1) * (1 + Math.max(0, +o.loot || 0) / 100), kills = Math.max(0, Math.min(20000, Math.floor(+o.kills || 0)));
+  while (S.la >= D.roll) { S.la -= D.roll; lsk.push(...lskRoll(c, 'hunt', rnd)); }   /* 낚시 의자 등 생활 도구 스킨: 예전처럼 180초 기회마다 따로 */
+  const pN = Math.min(1, DROP_KILL.p * K), pB = Math.min(1, D.pB * K);
+  for (let i = 0; i < kills; i++) { if (!o.nocap && S.n.length >= DROP_KILL.capN) break; if (rnd() < pN && matAdd(c, D.normal, 1)) { if (!o.nocap) S.n.push(at); got[D.normal] = (got[D.normal] || 0) + 1; } }
   if (lsk.length) got._lsk = lsk;
-  for (let i = 0; i < bosses; i++) if (S.b.length < D.capB && rnd() < D.pB && matAdd(c, D.boss, 1)) { S.b.push(at); got[D.boss] = (got[D.boss] || 0) + 1; lskTrack(c, 'bossDrop'); }
+  for (let i = 0; i < bosses; i++) if ((o.nocap || S.b.length < DROP_KILL.capB) && rnd() < pB && matAdd(c, D.boss, 1)) { if (!o.nocap) S.b.push(at); got[D.boss] = (got[D.boss] || 0) + 1; lskTrack(c, 'bossDrop'); }
   return Object.keys(got).length ? got : null;
 }
 
@@ -324,7 +330,7 @@ export function lskFx(c) {
 //    세트마다 한 줄 (새 세트는 여기에 줄만 더하면 됨). drop[부위] = [언제, 확률], ach[부위] = [분야 | 'sum', 레벨]
 //    언제: fish 낚시 성공 · wood 벌목 · mine 채광 · farm 수확한 두둑마다 · hunt 일반 전리품 추첨 기회(180초)마다 (80% 성공과 따로)
 //    같은 '언제'의 부위들은 한 번에 최대 하나 (배타 추첨, 각 확률 그대로). 운 · 대박 · 획득량 효과 없음. 실패 · 파종 · 대박 추가분 · 오프라인 · 알바는 안 굴림
-export const LSK_SRC = Object.fromEntries(LSKINS.map(S => [S.id, { rarity: S.r, trade: true, ach: S.id === 'moon' ? { rod: ['fish', 30], bobber: ['fish', 50], axe: ['wood', 30], pick: ['mine', 30], hoe: ['farm', 30], chair: ['sum', 150] } : {} }]));
+export const LSK_SRC = Object.fromEntries(LSKINS.map(S => [S.id, { rarity: S.r, trade: true, ach: S.id === 'moon' ? { rod: ['fish', 60], bobber: ['fish', 100], axe: ['wood', 60], pick: ['mine', 60], hoe: ['farm', 60], chair: ['sum', 300] } /* 2026-12-02 사용자: 2배 (이미 받은 것은 그대로) */ : {} }]));
 // 랜덤 획득 = 공유 풀 (세트마다 따로 굴리지 않음): 부위 확률은 예전 달빛 여신 그대로 → 나오면 등급(일반 60 · 희귀 35 · 전설 5%) → 그 등급 세트 중 하나 균등
 export const LSK_POOL = { rod: ['fish', .0005], bobber: ['fish', .0005], axe: ['wood', .00025], pick: ['mine', .0003], hoe: ['farm', .0008], chair: ['hunt', .005] };
 export const LSK_GRADE = [['normal', .6], ['rare', .35], ['legend', .05]];
@@ -338,6 +344,7 @@ export const LSK_MISSION = { duck: ['fish', [100, 200, 300, 500, 800, 1200]], bl
   steampunk: ['procUnits', [100, 200, 300, 500, 800, 1200]], clockwork: ['craftItems', [20, 40, 60, 100, 160, 240]], cyberpunk: ['craftAcc', [10, 20, 30, 50, 80, 120]], obsidian: ['rareNode', [100, 200, 300, 500, 800, 1200]],
   phoenix: ['bossDrop', [3, 6, 10, 15, 25, 40]], blackhole: ['legendGet', [6, 12, 20, 30, 45, 60]],   // 2026-11-25 GPT 5단계 승인: 불사조 · 블랙홀 수치 조정 (받은 단계 기록 lmc는 그대로)
   origami: ['mine', [200, 400, 600, 1000, 1600, 2400]], golem: ['rareTree', [100, 200, 300, 500, 800, 1200]], frostlord: ['legendFish', [1, 2, 3, 5, 8, 12]], sungod: ['legendCrop', [1, 2, 3, 5, 8, 12]] };   // 2026-11-25 임시
+for (const v of Object.values(LSK_MISSION)) v[1] = v[1].map(n => n * 2);   // 2026-12-02 사용자: 생활 스킨 얻는 기준치 2배 (이미 받은 단계 lmc는 그대로)
 export const LM_NAME = { fish: '낚시 성공', farm: '작물 수확 두둑', all: '전체 생활 성공', wood: '벌목 성공', mine: '채광 성공', seaFish: '바다 낚시 성공', rareGet: '희귀 이상 생활 채집물', gemGet: '금광석 · 보석 채집', rareSea: '희귀 이상 바다 물고기',
   procUnits: '재료 가공 (단위)', craftItems: '완성품 제작', craftAcc: '장신구 제작', rareNode: '희귀 광맥 채광', rareTree: '희귀 나무 벌목', legendFish: '전설 물고기 낚기', legendCrop: '전설 작물 수확', bossDrop: '보스 전리품 획득', legendGet: '전설 채집물 직접 획득' };
 export const LM_CRAFT = new Set(['procUnits', 'craftItems', 'craftAcc']);   // 4단계 제작이 켜져야(LIFE2.craft) 열림

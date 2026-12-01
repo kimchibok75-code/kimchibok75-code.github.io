@@ -15,13 +15,13 @@ spec = importlib.util.spec_from_file_location('lifeart', os.path.join(os.path.di
 ITEM_SHEETS = {   # 파일 이름 → 왼쪽부터 재료 id
   '목재, 고급 목재, 마력목, 황금목, 수액, 송진, 호박석.png': ['wood', 'fine_wood', 'magic_wood', 'gold_wood', 'sap', 'resin', 'amber'],
   '돌 · 구리광석 · 철광석 · 은광석 · 금광석 · 미스릴광석.png': ['stone', 'copper', 'iron', 'silver', 'gold_ore', 'mithril'],
-  '수정 · 자수정 · 루비 · 사파이어 · 에메랄드 · 다이아몬드.png': ['quartz', 'amethyst', 'ruby', 'sapphire', 'emerald', 'diamond'],
+  '수정 · 자수정 · 루비 · 사파이어 · 에메랄드 · 다이아몬드.png': ['cut_quartz', 'cut_amethyst', 'cut_ruby', 'cut_sapphire', 'cut_emerald', 'cut_diamond']   # 2026-12-02 사용자: 원석 · 세공석 그림이 서로 바뀌어 있었음 → 판 이름과 반대로,
   '진주 · 식물 섬유 · 야생 가죽 · 숲의 섬유 · 단단한 돌조각.png': ['pearl', 'fiber', 'drop_plain', 'drop_forest', 'drop_canyon'],
   '기계 부품 · 거미줄 · 독성 점액 · 화염 결정 · 서리 결정 · 정밀 톱니 · 마력의 종잇조각.png': ['drop_factory', 'drop_mine', 'drop_swamp', 'drop_volcano', 'drop_snow', 'drop_clock', 'drop_library'],
   '왕 멧돼지의 엄니 · 거대 곰의 가죽 · 협곡의 주인 핵 · 공장장의 동력핵 · 거대 두더지의 발톱 · 거대 코브라의 독니.png': ['boss_plain', 'boss_forest', 'boss_canyon', 'boss_factory', 'boss_mine', 'boss_swamp'],
   '용암 거인의 심장 · 설원 트롤의 핵 · 기계장치의 군주 핵 · 금서 관리자의 인장.png': ['boss_volcano', 'boss_snow', 'boss_clock', 'boss_library'],
   '일반 판자 · 고급 판자 · 특수 판자 · 일반 주괴 · 고급 주괴 · 특수 주괴.png': ['plank', 'fine_plank', 'special_plank', 'ingot', 'fine_ingot', 'special_ingot'],
-  '가공 가죽 · 직물 · 수정 세공석 · 자수정 세공석 · 루비 세공석 · 사파이어 세공석 · 에메랄드 세공석 · 다이아몬드 세공석 · 호박석 세공석.png': ['leather', 'cloth', 'cut_quartz', 'cut_amethyst', 'cut_ruby', 'cut_sapphire', 'cut_emerald', 'cut_diamond', 'cut_amber'],
+  '가공 가죽 · 직물 · 수정 세공석 · 자수정 세공석 · 루비 세공석 · 사파이어 세공석 · 에메랄드 세공석 · 다이아몬드 세공석 · 호박석 세공석.png': ['leather', 'cloth', 'quartz', 'amethyst', 'ruby', 'sapphire', 'emerald', 'diamond', 'amber'],
   # 2026-11-25 장신구 18종 (사용자 그림)
   '구리 반지, 루비 반지, 에메랄드 반지, 호박석 반지, 엄니 반지, 다이아 반지.png': ['ring_copper', 'ring_ruby', 'ring_emerald', 'ring_amber', 'ring_tusk', 'ring_diamond'],
   '수정 목걸이, 사파이어 목걸이, 협곡의 목걸이, 별빛 목걸이.png': ['neck_quartz', 'neck_sapphire', 'neck_canyon', 'neck_star'],

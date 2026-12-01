@@ -72,6 +72,7 @@ export async function craftClaimH(c, b, at, out, env, user) {
     }
     Q.got = o.done;
   }
+  const ST = new Map(cqView(c, at).map(o => [o.id, o.start])); for (const x of c.life.cq) if (x.got < x.n) x.at = Math.max(x.at, ST.get(x.id) || 0);   // 2026-12-02 다 받은 주문을 빼면 다음 주문 시작이 주문 시각으로 당겨져 그만큼 바로 완성되던 것 (전부 수령 버그) → 남은 주문의 시작 시각을 고정
   c.life.cq = c.life.cq.filter(x => x.got < x.n); return { claimed: { mats, items, lx: Object.values(lx), more: moreN, ...(ldOut.length && { ld: ldOut }) }, tx };
 }
 // 장착 칸 늘리기 (산 횟수 순서대로 10_slots 값, 부위마다 최대)

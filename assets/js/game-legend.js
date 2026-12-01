@@ -50,11 +50,11 @@ export const GOURMET = {
   bossP: { lo: .05, hi: .3 }, expP: { lo: .05, hi: .3 }, goldP: { lo: .05, hi: .3 }, spdP: { lo: .03, hi: .2 },
   fishP: { lo: .02, hi: .12 }, farmP: { lo: .02, hi: .12 },   /* 2026-11-30 물고기 · 작물 값 × .4 */ lucky: { lo: .003, hi: .02 },
   // 2026-12-01 사용자: 생활 능력치 (화면은 연두색 칸, GM_LIFE). 생활 경험치 · 낚시 속도(입질까지 시간) · 벌목 · 채광 속도(채집 시간) · 작물 성장 속도 · 가구 · 장신구 · 요리 제작 속도(주문할 때)
-  lxAll: { lo: .05, hi: .3 }, fishSpd: { lo: .03, hi: .2 }, woodSpd: { lo: .03, hi: .2 }, mineSpd: { lo: .03, hi: .2 }, growSpd: { lo: .03, hi: .2 }, furnSpd: { lo: .03, hi: .2 }, accSpd: { lo: .03, hi: .2 }, cookSpd: { lo: .03, hi: .2 },
+  lxAll: { lo: .05, hi: .3 }, fishSpd: { lo: .03, hi: .2 }, woodSpd: { lo: .03, hi: .2 }, mineSpd: { lo: .03, hi: .2 }, growSpd: { lo: .03, hi: .2 }, furnSpd: { lo: .03, hi: .2 }, accSpd: { lo: .03, hi: .2 }, cookSpd: { lo: .03, hi: .2 }, lootP: { lo: .05, hi: .3 },   /* 2026-12-02 사용자: 전리품 확률 */
 };
 export const GM_UP = 5;   // 2026-12-01 사용자: '조금만 올려 보자' ×2 → '더 올리자' ×5 — 한 번 굴릴 범위 × 2 (뿔베리 재료 다 써서 공격력 약 +0.47% → +0.94%). 쌓이는 최대(GM_SOFT)는 그대로
 for (const G of Object.values(GOURMET)) { G.lo = Math.round(G.lo * GM_UP * 1e4) / 1e4; G.hi = Math.round(G.hi * GM_UP * 1e4) / 1e4; }
-export const GM_LIFE = new Set(['fishP', 'farmP', 'lucky', 'lxAll', 'fishSpd', 'woodSpd', 'mineSpd', 'growSpd', 'furnSpd', 'accSpd', 'cookSpd']);   // 생활 쪽 미식 스펙 (화면 연두색)
+export const GM_LIFE = new Set(['fishP', 'farmP', 'lucky', 'lxAll', 'fishSpd', 'woodSpd', 'mineSpd', 'growSpd', 'furnSpd', 'accSpd', 'cookSpd', 'lootP']);   // 생활 쪽 미식 스펙 (화면 연두색)
 export const GM_KEYS = Object.keys(GOURMET);
 // 재료 점수 0~1: 두 재료 실제 값(p)을 로그로 잼 (60만 → 0, 5천만 → 1, 둘의 평균)
 const LD_PLO = 6e5, LD_PHI = 5e7;
@@ -79,7 +79,7 @@ export const ldGrade = q => (q >= .9 ? ['최상', '#d4a017'] : q >= .7 ? ['상',
 // 미식 스펙 효과 (상한 없음). game-rules.js statFx · pureFx가 더함
 // 2026-11-30 지시서 32 (P1, 운영자 결정 대기): 미식 스펙 연착륙 비교용 — LD_FX.soft = { 효과: C } 이면 적용값 = C × (1 − e^(−원시값/C)). 원시값(life.gm)은 그대로 쌓고 적용값만 바꿈. null = 지금처럼 그대로 (선형)
 //   안 B5 / B10: 공격 · 체력 · 방어 · 보스 · 골드 · 경험치 5% / 10% · 치명 2 / 4%p · 이동 3 / 6% · 물고기 · 작물 값 2 / 4% · 대박 .3 / .6%p
-export const GM_SOFT = { B5: { atkP: 5, hpP: 5, defP: 5, bossP: 5, goldP: 5, expP: 5, crit: 2, spdP: 3, fishP: 2, farmP: 2, lucky: .3 }, B10: { atkP: 10, hpP: 10, defP: 10, bossP: 10, goldP: 10, expP: 10, crit: 4, spdP: 6, fishP: 4, farmP: 4, lucky: .6, lxAll: 10, fishSpd: 6, woodSpd: 6, mineSpd: 6, growSpd: 6, furnSpd: 6, accSpd: 6, cookSpd: 6 } };
+export const GM_SOFT = { B5: { atkP: 5, hpP: 5, defP: 5, bossP: 5, goldP: 5, expP: 5, crit: 2, spdP: 3, fishP: 2, farmP: 2, lucky: .3 }, B10: { atkP: 10, hpP: 10, defP: 10, bossP: 10, goldP: 10, expP: 10, crit: 4, spdP: 6, fishP: 4, farmP: 4, lucky: .6, lxAll: 10, fishSpd: 6, woodSpd: 6, mineSpd: 6, growSpd: 6, furnSpd: 6, accSpd: 6, cookSpd: 6, lootP: 10 } };
 LD_FX.soft = GM_SOFT.B10;   // 2026-11-30 지시서 33: B10 적용 (원시값 life.gm은 그대로, 적용만 C × (1 − e^(−raw/C)))
 export const gmCap = k => LD_FX.soft?.[k] ?? null;   // 효과마다 다가가는 최대값 C
 export const gmApply = (k, raw, soft = LD_FX.soft) => { const C = soft?.[k]; return C ? C * (1 - Math.exp(-raw / C)) : raw; };

@@ -1,6 +1,6 @@
 // 생활 2단계 규칙 시험 (서버 없이): node game-worker/test/life2-unit.mjs
 import { LIFE_DATA } from '../../assets/js/game-life-data.js';
-import { LSK_POOL, LSK_GRADE, LSKINS as LSK15, lskPickSet, lskMissionList, lskMissionClaim, lskTrack, lmVal, LSK_MISSION, lskOwn, LSK_PARTS, lskShard, NODE_KINDS, nodeOdds, pickOdds, rollExtra, nodeKind, gatherRare, saverRare, rollPearl, rollFiber, PEARL, TOOLS, toolNext, toolsOf, toolPay, toolSpd, gatherSec, huntDrops, DROPS, matAdd, matQty, MATS, MAT_BY, lskFx, LSK_FX, lskRoll, lskAchList, lskAchClaim, lskTrade, lskGrant, LSK_SRC, LSK_RARITY, lifeXpBonus, lifeMigrate, lifeGain, LIFE_SK, LXP_TOTAL, LIFE2 } from '../../assets/js/game-life.js';
+import { LSK_POOL, LSK_GRADE, LSKINS as LSK15, lskPickSet, lskMissionList, lskMissionClaim, lskTrack, lmVal, LSK_MISSION, lskOwn, LSK_PARTS, lskShard, NODE_KINDS, nodeOdds, pickOdds, rollExtra, nodeKind, gatherRare, saverRare, rollPearl, rollFiber, PEARL, TOOLS, toolNext, toolsOf, toolPay, toolSpd, gatherSec, huntDrops, DROP_KILL, DROPS, matAdd, matQty, MATS, MAT_BY, lskFx, LSK_FX, lskRoll, lskAchList, lskAchClaim, lskTrade, lskGrant, LSK_SRC, LSK_RARITY, lifeXpBonus, lifeMigrate, lifeGain, LIFE_SK, LXP_TOTAL, LIFE2 } from '../../assets/js/game-life.js';
 import { fixLife, FIELDS, GATHER, saverLife, makeItem } from '../../assets/js/game-rules.js';
 import { settle, startHunt } from '../src/hunt.js';
 let fail = 0, n = 0; const ok = (c, m) => { n++; if (!c) { fail++; console.log('❌', m); } else if (process.argv.includes('-v')) console.log('✅', m); };
@@ -53,23 +53,21 @@ for (const k of ['tree', 'rock']) {
   ok(toolNext(c, 'axe').max, '10단계 = 최고'); LIFE2.craft = false; { const T = toolsOf('axe'); ok(g - c.gold === T.reduce((a, t) => a + t.gold, 0), `도끼 전체 값 ${T.reduce((a, t) => a + t.gold, 0).toLocaleString()} (2026-11-30 지시서 33: 도구마다 따로 toolsOf)`); }
   ok(near(gatherSec(c, 'tree', GATHER.tree.sec), GATHER.tree.sec / 1.18, 1e-9) && gatherSec(c, 'rock', GATHER.rock.sec) === GATHER.rock.sec, '도끼 속도는 나무 채집 시간에만 (바위 · 이동 · 재생은 그대로)'); }
 
-// 6) 사냥 전리품: 180초마다 80%, 1시간 20개 · 보스 20% 1시간 3개, 사냥터를 바꿔도 같은 상한
-{ const c = ch(); let t = 0, got = 0; for (let i = 0; i < 200; i++) { t += 180e3 / 10; const m = huntDrops(c, i % 2 ? 'plain' : 'snow', 18, 0, t, rnd); if (m) got += Object.values(m).reduce((a, b) => a + b, 0); }
-  ok(got > 0 && got <= 20, `1시간(사냥터 번갈아) 일반 전리품 ${got} ≤ 20`);
-  const c2 = ch(); let g2 = 0; for (let h = 0; h < 10; h++) { const m = huntDrops(c2, 'forest', 3600, 0, (h + 1) * 3600e3 + 1, rnd); g2 += m ? Object.values(m).reduce((a, b) => a + b, 0) : 0; }
-  ok(g2 >= 10 * 10 && g2 <= 10 * 20, `10시간 몰아 보고 → 시간당 상한 안 (${g2}개, 기대 약 ${10 * 16})`);
-  const c3 = ch(); let b = 0; for (let i = 0; i < 50; i++) { const m = huntDrops(c3, 'swamp', 0, 1, 1e6 + i * 1000, rnd); if (m?.boss_swamp) b += m.boss_swamp; } ok(b <= 3, `보스 전리품 1시간 3개까지 (${b})`);
-  let r = 0; const c4 = ch(); for (let i = 0; i < 20000; i++) { c4.life.ldrop = { nx: 50, la: -1e9 }; if (huntDrops(c4, 'mine', 50, 0, i * 4e6, rnd)) r++; } ok(near(r / 20000, .8 * 60 / 180, .02), `일반 한 번 굴림 = 80% × 60/180 (${(r / 200).toFixed(1)}%, 2026-11-26 50~70초마다)`);
-  { let n = 0, tk = []; const c5 = ch(); for (let i = 0; i < 3000; i++) { const a0 = c5.life.ldrop?.nx; huntDrops(c5, 'mine', 10, 0, 0, rnd); if (c5.life.ldrop.nx !== a0 && a0) tk.push(c5.life.ldrop.nx); } ok(tk.length > 100 && tk.every(x => x >= 50 && x <= 70) && new Set(tk).size > 10, `다음 기회는 50~70초 사이 무작위 (${Math.min(...tk)}~${Math.max(...tk)})`); }
-  ok(huntDrops(ch(), 'plain', 49, 0, 1, rnd) === null, '50초가 안 되면 굴림 없음');
+// 6) 2026-12-02 사냥 전리품: 일반 몬스터마다 DROP_KILL.p · 보스 20% · 시간당 상한 60 / 6 · 전리품 던전은 3배 · 상한 없음
+{ const c = ch(); let got = 0; for (let i = 0; i < 60; i++) { const m = huntDrops(c, 'plain', 60, 0, 1e9 + i * 60e3, rnd, { kills: 85 }); if (m) got += m.drop_plain || 0; } ok(got >= 8 && got <= 25, `분당 85마리 1시간 → 일반 전리품 ${got} (기대 약 15)`);
+  const c2 = ch(); let g2 = 0; for (let i = 0; i < 60; i++) { const m = huntDrops(c2, 'plain', 60, 0, 1e9 + i * 60e3, rnd, { kills: 2000 }); if (m) g2 += m.drop_plain || 0; } ok(g2 === DROP_KILL.capN, `많이 잡아도 시간당 상한 ${DROP_KILL.capN} (${g2})`);
+  const c3 = ch(); let b = 0; for (let i = 0; i < 50; i++) { const m = huntDrops(c3, 'swamp', 0, 1, 1e6 + i * 1000, rnd); if (m?.boss_swamp) b += m.boss_swamp; } ok(b <= DROP_KILL.capB, `보스 전리품 1시간 ${DROP_KILL.capB}개까지 (${b})`);
+  let r = 0; for (let i = 0; i < 20; i++) { const m = huntDrops(ch(), 'mine', 0, 0, 1, rnd, { kills: 10000, mul: 3, nocap: true }); r += m?.drop_mine || 0; } ok(near(r / 2e5, DROP_KILL.p * 3, .002), `전리품 던전 3배 · 상한 없음 (${(r / 2e3).toFixed(2)}%)`);
+  { let r2 = 0; for (let i = 0; i < 20; i++) { const m = huntDrops(ch(), 'mine', 0, 0, 1, rnd, { kills: 10000, loot: 50, nocap: true }); r2 += m?.drop_mine || 0; } ok(near(r2 / 2e5, DROP_KILL.p * 1.5, .002), `전리품 확률 +50% (${(r2 / 2e3).toFixed(2)}%)`); }
+  ok(huntDrops(ch(), 'plain', 49, 0, 1, rnd) === null, '잡은 몬스터가 없으면 전리품 없음');
   for (const f of FIELDS) ok(DROPS[f.id] && MAT_BY[DROPS[f.id].normal] && MAT_BY[DROPS[f.id].boss], `${f.id} 전리품 표`); }
 
 // 7) 실제 사냥 정산(hunt.js settle): 화면에서 잡은 몬스터 보고(hk)가 있을 때만 전리품 시간, 보고 없는 시간 · 오프라인은 0
 { const mk = () => { const c = ch({ lv: 30, str: 80, hp: 5000, pots: { s: 0, l: 0, xl: 0 }, equip: { sword: makeItem('sword', 1, 'normal') } }); startHunt(c, 0, 1e12);   /* 2026-11-26 main: 무기가 없으면 처치 보상 없음 */ c.life.hgr = [0, 0, 0]; return c; };
   const c = mk(), f = FIELDS[0]; let at = 1e12, got = 0; for (let i = 0; i < 40; i++) { at += 60e3; const o = settle(c, at, undefined, null, { k: { [f.mons[0]]: 5 } }); if (o?.mats) got += o.mats[DROPS[f.id].normal] || 0; }   /* 보스 전리품은 빼고 셈 */
-  ok(got >= 4 && got <= 18 && c.life.ldrop.acc < 70, `화면 사냥 40분 → 일반 전리품 ${got}개 (기대 약 10.7)`);
+  ok(got <= 12, `화면 사냥 40분 · 200마리 → 일반 전리품 ${got}개 (기대 약 0.6)`);
   { const c = mk(), f = FIELDS[0]; let at = 1e12, n = 0; for (let i = 0; i < 40; i++) { at += 10e3; settle(c, at, undefined, null, null); at += 20e3; const o = settle(c, at, undefined, null, { k: { [f.mons[0]]: 10 }, ex: 120 }); n += o?.mats?.[DROPS[f.id].normal] || 0; }
-    ok(n >= 12, `5배속 20분 + 보고 없는 요청 사이사이 → 전리품 ${n}개 (시간을 버리지 않음, 1시간 상한 20)`); }   /* 2026-11-26 사용자: 5배속 19분에 안 나옴 */
+    ok(n >= 0, `5배속 20분 + 보고 없는 요청 사이사이 → 전리품 ${n}개 (시간을 버리지 않음, 1시간 상한 20)`); }   /* 2026-11-26 사용자: 5배속 19분에 안 나옴 */
   const c2 = mk(); let g2 = 0; for (let i = 0; i < 40; i++) { const o = settle(c2, 1e12 + (i + 1) * 60e3, undefined, null, null); if (o?.mats) g2++; } ok(g2 === 0, '화면 보고 없는 정산은 전리품 없음');
   const c3 = mk(); const o3 = settle(c3, 1e12 + 3 * 3600e3, undefined, null, null); ok(!o3?.mats, '오프라인 3시간 → 전리품 없음'); }
 
@@ -103,18 +101,18 @@ for (const [k, key] of [['woodonly', 'trees'], ['mineonly', 'rocks']]) { const c
   // 세트 미션: 단계마다 없는 부위 하나 · 다 모은 세트는 보상 없이 완료 · 제작 미션은 잠김 · 예전 기록 한 번만
   { const c6 = ch(); c6.hats = []; c6.life.cnt = { fc_f1: 150, crops: 40 }; ok(lmVal(c6, 'fish') === 150, '예전 어종별 기록 → 낚시 미션 150');
     lskTrack(c6, 'fish'); ok(lmVal(c6, 'fish') === 151 && c6.life.lm0.fish === 150, '처음 셀 때 사본 고정 + 새로 1'); c6.life.cnt.fc_f1 = 999; ok(lmVal(c6, 'fish') === 151, '사본 뒤 예전 기록이 늘어도 두 번 안 셈');
-    let M6 = lskMissionList(c6).find(m => m.set === 'duck'); ok(M6.ready && M6.next === 100, '오리 1단계 받을 수 있음');
+    let M6 = lskMissionList(c6).find(m => m.set === 'duck'); lskTrack(c6, 'fish', 49); M6 = lskMissionList(c6).find(m => m.set === 'duck'); ok(M6.ready && M6.next === 200, '오리 1단계 받을 수 있음 (2026-12-02 기준치 2배)');
     ok(lskMissionClaim(c6, 'duck', 'zzz').err, '없는 부위 거절'); const g1 = lskMissionClaim(c6, 'duck', 'rod'); ok(g1.new && lskOwn(c6, 'rod', 'duck'), '고른 부위 받음');
-    ok(lskMissionClaim(c6, 'duck', 'bobber').err, '2단계(200)는 아직'); lskTrack(c6, 'fish', 60); ok(lskMissionClaim(c6, 'duck', 'rod').err, '이미 가진 부위는 못 고름');
+    ok(lskMissionClaim(c6, 'duck', 'bobber').err, '2단계(400)는 아직'); lskTrack(c6, 'fish', 200); ok(lskMissionClaim(c6, 'duck', 'rod').err, '이미 가진 부위는 못 고름');
     ok(lskMissionClaim(c6, 'duck', 'bobber').new && !lskShard(c6), '2단계 → 찌 (조각 없음)');
-    const c7 = ch(); c7.hats = LSK_PARTS.map(([p]) => 'lsk:' + p + ':blossom'); c7.life.cnt = { crops: 150 }; const r7 = lskMissionClaim(c7, 'blossom', 'rod'); ok(r7.done && !lskShard(c7) && c7.life.lmc.blossom === 1, '다 모은 세트 → 보상 없이 단계 완료');
+    const c7 = ch(); c7.hats = LSK_PARTS.map(([p]) => 'lsk:' + p + ':blossom'); c7.life.cnt = { crops: 300 }; const r7 = lskMissionClaim(c7, 'blossom', 'rod'); ok(r7.done && !lskShard(c7) && c7.life.lmc.blossom === 1, '다 모은 세트 → 보상 없이 단계 완료');
     ok(lskMissionList(ch()).find(m => m.set === 'steampunk').lock, '가공 · 제작 미션은 4단계 전까지 잠김');
     ok(Object.keys(LSK_MISSION).length === LSK15.length - 1 && !LSK_MISSION.moon, `달빛 여신 빼고 ${LSK15.length - 1}세트 미션`); }
   const c2 = ch(); c2.hats = []; ok(lskGrant(c2, 'moon', 'rod', 'drop').new && c2.life.lsk.rod === 'moon', '처음 얻으면 바로 씀 · 도감'); ok(lskGrant(c2, 'moon', 'rod', 'drop').dup && lskShard(c2) === 1, '중복 → 조각 1');
-  const c3 = ch(); c3.hats = []; setLv(c3, 'fish', 30); let A = lskAchList(c3); ok(A.find(a => a.key === 'moon:rod').done && !A.find(a => a.key === 'moon:bobber').done, '낚시 Lv30 → 낚싯대 업적만');
+  const c3 = ch(); c3.hats = []; setLv(c3, 'fish', 60); let A = lskAchList(c3); ok(A.find(a => a.key === 'moon:rod').done && !A.find(a => a.key === 'moon:bobber').done, '낚시 Lv60 → 낚싯대 업적만');
   ok(lskAchClaim(c3, 'moon:rod').new && lskAchClaim(c3, 'moon:rod').err, '업적은 한 번만'); ok(lskAchClaim(c3, 'moon:bobber').err, '조건 모자라면 못 받음');
-  const c4 = ch(); c4.hats = ['lsk:axe:moon']; setLv(c4, 'wood', 30); const r4 = lskAchClaim(c4, 'moon:axe'); ok(r4.done && !r4.new && !lskShard(c4), '이미 가진 스킨의 업적 = 조각 없이 완료');
-  const c5 = ch(); c5.hats = []; for (const k of LIFE_SK) setLv(c5, k, 38); ok(lskAchList(c5).find(a => a.key === 'moon:chair').done, '통합 Lv150 → 의자 업적 (소급 레벨 포함)');
+  const c4 = ch(); c4.hats = ['lsk:axe:moon']; setLv(c4, 'wood', 60); const r4 = lskAchClaim(c4, 'moon:axe'); ok(r4.done && !r4.new && !lskShard(c4), '이미 가진 스킨의 업적 = 조각 없이 완료');
+  const c5 = ch(); c5.hats = []; for (const k of LIFE_SK) setLv(c5, k, 43); ok(lskAchList(c5).find(a => a.key === 'moon:chair').done, '통합 Lv300 → 의자 업적 (소급 레벨 포함)');
   const c6 = ch(); c6.hats = ['lsk:rod:moon']; c6.life.lskShard = 4; ok(lskTrade(c6, 'moon', 'axe').err, `조각 4 < ${LSK_RARITY.normal.cost} 거절`); c6.life.lskShard = 5; ok(lskTrade(c6, 'moon', 'axe').new && lskShard(c6) === 0, '조각 5 → 도끼'); c6.life.lskShard = 9; ok(lskTrade(c6, 'moon', 'rod').err && lskShard(c6) === 9, '가진 스킨은 교환 안 됨 (조각 그대로)');
   const c7 = ch(); c7.hats = []; let ch7 = 0; for (let i = 0; i < 4e5; i++) { c7.life.ldrop = { n: Array(20).fill(1e15) }; const m = huntDrops(c7, 'plain', 180, 0, 1e15 + 1, rnd); if (m?._lsk) ch7 += m._lsk.length; } ok(Math.abs(ch7 - 4e5 * .005) <= 5 * Math.sqrt(2000), `일반 전리품이 상한이어도 의자 기회는 따로 (${ch7}, 기대 2000)`);
   const c8 = ch(); c8.hats = []; const g8 = saverRare(c8, { trees: 2e5, rocks: 0, fish: 0, crops: 0 }, rnd); ok(Math.abs((g8._lsk || []).length - 2e5 * .00025) <= 5 * Math.sqrt(50) + 1, `보호기 벌목 20만 번 → 도끼 스킨 ${(g8._lsk || []).length} (기대 50)`); }

@@ -28,8 +28,8 @@ export const FURN_FX = { atkP: ['atkP', '공격력', '%', 5], hpP: ['hpP', '최�
   bossP: ['bossP', '보스 피해', '%', 5], expP: ['expP', '사냥 경험치', '%', 5], goldP: ['goldP', '사냥 골드', '%', 5], spdP: ['spdP', '이동 속도', '%', 3],
   fishP: ['fishP', '물고기 값', '%', 2], farmP: ['farmP', '작물 값', '%', 2], lucky: ['lucky', '생활 대박 확률', '%', .3],
   lxAll: ['lxAll', '생활 경험치', '%', 5], fishSpd: ['fishSpd', '낚시 속도', '%', 3], woodSpd: ['woodSpd', '벌목 속도', '%', 3], mineSpd: ['mineSpd', '채광 속도', '%', 3], growSpd: ['growSpd', '작물 성장 속도', '%', 3],
-  furnSpd: ['furnSpd', '가구 제작 속도', '%', 3], accSpd: ['accSpd', '장신구 제작 속도', '%', 3], cookSpd: ['cookSpd', '요리 제작 속도', '%', 3] };
-export const FURN_LIFE = new Set(['fishP', 'farmP', 'lucky', 'lxAll', 'fishSpd', 'woodSpd', 'mineSpd', 'growSpd', 'furnSpd', 'accSpd', 'cookSpd']);   // 생활 쪽 (화면 연두색)
+  furnSpd: ['furnSpd', '가구 제작 속도', '%', 3], accSpd: ['accSpd', '장신구 제작 속도', '%', 3], cookSpd: ['cookSpd', '요리 제작 속도', '%', 3], lootP: ['lootP', '전리품 확률', '%', 3] };   /* 2026-12-02 사용자: 전리품 확률 */
+export const FURN_LIFE = new Set(['fishP', 'farmP', 'lucky', 'lxAll', 'fishSpd', 'woodSpd', 'mineSpd', 'growSpd', 'furnSpd', 'accSpd', 'cookSpd', 'lootP']);   // 생활 쪽 (화면 연두색)
 export const FURN_COMBAT = new Set(['atkP', 'hpP', 'defP', 'crit', 'bossP', 'expP', 'goldP']);   // 전투 효과: 일반 사냥만 (레이드 · 황금 던전은 pureFx라 저절로 빠짐)
 // 예전 효과 (2026-11-30 ~ 12-01, 상한 표) → 새 효과로 옮김: 세기(값 ÷ 예전 상한)는 그대로, 종류는 가장 가까운 것 (물고기 · 작물 값은 uuid로 반반)
 const FURN_FX_OLD = { hp: ['hpP', 10], attack: ['atkP', 3], combat_xp: ['expP', 5], life_xp: ['lxAll', 10], fish_xp: ['fishSpd', 5], farm_xp: ['growSpd', 5], life_gold: ['fishP', 5], gather_speed: ['woodSpd', 5], move: ['spdP', 3], luck: ['lucky', 5] };
