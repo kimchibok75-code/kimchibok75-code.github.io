@@ -1469,7 +1469,8 @@ export function accSum(c) {   // 옵션 id → 합 (상한 전, 화면 표시용
 export const ACC_CAP_GROW = { on: true, base: 6, max: 17, lo: .6 };
 export const accSlotsOpen = c => Object.entries(ACC_SLOTS).reduce((a, [t, [b0, mx]]) => a + Math.min(mx, b0 + Math.max(0, Math.floor(c?.life?.accBuy?.[t] || 0))), 0);
 export const accCapMul = n => (ACC_CAP_GROW.on ? Math.min(1, ACC_CAP_GROW.lo + (1 - ACC_CAP_GROW.lo) * Math.max(0, n - ACC_CAP_GROW.base) / (ACC_CAP_GROW.max - ACC_CAP_GROW.base)) : 1);
-export const accCap = (c, k, n = accSlotsOpen(c)) => { const O = ACC_OPT[k]; if (!O) return 0; return O.group === 'combat' ? Math.round(O.cap * accCapMul(n) * 100) / 100 : O.cap; };
+export const ACC_NOCAP = true;   // 2026-12-02 사용자: 장신구 착용 효과 상한 없앰 (같은 옵션은 모두 더한 그대로)
+export const accCap = (c, k, n = accSlotsOpen(c)) => { const O = ACC_OPT[k]; if (!O) return 0; if (ACC_NOCAP) return Infinity; return O.group === 'combat' ? Math.round(O.cap * accCapMul(n) * 100) / 100 : O.cap; };
 export function accFx(c) { const fx = {}, n = accSlotsOpen(c); for (const [k, v] of Object.entries(accSum(c))) { const key = ACC_FX[k]; if (key) fx[key] = Math.round(((fx[key] || 0) + Math.min(accCap(c, k, n), v)) * 100) / 100; } return fx; }
 // 2026-11-25 6단계 요리 (14_food): 한 번에 1종, 30분, 로그아웃 중에도 시간이 흐름 (끝나는 시각 저장). 전투 효과는 일반 사냥만 (pureFx에 없음)
 export const FOOD_LIST = [...LD_ACC.food], FOOD_BY = Object.fromEntries(FOOD_LIST.map(f => [f.id, f])), FOOD_MIN = 30;   // 2026-12-01 복사본 (대용량 음식을 뒤에 붙임, 자동 데이터는 그대로)
@@ -2494,7 +2495,7 @@ export const HUNT_TIX = { sec: 5 * 3600, max: 99 };
 // ═════ 2026-12-02 사용자: 🎁 전리품 던전 — 사냥터 하나(무작위) · 그 사냥터 몬스터가 내 레벨로 (체력 · 공격은 쉽게) · 전리품 3배(시간당 상한 없음) · 10분
 //   5분 · 10분에 보스 3마리씩. 10분이 지나면 일반 몬스터는 안 나오고 남은 보스를 다 잡아야 끝. 경험치 · 골드는 사냥터와 같음 (그 레벨 사냥터 몬스터 기준)
 //   티켓 life.ldg = {n, day}: 황금 던전 티켓과 같은 규칙 (하루 충전 · 사냥 중 드랍 · 분수 '던전 티켓')
-export const LOOTDG = { sec: 600, waves: [300, 600], bossN: 3, mul: 10, hp: .65, atk: .6, exp: .5, gold: .5, grace: 1800 };   /* exp · gold: 2026-12-02 사용자 경험치 · 골드 50% */   /* 2026-12-02 사용자: 조금 더 약하게 (체력 .8 → .65 · 공격 .7 → .6) */   // 2026-12-02 사용자: 10분에 하나도 안 나올 때가 있음 → 전리품 3 → 10배 (보통 속도면 10분에 약 25~45개) · 10분 뒤엔 남은 보스를 다 잡아야 끝 (자동 종료 없음)
+export const LOOTDG = { sec: 600, waves: [300, 600], bossN: 3, mul: 10, hp: .455, atk: 1,   /* 2026-12-02 사용자: 체력 0.7배 (.65 → .455) · 공격은 기준의 100% */ exp: .5, gold: .5, grace: 1800 };   /* exp · gold: 2026-12-02 사용자 경험치 · 골드 50% */   /* 2026-12-02 사용자: 조금 더 약하게 (체력 .8 → .65 · 공격 .7 → .6) */   // 2026-12-02 사용자: 10분에 하나도 안 나올 때가 있음 → 전리품 3 → 10배 (보통 속도면 10분에 약 25~45개) · 10분 뒤엔 남은 보스를 다 잡아야 끝 (자동 종료 없음)
 export const ldgRef = lv => { let r = 0; FIELDS.forEach((f, i) => { if (lv >= f.min) r = i; }); return r; };   // 내 레벨에 맞는 사냥터 (몬스터 세기 · 보상 기준)
 const ldAvg = (L, k) => L.reduce((a, m) => a + (m[k] || 0), 0) / Math.max(1, L.length);
 // 2026-12-02 사용자: 배경만 무작위가 아니라 몬스터도 모든 사냥터에서 무작위 (일반 = 모든 사냥터 일반 몬스터, 보스 = 모든 사냥터 보스)

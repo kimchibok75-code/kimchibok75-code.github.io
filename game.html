@@ -191,7 +191,7 @@ a.cbg { color: #1e6fe0; font-weight: 800; text-decoration: underline; cursor: po
 .cf-right { display: flex; flex-direction: column; min-height: 0; }
 .cf-dbody { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 20px 12px; display: grid; gap: 18px; align-content: start; }
 .cf-dbody section, .cf-aleft section, .cf-qbody section, .cf-adet section { margin: 0; }
-.cf-back { display: none; justify-self: start; border: 0; background: none; color: var(--ink-soft); font: inherit; font-size: 13px; padding: 0; cursor: pointer; }
+.cf-back { display: none; justify-self: start; align-self: flex-start; margin-right: auto; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); font: inherit; font-size: 15px; font-weight: 800; padding: 7px 14px; min-height: 38px; cursor: pointer; }   /* 2026-12-02 사용자: 너무 작고 가운데 → 크게 · 왼쪽 */
 .cf-dh { display: grid; grid-template-columns: 68px minmax(0, 1fr); gap: 14px; align-items: center; } .cf-dh.sm { grid-template-columns: 52px minmax(0, 1fr); gap: 10px; }
 .cf-big { width: 68px; height: 68px; object-fit: contain; } .cf-mid { width: 52px; height: 52px; object-fit: contain; }
 .cf-dh h4 { margin: 0; font-size: 19px; line-height: 1.2; } .cf-dh.sm h4 { font-size: 15.5px; } .cf-dh p { margin: 3px 0 0; font-size: 12.5px; color: var(--ink-soft); }
@@ -476,6 +476,7 @@ a.cbg { color: #1e6fe0; font-weight: 800; text-decoration: underline; cursor: po
 @media (pointer: coarse) { body:has(#chat :focus) .actpad { display: none !important; } }
 /* 2026-11-21 휴대폰: 탭이 5개 이상이면 3칸씩 두 줄 (마을회관 탭 글자가 겹쳤음) */
 [data-b="lbag"] .bs-tabs { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); } [data-b="lbag"] .bs-tabs button { min-height: 40px; font-size: calc(13.5px * var(--fs)); gap: 5px; } [data-b="lbag"] .bs-tabs .bdg { min-width: 18px; height: 18px; padding: 0 5px; font-size: 11px; }   /* 2026-12-02 사용자: 생활 가방 탭 8개 → 4칸 × 2줄 (한 줄이면 이름이 잘리고 숫자가 옆 탭에 겹침) */
+@media (max-width: 760px) { .sheet:has(> .bs[data-b="lbag"]) { padding-left: 8px !important; padding-right: 8px !important; } [data-b="lbag"] .cf-qbody { padding: 10px 6px; gap: 12px; } [data-b="lbag"] .fd-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; } [data-b="lbag"] .fd-cell { padding: 3px; border-radius: 10px; } [data-b="lbag"] .fd-cats { gap: 4px; } }   /* 2026-12-02 사용자: 휴대폰 생활 가방 가로 빈 공간 줄임 (양옆 여백 · 요리 칸 한 줄 5개) */
 @media (max-width: 760px) { [data-b="lbag"] .bs-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; } [data-b="lbag"] .bs-tabs button { font-size: calc(12px * var(--fs)); padding: 4px 1px; gap: 3px; } }
 @media (max-width: 760px) { .bs-tabs:has(> button:nth-child(5)) { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 /* 2026-11-21 휴대폰: 상점 줄의 버튼을 아래 한 줄로 (사냥꾼 쉼터 향로 등에서 꼬리표와 버튼이 겹쳤음) */
@@ -1132,6 +1133,25 @@ h1, h2, h3, .display { font-family: var(--font-display); font-weight: 400; lette
 .lb-grid .fcard { min-height: 0; cursor: pointer; padding: 6px 2px 4px; }
 /* 2026-11-30 사용자: 한 줄에 5개 · 동전과 금액을 한 줄로 (동전만 위에 따로 있던 것) */
 .lb-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } .lb-grid .fcard em { display: flex; align-items: center; justify-content: center; gap: 2px; white-space: nowrap; font-size: 12px; letter-spacing: -.3px; } .lb-grid .fcard em img.ico { width: 13px; height: 13px; flex: none; margin: 0; } .lb-grid .fcard b { font-size: 12.5px; word-break: keep-all; }
+@media (max-width: 760px) { .lb-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .lb-grid .fcard { overflow: hidden; } .lb-grid .fcard > .fpic { width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: contain; } }   /* 2026-12-02 사용자: 휴대폰 생활 가방은 한 줄 4칸 · 그림은 정사각형 칸 안에 (잘린 가장자리가 지저분해서 자르지 않고 다 보이게) */
+.lb-lure h5 { margin: 2px 0 6px; } .lb-lure .cf-qi { padding: 6px 2px; gap: 8px; grid-template-columns: 24px 38px minmax(0, 1fr) auto; }
+@media (max-width: 760px) { .lb-grid .fcard > .fpic { width: 68% !important; } }   /* 2026-12-02 사용자: 물고기 · 작물 그림 작게 */
+.bs[data-b="lbag"] .fd-slots { padding-bottom: 0; } .bs[data-b="lbag"] [data-sc="food"] { padding-top: 8px; gap: 8px; } .bs[data-b="lbag"] [data-sc="food"] h5 { margin: 0 0 4px; } .bs[data-b="lbag"] .fd-cats { margin: 0 0 6px; }   /* 2026-12-02 사용자: 빈 칸 · 내 요리 · 필터 사이 공백 줄임 */
+.bs[data-b="lbag"] .bs-body { row-gap: 4px; } .bs[data-b="lbag"] .lb-dev { margin: 0 0 4px; } .bs[data-b="lbag"] .lb-cnt { margin: 0 0 4px; } .bs[data-b="lbag"] .fbag.lb-grid { margin-top: 0; }   /* 2026-12-02 사용자: 물고기 · 작물 탭 위아래 공간 줄임 */
+/* 2026-12-02 사용자: 휴대폰마다 창 크기가 달라서 → 칸 개수를 고정하지 않고 가방 창 너비에 맞춰 저절로 (컨테이너 쿼리)
+   칸 = 최소 76px로 채움 (좁으면 3~4칸, 넓으면 5~6칸) · 칸 안 글씨는 칸 너비(cqw)에 맞춰 늘고 줄음 (최소 · 최대 있음) */
+.bs[data-b="lbag"] .bs-body { container: lbag / inline-size; }
+.bs[data-b="lbag"] .lb-grid { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)) !important; gap: clamp(4px, 1.4cqw, 8px); }
+.bs[data-b="lbag"] .fd-grid { grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)) !important; gap: clamp(4px, 1.2cqw, 7px); }
+.bs[data-b="lbag"] .lb-grid .fcard { container-type: inline-size; overflow: hidden; }
+.bs[data-b="lbag"] .lb-grid .fcard > .fpic { width: 68% !important; height: auto; aspect-ratio: 1 / 1; object-fit: contain; }
+.bs[data-b="lbag"] .lb-grid .fcard b { font-size: clamp(11px, 13cqw, 14px); }
+.bs[data-b="lbag"] .lb-grid .fcard small { font-size: clamp(10px, 11.5cqw, 12.5px); }
+.bs[data-b="lbag"] .lb-grid .fcard em { font-size: clamp(10px, 12.5cqw, 13px) !important; letter-spacing: -.3px; }
+.bs[data-b="lbag"] .lb-grid .fcard em img.ico { width: 1.05em !important; height: 1.05em !important; }
+@supports (height: 100dvh) { .sheet:has(> .bs[data-b="lbag"]) { height: min(680px, calc(100dvh - 20px)); } }   /* 휴대폰 주소창이 나타나고 사라져도 창 높이가 따라감 */
+.mk2-back { display: block !important; margin-bottom: 8px; } .mk2-solo { display: block; }
+.lb-none { text-align: center; margin: 40px 0; font-weight: 700; }
 .lb-cnt { margin: 2px 0 8px; font-size: calc(14px * var(--fs)); } .lb-cnt b { font-size: calc(20px * var(--fs)); font-weight: 900; }
 .lb-note { margin: 2px 0 8px; font-size: calc(12px * var(--fs)); }
 .lb-res > div { font-size: calc(16px * var(--fs)); font-weight: 800; padding: 10px 12px; } .lb-big { display: block; font-size: calc(22px * var(--fs)); font-weight: 900; color: var(--ink); margin-top: 2px; }
@@ -1196,6 +1216,7 @@ button.chip { cursor: pointer; font: inherit; font-weight: 700; }
 .placeh { margin: 12px 0 2px; font-size: 14px; color: #4a5566; } .placeh:first-of-type { margin-top: 6px; }
 /* 휴대폰 점프·공격 버튼 (2026-11-19): 오른쪽 아래, 아래 창 바로 위 (--padb = 아래 창 높이, padPos가 맞춤) */
 .ap-sit { align-self: flex-end; width: 44px; height: 44px; border-radius: 50%; border: 2px solid rgba(255,255,255,.85); background: rgba(31,42,58,.55); color: #fff; font-size: 18px; display: grid; place-items: center; line-height: 1; padding: 0; } .ap-sit small { font-size: 9px; margin-top: -2px; } body.hunting .ap-sit, body.raiding .ap-sit, body.jumping .ap-sit, body.jacking .ap-sit, body:has(#saPanel:not([hidden])) .ap-sit { display: none !important; }   /* 2026-12-02 마을에서만 */
+.actpad .ap-sit { position: absolute; right: 34px; bottom: 84px; }   /* 2026-12-02 사용자: 앉기 버튼은 공격 버튼 위 (점프 오른쪽) */
 .actpad { display: none; position: fixed; right: 12px; bottom: calc(var(--padb, 130px) + 12px); z-index: 6; align-items: flex-end; gap: 10px; touch-action: none; user-select: none; -webkit-user-select: none; }
 /* 2026-11-28 사용자: 태블릿 · 휴대폰 점프 레이스는 이동 · 점프 버튼과 왼쪽 위 나가기만 */
 .jp-out { display: none; }
@@ -2259,7 +2280,19 @@ body.hunting .zoom { display: none; }
 .hb-sk .sk i { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(31,42,58,.6); pointer-events: none; }
 .hb-sk .sk.on { box-shadow: 0 0 0 2px #ffd45a; }
 .aitag { display: inline-block; margin-right: 4px; padding: 0 5px; border-radius: 6px; background: #d97736; color: #fff; font-size: .8em; font-weight: 800; vertical-align: 1px; }   /* 2026-11-25 클로드 채팅 꼬리표 */
-.modal > .sheet { max-height: min(calc(100% - 12px), calc(100dvh - 28px)); }   /* 2026-11-25 사용자: 경매장 아래 잘림 → 창 높이를 화면 높이 안으로 (넘치면 창 안에서 스크롤) */
+.modal > .sheet { max-height: min(calc(100% - 12px), calc(100dvh - 28px)); }
+/* 2026-12-02 사용자: 휴대폰에서 생활 창 등 가로가 넘쳐 잘림 (모든 창 공통)
+   원인: 창 · 건물 창 · 본문이 grid인데 열 너비가 auto라, 안의 가장 넓은 줄(줄바꿈 없는 버튼 · 표 등)에 맞춰 창 밖으로 늘어남
+   → 열을 minmax(0, 1fr)로 (창 너비를 넘지 않음), 안의 칸들도 최소 너비 0 · 넘치는 글자는 … 으로 */
+.sheet, .bs, .bs-body { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.sheet { overflow-x: hidden; }
+.sheet > *, .bs > *, .bs-body > *, .sheet section > * { min-width: 0; max-width: 100%; }
+.sheet :is([class*="grid"], [class*="list"], .actions, .bs-list, .bs-two, .bs-three) > * { min-width: 0; }
+.sheet img, .sheet canvas, .sheet table { max-width: 100%; }
+.placegrid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 92px), 1fr)); }
+#lifeBox, #lifeBox > *, .lf2-eqg > *, .lf2-list > * { min-width: 0; max-width: 100%; }   /* 생활 탭(캐릭터창)도 같은 규칙 */
+.placegrid .btn { min-width: 0; overflow: hidden; } .placegrid .btn b { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+   /* 2026-11-25 사용자: 경매장 아래 잘림 → 창 높이를 화면 높이 안으로 (넘치면 창 안에서 스크롤) */
 .lifesrv .lf5btn { top: 58px; } .lf5btn { position: fixed; top: 44px; left: 50%; transform: translateX(-50%); z-index: 95; padding: 12px 22px; border: 3px solid var(--ink); border-radius: 14px; background: #ffd45a; color: var(--ink); font-size: 19px; font-weight: 900; cursor: pointer; box-shadow: 0 4px 0 rgba(0,0,0,.25); } .lf5btn.on { background: #e8553a; color: #fff; animation: lf5p 1s ease-in-out infinite; } @keyframes lf5p { 50% { transform: translateX(-50%) scale(1.05); } }
 .hb-fast { width: 100%; margin: 4px 0; padding: 10px; border: 3px solid var(--ink); border-radius: 12px; background: #ffd45a; color: var(--ink); font-size: 17px; font-weight: 900; cursor: pointer; } .hb-fast.on { background: #e8553a; color: #fff; }   /* 2026-11-24 개발자 3배속 */ .hb-fastw { display: flex; gap: 6px; } .hb-fastw[hidden] { display: none; } .hb-fastw .hb-fast { flex: 1; font-size: 14px; padding: 9px 4px; }   /* 2026-11-26 5배속 · 10배속 나란히 */
 #skillList .skdel { margin-left: 6px; font-size: 11px; padding: 1px 6px; vertical-align: middle; }
@@ -2367,6 +2400,7 @@ body.clone #app > :not(.stage), body.clone #chat, body.clone .hud, body.clone #q
   .chat.expanded .chat-tabs { display: flex; }
   .chat.expanded .chat-log:not([hidden]) { display: flex; height: 30vh; }
   .chat.expanded .chat-log:not([hidden]) { margin-bottom: 48px; }   /* 2026-11-21 아래 정보창 줄(46px)에 마지막 채팅이 가리지 않게 */
+  .chat:not(.expanded) .chat-pin { display: none !important; }   /* 2026-12-02 사용자: 휴대폰에서 채팅을 접어 두면 고정 공지가 아래 창에 반쯤 걸쳐 보였음 → 펼쳤을 때만 */
   .chat.expanded .chat-log:not([hidden]):has(~ .chat-pin:not([hidden])) { margin-bottom: 0; } .chat.expanded .chat-pin:not([hidden]) { margin-bottom: 48px; }   /* 2026-11-25 사용자: 고정 공지가 아래 정보창에 가려 빈칸만 보였음 → 여백을 공지 아래로 */
   body.chat-open .actpad, body.bingoing .actpad { display: none !important; }
   body.jumping .actpad .ap-atk { display: none !important; }   /* 2026-11-24 점프 레이스는 점프만 */   /* 채팅을 펼치면 점프·공격 버튼이 채팅을 덮지 않게 */
@@ -2558,7 +2592,7 @@ a.iconbtn { color: inherit; text-decoration: none; }
 .jw-n { font-size: 12px; color: var(--ink-soft); white-space: nowrap; } .jw-n b { font-size: 16px; color: var(--ink); } .jw-n.full, .jw-n.full b { color: #c0392b; }
 .jw-g { display: grid; gap: 5px; align-content: start; } .jw-gh { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; font-size: 12px; font-weight: 700; color: var(--ink-soft); } .jw-gh b { font-size: 12px; color: var(--ink); font-weight: 800; }
 .jw-gc { display: grid; grid-template-columns: repeat(5, 44px); gap: 6px; } .jw-g-neck .jw-gc, .jw-g-brace .jw-gc { grid-template-columns: repeat(2, 44px); } .jw-g-ear .jw-gc { grid-template-columns: 44px; }
-.jw-gr { display: grid; grid-template-columns: auto auto auto; justify-content: start; gap: 8px 14px; }
+.jw-gr { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 8px 14px; } .jw-gr .jw-g-brace { grid-column: 1 / -1; } .jw-g-brace .jw-gc { grid-template-columns: repeat(4, 44px) !important; }   /* 2026-12-02 사용자: 반지 / 목걸이 · 귀걸이 / 팔찌 한 줄 (4칸) */
 .jw-eq .cf-slot { width: 44px; height: 44px; } .cf-slot.empty.pt { border-color: #5059ac; border-style: solid; }
 .jw-fxs { border-top: 1px solid #eef0ea; padding-top: 12px; margin-top: auto; display: grid; gap: 10px; }
 .jw-fx { display: grid; gap: 4px; } .jw-fx > div { display: flex; justify-content: space-between; font-size: 13px; } .jw-fx b { color: #277348; }
@@ -2614,6 +2648,7 @@ a.iconbtn { color: inherit; text-decoration: none; }
 /* ── 2026-11-30 경매장 UI 개편 (경매장_UIUX 지시서): 배경 #F8F9F4 · 패널 #FFF · 보조 #EBEFE6 · 본문 #202C3B · 보조 글자 #657384 · 선택/골드 #B7862C · 구매/등록 #E85739 · 수령 #2F7952 · 정산 #4D5AA5 */
 .sheet:has(> .bs.mk.mk2) { width: min(960px, calc(100vw - 32px)) !important; min-height: 0; height: auto; max-height: calc(100dvh - 32px); background: #f8f9f4; padding: 16px; display: flex; flex-direction: column; }
 .bs.mk.mk2 { display: flex; flex-direction: column; gap: 12px; min-height: 0; color: #202c3b; }
+.sheet:has(> .bs.mk.mk2) { height: min(820px, calc(100dvh - 32px)); }   /* 2026-12-02 사용자: 사기 · 팔기 · 내 거래 · 시세를 오가도 창 세로 길이가 그대로 (넘치면 창 안에서 스크롤) */
 .sheet:has(> .bs.mk.mk2) { position: relative; } .sheet:has(> .bs.mk.mk2) > .xclose { position: absolute; top: 14px; right: 16px; margin: 0; }   /* 2026-12-01 사용자: 머리 박살 (시트가 flex라 ✕가 왼쪽으로, 아이콘 숨김 칸에 글이 52px로 갇힘) */
 .bs.mk2 .bs-head { display: block; min-height: 44px; padding-right: 300px; }
 .bs.mk2 .bs-head .bs-ic { display: none; } .bs.mk2 .bs-head h3 { font-size: 22px; } .bs.mk2 .bs-head p { color: #657384; font-size: 13px; }
@@ -2636,6 +2671,7 @@ a.iconbtn { color: inherit; text-decoration: none; }
 .mk2-th { background: #ebefe6; font-size: 12px; font-weight: 700; color: #657384; min-height: 34px; }
 .mk2-tb { overflow-y: auto; max-height: min(52dvh, 470px); } .mk2-tr { min-height: 52px; padding-top: 4px; padding-bottom: 4px; border-top: 1px solid #f0f2ec; font-size: 14px; } .mk2-tr:first-child { border-top: 0; }
 .mk2-tr .num, .mk2-th .num { text-align: right; font-variant-numeric: tabular-nums; } .mk2-tr .soft, .soft { color: #657384; } .mk2-tr .strong { font-weight: 800; font-size: 15px; }
+.lb-dm:has(> .lb-dmon:only-child) { background: none; padding: 0; justify-content: flex-end; } .lb-dmon { font: inherit; font-size: calc(12px * var(--fs)); font-weight: 700; padding: 3px 9px; min-height: 0; border-radius: 8px; border: 1px solid var(--line); background: #fff; color: var(--ink-soft); cursor: pointer; }   /* 2026-12-02 사용자: 작게 */
 .lb-dm { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 8px; padding: 8px 10px; border-radius: 10px; background: #fff6ea; } .lb-dm small { color: var(--ink-soft); } .lb-dmc { cursor: pointer; outline: 2px dashed #e0b07a; } .lb-dmc.on { outline: 3px solid #e2702c; background: #fff0e0; } .lb-ldb, .fd-btns { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
 .fd-fxl { display: grid; gap: 1px; margin-top: 2px; } .fd-fxl i { display: block; font-style: normal; font-size: calc(12.5px * var(--fs)); color: #2f7a3a; font-weight: 600; }
 #mkTip { position: fixed; z-index: 9000; max-width: 280px; background: #fffdf6; border: 1px solid #e2d3ad; border-radius: 12px; padding: 9px 12px; box-shadow: 0 6px 20px rgba(0,0,0,.18); font-size: 13px; pointer-events: none; display: grid; gap: 4px; } #mkTip[hidden] { display: none; } #mkTip > b { display: flex; align-items: center; gap: 6px; } #mkTip ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; } #mkTip small { color: var(--ink-soft); } .mk2-pc[data-mkp] { cursor: help; }
@@ -2683,7 +2719,12 @@ a.iconbtn { color: inherit; text-decoration: none; }
 .mk2-dev { font-size: 12px; color: #657384; background: #fff; border: 1px dashed #d9dfd2; border-radius: 8px; padding: 8px 10px; } .mk2-dev summary { cursor: pointer; } .mk2-dev div { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; } .mk2-dev p { margin: 6px 0 0; }
 /* 좁은 화면: 판매는 가방 → 등록 판(아래), 구매는 2줄 카드 */
 @media (max-width: 720px) {
-  .sheet:has(> .bs.mk.mk2) { width: calc(100vw - 12px) !important; max-height: calc(100dvh - 12px); padding: 12px; }
+  /* 2026-12-02 사용자: 휴대폰 팔기 가방이 세로로 너무 김 → 분류는 한 줄(옆으로 밀기) · 검색과 정렬 한 줄 · 칸 작게 · 목록 안 스크롤 없앰(창 하나로만 스크롤) */
+  .mk2-bag .mk2-cats.sm { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .mk2-bag .mk2-cats.sm button { flex: none; white-space: nowrap; padding: 6px 10px; }
+  .mk2-bag .mk2-find { flex-wrap: nowrap; gap: 6px; } .mk2-bag .mk2-find .grow { flex: 1; min-width: 0; } .mk2-bag .mk2-find select { flex: none; width: auto; max-width: 42%; }
+  .mk2-bag { padding: 8px; gap: 8px; } .mk2-bag .mk2-grid { max-height: none; overflow: visible; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 6px; }
+  .mk2-bag .mk2-card { padding: 6px 3px; } .mk2-bag .mk2-card .mk2-ic.lg { width: 34px; height: 34px; } .mk2-bag .mk2-card b { font-size: 12px; } .mk2-bag .mk2-card small { font-size: 11px; }
+  .sheet:has(> .bs.mk.mk2) { width: calc(100vw - 12px) !important; max-height: calc(100dvh - 12px); height: calc(100dvh - 12px); padding: 12px; }
   .bs.mk2 .bs-wal { position: static; } .bs.mk2 .bs-wal span { font-size: 16px; } .bs.mk2 .bs-head { padding-right: 52px; }
   .mk2-find { flex-wrap: wrap; } .mk2-find .mk2-in.grow { flex-basis: 100%; }
   .mk2-tbl .mk2-th { display: none; }
@@ -11762,7 +11803,8 @@ const zoomKey = () => (innerWidth <= 760 ? 'cbt-zoom-m' : 'cbt-zoom-pc') + (HT ?
 let zoomT = null;
 const raidFit = () => Math.min(W / RW(), H / RH());   // 레이드 맵 전체가 화면에 들어오는 배율
 const ZOOM_MAX = 4;   // 2026-11-21 가장 가까이 2.6 → 4 (사용자 요청)
-function setZoom(z) { S.zoom = Math.max(RD ? Math.min(.7, raidFit()) : .7, Math.min(ZOOM_MAX, z)); clearTimeout(zoomT); if (RD) return; zoomT = setTimeout(() => { try { localStorage.setItem(zoomKey(), S.zoom.toFixed(2)); } catch {} }, 300); }
+const zoomMin = () => PHONE && !HT && !RD && !me?.room ? .58 : .7;   // 2026-12-02 사용자: 휴대폰 마을에서는 조금 더 멀리 (.7 → .58)
+function setZoom(z) { S.zoom = Math.max(RD ? Math.min(.7, raidFit()) : zoomMin(), Math.min(ZOOM_MAX, z)); clearTimeout(zoomT); if (RD) return; zoomT = setTimeout(() => { try { localStorage.setItem(zoomKey(), S.zoom.toFixed(2)); } catch {} }, 300); }
 function loadZoom() { clearTimeout(zoomT); let z = 0; try { z = +localStorage.getItem(zoomKey()); } catch {} S.zoom = z ? Math.max(.7, Math.min(ZOOM_MAX, z)) : HT && innerWidth <= 760 ? 1.15 : 1.6; }
 loadZoom();
 $('#zIn').onclick = () => setZoom(S.zoom * 1.2); $('#zOut').onclick = () => setZoom(S.zoom / 1.2);
@@ -15089,30 +15131,36 @@ const LB_TABS = [['fish', '🐟 물고기'], ['crop', '🥕 작물'], ['mat', '�
 // 2026-12-02 사용자: 가방에서 장신구 · 가구 분해 (가방 · 보관함에 있는 것만, 끼고 있음 · 집에 놓음 · 매물은 못 함)
 const lbDmCls = x => (LB.dmOn && DM_OK(x) ? ` lb-dmc${LB.dm.has(x.uuid) ? ' on' : ''}` : '');
 const lbDmAttr = x => (LB.dmOn && DM_OK(x) ? ` data-x="dms:${x.uuid}" role="button"` : '');
-const lbDmBar = all => { const n = LB.dm.size, ok = all.some(DM_OK); if (!ok) return ''; return `<div class="lb-dm">${LB.dmOn ? `<b>🔨 ${n}개 선택</b><button type="button" class="btn sm" data-x="dmall">가방 · 보관함 전부</button><button type="button" class="btn sm main" data-x="dmgo"${n ? '' : ' disabled'}>분해하기</button><button type="button" class="btn sm" data-x="dmx">취소</button>` : `<button type="button" class="btn sm" data-x="dmon">🔨 분해할 것 고르기</button><small>안 쓰는 것을 분해하면 재료를 조금 돌려받아요</small>`}</div>`; };
+const lbDmBar = all => { const n = LB.dm.size, ok = all.some(DM_OK); if (!ok) return ''; return `<div class="lb-dm">${LB.dmOn ? `<b>🔨 ${n}개 선택</b><button type="button" class="btn sm" data-x="dmall">가방 · 보관함 전부</button><button type="button" class="btn sm main" data-x="dmgo"${n ? '' : ' disabled'}>분해하기</button><button type="button" class="btn sm" data-x="dmx">취소</button>` : `<button type="button" class="mini lb-dmon" data-x="dmon">🔨 분해할 것 고르기</button>`}</div>`; };
 function openLifeBag(tab = LB.tab, keep) {
   if (tab !== LB.tab) { LB.dmOn = 0; LB.dm.clear(); }
   if (tab === 'res') tab = 'mat'; LB.tab = tab; reopen = () => openLifeBag(LB.tab, true); const L = LIFE(); if (!L) return;
   const fb = L.fbag || [], cb = L.farm?.bag || [], n = v => (v || 0).toLocaleString();
   const devBar = k => (DEVB() ? `<div class="lb-dev">🧪 ${k === 'fish' ? '물고기' : '작물'} 소환 ${[['normal', '일반'], ['rare', '희귀'], ['legend', '전설']].map(([g, t]) => `<button type="button" class="btn sm g-${g}" data-x="dev:${k}get:${g}:1">${t}</button><button type="button" class="btn sm g-${g}" data-x="dev:${k}get:${g}:10">${t} ×10</button>`).join('')}</div>` : '');   // 2026-11-27 사용자: 개발자 버튼 (등급별 무작위)
-  const fishH = () => devBar('fish') + `<p class="lb-cnt"><b>${fb.length}</b> / ${FISH_BAG}마리 <span class="muted">· 낚시점에서 팔아요 · 누르면 자랑하기</span></p><div class="fbag lb-grid">${fb.length ? [...fb].sort((a, b) => b.p - a.p).map(f => { const d = FISH_BY[f.id] || { n: '?', grade: 'normal' }; return `<button type="button" class="fcard" data-fk="${f.k}" style="--gc:${FISH_GRADES[d.grade].c}">${fishPic(d)}<b>${esc(d.n)}</b><small>${fmtCm(f.len)}</small><em>🪙 ${fmtN(f.p)}</em></button>`; }).join('') : '<p class="muted">비었어요. 물가를 눌러 낚시해 보세요!</p>'}</div>${(L.fstore || []).length ? `<p class="muted lb-note">📦 낚시점 창고에 ${n(L.fstore.length)}마리 더 있어요</p>` : ''}`;
-  const cropH = () => devBar('crop') + `<p class="lb-cnt"><b>${cb.length}</b> / ${FARM.bag}개 <span class="muted">· 텃밭 창고에서 팔아요 · 누르면 자랑하기</span></p><div class="fbag lb-grid">${cb.length ? [...cb].sort((a, b) => b.p - a.p).map(f => { const d = CROP_BY[f.id] || { n: '?', grade: 'normal' }; return `<button type="button" class="fcard" data-ck="${f.k}" style="--gc:${FISH_GRADES[d.grade].c}">${cropPic(d)}<b>${esc(d.n)}</b><small>${cropW(f.g)}</small><em>🪙 ${fmtN(f.p)}</em></button>`; }).join('') : '<p class="muted">비었어요. 텃밭에서 수확해 보세요!</p>'}</div>${(L.farm?.store || []).length ? `<p class="muted lb-note">📦 텃밭 창고에 ${n(L.farm.store.length)}개 더 있어요</p>` : ''}`;
+  const fishH = () => devBar('fish') + (!fb.length ? '<p class="muted lb-none">물고기 없음</p>' : `<p class="lb-cnt"><b>${fb.length}</b> / ${FISH_BAG}마리 <span class="muted">· 낚시점에서 판매 · 누르면 자랑</span></p><div class="fbag lb-grid">${fb.length ? [...fb].sort((a, b) => b.p - a.p).map(f => { const d = FISH_BY[f.id] || { n: '?', grade: 'normal' }; return `<button type="button" class="fcard" data-fk="${f.k}" style="--gc:${FISH_GRADES[d.grade].c}">${fishPic(d)}<b>${esc(d.n)}</b><small>${fmtCm(f.len)}</small><em>🪙 ${fmtN(f.p)}</em></button>`; }).join('') : ''}</div>${(L.fstore || []).length ? `<p class="muted lb-note">📦 낚시점 창고에 ${n(L.fstore.length)}마리 더 있어요</p>` : ''}`);
+  const cropH = () => devBar('crop') + (!cb.length ? '<p class="muted lb-none">작물 없음</p>' : `<p class="lb-cnt"><b>${cb.length}</b> / ${FARM.bag}개 <span class="muted">· 텃밭 창고에서 판매 · 누르면 자랑</span></p><div class="fbag lb-grid">${cb.length ? [...cb].sort((a, b) => b.p - a.p).map(f => { const d = CROP_BY[f.id] || { n: '?', grade: 'normal' }; return `<button type="button" class="fcard" data-ck="${f.k}" style="--gc:${FISH_GRADES[d.grade].c}">${cropPic(d)}<b>${esc(d.n)}</b><small>${cropW(f.g)}</small><em>🪙 ${fmtN(f.p)}</em></button>`; }).join('') : ''}</div>${(L.farm?.store || []).length ? `<p class="muted lb-note">📦 텃밭 창고에 ${n(L.farm.store.length)}개 더 있어요</p>` : ''}`);
   const matH = () => { const cn = L.cnt || {}, TW = new Set(['fine_wood', 'magic_wood', 'gold_wood', 'sap', 'resin', 'amber']), groups = [['🪵 나무', m => TW.has(m.id)], ['⛏️ 광석 · 보석', m => m.src === '채집' && !TW.has(m.id)], ['🎣🌾 낚시 · 농사', m => m.id === 'pearl' || m.id === 'fiber'], ['⚔️ 사냥 전리품', m => m.type === '전리품' || m.type === '보스 소재'], ['🛠️ 가공품 (4단계 제작)', m => m.type === '가공품']];
     const card = m => { const q = matQty(me, m.id), seen = q > 0 || (cn['mt_' + m.id] || 0) > 0; return `<div class="fcard mt-card${q ? '' : ' none'}" title="${esc(m.n)} · ${fmtN(q)}개 · 기준 가치 ${fmtN(m.v)}">${q ? `<span class="mt-n">${q >= 1e4 ? fmtN(Math.floor(q / 1000)) + 'k' : fmtN(q)}</span>` : ''}${seen ? matImg(m.id) : '<span class="mt-q">?</span>'}<b>${seen ? esc(m.n) : '???'}</b><em>${q ? `${fmtN(q)}개` : seen ? '0개' : '아직 못 얻음'}</em></div>`; };   /* 2026-11-25 사용자: 수량이 잘 안 보임 → 오른쪽 위 큰 숫자 */
     const got = MATS.filter(m => matQty(me, m.id) > 0 || (cn['mt_' + m.id] || 0) > 0).length;
     const resCard = k => `<div class="fcard mt-card${L.res?.[k] ? '' : ' none'}" title="${RES[k].n} · ${fmtN(L.res?.[k] || 0)}개 · 집 짓기 · 공동 건설 · 알바 고용 · 가공">${L.res?.[k] ? `<span class="mt-n">${L.res[k] >= 1e4 ? fmtN(Math.floor(L.res[k] / 1000)) + 'k' : fmtN(L.res[k])}</span>` : ''}${matImg(k)}<b>${RES[k].n}</b><em>${fmtN(L.res?.[k] || 0)}개</em></div>`;
-    return `<p class="muted lb-note">모은 종류 ${got} / ${MATS.length} · 희귀 나무 · 광맥, 낚시(진주), 수확(섬유), 사냥에서 나와요</p><div class="bs-sec">🪵 기본 자원 <small>집 짓기 · 공동 건설 · 알바 고용 · 판자 · 벽돌</small></div><div class="fbag lb-grid">${resCard('wood')}${resCard('stone')}</div>${groups.map(([t, f]) => `<div class="bs-sec">${t}</div><div class="fbag lb-grid">${MATS.filter(f).map(card).join('')}</div>`).join('')}`; };
-  const cookH = () => { const C = [['🥬 식재료 (레스토랑에서 손질 → 요리 재료)', Object.values(MAT_BY).filter(m => m.type === '식재료')]];
+    // 2026-12-02 사용자: 설명 · 모은 종류 삭제, 가지고 있는 것만
+    const rs = ['wood', 'stone'].filter(k => (L.res?.[k] || 0) > 0), gs = groups.map(([t, f]) => [t, MATS.filter(m => f(m) && matQty(me, m.id) > 0)]).filter(([, A]) => A.length);
+    if (!rs.length && !gs.length) return '<p class="muted lb-none">제작 재료 없음</p>';
+    return `${rs.length ? `<div class="bs-sec">🪵 기본 자원</div><div class="fbag lb-grid">${rs.map(resCard).join('')}</div>` : ''}${gs.map(([t, A]) => `<div class="bs-sec">${t}</div><div class="fbag lb-grid">${A.map(card).join('')}</div>`).join('')}`; };
+  const cookH = () => { const C = [['🥬 식재료', Object.values(MAT_BY).filter(m => m.type === '식재료' && matQty(me, m.id) > 0)]];   /* 2026-12-02 사용자: 설명 삭제 · 가진 것만 */
     const card = m => { const q = matQty(me, m.id), ex = foodSoon(me, m.id), F = FOOD_BY[m.id]; return `<div class="fcard mt-card${q ? '' : ' none'}" title="${esc(m.n)} · ${fmtN(q)}개${F ? ` · ${foodTxt(F)} ${foodMin(F)}분` : ''}">${q ? `<span class="mt-n">${fmtN(q)}</span>` : ''}${crIcon(m.id, 'mt-ic')}<b>${esc(m.n)}</b><em>${q ? `${fmtN(q)}개` : '0개'}</em>${q && ex ? `<small class="cf-wear">⏳ ${wearTxt(ex)}</small>` : ''}${F && q ? `<button type="button" class="btn sm main lb-eat" data-x="eat:${m.id}">🍽️ 먹기</button>` : ''}</div>`; };   // 2026-11-26 사용자: 가방에서 바로 먹기
-    return `<p class="muted lb-note">물고기 · 작물을 🍽️ 레스토랑에서 손질하면 식재료가 되고, 식재료로 요리를 만들어요. 요리는 만든 때부터 ${WEAR.foodDays}일 안에 먹어야 해요.</p>${C.map(([t, L2]) => `<div class="bs-sec">${t}</div><div class="fbag lb-grid">${L2.map(card).join('')}</div>`).join('')}`; };
+    if (!C.some(([, A]) => A.length)) return '<p class="muted lb-none">요리 재료 없음</p>';
+    return `${C.filter(([, A]) => A.length).map(([t, L2]) => `<div class="bs-sec">${t}</div><div class="fbag lb-grid">${L2.map(card).join('')}</div>`).join('')}`; };
   const ldishH = () => { const H = [...(L.ldi || [])].sort((x, y) => y.s - x.s), card = x => { const d = LDISH_BY[x.d]; return d ? `<div class="gm-c">${ldImg(d, 'ld-ci')}<div><b>${esc(d.n)}</b><div class="ld-ops">${ldOptHtml(x.o)}</div></div><span class="lb-ldb"><button type="button" class="btn sm main" data-x="ldeat:${x.k}">먹기</button><button type="button" class="btn sm" data-x="lddrop:${x.k}" title="버리기">🗑️</button></span></div>` : ''; };
-    return `<p class="lb-cnt"><b>${H.length}</b>개 <span class="muted">· 먹으면 옵션이 🍽️ 미식 스펙에 영원히 쌓여요 (레스토랑 → 미식 스펙)</span></p>${H.length ? `<div class="gm-list">${H.map(card).join('')}</div>` : '<p class="muted">가진 전설 요리가 없어요. 🍽️ 레스토랑 → 전설 요리에서 만들어요</p>'}`; };   // 2026-11-30 사용자: 전설 요리 탭 따로
+    if (!H.length) return '<p class="muted lb-none">전설 요리 없음</p>';   // 2026-12-02 사용자: 없으면 이 한 줄만 가운데
+    return `<p class="lb-cnt"><b>${H.length}</b>개 <span class="muted">· 먹으면 옵션이 🍽️ 미식 스펙에 영원히 쌓여요 (레스토랑 → 미식 스펙)</span></p><div class="gm-list">${H.map(card).join('')}</div>`; };   // 2026-11-30 사용자: 전설 요리 탭 따로
   const furnH = () => {   // 2026-11-30 사용자: 생활 가방에 가구 (보기만 · 놓기는 집 꾸미기, 팔기는 경매장)
     if (!keep && !LB.furnLd) CRS.furn = undefined;   // 탭을 새로 열 때마다 서버에서 다시 (만들거나 놓은 것 반영)
     if (CRS.furn === undefined) { if (!LB.furnLd) { LB.furnLd = 1; crLoadAcc().catch(() => {}).finally(() => { LB.furnLd = 0; if (LB.tab === 'furn') openLifeBag('furn', true); }); } return '<p class="muted">불러오는 중…</p>'; }
     const all = CRS.furn || [], ST = [['placed', '🏠 집에 놓음'], ['bag', '🎒 가방'], ['stored', '📦 보관함'], ['listed', '⚖️ 경매장 매물'], ['mail', '📮 정산함']], QR = Object.keys(QCOL), qi = q => QR.indexOf(q || 'normal');
     const card = x => { const F = FURN_BY_H[x.tpl] || {}, q = x.data?.q || 'normal'; return `<div class="fcard mt-card lb-furn${lbDmCls(x)}"${lbDmAttr(x)} style="--gc:${QCOL[q]}" title="${esc(F.n || x.tpl)} · ${QUAL_BY[q]?.n || ''} · ${F.w || 1}×${F.h || 1}칸">${crIcon(x.tpl, 'mt-ic')}<b>${esc(F.n || x.tpl)}</b><em>${QUAL_BY[q]?.n || ''}</em><small>${esc(furnOptTxt(x) || '')}</small></div>`; };
     const grp = ST.map(([s, t]) => { const L = all.filter(x => x.state === s).sort((a, b) => qi(b.data?.q) - qi(a.data?.q)); return L.length ? `<div class="bs-sec">${t} <small>${L.length}개</small></div><div class="fbag lb-grid">${L.map(card).join('')}</div>` : ''; }).join('');
+    if (!all.length) return '<p class="muted lb-none">가구 없음</p>';   // 2026-12-02 사용자: 없으면 이 한 줄만 가운데
     return `${lbDmBar(all)}<p class="lb-cnt"><b>${all.filter(x => x.state !== 'placed').length}</b>개 + 집에 놓은 것 ${all.filter(x => x.state === 'placed').length}개 <span class="muted">· 🔨 종합 공방에서 만들고, 🏠 집 꾸미기에서 놓고, ⚖️ 경매장에서 팔아요</span></p>${grp || '<p class="muted">가진 가구가 없어요. 🔨 종합 공방 → 가구 제작에서 만들어요</p>'}`; };
   const accH = () => {   // 2026-12-02 사용자: 생활 가방에 장신구 (보기 · 분해. 끼기는 캐릭터창 · 세공소)
     if (!keep && !LB.accLd) CRS.acc = undefined;
@@ -15120,10 +15168,11 @@ function openLifeBag(tab = LB.tab, keep) {
     const all = CRS.acc?.items || [], ST = [['equip', '💍 끼고 있음'], ['bag', '🎒 가방'], ['stored', '📦 보관함'], ['listed', '⚖️ 경매장 매물'], ['mail', '📮 정산함']], QR = Object.keys(QCOL), qi = q => QR.indexOf(q || 'normal');
     const card = x => { const A = ACC_BY_C[x.tpl] || {}, q = x.data?.q || 'normal', o = accOptsOf(x.data || {}); return `<div class="fcard mt-card lb-furn${lbDmCls(x)}" style="--gc:${QCOL[q]}"${lbDmAttr(x)} title="${esc(A.n || x.tpl)}">${crIcon(x.tpl, 'mt-ic')}<b>${esc(A.n || x.tpl)}</b><em>${QUAL_BY[q]?.n || ''}${x.data?.bd ? ' · 🔒' : ''}</em><small>${o.map(z => esc(accOptText(z))).join('<br>')}</small></div>`; };
     const grp = ST.map(([s2, t]) => { const L2 = all.filter(x => x.state === s2).sort((a, b) => qi(b.data?.q) - qi(a.data?.q)); return L2.length ? `<div class="bs-sec">${t} <small>${L2.length}개</small></div><div class="fbag lb-grid">${L2.map(card).join('')}</div>` : ''; }).join('');
+    if (!all.length) return '<p class="muted lb-none">장신구 없음</p>';   // 2026-12-02 사용자: 없으면 이 한 줄만 가운데
     return `${lbDmBar(all)}${grp || '<p class="muted">가진 장신구가 없어요. 💍 세공소에서 만들어요</p>'}`; };
-  const body = { fish: fishH, crop: cropH, mat: matH, cook: cookH, food: cfFood, ldish: ldishH, acc: accH, furn: furnH, lure: () => `<div class="cf-qw"><div class="cf-qbody" data-sc="lure">${cfLure() || '<p class="cf-empty">특수 미끼 · 비료가 없어요. 🍽️ 레스토랑에서 만들어요</p>'}</div></div>` }[tab]();   /* 2026-12-02 사용자: 특수 미끼 · 비료는 소모품 탭으로 따로 */
+  const body = { fish: fishH, crop: cropH, mat: matH, cook: cookH, food: cfFood, ldish: ldishH, acc: accH, furn: furnH, lure: () => `<div class="lb-lure" data-sc="lure">${cfLure(true) || '<p class="muted lb-none">소모품 없음</p>'}</div>` /* 2026-12-02 사용자: 빈 여백 줄임 (큰 테두리 상자 없앰) · 없으면 '소모품 없음' */ }[tab]();   /* 2026-12-02 사용자: 특수 미끼 · 비료는 소모품 탭으로 따로 */
   const sc0 = keep && LB.lastTab === tab ? (document.querySelector('#modal .bs[data-b="lbag"] .bs-body')?.scrollTop || 0) : 0; const scIn = keep && LB.lastTab === tab ? Object.fromEntries([...document.querySelectorAll('#modal .bs[data-b="lbag"] [data-sc]')].map(p => [p.dataset.sc, p.scrollTop])) : {}; LB.lastTab = tab;   // 같은 탭을 다시 그리면 스크롤 그대로 (2026-11-30 안쪽 스크롤 칸도: 특수 미끼 체크하면 맨 위로 가던 것)
-  openModal(bsWrap({ id: 'lbag', icon: '🎒', name: '생활 가방' }, { tag: '낚시 · 농사 · 채집으로 모은 것', tabs: LB_TABS.map(([k, t]) => [k, t, k === 'fish' ? fb.length : k === 'crop' ? cb.length : 0]), tab, body }), el => {
+  openModal(bsWrap({ id: 'lbag', icon: '🎒', name: '생활 가방' }, { tag: '', tabs: LB_TABS.map(([k, t]) => [k, t]) /* 2026-12-02 사용자: 탭 빨간 숫자 뺌 */, tab, body }), el => {
     el.querySelector('.bs-tabs').onclick = e => { const t = e.target.closest('[data-tab]')?.dataset.tab; if (t && t !== LB.tab) openLifeBag(t, true); };
     const bd = el.querySelector('.bs-body'); if (bd) bd.scrollTop = sc0; el.querySelectorAll('[data-sc]').forEach(p => { if (scIn[p.dataset.sc]) p.scrollTop = scIn[p.dataset.sc]; });
     el.querySelector('.bs-body').onclick = async e => {
@@ -15178,7 +15227,7 @@ function lifeGuide(tab = LG.tab, keep) {
     craft: () => `<p class="muted">🪚 공방(벌목소 옆)은 목재 · 가죽 · 천 가공, 💎 세공소는 광석 · 보석 가공과 장신구를 만들어요. 제작 숙련도는 따로 없고 <b>생활 레벨</b>을 그대로 써요 (공방 = 벌목, 세공소 = 채광).</p>
       ${lgRow('📋', '대기열', `공방 · 세공소가 같이 쓰는 <b>${CRAFT_C.queue}칸</b> (통합 생활 Lv.175부터 ${CRAFT_C.queue175}칸). 가공은 주문마다 1~${CRAFT_C.procMax}개 · 장신구는 1~${CRAFT_C.qtyMax}개, 한 번에 하나씩 차례로 만들어요. 가공 10초, 장신구 30~60초. 주문할 때 재료 · 골드를 먼저 내고, 시작 전 주문만 취소(그대로 돌려받음)할 수 있어요. 접속을 끊어도 시간이 지나면 만들어져요.`)}
       ${lgRow('✨', '품질 (장신구만)', `조잡함 · 보통 · 우수함 · 뛰어남 · 걸작 · 전설 6단계. 생활 레벨이 높을수록 좋은 품질이 잘 나와요 (실패 없음). 품질이 높으면 옵션 개수 · 기준 가치 · 경매장 마진 상한이 커져요. 결과는 주문할 때 정해져서 다시 접속해도 바뀌지 않아요.`)}
-      ${lgRow('💍', '장신구 칸', `기본 반지 2 · 목걸이 1 · 귀걸이 1 · 팔찌 2 = 6칸, 골드로 늘려 최대 17칸 (반지 10 · 목걸이 2 · 팔찌 4). 같은 옵션은 합쳐서 옵션마다 상한까지. 전투 옵션은 일반 사냥 · 레이드 · 황금 던전, 생활 옵션은 그 생활에.`)}
+      ${lgRow('💍', '장신구 칸', `기본 반지 2 · 목걸이 1 · 귀걸이 1 · 팔찌 2 = 6칸, 골드로 늘려 최대 17칸 (반지 10 · 목걸이 2 · 팔찌 4). 같은 옵션은 모두 더해서 그대로 (상한 없음). 전투 옵션은 일반 사냥 · 레이드 · 황금 던전, 생활 옵션은 그 생활에.`)}
       ${lgRow('🔨', '분해', `가방 · 보관함의 장신구만 (장착 · 매물은 안 돼요). 넣은 재료의 ${Math.round(CRAFT_C.salvage * 100)}% (적으면 0), 제작비 · 품질 · 옵션은 돌려받지 않아요.`)}
       ${lgRow('📦', '가방', `장신구 가방 ${CRAFT_C.bag}개. 꽉 차면 완성품은 보관함에 모였다가 자리가 나면 꺼내요.`)}`,
     skin: () => { const MS = lskMissionList(me), RN = { normal: '일반', rare: '희귀', legend: '전설' }, WH = { fish: '낚시 성공', wood: '벌목', mine: '채광', farm: '수확 두둑', hunt: '사냥 3분 기회' };   /* 2026-11-25 15세트 · 공유 풀 · 미션 */
@@ -15351,7 +15400,9 @@ function marketSheet(b, keep, go) {
           <div class="mk2-find"><input class="mk2-in grow" data-sf="q" type="search" placeholder="아이템 이름 검색" value="${esc(SF.q || '')}"><select class="mk2-in" data-sf="sort">${[['vh', '가치 높은 순'], ['vl', '가치 낮은 순'], ['q', '품질 높은 순'], ['n', '개수 많은 순']].map(([k, t]) => `<option value="${k}"${(SF.sort || 'vh') === k ? ' selected' : ''}>${t}</option>`).join('')}</select></div>
           ${SL.length ? `<div class="mk2-grid" data-sc="mkg">${SL.map(card).join('')}</div>` : `<div class="mk2-empty">${S0.length ? '조건에 맞는 물건이 없어요' : '팔 수 있는 물건이 없어요. 채집 · 사냥 · 낚시 · 농사로 재료를 모아 보세요'}</div>`}
           <p class="mk2-foot">${SL.length}종 · 판매 가능한 아이템만 표시</p></div>
-        <div class="mk2-form">${form}</div></div>`;
+        ${innerWidth <= 760 ? '' : `<div class="mk2-form">${form}</div>`}</div>`;
+    // 2026-12-02 사용자: 휴대폰은 팔 물건을 누르면 아래에 붙이지 않고 따로 한 화면 (← 내 가방으로 돌아가기)
+    if (innerWidth <= 760 && sel) body = `<button type="button" class="cf-back mk2-back" data-x="unpick">← 내 가방</button><div class="mk2-form mk2-solo">${form}</div>`;
   }
   if (tab === 'deals') {
     const goldMail = mail.filter(x => x.kind === 'gold'), g = goldMail.reduce((a, x) => a + (x.gold || 0), 0), itemMail = mail.filter(x => x.kind !== 'gold'), H = MKT.mine?.hist || [];
@@ -15395,10 +15446,11 @@ function marketSheet(b, keep, go) {
       if (a === 'fdel') { const K = { price: ['min', 'max'], who: ['who'], slot: ['slot'], qual: ['qual'], opt: ['opt', 'optMin'] }[v] || []; for (const k of K) MKT.f[k] = MK_F0[k]; return mkApply(); }
       if (x === 'freset') { MKT.f = { ...MK_F0, sort: 'low', unit: 1, cat: MKT.f.cat === 'acc' || MKT.f.cat === 'furn' ? MKT.f.cat : 'all' }; if (MKT.f.cat !== 'all') MKT.f.unit = 0; MKT.res = null; MKT.adv = false; return mkApply(); }
       if (x === 'fmore') { await mkFind((MKT.resPage || 0) + 1, true); return reopen?.(); }
+      if (x === 'unpick') { MKT.sel = null; MKT.p = null; sheet.scrollTop = 0; return reopen?.(); }   // 2026-12-02 휴대폰 팔기 화면 → 내 가방
       if (x === 'mkre') { if (MKT.busy) return; MKT.busy = true; reopen?.(); try { await mkLoad(); if (mkFActive(MKT.f) && !MKT.full) { MKT.res = null; await mkFind(0); } toast('🔄 경매장을 새로 불러왔어요'); } finally { MKT.busy = false; } return reopen?.(); }   // 2026-12-02 사용자: 새로고침 버튼
       if (x === 'retry') { MKT.list = null; await mkLoad(); return reopen?.(); }
       if (a === 'scat') { MKT.scat = v; if (MKT.sc) MKT.sc.mkg = 0; return reopen?.(); }
-      if (a === 'pick') { const it = mkSellable().find(q => q.item === w && (q.inst || '') === (u || '')); MKT.sel = it; MKT.qty = it?.kind === 'stack' ? Math.min(it.have, MK.qtyMax) : 1; MKT.m = 10; MKT.p = null; if (MKT.sc) MKT.sc.mkf = 0; return reopen?.(); }   // 가방 스크롤은 그대로, 오른쪽 등록 판만 바뀜
+      if (a === 'pick') { if (innerWidth <= 760) setTimeout(() => { sheet.scrollTop = 0; const b = sheet.querySelector('.bs-body'); if (b) b.scrollTop = 0; }, 0);   /* 2026-12-02 휴대폰: 팔기 화면은 맨 위부터 */ const it = mkSellable().find(q => q.item === w && (q.inst || '') === (u || '')); MKT.sel = it; MKT.qty = it?.kind === 'stack' ? Math.min(it.have, MK.qtyMax) : 1; MKT.m = 10; MKT.p = null; if (MKT.sc) MKT.sc.mkf = 0; return reopen?.(); }   // 가방 스크롤은 그대로, 오른쪽 등록 판만 바뀜
       if (a === 'q') { const S0 = MKT.sel, mx = S0 ? Math.min(S0.have, MK.qtyMax) : 1; return mkSetQty(v === 'max' ? mx : (Math.floor(MKT.qty) || 1) + (+v)); }
       if (a === 'm') { MKT.m = Math.max(-MK_DISC, MKT.m + (+v) * MK.step); MKT.p = null; return reopen?.(); }
       if (a === 'mset') { MKT.m = +v; MKT.p = null; return reopen?.(); }
@@ -15533,8 +15585,8 @@ function cfAccDet(it, items) {
 function jwFxPop() {
   const sum = accSum(me), nSlot = Object.keys(ACC_SLOTS).reduce((a, t) => a + accSlotN(me, t), 0), nMax = Object.values(ACC_SLOTS).reduce((a, [, m]) => a + m, 0);
   const fx = Object.entries(sum).sort((a, b) => (ACC_OPT[a[0]].group === 'combat' ? 0 : 1) - (ACC_OPT[b[0]].group === 'combat' ? 0 : 1)).map(([k, v]) => { const O = ACC_OPT[k], u = O.unit || '', cp = accCap(me, k), got = Math.min(v, cp), w = Math.round((v - got) * 100) / 100;
-    return `<tr class="${w > 0 ? 'over' : ''}"><td>${O.n}</td><td class="num"><b>+${fq(got)}${u}</b></td><td class="cfb"><i class="cf-pg"><i style="width:${Math.round(got / cp * 100)}%"></i></i></td><td class="num sub">${fq(cp)}${u}</td><td class="num ${w > 0 ? 'dn' : 'sub'}">${w > 0 ? `+${fq(w)}${u} 초과` : ''}</td></tr>`; }).join('');
-  openModal(`<h3>💍 장신구 전체 효과 · 상한</h3><p class="muted">같은 옵션은 모두 더한 뒤 옵션마다 상한까지만 적용돼요. 전투 옵션 상한 <b>${Math.round(accCapMul(nSlot) * 100)}%</b> (${nSlot}칸 열림)${nSlot < nMax ? ` · 다음 칸을 열면 ${Math.round(accCapMul(nSlot + 1) * 100)}%` : ''}</p>${fx ? `<table class="cf-fx"><tr><th>옵션</th><th class="num">적용</th><th></th><th class="num">상한</th><th></th></tr>${fx}</table>` : '<p class="cf-hint">장착한 장신구가 없어요</p>'}<div class="actions"><button type="button" class="btn main" id="jwFxBack">← 돌아가기</button></div>`);
+    return `<tr><td>${O.n}</td><td class="num"><b>+${fq(got)}${u}</b></td></tr>`; }).join('');   /* 2026-12-02 상한 없음 */
+  openModal(`<h3>💍 장신구 전체 효과</h3><p class="muted">같은 옵션은 모두 더해서 그대로 적용돼요 (상한 없음).</p>${fx ? `<table class="cf-fx"><tr><th>옵션</th><th class="num">적용</th></tr>${fx}</table>` : '<p class="cf-hint">장착한 장신구가 없어요</p>'}<div class="actions"><button type="button" class="btn main" id="jwFxBack">← 돌아가기</button></div>`);
   const back = reopen; $('#jwFxBack').onclick = () => (back ? back() : closeModal());
 }
 function cfAccBody() {
@@ -15545,8 +15597,8 @@ function cfAccBody() {
     const cells = Array.from({ length: mx }, (_, i) => { if (i < N) { const it = items.find(x => x.uuid === L[i]); return it ? `<button type="button" class="cf-slot eq${F.sel === it.uuid ? ' on' : ''}" style="--qc:${QCOL[it.data.q]}" data-x="asel:${it.uuid}" data-au="${it.uuid}" data-drag="e" data-st="${t}" draggable="true">${accImg(it.tpl, 'cf-si')}</button>` : `<button type="button" class="cf-slot empty${F.part === t ? ' pt' : ''}" data-x="apart:${t}" data-st="${t}" title="빈 칸 · 누르면 가방에서 ${SLOT_NM[t]}만 보기">${accImg(GHOST[t], 'cf-si ghost')}</button>`; }
       return i === N && cost != null ? `<button type="button" class="cf-slot lock buy" data-x="aslot:${t}" title="칸 늘리기 ${nf(cost)} 골드"><i>🔒</i><small>${man(cost)}</small></button>` : '<span class="cf-slot lock" title="잠긴 칸"><i>🔒</i></span>'; }).join('');
     return `<div class="jw-g jw-g-${t}"><div class="jw-gh"><span>${SLOT_NM[t]}</span><b>${L.length}/${mx}</b></div><div class="jw-gc">${cells}</div></div>`; };
-  const fxs = Object.entries(sum).map(([k, v]) => { const O = ACC_OPT[k], cp = accCap(me, k), got = Math.min(v, cp); return { k, O, cp, got, over: v > cp + 1e-9 }; }).sort((a, b) => b.got / b.cp - a.got / a.cp);
-  const fxRow = f => `<div class="jw-fx"><div><span>${esc(f.O.n)}</span><b>+${fq(f.got)}${f.O.unit || ''}</b></div><i class="jw-bar"><i style="width:${Math.min(100, Math.round(f.got / f.cp * 100))}%"></i></i><small>${f.over ? '상한 도달' : '적용 중'}<em>상한 ${fq(f.cp)}${f.O.unit || ''}</em></small></div>`;
+  const fxs = Object.entries(sum).map(([k, v]) => { const O = ACC_OPT[k], cp = accCap(me, k), got = Math.min(v, cp); return { k, O, cp, got, over: v > cp + 1e-9 }; }).sort((a, b) => b.got - a.got);
+  const fxRow = f => `<div class="jw-fx"><div><span>${esc(f.O.n)}</span><b>+${fq(f.got)}${f.O.unit || ''}</b></div></div>`;   /* 2026-12-02 상한 없음 → 막대 · 상한 글자 뺌 */
   const QR = Object.keys(QCOL), qi = q => QR.indexOf(q), opt = F.opt.trim(), owned = items.filter(x => x.state !== 'equip');
   let bag = owned.filter(x => (F.part === 'all' || ACC_BY_C[x.tpl]?.slot === F.part) && (!F.q || x.data.q === F.q) && (!opt || (x.data.o || []).some(o => accOptText(o).includes(opt))));
   if (F.sort === 'q') bag = [...bag].sort((a, b) => qi(b.data.q) - qi(a.data.q)); else if (F.sort === 'v') bag = [...bag].sort((a, b) => accV(b) - accV(a));
@@ -15699,16 +15751,16 @@ function cfFood() {   // 2026-11-26 사용자: 요리 효과 3칸 (FOOD_SLOTS) �
       <div class="fd2-btns"><button type="button" class="btn main" data-x="kuse:${s.F.id}">${on ? '다시 먹기' : '먹기'}</button><button type="button" class="btn sm" data-x="fdrop1:${s.F.id}">🗑️ 1개 버리기</button>${s.n > 1 ? `<button type="button" class="btn sm" data-x="fdropall:${s.F.id}">🗑️ 모두 버리기</button>` : ''}</div></div>`; })()
     : `<div class="fd-det">${ldImg(s.d, 'cf-ic')}<div><b>${esc(s.d.n)} <span class="mk-q q-legend">영구</span></b><div class="ld-ops">${ldOptHtml(s.x.o)}</div><small>먹으면 🍽️ 미식 스펙에 영원히 더해져요</small></div><button type="button" class="btn main" data-x="ldeat:${s.x.k}">먹기</button></div>`;
   const chips = FD_CAT.filter(([k]) => !k || has.has(k)).map(([k, t]) => `<button type="button" class="${FDS.cat === k ? 'on' : ''}" data-x="fcat:${k}">${t}</button>`).join('');
-  return `<div class="cf-qw"><div class="fd-slots">${slots}</div>
+  return `<div class="cf-qw"><div class="bs-sec fd-ate">섭취한 요리 <small>${act.length} / ${FOOD_SLOTS}</small></div><div class="fd-slots">${slots}</div>
     <div class="cf-qbody" data-sc="food"><section><h5>내 요리 <small>${nf(items.reduce((a, x) => a + x.n, 0))}개</small> ${itip(`요리 효과는 동시에 ${FOOD_SLOTS}개까지예요. 다른 요리는 빈 칸에 들어가고, 칸이 다 찼으면 뺄 효과를 골라요. 같은 요리를 다시 먹으면 그 요리 시간만 처음부터 (쌓이지 않음). 보통 요리 ${FOOD_MIN}분 · 전설 요리 60분이고 접속을 끊어도 시간이 흘러요. 요리는 만든 때(받은 때)부터 ${WEAR.foodDays}일 안에 먹어야 해요 (하루 안 남으면 칸 오른쪽 위에 ⏳). 공격력 · 사냥 경험치는 일반 사냥에만 (레이드 · 황금 던전 제외). 🌟 전설 요리는 먹으면 🍽️ 미식 스펙에 영원히 쌓여요.`)}</h5>
-    ${items.length ? `<div class="cf-chips fd-cats">${chips}</div><div class="fd-grid">${shown.map(cell).join('')}</div>${det}` : '<p class="cf-empty">요리가 없어요. 🍽️ 레스토랑에서 만들어요</p>'}</section></div></div>`;
+    ${items.length ? `<div class="cf-chips fd-cats">${chips}</div><div class="fd-grid">${shown.map(cell).join('')}</div>${det}` : '<p class="muted lb-none">요리 없음</p>'}</section></div></div>`;
 }
 // 2026-11-25 7단계: 특수 미끼 · 특수 비료 (영구 미끼 · 비료 단계와 따로, 종류마다 하나씩 켜고 횟수만큼)
 const lureTxt = id => { const L = LURES[id]; return `${L.d} · ${L.uses}번`; };
 const lureLine = k => { const s = lureOn(me, k); return s ? `${LURES[s.id].i} ${LURES[s.id].n} ${nf(s.left)}번 남음` : ''; };
 const lureChip = k => { const t = lureLine(k); return t ? chip(t, 'up') : ''; };
-function cfLure() {   // 2026-11-30 사용자: 체크박스 — 켜 두면 낚시 · 심기 때마다 하나씩 소모
-  const st = lureSt(me), ids = Object.keys(LURES).filter(id => lureLeft(me, id) > 0 || st[LURES[id].k] === id);
+function cfLure(bag) {   // bag: 생활 가방이면 가진 게 없을 때 빈 글자를 돌려줌 ('소모품 없음')   // 2026-11-30 사용자: 체크박스 — 켜 두면 낚시 · 심기 때마다 하나씩 소모
+  const st = lureSt(me), ids = Object.keys(LURES).filter(id => lureLeft(me, id) > 0 || st[LURES[id].k] === id); if (bag && !ids.length) return '';
   const row = id => { const L = LURES[id], on = st[L.k] === id, left = lureLeft(me, id), op = Math.floor(st.open?.[id] || 0), why = on ? '' : lureUseCheck(me, id, true);
     return `<li class="cf-qi lu-row${on ? ' cur' : ''}"><label class="lu-ck"><input type="checkbox" data-x="lck:${id}"${on ? ' checked' : ''}${!on && why ? ' disabled' : ''}></label>${crIcon(id, 'cf-ic')}<div><b>${esc(L.n)}</b><small>${esc(L.d)}</small><small class="lu-left">${left ? `남은 횟수 ${nf(left)}번 (${nf(Math.floor(me.life?.mat?.[id] || 0))}개${op ? ` + 뜯은 것 ${nf(op)}번` : ''})` : '다 떨어졌어요 · 🍽️ 레스토랑에서 만들어요'}${!on && why ? ` · ${esc(why)}` : ''}</small></div><span class="lu-st${on ? ' on' : ''}">${on ? (left ? '사용 중' : '켜 둠') : '꺼짐'}</span></li>`; };
   return `<section><h5>특수 미끼 · 특수 비료 ${itip(`낚시점 미끼 · 텃밭 창고 비료(한 번 사면 영원히)와 따로예요. 체크해 두면 쓸 때마다 하나씩 소모돼요: 미끼는 낚시 한 번(놓쳐도), 비료는 한 칸 심을 때 1번. 1개 = 미끼 ${LURES.lure_bait.uses}번 · 비료 ${LURES.lure_fert.uses}번이라 처음 쓸 때 하나를 뜯어요. 종류마다(미끼 · 비료) 하나만 체크돼요 — 다른 것을 체크하면 앞의 것은 꺼지고, 뜯은 남은 횟수는 그대로 남아요. 효과가 없는 때(이미 최고 단계 등)는 줄지 않아요. 직접 · 자동 생활 · 화면 보호기에서 쓰고, 자리 비움 · 고용 알바에는 안 써요. 특수 미끼 · 특수 비료 = 내 단계보다 2단계 위 확률표 (최대 Lv10). 반짝 특수 미끼 · 반짝 특수 비료 = 희귀 확률 ×${LURES.lure_bait_gold.rare} (전설 확률은 그대로).`)}</h5>
@@ -15787,12 +15839,12 @@ function craftOddsShow(b, tab, r) {
     // 옵션이 한 번이라도 붙을 확률 (품질 확률 × 그 품질 옵션 수만큼 뽑기, 비복원) — 정확히 계산 (재귀)
     const pAny = (n) => { const P = {}; const go = (left, pool, pr) => { if (!left || !pool.length) return; const t = pool.reduce((a, x) => a + x[1], 0); for (let i = 0; i < pool.length; i++) { const pi = pr * pool[i][1] / t, k = pool[i][0].id; P[k] = (P[k] || 0) + pi; if (left > 1) go(left - 1, pool.filter((_, j) => j !== i), pi); } }; go(n, W, 1); return P; };
     const any = {}; for (const [q, p] of QO) { const n = QUAL_BY[q].opts; if (!n || !p) continue; const P = n <= 4 ? pAny(n) : {}; for (const [k, v] of Object.entries(P)) any[k] = (any[k] || 0) + p * v; }
-    const rows = W.slice().sort((a, b) => b[1] - a[1]).map(([o, w]) => `<tr${o.group === 'life' ? ' class="gm-lf"' : ''}><td>${o.n}</td><td class="num">${pc(w / tot)}</td><td class="num">${pc(any[o.id] || 0)}</td><td>+${fq(o.min * K)} ~ +${fq(o.max * K)}${o.unit}</td><td>${fq(o.cap)}${o.unit}${o.group === 'combat' ? '*' : ''}</td></tr>`).join('');
+    const rows = W.slice().sort((a, b) => b[1] - a[1]).map(([o, w]) => `<tr${o.group === 'life' ? ' class="gm-lf"' : ''}><td>${o.n}</td><td class="num">${pc(w / tot)}</td><td class="num">${pc(any[o.id] || 0)}</td><td>+${fq(o.min * K)} ~ +${fq(o.max * K)}${o.unit}</td></tr>`).join('');
     body = r ? `<div class="bs-sec">${esc(r.n)} · ${SLOT_NM[A.slot]} · ${ACC_FOCUS[focus] || ''} · 재료 등급 ×${K}</div>
       <div class="bs-sec">품질 <small>내 레벨 기준 (제작 레벨 60% + 재료 쪽 생활 레벨 40%)</small></div><table class="ruletable"><tr><th>품질</th><th class="num">확률</th><th>옵션 수</th></tr>${qrow(q => `${QUAL_BY[q].opts}개`)}</table>
       <div class="bs-sec">옵션 ${ACC_OPTS.length}가지 <small>같은 옵션은 한 장신구에 한 번만 · ${SLOT_NM[A.slot]}에 잘 나오는 것 ×1.5 · ${focus !== 'balanced' ? `${ACC_FOCUS[focus]} 옵션 ×1.5` : '균형형은 성향 가중 없음'}</small></div>
-      <table class="ruletable"><tr><th>옵션</th><th class="num">첫 옵션</th><th class="num">붙을 확률</th><th>한 줄 값</th><th>합계 상한</th></tr>${rows}</table>
-      <p class="muted">한 줄 값은 범위 안에서 고르게 나와요. * 전투 옵션 상한은 장착 칸을 열수록 커져요 (6칸 ${Math.round(accCapMul(6) * 100)}% → 17칸 100%). 연두색 = 생활 옵션</p>` : '<p class="cf-hint">제작법을 먼저 골라 주세요</p>';
+      <table class="ruletable"><tr><th>옵션</th><th class="num">첫 옵션</th><th class="num">붙을 확률</th><th>한 줄 값</th></tr>${rows}</table>
+      <p class="muted">한 줄 값은 범위 안에서 고르게 나와요. 같은 옵션은 끼면 모두 더해져요 (상한 없음). 연두색 = 생활 옵션</p>` : '<p class="cf-hint">제작법을 먼저 골라 주세요</p>';
     const all = RECIPES.filter(x => x.acc && x.bld === b.id).map(x => { const A2 = ACC_BY_C[x.out]; return `<tr><td>${esc(x.n)}</td><td>${SLOT_NM[A2.slot]}</td><td>${x.hunt ? '전투형 (사냥 소재)' : ACC_FOCUS[A2.focus] || ''}</td><td class="num">×${ACC_TIER_MUL[ACC_TIER[x.out] || 1]}</td></tr>`; }).join('');
     body += `<details class="rs-more"><summary>모든 장신구 성향 · 재료 등급 ›</summary><table class="ruletable"><tr><th>장신구</th><th>부위</th><th>성향</th><th class="num">값 배율</th></tr>${all}</table></details>`;
   } else {
@@ -17554,7 +17606,7 @@ $('#townBtn').onclick = () => {
   if (HT) return toast('사냥 중에는 현황판의 "마을로 돌아가기"를 눌러 주세요');
   // 2026-11-26 사용자: 묶음 셋 + 구분선 (① 성장 · 전투 ② 마을 · 생활 ③ 순위 · 게시판). 강 · 바다는 바로가기에서 뺌 (가이드 퀘스트는 PLACES 그대로 씀)
   const all = { ...Object.fromEntries(PLACES.map(z => [z[1], z])), ...(myHouse() ? { '내 집': ['🏠', '내 집', ...houseDoor(myHouse())] } : {}), ...(JOB_OPEN ? { '전직': ['🎖️', '전직', 0, 0] } : {}) };
-  const GROUPS = [['⚔️ 성장 · 전투', '사냥', '던전', '전직', '가챠', '강화', '쉼터', '스킨', '도감', '이벤트'], ['🏘️ 마을', '광장', '회관', '내 집'], ['🌱 생활', '낚시', '텃밭', '벌목', '채석', '공방', '세공소', '레스토랑', '카페', '경매장'], ['🏆 순위 · 게시판', '낚시순위', '농사순위', '사냥순위', '건의', '가이드']];   // 2026-12-02 사용자: 생활 구역 묶음
+  const GROUPS = [['⚔️ 성장 · 전투', '사냥', '던전', '전직', '가챠', '강화', '쉼터', '스킨', '도감', '이벤트'], ['🌱 생활', '낚시', '텃밭', '벌목', '채석', '공방', '세공소', '레스토랑', '카페', '경매장'], ['🏘️ 마을', '광장', '회관', '내 집'], ['🏆 순위 · 게시판', '낚시순위', '농사순위', '사냥순위', '건의', '가이드']];   // 2026-12-02 사용자: 생활 구역 묶음
   const list = [], html = GROUPS.map(([h, ...g]) => `<div class="placeh">${h}</div><div class="placegrid">${g.filter(n => all[n]).map(n => { list.push(all[n]); const [i] = all[n]; return `<button class="btn" data-x="${list.length - 1}"><span class="pi">${i}</span><b>${n}</b></button>`; }).join('')}</div>`).join('<hr class="placesep">');
   openModal(`<h3>🏘️ 바로가기</h3>${html}<button class="close" data-close>닫기</button>`,
     el => wire(el, async k => { const [, n, x, y] = list[+k]; closeModal(); ROAM.pause = 20; if (n === '전직') return goJobc(); teleport(x, y); guideMark('gWarp'); setTimeout(() => placeOpen(n), 250); }));
