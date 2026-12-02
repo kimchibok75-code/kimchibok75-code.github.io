@@ -16,6 +16,9 @@ database_name = "kimchibok-game"
 database_id = "40dd7d72-2e27-4412-91d1-1ba075296663"
 migrations_dir = "migrations"
 
+[version_metadata]
+binding = "WORKER_VERSION"
+
 [observability]
 enabled = true
 

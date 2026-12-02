@@ -1,59 +1,34 @@
 # 김치복 홈페이지
 
-림월드 유튜버 **김치복** 공식 홈페이지. 서버 없이 **GitHub Pages(무료)** 에 올리고, **GitHub Actions** 가 주기적으로 데이터를 긁어와 자동으로 갱신합니다.
+림월드 유튜버 **김치복** 공식 홈페이지와 **치복 온라인** 게임입니다. 홈페이지는 Cloudflare Pages에서 제공하고, 게임 API와 홈페이지 데이터 갱신은 별도 Cloudflare Workers가 담당합니다.
 
-| 기능 | 데이터 출처 | 자동 갱신 주기 |
-|---|---|---|
-| 채널 바로가기 (유튜브 3개 · 치지직 · 카페 · 디스코드) | `config/site.json` | – |
-| 최신 영상 / 인기 순위 / 쇼츠 / 라이브 | 유튜브 RSS (API 키 불필요) | 30분 |
-| 생방송 상태 · 지난 방송 기록 | 치지직 | 5분 |
-| 새 영상 · 생방송 시작 푸시 알림 (웹 · 모바일) | OneSignal | 위와 동일 |
-| 방송 일정 캘린더 | `data/schedule.json` + 실제 방송 기록 + 업로드 기록 | – |
-| 모드 저장소 (검색 · 분류 · 버전 · 정렬) | 구글 시트 + 스팀 | 매일 |
-| 주간 모드 순위 TOP 20 | 스팀 창작마당 (최근 7일 인기) | 6시간 |
+## 1. 내 컴퓨터에서 테스트
 
-> GitHub의 예약 실행은 몰릴 때 몇 분~십여 분씩 늦어질 수 있습니다. 생방송 알림도 그만큼 늦게 갈 수 있어요.
+Node.js 20 이상이 필요합니다.
 
----
+- **홈페이지 미리보기**는 저장소 루트에서 `npm run dev`를 실행하고 http://localhost:5173 을 엽니다.
+- **치복 온라인**은 Windows에서 '테스트 서버 켜기.bat'을 실행합니다. http://localhost:5173/game.html 은 기본적으로 같은 PC의 8787번 포트에서 실행 중인 테스트 API에 연결합니다.
+- **로컬 DB 초기화 또는 갱신**이 필요하면 `game-worker` 폴더에서 `npx --yes wrangler@4.45.0 d1 migrations apply kimchibok-game --local`을 실행합니다.
+- **서버 없이 단위 테스트**는 저장소 루트에서 아래 PowerShell 명령으로 실행합니다.
 
-## 1. 내 컴퓨터에서 미리 보기
-
-[Node.js](https://nodejs.org) 20 이상이 필요합니다.
-
-```bash
-npm run dev
+```powershell
+node --test (Get-ChildItem game-worker/test/*unit.mjs).FullName
 ```
 
-브라우저에서 http://localhost:5173 을 엽니다. 최신 데이터로 다시 받고 싶으면 `npm run update`.
+## 2. 배포 및 데이터 갱신
 
-## 2. 인터넷에 올리기 (GitHub Pages)
+- **사이트**는 `main`의 마지막 커밋을 기준으로 배포합니다. 커밋 후 '사이트 올리기.bat'을 실행하면 Cloudflare Pages의 `kimchibok` 프로젝트에 올라갑니다. 빌드만 확인하려면 `node scripts/deploy-site.mjs --dry`를 실행합니다.
+- **게임 서버**는 `game-worker`에서 별도로 배포합니다. 공용 게임 규칙이나 API가 바뀌면 사이트와 게임 서버 양쪽에 같은 커밋의 변경을 반영합니다. 운영 절차는 `CLAUDE.md`를 참고하세요.
+- **홈페이지 데이터**는 `worker`의 예약 작업이 갱신합니다. 카페·유튜브·스팀 주간 순위 등은 Cloudflare KV에서 제공하며, 사이트는 요청에 실패하면 저장소의 JSON을 사용합니다. 알림 설정은 `config/site.json`과 Worker의 운영 설정을 참고하세요.
 
-1. [github.com](https://github.com) 가입 → 오른쪽 위 **+ → New repository** → 이름 예: `kimchibok` → **Public** → Create.
-2. [GitHub Desktop](https://desktop.github.com) 설치 → **File → Add local repository** → 이 폴더 선택 → "create a repository" → **Publish repository** (위에서 만든 저장소로). 브랜치 이름은 `main`.
-3. 저장소 페이지 → **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-4. **Actions** 탭 → "데이터 자동 갱신 & 배포" → **Run workflow**. 1~2분 뒤 `https://<아이디>.github.io/kimchibok/` 에 사이트가 뜹니다.
-5. 그 주소를 `config/site.json` 의 `"siteUrl"` 에 넣고 다시 Publish (알림 아이콘에 쓰임).
+### 경매장 변경 배포
 
-> 도메인(예: kimchibok.com)을 쓰려면 Settings → Pages → Custom domain.
+1. 배포 전에 현재 Pages 배포 ID와 게임 Worker 버전 ID를 기록합니다. 게임 서버의 '/api/health'에서 'build'와 'marketProtocol'을 확인할 수 있습니다.
+2. 같은 커밋의 게임 Worker를 먼저 배포하고, 이전 화면에서 로그인·진행 저장·경매장 거래를 확인한 뒤 사이트를 배포합니다. 새 화면이 사용하는 경매장 거래 주소는 버전을 포함합니다.
+3. 가격·수수료 계산이나 요청 형식이 호환되지 않게 바뀌면 서버와 화면의 경매장 버전을 함께 올립니다. 이전 버전 거래를 유지할 수 없다면 해당 거래를 먼저 중단한 뒤 두 배포를 교체합니다.
+4. 배포 후 새 화면에서 로그인·진행 저장·경매장 구매 및 재요청을 확인합니다. 한쪽 배포에 실패하면 기록한 직전 배포를 기준으로 사이트와 Worker의 호환 조합을 복구합니다. Worker를 되돌리기 전에 현재 DB 구조를 지원하는지 확인합니다.
 
-## 3. 푸시 알림 켜기 (OneSignal, 무료)
-
-알림은 **방문자가 직접 동의해야만** 받습니다. 사이트의 "알림 받기" 버튼 → 받을 알림(새 영상 / 생방송) 선택 → 동의 체크 → 브라우저 권한 허용 순서입니다. 언제든 같은 화면에서 끌 수 있어요.
-
-1. [onesignal.com](https://onesignal.com) 가입 → **New App** → 플랫폼 **Web** 선택.
-2. Integration: **Custom Code**, Site URL에 위 GitHub Pages 주소(예: `https://아이디.github.io`) 입력. 사이트 아이콘은 `assets/img/icon-192.png`.
-3. 발급된 **App ID** 를 `config/site.json` → `"onesignal": { "appId": "여기" }` 에 넣기.
-4. OneSignal **Settings → Keys & IDs** 에서 **REST API Key** 생성.
-5. GitHub 저장소 **Settings → Secrets and variables → Actions → New repository secret** 으로 두 개 추가:
-   - `ONESIGNAL_APP_ID` = App ID
-   - `ONESIGNAL_REST_API_KEY` = REST API Key
-6. 다시 Publish. 이제 새 영상(48시간 이내 업로드)이나 방송 시작이 감지되면, 해당 알림에 동의한 사람에게만 발송됩니다.
-
-**모바일**
-- 안드로이드: 크롬에서 바로 알림 가능.
-- 아이폰: iOS 16.4 이상, Safari **공유 → 홈 화면에 추가** 후 홈 화면 아이콘으로 열어서 알림을 켜야 합니다. (사이트가 자동으로 안내 문구를 띄워요.)
-
-## 4. 내용 수정하기
+## 3. 내용 수정하기
 
 ### 방송 일정 — `data/schedule.json`
 ```json
@@ -86,9 +61,10 @@ assets/js/app.js         화면 동작
 config/site.json         링크 · 채널 · 알림 설정
 data/*.json              자동으로 갱신되는 데이터 (직접 수정은 schedule.json 만)
 scripts/update.mjs       데이터 수집 + 알림 발송
-scripts/sheet.mjs        구글 시트 → 모드 목록
+game.html                치복 온라인 화면
 scripts/add-mod.mjs      모드 직접 추가
-.github/workflows/       자동 갱신 · 배포 예약 작업
+game-worker/             치복 온라인 API, D1 마이그레이션, 테스트
+worker/                  홈페이지 데이터 갱신 Worker
 ```
 
 선택: `STEAM_API_KEY` 시크릿을 넣으면 주간 순위를 스팀 공식 API로 가져옵니다(없어도 동작).

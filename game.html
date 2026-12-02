@@ -509,8 +509,10 @@ a.cbg { color: #1e6fe0; font-weight: 800; text-decoration: underline; cursor: po
 .bs-help summary::after { content: '▾'; margin-left: auto; transition: transform .2s; } .bs-help[open] summary::after { transform: rotate(180deg); }
 .bs-help > div { display: grid; gap: 7px; font-size: calc(14px * var(--fs)); line-height: 1.55; padding-bottom: 6px; }
 .bs-help p { margin: 0; }
-.bs-foot { position: sticky; bottom: 0; z-index: 2; margin: 4px -18px calc(-1 * var(--sb, 18px)); padding: 10px 18px var(--sb, 18px); background: var(--paper); box-shadow: 0 -1px 0 var(--line), 0 60px 0 var(--paper); }   /* 2026-11-24 사용자: 버튼 위에서 딱 잘리게 (예전엔 위가 투명해서 뒤 카드가 비침) */
-.bs-two { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; } .bs-two .bb { min-height: 54px; } .bs-two.bs-three { grid-template-columns: 1fr 1.2fr 1.2fr; } .bs-two.bs-three:has(> :nth-child(4)) { grid-template-columns: 1fr 1fr; }   /* 2026-11-24 1000회 버튼까지 4개면 2줄 */ .gx-note { margin: 0 2px !important; padding-top: 11px; text-align: right; font-size: 13px; font-weight: 800; color: #c0392b; }
+.bs-foot { position: sticky; bottom: 0; z-index: 2; width: 100%; margin: 4px 0 calc(-1 * var(--sb, 18px)); padding: 10px 0 var(--sb, 18px); background: var(--paper); box-shadow: 0 -1px 0 var(--line); }   /* 2026-11-24 사용자: 버튼 위에서 딱 잘리게 (예전엔 위가 투명해서 뒤 카드가 비침) */
+.bs-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 8px; }
+.bs-two:not(.bs-three) > :only-child,
+.bs-two:not(.bs-three) > :last-child:nth-child(odd) { grid-column: 1 / -1; } .bs-two .bb { min-height: 54px; } .bs-two.bs-three { grid-template-columns: minmax(0, 1fr) repeat(2, minmax(0, 1.2fr)); } .bs-two.bs-three:has(> :nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }   /* 2026-11-24 1000회 버튼까지 4개면 2줄 */ .gx-note { margin: 0 2px !important; padding-top: 11px; text-align: right; font-size: 13px; font-weight: 800; color: #c0392b; }
 .gd-tks { display: flex; gap: 6px; font-size: 30px; line-height: 1; margin-top: 4px; } .gd-tk { height: 30px; width: auto; display: block; } .gd-tk.sm { height: 16px; display: inline-block; vertical-align: -3px; } .gd-tk.used { opacity: .3; filter: grayscale(1); } .gd-how { margin: 8px 2px 0; font-size: 13px; line-height: 1.55; color: var(--ink2, #555); }   /* 2026-11-22 황금 던전 */
 .dg-list { display: grid; gap: 10px; } .dg-row { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px 14px; border: 2px solid #1f1414; border-radius: 14px; background: linear-gradient(180deg, #fff6d6, #f7dd8d); font: inherit; text-align: left; cursor: pointer; min-height: 72px; } .dg-row:hover:not([disabled]) { filter: brightness(1.04); transform: translateY(-1px); } .dg-row.ld { background: linear-gradient(180deg, #f3ecff, #cdb3f5); border-color: #3a2468; } .dg-row.ld .dg-tx b { color: #3a2468; } .dg-row.ld .dg-tx small { color: #5b3f8f; } .dg-im { width: 44px; height: 44px; object-fit: contain; filter: drop-shadow(0 2px 0 rgba(0,0,0,.25)); } [data-b="ldg"] .bs-head .dg-im, .bs-ic .dg-im { width: 34px; height: 34px; }   /* 2026-12-02 전리품 던전: 가죽 아이콘 · 보라 */ .dg-row.soon { background: #ece8e0; opacity: .7; cursor: default; } .dg-ic { font-size: 36px; line-height: 1; text-align: center; } .dg-tx b { display: block; font-size: 17px; } .dg-tx small { display: block; color: #6b5a3a; font-size: 12.5px; margin-top: 2px; } .dg-tag { font-size: 12px; font-weight: 800; padding: 4px 9px; border-radius: 99px; background: #1f1414; color: #ffe27a; white-space: nowrap; } .dg-row.soon .dg-tag { background: #8a8378; color: #fff; } .dg-back { border: 1.5px solid var(--line); background: #fff; border-radius: 99px; font: inherit; font-size: 12.5px; font-weight: 800; color: #6b5a3a; cursor: pointer; padding: 3px 10px; margin-top: 3px; } .dg-back:hover { color: #1f1414; border-color: #1f1414; }
 .gd2-hero { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center; padding: 12px 14px; border-radius: 14px; background: linear-gradient(135deg, #fff3c4, #f6d77a); border: 1.5px solid #e4b84a; }
@@ -904,7 +906,7 @@ button.gd-row { width: 100%; text-align: left; font: inherit; color: inherit; cu
   .bs-two .bb { min-height: 40px; } .bs-three .bb { min-height: 42px; padding: 3px 4px; }
   .bs-bar { height: 18px; } .bs-bar span { line-height: 18px; font-size: calc(12px * var(--fs)); }
   .bs-help summary { min-height: 32px; font-size: calc(13px * var(--fs)); } .bs-help > div { font-size: calc(13px * var(--fs)); line-height: 1.45; }
-  .bs-foot { margin: 2px -14px -12px; padding: 12px 14px 12px; }
+  .bs-foot { margin: 2px 0 -12px; padding: 12px 0; }
   .bs-alert { min-height: 38px; padding: 5px 10px; border-radius: 11px; }
   .bs-seedpick { grid-template-columns: 34px minmax(0, 1fr) auto; min-height: 44px; padding: 5px 10px; border-radius: 11px; } .bs-seedpick > span { font-size: 22px; }
   .gx-h { grid-template-columns: 38px minmax(0, 1fr) auto; } .gx-i { width: 38px; height: 38px; font-size: calc(22px * var(--fs)); border-radius: 11px; }
@@ -2710,7 +2712,11 @@ a.iconbtn { color: inherit; text-decoration: none; }
 .mk2-claim > div:first-child { display: grid; } .mk2-claim > div:first-child span { font-size: 13px; font-weight: 700; } .mk2-claim > div:first-child b { font-size: 26px; font-weight: 800; color: #657384; } .mk2-claim b.ok { color: #2f7952; }
 .mk2-cm { display: grid; gap: 2px; font-size: 13px; color: #657384; } .mk2-cm small { font-size: 12px; }
 .mk2-claimb { min-width: 160px; min-height: 46px; border: 0; border-radius: 10px; background: #4d5aa5; color: #fff; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; } .mk2-claimb:disabled { background: #c9cede; cursor: default; }
-.mk2-hist { background: #fff; border: 1px solid #e3e8dc; border-radius: 10px; max-height: 260px; overflow-y: auto; }
+.mk2-hist { background: #fff; border: 1px solid #e3e8dc; border-radius: 10px; }
+.mk2-hc { display: grid; grid-template-columns: 68px 36px minmax(0, 1fr); gap: 10px; align-items: start; padding: 10px 12px; border-top: 1px solid #f0f2ec; } .mk2-hc:first-child { border-top: 0; } .mk2-hc .mk2-hk { padding-top: 8px; } .mk2-hc .mk2-ic { width: 36px; height: 36px; }
+.mk2-hm { display: grid; gap: 2px; min-width: 0; font-size: 13.5px; } .mk2-hm > b { overflow-wrap: anywhere; } .mk2-hm .mk2-ol { color: #6a5bb0; font-size: 12px; overflow-wrap: anywhere; }
+.mk2-hp { display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; font-size: 12.5px; color: #657384; font-variant-numeric: tabular-nums; } .mk2-hp b { color: #202c3b; font-size: 13.5px; } .mk2-hp b.ok { color: #2f7952; } .mk2-hp b.dn { color: #c0392b; }
+.mk2-hw { color: #8a94a0; font-size: 11.5px; }   /* 2026-12-02 거래 기록 자세히 */
 .mk2-hr { display: grid; grid-template-columns: 110px minmax(0, 1fr) 120px 92px; gap: 10px; align-items: center; padding: 9px 12px; border-top: 1px solid #f0f2ec; font-size: 13.5px; } .mk2-hr:first-child { border-top: 0; }
 .mk2-hk { font-weight: 700; color: #657384; font-size: 13px; } .mk2-hk.ok, .mk2-hr .ok { color: #2f7952; } .mk2-hr .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .mk2-hr .num { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; } .mk2-hr small { text-align: right; color: #657384; font-size: 12px; }
 .mk2-empty.row { justify-content: center; }
@@ -2718,7 +2724,7 @@ a.iconbtn { color: inherit; text-decoration: none; }
 .mk2-npc { margin-left: auto; font-size: 12px; } .mk2-npc summary { cursor: pointer; color: #657384; list-style: none; } .mk2-npc p { margin: 6px 0 0; max-width: 360px; background: #fff; border: 1px solid #e3e8dc; border-radius: 8px; padding: 8px 10px; }
 .mk2-dev { font-size: 12px; color: #657384; background: #fff; border: 1px dashed #d9dfd2; border-radius: 8px; padding: 8px 10px; } .mk2-dev summary { cursor: pointer; } .mk2-dev div { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; } .mk2-dev p { margin: 6px 0 0; }
 /* 좁은 화면: 판매는 가방 → 등록 판(아래), 구매는 2줄 카드 */
-@media (max-width: 720px) {
+@media (max-width: 760px) {
   /* 2026-12-02 사용자: 휴대폰 팔기 가방이 세로로 너무 김 → 분류는 한 줄(옆으로 밀기) · 검색과 정렬 한 줄 · 칸 작게 · 목록 안 스크롤 없앰(창 하나로만 스크롤) */
   .mk2-bag .mk2-cats.sm { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .mk2-bag .mk2-cats.sm button { flex: none; white-space: nowrap; padding: 6px 10px; }
   .mk2-bag .mk2-find { flex-wrap: nowrap; gap: 6px; } .mk2-bag .mk2-find .grow { flex: 1; min-width: 0; } .mk2-bag .mk2-find select { flex: none; width: auto; max-width: 42%; }
@@ -2734,7 +2740,7 @@ a.iconbtn { color: inherit; text-decoration: none; }
   .mk2-tbl.deals .mk2-tr, .mk2-tbl.stats .mk2-tr { grid-template-columns: minmax(0, 1fr) auto auto; } .mk2-tbl.deals .mk2-tr > :nth-child(2), .mk2-tbl.deals .mk2-tr > :nth-child(4), .mk2-tbl.stats .mk2-tr > :nth-child(2), .mk2-tbl.stats .mk2-tr > :nth-child(3) { display: none; }
   .mk2-sell { grid-template-columns: minmax(0, 1fr); } .mk2-grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); max-height: 38dvh; }
   .mk2-form:has(.mk2-pick0) { display: none; }
-  .mk2-claim { grid-template-columns: 1fr; } .mk2-hr { grid-template-columns: 84px minmax(0, 1fr) 90px; } .mk2-hr small { display: none; }
+  .mk2-claim { grid-template-columns: 1fr; } .mk2-hr { grid-template-columns: 84px minmax(0, 1fr) 90px; } .mk2-hr small { display: none; } .mk2-hc { grid-template-columns: 36px minmax(0, 1fr); gap: 4px 8px; } .mk2-hc .mk2-hk { grid-column: 1 / -1; padding: 0; font-size: 12px; }
 }
 
 /* ───── 2026-12-02 사용자: 사냥 현황판 새 디자인 (hb2) — 이름 · 시간 | 처치 · 경험치 · 골드 | 다음 보스 막대 | 전리품 | 포션 | 전투 설정 · 마을 복귀 */
@@ -2838,6 +2844,51 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
 .fd2 .fd2-btns .btn { min-height: 40px; padding: 6px 4px; font-size: 13.5px; white-space: nowrap; }
 .fd2 .fd2-btns .btn:only-child { grid-column: 1 / -1; }
 [data-b="lbag"] .bs-tabs { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; }
+/* 휴대폰 건물 창: 내용을 줄바꿈하고 조작 버튼을 좁은 정보 칸에서 분리한다. */
+@media (max-width: 760px) {
+  .modal > .sheet:has(> .bs) { max-height: min(100%, calc(100dvh - max(8px, env(safe-area-inset-top)))); }
+  .bs :is(.bs-head, .bs-card, .bs-row, .bs-foot, .bs-wal) { overflow-wrap: anywhere; }
+  .bs .bs-wal > span { max-width: 100%; }
+  .bs .bs-tabs button { min-height: 44px; min-width: 0; white-space: normal; overflow-wrap: anywhere; line-height: 1.2; }
+  .bs .bs-tabs .bdg { flex: none; }
+  .bs :is(.bb, .c) { white-space: normal; overflow-wrap: anywhere; }
+  .bs .bb { min-width: 0; min-height: 44px; }
+  .bs .bb small { white-space: normal; }
+  .bs:not(.cf) > .bs-foot { margin: 0; padding: 8px 0 max(8px, env(safe-area-inset-bottom)); }
+  .bs-foot .bb > span { flex-wrap: wrap; justify-content: center; max-width: 100%; }
+  .bs-foot .wf-b small { white-space: normal; overflow-wrap: anywhere; }
+  .bs-foot .it-foot { flex-wrap: wrap; }
+  .bs-foot .it-foot .bb.main { flex: 1 1 100%; }
+  .bs :is(.bs-two, .bs-three, .bs-qty) > * { min-width: 0; }
+  .bs .bs-row:has(> .bs-act), .bs .bs-row.stack:has(> .bs-qty) { grid-template-columns: 44px minmax(0, 1fr); }
+  .bs .bs-row > :is(.bs-act, .bs-qty) { grid-column: 1 / -1; min-width: 0; }
+  .bs .bs-row > .bs-act { flex-wrap: wrap; }
+  .bs .bs-row > .bs-act > .bb { flex: 1 1 auto; max-width: 100%; }
+  .bs .bs-row.stack:has(> .bs-qty):has(> span:empty) { grid-template-columns: minmax(0, 1fr); } .bs .bs-row.stack:has(> .bs-qty) > span:empty { display: none; }
+  .bs .bs-qty { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .bs :is(.cf-quick, .rs-slots, .rs-tg, .rs-top) { flex-wrap: wrap; }
+  .bs :is(.cf-nm, .cf-mat span, .cf-dmbar small, .rs-tile b, .rs-h small, .rs-tm b) { white-space: normal; overflow: visible; overflow-wrap: anywhere; }
+  .bs .rs-tm { display: grid; }
+  .bs .rs-h small { display: block; }
+  .bs .rs-claim { min-height: 44px; } .bs .rs-tg { flex-basis: 180px; }
+  .bs .tl-req .tl-rb { display: block; grid-column: 2 / -1; grid-row: 2; }
+  .cfb-list b { white-space: normal; overflow-wrap: anywhere; }
+}
+@media (max-width: 760px) {
+  .bs.mk2 .mk2-tbl :is(.mk2-tr, .mk2-tr.npc) { grid-template: none / repeat(2, minmax(0, 1fr)); gap: 6px 10px; padding: 10px; }
+  .bs.mk2 .mk2-tbl .mk2-tr > :nth-child(n) { display: block; grid-area: auto; min-width: 0; width: auto; padding: 0; text-align: start; white-space: normal; overflow-wrap: anywhere; }
+  .bs.mk2 .mk2-tbl .mk2-tr > .mk2-pc { display: flex; grid-column: 1 / -1; }
+  .bs.mk2 .mk2-tbl .mk2-tr > :last-child { grid-column: 1 / -1; }
+  .bs.mk2 .mk2-tbl .mk2-tr > :last-child:empty { display: none; }
+  .bs.mk2 .mk2-tr [data-label]::before { content: attr(data-label); display: block; color: #657384; font-size: 12px; font-weight: 600; }
+  .bs.mk2 .mk2-who small { display: block; white-space: normal; }
+  .bs.mk2 .mk2-tr :is(.mk2-buy, .mk2-b) { min-height: 44px; width: 100%; }
+  .bs.mk2 :is(.mk2-nm b, .mk2-ol, .mk2-card b, .mk2-card small) { white-space: normal; overflow: visible; overflow-wrap: anywhere; }
+  .bs.mk2 :is(.mk2-nm small, .mk2-meta, .mk2-ar, .mk2-qty, .mk2-sh) { flex-wrap: wrap; }
+  .bs.mk2 :is(.mk2-find, .mk2-ar) > * { min-width: 0; max-width: 100%; }
+  .bs.mk2 .mk2-bag .mk2-cats.sm, .bs.mk2 .mk2-cats { flex-wrap: wrap; }
+  .bs.mk2 .mk2-cats button { white-space: normal; }
+}
 </style>
 </head>
 <body>
@@ -3215,7 +3266,10 @@ const CLN = (() => { let v = '0'; try { v = localStorage.getItem('cbt-clone') ||
 const CLIST = () => (CLN.mode === 'raw' ? CLONE_RAW : CLONE_JOBS);
 const CI = k => (JOBS[k] ? { n: JOBS[k].n, i: JOBS[k].i, c: JOBS[k].c, cls: JOBS[k].cls, job: k } : { n: CLASSES[k].n, i: CLASSES[k].i, c: { sword: '#b0473b', bow: '#5f8a3c', staff: '#6a55a8' }[k], cls: k, job: '' });
 const cloneCfgAll = () => { try { return JSON.parse(localStorage.getItem('cbt-clone-cfg')) || {}; } catch { return {}; } };
-const API = (location.hostname === 'localhost' && new URLSearchParams(location.search).get('api')) || 'https://kimchibok-game.kimchibok.workers.dev';   // 시험용: localhost에서만 ?api=http://localhost:8787 로 바꿀 수 있음
+const localPage = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const API = localPage
+  ? new URLSearchParams(location.search).get('api') || 'http://localhost:8787'
+  : 'https://kimchibok-game.kimchibok.workers.dev';
 // 테스트 서버 표시 (2026-11-21): 진짜 서버가 아니면 화면 위 가운데에 늘 빨간 '🧪 테스트 서버' 띠 + 탭 이름 앞에 [테스트]
 if (!API.startsWith('https://kimchibok-game.')) {
   // 2026-11-25 생활 폴더 테스트 서버(주소에 lifesrv=1, test-server.ps1)는 초록 큰 '🌱 생활 테스트 서버' + 창 이름 [생활 테스트]
@@ -10186,7 +10240,7 @@ function enterHunt(h) {
   const f = FIELDS[h.f]; paintHunt(f);
   HT = { f, mons: [], floats: [], parts: [], fx: [], shots: [], shake: 0, freeze: 0, loc: { kills: 0, exp: 0, gold: 0 }, locAt: performance.now(), t0: h.start, srv: h, bossAt: performance.now() + (h.boss - h.t) * 1000, atkT: .4, potCD: 0, target: null, cd: { ...(h.cd || {}) }, q: [], sh: 0, bt: 0, batk: 0, bcrit: 0 };
   HT.cd = skcdLoad(h); HT.fi = h.f;
-  if (h.ld) { HT.ld = h.ld; HT.bossAt = Infinity; HT.ldW = LOOTDG.waves.filter(w => ldEl() >= w).length; HT.ldB = Math.max(0, HT.ldW * LOOTDG.bossN - (h.ld.bk || 0)); }   // 2026-12-02 전리품 던전 (다시 들어오면 아직 안 잡은 보스를 다시 부름)
+  if (h.ld) { HT.ld = h.ld; if (h.ld.m && !HT.loot) HT.loot = { ...h.ld.m };   /* 2026-12-02 제보: 새로 고치면 '전리품 N개'가 0으로 → 서버가 센 이번 던전 전리품으로 다시 */ HT.bossAt = Infinity; HT.ldW = LOOTDG.waves.filter(w => ldEl() >= w).length; HT.ldB = Math.max(0, HT.ldW * LOOTDG.bossN - (h.ld.bk || 0)); }   // 2026-12-02 전리품 던전 (다시 들어오면 아직 안 잡은 보스를 다시 부름)
   setHbMin(false);   // 현황판은 펼친 채로 시작
   $('#hbBossF').checked = !!me.life?.bossF;   // 2026-11-21 강한 보스도 싸우기 (서버에 저장)
   $('#hbMan').checked = true; $('#hbManT').textContent = '자동 전투'; document.body.classList.remove('hunt-man');   // 들어갈 때는 늘 자동 전투
@@ -13117,7 +13171,7 @@ let modalAt = 0;
 const XBTN = '<button class="xclose" type="button" data-close aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
 let modalHtml = '';
 let modalLeave = null;   // 2026-11-26 닫기 전에 물어보기 (아래 modalTryClose)   // 2026-11-20 1초마다 다시 그리는 창: 내용이 똑같으면 아무것도 안 바꿈
-function openModal(html, onReady, keep) { if (keep && html === modalHtml && !modal.hidden) return; modalHtml = html; if (!keep) { modalLeave = null; modalAt = performance.now(); if (modal.hidden) sfx('open'); } const st = keep ? sheet.scrollTop : 0; sheet.onclick = null; sheet.innerHTML = XBTN + html; modal.hidden = false; onReady?.(sheet); if (keep) sheet.scrollTop = st; else sheet.querySelector('button:not(.xclose), input')?.focus({ preventScroll: true }); }
+function openModal(html, onReady, keep) { if (keep && html === modalHtml && !modal.hidden) return; modalHtml = html; if (!keep) { modalLeave = null; modalAt = performance.now(); if (modal.hidden) sfx('open'); } const st = keep ? sheet.scrollTop : 0; sheet.onclick = null; sheet.innerHTML = XBTN + html; modal.hidden = false; onReady?.(sheet); sheet.scrollTop = st; if (!keep) sheet.querySelector('button:not(.xclose), input')?.focus({ preventScroll: true }); }
 // ───────── 닉네임 바꾸기 (2026-11-18): 이름 옆 ✏️. 일주일에 한 번, 바꾸기 전에 한 번 더 물어봄 ─────────
 const NICK_GAP = 7 * 864e5;
 // 치지직 연동 확인 (2026-11-20): 방송 중인지 · 이번 방송 치지직 채팅에서 내 닉네임을 찾았는지 · 지금 자리가 연동되는 곳인지
@@ -15272,6 +15326,96 @@ function lskShow(L) {
 const MKT = { tab: 'buy', sf: { kind: '', qual: '', sort: 'vh', min: '', max: '' }, f: { ...MK_F0 }, res: null, list: null, mine: null, stats: null, sel: null, qty: 1, m: 10, p: null, busy: false };   // p: 직접 입력한 가격 (2026-11-25 7단계)
 const goldN = v => { v = Math.round(v || 0); const e = Math.floor(v / 1e8), m = Math.floor(v % 1e8 / 1e4); return v >= 1e8 ? `${e}억${m ? ` ${m.toLocaleString()}만` : ''}` : v >= 1e4 ? `${Math.floor(v / 1e4).toLocaleString()}만${v % 1e4 ? ` ${(v % 1e4).toLocaleString()}` : ''}` : v.toLocaleString(); };   // 억 · 만 요약 (확인창에는 전체 숫자)
 const mkRid = () => (crypto.randomUUID ? crypto.randomUUID() : 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2));
+const MK_PROTOCOL = 1;
+const MK_UPDATING = '경매장을 업데이트하고 있어요. 잠시 뒤 다시 열어 주세요.';
+const MK_RESULT = { list: 'listed', buy: 'bought', cancel: 'cancelled', claim: 'claimed' };
+const mkPendingKey = () => me.uid ? 'cbt-market-pending:' + API + ':' + me.uid : null;
+function mkPending(key = mkPendingKey()) {
+  if (!key) return null;
+  if (MKT.pendingKey === key) return MKT.pending;
+  try { return JSON.parse(store.get(key)); } catch { return null; }
+}
+let mkRecoveryTimer, mkRecoveryDelay = 2000;
+function mkRecover(delay = 0) {
+  const key = mkPendingKey();
+  if (!key || !mkPending(key)) return;
+  clearTimeout(mkRecoveryTimer);
+  mkRecoveryTimer = setTimeout(() => {
+    if (key === mkPendingKey() && navigator.onLine && (!delay || mkVisible())) void mkTrade();
+  }, delay);
+}
+const mkVisible = () => !modal.hidden && sheet.querySelector('.bs.mk');
+window.addEventListener('online', () => mkRecover());
+async function mkTrade(kind, body) {
+  const key = mkPendingKey();
+  if (!key || MKT.busy) return;
+  if (MKT.protocol !== MK_PROTOCOL) {
+    if (kind) toast(MKT.protocol == null ? '경매장 정보를 확인하고 있어요.' : MK_UPDATING);
+    return;
+  }
+  const pending = mkPending(key);
+  if (kind && pending) return toast('이전 거래 결과를 확인하고 있어요.');
+  const trade = pending || (kind && { kind, body: { ...body, rid: mkRid() } });
+  if (!trade || !Object.hasOwn(MK_RESULT, trade.kind)) return;
+  const save = value => {
+    MKT.pendingKey = key;
+    MKT.pending = value;
+    if (value) store.set(key, JSON.stringify(value), true);
+    else store.del(key);
+  };
+  save(trade);
+  MKT.busy = true;
+  const redraw = () => { if (mkVisible()) reopen?.(); };
+  redraw();
+  try {
+    let j;
+    try {
+      j = await api('/api/market/v' + MK_PROTOCOL + '/' + trade.kind, trade.body);
+      if (!j?.[MK_RESULT[trade.kind]]) throw new Error('거래 응답을 확인할 수 없어요');
+    } catch (e) {
+      if (e.marketUpdate || e.status === 404) {
+        MKT.protocol = 0;
+        if (kind) toast(MK_UPDATING);
+        return;
+      }
+      if (!e.status || e.status === 401 || e.status === 426 || e.status === 429 || e.status >= 500) {
+        if (kind) {
+          toast('연결이 불안정해요. 이전 거래 결과를 자동으로 확인할게요.');
+          mkRecoveryDelay = 2000;
+        }
+        if (navigator.onLine) {
+          mkRecover(mkRecoveryDelay);
+          mkRecoveryDelay = Math.min(mkRecoveryDelay * 2, 30000);
+        }
+      } else {
+        save(null);
+        toastErr(e);
+        await mkLoad(['list', 'mine']);
+        if (mkFActive(MKT.f) && !MKT.full) await mkFind(0);
+      }
+      return;
+    }
+    save(null);
+    took(j);
+    if (j.listed) {
+      MKT.sel = null;
+      MKT.p = null;
+      toast('경매장에 ' + trade.body.price.toLocaleString() + ' G로 올렸어요');
+    }
+    if (j.bought) { toast('샀어요! 내 거래 → 모두 정산에서 받아 주세요'); sfx('coin'); }
+    if (j.cancelled) toast('등록을 취소했어요. 모두 정산을 누르면 돌려받아요');
+    if (j.claimed) {
+      const gold = j.claimed.gold ? ' +' + j.claimed.gold.toLocaleString() + ' G' : '';
+      const items = j.claimed.items?.length ? ' · 물건 ' + j.claimed.items.length + '개' : '';
+      toast('정산했어요' + gold + items);
+    }
+    await mkLoad(trade.kind === 'claim' ? ['mine'] : ['list', 'mine']);
+    if (trade.kind !== 'claim' && mkFActive(MKT.f) && !MKT.full) await mkFind(0);
+  } finally {
+    MKT.busy = false;
+    redraw();
+  }
+}
 const ldMkTxt = x => (String(x.item).startsWith('ld_') ? (x.data?.o || []).map(([k, v, q]) => `${FX_N[k]?.[0] || k} +${fq(v)}${FX_N[k]?.[1] || ''} (${ldGrade(q)[0]})`).join(' · ') : '');   // 2026-11-30 전설 요리 옵션
 const mkIcon = (item, cls = 'mk-ic') => (String(item).startsWith('ld_') && LDISH_BY[item.slice(3)] ? ldImg(LDISH_BY[item.slice(3)], cls) : MAT_BY[item] && !MAT_BY[item].food ? matImg(item, cls) : crIcon(item, cls));   // 2026-11-30 전설 요리 그림   // 2026-11-26 사용자: 가구 · 음식 · 장신구도 그 그림 (예전엔 🪑 하나라 화분도 의자로 보임)
 const mkLeft = ms => { const h = Math.max(0, ms) / 3600e3; return h >= 1 ? `${Math.floor(h)}시간` : `${Math.max(1, Math.round(h * 60))}분`; };
@@ -15293,7 +15437,11 @@ async function mkApply(k) {   // 조건이 바뀜 → (서버 검색이면 불�
   reopen?.(); const el = k && document.querySelector(`[data-f="${k}"]`); if (el && el.tagName === 'INPUT') { el.focus(); const n = el.value.length; try { el.setSelectionRange(n, n); } catch {} }
 }
 async function mkLoad(what = ['list', 'mine', 'stats']) {
-  const run = []; if (what.includes('list')) run.push(api('/api/market').then(async j => { MKT.list = j.list; MKT.total = j.total; MKT.full = !!j.full; if (mkFActive(MKT.f) && !MKT.full) await mkFind(0); }).catch(x => (MKT.list = { err: x.message })));
+  const run = []; if (what.includes('list')) run.push(api('/api/market').then(async j => {
+    const wasCompatible = MKT.protocol === MK_PROTOCOL;
+    MKT.protocol = j.marketProtocol ?? 0;
+    if (!wasCompatible && MKT.protocol === MK_PROTOCOL) mkRecover();
+    MKT.list = j.list; MKT.total = j.total; MKT.full = !!j.full; if (mkFActive(MKT.f) && !MKT.full) await mkFind(0); }).catch(x => (MKT.list = { err: x.message })));
   if (what.includes('mine')) run.push(api('/api/market/mine').then(j => (MKT.mine = j)).catch(() => {})); if (what.includes('stats')) run.push(api('/api/market/stats').then(j => (MKT.stats = j)).catch(() => {}));
   await Promise.all(run);
 }
@@ -15343,11 +15491,12 @@ function mkSpec(x) {
   document.addEventListener('scroll', hide, true); }
 const mkQTag = q => (q ? `<span class="mk2-q" style="--qc:${QCOL[q] || '#8a94a0'}">${QUAL[q]?.n || q}</span>` : '');
 function marketSheet(b, keep, go) {
+  if (!keep) mkRecover();
   if (go === 'mine' || go === 'mail') go = 'deals'; if (go) S.btab[b.id] = go;
   if (['mine', 'mail'].includes(S.btab?.[b.id])) S.btab[b.id] = 'deals';
   const tab = btab(b.id, 'buy', MK_TABS2.map(t => t[0])); reopen = () => marketSheet(b, true);
   if (!MKT.f0) { MKT.f0 = 1; MKT.f = { ...MK_F0, sort: 'low', unit: 1 }; }   // 기본: 개당 낮은 가격 순
-  if (!MKT.list || !MKT.mine || !MKT.stats || MKT.lastTab !== tab) { MKT.lastTab = tab; mkLoad().then(() => { if (!modal.hidden && sheet.querySelector('.bs.mk')) reopen?.(); }); }   /* 2026-12-02 다른 창(관리자 등)이 열려 있으면 다시 그리지 않음 */
+  if (!MKT.list || !MKT.mine || !MKT.stats || MKT.lastTab !== tab || (!keep && MKT.protocol !== MK_PROTOCOL)) { MKT.lastTab = tab; mkLoad().then(() => { if (!modal.hidden && sheet.querySelector('.bs.mk')) reopen?.(); }); }   /* 2026-12-02 다른 창(관리자 등)이 열려 있으면 다시 그리지 않음 */
   const n = v => Math.round(v || 0).toLocaleString(), mail = MKT.mine?.mail || [], open = MKT.mine?.open || [], slots = mkSlots(me), npcOn = !!MKT.stats?.npc?.buy;
   const loading = '<p class="mk2-empty">불러오는 중…</p>';
   let body = '';
@@ -15362,7 +15511,7 @@ function marketSheet(b, keep, go) {
     const nextT = (Math.floor(Date.now() / NPC_MK.supplyEvery) + 1) * NPC_MK.supplyEvery;
     const row = x => { const ol = mkOptLine(x), mine = x.seller === me.uid, inst = x.kind !== 'stack';
       MKP.set(String(x.id), x); return `<div class="mk2-tr${x.npc ? ' npc' : ''}"><div class="mk2-pc" data-mkp="${x.id}">${mkIcon(x.item, 'mk2-ic')}<div class="mk2-nm"><b>${esc(mkName(x.item))}</b>${x.data?.q || ol || x.data?.ex || x.data?.fx ? `<small>${mkQTag(x.data?.q)}${ol ? `<span class="mk2-ol">${esc(ol)}</span>` : ''}${x.data?.ex || x.data?.fx ? `<span class="mk2-ex">${wearTxt(x.data.ex || x.data.fx)}</span>` : ''}</small>` : ''}</div></div>
-        <div class="num">${n(x.qty)}</div><div class="num soft">${inst ? '-' : n(x.unit)}</div><div class="num strong">${n(x.price)}</div><div class="mk2-who"><span>${esc(x.npc ? String(x.who || '주민 상인').replace('🏪 ', '') : x.who || '')}</span><small>${mkLeft(x.exp - Date.now())} 남음</small></div>
+        <div class="num" data-label="수량">${n(x.qty)}</div><div class="num soft" data-label="개당 G">${inst ? '-' : n(x.unit)}</div><div class="num strong" data-label="총가격 G">${n(x.price)}</div><div class="mk2-who" data-label="판매자"><span>${esc(x.npc ? String(x.who || '주민 상인').replace('🏪 ', '') : x.who || '')}</span><small>${mkLeft(x.exp - Date.now())} 남음</small></div>
         <div>${mine ? '<em class="mk2-mine">내 매물</em>' : `<button type="button" class="mk2-buy" data-x="buy:${x.id}"${MKT.busy ? ' disabled' : ''}>사기</button>`}</div></div>`; };
     const err = MKT.list?.err || V.err;
     body = `<div class="mk2-cats">${MK_CATS.map(([k, t]) => `<button type="button" class="${F.cat === k ? 'on' : ''}" data-x="cat:${k}">${mkCatN(t)}</button>`).join('')}</div>
@@ -15406,12 +15555,19 @@ function marketSheet(b, keep, go) {
   }
   if (tab === 'deals') {
     const goldMail = mail.filter(x => x.kind === 'gold'), g = goldMail.reduce((a, x) => a + (x.gold || 0), 0), itemMail = mail.filter(x => x.kind !== 'gold'), H = MKT.mine?.hist || [];
-    const hist = (MKT.hall ? H : H.slice(0, 3)).map(h => { const k = h.kind, plus = k === 'sell' || k === 'claim'; return `<div class="mk2-hr"><span class="mk2-hk ${k === 'sell' ? 'ok' : ''}">${MK_HK[k] || k}</span><span class="nm">${esc(mkName(h.item || ''))}${h.qty ? ` × ${n(h.qty)}` : ''}</span><span class="num ${plus && h.gold ? 'ok' : ''}">${h.gold ? `${plus ? '+' : ''}${n(h.gold)}` : '—'}</span><small>${mkWhen(h.at)}</small></div>`; }).join('');
+    // 2026-12-02 사용자: 거래 기록 자세히 — 물품 · 수량 · 품질 · 효과 · 가격(총액 · 개당 · 수수료 · 받은 금액) · 날짜
+    const hist = (MKT.hall ? H : H.slice(0, 5)).map(h => { const k = h.kind, x = { item: h.item, data: h.data || {} }, ol = h.item ? mkOptLine(x) : '', q = h.data?.q, P = h.price || 0, qn = h.qty || 0;
+      const money = k === 'sell' ? `<span>판매가 ${n(P)} G${qn > 1 ? ` · 개당 ${n(Math.round(P / qn))}` : ''}</span><span>수수료 ${n(Math.max(0, P - (h.gold || 0)))}</span><b class="ok">받은 금액 +${n(h.gold)} G</b>`
+        : k === 'buy' || k === 'npc_sell' ? `<span>${qn > 1 ? `개당 ${n(Math.round((h.gold || P) / qn))} · ` : ''}</span><b class="dn">−${n(h.gold || P)} G</b>`
+        : k === 'list' ? `<span>${qn > 1 ? `개당 ${n(Math.round((h.gold || P) / qn))} · ` : ''}등록가</span><b>${n(h.gold || P)} G</b>`
+        : `<span>${k === 'expire' ? '기간이 지나 정산함으로' : '정산함으로 돌아옴'}</span>`;
+      const when = k === 'sell' || k === 'buy' || k === 'npc_sell' ? `${k === 'sell' ? '판매' : '구매'} ${mkWhen(h.at)}${h.lat && k === 'sell' ? ` · 등록 ${mkWhen(h.lat)}` : ''}` : `${MK_HK[k] || k} ${mkWhen(h.at)}`;
+      return `<div class="mk2-hc"><span class="mk2-hk ${k === 'sell' ? 'ok' : ''}">${MK_HK[k] || k}</span>${h.item ? mkIcon(h.item, 'mk2-ic') : ''}<div class="mk2-hm"><b>${esc(mkName(h.item || ''))}${qn ? ` × ${n(qn)}` : ''} ${mkQTag(q)}</b>${ol ? `<small class="mk2-ol">${esc(ol)}</small>` : ''}<div class="mk2-hp">${money}</div><small class="mk2-hw">${when}</small></div></div>`; }).join('');
     body = `<div class="mk2-claim"><div><span>정산 가능한 골드</span><b class="${g ? 'ok' : ''}">${n(g)} G</b></div><div class="mk2-cm"><span>${mail.length ? `정산 대기 ${mail.length}건` : '정산할 것 없음'}</span>${itemMail.length ? `<small>물건 ${itemMail.length}개도 함께 받아요 (${itemMail.slice(0, 3).map(x => esc(mkName(x.item))).join(', ')}${itemMail.length > 3 ? ' 등' : ''})</small>` : g ? '<small>판매 완료된 금액</small>' : ''}</div><button type="button" class="mk2-claimb" data-x="claim"${mail.length && !MKT.busy ? '' : ' disabled'}>모두 정산</button></div>
       <div class="mk2-sh"><h5>판매 중</h5><span>${open.length} / ${slots}칸 · 등록 기한 ${MK.hours}시간</span></div>
-      ${open.length ? `<div class="mk2-tbl deals"><div class="mk2-th"><div>품목</div><div class="num">수량</div><div class="num">등록 총액 G</div><div class="num">남은 시간</div><div class="num">관리</div></div><div class="mk2-tb">${open.map(x => `<div class="mk2-tr"><div class="mk2-pc">${mkIcon(x.item, 'mk2-ic')}<div class="mk2-nm"><b>${esc(mkName(x.item))}</b>${x.data?.q || mkOptLine(x) ? `<small>${mkQTag(x.data?.q)}${mkOptLine(x) ? `<span class="mk2-ol">${esc(mkOptLine(x))}</span>` : ''}</small>` : ''}</div></div><div class="num">${n(x.qty)}</div><div class="num strong">${n(x.price)}</div><div class="num soft">${x.exp > Date.now() ? mkLeft(x.exp - Date.now()) : '만료 처리 중'}</div><div class="num"><button type="button" class="mk2-b" data-x="cancel:${x.id}">등록 취소</button></div></div>`).join('')}</div></div>`
+      ${open.length ? `<div class="mk2-tbl deals"><div class="mk2-th"><div>품목</div><div class="num">수량</div><div class="num">등록 총액 G</div><div class="num">남은 시간</div><div class="num">관리</div></div><div class="mk2-tb">${open.map(x => `<div class="mk2-tr"><div class="mk2-pc">${mkIcon(x.item, 'mk2-ic')}<div class="mk2-nm"><b>${esc(mkName(x.item))}</b>${x.data?.q || mkOptLine(x) ? `<small>${mkQTag(x.data?.q)}${mkOptLine(x) ? `<span class="mk2-ol">${esc(mkOptLine(x))}</span>` : ''}</small>` : ''}</div></div><div class="num" data-label="수량">${n(x.qty)}</div><div class="num strong" data-label="등록 총액 G">${n(x.price)}</div><div class="num soft" data-label="남은 시간">${x.exp > Date.now() ? mkLeft(x.exp - Date.now()) : '만료 처리 중'}</div><div class="num"><button type="button" class="mk2-b" data-x="cancel:${x.id}">등록 취소</button></div></div>`).join('')}</div></div>`
         : '<div class="mk2-empty row">등록한 매물이 없어요. <button type="button" class="mk2-b" data-x="tosell">물건 팔기</button></div>'}
-      <div class="mk2-sh"><h5>최근 거래 기록</h5>${H.length > 3 ? `<button type="button" class="mk2-b" data-x="hall">${MKT.hall ? '접기' : `전체 기록 (${H.length})`}</button>` : ''}</div>
+      <div class="mk2-sh"><h5>최근 거래 기록</h5>${H.length > 5 ? `<button type="button" class="mk2-b" data-x="hall">${MKT.hall ? '접기' : `전체 기록 (${H.length})`}</button>` : ''}</div>
       ${H.length ? `<div class="mk2-hist">${hist}</div>` : '<p class="mk2-empty">아직 거래 기록이 없어요</p>'}`;
   }
   if (tab === 'stats') {
@@ -15421,11 +15577,11 @@ function marketSheet(b, keep, go) {
     rows.sort(SS.sort === 'name' ? (a, c) => mkName(a[0]).localeCompare(mkName(c[0])) : SS.sort === 'lo' ? (a, c) => (a[1].o?.lo ?? Infinity) - (c[1].o?.lo ?? Infinity) : (a, c) => (c[1].s?.q || 0) - (a[1].s?.q || 0) || (c[1].o?.q || 0) - (a[1].o?.q || 0));
     body = `<div class="mk2-find"><input class="mk2-in grow" data-ss="q" type="search" placeholder="품목 이름 검색" value="${esc(SS.q)}"><select class="mk2-in" data-ss="cat">${MK_CATS.map(([k, t]) => `<option value="${k}"${SS.cat === k ? ' selected' : ''}>${k === 'all' ? '모든 분류' : mkCatN(t)}</option>`).join('')}</select><select class="mk2-in" data-ss="sort">${[['vol', '거래량 많은 순'], ['lo', '최저가 낮은 순'], ['name', '이름 순']].map(([k, t]) => `<option value="${k}"${SS.sort === k ? ' selected' : ''}>${t}</option>`).join('')}</select></div>
       <div class="mk2-meta"><span>최근 24시간 기준</span><details class="mk2-npc"><summary>주민 상인 공급 정보 ›</summary><p>${st.npc?.sell ? '재료가 모자라면 주민 상인이 1시간마다 묶음을 올려요.' : '지금은 주민 상인 공급이 꺼져 있어요.'} ${st.npc?.buy ? '주민 상인이 일부 물건을 사 가요.' : '주민 상인 구매는 꺼져 있어요 (유저끼리만 거래).'}</p></details></div>
-      ${!MKT.stats ? loading : rows.length ? `<div class="mk2-tbl stats"><div class="mk2-th"><div>품목</div><div class="num">24시간 판매 수량</div><div class="num">현재 매물</div><div class="num">최저 개당 G</div><div></div></div><div class="mk2-tb" data-sc="mks">${rows.map(([k, v]) => `<div class="mk2-tr"><div class="mk2-pc">${mkIcon(k, 'mk2-ic')}<div class="mk2-nm"><b>${esc(mkName(k))}</b></div></div><div class="num">${v.s ? `${n(v.s.q)}개` : '<span class="soft">거래 없음</span>'}</div><div class="num">${v.o ? `${n(v.o.n)}건 · ${n(v.o.q)}개` : '<span class="soft">매물 없음</span>'}</div><div class="num strong">${v.o ? n(Math.round(v.o.lo)) : '-'}</div><div class="num">${v.o ? `<button type="button" class="mk2-b" data-x="see:${k}">매물 보기</button>` : ''}</div></div>`).join('')}</div></div>` : `<div class="mk2-empty">${q || SS.cat !== 'all' ? '조건에 맞는 품목이 없어요' : '아직 시세 기록이 없어요'}</div>`}
+      ${!MKT.stats ? loading : rows.length ? `<div class="mk2-tbl stats"><div class="mk2-th"><div>품목</div><div class="num">24시간 판매 수량</div><div class="num">현재 매물</div><div class="num">최저 개당 G</div><div></div></div><div class="mk2-tb" data-sc="mks">${rows.map(([k, v]) => `<div class="mk2-tr"><div class="mk2-pc">${mkIcon(k, 'mk2-ic')}<div class="mk2-nm"><b>${esc(mkName(k))}</b></div></div><div class="num" data-label="24시간 판매 수량">${v.s ? `${n(v.s.q)}개` : '<span class="soft">거래 없음</span>'}</div><div class="num" data-label="현재 매물">${v.o ? `${n(v.o.n)}건 · ${n(v.o.q)}개` : '<span class="soft">매물 없음</span>'}</div><div class="num strong" data-label="최저 개당 G">${v.o ? n(Math.round(v.o.lo)) : '-'}</div><div class="num">${v.o ? `<button type="button" class="mk2-b" data-x="see:${k}">매물 보기</button>` : ''}</div></div>`).join('')}</div></div>` : `<div class="mk2-empty">${q || SS.cat !== 'all' ? '조건에 맞는 품목이 없어요' : '아직 시세 기록이 없어요'}</div>`}
       <p class="mk2-foot">실제 체결가와 등록가는 달라요. 거래가 없으면 추정 시세를 만들지 않아요.</p>
       ${TEST_SRV ? `<details class="mk2-dev"><summary>개발자 (테스트 서버만)</summary><p>주민 상인 구매 ${npcOn ? `켜짐 · 오늘 남은 예산 ${n(st.npc?.left)} / ${n(st.npc?.budget)}` : '꺼짐'} · 공급 ${st.npc?.sell ? '켜짐' : '꺼짐'}</p><div><button type="button" class="mk2-b" data-x="dev:item">가상 장신구 만들기</button><button type="button" class="mk2-b" data-x="dev:npc">주민 상인 구매 ${npcOn ? '끄기' : '켜기 (예산 500만)'}</button><button type="button" class="mk2-b" data-x="dev:sup">공급 ${st.npc?.sell ? '끄기' : '켜기'}</button><button type="button" class="mk2-b" data-x="dev:tick">시간 +10분 (크론)</button></div></details>` : ''}`;
   }
-  bsOpen(b, { cls: 'mk mk2', tag: `필요한 물건을 사고, 남는 물건을 팔아요. <button type="button" class="mini mk-re" data-x="mkre"${MKT.busy ? ' disabled' : ''}>🔄 새로고침</button>`, wal: ['gold'],   /* 2026-12-02 사용자: 새로고침 버튼 */ tabs: MK_TABS2.map(([k, t]) => [k, t, k === 'deals' && mail.length ? mail.length : '']), tab, body,
+  bsOpen(b, { cls: 'mk mk2', tag: `필요한 물건을 사고, 남는 물건을 팔아요. <button type="button" class="mini mk-re" data-x="mkre"${MKT.busy ? ' disabled' : ''}>🔄 새로고침</button>${MKT.protocol != null && MKT.protocol !== MK_PROTOCOL ? ' <span role="status">경매장 업데이트 중</span>' : mkPending() ? ' <span role="status">이전 거래 결과 확인 중</span>' : ''}`, wal: ['gold'],   /* 2026-12-02 사용자: 새로고침 버튼 */ tabs: MK_TABS2.map(([k, t]) => [k, t, k === 'deals' && mail.length ? mail.length : '']), tab, body,
     ready: el => {
       const qi = el.querySelector('#mkQty'); if (qi) { qi.addEventListener('change', () => mkSetQty(+qi.value)); qi.addEventListener('keydown', e => e.stopPropagation()); }
       const pi = el.querySelector('#mkP'); if (pi) { pi.addEventListener('change', () => { const x = Math.floor(+pi.value); MKT.p = Number.isSafeInteger(x) && x > 0 ? x : null; reopen?.(); }); pi.addEventListener('keydown', e => e.stopPropagation()); }
@@ -15456,15 +15612,13 @@ function marketSheet(b, keep, go) {
       if (a === 'mset') { MKT.m = +v; MKT.p = null; return reopen?.(); }
       if (x === 'list') { const sel = MKT.sel; if (!sel || MKT.busy) return; const qty = sel.kind === 'stack' ? Math.max(1, Math.min(sel.have, MK.qtyMax, Math.floor(+($('#mkQty')?.value || MKT.qty)) || 1)) : 1, it = { kind: sel.kind, item: sel.item, qty, data: sel.data || {} }, vv = mkValue(it), m = Math.max(-MK_DISC, Math.min(mkMarginMax(it), MKT.m)), direct = MKT.p != null && mkPriceFree(MKT.p), P = direct ? MKT.p : mkPrice(vv, m);
         if (!await ask(`${mkName(sel.item)}${sel.kind === 'stack' ? ` ${qty}개` : ''}\n등록 총액 ${P.toLocaleString()} G\n팔리면 수수료 빼고 ${mkFee(P).seller.toLocaleString()} G를 받아요 (내 거래 → 정산)`, { title: '경매장 등록', ok: '등록' })) return;
-        MKT.busy = true; reopen?.(); const j = await act('/api/market/list', { rid: mkRid(), kind: sel.kind, item: sel.item, qty, inst: sel.inst || undefined, price: P, want: P })   /* 2026-12-01 사용자: 화면에 보인 가격 그대로 올림 (마진 대신 총액을 보냄) */.finally(() => { MKT.busy = false; });
-        if (j) { toast(`경매장에 ${P.toLocaleString()} G로 올렸어요`); MKT.sel = null; MKT.p = null; await mkLoad(['list', 'mine']); } return reopen?.(); }
+        return mkTrade('list', { kind: sel.kind, item: sel.item, qty, inst: sel.inst || undefined, price: P, want: P }); }
       if (a === 'buy') { const it = [...(Array.isArray(MKT.list) ? MKT.list : []), ...(Array.isArray(MKT.res) ? MKT.res : [])].find(q => q.id === v); if (!it || MKT.busy) return; const g0 = Math.floor(me.gold || 0);
         if (g0 < it.price) return toast(`골드가 모자라요 (${(it.price - g0).toLocaleString()} G 부족)`);
         if (!await ask(`${mkName(it.item)}${it.kind === 'stack' ? ` × ${it.qty}` : ''}${it.data?.q ? ` (${QUAL[it.data.q]?.n || ''})` : ''}\n총액 ${it.price.toLocaleString()} G\n구매 뒤 잔액 ${(g0 - it.price).toLocaleString()} G\n산 물건은 내 거래 → 정산에서 받아요`, { title: '구매 확인', ok: '구매' })) return;
-        MKT.busy = true; reopen?.(); const j = await act('/api/market/buy', { rid: mkRid(), id: it.id, want: it.price }).finally(() => { MKT.busy = false; }); await mkLoad(['list', 'mine']); if (mkFActive(MKT.f) && !MKT.full) await mkFind(0);
-        if (j) { toast('샀어요! 내 거래 → 모두 정산에서 받아 주세요'); sfx('coin'); } return reopen?.(); }   // 검색 조건 · 스크롤은 그대로
-      if (a === 'cancel') { if (!await ask('이 매물의 등록을 취소할까요?\n물건은 내 거래 → 정산으로 돌아와요', { title: '등록 취소', ok: '등록 취소' })) return; const j = await act('/api/market/cancel', { rid: mkRid(), id: v }); await mkLoad(['list', 'mine']); if (j) toast('등록을 취소했어요. 모두 정산을 누르면 돌려받아요'); return reopen?.(); }
-      if (x === 'claim') { if (MKT.busy) return; MKT.busy = true; reopen?.(); const j = await act('/api/market/claim', { rid: mkRid() }).finally(() => { MKT.busy = false; }); await mkLoad(['mine']); if (j?.claimed) toast(`정산했어요${j.claimed.gold ? ` +${j.claimed.gold.toLocaleString()} G` : ''}${j.claimed.items?.length ? ` · 물건 ${j.claimed.items.length}개` : ''}`); return reopen?.(); }
+        return mkTrade('buy', { id: it.id, want: it.price }); }
+      if (a === 'cancel') { if (!await ask('이 매물의 등록을 취소할까요?\n물건은 내 거래 → 정산으로 돌아와요', { title: '등록 취소', ok: '등록 취소' })) return; return mkTrade('cancel', { id: v }); }
+      if (x === 'claim') return mkTrade('claim', {});
       if (x === 'hall') { MKT.hall = !MKT.hall; return reopen?.(); }
       if (x === 'tosell') return marketSheet(b, true, 'sell');
       if (a === 'see') { MKT.f = { ...MK_F0, sort: 'low', unit: 1, q: mkName(x.slice(4)) }; MKT.res = null; S.btab[b.id] = 'buy'; MKT.lastTab = 'buy'; if (mkFActive(MKT.f) && !MKT.full) await mkFind(0); return reopen?.(); }   // 시세 → 사기 (그 품목 검색)
@@ -16514,7 +16668,7 @@ async function api0(path, body, opts = {}) {
   if (r.status === 401 && token && !opts.quiet401) { token = null; store.del('cbt-token'); }
   if (r.status === 503 && j.error) showMaint(j.error);
   if (r.status === 426 && j.old && !verNew) { let tried = null; try { tried = JSON.parse(sessionStorage.getItem('cbt-verto') || 'null'); } catch {} if (!(tried && Date.now() - tried.at < 60e3)) { verNew = true; verTo = j.ver || ''; reloadSoon(); } }   /* 1분 안에 또 새로 고치지 않게 (혹시 서버와 사이트가 잠깐 어긋나도 계속 새로 고침하지 않게) */   // 2026-11-28 서버가 예전 화면이라고 거절 → 바로 새로 고침 (10초 알림)
-  if (!r.ok) { const e = new Error(j.error || `문제가 생겼어요 (${r.status})`); e.status = r.status; throw e; }
+  if (!r.ok) { const e = new Error(j.error || `문제가 생겼어요 (${r.status})`); e.status = r.status; if (j.marketUpdate === true) e.marketUpdate = true; throw e; }
   return j;
 }
 // 서버에서 받은 내 정보로 캐릭터 맞추기

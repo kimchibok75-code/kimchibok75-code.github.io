@@ -29,8 +29,12 @@ const avg = s => { let n0 = 0, v0 = 0; for (let i = 0; i < 20000; i++) { const o
 const [nLo, qLo] = avg(0), [nHi, qHi] = avg(1); ok(G.LD_FX.sMode === 'lin' && nHi === 1 && nLo === 1 && qHi > qLo * 3.5, `비싼 재료일수록 옵션 값이 큼 (lin, 범위 대비 평균 ${qLo.toFixed(2)} → ${qHi.toFixed(2)})`);
 ok(Array.from({ length: 2000 }, () => { const s = Math.random(); return [s, G.ldRoll(s)]; }).every(([s, o]) => o.length === 1 && o.every(([k, v]) => v >= G.GOURMET[k].lo * G.ldMul(s) - .001 && v <= G.GOURMET[k].hi * G.ldMul(s) + .001)), '옵션 1개 · 범위 × 재료 배율 안');
 { const go = G.ldGradeOdds(.7); let c = { 최상: 0, 상: 0, 중: 0, 하: 0 }; for (let i = 0; i < 40000; i++) c[G.ldGrade(G.ldRoll(.7)[0][2])[0]]++; ok(Object.keys(c).every(g => Math.abs(c[g] / 40000 - go[g]) < .012), `화면 등급 확률(ldGradeOdds)이 실제 굴림과 같음 ${JSON.stringify(c)}`); }
-{ ok(G.LD_FX.soft === G.GM_SOFT.B10 && Math.abs(G.gmApply('atkP', 1000) - 10) < 1e-6 && Math.abs(G.gmApply('atkP', 1) - 10 * (1 - Math.exp(-.1))) < 1e-9 && G.gmApply('crit', 1e6) <= 4 && G.gmApply('lucky', 1e6) <= .6, 'B10 연착륙: 적용값 = C × (1 − e^(−쌓임/C)), 최대 공격 10% · 치명 4%p · 대박 0.6%p'); }
-const gc = R.newCharacter(); G.gmEat(gc, [['atkP', 10], ['crit', 1]]); const ad = G.gmEat(gc, [['atkP', 10]]); const ap = 10 * (1 - Math.exp(-2)), cp = 4 * (1 - Math.exp(-.25)); ok(gc.life.gm.atkP === 20 && ad.atkP === 10 && Math.abs(R.statFx(gc).atkP - ap - (R.statFx({ ...gc, life: { ...gc.life, gm: {} } }).atkP || 0)) < .01 && Math.abs(R.pureFx(gc).crit - cp - (R.pureFx({ ...gc, life: { ...gc.life, gm: {} } }).crit || 0)) < .01, `먹으면 쌓인 값(원시)은 그대로 · 효과는 연착륙 적용값 (공격 쌓임 20 → 적용 ${ap.toFixed(3)}, 치명 1 → ${cp.toFixed(3)})`);
+ok(G.gmCap('atkP') === null && G.gmApply('atkP', 1000) === 1000 && G.gmApply('crit', 8) === 8 && G.gmApply('lucky', 2) === 2, '미식 공격 · 치명 · 대박에 상한 없이 적용');
+const gc = R.newCharacter();
+G.gmEat(gc, [['atkP', 10], ['crit', 1]]);
+const ad = G.gmEat(gc, [['atkP', 10]]);
+const gcBase = { ...gc, life: { ...gc.life, gm: {} } };
+ok(gc.life.gm.atkP === 20 && ad.atkP === 10 && Math.abs(R.statFx(gc).atkP - (R.statFx(gcBase).atkP || 0) - 20) < .01 && Math.abs(R.pureFx(gc).crit - (R.pureFx(gcBase).crit || 0) - 1) < .01, '전설 요리의 누적 공격 20 · 치명 1이 능력치에 적용');
 ok(!R.TITLES.some(t => t.id.startsWith('ld_')), '전설 요리 칭호(능력치)는 없앰');
 const go = G.ldGradeOdds(.37); ok(Math.abs(Object.values(go).reduce((a, v) => a + v, 0) - 1) < 1e-9, '확률 표 합 100%');
 const old = R.fixLife({ ldb: { dragon_feast: 2 }, ldr: { dragon_feast: [1, 'f32', 'c40'] } }); ok(old.ldi.length === 2 && old.ldi[0].d === 'f32_c40' && old.ldr.f32_c40 && !old.ldb, '예전 가진 전설 요리 → 새 형식으로 옮김');

@@ -172,9 +172,11 @@ async function cafeNew(force) {   // 2026-11-26 사용자: 자동 갱신 30분 �
   } catch { CAFE_MEM.at = Date.now() - 1740e3; }
   return CAFE_MEM.v || { items: [] };
 }
+const MARKET_PROTOCOL = 1;
+const MARKET_TRADE_PATH = /^\/api\/market\/v(\d+)\/(list|buy|cancel|claim)$/;
 async function route(req, env, url) {
   const p = url.pathname, m = req.method;
-  if (p === '/' || p === '/api/health') { const M = await maintGet(env); return json({ ok: true, name: '치복 온라인 서버', stage: 4, maint: M.on ? (M.msg || MAINT_MSG) : '', full: Date.now() - D1_FULL < 10 * 60e3 ? 1 : 0 }); }   // full = 최근 10분 안에 D1 한도 초과를 봄
+  if (p === '/' || p === '/api/health') { const M = await maintGet(env); return json({ ok: true, name: '치복 온라인 서버', stage: 4, build: env.WORKER_VERSION?.id || null, marketProtocol: MARKET_PROTOCOL, maint: M.on ? (M.msg || MAINT_MSG) : '', full: Date.now() - D1_FULL < 10 * 60e3 ? 1 : 0 }); }   // full = 최근 10분 안에 D1 한도 초과를 봄
   if (m === 'GET' && p === '/api/cafe') return json(await cafeNew(url.searchParams.get('force') === '1'));   // 2026-11-26 force=1: 게시판 갱신 버튼 (서버도 1분에 한 번까지)   // 2026-11-26 팬카페 게시판: 네이버 카페 최신 글 (5분 기억, 누구나)
   if (m === 'GET' && p === '/api/mods-order') return json(await modOrderGet(env));   // 누구나 읽기 (홈페이지 모드 추천 순서)
   if (m === 'POST' && p === '/api/signup') return signup(req, env);
@@ -191,7 +193,7 @@ async function route(req, env, url) {
   if (m === 'GET' && p === '/api/chzzk/check') return chzzkCheck(env, s.user);
   if (m === 'GET' && p === '/api/rank') return rankList(env, s.user, url.searchParams.get('k'));
   if (m === 'GET' && p === '/api/market' && /^(localhost|127\.0\.0\.1)$/.test(url.hostname)) await mkTick(env, Date.now()).catch(() => {});   // 2026-11-25 테스트 서버는 크론이 안 돌아서 경매장을 열 때 대신 (차례마다 한 번)
-  if (m === 'GET' && p === '/api/market') { let f = {}; try { f = JSON.parse(url.searchParams.get('f') || '{}') || {}; } catch {} if (url.searchParams.get('cat')) f.cat = url.searchParams.get('cat'); return json(await mkBrowse(env, s.user, f, url.searchParams.get('page'))); }   // 2026-11-25 경매장
+  if (m === 'GET' && p === '/api/market') { let f = {}; try { f = JSON.parse(url.searchParams.get('f') || '{}') || {}; } catch {} if (url.searchParams.get('cat')) f.cat = url.searchParams.get('cat'); return json({ ...await mkBrowse(env, s.user, f, url.searchParams.get('page')), marketProtocol: MARKET_PROTOCOL }); }   // 2026-11-25 경매장
   if (m === 'GET' && p === '/api/market/mine') return json(await mkMine(env, s.user));
   if (m === 'GET' && p === '/api/acc') return json(await accList(env, s.user));
   if (m === 'GET' && p === '/api/house/room') return json(await houseRoom(env, url.searchParams.get('id')));   // 2026-11-25 집 안 (단계 · 가구)   // 2026-11-25 내 장신구 전부
@@ -232,8 +234,12 @@ async function route(req, env, url) {
   if (m === 'POST' && p === '/api/tips') return tipsWrite(req, env, s.user);
   if (m === 'POST' && p === '/api/tips/edit') return tipsEdit(req, env, s.user);
   if (m === 'POST' && p === '/api/tips/del') return tipsDel(req, env, s.user);
-  const g = GAME[p];
-  if (m === 'POST' && g && !/^(localhost|127\.0\.0\.1)$/.test(url.hostname) && !(await verOk(req))) return json({ error: '게임이 새로 바뀌었어요. 새로 고침할게요', ver: VER.cur, old: 1 }, 426);   // 2026-11-28 예전 화면 막기
+  const tradeRoute = m === 'POST' && MARKET_TRADE_PATH.exec(p);
+  if (tradeRoute && tradeRoute[1] !== String(MARKET_PROTOCOL)) {
+    return json({ error: '경매장을 업데이트하고 있어요. 잠시 뒤 다시 열어 주세요.', marketUpdate: true }, 409);
+  }
+  const g = GAME[tradeRoute ? '/api/market/' + tradeRoute[2] : p];
+  if (m === 'POST' && g && !tradeRoute && !/^(localhost|127\.0\.0\.1)$/.test(url.hostname) && !(await verOk(req))) return json({ error: '게임이 새로 바뀌었어요. 새로 고침할게요', ver: VER.cur, old: 1 }, 426);   // 2026-11-28 예전 화면 막기
   if (m === 'POST' && g) { const b = await readBody(req); if (b && typeof b === 'object') { for (const k of Object.keys(b)) if (k[0] === '_') delete b[k]; if (/^(localhost|127\.0\.0\.1)$/.test(url.hostname)) b._local = 1; }   // 2026-11-21 _로 시작하는 값은 서버 안에서만 씀 (예: 분수 _o를 보내 잭팟을 고르는 것 막기) · 2026-11-23 _local = 이 컴퓨터 테스트 서버
     try { return await play(env, s.user, (c, at, out) => { statIn(c, b.st); jailCheck(c, p, at); return g(c, b, at, out, env, s.user); }, b.pu && typeof b.pu === 'object' ? b.pu : null, b.hk && typeof b.hk === 'object' ? (b._local ? b.hk : { k: b.hk.k, ...(b.hk.b > 0 && { b: Math.min(12, Math.floor(+b.hk.b) || 0), bk: b.hk.bk && typeof b.hk.bk === 'object' ? b.hk.bk : null }) }) : null); } catch (e) {   /* hk.ex(3배속 시계)는 이 컴퓨터 테스트 서버만 */ if (e instanceof HttpError && e.status === 400) await bumpReject(env, s.user.id); throw e; } }
   if (m === 'POST' && p === '/api/password') return changePw(req, env, s);
@@ -414,7 +420,7 @@ function meOut(user, c) {
     char: { face: c.face, body: c.body, eyes: c.eyes, hat: c.hat, hair: c.hair, hairC: c.hairC, hatHair: c.hatHair, suit: c.suit, wsk: c.wsk, intro: c.intro, title: c.title, x: c.x, y: c.y, lv: c.lv, exp: c.exp, gold: c.gold,
       str: c.str, dex: c.dex, int: c.int, luk: c.luk, points: c.points, hp: c.hp, equip: c.equip, bag: c.bag, hats: c.hats, pots: c.pots, potAt: c.potAt,
       cls: c.cls, enh: c.enh, gacha: c.gacha, preset: c.preset, acc: c._acc || [], furn: c._furn || [], life: lifeOut(c.life), presets: c.presets.map((p, i) => (i === c.preset ? { ...p, s: [c.str, c.dex, c.int, c.luk] } : p)),
-      hunt: h ? { f: h.f, start: h.start, t: Math.round(h.t), boss: h.boss, kills: h.kills, exp: h.exp, gold: h.gold, drops: h.drops, dk: h.dk || {}, dl: h.dl ?? null, ...(h.ld && { ld: { at: h.ld.at, lv: h.ld.lv, bk: h.ld.bk || 0, ex: h.ld.ex || 0 } }) } : null,
+      hunt: h ? { f: h.f, start: h.start, t: Math.round(h.t), boss: h.boss, kills: h.kills, exp: h.exp, gold: h.gold, drops: h.drops, dk: h.dk || {}, dl: h.dl ?? null, ...(h.ld && { ld: { at: h.ld.at, lv: h.ld.lv, bk: h.ld.bk || 0, ex: h.ld.ex || 0, m: h.ld.m || {} /* 2026-12-02 새로 고쳐도 이번 던전 전리품 수 */ } }) } : null,
       job: c.jobAt ? { at: c.jobAt, left: Math.max(0, Math.ceil((c.jobAt + JOB.sec * 1000 - Date.now()) / 1000)), pay: Math.round(JOB.pay(cafeLv(c)) * cafeMul(derive(c).fx)) } : null },
   };
 }
@@ -604,8 +610,16 @@ async function play(env, user, fn, pu, hk) {   // hk: 사냥 중 화면에서 �
       catch (e) {
         const em = String(e?.message || e);
         if (/mk_g_char/.test(em)) continue;   // 캐릭터가 그 사이 바뀜 → 다시 읽고 다시 (거래 문장도 다시 만듦)
-        if (/mk_req/.test(em)) { const pr = await env.DB.prepare('SELECT res FROM mk_req WHERE rid = ?').bind(res.rid || '').first(); if (pr) return json({ ...JSON.parse(pr.res), dup: 1, me: meOut(user, toChar(await env.DB.prepare('SELECT * FROM characters WHERE user_id = ?').bind(user.id).first())) }); }
-        const g = Object.keys(MK_GUARD_MSG).find(k => em.includes(k)); if (g) fail(409, MK_GUARD_MSG[g]);
+        const g = Object.keys(MK_GUARD_MSG).find(k => em.includes(k));
+        if (res.rid && (g || /mk_req/.test(em))) {
+          // A replay can hit the listing or mail guard before reaching the request insert.
+          const prior = await env.DB.prepare('SELECT res FROM mk_req WHERE rid = ? AND uid = ?').bind(res.rid, user.id).first();
+          if (prior) {
+            const saved = await env.DB.prepare('SELECT * FROM characters WHERE user_id = ?').bind(user.id).first();
+            return json({ ...JSON.parse(prior.res), dup: 1, me: meOut(user, toChar(saved)) });
+          }
+        }
+        if (g) fail(409, MK_GUARD_MSG[g]);
         throw e;
       }
       mkBrowseReset(); delete res.tx;

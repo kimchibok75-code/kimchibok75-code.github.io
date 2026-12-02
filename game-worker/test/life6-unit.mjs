@@ -1,6 +1,6 @@
 // 생활 6단계 시험 (서버 없이): node game-worker/test/life6-unit.mjs
 // 경제 재조정 · 대체/승급 제작법 비율 · 장신구 칸 수 상한 · 식재료 손질 수율 · 요리 효과 범위 · 경매장 마진
-import { newCharacter, derive, statFx, pureFx, accCap, accCapMul, accSlotsOpen, accFx, ACC_OPT, foodFx, foodOn, FOOD_LIST, FISH_LIST, CROP_LIST, raidDerive, gdgDerive, raidDps, foodCraftMul } from '../../assets/js/game-rules.js';
+import { newCharacter, derive, statFx, pureFx, accCap, accSlotsOpen, accFx, foodFx, foodOn, FOOD_LIST, FISH_LIST, CROP_LIST, raidDerive, gdgDerive, raidDps, foodCraftMul } from '../../assets/js/game-rules.js';
 import { MAT_BY, ECON_OF, ECON_TIER, PREP_FISH, PREP_CROP, lifeXpBonus, LIFE_BONUS_NEW_CAP } from '../../assets/js/game-life.js';
 import { RECIPES, recB, cqView } from '../../assets/js/game-craft.js';
 import { mkMarginMax, mkStackOk, mkCatOf, NPC_MK } from '../../assets/js/game-market.js';
@@ -12,12 +12,16 @@ for (const r of RECIPES.filter(r => !r.uniq && !MAT_BY[r.out]?.food)) { const pe
   if (r.up) ok(x >= 1.15 && x <= 1.4, `승급 ${r.id} ×${x.toFixed(2)}`); else if (r.alt) ok(x >= 1 && x <= 1.25, `대체 ${r.id} ×${x.toFixed(2)}`); else if (RECIPES.find(q => q.out === r.out) === r) ok(Math.abs(x - 1) < .01, `정규 ${r.id} = 기준 가치`); }
 ok(RECIPES.filter(r => r.bld === 'restaurant' && !r.lure && !r.big).length === 10, '레스토랑 요리 10종 (7단계 특수 미끼 · 비료 · 대용량 제외)');
 for (const F of FOOD_LIST.filter(F => F.id !== 'food_legend_meh' && !F.big)) { const r = RECIPES.find(q => q.out === F.id); ok(r && recB(r) === F.v && MAT_BY[F.id].v === F.v, `${F.n} 값 = 원가 ${F.v}`); }
-// 2) 장신구 칸 수 상한
-ok(accCapMul(6) === .6 && accCapMul(17) === 1 && Math.abs(accCapMul(11.5) - .8) < 1e-9, '상한 배율 6칸 60% · 17칸 100%');
-const c = newCharacter(); ok(accSlotsOpen(c) === 6 && accCap(c, 'atkP') === Math.round(ACC_OPT.atkP.cap * .6 * 100) / 100 && accCap(c, 'lxAll') === ACC_OPT.lxAll.cap, '기본 6칸: 공격력 상한 60% · 생활 옵션은 그대로');
-c.life.accBuy = { ring: 8, neck: 1, brace: 2 }; ok(accSlotsOpen(c) === 17 && accCap(c, 'atkP') === ACC_OPT.atkP.cap, '17칸: 최종 상한');
-c.life.jw = { ring: ['a'] }; c._acc = [{ uuid: 'a', tpl: 'ring_copper', data: { o: [{ k: 'attack', v: 99 }] } }]; ok(accFx(c).atkP === ACC_OPT.atkP.cap, '17칸 공격력 적용 = 상한');
-c.life.accBuy = {}; ok(accFx(c).atkP === accCap(c, 'atkP'), '6칸 공격력 적용 = 60% 상한');
+// 2) 장신구 칸 해금과 상한 없는 효과 합산
+const c = newCharacter();
+ok(accSlotsOpen(c) === 6 && accCap(c, 'atkP') === Infinity && accCap(c, 'lxAll') === Infinity, '기본 6칸: 전투 · 생활 옵션 상한 없음');
+c.life.accBuy = { ring: 8, neck: 1, brace: 2 };
+ok(accSlotsOpen(c) === 17 && accCap(c, 'atkP') === Infinity, '17칸 해금 후에도 공격력 상한 없음');
+c.life.jw = { ring: ['a', 'b'] };
+c._acc = ['a', 'b'].map(uuid => ({ uuid, tpl: 'ring_copper', data: { o: [{ k: 'attack', v: 99 }] } }));
+ok(accFx(c).atkP === 198, '17칸: 같은 공격 옵션을 전부 더함');
+c.life.accBuy = {};
+ok(accFx(c).atkP === 198, '기본 6칸도 같은 공격 옵션을 전부 더함');
 // 3) 손질 수율: 값 차이 ±33% 안 · 작은 것은 손질 불가 · 전설 표시
 for (const [L, P, nm] of [[FISH_LIST, PREP_FISH, '물고기'], [CROP_LIST, PREP_CROP, '작물']]) {
   const bad = L.filter(x => { const p = P[x.id]; if (!p) return false; if (x.grade === 'legend') return p.n < 100 || p.n > 250;   /* 2026-12-02 전설은 100 ~ 250개 고정 범위 */ const r = p.n * MAT_BY[p.to].v / x.base; return r < .66 || r > 1.34; });

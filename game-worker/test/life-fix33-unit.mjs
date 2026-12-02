@@ -6,11 +6,14 @@ import * as H from '../../assets/js/game-house.js';
 import * as C from '../../assets/js/game-craft.js';
 let fail = 0, n = 0; const ok = (c, m) => { n++; console.log((c ? '✅ ' : '❌ ') + m); if (!c) fail++; };
 
-// 1) 미식 B10 + lin
-ok(G.LD_FX.sMode === 'lin' && G.LD_FX.soft === G.GM_SOFT.B10, '기본값 = B10 + lin');
-{ const c = R.newCharacter(); c.life.gm = { atkP: 30, crit: 8 }; const fx = G.gmFx(c); ok(Math.abs(fx.atkP - 10 * (1 - Math.exp(-3))) < .001 && Math.abs(fx.crit - 4 * (1 - Math.exp(-2))) < .001 && c.life.gm.atkP === 30, `원시값 그대로 · 적용만 연착륙 (공격 30 → ${fx.atkP}, 치명 8 → ${fx.crit})`); }
-{ let mx = 0, mn = 9; for (let i = 0; i < 20000; i++) { const [k, v] = G.ldRoll(1)[0]; if (k === 'atkP') { mx = Math.max(mx, v); mn = Math.min(mn, v); } } ok(mn >= G.GOURMET.atkP.lo * 2 - 1e-9 && mx <= G.GOURMET.atkP.hi * 2 + 1e-9, `점수 1 = 범위 × 2 (공격 ${mn} ~ ${mx}, 2026-12-01 GM_UP 반영)`); }
-
+// 1) 미식 점수 배율과 누적 효과
+ok(G.LD_FX.sMode === 'lin' && G.LD_FX.soft === null, '재료 점수 배율 적용 · 미식 효과 상한 없음');
+{
+  const c = R.newCharacter();
+  c.life.gm = { atkP: 30, crit: 8 };
+  const fx = G.gmFx(c);
+  ok(fx.atkP === 30 && fx.crit === 8 && c.life.gm.atkP === 30, '미식 누적값 그대로 적용');
+}
 // 2) 카페 해금
 ok([[164, 27], [165, 27], [169, 27], [170, 28], [174, 28], [175, 29], [179, 29], [180, 30], [200, 30], [140, 27], [100, 21]].every(([lv, v]) => R.cafeCap(lv) === v), '카페 알바 레벨 상한: 165 27 · 170 28 · 175 29 · 180 30 (27 이하 그대로)');
 { const c = R.newCharacter(); c.lv = 172; c.life.cafe = { lv: 30, xp: 0 }; ok(R.cafeLv(c) === 28 && R.cafeLvRaw(c) === 30 && c.life.cafe.lv === 30, '이미 알바 레벨 30인 Lv.172 → 지금은 28로 계산, 쌓인 30은 그대로'); c.lv = 180; ok(R.cafeLv(c) === 30, 'Lv.180이 되면 바로 30'); }
