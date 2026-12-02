@@ -19,12 +19,25 @@ const sh = (cmd, args, o = {}) => execFileSync(cmd, args, { cwd: ROOT, encoding:
 const dirty = sh('git', ['status', '--porcelain']).split('\n').filter(l => l && !l.startsWith('??') && !/windows-app\//.test(l));
 if (dirty.length) console.log(`⚠️ 커밋하지 않은 수정 ${dirty.length}개는 올라가지 않아요:\n` + dirty.slice(0, 10).join('\n'));
 
-// 2) 마지막 커밋 파일만 꺼냄 (git archive → tar)
+// 2) 마지막 커밋 파일만 꺼냄 (git archive)
 fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
-const tar = path.join(os.tmpdir(), 'kimchibok-site.tar');
 const SKIP = ['plan', 'worker', 'game-worker', 'scripts', 'CLAUDE.md', '텍스쳐 템플릿', 'windows-app', '사무실에서 이어서 하기.md', '.github', '.gitignore', 'package.json', 'package-lock.json', 'README.md', '*.bat'];   // 사이트에 안 올리는 것 (처음부터 안 꺼냄: 큰 폴더를 지우다 node가 멈춘 적 있음)
-sh('git', ['-c', 'core.quotepath=false', 'archive', '--format=tar', '-o', tar, 'HEAD', '--', '.', ...SKIP.map(x => ':(exclude,glob)' + (x.includes('*') ? x : x + (x.includes('.') ? '' : '/**')))]);
-sh('tar', ['-xf', 'kimchibok-site.tar', '-C', 'kimchibok-site'], { cwd: os.tmpdir() }); fs.rmSync(tar, { force: true });   /* 경로에 C: 가 들어가면 tar가 원격 주소로 착각해서 상대 경로로 */
+const archiveArgs = ['HEAD', '--', '.', ...SKIP.map(x => ':(exclude,glob)' + (x.includes('*') ? x : x + (x.includes('.') ? '' : '/**')))];
+const windows = process.platform === 'win32';
+const archive = path.join(os.tmpdir(), windows ? 'kimchibok-site.zip' : 'kimchibok-site.tar');
+try {
+  sh('git', ['-c', 'core.quotepath=false', 'archive', windows ? '--format=zip' : '--format=tar', '-o', archive, ...archiveArgs]);
+  if (windows) {
+    // Windows tar can fail to restore UTF-8 file names under the active code page.
+    sh('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command',
+      '$ErrorActionPreference = "Stop"; Add-Type -AssemblyName System.IO.Compression.FileSystem; [IO.Compression.ZipFile]::ExtractToDirectory($env:KIMCHIBOK_ARCHIVE, $env:KIMCHIBOK_SITE_OUT)'],
+      { env: { ...process.env, KIMCHIBOK_ARCHIVE: archive, KIMCHIBOK_SITE_OUT: OUT } });
+  } else {
+    sh('tar', ['-xf', archive, '-C', OUT]);
+  }
+} finally {
+  fs.rmSync(archive, { force: true });
+}
 const B = sh('git', ['rev-parse', '--short=8', 'HEAD']).trim();
 
 // 3) 게임 파일 지문: 게임이 바뀌었을 때만 달라짐 → 접속 중인 사람 자동 새로 고침
