@@ -204,7 +204,7 @@ export function settle(c, at, onGap = HUNT.onlineGap, pu, hk) {   // onGap: 100%
     const g = c.life.gdg = { ...(c.life.gdg || {}) }, t = gdgTix(g, at);
     if (t.n < HUNT_TIX.max) { g.n = t.n + 1; g.day = t.day; delete g.used; out.tix = 1; cntAdd(c, 'huntTix'); }
   }
-  if (c.life && onT > 0 && Math.random() < 1 - Math.exp(-onT / HUNT_TIX.sec)) {   // 2026-12-02 전리품 던전 티켓도 같은 확률로 따로
+  if (c.life && !h.ld && onT > 0 && Math.random() < 1 - Math.exp(-onT / HUNT_TIX.sec)) {   // 전리품 던전 안에서는 같은 던전 티켓이 떨어지지 않음
     const g = c.life.ldg = { ...(c.life.ldg || {}) }, t = gdgTix(g, at);
     if (t.n < HUNT_TIX.max) { g.n = t.n + 1; g.day = t.day; out.ltix = 1; cntAdd(c, 'huntLtix'); }
   }
