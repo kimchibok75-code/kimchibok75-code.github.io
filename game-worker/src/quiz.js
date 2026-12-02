@@ -4,6 +4,7 @@
 // - '빙고!' ({t:'bingo'}): 지운 칸으로 한 줄이 되면 누른 순서대로 순위. 아니면 BINGO.penalty초 동안 못 누름
 // - 보상은 끝난 뒤 각자 /api/bingo/claim 으로 받음 (여기서는 순위만 기억)
 import { DurableObject } from 'cloudflare:workers';
+import { toRooms } from './town.js';
 import { BINGO, bingoCallAt, bingoLastAt, bingoLines, bingoNeed } from '../../assets/js/game-rules.js';
 
 const now = () => Date.now();
@@ -28,14 +29,18 @@ export class Quiz extends DurableObject {
     if (p === '/force') {   // 관리자: 지금부터 2분 모집. 부를 숫자 순서는 여기서 정해 둠
       if (R && !R.done) return J({ error: '이미 빙고 레이스가 진행 중이에요' }, 400);
       const b = await req.json().catch(() => ({}));
-      this.r = { start: t + BINGO.recruit, need: bingoNeed(b.need), seq: nums().slice(0, BINGO.maxCalls), host: b.host || null, players: {}, ci: -1, wins: [], endAt: 0, done: false };
-      await this.keep(); await this.ctx.storage.setAlarm(this.r.start);
+      const opensAt = Number(b.opensAt) || 0;
+      const start = (opensAt || t) + BINGO.recruit;
+      if (opensAt && (start <= t || opensAt > t + 5 * 60e3)) return J({ error: '자동 빙고 모집 시간이 아니에요' }, 409);
+      this.r = { start, opensAt, need: bingoNeed(b.need), seq: nums().slice(0, BINGO.maxCalls), host: b.host || null, players: {}, ci: -1, wins: [], endAt: 0, done: false };
+      await this.keep();
+      await this.ctx.storage.setAlarm(opensAt ? Math.max(opensAt, t) : start);
       return J({ start: this.r.start, need: this.r.need });
     }
-    if (p === '/state') return J({ need: bingoNeed(R?.need), open: R && !R.done && t < R.start ? R.start : 0, joined: R && t < R.start ? Object.keys(R.players).length : 0, run: R && !R.done ? R.start : 0, last: R?.done ? R.start : 0 });
+    if (p === '/state') return J({ need: bingoNeed(R?.need), open: R && !R.done && t >= (R.opensAt || 0) && t < R.start ? R.start : 0, joined: R && t < R.start ? Object.keys(R.players).length : 0, run: R && !R.done ? R.start : 0, last: R?.done ? R.start : 0 });
     if (p === '/join') {
       const b = await req.json();
-      if (!R || R.done || b.start !== R.start || t >= R.start) return J({ error: '빙고 레이스 모집 시간이 아니에요' }, 400);
+      if (!R || R.done || b.start !== R.start || t < (R.opensAt || 0) || t >= R.start) return J({ error: '빙고 레이스 모집 시간이 아니에요' }, 400);
       if (!R.players[b.uid] && Object.keys(R.players).length >= BINGO.cap) return J({ error: '이번 빙고 레이스는 자리가 꽉 찼어요' }, 400);
       if (!R.players[b.uid]) {
         R.rv = (R.rv || 0) + 1;
@@ -110,7 +115,9 @@ export class Quiz extends DurableObject {
   async webSocketClose(ws) { try { ws.close(); } catch {} }
   // 진행 타이머(alarm)가 끊겼으면 다시 켬 (서버를 다시 배포하거나 다시 시작했을 때)
   async kick(R, t) {
-    if (!R || R.done || t < R.start) return;
+    if (!R || R.done) return;
+    const due = R.opensAt && !R.announced ? R.opensAt : R.start;
+    if (t < due) return;
     const al = await this.ctx.storage.getAlarm();
     if (!al) await this.ctx.storage.setAlarm(t + 50);
     else if (al < t - 2000) await this.alarm();   // 걸려 있는데 2초 넘게 안 울렸으면 여기서 직접 진행
@@ -119,7 +126,13 @@ export class Quiz extends DurableObject {
   // 시작 시각부터 0.5초마다: 숫자 부르기 · 위치 알림 · 끝
   async alarm() {
     const R = await this.load(), t = now(); if (!R || R.done) return;
-    if (t < R.start - 50) return this.ctx.storage.setAlarm(R.start);
+    if (R.opensAt && !R.announced && t < R.start) {
+      if (t < R.opensAt) return this.ctx.storage.setAlarm(R.opensAt);
+      R.announced = true;
+      await this.keep();
+      this.ctx.waitUntil(toRooms(this.env, { act: 'bingo', start: R.start }));
+    }
+    if (t < R.start) return this.ctx.storage.setAlarm(R.start);
     if (!Object.keys(R.players).length) { R.done = true; return this.keep(); }
     let changed = R.dirty; R.dirty = false;
     while (!R.endAt && R.ci + 1 < R.seq.length && t >= bingoCallAt(R.start, R.ci + 1)) {

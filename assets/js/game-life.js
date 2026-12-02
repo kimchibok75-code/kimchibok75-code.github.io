@@ -17,7 +17,15 @@ export const LIFE_GATHER = ['fish', 'wood', 'mine', 'farm'], CRAFT_SK = ['furn',
 export const LIFE_SK = [...LIFE_GATHER, ...CRAFT_SK];
 export const LIFE_INFO = { fish: { n: '낚시', i: '🎣' }, wood: { n: '벌목', i: '🪓' }, mine: { n: '채광', i: '⛏️' }, farm: { n: '농사', i: '🌾' }, furn: { n: '가구 제작', i: '🪑' }, acc: { n: '장신구 제작', i: '💍' }, cook: { n: '요리', i: '🍳' } };
 export const LIFE_MAX = 100, LIFE_SUM_MAX = 700;
-export const LXP_NEXT = LIFE_DATA.xp, LXP_TOTAL = LIFE_DATA.xpTotal, LXP_MAX = LXP_TOTAL[LIFE_MAX];   // 75,670
+export const LXP_NEXT = LIFE_DATA.xp.slice(0, LIFE_MAX).map((xp, lv) => {
+  const factor = lv < 20 ? .4 : lv < 40 ? .6 : lv < 60 ? .8 : 1;
+  return Math.max(1, Math.round(xp * factor));
+});
+export const LXP_TOTAL = LXP_NEXT.reduce((total, xp) => {
+  total.push(total[total.length - 1] + xp);
+  return total;
+}, [0]);
+export const LXP_MAX = LXP_TOTAL[LIFE_MAX];
 export const LIFE_BUCKET = { on: false, max: 120, ms: 30000 };   /* 2026-12-01 사용자: 시간당 경험치 상한 없앰 (on: false) */   // 토큰 하나 = 기본 경험치 1, 30초에 하나 (1시간 120) — 2026-11-30 사용자: 경험치 1/10과 같이 (예전 1,200)
 export const LIFE_RETRO = { v: 2, lv: 70 };             // 소급 버전 · 상한 레벨 (2026-11-25 GPT 결정: 50 → 70, v1(50)을 받은 계정은 차이만)
 export const LIFE_BONUS_NEW_CAP = Infinity;             // 새 생활 전용 보너스 합계 상한 (%) — 2026-12-02 사용자: 상한 없앰 (예전 50, 요리 · 스킨 · 장신구 · 가구 · 미식 · 칭호가 합쳐서 50%까지라 음식이 안 붙는 일이 있었음)
@@ -26,6 +34,7 @@ export const LIFE_SUM_TITLES = [[100, '생활 전문가'], [200, '생활 장인'
 
 const M = 1000;   // 고정소수점 (정수로만 계산)
 const clampXp = n => Math.max(0, Math.min(LXP_MAX, Math.floor(n)));
+const savedXp = n => Number.isFinite(+n) ? Math.max(0, Math.floor(+n)) : 0;
 export function lifeLv(xp) {   // 누적 경험치 → 레벨 (0~100)
   xp = clampXp(xp); let lo = 0, hi = LIFE_MAX;
   while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (LXP_TOTAL[mid] <= xp) lo = mid; else hi = mid - 1; }
@@ -64,7 +73,7 @@ function lxOf(c, now, fast = 1) {   // fast: 테스트 서버 5배속이면 토�
   const L = c.life, x = L.lx && typeof L.lx === 'object' ? L.lx : (L.lx = {});
   x.v = 1; for (const f of ['xp', 'tk', 'at', 'r']) if (!x[f] || typeof x[f] !== 'object') x[f] = {};
   for (const k of LIFE_SK) {
-    x.xp[k] = clampXp(x.xp[k] || 0); x.r[k] = Math.max(0, Math.floor(x.r[k] || 0)) % M;
+    x.xp[k] = savedXp(x.xp[k]); x.r[k] = Math.max(0, Math.floor(x.r[k] || 0)) % M;
     if (!Number.isFinite(x.tk[k])) { x.tk[k] = LIFE_BUCKET.max * M; x.at[k] = now; }   // 새로: 통이 가득
     const dt = Math.max(0, now - (x.at[k] || now)), n = Math.floor(dt / LIFE_BUCKET.ms * M * fast);   // 채울 토큰 ×1000
     x.tk[k] = Math.min(LIFE_BUCKET.max * M, x.tk[k] + n); x.at[k] = x.tk[k] >= LIFE_BUCKET.max * M ? now : (x.at[k] || now) + Math.floor(n * LIFE_BUCKET.ms / M / fast);
@@ -78,7 +87,7 @@ export function lifeGain(c, k, base, now = Date.now(), bonus, fast = 1) {
   if (LIFE_BUCKET.on) x.tk[k] -= ok;
   const pt = bonus == null ? lifeXpParts(c, now, k) : { P: +bonus || 0, T: 0 }, B = pt.P + pt.T, lv0 = lifeLv(x.xp[k]);
   const r0 = x.r[k], milli = Math.floor(ok * (100 + B) / 100) + r0;
-  const room = (LXP_MAX - x.xp[k]) * M, take = Math.min(milli, room);   // Lv.100 넘치는 경험치는 버림
+  const room = Math.max(0, LXP_MAX - x.xp[k]) * M, take = Math.min(milli, room);   // Lv.100 넘치는 경험치는 버림
   x.xp[k] += Math.floor(take / M); x.r[k] = take >= room ? 0 : take % M;
   if (x.xp[k] >= LXP_MAX && !x.t100?.[k]) (x.t100 ||= {})[k] = now;   // 2026-12-01 사용자: 분야별 랭킹 — Lv.100끼리는 먼저 도달한 사람이 위
   const lv = lifeLv(x.xp[k]); lxSum(x);
@@ -118,12 +127,12 @@ export function lifeMigrate(c, fishCount, now = Date.now()) {
   const x = lxOf(c, now); if (x.m?.v >= LIFE_RETRO.v) return null;   // 이미 했음 (다시 돌려도 안 더함)
   if (x.m?.v === 1 && x.m.src) {   // v1(Lv50)을 받은 계정: 그때 기록한 횟수로 Lv70까지 다시 계산 → 차이만 더함 (그 뒤에 직접 얻은 생활 경험치는 그대로)
     const P = retroFromSrc(x.m.src), add = {};
-    for (const k of LIFE_GATHER) { add[k] = Math.max(0, P.xp[k] - Math.floor(+x.m.xp?.[k] || 0)); x.xp[k] = clampXp(x.xp[k] + add[k]); }
+    for (const k of LIFE_GATHER) { add[k] = Math.max(0, P.xp[k] - Math.floor(+x.m.xp?.[k] || 0)); x.xp[k] = Math.max(x.xp[k], clampXp(x.xp[k] + add[k])); }
     lxSum(x); x.m = { v: LIFE_RETRO.v, at: now, src: x.m.src, xp: P.xp, cut: P.cut, add, prev: { v: 1, at: x.m.at, xp: x.m.xp }, clv: c.lv, cexp: c.exp };
     return { ...P, add, up: 1 };
   }
   const P = lifeRetroPlan(c, fishCount);
-  for (const k of LIFE_GATHER) x.xp[k] = clampXp(Math.max(x.xp[k] || 0, P.xp[k]));   // 소급은 '더하기'가 아니라 그 값까지 채우기 (같은 계정에 두 번 들어가도 안 늘어남)
+  for (const k of LIFE_GATHER) x.xp[k] = Math.max(x.xp[k], clampXp(P.xp[k]));   // 소급은 '더하기'가 아니라 그 값까지 채우기 (같은 계정에 두 번 들어가도 안 늘어남)
   lxSum(x); x.m = { v: LIFE_RETRO.v, at: now, src: P.src, xp: P.xp, cut: P.cut, clv: c.lv, cexp: c.exp };   // 감사 기록: 쓴 기준 · 원래 수 · 깎인 몫 · 그때 전투 레벨
   return P;
 }
@@ -132,7 +141,7 @@ export function lifeMigrate(c, fishCount, now = Date.now()) {
 export function craftRetro(c, now = Date.now()) {
   if (!LIFE_ON || !c?.life) return null; const x = lxOf(c, now); if (x.cm) return null;
   const cn = c.life.cnt || {}, cap = LXP_TOTAL[50], add = { furn: Math.min(cap, Math.floor(+cn.crF || 0) * 40), acc: Math.min(cap, Math.floor(+cn.crA || 0) * 60) };
-  for (const k of ['furn', 'acc']) x.xp[k] = clampXp(Math.max(x.xp[k] || 0, add[k])); lxSum(x); x.cm = { at: now, add }; return add;
+  for (const k of ['furn', 'acc']) x.xp[k] = Math.max(x.xp[k], clampXp(add[k])); lxSum(x); x.cm = { at: now, add }; return add;
 }
 // ═════════ 2단계 (2026-11-25): 재료 · 희귀 나무/광맥 · 도끼/곡괭이 · 사냥 전리품 · 생활 도구 스킨 ═════════
 // 규칙 원본: 02_상세규칙 [2][3][9], 표 03_materials · 04_nodes · 05_drops · 11_tools. 기능마다 끄기 (LIFE2)
@@ -285,7 +294,7 @@ export const dropP = D => D.pN * ((DROP_TICK.min + DROP_TICK.max) / 2) / D.roll;
 export const LOOT_BOX = { n: 10, boss: .15 };
 export const lootBoxList = () => ({ normal: Object.values(DROPS).map(d => d.normal), boss: Object.values(DROPS).map(d => d.boss) });
 export function lootBoxRoll(rnd = Math.random) { const L = lootBoxList(), b = rnd() < LOOT_BOX.boss, A = b ? L.boss : L.normal; return { k: A[Math.floor(rnd() * A.length) % A.length], n: LOOT_BOX.n, boss: b ? 1 : 0 }; }
-export const DROP_KILL = { p: .003, capN: 60, capB: 6 };   // 2026-12-02 사용자: 분당 136마리(김치복 테스트) 기준 1시간 약 24개 (0.18% → 다시 0.3%, 분당 85마리면 약 15개)
+export const DROP_KILL = { p: .03, pB: .5, capN: 60, capB: 6 };
 // 2026-12-02 사용자: 몬스터가 쓰러지는 순간 바로 전리품 (화면 · 서버 같은 계산) — 사냥 시작 시각 · 몬스터 종류 · 그 종류 몇 번째 처치로 정해지는 굴림
 //   화면은 쓰러뜨리자마자 이 굴림으로 현황판 · 머리 위에 보여 주고, 서버는 보고받은 마리 수로 똑같이 굴려서 줌 (h.dk = 종류마다 굴린 수)
 export function dropHash(seed, key, i) {
@@ -295,7 +304,7 @@ export function dropHash(seed, key, i) {
 }
 export function killDropOf(fieldId, k, boss, i, seed, mul = 1, loot = 0) {   // 그 한 마리가 떨어뜨리는 것 (없으면 null)
   const D = DROPS[fieldId]; if (!on2('drops') || !D) return null;
-  const p = Math.min(1, (boss ? D.pB : DROP_KILL.p) * (mul || 1) * (1 + Math.max(0, +loot || 0) / 100));
+  const p = Math.min(1, (boss ? DROP_KILL.pB : DROP_KILL.p) * (mul || 1) * (1 + Math.max(0, +loot || 0) / 100));
   return dropHash(seed, (boss ? 'B' : '') + k, i) < p ? (boss ? D.boss : D.normal) : null;
 }
 // 서버: 화면에서 쓰러뜨린 몬스터 {종류: 마리} · 보스 {종류: 마리}를 같은 굴림으로 (일반 사냥은 시간당 상한, 전리품 던전은 없음)
@@ -318,7 +327,7 @@ export function huntDrops(c, field, sec, bosses, at, rnd = Math.random, o = {}) 
   S.la = Math.max(0, +S.la || 0) + Math.max(0, sec);
   const got = {}, lsk = [], K = (o.mul || 1) * (1 + Math.max(0, +o.loot || 0) / 100), kills = Math.max(0, Math.min(20000, Math.floor(+o.kills || 0)));
   while (S.la >= D.roll) { S.la -= D.roll; lsk.push(...lskRoll(c, 'hunt', rnd)); }   /* 낚시 의자 등 생활 도구 스킨: 예전처럼 180초 기회마다 따로 */
-  const pN = Math.min(1, DROP_KILL.p * K), pB = Math.min(1, D.pB * K);
+  const pN = Math.min(1, DROP_KILL.p * K), pB = Math.min(1, DROP_KILL.pB * K);
   for (let i = 0; i < kills; i++) { if (!o.nocap && S.n.length >= DROP_KILL.capN) break; if (rnd() < pN && matAdd(c, D.normal, 1)) { if (!o.nocap) S.n.push(at); got[D.normal] = (got[D.normal] || 0) + 1; } }
   if (lsk.length) got._lsk = lsk;
   for (let i = 0; i < bosses; i++) if ((o.nocap || S.b.length < DROP_KILL.capB) && rnd() < pB && matAdd(c, D.boss, 1)) { if (!o.nocap) S.b.push(at); got[D.boss] = (got[D.boss] || 0) + 1; lskTrack(c, 'bossDrop'); }

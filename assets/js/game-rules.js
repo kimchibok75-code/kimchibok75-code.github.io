@@ -2020,7 +2020,7 @@ export const isHourlyRaid = start => (start - RAID.recruit) % RAID.every === 0;
 // 2026-12-02 사용자: 21시(한국 시간) 정각 레이드 없앰 → 그 시간엔 빙고 레이스 (21:00 · 21:10 · 21:20 자동)
 export const RAID_SKIP = [[21, 0]];
 export const raidSkip = start => { const d = new Date(start - RAID.recruit + 9 * 3600e3); return RAID_SKIP.some(([h, m]) => d.getUTCHours() === h && d.getUTCMinutes() === m); };
-export const BINGO_AUTO = [[21, 0], [21, 10], [21, 20]];   // 한국 시간 [시, 분] — 서버 5분 크론이 이 시각에 빙고 레이스를 엶
+export const BINGO_AUTO = [[21, 0], [21, 10], [21, 20]];   // 한국 시간 [시, 분] — 이 시각에 빙고 레이스 모집 시작
 export const bingoAutoAt = t => { const d = new Date(t + 9 * 3600e3); return BINGO_AUTO.some(([h, m]) => d.getUTCHours() === h && d.getUTCMinutes() === m); };
 // 보상: 사냥 약 25분어치 골드 + 지금 레벨의 30% 경험치
 // 2026-11-24 레이드 골드 개편 (사용자, 모든 레이드): 레벨 × 66,000 × 피해 순위 배율 (1위 2 · 2위 1.8 · 3위 1.6 · 4위 1.4 · 5위 1.2 · 그 밖 1)
@@ -2408,7 +2408,8 @@ export const jackPer = (pool, n) => Math.max(1, Math.floor(pool / Math.max(JACK.
 // 2026-11-24 사용자: 점프 덜 과하게 (vj 800 → 620, 2단 점프 .7), 발판 간격도 그에 맞춤
 export const JUMPMAP = { recruit: 120e3, time: 300, cap: 150, outro: 6, W: 640, H: 5000, g: 1900, vj: 620, v2: .7, sp: 220, fall: 360, minClear: 30, cpGap: 3, after: 30, knock: [330, 260], stun: .45 };   // after: 1등이 도착하면 그때부터 30초 뒤 끝 (사용자)
 // 2단 점프(꼭대기에서 한 번 더)까지 써서 dy만큼 높은 곳에 내릴 때 갈 수 있는 가장 먼 가로 거리 (화면 jpJump와 같은 숫자)
-export const JUMP_COIN = r => [5, 30, 25, 20, 18, 15][r] ?? 10;   // 2026-11-26 사용자: 1~5위 30 · 25 · 20 · 18 · 15, 나머지 완주 10, 못 함(0) 5
+export const RACE_RANK_COIN = [50, 40, 30, 20, 15, 10, 9, 8, 7, 6];
+export const JUMP_COIN = rank => RACE_RANK_COIN[rank - 1] ?? 5;
 export const JUMP_M = 40;   // 화면의 '꼭대기까지 N m': 40픽셀 = 1m
 export const jumpReach = dy => { const M = JUMPMAP; let x = 0, y = 0, vy = M.vj, d2 = false, best = 0; for (let i = 0; i < 600; i++) { const dt = .005; vy -= M.g * dt; if (!d2 && vy <= 0) { vy = M.vj * M.v2; d2 = true; } y += vy * dt; x += M.sp * dt; if (d2 && vy < 0 && y <= dy) break; if (d2 && y >= dy) best = x; } return best; };
 const JM_MEM = new Map();
@@ -2462,11 +2463,10 @@ export const BINGO_FLOOR = { tl: [468, 243], tr: [1068, 243], bl: [452, 780], br
 export const BINGO_WALK = { x0: .05, x1: .95, y0: .2, y1: .95 };   // 걸을 수 있는 곳 (맵 비율)
 export const BINGO_HOST = { x: .5, y: .16 };                       // 김치복(숫자를 불러 주는 사람) 자리
 // 보상 = 이벤트 코인 (life.bgc, 이벤트 상점 → 이벤트 코인 상점에서 씀). 2026-11-21 사용자 결정: 1위 = 참가자 수, 2위부터 하나씩 적게 (13명 → 13·12·11…, 4명 → 4·3·2·1)
-// 빙고를 못 한 사람은 0 (BINGO_JOIN_COIN). 순위가 참가자 수보다 뒤일 일은 없지만 최소 1
+// 빙고를 못 한 사람은 참가 보상 0개.
 export const BINGO_JOIN_COIN = 0;
 // 2026-11-21 사용자 결정: 1위 최소 30개 · 2위 최소 20개 · 3위 최소 10개 보장 (사람이 많으면 참가자 수 기준이 더 큼)
-export const BINGO_MIN = [0, 30, 20, 10];
-export const bingoCoins = (rank, n) => (rank > 0 ? Math.max(1, BINGO_MIN[rank] || 0, (n | 0) - rank + 1) : BINGO_JOIN_COIN);
+export const bingoCoins = rank => rank > 0 ? (RACE_RANK_COIN[rank - 1] ?? 5) : BINGO_JOIN_COIN;
 
 // ───────── 황금 던전 (2026-11-22) ─────────
 // 던전 입구 → 티켓 1장으로 30초. 스테이지마다 황금 몬스터 20마리가 아주 빠르게 하나씩 나오고, 다 나오면 바로 다음 스테이지 (잡든 못 잡든)
@@ -2505,7 +2505,7 @@ export const HUNT_TIX = { sec: 5 * 3600, max: 99 };
 // ═════ 2026-12-02 사용자: 🎁 전리품 던전 — 사냥터 하나(무작위) · 그 사냥터 몬스터가 내 레벨로 (체력 · 공격은 쉽게) · 전리품 3배(시간당 상한 없음) · 10분
 //   5분 · 10분에 보스 3마리씩. 10분이 지나면 일반 몬스터는 안 나오고 남은 보스를 다 잡아야 끝. 경험치 · 골드는 사냥터와 같음 (그 레벨 사냥터 몬스터 기준)
 //   티켓 life.ldg = {n, day}: 황금 던전 티켓과 같은 규칙 (하루 충전 · 사냥 중 드랍 · 분수 '던전 티켓')
-export const LOOTDG = { sec: 600, waves: [300, 600], bossN: 3, mul: 10, hp: .455, atk: 1,   /* 2026-12-02 사용자: 체력 0.7배 (.65 → .455) · 공격은 기준의 100% */ exp: .5, gold: .5, grace: 1800 };   /* exp · gold: 2026-12-02 사용자 경험치 · 골드 50% */   /* 2026-12-02 사용자: 조금 더 약하게 (체력 .8 → .65 · 공격 .7 → .6) */   // 2026-12-02 사용자: 10분에 하나도 안 나올 때가 있음 → 전리품 3 → 10배 (보통 속도면 10분에 약 25~45개) · 10분 뒤엔 남은 보스를 다 잡아야 끝 (자동 종료 없음)
+export const LOOTDG = { sec: 600, waves: [300, 600], bossN: 3, mul: 10 / 3, hp: .455, atk: 1,   /* 2026-12-02 사용자: 체력 0.7배 (.65 → .455) · 공격은 기준의 100% */ exp: .5, gold: .5, grace: 1800 };   /* exp · gold: 2026-12-02 사용자 경험치 · 골드 50% */   /* 2026-12-02 사용자: 조금 더 약하게 (체력 .8 → .65 · 공격 .7 → .6) */   // 2026-12-02 사용자: 일반 몬스터 전리품은 기본 10% · 10분 뒤엔 남은 보스를 다 잡아야 끝 (자동 종료 없음)
 export const ldgRef = lv => { let r = 0; FIELDS.forEach((f, i) => { if (lv >= f.min) r = i; }); return r; };   // 내 레벨에 맞는 사냥터 (몬스터 세기 · 보상 기준)
 const ldAvg = (L, k) => L.reduce((a, m) => a + (m[k] || 0), 0) / Math.max(1, L.length);
 // 던전 입장 레벨로 해금된 사냥터의 일반 몬스터와 보스를 고른다.

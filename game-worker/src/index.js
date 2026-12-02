@@ -82,18 +82,25 @@ async function verOk(req) {
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
 
 // 2026-12-02 빙고 레이스 열기 (관리자 버튼 · 21시 자동 크론 같이 씀): 김치복 캐릭터가 숫자를 불러 줌
-async function bingoOpen(env, need = 1) {
+async function bingoOpen(env, need = 1, opensAt = 0) {
   const ku = await env.DB.prepare("SELECT c.* FROM characters c JOIN users u ON u.id = c.user_id WHERE u.nick = '김치복'").first();
   const host = ku ? { n: '김치복', ...lookRow(ku) } : null;
-  const res = await quizDO(env).fetch('https://quiz/force', { method: 'POST', body: JSON.stringify({ host, need }) }), j = await res.json();
+  const res = await quizDO(env).fetch('https://quiz/force', { method: 'POST', body: JSON.stringify({ host, need, opensAt }) }), j = await res.json();
   if (!res.ok) return { error: j.error || '빙고 레이스를 열 수 없어요' };
-  await toRooms(env, { act: 'bingo', start: j.start });
+  if (!opensAt) await toRooms(env, { act: 'bingo', start: j.start });
   return j;
 }
 export default {
   // 5분마다: 치지직 채팅 연결 담당(Chzzk)을 깨움. 그 뒤로는 Chzzk가 알아서 1분(방송 중 20초)마다 확인
   async scheduled(ev, env, ctx) {
-    if (bingoAutoAt(Math.floor((ev.scheduledTime || Date.now()) / 60e3) * 60e3)) ctx.waitUntil(bingoOpen(env, 1).catch(e => console.error('bingoAuto', e?.stack || e)));   // 2026-12-02 사용자: 21:00 · 21:10 · 21:20 빙고 레이스 자동
+    // Arm the Durable Object ahead of the scheduled recruitment time.
+    const opensAt = Math.floor((ev.scheduledTime || Date.now()) / 60e3) * 60e3 + 180e3;
+    if (bingoAutoAt(opensAt)) {
+      ctx.waitUntil(bingoOpen(env, 1, opensAt).then(j => {
+        if (j.error) console.warn('bingoAuto', j.error);
+      }).catch(e => console.error('bingoAuto', e?.stack || e)));
+      return;
+    }
     ctx.waitUntil(env.CHZZK.get(env.CHZZK.idFromName('main')).fetch('https://chzzk/tick').catch(() => {}));
     ctx.waitUntil(ccuLog(env, ev.scheduledTime || Date.now()).catch(e => console.error('ccu', e?.stack || e)));
     if (econDue(ev.scheduledTime || Date.now())) ctx.waitUntil(lifeEcon(env, ev.scheduledTime || Date.now(), TEST_NICK).catch(e => console.error('lifeEcon', e?.stack || e)));   // 2026-11-27 생활 경제 지표
@@ -1192,12 +1199,12 @@ const GAME = {
     const jobQuit = c.jobAt ? GAME['/api/job/quit'](c, {}, at) : null;   // 빙고도 같음
     return { bingo: { start: j.start, n: j.n }, jobQuit };
   },
-  // 빙고 레이스 보상: 순위에 따라 이벤트 코인 (bingoCoins → life.bgc). 1위 = 참가자 수, 2위부터 하나씩 적게. 빙고를 못 하면 0
+  // 빙고 레이스 보상: 순위별 고정 이벤트 코인. 빙고를 못 하면 0
   // 기록 = cnt.bingoPlay(참여) · cnt.bingo(빙고 성공) · cnt.bingo1(1위) · cnt.bingoTop3(3위 안) · cnt.bingoBest(가장 좋은 순위)
   async '/api/bingo/claim'(c, b, at, out, env, user) {
     const start = Number(b.start); if (c.life.bgGot === start) fail(400, '이미 보상을 받았어요');
     const res = await quizDO(env).fetch(`https://quiz/result?start=${start}&uid=${user.id}`), j = await res.json(); if (!res.ok) fail(400, j.error || '기록이 없어요');
-    const rank = Math.max(0, j.rank | 0), coin = bingoCoins(rank, j.n);
+    const rank = Math.max(0, j.rank | 0), coin = bingoCoins(rank);
     c.life.bgc = Math.max(0, (c.life.bgc | 0) + coin); c.life.bgGot = start;
     cntAdd(c, 'bingoPlay');
     const cn = c.life.cnt;
@@ -1363,7 +1370,6 @@ const GAME = {
     if (it) {   // 쓰는 물건: 사면 바로 효과
       const have = c.life[S.coin] || 0; if (have < it.cost) fail(400, `이벤트 코인이 ${it.cost - have}개 모자라요`);
       c.life[S.coin] = have - it.cost; const r = { ev: k, log: ['event-buy', k] };
-      if (it.cpn === 'exp' && c.lv >= LV_CAP) fail(400, '최고 레벨이라 경험치 쿠폰은 쓸 수 없어요');   // 2026-11-28
       if (k === 'pouch') { r.gold = huntGoldN(c, it.min); c.gold += r.gold; cntAdd(c, 'eventG', r.gold); }
       else if (it.lbox) { const P = b._lb ||= lootBoxRoll(); r.lbox = { ...P, got: matAdd(c, P.k, P.n) ? P.n : 0 }; c.life.lbox = { at, k: P.k, n: P.n }; cntAdd(c, 'lbox'); r.log = ['event-lbox', `${P.k}×${P.n}`]; }   // 2026-12-02 결과는 사는 순간 정해지고 바로 가방에 (화면 룰렛은 보여 주기만)
       else if (it.rs) { const s = c.life.rsc = { ...(c.life.rsc || {}) }; s[it.rs] = (s[it.rs] || 0) + 1; r.rs = it.rs; r.rsn = s[it.rs]; }   // 옵션 변경권 1장
@@ -1977,7 +1983,7 @@ const RANK = {
 
   life: { v: jx('c.life', '$.lx.s'), t: jx('c.life', '$.lx.t') },
   // 2026-12-01 사용자: 생활 분야별 랭킹 (경험치 순, Lv.100끼리는 도달 시각 life.lx.t100.<분야>가 빠른 사람이 위, 기록이 없으면 맨 뒤)
-  ...Object.fromEntries(LIFE_SK.map(k => ['lx_' + k, { v: jx('c.life', `$.lx.xp.${k}`), t: `CASE WHEN ${jx('c.life', `$.lx.xp.${k}`)} >= ${LXP_MAX} THEN -COALESCE(NULLIF(${jx('c.life', `$.lx.t100.${k}`)}, 0), 9e15) ELSE 0 END` }])),   // 2026-11-25 생활 레벨 합계 (같으면 경험치 합계)
+  ...Object.fromEntries(LIFE_SK.map(k => ['lx_' + k, { v: 'MIN(' + LXP_MAX + ', ' + jx('c.life', `$.lx.xp.${k}`) + ')', t: `CASE WHEN ${jx('c.life', `$.lx.xp.${k}`)} >= ${LXP_MAX} THEN -COALESCE(NULLIF(${jx('c.life', `$.lx.t100.${k}`)}, 0), 9e15) ELSE 0 END` }])),   // 2026-11-25 생활 레벨 합계 (같으면 경험치 합계)
 };
 const RANK_MEM = {}, RANK_LOADING = new Map();
 const rankFish = s => { try { return s ? JSON.parse(s) : null; } catch { return null; } };

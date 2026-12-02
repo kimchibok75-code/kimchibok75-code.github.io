@@ -98,7 +98,7 @@ new_sqlite_classes = ["Battle"]
 CHZZK_CHANNEL = "d44a982c742226605f4fcf3b6b4e7629"   # 김치복 치지직 채널 (config/site.json과 같음)
 
 [triggers]
-crons = ["*/5 * * * *"]
+crons = ["*/5 * * * *", "57 11 * * *", "7,17 12 * * *"]
 
 # 방송 상태 (kimchibok-live Worker에 바로 연결, 요청 수 아낌)
 [[services]]
