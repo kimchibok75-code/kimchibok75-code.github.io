@@ -10,7 +10,7 @@ import { FOOD_BY, foodTake, GOLD_IN, GOLD_OUT, gearLvNeed, lureFish, lureCrop, l
 import { isSolid, NODES, BACK, tileAt, WATER, waterIn, seaAt, shadowAt, FSHADOW } from '../../assets/js/game-map.js';
 import { canHouseD } from '../../assets/js/game-dong.js';
 import { marketResaleReview } from './market-review.js';
-import { guildBoard, guildAction } from './guild.js';
+import { guildBoard, guildAction, guildHistory, guildNotice } from './guild.js';
 import { mkListH, mkCancelH, mkBuyH, mkClaimH, mkDevItemH, mkBrowse, mkMine, mkStats, mkTick, mkSettings, mkSettingsSave, mkRestoreBlock, MK_GUARD_MSG, mkBrowseReset } from './market.js';   // 2026-11-25 경매장 (생활 3단계)
 import { lootBoxRoll, matAdd, gatherSec, lifeState, matQty, MAT_BY, LIFE_ON, LIFE_XP_EACH, lifeGain, lifeGainAll, lifeMigrate, craftRetro, gatherRare, rollPearl, rollFiber, saverRare, TOOL_KIND, toolNext, toolPay, LSK_PARTS, LSKINS, lskKey, lskOwn, lskRoll, lskAchClaim, lskTrade, lskGrant, lskTrack, lskMissionClaim, LIFE2 as LIFE2S, LIFE_SK, LXP_MAX, m2Loot, m2LootCalc, lifeLv } from '../../assets/js/game-life.js';   // 2026-11-25 생활 레벨
 const LM_GEM = new Set(['gold_ore', 'quartz', 'amethyst', 'ruby', 'sapphire', 'emerald', 'diamond']);   // 2026-11-25 이집트 미션: 금광석 · 보석 채집
@@ -219,6 +219,8 @@ async function route(req, env, url, timing) {
   if (m === 'GET' && p === '/api/chzzk/check') return chzzkCheck(env, s.user);
   if (m === 'GET' && p === '/api/rank') return rankList(env, s.user, url.searchParams.get('k'));
   if (m === 'GET' && p === '/api/market' && /^(localhost|127\.0\.0\.1)$/.test(url.hostname)) await mkTick(env, Date.now()).catch(() => {});   // 2026-11-25 테스트 서버는 크론이 안 돌아서 경매장을 열 때 대신 (차례마다 한 번)
+  if (m === 'GET' && p === '/api/guild/history') return json(await guildHistory(env, s.user));
+  if (m === 'GET' && p === '/api/guild/notice') return json(await guildNotice(env, s.user));
   if (m === 'GET' && p === '/api/guild') return json(await guildBoard(env, s.user, now(), url.searchParams.get('page')));
   if (m === 'GET' && p === '/api/market') { let f = {}; try { f = JSON.parse(url.searchParams.get('f') || '{}') || {}; } catch {} if (url.searchParams.get('cat')) f.cat = url.searchParams.get('cat'); return json({ ...await mkBrowse(env, s.user, f, url.searchParams.get('page')), marketProtocol: MARKET_PROTOCOL }); }   // 2026-11-25 경매장
   if (m === 'GET' && p === '/api/market/mine') return json(await mkMine(env, s.user));
@@ -780,7 +782,7 @@ function saverRank(env, user, g) {
 const gdgLock = c => { const cur = c.life?.gdg?.cur; if (cur && Date.now() - cur.at < (GOLD_DG.dur + 20) * 1000) fail(400, '황금 던전 안에서는 직업과 프리셋을 바꿀 수 없어요'); };
 const ENH_BRAG = 25;   // 2026-11-28 사용자: 이 강화 단계부터 성공하면 마을 채팅에 축하
 const GAME = {
-  ...Object.fromEntries(['post', 'accept', 'submit', 'leave', 'cancel', 'claim'].map(action => [
+  ...Object.fromEntries(['post', 'accept', 'submit', 'leave', 'cancel', 'claim', 'offer', 'raise'].map(action => [
     '/api/guild/' + action, (c, b, at, out, env, user) => {
       townOnly(c);
       return guildAction(action, c, b, at, env, user);

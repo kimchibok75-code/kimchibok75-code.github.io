@@ -2993,7 +2993,15 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
   .modal > .sheet:has(> .guild-sheet) { --guild-edge:12px; height:calc(100dvh - max(12px, env(safe-area-inset-top))); max-height:100%; }
 }
 @media(max-width:350px) { .guild-picker-items { grid-template-columns:minmax(0,1fr); } }
-.guild-sheet .bs-tabs { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); }
+.guild-sheet .bs-tabs { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); }
+#guildNoticeChip, .guild-completion { background:#fff1c9; border-color:#d79338; color:#51350d; }
+.guild-completion { min-height:40px; border:1px solid #d79338; border-radius:8px; padding:6px 9px; font-weight:800; }
+.guild-owner-badge { font-size:12px; color:#5f420e; margin-left:7px; white-space:nowrap; }
+.guild-offers { grid-column:1/-1; background:#f4f5ed; padding:8px 10px; border-radius:8px; }
+.guild-offers summary { cursor:pointer; }
+.guild-offers ul { margin:5px 0 0; padding-left:20px; }
+.guild-history-date { color:var(--ink-soft); }
+@media(max-width:420px) { .guild-sheet .bs-tabs button { font-size:12px; overflow-wrap:anywhere; } }
 .guild-sheet .bs-tabs button { min-width:0; white-space:normal; padding-inline:4px; }
 .guild-list,.guild-form { display:grid; gap:9px; min-width:0; }
 .guild-board {
@@ -3261,6 +3269,7 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
       <span class="chip hide-m" id="onlineChip">👥 23명</span>
       <span class="chip" id="coinChip">🪙 1,230</span>
       <span class="chip" id="guildHuntChip" hidden></span>
+      <button type="button" class="chip" id="guildNoticeChip" hidden></button>
       <button type="button" class="chip livec" id="liveChip" hidden title="방송 중 (누르면 설명)">LIVE</button>
       <button type="button" class="chip" id="fishChip" hidden title="자동 낚시 중 (누르면 낚시터)"></button>
       <span class="chip" id="jobChip" hidden>☕ 알바 1:00</span>
@@ -13486,21 +13495,52 @@ function bsOpen(b, o, fn, keep) {
 // 창이 열려 있고 data-live면 1초마다 다시 그림 (남은 시간 · 체력 · 텃밭)
 setInterval(() => { if (!modal.hidden && !wire.busy && sheet.querySelector('.bs[data-live]')) reopen?.(); }, 1000);
 
-const GUILD_TABS = [['board', '의뢰판'], ['active', '진행 중'], ['mine', '내가 건 의뢰'], ['post', '의뢰 등록']];
-const GUILD_DONE = { post: '의뢰를 등록했어요', accept: '의뢰를 수락했어요', submit: '제출하고 보상 골드를 받았어요', leave: '의뢰를 포기했어요', cancel: '의뢰를 취소하고 골드를 돌려받았어요', claim: '생활가방으로 물품을 받았어요' };
+const GUILD_TABS = [['board', '의뢰판'], ['active', '진행 중'], ['mine', '내가 건 의뢰'], ['history', '기록'], ['post', '의뢰 등록']];
+const GUILD_DONE = { post: '의뢰를 등록했어요', accept: '의뢰를 수락했어요', submit: '제출하고 보상 골드를 받았어요', leave: '의뢰를 포기했어요', cancel: '의뢰를 취소하고 골드를 돌려받았어요', claim: '생활가방으로 물품을 받았어요', offer: '의뢰인에게 보상 인상을 제안했어요', raise: '의뢰 보상을 올렸어요' };
+
+const guildNotice = { uid: null, next: 0, ready: 0, serial: 0, sync: null };
+function showGuildNotice(ready) {
+  guildNotice.ready = ready;
+  const chip = $('#guildNoticeChip');
+  chip.hidden = ready <= 0;
+  chip.textContent = ready > 0 ? '🔔 의뢰 완료 ' + fmtN(ready) : '';
+}
+async function checkGuildNotice(force = false) {
+  if (document.hidden || $('#app').hidden || !me.uid) return;
+  const uid = me.uid;
+  if (guildNotice.uid !== uid) {
+    guildNotice.uid = uid;
+    guildNotice.next = 0;
+    showGuildNotice(0);
+  }
+  if (!force && Date.now() < guildNotice.next) return;
+  const serial = ++guildNotice.serial;
+  guildNotice.next = Date.now() + 60e3;
+  try {
+    const j = await api('/api/guild/notice');
+    if (serial !== guildNotice.serial || uid !== me.uid) return;
+    guildNotice.next = Date.now() + (j.pending ? 60e3 : 300e3);
+    const changed = (j.ready || 0) !== guildNotice.ready;
+    showGuildNotice(j.ready || 0);
+    if (changed) guildNotice.sync?.();
+  } catch {}
+}
+setInterval(() => void checkGuildNotice(), 15000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) void checkGuildNotice(true); });
+$('#guildNoticeChip').onclick = () => goGuild('mine');
 
 function guildProgress() {
   const order = me.life?.guild;
   if (!order || order.due <= Date.now()) return null;
   return { ...order, have: Math.min(order.qty, guildQty(me.life, order.item)) };
 }
-function goGuild() {
+function goGuild(tab = 'active') {
   if (HT || me.hunt || me.room || RD) return toast('마을로 돌아온 뒤 길드에 들러 주세요');
   auHold();
   if (busyGo()) return busyToast();
   const b = BUILDINGS.find(x => x.id === 'guild');
   const x = (b.door.x + .5) * T, y = (b.door.y + .5) * T;
-  S.btab.guild = 'active';
+  S.btab.guild = tab;
   if (Math.hypot(me.x - x, me.y - y) < T * 1.6) return openGuild(b);
   walkNear(me, x, y, () => openGuild(b));
 }
@@ -13513,6 +13553,8 @@ function guildSource(id) {
 }
 function guildCard(order, mode, now, busy) {
   const have = guildQty(me.life, order.item);
+  const own = order.owner === me.uid;
+  const canRaise = order.expires > now && ['open', 'accepted'].includes(order.state) && order.gold < GUILD_MAX_GOLD;
   const available = order.state === 'open' || (order.state === 'accepted' && order.due <= now);
   const remaining = end => {
     const minutes = Math.ceil((end - now) / 60000);
@@ -13524,22 +13566,35 @@ function guildCard(order, mode, now, busy) {
     '<button type="button" class="btn' + (main ? ' main' : '') + '" data-x="' + action + '" data-order="' + esc(order.id) + '"' + (disabled ? ' disabled' : '') + '>' + label + '</button>';
   let status, actions;
   if (mode === 'board') {
-    status = remaining(order.expires);
-    actions = button('accept', '수락', true, busy);
+    status = own && !available ? '모험가 수행 중 · ' + remaining(order.due) : remaining(order.expires);
+    actions = own ? button('show-mine', '내 의뢰 보기') :
+      (canRaise ? button('offer-form', '보상 더 요청') : '') + button('accept', '수락', true, busy);
   } else if (mode === 'active') {
     status = '보유 ' + fmtN(Math.min(have, order.qty)) + ' / ' + fmtN(order.qty) + '개 · ' + remaining(order.due);
     if (have < order.qty) status += ' · 획득처 ' + guildSource(order.item);
-    actions = button('leave', '포기') + button('submit', '물품 제출', true, have < order.qty);
+    actions = (canRaise ? button('offer-form', '보상 더 요청') : '') +
+      button('leave', '포기') + button('submit', '물품 제출', true, have < order.qty);
+  } else if (mode === 'history') {
+    status = (own ? '내가 건 의뢰 · ' : '내가 납품한 의뢰 · ') +
+      (order.state === 'cancelled' ? '취소·환불' : order.state === 'claimed' ? (own ? '물품 수령 완료' : '납품 완료') : (own ? '물품 수령 대기' : '납품 완료'));
+    actions = '';
   } else {
     status = order.state === 'delivered' ? '물품 수령 가능' : available ? remaining(order.expires) : '모험가 수행 중 · ' + remaining(order.due);
-    actions = order.state === 'delivered' ? button('claim', '물품 받기', true) : available ? button('cancel', '취소 · 환불') : '';
+    actions = order.state === 'delivered' ? button('claim', '물품 받기', true)
+      : (canRaise ? button('raise-form', '보상 수정') : '') + (available ? button('cancel', '취소 · 환불') : '');
   }
   const title = order.title || guildDefaultTitle(order.id, order.item);
-  return '<article class="guild-card"><h4 class="guild-order-title">' + esc(title) + '</h4>' +
+  const offers = mode === 'mine' && order.offers?.length ? '<details class="guild-offers"><summary>보상 인상 요청 ' +
+    fmtN(order.offers.length) + '건 · 최고 ' + fmtN(order.offers[0].gold) + ' G</summary><ul>' +
+    order.offers.map(o => '<li>' + esc(o.nick) + ' · ' + fmtN(o.gold) + ' G</li>').join('') + '</ul></details>' : '';
+  const date = mode === 'history' && order.done ? '<small class="guild-history-date">' +
+    esc(new Date(order.done).toLocaleString('ko-KR', { month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit' })) + '</small>' : '';
+  return '<article class="guild-card"><h4 class="guild-order-title">' + esc(title) +
+    (own && mode === 'board' ? '<small class="guild-owner-badge">내 의뢰</small>' : '') + '</h4>' +
     '<div class="guild-item">' + crIcon(order.item, 'guild-icon') +
     '<div><strong>' + esc(crName(order.item)) + ' × ' + fmtN(order.qty) + '</strong><small>' +
-    (mode === 'mine' ? '' : esc(order.nick) + ' · ') + esc(status) + '</small></div></div>' +
-    '<div class="guild-pay"><b>' + fmtN(order.gold) + ' G</b>' + (actions ? '<div class="guild-actions">' + actions + '</div>' : '') + '</div></article>';
+    (mode === 'mine' ? '' : esc(order.nick) + ' · ') + esc(status) + '</small>' + date + '</div></div>' +
+    '<div class="guild-pay"><b>' + fmtN(order.gold) + ' G</b>' + (actions ? '<div class="guild-actions">' + actions + '</div>' : '') + '</div>' + offers + '</article>';
 }
 function guildPickerItems(query, selected) {
   const term = query.trim().toLocaleLowerCase();
@@ -13568,12 +13623,26 @@ function guildPostForm(item) {
 function openGuild(b) {
   let data = null, loading = false, error = false, draft = null, page = 0, picking = false;
   let lastTab = '', returnToChoice = false;
+  let history = null, historyBusy = false, historyError = false, reward = null;
+  const loadHistory = async () => {
+    if (historyBusy) return;
+    historyBusy = true;
+    historyError = false;
+    try { history = (await api('/api/guild/history')).history; }
+    catch (e) { historyError = true; toastErr(e); }
+    finally { historyBusy = false; if (current() && S.btab.guild === 'history') render(); }
+  };
   const current = () => !modal.hidden && reopen === render && !!sheet.querySelector('[data-b="guild"]');
   const load = async () => {
     if (loading) return;
     loading = true;
     error = false;
-    try { data = await api('/api/guild?page=' + page); }
+    try {
+      data = await api('/api/guild?page=' + page);
+      ++guildNotice.serial;
+      showGuildNotice(data.mine.filter(x => x.state === 'delivered').length);
+      guildNotice.next = Date.now() + (data.mine.length ? 60e3 : 300e3);
+    }
     catch (e) { error = true; toastErr(e); }
     finally { loading = false; if (current()) render(); }
   };
@@ -13582,25 +13651,34 @@ function openGuild(b) {
     const tab = S.btab.guild || 'board';
     const scroll = tab === lastTab ? (sheet.querySelector('.guild-sheet .bs-body')?.scrollTop || 0) : 0;
     if (tab !== 'post') picking = false;
+    if (lastTab !== tab) reward = null;
     lastTab = tab;
     const ready = data?.mine.filter(x => x.state === 'delivered').length;
     const tabs = GUILD_TABS.map(([id, label]) => [id, label, id === 'mine' ? ready : id === 'active' && data?.active ? 1 : 0]);
-    const records = tab === 'active' ? (data?.active ? [data.active] : []) : data?.[tab];
-    const empty = { board: '현재 수락할 수 있는 의뢰가 없어요.', active: '진행 중인 의뢰가 없어요.', mine: '등록한 의뢰가 없어요.' };
+    const records = tab === 'history' ? history : tab === 'active' ? (data?.active ? [data.active] : []) : data?.[tab];
+    const empty = { board: '현재 수락할 수 있는 의뢰가 없어요.', active: '진행 중인 의뢰가 없어요.', mine: '등록한 의뢰가 없어요.', history: '아직 완료하거나 취소한 의뢰가 없어요.' };
     const pager = data && tab === 'board' && (page || data.more)
       ? '<div class="guild-actions"><button class="btn" data-x="prev"' + (page ? '' : ' disabled') + '>이전</button><span>' +
         (page + 1) + '쪽</span><button class="btn" data-x="next"' + (data.more ? '' : ' disabled') + '>다음</button></div>' : '';
     const selected = draft?.item || '';
-    const body = tab === 'post' ? (picking
+    const notice = ready && tab !== 'mine' && tab !== 'post' && !reward ?
+      '<button type="button" class="guild-completion" data-x="show-mine">🔔 의뢰 완료 ' + fmtN(ready) + '건 · 물품 받으러 가기</button>' : '';
+    const rewardBody = reward ? '<form class="guild-form guild-reward-form"><p>' + esc(reward.order.title) +
+      ' · 현재 총보상 ' + fmtN(reward.order.gold) + ' G</p><label class="guild-field">새 총보상 (G)<input name="gold" type="number" inputmode="numeric" min="' +
+      (reward.order.gold + 1) + '" max="' + GUILD_MAX_GOLD + '" required' +
+      (reward.order.offers?.length ? ' value="' + reward.order.offers[0].gold + '"' : '') + '></label>' +
+      '<button type="submit" class="btn main">' + (reward.action === 'raise' ? '차액 맡기고 보상 수정' : '의뢰인에게 제안 보내기') +
+      '</button><button type="button" class="btn" data-x="reward-back">돌아가기</button></form>' : '';
+    const body = notice + (reward ? rewardBody : tab === 'post' ? (picking
       ? '<section class="guild-picker"><div class="guild-picker-head"><h4>의뢰 품목 고르기</h4><button type="button" class="btn" data-x="close-picker">돌아가기</button></div>' +
         '<label class="guild-picker-search">품목 검색<input type="search" placeholder="이름으로 검색"></label>' +
         '<div class="guild-picker-results">' + guildPickerItems('', selected) + '</div></section>'
       : guildPostForm(selected))
-      : error ? '<p role="status">의뢰를 불러오지 못했어요.</p>'
-      : !data ? '<p role="status">의뢰를 불러오는 중이에요.</p>'
+      : (tab === 'history' ? historyError : error) ? '<p role="status">의뢰를 불러오지 못했어요.</p>'
+      : !records ? '<p role="status">의뢰를 불러오는 중이에요.</p>'
       : '<div class="guild-list' + (tab === 'board' && records.length ? ' guild-board' : '') + '">' + (records.length
-        ? records.map(x => guildCard(x, tab, Math.max(data.now, Date.now()), !!data.active)).join('')
-        : '<p>' + empty[tab] + '</p>') + '</div>' + pager;
+        ? records.map(x => guildCard(x, tab, Math.max(data?.now || 0, Date.now()), !!data?.active)).join('')
+        : '<p>' + empty[tab] + '</p>') + '</div>' + pager);
     bsOpen(b, {
       tab, tabs, body, wal: ['gold'], cls: 'guild-sheet',
       tag: '의뢰를 수락하고, 필요한 물품을 모아 길드에 제출하세요.',
@@ -13618,6 +13696,26 @@ function openGuild(b) {
         if (returnToChoice) {
           el.querySelector('[data-x="pick-item"]')?.focus({ preventScroll: true });
           returnToChoice = false;
+        }
+        const rewardForm = el.querySelector('.guild-reward-form');
+        if (rewardForm) {
+          rewardForm.addEventListener('submit', async e => {
+            e.preventDefault();
+            if (wire.busy) return;
+            const { action, order } = reward;
+            const gold = +rewardForm.elements.gold.value;
+            const submit = rewardForm.querySelector('[type=submit]');
+            submit.disabled = wire.busy = true;
+            try {
+              if (action === 'raise' && !await ask('차액 ' + fmtN(gold - order.gold) + ' G를 길드에 더 맡길까요?')) return;
+              const j = await act('/api/guild/' + action, { id: order.id, gold });
+              if (!j?.guild) return;
+              toast(GUILD_DONE[action]);
+              reward = null;
+              if (current()) await load();
+            } finally { submit.disabled = wire.busy = false; }
+          });
+          return;
         }
         const form = el.querySelector('.guild-form');
         if (!form) return;
@@ -13654,6 +13752,13 @@ function openGuild(b) {
         });
       },
     }, async (action, button) => {
+      if (action === 'show-mine') { S.btab.guild = 'mine'; return render(); }
+      if (action === 'reward-back') { reward = null; return render(); }
+      if (action === 'offer-form' || action === 'raise-form') {
+        const order = records.find(x => x.id === button.dataset.order);
+        if (order) { reward = { action: action === 'raise-form' ? 'raise' : 'offer', order }; render(); sheet.querySelector('.bs-body').scrollTop = 0; }
+        return;
+      }
       if (['pick-item', 'choose-item', 'close-picker'].includes(action)) {
         const form = sheet.querySelector('.guild-form');
         if (form) {
@@ -13670,6 +13775,7 @@ function openGuild(b) {
         return;
       }
       if (action === 'refresh' || action === 'prev' || action === 'next') {
+        if (action === 'refresh' && tab === 'history') return loadHistory();
         if (loading) return;
         if (action !== 'refresh') page += action === 'prev' ? -1 : 1;
         return load();
@@ -13679,10 +13785,18 @@ function openGuild(b) {
       const j = await act('/api/guild/' + action, { id: button.dataset.order });
       if (j?.guild) {
         if (action === 'accept') S.btab.guild = 'active';
+        if (['submit','claim','cancel'].includes(action)) history = null;
         toast(GUILD_DONE[action]);
       }
       if (current()) await load();
     }, keep !== false);
+    if (tab === 'history' && !history && !historyBusy && !historyError) void loadHistory();
+  };
+  guildNotice.sync = () => {
+    if (current() && !reward && S.btab.guild !== 'post') {
+      history = null;
+      void load();
+    }
   };
   render(false);
   void load();
@@ -16105,7 +16219,7 @@ function accSim(it, mode, sw) {   // 장착(eq) · 해제(un)했을 때 내 캐�
   const t = ACC_BY_C[it.tpl]?.slot, eq = JSON.parse(JSON.stringify(me.life?.jw || {})), L = (eq[t] ||= []); let acc = [...(me._acc || [])], out = null;
   if (mode === 'un') { eq[t] = L.filter(u => u !== it.uuid); acc = acc.filter(x => x.uuid !== it.uuid); }
   else { if (L.length >= accSlotN(me, t)) { out = L.includes(sw) ? sw : L[0]; eq[t] = L.filter(u => u !== out); acc = acc.filter(x => x.uuid !== out); } eq[t].push(it.uuid); acc.push({ uuid: it.uuid, tpl: it.tpl, data: it.data }); }
-  return { sim: { ...me, life: { ...me.life, acc: eq }, _acc: acc }, out };
+  return { sim: { ...me, life: { ...me.life, jw: eq }, _acc: acc }, out };
 }
 // 2026-11-30 사용자 지시서 (세공소_UIUX): 내 장신구 = 3열 (장착 27% · 가방 44% · 상세 29%). 데이터 · 서버 계산은 그대로 (accSim · accSum · accCap · /api/acc/*)
 const JW_SRC = it => (it.data.src === 'npc' ? 'NPC 재료' : it.data.maker && it.data.maker === me.nick ? '직접 제작' : it.data.maker ? '다른 사람 제작' : '-');
@@ -17595,7 +17709,7 @@ function enterTown(first) {
   if (CL_OPEN) api('/api/claude').then(j => { CLD.on = !!j?.on; }).catch(() => {});   // 2026-11-25 🌱 클로드 켜짐 여부
   bgm('town');   // first: 방금 받은 /api/me 결과 (자리 비운 동안 결과가 들어 있을 수 있음)
   setTimeout(() => { raidWatch(); raidCheck(); bgCheck(); jkCheck(); jpCheck(); gdRecover(); heistInit(); setTimeout(saResume, 1200); mdLoad(); setInterval(mdLoad, 5 * 60e3); }, 1500);   // 30분마다 레이드
-  $('#gate').hidden = true; $('#app').hidden = false; lastSaved = `${Math.round(me.x)},${Math.round(me.y)}`;
+  $('#gate').hidden = true; $('#app').hidden = false; void checkGuildNotice(true); lastSaved = `${Math.round(me.x)},${Math.round(me.y)}`;
   setTimeout(() => {
     resize(); me.hp = Math.min(me.hp, derive().maxHp); syncMe();
     if (!ARROWS.length) {

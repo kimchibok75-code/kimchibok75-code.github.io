@@ -9,20 +9,48 @@ function fail(status, message) {
 
 const orderFields = 'g.id, g.title, g.owner, g.worker, g.item, g.qty, g.gold, g.state, g.created, g.expires, g.due, g.done, u.nick';
 const PAGE_SIZE = 24;
+const orderTitle = order => ({ ...order, title: order.title || guildDefaultTitle(order.id, order.item) });
+
+export async function guildNotice(env, user) {
+  const { pending, ready } = await env.DB.prepare(
+    "SELECT COUNT(*) AS pending, COALESCE(SUM(state = 'delivered'),0) AS ready FROM guild_orders WHERE owner = ? AND state IN ('open','accepted','delivered')"
+  ).bind(user.id).first();
+  return { pending, ready };
+}
+
+export async function guildHistory(env, user) {
+  const { results } = await env.DB.prepare(
+    'SELECT ' + orderFields + " FROM guild_orders g JOIN users u ON u.id = g.owner WHERE " +
+    "(g.owner = ? AND g.state IN ('delivered','claimed','cancelled')) OR " +
+    "(g.worker = ? AND g.state IN ('delivered','claimed')) ORDER BY g.done DESC, g.id DESC LIMIT 30"
+  ).bind(user.id, user.id).all();
+  return { history: results.map(orderTitle), now: Date.now() };
+}
 
 export async function guildBoard(env, user, at, page) {
   const DB = env.DB, uid = user.id;
   const offset = Math.max(0, Math.min(1000, Math.floor(Number(page) || 0))) * PAGE_SIZE;
   const jobs = [
-    DB.prepare('SELECT ' + orderFields + " FROM guild_orders g JOIN users u ON u.id = g.owner WHERE g.expires > ? AND g.owner <> ? AND (g.state = 'open' OR (g.state = 'accepted' AND g.due <= ?)) ORDER BY g.created DESC, g.id LIMIT ? OFFSET ?").bind(at, uid, at, PAGE_SIZE + 1, offset),
+    DB.prepare('SELECT ' + orderFields + " FROM guild_orders g JOIN users u ON u.id = g.owner WHERE g.expires > ? AND (g.state = 'open' OR (g.state = 'accepted' AND (g.owner = ? OR g.due <= ?))) ORDER BY g.created DESC, g.id LIMIT ? OFFSET ?").bind(at, uid, at, PAGE_SIZE + 1, offset),
     DB.prepare('SELECT ' + orderFields + " FROM guild_orders g JOIN users u ON u.id = g.owner WHERE g.owner = ? AND g.state IN ('open','accepted','delivered') ORDER BY g.created DESC").bind(uid),
     DB.prepare('SELECT ' + orderFields + " FROM guild_orders g JOIN users u ON u.id = g.owner WHERE g.worker = ? AND g.state = 'accepted' AND g.due > ?").bind(uid, at),
   ];
   const [board, mine, active] = await DB.batch(jobs);
-  const withTitle = order => ({ ...order, title: order.title || guildDefaultTitle(order.id, order.item) });
-  return { board: board.results.slice(0, PAGE_SIZE).map(withTitle),
-    more: board.results.length > PAGE_SIZE, mine: mine.results.map(withTitle),
-    active: active.results[0] ? withTitle(active.results[0]) : null, now: at };
+  const offers = mine.results.length ? await DB.prepare(
+    "SELECT o.order_id, o.gold, u.nick FROM guild_offers o JOIN users u ON u.id = o.user_id " +
+    "JOIN guild_orders g ON g.id = o.order_id WHERE g.owner = ? AND g.state IN ('open','accepted') AND g.expires > ? " +
+    "AND o.gold > g.gold ORDER BY o.gold DESC, o.at DESC"
+  ).bind(uid, at).all() : { results: [] };
+  const offersByOrder = new Map();
+  for (const offer of offers.results) {
+    const group = offersByOrder.get(offer.order_id) || [];
+    group.push({ gold: offer.gold, nick: offer.nick });
+    offersByOrder.set(offer.order_id, group);
+  }
+  return { board: board.results.slice(0, PAGE_SIZE).map(orderTitle),
+    more: board.results.length > PAGE_SIZE,
+    mine: mine.results.map(order => ({ ...orderTitle(order), offers: offersByOrder.get(order.id) || [] })),
+    active: active.results[0] ? orderTitle(active.results[0]) : null, now: at };
 }
 
 const guard = DB => DB.prepare('INSERT INTO guild_guard (x) SELECT 1 WHERE changes() = 0');
@@ -73,6 +101,32 @@ export async function guildAction(action, c, b, at, env, user) {
   }
 
   if (!row?.owner) fail(409, '의뢰를 찾을 수 없어요');
+  if (action === 'offer' || action === 'raise') {
+    const mine = row.owner === uid;
+    if (mine !== (action === 'raise')) fail(409, mine ? '내 의뢰의 보상은 직접 수정해 주세요' : '작성자만 보상을 수정할 수 있어요');
+    if (row.expires <= at || !['open', 'accepted'].includes(row.state)) fail(409, '진행 가능한 의뢰의 보상만 변경할 수 있어요');
+    if (action === 'offer' && row.state === 'accepted' && row.due > at && row.worker !== uid) fail(409, '수행 중인 모험가만 보상을 제안할 수 있어요');
+    if (action === 'raise' && b.gold === row.gold) return { guild: { id, action } };
+    if (!integer(b.gold, row.gold + 1, GUILD_MAX_GOLD)) fail(409, '현재보다 높은 총보상 골드를 입력해 주세요');
+    if (action === 'offer') {
+      const statement = DB.prepare(
+        "INSERT INTO guild_offers (order_id,user_id,gold,at) SELECT id,?,?,? FROM guild_orders " +
+        "WHERE id=? AND expires > ? AND gold < ? AND (state='open' OR (state='accepted' AND (due <= ? OR worker = ?))) " +
+        "AND ((SELECT COUNT(*) FROM guild_offers WHERE order_id=?) < 20 OR EXISTS (SELECT 1 FROM guild_offers WHERE order_id=? AND user_id=?)) " +
+        "ON CONFLICT(order_id,user_id) DO UPDATE SET gold=excluded.gold, at=excluded.at"
+      ).bind(uid, b.gold, at, id, at, b.gold, at, uid, id, id, uid);
+      return result(DB, statement, action, id);
+    }
+    const additional = b.gold - row.gold;
+    if (c.gold < additional) fail(409, '추가로 맡길 골드가 부족해요');
+    c.gold -= additional;
+    cntAdd(c, 'guildPostG', additional);
+    const statement = DB.prepare("UPDATE guild_orders SET gold=? WHERE id=? AND owner=? AND gold=? AND expires>? AND state IN ('open','accepted')")
+      .bind(b.gold, id, uid, row.gold, at);
+    const change = result(DB, statement, action, id);
+    change.tx.push(DB.prepare('DELETE FROM guild_offers WHERE order_id=? AND gold<=?').bind(id, b.gold));
+    return change;
+  }
   if (action === 'submit') {
     if (row.worker !== uid || row.state !== 'accepted' || row.due <= at) fail(409, '제출할 수 있는 의뢰가 아니에요');
     if (guildQty(c.life, row.item) < row.qty) fail(409, '생활가방에 재료가 부족해요');
@@ -87,8 +141,8 @@ export async function guildAction(action, c, b, at, env, user) {
     cntAdd(c, 'guildWorkG', row.gold);
     cntAdd(c, 'guildWork');
     delete c.life.guild;
-    return result(DB, DB.prepare("UPDATE guild_orders SET state='delivered',done=?,npc_qty=? WHERE id=? AND worker=? AND state='accepted' AND due > ?")
-      .bind(at, npcQty, id, uid, at), action, id);
+    return result(DB, DB.prepare("UPDATE guild_orders SET state='delivered',done=?,npc_qty=? WHERE id=? AND worker=? AND state='accepted' AND due > ? AND gold=?")
+      .bind(at, npcQty, id, uid, at, row.gold), action, id);
   }
 
   if (action === 'leave') {
@@ -108,7 +162,7 @@ export async function guildAction(action, c, b, at, env, user) {
       c.life.cnt['mt_' + row.item] -= row.qty;
     }
     cntAdd(c, 'guildClaim');
-    return result(DB, DB.prepare("UPDATE guild_orders SET state='claimed' WHERE id=? AND owner=? AND state='delivered'").bind(id, uid), action, id);
+    return result(DB, DB.prepare("UPDATE guild_orders SET state='claimed',done=? WHERE id=? AND owner=? AND state='delivered'").bind(at, id, uid), action, id);
   }
 
   if (action === 'cancel') {
