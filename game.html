@@ -1076,7 +1076,7 @@ h1, h2, h3, .display { font-family: var(--font-display); font-weight: 400; lette
 .lf2-ls .lf2-ld { font-size: 18px; opacity: .35; filter: grayscale(1); line-height: 1; } .lf2-ls .lf2-ld img.ico { width: 22px; height: 22px; filter: none; } .lf2-ls.on { border-color: #b69be0; background: #efe8fb; } .lf2-ls.sel { box-shadow: 0 0 0 2px #8f6fd0 inset; }
 .lf2-ls2 .lf2-eim img { width: 40px; height: 40px; } .lf2-ls2 .lf2-ld { font-size: 20px; opacity: .4; filter: grayscale(1); } .lf2-ls2.on { border-color: #b69be0; background: linear-gradient(#fff, #f3eefc); } .lf2-ls2 .lf2-et b { font-size: calc(12.5px * var(--fs)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lsp-g { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 7px; } .lsp-t { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; border: 2px solid #e2dcef; border-radius: 12px; background: #fff; font: inherit; cursor: pointer; } .lsp-t img { width: 60px; height: 60px; object-fit: contain; filter: contrast(1.12) saturate(1.2) var(--lsk-ol); } .lsp-t .lsp-d { font-size: 34px; height: 56px; display: grid; place-items: center; } .lsp-t b { font-size: 12.5px; } .lsp-t small { font-size: 11px; } .lsp-t.on { border-color: #8f6fd0; background: #f3eefc; box-shadow: 0 0 0 2px #cdbdf0 inset; } .lsp-t.no { opacity: .5; } .lsp-t.no img { filter: grayscale(1) var(--lsk-ol); }
-#lureChip.lurechip { gap: 2px; padding-left: 6px; padding-right: 6px; } #lureChip.lurechip img { width: 22px; height: 22px; object-fit: contain; }
+#lureChip.lurechip { gap: 2px; padding-left: 6px; padding-right: 6px; border-width: 1px; } #lureChip.lurechip img { width: 22px; height: 22px; object-fit: contain; filter: drop-shadow(0 0 .5px #1f2a3a); }
 .lf2-fxmini { display: grid; gap: 5px; padding: 7px; border: 1px solid #d6e8cb; border-radius: 10px; background: #fbfdf8; min-width: 0; } .lf2-fxmh { font-weight: 800; font-size: calc(11.5px * var(--fs)); color: #2f6b22; }
 .lf2-fxmg { display: grid; gap: 3px; } .lf2-fxm { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 8px; background: #eef6e7; min-width: 0; } .lf2-fxm.lt { background: #fff3c4; }
 .lf2-fxm span { font-size: calc(11.5px * var(--fs)); font-weight: 700; white-space: nowrap; } .lf2-fxm b { font-size: calc(12px * var(--fs)); color: #2f6b22; white-space: nowrap; } .lf2-fxm small { font-size: calc(10px * var(--fs)); color: var(--ink-soft); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; } .lf2-fxm.lt small { color: #7a5a00; }
@@ -1159,7 +1159,7 @@ h1, h2, h3, .display { font-family: var(--font-display); font-weight: 400; lette
 .lb-res > div { font-size: calc(16px * var(--fs)); font-weight: 800; padding: 10px 12px; } .lb-big { display: block; font-size: calc(22px * var(--fs)); font-weight: 900; color: var(--ink); margin-top: 2px; }
 .mt-ic { width: 44px; height: 44px; object-fit: contain; }   /* 2026-11-25 그림에 검은 테두리가 들어 있음 */
 .mt-card { cursor: default !important; position: relative; } .mt-card em { font-weight: 800; color: var(--ink) !important; font-size: calc(13px * var(--fs)) !important; }
-.mt-n { position: absolute; top: 3px; right: 3px; min-width: 22px; padding: 1px 6px; border-radius: 10px; background: #1f2a3a; color: #fff; font-weight: 900; font-size: calc(13px * var(--fs)); line-height: 1.35; text-align: center; box-shadow: 0 1px 0 rgba(0,0,0,.25); } .mt-card.none { opacity: .5; } .mt-q { display: grid; place-items: center; width: 44px; height: 44px; font-size: 24px; font-weight: 900; color: var(--ink-soft); }
+.mt-card.none { opacity: .5; } .mt-q { display: grid; place-items: center; width: 44px; height: 44px; font-size: 24px; font-weight: 900; color: var(--ink-soft); }
 .lsk-pool { display: grid; gap: 2px; background: #eef6ff; border-radius: 10px; padding: 7px 10px; margin: 4px 0; font-size: calc(12px * var(--fs)); } .lsk-pool span { color: var(--ink-soft); }
 .lsk-mis { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--paper-2); border-radius: 10px; padding: 6px 10px; margin: 2px 0 6px; font-size: calc(12.5px * var(--fs)); } .lsk-mis.ready { background: #fff3c4; } .lsk-mis em { color: #2f6b22; font-style: normal; font-weight: 800; } .lsk-mis .btn { padding: 4px 12px; }
 .lsk-pick { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: -2px 0 8px; } .lsk-pick small { width: 100%; color: var(--ink-soft); }
@@ -2689,6 +2689,7 @@ a.iconbtn { color: inherit; text-decoration: none; }
 .mk2-mine { font-style: normal; font-size: 12px; color: #657384; }
 .mk2-more { margin: 8px auto; display: block; }
 .mk2-foot { margin: 0; font-size: 12px; color: #657384; flex: none; }
+.mk2-policy { flex: none; margin: 0; padding: 7px 10px; border: 1px solid #ecd7aa; border-radius: 8px; background: #fff5dd; color: #75440e; font-size: 13px; font-weight: 700; overflow-wrap: anywhere; }
 .mk2-empty { text-align: center; padding: 22px 12px; color: #657384; font-size: 14px; background: #fff; border-radius: 10px; border: 1px dashed #d9dfd2; margin: 0; display: flex; gap: 10px; align-items: center; justify-content: center; flex-wrap: wrap; }
 /* 팔기 */
 .mk2-sh { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex: none; } .mk2-sh h5 { margin: 0; font-size: 16px; font-weight: 800; color: #202c3b; } .mk2-sh > span { font-size: 12.5px; color: #657384; }
@@ -2840,7 +2841,7 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
 .fd-det.fd2 { display: grid; grid-template-columns: 56px minmax(0, 1fr); grid-template-areas: "ic t" "ic info" "fx fx" "btn btn"; align-items: center; gap: 4px 12px; padding: 12px 14px; }
 .fd2 .fd2-ic { grid-area: ic; width: 56px; height: 56px; object-fit: contain; align-self: start; }
 .fd2 .fd2-t { grid-area: t; display: flex; align-items: baseline; gap: 8px; min-width: 0; flex-direction: row; } .fd2 .fd2-t b { font-size: 16px; }
-.fd2 .fd2-n { font-size: 13px; font-weight: 800; color: #8a6a2a; }
+
 .fd2 .fd2-info { grid-area: info; display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12.5px; color: #6e6250; flex-direction: row; }
 .fd2 .fd2-fx { grid-area: fx; display: flex; flex-wrap: wrap; gap: 4px 10px; padding: 6px 0 2px; border-top: 1px dashed #e6d6a6; flex-direction: row; }
 .fd2 .fd2-btns { grid-area: btn; display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 6px; margin-top: 4px; }
@@ -2946,6 +2947,21 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
   .rs-pl > .rs-prep-nav { position: sticky; top: 0; z-index: 2; }
   .rs-prep-nav.cf-back { margin: 0; width: 100%; }
 }
+.lb-legend-list { grid-template-columns: minmax(0, 1fr); }
+.lb-legend-list .gm-c { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; }
+.lb-legend-list .gm-c > div { overflow-wrap: anywhere; }
+.lb-legend-list .ld-op { max-width: 100%; }
+.lb-legend-list .lb-ldb { justify-content: end; }
+@container lbag (max-width: 400px) {
+  .lb-legend-list .gm-c { grid-template-columns: 48px minmax(0, 1fr); }
+  .lb-legend-list .lb-ldb { grid-column: 2; }
+}
+.lb-furn-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 8px; }
+.lb-furn-grid .fcard { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: 10px; padding: 10px; text-align: start; }
+.lb-furn-grid .lb-furn-info { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.lb-furn-grid .lb-furn-info :is(b, em, small) { margin: 0; white-space: normal; line-height: 1.35; }
+.lb-furn-grid .lb-furn-info b { font-size: calc(14px * var(--fs)); }
+.lb-furn-grid .lb-furn-info small:empty { display: none; }
 </style>
 </head>
 <body>
@@ -15252,28 +15268,28 @@ function openLifeBag(tab = LB.tab, keep) {
   const fishH = () => devBar('fish') + (!fb.length ? '<p class="muted lb-none">물고기 없음</p>' : `<p class="lb-cnt"><b>${fb.length}</b> / ${FISH_BAG}마리 <span class="muted">· 낚시점에서 판매 · 누르면 자랑</span></p><div class="fbag lb-grid">${fb.length ? [...fb].sort((a, b) => b.p - a.p).map(f => { const d = FISH_BY[f.id] || { n: '?', grade: 'normal' }; return `<button type="button" class="fcard" data-fk="${f.k}" style="--gc:${FISH_GRADES[d.grade].c}">${fishPic(d)}<b>${esc(d.n)}</b><small>${fmtCm(f.len)}</small><em>🪙 ${fmtN(f.p)}</em></button>`; }).join('') : ''}</div>${(L.fstore || []).length ? `<p class="muted lb-note">📦 낚시점 창고에 ${n(L.fstore.length)}마리 더 있어요</p>` : ''}`);
   const cropH = () => devBar('crop') + (!cb.length ? '<p class="muted lb-none">작물 없음</p>' : `<p class="lb-cnt"><b>${cb.length}</b> / ${FARM.bag}개 <span class="muted">· 텃밭 창고에서 판매 · 누르면 자랑</span></p><div class="fbag lb-grid">${cb.length ? [...cb].sort((a, b) => b.p - a.p).map(f => { const d = CROP_BY[f.id] || { n: '?', grade: 'normal' }; return `<button type="button" class="fcard" data-ck="${f.k}" style="--gc:${FISH_GRADES[d.grade].c}">${cropPic(d)}<b>${esc(d.n)}</b><small>${cropW(f.g)}</small><em>🪙 ${fmtN(f.p)}</em></button>`; }).join('') : ''}</div>${(L.farm?.store || []).length ? `<p class="muted lb-note">📦 텃밭 창고에 ${n(L.farm.store.length)}개 더 있어요</p>` : ''}`);
   const matH = () => { const cn = L.cnt || {}, TW = new Set(['fine_wood', 'magic_wood', 'gold_wood', 'sap', 'resin', 'amber']), groups = [['🪵 나무', m => TW.has(m.id)], ['⛏️ 광석 · 보석', m => m.src === '채집' && !TW.has(m.id)], ['🎣🌾 낚시 · 농사', m => m.id === 'pearl' || m.id === 'fiber'], ['⚔️ 사냥 전리품', m => m.type === '전리품' || m.type === '보스 소재'], ['🛠️ 가공품 (4단계 제작)', m => m.type === '가공품']];
-    const card = m => { const q = matQty(me, m.id), seen = q > 0 || (cn['mt_' + m.id] || 0) > 0; return `<div class="fcard mt-card${q ? '' : ' none'}" title="${esc(m.n)} · ${fmtN(q)}개 · 기준 가치 ${fmtN(m.v)}">${q ? `<span class="mt-n">${q >= 1e4 ? fmtN(Math.floor(q / 1000)) + 'k' : fmtN(q)}</span>` : ''}${seen ? matImg(m.id) : '<span class="mt-q">?</span>'}<b>${seen ? esc(m.n) : '???'}</b><em>${q ? `${fmtN(q)}개` : seen ? '0개' : '아직 못 얻음'}</em></div>`; };   /* 2026-11-25 사용자: 수량이 잘 안 보임 → 오른쪽 위 큰 숫자 */
+    const card = m => { const q = matQty(me, m.id), seen = q > 0 || (cn['mt_' + m.id] || 0) > 0; return `<div class="fcard mt-card${q ? '' : ' none'}" title="${esc(m.n)} · ${fmtN(q)}개 · 기준 가치 ${fmtN(m.v)}">${seen ? matImg(m.id) : '<span class="mt-q">?</span>'}<b>${seen ? esc(m.n) : '???'}</b><em>${q ? `${fmtN(q)}개` : seen ? '0개' : '아직 못 얻음'}</em></div>`; };   /* 2026-11-25 사용자: 수량이 잘 안 보임 → 오른쪽 위 큰 숫자 */
     const got = MATS.filter(m => matQty(me, m.id) > 0 || (cn['mt_' + m.id] || 0) > 0).length;
-    const resCard = k => `<div class="fcard mt-card${L.res?.[k] ? '' : ' none'}" title="${RES[k].n} · ${fmtN(L.res?.[k] || 0)}개 · 집 짓기 · 공동 건설 · 알바 고용 · 가공">${L.res?.[k] ? `<span class="mt-n">${L.res[k] >= 1e4 ? fmtN(Math.floor(L.res[k] / 1000)) + 'k' : fmtN(L.res[k])}</span>` : ''}${matImg(k)}<b>${RES[k].n}</b><em>${fmtN(L.res?.[k] || 0)}개</em></div>`;
+    const resCard = k => `<div class="fcard mt-card${L.res?.[k] ? '' : ' none'}" title="${RES[k].n} · ${fmtN(L.res?.[k] || 0)}개 · 집 짓기 · 공동 건설 · 알바 고용 · 가공">${matImg(k)}<b>${RES[k].n}</b><em>${fmtN(L.res?.[k] || 0)}개</em></div>`;
     // 2026-12-02 사용자: 설명 · 모은 종류 삭제, 가지고 있는 것만
     const rs = ['wood', 'stone'].filter(k => (L.res?.[k] || 0) > 0), gs = groups.map(([t, f]) => [t, MATS.filter(m => f(m) && matQty(me, m.id) > 0)]).filter(([, A]) => A.length);
     if (!rs.length && !gs.length) return '<p class="muted lb-none">제작 재료 없음</p>';
     return `${rs.length ? `<div class="bs-sec">🪵 기본 자원</div><div class="fbag lb-grid">${rs.map(resCard).join('')}</div>` : ''}${gs.map(([t, A]) => `<div class="bs-sec">${t}</div><div class="fbag lb-grid">${A.map(card).join('')}</div>`).join('')}`; };
   const cookH = () => { const C = [['🥬 식재료', Object.values(MAT_BY).filter(m => m.type === '식재료' && matQty(me, m.id) > 0)]];   /* 2026-12-02 사용자: 설명 삭제 · 가진 것만 */
-    const card = m => { const q = matQty(me, m.id), ex = foodSoon(me, m.id), F = FOOD_BY[m.id]; return `<div class="fcard mt-card${q ? '' : ' none'}" title="${esc(m.n)} · ${fmtN(q)}개${F ? ` · ${foodTxt(F)} ${foodMin(F)}분` : ''}">${q ? `<span class="mt-n">${fmtN(q)}</span>` : ''}${crIcon(m.id, 'mt-ic')}<b>${esc(m.n)}</b><em>${q ? `${fmtN(q)}개` : '0개'}</em>${q && ex ? `<small class="cf-wear">⏳ ${wearTxt(ex)}</small>` : ''}${F && q ? `<button type="button" class="btn sm main lb-eat" data-x="eat:${m.id}">🍽️ 먹기</button>` : ''}</div>`; };   // 2026-11-26 사용자: 가방에서 바로 먹기
+    const card = m => { const q = matQty(me, m.id), ex = foodSoon(me, m.id), F = FOOD_BY[m.id]; return `<div class="fcard mt-card${q ? '' : ' none'}" title="${esc(m.n)} · ${fmtN(q)}개${F ? ` · ${foodTxt(F)} ${foodMin(F)}분` : ''}">${crIcon(m.id, 'mt-ic')}<b>${esc(m.n)}</b><em>${q ? `${fmtN(q)}개` : '0개'}</em>${q && ex ? `<small class="cf-wear">⏳ ${wearTxt(ex)}</small>` : ''}${F && q ? `<button type="button" class="btn sm main lb-eat" data-x="eat:${m.id}">🍽️ 먹기</button>` : ''}</div>`; };   // 2026-11-26 사용자: 가방에서 바로 먹기
     if (!C.some(([, A]) => A.length)) return '<p class="muted lb-none">요리 재료 없음</p>';
     return `${C.filter(([, A]) => A.length).map(([t, L2]) => `<div class="bs-sec">${t}</div><div class="fbag lb-grid">${L2.map(card).join('')}</div>`).join('')}`; };
   const ldishH = () => { const H = [...(L.ldi || [])].sort((x, y) => y.s - x.s), card = x => { const d = LDISH_BY[x.d]; return d ? `<div class="gm-c">${ldImg(d, 'ld-ci')}<div><b>${esc(d.n)}</b><div class="ld-ops">${ldOptHtml(x.o)}</div></div><span class="lb-ldb"><button type="button" class="btn sm main" data-x="ldeat:${x.k}">먹기</button><button type="button" class="btn sm" data-x="lddrop:${x.k}" title="버리기">🗑️</button></span></div>` : ''; };
     if (!H.length) return '<p class="muted lb-none">전설 요리 없음</p>';   // 2026-12-02 사용자: 없으면 이 한 줄만 가운데
-    return `<p class="lb-cnt"><b>${H.length}</b>개 <span class="muted">· 먹으면 옵션이 🍽️ 미식 스펙에 영원히 쌓여요 (레스토랑 → 미식 스펙)</span></p><div class="gm-list">${H.map(card).join('')}</div>`; };   // 2026-11-30 사용자: 전설 요리 탭 따로
+    return `<p class="lb-cnt"><b>${H.length}</b>개 <span class="muted">· 먹으면 옵션이 🍽️ 미식 스펙에 영원히 쌓여요 (레스토랑 → 미식 스펙)</span></p><div class="gm-list lb-legend-list">${H.map(card).join('')}</div>`; };   // 2026-11-30 사용자: 전설 요리 탭 따로
   const furnH = () => {   // 2026-11-30 사용자: 생활가방에 가구 (보기만 · 놓기는 집 꾸미기, 팔기는 경매장)
     if (!keep && !LB.furnLd) CRS.furn = undefined;   // 탭을 새로 열 때마다 서버에서 다시 (만들거나 놓은 것 반영)
     if (CRS.furn === undefined) { if (!LB.furnLd) { LB.furnLd = 1; crLoadAcc().catch(() => {}).finally(() => { LB.furnLd = 0; if (LB.tab === 'furn') openLifeBag('furn', true); }); } return '<p class="muted">불러오는 중…</p>'; }
     const all = CRS.furn || [], ST = [['placed', '🏠 집에 놓음'], ['bag', '🎒 가방'], ['stored', '📦 보관함'], ['listed', '⚖️ 경매장 판매 중'], ['mail', '📮 정산함']], QR = Object.keys(QCOL), qi = q => QR.indexOf(q || 'normal');
-    const card = x => { const F = FURN_BY_H[x.tpl] || {}, q = x.data?.q || 'normal'; return `<div class="fcard mt-card lb-furn${lbDmCls(x)}"${lbDmAttr(x)} style="--gc:${QCOL[q]}" title="${esc(F.n || x.tpl)} · ${QUAL_BY[q]?.n || ''} · ${F.w || 1}×${F.h || 1}칸">${crIcon(x.tpl, 'mt-ic')}<b>${esc(F.n || x.tpl)}</b><em>${QUAL_BY[q]?.n || ''}</em><small>${esc(furnOptTxt(x) || '')}</small>${x.state === 'listed' ? '<small class="lb-sale">판매 중 · 설치 불가</small>' : ''}</div>`; };
-    const grp = ST.map(([s, t]) => { const L = all.filter(x => x.state === s).sort((a, b) => qi(b.data?.q) - qi(a.data?.q)); return L.length ? `<div class="bs-sec">${t} <small>${L.length}개</small></div><div class="fbag lb-grid">${L.map(card).join('')}</div>` : ''; }).join('');
+    const card = x => { const F = FURN_BY_H[x.tpl] || {}, q = x.data?.q || 'normal'; return `<div class="fcard mt-card lb-furn${lbDmCls(x)}"${lbDmAttr(x)} style="--gc:${QCOL[q]}" title="${esc(F.n || x.tpl)} · ${QUAL_BY[q]?.n || ''} · ${F.w || 1}×${F.h || 1}칸">${crIcon(x.tpl, 'mt-ic')}<div class="lb-furn-info"><b>${esc(F.n || x.tpl)}</b><em>${QUAL_BY[q]?.n || ''}</em><small>${esc(furnOptTxt(x) || '')}</small>${x.state === 'listed' ? '<small class="lb-sale">판매 중 · 설치 불가</small>' : ''}</div></div>`; };
+    const grp = ST.map(([s, t]) => { const L = all.filter(x => x.state === s).sort((a, b) => qi(b.data?.q) - qi(a.data?.q)); return L.length ? `<div class="bs-sec">${t} <small>${L.length}개</small></div><div class="lb-furn-grid">${L.map(card).join('')}</div>` : ''; }).join('');
     if (!all.length) return '<p class="muted lb-none">가구 없음</p>';   // 2026-12-02 사용자: 없으면 이 한 줄만 가운데
-    return `${lbDmBar(all)}<p class="lb-cnt"><b>${all.filter(x => x.state !== 'placed').length}</b>개 + 집에 놓은 것 ${all.filter(x => x.state === 'placed').length}개 <span class="muted">· 🔨 종합 공방에서 만들고, 🏠 집 꾸미기에서 놓고, ⚖️ 경매장에서 팔아요</span></p>${grp || '<p class="muted">가진 가구가 없어요. 🔨 종합 공방 → 가구 제작에서 만들어요</p>'}`; };
+    return `${lbDmBar(all)}${grp || '<p class="muted">가진 가구가 없어요. 🔨 종합 공방 → 가구 제작에서 만들어요</p>'}`; };
   const accH = () => {   // 2026-12-02 사용자: 생활가방에 장신구 (보기 · 분해. 끼기는 캐릭터창 · 세공소)
     if (!keep && !LB.accLd) CRS.acc = undefined;
     if (CRS.acc === undefined) { if (!LB.accLd) { LB.accLd = 1; crLoadAcc().catch(() => {}).finally(() => { LB.accLd = 0; if (LB.tab === 'acc') openLifeBag('acc', true); }); } return '<p class="muted">불러오는 중…</p>'; }
@@ -15381,7 +15397,7 @@ function lskShow(L) {
     if (modal.hidden) show(); else { const t = setInterval(() => { if (modal.hidden) { clearInterval(t); show(); } }, 500); } }
 }
 // ───────── 2026-11-25 ⚖️ 경매장 (생활 3단계): 사기 · 팔기 · 내 매물 · 정산함 · 시세. 서버가 가격 · 수량 · 수수료를 다시 계산하고 확인함 ─────────
-const MKT = { tab: 'buy', sf: { kind: '', qual: '', sort: 'vh', min: '', max: '' }, f: { ...MK_F0 }, res: null, list: null, mine: null, stats: null, sel: null, qty: 1, m: 10, p: null, busy: false };   // p: 직접 입력한 가격 (2026-11-25 7단계)
+const MKT = { tab: 'buy', sf: { kind: '', qual: '', sort: 'vh', min: '', max: '' }, f: { ...MK_F0 }, res: null, list: null, mine: null, stats: null, sel: null, qty: 1, m: 10, p: null, busy: false, closed: new Set() };   // p: 직접 입력한 가격 (2026-11-25 7단계)
 const goldN = v => { v = Math.round(v || 0); const e = Math.floor(v / 1e8), m = Math.floor(v % 1e8 / 1e4); return v >= 1e8 ? `${e}억${m ? ` ${m.toLocaleString()}만` : ''}` : v >= 1e4 ? `${Math.floor(v / 1e4).toLocaleString()}만${v % 1e4 ? ` ${(v % 1e4).toLocaleString()}` : ''}` : v.toLocaleString(); };   // 억 · 만 요약 (확인창에는 전체 숫자)
 const mkRid = () => (crypto.randomUUID ? crypto.randomUUID() : 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2));
 const MK_PROTOCOL = 1;
@@ -15454,7 +15470,10 @@ async function mkTrade(kind, body) {
       return;
     }
     save(null);
+    const closedId = j.bought?.id ?? j.cancelled?.id;
+    if (closedId != null) MKT.closed.add(String(closedId));
     took(j);
+    if (closedId != null) redraw();
     if (j.listed) {
       MKT.sel = null;
       MKT.p = null;
@@ -15468,7 +15487,6 @@ async function mkTrade(kind, body) {
       toast('정산했어요' + gold + items);
     }
     await mkLoad(trade.kind === 'claim' ? ['mine'] : ['list', 'mine']);
-    if (trade.kind !== 'claim' && mkFActive(MKT.f) && !MKT.full) await mkFind(0);
   } finally {
     MKT.busy = false;
     redraw();
@@ -15483,11 +15501,15 @@ async function mkFind(page = 0, more = false) {
   if (j.err) { MKT.res = { err: j.err }; return; }
   MKT.res = more && Array.isArray(MKT.res) ? MKT.res.concat(j.list) : j.list; MKT.resTotal = j.total; MKT.resPage = j.page; MKT.resPages = j.pages;
 }
+// 거래 응답과 내 거래 기록을 목록 캐시보다 우선한다.
+const mkOpenRows = rows => Array.isArray(rows) ? rows.filter(row => !MKT.closed.has(String(row.id))) : [];
 function mkView() {   // 지금 보여 줄 목록 · 결과 수 · 더 보기
-  const base = Array.isArray(MKT.list) ? MKT.list : [];
-  if (!mkFActive(MKT.f)) return { L: base, total: MKT.total ?? base.length, cut: MKT.list && !MKT.full };
+  const base = mkOpenRows(MKT.list);
+  const omitted = (Array.isArray(MKT.list) ? MKT.list.length : 0) - base.length;
+  if (!mkFActive(MKT.f)) return { L: base, total: Math.max(0, (MKT.total ?? base.length) - omitted), cut: MKT.list && !MKT.full };
   if (MKT.full) { const L = mkFilter(base, MKT.f); return { L, total: L.length }; }
-  return { L: Array.isArray(MKT.res) ? MKT.res : [], total: MKT.resTotal || 0, more: (MKT.resPage || 0) + 1 < (MKT.resPages || 0), err: MKT.res?.err, wait: MKT.res == null };
+  const L = mkOpenRows(MKT.res), hidden = (Array.isArray(MKT.res) ? MKT.res.length : 0) - L.length;
+  return { L, total: Math.max(0, (MKT.resTotal || 0) - hidden), more: (MKT.resPage || 0) + 1 < (MKT.resPages || 0), err: MKT.res?.err, wait: MKT.res == null };
 }
 let mkDeb = 0;
 async function mkApply(k) {   // 조건이 바뀜 → (서버 검색이면 불러오고) 다시 그림 → 입력 칸 포커스 되돌림
@@ -15500,7 +15522,12 @@ async function mkLoad(what = ['list', 'mine', 'stats']) {
     MKT.protocol = j.marketProtocol ?? 0;
     if (!wasCompatible && MKT.protocol === MK_PROTOCOL) mkRecover();
     MKT.list = j.list; MKT.total = j.total; MKT.full = !!j.full; if (mkFActive(MKT.f) && !MKT.full) await mkFind(0); }).catch(x => (MKT.list = { err: x.message })));
-  if (what.includes('mine')) run.push(api('/api/market/mine').then(j => (MKT.mine = j)).catch(() => {})); if (what.includes('stats')) run.push(api('/api/market/stats').then(j => (MKT.stats = j)).catch(() => {}));
+  if (what.includes('mine')) run.push(api('/api/market/mine').then(j => {
+    MKT.mine = j;
+    for (const row of j.hist || []) {
+      if (row.lid != null && ['buy', 'npc_sell', 'sell', 'cancel', 'expire'].includes(row.kind)) MKT.closed.add(String(row.lid));
+    }
+  }).catch(() => {})); if (what.includes('stats')) run.push(api('/api/market/stats').then(j => (MKT.stats = j)).catch(() => {}));
   await Promise.all(run);
 }
 const mkPriceFree = P => Number.isSafeInteger(P) && P >= 1 && P <= 1e12;   // 2026-12-01 사용자: 직접 입력한 가격은 적정 범위 밖이어도 그대로 (1 ~ 1조 정수)
@@ -15642,7 +15669,7 @@ function marketSheet(b, keep, go) {
       <p class="mk2-foot">실제 체결가와 등록가는 달라요. 거래가 없으면 추정 시세를 만들지 않아요.</p>
       ${TEST_SRV ? `<details class="mk2-dev"><summary>개발자 (테스트 서버만)</summary><p>주민 상인 구매 ${npcOn ? `켜짐 · 오늘 남은 예산 ${n(st.npc?.left)} / ${n(st.npc?.budget)}` : '꺼짐'} · 공급 ${st.npc?.sell ? '켜짐' : '꺼짐'}</p><div><button type="button" class="mk2-b" data-x="dev:item">가상 장신구 만들기</button><button type="button" class="mk2-b" data-x="dev:npc">주민 상인 구매 ${npcOn ? '끄기' : '켜기 (예산 500만)'}</button><button type="button" class="mk2-b" data-x="dev:sup">공급 ${st.npc?.sell ? '끄기' : '켜기'}</button><button type="button" class="mk2-b" data-x="dev:tick">시간 +10분 (크론)</button></div></details>` : ''}`;
   }
-  bsOpen(b, { cls: 'mk mk2', titleAction: `<button type="button" class="mini mk-re" data-x="mkre"${MKT.busy ? ' disabled' : ''}>🔄 새로고침</button>`, tag: MKT.protocol != null && MKT.protocol !== MK_PROTOCOL ? '<span role="status">경매장 업데이트 중</span>' : mkPending() ? '<span role="status">이전 거래 결과 확인 중</span>' : '', wal: ['gold'], tabs: MK_TABS2.map(([k, t]) => [k, t, k === 'deals' && mail.length ? mail.length : '']), tab, body,
+  bsOpen(b, { cls: 'mk mk2', titleAction: `<button type="button" class="mini mk-re" data-x="mkre"${MKT.busy ? ' disabled' : ''}>🔄 새로고침</button>`, tag: MKT.protocol != null && MKT.protocol !== MK_PROTOCOL ? '<span role="status">경매장 업데이트 중</span>' : mkPending() ? '<span role="status">이전 거래 결과 확인 중</span>' : '', wal: ['gold'], tabs: MK_TABS2.map(([k, t]) => [k, t, k === 'deals' && mail.length ? mail.length : '']), tab, body: '<p class="mk2-policy">⚠️ 고의적 되팔기 금지, 로그 기록 중</p>' + body,
     ready: el => {
       const qi = el.querySelector('#mkQty'); if (qi) { qi.addEventListener('change', () => mkSetQty(+qi.value)); qi.addEventListener('keydown', e => e.stopPropagation()); }
       const pi = el.querySelector('#mkP'); if (pi) { pi.addEventListener('change', () => { const x = Math.floor(+pi.value); MKT.p = Number.isSafeInteger(x) && x > 0 ? x : null; reopen?.(); }); pi.addEventListener('keydown', e => e.stopPropagation()); }
@@ -15674,7 +15701,7 @@ function marketSheet(b, keep, go) {
       if (x === 'list') { const sel = MKT.sel; if (!sel || MKT.busy) return; const qty = sel.kind === 'stack' ? Math.max(1, Math.min(sel.have, MK.qtyMax, Math.floor(+($('#mkQty')?.value || MKT.qty)) || 1)) : 1, it = { kind: sel.kind, item: sel.item, qty, data: sel.data || {} }, vv = mkValue(it), m = Math.max(-MK_DISC, Math.min(mkMarginMax(it), MKT.m)), direct = MKT.p != null && mkPriceFree(MKT.p), P = direct ? MKT.p : mkPrice(vv, m);
         if (!await ask(`${mkName(sel.item)}${sel.kind === 'stack' ? ` ${qty}개` : ''}\n등록 총액 ${P.toLocaleString()} G\n팔리면 수수료 빼고 ${mkFee(P).seller.toLocaleString()} G를 받아요 (내 거래 → 정산)`, { title: '경매장 등록', ok: '등록' })) return;
         return mkTrade('list', { kind: sel.kind, item: sel.item, qty, inst: sel.inst || undefined, price: P, want: P }); }
-      if (a === 'buy') { const it = [...(Array.isArray(MKT.list) ? MKT.list : []), ...(Array.isArray(MKT.res) ? MKT.res : [])].find(q => q.id === v); if (!it || MKT.busy) return; const g0 = Math.floor(me.gold || 0);
+      if (a === 'buy') { const it = [...mkOpenRows(MKT.list), ...mkOpenRows(MKT.res)].find(q => q.id === v); if (!it || MKT.busy) return; const g0 = Math.floor(me.gold || 0);
         if (g0 < it.price) return toast(`골드가 모자라요 (${(it.price - g0).toLocaleString()} G 부족)`);
         if (!await ask(`${mkName(it.item)}${it.kind === 'stack' ? ` × ${it.qty}` : ''}${it.data?.q ? ` (${QUAL[it.data.q]?.n || ''})` : ''}\n총액 ${it.price.toLocaleString()} G\n구매 뒤 잔액 ${(g0 - it.price).toLocaleString()} G\n산 물건은 내 거래 → 정산에서 받아요`, { title: '구매 확인', ok: '구매' })) return;
         return mkTrade('buy', { id: it.id, want: it.price }); }
@@ -15960,7 +15987,7 @@ function cfFood() {   // 2026-11-26 사용자: 요리 효과 3칸 (FOOD_SLOTS) �
   const soon = x => (x.F ? foodSoon(me, x.F.id) : 0), warn = x => { const t = soon(x); return t && t - now < WEAR_DAY; };
   const cell = x => `<button type="button" class="fd-cell${x.id === FDS.sel ? ' on' : ''}${x.d ? ' perm' : ''}" data-x="fsel:${x.id}" title="${esc(x.F?.n || x.d.n)}">${x.F ? crIcon(x.F.id, 'fd-ci') : ldImg(x.d, 'fd-ci')}<span class="fd-n">${nf(x.n)}</span>${warn(x) ? `<span class="fd-ex" title="유통 기한 ${esc(wearTxt(soon(x)))}">⏳</span>` : ''}${x.F && act.some(f => f.id === x.F.id) ? '<span class="fd-on">먹는 중</span>' : ''}</button>`;
   const s = shown.find(x => x.id === FDS.sel);
-  const det = !s ? '' : s.F ? (() => { const on = act.some(f => f.id === s.F.id), t = soon(s); return `<div class="fd-det fd2">${crIcon(s.F.id, 'fd2-ic')}<div class="fd2-t"><b>${esc(s.F.n)}${s.F.legend ? ' <span class="mk-q q-legend">전설</span>' : ''}</b><span class="fd2-n">${nf(s.n)}개</span></div>
+  const det = !s ? '' : s.F ? (() => { const on = act.some(f => f.id === s.F.id), t = soon(s); return `<div class="fd-det fd2">${crIcon(s.F.id, 'fd2-ic')}<div class="fd2-t"><b>${esc(s.F.n)}${s.F.legend ? ' <span class="mk-q q-legend">전설</span>' : ''}</b></div>
       <div class="fd2-info"><span>⏱ 먹으면 ${foodMin(s.F)}분</span>${t ? `<span class="${warn(s) ? 'cf-wear' : ''}">⏳ 빠른 것 ${nf(L.fexp[s.F.id][0][1])}개 · ${wearTxt(t)}</span>` : ''}</div>
       <div class="fd2-fx">${foodFxHtml(s.F)}</div>
       <div class="fd2-btns"><button type="button" class="btn main" data-x="kuse:${s.F.id}">${on ? '다시 먹기' : '먹기'}</button><button type="button" class="btn sm" data-x="fdrop1:${s.F.id}">🗑️ 1개 버리기</button>${s.n > 1 ? `<button type="button" class="btn sm" data-x="fdropall:${s.F.id}">🗑️ 모두 버리기</button>` : ''}</div></div>`; })()
@@ -16045,7 +16072,7 @@ function rsList(b, tab, L, sel) {
 }
 // 2026-12-01 사용자: 장신구 · 가구 제작 🎲 확률 보기 — 고른 제작법으로 나올 수 있는 것 모두 (품질 · 옵션 종류 · 옵션 값 범위 · 상한)
 function craftOddsShow(b, tab, r) {
-  const pc = v => `${(Math.round(v * 1000) / 10).toLocaleString()}%`, QO = r ? qualOdds(me, r) : QUALS.map(q => [q.id, 0]);
+  const pc = v => `${(v * 100).toLocaleString('ko-KR', { maximumFractionDigits: 2 })}%`, QO = r ? qualOdds(me, r) : QUALS.map(q => [q.id, 0]);
   const qrow = f => QO.map(([q, p]) => `<tr><td><i class="cf-dot" style="--qc:${QCOL[q]}"></i>${QUAL_BY[q].n}</td><td class="num">${pc(p)}</td><td>${f(q)}</td></tr>`).join('');
   let body = '';
   if (tab === 'amake') {
@@ -16056,7 +16083,7 @@ function craftOddsShow(b, tab, r) {
     const any = {}; for (const [q, p] of QO) { const n = QUAL_BY[q].opts; if (!n || !p) continue; const P = n <= 4 ? pAny(n) : {}; for (const [k, v] of Object.entries(P)) any[k] = (any[k] || 0) + p * v; }
     const rows = W.slice().sort((a, b) => b[1] - a[1]).map(([o, w]) => `<tr${o.group === 'life' ? ' class="gm-lf"' : ''}><td>${o.n}</td><td class="num">${pc(w / tot)}</td><td class="num">${pc(any[o.id] || 0)}</td><td>+${fq(o.min * K)} ~ +${fq(o.max * K)}${o.unit}</td></tr>`).join('');
     body = r ? `<div class="bs-sec">${esc(r.n)} · ${SLOT_NM[A.slot]} · ${ACC_FOCUS[focus] || ''} · 재료 등급 ×${K}</div>
-      <div class="bs-sec">품질 <small>내 레벨 기준 (제작 레벨 60% + 재료 쪽 생활 레벨 40%)</small></div><table class="ruletable"><tr><th>품질</th><th class="num">확률</th><th>옵션 수</th></tr>${qrow(q => `${QUAL_BY[q].opts}개`)}</table>
+      <div class="bs-sec">품질 <small>제작 레벨 60% + 재료 쪽 생활 레벨 40% · 전설은 제작 Lv.${CRAFT_LV.legendAt}부터</small></div><table class="ruletable"><tr><th>품질</th><th class="num">확률</th><th>옵션 수</th></tr>${qrow(q => `${QUAL_BY[q].opts}개`)}</table>
       <div class="bs-sec">옵션 ${ACC_OPTS.length}가지 <small>같은 옵션은 한 장신구에 한 번만 · ${SLOT_NM[A.slot]}에 잘 나오는 것 ×1.5 · ${focus !== 'balanced' ? `${ACC_FOCUS[focus]} 옵션 ×1.5` : '균형형은 성향 가중 없음'}</small></div>
       <table class="ruletable"><tr><th>옵션</th><th class="num">첫 옵션</th><th class="num">붙을 확률</th><th>한 줄 값</th></tr>${rows}</table>
       <p class="muted">한 줄 값은 범위 안에서 고르게 나와요. 같은 옵션은 끼면 모두 더해져요 (상한 없음). 연두색 = 생활 옵션</p>` : '<p class="cf-hint">제작법을 먼저 골라 주세요</p>';
@@ -16067,7 +16094,7 @@ function craftOddsShow(b, tab, r) {
     const rng = (D, q) => `+${fq(D[3] * fr * (1 - sp) * FURN_QMUL[q])} ~ +${fq(D[3] * fr * (1 + sp) * FURN_QMUL[q])}${D[2]}`;
     const rows = E.map(([k, D]) => `<tr${FURN_LIFE_H.has(D[0]) ? ' class="gm-lf"' : ''}><td>${D[1]}</td><td class="num">${pc(1 / E.length)}</td><td>${rng(D, 'normal')}</td><td>${rng(D, 'legend')}</td></tr>`).join('');
     body = F ? `<div class="bs-sec">${esc(r.n)} · ${F.w}×${F.h}칸 · 세기 ${fq(fr * 10)}</div>
-      <div class="bs-sec">품질 <small>내 레벨 기준 (제작 레벨 60% + 재료 쪽 생활 레벨 40%)</small></div><table class="ruletable"><tr><th>품질</th><th class="num">확률</th><th>효과 배율</th></tr>${qrow(q => `×${FURN_QMUL[q]}`)}</table>
+      <div class="bs-sec">품질 <small>제작 레벨 60% + 재료 쪽 생활 레벨 40% · 전설은 제작 Lv.${CRAFT_LV.legendAt}부터</small></div><table class="ruletable"><tr><th>품질</th><th class="num">확률</th><th>효과 배율</th></tr>${qrow(q => `×${FURN_QMUL[q]}`)}</table>
       <div class="bs-sec">효과 ${E.length}가지 중 하나 <small>모두 같은 확률 · 값은 ±${Math.round(sp * 100)}% 안에서 고르게</small></div>
       <table class="ruletable"><tr><th>효과</th><th class="num">확률</th><th>보통 품질</th><th>전설 품질</th></tr>${rows}</table>
       <p class="muted">다른 품질 = 보통 값 × 효과 배율. 설치한 가구 효과는 합계 상한 없이 모두 더해요 (같은 종류 가구는 가장 센 하나만). 연두색 = 생활 효과</p>` : '<p class="cf-hint">제작법을 먼저 골라 주세요</p>';
@@ -18514,16 +18541,19 @@ async function huntRankSheet(b, keep) {
   if (!modal.hidden && sheet.querySelector('.bs-head h3')?.textContent.includes('사냥 랭킹판')) huntRankSheet(b, true);
 }
 // 2026-11-28 사용자: 대장간 → 🏆 랭킹 탭 = 강화에 쓴 골드 순위 (cnt.enhG, 2026-11-23부터 센 값). 1위 = 강화왕 왕관
-const SRK = { d: null, at: 0 };
+const SRK = { d: null, at: 0, pending: null };
 async function smithRankSheet(b, keep) {
   reopen = () => smithSheet(b, true);
   const d = SRK.d, list = !d ? '<p class="muted" style="text-align:center;padding:18px 0">순위를 불러오는 중…</p>' : d.error ? `<p class="muted">${esc(d.error)}</p>` : !d.list.length ? '<p class="muted" style="text-align:center;padding:18px 0">아직 기록이 없어요</p>'
     : `<ol class="rk-list">${d.list.map((x, i) => `<li class="${x.id === me.uid ? 'mine' : ''}${i < 3 ? ' top' : ''}" data-pid="${x.id}" title="눌러서 캐릭터 정보 보기"><span class="rk-n">${['🥇', '🥈', '🥉'][i] || i + 1}</span><span class="rk-who"><b>${esc(x.nick)}${i === 0 ? ' <i class="toptag" style="background:#6b4fd8">강화왕</i>' : ''}</b><small>Lv.${x.lv} · ${CLASSES[x.cls]?.i || ''} ${CLASSES[x.cls]?.n || ''}</small></span><span class="rk-v">🪙 ${fmtN(x.v)}</span></li>`).join('')}</ol>`;
   const mine = d && !d.error ? `<div class="cs">${chip(`내 순위: ${d.me.rank ? `${d.me.rank}위` : '순위 없음'}`, d.me.rank ? 'up' : '')}${chip(`🪙 ${fmtN(d.me.v || 0)} 씀`)}</div>` : '';
   bsOpen(b, { tag: '강화에 골드를 가장 많이 쓴 대장장이는? 1위는 👑 강화왕', wal: ['gold'], tabs: SM_TABS, tab: 'rank', body: `<div class="bs-card hero">${mine || '<div class="cs">' + chip('🪙 강화에 쓴 골드로 순위를 매겨요') + '</div>'}<p class="muted" style="margin:6px 0 0;font-size:12px">2026-11-23부터 센 기록이에요</p></div>${list}` }, () => {}, keep);
-  if (keep || (d && !d.error && Date.now() - SRK.at < 30e3)) return;
-  try { SRK.d = await api('/api/rank?k=enhG'); } catch (e) { SRK.d = { error: e.message }; } SRK.at = Date.now();
-  if (!modal.hidden && S.btab?.smith === 'rank') smithRankSheet(b, true);
+  if (SRK.pending || (d && Date.now() - SRK.at < (d.error ? 5000 : 60e3))) return;
+  SRK.pending = api('/api/rank?k=enhG');
+  try { SRK.d = await SRK.pending; } catch (e) { SRK.d = { error: e.message }; }
+  finally { SRK.pending = null; SRK.at = Date.now(); }
+  if (!modal.hidden && sheet.querySelector('.bs[data-b="smith"]') && S.btab?.smith === 'rank') smithRankSheet(b, true);
+
 }
 // 🏆 벌목 · 채굴 랭킹판 (2026-11-23, 벌목소·채석장 오른쪽): 손으로 벤 목재 · 캔 석재 수 (알바가 모은 건 안 셈). 서버 /api/rank?k=wood|stone
 const GRK = { wood: { d: null, at: 0 }, stone: { d: null, at: 0 } };
@@ -19643,6 +19673,7 @@ async function admLoad(tab) {   // 탭마다 필요한 것을 서버에서 읽�
   if (tab === 'flags') ADM.flags = await api('/api/admin/flags');
   if (tab === 'reports') ADM.reports = (await api(`/api/admin/reports${ADM.done ? '?done=1' : ''}`)).reports;
   if (tab === 'errs') ADM.errs = (await api('/api/admin/errors')).list;
+  if (tab === 'resale') ADM.resale = await api('/api/admin/market-resale');
   if (tab === 'craft') ADM.craft = await api('/api/admin/craft');   // 2026-12-01 🍳 생활 제작 기록
   if (tab === 'econ') ADM.econ = (await api('/api/admin/econ?n=24')).list;   // 2026-11-27 📊 생활 경제 지표   // 2026-11-21 오류 기록
   if (tab === 'chat') await admChatLoad();   // 2026-11-25 열면 바로 최근 대화 200개
@@ -19656,7 +19687,7 @@ async function openAdmin(tab = ADM.tab, keep) {
   if (!keep) { openModal(bsWrap(ADM_B, { tag: '불러오는 중…', body: '<p class="muted" style="text-align:center;padding:24px 0">불러오는 중…</p>' })); try { await admLoad(tab); } catch (x) { toastErr(x); } }
   reopen = () => openAdmin(S.btab.admin, S.btab.admin === tab);   // 탭을 바꾸면 그 탭 내용을 새로 읽음 · 2026-12-02 제보(본 서버 관리자 화면 깜빡임): 같은 탭을 다시 그릴 땐 다시 읽지 않음 ('불러오는 중…'이 계속 번쩍였음)
   const o = ADM.ov, c = ADM.cnt;
-  const tabs = [['ops', o?.maint?.on ? '🔒 운영' : '🛠️ 운영'], ['flags', '🚨 의심', c.flags], ['reports', '📮 신고', c.reports], ['user', '👤 사람'], ['chat', '💬 채팅'], ['errs', '🐞 오류', ADM.ov?.errs || 0], ['econ', '📊 경제'], ['craft', '🍳 제작'],   /* 2026-11-24 사용자: 운영이 맨 왼쪽 · 처음 열면 운영 */ ...(DEVB() ? [['cheat', '🧪 치트']] : [])];   // 2026-11-20 치트는 테스트 계정에서만
+  const tabs = [['ops', o?.maint?.on ? '🔒 운영' : '🛠️ 운영'], ['flags', '🚨 의심', c.flags], ['reports', '📮 신고', c.reports], ['user', '👤 사람'], ['chat', '💬 채팅'], ['errs', '🐞 오류', ADM.ov?.errs || 0], ['econ', '📊 경제'], ['resale', '⚖️ 되팔기'], ['craft', '🍳 제작'],   /* 2026-11-24 사용자: 운영이 맨 왼쪽 · 처음 열면 운영 */ ...(DEVB() ? [['cheat', '🧪 치트']] : [])];   // 2026-11-20 치트는 테스트 계정에서만
   if (tab === 'cheat' && !DEVB()) tab = ADM.tab = S.btab.admin = 'ops';
   const tag = o ? `전체 ${fmtN(o.users)}명 · 오늘 가입 ${o.signups} · 하루 접속 ${o.active}${o.maint?.on ? ' · 🔒 점검 중 (관리자만 접속)' : ''}` : '';
   const V = ADM_VIEW[tab](), isTest = me.name === TEST_NICK;
@@ -19687,6 +19718,25 @@ async function admSwitch() {
 }
 const admUserBtn = (id, nick) => `<button class="adm-nick" data-x="who:${id}">${esc(nick)}</button>`;
 const ADM_VIEW = {
+  resale() {
+    const R = ADM.resale;
+    if (!R) return { body: '<p class="adm-empty">거래 기록을 불러오는 중…</p>', on() {} };
+    const stamp = at => new Date(at).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    const { days, hours, sales, uplift } = R.rule;
+    const evidence = e => `<li><b>${esc(mkName(e.item))} × ${fmtN(e.qty)}</b> · ${e.exact ? '동일 아이템' : '수량 기준 추정'}<br>매입 ${fmtN(e.cost)} G · 정산 ${fmtN(e.proceeds)} G · 이익 +${fmtN(e.profit)} G<br><small>${stamp(e.listedAt)} 등록 · ${stamp(e.soldAt)} 판매 · 매물 ${esc(e.lid)}<br>매입 ${e.purchases.map(p => `${stamp(p.at)} × ${fmtN(p.qty)} (${esc(p.lid)})`).join(' · ')}</small></li>`;
+    const candidates = R.users.map(u => `<li class="adm-card"><div class="adm-top">${admUserBtn(u.id, u.nick)}<small>거래 ${fmtN(u.count)}건 · 동일 아이템 ${fmtN(u.exact)}건</small><span class="adm-score">추정 이익 ${fmtN(u.profit)} G</span></div>
+      <details class="bs-help"><summary>최근 거래 근거 보기</summary><ul class="adm-why">${u.evidence.map(evidence).join('')}</ul></details></li>`).join('');
+    return {
+      body: `<div class="adm-info">최근 ${days}일 판매 기록에서 구매 후 ${hours}시간 이내에 다시 등록해 수수료를 빼고 ${uplift}% 이상 이익을 낸 매물이 ${sales}건 이상이면 표시해요. 묶음 재료는 구매 수량으로 추정해요. <b>후보 ${fmtN(R.total)}명</b> · ${stamp(R.at)} 기준${R.limited ? '<p>거래량이 많아 최근 기록 일부를 기준으로 계산했어요.</p>' : ''}</div>
+        ${candidates ? `<ul class="adm-list">${candidates}</ul>` : '<p class="adm-empty">이 기준에 해당하는 거래가 없어요.</p>'}`,
+      foot: bbtn('rescan', '🔄 다시 불러오기', '', { wide: true }),
+      async on(x) {
+        const [a, id] = x.split(':');
+        if (a === 'who') return admFind({ id });
+        if (x === 'rescan') return openAdmin('resale');
+      },
+    };
+  },
   flags() {
     const F = ADM.flags || { users: [] };
     return {

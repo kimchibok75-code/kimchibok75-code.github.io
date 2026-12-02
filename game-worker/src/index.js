@@ -9,6 +9,7 @@ import { cropW, ACCS, accCost, cafeMul, INCENSE, SAVER, saverLife, jobGuests, CA
 import { FOOD_BY, foodTake, GOLD_IN, GOLD_OUT, gearLvNeed, lureFish, lureCrop, lureSpend, lureOn, FISH_LIST, CROP_LIST, fishPrice, cropPrice } from '../../assets/js/game-rules.js';   // 2026-11-25 7단계 특수 미끼 · 특수 비료
 import { isSolid, NODES, BACK, tileAt, WATER, waterIn, seaAt, shadowAt, FSHADOW } from '../../assets/js/game-map.js';
 import { canHouseD } from '../../assets/js/game-dong.js';
+import { marketResaleReview } from './market-review.js';
 import { mkListH, mkCancelH, mkBuyH, mkClaimH, mkDevItemH, mkBrowse, mkMine, mkStats, mkTick, mkSettings, mkSettingsSave, mkRestoreBlock, MK_GUARD_MSG, mkBrowseReset } from './market.js';   // 2026-11-25 경매장 (생활 3단계)
 import { lootBoxRoll, matAdd, gatherSec, lifeState, matQty, MAT_BY, LIFE_ON, LIFE_XP_EACH, lifeGain, lifeGainAll, lifeMigrate, craftRetro, gatherRare, rollPearl, rollFiber, saverRare, TOOL_KIND, toolNext, toolPay, LSK_PARTS, LSKINS, lskKey, lskOwn, lskRoll, lskAchClaim, lskTrade, lskGrant, lskTrack, lskMissionClaim, LIFE2 as LIFE2S, LIFE_SK, LXP_MAX, m2Loot, m2LootCalc, lifeLv } from '../../assets/js/game-life.js';   // 2026-11-25 생활 레벨
 const LM_GEM = new Set(['gold_ore', 'quartz', 'amethyst', 'ruby', 'sapphire', 'emerald', 'diamond']);   // 2026-11-25 이집트 미션: 금광석 · 보석 채집
@@ -1920,10 +1921,10 @@ const RANK = {
   // 2026-12-01 사용자: 생활 분야별 랭킹 (경험치 순, Lv.100끼리는 도달 시각 life.lx.t100.<분야>가 빠른 사람이 위, 기록이 없으면 맨 뒤)
   ...Object.fromEntries(LIFE_SK.map(k => ['lx_' + k, { v: jx('c.life', `$.lx.xp.${k}`), t: `CASE WHEN ${jx('c.life', `$.lx.xp.${k}`)} >= ${LXP_MAX} THEN -COALESCE(NULLIF(${jx('c.life', `$.lx.t100.${k}`)}, 0), 9e15) ELSE 0 END` }])),   // 2026-11-25 생활 레벨 합계 (같으면 경험치 합계)
 };
-const RANK_MEM = {};
+const RANK_MEM = {}, RANK_LOADING = new Map();
 const rankFish = s => { try { return s ? JSON.parse(s) : null; } catch { return null; } };
 // 랭킹에 안 나오는 계정 (2026-11-17 사용자 요청: 김치복 · 테스트, 그리고 시험용 zz 계정)
-const RANK_MEM_CLEAR = () => { for (const k in RANK_MEM) delete RANK_MEM[k]; };
+const RANK_MEM_CLEAR = () => { for (const k in RANK_MEM) delete RANK_MEM[k]; RANK_LOADING.clear(); };
 // 2026-11-25 경제 기록 (생활 대개편 준비, 기록만 하고 게임에는 안 씀)
 // ccuLog: 5분마다 마을 채널별 접속 인원 → ccu 표 / econDay: 매일 새벽 4시 모든 캐릭터의 life.cnt 합계(출처별 골드 *G 키 등) + 보유 골드 → econ_day 표 (테스트 · zz 계정 뺌)
 async function ccuLog(env, t) {
@@ -1972,7 +1973,7 @@ async function tops(env) {
       env.DB.prepare(`SELECT u.id FROM farming f JOIN users u ON u.id = f.user_id WHERE ${H} AND f.count > 0 ORDER BY f.count DESC, u.id LIMIT 1`),
       env.DB.prepare(`SELECT u.id FROM characters c JOIN users u ON u.id = c.user_id WHERE ${H} AND ${kills} > 0 ORDER BY ${kills} DESC, c.lv DESC, u.id LIMIT 1`),
       env.DB.prepare(`SELECT u.id FROM village_give g JOIN users u ON u.id = g.user_id WHERE ${H} AND g.score > 0 ORDER BY g.score DESC, u.id LIMIT 1`),
-      env.DB.prepare(`SELECT u.id FROM characters c JOIN users u ON u.id = c.user_id WHERE ${H} AND ${jx('c.life', '$.cnt.enhG')} > 0 ORDER BY ${jx('c.life', '$.cnt.enhG')} DESC, c.lv DESC, u.id LIMIT 1`),   /* 2026-11-28 강화왕 = 강화에 쓴 골드 1위 */
+      env.DB.prepare(`SELECT u.id FROM characters c JOIN users u ON u.id = c.user_id WHERE ${H} AND ${jx('c.life', '$.cnt.enhG')} > 0 ORDER BY ${jx('c.life', '$.cnt.enhG')} DESC, c.lv DESC, c.user_id LIMIT 1`),   /* 2026-11-28 강화왕 = 강화에 쓴 골드 1위 */
       env.DB.prepare(`SELECT u.id FROM characters c JOIN users u ON u.id = c.user_id WHERE ${H} AND ${earn} > 0 ORDER BY ${earn} DESC, c.lv DESC, u.id LIMIT 1`)]);
     const id = r => r.results[0]?.id || 0;
     const v = { lvN: lv.results[0]?.lv || 0, lv: id(lv), fish: id(fish), farm: id(farm), hunt: id(hunt), give: id(give), enh: id(enh), earn: id(inc), pick: {} };
@@ -1988,8 +1989,18 @@ async function rankList(env, user, k) {
   const R = RANK[k], from = 'FROM characters c JOIN users u ON u.id = c.user_id' + (k.startsWith('fish') ? ' LEFT JOIN fishing f ON f.user_id = c.user_id' : '') + (k === 'give' ? ' LEFT JOIN village_give g ON g.user_id = c.user_id' : '') + ' WHERE u.banned = 0 AND ' + RANK_HIDE;
   let M = RANK_MEM[k];
   if (!M || now() - M.at > 60e3) {
-    const r = await env.DB.prepare(`SELECT u.id, u.nick, c.lv, c.cls, c.title, ${R.v} AS v, ${R.t} AS t, ${R.i || 'NULL'} AS i ${from} AND ${R.min ? `${R.v} >= ${R.min}` : `${R.v} > 0`} ORDER BY v DESC, t DESC, u.id LIMIT 3000`).all();
-    const all = r.results; M = RANK_MEM[k] = { at: now(), all, pos: new Map(all.map((x, i) => [x.id, i])), list: all.slice(0, 50).map(x => ({ id: x.id, nick: x.nick, lv: x.lv, cls: x.cls, title: x.title, v: x.v, f: rankFish(x.i) })) };
+    if (!RANK_LOADING.has(k)) {
+      const tie = k === 'enhG' ? 'c.user_id' : 'u.id';
+      const query = env.DB.prepare(`SELECT u.id, u.nick, c.lv, c.cls, c.title, ${R.v} AS v, ${R.t} AS t, ${R.i || 'NULL'} AS i ${from} AND ${R.min ? `${R.v} >= ${R.min}` : `${R.v} > 0`} ORDER BY v DESC, t DESC, ${tie} LIMIT 3000`).all().then(r => {
+        const all = r.results;
+        const snapshot = { at: now(), all, pos: new Map(all.map((x, i) => [x.id, i])),
+          list: all.slice(0, 50).map(x => ({ id: x.id, nick: x.nick, lv: x.lv, cls: x.cls, title: x.title, v: x.v, f: rankFish(x.i) })) };
+        if (RANK_LOADING.get(k) === query) RANK_MEM[k] = snapshot;
+        return snapshot;
+      }).finally(() => { if (RANK_LOADING.get(k) === query) RANK_LOADING.delete(k); });
+      RANK_LOADING.set(k, query);
+    }
+    M = await RANK_LOADING.get(k);
   }
   const i = M.pos.get(user.id), mine = i === undefined ? null : M.all[i];
   return json({ k, list: M.list, me: { v: mine?.v || 0, rank: mine ? i + 1 : 0, f: rankFish(mine?.i) }, at: M.at });
@@ -2450,6 +2461,7 @@ async function admin(p, m, req, env, user, url) {
   }
   if (m === 'POST' && p === '/api/admin/scan') { const n = await scan(env); await done('scan', String(n)); return json({ ok: true, n }); }   // 지금 바로 다시 검사
   if (m === 'POST' && p === '/api/admin/snap-now') { await snapAll(env, dayKey(t)); await done('snap', dayKey(t)); return json({ ok: true }); }
+  if (m === 'GET' && p === '/api/admin/market-resale') return json(await marketResaleReview(env, t));
   if (p === '/api/admin/market') {   // 2026-11-25 경매장 설정 (켜기 · 비상 정지 · NPC 구매/공급 · 예산). 운영(localhost 아님)은 예산 늘 0
     if (m === 'GET') { const lg = (await DB.prepare('SELECT kind, COUNT(*) n, SUM(gold) g FROM mk_ledger GROUP BY kind').all()).results, f = await DB.prepare('SELECT fund FROM village WHERE id = 1').first();   // 장부 합계 (거래 · 수수료 · 금고 · 소각 · NPC)
       return json({ s: await mkSettings(env, true), dev: /^(localhost|127\.0\.0\.1)$/.test(url.hostname), ledger: Object.fromEntries(lg.map(r => [r.kind, { n: r.n, g: r.g }])), fund: f?.fund ?? 0 }); }

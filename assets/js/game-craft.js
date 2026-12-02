@@ -71,7 +71,7 @@ export const recLv = (c, r) => lifeState(c)[recSk(r)].lv;
 export const recOpen = (c, r) => recLv(c, r) >= r.min;
 export const craftLv = (c, r) => lifeState(c)[CRAFT_OF[r.bld]]?.lv || 0;
 // 숙련 혜택: 제작 시간 Lv.100 −30% (그 건물 모든 제작법, 주문할 때 정함) · 품질 (가구 · 장신구, recSkill) · 요리 하나 더 (Lv.100 30%, 받을 때)
-export const CRAFT_LV = { time: .3, cookMore: .3, qual: .6, xp: { furn: .2, acc: .2, cook: .3, proc: .03 }, ldXp: 60,   /* 2026-12-02 사용자: 공방 · 세공소 가공품 경험치가 너무 많음 → 1/10 (.3 → .03, 가구 · 장신구 · 요리는 그대로) */   /* 2026-11-30 사용자: 요리 · 가구 · 장신구 제작 레벨이 너무 잘 오름 → 경험치 1/10 (낚시 1시간쯤과 비슷하게) */ retro: { crF: 40, crA: 60, lv: 50 } };
+export const CRAFT_LV = { time: .3, cookMore: .3, qual: .6, legendAt: 40, xp: { furn: .2, acc: .2, cook: .3, proc: .03 }, ldXp: 60,   /* 2026-12-02 사용자: 공방 · 세공소 가공품 경험치가 너무 많음 → 1/10 (.3 → .03, 가구 · 장신구 · 요리는 그대로) */   /* 2026-11-30 사용자: 요리 · 가구 · 장신구 제작 레벨이 너무 잘 오름 → 경험치 1/10 (낚시 1시간쯤과 비슷하게) */ retro: { crF: 40, crA: 60, lv: 50 } };
 // 🍽️ 2026-12-01 사용자: 음식 도감 = 찾은 숨겨진 전설 레시피(life.ldr) + 먹어 본 일반 요리(cnt.fu_, 대용량 빼고). FOOD_DEX.per개마다 요리 제작 속도 +FOOD_DEX.spd%
 export const FOOD_DEX = { per: 5, spd: 2 };
 export const foodDexN = c => { const R = c?.life?.ldr || {}, C = c?.life?.cnt || {}; return LDISH.filter(d => R[d.id]).length + FOOD_LIST.filter(F => !F.big && (C['fu_' + F.id] || C['fu_' + F.id + '_big'])).length; };
@@ -84,7 +84,11 @@ export const craftXp = r => { if (r.ld) return CRAFT_LV.ldXp; const k = r.uniq ?
 // 품질 확률: 08_quality 초보(p0) → 최고(p100) 선형 보간. 숙련도 = 제작법 skill_weights로 생활 레벨 가중 평균
 export const recSkill = (c, r) => { const st = lifeState(c); let s = 0, w = 0; for (const [k, v] of Object.entries(r.w)) { s += (st[k]?.lv || 0) * v; w += v; } const g = w ? s / w : 0; return r.uniq ? CRAFT_LV.qual * craftLv(c, r) + (1 - CRAFT_LV.qual) * g : g; };   // 2026-11-27 가구 · 장신구 품질 = 제작 레벨 60% + 재료 쪽 생활 레벨 40%
 export function qualOdds(c, r) {
-  const s = Math.max(0, Math.min(100, recSkill(c, r))) / 100, raw = QUALS.map(q => [q.id, Math.max(0, q.p0 + (q.p100 - q.p0) * s)]), sum = raw.reduce((a, x) => a + x[1], 0) || 1;
+  const s = Math.max(0, Math.min(100, recSkill(c, r))) / 100;
+  const unlock = CRAFT_LV.legendAt, level = Math.min(100, craftLv(c, r));
+  const legendScale = r.furn || r.acc ? Math.max(0, level - unlock + 1) / (101 - unlock) : 1;
+  const raw = QUALS.map(q => [q.id, Math.max(0, q.p0 + (q.p100 - q.p0) * s) * (q.id === 'legend' ? legendScale : 1)]);
+  const sum = raw.reduce((a, x) => a + x[1], 0) || 1;
   return raw.map(([k, p]) => [k, p / sum]);
 }
 // 씨앗 → 그 순번의 난수 (같은 씨앗 · 순번이면 늘 같은 값)
@@ -97,7 +101,7 @@ export const ACC_TIER = { ring_copper: 1, neck_quartz: 1, ear_copper: 1, brace_w
   neck_canyon: 3, ear_ember: 3, brace_cobra: 3, brace_moon: 3, ring_diamond: 4, brace_clock: 4, neck_star: 4, ear_library: 5 };
 export const ACC_TIER_K = id => ACC_TIER_MUL[ACC_TIER[id] || 1];
 export function rollAcc(c, r, seed, k, odds = qualOdds(c, r)) {
-  const R = rngOf(`${seed}|${k}`), A = ACC_BY[r.out], x = R(); let a = 0, q = odds[odds.length - 1][0];
+  const R = rngOf(`${seed}|${k}`), A = ACC_BY[r.out], x = R(); let a = 0, q = odds.findLast(([, p]) => p > 0)?.[0] || 'normal';
   for (const [id, p] of odds) { a += p; if (x < a) { q = id; break; } }
   if (r.furn) return { q, o: [], fo: FURN_BY_HS[r.out] ? furnRollOpt(FURN_BY_HS[r.out], R) : undefined, b: recB(r), r: r.id };   // 가구: 품질 + 2026-11-30 랜덤 옵션 하나 (furnRollOpt)
   const focus = r.hunt ? 'combat' : A.focus, pool = ACC_OPTS.map(o => [o, (o.fav === A.slot ? 1.5 : 1) * (focus !== 'balanced' && o.group === focus ? 1.5 : 1)]), o = [];
