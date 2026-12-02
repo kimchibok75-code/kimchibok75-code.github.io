@@ -10,6 +10,7 @@ import { FOOD_BY, foodTake, GOLD_IN, GOLD_OUT, gearLvNeed, lureFish, lureCrop, l
 import { isSolid, NODES, BACK, tileAt, WATER, waterIn, seaAt, shadowAt, FSHADOW } from '../../assets/js/game-map.js';
 import { canHouseD } from '../../assets/js/game-dong.js';
 import { marketResaleReview } from './market-review.js';
+import { guildBoard, guildAction } from './guild.js';
 import { mkListH, mkCancelH, mkBuyH, mkClaimH, mkDevItemH, mkBrowse, mkMine, mkStats, mkTick, mkSettings, mkSettingsSave, mkRestoreBlock, MK_GUARD_MSG, mkBrowseReset } from './market.js';   // 2026-11-25 경매장 (생활 3단계)
 import { lootBoxRoll, matAdd, gatherSec, lifeState, matQty, MAT_BY, LIFE_ON, LIFE_XP_EACH, lifeGain, lifeGainAll, lifeMigrate, craftRetro, gatherRare, rollPearl, rollFiber, saverRare, TOOL_KIND, toolNext, toolPay, LSK_PARTS, LSKINS, lskKey, lskOwn, lskRoll, lskAchClaim, lskTrade, lskGrant, lskTrack, lskMissionClaim, LIFE2 as LIFE2S, LIFE_SK, LXP_MAX, m2Loot, m2LootCalc, lifeLv } from '../../assets/js/game-life.js';   // 2026-11-25 생활 레벨
 const LM_GEM = new Set(['gold_ore', 'quartz', 'amethyst', 'ruby', 'sapphire', 'emerald', 'diamond']);   // 2026-11-25 이집트 미션: 금광석 · 보석 채집
@@ -150,12 +151,14 @@ export default {
       return quizDO(env).fetch(new Request('https://quiz/ws', req));
     }
     let res;
-    try { res = await route(req, env, new URL(req.url)); }
+    const url = new URL(req.url), timing = requestTiming(url);
+    try { res = await route(req, env, url, timing); }
     catch (e) {
       if (e instanceof HttpError || e?.mkHttp) res = json({ error: e.message }, e.status);   // mkHttp: market.js 오류 (2026-11-25)
       else if (/exceeded D1's free tier|free tier daily/i.test(String(e))) { D1_FULL = Date.now(); res = json({ error: '오늘 무료 서버를 다 썼어요. 오전 9시에 다시 열려요', limit: 1 }, 429); }   // 2026-11-21 D1 무료 한도(하루 쓰기) 초과 → 화면이 한도 안내를 띄움
       else { console.error(e?.stack || String(e)); res = json({ error: '서버에 문제가 생겼어요. 잠시 뒤에 다시 해 주세요' }, 500); await errServer(env, e, new URL(req.url).pathname); }   // 2026-11-21 서버 오류도 오류 기록에
     }
+    finishTiming(timing, res);
     for (const [k, v] of Object.entries(cors)) res.headers.set(k, v);
     return res;
   },
@@ -175,7 +178,27 @@ async function cafeNew(force) {   // 2026-11-26 사용자: 자동 갱신 30분 �
 }
 const MARKET_PROTOCOL = 1;
 const MARKET_TRADE_PATH = /^\/api\/market\/v(\d+)\/(list|buy|cancel|claim)$/;
-async function route(req, env, url) {
+const TIMED_PATHS = new Set(['/api/login', '/api/me', '/api/hunt/sync', '/api/hunt/leave', '/api/market', '/api/rank']);
+function requestTiming(url) {
+  const path = url.pathname;
+  if (path === '/api/rank' && url.searchParams.get('k') !== 'enhG') return null;
+  if (!TIMED_PATHS.has(path) && !MARKET_TRADE_PATH.test(path)) return null;
+  return { path, start: Date.now(), stages: {}, retries: 0 };
+}
+function timingStage(timing, key, start) {
+  if (timing) timing.stages[key] = (timing.stages[key] || 0) + Math.max(0, Date.now() - start);
+}
+function finishTiming(timing, res) {
+  if (!timing) return;
+  const total = Math.max(0, Date.now() - timing.start), baseline = Math.random() < .01;
+  const stages = { ...timing.stages, total };
+  res.headers.set('Server-Timing', Object.entries(stages).map(([key, ms]) => key + ';dur=' + ms).join(', '));
+  if (baseline || (total >= 500 && Math.random() < .2)) {
+    console.log(JSON.stringify({ type: 'api-timing', sample: baseline ? 'baseline' : 'slow', path: timing.path,
+      status: res.status, retries: timing.retries, ...stages }));
+  }
+}
+async function route(req, env, url, timing) {
   const p = url.pathname, m = req.method;
   if (p === '/' || p === '/api/health') { const M = await maintGet(env); return json({ ok: true, name: '치복 온라인 서버', stage: 4, build: env.WORKER_VERSION?.id || null, marketProtocol: MARKET_PROTOCOL, maint: M.on ? (M.msg || MAINT_MSG) : '', full: Date.now() - D1_FULL < 10 * 60e3 ? 1 : 0 }); }   // full = 최근 10분 안에 D1 한도 초과를 봄
   if (m === 'GET' && p === '/api/cafe') return json(await cafeNew(url.searchParams.get('force') === '1'));   // 2026-11-26 force=1: 게시판 갱신 버튼 (서버도 1분에 한 번까지)   // 2026-11-26 팬카페 게시판: 네이버 카페 최신 글 (5분 기억, 누구나)
@@ -183,9 +206,11 @@ async function route(req, env, url) {
   if (m === 'POST' && p === '/api/signup') return signup(req, env);
   if (m === 'POST' && p === '/api/login') return login(req, env);
   if (m === 'POST' && p === '/api/recover') return recover(req, env);
+  const authStart = timing ? Date.now() : 0;
   const s = await auth(req, env);
+  timingStage(timing, 'auth', authStart);
   if (!s.user.is_admin) { const M = await maintGet(env); if (M.on) fail(503, M.msg || MAINT_MSG); }   // 2026-11-20 점검 중(관리자만 접속 가능)
-  if (m === 'GET' && p === '/api/me') { await track(env, s.user.id, req); return play(env, s.user, async (c, at, out) => { const r = dailyBonus(c, at); if (s.user.is_admin) out.adm = await admCounts(env); return r; }); }
+  if (m === 'GET' && p === '/api/me') { await track(env, s.user.id, req); return play(env, s.user, async (c, at, out) => { const r = dailyBonus(c, at); if (s.user.is_admin) out.adm = await admCounts(env); return r; }, undefined, undefined, timing); }
   if (m === 'POST' && p === '/api/logout') { await env.DB.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(s.tokenHash).run(); return json({ ok: true }); }
   if (m === 'POST' && p === '/api/character') return saveLook(req, env, s.user);
   if (m === 'POST' && p === '/api/move') return saveMove(req, env, s.user);
@@ -194,6 +219,7 @@ async function route(req, env, url) {
   if (m === 'GET' && p === '/api/chzzk/check') return chzzkCheck(env, s.user);
   if (m === 'GET' && p === '/api/rank') return rankList(env, s.user, url.searchParams.get('k'));
   if (m === 'GET' && p === '/api/market' && /^(localhost|127\.0\.0\.1)$/.test(url.hostname)) await mkTick(env, Date.now()).catch(() => {});   // 2026-11-25 테스트 서버는 크론이 안 돌아서 경매장을 열 때 대신 (차례마다 한 번)
+  if (m === 'GET' && p === '/api/guild') return json(await guildBoard(env, s.user, now(), url.searchParams.get('page')));
   if (m === 'GET' && p === '/api/market') { let f = {}; try { f = JSON.parse(url.searchParams.get('f') || '{}') || {}; } catch {} if (url.searchParams.get('cat')) f.cat = url.searchParams.get('cat'); return json({ ...await mkBrowse(env, s.user, f, url.searchParams.get('page')), marketProtocol: MARKET_PROTOCOL }); }   // 2026-11-25 경매장
   if (m === 'GET' && p === '/api/market/mine') return json(await mkMine(env, s.user));
   if (m === 'GET' && p === '/api/acc') return json(await accList(env, s.user));
@@ -242,7 +268,7 @@ async function route(req, env, url) {
   const g = GAME[tradeRoute ? '/api/market/' + tradeRoute[2] : p];
   if (m === 'POST' && g && !tradeRoute && !/^(localhost|127\.0\.0\.1)$/.test(url.hostname) && !(await verOk(req))) return json({ error: '게임이 새로 바뀌었어요. 새로 고침할게요', ver: VER.cur, old: 1 }, 426);   // 2026-11-28 예전 화면 막기
   if (m === 'POST' && g) { const b = await readBody(req); if (b && typeof b === 'object') { for (const k of Object.keys(b)) if (k[0] === '_') delete b[k]; if (/^(localhost|127\.0\.0\.1)$/.test(url.hostname)) b._local = 1; }   // 2026-11-21 _로 시작하는 값은 서버 안에서만 씀 (예: 분수 _o를 보내 잭팟을 고르는 것 막기) · 2026-11-23 _local = 이 컴퓨터 테스트 서버
-    try { return await play(env, s.user, (c, at, out) => { statIn(c, b.st); jailCheck(c, p, at); return g(c, b, at, out, env, s.user); }, b.pu && typeof b.pu === 'object' ? b.pu : null, b.hk && typeof b.hk === 'object' ? (b._local ? b.hk : { k: b.hk.k, ...(b.hk.b > 0 && { b: Math.min(12, Math.floor(+b.hk.b) || 0), bk: b.hk.bk && typeof b.hk.bk === 'object' ? b.hk.bk : null }) }) : null); } catch (e) {   /* hk.ex(3배속 시계)는 이 컴퓨터 테스트 서버만 */ if (e instanceof HttpError && e.status === 400) await bumpReject(env, s.user.id); throw e; } }
+    try { return await play(env, s.user, (c, at, out) => { statIn(c, b.st); jailCheck(c, p, at); return g(c, b, at, out, env, s.user); }, b.pu && typeof b.pu === 'object' ? b.pu : null, b.hk && typeof b.hk === 'object' ? (b._local ? b.hk : { k: b.hk.k, ...(b.hk.b > 0 && { b: Math.min(12, Math.floor(+b.hk.b) || 0), bk: b.hk.bk && typeof b.hk.bk === 'object' ? b.hk.bk : null }) }) : null, timing); } catch (e) {   /* hk.ex(3배속 시계)는 이 컴퓨터 테스트 서버만 */ if (e instanceof HttpError && e.status === 400) await bumpReject(env, s.user.id); throw e; } }
   if (m === 'POST' && p === '/api/password') return changePw(req, env, s);
   if (m === 'POST' && p === '/api/nick') return changeNick(req, env, s);
   if (m === 'POST' && p === '/api/recovery-code') return newRecovery(req, env, s.user);
@@ -350,16 +376,22 @@ async function resetAccount(req, env, user) {
   const b = await readBody(req);
   if (String(b.ok || '').trim() !== '동의합니다') fail(400, "'동의합니다'를 정확히 입력해 주세요");
   const t = now();
-  await env.DB.batch([
-    env.DB.prepare('DELETE FROM characters WHERE user_id = ?').bind(user.id),
-    charInsert(env, user.id, t),
-    env.DB.prepare('DELETE FROM houses WHERE user_id = ?').bind(user.id),
-    env.DB.prepare('DELETE FROM fishing WHERE user_id = ?').bind(user.id),
-    env.DB.prepare('DELETE FROM farming WHERE user_id = ?').bind(user.id),
-    env.DB.prepare('DELETE FROM village_give WHERE user_id = ?').bind(user.id),
-    env.DB.prepare('DELETE FROM village_give2 WHERE user_id = ?').bind(user.id),
-    env.DB.prepare('INSERT INTO activity (user_id, kind, detail, at) VALUES (?, ?, ?, ?)').bind(user.id, 'reset', '계정 초기화', t),
-  ]);
+  try {
+    await env.DB.batch([
+      env.DB.prepare("INSERT INTO guild_guard (x) SELECT 1 WHERE EXISTS (SELECT 1 FROM guild_orders WHERE (owner = ? AND state IN ('open','accepted','delivered')) OR (worker = ? AND state = 'accepted' AND due > ?))").bind(user.id, user.id, t),
+      env.DB.prepare('DELETE FROM characters WHERE user_id = ?').bind(user.id),
+      charInsert(env, user.id, t),
+      env.DB.prepare('DELETE FROM houses WHERE user_id = ?').bind(user.id),
+      env.DB.prepare('DELETE FROM fishing WHERE user_id = ?').bind(user.id),
+      env.DB.prepare('DELETE FROM farming WHERE user_id = ?').bind(user.id),
+      env.DB.prepare('DELETE FROM village_give WHERE user_id = ?').bind(user.id),
+      env.DB.prepare('DELETE FROM village_give2 WHERE user_id = ?').bind(user.id),
+      env.DB.prepare('INSERT INTO activity (user_id, kind, detail, at) VALUES (?, ?, ?, ?)').bind(user.id, 'reset', '계정 초기화', t),
+    ]);
+  } catch (e) {
+    if (String(e?.message || e).includes('guild_guard')) fail(409, '길드에 진행 중인 의뢰나 보관 물품이 있어요. 먼저 정리해 주세요');
+    throw e;
+  }
   RANK_MEM_CLEAR();   // 2026-11-20 초기화하면 랭킹 기록도 바로 사라지게 (레벨·번 돈·강화는 캐릭터와 같이, 낚시·농사·기여도는 위에서 지움)
   return json({ ok: true });
 }
@@ -511,7 +543,7 @@ async function heistJailEnd(env) { try { const j = await (await heistDO(env).fet
 async function heistBusy(env) { try { const j = await (await heistDO(env).fetch('https://heist/state?uid=0')).json(); return !!j.active || !!j.jailOn; } catch { return false; } }   // 2026-11-26 감옥 중에도 (사용자: 감옥 5분 동안 잭팟 안 터짐)
 async function heistOpen(env, user, c, amount, pool0, win) { const j = await (await heistDO(env).fetch('https://heist/open', { method: 'POST', body: JSON.stringify({ uid: user.id, nick: user.nick, look: lookOf(c), amount, pool0, win }) })).json().catch(() => ({})); return j.id ? { id: j.id, amount: j.amount, end: j.end } : null; }
 // 감옥에 있는 동안 막는 것: 골드·경험치를 버는 능동 활동 (채팅 · 가방 · 꾸미기는 됨). 시간은 서버가 적어 둔 life.jail.until
-const JAIL_NO = /^\/api\/(hunt\/start|fish\/(hand|reel)|gather|farm\/(plant|harvest)|job\/start|work\/|raid\/join|gdg\/|jack\/join|bingo\/join|jump\/join|wish|npc\/done|gacha\/pull|skill\/pull|enhance|gear\/)/;
+const JAIL_NO = /^\/api\/(hunt\/start|fish\/(hand|reel)|gather|farm\/(plant|harvest)|job\/start|work\/|raid\/join|gdg\/|jack\/join|bingo\/join|jump\/join|wish|npc\/done|guild\/|gacha\/pull|skill\/pull|enhance|gear\/)/;
 function jailCheck(c, p, at) { const j = c.life?.jail; if (j && j.until > at && JAIL_NO.test(p)) fail(400, `🚨 감옥에 있어요 (남은 형량 ${Math.ceil((j.until - at) / 1000)}초)`); }
 async function heistApi(p, m, req, env, user) {
   const D = heistDO(env), post = (k, o) => D.fetch('https://heist/' + k, { method: 'POST', body: JSON.stringify({ ...o, uid: user.id }) });
@@ -561,11 +593,19 @@ async function jobSaleGet(env, fresh) {
   if (fresh || Date.now() - JSALE_MEM.at > 15e3) { try { const r = await env.DB.prepare("SELECT v FROM settings WHERE k = 'job_sale'").first(); JSALE_MEM = { at: Date.now(), on: !!(r && JSON.parse(r.v).on) }; } catch { JSALE_MEM.at = Date.now(); } }
   setJobSale(JSALE_MEM.on); return JSALE_MEM.on;
 }
-async function play(env, user, fn, pu, hk) {   // hk: 사냥 중 화면에서 쓰러뜨린 몬스터 (settle에 넘김, 2026-11-24)   // pu: 사냥 중 화면에서 마신 물약 (settle에 넘김)
-  await jobSaleGet(env);
+async function play(env, user, fn, pu, hk, timing) {   // hk: 사냥 중 화면에서 쓰러뜨린 몬스터 (settle에 넘김, 2026-11-24)   // pu: 사냥 중 화면에서 마신 물약 (settle에 넘김)
+  const jobSale = jobSaleGet(env);
   for (let tries = 0; tries < 4; tries++) {
-    const r = await env.DB.prepare('SELECT * FROM characters WHERE user_id = ?').bind(user.id).first();
-    const W = await world(env), c = toChar(r), at = now(), out = {}; c._adm = !!user.is_admin; c.gfx = worldFx(W, at); c._w = W; await accLoad(env, c, user.id);   // 2026-11-25 장착 장신구 실물 (장착이 있을 때만 DB 한 번)
+    const readStart = timing ? Date.now() : 0;
+    if (timing) timing.retries = tries;
+    const character = env.DB.prepare('SELECT * FROM characters WHERE user_id = ?').bind(user.id).first().then(async row => {
+      const c = toChar(row);
+      await accLoad(env, c, user.id);
+      return c;
+    });
+    const [c, W] = await Promise.all([character, world(env), jobSale]);
+    timingStage(timing, 'load', readStart);
+    const at = now(), out = {}; c._adm = !!user.is_admin; c.gfx = worldFx(W, at); c._w = W;
     const lv0 = c.lv, g0 = c.gold, gc0 = Object.fromEntries([...GOLD_IN, ...GOLD_OUT].map(k => [k, +c.life?.cnt?.[k] || 0])); c._spent = 0; dailyState(c, at); npcState(c, at); guideInit(c); jobFix(c); gachaKeep(c); saStale(c, at); statDay(c, at);   // jobFix: 예전 처치 수를 무기별 처치 수로 한 번 옮김 (전직 조건)
     if (LIFE_ON && !c.life.lx?.cm) craftRetro(c, at);   // 2026-11-27 제작 레벨 소급 (한 번)
     if (LIFE_ON && !(c.life.lx?.m?.v >= 1)) { const fc = await env.DB.prepare('SELECT count FROM fishing WHERE user_id = ?').bind(user.id).first(); const P = lifeMigrate(c, fc ? fc.count : null, at); if (P) { c._lxMig = P; out.lxMig = { lv: P.lv, n: Object.fromEntries(Object.entries(P.src || {}).map(([k, v]) => [k, v?.[1] || 0])) }; } }   /* 2026-12-01 사용자: 업데이트 보상 창에 보여 줌 */   // 2026-11-25 예전 기록으로 생활 레벨 한 번 (Lv.50까지)   // jobFix: 예전 처치 수를 무기별 처치 수로 한 번 옮김 (전직 조건)
@@ -605,10 +645,12 @@ async function play(env, user, fn, pu, hk) {   // hk: 사냥 중 화면에서 �
       .bind(c.title, c.x, c.y, c.lv, c.exp, c.gold, c.str, c.dex, c.int, c.luk, c.points, c.hp, c.hpAt, JSON.stringify(c.equip), JSON.stringify(c.bag), JSON.stringify(c.hats), c.hat, c.eyes,
         JSON.stringify(c.pots), c.potAt, c.hunt ? JSON.stringify(c.hunt) : '', c.bonusDay, c.jobAt || 0, c.cls, JSON.stringify(c.enh), JSON.stringify(c.presets), c.preset, JSON.stringify(c.gacha), JSON.stringify(c.life), at, user.id, c.ver);
     // 2026-11-25 경매장: 거래 문장(res.tx)은 캐릭터 저장 + 가드와 한 batch → 어느 하나라도 0줄 · 오류면 모두 되돌림 (D1 사전 시험으로 확인한 방식)
+    const saveStart = timing ? Date.now() : 0;
     let w;
     if (res.tx?.length) {
       try { w = (await env.DB.batch([upd, env.DB.prepare('INSERT INTO mk_g_char (x) SELECT 1 WHERE changes() = 0'), ...res.tx]))[0]; }
       catch (e) {
+        timingStage(timing, 'save', saveStart);
         const em = String(e?.message || e);
         if (/mk_g_char/.test(em)) continue;   // 캐릭터가 그 사이 바뀜 → 다시 읽고 다시 (거래 문장도 다시 만듦)
         const g = Object.keys(MK_GUARD_MSG).find(k => em.includes(k));
@@ -621,11 +663,15 @@ async function play(env, user, fn, pu, hk) {   // hk: 사냥 중 화면에서 �
           }
         }
         if (g) fail(409, MK_GUARD_MSG[g]);
+        if (em.includes('guild_guard')) fail(409, '다른 모험가가 의뢰를 먼저 처리했어요. 의뢰판을 갱신해 주세요');
         throw e;
       }
-      mkBrowseReset(); delete res.tx;
+      if (res.listed || res.bought || res.cancelled) mkBrowseReset();
+      delete res.tx;
     } else w = await upd.run();
+    timingStage(timing, 'save', saveStart);
     if (w.meta.changes) {
+      const postStart = timing ? Date.now() : 0;
       if (res.log) await log(env, user.id, res.log[0], res.log[1] || '');
       if (c._lxMig) await log(env, user.id, 'life-mig', JSON.stringify({ src: c._lxMig.src, xp: c._lxMig.xp, cut: c._lxMig.cut, lv: c.lv }));   // 생활 레벨 소급 감사 기록
       if (res.after) await res.after();   // 캐릭터 저장이 끝난 뒤 할 일 (낚시 기록 등)
@@ -641,7 +687,9 @@ async function play(env, user, fn, pu, hk) {   // hk: 사냥 중 화면에서 �
       if (res.legend) await legendSet(env, user, res.legend[0], res.legend[1]);
       if (lv0 < LV_CAP && c.lv >= LV_CAP) { await chron(env, 'lv', `${user.nick}님이 ${LV_CAP}레벨이 되었어요!`); if (!/^zz/.test(user.nick || '')) await toRooms(env, { act: 'brag', text: `👑 ${user.nick}님이 최고 레벨 Lv.${LV_CAP}을 달성했습니다! 모두 축하해 주세요!` }).catch(() => {}); }   // 2026-11-28 사용자: 200레벨 축하 (마을 채팅 빨간 알림)
       delete res.log; delete res.after; delete res.chron; delete res.legend;
-      return json({ me: meOut(user, c), ...out, ...res, tops: await tops(env), jsale: jobSaleOn() ? 1 : 0 });
+      const leaders = await tops(env);
+      timingStage(timing, 'post', postStart);
+      return json({ me: meOut(user, c), ...out, ...res, tops: leaders, jsale: jobSaleOn() ? 1 : 0 });
     }
   }
   fail(409, '동시에 여러 요청이 왔어요. 잠시 뒤에 다시 해 주세요');
@@ -732,6 +780,12 @@ function saverRank(env, user, g) {
 const gdgLock = c => { const cur = c.life?.gdg?.cur; if (cur && Date.now() - cur.at < (GOLD_DG.dur + 20) * 1000) fail(400, '황금 던전 안에서는 직업과 프리셋을 바꿀 수 없어요'); };
 const ENH_BRAG = 25;   // 2026-11-28 사용자: 이 강화 단계부터 성공하면 마을 채팅에 축하
 const GAME = {
+  ...Object.fromEntries(['post', 'accept', 'submit', 'leave', 'cancel', 'claim'].map(action => [
+    '/api/guild/' + action, (c, b, at, out, env, user) => {
+      townOnly(c);
+      return guildAction(action, c, b, at, env, user);
+    }
+  ])),
   '/api/seen'() {},
   // 2026-12-01 사용자: 업데이트 보상 창 (이미 받은 계정도 다시 보기) — 생활 레벨 소급(lx.m) · 집 환불 · 만렙 전리품
   '/api/upr'(c) {

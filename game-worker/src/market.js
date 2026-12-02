@@ -143,22 +143,36 @@ export async function mkDevItemH(c, b, at, out, env, user) {
 }
 
 // ── 목록 (누구나 · 10초 기억): 열린 매물 (만료 전) + 판 사람 이름 / NPC 이름
-let LIST_MEM = { at: 0, v: null }; const FIND_MEM = new Map();   // 2026-11-25 검색 조건별 10초 기억 (사기 · 취소 · 갱신 뒤 비움)
-// f: 검색 조건 (game-market.js mkFilter). 조건이 없으면 최신 MK_FULL개 + 전체 수 (full = 전부 들어 있음 → 화면이 거름), 있으면 서버가 전체 매물에서 거르고 MK_PAGE개씩
+let listCache, listLoading;
+async function marketList(env) {
+  if (listCache && Date.now() - listCache.at < 10e3) return listCache;
+  if (!listLoading) {
+    const at = Date.now();
+    const query = env.DB.prepare(`SELECT l.id, l.seller, l.npc, l.kind, l.item, l.qty, l.inst, l.data, l.cat, l.v, l.margin, l.price, l.at, l.exp, l.src, u.nick FROM mk_listing l LEFT JOIN users u ON u.id = l.seller WHERE l.status = 'open' AND l.exp > ? ORDER BY l.at DESC LIMIT 5000`).bind(at).all().then(({ results: r }) => {
+      const snapshot = { at, rows: r.map(x => ({ id: x.id, seller: x.seller, who: x.seller > 0 ? x.nick : `🏪 ${npcName(x.id)}`, npc: x.npc, kind: x.kind, item: x.item, qty: x.qty, data: JSON.parse(x.data || '{}'), cat: x.cat, v: x.v, margin: x.margin, price: x.price, unit: Math.round(x.price / x.qty), at: x.at, exp: x.exp, src: x.src })), filters: new Map() };
+      if (listLoading === query) listCache = snapshot;
+      return snapshot;
+    }).finally(() => { if (listLoading === query) listLoading = null; });
+    listLoading = query;
+  }
+  return listLoading;
+}
+// f: 검색 조건이 없으면 최신 매물, 있으면 조건에 맞는 매물을 페이지별로 보낸다.
 export async function mkBrowse(env, user, f, page = 0) {
   if (!LIFE2.market) fail(403, '경매장은 아직 준비 중이에요');
-  if (!LIST_MEM.v || Date.now() - LIST_MEM.at > 10e3) {
-    const at = Date.now(), r = (await env.DB.prepare(`SELECT l.id, l.seller, l.npc, l.kind, l.item, l.qty, l.inst, l.data, l.cat, l.v, l.margin, l.price, l.at, l.exp, l.src, u.nick FROM mk_listing l LEFT JOIN users u ON u.id = l.seller WHERE l.status = 'open' AND l.exp > ? ORDER BY l.at DESC LIMIT 5000`).bind(at).all()).results;
-    LIST_MEM = { at, v: r.map(x => ({ id: x.id, seller: x.seller, who: x.seller > 0 ? x.nick : `🏪 ${npcName(x.id)}`, npc: x.npc, kind: x.kind, item: x.item, qty: x.qty, data: JSON.parse(x.data || '{}'), cat: x.cat, v: x.v, margin: x.margin, price: x.price, unit: Math.round(x.price / x.qty), at: x.at, exp: x.exp, src: x.src })) }; FIND_MEM.clear();
+  const { at, rows, filters } = await marketList(env);
+  if (!mkFActive(f)) return { list: rows.slice(0, MK_FULL), total: rows.length, full: rows.length <= MK_FULL, at };
+  const key = mkFKey(f);
+  let hit = filters.get(key);
+  if (!hit) {
+    if (filters.size > 200) filters.clear();
+    hit = mkFilter(rows, mkFNorm(f));
+    filters.set(key, hit);
   }
-  const all = LIST_MEM.v;
-  if (!mkFActive(f)) return { list: all.slice(0, MK_FULL), total: all.length, full: all.length <= MK_FULL, at: LIST_MEM.at };
-  const key = mkFKey(f); let hit = FIND_MEM.get(key);
-  if (!hit) { if (FIND_MEM.size > 200) FIND_MEM.clear(); hit = mkFilter(all, mkFNorm(f)); FIND_MEM.set(key, hit); }
   const pg = Math.max(0, Math.min(999, Math.floor(+page) || 0));
-  return { list: hit.slice(pg * MK_PAGE, (pg + 1) * MK_PAGE), total: hit.length, page: pg, pages: Math.ceil(hit.length / MK_PAGE), at: LIST_MEM.at };
+  return { list: hit.slice(pg * MK_PAGE, (pg + 1) * MK_PAGE), total: hit.length, page: pg, pages: Math.ceil(hit.length / MK_PAGE), at };
 }
-export const mkBrowseReset = () => { LIST_MEM.at = 0; FIND_MEM.clear(); };
+export const mkBrowseReset = () => { listCache = null; listLoading = null; };
 // 내 매물 · 정산함 · 최근 거래 · 칸
 export async function mkMine(env, user) {
   const DB = env.DB, [open, mail, hist] = await Promise.all([
@@ -228,7 +242,7 @@ async function npcSupply(env, at, rnd = Math.random) {
   const DB = env.DB, day = dayKey(at); let n = 0;
   // 2026-11-25 사용자: 1시간마다 갱신 → 안 팔린 NPC 매물은 내리고 새로 올림 (판 사람이 없어서 돌려줄 것 없음)
   const old = (await DB.prepare("SELECT id, item, qty FROM mk_listing WHERE npc = 1 AND seller = 0 AND status = 'open'").all()).results;
-  for (const l of old) try { await DB.batch([DB.prepare("UPDATE mk_listing SET status = 'expired', done_at = ? WHERE id = ? AND status = 'open'").bind(at, l.id), G(DB, 'mk_g_list'), ledger(DB, at, 'expire', 0, l.id, l.item, l.qty, 0, 'npc 갱신')]); } catch {}
+  for (const l of old) try { await DB.batch([DB.prepare("UPDATE mk_listing SET status = 'expired', done_at = ? WHERE id = ? AND status = 'open'").bind(at, l.id), G(DB, 'mk_g_list'), ledger(DB, at, 'expire', 0, l.id, l.item, l.qty, 0, 'npc 갱신')]); mkBrowseReset(); } catch {}
   for (const id of NPC_MK.supplyItems) {
     const m = MAT_BY[id]; if (!m) continue;
     // 2026-11-25 GPT: 지금 살 수 있는 유저 적정가 매물(남은 수량)이 기준. 예전에 있었더라도 다 팔렸으면 공급을 막지 않음

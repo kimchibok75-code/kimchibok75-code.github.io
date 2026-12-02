@@ -3,7 +3,7 @@
 
 import { FISH_TABLE } from './game-fish.js';
 import { LIFE_DATA as LD_ACC } from './game-life-data.js';
-import { gmFx, LD_NAMED, ldRoll, ldHidden, LDISH as LDISH_T, GM_KEYS as GM_KEYS_T } from './game-legend.js';   // 2026-11-26 전설 물고기 재료 · 요리 · 장신구 · 가구 (표에 줄을 더함, 먼저 불러야 함)
+import { gmFx, LD_NAMED, ldRoll, ldHidden, LDISH as LDISH_T } from './game-legend.js';   // 2026-11-26 전설 물고기 재료 · 요리 · 장신구 · 가구 (표에 줄을 더함, 먼저 불러야 함)
 import { furnFx } from './game-house.js';   // 2026-11-25 가구 (5단계)   // 2026-11-25 장신구 옵션 (4단계)
 import { CROP_TABLE, HOE_TABLE, FERT_TABLE } from './game-crop.js';
 
@@ -147,9 +147,9 @@ export const spHit = (D, on) => Math.random() * 100 < spNow(D, on);   // 필살�
 export const LUCKY = { k: .005, max: 2 };   // 2026-11-24 사용자: 최대 5% → 2%, 운 400에서 끝. 운 1당 대박 0.005% (최대 2%): 물고기 두 마리 · 채집 두 배 · 작물 하나 더
 // ═════ 2026-11-30 지시서 32 (P0) 골드 회계: 모든 골드 증감을 아래 키로 나눠 셈 (life.cnt). 생성 = 서버가 새로 만든 골드 · 소각 = 사라진 골드 · 이전 = 유저 ↔ 분수 · 마을 금고 · 다른 유저
 //   요청마다 '보유 골드 변화 = 생성 − 소각 − 이전(나감) + 이전(들어옴)'을 확인하고, 안 맞는 차이는 goldUnk에 (원인 불명, 0이 정상)
-export const GOLD_IN = ['huntG', 'raidG', 'gdgG', 'eventG', 'offG', 'npcG', 'dailyG', 'loginG', 'guideG', 'convG', 'fishG', 'cropG', 'cafeG', 'rentG', 'jpG', 'jpHsG', 'svOtherG', 'craftBackG', 'giveBackG', 'mkSellG', 'npcMkG', 'jpJkG', 'dropG', 'adminG', 'houseRefG'];   /* 2026-12-01 houseRefG = 집 단계 초기화로 돌려준 골드 */   // 2026-11-30 지시서 33: npcMkG = NPC가 경매장에서 산 대금(새 골드) · jpJkG = 잭팟 레이드 지급(꺼져 있음)
+export const GOLD_IN = ['huntG', 'raidG', 'gdgG', 'eventG', 'offG', 'npcG', 'dailyG', 'loginG', 'guideG', 'convG', 'fishG', 'cropG', 'cafeG', 'rentG', 'jpG', 'jpHsG', 'svOtherG', 'craftBackG', 'giveBackG', 'mkSellG', 'npcMkG', 'jpJkG', 'dropG', 'adminG', 'houseRefG', 'guildWorkG', 'guildRefundG'];   /* 2026-12-01 houseRefG = 집 단계 초기화로 돌려준 골드 */   // 2026-11-30 지시서 33: npcMkG = NPC가 경매장에서 산 대금(새 골드) · jpJkG = 잭팟 레이드 지급(꺼져 있음)
 // 분류: 생성 = huntG · raidG · … · npcMkG · adminG / 유저 사이 이전 = mkSellG ↔ mkBuyG (차액은 수수료 소각 · 금고 1%) / 분수 → 유저 = jpG · jpHsG (분수에 모인 돈 = 유저가 이미 낸 wishG에서 온 돈) / 마을 금고 = 유저 돈이 아니라 따로 세는 숫자 (spend의 1%, 유저 잔액에서 두 번 빼지 않음)
-export const GOLD_OUT = ['gachaG', 'enhG', 'skgG', 'wishG', 'potG', 'skinG', 'incG', 'giveG', 'hireG', 'jobG', 'skpG', 'houseG', 'farmShopG', 'fishShopG', 'presetG', 'statResetG', 'craftG', 'accSlotG', 'toolG', 'lostG', 'hsOutG', 'mkBuyG', 'otherOutG'];   // hsOutG = 정직 선택으로 분수에 되돌린 돈 (유저 → 분수 이전)
+export const GOLD_OUT = ['gachaG', 'enhG', 'skgG', 'wishG', 'potG', 'skinG', 'incG', 'giveG', 'hireG', 'jobG', 'skpG', 'houseG', 'farmShopG', 'fishShopG', 'presetG', 'statResetG', 'craftG', 'accSlotG', 'toolG', 'lostG', 'hsOutG', 'mkBuyG', 'otherOutG', 'guildPostG'];   // hsOutG = 정직 선택으로 분수에 되돌린 돈 (유저 → 분수 이전)
 export const LIFE_PRICE_K = .4;   // 2026-11-30 사용자: 물고기 · 작물 값 효과를 모두 60% 줄임 (아래 맨 끝 lifePriceNerf가 표마다 곱함)
 export const LUK_VAL = { k: .04, max: 12 };   // 운 1당 물고기·작물 값 +0.04% (최대 +12%) — 2026-11-30 예전 0.1% · 30%에서 줄임
 export const luckyP = luk => Math.min(LUCKY.max, (luk || 0) * LUCKY.k);
@@ -1166,37 +1166,39 @@ export function optScore(it) { return (it?.o || []).reduce((a, [k, v]) => a + v 
 export const FX_N = { atkP: ['공격력', '%'], defP: ['방어', '%'], hpP: ['최대 체력', '%'], crit: ['치명타', '%p'], eva: ['회피', '%p'], goldP: ['사냥 골드', '%'], expP: ['사냥 경험치', '%'], spdP: ['이동 속도', '%'], lucky: ['생활 대박 확률', '%'],
   fishC: ['물고기 값', '%'], frz: ['빙결 확률', '%'], cafeP: ['카페 알바비·팁', '%'], fishZ: ['낚을 확률', '%p'], lxAll: ['생활 경험치', '%'], lxFish: ['낚시 경험치', '%'], lxFarm: ['농사 경험치', '%'], fishLg: ['전설 물고기 확률', '%'], farmLg: ['전설 작물 확률', '%'], fishSpd: ['낚시 속도', '%'], woodSpd: ['벌목 속도', '%'], mineSpd: ['채광 속도', '%'], growSpd: ['작물 성장 속도', '%'], furnSpd: ['가구 제작 속도', '%'], accSpd: ['장신구 제작 속도', '%'], cookSpd: ['요리 제작 속도', '%'], lootP: ['전리품 확률', '%'], farmP: ['작물 값', '%'], farmC: ['작물 값', '%'], gather: ['채집량', '개'], fishP: ['물고기 값', '%'], enhB: ['강화 확률', '%p'], bossP: ['보스 피해', '%'], regen: ['사냥 중 회복', '%p/초'], jsk_paladin: ['팔라딘 스킬 공격력', '%'], jsk_warlock: ['워록 스킬 공격력', '%'], jsk_wildhunter: ['와일드헌터 스킬 공격력', '%'] };
 const tt = (id, n, g, k, v, fx, d) => ({ id, n, g, k, v, fx, d });
-// 2026-12-01 사용자: 전설 요리 칭호 대거 추가 (묶음 '전설 요리'). 효과는 미식 스펙 효과 중 하나씩, 작게
+// 2026-12-01 사용자: 전설 요리 칭호 대거 추가 (묶음 '전설 요리'). 요리마다 작은 생활 효과를 하나씩 부여
 function LD_TITLES() {
-  const G = '전설 요리', small = k => ({ crit: .1, spdP: .2, fishP: .1, farmP: .1, lucky: .01 }[k] ?? .3), fxOf = i => { const k = GM_KEYS_T[i % GM_KEYS_T.length]; return { [k]: small(k) }; };
+  const G = '전설 요리';
+  const tastingFx = [{ cookSpd: .2 }, { lxAll: .15 }, { fishP: .1 }, { farmP: .1 }, { lucky: .01 },
+    { fishSpd: .2 }, { woodSpd: .2 }, { mineSpd: .2 }, { growSpd: .2 }, { furnSpd: .2 }, { accSpd: .2 }];
   const ldrN = c => Object.keys(c.life?.ldr || {}).filter(ldHidden).length, ldmN = c => Object.keys(c.life?.ldm || {}).length, gmN = c => Object.values(c.life?.gm || {}).filter(v => v > 0).length;
   return [
     // 숨겨진 레시피마다: 그 요리를 한 번 먹어 보기
-    ...LDISH_T.map((d, i) => tt('ldx_' + d.id, `「${d.n}」 맛을 본`, G, 'ld_' + d.id, 1, fxOf(i), `숨겨진 전설 요리 「${d.n}」 먹기`)),
+    ...LDISH_T.map((d, i) => tt('ldx_' + d.id, `「${d.n}」 맛을 본`, G, 'ld_' + d.id, 1, tastingFx[i % tastingFx.length], `숨겨진 전설 요리 「${d.n}」 먹기`)),
     // 만들기
     tt('ldc5', '전설 요리에 눈뜬', G, 'ldCook', 5, { lxAll: .5 }, '전설 요리 5번 만들기'), tt('ldc10', '불 조절을 아는', G, 'ldCook', 10, { cookSpd: .5 }, '전설 요리 10번 만들기'),
-    tt('ldc50', '전설의 냄비를 쥔', G, 'ldCook', 50, { atkP: .5 }, '전설 요리 50번 만들기'), tt('ldc100', '백 번의 전설을 끓인', G, 'ldCook', 100, { lxAll: 1, cookSpd: 1 }, '전설 요리 100번 만들기'),
-    tt('ldc300', '주방의 전설이 된', G, 'ldCook', 300, { atkP: 1, hpP: 1 }, '전설 요리 300번 만들기'), tt('ldc1000', '천 개의 전설을 차린', G, 'ldCook', 1000, { atkP: 2, lxAll: 2, lucky: .03 }, '전설 요리 1,000번 만들기'),
+    tt('ldc50', '전설의 냄비를 쥔', G, 'ldCook', 50, { cookSpd: .75 }, '전설 요리 50번 만들기'), tt('ldc100', '백 번의 전설을 끓인', G, 'ldCook', 100, { lxAll: 1, cookSpd: 1 }, '전설 요리 100번 만들기'),
+    tt('ldc300', '주방의 전설이 된', G, 'ldCook', 300, { cookSpd: 1.5, lxAll: 1 }, '전설 요리 300번 만들기'), tt('ldc1000', '천 개의 전설을 차린', G, 'ldCook', 1000, { cookSpd: 2, lxAll: 2, lucky: .03 }, '전설 요리 1,000번 만들기'),
     // 먹기
-    tt('lde1', '처음 전설을 삼킨', G, 'ldEat', 1, { hpP: .3 }, '전설 요리 1번 먹기'), tt('lde30', '입맛이 까다로운', G, 'ldEat', 30, { expP: .5 }, '전설 요리 30번 먹기'),
-    tt('lde50', '전설을 즐기는', G, 'ldEat', 50, { goldP: .5, lxAll: .5 }, '전설 요리 50번 먹기'), tt('lde300', '전설로 몸을 만든', G, 'ldEat', 300, { hpP: 1, defP: 1 }, '전설 요리 300번 먹기'),
-    tt('lde500', '위장이 전설인', G, 'ldEat', 500, { atkP: 1, expP: 1 }, '전설 요리 500번 먹기'), tt('lde1000', '먹는 것이 곧 수련인', G, 'ldEat', 1000, { atkP: 2, bossP: 2, lucky: .03 }, '전설 요리 1,000번 먹기'),
+    tt('lde1', '처음 전설을 삼킨', G, 'ldEat', 1, { lxAll: .3 }, '전설 요리 1번 먹기'), tt('lde30', '입맛이 까다로운', G, 'ldEat', 30, { lxAll: .5 }, '전설 요리 30번 먹기'),
+    tt('lde50', '전설을 즐기는', G, 'ldEat', 50, { cookSpd: .5, lxAll: .5 }, '전설 요리 50번 먹기'), tt('lde300', '전설로 몸을 만든', G, 'ldEat', 300, { fishSpd: 1, growSpd: 1 }, '전설 요리 300번 먹기'),
+    tt('lde500', '위장이 전설인', G, 'ldEat', 500, { cookSpd: 1, lxAll: 1 }, '전설 요리 500번 먹기'), tt('lde1000', '먹는 것이 곧 수련인', G, 'ldEat', 1000, { cookSpd: 2, lxAll: 2, lucky: .03 }, '전설 요리 1,000번 먹기'),
     // 레시피 찾기
     { ...tt('ldr1', '첫 비밀을 맛본', G, 'ldr', 1, { lxAll: .3 }, '숨겨진 레시피 1개 찾기'), f: ldrN }, { ...tt('ldr5', '레시피를 모으는', G, 'ldr', 5, { lucky: .01 }, '숨겨진 레시피 5개 찾기'), f: ldrN },
     { ...tt('ldr20', '비밀 수첩을 채우는', G, 'ldr', 20, { lxAll: 1, lucky: .02 }, '숨겨진 레시피 20개 찾기'), f: ldrN },
     // 그저 그런 요리 (실패작도 기록)
     { ...tt('ldm10', '실패도 맛있는', G, 'ldm', 10, { cookSpd: .5 }, '그저 그런 전설 요리 조합 10가지 만들기'), f: ldmN }, { ...tt('ldm48', '모든 실패를 겪은', G, 'ldm', 48, { cookSpd: 1, lxAll: 1 }, '그저 그런 전설 요리 조합 48가지 모두 만들기'), f: ldmN },
-    { ...tt('ldall', '78가지 맛을 모두 본', G, 'ldall', 78, { atkP: 2, lxAll: 2, lucky: .05 }, '전설 요리 조합 78가지 모두 만들기 (숨겨진 레시피 30 + 그저 그런 48)'), f: c => ldrN(c) + ldmN(c) },
+    { ...tt('ldall', '78가지 맛을 모두 본', G, 'ldall', 78, { cookSpd: 2, lxAll: 2, lucky: .05 }, '전설 요리 조합 78가지 모두 만들기 (숨겨진 레시피 30 + 그저 그런 48)'), f: c => ldrN(c) + ldmN(c) },
     // 최상 등급 · 미식 스펙
-    tt('ldtop1', '최상의 한 접시를 맛본', G, 'ldTop', 1, { crit: .1 }, '최상 등급 전설 요리 먹기'), tt('ldtop10', '최상만 고르는', G, 'ldTop', 10, { crit: .3, bossP: 1 }, '최상 등급 전설 요리 10번 먹기'),
-    { ...tt('gm5', '미식에 눈뜬', G, 'gmN', 5, { lxAll: .5 }, '미식 스펙 5가지 쌓기'), f: gmN }, { ...tt('gm10', '미식을 아는', G, 'gmN', 10, { expP: .5, lxAll: .5 }, '미식 스펙 10가지 쌓기'), f: gmN },
-    { ...tt('gm19', '모든 맛을 품은', G, 'gmN', 19, { atkP: 1, hpP: 1, lxAll: 1 }, '미식 스펙 19가지 모두 쌓기'), f: gmN },
+    tt('ldtop1', '최상의 한 접시를 맛본', G, 'ldTop', 1, { lucky: .01 }, '최상 등급 전설 요리 먹기'), tt('ldtop10', '최상만 고르는', G, 'ldTop', 10, { cookSpd: .75, lucky: .02 }, '최상 등급 전설 요리 10번 먹기'),
+    { ...tt('gm5', '미식에 눈뜬', G, 'gmN', 5, { lxAll: .5 }, '미식 스펙 5가지 쌓기'), f: gmN }, { ...tt('gm10', '미식을 아는', G, 'gmN', 10, { cookSpd: .5, lxAll: .5 }, '미식 스펙 10가지 쌓기'), f: gmN },
+    { ...tt('gm19', '모든 맛을 품은', G, 'gmN', 19, { cookSpd: 1, lxAll: 1, lucky: .02 }, '미식 스펙 19가지 모두 쌓기'), f: gmN },
   ];
 }
 // 전설 물고기 칭호 이름: '강의 용을 낚은', '은하 고래를 낚은' (받침에 따라 을/를)
 const josa = w => { const c = w.charCodeAt(w.length - 1) - 0xac00; return c >= 0 && c < 11172 && c % 28 ? '을' : '를'; };
 const legendTitle = n => `${n}${josa(n)} 낚은`;
-export const TITLE_GROUPS = ['마을', '미션', '성장', '사냥', '낚시', '전설 물고기', '텃밭', '채집', '장비', '빙고 레이스', '감옥', '전설 요리', '생활', '제작 · 요리'];   // 2026-11-30 생활 · 제작 · 요리   // 2026-11-27 전설 요리   // 2026-11-26 감옥 탭
+export const TITLE_GROUPS = ['마을', '미션', '성장', '사냥', '낚시', '전설 물고기', '텃밭', '채집', '장비', '빙고 레이스', '감옥', '전설 요리', '생활', '제작 · 요리', '모험가 길드'];   // 2026-11-30 생활 · 제작 · 요리   // 2026-11-27 전설 요리   // 2026-11-26 감옥 탭
 export const TITLES = [
   tt('new', '새로 온', '마을', 'lv', 1, {}, '치복 온라인에 처음 왔어요'),
   tt('guide', '마을을 한 바퀴 돈', '마을', 'guideDone', 1, { expP: 2, goldP: 2 }, '📘 가이드 퀘스트를 모두 끝내기'),
@@ -1264,25 +1266,32 @@ export const TITLES = [
   tt('job10', '카페에서 일하는', '마을', 'job', 10, { goldP: 1 }, '카페 알바 10번'), tt('job100', '바리스타가 된', '마을', 'job', 100, { goldP: 2, spdP: 2 }, '카페 알바 100번'),
   tt('chief', '마을을 지키는', '마을', 'adm', 1, { hpP: 3 }, '치복 온라인 관리자'),
   // ── 2026-11-30 사용자: 생활 칭호 많이 (효과는 미미하게)
-  tt('tr500', '나무꾼의 손을 가진', '생활', 'trees', 500, { lucky: .02 }, '나무 500그루 베기'), tt('tr3000', '숲의 주인인', '생활', 'trees', 3000, { lucky: .03, hpP: .5 }, '나무 3,000그루 베기'),
-  tt('rk500', '돌을 다루는', '생활', 'rocks', 500, { lucky: .02 }, '바위 500번 캐기'), tt('rk3000', '산을 깎는', '생활', 'rocks', 3000, { lucky: .03, defP: .5 }, '바위 3,000번 캐기'),
+  tt('tr500', '나무꾼의 손을 가진', '생활', 'trees', 500, { lucky: .02 }, '나무 500그루 베기'), tt('tr3000', '숲의 주인인', '생활', 'trees', 3000, { lucky: .03, woodSpd: .5 }, '나무 3,000그루 베기'),
+  tt('rk500', '돌을 다루는', '생활', 'rocks', 500, { lucky: .02 }, '바위 500번 캐기'), tt('rk3000', '산을 깎는', '생활', 'rocks', 3000, { lucky: .03, mineSpd: .5 }, '바위 3,000번 캐기'),
   tt('cs1000', '찌를 오래 바라본', '생활', 'cast', 1000, { fishZ: .5 }, '낚시 1,000번 던지기'), tt('cs5000', '물때를 읽는', '생활', 'cast', 5000, { fishZ: 1 }, '낚시 5,000번 던지기'),
   tt('pl1000', '씨앗을 사랑하는', '생활', 'plant', 1000, { lucky: .02 }, '씨앗 1,000번 심기'), tt('cr2000', '들판을 일구는', '생활', 'crops', 2000, { lucky: .03 }, '작물 2,000번 수확'),
   tt('jb500', '카페의 기둥인', '생활', 'job', 500, { cafeP: 1 }, '카페 알바 500번'), tt('jb2000', '카페의 전설인', '생활', 'job', 2000, { cafeP: 2 }, '카페 알바 2,000번'),
   tt('gs1000', '손님을 반기는', '생활', 'guest', 1000, { cafeP: 1 }, '카페 손님 1,000명'),
   tt('lk100', '운이 좋은', '생활', 'lucky', 100, { lucky: .02 }, '생활 대박 100번'), tt('lk1000', '대박이 익숙한', '생활', 'lucky', 1000, { lucky: .05 }, '생활 대박 1,000번'),
   tt('lu10', '미끼를 아는', '생활', 'lureUse', 10, { fishZ: .5 }, '특수 미끼 · 비료 10번 켜기'),
-  tt('crp100', '손재주가 좋은', '제작 · 요리', 'crP', 100, { goldP: .5 }, '가공품 100개 만들기'), tt('crp1000', '공방의 장인인', '제작 · 요리', 'crP', 1000, { goldP: 1 }, '가공품 1,000개 만들기'),
-  tt('crf10', '가구를 짜는', '제작 · 요리', 'crF', 10, { hpP: .5 }, '가구 10개 만들기'), tt('crf100', '집을 꾸미는', '제작 · 요리', 'crF', 100, { hpP: 1 }, '가구 100개 만들기'),
-  tt('cra10', '보석을 깎는', '제작 · 요리', 'crA', 10, { expP: .5 }, '장신구 10개 만들기'), tt('cra100', '세공의 달인인', '제작 · 요리', 'crA', 100, { expP: 1 }, '장신구 100개 만들기'),
+  tt('crp100', '손재주가 좋은', '제작 · 요리', 'crP', 100, { lxAll: .5 }, '가공품 100개 만들기'), tt('crp1000', '공방의 장인인', '제작 · 요리', 'crP', 1000, { lxAll: 1 }, '가공품 1,000개 만들기'),
+  tt('crf10', '가구를 짜는', '제작 · 요리', 'crF', 10, { furnSpd: .5 }, '가구 10개 만들기'), tt('crf100', '집을 꾸미는', '제작 · 요리', 'crF', 100, { furnSpd: 1 }, '가구 100개 만들기'),
+  tt('cra10', '보석을 깎는', '제작 · 요리', 'crA', 10, { accSpd: .5 }, '장신구 10개 만들기'), tt('cra100', '세공의 달인인', '제작 · 요리', 'crA', 100, { accSpd: 1 }, '장신구 100개 만들기'),
   tt('crd50', '아낌없이 분해하는', '제작 · 요리', 'crD', 50, { lucky: .01 }, '장신구 50개 분해'),
   tt('prf100', '칼질이 능숙한', '제작 · 요리', 'prepF', 100, { lucky: .01 }, '생선 100번 손질'), tt('prc100', '채소를 다듬는', '제작 · 요리', 'prepC', 100, { lucky: .01 }, '작물 100번 손질'),
-  tt('fu10', '배부른', '제작 · 요리', 'foodUse', 10, { hpP: .5 }, '요리 10번 먹기'), tt('fu100', '미식가인', '제작 · 요리', 'foodUse', 100, { hpP: 1 }, '요리 100번 먹기'),
-  tt('ldc1', '전설을 요리한', '제작 · 요리', 'ldCook', 1, { expP: .5 }, '전설 요리 1번 만들기'), tt('ldc30', '전설의 주방장인', '제작 · 요리', 'ldCook', 30, { expP: 1 }, '전설 요리 30번 만들기'),
-  tt('lde10', '전설을 맛본', '제작 · 요리', 'ldEat', 10, { goldP: .5 }, '전설 요리 10번 먹기'), tt('lde100', '전설로 배를 채운', '제작 · 요리', 'ldEat', 100, { goldP: 1 }, '전설 요리 100번 먹기'),
+  tt('fu10', '배부른', '제작 · 요리', 'foodUse', 10, { cookSpd: .5 }, '요리 10번 먹기'), tt('fu100', '미식가인', '제작 · 요리', 'foodUse', 100, { cookSpd: 1 }, '요리 100번 먹기'),
+  tt('ldc1', '전설을 요리한', '제작 · 요리', 'ldCook', 1, { cookSpd: .3 }, '전설 요리 1번 만들기'), tt('ldc30', '전설의 주방장인', '제작 · 요리', 'ldCook', 30, { cookSpd: 1 }, '전설 요리 30번 만들기'),
+  tt('lde10', '전설을 맛본', '제작 · 요리', 'ldEat', 10, { lxAll: .5 }, '전설 요리 10번 먹기'), tt('lde100', '전설로 배를 채운', '제작 · 요리', 'ldEat', 100, { lxAll: 1 }, '전설 요리 100번 먹기'),
   { ...tt('ldr10', '비밀 레시피를 찾는', '제작 · 요리', 'ldr', 10, { lucky: .02 }, '숨겨진 레시피 10개 찾기'), f: c => Object.keys(c.life?.ldr || {}).filter(ldHidden).length },
-  { ...tt('ldr30', '모든 비밀을 아는', '제작 · 요리', 'ldr', 30, { lucky: .05, expP: 1 }, '숨겨진 레시피 30개 모두 찾기'), f: c => Object.keys(c.life?.ldr || {}).filter(ldHidden).length },
+  { ...tt('ldr30', '모든 비밀을 아는', '제작 · 요리', 'ldr', 30, { lucky: .05, cookSpd: 1 }, '숨겨진 레시피 30개 모두 찾기'), f: c => Object.keys(c.life?.ldr || {}).filter(ldHidden).length },
   ...LD_TITLES(),
+  tt('guildWork1', '첫 납품을 마친', '모험가 길드', 'guildWork', 1, { lootP: .2 }, '플레이어 의뢰 물품 1회 제출'),
+  tt('guildWork10', '의뢰를 해결하는', '모험가 길드', 'guildWork', 10, { lootP: .3 }, '플레이어 의뢰 물품 10회 제출'),
+  tt('guildWork50', '길드가 믿고 맡기는', '모험가 길드', 'guildWork', 50, { lootP: .5 }, '플레이어 의뢰 물품 50회 제출'),
+  tt('guildWork100', '백 건의 약속을 지킨', '모험가 길드', 'guildWork', 100, { lootP: .7 }, '플레이어 의뢰 물품 100회 제출'),
+  tt('guildClaim1', '첫 의뢰품을 받은', '모험가 길드', 'guildClaim', 1, { lootP: .2 }, '내가 건 의뢰의 물품 1회 수령'),
+  tt('guildClaim10', '모험가에게 일을 맡기는', '모험가 길드', 'guildClaim', 10, { lootP: .3 }, '내가 건 의뢰의 물품 10회 수령'),
+  tt('guildClaim50', '길드의 큰손인', '모험가 길드', 'guildClaim', 50, { lootP: .8 }, '내가 건 의뢰의 물품 50회 수령'),
 ];
 export const titleOf = id => TITLES.find(x => x.id === id);
 export const titleName = id => titleOf(id)?.n || '';

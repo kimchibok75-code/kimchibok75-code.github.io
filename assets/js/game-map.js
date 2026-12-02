@@ -428,9 +428,28 @@ for (const b of [{ id: 'hrest', name: '사냥꾼 쉼터', icon: '🔥', x: 71, y
   for (let y = 24; y <= 29; y++) for (let x = 69; x <= 72; x++) if (tileAt(x, y) === PATH) set(x, y, G);   // 예전 탑 문에서 내려오던 길 윗부분 지움
   t.x = 73; t.y = 24; place(t);
   road([[75, 27.5], [74, 30], [72.6, 32.6]], .8, 32);                  // 탑 문 → 동쪽 길
-  const d = { id: 'dungeon', name: '던전 입구', icon: '⚔️', x: 65, y: 29, w: 4, h: 3 };   // 2026-11-22 황금 던전 열림 (soon 뺌)
+  const d = { id: 'dungeon', name: '던전 입구', icon: '⚔️', x: 68, y: 26, w: 4, h: 3 };   // 2026-11-22 황금 던전 열림 (soon 뺌)
   BUILDINGS.push(d); place(d);
-  road([[67, 32.4], [67.4, 33.8]], .8, 33);                             // 던전 문 → 아래 길
+  road([[70.5, 29.4], [72.5, 30.8], [72.6, 32.6]], .85, 33);                             // 던전 문 → 아래 길
+}
+// Adventurers' Guild and the east hunting portal connect to the central road.
+{
+  const b = { id: 'guild', name: '모험가 길드', icon: '🧭', x: 65, y: 34, w: 4, h: 3, door: { x: 67, y: 37 } };
+  const footprint = (x, y) => (x >= 64 && x <= 69 && y >= 34 && y <= 37)
+    || (x >= 73 && x <= 77 && y >= 32 && y <= 35)
+    || (y === 37 && x >= 67 && x <= 71);
+  const clear = (x, y) => { if (tileAt(x, y) !== WATER) solid[y * MW + x] = 0; };
+  for (let i = DECO.length - 1; i >= 0; i--) {
+    const { x, y } = DECO[i];
+    if (footprint(x, y)) { clear(x, y); DECO.splice(i, 1); }
+  }
+  for (const n of NODES) if (!n.off && footprint(n.x, n.y)) { n.off = true; clear(n.x, n.y); }
+  for (let y = b.y; y < b.y + b.h; y++) for (let x = b.x; x < b.x + b.w; x++) block(x, y);
+  BUILDINGS.push(b);
+  PORTAL.x = 75 * T; PORTAL.y = 34.1 * T;
+  BACK.x = 73.4 * T; BACK.y = 34.9 * T;
+  road([[67.4, 37.4], [69, 37.6], [71.5, 36]], .8, 59);
+  road([[72.4, 33.2], [73.4, 34.9], [75, 34.8]], .8, 60);
 }
 // 21) 2026-11-22: 광장 남쪽 게시판 3개를 나란히 (건의 · 공략 · 초보자 가이드, 1칸씩 띄움 → 사이로 지나갈 수 있음). 맨 마지막이라 나무·돌 번호 그대로
 {
