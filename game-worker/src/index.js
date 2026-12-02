@@ -114,7 +114,7 @@ export default {
       if (new Date(t + 9 * 3600e3).getUTCHours() === 4) ctx.waitUntil(snapAll(env, dayKey(t)).catch(e => console.error('snap', e?.stack || e))); ctx.waitUntil(econDay(env, dayKey(t)).catch(e => console.error('econ', e?.stack || e)));   // 매일 새벽 4시 캐릭터 사본
     }
   },
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const origin = req.headers.get('Origin') || '';
     const cors = { 'Access-Control-Allow-Origin': ORIGINS.includes(origin) ? origin : ORIGINS[0], 'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Dev, X-Ver', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Max-Age': '86400', Vary: 'Origin' };
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
@@ -152,7 +152,7 @@ export default {
     }
     let res;
     const url = new URL(req.url), timing = requestTiming(url);
-    try { res = await route(req, env, url, timing); }
+    try { res = await route(req, env, url, timing, ctx); }
     catch (e) {
       if (e instanceof HttpError || e?.mkHttp) res = json({ error: e.message }, e.status);   // mkHttp: market.js 오류 (2026-11-25)
       else if (/exceeded D1's free tier|free tier daily/i.test(String(e))) { D1_FULL = Date.now(); res = json({ error: '오늘 무료 서버를 다 썼어요. 오전 9시에 다시 열려요', limit: 1 }, 429); }   // 2026-11-21 D1 무료 한도(하루 쓰기) 초과 → 화면이 한도 안내를 띄움
@@ -198,7 +198,7 @@ function finishTiming(timing, res) {
       status: res.status, retries: timing.retries, ...stages }));
   }
 }
-async function route(req, env, url, timing) {
+async function route(req, env, url, timing, ctx) {
   const p = url.pathname, m = req.method;
   if (p === '/' || p === '/api/health') { const M = await maintGet(env); return json({ ok: true, name: '치복 온라인 서버', stage: 4, build: env.WORKER_VERSION?.id || null, marketProtocol: MARKET_PROTOCOL, maint: M.on ? (M.msg || MAINT_MSG) : '', full: Date.now() - D1_FULL < 10 * 60e3 ? 1 : 0 }); }   // full = 최근 10분 안에 D1 한도 초과를 봄
   if (m === 'GET' && p === '/api/cafe') return json(await cafeNew(url.searchParams.get('force') === '1'));   // 2026-11-26 force=1: 게시판 갱신 버튼 (서버도 1분에 한 번까지)   // 2026-11-26 팬카페 게시판: 네이버 카페 최신 글 (5분 기억, 누구나)
@@ -270,7 +270,7 @@ async function route(req, env, url, timing) {
   const g = GAME[tradeRoute ? '/api/market/' + tradeRoute[2] : p];
   if (m === 'POST' && g && !tradeRoute && !/^(localhost|127\.0\.0\.1)$/.test(url.hostname) && !(await verOk(req))) return json({ error: '게임이 새로 바뀌었어요. 새로 고침할게요', ver: VER.cur, old: 1 }, 426);   // 2026-11-28 예전 화면 막기
   if (m === 'POST' && g) { const b = await readBody(req); if (b && typeof b === 'object') { for (const k of Object.keys(b)) if (k[0] === '_') delete b[k]; if (/^(localhost|127\.0\.0\.1)$/.test(url.hostname)) b._local = 1; }   // 2026-11-21 _로 시작하는 값은 서버 안에서만 씀 (예: 분수 _o를 보내 잭팟을 고르는 것 막기) · 2026-11-23 _local = 이 컴퓨터 테스트 서버
-    try { return await play(env, s.user, (c, at, out) => { statIn(c, b.st); jailCheck(c, p, at); return g(c, b, at, out, env, s.user); }, b.pu && typeof b.pu === 'object' ? b.pu : null, b.hk && typeof b.hk === 'object' ? (b._local ? b.hk : { k: b.hk.k, ...(b.hk.b > 0 && { b: Math.min(12, Math.floor(+b.hk.b) || 0), bk: b.hk.bk && typeof b.hk.bk === 'object' ? b.hk.bk : null }) }) : null, timing); } catch (e) {   /* hk.ex(3배속 시계)는 이 컴퓨터 테스트 서버만 */ if (e instanceof HttpError && e.status === 400) await bumpReject(env, s.user.id); throw e; } }
+    try { return await play(env, s.user, (c, at, out) => { statIn(c, b.st); jailCheck(c, p, at); return g(c, b, at, out, env, s.user, ctx); }, b.pu && typeof b.pu === 'object' ? b.pu : null, b.hk && typeof b.hk === 'object' ? (b._local ? b.hk : { k: b.hk.k, ...(b.hk.b > 0 && { b: Math.min(12, Math.floor(+b.hk.b) || 0), bk: b.hk.bk && typeof b.hk.bk === 'object' ? b.hk.bk : null }) }) : null, timing); } catch (e) {   /* hk.ex(3배속 시계)는 이 컴퓨터 테스트 서버만 */ if (e instanceof HttpError && e.status === 400) await bumpReject(env, s.user.id); throw e; } }
   if (m === 'POST' && p === '/api/password') return changePw(req, env, s);
   if (m === 'POST' && p === '/api/nick') return changeNick(req, env, s);
   if (m === 'POST' && p === '/api/recovery-code') return newRecovery(req, env, s.user);
@@ -783,9 +783,11 @@ const gdgLock = c => { const cur = c.life?.gdg?.cur; if (cur && Date.now() - cur
 const ENH_BRAG = 25;   // 2026-11-28 사용자: 이 강화 단계부터 성공하면 마을 채팅에 축하
 const GAME = {
   ...Object.fromEntries(['post', 'accept', 'submit', 'leave', 'cancel', 'claim', 'offer', 'raise'].map(action => [
-    '/api/guild/' + action, (c, b, at, out, env, user) => {
+    '/api/guild/' + action, (c, b, at, out, env, user, ctx) => {
       townOnly(c);
-      return guildAction(action, c, b, at, env, user);
+      return guildAction(action, c, b, at, env, user, text => {
+        ctx.waitUntil(toRooms(env, { act: 'brag', text }));
+      });
     }
   ])),
   '/api/seen'() {},

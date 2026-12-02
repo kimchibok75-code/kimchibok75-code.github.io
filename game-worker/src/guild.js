@@ -58,7 +58,7 @@ const result = (DB, statement, action, id) => ({ guild: { id, action }, tx: [sta
 const activeWorker = (DB, uid, at) => DB.prepare("SELECT id FROM guild_orders WHERE owner IS NOT NULL AND worker = ? AND state = 'accepted' AND due > ?").bind(uid, at).first();
 function integer(value, min, max) { return Number.isSafeInteger(value) && value >= min && value <= max; }
 
-export async function guildAction(action, c, b, at, env, user) {
+export async function guildAction(action, c, b, at, env, user, announce) {
   const DB = env.DB, uid = user.id;
   const id = typeof b?.id === 'string' && b.id.length <= 80 ? b.id : '';
   if (!id) fail(400, '의뢰 번호를 확인해 주세요');
@@ -84,8 +84,13 @@ export async function guildAction(action, c, b, at, env, user) {
     if (c.gold < gold) fail(409, '골드가 부족해요');
     c.gold -= gold;
     cntAdd(c, 'guildPostG', gold);
-    return result(DB, DB.prepare("INSERT OR IGNORE INTO guild_orders (id,owner,item,qty,gold,title,state,created,expires) VALUES (?,?,?,?,?,?,'open',?,?)")
+    const posted = result(DB, DB.prepare("INSERT OR IGNORE INTO guild_orders (id,owner,item,qty,gold,title,state,created,expires) VALUES (?,?,?,?,?,?,'open',?,?)")
       .bind(id, uid, item, qty, gold, title, at, at + GUILD_OPEN_MS), action, id);
+    posted.after = () => announce(
+      '🧭 모험가 길드 새 의뢰 · ' + user.nick + ' 「' + title + '」 · ' + guildItem(item).n +
+      ' × ' + qty.toLocaleString('ko-KR') + ' · 보상 ' + gold.toLocaleString('ko-KR') + ' G'
+    );
+    return posted;
   }
 
   if (action === 'accept') {

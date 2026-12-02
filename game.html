@@ -2964,7 +2964,7 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
 .lb-furn-grid .lb-furn-info small:empty { display: none; }
 
 /* Adventurers' Guild */
-.modal > .sheet:has(> .guild-sheet) { --guild-edge:16px; --guild-control:44px; --guild-control-gap:8px; position:relative; width:min(820px, 100%); height:min(760px, calc(100dvh - 28px)); display:flex; flex-direction:column; overflow:hidden; }
+.modal > .sheet:has(> .guild-sheet) { --guild-edge:16px; --guild-control:44px; --guild-control-gap:8px; position:relative; width:min(880px, 100%); height:min(780px, calc(100dvh - 28px)); display:flex; flex-direction:column; overflow:hidden; }
 .modal > .sheet:has(> .guild-sheet) > .xclose,
 .guild-sheet .guild-refresh { position:absolute; top:var(--guild-edge); display:grid; place-items:center; width:var(--guild-control); height:var(--guild-control); margin:0; padding:0; }
 .modal > .sheet:has(> .guild-sheet) > .xclose { right:var(--guild-edge); }
@@ -4646,7 +4646,7 @@ const LAB = { dungeon: 50, tower: 60, kfr: 60, cafe: 62, gacha: 100, skin: 66, h
 // 그림 건물: 차지하는 칸보다 조금 넓게(비율 그대로), 아래쪽이 칸 아래 + 6px
 const BP = 4;   // 그림 테두리 여백
 const B_ALL = .9;   // 2026-11-20 사용자 요청: 모든 건물 그림 90% (벤치·분수·나무·돌·포탈은 그대로)
-const BSC = { guild: 1.17, workshop: .78, kfr: .8, cafeboard: 1.2, suggest: 1, beginner: 1, tips: 1, dex: 1.05, farmshed: 1.3, fishshop: 1.35, tower: .62, fishrank: 1.15, farmrank: 1.15, huntrank: 1.15, woodrank: 1.15, minerank: 1.15, jobc: 1.3 };   // 2026-11-23 전직 센터 크게   // 2026-11-20 낚시 랭킹판   // 2026-11-18 사용자 요청: 작아 보이던 텃밭 창고 · 낚시점만 크게 / 2026-11-19 무한의 탑은 작게
+const BSC = { guild: 1.28, workshop: .78, kfr: .8, cafeboard: 1.2, suggest: 1, beginner: 1, tips: 1, dex: 1.05, farmshed: 1.3, fishshop: 1.35, tower: .62, fishrank: 1.15, farmrank: 1.15, huntrank: 1.15, woodrank: 1.15, minerank: 1.15, jobc: 1.3 };   // 2026-11-23 전직 센터 크게   // 2026-11-20 낚시 랭킹판   // 2026-11-18 사용자 요청: 작아 보이던 텃밭 창고 · 낚시점만 크게 / 2026-11-19 무한의 탑은 작게
 // 그림 건물이 실제로 놓이는 자리 (bSprite와 같은 계산)
 // 마을회관: 집 모든 단계 금액 (i 아이콘 설명)
 function houseTierTip(lv) {
@@ -15708,7 +15708,7 @@ setInterval(() => { if (PM.m === 'life' && !$('#app').hidden && !document.hidden
 setTimeout(() => pmodeSet(PM.m));
 // ───────── 2026-11-25 🎒 생활가방 (별도 창, 사용자): 물고기 · 작물 · 자원 · 재료 탭. 물고기 · 작물을 누르면 자랑하기 (예전 가방 탭과 같음) ─────────
 const LB = { tab: 'fish', dm: new Set(), dmOn: 0 };
-const LB_TABS = [['fish', '🐟 물고기'], ['crop', '🥕 작물'], ['mat', '🛠️ 제작 재료'], ['cook', '🥬 요리 재료'], ['food', '🍲 요리'], ['ldish', '🌟 전설 요리'], ['acc', '💍 장신구'], ['furn', '🪑 가구'], ['lure', '🎣 소모품']];   /* 2026-12-02 사용자: 장신구 탭 · 가방에서 바로 분해 */   /* 2026-11-30 사용자: 가구 탭 */   // 2026-11-30 사용자: 전설 요리 탭 따로   // 2026-11-27 사용자: 자원은 제작 재료 안으로 · 요리 재료와 요리 따로 · 먹기는 가방에서 (레스토랑 내 요리 탭은 뺌)   // 2026-11-26 사용자: 제작 재료 · 요리 재료 나눔   // 재료 = 2026-11-25 2단계
+const LB_TABS = [['fish', '🐟 물고기'], ['crop', '🥕 작물'], ['mat', '🛠️ 제작 재료'], ['loot', '⚔️ 전리품'], ['cook', '🥬 요리 재료'], ['food', '🍲 요리'], ['ldish', '🌟 전설 요리'], ['acc', '💍 장신구'], ['furn', '🪑 가구'], ['lure', '🎣 소모품']];   /* 2026-12-02 사용자: 장신구 탭 · 가방에서 바로 분해 */   /* 2026-11-30 사용자: 가구 탭 */   // 2026-11-30 사용자: 전설 요리 탭 따로   // 2026-11-27 사용자: 자원은 제작 재료 안으로 · 요리 재료와 요리 따로 · 먹기는 가방에서 (레스토랑 내 요리 탭은 뺌)   // 2026-11-26 사용자: 제작 재료 · 요리 재료 나눔   // 재료 = 2026-11-25 2단계
 // 2026-12-02 사용자: 가방에서 장신구 · 가구 분해 (가방 · 보관함에 있는 것만, 끼고 있음 · 집에 놓음 · 매물은 못 함)
 const lbDmCls = x => (LB.dmOn && DM_OK(x) ? ` lb-dmc${LB.dm.has(x.uuid) ? ' on' : ''}` : '');
 const lbDmAttr = x => (LB.dmOn && DM_OK(x) ? ` data-x="dms:${x.uuid}" role="button"` : '');
@@ -15720,14 +15720,23 @@ function openLifeBag(tab = LB.tab, keep) {
   const devBar = k => (DEVB() ? `<div class="lb-dev">🧪 ${k === 'fish' ? '물고기' : '작물'} 소환 ${[['normal', '일반'], ['rare', '희귀'], ['legend', '전설']].map(([g, t]) => `<button type="button" class="btn sm g-${g}" data-x="dev:${k}get:${g}:1">${t}</button><button type="button" class="btn sm g-${g}" data-x="dev:${k}get:${g}:10">${t} ×10</button>`).join('')}</div>` : '');   // 2026-11-27 사용자: 개발자 버튼 (등급별 무작위)
   const fishH = () => devBar('fish') + (!fb.length ? '<p class="muted lb-none">물고기 없음</p>' : `<p class="lb-cnt"><b>${fb.length}</b> / ${FISH_BAG}마리 <span class="muted">· 낚시점에서 판매 · 누르면 자랑</span></p><div class="fbag lb-grid">${fb.length ? [...fb].sort((a, b) => b.p - a.p).map(f => { const d = FISH_BY[f.id] || { n: '?', grade: 'normal' }; return `<button type="button" class="fcard" data-fk="${f.k}" style="--gc:${FISH_GRADES[d.grade].c}">${fishPic(d)}<b>${esc(d.n)}</b><small>${fmtCm(f.len)}</small><em>🪙 ${fmtN(f.p)}</em></button>`; }).join('') : ''}</div>${(L.fstore || []).length ? `<p class="muted lb-note">📦 낚시점 창고에 ${n(L.fstore.length)}마리 더 있어요</p>` : ''}`);
   const cropH = () => devBar('crop') + (!cb.length ? '<p class="muted lb-none">작물 없음</p>' : `<p class="lb-cnt"><b>${cb.length}</b> / ${FARM.bag}개 <span class="muted">· 텃밭 창고에서 판매 · 누르면 자랑</span></p><div class="fbag lb-grid">${cb.length ? [...cb].sort((a, b) => b.p - a.p).map(f => { const d = CROP_BY[f.id] || { n: '?', grade: 'normal' }; return `<button type="button" class="fcard" data-ck="${f.k}" style="--gc:${FISH_GRADES[d.grade].c}">${cropPic(d)}<b>${esc(d.n)}</b><small>${cropW(f.g)}</small><em>🪙 ${fmtN(f.p)}</em></button>`; }).join('') : ''}</div>${(L.farm?.store || []).length ? `<p class="muted lb-note">📦 텃밭 창고에 ${n(L.farm.store.length)}개 더 있어요</p>` : ''}`);
-  const matH = () => { const cn = L.cnt || {}, TW = new Set(['fine_wood', 'magic_wood', 'gold_wood', 'sap', 'resin', 'amber']), groups = [['🪵 나무', m => TW.has(m.id)], ['⛏️ 광석 · 보석', m => m.src === '채집' && !TW.has(m.id)], ['🎣🌾 낚시 · 농사', m => m.id === 'pearl' || m.id === 'fiber'], ['⚔️ 사냥 전리품', m => m.type === '전리품' || m.type === '보스 소재'], ['🛠️ 가공품 (4단계 제작)', m => m.type === '가공품']];
-    const card = m => { const q = matQty(me, m.id), seen = q > 0 || (cn['mt_' + m.id] || 0) > 0; return `<div class="fcard mt-card${q ? '' : ' none'}" title="${esc(m.n)} · ${fmtN(q)}개 · 기준 가치 ${fmtN(m.v)}">${seen ? matImg(m.id) : '<span class="mt-q">?</span>'}<b>${seen ? esc(m.n) : '???'}</b><em>${q ? `${fmtN(q)}개` : seen ? '0개' : '아직 못 얻음'}</em></div>`; };   /* 2026-11-25 사용자: 수량이 잘 안 보임 → 오른쪽 위 큰 숫자 */
-    const got = MATS.filter(m => matQty(me, m.id) > 0 || (cn['mt_' + m.id] || 0) > 0).length;
-    const resCard = k => `<div class="fcard mt-card${L.res?.[k] ? '' : ' none'}" title="${RES[k].n} · ${fmtN(L.res?.[k] || 0)}개 · 집 짓기 · 공동 건설 · 알바 고용 · 가공">${matImg(k)}<b>${RES[k].n}</b><em>${fmtN(L.res?.[k] || 0)}개</em></div>`;
-    // 2026-12-02 사용자: 설명 · 모은 종류 삭제, 가지고 있는 것만
-    const rs = ['wood', 'stone'].filter(k => (L.res?.[k] || 0) > 0), gs = groups.map(([t, f]) => [t, MATS.filter(m => f(m) && matQty(me, m.id) > 0)]).filter(([, A]) => A.length);
-    if (!rs.length && !gs.length) return '<p class="muted lb-none">제작 재료 없음</p>';
-    return `${rs.length ? `<div class="bs-sec">🪵 기본 자원</div><div class="fbag lb-grid">${rs.map(resCard).join('')}</div>` : ''}${gs.map(([t, A]) => `<div class="bs-sec">${t}</div><div class="fbag lb-grid">${A.map(card).join('')}</div>`).join('')}`; };
+  const matH = (loot = false) => {
+    const trees = new Set(['fine_wood', 'magic_wood', 'gold_wood', 'sap', 'resin', 'amber']);
+    const groups = loot
+      ? [['⚔️ 일반 전리품', m => m.type === '전리품'], ['👑 보스 소재', m => m.type === '보스 소재']]
+      : [['🪵 나무', m => trees.has(m.id)], ['⛏️ 광석 · 보석', m => m.src === '채집' && !trees.has(m.id)],
+        ['🎣🌾 낚시 · 농사', m => m.id === 'pearl' || m.id === 'fiber'], ['🛠️ 가공품 (4단계 제작)', m => m.type === '가공품']];
+    const card = m => {
+      const qty = fmtN(matQty(me, m.id));
+      return `<div class="fcard mt-card" title="${esc(m.n)} · ${qty}개 · 기준 가치 ${fmtN(m.v)}">${matImg(m.id)}<b>${esc(m.n)}</b><em>${qty}개</em></div>`;
+    };
+    const resCard = k => `<div class="fcard mt-card" title="${RES[k].n} · ${fmtN(L.res[k])}개 · 집 짓기 · 공동 건설 · 알바 고용 · 가공">${matImg(k)}<b>${RES[k].n}</b><em>${fmtN(L.res[k])}개</em></div>`;
+    const raw = loot ? [] : ['wood', 'stone'].filter(k => (L.res?.[k] || 0) > 0);
+    const sections = groups.map(([label, match]) => [label, MATS.filter(m => match(m) && matQty(me, m.id) > 0)]).filter(([, items]) => items.length);
+    if (!raw.length && !sections.length) return `<p class="muted lb-none">${loot ? '전리품 없음' : '제작 재료 없음'}</p>`;
+    return `${raw.length ? `<div class="bs-sec">🪵 기본 자원</div><div class="fbag lb-grid">${raw.map(resCard).join('')}</div>` : ''}${sections.map(([label, items]) =>
+      `<div class="bs-sec">${label}</div><div class="fbag lb-grid">${items.map(card).join('')}</div>`).join('')}`;
+  };
   const cookH = () => { const C = [['🥬 식재료', Object.values(MAT_BY).filter(m => m.type === '식재료' && matQty(me, m.id) > 0)]];   /* 2026-12-02 사용자: 설명 삭제 · 가진 것만 */
     const card = m => { const q = matQty(me, m.id), ex = foodSoon(me, m.id), F = FOOD_BY[m.id]; return `<div class="fcard mt-card${q ? '' : ' none'}" title="${esc(m.n)} · ${fmtN(q)}개${F ? ` · ${foodTxt(F)} ${foodMin(F)}분` : ''}">${crIcon(m.id, 'mt-ic')}<b>${esc(m.n)}</b><em>${q ? `${fmtN(q)}개` : '0개'}</em>${q && ex ? `<small class="cf-wear">⏳ ${wearTxt(ex)}</small>` : ''}${F && q ? `<button type="button" class="btn sm main lb-eat" data-x="eat:${m.id}">🍽️ 먹기</button>` : ''}</div>`; };   // 2026-11-26 사용자: 가방에서 바로 먹기
     if (!C.some(([, A]) => A.length)) return '<p class="muted lb-none">요리 재료 없음</p>';
@@ -15751,7 +15760,7 @@ function openLifeBag(tab = LB.tab, keep) {
     const grp = ST.map(([s2, t]) => { const L2 = all.filter(x => x.state === s2).sort((a, b) => qi(b.data?.q) - qi(a.data?.q)); return L2.length ? `<div class="bs-sec">${t} <small>${L2.length}개</small></div><div class="fbag lb-grid">${L2.map(card).join('')}</div>` : ''; }).join('');
     if (!all.length) return '<p class="muted lb-none">장신구 없음</p>';   // 2026-12-02 사용자: 없으면 이 한 줄만 가운데
     return `${lbDmBar(all)}${grp || '<p class="muted">가진 장신구가 없어요. 💍 세공소에서 만들어요</p>'}`; };
-  const body = { fish: fishH, crop: cropH, mat: matH, cook: cookH, food: cfFood, ldish: ldishH, acc: accH, furn: furnH, lure: () => `<div class="lb-lure" data-sc="lure">${cfLure(true) || '<p class="muted lb-none">소모품 없음</p>'}</div>` /* 2026-12-02 사용자: 빈 여백 줄임 (큰 테두리 상자 없앰) · 없으면 '소모품 없음' */ }[tab]();   /* 2026-12-02 사용자: 특수 미끼 · 비료는 소모품 탭으로 따로 */
+  const body = { fish: fishH, crop: cropH, mat: matH, loot: () => matH(true), cook: cookH, food: cfFood, ldish: ldishH, acc: accH, furn: furnH, lure: () => `<div class="lb-lure" data-sc="lure">${cfLure(true) || '<p class="muted lb-none">소모품 없음</p>'}</div>` /* 2026-12-02 사용자: 빈 여백 줄임 (큰 테두리 상자 없앰) · 없으면 '소모품 없음' */ }[tab]();   /* 2026-12-02 사용자: 특수 미끼 · 비료는 소모품 탭으로 따로 */
   const sc0 = keep && LB.lastTab === tab ? (document.querySelector('#modal .bs[data-b="lbag"] .bs-body')?.scrollTop || 0) : 0; const scIn = keep && LB.lastTab === tab ? Object.fromEntries([...document.querySelectorAll('#modal .bs[data-b="lbag"] [data-sc]')].map(p => [p.dataset.sc, p.scrollTop])) : {}; LB.lastTab = tab;   // 같은 탭을 다시 그리면 스크롤 그대로 (2026-11-30 안쪽 스크롤 칸도: 특수 미끼 체크하면 맨 위로 가던 것)
   openModal(bsWrap({ id: 'lbag', icon: '🎒', name: '생활가방' }, { tag: '', tabs: LB_TABS.map(([k, t]) => [k, t]) /* 2026-12-02 사용자: 탭 빨간 숫자 뺌 */, tab, body }), el => {
     el.querySelector('.bs-tabs').onclick = e => { const t = e.target.closest('[data-tab]')?.dataset.tab; if (t && t !== LB.tab) openLifeBag(t, true); };
@@ -15801,7 +15810,7 @@ function lifeGuide(tab = LG.tab, keep) {
       return `${lgRow(matImg('pearl', 'lg-mt big'), '진주', `낚시에 성공할 때마다 <b>${lgPct(PEARL.fish)}</b> (대박으로 더 나온 물고기는 안 굴려요)`)}${lgRow(matImg('fiber', 'lg-mt big'), '식물 섬유', `수확한 두둑마다 <b>${lgPct(PEARL.crop)}</b>`)}
       <div class="bs-sec">⚔️ 사냥 전리품</div><p class="muted">화면을 켜고 <b>실제로 몬스터를 잡은 시간</b> ${D[0].roll / 60}분마다 ${lgPct(D[0].pN)}로 일반 전리품, 보스를 잡으면 ${lgPct(D[0].pB)}로 보스 전리품. 1시간에 일반 ${D[0].capN}개 · 보스 ${D[0].capB}개까지 (모든 사냥터 합쳐서). 자리 비움 · 황금 던전 · 레이드에서는 안 나와요.</p>
       <div class="lg-drops">${FIELDS.filter(f => DROPS[f.id]).map(f => { const d = DROPS[f.id]; return `<div><b>${f.i || ''} ${f.n}</b><span>${matImg(d.normal, 'lg-mt')} ${MAT_BY[d.normal].n}</span><span>${matImg(d.boss, 'lg-mt')} ${MAT_BY[d.boss].n} <small>보스</small></span></div>`; }).join('')}</div>
-      <p class="muted">모은 재료는 🎒 생활가방 → 🛠️ 제작 재료에 모여요 (생선살 · 채소 같은 요리 재료는 🍳 요리 재료 탭) (한 번도 못 얻은 건 ???). 재료로 만들기 · 사고팔기는 다음 업데이트에서 열려요.</p>`; },
+      <p class="muted">생활가방에서 채집 재료는 🛠️ 제작 재료, 사냥에서 얻은 재료는 ⚔️ 전리품, 식재료는 🥬 요리 재료 탭에 있어요 (한 번도 못 얻은 건 ???). 재료로 만들기 · 사고팔기는 다음 업데이트에서 열려요.</p>`; },
     tool: () => ['axe', 'pick'].map(k => { const K = TOOL_KIND[k], i = toolTier(me, k);
       return `<div class="bs-sec">${K.i} ${K.n} <small>지금 Lv.${i + 1} · ${k === 'axe' ? '벌목소' : '채석장'}에서 올려요</small></div><table class="ruletable lg-tb"><tbody><tr><td>Lv</td><td>필요 Lv</td><td>값</td><td>속도</td><td>희귀</td></tr>${toolsOf(k).map((t, q) => `<tr${q === i ? ' class="on"' : ''}><td>${t.tier}</td><td>${t.min}</td><td>${t.gold ? `🪙 ${fmtN(t.gold)}${t.qty ? `<br><small>+ ${toolMatTxt(t, ' · ')}</small>` : ''}` : '기본'}${toolLocked(t) ? '<br><small>🔒 제작 업데이트 후</small>' : ''}</td><td>+${t.spd}%</td><td>+${t.rare}%</td></tr>`).join('')}</tbody></table>`; }).join('')
       + `<p class="muted"><b>속도</b>는 나무 · 바위를 캐는 시간에만 들어가요 (걷는 시간 · 다시 자라는 시간은 그대로). <b>희귀</b>는 희귀 나무 · 광맥이 나올 확률을 그만큼 상대적으로 올려요. 주괴는 다음 업데이트(공방 · 세공소)에서 만들 수 있어요. 낚싯대 · 미끼 · 호미 · 비료는 예전처럼 낚시점 · 텃밭 창고에서.</p>`,
@@ -17299,7 +17308,7 @@ async function updRewShow(force) {
   const sec = (ic, t, body) => `<section class="upr-s"><h4>${ic} ${t}</h4>${body}</section>`;
   const LX = R.lx && Object.values(R.lx.n || {}).some(v => v > 0) ? sec('🌱', '생활 레벨 소급', `<p class="upr-d">예전에 한 만큼 생활 경험치로 바꿨어요 (최대 Lv.70)</p><div class="upr-lv">${['fish', 'farm', 'wood', 'mine'].filter(k => R.lx.lv[k] != null).map(k => { const lv = R.lx.lv[k] || 0; return `<div class="upr-lr"><span class="upr-li">${LIFE_INFO[k]?.i || ''}</span><b>${LIFE_INFO[k]?.n || k}</b><small>${fmtN(R.lx.n?.[k] || 0)}${k === 'fish' ? '번 던짐' : k === 'farm' ? '번 수확' : '번'}</small><i class="upr-bar"><i style="width:${Math.min(100, lv / 70 * 100)}%"></i></i><em>Lv.${lv}</em></div>`; }).join('')}</div>`) : '';
   const H = R.house, HS = H ? sec('🏠', '집 단계 초기화', `<p class="upr-d"><b>${HOUSE_TIERS[H.lv]?.n || H.lv + 1 + '단계'}</b> → <b>${HOUSE_TIERS[0].n}</b> (집 자리는 그대로)</p><div class="upr-chips"><span>🪙 <b>${fmtN(H.gold)}</b> 골드</span><span>🪵 목재 <b>${fmtN(H.wood)}</b></span><span>🪨 석재 <b>${fmtN(H.stone)}</b></span>${H.rent ? `<span>🏦 임대 수입 <b>${fmtN(H.rent)}</b> 골드</span>` : ''}</div><p class="upr-d sm">올리는 데 쓴 재화를 모두 돌려드렸어요 · 마을회관에서 다시 올릴 수 있어요 (이제 가공품도 필요해요)</p>`) : '';
-  const M = R.m2 && Object.keys(R.m2).length ? sec('🎁', '만렙 전리품', `<p class="upr-d">200레벨 달성 뒤 사냥한 기록으로 드렸어요</p><div class="upr-items">${Object.entries(R.m2).map(([id, n]) => `<div class="upr-it">${crIcon(id, 'upr-ic')}<span>${crName(id)}</span><b>×${fmtN(n)}</b></div>`).join('')}</div><p class="upr-d sm">🎒 생활가방 → 제작 재료</p>`) : '';
+  const M = R.m2 && Object.keys(R.m2).length ? sec('🎁', '만렙 전리품', `<p class="upr-d">200레벨 달성 뒤 사냥한 기록으로 드렸어요</p><div class="upr-items">${Object.entries(R.m2).map(([id, n]) => `<div class="upr-it">${crIcon(id, 'upr-ic')}<span>${crName(id)}</span><b>×${fmtN(n)}</b></div>`).join('')}</div><p class="upr-d sm">🎒 생활가방 → 전리품</p>`) : '';
   if (!LX && !HS && !M) return;
   openModal(`<div class="upr"><h3>🎉 생활 대개편 업데이트 보상</h3><p class="muted">이번 업데이트로 내 캐릭터에 반영된 것들이에요</p>${LX}${HS}${M}
     <label class="upr-no"><input type="checkbox" id="uprNo"> 다시 보지 않기</label><div class="actions"><button type="button" class="btn main" id="uprOk">확인</button></div></div>`);
