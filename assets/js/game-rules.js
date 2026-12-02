@@ -21,7 +21,8 @@ export const HAIRS = [{ id: 'none', n: '민머리' }, { id: 'short', n: '짧은 
 export const hairId = id => id || 'none';
 // 이름표 배경색 (2026-11-20): '' = 기본 (나는 주황, 다른 사람은 남색). 저장 life.tagc
 export const TAG_COLORS = ['', '#e8553a', '#d6336c', '#9c36b5', '#6c4fc2', '#3b5bdb', '#1c7ed6', '#0c8599', '#2b8a3e', '#5c940d', '#e67700', '#c2410c', '#8a5a32', '#495057', '#1f2a3a'];
-export const HAIR_COLORS = ['#3a2a20', '#7a4a2a', '#e8c15a', '#d0502f', '#c9ccd4', '#f2a0c2', '#5b86e0', '#5fae5a', '#141418', '#5b2b9c'];   // 2026-11-23 사용자: 완전 검은색 · 보라색 추가 (뒤에만 붙임). 보라는 다시 잡음: 밝은 보라 #8a4fd6 → 짙은 보라 #5b2b9c
+const NPC_HAIR_COLORS = ['#3a2a20', '#7a4a2a', '#e8c15a', '#d0502f', '#c9ccd4', '#f2a0c2', '#5b86e0', '#5fae5a', '#141418', '#5b2b9c'];   // 2026-11-23 사용자: 완전 검은색 · 보라색 추가 (뒤에만 붙임). 보라는 다시 잡음: 밝은 보라 #8a4fd6 → 짙은 보라 #5b2b9c
+export const HAIR_COLORS = [...NPC_HAIR_COLORS, '#ffffff'];
 export const MAX_LV = 100;
 export const START_GOLD = 500;
 export const POINTS_PER_LV = 4;
@@ -201,7 +202,7 @@ export const ACCS = [
   { id: 'g1', t: 'g', n: '🕶️ 웰링턴 안경' }, { id: 'g2', t: 'g', n: '🕶️ 동글 금테 안경' }, { id: 'g3', t: 'g', n: '🕶️ 네모 뿔테 안경' }, { id: 'g4', t: 'g', n: '🕶️ 보잉 선글라스' },
   { id: 'g5', t: 'g', n: '🕶️ 사이버 바이저' }, { id: 'g6', t: 'g', n: '🕶️ 픽셀 선글라스' }, { id: 'g7', t: 'g', n: '🕶️ 동그란 철테 안경' },
   { id: 'b1', t: 'b', n: '🧔 덥수룩 수염' }, { id: 'b2', t: 'b', n: '🧔 염소 수염' }, { id: 'b3', t: 'b', n: '🧔 산신령 수염' }, { id: 'b4', t: 'b', n: '🧔 땋은 바이킹 수염' },
-  { id: 'b5', t: 'b', n: '🧔 마법사 수염' }, { id: 'b6', t: 'b', n: '🧔 신사 콧수염' }, { id: 'b7', t: 'b', n: '🧔 말린 콧수염' },   // b7 2026-11-26 추가
+  { id: 'b5', t: 'b', n: '🧔 마법사 수염' }, { id: 'b6', t: 'b', n: '🧔 신사 콧수염' }, { id: 'b7', t: 'b', n: '🧔 말린 콧수염' }, { id: 'b8', t: 'b', n: '🧔 뇌절 수염' },
 ].map(a => ({ ...a, fx: { atkP: .5 } }));
 export const ACC_PRICE = 20000;
 export const accOwned = hats => (Array.isArray(hats) ? hats : []).filter(k => typeof k === 'string' && k.startsWith('acc:')).length;
@@ -1593,7 +1594,7 @@ export function npcList(blk) {
   const r = seeded('npc' + blk), names = [...NPC_NAMES], pick = a => a[Math.floor(r() * a.length)], out = [];
   for (let i = 0; i < NPC_N; i++) {
     const name = names.splice(Math.floor(r() * names.length), 1)[0];
-    out.push({ i, name, face: pick(FACES.slice(0, 8)),   /* 2026-11-26 사용자: 9번 · 10번 피부색(흰색 · 회색)은 주민에게 안 나옴 */ body: pick(BODIES), eyes: pick(['dot', 'dot', 'happy']), hair: pick(HAIRS.filter(h => h.id !== 'none')).id, hairC: pick(HAIR_COLORS), sp: Math.floor(r() * 1e6), tk: Math.floor(r() * 9) /* 예전 임무 9종 그대로 (난수 순서 유지) */, vr: r(), ar: r() });
+    out.push({ i, name, face: pick(FACES.slice(0, 8)),   /* 2026-11-26 사용자: 9번 · 10번 피부색(흰색 · 회색)은 주민에게 안 나옴 */ body: pick(BODIES), eyes: pick(['dot', 'dot', 'happy']), hair: pick(HAIRS.filter(h => h.id !== 'none')).id, hairC: pick(NPC_HAIR_COLORS), sp: Math.floor(r() * 1e6), tk: Math.floor(r() * 9) /* 예전 임무 9종 그대로 (난수 순서 유지) */, vr: r(), ar: r() });
   }
   for (const p of out) if (/할아버지|할머니/.test(p.name)) { p.hairC = '#eeeeee'; p.eyes = 'line'; }   // 2026-11-26 사용자: 할아버지 · 할머니는 흰머리 · 실눈
   const OLD = NPC_TASKS.filter(x => x.k !== 'kills' && x.k !== 'deliv'), used = new Set();
@@ -2498,8 +2499,11 @@ export const HUNT_TIX = { sec: 5 * 3600, max: 99 };
 export const LOOTDG = { sec: 600, waves: [300, 600], bossN: 3, mul: 10, hp: .455, atk: 1,   /* 2026-12-02 사용자: 체력 0.7배 (.65 → .455) · 공격은 기준의 100% */ exp: .5, gold: .5, grace: 1800 };   /* exp · gold: 2026-12-02 사용자 경험치 · 골드 50% */   /* 2026-12-02 사용자: 조금 더 약하게 (체력 .8 → .65 · 공격 .7 → .6) */   // 2026-12-02 사용자: 10분에 하나도 안 나올 때가 있음 → 전리품 3 → 10배 (보통 속도면 10분에 약 25~45개) · 10분 뒤엔 남은 보스를 다 잡아야 끝 (자동 종료 없음)
 export const ldgRef = lv => { let r = 0; FIELDS.forEach((f, i) => { if (lv >= f.min) r = i; }); return r; };   // 내 레벨에 맞는 사냥터 (몬스터 세기 · 보상 기준)
 const ldAvg = (L, k) => L.reduce((a, m) => a + (m[k] || 0), 0) / Math.max(1, L.length);
-// 2026-12-02 사용자: 배경만 무작위가 아니라 몬스터도 모든 사냥터에서 무작위 (일반 = 모든 사냥터 일반 몬스터, 보스 = 모든 사냥터 보스)
-export const LDG_MONS = FIELDS.flatMap(f => f.mons), LDG_BOSSES = FIELDS.map(f => f.boss).filter(Boolean);
+// 던전 입장 레벨로 해금된 사냥터의 일반 몬스터와 보스를 고른다.
+export function ldgPool(lv) {
+  const fields = FIELDS.filter(f => lv >= f.min);
+  return { mons: fields.flatMap(f => f.mons), bosses: fields.map(f => f.boss).filter(Boolean) };
+}
 export const ldgFieldOf = (d, boss) => FIELDS.findIndex(f => boss ? f.boss?.k === d?.k : f.mons.includes(d?.k));   // 그 몬스터가 원래 나오는 사냥터 (전리품 종류 · 세기 기준)
 // 사냥터 20레벨마다 몬스터가 커지는 비율 (설원 → 시계태엽 → 마도서관 평균): 체력 ×2 · 공격 ×1.7 · 경험치 ×1.7 · 골드 ×1.6
 export const LDG_GROW = { hp: 2, atk: 1.7, exp: 1.7, gold: 1.6 };

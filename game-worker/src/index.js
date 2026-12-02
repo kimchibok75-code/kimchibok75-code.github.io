@@ -632,9 +632,11 @@ async function play(env, user, fn, pu, hk) {   // hk: 사냥 중 화면에서 �
       if (c._cheat) { const x = c._cheat; await env.DB.prepare(`INSERT INTO flags (user_id, k, why, score, at) VALUES (?, 'hunt-kill', ?, 1, ?) ON CONFLICT(user_id, k) DO UPDATE SET why = excluded.why, score = flags.score + 1, at = excluded.at`)
         .bind(user.id, `불가능한 사냥 처치 수: 요청 ${x.req.toLocaleString()}마리 · 허용 ${x.allow.toLocaleString()}마리 (${x.sec}초, ${x.f}) — 넘친 몫은 안 줌`.slice(0, 300), Date.now()).run().catch(() => {}); }   // 2026-11-25 보안: 이상할 때만 기록 (score = 발생 횟수)
       if (res.chron) await chron(env, res.chron[0], `${user.nick}님이 ${res.chron[1]}`);
-      { const nw = [...(res.lsk || []), ...(out.lsk || []), ...(out.hunt?.lsk || [])].filter(x => x?.new && x.how === 'drop'); if (nw.length) {   /* 2026-12-02 사용자: 마을 알림은 우연히(드문 확률로) 나왔을 때만 (업적 · 교환은 안 알림) */   // 2026-11-25 생활 도구 스킨 처음 얻음 → 마을 채팅 알림
-        const t = lskChron(user, nw)[1]; if (!res.lsk?.some(x => x.new)) await chron(env, 'lskin', `${user.nick}님이 ${t}`).catch(() => {});
-        await toRooms(env, { act: 'event', e: { k: 'lskin', n: user.nick, t } }).catch(() => {}); } }
+      { const nw = [...(res.lsk || []), ...(out.lsk || []), ...(out.hunt?.lsk || [])].filter(x => x?.new && x.how === 'drop');
+        if (nw.length && !res.lsk?.some(x => x.new)) {
+          const [, t] = lskChron(user, nw);
+          await chron(env, 'lskin', user.nick + '님이 ' + t).catch(() => {});
+        } }
       if (res.legend) await legendSet(env, user, res.legend[0], res.legend[1]);
       if (lv0 < LV_CAP && c.lv >= LV_CAP) { await chron(env, 'lv', `${user.nick}님이 ${LV_CAP}레벨이 되었어요!`); if (!/^zz/.test(user.nick || '')) await toRooms(env, { act: 'brag', text: `👑 ${user.nick}님이 최고 레벨 Lv.${LV_CAP}을 달성했습니다! 모두 축하해 주세요!` }).catch(() => {}); }   // 2026-11-28 사용자: 200레벨 축하 (마을 채팅 빨간 알림)
       delete res.log; delete res.after; delete res.chron; delete res.legend;

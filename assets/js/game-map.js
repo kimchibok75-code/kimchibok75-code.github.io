@@ -597,3 +597,18 @@ for (const b of [{ id: 'restaurant', name: '레스토랑', icon: '🍽️', x: 2
 // 34) 2026-11-30 사용자: 텃밭에 바로 붙은 나무 삭제 (텃밭 울타리 바로 아래 · 오른쪽 끝, 번호는 그대로 두고 꺼 둠)
 { const F = [...BUILDINGS, ...SPOTS].find(b => b.id === 'farm') || { x: 51, y: 45, w: 10, h: 6 };
   for (const n of NODES) if (!n.off && n.k === 'tree' && n.x >= F.x - 1 && n.x <= F.x + F.w && n.y >= F.y - 1 && n.y <= F.y + F.h) { n.off = true; solid[n.y * MW + n.x] = 0; } }
+
+// 종합 공방 입구에서 벌목소 앞길까지 연결한다.
+{
+  const workshop = BUILDINGS.find(b => b.id === 'workshop').door;
+  const lumber = BUILDINGS.find(b => b.id === 'lumber').door;
+  road([[workshop.x + .5, workshop.y + .65], [15.5, 16.3], [lumber.x + .5, lumber.y + .65]], .95, 42);
+  const onNewRoad = (x, y) => x >= workshop.x - 1 && x <= lumber.x && y >= workshop.y && y <= workshop.y + 1 && tileAt(x, y) === PATH;
+  for (let i = DECO.length - 1; i >= 0; i--) {
+    const d = DECO[i];
+    if (onNewRoad(d.x, d.y)) { DECO.splice(i, 1); solid[d.y * MW + d.x] = 0; }
+  }
+  for (const n of NODES) {
+    if (!n.off && onNewRoad(n.x, n.y)) { n.off = true; solid[n.y * MW + n.x] = 0; }
+  }
+}
