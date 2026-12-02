@@ -18,12 +18,12 @@ export async function guildNotice(env, user) {
   return { pending, ready };
 }
 
-export async function guildHistory(env, user) {
+export async function guildHistory(env) {
   const { results } = await env.DB.prepare(
-    'SELECT ' + orderFields + " FROM guild_orders g JOIN users u ON u.id = g.owner WHERE " +
-    "(g.owner = ? AND g.state IN ('delivered','claimed','cancelled')) OR " +
-    "(g.worker = ? AND g.state IN ('delivered','claimed')) ORDER BY g.done DESC, g.id DESC LIMIT 30"
-  ).bind(user.id, user.id).all();
+    'SELECT ' + orderFields + ', w.nick AS workerNick FROM guild_orders g JOIN users u ON u.id = g.owner ' +
+    "LEFT JOIN users w ON w.id = g.worker WHERE g.owner IS NOT NULL AND g.state IN ('delivered','claimed','cancelled') AND g.state <> 'cancelled' " +
+    "ORDER BY g.done DESC, g.id DESC LIMIT 30"
+  ).all();
   return { history: results.map(orderTitle), now: Date.now() };
 }
 

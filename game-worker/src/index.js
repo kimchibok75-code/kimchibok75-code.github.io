@@ -219,7 +219,7 @@ async function route(req, env, url, timing) {
   if (m === 'GET' && p === '/api/chzzk/check') return chzzkCheck(env, s.user);
   if (m === 'GET' && p === '/api/rank') return rankList(env, s.user, url.searchParams.get('k'));
   if (m === 'GET' && p === '/api/market' && /^(localhost|127\.0\.0\.1)$/.test(url.hostname)) await mkTick(env, Date.now()).catch(() => {});   // 2026-11-25 테스트 서버는 크론이 안 돌아서 경매장을 열 때 대신 (차례마다 한 번)
-  if (m === 'GET' && p === '/api/guild/history') return json(await guildHistory(env, s.user));
+  if (m === 'GET' && p === '/api/guild/history') return json(await guildHistory(env));
   if (m === 'GET' && p === '/api/guild/notice') return json(await guildNotice(env, s.user));
   if (m === 'GET' && p === '/api/guild') return json(await guildBoard(env, s.user, now(), url.searchParams.get('page')));
   if (m === 'GET' && p === '/api/market') { let f = {}; try { f = JSON.parse(url.searchParams.get('f') || '{}') || {}; } catch {} if (url.searchParams.get('cat')) f.cat = url.searchParams.get('cat'); return json({ ...await mkBrowse(env, s.user, f, url.searchParams.get('page')), marketProtocol: MARKET_PROTOCOL }); }   // 2026-11-25 경매장
