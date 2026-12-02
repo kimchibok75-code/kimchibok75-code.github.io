@@ -6,10 +6,7 @@ $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [En
 function Test-Port($p) { $c = New-Object Net.Sockets.TcpClient; try { $c.Connect('127.0.0.1', $p); $true } catch { $false } finally { $c.Close() } }
 $logW = Join-Path $env:TEMP 'chibok-test-web.log'; $logG = Join-Path $env:TEMP 'chibok-test-game.log'
 
-Write-Host '치복 타운 [생활] 테스트 서버를 켜는 중이에요...' -ForegroundColor Yellow
-# 2026-11-26 다른 폴더(main) 테스트 서버가 켜져 있으면 그 화면이 열려서 생활 코드가 안 보였음 → 생활 화면이 아니면 먼저 끄고 다시 켬
-if (Test-Port 5173) { $life = $false; try { $life = (Invoke-WebRequest 'http://127.0.0.1:5173/game.html' -UseBasicParsing -TimeoutSec 5).Content -match 'lifesrv' } catch {}
-  if (-not $life) { Write-Host 'main 폴더 테스트 서버가 켜져 있어서 끄고 생활 서버로 다시 켤게요.' -ForegroundColor Yellow; & (Join-Path $PSScriptRoot 'test-stop.ps1') | Out-Null; Start-Sleep 2 } }
+Write-Host '치복 온라인 테스트 서버를 켜는 중이에요...' -ForegroundColor Yellow
 if (-not (Test-Port 5173)) {
   Start-Process powershell -WindowStyle Hidden -WorkingDirectory $root -ArgumentList '-NoProfile', '-Command', "`$host.UI.RawUI.WindowTitle = '테스트 - 화면'; node scripts/serve.mjs *> '$logW'"
 }
@@ -23,7 +20,7 @@ for ($i = 0; $i -lt 90; $i++) {
 }
 if (-not $ok) { Write-Host "서버가 켜지지 않았어요. Claude에게 '테스트 서버가 안 켜져'라고 말해 주세요. (기록: $logG)" -ForegroundColor Red; Read-Host '엔터를 누르면 닫혀요'; exit }
 
-$url = 'http://localhost:5173/game.html?api=http://localhost:8787&lifesrv=1'   # 2026-11-25 생활 폴더: 화면에 '생활 테스트 서버' 표시
+$url = 'http://localhost:5173/game.html?api=http://localhost:8787'   # 2026-12-02 본 서버 테스트 (생활 표시 없앰)
 $chrome = @("$env:ProgramFiles\Google\Chrome\Application\chrome.exe", "${env:ProgramFiles(x86)}\Google\Chrome\Application\chrome.exe", "$env:LOCALAPPDATA\Google\Chrome\Application\chrome.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
 if ($chrome) { Start-Process $chrome -ArgumentList "--app=$url", "--user-data-dir=$env:LOCALAPPDATA\ChibokTownLifeTest", '--window-size=1500,900' } else { Start-Process $url }
 Write-Host "열렸어요! 서버는 화면에 안 보이게 켜져 있어요. 끌 때는 '테스트 서버 끄기.bat'을 더블클릭하세요." -ForegroundColor Green

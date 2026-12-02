@@ -60,7 +60,7 @@ export async function craftClaimH(c, b, at, out, env, user) {
   for (const o of V) {
     const r = REC_BY[o.r], Q = c.life.cq.find(x => x.id === o.id);
     cnt(c, 'cf_' + r.id, r.ld || r.uniq ? o.ready : o.ready * r.qty);   // 2026-11-27 제작법마다 만든 수 (경제 지표)
-    const xs = CRAFT_XP_SK(r); if (xs) { const g = lifeGain(c, xs, craftXp(r) * o.ready, at); if (g) (lx[xs] ||= { k: xs, got: 0, up: 0 }), lx[xs].got += g.got, lx[xs].up += g.up, lx[xs].lv = g.lv; }   // 2026-11-27 제작 경험치 (한 번 만들 때마다)
+    const xs = CRAFT_XP_SK(r); if (xs) { const g = lifeGain(c, xs, craftXp(r) * o.ready, at); if (g) (lx[xs] ||= { k: xs, got: 0, up: 0, a: 0, t: 0 }), lx[xs].got += g.got, lx[xs].up += g.up, lx[xs].lv = g.lv, lx[xs].a = Math.round((lx[xs].a + g.a) * 1000) / 1000, lx[xs].t = Math.round((lx[xs].t + g.t) * 1000) / 1000, lx[xs].bp = g.bp, lx[xs].bt = g.bt; }   /* 2026-12-02 머리 위 XP 고정+기간제 */   // 2026-11-27 제작 경험치 (한 번 만들 때마다)
     let more = 0; if (!r.uniq && !r.ld && r.bld === 'restaurant' && !r.lure && !r.big) { const p = cookMoreP(c); for (let i = 0; i < o.ready; i++) if (Math.random() < p) more++; }   // 요리 레벨: 하나 더 (Lv.100 30%)
     if (r.ld) { for (let i = 0; i < o.ready; i++) ldOut.push(ldFinish(c, o, at)); }
     else if (!r.uniq) { const k = o.ready * r.qty + more, got = give(c, r.out, k); if (more) moreN[r.out] = (moreN[r.out] || 0) + more; mats[r.out] = (mats[r.out] || 0) + got; if (o.npc > 0) { const N = c.life.matNpc ||= {}; N[r.out] = (N[r.out] || 0) + Math.ceil(got * o.npc); } lskTrack(c, 'procUnits', k); cnt(c, 'crP', k); }

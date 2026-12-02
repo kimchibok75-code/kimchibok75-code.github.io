@@ -9,7 +9,7 @@
 // 저장: c.life.lx = { v, s: 레벨 합계(랭킹용), t: 경험치 합계, xp: {fish, wood, mine, farm}, tk: {…} 남은 토큰 ×1000, at: {…} 토큰을 마지막으로 채운 시각, r: {…} 보너스 소수 나머지 ×1000, m: 소급 기록 }
 import { LIFE_DATA } from './game-life-data.js';
 import { gmFx } from './game-legend.js';   // 2026-12-01 미식 스펙 생활 능력치
-import { LIFE_ON, LIFE_XP_EACH, COUPONS, cpnLeft, titleFx, skinFx, dexFx, gearFx, BUFFS, WISH_BLESS, FISH_BY, CROP_BY, accFx, furnFxC, foodFx, LURES, FIELDS, LV_CAP } from './game-rules.js';
+import { setSaverGatherSec, LIFE_ON, LIFE_XP_EACH, COUPONS, cpnLeft, titleFx, skinFx, dexFx, gearFx, BUFFS, WISH_BLESS, FISH_BY, CROP_BY, accFx, furnFxC, foodFx, LURES, FIELDS, LV_CAP } from './game-rules.js';
 
 export { LIFE_ON, LIFE_XP_EACH };
 // 2026-11-27 사용자: 제작 레벨 3개 더함 (🪑 가구 제작 · 💍 장신구 제작 · 🍳 요리) → 7개 × Lv.100 = 합계 700. 경험치는 완성품을 받을 때 (game-craft.js craftXp), 시간당 한도 없음
@@ -20,7 +20,7 @@ export const LIFE_MAX = 100, LIFE_SUM_MAX = 700;
 export const LXP_NEXT = LIFE_DATA.xp, LXP_TOTAL = LIFE_DATA.xpTotal, LXP_MAX = LXP_TOTAL[LIFE_MAX];   // 75,670
 export const LIFE_BUCKET = { on: false, max: 120, ms: 30000 };   /* 2026-12-01 사용자: 시간당 경험치 상한 없앰 (on: false) */   // 토큰 하나 = 기본 경험치 1, 30초에 하나 (1시간 120) — 2026-11-30 사용자: 경험치 1/10과 같이 (예전 1,200)
 export const LIFE_RETRO = { v: 2, lv: 70 };             // 소급 버전 · 상한 레벨 (2026-11-25 GPT 결정: 50 → 70, v1(50)을 받은 계정은 차이만)
-export const LIFE_BONUS_NEW_CAP = 50;                   // 새 생활 전용 보너스 합계 상한 (%)
+export const LIFE_BONUS_NEW_CAP = Infinity;             // 새 생활 전용 보너스 합계 상한 (%) — 2026-12-02 사용자: 상한 없앰 (예전 50, 요리 · 스킨 · 장신구 · 가구 · 미식 · 칭호가 합쳐서 50%까지라 음식이 안 붙는 일이 있었음)
 // 통합 생활 레벨 칭호 (능력치 없음, 개발 지시서). 4단계부터 쓸 수 있게 이름만
 export const LIFE_SUM_TITLES = [[100, '생활 전문가'], [200, '생활 장인'], [300, '생활 대가'], [400, '생활 명인'], [550, '생활 거장'], [700, '생활의 신']];
 
@@ -43,17 +43,21 @@ export function lifeState(c) {
 }
 export const lifeSum = c => lifeState(c).sum;
 
-// 생활 경험치 보너스 (%): 상한을 지난 뒤 곱함
-export function lifeXpBonus(c, now = Date.now(), k) {   // k: 분야 (fish · wood · mine · farm) → 생활 스킨처럼 분야별 보너스도 더함
-  // 2026-12-01 사용자: 칭호 · 스킨 · 도감 · 장비 · 마을 효과의 경험치(expP)는 '사냥 경험치'만 → 생활엔 안 붙음.
-  //   분수(경험치 버프 · 무지개 · 황금기 · 분수의 축복) · 이벤트 상점 경험치 쿠폰만 '전체 경험치' = 생활에도 붙음
-  let old = 0; const add = fx => { old += +fx?.expP || 0; };
-  const b = c.life?.buff; if (b && b.until > now && BUFFS[b.k]) add(b.fx || BUFFS[b.k].fx);
-  if (c.life?.wbl > now) add(WISH_BLESS.fx);
-  if (cpnLeft(c, 'exp', now) > 0) add(COUPONS.exp.fx);
-  const F = lskFx(c), A = accFx(c), AK = { fish: 'lxFish', wood: 'lxWood', mine: 'lxMine', farm: 'lxFarm' }, neu = (k ? F[k] || 0 : 0) + F.all + (A.lxAll || 0) + (k ? A[AK[k]] || 0 : 0) + (FU => (FU.lxAll || 0) + (k ? FU[AK[k]] || 0 : 0))(furnFxC(c)) + (FD => (FD.lxAll || 0) + (k ? FD[AK[k]] || 0 : 0))(foodFx(c, now)) + (gmFx(c).lxAll || 0) + (titleFx(c).lxAll || 0) + (k ? dexFx(c)[AK[k]] || 0 : 0);   /* 2026-12-01 미식 스펙 생활 경험치 · 도감 낚시 · 농사 경험치 */   /* 2026-11-25 요리 생활 경험치도 같은 +50% 안 */   // 가구 생활 경험치도 같은 +50% 안   // 2026-11-25 장신구 생활 XP 옵션도 새 보너스 (합계 +50%)   // 새 생활 전용 보너스: 생활 도구 스킨 (장신구 · 가구 · 요리가 생기면 여기 더함, 합계 +50%까지)
-  return Math.round((old + Math.min(LIFE_BONUS_NEW_CAP, neu)) * 100) / 100;
+// 생활 경험치 보너스 (%) — 출처별로 나눔 (2026-12-02 사용자: 머리 위 'XP 고정+기간제' · 생활 탭 효과 상세)
+//   perm 고정 = 생활 도구 스킨 · 장신구 · 가구 · 미식 · 칭호 · 도감 / timed 기간제 = 분수 버프(경험치 · 무지개 · 황금기) · 분수의 축복 · 경험치 쿠폰 · 요리
+//   2026-12-01 사용자: 칭호 · 스킨 · 도감 · 장비 · 마을 효과의 경험치(expP)는 '사냥 경험치'만 → 생활엔 안 붙음. 분수 · 쿠폰의 전체 경험치(expP)만 생활에도 붙음
+export const LX_AK = { fish: 'lxFish', wood: 'lxWood', mine: 'lxMine', farm: 'lxFarm' };
+export function lifeXpParts(c, now = Date.now(), k) {   // k: 분야 (fish · wood · mine · farm · furn · acc · cook) → 분야별 보너스도 더함
+  const r2 = v => Math.round((+v || 0) * 100) / 100, ak = LX_AK[k], b = c.life?.buff;
+  const F = lskFx(c), A = accFx(c), FU = furnFxC(c), FD = foodFx(c, now), D = ak ? dexFx(c) : {};
+  const perm = { lsk: r2((k ? F[k] || 0 : 0) + F.all), acc: r2((A.lxAll || 0) + (ak ? A[ak] || 0 : 0)), furn: r2((FU.lxAll || 0) + (ak ? FU[ak] || 0 : 0)), gm: r2(gmFx(c).lxAll), title: r2(titleFx(c).lxAll), dex: r2(ak ? D[ak] : 0) };
+  const timed = { buff: r2(b && b.until > now && BUFFS[b.k] ? +(b.fx || BUFFS[b.k].fx)?.expP : 0), bless: r2(c.life?.wbl > now ? WISH_BLESS.fx.expP : 0), cpn: r2(cpnLeft(c, 'exp', now) > 0 ? COUPONS.exp.fx.expP : 0), food: r2((FD.lxAll || 0) + (ak ? FD[ak] || 0 : 0)) };
+  let P = Object.values(perm).reduce((a, v) => a + v, 0), T = Object.values(timed).reduce((a, v) => a + v, 0);
+  const neu = P + timed.food, cap = Math.min(LIFE_BONUS_NEW_CAP, neu);   // 새 생활 보너스(요리 포함) 합계 상한 — 2026-12-02 사용자: 상한 없앰 (Infinity)
+  if (cap < neu) { const q = cap / neu; P *= q; T = T - timed.food + timed.food * q; }
+  return { perm, timed, P: r2(P), T: r2(T) };
 }
+export function lifeXpBonus(c, now = Date.now(), k) { const p = lifeXpParts(c, now, k); return Math.round((p.P + p.T) * 100) / 100; }
 
 const lxSum = x => { x.s = LIFE_SK.reduce((a, k) => a + lifeLv(x.xp[k]), 0); x.t = LIFE_SK.reduce((a, k) => a + x.xp[k], 0); };   // 랭킹용 (서버 SQL이 읽음)
 function lxOf(c, now, fast = 1) {   // fast: 테스트 서버 5배속이면 토큰도 5배 빨리 참
@@ -72,19 +76,21 @@ export function lifeGain(c, k, base, now = Date.now(), bonus, fast = 1) {
   if (!LIFE_ON || !LIFE_INFO[k] || !(base > 0)) return null;
   const x = lxOf(c, now, fast), want = Math.round(base * M), ok = LIFE_BUCKET.on ? Math.min(want, x.tk[k]) : want;   // 2026-11-30 사용자: 제작 분야도 시간당 한도 (예전엔 제작은 한도 없음)
   if (LIFE_BUCKET.on) x.tk[k] -= ok;
-  const B = bonus ?? lifeXpBonus(c, now, k), lv0 = lifeLv(x.xp[k]);
-  const milli = Math.floor(ok * (100 + B) / 100) + x.r[k];
+  const pt = bonus == null ? lifeXpParts(c, now, k) : { P: +bonus || 0, T: 0 }, B = pt.P + pt.T, lv0 = lifeLv(x.xp[k]);
+  const r0 = x.r[k], milli = Math.floor(ok * (100 + B) / 100) + r0;
   const room = (LXP_MAX - x.xp[k]) * M, take = Math.min(milli, room);   // Lv.100 넘치는 경험치는 버림
   x.xp[k] += Math.floor(take / M); x.r[k] = take >= room ? 0 : take % M;
   if (x.xp[k] >= LXP_MAX && !x.t100?.[k]) (x.t100 ||= {})[k] = now;   // 2026-12-01 사용자: 분야별 랭킹 — Lv.100끼리는 먼저 도달한 사람이 위
   const lv = lifeLv(x.xp[k]); lxSum(x);
-  return { k, base: Math.round(base * 100) / 100, cut: Math.round((want - ok) / 10) / 100, got: Math.floor(take / M), up: lv - lv0, lv };
+  // 2026-12-02 사용자: 머리 위 'XP a+t' — a = 기본 + 고정 효과, t = 기간제 효과 몫 (소수, Lv.100에서 막히면 그만큼 줄임)
+  const q = milli > r0 ? Math.max(0, Math.min(1, (take - r0) / (milli - r0))) : 0, r3 = v => Math.round(v * 1000) / 1000;
+  return { k, base: Math.round(base * 100) / 100, cut: Math.round((want - ok) / 10) / 100, got: Math.floor(take / M), up: lv - lv0, lv, a: r3(ok / M * (100 + pt.P) / 100 * q), t: r3(ok / M * pt.T / 100 * q), bp: Math.round(pt.P * 100) / 100, bt: Math.round(pt.T * 100) / 100 };
 }
 // 여러 분야를 한 번에 ({fish: 10, wood: 4} 같은 기본 경험치 묶음) → 결과 목록 (0인 분야는 뺌)
 export function lifeGainAll(c, map, now = Date.now()) {
   if (!LIFE_ON || !map) return [];
   const out = [];
-  for (const k of LIFE_SK) { const r = map[k] > 0 ? lifeGain(c, k, map[k], now, lifeXpBonus(c, now, k)) : null; if (r) out.push(r); }
+  for (const k of LIFE_SK) { const r = map[k] > 0 ? lifeGain(c, k, map[k], now) : null; if (r) out.push(r); }   // 보너스는 lifeGain이 출처별로 계산 (2026-12-02)
   return out;
 }
 
@@ -208,6 +214,7 @@ export const toolOf = (c, k) => TOOLS[toolTier(c, k)];
 export const toolSpd = (c, k) => toolOf(c, k).spd;    // %: 채집 시간 = 기본 ÷ (1 + spd/100)
 export const toolRare = (c, k) => toolOf(c, k).rare;  // %: 희귀 노드 가중치 상대 곱
 export const gatherSec = (c, nodeK, base) => base / (1 + (toolSpd(c, nodeK === 'tree' ? 'axe' : 'pick') + (accFx(c)[nodeK === 'tree' ? 'woodSpd' : 'mineSpd'] || 0) + (titleFx(c)[nodeK === 'tree' ? 'woodSpd' : 'mineSpd'] || 0) + (FF => (FF.gatherSpdF || 0) + (FF[nodeK === 'tree' ? 'woodSpd' : 'mineSpd'] || 0))(furnFxC(c)) + (gmFx(c)[nodeK === 'tree' ? 'woodSpd' : 'mineSpd'] || 0)) / 100);   /* 2026-12-01 미식 스펙 벌목 · 채광 속도 */   // 가구 채집 속도 (가구 상한 5%)   // 2026-11-25 장신구 채집 속도 (장신구 상한 10%, 도구와 따로)
+setSaverGatherSec(gatherSec);   // 2026-12-02 화면 보호기도 같은 채집 시간 (game-rules saverSpeed)
 const haveMat = (c, id) => (id === 'wood' || id === 'stone' ? Math.floor(c.life?.res?.[id] || 0) : matQty(c, id));
 // 다음 단계 조건: {next, need: [[이름, 있음, 필요, ok]…], ok} / 최고 단계면 {max: true}
 export function toolNext(c, k) {

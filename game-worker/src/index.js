@@ -33,6 +33,7 @@ import { Heist } from './heist.js';   // 2026-11-26 💰 분수 도둑 사건
 export { Heist };
 import { CLAUDE_OPEN, claudeOn, claudeSet } from './claude-npc.js';   // 2026-11-25
 import { raidDerive, raidExpPure, raidGold, raidRankMul, RAID as RAID_R, setJobSale, jobSaleOn, WOLF_PET, SKIN_PRESET, JOB_OPEN, JOBS, JOB_REQ, JOB_SK, jobCost, jobPickCost, jobHad, jobOf, jobKills, jobSkHas, jobSkReq, jobFix, kwNeedAsk, kwSplit, CLASSES as KW_CLS, gdgDerive } from '../../assets/js/game-rules.js';   // 2026-11-23 전직 · 황금 던전 버프 빼기
+import { bingoAutoAt } from '../../assets/js/game-rules.js';   // 2026-12-02 빙고 레이스 자동
 import { fishGear, farmGear, gTier, GEAR_LV, repriceLife } from '../../assets/js/game-rules.js';   // 2026-11-29 생활 수입 개편
 import { giveExp, JUMP_COIN, NPC_DELIV, HEIST, GRADE_UP, gradeNext, OPT_N, rollOneOpt, SHARD_BACK, shardBackOf, shardOf, SHARD_SHOP, ITEM_NM_MAX, enhSum, RSCROLL, INV_MAX, rerollOpts, JACK, JACK_ON, GDG_LOCK, bingoCoins, HALL_FUND, wishCost, WISH_PICK, WISH_BLESS, WISH_N, WISH_BUFF_MIN, wishBuff, HUNT_TIX, GOLD_DG, gdgCap, gdgSweep, gdgTix } from '../../assets/js/game-rules.js';
 import { maintGet, maintSet, MAINT_MSG } from './maint.js';
@@ -78,9 +79,19 @@ async function verOk(req) {
 }
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
 
+// 2026-12-02 빙고 레이스 열기 (관리자 버튼 · 21시 자동 크론 같이 씀): 김치복 캐릭터가 숫자를 불러 줌
+async function bingoOpen(env, need = 1) {
+  const ku = await env.DB.prepare("SELECT c.* FROM characters c JOIN users u ON u.id = c.user_id WHERE u.nick = '김치복'").first();
+  const host = ku ? { n: '김치복', ...lookRow(ku) } : null;
+  const res = await quizDO(env).fetch('https://quiz/force', { method: 'POST', body: JSON.stringify({ host, need }) }), j = await res.json();
+  if (!res.ok) return { error: j.error || '빙고 레이스를 열 수 없어요' };
+  await toRooms(env, { act: 'bingo', start: j.start });
+  return j;
+}
 export default {
   // 5분마다: 치지직 채팅 연결 담당(Chzzk)을 깨움. 그 뒤로는 Chzzk가 알아서 1분(방송 중 20초)마다 확인
   async scheduled(ev, env, ctx) {
+    if (bingoAutoAt(Math.floor((ev.scheduledTime || Date.now()) / 60e3) * 60e3)) ctx.waitUntil(bingoOpen(env, 1).catch(e => console.error('bingoAuto', e?.stack || e)));   // 2026-12-02 사용자: 21:00 · 21:10 · 21:20 빙고 레이스 자동
     ctx.waitUntil(env.CHZZK.get(env.CHZZK.idFromName('main')).fetch('https://chzzk/tick').catch(() => {}));
     ctx.waitUntil(ccuLog(env, ev.scheduledTime || Date.now()).catch(e => console.error('ccu', e?.stack || e)));
     if (econDue(ev.scheduledTime || Date.now())) ctx.waitUntil(lifeEcon(env, ev.scheduledTime || Date.now(), TEST_NICK).catch(e => console.error('lifeEcon', e?.stack || e)));   // 2026-11-27 생활 경제 지표
@@ -1984,8 +1995,7 @@ async function profile(env, idS) {
     trees: cn.trees === undefined ? gatherGuess(cn, 'trees') : g('trees'), rocks: cn.rocks === undefined ? gatherGuess(cn, 'rocks') : g('rocks'),
     raid: g('raid'), bingo: g('bingo'),
     kw: { sword: g('kw_sword'), bow: g('kw_bow'), staff: g('kw_staff') },   // 2026-11-23 무기별 처치
-    kj: Object.fromEntries(Object.keys(cn).filter(k => k.startsWith('kj_')).map(k => [k.slice(3), g(k)])),
-    m2: Object.fromEntries(Object.keys(cn).filter(k => k.startsWith('m2_')).map(k => [k.slice(3), g(k)])) } };   // 2026-11-28 200레벨 이후 몬스터 종류별 수   // 2026-11-23 직업을 달고 잡은 수
+    kj: Object.fromEntries(Object.keys(cn).filter(k => k.startsWith('kj_')).map(k => [k.slice(3), g(k)])) } };   // 2026-11-23 직업을 달고 잡은 수
   if (PROF_MEM.size > 400) PROF_MEM.clear();
   PROF_MEM.set(id, { at: now(), v });
   return json(v);
@@ -2316,10 +2326,8 @@ async function admin(p, m, req, env, user, url) {
     return json({ ok: true, start: j.start });
   }
   if (m === 'POST' && p === '/api/admin/bingo') {   // 2026-11-21 빙고: 지금부터 2분 모집 (김치복 캐릭터가 숫자를 불러 줌)
-    const ku = await DB.prepare("SELECT c.* FROM characters c JOIN users u ON u.id = c.user_id WHERE u.nick = '김치복'").first();
-    const host = ku ? { n: '김치복', ...lookRow(ku) } : null;
-    const res = await quizDO(env).fetch('https://quiz/force', { method: 'POST', body: JSON.stringify({ host, need: body?.need === 3 ? 3 : 1 }) }), j = await res.json(); if (!res.ok) fail(400, j.error);   // need 3 = 3빙고
-    await toRooms(env, { act: 'bingo', start: j.start }); await done('bingo', `${j.start} · ${j.need === 3 ? '3빙고' : '빙고'}`);
+    const j = await bingoOpen(env, body?.need === 3 ? 3 : 1); if (j.error) fail(400, j.error);   // need 3 = 3빙고
+    await done('bingo', `${j.start} · ${j.need === 3 ? '3빙고' : '빙고'}`);
     return json({ ok: true, start: j.start, need: j.need });
   }
   if (m === 'POST' && p === '/api/admin/raid') {   // 지금부터 30초 모집하는 레이드를 엶 (시험용)

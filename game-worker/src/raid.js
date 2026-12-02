@@ -4,7 +4,7 @@
 // - 보스는 무조건 잡힘: 1초마다 최대 체력의 1/RAID.drain 만큼 저절로 깎임 + 참가자가 보낸 피해 (초당 피해로 막음)
 // - 보상은 끝난 뒤 각자 /api/raid/claim 으로 받음 (여기서는 누가 얼마나 때렸는지만 기억)
 import { DurableObject } from 'cloudflare:workers';
-import { RAID_HELP, AURA_SETS, NPC_NAMES, HATS, EYE_SKINS, SUITS, WSKINS, HAIRS, HAIR_COLORS, FACES, BODIES, JOBS, RAID, RAID_BOSS, isHourlyRaid, raidBossOf, raidPattern, raidAim, RAID_AIM, LICH, lichSkHp, lichSkPick, MIRROR } from '../../assets/js/game-rules.js';
+import { RAID_HELP, AURA_SETS, NPC_NAMES, HATS, EYE_SKINS, SUITS, WSKINS, HAIRS, HAIR_COLORS, FACES, BODIES, JOBS, RAID, RAID_BOSS, isHourlyRaid, raidSkip, raidBossOf, raidPattern, raidAim, RAID_AIM, LICH, lichSkHp, lichSkPick, MIRROR } from '../../assets/js/game-rules.js';
 
 const now = () => Date.now();
 const rnd = (a, b) => a + Math.random() * (b - a), pick = L => L[Math.floor(Math.random() * L.length)];
@@ -151,7 +151,7 @@ export class Raid extends DurableObject {
   // 지금 들어갈 수 있는 레이드의 시작 시각 (매시 정각 + 관리자가 연 것)
   open(r, t) {
     const hourly = Math.floor(t / RAID.every) * RAID.every + RAID.recruit;
-    if (t < hourly && r?.orig !== hourly && !(r?.done && r.start === hourly)) return hourly;   // 강제 종료한 정각 레이드도 모집 끝   // 2026-11-22 개발자 '바로 시작'으로 먼저 시작한 정각 레이드는 모집 끝
+    if (t < hourly && !raidSkip(hourly) && r?.orig !== hourly && !(r?.done && r.start === hourly)) return hourly;   // 강제 종료한 정각 레이드도 모집 끝   // 2026-11-22 개발자 '바로 시작'으로 먼저 시작한 정각 레이드는 모집 끝
     if (r?.forced && t < r.start && t >= r.start - RAID.recruit) return r.start;
     return 0;
   }
@@ -168,7 +168,7 @@ export class Raid extends DurableObject {
     await this.wake(r, t);
     if (p === '/force') {   // 관리자: 지금부터 모집 (보스를 고를 수 있음)
       if (r && !r.done && r.start > t - RAID.max) return J({ error: '이미 레이드가 진행 중이에요' }, 400);
-      if (t < Math.floor(t / RAID.every) * RAID.every + RAID.recruit) return J({ error: '지금은 정각·30분 레이드 모집 중이에요. 모집이 끝난 뒤에 열어 주세요' }, 400);   // 2026-11-22 겹치면 정각 레이드가 덮어써서 연 레이드가 사라졌음
+      if (t < Math.floor(t / RAID.every) * RAID.every + RAID.recruit && !raidSkip(Math.floor(t / RAID.every) * RAID.every + RAID.recruit)) return J({ error: '지금은 정각·30분 레이드 모집 중이에요. 모집이 끝난 뒤에 열어 주세요' }, 400);   // 2026-11-22 겹치면 정각 레이드가 덮어써서 연 레이드가 사라졌음
       let fb = 'rdragon'; try { const q = await req.json(); if (RAID_BOSS[q?.boss]) fb = q.boss; } catch {}
       this.r = { start: t + RAID.recruit, boss: fb, forced: true, players: {}, hp: 0, max: 0, done: false, endAt: 0, last: 0 };
       await this.keep(); await this.ctx.storage.setAlarm(this.r.start);

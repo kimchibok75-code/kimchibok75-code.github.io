@@ -80,7 +80,7 @@ export const ldGrade = q => (q >= .9 ? ['최상', '#d4a017'] : q >= .7 ? ['상',
 // 2026-11-30 지시서 32 (P1, 운영자 결정 대기): 미식 스펙 연착륙 비교용 — LD_FX.soft = { 효과: C } 이면 적용값 = C × (1 − e^(−원시값/C)). 원시값(life.gm)은 그대로 쌓고 적용값만 바꿈. null = 지금처럼 그대로 (선형)
 //   안 B5 / B10: 공격 · 체력 · 방어 · 보스 · 골드 · 경험치 5% / 10% · 치명 2 / 4%p · 이동 3 / 6% · 물고기 · 작물 값 2 / 4% · 대박 .3 / .6%p
 export const GM_SOFT = { B5: { atkP: 5, hpP: 5, defP: 5, bossP: 5, goldP: 5, expP: 5, crit: 2, spdP: 3, fishP: 2, farmP: 2, lucky: .3 }, B10: { atkP: 10, hpP: 10, defP: 10, bossP: 10, goldP: 10, expP: 10, crit: 4, spdP: 6, fishP: 4, farmP: 4, lucky: .6, lxAll: 10, fishSpd: 6, woodSpd: 6, mineSpd: 6, growSpd: 6, furnSpd: 6, accSpd: 6, cookSpd: 6, lootP: 10 } };
-LD_FX.soft = GM_SOFT.B10;   // 2026-11-30 지시서 33: B10 적용 (원시값 life.gm은 그대로, 적용만 C × (1 − e^(−raw/C)))
+// LD_FX.soft = GM_SOFT.B10;   2026-12-02 사용자: 미식 스펙 상한 없앰 (쌓인 값 그대로 적용)   // 2026-11-30 지시서 33: B10 적용 (원시값 life.gm은 그대로, 적용만 C × (1 − e^(−raw/C)))
 export const gmCap = k => LD_FX.soft?.[k] ?? null;   // 효과마다 다가가는 최대값 C
 export const gmApply = (k, raw, soft = LD_FX.soft) => { const C = soft?.[k]; return C ? C * (1 - Math.exp(-raw / C)) : raw; };
 export const gmFx = c => { const g = c?.life?.gm || {}, o = {}; for (const k of GM_KEYS) if (g[k] > 0) o[k] = Math.round(gmApply(k, g[k]) * 1000) / 1000; return o; };

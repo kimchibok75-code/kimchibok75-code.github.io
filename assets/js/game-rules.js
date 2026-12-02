@@ -955,7 +955,7 @@ export const CROP_BY = Object.fromEntries(CROP_LIST.map(x => [x.id, x]));
 // 호미 [이름, 최대 무게 g, 밭 칸 수, 자라는 시간 줄임, 값, 필요 누적 수확] · 비료 [이름, 일반 %, 희귀 %, 전설 %, 값, 필요 누적 수확] (둘 다 10단계, 저장은 0~9)
 export const HOES = HOE_TABLE, FERTS = FERT_TABLE;
 HOES.forEach((r, i) => { r[4] = GEAR_GOLD.hoe[i]; }); FERTS.forEach((r, i) => { r[4] = GEAR_GOLD.fert[i]; });   // 2026-11-27 값 다시 (위 GEAR_GOLD)
-export const FARM = { growMin: 180, growMax: 180, maxPlots: 9, priceMin: 2, priceMax: 5e7,   /* 2026-11-29 5천만 */ bag: 300, big: .7 };   // 2026-11-28 사용자: 작물 가방 200 → 300
+export const FARM = { growMin: 360, growMax: 360,   /* 2026-12-02 사용자: 낚시 대비 너무 빨라 2배 (180 → 360초) */ maxPlots: 9, priceMin: 2, priceMax: 5e7,   /* 2026-11-29 5천만 */ bag: 300, big: .7 };   // 2026-11-28 사용자: 작물 가방 200 → 300
 const lv9 = v => Math.max(0, Math.min(9, v | 0));
 export const farmPlots = hoe => HOES[lv9(hoe)][2];
 export const newFarm = () => ({ v: 2, hoe: 0, fert: 0, plots: Array(9).fill(null), bag: [] });
@@ -2006,6 +2006,11 @@ const raidBossN = n => { let b = RAID_BOSSES[raidHash(n - n % 48) % 3]; for (let
 export const raidBossOf = start => raidBossN(Math.round((start - RAID.recruit) / RAID.every));
 export const raidSlotStart = t => Math.floor(t / RAID.every) * RAID.every + RAID.recruit;   // 이번 시간 레이드 시작 시각
 export const isHourlyRaid = start => (start - RAID.recruit) % RAID.every === 0;
+// 2026-12-02 사용자: 21시(한국 시간) 정각 레이드 없앰 → 그 시간엔 빙고 레이스 (21:00 · 21:10 · 21:20 자동)
+export const RAID_SKIP = [[21, 0]];
+export const raidSkip = start => { const d = new Date(start - RAID.recruit + 9 * 3600e3); return RAID_SKIP.some(([h, m]) => d.getUTCHours() === h && d.getUTCMinutes() === m); };
+export const BINGO_AUTO = [[21, 0], [21, 10], [21, 20]];   // 한국 시간 [시, 분] — 서버 5분 크론이 이 시각에 빙고 레이스를 엶
+export const bingoAutoAt = t => { const d = new Date(t + 9 * 3600e3); return BINGO_AUTO.some(([h, m]) => d.getUTCHours() === h && d.getUTCMinutes() === m); };
 // 보상: 사냥 약 25분어치 골드 + 지금 레벨의 30% 경험치
 // 2026-11-24 레이드 골드 개편 (사용자, 모든 레이드): 레벨 × 66,000 × 피해 순위 배율 (1위 2 · 2위 1.8 · 3위 1.6 · 4위 1.4 · 5위 1.2 · 그 밖 1)
 export const RAID_GOLD = { per: 66000, rank: [2, 1.8, 1.6, 1.4, 1.2] };
@@ -2175,7 +2180,7 @@ export const lifeExpHour = lv => Math.round(huntIdleExp(lv) * LIFE_EXP_RATE);
 //   낚시 성공 1마리(10초마다) · 채집 1번 · 카페 알바 1번(1분) · 작물 1포기 수확
 // 2026-11-25 생활 대개편 (life 브랜치): 생활 활동(낚시·벌목·채광·수확)은 전투 경험치 대신 생활 레벨 경험치 → assets/js/game-life.js
 //   LIFE_ON = false면 예전처럼 전투 경험치. 카페 알바 · 주민 임무 · 가이드는 예전처럼 전투 경험치 (개발 지시서)
-export const LIFE_ON = true, LIFE_XP_EACH = { fish: .5, farm: .55, wood: .6, mine: .675 }   /* 2026-12-02 사용자: 벌목 · 채광 1.5배 (장신구 제작보다 너무 느림) */, LIFE_OFF_XP = .1;   // 2026-11-30 사용자: 채집 레벨이 너무 잘 오름 → 1/10, 그다음 네 분야를 맞춤 — 보통 손으로 1시간에 낚시 약 230마리 · 수확 약 220칸 · 벌목 약 300번 · 채광 약 260번 × 한 번 경험치 ≈ 시간당 상한 120 (LIFE_BUCKET)
+export const LIFE_ON = true, LIFE_XP_EACH = { fish: .5, farm: .55, wood: 1, mine: 1 }   /* 2026-12-02 사용자: 벌목 · 채광 1.5배 (장신구 제작보다 너무 느림) → 같은 날 둘 다 1로 */, LIFE_OFF_XP = .1;   // 2026-11-30 사용자: 채집 레벨이 너무 잘 오름 → 1/10, 그다음 네 분야를 맞춤 — 보통 손으로 1시간에 낚시 약 230마리 · 수확 약 220칸 · 벌목 약 300번 · 채광 약 260번 × 한 번 경험치 ≈ 시간당 상한 120 (LIFE_BUCKET)
 export const LIFE_EXP_DIV = { fish: 1000, gather: 300, job: 120, crop: 600 };   // 2026-11-20 텃밭 개편: 수확이 훨씬 잦아져서 crop 150 → 600   // 2026-11-17 너무 많이 올라서 줄임 (예전 250 · 60 · 55 · 40)
 export const lifeExp = (c, k, n = 1) => c.lv >= LV_CAP ? 0 : Math.max(1, Math.round(lifeExpHour(c.lv) / LIFE_EXP_DIV[k] * n * (1 + (derive(c).expB || 0) / 100)));
 
@@ -2201,7 +2206,7 @@ export function autoSettle(c, now) {
 // ───────── 화면 보호기 (2026-11-20): 5분 동안 아무 조작이 없으면 화면이 '자동 사냥 중… / 자동 생활 중…'으로 바뀌고 요청을 멈춤 ─────────
 // 화면은 4분마다 신호(/api/saver)만 보냄. 신호가 오는 동안은 효율 100% (사용자 결정): 사냥은 settle의 100% 구간을 gap초까지, 자동 생활은 서버가 시간으로 계산
 // 신호가 끊기면(화면을 닫으면) 원래 자리 비움 규칙. life: 자동 생활 1시간에 하는 양 (나무·바위 캐기 횟수, 낚시 던지기, 텃밭 칸마다 수확)
-export const SAVER = { idle: 300e3, beat: 60e3, gap: 330, woodOnly: { trees: 160, rocks: 0, casts: 0, harvest: 0 }, mineOnly: { trees: 0, rocks: 160, casts: 0, harvest: 0 }, life: { trees: 80, rocks: 80, casts: 130, harvest: 12 },   /* 2026-11-28 생활 브랜치에서 가져옴: 벌목만 · 채광만 */
+export const SAVER = { idle: 600e3 /* 2026-12-02 사용자: 5 → 10분 */, beat: 60e3, gap: 330, woodOnly: { trees: 160, rocks: 0, casts: 0, harvest: 0 }, mineOnly: { trees: 0, rocks: 160, casts: 0, harvest: 0 }, life: { trees: 80, rocks: 80, casts: 130, harvest: 6 /* 2026-12-02 작물 시간 2배 → 절반 */ },   /* 2026-11-28 생활 브랜치에서 가져옴: 벌목만 · 채광만 */
   fishOnly: { trees: 0, rocks: 0, casts: 200, harvest: 0 } };   // 2026-11-23 '낚시만' 자동: 낚시만 함 (던지기 1번 ≈ 입질 6.5초 + 쉬기 3초 + 더 쉬기 5초 + 자리 옮기기). 예전엔 모드와 상관없이 나무·바위·텃밭까지 다 줬음
 // 2026-11-23 제보 '자동 낚시 숫자가 안 올라감': 화면 보호기(5분 가만히) 중 자동 생활은 이 계산으로 넘어가는데, 예전엔 평균 값으로 골드·자원만 주고
 //   기록(cnt)을 하나도 안 셌음 → 낚은 수·낚시 횟수·도감·캔 나무/바위·수확 수가 멈춰서 왕 세트·랭킹·주민 임무·가이드·칭호가 안 올라갔음
@@ -2209,24 +2214,34 @@ export const SAVER = { idle: 300e3, beat: 60e3, gap: 330, woodOnly: { trees: 160
 //   돌려줌의 fishBest·cropBest·fishN·cropN = 서버가 낚시·농사 랭킹판 기록에 씀 (sv.got에 쌓이지 않게 _로 시작)
 // 2026-11-28 (생활 브랜치에서 가져옴) 자동 생활 체크(pick = ['farm','tree','rock','fish','sea'])대로만 정산. 걸어 다니는 일(벌목 · 채광 · 낚시)은 시간을 나눠 씀:
 //   각 일 = 그 일만 할 때(벌목 160 · 채광 160 · 낚시 200번/시간) × min(1, 1.5 / 고른 일 수). 강 · 바다를 둘 다 고르면 번갈아, 하나만이면 그 물만. 텃밭은 고를 때만. 체크가 없으면 예전 종류(kind)로
-export const SAVER_PICK = { tree: 160, rock: 160, fish: 200, harvest: 12, share: 1.5 };
+export const SAVER_PICK = { tree: 160, rock: 160, fish: 200, harvest: 6 /* 2026-12-02 작물 시간 2배 */, share: 1.5 };
 export function saverRates(pick) {
   const P = new Set(pick), walk = ['tree', 'rock', P.has('fish') || P.has('sea') ? 'fishing' : ''].filter(k => k && (k === 'fishing' || P.has(k))), k = walk.length ? Math.min(1, SAVER_PICK.share / walk.length) : 0;
   return { trees: P.has('tree') ? SAVER_PICK.tree * k : 0, rocks: P.has('rock') ? SAVER_PICK.rock * k : 0, casts: P.has('fish') || P.has('sea') ? SAVER_PICK.fish * k : 0, harvest: P.has('farm') ? SAVER_PICK.harvest : 0, river: P.has('fish'), sea: P.has('sea') };
+}
+// 2026-12-02 사용자: 화면 보호기 중에도 직접 할 때와 수확량이 같아야 함 → 속도 효과(도구 · 장신구 · 칭호 · 가구 · 미식 · 도감 · 호미 · 요리)를 똑같이 씀
+//   기본 횟수(SAVER · SAVER_PICK)는 '효과 없을 때' 기준. 한 번 = 걷기 · 쉬기 몫(그대로) + 채집 · 입질 · 성장 몫(효과로 줄어듦)
+let GSEC = null; export function setSaverGatherSec(f) { GSEC = f; }   // game-life.js가 gatherSec을 넣어 줌 (서로 불러오기 꼬임 막기)
+const FISH_WAIT_AVG = .08 * FISHING.waitMin * .8 + .07 * FISHING.waitMax * 1.15 + .85 * (FISHING.waitMin + FISHING.waitMax) / 2;   // fishWait 평균(ms)
+export function saverSpeed(c, fx) {
+  const per = (n, base, now) => { if (!(n > 0)) return n; const cyc = 3600 / n, rest = Math.max(0, cyc - base); return 3600 / (rest + now); };
+  const gs = k => GSEC ? GSEC(c, k, GATHER[k].sec) : GATHER[k].sec, w = FISH_WAIT_AVG / 1000;
+  const { hoe } = farmGear(c), grow = Math.max(1, Math.ceil(FARM.growMin * (1 - (HOES[hoe]?.[3] || 0)))) / (1 + (fx.growSpd || 0) / 100);
+  return { tree: n => per(n, GATHER.tree.sec, gs('tree')), rock: n => per(n, GATHER.rock.sec, gs('rock')), fish: n => per(n, w, w / (1 + (fx.fishSpd || 0) / 100)), farm: n => n * FARM.growMin / grow };
 }
 export function saverLife(c, sec, kind, pick) {
   if (!(sec >= 1)) return null;
   const D = derive(c), fx = D.fx || {}, h = sec / 3600, L = c.life, S = Array.isArray(pick) && pick.length ? saverRates(pick) : kind === 'fish' ? SAVER.fishOnly : kind === 'woodonly' ? SAVER.woodOnly : kind === 'mineonly' ? SAVER.mineOnly : SAVER.life, R = n => Math.floor(n) + (Math.random() < n % 1 ? 1 : 0);
   const cn = L.cnt || (L.cnt = {}), { rod, bait } = fishGear(c), { hoe, fert } = farmGear(c),   /* 2026-11-29 레벨 제한 */ ri = a => a[0] + Math.floor(Math.random() * (a[1] - a[0] + 1));
-  const got = { wood: 0, stone: 0, fish: 0, crop: 0, gold: 0 }, out = {};
+  const got = { wood: 0, stone: 0, fish: 0, crop: 0, gold: 0 }, out = {}, SP = saverSpeed(c, fx), luck = () => Math.random() * 100 < (D.lucky || 0);   /* 2026-12-02 속도 · 대박도 직접 할 때와 같게 */
   // 나무·바위 (캔 횟수 trees/rocks, 얻은 개수 wood/stone)
-  const nt = R(S.trees * h), nr = R(S.rocks * h);
-  for (let i = 0; i < nt; i++) got.wood += ri(GATHER.tree.amt);
-  for (let i = 0; i < nr; i++) got.stone += ri(GATHER.rock.amt);
+  const nt = R(SP.tree(S.trees) * h), nr = R(SP.rock(S.rocks) * h), ga = fx.gather || 0;
+  for (let i = 0; i < nt; i++) got.wood += (ri(GATHER.tree.amt) + ga) * (luck() ? 2 : 1);   /* 직접: (기본 + 채집량) × 대박 2배 */
+  for (let i = 0; i < nr; i++) got.stone += (ri(GATHER.rock.amt) + ga) * (luck() ? 2 : 1);
   if (nt) { cntAdd(c, 'trees', nt); cntAdd(c, 'wood', got.wood); } if (nr) { cntAdd(c, 'rocks', nr); cntAdd(c, 'stone', got.stone); }
   // 낚시: 던질 때마다 낚을 확률 → 물고기 (강·바다 번갈아). 낚자마자 팔림
   // 2026-11-27 사용자: 낚시점 '낚자마자 팔기'(life.fsell) 설정대로 — 체크 안 한 등급은 물고기 가방에 넣음. 가방이 꽉 차면 그때 낚시를 멈춤 (손 낚시와 같음)
-  const casts = R(S.casts * h), hit = fishHit(rod, fx), fm = 1 + ((fx.fishP || 0) + (fx.fishC || 0)) / 100, fbag = Array.isArray(L.fbag) ? L.fbag : (L.fbag = []), now = Date.now();
+  const casts = R(SP.fish(S.casts) * h), hit = fishHit(rod, fx), fm = 1 + ((fx.fishP || 0) + (fx.fishC || 0) + (D.lukV || 0)) / 100,   /* 2026-12-02 운 값도 직접처럼 */ fbag = Array.isArray(L.fbag) ? L.fbag : (L.fbag = []), now = Date.now();
   let done = 0; const cast0 = fishCasts(cn);
   for (let i = 0; i < casts; i++) {
     done++;
@@ -2238,6 +2253,7 @@ export function saverLife(c, sec, kind, pick) {
     got.fish++; cntAdd(c, 'fish'); cntAdd(c, 'fc_' + f.id);
     if (keep) { fbag.push({ k: L.fbk = (L.fbk || 0) + 1, id: f.id, len: f.len, p: sell, at: now }); got.fishKeep = (got.fishKeep || 0) + 1; }
     else { got.gold += sell; cntAdd(c, 'fishSold'); cntAdd(c, 'fishG', sell); cntAdd(c, 'svFishG', sell); }   /* 경제 기록 보완: 화면 보호기 몫을 따로 (직접 낚시 = fishG − svFishG) */
+    if (luck() && (!keep || fbag.length < FISH_BAG)) { got.fish++; cntAdd(c, 'fish'); cntAdd(c, 'lucky'); if (keep) { fbag.push({ k: L.fbk = (L.fbk || 0) + 1, id: f.id, len: f.len, p: sell, at: now }); got.fishKeep = (got.fishKeep || 0) + 1; } else { got.gold += sell; cntAdd(c, 'fishSold'); cntAdd(c, 'fishG', sell); cntAdd(c, 'svFishG', sell); } }   /* 2026-12-02 🍀 대박: 한 마리 더 (직접과 같음) */
     if (f.grade === 'legend') { cntAdd(c, 'lf_' + f.id); cntAdd(c, 'legendFish'); }
     if (big) cntAdd(c, 'perfect'); if (f.n === '낡은 장화') cntAdd(c, 'boot');
     const it = { id: f.id, i: f.i, n: f.n, grade: f.grade, len: f.len, price: sell };
@@ -2246,7 +2262,7 @@ export function saverLife(c, sec, kind, pick) {
   }
   if (done) cn.cast = cast0 + done;
   // 텃밭: 칸마다 수확 (심기도 같이 셈). 다 자란 작물은 바로 팔림
-  const crops = R(S.harvest * farmPlots(hoe) * h), cm = 1 + (fx.farmP || 0) / 100, best = L.cbest || (L.cbest = {});
+  const crops = R(SP.farm(S.harvest) * farmPlots(hoe) * h), cm = 1 + ((fx.farmP || 0) + (D.lukV || 0)) / 100,   /* 2026-12-02 성장 속도 · 호미 · 운 값도 직접처럼 */ best = L.cbest || (L.cbest = {});
   const F = L.farm || {}, cbag = Array.isArray(F.bag) ? F.bag : null;   // 2026-11-27 사용자: 텃밭 창고 '수확하자마자 팔기'(farm.sell) 설정대로 — 체크 안 한 등급은 작물 가방에. 가방이 꽉 차면 멈춤
   for (let i = 0; i < crops; i++) {
     const lu = lureCrop(c, hoe), r = rollCrop(hoe, lu.t, lu.mod, gTier(hoe, fert)); if (!r) break;
@@ -2256,7 +2272,8 @@ export function saverLife(c, sec, kind, pick) {
     if (keep && cbag.length >= FARM.bag) { got.cropFull = 1; break; }
     got.crop++; cntAdd(c, 'cc_' + x.id);
     if (keep) { cbag.push({ k: (F.seq = (F.seq || 0) + 1), id: x.id, g: r.g, p, at: Date.now() }); got.cropKeep = (got.cropKeep || 0) + 1; }
-    else { got.gold += p; cntAdd(c, 'cropSold'); cntAdd(c, 'cropG', p); cntAdd(c, 'svCropG', p); } /* 직접 농사 = cropG − svCropG */ if (!best[x.id] || r.g > best[x.id]) best[x.id] = r.g;
+    else { got.gold += p; cntAdd(c, 'cropSold'); cntAdd(c, 'cropG', p); cntAdd(c, 'svCropG', p); } /* 직접 농사 = cropG − svCropG */
+    if (luck() && (!keep || cbag.length < FARM.bag)) { cntAdd(c, 'lucky'); if (keep) { cbag.push({ k: (F.seq = (F.seq || 0) + 1), id: x.id, g: r.g, p, at: Date.now() }); got.cropKeep = (got.cropKeep || 0) + 1; } else { got.gold += p; cntAdd(c, 'cropSold'); cntAdd(c, 'cropG', p); cntAdd(c, 'svCropG', p); } }   /* 2026-12-02 🍀 대박: 하나 더 (직접과 같음, 생활 경험치 · 수확 수는 직접처럼 안 셈) */ if (!best[x.id] || r.g > best[x.id]) best[x.id] = r.g;
     if (x.grade === 'rare') cntAdd(c, 'rareCrop'); if (x.grade === 'legend') cntAdd(c, 'legendCrop'); if (isBigCrop(x.id, r.g)) cntAdd(c, 'bigCrop');
     const it = { id: x.id, g: r.g, p }; if (!out.cp || p > out.cp.p) out.cp = it; if (!out.cw || r.g > out.cw.g) out.cw = it;
     if (x.grade === 'legend' && (!out.lc || p > out.lc.p)) out.lc = it;
