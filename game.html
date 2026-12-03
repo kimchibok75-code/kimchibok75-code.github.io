@@ -4826,7 +4826,9 @@ function walkTo(ch, wx, wy, then) {
   if (ch === me && AU.on && !auHeld() && !me.room && !HT && !RD && !me.jn) {   // 2026-12-03 사용자: 자동 생활 중 강 건너편으로 갈 땐 돌아가지 말고 점프로
     let L = 0, ax = ch.x, ay = ch.y; for (const q of pts) { L += Math.hypot(q.x - ax, q.y - ay); ax = q.x; ay = q.y; }
     const rp = riverPlan(ch.x, ch.y, wx, wy, L);
-    if (rp) return walkTo(me, rp.A.x, rp.A.y, () => riverHop(rp.B, rp.dbl, () => walkTo(me, wx, wy, then)));
+    // 2026-12-04 실제로 걸어갈 길 (출발 → A, B → 목적지)까지 재서 정말 짧아질 때만 (예전엔 직선만 봐서 건너편에 내린 뒤 되돌아가는 일이 있었음)
+    const la = rp && walkLen(S, ch.x, ch.y, rp.A.x, rp.A.y), lb = rp && la != null && walkLen(S, rp.B.x, rp.B.y, wx, wy);
+    if (rp && la != null && lb != null && la + Math.hypot(rp.B.x - rp.A.x, rp.B.y - rp.A.y) + lb < L - RIVER.save) return walkTo(me, rp.A.x, rp.A.y, () => riverHop(rp.B, rp.dbl, () => walkTo(me, wx, wy, then)));
   }
   ch.path = pts; ch.then = then || null;
   return true;   // 다른 화면에는 실제로 지나간 자리를 기록해서 보냄 (netTrack)
@@ -4834,6 +4836,12 @@ function walkTo(ch, wx, wy, then) {
 // 2026-12-03 강 건너뛰기 (자동 생활): 목적지까지 곧게 그은 줄이 물을 한 번 지나고, 걸어서 돌아가는 길이 RIVER.save보다 길면
 //   물 앞(A)까지 걸어가서 → 점프(강폭이 넓으면 2단 점프)로 건너편(B)에 내림 → 목적지로. 강폭이 RIVER.max보다 넓거나 건물에 막히면 그냥 걸어감
 const RIVER = { step: T / 4, max: 7 * T, save: 8 * T, dbl: 3 * T };
+function walkLen(S, x0, y0, x1, y1) {   // 걸어서 가는 길이 (못 가면 null)
+  if (clear(S, x0, y0, x1, y1)) return Math.hypot(x1 - x0, y1 - y0);
+  const p = findPath(S, Math.floor(x0 / T), Math.floor(y0 / T), Math.floor(x1 / T), Math.floor(y1 / T)); if (!p) return null;
+  let L = 0, ax = x0, ay = y0; for (const [x, y] of p.slice(1)) { const cx = x * T + T / 2, cy = y * T + T / 2; L += Math.hypot(cx - ax, cy - ay); ax = cx; ay = cy; }
+  return L + Math.hypot(x1 - ax, y1 - ay);
+}
 function riverPlan(x0, y0, x1, y1, L) {
   const Ls = Math.hypot(x1 - x0, y1 - y0); if (L - Ls < RIVER.save) return null;
   const Sc = sceneOf(me), n = Math.ceil(Ls / RIVER.step), P = i => [x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n];
@@ -4844,7 +4852,7 @@ function riverPlan(x0, y0, x1, y1, L) {
     if (!w) return null; break; }
   if (!A || i > n) return null;
   let B = null, sawW = false;
-  for (; i <= n; i++) { const [x, y] = P(i); if (wet(x, y)) sawW = true;
+  for (; i <= n; i++) { const [x, y] = P(i); if (wet(x, y)) sawW = true; else if (!freeAt(Sc, x, y)) return null;   /* 2026-12-04 물 말고 건물 · 나무를 넘어가는 점프는 안 함 */
     if (Math.hypot(x - A.x, y - A.y) > RIVER.max) return null;
     if (sawW && freeAt(Sc, x, y)) { B = { x, y }; break; } }
   if (!B) return null;
