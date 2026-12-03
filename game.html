@@ -4297,7 +4297,7 @@ function drawEyes(g, c, ey, t, animate = true) {
 // 그림 fx-<세트>: 정사각 판 그대로, 판 가운데 아래 고리(세로 86%)가 발 자리. 흰 그림을 세트 색으로 물들임
 const RAID_FX = {
   // 2026-11-24 스킨샵 새 세트 4개 (사용자 그림 이펙트_바람/치타 헌터/메카/겨울준비 → set-fx.py): 스킨 색에 맞춤
-  mirror: { img: 'fx-mirror', s: .7, c: ['#ffffff', '#e9ccff', '#b072f5'], glow: 'rgba(225,165,255,1)', a: .85, blur: 34, lit: .5 },   // 2026-12-04 사용자: 더 쨍하고 빛나게   // 2026-12-04 거울 마녀: 연보라 · 보라
+  mirror: { img: 'fx-mirror', s: .7, c: ['#ffffff', '#e9ccff', '#b072f5'], glow: 'rgba(225,165,255,.85)', a: .62, blur: 30, lit: .25 },   // 2026-12-04 사용자: 더 쨍하고 빛나게   // 2026-12-04 거울 마녀: 연보라 · 보라
   wind: { img: 'fx-wind', s: .7, c: ['#e6fff8', '#7fe0cf', '#2a9c8f'], glow: 'rgba(110,225,205,.9)' },   // 바람의 정령: 민트 · 청록
   cheetah: { img: 'fx-cheetah', s: .7, c: ['#fff2b8', '#f2b13a', '#8a5216'], glow: 'rgba(240,170,50,.9)' },   // 치타 헌터: 황금 · 호박색
   mecha: { img: 'fx-mecha', s: .7, c: ['#ffffff', '#bfefff', '#5ec8f2'], glow: 'rgba(150,220,255,.85)' },   // 메카: 하늘색 · 흰색 (2026-11-24 사용자: 주황 빼고)
