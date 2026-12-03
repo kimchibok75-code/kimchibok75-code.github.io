@@ -4,6 +4,8 @@
 > 마지막 정리: 2026-11-23 (사무실에서 이어서 작업하는 방법 정리 → 아래 "새 컴퓨터(사무실 등)에서 시작할 때")
 > **새 대화를 시작하면**: `git status`로 아직 안 올린 작업이 있는지 보고, 사용자가 "보관한 작업 받아 줘"라고 하면 아래 '집 ↔ 사무실 주고받기'대로.
 >
+> **2026-12-03 #116 뒤 조용히 2번** (업데이트 소식 없음): `_headers`에 game.html no-cache (F5로 예전 화면이 떠 새로 고침 두 번 하던 것, Pages 16dc8169) · 길드 의뢰 보상 최대 `GUILD_MAX_GOLD` 1억 → 100억 (Worker 7e41da5c-cc32-4d5c-9ea7-b04101231914 · Pages d4fe9d30 · 지문 b8d60746 · 배포 전 D1 북마크 00000379-0000ff4e-00005136-8f690e914b58cb6b39f506f4b5245534). 다음 번호 그대로 #117
+>
 > **2026-12-03 #116 배포** (게임 Worker d7d888e2-25fd-4928-a3fb-3d12f5ff2732 + Pages fafb725d, 소스 de4e2b6, 화면 지문 ad55fab0, 배포 전 D1 북마크 00000379-0000e5f3-00005136-53727eff404848db7c287e398fc6f979, D1 migration 없음, 다음 번호 #117):
 > - **🏹 래피드슈터** (game-rules `JOBS.rapid`, 레인저 자리, `dev: 1` = 관리자만 — 서버 `/api/job/pick`이 c._adm 확인, 전직관엔 ??? 카드). 관리자 화면 → 🛠️ 운영 '🎖️ 개발자 전직하기' (`/api/admin/jobdev`, 진짜 서버도). 색 `tint: 'sky'` (game-vfx `PAL_T.sky` · `glowG(c, mid)` gm 2 · game-jobfx `RS/RSL`). 특성 = 보이는 화살만 많이 (`RS_GHOST`, `rsGhost`), 질풍 유인 `lure` (내 실루엣 `rsSil`이 몬스터 3~5칸 떨어진 곳에 스르륵 들어와 쏘고 사라짐 `lureGhosts`, 몬스터는 가운데까지), 무한 탄막 `barr` (서버 hunt.js 타격마다 치명타, 화면 `barrTick` · `barrSpin` · game-jobfx `jfxBarr*` 화살 포대 6 · 휘는 화살 · 유도 화살 · 깃털 · 마법진), Lv.120 `SK_UP_JOB.rapid` 한계 돌파 30발 (`limitSk`: 공속만큼 쿨 ↓ · 한 발 피해 ↓), 잔상 회피 `sv: 'ghost'`. 스킨 세트 · 문양 그림은 아직 없음
 > - 레이드 개편: 몹 모으는 스킬 안 씀 · `RAID_STILL` 6초 정지 → 발밑 50% (`raidStill`, 예전 오우거 trk · 리치 lfl은 `false &&`로 끔) · `RAID_MULTI` 5타 (`raidMultiTick`) · 레드 드래곤 `RD_HEAT` 불바다 (`rdHeat`, 급강하 앞뒤 피함) · 경고는 RAID_STRONG만 점멸 (`raidBlink`)
