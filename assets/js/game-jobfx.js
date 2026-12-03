@@ -766,3 +766,35 @@ export function jfxLure(g, layer, x, y, t, left, age, mons) {
 // 무한 탄막 시작 · 잔상 회피 · 한계 돌파
 export function jfxBarrCast(x, y) { ringL(GR, x, y, RS, 10, 150, .5, 0, 4); ringL(GR, x, y, RSL, 10, 90, .35, .08, 3); sparks(FX, x, y - 30, RSL, 16, 260, .5); }
 export function jfxGhostStep(x, y) { glow(FX, x, y - 30, RS, 40, .35); }
+// 2026-12-03 사용자: 무한 탄막이 전직 스킬치고 심심함 → 발밑 회전 탄막진 + 몸을 감는 바람 나선 + 1초마다 충격파 + 끝날 때 사방 폭발
+export function jfxBarr(g, layer, x, y, t, left, age) {
+  if (!FXON) return;
+  const a0 = Math.min(1, age / .25) * Math.min(1, left / .35);
+  g.save();
+  if (layer === 0) {   // 발밑: 두 겹 고리가 서로 반대로 돌고, 바깥 고리에 화살촉 12개
+    g.translate(x, y); g.scale(1, .45);
+    const R = 78 + Math.sin(t * 6) * 3, gr = g.createRadialGradient(0, 0, 0, 0, 0, R * 1.25);
+    gr.addColorStop(0, 'rgba(63,180,255,.28)'); gr.addColorStop(.7, 'rgba(63,180,255,.12)'); gr.addColorStop(1, 'rgba(63,180,255,0)');
+    g.globalAlpha = a0; g.fillStyle = gr; g.beginPath(); g.arc(0, 0, R * 1.25, 0, 7); g.fill();
+    g.lineCap = 'round'; g.strokeStyle = RS; g.lineWidth = 4; g.beginPath(); g.arc(0, 0, R, 0, 7); g.stroke();
+    g.strokeStyle = RSL; g.lineWidth = 2; g.setLineDash([10, 8]); g.lineDashOffset = -t * 120; g.beginPath(); g.arc(0, 0, R * .66, 0, 7); g.stroke(); g.setLineDash([]);
+    g.fillStyle = RS; const r0 = t * 3;
+    for (let i = 0; i < 12; i++) { const a = r0 + i / 12 * 6.283, cx = Math.cos(a) * R, cy = Math.sin(a) * R; g.save(); g.translate(cx, cy); g.rotate(a + 1.571); g.beginPath(); g.moveTo(0, -9); g.lineTo(6, 5); g.lineTo(-6, 5); g.closePath(); g.fill(); g.restore(); }
+    g.strokeStyle = RSD; g.lineWidth = 1.5; for (let i = 0; i < 6; i++) { const a = -t * 4 + i / 6 * 6.283; g.beginPath(); g.moveTo(Math.cos(a) * R * .3, Math.sin(a) * R * .3); g.lineTo(Math.cos(a) * R * .62, Math.sin(a) * R * .62); g.stroke(); }
+  } else {   // 몸을 감는 바람 나선 3줄 (위로 감겨 올라감) + 떠오르는 알갱이
+    g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
+    for (let k = 0; k < 3; k++) {
+      g.strokeStyle = k === 1 ? RSL : RS; g.lineWidth = 3 - k * .5; g.globalAlpha = a0 * .55;
+      g.beginPath();
+      for (let s = 0; s <= 24; s++) { const h = s / 24, a = t * 11 + k * 2.094 + h * 7, r = 30 + h * 8, px = x + Math.cos(a) * r, py = y - 4 - h * 70 + Math.sin(a) * r * .35; s ? g.lineTo(px, py) : g.moveTo(px, py); }
+      g.stroke();
+    }
+    for (let i = 0; i < 10; i++) { const ph = (t * 1.6 + i / 10) % 1, a = i * 2.4 + t * 2, px = x + Math.cos(a) * (20 + ph * 26), py = y - 10 - ph * 90; g.globalAlpha = a0 * (1 - ph) * .8; g.drawImage(glowImg(RS), px - 6, py - 6, 12, 12); }
+  }
+  g.restore();
+}
+export function jfxBarrPulse(x, y) { ringL(GR, x, y, RS, 30, 160, .45, 0, 5); ringL(GR, x, y, RSL, 20, 110, .35, .05, 3); }
+export function jfxBarrEnd(x, y) {
+  ringL(GR, x, y, RS, 20, 230, .6, 0, 7); ringL(GR, x, y, RSL, 10, 160, .5, .06, 4); sparks(FX, x, y - 30, RS, 22, 320, .6);
+  for (let i = 0; i < 24; i++) { const a = i / 24 * 6.283; jfxStreak(x + Math.cos(a) * 20, y - 30 + Math.sin(a) * 10, x + Math.cos(a) * 230, y - 30 + Math.sin(a) * 120, .3); }
+}
