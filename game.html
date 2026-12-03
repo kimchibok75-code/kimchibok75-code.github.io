@@ -17670,7 +17670,7 @@ function craftOddsShow(b, tab, r) {
       <div class="bs-sec">품질 <small>제작 레벨 60% + 재료 쪽 생활 레벨 40% · 전설은 제작 Lv.${CRAFT_LV.legendAt}부터</small></div><table class="ruletable"><tr><th>품질</th><th class="num">확률</th><th>효과 배율</th></tr>${qrow(q => `×${FURN_QMUL[q]}`)}</table>
       <div class="bs-sec">효과 ${E.length}가지 중 하나 <small>모두 같은 확률 · 값은 ±${Math.round(sp * 100)}% 안에서 고르게</small></div>
       <table class="ruletable"><tr><th>효과</th><th class="num">확률</th><th>보통 품질</th><th>전설 품질</th></tr>${rows}</table>
-      <p class="muted">다른 품질 = 보통 값 × 효과 배율. 설치한 가구 효과는 합계 상한 없이 모두 더해요 (같은 종류 가구는 가장 센 하나만). 연두색 = 생활 효과</p>` : '<p class="cf-hint">제작법을 먼저 골라 주세요</p>';
+      <p class="muted">다른 품질 = 보통 값 × 효과 배율. 설치한 가구 효과는 합계 상한 없이 모두 더해요 (같은 종류 · 같은 효과는 가장 센 하나만). 연두색 = 생활 효과</p>` : '<p class="cf-hint">제작법을 먼저 골라 주세요</p>';
     const all = RECIPES.filter(x => x.furn && x.bld === b.id).map(x => { const F2 = FURN_BY_H[x.out]; return F2 ? `<tr><td>${esc(x.n)}</td><td>${F2.w}×${F2.h} ${F2.layer === 'wall' ? '벽' : F2.layer === 'rug' ? '카펫' : '바닥'}</td><td class="num">${fq(furnFrac(F2) * 10)}</td></tr>` : ''; }).join('');
     body += `<details class="rs-more"><summary>모든 가구 세기 ›</summary><table class="ruletable"><tr><th>가구</th><th>크기</th><th class="num">세기</th></tr>${all}</table><p class="muted">값 = 기준값 × 세기 ÷ 10 × 품질 배율</p></details>`;
   }
@@ -18003,8 +18003,8 @@ function heFxBox(all) {   // 2026-12-01 가구 효과 리뉴얼: 미식 스펙�
   const row = ([k, D]) => `<li${FURN_LIFE.has(D[0]) ? ' class="lf"' : ''}><span>${D[1]}${FURN_COMBAT.has(D[0]) ? ' ⚔️' : ''}</span><b>+${fq(det[k].got)}${D[2]}</b></li>`;
   const E = Object.entries(FURN_FX).filter(([k]) => det[k]), hunt = E.filter(([, D]) => !FURN_LIFE.has(D[0])).map(row).join(''), life = E.filter(([, D]) => FURN_LIFE.has(D[0])).map(row).join('');
   const dup = HE.draft.filter(p => all.get(p.u) && !best.has(p.u)).length;
-  return `<div class="he-fx2"><h6>✨ 적용 효과 <small>설치한 가구만 · 상한 없음${heDirty() ? ' · 저장하면 적용' : ''}</small>${itip('같은 종류 가구는 가장 센 하나만 · 다른 종류는 모두 더함 (상한 없음) · ⚔️ 전투 효과는 일반 사냥만 (레이드 · 황금 던전 제외)')}</h6>
-    ${E.length ? `${hunt ? `<div class="he-fxg">⚔️ 사냥</div><ul>${hunt}</ul>` : ''}${life ? `<div class="he-fxg lf">🌱 생활</div><ul>${life}</ul>` : ''}` : '<p class="he-empty">설치한 가구가 없어요<small>가구를 놓으면 여기에 효과가 모여요</small></p>'}${dup ? `<small class="muted">같은 종류 ${dup}개는 효과 없음 (가장 센 하나만)</small>` : ''}</div>`;
+  return `<div class="he-fx2"><h6>✨ 적용 효과 <small>설치한 가구만 · 상한 없음${heDirty() ? ' · 저장하면 적용' : ''}</small>${itip('같은 종류 · 같은 효과는 가장 센 하나만 · 효과가 다르면 모두 더함 (상한 없음) · ⚔️ 전투 효과는 일반 사냥만 (레이드 · 황금 던전 제외)')}</h6>
+    ${E.length ? `${hunt ? `<div class="he-fxg">⚔️ 사냥</div><ul>${hunt}</ul>` : ''}${life ? `<div class="he-fxg lf">🌱 생활</div><ul>${life}</ul>` : ''}` : '<p class="he-empty">설치한 가구가 없어요<small>가구를 놓으면 여기에 효과가 모여요</small></p>'}${dup ? `<small class="muted">같은 종류 · 같은 효과 ${dup}개는 효과 없음 (가장 센 하나만)</small>` : ''}</div>`;
 }
 function heInfo(it, n) {   // 상세 칸 위쪽: 그림 · 이름 · 품질 · 효과 · 크기 · 개수
   const F = FURN_BY_H[it.tpl];
