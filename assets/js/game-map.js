@@ -649,7 +649,7 @@ for (const b of [{ id: 'restaurant', name: '레스토랑', icon: '🍽️', x: 2
 // 36) 2026-12-04 사용자: 🪞 거울 마녀의 거울 (펫샵 왼쪽 아래 풀밭의 바위 자리, 그림 = 레이드의 거울 mw-mirror → b-mwmirror). 거울 조각으로 거울 마녀 스킨을 사고 · 옵션 바꾸기 · 강화
 //     맨 마지막이라 나무 · 돌 번호 그대로 (자리 위 바위는 off)
 {
-  const b = { id: 'mwmirror', name: '거울 마녀의 거울', icon: '🪞', x: 55, y: 19, w: 2, h: 2 };   /* 2026-12-04 사용자: 더 작게 */
+  const b = { id: 'mwmirror', name: '거울 마녀의 거울', icon: '🪞', x: 54, y: 20, w: 2, h: 2 };   /* 2026-12-04 사용자: 더 작게 */
   const near = (x, y) => x >= b.x && x < b.x + b.w && y >= b.y && y <= b.y + b.h;
   for (let k = DECO.length - 1; k >= 0; k--) { const d = DECO[k]; if (near(d.x, d.y)) { solid[d.y * MW + d.x] = 0; DECO.splice(k, 1); } }
   for (const n of NODES) if (!n.off && near(n.x, n.y)) { n.off = true; solid[n.y * MW + n.x] = 0; }
