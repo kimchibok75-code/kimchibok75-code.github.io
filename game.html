@@ -10996,6 +10996,7 @@ function renderRaid(now) {
   // 2026-11-25 사용자: 레이드에서 내가 거의 안 보임 → 내 캐릭터는 정렬 목록에서 빼고 효과까지 다 그린 뒤 맨 위에 초록 테두리로 (아래 meTop)
   const meTop = () => { let a = RD.dead ? .5 : 1; if (me.hurt > 0 && Math.floor(clock * 16) % 2) a *= RD.boss === 'mirror' ? .8 : .45;   // 2026-11-28 거울 마녀: 자주 맞아서 캐릭터가 사라져 보였음
     if (RD.ride > 0) { ctx.save(); ctx.globalAlpha = a; jfxRide(ctx, me.x, me.y + 6, me.dir || 1, me.moving, clock, me.jz || 0); ctx.restore(); jkGlow({ ...me, jz: (me.jz || 0) + RIDE_UP, moving: false }, clock, '#35e06b', a); }
+    else if (RD.barr > 0) barrSpin(me.x, me.y + 6, () => jkGlow(me, clock, '#35e06b', a));
     else jkGlow(me, clock, '#35e06b', a);
     raidAura();
     { const mx = derive().maxHp || 1, f = Math.max(0, Math.min(1, me.hp / mx)), w = 46, h = 6, x = me.x - w / 2, y = me.y + 13;   // 2026-12-03 사용자: 레이드에서 내 발밑에 체력바
@@ -11598,6 +11599,13 @@ function castSkill({ s, p }, tg, D) {
 // ───────── 🏹 래피드슈터 (2026-12-03): 보이는 화살만 많이 (피해 · 판정은 그대로) ─────────
 const RS_GHOST = { b_multi: 3, b_poison: 7, b_pierce: 19, b_rain: 9 };   // 진짜 화살 1발마다 더 보이는 수 (연속 사격 3 → 12 · 독화살 1 → 8 · 관통 1 → 20 · 화살비 5 → 50)
 function rsGhost(sx, sy, m, n, gap) { for (let i = 0; i < n; i++) HT.q.push({ t: (i + 1) * gap, f: () => { if (!HT || m.dead) return; const oy = (Math.random() - .5) * 14; jfxStreak(sx, sy + oy, m.x + (Math.random() - .5) * 10, m.y - 18 * m.d.s + oy * .5, .12); } }); }
+// 무한 탄막 회전: 가로를 cos로 줄였다 늘리며 좌우가 계속 뒤집힘 → 제자리에서 도는 것처럼 (0.45초에 한 바퀴)
+function barrSpin(x, y, draw) {
+  const c = Math.cos(clock * 14), sx = Math.sign(c || 1) * Math.max(.1, Math.abs(c));
+  ctx.save(); ctx.translate(x, y); ctx.scale(sx, 1); ctx.translate(-x, -y); draw(); ctx.restore();
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .35 * (1 - Math.abs(c)); ctx.fillStyle = '#7fd0ff';   // 옆을 볼 때(가장 얇을 때) 하늘색 바람
+  ctx.beginPath(); ctx.ellipse(x, y - 24, 26, 34, 0, 0, 7); ctx.fill(); ctx.restore();
+}
 function barrTick(dt) {   // 무한 탄막: 0.05초마다 사방 360°로 화살 줄기 (가까운 몬스터 쪽이 많게)
   HT.barr -= dt; HT.barrN = (HT.barrN || 0) + dt;
   while (HT.barrN >= .05) { HT.barrN -= .05;
@@ -12713,6 +12721,7 @@ function renderHunt(now) {
   const lx = me.lunge > 0 ? (me.dir || 1) * Math.sin(me.lunge / .12 * Math.PI) * 9 : 0;
   list.push({ y: me.y, f: () => { const LJ = !!jobTint(); for (const g of HT.trail || []) { ctx.save(); ctx.globalAlpha = (LJ ? .5 : .35) * (1 - g.t / .22); if (LJ) ctx.globalCompositeOperation = 'lighter'; drawChar(ctx, g.x, g.y + 6, me, clock); ctx.restore(); }   // 2026-11-23 팔라딘: 돌진 잔상이 빛처럼 환하게
     if (HT.ride > 0) { jfxRide(ctx, me.x + lx, me.y + 6, me.dir || 1, me.moving, clock, me.jz || 0); drawChar(ctx, me.x + lx, me.y + 6, { ...me, jz: (me.jz || 0) + RIDE_UP, moving: false }, clock); }   // 늑대 등에 탐 (걷는 다리 움직임 없이)
+    else if (HT.barr > 0) barrSpin(me.x + lx, me.y + 6, () => drawChar(ctx, me.x + lx, me.y + 6, me, clock));   // 2026-12-03 무한 탄막: 빙글빙글 돌며 쏨
     else drawChar(ctx, me.x + lx, me.y + 6, me, clock);
     if (HT.guard > 0) { ctx.save(); const ga = Math.min(1, HT.guard / .35); ctx.globalAlpha = (.2 + Math.sin(clock * 6) * .05) * ga; ctx.fillStyle = '#ff4a3a'; ctx.beginPath(); ctx.ellipse(me.x + lx, me.y - 20 - (me.jz || 0), 30, 38, 0, 0, 7); ctx.fill(); ctx.globalAlpha = .55 * ga; ctx.strokeStyle = '#ff8a7a'; ctx.lineWidth = 2; ctx.stroke(); ctx.restore(); }   // 2026-11-24 검사 방어 오라
     if (HT.svImm > 0) { ctx.save(); ctx.globalAlpha = .35 * Math.min(1, HT.svImm / .2); ctx.fillStyle = '#b06bff'; ctx.beginPath(); ctx.ellipse(me.x + lx, me.y - 20, 26, 34, 0, 0, 7); ctx.fill(); ctx.restore(); }
