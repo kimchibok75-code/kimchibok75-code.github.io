@@ -50,9 +50,9 @@ export const furnOpt = it => {   // 새 효과 { k, v: 보통 품질 값 } — �
   return { k, v: Math.round(FURN_FX[k][3] * ov / D[1] * 1000) / 1000 };
 };
 export const furnOptVal = it => { const o = furnOpt(it); return o ? Math.round(o.v * (FURN_QMUL[it.data?.q] ?? 1) * 100) / 100 : 0; };   // 품질까지 곱한 값 (표시용)
-// items = [{ uuid, tpl, data: { q, fo } }] 설치된 것 → { fx 키: 값 } (2026-12-01 상한 없음). 같은 종류(tpl)는 기준값 대비 가장 센 하나만. detail = 화면 표시용
+// items = [{ uuid, tpl, data: { q, fo } }] 설치된 것 → { fx 키: 값 } (2026-12-01 상한 없음). 2026-12-03: 같은 효과(fx 키)는 설치한 것 중 가장 높은 값 하나만 (가구 종류 상관없음). detail = 화면 표시용
 export function furnFx(items, detail) {
-  const best = {}; for (const it of items || []) { const o = furnOpt(it); if (!o) continue; const m = FURN_QMUL[it.data?.q] ?? 1, sc = o.v * m / FURN_FX[o.k][3], key = it.tpl + ':' + o.k; if (!best[key] || sc > best[key].sc) best[key] = { m, it, o, sc }; }   // 2026-12-03 사용자: 같은 종류라도 효과가 다르면 각각 적용 (종류 · 효과가 같을 때만 가장 센 하나)
+  const best = {}; for (const it of items || []) { const o = furnOpt(it); if (!o) continue; const m = FURN_QMUL[it.data?.q] ?? 1, sc = o.v * m, key = o.k; if (!best[key] || sc > best[key].sc) best[key] = { m, it, o, sc }; }   // 2026-12-03 사용자: 같은 효과는 두 번 더하지 않고 설치된 것 중 가장 높은 값 하나만 (가구 종류는 상관없음)
   const sum = {}; for (const { m, o } of Object.values(best)) sum[o.k] = (sum[o.k] || 0) + o.v * m;
   const fx = {}; for (const [k, v] of Object.entries(sum)) { const D = FURN_FX[k]; if (!D) continue; const x = Math.round(v * 1000) / 1000; fx[D[0]] = x; if (detail) detail[k] = { raw: x, got: x }; }
   if (detail) detail._best = Object.fromEntries(Object.entries(best).map(([t, b]) => [t, b.it.uuid]));
