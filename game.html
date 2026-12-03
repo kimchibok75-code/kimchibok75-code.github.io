@@ -2197,7 +2197,14 @@ body.bingoing .raidbox { width: min(220px, calc(40% - 12px)); }
   .bgpanel .bg-board { grid-template-columns: repeat(5, 1fr); gap: 6px; }
   .bgpanel .bg-cell { height: min(16vw, 13vh, 76px); font-size: min(7.5vw, 30px); }
   .bgpanel .bg-go { width: auto; height: 62px; font-size: 28px; }
-  .bgpanel > .bg-rank { top: 62px; width: min(170px, 44%); } .bgpanel .bg-rank h4 { font-size: 14px; } .bgpanel .bg-rank li { font-size: 13.5px; grid-template-columns: 30px 1fr auto; }
+  .bgpanel > .bg-rank { top: 62px; right: 8px; width: calc(48% - 8px); }
+  /* 2026-12-03 사용자: 휴대폰 빙고 레이스 위쪽이 엉망 (제목 · 인원이 세로로 깨지고 나가기 · ▼ 버튼이 순위판 밑에 깔림) → 왼쪽 빙고 상자 52% · 오른쪽 순위판 48%로 나란히, 위 끝 맞춤 (높이는 place()가) */
+  body.bingoing .raidbox { left: 8px; width: calc(52% - 12px); padding: 6px 8px; }
+  body.bingoing .raidbox .rb-top { flex-wrap: wrap; gap: 4px 6px; }
+  body.bingoing #raidTitle { flex: 1 0 100%; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13.5px; }
+  body.bingoing #raidN { white-space: nowrap; font-size: 12px; font-weight: 800; opacity: .9; }
+  body.bingoing #raidMin { display: none !important; }
+  body.bingoing .raidbox .rb-out { min-height: 26px; padding: 2px 9px; margin-left: auto; } .bgpanel .bg-rank h4 { font-size: 14px; } .bgpanel .bg-rank li { font-size: 13.5px; grid-template-columns: 30px 1fr auto; }
 }
 .raidbox { position: absolute; top: 62px; left: 12px; width: min(250px, calc(58% - 12px)); background: rgba(38,24,24,.94); color: #fff; border: 2px solid var(--ink); border-radius: 14px; padding: 8px 12px; z-index: 6; box-shadow: var(--shadow); }
 .raidbox .rb-auto { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 800; cursor: pointer; } .raidbox .rb-auto[hidden] { display: none; } .raidbox .rb-auto input { width: 16px; height: 16px; margin: 0; }   /* 2026-11-26 레이드 자동 전투 체크 */
@@ -12516,7 +12523,15 @@ $('#hbMin').onclick = () => setHbMin(!$('#huntBox').classList.contains('min'));
     if (hb.hidden || innerWidth > 760) { if (hb.style.top) hb.style.top = ''; continue; }
     let b = 0; for (const c of hud.children) if (!c.hidden && c.offsetParent) b = Math.max(b, c.getBoundingClientRect().bottom);
     const top = Math.max(56, Math.round(b - st.getBoundingClientRect().top + 6)) + 'px'; if (hb.style.top !== top) hb.style.top = top;
-  } };
+  }
+    // 2026-12-03 휴대폰 빙고 레이스: 순위판 위 끝을 빙고 상자와 맞추고, 부른 숫자 칸은 둘 중 더 긴 것 밑으로
+    const rk = $('#bgRank'), bp = $('#bgPanel'), rb = $('#raidBox');
+    if (rk && bp && !bp.hidden && document.body.classList.contains('bingoing') && innerWidth <= 760) {
+      if (rk.style.top !== rb.style.top) rk.style.top = rb.style.top;
+      const bot = Math.max(rb.getBoundingClientRect().bottom, rk.classList.contains('open') ? 0 : rk.getBoundingClientRect().bottom), v = Math.round(bot + 6) + 'px';
+      if (bp.style.getPropertyValue('--bgtop') !== v) bp.style.setProperty('--bgtop', v);
+    } else if (rk?.style.top) rk.style.top = '';
+  };
   setInterval(place, 500); addEventListener('resize', place); }
 $('#hbWish').onclick = () => openWish();
 $('#saWish').onclick = () => openWish();   // 2026-11-28 사용자: 사우나에서도 분수   // 2026-11-23 사냥 중에도 소원 분수 창
