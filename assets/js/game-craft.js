@@ -34,12 +34,12 @@ if (ECON_V2) for (const r of RECIPES) if (ALT_FIX[r.id]) Object.assign(r, ALT_FI
 export const UPG_IDS = new Set(UPG.map(u => u[0]));
 for (const [id, base, inn, fee] of UPG) { const B = RECIPES.find(r => r.id === base); if (!B) continue; const from = Object.keys(inn)[0];
   RECIPES.push({ ...B, id, in: inn, fee, sec: 20, n: `${MAT_BY[B.out]?.n || B.out} (${MAT_BY[from]?.n || from}로 승급)`, up: 1, hunt: false }); }
-// 2026-11-25 7단계: 특수 미끼 · 특수 비료 (카페, V1.1 표에 없는 추가 제작법). 남아도는 식재료를 많이 씀. 결과 1개 = 미끼 30번 / 비료 20번 (game-rules.js LURES)
+// 2026-11-25 7단계: 특수 미끼 · 특수 비료 (카페, V1.1 표에 없는 추가 제작법). 남아도는 식재료를 많이 씀. 2026-12-03 사용자: 한 번 만들면 미끼 30개 / 비료 20개 (1개 = 1번, game-rules.js LURES pack)
 // 값 = 이 제작법 원가 그대로 (아래 recB) → 만들어 팔아도 이익 없음. 분해 없음 (스택 아이템)
 export const LURE_RECIPES = [['make_lure_bait', 'lure_bait', { fish_common: 30, grain: 20, sap: 1 }, 500], ['make_lure_bait_gold', 'lure_bait_gold', { fish_rare: 5, fruit: 15, fiber: 2, sap: 3 }, 2000],   /* 2026-12-01 사용자: 전설 확률 ×1.3을 더한 만큼 재료 · 제작비를 더 받음 (예전 2 · 6 · 1 · 2, 1000) */   /* 2026-11-30 지시서 33: 반짝 미끼 재료 고급 생선살 10 → 2 · 과일 20 → 6 (10단계 수입 ÷ 포기한 원물 판매가 1.63, plan/경제검증/G_최종/g2) */
   ['make_lure_fert', 'lure_fert', { vegetable: 30, grain: 20, fiber: 1 }, 500], ['make_lure_fert_gold', 'lure_fert_gold', { fruit: 20, vegetable: 20, fiber: 3, sap: 2 }, 2000]];   /* 2026-12-01 사용자: 예전 8 · 8 · 2 · 1, 1000 */   // 2026-11-30 지시서 33: 반짝 비료 과일 25 → 8 · 채소 30 → 8 (10단계 1.71)
 for (const [, out] of LURE_RECIPES) if (MAT_BY[out] && LURES[out]) MAT_BY[out].n = LURES[out].n;   // 2026-12-01 사용자: 이름에 횟수 (특수 미끼 ×30)
-if (LIFE6.cook) for (const [id, out, inn, fee] of LURE_RECIPES) RECIPES.push({ id, n: MAT_BY[out]?.n || out, fac: '카페', phase: 3, in: inn, fee, sec: 20, min: 0, w: { fish: .5, farm: .5 }, out, qty: 1, type: '소모품', bld: 'restaurant', acc: false, furn: false, uniq: false, hunt: false, lure: 1 });
+if (LIFE6.cook) for (const [id, out, inn, fee] of LURE_RECIPES) RECIPES.push({ id, n: MAT_BY[out]?.n || out, fac: '카페', phase: 3, in: inn, fee, sec: 20, min: 0, w: { fish: .5, farm: .5 }, out, qty: LURES[out]?.pack || 1, type: '소모품', bld: 'restaurant', acc: false, furn: false, uniq: false, hunt: false, lure: 1 });
 // 🍱 2026-12-01 사용자: 대용량 음식 = 레스토랑 제작법 (일반 요리처럼 주문 → 대기열). 같은 음식 10개 → 1개, 효과 그대로 · 2시간 (game-rules FOOD_BIG)
 //   재료 표에도 넣음 (matAdd가 MAT_BY만 받음). 요리 경험치 있음 · 경매장 거래 됨 (사용자), '요리 하나 더'만 없음 (공짜로 늘어나지 않게)
 if (LIFE6.cook) for (const F of LIFE_DATA.food) { if (F.legend) continue; const base = RECIPES.find(r => r.out === F.id && r.bld === 'restaurant'), m = MAT_BY[F.id]; if (!base || !m) continue; const id = F.id + '_big';

@@ -58,6 +58,12 @@ const result = (DB, statement, action, id) => ({ guild: { id, action }, tx: [sta
 const activeWorker = (DB, uid, at) => DB.prepare("SELECT id FROM guild_orders WHERE owner IS NOT NULL AND worker = ? AND state = 'accepted' AND due > ?").bind(uid, at).first();
 function integer(value, min, max) { return Number.isSafeInteger(value) && value >= min && value <= max; }
 
+// 1천만 · 2억 5천만 · 1,500만 · 8,000 (억 · 만 단위, 한 칸이 천 단위로 딱 떨어지면 'N천')
+function goldKo(n) {
+  n = Math.max(0, Math.floor(n)); if (n < 10000) return n.toLocaleString('ko-KR');
+  const part = (v, u) => (!v ? '' : (v % 1000 === 0 ? `${v / 1000}천` : v.toLocaleString('ko-KR')) + u);
+  return [part(Math.floor(n / 1e8), '억'), part(Math.floor(n / 1e4) % 1e4, '만'), part(n % 1e4, '')].filter(Boolean).join(' ');
+}
 export async function guildAction(action, c, b, at, env, user, announce) {
   const DB = env.DB, uid = user.id;
   const id = typeof b?.id === 'string' && b.id.length <= 80 ? b.id : '';
@@ -87,8 +93,7 @@ export async function guildAction(action, c, b, at, env, user, announce) {
     const posted = result(DB, DB.prepare("INSERT OR IGNORE INTO guild_orders (id,owner,item,qty,gold,title,state,created,expires) VALUES (?,?,?,?,?,?,'open',?,?)")
       .bind(id, uid, item, qty, gold, title, at, at + GUILD_OPEN_MS), action, id);
     posted.after = () => announce(
-      '🧭 모험가 길드 새 의뢰 · ' + user.nick + ' 「' + title + '」 · ' + guildItem(item).n +
-      ' × ' + qty.toLocaleString('ko-KR') + ' · 보상 ' + gold.toLocaleString('ko-KR') + ' G'
+      '🧭 새 의뢰 / ' + guildItem(item).n + ' x ' + qty.toLocaleString('ko-KR') + ' / 보상 ' + goldKo(gold) + 'G'   // 2026-12-03 사용자: '새 의뢰 / 아이템명 x 숫자 / 보상 1천만G'
     );
     return posted;
   }

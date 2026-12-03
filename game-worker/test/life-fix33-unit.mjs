@@ -23,7 +23,7 @@ for (const k of ['axe', 'pick']) { const T = L.toolsOf(k); ok(T.every((t, i) => 
 { const c = R.newCharacter(); c.life.tool = { axe: 5, pick: 5 }; ok(L.toolNext(c, 'pick').next.gold === L.toolCostOf('pick', 7).gold && L.toolNext(c, 'axe').next.gold === L.toolCostOf('axe', 7).gold, '다음 단계 비용 = 도구마다 따로 (toolNext)'); }
 
 // 4) 반짝 미끼 · 비료
-ok(R.LURES.lure_bait_gold.rare === 1.6 && R.LURES.lure_fert_gold.rare === 1.6 && R.LURES.lure_bait_gold.uses === 30 && R.LURES.lure_fert_gold.uses === 20, '반짝형 희귀 ×1.6 · 횟수 30/20 그대로');
+ok(R.LURES.lure_bait_gold.rare === 1.6 && R.LURES.lure_fert_gold.rare === 1.6 && R.LURES.lure_bait_gold.pack === 30 && R.LURES.lure_fert_gold.pack === 20, '반짝형 희귀 ×1.6 · 횟수 30/20 그대로');
 { let bad = 0; for (const g of [{ normal: .7, rare: .25, legend: .05 }, { normal: .3, rare: .69, legend: .01 }, { normal: 1 }, { rare: .9, legend: .1 }]) { const o = R.lureRare(g, { rare: 1.6 }), s = Object.values(o).reduce((a, b) => a + b, 0); if (Math.abs(s - 1) > 1e-9 || (o.legend || 0) !== (g.legend || 0) || Object.values(o).some(v => v < 0)) bad++; } ok(!bad, '희귀 늘린 만큼 일반에서 뺌 · 합 1 · 전설 그대로'); }
 ok(C.REC_BY.make_lure_bait_gold.in.fish_rare === 5 && C.REC_BY.make_lure_fert_gold.in.fruit === 20, '반짝형 재료 (2026-12-01 사용자: 더 받음 — 미끼 생선살 5 · 과일 15 / 비료 과일 20 · 채소 20)');
 

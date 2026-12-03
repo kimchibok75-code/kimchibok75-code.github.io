@@ -243,6 +243,7 @@ async function route(req, env, url, timing, ctx) {
   if (m === 'GET' && p === '/api/news') return json(await news(env));
   if (m === 'GET' && p === '/api/village/rank') return json(await villageRank(env, s.user, url.searchParams.get('k') === 'all' ? 'all' : 'cur'));
   if (m === 'GET' && p === '/api/fountain') return json(await fountain(env));
+  if (m === 'GET' && p === '/api/online') return json(await onlineList(env));   // 2026-12-03 사용자: 접속자 칩을 누르면 모든 채널 접속자
   if (m === 'GET' && p === '/api/claude') return json({ on: await claudeOn(env) });   // 2026-11-25 🌱 클로드 NPC 켜짐 여부
   if (m === 'GET' && p === '/api/mindae') {   // 2026-11-28 민대21 NPC 모습 (저장한 모습, 없으면 그 캐릭터 그대로) · 1분 기억. 2026-11-30 ?who=sd → 스드1
     const wq = url.searchParams.get('who'), who = own(STAR_NPC, wq) ? wq : 'md', N = STAR_NPC[who], M = (MD_MEM[who] ||= { at: 0, look: null });
@@ -1401,7 +1402,7 @@ const GAME = {
     if (left > 0) fail(400, `아직 ${left}초 남았어요`);
     const cl = cafeLv(c), cm = cafeMul(derive(c).fx), tips = Math.round(jobTips(c.jobAt, cl) * cm), pay = Math.round(JOB.pay(cl) * cm), gl = jobGuests(c.jobAt, cl), guests = gl.length; c.gold += pay + tips; c.jobAt = 0; cntAdd(c, 'job'); cntAdd(c, 'cafeG', pay + tips);
     cntAdd(c, 'guest', guests); cntAdd(c, 'vip', gl.filter(g => g.vip).length);   // 2026-11-22 알바왕 세트 목표
-    const lexp = lifeExp(c, 'job'); addExp(c, lexp);
+    const lexp = 0;   // 2026-12-03 사용자: 카페 알바 경험치 없앰
     const cx = CAFE.xp(guests), up = cafeGain(c, cx);   // 알바 경험치 (2026-11-20)
     (c.life.cnt ||= {}).cafeLv = Math.max(c.life.cnt.cafeLv || 0, cafeLv(c));
     return { pay, tips, lexp, cafe: { xp: cx, up, lv: cafeLv(c) }, log: ['job', String(pay + tips)] };
@@ -1576,7 +1577,7 @@ const GAME = {
       if (c.life.lgCrop) for (let k = 0; k < 400 && CROP_BY[r.id]?.grade !== 'legend'; k++) r = rollCrop(9, 9) || r;   /* 관리자 치트: 전설 작물만 */
       f.plots[i] = { at, r: at + Math.round(r.sec * 1000 / lf5(b) / (1 + (derive(c).fx?.growSpd || 0) / 100)),   /* 2026-12-01 작물 성장 속도 (미식 스펙 · 작물 도감) */ id: r.id, g: r.g, p: r.p }; }
     cntAdd(c, 'plant', idx.length);
-    return { planted: idx.length, log: ['plant', `${idx.length}칸`], ...(lureN && { lure: { k: 'fert', n: lureN, left: lureOn(c, 'fert')?.left || 0 } }) };
+    return { planted: idx.length, log: ['plant', `${idx.length}칸`], ...(lureN && { lure: { k: 'fert', n: lureN, id: c._lu?.fert, left: lureOn(c, 'fert')?.left || 0 } }) };
   },
   '/api/farm/harvest'(c, b, at, out, env, user) {   // i = 칸 번호 · all = 다 자란 칸 모두
     notSaverLife(c, at);
@@ -1686,15 +1687,15 @@ const GAME = {
     const cost = W.hire(w.n + 1);
     if (c.gold < cost.gold) fail(400, '골드가 부족해요');
     for (const r of ['wood', 'stone']) if (cost[r] && c.life.res[r] < cost[r]) fail(400, `${r === 'wood' ? '목재' : '석재'}가 부족해요`);
-    workSettle(w, k, at); c.gold -= cost.gold; fundAdd(c, cost.gold); cntAdd(c, 'hireG', cost.gold); for (const r of ['wood', 'stone']) if (cost[r]) c.life.res[r] -= cost[r];
+    workSettle(w, k, at, c.life.res); c.gold -= cost.gold; fundAdd(c, cost.gold); cntAdd(c, 'hireG', cost.gold); for (const r of ['wood', 'stone']) if (cost[r]) c.life.res[r] -= cost[r];
     w.n++; cntAdd(c, 'hire');
     return { log: ['hire', `${k} ${w.n}`] };
   },
   '/api/work/collect'(c, b, at) {
     const k = b.kind; if (!own(WORK, k)) fail(400, '없는 곳이에요'); const W = WORK[k];
-    const w = c.life.work[k], { have } = workSettle(w, k, at); if (have < 1) fail(400, '아직 모인 게 없어요');
-    w.acc -= have; c.life.res[W.res] += have; cntAdd(c, 'w_' + W.res, have);   // 2026-11-23 알바가 모은 건 따로 셈 (cnt.wood·stone은 손으로 캔 것만 = 벌목왕·채굴왕·랭킹 규칙)
-    return { res: W.res, amt: have };
+    const w = c.life.work[k], { have } = workSettle(w, k, at, c.life.res); if (have < 1) fail(400, c.life.res[W.res] < W.per ? `${W.res === 'wood' ? '목재' : '석재'}가 없어서 알바가 쉬고 있어요` : '아직 가공한 게 없어요');
+    w.acc -= have; c.life.res[W.res] -= have * W.per; matAdd(c, W.out, have); cntAdd(c, 'w_' + W.out, have);   // 2026-12-03 사용자: 알바 = 내 목재 · 석재 가공 (3 → 1)
+    return { out: W.out, used: have * W.per, res: W.res, amt: have };
   },
   // 소원 분수: 5분에 한 번, 100골드 (2026-11-21 개편: 꽝 30%, 사냥 N분어치 골드·경험치, 버프 60분, 잭팟 = 모인 돈 × 2)
   // play()가 다시 시도해도 같은 결과가 나오게 굴린 값·잭팟 금액은 b에 기억 (잭팟을 두 번 받지 않게)
@@ -1953,7 +1954,7 @@ async function fishOnce(c, b, at, env, user, now) {
   if (sh) { const b2 = Math.min(9, lu.t + FSHADOW.bait), f2 = rollFish(F.rod, b2, sea, lu.mod, tv), f3 = rollFish(F.rod, b2, sea, lu.mod, tv); fish = f2.price >= f3.price ? f2 : f3; }
   // 관리자 치트 lgOnly: 전설만 + 늘 낚임
   if (lgOnly) for (let i = 0; i < 400 && fish.grade !== 'legend'; i++) fish = rollFish(RODS.length - 1, BAITS.length - 1, sea);
-  const base = { wait, cooldown: FISHING.cooldown, sea, sh: sh ? sh.id : 0, ...(lu.use && { lure: { k: 'bait', left: lureOn(c, 'bait')?.left || 0 } }) };
+  const base = { wait, cooldown: FISHING.cooldown, sea, sh: sh ? sh.id : 0, ...(lu.use && { lure: { k: 'bait', id: c._lu?.bait, left: lureOn(c, 'bait')?.left || 0 } }) };
   if (!lgOnly && Math.random() >= Math.min(.99, fishHit(F.rod, D.fx) + (sh ? FSHADOW.hit : 0))) return { ...base, caught: false, fish: { i: fish.i, n: fish.n, grade: fish.grade, id: fish.id } };
   const day = dayKey(now), dayN = fd[0] === day ? fd[1] + 1 : 1; c.life.fday = [day, dayN]; const tired = 1;   // 2026-11-21 사용자 요청: '하루 400마리 넘으면 값 절반' 없앰 (원래 매크로 대비용) // 하루에 너무 많이 낚으면 값이 절반
   const big = isBigFish(fish), price = Math.round(fish.price * tired), info = JSON.stringify({ id: fish.id, i: fish.i, n: fish.n, grade: fish.grade, len: fish.len, price });
@@ -2005,6 +2006,19 @@ const rankFish = s => { try { return s ? JSON.parse(s) : null; } catch { return 
 const RANK_MEM_CLEAR = () => { for (const k in RANK_MEM) delete RANK_MEM[k]; RANK_LOADING.clear(); };
 // 2026-11-25 경제 기록 (생활 대개편 준비, 기록만 하고 게임에는 안 씀)
 // ccuLog: 5분마다 마을 채널별 접속 인원 → ccu 표 / econDay: 매일 새벽 4시 모든 캐릭터의 life.cnt 합계(출처별 골드 *G 키 등) + 보유 골드 → econ_day 표 (테스트 · zz 계정 뺌)
+// 모든 마을 채널의 접속자 (15초 기억). 테스트 · zz 계정은 빼고, 레벨 높은 순
+const ONLINE = { at: 0, v: null, p: null };
+async function onlineList(env) {
+  if (ONLINE.v && Date.now() - ONLINE.at < 15e3) return ONLINE.v; if (ONLINE.p) return ONLINE.p;
+  ONLINE.p = (async () => {
+    const chs = await Promise.all(Array.from({ length: MAX_CH }, (_, i) => env.TOWN.get(env.TOWN.idFromName('town-' + (i + 1))).fetch('https://town/list').then(r => r.json()).catch(() => [])));
+    const seen = new Set(), list = [];
+    chs.forEach((L, i) => { for (const a of L || []) { if (seen.has(a.id) || a.n === TEST_NICK || String(a.n || '').startsWith('zz')) continue; seen.add(a.id); list.push({ ...a, ch: i + 1 }); } });
+    list.sort((a, b) => (b.lv || 0) - (a.lv || 0) || String(a.n).localeCompare(String(b.n), 'ko'));
+    ONLINE.v = { n: list.length, list, at: Date.now() }; ONLINE.at = Date.now(); return ONLINE.v;
+  })().finally(() => { ONLINE.p = null; });
+  return ONLINE.p;
+}
 async function ccuLog(env, t) {
   const ns = []; for (let ch = 1; ch <= MAX_CH; ch++) { let n = 0; try { n = +(await (await env.TOWN.get(env.TOWN.idFromName('town-' + ch)).fetch('https://town/count')).text()) || 0; } catch {} ns.push(n); }
   await env.DB.prepare('INSERT OR REPLACE INTO ccu (at, n, ch) VALUES (?, ?, ?)').bind(Math.floor(t / 3e5) * 3e5, ns.reduce((a, b) => a + b, 0), ns.join(',')).run();

@@ -740,11 +740,12 @@ export const FG_KEYS = ['normal', 'rare', 'legend'];
 // - 횟수: 미끼 = 낚시 횟수(던져서 당긴 것, 놓쳐도 1번. 30초 넘게 안 당겨 사라진 것은 안 셈) · 비료 = 심은 칸 수. 직접 · 자동 생활 · 화면 보호기 정산이 모두 씀 (자리 비움 · 고용 알바는 안 씀)
 // - 효과가 없는 한 번(확률표가 그대로: 이미 최고 단계 · 물고기 그림자로 이미 최고 · 그 등급 후보가 없음)은 횟수를 안 씀
 export const LURES = {
-  lure_bait: { k: 'bait', n: '특수 미끼 ×30', i: '🪱', up: 2, uses: 30, d: '내 미끼보다 2단계 위 확률로 낚시 (최대 Lv10)' },
-  lure_bait_gold: { k: 'bait', n: '반짝 특수 미끼 ×30', i: '✨', rare: 1.6, legend: 1.3, uses: 30, d: '희귀 물고기 확률 ×1.6 · 전설 확률 ×1.3' },   // 2026-12-01 사용자: 전설도 조금 (×1.3) · 재료 더 받음 (game-craft LURE_RECIPES) · 이름에 횟수   // 2026-11-30 지시서 33: ×1.25 → ×1.6 (늘어난 희귀 몫은 일반에서 뺌, lureRare)
-  lure_fert: { k: 'fert', n: '특수 비료 ×20', i: '🧪', up: 2, uses: 20, d: '내 비료보다 2단계 위 확률로 심기 (최대 Lv10)' },
-  lure_fert_gold: { k: 'fert', n: '반짝 특수 비료 ×20', i: '✨', rare: 1.6, legend: 1.3, uses: 20, d: '희귀 작물 확률 ×1.6 · 전설 확률 ×1.3' },
-};
+  lure_bait: { k: 'bait', n: '특수 미끼', i: '🪱', up: 2, uses: 1, pack: 30, d: '내 미끼보다 2단계 위 확률로 낚시 (최대 Lv10)' },
+  lure_bait_gold: { k: 'bait', n: '반짝 특수 미끼', i: '✨', rare: 1.6, legend: 1.3, uses: 1, pack: 30, d: '희귀 물고기 확률 ×1.6 · 전설 확률 ×1.3' },   // 2026-12-01 사용자: 전설도 조금 (×1.3) · 재료 더 받음 (game-craft LURE_RECIPES) · 이름에 횟수   // 2026-11-30 지시서 33: ×1.25 → ×1.6 (늘어난 희귀 몫은 일반에서 뺌, lureRare)
+  lure_fert: { k: 'fert', n: '특수 비료', i: '🧪', up: 2, uses: 1, pack: 20, d: '내 비료보다 2단계 위 확률로 심기 (최대 Lv10)' },
+  lure_fert_gold: { k: 'fert', n: '반짝 특수 비료', i: '✨', rare: 1.6, legend: 1.3, uses: 1, pack: 20, d: '희귀 작물 확률 ×1.6 · 전설 확률 ×1.3' },
+};   // 2026-12-03 사용자: 1개 = 1번 (uses 1), 제작 한 번에 pack개 (예전 묶음 1개 = pack번은 lureSt가 한 번 옮김). 경매장도 1개 단위
+export const lureName = (id, left) => { const L = LURES[id]; if (!L) return ''; const b = L.n.replace(/ ×\d+$/, ''); return left == null ? b : `${b} ×${left}`; };   // 2026-12-03 사용자: 화면은 '반짝 특수 미끼 ×남은 횟수'
 export const LURE_KINDS = { bait: '미끼', fert: '비료' }, LURE_LEFT_MAX = 999;
 // 등급 확률에 희귀 배율: 전설은 그대로, 희귀 × 배율 (전설을 뺀 몫까지), 남은 것이 일반. 희귀 후보가 없으면 그대로
 export function lureRare(grades, mod) {   // 2026-12-01 반짝 미끼 · 비료는 희귀 · 전설 둘 다 (늘어난 몫은 일반에서 뺌)
@@ -757,6 +758,9 @@ export function lureRare(grades, mod) {   // 2026-12-01 반짝 미끼 · 비료�
 export function lureSt(c) {   // 예전 { bait: { id, left } } → 새 형식으로 (뜯은 횟수는 open에)
   const L = c?.life; if (!L) return { open: {} }; const st = L.lure && typeof L.lure === 'object' && !Array.isArray(L.lure) ? L.lure : (L.lure = {}); if (!st.open || typeof st.open !== 'object') st.open = {};
   for (const k of Object.keys(LURE_KINDS)) { const v = st[k]; if (v && typeof v === 'object') { if (LURES[v.id] && v.left > 0) st.open[v.id] = (st.open[v.id] || 0) + Math.floor(v.left); st[k] = LURES[v.id]?.k === k ? v.id : ''; } else if (typeof v !== 'string') st[k] = ''; }
+  if (st.v !== 2) { const M = L.mat && typeof L.mat === 'object' ? L.mat : (L.mat = {});   // 2026-12-03 예전 묶음(1개 = pack번) → 낱개, 뜯은 남은 횟수도 낱개로
+    for (const id of Object.keys(LURES)) { const m = Math.max(0, Math.floor(M[id] || 0)), o = Math.max(0, Math.floor(st.open[id] || 0)); if (m || o) M[id] = m * LURES[id].pack + o; delete st.open[id]; }
+    st.v = 2; }
   return st;
 }
 export const lureLeft = (c, id) => { const L = LURES[id]; if (!L) return 0; const st = lureSt(c); return Math.max(0, Math.floor(st.open[id] || 0)) + Math.max(0, Math.floor(c?.life?.mat?.[id] || 0)) * L.uses; };
@@ -784,6 +788,8 @@ export function lureSpend(c, k, n = 1) {
   const fromOpen = Math.min(u, Math.floor(st.open[id] || 0)); st.open[id] = Math.floor(st.open[id] || 0) - fromOpen; let rest = u - fromOpen;
   if (rest > 0) { const packs = Math.ceil(rest / L.uses); M[id] = Math.floor(M[id] || 0) - packs; st.open[id] += packs * L.uses - rest; }
   if (!(st.open[id] > 0)) delete st.open[id];
+  if (lureLeft(c, id) < 1 && st[L.k] === id) st[L.k] = '';   // 2026-12-03 사용자: 다 쓰면 저절로 꺼짐
+  c._lu = { ...(c._lu || {}), [k]: id };   // 응답에 쓴 것 알려 줄 때 (저장 안 함)
   const C = c.life.cnt || (c.life.cnt = {}); C['lu_' + id] = (C['lu_' + id] || 0) + u; return u;
 }
 // 켜기 확인 (2026-11-30 체크박스): 가진 것(뜯은 것 포함)이 있어야 · 효과가 아예 없는 기본형(이미 최고 단계)은 거절. 같은 종류의 다른 것은 저절로 꺼짐
@@ -928,9 +934,10 @@ const HOUR = 3600e3, MIN = 60e3;
 // 캐릭터의 생활 정보 (DB characters.life 한 칸에 JSON으로)
 export const newLife = () => ({ coins: { fish: 0, farm: 0 }, res: { wood: 0, stone: 0 }, fish: { rod: 0, bait: 0, pack: 0 },
   farm: newFarm(), cnt: {}, titles: ['new'], badge: 'leaf', buff: null, wishAt: 0,   // 2026-11-20 처음부터 새내기 뱃지를 달고 시작 (뱃지를 직접 뺀 사람은 '' 그대로)
-  sk: {}, skg: 0, nodes: {}, gatherAt: 0, work: { lumber: { n: 0, at: 0, acc: 0 }, quarry: { n: 0, at: 0, acc: 0 } } });
+  sk: {}, skg: 0, nodes: {}, gatherAt: 0, lure: { bait: '', fert: '', open: {}, v: 2 }, work: { lumber: { n: 0, at: 0, acc: 0 }, quarry: { n: 0, at: 0, acc: 0 } } });
 export function fixLife(l) {
   const d = newLife(); if (!l || typeof l !== 'object') return d;
+  lureSt({ life: l });   // 2026-12-03 특수 미끼 · 비료 낱개로 옮기기 (기본값을 채우기 전에: 새 기본값은 이미 v 2)
   for (const k of Object.keys(d)) if (l[k] === undefined || l[k] === null && k !== 'buff') l[k] = d[k];
   for (const k of ['coins', 'res', 'fish']) l[k] = { ...d[k], ...l[k] };
   if (l.ldb && typeof l.ldb === 'object' && !Array.isArray(l.ldb)) {   // 2026-11-30 전설 요리 v2: 예전 가진 전설 요리(이름 있는 13개, { id: 개수 })를 새 형식(옵션 있는 요리)으로 한 번 옮김 (옵션은 중간 점수로 굴림). 예전 레시피 기록 ldr도 조합 키로
@@ -1007,13 +1014,15 @@ const hireGold = k => Math.round(1500 * 2.4 ** (k - 1) * (k >= WORK_PRO.from ? W
 export const workOne = (kind, k) => WORK[kind].rate * (k >= WORK_PRO.from ? WORK_PRO.mul : 1);   // k번째 알바가 1시간에 모으는 양
 export const workRate = (kind, n) => { let s = 0; for (let k = 1; k <= n; k++) s += workOne(kind, k); return s; };   // 알바 n명이 1시간에 모으는 양
 export const WORK = {
-  lumber: { n: '벌목소', res: 'wood', rate: 3,   /* 2026-11-30 사용자: 알바가 모아 오는 양 대폭 하향 (11 → 3, 채석장 8 → 2) */ cap: 10, max: 10, hire: k => ({ gold: hireGold(k), wood: 20 * k * k }) },
-  quarry: { n: '채석장', res: 'stone', rate: 2, cap: 10, max: 10, hire: k => ({ gold: hireGold(k), stone: 15 * k * k }) },
+  // 2026-12-03 사용자: 알바는 캐 오지 않고 내 목재 · 석재를 가공 (공방과 같은 비율 3 → 1: 벌목소 = 일반 판자, 채석장 = 벽돌), 속도 2배 (3 → 6, 2 → 4)
+  lumber: { n: '벌목소', res: 'wood', out: 'plank', per: 3, rate: 6, cap: 10, max: 10, hire: k => ({ gold: hireGold(k), wood: 20 * k * k }) },
+  quarry: { n: '채석장', res: 'stone', out: 'brick', per: 3, rate: 4, cap: 10, max: 10, hire: k => ({ gold: hireGold(k), stone: 15 * k * k }) },
 };
-export function workSettle(w, kind, now) {
-  const W = WORK[kind], r = workRate(kind, w.n), cap = r * W.cap;
-  if (w.n && w.at) w.acc = Math.min(cap, w.acc + r * (now - w.at) / HOUR);
-  w.at = now; return { have: Math.floor(w.acc), cap };
+// res = life.res (내 목재 · 석재). 가공해 둔 것(acc)은 지금 가진 재료로 만들 수 있는 만큼까지만 쌓임 (재료가 없으면 알바가 쉼) · 재료는 받을 때 빠짐
+export function workSettle(w, kind, now, res) {
+  const W = WORK[kind], r = workRate(kind, w.n), cap = r * W.cap, can = res ? Math.floor(Math.max(0, res[W.res] || 0) / W.per) : Infinity;
+  if (w.n && w.at) w.acc = Math.min(cap, can, w.acc + r * (now - w.at) / HOUR); else w.acc = Math.min(w.acc || 0, can);
+  w.at = now; return { have: Math.floor(w.acc), cap, can };
 }
 
 // ───────── 집 ─────────
@@ -2086,12 +2095,19 @@ export function raidPattern(start, boss) {
       out.push({ at, k: 'summon', sk, warn: 1.9 });
     }
     while (t < RAID.max / 1000) {
-      const k = ['frost', 'beam', 'nova', 'frost', 'beam', 'frost'][Math.floor(rnd() * 6)];
-      if (k === 'frost') { const n = 4 + Math.floor(rnd() * 3); for (let i = 0; i < n; i++) out.push({ at: t + i * .25, k, x: 2 + rnd() * (RAID.W - 4), y: 10.5 + rnd() * (RAID.H - 12), r: 1.7, warn: 1.15 }); t += (n - 1) * .25; }
-      if (k === 'beam') out.push({ at: t, k, a: (rnd() - .5) * 1.5, w: 1.25, warn: 1.3 });   // a = 방향 (아래쪽 기준), w = 반쪽 폭(칸)
-      if (k === 'nova') out.push({ at: t, k, r: 5.4, warn: 1.5 });                           // 서리 해골 군주 발 둘레 큰 원 (멀리 떨어지면 안전)
+      const k = ['frost', 'beam', 'frost', 'beam', 'frost', 'lrush'][Math.floor(rnd() * 6)];   // 2026-12-03 사용자: 해골 돌격 lrush 추가 · 서리 폭발(nova, 군주 몸 둘레)은 뺌
+      // 2026-12-03 사용자: 서리 가시 = 큰 원(반지름 3칸)이 줄줄이 순서대로 나타나 터짐 (뱀처럼 맵을 가로지르는 사슬, 가끔 두 줄). 잘 보고 피해야 함
+      if (k === 'frost') { const chains = rnd() < .35 ? 2 : 1, n = 6 + Math.floor(rnd() * 3); let last = t;
+        for (let c = 0; c < chains; c++) { let x = rnd() < .5 ? 3 : RAID.W - 3, y = 11 + rnd() * (RAID.H - 14), dir = x < RAID.W / 2 ? 1 : -1, t0 = t + c * .55;
+          for (let i = 0; i < n; i++) { out.push({ at: t0 + i * .32, k, x: +x.toFixed(2), y: +y.toFixed(2), r: 3, warn: 1.05, ch: 1 }); last = Math.max(last, t0 + i * .32);
+            x += dir * (2.6 + rnd() * 1.4); y = Math.max(11, Math.min(RAID.H - 2.5, y + (rnd() - .5) * 5)); if (x < 2.5 || x > RAID.W - 2.5) { dir = -dir; x = Math.max(2.5, Math.min(RAID.W - 2.5, x)); } } }
+        t = last; }
+      if (k === 'beam') out.push({ at: t, k, a: (rnd() - .5) * 1.5, w: 1.25, warn: .85 });   /* 2026-12-03 사용자: 더 빠르게 (예고 1.3 → 0.85초) */   // a = 방향 (아래쪽 기준), w = 반쪽 폭(칸)
+      if (k === 'nova') out.push({ at: t, k, r: 5.4, warn: 1.5 });
+      if (k === 'lrush') { out.push({ at: t, k, x: +(4.5 + rnd() * (RAID.W - 9)).toFixed(2), w: 4.5, warn: 1.25 }); t += .5; }   /* 2026-12-03 사용자: 더 넓게 (폭 6 → 9칸) */   // 해골 돌격: 군주 앞으로 폭 6칸 띠, 해골 병사 떼가 촤라락 달려 나가 밀어냄 (최대 체력 %)                           // 서리 해골 군주 발 둘레 큰 원 (멀리 떨어지면 안전)
       t += 2.6 + rnd() * 1.6;   // 2026-11-22 더 공격적으로 (예전 3.4 + 2, 예고도 약 18% 짧게)
     }
+    for (let b = 22 + rnd() * 4; b < RAID.max / 1000; b += 36 + rnd() * 6) out.push({ at: b, k: 'bliz', warn: 2.2, dur: LICH_BLIZ.dur });   // 2026-12-03 사용자: 블리자드 (맵 전체, 이동 속도 크게 ↓ + 최대 체력 % 지속 피해)
     return out.sort((a, b) => a.at - b.at);
   }
   // 오우거 (2026-11-20 드래곤과 다르게 개편): 몽둥이 내려찍기(원) · 바위 던지기 · 지진 고리(도넛 2번: 가운데 → 바깥, 사이 틈이 안전)
@@ -2163,9 +2179,9 @@ export function raidAim(p, pts, rnd = Math.random, used = []) {
   const pick = () => { let r = rnd() * w.reduce((a, b) => a + b, 0); for (let i = 0; i < pts.length; i++) if ((r -= w[i]) <= 0) return pts[i]; return pts[pts.length - 1]; };
   const ang = (ox, oy, lim) => { const [x, y] = pick(); return +cl(Math.atan2(y - .3 - oy, x - ox) - Math.PI / 2 + j(.1), -lim, lim).toFixed(3); };
   const k = p.k;
-  if (k === 'meteor' || k === 'rock' || k === 'frost') { if (rnd() > .5) return null; const [x, y] = pick(); if (hitBy(x, y)) return null; return { x: +cl(x + j(1.5), 2, W - 2).toFixed(2), y: +cl(y + j(1.5), 8, H - 1.5).toFixed(2), t: [x, y] }; }
+  if (k === 'meteor' || k === 'rock' || k === 'frost') { if (p.ch || rnd() > .5) return null;   /* 2026-12-03 서리 가시 사슬은 조준 안 함 (모양 유지) */ const [x, y] = pick(); if (hitBy(x, y)) return null; return { x: +cl(x + j(1.5), 2, W - 2).toFixed(2), y: +cl(y + j(1.5), 8, H - 1.5).toFixed(2), t: [x, y] }; }
   if (k === 'slam') { const [x, y] = pick(); return { x: +cl(x + j(1), 3, W - 3).toFixed(2), y: +cl(y + j(1), 11, H - 2).toFixed(2), t: [x, y] }; }
-  if (k === 'charge') { const q = pick(); return { x: +cl(q[0] + j(.8), 3, W - 3).toFixed(2), t: q }; }
+  if (k === 'charge' || k === 'lrush') { const q = pick(); return { x: +cl(q[0] + j(.8), 3, W - 3).toFixed(2), t: q }; }
   if (k === 'tail') { const q = pick(); return { y: +cl(q[1] - .3 + j(.5), 8, H - 2).toFixed(2), t: q }; }
   if (k === 'breath' || k === 'swing' || k === 'beam') { const q = pick(), oy = k === 'breath' ? 9 - 4.6 : k === 'beam' ? 9 - LICH.beamY : 9 - .5, lim = k === 'breath' ? .8 : k === 'beam' ? .9 : .6; return { a: +cl(Math.atan2(q[1] - .3 - oy, q[0] - W / 2) - Math.PI / 2 + j(.1), -lim, lim).toFixed(3), t: q }; }
   return null;
@@ -2175,10 +2191,10 @@ export function raidAim(p, pts, rnd = Math.random, used = []) {
 //   충격파 = 최대 체력 × hit (피할 수 없음 · 보호막·광폭화 상관없이 똑같이, 체력 1은 남김)
 export const RDIVE = { warn: 3.6, back: 2.8, y: 12.5, hit: .5, dn: [4, 6], dr: 2.1 };   /* 2026-11-27 사용자: 즉사 원 더 크게 (1.35 → 2.1칸) */   // 2026-11-26 사용자: 충격파 50% + 맵 여기저기 작은 즉사 구역 dn개(반지름 dr칸)
 // 2026-11-25 사용자: 강한 공격만 최대 체력 % (보호막·회피 무시). 나머지는 '참가자 평균 체력 × 비율'을 내 방어력으로 줄이고 보호막·회피로 막을 수 있음
-export const RAID_STRONG = new Set(['dive', 'doom', 'ramp', 'trk', 'charge', 'beam', 'tail', 'slam', 'mrefl', 'mray', 'mleap', 'mshot', 'mshat', 'msplit']), RAID_MAG = new Set(['breath', 'meteor', 'frost', 'nova', 'mbeam', 'mray', 'mshot', 'mshat']);
+export const RAID_STRONG = new Set(['lrush', 'lfloor', 'dive', 'doom', 'ramp', 'trk', 'charge', 'beam', 'tail', 'slam', 'mrefl', 'mray', 'mleap', 'mshot', 'mshat', 'msplit']), RAID_MAG = new Set(['breath', 'meteor', 'frost', 'nova', 'mbeam', 'mray', 'mshot', 'mshat']);
 export const raidHitDmg = (k, frac, D, av, rage) => { if (D.god) return 0; const r = rage ? RAID.rage.atk : 1; if (RAID_STRONG.has(k)) return Math.round(D.maxHp * frac * r);
   const [ah, ad, am] = av || [], mg = RAID_MAG.has(k), my = mg ? D.mdef : D.def, avg = (mg ? am : ad) ?? my; return Math.max(1, Math.round((ah || D.maxHp) * frac * r * (100 + (avg || 0)) / (100 + (my || 0)) * (.9 + Math.random() * .2))); };
-export const RAID_HIT = { mbeam: .36, mshat: .14, mrefl: .6, mleap: .22, msplit: .5, mray: .07, mshot: .3,  doom: .5, rstep: .3, ramp: .38, dive: RDIVE.hit, breath: .36, meteor: .3, tail: .4, roar: .12, slam: .4, rock: .28, swing: .36, quake: .34, charge: .45, spin: .32, frost: .3, beam: .42, nova: .36 };
+export const RAID_HIT = { lrush: .38, lfloor: .2, mbeam: .36, mshat: .14, mrefl: .6, mleap: .22, msplit: .5, mray: .07, mshot: .3,  doom: .5, rstep: .3, ramp: .38, dive: RDIVE.hit, breath: .36, meteor: .3, tail: .4, roar: .12, slam: .4, rock: .28, swing: .36, quake: .34, charge: .45, spin: .32, frost: .3, beam: .42, nova: .36 };
 // 2026-11-22 서리 해골 군주 · 해골 병사. 해골 체력 = 참가자 평균 초당 피해 × hpSec(5초) × 종류 배율
 //   마릿수는 인원에 맞춤 (사용자: 혼자도 깰 수 있게): 혼자 3 · 2명 4 · 3명 5 · 4명 6 · 5명부터 7. 거인은 5마리 이상일 때만
 //   해골이 하나라도 살아 있으면 서리 해골 군주가 1초에 최대 체력의 heal만큼 회복. 해골 공격 피해 = 내 최대 체력 × dmg
@@ -2203,6 +2219,7 @@ export const MIRROR = {
   ult: { helpK: .5, at: .1, dur: 20, n: 6, hpSec: 2.4, every: 1.5, warn: 1.2, w: .7, fail: .8, grog: 10, intro: 2 },   // 마지막 거울
   crowd: n => Math.max(1, Math.pow(Math.max(1, n), .7)),            // 참여 인원 보정
 };
+export const LICH_BLIZ = { dur: 6, slow: .65, tick: .5, hit: .02 };   // 2026-12-03 블리자드: 6초 동안 이동 -65% · 0.5초마다 최대 체력 2% (총 24%, 막기 · 회피 무시)
 export const LICH = { heal: .008, hpSec: 5, skMin: 3, skMax: 7, beamY: 2.4, beamLen: 20, novaY: 0,
   sk: { 1: { n: '해골 병사', hp: 1, dmg: .04, gap: 1.6, range: 1.15, spd: 2.1 }, 2: { n: '해골 궁수', hp: .8, dmg: .035, gap: 2.6, range: 6.5, spd: 1.6 }, 3: { n: '해골 거인', hp: 2.2, dmg: .08, gap: 2.8, range: 1.6, spd: 1.3 } } };   // 2026-11-22 혼자 시험해 보니 너무 아파서 줄임
 export const lichSkHp = (avgDps, k) => Math.round(avgDps * LICH.hpSec * (LICH.sk[k]?.hp || 1));
