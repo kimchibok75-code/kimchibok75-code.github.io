@@ -632,6 +632,20 @@ for (const b of [{ id: 'restaurant', name: '레스토랑', icon: '🍽️', x: 2
   }
 }
 
+// 35) 2026-12-03 사용자: 🐾 펫샵 (이벤트 상점 오른쪽 위 풀밭, 그림 내 디자인2/펫샵.png → bld2-art.py petshop). 아직 준비 중 (soon = 공사중 표지판)
+//     맨 마지막이라 나무 · 돌 번호 그대로 (자리 위 캘 수 있는 것은 off, 꾸밈 나무는 치움). 문 → 이벤트 상점 앞 길
+{
+  const b = { id: 'petshop', name: '펫샵', icon: '🐾', x: 59, y: 18, w: 5, h: 4, soon: 1 };
+  const near = (x, y) => x >= b.x - 1 && x <= b.x + b.w && y >= b.y - 1 && y <= b.y + b.h;
+  for (let k = DECO.length - 1; k >= 0; k--) { const d = DECO[k]; if (near(d.x, d.y)) { if (tileAt(d.x, d.y) !== WATER) solid[d.y * MW + d.x] = 0; DECO.splice(k, 1); } }
+  for (const n of NODES) if (!n.off && near(n.x, n.y)) { n.off = true; if (tileAt(n.x, n.y) !== WATER) solid[n.y * MW + n.x] = 0; }
+  b.door = { x: b.x + Math.floor(b.w / 2), y: b.y + b.h }; BUILDINGS.push(b);
+  road([[61.5, 22.6], [60.6, 25.2], [57.5, 27.6]], .9, 43);
+  for (let k = DECO.length - 1; k >= 0; k--) { const d = DECO[k]; if (tileAt(d.x, d.y) === PATH) { solid[d.y * MW + d.x] = 0; DECO.splice(k, 1); } }
+  for (const n of NODES) if (!n.off && tileAt(n.x, n.y) === PATH) { n.off = true; solid[n.y * MW + n.x] = 0; }
+  for (const q of BUILDINGS) for (let y = q.y; y < q.y + q.h; y++) for (let x = q.x; x < q.x + q.w; x++) solid[y * MW + x] = 1;
+}
+
 export const JOB_CENTER = { id: 'jobc', name: '전직 센터', icon: '🎖️', x: 34, y: 8, w: 11, h: 4, door: { x: 39, y: 12 } };
 export const GATHER_AREAS = [
   { id: 'smallforest', room: -5, name: '작은 숲', kind: 'tree', rareMul: 1.5, extraMul: 1.5,
