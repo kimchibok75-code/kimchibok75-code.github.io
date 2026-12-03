@@ -3736,7 +3736,7 @@ const LF_X = 10, lf5k = () => (LF5.on ? LF_X : 1);   // 2026-11-27 사용자: 5�
 import { vfxUp, vfxCast, vfxHit, vfxDraw, vfxClear, vfxEnv, vfxLevel, vfxTint, vfxOn, lite, fairyStart, fairyFollow, fairyShot } from './assets/js/game-vfx.js?v=__BUILD__';   // 2026-11-21 스킬 이펙트
 import { fishGear, farmGear, GEAR_LV, cafeCap, cafeLvRaw, FISH_TV, CROP_TV, gTier, rollFish, rollCrop, fishWait, FISH_PRICE_MAX } from './assets/js/game-rules.js?v=__BUILD__';   // 2026-11-29 생활 수입 개편 · 레벨 제한
 import { JOB_SK_KILLS, PULL_NS, RAID_GOLD, NPC_N, setJobSale, jobSaleOn, JOB_SALE, wishCd, wishReadyAt, WOLF_PET, wolfPick, wolfPetOf, SKIN_PRESET, JOB_KING, kwNeedAsk, JOB_OPEN, JOBS, JOB_REQ, JOB_SK, JOB_SKD, jobSkEff, jobSkDef, JOB_AW, jobCost, jobPickCost, jobHad, jobOf, jobKills, jobSkN, jobSkHas, jobSkReq, jobSkOk, jobReady, gdgDerive } from './assets/js/game-rules.js?v=__BUILD__';   // 2026-11-23 전직 · 황금 던전 버프 빼기
-import { jfxPet, SUMMON_SLOTS, JOB_COL, jfxLoad, jfxArt, jfxEmb, jfxLevel, jfxOn, jfxAggro, jfxStormCast, jfxStormHit, jfxAwake, jfxAura, jfxPull, jfxDrawGround, jfxDraw, jfxClear, jfxSanctCast, jfxSanct, jfxSanctEnd, jfxDrag, jfxJudgeCast, jfxJudgeHit, jfxLightSlash, SANCT_R, jfxGraspCast, jfxGrasp, jfxGraspEnd, jfxCurseCast, jfxCurse, jfxCurseHit, jfxHerdCast, jfxHerd, jfxHerdEnd, jfxGustStart, jfxGustTick, jfxGustDraw, jfxWildHit, jfxRide, RIDE_UP } from './assets/js/game-jobfx.js?v=__BUILD__';   // 2026-11-23 전직 스킬 연출 · 소환수 이미지 슬롯
+import { jfxLureCast, jfxLureEnd, jfxLure, jfxStreak, jfxBarrCast, jfxGhostStep, jfxPet, SUMMON_SLOTS, JOB_COL, jfxLoad, jfxArt, jfxEmb, jfxLevel, jfxOn, jfxAggro, jfxStormCast, jfxStormHit, jfxAwake, jfxAura, jfxPull, jfxDrawGround, jfxDraw, jfxClear, jfxSanctCast, jfxSanct, jfxSanctEnd, jfxDrag, jfxJudgeCast, jfxJudgeHit, jfxLightSlash, SANCT_R, jfxGraspCast, jfxGrasp, jfxGraspEnd, jfxCurseCast, jfxCurse, jfxCurseHit, jfxHerdCast, jfxHerd, jfxHerdEnd, jfxGustStart, jfxGustTick, jfxGustDraw, jfxWildHit, jfxRide, RIDE_UP } from './assets/js/game-jobfx.js?v=__BUILD__';   // 2026-11-23 전직 스킬 연출 · 소환수 이미지 슬롯
 import { iconize, preloadIcons, fillTextIco, measureTextIco, drawIco, emojiKey, ico, icoImgFlat, setIconOverride } from './assets/js/game-icons.js?v=__BUILD__';
 import { JOB_CENTER, GATHER_AREAS, gatherAreaInRoom, G, PATH, WATER, STONE, SOIL, DOCK, SAND, GRAVEL, FOREST, tileAt, isSolid, noise2, inCore, BUILDINGS as MAP_BUILDINGS, SPOTS, PORTAL, BACK, FISH_AT, PLOTS, BENCHES, NODES, DECO,
   HOUSE_W, HOUSE_H, DPORTAL, ROOM_W as ROOM_W0, ROOM_H as ROOM_H0, ROOM_DOOR as ROOM_DOOR0, soft, PLAZA_C, PLAZA_R, nearWater, waterIn, shoreNear, seaAt, coastY, SEA_AT, fishShadows, FSHADOW } from './assets/js/game-map.js?v=__BUILD__';
@@ -6980,12 +6980,12 @@ function updateRaid(dt) {
   }
   if (RD.boss === 'lich') lichStill(dt, e, live);
   if (RD.boss === 'ogre') ogTick(dt, e, live); else if (RD.ox || RD.od || RD.ocr) ogTick(dt, e, false);   /* 드래곤 급강하 자국도 움직임만 */   // 2026-11-25 오우거: 파편 · 난동 돌진 · 멈추면 노림
-  if (RD.ride > 0 && ((RD.ride -= dt) <= 0 || RD.dead)) RD.ride = 0;   // 2026-11-23 늑대 질풍: 늑대 타기
+  if (RD.ride > 0 && ((RD.ride -= dt) <= 0 || RD.dead)) RD.ride = 0; if (RD.barr > 0) RD.barr -= dt;   // 2026-11-23 늑대 질풍: 늑대 타기
   if (!RD.dead && (mwJailed() || RD.stunT > 0)) { me.moving = false; RD.goal = null; }   /* 2026-11-28 산산조각 기절도 */   // 2026-11-28 거울 감옥에 갇히면 못 움직이고 못 때림
   else if (!RD.dead) {
     me.hp = Math.min(D.maxHp, me.hp + D.maxHp * .01 * dt);   // 아주 조금씩 회복
     // 움직이기: 화살표·끌기 → 그 방향, 바닥 누르기 → 그 자리. 안 움직이면 자동으로 드래곤에게 다가가서 공격
-    const sd = mwRev(steerDir()); let vx = 0, vy = 0, sp = 165 * D.spd * (me.jn === 2 ? JUMP.air2 : me.jn ? JUMP.air : 1) * (RD.ride > 0 ? 1.6 : 1);   // 2026-11-20 마을과 같은 걷기·점프 속도 (늑대를 타면 1.6배)
+    const sd = mwRev(steerDir()); let vx = 0, vy = 0, sp = 165 * D.spd * (me.jn === 2 ? JUMP.air2 : me.jn ? JUMP.air : 1) * (RD.ride > 0 || RD.barr > 0 ? 1.6 : 1);   // 2026-11-20 마을과 같은 걷기·점프 속도 (늑대를 타면 1.6배)
     if (sd) { const l = Math.hypot(sd[0], sd[1]) || 1; vx = sd[0] / l; vy = sd[1] / l; RD.goal = null; RD.ctl = .9; }
     else if (RD.goal) { const dx = RD.goal.x - me.x, dy = RD.goal.y - me.y, d = Math.hypot(dx, dy); if (d < 4) RD.goal = null; else { vx = dx / d; vy = dy / d; RD.ctl = .9; } }
     else if (!RD.man && (RD.ctl -= dt) <= 0 && live && lichTgt()) {   // 2026-11-22 서리 해골 군주: 해골 병사부터 (근접은 옆으로, 원거리는 7칸 안까지)
@@ -10471,17 +10471,22 @@ function raidSkillTick(dt, D, D0, live, near) {
   if (mwEv()?.k === 'self') return;   // 2026-11-28 일그러진 자아: 스킬(광역 포함)은 쉼, 고른 분신만 기본 공격
   let ready = null;
   // 2026-11-23 사용자: 레이드에서도 팔라딘 스킬을 씀 → 광역 공격(storm)은 모든 직업이 보스에게, 어그로는 팔라딘 성역(sanct)만 (끌어올 몬스터가 없어 연출만)
-  for (const k of D.skills) if (!(RD.cd[k.s.id] > 0) && (k.s.k !== 'aggro' || k.p.sanct || k.p.grasp || k.p.herd) && (k.s.k !== 'heal' || me.hp < D.maxHp * .7) && (k.s.k !== 'shield' || !(RD.sh > 0)) && (!ready || k.p.cd > ready.p.cd)) ready = k;
+  for (const k of D.skills) if (!(RD.cd[k.s.id] > 0) && (k.s.k !== 'aggro' || k.p.sanct || k.p.grasp || k.p.herd || k.p.lure) && (k.s.k !== 'heal' || me.hp < D.maxHp * .7) && (k.s.k !== 'shield' || !(RD.sh > 0)) && (!ready || k.p.cd > ready.p.cd)) ready = k;
   if (ready) raidSkill(ready, D, D0);
 }
 // 2026-11-23 레이드의 전직 스킬: 광역 공격 = 보스(+ 해골 병사)에게 타격마다 피해, 팔라딘 성역 = 맵 가운데 대검·장막 연출
 // 2026-11-23 사용자: 전직 스킬은 다른 사람에게도 보이게, 같은 스킬은 하나만 (워록 둘이 써도 손아귀·저주는 하나). 피해는 각자 그대로
-const JFX_K = p => p.sanct ? 'sanct' : p.grasp ? 'grasp' : p.herd ? 'herd' : p.judge ? 'judge' : p.curse ? 'curse' : p.gust ? 'gust' : '';
+const JFX_K = p => p.lure ? 'lure' : p.barr ? 'barr' : p.sanct ? 'sanct' : p.grasp ? 'grasp' : p.herd ? 'herd' : p.judge ? 'judge' : p.curse ? 'curse' : p.gust ? 'gust' : '';
 function jfxClaim(k, dur) { const J = RD.jfxOn || (RD.jfxOn = {}), t = performance.now() / 1000; if (!k || J[k] > t) return false; J[k] = t + dur; return true; }
 function raidJobVis(k, x, y, dur, n) {   // 연출만 (나·다른 사람 같이)
-  if (k === 'sanct' || k === 'grasp' || k === 'herd') {
-    const z = { x: RW() / 2, y: RH() / 2, age: 0, left: dur, k }; (RD.zones ||= {})[k] = z; zoneCast(z); sfx(k === 'grasp' ? 'jGrasp' : k === 'herd' ? 'jHowl' : 'jSanct');
+  if (k === 'sanct' || k === 'grasp' || k === 'herd' || k === 'lure') {
+    const z = { x: RW() / 2, y: RH() / 2, age: 0, left: dur, k }; (RD.zones ||= {})[k] = z; zoneCast(z); sfx(k === 'grasp' ? 'jGrasp' : k === 'herd' ? 'jHowl' : k === 'lure' ? 'warp' : 'jSanct');
     RD.q.push({ t: .42, f: () => { RD.shake = Math.max(RD.shake || 0, 14); sfx(k === 'grasp' ? 'jGraspHit' : k === 'herd' ? 'jBite' : 'jSanctHit'); } }); return;
+  }
+  if (k === 'barr') {   // 2026-12-03 래피드슈터 무한 탄막: 보스 쪽으로 하늘색 화살 줄기 (연출만)
+    jfxBarrCast(x, y); sfx('jVolley'); const B0 = DRAGON();
+    for (let i = 0, N = Math.round(dur / .05); i < N; i++) RD.q.push({ t: .1 + i * .05, f: () => { if (!RD || RD.ended) return; const a = Math.random() * 6.283, r = 40 + Math.random() * 60; jfxStreak(x + Math.cos(a) * 20, y - 30, B0.x + (RD.ldx || 0) + Math.cos(a) * r, B0.y + (RD.ldy || 0) - 60 + Math.sin(a) * r * .5, .14); } });
+    return;
   }
   if (k === 'judge') { jfxJudgeCast(x, y); sfx('jJudge'); } else if (k === 'curse') { jfxCurseCast(x, y); RD.curse = curseMake(RW(), RH(), dur + .6); sfx('jCurse'); } else if (k === 'gust') { jfxGustStart(x, y, dur + .4, true); sfx('jGust'); } else return;
   const N = Math.max(1, n), step = dur / N, B0 = DRAGON();
@@ -10500,18 +10505,19 @@ function raidJobCast(s, p, D, D0) {
   if (s.k === 'aggro') { if (own) raidJobVis(k, me.x, me.y, p.dur, 1); return; }
   if (s.k !== 'storm') return;
   const n = Math.max(1, p.n), step = p.dur / n;
+  if (p.barr) RD.barr = p.dur + .4;   // 2026-12-03 무한 탄막: 이동 1.6배 (늑대는 안 탐)
   if (p.gust) RD.ride = p.dur + .4;   /* 늑대를 타는 건 내 것이라 늘 (다른 사람에게도 보이게 raidSend의 r) */
   if (own) raidJobVis(k, me.x, me.y, p.dur, n); else if (!k) { jfxStormCast(p.job, me.x, me.y); sfx('boom'); }
   RD.shake = Math.max(RD.shake || 0, 9);
-  for (let i = 0; i < n; i++) RD.q.push({ t: (p.judge ? .55 : p.curse ? .4 : p.gust ? .25 : .1) + i * step, f: () => {
+  for (let i = 0; i < n; i++) RD.q.push({ t: (p.judge ? .55 : p.curse ? .4 : p.gust || p.barr ? .25 : .1) + i * step, f: () => {
     if (!RD || RD.ended) return;
     const bt = RD.bt > 0, ab = (1 + (bt ? RD.batk : 0) / 100);
     let d = D.hit * p.m / n * ab * jobSkMul(p, D), crit = false;
-    if (p.judge || p.curse || p.gust) { if (spHit(D, RD.spb > 0)) { d *= D.spMul; crit = true; } else { const cm = critHit(D, bt ? RD.bcrit : 0); if (cm) { d *= cm; crit = true; } } }   // 2026-11-23 필살기 먼저   // 심판의 빛: 타격마다 치명타를 굴림
+    if (p.judge || p.curse || p.gust || p.barr) { if (spHit(D, RD.spb > 0)) { d *= D.spMul; crit = true; } else { const cm = critHit(D, bt ? RD.bcrit : 0); if (cm) { d *= cm; crit = true; } } }   // 2026-11-23 필살기 먼저   // 심판의 빛: 타격마다 치명타를 굴림
     else d *= critExp(D, bt ? RD.bcrit : 0);   // 다른 직업: 치명타 평균값 (사냥터와 같음)
     const bd = Math.max(1, Math.round(d * (1 + (D.bossP || 0) / 100) * RDEF())); RD.acc += bd;
     const B = { x: D0.x + (RD.ldx || 0), y: D0.y + (RD.ldy || 0), d: { s: 2.2 } };
-    if (!k) jfxStormHit(p.job, i, n, B);   /* 팔라딘·워록·와헌 타격 연출은 raidJobVis가 (하나만) */
+    if (!k) jfxStormHit(p.job, i, n, B); else if (k === 'barr' && !own) jfxStreak(me.x, me.y - 30, B.x, B.y - 60, .14);   /* 팔라딘·워록·와헌 타격 연출은 raidJobVis가 (하나만) */
     if (RD.sk) for (const o of RD.sk.values()) if (o.die == null) { lichDeal(o, Math.max(1, Math.round(d * RDEF()))); if (p.judge && own) jfxJudgeHit(i, n, { x: o.x, y: o.y, d: { s: 1 } }); }   // 해골 병사도 모두 맞음
     raidFloat(B.x, B.y - 140, crit ? `치명 ${dj(bd).toLocaleString()}!` : dj(bd).toLocaleString(), crit ? '#ffd166' : '#fff2b0', crit ? 26 : 22);
     RD.shake = Math.max(RD.shake || 0, i === n - 1 ? 16 : 11); sfx('boom'); sfx(crit ? 'crit' : 'hit');
@@ -10519,7 +10525,7 @@ function raidJobCast(s, p, D, D0) {
 }
 function raidSkill({ s, p }, D, D0) {
   RD.cd[s.id] = p.cd; RD.skT = .7; sfx('skill');
-  const TJ = jobTint(), col = TJ === 'lite' ? '#ffe9a0' : TJ === 'purple' ? '#d2b4ff' : TJ === 'green' ? '#b8e88a' : SK_COL[s.cls] || '#ffcf5a'; vfxTint(TJ);   // 2026-11-23 팔라딘: 레이드에서도 빛노란 이펙트
+  const TJ = jobTint(), col = TJ === 'lite' ? '#ffe9a0' : TJ === 'purple' ? '#d2b4ff' : TJ === 'green' ? '#b8e88a' : TJ === 'sky' ? '#bfe9ff' : SK_COL[s.cls] || '#ffcf5a'; vfxTint(TJ);   // 2026-11-23 팔라딘: 레이드에서도 빛노란 이펙트
   if (s.job) return raidJobCast(s, p, D, D0);
   raidFloat(me.x, me.y - 86, `${s.i} ${s.n}!`, col, 17); RD.fx.push({ k: 'ring', x: me.x, y: me.y - 20, c: col, r: 44, t: 0, life: .45 }); me.swing = .22;
   const SK = RD.skTgt?.die == null ? RD.skTgt : null;   // 2026-11-22 서리 해골 군주: 해골 병사가 목표면 스킬도 해골에게
@@ -11214,6 +11220,7 @@ function shoot(m, D) {
   HT.shots.push({ k: D.magic ? 'magic' : 'arrow', x: sx, y: sy, m, h: rollHit(D, m), sp: 560, t: 0, a: 0 });   // 2026-11-24 마법 구슬도 화살과 같은 속도 (예전 360: 느려서 목표가 먼저 죽는 일이 잦았음)
   if (D.magic) { fxBurst(sx, sy, '#b98cff', 6, 70, 2.6, 0); fxRing(sx, sy, '#d8c2ff', 10, .2); }
   else fxBurst(sx, sy, '#ffffff', 3, 50, 2, 0);
+  if (!D.magic && jobTint() === 'sky') rsGhost(sx, sy, m, 2, .03);   // 2026-12-03 래피드슈터 초고속 사격: 보이는 화살만 3발 (피해는 1발 그대로)
 }
 // 2026-11-28 제보(민대21): 중간 보스가 나오자마자 쓰러짐 → 사용자 결정: 보스는 나오고 3초 동안 무적 (그 뒤 강해서 일찍 잡는 건 그대로)
 //   applyHit이 피해를 막고, 다른 길로 들어온 피해도 매 장면 체력을 가득으로 되돌림. 화면 전투만 (보상은 서버 그대로)
@@ -11258,7 +11265,7 @@ function updateHunt(dt) {
   // 스킬: 쿨타임 줄이기 · 예약된 연타 처리 · 현황판 아이콘
   for (const k of D.skills) HT.cd[k.s.id] = (HT.cd[k.s.id] || 0) - dt;
   if (HT.bt > 0) HT.bt -= dt; if (HT.spb > 0) HT.spb -= dt;
-  if (HT.aw > 0) HT.aw -= dt; if (HT.ag > 0) HT.ag -= dt; if (HT.ride > 0) HT.ride -= dt;   // 2026-11-23 전직 각성 · 광역 어그로 남은 초
+  if (HT.aw > 0) HT.aw -= dt; if (HT.ag > 0) HT.ag -= dt; if (HT.ride > 0) HT.ride -= dt; if (HT.barr > 0) barrTick(dt);   // 2026-11-23 전직 각성 · 광역 어그로 남은 초
   if (HT.sanct) { HT.sanct.age += dt; if (HT.ag <= 0) { zoneEnd(HT.sanct); HT.sanct = null; } }
   if (HT.curse) { HT.curse.age += dt; if ((HT.curse.left -= dt) <= 0) HT.curse = null; }   // 2026-11-23 워록 죽음의 저주 (사슬 · 해골 인장)   // 팔라딘 성역이 끝나면 대검이 빛 알갱이로 흩어짐
   fairyFollow(me.x, me.y - (me.jz || 0)); if (HT.fy) fairyTick(dt, D);
@@ -11270,12 +11277,12 @@ function updateHunt(dt) {
   upSurvive(dt, D);   // 2026-11-24 전직 Lv.120 생존 효과
   if (HT.svm) svStep(dt);
   else if (HT.manual) manualHunt(dt, D);
-  else if (tg && HT.ride > 0) {   // 2026-11-23 늑대 질풍: 늑대를 타고 목표 둘레를 빠르게(2.4배) 돌면서 멈추지 않고 쏨
+  else if (tg && (HT.ride > 0 || HT.barr > 0)) {   // 2026-11-23 늑대 질풍: 늑대를 타고 목표 둘레를 빠르게(2.4배) 돌면서 멈추지 않고 쏨
     if (steerDir()) autoHint();
     const inX = x => Math.max(1.5 * T, Math.min((HW - 1.5) * T, x)), inY = y => Math.max(2 * T, Math.min((HH - 1.2) * T, y));
     if (HT.rideA == null) { HT.rideA = Math.atan2(me.y - tg.y, me.x - tg.x); HT.rideS = Math.random() < .5 ? 1 : -1; }
     HT.rideA += dt * 1.5 * HT.rideS;
-    const RR = 3.2 * T, px = inX(tg.x + Math.cos(HT.rideA) * RR), py = inY(tg.y + Math.sin(HT.rideA) * RR * .6), vx = px - me.x, vy = py - me.y, vd = Math.hypot(vx, vy) || 1, sp = 125 * D.spd * 2.4 * dt * mvMul(), st = Math.min(sp, vd);
+    const RR = 3.2 * T, px = inX(tg.x + Math.cos(HT.rideA) * RR), py = inY(tg.y + Math.sin(HT.rideA) * RR * .6), vx = px - me.x, vy = py - me.y, vd = Math.hypot(vx, vy) || 1, sp = 125 * D.spd * (HT.barr > 0 ? 1.6 : 2.4) * dt * mvMul(), st = Math.min(sp, vd);
     me.x += vx / vd * st; me.y += vy / vd * st; me.moving = st > .4; if (Math.abs(vx) > 2) me.dir = vx < 0 ? -1 : 1; HT.chase = false; HT.back = 0;
     const d = Math.hypot(tg.x - me.x, tg.y - me.y);
     if (HT.atkT <= 0 && d < 6.5 * T) { HT.atkT = D.gap; shoot(tg, D); }
@@ -11368,9 +11375,9 @@ function hitMon(m, D) { me.swing = .18; me.lunge = .12; const h = rollHit(D, m);
   if (liteJob()) jfxLightSlash(me.x + (me.dir || 1) * 8, me.y - 22, m.x, m.y - 20 * m.d.s); }   // 2026-11-23 팔라딘 기본 공격: 빛으로 앞을 가름
 // 2026-11-23 팔라딘(빛노란 전직)인지: 전직이 열려 있고 · 팔라딘이고 · 그 계열(검) 클래스를 들고 있을 때 → 모든 스킬 이펙트가 빛노란색
 // 2026-11-23 끌기 구역 (팔라딘 성역 · 워록 죽음의 손아귀): Z = { x, y, age, k: 'sanct' | 'grasp' } — 그리기만 다름
-const zoneCast = Z => (Z.k === 'grasp' ? jfxGraspCast(Z.x, Z.y) : Z.k === 'herd' ? jfxHerdCast(Z.x, Z.y) : jfxSanctCast(Z.x, Z.y));
-const zoneEnd = Z => (Z.k === 'grasp' ? jfxGraspEnd(Z.x, Z.y) : Z.k === 'herd' ? jfxHerdEnd(Z.x, Z.y) : jfxSanctEnd(Z.x, Z.y));
-const zoneDraw = (layer, Z, left, mons) => (Z.k === 'grasp' ? jfxGrasp(ctx, layer, Z.x, Z.y, clock, left, Z.age, mons, clock) : Z.k === 'herd' ? jfxHerd(ctx, layer, Z.x, Z.y, clock, left, Z.age, mons) : jfxSanct(ctx, layer, Z.x, Z.y, clock, left, Z.age, mons));   // 2026-11-23 와일드헌터 늑대 몰이 (herd)
+const zoneCast = Z => (Z.k === 'lure' ? jfxLureCast(Z.x, Z.y) : Z.k === 'grasp' ? jfxGraspCast(Z.x, Z.y) : Z.k === 'herd' ? jfxHerdCast(Z.x, Z.y) : jfxSanctCast(Z.x, Z.y));
+const zoneEnd = Z => (Z.k === 'lure' ? jfxLureEnd(Z.x, Z.y) : Z.k === 'grasp' ? jfxGraspEnd(Z.x, Z.y) : Z.k === 'herd' ? jfxHerdEnd(Z.x, Z.y) : jfxSanctEnd(Z.x, Z.y));
+const zoneDraw = (layer, Z, left, mons) => (Z.k === 'lure' ? jfxLure(ctx, layer, Z.x, Z.y, clock, left, Z.age, mons) : Z.k === 'grasp' ? jfxGrasp(ctx, layer, Z.x, Z.y, clock, left, Z.age, mons, clock) : Z.k === 'herd' ? jfxHerd(ctx, layer, Z.x, Z.y, clock, left, Z.age, mons) : jfxSanct(ctx, layer, Z.x, Z.y, clock, left, Z.age, mons));   // 2026-11-23 와일드헌터 늑대 몰이 (herd)
 // 2026-11-23 와일드헌터 늑대 질풍: 이번에 늑대가 물어뜯을 몬스터 (화면 근처 살아 있는 것 중 무작위 최대 5)
 function gustTargets() { const L = HT.mons.filter(m => !m.dead && Math.hypot(m.x - me.x, m.y - me.y) < 14 * T); for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } return L.slice(0, 5); }
 // 워록 죽음의 저주: 맵 가장자리(사이드)에 크게 걸친 사슬 (W×H 맵). 2026-11-23 사용자 그림: 왼쪽 위 모서리 · 오른쪽 옆 · 왼쪽 아래 모서리를 비스듬히 가로지름
@@ -11505,10 +11512,10 @@ function skPick(D, tg, okOf, first) {
 function castSkill({ s, p }, tg, D) {
   sfx('skill');
   HT.cd[s.id] = p.cd;
-  const TJ = jobTint(), col = TJ === 'lite' ? '#ffe9a0' : TJ === 'purple' ? '#d2b4ff' : TJ === 'green' ? '#b8e88a' : SK_COL[s.cls], cy = y => y - 22; vfxTint(TJ);   // 2026-11-23 팔라딘: 모든 스킬 이펙트 빛노란색
+  const TJ = jobTint(), col = TJ === 'lite' ? '#ffe9a0' : TJ === 'purple' ? '#d2b4ff' : TJ === 'green' ? '#b8e88a' : TJ === 'sky' ? '#bfe9ff' : SK_COL[s.cls], cy = y => y - 22; vfxTint(TJ);   // 2026-11-23 팔라딘: 모든 스킬 이펙트 빛노란색
   if (s.job) return jobCast(s, p, D);   // 2026-11-23 전직 스킬 (절제된 연출, 아래)
   floatText(me.x, me.y - 80, `${s.i} ${s.n}!`, col, 17, 1.1, true); fxRing(me.x, cy(me.y), col, 44, .45); me.swing = .22;
-  if (p.up && (p.spin || p.spread || p.boom)) return upCast(s, p, tg, D, col);   // 2026-11-24 전직 Lv.120 강화 스킬
+  if (p.up && (p.spin || p.spread || p.boom || p.limit)) return upCast(s, p, tg, D, col);   // 2026-11-24 전직 Lv.120 강화 스킬
   if (p.dash && tg && !tg.dead) {   // 돌진: 몬스터 바로 앞까지
     const dx = tg.x - me.x, dy = tg.y - me.y, d = Math.hypot(dx, dy) || 1, stop = Math.min(d, 20 + tg.d.s * 10);
     HT.dash = { x0: me.x, y0: me.y, x1: tg.x - dx / d * stop, y1: tg.y - dy / d * stop, t: 0, dur: .16, tg, stop: 20 + tg.d.s * 10 };   /* 2026-11-24 목표를 따라가고, 도착하면 벰 (go) */ me.dir = dx < 0 ? -1 : 1; sfx('warp');
@@ -11544,7 +11551,7 @@ function castSkill({ s, p }, tg, D) {
       if (meteor) { fxBurst(m.x, m.y - 10, '#ff9f43', 40, 360, 5); fxBurst(m.x, m.y - 10, '#ffd34d', 20, 220, 3); fxRing(m.x, m.y, '#ffb36b', 90, .5); fxShake(12); applyHit(m, h, D, 'magic'); }
       else if (s.cls === 'sword') { me.lunge = .12; applyHit(m, h, D, 'melee'); cleaveAround(m, h.dmg * (D.cleaveSk || 0), D); fxSlash(m.x, cy(m.y), -(me.dir || 1), col, true); }
       else if (p.chain) { if (i > 0 && prev) fxBolt(prev, m); applyHit(m, h, D, 'magic'); }   // 2026-11-21 첫 번개도 바로 (번개 이펙트가 내 손에서 바로 감)
-      else { const sx = me.x + (me.dir || 1) * 16, sy = me.y - 30; HT.shots.push({ k: s.cls === 'staff' ? 'magic' : 'arrow', x: sx, y: sy, m, h, sp: 620, t: 0, a: 0 }); }
+      else { const sx = me.x + (me.dir || 1) * 16, sy = me.y - 30; HT.shots.push({ k: s.cls === 'staff' ? 'magic' : 'arrow', x: sx, y: sy, m, h, sp: 620, t: 0, a: 0 }); if (s.cls === 'bow' && jobTint() === 'sky') rsGhost(sx, sy, m, RS_GHOST[s.id] || 0, .022); }
       if (i === 0 && p.stun) { m.atkT += p.stun; m.gT += p.stun; if (m.g?.ph === 'warn') { m.g = null; floatText(m.x, m.y - 64 * m.d.s, '기믹 끊음!', '#9fe0ff', 13, 1); } floatText(m.x, m.y - 50 * m.d.s, s.id === 'm_ice' ? '❄️ 얼음!' : '💫 기절!', '#9fe0ff', 14, 1); fxRing(m.x, m.y, '#9fe0ff', 30, .5); }
       if (s.id === 's_quake') { fxBurst(m.x, m.y, '#b08a5a', 24, 260, 4); fxShake(9); }
       if (p.dash) { fxBurst(m.x, m.y - 14, '#fff3c4', 14, 240, 3); fxShake(5); m.vx += (me.dir || 1) * 160; }
@@ -11561,10 +11568,32 @@ function castSkill({ s, p }, tg, D) {
 // ───────── ⭐ 전직 Lv.120 강화 스킬 (2026-11-24, 규칙 SK_UP) ─────────
 // 회전 베기: 둘레 SK_UP_R.spin칸 안 가까운 몬스터부터 최대 p.spin마리 · 연속 사격: 서로 다른 몬스터에게 먼저 (모자라면 앞 목표에게 다시)
 // 폭발하는 불덩이: 맞은 자리 SK_UP_R.boom칸 안 다른 몬스터 최대 p.boom마리 (주 목표는 폭발 피해 없음). 그림 원 크기 = 피해 범위
+// ───────── 🏹 래피드슈터 (2026-12-03): 보이는 화살만 많이 (피해 · 판정은 그대로) ─────────
+const RS_GHOST = { b_multi: 3, b_poison: 7, b_pierce: 19, b_rain: 9 };   // 진짜 화살 1발마다 더 보이는 수 (연속 사격 3 → 12 · 독화살 1 → 8 · 관통 1 → 20 · 화살비 5 → 50)
+function rsGhost(sx, sy, m, n, gap) { for (let i = 0; i < n; i++) HT.q.push({ t: (i + 1) * gap, f: () => { if (!HT || m.dead) return; const oy = (Math.random() - .5) * 14; jfxStreak(sx, sy + oy, m.x + (Math.random() - .5) * 10, m.y - 18 * m.d.s + oy * .5, .12); } }); }
+function barrTick(dt) {   // 무한 탄막: 0.05초마다 사방 360°로 화살 줄기 (가까운 몬스터 쪽이 많게)
+  HT.barr -= dt; HT.barrN = (HT.barrN || 0) + dt;
+  while (HT.barrN >= .05) { HT.barrN -= .05;
+    const live = HT.mons.filter(o => !o.dead && Math.hypot(o.x - me.x, o.y - me.y) < 8 * T), m = live.length && Math.random() < .6 ? live[Math.floor(Math.random() * live.length)] : null;
+    const a = m ? Math.atan2(m.y - me.y, m.x - me.x) : Math.random() * 6.283, L = m ? Math.hypot(m.x - me.x, m.y - me.y) + 20 : 4 * T + Math.random() * 3 * T;
+    jfxStreak(me.x, me.y - 30, me.x + Math.cos(a) * L, me.y - 30 + Math.sin(a) * L, .14); }
+  (HT.trail ||= []).push({ x: me.x, y: me.y, t: 0 });
+}
 const upAround = (x, y, r, skip = []) => HT.mons.filter(o => !o.dead && !skip.includes(o) && Math.hypot(o.x - x, o.y - y) < r + o.d.s * 8).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y));
 function upStun(m, sec) { m.atkT += sec; m.gT += sec; if (m.g?.ph === 'warn') { m.g = null; floatText(m.x, m.y - 64 * m.d.s, '기믹 끊음!', '#9fe0ff', 13, 1); } floatText(m.x, m.y - 50 * m.d.s, '💫 기절!', '#9fe0ff', 13, .9); }
 function upCast(s, p, tg, D, col) {
   const uc = JOBS[p.up]?.c || col;
+  if (p.limit) {   // 2026-12-03 래피드슈터 한계 돌파: 30발 연사 (공격 속도만큼 쿨타임 · 한 발 피해가 같이 줄어 초당 피해는 같음 — game-rules limitSk)
+    const first = tg && !tg.dead && Math.hypot(tg.x - me.x, tg.y - me.y) < 6 * T ? tg : upAround(me.x, me.y, 6 * T)[0]; if (!first) return;
+    sfx('jVolley'); fxShake(4);
+    for (let i = 0; i < p.n; i++) HT.q.push({ t: i * .03, f: () => {
+      let m = !first.dead ? first : upAround(me.x, me.y, 6 * T)[0]; if (!m) return;
+      me.dir = m.x < me.x ? -1 : 1; me.swing = .1; if (i % 5 === 0) sfx('jVolley');
+      const sx = me.x + (me.dir || 1) * 16, sy = me.y - 30 + ((i % 5) - 2) * 5;
+      HT.shots.push({ k: 'arrow', x: sx, y: sy, m, h: skHit(m, D, p.m), sp: 900, t: 0, a: 0, upHit: 1 });
+    } });
+    return;
+  }
   if (p.spin) {
     // 2026-11-25 사용자: 돌진이 없어진 줄 몰랐음 → 돌진 베기처럼 목표 앞까지 달려든 뒤 회전 베기
     if (p.dash && tg && !tg.dead && Math.hypot(tg.x - me.x, tg.y - me.y) > 34) {
@@ -11625,14 +11654,15 @@ function upSurvive(dt, D) {
   const k = D.skills.find(x => x.p.up && x.p.sv); if (!k) return;
   const stuck = HT.mons.filter(m => !m.dead && !(m.frz > 0) && !m.g?.under && Math.hypot(m.x - me.x, m.y - me.y) <= 26 + m.d.s * 10 + 14).length;
   if (stuck < SK_UP_R.near) return;
-  const U = SK_UP[k.s.cls];
+  const U = k.s;   // 2026-12-03 직업마다 다른 강화(래피드슈터 잔상 회피)도 같이: 강화된 스킬 정의 그대로
   if (U.sv === 'guard') {
     HT.guard = U.svSec; HT.svCd = U.svCd; sfx('crit'); fxShake(5);
     fxRing(me.x, me.y - 20, '#ff4a3a', 70, .45); fxRing(me.x, me.y - 20, '#ffb0a0', 46, .35); fxBurst(me.x, me.y - 24, '#ff6a5a', 16, 180, 3, 0);
     return floatText(me.x, me.y - 70, `🛡️ 받는 피해 −${U.svRed}%`, '#ff8a7a', 15, 1.1, true);
   }
-  const dst = svSpot(U.sv === 'dash'); if (!dst) return;   // 갈 곳이 없으면 보류 (쿨타임 안 씀)
+  const dst = svSpot(U.sv === 'dash' || U.sv === 'ghost'); if (!dst) return;   // 갈 곳이 없으면 보류 (쿨타임 안 씀)
   HT.svCd = U.svCd; HT.mt = null; HT.mgo = null; if (Math.abs(dst[0] - me.x) > 4) me.dir = dst[0] < me.x ? -1 : 1;
+  if (U.sv === 'ghost') { HT.svm = { x0: me.x, y0: me.y, x1: dst[0], y1: dst[1], t: 0, dur: .24, gh: 1 }; sfx('warp'); jfxGhostStep(me.x, me.y); return floatText(me.x, me.y - 62, '👥 잔상 회피!', '#bfe9ff', 15, 1, true); }   // 2026-12-03 래피드슈터
   if (U.sv === 'dash') { HT.svm = { x0: me.x, y0: me.y, x1: dst[0], y1: dst[1], t: 0, dur: .24 }; sfx('warp'); fxBurst(me.x, me.y - 6, '#e7eef5', 12, 160, 2.6, 0); return floatText(me.x, me.y - 62, '💨 대시!', '#cfe9ff', 15, 1, true); }
   const warp = (x, y) => { fxRing(x, y - 22, '#b06bff', 52, .45); fxRing(x, y - 22, '#e2c6ff', 30, .35); fxBurst(x, y - 22, '#b98bff', 22, 200, 3, 0); fxBurst(x, y - 22, '#ffffff', 6, 120, 2.2, 0); };
   warp(me.x, me.y); me.x = dst[0]; me.y = dst[1]; warp(me.x, me.y); HT.svImm = U.svImm; sfx('warp');
@@ -11653,7 +11683,7 @@ function jobCast(s, p, D) {
   if (s.k === 'aggro') {   // 광역 어그로: 켜져 있는 동안 사냥터의 모든 일반 몬스터(새로 생긴 것 포함)가 나에게 (보스는 빼고) — updateHunt의 pull
     HT.ag = p.dur; HT.agJob = p.job; const ms = HT.mons.filter(m => !m.dead && !m.boss);
     for (const m of ms) m.aggro = true;
-    if (p.sanct || p.grasp || p.herd) { const cx = HW * T / 2, cy = HH * T / 2; HT.sanct = { x: cx, y: cy, age: 0, k: p.grasp ? 'grasp' : p.herd ? 'herd' : 'sanct' }; zoneCast(HT.sanct); HT.q.push({ t: p.grasp ? .35 : .42, f: () => { fxShake(14); sfx(p.grasp ? 'jGraspHit' : p.herd ? 'jBite' : 'jSanctHit'); } }); sfx(p.grasp ? 'jGrasp' : p.herd ? 'jHowl' : 'jSanct'); }   /* 2026-11-25 전직 스킬 전용 소리 (game-sound.js j…) */   // 2026-11-23 워록 죽음의 손아귀도 같은 끌기 (가운데 검은 구체)   // 2026-11-23 팔라딘 성역 전개: 빛의 대검이 내리꽂힘 (사용자: 무조건 맵 가운데)
+    if (p.sanct || p.grasp || p.herd || p.lure) { const cx = HW * T / 2, cy = HH * T / 2; HT.sanct = { x: cx, y: cy, age: 0, k: p.lure ? 'lure' : p.grasp ? 'grasp' : p.herd ? 'herd' : 'sanct' }; zoneCast(HT.sanct); HT.q.push({ t: p.grasp ? .35 : .42, f: () => { fxShake(14); sfx(p.grasp ? 'jGraspHit' : p.herd ? 'jBite' : 'jSanctHit'); } }); sfx(p.grasp ? 'jGrasp' : p.herd ? 'jHowl' : 'jSanct'); }   /* 2026-11-25 전직 스킬 전용 소리 (game-sound.js j…) */   // 2026-11-23 워록 죽음의 손아귀도 같은 끌기 (가운데 검은 구체)   // 2026-11-23 팔라딘 성역 전개: 빛의 대검이 내리꽂힘 (사용자: 무조건 맵 가운데)
     else { jfxAggro(p.job, me.x, me.y, ms); fxShake(8); sfx('roar'); }
   } else if (s.k === 'awake') { HT.aw = p.dur; HT.awJob = p.job; HT.awMax = p.dur; jfxAwake(p.job, me.x, me.y); fxShake(6); sfx('levelup'); }
   else if (s.k === 'storm') {   // 전 맵 광역 공격: 총피해를 먼저 정하고(치명타는 기대값) 타수로 똑같이 나눔 → 직업마다 타수가 달라도 총피해 같음
@@ -11661,23 +11691,24 @@ function jobCast(s, p, D) {
     const base = D.hit * p.m * critExp(D, (bt ? HT.bcrit : 0) + (aw ? JOB_AW.crit : 0)) * (1 + ((bt ? HT.batk : 0) + (aw ? JOB_AW.atk : 0)) / 100) * jobSkMul(p, D);
     if (p.judge) { jfxJudgeCast(me.x, me.y); fxShake(9); sfx('jJudge'); }   // 2026-11-23 팔라딘 심판의 빛: 하늘에 거대한 문양
     else if (p.curse) { jfxCurseCast(me.x, me.y); HT.curse = curseMake(HT.gd ? GDW() : HW * T, HT.gd ? GDH() : HH * T, p.dur + .6);   /* 던전은 던전 크기로 */ fxShake(10); sfx('jCurse'); }
+    else if (p.barr) { jfxBarrCast(me.x, me.y); HT.barr = p.dur + .4; HT.barrN = 0; fxShake(6); sfx('jVolley'); }   // 2026-12-03 래피드슈터 무한 탄막: 이동 1.6배 + 0.05초마다 사방으로 화살 (연출, 실제 피해는 아래 50번)
     else if (p.gust) { jfxGustStart(me.x, me.y, p.dur + .4, true); HT.ride = p.dur + .4; HT.rideA = null; fxShake(6); sfx('jGust'); }   // 2026-11-23 와일드헌터 늑대 질풍 (사용자: 늑대 한 마리를 타고 빠르게 뛰어다니며 쏨)   // 2026-11-23 워록 죽음의 저주: 어둠이 솟고 맵에 사슬
     else { jfxStormCast(p.job, me.x, me.y); fxShake(7); sfx('boom'); }   // 하늘에 거대한 문양
-    for (let i = 0; i < n; i++) HT.q.push({ t: (p.judge ? .55 : p.curse ? .4 : p.gust ? .25 : .1) + i * step, f: () => {
+    for (let i = 0; i < n; i++) HT.q.push({ t: (p.judge ? .55 : p.curse ? .4 : p.gust || p.barr ? .25 : .1) + i * step, f: () => {
       if (!HT) return; let shown = 0;
-      const GT = p.gust ? gustTargets() : null; if (GT) jfxGustTick(GT);   /* 늑대 질풍: 이번에 늑대가 물어뜯는 몬스터(최대 5) — 숫자는 그 몬스터만 */ fxShake(p.judge ? (i === n - 1 ? 18 : 12) : p.curse ? (i === n - 1 ? 8 : 3) : i === n - 1 ? 9 : 4); sfx(p.judge ? 'jJudgeHit' : p.curse ? 'jCurseHit' : p.gust ? 'jBite' : i % 2 ? 'hit' : 'crit');
+      const GT = p.gust || p.barr ? gustTargets() : null; if (GT && p.gust) jfxGustTick(GT); else if (GT) for (const m of GT) jfxStreak(me.x, me.y - 30, m.x, m.y - 20 * m.d.s, .12);   /* 늑대 질풍: 이번에 늑대가 물어뜯는 몬스터(최대 5) — 숫자는 그 몬스터만 */ fxShake(p.judge ? (i === n - 1 ? 18 : 12) : p.curse ? (i === n - 1 ? 8 : 3) : i === n - 1 ? 9 : 4); sfx(p.judge ? 'jJudgeHit' : p.curse ? 'jCurseHit' : p.gust ? 'jBite' : i % 2 ? 'hit' : 'crit');
       for (const m of HT.mons) {
         if (m.dead) continue;
         const bm = m.boss ? 1 + (D.bossP || 0) / 100 : 1, tot = base * bm;
         let dmg = Math.max(1, Math.round(tot * (i + 1) / n) - Math.round(tot * i / n)), kind = '';   // 반올림을 누적으로 → 타수가 달라도 합이 정확히 같음
-        if (p.judge || p.curse || p.gust) {   // 2026-11-23 사용자: 심판의 빛(·죽음의 저주·늑대 질풍)은 몬스터·타격마다 치명타만 따로 굴림 (필살기 없음, 서버 hunt.js도 같게)
+        if (p.judge || p.curse || p.gust || p.barr) {   // 2026-11-23 사용자: 심판의 빛(·죽음의 저주·늑대 질풍)은 몬스터·타격마다 치명타만 따로 굴림 (필살기 없음, 서버 hunt.js도 같게)
           let d = D.hit * p.m / n * (1 + ((bt ? HT.batk : 0) + (aw ? JOB_AW.atk : 0)) / 100) * bm * jobSkMul(p, D);
           if (spHit(D, HT.spb > 0)) { d *= D.spMul; kind = 'sp'; } else { const cm = critHit(D, (bt ? HT.bcrit : 0) + (aw ? JOB_AW.crit : 0)); if (cm) { d *= cm; kind = 'crit'; } }   // 2026-11-23 필살기 먼저
           dmg = Math.max(1, Math.round(d));
         }
         const vis = GT ? GT.includes(m) : Math.hypot(m.x - me.x, m.y - me.y) < 13 * T;   // 이펙트는 화면 근처만 (피해는 모두)
         if (vis && !GT && shown < (p.judge || p.curse ? 20 : 12)) { if (p.judge) jfxJudgeHit(i, n, m); else if (p.curse) jfxCurseHit(m); else jfxStormHit(p.job, i, n, m); shown++; }
-        stormHit(m, dmg, D, vis, p.judge, kind, p.curse ? '#d2b4ff' : p.gust ? '#dff0c8' : '');
+        stormHit(m, dmg, D, vis, p.judge, kind, p.curse ? '#d2b4ff' : p.gust ? '#dff0c8' : p.barr ? '#d6f3ff' : '');
       }
     } });
   }
@@ -13099,7 +13130,7 @@ function manualHunt(dt, D) {
   if (left <= 0) return setManual(false, 'idle');
   HT.manT = (HT.manT || 0) - dt; if (HT.manT <= 0) { HT.manT = .25; $('#hbManT').textContent = left < 15 ? `${Math.ceil(left)}초 뒤 자동 전투` : '직접 조작 중'; }
   if (HT.dash) return;
-  const sp = 125 * D.spd * dt * mvMul() * (me.jn === 2 ? JUMP.air2 : me.jn ? JUMP.air : 1) * (HT.ride > 0 ? 2.4 : 1) /* 2026-11-23 늑대를 타면 수동 조작도 자동과 같은 2.4배 */, inX = x => Math.max(1.2 * T, Math.min((HW - 1.2) * T, x)), inY = y => Math.max(1.8 * T, Math.min((HH - 1) * T, y));
+  const sp = 125 * D.spd * dt * mvMul() * (me.jn === 2 ? JUMP.air2 : me.jn ? JUMP.air : 1) * (HT.ride > 0 ? 2.4 : HT.barr > 0 ? 1.6 : 1) /* 2026-11-23 늑대를 타면 수동 조작도 자동과 같은 2.4배 */, inX = x => Math.max(1.2 * T, Math.min((HW - 1.2) * T, x)), inY = y => Math.max(1.8 * T, Math.min((HH - 1) * T, y));
   const go = (dx, dy, st) => { const l = Math.hypot(dx, dy) || 1; me.x = inX(me.x + dx / l * st); me.y = inY(me.y + dy / l * st); me.moving = true; if (Math.abs(dx) > .15 * l) me.dir = dx < 0 ? -1 : 1; };
   const d = steerDir();
   if (me.jn === 2) {   // 2026-11-21 더블 점프 중: 방향을 천천히 바꿈 (airStep)
@@ -16058,7 +16089,7 @@ function renderCls() {
   { // 2026-11-23 사용자: 클래스 버튼 아래에 현재 직업 칸
     const el = $('#jobNow'), C = CLASSES[me.cls || 'sword'], j = JOB_OPEN ? jobOf(me) : '', J = j && JOBS[j], on = J && J.cls === (me.cls || 'sword');
     if (el) el.innerHTML = on
-      ? `<span class="jc-emb" style="--jc:${J.c}"><img src="assets/img/town/emb-${j}.webp" alt="" draggable="false"></span><span class="jn-t"><small>현재 직업</small><b>${J.n}</b></span><span class="jn-s">${C.n} 전직</span>`
+      ? `<span class="jc-emb" style="--jc:${J.c}"><img src="assets/img/town/emb-${j}.webp" alt="" draggable="false" onerror="this.replaceWith('${J.i}')"></span><span class="jn-t"><small>현재 직업</small><b>${J.n}</b></span><span class="jn-s">${C.n} 전직</span>`
       : `<span class="jn-ic">${C.i}</span><span class="jn-t"><small>현재 직업</small><b>${C.n}</b></span><span class="jn-s">${J ? `${J.n}은 ${CLASSES[J.cls].n}일 때만` : '전직 전'}</span>`;
     if (el) { el.style.setProperty('--jc', on ? J.c : '#8a8f99'); el.className = 'jobnow' + (on ? ` jn-on jn-${j}` : ''); }   // 2026-11-24 사용자: 스킬 칸처럼 직업 색 바탕
     if (el) el.hidden = !JOB_OPEN;   // 2026-11-23 전직 숨김 중엔 현재 직업 칸도 안 보임
@@ -19153,10 +19184,10 @@ function jcSheet(p, keep) {
       foot: bbtn('none', '✨ 전직하기', '준비 중', { wide: true, dis: true }), ready: jcPicReady(p) }, () => {}, keep);
   }
   // 2026-11-23 사용자: 열린 직업을 위로, 잠긴 직업(추후 업데이트)은 아래에 ??? 로 (이름·설명·스킬·아이콘 모두 가림)
-  const cur = jobOf(me), CJ = JOBS[cur], hid = k => !!JOBS[k].soon && k !== cur, mine = Object.keys(JOBS).filter(k => JOBS[k].cls === p.cls).sort((a, b) => hid(a) - hid(b));
+  const cur = jobOf(me), CJ = JOBS[cur], hid = k => !!(JOBS[k].soon || (JOBS[k].dev && !me.admin)) && k !== cur, mine = Object.keys(JOBS).filter(k => JOBS[k].cls === p.cls).sort((a, b) => hid(a) - hid(b));
   const sel = S.jcSel[p.cls] = mine.includes(S.jcSel[p.cls]) ? S.jcSel[p.cls] : mine.includes(cur) ? cur : mine.find(k => !hid(k)) || mine[0], SJ = JOBS[sel];
   const kills = jobKills(me, p.cls), lvOk = me.lv >= JOB_REQ.lv, kOk = kills >= JOB_REQ.kills, ready = lvOk && kOk, cost = jobPickCost(me, sel);   // 2026-11-23 사용자: 직업마다 처음 한 번은 무료
-  const emb = (k, big) => hid(k) ? `<span class="jc-emb q${big ? ' big' : ''}">?</span>` : `<span class="jc-emb${big ? ' big' : ''}" style="--jc:${JOBS[k].c}"><img src="assets/img/town/emb-${k}.webp" alt="" draggable="false"></span>`;   // 직업 문양 그림 (사용자 그림)
+  const emb = (k, big) => hid(k) ? `<span class="jc-emb q${big ? ' big' : ''}">?</span>` : `<span class="jc-emb${big ? ' big' : ''}" style="--jc:${JOBS[k].c}"><img src="assets/img/town/emb-${k}.webp" alt="" draggable="false" onerror="this.replaceWith('${JOBS[k].i}')"></span>`;   // 직업 문양 그림 (사용자 그림)
   const skList = k => JOB_SK.map((s, i) => `<span class="c">Lv.${s.lv} ${hid(k) ? '???' : JOBS[k].sk[i]}</span>`).join('');
   let body = `<div class="bs-card jc-hero"><canvas class="jc-pic" aria-hidden="true"></canvas><div class="jc-say"><b>${p.nm}</b><p>${p.greet}</p></div></div>`;
   body += `<div class="jc-now">지금 직업: ${cur ? `${emb(cur)} <b>${CJ.n}</b>${CJ.cls !== me.cls ? ` <small class="muted">(${CLASSES[CJ.cls].n} 클래스일 때만 켜져요)</small>` : ''}` : '<b>없음</b> <small class="muted">(전직 전)</small>'}</div>`;
@@ -21411,11 +21442,13 @@ const ADM_VIEW = {
           ${DEVB() ? `<div class="adm-card"><h4 class="adm-h">🛑 레이드 강제 종료 ${itip('개발자(테스트 계정)만 보여요. 모집 중이거나 진행 중인 레이드를 바로 끝내요. 실패로 처리돼서 아무도 보상을 못 받아요.')}</h4><div class="adm-acts"><button class="mini" data-x="raidend">🛑 지금 끝내기</button></div></div>` : ''}
           <div class="adm-card"><h4 class="adm-h">🎱 빙고 레이스 지금 열기 ${itip('2분 모집 창이 마을 모두에게 떠요. 참여한 사람은 빙고 레이스 맵으로 가서 숫자판으로 빙고를 해요. 무대에는 김치복 캐릭터가 서서 숫자를 불러요.')}</h4><div class="adm-acts"><button class="mini" data-x="bingo">🎱 빙고 레이스 열기</button><button class="mini" data-x="bingo3" title="세 줄을 채우고 3빙고를 외쳐야 이겨요">🎱 3빙고 레이스 열기</button></div></div>
           <div class="adm-card"><h4 class="adm-h">🦘 점프 레이스 지금 열기 ${itip('2분 모집 창이 마을 모두에게 떠요. 참여한 사람은 옆모습 점프 레이스에서 다 같이 맨 위까지 올라가는 경주를 해요. 보상은 칭호 · 뱃지.')}</h4><div class="adm-acts"><button class="mini" data-x="jumpopen">🦘 점프 레이스 열기</button>${DEVB() ? '<button class="mini" data-x="jumpnow" title="모집을 건너뛰고 3초 뒤 시작 (개발자)">⚡ 바로 시작</button>' : ''}</div></div>
+          <div class="adm-card"><h4 class="adm-h">🎖️ 개발자 전직하기 ${itip('관리자만 · 비용 · 조건 · 연출 없이 바로 전직 (Lv.100 스킬 해금, 계열 클래스로). 준비 중인 직업(래피드슈터)도 여기서.')}</h4><div class="adm-acts">${Object.keys(JOBS).map(j => `<button class="mini" data-x="jobdev:${j}">${JOBS[j].i} ${JOBS[j].n}${jobOf(me) === j ? ' ✔' : ''}</button>`).join('')}</div></div>
           <div class="adm-card"><h4 class="adm-h">🎖️ 전직 할인 이벤트 ${itip('켜면 끌 때까지 전직 비용(이미 해 본 직업으로 돌아갈 때) ' + JOB_SALE.pct + '% 할인. 켜고 끌 때 마을에 공지가 떠요.')}</h4><div class="adm-acts"><button class="mini${jobSaleOn() ? ' on' : ''}" data-x="jobsale">${jobSaleOn() ? '🟢 할인 중 · 끄기' : '켜기 (' + JOB_SALE.pct + '% 할인)'}</button></div></div>
           <div class="adm-card"><h4 class="adm-h">💰 분수 도둑 사건 ${itip('켜면 분수 잭팟이 \'도둑 사건\'으로 바뀌어요 (훔치기 / 정직하게 살기 → 목격자 → 감옥). 끄면 예전처럼 잭팟 골드를 바로 받아요.')}</h4><div class="adm-acts"><button class="mini${ADM.ov?.heist ? ' on' : ''}" data-x="heiston">${ADM.ov?.heist ? '🟢 켜짐 · 끄기' : '꺼짐 · 켜기'}</button></div></div>
           <div class="adm-card"><h4 class="adm-h">🚨 감옥 보내기 ${itip('누른 뒤 마을에서 사람을 누르면, 마을 모두에게 목격자 모집(' + HEIST.recruit + '초)이 떠요.\n목격자 ' + HEIST.need + '명 이상이면 그 사람은 ' + HEIST.jail / 60 + '분 동안 감옥에 가요.\n보상 · 돈은 없어요. 도둑 사건을 꺼 둬도 돼요.')}</h4><div class="adm-acts"><button class="mini" data-x="admjail">🚨 감옥 보내기 · 대상 고르기</button></div></div>
           <div class="adm-card"><h4 class="adm-h">📸 캐릭터 사본 ${itip('매일 새벽 4시에 저절로 만들어요 (7일 보관).\n큰 패치 전에 한 번 더 만들어 두면 좋아요.\n한 사람만 되돌리기: 👤 사람 탭에서.')}</h4><div class="adm-acts"><button class="mini" data-x="snap">지금 모두 사본 만들기</button></div></div></div>`,
       async on(x, btn, el) {
+        if (x?.startsWith('jobdev:')) { const j = await act('/api/admin/jobdev', { job: x.slice(7) }); if (!j) return; toast('🎖️ ' + (j.msg || '전직했어요')); renderCls?.(); renderSkills(); lookChanged?.(); return openAdmin('ops', true); }   // 2026-12-03 개발자 전직하기 (관리자만, 진짜 서버도)
         if (x === 'admjail') { closeModal(); S.jailPick = 1; return toast('🚨 마을에서 감옥에 보낼 사람을 눌러 주세요 (빈 곳을 누르면 취소)', 5000); }   // 2026-11-26 사용자: 관리자 감옥 보내기
         if (x === 'heiston') {   // 2026-11-26 분수 도둑 사건 켜기/끄기
           const on = !ADM.ov?.heist; if (!(await ask(on ? '분수 잭팟이 도둑 사건으로 바뀌어요.' : '분수 잭팟이 예전처럼 바로 골드를 줘요. (진행 중인 사건은 그대로 끝까지 가요)', { title: on ? '💰 도둑 사건을 켤까요?' : '💰 도둑 사건을 끌까요?', ok: on ? '켜기' : '끄기' }))) return;

@@ -47,8 +47,8 @@ function drawSummon(g, k, x, y, o = {}) {
 
 
 // ── 직업 색 (지시문 팔레트) ──
-export const JOB_COL = { berserker: '#A83732', paladin: '#F3DC8A', ranger: '#7A9C71', wildhunter: '#667F59', summoner: '#6497AE', warlock: '#795A9A' };   // 2026-11-23 팔라딘 = 빛노란색 (전직의 특징)
-const LITE = { berserker: '#ff6a5a', paladin: '#fff4c4',ranger: '#b8e6a0', wildhunter: '#a6d68a', summoner: '#9ad8f2', warlock: '#c69cf0' };   // 빛용 밝은 색
+export const JOB_COL = { berserker: '#A83732', paladin: '#F3DC8A', ranger: '#7A9C71', wildhunter: '#667F59', summoner: '#6497AE', warlock: '#795A9A', rapid: '#5CC8FF' };   // 2026-11-23 팔라딘 = 빛노란색 (전직의 특징)
+const LITE = { berserker: '#ff6a5a', paladin: '#fff4c4',ranger: '#b8e6a0', wildhunter: '#a6d68a', summoner: '#9ad8f2', warlock: '#c69cf0', rapid: '#d6f3ff' };   // 빛용 밝은 색
 const ELEM = ['fire', 'ice', 'bolt', 'earth'], ELEM_C = { fire: '#ff8a4a', ice: '#9fe3ff', bolt: '#ffe45a', earth: '#d0a070' };
 
 // ── 2026-11-23 사용자: 도형 연출은 유치함 → 직업 문양 그림(내 디자인/직업 문양 … .png → assets/img/town/emb-<직업>.webp)을 중심으로, 빛·불꽃으로 화려하게 ──
@@ -733,3 +733,36 @@ export function jfxDrawGround(g) { dtNow = step(); run(g, GR, dtNow); }   // 캐
 export function jfxDraw(g) { run(g, FX, dtNow); }                          // 캐릭터·몬스터 다음
 export function jfxClear() { FX.length = 0; GR.length = 0; last = 0; GUST.on = 0; GUST.wolves = []; }
 export const jfxEmb = drawEmb;   // 전직 성공 연출도 같은 문양 그리기를 씀
+
+// ── 2026-12-03 🏹 래피드슈터 (하늘색 · 백색): 과한 빛 · 폭발 대신 얇고 긴 화살 줄기와 잔상으로 속도감 ──
+const RS = '#5cc8ff', RSL = '#d6f3ff', RSD = '#2d8fd0';
+// 화면에서만 쏘는 얇은 화살 한 줄기 (x0,y0 → x1,y1, 피해 없음)
+export function jfxStreak(x0, y0, x1, y1, life = .16) {
+  add(FX, { life, lit: 1, d: (g, p) => { const k = ease(p), hx = x0 + (x1 - x0) * k, hy = y0 + (y1 - y0) * k, L = .35, tx = x0 + (x1 - x0) * Math.max(0, k - L), ty = y0 + (y1 - y0) * Math.max(0, k - L);
+    g.lineCap = 'round'; g.strokeStyle = RS; g.globalAlpha = (1 - p) * .35; g.lineWidth = 5; g.beginPath(); g.moveTo(tx, ty); g.lineTo(hx, hy); g.stroke();
+    g.strokeStyle = RSL; g.globalAlpha = (1 - p * .6); g.lineWidth = 1.6; g.beginPath(); g.moveTo(tx, ty); g.lineTo(hx, hy); g.stroke(); } });
+}
+export function jfxLureCast(x, y) { ringL(GR, x, y, RS, 30, SANCT_R * 1.2, .7, 0, 4); ringL(GR, x, y, RSL, 10, SANCT_R * .7, .5, .1, 3); sparks(FX, x, y - 30, RSL, 12, 220, .5); }
+export function jfxLureEnd(x, y) { ringL(GR, x, y, RSL, SANCT_R, 20, .5, 0, 3); }
+// 질풍 유인: 바닥에 바람 고리(가운데 = 모이는 곳) + 잔상 하나가 사냥터 바깥을 빠르게 돌며 붙잡힌 몬스터들에게 유인 화살을 날림 (연출만, 실제 나는 그대로 싸움)
+export function jfxLure(g, layer, x, y, t, left, age, mons) {
+  const a0 = Math.min(1, left / .9) * Math.min(1, age / .4), R = SANCT_R;
+  if (layer === 0) { if (!FXON) return;
+    g.save(); g.translate(x, y); g.scale(1, .45); g.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 3; i++) { const r = R * (.35 + i * .16), off = t * (1.4 - i * .3) * (i % 2 ? -1 : 1); g.strokeStyle = i === 1 ? RSL : RS; g.globalAlpha = a0 * (.32 - i * .07); g.lineWidth = 4 - i;
+      for (let k = 0; k < 4; k++) { g.beginPath(); g.arc(0, 0, r, off + k * 1.571, off + k * 1.571 + .9); g.stroke(); } }
+    g.restore(); return; }
+  if (!FXON) return;
+  const rx = x * .8, ry = y * .72, sp = 2.2, ang = t * sp, at = a => [x + Math.cos(a) * rx, y + Math.sin(a) * ry];
+  g.save(); g.globalCompositeOperation = 'lighter';
+  for (let i = 6; i >= 0; i--) { const [px, py] = at(ang - i * .07), al = a0 * (i ? .5 * (1 - i / 7) : 1);   // 잔상 (뒤일수록 흐리게)
+    g.globalAlpha = al * .5; g.drawImage(glowImg(RS), px - 22, py - 54, 44, 44);
+    g.globalAlpha = al; g.fillStyle = i ? RS : RSL; g.beginPath(); g.ellipse(px, py - 22, 7, 15, 0, 0, 7); g.fill(); g.beginPath(); g.arc(px, py - 43, 6.5, 0, 7); g.fill(); }
+  const held = mons.filter(m => m.held && !m.dead);
+  if (held.length) { const ph = (t * 4) % 1, m = held[Math.floor(t * 4) % held.length], [px, py] = at(ang), k = ease(ph), hx = px + (m.x - px) * k, hy = py - 30 + (m.y - 20 - py + 30) * k;
+    g.globalAlpha = a0 * (1 - ph) ; g.strokeStyle = RSL; g.lineWidth = 1.6; g.lineCap = 'round'; g.beginPath(); g.moveTo(hx - (m.x - px) * .2, hy - (m.y - py) * .2); g.lineTo(hx, hy); g.stroke(); }
+  g.restore();
+}
+// 무한 탄막 시작 · 잔상 회피 · 한계 돌파
+export function jfxBarrCast(x, y) { ringL(GR, x, y, RS, 10, 150, .5, 0, 4); ringL(GR, x, y, RSL, 10, 90, .35, .08, 3); sparks(FX, x, y - 30, RSL, 16, 260, .5); }
+export function jfxGhostStep(x, y) { glow(FX, x, y - 30, RS, 40, .35); }

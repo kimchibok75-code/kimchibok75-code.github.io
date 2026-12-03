@@ -31,7 +31,7 @@ const smoke = o => { if (DK.length < (PHONE ? 40 : 90)) DK.push({ t: 0, life: 1.
 // 2026-11-23 워록도: 모든 스킬 이펙트 보라색 → vfxTint('lite' 빛노랑 | 'purple' 보라 | '' 원래 색). 예전처럼 true면 빛노랑
 let TINT = '';
 export function vfxTint(on) { TINT = on === true || on === 1 ? 'lite' : on || ''; }
-const PAL_T = { lite: ['#fff4c8', '#ffe79a', '#ffd968', '#f5c44a', '#e3a93a'], purple: ['#9a6ae0', '#7440c4', '#5a2a9e', '#3d1873', '#24103f'], green: ['#c4ff9a', '#9cf06a', '#6fd544', '#4caf2f', '#2f7d1f'] }, LM = new Map();   // green = 2026-11-23 와일드헌터 · 2026-11-23 사용자: 하얗기만 하면 빛 같지 않음 → 노란색을 섞음
+const PAL_T = { lite: ['#fff4c8', '#ffe79a', '#ffd968', '#f5c44a', '#e3a93a'], purple: ['#9a6ae0', '#7440c4', '#5a2a9e', '#3d1873', '#24103f'], green: ['#c4ff9a', '#9cf06a', '#6fd544', '#4caf2f', '#2f7d1f'], sky: ['#eefaff', '#bfe9ff', '#7fd0ff', '#45aef0', '#2a7cc4'] }, LM = new Map();   // green = 2026-11-23 와일드헌터 · 2026-11-23 사용자: 하얗기만 하면 빛 같지 않음 → 노란색을 섞음
 export function lite(c, mode = 'lite') {
   if (!c || typeof c !== 'string' || c[0] !== '#' || !PAL_T[mode]) return c;
   const key = mode + c; let r = LM.get(key); if (r) return r;

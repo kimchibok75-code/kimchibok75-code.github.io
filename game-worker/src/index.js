@@ -1063,7 +1063,8 @@ const GAME = {
     if (!JOB_OPEN) fail(400, '전직은 준비 중이에요');
     if (kwNeedAsk(c)) fail(400, '먼저 예전 처치 수를 어떻게 나눌지 골라 주세요');
     const job = String(b.job || ''); if (!own(JOBS, job)) fail(400, '없는 직업이에요');
-    if (JOBS[job].soon && !b._local) fail(400, `${JOBS[job].n}은(는) 추후 업데이트로 열려요`);   // 2026-11-23 사용자: 버서커·와일드헌터·서머너 잠금 (테스트 서버에서만 고름)
+    if (JOBS[job].soon && !b._local) fail(400, `${JOBS[job].n}은(는) 추후 업데이트로 열려요`);
+    if (JOBS[job].dev && !c._adm) fail(400, `${JOBS[job].n}은(는) 아직 준비 중이에요`);   // 2026-12-03 래피드슈터: 개발자(관리자)만   // 2026-11-23 사용자: 버서커·와일드헌터·서머너 잠금 (테스트 서버에서만 고름)
     townOnly(c); gdgLock(c);
     const J = c.life.jc = { job: '', sk: {}, n: 0, ...(c.life.jc || {}) }; J.sk = { ...(J.sk || {}) };
     if (J.job === job) fail(400, '이미 그 직업이에요');
@@ -2507,6 +2508,11 @@ async function admin(p, m, req, env, user, url) {
     const res = await raidDO(env).fetch('https://raid/now', { method: 'POST', body: JSON.stringify({ uid: user.id }) }), j = await res.json(); if (!res.ok) fail(400, j.error);
     await done('raid-now', String(j.start));
     return json({ ok: true, start: j.start });
+  }
+  if (m === 'POST' && p === '/api/admin/jobdev') {   // 2026-12-03 사용자: 개발자 모드 '전직하기' — 관리자는 테스트 · 진짜 서버 모두 조건 · 비용 없이 바로 전직 (준비 중 직업 포함)
+    const j = String(body.job || ''); if (!Object.hasOwn(JOBS, j)) fail(400, '없는 직업이에요');
+    await done('jobdev', j);
+    return play(env, user, (c, at) => cheat(c, 'jobset', { id: j }, at, env, user));
   }
   if (m === 'POST' && p === '/api/admin/cheat') {
     if (!isDev) fail(403, '치트는 테스트 계정에서만 쓸 수 있어요 (관리자 화면 → 테스트 계정으로 전환)');   // 2026-11-20 김치복은 플레이어 캐릭터

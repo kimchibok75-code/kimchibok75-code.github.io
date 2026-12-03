@@ -48,7 +48,7 @@ function fight(st, D, mon, boss) {
       else if (S.k === 'storm') {   // 전 맵 광역 공격: 총피해를 한 번에 (치명타는 기대값) → 타수가 달라도 총피해 같음
         const ce = critExp(D, (st.bt > 0 ? st.bcrit : 0) + (st.aw > 0 ? st.awC : 0)), ab = (1 + ((st.bt > 0 ? st.batk : 0) + (st.aw > 0 ? st.awA : 0)) / 100) * (1 + (D.fx?.['jsk_' + P.job] || 0) / 100);   // 2026-11-23 직업 스킨(팔라딘·워록): 그 직업 스킬 공격력
         let tot = D.hit * P.m * ce * ab;
-        if (P.judge || P.curse || P.gust) {   // 2026-11-23 워록 죽음의 저주도 같음. 사용자: 팔라딘 심판의 빛은 타격마다 치명타만 따로 굴림 (평균값 아님, 필살기는 없음)
+        if (P.judge || P.curse || P.gust || P.barr) {   /* 2026-12-03 래피드슈터 무한 탄막도 늑대 질풍과 같음 */   // 2026-11-23 워록 죽음의 저주도 같음. 사용자: 팔라딘 심판의 빛은 타격마다 치명타만 따로 굴림 (평균값 아님, 필살기는 없음)
           tot = 0; const per = D.hit * P.m / P.n * ab, bc = (st.bt > 0 ? st.bcrit : 0) + (st.aw > 0 ? st.awC : 0);
           for (let i = 0; i < P.n; i++) { let d = per; if (spHit(D, st.spb > 0)) d *= D.spMul; else { const cm = critHit(D, bc); if (cm) d *= cm; } tot += d; }   // 2026-11-23 사용자: 전직 광역 스킬도 필살기 먼저, 안 터지면 치명타
         }
