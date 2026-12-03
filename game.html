@@ -20378,7 +20378,7 @@ const mwWorn = p => p === 'hat' ? me.hat === 'mirror' : p === 'eyes' ? me.eyes =
 function mwLines_(L, cls = '') {   // 옵션 줄 (값 · 굴림 막대 · 세기)
   return `<ul class="mw-opts ${cls}">${L.map(([k, r, tt]) => { const O = MW_OPT[k] || { n: k, g: '' }, v = mwVal(k, r, tt), [lo, hi] = mwRange(k, tt);
     return `<li class="mw-o g-${O.g === '생활' ? 'life' : O.g === '사냥' ? 'hunt' : 'war'}"><div class="mw-on"><b>${O.n}</b><span class="mw-ov">+${mwFmt(k, v)}</span></div>
-      <div class="mw-ob"><i style="width:${Math.round(Math.max(.04, r) * 100)}%"></i></div><small>세기 ${fq(tt)} · 범위 ${mwFmt(k, lo)} ~ ${mwFmt(k, hi)}</small></li>`; }).join('')}</ul>`;
+      <div class="mw-ob"><i style="width:${Math.round(Math.max(.04, r) * 100)}%"></i></div><small>${fq(tt)}단계 · 범위 ${mwFmt(k, lo)} ~ ${mwFmt(k, hi)}</small></li>`; }).join('')}</ul>`;
 }
 function mwOddsHtml(mob) {   // 확률 보기 (모든 확률). 옵션 표는 세기 하나씩 골라 2칸 (좁은 화면에서도 안 잘리게)
   const R = MW_SKIN.rate, ot = MWS.ot || 4;
@@ -20387,10 +20387,10 @@ function mwOddsHtml(mob) {   // 확률 보기 (모든 확률). 옵션 표는 세
     ${card('🪞 거울 조각 얻기', `<p>거울 마녀 레이드 처치: <b>1개 (100%)</b> + <b>30%</b> 확률로 1개 더</p><p class="mw-n">사기 · 옵션 바꾸기 · 강화 모두 조각 1개</p>`)}
     ${card('⬆️ 강화 성공 확률', `<table class="mw-t"><tr><th>도전</th><th>성공</th><th>성공하면</th></tr>${R.slice(1).map((r, i) => { const l = i + 1, n = l + 1, add = mwLines(n) > mwLines(l), up = mwTier(n) > mwTier(l);
       return `<tr><td>Lv.${l}→${n}</td><td><b>${Math.round(r * 100)}%</b></td><td>${add ? '+1줄' : ''}${up ? '옵션 세짐' : ''}</td></tr>`; }).join('')}</table><p class="mw-n">실패 확률 = 100% − 성공. 실패하면 조각만 사라지고 레벨 · 옵션은 그대로</p>`)}
-    ${card('📏 레벨별 옵션', `<div class="mw-lvt">${[1, 2, 3, 4, 5, 6, 7].map(l => `<span><b>Lv.${l}</b><small>${mwLines(l)}줄 · 세기 ${mwTier(l)}</small></span>`).join('')}</div><p class="mw-n">세기가 오르면(Lv.3 · 5 · 7) 이미 있던 줄도 세기 +${MW_SKIN.fix} 보정. 새 줄 · 옵션 바꾸기는 그 레벨의 세기로 나와요</p>`)}
+    ${card('📏 레벨별 옵션', `<div class="mw-lvt">${[1, 2, 3, 4, 5, 6, 7].map(l => `<span><b>Lv.${l}</b><small>${mwLines(l)}줄 · ${mwTier(l)}단계</small></span>`).join('')}</div><p class="mw-n">단계가 오르면(Lv.3 · 5 · 7) 이미 있던 줄도 +${MW_SKIN.fix}단계 보정. 새 줄 · 옵션 바꾸기는 그 레벨의 단계로 나와요</p>`)}
     ${card('🎲 옵션 뽑기', `<p>첫 줄: ${MW_OPT_KEYS.length}가지 중 하나 · <b>각 ${fq(100 / MW_OPT_KEYS.length)}%</b></p><p>다음 줄: 그 부위에 아직 없는 옵션 중 같은 확률 (한 부위에 같은 옵션은 한 줄)</p><p>값: 범위 안에서 <b>고르게</b> (어느 값이든 같은 확률)</p>
-      <div class="mw-seg sm">${[1, 2, 3, 4].map(x => `<button type="button" data-x="ot:${x}" class="${ot === x ? 'on' : ''}">세기 ${x}</button>`).join('')}</div>
-      <table class="mw-t mw-tr"><tr><th>옵션</th><th>세기 ${ot} 범위</th></tr>${MW_OPT_KEYS.map(k => { const [lo, hi] = mwRange(k, ot), O = MW_OPT[k]; return `<tr><td><i class="mw-gd g-${O.g === '생활' ? 'life' : O.g === '사냥' ? 'hunt' : 'war'}"></i>${O.n}</td><td>${mwFmt(k, lo)} ~ ${mwFmt(k, hi)}</td></tr>`; }).join('')}</table>`)}
+      <div class="mw-seg sm">${[1, 2, 3, 4].map(x => `<button type="button" data-x="ot:${x}" class="${ot === x ? 'on' : ''}">${x}단계</button>`).join('')}</div>
+      <table class="mw-t mw-tr"><tr><th>옵션</th><th>${ot}단계 범위</th></tr>${MW_OPT_KEYS.map(k => { const [lo, hi] = mwRange(k, ot), O = MW_OPT[k]; return `<tr><td><i class="mw-gd g-${O.g === '생활' ? 'life' : O.g === '사냥' ? 'hunt' : 'war'}"></i>${O.n}</td><td>${mwFmt(k, lo)} ~ ${mwFmt(k, hi)}</td></tr>`; }).join('')}</table>`)}
   </div>`;
 }
 function mwSheet(b, keep) {
@@ -20407,7 +20407,7 @@ function mwSheet(b, keep) {
   else {
     const slots = []; for (let i = it.o.length; i < 4; i++) slots.push(`<li class="mw-o lock">🔒 Lv.${MW_SKIN.lines.findIndex(n => n > i)}에서 열려요</li>`);
     detail = `<div class="mw-hero"><canvas class="mw-big" data-p="${p}"></canvas><div class="mw-hi"><h4>거울 마녀 ${nm} <b class="mw-lvb">Lv.${it.lv}</b></h4>${lvDots(it.lv)}
-        <p>옵션 ${it.o.length}줄 · 세기 ${mwTier(it.lv)}${it.lv < MW_SKIN.max ? ` · 다음 강화 <b>${Math.round(MW_SKIN.rate[it.lv] * 100)}%</b>` : ' · 최고 레벨'}</p>${wear}</div></div>
+        <p>옵션 ${it.o.length}줄 · ${mwTier(it.lv)}단계${it.lv < MW_SKIN.max ? ` · 다음 강화 <b>${Math.round(MW_SKIN.rate[it.lv] * 100)}%</b>` : ' · 최고 레벨'}</p>${wear}</div></div>
       ${last ? `<div class="mw-res ${last.ok ? 'ok' : 'no'}">${last.msg}</div>` : ''}
       <h5 class="mw-h">적용 중인 옵션</h5>${mwLines_(it.o)}${slots.length ? `<ul class="mw-opts">${slots.join('')}</ul>` : ''}`;
   }
