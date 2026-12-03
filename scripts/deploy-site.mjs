@@ -11,7 +11,7 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const OUT = path.join(os.tmpdir(), 'kimchibok-site');
+const DEP = path.join(os.tmpdir(), 'kimchibok-deploy'), OUT = path.join(DEP, 'site');   // 2026-12-03 DEP/wrangler.toml = 게임 서버 연결(GAME) 설정, DEP/site = 올릴 파일
 const DRY = process.argv.includes('--dry');
 const sh = (cmd, args, o = {}) => execFileSync(cmd, args, { cwd: ROOT, encoding: 'utf8', ...o });
 
@@ -20,7 +20,12 @@ const dirty = sh('git', ['status', '--porcelain']).split('\n').filter(l => l && 
 if (dirty.length) console.log(`⚠️ 커밋하지 않은 수정 ${dirty.length}개는 올라가지 않아요:\n` + dirty.slice(0, 10).join('\n'));
 
 // 2) 마지막 커밋 파일만 꺼냄 (git archive)
-fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
+fs.rmSync(DEP, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
+// 2026-12-03 게임 요청 중계(_worker.js · _routes.json)가 게임 서버를 부르는 연결. 이 설정으로 올리면 Pages 대시보드 설정 대신 이게 쓰임
+fs.writeFileSync(path.join(DEP, 'wrangler.toml'), [
+  'name = "kimchibok"', 'pages_build_output_dir = "site"', 'compatibility_date = "2026-11-28"', '',
+  '[[services]]', 'binding = "GAME"', 'service = "kimchibok-game"', '',
+].join('\n'));
 const SKIP = ['plan', 'worker', 'game-worker', 'scripts', 'CLAUDE.md', '텍스쳐 템플릿', 'windows-app', '사무실에서 이어서 하기.md', '.github', '.gitignore', 'package.json', 'package-lock.json', 'README.md', '*.bat'];   // 사이트에 안 올리는 것 (처음부터 안 꺼냄: 큰 폴더를 지우다 node가 멈춘 적 있음)
 const archiveArgs = ['HEAD', '--', '.', ...SKIP.map(x => ':(exclude,glob)' + (x.includes('*') ? x : x + (x.includes('.') ? '' : '/**')))];
 const windows = process.platform === 'win32';
@@ -61,6 +66,6 @@ console.log(`📦 만든 파일 ${count}개 · 커밋 ${B} · 게임 지문 ${GV
 if (DRY) process.exit(0);
 
 // 5) Cloudflare Pages에 올림 (게임 서버와 같은 Cloudflare 로그인)
-try { execFileSync('npx', ['--yes', 'wrangler@4.45.0', 'pages', 'deploy', OUT, '--project-name', 'kimchibok', '--branch', 'main', '--commit-dirty=true', '--commit-message', B], { cwd: ROOT, stdio: 'inherit', shell: true }); }
+try { execFileSync('npx', ['--yes', 'wrangler@4.45.0', 'pages', 'deploy', '--project-name', 'kimchibok', '--branch', 'main', '--commit-dirty=true', '--commit-message', B], { cwd: DEP, stdio: 'inherit', shell: true }); }
 catch (e) { if (e.status !== 3221226505) throw e; }   // 윈도우에서 wrangler가 끝날 때 이 번호로 꺼지는 일이 있음 (올리기는 이미 끝남)
 console.log('✅ 사이트를 올렸어요: https://kimchibok.pages.dev (kimchibok.com을 연결했으면 거기도)');

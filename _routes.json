@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "include": ["/api/*", "/ws", "/raid-ws", "/jack-ws", "/jump-ws", "/battle-ws", "/bingo-ws"],
+  "exclude": []
+}
