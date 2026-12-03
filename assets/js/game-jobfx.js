@@ -48,7 +48,7 @@ function drawSummon(g, k, x, y, o = {}) {
 
 // ── 직업 색 (지시문 팔레트) ──
 export const JOB_COL = { berserker: '#A83732', paladin: '#F3DC8A', ranger: '#7A9C71', wildhunter: '#667F59', summoner: '#6497AE', warlock: '#795A9A', rapid: '#5CC8FF' };   // 2026-11-23 팔라딘 = 빛노란색 (전직의 특징)
-const LITE = { berserker: '#ff6a5a', paladin: '#fff4c4',ranger: '#b8e6a0', wildhunter: '#a6d68a', summoner: '#9ad8f2', warlock: '#c69cf0', rapid: '#d6f3ff' };   // 빛용 밝은 색
+const LITE = { berserker: '#ff6a5a', paladin: '#fff4c4',ranger: '#b8e6a0', wildhunter: '#a6d68a', summoner: '#9ad8f2', warlock: '#c69cf0', rapid: '#9fdcff' };   // 빛용 밝은 색
 const ELEM = ['fire', 'ice', 'bolt', 'earth'], ELEM_C = { fire: '#ff8a4a', ice: '#9fe3ff', bolt: '#ffe45a', earth: '#d0a070' };
 
 // ── 2026-11-23 사용자: 도형 연출은 유치함 → 직업 문양 그림(내 디자인/직업 문양 … .png → assets/img/town/emb-<직업>.webp)을 중심으로, 빛·불꽃으로 화려하게 ──
@@ -735,11 +735,11 @@ export function jfxClear() { FX.length = 0; GR.length = 0; last = 0; GUST.on = 0
 export const jfxEmb = drawEmb;   // 전직 성공 연출도 같은 문양 그리기를 씀
 
 // ── 2026-12-03 🏹 래피드슈터 (하늘색 · 백색): 과한 빛 · 폭발 대신 얇고 긴 화살 줄기와 잔상으로 속도감 ──
-const RS = '#5cc8ff', RSL = '#d6f3ff', RSD = '#2d8fd0';
+const RS = '#3fb4ff', RSL = '#9fdcff', RSD = '#2d8fd0';   // 2026-12-03 사용자: 더 하늘색으로 (흰빛 줄임)
 // 화면에서만 쏘는 얇은 화살 한 줄기 (x0,y0 → x1,y1, 피해 없음)
 export function jfxStreak(x0, y0, x1, y1, life = .16) {
-  add(FX, { life, lit: 1, d: (g, p) => { const k = ease(p), hx = x0 + (x1 - x0) * k, hy = y0 + (y1 - y0) * k, L = .35, tx = x0 + (x1 - x0) * Math.max(0, k - L), ty = y0 + (y1 - y0) * Math.max(0, k - L);
-    g.lineCap = 'round'; g.strokeStyle = RS; g.globalAlpha = (1 - p) * .35; g.lineWidth = 5; g.beginPath(); g.moveTo(tx, ty); g.lineTo(hx, hy); g.stroke();
+  add(FX, { life, d: (g, p) => { const k = ease(p), hx = x0 + (x1 - x0) * k, hy = y0 + (y1 - y0) * k, L = .35, tx = x0 + (x1 - x0) * Math.max(0, k - L), ty = y0 + (y1 - y0) * Math.max(0, k - L);
+    g.lineCap = 'round'; g.strokeStyle = RS; g.globalAlpha = (1 - p) * .45; g.lineWidth = 4.5; g.beginPath(); g.moveTo(tx, ty); g.lineTo(hx, hy); g.stroke();
     g.strokeStyle = RSL; g.globalAlpha = (1 - p * .6); g.lineWidth = 1.6; g.beginPath(); g.moveTo(tx, ty); g.lineTo(hx, hy); g.stroke(); } });
 }
 export function jfxLureCast(x, y) { ringL(GR, x, y, RS, 30, SANCT_R * 1.2, .7, 0, 4); ringL(GR, x, y, RSL, 10, SANCT_R * .7, .5, .1, 3); sparks(FX, x, y - 30, RSL, 12, 220, .5); }

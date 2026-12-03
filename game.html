@@ -10526,7 +10526,7 @@ function raidJobCast(s, p, D, D0) {
 }
 function raidSkill({ s, p }, D, D0) {
   RD.cd[s.id] = p.cd; RD.skT = .7; sfx('skill');
-  const TJ = jobTint(), col = TJ === 'lite' ? '#ffe9a0' : TJ === 'purple' ? '#d2b4ff' : TJ === 'green' ? '#b8e88a' : TJ === 'sky' ? '#bfe9ff' : SK_COL[s.cls] || '#ffcf5a'; vfxTint(TJ);   // 2026-11-23 팔라딘: 레이드에서도 빛노란 이펙트
+  const TJ = jobTint(), col = TJ === 'lite' ? '#ffe9a0' : TJ === 'purple' ? '#d2b4ff' : TJ === 'green' ? '#b8e88a' : TJ === 'sky' ? '#6cc6ff' : SK_COL[s.cls] || '#ffcf5a'; vfxTint(TJ);   // 2026-11-23 팔라딘: 레이드에서도 빛노란 이펙트
   if (s.job) return raidJobCast(s, p, D, D0);
   raidFloat(me.x, me.y - 86, `${s.i} ${s.n}!`, col, 17); RD.fx.push({ k: 'ring', x: me.x, y: me.y - 20, c: col, r: 44, t: 0, life: .45 }); me.swing = .22;
   const SK = RD.skTgt?.die == null ? RD.skTgt : null;   // 2026-11-22 서리 해골 군주: 해골 병사가 목표면 스킬도 해골에게
@@ -11386,11 +11386,11 @@ function rsSil(dir) {   // 내 모습 하늘색 실루엣 (시전마다 새로 �
   const mk = () => { const c = document.createElement('canvas'); c.width = 320; c.height = 400; return c; };
   const body = mk(), b = body.getContext('2d'); b.scale(2, 2);
   try { drawChar(b, 80, 170, { ...me, x: 80, y: 170, dir, fdir: dir, swing: .18, lunge: .1, moving: false, jz: 0, jn: 0, hurt: 0, say: null, emote: null, brag: null, fz: null, chs: null, sit: -1, gsit: 0, dance: 0, still: 1 }, 0); } catch {}
-  const sil = mk(), s = sil.getContext('2d'); s.drawImage(body, 0, 0); s.globalCompositeOperation = 'source-in'; s.fillStyle = '#5cc8ff'; s.fillRect(0, 0, 320, 400);
+  const sil = mk(), s = sil.getContext('2d'); s.drawImage(body, 0, 0); s.globalCompositeOperation = 'source-in'; s.fillStyle = '#3fb4ff'; s.fillRect(0, 0, 320, 400);
   cv = mk(); const g = cv.getContext('2d');
   for (let k = 0; k < 12; k++) { const a = k / 12 * 6.283; g.drawImage(sil, Math.cos(a) * 6, Math.sin(a) * 6); }   // 외곽선 (3px)
   g.drawImage(body, 0, 0);
-  g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(120,210,255,.32)'; g.fillRect(0, 0, 320, 400);   // 하늘색은 살짝 (얼굴 · 옷이 보이게)
+  g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(70,180,255,.4)'; g.fillRect(0, 0, 320, 400);   // 하늘색은 살짝 (얼굴 · 옷이 보이게)
   RS_SIL.set(key, cv); return cv;
 }
 function lureGhosts(Z, left, mons) {
@@ -11402,7 +11402,7 @@ function lureGhosts(Z, left, mons) {
   ctx.save();
   for (const G of Z.gs) {
     G.t += dt; const m = G.m, k = G.t, dir = -G.s, x = m.x + G.ox, y = m.y + G.oy, A = k < .05 ? k / .05 : k > .2 ? Math.max(0, 1 - (k - .2) / .14) : 1;
-    if (!G.hit && k >= .08) { G.hit = 1; if (HT && !m.dead) { m.hitT = .06; m.sq = .3; fxBurst(m.x, m.y - 18 * m.d.s, '#d6f3ff', 6, 140, 2.2, 0); if (Math.random() < .35) sfx('hit'); } }
+    if (!G.hit && k >= .08) { G.hit = 1; if (HT && !m.dead) { m.hitT = .06; m.sq = .3; fxBurst(m.x, m.y - 18 * m.d.s, '#6cc6ff', 6, 140, 2.2, 0); if (Math.random() < .35) sfx('hit'); } }
     const sil = rsSil(dir), lx = k < .08 ? G.s * (1 - k / .08) * 26 : 0;   // 옆에서 휙 들어옴
     for (const [o, a] of [[lx + G.s * 20, .18], [lx + G.s * 10, .35], [lx, 1]]) { ctx.globalAlpha = A * a; ctx.drawImage(sil, x + o - 80, y - 170, 160, 200); }   // 잔상 두 겹 + 본체
   }
@@ -11546,7 +11546,7 @@ function skPick(D, tg, okOf, first) {
 function castSkill({ s, p }, tg, D) {
   sfx('skill');
   HT.cd[s.id] = p.cd;
-  const TJ = jobTint(), col = TJ === 'lite' ? '#ffe9a0' : TJ === 'purple' ? '#d2b4ff' : TJ === 'green' ? '#b8e88a' : TJ === 'sky' ? '#bfe9ff' : SK_COL[s.cls], cy = y => y - 22; vfxTint(TJ);   // 2026-11-23 팔라딘: 모든 스킬 이펙트 빛노란색
+  const TJ = jobTint(), col = TJ === 'lite' ? '#ffe9a0' : TJ === 'purple' ? '#d2b4ff' : TJ === 'green' ? '#b8e88a' : TJ === 'sky' ? '#6cc6ff' : SK_COL[s.cls], cy = y => y - 22; vfxTint(TJ);   // 2026-11-23 팔라딘: 모든 스킬 이펙트 빛노란색
   if (s.job) return jobCast(s, p, D);   // 2026-11-23 전직 스킬 (절제된 연출, 아래)
   floatText(me.x, me.y - 80, `${s.i} ${s.n}!`, col, 17, 1.1, true); fxRing(me.x, cy(me.y), col, 44, .45); me.swing = .22;
   if (p.up && (p.spin || p.spread || p.boom || p.limit)) return upCast(s, p, tg, D, col);   // 2026-11-24 전직 Lv.120 강화 스킬
@@ -11703,7 +11703,7 @@ function upSurvive(dt, D) {
   }
   const dst = svSpot(U.sv === 'dash' || U.sv === 'ghost'); if (!dst) return;   // 갈 곳이 없으면 보류 (쿨타임 안 씀)
   HT.svCd = U.svCd; HT.mt = null; HT.mgo = null; if (Math.abs(dst[0] - me.x) > 4) me.dir = dst[0] < me.x ? -1 : 1;
-  if (U.sv === 'ghost') { HT.svm = { x0: me.x, y0: me.y, x1: dst[0], y1: dst[1], t: 0, dur: .24, gh: 1 }; sfx('warp'); jfxGhostStep(me.x, me.y); return floatText(me.x, me.y - 62, '👥 잔상 회피!', '#bfe9ff', 15, 1, true); }   // 2026-12-03 래피드슈터
+  if (U.sv === 'ghost') { HT.svm = { x0: me.x, y0: me.y, x1: dst[0], y1: dst[1], t: 0, dur: .24, gh: 1 }; sfx('warp'); jfxGhostStep(me.x, me.y); return floatText(me.x, me.y - 62, '👥 잔상 회피!', '#6cc6ff', 15, 1, true); }   // 2026-12-03 래피드슈터
   if (U.sv === 'dash') { HT.svm = { x0: me.x, y0: me.y, x1: dst[0], y1: dst[1], t: 0, dur: .24 }; sfx('warp'); fxBurst(me.x, me.y - 6, '#e7eef5', 12, 160, 2.6, 0); return floatText(me.x, me.y - 62, '💨 대시!', '#cfe9ff', 15, 1, true); }
   const warp = (x, y) => { fxRing(x, y - 22, '#b06bff', 52, .45); fxRing(x, y - 22, '#e2c6ff', 30, .35); fxBurst(x, y - 22, '#b98bff', 22, 200, 3, 0); fxBurst(x, y - 22, '#ffffff', 6, 120, 2.2, 0); };
   warp(me.x, me.y); me.x = dst[0]; me.y = dst[1]; warp(me.x, me.y); HT.svImm = U.svImm; sfx('warp');
@@ -11749,7 +11749,7 @@ function jobCast(s, p, D) {
         }
         const vis = GT ? GT.includes(m) : Math.hypot(m.x - me.x, m.y - me.y) < 13 * T;   // 이펙트는 화면 근처만 (피해는 모두)
         if (vis && !GT && shown < (p.judge || p.curse ? 20 : 12)) { if (p.judge) jfxJudgeHit(i, n, m); else if (p.curse) jfxCurseHit(m); else jfxStormHit(p.job, i, n, m); shown++; }
-        stormHit(m, dmg, D, vis, p.judge, kind, p.curse ? '#d2b4ff' : p.gust ? '#dff0c8' : p.barr ? '#d6f3ff' : '');
+        stormHit(m, dmg, D, vis, p.judge, kind, p.curse ? '#d2b4ff' : p.gust ? '#dff0c8' : p.barr ? '#8fd8ff' : '');
       }
     } });
   }
