@@ -291,6 +291,7 @@ a.cbg { color: #1e6fe0; font-weight: 800; text-decoration: underline; cursor: po
 .mw-grid > .mw-o { min-height: 58px; box-sizing: border-box; }
 .mw-o.lock { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: #f3ecfc; border: 1px dashed #d4c2ee; box-shadow: none; color: #8a6db3; }
 .mw-o.lock b { font-size: 13px; } .mw-o.lock small { font-size: 11px; color: #a58cc8; }
+.mw-grid.sm > .mw-o { min-height: 50px; padding: 6px 8px; } .mw-grid.sm .mw-on b, .mw-grid.sm .mw-ov { font-size: 12.5px; } .mw-grid.sm small { font-size: 10.5px; }
 .mw-lock { margin: 6px 0 0; font-size: 12.5px; color: var(--ink-soft); padding: 5px 10px; border-radius: 10px; background: #f5f2f9; border: 1px dashed #d6cce3; }
 .bs.mwx .bs-foot .mw-act { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; width: 100%; }
 .bs.mwx .bb.main { background: linear-gradient(180deg, #9b5de5, #7b3fc4); border-color: #4a2380; color: #fff; } .bs.mwx .bb.main:hover:not(:disabled) { background: linear-gradient(180deg, #a86af0, #8648cf); } .bs.mwx .bb { border-color: #4a2380; }   /* 2026-12-04 사용자: 버튼 강조색 보라 */
@@ -20396,6 +20397,7 @@ function mwLines_(L, cls = '') {   // 옵션 줄 (값 · 굴림 막대 · 세기
     return `<li class="mw-o g-${O.g === '생활' ? 'life' : O.g === '사냥' ? 'hunt' : 'war'}"><div class="mw-on"><b>${O.n}</b><span class="mw-ov">+${mwFmt(k, v)}</span></div>
       <div class="mw-ob"><i style="width:${Math.round(Math.max(.04, r) * 100)}%"></i></div><small>${fq(tt)}단계 · ${mwFmt(k, lo)} ~ ${mwFmt(k, hi)}</small></li>`; }).join('')}</ul>`;
 }
+const mwGrid = (L, cls = '') => `<div class="mw-grid ${cls}">${mwLines_(L).replace(/^<ul[^>]*>|<\/ul>$/g, '')}${[1, 2, 3].filter(i => i >= L.length).map(i => `<li class="mw-o lock"><b>🔒 Lv.${MW_SKIN.lines.findIndex(n => n > i)}</b><small>에서 열려요</small></li>`).join('')}</div>`;   // 2026-12-04 옵션 4칸 2×2 (안 열린 칸 연보라)
 function mwOddsHtml() {   // 확률 보기 (짧게). 단계 버튼은 다시 그리지 않고 표만 바꿈 (스크롤 그대로, mwSheet ready)
   const R = MW_SKIN.rate, ot = MWS.ot || 4, card = (h, x) => `<section class="mw-oc"><h4>${h}</h4>${x}</section>`;
   const tb = x => `<tbody data-tier="${x}"${x === ot ? '' : ' hidden'}>${MW_OPT_KEYS.map(k => { const [lo, hi] = mwRange(k, x), O = MW_OPT[k]; return `<tr><td><i class="mw-gd g-${O.g === '생활' ? 'life' : O.g === '사냥' ? 'hunt' : 'war'}"></i>${O.n}</td><td>${mwFmt(k, lo)} ~ ${mwFmt(k, hi)}</td></tr>`; }).join('')}</tbody>`;
@@ -20426,13 +20428,13 @@ function mwSheet(b, keep) {
         <span class="mw-lv">${[1, 2, 3, 4, 5, 6, 7].map(i => `<i class="${i <= it.lv ? 'on' : ''}"></i>`).join('')}</span>
         <p>${mwTier(it.lv)}단계 · ${it.lv < MW_SKIN.max ? `다음 강화 <b>${Math.round(MW_SKIN.rate[it.lv] * 100)}%</b>` : '최고 레벨'}</p>${wear}</div></div>
       ${last ? `<div class="mw-res ${last.ok ? 'ok' : 'no'}">${last.msg}</div>` : ''}
-      <div class="mw-sec"><h5>옵션 <small>${it.o.length} / 4줄</small></h5><div class="mw-grid">${mwLines_(it.o).replace(/^<ul[^>]*>|<\/ul>$/g, '')}${lockAt.map(l => `<li class="mw-o lock"><b>🔒 Lv.${l}</b><small>에서 열려요</small></li>`).join('')}</div></div>`;   /* 2026-12-04 사용자: 옵션 4칸 2×2, 안 열린 칸은 연보라 */
+      <div class="mw-sec"><h5>옵션 <small>${it.o.length} / 4줄</small></h5>${mwGrid(it.o)}</div>`;   /* 2026-12-04 사용자: 옵션 4칸 2×2, 안 열린 칸은 연보라 */
   }
   const btns = !it ? bbtn('buy', have >= 1 ? '사기' : '거울 조각이 모자라요', '🪞 1', { main: have >= 1, dis: have < 1 })
     : it.p ? bbtn('pickopen', '옵션 변경 결과 고르기', '', { main: true })
     : `${bbtn('reroll', '🔄 옵션 바꾸기', '🪞 1', { dis: have < 1 })}${bbtn('enh', it.lv >= MW_SKIN.max ? '최고 레벨' : `⬆️ 강화 ${Math.round(MW_SKIN.rate[it.lv] * 100)}%`, it.lv >= MW_SKIN.max ? '' : '🪞 1', { main: it.lv < MW_SKIN.max && have >= 1, dis: it.lv >= MW_SKIN.max || have < 1 })}`;
   const pop = it?.p ? `<div class="mw-pop" role="dialog"><div class="mw-pc"><h4>🔄 옵션 변경 결과</h4><p class="muted">고르지 않은 쪽은 사라져요</p>
-      <div class="mw-cmp"><div><h5>지금 옵션</h5>${mwLines_(it.o, 'sm')}${bbtn('keep', '이전 옵션 유지')}</div><div class="new"><h5>✨ 새 옵션</h5>${mwLines_(it.p, 'sm')}${bbtn('take', '새 옵션 쓰기', '', { main: true })}</div></div><button type="button" class="mw-later" data-x="later">다음에 고를게요</button></div></div>` : '';
+      <div class="mw-cmp"><div><h5>지금 옵션</h5>${mwGrid(it.o, 'sm')}${bbtn('keep', '이전 옵션 유지')}</div><div class="new"><h5>✨ 새 옵션</h5>${mwGrid(it.p, 'sm')}${bbtn('take', '새 옵션 쓰기', '', { main: true })}</div></div><button type="button" class="mw-later" data-x="later">다음에 고를게요</button></div></div>` : '';
   const oddsPop = MWS.odds ? `<div class="mw-pop mw-op" role="dialog"><div class="mw-pc mw-opc"><div class="mw-oph"><h4>확률 보기</h4><button type="button" class="mw-opx" data-x="oddsx" aria-label="닫기">✕</button></div>${mwOddsHtml()}</div></div>` : '';
   const banner = `<header class="mw-ban"><div class="mw-bt"><h3>거울 마녀의 거울</h3><div class="mw-bc"><span class="mw-have" title="거울 조각"><img src="assets/img/town/b-mwmirror.webp?v=__BUILD__" alt=""><span class="mw-hl">거울 조각</span> <b>${fmtN(have)}</b></span><span class="mw-oddchip" role="button" tabindex="0" data-x="odds">확률 보기</span></div></div><img class="mw-boss" src="assets/img/town/mw-idle.webp?v=__BUILD__" alt=""><i class="mw-sp s1"></i><i class="mw-sp s2"></i><i class="mw-sp s3"></i></header>`;   /* 2026-12-04 사용자: 위에 긴 배너 (제목 · 조각 · 확률 보기 · 보스 그림) */
   bsOpen(b, { cls: 'mwx', tag: '',
