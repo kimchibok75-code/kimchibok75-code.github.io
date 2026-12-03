@@ -4,7 +4,7 @@ import { FOOD_BY } from './game-rules.js';
 export const GUILD_OPEN_MS = 72 * 3600e3;
 export const GUILD_WORK_MS = 24 * 3600e3;
 export const GUILD_MAX_QTY = 10000;
-export const GUILD_MAX_GOLD = 100000000;
+export const GUILD_MAX_GOLD = 10000000000;   // 2026-12-03 사용자: 1억 → 100억
 export const GUILD_TITLE_MAX = 42;
 
 const titleTemplates = {
