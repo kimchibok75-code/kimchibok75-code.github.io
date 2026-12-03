@@ -287,6 +287,10 @@ a.cbg { color: #1e6fe0; font-weight: 800; text-decoration: underline; cursor: po
 .mw-ob { height: 4px; border-radius: 2px; background: #efe8f8; margin: 5px 0 3px; overflow: hidden; } .mw-ob i { display: block; height: 100%; background: linear-gradient(90deg, #c7a2f5, #8a4fd0); }
 .mw-o small { font-size: 11px; color: var(--ink-soft); }
 .mw-opts.sm .mw-o { padding: 6px 8px; } .mw-opts.sm .mw-on b, .mw-opts.sm .mw-ov { font-size: 13px; }
+.mw-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; list-style: none; margin: 0; padding: 0; }
+.mw-grid > .mw-o { min-height: 58px; box-sizing: border-box; }
+.mw-o.lock { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: #f3ecfc; border: 1px dashed #d4c2ee; box-shadow: none; color: #8a6db3; }
+.mw-o.lock b { font-size: 13px; } .mw-o.lock small { font-size: 11px; color: #a58cc8; }
 .mw-lock { margin: 6px 0 0; font-size: 12.5px; color: var(--ink-soft); padding: 5px 10px; border-radius: 10px; background: #f5f2f9; border: 1px dashed #d6cce3; }
 .bs.mwx .bs-foot .mw-act { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; width: 100%; }
 .bs.mwx .bb.main { background: linear-gradient(180deg, #9b5de5, #7b3fc4); border-color: #4a2380; color: #fff; } .bs.mwx .bb.main:hover:not(:disabled) { background: linear-gradient(180deg, #a86af0, #8648cf); } .bs.mwx .bb { border-color: #4a2380; }   /* 2026-12-04 사용자: 버튼 강조색 보라 */
@@ -20422,7 +20426,7 @@ function mwSheet(b, keep) {
         <span class="mw-lv">${[1, 2, 3, 4, 5, 6, 7].map(i => `<i class="${i <= it.lv ? 'on' : ''}"></i>`).join('')}</span>
         <p>${mwTier(it.lv)}단계 · ${it.lv < MW_SKIN.max ? `다음 강화 <b>${Math.round(MW_SKIN.rate[it.lv] * 100)}%</b>` : '최고 레벨'}</p>${wear}</div></div>
       ${last ? `<div class="mw-res ${last.ok ? 'ok' : 'no'}">${last.msg}</div>` : ''}
-      <div class="mw-sec"><h5>옵션 <small>${it.o.length} / 4줄</small></h5>${mwLines_(it.o)}${lockAt.length ? `<p class="mw-lock">🔒 Lv.${lockAt.join(' · ')}에서 한 줄씩 열려요</p>` : ''}</div>`;
+      <div class="mw-sec"><h5>옵션 <small>${it.o.length} / 4줄</small></h5><div class="mw-grid">${mwLines_(it.o).replace(/^<ul[^>]*>|<\/ul>$/g, '')}${lockAt.map(l => `<li class="mw-o lock"><b>🔒 Lv.${l}</b><small>에서 열려요</small></li>`).join('')}</div></div>`;   /* 2026-12-04 사용자: 옵션 4칸 2×2, 안 열린 칸은 연보라 */
   }
   const btns = !it ? bbtn('buy', have >= 1 ? '사기' : '거울 조각이 모자라요', '🪞 1', { main: have >= 1, dis: have < 1 })
     : it.p ? bbtn('pickopen', '옵션 변경 결과 고르기', '', { main: true })
