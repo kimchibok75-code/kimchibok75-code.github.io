@@ -4297,7 +4297,7 @@ function drawEyes(g, c, ey, t, animate = true) {
 // 그림 fx-<세트>: 정사각 판 그대로, 판 가운데 아래 고리(세로 86%)가 발 자리. 흰 그림을 세트 색으로 물들임
 const RAID_FX = {
   // 2026-11-24 스킨샵 새 세트 4개 (사용자 그림 이펙트_바람/치타 헌터/메카/겨울준비 → set-fx.py): 스킨 색에 맞춤
-  mirror: { img: 'fx-mirror', s: .7, c: ['#fbf2ff', '#c9a0f5', '#6a3bb0'], glow: 'rgba(200,140,255,.9)' },   // 2026-12-04 거울 마녀: 연보라 · 보라
+  mirror: { img: 'fx-mirror', s: .7, c: ['#ffffff', '#e9ccff', '#b072f5'], glow: 'rgba(225,165,255,1)', a: .85, blur: 34, lit: .5 },   // 2026-12-04 사용자: 더 쨍하고 빛나게   // 2026-12-04 거울 마녀: 연보라 · 보라
   wind: { img: 'fx-wind', s: .7, c: ['#e6fff8', '#7fe0cf', '#2a9c8f'], glow: 'rgba(110,225,205,.9)' },   // 바람의 정령: 민트 · 청록
   cheetah: { img: 'fx-cheetah', s: .7, c: ['#fff2b8', '#f2b13a', '#8a5216'], glow: 'rgba(240,170,50,.9)' },   // 치타 헌터: 황금 · 호박색
   mecha: { img: 'fx-mecha', s: .7, c: ['#ffffff', '#bfefff', '#5ec8f2'], glow: 'rgba(150,220,255,.85)' },   // 메카: 하늘색 · 흰색 (2026-11-24 사용자: 주황 빼고)
@@ -4330,10 +4330,12 @@ function setAura(g, k, t) {
     x.drawImage(im, 0, 0, W, H); x.globalCompositeOperation = 'source-in'; const gr = x.createLinearGradient(0, H * .4, 0, H * .92); gr.addColorStop(0, R.c[0]); gr.addColorStop(.55, R.c[1]); gr.addColorStop(1, R.c[2]); x.fillStyle = gr; x.fillRect(0, 0, W, H);
     // 2026-11-20 은은한 빛(그림자 흐림)도 처음 한 번만 구워 둠 (예전엔 매 장면 shadowBlur → 무거움)
     const P = 30, c2 = document.createElement('canvas'); c2.width = W + P * 2; c2.height = H + P * 2; const y2 = c2.getContext('2d');
-    y2.shadowColor = R.glow; y2.shadowBlur = 26; y2.drawImage(cv, P, P); y2.shadowBlur = 0; y2.drawImage(cv, P, P); cv = AURA_C[k] = c2; cv.pad = P / W; }
+    y2.shadowColor = R.glow; y2.shadowBlur = R.blur || 26; y2.drawImage(cv, P, P); if (R.blur) y2.drawImage(cv, P, P); y2.shadowBlur = 0; y2.drawImage(cv, P, P);   /* R.blur: 빛 더 넓고 진하게 (두 번) */ cv = AURA_C[k] = c2; cv.pad = P / W; }
   const p = .5 + .5 * Math.sin(t * 1.8), w0 = 128 * (R.s || 1) * (1 + p * .03), w = w0 * (1 + cv.pad * 2), h = w * cv.height / cv.width;
   g.save(); g.globalAlpha = (R.a || .5) + p * .25;
-  const pu = w0 * cv.pad; g.drawImage(cv, -w / 2, -(h - pu * 2) * .86 - pu, w, h); g.restore();   // 발 = 그림 86% 높이 (여백 빼고)
+  const pu = w0 * cv.pad; g.drawImage(cv, -w / 2, -(h - pu * 2) * .86 - pu, w, h);
+  if (R.lit) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = R.lit * (.6 + .4 * p); g.drawImage(cv, -w / 2, -(h - pu * 2) * .86 - pu, w, h); }   // 2026-12-04 R.lit: 한 번 더 겹쳐 쨍하게 빛남
+  g.restore();   // 발 = 그림 86% 높이 (여백 빼고)
 }
 // 2026-11-25 생활 도구 스킨 그림 조각 (LSK_BOX: 손 · 찌 가운데 · 의자 발 기준, life-art.py)
 const LSK_USE = 1.8, LSK_ROD = 1.5;   // 2026-11-25 사용자: 더 크게 (낚시 중 낚싯대 길이 1.5배) ·   // 2026-11-25 사용자: 도구를 쓸 때 더 크게 (손 기준) · 도끼는 날 방향 반대로 (좌우 뒤집기)
