@@ -3715,7 +3715,7 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
 
 <script type="module">
 'use strict';
-import { LOOTDG, ldgMon, ldgRef, ldgPool, lichSkN, lichSkHp, MAIN_BOSS, raidAim, BATTLE, BATTLE_CMDS, JUMP_M, RACE_RANK_COIN, WISH_JP, ENH_BONUS_MAX, eventAt, EVENT_BLOCK, MIRROR, ACCS, accCost, accOwned, NPC_DELIV, HEIST, GRADE_UP, gradeNext, spNow, raidDerive, raidExpPure, HUNT_REWARD_KILLS_PER_MIN, totalPoints, SK_UP, SK_UP_R, skUpJob, skUpDef, FAR, JUMPMAP, jumpMap, jumpHaz, SHARD_ST, shardOf, SHARD_SHOP, ITEM_NM_MAX, itemBaseName, OPT_MAX, enhSum, RSCROLL, INV_MAX, optPool, statTip, raidGold, SPLASH, spHit, MSHIELD, MAIN, LUCKY, LUK_VAL, luckyP, JACK, JACK_ON, RAID_STRONG, raidHitDmg, jackPer, GDG_LOCK, RDIVE, HALL_FUND, wishCost, OPT_G, optRange, critHit, critOver, critExp, critCap, CRIT_MAX, GOLD_DG, gdgTix, gdgGold, gdgHpF, gdgAtk, gdgSweep, gdgKind, cafeMul, LICH, LICH_BLIZ, FREEZE, lichSkPick, EVENT_SHOP, COUPONS, gachaCostN, skCostN, skAllMax, cpnLeft, BINGO, bingoCallAt, bingoLastAt, bingoLines, bingoNeed, bingoName, BINGO_LINES, BINGO_FLOOR, BINGO_WALK, BINGO_HOST, NEWBIE, raidSlotStart, INCENSE, incLv, SAVER, CHAIN, CLEAVE, PIERCE, PRESET_CD, presetSkipCost, JOB_GUEST, GACHA_COST, CAFE, cafeLv, GUIDE_Q, guideProg, GUIDE_MARKS, TAG_COLORS, AURA_SETS, AURA_NEED, auraGot, auraOk, FISH_KING, KINGS, kingNext, kingNeed, kingGoal, kingReady, fkItem, jobGuests, gimOf, gimDmg, MON_GIM, GIMMICK, needExp, GRADES, WTYPES, SLOTS, STATS, CLASSES, WEAPON_SLOTS, ARMOR_SLOTS, ENH_RATE, ENH_COST, ENH_MAX, ENH_STEP, HATS, EYE_SKINS, SUITS, WSKINS, hairId, wskKey, raidSet, RAID, RAID_BOSS, RAID_HIT, OGRE_SWING, raidBossOf, raidPattern, raidReward, raidCrowd, raidDps, RSK, rskCount, rskLv, rskNeed, rskFx, AUTO_LIFE, lifeExpHour, lifeExp, HOUSE_TIERS, HOUSE_INC_CAP, houseSettle, HAIRS, HAIR_COLORS, itemStats, itemPower, itemIcon, itemName, itemDesc, dismantle, GACHA, GACHA_ODDS, GACHA_TEN, gachaInfo, gachaCap, GACHA_LVREQ, enhNeed, SAUNA, MINDAE, STAR_NPC, starOf, SKILLS, SK_RARE, SK_NEED, SK_MAX, skLv, skText, skPow, SKILL_GACHA, skGachaInfo, PRESETS, derive as deriveOf, deriveSteps, pick, nickChecks as nickRule, pwChecks, newCharacter, MONS, FIELDS, POTS, HUNT, LV_CAP, spentPoints, biteDmg, enhRate, JOB, FISH_GRADES,
+import { RAID_MULTI, RAID_MULTI_N, RAID_MULTI_GAP, RAID_STILL, RD_HEAT, LOOTDG, ldgMon, ldgRef, ldgPool, lichSkN, lichSkHp, MAIN_BOSS, raidAim, BATTLE, BATTLE_CMDS, JUMP_M, RACE_RANK_COIN, WISH_JP, ENH_BONUS_MAX, eventAt, EVENT_BLOCK, MIRROR, ACCS, accCost, accOwned, NPC_DELIV, HEIST, GRADE_UP, gradeNext, spNow, raidDerive, raidExpPure, HUNT_REWARD_KILLS_PER_MIN, totalPoints, SK_UP, SK_UP_R, skUpJob, skUpDef, FAR, JUMPMAP, jumpMap, jumpHaz, SHARD_ST, shardOf, SHARD_SHOP, ITEM_NM_MAX, itemBaseName, OPT_MAX, enhSum, RSCROLL, INV_MAX, optPool, statTip, raidGold, SPLASH, spHit, MSHIELD, MAIN, LUCKY, LUK_VAL, luckyP, JACK, JACK_ON, RAID_STRONG, raidHitDmg, jackPer, GDG_LOCK, RDIVE, HALL_FUND, wishCost, OPT_G, optRange, critHit, critOver, critExp, critCap, CRIT_MAX, GOLD_DG, gdgTix, gdgGold, gdgHpF, gdgAtk, gdgSweep, gdgKind, cafeMul, LICH, LICH_BLIZ, FREEZE, lichSkPick, EVENT_SHOP, COUPONS, gachaCostN, skCostN, skAllMax, cpnLeft, BINGO, bingoCallAt, bingoLastAt, bingoLines, bingoNeed, bingoName, BINGO_LINES, BINGO_FLOOR, BINGO_WALK, BINGO_HOST, NEWBIE, raidSlotStart, INCENSE, incLv, SAVER, CHAIN, CLEAVE, PIERCE, PRESET_CD, presetSkipCost, JOB_GUEST, GACHA_COST, CAFE, cafeLv, GUIDE_Q, guideProg, GUIDE_MARKS, TAG_COLORS, AURA_SETS, AURA_NEED, auraGot, auraOk, FISH_KING, KINGS, kingNext, kingNeed, kingGoal, kingReady, fkItem, jobGuests, gimOf, gimDmg, MON_GIM, GIMMICK, needExp, GRADES, WTYPES, SLOTS, STATS, CLASSES, WEAPON_SLOTS, ARMOR_SLOTS, ENH_RATE, ENH_COST, ENH_MAX, ENH_STEP, HATS, EYE_SKINS, SUITS, WSKINS, hairId, wskKey, raidSet, RAID, RAID_BOSS, RAID_HIT, OGRE_SWING, raidBossOf, raidPattern, raidReward, raidCrowd, raidDps, RSK, rskCount, rskLv, rskNeed, rskFx, AUTO_LIFE, lifeExpHour, lifeExp, HOUSE_TIERS, HOUSE_INC_CAP, houseSettle, HAIRS, HAIR_COLORS, itemStats, itemPower, itemIcon, itemName, itemDesc, dismantle, GACHA, GACHA_ODDS, GACHA_TEN, gachaInfo, gachaCap, GACHA_LVREQ, enhNeed, SAUNA, MINDAE, STAR_NPC, starOf, SKILLS, SK_RARE, SK_NEED, SK_MAX, skLv, skText, skPow, SKILL_GACHA, skGachaInfo, PRESETS, derive as deriveOf, deriveSteps, pick, nickChecks as nickRule, pwChecks, newCharacter, MONS, FIELDS, POTS, HUNT, LV_CAP, spentPoints, biteDmg, enhRate, JOB, FISH_GRADES,
   T, MW, MH, START, STAGES, maxSt, gachaOddsOf, ITEM_NAMES, makeItem, OPTS, OPT_N, W_OPTS, A_OPTS, optText, FISH_SHOP, FISHING, fishOdds, fishHit, fishCasts, isBigFish, DEX_STEP, DEX_FX, DEX_SKINS, dexN, dexSkinGot, SKIN_THEMES, themeKeys, themeGot, themeDone, BADGES, BADGE_GROUPS, badgeOf, hasBadge, FISH_RIVER, FISH_SEA, FISH_LIST, FISH_BY, fishByName, FG_KEYS, RODS, BAITS, FISH_BAG, FISH_STORE, CROP_STORE, CROP_LIST, CROP_BY, HOES, FERTS, FARM, farmPlots, cropPool, cropOdds, cropW, plotStage, isBigCrop, GATHER, RES, WORK, workSettle, WORK_PRO, workOne, workRate, HOUSE, costText, WISH, WISH_TABLE, wishTable, WISH_K, WISH_N, WISH_PICK, WISH_BLESS, WISH_BUFF_MIN, wishOdds, setWishTop, wishBuff, HUNT_TIX, BUFFS, progressRewardGold,
   TITLES, TITLE_GROUPS, gearLvNeed, titleOf, titleName, titleProg, titleFx, titleFxOf, ldStack, skinFx, fxText, FX_N,
   dayKey, dailyTasks, dailyNoEnh, dailyProg, DAILY_N, DAILY_NEED, STAMP_GOAL, missionRew, WEEK_TITLE_AT, eventNow, nextEvent, EVENTS, LIVE_FX, FAKE_LIVE, fakeLive, liveGift, VILLAGE, VILLAGE_SCORE, worldFx, NPC_MAX, npcBlk, npcLeft, npcList, npcProg, npcActive, npcExp, npcRew, potPick, OFFLINE_LIFE, WEAR, WEAR_DAY, wearTxt, foodSoon } from './assets/js/game-rules.js?v=__BUILD__';
@@ -6970,6 +6970,7 @@ function updateRaid(dt) {
   if (live) for (let i = 0; i < RD.pat.length; i++) {
     const p = RD.pat[i]; if (p.at > e + .05 || RD.hits.has(i)) continue;
     RD.hits.add(i); raidStrike(p);
+    if (RAID_MULTI.has(p.k) && !RAID_STRONG.has(p.k)) { for (let j = 0; j < RAID_MULTI_N; j++) (RD.mh ||= []).push({ t: j * RAID_MULTI_GAP, p }); continue; }   // 2026-12-03 5번 나눠 때림 (아래 raidMultiTick)
     if (!RD.dead && raidIn(p, me.x, me.y - 10) && (RAID_STRONG.has(p.k) || !raidBlock())) {   /* 2026-11-25 사용자: 강한 공격만 최대 체력 % (보호막·회피 무시), 나머지는 막을 수 있음 */   /* 2026-11-25 죽음의 회오리도 보호막·회피 무시 */   // 급강하는 보호막·회피로도 못 막음
       const doom = p.k === 'dive' && !D.god && (p.ds || []).some(([sx, sy]) => Math.hypot(me.x - sx * T, me.y - 10 - sy * T) < (p.dr || RDIVE.dr) * T);   // 2026-11-26 즉사 구역
       const dmg = doom ? me.hp : p.k === 'dive' ? Math.min(Math.max(0, me.hp - 1), Math.round(D.maxHp * RDIVE.hit * (D.god ? 0 : 1))) : p.k === 'doom' ? Math.round(D.maxHp * RAID_HIT.doom * (D.god ? 0 : 1))   /* 2026-11-25 죽음의 회오리 = 최대 체력 50% */   // 급강하 충격파: 최대 체력 50%, 체력 1은 남김
@@ -6980,6 +6981,7 @@ function updateRaid(dt) {
     }
   }
   if (RD.boss === 'lich') lichStill(dt, e, live);
+  raidMultiTick(dt, D); raidStill(dt, e, live); if (RD.boss === 'rdragon') rdHeat(dt, e, live, D);   // 2026-12-03 레이드 개편
   if (RD.boss === 'ogre') ogTick(dt, e, live); else if (RD.ox || RD.od || RD.ocr) ogTick(dt, e, false);   /* 드래곤 급강하 자국도 움직임만 */   // 2026-11-25 오우거: 파편 · 난동 돌진 · 멈추면 노림
   if (RD.ride > 0 && ((RD.ride -= dt) <= 0 || RD.dead)) RD.ride = 0; if (RD.barr > 0) { RD.barrAge = (RD.barrAge || 0) + dt; if ((RD.barrP = (RD.barrP || 0) + dt) >= 1) { RD.barrP = 0; jfxBarrPulse(me.x, me.y); } if ((RD.barr -= dt) <= 0) jfxBarrEnd(me.x, me.y); else { const B = DRAGON(); jfxBarrUpdate(dt, me.x, me.y, [{ x: B.x + (RD.ldx || 0), y: B.y + (RD.ldy || 0) - 60 }]); } }   // 2026-11-23 늑대 질풍: 늑대 타기
   if (!RD.dead && (mwJailed() || RD.stunT > 0)) { me.moving = false; RD.goal = null; }   /* 2026-11-28 산산조각 기절도 */   // 2026-11-28 거울 감옥에 갇히면 못 움직이고 못 때림
@@ -9616,7 +9618,7 @@ function lichRune(x, y, r, rot, a, c1, c2) {   // 소환진 (두 겹 원 + 별 +
 }
 // 예고 (빨강 대신 얼음빛): 서리 가시 = 원 + 눈꽃, 영혼 광선 = 곧은 띠, 서리 폭발 = 서리 해골 군주 둘레 큰 원, 소환 = 보랏빛 소환진
 function lichWarn(p, k, now, D0) {
-  const al = .46 + .34 * k + Math.sin(now / (90 - 50 * k)) * .08;   /* 2026-12-03 사용자: 모든 범위 더 쨍하게 (예전 .3 + .3k) */   // 2026-11-26 더 쨍하게 (예전 .16 + .2k)
+  const al = .46 + .34 * k;   /* 2026-12-03 사용자: 모든 범위 더 쨍하게 (예전 .3 + .3k) */   // 2026-11-26 더 쨍하게 (예전 .16 + .2k)
   ctx.save();
   if (p.k === 'frost' || p.k === 'nova') {
     const cx = p.k === 'nova' ? D0.x : p.x * T, cy = p.k === 'nova' ? D0.y : p.y * T, r = p.r * T, gr = ctx.createRadialGradient(cx, cy, r * .2, cx, cy, r);
@@ -9812,7 +9814,7 @@ function lichStill(dt, e, live) {
   if (RD.lmv) { RD.lstT = 0; RD.lflN = 0; RD.lfz = Math.max(0, (RD.lfz || 0) - dt * LFZ.thaw); }
   else { RD.lstT = (RD.lstT || 0) + dt; if (RD.lstT > LFZ.start) RD.lfz = Math.min(1, (RD.lfz || 0) + dt / LFZ.full); }
   if (RD.lfz > .3 && !RD.lfzTold) { RD.lfzTold = 1; raidFloat(me.x, me.y - 118, '❄️ 가만히 있으면 얼어붙어요! 움직이세요', '#9fe4ff', 17); }
-  if (!RD.lfl && RD.lstT >= RAID_EASE.still) { RD.lfl = { x: me.x, y: me.y, t: 0, n: RD.lflN || 0 }; sfx('alarm'); }
+  if (false && !RD.lfl && RD.lstT >= RAID_EASE.still) { RD.lfl = { x: me.x, y: me.y, t: 0, n: RD.lflN || 0 }; sfx('alarm'); }
   if (RD.lfl && (RD.lfl.t += dt) >= LFZ.warn * RAID_EASE.trk) {
     const q = RD.lfl; RD.lfl = null; sfx('magic'); RD.shake = Math.max(RD.shake, 6);
     RD.fx.push({ k: 'lfrost', x: q.x, y: q.y, r: LFZ.r * T, t: 0, life: 1.1, sd: Math.random() * 99 });
@@ -10472,7 +10474,7 @@ function raidSkillTick(dt, D, D0, live, near) {
   if (mwEv()?.k === 'self') return;   // 2026-11-28 일그러진 자아: 스킬(광역 포함)은 쉼, 고른 분신만 기본 공격
   let ready = null;
   // 2026-11-23 사용자: 레이드에서도 팔라딘 스킬을 씀 → 광역 공격(storm)은 모든 직업이 보스에게, 어그로는 팔라딘 성역(sanct)만 (끌어올 몬스터가 없어 연출만)
-  for (const k of D.skills) if (!(RD.cd[k.s.id] > 0) && (k.s.k !== 'aggro' || k.p.sanct || k.p.grasp || k.p.herd || k.p.lure) && (k.s.k !== 'heal' || me.hp < D.maxHp * .7) && (k.s.k !== 'shield' || !(RD.sh > 0)) && (!ready || k.p.cd > ready.p.cd)) ready = k;
+  for (const k of D.skills) if (!(RD.cd[k.s.id] > 0) && k.s.k !== 'aggro'   /* 2026-12-03 사용자: 레이드에서는 몹 모으는 스킬(성역 · 손아귀 · 몰이 · 유인) 안 씀 */ && (k.s.k !== 'heal' || me.hp < D.maxHp * .7) && (k.s.k !== 'shield' || !(RD.sh > 0)) && (!ready || k.p.cd > ready.p.cd)) ready = k;
   if (ready) raidSkill(ready, D, D0);
 }
 // 2026-11-23 레이드의 전직 스킬: 광역 공격 = 보스(+ 해골 병사)에게 타격마다 피해, 팔라딘 성역 = 맵 가운데 대검·장막 연출
@@ -10649,6 +10651,68 @@ function ogStrike(p, D0) {   // 오우거 공격이 터질 때 더하는 효과 
     for (let i = 0; i < 22; i++) { const x = (1 + Math.random() * (RAID.W - 2)) * T, y = (10 + Math.random() * (RAID.H - 11)) * T; if (p.s.some(([sx, sy]) => Math.hypot(x - sx * T, y - sy * T) < p.r * T)) continue; ogDebris(x, y, 6, 520); ogDust(x, y, 2, T * 2.2); if (i % 3 === 0) ogCrack(x, y, T * 1.8); }
   }
 }
+// ───────── 2026-12-03 레이드 개편 (사용자) ─────────
+function raidMultiTick(dt, D) {   // 5타 공격: 한 대마다 범위 · 막기/회피를 따로 (막기 횟수가 한 번에 하나씩 빠짐)
+  if (!RD.mh?.length) return;
+  for (const h of RD.mh) h.t -= dt;
+  const due = RD.mh.filter(h => h.t <= 0); RD.mh = RD.mh.filter(h => h.t > 0);
+  for (const { p } of due) {
+    if (RD.dead || !raidIn(p, me.x, me.y - 10) || raidBlock()) continue;
+    const dmg = Math.max(D.god ? 0 : 1, Math.round(raidHitDmg(p.k, RAID_HIT[p.k], D, RD.av, RD.rage) / RAID_MULTI_N)); me.hp -= dmg; me.hurt = .2; RD.flash = Math.max(RD.flash, .2); sfx('hit');
+    raidFloat(me.x + (Math.random() - .5) * 24, me.y - 60, `-${dmg.toLocaleString()}`, '#ff8a7a', 15);
+    if (me.hp <= 0) { me.hp = 0; RD.dead = true; me.moving = false; RD.mh = []; raidFloat(me.x, me.y - 80, '쓰러짐…', '#ff7b6b', 18); raidSend(); raidHud(); }
+  }
+}
+function raidStill(dt, e, live) {   // 6초 동안 가만히 있으면 발밑 공격 (최대 체력 50%) → 다시 6초
+  if (!live || RD.dead || RD.ended || e < 3 || !RD.boss) { RD.stl = null; RD.stlT = 0; return; }
+  const mv = Math.hypot(me.x - (RD.stlX ?? me.x), me.y - (RD.stlY ?? me.y)); RD.stlX = me.x; RD.stlY = me.y;
+  if (mv > 45 * dt) { RD.stlT = 0; RD.stl = null; return; }
+  RD.stlT = (RD.stlT || 0) + dt; const S = RAID_STILL;
+  if (!RD.stl && RD.stlT >= S.sec - S.warn) { RD.stl = { x: me.x, y: me.y }; sfx('alarm'); if (!RD.stlTold) { RD.stlTold = 1; raidFloat(me.x, me.y - 118, `⚠️ ${S.sec}초 동안 가만히 있으면 발밑을 공격해요!`, '#ffb36b', 16); } }
+  if (RD.stlT >= S.sec) {
+    const q = RD.stl || { x: me.x, y: me.y }; RD.stl = null; RD.stlT = 0;
+    ogSlam(q.x, q.y, S.r, 1); sfx('boom'); RD.shake = Math.max(RD.shake, 10);
+    if (Math.hypot(me.x - q.x, me.y - q.y) < S.r * T) ogDmg(S.hit, '발밑 공격!', true);
+  }
+}
+function raidStillDraw(now) {   // 발밑 예고 (막기 · 회피 안 됨 → 점멸)
+  const q = RD.stl; if (!q) return; const S = RAID_STILL, k = Math.min(1, (RD.stlT - (S.sec - S.warn)) / S.warn), R = S.r * T, bl = raidBlink(now);
+  ctx.save(); ctx.globalAlpha = bl;
+  ctx.fillStyle = `rgba(255,30,20,${.22 + .3 * k})`; ctx.beginPath(); ctx.ellipse(q.x, q.y, R, R * .6, 0, 0, 7); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,90,60,.95)'; ctx.lineWidth = 3.5; ctx.stroke();
+  ctx.fillStyle = 'rgba(255,200,160,.45)'; ctx.beginPath(); ctx.ellipse(q.x, q.y, R * k, R * .6 * k, 0, 0, 7); ctx.fill();
+  ctx.restore();
+}
+const raidBlink = now => .3 + .7 * (Math.sin(now / 70) > -.2 ? 1 : 0);   // 점멸 (켜졌다 꺼졌다)
+function rdHeatAt() {   // 불바다 시작 시각들 (급강하 앞뒤는 미룸) — 패턴이 시각으로 정해져서 모두 같은 때
+  if (RD.heatT && RD.heatT.s === RD.start) return RD.heatT;
+  const H = RD_HEAT, dv = RD.pat.filter(p => p.k === 'dive').map(p => p.at), out = []; out.s = RD.start;
+  for (let s = H.first; s < 400; s += H.every) { let a = s; for (let n = 0; n < 6 && dv.some(d => a + H.dur > d - H.avoid && a < d + RDIVE.back + H.avoid); n++) a += 6; out.push(a); }
+  return RD.heatT = out;
+}
+function rdHeatNow(e) { const H = RD_HEAT; for (const a of rdHeatAt()) { if (e >= a - H.warn && e < a + H.dur) return { a, on: e >= a, k: e >= a ? (e - a) / H.dur : 1 - (a - e) / H.warn }; } return null; }
+function rdHeat(dt, e, live, D) {
+  const h = live && !RD.ended ? rdHeatNow(e) : null; RD.heat = h;
+  if (!h) { RD.heatK = 0; return; }
+  if (!h.on) { if (!RD.heatTold || RD.heatTold !== h.a) { RD.heatTold = h.a; sfx('alarm'); raidFloat(me.x, me.y - 120, '🔥 맵 전체가 뜨거워져요!', '#ff9a5a', 18); } return; }
+  if (RD.dead) return;
+  if ((RD.heatK = (RD.heatK || 0) + dt) >= RD_HEAT.tick) { RD.heatK -= RD_HEAT.tick; const dmg = Math.round(D.maxHp * RD_HEAT.hit * (RD.rage ? RAID.rage.atk : 1) * (D.god ? 0 : 1)); me.hp -= dmg; me.hurt = .12; raidFloat(me.x + (Math.random() - .5) * 20, me.y - 58, `🔥 -${dmg.toLocaleString()}`, '#ff9a5a', 14);
+    if (me.hp <= 0) { me.hp = 0; RD.dead = true; me.moving = false; raidFloat(me.x, me.y - 80, '쓰러짐…', '#ff7b6b', 18); raidSend(); raidHud(); } }
+}
+function rdHeatDraw(now) {   // 불바다: 예고 = 맵 가장자리 점멸, 켜지면 바닥이 달아오르고 아지랑이 · 불티
+  const h = RD.heat; if (!h) return; const w = RW(), hh = RH();
+  ctx.save();
+  if (!h.on) { ctx.globalAlpha = raidBlink(now) * (.35 + .5 * h.k); const g = ctx.createRadialGradient(w / 2, hh / 2, Math.min(w, hh) * .25, w / 2, hh / 2, Math.max(w, hh) * .7); g.addColorStop(0, 'rgba(255,80,20,0)'); g.addColorStop(1, 'rgba(255,80,20,.75)'); ctx.fillStyle = g; ctx.fillRect(0, 0, w, hh); ctx.restore(); return; }
+  const a = Math.min(1, h.k * 8, (1 - h.k) * 6), pul = .8 + .2 * Math.sin(now / 160);
+  ctx.globalAlpha = a; ctx.fillStyle = `rgba(255,90,20,${.22 * pul})`; ctx.fillRect(0, 0, w, hh);
+  const g = ctx.createLinearGradient(0, hh, 0, 0); g.addColorStop(0, 'rgba(255,150,40,.35)'); g.addColorStop(1, 'rgba(255,60,10,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, w, hh);
+  ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < (GFX.deco ? 60 : 24); i++) { const s = i * 97.13, ph = (now / 1000 * (.5 + (i % 5) * .12) + i * .37) % 1, x = (s * 13.7) % w + Math.sin(now / 400 + i) * 14, y = hh - ph * hh * 1.1;
+    ctx.globalAlpha = a * (1 - ph) * .9; ctx.fillStyle = i % 3 ? '#ff8a3a' : '#ffd06a'; ctx.beginPath(); ctx.arc(x, y, 1.6 + (i % 3), 0, 7); ctx.fill(); }
+  ctx.globalAlpha = a * .35; ctx.strokeStyle = 'rgba(255,170,90,.6)'; ctx.lineWidth = 2;   // 아지랑이 물결
+  for (let i = 0; i < 7; i++) { const y = hh * (i + .5) / 7; ctx.beginPath(); for (let x = 0; x <= w; x += 24) { const yy = y + Math.sin(x / 60 + now / 240 + i) * 6; x ? ctx.lineTo(x, yy) : ctx.moveTo(x, yy); } ctx.stroke(); }
+  ctx.restore();
+}
 function ogDmg(frac, txt, unblock) {   // 오우거가 나를 때림 (화면 계산)
   const D = derive(); if (RD.dead || (!unblock && raidBlock())) return;
   const dmg = Math.round(D.maxHp * frac * (RD.rage ? RAID.rage.atk : 1) * (D.god ? 0 : 1)); me.hp -= dmg; me.hurt = .3; RD.flash = Math.max(RD.flash, .35); sfx('hurt');
@@ -10670,7 +10734,7 @@ function ogTick(dt, e, live) {   // 오우거 레이드 매 장면: 파편·먼�
   if (RD.dead || e < 3) { RD.trk = null; RD.stT = 0; return; }
   const mv = Math.hypot(me.x - (RD.stX ?? me.x), me.y - (RD.stY ?? me.y)); RD.stX = me.x; RD.stY = me.y;
   if (mv > 45 * dt) { RD.stT = 0; RD.trkN = 0; } else RD.stT = (RD.stT || 0) + dt;
-  if (!RD.trk && RD.stT >= RAID_EASE.still) { RD.trk = { x: me.x, y: me.y, t: 0, n: RD.trkN || 0 }; sfx('alarm'); if (!RD.trkTold) { RD.trkTold = 1; raidFloat(me.x, me.y - 118, '⚠️ 가만히 있으면 오우거가 노려요!', '#ffb36b', 17); } }
+  if (false && !RD.trk && RD.stT >= RAID_EASE.still) { RD.trk = { x: me.x, y: me.y, t: 0, n: RD.trkN || 0 }; sfx('alarm'); if (!RD.trkTold) { RD.trkTold = 1; raidFloat(me.x, me.y - 118, '⚠️ 가만히 있으면 오우거가 노려요!', '#ffb36b', 17); } }
   if (RD.trk && (RD.trk.t += dt) >= OG2.trkWarn * RAID_EASE.trk) {
     const q = RD.trk; RD.trk = null; ogSlam(q.x, q.y, 1.5, 1); sfx('boom');
     if (Math.hypot(me.x - q.x, me.y - q.y) < OG2.trkR * T * RAID_EASE.hit) ogDmg(Math.min(OG2.trkHit[2], OG2.trkHit[0] + OG2.trkHit[1] * q.n), q.n ? '또 노림!' : '노림!', true);
@@ -10926,7 +10990,7 @@ function renderRaid(now) {
   // 경고: 곧 맞는 곳을 빨갛게 (깜빡임이 빨라짐)
   if (!RD.ended && e > -1) for (let i = 0; i < RD.pat.length; i++) {
     const p = RD.pat[i], left = p.at - e, W = p.warn * RAID_EASE.warn; if (left > W || left < 0) continue;
-    const k = 1 - left / W, al = .32 + .3 * k + Math.sin(now / (90 - 50 * k)) * .08;   // 2026-11-26 사용자: 더 쨍하게 (예전 .18 + .22k)
+    const k = 1 - left / W, al = .32 + .3 * k; ctx.globalAlpha = RAID_STRONG.has(p.k) ? raidBlink(now) : 1;   /* 2026-12-03 사용자: 막기·회피 안 되는 공격만 점멸, 되는 공격은 그대로 */   // 2026-11-26 사용자: 더 쨍하게 (예전 .18 + .22k)
     if (RD.boss === 'lich') { lichWarn(p, k, now, D0); continue; }   // 2026-11-22 서리 해골 군주는 얼음빛 예고
     if (p.k === 'dive') { diveWarn(p, k, now); continue; }   // 2026-11-23 레드 드래곤 급강하
     if (p.k === 'doom') { ogDoomWarn(p, k, now, left); continue; } if (p.k === 'ramp' || p.k === 'rstep') continue;   // 2026-11-25 오우거 (길 예고는 ogGround)
@@ -10943,6 +11007,7 @@ function renderRaid(now) {
     else { ctx.rect(0, D0.y, RW(), RH() - D0.y); ctx.fillStyle = `rgba(255,30,30,${al * .55})`; }
     ctx.fill(); ctx.stroke(); ctx.strokeStyle = `rgba(255,240,200,${.55 + .4 * k})`; ctx.lineWidth = 1.6; ctx.stroke();   // 안쪽 밝은 선
   }
+  ctx.globalAlpha = 1;
   // 터지는 효과 (바닥)
   for (const f of RD.fx) {
     const k = f.t / f.life;
@@ -10963,6 +11028,7 @@ function renderRaid(now) {
     if (f.k === 'roar') { ctx.strokeStyle = `rgba(255,200,120,${1 - k})`; ctx.lineWidth = 6; ctx.beginPath(); ctx.ellipse(f.x, f.y, 40 + k * 500, 20 + k * 250, 0, 0, 7); ctx.stroke(); }
   }
   if (RD.boss === 'lich') { lichGround(now, D0); lichStillDraw(now); lichFreezeDraw(now); }
+  raidStillDraw(now); if (RD.boss === 'rdragon') rdHeatDraw(now);   // 2026-12-03 레이드 개편
   if (RD.boss === 'mirror') mwGround(now);   // 2026-11-28 거울 마녀
   if (RD.boss === 'ogre') ogGround(e, D0, now); else if (RD.ocr?.length) ogCracksDraw();
   jfxDrawGround(ctx); if (RD.curse) jfxCurse(ctx, 0, RD.curse, clock, []); if (RD.zones) for (const z of Object.values(RD.zones)) zoneDraw(0, z, z.left, []); if (RD.barr > 0) jfxBarr(ctx, 0, me.x, me.y, clock, RD.barr, RD.barrAge || 0);   // 2026-11-23 전직 스킬 연출 (레이드)

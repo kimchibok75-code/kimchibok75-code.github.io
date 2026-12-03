@@ -2210,6 +2210,12 @@ export const RDIVE = { warn: 3.6, back: 2.8, y: 12.5, hit: .5, dn: [4, 6], dr: 2
 export const RAID_STRONG = new Set(['lrush', 'lfloor', 'dive', 'doom', 'ramp', 'trk', 'charge', 'beam', 'tail', 'slam', 'mrefl', 'mray', 'mleap', 'mshot', 'mshat', 'msplit']), RAID_MAG = new Set(['breath', 'meteor', 'frost', 'nova', 'mbeam', 'mray', 'mshot', 'mshat']);
 export const raidHitDmg = (k, frac, D, av, rage) => { if (D.god) return 0; const r = rage ? RAID.rage.atk : 1; if (RAID_STRONG.has(k)) return Math.round(D.maxHp * frac * r);
   const [ah, ad, am] = av || [], mg = RAID_MAG.has(k), my = mg ? D.mdef : D.def, avg = (mg ? am : ad) ?? my; return Math.max(1, Math.round((ah || D.maxHp) * frac * r * (100 + (avg || 0)) / (100 + (my || 0)) * (.9 + Math.random() * .2))); };
+// 2026-12-03 사용자 레이드 개편: 일부 공격은 짧게 5번 나눠 때림 (총 피해 같음 · 막기/회피는 한 번에 하나씩 써서 금방 바닥남)
+export const RAID_MULTI = new Set(['breath', 'swing', 'quake', 'nova', 'meteor']), RAID_MULTI_N = 5, RAID_MULTI_GAP = .09;
+// 6초 동안 가만히 있으면 발밑 공격 (최대 체력 50%, 막기 · 회피 무시) → 다시 6초 셈. 모든 보스 레이드 (예전 오우거 '노림' · 서리 해골 군주 '얼음 발판' 대신)
+export const RAID_STILL = { sec: 6, warn: 1.5, hit: .5, r: 1.6 };
+// 레드 드래곤 '불바다': 맵 전체가 달아올라 지속 피해 (피할 수 없음). 첫 25초, 그 뒤 45초마다 · 예고 2초 · 8초 동안 0.5초마다 최대 체력 1.5%. 급강하 앞뒤 6초는 피함
+export const RD_HEAT = { first: 25, every: 45, warn: 2, dur: 8, tick: .5, hit: .015, avoid: 6 };
 export const RAID_HIT = { lrush: .38, lfloor: .2, mbeam: .36, mshat: .14, mrefl: .6, mleap: .22, msplit: .5, mray: .07, mshot: .3,  doom: .5, rstep: .3, ramp: .38, dive: RDIVE.hit, breath: .36, meteor: .3, tail: .4, roar: .12, slam: .4, rock: .28, swing: .36, quake: .34, charge: .45, spin: .32, frost: .3, beam: .42, nova: .36 };
 // 2026-11-22 서리 해골 군주 · 해골 병사. 해골 체력 = 참가자 평균 초당 피해 × hpSec(5초) × 종류 배율
 //   마릿수는 인원에 맞춤 (사용자: 혼자도 깰 수 있게): 혼자 3 · 2명 4 · 3명 5 · 4명 6 · 5명부터 7. 거인은 5마리 이상일 때만
