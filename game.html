@@ -733,6 +733,7 @@ img.ico[alt^="⚜"], img.ico[alt^="🔆"], img.ico[alt^="🖐"], img.ico[alt^="�
 /* 2026-11-23 사용자: 와일드헌터 스킬 칸은 녹색, 팔라딘은 노란색 */
 #skillList .jsk.jsk-wildhunter { background: linear-gradient(135deg, #4f9a32, #2a5e1f); border-color: #1f4716; }
 #skillList .jsk.jsk-wildhunter .ski { border-color: #b8f06a; } #skillList .jsk.jsk-wildhunter .rt { color: #d4f7a8; } #skillList .jsk.jsk-wildhunter p { color: #eaf7dc; } #skillList .jsk.jsk-wildhunter small { color: #cfe8b6; }
+#skillList .rs-ch { color: #1f8fd6; font-weight: 800; } #skillList .jsk .rs-ch { color: #a8e1ff; } #skillList .jsk.jsk-rapid { background: linear-gradient(135deg, #3e9fd6, #1d5f93); border-color: #164a73; } #skillList .jsk.jsk-rapid .ski { border-color: #bfe9ff; }   /* 2026-12-03 래피드슈터: 바뀐 점은 하늘색 */
 #skillList .jsk.jsk-paladin { background: linear-gradient(135deg, #f7df84, #dcae3a); border-color: #a87c16; color: #3b2a05; }
 #skillList .jsk.jsk-paladin b, #skillList .jsk.jsk-paladin .lvb { color: #3b2a05; } #skillList .jsk.jsk-paladin p { color: #4a370c; } #skillList .jsk.jsk-paladin small { color: #6b5216; } #skillList .jsk.jsk-paladin .rt { color: #7a5a0e; } #skillList .jsk.jsk-paladin .ski { background: rgba(255,255,255,.4); border-color: #a87c16; }
 #skillList .jsk { background: linear-gradient(135deg, color-mix(in srgb, var(--rc) 38%, #17121f), color-mix(in srgb, var(--rc) 18%, #0f0b16)); border-color: color-mix(in srgb, var(--rc) 55%, #000); color: #f2ecfa; } #skillList .jsk + li:not(.jsk) { margin-top: 12px; } #skillList .jsk small { color: #cfc4de; }
@@ -11375,9 +11376,35 @@ function hitMon(m, D) { me.swing = .18; me.lunge = .12; const h = rollHit(D, m);
   if (liteJob()) jfxLightSlash(me.x + (me.dir || 1) * 8, me.y - 22, m.x, m.y - 20 * m.d.s); }   // 2026-11-23 팔라딘 기본 공격: 빛으로 앞을 가름
 // 2026-11-23 팔라딘(빛노란 전직)인지: 전직이 열려 있고 · 팔라딘이고 · 그 계열(검) 클래스를 들고 있을 때 → 모든 스킬 이펙트가 빛노란색
 // 2026-11-23 끌기 구역 (팔라딘 성역 · 워록 죽음의 손아귀): Z = { x, y, age, k: 'sanct' | 'grasp' } — 그리기만 다름
+// 2026-12-03 사용자: 질풍 유인 = 내 캐릭터 실루엣(하늘색)들이 재빠르게 나타나 몬스터를 한 대씩 툭 치고 사라짐 (연출만 · 피해 없음)
+const RS_SIL = new Map();
+function rsSil(dir) {   // 내 모습 하늘색 실루엣 (시전마다 새로 · 방향 2개)
+  const key = dir + '|' + (RS_SIL.at || 0); let cv = RS_SIL.get(key); if (cv) return cv;
+  cv = document.createElement('canvas'); cv.width = 320; cv.height = 400; const g = cv.getContext('2d'); g.scale(2, 2);
+  try { drawChar(g, 80, 170, { ...me, x: 80, y: 170, dir, fdir: dir, swing: .18, lunge: .1, moving: false, jz: 0, jn: 0, hurt: 0, say: null, emote: null, brag: null, fz: null, chs: null, sit: -1, gsit: 0, dance: 0, still: 1 }, 0); } catch {}
+  g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(110,200,255,.78)'; g.fillRect(0, 0, 160, 200);
+  g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(0, 0, 160, 200);
+  RS_SIL.set(key, cv); return cv;
+}
+function lureGhosts(Z, left, mons) {
+  const now = clock, dt = Math.min(.1, Math.max(0, now - (Z.lc ?? now))); Z.lc = now; Z.gs ||= []; if (Z.age < .05) RS_SIL.at = Z.sid ||= Math.random();
+  if (left > .3 && (Z.nt = (Z.nt || 0) - dt) <= 0) {   // 0.09초마다 하나 (붙잡힌 몬스터 먼저)
+    Z.nt = .09; const live = mons.filter(m => !m.dead && !m.boss), pool = live.filter(m => m.held).length ? live.filter(m => m.held) : live;
+    if (pool.length) { const m = pool[Math.floor(Math.random() * pool.length)], s = Math.random() < .5 ? -1 : 1; Z.gs.push({ m, s, t: 0, ox: s * (26 + m.d.s * 10), oy: (Math.random() - .5) * 10 }); }
+  }
+  ctx.save();
+  for (const G of Z.gs) {
+    G.t += dt; const m = G.m, k = G.t, dir = -G.s, x = m.x + G.ox, y = m.y + G.oy, A = k < .05 ? k / .05 : k > .2 ? Math.max(0, 1 - (k - .2) / .14) : 1;
+    if (!G.hit && k >= .08) { G.hit = 1; if (HT && !m.dead) { m.hitT = .06; m.sq = .3; fxBurst(m.x, m.y - 18 * m.d.s, '#d6f3ff', 6, 140, 2.2, 0); if (Math.random() < .35) sfx('hit'); } }
+    const sil = rsSil(dir), lx = k < .08 ? G.s * (1 - k / .08) * 26 : 0;   // 옆에서 휙 들어옴
+    for (const [o, a] of [[lx + G.s * 18, .25], [lx + G.s * 9, .45], [lx, 1]]) { ctx.globalAlpha = A * a * .9; ctx.drawImage(sil, x + o - 80, y - 170, 160, 200); }   // 잔상 두 겹 + 본체
+  }
+  ctx.restore(); Z.gs = Z.gs.filter(G => G.t < .34);
+  jfxLure(ctx, 1, Z.x, Z.y, clock, 0, Z.age, []);   // 바닥 쪽 바람만 (돌아다니는 그림은 안 씀)
+}
 const zoneCast = Z => (Z.k === 'lure' ? jfxLureCast(Z.x, Z.y) : Z.k === 'grasp' ? jfxGraspCast(Z.x, Z.y) : Z.k === 'herd' ? jfxHerdCast(Z.x, Z.y) : jfxSanctCast(Z.x, Z.y));
 const zoneEnd = Z => (Z.k === 'lure' ? jfxLureEnd(Z.x, Z.y) : Z.k === 'grasp' ? jfxGraspEnd(Z.x, Z.y) : Z.k === 'herd' ? jfxHerdEnd(Z.x, Z.y) : jfxSanctEnd(Z.x, Z.y));
-const zoneDraw = (layer, Z, left, mons) => (Z.k === 'lure' ? jfxLure(ctx, layer, Z.x, Z.y, clock, left, Z.age, mons) : Z.k === 'grasp' ? jfxGrasp(ctx, layer, Z.x, Z.y, clock, left, Z.age, mons, clock) : Z.k === 'herd' ? jfxHerd(ctx, layer, Z.x, Z.y, clock, left, Z.age, mons) : jfxSanct(ctx, layer, Z.x, Z.y, clock, left, Z.age, mons));   // 2026-11-23 와일드헌터 늑대 몰이 (herd)
+const zoneDraw = (layer, Z, left, mons) => (Z.k === 'lure' ? (layer ? lureGhosts(Z, left, mons) : jfxLure(ctx, 0, Z.x, Z.y, clock, left, Z.age, mons)) : Z.k === 'grasp' ? jfxGrasp(ctx, layer, Z.x, Z.y, clock, left, Z.age, mons, clock) : Z.k === 'herd' ? jfxHerd(ctx, layer, Z.x, Z.y, clock, left, Z.age, mons) : jfxSanct(ctx, layer, Z.x, Z.y, clock, left, Z.age, mons));   // 2026-11-23 와일드헌터 늑대 몰이 (herd)
 // 2026-11-23 와일드헌터 늑대 질풍: 이번에 늑대가 물어뜯을 몬스터 (화면 근처 살아 있는 것 중 무작위 최대 5)
 function gustTargets() { const L = HT.mons.filter(m => !m.dead && Math.hypot(m.x - me.x, m.y - me.y) < 14 * T); for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } return L.slice(0, 5); }
 // 워록 죽음의 저주: 맵 가장자리(사이드)에 크게 걸친 사슬 (W×H 맵). 2026-11-23 사용자 그림: 왼쪽 위 모서리 · 오른쪽 옆 · 왼쪽 아래 모서리를 비스듬히 가로지름
@@ -16317,7 +16344,7 @@ const skRow = (s, n) => {
   const uj = skUpJob(me, s.cls), up = uj && SK_UP[s.cls].id === s.id; if (up) s = skUpDef(s, uj);   // 2026-11-24 전직 Lv.120 강화: 직업 색 칸
   const lv = n ? Math.min(SK_MAX, skLv(n)) : 0, next = SK_NEED[lv], prev = lv ? SK_NEED[lv - 1] : 0, rc = up ? JOBS[uj].c : SK_RARE[s.r].c;
   return `<li class="${n ? '' : 'off'}${up ? ` jsk jsk-${uj}` : ''}" style="--rc:${rc}"><span class="ski">${s.i}</span><div><span class="lvb">${n ? (lv >= SK_MAX ? 'Lv.MAX' : `Lv.${lv}`) : '없음'}</span><b>${s.n}</b><span class="rt">${up ? `⭐ ${JOBS[uj].n} 강화` : SK_RARE[s.r].n}${n && TEST_SRV ? `<button type="button" class="mini skdel" data-skdel="${s.id}">🧪 빼기</button>` : ''}</span>
-    <p>${s.k === 'shield' ? '' : s.d + '<br>'}${skText(s, Math.max(1, lv))}</p>${n && lv < SK_MAX ? `<div class="skbar" title="다음 레벨까지 ${next - n}장"><i style="width:${(n - prev) / (next - prev) * 100}%"></i></div><p>다음 레벨까지 ${next - n}장 더 (${n}장 모음)</p>` : ''}</div></li>`;
+    <p>${s.k === 'shield' ? '' : s.d + '<br>'}${skText(s, Math.max(1, lv))}</p>${!up && jobOf(me) === 'rapid' && RS_GHOST[s.id] ? `<p class="rs-ch">⚡ 래피드슈터: 화살 ${s.x || 1}발 → ${(s.x || 1) * (1 + RS_GHOST[s.id])}발로 보여요 (피해 · 판정 그대로)</p>` : ''}${n && lv < SK_MAX ? `<div class="skbar" title="다음 레벨까지 ${next - n}장"><i style="width:${(n - prev) / (next - prev) * 100}%"></i></div><p>다음 레벨까지 ${next - n}장 더 (${n}장 모음)</p>` : ''}</div></li>`;
 };
 function renderSkills() {
   skTab ||= me.cls; const own = me.life?.sk || {};
@@ -16392,9 +16419,10 @@ function drawPetFx(now) {
 function jobSkRows(cls) {
   if (!JOB_OPEN) return '';
   const cur = jobOf(me), J = JOBS[cur], mine = J && J.cls === cls, adv = { sword: '헤럴드', bow: '델빈', staff: '멀린' }[cls];
-  if (!mine) return '';   // 2026-11-23 사용자: 내 직업이 아닌 계열 탭에는 전직 스킬 칸(광역 어그로 등 안내)을 안 보임
+  if (!mine) return '';
   const wk = wolfPick(me), wolfRow = cur === 'wildhunter' ? `<li class="jsk jsk-wildhunter wolfrow" data-wolfpick style="--rc:${J.c}"><span class="ski wolfski"><img src="${wolfSrc(wk)}" alt=""></span><div><b>🐾 동행 늑대 · ${WOLF_PET.names[wk - 1]}</b><span class="rt">바꾸기 ›</span><p>마을에서 나를 졸졸 따라다녀요. 다른 사람에게도 보여요.</p></div></li>` : '';
-  return wolfRow + JOB_SK.map((s, i) => {
+  const rsRow = cur === 'rapid' ? `<li class="jsk jsk-rapid" style="--rc:${J.c}"><span class="ski">⚡</span><div><b>초고속 사격</b><span class="rt">래피드슈터 특성</span><p class="rs-ch">기본 공격과 스킬 화살이 더 많이 보여요 (피해 · 판정은 그대로)<br>기본 공격 1발 → 3발 · 연속 사격 3발 → 12발 · 독화살 1발 → 8발<br>관통 화살 1발 → 20발 · 화살비 5발 → 50발</p></div></li>` : '';   // 2026-12-03 래피드슈터 특성: 바뀐 점을 하늘색으로
+  return wolfRow + rsRow + JOB_SK.map((s, i) => {
     const on = mine && jobSkHas(me, cur, i), st = on ? '해금' : !mine ? '전직 필요' : jobSkOk(me, cur, i) ? '해금 가능' : '조건 부족';
     const tip = !mine ? `전직 센터의 ${adv}에게서 전직하면 배울 수 있어요` : on ? '' : `전직 센터의 ${adv}에게서 해금해요`;
     return `<li class="jsk jsk-${cur}${on ? '' : ' off'}" style="--rc:${mine ? J.c : '#8a8f99'}"><span class="ski">${mine ? jobSkDef(cur, i).i : s.i}</span><div>${on ? '' : `<span class="lvb">${st}</span>`}<b>${mine ? J.sk[i] : JOB_SK_N[i]}</b><span class="rt">${mine ? J.n : `전직 Lv.${s.lv}`}${on && i > 0 && TEST_SRV ? `<button type="button" class="mini skdel" data-skdel="job:${i}">🧪 빼기</button>` : ''}${!on && mine && TEST_SRV ? `<button type="button" class="mini skdel" data-jskadd="job:${i}">🧪 추가</button>` : ''}</span>
