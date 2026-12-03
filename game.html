@@ -3737,7 +3737,7 @@ const LF_X = 10, lf5k = () => (LF5.on ? LF_X : 1);   // 2026-11-27 사용자: 5�
 import { vfxUp, vfxCast, vfxHit, vfxDraw, vfxClear, vfxEnv, vfxLevel, vfxTint, vfxOn, lite, fairyStart, fairyFollow, fairyShot } from './assets/js/game-vfx.js?v=__BUILD__';   // 2026-11-21 스킬 이펙트
 import { fishGear, farmGear, GEAR_LV, cafeCap, cafeLvRaw, FISH_TV, CROP_TV, gTier, rollFish, rollCrop, fishWait, FISH_PRICE_MAX } from './assets/js/game-rules.js?v=__BUILD__';   // 2026-11-29 생활 수입 개편 · 레벨 제한
 import { JOB_SK_KILLS, PULL_NS, RAID_GOLD, NPC_N, setJobSale, jobSaleOn, JOB_SALE, wishCd, wishReadyAt, WOLF_PET, wolfPick, wolfPetOf, SKIN_PRESET, JOB_KING, kwNeedAsk, JOB_OPEN, JOBS, JOB_REQ, JOB_SK, JOB_SKD, jobSkEff, jobSkDef, JOB_AW, jobCost, jobPickCost, jobHad, jobOf, jobKills, jobSkN, jobSkHas, jobSkReq, jobSkOk, jobReady, gdgDerive } from './assets/js/game-rules.js?v=__BUILD__';   // 2026-11-23 전직 · 황금 던전 버프 빼기
-import { jfxBarrUpdate, jfxBarrStop, jfxBarr, jfxBarrPulse, jfxBarrEnd, jfxLureCast, jfxLureEnd, jfxLure, jfxStreak, jfxBarrCast, jfxGhostStep, jfxPet, SUMMON_SLOTS, JOB_COL, jfxLoad, jfxArt, jfxEmb, jfxLevel, jfxOn, jfxAggro, jfxStormCast, jfxStormHit, jfxAwake, jfxAura, jfxPull, jfxDrawGround, jfxDraw, jfxClear, jfxSanctCast, jfxSanct, jfxSanctEnd, jfxDrag, jfxJudgeCast, jfxJudgeHit, jfxLightSlash, SANCT_R, jfxGraspCast, jfxGrasp, jfxGraspEnd, jfxCurseCast, jfxCurse, jfxCurseHit, jfxHerdCast, jfxHerd, jfxHerdEnd, jfxGustStart, jfxGustTick, jfxGustDraw, jfxWildHit, jfxRide, RIDE_UP } from './assets/js/game-jobfx.js?v=__BUILD__';   // 2026-11-23 전직 스킬 연출 · 소환수 이미지 슬롯
+import { jfxSoftHit, jfxBarrUpdate, jfxBarrStop, jfxBarr, jfxBarrPulse, jfxBarrEnd, jfxLureCast, jfxLureEnd, jfxLure, jfxStreak, jfxBarrCast, jfxGhostStep, jfxPet, SUMMON_SLOTS, JOB_COL, jfxLoad, jfxArt, jfxEmb, jfxLevel, jfxOn, jfxAggro, jfxStormCast, jfxStormHit, jfxAwake, jfxAura, jfxPull, jfxDrawGround, jfxDraw, jfxClear, jfxSanctCast, jfxSanct, jfxSanctEnd, jfxDrag, jfxJudgeCast, jfxJudgeHit, jfxLightSlash, SANCT_R, jfxGraspCast, jfxGrasp, jfxGraspEnd, jfxCurseCast, jfxCurse, jfxCurseHit, jfxHerdCast, jfxHerd, jfxHerdEnd, jfxGustStart, jfxGustTick, jfxGustDraw, jfxWildHit, jfxRide, RIDE_UP } from './assets/js/game-jobfx.js?v=__BUILD__';   // 2026-11-23 전직 스킬 연출 · 소환수 이미지 슬롯
 import { iconize, preloadIcons, fillTextIco, measureTextIco, drawIco, emojiKey, ico, icoImgFlat, setIconOverride } from './assets/js/game-icons.js?v=__BUILD__';
 import { JOB_CENTER, GATHER_AREAS, gatherAreaInRoom, G, PATH, WATER, STONE, SOIL, DOCK, SAND, GRAVEL, FOREST, tileAt, isSolid, noise2, inCore, BUILDINGS as MAP_BUILDINGS, SPOTS, PORTAL, BACK, FISH_AT, PLOTS, BENCHES, NODES, DECO,
   HOUSE_W, HOUSE_H, DPORTAL, ROOM_W as ROOM_W0, ROOM_H as ROOM_H0, ROOM_DOOR as ROOM_DOOR0, soft, PLAZA_C, PLAZA_R, nearWater, waterIn, shoreNear, seaAt, coastY, SEA_AT, fishShadows, FSHADOW } from './assets/js/game-map.js?v=__BUILD__';
@@ -9214,7 +9214,7 @@ function gdUpdate(dt) {
       if (!nb) { p.done = true; continue; } p.m = nb;
     }
     const tx = p.m.x, ty = p.m.y - 18 * p.m.d.s, dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy); p.t += dt; p.a = Math.atan2(dy, dx);
-    if (d <= p.sp * dt + 6) { p.done = true; applyHit(p.m, p.h, D, p.k); if (p.upHit) vfxUp('arrowHit', { tx: p.m.x, ty: p.m.y - 18 * p.m.d.s }); if (p.k === 'arrow' && !p.pierced) pierceShot(p, D); if (p.k === 'magic') magicSplash(p, D); if (p.boom) upBoom(p, D); if (p.k === 'arrow' && jobTint() === 'green') jfxWildHit(p.m.x, p.m.y - 18 * p.m.d.s); continue; }
+    if (d <= p.sp * dt + 6) { p.done = true; applyHit(p.m, p.h, D, p.k); if (p.upHit) vfxUp('arrowHit', { tx: p.m.x, ty: p.m.y - 18 * p.m.d.s }); if (p.rs) jfxSoftHit(p.m.x, p.m.y - 18 * p.m.d.s, 13); if (p.k === 'arrow' && !p.pierced) pierceShot(p, D); if (p.k === 'magic') magicSplash(p, D); if (p.boom) upBoom(p, D); if (p.k === 'arrow' && jobTint() === 'green') jfxWildHit(p.m.x, p.m.y - 18 * p.m.d.s); continue; }
     p.x += dx / d * p.sp * dt; p.y += dy / d * p.sp * dt;
   }
   H.shots = H.shots.filter(p => !p.done);
@@ -11317,7 +11317,7 @@ function updateHunt(dt) {
       if (!nb) { p.done = true; fxBurst(p.x, p.y, FXC[p.k], 4, 60, 2); } else p.m = nb;
       continue;
     }
-    if (d <= p.sp * dt + 6) { p.done = true; applyHit(p.m, p.h, D, p.k); if (p.upHit) vfxUp('arrowHit', { tx: p.m.x, ty: p.m.y - 18 * p.m.d.s }); if (p.k === 'arrow' && !p.pierced) pierceShot(p, D); if (p.k === 'magic') magicSplash(p, D); if (p.boom) upBoom(p, D); if (p.k === 'arrow' && jobTint() === 'green') jfxWildHit(p.m.x, p.m.y - 18 * p.m.d.s); continue; }
+    if (d <= p.sp * dt + 6) { p.done = true; applyHit(p.m, p.h, D, p.k); if (p.upHit) vfxUp('arrowHit', { tx: p.m.x, ty: p.m.y - 18 * p.m.d.s }); if (p.rs) jfxSoftHit(p.m.x, p.m.y - 18 * p.m.d.s, 13); if (p.k === 'arrow' && !p.pierced) pierceShot(p, D); if (p.k === 'magic') magicSplash(p, D); if (p.boom) upBoom(p, D); if (p.k === 'arrow' && jobTint() === 'green') jfxWildHit(p.m.x, p.m.y - 18 * p.m.d.s); continue; }
     p.x += dx / d * p.sp * dt; p.y += dy / d * p.sp * dt;
     if (p.k === 'magic' && Math.random() < .8) HT.parts.push({ x: p.x, y: p.y, vx: (Math.random() - .5) * 30, vy: (Math.random() - .5) * 30, life: .3, t: 0, c: Math.random() < .5 ? '#c9a2ff' : '#7fd0ff', s: 2.6, g: 0 });
   }
@@ -11463,17 +11463,25 @@ function lureGhosts(Z, left, mons) {
   const now = clock, dt = Math.min(.1, Math.max(0, now - (Z.lc ?? now))); Z.lc = now; Z.gs ||= []; if (Z.age < .05) RS_SIL.at = Z.sid ||= Math.random();
   if (left > .3 && (Z.nt = (Z.nt || 0) - dt) <= 0) {   // 2026-12-03 사용자: 분신이 여러 군데서 나타나 몬스터를 쏨 (몬스터 3~5칸 떨어진 아무 곳)
     Z.nt = .09; const live = mons.filter(m => !m.dead && !m.boss), pool = live.filter(m => m.held).length ? live.filter(m => m.held) : live;
-    if (pool.length) { const m = pool[Math.floor(Math.random() * pool.length)], a = Math.random() * 6.283, r = (3 + Math.random() * 2) * T;
-      const x = Math.max(T, Math.min((HW - 1) * T, m.x + Math.cos(a) * r)), y = Math.max(1.5 * T, Math.min((HH - 1) * T, m.y + Math.sin(a) * r * .7));
-      Z.gs.push({ m, x, y, dir: m.x < x ? -1 : 1, t: 0 }); }
+    if (pool.length) { const m = pool[Math.floor(Math.random() * pool.length)], a = Math.random() * 6.283, r = (3 + Math.random() * 2) * T, cl = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+      const x = cl(m.x + Math.cos(a) * r, T, (HW - 1) * T), y = cl(m.y + Math.sin(a) * r * .7, 1.5 * T, (HH - 1) * T), sa = a + (Math.random() < .5 ? 1.2 : -1.2);   // 스르륵 들어오는 방향 (몬스터 둘레를 도는 쪽)
+      Z.gs.push({ m, x, y, dir: m.x < x ? -1 : 1, t: 0, ix: Math.cos(sa) * 1.6 * T, iy: Math.sin(sa) * T, ox: -Math.cos(sa) * 1.6 * T, oy: -Math.sin(sa) * T }); }
   }
+  // 2026-12-03 사용자: 유령처럼 뿅 나타나고 사라짐 → 옆에서 스르륵 미끄러져 들어와 쏘고, 계속 미끄러지며 스르륵 사라짐
+  const ez = k => k * k * (3 - 2 * k);
   ctx.save();
   for (const G of Z.gs) {
-    G.t += dt; const m = G.m, k = G.t, A = k < .06 ? k / .06 : k > .26 ? Math.max(0, 1 - (k - .26) / .14) : 1;
-    if (!G.shot && k >= .08) { G.shot = 1; if (!m.dead) { jfxStreak(G.x + G.dir * 14, G.y - 32, m.x, m.y - 18 * m.d.s, .12); if (HT) { m.hitT = .05; if (Math.random() < .25) sfx('hit'); } } }
-    const sil = rsSil(G.dir); ctx.globalAlpha = A; ctx.drawImage(sil, G.x - 80, G.y - 170, 160, 200);
+    G.t += dt; const m = G.m, k = G.t, IN = .22, ST = .12, OUT = .3;
+    let px = G.x, py = G.y, A = 1;
+    if (k < IN) { const f = ez(k / IN); px += G.ix * (1 - f); py += G.iy * (1 - f); A = f; }
+    else if (k > IN + ST) { const f = ez(Math.min(1, (k - IN - ST) / OUT)); px += G.ox * f; py += G.oy * f; A = 1 - f; }
+    if (!G.shot && k >= IN) { G.shot = 1; if (!m.dead) { jfxStreak(px + G.dir * 14, py - 32, m.x, m.y - 18 * m.d.s, .12); if (HT) { m.hitT = .05; if (Math.random() < .25) sfx('hit'); } } }
+    if (G.shot === 1 && k >= IN + .1) { G.shot = 2; if (!m.dead) jfxSoftHit(m.x, m.y - 18 * m.d.s, 14); }
+    const sil = rsSil(G.dir), vx = k < IN ? G.ix : G.ox, vy = k < IN ? G.iy : G.oy, mv = k < IN || k > IN + ST;
+    if (mv) for (const [o, a] of [[.22, .18], [.11, .35]]) { ctx.globalAlpha = A * a; ctx.drawImage(sil, px + vx * o - 80, py + vy * o - 170, 160, 200); }   // 지나온 쪽으로 옅은 잔상
+    ctx.globalAlpha = A; ctx.drawImage(sil, px - 80, py - 170, 160, 200);
   }
-  ctx.restore(); Z.gs = Z.gs.filter(G => G.t < .4);
+  ctx.restore(); Z.gs = Z.gs.filter(G => G.t < .66);
 }
 const zoneCast = Z => (Z.k === 'lure' ? jfxLureCast(Z.x, Z.y) : Z.k === 'grasp' ? jfxGraspCast(Z.x, Z.y) : Z.k === 'herd' ? jfxHerdCast(Z.x, Z.y) : jfxSanctCast(Z.x, Z.y));
 const zoneEnd = Z => (Z.k === 'lure' ? jfxLureEnd(Z.x, Z.y) : Z.k === 'grasp' ? jfxGraspEnd(Z.x, Z.y) : Z.k === 'herd' ? jfxHerdEnd(Z.x, Z.y) : jfxSanctEnd(Z.x, Z.y));

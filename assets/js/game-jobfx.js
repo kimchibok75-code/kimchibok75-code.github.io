@@ -791,9 +791,11 @@ export function jfxBarrUpdate(dt, x, y, tg) {   // tg: 유도 화살이 노릴 �
   for (const F of BR.fe) { F.t += dt; F.vy += 30 * dt; F.vx *= .97; F.x += (F.vx + Math.sin(F.t * 5 + F.r) * 30) * dt; F.y += F.vy * dt; F.r += F.vr * dt; }
   BR.fe = BR.fe.filter(F => F.t < F.life);
 }
-function hitSpark(x, y) {   // 유도 화살이 꽂힌 자리: 십자 빛 + 작은 고리
-  add(FX, { life: .18, d: (g, p) => { const s = 11 * (1 - p * .4); g.globalAlpha = (1 - p) * .55;   /* 2026-12-03 사용자: 맞는 빛이 너무 세서 몬스터가 안 보임 → 작고 옅게 */
-    g.strokeStyle = RS; g.lineWidth = 1.6 * (1 - p); g.beginPath(); g.moveTo(x - s * .9, y); g.lineTo(x + s * .9, y); g.moveTo(x, y - s * .9); g.lineTo(x, y + s * .9); g.stroke(); } });
+function hitSpark(x, y) { jfxSoftHit(x, y); }
+// 2026-12-03 사용자: 빛을 다 없애니 밋밋함 → 몬스터를 가리지 않을 만큼만 (작은 하늘색 빛 + 짧은 십자)
+export function jfxSoftHit(x, y, s0 = 16) {
+  add(FX, { life: .2, lit: 1, d: (g, p) => { const s = s0 * (1 - p * .3); g.globalAlpha = (1 - p) * .45; g.drawImage(glowImg(RS), x - s, y - s, s * 2, s * 2);
+    g.globalAlpha = (1 - p) * .7; g.strokeStyle = RSL; g.lineWidth = 1.5 * (1 - p); g.beginPath(); g.moveTo(x - s * .7, y); g.lineTo(x + s * .7, y); g.moveTo(x, y - s * .7); g.lineTo(x, y + s * .7); g.stroke(); } });
 }
 function arrowHead(g, x, y, a, s) {   // 화살 머리 + 깃 (오른쪽이 앞)
   g.save(); g.translate(x, y); g.rotate(a);
@@ -802,9 +804,9 @@ function arrowHead(g, x, y, a, s) {   // 화살 머리 + 깃 (오른쪽이 앞)
   g.strokeStyle = '#e4f6ff'; g.lineWidth = 1.3 * s; g.beginPath(); g.moveTo(-15 * s, 0); g.lineTo(2 * s, 0); g.stroke();
   g.restore();
 }
-function curveTrail(g, pts, a) {   // 꼬리: 뒤로 갈수록 가늘고 옅게
+function curveTrail(g, pts, a, w = 1) {   // 꼬리: 뒤로 갈수록 가늘고 옅게
   const n = pts.length / 2; if (n < 2) return;
-  for (let i = 1; i < n; i++) { const k = i / n; g.globalAlpha = a * k * .8; g.strokeStyle = k > .7 ? RSL : RS; g.lineWidth = 1 + k * 4;
+  for (let i = 1; i < n; i++) { const k = i / n; g.globalAlpha = a * k * .8; g.strokeStyle = k > .7 ? RSL : RS; g.lineWidth = (1 + k * 4) * w;
     g.beginPath(); g.moveTo(pts[(i - 1) * 2], pts[(i - 1) * 2 + 1]); g.lineTo(pts[i * 2], pts[i * 2 + 1]); g.stroke(); }
 }
 function bez(H, k) { const u = 1 - k; return [u * u * H.x0 + 2 * u * k * H.cx + k * k * H.x1, u * u * H.y0 + 2 * u * k * H.cy + k * k * H.y1]; }
@@ -844,9 +846,9 @@ export function jfxBarr(g, layer, x, y, t, left, age) {
     g.fillStyle = RS; g.beginPath(); g.ellipse(0, 0, 3.2, 9, 0, 0, 7); g.fill(); g.fillStyle = RSL; g.beginPath(); g.ellipse(-.6, -1, 1.6, 6.5, 0, 0, 7); g.fill();
     g.strokeStyle = '#e4f6ff'; g.lineWidth = .8; g.beginPath(); g.moveTo(0, -9); g.lineTo(0, 11); g.stroke(); g.restore(); }
   g.globalCompositeOperation = 'source-over';   // 2026-12-03 화살은 겹쳐도 하얗게 타지 않게 (몬스터 위로 몰릴 때 몬스터가 안 보였음)
-  for (const A of BR.ar) { const k = A.t / A.life, al = (k < .1 ? k / .1 : k > .7 ? (1 - k) / .3 : 1) * a0; curveTrail(g, [...A.tr, A.x, A.y], al); g.globalAlpha = al; arrowHead(g, A.x, A.y, Math.atan2(Math.sin(A.a) * .62, Math.cos(A.a)), .9); }
+  for (const A of BR.ar) { const k = A.t / A.life, al = (k < .1 ? k / .1 : k > .7 ? (1 - k) / .3 : 1) * a0; curveTrail(g, [...A.tr, A.x, A.y], al, 1.5); g.globalAlpha = al; arrowHead(g, A.x, A.y, Math.atan2(Math.sin(A.a) * .62, Math.cos(A.a)), 1.5); }   // 2026-12-03 사용자: 화살 더 크게
   for (const H of BR.hm) { const k = Math.min(1, H.t / H.life), pts = []; for (let j = 0; j <= 8; j++) { const kk = Math.max(0, k - .35 + j / 8 * .35); pts.push(...bez(H, kk)); }
-    curveTrail(g, pts, a0); const [hx, hy] = bez(H, k), [px, py] = bez(H, Math.max(0, k - .05)); g.globalAlpha = a0; arrowHead(g, hx, hy, Math.atan2(hy - py, hx - px), 1.05); }
+    curveTrail(g, pts, a0, 1.6); const [hx, hy] = bez(H, k), [px, py] = bez(H, Math.max(0, k - .05)); g.globalAlpha = a0; arrowHead(g, hx, hy, Math.atan2(hy - py, hx - px), 1.7); }
   for (let i = 0; i < EMN; i++) {   // 화살 포대: 빛나는 마름모 + 도는 작은 고리 (뒤쪽 것은 흐리게)
     const [ex, ey, a] = emPos(x, y, i, t), back = Math.sin(a) < 0, s = 1 + BR.flare * .6 + Math.sin(t * 20 + i) * .06;
     g.globalAlpha = a0 * (back ? .45 : 1); g.drawImage(glowImg(RS), ex - 16 * s, ey - 16 * s, 32 * s, 32 * s);
@@ -867,5 +869,5 @@ export function jfxBarrEnd(x, y) {   // 끝: 포대가 모여들었다가 36발�
   sparks(FX, x, y - 40, RSL, 26, 300, .7); sparks(FX, x, y - 40, RS, 20, 220, .6);
   add(FX, { life: .6, lit: 1, d: (g, p) => { g.lineCap = 'round';
     for (let i = 0; i < 36; i++) { const pts = []; for (let j = 0; j <= 10; j++) { const k = Math.max(0, p - .25 + j / 10 * .25), a = i / 36 * 6.283 + k * 1.6, r = 20 + ease(k) * 260; pts.push(x + Math.cos(a) * r, y - 34 + Math.sin(a) * r * .6); }
-      curveTrail(g, pts, 1 - p); const n = pts.length; g.globalAlpha = 1 - p; arrowHead(g, pts[n - 2], pts[n - 1], Math.atan2(pts[n - 1] - pts[n - 3], pts[n - 2] - pts[n - 4]), 1); } } });
+      curveTrail(g, pts, 1 - p, 1.6); const n = pts.length; g.globalAlpha = 1 - p; arrowHead(g, pts[n - 2], pts[n - 1], Math.atan2(pts[n - 1] - pts[n - 3], pts[n - 2] - pts[n - 4]), 1.6); } } });
 }
