@@ -1431,7 +1431,7 @@ export const themeKeys = id => kingKeys(id);
 // 2026-11-22 세트 이펙트(등 뒤 문양)는 입은 스킨이 아니라 '모은' 스킨으로: 그 세트 6부위 중 AURA_NEED개를 가지면 열리고, 캐릭터창 → 스킨에서 따로 고름 (life.aura, '' = 없음)
 // 2026-11-25 사용자: 레이드에 마을 주민 3~5명이 도와주러 옴 (스킨 세트·전직 무작위, 세기 = 참가자 평균 초당 피해, 순위·인원 보너스에는 안 들어감). on: false면 안 옴
 export const RAID_HELP = { on: true, min: 3, max: 3, pow: [.9, 1.1], spd: 4, melee: 11.2, far: [14.5, 17.5], move: [5e3, 9e3], js: [22e3, 38e3], jsFirst: [8e3, 20e3] };
-export const AURA_SETS = { wind: '바람의 정령', cheetah: '치타 헌터', mecha: '메카', winter: '겨울 준비', rdragon: '레드 드래곤', ogre: '오우거', lich: '서리 해골 군주', fishking: '낚시왕', farmking: '농사왕', huntking: '사냥왕', magic: '마법소녀', cyber: '사이버 전사', bingom: '빙고 마스터', maid: '알바왕', lumberking: '벌목왕', paladin: '팔라딘', warlock: '워록', wildhunter: '와일드헌터' }, AURA_NEED = 3;
+export const AURA_SETS = { mirror: '거울 마녀', wind: '바람의 정령', cheetah: '치타 헌터', mecha: '메카', winter: '겨울 준비', rdragon: '레드 드래곤', ogre: '오우거', lich: '서리 해골 군주', fishking: '낚시왕', farmking: '농사왕', huntking: '사냥왕', magic: '마법소녀', cyber: '사이버 전사', bingom: '빙고 마스터', maid: '알바왕', lumberking: '벌목왕', paladin: '팔라딘', warlock: '워록', wildhunter: '와일드헌터' }, AURA_NEED = 3;
 export const auraGot = (hats, id) => { const own = Array.isArray(hats) ? hats : []; return kingKeys(id).filter(k => own.includes(k)).length; };
 export const auraOk = (hats, id) => Object.hasOwn(AURA_SETS, id) && auraGot(hats, id) >= AURA_NEED;
 export const themeGot = (c, id) => { const own = Array.isArray(c.hats) ? c.hats : []; return themeKeys(id).filter(k => own.includes(k)).length; };
