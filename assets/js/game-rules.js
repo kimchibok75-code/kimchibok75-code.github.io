@@ -1419,8 +1419,11 @@ export const BADGES = [
   // 2026-11-21 몬스터 뱃지: 일반 몬스터는 100마리, 보스는 10마리 잡으면 (서버 hunt.js가 cnt.mk_종류로 셈)
   ...Object.values(MONS).map(m => ({ id: 'm_' + m.k, n: `${m.n} 뱃지`, g: '몬스터', d: `${m.n} ${MON_BADGE.mon}마리 잡기`, mon: m.k, need: MON_BADGE.mon })),
   ...FIELDS.map(f => ({ id: 'm_' + f.boss.k, n: `${f.boss.n} 뱃지`, g: '보스', d: `${f.boss.n} ${MON_BADGE.boss}번 잡기`, mon: f.boss.k, need: MON_BADGE.boss })),
+  // 2026-12-03 사용자: 요리 뱃지 — 일반 요리는 먹어 보면 (대용량도 침), 숨겨진 전설 요리는 레시피를 찾으면 (찾기 전엔 도감에도 안 보임 hide)
+  ...LD_ACC.food.filter(F => !F.big).map(F => ({ id: 'fd_' + F.id, n: `${F.n} 뱃지`, g: '요리', d: `${F.n} 먹어 보기`, food: F.id })),
+  ...LDISH_T.map(d => ({ id: 'ld_' + d.id, n: `${d.n} 뱃지`, g: '전설 요리', d: `숨겨진 레시피 「${d.n}」 찾기`, ldish: d.id, hide: 1 })),
 ];
-export const BADGE_GROUPS = ['기본', '레이드', '빙고 레이스', '몬스터', '보스', '민물 물고기', '바다 물고기', '작물'];
+export const BADGE_GROUPS = ['기본', '레이드', '빙고 레이스', '몬스터', '보스', '민물 물고기', '바다 물고기', '작물', '요리', '전설 요리'];
 export const badgeOf = id => BADGES.find(b => b.id === id);
 export const hasBadge = (c, id) => { const b = badgeOf(id); if (!b) return false;
   if (b.raid) return raidSet(b.raid).every(k => (c.hats || []).includes(k));
@@ -1429,6 +1432,8 @@ export const hasBadge = (c, id) => { const b = badgeOf(id); if (!b) return false
   if (b.mon) return (c.life?.cnt?.['mk_' + b.mon] || 0) >= b.need;
   if (b.bingo) return (c.life?.cnt?.bingo || 0) >= b.bingo;
   if (b.jump) return (c.life?.cnt?.jumpClear || 0) >= b.jump;
+  if (b.food) return !!(c.life?.cnt?.['fu_' + b.food] || c.life?.cnt?.['fu_' + b.food + '_big']);   // 2026-12-03
+  if (b.ldish) return !!c.life?.ldr?.[b.ldish];
   return true; };
 export const ldStack = (c, x) => (x?.stack ? Math.max(1, Math.floor(c?.life?.cnt?.[x.k] || 0)) : 1);   // 2026-11-27 전설 요리 칭호 = 먹은 횟수만큼
 export const titleFxOf = (c, x) => { const n = ldStack(c, x); if (n === 1) return x?.fx || {}; const o = {}; for (const [k, v] of Object.entries(x.fx || {})) o[k] = Math.round(v * n * 100) / 100; return o; };

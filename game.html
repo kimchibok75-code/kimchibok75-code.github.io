@@ -6073,7 +6073,7 @@ function gatherAreaPace(area, now) {
   }
 }
 function gatherAccessRequest(action, area, lease) {
-  return api('/api/gather/area', { action, area: area.id, lease }, action === 'leave' ? { keepalive: true } : undefined);
+  return api('/api/gather/area', { action, area: area.id, lease, bg: action === 'tick' && document.hidden ? 1 : 0 }, action === 'leave' ? { keepalive: true } : undefined);   // 2026-12-03 bg = 숨은 탭(화면 보호기) → 서버가 10분까지 기다림
 }
 function stopGatherAccess(area) {
   if (!gatherAccess) return;
@@ -6105,6 +6105,15 @@ function updateGatherAccess(area, now) {
       if (gatherAccess !== access) return;
       if (!j.gatherArea?.active) {
         if (GA?.busy) { access.next = performance.now() + 500; return; }
+        if (j.gatherArea?.left > 0 && !access.renew) {   // 2026-12-03 제보: 다른 탭에 있다 오면 마을로 와짐 → 이용 시간이 남았으면 같은 자리로 조용히 다시 입장
+          access.renew = true; const lease = crypto.randomUUID();
+          return void gatherAccessRequest('enter', area, lease).then(k => {
+            if (gatherAccess !== access) return;
+            if (k.gatherArea?.active) { access.lease = lease; access.left = k.gatherArea.left; access.at = performance.now(); access.expiring = false; access.next = access.at + 25000; access.renew = false; }
+            else { leaveGatherArea(area); toast('오늘 채집 맵 이용 시간이 끝났어요'); }
+          }).catch(() => { access.renew = false; access.next = performance.now() + 3000; });
+        }
+        if (access.renew) return;
         leaveGatherArea(area);
         toast('오늘 채집 맵 이용 시간이 끝났거나 입장이 만료됐어요');
       } else { access.left = j.gatherArea.left; access.at = performance.now(); access.expiring = false; }
@@ -18612,6 +18621,7 @@ function svDraw() {
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') { if (SV.on || CLONE || !token || $('#app').hidden || S.away || RD || S.place) return; svStart(HT ? 'hunt' : AU.on ? 'life' : 'idle'); SV.byHide = true; }
   else if (SV.on && SV.byHide) { SV.byHide = false; svWake(); }
+  if (document.visibilityState === 'visible' && gatherAccess) gatherAccess.next = 0;   // 2026-12-03 채집 구역: 돌아오면 바로 입장 확인 (끝나 있으면 같은 자리로 다시)
 });
 async function svWake() {
   if (!SV.on) return; SV.on = false; SV.byHide = false; SV.wakeAt = performance.now(); netSend({ t: 'sv', on: 0 }); clearInterval(SV.beatT); clearInterval(SV.tick);
@@ -20294,10 +20304,15 @@ function openTitles(tab) {
 // ───────── 📖 도감 센터 (2026-11-20): 칭호 · 뱃지 · 물고기 · 스킨. 칭호·뱃지는 여기서 바꿈 ─────────
 // 뱃지 그림 (64px 판에 한 번 그려 둠): 새내기 = 나뭇잎, 레이드 = 보스 얼굴, 물고기 = 그 물고기 그림
 const BADGE_SP = {};
+// 2026-12-03 요리 뱃지 그림 (일반 요리 item-<id> · 전설 요리 item-ld_<그림 키>): 처음 필요할 때 불러옴. 못 불러오면 이모지
+const BDIMG = new Map();
+function bdImg(src) { let r = BDIMG.get(src); if (!r) { const im = new Image(); r = { im, ok: 0, bad: 0 }; im.onload = () => { r.ok = 1; }; im.onerror = () => { r.bad = 1; }; im.src = src; BDIMG.set(src, r); } return r; }
 function badgeCanvas(id) {   // 2026-11-20 사용자 요청: 둥근 바탕 없이 그림만 크게 (검은 테두리)
   if (BADGE_SP[id]) return BADGE_SP[id];
   const b = badgeOf(id); if (!b) return null;
-  const fd = b.fish && FISH_BY[b.fish], cd = b.crop && CROP_BY[b.crop]; let im = b.raid ? bossHeadImg(b.raid) : b.bingo ? (ART['bingo-badge'] || ART.bingocoin) : b.mon ? ART['mon-' + b.mon] : fd?.img ? fishImgC(b.fish) : cd?.img ? cropImgC(b.crop) : null;
+  const ldd = b.ldish && LDISH_BY[b.ldish], fdi = b.food || ldd ? bdImg(`assets/img/town/item-${b.food || 'ld_' + ldd?.img}.webp?v=__BUILD__`) : null;
+  if (fdi && !fdi.ok && !fdi.bad) return null;   // 요리 그림을 아직 불러오는 중
+  const fd = b.fish && FISH_BY[b.fish], cd = b.crop && CROP_BY[b.crop]; let im = fdi?.ok ? fdi.im : b.raid ? bossHeadImg(b.raid) : b.bingo ? (ART['bingo-badge'] || ART.bingocoin) : b.mon ? ART['mon-' + b.mon] : fd?.img ? fishImgC(b.fish) : cd?.img ? cropImgC(b.crop) : null;
   if ((b.raid || b.ox || b.mon || fd?.img || cd?.img) && !im) return null;   // 그림을 아직 불러오는 중 → 다음에 다시
   const cv = document.createElement('canvas'); cv.width = cv.height = 64; const g = cv.getContext('2d');
   if (b.id === 'jump') {   // 2026-11-24 점프 뱃지: 깃대 + 빨간 깃발
@@ -20318,7 +20333,7 @@ function badgeCanvas(id) {   // 2026-11-20 사용자 요청: 둥근 바탕 없�
   } else if (im) {
     const k = 56 / Math.max(im.width, im.height), w = im.width * k, h = im.height * k;
     inkImage(g, im, 32 - w / 2, 32 - h / 2, w, h, 3.4);
-  } else { g.font = '44px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; fillTextIco(g, cd?.i || fd?.i || '🐟', 32, 34); }
+  } else { g.font = '44px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; fillTextIco(g, ldd?.i || (b.food ? '🍲' : '') || cd?.i || fd?.i || '🐟', 32, 34); }
   return BADGE_SP[id] = cv;
 }
 function drawBadge(id, cx, cy, size) { const cv = badgeCanvas(id); if (cv) ctx.drawImage(cv, cx - size / 2, cy - size / 2, size, size); }
@@ -20358,11 +20373,12 @@ function dexSheet(b, keep) {
       <div class="dxpills">${tabs.map(t => `<button type="button" data-x="tg:${esc(t)}" class="${DX.tg === t ? 'on' : ''}">${esc(t)}</button>`).join('')}</div><ul class="dexl">${list.map(row).join('') || '<li class="muted">해당하는 칭호가 없어요</li>'}</ul>`;
     help = '<p>칭호는 도전 과제를 이루면 생겨요. <b>갖고만 있어도</b> 효과가 있고, 하나를 골라 달면 마을에서 이름 위에 보여요.</p>';
   } else if (tab === 'badge') {
-    const cur = L.badge || '', gl = ['전체', ...BADGE_GROUPS], list = BADGES.filter(x => DX.bg === '전체' || x.g === DX.bg), got = BADGES.filter(x => hasBadge(me, x.id)).length;
+    const vis = BADGES.filter(x => !x.hide || hasBadge(me, x.id));   /* 2026-12-03 숨겨진 전설 요리 뱃지는 레시피를 찾은 것만 보임 */
+    const cur = L.badge || '', gl = ['전체', ...BADGE_GROUPS], list = vis.filter(x => DX.bg === '전체' || x.g === DX.bg), got = vis.filter(x => hasBadge(me, x.id)).length;
     const card = x => { const has = hasBadge(me, x.id), on = cur === x.id;
       return `<button type="button" class="bdcard${has ? '' : ' lock'}${on ? ' on' : ''}" data-x="${has ? 'b:' + x.id : 'bl:' + x.id}">${bdCv(x.id)}<b>${esc(x.n.replace(' 뱃지', ''))}</b><small>${on ? '달고 있음' : has ? '누르면 달기' : '🔒 ' + esc(x.d) + (x.mon ? ` (${fmtN(Math.min(x.need, cnt['mk_' + x.mon] || 0))}/${x.need})` : '')}</small></button>`; };
     tag = '뱃지는 이름 왼쪽에 달아요 (효과는 없어요)';
-    body = `<div class="bs-card hero bdhero">${cur ? bdCv(cur, 'big') : '<span class="bdg big none">?</span>'}<div><h4>🍀 내 뱃지<small>${got} / ${BADGES.length}</small></h4><div class="cs">${chip(cur ? `지금: ${esc(badgeOf(cur)?.n || '')}` : '아직 안 달았어요', cur ? 'gold' : '')}</div>${cur ? bbtn('b:', '뱃지 떼기') : ''}</div></div>
+    body = `<div class="bs-card hero bdhero">${cur ? bdCv(cur, 'big') : '<span class="bdg big none">?</span>'}<div><h4>🍀 내 뱃지<small>${got} / ${vis.length}</small></h4><div class="cs">${chip(cur ? `지금: ${esc(badgeOf(cur)?.n || '')}` : '아직 안 달았어요', cur ? 'gold' : '')}</div>${cur ? bbtn('b:', '뱃지 떼기') : ''}</div></div>
       <div class="dxpills">${gl.map(t => `<button type="button" data-x="bg:${esc(t)}" class="${DX.bg === t ? 'on' : ''}">${esc(t)}</button>`).join('')}</div><div class="bdgrid">${list.map(card).join('')}</div>`;
     help = '<p>🍀 새내기 뱃지는 누구나 가져요.</p><p>🐉 레드 드래곤 · 👹 오우거 뱃지: 그 보스의 레이드 스킨 6개(모자·눈·의상·검·활·지팡이)를 모두 모으면 생겨요.</p><p>👾 몬스터 뱃지: 사냥터 일반 몬스터는 100마리, 보스는 10번 잡으면 생겨요 (2026-11-21부터 센 수).</p><p>🐟 물고기 뱃지: 그 물고기를 한 번이라도 낚으면 생겨요 (모든 물고기).</p><p>🌾 작물 뱃지: 그 작물을 한 번이라도 수확하면 생겨요 (모든 작물).</p>';
     ready = paintBadges;

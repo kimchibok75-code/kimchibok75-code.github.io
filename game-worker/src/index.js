@@ -1667,7 +1667,7 @@ const GAME = {
   // 채집: 마을의 나무·바위 (사람마다 따로 자람)
   '/api/gather/area'(c, b, at) {
     if (b.action === 'enter') { townOnly(c); notWorking(c); }
-    return { gatherArea: gatherAreaTime(c, at, b.action, b.area, b.lease) };
+    return { gatherArea: gatherAreaTime(c, at, b.action, b.area, b.lease, b.bg ? 1 : 0) };
   },
   async '/api/gather'(c, b, at, out, env, user) {
     notSaverLife(c, at);   // 2026-11-30 지시서 32

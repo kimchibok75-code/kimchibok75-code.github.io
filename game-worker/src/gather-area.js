@@ -1,7 +1,7 @@
 import { GATHER_AREAS } from '../../assets/js/game-map.js';
 import { GATHER_DAILY_MS } from '../../assets/js/game-life.js';
 
-const DAY = 864e5, KST = 9 * 3600e3, GRACE = 45000;
+const DAY = 864e5, KST = 9 * 3600e3, GRACE = 45000, GRACE_BG = 600e3;   // 2026-12-03 화면 보호기(숨은 탭) 중엔 브라우저가 타이머를 1분에 한 번으로 늦춰서 10분까지 기다림
 const dayOf = at => Math.floor((at + KST) / DAY);
 
 function advanceUsage(usage, at, day) {
@@ -10,13 +10,13 @@ function advanceUsage(usage, at, day) {
     usage.used = 0;
   }
   if (!usage.lease) return;
-  const start = Math.max(usage.last, day * DAY - KST);
-  usage.used = Math.min(GATHER_DAILY_MS, usage.used + Math.max(0, Math.min(at, usage.last + GRACE) - start));
-  if (at > usage.last + GRACE || usage.used >= GATHER_DAILY_MS) delete usage.lease;
+  const start = Math.max(usage.last, day * DAY - KST), gr = usage.bg ? GRACE_BG : GRACE;
+  usage.used = Math.min(GATHER_DAILY_MS, usage.used + Math.max(0, Math.min(at, usage.last + gr) - start));
+  if (at > usage.last + gr || usage.used >= GATHER_DAILY_MS) delete usage.lease;
   else usage.last = at;
 }
 
-export function gatherAreaTime(c, at, action, areaId, lease) {
+export function gatherAreaTime(c, at, action, areaId, lease, bg) {
   const day = dayOf(at);
   const valid = typeof lease === 'string' && /^[a-f0-9-]{36}$/.test(lease);
   if (!valid || !['enter', 'tick', 'leave'].includes(action) || !GATHER_AREAS.some(a => a.id === areaId)) {
@@ -34,6 +34,8 @@ export function gatherAreaTime(c, at, action, areaId, lease) {
     return { left: usage.day === day ? GATHER_DAILY_MS - (usage.used || 0) : GATHER_DAILY_MS, active: false };
   }
   advanceUsage(usage, at, day);
+  if (action === 'tick' && usage.lease === lease) { if (bg) usage.bg = 1; else delete usage.bg; }   // 2026-12-03 화면이 숨었다는 표시 (다음 신호까지 10분)
+  if (action === 'enter') delete usage.bg;
   const left = GATHER_DAILY_MS - usage.used;
   if (action === 'enter' && left) {
     for (const [key, other] of Object.entries(areas)) {
