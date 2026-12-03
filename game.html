@@ -4514,7 +4514,9 @@ const ART_RAID = ['mirror-bg', ...['idle', 'mag1', 'mag2', 'atk1', 'atk2', 'def'
 let raidArtP = null;
 const loadArt = n => new Promise(ok => { const im = new Image(); im.onload = () => { ART[n] = im; ok(); }; im.onerror = () => ok(); im.src = `assets/img/town/${n}.webp?v=__BUILD__`; });
 const LSK_REQ = new Set(), lskArt = (id, p) => { const k = `lsk-${id}-${p}`; if (id && !ART[k] && !LSK_REQ.has(k)) { LSK_REQ.add(k); loadArt(k); } return id ? ART[k] : null; };   // 2026-11-25 도구 스킨 그림 (처음 쓸 때 불러옴)
-const loadRaidArt = () => (raidArtP ||= Promise.all(ART_RAID.map(loadArt)));
+const loadRaidArt = () => (raidArtP ||= Promise.all(ART_RAID.map(loadArt)).then(() => { raidArtDone = true; }));
+let raidArtDone = false;   // 2026-12-03 레이드 그림을 다 받아 봤는지 (못 받은 맵은 그때 코드 그림으로)
+const RAID_BG = { rdragon: 'raid-bg', ogre: 'ogre-bg', lich: 'lich-bg', mirror: 'mirror-bg' };
 const artReady = Promise.all(ART_N.map(loadArt));
 // 2026-11-20 🐉 · 👹 아이콘은 뱃지와 같은 드래곤·오우거 얼굴 그림 (검은 테두리)
 artReady.then(() => { for (const [k, a] of [['dragon', 'd-head'], ['ogre', 'og-head'], ['lich', 'lk-head'], ['bingocoin', 'bingocoin'], ['bingo', 'bingo-badge']]) { const im = ART[a]; if (!im) continue;
@@ -9387,10 +9389,9 @@ function gdRender(now) {
 // 뒤쪽 = 바위벽 + 용암 폭포 + 용암 호수, 드래곤 뒤 = 보물 더미, 가운데 = 판석 바닥 + 빛나는 소환진, 가장자리 = 돌기둥·뼈
 let raidGround = null;
 function paintRaid() {
-  if (RD?.boss === 'mirror' && ART['mirror-bg']) return ART['mirror-bg'];   // 2026-11-28 거울 마녀의 거울 보스방 (사용자 그림, 4:3로 잘라 씀)
-  if (RD?.boss === 'lich' && ART['lich-bg']) return ART['lich-bg'];   // 2026-11-22 서리 해골 군주의 얼음 궁전 (사용자 그림, 4:3)
-  if (RD?.boss === 'ogre' && ART['ogre-bg']) return ART['ogre-bg'];   // 오우거 소굴 (사용자 그림, 4:3)
-  if (ART['raid-bg']) return ART['raid-bg'];   // 사용자 그림 (불러오기 전에는 아래 코드 그림)
+  // 2026-12-03 사용자: 그 보스 맵 그림이 아직 없으면 다른 보스 맵(예전엔 드래곤 맵)을 보여 주던 것 → null = renderRaid가 '맵 불러오는 중' 화면. 다 받아 봤는데도 없을 때만 아래 코드 그림
+  const bg = ART[RAID_BG[RD?.boss] || 'raid-bg']; if (bg) return bg;
+  if (!raidArtDone) return null;
   if (raidGround) return raidGround;   // 사용자 그림 (맵 28×21칸 = 그림 비율 4:3)
   const K = PHONE ? SPR_K : 2, WP = RW(), HP = RH(), c = document.createElement('canvas'); c.width = WP * K; c.height = HP * K; const g = c.getContext('2d', PHONE ? { willReadFrequently: true } : undefined); g.scale(K, K);
   let sd = 77; const r = () => ((sd = (sd * 16807) % 2147483647) - 1) / 2147483646, rr = (a, b) => a + r() * (b - a);
@@ -9618,38 +9619,19 @@ function lichRune(x, y, r, rot, a, c1, c2) {   // 소환진 (두 겹 원 + 별 +
   ctx.restore();
 }
 // 예고 (빨강 대신 얼음빛): 서리 가시 = 원 + 눈꽃, 영혼 광선 = 곧은 띠, 서리 폭발 = 서리 해골 군주 둘레 큰 원, 소환 = 보랏빛 소환진
-function lichWarn(p, k, now, D0) {
-  const al = .46 + .34 * k;   /* 2026-12-03 사용자: 모든 범위 더 쨍하게 (예전 .3 + .3k) */   // 2026-11-26 더 쨍하게 (예전 .16 + .2k)
-  ctx.save();
+function lichWarn(p, k, now, D0) {   // 2026-12-03 다른 보스와 같은 규칙 (WS): 빨간 면 · 테두리 · 안쪽에서 차오르는 시간
+  ctx.save(); ctx.fillStyle = WS.fill; ctx.strokeStyle = WS.edge; ctx.lineWidth = WS.lw;
   if (p.k === 'frost' || p.k === 'nova') {
-    const cx = p.k === 'nova' ? D0.x : p.x * T, cy = p.k === 'nova' ? D0.y : p.y * T, r = p.r * T, gr = ctx.createRadialGradient(cx, cy, r * .2, cx, cy, r);
-    gr.addColorStop(0, `rgba(160,225,255,${al * .5})`); gr.addColorStop(1, `rgba(90,170,255,${al * 1.4})`); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fill();
-    ctx.strokeStyle = `rgba(235,252,255,${.8 + .2 * k})`; ctx.lineWidth = 3; ctx.stroke();
-    ctx.setLineDash([6, 8]); ctx.lineDashOffset = -now / 40; ctx.strokeStyle = `rgba(160,225,255,${.5 + .3 * k})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx, cy, r * .9, 0, 7); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle = `rgba(200,240,255,${.25 + .25 * k})`; ctx.beginPath(); ctx.arc(cx, cy, r * k, 0, 7); ctx.fill();
-    if (p.k === 'frost') lichFlake(cx, cy, r * .45, now / 900, .35 + .5 * k);
-    else { for (let i = 0; i < 12; i++) { const q = i / 12 * 6.283 + now / 2000; lichFlake(cx + Math.cos(q) * r * .82, cy + Math.sin(q) * r * .82, 9, -now / 700, .3 + .5 * k); } }
+    const cx = p.k === 'nova' ? D0.x : p.x * T, cy = p.k === 'nova' ? D0.y : p.y * T, r = p.r * T;
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = WS.prog; ctx.beginPath(); ctx.arc(cx, cy, r * k, 0, 7); ctx.fill();
   } else if (p.k === 'beam') {
-    const ox = D0.x, oy = D0.y - LICH.beamY * T, a = Math.PI / 2 + p.a, w = p.w * T, len = LICH.beamLen * T;
-    ctx.translate(ox, oy); ctx.rotate(a);
-    const gr = ctx.createLinearGradient(0, 0, len, 0); gr.addColorStop(0, `rgba(130,210,255,${al * 1.5})`); gr.addColorStop(1, 'rgba(130,210,255,0)');
-    ctx.fillStyle = gr; ctx.fillRect(0, -w * (.25 + .75 * k), len, 2 * w * (.25 + .75 * k));
-    ctx.strokeStyle = `rgba(240,252,255,${.8 + .2 * k})`; ctx.lineWidth = 2.5; ctx.setLineDash([12, 10]); ctx.lineDashOffset = -now / 25;
-    ctx.beginPath(); ctx.moveTo(0, -w); ctx.lineTo(len, -w); ctx.moveTo(0, w); ctx.lineTo(len, w); ctx.stroke(); ctx.setLineDash([]);
-  } else if (p.k === 'lrush') {   // 2026-12-03 해골 돌격 예고: 영혼 광선과 같은 모양 (군주 앞 세로 띠)
-    const x0 = p.x * T, w = p.w * T, y0 = D0.y + .5 * T, len = RH() - y0, gr = ctx.createLinearGradient(0, y0, 0, y0 + len);
-    gr.addColorStop(0, `rgba(130,210,255,${al * 1.5})`); gr.addColorStop(1, `rgba(130,210,255,${al * .5})`); ctx.fillStyle = gr; ctx.fillRect(x0 - w, y0, 2 * w, len);
-    ctx.fillStyle = `rgba(210,245,255,${.25 + .25 * k})`; ctx.fillRect(x0 - w, y0, 2 * w, len * k);
-    ctx.strokeStyle = `rgba(240,252,255,${.8 + .2 * k})`; ctx.lineWidth = 2.5; ctx.setLineDash([12, 10]); ctx.lineDashOffset = -now / 25;
-    ctx.beginPath(); ctx.moveTo(x0 - w, y0); ctx.lineTo(x0 - w, y0 + len); ctx.moveTo(x0 + w, y0); ctx.lineTo(x0 + w, y0 + len); ctx.stroke(); ctx.setLineDash([]);
-  } else if (p.k === 'bliz') {   // 블리자드 예고: 맵 전체가 점점 하얗게 + 눈꽃
-    ctx.fillStyle = `rgba(170,225,255,${al * .55})`; ctx.fillRect(0, 0, RW(), RH());
-    for (let y = 2; y < RH() / T; y += 4) for (let x = 2; x < RW() / T; x += 5) lichFlake((x + (y % 8 ? 2.5 : 0)) * T, y * T, 14, now / 900, .25 + .5 * k);
-  } else if (p.k === 'summon') {
-    for (const [, sx, sy] of lichSkPick(p.sk, RPN())) { const x = sx * T, y = sy * T, r = (18 + 14 * easeIO(k)) * 1.4;
-      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .25 + .35 * k; const d = softDot(150, 90, 255); ctx.drawImage(d, x - r * 1.3, y - r * .7, r * 2.6, r * 1.4); ctx.restore();
-      lichRune(x, y, r, now / 500, .55 + .4 * k, 'rgba(200,170,255,.95)', 'rgba(140,235,255,.95)'); }
-  }
+    const w = p.w * T, len = LICH.beamLen * T; ctx.translate(D0.x, D0.y - LICH.beamY * T); ctx.rotate(Math.PI / 2 + p.a);
+    ctx.beginPath(); ctx.rect(0, -w, len, 2 * w); ctx.fill(); ctx.stroke(); ctx.fillStyle = WS.prog; ctx.fillRect(0, -w, len * k, 2 * w);
+  } else if (p.k === 'lrush') {
+    const x0 = p.x * T, w = p.w * T, y0 = D0.y + .5 * T, len = RH() - y0;
+    ctx.beginPath(); ctx.rect(x0 - w, y0, 2 * w, len); ctx.fill(); ctx.stroke(); ctx.fillStyle = WS.prog; ctx.fillRect(x0 - w, y0, 2 * w, len * k);
+  } else if (p.k === 'bliz') { ctx.fillStyle = WS.map; ctx.fillRect(0, 0, RW(), RH()); }   // 맵 전체 (피할 수 없음 → 점멸)
+  else if (p.k === 'summon') { for (const [, sx, sy] of lichSkPick(p.sk, RPN())) lichRune(sx * T, sy * T, 28, now / 500, .8, 'rgba(200,170,255,.95)', 'rgba(140,235,255,.95)'); }   // 소환 자리 (공격 아님)
   ctx.restore();
 }
 // 공격이 터지는 순간
@@ -10679,12 +10661,17 @@ function raidStill(dt, e, live) {   // 6초 동안 가만히 있으면 발밑 �
 function raidStillDraw(now) {   // 발밑 예고 (막기 · 회피 안 됨 → 점멸)
   const q = RD.stl; if (!q) return; const S = RAID_STILL, k = Math.min(1, (RD.stlT - (S.sec - S.warn)) / S.warn), R = S.r * T, bl = raidBlink(now);
   ctx.save(); ctx.globalAlpha = bl;
-  ctx.fillStyle = `rgba(255,30,20,${.22 + .3 * k})`; ctx.beginPath(); ctx.ellipse(q.x, q.y, R, R * .6, 0, 0, 7); ctx.fill();
-  ctx.strokeStyle = 'rgba(255,90,60,.95)'; ctx.lineWidth = 3.5; ctx.stroke();
-  ctx.fillStyle = 'rgba(255,200,160,.45)'; ctx.beginPath(); ctx.ellipse(q.x, q.y, R * k, R * .6 * k, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = WS.fill; ctx.beginPath(); ctx.ellipse(q.x, q.y, R, R * .6, 0, 0, 7); ctx.fill();
+  ctx.strokeStyle = WS.edge; ctx.lineWidth = WS.lw; ctx.stroke();
+  ctx.fillStyle = WS.prog; ctx.beginPath(); ctx.ellipse(q.x, q.y, R * k, R * .6 * k, 0, 0, 7); ctx.fill();
   ctx.restore();
 }
 const raidBlink = now => .3 + .7 * (Math.sin(now / 70) > -.2 ? 1 : 0);   // 점멸 (켜졌다 꺼졌다)
+// 2026-12-03 사용자: 레이드 예고 기강 — 모든 보스 · 모든 패턴이 같은 규칙
+//   색 하나(빨강) · 진하기 일정(시간 따라 진해지지 않음) · 남은 시간은 안쪽에서 차오르는 밝은 면으로만 · 꿈틀대는 점선 · 반짝임 없음
+//   막기 · 회피가 안 되는 공격(RAID_STRONG · 블리자드)만 통째로 점멸, 나머지는 점멸 없음. 안전 구역은 늘 초록
+const WS = { fill: 'rgba(255,40,30,.34)', edge: 'rgba(255,80,60,.95)', prog: 'rgba(255,215,185,.3)', map: 'rgba(255,40,30,.2)', lw: 3.5, safeF: 'rgba(90,220,120,.24)', safeE: 'rgba(120,255,150,.95)' };
+const raidUnblock = k => RAID_STRONG.has(k) || k === 'bliz';
 function rdHeatAt() {   // 불바다 시작 시각들 (급강하 앞뒤는 미룸) — 패턴이 시각으로 정해져서 모두 같은 때
   if (RD.heatT && RD.heatT.s === RD.start) return RD.heatT;
   const H = RD_HEAT, dv = RD.pat.filter(p => p.k === 'dive').map(p => p.at), out = []; out.s = RD.start;
@@ -10703,7 +10690,7 @@ function rdHeat(dt, e, live, D) {
 function rdHeatDraw(now) {   // 불바다: 예고 = 맵 가장자리 점멸, 켜지면 바닥이 달아오르고 아지랑이 · 불티
   const h = RD.heat; if (!h) return; const w = RW(), hh = RH();
   ctx.save();
-  if (!h.on) { ctx.globalAlpha = raidBlink(now) * (.35 + .5 * h.k); const g = ctx.createRadialGradient(w / 2, hh / 2, Math.min(w, hh) * .25, w / 2, hh / 2, Math.max(w, hh) * .7); g.addColorStop(0, 'rgba(255,80,20,0)'); g.addColorStop(1, 'rgba(255,80,20,.75)'); ctx.fillStyle = g; ctx.fillRect(0, 0, w, hh); ctx.restore(); return; }
+  if (!h.on) { ctx.globalAlpha = raidBlink(now) * .6; const g = ctx.createRadialGradient(w / 2, hh / 2, Math.min(w, hh) * .25, w / 2, hh / 2, Math.max(w, hh) * .7); g.addColorStop(0, 'rgba(255,80,20,0)'); g.addColorStop(1, 'rgba(255,80,20,.75)'); ctx.fillStyle = g; ctx.fillRect(0, 0, w, hh); ctx.restore(); return; }
   const a = Math.min(1, h.k * 8, (1 - h.k) * 6), pul = .8 + .2 * Math.sin(now / 160);
   ctx.globalAlpha = a; ctx.fillStyle = `rgba(255,90,20,${.22 * pul})`; ctx.fillRect(0, 0, w, hh);
   const g = ctx.createLinearGradient(0, hh, 0, 0); g.addColorStop(0, 'rgba(255,150,40,.35)'); g.addColorStop(1, 'rgba(255,60,10,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, w, hh);
@@ -10743,18 +10730,18 @@ function ogTick(dt, e, live) {   // 오우거 레이드 매 장면: 파편·먼�
   }
 }
 function ogDoomWarn(p, k, now, left) {   // 죽음의 회오리 예고: 맵 전체 붉게 + 안쪽으로 빨려 드는 바람 + 초록 안전 구역 빛기둥 + 큰 숫자
-  const W = RW(), D0 = DRAGON(), pul = .5 + .5 * Math.sin(now / (110 - 60 * k));
-  ctx.save(); ctx.fillStyle = 'rgba(200,10,0,' + (.26 + .26 * k + .1 * pul) + ')';   /* 2026-11-26 더 쨍하게 */ ctx.beginPath(); ctx.rect(0, D0.y - 3 * T, W, RH() - D0.y + 3 * T);
+  const W = RW(), D0 = DRAGON(), pul = 1, a0 = ctx.globalAlpha;   // 2026-12-03 같은 규칙: 빨간 면만 점멸, 안전 구역 · 글씨는 늘 보임
+  ctx.save(); ctx.fillStyle = WS.fill; ctx.beginPath(); ctx.rect(0, D0.y - 3 * T, W, RH() - D0.y + 3 * T);
   for (const [sx, sy] of p.s) { ctx.moveTo(sx * T + p.r * T, sy * T); ctx.arc(sx * T, sy * T, p.r * T, 0, 7, true); } ctx.fill('evenodd');
-  ctx.strokeStyle = 'rgba(255,' + Math.round(120 + 80 * pul) + ',90,' + (.25 + .4 * k) + ')'; ctx.lineCap = 'round';
+  ctx.strokeStyle = 'rgba(255,120,90,.35)'; ctx.lineCap = 'round';
   const n = GFX.deco ? 10 : 6; for (let i = 0; i < n; i++) { const a0 = i / n * 6.283 + now / 2400, r0 = (20 - ((now / 2600 + i * .37) % 1) * 16) * T; ctx.lineWidth = 2 + 2 * k;   /* 2026-11-25 덜 정신없게: 줄 수 · 속도 줄임 */ ctx.beginPath(); ctx.ellipse(D0.x, D0.y + 2 * T, r0, r0 * .5, 0, a0, a0 + .5 + .3 * k); ctx.stroke(); }
-  for (const [sx, sy] of p.s) { const x = sx * T, y = sy * T, R = p.r * T, g = ctx.createRadialGradient(x, y, 0, x, y, R);
-    g.addColorStop(0, 'rgba(160,255,180,' + (.45 + .2 * pul) + ')'); g.addColorStop(1, 'rgba(60,200,100,.15)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R, 0, 7); ctx.fill();
-    ctx.strokeStyle = 'rgba(150,255,170,.95)'; ctx.lineWidth = 3 + 2 * pul; ctx.beginPath(); ctx.arc(x, y, R, 0, 7); ctx.stroke(); ctx.setLineDash([8, 7]); ctx.lineDashOffset = -now / 30; ctx.beginPath(); ctx.arc(x, y, R * 1.15, 0, 7); ctx.stroke(); ctx.setLineDash([]);
-    const pg = ctx.createLinearGradient(0, y - 5 * T, 0, y); pg.addColorStop(0, 'rgba(160,255,190,0)'); pg.addColorStop(1, 'rgba(160,255,190,' + (.35 + .15 * pul) + ')'); ctx.fillStyle = pg; ctx.fillRect(x - R * .7, y - 5 * T, R * 1.4, 5 * T);
+  ctx.globalAlpha = 1; for (const [sx, sy] of p.s) { const x = sx * T, y = sy * T, R = p.r * T, g = ctx.createRadialGradient(x, y, 0, x, y, R);
+    g.addColorStop(0, 'rgba(160,255,180,.5)'); g.addColorStop(1, 'rgba(60,200,100,.15)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R, 0, 7); ctx.fill();
+    ctx.strokeStyle = WS.safeE; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.arc(x, y, R, 0, 7); ctx.stroke(); ctx.setLineDash([8, 7]); ctx.lineDashOffset = 0; ctx.beginPath(); ctx.arc(x, y, R * 1.15, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+    const pg = ctx.createLinearGradient(0, y - 5 * T, 0, y); pg.addColorStop(0, 'rgba(160,255,190,0)'); pg.addColorStop(1, 'rgba(160,255,190,.4)'); ctx.fillStyle = pg; ctx.fillRect(x - R * .7, y - 5 * T, R * 1.4, 5 * T);
     ctx.font = '900 15px "IBM Plex Sans KR", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,60,20,.8)'; ctx.strokeText('안전', x, y); ctx.fillStyle = '#eaffef'; ctx.fillText('안전', x, y); }
-  const num = Math.ceil(left); ctx.font = '900 ' + Math.round(70 + 30 * (left % 1)) + 'px "IBM Plex Sans KR", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 8; ctx.strokeStyle = 'rgba(40,0,0,.85)';
-  const cx = cam.x, cy = cam.y - 3.2 * T; ctx.strokeText(num, cx, cy); ctx.fillStyle = 'rgb(255,' + Math.round(90 + 90 * pul) + ',70)'; ctx.fillText(num, cx, cy);
+  const num = Math.ceil(left); ctx.font = '900 84px "IBM Plex Sans KR", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 8; ctx.strokeStyle = 'rgba(40,0,0,.85)';
+  const cx = cam.x, cy = cam.y - 3.2 * T; ctx.strokeText(num, cx, cy); ctx.fillStyle = 'rgb(255,140,70)'; ctx.fillText(num, cx, cy);
   ctx.font = '900 17px "IBM Plex Sans KR", sans-serif'; ctx.lineWidth = 5; ctx.strokeText('죽음의 회오리! 초록 안전 구역으로!', cx, cy + 50); ctx.fillStyle = '#fff1e0'; ctx.fillText('죽음의 회오리! 초록 안전 구역으로!', cx, cy + 50);
   ctx.restore();
 }
@@ -10770,13 +10757,14 @@ function ogGround(e, D0, now) {   // 바닥에 그리는 것 (사람·보스보�
       ctx.fillStyle = 'rgba(180,120,70,' + (.35 * (1 - k)) + ')'; ctx.beginPath(); ctx.rect(0, D0.y - 3 * T, RW(), RH()); for (const [sx, sy] of f.s) { ctx.moveTo(sx * T + f.r * T, sy * T); ctx.arc(sx * T, sy * T, f.r * T, 0, 7, true); } ctx.fill('evenodd'); } }
   if (!RD.ended) for (const p of RD.pat) {   // 난동 돌진 길 예고 (아직 안 지나간 구간만, 다음 구간이 가장 밝게)
     if (p.k !== 'ramp' || e < p.at - p.warn || e > p.at + (p.pts.length + 1) * p.seg) continue;
-    const L = [[D0.x / T, D0.y / T], ...p.pts, [D0.x / T, D0.y / T]], cur = Math.max(0, Math.floor((e - p.at) / p.seg)), wk = e < p.at ? 1 - (p.at - e) / p.warn : 1, pul = .5 + .5 * Math.sin(now / 70);
-    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    for (let i = L.length - 2; i >= cur; i--) { const a = L[i], b = L[i + 1], hot = i === cur, al = (hot ? .38 + .22 * pul : .16) * Math.min(1, wk * 1.6);
+    const L = [[D0.x / T, D0.y / T], ...p.pts, [D0.x / T, D0.y / T]], cur = Math.max(0, Math.floor((e - p.at) / p.seg)), wk = 1, pul = 0;   // 2026-12-03 같은 규칙: 진하기 일정 + 점멸 (막기 불가)
+    ctx.save(); ctx.globalAlpha = raidBlink(now); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    for (let i = L.length - 2; i >= cur; i--) { const a = L[i], b = L[i + 1], hot = i === cur, al = hot ? .34 : .2;
       ctx.strokeStyle = 'rgba(255,40,30,' + al + ')'; ctx.lineWidth = p.w * 2 * T; ctx.beginPath(); ctx.moveTo(a[0] * T, a[1] * T); ctx.lineTo(b[0] * T, b[1] * T); ctx.stroke();
-      ctx.strokeStyle = 'rgba(255,170,120,' + (hot ? .9 : .4) * Math.min(1, wk * 1.6) + ')'; ctx.lineWidth = 2.5; ctx.setLineDash([14, 10]); ctx.lineDashOffset = -now / 18; ctx.beginPath(); ctx.moveTo(a[0] * T, a[1] * T); ctx.lineTo(b[0] * T, b[1] * T); ctx.stroke(); ctx.setLineDash([]);
+      ctx.strokeStyle = 'rgba(255,170,120,' + (hot ? .9 : .4) * Math.min(1, wk * 1.6) + ')'; ctx.lineWidth = 2.5; ctx.setLineDash([14, 10]); ctx.lineDashOffset = 0; ctx.beginPath(); ctx.moveTo(a[0] * T, a[1] * T); ctx.lineTo(b[0] * T, b[1] * T); ctx.stroke(); ctx.setLineDash([]);
       const ang = Math.atan2(b[1] - a[1], b[0] - a[0]), mx = (a[0] + b[0]) / 2 * T, my = (a[1] + b[1]) / 2 * T; ctx.fillStyle = 'rgba(255,220,190,' + (hot ? .95 : .45) + ')'; ctx.save(); ctx.translate(mx, my); ctx.rotate(ang); ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(-8, -10); ctx.lineTo(-3, 0); ctx.lineTo(-8, 10); ctx.closePath(); ctx.fill(); ctx.restore();
       ctx.font = '900 13px "IBM Plex Sans KR", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(40,0,0,.8)'; ctx.strokeText(i + 1, b[0] * T, b[1] * T); ctx.fillStyle = '#ffd9c8'; ctx.fillText(i + 1, b[0] * T, b[1] * T); }
+    ctx.restore();
   }
   const q = RD.trk; if (q) { const k = q.t / (OG2.trkWarn * RAID_EASE.trk), R = OG2.trkR * T, pul = .5 + .5 * Math.sin(now / (70 - 40 * k));   // 노림: 내 발밑 조준
     ctx.fillStyle = 'rgba(255,30,20,' + (.15 + .3 * k) + ')'; ctx.beginPath(); ctx.ellipse(q.x, q.y, R, R * .6, 0, 0, 7); ctx.fill();
@@ -10963,17 +10951,24 @@ function dvZone(zr) { const S = zr * 2 + 24; return dvSprite('z' + Math.round(zr
   g.font = '900 15px "IBM Plex Sans KR", sans-serif'; g.lineWidth = 5; g.strokeStyle = '#1a0000'; g.strokeText('즉사', cx, cy + zr + 11); g.fillStyle = '#ff5a4a'; g.fillText('즉사', cx, cy + zr + 11); }); }
 function dvText(s, px, sub) { return dvSprite('t' + s, 18 * T, 34, g => { g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `${sub ? 800 : 900} ${px}px "IBM Plex Sans KR", sans-serif`; g.lineWidth = sub ? 4 : 6; g.strokeStyle = '#2a0a06'; g.strokeText(s, 9 * T, 17); g.fillStyle = sub ? '#fff4e0' : '#ffd9a8'; g.fillText(s, 9 * T, 17); }); }
 function diveWarn(p, k, now) {
-  const x = p.x * T, y = p.y * T, R = (2.2 + k * 4.2) * T, pl = .5 + .5 * Math.sin(now / (110 - 70 * k));
-  ctx.fillStyle = `rgba(255,30,20,${.1 + .2 * k + .07 * pl})`; ctx.fillRect(0, 0, RW(), RH());   /* 2026-11-26 더 쨍하게 */
-  ctx.fillStyle = `rgba(0,0,0,${.12 + .3 * k})`; ctx.beginPath(); ctx.ellipse(x, y, R, R * .55, 0, 0, 7); ctx.fill();
+  const x = p.x * T, y = p.y * T, R = (2.2 + k * 4.2) * T;   // 2026-12-03 같은 규칙: 진하기 일정 (점멸은 renderRaid가)
+  ctx.fillStyle = WS.map; ctx.fillRect(0, 0, RW(), RH());
+  ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(x, y, R, R * .55, 0, 0, 7); ctx.fill();
   const a0 = ctx.globalAlpha;
   for (const [sx, sy] of p.ds || []) {   // 2026-11-26 사용자: 작은 즉사 구역 (해골 표시 + '즉사')
-    const zx = sx * T, zy = sy * T, zr = (p.dr || RDIVE.dr) * T, a = Math.min(1, k * 1.6), q = .5 + .5 * Math.sin(now / (130 - 80 * k) + sx), Z = dvZone(zr);
-    ctx.globalAlpha = a0 * a * (.82 + .18 * q); ctx.drawImage(Z, zx - Z.lw / 2, zy - Z.lw / 2, Z.lw, Z.lh);
+    const zx = sx * T, zy = sy * T, zr = (p.dr || RDIVE.dr) * T, Z = dvZone(zr);
+    ctx.globalAlpha = a0; ctx.drawImage(Z, zx - Z.lw / 2, zy - Z.lw / 2, Z.lw, Z.lh);
   }
   ctx.globalAlpha = a0;
-  const T1 = dvText(k < .45 ? '🐉 드래곤이 날아올라요!' : '💥 체력 50%! ☠️ 표시된 곳은 즉사', 24), T2 = dvText('☠️ 즉사 구역을 피하고 체력을 채워 두세요', 13, 1), sc = .92 + .12 * pl;
+  const T1 = dvText(k < .45 ? '🐉 드래곤이 날아올라요!' : '💥 체력 50%! ☠️ 표시된 곳은 즉사', 24), T2 = dvText('☠️ 즉사 구역을 피하고 체력을 채워 두세요', 13, 1), sc = 1;
   ctx.drawImage(T1, x - T1.lw * sc / 2, y + 3.6 * T - T1.lh * sc / 2, T1.lw * sc, T1.lh * sc); ctx.drawImage(T2, x - T2.lw / 2, y + 4.5 * T - T2.lh / 2, T2.lw, T2.lh);
+}
+function raidLoadingDraw(now) {   // 레이드 맵 그림을 받는 중: 어두운 화면 + 도는 고리 + 글씨 (화면 좌표)
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = '#14101a'; ctx.fillRect(0, 0, W, H);
+  const cx = W / 2, cy = H / 2 - 10, a = now / 260;
+  ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(255,255,255,.15)'; ctx.beginPath(); ctx.arc(cx, cy, 22, 0, 7); ctx.stroke();
+  ctx.strokeStyle = '#ffcf5a'; ctx.beginPath(); ctx.arc(cx, cy, 22, a, a + 1.6); ctx.stroke();
+  ctx.font = '800 16px "IBM Plex Sans KR", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#f3ecdf'; ctx.fillText('레이드 맵을 불러오는 중이에요…', cx, cy + 46);
 }
 function renderRaid(now) {
   if (RD.sa) return saRender(now);   // 2026-11-28 사우나
@@ -10986,27 +10981,28 @@ function renderRaid(now) {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = '#2a1a1a'; ctx.fillRect(0, 0, W, H);
   const z = S.zoom, sh = SHK(RD.shake), ox = pxR(W / 2 - cam.x * z + (Math.random() - .5) * 2 * sh), oy = pxR(H / 2 - cam.y * z + (Math.random() - .5) * 2 * sh);
   ctx.setTransform(DPR * z, 0, 0, DPR * z, ox * DPR, oy * DPR);
-  ctx.drawImage(paintRaid(), 0, 0, RW(), RH());
+  const rbg = paintRaid(); if (!rbg) { raidLoadingDraw(now); return; }   // 2026-12-03 맵 그림을 받는 동안
+  ctx.drawImage(rbg, 0, 0, RW(), RH());
   raidAmbient(now);
   // 경고: 곧 맞는 곳을 빨갛게 (깜빡임이 빨라짐)
   if (!RD.ended && e > -1) for (let i = 0; i < RD.pat.length; i++) {
     const p = RD.pat[i], left = p.at - e, W = p.warn * RAID_EASE.warn; if (left > W || left < 0) continue;
-    const k = 1 - left / W, al = .32 + .3 * k; ctx.globalAlpha = RAID_STRONG.has(p.k) ? raidBlink(now) : 1;   /* 2026-12-03 사용자: 막기·회피 안 되는 공격만 점멸, 되는 공격은 그대로 */   // 2026-11-26 사용자: 더 쨍하게 (예전 .18 + .22k)
-    if (RD.boss === 'lich') { lichWarn(p, k, now, D0); continue; }   // 2026-11-22 서리 해골 군주는 얼음빛 예고
+    const k = 1 - left / W; ctx.globalAlpha = raidUnblock(p.k) ? raidBlink(now) : 1;   /* 2026-12-03 사용자: 막기·회피 안 되는 공격만 점멸, 되는 공격은 그대로 */   // 2026-11-26 사용자: 더 쨍하게 (예전 .18 + .22k)
+    if (RD.boss === 'lich') { lichWarn(p, k, now, D0); continue; }   // 2026-12-03 같은 규칙 (예전 얼음빛)
     if (p.k === 'dive') { diveWarn(p, k, now); continue; }   // 2026-11-23 레드 드래곤 급강하
     if (p.k === 'doom') { ogDoomWarn(p, k, now, left); continue; } if (p.k === 'ramp' || p.k === 'rstep') continue;   // 2026-11-25 오우거 (길 예고는 ogGround)
-    ctx.fillStyle = `rgba(255,30,30,${al})`; ctx.strokeStyle = `rgba(255,60,40,${.85 + .15 * k})`; ctx.lineWidth = 4.5; ctx.beginPath();
+    ctx.fillStyle = WS.fill; ctx.strokeStyle = WS.edge; ctx.lineWidth = WS.lw; ctx.beginPath();
     if (p.k === 'breath') { const oy = D0.y - DMOUTH, a0 = Math.PI / 2 + p.a; ctx.moveTo(D0.x, oy); ctx.arc(D0.x, oy, 17 * T, a0 - .32, a0 + .32); ctx.closePath(); }
-    else if (p.k === 'meteor' || p.k === 'slam' || p.k === 'rock') { ctx.arc(p.x * T, p.y * T, p.r * T, 0, 7); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.arc(p.x * T, p.y * T, p.r * T * k, 0, 7); }
+    else if (p.k === 'meteor' || p.k === 'slam' || p.k === 'rock') { ctx.arc(p.x * T, p.y * T, p.r * T, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = WS.prog; ctx.beginPath(); ctx.arc(p.x * T, p.y * T, p.r * T * k, 0, 7); ctx.fill(); continue; }
     else if (p.k === 'swing') { const oy = D0.y - .5 * T, a0 = Math.PI / 2 + p.a; ctx.moveTo(D0.x, oy); ctx.arc(D0.x, oy, OGRE_SWING.r * T, a0 - OGRE_SWING.half, a0 + OGRE_SWING.half); ctx.closePath(); }
     else if (p.k === 'tail') ctx.rect(0, p.y * T - 1.25 * T, RW(), 2.5 * T);
     else if (p.k === 'quake') { ctx.arc(D0.x, D0.y, p.r1 * T, 0, 7); if (p.r0) { ctx.moveTo(D0.x + p.r0 * T, D0.y); ctx.arc(D0.x, D0.y, p.r0 * T, 0, 7, true); } }
     else if (p.k === 'charge') ctx.rect(p.x * T - p.w * T, D0.y - .5 * T, p.w * 2 * T, RH() - D0.y + T);
     else if (p.k === 'spin') { ctx.rect(0, D0.y - 2 * T, RW(), RH() - D0.y + 2 * T); for (const [sx, sy] of p.s) { ctx.moveTo(sx * T + p.r * T, sy * T); ctx.arc(sx * T, sy * T, p.r * T, 0, 7, true); } ctx.fill(); ctx.stroke();
-      for (const [sx, sy] of p.s) { ctx.fillStyle = `rgba(90,220,120,${.18 + .1 * Math.sin(now / 120)})`; ctx.strokeStyle = 'rgba(120,255,150,.95)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(sx * T, sy * T, p.r * T, 0, 7); ctx.fill(); ctx.stroke(); ctx.font = '800 13px "IBM Plex Sans KR", sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#eaffef'; ctx.fillText('안전', sx * T, sy * T); }
+      ctx.globalAlpha = 1; for (const [sx, sy] of p.s) { ctx.fillStyle = WS.safeF; ctx.strokeStyle = WS.safeE; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(sx * T, sy * T, p.r * T, 0, 7); ctx.fill(); ctx.stroke(); ctx.font = '800 13px "IBM Plex Sans KR", sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#eaffef'; ctx.fillText('안전', sx * T, sy * T); }
       continue; }
-    else { ctx.rect(0, D0.y, RW(), RH() - D0.y); ctx.fillStyle = `rgba(255,30,30,${al * .55})`; }
-    ctx.fill(); ctx.stroke(); ctx.strokeStyle = `rgba(255,240,200,${.55 + .4 * k})`; ctx.lineWidth = 1.6; ctx.stroke();   // 안쪽 밝은 선
+    else { ctx.rect(0, D0.y, RW(), RH() - D0.y); ctx.fillStyle = WS.map; }
+    ctx.fill(); ctx.stroke();
   }
   ctx.globalAlpha = 1;
   // 터지는 효과 (바닥)
