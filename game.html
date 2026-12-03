@@ -12512,7 +12512,7 @@ $('#hbMin').onclick = () => setHbMin(!$('#huntBox').classList.contains('min'));
 // 2026-11-23 사용자: 휴대폰 사냥터에서 현황판(화면 너비 가득)이 위쪽 칩(버프·쿠폰·축복 등)을 가림 → 칩 줄 바로 아래로 현황판을 내림 (칩이 늘거나 줄면 같이 움직임)
 { const hud = document.querySelector('.hud'), st = $('#stage');
   // 2026-11-25 사용자: 휴대폰 레이드에서 레이드 상자가 위쪽 칩과 겹침 → 레이드 상자도 같은 방법으로 칩 줄 아래로
-  const place = () => { for (const hb of [$('#huntBox'), $('#raidBox')]) {
+  const place = () => { for (const hb of [$('#huntBox'), $('#raidBox'), $('#gatherBoard')]) {   /* 2026-12-03 사용자: 깊은 숲 · 바위 골짜기 남은 시간 칸도 */
     if (hb.hidden || innerWidth > 760) { if (hb.style.top) hb.style.top = ''; continue; }
     let b = 0; for (const c of hud.children) if (!c.hidden && c.offsetParent) b = Math.max(b, c.getBoundingClientRect().bottom);
     const top = Math.max(56, Math.round(b - st.getBoundingClientRect().top + 6)) + 'px'; if (hb.style.top !== top) hb.style.top = top;
