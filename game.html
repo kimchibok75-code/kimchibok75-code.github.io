@@ -11381,10 +11381,15 @@ function hitMon(m, D) { me.swing = .18; me.lunge = .12; const h = rollHit(D, m);
 const RS_SIL = new Map();
 function rsSil(dir) {   // 내 모습 하늘색 실루엣 (시전마다 새로 · 방향 2개)
   const key = dir + '|' + (RS_SIL.at || 0); let cv = RS_SIL.get(key); if (cv) return cv;
-  cv = document.createElement('canvas'); cv.width = 320; cv.height = 400; const g = cv.getContext('2d'); g.scale(2, 2);
-  try { drawChar(g, 80, 170, { ...me, x: 80, y: 170, dir, fdir: dir, swing: .18, lunge: .1, moving: false, jz: 0, jn: 0, hurt: 0, say: null, emote: null, brag: null, fz: null, chs: null, sit: -1, gsit: 0, dance: 0, still: 1 }, 0); } catch {}
-  g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(110,200,255,.78)'; g.fillRect(0, 0, 160, 200);
-  g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(0, 0, 160, 200);
+  // 2026-12-03 사용자: 하얀 네모가 생기고 흐릿함 → 내 모습은 그대로 보이게(하늘색은 살짝만) + 둘레에 또렷한 하늘색 외곽선. 투명한 곳엔 아무것도 안 칠함
+  const mk = () => { const c = document.createElement('canvas'); c.width = 320; c.height = 400; return c; };
+  const body = mk(), b = body.getContext('2d'); b.scale(2, 2);
+  try { drawChar(b, 80, 170, { ...me, x: 80, y: 170, dir, fdir: dir, swing: .18, lunge: .1, moving: false, jz: 0, jn: 0, hurt: 0, say: null, emote: null, brag: null, fz: null, chs: null, sit: -1, gsit: 0, dance: 0, still: 1 }, 0); } catch {}
+  const sil = mk(), s = sil.getContext('2d'); s.drawImage(body, 0, 0); s.globalCompositeOperation = 'source-in'; s.fillStyle = '#5cc8ff'; s.fillRect(0, 0, 320, 400);
+  cv = mk(); const g = cv.getContext('2d');
+  for (let k = 0; k < 12; k++) { const a = k / 12 * 6.283; g.drawImage(sil, Math.cos(a) * 6, Math.sin(a) * 6); }   // 외곽선 (3px)
+  g.drawImage(body, 0, 0);
+  g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(120,210,255,.32)'; g.fillRect(0, 0, 320, 400);   // 하늘색은 살짝 (얼굴 · 옷이 보이게)
   RS_SIL.set(key, cv); return cv;
 }
 function lureGhosts(Z, left, mons) {
@@ -11398,7 +11403,7 @@ function lureGhosts(Z, left, mons) {
     G.t += dt; const m = G.m, k = G.t, dir = -G.s, x = m.x + G.ox, y = m.y + G.oy, A = k < .05 ? k / .05 : k > .2 ? Math.max(0, 1 - (k - .2) / .14) : 1;
     if (!G.hit && k >= .08) { G.hit = 1; if (HT && !m.dead) { m.hitT = .06; m.sq = .3; fxBurst(m.x, m.y - 18 * m.d.s, '#d6f3ff', 6, 140, 2.2, 0); if (Math.random() < .35) sfx('hit'); } }
     const sil = rsSil(dir), lx = k < .08 ? G.s * (1 - k / .08) * 26 : 0;   // 옆에서 휙 들어옴
-    for (const [o, a] of [[lx + G.s * 18, .25], [lx + G.s * 9, .45], [lx, 1]]) { ctx.globalAlpha = A * a * .9; ctx.drawImage(sil, x + o - 80, y - 170, 160, 200); }   // 잔상 두 겹 + 본체
+    for (const [o, a] of [[lx + G.s * 20, .18], [lx + G.s * 10, .35], [lx, 1]]) { ctx.globalAlpha = A * a; ctx.drawImage(sil, x + o - 80, y - 170, 160, 200); }   // 잔상 두 겹 + 본체
   }
   ctx.restore(); Z.gs = Z.gs.filter(G => G.t < .34);
   jfxLure(ctx, 1, Z.x, Z.y, clock, 0, Z.age, []);   // 바닥 쪽 바람만 (돌아다니는 그림은 안 씀)
