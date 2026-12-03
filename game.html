@@ -277,18 +277,28 @@ a.cbg { color: #1e6fe0; font-weight: 800; text-decoration: underline; cursor: po
 .mw-pop { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; background: rgba(20,8,32,.55); border-radius: inherit; padding: 12px; }
 .mw-pc { width: min(640px, 100%); max-height: 100%; overflow: auto; background: #fff; border-radius: 16px; padding: 14px; box-shadow: 0 10px 40px rgba(0,0,0,.35); }
 .mw-pc h4 { margin: 0; } .mw-cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; } .mw-cmp > div { display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 12px; background: #f6f3fa; } .mw-cmp > div.new { background: #f1e7ff; outline: 2px solid #b98af0; } .mw-cmp h5 { margin: 0; }
-@media (max-width: 760px) {
-  .sheet:has(> .bs.mwx) { height: calc(100% - 12px); }
-  .mw-m { display: flex; flex-direction: column; gap: 8px; }
-  .mw-m .mw-parts { flex-direction: row; overflow-x: auto; overflow-y: hidden; padding-bottom: 4px; scroll-snap-type: x mandatory; }
-  .mw-m .mw-pt { flex: none; flex-direction: column; gap: 2px; padding: 6px; width: 76px; text-align: center; scroll-snap-align: start; } .mw-m .mw-pt span { align-items: center; } .mw-m .mw-pt canvas { width: 46px; height: 46px; } .mw-m .mw-pt b { font-size: 13px; } .mw-m .mw-pt small { font-size: 11px; }
-  .mw-m .mw-w { right: 2px; top: 2px; font-size: 9px; }
-  .mw-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: #eee6f7; border-radius: 12px; padding: 4px; } .mw-seg button { border: 0; border-radius: 9px; padding: 9px 0; font-weight: 800; background: none; font-size: 14px; } .mw-seg button.on { background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.12); color: #5a2a9a; }
-  .mw-big { width: 88px; height: 88px; } .mw-hero { padding: 10px; gap: 10px; } .mw-hero h4 { font-size: 16px; }
-  .bs.mwx .bs-foot .mw-act { grid-template-columns: 1fr 1fr; margin: 0; padding: 0; } .bs.mwx .bs-foot .mw-act > :first-child:last-child { grid-column: 1 / -1; }
-  .mw-cmp { grid-template-columns: 1fr; } .mw-pop { align-items: end; padding: 0; } .mw-pc { border-radius: 16px 16px 0 0; max-height: 88%; }
-  .mw-tr { display: block; overflow-x: auto; }
-}
+.mw-oc { padding: 10px 12px; border-radius: 12px; background: #fff; border: 1px solid #e6dcf3; margin-bottom: 8px; } .mw-oc h4 { margin: 0 0 4px !important; }
+.mw-lvt { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 4px; } .mw-lvt span { display: flex; flex-direction: column; align-items: center; padding: 4px; border-radius: 8px; background: #f6f0ff; } .mw-lvt b { font-size: 13px; } .mw-lvt small { font-size: 11px; color: var(--ink-soft); }
+.mw-gd { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #d9534f; margin-right: 5px; } .mw-gd.g-hunt { background: #e0a21b; } .mw-gd.g-life { background: #4caf50; }
+.mw-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; background: #eee6f7; border-radius: 12px; padding: 4px; } .mw-seg button { border: 0; border-radius: 9px; padding: 9px 0; font-weight: 800; background: none; font-size: 14px; cursor: pointer; } .mw-seg button.on { background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.12); color: #5a2a9a; }
+.mw-seg.sm { margin: 6px 0; } .mw-seg.sm button { padding: 6px 0; font-size: 12.5px; }
+.mw-hi h4 { margin: 0 0 4px; font-size: 18px; } .mw-hi p { margin: 4px 0 0; font-size: 13px; color: #d9c4f5; } .mw-hi p.sm { font-size: 12px; } .mw-hi p b { color: #ffd86b; }
+.mw-wear { margin-top: 8px; border: 0; border-radius: 999px; padding: 6px 14px; font-weight: 800; background: #ffd86b; color: #4a2a00; cursor: pointer; } .mw-wearon { display: inline-block; margin-top: 8px; font-size: 12px; font-weight: 800; color: #2a1640; background: #c9f2d4; border-radius: 999px; padding: 3px 10px; }
+.mw-t td:last-child { text-align: right; }
+/* 휴대폰 (PHONE 또는 좁은 창 → .mob) */
+.sheet:has(> .bs.mwx.mob) { width: 100% !important; height: calc(100% - 12px); }
+.bs.mwx.mob .bs-body { overflow-y: auto; }
+.mw-m { display: flex; flex-direction: column; gap: 8px; }
+.mob .mw-parts { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; overflow: visible; }
+.mob .mw-pt { position: relative; flex-direction: column; gap: 2px; padding: 4px 2px 5px; border-radius: 11px; text-align: center; align-items: center; min-width: 0; }
+.mob .mw-pt canvas { width: 100%; height: auto; aspect-ratio: 1; border-radius: 8px; } .mob .mw-pt b { font-size: 12px; white-space: nowrap; }
+.mw-pl { position: absolute; top: 2px; left: 2px; font-style: normal; font-size: 10px; font-weight: 900; color: #4a2a00; background: #ffd86b; border-radius: 6px; padding: 0 4px; line-height: 15px; }
+.mw-dot { position: absolute; top: 3px; right: 3px; width: 9px; height: 9px; border-radius: 50%; background: #ff4d6d; box-shadow: 0 0 0 2px #fff; }
+.mob .mw-det { overflow: visible; }
+.mob .mw-hero { padding: 10px; gap: 10px; } .mob .mw-big { width: 82px; height: 82px; } .mob .mw-hi h4 { font-size: 16px; }
+.bs.mwx.mob .bs-foot .mw-act { grid-template-columns: 1fr 1fr; margin: 0; padding: 0; } .bs.mwx.mob .bs-foot .mw-act > :only-child { grid-column: 1 / -1; }
+.mob .mw-odds h4 { font-size: 14px; } .mob .mw-odds p { font-size: 13px; } .mob .mw-t { font-size: 13px; } .mob .mw-t th, .mob .mw-t td { padding: 5px 4px; white-space: normal; }
+.mob .mw-pop { align-items: end; padding: 0; } .mob .mw-pc { border-radius: 16px 16px 0 0; max-height: 90%; } .mob .mw-cmp { grid-template-columns: 1fr; }
 /* 2026-11-27 🍽️ 레스토랑 · 🪚 공방 개편 REV 02 (rs-) */
 .sheet:has(> .bs.rs) { width: min(960px, 100%) !important; height: min(720px, calc(100% - 20px)); background: #f6f7f1; }
 .bs.rs .bs-head { min-height: 48px; display: block; padding-right: 300px; } .bs.rs .bs-head .bs-ic { display: none; } .bs.rs .bs-head h3 { font-size: 24px; } .bs.rs .bs-head p { color: var(--ink-soft); font-size: 13px; }
@@ -4039,7 +4049,7 @@ const WHS = {hat: [-26.6, -67.4, 53.2, 46.9], /* 2026-11-23 사용자: 모자 �
 const EKS = { hat: [-22, -59.25, 44.5, 40.75], suit: [-8.75, -23.25, 18.75, 19.25], eyes: [-12.25, -34.5, 24.5, 10.75], sword: [-7.375, -29.5, 15.125, 40.25], bow: [-10.875, -19.875, 15.375, 39.875], staff: [-13.75, -35.625, 27.375, 46.75] };   // 2026-11-24 강화왕 (enhking-skin.py, meta.json ek)
 const OWS_ = { hat: [-23.25, -63.25, 47.25, 39.75], /* 2026-11-29 사용자: 머리 한참 올림 → 살짝 내림 */ suit: [-8.25, -23.25, 17.75, 19.25], eyes: [-11.35, -37.1, 22.45, 14], /* 눈 1.3배 + 1 올림 */ sword: [-6.375, -29.5, 13, 40.25], bow: [-12.625, -19.875, 19, 39.875], staff: [-7.875, -35.625, 15.625, 46.75] };   // 2026-11-29 직장인 세트 (스킨샵, shop-skin2.py) (meta 'ow')
 const CJS_ = { hat: [-21.6, -64.4, 43.2, 48.9], /* 2026-11-29 사용자: 모자 1.2배 + 3 내림 */ suit: [-8.25, -23.25, 17.5, 19.25], eyes: [-13, -38.1, 26, 14], /* 눈 1.3배 + 2 올림 */ sword: [-7.375, -29.5, 15.25, 40.25], bow: [-16.78, -16.33, 27.3, 32.9], /* 2026-11-29 사용자: 활 1.4배 (가운데 그대로) */ staff: [-13.875, -35.625, 27.625, 46.75] };   // 2026-11-29 당근 잠옷 세트 (스킨샵, shop-skin2.py) (meta 'cj')
-const MWX_ = {hat: [-23.25, -53.0, 47.25, 34.5], suit: [-11.25, -23.25, 23.5, 19.25], eyes: [-12.25, -34.5, 24.5, 10.75], sword: [-11.125, -27.875, 22.625, 37.0], bow: [-12.875, -16.375, 19.5, 32.875], staff: [-15.375, -30.875, 30.625, 37.375]};   // 2026-12-04 거울 마녀 스킨 (mirror-skin.py, 거울 조각으로 삼)
+const MWX_ = {hat: [-29.85, -62.9, 56.7, 41.4], suit: [-13.6, -25.2, 28.2, 23.1], eyes: [-15.3, -35.8, 30.6, 13.4], sword: [-11.125, -27.875, 22.625, 37.0], bow: [-15.3, -20.5, 24.4, 41.1], staff: [-15.375, -30.875, 30.625, 37.375]};   /* 2026-12-04 사용자: 모자 1.2배 · 좌우 반전 · 조금 왼쪽 · 위 / 눈 1.25배 / 옷 1.2배 / 활 1.25배 (meta와 다름, 그림을 다시 뽑아도 이 값 그대로) */ // 2026-12-04 거울 마녀 스킨 (mirror-skin.py, 거울 조각으로 삼)
 const JKS_ = { hat: [-22.5, -71.25, 45.5, 40.75], suit: [-11.66, -25.06, 24.06, 22.87], /* 2026-11-29 사용자: 익선관 한참 + 조금 더 올림 · 옷 1.1배 → 1.19배 */ eyes: [-14.75, -34.25, 29.5, 10.5], sword: [-8.875, -29.5, 18.25, 40.25], bow: [-10.625, -19.875, 15.125, 39.875], staff: [-12.5, -35.625, 24.875, 46.625] };   // 2026-11-29 조선 세트 jking (이벤트 상점, joseon-skin.py) (meta 'jk')
 const JQS_ = { hat: [-27.98, -65.9, 56.7, 47.4], /* 2026-11-29 사용자: 머리 1.2배 (아래 끝 그대로) */ suit: [-10.43, -24.7, 21.85, 22.14], /* 옷 1.15배 */ eyes: [-13.25, -34.5, 26.25, 10.75], sword: [-8.5, -29.5, 17.375, 40.25], bow: [-12.375, -19.875, 18.5, 39.875], staff: [-12.875, -35.625, 25.625, 46.75] };   // 2026-11-29 조선 세트 jqueen (이벤트 상점, joseon-skin.py) (meta 'jq')
 const JGS_ = { hat: [-27, -73.3, 54.76, 52.8], /* 2026-11-29 투구 조금 더 크게(×1.08) + 6 내림 */ suit: [-10.24, -24.21, 21.73, 21.18], /* 2026-11-29 사용자: 투구 1.2배 + 한참 올림 · 옷 1.1배 */ eyes: [-14.25, -34.5, 28.25, 10.75], sword: [-8.875, -29.5, 18.125, 40.25], bow: [-11.25, -19.875, 16.25, 39.875], staff: [-13.875, -35.625, 27.5, 46.75] };   // 2026-11-29 조선 세트 jgeneral (이벤트 상점, joseon-skin.py) (meta 'jg')
@@ -5100,7 +5110,7 @@ const LAB = { dungeon: 50, tower: 60, kfr: 60, cafe: 62, gacha: 100, skin: 66, h
 // 그림 건물: 차지하는 칸보다 조금 넓게(비율 그대로), 아래쪽이 칸 아래 + 6px
 const BP = 4;   // 그림 테두리 여백
 const B_ALL = .9;   // 2026-11-20 사용자 요청: 모든 건물 그림 90% (벤치·분수·나무·돌·포탈은 그대로)
-const BSC = { mwmirror: 1.12, guild: 1.28, workshop: .78, kfr: .8, cafeboard: 1.2, suggest: 1, beginner: 1, tips: 1, dex: 1.05, farmshed: 1.3, fishshop: 1.35, tower: .62, fishrank: 1.15, farmrank: 1.15, huntrank: 1.15, woodrank: 1.15, minerank: 1.15, jobc: 1.3 };   // 2026-11-23 전직 센터 크게   // 2026-11-20 낚시 랭킹판   // 2026-11-18 사용자 요청: 작아 보이던 텃밭 창고 · 낚시점만 크게 / 2026-11-19 무한의 탑은 작게
+const BSC = { mwmirror: .78, guild: 1.28, workshop: .78, kfr: .8, cafeboard: 1.2, suggest: 1, beginner: 1, tips: 1, dex: 1.05, farmshed: 1.3, fishshop: 1.35, tower: .62, fishrank: 1.15, farmrank: 1.15, huntrank: 1.15, woodrank: 1.15, minerank: 1.15, jobc: 1.3 };   // 2026-11-23 전직 센터 크게   // 2026-11-20 낚시 랭킹판   // 2026-11-18 사용자 요청: 작아 보이던 텃밭 창고 · 낚시점만 크게 / 2026-11-19 무한의 탑은 작게
 // 그림 건물이 실제로 놓이는 자리 (bSprite와 같은 계산)
 // 마을회관: 집 모든 단계 금액 (i 아이콘 설명)
 function houseTierTip(lv) {
@@ -5318,6 +5328,7 @@ function drawBuilding0(b, now) {
   ctx.fillStyle = 'rgba(31,42,58,.16)'; ctx.beginPath(); ctx.ellipse(X + Wd / 2 + 4, Y + Hh, Wd / 2 + 6, 7, 0, 0, 7); ctx.fill();
   const bs = bSprite(b); glowSp(b, bs, X, Y, 1, now); blit(bs, X, Y);
   if (b.id === 'guild') { const im = ART['b-guild']; plaque('🧭 모험가 길드', X + Wd / 2, (im ? bImgRect(b, im).y : Y - 30) - 8, '#d9f4e5', 12); }
+  if (b.id === 'mwmirror') { const im = ART['b-mwmirror']; plaque('🪞 거울 마녀의 거울', X + Wd / 2, (im ? bImgRect(b, im).y : Y - 30) - 8, '#ecdcff', 12); }   // 2026-12-04 사용자: 위에 이름
   if (b.id === 'dungeon') { drawDungeonSwirl(b, now); const im = ART['b-dungeon']; plaque('🪙 던전 입구', X + Wd / 2, (im ? bImgRect(b, im).y : Y - 30) - 8, '#ecdcff', 12); }   // 2026-11-23 사용자: 사냥터 포탈처럼 위에 이름
   if (b.id === 'aquarium') drawAquarium(b, now);
   if (b.id === 'croprank') drawCropRank(b, now);
@@ -20363,60 +20374,60 @@ function mwLines_(L, cls = '') {   // 옵션 줄 (값 · 굴림 막대 · 세기
     return `<li class="mw-o g-${O.g === '생활' ? 'life' : O.g === '사냥' ? 'hunt' : 'war'}"><div class="mw-on"><b>${O.n}</b><span class="mw-ov">+${mwFmt(k, v)}</span></div>
       <div class="mw-ob"><i style="width:${Math.round(Math.max(.04, r) * 100)}%"></i></div><small>세기 ${fq(tt)} · 범위 ${mwFmt(k, lo)} ~ ${mwFmt(k, hi)}</small></li>`; }).join('')}</ul>`;
 }
-function mwOddsHtml() {   // 확률 보기 (모든 확률)
-  const R = MW_SKIN.rate, tr = [1, 2, 3, 4];
+function mwOddsHtml(mob) {   // 확률 보기 (모든 확률). 옵션 표는 세기 하나씩 골라 2칸 (좁은 화면에서도 안 잘리게)
+  const R = MW_SKIN.rate, ot = MWS.ot || 4;
+  const card = (h, x) => `<section class="mw-oc"><h4>${h}</h4>${x}</section>`;
   return `<div class="mw-odds">
-    <h4>🪞 거울 조각 얻기</h4><p>거울 마녀 레이드를 잡으면 <b>1개 (100%)</b> + <b>30%</b> 확률로 1개 더</p>
-    <h4>⬆️ 강화 성공 확률 <small>(조각 1개)</small></h4>
-    <table class="mw-t"><tr><th>도전</th><th>성공</th><th>실패</th><th>성공하면</th></tr>${R.slice(1).map((r, i) => { const l = i + 1, n = l + 1, add = mwLines(n) > mwLines(l), up = mwTier(n) > mwTier(l);
-      return `<tr><td>Lv.${l} → ${n}</td><td><b>${Math.round(r * 100)}%</b></td><td>${Math.round((1 - r) * 100)}%</td><td>${add ? '옵션 1줄 추가' : ''}${up ? '옵션 세짐' : ''}</td></tr>`; }).join('')}</table>
-    <p class="mw-n">실패해도 레벨 · 옵션은 그대로예요 (조각만 사라짐)</p>
-    <h4>📏 레벨별 옵션</h4>
-    <table class="mw-t"><tr><th>레벨</th><th>줄 수</th><th>세기</th></tr>${[1, 2, 3, 4, 5, 6, 7].map(l => `<tr><td>Lv.${l}</td><td>${mwLines(l)}줄</td><td>${mwTier(l)}단계</td></tr>`).join('')}</table>
-    <p class="mw-n">세기가 오르면(Lv.3 · 5 · 7) 이미 있던 줄도 세기 +${MW_SKIN.fix} 보정. 새로 생기는 줄과 옵션 변경은 그 레벨의 세기로 나와요</p>
-    <h4>🎲 옵션 뽑기</h4>
-    <p>첫 줄: ${MW_OPT_KEYS.length}가지 중 하나 (<b>각 ${fq(100 / MW_OPT_KEYS.length)}%</b>) · 다음 줄부터는 그 부위에 아직 없는 옵션 중에서 똑같은 확률 (같은 옵션은 한 부위에 한 줄만)</p>
-    <p>값: 범위 안에서 <b>고르게</b> (최소 ~ 최대 어느 값이든 같은 확률) · 옵션 변경은 모든 줄을 새로 뽑고 이전 / 새 옵션 중 골라요</p>
-    <table class="mw-t mw-tr"><tr><th>옵션</th>${tr.map(x => `<th>세기 ${x}</th>`).join('')}</tr>${MW_OPT_KEYS.map(k => `<tr><td>${MW_OPT[k].n}</td>${tr.map(x => { const [lo, hi] = mwRange(k, x); return `<td>${mwFmt(k, lo)}~${mwFmt(k, hi)}</td>`; }).join('')}</tr>`).join('')}</table>
+    ${card('🪞 거울 조각 얻기', `<p>거울 마녀 레이드 처치: <b>1개 (100%)</b> + <b>30%</b> 확률로 1개 더</p><p class="mw-n">사기 · 옵션 바꾸기 · 강화 모두 조각 1개</p>`)}
+    ${card('⬆️ 강화 성공 확률', `<table class="mw-t"><tr><th>도전</th><th>성공</th><th>성공하면</th></tr>${R.slice(1).map((r, i) => { const l = i + 1, n = l + 1, add = mwLines(n) > mwLines(l), up = mwTier(n) > mwTier(l);
+      return `<tr><td>Lv.${l}→${n}</td><td><b>${Math.round(r * 100)}%</b></td><td>${add ? '+1줄' : ''}${up ? '옵션 세짐' : ''}</td></tr>`; }).join('')}</table><p class="mw-n">실패 확률 = 100% − 성공. 실패하면 조각만 사라지고 레벨 · 옵션은 그대로</p>`)}
+    ${card('📏 레벨별 옵션', `<div class="mw-lvt">${[1, 2, 3, 4, 5, 6, 7].map(l => `<span><b>Lv.${l}</b><small>${mwLines(l)}줄 · 세기 ${mwTier(l)}</small></span>`).join('')}</div><p class="mw-n">세기가 오르면(Lv.3 · 5 · 7) 이미 있던 줄도 세기 +${MW_SKIN.fix} 보정. 새 줄 · 옵션 바꾸기는 그 레벨의 세기로 나와요</p>`)}
+    ${card('🎲 옵션 뽑기', `<p>첫 줄: ${MW_OPT_KEYS.length}가지 중 하나 · <b>각 ${fq(100 / MW_OPT_KEYS.length)}%</b></p><p>다음 줄: 그 부위에 아직 없는 옵션 중 같은 확률 (한 부위에 같은 옵션은 한 줄)</p><p>값: 범위 안에서 <b>고르게</b> (어느 값이든 같은 확률)</p>
+      <div class="mw-seg sm">${[1, 2, 3, 4].map(x => `<button type="button" data-x="ot:${x}" class="${ot === x ? 'on' : ''}">세기 ${x}</button>`).join('')}</div>
+      <table class="mw-t mw-tr"><tr><th>옵션</th><th>세기 ${ot} 범위</th></tr>${MW_OPT_KEYS.map(k => { const [lo, hi] = mwRange(k, ot), O = MW_OPT[k]; return `<tr><td><i class="mw-gd g-${O.g === '생활' ? 'life' : O.g === '사냥' ? 'hunt' : 'war'}"></i>${O.n}</td><td>${mwFmt(k, lo)} ~ ${mwFmt(k, hi)}</td></tr>`; }).join('')}</table>`)}
   </div>`;
 }
 function mwSheet(b, keep) {
   reopen = () => mwSheet(b, true);
-  const MOB = innerWidth <= 760, L = LIFE(), have = L?.mws | 0, p = MWS.sel, it = mwIt(p), nm = MW_PARTS.find(x => x[0] === p)[1], view = MOB ? MWS.view : 'item';
-  const partBtn = ([q, n]) => { const o = mwIt(q); return `<button type="button" class="mw-pt${q === p ? ' on' : ''}${o ? '' : ' no'}" data-x="sel:${q}"><canvas data-p="${q}"></canvas><span><b>${n}</b><small>${o ? `Lv.${o.lv}${o.p ? ' · 고르기!' : ''}` : '미보유'}</small></span>${mwWorn(q) && o ? '<i class="mw-w">입는 중</i>' : ''}</button>`; };
+  const MOB = PHONE || innerWidth < 980, L = LIFE(), have = L?.mws | 0, p = MWS.sel, it = mwIt(p), nm = MW_PARTS.find(x => x[0] === p)[1], view = MOB ? MWS.view : 'item';
   const lvDots = lv => `<span class="mw-lv">${[1, 2, 3, 4, 5, 6, 7].map(i => `<i class="${i <= lv ? 'on' : ''}"></i>`).join('')}</span>`;
+  const partBtn = ([q, n]) => { const o = mwIt(q);
+    return MOB ? `<button type="button" class="mw-pt${q === p ? ' on' : ''}${o ? '' : ' no'}" data-x="sel:${q}"><canvas data-p="${q}"></canvas>${o ? `<i class="mw-pl">${o.lv}</i>` : ''}${o?.p ? '<i class="mw-dot"></i>' : ''}<b>${n}</b></button>`
+      : `<button type="button" class="mw-pt${q === p ? ' on' : ''}${o ? '' : ' no'}" data-x="sel:${q}"><canvas data-p="${q}"></canvas><span><b>${n}</b><small>${o ? `Lv.${o.lv}${o.p ? ' · 고르기!' : ''}` : '미보유'}</small></span>${mwWorn(q) && o ? '<i class="mw-w">입는 중</i>' : ''}</button>`; };
   const last = MWS.last && MWS.last.p === p && Date.now() - MWS.last.at < 4000 ? MWS.last : null;
+  const wear = it && !mwWorn(p) ? `<button type="button" class="mw-wear" data-x="wear">👕 입기</button>` : it ? '<span class="mw-wearon">입는 중</span>' : '';
   let detail;
-  if (!it) detail = `<div class="mw-hero"><canvas class="mw-big" data-p="${p}"></canvas><div><h4>🪞 거울 마녀 ${nm}</h4><p class="muted">거울 조각 1개로 살 수 있어요. 사면 옵션 1줄이 무작위로 붙어요 (가지고만 있어도 효과).</p></div></div>`;
+  if (!it) detail = `<div class="mw-hero"><canvas class="mw-big" data-p="${p}"></canvas><div class="mw-hi"><h4>거울 마녀 ${nm}</h4><p>미보유 · 거울 조각 1개로 살 수 있어요</p><p class="sm">사면 옵션 1줄이 무작위로 붙어요. 가지고만 있어도 효과</p></div></div>`;
   else {
-    const slots = []; for (let i = it.o.length; i < 4; i++) { const at = MW_SKIN.lines.findIndex(n => n > i); slots.push(`<li class="mw-o lock">🔒 Lv.${at}에서 열려요</li>`); }
-    detail = `<div class="mw-hero"><canvas class="mw-big" data-p="${p}"></canvas><div><h4>🪞 거울 마녀 ${nm} <b class="mw-lvb">Lv.${it.lv}</b></h4>${lvDots(it.lv)}
-        <p class="muted">옵션 ${it.o.length}줄 · 세기 ${mwTier(it.lv)}단계${it.lv < MW_SKIN.max ? ` · 다음 강화 ${Math.round(MW_SKIN.rate[it.lv] * 100)}%` : ' · 최고 레벨'}</p></div></div>
+    const slots = []; for (let i = it.o.length; i < 4; i++) slots.push(`<li class="mw-o lock">🔒 Lv.${MW_SKIN.lines.findIndex(n => n > i)}에서 열려요</li>`);
+    detail = `<div class="mw-hero"><canvas class="mw-big" data-p="${p}"></canvas><div class="mw-hi"><h4>거울 마녀 ${nm} <b class="mw-lvb">Lv.${it.lv}</b></h4>${lvDots(it.lv)}
+        <p>옵션 ${it.o.length}줄 · 세기 ${mwTier(it.lv)}${it.lv < MW_SKIN.max ? ` · 다음 강화 <b>${Math.round(MW_SKIN.rate[it.lv] * 100)}%</b>` : ' · 최고 레벨'}</p>${wear}</div></div>
       ${last ? `<div class="mw-res ${last.ok ? 'ok' : 'no'}">${last.msg}</div>` : ''}
       <h5 class="mw-h">적용 중인 옵션</h5>${mwLines_(it.o)}${slots.length ? `<ul class="mw-opts">${slots.join('')}</ul>` : ''}`;
   }
   const btns = !it ? bbtn('buy', have >= 1 ? '사기' : '거울 조각이 모자라요', '🪞 1', { main: have >= 1, dis: have < 1 })
     : it.p ? bbtn('pickopen', '옵션 변경 결과 고르기', '', { main: true })
-    : `${bbtn('reroll', '🔄 옵션 바꾸기', '🪞 1', { dis: have < 1 })}${bbtn('enh', it.lv >= MW_SKIN.max ? '최고 레벨' : `⬆️ 강화 도전 ${Math.round(MW_SKIN.rate[it.lv] * 100)}%`, it.lv >= MW_SKIN.max ? '' : '🪞 1', { main: it.lv < MW_SKIN.max && have >= 1, dis: it.lv >= MW_SKIN.max || have < 1 })}${mwWorn(p) ? '' : bbtn('wear', '👕 입기')}`;
+    : `${bbtn('reroll', '🔄 옵션 바꾸기', '🪞 1', { dis: have < 1 })}${bbtn('enh', it.lv >= MW_SKIN.max ? '최고 레벨' : `⬆️ 강화 ${Math.round(MW_SKIN.rate[it.lv] * 100)}%`, it.lv >= MW_SKIN.max ? '' : '🪞 1', { main: it.lv < MW_SKIN.max && have >= 1, dis: it.lv >= MW_SKIN.max || have < 1 })}`;
   const pop = it?.p ? `<div class="mw-pop" role="dialog"><div class="mw-pc"><h4>🔄 옵션 변경 결과</h4><p class="muted">어느 쪽을 쓸까요? 고르지 않은 쪽은 사라져요</p>
-      <div class="mw-cmp"><div><h5>지금 옵션</h5>${mwLines_(it.o, 'sm')}${bbtn('keep', '이전 옵션 유지')}</div><div class="new"><h5>새 옵션</h5>${mwLines_(it.p, 'sm')}${bbtn('take', '새 옵션 쓰기', '', { main: true })}</div></div></div></div>` : '';
+      <div class="mw-cmp"><div><h5>지금 옵션</h5>${mwLines_(it.o, 'sm')}${bbtn('keep', '이전 옵션 유지')}</div><div class="new"><h5>✨ 새 옵션</h5>${mwLines_(it.p, 'sm')}${bbtn('take', '새 옵션 쓰기', '', { main: true })}</div></div></div></div>` : '';
   const body = MOB
     ? `<div class="mw-m"><div class="mw-parts">${MW_PARTS.map(partBtn).join('')}</div>
-        <div class="mw-seg">${[['item', '🪞 자세히'], ['odds', '🎲 확률 보기']].map(([k, n]) => `<button type="button" data-x="view:${k}" class="${view === k ? 'on' : ''}">${n}</button>`).join('')}</div>
-        ${view === 'odds' ? mwOddsHtml() : `<div class="mw-det">${detail}</div>`}</div>${pop}`
+        <div class="mw-seg">${[['item', '🪞 스킨'], ['odds', '🎲 확률 보기']].map(([k, n]) => `<button type="button" data-x="view:${k}" class="${view === k ? 'on' : ''}">${n}</button>`).join('')}</div>
+        ${view === 'odds' ? mwOddsHtml(1) : `<div class="mw-det">${detail}</div>`}</div>${pop}`
     : `<div class="mw-pc3"><div class="mw-parts">${MW_PARTS.map(partBtn).join('')}</div><div class="mw-det">${detail}<div class="mw-act">${btns}</div></div><aside class="mw-side"><h4 class="mw-sh">🎲 확률 보기</h4>${mwOddsHtml()}</aside></div>${pop}`;
-  bsOpen(b, { cls: 'mwx', tag: '거울 마녀가 남긴 거울. 거울 조각으로 스킨을 사고 다듬어요',
+  bsOpen(b, { cls: 'mwx' + (MOB ? ' mob' : ''), tag: MOB ? '' : '거울 마녀가 남긴 거울. 거울 조각으로 스킨을 사고 다듬어요',
     titleAction: `<span class="mw-have" title="거울 조각">🪞 <b>${fmtN(have)}</b></span>`,
-    body, foot: MOB && view === 'item' ? `<div class="mw-act">${btns}</div>` : '',
+    body, foot: MOB && view === 'item' && !it?.p ? `<div class="mw-act">${btns}</div>` : '',
     ready: el => requestAnimationFrame(() => el.querySelectorAll('canvas[data-p]').forEach(cv => skinTile(cv, mwLook(cv.dataset.p), mwMode(cv.dataset.p)))) },
     async x => {
       if (MWS.busy) return;
       if (x.startsWith('sel:')) { MWS.sel = x.slice(4); MWS.view = 'item'; return reopen?.(); }
       if (x.startsWith('view:')) { MWS.view = x.slice(5); return reopen?.(); }
+      if (x.startsWith('ot:')) { MWS.ot = +x.slice(3); return reopen?.(); }
       if (x === 'wear') return mwWear(p);
       const run = async (path, body, f) => { MWS.busy = true; try { const j = await act(path, body); if (j?.mw) { f?.(j.mw); syncBars?.(); } } finally { MWS.busy = false; reopen?.(); } };
       if (x === 'buy') { if (!await ask(`거울 마녀 ${nm}을(를) 거울 조각 1개로 살까요?`, { title: '🪞 거울 마녀의 거울', ok: '사기' })) return;
-        return run('/api/mw/buy', { part: p }, m => { toast(`🪞 거울 마녀 ${nm}을(를) 얻었어요!`); sfx('levelup'); MWS.last = { p, at: Date.now(), ok: 1, msg: '✨ 새 스킨! 옵션 1줄이 붙었어요' }; logAct(`거울 마녀 ${nm} 구매`); }); }
+        return run('/api/mw/buy', { part: p }, () => { toast(`🪞 거울 마녀 ${nm}을(를) 얻었어요!`); sfx('levelup'); MWS.last = { p, at: Date.now(), ok: 1, msg: '✨ 새 스킨! 옵션 1줄이 붙었어요' }; logAct(`거울 마녀 ${nm} 구매`); }); }
       if (x === 'reroll') { if (!await ask(`거울 조각 1개로 ${nm}의 옵션 ${it.o.length}줄을 새로 뽑을까요? 뽑은 뒤 이전 / 새 옵션 중 골라요`, { title: '🔄 옵션 바꾸기', ok: '바꾸기' })) return;
         return run('/api/mw/reroll', { part: p }, () => { sfx('reveal'); logAct(`거울 마녀 ${nm} 옵션 바꾸기`); }); }
       if (x === 'keep' || x === 'take') return run('/api/mw/pick', { part: p, take: x === 'take' ? 1 : 0 }, () => toast(x === 'take' ? '✨ 새 옵션을 적용했어요' : '이전 옵션을 그대로 써요'));

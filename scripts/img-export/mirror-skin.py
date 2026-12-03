@@ -11,7 +11,7 @@ from edge_clean import _label
 TPL = '텍스쳐 템플릿'; REF = '사이버전사'; CUT = 150
 SETS = [   # 2026-12-04 거울 마녀 스킨 (거울 조각으로 사는 6부위). 판 하나에 모자 · 옷 · 눈 / 검 · 활 · 지팡이
     ('스킨 거울 마녀.png', '거울마녀', 'mws', [
-        ('hat', (95, 15, 620, 395), 'char/hat_guide', 'bottom', 1.25, 0, False),
+        ('hat', (95, 15, 620, 395), 'char/hat_guide', 'bottom', 1.25, 0, True),   # 2026-12-04 사용자: 모자 좌우 반전
         ('suit', (670, 25, 1115, 380), 'char/suit-front_guide', 'center', 1.0, 0, False),
         ('eyes', (1180, 85, 1680, 300), 'char/eyes_guide', 'center', 1.1, 0, False),
         ('sword', (200, 370, 510, 885), 'weapon/sword_guide', 'center', 1.0, 180, False),
