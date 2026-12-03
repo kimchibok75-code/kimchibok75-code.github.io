@@ -1,7 +1,7 @@
 import { cleanChat } from './chat.js';
 import { matAdd } from '../../assets/js/game-life.js';
 import { cntAdd, foodTake, isFood } from '../../assets/js/game-rules.js';
-import { GUILD_OPEN_MS, GUILD_WORK_MS, GUILD_MAX_QTY, GUILD_MAX_GOLD, GUILD_TITLE_MAX, guildItem, guildQty, guildDefaultTitle } from '../../assets/js/game-guild.js';
+import { GUILD_OPEN_MS, GUILD_WORK_MS, GUILD_MAX_QTY, GUILD_MAX_GOLD, GUILD_TITLE_MAX, guildItem, guildQty, guildDefaultTitle, gsParse, gsName, gsMatchInst, gsMatchLd, GS_MAX_QTY } from '../../assets/js/game-guild.js';
 
 function fail(status, message) {
   throw Object.assign(new Error(message), { status, mkHttp: true });
@@ -72,8 +72,9 @@ export async function guildAction(action, c, b, at, env, user, announce) {
 
   if (action === 'post') {
     const { item, qty, gold } = b;
-    if (!/^[0-9a-f-]{36}$/.test(id) || typeof item !== 'string' || !guildItem(item) ||
-        !integer(qty, 1, GUILD_MAX_QTY) || !integer(gold, 1, GUILD_MAX_GOLD)) fail(400, '품목, 수량, 총보상을 확인해 주세요');
+    const spec = typeof item === 'string' ? gsParse(item) : null;   // 2026-12-03 주문 제작 의뢰 (가구 · 장신구 · 전설 요리)
+    if (!/^[0-9a-f-]{36}$/.test(id) || typeof item !== 'string' || !(guildItem(item) || spec) ||
+        !integer(qty, 1, spec ? GS_MAX_QTY : GUILD_MAX_QTY) || !integer(gold, 1, GUILD_MAX_GOLD)) fail(400, '품목, 수량, 총보상을 확인해 주세요');
     if (b.title != null && typeof b.title !== 'string') fail(400, '의뢰 제목을 확인해 주세요');
     const entered = (b.title || '').replace(/[\p{Cc}\p{Cf}]+/gu, ' ').replace(/\s+/g, ' ').trim();
     if (entered.length > GUILD_TITLE_MAX) fail(400, '의뢰 제목은 42자까지 적을 수 있어요');
@@ -93,7 +94,7 @@ export async function guildAction(action, c, b, at, env, user, announce) {
     const posted = result(DB, DB.prepare("INSERT OR IGNORE INTO guild_orders (id,owner,item,qty,gold,title,state,created,expires) VALUES (?,?,?,?,?,?,'open',?,?)")
       .bind(id, uid, item, qty, gold, title, at, at + GUILD_OPEN_MS), action, id);
     posted.after = () => announce(
-      '🧭 새 의뢰 / ' + guildItem(item).n + ' x ' + qty.toLocaleString('ko-KR') + ' / 보상 ' + goldKo(gold) + 'G'   // 2026-12-03 사용자: '새 의뢰 / 아이템명 x 숫자 / 보상 1천만G'
+      '🧭 새 의뢰 / ' + (spec ? gsName(spec) : guildItem(item).n) + ' x ' + qty.toLocaleString('ko-KR') + ' / 보상 ' + goldKo(gold) + 'G'   // 2026-12-03 사용자: '새 의뢰 / 아이템명 x 숫자 / 보상 1천만G'
     );
     return posted;
   }
@@ -139,6 +140,27 @@ export async function guildAction(action, c, b, at, env, user, announce) {
   }
   if (action === 'submit') {
     if (row.worker !== uid || row.state !== 'accepted' || row.due <= at) fail(409, '제출할 수 있는 의뢰가 아니에요');
+    const spec = gsParse(row.item);
+    if (spec) {   // 2026-12-03 주문 제작: 가방에서 고른 물건(pick)이 모두 조건에 맞아야 함. 장신구 · 가구는 의뢰인 몫으로 'gmail' 보관, 전설 요리는 기록째로
+      const pick = Array.isArray(b.pick) ? [...new Set(b.pick.map(String))] : [];
+      if (pick.length !== row.qty || pick.some(x => x.length > 64)) fail(400, `조건에 맞는 물건을 ${row.qty}개 골라 주세요`);
+      const tx = [];
+      let keep;
+      if (spec.k === 'ld') {
+        const A = Array.isArray(c.life.ldi) ? c.life.ldi : [], got = pick.map(k => A.find(x => String(x.k) === k));
+        if (got.some(x => !x || !gsMatchLd(spec, x))) fail(409, '조건에 맞지 않거나 없는 전설 요리가 있어요');
+        c.life.ldi = A.filter(x => !got.includes(x)); keep = { ld: got.map(({ k, ...x }) => x) };
+      } else {
+        const rows = (await DB.prepare(`SELECT uuid, tpl, data FROM mk_items WHERE owner = ? AND state = 'bag' AND uuid IN (${pick.map(() => '?').join(',')})`).bind(uid, ...pick).all()).results;
+        if (rows.length !== pick.length || rows.some(r => !gsMatchInst(spec, { uuid: r.uuid, tpl: r.tpl, data: JSON.parse(r.data || '{}') }, at))) fail(409, '조건에 맞지 않거나 가방에 없는 물건이 있어요');
+        for (const u of pick) tx.push(DB.prepare("UPDATE mk_items SET owner = ?, state = 'gmail' WHERE uuid = ? AND owner = ? AND state = 'bag'").bind(row.owner, u, uid), DB.prepare('INSERT INTO mk_g_item (x) SELECT 1 WHERE changes() = 0'));
+        keep = { u: pick };
+      }
+      c.gold += row.gold; c._noEarn = 1; cntAdd(c, 'guildWorkG', row.gold); cntAdd(c, 'guildWork'); delete c.life.guild;
+      const done = result(DB, DB.prepare("UPDATE guild_orders SET state='delivered',done=?,npc_qty=0,food_lots=? WHERE id=? AND worker=? AND state='accepted' AND due > ? AND gold=?")
+        .bind(at, JSON.stringify(keep), id, uid, at, row.gold), action, id);
+      done.tx.push(...tx); return done;
+    }
     if (guildQty(c.life, row.item) < row.qty) fail(409, '생활가방에 필요한 물품이 부족해요');
     const lots = [];
     if (isFood(row.item)) {
@@ -170,6 +192,15 @@ export async function guildAction(action, c, b, at, env, user, announce) {
   if (row.owner !== uid) fail(409, '내가 등록한 의뢰가 아니에요');
   if (action === 'claim') {
     if (row.state !== 'delivered') fail(409, '받을 물품이 없어요');
+    if (gsParse(row.item)) {   // 2026-12-03 주문 제작: 보관해 둔 물건을 가방으로
+      let keep = {}; try { keep = JSON.parse(row.food_lots || '{}') || {}; } catch {}
+      const tx = [];
+      if (Array.isArray(keep.ld)) { const A = Array.isArray(c.life.ldi) ? c.life.ldi : (c.life.ldi = []); for (const x of keep.ld) A.push({ ...x, k: c.life.ldk = (c.life.ldk || 0) + 1 }); }
+      for (const u of keep.u || []) tx.push(DB.prepare("UPDATE mk_items SET state = 'bag' WHERE uuid = ? AND owner = ? AND state = 'gmail'").bind(u, uid));
+      cntAdd(c, 'guildClaim');
+      const claimed = result(DB, DB.prepare("UPDATE guild_orders SET state='claimed',done=?,food_lots=NULL WHERE id=? AND owner=? AND state='delivered'").bind(at, id, uid), action, id);
+      claimed.tx.push(...tx); return claimed;
+    }
     const food = isFood(row.item);
     const lots = food ? JSON.parse(row.food_lots || '[]').filter(([until]) => until > at) : [];
     const received = food ? lots.reduce((sum, [, qty]) => sum + qty, 0) : row.qty;

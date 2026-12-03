@@ -55,7 +55,9 @@ const titleTemplates = {
     n => '공방 문 닫기 전에 · ' + n,
   ],
 };
+const specTitles = [n => '주문 제작 · ' + n, n => '이런 물건 찾고 있어요 · ' + n, n => '꼭 맞는 걸로 부탁해요 · ' + n, n => '솜씨 좋은 모험가에게 · ' + n];
 export function guildDefaultTitle(id, item) {
+  const sp = gsParse(item); if (sp) { const s = gsName(sp); return [...specTitles[hash32(id) % specTitles.length](s)].slice(0, GUILD_TITLE_MAX).join(''); }   // 2026-12-03 주문 제작 의뢰
   const material = guildItem(item);
   if (!material) return '길드 물품 조달 의뢰';
   const titles = titleTemplates[material.type];
@@ -73,4 +75,48 @@ export const guildItems = () => Object.values(MAT_BY).filter(m => guildItem(m.id
 export function guildQty(life, id) {
   const bag = id === 'wood' || id === 'stone' ? life?.res : life?.mat;
   return Math.max(0, Math.floor(bag?.[id] || 0));
+}
+
+// ───────── 2026-12-03 사용자: 주문 제작 의뢰 (가구 · 장신구 · 전설 요리) ─────────
+// 의뢰 품목 문자열 = 'x:<종류>:<품목 id 또는 *>:<등급 최소>:<등급 최대>:<옵션>' (guild_orders.item에 그대로, 표 바꾸지 않음)
+// 판단 기준: 종류 · (고른 품목) · 등급 범위 · 대표 옵션 하나. 제출은 가방에서 조건에 맞는 것을 골라서 (개수 = 수량)
+import { ACC_BY, FURN_BY, QUAL } from './game-market.js';
+import { furnOpt } from './game-house.js';
+import { LDISH_BY } from './game-legend.js';
+import { ACC_OPTS, accOptsOf, accWorn } from './game-rules.js';
+export const GS_KINDS = { acc: ['💍', '장신구'], furn: ['🪑', '가구'], ld: ['🌟', '전설 요리'] };
+export const GS_MAX_QTY = 10;
+const QIDS = ['rough', 'normal', 'good', 'great', 'master', 'legend'];
+export const gsGrades = k => (k === 'ld' ? ['하', '중', '상', '최상'] : QIDS.map(q => QUAL[q]?.n || q));
+export const gsTpls = k => (k === 'acc' ? Object.values(ACC_BY) : k === 'furn' ? Object.values(FURN_BY) : []);
+export const GS_OPTS = ACC_OPTS.map(o => [o.id, o.n]);
+export const gsMake = s => `x:${s.k}:${s.t || '*'}:${s.lo | 0}:${s.hi | 0}:${s.o}`;
+export function gsParse(item) {
+  const m = /^x:(acc|furn|ld):([\w*-]{1,40}):(\d):(\d):(\w{1,20})$/.exec(String(item || '')); if (!m) return null;
+  const [, k, t, lo, hi, o] = m, G = gsGrades(k).length;
+  if (+lo > +hi || +hi >= G || !GS_OPTS.some(([id]) => id === o)) return null;
+  if (t !== '*' && !(k === 'acc' ? ACC_BY[t] : k === 'furn' ? FURN_BY[t] : LDISH_BY[t])) return null;
+  return { k, t, lo: +lo, hi: +hi, o };
+}
+export const gsOptName = o => GS_OPTS.find(([id]) => id === o)?.[1] || o;
+export function gsName(s) {
+  if (typeof s === 'string') s = gsParse(s); if (!s) return '';
+  const [, kn] = GS_KINDS[s.k], G = gsGrades(s.k), tn = s.t === '*' ? '아무 ' + kn : (ACC_BY[s.t] || FURN_BY[s.t] || LDISH_BY[s.t])?.n || s.t;
+  return `${tn} (${s.lo === s.hi ? G[s.lo] : G[s.lo] + '~' + G[s.hi]} · ${gsOptName(s.o)})`;
+}
+const ldG = q => (q >= .9 ? 3 : q >= .7 ? 2 : q >= .4 ? 1 : 0);   // game-legend ldGrade와 같은 기준
+// 개별 아이템(장신구 · 가구: mk_items {uuid, tpl, data}) 이 조건에 맞나
+export function gsMatchInst(s, it, at = Date.now()) {
+  if (!s || s.k === 'ld' || !it) return false; const d = it.data || {};
+  if (s.k === 'acc' ? !ACC_BY[it.tpl] : !FURN_BY[it.tpl]) return false;
+  if (s.t !== '*' && it.tpl !== s.t) return false;
+  if (d.bd || d.lock || (s.k === 'acc' && accWorn(d, at))) return false;
+  const qi = QIDS.indexOf(d.q); if (qi < s.lo || qi > s.hi) return false;
+  return s.k === 'acc' ? accOptsOf(d).some(o => o.k === s.o) : furnOpt(it)?.k === s.o;
+}
+// 전설 요리(life.ldi의 하나 {k, d, o: [[효과, 값, 굴림]]})
+export function gsMatchLd(s, x) {
+  if (!s || s.k !== 'ld' || !x || !LDISH_BY[x.d]) return false;
+  if (s.t !== '*' && x.d !== s.t) return false;
+  return (x.o || []).some(([k, , q]) => k === s.o && ldG(+q || 0) >= s.lo && ldG(+q || 0) <= s.hi);
 }
