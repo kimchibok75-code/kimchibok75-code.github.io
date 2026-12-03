@@ -243,11 +243,13 @@ a.cbg { color: #1e6fe0; font-weight: 800; text-decoration: underline; cursor: po
 /* 2026-11-27 내 요리 인벤토리 */ .fd-cats { margin: 4px 0 8px; flex-wrap: wrap; } .fd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; } .fd-cell { position: relative; aspect-ratio: 1; display: grid; place-items: center; border: 2px solid #e2dccd; border-radius: 12px; background: #fffaf0; cursor: pointer; padding: 6px; } .fd-cell.on { border-color: #e0a21b; background: #fff1c7; box-shadow: 0 0 0 2px #f6cf5d inset; } .fd-cell.perm { background: linear-gradient(#fffbea, #fff0c2); border-color: #e6c46a; } .fd-ci { width: 100%; height: 100%; object-fit: contain; } .fd-ce { font-size: 30px; } .fd-n { position: absolute; right: 4px; bottom: 2px; font-size: 12px; font-weight: 900; text-shadow: 0 0 3px #fff, 0 0 3px #fff; } .fd-ex { position: absolute; right: 2px; top: 1px; font-size: 15px; filter: drop-shadow(0 1px 0 #fff); } .fd-on { position: absolute; left: 3px; top: 3px; font-size: 9.5px; font-weight: 800; color: #fff; background: #2f8f45; border-radius: 6px; padding: 0 4px; } .fd-det { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 10px; border: 2px solid #e6c46a; border-radius: 14px; background: #fffaf0; } .fd-det > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; } .fd-det small { font-size: 12px; color: #6e6250; } .fd-det .cf-wear { color: #c0611a; font-weight: 800; } .fdpop > div { display: flex; flex-direction: column; gap: 6px; } .fdp-r { display: flex; gap: 8px; align-items: center; } .fdp-ic { width: 34px; height: 34px; object-fit: contain; flex: none; } .fdp-r > div { display: flex; flex-direction: column; } .bufpop .fdp-r b { font-size: 15px; } .bufpop .fdp-r em { font-size: 13px; } .bufpop.fdpop > div { gap: 8px; } .lb-dev { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin: 0 0 8px; padding: 6px 8px; border: 2px dashed #e0a21b; border-radius: 10px; background: #fff8e1; font-size: 12.5px; font-weight: 800; } .lb-dev .g-rare { border-color: #4a8fe0; color: #2a62a8; } .lb-dev .g-legend { border-color: #e0a21b; color: #a86a00; }
 /* 2026-12-04 🪞 거울 마녀의 거울 (mw-). 화면 하나: 창 폭 560px 이상이면 왼쪽 부위 목록 + 오른쪽 자세히, 좁으면 위 6칸 줄 + 아래 자세히 (컨테이너 쿼리) */
 .sheet:has(> .bs.mwx) { width: min(820px, 100%) !important; height: min(640px, calc(100% - 20px)); }
+.sheet:has(> .bs.mwx) { position: relative; } .bs.mwx { position: static !important; }   /* 2026-12-04 팝업 어둠막이 창 테두리 안쪽 여백까지 덮게 (.sheet 기준) */
 .bs.mwx { display: flex; flex-direction: column; height: 100%; min-height: 0; position: relative; container-type: inline-size; }
 .bs.mwx .bs-body { flex: 1; min-height: 0; display: block; overflow: hidden; }
 .bs.mwx .bs-title-line { flex-wrap: wrap; } .bs.mwx .bs-head-action { display: flex; align-items: center; gap: 6px; }
-.mw-have { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; background: #efe4ff; border: 2px solid #b98af0; font-size: 15px; color: #4a2380; white-space: nowrap; }
-.mw-oddchip { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; border: 2px solid #b98af0; background: #fff; color: #5a2a9a; font-weight: 800; font-size: 13px; border-radius: 999px; padding: 4px 10px; cursor: pointer; } .mw-oddchip:hover { background: #f4ecff; }
+.mw-have, .mw-oddchip { display: inline-flex; align-items: center; gap: 4px; height: 30px; box-sizing: border-box; padding: 0 12px; border-radius: 999px; font-size: 14px; white-space: nowrap; }
+.mw-have { background: #efe4ff; border: 1.5px solid #c9a6f5; color: #4a2380; } .mw-have img.ico { width: 16px; height: 16px; }
+.mw-oddchip { border: 1.5px solid #c9a6f5; background: #fff; color: #5a2a9a; font-weight: 700; cursor: pointer; } .mw-oddchip:hover { background: #f6efff; }
 .mw-wrap { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 14px; height: 100%; min-height: 0; }
 .mw-parts { display: flex; flex-direction: column; gap: 6px; overflow: auto; min-height: 0; }
 .mw-pt { position: relative; display: flex; align-items: center; gap: 10px; padding: 6px 8px; border: 2px solid #ebe3f5; border-radius: 12px; background: #fff; text-align: left; cursor: pointer; min-width: 0; }
@@ -275,13 +277,13 @@ a.cbg { color: #1e6fe0; font-weight: 800; text-decoration: underline; cursor: po
 .bs.mwx .bb.main { background: linear-gradient(180deg, #9b5de5, #7b3fc4); border-color: #4a2380; color: #fff; } .bs.mwx .bb.main:hover:not(:disabled) { background: linear-gradient(180deg, #a86af0, #8648cf); } .bs.mwx .bb { border-color: #4a2380; }   /* 2026-12-04 사용자: 버튼 강조색 보라 */
 .mw-res { padding: 9px 12px; border-radius: 12px; font-weight: 800; text-align: center; font-size: 14px; animation: mwRes .5s ease-out; } .mw-res.ok { background: #fff4d0; color: #7a4b00; border: 2px solid #ffcf4a; } .mw-res.no { background: #f3eef7; color: #5b4a6b; border: 2px solid #cbbbd9; }
 @keyframes mwRes { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
-.mw-pop { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; background: rgba(20,8,32,.55); border-radius: inherit; padding: 12px; }
+.mw-pop { position: absolute; inset: 0; z-index: 30; display: grid; place-items: center; background: rgba(20,8,32,.55); border-radius: 16px; padding: 12px; }
 .mw-pc { width: min(620px, 100%); max-height: 100%; overflow: auto; background: #fff; border-radius: 16px; padding: 14px; box-shadow: 0 10px 40px rgba(0,0,0,.35); }
 .mw-pc h4 { margin: 0; } .mw-cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; } .mw-cmp > div { display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 12px; background: #f6f3fa; } .mw-cmp > div.new { background: #f1e7ff; outline: 2px solid #b98af0; } .mw-cmp h5 { margin: 0; }
 .mw-later { display: block; width: 100%; margin-top: 10px; border: 2px solid #cbbbd9; background: #fff; color: #5b4a6b; font-weight: 800; border-radius: 12px; padding: 10px; cursor: pointer; } .mw-later:hover { background: #f6f0ff; }
 .mw-opc { width: min(680px, 100%); background: #f7f3fb; } .mw-oph { display: flex; align-items: center; justify-content: space-between; position: sticky; top: -14px; background: #f7f3fb; margin: -14px -14px 8px; padding: 12px 14px; z-index: 1; border-bottom: 1px solid #e6dcf3; }
 .mw-oph h4 { margin: 0; font-size: 18px; } .mw-opx { border: 0; background: #e9def7; width: 34px; height: 34px; border-radius: 50%; font-size: 16px; cursor: pointer; }
-.mw-oc { padding: 10px 12px; border-radius: 12px; background: #fff; border: 1px solid #e6dcf3; margin-bottom: 8px; } .mw-oc h4 { margin: 0 0 4px !important; font-size: 15px; }
+.mw-oc { padding: 10px 12px; border-radius: 12px; background: #fff; border: 1px solid #ece4f6; margin-bottom: 8px; } .mw-oc h4 { margin: 0 0 6px !important; font-size: 14px; color: #4a2380; }
 .mw-odds p { margin: 3px 0; font-size: 14px; } .mw-n { color: var(--ink-soft); font-size: 12.5px !important; }
 .mw-t { width: 100%; border-collapse: collapse; font-size: 14px; margin: 4px 0; } .mw-t th, .mw-t td { padding: 6px 8px; border-bottom: 1px solid #eee6f7; text-align: center; } .mw-t th { background: #f4ecff; } .mw-t td:first-child { text-align: left; } .mw-t td:last-child { text-align: right; }
 .mw-lvt { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 4px; } .mw-lvt span { display: flex; flex-direction: column; align-items: center; padding: 5px; border-radius: 8px; background: #f6f0ff; } .mw-lvt b { font-size: 14px; } .mw-lvt small { font-size: 12px; color: var(--ink-soft); }
@@ -20371,19 +20373,19 @@ const mwWorn = p => p === 'hat' ? me.hat === 'mirror' : p === 'eyes' ? me.eyes =
 function mwLines_(L, cls = '') {   // 옵션 줄 (값 · 굴림 막대 · 세기)
   return `<ul class="mw-opts ${cls}">${L.map(([k, r, tt]) => { const O = MW_OPT[k] || { n: k, g: '' }, v = mwVal(k, r, tt), [lo, hi] = mwRange(k, tt);
     return `<li class="mw-o g-${O.g === '생활' ? 'life' : O.g === '사냥' ? 'hunt' : 'war'}"><div class="mw-on"><b>${O.n}</b><span class="mw-ov">+${mwFmt(k, v)}</span></div>
-      <div class="mw-ob"><i style="width:${Math.round(Math.max(.04, r) * 100)}%"></i></div><small>${fq(tt)}단계 · 범위 ${mwFmt(k, lo)} ~ ${mwFmt(k, hi)}</small></li>`; }).join('')}</ul>`;
+      <div class="mw-ob"><i style="width:${Math.round(Math.max(.04, r) * 100)}%"></i></div><small>${fq(tt)}단계 · ${mwFmt(k, lo)} ~ ${mwFmt(k, hi)}</small></li>`; }).join('')}</ul>`;
 }
-function mwOddsHtml(mob) {   // 확률 보기 (모든 확률). 옵션 표는 세기 하나씩 골라 2칸 (좁은 화면에서도 안 잘리게)
-  const R = MW_SKIN.rate, ot = MWS.ot || 4;
-  const card = (h, x) => `<section class="mw-oc"><h4>${h}</h4>${x}</section>`;
+function mwOddsHtml() {   // 확률 보기 (짧게). 단계 버튼은 다시 그리지 않고 표만 바꿈 (스크롤 그대로, mwSheet ready)
+  const R = MW_SKIN.rate, ot = MWS.ot || 4, card = (h, x) => `<section class="mw-oc"><h4>${h}</h4>${x}</section>`;
+  const tb = x => `<tbody data-tier="${x}"${x === ot ? '' : ' hidden'}>${MW_OPT_KEYS.map(k => { const [lo, hi] = mwRange(k, x), O = MW_OPT[k]; return `<tr><td><i class="mw-gd g-${O.g === '생활' ? 'life' : O.g === '사냥' ? 'hunt' : 'war'}"></i>${O.n}</td><td>${mwFmt(k, lo)} ~ ${mwFmt(k, hi)}</td></tr>`; }).join('')}</tbody>`;
   return `<div class="mw-odds">
-    ${card('🪞 거울 조각 얻기', `<p>거울 마녀 레이드 처치: <b>1개 (100%)</b> + <b>30%</b> 확률로 1개 더</p><p class="mw-n">사기 · 옵션 바꾸기 · 강화 모두 조각 1개</p>`)}
-    ${card('⬆️ 강화 성공 확률', `<table class="mw-t"><tr><th>도전</th><th>성공</th><th>성공하면</th></tr>${R.slice(1).map((r, i) => { const l = i + 1, n = l + 1, add = mwLines(n) > mwLines(l), up = mwTier(n) > mwTier(l);
-      return `<tr><td>Lv.${l}→${n}</td><td><b>${Math.round(r * 100)}%</b></td><td>${add ? '+1줄' : ''}${up ? '옵션 세짐' : ''}</td></tr>`; }).join('')}</table><p class="mw-n">실패 확률 = 100% − 성공. 실패하면 조각만 사라지고 레벨 · 옵션은 그대로</p>`)}
-    ${card('📏 레벨별 옵션', `<div class="mw-lvt">${[1, 2, 3, 4, 5, 6, 7].map(l => `<span><b>Lv.${l}</b><small>${mwLines(l)}줄 · ${mwTier(l)}단계</small></span>`).join('')}</div><p class="mw-n">단계가 오르면(Lv.3 · 5 · 7) 이미 있던 줄도 +${MW_SKIN.fix}단계 보정. 새 줄 · 옵션 바꾸기는 그 레벨의 단계로 나와요</p>`)}
-    ${card('🎲 옵션 뽑기', `<p>첫 줄: ${MW_OPT_KEYS.length}가지 중 하나 · <b>각 ${fq(100 / MW_OPT_KEYS.length)}%</b></p><p>다음 줄: 그 부위에 아직 없는 옵션 중 같은 확률 (한 부위에 같은 옵션은 한 줄)</p><p>값: 범위 안에서 <b>고르게</b> (어느 값이든 같은 확률)</p>
-      <div class="mw-seg sm">${[1, 2, 3, 4].map(x => `<button type="button" data-x="ot:${x}" class="${ot === x ? 'on' : ''}">${x}단계</button>`).join('')}</div>
-      <table class="mw-t mw-tr"><tr><th>옵션</th><th>${ot}단계 범위</th></tr>${MW_OPT_KEYS.map(k => { const [lo, hi] = mwRange(k, ot), O = MW_OPT[k]; return `<tr><td><i class="mw-gd g-${O.g === '생활' ? 'life' : O.g === '사냥' ? 'hunt' : 'war'}"></i>${O.n}</td><td>${mwFmt(k, lo)} ~ ${mwFmt(k, hi)}</td></tr>`; }).join('')}</table>`)}
+    ${card('거울 조각', `<p>레이드 처치 <b>1개</b> · 30% 확률로 <b>+1개</b></p>`)}
+    ${card('강화', `<table class="mw-t"><tr><th>도전</th><th>성공</th><th>성공하면</th></tr>${R.slice(1).map((r, i) => { const l = i + 1, n = l + 1, add = mwLines(n) > mwLines(l), up = mwTier(n) > mwTier(l);
+      return `<tr><td>Lv.${l} → ${n}</td><td><b>${Math.round(r * 100)}%</b></td><td>${add ? '줄 +1' : ''}${up ? '단계 +1' : ''}</td></tr>`; }).join('')}</table><p class="mw-n">실패해도 레벨 · 옵션 유지</p>`)}
+    ${card('레벨별 옵션', `<div class="mw-lvt">${[1, 2, 3, 4, 5, 6, 7].map(l => `<span><b>Lv.${l}</b><small>${mwLines(l)}줄 · ${mwTier(l)}단계</small></span>`).join('')}</div><p class="mw-n">단계가 오르면 기존 줄도 +${MW_SKIN.fix}단계</p>`)}
+    ${card('옵션', `<p class="mw-n">줄마다 남은 옵션 중 균등 (첫 줄 각 ${fq(100 / MW_OPT_KEYS.length)}%) · 값은 범위 안 균등</p>
+      <div class="mw-seg">${[1, 2, 3, 4].map(x => `<button type="button" data-ot="${x}" class="${ot === x ? 'on' : ''}">${x}단계</button>`).join('')}</div>
+      <table class="mw-t mw-tr">${[1, 2, 3, 4].map(tb).join('')}</table>`)}
   </div>`;
 }
 function mwSheet(b, keep) {
@@ -20396,7 +20398,7 @@ function mwSheet(b, keep) {
   const last = MWS.last && MWS.last.p === p && Date.now() - MWS.last.at < 4000 ? MWS.last : null;
   const wear = it ? (mwWorn(p) ? '<span class="mw-wearon">입는 중</span>' : '<button type="button" class="mw-wear" data-x="wear">👕 입기</button>') : '';
   let detail;
-  if (!it) detail = `<div class="mw-hero"><canvas class="mw-big" data-p="${p}"></canvas><div class="mw-hi"><h4>거울 마녀 ${nm}</h4><p>거울 조각 1개로 살 수 있어요</p><p class="sm">사면 옵션 1줄이 무작위로 붙어요 · 가지고만 있어도 효과</p></div></div>`;
+  if (!it) detail = `<div class="mw-hero"><canvas class="mw-big" data-p="${p}"></canvas><div class="mw-hi"><h4>거울 마녀 ${nm}</h4><p>미보유 · 조각 1개로 구매</p></div></div>`;
   else {
     const lockAt = [1, 2, 3].filter(i => i >= it.o.length).map(i => MW_SKIN.lines.findIndex(n => n > i));
     detail = `<div class="mw-hero"><canvas class="mw-big" data-p="${p}"></canvas><div class="mw-hi"><h4>거울 마녀 ${nm} <b class="mw-lvb">Lv.${it.lv}</b></h4>
@@ -20408,14 +20410,16 @@ function mwSheet(b, keep) {
   const btns = !it ? bbtn('buy', have >= 1 ? '사기' : '거울 조각이 모자라요', '🪞 1', { main: have >= 1, dis: have < 1 })
     : it.p ? bbtn('pickopen', '옵션 변경 결과 고르기', '', { main: true })
     : `${bbtn('reroll', '🔄 옵션 바꾸기', '🪞 1', { dis: have < 1 })}${bbtn('enh', it.lv >= MW_SKIN.max ? '최고 레벨' : `⬆️ 강화 ${Math.round(MW_SKIN.rate[it.lv] * 100)}%`, it.lv >= MW_SKIN.max ? '' : '🪞 1', { main: it.lv < MW_SKIN.max && have >= 1, dis: it.lv >= MW_SKIN.max || have < 1 })}`;
-  const pop = it?.p ? `<div class="mw-pop" role="dialog"><div class="mw-pc"><h4>🔄 옵션 변경 결과</h4><p class="muted">어느 쪽을 쓸까요? 고르지 않은 쪽은 사라져요</p>
-      <div class="mw-cmp"><div><h5>지금 옵션</h5>${mwLines_(it.o, 'sm')}${bbtn('keep', '이전 옵션 유지')}</div><div class="new"><h5>✨ 새 옵션</h5>${mwLines_(it.p, 'sm')}${bbtn('take', '새 옵션 쓰기', '', { main: true })}</div></div><button type="button" class="mw-later" data-x="later">다음에 고를게요</button><p class="mw-n" style="text-align:center">다시 거울을 누르면 이 결과가 그대로 떠요 (고르기 전에는 다른 것을 할 수 없어요)</p></div></div>` : '';
-  const oddsPop = MWS.odds ? `<div class="mw-pop mw-op" role="dialog"><div class="mw-pc mw-opc"><div class="mw-oph"><h4>🎲 확률 보기</h4><button type="button" class="mw-opx" data-x="oddsx" aria-label="닫기">✕</button></div>${mwOddsHtml()}</div></div>` : '';
+  const pop = it?.p ? `<div class="mw-pop" role="dialog"><div class="mw-pc"><h4>🔄 옵션 변경 결과</h4><p class="muted">고르지 않은 쪽은 사라져요</p>
+      <div class="mw-cmp"><div><h5>지금 옵션</h5>${mwLines_(it.o, 'sm')}${bbtn('keep', '이전 옵션 유지')}</div><div class="new"><h5>✨ 새 옵션</h5>${mwLines_(it.p, 'sm')}${bbtn('take', '새 옵션 쓰기', '', { main: true })}</div></div><button type="button" class="mw-later" data-x="later">다음에 고를게요</button></div></div>` : '';
+  const oddsPop = MWS.odds ? `<div class="mw-pop mw-op" role="dialog"><div class="mw-pc mw-opc"><div class="mw-oph"><h4>확률 보기</h4><button type="button" class="mw-opx" data-x="oddsx" aria-label="닫기">✕</button></div>${mwOddsHtml()}</div></div>` : '';
   bsOpen(b, { cls: 'mwx', tag: '',
-    titleAction: `<span class="mw-have" title="거울 조각">🪞 <b>${fmtN(have)}</b></span><button type="button" class="mw-oddchip" data-x="odds">🎲 확률</button>`,
+    titleAction: `<span class="mw-have" title="거울 조각">🪞 <b>${fmtN(have)}</b></span><button type="button" class="mw-oddchip" data-x="odds">확률 보기</button>`,
     body: `<div class="mw-wrap"><nav class="mw-parts">${MW_PARTS.map(partBtn).join('')}</nav><div class="mw-det">${detail}</div></div>${pop}${oddsPop}`,
     foot: it?.p ? '' : `<div class="mw-act">${btns}</div>`,
-    ready: el => { el.querySelector('.mw-op')?.addEventListener('click', e => { if (e.target.classList.contains('mw-op')) { MWS.odds = false; reopen?.(); } });   /* 바깥을 누르면 닫힘 */
+    ready: el => { el.querySelector('.mw-op')?.addEventListener('click', e => { if (e.target.classList.contains('mw-op')) { MWS.odds = false; reopen?.(); return; }   /* 바깥을 누르면 닫힘 */
+        const b2 = e.target.closest('[data-ot]'); if (!b2) return; MWS.ot = +b2.dataset.ot;   /* 단계 표만 바꿈 (다시 그리지 않아 스크롤 그대로) */
+        el.querySelectorAll('[data-ot]').forEach(q => q.classList.toggle('on', q === b2)); el.querySelectorAll('tbody[data-tier]').forEach(q => { q.hidden = q.dataset.tier !== b2.dataset.ot; }); });
       requestAnimationFrame(() => el.querySelectorAll('canvas[data-p]').forEach(cv => skinTile(cv, mwLook(cv.dataset.p), mwMode(cv.dataset.p)))); } },
     async x => {
       if (MWS.busy) return;
