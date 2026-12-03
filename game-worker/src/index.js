@@ -7,7 +7,8 @@ import { cropW, ACCS, accCost, cafeMul, INCENSE, SAVER, saverLife, jobGuests, CA
   SKILLS, SK_RARE, SK_NEED, SK_MAX, skLv, SKILL_GACHA, skGachaInfo, rollSkill, skAllMax,
   foodLots, offlineLife, offlineHuntAway, offlineAway, PRESET_CD, presetSkipCost, dayKey, dailyState, checkDaily, eventNow, wishCd, wishReadyAt, worldFx, VILLAGE, giveScore, VILLAGE_SCORE, liveGift, fxText, addExp, RAID, RAID_BOSS, raidReward, raidCrowd, raidDps, raidSet, autoSettle, lifeExp, RSK, rskCount, rskLv, HOUSE_TIERS, houseSettle, houseReset, houseResetView, EVENT_SHOP, PULL_NS, gachaCostN, skCostN, NPC_MAX, npcBlk, npcList, npcState, npcProg, npcActive, npcGold, npcExp, fishWait, fishCasts, progressRewardGold, progressRewardXp, npcRew, workRate } from '../../assets/js/game-rules.js';
 import { FOOD_BY, foodTake, GOLD_IN, GOLD_OUT, gearLvNeed, lureFish, lureCrop, lureSpend, lureOn, FISH_LIST, CROP_LIST, fishPrice, cropPrice } from '../../assets/js/game-rules.js';   // 2026-11-25 7단계 특수 미끼 · 특수 비료
-import { isSolid, NODES, BACK, tileAt, WATER, waterIn, seaAt, shadowAt, FSHADOW } from '../../assets/js/game-map.js';
+import { gatherAreaTime } from './gather-area.js';
+import { isSolid, NODES, gatherNode, BACK, tileAt, WATER, waterIn, seaAt, shadowAt, FSHADOW } from '../../assets/js/game-map.js';
 import { canHouseD } from '../../assets/js/game-dong.js';
 import { marketResaleReview } from './market-review.js';
 import { guildBoard, guildAction, guildHistory, guildNotice } from './guild.js';
@@ -821,6 +822,7 @@ const GAME = {
   '/api/sauna/leave'(c, b, at) { const s = c.life.sau; if (!s) return { sau: null }; saTick(c, at); const got = !!s.got; if (got) saBuff(c, at); cntAdd(c, 'saunaSec', Math.round(s.sec)); delete c.life.sau; return { sau: null, got, sec: Math.round(s.sec), exp: s.exp, gold: s.gold || 0, sauB: c.life.sauB || 0 }; },
   // 화면 보호기 (2026-11-20): on 1 = 시작·4분마다 신호, on 0 = 돌아옴. 자동 생활이면 신호 사이 시간만큼 서버가 계산 (효율 100%, 최대 SAVER.gap초씩)
   '/api/saver'(c, b, at, out, env, user) {
+    if (b.on && c.hunt?.ld) fail(400, '전리품 던전에서는 화면 보호기가 켜지지 않아요');
     let after = null, legend = null, chronL = null; const L = c.life, k = ['hunt', 'life', 'idle'].includes(b.k) ? b.k : 'idle', sv = L.sv, live = svLive(c, at);
     if (live && sv.k === 'life' && sv.cafe && !c.hunt) saverJobs(c, at, sv);   // 2026-11-22 '카페 알바만' 자동: 1분 알바를 끝내고 다시 시작 (예전엔 화면이 멈춰 알바가 한 번도 안 늘었음)
     else if (live && sv.k === 'life' && !c.hunt && !c.jobAt) {
@@ -1647,25 +1649,33 @@ const GAME = {
     return { log: ['incense', `Lv${l + 1}`] };
   },   // 농사왕 세트 (텃밭 창고 '농사왕' 탭)
   // 채집: 마을의 나무·바위 (사람마다 따로 자람)
+  '/api/gather/area'(c, b, at) {
+    if (b.action === 'enter') { townOnly(c); notWorking(c); }
+    return { gatherArea: gatherAreaTime(c, at, b.action, b.area, b.lease) };
+  },
   async '/api/gather'(c, b, at, out, env, user) {
     notSaverLife(c, at);   // 2026-11-30 지시서 32
     townOnly(c); notWorking(c);
-    const n = NODES[Number(b.node)]; if (!n || n.off) fail(400, '없는 자원이에요');
+    const n = gatherNode(Number(b.node)); if (!n || n.off || n.area !== b.area) fail(400, '없는 자원이에요');
+    if (n.area && !gatherAreaTime(c, at, 'tick', n.area, b.lease).active) fail(403, '채집 맵 이용 시간이 끝났거나 입장 정보가 만료됐어요');
     const L = c.life, G = GATHER[n.k];
     const fk = lf5(b), gs = Math.max(GATHER.gap, gatherSec(c, n.k, G.sec) * 1000 * .8); if (at - L.gatherAt < gs / fk) fail(429, '너무 빨라요');   // 2026-11-30 지시서 32: 화면과 같은 채집 시간(도구 속도 반영)의 80% (예전 1.2초 고정이라 실제 채집 1.9초보다 짧았음)
     if ((L.nodes[n.i] || 0) > at) fail(400, `아직 자라는 중이에요 (${Math.ceil((L.nodes[n.i] - at) / 60e3)}분)`);
     const x = Number(b.x), y = Number(b.y);
     if (!(Math.abs(x - (n.x + .5) * T) < 2.6 * T && Math.abs(y - (n.y + .5) * T) < 2.6 * T)) fail(400, '조금 더 가까이 가서 해 주세요');
-    const DG = derive(c), luckyG = Math.random() * 100 < DG.lucky, amt = (G.amt[0] + Math.floor(Math.random() * (G.amt[1] - G.amt[0] + 1)) + (DG.fx.gather || 0)) * (luckyG ? 2 : 1);   // 2026-11-23 🍀 행운: 두 배
+    const DG = derive(c), luckyG = Math.random() * 100 < DG.lucky;
+    const base = G.amt[0] + Math.floor(Math.random() * (G.amt[1] - G.amt[0] + 1));
+    const amt = (base + (DG.fx.gather || 0)) * (luckyG ? 2 : 1);   // 2026-11-23 🍀 행운: 두 배
     const ck = G.res === 'wood' ? 'trees' : 'rocks', cn = c.life.cnt || (c.life.cnt = {});   // 2026-11-21 캔 나무·바위 '횟수' (wood·stone은 얻은 개수)
     if (cn[ck] === undefined) cn[ck] = gatherGuess(cn, ck);   // 처음 한 번: 예전에 모은 개수로 어림
     L.res[G.res] += amt; cntAdd(c, G.res, amt); cntAdd(c, ck); L.gatherAt = at;
-    L.nodes[n.i] = Math.round(at + (G.regrow[0] + Math.random() * (G.regrow[1] - G.regrow[0])) / fk);
+    const [minRegrow, maxRegrow] = n.area ? [20000, 30000] : G.regrow;
+    L.nodes[n.i] = Math.round(at + (minRegrow + Math.random() * (maxRegrow - minRegrow)) / fk);
     for (const k of Object.keys(L.nodes)) if (L.nodes[k] < at) delete L.nodes[k];   // 다 자란 기록은 지움
-    if (!isSolid(Math.floor(x / T), Math.floor(y / T))) { c.x = x; c.y = y; }
+    if (!n.area && !isSolid(Math.floor(x / T), Math.floor(y / T))) { c.x = x; c.y = y; }
     const lk = G.res === 'wood' ? 'wood' : 'mine', lx = LIFE_ON ? lifeGain(c, lk, LIFE_XP_EACH[lk], at, undefined, fk) : null, lexp = LIFE_ON ? 0 : lifeExp(c, 'gather'); if (lexp) addExp(c, lexp);   // 2026-11-25 벌목 2 · 채광 3 (대박이어도 한 번)
     if (luckyG) cntAdd(c, 'lucky');
-    const rare = gatherRare(c, user.id, n), lsk = lskRoll(c, lk);
+    const rare = gatherRare(c, user.id, n, Math.random, at), lsk = lskRoll(c, lk);
     lskTrack(c, lk); cntAdd(c, (b.au ? 'lifeA_' : 'lifeD_') + lk); if (rare.kind !== 'normal') { lskTrack(c, 'rareGet'); if (lk === 'mine') lskTrack(c, 'rareNode'); else lskTrack(c, 'rareTree'); if (rare.kind === 'legend') lskTrack(c, 'legendGet'); } if (rare.extra && LM_GEM.has(rare.extra)) lskTrack(c, 'gemGet');   // 2026-11-25 생활 스킨 미션 (대박 추가분은 안 셈)   // 생활 도구 스킨 (벌목 · 채광 한 번마다)   // 2026-11-25 희귀 나무 · 광맥: 노드 종류(캔 횟수로 정해짐) + 추가 재료 하나 (기본 자원 · 대박과 따로)
     return { ...(lsk.length && { lsk, chron: lskChron(user, lsk) }), res: G.res, amt, until: L.nodes[n.i], lexp, lx, rare, lucky: luckyG ? { k: G.res, n: amt } : 0 };
   },

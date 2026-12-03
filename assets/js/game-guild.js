@@ -1,4 +1,5 @@
 import { MAT_BY, hash32 } from './game-life.js';
+import { FOOD_BY } from './game-rules.js';
 
 export const GUILD_OPEN_MS = 72 * 3600e3;
 export const GUILD_WORK_MS = 24 * 3600e3;
@@ -7,6 +8,12 @@ export const GUILD_MAX_GOLD = 100000000;
 export const GUILD_TITLE_MAX = 42;
 
 const titleTemplates = {
+  요리: [
+    n => n + ' 먹으려고 점심을 안 먹었어요',
+    n => '길드 회식 메뉴 · ' + n,
+    n => '냄비는 제가 씻을게요 · ' + n,
+    n => '모험은 배부른 다음에 · ' + n,
+  ],
   원물: [
     n => n + ' 한 짐만 부탁해요',
     n => '창고가 텅 비었어요 · ' + n,
@@ -56,8 +63,13 @@ export function guildDefaultTitle(id, item) {
 }
 
 const guildTypes = new Set(['원물', '전리품', '보스 소재', '가공품']);
-export const guildItems = Object.values(MAT_BY).filter(m => m.phase === 1 && guildTypes.has(m.type));
-export const guildItem = id => Object.hasOwn(MAT_BY, id) && MAT_BY[id].phase === 1 && guildTypes.has(MAT_BY[id].type) ? MAT_BY[id] : null;
+export const guildItem = id => {
+  if (!Object.hasOwn(MAT_BY, id)) return null;
+  const m = MAT_BY[id];
+  const food = FOOD_BY[id];
+  return (m.phase === 1 && guildTypes.has(m.type)) || (m.type === '요리' && food && !food.legend) ? m : null;
+};
+export const guildItems = () => Object.values(MAT_BY).filter(m => guildItem(m.id));
 export function guildQty(life, id) {
   const bag = id === 'wood' || id === 'stone' ? life?.res : life?.mat;
   return Math.max(0, Math.floor(bag?.[id] || 0));

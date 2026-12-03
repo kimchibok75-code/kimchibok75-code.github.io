@@ -1,6 +1,6 @@
 import { cleanChat } from './chat.js';
 import { matAdd } from '../../assets/js/game-life.js';
-import { cntAdd } from '../../assets/js/game-rules.js';
+import { cntAdd, foodTake, isFood } from '../../assets/js/game-rules.js';
 import { GUILD_OPEN_MS, GUILD_WORK_MS, GUILD_MAX_QTY, GUILD_MAX_GOLD, GUILD_TITLE_MAX, guildItem, guildQty, guildDefaultTitle } from '../../assets/js/game-guild.js';
 
 function fail(status, message) {
@@ -134,7 +134,12 @@ export async function guildAction(action, c, b, at, env, user, announce) {
   }
   if (action === 'submit') {
     if (row.worker !== uid || row.state !== 'accepted' || row.due <= at) fail(409, '제출할 수 있는 의뢰가 아니에요');
-    if (guildQty(c.life, row.item) < row.qty) fail(409, '생활가방에 재료가 부족해요');
+    if (guildQty(c.life, row.item) < row.qty) fail(409, '생활가방에 필요한 물품이 부족해요');
+    const lots = [];
+    if (isFood(row.item)) {
+      foodTake(c, row.item, row.qty, lots);
+      if (lots.reduce((sum, lot) => sum + lot[1], 0) !== row.qty) fail(409, '요리의 섭취 기한을 확인해 주세요');
+    }
     const raw = row.item === 'wood' || row.item === 'stone';
     const tagged = raw ? 0 : Math.max(0, Math.min(guildQty(c.life, row.item), c.life.matNpc?.[row.item] || 0));
     const npcQty = Math.min(row.qty, tagged);
@@ -146,8 +151,8 @@ export async function guildAction(action, c, b, at, env, user, announce) {
     cntAdd(c, 'guildWorkG', row.gold);
     cntAdd(c, 'guildWork');
     delete c.life.guild;
-    return result(DB, DB.prepare("UPDATE guild_orders SET state='delivered',done=?,npc_qty=? WHERE id=? AND worker=? AND state='accepted' AND due > ? AND gold=?")
-      .bind(at, npcQty, id, uid, at, row.gold), action, id);
+    return result(DB, DB.prepare("UPDATE guild_orders SET state='delivered',done=?,npc_qty=?,food_lots=? WHERE id=? AND worker=? AND state='accepted' AND due > ? AND gold=?")
+      .bind(at, npcQty, lots.length ? JSON.stringify(lots) : null, id, uid, at, row.gold), action, id);
   }
 
   if (action === 'leave') {
@@ -160,14 +165,25 @@ export async function guildAction(action, c, b, at, env, user, announce) {
   if (row.owner !== uid) fail(409, '내가 등록한 의뢰가 아니에요');
   if (action === 'claim') {
     if (row.state !== 'delivered') fail(409, '받을 물품이 없어요');
-    if (row.item === 'wood' || row.item === 'stone') c.life.res[row.item] = guildQty(c.life, row.item) + row.qty;
-    else {
-      if (!matAdd(c, row.item, row.qty)) fail(409, '생활가방의 재료 칸을 비운 뒤 다시 받아 주세요');
-      if (row.npc_qty) { const tags = c.life.matNpc ||= {}; tags[row.item] = (tags[row.item] || 0) + row.npc_qty; }
-      c.life.cnt['mt_' + row.item] -= row.qty;
+    const food = isFood(row.item);
+    const lots = food ? JSON.parse(row.food_lots || '[]').filter(([until]) => until > at) : [];
+    const received = food ? lots.reduce((sum, [, qty]) => sum + qty, 0) : row.qty;
+    if (row.item === 'wood' || row.item === 'stone') c.life.res[row.item] = guildQty(c.life, row.item) + received;
+    else if (received) {
+      if (!matAdd(c, row.item, received)) fail(409, '생활가방의 재료 칸을 비운 뒤 다시 받아 주세요');
+      c.life.cnt['mt_' + row.item] -= received;
+      const npcQty = Math.min(received, row.npc_qty);
+      if (npcQty) { const tags = c.life.matNpc ||= {}; tags[row.item] = (tags[row.item] || 0) + npcQty; }
+      if (food) {
+        const exp = c.life.fexp ||= {}, merged = new Map();
+        for (const [until, qty] of [...(exp[row.item] || []), ...lots]) merged.set(until, (merged.get(until) || 0) + qty);
+        exp[row.item] = [...merged].sort((a, b) => a[0] - b[0]);
+      }
     }
     cntAdd(c, 'guildClaim');
-    return result(DB, DB.prepare("UPDATE guild_orders SET state='claimed',done=? WHERE id=? AND owner=? AND state='delivered'").bind(at, id, uid), action, id);
+    const claimed = result(DB, DB.prepare("UPDATE guild_orders SET state='claimed',done=?,food_lots=NULL WHERE id=? AND owner=? AND state='delivered'").bind(at, id, uid), action, id);
+    if (food) Object.assign(claimed.guild, { received, expired: row.qty - received });
+    return claimed;
   }
 
   if (action === 'cancel') {

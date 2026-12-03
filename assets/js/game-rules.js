@@ -1495,9 +1495,9 @@ export function foodLots(c, now = Date.now()) {   // 맞추기 + 기한 지난 �
   }
   if (!Object.keys(L.fexp).length) delete L.fexp; return gone;
 }
-export function foodTake(c, id, n) {   // 가진 수를 줄이기 전에 부름: 산 것(기한 가까운 것)부터 n개 → 그중 가장 빠른 끝 시각 (산 것이 없으면 0)
+export function foodTake(c, id, n, moved) {   // 가진 수를 줄이기 전에 부름: 산 것(기한 가까운 것)부터 n개 → 그중 가장 빠른 끝 시각 (산 것이 없으면 0)
   const lots = c?.life?.fexp?.[id]; if (!lots?.length) return 0; let ex = 0;
-  for (const x of lots) { if (n <= 0) break; const k = Math.min(n, x[1]); if (k > 0 && (!ex || x[0] < ex)) ex = x[0]; x[1] -= k; n -= k; }
+  for (const x of lots) { if (n <= 0) break; const k = Math.min(n, x[1]); if (k > 0) { if (!ex || x[0] < ex) ex = x[0]; moved?.push([x[0], k]); } x[1] -= k; n -= k; }
   c.life.fexp[id] = lots.filter(x => x[1] > 0); if (!c.life.fexp[id].length) delete c.life.fexp[id]; return ex;
 }
 export function foodGive(c, id, n, ex) { if (!ex || n <= 0) return; const F = c.life.fexp ||= {}, lots = F[id] ||= []; const same = lots.find(x => x[0] === ex); if (same) same[1] += n; else lots.push([ex, n]); lots.sort((a, b) => a[0] - b[0]); }
@@ -1674,7 +1674,7 @@ export const GUIDE_Q = [
   ['wear', '👕', '스킨 착용하기', '가진 스킨은 왼쪽 캐릭터창 → 스킨 탭에서 눌러 쓰고 벗어요. 받은 투명 모자를 써 보세요. (스킨샵에서 눌러도 돼요)', 'gWear', 1, '', 0, { gold: 200 }],
   ['npcTake', '❗', '주민 임무 받기', '머리 위에 ❗가 뜬 주민을 눌러 임무를 받아요. 받은 임무는 왼쪽 위 임무창에서 볼 수 있어요.', 'npcTake', 1, '광장', 0, { gold: 300 }],
   ['wish', '⛲', '분수에 동전 던지기', '광장 가운데 분수를 누르고 동전을 던지면 좋은 버프가 생겨요.', 'wish', 1, '광장', 1, { gold: 300 }],
-  ['warp', '🏘️', '바로가기 써 보기', '오른쪽 🏘️ 바로가기 버튼을 누르고 가고 싶은 곳을 고르면 바로 이동해요.', 'gWarp', 1, '', 0, { gold: 200 }],
+  ['warp', '🏘️', '바로가기 써 보기', '오른쪽 퀵 버튼을 누르고 시설을 골라 창을 열어 보세요.', 'gWarp', 1, '', 0, { gold: 200 }],
   ['cls', '🎭', '직업 골라 보기', '왼쪽 캐릭터창 맨 위에서 검사(힘) · 궁수(민첩) · 마법사(지력)를 골라요. 언제든 무료로 바꿀 수 있고, 고른 직업의 무기로 싸워요.', 'gCls', 1, '', 0, { gold: 200 }],   // 2026-11-20 사용자 요청
   ['huntGo', '🌀', '사냥터 들어가기', '사냥터 포탈을 누르고 사냥터를 고르면 들어가요. 들어가면 알아서 싸워요.', 'huntGo', 1, '사냥', 1, { gold: 300 }],
   ['kills', '⚔️', '몬스터 10마리 잡기', '사냥터에 있으면 자동으로 싸워요. 현황판에서 수동 전투를 켜면 직접 조작도 돼요.', 'kills', 10, '사냥', 1, { gold: 600 }],
@@ -1745,7 +1745,7 @@ export const EVENT_BLOCK = 2 * 3600e3, EVENT_LEN = 40 * 60e3;
 export const EVENTS = [
   { k: 'fish', n: '황금 물때', i: '🐟', d: '물고기 값 +32%', fx: { fishP: 50, fishC: 30 } },   /* 효과는 lifePriceNerf로 × LIFE_PRICE_K */
   { k: 'farm', n: '풍년 잔치', i: '🌾', d: '작물 값 +20%', fx: { farmP: 50 } },
-  { k: 'wind', n: '바람 부는 날', i: '🌳', d: '나무·바위 채집량 +2', fx: { gather: 2 } },
+  { k: 'wind', n: '바람 부는 날', i: '🌳', d: '고급 자원 등장 확률 1.5배', fx: {} },
   { k: 'mons', n: '몬스터 대이동', i: '⚔️', d: '사냥 경험치 +25%', fx: { expP: 25 } },
   { k: 'market', n: '반짝 장날', i: '💰', d: '골드 +20%', fx: { goldP: 20 } },
   { k: 'smith', n: '대장장이 축제', i: '🔨', d: '강화 확률 +3%p', fx: { enhB: 3 } },

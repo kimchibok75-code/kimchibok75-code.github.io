@@ -71,9 +71,9 @@ export function craftCancelH(c, b, at) {
     c.gold += refund;
   }
 
-  // 다음 주문은 즉시 시작할 수 있지만 취소 이전 시간까지 진행되지는 않는다.
-  const next = Q.slice(i + 1).find(x => cqBld(x) === o.bld);
-  if (next) next.at = Math.max(next.at, at);
+  const waiting = Q.slice(i + 1).filter(x => cqBld(x) === o.bld);
+  for (const x of waiting) x.at = Math.min(x.at, at);
+  if (waiting.length && o.start <= at) waiting[0].at = at;
   if (keep > (o.got || 0)) Object.assign(order, { n: keep, fee: fee - refund });
   else Q.splice(i, 1);
   return { cancelled: id, refund: r.ld ? 0 : refund, ready: keep - (o.got || 0) };
@@ -97,7 +97,13 @@ export async function craftClaimH(c, b, at, out, env, user) {
     }
     Q.got = o.done;
   }
-  const ST = new Map(cqView(c, at).map(o => [o.id, o.start])); for (const x of c.life.cq) if (x.got < x.n) x.at = Math.max(x.at, ST.get(x.id) || 0);   // 2026-12-02 다 받은 주문을 빼면 다음 주문 시작이 주문 시각으로 당겨져 그만큼 바로 완성되던 것 (전부 수령 버그) → 남은 주문의 시작 시각을 고정
+  // Preserve the first remaining start in each queue when removing claimed orders.
+  const keptBuildings = new Set();
+  for (const o of cqView(c, at)) {
+    if (o.got >= o.n || keptBuildings.has(o.bld)) continue;
+    keptBuildings.add(o.bld);
+    c.life.cq.find(x => x.id === o.id).at = o.start;
+  }
   c.life.cq = c.life.cq.filter(x => x.got < x.n); return { claimed: { mats, items, lx: Object.values(lx), more: moreN, ...(ldOut.length && { ld: ldOut }) }, tx };
 }
 // 장착 칸 늘리기 (산 횟수 순서대로 10_slots 값, 부위마다 최대)

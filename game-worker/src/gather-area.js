@@ -1,0 +1,49 @@
+import { GATHER_AREAS } from '../../assets/js/game-map.js';
+import { GATHER_DAILY_MS } from '../../assets/js/game-life.js';
+
+const DAY = 864e5, KST = 9 * 3600e3, GRACE = 45000;
+const dayOf = at => Math.floor((at + KST) / DAY);
+
+function advanceUsage(usage, at, day) {
+  if (usage.day !== day) {
+    usage.day = day;
+    usage.used = 0;
+  }
+  if (!usage.lease) return;
+  const start = Math.max(usage.last, day * DAY - KST);
+  usage.used = Math.min(GATHER_DAILY_MS, usage.used + Math.max(0, Math.min(at, usage.last + GRACE) - start));
+  if (at > usage.last + GRACE || usage.used >= GATHER_DAILY_MS) delete usage.lease;
+  else usage.last = at;
+}
+
+export function gatherAreaTime(c, at, action, areaId, lease) {
+  const day = dayOf(at);
+  const valid = typeof lease === 'string' && /^[a-f0-9-]{36}$/.test(lease);
+  if (!valid || !['enter', 'tick', 'leave'].includes(action) || !GATHER_AREAS.some(a => a.id === areaId)) {
+    return { left: GATHER_DAILY_MS, active: false };
+  }
+  const timers = c.life.gatherArea ||= {};
+  if (timers.area) {
+    // Attribute the old shared timer to the last visited area.
+    const { area, day, used, lease, last } = timers;
+    c.life.gatherArea = { [area]: { day, used, lease, last } };
+  }
+  const areas = c.life.gatherArea;
+  const usage = areas[areaId] ||= {};
+  if (action !== 'enter' && usage.lease !== lease) {
+    return { left: usage.day === day ? GATHER_DAILY_MS - (usage.used || 0) : GATHER_DAILY_MS, active: false };
+  }
+  advanceUsage(usage, at, day);
+  const left = GATHER_DAILY_MS - usage.used;
+  if (action === 'enter' && left) {
+    for (const [key, other] of Object.entries(areas)) {
+      if (key === areaId || !other.lease) continue;
+      advanceUsage(other, at, day);
+      delete other.lease;
+    }
+    Object.assign(usage, { lease, last: at });
+  }
+  const active = usage.lease === lease;
+  if (active && action === 'leave') delete usage.lease;
+  return { left, active: active && action !== 'leave' };
+}

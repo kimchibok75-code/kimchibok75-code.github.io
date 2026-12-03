@@ -318,9 +318,9 @@ export const SEA_AT = (() => { const x = 49; let y = Math.floor(coastY(x)); whil
 // soft(종류, x, y) > .5 이면 그 자리(칸 단위 소수 좌표)에 그 바닥이 그려져 있음. 집 자리 검사도 같은 값을 씀
 const memOf = { [PATH]: v => v === PATH || v === STONE, [SAND]: v => v === SAND || v === WATER, [WATER]: v => v === WATER, [FOREST]: v => v === FOREST, [GRAVEL]: v => v === GRAVEL };
 const NOISE = { [PATH]: .1, [SAND]: .12, [WATER]: .08, [FOREST]: .22, [GRAVEL]: .2 };
-export function soft(t, fx, fy) {
+export function soft(t, fx, fy, tile = tileAt) {
   const m = memOf[t], x = fx - .5, y = fy - .5, i = Math.floor(x), j = Math.floor(y), u = sm(x - i), v = sm(y - j);
-  const a = (X, Y) => (m(tiles[Math.min(MH - 1, Math.max(0, Y)) * MW + Math.min(MW - 1, Math.max(0, X))]) ? 1 : 0);
+  const a = (X, Y) => (m(tile(Math.min(MW - 1, Math.max(0, X)), Math.min(MH - 1, Math.max(0, Y)))) ? 1 : 0);
   return (a(i, j) * (1 - u) + a(i + 1, j) * u) * (1 - v) + (a(i, j + 1) * (1 - u) + a(i + 1, j + 1) * u) * v + NOISE[t] * n2(fx * .9, fy * .9, 40 + t);
 }
 
@@ -631,3 +631,117 @@ for (const b of [{ id: 'restaurant', name: '레스토랑', icon: '🍽️', x: 2
     if (!n.off && onNewRoad(n.x, n.y)) { n.off = true; solid[n.y * MW + n.x] = 0; }
   }
 }
+
+export const JOB_CENTER = { id: 'jobc', name: '전직 센터', icon: '🎖️', x: 34, y: 8, w: 11, h: 4, door: { x: 39, y: 12 } };
+export const GATHER_AREAS = [
+  { id: 'smallforest', room: -5, name: '작은 숲', kind: 'tree', rareMul: 1.5, extraMul: 1.5,
+    gate: [29.5, .5], back: [28.5, 2.5], sign: [28.2, 10.5] },
+  { id: 'rockvalley', room: -6, name: '바위 골짜기', kind: 'rock', rareMul: 1.5, extraMul: 1.5,
+    gate: [79.5, 15.5], back: [76.5, 15.5], sign: [73.2, 13.5] },
+];
+const clearMapObjects = predicate => {
+  for (const n of NODES) if (!n.off && predicate(n.x, n.y, n.k)) { n.off = true; solid[n.y * MW + n.x] = 0; }
+  for (let i = DECO.length - 1; i >= 0; i--) {
+    const d = DECO[i]; if (predicate(d.x, d.y, d.k)) { solid[d.y * MW + d.x] = 0; DECO.splice(i, 1); }
+  }
+};
+
+{
+  const b = JOB_CENTER;
+  clearMapObjects((x, y) => x >= b.x - 1 && x <= b.x + b.w && y >= b.y - 1 && y <= b.door.y + 2);
+  BUILDINGS.push(b);
+  for (let y = b.y; y < b.door.y; y++) for (let x = b.x; x < b.x + b.w; x++) block(x, y);
+  for (let y = b.door.y; y <= b.door.y + 2; y++) for (let x = b.x + 1; x < b.x + b.w - 1; x++) set(x, y, PATH);
+  road([[39.5, 14.4], [35, 16.2], [33, 16.7], [31.5, 18.4], [29.6, 19.1]], 1.04, 52);
+  road([[18.5, 15.7], [23.2, 16.1], [25, 15.7], [25.3, 10], [25.5, 8.2], [26, 4.3], [29.5, .5]], 1.35, 54);
+  road([[63.5, 15.7], [67.5, 16.1], [71, 15.7], [74, 15.3], [79.5, 15.5]], 1.4, 53);
+  clearMapObjects((x, y) => GATHER_AREAS.some(a => Math.hypot(x + .5 - a.sign[0], y + .6 - a.sign[1]) < 1.25) || (tileAt(x, y) === PATH && (
+    (x >= 29 && x <= 40 && y >= 12 && y <= 20) ||
+    (x >= 17 && x <= 31 && y <= 17) ||
+    (x >= 62 && y >= 14 && y <= 17)
+  )));
+}
+
+// Separate scenes use their own coordinates and never replace the town's resource nodes.
+const areaNodes = new Map();
+const GATHER_LAYOUT = {
+  smallforest: {
+    trail: [[15.5, 11], [12, 11], [9, 10.6], [5.5, 9.4], [3, 9]],
+  },
+  rockvalley: {
+    trail: [[15.5, 11], [12, 10.9], [8.8, 11.6], [5.5, 12.5], [3, 13]],
+  },
+};
+function trailCenter(points, y) {
+  for (let i = 1; i < points.length; i++) {
+    const [from, x0] = points[i - 1], [to, x1] = points[i];
+    if (y >= to) return x0 + (x1 - x0) * sm(Math.max(0, Math.min(1, (from - y) / (from - to))));
+  }
+  return points.at(-1)[1];
+}
+for (const area of GATHER_AREAS) {
+  const W = 22, H = 16, mid = W / 2, forest = area.kind === 'tree', ground = forest ? FOREST : GRAVEL;
+  const { trail } = GATHER_LAYOUT[area.id], salt = forest ? 83 : 107, R = rng(salt);
+  const treeTypes = ['round', 'pine', 'pine', 'birch', 'maple'];
+  const mouth = (x, y) => y > H - 3 && Math.abs(x - mid) < 1.65;
+  const backBoundary = 2;
+  const pathPoints = Array.from({ length: 56 }, (_, i) => {
+    const y = H - i * (H - trail.at(-1)[0]) / 55;
+    return [trailCenter(trail, y), y];
+  });
+  const groundTiles = new Uint8Array(W * H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const cx = x + .5, cy = y + .5, pathWidth = 1.16 + n2(cx / 2, cy / 2, salt) * .23;
+    const onTrail = y >= backBoundary && pathPoints.some(([px, py]) => (cx - px) ** 2 + (cy - py) ** 2 < pathWidth ** 2);
+    groundTiles[y * W + x] = onTrail ? PATH : ground;
+  }
+  const tile = (x, y) => x >= 0 && x < W && y >= 0 && y < H ? groundTiles[y * W + x] : ground;
+  const besidePath = (x, y) => {
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      if (tile(x + dx, y + dy) === PATH) return true;
+    }
+    return false;
+  };
+  const at = new Map(), candidates = [];
+  for (let y = backBoundary + 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+    if (!besidePath(x, y) && !mouth(x + .5, y + .5)) candidates.push({ x, y });
+  }
+  const nodes = [];
+  const appendNode = ({ x, y }) => {
+    const i = nodes.length;
+    const node = {
+      i: 1000 + (-area.room - 5) * 100 + i, x, y, k: area.kind, area: area.id, extraMul: area.extraMul, rareMul: area.rareMul,
+      v: forest ? treeTypes[i % treeTypes.length] : 'stone',
+      s: .82 + R() * .32,
+    };
+    at.set(y * W + x, node);
+    areaNodes.set(node.i, node);
+    nodes.push(node);
+  };
+  // Start near the middle and place each next resource in the largest open gap.
+  candidates.sort((a, b) => (a.x - mid) ** 2 + (a.y - H / 2) ** 2 - (b.x - mid) ** 2 - (b.y - H / 2) ** 2);
+  appendNode(candidates[0]);
+  const distance = p => Math.min(...nodes.map(n => (p.x - n.x) ** 2 + (p.y - n.y) ** 2));
+  while (nodes.length < 26) {
+    const next = candidates.filter(p => !near(nodes, p.x, p.y, 2)).sort((a, b) => distance(b) - distance(a))[0];
+    if (!next) break;
+    appendNode(next);
+  }
+  const upper = [];
+  for (let row = 0; row < 2; row++) {
+    for (let x = row * .7; x < W - .4; x += forest ? 1.3 : 1.05) {
+      const px = x + (R() - .5) * .45;
+      const py = row * .72 + (R() - .5) * .42;
+      const k = forest ? treeTypes[Math.floor(R() * treeTypes.length)] : 'stone';
+      const size = .95 + R() * .6;
+      if (!besidePath(Math.floor(px), Math.floor(py))) upper.push({ x: px, y: py, k, s: size, upper: true });
+    }
+  }
+  Object.assign(area, {
+    W, H, tileAt: tile, soft: (t, x, y) => soft(t, x, y, tile), town: false,
+    spawn: [mid, H - 2.3], exitY: H - .56, nodes, upper, baseGround: ground,
+    bad: (x, y) => x < 0 || y < backBoundary || x >= W || y >= H, at,
+  });
+}
+export const gatherNode = id => NODES[id] || areaNodes.get(id);
+export const gatherAreaInRoom = room => GATHER_AREAS.find(a => a.room === room);

@@ -6,7 +6,7 @@ import { cleanChat } from './chat.js';
 import { CLAUDE_NPC, claudeCalled, claudeOn, claudeReply, claudeLog, clNear, clClose } from './claude-npc.js';   // 2026-11-25 🌱 클로드 NPC
 import { maintGet, MAINT_MSG } from './maint.js';
 import { T, MW, MH, FISH_BY, fishByName, CROP_BY, wolfPetOf } from '../../assets/js/game-rules.js';
-import { SPOTS } from '../../assets/js/game-map.js';
+import { SPOTS, gatherAreaInRoom } from '../../assets/js/game-map.js';
 // 광장: 분수 가운데에서 이 거리 안 (치지직 채팅은 여기 있는 사람 말만 마을에 보임)
 const FOUNT = SPOTS.find(s => s.id === 'fountain'), PLAZA = { x: (FOUNT.x + 1) * T, y: (FOUNT.y + 1) * T, r: 9 * T };
 export const nearPlaza = (x, y) => Math.hypot(x - PLAZA.x, y - PLAZA.y) <= PLAZA.r;
@@ -71,7 +71,7 @@ export class Town extends DurableObject {
   // 사람별 채팅 기록 (sent: 최근 10초, last: 최근 3개, cool: 쉬는 시간 끝, day/n: 오늘 보낸 수)
   talkOf(id) { let k = this.talk.get(id); if (!k) { k = { sent: [], last: [], cool: 0, day: '', n: 0 }; this.talk.set(id, k); if (this.talk.size > 500) this.talk.delete(this.talk.keys().next().value); } return k; }
   members(except) { return this.ctx.getWebSockets().filter(w => w !== except && this.info(w).id && !this.info(w).gone); }
-  pub(a) { return { id: a.id, n: a.n, adm: a.adm, ...a.look, x: a.x, y: a.y, tx: a.tx, ty: a.ty, hunt: a.hunt, au: a.au || 0, sv: a.sv || 0, dn: a.dn || 0, sit: a.sit ?? -1, sp: a.sp ?? -1, room: a.room2 || 0 }; }
+  pub(a) { const privateArea = gatherAreaInRoom(a.room2); return { id: a.id, n: a.n, adm: a.adm, ...a.look, x: privateArea ? 0 : a.x, y: privateArea ? 0 : a.y, tx: privateArea ? 0 : a.tx, ty: privateArea ? 0 : a.ty, hunt: a.hunt, au: a.au || 0, sv: a.sv || 0, dn: a.dn || 0, sit: a.sit ?? -1, sp: a.sp ?? -1, room: a.room2 || 0 }; }
   send(ws, o) { try { ws.send(JSON.stringify(o)); } catch {} }
   all(o, except) { const s = JSON.stringify(o); for (const w of this.members(except)) try { w.send(s); } catch {} }
   // 2026-11-20 움직임처럼 자주 오는 것은 같은 방(마을 0 · 치복동 -1 · 집)에 있고 사냥 중이 아닌 사람에게만
@@ -137,6 +137,7 @@ export class Town extends DurableObject {
     if (a.pending) return m.t === 'auth' ? this.join(ws, a, m.token, m) : ws.close(4401, 'auth');
     if (!a.id || a.gone) return;
     if (m.t === 'rc') { const at = Number(m.at) || 0, ct = now(); if (t0 - (a.rcAt || 0) < 5000) return; a.rcAt = t0; this.save(ws, a); return this.send(ws, { t: 'rc', chat: this.recent.filter(x => x.at > at && ct - x.at < RECENT_MS) }); }   // 2026-11-29 화면으로 돌아오면 그 사이 채팅을 다시 받음
+    if (gatherAreaInRoom(a.room2) && m.t !== 'room' && m.t !== 'say' && m.t !== 'hunt') return;
     const t = now(), num = (v, max) => Number.isFinite(v) && v >= 0 && v <= max;
     if (m.t === 'go') {   // 걷기 시작 (x,y → tx,ty). 순간 이동은 tx=x
       if (![m.x, m.tx].every(v => num(v, MW * T)) || ![m.y, m.ty].every(v => num(v, MH * T))) return;
@@ -157,7 +158,7 @@ export class Town extends DurableObject {
     // 집 안에 들어감 (r = 집 주인 id, 0 = 마을). 같은 방에 있는 사람끼리만 보임
     if (m.t === 'room') {
       if (!num(m.x, MW * T) || !num(m.y, MH * T)) return;
-      const r = Number.isInteger(m.r) && m.r >= -4 && m.r < 1e9 ? m.r : 0;   /* -3 = 감옥 (2026-11-26) · -4 = 사우나 (2026-11-28) */ Object.assign(a, { room2: r, sit: -1, sp: -1, x: m.x | 0, y: m.y | 0, tx: m.x | 0, ty: m.y | 0 }); this.save(ws, a); return this.all({ t: 'room', id: a.id, r, x: a.x, y: a.y }, ws);
+      const r = Number.isInteger(m.r) && m.r >= -6 && m.r < 1e9 ? m.r : 0;   /* -3 = 감옥 (2026-11-26) · -4 = 사우나 (2026-11-28) */ Object.assign(a, { room2: r, sit: -1, sp: -1, x: m.x | 0, y: m.y | 0, tx: m.x | 0, ty: m.y | 0 }); this.save(ws, a); const privateArea = gatherAreaInRoom(r); return this.all({ t: 'room', id: a.id, r, x: privateArea ? 0 : a.x, y: privateArea ? 0 : a.y }, ws);
     }
     if (m.t === 'dance') { const v = m.on === 2 ? 2 : m.on ? 1 : 0; if (a.dn === v || t - (a.dnAt || 0) < 300) return; a.dn = v; a.dnAt = t; this.save(ws, a); return this.all({ t: 'dance', id: a.id, on: v }, ws); }   // 2026-11-21 춤 (1 춤 · 2 브레이크 댄스, 움직이면 화면이 끔)
     if (m.t === 'sv') { const v = m.on ? 1 : 0; if (a.sv === v) return; a.sv = v; this.save(ws, a); return this.all({ t: 'sv', id: a.id, on: v }, ws); }   // 2026-11-24 화면 보호기 중 → 다른 화면이 그 사람을 근처에서 돌아다니며 일하는 것처럼 그림 (보여 주기만)
