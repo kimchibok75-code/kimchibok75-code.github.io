@@ -4796,8 +4796,41 @@ function walkTo(ch, wx, wy, then) {
     while (i < cs.length) { let j = cs.length - 1; while (j > i && !clear(S, ax, ay, cs[j].x, cs[j].y)) j--; if (clear(S, ax, ay, wx, wy)) break; pts.push(cs[j]); ax = cs[j].x; ay = cs[j].y; i = j + 1; }
   }
   pts.push({ x: wx, y: wy });
+  if (ch === me && AU.on && !auHeld() && !me.room && !HT && !RD && !me.jn) {   // 2026-12-03 사용자: 자동 생활 중 강 건너편으로 갈 땐 돌아가지 말고 점프로
+    let L = 0, ax = ch.x, ay = ch.y; for (const q of pts) { L += Math.hypot(q.x - ax, q.y - ay); ax = q.x; ay = q.y; }
+    const rp = riverPlan(ch.x, ch.y, wx, wy, L);
+    if (rp) return walkTo(me, rp.A.x, rp.A.y, () => riverHop(rp.B, rp.dbl, () => walkTo(me, wx, wy, then)));
+  }
   ch.path = pts; ch.then = then || null;
   return true;   // 다른 화면에는 실제로 지나간 자리를 기록해서 보냄 (netTrack)
+}
+// 2026-12-03 강 건너뛰기 (자동 생활): 목적지까지 곧게 그은 줄이 물을 한 번 지나고, 걸어서 돌아가는 길이 RIVER.save보다 길면
+//   물 앞(A)까지 걸어가서 → 점프(강폭이 넓으면 2단 점프)로 건너편(B)에 내림 → 목적지로. 강폭이 RIVER.max보다 넓거나 건물에 막히면 그냥 걸어감
+const RIVER = { step: T / 4, max: 7 * T, save: 8 * T, dbl: 3 * T };
+function riverPlan(x0, y0, x1, y1, L) {
+  const Ls = Math.hypot(x1 - x0, y1 - y0); if (L - Ls < RIVER.save) return null;
+  const Sc = sceneOf(me), n = Math.ceil(Ls / RIVER.step), P = i => [x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n];
+  const wet = (x, y) => waterIn(Math.floor(x / T), Math.floor(y / T));
+  let A = null, i = 1;
+  for (; i <= n; i++) { const [x, y] = P(i); if (freeAt(Sc, x, y)) { A = { x, y }; continue; }
+    let w = false; for (let k = i; k <= Math.min(n, i + 6); k++) if (wet(...P(k))) { w = true; break; }
+    if (!w) return null; break; }
+  if (!A || i > n) return null;
+  let B = null, sawW = false;
+  for (; i <= n; i++) { const [x, y] = P(i); if (wet(x, y)) sawW = true;
+    if (Math.hypot(x - A.x, y - A.y) > RIVER.max) return null;
+    if (sawW && freeAt(Sc, x, y)) { B = { x, y }; break; } }
+  if (!B) return null;
+  return { A, B, dbl: Math.hypot(B.x - A.x, B.y - A.y) > RIVER.dbl };
+}
+function riverHop(B, dbl, after) {
+  if (HT || RD || me.room || me.jn) { after?.(); return; }
+  const g = JUMP.g, v1 = JUMP.v1, t1 = v1 / g, d = dbl ? t1 + (JUMP.v2 + Math.sqrt(JUMP.v2 ** 2 + 2 * JUMP.g2 * (v1 * v1 / (2 * g)))) / JUMP.g2 : 2 * t1;
+  standUp(me); me.path = []; stAdd('jump'); me.jn = 1; me.jz = 0; me.jv = v1; me.jfly = true; me.roof = null; sfx('pop');
+  me.hop = { x0: me.x, y0: me.y, x1: B.x, y1: B.y, t: 0, d, dbl: dbl ? t1 : 0 };
+  me.afterLand = after || null;
+  if (Math.abs(B.x - me.x) > 2) me.dir = B.x < me.x ? -1 : 1;
+  TJ.push({ x: me.x, y: me.y + 4, n: 1, t: 0 });
 }
 // 칸으로 걸어가기 (칸 가운데)
 const walkToTile = (ch, tx, ty, then) => walkTo(ch, tx * T + T / 2, ty * T + T / 2, then);
@@ -12877,6 +12910,7 @@ function jumpTick(ch, dt) {
   if (ch === me && me.roof && !me.jn && !inRoof(me.roof, me.x, me.y)) { me.roof = null; me.jn = 1; me.jv = 0; me.jfly = true; }   // 가장자리 밖으로 걸어감 → 떨어짐
   if (!ch.jn) return;
   ch.jz += ch.jv * dt; ch.jv -= (ch.jn === 2 ? JUMP.g2 : JUMP.g) * dt;
+  if (ch === me && me.hop?.dbl && me.jn === 1 && me.hop.t + dt >= me.hop.dbl) { me.hop.dbl = 0; me.jn = 2; me.jv = JUMP.v2; stAdd('jump'); sfx('warp'); TJ.push({ x: me.x, y: me.y - me.jz + 6, n: 2, t: 0 }); }   // 2026-12-03 강 건너기 2단 점프
   if (ch === me && me.hop) { const H = me.hop; H.t += dt; const k = Math.min(1, H.t / H.d); me.x = H.x0 + (H.x1 - H.x0) * k; me.y = H.y0 + (H.y1 - H.y0) * k; me.moving = false; }
   const rf = ch === me && ch.jfly && ch.jv < 0 && !me.hop ? roofAt(me.x, me.y) : null;
   if (ch.jz > (rf ? rf.h : 0)) return;
