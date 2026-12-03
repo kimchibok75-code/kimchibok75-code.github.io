@@ -85,6 +85,17 @@ export async function mkCancelH(c, b, at, out, env, user) {
   tx.push(ledger(DB, at, 'cancel', user.id, l.id, l.item, l.qty, 0), reqRow(DB, b.rid, user.id, res, at));
   return { ...res, rid: b.rid, tx, log: ['mk-cancel', l.id] };
 }
+// ── 2026-12-03 사용자: 올린 매물 가격 바꾸기 (등록 시간 · 수량 그대로, 가격만). 사는 사람은 want(본 가격)가 다르면 거절돼서 바뀌는 순간 사도 안전
+export async function mkRepriceH(c, b, at, out, env, user) {
+  await need(env, b, user); const prev = await reqPrev(env, b.rid, user.id); if (prev) return { ...prev, dup: 1 };
+  const DB = env.DB, l = await DB.prepare("SELECT * FROM mk_listing WHERE id = ? AND seller = ? AND status = 'open'").bind(String(b.id || ''), user.id).first(); if (!l || l.exp <= at) fail(409, MK_GUARD_MSG.mk_g_list);
+  const P = b.price; if (!Number.isSafeInteger(P) || P < 1 || P > 1e12) fail(400, '가격은 1 ~ 1조 G 사이 정수예요');
+  if (P === l.price) fail(400, '지금과 같은 가격이에요');
+  const m = Math.round((P / Math.max(1, l.v) - 1) * 100), res = { repriced: { id: l.id, price: P, old: l.price } };
+  const tx = [DB.prepare("UPDATE mk_listing SET price = ?, margin = ? WHERE id = ? AND seller = ? AND status = 'open' AND price = ?").bind(P, m, l.id, user.id, l.price), G(DB, 'mk_g_list'),
+    ledger(DB, at, 'reprice', user.id, l.id, l.item, l.qty, P, String(l.price)), reqRow(DB, b.rid, user.id, res, at)];
+  return { ...res, rid: b.rid, tx, log: ['mk-reprice', `${l.id} ${l.price}→${P}`] };
+}
 // ── 사기: 골드는 캐릭터에서 (같은 batch), 물건은 정산함, 판 사람 대금도 정산함. 수수료 5% = 금고 1% + 소각 (기존 spend 1%는 안 씀)
 export async function mkBuyH(c, b, at, out, env, user) {
   await need(env, b, user); const prev = await reqPrev(env, b.rid, user.id); if (prev) return { ...prev, dup: 1 };

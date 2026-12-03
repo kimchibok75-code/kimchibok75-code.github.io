@@ -12,7 +12,7 @@ import { isSolid, NODES, gatherNode, BACK, tileAt, WATER, waterIn, seaAt, shadow
 import { canHouseD } from '../../assets/js/game-dong.js';
 import { marketResaleReview } from './market-review.js';
 import { guildBoard, guildAction, guildHistory, guildNotice } from './guild.js';
-import { mkListH, mkCancelH, mkBuyH, mkClaimH, mkDevItemH, mkBrowse, mkMine, mkStats, mkRecentTrades, mkRecentUnitPrice, mkTick, mkSettings, mkSettingsSave, mkRestoreBlock, MK_GUARD_MSG, mkBrowseReset } from './market.js';   // 2026-11-25 경매장 (생활 3단계)
+import { mkListH, mkCancelH, mkRepriceH, mkBuyH, mkClaimH, mkDevItemH, mkBrowse, mkMine, mkStats, mkRecentTrades, mkRecentUnitPrice, mkTick, mkSettings, mkSettingsSave, mkRestoreBlock, MK_GUARD_MSG, mkBrowseReset } from './market.js';   // 2026-11-25 경매장 (생활 3단계)
 import { lootBoxRoll, matAdd, gatherSec, lifeState, matQty, MAT_BY, LIFE_ON, LIFE_XP_EACH, lifeGain, lifeGainAll, lifeMigrate, craftRetro, gatherRare, rollPearl, rollFiber, saverRare, TOOL_KIND, toolNext, toolPay, LSK_PARTS, LSKINS, lskKey, lskOwn, lskRoll, lskAchClaim, lskTrade, lskGrant, lskTrack, lskMissionClaim, LIFE2 as LIFE2S, LIFE_SK, LXP_MAX, m2Loot, m2LootCalc, lifeLv } from '../../assets/js/game-life.js';   // 2026-11-25 생활 레벨
 const LM_GEM = new Set(['gold_ore', 'quartz', 'amethyst', 'ruby', 'sapphire', 'emerald', 'diamond']);   // 2026-11-25 이집트 미션: 금광석 · 보석 채집
 // 생활 도구 스킨을 처음 얻으면 마을 소식 (중복은 알리지 않음)
@@ -185,7 +185,7 @@ async function cafeNew(force) {   // 2026-11-26 사용자: 자동 갱신 30분 �
   return CAFE_MEM.v || { items: [] };
 }
 const MARKET_PROTOCOL = 1;
-const MARKET_TRADE_PATH = /^\/api\/market\/v(\d+)\/(list|buy|cancel|claim)$/;
+const MARKET_TRADE_PATH = /^\/api\/market\/v(\d+)\/(list|buy|cancel|claim|reprice)$/;
 const TIMED_PATHS = new Set(['/api/login', '/api/me', '/api/hunt/sync', '/api/hunt/leave', '/api/market', '/api/rank']);
 function requestTiming(url) {
   const path = url.pathname;
@@ -1284,6 +1284,7 @@ const GAME = {
   async '/api/furn/save'(c, b, at, out, env, user) { const r = await furnSaveH(c, b, at, out, env, user); houseRoomReset(user.id); return r; },   // 2026-11-26 집 꾸미기 편집기: 배치 전체를 한 번에
   '/api/market/list'(c, b, at, out, env, user) { return mkListH(c, b, at, out, env, user); },   // 2026-11-25 경매장 (rid = 요청 id, 화면이 만듦)
   '/api/market/cancel'(c, b, at, out, env, user) { return mkCancelH(c, b, at, out, env, user); },
+  '/api/market/reprice'(c, b, at, out, env, user) { return mkRepriceH(c, b, at, out, env, user); },   // 2026-12-03 올린 매물 가격 바꾸기
   '/api/market/buy'(c, b, at, out, env, user) { return mkBuyH(c, b, at, out, env, user); },
   '/api/market/claim'(c, b, at, out, env, user) { return mkClaimH(c, b, at, out, env, user); },
   '/api/market/dev/item'(c, b, at, out, env, user) { return mkDevItemH(c, b, at, out, env, user); },

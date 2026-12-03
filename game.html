@@ -14320,6 +14320,22 @@ function ask(msg, { title = '', ok = '확인', no = '취소', danger = false, al
     document.body.append(el); by.focus();
   });
 }
+// 2026-12-03 숫자 하나 입력받는 확인 창 (경매장 가격 바꾸기 등). 취소 = null
+function askNum(msg, { title = '', ok = '확인', value = '', min = 1, max = 1e12 } = {}) {
+  return new Promise(res => {
+    const el = document.createElement('div'); el.className = 'askbox';
+    el.innerHTML = `<div class="ask-card" role="alertdialog" aria-modal="true">${title ? '<h4></h4>' : ''}<p></p><input type="number" inputmode="numeric" class="mk2-in" style="width:100%;margin:8px 0 2px;font-size:calc(16px * var(--fs))" min="${min}" max="${max}" step="1"><small class="askn-w" style="display:block;min-height:1.2em;color:#d24b3c"></small><div class="ask-btns"><button type="button" class="btn" data-a="0">취소</button><button type="button" class="btn main" data-a="1"></button></div></div>`;
+    if (title) el.querySelector('h4').textContent = title; el.querySelector('p').textContent = msg; el.querySelector('[data-a="1"]').textContent = ok;
+    const inp = el.querySelector('input'), warn = el.querySelector('.askn-w'); inp.value = value;
+    const val = () => { const v = Math.floor(+inp.value); return Number.isSafeInteger(v) && v >= min && v <= max ? v : null; };
+    const done = v => { removeEventListener('keydown', key, true); el.remove(); sfx(v != null ? 'click' : 'close'); res(v); };
+    const go = () => { const v = val(); if (v == null) { warn.textContent = `${nf(min)} ~ ${nf(max)} 사이 숫자를 적어 주세요`; return; } done(v); };
+    const key = e => { if (e.key === 'Escape') { e.stopImmediatePropagation(); e.preventDefault(); return done(null); } if (e.key === 'Enter') { e.stopImmediatePropagation(); e.preventDefault(); go(); } };
+    inp.addEventListener('input', () => { warn.textContent = inp.value && val() == null ? `${nf(min)} ~ ${nf(max)} 사이 숫자` : inp.value ? `${nf(+inp.value)} G` : ''; });
+    el.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) b.dataset.a === '1' ? go() : done(null); else if (e.target === el) done(null); });
+    addEventListener('keydown', key, true); document.body.append(el); inp.focus(); inp.select();
+  });
+}
 function closeModal() { itipShow(null); $('#jwTip')?.setAttribute('hidden', ''); if (!modal.hidden) sfx('close'); modal.hidden = true; sheet.innerHTML = ''; modalHtml = ''; reopen = null; modalLeave = null; }
 // 2026-11-26 닫기 전에 물어보기 (집 꾸미기처럼 저장 안 한 변경이 있는 창): modalLeave = async () => true면 닫음. ✕ · 바깥 누르기 · Esc가 여기를 거침
 async function modalTryClose() { if (modalLeave && !(await modalLeave())) return; closeModal(); }
@@ -16799,7 +16815,7 @@ const MKT = { tab: 'buy', sf: { kind: '', qual: '', sort: 'vh', min: '', max: ''
 const mkRid = () => (crypto.randomUUID ? crypto.randomUUID() : 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2));
 const MK_PROTOCOL = 1;
 const MK_UPDATING = '경매장을 업데이트하고 있어요. 잠시 뒤 다시 열어 주세요.';
-const MK_RESULT = { list: 'listed', buy: 'bought', cancel: 'cancelled', claim: 'claimed' };
+const MK_RESULT = { list: 'listed', buy: 'bought', cancel: 'cancelled', claim: 'claimed', reprice: 'repriced' };
 const mkPendingKey = () => me.uid ? 'cbt-market-pending:' + API + ':' + me.uid : null;
 function mkPending(key = mkPendingKey()) {
   if (!key) return null;
@@ -16878,6 +16894,7 @@ async function mkTrade(kind, body) {
     }
     if (j.bought) { toast('샀어요! 내 거래 → 모두 정산에서 받아 주세요'); sfx('coin'); }
     if (j.cancelled) toast('등록을 취소했어요. 모두 정산을 누르면 돌려받아요');
+    if (j.repriced) toast(`가격을 ${j.repriced.price.toLocaleString()} G로 바꿨어요`);
     if (j.claimed) {
       const gold = j.claimed.gold ? ' +' + j.claimed.gold.toLocaleString() + ' G' : '';
       const items = j.claimed.items?.length ? ' · 물건 ' + j.claimed.items.length + '개' : '';
@@ -17105,7 +17122,7 @@ function marketSheet(b, keep, go) {
       return `<div class="mk2-hc"><span class="mk2-hk ${k === 'sell' ? 'ok' : ''}">${MK_HK[k] || k}</span>${h.item ? mkIcon(h.item, 'mk2-ic') : ''}<div class="mk2-hm"><b>${esc(mkName(h.item || ''))}${qn ? ` × ${n(qn)}` : ''} ${mkQTag(q)}</b>${ol ? `<small class="mk2-ol">${esc(ol)}</small>` : ''}<div class="mk2-hp">${money}</div><small class="mk2-hw">${when}</small></div></div>`; }).join('');
     body = `<div class="mk2-claim"><div><span>정산 가능한 골드</span><b class="${g ? 'ok' : ''}">${n(g)} G</b></div><div class="mk2-cm${mail.length ? '' : ' is-empty'}"><span>${mail.length ? `정산 대기 ${mail.length}건` : '정산할 것 없음'}</span>${itemMail.length ? `<small>물건 ${itemMail.length}개도 함께 받아요 (${itemMail.slice(0, 3).map(x => esc(mkName(x.item))).join(', ')}${itemMail.length > 3 ? ' 등' : ''})</small>` : g ? '<small>판매 완료된 금액</small>' : ''}</div><button type="button" class="mk2-claimb" data-x="claim"${mail.length && !MKT.busy ? '' : ' disabled'}>모두 정산</button></div>
       <div class="mk2-sh"><h5>판매 중</h5><span>${open.length} / ${slots}칸 · 등록 기한 ${MK.hours}시간</span></div>
-      ${open.length ? `<div class="mk2-tbl deals"><div class="mk2-th"><div>품목</div><div class="num">수량</div><div class="num">등록 총액 G</div><div class="num">남은 시간</div><div class="num">관리</div></div><div class="mk2-tb" data-sc="mkdeals">${open.map(x => `<div class="mk2-tr"><div class="mk2-pc">${mkIcon(x.item, 'mk2-ic')}<div class="mk2-nm"><b>${esc(mkName(x.item))}</b>${x.data?.q || mkOptLine(x) ? `<small>${mkQTag(x.data?.q)}${mkOptLine(x) ? `<span class="mk2-ol">${esc(mkOptLine(x))}</span>` : ''}</small>` : ''}</div></div><div class="num" data-label="수량">${n(x.qty)}</div><div class="num strong" data-label="등록 총액 G">${n(x.price)}</div><div class="num soft" data-label="남은 시간">${x.exp > Date.now() ? mkLeft(x.exp - Date.now()) : '만료 처리 중'}</div><div class="num"><button type="button" class="mk2-b" data-x="cancel:${x.id}">등록 취소</button></div></div>`).join('')}</div></div>`
+      ${open.length ? `<div class="mk2-tbl deals"><div class="mk2-th"><div>품목</div><div class="num">수량</div><div class="num">등록 총액 G</div><div class="num">남은 시간</div><div class="num">관리</div></div><div class="mk2-tb" data-sc="mkdeals">${open.map(x => `<div class="mk2-tr"><div class="mk2-pc">${mkIcon(x.item, 'mk2-ic')}<div class="mk2-nm"><b>${esc(mkName(x.item))}</b>${x.data?.q || mkOptLine(x) ? `<small>${mkQTag(x.data?.q)}${mkOptLine(x) ? `<span class="mk2-ol">${esc(mkOptLine(x))}</span>` : ''}</small>` : ''}</div></div><div class="num" data-label="수량">${n(x.qty)}</div><div class="num strong" data-label="등록 총액 G">${n(x.price)}</div><div class="num soft" data-label="남은 시간">${x.exp > Date.now() ? mkLeft(x.exp - Date.now()) : '만료 처리 중'}</div><div class="num"><button type="button" class="mk2-b" data-x="reprice:${x.id}">가격 변경</button> <button type="button" class="mk2-b" data-x="cancel:${x.id}">등록 취소</button></div></div>`).join('')}</div></div>`
         : '<div class="mk2-empty row">등록한 매물이 없어요. <button type="button" class="mk2-b" data-x="tosell">물건 팔기</button></div>'}
       <div class="mk2-sh"><h5>최근 거래 기록</h5>${H.length > 5 ? `<button type="button" class="mk2-b" data-x="hall">${MKT.hall ? '접기' : `전체 기록 (${H.length})`}</button>` : ''}</div>
       ${H.length ? `<div class="mk2-hist">${hist}</div>` : '<p class="mk2-empty">아직 거래 기록이 없어요</p>'}`;
@@ -17194,6 +17211,8 @@ function marketSheet(b, keep, go) {
         if (g0 < it.price) return toast(`골드가 모자라요 (${(it.price - g0).toLocaleString()} G 부족)`);
         if (!await ask(`${mkName(it.item)}${it.kind === 'stack' ? ` × ${it.qty}` : ''}${it.data?.q ? ` (${QUAL[it.data.q]?.n || ''})` : ''}\n총액 ${it.price.toLocaleString()} G\n구매 뒤 잔액 ${(g0 - it.price).toLocaleString()} G\n산 물건은 내 거래 → 정산에서 받아요`, { title: '구매 확인', ok: '구매' })) return;
         return mkTrade('buy', { id: it.id, want: it.price }); }
+      if (a === 'reprice') { const x = (MKT.mine?.open || []).find(o => String(o.id) === String(v)); const P = await askNum(`${x ? mkName(x.item) + (x.qty > 1 ? ' ×' + x.qty : '') + ' · ' : ''}새 등록 총액을 적어 주세요${x ? `
+지금 ${x.price.toLocaleString()} G` : ''}`, { title: '💰 가격 변경', ok: '바꾸기', value: x?.price || '' }); if (P == null || (x && P === x.price)) return; return mkTrade('reprice', { id: v, price: P }); }   // 2026-12-03 사용자
       if (a === 'cancel') { if (!await ask('이 매물의 등록을 취소할까요?\n물건은 내 거래 → 정산으로 돌아와요', { title: '등록 취소', ok: '등록 취소' })) return; return mkTrade('cancel', { id: v }); }
       if (x === 'claim') return mkTrade('claim', {});
       if (x === 'hall') { MKT.hall = !MKT.hall; return reopen?.(); }
