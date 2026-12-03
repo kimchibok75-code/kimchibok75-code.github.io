@@ -306,7 +306,8 @@ a.cbg { color: #1e6fe0; font-weight: 800; text-decoration: underline; cursor: po
 .mw-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; background: #eee6f7; border-radius: 12px; padding: 4px; margin: 6px 0; } .mw-seg button { border: 0; border-radius: 9px; padding: 7px 0; font-weight: 800; background: none; font-size: 13px; cursor: pointer; } .mw-seg button.on { background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.12); color: #5a2a9a; }
 /* 좁은 창 (휴대폰): 위에 부위 6칸 한 줄 · 아래 자세히 (한 화면 안에서 스크롤) */
 @container (max-width: 560px) {
-  .mw-ban { min-height: 100px; padding: 12px 14px; padding-right: 130px; } .mw-bt h3 { font-size: 18px; padding-right: 30px; } .mw-boss { height: 150px; right: 10px; bottom: -36px; } .mw-sp.s1 { right: 130px; }
+  .mw-ban { min-height: 0; padding: 10px 12px; padding-right: 116px; } .mw-bt { gap: 6px; } .mw-bt h3 { font-size: 17px; padding-right: 30px; }
+  .mw-bc { flex-wrap: nowrap; gap: 6px; } .mw-have, .mw-oddchip { height: 26px; padding: 0 9px; font-size: 12px; gap: 4px; } .mw-have b { font-size: 13px; } .mw-have img { width: 15px; height: 15px; }   /* 2026-12-04 사용자: 휴대폰은 조각 · 확률 보기 한 줄로 */ .mw-boss { height: 124px; right: 6px; bottom: -34px; } .mw-sp.s1 { right: 130px; }
   .mw-wrap { display: flex; flex-direction: column; gap: 10px; overflow: auto; }
   .mw-parts { flex-direction: row; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; overflow: visible; flex: none; }
   .mw-pt { flex-direction: column; gap: 3px; padding: 5px 2px; border-radius: 10px; text-align: center; }
@@ -20429,7 +20430,7 @@ function mwSheet(b, keep) {
   const pop = it?.p ? `<div class="mw-pop" role="dialog"><div class="mw-pc"><h4>🔄 옵션 변경 결과</h4><p class="muted">고르지 않은 쪽은 사라져요</p>
       <div class="mw-cmp"><div><h5>지금 옵션</h5>${mwLines_(it.o, 'sm')}${bbtn('keep', '이전 옵션 유지')}</div><div class="new"><h5>✨ 새 옵션</h5>${mwLines_(it.p, 'sm')}${bbtn('take', '새 옵션 쓰기', '', { main: true })}</div></div><button type="button" class="mw-later" data-x="later">다음에 고를게요</button></div></div>` : '';
   const oddsPop = MWS.odds ? `<div class="mw-pop mw-op" role="dialog"><div class="mw-pc mw-opc"><div class="mw-oph"><h4>확률 보기</h4><button type="button" class="mw-opx" data-x="oddsx" aria-label="닫기">✕</button></div>${mwOddsHtml()}</div></div>` : '';
-  const banner = `<header class="mw-ban"><div class="mw-bt"><h3>거울 마녀의 거울</h3><div class="mw-bc"><span class="mw-have" title="거울 조각"><img src="assets/img/town/b-mwmirror.webp?v=__BUILD__" alt="">거울 조각 <b>${fmtN(have)}</b></span><span class="mw-oddchip" role="button" tabindex="0" data-x="odds">확률 보기</span></div></div><img class="mw-boss" src="assets/img/town/mw-idle.webp?v=__BUILD__" alt=""><i class="mw-sp s1"></i><i class="mw-sp s2"></i><i class="mw-sp s3"></i></header>`;   /* 2026-12-04 사용자: 위에 긴 배너 (제목 · 조각 · 확률 보기 · 보스 그림) */
+  const banner = `<header class="mw-ban"><div class="mw-bt"><h3>거울 마녀의 거울</h3><div class="mw-bc"><span class="mw-have" title="거울 조각"><img src="assets/img/town/b-mwmirror.webp?v=__BUILD__" alt=""><span class="mw-hl">거울 조각</span> <b>${fmtN(have)}</b></span><span class="mw-oddchip" role="button" tabindex="0" data-x="odds">확률 보기</span></div></div><img class="mw-boss" src="assets/img/town/mw-idle.webp?v=__BUILD__" alt=""><i class="mw-sp s1"></i><i class="mw-sp s2"></i><i class="mw-sp s3"></i></header>`;   /* 2026-12-04 사용자: 위에 긴 배너 (제목 · 조각 · 확률 보기 · 보스 그림) */
   bsOpen(b, { cls: 'mwx', tag: '',
     body: `${banner}<div class="mw-wrap"><nav class="mw-parts">${MW_PARTS.map(partBtn).join('')}</nav><div class="mw-det">${detail}</div></div>${pop}${oddsPop}`,
     foot: it?.p ? '' : `<div class="mw-act">${btns}</div>`,
