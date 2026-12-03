@@ -36,7 +36,8 @@ import { Heist } from './heist.js';   // 2026-11-26 💰 분수 도둑 사건
 export { Heist };
 import { CLAUDE_OPEN, claudeOn, claudeSet } from './claude-npc.js';   // 2026-11-25
 import { raidDerive, raidExpPure, raidGold, raidRankMul, RAID as RAID_R, setJobSale, jobSaleOn, WOLF_PET, SKIN_PRESET, JOB_OPEN, JOBS, JOB_REQ, JOB_SK, jobCost, jobPickCost, jobHad, jobOf, jobKills, jobSkHas, jobSkReq, jobFix, kwNeedAsk, kwSplit, CLASSES as KW_CLS, gdgDerive } from '../../assets/js/game-rules.js';   // 2026-11-23 전직 · 황금 던전 버프 빼기
-import { bingoAutoAt } from '../../assets/js/game-rules.js';   // 2026-12-02 빙고 레이스 자동
+import { bingoAutoAt } from '../../assets/js/game-rules.js';
+import { MW_PARTS, MW_KEY, MW_SKIN, mwLines, mwTier, mwRoll } from '../../assets/js/game-rules.js';   // 2026-12-04 거울 마녀 스킨   // 2026-12-02 빙고 레이스 자동
 import { fishGear, farmGear, gTier, GEAR_LV, repriceLife } from '../../assets/js/game-rules.js';   // 2026-11-29 생활 수입 개편
 import { giveExp, JUMP_COIN, NPC_DELIV, HEIST, GRADE_UP, gradeNext, OPT_N, rollOneOpt, SHARD_BACK, shardBackOf, shardOf, SHARD_SHOP, ITEM_NM_MAX, enhSum, RSCROLL, INV_MAX, rerollOpts, JACK, JACK_ON, GDG_LOCK, bingoCoins, HALL_FUND, wishCost, WISH_PICK, WISH_BLESS, WISH_N, WISH_BUFF_MIN, wishBuff, HUNT_TIX, GOLD_DG, gdgCap, gdgSweep, gdgTix } from '../../assets/js/game-rules.js';
 import { maintGet, maintSet, MAINT_MSG } from './maint.js';
@@ -1230,6 +1231,12 @@ const GAME = {
     const D = derive(c), RW = raidReward(c.lv), m = (j.dead ? RAID.deadMul : 1) * (.85 + .3 * Math.min(1, j.share * j.n)) * raidCrowd(j.n10 ?? j.n) * (j.n === 1 ? RAID.solo : 1);   // 2026-11-21 혼자 잡으면 조금 적게 (RAID.solo)
     let gold = Math.round(raidGold(c.lv, j.rank) * (j.dead ? RAID.deadMul : 1)); /* 2026-11-25 사용자: 쓰러지면 골드도 50% */ const rankMul = raidRankMul(j.rank); /* 2026-11-24 골드 = 레벨 × 66,000 × 순위 배율 (인원·혼자·골드 효과는 골드에 안 씀, 경험치는 그대로) */ let exp = Math.round(raidExpPure(c) * m);
     let skin = null, skinLv = 0, skinN = 0; const skins = [];
+    if (j.boss === 'mirror') {   // 2026-12-04 사용자: 거울 마녀는 스킨 대신 거울 조각 (1개 + 30% 확률로 1개 더)
+      const n = 1 + (Math.random() < MW_SKIN.drop2 ? 1 : 0); c.life.mws = (c.life.mws | 0) + n; cntAdd(c, 'mwsGot', n);
+      const gx = giveExp(c, exp); if (gx.gold) { gold += gx.gold; exp = 0; } c.gold += gold - gx.gold; cntAdd(c, 'raidG', gold); c.life.raidGot = start; cntAdd(c, 'raid'); raidStat(c, j); c.hp = D.maxHp; c.hpAt = at;
+      return { raid: { boss: j.boss, gold, exp, up: gx.up, shard: n, skins: [], rankMul, crowd: Math.round((raidCrowd(j.n10 ?? j.n) - 1) * 100), solo: j.n === 1 ? Math.round((1 - RAID.solo) * 100) : 0, dead: j.dead, rank: j.rank, n: j.n, dmg: j.dmg }, log: ['raid', `${gold} ${exp} 거울조각${n}`],
+        chron: ['raid', `${RAID_BOSS[j.boss]?.n || '레이드'} 레이드에 성공했어요!`] };
+    }
     // 2026-11-18 전용 스킨은 무조건 1개, RAID.drop2 확률로 2개. 세트 6부위 중 하나씩. 이미 있으면 개수가 늘어 레벨이 오름
     const nDrop = 1 + (Math.random() < RAID.drop2 ? 1 : 0);
     for (let i = 0; i < nDrop; i++) {
@@ -1388,6 +1395,42 @@ const GAME = {
     const g = gdgTicket(c, at); if (!g.best) fail(400, '아직 다 물리친 스테이지가 없어요. 먼저 한 번 도전해 주세요');
     const gold = gdgSweep(g.best); g.n--; c.gold += gold; cntAdd(c, 'gdgG', gold);
     return { gdgSweep: { gold, best: g.best, left: g.n }, log: ['gdg-sweep', `${g.best}단계 +${gold}`] };
+  },
+  // ═════ 2026-12-04 🪞 거울 마녀 스킨: 거울 조각(life.mws) 1개로 사기 · 옵션 바꾸기(고르기) · 강화 ═════
+  '/api/mw/buy'(c, b) {
+    const p = String(b.part || ''); if (!Object.hasOwn(MW_KEY, p)) fail(400, '잘못된 부위예요');
+    const W = c.life.mwk ||= {}, key = MW_KEY[p]; if (W[p] && c.hats.includes(key)) fail(400, '이미 가지고 있어요');
+    if ((c.life.mws | 0) < MW_SKIN.cost) fail(400, '거울 조각이 모자라요');
+    c.life.mws -= MW_SKIN.cost; if (!c.hats.includes(key)) c.hats.push(key);
+    W[p] = { lv: 1, o: mwRoll(mwLines(1), mwTier(1)) }; cntAdd(c, 'mwsUse');
+    return { mw: { k: 'buy', part: p, it: W[p] }, log: ['mw-buy', p] };
+  },
+  '/api/mw/reroll'(c, b) {
+    const p = String(b.part || ''), it = c.life.mwk?.[p]; if (!it || !c.hats.includes(MW_KEY[p])) fail(400, '아직 없는 부위예요');
+    if (it.p) fail(400, '먼저 지난 옵션 변경 결과를 골라 주세요');
+    if ((c.life.mws | 0) < MW_SKIN.cost) fail(400, '거울 조각이 모자라요');
+    c.life.mws -= MW_SKIN.cost; it.p = mwRoll(mwLines(it.lv), mwTier(it.lv)); cntAdd(c, 'mwsUse'); cntAdd(c, 'mwReroll');
+    return { mw: { k: 'reroll', part: p, it }, log: ['mw-reroll', p] };
+  },
+  '/api/mw/pick'(c, b) {
+    const p = String(b.part || ''), it = c.life.mwk?.[p]; if (!it?.p) fail(400, '고를 옵션이 없어요');
+    if (b.take) it.o = it.p; delete it.p;
+    return { mw: { k: 'pick', part: p, it, take: !!b.take }, log: ['mw-pick', `${p} ${b.take ? 'new' : 'old'}`] };
+  },
+  '/api/mw/enh'(c, b) {
+    const p = String(b.part || ''), it = c.life.mwk?.[p]; if (!it || !c.hats.includes(MW_KEY[p])) fail(400, '아직 없는 부위예요');
+    if (it.p) fail(400, '먼저 옵션 변경 결과를 골라 주세요');
+    if (it.lv >= MW_SKIN.max) fail(400, '이미 최고 레벨이에요');
+    if ((c.life.mws | 0) < MW_SKIN.cost) fail(400, '거울 조각이 모자라요');
+    c.life.mws -= MW_SKIN.cost; cntAdd(c, 'mwsUse'); cntAdd(c, 'mwEnhTry');
+    const ok = Math.random() < MW_SKIN.rate[it.lv];
+    if (ok) {
+      const t0 = mwTier(it.lv); it.lv++; const t1 = mwTier(it.lv);
+      if (t1 > t0) for (const o of it.o) o[2] = Math.min(4, Math.round((o[2] + MW_SKIN.fix) * 100) / 100);   // 세기가 오르면 이미 있던 줄도 조금 보정
+      const add = mwLines(it.lv) - it.o.length; if (add > 0) it.o.push(...mwRoll(add, t1, Math.random, it.o.map(o => o[0])));
+      cntAdd(c, 'mwEnhOk');
+    }
+    return { mw: { k: 'enh', part: p, it, ok }, log: ['mw-enh', `${p} ${it.lv} ${ok ? 'ok' : 'fail'}`] };
   },
   '/api/event/buy'(c, b, at) {
     const S = EVENT_SHOP.bingo, k = String(b.k || ''), it = S.items.find(x => x.k === k);
@@ -2307,6 +2350,7 @@ function cheat(c, k, b, at, env, user) {
   if (k === 'pots') { for (const p of ['s', 'l', 'xl']) c.pots[p] = (c.pots[p] || 0) + 50; c.hp = derive(c).maxHp; return { msg: '물약 50개씩 + 체력 가득' }; }
   if (k === 'titles') { L.titles = TITLES.map(x => x.id); return { msg: `칭호 ${TITLES.length}개 모두 받음` }; }
   if (k === 'skins') { c.hats = [...new Set([...c.hats, ...HATS.map(h => h.id), ...EYE_SKINS.filter(e => e.id !== 'dot').map(e => 'eye:' + e.id), ...SUITS.map(s => 'suit:' + s.id), ...WSKINS.map(wskKey)])]; return { msg: '스킨 모두 받음' }; }
+  if (k === 'mws') { L.mws = (L.mws | 0) + 10; return { msg: '거울 조각 +10 (시험용)' }; }   // 2026-12-04
   if (k === 'rsc') { const R = L.rsc ||= {}; for (const x of [1, 2, 3]) R[x] = (R[x] | 0) + 10; return { msg: '장비 옵션 변경권 3종 +10장씩 (시험용)' }; }
   if (k === 'gus') { L.gus = (L.gus | 0) + 10; return { msg: '등급 업 주문서 +10장 (시험용)' }; }   // 2026-11-25   // 2026-11-24
   if (k === 'jobk') { for (const s of ['sword', 'bow', 'staff']) L.cnt['kw_' + s] = Math.max(L.cnt['kw_' + s] || 0, JOB_REQ.kills); L.kwb = 3; for (const j of Object.keys(JOBS)) L.cnt['kj_' + j] = Math.max(L.cnt['kj_' + j] || 0, 80000); return { msg: `무기별 처치 수 ${JOB_REQ.kills.toLocaleString()} · 직업별 처치 80,000 (전직 시험)` }; }   // 2026-11-23 전직 시험용 (팔라딘 스킨 4부위까지 받게 8만)

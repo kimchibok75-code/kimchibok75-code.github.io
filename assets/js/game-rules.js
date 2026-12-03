@@ -193,6 +193,7 @@ export const HATS = [{ id: 'none', n: '없음', price: 0 }, { id: 'clear', n: '�
   { id: 'jgeneral', n: '⚔️ 장군 투구', price: 0, fk: 1, bgc: 1, fx: { atkP: 1 } },
   { id: 'jscholar', n: '📖 선비 갓', price: 0, fk: 1, bgc: 1, fx: { atkP: 1 } },   // 2026-11-29 조선 세트 (이벤트 상점, 부위마다 이벤트 코인 30개, joseon-skin.py)
   { id: 'maid', n: '🎀 알바왕 머리띠', price: 0, fk: 1, fx: { goldP: 2, hpP: 1, cafeP: 10 } },
+  { id: 'mirror', n: '🪞 거울 마녀 모자', price: 0, fk: 1, mws: 1 },   // 2026-12-04 거울 마녀 (거울 조각으로 삼, 효과는 옵션 life.mwk)
   { id: 'paladin', n: '🛡️ 팔라딘 투구', price: 0, fk: 1, fx: { jsk_paladin: 10 } },
   { id: 'warlock', n: '💀 워록 두건', price: 0, fk: 1, fx: { jsk_warlock: 10 } }, { id: 'wildhunter', n: '🐺 와일드헌터 늑대 두건', price: 0, fk: 1, fx: { jsk_wildhunter: 10 } }];   // 2026-11-23 와일드헌터 세트 (전직관 델빈 '스킨' 탭, 4부위: 두건·갑옷·눈·활)   // 2026-11-23 워록 세트 (전직관 멀린 '스킨' 탭)   // 2026-11-23 팔라딘 세트 (전직관 헤럴드 '스킨' 탭, 4부위: 투구·갑옷·눈·검). jobSk = 팔라딘 스킬 공격력   // 2026-11-22 알바왕(메이드복) 세트: 카페 '알바왕' 탭 보상. 경험치 효과는 넣지 않음 (사용자 요청)   // 2026-11-21 빙고 마스터 (이벤트 상점 이벤트 코인 상점, 효과는 임시)   // 2026-11-21 사냥왕 (사냥꾼 쉼터 보상)   // fk = 낚시점 '낚시왕' 보상 (2026-11-19, 상점에 안 팖)   // 2026-11-18 마법소녀 세트 (스킨샵)   // raid = 레이드에서만 얻음 (상점에 안 팖)
 // 눈 모양 스킨 (가진 것은 hats 목록에 'eye:별' 처럼 저장). dot은 기본
@@ -231,6 +232,7 @@ export const EYE_SKINS = [{ id: 'dot', n: '👀 기본 눈', price: 0 }, { id: '
   { id: 'jgeneral', n: '⚔️ 장군의 눈', price: 0, fk: 1, bgc: 1, fx: { atkP: 1 } },
   { id: 'jscholar', n: '📖 선비의 눈', price: 0, fk: 1, bgc: 1, fx: { atkP: 1 } },
   { id: 'maid', n: '🎀 알바왕 눈', price: 0, fk: 1, fx: { crit: 1, goldP: 1, cafeP: 10 } },
+  { id: 'mirror', n: '🪞 거울 마녀 눈', price: 0, fk: 1, mws: 1 },
   { id: 'paladin', n: '🛡️ 팔라딘 눈', price: 0, fk: 1, fx: { jsk_paladin: 10 } },
   { id: 'warlock', n: '💀 워록 눈', price: 0, fk: 1, fx: { jsk_warlock: 10 } }, { id: 'wildhunter', n: '🐺 와일드헌터 눈', price: 0, fk: 1, fx: { jsk_wildhunter: 10 } }];
 // 의상 스킨 (몸 전체 겉모습, 입으면 갑옷 그림 대신 보임). 가진 것은 c.hats 에 'suit:id', 입은 것은 c.suit
@@ -264,6 +266,7 @@ export const SUITS = [
   { id: 'jgeneral', n: '⚔️ 장군 갑옷', price: 0, fk: 1, bgc: 1, fx: { atkP: 1 } },
   { id: 'jscholar', n: '📖 선비 도포', price: 0, fk: 1, bgc: 1, fx: { atkP: 1 } },
   { id: 'maid', n: '🎀 알바왕 메이드복', price: 0, fk: 1, fx: { hpP: 2, defP: 1, goldP: 1, cafeP: 10 } },
+  { id: 'mirror', n: '🪞 거울 마녀 드레스', price: 0, fk: 1, mws: 1 },
   { id: 'paladin', n: '🛡️ 팔라딘 갑옷', price: 0, fk: 1, fx: { jsk_paladin: 10 } },
   { id: 'warlock', n: '💀 워록 로브', price: 0, fk: 1, fx: { jsk_warlock: 10 } },
   { id: 'wildhunter', n: '🐺 와일드헌터 털 망토', price: 0, fk: 1, fx: { jsk_wildhunter: 10 } },
@@ -357,6 +360,7 @@ export const WSKINS = [
   { t: 'sword', id: 'maid', n: '🎀 알바왕 검', price: 0, fk: 1, fx: { atkP: 1, goldP: 2, cafeP: 10 } },
   { t: 'bow', id: 'maid', n: '🎀 알바왕 활', price: 0, fk: 1, fx: { atkP: 1, goldP: 2, cafeP: 10 } },
   { t: 'staff', id: 'maid', n: '🎀 알바왕 먼지떨이', price: 0, fk: 1, fx: { atkP: 1, goldP: 2, cafeP: 10 } },
+  { t: 'sword', id: 'mirror', n: '🪞 거울 마녀 검', price: 0, fk: 1, mws: 1 }, { t: 'bow', id: 'mirror', n: '🪞 거울 마녀 활', price: 0, fk: 1, mws: 1 }, { t: 'staff', id: 'mirror', n: '🪞 거울 마녀 지팡이', price: 0, fk: 1, mws: 1 },
   { t: 'sword', id: 'paladin', n: '🛡️ 팔라딘 성검', price: 0, fk: 1, fx: { jsk_paladin: 10 } },
   { t: 'staff', id: 'warlock', n: '💀 워록 지팡이', price: 0, fk: 1, fx: { jsk_warlock: 10 } },
   { t: 'bow', id: 'wildhunter', n: '🐺 와일드헌터 늑대 활', price: 0, fk: 1, fx: { jsk_wildhunter: 10 } },
@@ -1353,6 +1357,48 @@ export function skinFx(c) {
   for (const w of WSKINS) add(w, wskKey(w));
   for (const a of ACCS) add(a, 'acc:' + a.id);   // 2026-11-26 악세사리
   if (palSetOn(c)) addFx(fx, { goldP: PAL_SET.gold });   // 2026-11-23 팔라딘 세트 효과
+  addFx(fx, mwFx(c));   // 2026-12-04 거울 마녀 스킨 옵션
+  return fx;
+}
+
+// ═════ 2026-12-04 사용자: 🪞 거울 마녀 스킨 — 레이드 보상 '거울 조각'(life.mws)으로 6부위를 사고, 조각 1개로 옵션 바꾸기 · 강화(Lv.7까지) ═════
+//   저장 life.mwk = { 부위: { lv, o: [[옵션, 굴림 0~1, 세기 단계]…], p: 바꿀 후보(고르기 전) } }. 효과는 그 부위를 가지고만 있으면 붙음 (다른 스킨과 같음)
+//   옵션 값 = (최소 + (최대 − 최소) × 굴림) × 세기 단계 ÷ 4. Lv.7(세기 4)의 최대 = 다른 레이드 스킨 만렙(Lv.10)의 같은 효과 한 줄 값
+export const MW_PARTS = [['hat', '모자', 'mirror'], ['eyes', '눈', 'eye:mirror'], ['suit', '옷', 'suit:mirror'], ['sword', '검', 'wsk:sword:mirror'], ['bow', '활', 'wsk:bow:mirror'], ['staff', '지팡이', 'wsk:staff:mirror']];
+export const MW_KEY = Object.fromEntries(MW_PARTS.map(([p, , k]) => [p, k]));
+export const MW_SKIN = {
+  cost: 1,                                       // 사기 · 옵션 바꾸기 · 강화 모두 거울 조각 1개
+  max: 7,
+  rate: [0, .7, .5, .35, .25, .15, .08],         // 강화 성공 확률: rate[지금 레벨] (Lv.1→2 70% … Lv.6→7 8%). 실패해도 레벨은 그대로 (조각만 사라짐)
+  lines: [0, 1, 2, 2, 3, 3, 4, 4],               // 레벨별 옵션 줄 수 (Lv.2 · 4 · 6에 한 줄씩)
+  tier: [0, 1, 1, 2, 2, 3, 3, 4],                // 레벨별 옵션 세기 단계 (Lv.3 · 5 · 7에 세짐)
+  fix: .5,                                       // 세기가 오를 때 이미 있던 줄도 반 단계 올려 줌 (조금 보정)
+  drop2: .3,                                     // 레이드 보상: 거울 조각 1개 + 30% 확률로 1개 더
+};
+const MO = (n, u, lo, hi, g) => ({ n, u, lo, hi, g });
+export const MW_OPT = {   // [이름, 단위, Lv.7 한 줄 최소, 최대, 묶음]
+  atkP: MO('공격력', '%', 11, 22, '전투'), hpP: MO('최대 체력', '%', 22, 44, '전투'), defP: MO('방어', '%', 16.5, 33, '전투'), crit: MO('치명타', '%p', 5.5, 11, '전투'),
+  critD: MO('치명타 피해', '%', 3, 6, '전투'), aspd: MO('공격 속도', '%', 5.5, 11, '전투'), sp: MO('필살기 확률', '%p', 1.5, 3, '전투'), bossP: MO('보스 피해', '%', 13.5, 27.5, '전투'),
+  eva: MO('회피', '%p', 2.5, 5, '전투'), spdP: MO('이동 속도', '%', 5.5, 11, '전투'), expP: MO('사냥 경험치', '%', 13.5, 27.5, '사냥'), goldP: MO('사냥 골드', '%', 13.5, 27.5, '사냥'),
+  fishP: MO('물고기 값', '%', 5.5, 11, '생활'), farmP: MO('작물 값', '%', 5.5, 11, '생활'), lucky: MO('생활 대박 확률', '%', .3, .6, '생활'), lxAll: MO('생활 경험치', '%', 13.5, 27.5, '생활'),
+  fishSpd: MO('낚시 속도', '%', 11, 22, '생활'), woodSpd: MO('벌목 속도', '%', 11, 22, '생활'), mineSpd: MO('채광 속도', '%', 11, 22, '생활'), growSpd: MO('작물 성장 속도', '%', 11, 22, '생활'),
+  furnSpd: MO('가구 제작 속도', '%', 11, 22, '생활'), accSpd: MO('장신구 제작 속도', '%', 11, 22, '생활'), cookSpd: MO('요리 제작 속도', '%', 11, 22, '생활'), lootP: MO('전리품 확률', '%', 5.5, 11, '생활'),
+  cafeP: MO('카페 알바비 · 팁', '%', 13.5, 27.5, '생활'),
+};
+export const MW_OPT_KEYS = Object.keys(MW_OPT);
+export const mwLines = lv => MW_SKIN.lines[Math.max(0, Math.min(MW_SKIN.max, lv | 0))];
+export const mwTier = lv => MW_SKIN.tier[Math.max(0, Math.min(MW_SKIN.max, lv | 0))];
+export const mwVal = (k, r, t) => { const O = MW_OPT[k]; if (!O) return 0; return Math.round((O.lo + (O.hi - O.lo) * Math.max(0, Math.min(1, r))) * Math.min(4, t) / 4 * 100) / 100; };
+export const mwRange = (k, t) => [mwVal(k, 0, t), mwVal(k, 1, t)];
+export function mwRoll(n, t, rnd = Math.random, not = []) {   // 서로 다른 옵션 n줄 (같은 부위 안에서 겹치지 않음)
+  const pool = MW_OPT_KEYS.filter(k => !not.includes(k)), out = [];
+  for (let i = 0; i < n && pool.length; i++) { const k = pool.splice(Math.floor(rnd() * pool.length), 1)[0]; out.push([k, Math.round(rnd() * 1000) / 1000, t]); }
+  return out;
+}
+export function mwFx(c) {
+  const fx = {}, W = c?.life?.mwk, own = Array.isArray(c?.hats) ? c.hats : []; if (!W) return fx;
+  for (const [p, , key] of MW_PARTS) { const it = W[p]; if (!it || !own.includes(key)) continue;
+    for (const [k, r, t] of it.o || []) if (MW_OPT[k]) fx[k] = Math.round(((fx[k] || 0) + mwVal(k, r, t)) * 100) / 100; }
   return fx;
 }
 // ───────── 📚 도감 센터 (2026-11-20): 물고기 · 스킨 도감은 모은 수 5개마다 효과, 뱃지(이름 왼쪽, 효과 없음) ─────────

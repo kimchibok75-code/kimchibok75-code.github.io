@@ -646,6 +646,17 @@ for (const b of [{ id: 'restaurant', name: '레스토랑', icon: '🍽️', x: 2
   for (const q of BUILDINGS) for (let y = q.y; y < q.y + q.h; y++) for (let x = q.x; x < q.x + q.w; x++) solid[y * MW + x] = 1;
 }
 
+// 36) 2026-12-04 사용자: 🪞 거울 마녀의 거울 (펫샵 왼쪽 아래 풀밭의 바위 자리, 그림 = 레이드의 거울 mw-mirror → b-mwmirror). 거울 조각으로 거울 마녀 스킨을 사고 · 옵션 바꾸기 · 강화
+//     맨 마지막이라 나무 · 돌 번호 그대로 (자리 위 바위는 off)
+{
+  const b = { id: 'mwmirror', name: '거울 마녀의 거울', icon: '🪞', x: 54, y: 19, w: 3, h: 2 };
+  const near = (x, y) => x >= b.x && x < b.x + b.w && y >= b.y && y <= b.y + b.h;
+  for (let k = DECO.length - 1; k >= 0; k--) { const d = DECO[k]; if (near(d.x, d.y)) { solid[d.y * MW + d.x] = 0; DECO.splice(k, 1); } }
+  for (const n of NODES) if (!n.off && near(n.x, n.y)) { n.off = true; solid[n.y * MW + n.x] = 0; }
+  b.door = { x: b.x + 1, y: b.y + b.h }; BUILDINGS.push(b);
+  for (let y = b.y; y < b.y + b.h; y++) for (let x = b.x; x < b.x + b.w; x++) solid[y * MW + x] = 1;
+}
+
 export const JOB_CENTER = { id: 'jobc', name: '전직 센터', icon: '🎖️', x: 34, y: 8, w: 11, h: 4, door: { x: 39, y: 12 } };
 export const GATHER_AREAS = [
   { id: 'smallforest', room: -5, name: '작은 숲', kind: 'tree', rareMul: 1.5, extraMul: 1.5,

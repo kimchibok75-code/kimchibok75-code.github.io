@@ -241,6 +241,54 @@ a.cbg { color: #1e6fe0; font-weight: 800; text-decoration: underline; cursor: po
 /* 2026-12-01 업데이트 보상 창 */ .upr h3 { margin: 0 0 2px; } .upr-s { background: var(--paper-2); border-radius: 12px; padding: 10px 12px; margin: 10px 0; } .upr-s h4 { margin: 0 0 4px; font-size: 14px; } .upr-d { margin: 2px 0 6px; font-size: 13px; } .upr-d.sm { font-size: 12px; color: var(--ink-soft); margin: 6px 0 0; } .upr-lv { display: grid; gap: 6px; } .upr-lr { display: grid; grid-template-columns: 22px 46px 1fr minmax(60px, 1.4fr) 52px; align-items: center; gap: 6px; font-size: 13px; } .upr-lr small { color: var(--ink-soft); font-size: 11.5px; } .upr-lr em { font-style: normal; font-weight: 900; color: #2e7d32; text-align: right; } .upr-bar { height: 8px; border-radius: 99px; background: #e3e0d6; overflow: hidden; } .upr-bar > i { display: block; height: 100%; background: linear-gradient(90deg, #7ccf6a, #2e9e48); } .upr-chips { display: flex; flex-wrap: wrap; gap: 6px; } .upr-chips span { background: #fff; border-radius: 8px; padding: 4px 9px; font-size: 13px; } .upr-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; } .upr-it { display: flex; align-items: center; gap: 6px; background: #fff; border-radius: 8px; padding: 5px 8px; font-size: 13px; } .upr-it b { margin-left: auto; } .upr-ic { width: 32px; height: 32px; object-fit: contain; } .upr-no { display: flex; align-items: center; gap: 6px; justify-content: center; margin-top: 8px; font-size: 13px; }
 /* 2026-12-01 대용량 음식: 그림 왼쪽 아래 초록 원 '대' */ .fd-bw { position: relative; display: inline-flex; flex: none; line-height: 0; vertical-align: middle; } .fd-big { position: absolute; left: -2px; bottom: -2px; width: 1.35em; height: 1.35em; min-width: 15px; min-height: 15px; border-radius: 50%; background: #2e9e48; color: #fff; font-style: normal; font-weight: 900; font-size: 10px; line-height: 1; display: grid; place-items: center; box-shadow: 0 0 0 1.5px #fff; pointer-events: none; } .fd-bigt { position: absolute; left: 2px; top: 2px; font-size: 10px; font-weight: 900; line-height: 1; padding: 2px 4px; border-radius: 6px; background: #c8692b; color: #fff; }
 /* 2026-11-27 내 요리 인벤토리 */ .fd-cats { margin: 4px 0 8px; flex-wrap: wrap; } .fd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; } .fd-cell { position: relative; aspect-ratio: 1; display: grid; place-items: center; border: 2px solid #e2dccd; border-radius: 12px; background: #fffaf0; cursor: pointer; padding: 6px; } .fd-cell.on { border-color: #e0a21b; background: #fff1c7; box-shadow: 0 0 0 2px #f6cf5d inset; } .fd-cell.perm { background: linear-gradient(#fffbea, #fff0c2); border-color: #e6c46a; } .fd-ci { width: 100%; height: 100%; object-fit: contain; } .fd-ce { font-size: 30px; } .fd-n { position: absolute; right: 4px; bottom: 2px; font-size: 12px; font-weight: 900; text-shadow: 0 0 3px #fff, 0 0 3px #fff; } .fd-ex { position: absolute; right: 2px; top: 1px; font-size: 15px; filter: drop-shadow(0 1px 0 #fff); } .fd-on { position: absolute; left: 3px; top: 3px; font-size: 9.5px; font-weight: 800; color: #fff; background: #2f8f45; border-radius: 6px; padding: 0 4px; } .fd-det { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 10px; border: 2px solid #e6c46a; border-radius: 14px; background: #fffaf0; } .fd-det > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; } .fd-det small { font-size: 12px; color: #6e6250; } .fd-det .cf-wear { color: #c0611a; font-weight: 800; } .fdpop > div { display: flex; flex-direction: column; gap: 6px; } .fdp-r { display: flex; gap: 8px; align-items: center; } .fdp-ic { width: 34px; height: 34px; object-fit: contain; flex: none; } .fdp-r > div { display: flex; flex-direction: column; } .bufpop .fdp-r b { font-size: 15px; } .bufpop .fdp-r em { font-size: 13px; } .bufpop.fdpop > div { gap: 8px; } .lb-dev { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin: 0 0 8px; padding: 6px 8px; border: 2px dashed #e0a21b; border-radius: 10px; background: #fff8e1; font-size: 12.5px; font-weight: 800; } .lb-dev .g-rare { border-color: #4a8fe0; color: #2a62a8; } .lb-dev .g-legend { border-color: #e0a21b; color: #a86a00; }
+/* 2026-12-04 🪞 거울 마녀의 거울 (mw-): PC = 부위 목록 · 자세히 · 확률 3칸 / 휴대폰 = 위 부위 칩 · 자세히 · 아래 고정 버튼 · 확률 탭 */
+.sheet:has(> .bs.mwx) { width: min(1180px, 100%) !important; height: min(760px, calc(100% - 20px)); }
+.bs.mwx { display: flex; flex-direction: column; height: 100%; min-height: 0; position: relative; }
+.bs.mwx .bs-body { flex: 1; min-height: 0; display: block; }
+.mw-have { display: inline-flex; align-items: center; gap: 4px; padding: 4px 12px; border-radius: 999px; background: #efe4ff; border: 2px solid #b98af0; font-size: 16px; color: #4a2380; }
+.mw-pc3 { display: grid; grid-template-columns: 210px minmax(0, 1fr) 330px; gap: 12px; height: 100%; min-height: 0; }
+.mw-parts { display: flex; flex-direction: column; gap: 6px; overflow: auto; min-height: 0; }
+.mw-pt { position: relative; display: flex; align-items: center; gap: 10px; padding: 6px 10px; border: 2px solid #e2d6f3; border-radius: 12px; background: #fff; text-align: left; cursor: pointer; }
+.mw-pt canvas { width: 52px; height: 52px; flex: none; border-radius: 10px; background: linear-gradient(#f4ecff, #e6d8fb); }
+.mw-pt span { display: flex; flex-direction: column; } .mw-pt b { font-size: 15px; } .mw-pt small { font-size: 12px; color: var(--ink-soft); }
+.mw-pt.on { border-color: #8a4fd0; background: #f6efff; box-shadow: 0 0 0 2px rgba(138,79,208,.18); } .mw-pt.no canvas { opacity: .45; filter: grayscale(.6); }
+.mw-w { position: absolute; right: 6px; top: 4px; font-style: normal; font-size: 10px; font-weight: 800; color: #fff; background: #8a4fd0; border-radius: 999px; padding: 1px 6px; }
+.mw-det { display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow: auto; padding-right: 2px; }
+.mw-hero { display: flex; gap: 14px; align-items: center; padding: 12px; border-radius: 14px; background: linear-gradient(135deg, #2a1640, #5a2f8a); color: #f3e8ff; }
+.mw-hero h4 { margin: 0 0 4px; font-size: 18px; } .mw-hero .muted { color: #d9c4f5; margin: 4px 0 0; font-size: 13px; }
+.mw-big { width: 120px; height: 120px; flex: none; border-radius: 14px; background: radial-gradient(circle at 50% 45%, #fff6 0, #c9a6ff44 45%, transparent 70%); }
+.mw-lvb { font-size: 13px; background: #ffd86b; color: #4a2a00; border-radius: 999px; padding: 1px 8px; margin-left: 4px; }
+.mw-lv { display: flex; gap: 4px; } .mw-lv i { width: 16px; height: 8px; border-radius: 4px; background: #ffffff33; } .mw-lv i.on { background: linear-gradient(90deg, #ffd86b, #ff9ad8); }
+.mw-h { margin: 2px 0 0; font-size: 14px; }
+.mw-opts { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.mw-o { padding: 8px 10px; border-radius: 10px; background: #fff; border: 1px solid #e6dcf3; border-left: 5px solid #d9534f; }
+.mw-o.g-hunt { border-left-color: #e0a21b; } .mw-o.g-life { border-left-color: #4caf50; } .mw-o.lock { color: var(--ink-soft); border-left-color: #c8c2d2; background: #f7f5fa; font-size: 13px; }
+.mw-on { display: flex; justify-content: space-between; gap: 8px; } .mw-on b { font-size: 14px; } .mw-ov { font-weight: 900; color: #6a2fb8; font-size: 15px; }
+.mw-ob { height: 6px; border-radius: 3px; background: #eee6f7; margin: 5px 0 3px; overflow: hidden; } .mw-ob i { display: block; height: 100%; background: linear-gradient(90deg, #b98af0, #8a4fd0); }
+.mw-o small { font-size: 11px; color: var(--ink-soft); }
+.mw-opts.sm .mw-o { padding: 6px 8px; } .mw-opts.sm .mw-on b, .mw-opts.sm .mw-ov { font-size: 13px; }
+.mw-act { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: auto; padding-top: 6px; }
+.mw-res { padding: 10px 12px; border-radius: 12px; font-weight: 800; text-align: center; animation: mwRes .5s ease-out; } .mw-res.ok { background: #fff4d0; color: #7a4b00; border: 2px solid #ffcf4a; } .mw-res.no { background: #f3eef7; color: #5b4a6b; border: 2px solid #cbbbd9; }
+@keyframes mwRes { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
+.mw-side { min-height: 0; overflow: auto; border-left: 1px solid #e6dcf3; padding-left: 12px; } .mw-sh { margin: 0 0 6px; position: sticky; top: 0; background: var(--paper, #fff); padding: 4px 0; z-index: 1; }
+.mw-odds h4 { margin: 12px 0 4px; font-size: 14px; } .mw-odds h4:first-child { margin-top: 0; } .mw-odds p { margin: 2px 0; font-size: 12.5px; } .mw-n { color: var(--ink-soft); font-size: 12px !important; }
+.mw-t { width: 100%; border-collapse: collapse; font-size: 12px; margin: 4px 0; } .mw-t th, .mw-t td { padding: 3px 4px; border-bottom: 1px solid #eee6f7; text-align: center; white-space: nowrap; } .mw-t th { background: #f4ecff; } .mw-t td:first-child { text-align: left; }
+.mw-tr td { font-size: 11px; }
+.mw-pop { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; background: rgba(20,8,32,.55); border-radius: inherit; padding: 12px; }
+.mw-pc { width: min(640px, 100%); max-height: 100%; overflow: auto; background: #fff; border-radius: 16px; padding: 14px; box-shadow: 0 10px 40px rgba(0,0,0,.35); }
+.mw-pc h4 { margin: 0; } .mw-cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; } .mw-cmp > div { display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 12px; background: #f6f3fa; } .mw-cmp > div.new { background: #f1e7ff; outline: 2px solid #b98af0; } .mw-cmp h5 { margin: 0; }
+@media (max-width: 760px) {
+  .sheet:has(> .bs.mwx) { height: calc(100% - 12px); }
+  .mw-m { display: flex; flex-direction: column; gap: 8px; }
+  .mw-m .mw-parts { flex-direction: row; overflow-x: auto; overflow-y: hidden; padding-bottom: 4px; scroll-snap-type: x mandatory; }
+  .mw-m .mw-pt { flex: none; flex-direction: column; gap: 2px; padding: 6px; width: 76px; text-align: center; scroll-snap-align: start; } .mw-m .mw-pt span { align-items: center; } .mw-m .mw-pt canvas { width: 46px; height: 46px; } .mw-m .mw-pt b { font-size: 13px; } .mw-m .mw-pt small { font-size: 11px; }
+  .mw-m .mw-w { right: 2px; top: 2px; font-size: 9px; }
+  .mw-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: #eee6f7; border-radius: 12px; padding: 4px; } .mw-seg button { border: 0; border-radius: 9px; padding: 9px 0; font-weight: 800; background: none; font-size: 14px; } .mw-seg button.on { background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.12); color: #5a2a9a; }
+  .mw-big { width: 88px; height: 88px; } .mw-hero { padding: 10px; gap: 10px; } .mw-hero h4 { font-size: 16px; }
+  .bs.mwx .bs-foot .mw-act { grid-template-columns: 1fr 1fr; margin: 0; padding: 0; } .bs.mwx .bs-foot .mw-act > :first-child:last-child { grid-column: 1 / -1; }
+  .mw-cmp { grid-template-columns: 1fr; } .mw-pop { align-items: end; padding: 0; } .mw-pc { border-radius: 16px 16px 0 0; max-height: 88%; }
+  .mw-tr { display: block; overflow-x: auto; }
+}
 /* 2026-11-27 🍽️ 레스토랑 · 🪚 공방 개편 REV 02 (rs-) */
 .sheet:has(> .bs.rs) { width: min(960px, 100%) !important; height: min(720px, calc(100% - 20px)); background: #f6f7f1; }
 .bs.rs .bs-head { min-height: 48px; display: block; padding-right: 300px; } .bs.rs .bs-head .bs-ic { display: none; } .bs.rs .bs-head h3 { font-size: 24px; } .bs.rs .bs-head p { color: var(--ink-soft); font-size: 13px; }
@@ -3760,6 +3808,7 @@ var LF5 = { on: false };   // 2026-11-25 생활 시험 5배속 (테스트 서버
 const LF_X = 10, lf5k = () => (LF5.on ? LF_X : 1);   // 2026-11-27 사용자: 5배속 → 10배속
 import { vfxUp, vfxCast, vfxHit, vfxDraw, vfxClear, vfxEnv, vfxLevel, vfxTint, vfxOn, lite, fairyStart, fairyFollow, fairyShot } from './assets/js/game-vfx.js?v=__BUILD__';   // 2026-11-21 스킬 이펙트
 import { fishGear, farmGear, GEAR_LV, cafeCap, cafeLvRaw, FISH_TV, CROP_TV, gTier, rollFish, rollCrop, fishWait, FISH_PRICE_MAX } from './assets/js/game-rules.js?v=__BUILD__';   // 2026-11-29 생활 수입 개편 · 레벨 제한
+import { MW_PARTS, MW_KEY, MW_SKIN, MW_OPT, MW_OPT_KEYS, mwLines, mwTier, mwVal, mwRange } from './assets/js/game-rules.js?v=__BUILD__';   // 2026-12-04 거울 마녀 스킨
 import { JOB_SK_KILLS, PULL_NS, RAID_GOLD, NPC_N, setJobSale, jobSaleOn, JOB_SALE, wishCd, wishReadyAt, WOLF_PET, wolfPick, wolfPetOf, SKIN_PRESET, JOB_KING, kwNeedAsk, JOB_OPEN, JOBS, JOB_REQ, JOB_SK, JOB_SKD, jobSkEff, jobSkDef, JOB_AW, jobCost, jobPickCost, jobHad, jobOf, jobKills, jobSkN, jobSkHas, jobSkReq, jobSkOk, jobReady, gdgDerive } from './assets/js/game-rules.js?v=__BUILD__';   // 2026-11-23 전직 · 황금 던전 버프 빼기
 import { jfxSoftHit, jfxBarrUpdate, jfxBarrStop, jfxBarr, jfxBarrPulse, jfxBarrEnd, jfxLureCast, jfxLureEnd, jfxLure, jfxStreak, jfxBarrCast, jfxGhostStep, jfxPet, SUMMON_SLOTS, JOB_COL, jfxLoad, jfxArt, jfxEmb, jfxLevel, jfxOn, jfxAggro, jfxStormCast, jfxStormHit, jfxAwake, jfxAura, jfxPull, jfxDrawGround, jfxDraw, jfxClear, jfxSanctCast, jfxSanct, jfxSanctEnd, jfxDrag, jfxJudgeCast, jfxJudgeHit, jfxLightSlash, SANCT_R, jfxGraspCast, jfxGrasp, jfxGraspEnd, jfxCurseCast, jfxCurse, jfxCurseHit, jfxHerdCast, jfxHerd, jfxHerdEnd, jfxGustStart, jfxGustTick, jfxGustDraw, jfxWildHit, jfxRide, RIDE_UP } from './assets/js/game-jobfx.js?v=__BUILD__';   // 2026-11-23 전직 스킬 연출 · 소환수 이미지 슬롯
 import { iconize, preloadIcons, fillTextIco, measureTextIco, drawIco, emojiKey, ico, icoImgFlat, setIconOverride } from './assets/js/game-icons.js?v=__BUILD__';
@@ -3871,7 +3920,7 @@ function armor7(n, bob) { const [w, h] = A7[n], W = 27, H = W * h / w; return im
 function boot7(n, cx, by) { const [w, h] = A7[n], W = 8.6, H = W * h / w; return imgPart(n, cx - W / 2, by - H, W, H); }
 // 2026-11-20 의상 스킨을 입으면 신발 색을 의상에 맞춤. 코드로 그린 의상은 직접 고른 색, 그림 의상은 그림 아래쪽 색을 뽑아 어둡게
 const SUIT_SHOE = { hoodie: '#f0efe9', hanbok: '#c94f6d', apron: '#6b4a2e', tux: '#16181d', knight: '#7a5636', cabbage: '#3d7a35' };
-const SUIT_IMG = { jking: 'jk-suit', jqueen: 'jq-suit', jgeneral: 'jg-suit', jscholar: 'js-suit', office: 'ow-suit', carrot: 'cj-suit', enhking: 'ek-suit', winter: 'wt-suit', mecha: 'mc-suit', cheetah: 'ch-suit', wind: 'wd-suit', paladin: 'pl-suit', warlock: 'wls-suit', wildhunter: 'whs-suit', jcw: 'jw-suit', jca: 'ja-suit', jcm: 'jm-suit', lich: 'lc-suit', rdragon: 'rd-suit', ogre: 'og-suit', magic: 'mg-suit', cyber: 'cy-suit', huntking: 'hk-suit', bingom: 'bm-suit', maid: 'md-suit', fishking: 'fk-suit', mineking: 'mk-suit', lumberking: 'wk-suit', farmking: 'fa-suit' };
+const SUIT_IMG = { mirror: 'mws-suit', jking: 'jk-suit', jqueen: 'jq-suit', jgeneral: 'jg-suit', jscholar: 'js-suit', office: 'ow-suit', carrot: 'cj-suit', enhking: 'ek-suit', winter: 'wt-suit', mecha: 'mc-suit', cheetah: 'ch-suit', wind: 'wd-suit', paladin: 'pl-suit', warlock: 'wls-suit', wildhunter: 'whs-suit', jcw: 'jw-suit', jca: 'ja-suit', jcm: 'jm-suit', lich: 'lc-suit', rdragon: 'rd-suit', ogre: 'og-suit', magic: 'mg-suit', cyber: 'cy-suit', huntking: 'hk-suit', bingom: 'bm-suit', maid: 'md-suit', fishking: 'fk-suit', mineking: 'mk-suit', lumberking: 'wk-suit', farmking: 'fa-suit' };
 const SHOE_MEM = {};
 function suitShoe(id) {
   if (!id) return null; if (SUIT_SHOE[id]) return SUIT_SHOE[id]; if (SHOE_MEM[id]) return SHOE_MEM[id];
@@ -3990,11 +4039,12 @@ const WHS = {hat: [-26.6, -67.4, 53.2, 46.9], /* 2026-11-23 사용자: 모자 �
 const EKS = { hat: [-22, -59.25, 44.5, 40.75], suit: [-8.75, -23.25, 18.75, 19.25], eyes: [-12.25, -34.5, 24.5, 10.75], sword: [-7.375, -29.5, 15.125, 40.25], bow: [-10.875, -19.875, 15.375, 39.875], staff: [-13.75, -35.625, 27.375, 46.75] };   // 2026-11-24 강화왕 (enhking-skin.py, meta.json ek)
 const OWS_ = { hat: [-23.25, -63.25, 47.25, 39.75], /* 2026-11-29 사용자: 머리 한참 올림 → 살짝 내림 */ suit: [-8.25, -23.25, 17.75, 19.25], eyes: [-11.35, -37.1, 22.45, 14], /* 눈 1.3배 + 1 올림 */ sword: [-6.375, -29.5, 13, 40.25], bow: [-12.625, -19.875, 19, 39.875], staff: [-7.875, -35.625, 15.625, 46.75] };   // 2026-11-29 직장인 세트 (스킨샵, shop-skin2.py) (meta 'ow')
 const CJS_ = { hat: [-21.6, -64.4, 43.2, 48.9], /* 2026-11-29 사용자: 모자 1.2배 + 3 내림 */ suit: [-8.25, -23.25, 17.5, 19.25], eyes: [-13, -38.1, 26, 14], /* 눈 1.3배 + 2 올림 */ sword: [-7.375, -29.5, 15.25, 40.25], bow: [-16.78, -16.33, 27.3, 32.9], /* 2026-11-29 사용자: 활 1.4배 (가운데 그대로) */ staff: [-13.875, -35.625, 27.625, 46.75] };   // 2026-11-29 당근 잠옷 세트 (스킨샵, shop-skin2.py) (meta 'cj')
+const MWX_ = {hat: [-23.25, -53.0, 47.25, 34.5], suit: [-11.25, -23.25, 23.5, 19.25], eyes: [-12.25, -34.5, 24.5, 10.75], sword: [-11.125, -27.875, 22.625, 37.0], bow: [-12.875, -16.375, 19.5, 32.875], staff: [-15.375, -30.875, 30.625, 37.375]};   // 2026-12-04 거울 마녀 스킨 (mirror-skin.py, 거울 조각으로 삼)
 const JKS_ = { hat: [-22.5, -71.25, 45.5, 40.75], suit: [-11.66, -25.06, 24.06, 22.87], /* 2026-11-29 사용자: 익선관 한참 + 조금 더 올림 · 옷 1.1배 → 1.19배 */ eyes: [-14.75, -34.25, 29.5, 10.5], sword: [-8.875, -29.5, 18.25, 40.25], bow: [-10.625, -19.875, 15.125, 39.875], staff: [-12.5, -35.625, 24.875, 46.625] };   // 2026-11-29 조선 세트 jking (이벤트 상점, joseon-skin.py) (meta 'jk')
 const JQS_ = { hat: [-27.98, -65.9, 56.7, 47.4], /* 2026-11-29 사용자: 머리 1.2배 (아래 끝 그대로) */ suit: [-10.43, -24.7, 21.85, 22.14], /* 옷 1.15배 */ eyes: [-13.25, -34.5, 26.25, 10.75], sword: [-8.5, -29.5, 17.375, 40.25], bow: [-12.375, -19.875, 18.5, 39.875], staff: [-12.875, -35.625, 25.625, 46.75] };   // 2026-11-29 조선 세트 jqueen (이벤트 상점, joseon-skin.py) (meta 'jq')
 const JGS_ = { hat: [-27, -73.3, 54.76, 52.8], /* 2026-11-29 투구 조금 더 크게(×1.08) + 6 내림 */ suit: [-10.24, -24.21, 21.73, 21.18], /* 2026-11-29 사용자: 투구 1.2배 + 한참 올림 · 옷 1.1배 */ eyes: [-14.25, -34.5, 28.25, 10.75], sword: [-8.875, -29.5, 18.125, 40.25], bow: [-11.25, -19.875, 16.25, 39.875], staff: [-13.875, -35.625, 27.5, 46.75] };   // 2026-11-29 조선 세트 jgeneral (이벤트 상점, joseon-skin.py) (meta 'jg')
 const JSS_ = { hat: [-23.25, -68.25, 47.25, 31.75], /* 2026-11-29 사용자: 갓 한참 올림 × 2 */ suit: [-9.75, -23.25, 20.25, 19.25], eyes: [-14.5, -34.5, 29.5, 10.75], sword: [-7.875, -29.5, 16, 40.25], bow: [-10.5, -19.875, 14.75, 39.875], staff: [-12.875, -35.625, 25.625, 46.75] /* 2026-11-29 합죽선: 원본을 좌우 넉넉히 다시 자름 (오른쪽 끝이 잘렸었음), 손 위치 원래대로 */ };   // 2026-11-29 조선 세트 jscholar (이벤트 상점, joseon-skin.py) (meta 'js')
-const TSK = { jking: ['jk', JKS_], jqueen: ['jq', JQS_], jgeneral: ['jg', JGS_], jscholar: ['js', JSS_], office: ['ow', OWS_], carrot: ['cj', CJS_], enhking: ['ek', EKS], winter: ['wt', WTS_], mecha: ['mc', MCS_], cheetah: ['ch', CHS_], wind: ['wd', WDS_], paladin: ['pl', PLS], warlock: ['wls', WLS], wildhunter: ['whs', WHS], jcw: ['jw', JWS], jca: ['ja', JAS], jcm: ['jm', JMS], lich: ['lc', LCS], maid: ['md', MDS], bingom: ['bm', BMS], huntking: ['hk', HKS], cyber: ['cy', CYS], ogre: ['og', OGS], magic: ['mg', MGS], fishking: ['fk', FKS], mineking: ['mk', MKS], lumberking: ['wk', WKS], farmking: ['fa', FAS] };
+const TSK = { mirror: ['mws', MWX_], jking: ['jk', JKS_], jqueen: ['jq', JQS_], jgeneral: ['jg', JGS_], jscholar: ['js', JSS_], office: ['ow', OWS_], carrot: ['cj', CJS_], enhking: ['ek', EKS], winter: ['wt', WTS_], mecha: ['mc', MCS_], cheetah: ['ch', CHS_], wind: ['wd', WDS_], paladin: ['pl', PLS], warlock: ['wls', WLS], wildhunter: ['whs', WHS], jcw: ['jw', JWS], jca: ['ja', JAS], jcm: ['jm', JMS], lich: ['lc', LCS], maid: ['md', MDS], bingom: ['bm', BMS], huntking: ['hk', HKS], cyber: ['cy', CYS], ogre: ['og', OGS], magic: ['mg', MGS], fishking: ['fk', FKS], mineking: ['mk', MKS], lumberking: ['wk', WKS], farmking: ['fa', FAS] };
 const HAT_NOHAIR = new Set(['office']);   // 2026-11-29 사용자: 직장인 머리는 그 자체가 머리카락이라 헤어를 늘 숨김 (뒷머리까지)
 // 예전 메모:   // 늘 헤어를 숨길 모자 (2026-11-18: 비움 — 헤어는 '모자를 써도 헤어 보이기' 체크로만 정함)
 function wskParts(type, id) {
@@ -4074,7 +4124,7 @@ function suitParts(id, bob, hy) {
         { path: E(-8.6, y + 2, 3.8, 3), c: '#9aa5b1' }, { path: E(8.6, y + 2, 3.8, 3), c: '#9aa5b1' }); break;
     case 'cabbage': sl = '#bfe39a'; F.push(body('#bfe39a'), { flat: 1, path: R(-.5, y + 2, 1, 11, .5), c: 'rgba(255,255,255,.6)' }, { flat: 1, path: PG([[0, y + 7], [-5, y + 4], [-5, y + 5.2], [0, y + 8.5]]), c: 'rgba(255,255,255,.45)' },
       ...[-8, -3, 3, 8].map(x => ({ path: E(x, y + 1, 3.8, 2.6, x * .06), c: '#7fcf6a' }))); break;
-    case 'jking': case 'jqueen': case 'jgeneral': case 'jscholar': case 'office': case 'carrot': case 'enhking': case 'wind': case 'cheetah': case 'mecha': case 'winter': case 'jcw': case 'jca': case 'jcm': case 'lich': case 'ogre': case 'magic': case 'fishking': case 'mineking': case 'lumberking': case 'farmking': case 'cyber': case 'huntking': case 'bingom': case 'maid': case 'paladin': case 'warlock': case 'wildhunter': { sl = { jking: '#b3262e', jqueen: '#b3262e', jgeneral: '#2d3248', jscholar: '#2d3248', office: '#e8e6ea', carrot: '#f7e6d2', enhking: '#6b4a34', winter: '#7a2a36', mecha: '#d9dde3', cheetah: '#c99a3a', wind: '#bfe6e0', paladin: '#e6e9f0', warlock: '#2e1a44', wildhunter: '#3a3238', jcw: '#3b3f4f', jca: '#4f7a34', jcm: '#3f3f9a', lumberking: '#5a7d3a', lich: '#5b6f8f', maid: '#2b2530', ogre: '#7d9a3c', magic: '#f7b6cf', cyber: '#e9eef3', huntking: '#7a5232', bingom: '#3a2f5a', fishking: '#e9d9b0', mineking: '#d9a441', farmking: '#3f6f9a' }[id]; const [pf, ps] = TSK[id];
+    case 'mirror': case 'jking': case 'jqueen': case 'jgeneral': case 'jscholar': case 'office': case 'carrot': case 'enhking': case 'wind': case 'cheetah': case 'mecha': case 'winter': case 'jcw': case 'jca': case 'jcm': case 'lich': case 'ogre': case 'magic': case 'fishking': case 'mineking': case 'lumberking': case 'farmking': case 'cyber': case 'huntking': case 'bingom': case 'maid': case 'paladin': case 'warlock': case 'wildhunter': { sl = { mirror: '#3a2456', jking: '#b3262e', jqueen: '#b3262e', jgeneral: '#2d3248', jscholar: '#2d3248', office: '#e8e6ea', carrot: '#f7e6d2', enhking: '#6b4a34', winter: '#7a2a36', mecha: '#d9dde3', cheetah: '#c99a3a', wind: '#bfe6e0', paladin: '#e6e9f0', warlock: '#2e1a44', wildhunter: '#3a3238', jcw: '#3b3f4f', jca: '#4f7a34', jcm: '#3f3f9a', lumberking: '#5a7d3a', lich: '#5b6f8f', maid: '#2b2530', ogre: '#7d9a3c', magic: '#f7b6cf', cyber: '#e9eef3', huntking: '#7a5232', bingom: '#3a2f5a', fishking: '#e9d9b0', mineking: '#d9a441', farmking: '#3f6f9a' }[id]; const [pf, ps] = TSK[id];
       if (ART[pf + '-suit']) { F.push(imgPart(pf + '-suit', ps.suit[0], y + ps.suit[1] + 20, ps.suit[2], ps.suit[3])); break; }
       F.push(body(sl)); break; }
     case 'sauna': sl = '#f08a3c'; F.push(body('#f39a4a'), { flat: 1, path: R(-9, y + 7, 18, 1.6, 0), c: '#d9742a' }); break;   // 2026-11-28 사우나 옷 (주황, 스킨샵엔 없음)
@@ -4526,7 +4576,7 @@ const ART = {};
 const MON_MO = { cknight: { atk: [.473, 0], dead: [.554, 0] }, gdrone: { atk: [.345, 0], dead: [.497, 0] }, cdoll: { atk: [.458, 0], dead: [.488, 0] }, clord: { atk: [.502, 0], dead: [.467, 0] }, grimoire: { atk: [.514, 0], dead: [.499, 0] }, inkm: { atk: [.528, 0], dead: [.548, 0] }, pgolem: { atk: [.48, 0], dead: [.476, 0] }, keeper: { atk: [.502, 0, .75, .85], dead: [.468, 0] } /* 2026-11-24 사용자: 금서의 관리자 공격 모션이 너무 커서 크기 ×.85 · 가로는 ×.75 (셋째 · 넷째 값 = 가로 · 세로 배율) */, flizard: { atk: [.499, 0], dead: [.502, 0] }, lslime: { atk: [.568, 0], dead: [.508, 0] }, vscorp: { atk: [.495, 0], dead: [.537, 0] }, lgiant: { atk: [.515, -1], dead: [.486, 0] },
   swolf: { atk: [.501, 0], dead: [.51, 0] }, fspider: { atk: [.499, 0], dead: [.509, 0] }, ispirit: { atk: [.497, 0], dead: [.47, 0] }, troll: { atk: [.562, 0], dead: [.513, 0] } };   // 2026-11-22 설원 (발 자리 = 눈 가운데가 기본 그림과 같은 곳)
 const MON_IMG = ['cknight', 'gdrone', 'cdoll', 'clord', 'grimoire', 'inkm', 'pgolem', 'keeper', 'ggoblin', 'gspider', 'ggolem', 'mimic', 'rat', 'hen', 'boar', 'wolf', 'shroom', 'vine', 'eagle', 'turtle', 'golem', 'drone', 'guard', 'fixbot', 'kingboar', 'bear', 'lord', 'boss', 'bat', 'spider', 'ogolem', 'mole', 'snake', 'croc', 'slime', 'cobra', 'flizard', 'lslime', 'vscorp', 'lgiant', 'swolf', 'fspider', 'ispirit', 'troll'];   // 2026-11-20 사용자 몬스터 그림 (mon-art.py), 2026-11-22 화산·설원
-const ART_N = ['sauna-hat', ...ACCS.map(a => 'ac-' + a.id), 'sign', 'sign-smallforest', 'sign-rockvalley', 'd-head', 'og-head', 'lk-head', 'fx-lich', ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'lc-' + n), ...FIELDS.map(f => 'hbg-' + f.id), ...MON_IMG.map(k => 'mon-' + k), ...Object.keys(MON_MO).flatMap(k => ['atk', 'dead'].map(m => `mon-${k}-${m}`)), 'fx-dragon', 'fx-ogre', 'fx-fishking', 'fx-farmking', 'fx-magic', 'fx-huntking', 'fx-cyber', 'fx-bingom', 'fx-maid', 'fx-paladin', 'b-farmrank', 'b-suggest', 'b-beginner', 'b-tips', 'b-aquarium', 'aq-front', 'aq-water', 'aq-surf', 'b-croprank', 'b-cafeboard', 'b-auction', 'b-workshop', 'b-jeweler', 'b-restaurant', 'b-sauna', 'b-petshop', 'b-crystal', 'b-dex', 'bench', 'soon-sign', 'b-tower', 'b-kfr', 'dportal', 'dportal-hole', 'b-gacha', 'b-cafe', 'b-skin', 'b-hall', 'b-smith', 'b-fishshop', 'b-fishrank', 'b-lumber', 'b-quarry', 'b-farmshed', 'farm', 'fountain', 'fountain-water', ...[1, 2, 3, 4, 5, 6, 7, 8].map(i => 'hair-' + i),
+const ART_N = ['sauna-hat', ...ACCS.map(a => 'ac-' + a.id), 'sign', 'sign-smallforest', 'sign-rockvalley', 'd-head', 'og-head', 'lk-head', 'fx-lich', ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'lc-' + n), ...FIELDS.map(f => 'hbg-' + f.id), ...MON_IMG.map(k => 'mon-' + k), ...Object.keys(MON_MO).flatMap(k => ['atk', 'dead'].map(m => `mon-${k}-${m}`)), 'fx-dragon', 'fx-ogre', 'fx-fishking', 'fx-farmking', 'fx-magic', 'fx-huntking', 'fx-cyber', 'fx-bingom', 'fx-maid', 'fx-paladin', 'b-farmrank', 'b-suggest', 'b-beginner', 'b-tips', 'b-aquarium', 'aq-front', 'aq-water', 'aq-surf', 'b-croprank', 'b-cafeboard', 'b-auction', 'b-workshop', 'b-jeweler', 'b-restaurant', 'b-sauna', 'b-petshop', 'b-mwmirror', ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'mws-' + n), 'b-crystal', 'b-dex', 'bench', 'soon-sign', 'b-tower', 'b-kfr', 'dportal', 'dportal-hole', 'b-gacha', 'b-cafe', 'b-skin', 'b-hall', 'b-smith', 'b-fishshop', 'b-fishrank', 'b-lumber', 'b-quarry', 'b-farmshed', 'farm', 'fountain', 'fountain-water', ...[1, 2, 3, 4, 5, 6, 7, 8].map(i => 'hair-' + i),
   ...[1, 2, 3, 4, 5].map(i => 'tree-' + i), ...[1, 2, 3, 4, 5, 6, 7, 8].flatMap(i => ['house-' + i, 'house-' + i + '-roof']),
   'rd-hat', 'rd-suit', 'rd-sword', 'rd-bow', 'rd-staff', 'portal', 'portal-hole',
   ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'og-' + n), ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'wt-' + n), ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'jk-' + n), ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'jq-' + n), ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'jg-' + n), ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'js-' + n), ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'ow-' + n), ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'cj-' + n), ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'mc-' + n), ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'ch-' + n), ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'wd-' + n), ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].flatMap(n => ['ek-' + n, 'mg-' + n, 'fk-' + n, 'mk-' + n, 'wk-' + n, 'fa-' + n, 'cy-' + n, 'hk-' + n, 'bm-' + n, 'md-' + n]), ...['berserker', 'paladin', 'ranger', 'wildhunter', 'summoner', 'warlock'].map(j => 'emb-' + j), 'pal-sword', 'pal-circle', 'pal-circle2', 'wl-circle', 'wl-hand', 'wl-seal', 'wl-magic', ...[1, 2, 3, 4, 5].flatMap(i => ['wh-wolf' + i, 'wh-atk' + i, 'wh-howl' + i]), 'wh-threat', 'wh-zone', ...['hat', 'suit', 'eyes', 'sword'].map(n => 'pl-' + n), ...['hat', 'suit', 'eyes', 'staff'].map(n => 'wls-' + n), 'fx-warlock', 'fx-wildhunter', 'fx-wind', 'fx-cheetah', 'fx-mecha', 'fx-winter', ...['hat', 'suit', 'eyes', 'bow'].map(n => 'whs-' + n), ...[['jw', 'sword'], ['ja', 'bow'], ['jm', 'staff']].flatMap(([p, w]) => ['hat', 'suit', 'eyes', w].map(n => p + '-' + n)), 'b-hrest', 'b-huntrank', 'b-woodrank', 'b-minerank', 'fx-lumberking', 'b-jobc', 'b-event', 'b-dungeon', 'b-guild', 'dungeon-hole', 'bingocoin', 'bingo-badge', ...['sword', 'bow', 'staff'].flatMap(w => [7, 8, 9].map(n => `w-${w}-${n}`)), ...['hat', 'armor', 'shoeL', 'shoeR'].flatMap(w => [7, 8, 9].map(n => `a-${w}-${n}`))];
@@ -5050,7 +5100,7 @@ const LAB = { dungeon: 50, tower: 60, kfr: 60, cafe: 62, gacha: 100, skin: 66, h
 // 그림 건물: 차지하는 칸보다 조금 넓게(비율 그대로), 아래쪽이 칸 아래 + 6px
 const BP = 4;   // 그림 테두리 여백
 const B_ALL = .9;   // 2026-11-20 사용자 요청: 모든 건물 그림 90% (벤치·분수·나무·돌·포탈은 그대로)
-const BSC = { guild: 1.28, workshop: .78, kfr: .8, cafeboard: 1.2, suggest: 1, beginner: 1, tips: 1, dex: 1.05, farmshed: 1.3, fishshop: 1.35, tower: .62, fishrank: 1.15, farmrank: 1.15, huntrank: 1.15, woodrank: 1.15, minerank: 1.15, jobc: 1.3 };   // 2026-11-23 전직 센터 크게   // 2026-11-20 낚시 랭킹판   // 2026-11-18 사용자 요청: 작아 보이던 텃밭 창고 · 낚시점만 크게 / 2026-11-19 무한의 탑은 작게
+const BSC = { mwmirror: 1.12, guild: 1.28, workshop: .78, kfr: .8, cafeboard: 1.2, suggest: 1, beginner: 1, tips: 1, dex: 1.05, farmshed: 1.3, fishshop: 1.35, tower: .62, fishrank: 1.15, farmrank: 1.15, huntrank: 1.15, woodrank: 1.15, minerank: 1.15, jobc: 1.3 };   // 2026-11-23 전직 센터 크게   // 2026-11-20 낚시 랭킹판   // 2026-11-18 사용자 요청: 작아 보이던 텃밭 창고 · 낚시점만 크게 / 2026-11-19 무한의 탑은 작게
 // 그림 건물이 실제로 놓이는 자리 (bSprite와 같은 계산)
 // 마을회관: 집 모든 단계 금액 (i 아이콘 설명)
 function houseTierTip(lv) {
@@ -7133,12 +7183,13 @@ async function raidClaim(start) {
   const skName = sk => (sk.startsWith('eye:') ? EYE_SKINS.find(e => 'eye:' + e.id === sk) : sk.startsWith('suit:') ? SUITS.find(s => 'suit:' + s.id === sk) : sk.startsWith('wsk:') ? WSKINS.find(w => wskKey(w) === sk) : HATS.find(h => h.id === sk))?.n || '';
   const B = RAID_BOSS[r.boss] || RAID_BOSS.rdragon;
   logAct(`${B.n} 레이드 +${r.gold} 골드`);
+  if (r.shard) sysMsg(`🪞 거울 조각 +${r.shard}`);
   for (const x of list) sysMsg(`${B.i} 레이드 전용 스킨: ${skName(x.skin)} Lv.${x.lv || 1} (${x.n || 1}개)`);
-  if (list.length) emote(me, '🎉');
+  if (list.length || r.shard) emote(me, '🎉');
   const skLi = x => `<li class="raidskin">${B.i} <b>${(x.lv || 1) > 1 || (x.n || 1) > 1 ? '한 개 더!' : '새 스킨!'}</b> ${skName(x.skin)} <b>Lv.${x.lv || 1}</b>${x.lv > 1 && x.n === 2 ** (x.lv - 1) ? ' ⬆️ 레벨 업!' : ''}<br><small>${rskNeed(x.lv || 1) ? `다음 레벨까지 ${x.n || 1} / ${rskNeed(x.lv || 1)}개` : '최고 레벨'}</small></li>`;
   openModal(`<h3>🎉 ${B.n} 처치!</h3><p>${r.n}명이 함께 싸웠어요. 내 피해 <b>${(r.dmg || 0).toLocaleString()}</b> (${r.rank}등)${r.dead ? ' · 쓰러져서 골드·경험치 50%' : ''}</p>
     <ul class="raidinfo"><li>🪙 골드 <b>+${r.gold.toLocaleString()}</b> <small>(Lv × 66,000${r.rankMul > 1 ? ` · 피해 ${r.rank}위 ×${r.rankMul}` : ''})</small></li><li>✨ 경험치 <b>+${r.exp.toLocaleString()}</b>${r.up ? ` · <b>레벨 업!</b>` : ''}</li>
-    ${list.length ? `<li class="muted" style="list-style:none">🎁 전용 스킨 <b>${list.length}개</b>${list.length > 1 ? ' (행운의 2개!)' : ''} · 가지고만 있어도 효과</li>` + list.map(skLi).join('') : '<li class="muted">전용 스킨이 모두 최고 레벨이라 골드로 받았어요</li>'}</ul>
+    ${r.shard ? `<li class="raidskin">🪞 <b>거울 조각 +${r.shard}</b>${r.shard > 1 ? ' (행운의 2개!)' : ''}<br><small>마을 펫샵 옆 「거울 마녀의 거울」에서 스킨을 사고 강화해요</small></li>` : list.length ? `<li class="muted" style="list-style:none">🎁 전용 스킨 <b>${list.length}개</b>${list.length > 1 ? ' (행운의 2개!)' : ''} · 가지고만 있어도 효과</li>` + list.map(skLi).join('') : '<li class="muted">전용 스킨이 모두 최고 레벨이라 골드로 받았어요</li>'}</ul>
     <button class="btn main" data-close>마을로</button>`);
 }
 // 레이드 나가기 (2026-11-18): 끝나기 전에 나가면 이번 레이드 보상은 없음. 끝난 뒤에는 보상 받고 바로 마을로
@@ -14451,7 +14502,7 @@ function spend(n) { if (me.gold < n) { toast('골드가 부족해요'); return f
 //  · 점진적 공개 · 밀러의 법칙: 긴 설명은 접은 '도움말'에, 화면에는 한 줄 소개 + 숫자 꼬리표만
 //  · 상태 보이기: 진행 막대, 모자란 재료는 빨간 꼬리표에 '얼마 모자란지'까지
 //  · 일관성(제이콥의 법칙): 모든 건물이 같은 순서 — 머리 → 지갑 → 탭 → 내용 → 도움말 → 주 버튼
-const BC = { petshop: '#9a5ad6', ldg: '#7a52c7', restaurant: '#d9483b', sauna: '#4b5a8a', auction: '#b5872b', workshop: '#8c5e32', jeweler: '#4f5bb8', gdg: '#d9a21b', tips: '#2f7fc1', dungeon: '#7a4fc9', jobc: '#5b6fd6', crown: '#d9a21b', event: '#e0a020', hrest: '#b5562b', huntrank: '#c0392b', woodrank: '#5f9a3a', minerank: '#7d838f', guideq: '#3b6fd6', suggest: '#d0743a', beginner: '#3f9a4a', dex: '#8a5bd0', tower: '#7b6fd6', kfr: '#d9472b', raid: '#c0392b', cafe: '#c98a4b', gacha: '#e8553a', smith: '#6f7f92', skin: '#d0659b', hall: '#4a86c5', fishshop: '#2f9bb3', fishrank: '#1f7fa8', farmrank: '#5a9a2e', lumber: '#5f9a3a', quarry: '#8b8f99', farmshed: '#7aae45', rank: '#d9a21b', guide: '#4f9d5a', fountain: '#3f8fd0' };
+const BC = { mwmirror: '#8a4fd0', petshop: '#9a5ad6', ldg: '#7a52c7', restaurant: '#d9483b', sauna: '#4b5a8a', auction: '#b5872b', workshop: '#8c5e32', jeweler: '#4f5bb8', gdg: '#d9a21b', tips: '#2f7fc1', dungeon: '#7a4fc9', jobc: '#5b6fd6', crown: '#d9a21b', event: '#e0a020', hrest: '#b5562b', huntrank: '#c0392b', woodrank: '#5f9a3a', minerank: '#7d838f', guideq: '#3b6fd6', suggest: '#d0743a', beginner: '#3f9a4a', dex: '#8a5bd0', tower: '#7b6fd6', kfr: '#d9472b', raid: '#c0392b', cafe: '#c98a4b', gacha: '#e8553a', smith: '#6f7f92', skin: '#d0659b', hall: '#4a86c5', fishshop: '#2f9bb3', fishrank: '#1f7fa8', farmrank: '#5a9a2e', lumber: '#5f9a3a', quarry: '#8b8f99', farmshed: '#7aae45', rank: '#d9a21b', guide: '#4f9d5a', fountain: '#3f8fd0' };
 S.btab = {}; S.bhelp = {};
 const WAL = { gold: () => ['🪙', me.gold], wood: () => [RES.wood.i, LIFE().res.wood], stone: () => [RES.stone.i, LIFE().res.stone], fish: () => [COIN.fish[0], LIFE().coins.fish], farm: () => [COIN.farm[0], LIFE().coins.farm], bgc: () => ['🟡', LIFE().bgc || 0] };
 const fmtN = n => Math.floor(n || 0).toLocaleString();
@@ -14887,6 +14938,7 @@ function openBuilding(b, keep) {
   if (id === 'farmrank') return farmRankSheet(b, keep);
   if (id === 'hrest') return hrestSheet(b, keep);
   if (id === 'event') return eventSheet(b, keep);
+  if (id === 'mwmirror') return mwSheet(b, keep);   // 2026-12-04 거울 마녀의 거울
   if (id === 'huntrank') return huntRankSheet(b, keep);
   if (id === 'woodrank' || id === 'minerank') return gatherRankSheet(b, keep);
   if (id === 'dex') return dexSheet(b, keep);
@@ -20297,6 +20349,91 @@ function eventSheet(b, keep) {
       const j = await act('/api/event/buy', { k }); if (j?.ev) { toast(`🟡 ${it.n}을(를) 샀어요! 캐릭터창 → 스킨에서 써 보세요`); emote(me, '🎉'); sfx('levelup'); logAct(`이벤트 코인 상점: ${it.n}`); reopen?.(); }
     }, keep);
 }
+// ═════ 2026-12-04 사용자: 🪞 거울 마녀의 거울 — 거울 조각으로 거울 마녀 스킨 6부위 사기 · 옵션 바꾸기(이전/새 고르기) · 강화 (Lv.7)
+//   PC: 왼쪽 부위 목록 · 가운데 자세히 · 오른쪽 확률 (늘 보임) / 휴대폰: 위 부위 칩 줄 · 자세히 · 아래 고정 버튼, 확률은 '🎲 확률' 탭으로
+const MWS = { sel: 'hat', view: 'item', last: null, busy: false };
+const mwIt = p => { const it = LIFE()?.mwk?.[p]; return it && me.hats.includes(MW_KEY[p]) ? it : null; };
+const mwLook = p => { const look = { face: me.face, body: me.body, hair: 'none', hairC: me.hairC, hat: '', eyes: 'dot' };
+  return p === 'hat' ? { ...look, hat: 'mirror' } : p === 'eyes' ? { ...look, eyes: 'mirror' } : p === 'suit' ? { ...look, suit: 'mirror' } : wskLook(look, p, 'mirror'); };
+const mwMode = p => p === 'eyes' ? 'eye' : p === 'suit' ? 'suit' : ['sword', 'bow', 'staff'].includes(p) ? 'weapon' : undefined;
+const mwFmt = (k, v) => `${fq(v)}${MW_OPT[k]?.u || ''}`;
+const mwWorn = p => p === 'hat' ? me.hat === 'mirror' : p === 'eyes' ? me.eyes === 'mirror' : p === 'suit' ? me.suit === 'mirror' : me.wsk?.[p] === 'mirror';
+function mwLines_(L, cls = '') {   // 옵션 줄 (값 · 굴림 막대 · 세기)
+  return `<ul class="mw-opts ${cls}">${L.map(([k, r, tt]) => { const O = MW_OPT[k] || { n: k, g: '' }, v = mwVal(k, r, tt), [lo, hi] = mwRange(k, tt);
+    return `<li class="mw-o g-${O.g === '생활' ? 'life' : O.g === '사냥' ? 'hunt' : 'war'}"><div class="mw-on"><b>${O.n}</b><span class="mw-ov">+${mwFmt(k, v)}</span></div>
+      <div class="mw-ob"><i style="width:${Math.round(Math.max(.04, r) * 100)}%"></i></div><small>세기 ${fq(tt)} · 범위 ${mwFmt(k, lo)} ~ ${mwFmt(k, hi)}</small></li>`; }).join('')}</ul>`;
+}
+function mwOddsHtml() {   // 확률 보기 (모든 확률)
+  const R = MW_SKIN.rate, tr = [1, 2, 3, 4];
+  return `<div class="mw-odds">
+    <h4>🪞 거울 조각 얻기</h4><p>거울 마녀 레이드를 잡으면 <b>1개 (100%)</b> + <b>30%</b> 확률로 1개 더</p>
+    <h4>⬆️ 강화 성공 확률 <small>(조각 1개)</small></h4>
+    <table class="mw-t"><tr><th>도전</th><th>성공</th><th>실패</th><th>성공하면</th></tr>${R.slice(1).map((r, i) => { const l = i + 1, n = l + 1, add = mwLines(n) > mwLines(l), up = mwTier(n) > mwTier(l);
+      return `<tr><td>Lv.${l} → ${n}</td><td><b>${Math.round(r * 100)}%</b></td><td>${Math.round((1 - r) * 100)}%</td><td>${add ? '옵션 1줄 추가' : ''}${up ? '옵션 세짐' : ''}</td></tr>`; }).join('')}</table>
+    <p class="mw-n">실패해도 레벨 · 옵션은 그대로예요 (조각만 사라짐)</p>
+    <h4>📏 레벨별 옵션</h4>
+    <table class="mw-t"><tr><th>레벨</th><th>줄 수</th><th>세기</th></tr>${[1, 2, 3, 4, 5, 6, 7].map(l => `<tr><td>Lv.${l}</td><td>${mwLines(l)}줄</td><td>${mwTier(l)}단계</td></tr>`).join('')}</table>
+    <p class="mw-n">세기가 오르면(Lv.3 · 5 · 7) 이미 있던 줄도 세기 +${MW_SKIN.fix} 보정. 새로 생기는 줄과 옵션 변경은 그 레벨의 세기로 나와요</p>
+    <h4>🎲 옵션 뽑기</h4>
+    <p>첫 줄: ${MW_OPT_KEYS.length}가지 중 하나 (<b>각 ${fq(100 / MW_OPT_KEYS.length)}%</b>) · 다음 줄부터는 그 부위에 아직 없는 옵션 중에서 똑같은 확률 (같은 옵션은 한 부위에 한 줄만)</p>
+    <p>값: 범위 안에서 <b>고르게</b> (최소 ~ 최대 어느 값이든 같은 확률) · 옵션 변경은 모든 줄을 새로 뽑고 이전 / 새 옵션 중 골라요</p>
+    <table class="mw-t mw-tr"><tr><th>옵션</th>${tr.map(x => `<th>세기 ${x}</th>`).join('')}</tr>${MW_OPT_KEYS.map(k => `<tr><td>${MW_OPT[k].n}</td>${tr.map(x => { const [lo, hi] = mwRange(k, x); return `<td>${mwFmt(k, lo)}~${mwFmt(k, hi)}</td>`; }).join('')}</tr>`).join('')}</table>
+  </div>`;
+}
+function mwSheet(b, keep) {
+  reopen = () => mwSheet(b, true);
+  const MOB = innerWidth <= 760, L = LIFE(), have = L?.mws | 0, p = MWS.sel, it = mwIt(p), nm = MW_PARTS.find(x => x[0] === p)[1], view = MOB ? MWS.view : 'item';
+  const partBtn = ([q, n]) => { const o = mwIt(q); return `<button type="button" class="mw-pt${q === p ? ' on' : ''}${o ? '' : ' no'}" data-x="sel:${q}"><canvas data-p="${q}"></canvas><span><b>${n}</b><small>${o ? `Lv.${o.lv}${o.p ? ' · 고르기!' : ''}` : '미보유'}</small></span>${mwWorn(q) && o ? '<i class="mw-w">입는 중</i>' : ''}</button>`; };
+  const lvDots = lv => `<span class="mw-lv">${[1, 2, 3, 4, 5, 6, 7].map(i => `<i class="${i <= lv ? 'on' : ''}"></i>`).join('')}</span>`;
+  const last = MWS.last && MWS.last.p === p && Date.now() - MWS.last.at < 4000 ? MWS.last : null;
+  let detail;
+  if (!it) detail = `<div class="mw-hero"><canvas class="mw-big" data-p="${p}"></canvas><div><h4>🪞 거울 마녀 ${nm}</h4><p class="muted">거울 조각 1개로 살 수 있어요. 사면 옵션 1줄이 무작위로 붙어요 (가지고만 있어도 효과).</p></div></div>`;
+  else {
+    const slots = []; for (let i = it.o.length; i < 4; i++) { const at = MW_SKIN.lines.findIndex(n => n > i); slots.push(`<li class="mw-o lock">🔒 Lv.${at}에서 열려요</li>`); }
+    detail = `<div class="mw-hero"><canvas class="mw-big" data-p="${p}"></canvas><div><h4>🪞 거울 마녀 ${nm} <b class="mw-lvb">Lv.${it.lv}</b></h4>${lvDots(it.lv)}
+        <p class="muted">옵션 ${it.o.length}줄 · 세기 ${mwTier(it.lv)}단계${it.lv < MW_SKIN.max ? ` · 다음 강화 ${Math.round(MW_SKIN.rate[it.lv] * 100)}%` : ' · 최고 레벨'}</p></div></div>
+      ${last ? `<div class="mw-res ${last.ok ? 'ok' : 'no'}">${last.msg}</div>` : ''}
+      <h5 class="mw-h">적용 중인 옵션</h5>${mwLines_(it.o)}${slots.length ? `<ul class="mw-opts">${slots.join('')}</ul>` : ''}`;
+  }
+  const btns = !it ? bbtn('buy', have >= 1 ? '사기' : '거울 조각이 모자라요', '🪞 1', { main: have >= 1, dis: have < 1 })
+    : it.p ? bbtn('pickopen', '옵션 변경 결과 고르기', '', { main: true })
+    : `${bbtn('reroll', '🔄 옵션 바꾸기', '🪞 1', { dis: have < 1 })}${bbtn('enh', it.lv >= MW_SKIN.max ? '최고 레벨' : `⬆️ 강화 도전 ${Math.round(MW_SKIN.rate[it.lv] * 100)}%`, it.lv >= MW_SKIN.max ? '' : '🪞 1', { main: it.lv < MW_SKIN.max && have >= 1, dis: it.lv >= MW_SKIN.max || have < 1 })}${mwWorn(p) ? '' : bbtn('wear', '👕 입기')}`;
+  const pop = it?.p ? `<div class="mw-pop" role="dialog"><div class="mw-pc"><h4>🔄 옵션 변경 결과</h4><p class="muted">어느 쪽을 쓸까요? 고르지 않은 쪽은 사라져요</p>
+      <div class="mw-cmp"><div><h5>지금 옵션</h5>${mwLines_(it.o, 'sm')}${bbtn('keep', '이전 옵션 유지')}</div><div class="new"><h5>새 옵션</h5>${mwLines_(it.p, 'sm')}${bbtn('take', '새 옵션 쓰기', '', { main: true })}</div></div></div></div>` : '';
+  const body = MOB
+    ? `<div class="mw-m"><div class="mw-parts">${MW_PARTS.map(partBtn).join('')}</div>
+        <div class="mw-seg">${[['item', '🪞 자세히'], ['odds', '🎲 확률 보기']].map(([k, n]) => `<button type="button" data-x="view:${k}" class="${view === k ? 'on' : ''}">${n}</button>`).join('')}</div>
+        ${view === 'odds' ? mwOddsHtml() : `<div class="mw-det">${detail}</div>`}</div>${pop}`
+    : `<div class="mw-pc3"><div class="mw-parts">${MW_PARTS.map(partBtn).join('')}</div><div class="mw-det">${detail}<div class="mw-act">${btns}</div></div><aside class="mw-side"><h4 class="mw-sh">🎲 확률 보기</h4>${mwOddsHtml()}</aside></div>${pop}`;
+  bsOpen(b, { cls: 'mwx', tag: '거울 마녀가 남긴 거울. 거울 조각으로 스킨을 사고 다듬어요',
+    titleAction: `<span class="mw-have" title="거울 조각">🪞 <b>${fmtN(have)}</b></span>`,
+    body, foot: MOB && view === 'item' ? `<div class="mw-act">${btns}</div>` : '',
+    ready: el => requestAnimationFrame(() => el.querySelectorAll('canvas[data-p]').forEach(cv => skinTile(cv, mwLook(cv.dataset.p), mwMode(cv.dataset.p)))) },
+    async x => {
+      if (MWS.busy) return;
+      if (x.startsWith('sel:')) { MWS.sel = x.slice(4); MWS.view = 'item'; return reopen?.(); }
+      if (x.startsWith('view:')) { MWS.view = x.slice(5); return reopen?.(); }
+      if (x === 'wear') return mwWear(p);
+      const run = async (path, body, f) => { MWS.busy = true; try { const j = await act(path, body); if (j?.mw) { f?.(j.mw); syncBars?.(); } } finally { MWS.busy = false; reopen?.(); } };
+      if (x === 'buy') { if (!await ask(`거울 마녀 ${nm}을(를) 거울 조각 1개로 살까요?`, { title: '🪞 거울 마녀의 거울', ok: '사기' })) return;
+        return run('/api/mw/buy', { part: p }, m => { toast(`🪞 거울 마녀 ${nm}을(를) 얻었어요!`); sfx('levelup'); MWS.last = { p, at: Date.now(), ok: 1, msg: '✨ 새 스킨! 옵션 1줄이 붙었어요' }; logAct(`거울 마녀 ${nm} 구매`); }); }
+      if (x === 'reroll') { if (!await ask(`거울 조각 1개로 ${nm}의 옵션 ${it.o.length}줄을 새로 뽑을까요? 뽑은 뒤 이전 / 새 옵션 중 골라요`, { title: '🔄 옵션 바꾸기', ok: '바꾸기' })) return;
+        return run('/api/mw/reroll', { part: p }, () => { sfx('reveal'); logAct(`거울 마녀 ${nm} 옵션 바꾸기`); }); }
+      if (x === 'keep' || x === 'take') return run('/api/mw/pick', { part: p, take: x === 'take' ? 1 : 0 }, () => toast(x === 'take' ? '✨ 새 옵션을 적용했어요' : '이전 옵션을 그대로 써요'));
+      if (x === 'pickopen') return reopen?.();
+      if (x === 'enh') { const r = Math.round(MW_SKIN.rate[it.lv] * 100);
+        if (!await ask(`거울 조각 1개로 ${nm} 강화에 도전할까요? (Lv.${it.lv} → ${it.lv + 1}, 성공 ${r}%) 실패하면 조각만 사라지고 레벨 · 옵션은 그대로예요`, { title: '⬆️ 강화 도전', ok: '도전' })) return;
+        return run('/api/mw/enh', { part: p }, m => { const ok = m.ok;
+          MWS.last = { p, at: Date.now(), ok, msg: ok ? `🎉 강화 성공! Lv.${m.it.lv}${mwLines(m.it.lv) > mwLines(m.it.lv - 1) ? ' · 옵션 1줄 추가' : ''}${mwTier(m.it.lv) > mwTier(m.it.lv - 1) ? ' · 옵션이 세졌어요' : ''}` : '💔 강화 실패… 레벨은 그대로예요' };
+          sfx(ok ? 'enhOk' : 'enhFail'); if (ok) emote(me, '🎉'); logAct(`거울 마녀 ${nm} 강화 ${ok ? '성공 Lv.' + m.it.lv : '실패'}`); }); }
+    }, keep);
+}
+async function mwWear(p) {
+  if (p === 'hat') me.hat = 'mirror'; else if (p === 'eyes') me.eyes = 'mirror'; else if (p === 'suit') me.suit = 'mirror'; else me.wsk = { ...(me.wsk || {}), [p]: 'mirror' };
+  const look = { face: me.face, body: me.body, eyes: me.eyes, hat: me.hat, hair: me.hair, hairC: me.hairC, hatHair: me.hatHair !== false, suit: me.suit || '', wsk: me.wsk || {} };
+  try { await api('/api/character', look); } catch (x) { return toastErr(x); }
+  skinSig = ''; ARROWS.forEach(f => f()); syncMe(); renderSkins(); lookChanged(); toast('👕 입었어요'); reopen?.();
+}
 function hrestSheet(b, keep) {
   const tab = btab('hrest', 'inc', HR_TABS.map(t => t[0]));
   if (tab === 'king') return kingSheet(b, keep, KINGS.hunt, HR_TABS, () => hrestSheet(b, true), '/api/hunt/king', ['portal', '🌀 사냥하러 가기']);
@@ -21776,7 +21913,7 @@ const ADM_VIEW = {
       body: `<div class="adm-info">테스트 계정 전용이에요. <b>내 캐릭터만</b> 바뀌고, 쓴 기록은 서버에 남아요.</div>
         <div class="btns cheat">${B('raid', 0, '🐉 드래곤 레이드 지금 열기')}${B('raid', 1, '👹 오우거 레이드 지금 열기')}${B('god', 0, god ? '😇 갓모드 끄기' : '😇 갓모드 켜기')}</div>
         <div class="btns cheat">${B('gold', 1e6, '🪙 골드 +100만')}${B('gold', 1e8, '🪙 골드 +1억')}${B('lvup', 1, '⬆️ +1업')}${B('lvup', 10, '⏫ +10업')}${B('lv', 55, '🌟 55레벨')}${B('lv', 1, '🌱 1레벨로')}${B('pots', 0, '🥤 물약·체력 가득')}</div>
-        <div class="btns cheat">${B('gear', 0, '🗡️ 최고 장비 + 최고 강화')}${B('titles', 0, '🏷️ 칭호 모두')}${B('skins', 0, '👕 모든 스킨')}${B('rskmax', 0, '⭐ 레이드 스킨 최고')}${B('skmax', 0, '⚡ 스킬 최고')}${JOB_OPEN ? B('jobk', 0, '🎖️ 전직 처치 수 채우기') + B('jobreset', 0, '🎖️ 전직 기록 지우기') : ''}${B('rsc', 0, '🔄 옵션 변경권 +10장씩')}${B('gus', 0, '⬆️ 등급 업 주문서 +10')}${TEST_SRV ? B('heist', 0, '💰 도둑 사건 열기 (시험)') : ''}${B('heistclose', 0, '🔒 도둑 사건 모두 닫기')}${TEST_SRV ? B('lifetest', 0, '💰 생활 수입 시험 (작물 · 낚시 · 같이 · 사냥, 10분 10배속)') + B('raidtest', 0, '🐉 레이드 딜량 시험 (3직업 × 3보스)') + B('raidtest', 1, '🐉 레이드 딜량 시험 · 모두 보공 옵션') + B('raidgroup', 0, '🤝 레이드 같이 잡기 시험 (세 직업이 한 보스)') + B('raidgroup', 1, '🤝 같이 잡기 시험 · 모두 보공 옵션') + CLONE_JOBS.map(j => B('opttest', j, `⚔️ 무기 옵션 시험 · ${JOBS[j].i} ${JOBS[j].n} (Lv.${OT_LV} · 조합 ${OT_SET.length}개)`)).join('') + B('clonesweep', 0, '🔬 Lv.120 검증: 태엽 · 마도서관 · Lv.120 있음 3번씩 · 10분 (10배속)') + B('clonegrid', 0, '👥 한꺼번에 시험: 태엽·마도서관 × 3직업 (5배속)') + B('clone', 'job', CLN.on && CLN.mode === 'job' ? '👥 분신 시험 끄기' : '👥 분신 시험 (전직)') + B('clone', 'raw', CLN.on && CLN.mode === 'raw' ? `👥 Lv.${CLONE_RAW_LV} 분신 끄기` : `👥 Lv.${CLONE_RAW_LV} 분신 시험 (전직 없이)`) : ''}</div>
+        <div class="btns cheat">${B('gear', 0, '🗡️ 최고 장비 + 최고 강화')}${B('titles', 0, '🏷️ 칭호 모두')}${B('skins', 0, '👕 모든 스킨')}${B('rskmax', 0, '⭐ 레이드 스킨 최고')}${B('mws', 0, '🪞 거울 조각 +10')}${B('skmax', 0, '⚡ 스킬 최고')}${JOB_OPEN ? B('jobk', 0, '🎖️ 전직 처치 수 채우기') + B('jobreset', 0, '🎖️ 전직 기록 지우기') : ''}${B('rsc', 0, '🔄 옵션 변경권 +10장씩')}${B('gus', 0, '⬆️ 등급 업 주문서 +10')}${TEST_SRV ? B('heist', 0, '💰 도둑 사건 열기 (시험)') : ''}${B('heistclose', 0, '🔒 도둑 사건 모두 닫기')}${TEST_SRV ? B('lifetest', 0, '💰 생활 수입 시험 (작물 · 낚시 · 같이 · 사냥, 10분 10배속)') + B('raidtest', 0, '🐉 레이드 딜량 시험 (3직업 × 3보스)') + B('raidtest', 1, '🐉 레이드 딜량 시험 · 모두 보공 옵션') + B('raidgroup', 0, '🤝 레이드 같이 잡기 시험 (세 직업이 한 보스)') + B('raidgroup', 1, '🤝 같이 잡기 시험 · 모두 보공 옵션') + CLONE_JOBS.map(j => B('opttest', j, `⚔️ 무기 옵션 시험 · ${JOBS[j].i} ${JOBS[j].n} (Lv.${OT_LV} · 조합 ${OT_SET.length}개)`)).join('') + B('clonesweep', 0, '🔬 Lv.120 검증: 태엽 · 마도서관 · Lv.120 있음 3번씩 · 10분 (10배속)') + B('clonegrid', 0, '👥 한꺼번에 시험: 태엽·마도서관 × 3직업 (5배속)') + B('clone', 'job', CLN.on && CLN.mode === 'job' ? '👥 분신 시험 끄기' : '👥 분신 시험 (전직)') + B('clone', 'raw', CLN.on && CLN.mode === 'raw' ? `👥 Lv.${CLONE_RAW_LV} 분신 끄기` : `👥 Lv.${CLONE_RAW_LV} 분신 시험 (전직 없이)`) : ''}</div>
         ${TEST_SRV ? `<div class="btns cheat"><b style="width:100%">🎖️ 바로 전직 (연출 · 비용 · 조건 없음)</b>${Object.keys(JOBS).map(j => B('jobset', j, `${JOBS[j].i} ${JOBS[j].n}${jobOf(me) === j ? ' ✔' : ''}`)).join('')}</div>` : ''}
         <div class="btns cheat">${B('wood', 1000, '🪵 목재 +1000')}${B('stone', 1000, '🪨 석재 +1000')}${B('fishmax', 1, '🎣 낚싯대·미끼 최고')}${B('farmmax', 1, '🧺 호미·비료 최고')}${B('farm', 0, '🌾 텃밭 다 자람')}${B('work', 0, '🪓 알바 창고 가득')}${B('cool', 0, '⏱️ 기다림 없애기')}</div>
         <label class="adm-ck"><input type="checkbox" data-x="lgonly:0" ${me.life?.lgOnly ? 'checked' : ''}> 🐟 전설 물고기만 낚이기 (던지면 늘 낚임)</label>
