@@ -11195,7 +11195,8 @@ function spawnMon(boss) {
   const gim = gimOf(d, boss);
   HT.mons.push({ d, boss, hp: d.hp, x, y, wx: x, wy: y, seed: Math.random() * 6, aggro: false, atkT: 1.2, hitT: 0, dead: false, deadT: 0, wait: Math.random() * 2, moving: false, vx: 0, vy: 0, sq: 0, born: 0, gim, gT: gim ? 1.5 + Math.random() * gim.cd * .6 : 0, g: null });
 }
-function floatText(x, y, text, color, size = 15, life = 1, big = false) { HT.floats.push({ x, y, text, color, size, life, t: 0, big, vx: (Math.random() - .5) * 36 }); }
+function floatText(x, y, text, color, size = 15, life = 1, big = false) { const up = jobTint() === 'sky' && /\d/.test(text) && Math.abs(y - me.y) > 40;   /* 2026-12-03 래피드슈터: 데미지 숫자가 위로 파바박 (몬스터 쪽 숫자만) */
+  HT.floats.push({ x: x + (up ? (Math.random() - .5) * 22 : 0), y, text, color, size, life: up ? Math.min(life, .75) : life, t: 0, big, vx: up ? (Math.random() - .5) * 14 : (Math.random() - .5) * 36, up }); }
 // ───────── 타격감: 멈칫(히트스톱) · 화면 흔들림 · 넉백 · 불꽃 · 베기 자국 · 마법탄/화살 ─────────
 const FXC = { melee: '#fff3c4', magic: '#c9a2ff', arrow: '#ffe2a0' };
 function fxShake(a) { HT.shake = Math.max(HT.shake, a); }
@@ -12757,7 +12758,7 @@ function renderHunt(now) {
     const k = t.t / t.life, pop = Math.max(0, 1 - t.t / .14), sz = t.size * (1 + pop * (t.big ? .9 : .5));
     ctx.globalAlpha = Math.min(1, (1 - k) * 2.5) * DMA();
     ctx.font = `900 ${sz}px "IBM Plex Sans KR", sans-serif`; ctx.lineWidth = t.big ? 4.5 : 3.5; ctx.strokeStyle = 'rgba(31,42,58,.9)'; ctx.fillStyle = t.color;
-    const y = t.y - (1 - Math.pow(1 - Math.min(1, k * 1.6), 3)) * 34, x = t.x + t.vx * k; fillTextIco(ctx, t.text, x, y, true);
+    const y = t.up ? t.y - (1 - Math.pow(1 - Math.min(1, k * 2.4), 3)) * 120 - k * 30 : t.y - (1 - Math.pow(1 - Math.min(1, k * 1.6), 3)) * 34, x = t.x + t.vx * k;   // 래피드슈터: 빠르게 높이 솟음 fillTextIco(ctx, t.text, x, y, true);
   }
   ctx.globalAlpha = 1;
   if (me.hurt > 0) {   // 맞으면 화면 가장자리가 잠깐 빨갛게
