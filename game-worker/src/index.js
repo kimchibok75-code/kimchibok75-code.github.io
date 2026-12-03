@@ -1398,6 +1398,7 @@ const GAME = {
   },
   // ═════ 2026-12-04 🪞 거울 마녀 스킨: 거울 조각(life.mws) 1개로 사기 · 옵션 바꾸기(고르기) · 강화 ═════
   '/api/mw/buy'(c, b) {
+    if (Object.values(c.life.mwk || {}).some(o => o?.p)) fail(400, '먼저 옵션 변경 결과를 골라 주세요');   // 2026-12-04 부정 방지: 고르기 전엔 다른 것 못 함
     const p = String(b.part || ''); if (!Object.hasOwn(MW_KEY, p)) fail(400, '잘못된 부위예요');
     const W = c.life.mwk ||= {}, key = MW_KEY[p]; if (W[p] && c.hats.includes(key)) fail(400, '이미 가지고 있어요');
     if ((c.life.mws | 0) < MW_SKIN.cost) fail(400, '거울 조각이 모자라요');
@@ -1406,6 +1407,7 @@ const GAME = {
     return { mw: { k: 'buy', part: p, it: W[p] }, log: ['mw-buy', p] };
   },
   '/api/mw/reroll'(c, b) {
+    if (Object.values(c.life.mwk || {}).some(o => o?.p)) fail(400, '먼저 옵션 변경 결과를 골라 주세요');   // 2026-12-04 부정 방지: 고르기 전엔 다른 것 못 함
     const p = String(b.part || ''), it = c.life.mwk?.[p]; if (!it || !c.hats.includes(MW_KEY[p])) fail(400, '아직 없는 부위예요');
     if (it.p) fail(400, '먼저 지난 옵션 변경 결과를 골라 주세요');
     if ((c.life.mws | 0) < MW_SKIN.cost) fail(400, '거울 조각이 모자라요');
@@ -1418,6 +1420,7 @@ const GAME = {
     return { mw: { k: 'pick', part: p, it, take: !!b.take }, log: ['mw-pick', `${p} ${b.take ? 'new' : 'old'}`] };
   },
   '/api/mw/enh'(c, b) {
+    if (Object.values(c.life.mwk || {}).some(o => o?.p)) fail(400, '먼저 옵션 변경 결과를 골라 주세요');   // 2026-12-04 부정 방지: 고르기 전엔 다른 것 못 함
     const p = String(b.part || ''), it = c.life.mwk?.[p]; if (!it || !c.hats.includes(MW_KEY[p])) fail(400, '아직 없는 부위예요');
     if (it.p) fail(400, '먼저 옵션 변경 결과를 골라 주세요');
     if (it.lv >= MW_SKIN.max) fail(400, '이미 최고 레벨이에요');
