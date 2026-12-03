@@ -292,6 +292,7 @@ a.cbg { color: #1e6fe0; font-weight: 800; text-decoration: underline; cursor: po
 .mw-opc .mw-odds p { font-size: 14px; } .mw-opc .mw-oc h4 { font-size: 16px; } .mw-opc .mw-t { font-size: 14px; } .mw-opc .mw-t th, .mw-opc .mw-t td { padding: 6px 8px; } .mw-opc .mw-tr td { font-size: 14px; } .mw-opc .mw-lvt b { font-size: 14px; } .mw-opc .mw-lvt small { font-size: 12px; }
 .mw-opc .mw-oc:last-child .mw-t { columns: 1; }
 .bs.mwx .bb.main { background: linear-gradient(180deg, #9b5de5, #7b3fc4); border-color: #4a2380; color: #fff; } .bs.mwx .bb.main:hover:not(:disabled) { background: linear-gradient(180deg, #a86af0, #8648cf); } .bs.mwx .bb { border-color: #4a2380; }   /* 2026-12-04 사용자: 버튼 강조색 보라 */
+.mw-later { display: block; width: 100%; margin-top: 10px; border: 2px solid #cbbbd9; background: #fff; color: #5b4a6b; font-weight: 800; border-radius: 12px; padding: 10px; cursor: pointer; } .mw-later:hover { background: #f6f0ff; }
 /* 휴대폰 (PHONE 또는 좁은 창 → .mob) */
 .sheet:has(> .bs.mwx.mob) { width: 100% !important; height: calc(100% - 12px); }
 .bs.mwx.mob .bs-body { overflow-y: auto; }
@@ -20417,7 +20418,7 @@ function mwSheet(b, keep) {
     : it.p ? bbtn('pickopen', '옵션 변경 결과 고르기', '', { main: true })
     : `${bbtn('reroll', '🔄 옵션 바꾸기', '🪞 1', { dis: have < 1 })}${bbtn('enh', it.lv >= MW_SKIN.max ? '최고 레벨' : `⬆️ 강화 ${Math.round(MW_SKIN.rate[it.lv] * 100)}%`, it.lv >= MW_SKIN.max ? '' : '🪞 1', { main: it.lv < MW_SKIN.max && have >= 1, dis: it.lv >= MW_SKIN.max || have < 1 })}`;
   const pop = it?.p ? `<div class="mw-pop" role="dialog"><div class="mw-pc"><h4>🔄 옵션 변경 결과</h4><p class="muted">어느 쪽을 쓸까요? 고르지 않은 쪽은 사라져요</p>
-      <div class="mw-cmp"><div><h5>지금 옵션</h5>${mwLines_(it.o, 'sm')}${bbtn('keep', '이전 옵션 유지')}</div><div class="new"><h5>✨ 새 옵션</h5>${mwLines_(it.p, 'sm')}${bbtn('take', '새 옵션 쓰기', '', { main: true })}</div></div></div></div>` : '';
+      <div class="mw-cmp"><div><h5>지금 옵션</h5>${mwLines_(it.o, 'sm')}${bbtn('keep', '이전 옵션 유지')}</div><div class="new"><h5>✨ 새 옵션</h5>${mwLines_(it.p, 'sm')}${bbtn('take', '새 옵션 쓰기', '', { main: true })}</div></div><button type="button" class="mw-later" data-x="later">다음에 고를게요</button><p class="mw-n" style="text-align:center">다시 거울을 누르면 이 결과가 그대로 떠요 (고르기 전에는 다른 것을 할 수 없어요)</p></div></div>` : '';
   const oddsPop = MWS.odds ? `<div class="mw-pop mw-op" role="dialog"><div class="mw-pc mw-opc"><div class="mw-oph"><h4>🎲 확률 보기</h4><button type="button" class="mw-opx" data-x="oddsx" aria-label="닫기">✕</button></div>${mwOddsHtml(MOB)}</div></div>` : '';
   const body = MOB
     ? `<div class="mw-m"><div class="mw-parts">${MW_PARTS.map(partBtn).join('')}</div>
@@ -20430,7 +20431,7 @@ function mwSheet(b, keep) {
       requestAnimationFrame(() => el.querySelectorAll('canvas[data-p]').forEach(cv => skinTile(cv, mwLook(cv.dataset.p), mwMode(cv.dataset.p)))); } },
     async x => {
       if (MWS.busy) return;
-      if (MW_PARTS.some(([q]) => mwIt(q)?.p) && !['keep', 'take', 'odds', 'oddsx', 'pickopen'].includes(x) && !x.startsWith('ot:')) return toast('먼저 옵션 변경 결과를 골라 주세요');
+      if (MW_PARTS.some(([q]) => mwIt(q)?.p) && !['keep', 'take', 'odds', 'oddsx', 'pickopen', 'later'].includes(x) && !x.startsWith('ot:')) return toast('먼저 옵션 변경 결과를 골라 주세요');
       if (x.startsWith('sel:')) { MWS.sel = x.slice(4); MWS.view = 'item'; return reopen?.(); }
       if (x.startsWith('view:')) { MWS.view = x.slice(5); return reopen?.(); }
       if (x.startsWith('ot:')) { MWS.ot = +x.slice(3); return reopen?.(); }
@@ -20443,6 +20444,7 @@ function mwSheet(b, keep) {
         return run('/api/mw/reroll', { part: p }, () => { sfx('reveal'); logAct(`거울 마녀 ${nm} 옵션 바꾸기`); }); }
       if (x === 'keep' || x === 'take') return run('/api/mw/pick', { part: p, take: x === 'take' ? 1 : 0 }, () => toast(x === 'take' ? '✨ 새 옵션을 적용했어요' : '이전 옵션을 그대로 써요'));
       if (x === 'pickopen') return reopen?.();
+      if (x === 'later') return closeModal();   // 2026-12-04 사용자: 다음에 고를게요 (결과는 서버에 남아 다시 열면 그대로)
       if (x === 'enh') { const r = Math.round(MW_SKIN.rate[it.lv] * 100);
         if (!await ask(`거울 조각 1개로 ${nm} 강화에 도전할까요? (Lv.${it.lv} → ${it.lv + 1}, 성공 ${r}%) 실패하면 조각만 사라지고 레벨 · 옵션은 그대로예요`, { title: '⬆️ 강화 도전', ok: '도전' })) return;
         return run('/api/mw/enh', { part: p }, m => { const ok = m.ok;
