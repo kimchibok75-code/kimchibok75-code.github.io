@@ -81,7 +81,7 @@ export function craftCancelH(c, b, at) {
 const CRAFT_XP_SK = r => ({ workshop: 'furn', jeweler: 'acc', restaurant: 'cook' })[r.bld];   // 경험치 = 그 건물 제작 분야 (가공품도 조금)
 export async function craftClaimH(c, b, at, out, env, user) {
   on(); const V = cqView(c, at, ['workshop', 'jeweler', 'restaurant'].includes(b?.bld) ? b.bld : undefined).filter(o => o.ready > 0); if (!V.length) return { claimed: { mats: {}, items: [] } };   // bld: 그 건물 것만 받기 (없으면 모두). 받을 것이 없으면 바로 끝 (주석에 들어가 빠졌던 것 고침)
-  const DB = env.DB, bag = { a: await bagCount(DB, user.id, false), f: await bagCount(DB, user.id, true) }; const tx = [], mats = {}, items = [], lx = {}, moreN = {}, ldOut = [];
+  const DB = env.DB, bag = { a: await bagCount(DB, user.id, false), f: await bagCount(DB, user.id, true) }; const tx = [], mats = {}, items = [], lx = {}, moreN = {}, ldOut = [], rowsIns = [];
   for (const o of V) {
     const r = REC_BY[o.r], Q = c.life.cq.find(x => x.id === o.id);
     cnt(c, 'cf_' + r.id, r.ld || r.uniq ? o.ready : o.ready * r.qty);   // 2026-11-27 제작법마다 만든 수 (경제 지표)
@@ -92,11 +92,12 @@ export async function craftClaimH(c, b, at, out, env, user) {
     else for (let i = o.got || 0; i < o.done; i++) {
       const rolled = rollAcc(c, r, o.seed, i, Array.isArray(Q.qo) ? Q.qo : qualOdds(c, r)), uuid = `${o.id}-${i}`, bk = isFurn(r.out) ? 'f' : 'a', st = bag[bk] < CRAFT.bag ? 'bag' : 'stored'; if (st === 'bag') bag[bk]++;
       const data = { ...rolled, maker: user.nick, at, ...(o.npc > 0 && { src: 'npc' }) };
-      tx.push(DB.prepare('INSERT OR IGNORE INTO mk_items (uuid, owner, state, tpl, data, at) VALUES (?, ?, ?, ?, ?, ?)').bind(uuid, user.id, st, r.out, JSON.stringify(data), at));
+      rowsIns.push([uuid, user.id, st, r.out, JSON.stringify(data), at]);   // 2026-12-03 한 번에 1000개까지 만들 수 있어서 15줄씩 묶어 넣음 (아래)
       items.push({ uuid, tpl: r.out, state: st, ...data }); lskTrack(c, 'craftItems'); if (r.acc) { lskTrack(c, 'craftAcc'); cnt(c, 'crA'); } else cnt(c, 'crF'); cnt(c, 'crQ_' + data.q);
     }
     Q.got = o.done;
   }
+  for (let i = 0; i < rowsIns.length; i += 15) { const R = rowsIns.slice(i, i + 15); tx.push(DB.prepare('INSERT OR IGNORE INTO mk_items (uuid, owner, state, tpl, data, at) VALUES ' + R.map(() => '(?, ?, ?, ?, ?, ?)').join(', ')).bind(...R.flat())); }
   // Preserve the first remaining start in each queue when removing claimed orders.
   const keptBuildings = new Set();
   for (const o of cqView(c, at)) {
