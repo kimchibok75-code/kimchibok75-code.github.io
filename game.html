@@ -3737,7 +3737,7 @@ const LF_X = 10, lf5k = () => (LF5.on ? LF_X : 1);   // 2026-11-27 사용자: 5�
 import { vfxUp, vfxCast, vfxHit, vfxDraw, vfxClear, vfxEnv, vfxLevel, vfxTint, vfxOn, lite, fairyStart, fairyFollow, fairyShot } from './assets/js/game-vfx.js?v=__BUILD__';   // 2026-11-21 스킬 이펙트
 import { fishGear, farmGear, GEAR_LV, cafeCap, cafeLvRaw, FISH_TV, CROP_TV, gTier, rollFish, rollCrop, fishWait, FISH_PRICE_MAX } from './assets/js/game-rules.js?v=__BUILD__';   // 2026-11-29 생활 수입 개편 · 레벨 제한
 import { JOB_SK_KILLS, PULL_NS, RAID_GOLD, NPC_N, setJobSale, jobSaleOn, JOB_SALE, wishCd, wishReadyAt, WOLF_PET, wolfPick, wolfPetOf, SKIN_PRESET, JOB_KING, kwNeedAsk, JOB_OPEN, JOBS, JOB_REQ, JOB_SK, JOB_SKD, jobSkEff, jobSkDef, JOB_AW, jobCost, jobPickCost, jobHad, jobOf, jobKills, jobSkN, jobSkHas, jobSkReq, jobSkOk, jobReady, gdgDerive } from './assets/js/game-rules.js?v=__BUILD__';   // 2026-11-23 전직 · 황금 던전 버프 빼기
-import { jfxBarr, jfxBarrPulse, jfxBarrEnd, jfxLureCast, jfxLureEnd, jfxLure, jfxStreak, jfxBarrCast, jfxGhostStep, jfxPet, SUMMON_SLOTS, JOB_COL, jfxLoad, jfxArt, jfxEmb, jfxLevel, jfxOn, jfxAggro, jfxStormCast, jfxStormHit, jfxAwake, jfxAura, jfxPull, jfxDrawGround, jfxDraw, jfxClear, jfxSanctCast, jfxSanct, jfxSanctEnd, jfxDrag, jfxJudgeCast, jfxJudgeHit, jfxLightSlash, SANCT_R, jfxGraspCast, jfxGrasp, jfxGraspEnd, jfxCurseCast, jfxCurse, jfxCurseHit, jfxHerdCast, jfxHerd, jfxHerdEnd, jfxGustStart, jfxGustTick, jfxGustDraw, jfxWildHit, jfxRide, RIDE_UP } from './assets/js/game-jobfx.js?v=__BUILD__';   // 2026-11-23 전직 스킬 연출 · 소환수 이미지 슬롯
+import { jfxBarrUpdate, jfxBarrStop, jfxBarr, jfxBarrPulse, jfxBarrEnd, jfxLureCast, jfxLureEnd, jfxLure, jfxStreak, jfxBarrCast, jfxGhostStep, jfxPet, SUMMON_SLOTS, JOB_COL, jfxLoad, jfxArt, jfxEmb, jfxLevel, jfxOn, jfxAggro, jfxStormCast, jfxStormHit, jfxAwake, jfxAura, jfxPull, jfxDrawGround, jfxDraw, jfxClear, jfxSanctCast, jfxSanct, jfxSanctEnd, jfxDrag, jfxJudgeCast, jfxJudgeHit, jfxLightSlash, SANCT_R, jfxGraspCast, jfxGrasp, jfxGraspEnd, jfxCurseCast, jfxCurse, jfxCurseHit, jfxHerdCast, jfxHerd, jfxHerdEnd, jfxGustStart, jfxGustTick, jfxGustDraw, jfxWildHit, jfxRide, RIDE_UP } from './assets/js/game-jobfx.js?v=__BUILD__';   // 2026-11-23 전직 스킬 연출 · 소환수 이미지 슬롯
 import { iconize, preloadIcons, fillTextIco, measureTextIco, drawIco, emojiKey, ico, icoImgFlat, setIconOverride } from './assets/js/game-icons.js?v=__BUILD__';
 import { JOB_CENTER, GATHER_AREAS, gatherAreaInRoom, G, PATH, WATER, STONE, SOIL, DOCK, SAND, GRAVEL, FOREST, tileAt, isSolid, noise2, inCore, BUILDINGS as MAP_BUILDINGS, SPOTS, PORTAL, BACK, FISH_AT, PLOTS, BENCHES, NODES, DECO,
   HOUSE_W, HOUSE_H, DPORTAL, ROOM_W as ROOM_W0, ROOM_H as ROOM_H0, ROOM_DOOR as ROOM_DOOR0, soft, PLAZA_C, PLAZA_R, nearWater, waterIn, shoreNear, seaAt, coastY, SEA_AT, fishShadows, FSHADOW } from './assets/js/game-map.js?v=__BUILD__';
@@ -6981,7 +6981,7 @@ function updateRaid(dt) {
   }
   if (RD.boss === 'lich') lichStill(dt, e, live);
   if (RD.boss === 'ogre') ogTick(dt, e, live); else if (RD.ox || RD.od || RD.ocr) ogTick(dt, e, false);   /* 드래곤 급강하 자국도 움직임만 */   // 2026-11-25 오우거: 파편 · 난동 돌진 · 멈추면 노림
-  if (RD.ride > 0 && ((RD.ride -= dt) <= 0 || RD.dead)) RD.ride = 0; if (RD.barr > 0) { RD.barrAge = (RD.barrAge || 0) + dt; if ((RD.barrP = (RD.barrP || 0) + dt) >= 1) { RD.barrP = 0; jfxBarrPulse(me.x, me.y); } if ((RD.barr -= dt) <= 0) jfxBarrEnd(me.x, me.y); }   // 2026-11-23 늑대 질풍: 늑대 타기
+  if (RD.ride > 0 && ((RD.ride -= dt) <= 0 || RD.dead)) RD.ride = 0; if (RD.barr > 0) { RD.barrAge = (RD.barrAge || 0) + dt; if ((RD.barrP = (RD.barrP || 0) + dt) >= 1) { RD.barrP = 0; jfxBarrPulse(me.x, me.y); } if ((RD.barr -= dt) <= 0) jfxBarrEnd(me.x, me.y); else { const B = DRAGON(); jfxBarrUpdate(dt, me.x, me.y, [{ x: B.x + (RD.ldx || 0), y: B.y + (RD.ldy || 0) - 60 }]); } }   // 2026-11-23 늑대 질풍: 늑대 타기
   if (!RD.dead && (mwJailed() || RD.stunT > 0)) { me.moving = false; RD.goal = null; }   /* 2026-11-28 산산조각 기절도 */   // 2026-11-28 거울 감옥에 갇히면 못 움직이고 못 때림
   else if (!RD.dead) {
     me.hp = Math.min(D.maxHp, me.hp + D.maxHp * .01 * dt);   // 아주 조금씩 회복
@@ -11348,8 +11348,8 @@ function updateHunt(dt) {
     if (m.frz > 0) { m.frz -= dt; m.moving = false; continue; }   // 2026-11-22 빙결: 잠깐 꼼짝 못 함
     if (m.g) { gimStep(m, dt, D); continue; }   // 기믹(돌진·달려들기·급강하·내려찍기) 중
     if (pull && HT.sanct) {   // 2026-11-23 팔라딘 성역 전개: 빛의 대검 쪽으로 질질 끌려옴 (걷지 않고 미끄러지듯, 멀수록 조금 빠르게). 닿는 곳에 내가 있으면 때림
-      const sx = HT.sanct.x - m.x, sy = HT.sanct.y - m.y, sd = Math.hypot(sx, sy), inR = sd < SANCT_R * .55; m.drag = !inR; if (!m.held) m.hAt = clock; m.held = true; m.moving = false;
-      if (!inR) { const sp = Math.min(sd - SANCT_R * .5, Math.min(240, 45 + sd * .32) * dt); m.x += sx / sd * sp + Math.sin(clock * 9 + m.x) * .4; m.y += sy / sd * sp; if (Math.random() < dt * 8) jfxDrag(m.x, m.y); }
+      const sx = HT.sanct.x - m.x, sy = HT.sanct.y - m.y, sd = Math.hypot(sx, sy), inR = sd < SANCT_R * (HT.sanct.k === 'lure' ? .16 : .55); m.drag = !inR;   /* 2026-12-03 질풍 유인: 가운데까지 바짝 */ if (!m.held) m.hAt = clock; m.held = true; m.moving = false;
+      if (!inR) { const sp = Math.min(sd - SANCT_R * (HT.sanct.k === 'lure' ? .12 : .5), Math.min(240, 45 + sd * .32) * dt); m.x += sx / sd * sp + Math.sin(clock * 9 + m.x) * .4; m.y += sy / sd * sp; if (HT.sanct.k !== 'lure' && Math.random() < dt * 8) jfxDrag(m.x, m.y); }   /* 질풍 유인은 흙먼지 점선 없이 */
       else { const ox = Math.cos(m.born * .7 + m.x) * dt * 6; m.x += ox; }   // 장막 안에서는 거의 붙잡혀 있음
       const reach = 26 + m.d.s * 10; m.atkT = Math.max(0, m.atkT - dt);
       if (d <= reach + 14 && m.atkT <= 0) { m.atkT = (m.boss ? 1.3 : 1.6) * (AG?.atk || 1); m.pose = .4; hitMe(m, D); }
@@ -11408,7 +11408,6 @@ function lureGhosts(Z, left, mons) {
     for (const [o, a] of [[lx + G.s * 20, .18], [lx + G.s * 10, .35], [lx, 1]]) { ctx.globalAlpha = A * a; ctx.drawImage(sil, x + o - 80, y - 170, 160, 200); }   // 잔상 두 겹 + 본체
   }
   ctx.restore(); Z.gs = Z.gs.filter(G => G.t < .34);
-  jfxLure(ctx, 1, Z.x, Z.y, clock, 0, Z.age, []);   // 바닥 쪽 바람만 (돌아다니는 그림은 안 씀)
 }
 const zoneCast = Z => (Z.k === 'lure' ? jfxLureCast(Z.x, Z.y) : Z.k === 'grasp' ? jfxGraspCast(Z.x, Z.y) : Z.k === 'herd' ? jfxHerdCast(Z.x, Z.y) : jfxSanctCast(Z.x, Z.y));
 const zoneEnd = Z => (Z.k === 'lure' ? jfxLureEnd(Z.x, Z.y) : Z.k === 'grasp' ? jfxGraspEnd(Z.x, Z.y) : Z.k === 'herd' ? jfxHerdEnd(Z.x, Z.y) : jfxSanctEnd(Z.x, Z.y));
@@ -11617,11 +11616,7 @@ function barrTick(dt) {   // 무한 탄막: 0.05초마다 사방 360°로 화살
   HT.barr -= dt; HT.barrN = (HT.barrN || 0) + dt; HT.barrAge = (HT.barrAge || 0) + dt;
   if ((HT.barrP = (HT.barrP || 0) + dt) >= 1) { HT.barrP = 0; jfxBarrPulse(me.x, me.y); fxShake(3); }   // 1초마다 충격파
   if (HT.barr <= 0) { jfxBarrEnd(me.x, me.y); fxShake(9); sfx('jVolley'); }   // 끝날 때 사방으로 쾅
-  while (HT.barrN >= .05) { HT.barrN -= .05;
-    for (let k = 0; k < 3; k++) { const a = clock * 7 + k * 2.094, L = 5 * T; jfxStreak(me.x + Math.cos(a) * 18, me.y - 30 + Math.sin(a) * 9, me.x + Math.cos(a) * L, me.y - 30 + Math.sin(a) * L * .55, .16); }   // 탄막처럼 3줄 나선으로 도는 화살
-    const live = HT.mons.filter(o => !o.dead && Math.hypot(o.x - me.x, o.y - me.y) < 8 * T), m = live.length && Math.random() < .6 ? live[Math.floor(Math.random() * live.length)] : null;
-    const a = m ? Math.atan2(m.y - me.y, m.x - me.x) : Math.random() * 6.283, L = m ? Math.hypot(m.x - me.x, m.y - me.y) + 20 : 4 * T + Math.random() * 3 * T;
-    jfxStreak(me.x, me.y - 30, me.x + Math.cos(a) * L, me.y - 30 + Math.sin(a) * L, .14); }
+  jfxBarrUpdate(dt, me.x, me.y, HT.barr > 0 ? HT.mons.filter(o => !o.dead && Math.hypot(o.x - me.x, o.y - me.y) < 9 * T).map(o => ({ x: o.x, y: o.y - 18 * o.d.s })) : null);   // 2026-12-03 화살 포대 · 휘는 화살 · 유도 화살 (game-jobfx.js)
   (HT.trail ||= []).push({ x: me.x, y: me.y, t: 0 });
 }
 const upAround = (x, y, r, skip = []) => HT.mons.filter(o => !o.dead && !skip.includes(o) && Math.hypot(o.x - x, o.y - y) < r + o.d.s * 8).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y));
