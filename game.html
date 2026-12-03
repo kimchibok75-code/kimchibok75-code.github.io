@@ -12758,7 +12758,7 @@ function renderHunt(now) {
     const k = t.t / t.life, pop = Math.max(0, 1 - t.t / .14), sz = t.size * (1 + pop * (t.big ? .9 : .5));
     ctx.globalAlpha = Math.min(1, (1 - k) * 2.5) * DMA();
     ctx.font = `900 ${sz}px "IBM Plex Sans KR", sans-serif`; ctx.lineWidth = t.big ? 4.5 : 3.5; ctx.strokeStyle = 'rgba(31,42,58,.9)'; ctx.fillStyle = t.color;
-    const y = t.up ? t.y - (1 - Math.pow(1 - Math.min(1, k * 2.4), 3)) * 120 - k * 30 : t.y - (1 - Math.pow(1 - Math.min(1, k * 1.6), 3)) * 34, x = t.x + t.vx * k;   // 래피드슈터: 빠르게 높이 솟음 fillTextIco(ctx, t.text, x, y, true);
+    const y = t.up ? t.y - (1 - Math.pow(1 - Math.min(1, k * 2.4), 3)) * 120 - k * 30 : t.y - (1 - Math.pow(1 - Math.min(1, k * 1.6), 3)) * 34, x = t.x + t.vx * k; fillTextIco(ctx, t.text, x, y, true);   // 래피드슈터(t.up): 빠르게 높이 솟음
   }
   ctx.globalAlpha = 1;
   if (me.hurt > 0) {   // 맞으면 화면 가장자리가 잠깐 빨갛게
