@@ -848,6 +848,7 @@ const GAME = {
   '/api/hunt/start'(c, b, at) {
     if (!c.equip?.[c.cls || 'sword']) fail(400, '무기를 끼지 않아 공격할 수 없어요. 캐릭터창 → 장비에서 무기를 끼워 주세요');   /* 2026-11-25 무기 없으면 못 들어감 */ 
     if (c.hunt) fail(400, '이미 사냥 중이에요');
+    if (c.life.ldp) fail(400, '멈춰 둔 전리품 던전이 있어요. 던전을 먼저 이어서 해 주세요');   // 2026-12-03
     notWorking(c);
     const fi = Number(b.f); if (!Number.isInteger(fi) || !FIELDS[fi]) fail(400, '없는 사냥터예요');
     if (c.lv < FIELDS[fi].min) fail(400, `Lv.${FIELDS[fi].min}부터 들어갈 수 있어요`);   // 2026-11-20 최소 레벨
@@ -1171,8 +1172,7 @@ const GAME = {
     const jobQuit = c.jobAt ? GAME['/api/job/quit'](c, {}, at) : null;
     return { jack: { start: j.start, end: j.end, n: j.n, win: j.win || 0 }, jobQuit };
   },
-  async '/api/jump/join'(c, b, at, out, env, user) {   // 2026-11-24 점프 레이스 참여 (빙고와 같음)
-    townOnly(c);
+  async '/api/jump/join'(c, b, at, out, env, user) {   // 2026-11-24 점프 레이스 참여 (빙고와 같음). 2026-12-03 사용자: 신청만 (사냥 · 던전 그대로, 시작할 때 화면이 데려감)
     const res = await jumpDO(env).fetch('https://jump/join', { method: 'POST', body: JSON.stringify({ start: Number(b.start), uid: user.id, nick: user.nick, look: lookOf(c) }) });
     const j = await res.json(); if (!res.ok) fail(400, j.error || '참여하지 못했어요');
     const jobQuit = c.jobAt ? GAME['/api/job/quit'](c, {}, at) : null;
@@ -1198,8 +1198,7 @@ const GAME = {
     const res = await battleDO(env).fetch('https://battle/leave', { method: 'POST', body: JSON.stringify({ uid: user.id }) }), j = await res.json(); if (!res.ok) fail(400, j.error || '취소하지 못했어요');
     return { battle: j };
   },
-  async '/api/bingo/join'(c, b, at, out, env, user) {
-    townOnly(c);
+  async '/api/bingo/join'(c, b, at, out, env, user) {   // 2026-12-03 사용자: 수락하면 마을로 와져서 전리품 던전이 끝났음 → 신청만 (시작할 때 화면이 데려감)
     const look = lookOf(c);
     const res = await quizDO(env).fetch('https://quiz/join', { method: 'POST', body: JSON.stringify({ start: Number(b.start), uid: user.id, nick: user.nick, look }) });
     const j = await res.json(); if (!res.ok) fail(400, j.error || '참여하지 못했어요');
@@ -1343,10 +1342,26 @@ const GAME = {
   '/api/ldg/run'(c, b, at) {   // 2026-12-02 사용자: 🎁 전리품 던전 입장 → 무작위 사냥터 하나를 사냥 상태 그대로 (c.hunt.ld)
     if (!c.equip?.[c.cls || 'sword']) fail(400, '무기를 끼지 않아 공격할 수 없어요. 캐릭터창 → 장비에서 무기를 끼워 주세요');
     if (c.hunt) fail(400, '사냥 중에는 들어갈 수 없어요. 사냥터를 나온 뒤 들어와 주세요');
+    if (c.life.ldp) fail(400, '멈춰 둔 전리품 던전이 있어요. 던전을 먼저 이어서 해 주세요');   // 2026-12-03
     townOnly(c); notWorking(c); if (c.hp < 1) fail(400, '체력이 없어요. 잠깐 쉬었다 가세요');
     const g = ldgTicket(c, at), fi = b._fi ??= Math.floor(Math.random() * FIELDS.length); g.n--; cntAdd(c, 'ldg');
     startHunt(c, fi, at); c.hunt.ld = { at, lv: c.lv, bk: 0 }; c.hunt.boss = 1e12;
     return { ldg: { f: fi, left: g.n }, log: ['ldg', FIELDS[fi].n] };
+  },
+  // 2026-12-03 사용자: 레이드 · 빙고 등으로 잠깐 다른 맵에 가도 전리품 던전 남은 시간 보장 → 끝내지 않고 멈춤 (life.ldp = {h: 그 사냥 상태, at: 멈춘 시각})
+  //   멈춘 동안은 시간이 안 흐름 (이어 할 때 시작 시각을 멈춘 만큼 뒤로). 화면이 레이드 등이 끝나거나 새로 고침하면 저절로 /api/ldg/resume
+  '/api/ldg/pause'(c, b, at) {
+    if (!c.hunt?.ld) return { ldp: c.life.ldp ? 1 : 0 };
+    keepCd(c, at); c.life.ldp = { h: c.hunt, at }; c.hunt = null;
+    return { ldp: 1, log: ['ldg-pause', FIELDS[c.life.ldp.h.f]?.n || ''] };
+  },
+  '/api/ldg/resume'(c, b, at) {
+    const P = c.life.ldp; if (!P?.h?.ld) { delete c.life.ldp; return { ldp: 0 }; }
+    if (c.hunt) fail(400, '사냥 중이에요. 사냥터를 나온 뒤 이어서 할 수 있어요');
+    const d = Math.max(0, at - (P.at || at)), h = P.h;
+    h.ld.at += d; h.start += d; h.last = at; if (h.scr) h.scr = at;
+    c.hunt = h; delete c.life.ldp;
+    return { ldp: 0, resumed: 1, log: ['ldg-resume', `${Math.round(d / 1000)}초 멈춤`] };
   },
   '/api/gdg/run'(c, b, at) {
     if (!c.equip?.[c.cls || 'sword']) fail(400, '무기를 끼지 않아 공격할 수 없어요. 캐릭터창 → 장비에서 무기를 끼워 주세요');   /* 2026-11-25 무기 없으면 못 들어감 */ 
