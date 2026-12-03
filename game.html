@@ -285,6 +285,12 @@ a.cbg { color: #1e6fe0; font-weight: 800; text-decoration: underline; cursor: po
 .mw-hi h4 { margin: 0 0 4px; font-size: 18px; } .mw-hi p { margin: 4px 0 0; font-size: 13px; color: #d9c4f5; } .mw-hi p.sm { font-size: 12px; } .mw-hi p b { color: #ffd86b; }
 .mw-wear { margin-top: 8px; border: 0; border-radius: 999px; padding: 6px 14px; font-weight: 800; background: #ffd86b; color: #4a2a00; cursor: pointer; } .mw-wearon { display: inline-block; margin-top: 8px; font-size: 12px; font-weight: 800; color: #2a1640; background: #c9f2d4; border-radius: 999px; padding: 3px 10px; }
 .mw-t td:last-child { text-align: right; }
+.mw-oddchip { margin-left: 8px; border: 2px solid #b98af0; background: #fff; color: #5a2a9a; font-weight: 800; font-size: 13px; border-radius: 999px; padding: 4px 12px; cursor: pointer; } .mw-oddchip:hover { background: #f4ecff; }
+.mw-pc3 { grid-template-columns: 220px minmax(0, 1fr) !important; }
+.mw-opc { width: min(720px, 100%); background: #f7f3fb; } .mw-oph { display: flex; align-items: center; justify-content: space-between; position: sticky; top: -14px; background: #f7f3fb; margin: -14px -14px 8px; padding: 12px 14px; z-index: 1; border-bottom: 1px solid #e6dcf3; }
+.mw-oph h4 { margin: 0; font-size: 18px; } .mw-opx { border: 0; background: #e9def7; width: 34px; height: 34px; border-radius: 50%; font-size: 16px; cursor: pointer; }
+.mw-opc .mw-odds p { font-size: 14px; } .mw-opc .mw-oc h4 { font-size: 16px; } .mw-opc .mw-t { font-size: 14px; } .mw-opc .mw-t th, .mw-opc .mw-t td { padding: 6px 8px; } .mw-opc .mw-tr td { font-size: 14px; } .mw-opc .mw-lvt b { font-size: 14px; } .mw-opc .mw-lvt small { font-size: 12px; }
+.mw-opc .mw-oc:last-child .mw-t { columns: 1; }
 /* 휴대폰 (PHONE 또는 좁은 창 → .mob) */
 .sheet:has(> .bs.mwx.mob) { width: 100% !important; height: calc(100% - 12px); }
 .bs.mwx.mob .bs-body { overflow-y: auto; }
@@ -20389,7 +20395,7 @@ function mwOddsHtml(mob) {   // 확률 보기 (모든 확률). 옵션 표는 세
 }
 function mwSheet(b, keep) {
   reopen = () => mwSheet(b, true);
-  const MOB = PHONE || innerWidth < 980, L = LIFE(), have = L?.mws | 0, p = MWS.sel, it = mwIt(p), nm = MW_PARTS.find(x => x[0] === p)[1], view = MOB ? MWS.view : 'item';
+  const MOB = PHONE || innerWidth < 980, L = LIFE(), have = L?.mws | 0, p = MWS.sel, it = mwIt(p), nm = MW_PARTS.find(x => x[0] === p)[1], view = 'item';
   const lvDots = lv => `<span class="mw-lv">${[1, 2, 3, 4, 5, 6, 7].map(i => `<i class="${i <= lv ? 'on' : ''}"></i>`).join('')}</span>`;
   const partBtn = ([q, n]) => { const o = mwIt(q);
     return MOB ? `<button type="button" class="mw-pt${q === p ? ' on' : ''}${o ? '' : ' no'}" data-x="sel:${q}"><canvas data-p="${q}"></canvas>${o ? `<i class="mw-pl">${o.lv}</i>` : ''}${o?.p ? '<i class="mw-dot"></i>' : ''}<b>${n}</b></button>`
@@ -20410,13 +20416,13 @@ function mwSheet(b, keep) {
     : `${bbtn('reroll', '🔄 옵션 바꾸기', '🪞 1', { dis: have < 1 })}${bbtn('enh', it.lv >= MW_SKIN.max ? '최고 레벨' : `⬆️ 강화 ${Math.round(MW_SKIN.rate[it.lv] * 100)}%`, it.lv >= MW_SKIN.max ? '' : '🪞 1', { main: it.lv < MW_SKIN.max && have >= 1, dis: it.lv >= MW_SKIN.max || have < 1 })}`;
   const pop = it?.p ? `<div class="mw-pop" role="dialog"><div class="mw-pc"><h4>🔄 옵션 변경 결과</h4><p class="muted">어느 쪽을 쓸까요? 고르지 않은 쪽은 사라져요</p>
       <div class="mw-cmp"><div><h5>지금 옵션</h5>${mwLines_(it.o, 'sm')}${bbtn('keep', '이전 옵션 유지')}</div><div class="new"><h5>✨ 새 옵션</h5>${mwLines_(it.p, 'sm')}${bbtn('take', '새 옵션 쓰기', '', { main: true })}</div></div></div></div>` : '';
+  const oddsPop = MWS.odds ? `<div class="mw-pop mw-op" role="dialog" data-x="oddsx"><div class="mw-pc mw-opc"><div class="mw-oph"><h4>🎲 확률 보기</h4><button type="button" class="mw-opx" data-x="oddsx" aria-label="닫기">✕</button></div>${mwOddsHtml(MOB)}</div></div>` : '';
   const body = MOB
     ? `<div class="mw-m"><div class="mw-parts">${MW_PARTS.map(partBtn).join('')}</div>
-        <div class="mw-seg">${[['item', '🪞 스킨'], ['odds', '🎲 확률 보기']].map(([k, n]) => `<button type="button" data-x="view:${k}" class="${view === k ? 'on' : ''}">${n}</button>`).join('')}</div>
-        ${view === 'odds' ? mwOddsHtml(1) : `<div class="mw-det">${detail}</div>`}</div>${pop}`
-    : `<div class="mw-pc3"><div class="mw-parts">${MW_PARTS.map(partBtn).join('')}</div><div class="mw-det">${detail}<div class="mw-act">${btns}</div></div><aside class="mw-side"><h4 class="mw-sh">🎲 확률 보기</h4>${mwOddsHtml()}</aside></div>${pop}`;
+        <div class="mw-det">${detail}</div></div>${pop}${oddsPop}`
+    : `<div class="mw-pc3"><div class="mw-parts">${MW_PARTS.map(partBtn).join('')}</div><div class="mw-det">${detail}<div class="mw-act">${btns}</div></div></div>${pop}${oddsPop}`;
   bsOpen(b, { cls: 'mwx' + (MOB ? ' mob' : ''), tag: MOB ? '' : '거울 마녀가 남긴 거울. 거울 조각으로 스킨을 사고 다듬어요',
-    titleAction: `<span class="mw-have" title="거울 조각">🪞 <b>${fmtN(have)}</b></span>`,
+    titleAction: `<span class="mw-have" title="거울 조각">🪞 <b>${fmtN(have)}</b></span><button type="button" class="mw-oddchip" data-x="odds">🎲 확률</button>`,
     body, foot: MOB && view === 'item' && !it?.p ? `<div class="mw-act">${btns}</div>` : '',
     ready: el => requestAnimationFrame(() => el.querySelectorAll('canvas[data-p]').forEach(cv => skinTile(cv, mwLook(cv.dataset.p), mwMode(cv.dataset.p)))) },
     async x => {
@@ -20424,6 +20430,7 @@ function mwSheet(b, keep) {
       if (x.startsWith('sel:')) { MWS.sel = x.slice(4); MWS.view = 'item'; return reopen?.(); }
       if (x.startsWith('view:')) { MWS.view = x.slice(5); return reopen?.(); }
       if (x.startsWith('ot:')) { MWS.ot = +x.slice(3); return reopen?.(); }
+      if (x === 'odds' || x === 'oddsx') { MWS.odds = x === 'odds'; return reopen?.(); }
       if (x === 'wear') return mwWear(p);
       const run = async (path, body, f) => { MWS.busy = true; try { const j = await act(path, body); if (j?.mw) { f?.(j.mw); syncBars?.(); } } finally { MWS.busy = false; reopen?.(); } };
       if (x === 'buy') { if (!await ask(`거울 마녀 ${nm}을(를) 거울 조각 1개로 살까요?`, { title: '🪞 거울 마녀의 거울', ok: '사기' })) return;
