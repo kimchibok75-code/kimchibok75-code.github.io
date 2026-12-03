@@ -10,9 +10,10 @@
 // 손가락 화면 + 세로 + 길쭉한 화면(세로/가로 1.8 이상 = 태블릿이 아니라 휴대폰)인데 너비가 760보다 넓으면 화면 너비를 480으로 고정 → 휴대폰 화면
 (function () {
   var m = document.querySelector('meta[name=viewport]'), base = m.content;
+  var force = false; try { force = localStorage.getItem('cbt-forcem') === '1'; } catch (e) {}   // 2026-12-03 설정 → '📱 휴대폰 화면으로 보기' (버디3 제보: 자동 판단이 안 먹힘)
   var fit = function () {
     var w = innerWidth, h = innerHeight, sw = screen.width, sh = screen.height;
-    var phone = (navigator.maxTouchPoints > 0 || matchMedia('(pointer: coarse)').matches) && Math.max(sw, sh) / Math.min(sw, sh) >= 1.8;
+    var phone = force || (navigator.maxTouchPoints > 0 || matchMedia('(pointer: coarse)').matches) && Math.max(sw, sh) / Math.min(sw, sh) >= 1.8;
     if (!phone) return;
     if (h > w && w > 760) m.content = base.replace('width=device-width, initial-scale=1', 'width=480');
     else if (w > h && m.content !== base) m.content = base;   // 가로로 돌리면 원래대로
@@ -18429,6 +18430,7 @@ const soundSetHtml = () => `<div class="sndset"><label>🔊 효과음 <input typ
   <label class="chk"><input type="checkbox" id="sndMute" ${SND.mute ? 'checked' : ''}> 🔇 소리 모두 끄기</label>
   ${'wakeLock' in navigator ? `<label class="chk"><input type="checkbox" id="wakeOn" ${WAKE.on ? 'checked' : ''}> 📱 화면 꺼짐 방지</label>` : ''}
   ${ROT.can ? `<label class="chk"><input type="checkbox" id="rotOn" ${ROT.on ? 'checked' : ''}> 🔒 화면 회전 잠금</label>` : ''}
+  ${navigator.maxTouchPoints > 0 ? `<label class="chk"><input type="checkbox" id="forceMOn" ${FORCE_M ? 'checked' : ''}> 📱 휴대폰 화면으로 보기 <small class="muted" style="display:block;font-size:11px;font-weight:600">세로인데 PC 화면으로 나오면 켜 주세요 · 화면 너비 ${innerWidth}${FORCE_M && innerWidth > 760 ? ' · 그래도 PC 화면이면 브라우저 메뉴(⋮)에서 「데스크톱 버전」을 꺼 주세요' : ''}</small></label>` : ''}
   <label class="chk"><input type="checkbox" id="sndMixOn" ${SND.mix ? 'checked' : ''}> <span>🎧 다른 앱 소리와 같이 듣기<small class="muted" style="display:block;font-weight:500">유튜브 창 모드 등이 안 멈춰요 (배경 음악 음질은 조금 낮아져요)</small></span></label></div>${gfxSetHtml()}`;
 // 2026-11-21 화면 꺼짐 방지 (사용자 요청: 휴대폰 크롬 앱이 화면이 꺼지면서 멈춤). 브라우저 Screen Wake Lock → 게임이 화면에 떠 있는 동안만, 다른 앱으로 가면 저절로 풀리고 돌아오면 다시 켬. 기본 켬, 이 기기에 기억 (localStorage cbt-wake)
 const WAKE = { on: (() => { try { return localStorage.getItem('cbt-wake') !== '0'; } catch { return true; } })(), lock: null, busy: false };
@@ -18444,6 +18446,7 @@ async function wakeSync() {
 document.addEventListener('visibilitychange', wakeSync);
 // 2026-11-22 휴대폰 화면 회전 잠금 (사용자 요청, 기본 켬): 지금 방향(세로/가로)으로 고정. 이 기기에 기억 (localStorage cbt-rot)
 //   브라우저 규칙상 앱으로 설치했거나 전체 화면일 때만 잠김 (일반 탭·아이폰 사파리는 안 됨) → 실패하면 조용히 넘어가고 전체 화면이 되면 다시 시도
+const FORCE_M = (() => { try { return localStorage.getItem('cbt-forcem') === '1'; } catch { return false; } })();
 const ROT = { on: (() => { try { return localStorage.getItem('cbt-rot') !== '0'; } catch { return true; } })(), can: !!(PHONE && screen.orientation?.lock), dir: '' };
 async function rotSync() {
   if (!ROT.can) return;
@@ -18459,6 +18462,7 @@ addEventListener('pointerdown', wakeSync, { passive: true });   // 처음 거절
 setTimeout(wakeSync, 1500);
 document.addEventListener('input', e => {
   if (e.target.id === 'rotOn') { ROT.on = e.target.checked; ROT.dir = ''; try { localStorage.setItem('cbt-rot', ROT.on ? '1' : '0'); } catch {} rotSync(); toast(ROT.on ? '🔒 지금 방향으로 화면 회전을 잠갔어요 (앱 · 전체 화면에서만 돼요)' : '🔓 화면 회전 잠금을 풀었어요'); return; }
+  if (e.target.id === 'forceMOn') { try { localStorage.setItem('cbt-forcem', e.target.checked ? '1' : '0'); } catch {} toast('📱 화면을 다시 불러와요'); setTimeout(() => location.reload(), 600); return; }   // 2026-12-03 휴대폰 화면 강제
   if (e.target.id === 'sndMixOn') { sndMix(e.target.checked); toast(SND.mix ? '🎧 다른 앱 소리와 같이 들어요 (배경 음악 음질이 조금 낮아져요)' : '🎧 게임 소리만 들어요'); return; }
   if (e.target.id === 'wakeOn') { WAKE.on = e.target.checked; try { localStorage.setItem('cbt-wake', WAKE.on ? '1' : '0'); } catch {} wakeSync(); toast(WAKE.on ? '📱 게임이 떠 있는 동안 화면이 안 꺼져요' : '📱 화면 꺼짐 방지를 껐어요'); return; }
 
