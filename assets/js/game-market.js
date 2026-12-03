@@ -3,7 +3,8 @@
 import { LIFE_DATA } from './game-life-data.js';
 import { MAT_BY, lifeSum, ECON_V2, ECON_OF, LIFE6 } from './game-life.js';
 import { evalOf } from './game-craft.js';
-import { ACC_OPTS, accOptsOf } from './game-rules.js';   // 2026-12-01 장신구 옵션 새 표
+import { ACC_OPTS, ACC_OPT, accOptsOf, FX_N } from './game-rules.js';
+import { furnOpt, FURN_FX } from './game-house.js';   // 2026-12-04 옵션 이름으로도 검색   // 2026-12-01 장신구 옵션 새 표
 import { LDISH_BY } from './game-legend.js';   // 2026-11-30 사용자: 전설 요리도 경매장에 (개별 아이템 'ld_<요리>', 옵션이 하나씩 달라서)
 export const mkLd = id => (String(id || '').startsWith('ld_') ? LDISH_BY[String(id).slice(3)] || null : null);
 // 전설 요리 기준 가치 = 재료 점수 s로 두 재료 값 어림 (60만 → 5,000만 로그 사이, 두 개) — 그저 그런 요리는 점수가 낮아서 저절로 싸짐
@@ -73,10 +74,18 @@ export const mkFNorm = f => { const o = {}; for (const k in MK_F0) { let v = f?.
 export const mkFKey = f => JSON.stringify(Object.values(mkFNorm(f)));
 export const mkFActive = f => { const a = mkFNorm(f); return Object.keys(MK_F0).some(k => k !== 'sort' && k !== 'unit' && a[k] !== MK_F0[k]) || a.sort !== 'new'; };
 export const mkAccSlot = id => ACC_BY[id]?.slot || '';
+// 2026-12-04 사용자: 경매장 검색에 옵션 이름도 (장신구 옵션 · 가구 효과 · 전설 요리 옵션). 이름 + 옵션 이름을 한 글로 묶어 찾음
+const optName = k => ACC_OPT[k]?.n || FX_N?.[k]?.[0] || FURN_FX[k]?.[1] || '';
+export function mkSearchText(x) {
+  const d = x?.data || {}, L = [];
+  try { if (Array.isArray(d.o)) { if (String(x.item).startsWith('ld_')) for (const o of d.o) L.push(optName(o?.[0])); else for (const o of accOptsOf(d)) L.push(optName(o.k)); } } catch {}
+  try { const fo = furnOpt({ tpl: x.item, uuid: x.inst || '', data: d }); if (fo) L.push(optName(fo.k)); } catch {}
+  return (mkName(x.item) + ' ' + L.filter(Boolean).join(' ')).toLowerCase();
+}
 export function mkFilter(L, f0) {
   const f = mkFNorm(f0), num = s => (s === '' || !isFinite(+s) ? null : +s), lo = num(f.min), hi = num(f.max), om = num(f.optMin), q = f.q.toLowerCase();
   const pr = x => (f.unit ? x.unit ?? Math.round(x.price / Math.max(1, x.qty)) : x.price);
-  let out = L.filter(x => (f.cat === 'all' || (mkCatOf(x.item) || x.cat) === f.cat) && (!q || mkName(x.item).toLowerCase().includes(q))
+  let out = L.filter(x => (f.cat === 'all' || (mkCatOf(x.item) || x.cat) === f.cat) && (!q || mkSearchText(x).includes(q))
     && (lo == null || pr(x) >= lo) && (hi == null || pr(x) <= hi)
     && (f.who === 'all' || (f.who === 'npc' ? !!x.npc : !x.npc))
     && (!f.slot || mkAccSlot(x.item) === f.slot) && (!f.qual || x.data?.q === f.qual)
