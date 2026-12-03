@@ -10465,7 +10465,8 @@ function raidSkillTick(dt, D, D0, live, near) {
 const JFX_K = p => p.lure ? 'lure' : p.barr ? 'barr' : p.sanct ? 'sanct' : p.grasp ? 'grasp' : p.herd ? 'herd' : p.judge ? 'judge' : p.curse ? 'curse' : p.gust ? 'gust' : '';
 function jfxClaim(k, dur) { const J = RD.jfxOn || (RD.jfxOn = {}), t = performance.now() / 1000; if (!k || J[k] > t) return false; J[k] = t + dur; return true; }
 function raidJobVis(k, x, y, dur, n) {   // 연출만 (나·다른 사람 같이)
-  if (k === 'sanct' || k === 'grasp' || k === 'herd' || k === 'lure') {
+  if (k === 'sanct' || k === 'grasp' || k === 'herd' || k === 'lure') return;   // 2026-12-03 사용자: 레이드에서는 몹 모으는 스킬 연출 안 보임 (도우미 주민 · 예전 화면이 보내도)
+  if (false) {
     const z = { x: RW() / 2, y: RH() / 2, age: 0, left: dur, k }; (RD.zones ||= {})[k] = z; zoneCast(z); sfx(k === 'grasp' ? 'jGrasp' : k === 'herd' ? 'jHowl' : k === 'lure' ? 'warp' : 'jSanct');
     RD.q.push({ t: .42, f: () => { RD.shake = Math.max(RD.shake || 0, 14); sfx(k === 'grasp' ? 'jGraspHit' : k === 'herd' ? 'jBite' : 'jSanctHit'); } }); return;
   }

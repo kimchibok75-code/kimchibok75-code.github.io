@@ -8,7 +8,7 @@ import { RAID_HELP, AURA_SETS, NPC_NAMES, HATS, EYE_SKINS, SUITS, WSKINS, HAIRS,
 
 const now = () => Date.now();
 const rnd = (a, b) => a + Math.random() * (b - a), pick = L => L[Math.floor(Math.random() * L.length)];
-const JOB_SETS = { paladin: 'sword', warlock: 'staff', wildhunter: 'bow' }, HELP_JS = { paladin: ['sanct', 'judge'], wildhunter: ['herd', 'gust'], warlock: ['grasp', 'curse'] }, JS_DUR = { sanct: [30, 1], grasp: [30, 1], herd: [30, 1], judge: [15, 3], curse: [15, 30], gust: [15, 50] };
+const JOB_SETS = { paladin: 'sword', warlock: 'staff', wildhunter: 'bow' }, HELP_JS = { paladin: ['judge'], wildhunter: ['gust'], warlock: ['curse'] }   /* 2026-12-03 레이드에서는 몹 모으는 스킬 안 씀 */, JS_DUR = { sanct: [30, 1], grasp: [30, 1], herd: [30, 1], judge: [15, 3], curse: [15, 30], gust: [15, 50] };
 // 2026-11-25 도우미 주민 대사 (사용자: 도와주러 왔다 · 보스 감상 · 사람 7명 넘으면 감탄)
 const HS = {
   hi: ['도와주러 왔어요!', '마을 주민도 힘을 보탤게요!', '혼자 싸우게 두진 않아요!', '저도 끼워 주세요!', '소식 듣고 달려왔어요!', '같이 싸워요, 이웃님들!', '가게 문 닫고 왔어요. 빨리 끝내요!', '오늘은 제가 지켜 드릴게요!'],
