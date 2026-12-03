@@ -5,6 +5,21 @@
 <meta charset="utf-8">
 <title>치복 온라인</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<script>
+// 2026-12-03 갤럭시 버디3 제보: 세로로 든 휴대폰인데 화면 너비가 760보다 넓게 잡혀 PC 화면이 나옴 (화면 크기를 작게 한 설정 · 앱 안 브라우저).
+// 손가락 화면 + 세로 + 길쭉한 화면(세로/가로 1.8 이상 = 태블릿이 아니라 휴대폰)인데 너비가 760보다 넓으면 화면 너비를 480으로 고정 → 휴대폰 화면
+(function () {
+  var m = document.querySelector('meta[name=viewport]'), base = m.content;
+  var fit = function () {
+    var w = innerWidth, h = innerHeight, sw = screen.width, sh = screen.height;
+    var phone = (navigator.maxTouchPoints > 0 || matchMedia('(pointer: coarse)').matches) && Math.max(sw, sh) / Math.min(sw, sh) >= 1.8;
+    if (!phone) return;
+    if (h > w && w > 760) m.content = base.replace('width=device-width, initial-scale=1', 'width=480');
+    else if (w > h && m.content !== base) m.content = base;   // 가로로 돌리면 원래대로
+  };
+  fit(); addEventListener('orientationchange', function () { m.content = base; setTimeout(fit, 300); });
+})();
+</script>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#cfe8f3">
 <link rel="icon" href="assets/img/game-192.png">
