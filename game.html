@@ -247,10 +247,24 @@ a.cbg { color: #1e6fe0; font-weight: 800; text-decoration: underline; cursor: po
 .bs.mwx { display: flex; flex-direction: column; height: 100%; min-height: 0; position: relative; container-type: inline-size; }
 .bs.mwx .bs-body { flex: 1; min-height: 0; display: block; overflow: hidden; }
 .bs.mwx .bs-title-line { flex-wrap: wrap; } .bs.mwx .bs-head-action { display: flex; align-items: center; gap: 6px; }
-.mw-have, .mw-oddchip { display: inline-flex; align-items: center; gap: 4px; height: 30px; box-sizing: border-box; padding: 0 12px; border-radius: 999px; font-size: 14px; white-space: nowrap; }
-.mw-have { background: #efe4ff; border: 1.5px solid #c9a6f5; color: #4a2380; } .mw-have img.ico { width: 16px; height: 16px; }
-.mw-oddchip { border: 1.5px solid #c9a6f5; background: #fff; color: #5a2a9a; font-weight: 700; cursor: pointer; } .mw-oddchip:hover { background: #f6efff; }
-.mw-wrap { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 14px; height: 100%; min-height: 0; }
+.bs.mwx .bs-head { display: none; }   /* 2026-12-04 머리줄 대신 배너 */
+.bs.mwx .bs-body { display: flex; flex-direction: column; gap: 12px; }
+.mw-ban { position: relative; flex: none; display: flex; align-items: center; min-height: 96px; padding: 14px 18px; padding-right: 150px; border-radius: 18px; overflow: hidden; color: #fff;
+  background: radial-gradient(circle at 82% 60%, rgba(214,150,255,.55), transparent 42%), linear-gradient(120deg, #1d0f33 0%, #3d1f66 55%, #6b3aa6 100%); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
+.mw-ban::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(115deg, rgba(255,255,255,.05) 0 2px, transparent 2px 22px); pointer-events: none; }
+.mw-bt { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.mw-bt h3 { margin: 0; font-size: 22px; letter-spacing: -.3px; text-shadow: 0 2px 8px rgba(120,40,200,.6); }
+.mw-bc { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.mw-have, .mw-oddchip { display: inline-flex; align-items: center; gap: 6px; height: 30px; box-sizing: border-box; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 700; line-height: 1; white-space: nowrap; width: auto; min-width: 0; margin: 0; }
+.mw-have { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.28); color: #f3e8ff; } .mw-have img { width: 18px; height: 18px; object-fit: contain; } .mw-have b { font-size: 15px; color: #ffe27a; }
+.mw-oddchip { background: #fff; border: 0; color: #5a2a9a; cursor: pointer; box-shadow: 0 2px 0 rgba(0,0,0,.25); } .mw-oddchip:hover { background: #f6efff; }
+.mw-boss { position: absolute; right: 6px; bottom: -18px; height: 132px; width: auto; filter: drop-shadow(0 0 10px rgba(220,160,255,.7)); pointer-events: none; animation: mwFloat 3.2s ease-in-out infinite; }
+@keyframes mwFloat { 50% { transform: translateY(-5px); } }
+.mw-sp { position: absolute; width: 8px; height: 8px; background: #fff; transform: rotate(45deg); border-radius: 1px; opacity: .8; animation: mwTw 2.4s ease-in-out infinite; pointer-events: none; }
+.mw-sp.s1 { right: 150px; top: 18px; } .mw-sp.s2 { right: 110px; bottom: 16px; width: 5px; height: 5px; animation-delay: .8s; } .mw-sp.s3 { right: 30px; top: 14px; width: 6px; height: 6px; animation-delay: 1.5s; }
+@keyframes mwTw { 50% { opacity: .15; transform: rotate(45deg) scale(.5); } }
+.mw-wrap { flex: 1; min-height: 0; }
+.mw-wrap { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 14px; min-height: 0; }
 .mw-parts { display: flex; flex-direction: column; gap: 6px; overflow: auto; min-height: 0; }
 .mw-pt { position: relative; display: flex; align-items: center; gap: 10px; padding: 6px 8px; border: 2px solid #ebe3f5; border-radius: 12px; background: #fff; text-align: left; cursor: pointer; min-width: 0; }
 .mw-pt canvas { width: 44px; height: 44px; flex: none; border-radius: 9px; background: #f3ecfc; }
@@ -291,6 +305,7 @@ a.cbg { color: #1e6fe0; font-weight: 800; text-decoration: underline; cursor: po
 .mw-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; background: #eee6f7; border-radius: 12px; padding: 4px; margin: 6px 0; } .mw-seg button { border: 0; border-radius: 9px; padding: 7px 0; font-weight: 800; background: none; font-size: 13px; cursor: pointer; } .mw-seg button.on { background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.12); color: #5a2a9a; }
 /* 좁은 창 (휴대폰): 위에 부위 6칸 한 줄 · 아래 자세히 (한 화면 안에서 스크롤) */
 @container (max-width: 560px) {
+  .mw-ban { min-height: 84px; padding: 12px 14px; padding-right: 108px; } .mw-bt h3 { font-size: 18px; } .mw-boss { height: 104px; right: 0; bottom: -14px; } .mw-sp.s1 { right: 108px; }
   .mw-wrap { display: flex; flex-direction: column; gap: 10px; overflow: auto; }
   .mw-parts { flex-direction: row; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; overflow: visible; flex: none; }
   .mw-pt { flex-direction: column; gap: 3px; padding: 5px 2px; border-radius: 10px; text-align: center; }
@@ -20396,7 +20411,7 @@ function mwSheet(b, keep) {
   const partBtn = ([q, n]) => { const o = mwIt(q);
     return `<button type="button" class="mw-pt${q === p ? ' on' : ''}${o ? '' : ' no'}" data-x="sel:${q}"><canvas data-p="${q}"></canvas><span class="mw-ptx"><b>${n}</b><small>${o ? `Lv.${o.lv}` : '미보유'}</small></span>${o?.p ? '<i class="mw-dot"></i>' : ''}</button>`; };
   const last = MWS.last && MWS.last.p === p && Date.now() - MWS.last.at < 4000 ? MWS.last : null;
-  const wear = it ? (mwWorn(p) ? '<span class="mw-wearon">입는 중</span>' : '<button type="button" class="mw-wear" data-x="wear">👕 입기</button>') : '';
+  const wear = it && !mwWorn(p) ? '<button type="button" class="mw-wear" data-x="wear">👕 입기</button>' : '';
   let detail;
   if (!it) detail = `<div class="mw-hero"><canvas class="mw-big" data-p="${p}"></canvas><div class="mw-hi"><h4>거울 마녀 ${nm}</h4><p>미보유 · 조각 1개로 구매</p></div></div>`;
   else {
@@ -20413,9 +20428,9 @@ function mwSheet(b, keep) {
   const pop = it?.p ? `<div class="mw-pop" role="dialog"><div class="mw-pc"><h4>🔄 옵션 변경 결과</h4><p class="muted">고르지 않은 쪽은 사라져요</p>
       <div class="mw-cmp"><div><h5>지금 옵션</h5>${mwLines_(it.o, 'sm')}${bbtn('keep', '이전 옵션 유지')}</div><div class="new"><h5>✨ 새 옵션</h5>${mwLines_(it.p, 'sm')}${bbtn('take', '새 옵션 쓰기', '', { main: true })}</div></div><button type="button" class="mw-later" data-x="later">다음에 고를게요</button></div></div>` : '';
   const oddsPop = MWS.odds ? `<div class="mw-pop mw-op" role="dialog"><div class="mw-pc mw-opc"><div class="mw-oph"><h4>확률 보기</h4><button type="button" class="mw-opx" data-x="oddsx" aria-label="닫기">✕</button></div>${mwOddsHtml()}</div></div>` : '';
+  const banner = `<header class="mw-ban"><div class="mw-bt"><h3>거울 마녀의 거울</h3><div class="mw-bc"><span class="mw-have" title="거울 조각"><img src="assets/img/town/b-mwmirror.webp?v=__BUILD__" alt="">거울 조각 <b>${fmtN(have)}</b></span><span class="mw-oddchip" role="button" tabindex="0" data-x="odds">확률 보기</span></div></div><img class="mw-boss" src="assets/img/town/mw-idle.webp?v=__BUILD__" alt=""><i class="mw-sp s1"></i><i class="mw-sp s2"></i><i class="mw-sp s3"></i></header>`;   /* 2026-12-04 사용자: 위에 긴 배너 (제목 · 조각 · 확률 보기 · 보스 그림) */
   bsOpen(b, { cls: 'mwx', tag: '',
-    titleAction: `<span class="mw-have" title="거울 조각">🪞 <b>${fmtN(have)}</b></span><button type="button" class="mw-oddchip" data-x="odds">확률 보기</button>`,
-    body: `<div class="mw-wrap"><nav class="mw-parts">${MW_PARTS.map(partBtn).join('')}</nav><div class="mw-det">${detail}</div></div>${pop}${oddsPop}`,
+    body: `${banner}<div class="mw-wrap"><nav class="mw-parts">${MW_PARTS.map(partBtn).join('')}</nav><div class="mw-det">${detail}</div></div>${pop}${oddsPop}`,
     foot: it?.p ? '' : `<div class="mw-act">${btns}</div>`,
     ready: el => { el.querySelector('.mw-op')?.addEventListener('click', e => { if (e.target.classList.contains('mw-op')) { MWS.odds = false; reopen?.(); return; }   /* 바깥을 누르면 닫힘 */
         const b2 = e.target.closest('[data-ot]'); if (!b2) return; MWS.ot = +b2.dataset.ot;   /* 단계 표만 바꿈 (다시 그리지 않아 스크롤 그대로) */
