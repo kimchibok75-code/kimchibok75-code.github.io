@@ -4,6 +4,14 @@
 > 마지막 정리: 2026-11-23 (사무실에서 이어서 작업하는 방법 정리 → 아래 "새 컴퓨터(사무실 등)에서 시작할 때")
 > **새 대화를 시작하면**: `git status`로 아직 안 올린 작업이 있는지 보고, 사용자가 "보관한 작업 받아 줘"라고 하면 아래 '집 ↔ 사무실 주고받기'대로.
 >
+> **2026-12-03 #115 배포** (게임 Worker 8a4c183a-3253-46e2-a9d3-ca5f96dcaeb6 + Pages 312396eb, 소스 5ce2412, 화면 지문 04e4b2a4, 배포 전 D1 북마크 00000379-00001319-00005136-ccffc58982f50fd103e5c1b9e9db4e2a, D1 migration 없음, 다음 번호 #116):
+> - **⚡ 서울 중계**: 한국 → workers.dev는 미국 시애틀을 거쳐 왕복 0.3~0.9초였음 (pages.dev는 서울 ICN 0.005초). 루트 `_worker.js` + `_routes.json`(/api/* · /ws · /raid-ws · /jack-ws · /jump-ws · /battle-ws · /bingo-ws만)이 Pages에서 service binding `GAME`으로 게임 Worker에 그대로 넘김 (CF-Connecting-IP · Origin 그대로). 화면 `API` = https://kimchibok.pages.dev (app.js · mod-edit.js도), 진짜 서버 판단은 `PROD_API`. 문제 생기면 그 기기 localStorage `cbt-direct` = 1 → 예전 주소. `scripts/deploy-site.mjs`는 이제 `%TEMP%/kimchibok-deploy/wrangler.toml`(services GAME) + `site/`로 올림 (Pages 대시보드 설정 대신 이 설정이 쓰임)
+> - 전리품 던전 멈춤 `/api/ldg/pause` → `life.ldp = {h, at}` · `/api/ldg/resume`(멈춘 만큼 ld.at · start를 뒤로). 화면 `saveHuntBeforeTravel`이 HT.ld면 pause, `ldResume`이 1.5초마다(곧 시작할 레이드 · 빙고 등 신청이 있으면 기다림). ldp 있으면 hunt/start · ldg/run 거절. 감옥 구경도 pause. 분수 도둑 사건 체포(heist.js가 c.hunt를 직접 끔)는 아직 던전이 끝남
+> - 빙고 · 점프 join은 신청만 (townOnly 뺌), enterBingo/enterJump가 일반 사냥터면 cbt-raidback
+> - 채집 구역: 숨은 탭 신호 `bg` → gather-area.js `GRACE_BG` 10분, 입장이 끝나 있어도 이용 시간이 남았으면 같은 자리로 다시 enter (`access.renew`), 돌아오면 바로 확인
+> - 요리 뱃지 `fd_<요리>`(cnt.fu_) · `ld_<조합>`(life.ldr, `hide` = 찾기 전엔 뱃지 목록에 안 보임), 그림 `bdImg`
+> - 세로 휴대폰인데 innerWidth > 760이면 viewport width=480 (game.html head 스크립트, 갤럭시 버디3) · 휴대폰 빙고 위쪽(빙고 상자 52% · 순위판 48%, place()가 위 끝 · --bgtop) · 채집 남은 시간 칸도 칩 아래로
+>
 > **2026-12-03 #114 뒤 조용히 (업데이트 소식 없음 — 사용자)**: 🐾 펫샵 준비 중 (game-map.js 35번, (59,18) 5×4 soon, 그림 bld2-art.py petshop). 소스 17f9cb6 · 지문 b5083d8d · Pages ba451352 · Worker bf8cffe4-74b2-4b8d-a447-d823ed79721f. 다음 번호 그대로 #115
 >
 > **2026-12-03 #114 배포** (Cloudflare Pages + 게임 Worker + D1 0042, 소스 7251989, 화면 지문 987f4fa6, 다음 번호 #115): 서리 해골 군주 개편(얼어붙기 `LFZ` · 얼음 발판 `lfloor` · 해골 병사 돌격 `lrush` · 블리자드 `LICH_BLIZ` · 서리 가시 사슬 `ch` · nova 뺌) · 레이드 히트박스 `BOSS_BOX`/`bossGap`/`ogBody` · 발밑 체력바 · 알바 = 목재 · 석재 가공(`WORK.out/per`) · 특수 미끼 · 비료 1개 = 1번(`LURES.pack`, `lureSt` v2 옮김) · 다 쓰면 꺼짐 · 캐릭터창 가방 탭 삭제 → 생활가방 소모품(`lbConsum`) · 카페 알바 경험치 삭제 · 길드 알림 · 접속자 목록 `/api/online` · 채집 구역 레이드 복귀 · 클로드 인사.
