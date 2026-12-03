@@ -3,3 +3,8 @@
   Cache-Control: no-cache
 /game-version.txt
   Cache-Control: no-cache
+# 2026-12-03: 직접 F5를 누르면 브라우저가 예전 game.html을 꺼내 써서 새로 고침을 두 번 해야 했음 → 게임 화면도 매번 확인
+/game.html
+  Cache-Control: no-cache
+/game
+  Cache-Control: no-cache
