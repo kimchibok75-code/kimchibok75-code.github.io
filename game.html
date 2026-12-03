@@ -11262,8 +11262,7 @@ function spawnMon(boss) {
   const gim = gimOf(d, boss);
   HT.mons.push({ d, boss, hp: d.hp, x, y, wx: x, wy: y, seed: Math.random() * 6, aggro: false, atkT: 1.2, hitT: 0, dead: false, deadT: 0, wait: Math.random() * 2, moving: false, vx: 0, vy: 0, sq: 0, born: 0, gim, gT: gim ? 1.5 + Math.random() * gim.cd * .6 : 0, g: null });
 }
-function floatText(x, y, text, color, size = 15, life = 1, big = false) { const up = jobTint() === 'sky' && /\d/.test(text) && Math.abs(y - me.y) > 40;   /* 2026-12-03 래피드슈터: 데미지 숫자가 위로 파바박 (몬스터 쪽 숫자만) */
-  HT.floats.push({ x: x + (up ? (Math.random() - .5) * 22 : 0), y, text, color, size, life: up ? Math.min(life, .75) : life, t: 0, big, vx: up ? (Math.random() - .5) * 14 : (Math.random() - .5) * 36, up }); }
+function floatText(x, y, text, color, size = 15, life = 1, big = false) { HT.floats.push({ x, y, text, color, size, life, t: 0, big, vx: (Math.random() - .5) * 36 }); }
 // ───────── 타격감: 멈칫(히트스톱) · 화면 흔들림 · 넉백 · 불꽃 · 베기 자국 · 마법탄/화살 ─────────
 const FXC = { melee: '#fff3c4', magic: '#c9a2ff', arrow: '#ffe2a0' };
 function fxShake(a) { HT.shake = Math.max(HT.shake, a); }
@@ -11462,18 +11461,19 @@ function rsSil(dir) {   // 내 모습 하늘색 실루엣 (시전마다 새로 �
 }
 function lureGhosts(Z, left, mons) {
   const now = clock, dt = Math.min(.1, Math.max(0, now - (Z.lc ?? now))); Z.lc = now; Z.gs ||= []; if (Z.age < .05) RS_SIL.at = Z.sid ||= Math.random();
-  if (left > .3 && (Z.nt = (Z.nt || 0) - dt) <= 0) {   // 0.09초마다 하나 (붙잡힌 몬스터 먼저)
+  if (left > .3 && (Z.nt = (Z.nt || 0) - dt) <= 0) {   // 2026-12-03 사용자: 분신이 여러 군데서 나타나 몬스터를 쏨 (몬스터 3~5칸 떨어진 아무 곳)
     Z.nt = .09; const live = mons.filter(m => !m.dead && !m.boss), pool = live.filter(m => m.held).length ? live.filter(m => m.held) : live;
-    if (pool.length) { const m = pool[Math.floor(Math.random() * pool.length)], s = Math.random() < .5 ? -1 : 1; Z.gs.push({ m, s, t: 0, ox: s * (26 + m.d.s * 10), oy: (Math.random() - .5) * 10 }); }
+    if (pool.length) { const m = pool[Math.floor(Math.random() * pool.length)], a = Math.random() * 6.283, r = (3 + Math.random() * 2) * T;
+      const x = Math.max(T, Math.min((HW - 1) * T, m.x + Math.cos(a) * r)), y = Math.max(1.5 * T, Math.min((HH - 1) * T, m.y + Math.sin(a) * r * .7));
+      Z.gs.push({ m, x, y, dir: m.x < x ? -1 : 1, t: 0 }); }
   }
   ctx.save();
   for (const G of Z.gs) {
-    G.t += dt; const m = G.m, k = G.t, dir = -G.s, x = m.x + G.ox, y = m.y + G.oy, A = k < .05 ? k / .05 : k > .2 ? Math.max(0, 1 - (k - .2) / .14) : 1;
-    if (!G.hit && k >= .08) { G.hit = 1; if (HT && !m.dead) { m.hitT = .06; m.sq = .3; fxBurst(m.x, m.y - 18 * m.d.s, '#6cc6ff', 6, 140, 2.2, 0); if (Math.random() < .35) sfx('hit'); } }
-    const sil = rsSil(dir), lx = k < .08 ? G.s * (1 - k / .08) * 26 : 0;   // 옆에서 휙 들어옴
-    for (const [o, a] of [[lx + G.s * 20, .18], [lx + G.s * 10, .35], [lx, 1]]) { ctx.globalAlpha = A * a; ctx.drawImage(sil, x + o - 80, y - 170, 160, 200); }   // 잔상 두 겹 + 본체
+    G.t += dt; const m = G.m, k = G.t, A = k < .06 ? k / .06 : k > .26 ? Math.max(0, 1 - (k - .26) / .14) : 1;
+    if (!G.shot && k >= .08) { G.shot = 1; if (!m.dead) { jfxStreak(G.x + G.dir * 14, G.y - 32, m.x, m.y - 18 * m.d.s, .12); if (HT) { m.hitT = .05; if (Math.random() < .25) sfx('hit'); } } }
+    const sil = rsSil(G.dir); ctx.globalAlpha = A; ctx.drawImage(sil, G.x - 80, G.y - 170, 160, 200);
   }
-  ctx.restore(); Z.gs = Z.gs.filter(G => G.t < .34);
+  ctx.restore(); Z.gs = Z.gs.filter(G => G.t < .4);
 }
 const zoneCast = Z => (Z.k === 'lure' ? jfxLureCast(Z.x, Z.y) : Z.k === 'grasp' ? jfxGraspCast(Z.x, Z.y) : Z.k === 'herd' ? jfxHerdCast(Z.x, Z.y) : jfxSanctCast(Z.x, Z.y));
 const zoneEnd = Z => (Z.k === 'lure' ? jfxLureEnd(Z.x, Z.y) : Z.k === 'grasp' ? jfxGraspEnd(Z.x, Z.y) : Z.k === 'herd' ? jfxHerdEnd(Z.x, Z.y) : jfxSanctEnd(Z.x, Z.y));
@@ -11696,7 +11696,7 @@ function upCast(s, p, tg, D, col) {
       let m = !first.dead ? first : upAround(me.x, me.y, 6 * T)[0]; if (!m) return;
       me.dir = m.x < me.x ? -1 : 1; me.swing = .1; if (i % 5 === 0) sfx('jVolley');
       const sx = me.x + (me.dir || 1) * 16, sy = me.y - 30 + ((i % 5) - 2) * 5;
-      HT.shots.push({ k: 'arrow', x: sx, y: sy, m, h: skHit(m, D, p.m), sp: 900, t: 0, a: 0, upHit: 1 });
+      HT.shots.push({ k: 'arrow', x: sx, y: sy, m, h: skHit(m, D, p.m), sp: 900, t: 0, a: 0, rs: 1 });   /* 2026-12-03 사용자: 맞는 빛이 너무 세서 몬스터가 안 보임 → 한계 돌파 화살은 큰 번쩍임 없이 */
     } });
     return;
   }
@@ -12825,7 +12825,7 @@ function renderHunt(now) {
     const k = t.t / t.life, pop = Math.max(0, 1 - t.t / .14), sz = t.size * (1 + pop * (t.big ? .9 : .5));
     ctx.globalAlpha = Math.min(1, (1 - k) * 2.5) * DMA();
     ctx.font = `900 ${sz}px "IBM Plex Sans KR", sans-serif`; ctx.lineWidth = t.big ? 4.5 : 3.5; ctx.strokeStyle = 'rgba(31,42,58,.9)'; ctx.fillStyle = t.color;
-    const y = t.up ? t.y - (1 - Math.pow(1 - Math.min(1, k * 2.4), 3)) * 120 - k * 30 : t.y - (1 - Math.pow(1 - Math.min(1, k * 1.6), 3)) * 34, x = t.x + t.vx * k; fillTextIco(ctx, t.text, x, y, true);   // 래피드슈터(t.up): 빠르게 높이 솟음
+    const y = t.y - (1 - Math.pow(1 - Math.min(1, k * 1.6), 3)) * 34, x = t.x + t.vx * k; fillTextIco(ctx, t.text, x, y, true);
   }
   ctx.globalAlpha = 1;
   if (me.hurt > 0) {   // 맞으면 화면 가장자리가 잠깐 빨갛게
