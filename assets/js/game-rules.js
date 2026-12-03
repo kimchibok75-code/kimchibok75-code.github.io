@@ -365,9 +365,9 @@ export const WSKINS = [
 // '왕' 세트 (2026-11-19): 낚시왕(낚시점, 물고기 50마리마다) · 채굴왕(채석장, 손으로 캔 석재 100개마다). cnt = life.cnt 의 어느 값으로 셈
 const kingKeys = id => [id, 'suit:' + id, 'eye:' + id, 'wsk:sword:' + id, 'wsk:bow:' + id, 'wsk:staff:' + id];
 // 🎁 이벤트 상점 (2026-11-21): 이벤트 코인(life.bgc)으로 스킨 사기. 서버 /api/event/buy {k}
-// 2026-11-21 쓰는 물건 3종 (사면 바로 효과): 골드 주머니 = 내 레벨 사냥 min분어치 골드 · 쿠폰 = min분 동안 ×1.5 (같은 쿠폰을 또 사면 시간이 이어 붙음)
+// 2026-11-21 쓰는 물건 3종 (사면 바로 효과): 골드 주머니 = 캐릭터 레벨별 골드 · 쿠폰 = min분 동안 ×1.5 (같은 쿠폰을 또 사면 시간이 이어 붙음)
 export const EVENT_SHOP = { bingo: { coin: 'bgc', cost: 30, keys: ['bingom', 'jking', 'jqueen', 'jgeneral', 'jscholar'].flatMap(kingKeys), items: [   // 2026-11-29 조선 왕 · 왕비 · 장군 · 선비 세트 (모두 30개)
-  { k: 'pouch', n: '골드 주머니', img: 'ev-pouch', cost: 10, min: 20 },   // 2026-11-26 사용자: 내 실제 사냥 20분어치 (예전 1시간)
+  { k: 'pouch', n: '골드 주머니', img: 'ev-pouch', cost: 10 },
   { k: 'cexp', n: '전체 경험치 1.5배 쿠폰', img: 'ev-cexp', cost: 10, min: 30, cpn: 'exp' },
   { k: 'cgold', n: '골드 1.5배 쿠폰', img: 'ev-cgold', cost: 10, min: 30, cpn: 'gold' },
   { k: 'rs1', n: '허름한 옵션 변경권', img: 'rs1', cost: 10, rs: 1 },
@@ -1027,26 +1027,58 @@ export const costText = o => Object.entries(o).map(([k, v]) => `${k === 'gold' ?
 export const WISH = { cost: 100, big: 1000, cd: 5 * MIN, jpMul: 2 };   // 2026-11-27 사용자: 잭팟 = 분수 적립금 × 2 (예전 × 3)
 // 2026-11-23 값 = 내 레벨 × cost (큰 소원 × big). 예: Lv.30 = 3,000 · 큰 소원 30,000
 export const wishCost = (lv, big) => (big ? WISH.big : WISH.cost) * Math.max(1, lv | 0);   // 2026-11-18 쿨타임 10분 → 5분 · 2026-11-21 10 → 100골드
-// 바로 받는 골드·경험치는 내 레벨 사냥 N분어치 (레벨이 올라도 쓸모 있게)
-export const wishGold = (lv, min) => Math.round((1500 * lv + 8000) * .55 * min / 60);
-export const wishExp = (lv, min) => Math.round(huntIdleExp(lv) / .7 * min / 60);
-// 2026-11-21 내 실제 사냥 속도: 서버 hunt.js가 화면을 켜 둔 사냥(100% 구간)의 1분당 골드·경험치를 평균 내어 life.hgr = [골드, 경험치, 모은 초]에 기억
-// 골드 주머니 · 분수 골드/경험치 · 무지개는 이 값 × 분. 기록이 1분 안 되면 예전 어림값(wishGold·wishExp)
-export const HUNT_RATE = { min: 60, keep: 1800 };   // 2026-11-21 min 120 → 60초 (사용자 결정)
-const hRate = c => { const r = c.life?.hgr; return Array.isArray(r) && r[2] >= HUNT_RATE.min ? r : null; };
-export const huntGoldN = (c, min) => { const r = hRate(c); return r ? Math.round(r[0] * min) : wishGold(c.lv, min); };
-export const huntExpN = (c, min) => { const r = hRate(c); return r ? Math.round(r[1] * min) : wishExp(c.lv, min); };
-// 2026-11-24 사용자: 레이드 경험치 = 내 실제 사냥 30분어치 (예전: 내 레벨 필요 경험치의 15% → 레벨이 올라도 안 느려졌음). 사냥 기록에는 경험치 효과가 이미 들어 있어서 기록이 없을 때만 expB를 곱함
-export const RAID_EXP_MIN = 30;
-// 2026-11-24 사용자: 레이드도 황금 던전처럼 기간제 버프(분수 버프 · 황금기 · 축복 · 쿠폰 · 마을 효과 · 초보자)를 안 씀. 내 버프 스킬(전투 함성 등)은 그대로
-//   raidDerive = 레이드 전투 힘 (서버 피해 한도 · 화면 전투 같이) · raidExpPure = 레이드 경험치 (사냥 기록에 섞인 지금 경험치 버프 몫도 뺌)
+export const HUNT_RATE = { min: 60, keep: 1800 };
+export const HUNT_REWARD_KILLS_PER_MIN = 100;
+export function huntRewardTarget(lv) {
+  const field = FIELDS[ldgRef(lv)];
+  const monster = field.mons.map(key => MONS[key]).reduce((best, next) => next.lv > best.lv ? next : best);
+  return { field, monster };
+}
+export function huntRewardExp(c, kills) {
+  if (capped(c)) return 0;
+  const { field, monster } = huntRewardTarget(c.lv);
+  // Each level above the field unlock adds 0.5% to the reward.
+  const levelSteps = Math.max(0, c.lv - field.min);
+  return Math.round(monster.exp * Math.max(0, kills) * (200 + levelSteps) / 200);
+}
+export function huntRewardGold(c, kills) {
+  const base = Math.max(1, Math.round(huntRewardTarget(c.lv).monster.gold * HUNT.goldMul));
+  return Math.round(base * Math.max(0, kills));
+}
+const XP_DAILY = [[150, 5], [160, 4.5], [170, 4], [180, 3.5], [190, 2.6], [199, 2]];
+const XP_ENDPOINTS = { npc: [4, 2], week: [15, 5], raid: [15, 4], sauna: [.5, .2] };
+const GOLD_LEVEL_POINTS = [[1, 350], [20, 7000], [60, 33000], [100, 500000], [167, 3600000]];
+const GOLD_REWARD_MULT = { npc: .8, day: 1, week: 3, pouch: 2 };
+function rewardCurve(level, points, extend = false) {
+  if (level <= points[0][0]) return points[0][1];
+  const right = points.findIndex(([lv]) => level <= lv);
+  if (right < 0 && !extend) return points.at(-1)[1];
+  const i = right < 0 ? points.length - 1 : right;
+  const [from, low] = points[i - 1], [to, high] = points[i];
+  return low + (high - low) * (level - from) / (to - from);
+}
+export function progressRewardXp(c, kind, share = 1) {
+  if (capped(c)) return 0;
+  const endpoints = XP_ENDPOINTS[kind];
+  const span = Math.min(1, Math.max(0, (c.lv - 150) / 49));
+  const pct = endpoints ? endpoints[0] * (endpoints[1] / endpoints[0]) ** span : rewardCurve(c.lv, XP_DAILY);
+  return Math.round(needExp(c.lv) * pct * share / 100);
+}
+export function progressRewardGold(c, kind) {
+  const lv = Math.min(c.lv, LV_CAP);
+  let daily = rewardCurve(lv, GOLD_LEVEL_POINTS, true);
+  if (lv === LV_CAP) {
+    const prev = rewardCurve(LV_CAP - 1, GOLD_LEVEL_POINTS, true);
+    daily = prev * (prev / rewardCurve(LV_CAP - 2, GOLD_LEVEL_POINTS, true));
+  }
+  return Math.round(Math.round(daily) * GOLD_REWARD_MULT[kind]);
+}
 export const raidDerive = c => derive(c, { fx: pureFx(c), nb: false });
-export function raidExpPure(c) { const D = derive(c), P = raidDerive(c), e = raidExpOf(c, P.expB || 0); return hRate(c) ? Math.round(e * (100 + (P.expB || 0)) / (100 + (D.expB || 0))) : e; }
-export const raidExpOf = (c, expB = 0) => hRate(c) ? huntExpN(c, RAID_EXP_MIN) : Math.round(wishExp(c.lv, RAID_EXP_MIN) * (1 + expB / 100));
-// 2026-11-22 주민 임무 보상 = 내 실제 사냥 NPC_REW분어치 (레벨에 걸맞게, 사용자 요청). 예전 값(npcGold+150 · npcExp)보다 작아지지는 않음. 화면·서버 같이 씀
-export const NPC_REW = 8;
-export const npcRew = (c, expB = 0) => { const r = { gold: Math.max(npcGold(c.lv) + 150, huntGoldN(c, NPC_REW)), exp: Math.max(Math.round(npcExp(c.lv) * (1 + expB / 100)), huntExpN(c, NPC_REW)) }; if (c.lv >= LV_CAP) r.exp = 0; return r; };   // 2026-11-28 최고 레벨이면 경험치는 안 줌
-// 버프 (하나만, 새로 받으면 바뀜)
+export const raidExpPure = c => progressRewardXp(c, 'raid');
+export const npcRew = c => ({
+  gold: progressRewardGold(c, 'npc'),
+  exp: progressRewardXp(c, 'npc'),
+});
 export const BUFFS = { gold: { n: '반짝이는 물보라', i: '💰', d: '골드 +30%', fx: { goldP: 30 } }, exp: { n: '맑은 물결', i: '📘', d: '전체 경험치 +30%', fx: { expP: 30 } },
   atk: { n: '용기의 물방울', i: '⚔️', d: '공격력 +20%', fx: { atkP: 20 } }, fish: { n: '물고기의 노래', i: '🎣', d: '물고기 값 +12% · 낚을 확률 +10%p', fx: { fishP: 30, fishZ: 10 } },
   luck: { n: '무지개 축복', i: '🌈', d: '골드 +30% · 전체 경험치 +30% · 치명타 +5%p', fx: { goldP: 30, expP: 30, crit: 5 } },
@@ -1539,9 +1571,10 @@ export const DAILY_MISSIONS = [
 ];
 export const DAILY_POOL = DAILY_MISSIONS;
 export const DAILY_N = DAILY_MISSIONS.length, DAILY_NEED = 6, STAMP_GOAL = 5;   // 6개 = 주간 미션 1개, 주간 미션 5개 = 주간 보상
-// 보상 = 내 실제 사냥 N분어치 골드 · 경험치 (버프 뺀 속도 awayRate: 버프가 두 번 곱해지지 않게). 미션 1개 10분 · 주간 보상 30분
-export const MISSION_MIN = { day: 10, week: 30 };
-export const missionRew = (c, min) => { const [g, e] = awayRate(c); return { gold: Math.max(0, Math.round(g * min)), exp: capped(c) ? 0 : Math.max(0, Math.round(e * min)) }; };   // 2026-11-28 최고 레벨이면 경험치는 안 줌   // 2026-11-27 사용자: 기간제 버프만 뺌 (칭호 · 스킨 등 늘 붙는 효과는 그대로)
+export const missionRew = (c, period) => ({
+  gold: progressRewardGold(c, period),
+  exp: progressRewardXp(c, period),
+});
 // 주간 미션 클리어 칭호 (cnt.weekBox = 주간 보상을 받은 횟수). 화면 표시용
 export const WEEK_TITLE_AT = [1, 2, 4, 8, 12, 16, 20, 24, 28, 32, 36, 40];
 export const dailyTasks = () => DAILY_MISSIONS;
@@ -1557,24 +1590,24 @@ export function dailyState(c, t) {
   return L.daily;
 }
 export const dailyProg = (c, q) => Math.max(0, cntOf(c, q.k) - (c.life.daily?.base?.[q.k] ?? cntOf(c, q.k)));
-// 다 한 미션은 바로 보상(받는 그때 사냥 10분어치, 받은 값은 daily.paid에 기록). 6개 하면 주간 미션 1개(그날 한 번), 주간 미션 5개면 주간 보상(그 주 한 번)
+// 다 한 미션은 바로 보상(받는 그때의 해금 사냥터 기준, 받은 값은 daily.paid에 기록). 6개 하면 주간 미션 1개(그날 한 번), 주간 미션 5개면 주간 보상(그 주 한 번)
 export function checkDaily(c, t) {
   const d = dailyState(c, t), got = [];
   DAILY_MISSIONS.forEach((q, i) => {
     if (d.done.includes(i) || dailyProg(c, q) < q.v) return;
-    d.done.push(i); const r = missionRew(c, MISSION_MIN.day); c.gold += r.gold; addExp(c, r.exp); cntAdd(c, 'daily'); (d.paid ||= {})[i] = [r.gold, r.exp]; got.push({ n: q.n, i: q.i, gold: r.gold, exp: r.exp });
+    d.done.push(i); const r = missionRew(c, 'day'); c.gold += r.gold; addExp(c, r.exp); cntAdd(c, 'daily'); (d.paid ||= {})[i] = [r.gold, r.exp]; got.push({ n: q.n, i: q.i, gold: r.gold, exp: r.exp });
   });
   if (d.done.length >= DAILY_NEED && !d.stamped) {
     d.stamped = true; const s = c.life.stamp; s.n++; got.push({ stamp: s.n });
-    if (s.n >= STAMP_GOAL && !s.box) { s.box = true; const b = missionRew(c, MISSION_MIN.week); c.gold += b.gold; addExp(c, b.exp); s.paid = [b.gold, b.exp]; cntAdd(c, 'weekBox'); got.push({ box: b }); }
+    if (s.n >= STAMP_GOAL && !s.box) { s.box = true; const b = missionRew(c, 'week'); c.gold += b.gold; addExp(c, b.exp); s.paid = [b.gold, b.exp]; cntAdd(c, 'weekBox'); got.push({ box: b }); }
   }
   return got;
 }
 
 // ───────── 마을 주민 NPC 임무 (2026-11-17) ─────────
-// 6시간마다 (2026-11-20 3 → 6시간) 주민 5명이 새로 옴 (시간으로 정해져서 화면·서버가 똑같이 계산). 주민마다 소소한 임무 하나, 한 번에 3개까지 받음
+// 한국 시간 0시와 12시에 주민과 임무가 바뀐다.
 // 저장: life.npc = { blk, q: { 주민 번호: { b: 받을 때의 cnt 값, s: 0 하는 중 / 1 끝, t: 안부 전함 } } }
-export const NPC_BLOCK = 6 * 3600e3, NPC_N = 5, NPC_MAX = 5;   // 2026-11-26 사용자: 다섯 명 임무를 다 받을 수 있게 (예전 3개)
+export const NPC_BLOCK = 12 * 3600e3, NPC_N = 5, NPC_MAX = 5;   // 2026-11-26 사용자: 다섯 명 임무를 다 받을 수 있게 (예전 3개)
 export const NPC_NAMES = ['떡집 할머니', '우체부 민수', '꼬마 하늘이', '어부 박씨', '꽃집 수아', '나무꾼 철이', '여행자 루루', '고양이 집사 은비', '농부 덕배', '화가 모네', '제빵사 호두', '기자 나래',
   '탐정 콩이', '음유시인 솔', '약초꾼 다래', '견습 대장장이 쇠돌', '산책하는 할아버지', '수다쟁이 봄이', '모험가 지호', '낚시광 도리'];
 // k = 세는 기록(cnt) · v = [최소, 최대] · ask = 부탁하는 말 · thx = 끝났을 때 말 ({v} = 개수, {to} = 안부 받을 주민)
@@ -1593,8 +1626,9 @@ export const NPC_TASKS = [
   { k: 'deliv', n: '{to}에게 배달하기', v: [1, 1], i: '📦', ask: ['이 꾸러미를 {to}에게 배달해 줄래요? 꼭 직접 전해 주세요!', '{to}가 주문한 물건이 왔어요. 대신 갖다줄래요?'], thx: '배달 고마워요! 받았다고 연락 왔어요' },
   { k: 'talk', n: '{to}에게 안부 전하기', v: [1, 1], i: '💌', ask: ['{to}에게 안부 좀 전해 줄래요? 요즘 통 못 봤거든요', '이 편지를 {to}에게 전해 주세요!'], thx: '안부 잘 전해 줬군요! 고마워요' },
 ];
-export const npcBlk = t => Math.floor(t / NPC_BLOCK);
-export const npcLeft = t => (npcBlk(t) + 1) * NPC_BLOCK - t;
+const NPC_KST = 9 * 3600e3, NPC_BLOCK_ID_OFFSET = 100000;
+export const npcBlk = t => NPC_BLOCK_ID_OFFSET + Math.floor((t + NPC_KST) / NPC_BLOCK);
+export const npcLeft = t => NPC_BLOCK - ((t + NPC_KST) % NPC_BLOCK);
 // 그 시간대 주민 목록: { i, name, face, body, eyes, hair, hairC, sp(자리 번호 씨앗), task: { k, n, v, i, ask, thx, to } }
 // 배달 받는 사람: 건물 앞 왕 주민 (화면 KC · SM · BS · ES)
 export const NPC_DELIV = [['kc', '낚시왕 김참치'], ['sm', '농사왕 심어라'], ['bs', '사냥왕 야채만'], ['es', '강화왕 손미끌']];
@@ -2314,23 +2348,15 @@ export function offlineLife(c, sec) {
 // kill: 2026-11-19 경험치에서 거꾸로 셈 (그 레벨 사냥터 몬스터 평균 경험치로 나눔). 예전 60 + 레벨×2는 경험치에 비해 17배쯤 적어서 '4마리에 경험치 2만'처럼 보였음
 const fieldMonExp = lv => { const f = [...FIELDS].reverse().find(f => lv >= f.min) || FIELDS[0]; return f.mons.reduce((a, k) => a + MONS[k].exp * expPenalty(lv, MONS[k].lv), 0) / f.mons.length; };
 export const OFFLINE_HUNT = lv => { const exp = huntIdleExp(lv) / .7; return { exp, gold: (1500 * lv + 8000) * .55, kill: exp / fieldMonExp(lv) }; };
-// 2026-11-25 사용자: 게임을 완전히 끈 동안(화면 보호기 아님) 방치 보상 새로 — 최근 사냥 속도의 offlineEff(50%), 경험치·골드, 최대 offlineMax(8시간)
-//   시간제 버프(분수 버프 · 황금기 · 축복 · 쿠폰 · 마을 사건 · 방송)는 일절 뺌: 사냥 기록 life.hgr[3·4] = 버프 뺀 1분당 골드·경험치 (hunt.js가 기록)
-//   생활 보상(offlineLife)은 없앰 (나중에 다시). 사냥터에 있었든 마을에 있었든 같음
+// 접속 종료 보상은 최대 8시간까지 해금 사냥터의 기본 골드와 경험치로 계산한다.
 export function awayFx(c) { const fx = pureFx(c); for (let i = 0; i < Math.min(c._w?.lv || 0, VILLAGE.length); i++) addFx(fx, VILLAGE[i].fx); return fx; }   // 버프 뺀 효과 (칭호·스킨·도감·장비 + 다 지은 공동 건설)
 // 2026-11-28 사용자: 최고 레벨이면 경험치 보상은 그냥 안 줌 (골드로 바꾸지 않음)
 export const capped = c => c.lv >= LV_CAP;
 export function giveExp(c, n) { if (!(n > 0) || capped(c)) { if (capped(c)) c.exp = 0; return { up: 0, gold: 0 }; } return { up: addExp(c, n), gold: 0 }; }
-export function awayRate(c) {   // 버프 뺀 1분당 [골드, 경험치]
-  const r = hRate(c);
-  if (r && r[3] != null && r[4] != null) return [r[3], r[4]];
-  const D = derive(c), P = derive(c, { fx: awayFx(c) });
-  if (r) return [r[0] * (100 + (P.goldB || 0)) / (100 + (D.goldB || 0)), r[1] * (100 + (P.expB || 0)) / (100 + (D.expB || 0))];
-  const O = OFFLINE_HUNT(c.lv); return [O.gold / 60 * (1 + (P.goldB || 0) / 100), O.exp / 60 * (1 + (P.expB || 0) / 100)];
-}
 export function offlineAway(c, sec) {
   const s = Math.min(HUNT.offlineMax, Math.max(0, sec)); if (s < 60) return null;
-  const [g, e] = awayRate(c), m = s / 60 * HUNT.offlineEff, got = { sec: Math.round(s), min: Math.round(m), gold: Math.round(g * m), exp: Math.round(e * m) };
+  const m = s / 60 * HUNT.offlineEff, kills = m * HUNT_REWARD_KILLS_PER_MIN;
+  const got = { sec: Math.round(s), min: Math.round(m), gold: huntRewardGold(c, kills), exp: huntRewardExp(c, kills) };
   c.gold += got.gold; got.up = addExp(c, got.exp); if (c.life?.cnt) cntAdd(c, 'offG', got.gold);
   return got;
 }
@@ -2505,7 +2531,7 @@ export const HUNT_TIX = { sec: 5 * 3600, max: 99 };
 // ═════ 2026-12-02 사용자: 🎁 전리품 던전 — 사냥터 하나(무작위) · 그 사냥터 몬스터가 내 레벨로 (체력 · 공격은 쉽게) · 전리품 3배(시간당 상한 없음) · 10분
 //   5분 · 10분에 보스 3마리씩. 10분이 지나면 일반 몬스터는 안 나오고 남은 보스를 다 잡아야 끝. 경험치 · 골드는 사냥터와 같음 (그 레벨 사냥터 몬스터 기준)
 //   티켓 life.ldg = {n, day}: 황금 던전 티켓과 같은 규칙 (하루 충전 · 사냥 중 드랍 · 분수 '던전 티켓')
-export const LOOTDG = { sec: 600, waves: [300, 600], bossN: 3, mul: 10 / 3, hp: .455, atk: 1,   /* 2026-12-02 사용자: 체력 0.7배 (.65 → .455) · 공격은 기준의 100% */ exp: .5, gold: .5, grace: 1800 };   /* exp · gold: 2026-12-02 사용자 경험치 · 골드 50% */   /* 2026-12-02 사용자: 조금 더 약하게 (체력 .8 → .65 · 공격 .7 → .6) */   // 2026-12-02 사용자: 일반 몬스터 전리품은 기본 10% · 10분 뒤엔 남은 보스를 다 잡아야 끝 (자동 종료 없음)
+export const LOOTDG = { sec: 600, waves: [300, 600], bossN: 3, mul: 10, hp: .455, atk: 1,   /* 2026-12-02 사용자: 체력 0.7배 (.65 → .455) · 공격은 기준의 100% */ exp: .5, gold: .5, grace: 1800 };   /* exp · gold: 2026-12-02 사용자 경험치 · 골드 50% */   /* 2026-12-02 사용자: 조금 더 약하게 (체력 .8 → .65 · 공격 .7 → .6) */   // 2026-12-02 사용자: 일반 몬스터 전리품은 기본 3% · 10분 뒤엔 남은 보스를 다 잡아야 끝 (자동 종료 없음)
 export const ldgRef = lv => { let r = 0; FIELDS.forEach((f, i) => { if (lv >= f.min) r = i; }); return r; };   // 내 레벨에 맞는 사냥터 (몬스터 세기 · 보상 기준)
 const ldAvg = (L, k) => L.reduce((a, m) => a + (m[k] || 0), 0) / Math.max(1, L.length);
 // 던전 입장 레벨로 해금된 사냥터의 일반 몬스터와 보스를 고른다.

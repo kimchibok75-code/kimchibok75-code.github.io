@@ -184,6 +184,34 @@ export async function mkMine(env, user) {
   const H = hist.results.map(r => { let d = {}; try { d = JSON.parse(r.data || '{}'); } catch {} return { ...r, data: d }; });
   return { open: open.results, mail: mail.results, hist: H, items };
 }
+export async function mkRecentTrades(env) {
+  const { results } = await env.DB.prepare(
+    `SELECT l.id, l.item, l.qty, l.price, l.done_at AS at, l.seller, l.buyer,
+       json_extract(l.data, '$.q') AS quality, seller.nick AS sellerName, buyer.nick AS buyerName
+     FROM mk_listing l
+     LEFT JOIN users seller ON seller.id = l.seller
+     LEFT JOIN users buyer ON buyer.id = l.buyer
+     WHERE l.status = 'sold' AND l.done_at IS NOT NULL AND l.qty > 0
+     ORDER BY l.done_at DESC, l.id DESC LIMIT 100`
+  ).all();
+  return { trades: results.map(row => ({
+    item: row.item, qty: row.qty, price: row.price, at: row.at, quality: row.quality,
+    seller: row.seller === 0 ? npcName(row.id) : row.sellerName || '이름 알 수 없음',
+    buyer: row.buyer === 0 ? npcName(row.id) : row.buyerName || '이름 알 수 없음',
+  })) };
+}
+
+export async function mkRecentUnitPrice(env, item) {
+  if (!(typeof item === 'string' && /^[a-z0-9_]{1,80}$/.test(item) && mkCatOf(item))) fail(400, '거래할 수 없는 품목이에요');
+  return env.DB.prepare(
+    `SELECT COUNT(*) AS count, ROUND(AVG(price * 1.0 / qty)) AS unit FROM (
+       SELECT price, qty FROM mk_listing
+       WHERE item = ? AND status = 'sold' AND done_at IS NOT NULL AND qty > 0
+       ORDER BY done_at DESC, id DESC LIMIT 10
+     )`
+  ).bind(item).first();
+}
+
 // 시세: 품목별 24시간 판매 수 · 지금 매물 수, NPC 남은 예산
 export async function mkStats(env) {
   const at = Date.now(), DB = env.DB, S = await mkSettings(env), day = dayKey(at);

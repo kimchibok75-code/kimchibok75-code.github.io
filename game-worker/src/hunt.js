@@ -108,6 +108,8 @@ export function startHunt(c, fi, at) {
 //   화면 보호기 · 화면을 닫은 시간(offline)은 예전처럼 가상 계산. 보스는 예전처럼 서버가 보스 시간에 계산
 export function settle(c, at, onGap = HUNT.onlineGap, pu, hk) {   // onGap: 100%로 쳐 주는 시간 (화면 보호기 중이면 더 김) · pu: 화면에서 마신 물약 {종류: 개수}
   const h = c.hunt; if (!h) return null;
+  if (hk?.id && h.reportId === hk.id) return null;
+  if (hk?.id) h.reportId = hk.id;
   const p0 = { ...(c.pots || {}) };   // 2026-11-22 정산 전 물약 (아래에서 화면에서 마신 개수와 맞춤)
   const gap = Math.max(0, (at - h.last) / 1000);
   const online = Math.min(gap, onGap), offline = Math.min(gap - online, HUNT.offlineMax);
@@ -145,7 +147,7 @@ export function settle(c, at, onGap = HUNT.onlineGap, pu, hk) {   // onGap: 100%
       if (nb) D = derive(c);
     }
     const exT = Math.max(0, Math.min(online * 9 + 5, +rep?.ex || 0));   // ex = 개발자 배속으로 더 흐른 게임 시간 (테스트 서버만, index.js가 거름)
-    if (got > 0 || Object.keys(BB).length) { const fo = (k, boss) => h.ld ? FIELDS[ldgFieldOf(boss ? pool.bosses.find(x => x.k === k) : MONS[k], boss)]?.id : f.id; const m = killDrops(c, h, KK, BB, fo, at, h.ld ? LOOTDG.mul : 1, D.fx?.lootP || 0, !!h.ld); if (m) { out.mats = { ...(out.mats || {}) }; out.matsK = { ...(out.matsK || {}) }; for (const [k, q] of Object.entries(m)) { out.mats[k] = (out.mats[k] || 0) + q; out.matsK[k] = (out.matsK[k] || 0) + q; if (h.ld) { const T = h.ld.m ||= {}; T[k] = (T[k] || 0) + q; } } } }
+    if (got > 0 || Object.keys(BB).length) { const fo = (k, boss) => h.ld ? FIELDS[ldgFieldOf(boss ? pool.bosses.find(x => x.k === k) : MONS[k], boss)]?.id : f.id; const m = killDrops(c, h, KK, BB, fo, at, h.ld ? LOOTDG.mul : 1, D.fx?.lootP || 0); if (m) { out.mats = { ...(out.mats || {}) }; out.matsK = { ...(out.matsK || {}) }; for (const [k, q] of Object.entries(m)) { out.mats[k] = (out.mats[k] || 0) + q; out.matsK[k] = (out.matsK[k] || 0) + q; if (h.ld) { const T = h.ld.m ||= {}; T[k] = (T[k] || 0) + q; } } } }
     if (got > 0 && rep) { dropT += Math.min(150, Math.max(0, (at - (h.dropAt || repFrom)) / 1000)) + exT; h.dropAt = at; }   /* 2026-11-26 지난번 전리품 시간을 센 뒤 흐른 시간 (보고 없는 요청 · 처치 0인 요청 사이 시간도 다음 처치 보고 때 같이 셈, 최대 150초) */   // 그 사이 실제로 잡은 몬스터가 있을 때만 전리품 시간 (2026-11-26 배속이면 전리품 시간도 빨리)
     h.t += online + exT; onT += online; if (h.ld && exT) h.ld.ex = (h.ld.ex || 0) + exT;   /* 2026-12-02 테스트 배속이면 전리품 던전 시계도 빠르게 */   // ex = 개발자 3배속으로 더 흐른 게임 시간 (테스트 서버만, index.js가 거름) → 보스 시계도 3배
   }
@@ -211,6 +213,10 @@ export function settle(c, at, onGap = HUNT.onlineGap, pu, hk) {   // onGap: 100%
   cntAdd(c, 'kills', out.kills); if (out.bosses.length) cntAdd(c, 'boss', out.bosses.length);
   if (out.gold > 0) cntAdd(c, 'huntG', out.gold); if (onT > 0) cntAdd(c, 'huntSec', Math.round(onT));   // 2026-11-23 세부 기록
   if (dropT > 0 || bossOn > 0 || dropK > 0) { const m = h.ld ? ldDrops(c, f, h, dropT, bossOn, dropK, ldK, ldB, at, D) : huntDrops(c, f.id, dropT, bossOn, at, Math.random, { kills: dropK, loot: D.fx?.lootP || 0, mul: 1 }); if (h.ld && m) { const T = h.ld.m ||= {}; for (const [k, q] of Object.entries(m)) if (k !== '_lsk') T[k] = (T[k] || 0) + q; } if (m?._lsk) { out.lsk = m._lsk; delete m._lsk; } if (m && Object.keys(m).length) { const T = out.mats = { ...(out.mats || {}) }; for (const [k, q] of Object.entries(m)) T[k] = (T[k] || 0) + q; } }   // 2026-11-25 사냥 전리품 (오프라인 몫 · 황금 던전 · 레이드는 없음)
+  if (!h.ld && out.mats) {
+    const totals = h.m ||= {};
+    for (const [id, qty] of Object.entries(out.mats)) totals[id] = (totals[id] || 0) + qty;
+  }
   if (offline >= 60 && !out.died && !h.ld) out.away = offlineAway(c, offline);   // 2026-11-25 방치 보상 (생활 보상은 없앰)
   if (out.died) {
     cntAdd(c, 'died');
@@ -233,7 +239,7 @@ function reward(c, h, out, f, mon, D, boss, xm = 1) {
   return [g, e];
 }
 export function summary(h, at) {
-  return { f: h.f, sec: Math.round((at - h.start) / 1000), kills: h.kills, exp: h.exp, gold: h.gold, pots: h.pots, drops: h.drops, sold: h.sold, bosses: h.bosses, best: h.best, ...(h.ld && { ld: { m: h.ld.m || {}, bk: h.ld.bk || 0 } }) };
+  return { f: h.f, sec: Math.round((at - h.start) / 1000), kills: h.kills, exp: h.exp, gold: h.gold, pots: h.pots, drops: h.drops, sold: h.sold, bosses: h.bosses, best: h.best, m: h.m || {}, ...(h.ld && { ld: { m: h.ld.m || {}, bk: h.ld.bk || 0 } }) };
 }
 
 // 사냥터를 떠날 때 부름: 남은 스킬 쿨타임 기억 (2026-11-23)
@@ -246,7 +252,7 @@ function ldDrops(c, f, h, dropT, bossOn, dropK, ldK, ldB, at, D) {
   if (restK > 0) K[own] = (K[own] || 0) + restK; if (restB > 0) B[own] = (B[own] || 0) + restB;
   const ids = [...new Set([...Object.keys(K), ...Object.keys(B)].map(Number))].filter(i => i >= 0 && FIELDS[i]); if (!ids.includes(own)) ids.unshift(own);
   const got = {}; let first = true;
-  for (const i of ids) { const m = huntDrops(c, FIELDS[i].id, first ? dropT : 0, B[i] || 0, at, Math.random, { kills: K[i] || 0, loot: D.fx?.lootP || 0, mul: LOOTDG.mul, nocap: true }); first = false; if (!m) continue;
+  for (const i of ids) { const m = huntDrops(c, FIELDS[i].id, first ? dropT : 0, B[i] || 0, at, Math.random, { kills: K[i] || 0, loot: D.fx?.lootP || 0, mul: LOOTDG.mul }); first = false; if (!m) continue;
     for (const [k, q] of Object.entries(m)) { if (k === '_lsk') (got._lsk ||= []).push(...q); else got[k] = (got[k] || 0) + q; } }
   return Object.keys(got).length ? got : null;
 }

@@ -40,18 +40,43 @@ export function craftOrderH(c, b, at) {
   for (const [id, q] of Object.entries(r.in)) if (haveOf(c, id) < q * n) fail(400, `재료가 모자라요 (${id} ${haveOf(c, id)} / ${q * n})`);
   const fee = r.fee * n; if ((c.gold || 0) < fee) fail(400, '골드가 부족해요');
   // NPC에게 산 재료가 들어가면 그 비율을 적어 둠 (결과물도 NPC 출처 → NPC가 다시 안 삼, 분해해도 따라감)
-  let npcIn = 0, allIn = 0; const N = c.life.matNpc || {};
-  for (const [id, q] of Object.entries(r.in)) { const need = q * n, t = Math.min(need, Math.floor(N[id] || 0)); if (t > 0) N[id] -= t; npcIn += t; allIn += need; take(c, id, need); }
-  const seed = crypto.randomUUID(), o = { id: 'o' + seed.slice(0, 12), r: r.id, n, at, seed, got: 0, npc: allIn ? Math.round(npcIn / allIn * 1000) / 1000 : 0, fee, ...(r.uniq && { qo: qualOdds(c, r) }), ...((sp => sp < 1 && { spd: Math.round(sp * 1e4) / 1e4 })(foodCraftMul(c, at) * craftTimeMul(c, r) / (b._local && b.lf5 ? 10 : 1))) };   /* 2026-11-27 제작 레벨: 시간 Lv.100 −30% (주문할 때) */   /* 2026-11-27 생활 10배속(테스트 서버만)이면 제작 시간 ÷10 */   /* 2026-11-25 과일차: 주문할 때만 정함 (이미 넣은 주문은 안 바뀜) */   // qo: 주문할 때의 품질 확률 (받는 때 레벨이 바뀌어도 같음)
+  let npcIn = 0, allIn = 0; const N = c.life.matNpc || {}, npcMats = {};
+  for (const [id, q] of Object.entries(r.in)) { const need = q * n, t = Math.min(need, Math.floor(N[id] || 0)); if (t > 0) { N[id] -= t; npcMats[id] = t; } npcIn += t; allIn += need; take(c, id, need); }
+  const seed = crypto.randomUUID(), o = { id: 'o' + seed.slice(0, 12), r: r.id, n, at, seed, got: 0, npc: allIn ? Math.round(npcIn / allIn * 1000) / 1000 : 0, npcMats, fee, ...(r.uniq && { qo: qualOdds(c, r) }), ...((sp => sp < 1 && { spd: Math.round(sp * 1e4) / 1e4 })(foodCraftMul(c, at) * craftTimeMul(c, r) / (b._local && b.lf5 ? 10 : 1))) };   /* 2026-11-27 제작 레벨: 시간 Lv.100 −30% (주문할 때) */   /* 2026-11-27 생활 10배속(테스트 서버만)이면 제작 시간 ÷10 */   /* 2026-11-25 과일차: 주문할 때만 정함 (이미 넣은 주문은 안 바뀜) */   // qo: 주문할 때의 품질 확률 (받는 때 레벨이 바뀌어도 같음)
   Q.push(o); return { order: { id: o.id, r: r.id, n }, fee, _spend: fee };
 }
 export function craftCancelH(c, b, at) {
-  on(); const V = cqView(c, at), o = V.find(x => x.id === String(b.id || '')); if (!o) fail(400, '없는 주문이에요');
-  if (o.started || o.got) fail(400, '이미 시작한 주문은 취소할 수 없어요');
-  const r = REC_BY[o.r]; if (r.ld) { const Q0 = c.life.cq.find(x => x.id === o.id); for (const { t, v } of Q0.li || []) ldBag(c, t).push(v); if (Q0.lf) (c.life.fbag ||= []).push(Q0.lf); if (Q0.lc) (c.life.farm.bag ||= []).push(Q0.lc); c.life.cq = c.life.cq.filter(x => x.id !== o.id); return { cancelled: o.id }; }   // 2026-11-27 전설 요리: 물고기 · 작물을 가방으로 (가방 칸이 넘쳐도 돌려줌)
-  for (const [id, q] of Object.entries(r.in)) give(c, id, q * o.n);
-  const N = c.life.matNpc ||= {}; if (o.npc > 0) { const first = Object.keys(r.in)[0]; N[first] = (N[first] || 0) + Math.round(o.npc * Object.values(r.in).reduce((a, q) => a + q * o.n, 0)); }   // 출처 표시도 되돌림 (보수적으로 첫 재료에)
-  c.gold += o.fee || r.fee * o.n; c.life.cq = c.life.cq.filter(x => x.id !== o.id); return { cancelled: o.id, refund: o.fee || r.fee * o.n };
+  on();
+  const Q = c.life.cq || [], id = String(b.id || '');
+  const i = Q.findIndex(x => x.id === id);
+  if (i < 0) fail(400, '없는 주문이에요');
+  const o = cqView(c, at)[i], order = Q[i], r = REC_BY[o.r];
+  const keep = Math.max(o.done, o.got || 0), remaining = o.n - keep;
+  if (remaining <= 0) fail(400, '이미 완료됐어요. 완성품을 받아 주세요');
+
+  const fee = o.fee ?? r.fee * o.n;
+  const refund = Math.round(fee * remaining / o.n);
+  if (r.ld) {
+    for (const { t, v } of order.li || []) ldBag(c, t).push(v);
+    if (order.lf) (c.life.fbag ||= []).push(order.lf);
+    if (order.lc) (c.life.farm.bag ||= []).push(order.lc);
+  } else {
+    const N = c.life.matNpc ||= {};
+    for (const [mat, qty] of Object.entries(r.in)) {
+      const restored = give(c, mat, qty * remaining);
+      const npcLeft = o.npcMats ? Math.max(0, (o.npcMats[mat] || 0) - qty * keep) : Math.round((o.npc || 0) * qty * remaining);
+      const provenance = Math.min(restored, npcLeft);
+      if (provenance > 0) N[mat] = (N[mat] || 0) + provenance;
+    }
+    c.gold += refund;
+  }
+
+  // 다음 주문은 즉시 시작할 수 있지만 취소 이전 시간까지 진행되지는 않는다.
+  const next = Q.slice(i + 1).find(x => cqBld(x) === o.bld);
+  if (next) next.at = Math.max(next.at, at);
+  if (keep > (o.got || 0)) Object.assign(order, { n: keep, fee: fee - refund });
+  else Q.splice(i, 1);
+  return { cancelled: id, refund: r.ld ? 0 : refund, ready: keep - (o.got || 0) };
 }
 const CRAFT_XP_SK = r => ({ workshop: 'furn', jeweler: 'acc', restaurant: 'cook' })[r.bld];   // 경험치 = 그 건물 제작 분야 (가공품도 조금)
 export async function craftClaimH(c, b, at, out, env, user) {

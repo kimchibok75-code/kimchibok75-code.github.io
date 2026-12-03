@@ -31,7 +31,6 @@ if (PH === 'a') {
   ok(!!jw.order, `공방이 꽉 차도 세공소는 따로 주문 가능 ${jw.error || ''}`); if (jw.order) extra.push(jw);
   const V0 = cqView(jw.me?.char || o3.me.char, Date.now()); ok(V0.find(o => o.id === o1.order.id)?.started && V0.find(o => o.id === o3.order.id)?.started, '세공소 주괴 · 공방 판자가 동시에 만들어짐');
   for (const x of extra) await call(U2, '/api/craft/cancel', { id: x.order.id });
-  ok((await call(U2, '/api/craft/cancel', { id: o1.order.id }))._s === 400, '시작한 주문은 취소 거절');
   const o4 = await call(U2, '/api/craft/order', { r: 'make_plank', n: 5 }), b3 = await me(U2), cc = await call(U2, '/api/craft/cancel', { id: o4.order?.id });   // o3은 공방 첫 주문이라 이미 시작 → 뒤에 넣은 주문으로 ok(cc.cancelled && cc.me.char.life.res.wood === b3.life.res.wood + 15 && cc.me.char.gold === b3.gold + 100, `시작 전 주문 취소 → 목재 +15 · 골드 +100 돌려받음 (${cc.error || ''} 목재 ${b3.life.res.wood}→${cc.me?.char.life.res.wood} 골드 ${b3.gold}→${cc.me?.char.gold})`);
   ok(!(await me(U2)).life.cq.some(o => 'seed' in o), '제작 씨앗은 화면에 안 보냄');
   // 2) 시간이 지나야 받음 · 받기는 한 번만 (동시 5번)
@@ -41,6 +40,15 @@ if (PH === 'a') {
   const got5 = C5.filter(x => x.claimed?.mats?.ingot); ok(ing >= 9 && got5.length === 1 && got5[0].claimed.mats.ingot === ing, `95초 뒤 동시 받기 5번 → 한 번만 (주괴 ${ing}개, 제작 레벨로 빨라지면 9개보다 많음 · 받은 응답 ${C5.filter(x => x.claimed?.mats?.ingot).length})`);
   await call(U2, '/api/craft/dev/skip', { ms: 400e3 }); cl = await call(U2, '/api/craft/claim', {});
   ok((cl.me.char.life.mat.ingot === 20) && cl.me.char.life.mat.cut_quartz === 10 && !cl.me.char.life.cq.length, '나머지 주괴 11 + 수정 세공석 10 · 대기열 비움');
+  const current = await call(U2, '/api/craft/order', { r: 'make_ingot', n: 5 });
+  const beforeCancel = await me(U2);
+  const currentView = cqView(beforeCancel, Date.now()).find(x => x.id === current.order.id);
+  await call(U2, '/api/craft/dev/skip', { ms: currentView.sec });
+  const stopped = await call(U2, '/api/craft/cancel', { id: current.order.id });
+  ok(stopped.cancelled && stopped.ready === 1 && stopped.refund === 400
+    && stopped.me.char.life.mat.copper === beforeCancel.life.mat.copper + 12, '진행 중 취소 → 완성품 1개 보존 · 미완성 4개 재료와 골드 환급');
+  const afterCancel = await call(U2, '/api/craft/claim', {});
+  ok(afterCancel.claimed?.mats?.ingot === 1, '진행 중 취소 후 완성품을 한 번 수령');
   // 3) 장신구: 구리 반지 3개 (주괴 12 + 세공석 2) → mk_items 3개, 결과 고정 · 두 번 안 생김
   const r1 = await call(U2, '/api/craft/order', { r: 'make_ring_copper', n: 1 }); ok(r1.order, `구리 반지 주문 ${r1.error || ''}`);
   await call(U2, '/api/craft/dev/skip', { ms: 31e3 }); const [a1, a2] = await Promise.all([call(U2, '/api/craft/claim', {}), call(U2, '/api/craft/claim', {})]);

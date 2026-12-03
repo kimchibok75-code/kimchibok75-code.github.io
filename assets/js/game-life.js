@@ -289,14 +289,12 @@ export const DROPS = Object.fromEntries(LIFE_DATA.drops.map(d => [d.field, d]));
 export const DROP_TICK = { min: 50, max: 70 };
 export const dropP = D => D.pN * ((DROP_TICK.min + DROP_TICK.max) / 2) / D.roll;
 // 2026-12-02 사용자: 일반 전리품도 몬스터마다 확률 (예전: 잡은 시간 50~70초마다). 운영 기준 보통 분당 85마리 × 0.3% ≈ 1시간 15개 (예전 16개와 비슷), 많이 잡을수록 더 나옴
-//   kills = 이 정산에서 잡은 일반 몬스터 수 · bosses = 보스 처치 수 · o.mul = 배율 (전리품 던전 3배) · o.nocap = 시간당 상한 없이 · 전리품 확률 효과(lootP %)는 derive(c).fx에서
 // 2026-12-02 사용자: 🎁 랜덤 전리품 상자 (이벤트 상점, 코인 10개) — 사냥터 전리품 한 종류 × 10개. 일반 전리품 85% · 보스 전리품 15% (종류는 고르게)
 export const LOOT_BOX = { n: 10, boss: .15 };
 export const lootBoxList = () => ({ normal: Object.values(DROPS).map(d => d.normal), boss: Object.values(DROPS).map(d => d.boss) });
 export function lootBoxRoll(rnd = Math.random) { const L = lootBoxList(), b = rnd() < LOOT_BOX.boss, A = b ? L.boss : L.normal; return { k: A[Math.floor(rnd() * A.length) % A.length], n: LOOT_BOX.n, boss: b ? 1 : 0 }; }
-export const DROP_KILL = { p: .03, pB: .5, capN: 60, capB: 6 };
-// 2026-12-02 사용자: 몬스터가 쓰러지는 순간 바로 전리품 (화면 · 서버 같은 계산) — 사냥 시작 시각 · 몬스터 종류 · 그 종류 몇 번째 처치로 정해지는 굴림
-//   화면은 쓰러뜨리자마자 이 굴림으로 현황판 · 머리 위에 보여 주고, 서버는 보고받은 마리 수로 똑같이 굴려서 줌 (h.dk = 종류마다 굴린 수)
+export const DROP_KILL = { p: .003, pB: .5 };
+// 사냥 시작 시각과 몬스터 종류별 처치 순서로 드롭을 결정한다.
 export function dropHash(seed, key, i) {
   let h = (Math.floor(+seed || 0) % 4294967296) >>> 0 ^ 0x9e3779b9; const s = `${key}:${i}`;
   for (let j = 0; j < s.length; j++) { h = Math.imul(h ^ s.charCodeAt(j), 0x85ebca6b) >>> 0; h ^= h >>> 13; }
@@ -307,30 +305,34 @@ export function killDropOf(fieldId, k, boss, i, seed, mul = 1, loot = 0) {   // 
   const p = Math.min(1, (boss ? DROP_KILL.pB : DROP_KILL.p) * (mul || 1) * (1 + Math.max(0, +loot || 0) / 100));
   return dropHash(seed, (boss ? 'B' : '') + k, i) < p ? (boss ? D.boss : D.normal) : null;
 }
-// 서버: 화면에서 쓰러뜨린 몬스터 {종류: 마리} · 보스 {종류: 마리}를 같은 굴림으로 (일반 사냥은 시간당 상한, 전리품 던전은 없음)
-export function killDrops(c, h, KK, BB, fieldOf, at, mul, loot, nocap) {
-  if (!c.life) return null; const S = c.life.ldrop && typeof c.life.ldrop === 'object' ? c.life.ldrop : (c.life.ldrop = {}), H = 3600e3;
-  S.n = (Array.isArray(S.n) ? S.n : []).filter(t => t > at - H); S.b = (Array.isArray(S.b) ? S.b : []).filter(t => t > at - H);
+export function killDrops(c, h, KK, BB, fieldOf, at, mul, loot) {
+  if (!c.life) return null;
   const dk = h.dk ||= {}, got = {};
   for (const [boss, M] of [[false, KK], [true, BB]]) for (const [k, n] of Object.entries(M || {})) {
-    const key = (boss ? 'B' : '') + k, i0 = dk[key] || 0; dk[key] = i0 + n; const fid = fieldOf(k, boss);
-    for (let i = i0; i < i0 + n; i++) { const it = killDropOf(fid, k, boss, i, h.start, mul, loot); if (!it) continue;
-      const Q = boss ? S.b : S.n; if (!nocap && Q.length >= (boss ? DROP_KILL.capB : DROP_KILL.capN)) continue;
-      if (matAdd(c, it, 1)) { if (!nocap) Q.push(at); got[it] = (got[it] || 0) + 1; if (boss) lskTrack(c, 'bossDrop'); } }
+    const key = (boss ? 'B' : '') + k, i0 = dk[key] || 0;
+    dk[key] = i0 + n;
+    const fid = fieldOf(k, boss);
+    for (let i = i0; i < i0 + n; i++) {
+      const it = killDropOf(fid, k, boss, i, h.start, mul, loot);
+      if (it && matAdd(c, it, 1)) {
+        got[it] = (got[it] || 0) + 1;
+        if (boss) lskTrack(c, 'bossDrop');
+      }
+    }
   }
-  h.dl = Math.max(0, DROP_KILL.capN - S.n.length); return Object.keys(got).length ? got : null;
+  return Object.keys(got).length ? got : null;
 }
 export function huntDrops(c, field, sec, bosses, at, rnd = Math.random, o = {}) {
   const D = DROPS[field]; if (!on2('drops') || !D || !c.life) return null;
-  const S = c.life.ldrop && typeof c.life.ldrop === 'object' ? c.life.ldrop : (c.life.ldrop = {}), H = 3600e3;
-  S.n = (Array.isArray(S.n) ? S.n : []).filter(t => t > at - H); S.b = (Array.isArray(S.b) ? S.b : []).filter(t => t > at - H); delete S.acc; delete S.nx;
+  const S = c.life.ldrop && typeof c.life.ldrop === 'object' ? c.life.ldrop : (c.life.ldrop = {});
+  delete S.n; delete S.b; delete S.acc; delete S.nx;
   S.la = Math.max(0, +S.la || 0) + Math.max(0, sec);
   const got = {}, lsk = [], K = (o.mul || 1) * (1 + Math.max(0, +o.loot || 0) / 100), kills = Math.max(0, Math.min(20000, Math.floor(+o.kills || 0)));
   while (S.la >= D.roll) { S.la -= D.roll; lsk.push(...lskRoll(c, 'hunt', rnd)); }   /* 낚시 의자 등 생활 도구 스킨: 예전처럼 180초 기회마다 따로 */
   const pN = Math.min(1, DROP_KILL.p * K), pB = Math.min(1, DROP_KILL.pB * K);
-  for (let i = 0; i < kills; i++) { if (!o.nocap && S.n.length >= DROP_KILL.capN) break; if (rnd() < pN && matAdd(c, D.normal, 1)) { if (!o.nocap) S.n.push(at); got[D.normal] = (got[D.normal] || 0) + 1; } }
+  for (let i = 0; i < kills; i++) { if (rnd() < pN && matAdd(c, D.normal, 1)) { got[D.normal] = (got[D.normal] || 0) + 1; } }
   if (lsk.length) got._lsk = lsk;
-  for (let i = 0; i < bosses; i++) if ((o.nocap || S.b.length < DROP_KILL.capB) && rnd() < pB && matAdd(c, D.boss, 1)) { if (!o.nocap) S.b.push(at); got[D.boss] = (got[D.boss] || 0) + 1; lskTrack(c, 'bossDrop'); }
+  for (let i = 0; i < bosses; i++) if (rnd() < pB && matAdd(c, D.boss, 1)) { got[D.boss] = (got[D.boss] || 0) + 1; lskTrack(c, 'bossDrop'); }
   return Object.keys(got).length ? got : null;
 }
 
