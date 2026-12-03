@@ -1,7 +1,7 @@
 // 모드 추천 — 순서 편집 (김치복 관리자 계정만)
 // 로그인은 치복 온라인과 같은 계정·같은 토큰(cbt-token)을 씀. 저장은 게임 서버(D1 mod_order)에, 사이트는 그걸 바로 읽음
 // 드래그: SortableJS (편집을 켤 때만 불러옴)
-const API = (location.hostname === 'localhost' && new URLSearchParams(location.search).get('api')) || 'https://kimchibok-game.kimchibok.workers.dev';
+const API = (location.hostname === 'localhost' && new URLSearchParams(location.search).get('api')) || 'https://kimchibok.pages.dev';   // 2026-12-03 서울 중계 (_worker.js)
 const SORTABLE = 'https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.6/Sortable.min.js';
 
 const tok = {

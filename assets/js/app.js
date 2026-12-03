@@ -418,7 +418,7 @@ function renderMods() {
   $('#modMore').textContent = `더 보기 (${list.length - M.limit}개 남음)`;
 }
 // 김치복이 사이트에서 드래그로 바꾼 순서 (게임 서버에 저장됨). 목록에 없는 모드는 그 대분류 맨 뒤로
-const GAME_API = (location.hostname === 'localhost' && new URLSearchParams(location.search).get('api')) || 'https://kimchibok-game.kimchibok.workers.dev';
+const GAME_API = (location.hostname === 'localhost' && new URLSearchParams(location.search).get('api')) || 'https://kimchibok.pages.dev';   // 2026-12-03 서울 중계 (_worker.js)
 function applyModOrder(o) {
   let changed = false;
   S.modDel = {};   // 대분류별 지운 모드 {id: 시각} — 편집 화면이 저장할 때 같이 보냄
