@@ -17361,7 +17361,9 @@ async function cfFoodUse(id) {
 const RS = { open: false };
 // 1초마다 현황 막대만 새로 (창의 다른 부분 · 탭은 그대로 → 누름이 안 씹힘)
 setInterval(() => { if (modal.hidden) return; const B = sheet.querySelector('.bs.rs'), el = B?.querySelector('.rs-status'); if (!el) return; const id = B.dataset.b, V = cqView(me, Date.now(), id); if (!V.length && !el.querySelector('.rs-slot:not(.empty)')) return;
-  const h = rsStatus(V, cqCap(me), id === 'restaurant' ? '조리' : '제작'); if (RS.h === h) return; RS.h = h; el.outerHTML = h; }, 1000);
+  const h = rsStatus(V, cqCap(me), id === 'restaurant' ? '조리' : '제작'); if (RS.h === h) return; RS.h = h;
+  const sc = el.querySelector('.rs-list')?.scrollTop || 0; el.outerHTML = h;   // 2026-12-03 사용자: 1초마다 다시 그리면서 펼친 목록 스크롤이 맨 위로 올라가던 것 → 그대로
+  if (sc) { const l = B.querySelector('.rs-status .rs-list'); if (l) l.scrollTop = sc; } }, 1000);
 // 2026-11-30 지시서 32 (P3): 한꺼번에 받으면 시간당 경험치 상한(기본 ${LIFE_BUCKET.max})을 넘는 몫은 버려짐 → 받기 전에 예상 손실을 보여 줌 (상한은 그대로)
 function claimXpWarn(V) { if (!LIFE_BUCKET.on) return '';   /* 2026-12-01 시간당 상한 없음 */
   const by = {}; for (const o of V) { const r = REC_BY_C[o.r]; if (!r || !(o.ready > 0)) continue; const k = CRAFT_OF[r.bld]; if (k) by[k] = (by[k] || 0) + craftXp(r) * o.ready; }
@@ -17372,7 +17374,7 @@ function rsStatus(V, cap, word) {
   const now = Date.now(), ready = V.reduce((a, o) => a + Math.max(0, o.ready) * REC_BY_C[o.r].qty, 0), work = V.filter(o => o.done < o.n), end = work.length ? work[work.length - 1].end : 0;
   const st = o => (o.done >= o.n ? 'done' : o.started ? 'cur' : 'wait'), ic = (o, cls) => (o.r === 'make_ldish' ? `<span class="${cls} rs-star">★</span>` : crIcon(REC_BY_C[o.r].out, cls));
   const slots = Array.from({ length: cap }, (_, i) => { const o = V[i]; return o ? `<span class="rs-slot ${st(o)}" title="${esc(REC_BY_C[o.r].n)}">${ic(o, 'rs-si')}${st(o) === 'done' ? '<i class="rs-ok">✓</i>' : ''}</span>` : '<span class="rs-slot empty">—</span>'; }).join('');
-  const list = RS.open && V.length ? `<ul class="rs-list">${V.map(o => { const r = REC_BY_C[o.r], s = st(o), k = s === 'cur' ? Math.max(0, Math.min(1, (now - o.start) / (o.end - o.start))) : 0;
+  const list = RS.open && V.length ? `<ul class="rs-list" data-sc="rsq">${V.map(o => { const r = REC_BY_C[o.r], s = st(o), k = s === 'cur' ? Math.max(0, Math.min(1, (now - o.start) / (o.end - o.start))) : 0;
       return `<li class="${s}">${ic(o, 'rs-li')}<b>${esc(r.n)} ×${nf(o.n * r.qty)}</b>${s === 'cur' ? `<span class="rs-pg"><i style="width:${(k * 100).toFixed(1)}%"></i></span>` : '<span class="rs-sp"></span>'}<em>${s === 'done' ? '완성 · 수령 가능' : s === 'cur' ? `제작 중 · ${crTime(Math.max(0, Math.ceil((o.end - now) / 1000)))}` : `대기 · ${hhmm(o.start)} 시작`}</em>${s !== 'done' ? `<button type="button" class="rs-x" data-x="ccancel:${o.id}" aria-label="제작 취소">취소</button>` : ''}</li>`; }).join('')}</ul>` : '';
   return `<div class="rs-status${RS.open ? ' open' : ''}"><div class="rs-top"><button type="button" class="rs-tg" data-x="rsopen" title="${RS.open ? '접기' : '펼치기'}"><span class="rs-h"><b>${word} 현황</b><small>${V.length} / ${cap} 사용 중 ${RS.open ? '▴' : '▾'}</small></span><span class="rs-slots">${slots}</span>
       <span class="rs-tm">${work.length ? `<small>모두 완성까지</small><b>${crTime(Math.max(0, Math.ceil((end - now) / 1000)))}</b>` : V.length ? '<small>모두 완성</small><b>받을 수 있어요</b>' : '<small>진행 중인 작업 없음</small><b>새로운 작업을 시작하세요</b>'}</span></button>
