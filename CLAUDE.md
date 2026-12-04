@@ -4,6 +4,8 @@
 > 마지막 정리: 2026-11-23 (사무실에서 이어서 작업하는 방법 정리 → 아래 "새 컴퓨터(사무실 등)에서 시작할 때")
 > **새 대화를 시작하면**: `git status`로 아직 안 올린 작업이 있는지 보고, 사용자가 "보관한 작업 받아 줘"라고 하면 아래 '집 ↔ 사무실 주고받기'대로.
 >
+> **2026-12-05 #119에 더해 제작소 알바** (Worker 75951474-f186-4762-933f-dd4354feac60 · Pages 8cb32fd2 · 소스 d50ca64 · 배포 전 D1 북마크 00000382-000061a2-00005137-e4885e9d30acb5917c69f96db41b1280): 공방 · 세공소 '가공' 오른쪽 · 레스토랑 '일반 요리' 오른쪽 알바 탭. 규칙 game-craft `ALBA` · `albaRun`(화면 · 서버 같은 계산) · `albaMore`, 저장 `life.alba[건물] = {r, at, n, on, why, spd}`, 하나 다 만들 때 재료 · 제작비를 씀(다음 것 재료 없으면 멈춤 why 'mat'), 서버 craft.js `albaSettle`(play()가 fn 전에, 골드는 spend 'craftG') · `/api/alba/start|stop|claim`, 경험치 없음(사용자). 화면 `albaBody` (CSS ab-, 휴대폰 한 줄 · PC 왼쪽 카드 + 오른쪽 목록), 1초마다 막대만 고침. 테스트 서버 ⚡ 즉시 완료도 알바 시간을 당김
+>
 > **2026-12-05 #119 배포** (Worker bf099b29-f990-4aa7-82fe-a7506ad7dc67 · Pages ad04bd61 · 소스 49fb433 · 배포 전 D1 북마크 00000382-00003812-00005137-c0c6b01c09aea337c2c32e457aee4172, 다음 번호 #120): 거울 마녀 `MIRROR.hpMul` 1.68 → .672 · `RAID_HIT.mshat` .07 · `ray.dur` 3 · 일그러진 자아 한 판 한 번 (raid.js `M.selfDone`) · 마지막 거울 성공 = `M.grog` 1시간 (안 풀림) / PC 메뉴 (`@media (min-width: 761px)` .menuBtn · 관리자 · 랭킹 · 홈 · 설정은 메뉴 안) · MENU에 업데이트 (`#updBtn` 숨은 버튼 → openHall('upd'), 이모지 넷째 칸 `.mi`) / 퀵 '거울' (bid mwmirror) / 휴대폰 `.gather-board` 왼쪽 / 생활가방 장신구 · 가구 `.lb-brag` · 전설 요리 `ldbrag` → chatBrag k 'it'
 >
 > **2026-12-05 클로드AI 매수 · 공범 반응** (Worker f9c37e7e-9aef-4358-a114-3e5ecf7476c4 · 배포 전 D1 북마크 00000382-00003178-00005137-e47d01fbb48760510fca5c0e83d85eb7): 목격자로 매수 받으면(cnt.hsPaid가 늘면, `S.hsPaid`) 모른 척 한마디 + 구경 끝 · 공범으로 끌려가면(life.jail.role 'acc') '앗 들켰다!!'
