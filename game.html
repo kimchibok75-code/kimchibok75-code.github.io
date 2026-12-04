@@ -17301,7 +17301,7 @@ function lifeGuide(tab = LG.tab, keep) {
       ${lgRow('✨', '품질 (장신구만)', `조잡함 · 보통 · 우수함 · 뛰어남 · 걸작 · 전설 6단계. 생활 레벨이 높을수록 좋은 품질이 잘 나와요 (실패 없음). 품질이 높으면 옵션 개수 · 기준 가치 · 경매장 마진 상한이 커져요. 결과는 주문할 때 정해져서 다시 접속해도 바뀌지 않아요.`)}
       ${lgRow('💍', '장신구 칸', `기본 반지 2 · 목걸이 1 · 귀걸이 1 · 팔찌 2 = 6칸, 골드로 늘려 최대 17칸 (반지 10 · 목걸이 2 · 팔찌 4). 같은 옵션은 모두 더해서 그대로 (상한 없음). 전투 옵션은 일반 사냥 · 레이드 · 황금 던전, 생활 옵션은 그 생활에.`)}
       ${lgRow('🔨', '분해', `가방 · 보관함의 장신구만 (장착 · 매물은 안 돼요). 넣은 재료의 ${Math.round(CRAFT_C.salvage * 100)}% (적으면 0), 제작비 · 품질 · 옵션은 돌려받지 않아요.`)}
-      ${lgRow('📦', '가방', `장신구 가방 ${CRAFT_C.bag}개. 꽉 차면 완성품은 보관함에 모였다가 자리가 나면 꺼내요.`)}`,
+      ${lgRow('📦', '가방', `장신구 가방 ${CRAFT_C.accBag}개. 꽉 차면 완성품은 보관함에 모였다가 자리가 나면 꺼내요.`)}`,
     skin: () => { const MS = lskMissionList(me), RN = { normal: '일반', rare: '희귀', legend: '전설' }, WH = { fish: '낚시 성공', wood: '벌목', mine: '채광', farm: '수확 두둑', hunt: '사냥 3분 기회' };   /* 2026-11-25 15세트 · 공유 풀 · 미션 */
       return `<p class="muted">낚싯대 · 낚시찌 · 도끼 · 곡괭이 · 호미 · 낚시 의자 6부위, <b>${LSKINS.length}세트</b>. <b>겉모습만</b> 바뀌고 성능은 그대로예요. 스킨샵 → 🎣 생활 도구에서 누르면 쓰기 / 벗기. 다른 사람에게도 보여요.</p>
       ${lgRow('✨', '보유 효과', `부위마다 그 분야 생활 경험치 <b>+${LSK_FX.part}%</b> (찌 · 의자는 낚시), 같은 세트 2부위 모든 생활 경험치 <b>+${LSK_FX.set2}%</b> · 4부위 <b>+${LSK_FX.set4}%</b> 더. 생활 스킨 효과는 합쳐서 <b>${LSK_FX.cap}%</b>까지.`)}
@@ -17881,7 +17881,7 @@ function cfAccBody() {
   const QR = Object.keys(QCOL), qi = q => QR.indexOf(q), opt = F.opt.trim(), owned = items.filter(x => x.state !== 'equip');
   let bag = owned.filter(x => (F.part === 'all' || ACC_BY_C[x.tpl]?.slot === F.part) && (!F.q || x.data.q === F.q) && (!opt || (x.data.o || []).some(o => accOptText(o).includes(opt))));
   if (F.sort === 'q') bag = [...bag].sort((a, b) => qi(b.data.q) - qi(a.data.q)); else if (F.sort === 'v') bag = [...bag].sort((a, b) => accV(b) - accV(a));
-  const nBag = items.filter(x => x.state === 'bag').length, filt = F.part !== 'all' || F.q || opt, fullBag = nBag >= (A.bag || 100);
+  const nBag = items.filter(x => x.state === 'bag').length, filt = F.part !== 'all' || F.q || opt, fullBag = nBag >= (A.bag || 300);
   const empty = !owned.length ? '<div class="cf-blank"><b>가방이 비었어요</b><span>세공소에서 만들거나 경매장에서 살 수 있어요</span><button type="button" class="cf-btn main" data-x="agomake">장신구 만들러 가기</button></div>'
     : `<div class="cf-blank"><b>조건에 맞는 장신구가 없어요</b>${filt ? '<button type="button" class="cf-btn" data-x="areset">필터 초기화</button>' : ''}</div>`;
   const dmFoot = F.dm ? (() => { const L = bag.filter(DM_OK), pick = items.filter(x => F.ds.has(x.uuid) && DM_OK(x)), back = {}; for (const x of pick) for (const [id, q] of salvageOf(x.data.r || RECIPES.find(r => r.out === x.tpl)?.id)) back[id] = (back[id] || 0) + q;

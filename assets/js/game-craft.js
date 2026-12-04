@@ -11,7 +11,7 @@ import { MAT_BY, lifeState, lifeSum, rand01, hash32, ECON_V2, LIFE6 } from './ga
 import { ACC_OPT, ACC_OPTS, accOptN, ACC_SLOTS, FOOD_BIG, LURES, FOOD_LIST, furnFxC, accFx, titleFx } from './game-rules.js';
 import { FURN_BY as FURN_BY_HS, furnRollOpt } from './game-house.js';   // 2026-11-30 가구 옵션 랜덤
 
-export const CRAFT = { queue: 3, queue175: 4, qtyMax: 1000, procMax: 1000,   /* 2026-12-03 사용자: 모든 제작소 한 번에 최대 1000개 */ bag: 100, salvage: .2 };   /* 2026-12-02 사용자: 분해 30% → 20% */   // 2026-11-25 사용자: 가공은 주문당 100개까지 (V1.1은 20, 장신구는 20 그대로)
+export const CRAFT = { queue: 3, queue175: 4, qtyMax: 1000, procMax: 1000,   /* 2026-12-03 사용자: 모든 제작소 한 번에 최대 1000개 */ bag: 100, accBag: 300, salvage: .2 };   /* 2026-12-04 사용자: 장신구 가방 300 (가구 가방 bag 100 그대로) */   /* 2026-12-02 사용자: 분해 30% → 20% */   // 2026-11-25 사용자: 가공은 주문당 100개까지 (V1.1은 20, 장신구는 20 그대로)
 export const qtyMaxOf = r => (r?.uniq ? CRAFT.qtyMax : CRAFT.procMax);   // 2026-12-03 모두 1000 (예전 장신구 · 가구 20 · 가공 100)
 export const FACS = { workshop: { n: '공방', i: '🪚', sk: 'wood' }, jeweler: { n: '세공소', i: '💎', sk: 'mine' }, restaurant: { n: '레스토랑', i: '🍽️', sk: 'fish' } };   // 2026-11-25 6단계 카페 요리 (요리 레벨은 따로 없음)
 const FAC_OF = { 공방: 'workshop', 세공소: 'jeweler', 카페: 'restaurant' };   // 2026-11-28 사용자: 요리는 레스토랑 (자동 데이터의 fac '카페' 그대로 → 건물만 레스토랑)

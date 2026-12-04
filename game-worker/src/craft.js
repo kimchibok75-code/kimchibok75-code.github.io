@@ -90,7 +90,7 @@ export async function craftClaimH(c, b, at, out, env, user) {
     if (r.ld) { for (let i = 0; i < o.ready; i++) ldOut.push(ldFinish(c, o, at)); }
     else if (!r.uniq) { const k = o.ready * r.qty + more, got = give(c, r.out, k); if (more) moreN[r.out] = (moreN[r.out] || 0) + more; mats[r.out] = (mats[r.out] || 0) + got; if (o.npc > 0) { const N = c.life.matNpc ||= {}; N[r.out] = (N[r.out] || 0) + Math.ceil(got * o.npc); } lskTrack(c, 'procUnits', k); cnt(c, 'crP', k); }
     else for (let i = o.got || 0; i < o.done; i++) {
-      const rolled = rollAcc(c, r, o.seed, i, Array.isArray(Q.qo) ? Q.qo : qualOdds(c, r)), uuid = `${o.id}-${i}`, bk = isFurn(r.out) ? 'f' : 'a', st = bag[bk] < CRAFT.bag ? 'bag' : 'stored'; if (st === 'bag') bag[bk]++;
+      const rolled = rollAcc(c, r, o.seed, i, Array.isArray(Q.qo) ? Q.qo : qualOdds(c, r)), uuid = `${o.id}-${i}`, bk = isFurn(r.out) ? 'f' : 'a', st = bag[bk] < (bk === 'f' ? CRAFT.bag : CRAFT.accBag) ? 'bag' : 'stored'; if (st === 'bag') bag[bk]++;
       const data = { ...rolled, maker: user.nick, at, ...(o.npc > 0 && { src: 'npc' }) };
       rowsIns.push([uuid, user.id, st, r.out, JSON.stringify(data), at]);   // 2026-12-03 한 번에 1000개까지 만들 수 있어서 15줄씩 묶어 넣음 (아래)
       items.push({ uuid, tpl: r.out, state: st, ...data }); lskTrack(c, 'craftItems'); if (r.acc) { lskTrack(c, 'craftAcc'); cnt(c, 'crA'); } else cnt(c, 'crF'); cnt(c, 'crQ_' + data.q);
@@ -141,12 +141,12 @@ export async function accDismantleH(c, b, at, out, env, user) {
 }
 export async function accTakeH(c, b, at, out, env, user) {   // 보관함 → 가방 (가방 100개 미만일 때)
   on(); const DB = env.DB, u = String(b.uuid || ''), row = await DB.prepare("SELECT tpl FROM mk_items WHERE uuid = ? AND owner = ? AND state = 'stored'").bind(u, user.id).first(); if (!row) fail(400, '보관함에 없는 물건이에요');
-  const F = isFurn(row.tpl), n = await bagCount(DB, user.id, F); if (n >= CRAFT.bag) fail(400, `${F ? '가구' : '장신구'} 가방이 꽉 찼어요 (${CRAFT.bag}개)`); return { taken: u, tx: [DB.prepare("UPDATE mk_items SET state = 'bag' WHERE uuid = ? AND owner = ? AND state = 'stored'").bind(u, user.id), G(DB)] };
+  const F = isFurn(row.tpl), n = await bagCount(DB, user.id, F); const cap = F ? CRAFT.bag : CRAFT.accBag; if (n >= cap) fail(400, `${F ? '가구' : '장신구'} 가방이 꽉 찼어요 (${cap}개)`); return { taken: u, tx: [DB.prepare("UPDATE mk_items SET state = 'bag' WHERE uuid = ? AND owner = ? AND state = 'stored'").bind(u, user.id), G(DB)] };
 }
 // 내 장신구 전부 (가방 · 보관함 · 장착 · 매물 · 정산함)
 export async function accList(env, user) {
   const rows = (await env.DB.prepare("SELECT uuid, tpl, data, state FROM mk_items WHERE owner = ? AND state IN ('bag', 'stored', 'equip', 'listed', 'mail') ORDER BY at DESC LIMIT 400").bind(user.id).all()).results;
-  return { items: rows.map(r => ({ uuid: r.uuid, tpl: r.tpl, state: r.state, data: JSON.parse(r.data || '{}') })), bag: CRAFT.bag, bagF: CRAFT.bag };   // 2026-11-25 가구 · 장신구 가방 각각 100
+  return { items: rows.map(r => ({ uuid: r.uuid, tpl: r.tpl, state: r.state, data: JSON.parse(r.data || '{}') })), bag: CRAFT.accBag, bagF: CRAFT.bag };   // 2026-11-25 가구 · 장신구 가방 각각 100
 }
 // 시험용 (테스트 서버 · localhost만): 대기열 시각을 ms만큼 앞으로 당김 = 그만큼 시간이 흐른 것과 같음 (접속을 끊은 동안 진행 시험)
 export function craftSkipH(c, b) { if (!b._local) fail(403, '테스트 서버에서만 돼요'); const ms = Math.max(0, Math.min(864e5, +b.ms || 0)); for (const o of c.life.cq || []) o.at -= ms; return { skipped: ms }; }
