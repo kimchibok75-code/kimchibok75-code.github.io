@@ -321,7 +321,7 @@ export class Town extends DurableObject {
       rows.push([a.id, a.n, r.text, a]);
     }
     if (rows.length) await this.env.DB.batch(rows.map(([id, n, text]) => this.env.DB.prepare("INSERT INTO chat_log (user_id, nick, ch, text, at) VALUES (?, ?, 'chzzk', ?, ?)").bind(id, n, text, t))).catch(() => {});
-    if (this.bot && rows.length) await Promise.all(rows.map(([, , text, a]) => this.botHear(a, text).catch(() => {})));   // 2026-12-04 사용자: 방송 중엔 치지직으로 말하는 사람이 반 → 클로드AI도 들음
+    if (this.bot && rows.length) await Promise.all(rows.map(([, , text, a]) => this.botHear(a, text, 1).catch(() => {})));   // 2026-12-04 사용자: 방송 중엔 치지직으로 말하는 사람이 반 → 클로드AI도 들음
     return nicks;
   }
   // 다른 채널에 같은 사람이 접속해 있는지 (있으면 {dev, kind})
@@ -349,10 +349,10 @@ export class Town extends DurableObject {
     if (b.op === 'say') { B.sayAt = Date.now(); const o = { t: 'say', id: B.id, n: B.n, lv: b.lv || B.look?.lv || 0, text: String(b.text || '').slice(0, 60), ch: 'all', at: Date.now() }; this.keep(o); return this.all(o); }
   }
   // 2026-12-04 사용자: 축하하면 'ㅇㅇ님 감사해요!', 뭐 하냐고 물으면 지금 하는 일. 이름(클로드)을 부르거나, 클로드AI가 방금(2분 안) 말한 뒤의 축하에만
-  async botHear(a, text) {   // 2026-12-04 🤖 클로드AI 대화 (bot-talk.js). 방이 잠들어도 되게 '방금 말했나'는 저장된 최근 채팅으로 봄
+  async botHear(a, text, chz) {   // 2026-12-04 🤖 클로드AI 대화 (bot-talk.js). 방이 잠들어도 되게 '방금 말했나'는 저장된 최근 채팅으로 봄
     const B = this.bot; if (!B || a.id === B.id) return;
     const t = Date.now(), last = Math.max(B.sayAt || 0, ...this.recent.filter(o => o.id === B.id).map(o => o.at || 0));
-    const r = botReply(text, { n: a.n, lv: B.look?.lv || 1, doing: B.doing, recent: t - last < 120e3 }); if (!r) return;
+    const r = botReply(text, { n: a.n, lv: B.look?.lv || 1, doing: B.doing, st: B.st, chz: !!chz, recent: t - last < 120e3, fresh: t - last < 40e3 }); if (!r) return;   // 2026-12-05 st = 골드 · 직업 (bot.js show), chz = 치지직 채팅
     const R = this.botRe ||= { at: 0, third: 0, who: new Map() };
     if (t - R.at < 8000 && R.wait >= (r.d ? 5 : 2)) return;   // 이름을 부른 말은 더 많이 기다려 줌   // 한꺼번에 많이 오면 두 개까지만 차례로
     const w = R.who.get(a.id) || {}; if (t - (w[r.k === 'congrats' ? 'c' : 'x'] || 0) < (r.k === 'congrats' ? 60e3 : r.d ? 3e3 : 12e3)) return;   // 같은 사람에게 너무 자주 X

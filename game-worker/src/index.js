@@ -2764,4 +2764,4 @@ async function admin(p, m, req, env, user, url) {
 }
 
 // 2026-12-04 🤖 클로드AI 두뇌에 서버 기능을 넘겨줌 (플레이어 버튼과 같은 GAME · play)
-botSetup({ play, GAME, toChar, charInsert, saveLook, raidDO, heistDO, lookRow, toRooms, TERMS_VER });
+botSetup({ play, GAME, toChar, charInsert, saveLook, raidDO, heistDO, lookRow, lookOf, toRooms, TERMS_VER });

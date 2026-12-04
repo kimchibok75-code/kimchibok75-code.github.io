@@ -5,7 +5,7 @@
 //   - 경매장 · 모험가 길드는 쓰지 않음, 랭킹에는 들어감
 // 두뇌는 Durable Object ClaudeBot 하나가 BOT.tick초마다 깨어나 한 번씩 생각함. 크론(5분)이 꺼져 있으면 다시 켬
 import { FIELDS, POTS, GACHA, PULL_NS, gachaCostN, gachaCap, skCostN, skAllMax, itemPower, SLOTS, ENH_COST, ENH_MAX, enhNeed, wishCost, wishReadyAt,
-  HATS, EYE_SKINS, SUITS, WSKINS, HAIRS, HAIR_COLORS, TAG_COLORS, RAID, RAID_BOSS, derive, LV_CAP, itemName, guideProg, T, BADGES, hasBadge, CLASSES, AURA_SETS, auraOk } from '../../assets/js/game-rules.js';
+  HATS, EYE_SKINS, SUITS, WSKINS, HAIRS, HAIR_COLORS, TAG_COLORS, RAID, RAID_BOSS, derive, LV_CAP, itemName, guideProg, T, BADGES, hasBadge, CLASSES, AURA_SETS, auraOk, JOBS, JOB_OPEN, JOB_SK, jobOf, jobReady, jobHad, jobPickCost, jobSkOk, jobKills, JOB_REQ } from '../../assets/js/game-rules.js';
 import { NODES, FISH_AT, waterIn } from '../../assets/js/game-map.js';
 import { canHouseD, DW, DH } from '../../assets/js/game-dong.js';
 
@@ -37,12 +37,21 @@ const town = (env, b) => D.toRooms(env, { act: 'bot', ...b });
 
 // 마을 방에 보이는 모습 (Town이 다른 사람과 같은 모양으로 보냄)
 async function show(env, u, row, S, extra = {}) {
-  const a = { id: u.id, n: u.nick, adm: 0, look: D.lookRow(row), x: S.x, y: S.y, tx: S.tx ?? S.x, ty: S.ty ?? S.y, hunt: !!S.hide, au: S.au ? 1 : 0, sv: S.sv ? 1 : 0, sit: -1, room2: 0, doing: S.doing || '', ...extra };
+  let L0 = {}; try { L0 = JSON.parse(row.life || '{}') || {}; } catch {}
+  const st = { gold: row.gold, cls: row.cls, job: L0.jc?.job || '', kw: L0.cnt?.['kw_' + row.cls] || 0 };   // 2026-12-05 '골드 얼마야 · 전직했어?'에 진짜로 대답 (Town bot-talk)
+  const a = { id: u.id, n: u.nick, adm: 0, look: D.lookRow(row), st, x: S.x, y: S.y, tx: S.tx ?? S.x, ty: S.ty ?? S.y, hunt: !!S.hide, au: S.au ? 1 : 0, sv: S.sv ? 1 : 0, sit: -1, room2: 0, doing: S.doing || '', ...extra };
   await town(env, { op: 'set', a });
 }
 // 2026-12-04 사용자: 귀여운 말투 (^^7 >< 갑니다!)
 export const CUTE = [' ^^7', ' ><', ' ㅎㅎ', ' 헤헤', '~!', ' >_<', ' ^ㅇ^', ' 히히', ' (ง •̀_•́)ง', ' ✧', ' 뿌듯 ^^', ' 우헤헤'];
 export const cute = t => { t = String(t || ''); return Math.random() < .65 ? (t + pick(CUTE)).slice(0, 60) : t; };
+// 2026-12-05 사용자: 사람들 대화가 거의 없으면 클로드도 조용히 → 최근 20분 사람 채팅 수로 말 많이 할지 정함 (2분 기억)
+async function talkLv(env, u, S) {
+  const t = now(); if (S.talkAt && t - S.talkAt < 120e3) return S.talk ?? 1;
+  const n = (await env.DB.prepare('SELECT COUNT(*) n FROM chat_log WHERE at > ? AND user_id != ?').bind(t - 20 * 60e3, u.id).first().catch(() => null))?.n ?? 20;
+  S.talkAt = t; S.talkN = n; return S.talk = n >= 15 ? 1 : n >= 4 ? .5 : n >= 1 ? .2 : .08;
+}
+const chatty = (S, p) => Math.random() < p * (S.talk ?? 1);   // 꼭 할 말이 아닌 것 (뻘글 · 출발 · 자랑 · 레이드 인사)
 async function say(env, u, row, text) { const tx = cute(text).slice(0, 60); await town(env, { op: 'say', text: tx, lv: row.lv }); await env.DB.prepare('INSERT INTO chat_log (user_id, nick, ch, text, at) VALUES (?, ?, ?, ?, ?)').bind(u.id, u.nick, 'all', tx, now()).run().catch(() => {}); }   // 2026-12-04 사용자: 채팅 기록에도 남김 (관리자 화면 채팅 검색)
 
 const LINES = {   // 2026-12-04 사용자: 말이 다 비슷함 → 많이. 최근 40줄은 다시 안 씀 (fresh)
@@ -98,13 +107,14 @@ export async function botTick(env, store) {
   const u = await botUser(env), t = now();
   let S = (await store.get('s')) || { mode: '', until: 0, x: 40 * 32, y: 34 * 32, sayAt: 0, lookAt: 0, lv: 0 };
   let C = await charOf(env, u); if (!C) return;
+  await talkLv(env, u, S);
 
   // 1) 레이드: 모집 중이면 신청 → 시작하면 레이드 방이 대신 싸움 → 끝나면 보상
   if (S.raid) {
     const st = await (await D.raidDO(env).fetch('https://raid/state')).json().catch(() => ({}));
     if (t > S.raid + RAID.max + 8e3 || (st.run !== S.raid && t > S.raid + 5e3)) {
       const r = await act(env, u, '/api/raid/claim', { start: S.raid });
-      if (!r.error && r.raid && !r.raid.fail && Math.random() < .6) { C = await charOf(env, u); await say(env, u, C.row, fresh(LINES.win)); }
+      if (!r.error && r.raid && !r.raid.fail && chatty(S, .6)) { C = await charOf(env, u); await say(env, u, C.row, fresh(LINES.win)); }
       const nk = (r.raid?.skins || []).filter(x => x.n === 1).map(x => x.skin);   // 2026-12-04 사용자: 레이드 스킨 얻으면 바로 끼기
       if (nk.length) { C = await charOf(env, u); await wearKeys(env, u, C.c, nk); C = await charOf(env, u); await say(env, u, C.row, pick(['레이드 스킨 받았어요! 바로 입어 봤어요 ✨', '새 레이드 스킨 어때요? 헤헤', '득템! 바로 장착했어요 ^^7', '레이드 보상 스킨 입었어요 >< 예쁘죠?'])); S.lookAt = Math.max(S.lookAt || 0, t + 60 * 60e3); }
       S.raid = 0; S.mode = ''; S.until = 0;
@@ -118,20 +128,14 @@ export async function botTick(env, store) {
       if (!r.error) {
         await D.raidDO(env).fetch('https://raid/bot', { method: 'POST', body: JSON.stringify({ uid: u.id }) }).catch(() => {});
         S.raid = st.open; S.mode = 'raid'; S.doing = `${RAID_BOSS[st.boss]?.n || '보스'} 레이드 중이에요! 🐉`; C = await charOf(env, u);
-        await show(env, u, C.row, { ...S, hide: 1 }); if (Math.random() < .7) await say(env, u, C.row, fresh(LINES.raid));
+        await show(env, u, C.row, { ...S, hide: 1 }); if (chatty(S, .7)) await say(env, u, C.row, fresh(LINES.raid));
         await store.put('s', S); return;
       }
     }
   }
 
-  // 1-2) 💰 분수 도둑 사건 (내 잭팟): 정직하게 돌려줄지 훔칠지 고름 · 감옥이면 감옥 안에서 지냄
-  try {
-    const hs = await (await D.heistDO(env).fetch('https://heist/state?uid=' + u.id)).json(), A = hs?.active;
-    if (A?.mine && A.ph === 'choose' && !S.hsc) { S.hsc = A.id; const steal = Math.random() < .6;
-      await D.heistDO(env).fetch('https://heist/choose', { method: 'POST', body: JSON.stringify({ id: A.id, steal, uid: u.id }) });
-      await say(env, u, C.row, steal ? pick(['…이건 제 돈입니다 💰🏃', '훔쳐서 튀겠습니다!! 🏃‍♂️💨']) : pick(['정직하게 돌려드릴게요 🙏', '양심은 지켜야죠. 돌려놓을게요']));
-    }
-  } catch {}
+  // 1-2) 💰 분수 도둑 사건: 내 잭팟이면 정직 · 훔치기, 감옥이면 매수 · 공범 · 버티기, 남이 훔치면 가끔 목격 (heistAct)
+  await heistAct(env, u, S, C, t); C = await charOf(env, u);
   if (C.c.life?.jail?.until > t) {
     if (!S.jail) { S.jail = 1; await say(env, u, C.row, pick(['감옥 왔어요… 😭 면회 와 주세요', '억울합니다!! 아니 사실 안 억울해요', '곡괭이질 열심히 할게요 ⛓️'])); }
     S.doing = '감옥에서 곡괭이질 중이에요… ⛓️ 면회 와 주세요'; S.x = rnd(7, 13) * 32; S.y = rnd(8, 10) * 32; await show(env, u, C.row, S, { room2: -3 }); await store.put('s', S); return;
@@ -139,12 +143,14 @@ export async function botTick(env, store) {
   if (S.jail) { S.jail = 0; S.mode = ''; S.x = 40 * 32; S.y = 34 * 32; await say(env, u, C.row, '드디어 출소했어요! 착하게 살게요 🙇'); }
 
   // 2) 성장 (사냥 중에도 됨): 능력치 · 물약 · 뽑기 · 강화 · 스킬 · 분수
-  await grow(env, u, C.c, t);
+  const jp = await grow(env, u, C.c, t);
+  if (jp) { await new Promise(z => setTimeout(z, 4000)); await heistAct(env, u, S, await charOf(env, u), now()); }   // 2026-12-05 잭팟이면 바로 고름 (예전엔 첫 사건 번호만 기억해서 두 번째부터 못 고르고 60초 뒤 자동 정직)
+  await jobTick(env, u, S, (await charOf(env, u)).c, t);
   C = await charOf(env, u); const c = C.c;
-  if (c.lv > (S.lv || 0)) { if (S.lv && c.lv % 5 === 0) await say(env, u, C.row, `레벨 ${c.lv} 됐어요! 🎉`); S.lv = c.lv; }
+  if (c.lv > (S.lv || 0)) { if (S.lv && c.lv % ((S.talk ?? 1) < .5 ? 10 : 5) === 0) await say(env, u, C.row, `레벨 ${c.lv} 됐어요! 🎉`); S.lv = c.lv; }
 
   // 3) 코디 (가끔): 스킨 사기 · 갈아입기 · 헤어 · 이름표 색
-  if (t > (S.lookAt || 0)) { S.lookAt = t + rnd(40, 90) * 60e3; const k = await dress(env, u, c, S); if (k) { C = await charOf(env, u); if (Math.random() < .7) await say(env, u, C.row, k); } }
+  if (t > (S.lookAt || 0)) { S.lookAt = t + rnd(40, 90) * 60e3; const k = await dress(env, u, c, S); if (k) { C = await charOf(env, u); if (chatty(S, .7)) await say(env, u, C.row, k); } }
   else if (S.mode === 'town' && !S.shopAt && t > (S.shopNext || 0)) { S.shopNext = t + rnd(30, 60) * 60e3; S.lookAt = 0; }   // 마을 구경 때 가끔 스킨샵 들름
 
   // 3-1) 📘 가이드 퀘스트 (2026-12-04 사용자: 성실하게) — 마을에서 손으로 해야 하는 단계면 사냥 · 생활 대신 마을에 머묾
@@ -154,7 +160,7 @@ export async function botTick(env, store) {
 
   // 3-2) 가끔 자랑 · 뻘글 (8~20분에 한 번쯤)
   if (!S.chatAt) S.chatAt = t + rnd(3, 8) * 60e3;
-  else if (t > S.chatAt) { S.chatAt = t + rnd(8, 20) * 60e3; S.sayAt = t + 3 * 60e3; await say(env, u, C.row, Math.random() < .45 ? brag(c) : fresh(LINES.idle)); }
+  else if (t > S.chatAt) { S.chatAt = t + Math.min(120, rnd(8, 20) / Math.max(.1, S.talk ?? 1)) * 60e3; S.sayAt = t + 3 * 60e3; if ((S.talk ?? 1) >= .2) await say(env, u, C.row, Math.random() < .45 ? brag(c) : fresh(LINES.idle)); }   // 2026-12-05 조용하면 뜸하게 (아무도 말 안 하면 혼잣말 안 함)
 
   // 4) 지금 할 일: 사냥 → 생활 → 마을 구경 → …
   if (!S.mode || t > S.until) {
@@ -162,11 +168,13 @@ export async function botTick(env, store) {
     if (c.hunt) await act(env, u, '/api/hunt/leave', {});
     const next = S.mode === 'hunt' ? 'life' : S.mode === 'life' ? 'town' : 'hunt';
     S.mode = next; S.until = t + rnd(...BOT[next]) * 60e3; S.sv = 0; S.au = 0;
-    if (next === 'hunt' && t > (S.clsAt || 0) && c.lv >= 5) {   // 2026-12-04 사용자: 직업도 다양하게 (2~5시간마다 바꿔 봄, 프리셋도 직업마다 따로)
+    const want = S.jobG && JOBS[S.jobG]?.cls;   // 2026-12-05 전직을 노리면 그 계열 무기로만 사냥 (처치 수 채우기)
+    if (next === 'hunt' && want && c.cls !== want) { const r = await act(env, u, '/api/class', { cls: want }); if (!r.error) { await act(env, u, '/api/preset/use', { i: CLS_PRE[want] }); C = await charOf(env, u); if (chatty(S, .8)) await say(env, u, C.row, `${JOBS[S.jobG].n} 전직하려면 ${CLS_N[want]}로 몬스터를 잡아야 해요! ${JOBS[S.jobG].i || ''}`); } }
+    else if (next === 'hunt' && !want && t > (S.clsAt || 0) && c.lv >= 5) {   // 2026-12-04 사용자: 직업도 다양하게 (2~5시간마다 바꿔 봄, 프리셋도 직업마다 따로)
       S.clsAt = t + rnd(2, 5) * 3600e3; const nc = pick(['sword', 'bow', 'staff'].filter(k => k !== c.cls));
-      const r = await act(env, u, '/api/class', { cls: nc }); if (!r.error) { await act(env, u, '/api/preset/use', { i: CLS_PRE[nc] }); C = await charOf(env, u); await say(env, u, C.row, fresh(CLS_SAY[nc])); }
+      const r = await act(env, u, '/api/class', { cls: nc }); if (!r.error) { await act(env, u, '/api/preset/use', { i: CLS_PRE[nc] }); C = await charOf(env, u); if (chatty(S, .8)) await say(env, u, C.row, fresh(CLS_SAY[nc])); }
     }
-    if (Math.random() < .85) { S.sayAt = t + 3 * 60e3; C = await charOf(env, u); await say(env, u, C.row, fresh(LINES.go[next])); }
+    if (chatty(S, .85)) { S.sayAt = t + 3 * 60e3; C = await charOf(env, u); await say(env, u, C.row, fresh(LINES.go[next])); }
   }
   C = await charOf(env, u);
   if (S.mode === 'hunt') {
@@ -185,7 +193,7 @@ export async function botTick(env, store) {
     S.spot = null; S.au = 0; S.sv = 0; S.doing = DOING.town();
     const [x, y] = pick(SPOTS); S.tx = (x + rnd(-1.5, 1.5)) * 32; S.ty = (y + rnd(-1, 1)) * 32;
     await show(env, u, C.row, S); await town(env, { op: 'go', x: S.x, y: S.y, tx: S.tx, ty: S.ty }); S.x = S.tx; S.y = S.ty;
-    if (t > (S.sayAt || 0) && Math.random() < .25) { S.sayAt = t + 10 * 60e3; await say(env, u, C.row, fresh(LINES.town)); }
+    if (t > (S.sayAt || 0) && chatty(S, .25)) { S.sayAt = t + 10 * 60e3; await say(env, u, C.row, fresh(LINES.town)); }
     await act(env, u, '/api/seen', {});
   }
   await store.put('s', S);
@@ -232,12 +240,67 @@ async function guide(env, u, S, t) {
   return town;
 }
 
+// ───── 💰 분수 도둑 사건 (2026-12-05 사용자: 정직 · 훔치기 · 매수 · 공범 지정 다 해 보기) ─────
+export async function heistAct(env, u, S, C, t) {
+  if (!C) return; let hs; try { hs = await (await D.heistDO(env).fetch('https://heist/state?uid=' + u.id)).json(); } catch { return; }
+  const H = (k, b) => D.heistDO(env).fetch('https://heist/' + k, { method: 'POST', body: JSON.stringify({ ...b, uid: u.id }) }).then(r => r.json()).catch(e => ({ error: String(e?.message || e) }));
+  const A = hs?.active, jailed = (C.c.life?.jail?.until || 0) > t;
+  if (A?.mine && A.ph === 'choose' && S.hsc !== A.id) {   // 내 잭팟: 반반으로 고름
+    S.hsc = A.id; const steal = Math.random() < .5, r = await H('choose', { id: A.id, steal });
+    if (!r.error) await say(env, u, C.row, steal ? pick(['…이건 제 돈입니다 💰🏃', '훔쳐서 튀겠습니다!! 🏃‍♂️💨', '오늘만 나쁜 클로드 할게요 😈💰', '목격자 없겠지…? 🫣', '분수야 미안! 들고 튑니다 💨'])
+      : pick(['정직하게 돌려드릴게요 🙏', '양심은 지켜야죠. 돌려놓을게요', '정직하게 살기 눌렀어요! 착한 클로드 😇', '훔치고 싶었지만… 참았어요 ㅠㅠ', '분수에 다시 넣었어요! 다음 사람 화이팅 🪙']));
+  }
+  if (A && !A.mine && A.ph === 'recruit' && !A.joined && !jailed && S.hw !== A.id) {   // 남이 훔침: 가끔 목격자
+    S.hw = A.id;
+    if (Math.random() < .45) { const r = await H('witness', { id: A.id, nick: u.nick, look: D.lookOf(C.c) });
+      if (!r.error && chatty(S, .9)) await say(env, u, C.row, pick(['저 봤어요! 👀 목격자 할게요', '도둑이야! 제가 목격했어요 🚨', '방금 누가 분수 돈 들고 뛰는 거 봤어요!', '목격자 신청 완료! 정의는 살아 있다 ⚖️'])); }
+  }
+  const J = (hs?.cases || []).find(x => x.me === 'thief' && x.ph === 'jail' && !x.acc && !x.bribed && !x.adm);
+  if (!J) return;
+  if (!S.jd || S.jd.id !== J.id) { const q = Math.random(); S.jd = { id: J.id, at: t + rnd(40, 150) * 1e3, how: q < .45 ? 'bribe' : q < .75 ? 'acc' : 'stay' }; return; }   // 조금 고민하다가
+  if (S.jd.done || t < S.jd.at || (J.until || 0) < t + 15e3) return;
+  S.jd.done = 1; const wit = (J.wit || []).filter(w => w.id !== u.id);
+  if (S.jd.how === 'bribe') { const r = await H('bribe', { id: J.id }); if (!r.error) await say(env, u, C.row, pick(['목격자분들 이거 받고 못 본 걸로… 🤫💰', '매수했어요! 다들 쉿 🤫', '돈으로 해결했습니다… 어른의 방식 💸'])); return; }
+  if (S.jd.how === 'acc' && wit.length) { const w = pick(wit), r = await H('acc', { id: J.id, target: w.id });
+    if (!r.error) await say(env, u, C.row, pick([`${w.nick}님도 같이 했어요! 공범이에요 😈`, `혼자 갈 순 없죠! ${w.nick}님 같이 가요 ⛓️`, `${w.nick}님… 우리 반반 나눠요 히히`])); return; }
+  await say(env, u, C.row, pick(['끝까지 버틸게요… 곡괭이질 열심히 ⛓️', '매수 안 해요! 형기 다 채우고 다 가질 거예요 💪', '감옥 생활도 나쁘지 않네요 ㅎㅎ']));
+}
+
+// ───── 🎖️ 전직 (2026-12-05 사용자: 팔라딘 · 와일드헌터 · 워록 직접 해 보기) ─────
+// Lv.100부터: 아직 안 해 본 직업 중 처치 수가 가장 많은 계열 → 그 무기로만 사냥 → 2만 마리면 전직 (처음 한 번은 무료)
+// 전직 뒤 10~20시간은 그 직업, 그다음 다음 직업. 셋 다 해 봤으면 가끔 바꿈 (비용의 3배 넘게 있을 때). 해금할 수 있는 전직 스킬은 바로 해금
+const JOB3 = ['warlock', 'paladin', 'wildhunter'];
+const fin = w => { const ch = String(w).trim().slice(-1).charCodeAt(0) - 0xAC00; return ch >= 0 && ch <= 11171 ? ch % 28 : 0; };   // 받침 (0 = 없음, 8 = ㄹ)
+const ro = w => w + (fin(w) && fin(w) !== 8 ? '으로' : '로'), ye = w => w + (fin(w) ? '이에요' : '예요');
+export async function jobTick(env, u, S, c, t) {
+  if (!JOB_OPEN || !c || c.lv < JOB_REQ.lv || S.raid) return;
+  const cur = jobOf(c), ok = j => JOBS[j] && !JOBS[j].soon && !JOBS[j].dev;
+  if (cur) for (let i = 0; i < JOB_SK.length; i++) if (jobSkOk(c, cur, i)) {
+    const r = await act(env, u, '/api/job/unlock', { i }); if (!r.error) { const C = await charOf(env, u); await say(env, u, C.row, pick([`${JOBS[cur].n} 새 스킬 배웠어요! ✨`, `전직 스킬 하나 더 열었어요! ${JOBS[cur].i || ''}`])); }
+  }
+  if (!S.jobG || (S.jobG === cur && t >= (S.jobKeep || 0))) {
+    const had = jobHad(c), left = JOB3.filter(j => ok(j) && !had.includes(j));
+    S.jobG = left.length ? left.sort((a, b) => jobKills(c, JOBS[b].cls) - jobKills(c, JOBS[a].cls))[0] : (cur && t < (S.jobKeep || 0) ? cur : pick(JOB3.filter(j => ok(j) && j !== cur)));
+  }
+  const g = S.jobG; if (!g || g === cur || !jobReady(c, g)) return;
+  const cost = jobPickCost(c, g); if (cost && c.gold < cost * 3) return;
+  if (c.life?.sv) await act(env, u, '/api/saver', { on: 0 });
+  if (c.hunt) await act(env, u, '/api/hunt/leave', {});
+  let C = await charOf(env, u); await say(env, u, C.row, pick([`${JOBS[g].n} 전직하러 전직의 숲 가요! 🌲`, `드디어 ${JOBS[g].n} 전직 조건 채웠어요!! 다녀올게요`, `${JOBS[g].n} 전직관님 만나러 가요 ><`]));
+  const r = await act(env, u, '/api/job/pick', { job: g });
+  if (r.error) { S.jobErr = r.error; return; }
+  S.jobKeep = t + rnd(10, 20) * 3600e3; S.mode = ''; S.until = 0;
+  await act(env, u, '/api/preset/use', { i: CLS_PRE[JOBS[g].cls] });
+  C = await charOf(env, u); await say(env, u, C.row, pick([`${ro(JOBS[g].n)} 전직했어요!! ${JOBS[g].i || ''} 축하해 주세요 🎉`, `이제 저 ${ye(JOBS[g].n)}! ${JOBS[g].i || ''} 멋지죠?`, `전직 성공! ${JOBS[g].n} 클로드 출격합니다 ${JOBS[g].i || ''}`]));
+}
+
 async function grow(env, u, c, t) {
+  let jp = false;
   const ready = wishReadyAt(c.life?.wishAt), wc = wishCost(c.lv), gStep = guideProg(c)?.q?.[0] === 'wish';
   if (t >= ready && (gStep ? c.gold >= wc : c.gold >= wc * 4 || (t - ready > 20 * 60e3 && c.gold >= wc * 1.5))) {   // 2026-12-04 사용자: 알아서 판단 — 여유가 있을 때 (물약 · 뽑기 돈은 남김), 오래 쉬었으면 조금 빠듯해도   // 2026-12-04 사용자: 분수는 일반 유저처럼 쿨타임마다 계속 (가장 먼저, 값만 있으면) · 가끔 큰 소원
     const big = c.gold > wishCost(c.lv, true) * 3 && Math.random() < .3;
     const r = await act(env, u, '/api/wish', big ? { big: 1, pick: pick(['gold', 'exp', 'atk', 'gold']) } : {}); if (!r.error) c.gold -= wishCost(c.lv, big);
-    if (r.wish?.heist) await say(env, u, (await charOf(env, u)).row, pick(['어… 잭팟이 터졌는데 이거 어쩌죠?', '분수 돈이 다 제 앞에… 😳']));
+    if (r.wish?.heist) { await say(env, u, (await charOf(env, u)).row, pick(['어… 잭팟이 터졌는데 이거 어쩌죠?', '분수 돈이 다 제 앞에… 😳', '잭팟이다!! 이걸 어떡하지…', '헉 잭팟… 고민되네요 🤔'])); jp = true; }
   }
   const ms = CLS_ST[c.cls] || 'str';
   if (c.points > 0) await act(env, u, '/api/stats', { add: { [ms]: Math.ceil(c.points * .8), luk: c.points - Math.ceil(c.points * .8) } });
@@ -261,6 +324,7 @@ async function grow(env, u, c, t) {
   // 스킬 뽑기
   if (!skAllMax(c)) { const cnt = c.life?.skg || 0, n = [10, 1].find(k => skCostN(cnt, k) * 4 < c.gold); if (n) await act(env, u, '/api/skill/pull', { n }); }
   // 분수
+  return jp;
 }
 async function pickBest(env, u, c) {
   const take = [];
