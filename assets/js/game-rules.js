@@ -6,6 +6,7 @@ import { LIFE_DATA as LD_ACC } from './game-life-data.js';
 import { gmFx, LD_NAMED, ldRoll, ldHidden, LDISH as LDISH_T, ldGrainKey } from './game-legend.js';   // 2026-11-26 전설 물고기 재료 · 요리 · 장신구 · 가구 (표에 줄을 더함, 먼저 불러야 함)
 import { furnFx } from './game-house.js';   // 2026-11-25 가구 (5단계)   // 2026-11-25 장신구 옵션 (4단계)
 import { CROP_TABLE, HOE_TABLE, FERT_TABLE } from './game-crop.js';
+import { FSHADOW } from './game-map.js';   // 2026-12-04 화면 보호기 낚시 그림자 덤 (game-map.js는 아무것도 안 불러와서 꼬이지 않음)
 
 export const T = 32;                 // 타일 한 칸 크기 (px)
 export const MW = 80, MH = 72;       // 마을 지도 칸 수 (지도 모양은 game-map.js)
@@ -2377,6 +2378,8 @@ export function saverSpeed(c, fx) {
   const { hoe } = farmGear(c), grow = Math.max(1, Math.ceil(FARM.growMin * (1 - (HOES[hoe]?.[3] || 0)))) / (1 + (fx.growSpd || 0) / 100);
   return { tree: n => per(n, GATHER.tree.sec, gs('tree')), rock: n => per(n, GATHER.rock.sec, gs('rock')), fish: n => per(n, w, w / (1 + (fx.fishSpd || 0) / 100)), farm: n => n * FARM.growMin / grow };
 }
+// 2026-12-04 사용자: 화면 보호기 낚시도 물고기 그림자 덤을 평균만큼 — 던지기 중 이 몫은 그림자에 던진 것으로 (미끼 +3단계 · 두 번 굴려 비싼 쪽 · 낚을 확률 +12%p, 직접 할 때와 같은 계산)
+export const SAVER_SHADOW = .3;
 export function saverLife(c, sec, kind, pick) {
   if (!(sec >= 1)) return null;
   const D = derive(c), fx = D.fx || {}, h = sec / 3600, L = c.life, S = Array.isArray(pick) && pick.length ? saverRates(pick) : kind === 'fish' ? SAVER.fishOnly : kind === 'woodonly' ? SAVER.woodOnly : kind === 'mineonly' ? SAVER.mineOnly : SAVER.life, R = n => Math.floor(n) + (Math.random() < n % 1 ? 1 : 0);
@@ -2393,10 +2396,11 @@ export function saverLife(c, sec, kind, pick) {
   let done = 0; const cast0 = fishCasts(cn);
   for (let i = 0; i < casts; i++) {
     done++;
-    const sea = S.river === undefined ? i % 2 === 1 : S.river && S.sea ? i % 2 === 1 : !!S.sea,   /* 체크: 강만 · 바다만 · 둘 다 번갈아 */ lu = lureFish(c, rod, sea);   // 2026-11-25 생활 7단계 특수 미끼: 던질 때마다 (놓쳐도) 1번, 효과 없으면 안 씀
+    const sea = S.river === undefined ? i % 2 === 1 : S.river && S.sea ? i % 2 === 1 : !!S.sea,   /* 체크: 강만 · 바다만 · 둘 다 번갈아 */ shd = Math.random() < SAVER_SHADOW, lu = lureFish(c, rod, sea, shd ? FSHADOW.bait : 0);   // 2026-11-25 생활 7단계 특수 미끼: 던질 때마다 (놓쳐도) 1번, 효과 없으면 안 씀
     if (lu.use) { lureSpend(c, 'bait'); got.lureB = (got.lureB || 0) + 1; }
-    if (Math.random() >= Math.min(.99, hit)) continue;
-    const f = rollFish(rod, lu.t, sea, lu.mod, gTier(rod, bait)), sell = Math.min(FISH_PRICE_MAX, Math.round(f.price * fm)), big = isBigFish(f), keep = !L.fsell?.[f.grade];
+    if (Math.random() >= Math.min(.99, hit + (shd ? FSHADOW.hit : 0))) continue;
+    let f0 = rollFish(rod, lu.t, sea, lu.mod, gTier(rod, bait)); if (shd) { const b2 = Math.min(9, lu.t + FSHADOW.bait), f2 = rollFish(rod, b2, sea, lu.mod, gTier(rod, bait)), f3 = rollFish(rod, b2, sea, lu.mod, gTier(rod, bait)); f0 = f2.price >= f3.price ? f2 : f3; }
+    const f = f0, sell = Math.min(FISH_PRICE_MAX, Math.round(f.price * fm)), big = isBigFish(f), keep = !L.fsell?.[f.grade];
     if (keep && fbag.length >= FISH_BAG) { got.fishFull = 1; done--; break; }
     got.fish++; cntAdd(c, 'fish'); cntAdd(c, 'fc_' + f.id);
     if (keep) { fbag.push({ k: L.fbk = (L.fbk || 0) + 1, id: f.id, len: f.len, p: sell, at: now }); got.fishKeep = (got.fishKeep || 0) + 1; }
