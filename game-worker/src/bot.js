@@ -149,6 +149,11 @@ export async function botTick(env, store) {
 }
 
 async function grow(env, u, c, t) {
+  if (t >= wishReadyAt(c.life?.wishAt) && c.gold >= wishCost(c.lv)) {   // 2026-12-04 사용자: 분수는 일반 유저처럼 쿨타임마다 계속 (가장 먼저, 값만 있으면) · 가끔 큰 소원
+    const big = c.gold > wishCost(c.lv, true) * 3 && Math.random() < .3;
+    const r = await act(env, u, '/api/wish', big ? { big: 1, pick: pick(['gold', 'exp', 'atk', 'gold']) } : {}); if (!r.error) c.gold -= wishCost(c.lv, big);
+    if (r.wish?.heist) await say(env, u, (await charOf(env, u)).row, pick(['어… 잭팟이 터졌는데 이거 어쩌죠?', '분수 돈이 다 제 앞에… 😳']));
+  }
   if (c.points > 0) await act(env, u, '/api/stats', { add: { str: Math.ceil(c.points * .8), luk: c.points - Math.ceil(c.points * .8) } });
   if (c.cls !== 'sword') await act(env, u, '/api/class', { cls: 'sword' });
   const gold = () => c.gold;
@@ -171,11 +176,6 @@ async function grow(env, u, c, t) {
   // 스킬 뽑기
   if (!skAllMax(c)) { const cnt = c.life?.skg || 0, n = [10, 1].find(k => skCostN(cnt, k) * 4 < c.gold); if (n) await act(env, u, '/api/skill/pull', { n }); }
   // 분수
-  if (t >= wishReadyAt(c.life?.wishAt) && c.gold > wishCost(c.lv) * 5) {   // 2026-12-04 사용자: 분수에 돈도 씀 (가끔 큰 소원)
-    const big = c.gold > wishCost(c.lv, true) * 10 && Math.random() < .25;
-    const r = await act(env, u, '/api/wish', big ? { big: 1, pick: pick(['gold', 'exp', 'atk', 'gold']) } : {});
-    if (r.wish?.heist) await say(env, u, (await charOf(env, u)).row, pick(['어… 잭팟이 터졌는데 이거 어쩌죠?', '분수 돈이 다 제 앞에… 😳']));
-  }
 }
 async function pickBest(env, u, c) {
   const take = [];
