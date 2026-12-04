@@ -1152,7 +1152,7 @@ h1, h2, h3, .display { font-family: var(--font-display); font-weight: 400; lette
 .tTxtL { display: grid; gap: 5px; font-size: calc(13px * var(--fs)); } .tTxt { font: inherit; font-size: 16px; padding: 9px 11px; border-radius: 10px; border: 1.5px solid #f0c77a; background: #fff; } .tTxt.ok { border-color: var(--leaf); background: #eef8ea; }
 #termsGate { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; padding: 16px; background: rgba(20, 24, 18, .78); }
 #termsGate[hidden] { display: none; } #termsGate .tg-card { width: min(460px, 100%); max-height: calc(100dvh - 32px); overflow: auto; background: #fffdf6; border-radius: 18px; padding: 18px; display: grid; gap: 12px; box-shadow: 0 10px 40px rgba(0,0,0,.4); }
-#termsGate h2 { margin: 0; font-size: 19px; } #termsGate .terms { background: #fff7e6; } #termsGate .tg-go { min-height: 48px; font-size: 16px; }
+#termsGate h2 { margin: 0; font-size: 19px; text-align: center; } #termsGate .tg-sub { margin: -6px 0 0; text-align: center; } #termsGate .terms { background: #fff7e6; } #termsGate .tg-go { min-height: 48px; font-size: 16px; }
 .terms.shake { animation: tshake .4s; } @keyframes tshake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
 #authBtn.wait { opacity: .55; }
 .check input { width: 18px; height: 18px; accent-color: var(--leaf); }
@@ -23280,8 +23280,8 @@ showAuth('login');
   setTimeout(bootDone, 25e3);   // 혹시 멈춰도 25초 뒤에는 걷음
 }
 </script>
-<div id="termsGate" hidden role="dialog" aria-modal="true" aria-labelledby="tgTitle"><div class="tg-card"><h2 id="tgTitle">🥬 치복 온라인 이용 안내</h2>
-  <p class="muted" style="margin:0">처음 한 번만 확인할게요. 동의해야 게임을 이용할 수 있어요.</p>
+<div id="termsGate" hidden role="dialog" aria-modal="true" aria-labelledby="tgTitle"><div class="tg-card"><h2 id="tgTitle">치복 온라인 이용 안내</h2>
+  <p class="muted tg-sub">처음 한 번만 확인할게요. 동의해야 게임을 이용할 수 있어요.</p>
   <div class="terms"><label class="check agree"><input type="checkbox" class="tA"> <span><b>이 게임은 김치복이 팬 여러분과 소통하려고 만든 팬 게임이에요.</b> 김치복의 팬이 아니시라면 정중히 이용을 삼가 주세요.</span></label>
         <label class="check agree"><input type="checkbox" class="tB"> <span><b>이 게임은 어느 날 갑자기 사라질 수 있어요.</b> 또한 일부 유저에게는 불합리하게 느껴질 수 있는 패치가 적용될 수도 있어요.</span></label>
         <label class="tTxtL"><span>위 내용에 동의하시면 아래 칸에 <b>동의합니다</b>를 입력해 주세요.</span><input type="text" class="tTxt" placeholder="동의합니다" autocomplete="off" maxlength="10"></label></div><p class="err" id="tgErr" role="alert"></p><button type="button" class="btn main tg-go" id="tgGo" disabled>입장하기</button><button type="button" class="btn" id="tgOut">로그아웃</button></div></div>
