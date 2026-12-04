@@ -3,7 +3,7 @@
 
 import { FISH_TABLE } from './game-fish.js';
 import { LIFE_DATA as LD_ACC } from './game-life-data.js';
-import { gmFx, LD_NAMED, ldRoll, ldHidden, LDISH as LDISH_T } from './game-legend.js';   // 2026-11-26 전설 물고기 재료 · 요리 · 장신구 · 가구 (표에 줄을 더함, 먼저 불러야 함)
+import { gmFx, LD_NAMED, ldRoll, ldHidden, LDISH as LDISH_T, ldGrainKey } from './game-legend.js';   // 2026-11-26 전설 물고기 재료 · 요리 · 장신구 · 가구 (표에 줄을 더함, 먼저 불러야 함)
 import { furnFx } from './game-house.js';   // 2026-11-25 가구 (5단계)   // 2026-11-25 장신구 옵션 (4단계)
 import { CROP_TABLE, HOE_TABLE, FERT_TABLE } from './game-crop.js';
 
@@ -1216,10 +1216,11 @@ function LD_TITLES() {
   const G = '전설 요리';
   const tastingFx = [{ cookSpd: .2 }, { lxAll: .15 }, { fishP: .25 }, { farmP: .25 }, { lucky: .01 },
     { fishSpd: .2 }, { woodSpd: .2 }, { mineSpd: .2 }, { growSpd: .2 }, { furnSpd: .2 }, { accSpd: .2 }];
+  const ldgN = c => Object.keys(c.life?.ldr || {}).filter(k => ldHidden(k) && ldGrainKey(k)).length;
   const ldrN = c => Object.keys(c.life?.ldr || {}).filter(ldHidden).length, ldmN = c => Object.keys(c.life?.ldm || {}).length, gmN = c => Object.values(c.life?.gm || {}).filter(v => v > 0).length;
   return [
     // 숨겨진 레시피마다: 그 요리를 한 번 먹어 보기
-    ...LDISH_T.map((d, i) => tt('ldx_' + d.id, `${d.n} 맛을 본`, G, 'ld_' + d.id, 1, { ...tastingFx[i % tastingFx.length] }, `숨겨진 전설 요리 「${d.n}」 먹기`)),
+    ...[...LDISH_T.filter(d => !ldGrainKey(d.id)), ...LDISH_T.filter(d => ldGrainKey(d.id))].map((d, i) => tt('ldx_' + d.id, `${d.n} 맛을 본`, G, 'ld_' + d.id, 1, { ...tastingFx[i % tastingFx.length] }, `숨겨진 전설 요리 「${d.n}」 먹기`)),
     // 만들기
     tt('ldc5', '전설 요리에 눈뜬', G, 'ldCook', 5, { lxAll: .5 }, '전설 요리 5번 만들기'), tt('ldc10', '불 조절을 아는', G, 'ldCook', 10, { cookSpd: .5 }, '전설 요리 10번 만들기'),
     tt('ldc50', '전설의 냄비를 쥔', G, 'ldCook', 50, { cookSpd: .75 }, '전설 요리 50번 만들기'), tt('ldc100', '백 번의 전설을 끓인', G, 'ldCook', 100, { lxAll: 1, cookSpd: 1 }, '전설 요리 100번 만들기'),
@@ -1232,8 +1233,13 @@ function LD_TITLES() {
     { ...tt('ldr1', '첫 비밀을 맛본', G, 'ldr', 1, { lxAll: .3 }, '숨겨진 레시피 1개 찾기'), f: ldrN }, { ...tt('ldr5', '레시피를 모으는', G, 'ldr', 5, { lucky: .01 }, '숨겨진 레시피 5개 찾기'), f: ldrN },
     { ...tt('ldr20', '비밀 수첩을 채우는', G, 'ldr', 20, { lxAll: 1, lucky: .02 }, '숨겨진 레시피 20개 찾기'), f: ldrN },
     // 그저 그런 요리 (실패작도 기록)
-    { ...tt('ldm10', '실패도 맛있는', G, 'ldm', 10, { cookSpd: .5 }, '그저 그런 전설 요리 조합 10가지 만들기'), f: ldmN }, { ...tt('ldm48', '모든 실패를 겪은', G, 'ldm', 48, { cookSpd: 1, lxAll: 1 }, '그저 그런 전설 요리 조합 48가지 모두 만들기'), f: ldmN },
-    { ...tt('ldall', '78가지 맛을 모두 본', G, 'ldall', 78, { cookSpd: 2, lxAll: 2, lucky: .05 }, '전설 요리 조합 78가지 모두 만들기 (숨겨진 레시피 30 + 그저 그런 48)'), f: c => ldrN(c) + ldmN(c) },
+    { ...tt('ldm10', '실패도 맛있는', G, 'ldm', 10, { cookSpd: .5 }, '그저 그런 전설 요리 조합 10가지 만들기'), f: ldmN }, { ...tt('ldm48', '실패를 거듭한', G, 'ldm', 48, { cookSpd: 1, lxAll: 1 }, '그저 그런 전설 요리 조합 48가지 만들기'), f: ldmN },
+    { ...tt('ldm72', '모든 실패를 겪은', G, 'ldm', 72, { cookSpd: 1.5, lxAll: 1.5 }, '그저 그런 전설 요리 조합 72가지 모두 만들기'), f: ldmN },   // 2026-12-04 곡물 조합이 더해져 48 → 72
+    { ...tt('ldall', '78가지 맛을 본', G, 'ldall', 78, { cookSpd: 2, lxAll: 2, lucky: .05 }, '전설 요리 조합 78가지 만들기'), f: c => ldrN(c) + ldmN(c) },
+    { ...tt('ldall117', '117가지 맛을 모두 본', G, 'ldall', 117, { cookSpd: 3, lxAll: 3, lucky: .07 }, '전설 요리 조합 117가지 모두 만들기 (숨겨진 레시피 45 + 그저 그런 72)'), f: c => ldrN(c) + ldmN(c) },
+    // 2026-12-04 사용자: 곡물이 들어가는 숨겨진 레시피 (15개)
+    { ...tt('ldg1', '이삭 속 비밀을 찾은', G, 'ldg', 1, { farmP: .3 }, '곡물이 들어간 숨겨진 레시피 1개 찾기'), f: ldgN }, { ...tt('ldg5', '곡식 창고를 연', G, 'ldg', 5, { growSpd: .5, lxAll: .5 }, '곡물이 들어간 숨겨진 레시피 5개 찾기'), f: ldgN },
+    { ...tt('ldg15', '황금 들판의 미식가', G, 'ldg', 15, { growSpd: 1, cookSpd: 1, lucky: .03 }, '곡물이 들어간 숨겨진 레시피 15개 모두 찾기'), f: ldgN },
     // 최상 등급 · 미식 스펙
     tt('ldtop1', '최상의 한 접시를 맛본', G, 'ldTop', 1, { lucky: .01 }, '최상 등급 전설 요리 먹기'), tt('ldtop10', '최상만 고르는', G, 'ldTop', 10, { cookSpd: .75, lucky: .02 }, '최상 등급 전설 요리 10번 먹기'),
     { ...tt('gm5', '미식에 눈뜬', G, 'gmN', 5, { lxAll: .5 }, '미식 스펙 5가지 쌓기'), f: gmN }, { ...tt('gm10', '미식을 아는', G, 'gmN', 10, { cookSpd: .5, lxAll: .5 }, '미식 스펙 10가지 쌓기'), f: gmN },
@@ -1328,7 +1334,8 @@ export const TITLES = [
   tt('ldc1', '전설을 요리한', '제작 · 요리', 'ldCook', 1, { cookSpd: .3 }, '전설 요리 1번 만들기'), tt('ldc30', '전설의 주방장인', '제작 · 요리', 'ldCook', 30, { cookSpd: 1 }, '전설 요리 30번 만들기'),
   tt('lde10', '전설을 맛본', '제작 · 요리', 'ldEat', 10, { lxAll: .5 }, '전설 요리 10번 먹기'), tt('lde100', '전설로 배를 채운', '제작 · 요리', 'ldEat', 100, { lxAll: 1 }, '전설 요리 100번 먹기'),
   { ...tt('ldr10', '비밀 레시피를 찾는', '제작 · 요리', 'ldr', 10, { lucky: .02 }, '숨겨진 레시피 10개 찾기'), f: c => Object.keys(c.life?.ldr || {}).filter(ldHidden).length },
-  { ...tt('ldr30', '모든 비밀을 아는', '제작 · 요리', 'ldr', 30, { lucky: .05, cookSpd: 1 }, '숨겨진 레시피 30개 모두 찾기'), f: c => Object.keys(c.life?.ldr || {}).filter(ldHidden).length },
+  { ...tt('ldr30', '서른 가지 비밀을 아는', '제작 · 요리', 'ldr', 30, { lucky: .05, cookSpd: 1 }, '숨겨진 레시피 30개 찾기'), f: c => Object.keys(c.life?.ldr || {}).filter(ldHidden).length },
+  { ...tt('ldr45', '모든 비밀을 아는', '제작 · 요리', 'ldr', 45, { lucky: .07, cookSpd: 1.5 }, '숨겨진 레시피 45개 모두 찾기'), f: c => Object.keys(c.life?.ldr || {}).filter(ldHidden).length },   // 2026-12-04 곡물 레시피 15개가 더해짐
   ...LD_TITLES(),
   tt('guildWork1', '첫 납품을 마친', '모험가 길드', 'guildWork', 1, { lootP: .2 }, '플레이어 의뢰 물품 1회 제출'),
   tt('guildWork10', '의뢰를 해결하는', '모험가 길드', 'guildWork', 10, { lootP: .3 }, '플레이어 의뢰 물품 10회 제출'),

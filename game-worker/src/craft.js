@@ -250,8 +250,8 @@ export function ldCookH(c, b, at) {
   cook(); const L = c.life, it = Array.isArray(b.items) ? b.items.slice(0, 3) : [];
   if (it.length !== 2) fail(400, '전설 재료 2개를 골라 주세요');
   const pick = it.map(x => { const t = x?.t === 'c' ? 'c' : 'f', bag = ldBag(c, t), i = bag.findIndex(y => +y.k === +x.k), v = bag[i], D = v && (t === 'f' ? FISH_BY : CROP_BY)[v.id];
-    if (!v || D?.grade !== 'legend' || !LD_ING[v.id]) fail(400, '가방에서 전설 물고기 · 채소 · 과일을 골라 주세요'); return { t, v }; });
-  if (pick[0].t === pick[1].t) fail(400, '전설 물고기 하나 + 전설 채소 · 과일 하나를 골라 주세요');   // 2026-11-30 사용자: 물고기 + 작물만
+    if (!v || D?.grade !== 'legend' || !LD_ING[v.id]) fail(400, '가방에서 전설 물고기 · 채소 · 과일 · 곡물을 골라 주세요'); return { t, v }; });
+  if (pick[0].t === pick[1].t) fail(400, '전설 물고기 하나 + 전설 채소 · 과일 · 곡물 하나를 골라 주세요');   // 2026-11-30 사용자: 물고기 + 작물만
   if (!recOpen(c, REC_BY.make_ldish)) fail(400, `전설 요리는 요리 Lv.${REC_BY.make_ldish.min}부터 만들 수 있어요`);   // 2026-11-27 사용자
   const Q = Array.isArray(L.cq) ? L.cq : (L.cq = []); if (Q.filter(o => cqBld(o) === 'restaurant').length >= cqCap(c)) fail(400, `레스토랑 대기열이 꽉 찼어요 (${cqCap(c)}칸)`);
   for (const { t, v } of pick) { const bag = ldBag(c, t); bag.splice(bag.findIndex(y => y === v), 1); }
