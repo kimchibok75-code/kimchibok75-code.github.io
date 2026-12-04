@@ -204,11 +204,11 @@ export class ClaudeBot {
   constructor(ctx, env) { this.ctx = ctx; this.env = env; }
   async fetch(req) {   // 크론이 깨움: 알람이 없으면 다시 켬
     const a = await this.ctx.storage.getAlarm(); if (!a || a < now() - 60e3) await this.ctx.storage.setAlarm(now() + 2000);
-    if (new URL(req.url).pathname === '/state') return new Response(JSON.stringify(await this.ctx.storage.get('s') || null));
+    if (new URL(req.url).pathname === '/state') return new Response(JSON.stringify({ s: await this.ctx.storage.get('s') || null, err: await this.ctx.storage.get('err') || null, alarm: await this.ctx.storage.getAlarm() }), { headers: { 'content-type': 'application/json' } });
     return new Response('ok');
   }
   async alarm() {
-    try { await botTick(this.env, this.ctx.storage); } catch (e) { console.error('bot', e?.stack || e); }
+    try { await botTick(this.env, this.ctx.storage); await this.ctx.storage.delete('err'); } catch (e) { console.error('bot', e?.stack || e); await this.ctx.storage.put('err', String(e?.stack || e).slice(0, 800)); }
     await this.ctx.storage.setAlarm(now() + BOT.tick * 1000);
   }
 }
