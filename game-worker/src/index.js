@@ -53,6 +53,8 @@ const battleDO = env => env.BATTLE.get(env.BATTLE.idFromName('main'));   // 2026
 const quizDO = env => env.QUIZ.get(env.QUIZ.idFromName('main'));   // 2026-11-21 빙고 레이스 방도 하나 (클래스 이름은 Quiz)   // 레이드 방은 하나
 
 const ORIGINS = ['https://kimchibok.pages.dev', 'https://kimchibok75-code.github.io', 'https://kimchibok.com', 'https://www.kimchibok.com', 'http://localhost:5173', 'http://127.0.0.1:5173'];
+// 2026-12-04 사용자: 동의 전에는 '새로 시작하는 것'만 막음 (사냥 · 자동 생활 · 화면 보호기 · 전리품 던전 마무리처럼 이미 하던 것은 그대로)
+const TERMS_BLOCK = new Set(['/api/hunt/start', '/api/ldg/run', '/api/raid/join', '/api/bingo/join', '/api/jump/join', '/api/jack/join', '/api/gdg/run', '/api/gdg/sweep', '/api/sauna/enter', '/api/gacha/pull', '/api/skill/pull', '/api/enhance', '/api/wish', '/api/house/build', '/api/guild/post']);
 const TERMS_VER = '2026-12-04';   // 2026-12-04 사용자: 최초 동의(팬 게임 · 언제든 사라질 수 있음 · 불합리하게 느껴지는 패치) — 가입 때 받고, 예전 유저는 시작할 때 한 번 (users.terms)
 // 예전 판: '2026-11-18'   // 가입 안내(개인 팬 게임·수익 없음·언제든 바뀜·운영 미흡) 판. 화면 game.html의 TERMS_VER와 같게
 const PBKDF2_ITER = 30000;            // 비밀번호 해시 반복 횟수 (무료 요금제 CPU 한도 안에서)
@@ -76,6 +78,8 @@ async function verNow(force) {
   return VER.cur;
 }
 const VER_OLD = ['4fe27212', 'a31b6023'], VER_OLD_UNTIL = Date.parse('2026-12-01T12:00:00+09:00');
+// 2026-12-04 사용자: 업데이트 때 하던 사냥 · 전리품 던전 · 화면 보호기가 끊기지 않게 (예전 화면이어도 정산 · 마무리는 받아 줌)
+const VER_FREE = new Set(['/api/hunt/sync', '/api/hunt/leave', '/api/ldg/pause', '/api/ldg/resume', '/api/saver', '/api/seen', '/api/move']);
 async function verOk(req) {
   const v = String(req.headers.get('X-Ver') || '');
   if (VER_OLD.includes(v) && Date.now() < VER_OLD_UNTIL) return true;   // 2026-11-29 도메인을 Cloudflare로 옮기는 중: 컴퓨터가 아직 예전 GitHub 주소를 기억하면 예전 화면만 받음 → 막으면 새로 고침만 반복돼서 이틀 동안은 받아 줌
@@ -225,7 +229,7 @@ async function route(req, env, url, timing, ctx) {
     await env.DB.batch([env.DB.prepare('UPDATE users SET terms = ? WHERE id = ?').bind(TERMS_VER, s.user.id), env.DB.prepare('INSERT INTO activity (user_id, kind, detail, at) VALUES (?, ?, ?, ?)').bind(s.user.id, 'terms', '최초 동의 ' + TERMS_VER, now())]);
     return json({ ok: true, terms: 1 });
   }
-  if (s.user.terms !== TERMS_VER && m === 'POST' && p !== '/api/logout') fail(403, '게임 이용 안내에 동의해야 이용할 수 있어요. 새로 고침해 주세요');   // 동의 전에는 게임 요청을 모두 막음 (읽기만 됨)
+  if (s.user.terms !== TERMS_VER && m === 'POST' && TERMS_BLOCK.has(p)) fail(403, '게임 이용 안내에 동의해야 이용할 수 있어요. 새로 고침해 주세요');   // 동의 전에는 게임 요청을 모두 막음 (읽기만 됨)
   if (m === 'GET' && p === '/api/me') { await track(env, s.user.id, req); return play(env, s.user, async (c, at, out) => { const r = dailyBonus(c, at); if (s.user.is_admin) out.adm = await admCounts(env); return r; }, undefined, undefined, timing); }
   if (m === 'POST' && p === '/api/logout') { await env.DB.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(s.tokenHash).run(); return json({ ok: true }); }
   if (m === 'POST' && p === '/api/character') return saveLook(req, env, s.user);
@@ -287,7 +291,7 @@ async function route(req, env, url, timing, ctx) {
     return json({ error: '경매장을 업데이트하고 있어요. 잠시 뒤 다시 열어 주세요.', marketUpdate: true }, 409);
   }
   const g = GAME[tradeRoute ? '/api/market/' + tradeRoute[2] : p];
-  if (m === 'POST' && g && !tradeRoute && !/^(localhost|127\.0\.0\.1)$/.test(url.hostname) && !(await verOk(req))) return json({ error: '게임이 새로 바뀌었어요. 새로 고침할게요', ver: VER.cur, old: 1 }, 426);   // 2026-11-28 예전 화면 막기
+  if (m === 'POST' && g && !tradeRoute && !VER_FREE.has(p) && !/^(localhost|127\.0\.0\.1)$/.test(url.hostname) && !(await verOk(req))) return json({ error: '게임이 새로 바뀌었어요. 새로 고침할게요', ver: VER.cur, old: 1 }, 426);   // 2026-11-28 예전 화면 막기
   if (m === 'POST' && g) { const b = await readBody(req); if (b && typeof b === 'object') { for (const k of Object.keys(b)) if (k[0] === '_') delete b[k]; if (/^(localhost|127\.0\.0\.1)$/.test(url.hostname)) b._local = 1; }   // 2026-11-21 _로 시작하는 값은 서버 안에서만 씀 (예: 분수 _o를 보내 잭팟을 고르는 것 막기) · 2026-11-23 _local = 이 컴퓨터 테스트 서버
     try { return await play(env, s.user, (c, at, out) => { statIn(c, b.st); jailCheck(c, p, at); return g(c, b, at, out, env, s.user, ctx); }, b.pu && typeof b.pu === 'object' ? b.pu : null, b.hk && typeof b.hk === 'object' ? (b._local ? b.hk : { k: b.hk.k, ...(typeof b.hk.id === 'string' && /^[a-f0-9-]{36}$/.test(b.hk.id) && Number.isSafeInteger(b.hk.start) && { id: b.hk.id, start: b.hk.start }), ...(b.hk.b > 0 && { b: Math.min(12, Math.floor(+b.hk.b) || 0), bk: b.hk.bk && typeof b.hk.bk === 'object' ? b.hk.bk : null }) }) : null, timing); } catch (e) {   /* hk.ex(3배속 시계)는 이 컴퓨터 테스트 서버만 */ if (e instanceof HttpError && e.status === 400) await bumpReject(env, s.user.id); throw e; } }
   if (m === 'POST' && p === '/api/password') return changePw(req, env, s);

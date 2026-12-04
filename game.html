@@ -9308,7 +9308,7 @@ async function ldGo() {
   sysMsg(`🎁 전리품 던전 (${f.i} ${f.n})에 들어왔어요! ${LOOTDG.sec}초 동안 일반 몬스터 전리품 기본 ${Math.round(DROP_KILL.p * LOOTDG.mul * 100)}%${LDA.on ? ` · 🔁 자동 입장 (남은 티켓 ${ldLeft()}장)` : ''}`); toast(`🎁 전리품 던전: ${f.n}`); return true;
 }
 function ldAutoNext() {   // 결과 창에서 카운트다운 → 다음 던전
-  ldAutoStop(); if (!LDA.on || ldLeft() <= 0) return; LDA.n = LDA.sec;
+  ldAutoStop(); if (!LDA.on || ldLeft() <= 0 || verNew) return; LDA.n = LDA.sec;   /* 2026-12-04 새 버전이 나왔으면 다음 던전은 새로 고침 뒤에 */
   const draw = () => { const el = $('#ldaCnt'); if (el) el.textContent = LDA.n; };
   draw(); LDA.t = setInterval(async () => { if (!LDA.on) return ldAutoStop(); LDA.n--;   /* 결과 창을 닫아도 계속 (끄기는 체크 · 버튼) */ draw(); if (LDA.n > 0) return; ldAutoStop(); if (!(await ldGo())) toast('자동 입장을 못 했어요'); }, 1000);
 }
@@ -18994,14 +18994,14 @@ function verReload() {   // 새 버전 표시를 붙여 새로 고침 (예전 �
   try { fetch(location.pathname, { cache: 'reload' }).then(go, go); setTimeout(go, 4000); } catch { go(); }
 }
 function reloadSoon() {
-  if (RD) return setTimeout(reloadSoon, 5000);
+  if (RD || HT?.ld || huntBusy) return setTimeout(reloadSoon, 5000);   /* 2026-12-04 사용자: 전리품 던전은 끝나고 보상을 받은 뒤에 */
   let el = $('#rlBox'); if (!el) { el = document.createElement('div'); el.id = 'rlBox'; el.setAttribute('role', 'alert'); document.body.append(el); }
   el.innerHTML = `<div class="rl-ic">🔄</div><div class="rl-tx"><b>게임이 새로 바뀌었어요!</b><span><em id="rlN">${RL_SEC}</em>초 뒤에 자동으로 새로 고침해요 · 위치·진행은 그대로예요</span><i class="rl-bar"><i id="rlBar"></i></i></div><button type="button" id="rlGo">지금 새로 고침</button>`;
   iconize(el); sfx('alarm');
   const end = Date.now() + RL_SEC * 1000, go = () => { clearInterval(tk); try { savePos(true); } catch {} el.querySelector('em').textContent = '0'; setTimeout(verReload, 700); };
   el.querySelector('#rlGo').onclick = go;
   const tk = setInterval(() => {
-    if (RD) { clearInterval(tk); el.remove(); return setTimeout(reloadSoon, 5000); }   // 그 사이 레이드에 들어가면 끝난 뒤 다시
+    if (RD || HT?.ld) { clearInterval(tk); el.remove(); return setTimeout(reloadSoon, 5000); }   // 그 사이 레이드에 들어가면 끝난 뒤 다시
     const left = Math.max(0, end - Date.now()); $('#rlN').textContent = Math.ceil(left / 1000); $('#rlBar').style.width = `${left / (RL_SEC * 10)}%`;
     if (left <= 3000 && !el.classList.contains('hot')) { el.classList.add('hot'); sfx('alarm'); }
     if (left <= 0) go();
