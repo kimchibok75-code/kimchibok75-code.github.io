@@ -182,7 +182,7 @@ export const PREP_LEGEND_K = 1 / 7;   // 2026-12-01 사용자: 전설 물고기 
 export const PREP_LEGEND = { lo: 100, hi: 250 };
 const LG_BASES = [...Object.values(FISH_BY), ...Object.values(CROP_BY)].filter(x => x.grade === 'legend').map(x => x.base), LG_MIN = Math.min(...LG_BASES), LG_MAX = Math.max(...LG_BASES);
 const prepLegendN = base => Math.round(PREP_LEGEND.lo + (PREP_LEGEND.hi - PREP_LEGEND.lo) * Math.log(Math.max(1, base / LG_MIN)) / Math.log(Math.max(1.0001, LG_MAX / LG_MIN)));
-const prepOf = (base, to, grade) => { if (grade === 'legend') return { to, n: prepLegendN(base), legend: true }; const v = MAT_BY[to]?.v || 1, r = base / v; return { to, n: r >= .75 ? Math.round(r) : Math.max(.01, Math.round(r * 100) / 100), legend: grade === 'legend' }; };   // 2026-11-27 사용자: 작은 물고기 · 작물도 손질 → 값만큼 조금 (1개 아래는 조각으로 쌓임, 서버 life.prepR)
+const prepOf = (base, to, grade) => { if (grade === 'legend') return { to, n: prepLegendN(base), legend: true }; const v = MAT_BY[to]?.v || 1, r = base / v; return { to, n: Math.max(1, Math.round(r)), legend: grade === 'legend' }; };   // 2026-12-04 사용자: 소수점 없이 · 최소 1개 (예전엔 0.01개 단위)   // 2026-11-27 사용자: 작은 물고기 · 작물도 손질 → 값만큼 조금 (1개 아래는 조각으로 쌓임, 서버 life.prepR)
 export const PREP_NO = new Set(['f15']);   // 2026-12-02 사용자: 낡은 장화는 손질 안 됨
 export const PREP_FISH = Object.fromEntries(Object.values(FISH_BY).filter(f => !PREP_NO.has(f.id)).map(f => [f.id, prepOf(f.base, f.grade === 'normal' ? 'fish_common' : 'fish_rare', f.grade)]));
 export const PREP_CROP = Object.fromEntries(Object.values(CROP_BY).map(x => [x.id, prepOf(x.base, CROP_ING[x.id] || 'vegetable', x.grade)]));
