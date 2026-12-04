@@ -20451,7 +20451,7 @@ const mwGrid = (L, cls = '') => `<div class="mw-grid ${cls}">${mwLines_(L).repla
 const MW_CAP = { crit: `${CRIT_MAX}%`, eva: '45%' };   // 2026-12-04 사용자: 옵션 값이 더해져도 능력치 상한(치명타 확률 70% · 회피 45%)은 넘지 않음
 function mwOddsHtml() {   // 확률 보기 (짧게). 단계 버튼은 다시 그리지 않고 표만 바꿈 (스크롤 그대로, mwSheet ready)
   const R = MW_SKIN.rate, ot = MWS.ot || 4, card = (h, x) => `<section class="mw-oc"><h4>${h}</h4>${x}</section>`;
-  const tb = x => `<tbody data-tier="${x}"${x === ot ? '' : ' hidden'}>${MW_OPT_KEYS.map(k => { const [lo, hi] = mwRange(k, x), O = MW_OPT[k]; const f1 = v => `${Math.round(v * 10) / 10}${O.u}`, cap = MW_CAP[k];   /* 2026-12-04 사용자: 표는 소수 한 자리까지 (실제 값은 두 자리) · 상한이 있는 옵션은 표시 */
+  const tb = x => `<tbody data-tier="${x}"${x === ot ? '' : ' hidden'}>${MW_OPT_KEYS.map(k => { const [lo, hi] = mwRange(k, x), O = MW_OPT[k]; const f1 = v => `${k === 'lucky' ? fq(v) : Math.round(v * 10) / 10}${O.u}`,   /* 생활 대박은 값이 작아 소수 두 자리 */ cap = MW_CAP[k];   /* 2026-12-04 사용자: 표는 소수 한 자리까지 (실제 값은 두 자리) · 상한이 있는 옵션은 표시 */
     return `<tr><td><i class="mw-gd g-${O.g === '생활' ? 'life' : O.g === '사냥' ? 'hunt' : 'war'}"></i>${O.n}${cap ? `<small class="mw-cap">${cap} 상한을 초과하지 않음</small>` : ''}</td><td>${f1(lo)} ~ ${f1(hi)}</td></tr>`; }).join('')}</tbody>`;
   return `<div class="mw-odds">
     ${card('거울 조각', `<p>레이드 처치 <b>1개</b> · 30% 확률로 <b>+1개</b></p>`)}
