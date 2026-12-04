@@ -7281,7 +7281,7 @@ function updateRaid(dt) {
   if (RD.boss === 'lich') lichStill(dt, e, live);
   raidMultiTick(dt, D); raidStill(dt, e, live); if (RD.burn > 0) rdBurnTick(dt, D); if (RD.boss === 'rdragon') rdHeat(dt, e, live, D);   // 2026-12-03 레이드 개편
   if (RD.boss === 'ogre') ogTick(dt, e, live); else if (RD.ox || RD.od || RD.ocr) ogTick(dt, e, false);   /* 드래곤 급강하 자국도 움직임만 */   // 2026-11-25 오우거: 파편 · 난동 돌진 · 멈추면 노림
-  if (RD.ride > 0 && ((RD.ride -= dt) <= 0 || RD.dead)) RD.ride = 0; if (RD.barr > 0) { RD.barrAge = (RD.barrAge || 0) + dt; if ((RD.barrP = (RD.barrP || 0) + dt) >= 1) { RD.barrP = 0; jfxBarrPulse(me.x, me.y); } if ((RD.barr -= dt) <= 0) jfxBarrEnd(me.x, me.y); else { const B = DRAGON(); jfxBarrUpdate(dt, me.x, me.y, [{ x: B.x + (RD.ldx || 0), y: B.y + (RD.ldy || 0) - 60 }]); } }   // 2026-11-23 늑대 질풍: 늑대 타기
+  if (RD.ride > 0 && ((RD.ride -= dt) <= 0 || RD.dead)) RD.ride = 0; if (RD.barr > 0) { RD.barrAge = (RD.barrAge || 0) + dt; if ((RD.barrP = (RD.barrP || 0) + dt) >= 1) { RD.barrP = 0; jfxBarrPulse(me.x, me.y); } if ((RD.barr -= dt) <= 0) jfxBarrEnd(me.x, me.y); else { const B = bossNow(); jfxBarrUpdate(dt, me.x, me.y, [{ x: B.x, y: B.y - (B.z || 0) - 60 }]); } }   // 2026-11-23 늑대 질풍: 늑대 타기
   if (!RD.dead && (mwJailed() || RD.stunT > 0)) { me.moving = false; RD.goal = null; }   /* 2026-11-28 산산조각 기절도 */   // 2026-11-28 거울 감옥에 갇히면 못 움직이고 못 때림
   else if (!RD.dead) {
     me.hp = Math.min(D.maxHp, me.hp + D.maxHp * .01 * dt);   // 아주 조금씩 회복
