@@ -256,7 +256,14 @@ async function route(req, env, url, timing, ctx) {
   if (m === 'GET' && p === '/api/village/rank') return json(await villageRank(env, s.user, url.searchParams.get('k') === 'all' ? 'all' : 'cur'));
   if (m === 'GET' && p === '/api/fountain') return json(await fountain(env));
   if (m === 'GET' && p === '/api/online') return json(await onlineList(env));   // 2026-12-03 사용자: 접속자 칩을 누르면 모든 채널 접속자
-  if (m === 'GET' && p === '/api/claude') return json({ on: await claudeOn(env) });   // 2026-11-25 🌱 클로드 NPC 켜짐 여부
+  if (m === 'GET' && p === '/api/claude') return json({ on: await claudeOn(env) });
+  if (m === 'POST' && p === '/api/claude/say') {   // 2026-12-04 사용자: 클로드가 마을 채팅으로 업데이트 인사 (한 번 쓰는 열쇠 = settings claude_say_key, 쓰면 지움)
+    const b = await readBody(req), row = await env.DB.prepare("SELECT v FROM settings WHERE k = 'claude_say_key'").first();
+    if (!row?.v || typeof b.key !== 'string' || b.key !== row.v) fail(403, '열쇠가 맞지 않아요');
+    await env.DB.prepare("DELETE FROM settings WHERE k = 'claude_say_key'").run();
+    const texts = (Array.isArray(b.texts) ? b.texts : []).map(t => String(t || '').slice(0, 140)).filter(Boolean).slice(0, 6);
+    await toRooms(env, { act: 'clsay', texts }); return json({ ok: 1, n: texts.length });
+  }   // 2026-11-25 🌱 클로드 NPC 켜짐 여부
   if (m === 'GET' && p === '/api/mindae') {   // 2026-11-28 민대21 NPC 모습 (저장한 모습, 없으면 그 캐릭터 그대로) · 1분 기억. 2026-11-30 ?who=sd → 스드1
     const wq = url.searchParams.get('who'), who = own(STAR_NPC, wq) ? wq : 'md', N = STAR_NPC[who], M = (MD_MEM[who] ||= { at: 0, look: null });
     if (Date.now() - M.at > 60e3) { let look = null; try { const s = await env.DB.prepare('SELECT v FROM settings WHERE k = ?').bind(N.key).first(); if (s?.v) look = JSON.parse(s.v); } catch {}

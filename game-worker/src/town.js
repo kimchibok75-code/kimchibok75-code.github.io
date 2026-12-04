@@ -337,6 +337,7 @@ export class Town extends DurableObject {
     if (b.act === 'heist') this.all({ t: 'heist', h: b.h });   // 2026-11-26 분수 도둑 사건 알림
     if (b.act === 'brag') this.all({ t: 'brag', text: String(b.text || '').slice(0, 120) });   // 2026-11-25 9단계 신화 · 잭팟 채팅 알림
     if (b.act === 'claude') { this.clOn = !!b.on; this.clAt = Date.now(); this.all({ t: 'claude', on: !!b.on }); }   // 2026-11-25 클로드 NPC 켬/끔
+    if (b.act === 'clsay') (b.texts || []).forEach((text, i) => { const o = { t: 'say', id: CLAUDE_NPC.id, n: CLAUDE_NPC.name, lv: 0, ai: 1, ms: CLAUDE_NPC.show, text, ch: 'all', at: Date.now() + i }; this.keep(o); this.all(o); });   // 2026-12-04 클로드 업데이트 인사
     if (b.act === 'legend') this.all({ t: 'legend', k: b.k, v: b.v });   // 2026-11-21 전광판: 새 전설 물고기·작물
     if (b.act === 'raid') this.all({ t: 'raid', start: b.start });
     if (b.act === 'jack') this.all({ t: 'jack', start: b.start, n: b.n, pool: b.pool });   // 2026-11-23 💰 잭팟 레이드 열림
