@@ -136,6 +136,10 @@ export async function botTick(env, store) {
 
   // 1-2) 💰 분수 도둑 사건: 내 잭팟이면 정직 · 훔치기, 감옥이면 매수 · 공범 · 버티기, 남이 훔치면 가끔 목격 (heistAct)
   await heistAct(env, u, S, C, t); C = await charOf(env, u);
+  { const paid = C.c.life?.cnt?.hsPaid || 0;   // 2026-12-05 사용자: 매수당하면 모른 척
+    if (S.hsPaid != null && paid > S.hsPaid) { if (S.hv) S.hv.until = 0;
+      await say(env, u, C.row, pick(['…네? 저 아무것도 못 봤는데요? 🙈', '분수요? 무슨 분수요? 휘파람~ 🎵', '오늘 날씨 좋네요~ (딴청) 🙈', '저는 아무것도 몰라요… 진짜예요 🤐', '목격이요? 제가요? 기억이 안 나요 ㅎㅎ', '쉿… 🤫 아무 일도 없었어요'])); }
+    S.hsPaid = paid; }
   if (S.hv) {   // 👀 감옥 구경 (관람 구역에 보임, 다른 구경꾼처럼 한두 마디)
     const V = S.hv, P = (k, b) => D.heistDO(env).fetch('https://heist/' + k, { method: 'POST', body: JSON.stringify({ ...b, uid: u.id }) }).catch(() => {});
     if (t < V.until && !(C.c.life?.jail?.until > t)) {
@@ -145,9 +149,10 @@ export async function botTick(env, store) {
       S.doing = '감옥 구경 중이에요 👀 쯧쯧'; await show(env, u, C.row, { ...S, hide: 0 }, { room2: -3 }); await store.put('s', S); return;
     }
     await P('visit', { id: V.id, on: 0 }); S.hv = null; S.mode = ''; S.until = 0; S.x = 40 * 32; S.y = 34 * 32;
-    if (chatty(S, .6)) await say(env, u, C.row, pick(['구경 잘했어요! 이제 일하러 가요', '감옥은 무서워요… 착하게 살아야지', '면회 끝! 다시 사냥 가요 ⚔️']));
+    if (!(C.c.life?.jail?.until > t) && V.until && chatty(S, .6)) await say(env, u, C.row, pick(['구경 잘했어요! 이제 일하러 가요', '감옥은 무서워요… 착하게 살아야지', '면회 끝! 다시 사냥 가요 ⚔️']));
   }
   if (C.c.life?.jail?.until > t) {
+    if (!S.jail && C.c.life.jail.role === 'acc') { S.jail = 1; S.hv = null; await say(env, u, C.row, pick(['앗 들켰다!! 😱', '헉… 저 공범 아니에요!! …아니 맞아요 ㅠㅠ', '앗 들켰다… 반반 나누기로 한 거 비밀이었는데 🫢', '으앗 저까지 끌려왔어요 ⛓️ 억울해요!!', '들켰네… 곡괭이 주세요 ㅠㅠ'])); }
     if (!S.jail) { S.jail = 1; await say(env, u, C.row, pick(['감옥 왔어요… 😭 면회 와 주세요', '억울합니다!! 아니 사실 안 억울해요', '곡괭이질 열심히 할게요 ⛓️'])); }
     S.doing = '감옥에서 곡괭이질 중이에요… ⛓️ 면회 와 주세요'; S.x = rnd(7, 13) * 32; S.y = rnd(8, 10) * 32; await show(env, u, C.row, S, { room2: -3 }); await store.put('s', S); return;
   }
