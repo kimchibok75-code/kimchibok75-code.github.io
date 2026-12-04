@@ -1152,6 +1152,10 @@ h1, h2, h3, .display { font-family: var(--font-display); font-weight: 400; lette
 .terms .agree input { order: 2; width: 20px; height: 20px; margin: 0; }   /* 2026-12-04 사용자: 체크 박스는 오른쪽 */
 .tTxtL { display: grid; gap: 5px; font-size: calc(13px * var(--fs)); } .tTxt { font: inherit; font-size: 16px; padding: 9px 11px; border-radius: 10px; border: 1.5px solid #f0c77a; background: #fff; } .tTxt.ok { border-color: var(--leaf); background: #eef8ea; }
 #termsGate { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; padding: 16px; background: rgba(20, 24, 18, .78); }
+/* 2026-12-04 사용자: 글씨 크게 · 휴대폰은 화면 가득 */ #termsGate .tg-card { width: min(620px, 100%); padding: 24px 22px; gap: 14px; } #termsGate h2 { font-size: 24px !important; } #termsGate .tg-sub { font-size: 15px; line-height: 1.5; }
+#termsGate .terms { gap: 10px; padding: 14px; } #termsGate .terms .agree { padding: 13px 14px; } #termsGate .terms .agree span b { font-size: 17px; } #termsGate .terms .agree span small { font-size: 14.5px; line-height: 1.55; } #termsGate .terms .agree input { width: 26px; height: 26px; }
+#termsGate .tTxtL { font-size: 15px; } #termsGate .tTxt { font-size: 18px; padding: 12px 14px; } #termsGate .tg-go { min-height: 56px; font-size: 18px; } #tgOut { min-height: 48px; font-size: 16px; }
+@media (max-width: 760px) { #termsGate { padding: 0; place-items: stretch; } #termsGate .tg-card { width: 100%; max-height: none; height: 100dvh; border-radius: 0; padding: max(20px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); align-content: start; } }
 #termsGate[hidden] { display: none; } #termsGate .tg-card { width: min(460px, 100%); max-height: calc(100dvh - 32px); overflow: auto; background: #fffdf6; border-radius: 18px; padding: 18px; display: grid; gap: 12px; box-shadow: 0 10px 40px rgba(0,0,0,.4); }
 #termsGate h2 { margin: 0; font-size: 19px; text-align: center; } #termsGate .tg-sub { margin: -6px 0 0; text-align: center; } #termsGate .terms { background: #fff7e6; } #termsGate .tg-go { min-height: 48px; font-size: 16px; }
 .terms.shake { animation: tshake .4s; } @keyframes tshake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
@@ -20468,7 +20472,12 @@ function farmPendFix(life) {
   const f = life?.farm; if (!f?.plots) return; const now = Date.now();
   for (const i in FPEND) { const P = FPEND[i]; if (now > P.until) { delete FPEND[i]; continue; } const s = f.plots[i]; if (P.k === 'p') { if (!s) f.plots[i] = P.o; } else if (s && s.at === P.at) f.plots[i] = null; }
 }
+// 2026-12-04 사용자: 텃밭은 근처에서만 (텃밭 창고 창 · 다른 맵에서 원거리 관리 막기)
+const FARM_NEAR = 9;   // 칸
+const farmNear = () => { if (HT || RD || me.room) return false; const [dx, dy] = door('farmshed'); return Math.hypot(me.x - 56 * T, me.y - 48 * T) < FARM_NEAR * T || Math.hypot(me.x - dx, me.y - dy) < 5 * T; };
+const farmFar = () => { if (farmNear()) return false; toast('🧺 텃밭 근처에서만 심고 거둘 수 있어요. 텃밭으로 가 주세요'); return true; };
 async function farmPlant(i) {
+  if (farmFar()) return null;
   me.hoeUntil = performance.now() + 800;   // 2026-11-25 호미 휘두르기 (생활 도구 스킨이 있으면 그 그림)
   if (JOB_FARM()) return null;
   FMB.n++; try { return await farmPlant0(i); } finally { FMB.n--; }
@@ -20476,10 +20485,11 @@ async function farmPlant(i) {
 async function farmPlant0(i) {
   const f = LIFE()?.farm; let undo = null;
   if (i != null && f && !f.plots[i]) { const now = Date.now(), o = { at: now, r: now + Math.round(Math.max(1, Math.ceil(FARM.growMin * (1 - (HOES[farmGear(me).hoe]?.[3] || 0)))) * 1000 / (1 + (derive().fx?.growSpd || 0) / 100)), opt: 1 }; f.plots[i] = o; FPEND[i] = { k: 'p', o, until: now + 10e3 }; undo = () => { const F = LIFE()?.farm; if (F?.plots[i]?.opt) F.plots[i] = null; }; sfx('plant'); emote(me, '🌱'); const P = PLOTS[i]; if (P) townFloat(P.x, P.y - 10, '🌱'); }
-  let j; try { j = await act('/api/farm/plant', i == null ? { all: 1 } : { i }); } finally { if (i != null) delete FPEND[i]; } if (!j) { undo?.(); return null; }
+  let j; try { j = await act('/api/farm/plant', i == null ? { all: 1, x: Math.round(me.x), y: Math.round(me.y) } : { i, x: Math.round(me.x), y: Math.round(me.y) }); } finally { if (i != null) delete FPEND[i]; } if (!j) { undo?.(); return null; }
   if (!undo) emote(me, '🌱'); logAct(`🌱 수수께끼 씨앗 ${j.planted}칸 심음${j.lure ? ` (특수 비료 ${j.lure.n}번 씀)` : ''}`); lureDone(j); reopen?.(); return j;
 }
 async function farmHarvest(i) {
+  if (farmFar()) return null;
   me.hoeUntil = performance.now() + 800;
   if (JOB_FARM()) return null;
   FMB.n++; try { return await farmHarvest0(i); } finally { FMB.n--; }
@@ -20488,7 +20498,7 @@ async function farmHarvest0(i) {
   if (cropFull() && !FG_KEYS.some(g => LIFE()?.farm?.sell?.[g])) return toast(`🎒 작물 가방이 꽉 찼어요 (${FARM.bag}개). 텃밭 창고에서 팔아 주세요`);
   const f = LIFE()?.farm; let undo = null;
   if (i != null && f?.plots[i]) { const old = f.plots[i]; f.plots[i] = null; FPEND[i] = { k: 'h', at: old.at, until: Date.now() + 10e3 }; undo = () => { const F = LIFE()?.farm; if (F && !F.plots[i]) F.plots[i] = old; }; sfx('harvest'); const P = PLOTS[i]; if (P) townFloat(P.x, P.y - 10, '🧺'); }   /* 2026-11-24 먼저 밭을 비움 (작물은 서버가 정해서 결과는 응답 뒤) */
-  let j; try { j = await act('/api/farm/harvest', i == null ? { all: 1, au: auFlag() } : { i, au: auFlag() }); } finally { if (i != null) delete FPEND[i]; } if (!j) { undo?.(); return null; }
+  let j; try { j = await act('/api/farm/harvest', i == null ? { all: 1, au: auFlag(), x: Math.round(me.x), y: Math.round(me.y) } : { i, au: auFlag(), x: Math.round(me.x), y: Math.round(me.y) }); } finally { if (i != null) delete FPEND[i]; } if (!j) { undo?.(); return null; }
   const got = j.got.map(g => ({ ...g, x: CROP_BY[g.id] })).filter(g => g.x), best = got.reduce((a, g) => (!a || g.p > a.p ? g : a), null);
   if (best) {
     me.fz = null; me.brag = { crop: { id: best.id, i: best.x.i, n: best.x.n, grade: best.x.grade, g: best.g }, big: best.big, t0: performance.now() };

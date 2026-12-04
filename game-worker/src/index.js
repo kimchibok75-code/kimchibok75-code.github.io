@@ -759,6 +759,8 @@ const saStale = (c, at) => { const s = c.life.sau; if (s && at - s.last > SAUNA.
 const townOnly = c => { if (c.hunt) fail(400, '사냥 중에는 할 수 없어요. 마을로 돌아온 뒤에 해 주세요'); };
 const petGate = c => { if (!petOk(c, c._adm)) fail(403, PET.dev && !c._adm ? '펫샵은 아직 준비 중이에요' : `펫샵은 Lv.${PET.lv} 또는 생활 레벨 합 ${PET.life}부터 쓸 수 있어요`); const p = c.life.pet ||= petNew(); for (const k of ['has']) if (!Array.isArray(p[k])) p[k] = []; p.sn ||= {}; p.lv ||= {}; return p; };
 const petWear = (p, id, at) => { if (p.cur !== id) { p.cur = id; p.abAt = at; } };
+// 2026-12-04 사용자: 텃밭은 근처에서만 (사냥 중 · 다른 맵 · 멀리서 안 됨). 화면이 보낸 내 위치(px)로 확인 — 텃밭 가운데 (56, 48)칸 또는 창고 문 근처
+const farmHere = (c, b) => { if (c.hunt) fail(400, '사냥 중에는 텃밭을 돌볼 수 없어요'); const x = Number(b.x), y = Number(b.y); if (!Number.isFinite(x) || !Number.isFinite(y) || Math.hypot(x - 56 * T, y - 48 * T) > 12 * T) fail(400, '텃밭 근처에서만 심고 거둘 수 있어요'); };
 const notWorking = c => { if (c.jobAt) fail(400, '카페 알바 중이에요. 알바를 끝내거나 그만둔 뒤에 해 주세요'); };
 // 2026-11-30 지시서 32 (P0): 화면 보호기가 생활을 대신 하는 동안(서버가 시간으로 정산)에는 손으로 하는 생활 요청을 받지 않음 → 같은 시간에 두 번 받지 않게. 화면을 깨우면 보호기가 먼저 끝남 (on:0)
 const notSaverLife = (c, at) => { if (svLive(c, at) && c.life.sv.k === 'life') fail(409, '화면 보호기로 생활하는 중이에요. 화면을 깨운 뒤에 해 주세요'); };
@@ -1677,7 +1679,7 @@ const GAME = {
   // ───── 🌱 텃밭 (2026-11-20 개편): 수수께끼 씨앗 심기 · 수확(작물 가방으로) · 팔기 · 호미/비료 · 농사왕 ─────
   // 심는 순간 작물·무게·값·다 자라는 시각을 정해서 저장 (그 뒤 장비를 바꿔도 안 바뀜). 화면에는 수확 전까지 작물을 안 알려 줌(meOut)
   '/api/farm/plant'(c, b, at) {   // i = 칸 번호 · all = 빈 칸 모두
-    notSaverLife(c, at);
+    notSaverLife(c, at); farmHere(c, b);
     notWorking(c);   // 2026-11-22 알바 중에는 텃밭 일 안 됨
     const f = c.life.farm, G = farmGear(c), n = farmPlots(G.hoe);   // 2026-11-29 레벨 제한
     let idx;
@@ -1692,7 +1694,7 @@ const GAME = {
     return { planted: idx.length, log: ['plant', `${idx.length}칸`], ...(lureN && { lure: { k: 'fert', n: lureN, id: c._lu?.fert, left: lureOn(c, 'fert')?.left || 0 } }) };
   },
   '/api/farm/harvest'(c, b, at, out, env, user) {   // i = 칸 번호 · all = 다 자란 칸 모두
-    notSaverLife(c, at);
+    notSaverLife(c, at); farmHere(c, b);
     notWorking(c);   // 2026-11-22 알바 중에는 텃밭 일 안 됨
     const DL = derive(c), f = c.life.farm, mul = 1 + ((DL.fx.farmP || 0) + DL.lukV) / 100, cn = c.life.cnt, best = c.life.cbest ||= {}, got = []; let full = 0, lucky = 0;   // 2026-11-23 운: 작물 값 + 행운(가끔 하나 더)
     const idx = b.all ? f.plots.map((_, i) => i) : [Number(b.i)];
