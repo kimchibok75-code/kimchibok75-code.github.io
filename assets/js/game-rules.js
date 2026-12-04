@@ -2625,7 +2625,7 @@ export const HUNT_TIX = { sec: 5 * 3600, max: 99 };
 //   티켓 life.ldg = {n, day}: 황금 던전 티켓과 같은 규칙 (하루 충전 · 사냥 중 드랍 · 분수 '던전 티켓')
 // 2026-12-04 사용자: 10분 → 1분. 받는 보상은 예전 10분과 같은 수준 — 일반 몬스터 한 마리당 전리품 확률 · 경험치 · 골드 10배 (mul 10 → 100, exp · gold .5 → 5) + 더 약하게 (체력 .455 → .25 · 공격 1 → .7)
 //   보스는 예전처럼 한 판에 6마리 (30초 · 60초에 3마리씩) · 보스 보상은 예전 그대로 (bexp · bgold .5, 전리품 확률은 원래 100%), 보스 체력 .3 · 공격 .7
-export const LOOTDG = { sec: 60, waves: [30, 60], bossN: 3, mul: 100, hp: .25, atk: .7, bhp: .3, batk: .7, bexp: .5, bgold: .5, exp: 5, gold: 5, grace: 1800 };
+export const LOOTDG = { sec: 60, waves: [30, 60], bossN: 3, mul: 100, hp: .25, atk: .7, bhp: .3, batk: .7, bexp: .5, bgold: .5, exp: 1, gold: 1, grace: 1800 };   /* 2026-12-04 사용자: 일반 몬스터 경험치 · 골드는 100%만 (500% → 100%) */
 export const LOOTDG_OLD = { sec: 600, waves: [300, 600], bossN: 3, mul: 10, hp: .455, atk: 1,   /* 2026-12-02 사용자: 체력 0.7배 (.65 → .455) · 공격은 기준의 100% */ exp: .5, gold: .5, grace: 1800 };   /* exp · gold: 2026-12-02 사용자 경험치 · 골드 50% */   /* 2026-12-02 사용자: 조금 더 약하게 (체력 .8 → .65 · 공격 .7 → .6) */   // 2026-12-02 사용자: 일반 몬스터 전리품은 기본 3% · 10분 뒤엔 남은 보스를 다 잡아야 끝 (자동 종료 없음)
 export const ldgRef = lv => { let r = 0; FIELDS.forEach((f, i) => { if (lv >= f.min) r = i; }); return r; };   // 내 레벨에 맞는 사냥터 (몬스터 세기 · 보상 기준)
 const ldAvg = (L, k) => L.reduce((a, m) => a + (m[k] || 0), 0) / Math.max(1, L.length);
