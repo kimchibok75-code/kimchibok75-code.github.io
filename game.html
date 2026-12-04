@@ -11721,7 +11721,7 @@ function rsSil(dir) {   // 내 모습 하늘색 실루엣 (시전마다 새로 �
   // 2026-12-03 사용자: 하얀 네모가 생기고 흐릿함 → 내 모습은 그대로 보이게(하늘색은 살짝만) + 둘레에 또렷한 하늘색 외곽선. 투명한 곳엔 아무것도 안 칠함
   const mk = () => { const c = document.createElement('canvas'); c.width = 320; c.height = 400; return c; };
   const body = mk(), b = body.getContext('2d'); b.scale(2, 2);
-  try { drawChar(b, 80, 170, { ...me, x: 80, y: 170, dir, fdir: dir, swing: .18, lunge: .1, moving: false, jz: 0, jn: 0, hurt: 0, say: null, emote: null, brag: null, fz: null, chs: null, sit: -1, gsit: 0, dance: 0, still: 1 }, 0); } catch {}
+  try { drawChar(b, 80, 170, { ...me, x: 80, y: 170, dir, fdir: dir, swing: .18, lunge: .1, moving: false, jz: 0, jn: 0, hurt: 0, say: null, emote: null, brag: null, fz: null, chs: null, sit: -1, gsit: 0, dance: 0, still: 1, aura: '' }   /* 2026-12-04 사용자: 분신엔 스킨 등 뒤 이펙트 안 그림 */, 0); } catch {}
   const sil = mk(), s = sil.getContext('2d'); s.drawImage(body, 0, 0); s.globalCompositeOperation = 'source-in'; s.fillStyle = '#3fb4ff'; s.fillRect(0, 0, 320, 400);
   cv = mk(); const g = cv.getContext('2d');
   for (let k = 0; k < 12; k++) { const a = k / 12 * 6.283; g.drawImage(sil, Math.cos(a) * 6, Math.sin(a) * 6); }   // 외곽선 (3px)
@@ -11732,7 +11732,7 @@ function rsSil(dir) {   // 내 모습 하늘색 실루엣 (시전마다 새로 �
 function lureGhosts(Z, left, mons) {
   const now = clock, dt = Math.min(.1, Math.max(0, now - (Z.lc ?? now))); Z.lc = now; Z.gs ||= []; if (Z.age < .05) RS_SIL.at = Z.sid ||= Math.random();
   if (left > .3 && (Z.nt = (Z.nt || 0) - dt) <= 0) {   // 2026-12-03 사용자: 분신이 여러 군데서 나타나 몬스터를 쏨 (몬스터 3~5칸 떨어진 아무 곳)
-    Z.nt = .09; const live = mons.filter(m => !m.dead && !m.boss), pool = live.filter(m => m.held).length ? live.filter(m => m.held) : live;
+    Z.nt = .15; const live = mons.filter(m => !m.dead && !m.boss), pool = live.filter(m => m.held).length ? live.filter(m => m.held) : live;
     if (pool.length) { const m = pool[Math.floor(Math.random() * pool.length)], a = Math.random() * 6.283, r = (3 + Math.random() * 2) * T, cl = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
       const x = cl(m.x + Math.cos(a) * r, T, (HW - 1) * T), y = cl(m.y + Math.sin(a) * r * .7, 1.5 * T, (HH - 1) * T), sa = a + (Math.random() < .5 ? 1.2 : -1.2);   // 스르륵 들어오는 방향 (몬스터 둘레를 도는 쪽)
       Z.gs.push({ m, x, y, dir: m.x < x ? -1 : 1, t: 0, ix: Math.cos(sa) * 1.6 * T, iy: Math.sin(sa) * T, ox: -Math.cos(sa) * 1.6 * T, oy: -Math.sin(sa) * T }); }
