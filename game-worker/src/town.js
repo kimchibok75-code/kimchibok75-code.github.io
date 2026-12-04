@@ -354,8 +354,8 @@ export class Town extends DurableObject {
     if (!(named || (recent && cg))) return;
     const R = this.botRe ||= { at: 0, who: new Map() }; if (t - R.at < 3000) return;
     let reply = '';
-    if (cg) { if (t - (R.who.get(a.id) || 0) < 60e3) return; R.who.set(a.id, t); reply = `${a.n}님 감사해요! 😊`; }
-    else if (dq) reply = B.doing || '마을 구경 중이에요 🙂';
+    if (cg) { if (t - (R.who.get(a.id) || 0) < 60e3) return; R.who.set(a.id, t); reply = `${a.n}님 감사해요! ` + ['><', '^^7', '헤헤', '😊', '히히 >_<'][Math.floor(Math.random() * 5)]; }
+    else if (dq) reply = (B.doing || '마을 구경 중이에요 🙂') + ['', ' ^^7', ' ><', ' ㅎㅎ'][Math.floor(Math.random() * 4)];
     else return;
     R.at = t;
     await toRooms(this.env, { act: 'bot', op: 'say', text: reply, lv: B.look?.lv || 0 });

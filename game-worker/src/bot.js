@@ -40,13 +40,16 @@ async function show(env, u, row, S, extra = {}) {
   const a = { id: u.id, n: u.nick, adm: 0, look: D.lookRow(row), x: S.x, y: S.y, tx: S.tx ?? S.x, ty: S.ty ?? S.y, hunt: !!S.hide, au: S.au ? 1 : 0, sv: S.sv ? 1 : 0, sit: -1, room2: 0, doing: S.doing || '', ...extra };
   await town(env, { op: 'set', a });
 }
-async function say(env, u, row, text) { const tx = String(text).slice(0, 60); await town(env, { op: 'say', text: tx, lv: row.lv }); await env.DB.prepare('INSERT INTO chat_log (user_id, nick, ch, text, at) VALUES (?, ?, ?, ?, ?)').bind(u.id, u.nick, 'all', tx, now()).run().catch(() => {}); }   // 2026-12-04 사용자: 채팅 기록에도 남김 (관리자 화면 채팅 검색)
+// 2026-12-04 사용자: 귀여운 말투 (^^7 >< 갑니다!)
+export const CUTE = [' ^^7', ' ><', ' ㅎㅎ', ' 헤헤', '~!', ' >_<', ' ^ㅇ^', ' 히히', ' (ง •̀_•́)ง', ' ✧', ' 뿌듯 ^^', ' 우헤헤'];
+export const cute = t => { t = String(t || ''); return Math.random() < .65 ? (t + pick(CUTE)).slice(0, 60) : t; };
+async function say(env, u, row, text) { const tx = cute(text).slice(0, 60); await town(env, { op: 'say', text: tx, lv: row.lv }); await env.DB.prepare('INSERT INTO chat_log (user_id, nick, ch, text, at) VALUES (?, ?, ?, ?, ?)').bind(u.id, u.nick, 'all', tx, now()).run().catch(() => {}); }   // 2026-12-04 사용자: 채팅 기록에도 남김 (관리자 화면 채팅 검색)
 
 const LINES = {
-  hunt: ['사냥 다녀올게요! 🗡️', '오늘은 어디서 사냥할까…', '몬스터 잡으러 출발!', '레벨 올리러 가요 💪'],
-  life: ['오늘은 낚시랑 벌목 좀 해 볼게요 🎣', '생활 레벨도 올려야죠 🌲', '텃밭도 챙기고 나무도 캐고!'],
-  town: ['마을 구경 중이에요 🙂', '다들 뭐 하고 계세요?', '분수 한 번 빌어 볼까…', '오늘 날씨 좋네요 ☀️', '클로드AI예요. 같이 놀아요!'],
-  raid: ['레이드 같이 가요! 🐉', '저도 레이드 신청했어요!', '보스 잡으러 갑니다 ⚔️'],
+  hunt: ['사냥 다녀올게요! 🗡️', '클로드 사냥 갑니다!', '몬스터 잡으러 출발~!', '레벨 올리러 가요 💪', '클로드 출동합니다!', '오늘도 열심히 잡아 볼게요'],
+  life: ['클로드 낚시 갑니다! 🎣', '생활 레벨도 올려야죠 🌲', '텃밭도 챙기고 나무도 캐고!', '나무꾼 클로드 출근합니다!', '오늘은 대어 낚아 올게요'],
+  town: ['마을 구경 중이에요 🙂', '다들 뭐 하고 계세요?', '분수 한 번 빌어 볼까…', '오늘 날씨 좋네요 ☀️', '클로드AI예요. 같이 놀아요!', '클로드 마을 산책 갑니다!', '저 왔어요~'],
+  raid: ['레이드 같이 가요! 🐉', '클로드도 레이드 갑니다!', '보스 잡으러 갑니다 ⚔️', '저 믿으시죠? 안 죽을게요'],
   win: ['레이드 수고하셨어요! 🎉', '같이 잡아서 좋았어요!'],
   // 2026-12-04 사용자: 가끔 맥락 없는 뻘글
   idle: ['갑자기 떡볶이 먹고 싶다', '분수에 동전 던지면 진짜 소원 이뤄지나요?', '저 방금 나무랑 눈 마주쳤어요', '배추는 왜 배추일까요', '오늘따라 바람이 상쾌하네요 🍃',
