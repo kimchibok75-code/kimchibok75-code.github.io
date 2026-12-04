@@ -10734,14 +10734,14 @@ function mwSprayList() {
       sh.push({ dx: Math.cos(ang), dy: Math.sin(ang), v: .75 + h(1) * .6, p: Math.floor(h(2) * MW_SHARD_P.length), c: Math.floor(h(3) * MW_SHARD_C.length), sz: 7 + h(4) * 9, r0: h(5) * 6.28, vr: (h(6) < .5 ? -1 : 1) * (4 + h(6) * 12), wb: h(5) * 6 }); }
     out.push({ i, at: a, x: cx, y: cy, sh }); a += S.gap[0] + mwSprayHash(i, 3) * (S.gap[1] - S.gap[0]);
   }
-  return RD.mwSp = out;
+  RD.mwSpBr = new Set(); RD.mwSpHit = new Set(); return RD.mwSp = out;
 }
 const mwShardAt = (b, q, t) => { const d = MIRROR.spray.v * T * q.v * t; return [b.x + q.dx * d + Math.sin(t * 3 + q.wb) * 6, b.y + q.dy * d]; };
 function mwSprayTick(dt, e, live, D) {
   if (!live || RD.ended || RD.dead) return; const S = MIRROR.spray, ev = RD.mw?.ev; if (ev?.k === 'ult' || ev?.k === 'self') return;
   for (const b of mwSprayList()) {
-    const t = e - b.at - S.warn; if (t < 0 || t > S.life || RD.mwSpHit === b.i) continue;
-    for (const q of b.sh) { const [x, y] = mwShardAt(b, q, t); if (Math.hypot(me.x - x, (me.y - 14) - y) < S.r * T * (q.sz / 12)) { RD.mwSpHit = b.i; if (raidBlock()) break;
+    const t = e - b.at - S.warn; if (t < 0 || t > S.life || RD.mwSpHit?.has(b.i)) continue;
+    for (const q of b.sh) { const [x, y] = mwShardAt(b, q, t); if (Math.hypot(me.x - x, (me.y - 14) - y) < S.r * T * (q.sz / 12)) { (RD.mwSpHit ||= new Set()).add(b.i); if (raidBlock()) break;
       const dmg = raidHitDmg('mspray', RAID_HIT.mspray, D, RD.av, RD.rage); me.hp -= dmg; me.hurt = .2; sfx('hurt'); raidFloat(me.x, me.y - 60, '-' + dmg.toLocaleString(), '#e0a8ff', 15);
       if (me.hp <= 0) { me.hp = 0; RD.dead = true; me.moving = false; raidFloat(me.x, me.y - 80, '쓰러짐…', '#ff7b6b', 18); raidSend(); raidHud(); } break; } }
   }
@@ -10760,7 +10760,7 @@ function mwSprayDraw(now) {
       continue;
     }
     const t = k - S.warn, fade = Math.min(1, (S.life - t) / .6), my = b.y + 1.3 * T;
-    if (RD.mwSpBr !== b.i) { RD.mwSpBr = b.i; sfx('glass'); mwShatter(b.x, my - 1.6 * T, 22, '#f0d8ff'); mwSpark(b.x, my - 1.6 * T, 30, '#ffe6ff', 420, 4); RD.shake = Math.max(RD.shake, 3); }
+    if (!(RD.mwSpBr ||= new Set()).has(b.i)) { RD.mwSpBr.add(b.i); sfx('glass'); mwShatter(b.x, my - 1.6 * T, 22, '#f0d8ff'); mwSpark(b.x, my - 1.6 * T, 30, '#ffe6ff', 420, 4); RD.shake = Math.max(RD.shake, 3); }
     if (t < .35) { const p = t / .35; ctx.save(); ctx.globalCompositeOperation = 'lighter'; mwDot(b.x, my - 1.6 * T, (2.4 + p * 7) * T, 'rgba(255,240,255,1)', (1 - p)); ctx.strokeStyle = `rgba(255,225,255,${1 - p})`; ctx.lineWidth = 8 * (1 - p) + 1; ctx.beginPath(); ctx.ellipse(b.x, my - 1.6 * T, (1 + p * 6) * T, (1 + p * 6) * T * .8, 0, 0, 7); ctx.stroke(); ctx.restore(); }
     for (const q of b.sh) {
       const [x, y] = mwShardAt(b, q, t), rot = q.r0 + q.vr * t, sz = q.sz, [fc, sc] = MW_SHARD_C[q.c], tw = .55 + .45 * Math.sin(now / 70 + q.wb * 9);
