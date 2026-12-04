@@ -18473,7 +18473,7 @@ const matImg = (id, cls = 'mt-ic') => FOOD_BY[id]?.big ? crIcon(id, cls) : `<img
 function matShow(map, float = true, pre = '💎') {
   if (!map) return; for (const [id, n] of Object.entries(map)) { const m = MAT_BY[id]; if (!m || !(n > 0)) continue;
     if (float && !$('#app').hidden) townFloat(me.x - 18, me.y - 74, `💎 ${m.n} +${n}`, '#ffe9a8');
-    sysMsg(`${pre} ${m.n} +${n} (생활가방 → ${m.type === '전리품' || m.type === '보스 소재' ? '전리품' : '제작 재료'})`); if (m.type === '보스 소재' || m.v >= 5000) toast(`${pre} ${m.n} 획득!`); }
+    sysMsg(`${pre} ${m.n} +${n} (생활가방 → ${m.type === '전리품' || m.type === '보스 소재' ? '전리품' : '제작 재료'})`); if (m.type !== '전리품' && m.type !== '보스 소재' && m.v >= 5000) toast(`${pre} ${m.n} 획득!`); }   /* 2026-12-04 사용자: 전리품 · 보스 소재는 가운데 위 팝업 없이 (머리 위 · 기록만) */
 }
 // 생활 경험치를 받았을 때: 머리 위 숫자 + 레벨업 알림 (서버 응답 lx = {k, got, cut, up, lv} 또는 그 목록)
 // 2026-12-02 사용자: 생활 무엇을 하든 머리 위에 'XP 고정+기간제' (고정 = 기본 + 스킨 · 장신구 · 가구 · 미식 · 칭호 · 도감, 기간제 = 분수 버프 · 축복 · 쿠폰 · 요리)
