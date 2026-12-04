@@ -737,10 +737,10 @@ export const jfxEmb = drawEmb;   // 전직 성공 연출도 같은 문양 그리
 // ── 2026-12-03 🏹 래피드슈터 (하늘색 · 백색): 과한 빛 · 폭발 대신 얇고 긴 화살 줄기와 잔상으로 속도감 ──
 const RS = '#3fb4ff', RSL = '#9fdcff', RSD = '#2d8fd0';   // 2026-12-03 사용자: 더 하늘색으로 (흰빛 줄임)
 // 화면에서만 쏘는 얇은 화살 한 줄기 (x0,y0 → x1,y1, 피해 없음)
-export function jfxStreak(x0, y0, x1, y1, life = .16) {
+export function jfxStreak(x0, y0, x1, y1, life = .16, w = 1) {   // w = 굵기 배율 (2026-12-04 질풍 유인 분신 화살은 굵게)
   add(FX, { life, d: (g, p) => { const k = ease(p), hx = x0 + (x1 - x0) * k, hy = y0 + (y1 - y0) * k, L = .35, tx = x0 + (x1 - x0) * Math.max(0, k - L), ty = y0 + (y1 - y0) * Math.max(0, k - L);
-    g.lineCap = 'round'; g.strokeStyle = RS; g.globalAlpha = (1 - p) * .45; g.lineWidth = 4.5; g.beginPath(); g.moveTo(tx, ty); g.lineTo(hx, hy); g.stroke();
-    g.strokeStyle = RSL; g.globalAlpha = (1 - p * .6); g.lineWidth = 1.6; g.beginPath(); g.moveTo(tx, ty); g.lineTo(hx, hy); g.stroke(); } });
+    g.lineCap = 'round'; g.strokeStyle = RS; g.globalAlpha = (1 - p) * .45; g.lineWidth = 4.5 * w; g.beginPath(); g.moveTo(tx, ty); g.lineTo(hx, hy); g.stroke();
+    g.strokeStyle = RSL; g.globalAlpha = (1 - p * .6); g.lineWidth = 1.6 * w; g.beginPath(); g.moveTo(tx, ty); g.lineTo(hx, hy); g.stroke(); } });
 }
 export function jfxLureCast(x, y) { ringL(GR, x, y, RS, 30, SANCT_R * 1.2, .7, 0, 4); ringL(GR, x, y, RSL, 10, SANCT_R * .7, .5, .1, 3); sparks(FX, x, y - 30, RSL, 12, 220, .5); }
 export function jfxLureEnd(x, y) { ringL(GR, x, y, RSL, SANCT_R, 20, .5, 0, 3); }

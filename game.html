@@ -11745,7 +11745,7 @@ function lureGhosts(Z, left, mons) {
     let px = G.x, py = G.y, A = 1;
     if (k < IN) { const f = ez(k / IN); px += G.ix * (1 - f); py += G.iy * (1 - f); A = f; }
     else if (k > IN + ST) { const f = ez(Math.min(1, (k - IN - ST) / OUT)); px += G.ox * f; py += G.oy * f; A = 1 - f; }
-    if (!G.shot && k >= IN) { G.shot = 1; if (!m.dead) { jfxStreak(px + G.dir * 14, py - 32, m.x, m.y - 18 * m.d.s, .12); if (HT) { m.hitT = .05; if (Math.random() < .25) sfx('hit'); } } }
+    if (!G.shot && k >= IN) { G.shot = 1; if (!m.dead) { for (const [oy, ty, lf] of [[-6, -8, .12], [0, 0, .14], [6, 8, .16]]) jfxStreak(px + G.dir * 14, py - 32 + oy, m.x, m.y - 18 * m.d.s + ty, lf, 2.2);   /* 2026-12-04 사용자: 굵게 · 3발 */ if (HT) { m.hitT = .05; if (Math.random() < .25) sfx('hit'); } } }
     if (G.shot === 1 && k >= IN + .1) { G.shot = 2; if (!m.dead) jfxSoftHit(m.x, m.y - 18 * m.d.s, 14); }
     const sil = rsSil(G.dir), vx = k < IN ? G.ix : G.ox, vy = k < IN ? G.iy : G.oy, mv = k < IN || k > IN + ST;
     if (mv) for (const [o, a] of [[.22, .18], [.11, .35]]) { ctx.globalAlpha = A * a; ctx.drawImage(sil, px + vx * o - 80, py + vy * o - 170, 160, 200); }   // 지나온 쪽으로 옅은 잔상
