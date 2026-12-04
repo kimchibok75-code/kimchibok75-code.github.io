@@ -5,7 +5,7 @@
 //   - 경매장 · 모험가 길드는 쓰지 않음, 랭킹에는 들어감
 // 두뇌는 Durable Object ClaudeBot 하나가 BOT.tick초마다 깨어나 한 번씩 생각함. 크론(5분)이 꺼져 있으면 다시 켬
 import { FIELDS, POTS, GACHA, PULL_NS, gachaCostN, gachaCap, skCostN, skAllMax, itemPower, SLOTS, ENH_COST, ENH_MAX, enhNeed, wishCost, wishReadyAt,
-  HATS, EYE_SKINS, SUITS, WSKINS, HAIRS, HAIR_COLORS, TAG_COLORS, RAID, RAID_BOSS, derive, LV_CAP, itemName, guideProg, T, BADGES, hasBadge, CLASSES } from '../../assets/js/game-rules.js';
+  HATS, EYE_SKINS, SUITS, WSKINS, HAIRS, HAIR_COLORS, TAG_COLORS, RAID, RAID_BOSS, derive, LV_CAP, itemName, guideProg, T, BADGES, hasBadge, CLASSES, AURA_SETS, auraOk } from '../../assets/js/game-rules.js';
 import { NODES, FISH_AT, waterIn } from '../../assets/js/game-map.js';
 import { canHouseD, DW, DH } from '../../assets/js/game-dong.js';
 
@@ -105,6 +105,8 @@ export async function botTick(env, store) {
     if (t > S.raid + RAID.max + 8e3 || (st.run !== S.raid && t > S.raid + 5e3)) {
       const r = await act(env, u, '/api/raid/claim', { start: S.raid });
       if (!r.error && r.raid && !r.raid.fail && Math.random() < .6) { C = await charOf(env, u); await say(env, u, C.row, fresh(LINES.win)); }
+      const nk = (r.raid?.skins || []).filter(x => x.n === 1).map(x => x.skin);   // 2026-12-04 사용자: 레이드 스킨 얻으면 바로 끼기
+      if (nk.length) { C = await charOf(env, u); await wearKeys(env, u, C.c, nk); C = await charOf(env, u); await say(env, u, C.row, pick(['레이드 스킨 받았어요! 바로 입어 봤어요 ✨', '새 레이드 스킨 어때요? 헤헤', '득템! 바로 장착했어요 ^^7', '레이드 보상 스킨 입었어요 >< 예쁘죠?'])); S.lookAt = Math.max(S.lookAt || 0, t + 60 * 60e3); }
       S.raid = 0; S.mode = ''; S.until = 0;
     } else { await store.put('s', S); return; }
   } else {
@@ -142,7 +144,8 @@ export async function botTick(env, store) {
   if (c.lv > (S.lv || 0)) { if (S.lv && c.lv % 5 === 0) await say(env, u, C.row, `레벨 ${c.lv} 됐어요! 🎉`); S.lv = c.lv; }
 
   // 3) 코디 (가끔): 스킨 사기 · 갈아입기 · 헤어 · 이름표 색
-  if (t > (S.lookAt || 0)) { S.lookAt = t + rnd(40, 90) * 60e3; const k = await dress(env, u, c); if (k) { C = await charOf(env, u); if (Math.random() < .5) await say(env, u, C.row, k); } }
+  if (t > (S.lookAt || 0)) { S.lookAt = t + rnd(40, 90) * 60e3; const k = await dress(env, u, c, S); if (k) { C = await charOf(env, u); if (Math.random() < .7) await say(env, u, C.row, k); } }
+  else if (S.mode === 'town' && !S.shopAt && t > (S.shopNext || 0)) { S.shopNext = t + rnd(30, 60) * 60e3; S.lookAt = 0; }   // 마을 구경 때 가끔 스킨샵 들름
 
   // 3-1) 📘 가이드 퀘스트 (2026-12-04 사용자: 성실하게) — 마을에서 손으로 해야 하는 단계면 사냥 · 생활 대신 마을에 머묾
   let gNeed = false; for (let k = 0; k < 3; k++) gNeed = await guide(env, u, S, t);   // 한 번에 몇 단계씩 (하기 → 보상 받기)
@@ -268,16 +271,42 @@ async function pickBest(env, u, c) {
   await act(env, u, '/api/gacha/done', { take });
 }
 // 코디: 살 수 있는 스킨을 가끔 하나 사고(사면 바로 입음), 가진 것끼리 섞어 입기 · 헤어 · 이름표 색
-async function dress(env, u, c) {
-  const owned = new Set(c.hats || []), budget = c.gold * .08;
+// 스킨 키 하나 → 그 칸에 입기 (모자 · 눈 · 의상 · 무기)
+function slotOf(k) { if (k.startsWith('eye:')) return ['eyes', k.slice(4)]; if (k.startsWith('suit:')) return ['suit', k.slice(5)]; if (k.startsWith('wsk:')) { const [, t, id] = k.split(':'); return ['wsk', id, t]; } return ['hat', k]; }
+function lookOf(c) { return { hat: c.hat || 'none', eyes: c.eyes || 'dot', suit: c.suit || '', wsk: { ...(c.wsk || {}) }, hair: c.hair, hairC: c.hairC ?? c.hair_c, hatHair: c.hatHair !== false }; }
+async function wearKeys(env, u, c, keys) {
+  const L = lookOf(c);
+  for (const k of keys) { const [f, id, t] = slotOf(k); if (f === 'wsk') L.wsk[t] = id; else L[f] = id; }
+  await look(env, u, L);
+  const sets = Object.keys(AURA_SETS).filter(id => auraOk(c.hats || [], id)); if (sets.length) { const want = keys.map(k => slotOf(k)[1]).find(id => sets.includes(id)); if (want) await act(env, u, '/api/aura', { k: want }); }
+}
+// 2026-12-04 사용자: 스킨샵 가서 스킨도 사고 끼고. 가진 것 중 세트로 맞춰 입기 (세트 이펙트도)
+async function dress(env, u, c, S) {
+  const owned = new Set(c.hats || []), budget = c.gold * .3;
   const shop = [...HATS.filter(h => h.price && !h.raid && !h.fk).map(h => [h.id, h.price, h.n]), ...EYE_SKINS.filter(e => e.price && !e.raid && !e.fk).map(e => ['eye:' + e.id, e.price, e.n]),
     ...SUITS.filter(s => s.price && !s.raid && !s.fk).map(s => ['suit:' + s.id, s.price, s.n]), ...WSKINS.filter(w => w.price && !w.raid && !w.fk).map(w => [`wsk:${w.t}:${w.id}`, w.price, w.n])]
     .filter(([id, p]) => !owned.has(id) && p <= budget);
   let said = '';
-  if (shop.length && Math.random() < .7) { const [id, , n] = pick(shop); const r = await act(env, u, '/api/skin', { id }); if (!r.error) said = `새로 산 ${String(n).replace(/^\S+\s/, '')} 어때요? ✨`; }
+  if (shop.length && S && (S.mode === 'town' || !S.mode)) {   // 마을에 있을 때만: 스킨샵 문 앞까지 걸어가서 삼
+    const tx = (51.5 + Math.random() * 2 - 1) * 32, ty = 27.6 * 32; await town(env, { op: 'go', x: S.x, y: S.y, tx, ty }); S.x = S.tx = tx; S.y = S.ty = ty;
+    S.doing = pick(['스킨샵에서 옷 고르는 중이에요 👕', '스킨샵 구경 중이에요! 뭐 살까~', '새 옷 사러 왔어요 ><']);
+    // 같은 세트를 이어서 사는 걸 좋아함 (이미 가진 세트 조각이 있으면 그 세트 먼저)
+    const base = k => slotOf(k)[1], have = new Map(); for (const k of owned) have.set(base(k), (have.get(base(k)) || 0) + 1);
+    shop.sort((a, b) => (have.get(base(b[0])) || 0) - (have.get(base(a[0])) || 0) || Math.random() - .5);
+    const bought = [];
+    for (const [id, , n] of shop.slice(0, Math.random() < .4 ? 2 : 1)) { const r = await act(env, u, '/api/skin', { id }); if (!r.error) bought.push([id, n]); }
+    if (bought.length) { const C0 = await charOf(env, u); await wearKeys(env, u, C0.c, bought.map(x => x[0])); said = pick([`새로 산 ${String(bought[0][1]).replace(/^\S+\s/, '')} 어때요? ✨`, `스킨샵에서 ${String(bought[0][1]).replace(/^\S+\s/, '')} 샀어요! 헤헤`, `${String(bought[0][1]).replace(/^\S+\s/, '')} 질렀어요 >< 지갑 텅텅`]); }
+  }
   const C = await charOf(env, u); if (!C) return said; const h = C.c.hats || [];
-  const hats = h.filter(x => !x.includes(':')), eyes = ['dot', ...h.filter(x => x.startsWith('eye:')).map(x => x.slice(4))], suits = ['', ...h.filter(x => x.startsWith('suit:')).map(x => x.slice(5))], wk = t => ['', ...h.filter(x => x.startsWith(`wsk:${t}:`)).map(x => x.split(':')[2])];
-  await look(env, u, { hat: pick(hats.length ? hats : ['none']), eyes: pick(eyes), suit: pick(suits), wsk: { sword: pick(wk('sword')), bow: pick(wk('bow')), staff: pick(wk('staff')) }, hair: pick(HAIRS).id, hairC: pick(HAIR_COLORS), hatHair: Math.random() < .6 });
+  if (!said) {   // 안 샀으면 가진 것으로 갈아입기: 60%는 가장 많이 모은 세트로 맞춰 입음
+    const groups = new Map(); for (const k of h) { if (k === 'clear' || k.startsWith('acc:') || k.startsWith('lsk:')) continue; const b = slotOf(k)[1]; if (!groups.has(b)) groups.set(b, []); groups.get(b).push(k); }
+    const sets = [...groups.entries()].filter(([, v]) => v.length >= 2).sort((a, b) => b[1].length - a[1].length);
+    if (sets.length && Math.random() < .6) await wearKeys(env, u, C.c, pick(sets.slice(0, 3))[1]);
+    else {
+      const hats = h.filter(x => !x.includes(':')), eyes = ['dot', ...h.filter(x => x.startsWith('eye:')).map(x => x.slice(4))], suits = ['', ...h.filter(x => x.startsWith('suit:')).map(x => x.slice(5))], wk = t => ['', ...h.filter(x => x.startsWith(`wsk:${t}:`)).map(x => x.split(':')[2])];
+      await look(env, u, { hat: pick(hats.length ? hats : ['none']), eyes: pick(eyes), suit: pick(suits), wsk: { sword: pick(wk('sword')), bow: pick(wk('bow')), staff: pick(wk('staff')) }, hair: pick(HAIRS).id, hairC: pick(HAIR_COLORS), hatHair: Math.random() < .6 });
+    }
+  }
   if (Math.random() < .3) await act(env, u, '/api/tagc', { c: pick(TAG_COLORS) });
   { const C2 = await charOf(env, u), cc = C2?.c; if (cc) {   // 2026-12-04 사용자: 칭호 · 뱃지도 종종 바꿈
     const ts = cc.life?.titles || []; if (ts.length && Math.random() < .6) await act(env, u, '/api/title', { id: pick(ts) });
