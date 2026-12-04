@@ -2281,7 +2281,7 @@ export const RAID_STILL = { sec: 6, warn: 1.5, hit: .5, r: 1.6 };
 // 레드 드래곤 '불바다': 맵 전체가 달아올라 지속 피해 (피할 수 없음). 예고 2초 · 6초 동안 0.5초마다 최대 체력 1% (= 12%)
 //   2026-12-04 유저 의견(급강하 뒤 바로 불바다 · 못 피하는 공격 연속): 급강하와 급강하 사이 한가운데에만, 앞뒤로 gap초 넘게 떨어질 때만. 화상은 안 붙임
 export const RD_HEAT = { warn: 2, dur: 6, tick: .5, hit: .01, gap: 10 };
-export const RAID_HIT = { lrush: .38, lfloor: .2, mbeam: .36, mshat: .14, mrefl: .6, mleap: .22, msplit: .5, mray: .07, mshot: .3, mspray: .05,  doom: .5, rstep: .3, ramp: .38, dive: RDIVE.hit, breath: .36, meteor: .3, tail: .4, roar: .12, slam: .4, rock: .28, swing: .36, quake: .34, charge: .45, spin: .32, frost: .3, beam: .42, nova: .36 };
+export const RAID_HIT = { lrush: .38, lfloor: .2, mbeam: .36, mshat: .07,   /* 2026-12-05 사용자: 산산조각(원형 파형 3번) 피해 절반 */ mrefl: .6, mleap: .22, msplit: .5, mray: .07, mshot: .3, mspray: .05,  doom: .5, rstep: .3, ramp: .38, dive: RDIVE.hit, breath: .36, meteor: .3, tail: .4, roar: .12, slam: .4, rock: .28, swing: .36, quake: .34, charge: .45, spin: .32, frost: .3, beam: .42, nova: .36 };
 // 2026-11-22 서리 해골 군주 · 해골 병사. 해골 체력 = 참가자 평균 초당 피해 × hpSec(5초) × 종류 배율
 //   마릿수는 인원에 맞춤 (사용자: 혼자도 깰 수 있게): 혼자 3 · 2명 4 · 3명 5 · 4명 6 · 5명부터 7. 거인은 5마리 이상일 때만
 //   해골이 하나라도 살아 있으면 서리 해골 군주가 1초에 최대 체력의 heal만큼 회복. 해골 공격 피해 = 내 최대 체력 × dmg
@@ -2291,7 +2291,7 @@ export const RAID_HIT = { lrush: .38, lfloor: .2, mbeam: .36, mshat: .14, mrefl:
 export const MIRROR = {
   ar: { x0: 1.5, x1: 26.5, y0: 10.6, y1: 20.2 }, home: [14, 9], edge: { x0: .8, x1: 27.2, y0: 6.6, y1: 20.6 },   // edge = 맵 끝 (도약 · 반사광)
   spray: { first: 10, gap: [3.5, 6], warn: .9, n: [14, 20], v: 9.5, r: .45, life: 4.5 },   // 2026-12-04 사용자: 자잘한 괴롭힘 — 구석 거울이 깨져 맵 전체로 파편이 방사형으로 (작은 피해 · 막기 가능)
-  hpMul: 1.68, drainMul: 2.2,                      // 보스 체력 = 보통 레이드 × 2.4 · 저절로 깎이는 속도 ÷ 2.2 (페이즈 · 기믹을 다 겪게 약 2분, 5분 안에)
+  hpMul: .672, drainMul: 2.2,   /* 2026-12-05 사용자: 지금 수준에서 60% 줄임 (1.68 × .4) */                      // 보스 체력 = 보통 레이드 × 2.4 · 저절로 깎이는 속도 ÷ 2.2 (페이즈 · 기믹을 다 겪게 약 2분, 5분 안에)
   ph: [.7, .3],                                   // 2페이즈 70% · 3페이즈 30% (한 번 들어가면 안 돌아감)
   cd: { 1: [1.6, 2.4], 2: [1.3, 2], 3: [1, 1.6] },   // 일반 패턴 사이 (초, 패턴이 끝난 뒤부터) 2026-12-04 사용자: 너무 김 → 줄임 (예전 4.4~5.8 · 3.8~5.2 · 3~4.2)
   sp: { 2: [20, 26], 3: [14, 19] }, spFirst: 4,   // 특수 기믹 간격 (2페이즈 들어가고 spFirst초 뒤 첫 기믹)
@@ -2302,7 +2302,7 @@ export const MIRROR = {
   split: { warn: 2.6, show: .6 },                                    // 2026-11-28 거울 분할: 맵을 세로로 갈라 한쪽 절반에 피해 · 그동안 모두 좌우 반전
   self: { dur: 15, hpSec: 6, heal: 1, grog: 5, fail: .5, intro: 1.2, help: 5, helpK: .4,   // help초 뒤부터 도우미 주민이 진짜 분신을 때림 (주민 초당 피해 × helpK)
     pos: [[3.6, 7.2], [24.2, 7.2], [4.2, 17.6], [24.4, 17.6]] },   // 2026-11-28 사용자: 분신 4개를 네 귀퉁이에 (발 자리, 칸)   // 일그러진 자아: 정답 분신 체력 = 평균 초당 피해 × hpSec × 인원 보정 · 오답 회복 배율 heal (100%)
-  ray: { n: [10, 13], warn: 3, dur: 5, w: .65, tick: .5, safeN: [2, 2], safeR: 2.9 },   // 무한 반사 (전맵기, 2026-11-28 맵 벽에서 벽으로 크게 튕김) · 0.5초마다 최대 체력 %
+  ray: { n: [10, 13], warn: 3, dur: 3,   /* 2026-12-05 사용자: '초록 구역 안에 있으세요' 더 짧게 (5 → 3초) */ w: .65, tick: .5, safeN: [2, 2], safeR: 2.9 },   // 무한 반사 (전맵기, 2026-11-28 맵 벽에서 벽으로 크게 튕김) · 0.5초마다 최대 체력 %
   jail: { dur: 10, hpSec: 3.5, fail: .5 },                          // 거울 감옥: 감옥 체력 = 평균 초당 피해 × hpSec × 인원 보정
   ult: { helpK: .5, at: .1, dur: 20, n: 6, hpSec: 2.4, every: 1.5, warn: 1.2, w: .7, fail: .8, grog: 10, intro: 2 },   // 마지막 거울
   crowd: n => Math.max(1, Math.pow(Math.max(1, n), .7)),            // 참여 인원 보정

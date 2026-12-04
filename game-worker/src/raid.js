@@ -340,7 +340,7 @@ export class Raid extends DurableObject {
     M.ev = null; M.ent = {}; M.inv = 0; M.ans = '';
     if (k === 'self') { if (ok) M.grog = t + MIRROR.self.grog * 1000; this.all({ t: 'mwr', k, ok: ok ? 1 : 0, dmg: ok ? 0 : MIRROR.self.fail, now: t }); }
     if (k === 'jail') this.all({ t: 'mwr', k, ok: ok ? 1 : 0, tg: ok ? [] : left, dmg: MIRROR.jail.fail, now: t });
-    if (k === 'ult') { M.ult = 2; if (ok) M.grog = t + MIRROR.ult.grog * 1000; this.all({ t: 'mwr', k, ok: ok ? 1 : 0, dmg: ok ? 0 : MIRROR.ult.fail, now: t }); }
+    if (k === 'ult') { M.ult = 2; if (ok) M.grog = t + 3600e3;   /* 2026-12-05 사용자: 마지막 거울을 다 깨면 그로기가 안 풀림 → 그대로 끝냄 */ this.all({ t: 'mwr', k, ok: ok ? 1 : 0, dmg: ok ? 0 : MIRROR.ult.fail, now: t }); }
     if (extra.cancel) this.all({ t: 'mwr', k, ok: 0, cancel: 1, now: t });
     M.next = Math.max(M.next, t + 2200);
     this.tell(R, t);
@@ -375,8 +375,8 @@ export class Raid extends DurableObject {
     if (t < M.grog || t < M.next) return;
     let nev = null;
     if (M.ph >= 2 && M.spAt && t >= M.spAt) {   // 특수 기믹 (같은 기믹 연속 없음)
-      const ks = ['self', 'ray'].filter(x => x !== M.lastSp)   /* 2026-11-28 사용자: 거울 감옥 삭제 */.sort(() => Math.random() - .5);
-      for (const x of ks) { nev = mwSpecial(R, t, x); if (nev) { M.lastSp = x; break; } }
+      const ks = ['self', 'ray'].filter(x => x !== M.lastSp && !(x === 'self' && M.selfDone))   /* 2026-12-05 사용자: 일그러진 자아(분신)는 레이드 중 한 번만 */   /* 2026-11-28 사용자: 거울 감옥 삭제 */.sort(() => Math.random() - .5);
+      for (const x of ks) { nev = mwSpecial(R, t, x); if (nev) { M.lastSp = x; if (x === 'self') M.selfDone = 1; break; } }
       const sp = MIRROR.sp[M.ph] || MIRROR.sp[2]; M.spAt = t + mwR(sp[0], sp[1]) * 1000;
     }
     if (!nev) { const ks = ['beam', 'shat', 'refl', 'leap', 'split'].filter(x => x !== M.last); for (let i = 0; i < 4 && !nev; i++) { const x = pick(ks); nev = mwNormal(R, t, x); if (nev) M.last = x; } }

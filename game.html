@@ -113,7 +113,8 @@ a.cbg { color: #1e6fe0; font-weight: 800; text-decoration: underline; cursor: po
 #liveBanner.fake::after { content: '매일 밤 9시부터 11시까지\A경험치·골드 1.5배 · 마을 걷기 1.2배\A\A방송이 없어서 아쉬운 분들을 위해 만들었어요.\A실제 방송 효과보다는 적은 효과예요.'; white-space: pre; position: absolute; left: 50%; top: calc(100% + 8px); transform: translateX(-50%); padding: 9px 12px; border-radius: 10px; background: #1f2a3a; color: #fff; font-size: 13px; font-weight: 600; line-height: 1.5; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,.25); opacity: 0; visibility: hidden; transition: opacity .15s; z-index: 5; pointer-events: none; }
 #liveBanner.fake:hover::after, #liveBanner.fake.on::after { opacity: 1; visibility: visible; }
 .gather-board { position: absolute; top: 58px; left: 50%; transform: translateX(-50%); z-index: 6; width: min(270px, 65vw); padding: 9px 11px; border: 1.5px solid #cfd2bf; border-radius: 14px; background: #fbfaf3; color: #2d3328; box-shadow: 0 6px 18px rgba(30,40,20,.22); font: inherit; }
-body.hunting .gather-board { display: none !important; }   /* 2026-12-04 사용자: 채집 구역에서 퀵으로 전리품 던전 · 사냥터 · 레이드에 가면 위쪽 남은 시간 칸이 따라오던 것 */
+body.hunting .gather-board { display: none !important; }
+@media (max-width: 760px) { .gather-board { left: 8px; transform: none; width: min(230px, 58vw); padding: 7px 9px; } }   /* 2026-12-05 사용자: 휴대폰 깊은 숲 · 바위 골짜기 남은 시간 칸을 왼쪽으로 (가운데에서 다른 메뉴를 가렸음) */   /* 2026-12-04 사용자: 채집 구역에서 퀵으로 전리품 던전 · 사냥터 · 레이드에 가면 위쪽 남은 시간 칸이 따라오던 것 */
 .gather-board header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .gather-board h2 { margin: 0; font-size: 15px; }
 .gather-board button { font: inherit; font-size: 12px; font-weight: 800; padding: 6px 9px; border: 1px solid #cfd2bf; border-radius: 8px; background: white; color: inherit; cursor: pointer; white-space: nowrap; }
@@ -2629,6 +2630,23 @@ body.clone #app > :not(.stage), body.clone #chat, body.clone .hud, body.clone #q
 }
 /* ───── 2026-11-20 휴대폰 화면 정리 (760px 이하만) ───── */
 .menuBtn, .menuPop { display: none; }
+
+/* 2026-12-05 사용자: PC도 휴대폰처럼 오른쪽 위 '메뉴' (관리자 · 랭킹 · 홈페이지 · 설정 · 업데이트). 위쪽 홈 · 설정 단추와 오른쪽 관리자 · 랭킹 단추는 메뉴 안으로 */
+@media (min-width: 761px) {
+  .menuBtn { display: grid; position: relative; }
+  .menuBtn .dot { position: absolute; top: -4px; right: -4px; width: 12px; height: 12px; border-radius: 50%; background: var(--kimchi); border: 2px solid #fff; }
+  .menuBtn[aria-expanded="true"] { background: #fff1c9; }
+  .menuPop:not([hidden]) { display: grid; gap: 6px; padding: 6px; margin: 0; border-radius: 14px; background: rgba(31, 42, 58, .14); position: absolute; top: 0; right: calc(100% + 6px); z-index: 5; }
+  .menuPop .iconbtn { position: relative; }
+  .menuPop .iconbtn[data-n]::after { content: attr(data-n); position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: var(--kimchi); color: #fff; font-size: 11px; font-weight: 800; display: grid; place-items: center; border: 2px solid #fff; }
+  .side > #admBtn, .side > #rankBtn { display: none; }
+  #stage .hud #homeBtn, #stage .hud #setBtn { display: none; }
+  #stage .hud #fsBtn { right: 0; }
+  #stage .hud { padding-right: 46px; }
+}
+.menuPop .mi { font-size: 22px; line-height: 1; display: grid; place-items: center; }
+.lb-furn { position: relative; }
+.lb-brag { position: absolute; right: 4px; bottom: 4px; width: 26px; height: 26px; padding: 0; border: 1px solid #cfd2bf; border-radius: 8px; background: #fff; font-size: 13px; line-height: 1; cursor: pointer; display: grid; place-items: center; }   /* 2026-12-05 생활가방 💬 채팅 자랑 */
 @media (max-width: 760px) {
   /* 위쪽: 위치 표시 없앰 · 홈·설정은 ☰ 메뉴 안으로 → 왼쪽 위는 돈 · 가이드 · 임무만 */
   .hud #placeChip, .hud #homeBtn, .hud #setBtn { display: none; }
@@ -16562,10 +16580,12 @@ function meBadgeSync() {
 // ───────── 휴대폰 점프·공격 버튼 (2026-11-19) ─────────
 // 점프 = C (공중에서 한 번 더 = 더블 점프), 공격 = Z (사냥터에서는 꾹 누르면 계속). 레이드에서는 공격 버튼 숨김
 // ───── 2026-11-20 휴대폰 ☰ 메뉴: 관리자 · 오늘 의뢰 · 가이드 · 랭킹 · 홈페이지 · 설정 (누르면 바로가기·자동 위로 펼쳐짐) ─────
-const MENU = [['admBtn', 'admin', '관리자'], ['rankBtn', 'rank', '랭킹'], ['homeBtn', 'home', '홈페이지'], ['setBtn', 'settings', '설정']];
+const MENU = [['admBtn', 'admin', '관리자'], ['rankBtn', 'rank', '랭킹'], ['homeBtn', 'home', '홈페이지'], ['setBtn', 'settings', '설정'], ['updBtn', '', '업데이트', '📝']];
+{ const b = document.createElement('button'); b.id = 'updBtn'; b.type = 'button'; b.style.display = 'none'; b.onclick = () => { if (RD) return toast('레이드가 끝난 뒤에 볼 수 있어요'); openHall('upd'); }; document.body.append(b); }   // 2026-12-05 사용자: 메뉴 → 업데이트 = 마을회관 업데이트 탭을 그 자리에서 바로 (회관까지 걷지 않음)
 function menuRender() {
-  $('#menuPop').innerHTML = MENU.filter(([id]) => !$('#' + id).hidden).map(([id, icon, n]) => { const o = $('#' + id);
-    return `<button type="button" class="iconbtn lb" data-m="${id}"${o.dataset.n ? ` data-n="${o.dataset.n}"` : ''}><img class="shortcut-art" src="assets/img/town/menu-${icon}.webp?v=__BUILD__" alt=""><small>${n}</small></button>`; }).join('');
+  $('#menuPop').innerHTML = MENU.filter(([id]) => $('#' + id) && !$('#' + id).hidden).map(([id, icon, n, emo]) => { const o = $('#' + id);
+    return `<button type="button" class="iconbtn lb" data-m="${id}"${o.dataset.n ? ` data-n="${o.dataset.n}"` : ''}>${emo ? `<span class="mi">${emo}</span>` : `<img class="shortcut-art" src="assets/img/town/menu-${icon}.webp?v=__BUILD__" alt="">`}<small>${n}</small></button>`; }).join('');
+  iconize($('#menuPop'));
 }
 function menuOpen(on) { $('#menuPop').hidden = !on; $('#menuBtn').setAttribute('aria-expanded', String(on)); if (on) menuRender(); }
 $('#menuBtn').onclick = () => menuOpen($('#menuPop').hidden);
@@ -17209,14 +17229,14 @@ function openLifeBag(tab = LB.tab, keep) {
     const card = m => { const q = matQty(me, m.id), ex = foodSoon(me, m.id), F = FOOD_BY[m.id]; return `<div class="fcard mt-card${q ? '' : ' none'}" title="${esc(m.n)} · ${fmtN(q)}개${F ? ` · ${foodTxt(F)} ${foodMin(F)}분` : ''}">${crIcon(m.id, 'mt-ic')}<b>${esc(m.n)}</b><em>${q ? `${fmtN(q)}개` : '0개'}</em>${q && ex ? `<small class="cf-wear">⏳ ${wearTxt(ex)}</small>` : ''}${F && q ? `<button type="button" class="btn sm main lb-eat" data-x="eat:${m.id}">🍽️ 먹기</button>` : ''}</div>`; };   // 2026-11-26 사용자: 가방에서 바로 먹기
     if (!C.some(([, A]) => A.length)) return '<p class="muted lb-none">요리 재료 없음</p>';
     return `${C.filter(([, A]) => A.length).map(([t, L2]) => `<div class="bs-sec">${t}</div><div class="fbag lb-grid">${L2.map(card).join('')}</div>`).join('')}`; };
-  const ldishH = () => { const H = [...(L.ldi || [])].sort((x, y) => y.s - x.s), card = x => { const d = LDISH_BY[x.d]; return d ? `<div class="gm-c">${ldImg(d, 'ld-ci')}<div><b>${esc(d.n)}</b><div class="ld-ops">${ldOptHtml(x.o)}</div></div><span class="lb-ldb"><button type="button" class="btn sm main" data-x="ldeat:${x.k}">먹기</button><button type="button" class="btn sm" data-x="lddrop:${x.k}" title="버리기">🗑️</button></span></div>` : ''; };
+  const ldishH = () => { const H = [...(L.ldi || [])].sort((x, y) => y.s - x.s), card = x => { const d = LDISH_BY[x.d]; return d ? `<div class="gm-c">${ldImg(d, 'ld-ci')}<div><b>${esc(d.n)}</b><div class="ld-ops">${ldOptHtml(x.o)}</div></div><span class="lb-ldb"><button type="button" class="btn sm main" data-x="ldeat:${x.k}">먹기</button><button type="button" class="btn sm" data-x="ldbrag:${x.k}" title="채팅에 자랑하기">💬</button><button type="button" class="btn sm" data-x="lddrop:${x.k}" title="버리기">🗑️</button></span></div>` : ''; };
     if (!H.length) return '<p class="muted lb-none">전설 요리 없음</p>';   // 2026-12-02 사용자: 없으면 이 한 줄만 가운데
     return `<p class="lb-cnt"><b>${H.length}</b>개 <span class="muted">· 먹으면 옵션이 🍽️ 미식 스펙에 영원히 쌓여요 (레스토랑 → 미식 스펙)</span></p><div class="gm-list lb-legend-list">${H.map(card).join('')}</div>`; };   // 2026-11-30 사용자: 전설 요리 탭 따로
   const furnH = () => {   // 2026-11-30 사용자: 생활가방에 가구 (보기만 · 놓기는 집 꾸미기, 팔기는 경매장)
     if (!keep && !LB.furnLd) CRS.furn = undefined;   // 탭을 새로 열 때마다 서버에서 다시 (만들거나 놓은 것 반영)
     if (CRS.furn === undefined) { if (!LB.furnLd) { LB.furnLd = 1; crLoadAcc().catch(() => {}).finally(() => { LB.furnLd = 0; if (LB.tab === 'furn') openLifeBag('furn', true); }); } return '<p class="muted">불러오는 중…</p>'; }
     const all = CRS.furn || [], ST = [['placed', '🏠 집에 놓음'], ['bag', '🎒 가방'], ['stored', '📦 보관함'], ['listed', '⚖️ 경매장 판매 중'], ['mail', '📮 정산함']], QR = Object.keys(QCOL), qi = q => QR.indexOf(q || 'normal');
-    const card = x => { const F = FURN_BY_H[x.tpl] || {}, q = x.data?.q || 'normal'; return `<div class="fcard mt-card lb-furn${lbDmCls(x)}"${lbDmAttr(x)} style="--gc:${QCOL[q]}" title="${esc(F.n || x.tpl)} · ${QUAL_BY[q]?.n || ''} · ${F.w || 1}×${F.h || 1}칸">${crIcon(x.tpl, 'mt-ic')}<div class="lb-gear-info"><b>${esc(F.n || x.tpl)}</b><em>${QUAL_BY[q]?.n || ''}</em><small>${esc(furnOptTxt(x) || '')}</small>${x.state === 'listed' ? '<small class="lb-sale">판매 중 · 설치 불가</small>' : ''}</div></div>`; };
+    const card = x => { const F = FURN_BY_H[x.tpl] || {}, q = x.data?.q || 'normal'; return `<div class="fcard mt-card lb-furn${lbDmCls(x)}"${lbDmAttr(x)} style="--gc:${QCOL[q]}" title="${esc(F.n || x.tpl)} · ${QUAL_BY[q]?.n || ''} · ${F.w || 1}×${F.h || 1}칸">${crIcon(x.tpl, 'mt-ic')}<div class="lb-gear-info"><b>${esc(F.n || x.tpl)}</b><em>${QUAL_BY[q]?.n || ''}</em><small>${esc(furnOptTxt(x) || '')}</small>${x.state === 'listed' ? '<small class="lb-sale">판매 중 · 설치 불가</small>' : ''}</div>${LB.dmOn ? '' : `<button type="button" class="lb-brag" data-x="lbbrag:${x.uuid}" title="채팅에 자랑하기">💬</button>`}</div>`; };
     const grp = ST.map(([s, t]) => { const L = all.filter(x => x.state === s).sort((a, b) => qi(b.data?.q) - qi(a.data?.q)); return L.length ? `<div class="bs-sec">${t} <small>${L.length}개</small></div><div class="lb-gear-grid">${L.map(card).join('')}</div>` : ''; }).join('');
     if (!all.length) return '<p class="muted lb-none">가구 없음</p>';   // 2026-12-02 사용자: 없으면 이 한 줄만 가운데
     return `${lbDmBar(all)}${grp || '<p class="muted">가진 가구가 없어요. 🔨 종합 공방 → 가구 제작에서 만들어요</p>'}`; };
@@ -17224,7 +17244,7 @@ function openLifeBag(tab = LB.tab, keep) {
     if (!keep && !LB.accLd) CRS.acc = undefined;
     if (CRS.acc == null) { if (!LB.accLd) { LB.accLd = 1; crLoadAcc().catch(() => {}).finally(() => { LB.accLd = 0; if (LB.tab === 'acc') openLifeBag('acc', true); }); } return '<p class="muted">불러오는 중…</p>'; }
     const all = CRS.acc?.items || [], ST = [['equip', '💍 끼고 있음'], ['bag', '🎒 가방'], ['stored', '📦 보관함'], ['listed', '⚖️ 경매장 매물'], ['mail', '📮 정산함']], QR = Object.keys(QCOL), qi = q => QR.indexOf(q || 'normal');
-    const card = x => { const A = ACC_BY_C[x.tpl] || {}, q = x.data?.q || 'normal', o = accOptsOf(x.data || {}); return `<div class="fcard mt-card lb-furn${lbDmCls(x)}" style="--gc:${QCOL[q]}"${lbDmAttr(x)} title="${esc(A.n || x.tpl)}">${crIcon(x.tpl, 'mt-ic')}<div class="lb-gear-info"><b>${esc(A.n || x.tpl)}</b><em>${QUAL_BY[q]?.n || ''}${x.data?.bd ? ' · 🔒' : ''}</em><small>${o.map(z => esc(accOptText(z))).join('<br>')}</small></div></div>`; };
+    const card = x => { const A = ACC_BY_C[x.tpl] || {}, q = x.data?.q || 'normal', o = accOptsOf(x.data || {}); return `<div class="fcard mt-card lb-furn${lbDmCls(x)}" style="--gc:${QCOL[q]}"${lbDmAttr(x)} title="${esc(A.n || x.tpl)}">${crIcon(x.tpl, 'mt-ic')}<div class="lb-gear-info"><b>${esc(A.n || x.tpl)}</b><em>${QUAL_BY[q]?.n || ''}${x.data?.bd ? ' · 🔒' : ''}</em><small>${o.map(z => esc(accOptText(z))).join('<br>')}</small></div>${LB.dmOn ? '' : `<button type="button" class="lb-brag" data-x="lbbrag:${x.uuid}" title="채팅에 자랑하기">💬</button>`}</div>`; };
     const grp = ST.map(([s2, t]) => { const L2 = all.filter(x => x.state === s2).sort((a, b) => qi(b.data?.q) - qi(a.data?.q)); return L2.length ? `<div class="bs-sec">${t} <small>${L2.length}개</small></div><div class="lb-gear-grid">${L2.map(card).join('')}</div>` : ''; }).join('');
     const fx = Object.entries(accSum({ ...me, _acc: all }))
       .filter(([, v]) => v > 0)
@@ -17259,6 +17279,16 @@ function openLifeBag(tab = LB.tab, keep) {
         toast(`🔨 ${j.n}개 분해${bk.length ? ` · ${bk.map(([id, q]) => `${MAT_BY[id]?.n || id} ×${q}`).join(', ')}` : ' (돌려받은 재료 없음)'}`); return openLifeBag(LB.tab); }
       if (a === 'fdrop1' || a === 'fdropall') { const F = FOOD_BY[v], q = matQty(me, v), nn = a === 'fdrop1' ? 1 : q; if (!F || !q) return; if (!await ask(`${F.n} ${nn}개를 버릴까요? 돌려받는 것은 없어요.`, { title: '🗑️ 버리기', ok: '버리기', danger: 1 })) return; const j = await act('/api/food/drop', { id: v, n: nn }); if (j) toast(`🗑️ ${F.n} ${nn}개를 버렸어요`); return openLifeBag(LB.tab, true); }
       if (a === 'lddrop') { if (!await ask('이 전설 요리를 버릴까요? 돌려받는 것은 없어요.', { title: '🗑️ 버리기', ok: '버리기', danger: 1 })) return; const j = await act('/api/ldish/drop', { k: +v }); if (j) toast('🗑️ 전설 요리를 버렸어요'); return openLifeBag(LB.tab, true); }
+      if (a === 'lbbrag' || a === 'ldbrag') {   // 2026-12-05 사용자: 생활가방 장신구 · 가구 · 전설 요리도 💬 채팅 자랑
+        let lb = '', d = '';
+        if (a === 'ldbrag') { const x = (L.ldi || []).find(y => String(y.k) === v), D2 = x && LDISH_BY[x.d]; if (!D2) return; lb = D2.n; d = '🌟 전설 요리 · ' + (x.o || []).map(([k, val, q]) => `${FX_N[k]?.[0] || k} +${fq(val)}${FX_N[k]?.[1] || ''} (${ldGrade(q ?? .5)[0]})`).join(' · '); }
+        else { const it = [...(CRS.acc?.items || []), ...(CRS.furn || [])].find(y => y.uuid === v); if (!it) return; const q = QUAL_BY[it.data?.q || 'normal']?.n || '';
+          if (ACC_BY_C[it.tpl]) { lb = `${q} ${ACC_BY_C[it.tpl].n}`; d = '💍 장신구 · ' + accOptsOf(it.data || {}).map(z => accOptText(z)).join(' · '); }
+          else { const F = FURN_BY_H[it.tpl] || {}; lb = `${q} ${F.n || it.tpl}`; d = `🪑 가구 ${F.w || 1}×${F.h || 1}칸 · ${furnOptTxt(it) || ''}`; } }
+        if (!(await ask(`${lb}
+마을 채팅에 자랑할까요?`, { title: '💬 채팅 자랑', ok: '💬 자랑하기', no: '닫기' }))) return;
+        return chatBrag(lb, { k: 'it', n: [...lb].slice(0, 24).join(''), v: 1, d: [...d].slice(0, 80).join('') });
+      }
       if (a === 'kuse' || a === 'eat') return cfFoodUse(v); if (a === 'ldeat') return ldAct('ldeat', v); if (a === 'luse' || a === 'lck') return cfLureUse(v);
       const fk = e.target.closest('[data-fk]')?.dataset.fk, ck = e.target.closest('[data-ck]')?.dataset.ck;
       if (fk && await fishBragAsk(+fk)) closeModal(); else if (ck && await cropBragAsk(+ck)) closeModal();
@@ -20026,7 +20056,7 @@ const PLACES = [['⛲', '광장', START.x, START.y], ['🏛️', '회관', ...do
   ['🛠️', '공방', ...door('workshop')], ['💍', '세공소', ...door('jeweler')], ['🍽️', '레스토랑', ...door('restaurant')], ['⚖️', '경매장', ...door('auction')]];   // 2026-12-02 사용자: 생활 구역   // 2026-11-22 빠졌던 건물 추가
 // 퀵 메뉴와 가이드에서 여는 시설 창
 function placeOpen(n) {
-  const bid = { '가챠': 'gacha', '카페': 'cafe', '스킨': 'skin', '강화': 'smith', '회관': 'hall', '낚시': 'fishshop', '도감': 'dex', '벌목': 'lumber', '채석': 'quarry', '이벤트': 'event', '쉼터': 'hrest', '던전': 'dungeon', '길드': 'guild', '무한탑': 'tower', '볶음밥': 'kfr', '낚시순위': 'fishrank', '농사순위': 'farmrank', '사냥순위': 'huntrank', '건의': 'suggest', '가이드': 'beginner', '공방': 'workshop', '세공소': 'jeweler', '레스토랑': 'restaurant', '경매장': 'auction' }[n];
+  const bid = { '거울': 'mwmirror', '가챠': 'gacha', '카페': 'cafe', '스킨': 'skin', '강화': 'smith', '회관': 'hall', '낚시': 'fishshop', '도감': 'dex', '벌목': 'lumber', '채석': 'quarry', '이벤트': 'event', '쉼터': 'hrest', '던전': 'dungeon', '길드': 'guild', '무한탑': 'tower', '볶음밥': 'kfr', '낚시순위': 'fishrank', '농사순위': 'farmrank', '사냥순위': 'huntrank', '건의': 'suggest', '가이드': 'beginner', '공방': 'workshop', '세공소': 'jeweler', '레스토랑': 'restaurant', '경매장': 'auction' }[n];
   if (bid) return openBuilding(BUILDINGS.find(b => b.id === bid));
   if (n === '전직') return openJobCenter();
   if (n === '광장') return openWish();
@@ -20052,8 +20082,8 @@ $('#townBtn').onclick = () => {
     ['🌳', '깊은 숲', 'smallforest'],
     ['🪨', '바위 골짜기', 'rockvalley'],
   ];
-  const all = { ...Object.fromEntries([...PLACES, ...gatherPlaces].map(z => [z[1], z])), ...(myHouse() ? { '내 집': ['🏠', '내 집', ...houseDoor(myHouse())] } : {}), ...(JOB_OPEN ? { '전직': ['🎖️', '전직', 0, 0] } : {}) };
-  const GROUPS = [['⚔️ 성장 · 전투', '사냥', '던전', '전직', '가챠', '강화', '쉼터', '스킨', '도감', '이벤트'], ['🌱 생활', '낚시', '텃밭', '벌목', '채석', '공방', '세공소', '레스토랑', '카페', '경매장', '길드'], ['🏘️ 마을', '광장', '회관', '내 집', ...gatherPlaces.map(([, name]) => name)], ['🏆 순위 · 게시판', '낚시순위', '농사순위', '사냥순위', '건의', '가이드']];   // 2026-12-02 사용자: 생활 구역 묶음
+  const all = { ...Object.fromEntries([...PLACES, ...gatherPlaces].map(z => [z[1], z])), ...(myHouse() ? { '내 집': ['🏠', '내 집', ...houseDoor(myHouse())] } : {}), ...(JOB_OPEN ? { '전직': ['🎖️', '전직', 0, 0] } : {}), '거울': ['🪞', '거울', 0, 0] };   // 2026-12-05 사용자: 거울 마녀의 거울 바로가기
+  const GROUPS = [['⚔️ 성장 · 전투', '사냥', '던전', '전직', '가챠', '강화', '거울', '쉼터', '스킨', '도감', '이벤트'], ['🌱 생활', '낚시', '텃밭', '벌목', '채석', '공방', '세공소', '레스토랑', '카페', '경매장', '길드'], ['🏘️ 마을', '광장', '회관', '내 집', ...gatherPlaces.map(([, name]) => name)], ['🏆 순위 · 게시판', '낚시순위', '농사순위', '사냥순위', '건의', '가이드']];   // 2026-12-02 사용자: 생활 구역 묶음
   const outlined = new Set(['전직', '공방', '세공소', '레스토랑', '경매장', '길드']);
   const list = [], html = GROUPS.map(([h, ...g]) => `<div class="placeh">${h}</div><div class="placegrid">${g.filter(n => all[n]).map(n => { list.push(all[n]); const [i] = all[n]; return `<button class="btn" data-x="${list.length - 1}"><span class="pi${outlined.has(n) ? ' ink' : ''}">${i}</span><b>${n}</b></button>`; }).join('')}</div>`).join('<hr class="placesep">');
   openModal(`<h3>퀵</h3>${html}<button class="close" data-close>닫기</button>`,
