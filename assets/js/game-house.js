@@ -24,7 +24,7 @@ export const roomOf = lv => {
 export const FURN_QMUL = { rough: .5, normal: 1, good: 1.5, great: 2, master: 3, legend: 5 };
 // 2026-12-01 사용자: 가구 효과 싹 리뉴얼 — 미식 스펙(GOURMET)과 같은 19가지 · 합계 상한 없음
 //   [fx 키, 이름, 단위, 기준값]. 기준값은 상한이 아니라 세기 단위: 실제 값 = 기준값 × 세기(FURN_STR ÷ 10) × 굴림(±20%) × 품질 배율. 같은 종류(tpl)는 가장 센 하나만 (그대로)
-export const FURN_FX = { atkP: ['atkP', '공격력', '%', 5], hpP: ['hpP', '최대 체력', '%', 5], defP: ['defP', '방어', '%', 5], crit: ['crit', '치명타', '%p', 2],
+export const FURN_FX = { atkP: ['atkP', '공격력', '%', 5], hpP: ['hpP', '최대 체력', '%', 5], defP: ['defP', '방어', '%', 5], crit: ['crit', '치명타 확률', '%p', 2],
   bossP: ['bossP', '보스 피해', '%', 5], expP: ['expP', '사냥 경험치', '%', 5], goldP: ['goldP', '사냥 골드', '%', 5], spdP: ['spdP', '이동 속도', '%', 3],
   fishP: ['fishP', '물고기 값', '%', 2], farmP: ['farmP', '작물 값', '%', 2], lucky: ['lucky', '생활 대박 확률', '%', .3],
   lxAll: ['lxAll', '생활 경험치', '%', 5], fishSpd: ['fishSpd', '낚시 속도', '%', 3], woodSpd: ['woodSpd', '벌목 속도', '%', 3], mineSpd: ['mineSpd', '채광 속도', '%', 3], growSpd: ['growSpd', '작물 성장 속도', '%', 3],

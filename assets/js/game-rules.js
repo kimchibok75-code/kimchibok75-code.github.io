@@ -1094,7 +1094,7 @@ export const npcRew = c => ({
 });
 export const BUFFS = { gold: { n: '반짝이는 물보라', i: '💰', d: '골드 +30%', fx: { goldP: 30 } }, exp: { n: '맑은 물결', i: '📘', d: '전체 경험치 +30%', fx: { expP: 30 } },
   atk: { n: '용기의 물방울', i: '⚔️', d: '공격력 +20%', fx: { atkP: 20 } }, fish: { n: '물고기의 노래', i: '🎣', d: '물고기 값 +12% · 낚을 확률 +10%p', fx: { fishP: 30, fishZ: 10 } },
-  luck: { n: '무지개 축복', i: '🌈', d: '골드 +30% · 전체 경험치 +30% · 치명타 +5%p', fx: { goldP: 30, expP: 30, crit: 5 } },
+  luck: { n: '무지개 축복', i: '🌈', d: '골드 +30% · 전체 경험치 +30% · 치명타 확률 +5%p', fx: { goldP: 30, expP: 30, crit: 5 } },
   golden: { n: '황금기', i: '👑', d: '공격력 +20% · 골드 +50% · 전체 경험치 +50%', fx: { atkP: 20, goldP: 50, fishP: 50, farmP: 50, expP: 50 } } };   // 2026-11-25 사용자: 황금기 필살기 확률 뺌
 // [무게(%), 결과] — 꽝 50% (2026-11-21 30 → 50, 나머지는 같은 비율로 줄임)
 // 2026-11-21 골드·경험치가 내 실제 사냥 5분어치가 돼서 확률을 줄임 (골드 12 → 3, 경험치 9.3 → 2.3). 줄인 몫은 음료(4.3 → 17.3)와 이벤트 코인 1개(3)로
@@ -1154,7 +1154,7 @@ export function rollWish(lv, pick) {
 // ───────── 장비 랜덤 옵션 (뽑을 때 붙음) ─────────
 // w: 1단계 일반 기준 범위 · s: 비교 점수 배율 · u: 단위
 export const OPTS = {
-  atkP: { n: '공격력/마력', u: '%', w: [2, 5], s: 1 }, crit: { n: '치명타', u: '%p', w: [1, 3], s: 1 }, critD: { n: '치명타 피해', u: '%', w: [5, 12], s: .4 }, aspd: { n: '공격 속도', u: '%', w: [2, 5], s: 1 },
+  atkP: { n: '공격력/마력', u: '%', w: [2, 5], s: 1 }, crit: { n: '치명타 확률', u: '%p', w: [1, 3], s: 1 }, critD: { n: '치명타 피해', u: '%', w: [5, 12], s: .4 }, aspd: { n: '공격 속도', u: '%', w: [2, 5], s: 1 },
   sp: { n: '필살기 확률', u: '%p', w: [1, 2.5], s: 1 }, bossP: { n: '보스 피해', u: '%', w: [4, 10], s: .3 }, steal: { n: '흡혈', u: '%', w: [.5, 1.5], s: 2 },
   goldP: { n: '사냥 골드', u: '%', w: [2, 6], s: .3 }, expP: { n: '사냥 경험치', u: '%', w: [2, 5], s: .3 }, hpP: { n: '최대 체력', u: '%', w: [2, 6], s: .7 }, defP: { n: '물리 방어', u: '%', w: [3, 7], s: .7 },
   mdefP: { n: '마법 방어', u: '%', w: [3, 7], s: .5 }, eva: { n: '회피', u: '%p', w: [.5, 2], s: 1.2 }, regen: { n: '사냥 중 회복', u: '%p/초', w: [.2, .5], s: 3 }, potP: { n: '물약 회복', u: '%', w: [5, 15], s: .2 }, spdP: { n: '이동 속도', u: '%', w: [2, 5], s: .3 },
@@ -1208,7 +1208,7 @@ export function optScore(it) { return (it?.o || []).reduce((a, [k, v]) => a + v 
 
 // ───────── 칭호 (도전 과제를 깨면 생김. 갖고만 있어도 효과) ─────────
 // k: 세는 것 (lv·str·dex·int·luk = 캐릭터 값, 나머지 = life.cnt) · v: 목표 · fx: 보유 효과
-export const FX_N = { atkP: ['공격력', '%'], defP: ['방어', '%'], hpP: ['최대 체력', '%'], crit: ['치명타', '%p'], eva: ['회피', '%p'], goldP: ['사냥 골드', '%'], expP: ['사냥 경험치', '%'], spdP: ['이동 속도', '%'], lucky: ['생활 대박 확률', '%'],
+export const FX_N = { atkP: ['공격력', '%'], defP: ['방어', '%'], hpP: ['최대 체력', '%'], crit: ['치명타 확률', '%p'], eva: ['회피', '%p'], goldP: ['사냥 골드', '%'], expP: ['사냥 경험치', '%'], spdP: ['이동 속도', '%'], lucky: ['생활 대박 확률', '%'],
   fishC: ['물고기 값', '%'], frz: ['빙결 확률', '%'], cafeP: ['카페 알바비·팁', '%'], fishZ: ['낚을 확률', '%p'], lxAll: ['생활 경험치', '%'], lxFish: ['낚시 경험치', '%'], lxFarm: ['농사 경험치', '%'], fishLg: ['전설 물고기 확률', '%'], farmLg: ['전설 작물 확률', '%'], fishSpd: ['낚시 속도', '%'], woodSpd: ['벌목 속도', '%'], mineSpd: ['채광 속도', '%'], growSpd: ['작물 성장 속도', '%'], furnSpd: ['가구 제작 속도', '%'], accSpd: ['장신구 제작 속도', '%'], cookSpd: ['요리 제작 속도', '%'], lootP: ['전리품 확률', '%'], farmP: ['작물 값', '%'], farmC: ['작물 값', '%'], gather: ['채집량', '개'], fishP: ['물고기 값', '%'], enhB: ['강화 확률', '%p'], bossP: ['보스 피해', '%'], regen: ['사냥 중 회복', '%p/초'], jsk_paladin: ['팔라딘 스킬 공격력', '%'], jsk_warlock: ['워록 스킬 공격력', '%'], jsk_wildhunter: ['와일드헌터 스킬 공격력', '%'] };
 const tt = (id, n, g, k, v, fx, d) => ({ id, n, g, k, v, fx, d });
 // 2026-12-01 사용자: 전설 요리 칭호 대거 추가 (묶음 '전설 요리'). 요리마다 작은 생활 효과를 하나씩 부여
@@ -1384,7 +1384,7 @@ export const MW_SKIN = {
 };
 const MO = (n, u, lo, hi, g) => ({ n, u, lo, hi, g });
 export const MW_OPT = {   // [이름, 단위, Lv.7 한 줄 최소, 최대, 묶음]. 2026-12-04 사용자: 풀세트 풀강화 평균이 다른 레이드 세트 만렙(드래곤 · 오우거 · 서리 평균)과 비슷하게 → 예전 값 × 0.55 · 2026-12-04 사용자: 가장 큰 숫자(최대 체력 24.2%)를 4%로 두고 모두 같은 비율(× 4/24.2)로 줄임
-  atkP: MO('공격력', '%', 1, 2, '전투'), hpP: MO('최대 체력', '%', 2, 4, '전투'), defP: MO('방어', '%', 1.5, 3, '전투'), crit: MO('치명타', '%p', 0.5, 1, '전투'),
+  atkP: MO('공격력', '%', 1, 2, '전투'), hpP: MO('최대 체력', '%', 2, 4, '전투'), defP: MO('방어', '%', 1.5, 3, '전투'), crit: MO('치명타 확률', '%p', 0.5, 1, '전투'),
   critD: MO('치명타 피해', '%', 0.27, 0.55, '전투'), aspd: MO('공격 속도', '%', 0.5, 1, '전투'), sp: MO('필살기 확률', '%p', 0.14, 0.27, '전투'), bossP: MO('보스 피해', '%', 1.25, 2.5, '전투'),
   eva: MO('회피', '%p', 0.23, 0.45, '전투'), spdP: MO('이동 속도', '%', 0.5, 1, '전투'), expP: MO('사냥 경험치', '%', 1.25, 2.5, '사냥'), goldP: MO('사냥 골드', '%', 1.25, 2.5, '사냥'),
   fishP: MO('물고기 값', '%', 0.5, 1, '생활'), farmP: MO('작물 값', '%', 0.5, 1, '생활'), lucky: MO('생활 대박 확률', '%', 0.03, 0.055, '생활'), lxAll: MO('생활 경험치', '%', 1.25, 2.5, '생활'),
@@ -1528,7 +1528,7 @@ export const ACC_OPT_OLD = Object.fromEntries(LD_ACC.options.map(o => [o.id, { .
 // 2026-12-01 사용자: 장신구 옵션도 미식 스펙과 같은 19가지 (id = 효과 키 그대로). [이름, 단위, 한 줄 최소, 최대, 합계 상한, 성향, 잘 나오는 부위]. 전투 상한은 예전처럼 연 칸 수에 따라 (accCap)
 const AO = (n, unit, min, max, cap, group, fav) => ({ n, unit, min, max, cap, group, fav });
 export const ACC_OPT = Object.fromEntries(Object.entries({
-  atkP: AO('공격력', '%', .3, 1.5, 6.5, 'combat', 'ring'), hpP: AO('최대 체력', '%', .5, 2, 9, 'combat', 'ring'), defP: AO('방어', '%', .5, 2, 9, 'combat', 'brace'), crit: AO('치명타', '%p', .1, .5, 1.8, 'combat', 'ring'),
+  atkP: AO('공격력', '%', .3, 1.5, 6.5, 'combat', 'ring'), hpP: AO('최대 체력', '%', .5, 2, 9, 'combat', 'ring'), defP: AO('방어', '%', .5, 2, 9, 'combat', 'brace'), crit: AO('치명타 확률', '%p', .1, .5, 1.8, 'combat', 'ring'),
   bossP: AO('보스 피해', '%', .5, 2, 6.5, 'combat', 'neck'), expP: AO('사냥 경험치', '%', .5, 2, 15, 'combat', 'neck'), goldP: AO('사냥 골드', '%', .5, 1.5, 10, 'combat', 'neck'), spdP: AO('이동 속도', '%', .3, 1, 8, 'common', 'ear'),
   fishP: AO('물고기 값', '%', .2, .8, 4, 'life', 'neck'), farmP: AO('작물 값', '%', .2, .8, 4, 'life', 'ear'), lucky: AO('생활 대박 확률', '%', .03, .1, .6, 'life', 'brace'), lxAll: AO('생활 경험치', '%', .5, 2, 15, 'life', 'neck'),
   fishSpd: AO('낚시 속도', '%', .5, 2, 10, 'life', 'neck'), woodSpd: AO('벌목 속도', '%', .5, 2, 10, 'life', 'ring'), mineSpd: AO('채광 속도', '%', .5, 2, 10, 'life', 'brace'), growSpd: AO('작물 성장 속도', '%', .5, 2, 10, 'life', 'ear'),
@@ -1930,7 +1930,7 @@ export function skText(s, lv) {
   const p = skPow(s, lv), pc = x => Math.round(x * 100) + '%';
   const eff = s.k === 'hit' && p.spin ? `${p.dash ? '돌진 뒤 ' : ''}둘레 ${p.spin}마리 · 각 ${pc(p.m)} · 기절 ${p.stun}초` : s.k === 'hit' && p.spread ? `${p.n}발 · 각 ${pc(p.m)} · 서로 다른 적 먼저` : s.k === 'hit' && p.boom ? `${pc(p.m)} + 둘레 ${p.boom}마리 폭발 ${pc(p.m)}` : s.k === 'hit' ? `피해 ${pc(p.m)}${p.n > 1 ? ` × ${p.n}번` : ''}${p.stun ? ` · ${p.stun}초 멈춤` : ''}${p.dot ? ` · 독 ${pc(p.dot)}` : ''}`
     : s.k === 'summon' ? `${p.dur}초 · ${p.fr}초마다 피해 ${pc(p.m)}`
-    : s.k === 'heal' ? `체력 ${Math.round(p.v)}% 회복` : s.k === 'shield' ? `공격 ${p.sh}번 ${s.id === 'b_roll' ? '피하기' : '막기'}${s.id === 'm_shield' ? ` · ${MSHIELD.sec}초 동안 필살기 확률 +${MSHIELD.add}%` : ''}` : `${p.dur}초 동안 ${p.atk ? `공격력 +${Math.round(p.atk)}%` : `치명타 +${Math.round(p.crit)}%p · 상한 100% · 넘는 1%p당 치명 피해 +${CRIT_OVER.k}%`}`;
+    : s.k === 'heal' ? `체력 ${Math.round(p.v)}% 회복` : s.k === 'shield' ? `공격 ${p.sh}번 ${s.id === 'b_roll' ? '피하기' : '막기'}${s.id === 'm_shield' ? ` · ${MSHIELD.sec}초 동안 필살기 확률 +${MSHIELD.add}%` : ''}` : `${p.dur}초 동안 ${p.atk ? `공격력 +${Math.round(p.atk)}%` : `치명타 확률 +${Math.round(p.crit)}%p · 상한 100% · 넘는 1%p당 치명 피해 +${CRIT_OVER.k}%`}`;
   return `${eff} · 쿨타임 ${(s.k === 'summon' ? p.cd - p.dur : p.cd).toFixed(1)}초${p.sv ? ' · ' + SV_TXT[p.sv] : ''}`;   // 요정: 요정이 사라진 뒤부터 센 쿨타임
 }
 // 가진 스킬: c.life.sk = { 스킬id: 모은 장 수 }. 지금 클래스 스킬만 사냥에서 씀
