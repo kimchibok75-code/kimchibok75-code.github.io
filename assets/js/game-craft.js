@@ -7,8 +7,8 @@
 // - 장신구 실물은 mk_items 한 곳에만 (경매장과 같은 표). 캐릭터에는 장착한 uuid만 (life.acc)
 import { LIFE_DATA } from './game-life-data.js';
 import { gmFx, LDISH } from './game-legend.js';   // 2026-11-26 전설 물고기 (표에 줄을 더함)
-import { MAT_BY, lifeState, lifeSum, rand01, hash32, ECON_V2, LIFE6 } from './game-life.js';
-import { ACC_OPT, ACC_OPTS, accOptN, ACC_SLOTS, FOOD_BIG, LURES, FOOD_LIST, furnFxC, accFx, titleFx } from './game-rules.js';
+import { prepOfItem, MAT_BY, lifeState, lifeSum, rand01, hash32, ECON_V2, LIFE6 } from './game-life.js';
+import { FISH_BY as FB_R, CROP_BY as CB_R, ACC_OPT, ACC_OPTS, accOptN, ACC_SLOTS, FOOD_BIG, LURES, FOOD_LIST, furnFxC, accFx, titleFx } from './game-rules.js';
 import { FURN_BY as FURN_BY_HS, furnRollOpt } from './game-house.js';   // 2026-11-30 가구 옵션 랜덤
 
 export const CRAFT = { queue: 3, queue175: 4, qtyMax: 1000, procMax: 1000,   /* 2026-12-03 사용자: 모든 제작소 한 번에 최대 1000개 */ bag: 100, accBag: 300, salvage: .2 };   /* 2026-12-04 사용자: 장신구 가방 300 (가구 가방 bag 100 그대로) */   /* 2026-12-02 사용자: 분해 30% → 20% */   // 2026-11-25 사용자: 가공은 주문당 100개까지 (V1.1은 20, 장신구는 20 그대로)
@@ -121,8 +121,31 @@ export const ALBA = { mul: 5 };
 export const albaOk = (r, bld) => !!r && r.bld === bld && !r.uniq && !r.ld;
 export const albaUnit = (r, spd) => Math.max(1000, Math.round((r?.sec || 10) * 1000 * ALBA.mul * (spd || 1)));
 export const albaMore = (c, r, used = {}, fee = 0) => Math.max(0, Math.min(...Object.entries(r.in).map(([id, q]) => Math.floor((haveOf(c, id) - (used[id] || 0)) / q)), r.fee ? Math.floor((Math.floor(c?.gold || 0) - fee) / r.fee) : Infinity));
+// 🍽️ 레스토랑 알바 = 재료 손질 (2026-12-05 사용자): 물고기 · 작물 등급을 체크하면 가방에서 그 등급을 하나씩 10초마다 손질
+//   저장 life.alba.restaurant = { prep: { f: [등급…], c: [등급…] }, at, n: 손질한 수(받기 전), acc: { 식재료: 개수 }, on, why }
+//   싼 것부터 (값 p 작은 순). 창고 · 가방 밖 것은 안 씀. 받을 때 식재료로
+export const PREP_ALBA = { sec: 10, grades: ['normal', 'rare', 'legend'] };
+export const prepAlbaList = (c, g) => {
+  const L = c?.life || {}, out = [], gf = new Set(g?.f || []), gc = new Set(g?.c || []);
+  for (const it of L.fbag || []) { const f = FB_R[it.id]; if (f && gf.has(f.grade) && prepOfItem('fish', it.id)) out.push({ t: 'f', k: +it.k, id: it.id, p: +it.p || 0 }); }
+  for (const it of L.farm?.bag || []) { const x = CB_R[it.id]; if (x && gc.has(x.grade) && prepOfItem('crop', it.id)) out.push({ t: 'c', k: +it.k, id: it.id, p: +it.p || 0 }); }
+  return out.sort((a, b) => a.p - b.p || a.k - b.k);
+};
+function prepAlbaRun(c, A, now) {
+  const unit = PREP_ALBA.sec * 1000, list = prepAlbaList(c, A.prep), used = [], gain = {}; let at = A.at || now, n = A.n || 0, on = !!A.on, why = A.why || '', i = 0;
+  if (on && !list.length) { on = false; why = 'mat'; }
+  while (on && now >= at + unit && i < list.length) {
+    const it = list[i++], P = prepOfItem(it.t === 'f' ? 'fish' : 'crop', it.id); used.push(it); n++; at += unit;
+    gain[P.to] = (gain[P.to] || 0) + P.n; for (const [id, q] of Object.entries(P.ex || {})) gain[id] = (gain[id] || 0) + q;
+    if (i >= list.length) { on = false; why = 'mat'; }
+  }
+  const acc = { ...(A.acc || {}) }; for (const [id, q] of Object.entries(gain)) acc[id] = (acc[id] || 0) + q;
+  const nx = on ? list[i] : null;
+  return { prep: true, unit, at, n, on, why, used, gain, acc, next: nx, more: list.length - i, left: on ? Math.max(0, at + unit - now) : 0, p: on ? Math.min(1, Math.max(0, (now - at) / unit)) : 0 };
+}
 export function albaRun(c, bld, now = Date.now()) {
-  const A = c?.life?.alba?.[bld], r = A && REC_BY[A.r]; if (!r) return null;
+  const A0 = c?.life?.alba?.[bld]; if (A0?.prep) return bld === 'restaurant' ? prepAlbaRun(c, A0, now) : null;
+  const A = A0, r = A && REC_BY[A.r]; if (!r) return null;
   const unit = albaUnit(r, A.spd), used = {}; let at = A.at || now, n = A.n || 0, on = !!A.on, why = A.why || '', fee = 0, k = 0;
   if (on && !albaMore(c, r)) { on = false; why = 'mat'; }
   while (on && now >= at + unit && k++ < 20000) {

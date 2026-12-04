@@ -3,7 +3,7 @@
 // - 받기: 끝난 개수만큼 가공품은 재료 가방에, 장신구는 mk_items에 (uuid = 주문 id + 순번 → INSERT OR IGNORE, 캐릭터 저장과 한 batch라 두 번 생기지 않음)
 //   장신구 가방(state 'bag')이 100개면 완성품 보관(state 'stored')으로
 // - 장착 · 해제 · 분해 · 보관함에서 꺼내기도 캐릭터 저장과 같은 batch + 가드 (mk_g_item)
-import { FACS, ALBA, albaOk, albaRun, albaMore, QUALS, QUAL_BY, CRAFT, qtyMaxOf, REC_BY, ACC_BY, recOpen, recSk, craftTimeMul, craftXp, cookMoreP, cqCap, cqView, cqBld, haveOf, rollAcc, qualOdds, salvageOf, accSlotN, accSlotCost, accEquipped } from '../../assets/js/game-craft.js';
+import { FACS, ALBA, albaOk, albaRun, albaMore, PREP_ALBA, prepAlbaList, QUALS, QUAL_BY, CRAFT, qtyMaxOf, REC_BY, ACC_BY, recOpen, recSk, craftTimeMul, craftXp, cookMoreP, cqCap, cqView, cqBld, haveOf, rollAcc, qualOdds, salvageOf, accSlotN, accSlotCost, accEquipped } from '../../assets/js/game-craft.js';
 import { ACC_SLOTS, accWorn, WEAR, WEAR_DAY, foodTake } from '../../assets/js/game-rules.js';
 import { FURN_BY, furnCheck, furnKeep, roomOf } from '../../assets/js/game-house.js';
 import { LIFE2, LIFE6, matAdd, lskTrack, prepOfItem, MAT_BY, LIFE_INFO, lifeGain } from '../../assets/js/game-life.js';
@@ -113,6 +113,11 @@ export function albaSettle(c, at) {
   const AL = c.life?.alba; if (!AL || typeof AL !== 'object') return 0; let fee = 0;
   for (const bld of Object.keys(AL)) {
     const v = albaRun(c, bld, at); if (!v) { delete AL[bld]; continue; }
+    if (v.prep) {   // 재료 손질: 손질한 물고기 · 작물을 가방에서 빼고 식재료는 모아 둠
+      const A = AL[bld], fk = new Set(v.used.filter(x => x.t === 'f').map(x => x.k)), ck = new Set(v.used.filter(x => x.t === 'c').map(x => x.k)), L = c.life;
+      if (fk.size) L.fbag = (L.fbag || []).filter(it => !fk.has(+it.k)); if (ck.size && L.farm) L.farm.bag = (L.farm.bag || []).filter(it => !ck.has(+it.k));
+      cnt(c, 'prepF', fk.size); cnt(c, 'prepC', ck.size); A.at = v.at; A.n = v.n; A.on = v.on ? 1 : 0; A.why = v.why; A.acc = v.acc; continue;
+    }
     for (const [id, q] of Object.entries(v.used)) take(c, id, q);
     const A = AL[bld]; A.at = v.at; A.n = v.n; A.on = v.on ? 1 : 0; A.why = v.why; fee += v.fee;
     if (v.n > (A.cn || 0)) { cnt(c, 'cf_' + v.r.id, (v.n - (A.cn || 0)) * v.r.qty); A.cn = v.n; }
@@ -120,13 +125,28 @@ export function albaSettle(c, at) {
   return fee;
 }
 function albaGive(c, bld, at) {   // 모인 것 받기 (2026-12-05 사용자: 알바가 만든 건 제작 경험치 없음)
-  const A = c.life.alba?.[bld], r = A && REC_BY[A.r]; if (!r || !(A.n > 0)) return null;
+  const A = c.life.alba?.[bld];
+  if (A?.prep) {   // 손질한 식재료: 정수만 받고 소수는 남김
+    const acc = A.acc || {}, mats = {}; let any = 0;
+    for (const [id, q] of Object.entries(acc)) { const w = Math.floor(Math.round(q * 100) / 100); if (w >= 1) { mats[id] = matAdd(c, id, w); acc[id] = Math.round((q - w) * 100) / 100; any = 1; } if (!(acc[id] > 0)) delete acc[id]; }
+    if (!any) return null; cnt(c, 'albaN', A.n || 0); A.n = 0; A.acc = acc; return { mats, n: Object.values(mats).reduce((a, b) => a + b, 0) };
+  }
+  const r = A && REC_BY[A.r]; if (!r || !(A.n > 0)) return null;
   const k = A.n * r.qty, got = give(c, r.out, k), lx = null;
   lskTrack(c, 'procUnits', k); cnt(c, 'crP', k); cnt(c, 'albaN', A.n); A.n = 0; A.cn = 0;
   return { id: r.out, q: got, lx };
 }
 const ALBA_BLD = b => { const bld = String(b?.bld || ''); if (!FACS[bld]) fail(400, '없는 건물이에요'); return bld; };
 export function albaStartH(c, b, at) {
+  if (b?.prep) {   // 레스토랑 재료 손질
+    on(); cook(); const bld = ALBA_BLD(b); if (bld !== 'restaurant') fail(400, '재료 손질은 레스토랑 알바만 해요');
+    const gs = x => [...new Set((Array.isArray(x) ? x : []).filter(g => PREP_ALBA.grades.includes(g)))], g = { f: gs(b.prep.f), c: gs(b.prep.c) };
+    if (!g.f.length && !g.c.length) fail(400, '손질할 등급을 골라 주세요');
+    if (!prepAlbaList(c, g).length) fail(400, '가방에 고른 등급의 물고기 · 작물이 없어요');
+    const AL = c.life.alba && typeof c.life.alba === 'object' ? c.life.alba : (c.life.alba = {}), old = AL[bld], got = old && !old.prep ? albaGive(c, bld, at) : null;
+    AL[bld] = { prep: g, at, n: old?.prep ? old.n || 0 : 0, acc: old?.prep ? old.acc || {} : {}, on: 1, why: '' };
+    return { alba: { bld, prep: g }, ...(got && { albaGot: got }) };
+  }
   on(); const bld = ALBA_BLD(b), r = REC_BY[String(b.r || '')];
   if (!albaOk(r, bld)) fail(400, '알바에게 맡길 수 없는 제작법이에요');
   if (!recOpen(c, r)) fail(400, `${LIFE_INFO[recSk(r)].n} Lv.${r.min}부터 만들 수 있어요`);
@@ -138,12 +158,12 @@ export function albaStartH(c, b, at) {
 }
 export function albaStopH(c, b) {
   on(); const bld = ALBA_BLD(b), A = c.life.alba?.[bld]; if (!A) fail(400, '일하는 알바가 없어요');
-  A.on = 0; A.why = 'stop'; if (!(A.n > 0)) delete c.life.alba[bld];
+  A.on = 0; A.why = 'stop'; if (!(A.n > 0) && !Object.keys(A.acc || {}).length) delete c.life.alba[bld];
   return { albaStop: bld };
 }
 export function albaClaimH(c, b, at) {
   on(); const bld = ALBA_BLD(b), got = albaGive(c, bld, at); if (!got) fail(400, '받을 것이 없어요');
-  const A = c.life.alba[bld]; if (!A.on) delete c.life.alba[bld];
+  const A = c.life.alba[bld]; if (!A.on && !Object.keys(A.acc || {}).length) delete c.life.alba[bld];
   return { albaGot: got };
 }
 // 장착 칸 늘리기 (산 횟수 순서대로 10_slots 값, 부위마다 최대)

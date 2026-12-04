@@ -2674,6 +2674,13 @@ body.clone #app > :not(.stage), body.clone #chat, body.clone .hud, body.clone #q
   .ab-side { position: sticky; top: 0; }
   .ab-list { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
 }
+.pab-g { display: block; font-size: 12px; color: #7a828e; margin-top: 2px; }
+.pab-box { display: grid; gap: 10px; padding: 12px; border: 1.5px solid #e1e4e9; border-radius: 16px; background: #fff; }
+.pab-row { display: grid; grid-template-columns: 68px repeat(3, minmax(0, 1fr)); gap: 6px; align-items: center; } .pab-k { font-weight: 900; font-size: 14px; }
+.pab-c { min-height: 52px; border: 2px solid #dfe2e7; border-radius: 12px; background: #f7f8fa; font: inherit; cursor: pointer; display: grid; place-items: center; gap: 0; padding: 4px; color: #4a5260; }
+.pab-c b { font-size: 14px; } .pab-c small { font-size: 11px; color: #7a828e; }
+.pab-c.on { border-color: #5f9a2f; background: #eef7e3; color: #2f5a12; } .pab-c.rare.on { border-color: #3f7fd0; background: #e8f1fc; color: #1f4f8f; } .pab-c.legend.on { border-color: #d08a12; background: #fff3dc; color: #8a5300; }
+.pab-warn { margin: 0; font-size: 12px; font-weight: 800; color: #b86a10; } .pab-go { width: 100%; } .pab-got { margin-top: 2px; }
 .lb-brag { position: absolute; right: 4px; bottom: 4px; width: 26px; height: 26px; padding: 0; border: 1px solid #cfd2bf; border-radius: 8px; background: #fff; font-size: 13px; line-height: 1; cursor: pointer; display: grid; place-items: center; }   /* 2026-12-05 생활가방 💬 채팅 자랑 */
 @media (max-width: 760px) {
   /* 위쪽: 위치 표시 없앰 · 홈·설정은 ☰ 메뉴 안으로 → 왼쪽 위는 돈 · 가이드 · 임무만 */
@@ -3979,7 +3986,7 @@ import { RAID_MULTI, RAID_MULTI_N, RAID_MULTI_GAP, RAID_STILL, RD_HEAT, LOOTDG, 
 import { sfx, bgm, SND, sndSave, sndUnlock, sndMix } from './assets/js/game-sound.js?v=__BUILD__';
 import { LSK_POOL, LSK_GRADE, LSK_MISSION, LM_NAME, lskMissionList, LSK_SRC, LSK_RARITY, lskShard, lskAchList, LIFE_ON, LIFE_SK, LIFE_GATHER, CRAFT_SK, GATHER_DAILY_MS, toolMatTxt, toolMats, toolsOf, LIFE_INFO, LIFE_SUM_MAX, LIFE_BUCKET, lifeState, LIFE2, MATS, MAT_BY, matQty, TOOLS, TOOL_KIND, toolTier, toolOf, toolNext, gatherSec, gatherAreaBonusText, nodeKind, nodeOdds, gatherWind, NODE_NAME, NODE_KINDS, toolLocked, LSK_PARTS, LSKINS, LSK_FX, lskOwn, lskOn, lskFx, DROPS, PEARL } from './assets/js/game-life.js?v=__BUILD__';
 import { LSK_BOX } from './assets/js/game-life-art.js?v=__BUILD__';
-import { ACC_TIER, ACC_TIER_MUL, ALBA, albaOk, albaRun, albaUnit, albaMore } from './assets/js/game-craft.js?v=__BUILD__';
+import { ACC_TIER, ACC_TIER_MUL, ALBA, albaOk, albaRun, albaUnit, albaMore, PREP_ALBA, prepAlbaList } from './assets/js/game-craft.js?v=__BUILD__';
 import { furnFrac, FURN_LIFE as FURN_LIFE_H } from './assets/js/game-house.js?v=__BUILD__';
 import { evalOf, craftXp, QUALS, qtyMaxOf, RECIPES, REC_BY as REC_BY_C, ACC_BY as ACC_BY_C, QUAL_BY, CRAFT as CRAFT_C, FACS, LD_SEC, recB, recOpen, recSk, craftTimeMul, foodDexN, foodDexMax, foodDexSpd, FOOD_DEX, cookMoreP, CRAFT_OF, CRAFT_LV, qualOdds, cqView, cqCap, orderNeed, haveOf as cHave, salvageOf, accSlotN, accSlotCost, optText as accOptText, accV } from './assets/js/game-craft.js?v=__BUILD__';   // 2026-11-25 생활 4단계
 import { accSum, ACC_OPT, ACC_OPTS, accOptsOf, ACC_SLOTS, accCap, accCapMul, accSlotsOpen, FOOD_BY, FOOD_LIST, FOOD_MIN, foodOn, foodsOn, foodMin, FOOD_SLOTS, LURES, LURE_KINDS, lureOn, lureUseCheck, lureLeft, lureSt, lureName } from './assets/js/game-rules.js?v=__BUILD__';
@@ -18337,8 +18344,41 @@ async function ldAct(a, v) {
 }
 // ───── 🧑‍🔧 알바 탭 (2026-12-05 사용자): 하나 고르면 원래 시간 × 5로 하나씩 계속 · 재료는 내 것 · 떨어지면 멈춤 · 모인 것 받기 ─────
 // 휴대폰: 위 '지금 하는 일' 카드 + 아래 목록 한 줄씩 / PC: 같은 카드가 왼쪽, 목록은 오른쪽 두 줄 (CSS ab-)
-function albaGotToast(g) { toast(`🎁 받았어요 · ${crName(g.id)} ${nf(g.q)}개${g.lx?.got ? ` · ${LIFE_INFO[g.lx.k].i} 경험치 +${nf(g.lx.got)}${g.lx.up ? ` (Lv.${g.lx.lv}!)` : ''}` : ''}`); sfx('coin'); if (g.lx?.got) lifeShow([{ ...g.lx, up: 0 }]); }
+function albaGotToast(g) { if (g.mats) { toast(`🎁 받았어요 · ${Object.entries(g.mats).map(([id, q]) => `${crName(id)} ${nf(q)}`).join(' · ')}`); sfx('coin'); return; } toast(`🎁 받았어요 · ${crName(g.id)} ${nf(g.q)}개${g.lx?.got ? ` · ${LIFE_INFO[g.lx.k].i} 경험치 +${nf(g.lx.got)}${g.lx.up ? ` (Lv.${g.lx.lv}!)` : ''}` : ''}`); sfx('coin'); if (g.lx?.got) lifeShow([{ ...g.lx, up: 0 }]); }
+// 🍽️ 레스토랑 알바 = 재료 손질 (2026-12-05 사용자): 물고기 · 작물 등급 체크 → 가방에서 그 등급을 하나씩 10초마다 손질 (싼 것부터)
+const PAB_G = [['normal', '일반'], ['rare', '희귀'], ['legend', '전설']];
+const PAB = { sel: (() => { try { const j = JSON.parse(localStorage.getItem('cbt-prepab') || 'null'); if (j && Array.isArray(j.f) && Array.isArray(j.c)) return j; } catch {} return { f: ['normal'], c: ['normal'] }; })() };
+const pabSave = () => { try { localStorage.setItem('cbt-prepab', JSON.stringify(PAB.sel)); } catch {} };
+function prepAlbaBody(b) {
+  const v = albaRun(me, b.id), A = me.life?.alba?.[b.id], L = me.life || {}, sel = PAB.sel, sig = g => [...(g?.f || [])].sort().join() + '|' + [...(g?.c || [])].sort().join();
+  const cntOf = (t, g) => (t === 'f' ? (L.fbag || []).filter(it => FISH_BY[it.id]?.grade === g) : (L.farm?.bag || []).filter(it => CROP_BY[it.id]?.grade === g)).length - (v?.used || []).filter(x => x.t === t && (t === 'f' ? FISH_BY : CROP_BY)[x.id]?.grade === g).length;
+  const usedK = new Set((v?.used || []).map(x => x.t + x.k)), total = prepAlbaList(me, sel).filter(x => !usedK.has(x.t + x.k)).length;
+  const nameOf = x => x ? (x.t === 'f' ? FISH_BY : CROP_BY)[x.id]?.n || '' : '';
+  let now1 = '';
+  if (v) {
+    const accN = Object.values(v.acc || {}).reduce((a, q) => a + Math.floor(q), 0), st = v.on ? ['run', '🔪 손질하는 중'] : v.why === 'mat' ? ['stop', '⚠️ 손질할 게 떨어져서 멈췄어요'] : ['rest', '⏸ 쉬는 중'];
+    const gtxt = g => [...(g?.f?.length ? [`🐟 ${g.f.map(k => PAB_G.find(x => x[0] === k)?.[1]).join('·')}`] : []), ...(g?.c?.length ? [`🌾 ${g.c.map(k => PAB_G.find(x => x[0] === k)?.[1]).join('·')}`] : [])].join(' · ');
+    now1 = `<div class="ab-now ${st[0]}" data-n="${v.n}" data-on="${v.on ? 1 : 0}">
+      <div class="ab-hd"><span class="ab-ic">🔪</span><div><b>재료 손질</b><em>${st[1]}</em><small class="pab-g">${esc(gtxt(A?.prep))}</small></div></div>
+      ${v.on ? `<div class="ab-bar"><i data-ab="p" style="width:${(v.p * 100).toFixed(1)}%"></i></div>
+      <div class="ab-row"><span>지금 손질 중</span><b>${esc(nameOf(v.next))}</b></div>
+      <div class="ab-row"><span>다음 1개까지</span><b data-ab="t">${crTime(Math.ceil(v.left / 1000))}</b></div>
+      <div class="ab-row"><span>남은 손질</span><b>${nf(v.more)}개</b></div>` : ''}
+      ${accN ? `<div class="ab-need pab-got">${Object.entries(v.acc).filter(([, q]) => q >= 1).map(([id, q]) => `<i>${crIcon(id, 'ab-mi')}${crName(id)} ${nf(Math.floor(q))}</i>`).join('')}</div>` : ''}
+      <button type="button" class="ab-get" data-x="abget"${accN ? '' : ' disabled'}>${accN ? `🎁 식재료 ${nf(accN)}개 받기` : '아직 손질한 게 없어요'}</button>
+      ${v.on ? '<button type="button" class="ab-sub" data-x="abstop">그만두기</button>' : ''}
+    </div>`;
+  }
+  const same = v?.on && sig(A?.prep) === sig(sel), lg = sel.f.includes('legend') || sel.c.includes('legend');
+  const row = (t, ic, nm) => `<div class="pab-row"><span class="pab-k">${ic} ${nm}</span>${PAB_G.map(([g, gn]) => { const on = sel[t].includes(g), n = Math.max(0, cntOf(t, g)); return `<button type="button" class="pab-c ${g}${on ? ' on' : ''}" data-x="pg:${t}:${g}"><b>${on ? '✓ ' : ''}${gn}</b><small>${nf(n)}개</small></button>`; }).join('')}</div>`;
+  const pick = `<div class="ab-pick"><div class="ab-sec">${v ? '등급 바꾸기' : '무엇을 손질할까요?'}<small>⏱ 하나에 ${PREP_ALBA.sec}초 · 싼 것부터</small></div>
+    <div class="pab-box">${row('f', '🐟', '물고기')}${row('c', '🌾', '작물')}
+    ${lg ? '<p class="pab-warn">⚠️ 전설도 손질해요 (되돌릴 수 없어요)</p>' : ''}
+    <button type="button" class="ab-get pab-go" data-x="pgo"${same || !total ? ' disabled' : ''}>${same ? '이 등급으로 손질하는 중' : total ? `🔪 맡기기 · ${nf(total)}개 (약 ${crTime(total * PREP_ALBA.sec)})` : '가방에 고른 등급이 없어요'}</button></div></div>`;
+  return `<div class="ab-wrap${v ? ' has' : ''}" data-sc="ab-${b.id}">${v ? `<div class="ab-side"><div class="ab-sec">지금 맡긴 일</div>${now1}</div>` : ''}${pick}</div>`;
+}
 function albaBody(b) {
+  if (b.id === 'restaurant') { const o = albaRun(me, b.id); if (!o || o.prep) return prepAlbaBody(b); }   // 예전에 맡긴 요리 알바는 받기 · 그만두기까지 예전 화면
   const v = albaRun(me, b.id), now = Date.now(), spd = r => craftTimeMul(me, r);
   const L = RECIPES.filter(r => albaOk(r, b.id)).map(r => ({ r, open: recOpen(me, r), more: albaMore(me, r, v?.r.id === r.id ? v.used : {}, v?.r.id === r.id ? v.fee : 0) }))
     .sort((x, y) => (y.open - x.open) || ((y.more > 0) - (x.more > 0)) || (x.r.min - y.r.min));
@@ -18401,6 +18441,9 @@ function craftSheet(b, keep, go) {
           toast(`받았어요${m.length ? ` · ${m.join(' · ')}` : ''}${Object.keys(j.claimed.more || {}).length ? ` (🍳 요리 레벨로 ${Object.entries(j.claimed.more).map(([id, q]) => `${crName(id)} +${q}`).join(' · ')} 더!)` : ''}${(j.claimed.lx || []).map(g => ` · ${LIFE_INFO[g.k].i} ${LIFE_INFO[g.k].n} 경험치 +${nf(g.got)}${g.up ? ` (Lv.${g.lv}!)` : ''}`).join('')}${it.length ? ` · ${it.some(q => FURN_BY_H[q.tpl]) ? '가구' : '장신구'} ${it.length}개 (${it.map(q => QUAL_BY[q.q]?.n).join(', ')})${it.some(q => q.state === 'stored') ? ' · 가방이 꽉 차서 일부는 보관함으로' : ''}` : ''}`); sfx('coin'); CRS.acc = null; } return reopen?.(); }
       if (a === 'abgo') { const r = REC_BY_C[v]; if (!r || CRS.busy) return; CRS.busy = true; const j = await act('/api/alba/start', { bld: b.id, r: v }); CRS.busy = false; if (j) { if (j.albaGot) albaGotToast(j.albaGot); toast(`🧑‍🔧 알바가 ${r.n} 만들기 시작했어요`); sfx('coin'); } return reopen?.(); }
       if (x === 'abstop') { if (!await ask('알바를 그만두게 할까요?\n만들던 1개는 사라지고, 다 만든 건 받을 수 있어요.', { title: '🧑‍🔧 알바 그만두기', ok: '그만두기', no: '계속 일하기' })) return; await act('/api/alba/stop', { bld: b.id }); return reopen?.(); }
+      if (a === 'pg') { const [, t, g] = x.split(':'), arr = PAB.sel[t]; if (!arr || !PAB_G.some(q => q[0] === g)) return; const i = arr.indexOf(g); if (i >= 0) arr.splice(i, 1); else arr.push(g); pabSave(); return reopen?.(); }
+      if (x === 'pgo') { if (CRS.busy) return; if ((PAB.sel.f.includes('legend') || PAB.sel.c.includes('legend')) && !await ask('전설 물고기 · 작물도 손질할까요?\n손질하면 되돌릴 수 없어요.', { title: '🔪 전설 손질', ok: '손질하기', danger: 1 })) return;
+        CRS.busy = true; const j = await act('/api/alba/start', { bld: b.id, prep: PAB.sel }); CRS.busy = false; if (j) { if (j.albaGot) albaGotToast(j.albaGot); toast('🔪 알바가 재료 손질을 시작했어요'); sfx('coin'); } return reopen?.(); }
       if (x === 'abget') { const j = await act('/api/alba/claim', { bld: b.id }); if (j?.albaGot) albaGotToast(j.albaGot); return reopen?.(); }
       if (a.startsWith('a')) return cfAccAct(x);
       if (x === 'prepreview' || x === 'prepback') {
