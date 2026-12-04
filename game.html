@@ -19141,7 +19141,7 @@ async function svWake() {
     : g.job ? [['카페 알바', `${n(g.job)}번`], ['손님', `${n(g.guest)}명`], ['골드 (알바비 + 팁)', `+${n(g.gold)}`], ['생활 경험치', `+${n(g.exp)}`], ...(g.cafeUp ? [['알바 레벨', `Lv.${g.cafeUp}`]] : [])]   // 2026-11-22 카페 알바만 자동
     : [...(g.mat ? [['💎 새 재료', Object.entries(g.mat).map(([q, v]) => `${MAT_BY[q]?.n || q} ${v}`).join(' · ')]] : []), ['생활 경험치', g.lx ? (LIFE_SK.filter(q => g.lx[q]).map(q => `${LIFE_INFO[q].i} +${n(g.lx[q])}`).join(' · ') || '+0') : `+${n(g.exp)}${g.up ? ` (레벨 +${g.up})` : ''}`], ['골드 (자동 판매한 물고기·작물 값)', `+${n(g.gold)}`], ['목재 · 석재', `🪵 +${n(g.wood)} · 🪨 +${n(g.stone)}`], ['낚은 물고기 · 수확한 작물', `${n(g.fish)}마리 · ${n(g.crop)}포기`], ...(g.fishKeep || g.cropKeep ? [['🎒 가방에 넣음 (자동 판매 안 하는 등급)', `🐟 ${n(g.fishKeep)}마리 · 🌾 ${n(g.cropKeep)}포기`]] : []), ...(g.fishFull ? [['⚠️ 물고기 가방', `꽉 차서 낚시를 멈췄어요 (${FISH_BAG}마리)`]] : []), ...(g.cropFull ? [['⚠️ 작물 가방', `꽉 차서 수확을 멈췄어요 (${FARM.bag}포기)`]] : [])];   /* 2026-11-27 자동 판매 설정대로 */
   if (!modal.hidden) return;
-  openModal(`<h3>${SV_TXT[k][0]} ${SV_TXT[k][1].replace(' 중', '')} 결과</h3><p>화면 보호기 동안 (${awayHM(s.sec)}) 모은 것이에요. 효율 100%로 계산했어요.</p>
+  openModal(`<h3>${SV_TXT[k][0]} ${SV_TXT[k][1].replace(' 중', '')} 결과</h3><p>자리 비운 시간 (${awayHM(s.sec)}) 동안 모은 것</p>
     <table class="ruletable"><tbody>${rows.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</tbody></table><button class="btn main" data-close>좋아요</button>`);
 }
 function sendSeen(force) {
