@@ -7106,6 +7106,29 @@ function raidHpTop() {
   for (const el of document.querySelectorAll('.hud > *, #raidBox, #questBox')) { if (el.hidden) continue; const b = el.getBoundingClientRect(); if (!b.width || !b.height || b.top - cr.top > H * .45 || b.right < l || b.left > r) continue; y = Math.max(y, b.bottom - cr.top + 8); }
   return RHB.y = y;
 }
+// 2026-12-04 사용자: 보스 몸 위치 (updateRaid가 매 장면 히트박스와 같은 자리로 정함)
+const bossNow = () => RD?.bp || (RD?.boss === 'mirror' ? mwPos() : { x: DRAGON().x + (RD?.ldx || 0), y: DRAGON().y + (RD?.ldy || 0) });
+// 2026-12-04 사용자: 보스 발밑 체력바 — 히트박스(RD.bp)를 그대로 따라감. 하늘에 떠 있으면(드래곤 급강하) 그림자 자리에 옅게, 숨어 있으면(거울 마녀) 안 보임
+function bossFootBar(e) {
+  if (!RD || RD.bg || RD.jp || RD.jl || RD.sa || RD.jk || RD.gd || e < 0 || !RD.max) return;
+  const B = RD.bp; if (!B) return;
+  let a = RD.ended ? Math.max(0, 1 - ((performance.now() - (RD.endAt0 ||= performance.now())) / 1500)) : 1;
+  if (RD.boss === 'mirror') a *= Math.max(0, Math.min(1, (RD.mwA?.vis ?? 1) * 1.3 - .1)); if (B.z > 1) a *= .45;
+  if (a < .03) return;
+  const k = Math.max(0, Math.min(1, RD.hp / RD.max)), hw = (BOSS_BOX[RD.boss] || [1.5])[0] * T, w = Math.max(70, Math.min(150, hw * 1.5)), h = 9, x = B.x - w / 2, y = B.y + 14;
+  if (document.body.classList.contains('rdboss')) RD.hpShow = RD.hpShow == null ? k : RD.hpShow + (k - RD.hpShow) * .12;   /* 위쪽 큰 체력바를 안 그리면 여기서 따라옴 */
+  const sh = RD.hpShow ?? k, c = { ogre: ['#5f9a2e', '#b6e05a'], lich: ['#4a6cff', '#9fd2ff'], mirror: ['#7b2ff0', '#e08cff'] }[RD.boss] || ['#ff3b1f', '#ffb02e'];
+  ctx.save(); ctx.globalAlpha = a;
+  ctx.fillStyle = 'rgba(0,0,0,.7)'; rr(ctx, x - 2, y - 2, w + 4, h + 4, 6); ctx.fill();
+  ctx.fillStyle = '#3a1a18'; rr(ctx, x, y, w, h, 4); ctx.fill();
+  ctx.save(); rr(ctx, x, y, w, h, 4); ctx.clip();
+  if (sh > k) { ctx.fillStyle = 'rgba(255,240,220,.85)'; ctx.fillRect(x, y, w * sh, h); }
+  const g = ctx.createLinearGradient(x, 0, x + w, 0); g.addColorStop(0, c[0]); g.addColorStop(1, c[1]); ctx.fillStyle = g; ctx.fillRect(x, y, w * k, h);
+  ctx.fillStyle = 'rgba(255,255,255,.28)'; ctx.fillRect(x, y, w * k, h * .4); ctx.restore();
+  ctx.font = '800 10.5px "IBM Plex Sans KR", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.8)'; ctx.lineJoin = 'round';
+  const t = `${RD.rage && !RD.ended ? '🔥 ' : ''}${Math.ceil(k * 100)}%`; ctx.strokeText(t, B.x, y + h / 2 + .5); ctx.fillStyle = '#fff'; ctx.fillText(t, B.x, y + h / 2 + .5);
+  ctx.restore();
+}
 function raidHpBar(x, y, e, w = 230, h = 18) {
   const k = e < 0 || !RD.max ? 1 : Math.max(0, Math.min(1, RD.hp / RD.max)), l = x - w / 2;   // 깨어나기 전에는 가득
   RD.hpShow = RD.hpShow == null ? k : RD.hpShow + (k - RD.hpShow) * .12;   // 깎인 만큼 하얗게 남았다가 따라옴
@@ -7226,7 +7249,8 @@ function updateRaid(dt) {
   if (RD.gd) return gdUpdate(dt);   // 2026-11-22 황금 던전
   if (RD.jk) return jkUpdate(dt);   // 2026-11-23 잭팟 레이드
   const D = derive(), e = (srvNow() - RD.start) / 1000, D00 = DRAGON(), D0 = RD.boss === 'lich' ? { x: D00.x + (RD.ldx || 0), y: D00.y + (RD.ldy || 0) } : RD.boss === 'mirror' ? mwPos() : D00, live = e >= 0 && !RD.ended;
-  const DP = rdPos(e, D00), DA = RD.boss === 'rdragon' ? DP : RD.boss === 'ogre' ? ogBody(e, D0) : D0;   // 2026-12-03 사용자: 히트박스 = 지금 그려지는 보스 몸 (오우거 난동 돌진 · 돌진 중에도)
+  const DP = rdPos(e, D00), DA = RD.boss === 'rdragon' ? DP : RD.boss === 'ogre' ? ogBody(e, D0) : RD.boss === 'mirror' && RD.mwA ? { x: RD.mwA.x, y: RD.mwA.y } : D0;
+  RD.bp = { x: DA.x, y: DA.y, z: RD.boss === 'rdragon' ? DP.z || 0 : 0 };   /* 2026-12-04 사용자: 보스 몸 위치 하나 = 히트박스 · 발밑 체력바 · 늦게 들어가는 스킬 타격 모두 이 자리 */   // 2026-12-03 사용자: 히트박스 = 지금 그려지는 보스 몸 (오우거 난동 돌진 · 돌진 중에도)
   if (RD.boss === 'mirror') { if (mwHidden()) DP.air = 1; mwUpdate(dt, live); mwSprayTick(dt, e, live, D); RD.mwHitT = Math.max(0, (RD.mwHitT || 0) - dt); }   // 2026-11-28 거울 마녀가 숨어 있으면 못 때림   // 2026-11-23 레드 드래곤이 날아다니면 그 자리로 (하늘에 있으면 못 때림)
   RD.shake *= Math.exp(-10 * dt); RD.club = Math.max(0, (RD.club || 0) - dt); if (RD.dash && (RD.dash.t += dt) > .7) RD.dash = null; if (RD.spin != null && (RD.spin += dt) > .8) RD.spin = null; RD.flash = Math.max(0, RD.flash - dt); me.swing = Math.max(0, (me.swing || 0) - dt); me.hurt = Math.max(0, (me.hurt || 0) - dt);
   for (const p of RD.parts) { p.t += dt; p.vy += 300 * dt; p.x += p.vx * dt; p.y += p.vy * dt; } RD.parts = RD.parts.filter(p => p.t < p.life);
@@ -10904,13 +10928,13 @@ function raidJobVis(k, x, y, dur, n) {   // 연출만 (나·다른 사람 같이
   }
   if (k === 'barr') {   // 2026-12-03 래피드슈터 무한 탄막: 보스 쪽으로 하늘색 화살 줄기 (연출만)
     jfxBarrCast(x, y); sfx('jVolley'); const B0 = DRAGON();
-    for (let i = 0, N = Math.round(dur / .05); i < N; i++) RD.q.push({ t: .1 + i * .05, f: () => { if (!RD || RD.ended) return; const a = Math.random() * 6.283, r = 40 + Math.random() * 60; jfxStreak(x + Math.cos(a) * 20, y - 30, B0.x + (RD.ldx || 0) + Math.cos(a) * r, B0.y + (RD.ldy || 0) - 60 + Math.sin(a) * r * .5, .14); } });
+    for (let i = 0, N = Math.round(dur / .05); i < N; i++) RD.q.push({ t: .1 + i * .05, f: () => { if (!RD || RD.ended) return; const a = Math.random() * 6.283, r = 40 + Math.random() * 60; const B = bossNow(); jfxStreak(x + Math.cos(a) * 20, y - 30, B.x + Math.cos(a) * r, B.y - 60 + Math.sin(a) * r * .5, .14); } });
     return;
   }
   if (k === 'judge') { jfxJudgeCast(x, y); sfx('jJudge'); } else if (k === 'curse') { jfxCurseCast(x, y); RD.curse = curseMake(RW(), RH(), dur + .6); sfx('jCurse'); } else if (k === 'gust') { jfxGustStart(x, y, dur + .4, true); sfx('jGust'); } else return;
   const N = Math.max(1, n), step = dur / N, B0 = DRAGON();
   for (let i = 0; i < N; i++) RD.q.push({ t: (k === 'judge' ? .55 : k === 'curse' ? .4 : .25) + i * step, f: () => {
-    if (!RD || RD.ended) return; const B = { x: B0.x + (RD.ldx || 0), y: B0.y + (RD.ldy || 0), d: { s: 2.2 } };
+    if (!RD || RD.ended) return; const B = { ...bossNow(), d: { s: 2.2 } };
     sfx(k === 'judge' ? 'jJudgeHit' : k === 'curse' ? 'jCurseHit' : 'jBite');
     if (k === 'judge') jfxJudgeHit(i, N, B); else if (k === 'curse') jfxCurseHit(B);
     else jfxGustTick([0, 1, 2, 3].map(j => ({ x: B.x + (j - 1.5) * 70 + (Math.random() - .5) * 30, y: B.y + (Math.random() - .5) * 40, d: { s: 2 } })));   /* 레이드에서는 늑대 4마리가 다 같이 */
@@ -10935,7 +10959,7 @@ function raidJobCast(s, p, D, D0) {
     if (p.judge || p.curse || p.gust || p.barr) { if (spHit(D, RD.spb > 0)) { d *= D.spMul; crit = true; } else { const cm = critHit(D, bt ? RD.bcrit : 0); if (cm) { d *= cm; crit = true; } } }   // 2026-11-23 필살기 먼저   // 심판의 빛: 타격마다 치명타를 굴림
     else d *= critExp(D, bt ? RD.bcrit : 0);   // 다른 직업: 치명타 평균값 (사냥터와 같음)
     const bd = Math.max(1, Math.round(d * (1 + (D.bossP || 0) / 100) * RDEF())); RD.acc += bd;
-    const B = { x: D0.x + (RD.ldx || 0), y: D0.y + (RD.ldy || 0), d: { s: 2.2 } };
+    const B = { ...bossNow(), d: { s: 2.2 } };   /* 2026-12-04 예전엔 서리 해골 군주 흔들림을 두 번 더했음 */
     if (!k) jfxStormHit(p.job, i, n, B); else if (k === 'barr' && !own) jfxStreak(me.x, me.y - 30, B.x, B.y - 60, .14);   /* 팔라딘·워록·와헌 타격 연출은 raidJobVis가 (하나만) */
     if (RD.sk) for (const o of RD.sk.values()) if (o.die == null) { lichDeal(o, Math.max(1, Math.round(d * RDEF()))); if (p.judge && own) jfxJudgeHit(i, n, { x: o.x, y: o.y, d: { s: 1 } }); }   // 해골 병사도 모두 맞음
     raidFloat(B.x, B.y - 140, crit ? `치명 ${dj(bd).toLocaleString()}!` : dj(bd).toLocaleString(), crit ? '#ffd166' : '#fff2b0', crit ? 26 : 22);
@@ -10957,7 +10981,7 @@ function raidSkill({ s, p }, D, D0) {
   }
   if (s.k === 'hit') {
     const meteor = s.id === 'm_meteor';
-    for (let i = 0; i < p.n; i++) RD.q.push({ t: i * .13 + (meteor ? .35 : 0), f: () => {
+    for (let i = 0; i < p.n; i++) RD.q.push({ t: i * .13 + (meteor ? .35 : 0), f: () => { const D0 = bossNow();   /* 2026-12-04 보스가 움직여도 그때의 몸에 맞게 */
       const bt = RD.bt > 0, cmul = critHit(D, bt ? RD.bcrit : 0), crit = !!cmul;
       let dmg = D.hit * p.m * (.9 + Math.random() * .2) * (1 + (D.bossP || 0) / 100) * (1 + (bt ? RD.batk : 0) / 100); if (crit) dmg *= cmul;
       dmg = Math.round(dmg * RDEF());
@@ -10969,7 +10993,7 @@ function raidSkill({ s, p }, D, D0) {
       raidFloat(hx, hy - 10, `${s.i} ${dmg.toLocaleString()}`, crit ? '#ffd166' : col, 19); raidBurst(hx, hy, col, 8, 160, 3.5);
       if (i === 0 && p.stun) raidFloat(D0.x, D0.y - 200, s.id === 'm_ice' ? '❄️ 얼음!' : '💫 휘청!', '#9fe0ff', 16);
     } });
-    if (p.dot) for (let k = 1; k <= 4; k++) RD.q.push({ t: k * .9, f: () => { const dmg = Math.max(1, Math.round(D.hit * p.dot / 4 * RDEF())); RD.acc += dmg; raidFloat(D0.x + 40, D0.y - 100, `☠ ${dmg.toLocaleString()}`, '#8be06a', 14); raidBurst(D0.x + 30, D0.y - 90, '#8be06a', 5, 70, 2.4); } });
+    if (p.dot) for (let k = 1; k <= 4; k++) RD.q.push({ t: k * .9, f: () => { const D0 = bossNow(), dmg = Math.max(1, Math.round(D.hit * p.dot / 4 * RDEF())); RD.acc += dmg; raidFloat(D0.x + 40, D0.y - 100, `☠ ${dmg.toLocaleString()}`, '#8be06a', 14); raidBurst(D0.x + 30, D0.y - 90, '#8be06a', 5, 70, 2.4); } });
   } else if (s.k === 'summon') { RD.fy = { t: p.dur, n: .3, m: p.m, fr: p.fr }; fairyStart(p.dur); raidFloat(me.x, me.y - 60, '🧚 요정 등장!', '#ffb8ec', 14); }
   else if (s.k === 'heal') {
     const v = Math.round(D.maxHp * p.v / 100); me.hp = Math.min(D.maxHp, me.hp + v);
@@ -11520,8 +11544,9 @@ function renderRaid(now) {
   if (RD.zones) for (const z of Object.values(RD.zones)) zoneDraw(1, z, z.left, []);
   if (RD.barr > 0) jfxBarr(ctx, 1, me.x, me.y, clock, RD.barr, RD.barrAge || 0);
   jfxGustDraw(ctx);   // 2026-11-23 늑대 질풍 (레이드)
-  if (RD.curse) jfxCurse(ctx, 1, RD.curse, clock, [{ x: D0.x + (RD.ldx || 0), y: D0.y + (RD.ldy || 0) - 60, d: { s: 1.6 } }]);   // 보스 머리 위 해골 인장
+  if (RD.curse) { const B = bossNow(); jfxCurse(ctx, 1, RD.curse, clock, [{ x: B.x, y: B.y - (B.z || 0) - 60, d: { s: 1.6 } }]); }   // 보스 머리 위 해골 인장
   jfxDraw(ctx);   // 2026-11-23 전직 스킬 연출 (레이드)
+  bossFootBar(e);   // 2026-12-04 사용자: 보스 발밑 체력바 (히트박스를 따라다님)
   // 이름표 · 숫자
   for (const o of others) { ctx.save(); if (o.dead) ctx.globalAlpha = .55; nameTag(o, now); ctx.restore(); }
   meTop();   // 2026-11-26 사용자: 내 캐릭터는 다른 사람 이름표보다도 위
