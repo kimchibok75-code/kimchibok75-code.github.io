@@ -709,15 +709,16 @@ export const GIMMICK = {
   icetrap: { n: '빙결 거미줄', i: '🕸️', cd: 5.5, m: 1.6, hp: .06, warn: .75, chill: 2, slow: .6 }, // 얼음 거미줄 뭉치 → 빙결 2
   shards: { n: '고드름 비', i: '🧊', cd: 5.5, m: 2.2, hp: .07, warn: 1, chill: 1, slow: .4 },     // 내 둘레 하늘에서 고드름 5개가 떨어짐
   avalanche: { n: '눈사태', i: '🏔️', cd: 6, m: 3.2, hp: .1, warn: 1.1, chill: 2, slow: .8 },      // 내려찍어 둘레로 얼음 가시가 퍼져 나감
+  // 2026-12-04 사용자: 시간 정지 6 → 16초 · 마법서 폭풍 4.5 → 11초 · 금서 해방 6 → 16초 (덜 쓰게, 사냥터 · 전리품 던전 같이)
   // 2026-11-24 성채(slow: 시간 지연) · 마도서관(sil: 봉인 = 그 초 동안 스킬을 못 씀, 화면만). 고레벨이라 화려하고 아픔
   gearslash: { n: '톱니 돌진 베기', i: '⚙️', cd: 4.5, m: 2.4, hp: .07, warn: .65 },               // 빨간 줄 예고 → 톱니바퀴를 두르고 일직선으로 돌진하며 벰
   sawbolt: { n: '회전 톱날', i: '🪚', cd: 5, m: 2, hp: .06, warn: .7 },                           // 톱날 3개를 부채꼴로 쏨 → 끝까지 갔다가 되돌아옴
   windup: { n: '태엽 폭발', i: '🎎', cd: 6, m: 2.6, hp: .08, warn: 1.1, slow: .5 },              // 태엽을 끝까지 감았다가 톱니 고리 두 겹이 퍼져 나감 → 맞으면 느려짐
-  clockstop: { n: '시간 정지', i: '🕰️', cd: 6, m: 3.3, hp: .1, warn: 1.3, slow: .8 },             // 내 발밑에 거대한 시계판 → 바늘이 한 바퀴 돌면 시간이 멈춤 (맞으면 잠깐 못 움직임)
-  pagestorm: { n: '마법서 폭풍', i: '📖', cd: 4.5, m: 1.9, hp: .06, warn: .6, sil: 2 },          // 빛나는 책장 5장을 부채꼴로 날림 (조금씩 따라옴) → 맞으면 봉인
+  clockstop: { n: '시간 정지', i: '🕰️', cd: 16, m: 3.3, hp: .1, warn: 1.3, slow: .8 },             // 내 발밑에 거대한 시계판 → 바늘이 한 바퀴 돌면 시간이 멈춤 (맞으면 잠깐 못 움직임)
+  pagestorm: { n: '마법서 폭풍', i: '📖', cd: 11, m: 1.9, hp: .06, warn: .6, sil: 2 },          // 빛나는 책장 5장을 부채꼴로 날림 (조금씩 따라옴) → 맞으면 봉인
   inkpool: { n: '잉크 늪', i: '🖋️', cd: 5.5, m: 1.8, hp: .06, warn: .8, slow: .5 },              // 잉크 덩이 3개를 던짐 → 떨어진 자리에 잉크 웅덩이 (밟으면 느려지고 앞이 어두워짐)
   papercut: { n: '종이 칼날 폭풍', i: '📜', cd: 6, m: 2.8, hp: .09, warn: .9 },                  // 땅을 내려쳐 종이 칼날이 8방향으로 퍼져 나감
-  forbid: { n: '금서 해방', i: '🔮', cd: 6, m: 3.4, hp: .1, warn: 1.3, sil: 3 },                 // 내 발밑에 봉인 마법진 + 둘레를 도는 마법 구슬 8개가 한꺼번에 날아듦 → 맞으면 봉인
+  forbid: { n: '금서 해방', i: '🔮', cd: 16, m: 3.4, hp: .1, warn: 1.3, sil: 3 },                 // 내 발밑에 봉인 마법진 + 둘레를 도는 마법 구슬 8개가 한꺼번에 날아듦 → 맞으면 봉인
   bossCd: 1, bossHp: .4,   // 보스: 쿨타임 그대로, 체력 % 피해는 40%만 (보스는 원래 세서)
 };
 export const MON_GIM = { cknight: 'gearslash', gdrone: 'sawbolt', cdoll: 'windup', clord: 'clockstop', grimoire: 'pagestorm', inkm: 'inkpool', pgolem: 'papercut', keeper: 'forbid', rat: 'run', hen: 'fly', boar: 'dash', wolf: 'run', shroom: 'jump', vine: 'dash', eagle: 'fly', turtle: 'dash', golem: 'jump', drone: 'fly', guard: 'dash', fixbot: 'jump', kingboar: 'dash', bear: 'jump', lord: 'jump', boss: 'fly', bat: 'sonic', spider: 'web', ogolem: 'shard', mole: 'burrow', snake: 'venom', croc: 'sweep', slime: 'goo', cobra: 'spit', flizard: 'flame', lslime: 'magma', vscorp: 'tail', lgiant: 'erupt', swolf: 'frostbite', fspider: 'icetrap', ispirit: 'shards', troll: 'avalanche' };
