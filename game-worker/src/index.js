@@ -1,7 +1,7 @@
 // 치복 온라인 서버 (Cloudflare Worker + D1) — 1단계: 계정 · 로그인 · 저장 / 2단계: 사냥 · 상점 · 강화
 // 계산과 검사는 전부 서버가 함. 화면이 보낸 숫자는 믿지 않음.
 import { gmFx } from '../../assets/js/game-legend.js';   // 2026-12-01 미식 스펙 작물 성장 속도
-import { cropW, ACCS, accCost, cafeMul, INCENSE, SAVER, saverLife, jobGuests, CAFE, cafeLv, cafeGain, GUIDE_Q, GUIDE_MARKS, guideQ, guideProg, guideInit, guideNext, npcExp as guideExp, TAG_COLORS, auraOk, RODS, BAITS, KINGS, kingNext, kingNeed, kingGoal, kingReady, hasBadge, fkItem, OWNER_NICK, jobTips, nickChecks, pwChecks, allOk, newCharacter, derive, makeItem, FACES, BODIES, HAIRS, hairId, HAIR_COLORS, EYES, MW, MH, T, STATS, SLOTS, CLASSES, HATS, EYE_SKINS, SUITS, WSKINS, wskKey, POTS, FIELDS, ENH_COST, ENH_MAX, HUNT, spentPoints, itemName, enhRate, JOB, FISHING, rollFish, fishHit, isBigFish,
+import { PET, PET_BY, PET_AB, PET_SNACK, petOk, petNew, petAff, cropW, ACCS, accCost, cafeMul, INCENSE, SAVER, saverLife, jobGuests, CAFE, cafeLv, cafeGain, GUIDE_Q, GUIDE_MARKS, guideQ, guideProg, guideInit, guideNext, npcExp as guideExp, TAG_COLORS, auraOk, RODS, BAITS, KINGS, kingNext, kingNeed, kingGoal, kingReady, hasBadge, fkItem, OWNER_NICK, jobTips, nickChecks, pwChecks, allOk, newCharacter, derive, makeItem, FACES, BODIES, HAIRS, hairId, HAIR_COLORS, EYES, MW, MH, T, STATS, SLOTS, CLASSES, HATS, EYE_SKINS, SUITS, WSKINS, wskKey, POTS, FIELDS, ENH_COST, ENH_MAX, HUNT, spentPoints, itemName, enhRate, JOB, FISHING, rollFish, fishHit, isBigFish,
   GACHA, GACHA_TEN, gachaInfo, gachaCap, gachaKeep, enhNeed, SAUNA, MINDAE, STAR_NPC, rollGacha, itemPower, dismantle, GRADES, PRESETS, defaultPresets, totalPoints,
   fixLife, cntAdd, checkTitles, titleOf, FISH_SHOP, FISH_BY, FISH_BAG, FISH_STORE, CROP_STORE, FISH_COIN_GOLD, FISH_PRICE_MAX, FG_KEYS, CROP_BY, HOES, FERTS, FARM, farmPlots, rollCrop, isBigCrop, FARM_COIN_GOLD, GATHER, WORK, workSettle, HOUSE, WISH, rollWish, setWishTop, START, LV_CAP, TITLES, rollOpts, STAGES, maxSt,
   SKILLS, SK_RARE, SK_NEED, SK_MAX, skLv, SKILL_GACHA, skGachaInfo, rollSkill, skAllMax,
@@ -746,6 +746,8 @@ const saTick = (c, at) => { const s = c.life.sau; if (!s) return 0; const add = 
 const saBuff = (c, from) => { c.life.sauB = Math.max(c.life.sauB || 0, from + SAUNA.buffMin * 60e3); cntAdd(c, 'saunaBuff'); };   // 겹치지 않음: 더 늦게 끝나는 쪽 하나만
 const saStale = (c, at) => { const s = c.life.sau; if (s && at - s.last > SAUNA.gap * 1000) { if (s.got) saBuff(c, s.last); delete c.life.sau; } };
 const townOnly = c => { if (c.hunt) fail(400, '사냥 중에는 할 수 없어요. 마을로 돌아온 뒤에 해 주세요'); };
+const petGate = c => { if (!petOk(c, c._adm)) fail(403, PET.dev && !c._adm ? '펫샵은 아직 준비 중이에요' : `펫샵은 Lv.${PET.lv} 또는 생활 레벨 합 ${PET.life}부터 쓸 수 있어요`); const p = c.life.pet ||= petNew(); for (const k of ['has']) if (!Array.isArray(p[k])) p[k] = []; p.sn ||= {}; p.lv ||= {}; return p; };
+const petWear = (p, id, at) => { if (p.cur !== id) { p.cur = id; p.abAt = at; } };
 const notWorking = c => { if (c.jobAt) fail(400, '카페 알바 중이에요. 알바를 끝내거나 그만둔 뒤에 해 주세요'); };
 // 2026-11-30 지시서 32 (P0): 화면 보호기가 생활을 대신 하는 동안(서버가 시간으로 정산)에는 손으로 하는 생활 요청을 받지 않음 → 같은 시간에 두 번 받지 않게. 화면을 깨우면 보호기가 먼저 끝남 (on:0)
 const notSaverLife = (c, at) => { if (svLive(c, at) && c.life.sv.k === 'life') fail(409, '화면 보호기로 생활하는 중이에요. 화면을 깨운 뒤에 해 주세요'); };
@@ -1575,6 +1577,42 @@ const GAME = {
     const r = P.q[8], exp = guideExp(c.lv); c.gold += r.gold || 0; cntAdd(c, 'guideG', r.gold || 0); c.life.res.wood += r.wood || 0; c.life.res.stone += r.stone || 0; const gx = giveExp(c, exp);   /* 2026-11-28 최고 레벨이면 경험치 몫도 골드 */
     const nx = guideNext(c); if (!nx) cntAdd(c, 'guideDone'); c._noEarn = 1;
     return { guide: { done: P.q[0], r: gx.gold ? { ...r, gold: (r.gold || 0) + gx.gold } : r, exp: gx.gold ? 0 : exp, end: !nx }, lexp: gx.gold ? 0 : exp, log: ['guide', P.q[0]] };
+  },
+  // 2026-12-04 사용자: 🐾 펫샵 (PET.dev = 관리자만). life.pet은 처음 쓸 때 만들고 외형 선택권 1장을 줌
+  '/api/pet/open'(c) { petGate(c); return { pet: c.life.pet }; },
+  '/api/pet/gacha'(c) {   // 외형 뽑기권 1장 → 아직 없는 외형 중 무작위
+    const p = petGate(c); if ((p.gt | 0) < 1) fail(400, '외형 뽑기권이 없어요');
+    const pool = PET.looks.filter(x => !p.has.includes(x.id)); if (!pool.length) fail(400, '모든 외형을 이미 가지고 있어요');
+    const got = pool[Math.floor(Math.random() * pool.length)].id; p.gt--; p.has.push(got); if (!p.cur) petWear(p, got, now());
+    return { pet: p, petGot: got };
+  },
+  '/api/pet/pick'(c, b) {   // 외형 선택권 1장 → 고른 외형 (아직 없는 것만)
+    const p = petGate(c), id = String(b.id || ''); if ((p.st | 0) < 1) fail(400, '외형 선택권이 없어요');
+    if (!PET_BY[id]) fail(400, '없는 외형이에요'); if (p.has.includes(id)) fail(400, '이미 가지고 있는 외형이에요');
+    p.st--; p.has.push(id); if (!p.cur) petWear(p, id, now()); return { pet: p, petGot: id };
+  },
+  '/api/pet/wear'(c, b, at) {   // 데리고 다닐 외형 ('' = 혼자)
+    const p = petGate(c), id = String(b.id || ''); if (id && !p.has.includes(id)) fail(400, '가지고 있지 않은 외형이에요');
+    petWear(p, id, at); return { pet: p };
+  },
+  '/api/pet/snack'(c, b, at) {   // 간식 주기 → 친밀도 + (하루 동안 그대로)
+    const p = petGate(c), S = PET_SNACK[b.id]; if (!S) fail(400, '없는 간식이에요'); if (!p.cur) fail(400, '먼저 펫을 데리고 다녀 주세요');
+    if ((p.sn[S.id] | 0) < 1) fail(400, `${S.n}이(가) 없어요`); if (petAff(p, at) >= PET.aff.max) fail(400, '친밀도가 이미 가득이에요');
+    p.sn[S.id]--; p.aff = Math.min(PET.aff.max, petAff(p, at) + S.v); p.affAt = at; return { pet: p };
+  },
+  '/api/pet/ab'(c, b, at) {   // 능력 바꾸기 (언제든, 무료)
+    const p = petGate(c), id = String(b.id || ''); if (!PET_AB[id]) fail(400, '없는 능력이에요'); if (p.ab === id) return { pet: p };
+    p.ab = id; p.abAt = at; return { pet: p };
+  },
+  '/api/pet/abup'(c, b) {   // 능력 강화 (골드)
+    const p = petGate(c), id = String(b.id || ''); if (!PET_AB[id]) fail(400, '없는 능력이에요');
+    const lv = p.lv[id] | 0; if (lv >= PET.max) fail(400, '이미 최대 단계예요'); spend(c, PET.cost(lv), 'petG'); p.lv[id] = lv + 1; return { pet: p, petUp: id };
+  },
+  '/api/pet/dev'(c, b) {   // 시험용 지급 (관리자만): gt · st · 간식
+    const p = petGate(c); const n = v => Math.max(0, Math.min(999, Number(v) | 0));
+    p.gt = (p.gt | 0) + n(b.gt); p.st = (p.st | 0) + n(b.st); for (const s of PET.snacks) if (b.sn) p.sn[s.id] = (p.sn[s.id] | 0) + n(b.sn);
+    if (b.aff != null) { p.aff = Math.max(0, Math.min(100, Number(b.aff) || 0)); p.affAt = Number(b.old) ? now() - PET.aff.hold - 3600e3 * 10 : now(); }
+    return { pet: p };
   },
   '/api/wolf'(c, b) { const v = Number(b.k); if (!Number.isInteger(v) || v < 1 || v > WOLF_PET.n) fail(400, '없는 늑대예요'); if (jobOf(c) !== 'wildhunter') fail(400, '와일드헌터만 늑대를 고를 수 있어요'); c.life.wolf = v; },   // 2026-11-23 동행 늑대
   '/api/acc/buy'(c, b) {   // 2026-11-26 악세사리 사기 (값은 가진 악세사리 수만큼 두 배씩) → 바로 낌

@@ -299,6 +299,49 @@ body.hunting .gather-board { display: none !important; }   /* 2026-12-04 사용�
 .bs.mwx .bb.main { background: linear-gradient(180deg, #9b5de5, #7b3fc4); border-color: #4a2380; color: #fff; } .bs.mwx .bb.main:hover:not(:disabled) { background: linear-gradient(180deg, #a86af0, #8648cf); } .bs.mwx .bb { border-color: #4a2380; }   /* 2026-12-04 사용자: 버튼 강조색 보라 */
 .mw-res { padding: 6px 12px; border-radius: 12px; font-weight: 800; text-align: center; font-size: 14px; animation: mwRes .5s ease-out; } .mw-res.ok { background: #fff4d0; color: #7a4b00; border: 2px solid #ffcf4a; } .mw-res.no { background: #f3eef7; color: #5b4a6b; border: 2px solid #cbbbd9; }
 @keyframes mwRes { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
+/* 2026-12-04 🐾 펫샵 (pt-). 창 실제 폭에 맞춰 (컨테이너 쿼리) — 좁으면 한 줄씩, 넓으면 두 칸 */
+.bs.ptx { position: relative; } .bs.ptx .bs-body { container-type: inline-size; display: grid; gap: 10px; }
+.pt-card { background: #fbf8ff; border: 1.5px solid #e2d4f5; border-radius: 14px; padding: 10px 12px; display: grid; gap: 8px; min-width: 0; }
+.pt-card h4 { margin: 0; font-size: 15px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; } .pt-card h4 small { font-weight: 600; color: #8a7aa3; font-size: 12px; }
+.pt-hero { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 12px; align-items: center; }
+.pt-hero canvas { width: 112px; height: 112px; border-radius: 16px; background: radial-gradient(circle at 50% 62%, #fff 0, #efe4ff 70%); }
+.pt-hero .pt-hi { display: grid; gap: 5px; min-width: 0; } .pt-hi b.nm { font-size: 18px; } .pt-hi .muted { font-size: 12.5px; }
+.pt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
+.pt-lk { position: relative; display: grid; justify-items: center; gap: 2px; padding: 6px 4px 7px; border-radius: 12px; border: 2px solid #e6dbf5; background: #fff; font: inherit; cursor: pointer; min-width: 0; }
+.pt-lk canvas { width: 64px; height: 64px; } .pt-lk span { font-size: 12.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.pt-lk.on { border-color: #9a5ad6; background: #f4ebff; } .pt-lk.no { cursor: default; } .pt-lk.no canvas { filter: grayscale(1) brightness(.35); opacity: .55; } .pt-lk.no span { color: #a99cbc; }
+.pt-lk .pt-tag { position: absolute; top: 4px; right: 4px; font-size: 10px; font-weight: 800; color: #fff; background: #9a5ad6; border-radius: 6px; padding: 0 4px; }
+.pt-tix { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pt-tix > div { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 2px 8px; background: #fff; border: 1.5px solid #e6dbf5; border-radius: 12px; padding: 8px 10px; }
+.pt-tix i { grid-row: span 2; font-style: normal; font-size: 26px; } .pt-tix b { font-size: 18px; } .pt-tix small { color: #8a7aa3; font-size: 12px; }
+.pt-gc { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pt-gc > div { display: grid; gap: 6px; align-content: start; background: #fff; border: 1.5px solid #e6dbf5; border-radius: 12px; padding: 10px; } .pt-gc p { margin: 0; font-size: 12.5px; color: #6f6283; }
+.pt-gc .bb { width: 100%; }
+.pt-dev { display: flex; flex-wrap: wrap; gap: 6px; } .pt-dev button { font: inherit; font-size: 12px; padding: 4px 8px; border-radius: 8px; border: 1px dashed #b9a3d6; background: #fff; cursor: pointer; }
+.pt-aff { position: relative; height: 18px; border-radius: 9px; background: #efe6fb; overflow: hidden; }
+.pt-aff > i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, #ff9ac8, #c06bff); border-radius: 9px; }
+.pt-aff > u { position: absolute; top: 0; bottom: 0; width: 2px; background: #5b3c86; text-decoration: none; }
+.pt-aff > span { position: absolute; inset: 0; display: grid; place-items: center; font-size: 12px; font-weight: 800; color: #3b2457; }
+.pt-stat { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .pt-stat > div { background: #fff; border: 1px solid #ece2f8; border-radius: 10px; padding: 6px; text-align: center; min-width: 0; }
+.pt-stat b { display: block; font-size: 16px; } .pt-stat small { font-size: 11.5px; color: #8a7aa3; }
+.pt-row { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 8px; background: #fff; border: 1.5px solid #ece2f8; border-radius: 12px; padding: 7px 9px; }
+.pt-row > i { font-style: normal; font-size: 22px; text-align: center; } .pt-row .t { display: grid; min-width: 0; } .pt-row .t b { font-size: 14px; } .pt-row .t small { font-size: 12px; color: #8a7aa3; }
+.pt-row .btns { display: flex; gap: 6px; } .pt-row .btns .bb { min-height: 38px; padding: 4px 10px; }
+.pt-row.on { border-color: #9a5ad6; background: #f6efff; }
+.pt-soon { font-size: 12.5px; color: #8a7aa3; background: repeating-linear-gradient(45deg, #faf7ff 0 8px, #f3edfb 8px 16px); border-radius: 10px; padding: 8px 10px; }
+.pt-now { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 13.5px; } .pt-now .dot { width: 10px; height: 10px; border-radius: 50%; background: #bbb; } .pt-now.on .dot { background: #3fc56b; box-shadow: 0 0 0 4px #3fc56b33; }
+.pt-pop { position: absolute; inset: 0; z-index: 30; display: grid; place-items: center; background: rgba(28,12,44,.55); border-radius: 16px; padding: 12px; }
+.pt-pc { background: #fff; border-radius: 16px; padding: 14px; width: min(460px, 100%); max-height: 100%; overflow: auto; display: grid; gap: 10px; }
+.pt-pc h4 { margin: 0; } .pt-pc .pt-x { justify-self: end; }
+.pt-rv { display: grid; justify-items: center; gap: 6px; } .pt-rv canvas { width: 170px; height: 170px; animation: ptPop .7s cubic-bezier(.3, 1.6, .5, 1) both; } .pt-rv b { font-size: 20px; }
+@keyframes ptPop { 0% { transform: scale(.2) rotate(-12deg); opacity: 0; filter: brightness(3); } 60% { opacity: 1; } 100% { transform: none; filter: none; } }
+.pt-rv .pt-burst { width: 220px; height: 30px; background: radial-gradient(ellipse, #ffd6ff 0, transparent 70%); animation: ptPop .7s both; }
+@container (max-width: 520px) {
+  .pt-hero { grid-template-columns: 88px minmax(0, 1fr); } .pt-hero canvas { width: 88px; height: 88px; }
+  .pt-gc { grid-template-columns: 1fr; } .pt-grid { grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); } .pt-lk canvas { width: 54px; height: 54px; }
+  .pt-row { grid-template-columns: 30px minmax(0, 1fr); } .pt-row .btns { grid-column: 1 / -1; } .pt-row .btns .bb { flex: 1; }
+}
+@media (max-width: 760px) { .pt-pop { align-items: end; padding: 0; } .pt-pc { border-radius: 16px 16px 0 0; max-height: 88%; } }
 .mw-pop { position: absolute; inset: 0; z-index: 30; display: grid; place-items: center; background: rgba(20,8,32,.55); border-radius: 16px; padding: 12px; }
 .mw-pc { width: min(800px, 100%); max-height: 100%; overflow: auto; background: #fff; border-radius: 16px; padding: 14px; box-shadow: 0 10px 40px rgba(0,0,0,.35); }
 .mw-pc h4 { margin: 0; } .mw-cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; } .mw-cmp > div { display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 12px; background: #f6f3fa; } .mw-cmp > div.new { background: #f1e7ff; outline: 2px solid #b98af0; } .mw-cmp h5 { margin: 0; }
@@ -3891,6 +3934,7 @@ import { DW, DH, DONG_NAME, dTileAt, dSolid, dSoft, DTREES, DBENCH, DGATE, DSPAW
 
 import * as GRX from './assets/js/game-rules.js?v=__BUILD__';
 import { raidSkip } from './assets/js/game-rules.js?v=__BUILD__';   // 2026-12-02 21시 레이드 없음   // 2026-12-02 생활 효과 상세 칸
+import { PET as PETR, PET_BY, PET_AB, PET_SNACK, petReq, petLifeSum, petAff, petCycle, petPhase, petAbVal, petFloor } from './assets/js/game-rules.js?v=__BUILD__';   // 2026-12-04 🐾 펫샵
 import * as GLX from './assets/js/game-life.js?v=__BUILD__';
 import * as GLGX from './assets/js/game-legend.js?v=__BUILD__';
 // 2026-11-24 👥 분신 시험 (아래 "분신 시험" 블록 설명). 어디서나 먼저 쓸 수 있게 맨 위에
@@ -15156,6 +15200,7 @@ function openBuilding(b, keep) {
   if (id === 'farmrank') return farmRankSheet(b, keep);
   if (id === 'hrest') return hrestSheet(b, keep);
   if (id === 'event') return eventSheet(b, keep);
+  if (id === 'petshop' && me.admin) return petSheet(b, keep);   // 2026-12-04 🐾 펫샵: 지금은 관리자만 (다른 사람은 '준비 중')
   if (id === 'mwmirror') return mwSheet(b, keep);   // 2026-12-04 거울 마녀의 거울
   if (id === 'huntrank') return huntRankSheet(b, keep);
   if (id === 'woodrank' || id === 'minerank') return gatherRankSheet(b, keep);
@@ -16896,7 +16941,7 @@ const PET = { h: 36, lag: .42, far: 6.5, fx: [] };   // h = 그림 높이(캐릭
 function wolfPoof(x, y) { PET.fx.push({ x, y, t: performance.now() }); }
 // c = 나 또는 다른 사람. 매 장면 늑대 자리를 옮기고 그리기 목록에 넣음
 function petStep(c, now) {
-  const k = c === me ? wolfPetOf(me) : c.wolf | 0;
+  const k = c === me ? (wolfPetOf(me) || myPetK()) : c.wolf | 0;   /* 2026-12-04 펫샵 펫 = 'p:외형' (나에게만 보임) */
   if (!k || c.hunt) { c.pet = null; return null; }
   let P = c.pet; const side = (c.dir || 1) > 0 ? -1 : 1;
   if (!P || P.k !== k || P.room !== (c.room || 0)) { const fresh = !P; P = c.pet = { k, x: c.x + side * 20, y: c.y + 3, dir: c.dir || 1, tr: [], last: now, mv: 0, room: c.room || 0 }; if (!fresh) wolfPoof(P.x, P.y); }
@@ -16927,7 +16972,11 @@ function petStep(c, now) {
 }
 // 그리기 목록에 늑대 넣기 (renderTown·renderDong·renderJobc)
 function petPush(list, chars, vis, now) {
-  for (const c of chars) { const P = petStep(c, now); if (P && vis(P.x, P.y)) list.push({ y: P.y - 1, f: () => jfxPet(ctx, P.k, P.x, P.y + 4, PET.h, P.dir, P.mv > .2, GFX_LOW && P.mv <= .2 ? 0 : clock + (c.seed || 0)) }); }
+  for (const c of chars) { const P = petStep(c, now); if (P && vis(P.x, P.y)) list.push({ y: P.y - 1, f: () => typeof P.k === 'string' ? petWalkDraw(P, clock) : jfxPet(ctx, P.k, P.x, P.y + 4, PET.h, P.dir, P.mv > .2, GFX_LOW && P.mv <= .2 ? 0 : clock + (c.seed || 0)) }); }
+}
+function petWalkDraw(P, t) {   // 2026-12-04 펫샵 펫 (능력이 켜져 있으면 머리 위 반짝임)
+  const id = P.k.slice(2); drawPetLook(ctx, id, P.x, P.y + 4, 30, t, P.dir, P.mv > .2);
+  const p = petMine(); if (p && petPhase(p).on && !GFX_LOW) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 3; i++) { const a = t * 2 + i * 2.09; ctx.fillStyle = 'rgba(255,200,250,.8)'; ctx.beginPath(); ctx.arc(P.x + Math.cos(a) * 12, P.y - 30 + Math.sin(a) * 4, 1.8, 0, 7); ctx.fill(); } ctx.restore(); }
 }
 function drawPetFx(now) {
   if (GFX_LOW) { PET.fx.length = 0; return; }
@@ -20597,6 +20646,122 @@ function mwOddsHtml() {   // 확률 보기 (짧게). 단계 버튼은 다시 그
       <div class="mw-seg">${[1, 2, 3, 4].map(x => `<button type="button" data-ot="${x}" class="${ot === x ? 'on' : ''}">${x}단계</button>`).join('')}</div>
       <table class="mw-t mw-tr">${[1, 2, 3, 4].map(tb).join('')}</table>`)}
   </div>`;
+}
+// ═════ 2026-12-04 사용자: 🐾 펫샵 (지금은 관리자만 · 어디에도 안 보임). 탭: 외형 · 외형 뽑기 · 친밀도 · 능력 ═════
+const PTS = { pop: null, got: null, busy: false };
+const petMine = () => LIFE()?.pet || null;
+const myPetK = () => { const p = LIFE()?.pet; return me.admin && p?.cur && PET_BY[p.cur] ? 'p:' + p.cur : 0; };
+// 펫 그림 (코드로 그림 — 그림 파일이 생기면 바꿈). (x, y) = 발 가운데, h = 키
+function drawPetLook(g, id, x, y, h, t = 0, dir = 1, mv = false) {
+  const L = PET_BY[id]; if (!L) return; const s = h / 40, bob = mv ? Math.abs(Math.sin(t * 9)) * 2.2 * s : Math.sin(t * 2) * .7 * s, ink = '#2a2230';
+  g.save(); g.translate(x, y); g.scale(dir < 0 ? -1 : 1, 1);
+  g.fillStyle = 'rgba(0,0,0,.18)'; g.beginPath(); g.ellipse(0, 0, 13 * s, 3.6 * s, 0, 0, 7); g.fill();
+  g.translate(0, -bob); g.lineJoin = 'round'; g.lineWidth = 2.2 * s; g.strokeStyle = ink;
+  const E = (cx, cy, rx, ry, c, r = 0) => { g.beginPath(); g.ellipse(cx * s, cy * s, rx * s, ry * s, r, 0, 7); g.fillStyle = c; g.fill(); g.stroke(); };
+  const P = (pts, c) => { g.beginPath(); pts.forEach(([a, b], i) => i ? g.lineTo(a * s, b * s) : g.moveTo(a * s, b * s)); g.closePath(); g.fillStyle = c; g.fill(); g.stroke(); };
+  const c = L.c, c2 = L.c2, dk = sh(c, -.25);
+  if (id === 'slime') {
+    g.beginPath(); g.moveTo(-14 * s, 0); g.quadraticCurveTo(-16 * s, -24 * s, 0, -26 * s); g.quadraticCurveTo(16 * s, -24 * s, 14 * s, 0); g.closePath(); g.fillStyle = c; g.fill(); g.stroke();
+    g.fillStyle = 'rgba(255,255,255,.7)'; g.beginPath(); g.ellipse(-6 * s, -18 * s, 3 * s, 4.5 * s, -.4, 0, 7); g.fill();
+    g.fillStyle = ink; g.beginPath(); g.arc(-4 * s, -12 * s, 1.8 * s, 0, 7); g.arc(5 * s, -12 * s, 1.8 * s, 0, 7); g.fill();
+    g.restore(); return;
+  }
+  // 꼬리 · 날개 (몸 뒤)
+  if (id === 'fox') E(-14, -9, 7, 4.5, c, -.6);
+  if (id === 'dog' || id === 'cat') { g.beginPath(); g.moveTo(-10 * s, -8 * s); g.quadraticCurveTo(-18 * s, -12 * s, -15 * s, -20 * s); g.lineWidth = 3.4 * s; g.strokeStyle = ink; g.stroke(); g.lineWidth = 1.6 * s; g.strokeStyle = c; g.stroke(); g.lineWidth = 2.2 * s; g.strokeStyle = ink; }
+  if (id === 'drake') { P([[-6, -14], [-17, -24], [-13, -12]], sh(c, -.1)); P([[-12, -6], [-19, -3], [-12, -1]], c); }
+  // 발
+  for (const fx of [-6, 5]) E(fx, -1.5, 3.4, 2.2, id === 'chick' || id === 'peng' ? '#ff9f3a' : id === 'panda' ? c2 : dk);
+  // 몸
+  E(0, -9, id === 'peng' ? 10 : 11, 9, c);
+  if (['dog', 'fox', 'ham', 'drake', 'peng', 'rabbit'].includes(id)) { g.save(); g.lineWidth = 0; g.fillStyle = c2; g.beginPath(); g.ellipse(1 * s, -7.5 * s, 6.5 * s, 6 * s, 0, 0, 7); g.fill(); g.restore(); }
+  // 귀 (머리 뒤)
+  const hx = 3, hy = -24;
+  if (id === 'rabbit') { E(hx - 4, hy - 13, 3.2, 9, c, -.12); E(hx + 4, hy - 13, 3.2, 9, c, .12); g.fillStyle = c2; g.beginPath(); g.ellipse((hx - 4) * s, (hy - 13) * s, 1.4 * s, 6 * s, -.12, 0, 7); g.ellipse((hx + 4) * s, (hy - 13) * s, 1.4 * s, 6 * s, .12, 0, 7); g.fill(); }
+  if (id === 'cat') { P([[hx - 9, hy - 3], [hx - 7, hy - 14], [hx - 1, hy - 7]], c); P([[hx + 9, hy - 3], [hx + 7, hy - 14], [hx + 1, hy - 7]], c); }
+  if (id === 'fox') { P([[hx - 10, hy - 2], [hx - 8, hy - 16], [hx - 1, hy - 8]], c); P([[hx + 10, hy - 2], [hx + 8, hy - 16], [hx + 1, hy - 8]], c); }
+  if (id === 'panda' || id === 'ham') { E(hx - 8, hy - 8, 3.8, 3.8, id === 'panda' ? c2 : dk); E(hx + 8, hy - 8, 3.8, 3.8, id === 'panda' ? c2 : dk); }
+  if (id === 'drake') { P([[hx - 6, hy - 7], [hx - 8, hy - 15], [hx - 3, hy - 9]], c2); P([[hx + 6, hy - 7], [hx + 8, hy - 15], [hx + 3, hy - 9]], c2); }
+  if (id === 'dog') { E(hx - 10, hy + 1, 3.6, 7, dk, .35); }
+  // 머리
+  E(hx, hy, 11, 10, c);
+  if (id === 'dog') E(hx + 10, hy + 1, 3.6, 7, dk, -.35);
+  if (id === 'peng') { g.save(); g.lineWidth = 0; g.fillStyle = c2; g.beginPath(); g.ellipse((hx + 1) * s, (hy + 2) * s, 7.5 * s, 6.5 * s, 0, 0, 7); g.fill(); g.restore(); }
+  if (id === 'chick') { g.beginPath(); g.moveTo(hx * s, (hy - 10) * s); g.quadraticCurveTo((hx + 2) * s, (hy - 15) * s, (hx + 5) * s, (hy - 14) * s); g.stroke(); }
+  if (id === 'panda') { g.fillStyle = c2; g.beginPath(); g.ellipse((hx - 4.5) * s, (hy) * s, 3 * s, 3.6 * s, .5, 0, 7); g.ellipse((hx + 6) * s, (hy) * s, 3 * s, 3.6 * s, -.5, 0, 7); g.fill(); }
+  // 얼굴
+  const blink = Math.sin(t * 1.3) > .985;
+  g.fillStyle = id === 'panda' || id === 'peng' ? '#fff' : ink;
+  if (blink) { g.lineWidth = 1.6 * s; g.beginPath(); g.moveTo((hx - 6) * s, hy * s); g.lineTo((hx - 2) * s, hy * s); g.moveTo((hx + 4) * s, hy * s); g.lineTo((hx + 8) * s, hy * s); g.stroke(); g.lineWidth = 2.2 * s; }
+  else { g.beginPath(); g.arc((hx - 4) * s, hy * s, 1.9 * s, 0, 7); g.arc((hx + 6) * s, hy * s, 1.9 * s, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc((hx - 3.4) * s, (hy - .7) * s, .7 * s, 0, 7); g.arc((hx + 6.6) * s, (hy - .7) * s, .7 * s, 0, 7); g.fill(); }
+  g.fillStyle = 'rgba(255,120,150,.55)'; g.beginPath(); g.ellipse((hx - 7) * s, (hy + 4) * s, 2.4 * s, 1.5 * s, 0, 0, 7); g.ellipse((hx + 9) * s, (hy + 4) * s, 2.4 * s, 1.5 * s, 0, 0, 7); g.fill();
+  if (id === 'chick' || id === 'peng') P([[hx, hy + 2], [hx + 5, hy + 3.5], [hx, hy + 5]], '#ff9f3a');
+  else { g.fillStyle = ink; g.beginPath(); g.ellipse((hx + 1) * s, (hy + 3.5) * s, 1.4 * s, 1 * s, 0, 0, 7); g.fill(); }
+  if (id === 'cat') { g.lineWidth = 1 * s; g.beginPath(); for (const d of [-1, 1]) { g.moveTo((hx + 1 + d * 5) * s, (hy + 4) * s); g.lineTo((hx + 1 + d * 11) * s, (hy + 3) * s); } g.stroke(); }
+  g.restore();
+}
+function petTile(cv, id, h = .78) {   // 창 안 작은 그림
+  if (!cv) return; const r = cv.getBoundingClientRect(), k = Math.min(3, (window.devicePixelRatio || 1)), w = Math.max(40, r.width || 64), hh = Math.max(40, r.height || 64);
+  cv.width = w * k; cv.height = hh * k; const g = cv.getContext('2d'); g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, w, hh);
+  if (PET_BY[id]) drawPetLook(g, id, w / 2, hh * .9, hh * h, performance.now() / 1000, 1);
+}
+const petNum = v => Math.round(v * 10) / 10;
+const PT_TABS = [['look', '🐾 외형'], ['gacha', '🎁 외형 뽑기'], ['aff', '💗 친밀도'], ['ab', '✨ 능력']];
+async function petAct(path, body) { if (PTS.busy) return null; PTS.busy = true; try { return await act(path, body); } finally { PTS.busy = false; } }
+async function petSheet(b, keep) {
+  reopen = () => petSheet(b, true);
+  if (!petReq(me)) return bsOpen(b, { cls: 'ptx', tag: '', body: `<div class="pt-card"><h4>🔒 아직 이용할 수 없어요</h4><p class="muted">캐릭터 <b>Lv.${PETR.lv}</b> 또는 생활 레벨 합 <b>${PETR.life}</b>부터 펫을 데려갈 수 있어요.<br>지금: Lv.${me.lv} · 생활 레벨 합 ${petLifeSum(me)}</p></div>` }, () => {}, keep);
+  if (!petMine()) { if (!(await petAct('/api/pet/open', {}))) return; }
+  const p = petMine(); if (!p) return;
+  const tab = S.btab.petshop || 'look', now = Date.now(), aff = petAff(p, now), cy = petCycle(p, now), ph = petPhase(p, now), L = PET_BY[p.cur];
+  const curName = L ? `${L.i} ${L.n}` : '혼자 다녀요';
+  let body = '';
+  if (tab === 'look') {
+    body = `<div class="pt-card"><div class="pt-hero"><canvas data-pet="${p.cur || ''}"></canvas><div class="pt-hi"><span class="muted">함께 다니는 펫</span><b class="nm">${curName}</b>
+        <span class="muted">가진 외형 ${p.has.length} / ${PETR.looks.length}</span>${p.cur ? bbtn('wear:', '혼자 다니기', '') : ''}</div></div></div>
+      <div class="pt-card"><h4>외형 고르기 <small>누르면 바로 데리고 다녀요</small></h4><div class="pt-grid">${PETR.looks.map(x => { const own = p.has.includes(x.id);
+        return `<button type="button" class="pt-lk${x.id === p.cur ? ' on' : ''}${own ? '' : ' no'}" ${own ? `data-x="wear:${x.id}"` : 'disabled'}><canvas data-pet="${x.id}"></canvas><span>${own ? x.n : '???'}</span>${x.id === p.cur ? '<em class="pt-tag">함께</em>' : ''}</button>`; }).join('')}</div>
+        ${p.has.length ? '' : `<p class="pt-soon">아직 외형이 없어요. <b>외형 뽑기</b> 탭에서 처음 받은 외형 선택권으로 골라 보세요!</p>`}</div>`;
+  } else if (tab === 'gacha') {
+    const left = PETR.looks.filter(x => !p.has.includes(x.id)).length;
+    body = `<div class="pt-tix"><div><i>🎟️</i><b>${p.gt | 0}</b><small>외형 뽑기권</small></div><div><i>💌</i><b>${p.st | 0}</b><small>외형 선택권</small></div></div>
+      <div class="pt-gc"><div><h4>🎲 랜덤 뽑기</h4><p>뽑기권 1장으로 아직 없는 외형 중 하나가 무작위로 나와요.</p>${bbtn('gacha', '뽑기', '🎟️ 1', { main: true, dis: (p.gt | 0) < 1 || !left })}</div>
+        <div><h4>💌 골라서 받기</h4><p>선택권 1장으로 아직 없는 외형 중 원하는 것을 골라요.</p>${bbtn('pickopen', '고르기', '💌 1', { main: true, dis: (p.st | 0) < 1 || !left })}</div></div>
+      ${left ? '' : '<p class="pt-soon">🎉 모든 외형을 모았어요!</p>'}
+      <div class="pt-card"><h4>얻는 곳 <small>준비 중</small></h4><p class="pt-soon">뽑기권 · 선택권을 얻는 곳은 곧 생겨요. 처음 한 번은 선택권 1장을 선물로 드려요.</p></div>`;
+  } else if (tab === 'aff') {
+    const fl = petFloor(p), hold = (p.affAt || 0) + PETR.aff.hold - now;
+    body = `<div class="pt-card"><h4>💗 친밀도 <small>${L ? L.n : '펫 없음'}</small></h4>
+        <div class="pt-aff"><i style="width:${aff}%"></i>${fl ? `<u style="left:${fl}%" title="최소값"></u>` : ''}<span>${petNum(aff)} / ${PETR.aff.max}</span></div>
+        <div class="pt-stat"><div><b>${petNum(fl)}</b><small>최소값</small></div><div><b>${Math.round(cy.dur)}초</b><small>능력 켜짐</small></div><div><b>${Math.round(cy.cd)}초</b><small>다시 켜질 때까지</small></div></div>
+        <p class="muted">친밀도가 100에 가까울수록 능력이 오래 켜지고 빨리 다시 켜져요. ${aff > fl ? (hold > 0 ? `앞으로 <b>${hold >= 3600e3 ? Math.floor(hold / 3600e3) + "시간 " : ""}${Math.ceil(hold % 3600e3 / 60e3)}분</b> 동안은 그대로, 그 뒤 1시간에 ${PETR.aff.decay}씩 최소값까지 내려가요.` : `지금 1시간에 ${PETR.aff.decay}씩 내려가는 중이에요.`) : '최소값이에요.'}</p></div>
+      <div class="pt-card"><h4>🍪 간식 주기 <small>레스토랑에서 만들 수 있게 될 예정</small></h4>${PETR.snacks.map(x => `<div class="pt-row"><i>${x.i}</i><span class="t"><b>${x.n}</b><small>친밀도 +${x.v} · 가진 것 ${p.sn?.[x.id] | 0}개</small></span><span class="btns">${bbtn('snack:' + x.id, '주기', '', { main: (p.sn?.[x.id] | 0) > 0 && !!p.cur, dis: !(p.sn?.[x.id] | 0) || !p.cur || aff >= PETR.aff.max })}</span></div>`).join('')}</div>
+      <div class="pt-card"><h4>🏠 방 배경 · 🎀 액세서리 <small>친밀도 최소값을 올려요</small></h4><p class="pt-soon">방 배경과 액세서리는 준비 중이에요. 꾸미면 친밀도가 그 아래로 떨어지지 않아요.</p></div>`;
+  } else {
+    body = `<div class="pt-card"><div class="pt-now${ph.on ? ' on' : ''}"><i class="dot"></i>${!p.cur ? '펫을 데리고 다니면 능력이 켜져요' : !p.ab ? '아래에서 능력을 골라 주세요' : ph.on ? `${PET_AB[p.ab].i} ${PET_AB[p.ab].n} +${petAbVal(p.ab, p.lv?.[p.ab])}% 켜짐 · ${Math.ceil(ph.left)}초 남음` : `쉬는 중 · ${Math.ceil(ph.left)}초 뒤 켜짐`}</div>
+        <p class="muted">고른 능력 하나가 켜짐 ${Math.round(cy.dur)}초 → 쉼 ${Math.round(cy.cd)}초를 되풀이해요 (친밀도가 높을수록 더 오래 · 더 자주). 능력은 언제든 무료로 바꿀 수 있어요.</p></div>
+      <div class="pt-card"><h4>능력 <small>강화 최대 ${PETR.max}단계</small></h4>${PETR.abs.map(x => { const lv = p.lv?.[x.id] | 0, on = p.ab === x.id, mx = lv >= PETR.max;
+        return `<div class="pt-row${on ? ' on' : ''}"><i>${x.i}</i><span class="t"><b>${x.n} +${petAbVal(x.id, lv)}%</b><small>${x.d ? x.d + ' · ' : ''}${lv}단계${mx ? ' (최대)' : ` → 다음 +${petAbVal(x.id, lv + 1)}%`}</small></span>
+          <span class="btns">${on ? bbtn('noop', '사용 중', '', { dis: true }) : bbtn('ab:' + x.id, '고르기', '')}${bbtn('up:' + x.id, mx ? '최대' : '강화', mx ? '' : `🪙 ${fmtN(PETR.cost(lv))}`, { main: !mx && me.gold >= PETR.cost(lv), dis: mx || me.gold < PETR.cost(lv) })}</span></div>`; }).join('')}</div>`;
+  }
+  const dev = me.admin ? `<div class="pt-card"><h4>🧪 시험 <small>관리자만 보여요</small></h4><div class="pt-dev"><button data-x="dev:gt">뽑기권 +5</button><button data-x="dev:st">선택권 +1</button><button data-x="dev:sn">간식 각 +5</button><button data-x="dev:a0">친밀도 0</button><button data-x="dev:a80">친밀도 80 · 하루 지남</button></div></div>` : '';
+  const pick = PTS.pop === 'pick' ? `<div class="pt-pop"><div class="pt-pc"><h4>💌 받을 외형 고르기 <small class="muted">아직 없는 외형만</small></h4><div class="pt-grid">${PETR.looks.filter(x => !p.has.includes(x.id)).map(x => `<button type="button" class="pt-lk" data-x="pick:${x.id}"><canvas data-pet="${x.id}"></canvas><span>${x.n}</span></button>`).join('')}</div>${bbtn('popx', '닫기', '')}</div></div>` : '';
+  const got = PTS.got && PET_BY[PTS.got] ? `<div class="pt-pop" data-x="gotx"><div class="pt-pc pt-rv"><span class="pt-burst"></span><canvas data-pet="${PTS.got}" data-big="1"></canvas><b>${PET_BY[PTS.got].i} ${PET_BY[PTS.got].n}</b><span class="muted">새 외형을 얻었어요!</span>${bbtn('gotx', '확인', '', { main: true })}</div></div>` : '';
+  bsOpen(b, { cls: 'ptx', tag: '함께 다니며 능력을 걸어 주는 펫', wal: ['gold'], tabs: PT_TABS, tab, live: tab === 'ab' || tab === 'aff', body: body + dev + pick + got,
+    ready: el => requestAnimationFrame(() => el.querySelectorAll('canvas[data-pet]').forEach(cv => petTile(cv, cv.dataset.pet, cv.dataset.big ? .72 : .78))) },
+    async x => {
+      if (x === 'noop') return;
+      if (x === 'popx') { PTS.pop = null; return reopen(); }
+      if (x === 'gotx') { PTS.got = null; return reopen(); }
+      if (x === 'pickopen') { PTS.pop = 'pick'; return reopen(); }
+      if (x.startsWith('wear:')) { const id = x.slice(5); if (id === (p.cur || '')) return; if (await petAct('/api/pet/wear', { id })) { toast(id ? `${PET_BY[id].i} ${PET_BY[id].n}가 함께해요` : '혼자 다녀요'); reopen(); } return; }
+      if (x === 'gacha') { const j = await petAct('/api/pet/gacha', {}); if (j?.petGot) { PTS.got = j.petGot; sfx('levelup'); reopen(); } return; }
+      if (x.startsWith('pick:')) { const id = x.slice(5); if (!(await ask(`${PET_BY[id].i} ${PET_BY[id].n}을(를) 외형 선택권 1장으로 받을까요?`, { ok: '받기' }))) return; const j = await petAct('/api/pet/pick', { id }); if (j?.petGot) { PTS.pop = null; PTS.got = j.petGot; sfx('levelup'); reopen(); } return; }
+      if (x.startsWith('snack:')) { const id = x.slice(6); if (await petAct('/api/pet/snack', { id })) { sfx('coin'); toast(`💗 ${PET_SNACK[id].n}를 줬어요 (친밀도 +${PET_SNACK[id].v})`); reopen(); } return; }
+      if (x.startsWith('ab:')) { const id = x.slice(3); if (await petAct('/api/pet/ab', { id })) { toast(`${PET_AB[id].i} 능력을 「${PET_AB[id].n}」(으)로 바꿨어요`); reopen(); } return; }
+      if (x.startsWith('up:')) { const id = x.slice(3), lv = petMine()?.lv?.[id] | 0; if (!(await ask(`${PET_AB[id].n} ${lv} → ${lv + 1}단계 강화에 ${fmtN(PETR.cost(lv))} 골드를 쓸까요?`, { ok: '강화' }))) return; if (await petAct('/api/pet/abup', { id })) { sfx('levelup'); toast(`✨ ${PET_AB[id].n} ${lv + 1}단계!`); reopen(); } return; }
+      if (x.startsWith('dev:')) { const k = x.slice(4), body = k === 'gt' ? { gt: 5 } : k === 'st' ? { st: 1 } : k === 'sn' ? { sn: 5 } : k === 'a0' ? { aff: 0 } : { aff: 80, old: 1 }; if (await petAct('/api/pet/dev', body)) reopen(); return; }
+    }, keep);
 }
 function mwSheet(b, keep) {
   reopen = () => mwSheet(b, true); if (!keep) MWS.odds = false;

@@ -1501,6 +1501,7 @@ export function statFx(c) {
   addFx(fx, gearFx(c));   // 장비 옵션
   addFx(fx, furnFxC(c));  // 2026-11-25 설치한 가구 (pureFx에는 없음 → 레이드 · 황금 던전 빠짐)
   addFx(fx, foodFx(c));   // 2026-11-25 요리 버프 (pureFx에는 없음)
+  addFx(fx, petFx(c));    // 2026-12-04 🐾 펫 능력 (켜져 있을 때만, pureFx에는 없음)
   return fx;
 }
 export function buffFx(c) {
@@ -2739,3 +2740,60 @@ const PRICE_KEYS = new Set(['fishP', 'fishC', 'farmP', 'farmC']);
   const one = fx => { if (!fx || typeof fx !== 'object') return; for (const k of PRICE_KEYS) if (typeof fx[k] === 'number') fx[k] = Math.round(fx[k] * LIFE_PRICE_K * 10) / 10; };
   for (const T of [HATS, EYE_SKINS, SUITS, WSKINS, TITLES, SKIN_THEMES, EVENTS, VILLAGE, Object.values(BUFFS), DEX_FX.fish, DEX_FX.crop, SKIN_DEX_CYCLE]) for (const x of T || []) one(x?.fx ? x.fx : x);
 })();
+
+// ═════ 2026-12-04 사용자: 🐾 펫샵 (지금은 관리자만 — PET.dev). Lv.150 또는 생활 레벨 합 300 이상 ═════
+//   저장 life.pet = { has: [외형 id…], cur: 데리고 다니는 외형, gt: 외형 뽑기권, st: 외형 선택권, aff: 친밀도(올린 순간 값), affAt: 마지막으로 올린 때,
+//                     sn: { 간식 id: 개수 }, room: 방 배경 id, acc: 액세서리 id, ab: 고른 능력, lv: { 능력: 강화 단계 }, abAt: 능력 주기 기준 시각 }
+//   능력 = 켜짐(dur) → 쉼(cd)을 되풀이하는 버프. 친밀도가 100에 가까울수록 켜짐이 길고 쉼이 짧음. 친밀도는 올린 뒤 하루가 지나면 1시간에 decay씩 떨어짐 (최소값 = 방 배경 + 액세서리)
+export const PET = {
+  dev: true,                                   // true = 관리자만 (화면 · 서버 둘 다)
+  lv: 150, life: 300,                          // 이용 조건: 캐릭터 Lv.150 또는 생활 레벨 합 300
+  looks: [
+    { id: 'dog', n: '멍멍이', i: '🐶', c: '#d9a066', c2: '#fff1dc' }, { id: 'cat', n: '냥냥이', i: '🐱', c: '#f0a24a', c2: '#ffe9cc' },
+    { id: 'rabbit', n: '토끼', i: '🐰', c: '#f4f0ea', c2: '#ffc9d6' }, { id: 'chick', n: '병아리', i: '🐥', c: '#ffd84d', c2: '#ff9f3a' },
+    { id: 'fox', n: '여우', i: '🦊', c: '#e8763a', c2: '#fff3e6' }, { id: 'panda', n: '판다', i: '🐼', c: '#f7f7f2', c2: '#2b2b33' },
+    { id: 'ham', n: '햄스터', i: '🐹', c: '#e9b878', c2: '#fff6e8' }, { id: 'peng', n: '펭귄', i: '🐧', c: '#2f3a4f', c2: '#f6f8fb' },
+    { id: 'slime', n: '슬라임', i: '🟢', c: '#6fd68a', c2: '#c8ffd6' }, { id: 'drake', n: '아기 용', i: '🐲', c: '#7fb8ff', c2: '#ffe08a' },
+  ],
+  dur: [60, 120], cd: [90, 30],                // 친밀도 0 → 100: 켜짐 60 → 120초, 쉼 90 → 30초 (가운데는 고르게)
+  aff: { max: 100, hold: 864e5, decay: 2 },    // 올린 뒤 하루는 그대로, 그 뒤 1시간에 2씩 (최소값까지)
+  snacks: [                                    // 간식 (나중에 레스토랑에서 만들 예정 — 지금은 구획만)
+    { id: 'pet_cookie', n: '펫 쿠키', i: '🍪', v: 5 }, { id: 'pet_jerky', n: '펫 육포', i: '🥓', v: 12 }, { id: 'pet_cake', n: '펫 케이크', i: '🍰', v: 30 },
+  ],
+  rooms: [{ id: 'room_basic', n: '기본 방', i: '🏠', v: 0 }],           // 방 배경 (친밀도 최소값을 올림) — 준비 중
+  accs: [{ id: 'acc_none', n: '없음', i: '➖', v: 0 }],                 // 액세서리 (친밀도 최소값을 올림) — 준비 중
+  abs: [                                       // 능력: 강화 단계마다 v씩 (최대 max단계)
+    { id: 'atk', n: '공격력', i: '⚔️', u: '%', v: 1, fx: ['atkP'] },
+    { id: 'exp', n: '사냥 경험치', i: '✨', u: '%', v: 2, fx: ['expP'] },
+    { id: 'gold', n: '사냥 골드', i: '🪙', u: '%', v: 2, fx: ['goldP'] },
+    { id: 'lexp', n: '생활 경험치', i: '🌱', u: '%', v: 2, fx: ['lxAll'] },
+    { id: 'lspd', n: '생활 작업 속도', i: '⏱️', u: '%', v: 2, fx: ['woodSpd', 'mineSpd', 'fishSpd', 'growSpd'], d: '벌목 · 채광 · 낚시 · 작물 성장 속도' },
+    { id: 'loot', n: '전리품 확률', i: '🎁', u: '%', v: 1, fx: ['lootP'] },
+  ],
+  max: 10,
+  cost: lv => Math.round(5e6 * 2 ** lv),       // 강화 골드: 지금 단계 lv → lv+1 (0→1 500만 … 9→10 25.6억)
+};
+export const PET_BY = Object.fromEntries(PET.looks.map(x => [x.id, x]));
+export const PET_AB = Object.fromEntries(PET.abs.map(x => [x.id, x]));
+export const PET_SNACK = Object.fromEntries(PET.snacks.map(x => [x.id, x]));
+export const petLifeSum = c => c.life?.lx?.s || 0;
+export const petReq = c => (c.lv || 1) >= PET.lv || petLifeSum(c) >= PET.life;
+export const petOk = (c, adm) => petReq(c) && (!PET.dev || !!adm);
+export const petOf = c => c.life?.pet || null;
+export const petFloor = p => (PET.rooms.find(x => x.id === p?.room)?.v || 0) + (PET.accs.find(x => x.id === p?.acc)?.v || 0);
+export function petAff(p, at = Date.now()) {
+  if (!p) return 0; const fl = petFloor(p), v = Math.min(PET.aff.max, p.aff || 0), over = at - (p.affAt || 0) - PET.aff.hold;
+  return Math.max(fl, Math.min(PET.aff.max, over > 0 ? v - over / 3600e3 * PET.aff.decay : v));
+}
+export const petCycle = (p, at = Date.now()) => { const k = petAff(p, at) / PET.aff.max; return { dur: PET.dur[0] + (PET.dur[1] - PET.dur[0]) * k, cd: PET.cd[0] + (PET.cd[1] - PET.cd[0]) * k }; };
+export function petPhase(p, at = Date.now()) {   // { on: 켜짐?, left: 지금 상태가 끝나기까지 초 }
+  if (!p?.cur || !p.ab) return { on: false, left: 0 };
+  const { dur, cd } = petCycle(p, at), T = dur + cd, e = (((at - (p.abAt || 0)) / 1000) % T + T) % T;
+  return e < dur ? { on: true, left: dur - e } : { on: false, left: T - e };
+}
+export const petAbVal = (id, lv) => Math.round((PET_AB[id]?.v || 0) * Math.max(1, lv | 0) * 100) / 100;   // 0단계도 1단계 값 (능력을 고르면 바로 조금)
+export function petFx(c, at = Date.now()) {
+  const p = petOf(c), fx = {}; if (!p?.cur || !p.ab || !PET_AB[p.ab] || !petPhase(p, at).on) return fx;
+  const v = petAbVal(p.ab, p.lv?.[p.ab]); for (const k of PET_AB[p.ab].fx) fx[k] = v; return fx;
+}
+export const petNew = () => ({ has: [], cur: '', gt: 0, st: 1, aff: 0, affAt: 0, sn: {}, room: 'room_basic', acc: 'acc_none', ab: '', lv: {}, abAt: 0 });   // 처음 한 번 외형 선택권 1장
