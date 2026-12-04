@@ -5,7 +5,9 @@
 //   - 경매장 · 모험가 길드는 쓰지 않음, 랭킹에는 들어감
 // 두뇌는 Durable Object ClaudeBot 하나가 BOT.tick초마다 깨어나 한 번씩 생각함. 크론(5분)이 꺼져 있으면 다시 켬
 import { FIELDS, POTS, GACHA, PULL_NS, gachaCostN, gachaCap, skCostN, skAllMax, itemPower, SLOTS, ENH_COST, ENH_MAX, enhNeed, wishCost, wishReadyAt,
-  HATS, EYE_SKINS, SUITS, WSKINS, HAIRS, HAIR_COLORS, TAG_COLORS, RAID, RAID_BOSS, derive, LV_CAP, itemName } from '../../assets/js/game-rules.js';
+  HATS, EYE_SKINS, SUITS, WSKINS, HAIRS, HAIR_COLORS, TAG_COLORS, RAID, RAID_BOSS, derive, LV_CAP, itemName, guideProg, T } from '../../assets/js/game-rules.js';
+import { NODES, FISH_AT, waterIn } from '../../assets/js/game-map.js';
+import { canHouseD, DW, DH } from '../../assets/js/game-dong.js';
 
 export const BOT = { nick: '클로드AI', tick: 30, hunt: [25, 35], life: [25, 35], town: [2, 4] };   /* 2026-12-04 사용자: 사냥 · 생활 반반 */   // 분 단위 (사냥 · 생활 · 마을 구경)
 let D = null;   // index.js가 넣어 줌 (play · GAME · toChar · charInsert · saveLook · raidDO · heistDO · lookRow · toRooms)
@@ -113,6 +115,11 @@ export async function botTick(env, store) {
   // 3) 코디 (가끔): 스킨 사기 · 갈아입기 · 헤어 · 이름표 색
   if (t > (S.lookAt || 0)) { S.lookAt = t + rnd(40, 90) * 60e3; const k = await dress(env, u, c); if (k) { C = await charOf(env, u); if (Math.random() < .5) await say(env, u, C.row, k); } }
 
+  // 3-1) 📘 가이드 퀘스트 (2026-12-04 사용자: 성실하게) — 마을에서 손으로 해야 하는 단계면 사냥 · 생활 대신 마을에 머묾
+  let gNeed = false; for (let k = 0; k < 3; k++) gNeed = await guide(env, u, S, t);   // 한 번에 몇 단계씩 (하기 → 보상 받기)
+  if (gNeed && S.mode !== 'town' && !S.raid) { S.mode = 'town'; S.until = t + 90e3; const C2 = await charOf(env, u); if (C2.c.life?.sv) await act(env, u, '/api/saver', { on: 0 }); if (C2.c.hunt) await act(env, u, '/api/hunt/leave', {}); }
+  else if (gNeed && S.mode === 'town') S.until = Math.max(S.until, t + 60e3);
+
   // 3-2) 가끔 자랑 · 뻘글 (8~20분에 한 번쯤)
   if (!S.chatAt) S.chatAt = t + rnd(3, 8) * 60e3;
   else if (t > S.chatAt) { S.chatAt = t + rnd(8, 20) * 60e3; S.sayAt = t + 3 * 60e3; await say(env, u, C.row, Math.random() < .45 ? brag(c) : pick(LINES.idle)); }
@@ -148,8 +155,50 @@ export async function botTick(env, store) {
   await store.put('s', S);
 }
 
+// 📘 가이드 퀘스트: 지금 단계를 진짜로 해 보고, 다 되면 보상 받기. 돌려주는 값 = 마을에서 손으로 해야 하는 단계인지
+const G_TOWN = new Set(['hatBuy', 'npcTake', 'wood', 'stone', 'fish', 'fishSold', 'plant', 'crops', 'cropSold', 'job', 'give', 'house']);
+const FISH_W = (() => { const x0 = Math.floor(FISH_AT.x / T), y0 = Math.floor(FISH_AT.y / T); for (let r = 0; r < 6; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (waterIn(x0 + dx, y0 + dy)) return [x0 + dx, y0 + dy]; return [x0, y0]; })();
+async function guide(env, u, S, t) {
+  const C = await charOf(env, u); if (!C) return false; const c = C.c, P = guideProg(c); if (!P) return false;
+  const id = P.q[0];
+  if (P.ok) { const r = await act(env, u, '/api/guide/claim', {}); if (!r.error && Math.random() < .35) await say(env, u, C.row, `가이드 「${P.q[2]}」 했어요! 📘`); return false; }
+  const mark = () => act(env, u, '/api/guide/mark', { k: P.q[4] }), town = G_TOWN.has(id);
+  if (town && (c.hunt || S.raid)) return true;   // 마을로 돌아온 뒤에
+  if (town && c.life?.sv) await act(env, u, '/api/saver', { on: 0 });
+  const L = c.life || {}, fx = 56 * T, fy = 48 * T;
+  switch (id) {
+    case 'move': case 'bld': case 'warp': case 'auto': case 'hall': case 'dong': case 'dex': case 'wear': await mark(); break;
+    case 'look': await look(env, u, { hair: pick(HAIRS.filter(h => h.id !== 'none')).id, hairC: pick(HAIR_COLORS) }); await mark(); break;
+    case 'cls': await act(env, u, '/api/class', { cls: 'sword' }); await mark(); break;
+    case 'hatBuy': await act(env, u, '/api/skin', { id: 'clear' }); break;
+    case 'npcTake': for (let i = 0; i < 5; i++) { const r = await act(env, u, '/api/npc/take', { i }); if (!r.error) break; } break;
+    case 'gacha': if (!c.bag?.length) await act(env, u, '/api/gacha/pull', { box: 'w', n: 1 }); break;
+    case 'enhTry': if (c.gold >= ENH_COST[c.enh?.sword || 0]) await act(env, u, '/api/enhance', { slot: 'sword' }); break;
+    case 'huntGo': case 'kills': if (!c.hunt && S.mode !== 'hunt') { S.mode = 'life'; S.until = 0; } break;   // 다음 차례를 사냥으로
+    case 'wood': case 'stone': {
+      const k = id === 'wood' ? 'tree' : 'rock', ns = NODES.filter(n => n.k === k && !n.off && !n.area && (L.nodes?.[n.i] || 0) < t);
+      const n = pick(ns.slice(0, 30)); if (n) { S.tx = (n.x + .5) * T; S.ty = (n.y + 1.5) * T; await act(env, u, '/api/gather', { node: n.i, x: S.tx, y: S.ty }); }
+      break; }
+    case 'fish': { if ((L.fcAt || 0) + 4e3 > t) break; const p = [(FISH_W[0] + .5) * T, (FISH_W[1] + .5) * T], r = await act(env, u, '/api/fish/hand', { w: FISH_W, p });
+      if (!r.error && r.wait) { await new Promise(z => setTimeout(z, Math.min(12e3, r.wait + 300))); await act(env, u, '/api/fish/reel', {}); } break; }
+    case 'fishSold': { const f = (L.fbag || [])[0]; if (f) await act(env, u, '/api/fish/sell', { ks: [f.k], want: f.p }); break; }
+    case 'plant': await act(env, u, '/api/farm/plant', { all: 1, x: fx, y: fy }); break;
+    case 'crops': await act(env, u, '/api/farm/harvest', { all: 1, x: fx, y: fy }); await act(env, u, '/api/farm/plant', { all: 1, x: fx, y: fy }); break;
+    case 'cropSold': { const x = (L.farm?.bag || [])[0]; if (x) await act(env, u, '/api/farm/sell', { ks: [x.k], want: x.p }); break; }
+    case 'job': if (!c.jobAt) await act(env, u, '/api/job/start', {}); else if (t > c.jobAt + 61e3) await act(env, u, '/api/job/finish', {}); break;
+    case 'give': await act(env, u, '/api/village/give', { wood: Math.min(20, L.res?.wood || 0), stone: Math.min(20, L.res?.stone || 0), gold: (L.res?.wood || 0) + (L.res?.stone || 0) ? 0 : Math.min(1000, c.gold) }); break;
+    case 'house': {
+      const hs = (await env.DB.prepare('SELECT x, y FROM houses WHERE user_id != ?').bind(u.id).all()).results; let spot = null;
+      for (let k = 0; k < 400 && !spot; k++) { const x = Math.floor(rnd(2, DW - 4)), y = Math.floor(rnd(2, DH - 4)); if (!canHouseD(x, y, hs)) spot = [x, y]; }
+      if (spot) { const r = await act(env, u, '/api/house/build', { x: spot[0], y: spot[1], roof: Math.floor(rnd(0, 6)) }); if (!r.error) await say(env, u, C.row, '치복동에 제 집 지었어요! 놀러 오세요 🏡'); }
+      break; }
+  }
+  return town;
+}
+
 async function grow(env, u, c, t) {
-  if (t >= wishReadyAt(c.life?.wishAt) && c.gold >= wishCost(c.lv)) {   // 2026-12-04 사용자: 분수는 일반 유저처럼 쿨타임마다 계속 (가장 먼저, 값만 있으면) · 가끔 큰 소원
+  const ready = wishReadyAt(c.life?.wishAt), wc = wishCost(c.lv), gStep = guideProg(c)?.q?.[0] === 'wish';
+  if (t >= ready && (gStep ? c.gold >= wc : c.gold >= wc * 4 || (t - ready > 20 * 60e3 && c.gold >= wc * 1.5))) {   // 2026-12-04 사용자: 알아서 판단 — 여유가 있을 때 (물약 · 뽑기 돈은 남김), 오래 쉬었으면 조금 빠듯해도   // 2026-12-04 사용자: 분수는 일반 유저처럼 쿨타임마다 계속 (가장 먼저, 값만 있으면) · 가끔 큰 소원
     const big = c.gold > wishCost(c.lv, true) * 3 && Math.random() < .3;
     const r = await act(env, u, '/api/wish', big ? { big: 1, pick: pick(['gold', 'exp', 'atk', 'gold']) } : {}); if (!r.error) c.gold -= wishCost(c.lv, big);
     if (r.wish?.heist) await say(env, u, (await charOf(env, u)).row, pick(['어… 잭팟이 터졌는데 이거 어쩌죠?', '분수 돈이 다 제 앞에… 😳']));
