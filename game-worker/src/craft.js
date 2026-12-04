@@ -3,7 +3,7 @@
 // - 받기: 끝난 개수만큼 가공품은 재료 가방에, 장신구는 mk_items에 (uuid = 주문 id + 순번 → INSERT OR IGNORE, 캐릭터 저장과 한 batch라 두 번 생기지 않음)
 //   장신구 가방(state 'bag')이 100개면 완성품 보관(state 'stored')으로
 // - 장착 · 해제 · 분해 · 보관함에서 꺼내기도 캐릭터 저장과 같은 batch + 가드 (mk_g_item)
-import { QUALS, QUAL_BY, CRAFT, qtyMaxOf, REC_BY, ACC_BY, recOpen, recSk, craftTimeMul, craftXp, cookMoreP, cqCap, cqView, cqBld, haveOf, rollAcc, qualOdds, salvageOf, accSlotN, accSlotCost, accEquipped } from '../../assets/js/game-craft.js';
+import { FACS, ALBA, albaOk, albaRun, albaMore, QUALS, QUAL_BY, CRAFT, qtyMaxOf, REC_BY, ACC_BY, recOpen, recSk, craftTimeMul, craftXp, cookMoreP, cqCap, cqView, cqBld, haveOf, rollAcc, qualOdds, salvageOf, accSlotN, accSlotCost, accEquipped } from '../../assets/js/game-craft.js';
 import { ACC_SLOTS, accWorn, WEAR, WEAR_DAY, foodTake } from '../../assets/js/game-rules.js';
 import { FURN_BY, furnCheck, furnKeep, roomOf } from '../../assets/js/game-house.js';
 import { LIFE2, LIFE6, matAdd, lskTrack, prepOfItem, MAT_BY, LIFE_INFO, lifeGain } from '../../assets/js/game-life.js';
@@ -107,6 +107,45 @@ export async function craftClaimH(c, b, at, out, env, user) {
   }
   c.life.cq = c.life.cq.filter(x => x.got < x.n); return { claimed: { mats, items, lx: Object.values(lx), more: moreN, ...(ldOut.length && { ld: ldOut }) }, tx };
 }
+// ───── 🧑‍🔧 알바 (2026-12-05 사용자): 규칙은 game-craft.js albaRun ─────
+// 요청마다 play()가 albaSettle → 다 만든 만큼 재료를 쓰고 모아 둠 (돌려주는 값 = 쓴 골드, index.js가 spend 'craftG')
+export function albaSettle(c, at) {
+  const AL = c.life?.alba; if (!AL || typeof AL !== 'object') return 0; let fee = 0;
+  for (const bld of Object.keys(AL)) {
+    const v = albaRun(c, bld, at); if (!v) { delete AL[bld]; continue; }
+    for (const [id, q] of Object.entries(v.used)) take(c, id, q);
+    const A = AL[bld]; A.at = v.at; A.n = v.n; A.on = v.on ? 1 : 0; A.why = v.why; fee += v.fee;
+    if (v.n > (A.cn || 0)) { cnt(c, 'cf_' + v.r.id, (v.n - (A.cn || 0)) * v.r.qty); A.cn = v.n; }
+  }
+  return fee;
+}
+function albaGive(c, bld, at) {   // 모인 것 받기 (2026-12-05 사용자: 알바가 만든 건 제작 경험치 없음)
+  const A = c.life.alba?.[bld], r = A && REC_BY[A.r]; if (!r || !(A.n > 0)) return null;
+  const k = A.n * r.qty, got = give(c, r.out, k), lx = null;
+  lskTrack(c, 'procUnits', k); cnt(c, 'crP', k); cnt(c, 'albaN', A.n); A.n = 0; A.cn = 0;
+  return { id: r.out, q: got, lx };
+}
+const ALBA_BLD = b => { const bld = String(b?.bld || ''); if (!FACS[bld]) fail(400, '없는 건물이에요'); return bld; };
+export function albaStartH(c, b, at) {
+  on(); const bld = ALBA_BLD(b), r = REC_BY[String(b.r || '')];
+  if (!albaOk(r, bld)) fail(400, '알바에게 맡길 수 없는 제작법이에요');
+  if (!recOpen(c, r)) fail(400, `${LIFE_INFO[recSk(r)].n} Lv.${r.min}부터 만들 수 있어요`);
+  if (!albaMore(c, r)) fail(400, '재료가 모자라요');
+  const AL = c.life.alba && typeof c.life.alba === 'object' ? c.life.alba : (c.life.alba = {}), got = albaGive(c, bld, at);   // 다른 걸 맡기면 모인 것은 먼저 받음
+  const sp = foodCraftMul(c, at) * craftTimeMul(c, r);
+  AL[bld] = { r: r.id, at, n: 0, on: 1, why: '', ...(sp < 1 && { spd: Math.round(sp * 1e4) / 1e4 }) };
+  return { alba: { bld, r: r.id }, ...(got && { albaGot: got }) };
+}
+export function albaStopH(c, b) {
+  on(); const bld = ALBA_BLD(b), A = c.life.alba?.[bld]; if (!A) fail(400, '일하는 알바가 없어요');
+  A.on = 0; A.why = 'stop'; if (!(A.n > 0)) delete c.life.alba[bld];
+  return { albaStop: bld };
+}
+export function albaClaimH(c, b, at) {
+  on(); const bld = ALBA_BLD(b), got = albaGive(c, bld, at); if (!got) fail(400, '받을 것이 없어요');
+  const A = c.life.alba[bld]; if (!A.on) delete c.life.alba[bld];
+  return { albaGot: got };
+}
 // 장착 칸 늘리기 (산 횟수 순서대로 10_slots 값, 부위마다 최대)
 export function accSlotH(c, b) {
   on(); const t = String(b.t || ''); if (!ACC_SLOTS[t]) fail(400, '없는 부위예요');
@@ -149,7 +188,7 @@ export async function accList(env, user) {
   return { items: rows.map(r => ({ uuid: r.uuid, tpl: r.tpl, state: r.state, data: JSON.parse(r.data || '{}') })), bag: CRAFT.accBag, bagF: CRAFT.bag };   // 2026-11-25 가구 · 장신구 가방 각각 100
 }
 // 시험용 (테스트 서버 · localhost만): 대기열 시각을 ms만큼 앞으로 당김 = 그만큼 시간이 흐른 것과 같음 (접속을 끊은 동안 진행 시험)
-export function craftSkipH(c, b) { if (!b._local) fail(403, '테스트 서버에서만 돼요'); const ms = Math.max(0, Math.min(864e5, +b.ms || 0)); for (const o of c.life.cq || []) o.at -= ms; return { skipped: ms }; }
+export function craftSkipH(c, b) { if (!b._local) fail(403, '테스트 서버에서만 돼요'); const ms = Math.max(0, Math.min(864e5, +b.ms || 0)); for (const o of c.life.cq || []) o.at -= ms; for (const A of Object.values(c.life.alba || {})) if (A?.at) A.at -= ms;   /* 2026-12-05 알바도 */ return { skipped: ms }; }
 
 // ── 2026-11-25 가구 설치 · 이동 · 철거 (5단계). 아이템 상태(mk_items)와 집 배치(life.house.furn)를 캐릭터 저장과 한 batch로 → 하나라도 어긋나면 모두 되돌림
 const houseOf = c => { const h = c.life.house; if (!h || !h.d) fail(400, '먼저 치복동에 집을 지어 주세요'); h.furn = Array.isArray(h.furn) ? h.furn : []; return h; };

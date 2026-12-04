@@ -2646,6 +2646,34 @@ body.clone #app > :not(.stage), body.clone #chat, body.clone .hud, body.clone #q
 }
 .menuPop .mi { font-size: 22px; line-height: 1; display: grid; place-items: center; }
 .lb-furn { position: relative; }
+/* 2026-12-05 🧑‍🔧 제작소 알바 탭 (휴대폰 먼저: 한 줄씩 · 큰 버튼 / PC: 카드 왼쪽 · 목록 오른쪽 두 줄) */
+.ab-wrap { display: grid; gap: 12px; height: 100%; box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; align-content: start; padding-bottom: 6px; }
+.ab-now { display: grid; gap: 8px; padding: 12px; border: 2px solid #8fb26a; border-radius: 16px; background: #f5faee; }
+.ab-now.stop { border-color: #e0a04a; background: #fff6e8; } .ab-now.rest { border-color: #c8ccd4; background: #f6f7f9; }
+.ab-hd { display: flex; align-items: center; gap: 10px; } .ab-hd b { display: block; font-size: 17px; } .ab-hd em { font-style: normal; font-size: 13px; font-weight: 800; color: #4d7a2a; }
+.ab-now.stop .ab-hd em { color: #b86a10; } .ab-now.rest .ab-hd em { color: #6b7480; }
+.ab-ic { width: 52px; height: 52px; object-fit: contain; font-size: 40px; display: grid; place-items: center; flex: none; }
+.ab-bar { height: 10px; border-radius: 6px; background: #dfe8d2; overflow: hidden; } .ab-bar i { display: block; height: 100%; background: linear-gradient(90deg, #8cc152, #5f9a2f); border-radius: 6px; transition: width .9s linear; }
+.ab-row { display: flex; justify-content: space-between; font-size: 14px; color: #4a5260; } .ab-row b { color: #22262e; }
+.ab-get { min-height: 50px; border: 0; border-radius: 14px; background: #f2a516; color: #fff; font: inherit; font-size: 17px; font-weight: 900; cursor: pointer; }
+.ab-get:disabled { background: #e4e6ea; color: #8a919c; cursor: default; }
+.ab-sub { min-height: 42px; border: 1.5px solid #cfd3da; border-radius: 12px; background: #fff; font: inherit; font-weight: 800; color: #5a6270; cursor: pointer; }
+.ab-sub.go { border-color: #8fb26a; color: #3f6f1c; } .ab-sub:disabled { color: #9aa1ab; border-color: #e4e6ea; cursor: default; }
+.ab-sec { font-weight: 900; font-size: 15px; margin: 2px 2px 8px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; } .ab-sec small { font-weight: 700; font-size: 12px; color: #7a828e; }
+.ab-list { display: grid; gap: 8px; }
+.ab-it { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 9px 10px; border: 1.5px solid #e1e4e9; border-radius: 14px; background: #fff; }
+.ab-it.cur { border-color: #8fb26a; background: #f5faee; } .ab-it.lock { opacity: .55; }
+.ab-ii { width: 44px; height: 44px; object-fit: contain; font-size: 32px; display: grid; place-items: center; }
+.ab-tx { display: grid; gap: 3px; min-width: 0; } .ab-tx b { font-size: 15px; } .ab-tx small { font-size: 12px; color: #7a828e; }
+.ab-need { display: flex; flex-wrap: wrap; gap: 4px; } .ab-need i { font-style: normal; display: inline-flex; align-items: center; gap: 2px; font-size: 12px; font-weight: 800; padding: 1px 6px 1px 2px; border-radius: 8px; background: #eef1f4; color: #39404b; }
+.ab-need i.no { background: #ffe3e0; color: #c0392b; } .ab-mi { width: 18px; height: 18px; object-fit: contain; font-size: 14px; }
+.ab-go { min-width: 78px; min-height: 44px; border: 0; border-radius: 12px; background: #5f9a2f; color: #fff; font: inherit; font-weight: 900; font-size: 14px; cursor: pointer; padding: 0 10px; }
+.ab-go:disabled { background: #e4e6ea; color: #8a919c; cursor: default; }
+@media (min-width: 761px) {
+  .ab-wrap.has { grid-template-columns: minmax(240px, 300px) minmax(0, 1fr); align-items: start; }
+  .ab-side { position: sticky; top: 0; }
+  .ab-list { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+}
 .lb-brag { position: absolute; right: 4px; bottom: 4px; width: 26px; height: 26px; padding: 0; border: 1px solid #cfd2bf; border-radius: 8px; background: #fff; font-size: 13px; line-height: 1; cursor: pointer; display: grid; place-items: center; }   /* 2026-12-05 생활가방 💬 채팅 자랑 */
 @media (max-width: 760px) {
   /* 위쪽: 위치 표시 없앰 · 홈·설정은 ☰ 메뉴 안으로 → 왼쪽 위는 돈 · 가이드 · 임무만 */
@@ -3951,7 +3979,7 @@ import { RAID_MULTI, RAID_MULTI_N, RAID_MULTI_GAP, RAID_STILL, RD_HEAT, LOOTDG, 
 import { sfx, bgm, SND, sndSave, sndUnlock, sndMix } from './assets/js/game-sound.js?v=__BUILD__';
 import { LSK_POOL, LSK_GRADE, LSK_MISSION, LM_NAME, lskMissionList, LSK_SRC, LSK_RARITY, lskShard, lskAchList, LIFE_ON, LIFE_SK, LIFE_GATHER, CRAFT_SK, GATHER_DAILY_MS, toolMatTxt, toolMats, toolsOf, LIFE_INFO, LIFE_SUM_MAX, LIFE_BUCKET, lifeState, LIFE2, MATS, MAT_BY, matQty, TOOLS, TOOL_KIND, toolTier, toolOf, toolNext, gatherSec, gatherAreaBonusText, nodeKind, nodeOdds, gatherWind, NODE_NAME, NODE_KINDS, toolLocked, LSK_PARTS, LSKINS, LSK_FX, lskOwn, lskOn, lskFx, DROPS, PEARL } from './assets/js/game-life.js?v=__BUILD__';
 import { LSK_BOX } from './assets/js/game-life-art.js?v=__BUILD__';
-import { ACC_TIER, ACC_TIER_MUL } from './assets/js/game-craft.js?v=__BUILD__';
+import { ACC_TIER, ACC_TIER_MUL, ALBA, albaOk, albaRun, albaUnit, albaMore } from './assets/js/game-craft.js?v=__BUILD__';
 import { furnFrac, FURN_LIFE as FURN_LIFE_H } from './assets/js/game-house.js?v=__BUILD__';
 import { evalOf, craftXp, QUALS, qtyMaxOf, RECIPES, REC_BY as REC_BY_C, ACC_BY as ACC_BY_C, QUAL_BY, CRAFT as CRAFT_C, FACS, LD_SEC, recB, recOpen, recSk, craftTimeMul, foodDexN, foodDexMax, foodDexSpd, FOOD_DEX, cookMoreP, CRAFT_OF, CRAFT_LV, qualOdds, cqView, cqCap, orderNeed, haveOf as cHave, salvageOf, accSlotN, accSlotCost, optText as accOptText, accV } from './assets/js/game-craft.js?v=__BUILD__';   // 2026-11-25 생활 4단계
 import { accSum, ACC_OPT, ACC_OPTS, accOptsOf, ACC_SLOTS, accCap, accCapMul, accSlotsOpen, FOOD_BY, FOOD_LIST, FOOD_MIN, foodOn, foodsOn, foodMin, FOOD_SLOTS, LURES, LURE_KINDS, lureOn, lureUseCheck, lureLeft, lureSt, lureName } from './assets/js/game-rules.js?v=__BUILD__';
@@ -15532,7 +15560,7 @@ function soonSheet(b, keep) {
 const CF_TABS = [['work', '☕ 카페'], ['king', '🎀 알바왕']];
 const COOK_ON = () => LIFE6.cook && LIFE2.craft;   /* 2026-12-01 본 서버 공개 */   // 2026-11-25 6단계 요리 (테스트 서버만, 진짜 서버는 아직)
 const cafeTabs = () => CF_TABS;   // 2026-11-28 사용자: 카페는 알바 · 알바왕 · 음료만 (요리는 레스토랑)
-const restTabs = () => [['prep', '재료 손질'], ['cook', '일반 요리'], ['rcp', '전설 요리'], ['spec', '미식 스펙']];   // 2026-11-30 사용자: 미식 스펙 탭   // 2026-11-27 레스토랑 개편: 대기열 탭 없음 (모든 탭 아래 조리 현황)   // 2026-11-27 사용자: 내 요리는 생활가방 → 🍲 요리로 · 🌟 전설 요리 탭   // 🍽️ 레스토랑   // 2026-11-22 알바왕(메이드복) 세트 탭
+const restTabs = () => [['prep', '재료 손질'], ['cook', '일반 요리'], ['alba', '알바'], ['rcp', '전설 요리'], ['spec', '미식 스펙']];   // 2026-12-05 🧑‍🔧 알바 탭   // 2026-11-30 사용자: 미식 스펙 탭   // 2026-11-27 레스토랑 개편: 대기열 탭 없음 (모든 탭 아래 조리 현황)   // 2026-11-27 사용자: 내 요리는 생활가방 → 🍲 요리로 · 🌟 전설 요리 탭   // 🍽️ 레스토랑   // 2026-11-22 알바왕(메이드복) 세트 탭
 function cafeSheet(b, keep) {
   const ctab = btab('cafe', 'work', cafeTabs().map(t => t[0]));
   if (['prep', 'cook', 'queue', 'food'].includes(ctab)) return craftSheet(b, keep);   // 2026-11-25 요리 탭은 제작 창 디자인
@@ -18307,8 +18335,37 @@ async function ldAct(a, v) {
   if (a === 'ldeat') { const x = (me.life?.ldi || []).find(z => +z.k === +v), d = x && LDISH_BY[x.d]; if (!d) return; const j = await act('/api/ldish/eat', { k: +v });
     if (j?.ldEat) { const add = Object.entries(j.ldEat.add || {}).filter(([, q]) => q > 0); toast(`🌟 ${d.n} 냠! 미식 스펙 ${add.length ? add.map(([k, q]) => `${FX_N[k]?.[0] || k} +${fq(q)}${FX_N[k]?.[1] || ''}`).join(' · ') : ''}`); sfx('coin'); } return reopen?.(); }
 }
+// ───── 🧑‍🔧 알바 탭 (2026-12-05 사용자): 하나 고르면 원래 시간 × 5로 하나씩 계속 · 재료는 내 것 · 떨어지면 멈춤 · 모인 것 받기 ─────
+// 휴대폰: 위 '지금 하는 일' 카드 + 아래 목록 한 줄씩 / PC: 같은 카드가 왼쪽, 목록은 오른쪽 두 줄 (CSS ab-)
+function albaGotToast(g) { toast(`🎁 받았어요 · ${crName(g.id)} ${nf(g.q)}개${g.lx?.got ? ` · ${LIFE_INFO[g.lx.k].i} 경험치 +${nf(g.lx.got)}${g.lx.up ? ` (Lv.${g.lx.lv}!)` : ''}` : ''}`); sfx('coin'); if (g.lx?.got) lifeShow([{ ...g.lx, up: 0 }]); }
+function albaBody(b) {
+  const v = albaRun(me, b.id), now = Date.now(), spd = r => craftTimeMul(me, r);
+  const L = RECIPES.filter(r => albaOk(r, b.id)).map(r => ({ r, open: recOpen(me, r), more: albaMore(me, r, v?.r.id === r.id ? v.used : {}, v?.r.id === r.id ? v.fee : 0) }))
+    .sort((x, y) => (y.open - x.open) || ((y.more > 0) - (x.more > 0)) || (x.r.min - y.r.min));
+  const need = r => Object.entries(r.in).map(([id, q]) => `<i class="${cHave(me, id) - (v?.r.id === r.id ? v.used[id] || 0 : 0) >= q ? '' : 'no'}">${crIcon(id, 'ab-mi')}${nf(q)}</i>`).join('') + (r.fee ? `<i class="${me.gold - (v?.fee || 0) >= r.fee ? '' : 'no'}">🪙${nf(r.fee)}</i>` : '');
+  let now1 = '';
+  if (v) {
+    const r = v.r, st = v.on ? ['run', '🔨 만드는 중'] : v.why === 'mat' ? ['stop', '⚠️ 재료가 떨어져서 멈췄어요'] : ['rest', '⏸ 쉬는 중'];
+    now1 = `<div class="ab-now ${st[0]}" data-n="${v.n}" data-on="${v.on ? 1 : 0}">
+      <div class="ab-hd">${crIcon(r.out, 'ab-ic')}<div><b>${esc(r.n)}${r.qty > 1 ? ` ×${r.qty}` : ''}</b><em>${st[1]}</em></div></div>
+      ${v.on ? `<div class="ab-bar"><i data-ab="p" style="width:${(v.p * 100).toFixed(1)}%"></i></div>
+      <div class="ab-row"><span>다음 1개까지</span><b data-ab="t">${crTime(Math.ceil(v.left / 1000))}</b></div>
+      <div class="ab-row"><span>남은 재료로</span><b>${nf(v.more)}개 더</b></div>` : ''}
+      <button type="button" class="ab-get" data-x="abget"${v.out ? '' : ' disabled'}>${v.out ? `🎁 ${nf(v.out)}개 받기` : '아직 다 만든 게 없어요'}</button>
+      ${v.on ? '<button type="button" class="ab-sub" data-x="abstop">그만두기</button>' : `<button type="button" class="ab-sub go" data-x="abgo:${r.id}"${v.more ? '' : ' disabled'}>${v.more ? '🔁 다시 시키기' : '재료를 모으면 다시 시킬 수 있어요'}</button>`}
+    </div>`;
+  }
+  const list = `<div class="ab-pick"><div class="ab-sec">${v ? '다른 걸 맡기기' : '무엇을 만들까요?'}<small>⏱ 원래 시간 × ${ALBA.mul} · 하나씩 계속</small></div><div class="ab-list">${L.map(({ r, open, more }) => { const cur = v?.on && v.r.id === r.id;
+      return `<div class="ab-it${cur ? ' cur' : ''}${open ? '' : ' lock'}">${crIcon(r.out, 'ab-ii')}<div class="ab-tx"><b>${esc(r.n)}${r.qty > 1 ? ` ×${r.qty}` : ''}</b><span class="ab-need">${need(r)}</span><small>⏱ 1개 ${crTime(Math.ceil(albaUnit(r, spd(r)) / 1000))}</small></div>
+        <button type="button" class="ab-go" data-x="abgo:${r.id}"${!open || cur || !more ? ' disabled' : ''}>${!open ? `🔒 Lv.${r.min}` : cur ? '하는 중' : more ? '맡기기' : '재료 부족'}</button></div>`; }).join('') || '<p class="rs-empty">맡길 수 있는 게 없어요</p>'}</div></div>`;
+  return `<div class="ab-wrap${v ? ' has' : ''}" data-sc="ab-${b.id}">${v ? `<div class="ab-side"><div class="ab-sec">지금 맡긴 일</div>${now1}</div>` : ''}${list}</div>`;   /* 2026-12-05 사용자: PC 왼쪽 카드와 오른쪽 목록 줄 맞춤 · 창 안에서만 스크롤 */
+}
+// 알바 카드: 막대 · 남은 시간만 1초마다 고침 (하나 다 만들거나 멈추면 다시 그림)
+setInterval(() => { const n = document.querySelector('#modal .ab-now'); if (!n || modal.hidden) return; const b = n.closest('.bs')?.dataset.b; const v = b && albaRun(me, b); if (!v) return;
+  if (+n.dataset.n !== v.n || +n.dataset.on !== (v.on ? 1 : 0)) return reopen?.();
+  const p = n.querySelector('[data-ab="p"]'), t = n.querySelector('[data-ab="t"]'); if (p) p.style.width = (v.p * 100).toFixed(1) + '%'; if (t) t.textContent = crTime(Math.ceil(v.left / 1000)); }, 1000);
 function craftSheet(b, keep, go) {
-  if (!keep) { CF.mdet = false; PREP.review = false; PREP.scroll = 0; } if (go) S.btab[b.id] = go; const isJ = b.id === 'jeweler', isC = b.id === 'restaurant', isW = b.id === 'workshop', NU = isC || isW || isJ, tab = btab(b.id, isC ? 'cook' : 'make', isC ? restTabs().map(t => t[0]) : isJ ? ['make', 'amake', 'acc'] : ['make', 'fmake']);   /* 2026-11-30 사용자: 세공소도 공방 화면 (대기열 탭 없이 아래 제작 현황) */ reopen = () => craftSheet(b, true);   // 2026-11-27 REV 02: 레스토랑 · 공방 = 새 화면 (NU)
+  if (!keep) { CF.mdet = false; PREP.review = false; PREP.scroll = 0; } if (go) S.btab[b.id] = go; const isJ = b.id === 'jeweler', isC = b.id === 'restaurant', isW = b.id === 'workshop', NU = isC || isW || isJ, tab = btab(b.id, isC ? 'cook' : 'make', isC ? restTabs().map(t => t[0]) : isJ ? ['make', 'alba', 'amake', 'acc'] : ['make', 'alba', 'fmake']);   /* 2026-11-30 사용자: 세공소도 공방 화면 (대기열 탭 없이 아래 제작 현황) */ reopen = () => craftSheet(b, true);   // 2026-11-27 REV 02: 레스토랑 · 공방 = 새 화면 (NU)
   if (!MKT.stats && !CF.mkTry) { CF.mkTry = 1; mkLoad(['stats']).then(() => { if (MKT.stats) reopen?.(); }).catch(() => {}); }   // 2026-11-27 한 번만 (못 불러오면 계속 다시 그리던 것 막음)
   if (isJ && tab === 'acc' && !CRS.acc) crLoadAcc().then(() => reopen?.());
   const V = cqView(me, Date.now(), b.id), cap = cqCap(me), readyN = V.reduce((a, o) => a + Math.max(0, o.ready) * REC_BY_C[o.r].qty, 0), F = FACS[b.id], CK = CRAFT_OF[b.id], lv = lifeState(me)[CK].lv;
@@ -18321,6 +18378,7 @@ function craftSheet(b, keep, go) {
   }
   if (tab === 'queue') { body = cfQueue(b, V, cap); foot = readyN ? `<button type="button" class="cf-go" data-x="cclaim"><span>완성품 모두 받기</span><small>${nf(readyN)}개</small></button>` : ''; }
   if (tab === 'acc') body = cfAccBody();
+  if (tab === 'alba') body = albaBody(b);   // 2026-12-05 🧑‍🔧 알바
   if (tab === 'prep') { body = isC ? rsPrep() : cfPrep(); foot = isC ? '' : prepFoot(); }
   if (tab === 'rcp') body = rsLegend();
   if (tab === 'spec') body = rsSpec();   // 2026-11-30 미식 스펙
@@ -18328,7 +18386,7 @@ function craftSheet(b, keep, go) {
   const qb = readyN ? `받기 ${nf(readyN)}` : V.length ? `${V.length}/${cap}` : '';
   const crTip = `${LIFE_INFO[CK].i} ${LIFE_INFO[CK].n} Lv.${lv} · 제작 시간 −${Math.round(CRAFT_LV.time * lv)}%${CK === 'cook' ? ` · 요리 하나 더 ${Math.round(cookMoreP(me) * 100)}% (전설 요리 제외)` : ' · 좋은 품질 확률 ↑'}`;   // 2026-11-27 제작 레벨
   bsOpen(b, { cls: (NU ? 'cf rs' : 'cf') + (tab === 'acc' ? ' jw' : tab === 'prep' && isC ? ' rs-prep-view' : ''), tag: NU ? `${LIFE_INFO[CK].n} Lv.${lv} · 상세 정보 ${itip(`${crTip.replace(/<[^>]+>/g, '')}. ${LIFE_INFO[CK].n} 레벨은 완성품을 받을 때 올라요 (시간당 한도 없음). 레벨이 오를수록 제작 시간이 줄고 (Lv.100 −${Math.round(CRAFT_LV.time * 100)}%)${CK === 'cook' ? `, 요리를 하나 더 만들 확률이 생겨요 (Lv.100 ${Math.round(CRAFT_LV.cookMore * 100)}%)` : ', 좋은 품질 확률이 올라요'}. 실패는 없고, 주문할 때 재료와 골드를 먼저 내고 현황 칸(${cap}칸)에서 차례로 만들어요.`)}` : `${crTip} ${itip(`${LIFE_INFO[CK].n} 레벨은 완성품을 받을 때 오르고 (비싼 것일수록 많이, 가공품은 조금), 시간당 한도가 없어요. 레벨이 오를수록: 제작 시간이 줄어요 (Lv.100 −${Math.round(CRAFT_LV.time * 100)}%, 주문할 때 정함)${CK === 'cook' ? ` · 요리를 하나 더 만들 확률 (Lv.100 ${Math.round(CRAFT_LV.cookMore * 100)}%)` : ` · 좋은 품질 확률이 올라요 (품질 = 제작 레벨 ${Math.round(CRAFT_LV.qual * 100)}% + 재료 쪽 생활 레벨 ${Math.round((1 - CRAFT_LV.qual) * 100)}%)`} · ${CK === 'cook' ? '높은 단계 요리' : '높은 단계 제작법'}이 열려요. 실패는 없고, 주문할 때 재료와 골드를 먼저 내고 이 건물 대기열(${cap}칸)에서 차례로 만들어요. 건물마다 대기열이 따로예요.${isC ? ' 전설 물고기 · 전설 채소 · 과일은 🌟 전설 요리 탭에서 같이 요리해 숨겨진 요리를 찾아요.' : ''}`)}`, wal: ['gold'],
-    tabs: isC ? restTabs() : isW ? [['make', '가공'], ['fmake', '가구 제작']] : [['make', '가공'], ['amake', '장신구 제작'], ['acc', '내 장신구']], tab, body, foot, live: !NU && tab === 'queue' && V.length > 0, ready: cfInputs },   /* 2026-11-27 새 화면은 창 전체를 다시 그리지 않고 현황 막대만 (아래 rsTick) — 1초마다 통째로 다시 그리면 탭 · 버튼 누름이 씹혔음 */
+    tabs: isC ? restTabs() : isW ? [['make', '가공'], ['alba', '알바'], ['fmake', '가구 제작']] : [['make', '가공'], ['alba', '알바'], ['amake', '장신구 제작'], ['acc', '내 장신구']], tab, body, foot, live: !NU && tab === 'queue' && V.length > 0, ready: cfInputs },   /* 2026-11-27 새 화면은 창 전체를 다시 그리지 않고 현황 막대만 (아래 rsTick) — 1초마다 통째로 다시 그리면 탭 · 버튼 누름이 씹혔음 */
     async x => {
       const [a, v] = x.split(':'), key = b.id + ':' + tab;
       if (a === 'cslot') { CRS.slot = v; CF.sc['l-' + b.id + '-' + tab] = 0; const cur = REC_BY_C[CRS.sel[key]]; if (v !== 'all' && ACC_BY_C[cur?.out]?.slot !== v) { const f = RECIPES.find(r => r.bld === b.id && r.acc && ACC_BY_C[r.out]?.slot === v); if (f) { CRS.sel[key] = f.id; CRS.n = 1; } } return reopen?.(); }   /* 2026-11-30 고른 부위에 맞는 첫 제작법을 오른쪽에 */
@@ -18341,6 +18399,9 @@ function craftSheet(b, keep, go) {
       if (a === 'ccancel') { if (!await ask('남은 제작을 취소할까요? 미완성 수량의 재료와 골드를 돌려받고, 이미 완성된 것은 조리·제작 현황에서 받을 수 있어요.', { title: '주문 취소', ok: '취소하기' })) return; const j = await act('/api/craft/cancel', { id: v }); if (j) toast(j.ready ? '남은 제작을 취소했어요. 완성품은 받을 수 있어요' : '주문을 취소했어요'); return reopen?.(); }
       if (x === 'cclaim') { const j = await act('/api/craft/claim', { bld: b.id }); if (j?.claimed?.ld) await ldShow(j.claimed.ld); if (j?.claimed?.lx?.length) lifeShow(j.claimed.lx.map(g => ({ ...g, up: 0 })));   /* 2026-12-02 제작 경험치도 머리 위 XP (레벨 업 알림은 아래 토스트가 함) */ if (j?.claimed) { const m =Object.entries(j.claimed.mats || {}).map(([id, q]) => `${crName(id)} ${q}`), it = j.claimed.items || [];
           toast(`받았어요${m.length ? ` · ${m.join(' · ')}` : ''}${Object.keys(j.claimed.more || {}).length ? ` (🍳 요리 레벨로 ${Object.entries(j.claimed.more).map(([id, q]) => `${crName(id)} +${q}`).join(' · ')} 더!)` : ''}${(j.claimed.lx || []).map(g => ` · ${LIFE_INFO[g.k].i} ${LIFE_INFO[g.k].n} 경험치 +${nf(g.got)}${g.up ? ` (Lv.${g.lv}!)` : ''}`).join('')}${it.length ? ` · ${it.some(q => FURN_BY_H[q.tpl]) ? '가구' : '장신구'} ${it.length}개 (${it.map(q => QUAL_BY[q.q]?.n).join(', ')})${it.some(q => q.state === 'stored') ? ' · 가방이 꽉 차서 일부는 보관함으로' : ''}` : ''}`); sfx('coin'); CRS.acc = null; } return reopen?.(); }
+      if (a === 'abgo') { const r = REC_BY_C[v]; if (!r || CRS.busy) return; CRS.busy = true; const j = await act('/api/alba/start', { bld: b.id, r: v }); CRS.busy = false; if (j) { if (j.albaGot) albaGotToast(j.albaGot); toast(`🧑‍🔧 알바가 ${r.n} 만들기 시작했어요`); sfx('coin'); } return reopen?.(); }
+      if (x === 'abstop') { if (!await ask('알바를 그만두게 할까요?\n만들던 1개는 사라지고, 다 만든 건 받을 수 있어요.', { title: '🧑‍🔧 알바 그만두기', ok: '그만두기', no: '계속 일하기' })) return; await act('/api/alba/stop', { bld: b.id }); return reopen?.(); }
+      if (x === 'abget') { const j = await act('/api/alba/claim', { bld: b.id }); if (j?.albaGot) albaGotToast(j.albaGot); return reopen?.(); }
       if (a.startsWith('a')) return cfAccAct(x);
       if (x === 'prepreview' || x === 'prepback') {
         if (x === 'prepreview') PREP.scroll = sheet.scrollTop;

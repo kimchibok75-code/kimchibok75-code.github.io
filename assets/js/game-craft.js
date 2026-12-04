@@ -113,6 +113,24 @@ export function rollAcc(c, r, seed, k, odds = qualOdds(c, r)) {
 }
 // 대기열: life.cq = [{ id, r, n(수량), at(주문 시각), seed, got(받은 수), npc(NPC 출처 재료 비율) }]
 // 2026-11-25 사용자: 공방 · 세공소 대기열을 따로 (V1.1은 공용 한 줄). 건물마다 칸 수 cqCap, 건물마다 앞 주문이 끝나야 다음 주문 시작 → 두 건물은 동시에 만듦
+// 2026-12-05 사용자: 🧑‍🔧 알바 — 공방 · 세공소 · 레스토랑에서 가공품(요리) 하나를 맡기면 원래 시간 × 5로 하나씩 계속 만듦.
+//   재료 · 골드는 하나가 다 만들어질 때 내 것에서 씀 → 다음 하나를 만들 재료가 없으면 멈춤. 다 만든 것은 모아 뒀다가 [받기]
+//   저장 life.alba[건물] = { r: 제작법, at: 지금 만드는 하나를 시작한 때, n: 모인 개수(받기 전), on: 1 일하는 중, why: 'mat' 재료 부족 · 'stop' 그만둠, spd: 시간 배율 }
+//   화면과 서버가 같은 albaRun으로 계산 (서버는 요청마다 albaSettle로 실제 재료를 씀)
+export const ALBA = { mul: 5 };
+export const albaOk = (r, bld) => !!r && r.bld === bld && !r.uniq && !r.ld;
+export const albaUnit = (r, spd) => Math.max(1000, Math.round((r?.sec || 10) * 1000 * ALBA.mul * (spd || 1)));
+export const albaMore = (c, r, used = {}, fee = 0) => Math.max(0, Math.min(...Object.entries(r.in).map(([id, q]) => Math.floor((haveOf(c, id) - (used[id] || 0)) / q)), r.fee ? Math.floor((Math.floor(c?.gold || 0) - fee) / r.fee) : Infinity));
+export function albaRun(c, bld, now = Date.now()) {
+  const A = c?.life?.alba?.[bld], r = A && REC_BY[A.r]; if (!r) return null;
+  const unit = albaUnit(r, A.spd), used = {}; let at = A.at || now, n = A.n || 0, on = !!A.on, why = A.why || '', fee = 0, k = 0;
+  if (on && !albaMore(c, r)) { on = false; why = 'mat'; }
+  while (on && now >= at + unit && k++ < 20000) {
+    for (const [id, q] of Object.entries(r.in)) used[id] = (used[id] || 0) + q; fee += r.fee; n++; at += unit;
+    if (!albaMore(c, r, used, fee)) { on = false; why = 'mat'; }
+  }
+  return { r, unit, at, n, on, why, used, fee, out: n * (r.qty || 1), left: on ? Math.max(0, at + unit - now) : 0, p: on ? Math.min(1, Math.max(0, (now - at) / unit)) : 0, more: albaMore(c, r, used, fee) };
+}
 export const cqCap = c => (lifeSum(c) >= 175 ? CRAFT.queue175 : CRAFT.queue);
 export const cqBld = o => REC_BY[o?.r]?.bld || 'workshop';
 export function cqView(c, now = Date.now(), bld) {

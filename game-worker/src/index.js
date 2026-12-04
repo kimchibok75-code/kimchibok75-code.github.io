@@ -21,7 +21,7 @@ const lf5 = b => (b?._local && b.lf5 ? 10 : 1);   // 2026-11-27 사용자: 10배
 import { scanBad } from './filter.js';
 import { startHunt, settle, summary, keepCd } from './hunt.js';
 import { saveNotice, Town, MAX_CH, toRooms, lookRow } from './town.js';
-import { accLoad, craftOrderH, craftCancelH, craftClaimH, accSlotH, accEquipH, accUnequipH, accDismantleH, accTakeH, accList, craftSkipH, furnPlaceH, furnMoveH, furnRemoveH, furnSaveH, furnRefit, houseRoom, houseRoomReset, cookPrepH, ldCookH, ldEatH, foodUseH, lureUseH } from './craft.js';   // 2026-11-25 생활 4단계 제작 · 장신구
+import { albaSettle, albaStartH, albaStopH, albaClaimH, accLoad, craftOrderH, craftCancelH, craftClaimH, accSlotH, accEquipH, accUnequipH, accDismantleH, accTakeH, accList, craftSkipH, furnPlaceH, furnMoveH, furnRemoveH, furnSaveH, furnRefit, houseRoom, houseRoomReset, cookPrepH, ldCookH, ldEatH, foodUseH, lureUseH } from './craft.js';   // 2026-11-25 생활 4단계 제작 · 장신구
 export { Town };
 import { ClaudeBot, botSetup, BOT } from './bot.js';   // 2026-12-04 🤖 클로드AI
 export { ClaudeBot };
@@ -659,6 +659,7 @@ async function play(env, user, fn, pu, hk, timing) {   // hk: 사냥 중 화면�
     if (c.life.fish?.pack > 0) { const g = c.life.fish.pack * 9; c.gold += g; out.refund = g; c._noEarn = 1; cntAdd(c, 'convG', g); c.life.fish.pack = 0; }   // 2026-11-18 자동 낚시 삭제: 남은 자동 미끼 1개 = 9골드
     if (c.life.auto?.on) { const g = autoSettle(c, at); if (g) { out.auto = g; cntAdd(c, 'offG', g.gold || 0); } c.life.auto.on = 0; }   // 예전 자동 생활(시간으로 계산): 2026-11-17 마지막 정산 후 끔. 새 자동 생활은 화면이 직접 함
     { const g = foodLots(c, at); if (g) out.foodGone = g; if (c.life?.fauto != null) delete c.life.fauto; }   /* 2026-12-01 사용자: 같은 요리 자동으로 다시 먹기 없앰 */   // 2026-11-26 섭취 기한이 지난 음식은 없어짐
+    if (c.life.alba) { const af = albaSettle(c, at); if (af > 0) spend(c, Math.min(af, Math.max(0, Math.floor(c.gold))), 'craftG'); }   // 2026-12-05 🧑‍🔧 알바가 만든 만큼 재료 · 골드 씀
     const res = (await fn(c, at, out)) || {};
     foodLots(c, at);   // 이번 요청에서 먹거나 판 만큼 묶음도 맞춤
     if (c._worn?.length || at - (c.life.axc || 0) > 600e3) { c.life.axc = at; const W = c._worn || []; for (const t of Object.keys(c.life.jw || {})) c.life.jw[t] = (c.life.jw[t] || []).filter(u => !W.includes(u)); if (W.length) out.accWorn = W.length;
@@ -1291,6 +1292,9 @@ const GAME = {
   // 생활 도구 스킨: 사기 (스킨샵) · 쓰기/벗기
   '/api/craft/order'(c, b, at) { const r = craftOrderH(c, b, at); spend(c, r._spend, 'craftG'); delete r._spend; return r; },   // 2026-11-25 생활 4단계
   '/api/craft/cancel'(c, b, at) { return craftCancelH(c, b, at); },
+  '/api/alba/start'(c, b, at) { return albaStartH(c, b, at); },   // 2026-12-05 🧑‍🔧 제작소 알바 (craft.js)
+  '/api/alba/stop'(c, b) { return albaStopH(c, b); },
+  '/api/alba/claim'(c, b, at) { return albaClaimH(c, b, at); },
   '/api/craft/dev/skip'(c, b) { return craftSkipH(c, b); },
   '/api/craft/claim'(c, b, at, out, env, user) { return craftClaimH(c, b, at, out, env, user); },
   '/api/acc/slot'(c, b) { const r = accSlotH(c, b); spend(c, r._spend, 'accSlotG'); delete r._spend; return r; },
