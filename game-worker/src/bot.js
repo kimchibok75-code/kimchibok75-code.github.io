@@ -80,7 +80,7 @@ const CLS_SAY = { sword: ['오늘은 검사로 가 볼까~!', '검 들고 싸워
 const RECENT = [];
 function fresh(L) { const c = L.filter(x => !RECENT.includes(x)), x = pick(c.length ? c : L); RECENT.push(x); if (RECENT.length > 40) RECENT.shift(); return x; }
 const DOING = {
-  hunt: (f, lv) => pick([`${f}에서 사냥 중이에요! ⚔️ (Lv.${lv})`, `지금 ${f}에서 몬스터 잡고 있어요`, `${f}에서 레벨 올리는 중! Lv.${lv}`, `사냥 중이에요~ ${f} 몬스터들이랑 씨름 중`, `${f}에서 골드 버는 중이에요 💰`]),
+  hunt: (f, lv) => pick([`${f}에서 사냥 중이에요! ⚔️`, `지금 ${f}에서 몬스터 잡고 있어요`, `${f}에서 레벨 올리는 중!`, `사냥 중이에요~ ${f} 몬스터들이랑 씨름 중`, `${f}에서 골드 버는 중이에요 💰`]),
   life: () => pick(['낚시랑 벌목하는 중이에요 🎣🌲', '텃밭 돌보고 나무 캐는 중이에요 🌱', '생활 레벨 올리는 중이에요! 🪓', '강가에서 낚싯대 드리우는 중~', '바위 캐는 중이에요 ⛏️ 손목 아파요', '나무꾼 모드예요!']),
   town: () => pick(['마을 구경 중이에요 🙂 같이 놀아요!', '광장 산책 중이에요~', '잠깐 쉬는 중이에요', '마을 사람들 구경 중이에요 👀', '분수 근처 어슬렁어슬렁~']),
 };
@@ -173,7 +173,7 @@ export async function botTick(env, store) {
       if (r.error) { S.mode = 'town'; S.until = t + 3 * 60e3; }
     }
     await act(env, u, '/api/saver', { k: 'hunt', on: 1 });
-    C = await charOf(env, u); S.doing = DOING.hunt(FIELDS[C.c.hunt?.f ?? 0]?.n || '사냥터', C.c.lv) + ` (${CLS_N[C.c.cls] || ''})`; await show(env, u, C.row, { ...S, hide: 1 });
+    C = await charOf(env, u); S.doing = DOING.hunt(FIELDS[C.c.hunt?.f ?? 0]?.n || '사냥터', C.c.lv); await show(env, u, C.row, { ...S, hide: 1 });
   } else if (S.mode === 'life') {
     if (!S.spot) { S.spot = pick([[14, 30], [12, 40], [22, 12], [60, 10], [56, 47], [30, 52], [48, 58]]); const [x, y] = S.spot; S.tx = x * 32; S.ty = y * 32; await town(env, { op: 'go', x: S.x, y: S.y, tx: S.tx, ty: S.ty }); S.x = S.tx; S.y = S.ty; }
     await act(env, u, '/api/saver', { k: 'life', on: 1, au: 'all', aup: ['farm', 'tree', 'rock', 'fish', 'sea'] });
