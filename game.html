@@ -1148,7 +1148,8 @@ h1, h2, h3, .display { font-family: var(--font-display); font-weight: 400; lette
 .terms .agree { padding: 9px 10px; border-radius: 10px; background: #fff; border: 1.5px solid #f0c77a; font-weight: 700; cursor: pointer; }
 .terms .agree:has(input:checked) { border-color: var(--leaf); background: #eef8ea; }
 .terms .req { color: var(--kimchi); font-weight: 700; font-size: calc(12px * var(--fs)); }
-.terms .agree { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; font-weight: 500; line-height: 1.45; } .terms .agree input { order: 2; width: 20px; height: 20px; margin: 0; }   /* 2026-12-04 사용자: 체크 박스는 오른쪽 */
+.terms .agree { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; font-weight: 500; line-height: 1.45; } .terms .agree span { display: grid; gap: 3px; } .terms .agree span b { font-weight: 800; } .terms .agree span small { font-size: calc(12.5px * var(--fs)); color: #6b5a3a; line-height: 1.5; }
+.terms .agree input { order: 2; width: 20px; height: 20px; margin: 0; }   /* 2026-12-04 사용자: 체크 박스는 오른쪽 */
 .tTxtL { display: grid; gap: 5px; font-size: calc(13px * var(--fs)); } .tTxt { font: inherit; font-size: 16px; padding: 9px 11px; border-radius: 10px; border: 1.5px solid #f0c77a; background: #fff; } .tTxt.ok { border-color: var(--leaf); background: #eef8ea; }
 #termsGate { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; padding: 16px; background: rgba(20, 24, 18, .78); }
 #termsGate[hidden] { display: none; } #termsGate .tg-card { width: min(460px, 100%); max-height: calc(100dvh - 32px); overflow: auto; background: #fffdf6; border-radius: 18px; padding: 18px; display: grid; gap: 12px; box-shadow: 0 10px 40px rgba(0,0,0,.4); }
@@ -3646,10 +3647,10 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
           <li><b>수익이 전혀 없는 개인 팬 게임</b>이에요. 광고도, 결제도 없어요.</li>
           <li>혼자 만들고 운영해서 <b>문의 답변이나 오류 수정이 늦거나 미흡할 수 있어요.</b></li>
         </ul>
-        <label class="check agree"><input type="checkbox" class="tA"> <span><b>이 게임은 김치복이 팬 여러분과 소통하려고 만든 팬 게임이에요.</b> 김치복의 팬이 아니시라면 정중히 이용을 삼가 주세요.</span></label>
-        <label class="check agree"><input type="checkbox" class="tB"> <span><b>이 게임은 어느 날 갑자기 사라질 수 있어요.</b> 또한 일부 유저에게는 불합리하게 느껴질 수 있는 패치가 적용될 수도 있어요.</span></label>
-        <label class="check agree"><input type="checkbox" class="tC"> <span><b>게임 안에서 불화를 일으키거나 김치복이 불편해하는 행동을 하면 제재될 수 있어요.</b></span></label>
-        <label class="tTxtL"><span>위 내용에 동의하시면 아래 칸에 <b>동의합니다</b>를 입력해 주세요.</span><input type="text" class="tTxt" placeholder="동의합니다" autocomplete="off" maxlength="10"></label>
+        <label class="check agree"><input type="checkbox" class="tA"> <span><b>팬 여러분을 위한 공간이에요.</b><small>치복 온라인은 김치복이 팬 여러분과 함께 즐기고 소통하기 위해 만든 팬 게임이에요. 게임의 취지를 존중해 주시는 분들만 이용해 주세요.</small></span></label>
+        <label class="check agree"><input type="checkbox" class="tB"> <span><b>게임은 언제든 달라질 수 있어요.</b><small>운영 상황에 따라 콘텐츠나 밸런스가 변경되거나 서비스가 종료될 수 있어요. 일부 변경 사항은 개인에게 불리하게 느껴질 수도 있어요.</small></span></label>
+        <label class="check agree"><input type="checkbox" class="tC"> <span><b>서로 즐거운 공간을 만들어 주세요.</b><small>이용자 간 불화를 조장하거나 김치복 및 다른 이용자에게 불쾌감을 주는 행동은 이용 제한의 사유가 될 수 있어요.</small></span></label>
+        <label class="tTxtL"><span>위 내용을 모두 확인하셨다면 아래에 <b>동의합니다</b>를 입력해 주세요.</span><input type="text" class="tTxt" placeholder="동의합니다" autocomplete="off" maxlength="10"></label>
         <input type="checkbox" id="agree" hidden>
       </div>
       <label class="check" id="keepWrap"><input type="checkbox" id="keep" checked> 로그인 유지 (30일)</label>
@@ -23281,11 +23282,11 @@ showAuth('login');
   setTimeout(bootDone, 25e3);   // 혹시 멈춰도 25초 뒤에는 걷음
 }
 </script>
-<div id="termsGate" hidden role="dialog" aria-modal="true" aria-labelledby="tgTitle"><div class="tg-card"><h2 id="tgTitle">치복 온라인 이용 안내</h2>
-  <p class="muted tg-sub">처음 한 번만 확인할게요. 동의해야 게임을 이용할 수 있어요.</p>
-  <div class="terms"><label class="check agree"><input type="checkbox" class="tA"> <span><b>이 게임은 김치복이 팬 여러분과 소통하려고 만든 팬 게임이에요.</b> 김치복의 팬이 아니시라면 정중히 이용을 삼가 주세요.</span></label>
-        <label class="check agree"><input type="checkbox" class="tB"> <span><b>이 게임은 어느 날 갑자기 사라질 수 있어요.</b> 또한 일부 유저에게는 불합리하게 느껴질 수 있는 패치가 적용될 수도 있어요.</span></label>
-        <label class="check agree"><input type="checkbox" class="tC"> <span><b>게임 안에서 불화를 일으키거나 김치복이 불편해하는 행동을 하면 제재될 수 있어요.</b></span></label>
-        <label class="tTxtL"><span>위 내용에 동의하시면 아래 칸에 <b>동의합니다</b>를 입력해 주세요.</span><input type="text" class="tTxt" placeholder="동의합니다" autocomplete="off" maxlength="10"></label></div><p class="err" id="tgErr" role="alert"></p><button type="button" class="btn main tg-go" id="tgGo" disabled>입장하기</button><button type="button" class="btn" id="tgOut">로그아웃</button></div></div>
+<div id="termsGate" hidden role="dialog" aria-modal="true" aria-labelledby="tgTitle"><div class="tg-card"><h2 id="tgTitle">치복 온라인에 오신 것을 환영해요!</h2>
+  <p class="muted tg-sub">즐거운 게임 생활을 위해 아래 내용을 꼭 확인해 주세요.<br>최초 입장 시 한 번만 확인하는 안내예요.</p>
+  <div class="terms"><label class="check agree"><input type="checkbox" class="tA"> <span><b>팬 여러분을 위한 공간이에요.</b><small>치복 온라인은 김치복이 팬 여러분과 함께 즐기고 소통하기 위해 만든 팬 게임이에요. 게임의 취지를 존중해 주시는 분들만 이용해 주세요.</small></span></label>
+        <label class="check agree"><input type="checkbox" class="tB"> <span><b>게임은 언제든 달라질 수 있어요.</b><small>운영 상황에 따라 콘텐츠나 밸런스가 변경되거나 서비스가 종료될 수 있어요. 일부 변경 사항은 개인에게 불리하게 느껴질 수도 있어요.</small></span></label>
+        <label class="check agree"><input type="checkbox" class="tC"> <span><b>서로 즐거운 공간을 만들어 주세요.</b><small>이용자 간 불화를 조장하거나 김치복 및 다른 이용자에게 불쾌감을 주는 행동은 이용 제한의 사유가 될 수 있어요.</small></span></label>
+        <label class="tTxtL"><span>위 내용을 모두 확인하셨다면 아래에 <b>동의합니다</b>를 입력해 주세요.</span><input type="text" class="tTxt" placeholder="동의합니다" autocomplete="off" maxlength="10"></label></div><p class="err" id="tgErr" role="alert"></p><button type="button" class="btn main tg-go" id="tgGo" disabled>동의하고 입장하기</button><button type="button" class="btn" id="tgOut">로그아웃</button></div></div>
 </body>
 </html>
