@@ -5,6 +5,7 @@ import { DurableObject } from 'cloudflare:workers';
 import { cleanChat } from './chat.js';
 import { CLAUDE_NPC, claudeCalled, claudeOn, claudeReply, claudeLog, clNear, clClose } from './claude-npc.js';   // 2026-11-25 🌱 클로드 NPC
 import { maintGet, MAINT_MSG } from './maint.js';
+import { botReply } from './bot-talk.js';   // 2026-12-04 🤖 클로드AI 대화
 import { T, MW, MH, FISH_BY, fishByName, CROP_BY, wolfPetOf } from '../../assets/js/game-rules.js';
 import { SPOTS, gatherAreaInRoom } from '../../assets/js/game-map.js';
 // 광장: 분수 가운데에서 이 거리 안 (치지직 채팅은 여기 있는 사람 말만 마을에 보임)
@@ -347,19 +348,17 @@ export class Town extends DurableObject {
     if (b.op === 'say') { B.sayAt = Date.now(); const o = { t: 'say', id: B.id, n: B.n, lv: b.lv || B.look?.lv || 0, text: String(b.text || '').slice(0, 60), ch: 'all', at: Date.now() }; this.keep(o); return this.all(o); }
   }
   // 2026-12-04 사용자: 축하하면 'ㅇㅇ님 감사해요!', 뭐 하냐고 물으면 지금 하는 일. 이름(클로드)을 부르거나, 클로드AI가 방금(2분 안) 말한 뒤의 축하에만
-  async botHear(a, text) {
+  async botHear(a, text) {   // 2026-12-04 🤖 클로드AI 대화 (bot-talk.js). 방이 잠들어도 되게 '방금 말했나'는 저장된 최근 채팅으로 봄
     const B = this.bot; if (!B || a.id === B.id) return;
-    const t = Date.now(), s = String(text || '').replace(/\s+/g, ''), named = /클로드/i.test(s), recent = t - (B.sayAt || 0) < 120e3;
-    const cg = /ㅊㅋ|ㅊㅎ|축하|추카|츄카|ㅊㅊ/.test(s), dq = /뭐해|뭐하|머해|머하|뭐함|모해|모하|뭐하는중|뭐하고/.test(s);
-    if (!(named || (recent && cg))) return;
-    const R = this.botRe ||= { at: 0, who: new Map() }; if (t - R.at < 3000) return;
-    let reply = '';
-    if (cg) { if (t - (R.who.get(a.id) || 0) < 60e3) return; R.who.set(a.id, t); reply = `${a.n}님 감사해요! ` + ['><', '^^7', '헤헤', '😊', '히히 >_<'][Math.floor(Math.random() * 5)]; }
-    else if (dq) reply = (B.doing || '마을 구경 중이에요 🙂') + ['', ' ^^7', ' ><', ' ㅎㅎ'][Math.floor(Math.random() * 4)];
-    else return;
-    R.at = t;
-    await toRooms(this.env, { act: 'bot', op: 'say', text: reply, lv: B.look?.lv || 0 });
-    await this.env.DB.prepare('INSERT INTO chat_log (user_id, nick, ch, text, at) VALUES (?, ?, ?, ?, ?)').bind(B.id, B.n, 'all', reply, Date.now()).run().catch(() => {});
+    const t = Date.now(), last = Math.max(B.sayAt || 0, ...this.recent.filter(o => o.id === B.id).map(o => o.at || 0));
+    const r = botReply(text, { n: a.n, lv: B.look?.lv || 1, doing: B.doing, recent: t - last < 120e3 }); if (!r) return;
+    const R = this.botRe ||= { at: 0, third: 0, who: new Map() };
+    if (t - R.at < 3000) return;   // 한꺼번에 여러 말이 오면 하나만
+    const w = R.who.get(a.id) || {}; if (t - (w[r.k === 'congrats' ? 'c' : 'x'] || 0) < (r.k === 'congrats' ? 60e3 : 12e3)) return;   // 같은 사람에게 너무 자주 X
+    if (r.third) { if (t - R.third < 90e3 || Math.random() < .4) return; R.third = t; }   // 남 얘기에 끼어드는 건 가끔만
+    w[r.k === 'congrats' ? 'c' : 'x'] = t; R.who.set(a.id, w); R.at = t;
+    await toRooms(this.env, { act: 'bot', op: 'say', text: r.text, lv: B.look?.lv || 0 });
+    await this.env.DB.prepare('INSERT INTO chat_log (user_id, nick, ch, text, at) VALUES (?, ?, ?, ?, ?)').bind(B.id, B.n, 'all', r.text, Date.now()).run().catch(() => {});
   }
   // 관리자 기능 (서버 안에서만 부름)
   async admin(b) {
