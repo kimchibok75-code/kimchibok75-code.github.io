@@ -294,7 +294,7 @@ export function gatherRare(c, uid, node, rnd = Math.random, at = Date.now()) {
   return { kind, extra: ok };
 }
 // ── 진주 · 식물 섬유 (02 [2]): 낚시 성공 한 번 3% 진주, 수확한 두둑마다 5% 섬유. 대박 추가분은 안 굴림
-export const PEARL = { fish: .03, crop: .05 };
+export const PEARL = { fish: .03, crop: .4 };   // 2026-12-04 사용자: 식물 섬유 5% → 40%
 export const rollPearl = (c, rnd = Math.random) => (on2('pearl') && rnd() < PEARL.fish && matAdd(c, 'pearl', 1) ? 'pearl' : null);
 export function rollFiber(c, n, rnd = Math.random) { let k = 0; if (on2('pearl')) for (let i = 0; i < n; i++) if (rnd() < PEARL.crop && matAdd(c, 'fiber', 1)) k++; return k; }
 // 화면 보호기: 승인된 행동 횟수마다 같은 확률 (특정 노드가 없어서 종류도 그 자리에서 굴림)
