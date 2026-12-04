@@ -7099,6 +7099,48 @@ function raidRage() {
   toast(`🔥 ${RB().n}이(가) 광폭화했어요! 공격이 더 아프고 단단해져요`); raidHud();
 }
 function raidFloat(x, y, text, color, size = 15) { RD.floats.push({ x, y, text, color, size, t: 0, vx: (Math.random() - .5) * 30 }); }
+// ───── 2026-12-04 사용자: 🔥 레드 드래곤 불 뿜기 (빛나는 불길) · 드래곤 공격에 맞으면 화상 (방어 · 회피 무시 지속 피해, 머리 위에 불) ─────
+const RD_BURN = { sec: 4, tick: .5, hit: .012 };   // 0.5초마다 최대 체력 1.2% × 4초 = 9.6% (맞을 때마다 4초로 다시)
+const FIRE_SPR = (() => { const m = {}; return c => { if (m[c]) return m[c]; const cv = document.createElement('canvas'); cv.width = cv.height = 64; const g = cv.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  r.addColorStop(0, c[0]); r.addColorStop(.35, c[1]); r.addColorStop(.7, c[2]); r.addColorStop(1, 'rgba(120,10,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return (m[c] = cv); }; })();
+const FIRE_C = [['rgba(255,255,235,1)', 'rgba(255,225,120,.95)', 'rgba(255,120,30,.55)'], ['rgba(255,230,150,1)', 'rgba(255,150,40,.9)', 'rgba(230,50,10,.5)'], ['rgba(255,190,90,.9)', 'rgba(255,90,20,.75)', 'rgba(170,20,0,.4)']];
+const fHash = i => { const x = Math.sin(i * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); };
+function rdFireDraw(f, D0) {
+  const ox = D0.x, oy = D0.y - DMOUTH, a0 = Math.PI / 2 + f.a, L = 17 * T, EMIT = .7, FLY = .42, N = PHONE ? 46 : 80;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  const emit = Math.max(0, 1 - f.t / EMIT), wob = Math.sin(clock * 30) * .04;
+  if (emit > 0) {   // 입에서 뿜어지는 밝은 줄기 (가운데 하얀 심)
+    const reach = L * Math.min(1, f.t / .18) * .92;
+    for (const [w, c] of [[46, 'rgba(255,90,20,.22)'], [26, 'rgba(255,170,60,.38)'], [11, 'rgba(255,245,200,.75)']]) {
+      ctx.strokeStyle = c; ctx.lineWidth = w * (.6 + .4 * emit); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox + Math.cos(a0 + wob) * reach, oy + Math.sin(a0 + wob) * reach); ctx.stroke(); }
+    ctx.globalAlpha = emit; ctx.drawImage(FIRE_SPR(FIRE_C[0]), ox - 46, oy - 46, 92, 92);   // 입 앞 번쩍임
+  }
+  for (let j = 0; j < N; j++) {   // 날아가며 커지는 불덩이들
+    const born = j / N * EMIT, age = f.t - born; if (age < 0 || age > FLY + .25) continue;
+    const q = Math.min(1, age / FLY), d = L * Math.pow(q, .85), spr = (fHash(j) - .5) * .58 * (.35 + .65 * q), a = a0 + spr + wob, rr = 10 + 58 * q + fHash(j + 7) * 16;
+    const x = ox + Math.cos(a) * d, y = oy + Math.sin(a) * d - age * 40 * fHash(j + 3), al = (age > FLY ? 1 - (age - FLY) / .25 : 1) * (1 - q * .45);
+    ctx.globalAlpha = Math.max(0, al); ctx.drawImage(FIRE_SPR(FIRE_C[q < .3 ? 0 : q < .7 ? 1 : 2]), x - rr, y - rr, rr * 2, rr * 2);
+  }
+  if (f.t > .15) for (let j = 0; j < (PHONE ? 14 : 26); j++) {   // 튀는 불씨
+    const q = ((f.t * 1.6 + fHash(j * 3)) % 1), a = a0 + (fHash(j * 5) - .5) * .8, d = L * (.25 + .8 * q);
+    ctx.globalAlpha = (1 - q) * Math.min(1, (1.15 - f.t) * 3); ctx.fillStyle = j % 3 ? '#ffd27a' : '#fff4d0';
+    ctx.beginPath(); ctx.arc(ox + Math.cos(a) * d, oy + Math.sin(a) * d - q * 30, 1.6 + fHash(j) * 2.2, 0, 7); ctx.fill(); }
+  ctx.restore();
+}
+function rdBurnOn() { if (RD.boss !== 'rdragon' || RD.dead) return; const was = RD.burn > 0; RD.burn = RD_BURN.sec; if (!was) { RD.burnK = RD_BURN.tick; raidFloat(me.x, me.y - 96, '🔥 화상!', '#ffb36b', 16); } }
+function rdBurnTick(dt, D) {
+  if (RD.dead || RD.ended) { RD.burn = 0; return; }
+  RD.burn -= dt; if ((RD.burnK = (RD.burnK ?? RD_BURN.tick) - dt) <= 0 && RD.burn > -.01) {
+    RD.burnK += RD_BURN.tick; const dmg = Math.max(D.god ? 0 : 1, Math.round(D.maxHp * RD_BURN.hit * (D.god ? 0 : 1)));   // 방어 · 회피 · 보호막 무시
+    me.hp -= dmg; raidFloat(me.x + (Math.random() - .5) * 20, me.y - 58, `-${dmg.toLocaleString()}`, '#ff9a3c', 14);
+    if (me.hp <= 0) { me.hp = 0; RD.dead = true; RD.burn = 0; me.moving = false; raidFloat(me.x, me.y - 80, '쓰러짐…', '#ff7b6b', 18); raidSend(); raidHud(); } }
+}
+function rdBurnHead(x, y) {   // 머리 위에 붙은 불 (화상 중)
+  if (!(RD?.burn > 0)) return; ctx.save(); ctx.globalCompositeOperation = 'lighter'; const k = Math.min(1, RD.burn / .4);
+  for (let i = 0; i < 5; i++) { const ph = (clock * 2.2 + i / 5) % 1, sx = x + Math.sin(clock * 9 + i * 2) * 6 + (i - 2) * 4, sy = y - ph * 26, r = (16 - ph * 10) * (1 - ph * .3);
+    ctx.globalAlpha = (1 - ph) * k; ctx.drawImage(FIRE_SPR(FIRE_C[ph < .3 ? 0 : ph < .65 ? 1 : 2]), sx - r, sy - r * 1.4, r * 2, r * 2.8); }
+  ctx.restore();
+}
 function raidBurst(x, y, c, n, sp = 160, s = 3.5) { if (RD.parts.length > 300) return; for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = sp * (.3 + Math.random() * .7); RD.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, c, s: s * (.6 + Math.random() * .7), t: 0, life: .4 + Math.random() * .4 }); } }
 function updateRaid(dt) {
   if (RD.sa) return saUpdate(dt);   // 2026-11-28 사우나
@@ -7130,14 +7172,14 @@ function updateRaid(dt) {
     if (!RD.dead && raidIn(p, me.x, me.y - 10) && (RAID_STRONG.has(p.k) || !raidBlock())) {   /* 2026-11-25 사용자: 강한 공격만 최대 체력 % (보호막·회피 무시), 나머지는 막을 수 있음 */   /* 2026-11-25 죽음의 회오리도 보호막·회피 무시 */   // 급강하는 보호막·회피로도 못 막음
       const doom = p.k === 'dive' && !D.god && (p.ds || []).some(([sx, sy]) => Math.hypot(me.x - sx * T, me.y - 10 - sy * T) < (p.dr || RDIVE.dr) * T);   // 2026-11-26 즉사 구역
       const dmg = doom ? me.hp : p.k === 'dive' ? Math.min(Math.max(0, me.hp - 1), Math.round(D.maxHp * RDIVE.hit * (D.god ? 0 : 1))) : p.k === 'doom' ? Math.round(D.maxHp * RAID_HIT.doom * (D.god ? 0 : 1))   /* 2026-11-25 죽음의 회오리 = 최대 체력 50% */   // 급강하 충격파: 최대 체력 50%, 체력 1은 남김
-        : raidHitDmg(p.k, RAID_HIT[p.k], D, RD.av, RD.rage); me.hp -= dmg; me.hurt = .3; RD.flash = .35; sfx('hurt');
+        : raidHitDmg(p.k, RAID_HIT[p.k], D, RD.av, RD.rage); me.hp -= dmg; me.hurt = .3; RD.flash = .35; sfx('hurt'); if (!doom) rdBurnOn();   // 2026-12-04 드래곤 공격 = 화상
       raidFloat(me.x, me.y - 60, doom ? '☠️ 즉사!' : `-${dmg.toLocaleString()}`, '#ff6b6b', doom ? 24 : 18);
       if (p.k === 'lrush') { me.y = Math.min(RH() - .5 * T, me.y + LRUSH.push * T); RD.goal = null; raidFloat(me.x, me.y - 92, '💀 밀려남!', '#9fe4ff', 16); }   // 해골 떼에 밀려남
       if (me.hp <= 0) { me.hp = 0; RD.dead = true; me.moving = false; raidFloat(me.x, me.y - 80, '쓰러짐…', '#ff7b6b', 18); raidSend(); raidHud(); }
     }
   }
   if (RD.boss === 'lich') lichStill(dt, e, live);
-  raidMultiTick(dt, D); raidStill(dt, e, live); if (RD.boss === 'rdragon') rdHeat(dt, e, live, D);   // 2026-12-03 레이드 개편
+  raidMultiTick(dt, D); raidStill(dt, e, live); if (RD.burn > 0) rdBurnTick(dt, D); if (RD.boss === 'rdragon') rdHeat(dt, e, live, D);   // 2026-12-03 레이드 개편
   if (RD.boss === 'ogre') ogTick(dt, e, live); else if (RD.ox || RD.od || RD.ocr) ogTick(dt, e, false);   /* 드래곤 급강하 자국도 움직임만 */   // 2026-11-25 오우거: 파편 · 난동 돌진 · 멈추면 노림
   if (RD.ride > 0 && ((RD.ride -= dt) <= 0 || RD.dead)) RD.ride = 0; if (RD.barr > 0) { RD.barrAge = (RD.barrAge || 0) + dt; if ((RD.barrP = (RD.barrP || 0) + dt) >= 1) { RD.barrP = 0; jfxBarrPulse(me.x, me.y); } if ((RD.barr -= dt) <= 0) jfxBarrEnd(me.x, me.y); else { const B = DRAGON(); jfxBarrUpdate(dt, me.x, me.y, [{ x: B.x + (RD.ldx || 0), y: B.y + (RD.ldy || 0) - 60 }]); } }   // 2026-11-23 늑대 질풍: 늑대 타기
   if (!RD.dead && (mwJailed() || RD.stunT > 0)) { me.moving = false; RD.goal = null; }   /* 2026-11-28 산산조각 기절도 */   // 2026-11-28 거울 감옥에 갇히면 못 움직이고 못 때림
@@ -7223,7 +7265,7 @@ function raidStrike(p) {
   if (p.k === 'slam') { RD.club = .45; RD.shake = Math.max(RD.shake, 9); }   // 2026-11-25 그림은 ogSlam
   if (p.k === 'rock') { RD.fx.push({ k: 'boom', x: p.x * T, y: p.y * T, r: p.r * T, t: 0, life: .45, rock: 1 }); raidBurst(p.x * T, p.y * T, '#8e8a86', 12, 200, 4); RD.shake = Math.max(RD.shake, 3); }
   if (p.k === 'swing') { RD.club = .45; RD.fx.push({ k: 'swing', a: p.a, t: 0, life: .5 }); RD.shake = Math.max(RD.shake, 6); }
-  if (p.k === 'breath') { RD.fx.push({ k: 'fire', a: p.a, t: 0, life: .8 }); RD.shake = Math.max(RD.shake, 5); }
+  if (p.k === 'breath') { RD.fx.push({ k: 'fire', a: p.a, t: 0, life: 1.15 }); RD.shake = Math.max(RD.shake, 7); RD.flash = Math.max(RD.flash || 0, .12); }
   if (p.k === 'meteor') { RD.fx.push({ k: 'boom', x: p.x * T, y: p.y * T, r: p.r * T, t: 0, life: .5 }); raidBurst(p.x * T, p.y * T, '#ff8a3d', 10, 200, 4); RD.shake = Math.max(RD.shake, 3); }
   if (p.k === 'tail') { RD.fx.push({ k: 'sweep', y: p.y * T, t: 0, life: .5 }); RD.shake = Math.max(RD.shake, 6); RD.tailAt = clock; RD.tailS = p.y * T > D0.y + 5 * T ? 1 : -1; }
   if (p.k === 'dive') {   // 2026-11-23 급강하 충격파
@@ -10865,7 +10907,7 @@ function raidMultiTick(dt, D) {   // 5타 공격: 한 대마다 범위 · 막기
   for (const { p } of due) {
     if (RD.dead || !raidIn(p, me.x, me.y - 10) || raidBlock()) continue;
     const dmg = Math.max(D.god ? 0 : 1, Math.round(raidHitDmg(p.k, RAID_HIT[p.k], D, RD.av, RD.rage) / RAID_MULTI_N)); me.hp -= dmg; me.hurt = .2; RD.flash = Math.max(RD.flash, .2); sfx('hit');
-    raidFloat(me.x + (Math.random() - .5) * 24, me.y - 60, `-${dmg.toLocaleString()}`, '#ff8a7a', 15);
+    raidFloat(me.x + (Math.random() - .5) * 24, me.y - 60, `-${dmg.toLocaleString()}`, '#ff8a7a', 15); rdBurnOn();
     if (me.hp <= 0) { me.hp = 0; RD.dead = true; me.moving = false; RD.mh = []; raidFloat(me.x, me.y - 80, '쓰러짐…', '#ff7b6b', 18); raidSend(); raidHud(); }
   }
 }
@@ -10907,7 +10949,7 @@ function rdHeat(dt, e, live, D) {
   if (!h) { RD.heatK = 0; return; }
   if (!h.on) { if (!RD.heatTold || RD.heatTold !== h.a) { RD.heatTold = h.a; sfx('alarm'); raidFloat(me.x, me.y - 120, '🔥 맵 전체가 뜨거워져요!', '#ff9a5a', 18); } return; }
   if (RD.dead) return;
-  if ((RD.heatK = (RD.heatK || 0) + dt) >= RD_HEAT.tick) { RD.heatK -= RD_HEAT.tick; const dmg = Math.round(D.maxHp * RD_HEAT.hit * (RD.rage ? RAID.rage.atk : 1) * (D.god ? 0 : 1)); me.hp -= dmg; me.hurt = .12; raidFloat(me.x + (Math.random() - .5) * 20, me.y - 58, `🔥 -${dmg.toLocaleString()}`, '#ff9a5a', 14);
+  if ((RD.heatK = (RD.heatK || 0) + dt) >= RD_HEAT.tick) { RD.heatK -= RD_HEAT.tick; const dmg = Math.round(D.maxHp * RD_HEAT.hit * (RD.rage ? RAID.rage.atk : 1) * (D.god ? 0 : 1)); me.hp -= dmg; me.hurt = .12; rdBurnOn(); raidFloat(me.x + (Math.random() - .5) * 20, me.y - 58, `🔥 -${dmg.toLocaleString()}`, '#ff9a5a', 14);
     if (me.hp <= 0) { me.hp = 0; RD.dead = true; me.moving = false; raidFloat(me.x, me.y - 80, '쓰러짐…', '#ff7b6b', 18); raidSend(); raidHud(); } }
 }
 function rdHeatDraw(now) {   // 불바다: 예고 = 맵 가장자리 점멸, 켜지면 바닥이 달아오르고 아지랑이 · 불티
@@ -11231,7 +11273,7 @@ function renderRaid(now) {
   // 터지는 효과 (바닥)
   for (const f of RD.fx) {
     const k = f.t / f.life;
-    if (f.k === 'fire') { const oy = D0.y - DMOUTH, a0 = Math.PI / 2 + f.a, gr = ctx.createRadialGradient(D0.x, oy, 10, D0.x, oy, 17 * T); gr.addColorStop(0, `rgba(255,240,160,${1 - k})`); gr.addColorStop(.5, `rgba(255,130,40,${.85 * (1 - k)})`); gr.addColorStop(1, 'rgba(200,40,20,0)'); ctx.fillStyle = gr; ctx.beginPath(); ctx.moveTo(D0.x, oy); ctx.arc(D0.x, oy, 15 * T * Math.min(1, k * 3), a0 - .34, a0 + .34); ctx.closePath(); ctx.fill(); }
+    if (f.k === 'fire') rdFireDraw(f, D0);   // 2026-12-04 사용자: 드래곤이 진짜로 불을 뿜음 (빛나는 불길 줄기)
     if (f.k === 'quake') { ctx.fillStyle = `rgba(120,85,50,${.55 * (1 - k)})`; ctx.beginPath(); ctx.ellipse(f.x, f.y, f.r * (.7 + k * .5), f.r * (.5 + k * .35), 0, 0, 7); ctx.fill(); ctx.strokeStyle = `rgba(240,220,180,${1 - k})`; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(f.x, f.y, f.r * (.4 + k * 1.1), f.r * (.3 + k * .8), 0, 0, 7); ctx.stroke();
       ctx.strokeStyle = `rgba(60,40,25,${.8 * (1 - k)})`; ctx.lineWidth = 2.5; for (let i = 0; i < 6; i++) { const a = i * 1.05 + .3; ctx.beginPath(); ctx.moveTo(f.x + Math.cos(a) * 8, f.y + Math.sin(a) * 6); ctx.lineTo(f.x + Math.cos(a) * f.r * .9, f.y + Math.sin(a) * f.r * .65); ctx.stroke(); } }
     if (f.k === 'swing') { const oy = D0.y - .5 * T, a0 = Math.PI / 2 + f.a, sw = a0 - OGRE_SWING.half + OGRE_SWING.half * 2 * Math.min(1, k * 2.2); ctx.fillStyle = `rgba(230,200,150,${.5 * (1 - k)})`; ctx.beginPath(); ctx.moveTo(D0.x, oy); ctx.arc(D0.x, oy, OGRE_SWING.r * T, a0 - OGRE_SWING.half, sw); ctx.closePath(); ctx.fill(); ctx.strokeStyle = `rgba(255,245,220,${1 - k})`; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(D0.x, oy); ctx.lineTo(D0.x + Math.cos(sw) * OGRE_SWING.r * T, oy + Math.sin(sw) * OGRE_SWING.r * T); ctx.stroke(); }
@@ -11284,6 +11326,7 @@ function renderRaid(now) {
     if (RD.ride > 0) { ctx.save(); ctx.globalAlpha = a; jfxRide(ctx, me.x, me.y + 6, me.dir || 1, me.moving, clock, me.jz || 0); ctx.restore(); jkGlow({ ...me, jz: (me.jz || 0) + RIDE_UP, moving: false }, clock, '#35e06b', a); }
     else if (RD.barr > 0) barrSpin(me.x, me.y + 6, () => jkGlow(me, clock, '#35e06b', a));
     else jkGlow(me, clock, '#35e06b', a);
+    rdBurnHead(me.x, me.y - 66 - (me.jz || 0));   // 2026-12-04 화상: 머리 위 불
     raidAura();
     { const mx = derive().maxHp || 1, f = Math.max(0, Math.min(1, me.hp / mx)), w = 46, h = 6, x = me.x - w / 2, y = me.y + 13;   // 2026-12-03 사용자: 레이드에서 내 발밑에 체력바
       ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fillRect(x - 1.5, y - 1.5, w + 3, h + 3); ctx.fillStyle = '#3a1414'; ctx.fillRect(x, y, w, h);

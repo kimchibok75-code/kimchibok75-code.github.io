@@ -97,7 +97,10 @@ function mwNormal(R, t, k) {
   }
   if (k === 'leap') {   // 2026-11-28 사용자: 거울 여러 개를 띄우고 무작위 자리로 빠르게 연달아 도약
     const S = MW.leap, E = MW.edge, n = Math.round(mwR(S.n[0], S.n[1] + .99) - .49), pts = [[+M.bx.toFixed(2), +M.by.toFixed(2)]];
-    for (let i = 0; i < n; i++) { let q; for (let j = 0; j < 40; j++) { q = [mwR(E.x0 + 1, E.x1 - 1), mwR(E.y0 + 2, E.y1 - .6)]; const L = pts[pts.length - 1]; if (Math.hypot(q[0] - L[0], q[1] - L[1]) >= S.min) break; } pts.push(q.map(v => +v.toFixed(2))); }
+    // 2026-12-04 사용자: 맵 일부만 돌던 것 → 거울은 맵 바깥쪽 테두리에만 생기고, 매번 다른 변으로 (자주 맞은편) 건너가며 맵 전체를 휘젓음
+    const X0 = E.x0 + 1, X1 = E.x1 - 1, Y0 = E.y0 + 2, Y1 = E.y1 - .6, onSide = sd => (sd === 0 ? [mwR(X0, X1), Y0] : sd === 1 ? [X1, mwR(Y0, Y1)] : sd === 2 ? [mwR(X0, X1), Y1] : [X0, mwR(Y0, Y1)]);
+    let side = -1;
+    for (let i = 0; i < n; i++) { let q, sd; for (let j = 0; j < 40; j++) { sd = side < 0 ? Math.floor(mwR(0, 3.99)) : Math.random() < .6 ? (side + 2) % 4 : (side + (Math.random() < .5 ? 1 : 3)) % 4; q = onSide(sd); const L = pts[pts.length - 1]; if (Math.hypot(q[0] - L[0], q[1] - L[1]) >= S.min) break; } side = sd; pts.push(q.map(v => +v.toFixed(2))); }
     return { k, id, at: t + S.warn * 1000, warn: S.warn, hop: S.hop, end: t + (S.warn + n * S.hop + .6) * 1000, pts, w: S.w };
   }
   return null;
