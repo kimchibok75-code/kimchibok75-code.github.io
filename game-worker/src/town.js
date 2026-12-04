@@ -357,7 +357,7 @@ export class Town extends DurableObject {
     const w = R.who.get(a.id) || {}; if (t - (w[r.k === 'congrats' ? 'c' : 'x'] || 0) < (r.k === 'congrats' ? 60e3 : 12e3)) return;   // 같은 사람에게 너무 자주 X
     if (r.third) { if (t - R.third < 90e3 || Math.random() < .4) return; R.third = t; }   // 남 얘기에 끼어드는 건 가끔만
     w[r.k === 'congrats' ? 'c' : 'x'] = t; R.who.set(a.id, w); R.at = t;
-    await toRooms(this.env, { act: 'bot', op: 'say', text: r.text, lv: B.look?.lv || 0 });
+    const sb = { act: 'bot', op: 'say', text: r.text, lv: B.look?.lv || 0 }; this.botOp(sb); await toRooms(this.env, sb, a.room);   /* 자기 방은 바로 (자기 자신을 fetch하면 안 감) */
     await this.env.DB.prepare('INSERT INTO chat_log (user_id, nick, ch, text, at) VALUES (?, ?, ?, ?, ?)').bind(B.id, B.n, 'all', r.text, Date.now()).run().catch(() => {});
   }
   // 관리자 기능 (서버 안에서만 부름)
