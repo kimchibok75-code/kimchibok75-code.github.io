@@ -94,6 +94,15 @@ class_name = "Battle"
 tag = "v8"
 new_sqlite_classes = ["Battle"]
 
+# 🤖 클로드AI 두뇌 (하나만 씀) — 2026-12-04
+[[durable_objects.bindings]]
+name = "BOT"
+class_name = "ClaudeBot"
+
+[[migrations]]
+tag = "v9"
+new_sqlite_classes = ["ClaudeBot"]
+
 [vars]
 CHZZK_CHANNEL = "d44a982c742226605f4fcf3b6b4e7629"   # 김치복 치지직 채널 (config/site.json과 같음)
 

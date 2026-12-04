@@ -202,6 +202,9 @@ export class Raid extends DurableObject {
       await this.keep(); await this.ctx.storage.setAlarm(st);
       return J({ start: st, n: Object.keys(R.players).length, boss: R.boss });
     }
+    if (p === '/bot') {   // 2026-12-04 🤖 클로드AI: 이 참가자는 레이드 방이 대신 움직이고 때림
+      const b = await req.json(); if (r?.players?.[b.uid]) { r.players[b.uid].bot = 1; await this.keep(); } return J({ ok: 1 });
+    }
     if (p === '/state') {   // 지금 모집 중인 레이드 (화면이 정각 창을 띄울 때 확인)
       const st = this.open(r, t);
       const ob = st ? (r?.start === st ? r.boss : raidBossOf(st)) : '';   // 모집 중인 레이드의 보스
@@ -416,6 +419,21 @@ export class Raid extends DurableObject {
     }
   }
 
+  // 2026-12-04 🤖 클로드AI: 보스 근처를 오가며 피하고, 1초마다 자기 초당 피해만큼 때림 (해골 먼저). 피할 수 없는 큰 공격에 가끔 쓰러짐
+  bots(R, t, sec) {
+    const e = (t - R.start) / 1000, L = this.pat(R), big = L.some(p => p.at > e - sec && p.at <= e && ['dive', 'doom', 'ramp', 'charge', 'beam'].includes(p.k));
+    for (const P of Object.values(R.players)) {
+      if (!P.bot || P.dead) continue;
+      if (big && Math.random() < .06) { P.dead = true; continue; }
+      if (!P.mvAt || t >= P.mvAt) { P.mvAt = t + rnd(1500, 3500); P.gx = (RAID.W / 2 + rnd(-6, 6)) * 32; P.gy = rnd(R.boss === 'mirror' ? 8 : 11, RAID.H - 2) * 32; }
+      const dx = (P.gx ?? P.x) - P.x, dy = (P.gy ?? P.y) - P.y, d = Math.hypot(dx, dy), mv = Math.min(d, 170 * sec); if (d > 1) { P.x += dx / d * mv; P.y += dy / d * mv; }
+      let dmg = P.dps * sec * (R.rage ? RAID.rage.def : 1); if (R.boss === 'mirror' && R.mw?.inv) dmg = 0;
+      const sk = R.boss === 'lich' && R.sk?.length ? R.sk[0] : null;
+      if (sk) { const g = Math.min(dmg, sk.hp); sk.hp -= g; dmg -= g; P.dmg += g; if (sk.hp <= 0) R.sk = R.sk.filter(o => o.hp > 0); }
+      R.hp -= dmg; P.dmg += dmg; P.bd = (P.bd || 0) + dmg;
+    }
+  }
+
   // 시작 시각에 한 번 → 그 뒤 1초마다: 보스 체력 깎기 · 모두에게 상황 알림 · 끝나면 멈춤
   async alarm() {
     const R = await this.load(), t = now(); if (!R || R.done) return;
@@ -437,6 +455,7 @@ export class Raid extends DurableObject {
     if (R.boss === 'lich') this.lich(R, t, sec);
     if (R.boss === 'mirror') this.mirror(R, t);
     this.help(R, t, sec);
+    this.bots(R, t, sec);
     const alive = Object.values(R.players).some(p => !p.dead); if (!alive && Object.keys(R.players).length) R.hp = Math.max(1, R.hp);   // 2026-11-25 사용자: 주민이 남아 있어도 참가자가 모두 쓰러지면 패배
     if (R.boss === 'lich' && R.sk?.length && !Object.values(R.players).some(p => !p.dead)) R.sk = [];   // 2026-11-22 모두 쓰러지면 해골도 무너짐 (계속 회복하지 않게)
     if (R.boss === 'lich' && R.sk?.length) R.hp = Math.min(R.max, R.hp + R.max * LICH.heal * sec);   // 2026-11-22 해골이 살아 있으면 회복 (저절로 깎이는 것도 멈춤)

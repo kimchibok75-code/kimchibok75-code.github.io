@@ -60,7 +60,7 @@ export class Town extends DurableObject {
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));   // 연결 유지용 (방을 깨우지 않음)
     this.recent = [];   // 2026-11-21 최근 채팅: 다시 붙은 사람이 그 사이 놓친 채팅을 받음
     // 2026-11-29 사용자: 쉬었다 오면 채팅이 사라져 있음 → 방이 잠들면(hibernation) 메모리가 비어 사라졌음. 저장소에 두고 깨어날 때 다시 읽음. 50줄 · 3시간
-    ctx.blockConcurrencyWhile(async () => { try { const r = await ctx.storage.get('recent'); if (Array.isArray(r)) this.recent = r; } catch {} });
+    ctx.blockConcurrencyWhile(async () => { try { const r = await ctx.storage.get('recent'); if (Array.isArray(r)) this.recent = r; } catch {} try { this.bot = (await ctx.storage.get('bot')) || null; } catch {} });   // 2026-12-04 🤖 클로드AI (가짜 접속자)
     this.cache = new Map(); this.rate = new Map(); this.talk = new Map();   // 연결 정보 캐시 · 메시지 속도 · 사람별 채팅 기록 (다시 접속해도 이어짐)
   }
   info(ws) { let a = this.cache.get(ws); if (!a) { a = ws.deserializeAttachment() || {}; this.cache.set(ws, a); } return a; }
@@ -124,7 +124,7 @@ export class Town extends DurableObject {
     this.ctx.waitUntil(this.env.CHZZK?.get(this.env.CHZZK.idFromName('main')).fetch('https://chzzk/nick').catch(() => {}));   // 2026-11-20 새로 들어온 사람도 치지직 채팅이 바로 이어지게 (닉네임 기억 비움)
     const ct = now(); this.recent = this.recent.filter(x => ct - x.at < RECENT_MS);
     if (this.pin === undefined) { try { const r = await this.env.DB.prepare("SELECT v FROM settings WHERE k = 'notice'").first(); this.pin = r ? JSON.parse(r.v) : null; } catch { this.pin = null; } }
-    this.send(ws, { t: 'hi', id: a.id, ch: a.room, list: others.map(w => this.pub(this.info(w))), chat: this.recent, pin: this.pin });
+    this.send(ws, { t: 'hi', id: a.id, ch: a.room, list: [...others.map(w => this.pub(this.info(w))), ...(this.bot ? [this.pub(this.bot)] : [])], chat: this.recent, pin: this.pin });
     this.all({ t: 'join', p: this.pub(a) }, ws);
   }
 
@@ -329,6 +329,22 @@ export class Town extends DurableObject {
     }
     return null;
   }
+  // 2026-12-04 🤖 클로드AI: 접속한 사람처럼 보이게 (set = 모습 · 자리 · 상태, go = 걸어감, say = 채팅). 방이 다시 켜져도 이어지게 저장
+  botOp(b) {
+    const B = this.bot, keep = () => this.ctx.storage.put('bot', this.bot).catch(() => {});
+    if (b.op === 'set' && b.a?.id) {
+      this.bot = { ...b.a }; keep(); const P = this.pub(this.bot);
+      if (!B || B.id !== this.bot.id) return this.all({ t: 'join', p: P });
+      if (JSON.stringify(B.look) !== JSON.stringify(this.bot.look)) this.all({ t: 'look', p: P });
+      if (!!B.hunt !== !!this.bot.hunt) { if (!this.bot.hunt) this.all({ t: 'join', p: P }); this.all({ t: 'hunt', id: P.id, on: !!this.bot.hunt }); }
+      if ((B.sv || 0) !== (this.bot.sv || 0)) this.all({ t: 'sv', id: P.id, on: this.bot.sv || 0 });
+      if ((B.au || 0) !== (this.bot.au || 0)) this.all({ t: 'au', id: P.id, on: this.bot.au || 0 });
+      return;
+    }
+    if (!B) return;
+    if (b.op === 'go') { Object.assign(B, { x: b.x, y: b.y, tx: b.tx, ty: b.ty }); keep(); return this.all({ t: 'go', id: B.id, x: b.x, y: b.y, tx: b.tx, ty: b.ty }); }
+    if (b.op === 'say') { const o = { t: 'say', id: B.id, n: B.n, lv: b.lv || B.look?.lv || 0, text: String(b.text || '').slice(0, 60), ch: 'all', at: Date.now() }; this.keep(o); return this.all(o); }
+  }
   // 관리자 기능 (서버 안에서만 부름)
   async admin(b) {
     if (b.act === 'notice') { this.pin = b.text ? { text: b.text, at: Date.now() } : null; this.all({ t: 'notice', text: b.text }); }
@@ -338,6 +354,7 @@ export class Town extends DurableObject {
     if (b.act === 'brag') this.all({ t: 'brag', text: String(b.text || '').slice(0, 120) });   // 2026-11-25 9단계 신화 · 잭팟 채팅 알림
     if (b.act === 'claude') { this.clOn = !!b.on; this.clAt = Date.now(); this.all({ t: 'claude', on: !!b.on }); }   // 2026-11-25 클로드 NPC 켬/끔
     if (b.act === 'clsay') (b.texts || []).forEach((text, i) => { const o = { t: 'say', id: CLAUDE_NPC.id, n: CLAUDE_NPC.name, lv: 0, ai: 1, ms: CLAUDE_NPC.show, text, ch: 'all', at: Date.now() + i }; this.keep(o); this.all(o); });   // 2026-12-04 클로드 업데이트 인사
+    if (b.act === 'bot') this.botOp(b);   // 2026-12-04 🤖 클로드AI
     if (b.act === 'legend') this.all({ t: 'legend', k: b.k, v: b.v });   // 2026-11-21 전광판: 새 전설 물고기·작물
     if (b.act === 'raid') this.all({ t: 'raid', start: b.start });
     if (b.act === 'jack') this.all({ t: 'jack', start: b.start, n: b.n, pool: b.pool });   // 2026-11-23 💰 잭팟 레이드 열림

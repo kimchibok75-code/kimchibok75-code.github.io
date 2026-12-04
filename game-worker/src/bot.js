@@ -1,0 +1,214 @@
+// 🤖 클로드AI (2026-12-04 사용자): Lv.1부터 혼자 사냥 · 생활 · 성장 · 코디 · 레이드를 하는 진짜 캐릭터
+//   - 플레이어가 버튼을 누를 때와 같은 서버 기능(GAME)을 play()로 불러서 함 → 규칙 · 비용 · 보상이 모두 같음
+//   - 사냥 · 생활은 화면 보호기와 같은 방식(/api/saver 신호)으로 서버가 계산 (효율도 화면 보호기와 같음)
+//   - 마을 방(Town)에는 가짜 접속자로 보임 (act 'bot'), 레이드는 레이드 방이 1초마다 대신 움직이고 때림 (raid.js bot)
+//   - 경매장 · 모험가 길드는 쓰지 않음, 랭킹에는 들어감
+// 두뇌는 Durable Object ClaudeBot 하나가 BOT.tick초마다 깨어나 한 번씩 생각함. 크론(5분)이 꺼져 있으면 다시 켬
+import { FIELDS, POTS, GACHA, PULL_NS, gachaCostN, gachaCap, skCostN, skAllMax, itemPower, SLOTS, ENH_COST, ENH_MAX, enhNeed, wishCost, wishReadyAt,
+  HATS, EYE_SKINS, SUITS, WSKINS, HAIRS, HAIR_COLORS, TAG_COLORS, RAID, RAID_BOSS, derive, LV_CAP, itemName } from '../../assets/js/game-rules.js';
+
+export const BOT = { nick: '클로드AI', tick: 30, hunt: [35, 50], life: [12, 20], town: [2, 4] };   // 분 단위 (사냥 · 생활 · 마을 구경)
+let D = null;   // index.js가 넣어 줌 (play · GAME · toChar · charInsert · saveLook · raidDO · heistDO · lookRow · toRooms)
+export const botSetup = d => { D = d; };
+const now = () => Date.now(), rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)];
+const SPOTS = [[40, 34], [33, 30], [47, 30], [40, 26], [24, 36], [58, 36], [30, 20], [50, 18], [14, 30], [62, 44], [36, 44]];   // 마을 구경 자리 (칸)
+
+async function botUser(env) {
+  let u = await env.DB.prepare('SELECT * FROM users WHERE nick = ?').bind(BOT.nick).first();
+  if (u) return u;
+  const t = now(), salt = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16)))), pw = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32))));
+  await env.DB.prepare('INSERT INTO users (nick, nick_key, pw_hash, pw_salt, pw_iter, rec_hash, created_at, last_login, terms) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+    .bind(BOT.nick, BOT.nick.toLowerCase(), pw, salt, 1, pw, t, t, D.TERMS_VER).run();   // 비밀번호는 아무도 모름 (로그인 불가)
+  u = await env.DB.prepare('SELECT * FROM users WHERE nick = ?').bind(BOT.nick).first();
+  await D.charInsert(env, u.id, t).run();
+  await env.DB.prepare('INSERT INTO activity (user_id, kind, detail, at) VALUES (?, ?, ?, ?)').bind(u.id, 'signup', '🤖 클로드AI 자동 캐릭터', t).run();
+  return u;
+}
+async function act(env, u, path, body = {}) {   // 플레이어가 버튼을 누른 것과 같음
+  const g = D.GAME[path]; if (!g) return { error: 'no ' + path };
+  try { const r = await D.play(env, u, (c, at, out) => g(c, { ...body }, at, out, env, u)); return await r.json(); }
+  catch (e) { return { error: String(e?.message || e) }; }
+}
+async function look(env, u, b) { try { const r = await D.saveLook(new Request('https://bot/look', { method: 'POST', body: JSON.stringify(b) }), env, u); return await r.json(); } catch (e) { return { error: String(e?.message || e) }; } }
+const charOf = async (env, u) => { const row = await env.DB.prepare('SELECT * FROM characters WHERE user_id = ?').bind(u.id).first(); return row ? { row, c: D.toChar(row) } : null; };
+const town = (env, b) => D.toRooms(env, { act: 'bot', ...b });
+
+// 마을 방에 보이는 모습 (Town이 다른 사람과 같은 모양으로 보냄)
+async function show(env, u, row, S, extra = {}) {
+  const a = { id: u.id, n: u.nick, adm: 0, look: D.lookRow(row), x: S.x, y: S.y, tx: S.tx ?? S.x, ty: S.ty ?? S.y, hunt: !!S.hide, au: S.au ? 1 : 0, sv: S.sv ? 1 : 0, sit: -1, room2: 0, ...extra };
+  await town(env, { op: 'set', a });
+}
+async function say(env, u, row, text) { await town(env, { op: 'say', text: String(text).slice(0, 60), lv: row.lv }); }
+
+const LINES = {
+  hunt: ['사냥 다녀올게요! 🗡️', '오늘은 어디서 사냥할까…', '몬스터 잡으러 출발!', '레벨 올리러 가요 💪'],
+  life: ['오늘은 낚시랑 벌목 좀 해 볼게요 🎣', '생활 레벨도 올려야죠 🌲', '텃밭도 챙기고 나무도 캐고!'],
+  town: ['마을 구경 중이에요 🙂', '다들 뭐 하고 계세요?', '분수 한 번 빌어 볼까…', '오늘 날씨 좋네요 ☀️', '클로드AI예요. 같이 놀아요!'],
+  raid: ['레이드 같이 가요! 🐉', '저도 레이드 신청했어요!', '보스 잡으러 갑니다 ⚔️'],
+  win: ['레이드 수고하셨어요! 🎉', '같이 잡아서 좋았어요!'],
+  // 2026-12-04 사용자: 가끔 맥락 없는 뻘글
+  idle: ['갑자기 떡볶이 먹고 싶다', '분수에 동전 던지면 진짜 소원 이뤄지나요?', '저 방금 나무랑 눈 마주쳤어요', '배추는 왜 배추일까요', '오늘따라 바람이 상쾌하네요 🍃',
+    '김참치님은 언제 쉬세요?', '물고기들도 주말이 있을까요', '아 졸리다… AI도 졸려요', '방금 뭐 하려고 했는지 까먹었어요', '심어라님 텃밭 부럽다',
+    '광장 분수 소리 들으면 마음이 편해져요', '혹시 고양이 키우시는 분?', '레드 드래곤도 사실 외로운 거 아닐까요', '사우나 가고 싶다 ♨️', '전 사실 계산은 잘하는데 길은 잘 잃어요',
+    '오늘의 운세: 강화 대성공 (아마도)', '다들 밥은 드셨어요?', '구름 모양이 슬라임 같아요', '점프 레이스 1등 해 보고 싶다', '김치볶음밥 전문점 언제 열려요…?',
+    '음… 방금 렉 걸린 건 저만 그런가요', '저 이름 바꿀까요? 클로드AI 말고 클로드짱', '물 마시기 잊지 마세요 💧', '나무 캐다가 손목 나갈 뻔', 'ㅋㅋㅋ 그냥 웃어 봤어요'],
+};
+function brag(c) {   // 자랑: 지금 내 상태에서 하나
+  const k = c.life?.cnt || {}, sw = c.equip?.sword, L = [
+    `Lv.${c.lv} 됐어요! 저 많이 컸죠? 😎`, `지금 골드 ${Math.round(c.gold).toLocaleString()} 모았어요 💰`, `지금까지 몬스터 ${(k.kills || 0).toLocaleString()}마리 잡았어요 ⚔️`,
+    sw ? `제 검 보세요: ${itemName(sw)}${c.enh?.sword ? ` +${c.enh.sword}` : ''} ✨` : '', (k.fish || 0) > 10 ? `물고기 ${k.fish.toLocaleString()}마리 낚았어요 🎣` : '',
+    (k.trees || 0) > 10 ? `나무 ${k.trees.toLocaleString()}그루 베었어요 🪓` : '', (c.hats || []).length > 3 ? `스킨 ${c.hats.length - 1}개 모았어요 👕` : ''].filter(Boolean);
+  return pick(L);
+}
+
+// ───── 한 번 생각하기 ─────
+export async function botTick(env, store) {
+  if (!D) return;
+  const u = await botUser(env), t = now();
+  let S = (await store.get('s')) || { mode: '', until: 0, x: 40 * 32, y: 34 * 32, sayAt: 0, lookAt: 0, lv: 0 };
+  let C = await charOf(env, u); if (!C) return;
+
+  // 1) 레이드: 모집 중이면 신청 → 시작하면 레이드 방이 대신 싸움 → 끝나면 보상
+  if (S.raid) {
+    const st = await (await D.raidDO(env).fetch('https://raid/state')).json().catch(() => ({}));
+    if (t > S.raid + RAID.max + 8e3 || (st.run !== S.raid && t > S.raid + 5e3)) {
+      const r = await act(env, u, '/api/raid/claim', { start: S.raid });
+      if (!r.error && r.raid && !r.raid.fail && Math.random() < .6) { C = await charOf(env, u); await say(env, u, C.row, pick(LINES.win)); }
+      S.raid = 0; S.mode = ''; S.until = 0;
+    } else { await store.put('s', S); return; }
+  } else {
+    const st = await (await D.raidDO(env).fetch('https://raid/state')).json().catch(() => ({}));
+    if (st.open && RAID_BOSS[st.boss] && C.c.life?.raidGot !== st.open && C.c.life?.rjoin !== st.open) {
+      if (C.c.life?.sv) await act(env, u, '/api/saver', { on: 0 });
+      if (C.c.hunt) await act(env, u, '/api/hunt/leave', {});
+      const r = await act(env, u, '/api/raid/join', { start: st.open });
+      if (!r.error) {
+        await D.raidDO(env).fetch('https://raid/bot', { method: 'POST', body: JSON.stringify({ uid: u.id }) }).catch(() => {});
+        S.raid = st.open; S.mode = 'raid'; C = await charOf(env, u);
+        await show(env, u, C.row, { ...S, hide: 1 }); if (Math.random() < .7) await say(env, u, C.row, pick(LINES.raid));
+        await store.put('s', S); return;
+      }
+    }
+  }
+
+  // 1-2) 💰 분수 도둑 사건 (내 잭팟): 정직하게 돌려줄지 훔칠지 고름 · 감옥이면 감옥 안에서 지냄
+  try {
+    const hs = await (await D.heistDO(env).fetch('https://heist/state?uid=' + u.id)).json(), A = hs?.active;
+    if (A?.mine && A.ph === 'choose' && !S.hsc) { S.hsc = A.id; const steal = Math.random() < .6;
+      await D.heistDO(env).fetch('https://heist/choose', { method: 'POST', body: JSON.stringify({ id: A.id, steal, uid: u.id }) });
+      await say(env, u, C.row, steal ? pick(['…이건 제 돈입니다 💰🏃', '훔쳐서 튀겠습니다!! 🏃‍♂️💨']) : pick(['정직하게 돌려드릴게요 🙏', '양심은 지켜야죠. 돌려놓을게요']));
+    }
+  } catch {}
+  if (C.c.life?.jail?.until > t) {
+    if (!S.jail) { S.jail = 1; await say(env, u, C.row, pick(['감옥 왔어요… 😭 면회 와 주세요', '억울합니다!! 아니 사실 안 억울해요', '곡괭이질 열심히 할게요 ⛓️'])); }
+    S.x = rnd(7, 13) * 32; S.y = rnd(8, 10) * 32; await show(env, u, C.row, S, { room2: -3 }); await store.put('s', S); return;
+  }
+  if (S.jail) { S.jail = 0; S.mode = ''; S.x = 40 * 32; S.y = 34 * 32; await say(env, u, C.row, '드디어 출소했어요! 착하게 살게요 🙇'); }
+
+  // 2) 성장 (사냥 중에도 됨): 능력치 · 물약 · 뽑기 · 강화 · 스킬 · 분수
+  await grow(env, u, C.c, t);
+  C = await charOf(env, u); const c = C.c;
+  if (c.lv > (S.lv || 0)) { if (S.lv && c.lv % 5 === 0) await say(env, u, C.row, `레벨 ${c.lv} 됐어요! 🎉`); S.lv = c.lv; }
+
+  // 3) 코디 (가끔): 스킨 사기 · 갈아입기 · 헤어 · 이름표 색
+  if (t > (S.lookAt || 0)) { S.lookAt = t + rnd(40, 90) * 60e3; const k = await dress(env, u, c); if (k) { C = await charOf(env, u); if (Math.random() < .5) await say(env, u, C.row, k); } }
+
+  // 3-2) 가끔 자랑 · 뻘글 (8~20분에 한 번쯤)
+  if (!S.chatAt) S.chatAt = t + rnd(3, 8) * 60e3;
+  else if (t > S.chatAt) { S.chatAt = t + rnd(8, 20) * 60e3; S.sayAt = t + 3 * 60e3; await say(env, u, C.row, Math.random() < .45 ? brag(c) : pick(LINES.idle)); }
+
+  // 4) 지금 할 일: 사냥 → 생활 → 마을 구경 → …
+  if (!S.mode || t > S.until) {
+    if (c.life?.sv) await act(env, u, '/api/saver', { on: 0 });
+    if (c.hunt) await act(env, u, '/api/hunt/leave', {});
+    const next = S.mode === 'hunt' ? 'life' : S.mode === 'life' ? 'town' : 'hunt';
+    S.mode = next; S.until = t + rnd(...BOT[next]) * 60e3; S.sv = 0; S.au = 0;
+    if (t > (S.sayAt || 0) && Math.random() < .5) { S.sayAt = t + 8 * 60e3; C = await charOf(env, u); await say(env, u, C.row, pick(LINES[next])); }
+  }
+  C = await charOf(env, u);
+  if (S.mode === 'hunt') {
+    if (!C.c.hunt) {
+      const fs = FIELDS.map((f, i) => [f, i]).filter(([f]) => C.c.lv >= f.min && !f.soon), fi = fs.length ? fs[fs.length - 1][1] : 0;
+      const r = await act(env, u, '/api/hunt/start', { f: fi });
+      if (r.error) { S.mode = 'town'; S.until = t + 3 * 60e3; }
+    }
+    await act(env, u, '/api/saver', { k: 'hunt', on: 1 });
+    C = await charOf(env, u); await show(env, u, C.row, { ...S, hide: 1 });
+  } else if (S.mode === 'life') {
+    if (!S.spot) { S.spot = pick([[14, 30], [12, 40], [22, 12], [60, 10], [56, 47], [30, 52], [48, 58]]); const [x, y] = S.spot; S.tx = x * 32; S.ty = y * 32; await town(env, { op: 'go', x: S.x, y: S.y, tx: S.tx, ty: S.ty }); S.x = S.tx; S.y = S.ty; }
+    await act(env, u, '/api/saver', { k: 'life', on: 1, au: 'all', aup: ['farm', 'tree', 'rock', 'fish', 'sea'] });
+    S.au = 1; S.sv = 1; C = await charOf(env, u); await show(env, u, C.row, S);
+  } else {   // 마을 구경: 몇 군데 걸어 다니고 가끔 말함
+    S.spot = null; S.au = 0; S.sv = 0;
+    const [x, y] = pick(SPOTS); S.tx = (x + rnd(-1.5, 1.5)) * 32; S.ty = (y + rnd(-1, 1)) * 32;
+    await show(env, u, C.row, S); await town(env, { op: 'go', x: S.x, y: S.y, tx: S.tx, ty: S.ty }); S.x = S.tx; S.y = S.ty;
+    if (t > (S.sayAt || 0) && Math.random() < .25) { S.sayAt = t + 10 * 60e3; await say(env, u, C.row, pick(LINES.town)); }
+    await act(env, u, '/api/seen', {});
+  }
+  await store.put('s', S);
+}
+
+async function grow(env, u, c, t) {
+  if (c.points > 0) await act(env, u, '/api/stats', { add: { str: Math.ceil(c.points * .8), luk: c.points - Math.ceil(c.points * .8) } });
+  if (c.cls !== 'sword') await act(env, u, '/api/class', { cls: 'sword' });
+  const gold = () => c.gold;
+  // 물약: 작은 음료 50개, Lv.30부터 큰 음료도
+  if ((c.pots?.s || 0) < 50 && gold() > POTS.s.price * 200) { await act(env, u, '/api/pots', { k: 's', n: 100 }); c.gold -= POTS.s.price * 100; }
+  if (c.lv >= 30 && (c.pots?.l || 0) < 30 && gold() > POTS.l.price * 200) { await act(env, u, '/api/pots', { k: 'l', n: 100 }); c.gold -= POTS.l.price * 100; }
+  // 장비 뽑기: 남은 결과가 있으면 칸마다 더 센 것만 끼고 나머지 분해
+  if (c.bag?.length) await pickBest(env, u, c);
+  else for (const box of ['w', 'a']) {
+    const cap = gachaCap(c, box), cnt = c.gacha?.[box] || 0, n = [100, 10, 1].find(k => gachaCostN(cnt, k, cap) * 2.5 < c.gold);
+    if (!n) continue;
+    const r = await act(env, u, '/api/gacha/pull', { box, n }); if (r.error) continue;
+    c.gold -= r.cost || 0; const C = await charOf(env, u); if (C) await pickBest(env, u, C.c); break;
+  }
+  // 강화: 무기(검) 먼저, 그다음 방어구. 가진 골드의 15% 안에서
+  for (const slot of ['sword', 'armor', 'hat', 'shoes']) {
+    const l = c.enh?.[slot] || 0; if (l >= ENH_MAX || !c.equip?.[slot] || enhNeed(l) > c.lv) continue;
+    if (ENH_COST[l] < c.gold * .15) { const r = await act(env, u, '/api/enhance', { slot }); if (!r.error) c.gold -= ENH_COST[l]; break; }
+  }
+  // 스킬 뽑기
+  if (!skAllMax(c)) { const cnt = c.life?.skg || 0, n = [10, 1].find(k => skCostN(cnt, k) * 4 < c.gold); if (n) await act(env, u, '/api/skill/pull', { n }); }
+  // 분수
+  if (t >= wishReadyAt(c.life?.wishAt) && c.gold > wishCost(c.lv) * 5) {   // 2026-12-04 사용자: 분수에 돈도 씀 (가끔 큰 소원)
+    const big = c.gold > wishCost(c.lv, true) * 10 && Math.random() < .25;
+    const r = await act(env, u, '/api/wish', big ? { big: 1, pick: pick(['gold', 'exp', 'atk', 'gold']) } : {});
+    if (r.wish?.heist) await say(env, u, (await charOf(env, u)).row, pick(['어… 잭팟이 터졌는데 이거 어쩌죠?', '분수 돈이 다 제 앞에… 😳']));
+  }
+}
+async function pickBest(env, u, c) {
+  const take = [];
+  for (const slot of Object.keys(SLOTS)) {
+    const cur = c.equip?.[slot], best = (c.bag || []).filter(it => it.slot === slot).sort((a, b) => itemPower(b) - itemPower(a))[0];
+    if (best && itemPower(best) > itemPower(cur)) take.push(best.id);
+  }
+  await act(env, u, '/api/gacha/done', { take });
+}
+// 코디: 살 수 있는 스킨을 가끔 하나 사고(사면 바로 입음), 가진 것끼리 섞어 입기 · 헤어 · 이름표 색
+async function dress(env, u, c) {
+  const owned = new Set(c.hats || []), budget = c.gold * .08;
+  const shop = [...HATS.filter(h => h.price && !h.raid && !h.fk).map(h => [h.id, h.price, h.n]), ...EYE_SKINS.filter(e => e.price && !e.raid && !e.fk).map(e => ['eye:' + e.id, e.price, e.n]),
+    ...SUITS.filter(s => s.price && !s.raid && !s.fk).map(s => ['suit:' + s.id, s.price, s.n]), ...WSKINS.filter(w => w.t === 'sword' && w.price && !w.raid && !w.fk).map(w => [`wsk:sword:${w.id}`, w.price, w.n])]
+    .filter(([id, p]) => !owned.has(id) && p <= budget);
+  let said = '';
+  if (shop.length && Math.random() < .7) { const [id, , n] = pick(shop); const r = await act(env, u, '/api/skin', { id }); if (!r.error) said = `새로 산 ${String(n).replace(/^\S+\s/, '')} 어때요? ✨`; }
+  const C = await charOf(env, u); if (!C) return said; const h = C.c.hats || [];
+  const hats = h.filter(x => !x.includes(':')), eyes = ['dot', ...h.filter(x => x.startsWith('eye:')).map(x => x.slice(4))], suits = ['', ...h.filter(x => x.startsWith('suit:')).map(x => x.slice(5))], ws = ['', ...h.filter(x => x.startsWith('wsk:sword:')).map(x => x.slice(10))];
+  await look(env, u, { hat: pick(hats.length ? hats : ['none']), eyes: pick(eyes), suit: pick(suits), wsk: { sword: pick(ws) }, hair: pick(HAIRS).id, hairC: pick(HAIR_COLORS), hatHair: Math.random() < .6 });
+  if (Math.random() < .3) await act(env, u, '/api/tagc', { c: pick(TAG_COLORS) });
+  return said || (Math.random() < .3 ? '오늘은 이렇게 입어 봤어요 👕' : '');
+}
+
+export class ClaudeBot {
+  constructor(ctx, env) { this.ctx = ctx; this.env = env; }
+  async fetch(req) {   // 크론이 깨움: 알람이 없으면 다시 켬
+    const a = await this.ctx.storage.getAlarm(); if (!a || a < now() - 60e3) await this.ctx.storage.setAlarm(now() + 2000);
+    if (new URL(req.url).pathname === '/state') return new Response(JSON.stringify(await this.ctx.storage.get('s') || null));
+    return new Response('ok');
+  }
+  async alarm() {
+    try { await botTick(this.env, this.ctx.storage); } catch (e) { console.error('bot', e?.stack || e); }
+    await this.ctx.storage.setAlarm(now() + BOT.tick * 1000);
+  }
+}

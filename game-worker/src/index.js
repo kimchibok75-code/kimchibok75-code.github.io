@@ -23,6 +23,8 @@ import { startHunt, settle, summary, keepCd } from './hunt.js';
 import { saveNotice, Town, MAX_CH, toRooms, lookRow } from './town.js';
 import { accLoad, craftOrderH, craftCancelH, craftClaimH, accSlotH, accEquipH, accUnequipH, accDismantleH, accTakeH, accList, craftSkipH, furnPlaceH, furnMoveH, furnRemoveH, furnSaveH, furnRefit, houseRoom, houseRoomReset, cookPrepH, ldCookH, ldEatH, foodUseH, lureUseH } from './craft.js';   // 2026-11-25 생활 4단계 제작 · 장신구
 export { Town };
+import { ClaudeBot, botSetup, BOT } from './bot.js';   // 2026-12-04 🤖 클로드AI
+export { ClaudeBot };
 import { Chzzk } from './chzzk.js';
 export { Chzzk };
 import { Raid } from './raid.js';
@@ -100,6 +102,7 @@ async function bingoOpen(env, need = 1, opensAt = 0) {
 export default {
   // 5분마다: 치지직 채팅 연결 담당(Chzzk)을 깨움. 그 뒤로는 Chzzk가 알아서 1분(방송 중 20초)마다 확인
   async scheduled(ev, env, ctx) {
+    ctx.waitUntil(env.BOT?.get(env.BOT.idFromName('main')).fetch('https://bot/kick').catch(() => {}));   // 2026-12-04 🤖 클로드AI 두뇌가 멈춰 있으면 다시 켬
     // Arm the Durable Object ahead of the scheduled recruitment time.
     const opensAt = Math.floor((ev.scheduledTime || Date.now()) / 60e3) * 60e3 + 180e3;
     if (bingoAutoAt(opensAt)) {
@@ -298,6 +301,7 @@ async function route(req, env, url, timing, ctx) {
     return json({ error: '경매장을 업데이트하고 있어요. 잠시 뒤 다시 열어 주세요.', marketUpdate: true }, 409);
   }
   const g = GAME[tradeRoute ? '/api/market/' + tradeRoute[2] : p];
+  if (s.user.nick === BOT.nick && (tradeRoute || /^\/api\/(market|guild)/.test(p))) fail(403, '클로드AI는 경매장 · 모험가 길드를 쓰지 않아요');   // 2026-12-04
   if (m === 'POST' && g && !tradeRoute && !VER_FREE.has(p) && !/^(localhost|127\.0\.0\.1)$/.test(url.hostname) && !(await verOk(req))) return json({ error: '게임이 새로 바뀌었어요. 새로 고침할게요', ver: VER.cur, old: 1 }, 426);   // 2026-11-28 예전 화면 막기
   if (m === 'POST' && g) { const b = await readBody(req); if (b && typeof b === 'object') { for (const k of Object.keys(b)) if (k[0] === '_') delete b[k]; if (/^(localhost|127\.0\.0\.1)$/.test(url.hostname)) b._local = 1; }   // 2026-11-21 _로 시작하는 값은 서버 안에서만 씀 (예: 분수 _o를 보내 잭팟을 고르는 것 막기) · 2026-11-23 _local = 이 컴퓨터 테스트 서버
     try { return await play(env, s.user, (c, at, out) => { statIn(c, b.st); jailCheck(c, p, at); return g(c, b, at, out, env, s.user, ctx); }, b.pu && typeof b.pu === 'object' ? b.pu : null, b.hk && typeof b.hk === 'object' ? (b._local ? b.hk : { k: b.hk.k, ...(typeof b.hk.id === 'string' && /^[a-f0-9-]{36}$/.test(b.hk.id) && Number.isSafeInteger(b.hk.start) && { id: b.hk.id, start: b.hk.start }), ...(b.hk.b > 0 && { b: Math.min(12, Math.floor(+b.hk.b) || 0), bk: b.hk.bk && typeof b.hk.bk === 'object' ? b.hk.bk : null }) }) : null, timing); } catch (e) {   /* hk.ex(3배속 시계)는 이 컴퓨터 테스트 서버만 */ if (e instanceof HttpError && e.status === 400) await bumpReject(env, s.user.id); throw e; } }
@@ -2757,3 +2761,6 @@ async function admin(p, m, req, env, user, url) {
   }
   fail(404, '없는 주소예요');
 }
+
+// 2026-12-04 🤖 클로드AI 두뇌에 서버 기능을 넘겨줌 (플레이어 버튼과 같은 GAME · play)
+botSetup({ play, GAME, toChar, charInsert, saveLook, raidDO, heistDO, lookRow, toRooms, TERMS_VER });
