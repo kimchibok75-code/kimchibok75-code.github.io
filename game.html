@@ -113,6 +113,7 @@ a.cbg { color: #1e6fe0; font-weight: 800; text-decoration: underline; cursor: po
 #liveBanner.fake::after { content: '매일 밤 9시부터 11시까지\A경험치·골드 1.5배 · 마을 걷기 1.2배\A\A방송이 없어서 아쉬운 분들을 위해 만들었어요.\A실제 방송 효과보다는 적은 효과예요.'; white-space: pre; position: absolute; left: 50%; top: calc(100% + 8px); transform: translateX(-50%); padding: 9px 12px; border-radius: 10px; background: #1f2a3a; color: #fff; font-size: 13px; font-weight: 600; line-height: 1.5; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,.25); opacity: 0; visibility: hidden; transition: opacity .15s; z-index: 5; pointer-events: none; }
 #liveBanner.fake:hover::after, #liveBanner.fake.on::after { opacity: 1; visibility: visible; }
 .gather-board { position: absolute; top: 58px; left: 50%; transform: translateX(-50%); z-index: 6; width: min(270px, 65vw); padding: 9px 11px; border: 1.5px solid #cfd2bf; border-radius: 14px; background: #fbfaf3; color: #2d3328; box-shadow: 0 6px 18px rgba(30,40,20,.22); font: inherit; }
+body.hunting .gather-board { display: none !important; }   /* 2026-12-04 사용자: 채집 구역에서 퀵으로 전리품 던전 · 사냥터 · 레이드에 가면 위쪽 남은 시간 칸이 따라오던 것 */
 .gather-board header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .gather-board h2 { margin: 0; font-size: 15px; }
 .gather-board button { font: inherit; font-size: 12px; font-weight: 800; padding: 6px 9px; border: 1px solid #cfd2bf; border-radius: 8px; background: white; color: inherit; cursor: pointer; white-space: nowrap; }
