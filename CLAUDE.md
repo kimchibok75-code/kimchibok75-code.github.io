@@ -5,8 +5,8 @@
 > **새 대화를 시작하면**: `git status`로 아직 안 올린 작업이 있는지 보고, 사용자가 "보관한 작업 받아 줘"라고 하면 아래 '집 ↔ 사무실 주고받기'대로.
 >
 > **2026-12-04 #117 배포** (게임 Worker 483dcdf3-27cf-4656-b245-74a222e8a0c6 + Pages 7610ba74, 소스 41027af, 화면 지문 6655fdc3, 배포 전 D1 북마크 0000037b-0000e3f1-00005137-9c3c0699135e7d572bcc6d00091dcf87, D1 migration 없음, 다음 번호 #118):
-> - **🪞 거울 마녀 정규 레이드**: game-rules  = 2026-12-04 21:30 KST부터 이 4보스 순환(), 21:30 칸은 mirror 확정. 그 전엔 관리자도 진짜 서버에서 못 부름(index.js). 체력  1.68 · 거울 광선 3번( 3 · warn 1.1 · wgap 1.6) · 파편 흩뿌리기  (레이드 시작 시각 해시로 정해짐 , 깨짐 · 맞음 기록은 Set  — 하나만 기억하면 겹칠 때 매 장면 다시 깨짐) ·  .05 · 마지막 거울 등장  · 화면 번쩍 . 거울 조각 · 거울 마녀의 거울(, 옵션 )
-> - 곡물 전설 요리 15 · 전리품 던전 1분 · 사냥 중 퀵(townOnly 뺌, 장소 바뀌는 건 확인) · 레드 드래곤 화상  · 시간 정지/봉인 쿨 늘림 · 배경 음악 4곡(raid-mirror/lich, hunt-clock/library) · 줄인 채팅 줄바꿈 ·  숨김 · 와헌 몰이 파동/점선 버그(renderHunt의 zoneDraw/jfxPull else 순서)
+> - **🪞 거울 마녀 정규 레이드**: game-rules `MIRROR_FROM` = 2026-12-04 21:30 KST부터 `raidBossN`이 4보스 순환(`RAID_BOSSES4`), 21:30 칸은 mirror 확정. 그 전엔 관리자도 진짜 서버에서 못 부름(index.js). 체력 `MIRROR.hpMul` 1.68 · 거울 광선 3번(`beam.waves` 3 · warn 1.1 · wgap 1.6) · 파편 흩뿌리기 `MIRROR.spray` (레이드 시작 시각 해시로 정해짐 `mwSprayList/Tick/Draw`, 깨짐 · 맞음 기록은 Set `RD.mwSpBr/mwSpHit` — 하나만 기억하면 겹칠 때 매 장면 다시 깨짐) · `RAID_HIT.mspray` .05 · 마지막 거울 등장 `mwUltMirror` · 화면 번쩍 `mwFlashDraw`. 거울 조각 · 거울 마녀의 거울(`mwSheet`, 옵션 `MW_OPT`)
+> - 곡물 전설 요리 15 · 전리품 던전 1분 · 사냥 중 퀵(townOnly 뺌, 장소 바뀌는 건 확인) · 레드 드래곤 화상 `RD_BURN` · 시간 정지/봉인 쿨 늘림 · 배경 음악 4곡(raid-mirror/lich, hunt-clock/library) · 줄인 채팅 줄바꿈 · `body.hunting .gather-board` 숨김 · 와헌 몰이 파동/점선 버그(renderHunt의 zoneDraw/jfxPull else 순서)
 >
 > **2026-12-03 #116 뒤 조용히 3번** (업데이트 소식 없음): 레이드 맵 로딩 화면 · 예고 표시 통일(빨강, 막기 불가만 점멸) · 가구 효과 = 같은 효과는 설치한 것 중 가장 높은 하나만 · 레이드 도우미 주민도 몹 모으는 스킬 안 씀(raid.js HELP_JS, 화면 raidJobVis도 안 그림) · 로딩 화면에서 모듈 오류(예전 파일 섞임)면 `stale()`이 js를 새로 받고 자동 새로 고침 2번 → 안 되면 안내. **Cloudflare kimchibok.com Browser Cache TTL = Respect Existing Headers로 바꿈** (예전 4시간이 _headers no-cache를 덮어써서 예전 js가 섞였음). Worker 4741cf2f-0422-4553-b4df-8a18f861d693 · Pages 2d832a7a · 소스 943e7cf · 지문 50e6f929 · 배포 전 D1 북마크 00000379-000131f6-00005136-c12bf961465b4896c8440c8ac7cd2a30. 다음 번호 그대로 #117
 >
