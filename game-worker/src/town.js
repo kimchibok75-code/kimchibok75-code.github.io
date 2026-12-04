@@ -357,7 +357,7 @@ export class Town extends DurableObject {
     const w = R.who.get(a.id) || {}; if (t - (w[r.k === 'congrats' ? 'c' : 'x'] || 0) < (r.k === 'congrats' ? 60e3 : 12e3)) return;   // 같은 사람에게 너무 자주 X
     if (r.third) { if (t - R.third < 90e3 || Math.random() < .4) return; R.third = t; }   // 남 얘기에 끼어드는 건 가끔만
     w[r.k === 'congrats' ? 'c' : 'x'] = t; R.who.set(a.id, w);
-    const at = Math.max(t, (R.at || 0) + 2500); R.at = at;   // 방금 대답했으면 2.5초 뒤 차례로 (예전엔 3초 안 말은 버려서 '한 사람한테만 대답'처럼 보였음)
+    const at = Math.max(t + 1600 + Math.random() * 900, (R.at || 0) + 2500); R.at = at;   /* 사용자: 바로 대답하면 AI 같음 → 약 2초 뒤 */   // 방금 대답했으면 2.5초 뒤 차례로 (예전엔 3초 안 말은 버려서 '한 사람한테만 대답'처럼 보였음)
     if (at > t) { R.wait = (R.wait || 0) + 1; await new Promise(f => setTimeout(f, at - t)); R.wait--; }
     const sb = { act: 'bot', op: 'say', text: r.text, lv: B.look?.lv || 0 }; this.botOp(sb); await toRooms(this.env, sb, a.room);   /* 자기 방은 바로 (자기 자신을 fetch하면 안 감) */
     await this.env.DB.prepare('INSERT INTO chat_log (user_id, nick, ch, text, at) VALUES (?, ?, ?, ?, ?)').bind(B.id, B.n, 'all', r.text, Date.now()).run().catch(() => {});
