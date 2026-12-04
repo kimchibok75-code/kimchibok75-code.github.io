@@ -2125,7 +2125,15 @@ export const RAID_BOSSES = ['rdragon', 'ogre', 'lich'];
 // 이 시각에 시작하는 정기 레이드의 보스 (예전: 정각 칸 = 레드 드래곤, 30분 칸 = 오우거)
 // 2026-11-22 정각·30분마다 세 보스 중 무작위 (레이드 칸 번호로 정해짐 → 화면·서버가 같은 보스). 바로 앞 레이드와 같은 보스는 안 나옴
 const raidHash = n => { let h = (n * 2654435761) >>> 0; h ^= h >>> 15; h = Math.imul(h, 2246822507) >>> 0; h ^= h >>> 13; return h >>> 0; };
-const raidBossN = n => { let b = RAID_BOSSES[raidHash(n - n % 48) % 3]; for (let i = n - n % 48 + 1; i <= n; i++) { const pool = RAID_BOSSES.filter(x => x !== b); b = pool[raidHash(i) % 2]; } return b; };   // 하루(48칸)마다 처음부터 이어 계산 (최대 48번, 가벼움)
+// 2026-12-04 사용자: 거울 마녀는 2026-12-04 21:30(한국 시간) 레이드부터 정규 순서에 들어감 · 그 21:30 레이드는 거울 마녀 확정
+export const MIRROR_FROM = Date.UTC(2026, 11, 4, 12, 30);   // 21:30 KST
+const MW_N0 = Math.round(MIRROR_FROM / RAID.every), RAID_BOSSES4 = [...RAID_BOSSES, 'mirror'];
+const raidBossN = n => {
+  const P = n >= MW_N0 ? RAID_BOSSES4 : RAID_BOSSES; let s = n - n % 48, b;
+  if (n >= MW_N0 && s <= MW_N0) { s = MW_N0; b = 'mirror'; } else b = P[raidHash(s) % P.length];   // 21:30 칸부터 이어서 계산 (그 칸 = 거울 마녀)
+  for (let i = s + 1; i <= n; i++) { const pool = P.filter(x => x !== b); b = pool[raidHash(i) % pool.length]; }
+  return b;
+};   // 하루(48칸)마다 처음부터 이어 계산 (최대 48번, 가벼움)
 export const raidBossOf = start => raidBossN(Math.round((start - RAID.recruit) / RAID.every));
 export const raidSlotStart = t => Math.floor(t / RAID.every) * RAID.every + RAID.recruit;   // 이번 시간 레이드 시작 시각
 export const isHourlyRaid = start => (start - RAID.recruit) % RAID.every === 0;
@@ -2269,7 +2277,7 @@ export const RAID_MULTI = new Set(['breath', 'swing', 'quake', 'nova', 'meteor']
 export const RAID_STILL = { sec: 6, warn: 1.5, hit: .5, r: 1.6 };
 // 레드 드래곤 '불바다': 맵 전체가 달아올라 지속 피해 (피할 수 없음). 첫 25초, 그 뒤 45초마다 · 예고 2초 · 8초 동안 0.5초마다 최대 체력 1.5%. 급강하 앞뒤 6초는 피함
 export const RD_HEAT = { first: 25, every: 45, warn: 2, dur: 8, tick: .5, hit: .015, avoid: 6 };
-export const RAID_HIT = { lrush: .38, lfloor: .2, mbeam: .36, mshat: .14, mrefl: .6, mleap: .22, msplit: .5, mray: .07, mshot: .3,  doom: .5, rstep: .3, ramp: .38, dive: RDIVE.hit, breath: .36, meteor: .3, tail: .4, roar: .12, slam: .4, rock: .28, swing: .36, quake: .34, charge: .45, spin: .32, frost: .3, beam: .42, nova: .36 };
+export const RAID_HIT = { lrush: .38, lfloor: .2, mbeam: .36, mshat: .14, mrefl: .6, mleap: .22, msplit: .5, mray: .07, mshot: .3, mspray: .05,  doom: .5, rstep: .3, ramp: .38, dive: RDIVE.hit, breath: .36, meteor: .3, tail: .4, roar: .12, slam: .4, rock: .28, swing: .36, quake: .34, charge: .45, spin: .32, frost: .3, beam: .42, nova: .36 };
 // 2026-11-22 서리 해골 군주 · 해골 병사. 해골 체력 = 참가자 평균 초당 피해 × hpSec(5초) × 종류 배율
 //   마릿수는 인원에 맞춤 (사용자: 혼자도 깰 수 있게): 혼자 3 · 2명 4 · 3명 5 · 4명 6 · 5명부터 7. 거인은 5마리 이상일 때만
 //   해골이 하나라도 살아 있으면 서리 해골 군주가 1초에 최대 체력의 heal만큼 회복. 해골 공격 피해 = 내 최대 체력 × dmg
@@ -2278,7 +2286,8 @@ export const RAID_HIT = { lrush: .38, lfloor: .2, mbeam: .36, mshat: .14, mrefl:
 // 맵: RAID.W × RAID.H 칸, 보스 처음 자리 (14, 9). 패턴이 쓰는 싸움터 ar (칸)
 export const MIRROR = {
   ar: { x0: 1.5, x1: 26.5, y0: 10.6, y1: 20.2 }, home: [14, 9], edge: { x0: .8, x1: 27.2, y0: 6.6, y1: 20.6 },   // edge = 맵 끝 (도약 · 반사광)
-  hpMul: 2.4, drainMul: 2.2,                      // 보스 체력 = 보통 레이드 × 2.4 · 저절로 깎이는 속도 ÷ 2.2 (페이즈 · 기믹을 다 겪게 약 2분, 5분 안에)
+  spray: { first: 10, gap: [3.5, 6], warn: .9, n: [14, 20], v: 8, r: .45, life: 4.5 },   // 2026-12-04 사용자: 자잘한 괴롭힘 — 구석 거울이 깨져 맵 전체로 파편이 방사형으로 (작은 피해 · 막기 가능)
+  hpMul: 1.68, drainMul: 2.2,                      // 보스 체력 = 보통 레이드 × 2.4 · 저절로 깎이는 속도 ÷ 2.2 (페이즈 · 기믹을 다 겪게 약 2분, 5분 안에)
   ph: [.7, .3],                                   // 2페이즈 70% · 3페이즈 30% (한 번 들어가면 안 돌아감)
   cd: { 1: [1.6, 2.4], 2: [1.3, 2], 3: [1, 1.6] },   // 일반 패턴 사이 (초, 패턴이 끝난 뒤부터) 2026-12-04 사용자: 너무 김 → 줄임 (예전 4.4~5.8 · 3.8~5.2 · 3~4.2)
   sp: { 2: [20, 26], 3: [14, 19] }, spFirst: 4,   // 특수 기믹 간격 (2페이즈 들어가고 spFirst초 뒤 첫 기믹)
