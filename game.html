@@ -7164,7 +7164,7 @@ function raidHud() {
     RD.rcAt = performance.now(); RD.tries = 0; const old = RD.ws; RD.ws = null; try { if (old) { old.onclose = null; old.close(); } } catch {} raidConnect();
   }
   if (!RD.ended && !CLONE?.rt && e > RAID.max / 1000 + 15) { RD.ended = true; try { RD.ws?.close(); } catch {} raidClaim(RD.start); }   // 끝났다는 알림을 못 받았으면 직접 물어봄 (끝없이 남지 않게)
-  $('#raidN').textContent = `${RPN()}명${RD.hlpN ? ` + 주민 ${RD.hlpN}` : ''}`;
+  $('#raidN').textContent = `${RPN()}명`;   /* 2026-12-04 사용자: 주민 수는 뺌 */
   { const on = DEVB() && e < -1 && !RD.ended; if ($('#raidNow').hidden === on) $('#raidNow').hidden = !on; }   // 2026-11-22 개발자 '바로 시작'은 모집 중 테스트 계정에만
   $('#raidMsg').textContent = RD.ended ? (RD.fail ? `💀 시간 안에 ${RB().obj} 쓰러뜨리지 못했어요… (보상 없음)` : `🎉 ${RB().obj} 쓰러뜨렸어요!`) : RD.rage && !RD.dead ? `🔥 광폭화! 보스 공격이 더 아프고 단단해졌어요. 사람이 모인 곳을 노려요 — 흩어져서 피하세요` : RD.dead ? '💤 쓰러졌어요… 끝날 때까지 응원해 주세요 (쓰러지면 골드·경험치 절반)' : lichHealing() ? '💀 해골 병사가 살아 있는 동안 서리 해골 군주가 회복해요 — 해골부터 잡으세요!' : e < 0 ? `곧 ${RB().n} 보스가 깨어나요! ${RD.boss === 'lich' ? '바닥에 푸른 표시가 뜨면' : '바닥이 빨개지면'} 피하세요` : `${RD.boss === 'lich' ? '바닥에 푸른 표시가 뜨면' : '바닥이 빨개지면'} 피하세요! 공격·스킬은 자동이에요 (${PHONE ? '바닥을 눌러 이동' : `화살표·WASD·클릭으로 이동, ${KN('jump')} 점프`})`;
 }
