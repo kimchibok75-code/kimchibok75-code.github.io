@@ -2353,7 +2353,8 @@ body.bingoing .raidbox { width: min(220px, calc(40% - 12px)); }
 .raidbox .rb-auto { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 800; cursor: pointer; } .raidbox .rb-auto[hidden] { display: none; } .raidbox .rb-auto input { width: 16px; height: 16px; margin: 0; }   /* 2026-11-26 레이드 자동 전투 체크 */
 body.raid-man .actpad .ap-atk { display: grid !important; }   /* 2026-11-26 레이드 수동 전투면 휴대폰 공격 버튼 보임 */
 .raidbox .rb-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 8px; font-size: calc(14px * var(--fs)); }
-.raidbox .rb-top b { margin-right: auto; }
+.raidbox .rb-top b { margin-right: auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .raidbox .rb-top > * { flex-shrink: 0; } .raidbox .rb-top > b { flex-shrink: 1; }   /* 2026-12-04 좁아져도 글자가 세로로 쪼개지지 않게 (제목만 …으로) */
+@media (max-width: 760px) { .raidbox.min .rb-top { flex-wrap: wrap; } .raidbox .rb-top #raidN { white-space: nowrap; } }
 .raidbox .rb-out { flex: none; min-height: 30px; padding: 3px 10px; border-radius: 9px; border: 1.5px solid #1f1414; background: #f3ead2; color: #3a2420; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
 .raidbox .rb-out:hover { background: #fff6dc; }
 /* 2026-11-22 레이드 정보 접기 (휴대폰에서 화면을 가려서): 접으면 제목 줄만 */
@@ -7090,8 +7091,11 @@ function raidMsg(m) {
 const RHB = { at: 0, y: 12, w: 300 };
 function raidHpTop() {
   const t0 = performance.now(); if (t0 - RHB.at < 400) return RHB.y; RHB.at = t0;
-  const cr = cv.getBoundingClientRect(), w = RHB.w = Math.max(160, Math.min(PHONE ? 320 : 420, W - 24)), l = cr.left + W / 2 - w / 2 - 6, r = l + w + 12; let y = 10;
-  for (const el of document.querySelectorAll('.hud > *, #raidBox, .rcol, #questBox')) { if (el.hidden) continue; const b = el.getBoundingClientRect(); if (!b.width || !b.height || b.top - cr.top > H * .45 || b.right < l || b.left > r) continue; y = Math.max(y, b.bottom - cr.top + 8); }
+  const cr = cv.getBoundingClientRect(); let w = Math.max(160, Math.min(PHONE ? 320 : 420, W - 24));
+  { const rc = document.querySelector('#stage > .rcol') || document.querySelector('.rcol'), b = rc?.offsetParent ? rc.getBoundingClientRect() : null;   /* 2026-12-04 사용자: 휴대폰에서 오른쪽 버튼 줄(세로로 길어서) 밑으로 체력바가 내려가 화면 가운데에 왔음 → 버튼 줄은 피해서 폭만 줄임 */
+    if (b?.width && b.top - cr.top < H * .45) w = Math.max(140, Math.min(w, 2 * (b.left - cr.left - W / 2) - 16)); }
+  RHB.w = w; const l = cr.left + W / 2 - w / 2 - 6, r = l + w + 12; let y = 10;
+  for (const el of document.querySelectorAll('.hud > *, #raidBox, #questBox')) { if (el.hidden) continue; const b = el.getBoundingClientRect(); if (!b.width || !b.height || b.top - cr.top > H * .45 || b.right < l || b.left > r) continue; y = Math.max(y, b.bottom - cr.top + 8); }
   return RHB.y = y;
 }
 function raidHpBar(x, y, e, w = 230, h = 18) {
@@ -13126,6 +13130,8 @@ $('#hbMin').onclick = () => setHbMin(!$('#huntBox').classList.contains('min'));
 { const hud = document.querySelector('.hud'), st = $('#stage');
   // 2026-11-25 사용자: 휴대폰 레이드에서 레이드 상자가 위쪽 칩과 겹침 → 레이드 상자도 같은 방법으로 칩 줄 아래로
   const place = () => {
+    { const rb = $('#raidBox'), rc = document.querySelector('#stage > .rcol') || document.querySelector('.rcol'); if (!rb.hidden && innerWidth <= 760 && rc?.offsetParent) {   /* 2026-12-04 사용자: 휴대폰 레이드 상자가 오른쪽 버튼 줄과 겹치고 좁아지면 글자가 세로로 깨졌음 → 버튼 줄 왼쪽까지만 */
+      const m = Math.round(rc.getBoundingClientRect().left - rb.getBoundingClientRect().left - 8) + 'px'; if (rb.style.maxWidth !== m) rb.style.maxWidth = m; } else if (rb.style.maxWidth) rb.style.maxWidth = ''; }
     { const hb = $('#huntBox'), rc = document.querySelector('#stage > .rcol') || document.querySelector('.rcol'); if (!hb.hidden && rc?.offsetParent) {   /* 2026-12-04 사용자: 사냥터에서도 오른쪽 버튼 → 현황판은 그 왼쪽에 */
       const r = Math.round(st.getBoundingClientRect().right - rc.getBoundingClientRect().left + 8) + 'px'; if (hb.style.right !== r) hb.style.right = r; } else if (hb.style.right) hb.style.right = ''; }
     for (const hb of [$('#huntBox'), $('#raidBox'), $('#gatherBoard')]) {   /* 2026-12-03 사용자: 깊은 숲 · 바위 골짜기 남은 시간 칸도 */
