@@ -2992,13 +2992,14 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
 
 
 /* 2026-12-04 사용자: 현황판 줄이기 — 시간은 이름 바로 오른쪽 · 보스는 한 줄(막대 없음) · 스킬 쿨타임 칸 없음 · 포션 '체력 N% 이하 자동'은 전투 설정을 펼쳤을 때만 */
-.huntbox.hb2 .hb-tt { display: flex; align-items: baseline; gap: 7px; }
+.huntbox.hb2 .hb-tt { display: flex; grid-row: 1; grid-column: 1; align-items: baseline; gap: 7px; min-width: 0; }
+.huntbox.hb2 .hb-tt b { flex: 0 1 auto; min-width: 0; }
 .huntbox.hb2 .hb-tt small { justify-content: flex-start; flex: 0 1 auto; min-width: 0; }
 .huntbox.hb2 .hb-bbar, .huntbox.hb2.min .hb-bbar { display: none !important; }
 .huntbox.hb2 .hb-sk { display: none !important; }
-.huntbox.hb2:not(.setop) .hb-ph label { display: none; }
+.huntbox.hb2.min .hb-ph label { display: none; }   /* 접었을 때는 '체력 N% 이하 자동' 안 보임 (펼치면 보임) */
 .huntbox.hb2.min .hb-row.boss { display: none; }
-@media (max-width: 760px) { .huntbox.hb2:not(.setop) .hb-row.pot { grid-template-columns: minmax(0, 1fr); } .huntbox.hb2:not(.setop) .hb-ph { display: none; } }
+@media (max-width: 760px) { .huntbox.hb2.min .hb-row.pot { grid-template-columns: minmax(0, 1fr); } .huntbox.hb2.min .hb-ph { display: none; } }
 
 /* 2026-12-02 사용자: 생활가방 요리 상세 새로 (그림 · 이름 / 정보 / 효과 / 버튼 한 줄) · 탭 9개 = 5칸 × 2줄 */
 
