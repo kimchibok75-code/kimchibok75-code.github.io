@@ -353,8 +353,8 @@ export class Town extends DurableObject {
     const t = Date.now(), last = Math.max(B.sayAt || 0, ...this.recent.filter(o => o.id === B.id).map(o => o.at || 0));
     const r = botReply(text, { n: a.n, lv: B.look?.lv || 1, doing: B.doing, recent: t - last < 120e3 }); if (!r) return;
     const R = this.botRe ||= { at: 0, third: 0, who: new Map() };
-    if (t - R.at < 8000 && R.wait >= 2) return;   // 한꺼번에 많이 오면 두 개까지만 차례로
-    const w = R.who.get(a.id) || {}; if (t - (w[r.k === 'congrats' ? 'c' : 'x'] || 0) < (r.k === 'congrats' ? 60e3 : 12e3)) return;   // 같은 사람에게 너무 자주 X
+    if (t - R.at < 8000 && R.wait >= (r.d ? 5 : 2)) return;   // 이름을 부른 말은 더 많이 기다려 줌   // 한꺼번에 많이 오면 두 개까지만 차례로
+    const w = R.who.get(a.id) || {}; if (t - (w[r.k === 'congrats' ? 'c' : 'x'] || 0) < (r.k === 'congrats' ? 60e3 : r.d ? 3e3 : 12e3)) return;   // 같은 사람에게 너무 자주 X
     if (r.third) { if (t - R.third < 90e3 || Math.random() < .4) return; R.third = t; }   // 남 얘기에 끼어드는 건 가끔만
     w[r.k === 'congrats' ? 'c' : 'x'] = t; R.who.set(a.id, w);
     const at = Math.max(t + 1600 + Math.random() * 900, (R.at || 0) + 2500); R.at = at;   /* 사용자: 바로 대답하면 AI 같음 → 약 2초 뒤 */   // 방금 대답했으면 2.5초 뒤 차례로 (예전엔 3초 안 말은 버려서 '한 사람한테만 대답'처럼 보였음)
