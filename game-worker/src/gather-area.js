@@ -16,6 +16,8 @@ function advanceUsage(usage, at, day) {
   else usage.last = at;
 }
 
+// 2026-12-04 사용자 제보: 바위 골짜기에서 채굴하면서 카페 알바가 됨 → 채집 구역 안(입장 정보가 살아 있음)이면 알바 막기
+export const inGatherArea = (c, at) => Object.values(c.life?.gatherArea || {}).some(u => u && u.lease && at <= (u.last || 0) + (u.bg ? GRACE_BG : GRACE));
 export function gatherAreaTime(c, at, action, areaId, lease, bg) {
   const day = dayOf(at);
   const valid = typeof lease === 'string' && /^[a-f0-9-]{36}$/.test(lease);

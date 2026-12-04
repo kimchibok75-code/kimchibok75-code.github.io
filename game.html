@@ -11494,6 +11494,7 @@ function huntRec() {
   HREC.best = b;
 }
 function enterHunt(h) {
+  { const ga = gatherAreaInRoom(me.room); if (ga) { try { sessionStorage.setItem('cbt-raidgather', JSON.stringify({ room: ga.room, x: Math.round(me.x), y: Math.round(me.y) })); } catch {} toTown(ga.back.map(v => v * T)); } }   // 2026-12-04 사용자 제보: 바위 골짜기에서 전리품 던전에 다녀오면 캐릭터가 안 보였음 (방은 채집 구역인데 자리는 마을) → 마을로 빼 두고, 끝나면 그 자리로
   huntSize(FIELDS[h.f]);   // 2026-11-24 사냥터마다 크기
   setTimeout(lukWarn, 700);   // 2026-11-24 운이 주 능력치보다 높으면 경고 (접속마다 한 번)
   vfxClear(); jfxClear();
@@ -11528,6 +11529,7 @@ function exitHuntView() {
   document.body.classList.remove('hunting', 'hunt-man', 'hunt-auto'); $('#huntBox').hidden = true; $('#hbLdAuto').hidden = true;
   HT = null; loadZoom(); me.path = []; me.moving = false; me.swing = 0; cam = { x: me.x, y: me.y }; syncBars();
   netSend({ t: 'hunt', on: false }); netGo();
+  try { if (sessionStorage.getItem('cbt-raidgather')) gatherBackAfterRaid(); } catch {}   // 2026-12-04 채집 구역에서 왔으면 그 자리로
 }
 // 화면에서 체력이 0이 되면 바로 마을로 (손해는 서버가 계산: 이번 사냥 골드의 10%)
 async function huntDie() {
@@ -14541,6 +14543,7 @@ function questTick(dt) {   // true면 이번 장면은 임무가 맡음
     QL.wait = 2; return true;
   }
   if (t.k === 'job') {
+    if (gatherAreaInRoom(me.room)) { toast('채집 구역에서는 카페 알바를 할 수 없어요'); return false; }
     const [dx, dy] = door('cafe'); QL.wait = 3;
     if (Math.hypot(me.x - dx, me.y - dy) > 2 * T) { walkNear(me, dx, dy); return true; }
     act('/api/job/start', {}).then(ok => { if (ok) say(me, '☕ 알바 중…', 4000); else questStop(); });
@@ -15418,7 +15421,7 @@ function cafeSheet(b, keep) {
   bsOpen(b, { tag: '1분 알바 · 체력 음료', live: !!me.job, tabs: cafeTabs(), tab: 'work',   // 2026-11-17 내 체력 칸 없앰, 알바가 맨 위
     body: `${job}${lvCard}<div class="bs-sec">🥤 체력 음료</div><ul class="bs-list">${pots}</ul>` },
     async x => {
-      if (x === 'job') { if (!(await huntMove('카페 알바를 하면'))) return; if (await act('/api/job/start', {})) { closeModal(); say(me, '☕ 알바 중…', 4000); walkNear(me, ...door('cafe')); toast('☕ 알바 시작! 1분 동안 카페 앞에서 일해요. 끝나면 골드가 들어와요'); } return; }
+      if (x === 'job') { if (gatherAreaInRoom(me.room)) { toast('채집 구역에서는 카페 알바를 할 수 없어요. 마을로 돌아간 뒤 해 주세요'); return; } if (!(await huntMove('카페 알바를 하면'))) return; if (await act('/api/job/start', {})) { closeModal(); say(me, '☕ 알바 중…', 4000); walkNear(me, ...door('cafe')); toast('☕ 알바 시작! 1분 동안 카페 앞에서 일해요. 끝나면 골드가 들어와요'); } return; }
       if (x === 'quit') { const j = await act('/api/job/quit', {}); if (j) { toast(j.tips ? `알바를 그만뒀어요 · 손님 팁 🪙 +${j.tips.toLocaleString()}` : '알바를 그만뒀어요'); if (j.cafe?.up) toast(`☕ 알바 레벨 ${j.cafe.lv}! 알바비가 올랐어요`); reopen?.(); } return; }
       const [k, n0] = x.split(':'), n = Math.max(0, Math.min(+n0, 999 - (me.pots[k] || 0))), j = await act('/api/pots', { k, n: +n0 });   // 2026-11-22 999를 넘으면 그만큼만
       if (j) { logAct(`${POTS[k].n} ${n}개 −${POTS[k].price * n}`); toast(`${POTS[k].i} ${n}개 샀어요`); reopen?.(); }
@@ -20099,7 +20102,7 @@ function autoPace(dt) {
   AU.left = 0;   // 예전 저장값 등으로 모르는 차례가 오면 바로 다음 차례로 (산책은 2026-11-23 뺌)
 }
 function auCafe(now) {   // 카페 문 앞으로 가서 알바 시작 (끝나면 알바 쪽이 정산 → 다시 여기로)
-  if (now < (AU.cafeT || 0)) return; AU.cafeT = now + 4000;
+  if (now < (AU.cafeT || 0)) return; AU.cafeT = now + 4000; if (gatherAreaInRoom(me.room)) return;   // 2026-12-04 채집 구역에서는 알바 안 함
   const [dx, dy] = door('cafe');
   if (Math.hypot(me.x - dx, me.y - dy) > 2 * T) { walkNear(me, dx, dy); return; }
   act('/api/job/start', {}).then(ok => { if (ok) say(me, '☕ 알바 중…', 4000); });

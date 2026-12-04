@@ -7,7 +7,7 @@ import { cropW, ACCS, accCost, cafeMul, INCENSE, SAVER, saverLife, jobGuests, CA
   SKILLS, SK_RARE, SK_NEED, SK_MAX, skLv, SKILL_GACHA, skGachaInfo, rollSkill, skAllMax,
   foodLots, offlineLife, offlineHuntAway, offlineAway, PRESET_CD, presetSkipCost, dayKey, dailyState, checkDaily, eventNow, wishCd, wishReadyAt, worldFx, VILLAGE, giveScore, VILLAGE_SCORE, liveGift, fxText, addExp, RAID, RAID_BOSS, raidReward, raidCrowd, raidDps, raidSet, autoSettle, lifeExp, RSK, rskCount, rskLv, HOUSE_TIERS, houseSettle, houseReset, houseResetView, EVENT_SHOP, PULL_NS, gachaCostN, skCostN, NPC_MAX, npcBlk, npcList, npcState, npcProg, npcActive, npcGold, npcExp, fishWait, fishCasts, progressRewardGold, progressRewardXp, npcRew, workRate } from '../../assets/js/game-rules.js';
 import { MIRROR_FROM, FOOD_BY, foodTake, GOLD_IN, GOLD_OUT, gearLvNeed, lureFish, lureCrop, lureSpend, lureOn, FISH_LIST, CROP_LIST, fishPrice, cropPrice } from '../../assets/js/game-rules.js';   // 2026-11-25 7단계 특수 미끼 · 특수 비료
-import { gatherAreaTime } from './gather-area.js';
+import { inGatherArea, gatherAreaTime } from './gather-area.js';
 import { isSolid, NODES, gatherNode, BACK, tileAt, WATER, waterIn, seaAt, shadowAt, FSHADOW } from '../../assets/js/game-map.js';
 import { canHouseD } from '../../assets/js/game-dong.js';
 import { marketResaleReview } from './market-review.js';
@@ -826,7 +826,7 @@ const GAME = {
   '/api/saver'(c, b, at, out, env, user) {
     if (b.on && c.hunt?.ld) fail(400, '전리품 던전에서는 화면 보호기가 켜지지 않아요');
     let after = null, legend = null, chronL = null; const L = c.life, k = ['hunt', 'life', 'idle'].includes(b.k) ? b.k : 'idle', sv = L.sv, live = svLive(c, at);
-    if (live && sv.k === 'life' && sv.cafe && !c.hunt) saverJobs(c, at, sv);   // 2026-11-22 '카페 알바만' 자동: 1분 알바를 끝내고 다시 시작 (예전엔 화면이 멈춰 알바가 한 번도 안 늘었음)
+    if (live && sv.k === 'life' && sv.cafe && !c.hunt && !inGatherArea(c, at)) saverJobs(c, at, sv);   // 2026-11-22 '카페 알바만' 자동: 1분 알바를 끝내고 다시 시작 (예전엔 화면이 멈춰 알바가 한 번도 안 늘었음)
     else if (live && sv.k === 'life' && !c.hunt && !c.jobAt) {
       const cn = L.cnt || (L.cnt = {}); for (const ck of ['trees', 'rocks']) if (cn[ck] === undefined) cn[ck] = gatherGuess(cn, ck);   // 캔 횟수를 처음 세는 계정은 예전 개수로 어림 (손으로 캘 때와 같게)
       const sg0 = c.gold, g = saverLife(c, Math.min((at - sv.last) / 1000, SAVER.gap), sv.au, sv.aup); if (c.gold > sg0) cntAdd(c, 'svG', c.gold - sg0);   // 2026-11-25 체크한 일(aup)대로. 지난 구간은 그때 체크로 정산한 뒤 새 체크를 저장 (svG가 주석에 들어가 빠졌던 것 고침)
@@ -1455,7 +1455,7 @@ const GAME = {
   // 카페 알바: 1분 기다리면 골드
   '/api/job/start'(c, b, at) {
     notSaverLife(c, at);
-    townOnly(c); if (c.jobAt) fail(400, '이미 알바 중이에요');
+    townOnly(c); if (c.jobAt) fail(400, '이미 알바 중이에요'); if (inGatherArea(c, at)) fail(400, '채집 구역에서는 카페 알바를 할 수 없어요. 마을로 돌아간 뒤 해 주세요');
     c.jobAt = at; delete c.life.svJob;   // 손으로 시작한 알바는 보호기 알바가 아님
   },
   '/api/job/finish'(c, b, at) {
