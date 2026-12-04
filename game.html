@@ -1148,7 +1148,7 @@ h1, h2, h3, .display { font-family: var(--font-display); font-weight: 400; lette
 .terms .agree { padding: 9px 10px; border-radius: 10px; background: #fff; border: 1.5px solid #f0c77a; font-weight: 700; cursor: pointer; }
 .terms .agree:has(input:checked) { border-color: var(--leaf); background: #eef8ea; }
 .terms .req { color: var(--kimchi); font-weight: 700; font-size: calc(12px * var(--fs)); }
-.terms .agree { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; align-items: start; font-weight: 500; line-height: 1.45; } .terms .agree input { margin-top: 3px; }
+.terms .agree { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; font-weight: 500; line-height: 1.45; } .terms .agree input { order: 2; width: 20px; height: 20px; margin: 0; }   /* 2026-12-04 사용자: 체크 박스는 오른쪽 */
 .tTxtL { display: grid; gap: 5px; font-size: calc(13px * var(--fs)); } .tTxt { font: inherit; font-size: 16px; padding: 9px 11px; border-radius: 10px; border: 1.5px solid #f0c77a; background: #fff; } .tTxt.ok { border-color: var(--leaf); background: #eef8ea; }
 #termsGate { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; padding: 16px; background: rgba(20, 24, 18, .78); }
 #termsGate[hidden] { display: none; } #termsGate .tg-card { width: min(460px, 100%); max-height: calc(100dvh - 32px); overflow: auto; background: #fffdf6; border-radius: 18px; padding: 18px; display: grid; gap: 12px; box-shadow: 0 10px 40px rgba(0,0,0,.4); }
@@ -3647,8 +3647,8 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
           <li>혼자 만들고 운영해서 <b>문의 답변이나 오류 수정이 늦거나 미흡할 수 있어요.</b></li>
         </ul>
         <label class="check agree"><input type="checkbox" class="tA"> <span><b>이 게임은 김치복이 팬 여러분과 소통하려고 만든 팬 게임이에요.</b> 김치복의 팬이 아니시라면 정중히 이용을 삼가 주세요.</span></label>
-        <label class="check agree"><input type="checkbox" class="tB"> <span><b>이 게임은 어느 날 갑자기 사라질 수 있어요.</b> 또한 일부 분께는 불합리하게 느껴질 수 있는 패치가 적용될 수도 있어요.</span></label>
-        <label class="tTxtL">동의하신다면 아래 칸에 <b>동의합니다</b>를 입력해 주세요<input type="text" class="tTxt" placeholder="동의합니다" autocomplete="off" maxlength="10"></label>
+        <label class="check agree"><input type="checkbox" class="tB"> <span><b>이 게임은 어느 날 갑자기 사라질 수 있어요.</b> 또한 일부 유저에게는 불합리하게 느껴질 수 있는 패치가 적용될 수도 있어요.</span></label>
+        <label class="tTxtL"><span>위 내용에 동의하시면 아래 칸에 <b>동의합니다</b>를 입력해 주세요.</span><input type="text" class="tTxt" placeholder="동의합니다" autocomplete="off" maxlength="10"></label>
         <input type="checkbox" id="agree" hidden>
       </div>
       <label class="check" id="keepWrap"><input type="checkbox" id="keep" checked> 로그인 유지 (30일)</label>
@@ -23283,7 +23283,7 @@ showAuth('login');
 <div id="termsGate" hidden role="dialog" aria-modal="true" aria-labelledby="tgTitle"><div class="tg-card"><h2 id="tgTitle">🥬 치복 온라인 이용 안내</h2>
   <p class="muted" style="margin:0">처음 한 번만 확인할게요. 동의해야 게임을 이용할 수 있어요.</p>
   <div class="terms"><label class="check agree"><input type="checkbox" class="tA"> <span><b>이 게임은 김치복이 팬 여러분과 소통하려고 만든 팬 게임이에요.</b> 김치복의 팬이 아니시라면 정중히 이용을 삼가 주세요.</span></label>
-        <label class="check agree"><input type="checkbox" class="tB"> <span><b>이 게임은 어느 날 갑자기 사라질 수 있어요.</b> 또한 일부 분께는 불합리하게 느껴질 수 있는 패치가 적용될 수도 있어요.</span></label>
-        <label class="tTxtL">동의하신다면 아래 칸에 <b>동의합니다</b>를 입력해 주세요<input type="text" class="tTxt" placeholder="동의합니다" autocomplete="off" maxlength="10"></label></div><p class="err" id="tgErr" role="alert"></p><button type="button" class="btn main tg-go" id="tgGo" disabled>입장하기</button><button type="button" class="btn" id="tgOut">로그아웃</button></div></div>
+        <label class="check agree"><input type="checkbox" class="tB"> <span><b>이 게임은 어느 날 갑자기 사라질 수 있어요.</b> 또한 일부 유저에게는 불합리하게 느껴질 수 있는 패치가 적용될 수도 있어요.</span></label>
+        <label class="tTxtL"><span>위 내용에 동의하시면 아래 칸에 <b>동의합니다</b>를 입력해 주세요.</span><input type="text" class="tTxt" placeholder="동의합니다" autocomplete="off" maxlength="10"></label></div><p class="err" id="tgErr" role="alert"></p><button type="button" class="btn main tg-go" id="tgGo" disabled>입장하기</button><button type="button" class="btn" id="tgOut">로그아웃</button></div></div>
 </body>
 </html>
