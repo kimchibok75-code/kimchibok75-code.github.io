@@ -38,7 +38,7 @@ async function show(env, u, row, S, extra = {}) {
   const a = { id: u.id, n: u.nick, adm: 0, look: D.lookRow(row), x: S.x, y: S.y, tx: S.tx ?? S.x, ty: S.ty ?? S.y, hunt: !!S.hide, au: S.au ? 1 : 0, sv: S.sv ? 1 : 0, sit: -1, room2: 0, ...extra };
   await town(env, { op: 'set', a });
 }
-async function say(env, u, row, text) { await town(env, { op: 'say', text: String(text).slice(0, 60), lv: row.lv }); }
+async function say(env, u, row, text) { const tx = String(text).slice(0, 60); await town(env, { op: 'say', text: tx, lv: row.lv }); await env.DB.prepare('INSERT INTO chat_log (user_id, nick, ch, text, at) VALUES (?, ?, ?, ?, ?)').bind(u.id, u.nick, 'all', tx, now()).run().catch(() => {}); }   // 2026-12-04 사용자: 채팅 기록에도 남김 (관리자 화면 채팅 검색)
 
 const LINES = {
   hunt: ['사냥 다녀올게요! 🗡️', '오늘은 어디서 사냥할까…', '몬스터 잡으러 출발!', '레벨 올리러 가요 💪'],
