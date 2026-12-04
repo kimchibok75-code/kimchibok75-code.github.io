@@ -237,6 +237,7 @@ export class Town extends DurableObject {
       try { w.send(out); } catch {}
     }
     if (r.notes.length) this.send(ws, { t: 'note', notes: r.notes });
+    if (this.bot) this.ctx.waitUntil(this.botHear(a, r.text).catch(() => {}));   // 2026-12-04 🤖 클로드AI가 듣고 대답
     if (o.cn && (claudeCalled(r.text) || clClose(a))) this.ctx.waitUntil(this.claudeTry(a, r.text, claudeCalled(r.text)).catch(() => {}));   // 2026-11-25 사용자: 바로 옆(3칸)이면 부르지 않아도 대답   // 2026-11-25 '@클로드 …'로 부르면 (켜져 있을 때 가끔 대답)
     const DB = this.env.DB;
     await DB.prepare('INSERT INTO chat_log (user_id, nick, ch, text, at) VALUES (?, ?, ?, ?, ?)').bind(a.id, a.n, ch, r.text, t).run();
@@ -343,7 +344,22 @@ export class Town extends DurableObject {
     }
     if (!B) return;
     if (b.op === 'go') { Object.assign(B, { x: b.x, y: b.y, tx: b.tx, ty: b.ty }); keep(); return this.all({ t: 'go', id: B.id, x: b.x, y: b.y, tx: b.tx, ty: b.ty }); }
-    if (b.op === 'say') { const o = { t: 'say', id: B.id, n: B.n, lv: b.lv || B.look?.lv || 0, text: String(b.text || '').slice(0, 60), ch: 'all', at: Date.now() }; this.keep(o); return this.all(o); }
+    if (b.op === 'say') { B.sayAt = Date.now(); const o = { t: 'say', id: B.id, n: B.n, lv: b.lv || B.look?.lv || 0, text: String(b.text || '').slice(0, 60), ch: 'all', at: Date.now() }; this.keep(o); return this.all(o); }
+  }
+  // 2026-12-04 사용자: 축하하면 'ㅇㅇ님 감사해요!', 뭐 하냐고 물으면 지금 하는 일. 이름(클로드)을 부르거나, 클로드AI가 방금(2분 안) 말한 뒤의 축하에만
+  async botHear(a, text) {
+    const B = this.bot; if (!B || a.id === B.id) return;
+    const t = Date.now(), s = String(text || '').replace(/\s+/g, ''), named = /클로드/i.test(s), recent = t - (B.sayAt || 0) < 120e3;
+    const cg = /ㅊㅋ|ㅊㅎ|축하|추카|츄카|ㅊㅊ/.test(s), dq = /뭐해|뭐하|머해|머하|뭐함|모해|모하|뭐하는중|뭐하고/.test(s);
+    if (!(named || (recent && cg))) return;
+    const R = this.botRe ||= { at: 0, who: new Map() }; if (t - R.at < 3000) return;
+    let reply = '';
+    if (cg) { if (t - (R.who.get(a.id) || 0) < 60e3) return; R.who.set(a.id, t); reply = `${a.n}님 감사해요! 😊`; }
+    else if (dq) reply = B.doing || '마을 구경 중이에요 🙂';
+    else return;
+    R.at = t; await new Promise(r => setTimeout(r, 1200));
+    await toRooms(this.env, { act: 'bot', op: 'say', text: reply, lv: B.look?.lv || 0 });
+    await this.env.DB.prepare('INSERT INTO chat_log (user_id, nick, ch, text, at) VALUES (?, ?, ?, ?, ?)').bind(B.id, B.n, 'all', reply, Date.now()).run().catch(() => {});
   }
   // 관리자 기능 (서버 안에서만 부름)
   async admin(b) {

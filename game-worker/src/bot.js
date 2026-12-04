@@ -7,7 +7,7 @@
 import { FIELDS, POTS, GACHA, PULL_NS, gachaCostN, gachaCap, skCostN, skAllMax, itemPower, SLOTS, ENH_COST, ENH_MAX, enhNeed, wishCost, wishReadyAt,
   HATS, EYE_SKINS, SUITS, WSKINS, HAIRS, HAIR_COLORS, TAG_COLORS, RAID, RAID_BOSS, derive, LV_CAP, itemName } from '../../assets/js/game-rules.js';
 
-export const BOT = { nick: '클로드AI', tick: 30, hunt: [35, 50], life: [12, 20], town: [2, 4] };   // 분 단위 (사냥 · 생활 · 마을 구경)
+export const BOT = { nick: '클로드AI', tick: 30, hunt: [25, 35], life: [25, 35], town: [2, 4] };   /* 2026-12-04 사용자: 사냥 · 생활 반반 */   // 분 단위 (사냥 · 생활 · 마을 구경)
 let D = null;   // index.js가 넣어 줌 (play · GAME · toChar · charInsert · saveLook · raidDO · heistDO · lookRow · toRooms)
 export const botSetup = d => { D = d; };
 const now = () => Date.now(), rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)];
@@ -35,7 +35,7 @@ const town = (env, b) => D.toRooms(env, { act: 'bot', ...b });
 
 // 마을 방에 보이는 모습 (Town이 다른 사람과 같은 모양으로 보냄)
 async function show(env, u, row, S, extra = {}) {
-  const a = { id: u.id, n: u.nick, adm: 0, look: D.lookRow(row), x: S.x, y: S.y, tx: S.tx ?? S.x, ty: S.ty ?? S.y, hunt: !!S.hide, au: S.au ? 1 : 0, sv: S.sv ? 1 : 0, sit: -1, room2: 0, ...extra };
+  const a = { id: u.id, n: u.nick, adm: 0, look: D.lookRow(row), x: S.x, y: S.y, tx: S.tx ?? S.x, ty: S.ty ?? S.y, hunt: !!S.hide, au: S.au ? 1 : 0, sv: S.sv ? 1 : 0, sit: -1, room2: 0, doing: S.doing || '', ...extra };
   await town(env, { op: 'set', a });
 }
 async function say(env, u, row, text) { const tx = String(text).slice(0, 60); await town(env, { op: 'say', text: tx, lv: row.lv }); await env.DB.prepare('INSERT INTO chat_log (user_id, nick, ch, text, at) VALUES (?, ?, ?, ?, ?)').bind(u.id, u.nick, 'all', tx, now()).run().catch(() => {}); }   // 2026-12-04 사용자: 채팅 기록에도 남김 (관리자 화면 채팅 검색)
@@ -84,7 +84,7 @@ export async function botTick(env, store) {
       const r = await act(env, u, '/api/raid/join', { start: st.open });
       if (!r.error) {
         await D.raidDO(env).fetch('https://raid/bot', { method: 'POST', body: JSON.stringify({ uid: u.id }) }).catch(() => {});
-        S.raid = st.open; S.mode = 'raid'; C = await charOf(env, u);
+        S.raid = st.open; S.mode = 'raid'; S.doing = `${RAID_BOSS[st.boss]?.n || '보스'} 레이드 중이에요! 🐉`; C = await charOf(env, u);
         await show(env, u, C.row, { ...S, hide: 1 }); if (Math.random() < .7) await say(env, u, C.row, pick(LINES.raid));
         await store.put('s', S); return;
       }
@@ -101,7 +101,7 @@ export async function botTick(env, store) {
   } catch {}
   if (C.c.life?.jail?.until > t) {
     if (!S.jail) { S.jail = 1; await say(env, u, C.row, pick(['감옥 왔어요… 😭 면회 와 주세요', '억울합니다!! 아니 사실 안 억울해요', '곡괭이질 열심히 할게요 ⛓️'])); }
-    S.x = rnd(7, 13) * 32; S.y = rnd(8, 10) * 32; await show(env, u, C.row, S, { room2: -3 }); await store.put('s', S); return;
+    S.doing = '감옥에서 곡괭이질 중이에요… ⛓️ 면회 와 주세요'; S.x = rnd(7, 13) * 32; S.y = rnd(8, 10) * 32; await show(env, u, C.row, S, { room2: -3 }); await store.put('s', S); return;
   }
   if (S.jail) { S.jail = 0; S.mode = ''; S.x = 40 * 32; S.y = 34 * 32; await say(env, u, C.row, '드디어 출소했어요! 착하게 살게요 🙇'); }
 
@@ -133,13 +133,13 @@ export async function botTick(env, store) {
       if (r.error) { S.mode = 'town'; S.until = t + 3 * 60e3; }
     }
     await act(env, u, '/api/saver', { k: 'hunt', on: 1 });
-    C = await charOf(env, u); await show(env, u, C.row, { ...S, hide: 1 });
+    C = await charOf(env, u); S.doing = `${FIELDS[C.c.hunt?.f ?? 0]?.n || '사냥터'}에서 사냥 중이에요! ⚔️ (Lv.${C.c.lv})`; await show(env, u, C.row, { ...S, hide: 1 });
   } else if (S.mode === 'life') {
     if (!S.spot) { S.spot = pick([[14, 30], [12, 40], [22, 12], [60, 10], [56, 47], [30, 52], [48, 58]]); const [x, y] = S.spot; S.tx = x * 32; S.ty = y * 32; await town(env, { op: 'go', x: S.x, y: S.y, tx: S.tx, ty: S.ty }); S.x = S.tx; S.y = S.ty; }
     await act(env, u, '/api/saver', { k: 'life', on: 1, au: 'all', aup: ['farm', 'tree', 'rock', 'fish', 'sea'] });
-    S.au = 1; S.sv = 1; C = await charOf(env, u); await show(env, u, C.row, S);
+    S.au = 1; S.sv = 1; S.doing = pick(['낚시랑 벌목하는 중이에요 🎣🌲', '텃밭 돌보고 나무 캐는 중이에요 🌱', '생활 레벨 올리는 중이에요! 🪓']); C = await charOf(env, u); await show(env, u, C.row, S);
   } else {   // 마을 구경: 몇 군데 걸어 다니고 가끔 말함
-    S.spot = null; S.au = 0; S.sv = 0;
+    S.spot = null; S.au = 0; S.sv = 0; S.doing = '마을 구경 중이에요 🙂 같이 놀아요!';
     const [x, y] = pick(SPOTS); S.tx = (x + rnd(-1.5, 1.5)) * 32; S.ty = (y + rnd(-1, 1)) * 32;
     await show(env, u, C.row, S); await town(env, { op: 'go', x: S.x, y: S.y, tx: S.tx, ty: S.ty }); S.x = S.tx; S.y = S.ty;
     if (t > (S.sayAt || 0) && Math.random() < .25) { S.sayAt = t + 10 * 60e3; await say(env, u, C.row, pick(LINES.town)); }
