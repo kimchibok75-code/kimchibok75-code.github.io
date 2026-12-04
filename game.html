@@ -20326,6 +20326,7 @@ function gatherTick(dt) {
       if (k0 && !was && kReady(K)) setTimeout(() => toast(j.res === 'stone' ? `⛏️ 캔 석재 ${fmtN(kCnt(K))}개! 채석장 → 채굴왕에서 ${fkItem(k0).n}을(를) 받아 가세요` : `🪓 벤 목재 ${fmtN(kCnt(K))}개! 벌목소 → 벌목왕에서 ${fkItem(k0).n}을(를) 받아 가세요`), 1200); })
     .catch(x => { toastErr(x);
       // 2026-11-23 제보: 서버에서 없어진 나무·바위(새 길 등)가 옛 화면에 남아 있으면 자동 생활이 끝없이 캐려 했음 → 이 화면에서도 지움
+      { const g = /자라는 중이에요 \((\d+)분\)/.exec(x.message || ''); if (g) { const L = LIFE(); if (L) (L.nodes ||= {})[n.i] = Date.now() + +g[1] * 60e3; if (S.pick?.o === n) S.pick = null; } }   // 2026-12-04 제보: 바위 골짜기에서 '아직 자라는 중'인데 화면은 다 자란 줄 알고 끝없이 캤음 → 서버가 알려 준 시간만큼 이 화면에서도 자라는 중으로
       if (/없는 자원/.test(x.message || '')) { n.off = true; AU.bad.add(n.i); if (!n.area) NODE_AT.delete(n.y * MW + n.x); if (S.pick?.o === n) S.pick = null; } })
     .finally(() => { if (GA === pending) GA = null; });
 }
