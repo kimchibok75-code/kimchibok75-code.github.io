@@ -13023,8 +13023,8 @@ function renderHunt(now) {
   drawGimWarn(now);
   jfxDrawGround(ctx); if (HT.aw > 0 && HT.awJob) jfxAura(ctx, HT.awJob, me.x, me.y + 4, clock, HT.aw);   // 2026-11-23 전직 스킬 바닥 연출 · 각성 오라
   if (HT.curse) jfxCurse(ctx, 0, HT.curse, clock, HT.mons);   // 2026-11-23 워록 죽음의 저주: 맵에 걸친 사슬
-  if (HT.ag > 0 && HT.sanct) zoneDraw(0, HT.sanct, HT.ag, HT.mons);
-  if (HT.barr > 0) jfxBarr(ctx, 0, me.x, me.y, clock, HT.barr, HT.barrAge || 0);   // 2026-12-03 무한 탄막: 발밑 탄막진   // 2026-11-23 팔라딘 성역 전개: 바닥 마법진 · 빛 사슬
+  if (HT.barr > 0) jfxBarr(ctx, 0, me.x, me.y, clock, HT.barr, HT.barrAge || 0);   // 2026-12-03 래피드슈터 무한 탄막: 발밑 탄막진 (따로 — 다른 직업 연출과 안 엮이게)
+  if (HT.ag > 0 && HT.sanct) zoneDraw(0, HT.sanct, HT.ag, HT.mons);   // 2026-11-23 팔라딘 성역 전개: 바닥 마법진 · 빛 사슬 (늑대 몰이 · 손아귀 · 유인도)
   else if (HT.ag > 0 && HT.agJob) jfxPull(ctx, HT.agJob, me.x, me.y, clock, HT.ag, HT.mons);   // 광역 어그로 중: 나에게서 퍼지는 파동 + 끌려오는 몬스터 표시
   const list = HT.mons.map(m => ({ y: m.y, f: () => drawMon(m, clock) }));
   const lx = me.lunge > 0 ? (me.dir || 1) * Math.sin(me.lunge / .12 * Math.PI) * 9 : 0;
