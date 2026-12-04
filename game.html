@@ -17111,7 +17111,7 @@ function lfFxHtml() {
   const COLS = [['fish', '🎣'], ['wood', '🪓'], ['mine', '⛏️'], ['farm', '🌱'], ['furn', '🛠️']], P = COLS.map(([k]) => GLX.lifeXpParts(me, now, k));
   const b = me.life?.buff, left = until => { const s = Math.max(0, Math.round((until - now) / 1000)); return s >= 60 ? `${Math.ceil(s / 60)}분` : `${s}초`; };
   const ROWS = [['perm', 'lsk', '생활 도구 스킨'], ['perm', 'acc', '장신구'], ['perm', 'furn', '가구'], ['perm', 'gm', '미식 스펙'], ['perm', 'title', '칭호'], ['perm', 'dex', '도감'],
-    ['timed', 'buff', `분수 버프${b && b.until > now ? ` (${left(b.until)})` : ''}`], ['timed', 'bless', `분수의 축복${me.life?.wbl > now ? ` (${left(me.life.wbl)})` : ''}`], ['timed', 'cpn', '경험치 쿠폰'], ['timed', 'food', '요리']];
+    ['timed', 'buff', `분수 버프${b && b.until > now ? ` (${left(b.until)})` : ''}`], ['timed', 'bless', `분수의 축복${me.life?.wbl > now ? ` (${left(me.life.wbl)})` : ''}`], ['timed', 'cpn', '경험치 쿠폰'], ['timed', 'food', '요리'], ['timed', 'live', '방송 보너스']];
   const tr = (cls, nm, vals) => `<tr class="${cls}"><th>${nm}</th>${vals.map(v => `<td>${v}</td>`).join('')}</tr>`;
   // 2026-12-02 사용자: 고정 줄 → 고정 합계 → 기간제 줄 → 기간제 합계 → 총합 (기간제가 고정 합계 위에 섞여 보이지 않게)
   const grp = g => ROWS.filter(R => R[0] === g).map(([, key, nm]) => [nm, P.map(p => p[g][key] || 0)]).filter(([, v]) => v.some(x => x));

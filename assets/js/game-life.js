@@ -60,7 +60,7 @@ export function lifeXpParts(c, now = Date.now(), k) {   // k: 분야 (fish · wo
   const r2 = v => Math.round((+v || 0) * 100) / 100, ak = LX_AK[k], b = c.life?.buff;
   const F = lskFx(c), A = accFx(c), FU = furnFxC(c), FD = foodFx(c, now), D = ak ? dexFx(c) : {};
   const perm = { lsk: r2((k ? F[k] || 0 : 0) + F.all), acc: r2((A.lxAll || 0) + (ak ? A[ak] || 0 : 0)), furn: r2((FU.lxAll || 0) + (ak ? FU[ak] || 0 : 0)), gm: r2(gmFx(c).lxAll), title: r2(titleFx(c).lxAll), dex: r2(ak ? D[ak] : 0), pet: r2(petFx(c, now).lxAll) };
-  const timed = { buff: r2(b && b.until > now && BUFFS[b.k] ? +(b.fx || BUFFS[b.k].fx)?.expP : 0), bless: r2(c.life?.wbl > now ? WISH_BLESS.fx.expP : 0), cpn: r2(cpnLeft(c, 'exp', now) > 0 ? COUPONS.exp.fx.expP : 0), food: r2((FD.lxAll || 0) + (ak ? FD[ak] || 0 : 0)) };
+  const timed = { buff: r2(b && b.until > now && BUFFS[b.k] ? +(b.fx || BUFFS[b.k].fx)?.expP : 0), bless: r2(c.life?.wbl > now ? WISH_BLESS.fx.expP : 0), cpn: r2(cpnLeft(c, 'exp', now) > 0 ? COUPONS.exp.fx.expP : 0), food: r2((FD.lxAll || 0) + (ak ? FD[ak] || 0 : 0)), live: r2(c.gfx?.lxAll) };   // 2026-12-04 방송 보너스(마을 효과)도 생활 경험치에
   let P = Object.values(perm).reduce((a, v) => a + v, 0), T = Object.values(timed).reduce((a, v) => a + v, 0);
   const neu = P + timed.food, cap = Math.min(LIFE_BONUS_NEW_CAP, neu);   // 새 생활 보너스(요리 포함) 합계 상한 — 2026-12-02 사용자: 상한 없앰 (Infinity)
   if (cap < neu) { const q = cap / neu; P *= q; T = T - timed.food + timed.food * q; }

@@ -1851,9 +1851,9 @@ export function wishReadyAt(w) {
 export function nextEvent(t) { const e = eventAt(t); return t < e.start ? e : eventAt((Math.floor(t / EVENT_BLOCK) + 1) * EVENT_BLOCK); }
 
 // 방송 보너스: 김치복님이 방송 중이면 마을 모두
-export const LIVE_FX = { expP: 100, goldP: 100 };   // 방송 중: 경험치·골드 2배
+export const LIVE_FX = { expP: 100, goldP: 100, lxAll: 100 };   // 방송 중: 경험치·골드 2배 (2026-12-04 사용자: 전체 경험치 = 사냥 + 생활 경험치)
 // 2026-11-25 사용자: 매일 밤 9~11시(한국 시간)는 '방송하는 척' — 경험치·골드 1.5배 + 마을 걷기 1.2배. 진짜 방송이 켜지면 이건 꺼지고 방송 보너스로
-export const FAKE_LIVE = { h0: 21, h1: 23, fx: { expP: 50, goldP: 50 }, town: 1.2 };
+export const FAKE_LIVE = { h0: 21, h1: 23, fx: { expP: 50, goldP: 50, lxAll: 50 }, town: 1.2 };
 export const fakeLive = t => { const h = new Date(t + 9 * 3600e3).getUTCHours(); return h >= FAKE_LIVE.h0 && h < FAKE_LIVE.h1; };
 export const liveGift = () => 0;   // 방송 출석 선물은 없음 (출석은 칭호용으로만 셈)
 
