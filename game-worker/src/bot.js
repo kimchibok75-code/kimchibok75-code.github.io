@@ -136,6 +136,17 @@ export async function botTick(env, store) {
 
   // 1-2) 💰 분수 도둑 사건: 내 잭팟이면 정직 · 훔치기, 감옥이면 매수 · 공범 · 버티기, 남이 훔치면 가끔 목격 (heistAct)
   await heistAct(env, u, S, C, t); C = await charOf(env, u);
+  if (S.hv) {   // 👀 감옥 구경 (관람 구역에 보임, 다른 구경꾼처럼 한두 마디)
+    const V = S.hv, P = (k, b) => D.heistDO(env).fetch('https://heist/' + k, { method: 'POST', body: JSON.stringify({ ...b, uid: u.id }) }).catch(() => {});
+    if (t < V.until && !(C.c.life?.jail?.until > t)) {
+      if (t >= V.next && V.n < 2) { V.n++; V.next = t + rnd(25, 60) * 1e3; const w = V.nick;
+        await say(env, u, C.row, pick([...(w ? [`${w}님 왜 그랬어요… 쯧쯧`, `${w}님 돌 캐는 거 힘들어 보여요 ㅎㅎ`, `${w}님 다음엔 정직하게 살아요!`, `${w}님 면회 왔어요~ 👀`] : []),
+          '에휴... 쯧쯧...', '분수 돈에 손을 대다니…', '감옥 밥은 맛있나요?', '분수 돈은 모두의 돈이라고요!', '착하게 살아야지 쯧', '그 돈이면 음료가 몇 개야…', '저는 착하게 살 거예요 😇'])); }
+      S.doing = '감옥 구경 중이에요 👀 쯧쯧'; await show(env, u, C.row, { ...S, hide: 0 }, { room2: -3 }); await store.put('s', S); return;
+    }
+    await P('visit', { id: V.id, on: 0 }); S.hv = null; S.mode = ''; S.until = 0; S.x = 40 * 32; S.y = 34 * 32;
+    if (chatty(S, .6)) await say(env, u, C.row, pick(['구경 잘했어요! 이제 일하러 가요', '감옥은 무서워요… 착하게 살아야지', '면회 끝! 다시 사냥 가요 ⚔️']));
+  }
   if (C.c.life?.jail?.until > t) {
     if (!S.jail) { S.jail = 1; await say(env, u, C.row, pick(['감옥 왔어요… 😭 면회 와 주세요', '억울합니다!! 아니 사실 안 억울해요', '곡괭이질 열심히 할게요 ⛓️'])); }
     S.doing = '감옥에서 곡괭이질 중이에요… ⛓️ 면회 와 주세요'; S.x = rnd(7, 13) * 32; S.y = rnd(8, 10) * 32; await show(env, u, C.row, S, { room2: -3 }); await store.put('s', S); return;
@@ -255,6 +266,11 @@ export async function heistAct(env, u, S, C, t) {
     if (Math.random() < .45) { const r = await H('witness', { id: A.id, nick: u.nick, look: D.lookOf(C.c) });
       if (!r.error && chatty(S, .9)) await say(env, u, C.row, pick(['저 봤어요! 👀 목격자 할게요', '도둑이야! 제가 목격했어요 🚨', '방금 누가 분수 돈 들고 뛰는 거 봤어요!', '목격자 신청 완료! 정의는 살아 있다 ⚖️'])); }
   }
+  const V = (hs?.cases || []).find(x => x.me === 'wit' && x.ph === 'jail' && (x.until || 0) > t + 60e3);   // 2026-12-05 사용자: 목격한 범인이 감옥 가면 좀 구경하다 나옴
+  if (V && !jailed && !S.raid && !S.hv && S.hvd !== V.id) { S.hvd = V.id;
+    if (Math.random() < .8) { const r = await H('visit', { id: V.id, on: 1 });
+      if (!r.error) { S.hv = { id: V.id, nick: V.nick || '', until: Math.min((V.until || 0) - 10e3, t + rnd(90, 210) * 1e3), next: t + rnd(8, 25) * 1e3, n: 0 };
+        if (C.c.life?.sv) await act(env, u, '/api/saver', { on: 0 }); if (C.c.hunt) await act(env, u, '/api/hunt/leave', {}); } } }
   const J = (hs?.cases || []).find(x => x.me === 'thief' && x.ph === 'jail' && !x.acc && !x.bribed && !x.adm);
   if (!J) return;
   if (!S.jd || S.jd.id !== J.id) { const q = Math.random(); S.jd = { id: J.id, at: t + rnd(40, 150) * 1e3, how: q < .45 ? 'bribe' : q < .75 ? 'acc' : 'stay' }; return; }   // 조금 고민하다가
