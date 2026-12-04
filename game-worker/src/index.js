@@ -221,7 +221,7 @@ async function route(req, env, url, timing, ctx) {
   timingStage(timing, 'auth', authStart);
   if (!s.user.is_admin) { const M = await maintGet(env); if (M.on) fail(503, M.msg || MAINT_MSG); }   // 2026-11-20 점검 중(관리자만 접속 가능)
   if (m === 'POST' && p === '/api/terms') {   // 2026-12-04 최초 동의 (예전 유저: 시작할 때 한 번)
-    const b = await readBody(req); if (b.ver !== TERMS_VER || b.txt !== '동의합니다' || !b.a || !b.b) fail(400, '안내 두 가지에 체크하고 「동의합니다」를 입력해 주세요');
+    const b = await readBody(req); if (b.ver !== TERMS_VER || b.txt !== '동의합니다' || !b.a || !b.b || !b.c) fail(400, '안내 세 가지에 체크하고 「동의합니다」를 입력해 주세요');
     await env.DB.batch([env.DB.prepare('UPDATE users SET terms = ? WHERE id = ?').bind(TERMS_VER, s.user.id), env.DB.prepare('INSERT INTO activity (user_id, kind, detail, at) VALUES (?, ?, ?, ?)').bind(s.user.id, 'terms', '최초 동의 ' + TERMS_VER, now())]);
     return json({ ok: true, terms: 1 });
   }
@@ -360,7 +360,7 @@ async function signup(req, env) {
   if (!allOk(nickChecks(nick))) fail(400, '닉네임 규칙을 확인해 주세요 (띄어쓰기 포함 2~10글자, 한글·영문·숫자·띄어쓰기)');
   if (scanBad(nick).hit) fail(400, '닉네임에 쓸 수 없는 말이 들어 있어요');
   if (!allOk(pwChecks(pw, nick))) fail(400, '비밀번호 규칙을 확인해 주세요');
-  if (b.agree !== TERMS_VER || b.agreeTxt !== '동의합니다') fail(400, '안내 두 가지에 체크하고 「동의합니다」를 입력해 주세요');   // 2026-11-18 개인 팬 게임 안내 동의 (가입 화면 체크)
+  if (b.agree !== TERMS_VER || b.agreeTxt !== '동의합니다') fail(400, '안내 세 가지에 체크하고 「동의합니다」를 입력해 주세요');   // 2026-11-18 개인 팬 게임 안내 동의 (가입 화면 체크)
   const M = await maintGet(env); if (M.on) fail(503, M.msg || MAINT_MSG);
   const ipHash = await sha256('signup:' + (req.headers.get('CF-Connecting-IP') || 'local')), dev = devOf(req) || String(b.dev || ''), devHash = /^[\w-]{4,40}$/.test(dev) ? await gHash('dev:' + dev) : '';
   {   // 2026-11-20 가입 제한: 막히면 언제부터 다시 되는지 알려 줌
