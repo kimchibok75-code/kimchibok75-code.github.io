@@ -318,9 +318,10 @@ export class Town extends DurableObject {
       if (a.mute > t || a.limited) continue;
       const r = cleanChat(String(m.text || '')); if (!r.ok) continue;   // 금칙어·링크·개인정보 검사는 마을 채팅과 같음 (경고는 없음)
       const o = { t: 'say', id: a.id, n: a.n, lv: a.look?.lv || 0, adm: a.adm ? 1 : 0, text: r.text, ch: 'all', chz: 1, at: t }; this.keep(o); this.all(o);
-      rows.push([a.id, a.n, r.text]);
+      rows.push([a.id, a.n, r.text, a]);
     }
     if (rows.length) await this.env.DB.batch(rows.map(([id, n, text]) => this.env.DB.prepare("INSERT INTO chat_log (user_id, nick, ch, text, at) VALUES (?, ?, 'chzzk', ?, ?)").bind(id, n, text, t))).catch(() => {});
+    if (this.bot && rows.length) await Promise.all(rows.map(([, , text, a]) => this.botHear(a, text).catch(() => {})));   // 2026-12-04 사용자: 방송 중엔 치지직으로 말하는 사람이 반 → 클로드AI도 들음
     return nicks;
   }
   // 다른 채널에 같은 사람이 접속해 있는지 (있으면 {dev, kind})
