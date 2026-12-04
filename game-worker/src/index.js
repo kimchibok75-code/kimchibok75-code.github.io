@@ -1369,7 +1369,7 @@ const GAME = {
     if (c.life.ldp) fail(400, '멈춰 둔 전리품 던전이 있어요. 던전을 먼저 이어서 해 주세요');   // 2026-12-03
     townOnly(c); notWorking(c); if (c.hp < 1) fail(400, '체력이 없어요. 잠깐 쉬었다 가세요');
     const g = ldgTicket(c, at), fi = b._fi ??= Math.floor(Math.random() * FIELDS.length); g.n--; cntAdd(c, 'ldg');
-    startHunt(c, fi, at); c.hunt.ld = { at, lv: c.lv, bk: 0 }; c.hunt.boss = 1e12;
+    startHunt(c, fi, at); c.hunt.ld = { at, lv: c.lv, bk: 0 }; c.hunt.boss = 1e12; delete c.hunt.cd;   /* 2026-12-04 전리품 던전은 스킬 쿨타임 없이 시작 */
     return { ldg: { f: fi, left: g.n }, log: ['ldg', FIELDS[fi].n] };
   },
   // 2026-12-03 사용자: 레이드 · 빙고 등으로 잠깐 다른 맵에 가도 전리품 던전 남은 시간 보장 → 끝내지 않고 멈춤 (life.ldp = {h: 그 사냥 상태, at: 멈춘 시각})

@@ -2269,7 +2269,7 @@ export function raidAim(p, pts, rnd = Math.random, used = []) {
 // 보스 공격 피해 (최대 체력 비율): 3번 맞으면 쓰러짐
 // 2026-11-23 레드 드래곤 급강하: 예고(warn) 동안 웅크림 → 날아오름 → 가운데로 떨어짐, 떨어진 뒤 back초 동안 그 자리 → 다시 날아서 제자리
 //   충격파 = 최대 체력 × hit (피할 수 없음 · 보호막·광폭화 상관없이 똑같이, 체력 1은 남김)
-export const RDIVE = { warn: 3.6, back: 2.8, y: 12.5, hit: .5, dn: [4, 6], dr: 2.1 };   /* 2026-11-27 사용자: 즉사 원 더 크게 (1.35 → 2.1칸) */   // 2026-11-26 사용자: 충격파 50% + 맵 여기저기 작은 즉사 구역 dn개(반지름 dr칸)
+export const RDIVE = { warn: 3.6, back: 2.8, y: 12.5, hit: .35,   /* 2026-12-04 유저 의견: 충격파 50 → 35% */ dn: [4, 6], dr: 2.1 };   /* 2026-11-27 사용자: 즉사 원 더 크게 (1.35 → 2.1칸) */   // 2026-11-26 사용자: 충격파 50% + 맵 여기저기 작은 즉사 구역 dn개(반지름 dr칸)
 // 2026-11-25 사용자: 강한 공격만 최대 체력 % (보호막·회피 무시). 나머지는 '참가자 평균 체력 × 비율'을 내 방어력으로 줄이고 보호막·회피로 막을 수 있음
 export const RAID_STRONG = new Set(['lrush', 'lfloor', 'dive', 'doom', 'ramp', 'trk', 'charge', 'beam', 'tail', 'slam', 'mrefl', 'mray', 'mleap', 'mshot', 'mshat', 'msplit']), RAID_MAG = new Set(['breath', 'meteor', 'frost', 'nova', 'mbeam', 'mray', 'mshot', 'mshat']);
 export const raidHitDmg = (k, frac, D, av, rage) => { if (D.god) return 0; const r = rage ? RAID.rage.atk : 1; if (RAID_STRONG.has(k)) return Math.round(D.maxHp * frac * r);
@@ -2278,8 +2278,9 @@ export const raidHitDmg = (k, frac, D, av, rage) => { if (D.god) return 0; const
 export const RAID_MULTI = new Set(['breath', 'swing', 'quake', 'nova', 'meteor']), RAID_MULTI_N = 5, RAID_MULTI_GAP = .09;
 // 6초 동안 가만히 있으면 발밑 공격 (최대 체력 50%, 막기 · 회피 무시) → 다시 6초 셈. 모든 보스 레이드 (예전 오우거 '노림' · 서리 해골 군주 '얼음 발판' 대신)
 export const RAID_STILL = { sec: 6, warn: 1.5, hit: .5, r: 1.6 };
-// 레드 드래곤 '불바다': 맵 전체가 달아올라 지속 피해 (피할 수 없음). 첫 25초, 그 뒤 45초마다 · 예고 2초 · 8초 동안 0.5초마다 최대 체력 1.5%. 급강하 앞뒤 6초는 피함
-export const RD_HEAT = { first: 25, every: 45, warn: 2, dur: 8, tick: .5, hit: .015, avoid: 6 };
+// 레드 드래곤 '불바다': 맵 전체가 달아올라 지속 피해 (피할 수 없음). 예고 2초 · 6초 동안 0.5초마다 최대 체력 1% (= 12%)
+//   2026-12-04 유저 의견(급강하 뒤 바로 불바다 · 못 피하는 공격 연속): 급강하와 급강하 사이 한가운데에만, 앞뒤로 gap초 넘게 떨어질 때만. 화상은 안 붙임
+export const RD_HEAT = { warn: 2, dur: 6, tick: .5, hit: .01, gap: 10 };
 export const RAID_HIT = { lrush: .38, lfloor: .2, mbeam: .36, mshat: .14, mrefl: .6, mleap: .22, msplit: .5, mray: .07, mshot: .3, mspray: .05,  doom: .5, rstep: .3, ramp: .38, dive: RDIVE.hit, breath: .36, meteor: .3, tail: .4, roar: .12, slam: .4, rock: .28, swing: .36, quake: .34, charge: .45, spin: .32, frost: .3, beam: .42, nova: .36 };
 // 2026-11-22 서리 해골 군주 · 해골 병사. 해골 체력 = 참가자 평균 초당 피해 × hpSec(5초) × 종류 배율
 //   마릿수는 인원에 맞춤 (사용자: 혼자도 깰 수 있게): 혼자 3 · 2명 4 · 3명 5 · 4명 6 · 5명부터 7. 거인은 5마리 이상일 때만

@@ -5039,13 +5039,14 @@ function riverPlan(x0, y0, x1, y1, L) {
   const Ls = Math.hypot(x1 - x0, y1 - y0); if (L - Ls < RIVER.save) return null;
   const Sc = sceneOf(me), n = Math.ceil(Ls / RIVER.step), P = i => [x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n];
   const wet = (x, y) => waterIn(Math.floor(x / T), Math.floor(y / T));
+  const nearW = i => { for (let k = Math.max(1, i - 6); k <= Math.min(n, i + 6); k++) if (wet(...P(k))) return true; return false; };   /* 2026-12-04 제보(강을 다시 안 건넘): 물가 바로 옆은 몸이 물에 걸려 '막힘'으로 나와 건물로 착각했음 → 물 1.5칸 안 막힘은 물가로 봄 */
   let A = null, i = 1;
   for (; i <= n; i++) { const [x, y] = P(i); if (freeAt(Sc, x, y)) { A = { x, y }; continue; }
     let w = false; for (let k = i; k <= Math.min(n, i + 6); k++) if (wet(...P(k))) { w = true; break; }
     if (!w) return null; break; }
   if (!A || i > n) return null;
   let B = null, sawW = false;
-  for (; i <= n; i++) { const [x, y] = P(i); if (wet(x, y)) sawW = true; else if (!freeAt(Sc, x, y)) return null;   /* 2026-12-04 물 말고 건물 · 나무를 넘어가는 점프는 안 함 */
+  for (; i <= n; i++) { const [x, y] = P(i); if (wet(x, y)) sawW = true; else if (!freeAt(Sc, x, y) && !nearW(i)) return null;   /* 2026-12-04 물 말고 건물 · 나무를 넘어가는 점프는 안 함 */
     if (Math.hypot(x - A.x, y - A.y) > RIVER.max) return null;
     if (sawW && freeAt(Sc, x, y)) { B = { x, y }; break; } }
   if (!B) return null;
@@ -7199,7 +7200,7 @@ function raidRage() {
 }
 function raidFloat(x, y, text, color, size = 15) { RD.floats.push({ x, y, text, color, size, t: 0, vx: (Math.random() - .5) * 30 }); }
 // ───── 2026-12-04 사용자: 🔥 레드 드래곤 불 뿜기 (빛나는 불길) · 드래곤 공격에 맞으면 화상 (방어 · 회피 무시 지속 피해, 머리 위에 불) ─────
-const RD_BURN = { sec: 4, tick: .5, hit: .012 };   // 0.5초마다 최대 체력 1.2% × 4초 = 9.6% (맞을 때마다 4초로 다시)
+const RD_BURN = { sec: 4, tick: .5, hit: .008 };   /* 2026-12-04 유저 의견: 1.2 → 0.8% */   // 0.5초마다 최대 체력 0.8% × 4초 = 6.4% (맞을 때마다 4초로 다시)
 const FIRE_SPR = (() => { const m = {}; return c => { if (m[c]) return m[c]; const cv = document.createElement('canvas'); cv.width = cv.height = 64; const g = cv.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
   r.addColorStop(0, c[0]); r.addColorStop(.35, c[1]); r.addColorStop(.7, c[2]); r.addColorStop(1, 'rgba(120,10,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return (m[c] = cv); }; })();
 const FIRE_C = [['rgba(255,255,235,1)', 'rgba(255,225,120,.95)', 'rgba(255,120,30,.55)'], ['rgba(255,230,150,1)', 'rgba(255,150,40,.9)', 'rgba(230,50,10,.5)'], ['rgba(255,190,90,.9)', 'rgba(255,90,20,.75)', 'rgba(170,20,0,.4)']];
@@ -7271,7 +7272,7 @@ function updateRaid(dt) {
     if (RAID_MULTI.has(p.k) && !RAID_STRONG.has(p.k)) { for (let j = 0; j < RAID_MULTI_N; j++) (RD.mh ||= []).push({ t: j * RAID_MULTI_GAP, p }); continue; }   // 2026-12-03 5번 나눠 때림 (아래 raidMultiTick)
     if (!RD.dead && raidIn(p, me.x, me.y - 10) && (RAID_STRONG.has(p.k) || !raidBlock())) {   /* 2026-11-25 사용자: 강한 공격만 최대 체력 % (보호막·회피 무시), 나머지는 막을 수 있음 */   /* 2026-11-25 죽음의 회오리도 보호막·회피 무시 */   // 급강하는 보호막·회피로도 못 막음
       const doom = p.k === 'dive' && !D.god && (p.ds || []).some(([sx, sy]) => Math.hypot(me.x - sx * T, me.y - 10 - sy * T) < (p.dr || RDIVE.dr) * T);   // 2026-11-26 즉사 구역
-      const dmg = doom ? me.hp : p.k === 'dive' ? Math.min(Math.max(0, me.hp - 1), Math.round(D.maxHp * RDIVE.hit * (D.god ? 0 : 1))) : p.k === 'doom' ? Math.round(D.maxHp * RAID_HIT.doom * (D.god ? 0 : 1))   /* 2026-11-25 죽음의 회오리 = 최대 체력 50% */   // 급강하 충격파: 최대 체력 50%, 체력 1은 남김
+      const dmg = doom ? me.hp : p.k === 'dive' ? Math.min(Math.max(0, me.hp - 1), Math.round(D.maxHp * RDIVE.hit * (D.god ? 0 : 1))) : p.k === 'doom' ? Math.round(D.maxHp * RAID_HIT.doom * (D.god ? 0 : 1))   /* 2026-11-25 죽음의 회오리 = 최대 체력 50% */   // 급강하 충격파: 최대 체력 35% (RDIVE.hit), 체력 1은 남김
         : raidHitDmg(p.k, RAID_HIT[p.k], D, RD.av, RD.rage); me.hp -= dmg; me.hurt = .3; RD.flash = .35; sfx('hurt'); if (!doom) rdBurnOn();   // 2026-12-04 드래곤 공격 = 화상
       raidFloat(me.x, me.y - 60, doom ? '☠️ 즉사!' : `-${dmg.toLocaleString()}`, '#ff6b6b', doom ? 24 : 18);
       if (p.k === 'lrush') { me.y = Math.min(RH() - .5 * T, me.y + LRUSH.push * T); RD.goal = null; raidFloat(me.x, me.y - 92, '💀 밀려남!', '#9fe4ff', 16); }   // 해골 떼에 밀려남
@@ -9383,17 +9384,16 @@ function ldBoss() {   // 보스 한 마리 (나오면 바로 덤빔). 서버가 
 function ldBig(left, nb, live, mm) {   // 화면 위 가운데 큰 남은 시간 (전리품 던전)
   let el = $('#ldBig'); if (!el) { el = document.createElement('div'); el.id = 'ldBig'; el.innerHTML = '<div class="ld-t"></div><button type="button" id="ldQuit">🚪 퇴장하기</button>'; document.body.appendChild(el); $('#ldQuit').onclick = ldQuit; }   /* 2026-12-04 사용자: 현황판 대신 가운데 아래 퇴장 버튼 */
   el.className = left > 0 && left <= 30 ? 'hot' : left <= 0 ? 'boss' : '';
-  el.querySelector('.ld-t').innerHTML = left > 0 ? `<b>${mm(left)}</b><small>${LDA.on ? `🔁 자동 입장 · 티켓 ${ldLeft()}장 · ` : ''}🎒 전리품 ${Object.values(HT.loot || {}).reduce((a, q) => a + q, 0)}개 · 남은 시간${nb != null ? ` · 👑 보스까지 ${mm(nb)}` : ''}${live ? ` · 보스 ${live}마리` : ''}</small>` : `<b>${live ? `👑 ${live}` : '🎉'}</b><small>${live ? `남은 보스를 잡으면 끝!` : '던전 끝!'}</small>`;
+  el.querySelector('.ld-t').innerHTML = left > 0 ? `<b>${mm(left)}</b><small>${LDA.on ? `🔁 자동 입장 · 티켓 ${ldLeft()}장 · ` : ''}🎒 전리품 ${Object.values(HT.loot || {}).reduce((a, q) => a + q, 0)}개 · 남은 시간${nb != null ? ` · 👑 보스까지 ${mm(nb)}` : ''}${live ? ` · 보스 ${live}마리` : ''}</small>` : `<b>${live ? `👊 ${live}` : '🎉'}</b><small>${live ? `남은 몬스터를 다 잡으면 끝!` : '던전 끝!'}</small>`;
   el.style.display = '';
 }
 function ldBigOff() { const el = $('#ldBig'); if (el) el.style.display = 'none'; }
 function ldTick() {   // 현황판 갱신마다 (1초쯤): 남은 시간 · 보스 웨이브 · 끝
   if (!HT?.ld || HT.dying) return ldBigOff(); const el = ldEl(), W = LOOTDG.waves;
   while (HT.ldW < W.length && el >= W[HT.ldW]) { HT.ldW++; for (let i = 0; i < LOOTDG.bossN; i++) ldBoss(); fxShake(10); sfx('boom'); toast(`👑 보스 ${LOOTDG.bossN}마리 등장!`); floatText(me.x, me.y - 80, `👑 보스 ${LOOTDG.bossN}마리 등장!`, '#ffd45a', 20, 1.6, true); }
-  const live = HT.mons.filter(m => m.boss && !m.dead).length;   /* 2026-12-02 제보(10분에 추방): 보스를 부른 뒤에 셈 — 예전엔 부르기 전에 세서 10분째 보스가 나오는 순간 0마리로 보고 끝났음 */
-  const left =Math.max(0, Math.ceil(LOOTDG.sec - el)), nx = W[HT.ldW], mm = t => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
+  const left =Math.max(0, Math.ceil(LOOTDG.sec - el)), live = HT.mons.filter(m => !m.dead && (m.boss || left <= 0)).length,   /* 2026-12-04 제보: 보스를 먼저 잡으면 잔몹이 남은 채 끝남 → 시간이 끝난 뒤엔 일반 몬스터까지 다 잡아야 끝 (새로는 안 나옴) */   /* 2026-12-02 제보(10분에 추방): 보스를 부른 뒤에 셈 */ nx = W[HT.ldW], mm = t => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
   ldBig(left, nx != null ? Math.max(0, Math.ceil(nx - el)) : null, live, mm);   // 2026-12-02 사용자: 남은 시간 크게
-  $('#hbBoss').textContent = left > 0 ? (nx != null ? `👑 보스까지 ${mm(Math.max(0, Math.ceil(nx - el)))}` : '🎁 남은 시간') : live ? '👑 남은 보스' : '🎉 던전 끝!'; $('#hbBossT').textContent = left > 0 ? mm(left) : live ? `${live}마리` : ''; $('#hbBossBar').style.width = `${Math.min(100, el / LOOTDG.sec * 100)}%`;   /* 2026-12-02 새 현황판 */
+  $('#hbBoss').textContent = left > 0 ? (nx != null ? `👑 보스까지 ${mm(Math.max(0, Math.ceil(nx - el)))}` : '🎁 남은 시간') : live ? '👑 남은 몬스터' : '🎉 던전 끝!'; $('#hbBossT').textContent = left > 0 ? mm(left) : live ? `${live}마리` : ''; $('#hbBossBar').style.width = `${Math.min(100, el / LOOTDG.sec * 100)}%`;   /* 2026-12-02 새 현황판 */
   if (left <= 0 && HT.ldW >= W.length && !live && !HT.ldEnd) { HT.ldEnd = 1; setTimeout(ldFinish, 1200); }   // 2026-12-02 사용자: 10분이 지나도 남은 보스를 다 잡아야 끝
 }
 async function ldQuit() {   // 2026-12-04 사용자: 전리품 던전 일찍 나가기 (잡은 만큼 받고, 자동 입장은 멈춤)
@@ -11133,7 +11133,8 @@ const raidUnblock = k => RAID_STRONG.has(k) || k === 'bliz';
 function rdHeatAt() {   // 불바다 시작 시각들 (급강하 앞뒤는 미룸) — 패턴이 시각으로 정해져서 모두 같은 때
   if (RD.heatT && RD.heatT.s === RD.start) return RD.heatT;
   const H = RD_HEAT, dv = RD.pat.filter(p => p.k === 'dive').map(p => p.at), out = []; out.s = RD.start;
-  for (let s = H.first; s < 400; s += H.every) { let a = s; for (let n = 0; n < 6 && dv.some(d => a + H.dur > d - H.avoid && a < d + RDIVE.back + H.avoid); n++) a += 6; out.push(a); }
+  dv.sort((x, y) => x - y).forEach((d, i) => { const a = d + RDIVE.back, b = i + 1 < dv.length ? dv[i + 1] - RDIVE.warn : RAID.max / 1000, s = (a + b) / 2 - H.dur / 2;   /* 2026-12-04 급강하 사이 한가운데 */
+    if (s - H.warn > a + H.gap && s + H.dur < b - H.gap / 2) out.push(s); });
   return RD.heatT = out;
 }
 function rdHeatNow(e) { const H = RD_HEAT; for (const a of rdHeatAt()) { if (e >= a - H.warn && e < a + H.dur) return { a, on: e >= a, k: e >= a ? (e - a) / H.dur : 1 - (a - e) / H.warn }; } return null; }
@@ -11142,7 +11143,7 @@ function rdHeat(dt, e, live, D) {
   if (!h) { RD.heatK = 0; return; }
   if (!h.on) { if (!RD.heatTold || RD.heatTold !== h.a) { RD.heatTold = h.a; sfx('alarm'); raidFloat(me.x, me.y - 120, '🔥 맵 전체가 뜨거워져요!', '#ff9a5a', 18); } return; }
   if (RD.dead) return;
-  if ((RD.heatK = (RD.heatK || 0) + dt) >= RD_HEAT.tick) { RD.heatK -= RD_HEAT.tick; const dmg = Math.round(D.maxHp * RD_HEAT.hit * (RD.rage ? RAID.rage.atk : 1) * (D.god ? 0 : 1)); me.hp -= dmg; me.hurt = .12; rdBurnOn(); raidFloat(me.x + (Math.random() - .5) * 20, me.y - 58, `🔥 -${dmg.toLocaleString()}`, '#ff9a5a', 14);
+  if ((RD.heatK = (RD.heatK || 0) + dt) >= RD_HEAT.tick) { RD.heatK -= RD_HEAT.tick; const dmg = Math.round(D.maxHp * RD_HEAT.hit * (RD.rage ? RAID.rage.atk : 1) * (D.god ? 0 : 1)); me.hp -= dmg; me.hurt = .12; raidFloat(me.x + (Math.random() - .5) * 20, me.y - 58, `🔥 -${dmg.toLocaleString()}`, '#ff9a5a', 14);
     if (me.hp <= 0) { me.hp = 0; RD.dead = true; me.moving = false; raidFloat(me.x, me.y - 80, '쓰러짐…', '#ff7b6b', 18); raidSend(); raidHud(); } }
 }
 function rdHeatDraw(now) {   // 불바다: 예고 = 맵 가장자리 점멸, 켜지면 바닥이 달아오르고 아지랑이 · 불티
@@ -11606,7 +11607,7 @@ function enterHunt(h) {
   bgm('hunt-' + (FIELDS[h.f]?.id || '')); sfx('warp');
   const f = FIELDS[h.f]; paintHunt(f);
   HT = { f, mons: [], floats: [], parts: [], fx: [], shots: [], shake: 0, freeze: 0, loc: { kills: 0, exp: 0, gold: 0 }, locAt: performance.now(), t0: h.start, srv: h, bossAt: performance.now() + (h.boss - h.t) * 1000, atkT: .4, potCD: 0, target: null, cd: { ...(h.cd || {}) }, q: [], sh: 0, bt: 0, batk: 0, bcrit: 0 };
-  HT.cd = skcdLoad(h); HT.fi = h.f; HT.loot = { ...(h.ld?.m || h.m || {}) };
+  HT.cd = h.ld && (srvNow() - h.ld.at) / 1000 + (h.ld.ex || 0) < 8 ? {} : skcdLoad(h); HT.fi = h.f;   /* 2026-12-04 제보: 전리품 던전에 새로 들어가면 스킬 쿨타임 처음부터 (다시 접속은 이어짐) */ HT.loot = { ...(h.ld?.m || h.m || {}) };
   if (h.ld) { HT.ld = h.ld; HT.ldPool = ldgPool(h.ld.lv); HT.bossAt = Infinity; HT.ldW = LOOTDG.waves.filter(w => ldEl() >= w).length; HT.ldB = Math.max(0, HT.ldW * LOOTDG.bossN - (h.ld.bk || 0)); }   // 2026-12-02 전리품 던전 (다시 들어오면 아직 안 잡은 보스를 다시 부름)
   if (HT.ld && SV.on) svWake();
   setHbMin(innerWidth <= 760);   // 현황판은 펼친 채로 시작 (2026-12-04 휴대폰은 접은 요약으로 시작, ▾로 펼침)
