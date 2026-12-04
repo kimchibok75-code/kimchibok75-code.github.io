@@ -1146,6 +1146,11 @@ h1, h2, h3, .display { font-family: var(--font-display); font-weight: 400; lette
 .terms .agree { padding: 9px 10px; border-radius: 10px; background: #fff; border: 1.5px solid #f0c77a; font-weight: 700; cursor: pointer; }
 .terms .agree:has(input:checked) { border-color: var(--leaf); background: #eef8ea; }
 .terms .req { color: var(--kimchi); font-weight: 700; font-size: calc(12px * var(--fs)); }
+.terms .agree { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; align-items: start; font-weight: 500; line-height: 1.45; } .terms .agree input { margin-top: 3px; }
+.tTxtL { display: grid; gap: 5px; font-size: calc(13px * var(--fs)); } .tTxt { font: inherit; font-size: 16px; padding: 9px 11px; border-radius: 10px; border: 1.5px solid #f0c77a; background: #fff; } .tTxt.ok { border-color: var(--leaf); background: #eef8ea; }
+#termsGate { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; padding: 16px; background: rgba(20, 24, 18, .78); }
+#termsGate[hidden] { display: none; } #termsGate .tg-card { width: min(460px, 100%); max-height: calc(100dvh - 32px); overflow: auto; background: #fffdf6; border-radius: 18px; padding: 18px; display: grid; gap: 12px; box-shadow: 0 10px 40px rgba(0,0,0,.4); }
+#termsGate h2 { margin: 0; font-size: 19px; } #termsGate .terms { background: #fff7e6; } #termsGate .tg-go { min-height: 48px; font-size: 16px; }
 .terms.shake { animation: tshake .4s; } @keyframes tshake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
 #authBtn.wait { opacity: .55; }
 .check input { width: 18px; height: 18px; accent-color: var(--leaf); }
@@ -3637,10 +3642,12 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
         <p class="terms-h">📢 가입 전에 알아 두세요</p>
         <ul>
           <li><b>수익이 전혀 없는 개인 팬 게임</b>이에요. 광고도, 결제도 없어요.</li>
-          <li>패치로 <b>내용·규칙·밸런스가 언제든 바뀔 수 있고</b>, 진행 상황이 초기화될 수도 있어요.</li>
           <li>혼자 만들고 운영해서 <b>문의 답변이나 오류 수정이 늦거나 미흡할 수 있어요.</b></li>
         </ul>
-        <label class="check agree"><input type="checkbox" id="agree"> 위 내용을 읽었고 동의해요 <span class="req">(필수)</span></label>
+        <label class="check agree"><input type="checkbox" class="tA"> <span><b>이 게임은 김치복이 팬 여러분과 소통하려고 만든 팬 게임이에요.</b> 김치복의 팬이 아니시라면 정중히 이용을 삼가 주세요.</span></label>
+        <label class="check agree"><input type="checkbox" class="tB"> <span><b>이 게임은 어느 날 갑자기 사라질 수 있어요.</b> 또한 일부 분께는 불합리하게 느껴질 수 있는 패치가 적용될 수도 있어요.</span></label>
+        <label class="tTxtL">동의하신다면 아래 칸에 <b>동의합니다</b>를 입력해 주세요<input type="text" class="tTxt" placeholder="동의합니다" autocomplete="off" maxlength="10"></label>
+        <input type="checkbox" id="agree" hidden>
       </div>
       <label class="check" id="keepWrap"><input type="checkbox" id="keep" checked> 로그인 유지 (30일)</label>
       <p class="err" id="authErr" role="alert"></p>
@@ -18821,7 +18828,7 @@ function applyMe(m, keep) {
   if (m?.nick === '김치복' && !KB._sit && KB.sit === KEY_DEF.sit && !Object.values(KB).includes('KeyV')) { KB.sit = 'KeyV'; KB._sit = true; kbSave(); }   // 2026-12-02 사용자: 김치복은 앉기 V (이 기기에 한 번만, 그 뒤엔 키 설정대로)
   DV++;   // keep: 지금 위치 그대로 (서버 저장 위치는 45초마다라서 예전 자리일 수 있음)
   const c = m.char, keepPos = keep || (HT && c.hunt);
-  Object.assign(me, { name: m.nick, nickAt: m.nickAt || 0, admin: m.admin, face: c.face, body: c.body, eyes: c.eyes, hat: c.hat, hair: hairId(c.hair), hairC: c.hairC || HAIR_COLORS[0], hatHair: c.hatHair !== false, suit: c.suit || '', wsk: c.wsk || {}, intro: c.intro, title: c.title, ...(keepPos ? {} : { x: c.x, y: c.y }), lv: c.lv, exp: c.exp, gold: c.gold,
+  Object.assign(me, { terms: m.terms !== 0, name: m.nick, nickAt: m.nickAt || 0, admin: m.admin, face: c.face, body: c.body, eyes: c.eyes, hat: c.hat, hair: hairId(c.hair), hairC: c.hairC || HAIR_COLORS[0], hatHair: c.hatHair !== false, suit: c.suit || '', wsk: c.wsk || {}, intro: c.intro, title: c.title, ...(keepPos ? {} : { x: c.x, y: c.y }), lv: c.lv, exp: c.exp, gold: c.gold,
     str: c.str, dex: c.dex, int: c.int, luk: c.luk, points: c.points, hp: c.hp || derive().maxHp, equip: c.equip, bag: c.bag, hats: c.hats, pots: puView(c.pots), potAt: c.potAt,
     cls: c.cls || 'sword', enh: c.enh || {}, presets: c.presets, preset: c.preset || 0, gacha: c.gacha || { w: 0, a: 0 }, life: c.life || me.life, uid: m.id ?? me.uid, rev: m.rev ?? me.rev, gfx: m.gfx || {}, world: m.world || me.world });
   farmPendFix(me.life);   // 2026-11-28 보내는 중인 텃밭 칸은 화면 모습 유지
@@ -19155,7 +19162,16 @@ function formSheet(title, fields, btn, onOk) {
 // ───────── 로그인 · 가입 ─────────
 let mode = 'login';
 const nickChecks = nickRule;
-const TERMS_VER = '2026-11-18';   // 가입 안내 판 (서버 index.js의 TERMS_VER와 같게)
+const TERMS_VER = '2026-12-04';   // 2026-12-04 최초 동의 (예전 '2026-11-18')
+const termsOk = box => { const t = box.querySelector('.tTxt'), ok = t.value.trim() === '동의합니다'; t.classList.toggle('ok', ok); return box.querySelector('.tA').checked && box.querySelector('.tB').checked && ok; };
+function termsGateShow() {   // 2026-12-04 사용자: 예전 유저는 시작할 때 한 번 (동의 전에는 서버가 게임 요청을 모두 막음)
+  const G = $('#termsGate'); if (!G || !G.hidden) return; G.hidden = false;
+  const box = G.querySelector('.terms'), go = $('#tgGo'); box.oninput = () => { go.disabled = !termsOk(box); $('#tgErr').textContent = ''; };
+  $('#tgOut').onclick = () => { store.del?.('cbt-token'); try { localStorage.removeItem('cbt-token'); sessionStorage.removeItem('cbt-token'); } catch {} location.reload(); };
+  go.onclick = async () => { if (!termsOk(box)) return; go.disabled = true;
+    try { await api('/api/terms', { ver: TERMS_VER, txt: '동의합니다', a: 1, b: 1 }); me.terms = 1; G.hidden = true; toast('🥬 고마워요! 즐거운 치복 온라인 되세요'); }
+    catch (x) { $('#tgErr').textContent = x.message || '다시 시도해 주세요'; go.disabled = false; } };
+}   // 가입 안내 판 (서버 index.js의 TERMS_VER와 같게)
 function paintRules(el, res, touched) { el.querySelectorAll('li').forEach(li => { li.classList.toggle('ok', touched && res[li.dataset.r]); li.classList.toggle('bad', touched && !res[li.dataset.r]); }); }
 function showAuth(m) {
   mode = m; $('#authCard').hidden = false; $('#findCard').hidden = true; $('#codeCard').hidden = true; $('#makeCard').hidden = true;
@@ -19173,10 +19189,11 @@ function checkJoin() {
   paintRules($('#nickRules'), nickChecks(n), n.length > 0); paintRules($('#pwRules'), pwChecks(p, n), p.length > 0);
   const p2 = $('#pw2').value, same = $('#pwSame');
   same.textContent = p2 ? (p2 === p ? '✓ 같아요' : '✕ 달라요') : ''; same.className = 'same' + (p2 ? (p2 === p ? ' ok' : ' bad') : '');
+  $('#agree').checked = termsOk($('#termsWrap'));   // 2026-12-04 최초 동의: 두 가지 체크 + 「동의합니다」 입력
   const ready = Object.values(nickChecks(n)).every(Boolean) && Object.values(pwChecks(p, n)).every(Boolean) && p2 === p && $('#agree').checked;
   $('#authBtn').classList.toggle('wait', !ready);   // 다 채우기 전엔 흐리게 (누르면 무엇이 빠졌는지 알려 줌)
 }
-['nick', 'pw', 'pw2'].forEach(id => $('#' + id).addEventListener('input', checkJoin)); $('#agree').addEventListener('change', () => { $('#authErr').textContent = ''; checkJoin(); });
+['nick', 'pw', 'pw2'].forEach(id => $('#' + id).addEventListener('input', checkJoin)); $('#termsWrap').addEventListener('input', () => { $('#authErr').textContent = ''; checkJoin(); });
 document.querySelectorAll('#authCard .eye').forEach(b => b.onclick = () => { const i = $('#' + b.dataset.eye), show = i.type === 'password'; i.type = show ? 'text' : 'password'; b.classList.toggle('on', show); b.setAttribute('aria-label', show ? '비밀번호 숨기기' : '비밀번호 보기'); });
 $('#tabLogin').onclick = () => showAuth('login'); $('#tabJoin').onclick = () => showAuth('join');
 $('#forgotBtn').onclick = () => { $('#authCard').hidden = true; $('#findCard').hidden = false; $('#fNick').value = $('#nick').value; $('#findErr').textContent = ''; $('#fCode').focus(); };
@@ -19197,10 +19214,10 @@ $('#authCard').addEventListener('submit', async e => {
   if (!Object.values(nickChecks(n)).every(Boolean)) { err.textContent = '닉네임 규칙을 확인해 주세요'; return; }
   if (!Object.values(pwChecks(p, n)).every(Boolean)) { err.textContent = '비밀번호 규칙을 확인해 주세요'; return; }
   if (p !== $('#pw2').value) { err.textContent = '비밀번호가 서로 달라요'; return; }
-  if (!$('#agree').checked) { err.textContent = '가입 안내를 읽고 동의에 체크해 주세요'; $('#termsWrap').classList.add('shake'); setTimeout(() => $('#termsWrap').classList.remove('shake'), 500); return; }
+  if (!$('#agree').checked) { err.textContent = '안내 두 가지에 체크하고 「동의합니다」를 입력해 주세요'; $('#termsWrap').classList.add('shake'); setTimeout(() => $('#termsWrap').classList.remove('shake'), 500); return; }
   busy(btn, true, '가입하는 중…');
   try {
-    const j = await api('/api/signup', { nick: n, pw: p, agree: TERMS_VER }); token = j.token; store.set('cbt-token', token, true); applyMe(j.me);
+    const j = await api('/api/signup', { nick: n, pw: p, agree: TERMS_VER, agreeTxt: '동의합니다' }); token = j.token; store.set('cbt-token', token, true); applyMe(j.me);
     $('#authCard').hidden = true; $('#codeCard').hidden = false; $('#codeBox').textContent = j.code; $('#savedCode').checked = false; $('#codeNext').disabled = true;
   } catch (x) { err.textContent = x.message; }
   finally { busy(btn, false, '가입하기'); }
@@ -19338,6 +19355,7 @@ setInterval(sendSeen, 120e3); document.addEventListener('visibilitychange', () =
 
 let liveT = null;
 function enterTown(first) {
+  if (!me.terms) termsGateShow();   // 2026-12-04 최초 동의
   if (CL_OPEN) api('/api/claude').then(j => { CLD.on = !!j?.on; }).catch(() => {});   // 2026-11-25 🌱 클로드 켜짐 여부
   bgm('town');   // first: 방금 받은 /api/me 결과 (자리 비운 동안 결과가 들어 있을 수 있음)
   setTimeout(() => { raidWatch(); raidCheck(); bgCheck(); jkCheck(); jpCheck(); gdRecover(); heistInit(); setTimeout(saResume, 1200); mdLoad(); setInterval(mdLoad, 5 * 60e3); }, 1500);   // 30분마다 레이드
@@ -23253,5 +23271,10 @@ showAuth('login');
   setTimeout(bootDone, 25e3);   // 혹시 멈춰도 25초 뒤에는 걷음
 }
 </script>
+<div id="termsGate" hidden role="dialog" aria-modal="true" aria-labelledby="tgTitle"><div class="tg-card"><h2 id="tgTitle">🥬 치복 온라인 이용 안내</h2>
+  <p class="muted" style="margin:0">처음 한 번만 확인할게요. 동의해야 게임을 이용할 수 있어요.</p>
+  <div class="terms"><label class="check agree"><input type="checkbox" class="tA"> <span><b>이 게임은 김치복이 팬 여러분과 소통하려고 만든 팬 게임이에요.</b> 김치복의 팬이 아니시라면 정중히 이용을 삼가 주세요.</span></label>
+        <label class="check agree"><input type="checkbox" class="tB"> <span><b>이 게임은 어느 날 갑자기 사라질 수 있어요.</b> 또한 일부 분께는 불합리하게 느껴질 수 있는 패치가 적용될 수도 있어요.</span></label>
+        <label class="tTxtL">동의하신다면 아래 칸에 <b>동의합니다</b>를 입력해 주세요<input type="text" class="tTxt" placeholder="동의합니다" autocomplete="off" maxlength="10"></label></div><p class="err" id="tgErr" role="alert"></p><button type="button" class="btn main tg-go" id="tgGo" disabled>입장하기</button><button type="button" class="btn" id="tgOut">로그아웃</button></div></div>
 </body>
 </html>

@@ -53,7 +53,8 @@ const battleDO = env => env.BATTLE.get(env.BATTLE.idFromName('main'));   // 2026
 const quizDO = env => env.QUIZ.get(env.QUIZ.idFromName('main'));   // 2026-11-21 빙고 레이스 방도 하나 (클래스 이름은 Quiz)   // 레이드 방은 하나
 
 const ORIGINS = ['https://kimchibok.pages.dev', 'https://kimchibok75-code.github.io', 'https://kimchibok.com', 'https://www.kimchibok.com', 'http://localhost:5173', 'http://127.0.0.1:5173'];
-const TERMS_VER = '2026-11-18';   // 가입 안내(개인 팬 게임·수익 없음·언제든 바뀜·운영 미흡) 판. 화면 game.html의 TERMS_VER와 같게
+const TERMS_VER = '2026-12-04';   // 2026-12-04 사용자: 최초 동의(팬 게임 · 언제든 사라질 수 있음 · 불합리하게 느껴지는 패치) — 가입 때 받고, 예전 유저는 시작할 때 한 번 (users.terms)
+// 예전 판: '2026-11-18'   // 가입 안내(개인 팬 게임·수익 없음·언제든 바뀜·운영 미흡) 판. 화면 game.html의 TERMS_VER와 같게
 const PBKDF2_ITER = 30000;            // 비밀번호 해시 반복 횟수 (무료 요금제 CPU 한도 안에서)
 const DAY = 864e5;
 const LOCK_FAILS = 5, LOCK_MS = 10 * 60e3;
@@ -219,6 +220,12 @@ async function route(req, env, url, timing, ctx) {
   const s = await auth(req, env);
   timingStage(timing, 'auth', authStart);
   if (!s.user.is_admin) { const M = await maintGet(env); if (M.on) fail(503, M.msg || MAINT_MSG); }   // 2026-11-20 점검 중(관리자만 접속 가능)
+  if (m === 'POST' && p === '/api/terms') {   // 2026-12-04 최초 동의 (예전 유저: 시작할 때 한 번)
+    const b = await readBody(req); if (b.ver !== TERMS_VER || b.txt !== '동의합니다' || !b.a || !b.b) fail(400, '안내 두 가지에 체크하고 「동의합니다」를 입력해 주세요');
+    await env.DB.batch([env.DB.prepare('UPDATE users SET terms = ? WHERE id = ?').bind(TERMS_VER, s.user.id), env.DB.prepare('INSERT INTO activity (user_id, kind, detail, at) VALUES (?, ?, ?, ?)').bind(s.user.id, 'terms', '최초 동의 ' + TERMS_VER, now())]);
+    return json({ ok: true, terms: 1 });
+  }
+  if (s.user.terms !== TERMS_VER && m === 'POST' && p !== '/api/logout') fail(403, '게임 이용 안내에 동의해야 이용할 수 있어요. 새로 고침해 주세요');   // 동의 전에는 게임 요청을 모두 막음 (읽기만 됨)
   if (m === 'GET' && p === '/api/me') { await track(env, s.user.id, req); return play(env, s.user, async (c, at, out) => { const r = dailyBonus(c, at); if (s.user.is_admin) out.adm = await admCounts(env); return r; }, undefined, undefined, timing); }
   if (m === 'POST' && p === '/api/logout') { await env.DB.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(s.tokenHash).run(); return json({ ok: true }); }
   if (m === 'POST' && p === '/api/character') return saveLook(req, env, s.user);
@@ -353,7 +360,7 @@ async function signup(req, env) {
   if (!allOk(nickChecks(nick))) fail(400, '닉네임 규칙을 확인해 주세요 (띄어쓰기 포함 2~10글자, 한글·영문·숫자·띄어쓰기)');
   if (scanBad(nick).hit) fail(400, '닉네임에 쓸 수 없는 말이 들어 있어요');
   if (!allOk(pwChecks(pw, nick))) fail(400, '비밀번호 규칙을 확인해 주세요');
-  if (b.agree !== TERMS_VER) fail(400, '가입 안내를 읽고 동의해 주세요');   // 2026-11-18 개인 팬 게임 안내 동의 (가입 화면 체크)
+  if (b.agree !== TERMS_VER || b.agreeTxt !== '동의합니다') fail(400, '안내 두 가지에 체크하고 「동의합니다」를 입력해 주세요');   // 2026-11-18 개인 팬 게임 안내 동의 (가입 화면 체크)
   const M = await maintGet(env); if (M.on) fail(503, M.msg || MAINT_MSG);
   const ipHash = await sha256('signup:' + (req.headers.get('CF-Connecting-IP') || 'local')), dev = devOf(req) || String(b.dev || ''), devHash = /^[\w-]{4,40}$/.test(dev) ? await gHash('dev:' + dev) : '';
   {   // 2026-11-20 가입 제한: 막히면 언제부터 다시 되는지 알려 줌
@@ -366,8 +373,8 @@ async function signup(req, env) {
   const salt = randB64(16), code = newCode(), t = now();
   let id;
   try {
-    const r = await env.DB.prepare('INSERT INTO users (nick, nick_key, pw_hash, pw_salt, pw_iter, rec_hash, created_at, last_login) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
-      .bind(nick, nick.toLowerCase(), await pbkdf2(pw, salt, PBKDF2_ITER), salt, PBKDF2_ITER, await sha256(normCode(code)), t, t).run();
+    const r = await env.DB.prepare('INSERT INTO users (nick, nick_key, pw_hash, pw_salt, pw_iter, rec_hash, created_at, last_login, terms) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind(nick, nick.toLowerCase(), await pbkdf2(pw, salt, PBKDF2_ITER), salt, PBKDF2_ITER, await sha256(normCode(code)), t, t, TERMS_VER).run();
     id = r.meta.last_row_id;
   } catch (e) { if (String(e).includes('UNIQUE')) fail(409, '이미 있는 닉네임이에요'); throw e; }
   await env.DB.batch([
@@ -463,7 +470,7 @@ const lifeOut = L0 => { const L = Array.isArray(L0?.cq) ? { ...L0, cq: L0.cq.map
 function meOut(user, c) {
   const h = c.hunt;
   return {
-    id: user.id, rev: c.ver, nick: user.nick, nickAt: user.nick_at || 0, admin: !!user.is_admin, gfx: c.gfx || {}, world: c._w ? { lv: c._w.lv, live: c._w.live } : null,
+    id: user.id, rev: c.ver, nick: user.nick, nickAt: user.nick_at || 0, admin: !!user.is_admin, terms: user.terms === TERMS_VER ? 1 : 0, termsVer: TERMS_VER, gfx: c.gfx || {}, world: c._w ? { lv: c._w.lv, live: c._w.live } : null,
     char: { face: c.face, body: c.body, eyes: c.eyes, hat: c.hat, hair: c.hair, hairC: c.hairC, hatHair: c.hatHair, suit: c.suit, wsk: c.wsk, intro: c.intro, title: c.title, x: c.x, y: c.y, lv: c.lv, exp: c.exp, gold: c.gold,
       str: c.str, dex: c.dex, int: c.int, luk: c.luk, points: c.points, hp: c.hp, equip: c.equip, bag: c.bag, hats: c.hats, pots: c.pots, potAt: c.potAt,
       cls: c.cls, enh: c.enh, gacha: c.gacha, preset: c.preset, acc: c._acc || [], furn: c._furn || [], life: lifeOut(c.life), presets: c.presets.map((p, i) => (i === c.preset ? { ...p, s: [c.str, c.dex, c.int, c.luk] } : p)),
