@@ -4,6 +4,8 @@
 > 마지막 정리: 2026-11-23 (사무실에서 이어서 작업하는 방법 정리 → 아래 "새 컴퓨터(사무실 등)에서 시작할 때")
 > **새 대화를 시작하면**: `git status`로 아직 안 올린 작업이 있는지 보고, 사용자가 "보관한 작업 받아 줘"라고 하면 아래 '집 ↔ 사무실 주고받기'대로.
 >
+> **2026-12-04 #118에 더해 다시 배포** (식물 섬유 `PEARL.crop` .05 → .4, Worker 8884ddc9-f81d-4124-b939-45dc3ec6b6d1 · Pages f868d4a4 · 지문 99f2b3f4 · 배포 전 D1 북마크 0000037c-00009081-00005137-7975d7db125fd30bc570296d05f7f5c0). 다음 번호 #119 (날짜가 바뀔 때)
+>
 > **2026-12-04 #118 배포** (게임 Worker 3a441fa4-ffba-4f26-8f90-358a15b98fd4 + Pages 609f0f7a, 소스 14c89ac, 화면 지문 c8ea680d, 배포 전 D1 북마크 0000037c-00001643-00005137-5d7d9325eb3cc65330f082835e3cf341, **D1 migration 0043_terms**, 다음 번호 #119):
 > - **📜 최초 동의**: `TERMS_VER` '2026-12-04' (화면 · 서버 같게), `users.terms`. 가입 = 체크 3개 + 「동의합니다」(agreeTxt). 예전 유저 = 시작할 때 `#termsGate`(닫기 없음, `termsGateShow`) → `POST /api/terms {ver, txt, a, b, c}`. 동의 전엔 서버가 `TERMS_BLOCK`(새로 시작하는 것: 사냥 · 던전 · 레이드 참가 · 뽑기 · 강화 · 분수 등)만 막음 — 하던 사냥 · 자동 생활 · 보호기 · 채집 구역 · 알바는 그대로. 예전 화면이어도 `VER_FREE`(hunt sync/leave · ldg pause/resume · saver · seen · move)는 426 안 함. 새로 고침은 전리품 던전 끝난 뒤(`reloadSoon`이 HT.ld면 기다림, 새 버전이면 자동 다음 입장 안 함)
 > - **🐾 펫샵 (관리자만, 비공개)**: game-rules `PET`(dev: true) · `petFx`(statFx · lifeXpParts · gatherSec), 서버 `/api/pet/open|gacha|pick|wear|snack|ab|abup|dev`(`petGate` = c._adm + Lv.150 또는 생활 합 300), 화면 `petSheet` 4탭(PT_TABS) · `drawPetLook`(코드 그림 10종) · 따라다님 `myPetK`(나에게만). 지도는 그대로 soon. 공개할 때: PET.dev = false + 그림 · 뽑기권 얻는 곳 · 간식(레스토랑) · 방 배경/액세서리
@@ -250,6 +252,7 @@
 - 기획 자료: life 폴더의 `생활 대규모 업데이트/`(개발 지시서·이미지 지침·시뮬 보고서·밸런스 xlsx), `plan/생활개편-기존시스템-분석/`(사전 조사 보고서)
 
 ## 꼭 지킬 것
+- **업데이트 소식(game-updates.js)은 날짜마다 번호 하나** (2026-12-04 사용자): 같은 날 배포는 그날 번호 항목에 줄을 더함. 날짜가 바뀔 때만 새 번호
 - **설명은 항상 쉬운 한국어로.** 영어로 설명하지 않기. 사용자가 해야 할 일은 "1. 어디를 → 2. 무엇을 누르기"처럼 구체적인 순서로 적기.
 - 비밀 키(OneSignal REST 키, Cloudflare 토큰 등)는 **절대 채팅에 붙여 넣게 하지 않기**. 필요하면 사용자가 터미널의 숨김 입력(`gh secret set`, `npx wrangler secret put`)으로 직접 넣게 안내.
 - 로그인, 인증 코드 입력은 사용자가 직접 함.
