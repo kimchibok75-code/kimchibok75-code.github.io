@@ -2360,6 +2360,14 @@ body.raid-man .actpad .ap-atk { display: grid !important; }   /* 2026-11-26 레�
 /* 2026-11-22 레이드 정보 접기 (휴대폰에서 화면을 가려서): 접으면 제목 줄만 */
 .raidbox .rb-min { flex: none; width: 30px; min-height: 30px; padding: 0; border-radius: 9px; border: 1.5px solid #1f1414; background: #5a3a34; color: #fff; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
 .raidbox.min { width: auto; max-width: calc(100% - 24px); padding: 5px 8px; } .raidbox.min #raidMsg, .raidbox.min #raidSk, .raidbox.min .rb-bar { display: none !important; } .raidbox.min .rb-top { flex-wrap: nowrap; } .raidbox.min .rb-top b { font-size: calc(12.5px * var(--fs)); white-space: nowrap; }
+/* 2026-12-04 사용자: 보스 레이드 상자 = 체력바 / 인원 · 자동 전투 · 나가기만 */
+body.rdboss .raidbox:not([hidden]) { display: flex; flex-direction: column; gap: 6px; padding: 7px 9px; width: min(260px, calc(100% - 24px)); }
+body.rdboss .raidbox .rb-bar, body.rdboss .raidbox.min .rb-bar { display: block !important; order: -1; margin: 0; height: 22px; }
+body.rdboss .raidbox .rb-bar span { line-height: 20px; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 6px; }
+body.rdboss .raidbox .rb-top { flex-wrap: nowrap; justify-content: flex-start; gap: 8px; }
+body.rdboss #raidTitle, body.rdboss #raidMin, body.rdboss #raidMsg, body.rdboss #raidSk, body.rdboss #raidNow, body.rdboss #saWish, body.rdboss #btBox { display: none !important; }
+body.rdboss .raidbox #raidOut { margin-left: auto; }
+body.rdboss .rcol { display: none !important; }
 .raidbox .rb-bar { display: none; position: relative; height: 18px; background: #4a3030; border-radius: 9px; overflow: hidden; margin: 6px 0; border: 1.5px solid #1f1414; }
 .raidbox .rb-bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; background: linear-gradient(90deg, #ff4a2a, #ffb02e); transition: width .4s; }
 .raidbox .rb-bar span { position: relative; display: block; text-align: center; font-size: 12px; font-weight: 800; line-height: 16px; text-shadow: 0 1px 2px #000; }
@@ -7040,7 +7048,7 @@ function enterRaid(start, boss) {
   if (me.fz) netSend({ t: 'fish', s: 0 });
   GA = null; me.tool = null; me.toolW = undefined; me.toolT = 0; me.toolBusy = false; me.fz = null; me.brag = null; me.bubble = null; me.then = null; me.afterLand = null;
   S.zoom = raidFit();   // 처음엔 맵 전체가 보이게 (2026-11-18). 휠·버튼으로 확대 가능
-  document.body.classList.add('hunting', 'raiding'); $('#raidBox').hidden = false; setPlace(`${RAID_BOSS[boss].n} 레이드`); $('#raidTitle').textContent = `${RAID_BOSS[boss].i} ${RAID_BOSS[boss].n} 레이드`; iconize($('#raidTitle'));
+  document.body.classList.add('hunting', 'raiding', 'rdboss'); $('#raidBox').hidden = false; setPlace(`${RAID_BOSS[boss].n} 레이드`); $('#raidTitle').textContent = `${RAID_BOSS[boss].i} ${RAID_BOSS[boss].n} 레이드`; iconize($('#raidTitle'));
   netSend({ t: 'hunt', on: true });
   raidConnect(); raidHud();
 }
@@ -7127,7 +7135,8 @@ function raidHud() {
   const e = (srvNow() - RD.start) / 1000, k = RD.max ? Math.max(0, RD.hp / RD.max) : 1;
   $('#raidHp').style.width = `${(k * 100).toFixed(1)}%`;
   const tl = Math.max(0, Math.ceil(RAID.max / 1000 - e));   // 2026-11-22 남은 시간 (5분 안에 못 잡으면 실패)
-  $('#raidHpT').textContent = RD.ended ? (RD.fail ? '실패' : '처치!') : e < 0 ? `${Math.ceil(-e)}초 뒤 시작` : `${Math.ceil(k * 100)}% · ⏱ ${fmtSec(tl)}`;
+  $('#raidHpT').textContent = RD.ended ? (RD.fail ? '실패' : '처치!') : e < 0 ? `${Math.ceil(-e)}초 뒤 시작` : RD.boss && RAID_BOSS[RD.boss] ? `${RD.rage ? '🔥 ' : ''}${RB().n} ${Math.ceil(k * 100)}%${lichHealing() ? ' · 💚' : ''} · ⏱ ${fmtSec(tl)}` : `${Math.ceil(k * 100)}% · ⏱ ${fmtSec(tl)}`;
+  { const bc = { ogre: '#5f9a2e, #b6e05a', lich: '#4a6cff, #9fd2ff', mirror: '#7b2ff0, #e08cff' }[RD.boss]; const bg = bc ? `linear-gradient(90deg, ${bc})` : ''; if ($('#raidHp').dataset.bg !== bg) { $('#raidHp').dataset.bg = bg; $('#raidHp').style.background = bg; } }
   if (!RD.ended && e > 0 && performance.now() - (RD.rx || RD.inAt || 0) > 6000 && !(performance.now() - (RD.rcAt || 0) < 6000)) {   // 2026-11-26 사용자: 막바지에 사람들이 멈추고 보스가 안 죽음 = 내 연결만 조용히 끊김 → 다시 붙음 (끝났으면 서버가 'gone' → 결과 받기)
     RD.rcAt = performance.now(); RD.tries = 0; const old = RD.ws; RD.ws = null; try { if (old) { old.onclose = null; old.close(); } } catch {} raidConnect();
   }
@@ -7416,7 +7425,7 @@ function exitRaid() {
   try { RD.ws?.close(); } catch {}
   me.x = RD.back.x; me.y = RD.back.y; me.path = []; me.moving = false; me.swing = 0; me.hurt = 0; RD = null; me.jz = 0; me.jfly = false; me.roof = null;
   unstickTown();   // 2026-11-29 제보: 사냥터 · 사우나 등에서 불려 가면 그곳 좌표가 돌아올 자리로 남아 마을 물 위에 나타났음 → 막힌 곳이면 가장 가까운 빈 땅으로
-  document.body.classList.remove('hunting', 'raiding', 'hunt-auto'); $('#raidBox').hidden = true; loadZoom(); cam = { x: me.x, y: me.y }; syncBars();
+  document.body.classList.remove('hunting', 'raiding', 'hunt-auto', 'rdboss'); $('#raidBox').hidden = true; loadZoom(); cam = { x: me.x, y: me.y }; syncBars();
   netSend({ t: 'hunt', on: false }); netGo();
   let back = -1; try { back = +(localStorage.getItem('cbt-raidback') ?? -1); localStorage.removeItem('cbt-raidback'); } catch {}
   if (FIELDS[back]) setTimeout(() => huntBack(back), 700);
@@ -11521,7 +11530,7 @@ function renderRaid(now) {
   for (const f of RD.floats) { ctx.globalAlpha = Math.min(1, (1 - f.t) * 2.5) * DMA(); ctx.font = `900 ${f.size}px "IBM Plex Sans KR", sans-serif`; ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(31,42,58,.9)'; const y = f.y - f.t * 40; ctx.strokeText(f.text, f.x, y); ctx.fillStyle = f.color; fillTextIco(ctx, f.text, f.x, y); }
   ctx.globalAlpha = 1;
   raidIntro(e);
-  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); raidHpBar(W / 2, raidHpTop(), e, RHB.w, PHONE ? 18 : 22);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); if (!document.body.classList.contains('rdboss')) raidHpBar(W / 2, raidHpTop(), e, RHB.w, PHONE ? 18 : 22);   /* 2026-12-04 보스 레이드는 레이드 상자 안 체력바 */
   if (RD.lflash > 0) { ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = `rgba(225,245,255,${RD.lflash * 1.3})`; ctx.fillRect(0, 0, W, H); }   // 서리 폭발 번쩍
   // 맞으면 화면 가장자리 빨갛게
   if (RD.flash > 0) { ctx.setTransform(DPR, 0, 0, DPR, 0, 0); const g = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .3, W / 2, H / 2, Math.max(W, H) * .7); g.addColorStop(0, 'rgba(255,0,0,0)'); g.addColorStop(1, `rgba(255,40,30,${RD.flash * 1.4})`); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
@@ -16538,7 +16547,7 @@ function menuDotSync() { const a = $('#admBtn'), on = (!a.hidden && !!a.dataset.
 var PAD_COVER = 0;   // 휴대폰에서 아래 창이 가리는 높이 (follow가 지도 맨 아래도 보이게 씀)
 function padPos() { const p = $('#panel'); if (!p) return; const r = p.getBoundingClientRect(), dock = r.height && r.width >= innerWidth * .9, b = dock ? Math.max(0, innerHeight - r.top) : 0;   /* 2026-11-24 아래에 붙은 창(휴대폰 세로)일 때만. 가로 휴대폰·태블릿은 캐릭터창이 왼쪽 세로 줄이라 예전엔 화면 높이 전체만큼 올라가 점프·공격 버튼이 화면 밖으로 사라졌음 */ PAD_COVER = b; document.documentElement.style.setProperty('--padb', Math.round(b) + 'px'); }
 addEventListener('resize', padPos); try { new ResizeObserver(padPos).observe($('#panel')); } catch {}
-setInterval(() => { padPos(); try { document.body.classList.toggle('panel-open', $('#panel').classList.contains('open')); document.body.classList.toggle('chat-open', $('#chat').classList.contains('expanded') || $('#chat').contains(document.activeElement) && document.activeElement.matches('input, textarea') && (!PHONE || (visualViewport?.height || innerHeight) < innerHeight - 120));   /* 2026-11-25 휴대폰은 키보드가 떠 있을 때만 (뒤로 가기로 키보드만 내리면 입력칸 포커스가 남아 버튼이 계속 숨었음) */   /* 2026-11-25 건의: 채팅을 접은 뒤에도 접기 버튼에 포커스가 남아 점프·공격 버튼이 숨던 것 → 입력칸일 때만 */ menuDotSync(); document.body.classList.toggle('raiding', !!RD); document.body.classList.toggle('hunt-auto', !!HT && !HT.manual); document.body.classList.toggle('ingame', !$('#app').hidden && !S.away); document.body.classList.toggle('modal-open', !modal.hidden); if (RD && !$('#autoChip').hidden) $('#autoChip').hidden = true;   /* 2026-11-25 레이드 중엔 자동 생활 칩 숨김 */ padIcon(); $('#apUse').classList.toggle('off', !spaceTarget()); auSync(); } catch {} }, 250);
+setInterval(() => { padPos(); try { document.body.classList.toggle('panel-open', $('#panel').classList.contains('open')); document.body.classList.toggle('chat-open', $('#chat').classList.contains('expanded') || $('#chat').contains(document.activeElement) && document.activeElement.matches('input, textarea') && (!PHONE || (visualViewport?.height || innerHeight) < innerHeight - 120));   /* 2026-11-25 휴대폰은 키보드가 떠 있을 때만 (뒤로 가기로 키보드만 내리면 입력칸 포커스가 남아 버튼이 계속 숨었음) */   /* 2026-11-25 건의: 채팅을 접은 뒤에도 접기 버튼에 포커스가 남아 점프·공격 버튼이 숨던 것 → 입력칸일 때만 */ menuDotSync(); document.body.classList.toggle('raiding', !!RD); document.body.classList.toggle('rdboss', !!RD && !(RD.bg || RD.jp || RD.jl || RD.sa || RD.jk || RD.gd));   /* 2026-12-04 보스 레이드 = 체력바 + 인원 · 자동 · 나가기만, 오른쪽 버튼 숨김 */ document.body.classList.toggle('hunt-auto', !!HT && !HT.manual); document.body.classList.toggle('ingame', !$('#app').hidden && !S.away); document.body.classList.toggle('modal-open', !modal.hidden); if (RD && !$('#autoChip').hidden) $('#autoChip').hidden = true;   /* 2026-11-25 레이드 중엔 자동 생활 칩 숨김 */ padIcon(); $('#apUse').classList.toggle('off', !spaceTarget()); auSync(); } catch {} }, 250);
 {
   const J = $('#apJump'), A = $('#apAtk'), U = $('#apUse'), Si = $('#apSit'); let held = null;
   for (const el of [J, A, U]) el.addEventListener('touchstart', e => e.preventDefault(), { passive: false });   // 빠르게 두 번 눌러도 화면이 확대·이동되지 않게 (채팅창이 올라가 보이던 문제)
