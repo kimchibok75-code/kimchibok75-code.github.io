@@ -9244,6 +9244,7 @@ $('#hbLdAutoChk').onchange = ldAutoChanged;
 function ldAutoStop() { clearInterval(LDA.t); LDA.t = 0; }
 async function ldGo() {
   if (HT || RD) { toast('사냥터를 나온 뒤에 들어갈 수 있어요'); return false; }
+  if (SV.on) await svWake();   // 2026-12-04 버그: 결과 창에서 기다리다 화면 보호기가 켜진 채 자동 입장하면 서버가 화면 보호기로 보고 잡은 몬스터를 안 쳐 줬음 → 들어가기 전에 깨움
   const j = await act('/api/ldg/run', {}); if (!j?.ldg) return false; closeModal(); closePanel(); const f = FIELDS[j.ldg.f];
   sysMsg(`🎁 전리품 던전 (${f.i} ${f.n})에 들어왔어요! ${LOOTDG.sec}초 동안 일반 몬스터 전리품 기본 ${Math.round(DROP_KILL.p * LOOTDG.mul * 100)}%${LDA.on ? ` · 🔁 자동 입장 (남은 티켓 ${ldLeft()}장)` : ''}`); toast(`🎁 전리품 던전: ${f.n}`); return true;
 }
