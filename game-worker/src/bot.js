@@ -46,6 +46,8 @@ export const cute = t => { t = String(t || ''); return Math.random() < .65 ? (t 
 async function say(env, u, row, text) { const tx = cute(text).slice(0, 60); await town(env, { op: 'say', text: tx, lv: row.lv }); await env.DB.prepare('INSERT INTO chat_log (user_id, nick, ch, text, at) VALUES (?, ?, ?, ?, ?)').bind(u.id, u.nick, 'all', tx, now()).run().catch(() => {}); }   // 2026-12-04 사용자: 채팅 기록에도 남김 (관리자 화면 채팅 검색)
 
 const LINES = {
+  // 2026-12-04 사용자: 다음 일로 넘어갈 때 '마을 구경 가 볼까~!' 같은 한마디 (go)
+  go: { hunt: ['다시 사냥 가 볼까~!', '이제 사냥하러 가 볼까요~!', '몬스터 잡으러 가 볼까~!', '클로드 사냥 갑니다!'], life: ['이제 낚시하러 가 볼까~!', '나무 좀 캐러 가 볼까~!', '텃밭 보러 가 볼까요~!', '클로드 낚시 갑니다! 🎣'], town: ['마을 구경 가 볼까~!', '잠깐 마을 한 바퀴 돌아볼까~!', '광장 구경 가 볼까요~!', '클로드 마을 산책 갑니다!'] },
   hunt: ['사냥 다녀올게요! 🗡️', '클로드 사냥 갑니다!', '몬스터 잡으러 출발~!', '레벨 올리러 가요 💪', '클로드 출동합니다!', '오늘도 열심히 잡아 볼게요'],
   life: ['클로드 낚시 갑니다! 🎣', '생활 레벨도 올려야죠 🌲', '텃밭도 챙기고 나무도 캐고!', '나무꾼 클로드 출근합니다!', '오늘은 대어 낚아 올게요'],
   town: ['마을 구경 중이에요 🙂', '다들 뭐 하고 계세요?', '분수 한 번 빌어 볼까…', '오늘 날씨 좋네요 ☀️', '클로드AI예요. 같이 놀아요!', '클로드 마을 산책 갑니다!', '저 왔어요~'],
@@ -133,7 +135,7 @@ export async function botTick(env, store) {
     if (c.hunt) await act(env, u, '/api/hunt/leave', {});
     const next = S.mode === 'hunt' ? 'life' : S.mode === 'life' ? 'town' : 'hunt';
     S.mode = next; S.until = t + rnd(...BOT[next]) * 60e3; S.sv = 0; S.au = 0;
-    if (t > (S.sayAt || 0) && Math.random() < .5) { S.sayAt = t + 8 * 60e3; C = await charOf(env, u); await say(env, u, C.row, pick(LINES[next])); }
+    if (Math.random() < .85) { S.sayAt = t + 3 * 60e3; C = await charOf(env, u); await say(env, u, C.row, pick(Math.random() < .7 ? LINES.go[next] : LINES[next])); }
   }
   C = await charOf(env, u);
   if (S.mode === 'hunt') {
@@ -164,7 +166,7 @@ const FISH_W = (() => { const x0 = Math.floor(FISH_AT.x / T), y0 = Math.floor(FI
 async function guide(env, u, S, t) {
   const C = await charOf(env, u); if (!C) return false; const c = C.c, P = guideProg(c); if (!P) return false;
   const id = P.q[0];
-  if (P.ok) { const r = await act(env, u, '/api/guide/claim', {}); if (!r.error && Math.random() < .35) await say(env, u, C.row, `가이드 「${P.q[2]}」 했어요! 📘`); return false; }
+  if (P.ok) { const r = await act(env, u, '/api/guide/claim', {}); return false; }   /* 2026-12-04 사용자: 가이드 한 건 말 안 함 (시끄러움) */
   const mark = () => act(env, u, '/api/guide/mark', { k: P.q[4] }), town = G_TOWN.has(id);
   if (town && (c.hunt || S.raid)) return true;   // 마을로 돌아온 뒤에
   if (town && c.life?.sv) await act(env, u, '/api/saver', { on: 0 });
@@ -193,7 +195,7 @@ async function guide(env, u, S, t) {
     case 'house': {
       const hs = (await env.DB.prepare('SELECT x, y FROM houses WHERE user_id != ?').bind(u.id).all()).results; let spot = null;
       for (let k = 0; k < 400 && !spot; k++) { const x = Math.floor(rnd(2, DW - 4)), y = Math.floor(rnd(2, DH - 4)); if (!canHouseD(x, y, hs)) spot = [x, y]; }
-      if (spot) { const r = await act(env, u, '/api/house/build', { x: spot[0], y: spot[1], roof: Math.floor(rnd(0, 6)) }); if (!r.error) await say(env, u, C.row, '치복동에 제 집 지었어요! 놀러 오세요 🏡'); }
+      if (spot) { const r = await act(env, u, '/api/house/build', { x: spot[0], y: spot[1], roof: Math.floor(rnd(0, 6)) }); }
       break; }
   }
   return town;
