@@ -220,7 +220,10 @@ const FILES = { town: { src: 'assets/audio/town.mp3', v: .75 },
   // 2026-11-20 사냥터 4곳 · 레이드 2종 (원본: 텍스쳐 템플릿/내 디자인/배경음/)
   'hunt-plain': { src: 'assets/audio/hunt-plain.mp3', v: .75 }, 'hunt-mine': { src: 'assets/audio/hunt-mine.mp3', v: .75 }, 'hunt-swamp': { src: 'assets/audio/hunt-swamp.mp3', v: .75 }, 'hunt-forest': { src: 'assets/audio/hunt-forest.mp3', v: .75 },
   'hunt-canyon': { src: 'assets/audio/hunt-canyon.mp3', v: .75 }, 'hunt-factory': { src: 'assets/audio/hunt-factory.mp3', v: .75 },
-  'raid-rdragon': { src: 'assets/audio/raid-rdragon.mp3', v: .75 }, 'raid-ogre': { src: 'assets/audio/raid-ogre.mp3', v: .75 } };
+  'raid-rdragon': { src: 'assets/audio/raid-rdragon.mp3', v: .75 }, 'raid-ogre': { src: 'assets/audio/raid-ogre.mp3', v: .75 },
+  // 2026-12-04 사냥터 2곳 · 레이드 2종 (원본: 텍스쳐 템플릿/브금/)
+  'hunt-clock': { src: 'assets/audio/hunt-clock.mp3', v: .75 }, 'hunt-library': { src: 'assets/audio/hunt-library.mp3', v: .75 },
+  'raid-lich': { src: 'assets/audio/raid-lich.mp3', v: .75 }, 'raid-mirror': { src: 'assets/audio/raid-mirror.mp3', v: .75 } };
 const FA = {};
 function fileOf(mode) {
   const f = FILES[mode]; if (!f || !A) return null;
