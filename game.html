@@ -684,6 +684,8 @@ body.hunting .gather-board { display: none !important; }   /* 2026-12-04 사용�
 .hb2.min .hb-ld-auto:not([hidden]) { display: none; }
 .hb-ld-auto input, .lda-box input { width: 16px; height: 16px; margin: 0; accent-color: #7a52c7; }
 .lda-box label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+body.lding #huntBox { display: none !important; }   /* 2026-12-04 사용자: 전리품 던전은 현황판 없이 (끝나면 결과 창) */
+#ldQuit { pointer-events: auto; margin-top: 6px; font: inherit; font-weight: 800; font-size: 13px; padding: 5px 14px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,.55); background: rgba(255,255,255,.14); color: #fff; cursor: pointer; } #ldQuit:hover { background: rgba(255,255,255,.26); }
 #ldBig { position: fixed; left: 50%; top: 58px; transform: translateX(-50%); z-index: 30; pointer-events: none; text-align: center; padding: 6px 22px 8px; border-radius: 16px; background: rgba(40, 20, 70, .72); color: #fff; box-shadow: 0 4px 14px rgba(0,0,0,.3); } #ldBig b { display: block; font-size: 40px; line-height: 1.05; font-variant-numeric: tabular-nums; letter-spacing: 1px; text-shadow: 0 2px 0 #4a2a86; } #ldBig small { display: block; font-size: 13px; opacity: .92; margin-top: 2px; } #ldBig.hot b { color: #ff8a7a; animation: ldHot 1s infinite; } #ldBig.boss b { color: #ffd45a; } @keyframes ldHot { 50% { transform: scale(1.08); } } @media (max-width: 760px) { #ldBig { top: 96px; padding: 4px 14px 6px; } #ldBig b { font-size: 30px; } #ldBig small { font-size: 11px; } }   /* 2026-12-02 전리품 던전 큰 남은 시간 */
 .ld3-tl { position: relative; height: 54px; margin: 22px 8px 4px; } .ld3-tl::before { content: ""; position: absolute; left: 0; right: 0; top: 22px; height: 10px; border-radius: 6px; background: linear-gradient(90deg, #cdb8f2, #8f63d8); }
 .ld3-boss, .ld3-st { position: absolute; top: 0; transform: translateX(-50%); display: grid; justify-items: center; gap: 22px; } .ld3-st { transform: none; } .ld3-boss b { font-size: 13px; background: #fff3c4; border: 1.5px solid #e2b84a; border-radius: 999px; padding: 1px 8px; white-space: nowrap; } .ld3-boss:last-child, .ld3-boss[style*="100%"] { transform: translateX(-90%); } .ld3-tl small { font-size: 11.5px; color: var(--ink-soft); white-space: nowrap; } .ld3-st small { margin-top: 38px; }
@@ -9336,9 +9338,9 @@ function ldBoss() {   // 보스 한 마리 (나오면 바로 덤빔). 서버가 
   fxRing(m.x, m.y - 20, '#ffb020', 80, .6); fxBurst(m.x, m.y - 20, '#ffd45a', 30, 260, 4);
 }
 function ldBig(left, nb, live, mm) {   // 화면 위 가운데 큰 남은 시간 (전리품 던전)
-  let el = $('#ldBig'); if (!el) { el = document.createElement('div'); el.id = 'ldBig'; document.body.appendChild(el); }
+  let el = $('#ldBig'); if (!el) { el = document.createElement('div'); el.id = 'ldBig'; el.innerHTML = '<div class="ld-t"></div><button type="button" id="ldQuit">🚪 퇴장하기</button>'; document.body.appendChild(el); $('#ldQuit').onclick = ldQuit; }   /* 2026-12-04 사용자: 현황판 대신 가운데 아래 퇴장 버튼 */
   el.className = left > 0 && left <= 30 ? 'hot' : left <= 0 ? 'boss' : '';
-  el.innerHTML = left > 0 ? `<b>${mm(left)}</b><small>${LDA.on ? `🔁 자동 입장 · 티켓 ${ldLeft()}장 · ` : ''}🎒 전리품 ${Object.values(HT.loot || {}).reduce((a, q) => a + q, 0)}개 · 남은 시간${nb != null ? ` · 👑 보스까지 ${mm(nb)}` : ''}${live ? ` · 보스 ${live}마리` : ''}</small>` : `<b>${live ? `👑 ${live}` : '🎉'}</b><small>${live ? `남은 보스를 잡으면 끝!` : '던전 끝!'}</small>`;
+  el.querySelector('.ld-t').innerHTML = left > 0 ? `<b>${mm(left)}</b><small>${LDA.on ? `🔁 자동 입장 · 티켓 ${ldLeft()}장 · ` : ''}🎒 전리품 ${Object.values(HT.loot || {}).reduce((a, q) => a + q, 0)}개 · 남은 시간${nb != null ? ` · 👑 보스까지 ${mm(nb)}` : ''}${live ? ` · 보스 ${live}마리` : ''}</small>` : `<b>${live ? `👑 ${live}` : '🎉'}</b><small>${live ? `남은 보스를 잡으면 끝!` : '던전 끝!'}</small>`;
   el.style.display = '';
 }
 function ldBigOff() { const el = $('#ldBig'); if (el) el.style.display = 'none'; }
@@ -9350,6 +9352,13 @@ function ldTick() {   // 현황판 갱신마다 (1초쯤): 남은 시간 · 보�
   ldBig(left, nx != null ? Math.max(0, Math.ceil(nx - el)) : null, live, mm);   // 2026-12-02 사용자: 남은 시간 크게
   $('#hbBoss').textContent = left > 0 ? (nx != null ? `👑 보스까지 ${mm(Math.max(0, Math.ceil(nx - el)))}` : '🎁 남은 시간') : live ? '👑 남은 보스' : '🎉 던전 끝!'; $('#hbBossT').textContent = left > 0 ? mm(left) : live ? `${live}마리` : ''; $('#hbBossBar').style.width = `${Math.min(100, el / LOOTDG.sec * 100)}%`;   /* 2026-12-02 새 현황판 */
   if (left <= 0 && HT.ldW >= W.length && !live && !HT.ldEnd) { HT.ldEnd = 1; setTimeout(ldFinish, 1200); }   // 2026-12-02 사용자: 10분이 지나도 남은 보스를 다 잡아야 끝
+}
+async function ldQuit() {   // 2026-12-04 사용자: 전리품 던전 일찍 나가기 (잡은 만큼 받고, 자동 입장은 멈춤)
+  if (!HT?.ld || HT.ldEnd || huntBusy) return;
+  if (!(await ask('지금 나가면 남은 시간은 사라지고, 지금까지 잡은 만큼만 받아요. 자동 입장도 멈춰요.', { title: '🚪 전리품 던전 퇴장', ok: '퇴장하기', no: '계속하기' }))) return;
+  if (!HT?.ld || HT.ldEnd) return; HT.ldEnd = 1; ldAutoStop(); LDA.on = false; huntBusy = true;
+  try { const j = await api('/api/hunt/leave', {}); took(j); if (HT) exitHuntView(); if (j.summary) ldResult(j.summary, false); }
+  catch (x) { toastErr(x); if (HT) HT.ldEnd = 0; } finally { huntBusy = false; }
 }
 async function ldFinish() {
   if (!HT?.ld) return; huntBusy = true;
@@ -11564,7 +11573,7 @@ function enterHunt(h) {
   me.sit = -1; me.x = HW * T / 2; me.y = HH * T / 2; me.path = []; me.moving = false; cam = { x: me.x, y: me.y };
   for (let i = 0; i < INCENSE.base + incLv(me); i++) spawnMon(false);   // 2026-11-21 사냥꾼 쉼터 향로: 단계마다 +1마리
   if (HT.ld) for (let i = 0; i < HT.ldB; i++) ldBoss();
-  document.body.classList.add('hunting', 'hunt-auto'); $('#huntBox').hidden = false; $('#hbField').textContent = HT.ld ? '전리품 던전' : f.n.split(' ')[0]; $('#hbField').title = f.n; { const hid = (() => { try { return localStorage.getItem('cbt-hbset') === '0'; } catch { return false; } })(); $('#hbSet').hidden = hid; $('#huntBox').classList.toggle('setop', !hid); $('#hbSetBtn').textContent = hid ? '⚙ 전투 설정' : '설정 닫기'; }
+  document.body.classList.add('hunting', 'hunt-auto'); document.body.classList.toggle('lding', !!h.ld); $('#huntBox').hidden = false; $('#hbField').textContent = HT.ld ? '전리품 던전' : f.n.split(' ')[0]; $('#hbField').title = f.n; { const hid = (() => { try { return localStorage.getItem('cbt-hbset') === '0'; } catch { return false; } })(); $('#hbSet').hidden = hid; $('#huntBox').classList.toggle('setop', !hid); $('#hbSetBtn').textContent = hid ? '⚙ 전투 설정' : '설정 닫기'; }
   setPlace(f.n);
   const sp = HT.ld ? 10e3 : 60e3; clearInterval(syncT); syncT = setInterval(huntSync, sp);   /* 2026-12-02 사용자: 전리품 던전은 10초마다 (전리품이 잡는 대로 바로 보이게) */   /* 2026-11-25 nextSync = 다음 정기 서버 갱신 (현황판 표시) */   // 서버는 90초까지 100%로 쳐 줌
   netSend({ t: 'hunt', on: true });
@@ -11577,7 +11586,7 @@ function exitHuntView() {
   bgm('town');
   clearInterval(syncT); syncT = null;
   clearTimeout(HT?.rewardTimer);
-  document.body.classList.remove('hunting', 'hunt-man', 'hunt-auto'); $('#huntBox').hidden = true; $('#hbLdAuto').hidden = true;
+  document.body.classList.remove('hunting', 'hunt-man', 'hunt-auto', 'lding'); $('#huntBox').hidden = true; $('#hbLdAuto').hidden = true;
   HT = null; loadZoom(); me.path = []; me.moving = false; me.swing = 0; cam = { x: me.x, y: me.y }; syncBars();
   netSend({ t: 'hunt', on: false }); netGo();
   try { if (sessionStorage.getItem('cbt-raidgather')) gatherBackAfterRaid(); } catch {}   // 2026-12-04 채집 구역에서 왔으면 그 자리로
