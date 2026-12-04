@@ -798,7 +798,7 @@ const ENH_BRAG = 25;   // 2026-11-28 사용자: 이 강화 단계부터 성공�
 const GAME = {
   ...Object.fromEntries(['post', 'accept', 'submit', 'leave', 'cancel', 'claim', 'offer', 'raise'].map(action => [
     '/api/guild/' + action, (c, b, at, out, env, user, ctx) => {
-      townOnly(c);
+      /* 2026-12-04 사용자: 사냥 중에도 됨 (퀵 메뉴) */
       return guildAction(action, c, b, at, env, user, text => {
         ctx.waitUntil(toRooms(env, { act: 'brag', text }));
       });
@@ -885,7 +885,7 @@ const GAME = {
   // 가챠센터: 무기 뽑기 · 방어구 뽑기 (1회 / 10회)
   // 2026-11-20 리뉴얼: 뽑은 장비는 모두 가방(c.bag)에 남음 → 화면에서 칸마다 착용을 고르고 /api/gacha/done
   '/api/gacha/pull'(c, b, at, out, env, user) {
-    townOnly(c);
+    /* 2026-12-04 사용자: 사냥 중에도 됨 (퀵 메뉴) */
     if (c.bag.length) fail(400, '먼저 지난 뽑기 결과를 골라 주세요');
     const box = b.box, n = Number(b.n);
     if (!own(GACHA, box) || !PULL_NS.includes(n)) fail(400, '잘못된 요청이에요');
@@ -920,7 +920,7 @@ const GAME = {
   // ───── 2026-11-24 장비 옵션 변경권 · 장비 가방 ─────
   // 옵션 변경: {slot, k: 1|2|3, lines: [줄 번호]} (k 1은 모든 줄). 화려한(3)은 결과를 life.rrp에 두고 /api/gear/reroll-pick으로 줄마다 예전·새 옵션을 골라 정함
   '/api/gear/reroll'(c, b) {
-    townOnly(c);
+    /* 2026-12-04 사용자: 사냥 중에도 됨 (퀵 메뉴) */
     const slot = String(b.slot || ''), it = own(SLOTS, slot) ? c.equip[slot] : null; if (!it) fail(400, '그 칸에 착용 장비가 없어요');
     const n = (it.o || []).length; if (!n) fail(400, '옵션이 없는 장비예요 (빈약 등급)');
     const k = [1, 2, 3].includes(+b.k) ? +b.k : 0; if (!k) fail(400, '변경권을 골라 주세요');
@@ -937,7 +937,7 @@ const GAME = {
   },
   // 2026-11-25 ⬆️ 등급 업 {slot}: 주문서 1장 → 성공(한 등급 위, 옵션 줄이 늘면 새 옵션 추가) · 실패(그대로) · 파괴(장비 사라짐)
   '/api/gear/gradeup'(c, b) {
-    townOnly(c);
+    /* 2026-12-04 사용자: 사냥 중에도 됨 (퀵 메뉴) */
     const slot = String(b.slot || ''), it = own(SLOTS, slot) ? c.equip[slot] : null; if (!it) fail(400, '그 칸에 착용 장비가 없어요');
     const to = gradeNext(it.g); if (!to) fail(400, '이미 신화 등급이에요');
     if (c.life.rrp?.slot === slot) fail(400, '먼저 화려한 변경권 결과를 골라 주세요');
@@ -1025,7 +1025,7 @@ const GAME = {
   // 스킬 뽑기 1회·10회: 직업 상관없이 18종 중에서. 같은 스킬이 또 나오면 모은 장 수가 늘어 레벨이 자동으로 오름
   // 뽑기 레벨(뽑은 횟수)이 오르면 값이 오르고 전설 확률도 오름. 최고 레벨(10)인 스킬이 또 나오면 그 1회 값의 30%를 골드로 돌려줌
   '/api/skill/pull'(c, b) {
-    townOnly(c);
+    /* 2026-12-04 사용자: 사냥 중에도 됨 (퀵 메뉴) */
     const n = Number(b.n); if (!PULL_NS.includes(n)) fail(400, '잘못된 요청이에요');
     if (skAllMax(c)) fail(400, '모든 스킬이 최고 레벨이라 더 뽑을 수 없어요');
     const g0 = skGachaInfo(c.life.skg || 0), cost = skCostN(c.life.skg || 0, n);
@@ -1128,7 +1128,7 @@ const GAME = {
   },
   // 대장간: 장비 칸(슬롯)을 강화. 장비를 바꿔도 강화 단계는 그대로
   '/api/enhance'(c, b, at, out, env, user) {
-    townOnly(c);
+    /* 2026-12-04 사용자: 사냥 중에도 됨 (퀵 메뉴) */
     const slot = String(b.slot || ''); if (!own(SLOTS, slot)) fail(400, '없는 칸이에요');
     const l = c.enh[slot] || 0; if (l >= ENH_MAX) fail(400, `이미 최대 강화(+${ENH_MAX})예요`);
     if (enhNeed(l) > c.lv) fail(400, `+${l + 1} 강화는 캐릭터 Lv.${enhNeed(l)}부터 할 수 있어요`);   // 2026-11-28 사용자: +21부터 레벨 제한
@@ -1326,7 +1326,7 @@ const GAME = {
     return { lskin: { part, id } };
   },
   '/api/skin'(c, b) {
-    townOnly(c);
+    /* 2026-12-04 사용자: 사냥 중에도 됨 (퀵 메뉴) */
     const id = String(b.id || '');
     if (id.startsWith('eye:')) {   // 눈 모양 스킨
       const e = EYE_SKINS.find(x => 'eye:' + x.id === id && x.price); if (!e) fail(400, '없는 스킨이에요');
@@ -1391,7 +1391,7 @@ const GAME = {
   '/api/gdg/sweep'(c, b, at) {
     if (!c.equip?.[c.cls || 'sword']) fail(400, '무기를 끼지 않아 공격할 수 없어요. 캐릭터창 → 장비에서 무기를 끼워 주세요');   /* 2026-11-25 무기 없으면 못 들어감 */ 
     if (GDG_LOCK && !c._adm) fail(400, '황금 던전은 점검 중이에요. 곧 다시 열려요');   // 2026-11-24 관리자는 점검 중에도 (개발자 버튼)
-    townOnly(c);
+    /* 2026-12-04 사용자: 사냥 중에도 됨 (퀵 메뉴) */
     const g = gdgTicket(c, at); if (!g.best) fail(400, '아직 다 물리친 스테이지가 없어요. 먼저 한 번 도전해 주세요');
     const gold = gdgSweep(g.best); g.n--; c.gold += gold; cntAdd(c, 'gdgG', gold);
     return { gdgSweep: { gold, best: g.best, left: g.n }, log: ['gdg-sweep', `${g.best}단계 +${gold}`] };
@@ -1578,7 +1578,7 @@ const GAME = {
   },
   '/api/wolf'(c, b) { const v = Number(b.k); if (!Number.isInteger(v) || v < 1 || v > WOLF_PET.n) fail(400, '없는 늑대예요'); if (jobOf(c) !== 'wildhunter') fail(400, '와일드헌터만 늑대를 고를 수 있어요'); c.life.wolf = v; },   // 2026-11-23 동행 늑대
   '/api/acc/buy'(c, b) {   // 2026-11-26 악세사리 사기 (값은 가진 악세사리 수만큼 두 배씩) → 바로 낌
-    townOnly(c); const a = ACCS.find(x => x.id === String(b.id || '')); if (!a) fail(400, '없는 악세사리예요');
+    const a = ACCS.find(x => x.id === String(b.id || '')); if (!a) fail(400, '없는 악세사리예요');
     const key = 'acc:' + a.id; if (c.hats.includes(key)) fail(400, '이미 가지고 있어요');
     const cost = accCost(c.hats); spend(c, cost, 'skinG'); c.hats.push(key);
     c.life.acc = { ...(c.life.acc || {}), [a.t]: a.id }; return { cost, log: ['acc', a.id, cost] };
@@ -1611,7 +1611,7 @@ const GAME = {
   },
   // 물고기 가방 팔기 (낚시점): ks = 팔 물고기 번호들. 확인 창의 값(want)과 다르면 거절 (그 사이 바뀐 경우)
   '/api/fish/sell'(c, b) {
-    townOnly(c); const bag = fishBag(c), ks = Array.isArray(b.ks) ? new Set(b.ks.map(Number).filter(Number.isInteger)) : null;
+    const bag = fishBag(c), ks = Array.isArray(b.ks) ? new Set(b.ks.map(Number).filter(Number.isInteger)) : null;
     if (!ks || !ks.size) fail(400, '팔 물고기를 골라 주세요');
     const sold = bag.filter(f => ks.has(f.k)); if (sold.length !== ks.size) fail(400, '가방에 없는 물고기가 있어요. 다시 열어 주세요');
     const gold = sold.reduce((a, f) => a + f.p, 0); if (Number.isFinite(b.want) && b.want !== gold) fail(400, '값이 바뀌었어요. 다시 확인해 주세요');
@@ -1833,7 +1833,7 @@ const GAME = {
     const [f] = bag.splice(i, 1); if (A[u]) bag.push(A[u]); A[u] = f; houseRoomReset(user.id); return { aq: f };
   },
   async '/api/house/up'(c, b, at, out, env, user) {
-    townOnly(c);
+    /* 2026-12-04 사용자: 사냥 중에도 됨 (퀵 메뉴) */
     const h = c.life.house; if (!h) fail(400, '먼저 집을 지어 주세요');
     const nx = HOUSE_TIERS[(h.lv || 0) + 1]; if (!nx) fail(400, '이미 가장 높은 단계예요');
     const cost = nx.cost;
