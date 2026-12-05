@@ -17889,14 +17889,13 @@ function openLifeBag(tab = LB.tab, keep) {
     const raw = loot ? [] : ['wood', 'stone'].filter(k => (L.res?.[k] || 0) > 0);
     const S2 = [...(raw.length ? [['🧱 기본 자원', raw]] : []), ...groups.map(([label, match]) => [label, MATS.filter(m => match(m) && matQty(me, m.id) > 0).map(m => m.id)]).filter(([, I]) => I.length)];
     const all = S2.flatMap(([, I]) => I); if (!all.length) return head(loot ? '⚔️' : '🛠️', loot ? '전리품' : '제작 재료', '0', '종') + none(loot ? '전리품이 없어요 · 사냥터 · 전리품 던전에서 모아요' : '제작 재료가 없어요 · 벌목 · 채광으로 모아요');
-    const val = all.reduce((a, id) => a + (MAT_BY[id]?.v || 0) * qtyOf(id), 0);
-    return head(loot ? '⚔️' : '🛠️', loot ? '전리품' : '제작 재료', nf(all.length), '종', `<div class="lb3-stat"><span>모두 <b>${man(all.reduce((a, id) => a + qtyOf(id), 0))}개</b></span><span>기준 가치 <b class="g">🪙 ${man(val)}</b></span></div>`)
+    return head(loot ? '⚔️' : '🛠️', loot ? '전리품' : '제작 재료', nf(all.length), '종')
       + (all.includes(selK) ? matDet(selK) : '') + S2.map(([t, I]) => sec(t, `${I.length}종`, grid(I.map(matTile)))).join('');
   };
   const cookH = () => {
     const A = Object.values(MAT_BY).filter(m => m.type === '식재료' && matQty(me, m.id) > 0).map(m => m.id);
     if (!A.length) return head('🥬', '요리 재료', '0', '종') + none('요리 재료가 없어요 · 레스토랑에서 물고기 · 작물을 손질해요');
-    return head('🥬', '요리 재료', nf(A.length), '종', `<div class="lb3-stat"><span>모두 <b>${man(A.reduce((a, id) => a + qtyOf(id), 0))}개</b></span><span>레스토랑 요리에 써요</span></div>`)
+    return head('🥬', '요리 재료', nf(A.length), '종')
       + (A.includes(selK) ? matDet(selK, FOOD_BY[selK] ? btn(`eat:${selK}`, '🍽️ 먹기', 1) : '') : '') + sec('🥬 식재료', `${A.length}종`, grid(A.map(matTile)));
   };
   // 🌟 전설 요리
