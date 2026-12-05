@@ -2,13 +2,14 @@
 //   - 플레이어가 버튼을 누를 때와 같은 서버 기능(GAME)을 play()로 불러서 함 → 규칙 · 비용 · 보상이 모두 같음
 //   - 사냥 · 생활은 화면 보호기와 같은 방식(/api/saver 신호)으로 서버가 계산 (효율도 화면 보호기와 같음)
 //   - 마을 방(Town)에는 가짜 접속자로 보임 (act 'bot'), 레이드는 레이드 방이 1초마다 대신 움직이고 때림 (raid.js bot)
-//   - 경매장 · 모험가 길드는 쓰지 않음, 랭킹에는 들어감
+//   - 경매장은 쓰지 않음, 랭킹에는 들어감. 모험가 길드는 2026-12-05부터 씀 (guildTick: 지난 완료 기록의 시세로만 의뢰 · 수행)
 // 두뇌는 Durable Object ClaudeBot 하나가 BOT.tick초마다 깨어나 한 번씩 생각함. 크론(5분)이 꺼져 있으면 다시 켬
 import { BOT_STYLE } from './bot-style.js';
 import { LINES_G, GAMER_TAIL, gamerize } from './bot-gamer.js';   // 2026-12-05 사람 게이머 말투
 import { FIELDS, POTS, GACHA, PULL_NS, gachaCostN, gachaCap, skCostN, skAllMax, itemPower, SLOTS, ENH_COST, ENH_MAX, enhNeed, wishCost, wishReadyAt,
   HATS, EYE_SKINS, SUITS, WSKINS, HAIRS, HAIR_COLORS, TAG_COLORS, RAID, RAID_BOSS, derive, LV_CAP, itemName, guideProg, T, BADGES, hasBadge, CLASSES, AURA_SETS, auraOk, JOBS, JOB_OPEN, JOB_SK, jobOf, jobReady, jobHad, jobPickCost, jobSkOk, jobKills, JOB_REQ } from '../../assets/js/game-rules.js';
 import { NODES, FISH_AT, waterIn } from '../../assets/js/game-map.js';
+import { guildItem, guildQty } from '../../assets/js/game-guild.js';
 import { canHouseD, DW, DH } from '../../assets/js/game-dong.js';
 
 export const BOT = { nick: '클로드AI', tick: 30, hunt: [25, 35], life: [25, 35], town: [2, 4] };   /* 2026-12-04 사용자: 사냥 · 생활 반반 */   // 분 단위 (사냥 · 생활 · 마을 구경)
@@ -30,7 +31,8 @@ async function botUser(env) {
 }
 async function act(env, u, path, body = {}) {   // 플레이어가 버튼을 누른 것과 같음
   const g = D.GAME[path]; if (!g) return { error: 'no ' + path };
-  try { const r = await D.play(env, u, (c, at, out) => g(c, { ...body }, at, out, env, u)); return await r.json(); }
+  const ctx = { waitUntil: p => { Promise.resolve(p).catch(() => {}); } };   // 길드 새 의뢰 알림 등 (응답 뒤 할 일)
+  try { const r = await D.play(env, u, (c, at, out) => g(c, { ...body }, at, out, env, u, ctx)); return await r.json(); }
   catch (e) { return { error: String(e?.message || e) }; }
 }
 async function look(env, u, b) { try { const r = await D.saveLook(new Request('https://bot/look', { method: 'POST', body: JSON.stringify(b) }), env, u); return await r.json(); } catch (e) { return { error: String(e?.message || e) }; } }
@@ -169,9 +171,10 @@ export async function botTick(env, store) {
   if (S.jail) { S.jail = 0; S.mode = ''; S.x = 40 * 32; S.y = 34 * 32; await say(env, u, C.row, '드디어 출소했어요! 착하게 살게요 🙇'); }
 
   // 2) 성장 (사냥 중에도 됨): 능력치 · 물약 · 뽑기 · 강화 · 스킬 · 분수
-  const jp = await grow(env, u, C.c, t);
+  const jp = await grow(env, u, S.gdKeep ? { ...C.c, gold: Math.max(0, C.c.gold - S.gdKeep) } : C.c, t);   // 길드 의뢰 보상으로 모으는 골드는 안 씀
   if (jp) { await new Promise(z => setTimeout(z, 4000)); await heistAct(env, u, S, await charOf(env, u), now()); }   // 2026-12-05 잭팟이면 바로 고름 (예전엔 첫 사건 번호만 기억해서 두 번째부터 못 고르고 60초 뒤 자동 정직)
   await jobTick(env, u, S, (await charOf(env, u)).c, t);
+  await guildTick(env, u, S, (await charOf(env, u)).c, t);   // 2026-12-05 사용자: 모험가 길드
   C = await charOf(env, u); const c = C.c;
   if (c.lv > (S.lv || 0)) { if (S.lv && c.lv % ((S.talk ?? 1) < .5 ? 10 : 5) === 0) await say(env, u, C.row, `레벨 ${c.lv} 됐어요! 🎉`); S.lv = c.lv; }
 
@@ -421,4 +424,48 @@ export class ClaudeBot {
     try { await botTick(this.env, this.ctx.storage); await this.ctx.storage.delete('err'); } catch (e) { console.error('bot', e?.stack || e); await this.ctx.storage.put('err', String(e?.stack || e).slice(0, 800)); }
     await this.ctx.storage.setAlarm(now() + BOT.tick * 1000);
   }
+}
+
+// 🧭 모험가 길드 (2026-12-05 사용자: 쓰게 하되 어이없는 요청은 안 하게)
+//   시세 = 최근 60일 동안 사람들이 실제로 끝낸(납품된) 의뢰의 개당 보상 중간값. 완료 기록이 2건 넘는 품목만 씀 (주문 제작 x:… 는 안 함)
+//   의뢰인: 6~12시간에 한 번, 진행 중 2건까지, 수량 = 그 품목 의뢰들의 흔한 수량, 보상 = 시세 × 수량 × 0.95~1.15, 그 골드를 모을 때까지 성장에 안 씀(이틀 안에 못 모으면 접음). 받을 물건은 받고, 기한 지난 의뢰는 취소해 돌려받음
+//   수행자: 3~6시간에 한 번, 올라온 지 1시간 넘었고(사람 먼저) 가방에 이미 다 있는 의뢰만, 보상이 시세의 70% 이상일 때만 수락 → 바로 납품
+const G_REF_MS = 60 * 864e5, G_NICE = v => { const m = 10 ** Math.max(0, Math.floor(Math.log10(Math.max(1, v))) - 1); return Math.max(m, Math.round(v / m) * m); };
+async function guildRef(env, botId, at) {
+  const rows = (await env.DB.prepare("SELECT item, qty, gold FROM guild_orders WHERE state IN ('delivered','claimed') AND done > ? AND owner != ? AND item NOT LIKE 'x:%'").bind(at - G_REF_MS, botId).all()).results || [];
+  const by = {}; for (const r of rows) if (r.qty > 0 && r.gold > 0 && guildItem(r.item)) (by[r.item] ||= []).push(r);
+  const mid = a => { const b = [...a].sort((x, y) => x - y); return b[Math.floor(b.length / 2)]; }, out = {};
+  for (const [k, L] of Object.entries(by)) if (L.length >= 2) out[k] = { unit: mid(L.map(r => r.gold / r.qty)), qty: mid(L.map(r => r.qty)), n: L.length };
+  return out;
+}
+export async function guildTick(env, u, S, c, t) {
+  if (!c || c.lv < 30 || S.raid) return;
+  if (t < (S.gdChk || 0)) return; S.gdChk = t + rnd(15, 30) * 60e3;
+  const DB = env.DB, mine = (await DB.prepare("SELECT id, item, qty, gold, state, expires FROM guild_orders WHERE owner = ? AND state IN ('open','accepted','delivered')").bind(u.id).all()).results || [];
+  for (const o of mine) {
+    if (o.state === 'delivered') { const r = await act(env, u, '/api/guild/claim', { id: o.id }); if (!r.error && chatty(S, .8)) { const C = await charOf(env, u); await say(env, u, C.row, pick([`길드에 맡긴 ${guildItem(o.item)?.n || '물건'} 받았어요! 고마워요 🙇`, `의뢰 들어준 분 감사해요~ ${guildItem(o.item)?.n || ''} 잘 쓸게요`, '길드 납품 도착! 모험가님 최고예요 👍'])); } }
+    else if (o.state === 'open' && o.expires <= t) await act(env, u, '/api/guild/cancel', { id: o.id });
+  }
+  const ref = await guildRef(env, u.id, t), items = Object.keys(ref); if (!items.length) return;
+  // 수행: 가방에 이미 다 있는 의뢰만
+  if (t > (S.gwAt || 0) && !c.life?.guild) {
+    S.gwAt = t + rnd(3, 6) * 3600e3;
+    const open = (await DB.prepare("SELECT id, item, qty, gold, created FROM guild_orders WHERE owner != ? AND expires > ? AND created < ? AND item NOT LIKE 'x:%' AND (state = 'open' OR (state = 'accepted' AND due <= ?)) ORDER BY gold DESC LIMIT 40").bind(u.id, t, t - 3600e3, t).all()).results || [];
+    const ok = open.find(o => ref[o.item] && o.gold / o.qty >= ref[o.item].unit * .7 && guildQty(c.life || {}, o.item) >= o.qty);
+    if (ok) { const a = await act(env, u, '/api/guild/accept', { id: ok.id });
+      if (!a.error) { const r = await act(env, u, '/api/guild/submit', { id: ok.id });
+        if (r.error) await act(env, u, '/api/guild/leave', { id: ok.id });
+        else if (chatty(S, .9)) { const C = await charOf(env, u); await say(env, u, C.row, pick([`길드 의뢰 하나 해결했어요! ${guildItem(ok.item)?.n} 마침 있었거든요 ✨`, `${guildItem(ok.item)?.n} 납품 완료~ 의뢰하신 분 받아 가세요!`, '가방에 있던 걸로 길드 의뢰 끝! 뿌듯해요 😊'])); } } }
+  }
+  // 의뢰: 지난 기록과 비슷한 수량 · 보상으로만. 보상 골드는 미리 모아 둠 (S.gdKeep만큼 성장에 안 씀, 이틀 안에 못 모으면 접음)
+  if (S.gdPlan && t - S.gdPlan.at > 2 * 864e5) { S.gdPlan = null; S.gdKeep = 0; }
+  if (!S.gdPlan && t > (S.gpAt || 0) && mine.filter(o => o.state !== 'delivered').length < 2) {
+    const want = items.filter(k => guildQty(c.life || {}, k) < ref[k].qty && !mine.some(o => o.item === k));   // 이미 가진 것 · 이미 의뢰 중인 것은 안 구함
+    if (want.length) { const k = pick(want), R = ref[k], qty = Math.max(1, G_NICE(R.qty)), gold = G_NICE(R.unit * qty * rnd(.95, 1.15)); if (gold >= 1e4) S.gdPlan = { k, qty, gold, at: t }; }
+    S.gpAt = t + rnd(6, 12) * 3600e3;
+  }
+  if (!S.gdPlan) { S.gdKeep = 0; return; }
+  const P = S.gdPlan; if ((c.gold || 0) < P.gold) { S.gdKeep = P.gold; return; }
+  const r = await act(env, u, '/api/guild/post', { id: crypto.randomUUID(), item: P.k, qty: P.qty, gold: P.gold }); S.gdPlan = null; S.gdKeep = 0;
+  if (!r.error && chatty(S, .8)) { const C = await charOf(env, u); await say(env, u, C.row, pick([`모험가 길드에 ${guildItem(P.k)?.n} 의뢰 올렸어요! 도와주실 분~ 🙏`, `${guildItem(P.k)?.n} 구해요! 길드 의뢰판 봐 주세요 📜`, '길드에 의뢰 하나 걸어 뒀어요 ㅎㅎ 보상 넉넉히 넣었어요'])); }
 }
