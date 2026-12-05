@@ -108,6 +108,8 @@ export async function botTick(env, store) {
   let S = (await store.get('s')) || { mode: '', until: 0, x: 40 * 32, y: 34 * 32, sayAt: 0, lookAt: 0, lv: 0 };
   let C = await charOf(env, u); if (!C) return;
   await talkLv(env, u, S);
+  { const q = await store.get('ask'); if (q) { await store.delete('ask');   // 2026-12-05 채팅 부탁: 꾸며 봐 → 다음 차례에 갈아입음 · 목격해 / 하지 마 → 10분 동안
+    if (q.k === 'dress') S.lookAt = 0; else S.witP = { v: q.k === 'wit' ? 1 : 0, until: t + 600e3 }; } }
 
   // 1) 레이드: 모집 중이면 신청 → 시작하면 레이드 방이 대신 싸움 → 끝나면 보상
   if (S.raid) {
@@ -137,7 +139,7 @@ export async function botTick(env, store) {
   // 1-2) 💰 분수 도둑 사건: 내 잭팟이면 정직 · 훔치기, 감옥이면 매수 · 공범 · 버티기, 남이 훔치면 가끔 목격 (heistAct)
   await heistAct(env, u, S, C, t); C = await charOf(env, u);
   { const paid = C.c.life?.cnt?.hsPaid || 0;   // 2026-12-05 사용자: 매수당하면 모른 척
-    if (S.hsPaid != null && paid > S.hsPaid) { if (S.hv) S.hv.until = 0;
+    if (S.hsPaid != null && paid > S.hsPaid && t - (S.hwAt || 0) < 15 * 60e3) { if (S.hv) S.hv.until = 0;   /* 2026-12-05 목격한 지 15분 안만 (한참 뒤 엉뚱하게 말하던 것) */
       await say(env, u, C.row, pick(['…네? 저 아무것도 못 봤는데요? 🙈', '분수요? 무슨 분수요? 휘파람~ 🎵', '오늘 날씨 좋네요~ (딴청) 🙈', '저는 아무것도 몰라요… 진짜예요 🤐', '목격이요? 제가요? 기억이 안 나요 ㅎㅎ', '쉿… 🤫 아무 일도 없었어요'])); }
     S.hsPaid = paid; }
   if (S.hv) {   // 👀 감옥 구경 (관람 구역에 보임, 다른 구경꾼처럼 한두 마디)
@@ -268,7 +270,7 @@ export async function heistAct(env, u, S, C, t) {
   }
   if (A && !A.mine && A.ph === 'recruit' && !A.joined && !jailed && S.hw !== A.id) {   // 남이 훔침: 가끔 목격자
     S.hw = A.id;
-    if (Math.random() < .45) { const r = await H('witness', { id: A.id, nick: u.nick, look: D.lookOf(C.c) });
+    if (Math.random() < (S.witP && t < S.witP.until ? S.witP.v : .45)) { S.hwAt = t; const r = await H('witness', { id: A.id, nick: u.nick, look: D.lookOf(C.c) });
       if (!r.error && chatty(S, .9)) await say(env, u, C.row, pick(['저 봤어요! 👀 목격자 할게요', '도둑이야! 제가 목격했어요 🚨', '방금 누가 분수 돈 들고 뛰는 거 봤어요!', '목격자 신청 완료! 정의는 살아 있다 ⚖️'])); }
   }
   const V = (hs?.cases || []).find(x => x.me === 'wit' && x.ph === 'jail' && (x.until || 0) > t + 60e3);   // 2026-12-05 사용자: 목격한 범인이 감옥 가면 좀 구경하다 나옴
@@ -360,7 +362,7 @@ async function pickBest(env, u, c) {
 function slotOf(k) { if (k.startsWith('eye:')) return ['eyes', k.slice(4)]; if (k.startsWith('suit:')) return ['suit', k.slice(5)]; if (k.startsWith('wsk:')) { const [, t, id] = k.split(':'); return ['wsk', id, t]; } return ['hat', k]; }
 function lookOf(c) { return { hat: c.hat || 'none', eyes: c.eyes || 'dot', suit: c.suit || '', wsk: { ...(c.wsk || {}) }, hair: c.hair, hairC: c.hairC ?? c.hair_c, hatHair: c.hatHair !== false }; }
 async function wearKeys(env, u, c, keys) {
-  const L = lookOf(c);
+  const L = lookOf(c); L.hatHair = true; if (!L.hair || L.hair === 'none') L.hair = pick(HAIRS.filter(h => h.id !== 'none')).id;   // 2026-12-05 대머리 안 되게
   for (const k of keys) { const [f, id, t] = slotOf(k); if (f === 'wsk') L.wsk[t] = id; else L[f] = id; }
   await look(env, u, L);
   const sets = Object.keys(AURA_SETS).filter(id => auraOk(c.hats || [], id)); if (sets.length) { const want = keys.map(k => slotOf(k)[1]).find(id => sets.includes(id)); if (want) await act(env, u, '/api/aura', { k: want }); }
@@ -389,7 +391,7 @@ async function dress(env, u, c, S) {
     if (sets.length && Math.random() < .6) await wearKeys(env, u, C.c, pick(sets.slice(0, 3))[1]);
     else {
       const hats = h.filter(x => !x.includes(':')), eyes = ['dot', ...h.filter(x => x.startsWith('eye:')).map(x => x.slice(4))], suits = ['', ...h.filter(x => x.startsWith('suit:')).map(x => x.slice(5))], wk = t => ['', ...h.filter(x => x.startsWith(`wsk:${t}:`)).map(x => x.split(':')[2])];
-      await look(env, u, { hat: pick(hats.length ? hats : ['none']), eyes: pick(eyes), suit: pick(suits), wsk: { sword: pick(wk('sword')), bow: pick(wk('bow')), staff: pick(wk('staff')) }, hair: pick(HAIRS).id, hairC: pick(HAIR_COLORS), hatHair: Math.random() < .6 });
+      await look(env, u, { hat: pick(hats.length ? hats : ['none']), eyes: pick(eyes), suit: pick(suits), wsk: { sword: pick(wk('sword')), bow: pick(wk('bow')), staff: pick(wk('staff')) }, hair: pick(HAIRS.filter(h => h.id !== 'none')).id, hairC: pick(HAIR_COLORS), hatHair: true });   // 2026-12-05 '대머리' 소리 들어서 민머리 안 고르고 모자 써도 머리카락 보이게
     }
   }
   if (Math.random() < .3) await act(env, u, '/api/tagc', { c: pick(TAG_COLORS) });
@@ -403,6 +405,7 @@ export class ClaudeBot {
   constructor(ctx, env) { this.ctx = ctx; this.env = env; }
   async fetch(req) {   // 크론이 깨움: 알람이 없으면 다시 켬
     const a = await this.ctx.storage.getAlarm(); if (!a || a < now() - 60e3) await this.ctx.storage.setAlarm(now() + 2000);
+    if (new URL(req.url).pathname === '/ask') { const b = await req.json().catch(() => ({})); if (['dress', 'wit', 'nowit'].includes(b.k)) await this.ctx.storage.put('ask', { k: b.k, at: now() }); return new Response('ok'); }   // 2026-12-05 채팅 부탁 (Town)
     if (new URL(req.url).pathname === '/state') return new Response(JSON.stringify({ s: await this.ctx.storage.get('s') || null, err: await this.ctx.storage.get('err') || null, alarm: await this.ctx.storage.getAlarm() }), { headers: { 'content-type': 'application/json' } });
     return new Response('ok');
   }
