@@ -132,16 +132,17 @@ export const prepAlbaList = (c, g) => {
   return out.sort((a, b) => a.p - b.p || a.k - b.k);
 };
 function prepAlbaRun(c, A, now) {
-  const unit = PREP_ALBA.sec * 1000, list = prepAlbaList(c, A.prep), used = [], gain = {}; let at = A.at || now, n = A.n || 0, on = !!A.on, why = A.why || '', i = 0;
-  if (on && !list.length) { on = false; why = 'mat'; }
+  // 2026-12-05 사용자: 손질할 게 떨어져도 멈추지 않고 기다림 (why 'wait') → 고른 등급이 가방에 들어오면 그때부터 10초
+  const unit = PREP_ALBA.sec * 1000, list = prepAlbaList(c, A.prep), used = [], gain = {}; let at = A.at || now, n = A.n || 0, on = !!A.on, why = on ? '' : A.why || '', i = 0;
   while (on && now >= at + unit && i < list.length) {
     const it = list[i++], P = prepOfItem(it.t === 'f' ? 'fish' : 'crop', it.id); used.push(it); n++; at += unit;
     gain[P.to] = (gain[P.to] || 0) + P.n; for (const [id, q] of Object.entries(P.ex || {})) gain[id] = (gain[id] || 0) + q;
-    if (i >= list.length) { on = false; why = 'mat'; }
   }
+  if (on && i >= list.length) { why = 'wait'; at = now; }   // 다 했으면 지금부터 기다림
   const acc = { ...(A.acc || {}) }; for (const [id, q] of Object.entries(gain)) acc[id] = (acc[id] || 0) + q;
   const nx = on ? list[i] : null;
-  return { prep: true, unit, at, n, on, why, used, gain, acc, next: nx, more: list.length - i, left: on ? Math.max(0, at + unit - now) : 0, p: on ? Math.min(1, Math.max(0, (now - at) / unit)) : 0 };
+  const wait = why === 'wait';
+  return { prep: true, unit, at, n, on, why, wait, used, gain, acc, next: nx, more: list.length - i, left: on && !wait ? Math.max(0, at + unit - now) : 0, p: on && !wait ? Math.min(1, Math.max(0, (now - at) / unit)) : 0 };
 }
 export function albaRun(c, bld, now = Date.now()) {
   const A0 = c?.life?.alba?.[bld]; if (A0?.prep) return bld === 'restaurant' ? prepAlbaRun(c, A0, now) : null;
