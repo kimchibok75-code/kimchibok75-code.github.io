@@ -4,6 +4,7 @@
 
 import { RAID, RAID_BOSS, raidBossOf, raidSkip, JOBS, JOB_REQ, CLASSES } from '../../assets/js/game-rules.js';
 import { cleanChat } from './chat.js';
+import { G, G_HARD, G_CALL, G_MISS, gamerize } from './bot-gamer.js';   // 2026-12-05 사람 게이머 말투 (c.style === 'gamer')
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const SAID = [];   // 최근 대답 30개는 다시 안 씀
 function fresh(L) { const c = L.filter(x => !SAID.includes(x)), x = pick(c.length ? c : L); SAID.push(x); if (SAID.length > 30) SAID.shift(); return x; }
@@ -219,7 +220,8 @@ const NAME = /클로드|클롣|클드/;
 // 직접 부름: '클로드야 · 클로드님 · 클로드!' 또는 말 첫머리 '클로드 …' (뒤에 가 · 는 · 한테 같은 조사가 안 붙음)
 
 // 돌려주는 것: { text, k, third } 또는 null. third = 남 얘기에 끼어든 것 (Town이 더 드물게 함)
-export function botReply(text, c) {
+export function botReply(text, c) { const r = botReply0(text, c); if (r && c.style === 'gamer') r.text = gamerize(r.text); return r; }
+function botReply0(text, c) {
   const raw = String(text || ''), s = raw.replace(/\s+/g, '').toLowerCase().replace(/더하기/g, '+').replace(/빼기/g, '-').replace(/곱하기/g, '×').replace(/나누기/g, '÷');   // 2026-12-05 '1더하기1은?'도 계산
   if (!s) return null;
   if (/^(클로드|클롣|클드)(예요|에요|입니다|이에요|이야|임)/.test(s)) return null;   // 2026-12-04 공지처럼 '클로드예요!'로 시작하는 말은 부른 게 아님
@@ -227,22 +229,23 @@ export function botReply(text, c) {
   const direct = /(클로드|클롣|클드)(야|아|님|씨|쓰|녀석|놈|짱|쨩|~|,|너|네가)/.test(s) || /^(클로드|클롣|클드)(는|가|도|한테|에게|랑)/.test(s) && /\?|(해줘|해봐|할래|하자|했어|잤어|먹어|줄래|니|냐|어때)[!.~]*$/.test(s) || /(클로드|클롣|클드)(ㄱㅇㅇ|귀여|귀엽|최고|대단|천재|화이팅|파이팅|힘내)/.test(s) || /^(클로드|클롣|클드)(?!가|는|한테|에게|도|랑|를|의|처럼|보다|만|같|이가|이는)/.test(s) || /(클로드|클롣|클드)[!?~.]*$/.test(s) && !/(클로드|클롣|클드)(가|는)/.test(s);
   if (c.chz && !(/(클로드|클롣|클드)(야|아|님|씨|~|,|!|\?)/.test(s) || /(클로드|클롣|클드)(ㄱㅇㅇ|귀여|귀엽|최고|대단|천재|화이팅|파이팅|힘내)/.test(s))) return null;   // 2026-12-05 사용자: 치지직 채팅은 방송(김치복님) 이야기가 많음 → 이름을 불렀을 때만
   const toMe = direct || (c.recent && YOU.test(s));
-  const out = (L, k, third = 0) => ({ text: fill(fresh(L), c).slice(0, 60), k, third, d: direct ? 1 : 0 });
+  const out = (L, k, third = 0) => { if (c.style === 'gamer') L = G[k] || (L === HARD ? G_HARD : L === CALL ? G_CALL : L === MISS ? G_MISS : L); return { text: fill(fresh(L), c).slice(0, 60), k, third, d: direct ? 1 : 0 }; };
   if (direct && /^((클로드|클롣|클드)(야|아|님|씨|쓰|!|~|\?|ㅋ|ㅎ|\.|,)*){2,}$/.test(s)) return out(CALL, 'call');   // 2026-12-05 '클로드야 클로드야'
   if (direct) {   // 2026-12-05 '잘자라고 해줘 · "줴줴이야" 라고 말해 봐': 짧고 깨끗한 말이면 따라 함
     const m = raw.replace(/(클로드|클롣|클드)(야|아|님)?[,.!~ ]*/g, ' ').match(/["'“”‘’]?\s*([가-힣a-zA-Z0-9 !?~.^]{1,14}?)\s*["'“”‘’]?\s*(이)?(라|다)고\s*(좀\s*)?(해|말해|외쳐|말해줘|해줘|해봐|말해봐|외쳐줘|해\s*줘봐|해줄래)/);
     const w = m && (m[1].trim() + (m[3] === '다' ? '다' : '')), cc = w && cleanChat(w);
     if (w && cc.ok && cc.text === w && !cc.notes.length && !/(클로드|시장|김치복|관리자|운영자|공지)/.test(w)) return { text: fresh([`${w}!`, `${w}~ ><`, `음음… ${w}! 헤헤`, `${w}!! (따라 해 봤어요)`]).slice(0, 60), k: 'echo', third: 0, d: 1 };
-    const st = c.st || {};
-    if (/(가진|지금|모은|있는)?(골드|돈)(는|은)?(얼마|몇|\?)|얼마(있|모았|벌었)|골드몇/.test(s) && st.gold != null) return out([`지금 ${Math.round(st.gold).toLocaleString()}골드 있어요! 💰`, `${Math.round(st.gold).toLocaleString()}골드요! 아껴 쓰는 중이에요 ><`, `통장에 ${Math.round(st.gold).toLocaleString()}골드 있어요 헤헤`], 'mygold');
+    const st = c.st || {}, gm = c.style === 'gamer';
+    if (/(가진|지금|모은|있는)?(골드|돈)(는|은)?(얼마|몇|\?)|얼마(있|모았|벌었)|골드몇/.test(s) && st.gold != null) return out(gm ? [`${Math.round(st.gold).toLocaleString()}골드 있음 ㅋㅋ`, `${Math.round(st.gold).toLocaleString()}골드요 ㅠㅠ 강화하면 순삭`, `통장 ${Math.round(st.gold).toLocaleString()}골드 ㅋㅋ 거지는 아님`] : [`지금 ${Math.round(st.gold).toLocaleString()}골드 있어요! 💰`, `${Math.round(st.gold).toLocaleString()}골드요! 아껴 쓰는 중이에요 ><`, `통장에 ${Math.round(st.gold).toLocaleString()}골드 있어요 헤헤`], 'mygold');
     if (/왜.{0,6}(워록|팔라딘|와일드|와헌|전직|직업)|(워록|팔라딘|와일드헌터|와헌|직업).{0,6}(왜|골랐|고른|선택|했어\?)/.test(s) && st.job) {   // 2026-12-05 '왜 워록 골랐어?'
-      const WHY = { warlock: ['해골 인장이랑 사슬이 너무 멋있어서요! 💀', '어둠의 마법이 끌렸어요… 흐흐 💀', '죽음의 저주 쓰는 맛이 있어요! ⛓️'], paladin: ['빛나는 대검이 멋있어서요! ⚜️', '심판의 빛 쾅! 하는 게 좋아요 🔆', '정의로운 기사가 되고 싶었어요 ⚜️'], wildhunter: ['늑대 타고 달리는 게 멋있어서요! 🐺', '늑대 친구들이 귀여워서요 🐾', '질풍처럼 달리는 맛이에요 🐺'] };
-      if (WHY[st.job]) return out([...WHY[st.job], '다른 직업도 차례로 해 볼 거예요! ><'], 'whyjob');
+      const WHY = gm ? { warlock: ['해골 인장 간지라서요 ㅋㅋ', '저주 딜이 개쎔 ㄹㅇ', '그냥 어둠의 감성 ㅋㅋㅋ'], paladin: ['대검 쾅 하는 맛 ㅋㅋ', '심판의 빛 손맛 ㄹㅇ', '빛 간지 ㅋㅋ'], wildhunter: ['늑대 타는 거 개간지 ㅋㅋ', '늑대 귀여워서 ㅋㅋ', '질풍 손맛 ㄹㅇ'] } : { warlock: ['해골 인장이랑 사슬이 너무 멋있어서요! 💀', '어둠의 마법이 끌렸어요… 흐흐 💀', '죽음의 저주 쓰는 맛이 있어요! ⛓️'], paladin: ['빛나는 대검이 멋있어서요! ⚜️', '심판의 빛 쾅! 하는 게 좋아요 🔆', '정의로운 기사가 되고 싶었어요 ⚜️'], wildhunter: ['늑대 타고 달리는 게 멋있어서요! 🐺', '늑대 친구들이 귀여워서요 🐾', '질풍처럼 달리는 맛이에요 🐺'] };
+      if (WHY[st.job]) return out([...WHY[st.job], gm ? '다른 직업도 다 찍어 볼 거임 ㅋㅋ' : '다른 직업도 차례로 해 볼 거예요! ><'], 'whyjob');
     }
-    if (/(팔라딘|와일드헌터|와헌|워록).{0,4}(해줘|해봐|하자|해라|으로바꿔|로바꿔|바꿔줘)/.test(s)) return out(['다음 전직 때 해 볼게요! 전직은 오래 걸려요 ><', '좋아요! 차례대로 다 해 볼 거예요 ^^7', '지금 직업 좀 더 하고 바꿔 볼게요! 헤헤'], 'jobask');
-    if (/(맘에드는|마음에드는|좋아하는|제일좋은|최애)스킨|스킨.{0,4}(뭐좋|추천|최애|뭐가좋)/.test(s)) return out(['지금 입은 거요! 직접 골랐어요 ^^7', '레이드 스킨이 제일 좋아요! 얻기 힘들었거든요 ✨', '세트로 맞춰 입는 게 좋아요! 반짝반짝 ✧'], 'favskin');
+    if (/(팔라딘|와일드헌터|와헌|워록).{0,4}(해줘|해봐|하자|해라|으로바꿔|로바꿔|바꿔줘)/.test(s)) return out(gm ? ['다음 전직 때 ㄱㄱ ㅋㅋ', '전직 노가다 개오래 걸림 ㅠㅠ 다음에요', 'ㅇㅋ 다음엔 그거 함 ㅋㅋ'] : ['다음 전직 때 해 볼게요! 전직은 오래 걸려요 ><', '좋아요! 차례대로 다 해 볼 거예요 ^^7', '지금 직업 좀 더 하고 바꿔 볼게요! 헤헤'], 'jobask');
+    if (/(맘에드는|마음에드는|좋아하는|제일좋은|최애)스킨|스킨.{0,4}(뭐좋|추천|최애|뭐가좋)/.test(s)) return out(gm ? ['지금 입은 거요 ㅋㅋ 제 픽임', '레이드 스킨이 젤 간지 ㄹㅇ', '세트 맞춰 입는 게 국룰 ㅋㅋ'] : ['지금 입은 거요! 직접 골랐어요 ^^7', '레이드 스킨이 제일 좋아요! 얻기 힘들었거든요 ✨', '세트로 맞춰 입는 게 좋아요! 반짝반짝 ✧'], 'favskin');
     if (/전직했|전직안|전직은|전직언제|전직할|무슨직업|직업뭐|직업이뭐|직업은/.test(s) && st.cls) {
       const J = JOBS[st.job], cn = CLASSES[st.cls]?.n || '', kw = Math.round(st.kw || 0).toLocaleString();
+      if (gm) return out(J ? [`${J.n}요 ㅋㅋ`, `지금 ${J.n} 하는 중 ㅎㅎ`, `${J.n} 찍었어요 ㅋㅋ 다른 것도 해 볼 거임`] : c.lv >= JOB_REQ.lv ? [`처치 ${kw} / ${JOB_REQ.kills.toLocaleString()} 채우는 중 ㅠㅠ`, '전직 노가다 중 ㅋㅋ'] : [`렙 ${JOB_REQ.lv} 돼야 전직이래요 ㅠ`, '아직 전직 전 ㅋㅋ'], 'myjob');
       return out(J ? [`저 ${J.n}${jo(J.n)}! ${J.i || ''} 멋지죠?`, `${J.n}${/[가-힣]/.test(J.n.slice(-1)) && (J.n.slice(-1).charCodeAt(0) - 0xAC00) % 28 && (J.n.slice(-1).charCodeAt(0) - 0xAC00) % 28 !== 8 ? '으로' : '로'} 전직했어요! 헤헤`, `지금 ${J.n}${jo(J.n)}! 다른 직업도 해 보고 싶어요 ><`]
         : (c.lv >= JOB_REQ.lv ? [`${cn} 무기로 ${kw} / ${JOB_REQ.kills.toLocaleString()}마리 잡았어요! 다 채우면 전직할게요 ^^7`, `곧 전직해요! ${cn} 처치 ${kw}마리째예요`] : [`아직 전직 전이에요! Lv.${JOB_REQ.lv}부터래요 ><`, `레벨 ${JOB_REQ.lv} 되면 전직할 거예요!`]), 'myjob');
     }

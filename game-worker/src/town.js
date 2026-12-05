@@ -5,7 +5,8 @@ import { DurableObject } from 'cloudflare:workers';
 import { cleanChat } from './chat.js';
 import { CLAUDE_NPC, claudeCalled, claudeOn, claudeReply, claudeLog, clNear, clClose } from './claude-npc.js';   // 2026-11-25 🌱 클로드 NPC
 import { maintGet, MAINT_MSG } from './maint.js';
-import { botReply } from './bot-talk.js';   // 2026-12-04 🤖 클로드AI 대화
+import { botReply } from './bot-talk.js';
+import { BOT_STYLE } from './bot-style.js';   // 2026-12-04 🤖 클로드AI 대화
 import { T, MW, MH, FISH_BY, fishByName, CROP_BY, wolfPetOf } from '../../assets/js/game-rules.js';
 import { SPOTS, gatherAreaInRoom } from '../../assets/js/game-map.js';
 // 광장: 분수 가운데에서 이 거리 안 (치지직 채팅은 여기 있는 사람 말만 마을에 보임)
@@ -353,7 +354,7 @@ export class Town extends DurableObject {
   async botHear(a, text, chz) {   // 2026-12-04 🤖 클로드AI 대화 (bot-talk.js). 방이 잠들어도 되게 '방금 말했나'는 저장된 최근 채팅으로 봄
     const B = this.bot; if (!B || a.id === B.id) return;
     const t = Date.now(), last = Math.max(B.sayAt || 0, ...this.recent.filter(o => o.id === B.id).map(o => o.at || 0));
-    const r = botReply(text, { n: a.n, lv: B.look?.lv || 1, doing: B.doing, st: B.st, chz: !!chz, recent: t - last < 120e3, fresh: t - (B.bragAt || 0) < 40e3 }); if (!r) return;   // 2026-12-05 st = 골드 · 직업 (bot.js show), chz = 치지직 채팅
+    const r = botReply(text, { style: BOT_STYLE, n: a.n, lv: B.look?.lv || 1, doing: B.doing, st: B.st, chz: !!chz, recent: t - last < 120e3, fresh: t - (B.bragAt || 0) < 40e3 }); if (!r) return;   // 2026-12-05 st = 골드 · 직업 (bot.js show), chz = 치지직 채팅
     const R = this.botRe ||= { at: 0, third: 0, who: new Map() };
     if (t - R.at < 8000 && R.wait >= (r.d ? 5 : 2)) return;   // 이름을 부른 말은 더 많이 기다려 줌   // 한꺼번에 많이 오면 두 개까지만 차례로
     const w = R.who.get(a.id) || {}; if (t - (w[r.k === 'congrats' ? 'c' : 'x'] || 0) < (r.k === 'congrats' ? 60e3 : r.d ? 3e3 : 12e3)) return;   // 같은 사람에게 너무 자주 X
