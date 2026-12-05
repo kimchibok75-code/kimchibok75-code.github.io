@@ -17637,6 +17637,7 @@ function skinArt(kind, id, o = {}) {
     else if (kind === 'glass') { P = [glassPart({ acc: { g: id } }, hy)]; ok = !!ART['ac-' + id]; }
     else if (kind === 'beard') { P = [beardPart({ acc: { b: id, c: o.h }, hairC: hc }, hy)]; ok = !!ART['ac-' + id]; }
     else if (kind === 'eye') { drawEyes(g, { eyes: id, still: true }, hy + 16, 0, false); const ts = TSK[id]; if (ts && !ART[ts[0] + '-eyes']) ok = false; }   // 눈은 외곽선 없이
+    else if (kind === 'lsk') { const [set, p] = id.split(':'), im = lskArt(set, p); if (!im) { ok = false; skLater(); } else { const k = 40 / Math.max(im.width, im.height), w = im.width * k, h = im.height * k; P = [imgPart(`lsk-${set}-${p}`, -w / 2, -45 + 20 - h / 2, w, h)]; } }   // 2026-12-06 사용자: 생활 도구도 칸 안에 + 외곽선
     else if (kind === 'aura') { g.setTransform(1, 0, 0, 1, 0, 0); g.translate(W / 2, W * .9); g.scale(W / 200, W / 200); setAura(g, id, 1.2); }
   } catch { ok = false; }
   if (P) { P = P.filter(Boolean); if (!P.length) ok = false; else inkDraw(g, P, 2.2); }
@@ -17648,9 +17649,10 @@ function skinArt(kind, id, o = {}) {
   out.getContext('2d').drawImage(cv, x0 - 1, y0 - 1, bw, bh, pad + (s - bw) / 2, pad + (s - bh) / 2, bw, bh);
   const url = out.toDataURL(); if (ok) SKA.set(key, url); return url;
 }
+function skLater() { if (SKN.t) return; SKN.t = setTimeout(() => { SKN.t = 0; if (!modal.hidden && BAG.sub === 'skin' && sheet.querySelector('.bs[data-b="gbag"]')) gearBag('skin', true); }, 700); }   // 그림을 아직 못 불러왔으면 잠시 뒤 다시 그림
 const skImg = (url, fb = '') => (url ? `<img src="${url}" alt="" draggable="false">` : `<span class="skn-fb">${fb}</span>`);
 const skNone = t => `<span class="skn-none"><i>⊘</i>${t ? `<small>${t}</small>` : ''}</span>`;
-const lskImg = (id, p, ic) => `<img src="assets/img/town/lsk-${id || 'base'}-${p}.webp?v=__BUILD__" alt="" draggable="false" onerror="this.replaceWith(document.createTextNode('${ic}'))">`;
+const lskImg = (id, p, ic) => skImg(skinArt('lsk', `${id || 'base'}:${p}`), ic);
 // 파츠: key → { n 이름, i 아이콘, cur 지금 id, opts() [{id, n, art, lock}], pick(id) }
 function skPart(key) {
   const L = LIFE() || {}, A = L.acc || {}, own = k => (me.hats || []).includes(k);
