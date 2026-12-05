@@ -3438,6 +3438,12 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
 .guild-sheet > .bs-body { flex:1; min-height:0; overflow-y:auto; align-content:start; padding:0 3px 4px; overscroll-behavior:contain; scrollbar-gutter:stable; }
 .guild-sheet > .bs-help > div { max-height:min(130px, 18dvh); overflow-y:auto; }
 .guild-form .guild-field { grid-column:1/-1; }
+.guild-form .guild-avg { grid-column:1/-1; display:grid; gap:4px; padding:10px 12px; border-radius:12px; background:#fff8e6; border:1px solid #f0d79a; }   /* 2026-12-06 최근 10건 평균가 */
+.guild-avg .ga-top { display:flex; justify-content:space-between; align-items:baseline; gap:8px; font-size:13px; color:#7a5a12; font-weight:700; }
+.guild-avg .ga-top b { font-size:17px; color:#b9770e; }
+.guild-avg small { font-size:12px; color:var(--ink-soft); }
+.guild-avg .ga-wait { font-size:12.5px; color:var(--ink-soft); }
+.guild-sheet .guild-avg .ga-fill { min-height:34px; margin-top:2px; font-size:12.5px; justify-self:start; padding:4px 12px; }
 .gs-ic { display: inline-grid; place-items: center; font-size: 26px; } .gs-fields { display: grid; gap: 6px; margin: 6px 0; } .gs-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .gs-note { color: var(--ink-2, #667); font-size: calc(12px * var(--fs)); } .gs-pick { width: 100%; } .gs-pick.on { outline: 2px solid #3fb4ff; background: #eaf6ff; } .gs-ck { margin-left: auto; font-size: 18px; } .gs-pick small { display: block; }   /* 2026-12-03 주문 제작 의뢰 */
 .guild-picker { display:grid; gap:10px; }
 .guild-picker-head { display:flex; justify-content:space-between; align-items:center; gap:8px; }
@@ -15246,12 +15252,29 @@ function gsFromForm(form) {   // 2026-12-05 고른 품목 · 옵션이 의뢰에
   const item = gsMake({ k, t: E.sk_t?.value || '*', lo, hi, o: E.sk_o.value }); if (!gsParse(item)) return null;
   E.item.value = item; return item;
 }
+// 2026-12-06 사용자: 품목을 고르면 최근 10건 완료 의뢰의 개당 평균가 (서버 /api/guild/price, 30초 기억)
+const GAVG = new Map();
+function gAvgLoad(item, done) {
+  const m = GAVG.get(item); if (m && (m.v || m.busy) && Date.now() - m.at < 30e3) return;
+  GAVG.set(item, { at: Date.now(), busy: 1 });
+  api('/api/guild/price?item=' + encodeURIComponent(item)).then(v => { GAVG.set(item, { at: Date.now(), v }); done?.(); }).catch(() => { GAVG.set(item, { at: Date.now(), v: { n: -1 } }); done?.(); });
+}
+function gAvgHtml(item, qty) {
+  const v = GAVG.get(item)?.v; if (!v) return '<span class="ga-wait">📊 최근 의뢰 시세를 불러오는 중…</span>';
+  if (v.n < 0) return '<span class="ga-wait">📊 시세를 불러오지 못했어요</span>';
+  if (!v.n) return '<span class="ga-wait">📊 아직 이 품목으로 끝난 의뢰가 없어요</span>';
+  const q = Math.max(1, Math.floor(+qty || 1)), tot = v.avg * q;
+  return '<div class="ga-top"><span>📊 최근 ' + v.n + '건 개당 평균</span><b>' + fmtN(v.avg) + ' G</b></div>' +
+    '<small>' + (v.n > 1 ? '범위 ' + fmtN(v.lo) + ' ~ ' + fmtN(v.hi) + ' G · ' : '') + '수량 ' + fmtN(q) + '개면 약 ' + fmtN(tot) + ' G</small>' +
+    '<button type="button" class="btn ga-fill" data-x="avg-fill" data-g="' + Math.min(tot, GUILD_MAX_GOLD) + '">평균가로 총 보상 채우기</button>';
+}
 function guildPostForm(item) {
   const sp = gsParse(item);
-  return '<form class="guild-form"><p>등록하면 총 보상 골드를 길드에 맡겨요. 모험가가 물품을 제출하면 내가 건 의뢰에서 받아 가세요.</p>' +
+  return '<form class="guild-form">' +   /* 2026-12-06 사용자: 위 설명 줄 뺌 */
     '<div class="guild-field"><input type="hidden" name="item" value="' + esc(item) + '">' +
     '<button type="button" class="btn guild-choice" data-x="pick-item">' + (item ? gdIcon(item, 'guild-icon') : '') +
     '<span class="guild-food-info">' + (sp ? '주문 제작 · ' + esc(GS_KINDS[sp.k][1]) : item ? esc(crName(item)) + guildFoodEffect(item) : '의뢰 품목 고르기') + '</span><span aria-hidden="true">›</span></button></div>' + (sp ? gsFields(sp) : '') +
+    (item ? '<div class="guild-avg" data-avg>' + gAvgHtml(item) + '</div>' : '') +
     '<label class="guild-field">의뢰 제목 <span>선택</span><input name="title" maxlength="' + GUILD_TITLE_MAX +
     '" placeholder="비워 두면 길드에서 제목을 붙여요"></label>' +
     '<label>수량<input name="qty" type="number" inputmode="numeric" required min="1" max="' + (sp ? GS_MAX_QTY : GUILD_MAX_QTY) + '" value="1"></label>' +
@@ -15325,7 +15348,7 @@ function openGuild(b) {
         : '<p>' + empty[tab] + '</p>') + '</div>' + pager);
     bsOpen(b, {
       tab, tabs, body, wal: ['post', 'mine'].includes(tab) ? ['gold'] : [], cls: 'guild-sheet',
-      tag: '의뢰를 수락하고, 필요한 물품을 모아 길드에 제출하세요.',
+      tag: tab === 'post' ? '' : '의뢰를 수락하고, 필요한 물품을 모아 길드에 제출하세요.',   // 2026-12-06 사용자: 의뢰 등록 탭은 위 설명 없음
       titleAction: '<button type="button" class="btn guild-refresh" data-x="refresh" aria-label="의뢰판 새로고침" title="새로고침"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4v5h-5M4 20v-5h5M19.4 9a8 8 0 0 0-13.2-3L4 9m16 6-2.2 3A8 8 0 0 1 4.6 15"/></svg></button>',
       help: '한 번에 의뢰 한 건을 수행할 수 있어요. 등록은 72시간, 수락 후 제출은 최대 24시간이에요. 보유한 재료와 일반 요리도 제출할 수 있어요. 요리의 섭취 기한은 길드에 보관하는 동안에도 흘러요. 제출 기한을 넘긴 의뢰는 등록 기간이 남아 있으면 의뢰판에 다시 올라와요.',
       ready(el) {
@@ -15364,12 +15387,16 @@ function openGuild(b) {
         const form = el.querySelector('.guild-form');
         if (!form) return;
         if (draft) for (const field of ['item', 'qty', 'gold', 'title']) if (draft[field] != null) form.elements[field].value = draft[field];
+        const avgBox = form.querySelector('[data-avg]'), avgDraw = () => { const it = form.elements.item.value; if (avgBox && it) { avgBox.innerHTML = gAvgHtml(it, form.elements.qty.value); gAvgLoad(it, () => { if (avgBox.isConnected && form.elements.item.value === it) avgBox.innerHTML = gAvgHtml(it, form.elements.qty.value); }); } };   // 2026-12-06 최근 10건 평균가
+        avgBox?.addEventListener('click', e => { const bt = e.target.closest('[data-x="avg-fill"]'); if (!bt) return; e.preventDefault(); e.stopPropagation(); form.elements.gold.value = bt.dataset.g; draft = { ...draft, gold: bt.dataset.g }; });
         const sync = () => {
           gsFromForm(form);   // 2026-12-03 주문 제작 조건 → 품목 문자열
           const values = Object.fromEntries(new FormData(form));
           draft = { ...draft, ...values };   /* 2026-12-05 id 등 예전 값도 남김 */
+          avgDraw();
         };
         form.addEventListener('input', sync); form.addEventListener('change', sync);   // 2026-12-05 고르기 칸은 change만 오는 브라우저도 있음
+        gsFromForm(form); avgDraw();
         form.addEventListener('submit', async e => {
           e.preventDefault();
           if (wire.busy) return;

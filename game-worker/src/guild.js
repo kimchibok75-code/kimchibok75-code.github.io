@@ -231,3 +231,14 @@ export async function guildAction(action, c, b, at, env, user, announce) {
   }
   fail(404, '의뢰 작업을 찾을 수 없어요');
 }
+
+// 2026-12-06 사용자: 의뢰 등록에서 품목을 고르면 최근 10건 완료(납품) 의뢰의 개당 평균가 (30초 기억)
+const PRICE_MEM = new Map();
+export async function guildPrice(env, item) {
+  item = String(item || '').slice(0, 120); if (!item) return { item, n: 0 };
+  const m = PRICE_MEM.get(item); if (m && Date.now() - m.at < 30e3) return m.v;
+  const { results } = await env.DB.prepare("SELECT qty, gold FROM guild_orders WHERE item = ? AND owner IS NOT NULL AND state IN ('delivered','claimed') ORDER BY done DESC LIMIT 10").bind(item).all();
+  const L = (results || []).filter(r => r.qty > 0 && r.gold > 0), q = L.reduce((a, r) => a + r.qty, 0), g = L.reduce((a, r) => a + r.gold, 0);
+  const v = { item, n: L.length, avg: L.length ? Math.round(L.reduce((a, r) => a + r.gold / r.qty, 0) / L.length) : 0, wavg: q ? Math.round(g / q) : 0, lo: L.length ? Math.round(Math.min(...L.map(r => r.gold / r.qty))) : 0, hi: L.length ? Math.round(Math.max(...L.map(r => r.gold / r.qty))) : 0 };
+  if (PRICE_MEM.size > 500) PRICE_MEM.clear(); PRICE_MEM.set(item, { at: Date.now(), v }); return v;
+}
