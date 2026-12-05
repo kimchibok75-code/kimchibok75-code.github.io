@@ -97,6 +97,14 @@ export const FAR = { lead: FAR_LEAD, walk: FAR_WALK, kite: FAR_KITE, kiteMax: FA
 // 장비 칸 6개: 무기 3 + 방어구 3. k: 방어구 칸별 수치 배율
 export const SLOTS = { sword: { n: '검', i: '🗡️' }, bow: { n: '활', i: '🏹' }, staff: { n: '지팡이', i: '🪄' }, hat: { n: '모자', i: '⛑️', k: .5 }, armor: { n: '갑옷', i: '🧥', k: 1 }, shoes: { n: '신발', i: '👢', k: .35 } };
 export const WEAPON_SLOTS = ['sword', 'bow', 'staff'], ARMOR_SLOTS = ['hat', 'armor', 'shoes'];
+// 2026-12-05 사용자: 🎒 가방 → 장비 탭 프리셋 (무기 · 방어구 · 장신구 각 5개, 무료). 저장 life.gp = { w: [5], a: [5], j: [5] } 칸마다 null 또는 { n: 이름, s: 저장한 것 }
+//   w · a: s = { 칸: 장비 id } (그때 비어 있던 칸은 안 넣음) / j: s = { ring: [uuid…], neck, ear, brace } (life.jw 사본)
+export const GP = { n: 5, nameMax: 8, kinds: { w: { n: '무기', slots: WEAPON_SLOTS }, a: { n: '방어구', slots: ARMOR_SLOTS }, j: { n: '장신구' } } };
+export const gpOf = c => { const L = c.life || {}, G = L.gp && typeof L.gp === 'object' ? L.gp : {}; for (const k of Object.keys(GP.kinds)) G[k] = Array.from({ length: GP.n }, (_, i) => (Array.isArray(G[k]) ? G[k][i] : null) || null); return G; };
+export function gpSnap(c, k) {   // 지금 낀 것
+  if (k === 'j') { const J = c.life?.jw || {}, o = {}; for (const t of Object.keys(J)) { const L = (J[t] || []).filter(Boolean); if (L.length) o[t] = [...L]; } return o; }
+  const o = {}; for (const s of GP.kinds[k].slots) if (c.equip?.[s]?.id) o[s] = c.equip[s].id; return o;
+}
 export const ITEM_NAMES = {
   sword: ['나무 검', '청동 검', '강철 기사검', '룬 블레이드', '용비늘 대검', '김치 성검', '고대 룬 대검', '천상의 성검', '핏빛 마검'],
   bow: ['나무 활', '사냥꾼 활', '강철 장궁', '바람의 활', '불사조 활', '별빛 활', '고대 룬 장궁', '천상의 날개 활', '핏빛 마궁'],
@@ -1192,7 +1200,13 @@ export const RSCROLL = {
   2: { n: '평범한 옵션 변경권', s: '평범한 옵션 변경권', d: '고른 옵션 1개만 새로 굴려요' },   // 2026-11-24 사용자: 평범한·화려한은 1개만
   3: { n: '화려한 옵션 변경권', s: '화려한 옵션 변경권', d: '고른 옵션 1개만 새로 굴려요 · 높은 수치가 잘 나오고, 예전 옵션과 새 옵션 중 골라요' },
 };
-export const INV_MAX = 50;   // 장비 가방 칸
+// 2026-12-05 사용자: 무기 가방 30칸 · 방어구 가방 30칸 따로 (life.inv 하나에 같이 두고 종류별로 셈). 예전에 넘게 넣은 것은 그대로, 더 넣기만 막음
+export const INV_CAP = { w: 30, a: 30 };
+export const invKind = slot => (WEAPON_SLOTS.includes(slot) ? 'w' : 'a');
+export const invN = (inv, k) => (inv || []).filter(it => invKind(it.slot) === k).length;
+export const invRoom = (inv, k) => INV_CAP[k] - invN(inv, k);
+export const INV_NM = { w: '무기 가방', a: '방어구 가방' };
+export const INV_MAX = INV_CAP.w + INV_CAP.a;   // 두 가방 합 (예전 이름)
 export const optPool = slot => (WEAPON_SLOTS.includes(slot) ? W_OPTS : A_OPTS);
 export function rollOneOpt(slot, st, g, avoid = [], hi = false) {
   const pool = optPool(slot).filter(k => !avoid.includes(k)), key = pool[Math.floor(Math.random() * pool.length)], [a, b] = OPTS[key].w;

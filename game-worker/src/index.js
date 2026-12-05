@@ -21,7 +21,7 @@ const lf5 = b => (b?._local && b.lf5 ? 10 : 1);   // 2026-11-27 사용자: 10배
 import { scanBad } from './filter.js';
 import { startHunt, settle, summary, keepCd } from './hunt.js';
 import { saveNotice, Town, MAX_CH, toRooms, lookRow } from './town.js';
-import { albaSettle, albaStartH, albaStopH, albaClaimH, accLoad, craftOrderH, craftCancelH, craftClaimH, accSlotH, accEquipH, accUnequipH, accDismantleH, accTakeH, accList, craftSkipH, furnPlaceH, furnMoveH, furnRemoveH, furnSaveH, furnRefit, houseRoom, houseRoomReset, cookPrepH, ldCookH, ldEatH, foodUseH, lureUseH } from './craft.js';   // 2026-11-25 생활 4단계 제작 · 장신구
+import { accPresetUseH, accDevFillH, albaSettle, albaStartH, albaStopH, albaClaimH, accLoad, craftOrderH, craftCancelH, craftClaimH, accSlotH, accEquipH, accUnequipH, accDismantleH, accTakeH, accList, craftSkipH, furnPlaceH, furnMoveH, furnRemoveH, furnSaveH, furnRefit, houseRoom, houseRoomReset, cookPrepH, ldCookH, ldEatH, foodUseH, lureUseH } from './craft.js';   // 2026-11-25 생활 4단계 제작 · 장신구
 export { Town };
 import { ClaudeBot, botSetup, BOT } from './bot.js';   // 2026-12-04 🤖 클로드AI
 export { ClaudeBot };
@@ -41,7 +41,7 @@ import { raidDerive, raidExpPure, raidGold, raidRankMul, RAID as RAID_R, setJobS
 import { bingoAutoAt } from '../../assets/js/game-rules.js';
 import { MW_PARTS, MW_KEY, MW_SKIN, mwLines, mwTier, mwRoll } from '../../assets/js/game-rules.js';   // 2026-12-04 거울 마녀 스킨   // 2026-12-02 빙고 레이스 자동
 import { fishGear, farmGear, gTier, GEAR_LV, repriceLife } from '../../assets/js/game-rules.js';   // 2026-11-29 생활 수입 개편
-import { giveExp, JUMP_COIN, NPC_DELIV, HEIST, GRADE_UP, gradeNext, OPT_N, rollOneOpt, SHARD_BACK, shardBackOf, shardOf, SHARD_SHOP, ITEM_NM_MAX, enhSum, RSCROLL, INV_MAX, rerollOpts, JACK, JACK_ON, GDG_LOCK, bingoCoins, HALL_FUND, wishCost, WISH_PICK, WISH_BLESS, WISH_N, WISH_BUFF_MIN, wishBuff, HUNT_TIX, GOLD_DG, gdgCap, gdgSweep, gdgTix } from '../../assets/js/game-rules.js';
+import { GP, gpOf, gpSnap, giveExp, JUMP_COIN, NPC_DELIV, HEIST, GRADE_UP, gradeNext, OPT_N, rollOneOpt, SHARD_BACK, shardBackOf, shardOf, SHARD_SHOP, ITEM_NM_MAX, enhSum, RSCROLL, INV_MAX, INV_CAP, invKind, invRoom, INV_NM, rerollOpts, JACK, JACK_ON, GDG_LOCK, bingoCoins, HALL_FUND, wishCost, WISH_PICK, WISH_BLESS, WISH_N, WISH_BUFF_MIN, wishBuff, HUNT_TIX, GOLD_DG, gdgCap, gdgSweep, gdgTix } from '../../assets/js/game-rules.js';
 import { maintGet, maintSet, MAINT_MSG } from './maint.js';
 import { lifeEcon, econDue, econList, craftStat } from './econ.js';   // 2026-11-27 생활 경제 지표 (3시간마다)
 import { track, bumpReject, scan, snapAll, restore, groups, hash as gHash, devOf } from './guard.js';
@@ -823,6 +823,8 @@ function saverRank(env, user, g) {
 // 2026-11-22 황금 던전 안에서는 직업·프리셋을 못 바꿈 (사용자 요청). 입장(/api/gdg/run) 뒤 끝(/api/gdg/end) 전까지, 최대 10분
 const gdgLock = c => { const cur = c.life?.gdg?.cur; if (cur && Date.now() - cur.at < (GOLD_DG.dur + 20) * 1000) fail(400, '황금 던전 안에서는 직업과 프리셋을 바꿀 수 없어요'); };
 const ENH_BRAG = 25;   // 2026-11-28 사용자: 이 강화 단계부터 성공하면 마을 채팅에 축하
+const gpK = b => { const k = String(b.k || ''); if (!GP.kinds[k]) fail(400, '없는 프리셋 종류예요'); return k; };
+const gpI = b => { const i = Number(b.i); if (!Number.isInteger(i) || i < 0 || i >= GP.n) fail(400, '없는 프리셋 칸이에요'); return i; };
 const GAME = {
   ...Object.fromEntries(['post', 'accept', 'submit', 'leave', 'cancel', 'claim', 'offer', 'raise'].map(action => [
     '/api/guild/' + action, (c, b, at, out, env, user, ctx) => {
@@ -936,7 +938,7 @@ const GAME = {
     const take = Array.isArray(b.take) ? b.take.slice(0, 20).map(String) : [], done = new Set(), on = [];
     let got = 0, sh = 0;   // sh = 💠 장비 파편 (2026-11-24)
     const inv = c.life.inv ||= [], kept = [];   // 2026-11-25 🔒 잠긴 착용 장비는 분해하지 않고 가방으로
-    { const need = c.bag.filter(it => take.includes(it.id)).map(it => c.equip[it.slot]).filter(x => x?.lk).length; if (need && inv.length + need > INV_MAX) fail(400, `잠긴 장비를 넣을 장비 가방 자리가 모자라요 (남은 ${INV_MAX - inv.length}칸)`); }
+    { const need = { w: 0, a: 0 }; for (const it of c.bag.filter(x => take.includes(x.id))) if (c.equip[it.slot]?.lk) need[invKind(it.slot)]++; for (const k of ['w', 'a']) if (need[k] && need[k] > invRoom(inv, k)) fail(400, `잠긴 장비를 넣을 ${INV_NM[k]} 자리가 모자라요 (남은 ${Math.max(0, invRoom(inv, k))}칸)`); }
     for (const it of c.bag) {
       if (take.includes(it.id) && !done.has(it.slot)) { done.add(it.slot); const old = c.equip[it.slot]; if (old?.lk) { inv.push(old); kept.push(itemName(old)); } else if (old) { got += dismantle(old); sh += shardOf(old); } c.equip[it.slot] = it; on.push(itemName(it)); }
       else { got += dismantle(it); sh += shardOf(it); }
@@ -989,7 +991,7 @@ const GAME = {
   '/api/gacha/keep'(c, b) {   // 뽑기 결과(c.bag) 중 고른 것을 가방으로 {ids}
     const ids = Array.isArray(b.ids) ? b.ids.map(String) : [], inv = c.life.inv ||= [], pick = c.bag.filter(it => ids.includes(it.id));
     if (!pick.length) fail(400, '보관할 장비를 골라 주세요');
-    if (inv.length + pick.length > INV_MAX) fail(400, `장비 가방 자리가 모자라요 (남은 ${INV_MAX - inv.length}칸)`);
+    for (const k of ['w', 'a']) { const n = pick.filter(it => invKind(it.slot) === k).length; if (n > invRoom(inv, k)) fail(400, `${INV_NM[k]} 자리가 모자라요 (남은 ${Math.max(0, invRoom(inv, k))}칸 · ${INV_CAP[k]}칸)`); }
     inv.push(...pick); c.bag = c.bag.filter(it => !ids.includes(it.id));
     return { kept: pick.length, log: ['inv', `뽑기 결과 ${pick.length}개 보관`] };
   },
@@ -997,7 +999,7 @@ const GAME = {
     const slot = String(b.slot || ''), it = own(SLOTS, slot) ? c.equip[slot] : null; if (!it) fail(400, '그 칸에 착용 장비가 없어요');
     if (c.hunt && slot === (c.cls || 'sword')) fail(400, '사냥 중에는 지금 쓰는 무기를 뺄 수 없어요');   // 2026-11-25
     if (c.life.rrp?.slot === slot) fail(400, '먼저 화려한 변경권 결과를 골라 주세요');
-    const inv = c.life.inv ||= []; if (inv.length >= INV_MAX) fail(400, '장비 가방이 꽉 찼어요');
+    const inv = c.life.inv ||= [], k = invKind(slot); if (invRoom(inv, k) <= 0) fail(400, `${INV_NM[k]}이 꽉 찼어요 (${INV_CAP[k]}칸)`);
     inv.push(it); c.equip[slot] = null; c.hp = Math.min(c.hp, derive(c).maxHp);
     return { log: ['inv', `${SLOTS[slot].n} 보관`] };
   },
@@ -1035,6 +1037,37 @@ const GAME = {
     const cur = c.equip[it.slot]; inv.splice(i, 1); if (cur) inv.push(cur); c.equip[it.slot] = it; c.hp = Math.min(c.hp, derive(c).maxHp);
     return { log: ['inv', `${itemName(it)} 착용`] };
   },
+  // 2026-12-05 사용자: 🎒 가방 → 장비 프리셋 (무기 · 방어구 · 장신구 각 5개). {k: 'w'|'a'|'j', i: 0~4}
+  '/api/gp/save'(c, b) {
+    const k = gpK(b), i = gpI(b), G = c.life.gp = gpOf(c), s = gpSnap(c, k); if (!Object.keys(s).length) fail(400, `낀 ${GP.kinds[k].n}가 없어요`);
+    G[k][i] = { n: G[k][i]?.n || '', s }; return { gp: G, log: ['gp', `${GP.kinds[k].n} 프리셋 ${i + 1} 저장`] };
+  },
+  '/api/gp/name'(c, b) {
+    const k = gpK(b), i = gpI(b), G = c.life.gp = gpOf(c); if (!G[k][i]) fail(400, '먼저 저장해 주세요');
+    const n = [...String(b.n || '').replace(/[\p{Cc}\p{Cf}<>]/gu, '').trim()].slice(0, GP.nameMax).join(''); if (n && scanBad(n).hit) fail(400, '이름에 쓸 수 없는 말이 들어 있어요');
+    G[k][i].n = n; return { gp: G };
+  },
+  '/api/gp/del'(c, b) { const k = gpK(b), i = gpI(b), G = c.life.gp = gpOf(c); G[k][i] = null; return { gp: G }; },
+  '/api/gp/use'(c, b, at, out, env, user) {   // 무기 · 방어구: 가방(life.inv)에서 꺼내 낌, 지금 낀 것은 가방으로. 없어진 장비는 건너뜀
+    const k = gpK(b), i = gpI(b), G = c.life.gp = gpOf(c), P = G[k][i]; if (!P) fail(400, '빈 프리셋이에요');
+    if (k === 'j') return accPresetUseH(c, P.s, at, out, env, user);
+    const inv = c.life.inv ||= [], did = [], miss = [];
+    for (const [slot, id] of Object.entries(P.s || {})) {
+      if (!GP.kinds[k].slots.includes(slot)) continue; if (c.equip[slot]?.id === id) continue;
+      const j = inv.findIndex(it => it.id === id && it.slot === slot); if (j < 0) { miss.push(SLOTS[slot].n); continue; }
+      if (c.life.rrp?.slot === slot) fail(400, '먼저 화려한 변경권 결과를 골라 주세요');
+      const it = inv[j], cur = c.equip[slot]; inv.splice(j, 1); if (cur) inv.push(cur); c.equip[slot] = it; did.push(SLOTS[slot].n);
+    }
+    c.hp = Math.min(c.hp, derive(c).maxHp); return { gpUse: { k, i, did, miss }, log: ['gp', `${GP.kinds[k].n} 프리셋 ${i + 1} 착용 ${did.join(',')}`] };
+  },
+  async '/api/gear/devfill'(c, b, at, out, env, user) {   // 2026-12-05 사용자: 테스트 서버 전용 — 가상 무기 · 방어구 (장비 가방 꽉) + 가상 장신구
+    if (!b._local) fail(403, '테스트 서버에서만 돼요');
+    c.life.inv = (c.life.inv || []).filter(it => !it.dev);   // 전에 넣은 가상 장비는 빼고 다시 (무기 · 방어구 반반)
+    const inv = c.life.inv, GR = Object.keys(GRADES), slots = Object.keys(SLOTS); let w = 0;
+    for (let guard = 0; guard < 200 && (invRoom(inv, 'w') > 0 || invRoom(inv, 'a') > 0); guard++) { const slot = slots[guard % slots.length]; if (invRoom(inv, invKind(slot)) <= 0) continue; const top = maxSt(slot), st = Math.max(1, top - Math.floor(Math.random() * 5)), g = GR[Math.min(GR.length - 1, Math.floor(Math.random() * GR.length * .999))]; inv.push({ ...makeItem(slot, st, g, null, rollOpts(slot, st, g)), dev: 1 }); w++; }
+    const A = b.acc === 0 ? { accN: 0, tx: [] } : await accDevFillH(c, b, at, out, env, user);
+    return { msg: `🧪 가상 장비 ${w}개 · 장신구 ${A.accN}개를 넣었어요`, tx: A.tx };
+  },
   '/api/inv/dismantle'(c, b) {   // 가방의 장비 분해 {ids}
     const ids = Array.isArray(b.ids) ? b.ids.map(String) : [], inv = c.life.inv ||= []; let got = 0, n = 0, sh = 0;
     c.life.inv = inv.filter(it => { if (!ids.includes(it.id) || it.lk) return true; got += dismantle(it); sh += shardOf(it); n++; return false; });
@@ -1045,7 +1078,7 @@ const GAME = {
     const i = findBag(c, b.id), it = c.bag[i]; c.bag.splice(i, 1);
     let got;
     let sh = 0;
-    if (b.take) { const old = c.equip[it.slot]; if (old?.lk) { const inv = c.life.inv ||= []; if (inv.length >= INV_MAX) fail(400, '잠긴 장비를 넣을 장비 가방 자리가 없어요'); inv.push(old); got = 0; } else { got = old ? dismantle(old) : 0; sh = old ? shardOf(old) : 0; } c.equip[it.slot] = it; }
+    if (b.take) { const old = c.equip[it.slot]; if (old?.lk) { const inv = c.life.inv ||= [], k = invKind(old.slot); if (invRoom(inv, k) <= 0) fail(400, `잠긴 장비를 넣을 ${INV_NM[k]} 자리가 없어요`); inv.push(old); got = 0; } else { got = old ? dismantle(old) : 0; sh = old ? shardOf(old) : 0; } c.equip[it.slot] = it; }
     else { got = dismantle(it); sh = shardOf(it); }
     c.gold += got; c.life.shard = (c.life.shard || 0) + sh; c.hp = Math.min(c.hp, derive(c).maxHp);
     return { got, take: !!b.take, log: ['gacha-pick', `${itemName(it)} ${b.take ? '장착' : '분해'} +${got}`] };

@@ -181,6 +181,28 @@ export async function accEquipH(c, b, at, out, env, user) {
   L.push(u); tx.push(DB.prepare("UPDATE mk_items SET state = 'equip', data = ? WHERE uuid = ? AND owner = ? AND state = 'bag'").bind(JSON.stringify(d0), u, user.id), G(DB));
   (c._acc ||= []).push({ uuid: u, tpl: row.tpl, data: d0 }); return { equipped: u, ex: d0.ex, started: first ? 1 : 0, tx };
 }
+// 2026-12-05 🎒 장신구 프리셋 착용: 프리셋에 없는 낀 것은 가방으로, 프리셋 것 중 가방에 있는 것은 낌 (칸 수 · 사용 기간 확인). 팔렸거나 분해된 것은 건너뜀
+// 2026-12-05 사용자: 테스트 서버 전용 — 가상 장신구를 가방에 넉넉히 (품질 · 옵션 무작위, data.dev = 1)
+export async function accDevFillH(c, b, at, out, env, user) {
+  const DB = env.DB, R = Object.values(REC_BY).filter(r => ACC_BY[r.out] && !r.furn), have = await bagCount(DB, user.id, false), n = Math.max(0, Math.min(+b.n || 120, CRAFT.accBag - have)), tx = [];
+  const QW = [['rough', 1], ['normal', 3], ['good', 4], ['great', 3], ['master', 2], ['legend', 1]], qPick = () => { let x = Math.random() * 14; for (const [q, w] of QW) { if ((x -= w) < 0) return q; } return 'good'; };
+  for (let i = 0; i < n && R.length; i++) { const r = R[Math.floor(Math.random() * R.length)], d = rollAcc(c, r, `dev${at}${i}${Math.random()}`, i, [[qPick(), 1]]), uuid = crypto.randomUUID();
+    tx.push(DB.prepare("INSERT INTO mk_items (uuid, owner, state, tpl, data, at) VALUES (?, ?, 'bag', ?, ?, ?)").bind(uuid, user.id, r.out, JSON.stringify({ ...d, maker: user.nick, dev: 1 }), at + i)); }
+  return { accN: tx.length, tx };
+}
+export async function accPresetUseH(c, P, at, out, env, user) {
+  on(); const DB = env.DB, want = {}; for (const t of Object.keys(ACC_SLOTS)) want[t] = [...new Set((P?.[t] || []).map(String))].slice(0, accSlotN(c, t));
+  const all = Object.values(want).flat(), rows = all.length ? (await DB.prepare(`SELECT uuid, tpl, data, state FROM mk_items WHERE owner = ? AND uuid IN (${all.map(() => '?').join(',')})`).bind(user.id, ...all).all()).results : [];
+  const by = new Map(rows.map(r => [r.uuid, r])), A = c.life.jw ||= {}, tx = [], miss = []; let on2 = 0, off = 0;
+  for (const t of Object.keys(ACC_SLOTS)) {
+    const keep = want[t].filter(u => { const r = by.get(u); if (!r || ACC_BY[r.tpl]?.slot !== t || !['bag', 'equip'].includes(r.state) || accWorn(JSON.parse(r.data || '{}'), at)) { miss.push(u); return false; } return true; });
+    for (const u of (A[t] || []).filter(Boolean)) if (!keep.includes(u)) { tx.push(DB.prepare("UPDATE mk_items SET state = 'bag' WHERE uuid = ? AND owner = ? AND state = 'equip'").bind(u, user.id), G(DB)); c._acc = (c._acc || []).filter(x => x.uuid !== u); off++; }
+    for (const u of keep) { const r = by.get(u); if (r.state === 'equip') continue; const d0 = JSON.parse(r.data || '{}'); if (!d0.ex) d0.ex = at + WEAR.accDays * WEAR_DAY; d0.bd = 1;
+      tx.push(DB.prepare("UPDATE mk_items SET state = 'equip', data = ? WHERE uuid = ? AND owner = ? AND state = 'bag'").bind(JSON.stringify(d0), u, user.id), G(DB)); (c._acc ||= []).push({ uuid: u, tpl: r.tpl, data: d0 }); on2++; }
+    A[t] = keep;
+  }
+  return { gpUse: { k: 'j', on: on2, off, miss: miss.length }, tx };
+}
 export function accUnequipH(c, b, at, out, env, user) {
   on(); const u = String(b.uuid || ''), A = c.life.jw || {}, t = Object.keys(A).find(k => (A[k] || []).includes(u)); if (!t) fail(400, '장착하지 않은 장신구예요');
   A[t] = A[t].filter(x => x !== u); c._acc = (c._acc || []).filter(x => x.uuid !== u);
