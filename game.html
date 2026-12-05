@@ -2984,25 +2984,46 @@ a.iconbtn { color: inherit; text-decoration: none; }
 .gb-et em .gb-qs { margin-right: 2px; } .gb-er .gt > b, .gb-big .gt > b { display: none; } .jw-dh p .gb-qs { margin-right: 2px; }
 /* 2026-12-05 사용자: 장비 · 생활 줄 = 예전 모양 그대로, 세로만 낮게 */
 .bag-seg { padding: 3px; border-radius: 12px; } .bag-seg button { min-height: 34px; border-radius: 9px; font-size: calc(14px * var(--fs)); }
-/* ── 2026-12-05 사용자: PC 장비 가방 새로 (휴대폰은 그대로). 위 = 장비·생활(낮게) → 무기·방어구·장신구 → 프리셋 한 줄, 아래 = 왼쪽 장착 중 · 능력치 | 오른쪽 넓은 가방 (카드 4줄). 고르면 그때만 오른쪽에 상세 칸 */
-@media (min-width: 981px) {
-  .bs.gbag { gap: 8px; } .bs.gbag .bs-head { min-height: 36px; } .bs.gbag .bag-seg button { min-height: 32px; } .bs.gbag .bs-tabs button { min-height: 36px; }
-  .bs.gbag .gb-wrap { gap: 8px; }
-  .bs.gbag .gp-bar { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; column-gap: 10px; padding: 7px 10px; }
-  .bs.gbag .gp-h { display: contents; } .bs.gbag .gp-h > b { font-size: 13.5px; } .bs.gbag .gp-cells { order: 2; gap: 6px; } .bs.gbag .gp-tools { order: 3; margin: 0; }
-  .bs.gbag .gp-c { min-height: 40px; flex-direction: row; gap: 6px; padding: 4px 8px; } .bs.gbag .gp-c b { font-size: 13px; } .bs.gbag .gp-c small { font-size: 11px; }
-  .bs.gbag .jw-acc { grid-template-columns: 286px minmax(0, 1fr); gap: 10px; }
-  .bs.gbag .jw-acc.has-sel { grid-template-columns: 286px minmax(0, 1fr) 330px; }
-  .bs.gbag .jw-det { display: none; } .bs.gbag .jw-acc.has-sel .jw-det { display: flex; }
+/* ── 2026-12-05 사용자: PC 장비 가방 = 휴대폰과 같은 구성 (위→아래 한 번에 스크롤): 프리셋 한 줄 → 장착 중 3칸 카드 → 가방 카드 4줄. 고르면 오른쪽에서 상세 판이 들어옴 */
+@media (min-width: 761px) {
+  .bs.gbag { gap: 8px; } .bs.gbag .bag-seg button { min-height: 34px; } .bs.gbag .bs-tabs button { min-height: 38px; }
+  .bs.gbag .bs-body { position: relative; }
+  .bs.gbag .gb-wrap { display: block; height: 100%; overflow-y: auto; overscroll-behavior: contain; padding: 0 6px 12px 0; box-sizing: border-box; }
+  .bs.gbag .gb-wrap > * + * { margin-top: 10px; }
+  .bs.gbag .gp-bar { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; column-gap: 10px; padding: 8px 12px; }
+  .bs.gbag .gp-h { display: contents; } .bs.gbag .gp-h > b { font-size: 14px; } .bs.gbag .gp-cells { order: 2; gap: 6px; } .bs.gbag .gp-tools { order: 3; margin: 0; }
+  .bs.gbag .gp-c { min-height: 42px; } .bs.gbag .gp-c b { font-size: 13px; } .bs.gbag .gp-c small { font-size: 11px; }
+  .bs.gbag .jw-acc { display: flex; flex-direction: column; gap: 10px; height: auto; overflow: visible; position: static; }
+  .bs.gbag .jw-acc > .jw-col { flex: none; min-height: 0; overflow: visible; }
+  .bs.gbag .jw-eq { padding: 12px 14px 14px; gap: 10px; }
+  .bs.gbag .gb-sts, .bs.gbag .gb-note, .bs.gbag .gb-on { display: none; }
+  .bs.gbag .gb-ers { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .bs.gbag .gb-er { display: grid; grid-template-columns: 42px minmax(0, 1fr) auto; grid-template-areas: "ic et mv" "eo eo eo"; align-items: center; column-gap: 10px; row-gap: 0; min-height: 0; padding: 10px 12px 11px; border-radius: 12px; text-align: left; }
+  .bs.gbag .gb-er .gt { grid-area: ic; width: 42px; height: 42px; margin: 0; } .bs.gbag .gb-er .gt img { width: 36px; height: 36px; }
+  .bs.gbag .gb-et { grid-area: et; display: grid; gap: 2px; min-width: 0; } .bs.gbag .gb-et small { font-size: 11.5px; } .bs.gbag .gb-et > b { font-size: 14px; } .bs.gbag .gb-et em { display: block; }
+  .bs.gbag .gb-mv { grid-area: mv; margin: 0; justify-items: end; align-self: start; } .bs.gbag .gb-mv small { display: block; } .bs.gbag .gb-mv b { font-size: 18px; }
+  .bs.gbag .gb-er:has(.gb-lk) .gb-mv { padding-right: 0; } .bs.gbag .gb-lk { top: -6px; right: -5px; }
+  .bs.gbag .gb-eo { grid-area: eo; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; margin-top: 9px; padding-top: 8px; border-top: 1px dashed #e3e7df; }
+  .bs.gbag .gb-eo small { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; line-height: 18px; color: var(--ink-soft); white-space: nowrap; } .bs.gbag .gb-eo small b { color: #277348; font-variant-numeric: tabular-nums; } .bs.gbag .gb-eo .gb-no { color: #a7ada3; }
+  .bs.gbag .gb-er.empty { grid-template-areas: "ic et et"; } .bs.gbag .gb-er.empty .gb-ghost { grid-area: ic; width: 42px; height: 42px; }
+  .bs.gbag .jw-bag { padding: 12px 14px 0; gap: 10px; overflow: visible; }
+  .bs.gbag .gb-flt .cf-in { min-height: 34px; } .bs.gbag .gb-flt .cf-chips button { min-height: 32px; }
+  .bs.gbag .jw-grid { flex: none; max-height: none; overflow: visible; }
+  .bs.gbag .jw-grid.gb-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 10px !important; padding: 2px 2px 6px !important; }
+  .bs.gbag .jw-grid.gb-grid .gb-cell { padding: 9px 10px 10px; border-radius: 12px; } .bs.gbag .gb-ci { width: 42px; height: 42px; } .bs.gbag .jw-grid.gb-grid .gb-ci img, .bs.gbag .jw-grid.gb-grid .gb-ci .cf-si { width: 36px; height: 36px; }
+  .bs.gbag .gb-cx small { font-size: 12px; line-height: 18px; }
+  .bs.gbag .jw-bf { padding: 10px 0 12px; }
+  .bs.gbag .jw-det { display: none; }
+  .bs.gbag .jw-acc.has-sel .jw-det { display: flex; position: absolute; top: 0; right: 6px; bottom: 0; left: auto; width: 360px; max-height: none; z-index: 20; border-radius: 14px; box-shadow: -12px 0 32px rgba(31, 42, 58, .18), 0 0 0 1px #d8dfd1; }
   .bs.gbag .jw-acc.has-sel .jw-db .cf-adx { display: grid; position: absolute; top: 10px; right: 10px; }
-  .bs.gbag .jw-eq { padding: 12px; gap: 10px; } .bs.gbag .gb-ers { gap: 6px; } .bs.gbag .gb-er { min-height: 0; padding: 6px 9px; gap: 8px; }
-  .bs.gbag .gb-er .gt { width: 40px; height: 40px; } .bs.gbag .gb-er .gt img { width: 34px; height: 34px; } .bs.gbag .gb-mv b { font-size: 16px; }
-  .bs.gbag .gb-sts { padding-top: 10px; gap: 6px; } .bs.gbag .gb-sl { gap: 3px; } .bs.gbag .gb-sl li { font-size: 12.5px; } .bs.gbag .gb-sl li b { font-size: 13.5px; }
-  .bs.gbag .gb-note { display: none; }
-  .bs.gbag .jw-bag { padding: 12px 12px 0; gap: 8px; } .bs.gbag .gb-flt .cf-in { min-height: 32px; } .bs.gbag .gb-flt .cf-chips button { min-height: 30px; }
-  .bs.gbag .jw-grid.gb-grid { grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)) !important; padding: 2px 4px 10px 2px !important; }
-  .bs.gbag .jw-bf { padding: 8px 0 10px; }
+  .bs.gbag .jw-acc.has-sel .jw-db { padding-top: 16px; }
+  /* 장신구: 반지 | 목걸이 · 귀걸이 · 팔찌 | 적용 효과를 한 줄로 */
+  .bs.gbag .jw-eq:has(.jw-g-ring) { display: grid; grid-template-columns: auto auto minmax(0, 1fr); grid-template-areas: "h h h" "r g fx"; column-gap: 28px; row-gap: 10px; align-items: start; }
+  .bs.gbag .jw-eq > .jw-h { grid-area: h; } .bs.gbag .jw-eq > .jw-g-ring { grid-area: r; } .bs.gbag .jw-eq > .jw-gr { grid-area: g; }
+  .bs.gbag .jw-eq > .jw-fxs { grid-area: fx; margin: 0; padding: 0 0 0 24px; border-top: 0; border-left: 1px solid #eef0ea; align-self: stretch; gap: 6px; }
+  .bs.gbag .jw-fxs .jw-fx > div { font-size: 12.5px; } .bs.gbag .jw-all { min-height: 34px; padding: 6px 10px; }
 }
+@media (min-width: 761px) and (max-width: 1060px) { .bs.gbag .jw-grid.gb-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } }
 .gb-eo { display: none; }
 @media (max-width: 760px) {   /* 2026-12-05 사용자: 휴대폰 장착 중 = 한 줄에 하나 + 옵션 모두, 내 능력치 · 옵션 합계 뺌 */
   .gb-sts { display: none; } .gb-on { display: none; }
@@ -17491,7 +17512,7 @@ function gbBody(sub) {
 ${invMain(it)}${ops.map(o => `
 ${OPTS[o[0]]?.n || o[0]} +${o[1]}${OPTS[o[0]]?.u || ''}`).join('')}">`
       + `<span class="gb-hd"><span class="gb-ci"><img src="${itemImg(it)}" alt="">${it.lk ? '<i class="cf-bd">🔒</i>' : ''}</span>`
-      + `<span class="gb-top">${gbChip(it)}<em class="gb-v ${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${d > 0 ? '▲' : d < 0 ? '▼' : ''}${man(v)}${it.nm ? ' <i class="gb-nm">✏️</i>' : ''}</em></span></span><span class="gb-cx">${ops.length ? ops.map(o => `<small>${OPT_S[o[0]] || OPTS[o[0]]?.n || o[0]} <b>+${tz(o[1], 2)}${(OPTS[o[0]]?.u || '').replace('p/초', '/초').replace('%p', '%')}</b></small>`).join('') : '<small class="gb-no">옵션 없음</small>'}</span>`
+      + `<span class="gb-top">${gbChip(it)}<em class="gb-v ${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${d > 0 ? '▲' : d < 0 ? '▼' : ''}${man(v)}</em></span></span><span class="gb-cx">${ops.length ? ops.map(o => `<small>${OPT_S[o[0]] || OPTS[o[0]]?.n || o[0]} <b>+${tz(o[1], 2)}${(OPTS[o[0]]?.u || '').replace('p/초', '/초').replace('%p', '%')}</b></small>`).join('') : '<small class="gb-no">옵션 없음</small>'}</span>`
       + `${GBG.dm && GBG.ds.has(it.id) ? '<i class="cf-dck">✓</i>' : ''}</button>`; };
   const dmL = bag.filter(it => !it.lk), pick = inv.filter(it => GBG.ds.has(it.id) && !it.lk), sh = pick.reduce((a, it) => a + shardOf(it), 0);
   const foot = GBG.dm ? `<div class="jw-bf dm"><div class="jw-dmi"><b>${pick.length}개 선택</b><small>💠 장비 파편 +${fmtN(sh)}</small></div><button type="button" class="cf-btn sm" data-x="gdall">${dmL.length && dmL.every(it => GBG.ds.has(it.id)) ? '선택 해제' : `보이는 것 모두 (${dmL.length})`}</button><button type="button" class="cf-btn sm" data-x="gdm">취소</button><button type="button" class="cf-btn sm main" data-x="gdgo"${pick.length ? '' : ' disabled'}>🔨 분해</button></div>`
@@ -18700,7 +18721,7 @@ function prepAlbaBody(b) {
   const pick = `<div class="ab-pick"><div class="ab-sec">${v ? '등급 바꾸기' : '무엇을 손질할까요?'}<small>⏱ 하나에 ${PREP_ALBA.sec}초 · 싼 것부터</small></div>
     <div class="pab-box">${row('f', '🐟', '물고기')}${row('c', '🌾', '작물')}
     ${lg ? '<p class="pab-warn">⚠️ 전설도 손질해요 (되돌릴 수 없어요)</p>' : ''}
-    <button type="button" class="ab-get pab-go" data-x="pgo"${same || !total ? ' disabled' : ''}>${same ? '이 등급으로 손질하는 중' : total ? `🔪 맡기기 · ${nf(total)}개 (약 ${crTime(total * PREP_ALBA.sec)})` : '가방에 고른 등급이 없어요'}</button></div></div>`;
+    <button type="button" class="ab-get pab-go" data-x="pgo"${same || !(sel.f.length || sel.c.length) ? ' disabled' : ''}>${same ? '이 등급으로 손질하는 중' : !(sel.f.length || sel.c.length) ? '손질할 등급을 골라 주세요' : total ? `🔪 맡기기 · 지금 ${nf(total)}개 (약 ${crTime(total * PREP_ALBA.sec)})` : '🔪 맡기기 · 들어오면 바로 손질'}</button></div></div>`;
   return `<div class="ab-wrap${v ? ' has' : ''}" data-sc="ab-${b.id}">${v ? `<div class="ab-side"><div class="ab-sec">지금 맡긴 일</div>${now1}</div>` : ''}${pick}</div>`;
 }
 function albaBody(b) {
@@ -18711,19 +18732,19 @@ function albaBody(b) {
   const need = r => Object.entries(r.in).map(([id, q]) => `<i class="${cHave(me, id) - (v?.r.id === r.id ? v.used[id] || 0 : 0) >= q ? '' : 'no'}">${crIcon(id, 'ab-mi')}${nf(q)}</i>`).join('') + (r.fee ? `<i class="${me.gold - (v?.fee || 0) >= r.fee ? '' : 'no'}">🪙${nf(r.fee)}</i>` : '');
   let now1 = '';
   if (v) {
-    const r = v.r, st = v.on ? ['run', '🔨 만드는 중'] : v.why === 'mat' ? ['stop', '⚠️ 재료가 떨어져서 멈췄어요'] : ['rest', '⏸ 쉬는 중'];
-    now1 = `<div class="ab-now ${st[0]}" data-n="${v.n}" data-on="${v.on ? 1 : 0}">
+    const r = v.r, st = v.wait ? ['wait', '⏳ 재료가 들어오면 바로 다시 만들어요'] : v.on ? ['run', '🔨 만드는 중'] : v.why === 'mat' ? ['stop', '⚠️ 재료가 떨어져서 멈췄어요'] : ['rest', '⏸ 쉬는 중'];
+    now1 = `<div class="ab-now ${st[0]}" data-n="${v.n}" data-on="${v.on ? 1 : 0}" data-w="${v.wait ? 1 : 0}">
       <div class="ab-hd">${crIcon(r.out, 'ab-ic')}<div><b>${esc(r.n)}${r.qty > 1 ? ` ×${r.qty}` : ''}</b><em>${st[1]}</em></div></div>
-      ${v.on ? `<div class="ab-bar"><i data-ab="p" style="width:${(v.p * 100).toFixed(1)}%"></i></div>
+      ${v.wait ? `<p class="pab-wait">켜 둔 채로 기다려요 · 모자란 재료(빨간 칸)를 채우면 알바가 알아서 이어서 만들어요</p><span class="ab-need">${need(r)}</span>` : v.on ? `<div class="ab-bar"><i data-ab="p" style="width:${(v.p * 100).toFixed(1)}%"></i></div>
       <div class="ab-row"><span>다음 1개까지</span><b data-ab="t">${crTime(Math.ceil(v.left / 1000))}</b></div>
       <div class="ab-row"><span>남은 재료로</span><b>${nf(v.more)}개 더</b></div>` : ''}
       <button type="button" class="ab-get" data-x="abget"${v.out ? '' : ' disabled'}>${v.out ? `🎁 ${nf(v.out)}개 받기` : '아직 다 만든 게 없어요'}</button>
-      ${v.on ? '<button type="button" class="ab-sub" data-x="abstop">그만두기</button>' : `<button type="button" class="ab-sub go" data-x="abgo:${r.id}"${v.more ? '' : ' disabled'}>${v.more ? '🔁 다시 시키기' : '재료를 모으면 다시 시킬 수 있어요'}</button>`}
+      ${v.on ? '<button type="button" class="ab-sub" data-x="abstop">그만두기</button>' : `<button type="button" class="ab-sub go" data-x="abgo:${r.id}">🔁 다시 시키기</button>`}
     </div>`;
   }
   const list = `<div class="ab-pick"><div class="ab-sec">${v ? '다른 걸 맡기기' : '무엇을 만들까요?'}<small>⏱ 원래 시간 × ${ALBA.mul} · 하나씩 계속</small></div><div class="ab-list">${L.map(({ r, open, more }) => { const cur = v?.on && v.r.id === r.id;
       return `<div class="ab-it${cur ? ' cur' : ''}${open ? '' : ' lock'}">${crIcon(r.out, 'ab-ii')}<div class="ab-tx"><b>${esc(r.n)}${r.qty > 1 ? ` ×${r.qty}` : ''}</b><span class="ab-need">${need(r)}</span><small>⏱ 1개 ${crTime(Math.ceil(albaUnit(r, spd(r)) / 1000))}</small></div>
-        <button type="button" class="ab-go" data-x="abgo:${r.id}"${!open || cur || !more ? ' disabled' : ''}>${!open ? `🔒 Lv.${r.min}` : cur ? '하는 중' : more ? '맡기기' : '재료 부족'}</button></div>`; }).join('') || '<p class="rs-empty">맡길 수 있는 게 없어요</p>'}</div></div>`;
+        <button type="button" class="ab-go" data-x="abgo:${r.id}"${!open || cur ? ' disabled' : ''}>${!open ? `🔒 Lv.${r.min}` : cur ? '하는 중' : '맡기기'}</button></div>`; }).join('') || '<p class="rs-empty">맡길 수 있는 게 없어요</p>'}</div></div>`;
   return `<div class="ab-wrap${v ? ' has' : ''}" data-sc="ab-${b.id}">${v ? `<div class="ab-side"><div class="ab-sec">지금 맡긴 일</div>${now1}</div>` : ''}${list}</div>`;   /* 2026-12-05 사용자: PC 왼쪽 카드와 오른쪽 목록 줄 맞춤 · 창 안에서만 스크롤 */
 }
 // 알바 카드: 막대 · 남은 시간만 1초마다 고침 (하나 다 만들거나 멈추면 다시 그림)

@@ -142,7 +142,6 @@ export function albaStartH(c, b, at) {
     on(); cook(); const bld = ALBA_BLD(b); if (bld !== 'restaurant') fail(400, '재료 손질은 레스토랑 알바만 해요');
     const gs = x => [...new Set((Array.isArray(x) ? x : []).filter(g => PREP_ALBA.grades.includes(g)))], g = { f: gs(b.prep.f), c: gs(b.prep.c) };
     if (!g.f.length && !g.c.length) fail(400, '손질할 등급을 골라 주세요');
-    if (!prepAlbaList(c, g).length) fail(400, '가방에 고른 등급의 물고기 · 작물이 없어요');
     const AL = c.life.alba && typeof c.life.alba === 'object' ? c.life.alba : (c.life.alba = {}), old = AL[bld], got = old && !old.prep ? albaGive(c, bld, at) : null;
     AL[bld] = { prep: g, at, n: old?.prep ? old.n || 0 : 0, acc: old?.prep ? old.acc || {} : {}, on: 1, why: '' };
     return { alba: { bld, prep: g }, ...(got && { albaGot: got }) };
@@ -150,7 +149,6 @@ export function albaStartH(c, b, at) {
   on(); const bld = ALBA_BLD(b), r = REC_BY[String(b.r || '')];
   if (!albaOk(r, bld)) fail(400, '알바에게 맡길 수 없는 제작법이에요');
   if (!recOpen(c, r)) fail(400, `${LIFE_INFO[recSk(r)].n} Lv.${r.min}부터 만들 수 있어요`);
-  if (!albaMore(c, r)) fail(400, '재료가 모자라요');
   const AL = c.life.alba && typeof c.life.alba === 'object' ? c.life.alba : (c.life.alba = {}), got = albaGive(c, bld, at);   // 다른 걸 맡기면 모인 것은 먼저 받음
   const sp = foodCraftMul(c, at) * craftTimeMul(c, r);
   AL[bld] = { r: r.id, at, n: 0, on: 1, why: '', ...(sp < 1 && { spd: Math.round(sp * 1e4) / 1e4 }) };

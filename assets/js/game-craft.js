@@ -134,6 +134,7 @@ export const prepAlbaList = (c, g) => {
 function prepAlbaRun(c, A, now) {
   // 2026-12-05 사용자: 손질할 게 떨어져도 멈추지 않고 기다림 (why 'wait') → 고른 등급이 가방에 들어오면 그때부터 10초
   const unit = PREP_ALBA.sec * 1000, list = prepAlbaList(c, A.prep), used = [], gain = {}; let at = A.at || now, n = A.n || 0, on = !!A.on, why = on ? '' : A.why || '', i = 0;
+  if (!on && why === 'mat') { on = true; why = ''; at = now; }   // 2026-12-05 사용자: 예전에 '재료 떨어져 멈춤'이던 것도 켜진 채로
   while (on && now >= at + unit && i < list.length) {
     const it = list[i++], P = prepOfItem(it.t === 'f' ? 'fish' : 'crop', it.id); used.push(it); n++; at += unit;
     gain[P.to] = (gain[P.to] || 0) + P.n; for (const [id, q] of Object.entries(P.ex || {})) gain[id] = (gain[id] || 0) + q;
@@ -147,13 +148,14 @@ function prepAlbaRun(c, A, now) {
 export function albaRun(c, bld, now = Date.now()) {
   const A0 = c?.life?.alba?.[bld]; if (A0?.prep) return bld === 'restaurant' ? prepAlbaRun(c, A0, now) : null;
   const A = A0, r = A && REC_BY[A.r]; if (!r) return null;
-  const unit = albaUnit(r, A.spd), used = {}; let at = A.at || now, n = A.n || 0, on = !!A.on, why = A.why || '', fee = 0, k = 0;
-  if (on && !albaMore(c, r)) { on = false; why = 'mat'; }
-  while (on && now >= at + unit && k++ < 20000) {
+  // 2026-12-05 사용자: 재료가 없어도 그만두기 전까지 켜져 있음 → 재료 · 골드가 들어오면 그때부터 알아서 다시 (why 'wait')
+  const unit = albaUnit(r, A.spd), used = {}; let at = A.at || now, n = A.n || 0, on = !!A.on, why = on ? '' : A.why || '', fee = 0, k = 0;
+  if (!on && why === 'mat') { on = true; why = ''; at = now; }   // 예전 '재료 떨어져 멈춤'도 켜진 채로
+  while (on && albaMore(c, r, used, fee) && now >= at + unit && k++ < 20000) {
     for (const [id, q] of Object.entries(r.in)) used[id] = (used[id] || 0) + q; fee += r.fee; n++; at += unit;
-    if (!albaMore(c, r, used, fee)) { on = false; why = 'mat'; }
   }
-  return { r, unit, at, n, on, why, used, fee, out: n * (r.qty || 1), left: on ? Math.max(0, at + unit - now) : 0, p: on ? Math.min(1, Math.max(0, (now - at) / unit)) : 0, more: albaMore(c, r, used, fee) };
+  const more = albaMore(c, r, used, fee), wait = on && !more; if (wait) { why = 'wait'; at = now; }
+  return { r, unit, at, n, on, why, wait, used, fee, out: n * (r.qty || 1), left: on && !wait ? Math.max(0, at + unit - now) : 0, p: on && !wait ? Math.min(1, Math.max(0, (now - at) / unit)) : 0, more };
 }
 export const cqCap = c => (lifeSum(c) >= 175 ? CRAFT.queue175 : CRAFT.queue);
 export const cqBld = o => REC_BY[o?.r]?.bld || 'workshop';
