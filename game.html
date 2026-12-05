@@ -2921,6 +2921,48 @@ a.iconbtn { color: inherit; text-decoration: none; }
 .gp-c b { max-width: 100%; font-size: 13.5px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .gp-c small { font-size: 11px; font-weight: 600; color: var(--ink-soft); }
 .gp-c.empty { border-style: dashed; background: #fff; } .gp-c.empty b { color: #9aa196; }
 .gp-c:hover:not(.on) { border-color: #9aa3d6; } .gp-c.on { border-color: #5059ac; background: #eef0fb; box-shadow: inset 0 0 0 1px #5059ac; } .gp-c.on small { color: #5059ac; font-weight: 800; }
+/* ── 2026-12-06 사용자: 🎨 스킨 탭 (가방 → 장비 → 스킨). 휴대폰 먼저 · 한 줄 4칸 · 가방과 같은 흰 카드 무드 */
+.skn { display: grid; gap: 10px; min-width: 0; }
+.skn-quick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.skn-quick button { min-height: 52px; padding: 6px 10px; border: 1px solid #d8dfd1; border-radius: 12px; background: #fff; font: inherit; cursor: pointer; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 8px; align-items: center; text-align: left; font-size: 20px; }
+.skn-quick button > :not(b, small) { grid-row: 1 / 3; }
+.skn-quick b { font-size: 13.5px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .skn-quick small { grid-column: 2; font-size: 11.5px; font-weight: 600; color: var(--ink-soft); }
+.skn-quick button:active { background: #f7f8f2; }
+.skn-fx { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; padding: 0 12px; border: 1px solid #ecd9a6; border-radius: 12px; background: #fffaf0; font: inherit; font-size: 13px; color: #6b5320; cursor: pointer; }
+.skn-fx b { color: #b9770e; } .skn-fx em { font-style: normal; font-size: 12px; font-weight: 700; color: #a0822e; }
+.skn-sec { background: #fff; border: 1px solid #d8dfd1; border-radius: 12px; padding: 10px; display: grid; gap: 8px; }
+.skn-sec h5 { margin: 0 2px !important; font-size: 14px !important; color: var(--ink) !important; }
+.skn-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.skn-part, .skn-opt { position: relative; min-width: 0; padding: 5px 4px 6px; border: 1.5px solid #e1e6dc; border-radius: 11px; background: #f7f8f2; font: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }
+.skn-im { width: 100%; aspect-ratio: 1; border-radius: 8px; background: #fff; display: grid; place-items: center; overflow: hidden; }
+.skn-im img { width: 84%; height: 84%; object-fit: contain; image-rendering: auto; }
+.skn-im .skn-fb { font-size: 26px; }
+.skn-none { display: grid; place-items: center; gap: 0; color: #a3aa9f; } .skn-none i { font-style: normal; font-size: 26px; line-height: 1; } .skn-none small { font-size: 10.5px; font-weight: 700; }
+.skn-part b, .skn-opt b { max-width: 100%; font-size: 12px; line-height: 1.25; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.skn-part small { max-width: 100%; font-size: 10.5px; font-weight: 600; color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.skn-part:active, .skn-opt:active { transform: scale(.97); }
+.skn-opt.on { border-color: #5059ac; background: #eef0fb; box-shadow: inset 0 0 0 1px #5059ac; } .skn-opt.on b { color: #3d4594; }
+.skn-ck { position: absolute; top: 3px; right: 3px; width: 18px; height: 18px; border-radius: 50%; background: #5059ac; color: #fff; font-size: 11px; font-style: normal; font-weight: 900; display: grid; place-items: center; }
+.skn-opt.lock .skn-im { opacity: .45; filter: grayscale(.8); } .skn-opt small { font-size: 10px; font-weight: 700; color: #8a94a3; }
+.skn-opt[style*="--sw"] .skn-im { box-shadow: inset 0 -5px 0 var(--sw); }
+.skn-ph { display: flex; align-items: center; gap: 8px; min-height: 40px; }
+.skn-ph b { font-size: 15px; color: var(--ink); } .skn-ph small { margin-left: auto; font-size: 12px; color: var(--ink-soft); }
+.skn-back { min-height: 36px; padding: 0 12px; border: 1px solid #d8dfd1; border-radius: 10px; background: #fff; font: inherit; font-size: 13px; font-weight: 800; color: var(--ink-soft); cursor: pointer; }
+.skn-pv .skn-opts { background: #fff; border: 1px solid #d8dfd1; border-radius: 12px; padding: 8px; }
+.skn-chk { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border: 1px solid #d8dfd1; border-radius: 12px; background: #fff; font-size: 13px; font-weight: 700; color: var(--ink); cursor: pointer; } .skn-chk input { width: 18px; height: 18px; accent-color: #5059ac; }
+.skn-sets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.skn-set { min-width: 0; padding: 6px; border: 1.5px solid #e1e6dc; border-radius: 12px; background: #fff; font: inherit; cursor: pointer; display: grid; grid-template-columns: 48px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 8px; align-items: center; text-align: left; }
+.skn-set .skn-im { grid-row: 1 / 3; background: #f7f8f2; }
+.skn-set b { font-size: 13px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .skn-set small { font-size: 11px; color: var(--ink-soft); }
+.skn-set.on { border-color: #5059ac; background: #eef0fb; }
+.skn-lims { grid-template-columns: 1fr 1fr; padding: 3px; gap: 1px; } .skn-lims img { width: 100%; height: 100%; }
+.skn-note { margin: 0; }
+.skn-pre.gp-bar { margin: 0 !important; }
+@media (max-width: 760px) { .bs.gbag .bs-tabs button { white-space: nowrap; font-size: 12.5px; padding: 0 3px; gap: 3px; min-width: 0; } .bs.gbag .bs-tabs .bdg { min-width: 16px; padding: 0 4px; font-size: 10.5px; } }   /* 2026-12-06 탭 4개: 방어구 글자가 두 줄로 꺾이던 것 */
+@media (min-width: 761px) {   /* PC: 같은 구성, 칸만 조금 넓게 (휴대폰 먼저 확인 중) */
+  .skn-grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+  .skn-sets { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+}
 .gb-ers { display: grid; gap: 8px; }
 .gb-er { position: relative; width: 100%; min-height: 64px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1.5px solid var(--gc, #d8dfd1); border-radius: 11px; background: #fff; font: inherit; text-align: left; cursor: pointer; }
 .gb-er .gt { flex: none; margin: 0; } .gb-er.on { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #5059ac; } .gb-er:hover:not(.on) { background: #fbfcfa; }
@@ -3956,7 +3998,6 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
       <div class="ptabs" role="tablist" id="ptabs">
         <button role="tab" data-p="stat" aria-selected="true">능력치</button>
         <button role="tab" data-p="skill" aria-selected="false">스킬</button>
-        <button role="tab" data-p="skin" aria-selected="false">스킨</button>
       </div>
       <div class="pane" data-pane="stat">
         <div class="presets" id="presetBar" role="group" aria-label="능력치 프리셋"></div>
@@ -3977,7 +4018,8 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
         <ul class="sklist" id="skillList"></ul>
         <p class="muted">스킬은 <b>가챠센터 → 스킬 뽑기</b>에서 얻어요. 사냥터에서 쿨타임이 차면 <b>자동으로</b> 써요 (마나 없음). 같은 스킬을 또 뽑으면 장 수가 쌓여 레벨이 올라요. 사냥에서는 지금 클래스의 스킬만 써요.</p>
       </div>
-      <div class="pane" data-pane="skin" hidden>
+      <!-- 2026-12-06 사용자: 스킨은 가방 → 🎨 스킨 탭으로 (예전 칸은 코드가 쓰니 늘 숨김) -->
+      <div class="pane" data-pane="skin" hidden style="display:none">
         <div class="presets skp" id="skpBar" role="group" aria-label="스킨 프리셋"></div>
         <div class="arrows">
           <div class="arow" id="faceSw2"></div>
@@ -17118,7 +17160,7 @@ $('#hatList').addEventListener('click', e => { const h = e.target.closest('[data
 // ───────── 👗 스킨 프리셋 (2026-11-23 사용자): 능력치 프리셋처럼 3칸, 처음엔 잠김 → 차례로 골드로 열기 (100만 · 1,000만 · 5,000만) ─────────
 // 칸 누르기 = 저장된 모습으로 바꾸기 (빈 칸이면 지금 모습 저장) · 💾 = 고른 칸에 지금 모습 덮어쓰기 · ✏️ = 이름. 서버는 저장만, 바꿀 때는 /api/character · /api/aura가 가진 스킨인지 확인
 const SKP = { sel: 0 };
-const skpOf = () => { const P = me.life?.skp; return { n: Math.max(0, Math.min(SKIN_PRESET.max, P?.n | 0)), s: Array.isArray(P?.s) ? P.s : [] }; };
+const skpOf = () => { const P = me.life?.skp; return { n: SKIN_PRESET.free ? SKIN_PRESET.max : Math.max(0, Math.min(SKIN_PRESET.max, P?.n | 0)), s: Array.isArray(P?.s) ? P.s : [] }; };
 const skpLook = () => ({ face: me.face, body: me.body, eyes: me.eyes || 'dot', hat: me.hat || '', hair: me.hair, hairC: me.hairC, hatHair: me.hatHair !== false, suit: me.suit || '', wsk: { sword: me.wsk?.sword || '', bow: me.wsk?.bow || '', staff: me.wsk?.staff || '' }, aura: LIFE()?.aura ?? '', acc: { g: LIFE()?.acc?.g || '', b: LIFE()?.acc?.b || '', c: Number.isInteger(LIFE()?.acc?.c) ? LIFE().acc.c : '' } });   // 2026-11-26 악세사리도
 const skpNorm = l => SKIN_PRESET.keys.map(k => k === 'hatHair' ? l?.[k] !== false : k === 'wsk' ? ['sword', 'bow', 'staff'].map(t => String(l?.wsk?.[t] || '')) : k === 'hat' ? String(l?.hat && l.hat !== 'none' ? l.hat : '') : k === 'eyes' ? String(l?.eyes || 'dot') : k === 'acc' ? `${l?.acc?.g || ''}|${l?.acc?.b || ''}` : String(l?.[k] ?? ''));   /* 예전 프리셋(acc 없음) = 악세사리 없음 */
 const skpSame = l => !!l && JSON.stringify(skpNorm(l)) === JSON.stringify(skpNorm(skpLook()));
@@ -17417,14 +17459,13 @@ function lifeUi(force) {
     <div class="lf2-h"><span>채집 스킬</span><small>합계 Lv.${gSum}</small></div><div class="lf2-list">${LIFE_GATHER.map(row).join('')}</div>
     <div class="lf2-h"><span>제작 스킬</span><small>합계 Lv.${cSum}</small></div><div class="lf2-list">${CRAFT_SK.map(row).join('')}</div>
     <div class="lf2-h"><span>생활 장비</span></div><div class="lf2-eqg">${eq}</div>${eqd}
-    <div class="lf2-h"><span>생활 도구 스킨</span><small>${worn} / ${LSK_PARTS.length} 착용</small></div><div class="lf2-eqg">${skin}</div>
-    <button type="button" class="lf2-guide lf2-setw" data-lf="lskset">👕 세트 바로 착용</button>
+    <button type="button" class="lf2-guide lf2-setw" data-lf="skins">🎨 생활 도구 스킨은 가방 → 스킨에서</button>
     <button type="button" class="lf2-guide" data-lf="guide">ⓘ 생활 경험치 획득 안내</button>`;
   if (!force && box.dataset.h === html) return; box.dataset.h = html; box.innerHTML = html; iconize(box);
 }
 $('#lifeBox').addEventListener('click', e => {
   const t = e.target.closest('[data-lfs], [data-lfe], [data-lfl]'); if (t) { const d = t.dataset; if (d.lfs) LFU.sk = LFU.sk === d.lfs ? '' : d.lfs; if (d.lfe) LFU.eq = LFU.eq === d.lfe ? '' : d.lfe; if (d.lfl) { sfx('click'); return lskPick(d.lfl); } sfx('click'); return lifeUi(true); }   // 2026-11-27 눌러야 자세히
-  const k = e.target.closest('[data-lf]')?.dataset.lf; if (k === 'bag') openLifeBag(); if (k === 'rank') openRank('life'); if (k === 'guide') lifeGuide(); if (k === 'lskset') lskSetSheet(); if (k === 'fx') { LFU.fx = !LFU.fx; sfx('click'); lifeUi(true); } if (k === 'fxd') { sfx('click'); openModal(`<h3>📊 지금 적용 중인 생활 효과</h3>${lfFxHtml()}`); }
+  const k = e.target.closest('[data-lf]')?.dataset.lf; if (k === 'bag') openLifeBag(); if (k === 'rank') openRank('life'); if (k === 'guide') lifeGuide(); if (k === 'lskset') lskSetSheet(); if (k === 'skins') { SKN.part = ''; BAG.back = null; gearBag('skin'); } if (k === 'fx') { LFU.fx = !LFU.fx; sfx('click'); lifeUi(true); } if (k === 'fxd') { sfx('click'); openModal(`<h3>📊 지금 적용 중인 생활 효과</h3>${lfFxHtml()}`); }
 });
 setInterval(() => { if (PM.m === 'life' && !$('#app').hidden && !document.hidden) lifeUi(); }, 3000);
 setTimeout(() => pmodeSet(PM.m));
@@ -17432,7 +17473,7 @@ setTimeout(() => pmodeSet(PM.m));
 // 무기 · 방어구도 장신구와 같은 3열 (장착 중 · 가방 · 상세, .jw-* 모양 그대로) → 휴대폰은 위아래로 쌓이고 상세는 아래에서 올라오는 판
 const BAG = { top: 'gear', sub: 'wpn', back: null };
 const BAG_SEG = [['gear', '⚔️ 장비'], ['life', '🌱 생활']];
-const GB_SUB = [['wpn', '⚔️ 무기', 'w'], ['arm', '🛡️ 방어구', 'a'], ['acc', '💍 장신구', 'j']];
+const GB_SUB = [['wpn', '⚔️ 무기', 'w'], ['arm', '🛡️ 방어구', 'a'], ['acc', '💍 장신구', 'j'], ['skin', '🎨 스킨', 's']];   // 2026-12-06 사용자: 스킨 탭
 const GBG = { sel: '', slot: 'all', sort: 'st', dm: false, ds: new Set() };
 const gbK = sub => GB_SUB.find(s => s[0] === sub)?.[2] || 'w';
 const gbSlots = sub => (sub === 'arm' ? ARMOR_SLOTS : WEAPON_SLOTS);
@@ -17575,26 +17616,165 @@ async function gbAct(sub, x) {
   if (a === 'gnm') return itemNameSheet(v, back);
   if (a === 'gbrag') { const it = find(v); if (!it) return; const l = me.equip?.[it.slot]?.id === it.id ? me.enh?.[it.slot] || 0 : 0; return chatBrag(eqLabel(it, l), eqBg(it, l)); }
 }
-function gearBag(sub = BAG.sub, keep) {
+// ───────── 2026-12-06 사용자: 🎨 스킨 탭 (가방 → 장비 → 스킨). 모든 스킨 관리는 여기서 (캐릭터창 스킨 탭 · 생활 창 도구 스킨은 뺌)
+// 탭 = 프리셋 5칸 + 세트 바로 착용 2개 + 파츠 버튼 (한 줄 4칸). 파츠를 누르면 그 파츠 고르기 화면 (같은 창 안, ← 스킨)
+// 그림은 캐릭터 위에 얹지 않고 스킨 그림만 (눈만 외곽선 없음) → skinArt가 따로 판에 그려 빈 곳을 잘라 씀
+const SKN = { part: '', sp: 0 };
+const SKA = new Map();
+const skNoEmo = n => String(n || '').replace(/^[^\p{L}\p{N}]+\s*/u, '') || String(n || '');
+function skinArt(kind, id, o = {}) {
+  const key = [kind, id, o.c ?? '', o.h ?? ''].join('|'); if (SKA.has(key)) return SKA.get(key);
+  const W = 360, cv = document.createElement('canvas'); cv.width = cv.height = W; const g = cv.getContext('2d');
+  g.translate(W / 2, W * .66); g.scale(4, 4); const hy = -45, hc = o.c || me.hairC || HAIR_COLORS[0];
+  let P = null, ok = true;
+  try {
+    if (kind === 'face') { P = [{ path: R(-14, hy, 28, 26, 9), c: id }]; }
+    else if (kind === 'body') { P = [{ path: at(-9, -17, .25, R(-2.5, 0, 5, 10, 2.5)), c: id }, { path: at(9, -17, -.25, R(-2.5, 0, 5, 10, 2.5)), c: id }, { path: R(-9, -20, 18, 14, 5), c: id }]; }
+    else if (kind === 'hair') { const hp = hairParts(id, hc, hy); P = [...hp.back, ...hp.front]; }
+    else if (kind === 'hat') { P = hatParts(id, hy, me.face); }
+    else if (kind === 'suit') { const su = suitParts(id, 0, hy); P = [...su.back, ...(su.sleeve ? [{ path: at(-9, -17, .25, R(-2.5, 0, 5, 10, 2.5)), c: su.sleeve }, { path: at(9, -17, -.25, R(-2.5, 0, 5, 10, 2.5)), c: su.sleeve }] : []), ...su.front]; }
+    else if (kind === 'wsk') { const [t, w] = id.split(':'); if (t === 'bow') g.scale(1.15, 1.15); else { g.rotate(.78); g.translate(0, t === 'staff' ? 14 : 12); } P = wskParts(t, w); }
+    else if (kind === 'glass') { P = [glassPart({ acc: { g: id } }, hy)]; ok = !!ART['ac-' + id]; }
+    else if (kind === 'beard') { P = [beardPart({ acc: { b: id, c: o.h }, hairC: hc }, hy)]; ok = !!ART['ac-' + id]; }
+    else if (kind === 'eye') { drawEyes(g, { eyes: id, still: true }, hy + 16, 0, false); const ts = TSK[id]; if (ts && !ART[ts[0] + '-eyes']) ok = false; }   // 눈은 외곽선 없이
+    else if (kind === 'aura') { g.setTransform(1, 0, 0, 1, 0, 0); g.translate(W / 2, W * .9); g.scale(W / 200, W / 200); setAura(g, id, 1.2); }
+  } catch { ok = false; }
+  if (P) { P = P.filter(Boolean); if (!P.length) ok = false; else inkDraw(g, P, 2.2); }
+  // 빈 곳 잘라 내기
+  const d = g.getImageData(0, 0, W, W).data; let x0 = W, y0 = W, x1 = -1, y1 = -1;
+  for (let y = 0; y < W; y += 2) for (let x = 0; x < W; x += 2) if (d[(y * W + x) * 4 + 3] > 24) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 < 0) { if (ok) SKA.set(key, ''); return ''; }
+  const bw = x1 - x0 + 3, bh = y1 - y0 + 3, s = Math.max(bw, bh), pad = Math.round(s * .1), out = document.createElement('canvas'); out.width = out.height = s + pad * 2;
+  out.getContext('2d').drawImage(cv, x0 - 1, y0 - 1, bw, bh, pad + (s - bw) / 2, pad + (s - bh) / 2, bw, bh);
+  const url = out.toDataURL(); if (ok) SKA.set(key, url); return url;
+}
+const skImg = (url, fb = '') => (url ? `<img src="${url}" alt="" draggable="false">` : `<span class="skn-fb">${fb}</span>`);
+const skNone = t => `<span class="skn-none"><i>⊘</i>${t ? `<small>${t}</small>` : ''}</span>`;
+const lskImg = (id, p, ic) => `<img src="assets/img/town/lsk-${id || 'base'}-${p}.webp?v=__BUILD__" alt="" draggable="false" onerror="this.replaceWith(document.createTextNode('${ic}'))">`;
+// 파츠: key → { n 이름, i 아이콘, cur 지금 id, opts() [{id, n, art, lock}], pick(id) }
+function skPart(key) {
+  const L = LIFE() || {}, A = L.acc || {}, own = k => (me.hats || []).includes(k);
+  const hats = () => [{ id: 'none', n: '없음', art: skNone() }, ...HATS.filter(h => own(h.id)).map(h => ({ id: h.id, n: skNoEmo(h.n), art: h.id === 'clear' ? skNone('투명') : skImg(skinArt('hat', h.id), '🎩') }))];
+  const look = async () => { syncMe(); saveLook(); lookChanged(); };
+  if (key === 'face') return { n: '얼굴 색', i: '🙂', cur: me.face, opts: () => FACES.map((c, i) => ({ id: c, n: `${i + 1}번`, art: skImg(skinArt('face', c)) })), pick: id => { me.face = id; return look(); } };
+  if (key === 'body') return { n: '옷 색', i: '👕', cur: me.body, opts: () => BODIES.map((c, i) => ({ id: c, n: `${i + 1}번`, art: skImg(skinArt('body', c)) })), pick: id => { me.body = id; return look(); } };
+  if (key === 'hair') return { n: '헤어스타일', i: '💇', cur: hairId(me.hair), opts: () => HAIRS.map(h => ({ id: h.id, n: skNoEmo(h.n), art: h.id === 'none' ? skNone('민머리') : skImg(skinArt('hair', h.id), '💇') })), pick: id => { me.hair = id; return look(); } };
+  if (key === 'hairC') { const hs = hairId(me.hair) === 'none' ? 'short' : hairId(me.hair); return { n: '헤어 색', i: '🎨', cur: me.hairC, opts: () => HAIR_COLORS.map((c, i) => ({ id: c, n: `${i + 1}번`, art: skImg(skinArt('hair', hs, { c })), sw: c })), pick: id => { me.hairC = id; return look(); } }; }
+  if (key === 'hat') return { n: '모자', i: '🎩', cur: me.hat && me.hat !== '' ? me.hat : 'none', opts: hats, pick: id => { me.hat = id; return look(); }, extra: `<label class="skn-chk"><input type="checkbox" data-skhh${me.hatHair !== false ? ' checked' : ''}> 모자를 써도 헤어 보이기</label>` };
+  if (key === 'eye') return { n: '눈', i: '👀', cur: me.eyes || 'dot', opts: () => EYE_SKINS.filter(e => e.id === 'dot' || own('eye:' + e.id)).map(e => ({ id: e.id, n: skNoEmo(e.n), art: skImg(skinArt('eye', e.id), '👀') })), pick: id => { me.eyes = id; return look(); } };
+  if (key === 'suit') return { n: '의상', i: '👗', cur: me.suit || '', opts: () => [{ id: '', n: '없음', art: skNone() }, ...SUITS.filter(s => own('suit:' + s.id)).map(s => ({ id: s.id, n: skNoEmo(s.n), art: skImg(skinArt('suit', s.id), '👗') }))], pick: id => { me.suit = id; return look(); } };
+  if (key.startsWith('wsk:')) { const t = key.slice(4), nm = { sword: '검', bow: '활', staff: '지팡이' }[t];
+    return { n: `${nm} 스킨`, i: CLASSES[t]?.i || '⚔️', cur: me.wsk?.[t] || '', opts: () => [{ id: '', n: '기본', art: skNone() }, ...WSKINS.filter(w => w.t === t && own(wskKey(w))).map(w => ({ id: w.id, n: skNoEmo(w.n), art: skImg(skinArt('wsk', `${t}:${w.id}`), CLASSES[t]?.i) }))], pick: id => { me.wsk = { ...(me.wsk || {}), [t]: id }; return look(); } }; }
+  if (key === 'aura') { const au = raidFxOf(me) || '', ids = Object.keys(AURA_SETS).filter(k => RAID_FX[k] && (JOB_OPEN || !JOB_KING[k]));
+    return { n: '세트 이펙트', i: '✨', cur: au, opts: () => [{ id: '', n: '없음', art: skNone() }, ...ids.map(k => ({ id: k, n: AURA_SETS[k], art: skImg(skinArt('aura', k), '✨'), lock: !auraOk(me.hats, k), sub: auraOk(me.hats, k) ? '' : `🔒 ${auraGot(me.hats, k)}/${AURA_NEED}` })).sort((a, b) => a.lock - b.lock)],
+      pick: async id => { if (id && !auraOk(me.hats, id)) return toast(`🔒 ${AURA_SETS[id]} 세트 스킨을 ${AURA_NEED}개 모으면 써요 (지금 ${auraGot(me.hats, id)}개)`); const j = await act('/api/aura', { k: id }); if (j) lookChanged(); } }; }
+  if (key === 'glass' || key === 'beard') { const t = key === 'glass' ? 'g' : 'b';
+    return { n: t === 'g' ? '안경' : '수염', i: t === 'g' ? '🕶️' : '🧔', cur: A[t] || '', opts: () => [{ id: '', n: '없음', art: skNone() }, ...ACCS.filter(a => a.t === t && own('acc:' + a.id)).map(a => ({ id: a.id, n: skNoEmo(a.n), art: skImg(skinArt(key, a.id, { h: A.c }), t === 'g' ? '🕶️' : '🧔') }))],
+      pick: async id => { const j = await act('/api/acc/wear', { t, id }); if (j) lookChanged(); } }; }
+  if (key === 'beardC') { const b = A.b || ACCS.find(a => a.t === 'b' && own('acc:' + a.id))?.id || 'b1';
+    return { n: '수염 색', i: '🎨', cur: Number.isInteger(A.c) ? String(A.c) : '', opts: () => [{ id: '', n: '헤어 색 따라', art: skImg(skinArt('beard', b, { h: '' }), '🧔') }, ...HAIR_COLORS.map((c, i) => ({ id: String(i), n: `${i + 1}번`, art: skImg(skinArt('beard', b, { h: i }), '🧔'), sw: c }))],
+      pick: async id => { if (!A.b && !ACCS.some(a => a.t === 'b' && own('acc:' + a.id))) return toast('수염이 있어야 색을 바꿀 수 있어요 (스킨샵 🕶️ 악세사리)'); const j = await act('/api/acc/wear', { t: 'c', id }); if (j) lookChanged(); } }; }
+  if (key.startsWith('lsk:')) { const p = key.slice(4), P = LSK_PARTS.find(q => q[0] === p);
+    return { n: P[1], i: P[2], cur: lskOn(me, p) || '', lsk: p, opts: () => [{ id: '', n: '기본', art: lskImg('', p, P[2]) }, ...LSKINS.map(S => ({ id: S.id, n: S.n, art: lskImg(S.id, p, P[2]), lock: !lskOwn(me, p, S.id), sub: lskOwn(me, p, S.id) ? '' : '🔒 교환' })).sort((a, b) => a.lock - b.lock)],
+      pick: async id => { if (id && !lskOwn(me, p, id)) return lskTap(`lsk:${p}:${id}`); const j = await act('/api/lskin/wear', { part: p, id }); if (j) netSend({ t: 'look' }); } }; }
+  return null;
+}
+const SK_GROUPS = () => [['캐릭터', ['face', 'body', 'hair', 'hairC', 'hat', 'eye', 'suit', 'aura']], ['무기 스킨', ['wsk:sword', 'wsk:bow', 'wsk:staff']], ['악세사리', ['glass', 'beard', 'beardC']], ['생활 도구', LSK_PARTS.map(p => 'lsk:' + p[0])]];
+function skCurArt(key, P) {   // 파츠 버튼에 보일 지금 그림
+  const o = P.opts().find(x => String(x.id) === String(P.cur)); return { art: o?.art || skNone(), nm: o?.n || '없음' };
+}
+function skPresetBar() {
+  const P = skpOf();
+  return `<div class="gp-bar skn-pre"><div class="gp-h"><b>스킨 프리셋</b>${itip('지금 모습(색 · 헤어 · 스킨 · 악세사리 · 세트 이펙트 · 생활 도구)을 5칸에 저장해 두고, 누르면 한 번에 바꿔요.\n빈 칸을 누르면 지금 모습을 저장해요. 프리셋은 무료예요.\n그 사이 없어진 스킨은 지금 것 그대로 둬요.')}
+    <span class="gp-tools"><button type="button" data-x="spsave" title="지금 모습을 프리셋에 저장">💾<span> 저장</span></button><button type="button" data-x="spname"${P.s.some(Boolean) ? '' : ' disabled'} title="프리셋 이름 바꾸기">✏️<span> 이름</span></button><button type="button" data-x="spdel"${P.s.some(p => p?.l) ? '' : ' disabled'} title="프리셋 비우기">🗑️<span> 비우기</span></button></span></div>
+    <div class="gp-cells">${Array.from({ length: SKIN_PRESET.max }, (_, i) => { const p = P.s[i], on = p?.l && skpSame(p.l);
+      return `<button type="button" class="gp-c${p?.l ? '' : ' empty'}${on ? ' on' : ''}" data-x="spuse:${i}" aria-pressed="${!!on}"><b>${esc(p?.n || `${i + 1}`)}</b><small>${!p?.l ? '비어 있음' : on ? '사용 중' : '바꾸기'}</small></button>`; }).join('')}</div></div>`;
+}
+function skinBody() {
+  if (SKN.part === 'set' || SKN.part === 'lset') return skSetView(SKN.part);
+  const P = SKN.part && skPart(SKN.part); if (P) return skPickView(SKN.part, P);
+  SKN.part = '';
+  const fxn = (fxText(skinFx(me)) || '').split(' · ').filter(Boolean).length;
+  const grp = ([t, keys]) => `<section class="skn-sec"><h5>${t}</h5><div class="skn-grid">${keys.map(k => { const P2 = skPart(k); if (!P2) return ''; const c = skCurArt(k, P2);
+    return `<button type="button" class="skn-part" data-x="skp:${k}"><span class="skn-im">${c.art}</span><b>${P2.n}</b><small>${esc(c.nm)}</small></button>`; }).join('')}</div></section>`;
+  return `<div class="skn">${skPresetBar()}
+    <div class="skn-quick"><button type="button" data-x="skset">👕<b>스킨 세트</b><small>바로 착용</small></button><button type="button" data-x="sklset">🎣<b>생활 도구 세트</b><small>바로 착용</small></button></div>
+    <button type="button" class="skn-fx" data-x="skfx"><span>✨ 스킨 보유 효과 <b>${fxn}가지</b></span><em>자세히 ›</em></button>
+    ${SK_GROUPS().map(grp).join('')}
+    <p class="cf-hint skn-note">스킨은 가지고만 있어도 보유 효과가 붙어요. 스킨샵 · 이벤트 상점 · 왕 세트에서 더 모을 수 있어요.</p></div>`;
+}
+function skPickView(key, P) {
+  const L = P.opts(), ownN = L.filter(o => !o.lock).length;
+  return `<div class="skn skn-pv"><div class="skn-ph"><button type="button" class="skn-back" data-x="skback">‹ 스킨</button><b>${P.i} ${P.n}</b><small>${ownN}개</small></div>${P.extra || ''}
+    <div class="skn-grid skn-opts">${L.map(o => { const on = String(o.id) === String(P.cur);
+      return `<button type="button" class="skn-opt${on ? ' on' : ''}${o.lock ? ' lock' : ''}" data-x="skpk:${o.id}"${o.sw ? ` style="--sw:${o.sw}"` : ''}><span class="skn-im">${o.art}</span><b>${esc(o.n)}</b>${on ? '<i class="skn-ck">✓</i>' : ''}${o.sub ? `<small>${o.sub}</small>` : ''}</button>`; }).join('')}</div>
+    ${L.length <= 1 && !P.lsk ? '<p class="cf-hint">아직 가진 스킨이 없어요 · 스킨샵에서 살 수 있어요</p>' : ''}</div>`;
+}
+function skSetView(k) {
+  const head = t => `<div class="skn-ph"><button type="button" class="skn-back" data-x="skback">‹ 스킨</button><b>${t}</b></div>`;
+  if (k === 'set') { const L = setList(), worn = s => (me.hat === s.id) + (me.eyes === s.id) + (me.suit === s.id) + ['sword', 'bow', 'staff'].filter(w => me.wsk?.[w] === s.id).length;
+    return `<div class="skn skn-pv">${head('👕 스킨 세트 바로 착용')}<p class="cf-hint">세트를 누르면 그 세트에서 가진 부위를 한꺼번에 입어요 (없는 부위는 지금 것 그대로)</p>
+      <div class="skn-sets">${L.length ? L.map(s => { const on = worn(s) >= s.got, hat = HATS.find(h => h.id === s.id), su = SUITS.find(x => x.id === s.id);
+        return `<button type="button" class="skn-set${on ? ' on' : ''}" data-x="skw:${s.id}"><span class="skn-im">${skImg(hat && own2(s.id) ? skinArt('hat', s.id) : su && own2('suit:' + s.id) ? skinArt('suit', s.id) : '', s.ic)}</span><b>${esc(s.nm)}</b><small>${s.got} / ${s.keys.length}부위${on ? ' · 입는 중' : ''}</small></button>`; }).join('') : '<p class="cf-hint">아직 가진 세트 스킨이 없어요</p>'}</div></div>`; }
+  const rows = LSKINS.map(S => [S, LSK_PARTS.filter(([p]) => lskOwnC(p, S.id))]).filter(([, P]) => P.length);
+  return `<div class="skn skn-pv">${head('🎣 생활 도구 세트 바로 착용')}<p class="cf-hint">세트를 누르면 가진 부위를 모두 그 세트로 바꿔요</p>
+    <div class="skn-sets">${rows.length ? rows.map(([S, P]) => { const on = P.every(([p]) => me.lsk?.[p] === S.id);
+      return `<button type="button" class="skn-set${on ? ' on' : ''}" data-x="sklw:${S.id}"><span class="skn-im skn-lims">${P.slice(0, 4).map(([p, , ic]) => lskImg(S.id, p, ic)).join('')}</span><b>${S.i || '🎨'} ${esc(S.n)}</b><small>${P.length} / ${LSK_PARTS.length}${on ? ' · 착용 중' : ''}</small></button>`; }).join('') : '<p class="cf-hint">아직 가진 생활 도구 스킨이 없어요</p>'}</div></div>`;
+}
+const own2 = k => (me.hats || []).includes(k);
+function skpLook2() { return { ...skpLook(), lsk: Object.fromEntries(LSK_PARTS.map(([p]) => [p, lskOn(me, p) || ''])) }; }
+async function skAct(x) {
+  const back = () => gearBag('skin', true), [a, v] = [x.slice(0, x.indexOf(':') < 0 ? x.length : x.indexOf(':')), x.includes(':') ? x.slice(x.indexOf(':') + 1) : ''];
+  if (a === 'skp') { SKN.part = v; return gearBag('skin', true, 1); }
+  if (x === 'skback') { SKN.part = ''; return gearBag('skin', true, 1); }
+  if (x === 'skset' || x === 'sklset') { SKN.part = x === 'skset' ? 'set' : 'lset'; return gearBag('skin', true, 1); }
+  if (x === 'skfx') { const list = fxText(skinFx(me)).split(' · ').filter(Boolean).map(t => { const m = t.match(/^(.*) (\+.*)$/); return m ? `<li><span>${m[1]}</span><b>${m[2]}</b></li>` : `<li>${t}</li>`; }).join('');
+    return openModal(`<h3>✨ 스킨 보유 효과</h3><p class="muted">가지고 있는 스킨 효과를 모두 더한 값이에요 (안 써도 붙어요)</p><ul class="skfx-list">${list || '<li>없음</li>'}</ul><div class="actions"><button type="button" class="btn main" id="fxBack">← 가방으로</button></div>`, el => el.querySelector('#fxBack')?.addEventListener('click', back)); }
+  if (a === 'skpk') { const P = skPart(SKN.part); if (!P || String(v) === String(P.cur)) return; await P.pick(v); skinSig = ''; return back(); }
+  if (a === 'skw') { await setWear(v); return back(); }
+  if (a === 'sklw') { const j = await act('/api/lskin/set', { id: v }); if (j?.lskset) { const S = LSKINS.find(q => q.id === v); toast(`👕 ${S?.n || v} 세트로 바꿨어요 (${j.lskset.parts.length}부위)`); netSend({ t: 'look' }); } return back(); }
+  if (a === 'spuse') { const i = +v, p = skpOf().s[i]; if (!p?.l) return skpSave2(i); if (skpSame2(p.l)) return toast(`이미 ${p.n || `프리셋 ${i + 1}`} 모습이에요`); await skpUse2(i); return back(); }
+  if (x === 'spsave') return skpPick2('💾 어디에 저장할까요?', '지금 모습을 고른 칸에 저장해요.', false, async i => { const p = skpOf().s[i]; if (p?.l && !skpSame2(p.l) && !(await ask(`${p.n || `프리셋 ${i + 1}`}에 저장된 모습을 지금 모습으로 덮어쓸까요?`, { title: '💾 스킨 프리셋 저장', ok: '덮어쓰기' }))) return back(); skpSave2(i); });
+  if (x === 'spname') return skpPick2('✏️ 어느 프리셋 이름을 바꿀까요?', '이름은 8글자까지예요.', true, i => formSheet('✏️ 스킨 프리셋 이름', [['skpName', '이름 (8글자까지)', 'text', skpOf().s[i]?.n || '']], '저장', async o => { const j = await act('/api/skinpreset/name', { i, n: o.skpName }); if (j) toast('✏️ 이름을 바꿨어요'); back(); return true; }));
+  if (x === 'spdel') return skpPick2('🗑️ 어느 프리셋을 비울까요?', '지금 모습은 그대로이고 프리셋 칸만 비워요.', true, async i => { if (!(await ask(`${skpOf().s[i]?.n || `프리셋 ${i + 1}`}을(를) 비울까요?`, { title: '🗑️ 프리셋 비우기', ok: '비우기', danger: 1 }))) return back(); const j = await act('/api/skinpreset/del', { i }); if (j) toast('🗑️ 프리셋을 비웠어요'); back(); });
+}
+const skpSame2 = l => { if (!skpSame(l)) return false; const now = skpLook2().lsk; return !l.lsk || LSK_PARTS.every(([p]) => (l.lsk[p] || '') === (now[p] || '')); };
+function skpPick2(title, desc, onlySaved, onPick) {
+  const P = skpOf();
+  openModal(`<h3>${title}</h3><p class="muted">${desc}</p><div class="actions skp-pick">${Array.from({ length: SKIN_PRESET.max }, (_, i) => { const p = P.s[i]; if (onlySaved && !p?.l) return ''; const on = p?.l && skpSame2(p.l);
+    return `<button type="button" class="btn${on ? ' main' : ''}" data-pk="${i}"><b>${esc(p?.n || `프리셋 ${i + 1}`)}</b><small>${p?.l ? (on ? '지금 이 모습' : '저장돼 있음') : '비어 있음'}</small></button>`; }).join('')}</div><button class="close" data-close>취소</button>`,
+    el => el.querySelector('.skp-pick').addEventListener('click', e => { const i = e.target.closest('[data-pk]')?.dataset.pk; if (i != null) onPick(+i); }));
+}
+async function skpSave2(i) { const j = await act('/api/skinpreset/save', { i, l: skpLook2() }); if (j) toast(`💾 ${skpOf().s[i]?.n || `프리셋 ${i + 1}`}에 지금 모습을 저장했어요`); gearBag('skin', true); }
+async function skpUse2(i) {
+  const l = skpOf().s[i]?.l; if (!l) return;
+  await skpUse(i);
+  if (l.lsk) { const j = await act('/api/lskin/apply', { w: l.lsk }); if (j) netSend({ t: 'look' }); }
+}
+function gearBag(sub = BAG.sub, keep, top) {
   if (!GB_SUB.some(s => s[0] === sub)) sub = 'wpn';
-  if (sub !== BAG.sub) { GBG.sel = ''; GBG.dm = false; GBG.ds.clear(); }
+  if (sub !== BAG.sub) { GBG.sel = ''; GBG.dm = false; GBG.ds.clear(); SKN.part = ''; }
   BAG.top = 'gear'; BAG.sub = sub; reopen = () => gearBag(BAG.sub, true);
   if (sub === 'acc' && !CRS.acc) crLoadAcc().then(() => { if (BAG.top === 'gear' && BAG.sub === 'acc' && !modal.hidden && sheet.querySelector('.bs[data-b="gbag"]')) gearBag('acc', true); }).catch(() => {});
-  const body = `<div class="gb-wrap">${gpBar(sub)}${sub === 'acc' ? cfAccBody() : gbBody(sub)}</div>`;
-  const cnt = k => (k === 'acc' ? (CRS.acc ? (CRS.acc.items || []).filter(x => x.state === 'bag').length : 0) : invList().filter(it => gbSlots(k).includes(it.slot)).length);
+  const body = sub === 'skin' ? `<div class="gb-wrap skn-wrap">${skinBody()}</div>` : `<div class="gb-wrap">${gpBar(sub)}${sub === 'acc' ? cfAccBody() : gbBody(sub)}</div>`;
+  const cnt = k => (k === 'skin' ? '' : k === 'acc' ? (CRS.acc ? (CRS.acc.items || []).filter(x => x.state === 'bag').length : 0) : invList().filter(it => gbSlots(k).includes(it.slot)).length);
   const tabs = GB_SUB.map(([k, t]) => [k, t, cnt(k) || '']);
-  const sc = keep ? Object.fromEntries([...document.querySelectorAll('#modal .bs[data-b="gbag"] [data-sc]')].map(p => [p.dataset.sc, p.scrollTop])) : {};
-  const GSC = ['.bs-body', '.gb-wrap', '.jw-acc', '.jw-eq', '.jw-bag'], sc2 = keep ? GSC.map(q => document.querySelector(`#modal .bs[data-b="gbag"] ${q}`)?.scrollTop || 0) : [], sh0 = keep ? sheet.scrollTop : 0;   // 2026-12-05 사용자: 장비를 누르면 맨 위로 가던 것 (휴대폰은 .jw-acc 전체가 스크롤)
+  const sc = keep && !top ? Object.fromEntries([...document.querySelectorAll('#modal .bs[data-b="gbag"] [data-sc]')].map(p => [p.dataset.sc, p.scrollTop])) : {};
+  const ks = keep && !top;   // 2026-12-06 스킨 탭: 다른 화면으로 넘어가면 맨 위부터
+  const GSC = ['.bs-body', '.gb-wrap', '.jw-acc', '.jw-eq', '.jw-bag'], sc2 = ks ? GSC.map(q => document.querySelector(`#modal .bs[data-b="gbag"] ${q}`)?.scrollTop || 0) : [], sh0 = ks ? sheet.scrollTop : 0;   // 2026-12-05 사용자: 장비를 누르면 맨 위로 가던 것 (휴대폰은 .jw-acc 전체가 스크롤)
   openModal(bsWrap({ id: 'gbag', icon: '🎒', name: '가방' }, { cls: 'cf jw gbag', tag: BAG.back ? '<button class="dg-back" data-x="bback">← 돌아가기</button>' : '', seg: bagSeg('gear'), tabs, tab: sub, body }), el => {
     el.querySelector('.bag-seg').onclick = e => { const t = e.target.closest('[data-seg]')?.dataset.seg; if (t && t !== 'gear') openBag(t); };
     el.querySelector('.bs-tabs').onclick = e => { const t = e.target.closest('[data-tab]')?.dataset.tab; if (t && t !== BAG.sub) gearBag(t, true); };
     el.querySelector('[data-gsort]')?.addEventListener('change', e => { GBG.sort = e.target.value; gearBag(sub, true); });
     el.querySelectorAll('[data-sc]').forEach(p => { if (sc[p.dataset.sc]) p.scrollTop = sc[p.dataset.sc]; });
     if (sub === 'acc') cfInputs(el);
-    if (keep) { GSC.forEach((q, i) => { const p = el.querySelector(q); if (p && sc2[i]) p.scrollTop = sc2[i]; }); if (sh0) sheet.scrollTop = sh0; }
+    el.querySelector('[data-skhh]')?.addEventListener('change', e => { me.hatHair = e.target.checked; syncMe(); saveLook(); lookChanged(); });   // 2026-12-06 모자 고르기: 헤어 보이기
+    if (top) { sheet.scrollTop = 0; for (const q of GSC) { const p = el.querySelector(q); if (p) p.scrollTop = 0; } }
+    if (ks) { GSC.forEach((q, i) => { const p = el.querySelector(q); if (p && sc2[i]) p.scrollTop = sc2[i]; }); if (sh0) sheet.scrollTop = sh0; }
     wire(el, async x => {
       if (x === 'bback') { const b = BAG.back; BAG.back = null; return b?.(); }
       if (x === 'gdev') { const j = await act('/api/gear/devfill', {}); if (j) toast(j.msg || '넣었어요'); CRS.acc = null; if (sub === 'acc') await crLoadAcc().catch(() => {}); return gearBag(sub, true); }   // 테스트 서버만
+      if (sub === 'skin') return skAct(x);
       if (x.startsWith('gp')) return gpAct(sub, x);
       if (sub === 'acc') return cfAccAct(x);
       return gbAct(sub, x);
@@ -21221,7 +21401,7 @@ function eventSheet(b, keep) {
         emote(me, '🎉'); sfx('levelup'); logAct(`이벤트 코인 상점: ${it.n}`); syncBars?.(); reopen?.(); return; }
       if (!x.startsWith('buy:')) return; const k = x.slice(4), it = fkItem(k);
       if (!await ask(`${it.n}을(를) 이벤트 코인 ${S.cost}개로 살까요?`, { title: '🎁 이벤트 상점', ok: '사기' })) return;
-      const j = await act('/api/event/buy', { k }); if (j?.ev) { toast(`🟡 ${it.n}을(를) 샀어요! 캐릭터창 → 스킨에서 써 보세요`); emote(me, '🎉'); sfx('levelup'); logAct(`이벤트 코인 상점: ${it.n}`); reopen?.(); }
+      const j = await act('/api/event/buy', { k }); if (j?.ev) { toast(`🟡 ${it.n}을(를) 샀어요! 가방 → 🎨 스킨에서 써 보세요`); emote(me, '🎉'); sfx('levelup'); logAct(`이벤트 코인 상점: ${it.n}`); reopen?.(); }
     }, keep);
 }
 // ═════ 2026-12-04 사용자: 🪞 거울 마녀의 거울 — 거울 조각으로 거울 마녀 스킨 6부위 사기 · 옵션 바꾸기(이전/새 고르기) · 강화 (Lv.7)
@@ -21639,7 +21819,7 @@ function kingSheet(b, keep, K, tabs, back, url, go, extra) {
     <ul class="bs-list fk-list">${K.keys.map(row).join('')}</ul>`;
   const help = K.goals ? `<p>부위마다 목표가 달라요. 이룬 것부터 순서 상관없이 받아요.</p><ul>${K.goals.map((g, i) => `<li>${fkItem(K.keys[i]).n}: ${g.t}</li>`).join('')}</ul>`
     : `<p>${K.what} <b>${E}${K.unit}</b>마다 ${K.n} 스킨을 하나씩 받아요. 순서: 모자 → 의상 → 눈 → 검 → 활 → 지팡이.</p>${K.cnt === 'stone' ? '<p>마을의 🪨 바위를 직접 캐서 얻은 석재만 세요 (알바가 모은 것은 빼고).</p>' : ''}`;
-  const help2 = help + '<p><b>받기</b>를 눌러야 받아요. 받은 스킨은 캐릭터창 → 스킨에서 쓸 수 있고, 가지고만 있어도 보유 효과가 붙어요.</p><p>스킨샵에서는 팔지 않아요.</p>';
+  const help2 = help + '<p><b>받기</b>를 눌러야 받아요. 받은 스킨은 가방 → 🎨 스킨에서 쓸 수 있고, 가지고만 있어도 보유 효과가 붙어요.</p><p>스킨샵에서는 팔지 않아요.</p>';
   const foot = ready ? bbtn('get:' + rl[0], `🎁 ${fkItem(rl[0]).n} 받기`, '', { main: 1, wide: 1 }) : go ? bbtn(go[0], go[1], '', { main: 1, wide: 1 }) : '';
   const look = { face: me.face, body: me.body, hair: 'none', hairC: me.hairC, hat: '', eyes: 'dot' };
   bsOpen(b, { tag: K.goals ? `목표를 이룰 때마다 ${K.n} 스킨 하나씩` : `${K.what} ${E}${K.unit}마다 ${K.n} 스킨 하나씩`, tabs, tab: 'king', body, foot,
@@ -21648,7 +21828,7 @@ function kingSheet(b, keep, K, tabs, back, url, go, extra) {
     async x => {
       if (x === 'go') { closeModal(); teleport(FISH_AT.x, FISH_AT.y); return toast('🎣 물을 누르면 바로 낚싯대를 던져요'); }
       if (x === 'gofarm') return goFarm();
-      if (x.startsWith('get:')) { const j = await act(url, { k: x.slice(4), ...(extra || {}) }); if (j?.fk) { const it = fkItem(j.fk); toast(`${K.i} ${it.n} 받았어요! 캐릭터창 → 스킨에서 써 보세요`); emote(me, '🎉'); sfx('levelup'); logAct(`${K.n} 보상: ${it.n}`); reopen?.(); } }
+      if (x.startsWith('get:')) { const j = await act(url, { k: x.slice(4), ...(extra || {}) }); if (j?.fk) { const it = fkItem(j.fk); toast(`${K.i} ${it.n} 받았어요! 가방 → 🎨 스킨에서 써 보세요`); emote(me, '🎉'); sfx('levelup'); logAct(`${K.n} 보상: ${it.n}`); reopen?.(); } }
     }, keep);
 }
 
@@ -23265,10 +23445,10 @@ const GUIDE = () => {
   ] },
   { id: 'skin', g: 3, i: '👕', t: '스킨', d: '겉모습 + 가지고만 있어도 효과', s: [
     ['스킨샵', '모자 · 눈 · 의상 · 무기 · 🕶️ 악세사리 스킨을 사요. 가지고만 있어도 작은 효과가 붙어요. 칸을 누르면 미리보기에서 사기 · 쓰기.'],
-    ['악세사리', '안경 하나 + 수염 하나를 같이 낄 수 있어요. 값은 살 때마다 2배. 수염 색은 캐릭터창 → 스킨에서.'],
-    ['세트', '같은 세트 6부위 중 3개를 가지면 등 뒤 ✨ 세트 이펙트가 열려요. 캐릭터창 → 스킨 → 👕 세트 바로 착용으로 한 번에 입어요.'],
+    ['악세사리', '안경 하나 + 수염 하나를 같이 낄 수 있어요. 값은 살 때마다 2배. 수염 색은 가방 → 🎨 스킨에서.'],
+    ['세트', '같은 세트 6부위 중 3개를 가지면 등 뒤 ✨ 세트 이펙트가 열려요. 가방 → 🎨 스킨 → 👕 스킨 세트 바로 착용으로 한 번에 입어요.'],
     ['얻는 곳', '스킨샵 말고도 레이드 · 낚시점(낚시왕) · 텃밭 창고(농사왕) · 채석장(채굴왕) · 벌목소(벌목왕) · 카페(알바왕) · 사냥꾼 쉼터(사냥왕) · 대장간(강화왕) · 이벤트 상점 · 전직관에서 받아요. 받을 게 있으면 위쪽 🎁 칩이 떠요.'],
-    ['헤어 · 프리셋', `헤어와 색은 무료 (캐릭터창 → 스킨). 👗 스킨 프리셋 ${SKIN_PRESET.max}칸에 모습을 저장해 두고 바로 바꿔요 (칸은 골드로 열어요).`],
+    ['헤어 · 프리셋', `헤어와 색은 무료 (가방 → 🎨 스킨). 스킨 프리셋 ${SKIN_PRESET.max}칸에 모습을 저장해 두고 바로 바꿔요 (무료).`],
   ] },
   { id: 'title', g: 3, i: '🏅', t: '칭호', d: '칭호 · 뱃지 · 도감', s: [
     ['칭호', '사냥 · 낚시 · 텃밭 · 미션 등을 하다 보면 얻어요. 하나를 이름표 위에 달 수 있고, <b>가진 칭호마다</b> 효과가 붙어요.'],

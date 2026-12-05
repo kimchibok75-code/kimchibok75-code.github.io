@@ -743,7 +743,7 @@ function dailyBonus(c, at) {
   return { bonus: g };
 }
 const fundAdd = (c, n) => { if (n) c._fund = Math.max(0, (c._fund || 0) + n * HALL_FUND.rate); };   // 2026-11-23 마을 금고: 골드를 쓰는 모든 곳의 1% (spend가 자동으로, 공동 건설 기부는 빼고)
-const skinPre = c => { const P = c.life.skp && typeof c.life.skp === 'object' ? c.life.skp : (c.life.skp = { n: 0, s: [] }); if (!Array.isArray(P.s)) P.s = []; P.n = Math.max(0, Math.min(SKIN_PRESET.max, P.n | 0)); return P; };   // 2026-11-23 스킨 프리셋
+const skinPre = c => { const P = c.life.skp && typeof c.life.skp === 'object' ? c.life.skp : (c.life.skp = { n: 0, s: [] }); if (!Array.isArray(P.s)) P.s = []; P.n = SKIN_PRESET.free ? SKIN_PRESET.max : Math.max(0, Math.min(SKIN_PRESET.max, P.n | 0)); return P; };   /* 2026-12-06 무료 5칸 */   // 2026-11-23 스킨 프리셋
 const spend = (c, n, k) => { if (!Number.isFinite(n) || n < 0) fail(400, '잘못된 요청이에요'); if (c.gold < n) fail(400, '골드가 부족해요'); c.gold -= n; c._spent = (c._spent || 0) + n; fundAdd(c, n); if (k) cntAdd(c, k, n); };   // k: 어디에 쓴 골드인지 기록 (2026-11-23)
 // ───────── 📊 세부 기록 (2026-11-23 사용자: 나중에 '○○왕'·랭킹에 쓰려고 지금부터 셈. 모두 life.cnt 안 숫자라 저장 요청은 늘지 않음) ─────────
 // 쓴 골드: gachaG 장비 뽑기 · skgG 스킬 뽑기(돌려받은 것 뺌) · enhG 강화 · wishG 분수 · potG 음료 · skinG 스킨샵
@@ -1174,8 +1174,12 @@ const GAME = {
   '/api/skinpreset/save'(c, b) {
     const P = skinPre(c), i = Number(b.i); if (!Number.isInteger(i) || i < 0 || i >= P.n) fail(400, '열린 프리셋 칸이 아니에요');
     const l = b.l && typeof b.l === 'object' ? b.l : fail(400, '저장할 모습이 없어요'), o = {}, str = v => (typeof v === 'string' ? v.slice(0, 40) : '');
-    for (const k of SKIN_PRESET.keys) if (k === 'hatHair') o[k] = l[k] !== false; else if (k === 'acc') o.acc = { g: str(l.acc?.g), b: str(l.acc?.b), c: Number.isInteger(l.acc?.c) ? l.acc.c : '' }; else if (k === 'wsk') { o.wsk = {}; for (const t of ['sword', 'bow', 'staff']) o.wsk[t] = str(l.wsk?.[t]); } else o[k] = str(l[k]);
+    for (const k of SKIN_PRESET.keys) if (k === 'hatHair') o[k] = l[k] !== false; else if (k === 'acc') o.acc = { g: str(l.acc?.g), b: str(l.acc?.b), c: Number.isInteger(l.acc?.c) ? l.acc.c : '' }; else if (k === 'wsk') { o.wsk = {}; for (const t of ['sword', 'bow', 'staff']) o.wsk[t] = str(l.wsk?.[t]); } else if (k === 'lsk') { o.lsk = {}; for (const [p] of LSK_PARTS) o.lsk[p] = str(l.lsk?.[p]); } else o[k] = str(l[k]);
     P.s[i] = { n: P.s[i]?.n || `스킨 ${i + 1}`, l: o };
+  },
+  '/api/skinpreset/del'(c, b) {   // 2026-12-06 칸 비우기
+    const P = skinPre(c), i = Number(b.i); if (!Number.isInteger(i) || i < 0 || i >= P.n) fail(400, '열린 프리셋 칸이 아니에요');
+    P.s[i] = null;
   },
   '/api/skinpreset/name'(c, b) {
     const P = skinPre(c), i = Number(b.i), n = String(b.n || '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 8);
@@ -1383,6 +1387,11 @@ const GAME = {
     const id = String(b.id || ''), own = LSK_PARTS.map(p => p[0]).filter(p => lskOwn(c, p, id)); if (!own.length) fail(400, '이 세트 스킨이 하나도 없어요');
     const W = c.life.lsk && typeof c.life.lsk === 'object' ? c.life.lsk : (c.life.lsk = {}); for (const p of own) W[p] = id;
     return { lskset: { id, parts: own } };
+  },
+  '/api/lskin/apply'(c, b) {   // 2026-12-06 스킨 프리셋: 생활 도구 스킨을 한 번에 (가진 것만, '' = 기본)
+    const w = b.w && typeof b.w === 'object' ? b.w : fail(400, '잘못된 요청이에요'), W = c.life.lsk && typeof c.life.lsk === 'object' ? c.life.lsk : (c.life.lsk = {}), miss = [];
+    for (const [p] of LSK_PARTS) { if (!(p in w)) continue; const id = String(w[p] || ''); if (!id) delete W[p]; else if (lskOwn(c, p, id)) W[p] = id; else miss.push(p); }
+    return { lskApply: { miss } };
   },
   '/api/lskin/wear'(c, b) {
     const part = String(b.part || ''), id = String(b.id || ''); if (!LSK_PARTS.some(p => p[0] === part)) fail(400, '잘못된 요청이에요');
