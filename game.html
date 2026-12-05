@@ -3010,6 +3010,34 @@ a.iconbtn { color: inherit; text-decoration: none; }
 .lb3-dx { position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; border: 0; border-radius: 8px; background: transparent; color: #8a94a3; font-size: 14px; cursor: pointer; }
 .lb3-cats { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 6px; scrollbar-width: none; } .lb3-cats::-webkit-scrollbar { display: none; } .lb3-cats button { flex: none; }
 .bs[data-b="lbag"] .lb-dm { margin: 0; }
+/* 2026-12-06 사용자: 요리 새로 (줄 목록 · 효과 한눈에 · 줄마다 먹기 · 누르면 그 줄 아래 펼침) · 미끼 · 비료 체크 줄 · 종류 칩 · 고른 것 카드는 누른 칸 줄 바로 아래 */
+.lb3-cats button { min-height: 32px; padding: 0 12px; border: 1.5px solid #e1e6dc; border-radius: 99px; background: #fff; font: inherit; font-size: 12.5px; font-weight: 700; color: var(--ink-soft); cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }
+.lb3-cats button.on { border-color: #5059ac; background: #5059ac; color: #fff; }
+.lb3-cats img.ico, .lb3-tag img.ico, .lb3-frn img.ico { width: 1.1em !important; height: 1.1em !important; }
+.lb3-frs { display: grid; gap: 6px; }
+.lb3-fr { position: relative; display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; gap: 4px 10px; padding: 7px 8px; border: 1.5px solid #e1e6dc; border-radius: 12px; background: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.lb3-fr.eat, .lb3-fr.on { border-color: #bfe0c3; background: #f6fbf6; } .lb3-fr.open { border-color: #5059ac; box-shadow: 0 0 0 1px #5059ac; }
+.lb3-fr.on { cursor: default; grid-template-columns: 52px minmax(0, 1fr); }
+.lb3-fri { position: relative; width: 52px; height: 52px; border-radius: 10px; background: #f5f7f1; display: grid; place-items: center; } .lb3-fr.eat .lb3-fri, .lb3-fr.on .lb3-fri { background: #e8f5ea; }
+.lb3-fri img, .lb3-fri .mt-ic { width: 76% !important; height: 76% !important; object-fit: contain; margin: 0 !important; } .lb3-fri .lb3-q { bottom: 2px; right: 2px; }
+.lb3-frt { min-width: 0; display: grid; gap: 3px; }
+.lb3-frn { display: flex; align-items: baseline; gap: 6px; min-width: 0; } .lb3-frn b { font-size: 13.5px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .lb3-frn small { flex: none; font-size: 11px; color: var(--ink-soft); }
+.lb3-left { margin-left: auto; font-style: normal; font-size: 12px; font-weight: 800; color: #2f7d3d; font-variant-numeric: tabular-nums; }
+.lb3-eating { color: #2f7d3d; font-weight: 800; }
+.lb3-fx { display: flex; flex-wrap: wrap; gap: 4px; } .lb3-fx i { padding: 1px 7px; border-radius: 99px; background: #eaf5ec; color: #23673a; font-size: 11.5px; font-style: normal; font-weight: 800; white-space: nowrap; }
+.lb3-exp { font-size: 11px; font-weight: 700; color: var(--ink-soft); } .lb3-exp.soon { color: #c0392b; }
+.lb3-fbar { height: 5px; border-radius: 99px; background: #dcefe0; overflow: hidden; } .lb3-fbar i { display: block; height: 100%; background: #4f9d5a; border-radius: inherit; }
+.lb3-feat { min-width: 58px; min-height: 44px; padding: 0 10px; border: 0; border-radius: 11px; background: #4f9d5a; color: #fff; font: inherit; font-size: 13px; font-weight: 800; line-height: 1.15; cursor: pointer; }
+.lb3-fr.eat .lb3-feat { background: #fff; color: #2f7d3d; box-shadow: inset 0 0 0 1.5px #4f9d5a; }
+.lb3-fmore { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; padding-top: 6px; border-top: 1px dashed #e1e6dc; font-size: 12px; color: var(--ink-soft); } .lb3-fmore b { color: var(--ink); } .lb3-fmore > span:last-child { display: flex; gap: 5px; }
+.lb3-mini { min-height: 32px; padding: 0 10px; border: 1px solid #d8dfd1; border-radius: 9px; background: #fff; font: inherit; font-size: 12px; font-weight: 700; color: var(--ink-soft); cursor: pointer; }
+.lb3-empty { margin: 4px 2px !important; font-size: 12.5px; color: #8a94a3; }
+.lb3-desc { font-size: 11.5px; color: var(--ink-soft); }
+.lb3-lu.off { opacity: .6; } .lb3-lu { cursor: pointer; }
+.lb3-sw { position: relative; width: 46px; height: 28px; flex: none; } .lb3-sw input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }
+.lb3-sw i { position: absolute; inset: 0; border-radius: 99px; background: #d5dbcf; transition: background .15s; } .lb3-sw i::after { content: ''; position: absolute; left: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .15s; }
+.lb3-sw input:checked + i { background: #4f9d5a; } .lb3-sw input:checked + i::after { transform: translateX(18px); } .lb3-sw input:disabled { cursor: default; }
+.lb3-grid > .lb3-det { grid-column: 1 / -1; margin: 2px 0; }
 @media (min-width: 761px) {
   .lb3-grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); } .lb3-grid.lb3-g3 { grid-template-columns: repeat(3, minmax(0, 150px)); }
   .lb3-det { grid-template-columns: 72px minmax(0, 1fr) auto; } .lb3-dim { width: 72px; height: 72px; } .lb3-db { grid-column: 3; align-self: center; flex-direction: column; min-width: 140px; }
@@ -17859,6 +17887,7 @@ function openLifeBag(tab = LB.tab, keep) {
   const btn = (x, t, main) => `<button type="button" class="lb3-b${main ? ' main' : ''}" data-x="${x}">${t}</button>`;
   const det = ({ img, name, chips = '', lines = [], btns = '', ac = '' }) => `<div class="lb3-det"${ac ? ` style="--ac:${ac}"` : ''}><span class="lb3-dim">${img}</span><div class="lb3-dt"><div class="lb3-dn"><b>${esc(name)}</b>${chips}</div>${lines.filter(Boolean).map(l => `<p>${l}</p>`).join('')}</div>${btns ? `<div class="lb3-db">${btns}</div>` : ''}<button type="button" class="lb3-dx" data-x="lbsel:" aria-label="닫기">✕</button></div>`;
   const GC = g => FISH_GRADES[g]?.c || '#6f7a8a';
+  const devL = k => (TEST_SRV ? `<div class="lb-dev">🧪 ${k === 'ld' ? '전설 요리' : '가구'} 소환 ${[1, 5, 20].map(nn => `<button type="button" class="btn sm" data-x="ldev:${k}:${nn}">×${nn}</button>`).join('')}</div>` : '');   // 2026-12-06 사용자: 개발자용 소환 (테스트 서버만)
   // 🐟 물고기 · 🥕 작물
   const growH = k => {
     const isF = k === 'fish', list = isF ? fb : cb, cap = isF ? FISH_BAG : FARM.bag, BY = isF ? FISH_BY : CROP_BY, st = isF ? L.fstore || [] : L.farm?.store || [];
@@ -17901,11 +17930,11 @@ function openLifeBag(tab = LB.tab, keep) {
   // 🌟 전설 요리
   const ldishH = () => {
     const H = [...(L.ldi || [])].sort((x, y) => y.s - x.s);
-    if (!H.length) return head('🌟', '전설 요리', '0', '개') + none('전설 요리가 없어요 · 레스토랑 → 전설 요리에서 만들어요');
+    if (!H.length) return devL('ld') + head('🌟', '전설 요리', '0', '개') + none('전설 요리가 없어요 · 레스토랑 → 전설 요리에서 만들어요');
     const x0 = H.find(x => String(x.k) === String(selK)), d0 = x0 && LDISH_BY[x0.d], g0 = x0 && ldGrade(x0.s ?? .5);
     const dt = d0 ? det({ img: ldImg(d0, 'ld-ci'), name: d0.n, ac: g0[1], chips: chip(g0[0], g0[1]), lines: [`<span class="ld-ops">${ldOptHtml(x0.o)}</span>`, '먹으면 옵션이 🍽️ 미식 스펙에 영원히 쌓여요'], btns: btn(`ldeat:${x0.k}`, '🍽️ 먹기', 1) + btn(`ldbrag:${x0.k}`, '💬 자랑') + btn(`lddrop:${x0.k}`, '🗑️ 버리기') }) : '';
     const grades = ['최상', '상', '중', '하'].map(g => [g, H.filter(x => ldGrade(x.s ?? .5)[0] === g).length]).filter(([, c]) => c);
-    return head('🌟', '전설 요리', nf(H.length), '개', `<div class="lb3-stat">${grades.map(([g, c]) => `<span>${g} <b>${c}</b></span>`).join('')}<span>미식 스펙에 쌓여요</span></div>`) + dt
+    return devL('ld') + head('🌟', '전설 요리', nf(H.length), '개', `<div class="lb3-stat">${grades.map(([g, c]) => `<span>${g} <b>${c}</b></span>`).join('')}<span>미식 스펙에 쌓여요</span></div>`) + dt
       + sec('🌟 가진 전설 요리', `${H.length}개 · 좋은 순`, grid(H.map(x => { const d = LDISH_BY[x.d]; if (!d) return ''; const [gn, gc] = ldGrade(x.s ?? .5); return tile({ x: `lbsel:${x.k}`, img: ldImg(d, 'ld-ci'), name: d.n, sub: `${gn} · 옵션 ${(x.o || []).length}`, ac: gc, on: String(x.k) === String(selK) }); })));
   };
   // 🪑 가구
@@ -17913,11 +17942,11 @@ function openLifeBag(tab = LB.tab, keep) {
     if (!keep && !LB.furnLd) CRS.furn = undefined;
     if (CRS.furn === undefined) { if (!LB.furnLd) { LB.furnLd = 1; crLoadAcc().catch(() => {}).finally(() => { LB.furnLd = 0; if (LB.tab === 'furn') openLifeBag('furn', true); }); } return head('🪑', '가구', '…', '') + none('불러오는 중…'); }
     const all = CRS.furn || [], ST = [['placed', '🏠 집에 놓음'], ['bag', '🎒 가방'], ['stored', '📦 보관함'], ['listed', '⚖️ 경매장 판매 중'], ['mail', '📮 정산함']], QR = Object.keys(QCOL), qi = q => QR.indexOf(q || 'normal');
-    if (!all.length) return head('🪑', '가구', '0', '개') + none('가구가 없어요 · 🔨 종합 공방 → 가구 제작에서 만들어요');
+    if (!all.length) return devL('furn') + head('🪑', '가구', '0', '개') + none('가구가 없어요 · 🔨 종합 공방 → 가구 제작에서 만들어요');
     const x0 = !LB.dmOn && all.find(x => x.uuid === selK), F0 = x0 && (FURN_BY_H[x0.tpl] || {}), q0 = x0 && (x0.data?.q || 'normal');
     const dt = x0 ? det({ img: crIcon(x0.tpl, 'mt-ic'), name: F0.n || x0.tpl, ac: QCOL[q0], chips: chip(QUAL_BY[q0]?.n || '', QCOL[q0]), lines: [`크기 <b>${F0.w || 1}×${F0.h || 1}칸</b> · ${ST.find(s => s[0] === x0.state)?.[1] || ''}`, furnOptTxt(x0) ? `효과 <b class="up">${esc(furnOptTxt(x0))}</b>` : '', x0.state === 'listed' ? '판매 중이라 설치할 수 없어요' : '놓기는 집 꾸미기 · 팔기는 경매장에서 해요'], btns: btn(`lbbrag:${x0.uuid}`, '💬 자랑하기', 1) }) : '';
     const t = x => { const F = FURN_BY_H[x.tpl] || {}, q = x.data?.q || 'normal', dm = LB.dmOn && DM_OK(x); return tile({ x: dm ? `dms:${x.uuid}` : `lbsel:${x.uuid}`, img: crIcon(x.tpl, 'mt-ic'), name: F.n || x.tpl, q: `${F.w || 1}×${F.h || 1}`, sub: QUAL_BY[q]?.n || '', ac: QCOL[q], on: dm ? LB.dm.has(x.uuid) : x.uuid === selK, tags: dm && LB.dm.has(x.uuid) ? '<i class="lb3-tag r">✓</i>' : '' }); };
-    return head('🪑', '가구', nf(all.length), '개', `<div class="lb3-stat">${ST.map(([s, t2]) => [t2, all.filter(x => x.state === s).length]).filter(([, c]) => c).map(([t2, c]) => `<span>${t2} <b>${c}</b></span>`).join('')}</div>`) + lbDmBar(all) + dt
+    return devL('furn') + head('🪑', '가구', nf(all.length), '개', `<div class="lb3-stat">${ST.map(([s, t2]) => [t2, all.filter(x => x.state === s).length]).filter(([, c]) => c).map(([t2, c]) => `<span>${t2} <b>${c}</b></span>`).join('')}</div>`) + lbDmBar(all) + dt
       + ST.map(([s, t2]) => { const L2 = all.filter(x => x.state === s).sort((a, b) => qi(b.data?.q) - qi(a.data?.q)); return L2.length ? sec(t2, `${L2.length}개`, grid(L2.map(t))) : ''; }).join('');
   };
   // 🎣 소모품 (특수 미끼 · 비료 + 그 밖의 것)
@@ -17930,31 +17959,33 @@ function openLifeBag(tab = LB.tab, keep) {
       ...[1, 2, 3].map(k => [`rs${k}`, rsImg(k), RSCROLL[k].s, L.rsc?.[k] || 0, '대장간 → 옵션 변경에서 장비 옵션을 바꿔요']), ['gus', guImg(), '등급 업 주문서', L.gus || 0, '대장간 → 등급 업에서 장비 등급을 올려요']].filter(r => r[3] > 0);
     if (!lids.length && !other.length) return head('🎣', '소모품', '0', '종') + none('소모품이 없어요');
     let dt = '';
-    if (selK.startsWith('lu:')) { const id = selK.slice(3), Lr = LURES[id]; if (Lr) { const on = st[Lr.k] === id, left = lureLeft(me, id), why = on ? '' : lureUseCheck(me, id, true);
+    if (false && selK.startsWith('lu:')) { const id = selK.slice(3), Lr = LURES[id]; if (Lr) { const on = st[Lr.k] === id, left = lureLeft(me, id), why = on ? '' : lureUseCheck(me, id, true);
       dt = det({ img: crIcon(id, 'mt-ic'), name: lureName(id, nf(left)), ac: on ? '#4f9d5a' : '', chips: chip(on ? '사용 중' : '꺼짐', on ? '#4f9d5a' : '#8a94a3'), lines: [`남은 횟수 <b>${nf(left)}번</b>`, Lr.k === 'bait' ? '켜 두면 낚시 한 번마다 1번 써요 (놓쳐도)' : '켜 두면 한 칸 심을 때마다 1번 써요', !on && why ? esc(why) : '같은 종류(미끼 · 비료)는 하나만 켤 수 있어요'], btns: (!on && why) ? '' : btn(`lck:${id}`, on ? '⏸ 끄기' : '▶ 켜기', !on) }); } }
     else if (selK.startsWith('ot:')) { const r = other.find(o => o[0] === selK.slice(3)); if (r) dt = det({ img: r[1], name: r[2], chips: chip('소모품'), lines: [`가진 수 <b>${nf(r[3])}개</b>`, esc(r[4])] }); }
     return head('🎣', '소모품', nf(lids.length + other.length), '종', `<div class="lb3-stat"><span>켜 둔 미끼 <b>${st.bait ? esc(LURES[st.bait] ? lureName(st.bait, '') : '-') : '없음'}</b></span><span>켜 둔 비료 <b>${st.fert ? esc(LURES[st.fert] ? lureName(st.fert, '') : '-') : '없음'}</b></span></div>`) + dt
-      + (lids.length ? sec('🎣 특수 미끼 · 특수 비료', '누르고 켜기', grid(lids.map(id => { const on = st[LURES[id].k] === id; return tile({ x: `lbsel:lu:${id}`, img: crIcon(id, 'mt-ic'), name: lureName(id, ''), q: nf(lureLeft(me, id)), sub: on ? '● 사용 중' : '꺼짐', ac: on ? '#4f9d5a' : '', on: selK === `lu:${id}`, tags: on ? '<i class="lb3-tag l on">ON</i>' : '' }); }))) : '')
+      + (lids.length ? sec('🎣 특수 미끼 · 특수 비료', '체크하면 바로 써요', `<div class="lb3-frs">${lids.map(id => { const Lr = LURES[id], on = st[Lr.k] === id, lf = lureLeft(me, id), why = on ? '' : lureUseCheck(me, id, true);   /* 2026-12-06 사용자: 체크만 하면 바로 (예전 방식) */
+        return `<label class="lb3-fr lb3-lu${on ? ' eat' : ''}${!on && why ? ' off' : ''}"><span class="lb3-fri">${crIcon(id, 'mt-ic')}<em class="lb3-q">${nf(lf)}</em></span><div class="lb3-frt"><div class="lb3-frn"><b>${esc(lureName(id, ''))}</b><small>${on ? '<span class="lb3-eating">사용 중</span>' : '꺼짐'}</small></div><span class="lb3-desc">${!lf ? '다 떨어졌어요 · 🍽️ 레스토랑에서 만들어요' : !on && why ? esc(why) : Lr.k === 'bait' ? '낚시 한 번마다 1번 써요 (놓쳐도)' : '한 칸 심을 때마다 1번 써요'}</span></div><span class="lb3-sw"><input type="checkbox" data-x="lck:${id}"${on ? ' checked' : ''}${!on && why ? ' disabled' : ''}><i></i></span></label>`; }).join('')}</div><p class="lb3-empty">미끼 · 비료는 종류마다 하나만 켤 수 있어요</p>`) : '')
       + (other.length ? sec('🎒 그 밖의 소모품', `${other.length}종`, grid(other.map(([k, img, nm, q]) => tile({ x: `lbsel:ot:${k}`, img, name: nm, q: man(q), on: selK === `ot:${k}` })))) : '');
   };
-  // 🍲 요리 (먹는 중 3칸도 같은 타일)
+  // 🍲 요리 (2026-12-06 사용자: 새로 — 효과가 한눈에 보이는 줄 목록, 줄마다 바로 먹기, 누르면 그 줄 아래로 펼침)
   const foodH = () => {
-    const act3 = foodsOn(me), left = f => fmtSec(Math.ceil((f.until - Date.now()) / 1000)), now = Date.now();
+    const act3 = foodsOn(me), now = Date.now(), left = f => fmtSec(Math.ceil((f.until - now) / 1000));
     const items = FOOD_LIST.filter(F => (L.mat?.[F.id] || 0) > 0).map(F => ({ id: F.id, F, n: L.mat[F.id], cats: fdCats(F) }));
     const has = new Set(items.flatMap(x => [...x.cats])); if (FDS.cat && !has.has(FDS.cat)) FDS.cat = '';
     const shown = items.filter(x => !FDS.cat || x.cats.has(FDS.cat)); if (FDS.sel && !items.some(x => x.id === FDS.sel)) FDS.sel = '';
-    const soon = x => foodSoon(me, x.F.id), warn = x => { const t2 = soon(x); return t2 && t2 - now < WEAR_DAY; };
-    const slots = Array.from({ length: FOOD_SLOTS }, (_, i) => { const f = act3[i], F = f && FOOD_BY[f.id];
-      return F ? tile({ x: `fsel:${F.id}`, img: crIcon(F.id, 'mt-ic'), name: F.n, sub: `⏱ ${left(f)}`, ac: '#4f9d5a' }) : `<div class="lb3-t empty"><span class="lb3-im"><i class="lb3-plus">+</i></span><b>빈 칸</b><small>&nbsp;</small></div>`; });
-    const s = items.find(x => x.id === FDS.sel);
-    const dt = s ? (() => { const F = s.F, on = act3.some(f => f.id === F.id), ex = soon(s);
-      return det({ img: crIcon(F.id, 'mt-ic'), name: F.n, ac: on ? '#4f9d5a' : '', chips: on ? chip('먹는 중', '#4f9d5a') : '', lines: [`<span class="fd-fxl">${foodTxt(F).split(' · ').filter(Boolean).map(t2 => `<i>${esc(t2)}</i>`).join('')}</span>`, `⏱ ${foodMin(F)}분 · 가진 수 <b>${nf(s.n)}개</b>`, ex ? `<span class="${warn(s) ? 'cf-wear' : ''}">⏳ ${nf(L.fexp[F.id][0][1])}개 ${esc(wearTxt(ex))}</span>` : ''],
-        btns: btn(`kuse:${F.id}`, on ? '🍽️ 다시 먹기' : '🍽️ 먹기', 1) + btn(`fdrop1:${F.id}`, '1개 버리기') + (s.n > 1 ? btn(`fdropall:${F.id}`, '모두 버리기') : '') }); })() : '';
+    const fx = F => `<span class="lb3-fx">${foodTxt(F).split(' · ').filter(Boolean).map(t2 => `<i>${esc(t2)}</i>`).join('')}</span>`;
+    const exOf = F => foodSoon(me, F.id), exTxt = F => { const t2 = exOf(F); return t2 ? `<span class="lb3-exp${t2 - now < WEAR_DAY ? ' soon' : ''}">기한 ${esc(wearTxt(t2))}</span>` : ''; };
+    const eating = act3.map(f => { const F = FOOD_BY[f.id]; if (!F) return ''; const pc = Math.max(0, Math.min(100, (f.until - now) / (foodMin(F) * 60e3) * 100));
+      return `<div class="lb3-fr on"><span class="lb3-fri">${crIcon(F.id, 'mt-ic')}</span><div class="lb3-frt"><div class="lb3-frn"><b>${esc(F.n)}</b><em class="lb3-left">⏱ ${left(f)}</em></div>${fx(F)}<span class="lb3-fbar"><i style="width:${pc.toFixed(1)}%"></i></span></div></div>`; }).join('');
+    const row = x => { const F = x.F, on = act3.some(f => f.id === F.id), open = FDS.sel === x.id;
+      return `<div class="lb3-fr${open ? ' open' : ''}${on ? ' eat' : ''}" role="button" tabindex="0" data-x="fsel:${x.id}"><span class="lb3-fri">${crIcon(F.id, 'mt-ic')}<em class="lb3-q">${man(x.n)}</em></span>
+        <div class="lb3-frt"><div class="lb3-frn"><b>${esc(F.n)}</b><small>${foodMin(F)}분${on ? ' · <span class="lb3-eating">먹는 중</span>' : ''}</small></div>${fx(F)}${exTxt(F)}</div>
+        <button type="button" class="lb3-feat" data-x="kuse:${F.id}">${on ? '다시<br>먹기' : '먹기'}</button>
+        ${open ? `<div class="lb3-fmore"><span>가진 수 <b>${nf(x.n)}개</b>${exOf(F) ? ` · 먼저 끝나는 ${nf(L.fexp[F.id][0][1])}개 ${esc(wearTxt(exOf(F)))}` : ''}</span><span><button type="button" class="lb3-mini" data-x="fdrop1:${F.id}">1개 버리기</button>${x.n > 1 ? `<button type="button" class="lb3-mini" data-x="fdropall:${F.id}">모두 버리기</button>` : ''}</span></div>` : ''}</div>`; };
     const chips = FD_CAT.filter(([k2]) => !k2 || has.has(k2)).map(([k2, t2]) => `<button type="button" class="${FDS.cat === k2 ? 'on' : ''}" data-x="fcat:${k2}">${t2}</button>`).join('');
-    const cell = x => tile({ x: `fsel:${x.id}`, img: crIcon(x.F.id, 'mt-ic'), name: x.F.n, q: man(x.n), sub: `⏱ ${foodMin(x.F)}분`, on: x.id === FDS.sel, ac: act3.some(f => f.id === x.F.id) ? '#4f9d5a' : '', tags: (act3.some(f => f.id === x.F.id) ? '<i class="lb3-tag l on">먹는 중</i>' : '') + (warn(x) ? '<i class="lb3-tag r">⏳</i>' : '') });
-    return head('🍲', '요리', nf(items.reduce((a, x) => a + x.n, 0)), '개', `<div class="lb3-stat"><span>먹는 중 <b>${act3.length} / ${FOOD_SLOTS}</b></span><span>한 번에 ${FOOD_SLOTS}종까지 효과</span>${itip(`요리는 최대 ${FOOD_SLOTS}종까지 효과가 적용돼요. 같은 요리를 다시 먹으면 남은 시간은 처음부터 시작해요. 자리가 없으면 끝낼 효과를 골라요. 보통 요리 ${FOOD_MIN}분이고 접속을 끊어도 시간이 흘러요. 요리는 만든 때(받은 때)부터 ${WEAR.foodDays}일 안에 먹어야 해요.`)}</div>`) + dt
-      + sec('😋 먹는 중', `${act3.length} / ${FOOD_SLOTS}`, `<div class="lb3-grid lb3-g3">${slots.join('')}</div>`)
-      + (items.length ? sec('🍲 내 요리', `${items.length}종`, `<div class="lb3-cats fd-cats">${chips}</div><div data-sc="food">${grid(shown.map(cell))}</div>`) : none('요리가 없어요 · 레스토랑에서 만들어요'));
+    return head('🍲', '요리', nf(items.reduce((a, x) => a + x.n, 0)), '개', `<div class="lb3-stat"><span>먹는 중 <b>${act3.length} / ${FOOD_SLOTS}</b></span><span>한 번에 ${FOOD_SLOTS}종까지 효과 · ${WEAR.foodDays}일 안에 먹어요</span>${itip(`요리는 최대 ${FOOD_SLOTS}종까지 효과가 적용돼요. 같은 요리를 다시 먹으면 남은 시간은 처음부터 시작해요. 자리가 없으면 끝낼 효과를 골라요. 보통 요리 ${FOOD_MIN}분이고 접속을 끊어도 시간이 흘러요. 요리는 만든 때(받은 때)부터 ${WEAR.foodDays}일 안에 먹어야 해요.`)}</div>`)
+      + sec('😋 먹는 중', `${act3.length} / ${FOOD_SLOTS}`, act3.length ? `<div class="lb3-frs">${eating}</div>` : '<p class="lb3-empty">지금 먹는 요리가 없어요 · 아래에서 먹기를 눌러요</p>')
+      + (items.length ? sec('🍲 내 요리', `${items.length}종`, `<div class="lb3-cats">${chips}</div><div class="lb3-frs" data-sc="food">${shown.map(row).join('') || '<p class="lb3-empty">이 종류는 없어요</p>'}</div>`) : none('요리가 없어요 · 레스토랑에서 만들어요'));
   };
   const accH = () => {   // 2026-12-02 사용자: 생활가방에 장신구 (보기 · 분해. 끼기는 캐릭터창 · 세공소)
     if (!keep && !LB.accLd) CRS.acc = undefined;
@@ -17973,6 +18004,8 @@ function openLifeBag(tab = LB.tab, keep) {
   BAG.top = 'life'; openModal(bsWrap({ id: 'lbag', icon: '🎒', name: '가방' }, { tag: '', seg: bagSeg('life'), tabs: LB_TABS.map(([k, t]) => [k, t]) /* 2026-12-02 사용자: 탭 빨간 숫자 뺌 */, tab, body }), el => {
     el.querySelector('.bs-tabs').onclick = e => { const t = e.target.closest('[data-tab]')?.dataset.tab; if (t && t !== LB.tab) openLifeBag(t, true); };
     el.querySelector('.bag-seg').onclick = e => { const t = e.target.closest('[data-seg]')?.dataset.seg; if (t && t !== 'life') openBag(t); };   // 2026-12-05 사용자: 가방 하나로 (장비 · 생활)
+    { const d = el.querySelector('.lb3-det'), t = el.querySelector('.lb3-t.on'), G = t?.parentElement;   // 2026-12-06 사용자: 고른 것 카드는 누른 칸이 있는 줄 바로 아래
+      if (d && G?.classList.contains('lb3-grid')) { const top = t.offsetTop; let last = t; for (const c of G.children) if (c.classList.contains('lb3-t') && Math.abs(c.offsetTop - top) < 4) last = c; last.after(d); d.classList.add('inl'); } }
     el.querySelectorAll('[data-as]').forEach(c => c.addEventListener('change', async () => {   // 2026-12-06 사용자: 가방 안 자동 판매 체크 (낚시점 · 텃밭 창고와 같은 값)
       const k = c.dataset.as.split(':')[0], g = Object.fromEntries(FG_KEYS.map(q => [q, !!el.querySelector(`[data-as="${k}:${q}"]`)?.checked])), FG = FISH_GRADES;
       const j = await act(k === 'fish' ? '/api/fish/autosell' : '/api/farm/autosell', { g }); if (j) toast(FG_KEYS.some(q => g[q]) ? `⚡ ${k === 'fish' ? '낚자마자' : '수확하자마자'} 팔기: ${FG_KEYS.filter(q => g[q]).map(q => FG[q].n).join(' · ')}` : `⚡ ${k === 'fish' ? '낚자마자' : '수확하자마자'} 팔기를 껐어요`); openLifeBag(LB.tab, true);
@@ -17993,6 +18026,7 @@ function openLifeBag(tab = LB.tab, keep) {
         if (hadFocus) [...el.querySelectorAll('[data-x]')].find(b => b.dataset.x === x)?.focus({ preventScroll: true });
         return;
       }
+      if (a === 'ldev') { const [, kk, nn] = x.split(':'), j = await act('/api/life/devfill', { k: kk, n: +nn }); if (j) toast(j.msg || '넣었어요'); if (kk === 'furn') CRS.furn = undefined; return openLifeBag(LB.tab, true); }
       if (a === 'lbsel') { const v2 = x.slice(6); if (LB.tab === 'food') FDS.sel = ''; S3[LB.tab] = S3[LB.tab] === v2 ? '' : v2; return openLifeBag(LB.tab, true); }   // 2026-12-06 칸 고르기 → 위에 고른 것 카드
       if (a === 'fbrag' || a === 'cbrag') { if (await (a === 'fbrag' ? fishBragAsk : cropBragAsk)(+v)) closeModal(); return; }
       if (a === 'lbg') { const [, kk, g] = x.split(':'); (LB.g ||= {})[kk] = g || ''; return openLifeBag(LB.tab, true); }   // 2026-12-06 등급 거르기

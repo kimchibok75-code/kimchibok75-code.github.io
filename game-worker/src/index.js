@@ -21,7 +21,7 @@ const lf5 = b => (b?._local && b.lf5 ? 10 : 1);   // 2026-11-27 사용자: 10배
 import { scanBad } from './filter.js';
 import { startHunt, settle, summary, keepCd } from './hunt.js';
 import { saveNotice, Town, MAX_CH, toRooms, lookRow } from './town.js';
-import { accPresetUseH, accDevFillH, albaSettle, albaStartH, albaStopH, albaClaimH, accLoad, craftOrderH, craftCancelH, craftClaimH, accSlotH, accEquipH, accUnequipH, accDismantleH, accTakeH, accList, craftSkipH, furnPlaceH, furnMoveH, furnRemoveH, furnSaveH, furnRefit, houseRoom, houseRoomReset, cookPrepH, ldCookH, ldEatH, foodUseH, lureUseH } from './craft.js';   // 2026-11-25 생활 4단계 제작 · 장신구
+import { accPresetUseH, accDevFillH, lifeDevFillH, albaSettle, albaStartH, albaStopH, albaClaimH, accLoad, craftOrderH, craftCancelH, craftClaimH, accSlotH, accEquipH, accUnequipH, accDismantleH, accTakeH, accList, craftSkipH, furnPlaceH, furnMoveH, furnRemoveH, furnSaveH, furnRefit, houseRoom, houseRoomReset, cookPrepH, ldCookH, ldEatH, foodUseH, lureUseH } from './craft.js';   // 2026-11-25 생활 4단계 제작 · 장신구
 export { Town };
 import { ClaudeBot, botSetup, BOT } from './bot.js';   // 2026-12-04 🤖 클로드AI
 export { ClaudeBot };
@@ -1339,6 +1339,7 @@ const GAME = {
   '/api/acc/equip'(c, b, at, out, env, user) { return accEquipH(c, b, at, out, env, user); },
   '/api/acc/unequip'(c, b, at, out, env, user) { return accUnequipH(c, b, at, out, env, user); },
   '/api/acc/dismantle'(c, b, at, out, env, user) { return accDismantleH(c, b, at, out, env, user); },
+  '/api/life/devfill'(c, b, at, out, env, user) { return lifeDevFillH(c, b, at, out, env, user); },   // 2026-12-06 테스트 서버: 전설 요리 · 가구 소환
   '/api/acc/take'(c, b, at, out, env, user) { return accTakeH(c, b, at, out, env, user); },
   '/api/cook/prep'(c, b) { return cookPrepH(c, b); },   // 2026-11-25 6단계 카페 식재료 손질 · 요리
   '/api/food/use'(c, b, at) { return foodUseH(c, b, at); },

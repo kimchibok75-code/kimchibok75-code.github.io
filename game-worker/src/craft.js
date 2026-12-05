@@ -363,3 +363,21 @@ export function lureUseH(c, b) {   // 2026-11-30 사용자: 체크박스 {id, on
 }
 // 2026-11-30 사용자: 같은 요리 자동으로 다시 먹기 켜기 · 끄기 {on}
 // 2026-12-01 사용자: 같은 요리 자동으로 다시 먹기 없앰 (foodAutoH)
+// 2026-12-06 사용자: 생활 가방 개발자 소환 (테스트 서버만) — 전설 요리 {k: 'ld', n} · 가구 {k: 'furn', n} (품질 · 옵션 무작위, data.dev = 1)
+export async function lifeDevFillH(c, b, at, out, env, user) {
+  if (!b._local) fail(400, '테스트 서버에서만 돼요');
+  const n0 = Math.max(1, Math.min(50, Math.round(+b.n || 1)));
+  if (b.k === 'ld') {
+    const A = Array.isArray(c.life.ldi) ? c.life.ldi : (c.life.ldi = []), keys = Object.keys(LDISH_BY).filter(k => k !== 'meh' && ldDishOf(k).id !== 'meh');
+    for (let i = 0; i < n0 && keys.length; i++) { const key = keys[Math.floor(Math.random() * keys.length)], s = Math.round(Math.random() * 1000) / 1000; A.push({ k: c.life.ldk = (c.life.ldk || 0) + 1, d: key, o: ldRoll(s), s, at: at + i, iv: 0, dev: 1 }); }
+    return { msg: `🧪 전설 요리 ${n0}개를 넣었어요` };
+  }
+  if (b.k === 'furn') {
+    const DB = env.DB, R = Object.values(REC_BY).filter(r => r.furn && FURN_BY[r.out]), have = await bagCount(DB, user.id, true), n = Math.max(0, Math.min(n0, CRAFT.bag - have)), tx = [];
+    const QW = [['rough', 1], ['normal', 3], ['good', 4], ['great', 3], ['master', 2], ['legend', 1]], qPick = () => { let x = Math.random() * 14; for (const [q, w] of QW) { if ((x -= w) < 0) return q; } return 'good'; };
+    for (let i = 0; i < n && R.length; i++) { const r = R[Math.floor(Math.random() * R.length)], d = rollAcc(c, r, `devf${at}${i}${Math.random()}`, i, [[qPick(), 1]]);
+      tx.push(DB.prepare("INSERT INTO mk_items (uuid, owner, state, tpl, data, at) VALUES (?, ?, 'bag', ?, ?, ?)").bind(crypto.randomUUID(), user.id, r.out, JSON.stringify({ ...d, maker: user.nick, dev: 1 }), at + i)); }
+    return { msg: `🧪 가구 ${tx.length}개를 넣었어요${tx.length < n0 ? ' (가구 가방이 꽉 참)' : ''}`, tx };
+  }
+  fail(400, '잘못된 요청이에요');
+}
