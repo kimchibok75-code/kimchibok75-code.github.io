@@ -15919,12 +15919,12 @@ async function survGo() {
   if (HT || RD || S.away || S.place) return toast('지금은 미니 게임을 할 수 없어요');
   if (!SURV.mod) { try { SURV.mod = await import('./assets/js/game-surv.js?v=__BUILD__'); } catch (e) { showErr?.(e); return toast('미니 게임을 불러오지 못했어요. 잠시 뒤 다시 해 주세요'); } }
   closeModal(); STEER.key.clear(); STEER.drag = null;
-  SURV.on = true;
+  SURV.on = true; if (PERF.el) PERF.el.style.display = 'none';   /* 테스트 서버 속도 표시가 게임 버튼을 가리지 않게 */
   SURV.mod.survOpen({
     test: TEST_SRV, sfx, bgm, api: (path, body) => api(path, body), uid: me?.uid,   /* 2026-12-06 3단계: 휘장 · 기록 · 랭킹은 서버 /api/surv */
     monImg: k => ART['mon-' + k] || null, art: k => ART[k] || null,
     drawPlayer: (g, x, y, o) => drawChar(g, x, y, { ...me, cls: o.cls, dir: o.dir, moving: o.moving, swing: 0, jz: 0, jfly: false, sit: -1, gsit: 0, fz: null, chs: null, tool: null, toolBusy: false, dance: false, dk: '', lie: 0, still: false, emote: null, brag: null }, o.t, o.s),
-    onExit: () => { SURV.on = false; last = performance.now(); bgm('town'); },
+    onExit: () => { SURV.on = false; if (PERF.el) PERF.el.style.display = ''; last = performance.now(); bgm('town'); },
   });
 }
 function soonSheet(b, keep) {

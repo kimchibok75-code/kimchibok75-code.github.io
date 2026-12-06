@@ -226,7 +226,7 @@ async function lobby(tab) {
   selFix(P); selSave();
   const snap = snapGet(P), body = { play: lobbyPlay, grow: lobbyGrow, dex: lobbyDex, rank: lobbyRank }[LOBBY.tab](P, snap);
   const fade = !LOBBY.shown, mfade = LOBBY.lastMap && LOBBY.lastMap !== LOBBY.map; LOBBY.shown = 1; LOBBY.lastMap = LOBBY.map;
-  $('#svLayer').innerHTML = `<div class="sv-lobby t-${LOBBY.tab}${fade ? ' fade' : ''}${mfade ? ' mfade' : ''}"><header class="sv-lt"><b class="sv-wm">치복 서바이버즈</b><span class="sv-cur" title="생존 휘장 (서바이버즈 안에서만 써요)"><i class="sv-mdl"></i>${nf(P.medals)}</span>${host.test ? `<button type="button" class="sv-dev${LOBBY.short ? ' on' : ''}" data-a="short" title="테스트 서버 전용">🧪 짧은 판 ${LOBBY.short ? '켬' : '끔'}</button>` : ''}<button type="button" class="sv-town" data-a="exit">마을로</button></header>
+  $('#svLayer').innerHTML = `<div class="sv-lobby t-${LOBBY.tab}${fade ? ' fade' : ''}${mfade ? ' mfade' : ''}" style="--bg:url('${bgUrl(SV_MAP_BY[LOBBY.map])}')"><div class="sv-scene"></div><header class="sv-lt"><b class="sv-wm">치복 서바이버즈</b><span class="sv-cur" title="생존 휘장 (서바이버즈 안에서만 써요)"><i class="sv-mdl"></i>${nf(P.medals)}</span>${host.test ? `<button type="button" class="sv-dev${LOBBY.short ? ' on' : ''}" data-a="short" title="테스트 서버 전용: 짧은 판 (3분)" aria-pressed="${!!LOBBY.short}">🧪${LOBBY.short ? ' 3분' : ''}</button>` : ''}<button type="button" class="sv-town" data-a="exit">마을로</button></header>
     <nav class="sv-tabs" role="tablist">${LT.map(([k, n]) => `<button type="button" role="tab" data-tab="${k}"${LOBBY.tab === k ? ' aria-selected="true"' : ''}>${n}</button>`).join('')}</nav>
     <div class="sv-lb">${body}</div>${LOBBY.tab === 'play' ? playFoot(snap) : ''}</div><div class="sv-shwrap" id="svSheet" hidden></div>`;
   $('#svLayer').onclick = e => lobbyClick(e, P, snap);
@@ -271,12 +271,12 @@ function lobbyPlay(P, snap) {
   const ch = SV_CHAR_BY[LOBBY.ch], w = SV_WEAPONS[ch.w], mp = SV_MAP_BY[LOBBY.map], df = SV_DIFF_BY[LOBBY.diff], rec = P.rec[recKey()];
   const bossIm = host.monImg?.(mp.boss.img), sil = [mp.m.normal, mp.m.heavy].filter((v, i, a) => a.indexOf(v) === i).map(k => host.monImg?.(k)).filter(Boolean);
   const run = snap && SV_MAP_BY[snap.map];
-  return `<section class="sv-arena" style="--bg:url('${bgUrl(mp)}')"><div class="sv-abg"></div>
+  return `<section class="sv-arena">
       ${sil.map((im, i) => `<img class="sv-sil s${i}" src="${im.src}" alt="">`).join('')}
       <div class="sv-plate map"><b>${mp.n}</b><small>${df.n} · 15분 생존</small></div>
       <button type="button" class="sv-chg map" data-a="map">사냥터 변경 ›</button>
-      ${bossIm ? `<div class="sv-aboss"><img src="${bossIm.src}" alt=""><small>최종 보스</small><b>${mp.boss.n}</b></div>` : ''}
       <canvas class="sv-hero" id="svHero"></canvas>
+      ${bossIm ? `<div class="sv-aboss"><img src="${bossIm.src}" alt=""><span><small>최종 보스</small><b>${mp.boss.n}</b></span></div>` : ''}
       <div class="sv-plate ch"><b>${ch.n}</b><small><span class="sv-wi">${w.i}</span>${w.n}</small><button type="button" class="sv-chg" data-a="char">캐릭터 변경 ›</button></div>
     </section>
     <section class="sv-ctl">
@@ -302,15 +302,16 @@ function heroSize() {
 function drawHero(t) {
   if (!HERO || !HERO.c.isConnected) return;
   const { x, d, w, h } = HERO; x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
-  x.fillStyle = 'rgba(0,0,0,.32)'; x.beginPath(); x.ellipse(w / 2, h * .9, h * .2, h * .045, 0, 0, 7); x.fill();
-  host.drawPlayer?.(x, w / 2, h * .9, { cls: HERO.ch.cls, dir: 1, moving: false, t, s: h * .78 / 62 });
+  const fy = h - 92, s = Math.max(.8, Math.min((fy - 74) / 90, w * .2 / 45, 3.2)), cx = w * .38;   /* 발은 아래 명판 위 · 모자는 위 명판 아래 · 무기가 오른쪽 보스 자리까지 안 닿게 */   // 큰 모자 · 무기까지 칸 안에 (모자 포함 키 약 90 · 무기 포함 반너비 약 50)
+  x.fillStyle = 'rgba(0,0,0,.3)'; x.beginPath(); x.ellipse(cx, fy, 20 * s, 5 * s, 0, 0, 7); x.fill();
+  host.drawPlayer?.(x, cx, fy, { cls: HERO.ch.cls, dir: 1, moving: false, t, s });
 }
 // 작은 초상 (캐릭터 선택창): 한 번만 그림
 function portraits() {
   root.querySelectorAll('canvas[data-por]').forEach(c => {
     const ch = SV_CHAR_BY[c.dataset.por], r = c.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); if (!ch || !r.width) return;
     c.width = r.width * d; c.height = r.height * d; const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0);
-    host.drawPlayer?.(x, r.width / 2, r.height * .92, { cls: ch.cls, dir: 1, moving: false, t: 0, s: r.height * .8 / 62 });
+    host.drawPlayer?.(x, r.width / 2, r.height * .95, { cls: ch.cls, dir: 1, moving: false, t: 0, s: Math.min(r.height * .9 / 72, r.width * .8 / 50) });
   });
 }
 // ── 선택창 (아래에서 올라오는 시트, PC도 같은 칸 안) ──
@@ -1651,7 +1652,62 @@ function injectCss() {
 .sv-ask{position:absolute;inset:0;z-index:20;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:20px}
 .sv-askc{background:#1e2229;color:#eef0f4;border:1px solid #323844;border-radius:16px;padding:18px;display:grid;gap:8px;max-width:340px;width:100%}
 .sv-askc b{font-size:18px}.sv-askc small{font-size:15px;color:#9aa3b2}.sv-askc div{display:flex;gap:8px;margin-top:6px}.sv-askc .sv-btn{flex:1;--ac:#f2b134;--pn2:#262b34;--ln:#323844;color:#eef0f4}.sv-askc .sv-btn.main{color:#2a1800}
-@media (prefers-reduced-motion:reduce){.sv-lobby,.sv-abg,.sv-sh{animation:none !important}}
+/* 2026-12-06 사용자 2차: 회색 설정 화면 같음 → 사냥터가 화면 전체 배경, 본게임처럼 크림색 판 + 굵은 먹선 + 눌리는 버튼 */
+.sv-lobby,.sv-shwrap,.sv-ask{--ac:#ffc23a;--ac2:#b87400;--bgd:#fdf5e2;--pn:#fffaf0;--pn2:#f6e7c4;--ln:#2b1f14;--tx:#2b1f14;--mu:#7a6650}
+.sv-lobby{grid-template-columns:minmax(0,1fr);background:#1d2a1a;color:#fff}
+.sv-scene{position:absolute;inset:0;background:var(--bg) center/cover no-repeat;z-index:0}
+.sv-scene::after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(10,14,10,.55),rgba(10,14,10,0) 22%,rgba(10,14,10,0) 50%,rgba(10,14,10,.5))}
+.sv-lobby:not(.t-play) .sv-scene{filter:blur(6px) brightness(.55);transform:scale(1.06)}
+.sv-lobby>*:not(.sv-scene){position:relative;z-index:1}
+.mfade .sv-scene{animation:svFade .22s ease-out}
+.sv-lt{min-width:0}.sv-wm{min-width:0;overflow:hidden;text-overflow:ellipsis;color:#fff;text-shadow:0 2px 0 #1b130b,0 0 6px rgba(0,0,0,.6);font-size:18px}
+.sv-cur{background:rgba(20,14,8,.72);border:2px solid var(--ac);color:#fff;padding:3px 10px 3px 4px;flex:none}
+.sv-lobby .sv-town,.sv-lobby .sv-dev{background:var(--pn);color:var(--tx);border:2px solid var(--ln);box-shadow:0 3px 0 var(--ln);flex:none;padding:0 10px}
+.sv-dev{color:var(--mu)}.sv-dev[aria-pressed=true]{background:#ffe9a8;color:var(--tx)}
+.sv-tabs{border:0;padding:0 8px;gap:6px}
+.sv-tabs button{color:#e8eadf;text-shadow:0 1px 2px #000;border:0;border-radius:12px 12px 0 0;margin:0;min-height:44px}
+.sv-tabs button[aria-selected=true]{background:var(--bgd);color:var(--tx);text-shadow:none;box-shadow:inset 0 3px 0 var(--ac)}
+.sv-lobby:not(.t-play) .sv-lb{background:var(--bgd);color:var(--tx)}
+.t-play .sv-lb{padding:0;gap:0;overflow:hidden}
+.sv-arena{background:none;border-radius:0;min-height:230px;max-height:none;flex:1 1 auto;overflow:visible}
+.sv-hero{inset:0;left:0;top:0;width:100%;height:100%}
+.sv-plate{background:rgba(24,16,8,.78);border:2px solid rgba(255,194,58,.75);color:#fff}
+.sv-plate.map{left:12px;top:10px}.sv-plate.ch{left:12px;bottom:12px}
+.sv-lobby .sv-chg{background:var(--pn);color:var(--tx);border:2px solid var(--ln);box-shadow:0 3px 0 var(--ln)}
+.sv-chg.map{right:12px;top:10px}
+.sv-aboss{right:12px;bottom:16px;top:auto;display:grid;justify-items:center;max-width:32%;text-align:center}
+.sv-aboss img{height:clamp(56px,15vh,112px);filter:drop-shadow(2px 0 0 #1b130b) drop-shadow(-2px 0 0 #1b130b) drop-shadow(0 2px 0 #1b130b) drop-shadow(0 -2px 0 #1b130b)}
+.sv-aboss span{display:grid;justify-items:center;background:rgba(60,10,6,.82);border:2px solid #ff8a5c;border-radius:10px;padding:2px 8px;margin-top:-4px}
+.sv-aboss small{color:#ffcbb6;margin:0}.sv-aboss b{background:none;padding:0;color:#fff;font-size:14px}
+.sv-sil{display:none}
+.t-play .sv-ctl{background:var(--bgd);color:var(--tx);border-top:3px solid var(--ln);border-radius:18px 18px 0 0;padding:12px 12px 4px;gap:8px}
+.sv-seg,.sv-row,.sv-det,.sv-tal,.sv-dt,.sv-list li,.sv-gh span,.sv-cc,.sv-rank li,.sv-me{border:2px solid var(--ln) !important;box-shadow:0 3px 0 var(--ln)}
+.sv-row,.sv-seg{background:var(--pn)}.sv-row span{color:var(--mu)}.sv-row em{color:var(--ac2)}
+.sv-seg button{color:var(--mu)}.sv-seg button[aria-checked=true]{background:var(--ac);color:var(--tx);box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}.sv-seg button.lk{color:#b3a48f}
+.sv-lf{background:var(--bgd);border-top:0}
+.sv-start{background:linear-gradient(#ffd86a,#ffb21e);border:3px solid var(--ln);box-shadow:0 5px 0 var(--ln);border-radius:16px}
+.sv-start b{font-size:23px;color:#2b1f14;text-shadow:0 2px 0 rgba(255,255,255,.55)}
+.sv-start:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ln)}
+.sv-btn{background:var(--pn);color:var(--tx);border:2px solid var(--ln);box-shadow:0 3px 0 var(--ln)}.sv-btn.main{background:var(--ac);border-color:var(--ln)}.sv-btn.ghost{background:var(--pn)}
+.sv-runinfo{color:var(--ac2);font-weight:700}
+.sv-recd b,.sv-recs b,.sv-gh b{color:var(--tx)}
+.sv-sh{border-top:3px solid var(--ln);color:var(--tx)}.sv-shx{background:var(--pn2);border:2px solid var(--ln)}
+.sv-kv small{color:#5a4a38}.sv-kv em.ok{background:#d8f3dc;color:#1f6a32}.sv-kv em.no{background:#ffe0d6;color:#a4381c}
+.sv-tm small{color:#5a4a38}.sv-pips em{background:#e3d4b4}.sv-tal.can{border-color:var(--ln) !important;background:#fff3cf}
+.sv-onb{border:2px solid var(--ln);color:var(--tx);background:var(--pn)}.sv-onb.on{background:#ffe9a8;border-color:var(--ln);color:var(--tx)}
+.sv-max{color:var(--ac2)}.sv-tb .sv-no{color:#c0432a}
+.sv-sub button{background:var(--pn);border:2px solid var(--ln);color:var(--mu)}.sv-sub button[aria-selected=true]{background:var(--ac);color:var(--tx);border-color:var(--ln)}
+.sv-dt.no{opacity:.6;background:var(--pn2)}.sv-dt.no img,.sv-silh{filter:brightness(0) opacity(.45)}
+.sv-bt{background:#ffe0d6;color:#a4381c}
+.sv-list li.done{background:#eaf8ec}.sv-list li.done span{color:#1f6a32}
+.sv-me{background:#fff3cf;color:var(--tx)}.sv-me b{color:var(--ac2)}
+.sv-rk{color:var(--mu)}.sv-rank li.t1 .sv-rk{color:#d99a00}.sv-rank li.t2 .sv-rk{color:#8a96a8}.sv-rank li.t3 .sv-rk{color:#b8693a}
+.sv-mt{border:2px solid var(--ln)}.sv-mt b{color:#fff;text-shadow:0 1px 0 #000,0 0 4px #000}.sv-mt.on{border:3px solid var(--ac);box-shadow:0 0 0 2px var(--ln)}
+.sv-cc canvas{height:80px}.sv-cc.on{border-color:var(--ac2) !important;background:#fff3cf}
+.sv-lkw{color:#c0432a}
+.sv-askc{background:#fdf5e2;color:#2b1f14;border:3px solid #2b1f14}.sv-askc small{color:#7a6650}.sv-askc .sv-btn{--ac:#ffc23a;--pn:#fffaf0;--ln:#2b1f14;color:#2b1f14}
+@media (max-height:700px){.sv-aboss img{height:58px}.sv-plate b{font-size:16px}.sv-start{min-height:52px}}
+@media (prefers-reduced-motion:reduce){.sv-lobby,.sv-scene,.sv-sh{animation:none !important}}
 .sv-rew{display:grid;gap:3px;justify-items:center;background:#fff7e0;border:2px solid #f0c24a;border-radius:12px;padding:10px;font-size:17px;text-align:center}
 .sv-rew small{font-size:14px;color:#6b5a2a}.sv-rewbig{font-size:19px;font-weight:800}.sv-rewbig b{color:#c98a0b;font-size:22px}
 `;
