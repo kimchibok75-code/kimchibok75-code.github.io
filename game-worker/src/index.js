@@ -32,6 +32,7 @@ import { Quiz } from './quiz.js';
 import { Battle } from './battle.js';   // 2026-11-29 ⚔️ 사우나 채팅 배틀
 export { Battle };
 import { Jump } from './jump.js';
+import { survApi } from './surv.js';   // 2026-12-06 🎮 치복 서바이버즈
 import { Jack } from './jack.js';
 export { Jack };
 import { Heist } from './heist.js';   // 2026-11-26 💰 분수 도둑 사건
@@ -277,6 +278,7 @@ async function route(req, env, url, timing, ctx) {
     return json({ look: M.look });
   }
   if (m === 'GET' && p === '/api/legend') return json(await legends(env));   // 2026-11-21 광장 전광판: 최근 전설 물고기·작물 1명씩   // 2026-11-21 분수 잭팟 금액 · 역대 당첨자
+  if (p.startsWith('/api/surv')) return survApi(p, m, req, env, s.user, url);   // 2026-12-06 🎮 치복 서바이버즈 (본게임과 따로: surv 표)
   if (p.startsWith('/api/heist')) return heistApi(p, m, req, env, s.user);   // 2026-11-26 분수 도둑 사건
   if (m === 'GET' && p === '/api/jack') { const j = await (await jackDO(env).fetch('https://jack/state')).json(); return json({ ...j, now: now() }); }   // 2026-11-23 잭팟 레이드 모집·진행 상태
   if (m === 'GET' && p === '/api/jack/result') return json(await (await jackDO(env).fetch(`https://jack/result?start=${Number(url.searchParams.get('start'))}&uid=${s.user.id}`)).json());

@@ -15910,7 +15910,7 @@ const SOON = { petshop: '귀여운 펫을 만나고 데려갈 수 있는 펫샵�
 function miniSheet(b, keep) {
   reopen = () => miniSheet(b, true);
   bsOpen(b, { tag: '혼자 즐기는 미니 게임을 모아 둔 곳이에요. 마을 성장과는 따로 놀아요.',
-    body: `<div class="bs-card hero"><h4>⚔️ 치복 서바이버즈 <span class="chip">시험판</span></h4><p class="muted">몰려오는 몬스터를 피해 다니며 15분을 버티고 최종 보스를 쓰러뜨려요. 공격은 저절로! 레벨이 오를 때마다 무기 12종 · 패시브 13종 중에서 골라 키우고, 엘리트 상자로 진화시켜요.</p><p class="muted" style="font-size:12px">아직 보상은 없어요 · 기록은 이 기기에만 남아요</p></div>
+    body: `<div class="bs-card hero"><h4>⚔️ 치복 서바이버즈</h4><p class="muted">몰려오는 몬스터를 피해 다니며 15분을 버티고 최종 보스를 쓰러뜨려요. 공격은 저절로! 레벨이 오를 때마다 무기 12종 · 패시브 13종 중에서 골라 키우고, 엘리트 상자로 진화시켜요.</p><p class="muted" style="font-size:12px">맵 8곳 · 캐릭터 8명 · 난이도 3단계 · 랭킹 · 생존 휘장(서바이버즈 안에서만 써요)</p></div>
       <div class="bs-card"><h4>🕹️ 다른 미니 게임</h4><p class="muted">곧 더 생겨요!</p></div>`,
     foot: bbtn('surv', '⚔️ 치복 서바이버즈 시작', '', { wide: true, main: true }) }, a => { if (a === 'surv') survGo(); }, keep);
 }
@@ -15921,7 +15921,7 @@ async function survGo() {
   closeModal(); STEER.key.clear(); STEER.drag = null;
   SURV.on = true;
   SURV.mod.survOpen({
-    test: TEST_SRV, sfx, bgm,
+    test: TEST_SRV, sfx, bgm, api: (path, body) => api(path, body), uid: me?.uid,   /* 2026-12-06 3단계: 휘장 · 기록 · 랭킹은 서버 /api/surv */
     monImg: k => ART['mon-' + k] || null, art: k => ART[k] || null,
     drawPlayer: (g, x, y, o) => drawChar(g, x, y, { ...me, cls: o.cls, dir: o.dir, moving: o.moving, swing: 0, jz: 0, jfly: false, sit: -1, gsit: 0, fz: null, chs: null, tool: null, toolBusy: false, dance: false, dk: '', lie: 0, still: false, emote: null, brag: null }, o.t, o.s),
     onExit: () => { SURV.on = false; last = performance.now(); bgm('town'); },

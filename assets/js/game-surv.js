@@ -1,13 +1,15 @@
-// 🎮 치복 서바이버즈 (미니 게임 센터) — 2단계: 전투 완성 (기획안 17번)
+// 🎮 치복 서바이버즈 (미니 게임 센터) — 3 · 4단계: 서버 정산 · 생존 휘장 · 영구 특성 · 맵 8 · 캐릭터 8 · 난이도 3 · 도감 · 업적 · 랭킹
 // 마을 · 본게임과 완전히 따로 노는 미니 게임 (2026-12-06 사용자: 본게임 연동 · 칭호 없음). 화면 전체를 덮는 창 하나에 로비 · 전투 · 레벨업 · 결과가 다 있음
-// 2단계 범위: 무기 12 · 패시브 13 · 진화 12 · 적 원형 8(원거리 · 돌진 · 소환 · 엘리트 포함) · 엘리트 상자 · 보조 진화 상자 · 장애물
-//   맵은 아직 바람 들판 하나, 캐릭터 3. 재화 · 서버 정산 · 영구 성장은 3단계 → 지금은 보상 없음, 기록은 이 기기에만 (cbt-surv)
+// 전투(무기 12 · 패시브 13 · 진화 12 · 적 원형 · 엘리트 · 상자 · 장애물)는 화면에서만 계산. 판 시작 · 끝만 서버 (/api/surv/start · end → 휘장 · 기록 · 랭킹, game-worker/src/surv.js)
+//   맵 · 캐릭터 · 난이도 · 특성 · 업적 · 보상 산식 = game-surv-rules.js (서버와 같이 씀). 하던 판은 이 기기에 5초마다 저장 (cbt-surv-snap, 30분 안 이어 하기)
 // 좌표 단위 = 타일. 전투 계산은 1초에 30번 고정 (그리기와 따로)
-// game.html이 host로 넘겨줌: drawPlayer(g, x, y, o) · monImg(k) · art(k) · sfx(n) · bgm(n) · test(테스트 서버) · onExit()
+// game.html이 host로 넘겨줌: api(path, body) · uid · drawPlayer(g, x, y, o) · monImg(k) · art(k) · sfx(n) · bgm(n) · test(테스트 서버) · onExit()
+import { SV_MAPS, SV_MAP_BY, SV_DIFFS, SV_DIFF_BY, SV_CHARS, SV_CHAR_BY, SV_TALENTS, SV_TALENT_BY, SV_TALENT_COST, SV_TALENT_MAX, SV_TALENT_ON, SV_ACH, svProfile, svFix, svOpen, svOpenWhy, svCharNeed, svReward } from './game-surv-rules.js';
+export { SV_CHARS };
 
 // ───────── 숫자 (기획안 4 · 5 · 6 · 7 · 8 · 9 · 10장) ─────────
 export const SV_CFG = {
-  ver: 'sv2-2026-12-06', tick: 1 / 30, map: 96, view: 18,
+  ver: 'sv3-2026-12-06', tick: 1 / 30, map: 96, view: 18,
   runSec: 900, bossSec: 120, iframe: .6, spawnMin: 13, spawnMax: 18,
   base: { hp: 100, spd: 4, atk: 0, cdr: 0, area: 0, dur: 0, def: 0, mag: 1.2, xp: 0, crit: .05, critD: 1.5, proj: 0, projDmg: 0, regen: 0 },
   cap: { hp: 300, spd: 7, atk: 2, cdr: .6, area: 1, dur: 1, def: 100, mag: 6, xp: .6, crit: .5, critD: 2.5, proj: 3, projDmg: 1, regen: 5 },
@@ -16,11 +18,6 @@ export const SV_CFG = {
 // 시험 조정 (기획안 값 그대로면 Lv.1 무기 하나가 0~3분 몰이를 못 따라가 봇 시험에서 3분 안에 쓰러짐):
 //   무기 피해 ×1.6 · 일반 적 생성 ×0.6 · 이동 ×1.15 (2026-12-06 사용자 '답답함'). 기획안 값으로 되돌리려면 모두 1 (boss = 최종 보스 체력 배율)
 export const SV_TUNE = { dmg: 1.6, spawn: .6, boss: 1, spd: 1.15 };
-export const SV_CHARS = [
-  { id: 'c01', n: '견습 기사', cls: 'sword', w: 'w01', d: '최대 체력 +20', fx: { hp: 20 } },
-  { id: 'c02', n: '숲의 사수', cls: 'bow', w: 'w02', d: '이동 속도 +8%', fx: { spdP: .08 } },
-  { id: 'c03', n: '수습 마법사', cls: 'staff', w: 'w03', d: '쿨타임 감소 5%', fx: { cdr: .05 } },
-];
 // 성장 프로필 (Lv.1 기준 배율, 누적 곱 아님): A 근접 파동 [피해, 범위, 쿨] · B 발사체 [피해, 발수 +, 쿨] · C 지점 [피해, 대상 +, 쿨] · D 지속 [피해, 지속, 쿨]
 const PROF = {
   A: [[1, 1, 1], [1.3, 1, 1], [1.3, 1.25, 1], [1.6, 1.25, .9], [1.9, 1.4, .9], [2.2, 1.5, .8]],
@@ -107,9 +104,7 @@ export const svNeed = L => Math.ceil(8 + 3 * (L - 1) + .12 * (L - 1) ** 2);
 let host = null, root = null, cv = null, g = null, W = 0, H = 0, SL = 0, ST = 0, DPR = 1, TS = 48, raf = 0, lastT = 0, acc = 0;
 let R = null;   // 지금 판
 const KEYS = new Set(), JOY = { id: null, x0: 0, y0: 0, x: 0, y: 0, on: false };
-const LOBBY = { ch: 'c01', short: false };
-const loadRec = () => { try { return JSON.parse(localStorage.getItem('cbt-surv') || '{}') || {}; } catch { return {}; } };
-const saveRec = r => { try { localStorage.setItem('cbt-surv', JSON.stringify(r)); } catch {} };
+const LOBBY = { ch: 'c01', map: 'plain', diff: 'normal', tab: 'play', short: false, P: null, busy: false, err: '', dex: 'w', rmap: '', rdiff: '', rank: null, chPick: '' };
 const fmtT = s => { s = Math.max(0, Math.floor(s)); return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
 const nf = n => Math.round(n).toLocaleString('ko-KR');
 const $ = q => root.querySelector(q);
@@ -194,48 +189,173 @@ function moveDir() {
   const d = Math.hypot(x, y); return d ? [x / d, y / d] : [0, 0];   // 대각선도 같은 빠르기
 }
 
-// ───────── 로비 ─────────
-function lobby() {
-  R = null; $('.sv-hud').hidden = true; $('#svJoy').hidden = true;
-  const rec = loadRec(), ch = SV_CHARS.find(c => c.id === LOBBY.ch) || SV_CHARS[0], w = SV_WEAPONS[ch.w], b = rec.plain || {};
-  $('#svLayer').innerHTML = `<div class="sv-lobby"><header class="sv-lh"><div><b>🎮 치복 서바이버즈</b><small>미니 게임 센터 · 시험판</small></div><button type="button" class="sv-x" data-a="exit">나가기</button></header>
-    <div class="sv-lbody">
-      <h4>캐릭터</h4><div class="sv-chars">${SV_CHARS.map(c => `<button type="button" class="sv-ch${c.id === ch.id ? ' on' : ''}" data-ch="${c.id}"><span class="sv-chi">${SV_WEAPONS[c.w].i}</span><b>${c.n}</b><small>${c.d}</small></button>`).join('')}</div>
-      <div class="sv-info"><div><span>시작 무기</span><b>${w.i} ${w.n}</b><small>${w.d}</small></div><div><span>맵</span><b>🌄 바람 들판</b><small>난이도 일반 · 15분 버티면 최종 보스</small></div></div>
-      <div class="sv-rec"><span>최고 기록</span><b>${b.t ? `${fmtT(b.t)} · ${nf(b.k || 0)}마리 · Lv.${b.lv || 1} · 클리어 ${b.c || 0}번` : '아직 없어요'}</b></div>
-      ${host.test ? `<label class="sv-short"><input type="checkbox" id="svShort"${LOBBY.short ? ' checked' : ''}> 🧪 짧은 판 (3분 · 테스트 서버만)</label>` : ''}
-      <p class="sv-tip">${matchMedia('(pointer: coarse)').matches ? '화면을 누르고 끌면 움직여요. 공격은 저절로!' : '방향키 · WASD로 움직여요. 공격은 저절로! (Esc = 일시정지)'}<br>이번 시험판은 보상이 없어요. 기록은 이 기기에만 남아요.</p>
-    </div><div class="sv-lfoot"><button type="button" class="sv-go" data-a="go">⚔️ 전투 시작</button></div></div>`;
+// ───────── 로비 (탭: 플레이 · 성장 · 도감 · 랭킹) ─────────
+// 프로필(휘장 · 캐릭터 · 특성 · 기록 · 도감)은 서버 /api/surv. 서버가 없으면(node 시험) 빈 프로필로
+const LT = [['play', '⚔️ 플레이'], ['grow', '💪 성장'], ['dex', '📖 도감'], ['rank', '🏆 랭킹']];
+async function profLoad(force) {
+  if (LOBBY.P && !force) return LOBBY.P;
+  if (!host.api) return (LOBBY.P = svProfile());
+  try { LOBBY.P = svFix(await host.api('/api/surv')); } catch (e) { LOBBY.err = e.message || '서버에 연결할 수 없어요'; LOBBY.P = null; }
+  return LOBBY.P;
+}
+async function call(path, body) {   // 로비 버튼 (특성 · 해금 · 장착): 결과 프로필로 다시 그림
+  if (LOBBY.busy) return; LOBBY.busy = true;
+  try { const j = await host.api(path, body); if (j.prof) LOBBY.P = svFix(j.prof); for (const a of j.ach || []) toastIn(`🏅 업적 「${a.n}」 +${a.g} 휘장`); host.sfx?.('buy'); }
+  catch (e) { toastIn(e.message || '문제가 생겼어요'); host.sfx?.('error'); }
+  finally { LOBBY.busy = false; lobby(); }
+}
+const recKey = () => LOBBY.map + ':' + LOBBY.diff;
+async function lobby(tab) {
+  R = null; $('.sv-hud').hidden = true; $('#svJoy').hidden = true; if (tab) LOBBY.tab = tab;
+  const P = await profLoad();
+  if (!root) return;
+  if (!P) { $('#svLayer').innerHTML = `<div class="sv-lobby"><header class="sv-lh"><div><b>🎮 치복 서바이버즈</b></div><button type="button" class="sv-x" data-a="exit">나가기</button></header><div class="sv-lbody"><p class="sv-tip">😢 ${LOBBY.err}</p><button type="button" class="sv-go" data-a="retry">다시 불러오기</button></div></div>`; $('#svLayer').onclick = e => { const a = e.target.closest('[data-a]')?.dataset.a; if (a === 'exit') survClose(); if (a === 'retry') profLoad(true).then(() => lobby()); }; return; }
+  if (!P.chars.includes(LOBBY.ch)) LOBBY.ch = 'c01';
+  if (!svOpen(P, LOBBY.map, 'normal')) LOBBY.map = 'plain';
+  if (!svOpen(P, LOBBY.map, LOBBY.diff)) LOBBY.diff = 'normal';
+  const snap = snapGet(P);
+  const body = { play: lobbyPlay, grow: lobbyGrow, dex: lobbyDex, rank: lobbyRank }[LOBBY.tab](P);
+  $('#svLayer').innerHTML = `<div class="sv-lobby"><header class="sv-lh"><div><b>🎮 치복 서바이버즈</b><small>미니 게임 센터 · 본게임과 따로 놀아요</small></div><span class="sv-medal" title="생존 휘장">🎖️ <b>${nf(P.medals)}</b></span><button type="button" class="sv-x" data-a="exit">나가기</button></header>
+    <nav class="sv-tabs">${LT.map(([k, n]) => `<button type="button" data-tab="${k}"${LOBBY.tab === k ? ' aria-selected="true"' : ''}>${n}</button>`).join('')}</nav>
+    <div class="sv-lbody">${snap ? `<div class="sv-resume"><b>⏸ 하던 판이 있어요</b><small>${SV_MAP_BY[snap.map]?.n} · ${SV_DIFF_BY[snap.diff]?.n} · ${fmtT(snap.R.t / (snap.R.k || 1))}</small><button type="button" data-a="resume">이어 하기</button></div>` : ''}${body}</div>
+    ${LOBBY.tab === 'play' ? `<div class="sv-lfoot"><button type="button" class="sv-go" data-a="go">⚔️ 전투 시작</button></div>` : ''}</div>`;
   $('#svLayer').onclick = e => {
-    const c = e.target.closest('[data-ch]'); if (c) { LOBBY.ch = c.dataset.ch; host.sfx?.('click'); return lobby(); }
+    const t = e.target.closest('[data-tab]'); if (t) { host.sfx?.('click'); return lobby(t.dataset.tab); }
+    const c = e.target.closest('[data-ch]'); if (c) { const id = c.dataset.ch; if (P.chars.includes(id)) LOBBY.ch = id; else LOBBY.chPick = id; host.sfx?.('click'); return lobby(); }
+    const mp = e.target.closest('[data-map]'); if (mp) { if (svOpen(P, mp.dataset.map, 'normal')) { LOBBY.map = mp.dataset.map; LOBBY.diff = 'normal'; } else toastIn('🔒 ' + svOpenWhy(P, mp.dataset.map, 'normal')); host.sfx?.('click'); return lobby(); }
+    const df = e.target.closest('[data-diff]'); if (df) { if (svOpen(P, LOBBY.map, df.dataset.diff)) LOBBY.diff = df.dataset.diff; else toastIn('🔒 ' + svOpenWhy(P, LOBBY.map, df.dataset.diff)); host.sfx?.('click'); return lobby(); }
+    const tl = e.target.closest('[data-tal]'); if (tl) return call('/api/surv/talent', { k: tl.dataset.tal });
+    const on = e.target.closest('[data-on]'); if (on) { const k = on.dataset.on, list = P.on.includes(k) ? P.on.filter(x => x !== k) : [...P.on, k]; if (list.length > SV_TALENT_ON) return toastIn(`특성은 ${SV_TALENT_ON}개까지 켤 수 있어요`); return call('/api/surv/equip', { on: list }); }
+    const ul = e.target.closest('[data-unlock]'); if (ul) return call('/api/surv/unlock', { id: ul.dataset.unlock });
+    const dt = e.target.closest('[data-dex]'); if (dt) { LOBBY.dex = dt.dataset.dex; return lobby(); }
+    const rm = e.target.closest('[data-rmap]'); if (rm) { LOBBY.rmap = rm.dataset.rmap; LOBBY.rank = null; return lobby(); }
+    const rd = e.target.closest('[data-rdiff]'); if (rd) { LOBBY.rdiff = rd.dataset.rdiff; LOBBY.rank = null; return lobby(); }
     const a = e.target.closest('[data-a]')?.dataset.a;
     if (a === 'exit') return survClose();
+    if (a === 'resume') return resumeRun(snap);
     if (a === 'go') { LOBBY.short = !!$('#svShort')?.checked; return startRun(); }
   };
   host.bgm?.('town');
+  if (LOBBY.tab === 'rank' && !LOBBY.rank) rankLoad();
+}
+function lobbyPlay(P) {
+  const ch = SV_CHAR_BY[LOBBY.ch], w = SV_WEAPONS[ch.w], mp = SV_MAP_BY[LOBBY.map], rec = P.rec[recKey()], pick = LOBBY.chPick && SV_CHAR_BY[LOBBY.chPick];
+  const chHtml = SV_CHARS.map(c => { const own = P.chars.includes(c.id); return `<button type="button" class="sv-ch${c.id === ch.id ? ' on' : ''}${own ? '' : ' lock'}" data-ch="${c.id}"><span class="sv-chi">${own ? SV_WEAPONS[c.w].i : '🔒'}</span><b>${c.n}</b><small>${own ? c.d : c.needTx}</small></button>`; }).join('');
+  const unlock = pick && !P.chars.includes(pick.id) ? `<div class="sv-unl"><div><b>🔒 ${pick.n}</b><small>${SV_WEAPONS[pick.w].i} ${SV_WEAPONS[pick.w].n} · ${pick.d}</small><small>조건: ${pick.needTx} ${svCharNeed(P, pick.id) ? '✅' : '❌'} · 🎖️ ${nf(pick.cost)}</small></div><button type="button" data-unlock="${pick.id}"${svCharNeed(P, pick.id) && P.medals >= pick.cost ? '' : ' disabled'}>해금</button></div>` : '';
+  const maps = SV_MAPS.map(m => { const op = svOpen(P, m.id, 'normal'), c = P.rec[m.id + ':normal']?.c; return `<button type="button" class="sv-map${m.id === mp.id ? ' on' : ''}${op ? '' : ' lock'}" data-map="${m.id}"><span>${op ? m.i : '🔒'}</span><b>${m.n}</b>${c ? '<i>✓</i>' : ''}</button>`; }).join('');
+  const diffs = SV_DIFFS.map(d => { const op = svOpen(P, mp.id, d.id); return `<button type="button" class="sv-df${d.id === LOBBY.diff ? ' on' : ''}${op ? '' : ' lock'}" data-diff="${d.id}">${op ? '' : '🔒 '}${d.n}<small>보상 ×${d.rew}</small></button>`; }).join('');
+  const tal = P.on.length ? P.on.map(k => `<span class="sv-tchip">${SV_TALENT_BY[k].i} ${SV_TALENT_BY[k].n} ${P.tal[k]}</span>`).join('') : '<small class="sv-mute">켠 특성 없음 · 성장 탭에서 켜요</small>';
+  return `<h4>캐릭터</h4><div class="sv-chars">${chHtml}</div>${unlock}
+    <div class="sv-info"><div><span>시작 무기</span><b>${w.i} ${w.n}</b><small>${w.d}</small></div><div><span>보스</span><b>👑 ${mp.boss.n}</b><small>15분 버티면 등장 · 2분 안에</small></div></div>
+    <h4>맵</h4><div class="sv-maps">${maps}</div>
+    <h4>난이도</h4><div class="sv-dfs">${diffs}</div>
+    <div class="sv-rec"><span>특성</span><div>${tal}</div></div>
+    <div class="sv-rec"><span>최고 기록 (${mp.n} · ${SV_DIFF_BY[LOBBY.diff].n})</span><b>${rec ? `${fmtT(rec.t)} · ${nf(rec.k)}마리 · Lv.${rec.lv} · 클리어 ${rec.c}번${rec.b != null ? ` · 보스 ${fmtT(rec.b)}` : ''}` : '아직 없어요'}</b>${P.first[recKey()] ? '' : `<small class="sv-mute">첫 클리어 보너스 🎖️ ${SV_DIFF_BY[LOBBY.diff].first}</small>`}</div>
+    ${host.test ? `<label class="sv-short"><input type="checkbox" id="svShort"${LOBBY.short ? ' checked' : ''}> 🧪 짧은 판 (3분 · 테스트 서버만, 랭킹 안 남음)</label>` : ''}
+    <p class="sv-tip">${matchMedia('(pointer: coarse)').matches ? '화면을 누르고 끌면 움직여요. 공격은 저절로!' : '방향키 · WASD로 움직여요. 공격은 저절로! (Esc = 일시정지)'}<br>판이 끝나면 생존 휘장을 받아요 (서바이버즈 안에서만 써요).</p>`;
+}
+function lobbyGrow(P) {
+  const rows = SV_TALENTS.map(t => { const lv = P.tal[t.id] || 0, max = lv >= SV_TALENT_MAX, cost = SV_TALENT_COST[lv], on = P.on.includes(t.id);
+    return `<div class="sv-tal${on ? ' on' : ''}"><span class="sv-ti">${t.i}</span><div><b>${t.n} <small>${lv}/${SV_TALENT_MAX}</small></b><small>${lv ? '지금 ' + t.d(lv) : '아직 없음'}${max ? '' : ` → 다음 ${t.d(lv + 1)}`}</small><i class="sv-pips">${Array.from({ length: SV_TALENT_MAX }, (_, i) => `<em${i < lv ? ' class="f"' : ''}></em>`).join('')}</i></div>
+      <div class="sv-tb">${lv ? `<button type="button" class="sv-onb${on ? ' on' : ''}" data-on="${t.id}">${on ? '켜짐' : '켜기'}</button>` : ''}${max ? '<span class="sv-mute">최고</span>' : `<button type="button" data-tal="${t.id}"${P.medals >= cost ? '' : ' disabled'}>🎖️ ${nf(cost)}</button>`}</div></div>`; }).join('');
+  return `<p class="sv-tip">휘장으로 특성을 키워요. 한 판에 <b>${SV_TALENT_ON}개</b>까지 켤 수 있어요 (지금 ${P.on.length}개). 판을 시작할 때 고정돼요.</p><div class="sv-tals">${rows}</div>`;
+}
+function lobbyDex(P) {
+  const k = LOBBY.dex || 'w', tabs = [['w', '무기'], ['p', '패시브'], ['e', '진화'], ['m', '몬스터'], ['ach', '업적'], ['rec', '기록']];
+  let body = '';
+  if (k === 'w') body = Object.entries(SV_WEAPONS).map(([id, D]) => dexCard(P.col.w[id], D.i, D.n, D.d, `${P.col.w[id] || 0}판`)).join('');
+  if (k === 'p') body = Object.entries(SV_PASSIVES).map(([id, D]) => dexCard(P.col.p[id], D.i, D.n, D.d(1) + (D.w ? ` · ${SV_WEAPONS[D.w].n}의 짝` : ''), `${P.col.p[id] || 0}판`)).join('');
+  if (k === 'e') body = Object.entries(SV_EVOS).map(([id, E]) => { const got = P.col.e[id]; return dexCard(got, got ? E.i : '❔', got ? E.n : '???', got ? E.d : `힌트: ${SV_WEAPONS[E.w].n} Lv.6 + ${SV_PASSIVES[E.pa].n}`, got ? `${got}번` : '', true); }).join('');
+  if (k === 'm') { const seen = new Set(); body = SV_MAPS.flatMap(m => [...new Set([...Object.values(m.m), m.boss.img])].filter(i => !seen.has(i) && seen.add(i)).map(i => { const got = P.col.m[i], im = host.monImg?.(i); return `<div class="sv-dex${got ? '' : ' no'}"><span class="sv-dexi">${im ? `<img src="${im.src}" alt="">` : '👾'}</span><b>${got ? (i === m.boss.img ? m.boss.n : monName(i)) : '???'}</b><small>${m.n}</small></div>`; })).join(''); }
+  if (k === 'ach') body = SV_ACH.map(a => `<div class="sv-dex wide${P.ach[a.id] ? '' : ' no'}"><span class="sv-dexi">${P.ach[a.id] ? '🏅' : '🔒'}</span><b>${a.n}</b><small>🎖️ ${a.g}${P.ach[a.id] ? ' · 받음' : ''}</small></div>`).join('');
+  if (k === 'rec') body = SV_MAPS.flatMap(m => SV_DIFFS.map(d => { const r = P.rec[m.id + ':' + d.id]; return r ? `<div class="sv-dex wide"><span class="sv-dexi">${m.i}</span><b>${m.n} · ${d.n}</b><small>${fmtT(r.t)} · ${nf(r.k)}마리 · Lv.${r.lv} · 클리어 ${r.c}${r.b != null ? ` · 보스 ${fmtT(r.b)}` : ''}</small></div>` : ''; })).join('') + `<div class="sv-dex wide"><span class="sv-dexi">📊</span><b>누적</b><small>${nf(P.st.runs)}판 · ${nf(P.st.kills)}마리 · 클리어 ${nf(P.st.clears)}번</small></div>`;
+  return `<div class="sv-sub">${tabs.map(([t, n]) => `<button type="button" data-dex="${t}"${t === k ? ' aria-selected="true"' : ''}>${n}</button>`).join('')}</div><div class="sv-dexg">${body || '<p class="sv-tip">아직 기록이 없어요</p>'}</div>`;
+}
+const MON_NAME = { rat: '풀쥐', hen: '꼬꼬닭', boar: '멧돼지', wolf: '늑대', shroom: '버섯', eagle: '독수리', bear: '곰', vine: '덩굴', golem: '바위 골렘', turtle: '돌 거북', ogolem: '광석 골렘', drone: '녹슨 드론', fixbot: '수리 로봇', guard: '경비 로봇', bat: '박쥐', spider: '광산 거미', slime: '독성 슬라임', snake: '독 뱀', croc: '늪지 악어', gdrone: '톱니 드론', cdoll: '태엽 인형', cknight: '태엽 기사', inkm: '잉크 괴물', grimoire: '마법서', pgolem: '종이 골렘' };
+const monName = i => MON_NAME[i] || i;
+const dexCard = (got, i, n, d, cnt, evo) => `<div class="sv-dex${got ? '' : ' no'}${evo ? ' evo' : ''}"><span class="sv-dexi">${i}</span><b>${n}</b><small>${d}</small>${cnt ? `<em>${cnt}</em>` : ''}</div>`;
+function lobbyRank() {
+  LOBBY.rmap ||= LOBBY.map; LOBBY.rdiff ||= 'normal';
+  const R0 = LOBBY.rank, row = (r, i) => `<li class="${r.id === host.uid ? 'me' : ''}"><span class="sv-rk">${i}</span><b>${esc(r.nick)}</b><small>${SV_CHAR_BY[r.ch]?.n || ''} · Lv.${r.lv}</small><span class="sv-rv">${r.clear ? `👑 ${fmtT(r.boss)}` : `⏱ ${fmtT(r.t)}`}<small>${nf(r.kills)}마리</small></span></li>`;
+  return `<div class="sv-sub">${SV_MAPS.map(m => `<button type="button" data-rmap="${m.id}"${m.id === LOBBY.rmap ? ' aria-selected="true"' : ''}>${m.i} ${m.n}</button>`).join('')}</div>
+    <div class="sv-sub">${SV_DIFFS.map(d => `<button type="button" data-rdiff="${d.id}"${d.id === LOBBY.rdiff ? ' aria-selected="true"' : ''}>${d.n}</button>`).join('')}</div>
+    <p class="sv-tip">클리어한 기록이 먼저 (보스를 빨리 잡은 순), 그다음 오래 버틴 순이에요.</p>
+    ${!R0 ? '<p class="sv-tip">불러오는 중…</p>' : R0.err ? `<p class="sv-tip">😢 ${R0.err}</p>` : `${R0.me ? `<ol class="sv-rank"><li class="me"><span class="sv-rk">${R0.me.rank}</span><b>나</b><small>${SV_CHAR_BY[R0.me.ch]?.n || ''} · Lv.${R0.me.lv}</small><span class="sv-rv">${R0.me.clear ? `👑 ${fmtT(R0.me.boss)}` : `⏱ ${fmtT(R0.me.t)}`}<small>${nf(R0.me.kills)}마리</small></span></li></ol>` : ''}
+      <ol class="sv-rank">${R0.list.length ? R0.list.map((r, i) => row(r, i + 1)).join('') : '<p class="sv-tip">아직 기록이 없어요. 첫 번째가 되어 보세요!</p>'}</ol>`}`;
+}
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+async function rankLoad() {
+  const key = LOBBY.rmap + ':' + LOBBY.rdiff;
+  try { const j = host.api ? await host.api(`/api/surv/rank?map=${LOBBY.rmap}&diff=${LOBBY.rdiff}`) : { list: [] }; if (key === LOBBY.rmap + ':' + LOBBY.rdiff) LOBBY.rank = j; }
+  catch (e) { LOBBY.rank = { err: e.message || '불러오지 못했어요' }; }
+  if (root && !R && LOBBY.tab === 'rank') lobby();
 }
 
-// ───────── 판 시작 ─────────
-function startRun() {
-  const ch = SV_CHARS.find(c => c.id === LOBBY.ch) || SV_CHARS[0], k = LOBBY.short && host.test ? .2 : 1;
-  R = {
-    st: 'play', ch, tk: 0, t: 0, k, run: SV_CFG.runSec * k, x: SV_CFG.map / 2, y: SV_CFG.map / 2, dir: 1, moving: false, face: [1, 0],
-    hp: 0, lv: 1, xp: 0, need: svNeed(1), kills: 0, picks: 0, reroll: SV_CFG.reroll, skip: SV_CFG.skip, queue: 0, inv: 0, hurt: 0,
-    w: [], p: [], bonusAtk: 0, en: [], shots: [], pools: [], marks: [], eb: [], dl: [], gems: [], items: [], fx: [], nums: [], pt: [], flash: 0,
-    acc: 0, eid: 0, cast: 0, boss: null, bossAt: 0, end: null, dmg: {}, eliteN: 0, sup: 0, evoN: 0, obs: makeObs(),
-  };
+// ───────── 판 시작 · 이어 하기 ─────────
+async function startRun() {
+  if (LOBBY.busy) return;
+  const P = LOBBY.P, ch = SV_CHAR_BY[LOBBY.ch] || SV_CHARS[0];
+  let run = { id: 'local', tal: {}, k: LOBBY.short && host.test ? .2 : 1 };
+  if (host.api) {
+    LOBBY.busy = true;
+    try { const j = await host.api('/api/surv/start', { map: LOBBY.map, diff: LOBBY.diff, ch: ch.id, short: LOBBY.short && host.test ? 1 : 0 }); run = j.run; if (j.prof) LOBBY.P = svFix(j.prof); }
+    catch (e) { LOBBY.busy = false; toastIn(e.message || '시작하지 못했어요'); return; }
+    LOBBY.busy = false;
+  }
+  snapDel();
+  const map = SV_MAP_BY[LOBBY.map], diff = SV_DIFF_BY[LOBBY.diff];
+  R = newRun(ch, map, diff, run);
   addWeapon(ch.w); stats(); R.hp = R.S.hp;
-  $('#svLayer').innerHTML = ''; $('#svLayer').onclick = null; $('.sv-hud').hidden = false; $('#svBoss').hidden = true;
-  host.sfx?.('warp'); host.bgm?.('hunt-plain'); slotsHtml();
+  beginPlay();
 }
+function newRun(ch, map, diff, run) {
+  return {
+    st: 'play', ch, map, diff, run: run.id, tal: run.tal || {}, tk: 0, t: 0, k: run.k || 1, runSec: SV_CFG.runSec * (run.k || 1), x: SV_CFG.map / 2, y: SV_CFG.map / 2, dir: 1, moving: false, face: [1, 0],
+    hp: 0, lv: 1, xp: 0, need: svNeed(1), kills: 0, picks: 0, reroll: SV_CFG.reroll, skip: SV_CFG.skip, queue: 0, inv: 0, hurt: 0,
+    w: [], p: [], bonusAtk: 0, en: [], shots: [], pools: [], marks: [], eb: [], bz: [], dl: [], gems: [], items: [], fx: [], nums: [], pt: [], flash: 0,
+    acc: 0, eid: 0, cast: 0, boss: null, bossAt: 0, end: null, dmg: {}, eliteN: 0, eliteK: 0, sup: 0, evoN: 0, kinds: {}, obs: makeObs(map), mi: Math.max(0, SV_MAPS.indexOf(map)),
+  };
+}
+function beginPlay() {
+  $('#svLayer').innerHTML = ''; $('#svLayer').onclick = null; $('.sv-hud').hidden = false; $('#svBoss').hidden = !R.boss; if (R.boss) $('#svBossN').textContent = '👑 ' + R.map.boss.n;
+  GRASS = null; PAT = null;   // 맵마다 바닥 색
+  host.sfx?.('warp'); host.bgm?.('hunt-' + R.map.f); slotsHtml();
+}
+// 이어 하기: 이 기기에 5초마다 판 상태를 저장 (cbt-surv-snap). 30분 안 · 서버의 진행 중 판과 같으면 이어서
+const SNAP_K = 'cbt-surv-snap', SNAP_MS = 30 * 60e3;
+function snapGet(P) {
+  let s = null; try { s = JSON.parse(localStorage.getItem(SNAP_K) || 'null'); } catch {}
+  if (!s || Date.now() - s.at > SNAP_MS || (host.api && (!P.run || P.run.id !== s.run))) return null;
+  return s;
+}
+function snapDel() { try { localStorage.removeItem(SNAP_K); } catch {} }
+function snapSave() {
+  if (!R || R.st === 'result' || R.run === 'local') return;
+  const en = R.en.filter(e => e.hp > 0).map(e => ({ k: e.k, x: e.x, y: e.y, hp: e.hp, max: e.max, dmg: e.dmg, elite: e.elite || 0, summoned: e.summoned || 0 }));
+  const s = { at: Date.now(), run: R.run, map: R.map.id, diff: R.diff.id, ch: R.ch.id, R: { tal: R.tal, t: R.t, k: R.k, x: R.x, y: R.y, hp: R.hp, lv: R.lv, xp: R.xp, kills: R.kills, picks: R.picks, reroll: R.reroll, skip: R.skip, queue: R.queue, w: R.w.map(w => ({ id: w.id, lv: w.lv, evo: w.evo })), p: R.p, bonusAtk: R.bonusAtk, eliteN: R.eliteN, eliteK: R.eliteK, sup: R.sup, evoN: R.evoN, kinds: R.kinds, dmg: R.dmg, items: R.items, gems: R.gems.slice(0, 200), en, obs: R.obs.list, boss: R.boss ? { x: R.boss.x, y: R.boss.y, hp: R.boss.hp, max: R.boss.max, dmg: R.boss.dmg } : null, bossT: R.boss ? R.t - R.bossAt : 0 } };
+  try { localStorage.setItem(SNAP_K, JSON.stringify(s)); } catch {}
+}
+function resumeRun(s) {
+  const map = SV_MAP_BY[s.map], diff = SV_DIFF_BY[s.diff], ch = SV_CHAR_BY[s.ch], D = s.R; if (!map || !diff || !ch) { snapDel(); return lobby(); }
+  R = newRun(ch, map, diff, { id: s.run, tal: D.tal, k: D.k });
+  Object.assign(R, { t: D.t, x: D.x, y: D.y, lv: D.lv, xp: D.xp, need: svNeed(D.lv), kills: D.kills, picks: D.picks, reroll: D.reroll, skip: D.skip, queue: D.queue, bonusAtk: D.bonusAtk, eliteN: D.eliteN, eliteK: D.eliteK || 0, sup: D.sup, evoN: D.evoN, kinds: D.kinds || {}, dmg: D.dmg || {}, items: D.items || [], gems: D.gems || [] });
+  R.w = D.w.map(w => ({ ...w, cd: .5 })); R.p = D.p || [];
+  R.obs = obsFrom(D.obs || []);
+  stats(); R.hp = Math.min(R.S.hp, D.hp);
+  if (D.boss) { bossStart(true); Object.assign(R.boss, D.boss); R.bossAt = R.t - D.bossT; }
+  for (const e of D.en || []) mkEnemy(e.k, e.x, e.y, { hp: e.hp, max: e.max, dmg: e.dmg, elite: e.elite, summoned: e.summoned });
+  beginPlay(); R.st = 'play'; pauseMenu(); toastIn('⏸ 하던 판을 불러왔어요');
+}
+
 function addWeapon(id) { R.w.push({ id, lv: 1, cd: .4, evo: '' }); R.dmg[id] = 0; }
 function stats() {
   const B = SV_CFG.base, C = SV_CFG.cap, s = { ...B, spdP: 0 }, add = f => { for (const k in f) s[k] = (s[k] || 0) + f[k]; };
   add(R.ch.fx); for (const p of R.p) add(SV_PASSIVES[p.id].fx(p.lv));
+  for (const k in R.tal) { const T = SV_TALENT_BY[k]; if (T) s[T.k] = (s[T.k] || 0) + T.v * R.tal[k]; }   // 영구 특성 (판 시작 때 켠 것만, 서버가 정함)
   s.atk += R.bonusAtk;
   const old = R.S?.hp, S = {};
   for (const k in C) S[k] = Math.min(C[k], s[k] || 0);
-  S.spd = Math.min(C.spd, B.spd * SV_TUNE.spd * (1 + s.spdP));
+  S.spd = Math.min(C.spd, B.spd * SV_TUNE.spd * (1 + s.spdP)); S.slowT = s.slowT || 0;   // 서리 기사: 둔화 지속 +25%
   R.S = S;
   if (old != null && S.hp > old) R.hp += S.hp - old;   // 최대 체력이 늘면 그만큼 회복
 }
@@ -280,11 +400,12 @@ function step(dt) {
     while (R.eliteN < SV_ELITE.at.length && m >= SV_ELITE.at[R.eliteN]) spawnElite(R.eliteN++);
     while (R.sup < SV_ELITE.support.length && m >= SV_ELITE.support[R.sup]) supportChest(R.sup++);
   }
-  if (!R.boss && R.t >= R.run) bossStart();
+  if (!R.boss && R.t >= R.runSec) bossStart();
   if (R.boss && R.t - R.bossAt >= SV_CFG.bossSec) return finish(false, '시간 안에 보스를 잡지 못했어요');
   if (!R.boss) spawn(dt);
   for (const d of R.dl) { d.t -= dt; if (d.t <= 0) d.f(); } R.dl = R.dl.filter(d => d.t > 0);
-  enemies(dt); weapons(dt); shots(dt); pools(dt); marks(dt); ebullets(dt); pickups(dt); if (R.boss) bossTick(dt);
+  enemies(dt); weapons(dt); shots(dt); pools(dt); marks(dt); ebullets(dt); hazards(dt); pickups(dt); if (R.boss) bossTick(dt);
+  if (R.tk % 150 === 0) snapSave();   // 5초마다 이어 하기 저장
   if (R.hp <= 0) return finish(false, '쓰러졌어요');
   if (R.boss && R.boss.hp <= 0) return finish(true);
 }
@@ -292,7 +413,7 @@ const minute = () => R.t / 60 / R.k;   // 웨이브 · 배율은 '실제 분' �
 function wave() { const m = minute(); return SV_WAVES.find(w => m < w[0]) || SV_WAVES[SV_WAVES.length - 1]; }
 function spawn(dt) {
   const [, rate, mix, cap] = wave(), alive = R.en.filter(e => !e.elite).length;
-  R.acc += rate * SV_TUNE.spawn * dt / R.k * (R.k < 1 ? .6 : 1);   // 짧은 판은 조금 덜 (시험용)
+  R.acc += rate * SV_TUNE.spawn * R.diff.spawn * dt / R.k * (R.k < 1 ? .6 : 1);   // 짧은 판은 조금 덜 (시험용)
   if (alive >= cap) { R.acc = Math.min(R.acc, rate); return; }
   let n = alive; while (R.acc >= 1 && n < cap) { R.acc -= 1; if (spawnOne(pick(mix))) n++; }
 }
@@ -308,8 +429,8 @@ function spawnPos(dMin = SV_CFG.spawnMin, dMax = SV_CFG.spawnMax) {
   return null;
 }
 function mkEnemy(k, x, y, o = {}) {
-  const E = SV_ENEMIES[k], m = minute(), hm = (1 + .11 * m) * (o.hpK || 1), dm = 1 + .045 * m;
-  const e = { id: ++R.eid, k, E, x, y, hp: E.hp * hm, max: E.hp * hm, dmg: E.dmg * dm, spd: E.spd, r: E.r, hit: 0, slow: 0, slowP: 0, seed: Math.random() * 9, st: 'walk', st2: 0, cd: 1 + Math.random() * 2, ...o };
+  const E = SV_ENEMIES[k], m = minute(), hm = (1 + .11 * m) * (o.hpK || 1) * R.diff.hp * (1 + .08 * R.mi), dm = (1 + .045 * m) * R.diff.dmg * (1 + .05 * R.mi);   // 뒤 맵일수록 조금씩 셈
+  const e = { id: ++R.eid, k, E, img: R.map.m[k === 'chick' ? 'summon' : k] || E.img, x, y, hp: E.hp * hm, max: E.hp * hm, dmg: E.dmg * dm, spd: E.spd, r: E.r, hit: 0, slow: 0, slowP: 0, seed: Math.random() * 9, st: 'walk', st2: 0, cd: 1 + Math.random() * 2, ...o };
   R.en.push(e); return e;
 }
 function spawnOne(k) { const p = spawnPos(); if (!p) return false; mkEnemy(k, p[0], p[1]); return true; }
@@ -319,7 +440,7 @@ function spawnElite(i) {
   mkEnemy('elite', p[0], p[1], { elite: 1, hpK: SV_ELITE.hpK[i] || 1, cd: 4 });
   host.sfx?.('roar');
   const can = evoReady().length;
-  toastIn(i >= 2 ? (can ? '🐻 엘리트 등장! 잡으면 진화할 수 있어요' : '🐻 엘리트 등장! (무기 Lv.6 + 짝 패시브면 상자로 진화)') : '🐻 엘리트 등장! 잡으면 상자를 줘요');
+  toastIn(i >= 2 ? (can ? '⭐ 엘리트 등장! 잡으면 진화할 수 있어요' : '⭐ 엘리트 등장! (무기 Lv.6 + 짝 패시브면 상자로 진화)') : '⭐ 엘리트 등장! 잡으면 상자를 줘요');
 }
 function supportChest(i) {   // 10분 · 13분: 진화할 무기가 있는데 필드에 진화 상자가 없으면 하나 (각 한 번)
   if (!evoReady().length || R.items.some(it => it.k === 'chest' && it.evo)) return;
@@ -350,16 +471,20 @@ function nearest(x, y, range, skip) {
   return best;
 }
 // 장애물 (바위 · 나무): 동그란 몸, 4칸씩 나눠 찾음. 시작 자리 둘레 6칸은 비움 · 전체 넓이의 약 5%
-function makeObs() {
-  const M = SV_CFG.map, list = [], grid = new Map(); let s = 20261206 + Math.floor(Math.random() * 1e6);
+function makeObs(map) {   // deco: tree 나무 많음 · rock 바위 많음 · mix 반반
+  const M = SV_CFG.map, list = [], tp = map?.deco === 'tree' ? .85 : map?.deco === 'rock' ? .12 : .55; let s = 20261206 + Math.floor(Math.random() * 1e6);
   const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
   for (let i = 0; i < 420 && list.length < 150; i++) {
     const x = 2 + rnd() * (M - 4), y = 2 + rnd() * (M - 4); if (Math.hypot(x - M / 2, y - M / 2) < 6) continue;
-    const tree = rnd() < .55, r = tree ? .55 : .45 + rnd() * .4;
+    const tree = rnd() < tp, r = tree ? .55 : .45 + rnd() * .4;
     if (list.some(o => Math.hypot(o.x - x, o.y - y) < o.r + r + 1.6)) continue;   // 사이로 지나갈 수 있게
-    const o = { x, y, r, tree, v: 1 + Math.floor(rnd() * 5) }; list.push(o);
-    const k = gkey(Math.floor(x / 4), Math.floor(y / 4)); let a = grid.get(k); if (!a) grid.set(k, a = []); a.push(o);
+    list.push({ x, y, r, tree, v: 1 + Math.floor(rnd() * 5) });
   }
+  return obsFrom(list);
+}
+function obsFrom(list) {
+  const grid = new Map();
+  for (const o of list) { const k = gkey(Math.floor(o.x / 4), Math.floor(o.y / 4)); let a = grid.get(k); if (!a) grid.set(k, a = []); a.push(o); }
   return { list, grid };
 }
 function obsNear(x, y, fn) {
@@ -399,7 +524,8 @@ function enemies(dt) {
   if (R.tk % 15 === 0) R.en = R.en.filter(e => e.hp > 0 && (e.elite || (Math.abs(e.x - R.x) < 40 && Math.abs(e.y - R.y) < 40)));   // 너무 멀리 간 일반 적은 정리 (보상 없음)
 }
 function ebullets(dt) {   // 적 투사체 (빨강 · 주황, 내 공격과 다른 색)
-  for (const b of R.eb) { b.life -= dt; b.x += b.vx * dt; b.y += b.vy * dt; if (Math.hypot(b.x - R.x, b.y + .5 - R.y) < .4) { hurtMe(b.dmg, 'shot'); b.life = 0; } else if (inObs(b.x, b.y + .5, 0)) b.life = 0; }
+  for (const b of R.eb) { if (b.home) { const a0 = Math.atan2(b.vy, b.vx), sp = Math.hypot(b.vx, b.vy); let da = Math.atan2(R.y - .5 - b.y, R.x - b.x) - a0; while (da > Math.PI) da -= Math.PI * 2; while (da < -Math.PI) da += Math.PI * 2; const a1 = a0 + clamp(da, -b.home * dt, b.home * dt); b.vx = Math.cos(a1) * sp; b.vy = Math.sin(a1) * sp; }
+    b.life -= dt; b.x += b.vx * dt; b.y += b.vy * dt; if (Math.hypot(b.x - R.x, b.y + .5 - R.y) < .4) { hurtMe(b.dmg, 'shot'); b.life = 0; } else if (inObs(b.x, b.y + .5, 0)) b.life = 0; }
   R.eb = R.eb.filter(b => b.life > 0);
 }
 function hurtMe(dmg, src = '?') {
@@ -413,7 +539,7 @@ function hitE(e, base, wid, o = {}) {
   if (!e || e.hp <= 0) return 0;
   const cr = Math.random() < R.S.crit, v = base * (1 + R.S.atk) * (cr ? R.S.critD : 1), real = Math.min(e.hp, v);
   e.hp -= v; e.hit = .12; R.dmg[wid] = (R.dmg[wid] || 0) + real;
-  if (o.slow) { const tough = e.elite || e.boss, p = Math.min(.6, o.slow) * (tough ? .5 : 1), t = o.slowT * (tough ? .5 : 1); if (p >= e.slowP || e.slow <= 0) e.slowP = p; e.slow = Math.max(e.slow, t); }   // 엘리트 · 보스는 둔화 효과 · 시간 반
+  if (o.slow) { const tough = e.elite || e.boss, p = Math.min(.6, o.slow) * (tough ? .5 : 1), t = o.slowT * (1 + R.S.slowT) * (tough ? .5 : 1); if (p >= e.slowP || e.slow <= 0) e.slowP = p; e.slow = Math.max(e.slow, t); }   // 엘리트 · 보스는 둔화 효과 · 시간 반
   if (R.pt.length < 420) burst(e.x, e.y - .45, (WCOL[wid] || [])[1] || '#ffffff', cr ? 6 : 3, cr ? 4 : 2.5, .3, cr ? .2 : .13);
   if (R.nums.length < 70 || cr) num(e.x, e.y - (e.boss ? 2.6 : e.elite ? 1.8 : 1), v, cr ? '#ffd45a' : '#ffffff', cr);
   if (e.hp <= 0) kill(e);
@@ -421,11 +547,12 @@ function hitE(e, base, wid, o = {}) {
 }
 function kill(e) {
   if (e.boss) { fxPush({ k: 'boom', x: e.x, y: e.y, r: 4, t: 0, life: .9 }); burst(e.x, e.y - 1, '#ffb35a', 50, 9, .9, .35, 2); return; }
+  R.kinds[e.img || e.E.img] = 1;
   if (e.summoned) { if (R.pt.length < 500) burst(e.x, e.y - .3, '#fff4dc', 3, 2, .3, .12); return; }   // 불려 나온 적은 경험치 · 처치 수 없음
   R.kills++;
   if (R.pt.length < 500) burst(e.x, e.y - .3, '#fff4dc', 4, 2, .35, .14, .6);
   gem(e.x, e.y, e.E.xp);
-  if (e.elite) { R.items.push({ k: 'chest', x: e.x, y: e.y, t: 0, evo: minute() >= SV_CFG.evoMin ? 1 : 0 }); fxPush({ k: 'boom', x: e.x, y: e.y, r: 2.5, t: 0, life: .7 }); burst(e.x, e.y - 1, '#ffd45a', 30, 6, .8, .3, 2); host.sfx?.('reveal'); return; }
+  if (e.elite) { R.eliteK = (R.eliteK || 0) + 1; R.items.push({ k: 'chest', x: e.x, y: e.y, t: 0, evo: minute() >= SV_CFG.evoMin ? 1 : 0 }); fxPush({ k: 'boom', x: e.x, y: e.y, r: 2.5, t: 0, life: .7 }); burst(e.x, e.y - 1, '#ffd45a', 30, 6, .8, .3, 2); host.sfx?.('reveal'); return; }
   const r = Math.random();
   if (r < DROP.food) item('food', e.x, e.y); else if (r < DROP.food + DROP.magnet) item('magnet', e.x, e.y); else if (r < DROP.food + DROP.magnet + DROP.bomb) item('bomb', e.x, e.y);
   if (R.kills % 3 === 0) host.sfx?.('kill');
@@ -604,15 +731,65 @@ function gainXp(v) {
   if (R.queue && R.st === 'play') levelUp();
 }
 
-// ───────── 최종 보스 ─────────
-function bossStart() {
+// ───────── 최종 보스 (맵마다 다른 보스 · 패턴 2~3개, 기획안 10장) ─────────
+// 패턴은 모두 예고(0.7초 이상) 뒤에 맞음. 체력 50% 아래면 패턴 사이가 20% 빨라짐
+// 큰 공격은 b.pat(돌진 · 부채꼴, 보스가 직접) 또는 바닥 위험 R.bz(원 c · 고리 · 줄 l, hazards) · 적 탄 R.eb
+function bossStart(resumed) {
   R.bossAt = R.t;
   for (const e of R.en) if (e.hp > 0) fxPush({ k: 'poof', x: e.x, y: e.y, t: 0, life: .4 });   // 남은 적 · 엘리트는 사라짐 (떨어진 경험치 · 상자는 그대로)
-  R.en = []; R.eb = [];
-  const a = Math.random() * Math.PI * 2, B = SV_BOSS, hp = B.hp * SV_TUNE.boss * (R.k < 1 ? .4 : 1);
-  R.boss = { boss: 1, id: 'boss', x: clamp(R.x + Math.cos(a) * 9, 3, SV_CFG.map - 3), y: clamp(R.y + Math.sin(a) * 9, 3, SV_CFG.map - 3), hp, max: hp, dmg: B.dmg, spd: B.spd, r: B.r, hit: 0, slow: 0, slowP: 0, pat: null, next: 3, dir: -1, E: B };
+  R.en = []; R.eb = []; R.bz = [];
+  const a = Math.random() * Math.PI * 2, M = R.map.boss, B = { ...SV_BOSS, n: M.n, img: M.img };
+  const hp = B.hp * SV_TUNE.boss * (R.k < 1 ? .4 : 1) * R.diff.hp * (1 + .08 * R.mi), dmg = B.dmg * R.diff.dmg * (1 + .05 * R.mi);
+  R.boss = { boss: 1, id: 'boss', x: clamp(R.x + Math.cos(a) * 9, 3, SV_CFG.map - 3), y: clamp(R.y + Math.sin(a) * 9, 3, SV_CFG.map - 3), hp, max: hp, dmg, spd: B.spd, r: B.r, hit: 0, slow: 0, slowP: 0, pat: null, next: 3, dir: -1, last: '', E: B };
   $('#svBoss').hidden = false; $('#svBossN').textContent = '👑 ' + B.n;
-  host.sfx?.('roar'); toastIn('👑 최종 보스 등장! 2분 안에 쓰러뜨려요');
+  if (!resumed) { host.sfx?.('roar'); toastIn(`👑 ${B.n} 등장! 2분 안에 쓰러뜨려요`); }
+}
+function hz(o) { if (R.bz.length < 60) R.bz.push({ sh: 'c', t: 0, warn: 1, life: .35, dmg: R.boss?.dmg || 20, ...o }); }
+function hzIn(h, x, y) {
+  if (h.sh === 'c') { const d = Math.hypot(x - h.x, y - h.y); return d < h.r + .2 && (!h.r0 || d > h.r0 - .2); }
+  const dx = x - h.x, dy = y - h.y, c = Math.cos(h.a), s = Math.sin(h.a), u = dx * c + dy * s, v = -dx * s + dy * c;
+  return u >= -.3 && u <= h.len && Math.abs(v) <= h.w + .25;
+}
+function hazards(dt) {   // 바닥 위험: 예고가 끝나는 순간 한 번 맞음 · 독 웅덩이는 남아서 0.5초마다
+  if (!R.bz.length) return;
+  let snd = 0;
+  for (const h of R.bz) {
+    h.t += dt;
+    if (!h.done && h.t >= h.warn) { h.done = 1; snd = 1; if (hzIn(h, R.x, R.y)) hurtMe(h.dmg, 'boss'); if (h.sh === 'c' && !h.linger) burst(h.x, h.y - .2, h.col === 'p' ? '#b46cff' : '#ffb35a', 8, 4, .45, .16, .8); }
+    if (h.linger && h.done) { h.tk = (h.tk || 0) - dt; if (h.tk <= 0 && hzIn(h, R.x, R.y)) { h.tk = .5; hurtMe(h.ldmg, 'boss'); } }
+  }
+  if (snd) host.sfx?.('boom');
+  R.bz = R.bz.filter(h => h.t < h.warn + (h.linger || h.life));
+}
+const BP = {   // 패턴: start(보스, 예고 초) → p, tick(보스, p, dt) → 끝났으면 true
+  charge: { start: (b, w) => ({ warn: w, a: ang(R.x - b.x, R.y - b.y), len: 12, n: 1 }), tick: charge },
+  charge2: { start: (b, w) => ({ k: 'charge', warn: w * .85, a: ang(R.x - b.x, R.y - b.y), len: 11, n: 2 }), tick: charge },
+  wave: { start: (b, w) => ({ warn: w, a: ang(R.x - b.x, R.y - b.y), r: 6, w: .55 }), tick: (b, p) => {
+    if (p.t >= p.warn && !p.done) {
+      p.done = 1; host.sfx?.('boom'); fxPush({ k: 'cone', x: b.x, y: b.y, a: p.a, r: p.r, w: p.w, t: 0, life: .4 });
+      const ex = R.x - b.x, ey = R.y - b.y, ed = Math.hypot(ex, ey); let da = ang(ex, ey) - p.a; while (da > Math.PI) da -= Math.PI * 2; while (da < -Math.PI) da += Math.PI * 2;
+      if (ed < p.r && Math.abs(da) < p.w) hurtMe(b.dmg * 1.3, 'boss');
+    }
+    return p.t >= p.warn + .5; } },
+  stomp: { start: (b, w) => { hz({ x: b.x, y: b.y, r: 3.5, warn: w, dmg: b.dmg * 1.2 }); hz({ x: b.x, y: b.y, r0: 3.5, r: 7, warn: w + .55, dmg: b.dmg }); return { end: w + .9 }; } },   // 발 구르기: 안쪽 → 바깥 고리
+  summon: { start: b => { for (let i = 0; i < 5 && R.en.length < 30; i++) { const a = i / 5 * Math.PI * 2; mkEnemy('normal', clamp(b.x + Math.cos(a) * 2, 1, SV_CFG.map - 1), clamp(b.y + Math.sin(a) * 2, 1, SV_CFG.map - 1), { summoned: 1 }); } fxPush({ k: 'poof', x: b.x, y: b.y, t: 0, life: .5 }); host.sfx?.('roar'); return { end: 1 }; } },
+  rocks: { start: (b, w) => { hz({ x: R.x, y: R.y, r: 1.3, warn: w, dmg: b.dmg }); for (let i = 0; i < 6; i++) { const a = Math.random() * Math.PI * 2, d = 1.5 + Math.random() * 3.5; hz({ x: R.x + Math.cos(a) * d, y: R.y + Math.sin(a) * d, r: 1.3, warn: w + i * .12, dmg: b.dmg }); } return { end: w + 1 }; } },   // 낙석 비
+  line: { start: (b, w) => { const a = ang(R.x - b.x, R.y - b.y); for (const o of [-.32, 0, .32]) hz({ sh: 'l', x: b.x, y: b.y, a: a + o, len: 15, w: .55, warn: w, dmg: b.dmg * 1.1 }); return { end: w + .6 }; } },   // 바위 줄 세 갈래
+  laser: { start: (b, w) => { for (const a of [0, Math.PI / 2]) hz({ sh: 'l', x: R.x - Math.cos(a) * 12, y: R.y - Math.sin(a) * 12, a, len: 24, w: .5, warn: w, dmg: b.dmg * 1.1, col: 'c' }); const q = Math.PI / 4; for (const a of [q, 3 * q]) hz({ sh: 'l', x: R.x - Math.cos(a) * 12, y: R.y - Math.sin(a) * 12, a, len: 24, w: .5, warn: w + .7, dmg: b.dmg * 1.1, col: 'c' }); return { end: w + 1.2 }; } },   // 십자 레이저 → 엑스 레이저
+  ring: { start: (b, w) => ({ warn: w * .7, n: b.hp < b.max / 2 ? 2 : 1, end: w * .7 + .8 }), tick: (b, p) => { for (let i = 0; i < p.n; i++) if (!p['f' + i] && p.t >= p.warn + i * .45) { p['f' + i] = 1; host.sfx?.('boom'); const o = i * Math.PI / 16; for (let j = 0; j < 16; j++) { const a = o + j / 16 * Math.PI * 2; R.eb.push({ x: b.x, y: b.y - .5, vx: Math.cos(a) * 4, vy: Math.sin(a) * 4, life: 4, dmg: b.dmg * .8 }); } } return p.t >= p.end; } },
+  burrow: { start: (b, w) => { const x = R.x, y = R.y; hz({ x, y, r: 2.2, warn: w + .2, dmg: b.dmg * 1.3 }); return { warn: w + .2, x, y, end: w + .8, dig: 1 }; }, tick: (b, p) => { if (!p.up && p.t >= p.warn) { p.up = 1; b.x = p.x; b.y = p.y; fxPush({ k: 'boom', x: b.x, y: b.y, r: 2.2, t: 0, life: .6 }); } return p.t >= p.end; } },   // 땅속으로 → 내 자리에서 솟아오름
+  pools: { start: (b, w) => { for (let i = 0; i < 4; i++) { const a = Math.random() * Math.PI * 2, d = i ? 1.5 + Math.random() * 3 : 0; hz({ x: R.x + Math.cos(a) * d, y: R.y + Math.sin(a) * d, r: 1.6, warn: w, dmg: b.dmg * .8, linger: 4, ldmg: b.dmg * .35, col: 'p' }); } return { end: w + .5 }; } },   // 독 웅덩이 (4초 남음)
+  fan: { start: (b, w) => ({ warn: w * .7, end: w * .7 + 1 }), tick: (b, p) => { for (let i = 0; i < 2; i++) if (!p['f' + i] && p.t >= p.warn + i * .5) { p['f' + i] = 1; host.sfx?.('arrow'); const a0 = ang(R.x - b.x, R.y - b.y); for (let j = -3; j <= 3; j++) { const a = a0 + j * .2; R.eb.push({ x: b.x, y: b.y - .5, vx: Math.cos(a) * 5.5, vy: Math.sin(a) * 5.5, life: 3.5, dmg: b.dmg * .8 }); } } return p.t >= p.end; } },   // 독 뱉기 부채꼴 두 번
+  spiral: { start: (b, w) => ({ warn: w * .6, a: Math.random() * 7, end: w * .6 + 2.2, nx: 0 }), tick: (b, p, dt) => { if (p.t >= p.warn && p.t < p.end) { p.nx -= dt; if (p.nx <= 0) { p.nx = .09; p.a += .55; for (const o of [0, Math.PI]) R.eb.push({ x: b.x, y: b.y - .5, vx: Math.cos(p.a + o) * 4, vy: Math.sin(p.a + o) * 4, life: 4.5, dmg: b.dmg * .7 }); } } return p.t >= p.end; } },   // 톱니 회오리
+  cross: { start: (b, w) => { const a0 = Math.random() * Math.PI; for (let i = 0; i < 4; i++) hz({ sh: 'l', x: b.x, y: b.y, a: a0 + i * Math.PI / 2, len: 14, w: .6, warn: w, dmg: b.dmg * 1.1, col: 'c' }); for (let i = 0; i < 4; i++) hz({ sh: 'l', x: b.x, y: b.y, a: a0 + Math.PI / 4 + i * Math.PI / 2, len: 14, w: .6, warn: w + .75, dmg: b.dmg * 1.1, col: 'c' }); return { end: w + 1.2 }; } },   // 시곗바늘 십자 → 엑스
+  circles: { start: (b, w) => { hz({ x: R.x, y: R.y, r: 1.5, warn: w, dmg: b.dmg, col: 'm' }); for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; hz({ x: R.x + Math.cos(a) * 3, y: R.y + Math.sin(a) * 3, r: 1.5, warn: w + .25, dmg: b.dmg, col: 'm' }); } return { end: w + .8 }; } },   // 마법진 7개
+  homing: { start: (b, w) => ({ warn: w * .6, end: w * .6 + .3 }), tick: (b, p) => { if (!p.f && p.t >= p.warn) { p.f = 1; host.sfx?.('arrow'); for (let j = 0; j < 4; j++) { const a = j / 4 * Math.PI * 2 + .4; R.eb.push({ x: b.x, y: b.y - .5, vx: Math.cos(a) * 3.2, vy: Math.sin(a) * 3.2, life: 5, dmg: b.dmg * .9, home: 1.6 }); } } return p.t >= p.end; } },   // 따라오는 책장
+};
+function charge(b, p, dt) {
+  const go = p.len / 14;
+  if (p.t > p.warn && p.t < p.warn + go) { b.x = clamp(b.x + Math.cos(p.a) * 14 * dt, 2, SV_CFG.map - 2); b.y = clamp(b.y + Math.sin(p.a) * 14 * dt, 2, SV_CFG.map - 2); if (!p.snd) { p.snd = 1; host.sfx?.('roar'); } }
+  if (p.t >= p.warn + go + .3) { if (--p.n > 0) { p.t = 0; p.snd = 0; p.a = ang(R.x - b.x, R.y - b.y); return false; } return true; }
+  return false;
 }
 function bossTick(dt) {
   const b = R.boss; if (b.hp <= 0) return;
@@ -622,22 +799,16 @@ function bossTick(dt) {
   if (!b.pat) {
     b.x += dx / d * sp * dt; b.y += dy / d * sp * dt; b.dir = dx < 0 ? -1 : 1;
     b.next -= dt;
-    if (b.next <= 0) b.pat = Math.random() < .5 ? { k: 'charge', t: 0, warn, a: ang(dx, dy), len: 12 } : { k: 'wave', t: 0, warn, a: ang(dx, dy), r: 6, w: .55 };   // 돌진 또는 부채꼴 충격파 (예고 뒤)
+    if (b.next <= 0) {
+      const L = R.map.boss.pats, opts = L.length > 1 ? L.filter(k => k !== b.last) : L, k = opts[Math.floor(Math.random() * opts.length)];
+      b.last = k; b.pat = { k, t: 0, ...BP[k].start(b, warn) }; b.pat.k = BP[k].tick === charge ? 'charge' : b.pat.k;
+    }
   } else {
     const p = b.pat; p.t += dt;
-    if (p.k === 'charge') {
-      if (p.t > p.warn && p.t < p.warn + p.len / 14) { b.x = clamp(b.x + Math.cos(p.a) * 14 * dt, 2, SV_CFG.map - 2); b.y = clamp(b.y + Math.sin(p.a) * 14 * dt, 2, SV_CFG.map - 2); if (!p.snd) { p.snd = 1; host.sfx?.('roar'); } }
-      if (p.t >= p.warn + p.len / 14 + .3) { b.pat = null; b.next = (4 + Math.random() * 2) * gap; }
-    } else if (p.k === 'wave') {
-      if (p.t >= p.warn && !p.done) {
-        p.done = 1; host.sfx?.('boom'); fxPush({ k: 'cone', x: b.x, y: b.y, a: p.a, r: p.r, w: p.w, t: 0, life: .4 });
-        const ex = R.x - b.x, ey = R.y - b.y, ed = Math.hypot(ex, ey); let da = ang(ex, ey) - p.a; while (da > Math.PI) da -= Math.PI * 2; while (da < -Math.PI) da += Math.PI * 2;
-        if (ed < p.r && Math.abs(da) < p.w) hurtMe(b.dmg * 1.3, 'boss');
-      }
-      if (p.t >= p.warn + .5) { b.pat = null; b.next = (4 + Math.random() * 2) * gap; }
-    }
+    const done = BP[b.last].tick ? BP[b.last].tick(b, p, dt) : p.t >= p.end;
+    if (done) { b.pat = null; b.next = (3.5 + Math.random() * 2) * gap; }
   }
-  if (d < b.r + .28) hurtMe(b.dmg, 'boss');
+  if (!b.pat?.dig && d < b.r + .28) hurtMe(b.dmg, 'boss');
 }
 
 // ───────── 레벨업 선택 ─────────
@@ -767,27 +938,40 @@ function pauseMenu() {
 }
 function finish(win, why) {
   if (R.st === 'result') return;
-  R.st = 'result'; KEYS.clear(); JOY.on = false; JOY.id = null; $('#svJoy').hidden = true;
-  R.end = { win, why, t: Math.min(R.t, R.run) / R.k, boss: R.boss ? R.t - R.bossAt : 0 };
+  R.st = 'result'; KEYS.clear(); JOY.on = false; JOY.id = null; $('#svJoy').hidden = true; snapDel();
+  R.end = { win, why, t: Math.min(R.t, R.runSec) / R.k, boss: R.boss ? R.t - R.bossAt : 0 };
+  if (win) R.kinds[R.map.boss.img] = 1;
   host.sfx?.(win ? 'jobUp' : 'die');
-  // 기록 (이 기기에만, 짧은 판은 안 남김)
-  if (R.k === 1) {
-    const rec = loadRec(), b = rec.plain || {};
-    b.t = Math.max(b.t || 0, Math.floor(R.end.t)); b.k = Math.max(b.k || 0, R.kills); b.lv = Math.max(b.lv || 0, R.lv);
-    if (win) { b.c = (b.c || 0) + 1; b.bs = b.bs ? Math.min(b.bs, R.end.boss) : R.end.boss; }
-    rec.plain = b; rec.runs = (rec.runs || 0) + 1; saveRec(rec);
-  }
   const sec = Math.max(1, R.t), rows = R.w.map(w => { const D = wName(w), v = R.dmg[w.id] || 0; return `<tr><td>${D.i} ${D.n} <small>${w.evo ? '진화' : 'Lv.' + w.lv}</small></td><td>${nf(v)}</td><td>${nf(v / sec)}</td></tr>`; }).join('');
-  $('#svLayer').innerHTML = `<div class="sv-dim"><div class="sv-lvbox sv-res ${win ? 'win' : 'lose'}"><h3>${win ? '🏆 클리어!' : '💀 실패'}</h3><p class="sv-why">${win ? `${SV_BOSS.n}을 쓰러뜨렸어요!` : why}</p>
+  $('#svLayer').innerHTML = `<div class="sv-dim"><div class="sv-lvbox sv-res ${win ? 'win' : 'lose'}"><h3>${win ? '🏆 클리어!' : '💀 실패'}</h3><p class="sv-why">${R.map.i} ${R.map.n} · ${R.diff.n} — ${win ? `${R.map.boss.n}을(를) 쓰러뜨렸어요!` : why}</p>
     <div class="sv-stat big"><span>생존 시간 <b>${fmtT(R.end.t)}</b></span><span>처치 <b>${nf(R.kills)}</b></span><span>레벨 <b>${R.lv}</b></span><span>진화 <b>${R.evoN}</b></span>${win ? `<span>보스 처치 <b>${fmtT(R.end.boss)}</b></span>` : ''}</div>
+    <div class="sv-rew" id="svRew">🎖️ 정산하는 중…</div>
     <details class="sv-dmg"><summary>무기별 피해 보기</summary><table><tr><th>무기</th><th>피해</th><th>초당</th></tr>${rows}</table></details>
-    <p class="sv-note">시험판이라 보상은 아직 없어요.${R.k < 1 ? ' 짧은 판은 기록에 안 남아요.' : ''}</p>
+    ${R.k < 1 ? '<p class="sv-note">짧은 판은 랭킹에 안 남아요.</p>' : ''}
     <div class="sv-lvfoot"><button type="button" class="main" data-a="again">🔁 다시 도전</button><button type="button" data-a="lobby">로비로</button></div></div></div>`;
   $('#svLayer').onclick = e => {
     const a = e.target.closest('[data-a]')?.dataset.a;
     if (a === 'again') startRun();
     if (a === 'lobby') lobby();
   };
+  settle(R);
+}
+// 서버 정산: 휘장 · 첫 클리어 보너스 · 업적. 응답을 못 받으면 다시 보냄 (같은 판은 서버가 한 번만 셈)
+async function settle(run, n = 0) {
+  const body = { id: run.run, t: run.end.t, boss: run.end.boss, clear: run.end.win ? 1 : 0, kills: run.kills, elite: run.eliteK, lv: run.lv,
+    w: run.w.map(w => w.id), p: run.p.map(p => p.id), e: run.w.filter(w => w.evo).map(w => w.evo), m: Object.keys(run.kinds) };
+  const show = h => { if (R === run && root) { const el = $('#svRew'); if (el) el.innerHTML = h; } };
+  if (!host.api || run.run === 'local') return show(`🎖️ 생존 휘장 <b>+${svReward(body.t, body.kills, body.elite, body.clear, run.diff.id)}</b> <small>(서버 없이 시험 중이라 저장 안 됨)</small>`);
+  try {
+    const j = await host.api('/api/surv/end', body), r = j.res || {};
+    if (j.prof) LOBBY.P = svFix(j.prof);
+    const tot = (r.got || 0) + (r.first || 0) + (r.ach || []).reduce((s, a) => s + a.g, 0);
+    show(`<div class="sv-rewbig">🎖️ 생존 휘장 <b>+${nf(tot)}</b></div>${r.first ? `<small>🥇 첫 클리어 보너스 +${r.first}</small>` : ''}${(r.ach || []).map(a => `<small>🏅 업적 「${a.n}」 +${a.g}</small>`).join('')}${LOBBY.P ? `<small>지금 가진 휘장 ${nf(LOBBY.P.medals)}</small>` : ''}`);
+    if (tot) host.sfx?.('coin');
+  } catch (e) {
+    if (n < 3 && !/끝난 판|오래된/.test(e.message || '')) { show('🎖️ 정산하는 중… (다시 보내는 중)'); return setTimeout(() => settle(run, n + 1), 2000 * (n + 1)); }
+    show(`😢 정산하지 못했어요 <small>${e.message || ''}</small>`);
+  }
 }
 function toastIn(t) { const el = document.createElement('div'); el.className = 'sv-toast'; el.textContent = t; $('#svStage').append(el); setTimeout(() => el.remove(), 2600); }
 
@@ -822,16 +1006,21 @@ function fxTick(dt) {
 }
 
 // ───────── 그리기 ─────────
-let GRASS = null, PAT = null;
-const grassPat = () => PAT || (PAT = g.createPattern(grassTex(), 'repeat'));
-function grassTex() {   // 2026-12-06 스킬이 잘 보이게 풀밭은 조금 차분하게 (덜 쨍한 초록 · 꽃 적게)
+let GRASS = null, PAT = null, GRASS_K = '';
+const pal = () => (R?.map || SV_MAP_BY[LOBBY.map] || SV_MAPS[0]);
+const grassPat = () => { if (GRASS_K !== pal().id) { GRASS = null; PAT = null; } return PAT || (PAT = g.createPattern(grassTex(), 'repeat')); };
+const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16), f = v => clamp(Math.round(v * k), 0, 255); return `rgb(${f(n >> 16)},${f(n >> 8 & 255)},${f(n & 255)})`; };
+function grassTex() {   // 2026-12-06 스킬이 잘 보이게 바닥은 차분하게. 맵마다 색 (SV_MAPS.g)
   if (GRASS) return GRASS;
+  const M = pal(), [c0, c1] = M.g; GRASS_K = M.id;
   const N = 256, c = mkC(N, N), x = c.getContext('2d');
-  x.fillStyle = '#78ad57'; x.fillRect(0, 0, N, N);
+  x.fillStyle = c0; x.fillRect(0, 0, N, N);
   let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < 26; i++) { const px = rnd() * N, py = rnd() * N, r = 18 + rnd() * 34; x.fillStyle = rnd() < .5 ? 'rgba(104,160,72,.5)' : 'rgba(136,186,100,.4)'; for (const ox of [-N, 0, N]) for (const oy of [-N, 0, N]) { x.beginPath(); x.ellipse(px + ox, py + oy, r, r * .7, 0, 0, 7); x.fill(); } }
-  for (let i = 0; i < 60; i++) { const px = rnd() * N, py = rnd() * N; x.fillStyle = 'rgba(70,122,50,.5)'; x.fillRect(px, py, 2, 5); x.fillRect(px + 3, py + 1, 2, 4); }
-  for (let i = 0; i < 9; i++) { const px = rnd() * N, py = rnd() * N; x.fillStyle = ['#f3ecd0', '#f0cfdc', '#efe2a0'][i % 3]; x.beginPath(); x.arc(px, py, 1.8, 0, 7); x.fill(); }
+  for (let i = 0; i < 26; i++) { const px = rnd() * N, py = rnd() * N, r = 18 + rnd() * 34; x.globalAlpha = rnd() < .5 ? .5 : .4; x.fillStyle = rnd() < .5 ? shade(c0, .88) : c1; for (const ox of [-N, 0, N]) for (const oy of [-N, 0, N]) { x.beginPath(); x.ellipse(px + ox, py + oy, r, r * .7, 0, 0, 7); x.fill(); } }
+  x.globalAlpha = .5; x.fillStyle = shade(c0, .7);
+  for (let i = 0; i < 60; i++) { const px = rnd() * N, py = rnd() * N; if (M.deco === 'rock') { x.fillRect(px, py, 3, 2); continue; } x.fillRect(px, py, 2, 5); x.fillRect(px + 3, py + 1, 2, 4); }
+  x.globalAlpha = 1;
+  if (M.id === 'plain' || M.id === 'forest') for (let i = 0; i < 9; i++) { const px = rnd() * N, py = rnd() * N; x.fillStyle = ['#f3ecd0', '#f0cfdc', '#efe2a0'][i % 3]; x.beginPath(); x.arc(px, py, 1.8, 0, 7); x.fill(); }
   return (GRASS = c);
 }
 function mkC(w, h) { const c = document.createElement('canvas'); c.width = Math.max(1, w); c.height = Math.max(1, h); return c; }
@@ -874,12 +1063,12 @@ function darkOf(im) {
   DARK.set(im, c); return c;
 }
 function drawMon(e, t) {
-  const E = e.E, im = host.monImg?.(E.img), X = sx(e.x), Y = sy(e.y), L = TS * 1.35 * (E.s || 1);
+  const E = e.E, img = e.img || E.img, im = host.monImg?.(img), X = sx(e.x), Y = sy(e.y), L = TS * 1.35 * (E.s || 1);
   g.fillStyle = 'rgba(20,30,20,.28)'; g.beginPath(); g.ellipse(X, Y, L * .32, L * .1, 0, 0, 7); g.fill();
   const hop = Math.abs(Math.sin(t * 9 + (e.seed || 0))) * TS * .05;
   if (!im) { g.fillStyle = E.dark ? '#7a4a2a' : '#c0392b'; g.strokeStyle = '#161a24'; g.lineWidth = 3; g.beginPath(); g.arc(X, Y - L * .35 - hop, L * .35, 0, 7); g.fill(); g.stroke(); return; }
   const a = im.height / im.width, w = Math.round(a > 1 ? L / a : L), h = Math.round(a > 1 ? L : L * a), hit = e.hit > 0;
-  const sp = outl(`m:${E.img}:${E.dark ? 1 : 0}:${hit ? 1 : 0}:${w}`, w, h, (x, w2, h2) => { x.drawImage(E.dark ? darkOf(im) : im, 0, 0, w2, h2); if (hit) { x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(255,255,255,.78)'; x.fillRect(0, 0, w2, h2); } });
+  const sp = outl(`m:${img}:${E.dark ? 1 : 0}:${hit ? 1 : 0}:${w}`, w, h, (x, w2, h2) => { x.drawImage(E.dark ? darkOf(im) : im, 0, 0, w2, h2); if (hit) { x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(255,255,255,.78)'; x.fillRect(0, 0, w2, h2); } });
   g.save(); g.translate(X, Y - hop); if (R.x < e.x) g.scale(-1, 1);
   g.drawImage(sp.c, -sp.w / 2, -sp.h + sp.p, sp.w, sp.h); g.restore();
 }
@@ -927,16 +1116,33 @@ function drawPools(t) {   // 독 웅덩이: 풀밭과 확 다른 보라 독 + �
     g.restore(); g.globalAlpha = 1;
   }
 }
+const HZC = { r: ['235,30,30', '#ff9a5a', '#3a0505'], p: ['150,40,220', '#d08aff', '#22063a'], c: ['40,160,255', '#9ae0ff', '#04203a'], m: ['200,60,255', '#f0b0ff', '#2a0640'] };
+function drawHz(t) {   // 보스 바닥 위험: 예고(어두운 테두리 + 차오름) → 번쩍 → 독 웅덩이는 남음
+  for (const h of R.bz) {
+    const [rgb, hi, dk] = HZC[h.col || 'r'], q = Math.min(1, h.t / h.warn), pulse = .5 + .5 * Math.sin(t * 18);
+    if (h.sh === 'c') {
+      const X = sx(h.x), Y = sy(h.y), rx = h.r * TS, ry = rx * .62, ring = p => { g.beginPath(); g.ellipse(X, Y, rx * p, ry * p, 0, 0, 7); if (h.r0) g.ellipse(X, Y, h.r0 * TS, h.r0 * TS * .62, 0, 0, 7, true); };
+      if (!h.done) { g.fillStyle = `rgba(${rgb},${.18 + q * .22 + pulse * .08})`; ring(1); g.fill('evenodd'); g.strokeStyle = dk; g.lineWidth = 5; ring(1); g.stroke(); g.strokeStyle = hi; g.lineWidth = 2; ring(1); g.stroke(); g.fillStyle = `rgba(${rgb},${.3 + q * .35})`; if (!h.r0) { ring(q); g.fill(); } continue; }
+      if (h.linger) { const a = Math.min(1, (h.warn + h.linger - h.t) / .6); g.globalAlpha = .55 * a; g.fillStyle = `rgb(${rgb})`; ring(1); g.fill('evenodd'); g.globalAlpha = a; g.strokeStyle = dk; g.lineWidth = 4; ring(1); g.stroke(); g.save(); g.globalCompositeOperation = 'lighter'; glow(X + Math.sin(t * 5 + h.x) * rx * .4, Y - 4, TS * .9, hi, .4 * a); g.restore(); g.globalAlpha = 1; continue; }
+      const f = (h.t - h.warn) / h.life; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.fillStyle = hi; ring(1); g.fill('evenodd'); g.restore(); g.globalAlpha = 1;
+    } else {
+      g.save(); g.translate(sx(h.x), sy(h.y)); g.rotate(h.a);
+      if (!h.done) { g.fillStyle = `rgba(${rgb},${.18 + q * .2 + pulse * .08})`; g.strokeStyle = dk; g.lineWidth = 4; g.beginPath(); g.rect(0, -h.w * TS, h.len * TS, h.w * 2 * TS); g.fill(); g.stroke(); g.fillStyle = `rgba(${rgb},${.3 + q * .35})`; g.fillRect(0, -h.w * TS, h.len * TS * q, h.w * 2 * TS); }
+      else { const f = (h.t - h.warn) / h.life; g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.fillStyle = hi; g.fillRect(0, -h.w * TS * (1 - f * .5), h.len * TS, h.w * 2 * TS * (1 - f * .5)); }
+      g.restore(); g.globalAlpha = 1;
+    }
+  }
+}
 function draw(t) {
   const M = SV_CFG.map;
   R.cx = R.x; R.cy = R.y - .6;
   g.setTransform(DPR, 0, 0, DPR, 0, 0);
   // 바닥 (반복 풀밭) + 맵 바깥
-  g.fillStyle = '#34592d'; g.fillRect(0, 0, W, H);
+  g.fillStyle = shade(pal().g[0], .5); g.fillRect(0, 0, W, H);
   const k = TS / 48, pat = grassPat();
   g.save(); const ox = sx(0), oy = sy(0); g.beginPath(); g.rect(Math.max(0, ox), Math.max(0, oy), Math.min(W, sx(M)) - Math.max(0, ox), Math.min(H, sy(M)) - Math.max(0, oy)); g.clip();
   g.translate(ox, oy); g.scale(k, k); g.fillStyle = pat; g.fillRect(-ox / k, -oy / k, W / k, H / k); g.restore();
-  g.strokeStyle = 'rgba(30,55,25,.7)'; g.lineWidth = 6; g.strokeRect(sx(0), sy(0), M * TS, M * TS);
+  g.strokeStyle = shade(pal().g[0], .35); g.lineWidth = 6; g.strokeRect(sx(0), sy(0), M * TS, M * TS);
   drawPools(t);
   // 바닥 효과: 충격파 · 그을림
   for (const f of R.fx) {
@@ -963,7 +1169,8 @@ function draw(t) {
   }
   // 보스 예고 (빨갛게 깜빡 + 어두운 테두리)
   const b = R.boss;
-  if (b?.pat && b.pat.t < b.pat.warn) {
+  if (b?.pat && b.pat.t < b.pat.warn && b.pat.k !== 'charge' && b.pat.k !== 'wave') { g.save(); g.globalCompositeOperation = 'lighter'; glow(sx(b.x), sy(b.y) - TS * 1.6, TS * (4 + 2 * b.pat.t / b.pat.warn), '#ff5030', .35 + .25 * Math.sin(t * 16)); g.restore(); g.globalAlpha = 1; }
+  if (b?.pat && b.pat.t < b.pat.warn && (b.pat.k === 'charge' || b.pat.k === 'wave')) {
     const p = b.pat, q = p.t / p.warn, pulse = .5 + .5 * Math.sin(t * 18); g.save(); g.translate(sx(b.x), sy(b.y)); g.rotate(p.a);
     g.fillStyle = `rgba(235,30,30,${.2 + q * .25 + pulse * .1})`; g.strokeStyle = '#3a0505'; g.lineWidth = 5;
     const shape = () => { g.beginPath(); if (p.k === 'charge') g.rect(0, -b.r * TS, p.len * TS, b.r * 2 * TS); else { g.moveTo(0, 0); g.arc(0, 0, p.r * TS, -p.w, p.w); g.closePath(); } };
@@ -971,6 +1178,7 @@ function draw(t) {
     g.fillStyle = `rgba(255,60,60,${.35 + q * .4})`; if (p.k === 'charge') g.fillRect(0, -b.r * TS, p.len * TS * q, b.r * 2 * TS); else { g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, p.r * TS * q, -p.w, p.w); g.closePath(); g.fill(); }
     g.restore();
   }
+  drawHz(t);
   // 경험치 결정 · 떨어진 물건 (외곽선)
   const gr0 = Math.max(4, Math.round(TS * .13));
   for (const q of R.gems) { const X = sx(q.x), Y = sy(q.y); if (X < -20 || Y < -20 || X > W + 20 || Y > H + 20) continue; const kk = q.v >= 10 ? 'l' : q.v >= 4 ? 'm' : 's', r = kk === 'l' ? gr0 * 1.6 : kk === 'm' ? gr0 * 1.3 : gr0, sp = gemSpr(kk, r); g.drawImage(sp.c, X - sp.w / 2, Y - sp.h / 2 + Math.sin(t * 5 + q.x * 3) * 1.5, sp.w, sp.h); }
@@ -989,7 +1197,7 @@ function draw(t) {
   for (const e of R.en) if (e.hp > 0 && vis(e.x, e.y)) list.push([e.y, () => { if (e.elite) eliteAura(e, t); if (e.E.ai === 'ranged' && e.st === 'warn') { g.save(); g.globalCompositeOperation = 'lighter'; glow(sx(e.x), sy(e.y) - TS * .6, TS * 1.8, '#ff4020', .8); g.restore(); g.globalAlpha = 1; } drawMon(e, t); if (e.elite) hpBar(e); }]);
   for (const o of R.obs.list) if (vis(o.x, o.y, 2)) list.push([o.y, () => drawObs(o)]);
   for (const p of R.pools) if (p.type === 'ring') drawRing(p, t);
-  if (b && b.hp > 0) list.push([b.y, () => { if (b.hp < b.max / 2) { g.save(); g.globalCompositeOperation = 'lighter'; glow(sx(b.x), sy(b.y) - TS * 1.6, TS * 5, '#ff4020', .25 + .1 * Math.sin(t * 6)); g.restore(); g.globalAlpha = 1; } drawMon(b, t); }]);
+  if (b && b.hp > 0) list.push([b.y, () => { if (b.pat?.dig && !b.pat.up) g.globalAlpha = Math.max(.15, 1 - b.pat.t * 1.5); if (b.hp < b.max / 2) { g.save(); g.globalCompositeOperation = 'lighter'; glow(sx(b.x), sy(b.y) - TS * 1.6, TS * 5, '#ff4020', .25 + .1 * Math.sin(t * 6)); g.restore(); g.globalAlpha = 1; } drawMon(b, t); g.globalAlpha = 1; }]);
   list.push([R.y, () => {
     if (R.inv > 0 && Math.floor(t * 16) % 2) g.globalAlpha = .45;
     host.drawPlayer?.(g, sx(R.x), sy(R.y), { cls: R.ch.cls, dir: R.dir, moving: R.moving, t, s: TS / 32 });
@@ -1175,8 +1383,54 @@ function injectCss() {
 .sv-evobig span{font-size:46px}.sv-evobig b{font-size:18px}.sv-evobig small{font-size:12px;color:#5d6b7e}
 .sv-slots span.evo{border-color:#ffb020;background:linear-gradient(#fff6d0,#ffe08a)}
 .sv-slots span.evo b{background:#c07a00}
+.sv-chars{grid-template-columns:repeat(4,minmax(0,1fr))}
+.sv-ch.lock{opacity:.62;background:#f1f3f6}.sv-ch.lock.on{opacity:1}
+.sv-medal{margin-left:auto;background:rgba(255,255,255,.18);border-radius:10px;padding:6px 10px;font-size:13px;white-space:nowrap}.sv-medal b{display:inline;font-size:15px}
+.sv-medal+.sv-x{margin-left:0}
+.sv-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#2f5cb8}
+.sv-tabs button{border:0;background:none;color:rgba(255,255,255,.75);font:700 13px "IBM Plex Sans KR",sans-serif;padding:10px 2px;min-height:44px;cursor:pointer;border-bottom:3px solid transparent}
+.sv-tabs button[aria-selected=true]{color:#fff;border-bottom-color:#ffd45a}
+.sv-sub{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.sv-sub button{flex:none;border:1px solid #d6dbe3;background:#fff;border-radius:999px;padding:6px 12px;font:600 12px "IBM Plex Sans KR",sans-serif;cursor:pointer;color:inherit;min-height:34px}
+.sv-sub button[aria-selected=true]{background:#3b6fd6;border-color:#3b6fd6;color:#fff}
+.sv-resume{display:flex;align-items:center;gap:10px;background:#fff7e0;border:2px solid #f0c24a;border-radius:12px;padding:10px}
+.sv-resume b{display:block;font-size:13px}.sv-resume small{font-size:11px;color:#6b5a2a}
+.sv-resume button,.sv-unl button{margin-left:auto;border:0;border-radius:10px;background:#e8553a;color:#fff;font:800 13px "IBM Plex Sans KR",sans-serif;padding:0 14px;min-height:40px;cursor:pointer}
+.sv-unl{display:flex;align-items:center;gap:10px;background:#fff;border:2px dashed #c3cad6;border-radius:12px;padding:10px}
+.sv-unl b{display:block;font-size:13px}.sv-unl small{display:block;font-size:11px;color:#5d6b7e}
+.sv-unl button:disabled,.sv-tb button:disabled{opacity:.4;cursor:default}
+.sv-maps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.sv-map{position:relative;display:grid;justify-items:center;gap:2px;padding:8px 4px;border-radius:12px;border:2px solid #d6dbe3;background:#fff;cursor:pointer;font:inherit;color:inherit;min-height:60px}
+.sv-map span{font-size:22px}.sv-map b{font-size:11px;text-align:center;line-height:1.25}.sv-map i{position:absolute;top:3px;right:5px;font-style:normal;color:#2f9a4a;font-weight:900;font-size:12px}
+.sv-map.on{border-color:#3b6fd6;background:#eef3ff}.sv-map.lock{opacity:.5;background:#f1f3f6}
+.sv-dfs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.sv-df{display:grid;gap:1px;padding:8px 4px;border-radius:12px;border:2px solid #d6dbe3;background:#fff;cursor:pointer;font:700 13px "IBM Plex Sans KR",sans-serif;color:inherit;min-height:48px}
+.sv-df small{font-size:11px;font-weight:500;color:#6b7686}.sv-df.on{border-color:#e8553a;background:#fff1ec}.sv-df.lock{opacity:.5}
+.sv-rec>div{display:flex;flex-wrap:wrap;gap:4px}.sv-tchip{font-size:12px;background:#eef3ff;color:#2f5cb8;border-radius:8px;padding:2px 8px;font-weight:700}
+.sv-mute{color:#8a94a3;font-size:11px}
+.sv-tals{display:grid;gap:8px}
+.sv-tal{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid #e1e5ec;border-radius:12px;padding:8px 10px}
+.sv-tal.on{border-color:#3b6fd6;background:#f4f7ff}
+.sv-ti{font-size:24px}.sv-tal>div{display:grid;gap:2px;min-width:0}.sv-tal b{font-size:14px}.sv-tal b small{font-size:11px;color:#6b7686;font-weight:600}.sv-tal>div>small{font-size:11px;color:#5d6b7e}
+.sv-pips{display:flex;gap:3px}.sv-pips em{width:14px;height:5px;border-radius:3px;background:#dde2ea}.sv-pips em.f{background:#ffb020}
+.sv-tb{margin-left:auto;display:grid;gap:4px;justify-items:end}
+.sv-tb button{border:0;border-radius:9px;background:#e8553a;color:#fff;font:800 12px "IBM Plex Sans KR",sans-serif;padding:0 10px;min-height:34px;cursor:pointer;white-space:nowrap}
+.sv-tb .sv-onb{background:#dfe5ee;color:#3a4656}.sv-tb .sv-onb.on{background:#3b6fd6;color:#fff}
+.sv-dexg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.sv-dex{position:relative;display:grid;justify-items:center;gap:2px;background:#fff;border:1px solid #e1e5ec;border-radius:12px;padding:8px 4px;text-align:center}
+.sv-dex.wide{grid-column:1/-1;grid-template-columns:auto 1fr;justify-items:start;text-align:left;column-gap:10px;align-items:center}.sv-dex.wide .sv-dexi{grid-row:span 2}
+.sv-dexi{font-size:24px;display:grid;place-items:center;min-height:30px}.sv-dexi img{width:36px;height:36px;object-fit:contain}
+.sv-dex b{font-size:12px}.sv-dex small{font-size:10px;color:#6b7686;line-height:1.35}.sv-dex em{position:absolute;top:3px;right:5px;font-style:normal;font-size:10px;color:#3b6fd6;font-weight:700}
+.sv-dex.no{opacity:.55}.sv-dex.no img{filter:brightness(0)}.sv-dex.evo:not(.no){border-color:#e0a0ff;background:#fbf4ff}
+.sv-rank{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.sv-rank li{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #e1e5ec;border-radius:10px;padding:7px 10px}
+.sv-rank li.me{border:2px solid #3b6fd6;background:#eef3ff}
+.sv-rk{min-width:24px;font-weight:900;color:#3b6fd6;text-align:center}.sv-rank b{font-size:13px}.sv-rank small{font-size:11px;color:#6b7686}
+.sv-rv{margin-left:auto;display:grid;justify-items:end;font-weight:800;font-size:13px;white-space:nowrap}
+.sv-rew{display:grid;gap:3px;justify-items:center;background:#fff7e0;border:2px solid #f0c24a;border-radius:12px;padding:10px;font-size:14px;text-align:center}
+.sv-rew small{font-size:12px;color:#6b5a2a}.sv-rewbig{font-size:17px;font-weight:800}.sv-rewbig b{color:#c98a0b;font-size:20px}
 `;
   document.head.append(st);
 }
 // 시험용 (node 시뮬레이션에서 한 판을 끝까지 돌려 봄)
-export const _svTest = { step, choose, startRun, finish, stats, draw, fxTick, layer: () => $('#svLayer'), evoReady, get R() { return R; } };
+export const _svTest = { step, choose, startRun, finish, stats, draw, fxTick, lobby, snapSave, resumeRun, snapGet, LOBBY, BP, layer: () => $('#svLayer'), evoReady, get R() { return R; } };
