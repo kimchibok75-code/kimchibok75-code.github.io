@@ -138,10 +138,14 @@ function survClose() {
   removeEventListener('resize', resize); removeEventListener('keydown', onKey, true); removeEventListener('keyup', onKeyUp, true);
   document.removeEventListener('visibilitychange', onVis);
   removeEventListener('pointermove', onPMove, true); removeEventListener('pointerup', onPUp, true); removeEventListener('pointercancel', onPUp, true);
-  LOBBY.shown = 0; LOBBY.sheet = null; HERO = null;
+  LOBBY.shown = 0; LOBBY.sheet = null; LOBBY.asked = 0; HERO = null;
   root?.remove(); root = null; R = null; KEYS.clear(); JOY.on = false; JOY.id = null;
   const h = host; host = null; h?.onExit?.();
 }
+// 2026-12-06 사용자: 레이드 · 빙고 레이스 등 시간 지키는 일이 시작되면 game.html이 부름 → 하던 판을 저장(이어 하기)하고 마을로
+export function survLeave() { if (!root) return; if (R && R.st !== 'result') snapSave(); survClose(); }
+// 일시정지 → 마을로: 판은 이 기기에 저장 (30분 안에 다시 들어오면 이어서 하시겠습니까?)
+function toTown() { snapSave(); const h = host; survClose(); h?.toast?.('💾 하던 판은 저장했어요. 30분 안에 다시 들어오면 이어서 할 수 있어요'); }
 function resize() {
   if (!root) return;
   // 2026-12-06 사용자: 휴대폰 기준으로만. PC · 가로 화면도 가운데 휴대폰 비율(9:16) 칸 하나, 양옆은 어둡게 + 치복 온라인 로고
@@ -237,6 +241,9 @@ async function lobby(tab) {
   if (LOBBY.tab === 'adm' && !ADM.d && !ADM.busy && !ADM.err) admLoad();
   if (LOBBY.sheet) sheetRender();
   host.bgm?.('town');
+  // 2026-12-06 사용자: 다시 들어왔는데 하던 판이 있으면 먼저 물어봄 (한 번만, '나중에'면 로비의 이어 하기 버튼으로)
+  if (snap && !LOBBY.asked) { LOBBY.asked = 1; const m = SV_MAP_BY[snap.map];
+    askIn('하던 판이 있어요. 이어서 하시겠습니까?', `${m?.n || ''} · ${SV_DIFF_BY[snap.diff]?.n || ''} · ${SV_CHAR_BY[snap.ch]?.n || ''} · ${fmtT(snap.R.t / (snap.R.k || 1))}부터`, '이어 하기', '나중에').then(ok => { if (ok && root && !R && snapGet(LOBBY.P)) resumeRun(snap); }); }
 }
 function lobbyClick(e, P, snap) {
   const q = s => e.target.closest(s);
@@ -480,10 +487,10 @@ function lobbyAdm() {
     <p class="sv-mute pad">판이 끝날 때 한 줄씩 저장 · 이 화면은 열거나 누를 때만 읽어요 (30초 기억)${D.cap ? ' · 기간 안 최근 5,000판만 셈' : ''}</p>`;
 }
 // 확인 창 (로비 안)
-function askIn(title, sub, ok) {
+function askIn(title, sub, ok, no = '취소') {
   return new Promise(res => {
     const el = document.createElement('div'); el.className = 'sv-ask';
-    el.innerHTML = `<div class="sv-askc" role="alertdialog"><b>${title}</b><small>${sub}</small><div><button type="button" class="sv-btn ghost" data-v="0">취소</button><button type="button" class="sv-btn main" data-v="1">${ok}</button></div></div>`;
+    el.innerHTML = `<div class="sv-askc" role="alertdialog"><b>${title}</b><small>${sub}</small><div><button type="button" class="sv-btn ghost" data-v="0">${no}</button><button type="button" class="sv-btn main" data-v="1">${ok}</button></div></div>`;
     el.onclick = e => { const v = e.target.closest('[data-v]')?.dataset.v; if (v == null && e.target !== el) return; el.remove(); res(v === '1'); };
     $('#svStage').append(el); el.querySelector('[data-v="1"]').focus();
   });
@@ -1185,10 +1192,12 @@ function pauseMenu() {
   $('#svLayer').innerHTML = `<div class="sv-dim"><div class="sv-lvbox sv-pbox"><h3>⏸ 일시정지</h3>
     <div class="sv-stat"><span>최대 체력 <b>${Math.round(S.hp)}</b></span><span>이동 속도 <b>${S.spd.toFixed(1)}</b></span><span>공격력 <b>+${Math.round(S.atk * 100)}%</b></span><span>쿨타임 <b>−${Math.round(S.cdr * 100)}%</b></span><span>범위 <b>+${Math.round(S.area * 100)}%</b></span><span>자석 <b>${S.mag.toFixed(1)}칸</b></span></div>
     ${R.w.filter(w => !w.evo && SV_EVO_OF[w.id]).length ? `<div class="sv-rcs"><h4>진화 조합</h4>${R.w.filter(w => !w.evo && SV_EVO_OF[w.id]).map(w => recipe(w.id)).join('')}<small>무기를 Lv.${SV_CFG.wMax}까지 올리고 짝 패시브를 가지면, ${SV_CFG.evoMin}분 뒤 엘리트 상자를 열 때 진화해요</small></div>` : ''}
-    <div class="sv-lvfoot"><button type="button" class="main" data-a="go">▶ 계속하기</button><button type="button" data-a="quit">🏳️ 포기하기</button></div></div></div>`;
+    <div class="sv-lvfoot"><button type="button" class="main" data-a="go">▶ 계속하기</button></div>
+    <div class="sv-lvfoot"><button type="button" data-a="town">🏘️ 마을로 <small>(판은 저장)</small></button><button type="button" data-a="quit">🏳️ 포기하기</button></div></div></div>`;
   $('#svLayer').onclick = e => {
     const a = e.target.closest('[data-a]')?.dataset.a;
     if (a === 'go') resume();
+    if (a === 'town') toTown();
     if (a === 'quit') { R.st = 'play'; finish(false, '포기했어요'); }
   };
 }

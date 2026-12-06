@@ -1638,6 +1638,21 @@ kbd.gk { display: inline-grid; place-items: center; min-width: 26px; height: 26p
 .ruletable { width: 100%; border-collapse: collapse; font-size: calc(13.5px * var(--fs)); }
 .ruletable td { padding: 7px 4px; border-top: 1px solid var(--line); vertical-align: top; }
 .ruletable td:first-child { font-weight: 700; white-space: nowrap; padding-right: 10px; }
+/* 2026-12-06 미니 게임(서바이버즈) 위 알림 띠 · 토스트도 게임 위로 */
+body.surv-on .toast { z-index: 9700; }
+#svAlert { position: fixed; left: 50%; transform: translateX(-50%); top: calc(112px + env(safe-area-inset-top, 0px)); z-index: 9600; width: min(400px, calc(100vw - 20px)); display: grid; gap: 6px; font-family: "IBM Plex Sans KR", sans-serif; }
+#svAlert[hidden] { display: none; }
+#svAlert .sva { display: flex; align-items: center; gap: 8px; background: #fdf5e2; color: #2b1f14; border: 3px solid #2b1f14; box-shadow: 0 4px 0 #2b1f14; border-radius: 14px; padding: 7px 8px 7px 10px; animation: svaIn .3s ease-out; }
+#svAlert .sva:not(.mine) { animation: svaIn .3s ease-out, svaGlow 1.4s ease-in-out infinite; }
+#svAlert .sva .i { font-size: 22px; line-height: 1; }
+#svAlert .sva .t { flex: 1; min-width: 0; display: grid; line-height: 1.25; }
+#svAlert .sva .t > b { font-size: 15px; font-weight: 900; }
+#svAlert .sva .t small { font-size: 12px; font-weight: 600; }
+#svAlert .sva button { border: 2px solid #2b1f14; border-radius: 10px; background: linear-gradient(#ffd86a, #ffb21e); color: #2b1f14; font: 900 14px "IBM Plex Sans KR", sans-serif; padding: 7px 10px; cursor: pointer; white-space: nowrap; box-shadow: 0 2px 0 #2b1f14; }
+#svAlert .sva button.x { background: transparent; border: 0; box-shadow: none; padding: 4px 6px; font-size: 14px; opacity: .6; }
+#svAlert .sva.mine { background: #e9f7e4; }
+@keyframes svaIn { from { transform: translateY(-8px); opacity: 0; } }
+@keyframes svaGlow { 50% { box-shadow: 0 4px 0 #2b1f14, 0 0 0 4px rgba(255, 178, 30, .55); } }
 .toast { position: fixed; left: 50%; top: calc(64px + env(safe-area-inset-top, 0px)); transform: translate(-50%, -12px); opacity: 0; z-index: 60; background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 12px; font-weight: 700; font-size: calc(14px * var(--fs)); transition: .25s; pointer-events: none; max-width: calc(100% - 32px); text-align: center; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
@@ -7367,6 +7382,7 @@ async function raidJoin(start) {
 }
 // 시작 5초 전: 하던 사냥·낚시를 정리하고 레이드 맵으로 (사냥터에서 왔으면 끝난 뒤 그 사냥터로)
 async function raidGo() {
+  if (RAIDQ.mine) survYield();   // 2026-12-06 미니 게임 중이면 판을 저장하고 나옴
   if (RD?.sa && RAIDQ.mine) saYield();   // 2026-11-28 사우나에 있으면 잠깐 나갔다가 끝나면 돌아옴
   const start = RAIDQ.mine; if (!start || RD || RAIDQ.going) return; RAIDQ.going = true;
   try {
@@ -7393,6 +7409,7 @@ setInterval(() => {
 // 이미 지나간 보스 공격은 맞은 것으로 치지 않음 (늦게 들어오거나 시작 시각 · 보스가 바뀔 때)
 function raidSkipPast() { if (!RD?.pat) return; const e = (srvNow() - RD.start) / 1000 + .3; RD.pat.forEach((p, i) => { if (p.at <= e) RD.hits.add(i); }); }
 function enterRaid(start, boss) {
+  survYield();
   if (RD?.sa) saYield();   // 2026-11-28 사우나에서 바로 들어가는 경우 (새로 고침 뒤 진행 중인 레이드 등)
   { const a = $('#raidAuto'); a.checked = true; $('#raidAutoL').hidden = false; document.body.classList.remove('raid-man'); }   // 2026-11-26 사용자: 들어갈 때는 늘 자동 전투
   DPURE = true;   // 2026-11-24 레이드는 기간제 버프 없이
@@ -7940,6 +7957,7 @@ async function bgJoin(start) {
   } catch (x) { toastErr(x); } finally { BGQ.busy = false; }
 }
 async function enterBingo(start) {
+  survYield();
   if (RD?.sa) saYield();
   if (RD) return;
   { const back = HT && !HT.ld && !HT.gd ? FIELDS.findIndex(f => f.id === HT.f?.id) : -1; try { if (back >= 0) localStorage.setItem('cbt-raidback', String(back)); else localStorage.removeItem('cbt-raidback'); } catch {} }   // 2026-12-03 끝난 뒤 하던 사냥터로 (레이드 · 잭팟과 같음)
@@ -8227,6 +8245,7 @@ async function jpJoin(start) {
   } catch (x) { toastErr(x); } finally { JPQ.busy = false; }
 }
 async function enterJump(start) {
+  survYield();
   if (RD?.sa) saYield();
   if (RD) return;
   { const back = HT && !HT.ld && !HT.gd ? FIELDS.findIndex(f => f.id === HT.f?.id) : -1; try { if (back >= 0) localStorage.setItem('cbt-raidback', String(back)); else localStorage.removeItem('cbt-raidback'); } catch {} }   // 2026-12-03 끝난 뒤 하던 사냥터로 (레이드 · 잭팟과 같음)
@@ -9395,6 +9414,7 @@ async function jkJoin(start) {
   } catch (x) { toastErr(x); } finally { JKQ.busy = false; }
 }
 async function enterJack(start) {
+  survYield();
   if (RD?.sa) saYield();
   if (RD || JKQ.entering) return; JKQ.entering = true;
   try {
@@ -15924,9 +15944,34 @@ async function survGo() {
     test: TEST_SRV, admin: !!me?.admin, sfx, bgm, api: (path, body) => api(path, body), uid: me?.uid,   /* 2026-12-06 3단계: 휘장 · 기록 · 랭킹은 서버 /api/surv */
     monImg: k => ART['mon-' + k] || null, art: k => ART[k] || null,
     drawPlayer: (g, x, y, o) => drawChar(g, x, y, { ...me, cls: o.cls, dir: o.dir, moving: o.moving, swing: 0, jz: 0, jfly: false, sit: -1, gsit: 0, fz: null, chs: null, tool: null, toolBusy: false, dance: false, dk: '', lie: 0, still: false, emote: null, brag: null }, o.t, o.s),
-    onExit: () => { SURV.on = false; if (PERF.el) PERF.el.style.display = ''; last = performance.now(); bgm('town'); },
+    toast: t => t && toast(t),
+    onExit: () => { SURV.on = false; document.body.classList.remove('surv-on'); survAlert(); if (PERF.el) PERF.el.style.display = ''; last = performance.now(); bgm('town'); },
   });
+  document.body.classList.add('surv-on'); survAlert();
 }
+// 2026-12-06 사용자: 미니 게임 중에도 레이드 · 빙고 레이스 · 점프 레이스 · 잭팟 레이드 알림
+// 모집 창은 게임 화면 뒤에 열려서 안 보임 → 게임 위 띠(#svAlert)에 남은 시간 + 참여 신청 버튼. 신청하면 게임은 그대로, 시작할 때 판을 저장하고 데려감 (survYield)
+function survYield() { if (SURV.on) { try { SURV.mod?.survLeave?.(); } catch (e) { showErr(e); } if (SURV.on) SURV.on = false; } }
+const SVA = { x: new Set() };   // ✕로 닫은 알림 (종류:시작 시각)
+function survAlert() {
+  let el = $('#svAlert');
+  if (!SURV.on) { if (el) el.hidden = true; return; }
+  if (!el) {
+    el = document.createElement('div'); el.id = 'svAlert'; el.setAttribute('role', 'status'); document.body.appendChild(el);
+    el.onclick = e => { const b = e.target.closest('[data-sva]'); if (!b) return; const [k, st, x] = b.dataset.sva.split(':'), start = +st;
+      if (x) { SVA.x.add(k + ':' + st); return survAlert(); }
+      sfx('click'); if (k === 'raid') raidJoin(start); if (k === 'bingo') bgJoin(start); if (k === 'jump') jpJoin(start); if (k === 'jack') jkJoin(start); };
+  }
+  const t = srvNow(), mmss = ms => { const l = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(l / 60)}:${String(l % 60).padStart(2, '0')}`; }, rows = [];
+  const add = (k, start, ico, name, left, mine, go) => { if (SVA.x.has(k + ':' + start)) return; rows.push(`<div class="sva${mine ? ' mine' : ''}"><span class="i">${ico}</span><span class="t"><b>${name}</b><small>${mine ? `✅ 신청 완료 · <b>${left}</b> 뒤 ${go} (하던 판은 저장돼요)` : `모집 중 · <b>${left}</b> 남음`}</small></span>${mine ? '' : `<button type="button" data-sva="${k}:${start}">참여 신청</button>`}<button type="button" class="x" data-sva="${k}:${start}:x" aria-label="닫기">✕</button></div>`); };
+  if (RAIDQ.open && RAIDQ.open > t) { const mine = RAIDQ.mine === RAIDQ.open; add('raid', RAIDQ.open, RB().i, `${RB().n} 레이드`, mmss(RAIDQ.open - (mine ? RAID_PRE : 0) - t), mine, '레이드로 가요'); }
+  if (BGQ.open && BGQ.open > t) add('bingo', BGQ.open, '🎱', BGN() + ' 레이스', mmss(BGQ.open - t), bgMine() === BGQ.open, '빙고 레이스로 가요');
+  if (JPQ.open && JPQ.open > t) add('jump', JPQ.open, '🦘', '점프 레이스', mmss(JPQ.open - t), jpMine() === JPQ.open, '점프 레이스로 가요');
+  if (JKQ.start && JKQ.left !== JKQ.start && t < (JKQ.end || JKQ.start + JACK.fight) - 1000) { const mine = jkMine() === JKQ.start || jkIsWin(); add('jack', JKQ.start, '💰', jkIsWin() ? '잭팟 레이드 (내가 당첨자!)' : '잭팟 레이드', mmss(JKQ.start - t), mine, '잭팟 맵으로 가요'); }
+  const html = rows.join(''); if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; iconize(el); }
+  el.hidden = !rows.length;
+}
+setInterval(survAlert, 500);
 function soonSheet(b, keep) {
   reopen = null;
   bsOpen(b, { tag: SOON[b.id] || '', body: `<div class="bs-card hero" style="text-align:center"><h4>🚧 준비 중이에요</h4><p class="muted">곧 열려요! 조금만 기다려 주세요.</p></div>`,
