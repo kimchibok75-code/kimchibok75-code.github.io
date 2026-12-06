@@ -17931,7 +17931,8 @@ function openLifeBag(tab = LB.tab, keep) {
       ? [['⚔️ 일반 전리품', m => m.type === '전리품'], ['👑 보스 소재', m => m.type === '보스 소재']]
       : [['🪵 나무', m => trees.has(m.id)], ['⛏️ 광석 · 보석', m => m.src === '채집' && !trees.has(m.id)], ['🎣🌾 낚시 · 농사', m => m.id === 'pearl' || m.id === 'fiber'], ['🛠️ 가공품', m => m.type === '가공품']];
     const raw = loot ? [] : ['wood', 'stone'].filter(k => (L.res?.[k] || 0) > 0);
-    const S2 = [...(raw.length ? [['🧱 기본 자원', raw]] : []), ...groups.map(([label, match]) => [label, MATS.filter(m => match(m) && matQty(me, m.id) > 0).map(m => m.id)]).filter(([, I]) => I.length)];
+    const G2 = groups.map(([label, match]) => [label, MATS.filter(m => match(m) && matQty(me, m.id) > 0).map(m => m.id)]).filter(([, I]) => I.length), PR = G2.filter(([t]) => t.includes('가공품'));   /* 2026-12-06 사용자: 가공품을 제일 위로 */
+    const S2 = [...PR, ...(raw.length ? [['🧱 기본 자원', raw]] : []), ...G2.filter(g => !PR.includes(g))];
     const all = S2.flatMap(([, I]) => I); if (!all.length) return head(loot ? '⚔️' : '🛠️', loot ? '전리품' : '제작 재료', '0', '종') + none(loot ? '전리품이 없어요 · 사냥터 · 전리품 던전에서 모아요' : '제작 재료가 없어요 · 벌목 · 채광으로 모아요');
     return head(loot ? '⚔️' : '🛠️', loot ? '전리품' : '제작 재료', nf(all.length), '종')
       + (all.includes(selK) ? matDet(selK) : '') + S2.map(([t, I]) => sec(t, `${I.length}종`, grid(I.map(matTile)))).join('');
