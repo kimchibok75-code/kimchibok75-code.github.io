@@ -1333,7 +1333,7 @@ function injectCss() {
 .sv-layer>*{pointer-events:auto}
 .sv-toast{position:absolute;left:50%;top:30%;transform:translateX(-50%);background:rgba(40,0,0,.78);color:#fff;font-weight:800;padding:10px 18px;border-radius:12px;pointer-events:none;animation:svPop .25s}
 @keyframes svPop{from{transform:translate(-50%,10px);opacity:0}}
-.sv-lobby{position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:#fbfcf7}
+.sv-lobby{position:absolute;inset:0;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;background:#fbfcf7}
 .sv-lh{display:flex;align-items:center;gap:10px;padding:max(14px,env(safe-area-inset-top)) 16px 12px;background:#3b6fd6;color:#fff}
 .sv-lh b{display:block;font-size:19px}.sv-lh small{opacity:.85;font-size:12px}
 .sv-x{margin-left:auto;border:0;border-radius:10px;padding:8px 14px;background:rgba(255,255,255,.2);color:#fff;font-weight:700;cursor:pointer;min-height:40px}
