@@ -210,7 +210,7 @@ export function accUnequipH(c, b, at, out, env, user) {
 // 2026-11-30 사용자: 여러 개 한 번에 {uuids: [...]} (예전 {uuid}도 됨, 한 번에 100개까지)
 export async function accDismantleH(c, b, at, out, env, user) {
   on(); const DB = env.DB, us = [...new Set((Array.isArray(b.uuids) ? b.uuids : [b.uuid]).map(x => String(x || '')).filter(Boolean))].slice(0, 100); if (!us.length) fail(400, '분해할 장신구를 골라 주세요');
-  const rows = (await DB.prepare(`SELECT uuid, tpl, data FROM mk_items WHERE owner = ? AND state IN ('bag', 'stored') AND uuid IN (${us.map(() => '?').join(',')})`).bind(user.id, ...us).all()).results;
+  const rows = []; for (let i = 0; i < us.length; i += 90) { const part = us.slice(i, i + 90); rows.push(...(await DB.prepare(`SELECT uuid, tpl, data FROM mk_items WHERE owner = ? AND state IN ('bag', 'stored') AND uuid IN (${part.map(() => '?').join(',')})`).bind(user.id, ...part).all()).results); }   // 2026-12-06 사용자: 100개를 고르면 오류 (D1은 한 문장에 값 100개까지 — 100 + 주인 = 101) → 90개씩 나눠 읽음
   if (rows.length !== us.length) fail(400, '분해할 수 없는 장신구가 있어요 (장착 · 매물 중이면 먼저 빼 주세요)');
   const back = {}, tx = [];
   for (const row of rows) { const d = JSON.parse(row.data || '{}'), rid = d.r || Object.values(REC_BY).find(r => r.out === row.tpl)?.id;
