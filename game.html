@@ -18625,6 +18625,7 @@ const SLOT_NM = { ring: '반지', neck: '목걸이', ear: '귀걸이', brace: '�
 const nf = v => Math.round(v || 0).toLocaleString(), man = v => (v >= 1e8 ? `${+(v / 1e8).toFixed(v % 1e8 ? 1 : 0)}억` : v >= 1e4 ? `${+(v / 1e4).toFixed(v % 1e4 && v < 1e5 ? 1 : 0)}만` : nf(v)), hhmm = t => { const d = new Date(t); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 const cfMax = r => Math.max(0, Math.min(qtyMaxOf(r), ...orderNeed(me, r, 1).map(q => (q.need ? Math.floor(q.have / q.need) : 1e9))));
 const foodFxHtml = F => `<span class="fd-fxl">${foodTxt(F).split(' · ').filter(Boolean).map(t => `<i>• ${esc(t)}</i>`).join('')}</span>`;   // 2026-12-02 사용자: 음식 효과를 장신구 옵션처럼 아래로 나열
+const lureTxt = id => { const L = LURES[id]; return L ? `${L.d} · 1개 = 1번` : ""; };   // 2026-12-06 생활 가방 리뉴얼 때 지워져서 레스토랑 소모품 설명이 멈추던 것 (0루트0 · 민들래 제보)
 function cfDesc(r) {
   if (r.furn) { const F = FURN_BY_H[r.out]; return `[가구] ${F.w}×${F.h}칸 ${F.layer === 'wall' ? '벽 장식' : F.layer === 'rug' ? '카펫' : '바닥'}`;   /* 2026-12-01 사용자: 구구절절 빼기 (자세한 건 목록 위 🎲 확률 보기) */ }
   if (r.acc) { const A = ACC_BY_C[r.out]; return `[${SLOT_NM[A.slot]}] ${ACC_FOCUS[A.focus] || ''}${r.hunt ? ' · 사냥 소재라 전투 옵션이 잘 나와요' : ''}`; }
