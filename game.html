@@ -3052,6 +3052,7 @@ a.iconbtn { color: inherit; text-decoration: none; }
 .lb3-dmgo { min-height: 34px; padding: 0 12px; border: 0; border-radius: 9px; background: #c4472f; color: #fff; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; } .lb3-dmgo:disabled { background: #e2c4bd; cursor: default; }
 .lb3-ck2 { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #d5dbcf; display: grid; place-items: center; color: transparent; font-size: 14px; font-weight: 900; } .lb3-ck2.on { border-color: #c4472f; background: #c4472f; color: #fff; }
 .lb3-fr.pick { border-color: #c4472f; background: #fff6f4; } .lb3-fr.off { opacity: .45; cursor: default; }
+@media (min-width: 761px) { .bs[data-b="lbag"] .lb3-frs:not(:has(.lb3-lu)) { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; } .bs[data-b="lbag"] .lb3-frs > .lb3-empty { grid-column: 1 / -1; } }   /* 2026-12-06 사용자: PC는 요리 · 전설 요리 · 가구 한 줄에 3개 */
 
 @media (min-width: 761px) {
   .lb3-grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); } .lb3-grid.lb3-g3 { grid-template-columns: repeat(3, minmax(0, 150px)); }
