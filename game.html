@@ -18524,8 +18524,11 @@ function marketSheet(b, keep, go) {
         history.scrollTop = MKT.sc?.mkhist || 0;
         if (innerWidth <= 760 && scrollBody) scrollBody.scrollTop = MKT.sc?.['mobile:history'] || 0;
       });
-      const qi = el.querySelector('#mkQty'); if (qi) { qi.addEventListener('change', () => mkSetQty(+qi.value)); qi.addEventListener('keydown', e => e.stopPropagation()); }
-      const pi = el.querySelector('#mkP'); if (pi) { pi.addEventListener('change', () => { const x = Math.floor(+pi.value); MKT.p = Number.isSafeInteger(x) && x > 0 ? x : null; reopen?.(); }); pi.addEventListener('keydown', e => e.stopPropagation()); }
+      /* 2026-12-06 사용자: 입력칸에서 바로 버튼을 누르면 change(=blur)가 창을 다시 그리는 중에 또 그려서 'innerHTML … blur' 오류 → 값만 바꾸고, 다시 그리기는 다음 차례에 · 버튼을 누르는 중이면 그 버튼이 그림 */
+      el.addEventListener('pointerdown', () => { MKT.pd = Date.now(); }, true);
+      const mkLater = inp => setTimeout(() => { if (inp.isConnected && Date.now() - (MKT.pd || 0) > 600) reopen?.(); }, 0);
+      const qi = el.querySelector('#mkQty'); if (qi) { qi.addEventListener('change', () => mkSetQty(+qi.value, () => mkLater(qi))); qi.addEventListener('keydown', e => e.stopPropagation()); }
+      const pi = el.querySelector('#mkP'); if (pi) { pi.addEventListener('change', () => { const x = Math.floor(+pi.value); MKT.p = Number.isSafeInteger(x) && x > 0 ? x : null; mkLater(pi); }); pi.addEventListener('keydown', e => e.stopPropagation()); }
       el.querySelector('[data-mk-cat]')?.addEventListener('change', e => mkChooseBuyCategory(e.target.value));
       el.querySelector('[data-mk-scat]')?.addEventListener('change', e => mkChooseSellCategory(e.target.value));
       const so = el.querySelector('[data-x2="sortu"]'); if (so) so.addEventListener('change', () => { const v = so.value; MKT.f.sort = v.slice(0, -1); MKT.f.unit = +v.slice(-1); mkApply(); });
@@ -18596,9 +18599,9 @@ function marketSheet(b, keep, go) {
         await mkLoad(); return reopen?.(); }
     }, keep);
 }
-function mkSetQty(q) {   // 수량을 바꾸면 개당 가격을 그대로 두고 총액 · 허용 범위 · 수수료를 다시 계산
+function mkSetQty(q, redraw) {   // 수량을 바꾸면 개당 가격을 그대로 두고 총액 · 허용 범위 · 수수료를 다시 계산
   const S0 = MKT.sel; if (!S0) return; const mx = S0.kind === 'stack' ? Math.min(S0.have, MK.qtyMax) : 1, q0 = Math.max(1, Math.floor(MKT.qty) || 1), q1 = Math.max(1, Math.min(mx, Math.floor(q) || 1));
-  if (MKT.p != null) MKT.p = Math.round(MKT.p / q0 * q1); MKT.qty = q1; reopen?.();
+  if (MKT.p != null) MKT.p = Math.round(MKT.p / q0 * q1); MKT.qty = q1; if (redraw) redraw(); else reopen?.();
 }
 // ── 2026-11-25 생활 4단계: 공방 · 세공소 (가공 · 장신구 제작, 공용 대기열) · 내 장신구 (장착 칸 · 가방 · 보관함 · 분해)
 const CRS = { sel: {}, n: 1, acc: null, busy: false, cat: 'all' };   // sel[건물] = 고른 제작법 id
