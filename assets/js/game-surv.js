@@ -1092,29 +1092,48 @@ function evolve(w) {
   stats(); slotsHtml(); host.sfx?.('jobUp');
   fxPush({ k: 'lvl', x: R.x, y: R.y, t: 0, life: 1.2 }); burst(R.x, R.y - .8, (WCOL[w.id] || [])[1] || '#ffd45a', 50, 7, 1.1, .3, 3); R.flash = .15;
 }
+// 2026-12-06 사용자: 상자 = 룰렛. 기본 3개 · 운 좋으면 5개를 한 단계씩 올림 (진화 준비된 무기가 있고 6분 뒤 상자면 진화가 먼저)
+const SV_CHEST = { base: 3, lucky: 5, p: .2 };
+function chestRoll(it) {
+  const n = Math.random() < SV_CHEST.p ? SV_CHEST.lucky : SV_CHEST.base, out = [];
+  for (let i = 0; i < n; i++) {
+    const ev = it.evo ? evoReady() : [];
+    if (ev.length) { const w = ev[Math.floor(Math.random() * ev.length)], E = SV_EVOS[SV_EVO_OF[w.id]]; evolve(w); out.push({ i: E.i, n: E.n, tag: '진화!', evo: 1 }); continue; }
+    const ups = [...R.w.filter(w => !w.evo && w.lv < SV_CFG.wMax).map(w => ({ t: 'w', id: w.id, lv: w.lv })), ...R.p.filter(p => p.lv < SV_CFG.pMax).map(p => ({ t: 'p', id: p.id, lv: p.lv }))];
+    if (ups.length) { const o = ups[Math.floor(Math.random() * ups.length)], D = o.t === 'w' ? SV_WEAPONS[o.id] : SV_PASSIVES[o.id]; applyPick(o); out.push({ i: D.i, n: D.n, tag: `Lv.${o.lv} → ${o.lv + 1}`, pas: o.t === 'p' }); continue; }
+    R.hp = Math.min(R.S.hp, R.hp + R.S.hp * .15); out.push({ i: '🍖', n: '체력 회복', tag: '+15%' });
+  }
+  return { n, out };
+}
 function openChest(it) {
   R.st = 'chest'; KEYS.clear(); JOY.on = false; JOY.id = null; $('#svJoy').hidden = true; host.sfx?.('gacha');
   burst(it.x, it.y - .5, '#ffd45a', 30, 5, .8, .25, 2);
-  const list = it.evo ? evoReady() : [];
-  let body, pickEvo = null;
-  if (list.length > 1) {
-    pickEvo = list;
-    body = `<p class="sv-why">진화할 무기를 하나 골라요</p><div class="sv-cards">${list.map((w, i) => { const E = SV_EVOS[SV_EVO_OF[w.id]], D = SV_WEAPONS[w.id]; return `<button type="button" class="sv-card evo" data-i="${i}"><span class="sv-ci">${E.i}</span><div><b>${E.n} <span class="sv-lvtag">진화</span></b><small>${E.d}</small><i class="sv-evo">${D.i} ${D.n} + ${SV_PASSIVES[E.pa].i} ${SV_PASSIVES[E.pa].n}</i></div><em>${i + 1}</em></button>`; }).join('')}</div>`;
-  } else if (list.length === 1) {
-    const w = list[0], E = SV_EVOS[SV_EVO_OF[w.id]], D = SV_WEAPONS[w.id]; evolve(w);
-    body = `<div class="sv-evobig"><span>${E.i}</span><b>${E.n}</b><small>${E.d}</small><i class="sv-evo">${D.i} ${D.n} + ${SV_PASSIVES[E.pa].i} ${SV_PASSIVES[E.pa].n}</i></div>`;
-  } else {
-    const ups = [...R.w.filter(w => !w.evo && w.lv < SV_CFG.wMax).map(w => ({ t: 'w', id: w.id })), ...R.p.filter(p => p.lv < SV_CFG.pMax).map(p => ({ t: 'p', id: p.id }))];
-    if (ups.length) { const o = ups[Math.floor(Math.random() * ups.length)]; body = `<p class="sv-why">${it.evo ? '진화 조합(무기 Lv.6 + 짝 패시브)을 채운 무기가 아직 없어서, 대신 하나를 한 단계 올려 줬어요' : `진화는 ${SV_CFG.evoMin}분부터 열려요. 이 상자는 가진 것 하나를 한 단계 올려 줬어요`}</p><div class="sv-cards">${cardHtml(o, 0).replace('<em>1</em>', '')}</div>`; applyPick(o); }
-    else { R.hp = Math.min(R.S.hp, R.hp + R.S.hp * .25); body = `<p class="sv-why">더 키울 게 없어서 체력을 25% 채웠어요</p>`; }
-  }
+  const { n, out } = chestRoll(it), lucky = n > SV_CHEST.base, pool = [...Object.values(SV_WEAPONS), ...Object.values(SV_PASSIVES)].map(d => d.i);
+  const tok = (R.chestTok = (R.chestTok || 0) + 1), live = () => R && R.st === 'chest' && R.chestTok === tok;
+  $('#svLayer').innerHTML = `<div class="sv-dim"><div class="sv-lvbox sv-chest"><h3>🎁 보물 상자</h3>
+    <div class="sv-cnt" id="svCnt"><b>?</b><small>개 강화</small></div>
+    <div class="sv-roul${n > 3 ? ' five' : ''}" id="svRoul" hidden>${out.map((o, k) => `<div class="sv-rs spin" data-k="${k}"><span class="ic">${pool[k % pool.length]}</span><b></b><small></small></div>`).join('')}</div>
+    <div class="sv-lvfoot"><button type="button" class="main" data-a="ok" disabled>돌리는 중…</button></div></div></div>`;
+  const cnt = $('#svCnt'), roul = $('#svRoul'), okB = root.querySelector?.('.sv-chest [data-a="ok"]');
+  let stopped = 0, step = 0, done = false;
+  const reveal = k => { const el = roul.querySelector?.(`[data-k="${k}"]`), o = out[k]; if (!el) return; el.className = 'sv-rs' + (o.evo ? ' evo' : o.pas ? ' pas' : ''); el.innerHTML = `<span class="ic">${o.i}</span><b>${o.n}</b><small>${o.tag}</small>`; host.sfx?.(o.evo ? 'jobUp' : 'buy'); };
+  const finishAnim = () => { if (done) return; done = true; cnt.className = 'sv-cnt' + (lucky ? ' lucky' : ''); cnt.innerHTML = `<b>${n}</b><small>개 강화${lucky ? ' · 대박!' : ''}</small>`; roul.hidden = false; for (let k = stopped; k < n; k++) reveal(k); stopped = n; if (okB) { okB.disabled = false; okB.textContent = '확인'; } };
+  // 1) 몇 개? 3 ↔ 5 번갈아 깜빡 → 멈춤  2) 칸마다 아이콘이 파바박 돌다 하나씩 멈춤
+  const tick = () => {
+    if (!live() || done) return; step++;
+    if (step <= 14) { const v = step === 14 ? n : (step % 2 ? 5 : 3); cnt.innerHTML = `<b>${v}</b><small>개 강화${step === 14 && lucky ? ' · 대박!' : ''}</small>`; if (step === 14) { cnt.className = 'sv-cnt' + (lucky ? ' lucky' : ''); roul.hidden = false; host.sfx?.(lucky ? 'reveal' : 'coin'); } else host.sfx?.('click'); return setTimeout(tick, 40 + step * 7); }
+    for (let k = stopped; k < n; k++) { const el = roul.querySelector?.(`[data-k="${k}"] .ic`); if (el) el.textContent = pool[Math.floor(Math.random() * pool.length)]; }
+    if (step % 2 === 0) host.sfx?.('click');
+    if (step > 20 && (step - 20) % 5 === 0) { reveal(stopped++); if (stopped >= n) return finishAnim(); }
+    setTimeout(tick, 55);
+  };
+  setTimeout(tick, 250);
   R.lockAt = performance.now();
-  $('#svLayer').innerHTML = `<div class="sv-dim"><div class="sv-lvbox sv-chest"><h3>🎁 상자 열기</h3>${body}${pickEvo ? '' : '<div class="sv-lvfoot"><button type="button" class="main" data-a="ok">확인</button></div>'}</div></div>`;
-  const done = () => { if (R.queue > 0) levelUp(); else resume(); };
+  const close = () => { if (R.queue > 0) levelUp(); else resume(); };
   $('#svLayer').onclick = e => {
     if (performance.now() - R.lockAt < 250) return;
-    if (pickEvo) { const c = e.target.closest('.sv-card'); if (!c) return; evolve(pickEvo[+c.dataset.i]); return done(); }
-    if (e.target.closest('[data-a="ok"]')) done();
+    if (!done) return finishAnim();   // 누르면 바로 결과
+    if (e.target.closest('[data-a="ok"]')) close();
   };
 }
 
@@ -1792,6 +1811,17 @@ function injectCss() {
 .sv-boss{background:#2b1f14;border:2px solid #ff8a5c}
 .sv-slots span{background:#fffaf0;border:2px solid #2b1f14}.sv-slots span.p{border-color:#6a35a8}.sv-slots span.e{background:rgba(43,31,20,.35);border-color:rgba(255,250,240,.4)}
 .sv-slots b{background:#2b1f14}
+.sv-cnt{display:flex;align-items:baseline;justify-content:center;gap:4px;padding:6px 0}
+.sv-cnt b{font-size:46px;font-weight:900;line-height:1;color:#2b1f14;min-width:36px;text-align:center}.sv-cnt small{font-size:18px;font-weight:800;color:#7a6650}
+.sv-cnt.lucky b{color:#d0451a;text-shadow:0 3px 0 #ffc23a}.sv-cnt.lucky small{color:#d0451a}
+.sv-roul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.sv-roul[hidden]{display:none}
+.sv-roul.five{grid-template-columns:repeat(6,minmax(0,1fr))}.sv-roul.five .sv-rs{grid-column:span 2}.sv-roul.five .sv-rs:nth-child(4){grid-column:2/span 2}
+.sv-rs{display:grid;justify-items:center;gap:2px;text-align:center;background:#fffaf0;border:2px solid #2b1f14;border-radius:12px;box-shadow:0 3px 0 #2b1f14;padding:8px 4px;min-height:96px;align-content:center}
+.sv-rs .ic{font-size:32px;line-height:1.1}.sv-rs b{font-size:14px;line-height:1.2}.sv-rs small{font-size:13px;font-weight:700;color:#2f5fc0}
+.sv-rs.spin{background:#2b1f14}.sv-rs.spin .ic{filter:blur(.6px)}
+.sv-rs.pas small{color:#6a35a8}.sv-rs.evo{background:#f3e6ff;animation:svPopIn .35s}.sv-rs.evo small{color:#c0432a}
+.sv-rs:not(.spin){animation:svPopIn .25s}
+@keyframes svPopIn{from{transform:scale(1.25)}to{transform:none}}
 .sv-toast{background:#fdf5e2;color:#2b1f14;border:3px solid #2b1f14;box-shadow:0 4px 0 #2b1f14;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
 `;
   document.head.append(st);
