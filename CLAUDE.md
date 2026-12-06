@@ -6,6 +6,10 @@
 >
 > **2026-12-06 #120 배포** (Worker 40fa53b9-abd9-4aeb-b857-77ed6ceec879 · Pages c00e17bd · 소스 1d8c140 · 배포 전 D1 북마크 00000385-00022eef-00005139-ed699eb14db4f2439d97b5985936233f, 다음 번호 #121, 같은 날 사이트만 다시 Pages 7d52f149 · 소스 68628b6: PC 생활 가방 줄 3칸 · 장신구 채팅 자랑 abrag): 가방 → 장비 🎨 스킨 탭 (캐릭터창 스킨 탭 · 생활 도구 스킨 칸 없앰, 스킨 프리셋 5칸 무료 `SKIN_PRESET.free` · lsk 포함, 서버 /api/skinpreset/del · /api/lskin/apply) · 생활 가방 lb3 새로 (공용 부품 head · tile · det · 요리/전설 요리/가구 줄 목록 `.lb3-fr` · 옵션 검색 `data-lbq` · 가구 분해 `.lb3-dmbar` · 가구 아이콘 빈 곳 자르기 `furnIco`/`furnTrim` · 가방 안 자동 판매 `data-as`) · 길드 시세 `/api/guild/price` (guildPrice, 최근 10건) · **주문 제작 대표 옵션이 공격력으로 돌아가던 것 = `form.elements.item`은 HTMLCollection의 item() 함수 → `namedItem('item')`** (폼 칸 이름을 item으로 짓지 말 것) · 테스트 서버 `/api/life/devfill` (전설 요리 · 가구 소환)
 >
+> **2026-12-06 클로드AI 오늘 낮 채팅 복기** (Worker 09cc8829-3cfd-44d5-9e8f-697f39030566 · 게임 서버만 · 배포 전 D1 북마크 00000386-0001d8c9-00005139-83a21b0ebda530f671dc9abbb991998a): bot-talk 새 주제 mayor(시장님 미워요 해봐) · stealcnt(몇 번 훔쳤어) · thumbs(👍 · 따봉) · cgme(나 축하해) · visit(면회) · gdeliver(제출했어) · gwhy(목재 왜 시켜) · lookup(알아봐) · hate(싫다) · legsell(전설 물고기 팔아줘), quiet에 시끄러 · 닥쳐, praise에 잘 배웠네, remember에 알겠어? · 는거야 (길어도 hard 대신 `REM_RE`), askcg가 '클로드야 빈이님'을 이름으로 잡던 것. 비교: 오늘 370줄 중 17 · 예전 3일 6,220줄 중 6 바뀜
+>
+> **2026-12-06 가구 100개 넘게 분해 오류** (Worker 44bf8709-0ab8-4ae7-9fad-acc80e74a3b2 · Pages 1fba2b5c · 배포 전 D1 북마크 00000386-0001cbf7-00005139-5e3f8707c2b20212e16ee160b26d536e): D1은 한 문장에 값 100개까지 → craft.js accDismantleH가 90개씩 나눠 읽음, 생활 가방 분해는 100개씩 나눠 보냄
+>
 > **2026-12-06 경매장 등록 오류** (Pages f1e276a6, 사이트만): 가격 · 수량 입력칸에서 바로 버튼을 누르면 change(blur)가 창을 다시 그리는 도중 또 그려 'innerHTML … blur' 오류 → 값만 바꾸고 다시 그리기는 `mkLater`(다음 차례, 버튼 누르는 중이면 안 함, `MKT.pd`)
 >
 > **2026-12-06 긴급: 레스토랑 소모품 오류** (Pages ff78e01b, 사이트만): 생활 가방 리뉴얼(f66d20d) 때 `lureTxt`가 지워져 레스토랑 미끼 · 비료 설명(cfDesc)이 'lureTxt is not defined'로 멈추고, 그 요리가 골라진 채면 레스토랑이 안 열림 → 되살림. **올린 것은 채팅창 투명도(e36d531, 아직 승인 전)를 뺀 임시 사본** (8206d16 + 고침). 그 뒤 사용자 "올려" → 채팅창 투명도까지 Pages 33b1c0ae (채팅 설정 ⚙️ 슬라이더 `CBG` · `--chat-bg` · `.chat-thin`, 이 기기 cbt-chatbg)
