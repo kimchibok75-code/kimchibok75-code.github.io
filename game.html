@@ -18010,7 +18010,7 @@ function openLifeBag(tab = LB.tab, keep) {
         <button type="button" class="lb3-feat" data-x="kuse:${F.id}">${on ? '다시<br>먹기' : '먹기'}</button>
         ${open ? `<div class="lb3-fmore"><span>가진 수 <b>${nf(x.n)}개</b>${exOf(F) ? ` · 먼저 끝나는 ${nf(L.fexp[F.id][0][1])}개 ${esc(wearTxt(exOf(F)))}` : ''}</span><span><button type="button" class="lb3-mini" data-x="fdrop1:${F.id}">1개 버리기</button>${x.n > 1 ? `<button type="button" class="lb3-mini" data-x="fdropall:${F.id}">모두 버리기</button>` : ''}</span></div>` : ''}</div>`; };
     const chips = FD_CAT.filter(([k2]) => !k2 || has.has(k2)).map(([k2, t2]) => `<button type="button" class="${FDS.cat === k2 ? 'on' : ''}" data-x="fcat:${k2}">${t2}</button>`).join('');
-    return head('🍲', '요리', nf(items.reduce((a, x) => a + x.n, 0)), '개', `<div class="lb3-stat"><span>먹는 중 <b>${act3.length} / ${FOOD_SLOTS}</b></span><span>한 번에 ${FOOD_SLOTS}종까지 효과 · ${WEAR.foodDays}일 안에 먹어요</span>${itip(`요리는 최대 ${FOOD_SLOTS}종까지 효과가 적용돼요. 같은 요리를 다시 먹으면 남은 시간은 처음부터 시작해요. 자리가 없으면 끝낼 효과를 골라요. 보통 요리 ${FOOD_MIN}분이고 접속을 끊어도 시간이 흘러요. 요리는 만든 때(받은 때)부터 ${WEAR.foodDays}일 안에 먹어야 해요.`)}</div>`)
+    return head('🍲', '요리', nf(items.reduce((a, x) => a + x.n, 0)), '개')
       + sec('😋 먹는 중', `${act3.length} / ${FOOD_SLOTS}`, act3.length ? `<div class="lb3-frs">${eating}</div>` : '<p class="lb3-empty">지금 먹는 요리가 없어요 · 아래에서 먹기를 눌러요</p>')
       + (items.length ? sec('🍲 내 요리', `${items.length}종`, `<div class="lb3-cats">${chips}</div><div class="lb3-frs" data-sc="food">${shown.map(row).join('') || '<p class="lb3-empty">이 종류는 없어요</p>'}</div>`) : none('요리가 없어요 · 레스토랑에서 만들어요'));
   };
