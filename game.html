@@ -1643,16 +1643,15 @@ body.surv-on .toast { z-index: 9700; }
 #svAlert { position: fixed; left: 50%; transform: translateX(-50%); top: calc(112px + env(safe-area-inset-top, 0px)); z-index: 9600; width: min(400px, calc(100vw - 20px)); display: grid; gap: 6px; font-family: "IBM Plex Sans KR", sans-serif; }
 #svAlert[hidden] { display: none; }
 #svAlert .sva { display: flex; align-items: center; gap: 8px; background: #fdf5e2; color: #2b1f14; border: 3px solid #2b1f14; box-shadow: 0 4px 0 #2b1f14; border-radius: 14px; padding: 7px 8px 7px 10px; animation: svaIn .3s ease-out; }
-#svAlert .sva:not(.mine) { animation: svaIn .3s ease-out, svaGlow 1.4s ease-in-out infinite; }
 #svAlert .sva .i { font-size: 22px; line-height: 1; }
 #svAlert .sva .t { flex: 1; min-width: 0; display: grid; line-height: 1.25; }
 #svAlert .sva .t > b { font-size: 15px; font-weight: 900; }
 #svAlert .sva .t small { font-size: 12px; font-weight: 600; }
+#svAlert .sva .lt { font-variant-numeric: tabular-nums; }
 #svAlert .sva button { border: 2px solid #2b1f14; border-radius: 10px; background: linear-gradient(#ffd86a, #ffb21e); color: #2b1f14; font: 900 14px "IBM Plex Sans KR", sans-serif; padding: 7px 10px; cursor: pointer; white-space: nowrap; box-shadow: 0 2px 0 #2b1f14; }
 #svAlert .sva button.x { background: transparent; border: 0; box-shadow: none; padding: 4px 6px; font-size: 14px; opacity: .6; }
 #svAlert .sva.mine { background: #e9f7e4; }
 @keyframes svaIn { from { transform: translateY(-8px); opacity: 0; } }
-@keyframes svaGlow { 50% { box-shadow: 0 4px 0 #2b1f14, 0 0 0 4px rgba(255, 178, 30, .55); } }
 .toast { position: fixed; left: 50%; top: calc(64px + env(safe-area-inset-top, 0px)); transform: translate(-50%, -12px); opacity: 0; z-index: 60; background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 12px; font-weight: 700; font-size: calc(14px * var(--fs)); transition: .25s; pointer-events: none; max-width: calc(100% - 32px); text-align: center; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
@@ -15962,13 +15961,15 @@ function survAlert() {
       if (x) { SVA.x.add(k + ':' + st); return survAlert(); }
       sfx('click'); if (k === 'raid') raidJoin(start); if (k === 'bingo') bgJoin(start); if (k === 'jump') jpJoin(start); if (k === 'jack') jkJoin(start); };
   }
-  const t = srvNow(), mmss = ms => { const l = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(l / 60)}:${String(l % 60).padStart(2, '0')}`; }, rows = [];
-  const add = (k, start, ico, name, left, mine, go) => { if (SVA.x.has(k + ':' + start)) return; rows.push(`<div class="sva${mine ? ' mine' : ''}"><span class="i">${ico}</span><span class="t"><b>${name}</b><small>${mine ? `✅ 신청 완료 · <b>${left}</b> 뒤 ${go} (하던 판은 저장돼요)` : `모집 중 · <b>${left}</b> 남음`}</small></span>${mine ? '' : `<button type="button" data-sva="${k}:${start}">참여 신청</button>`}<button type="button" class="x" data-sva="${k}:${start}:x" aria-label="닫기">✕</button></div>`); };
+  // 2026-12-07 사용자: 1초마다 띠 전체를 다시 그려서(등장 효과가 매번 다시) 정신없었음 → 띠는 내용이 바뀔 때만 만들고, 남은 시간 글자만 고침
+  const t = srvNow(), mmss = ms => { const l = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(l / 60)}:${String(l % 60).padStart(2, '0')}`; }, rows = [], times = [];
+  const add = (k, start, ico, name, left, mine, go) => { if (SVA.x.has(k + ':' + start)) return; times.push(left); rows.push(`<div class="sva${mine ? ' mine' : ''}"><span class="i">${ico}</span><span class="t"><b>${name}</b><small>${mine ? `✅ 신청 완료 · <b class="lt"></b> 뒤 ${go} (하던 판은 저장돼요)` : `모집 중 · <b class="lt"></b> 남음`}</small></span>${mine ? '' : `<button type="button" data-sva="${k}:${start}">참여 신청</button>`}<button type="button" class="x" data-sva="${k}:${start}:x" aria-label="닫기">✕</button></div>`); };
   if (RAIDQ.open && RAIDQ.open > t) { const mine = RAIDQ.mine === RAIDQ.open; add('raid', RAIDQ.open, RB().i, `${RB().n} 레이드`, mmss(RAIDQ.open - (mine ? RAID_PRE : 0) - t), mine, '레이드로 가요'); }
   if (BGQ.open && BGQ.open > t) add('bingo', BGQ.open, '🎱', BGN() + ' 레이스', mmss(BGQ.open - t), bgMine() === BGQ.open, '빙고 레이스로 가요');
   if (JPQ.open && JPQ.open > t) add('jump', JPQ.open, '🦘', '점프 레이스', mmss(JPQ.open - t), jpMine() === JPQ.open, '점프 레이스로 가요');
   if (JKQ.start && JKQ.left !== JKQ.start && t < (JKQ.end || JKQ.start + JACK.fight) - 1000) { const mine = jkMine() === JKQ.start || jkIsWin(); add('jack', JKQ.start, '💰', jkIsWin() ? '잭팟 레이드 (내가 당첨자!)' : '잭팟 레이드', mmss(JKQ.start - t), mine, '잭팟 맵으로 가요'); }
   const html = rows.join(''); if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; iconize(el); }
+  el.querySelectorAll('.lt').forEach((b, i) => { if (b.textContent !== times[i]) b.textContent = times[i]; });
   el.hidden = !rows.length;
 }
 setInterval(survAlert, 500);
