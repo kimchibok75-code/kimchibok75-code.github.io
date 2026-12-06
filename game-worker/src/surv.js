@@ -92,7 +92,7 @@ async function end(env, user, P, ver, b, local) {
   const T = Math.max(0, Math.min(SV_RUN.sec, Number(b.t) || 0, (wall + 5) / k));
   const bossSec = Math.max(0, Math.min(SV_RUN.boss, Number(b.boss) || 0));
   const clear = !!b.clear && T >= SV_RUN.sec - 1 && wall + 5 >= (SV_RUN.sec * k + bossSec) * .95;
-  const K = Math.max(0, Math.min(SV_RUN.maxKills, Math.floor(Number(b.kills) || 0), Math.floor(T * 7 + 20)));   // 1초에 7마리 넘게는 못 잡음 (생성 상한)
+  const K = Math.max(0, Math.min(SV_RUN.maxKills, Math.floor(Number(b.kills) || 0), Math.floor(T * 12 + 20)));   // 1초에 12마리 넘게는 못 잡음 (생성 상한, 2026-12-06 몬스터 늘림)
   const E = Math.max(0, Math.min(SV_RUN.maxElite, Math.floor(Number(b.elite) || 0), Math.floor(T / 180)));   // 3 · 6 · 9 · 12분
   const lv = Math.max(1, Math.min(80, Math.floor(Number(b.lv) || 1)));
   const pick = (a, ids) => (Array.isArray(a) ? [...new Set(a.map(String))].filter(x => ids.includes(x)) : []);

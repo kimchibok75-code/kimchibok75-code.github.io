@@ -17,7 +17,8 @@ export const SV_CFG = {
 };
 // 시험 조정 (기획안 값 그대로면 Lv.1 무기 하나가 0~3분 몰이를 못 따라가 봇 시험에서 3분 안에 쓰러짐):
 //   무기 피해 ×1.6 · 일반 적 생성 ×0.6 · 이동 ×1.15 (2026-12-06 사용자 '답답함'). 기획안 값으로 되돌리려면 모두 1 (boss = 최종 보스 체력 배율)
-export const SV_TUNE = { dmg: 1.6, spawn: .6, boss: 1, spd: 1.15 };
+//   2026-12-06 사용자: 몬스터가 너무 적어 재미가 없음 → 몰이 느낌 (생성 ×1.2 · 화면 상한 ×1.6, 한 마리는 조금 약하게 hp ×0.8 · 경험치 ×0.8로 성장 속도는 비슷하게)
+export const SV_TUNE = { dmg: 1.6, spawn: 1, cap: 1.4, hp: .7, xp: 1, boss: 1, spd: 1.15 };
 // 성장 프로필 (Lv.1 기준 배율, 누적 곱 아님): A 근접 파동 [피해, 범위, 쿨] · B 발사체 [피해, 발수 +, 쿨] · C 지점 [피해, 대상 +, 쿨] · D 지속 [피해, 지속, 쿨]
 const PROF = {
   A: [[1, 1, 1], [1.3, 1, 1], [1.3, 1.25, 1], [1.6, 1.25, .9], [1.9, 1.4, .9], [2.2, 1.5, .8]],
@@ -570,7 +571,7 @@ function step(dt) {
 const minute = () => R.t / 60 / R.k;   // 웨이브 · 배율은 '실제 분' 기준 (짧은 판은 5배 빨리)
 function wave() { const m = minute(); return SV_WAVES.find(w => m < w[0]) || SV_WAVES[SV_WAVES.length - 1]; }
 function spawn(dt) {
-  const [, rate, mix, cap] = wave(), alive = R.en.filter(e => !e.elite).length;
+  const [, rate, mix, cap0] = wave(), cap = Math.round(cap0 * SV_TUNE.cap), alive = R.en.filter(e => !e.elite).length;
   R.acc += rate * SV_TUNE.spawn * R.diff.spawn * dt / R.k * (R.k < 1 ? .6 : 1);   // 짧은 판은 조금 덜 (시험용)
   if (alive >= cap) { R.acc = Math.min(R.acc, rate); return; }
   let n = alive; while (R.acc >= 1 && n < cap) { R.acc -= 1; if (spawnOne(pick(mix))) n++; }
@@ -587,7 +588,7 @@ function spawnPos(dMin = SV_CFG.spawnMin, dMax = SV_CFG.spawnMax) {
   return null;
 }
 function mkEnemy(k, x, y, o = {}) {
-  const E = SV_ENEMIES[k], m = minute(), hm = (1 + .11 * m) * (o.hpK || 1) * R.diff.hp * (1 + .08 * R.mi), dm = (1 + .045 * m) * R.diff.dmg * (1 + .05 * R.mi);   // 뒤 맵일수록 조금씩 셈
+  const E = SV_ENEMIES[k], m = minute(), hm = (1 + .11 * m) * (o.hpK || 1) * (k === 'elite' ? 1 : SV_TUNE.hp) * R.diff.hp * (1 + .08 * R.mi), dm = (1 + .045 * m) * R.diff.dmg * (1 + .05 * R.mi);   // 뒤 맵일수록 조금씩 셈
   const e = { id: ++R.eid, k, E, img: R.map.m[k === 'chick' ? 'summon' : k] || E.img, x, y, hp: E.hp * hm, max: E.hp * hm, dmg: E.dmg * dm, spd: E.spd, r: E.r, hit: 0, slow: 0, slowP: 0, seed: Math.random() * 9, st: 'walk', st2: 0, cd: 1 + Math.random() * 2, ...o };
   R.en.push(e); return e;
 }
@@ -709,7 +710,7 @@ function kill(e) {
   if (e.summoned) { if (R.pt.length < 500) burst(e.x, e.y - .3, '#fff4dc', 3, 2, .3, .12); return; }   // 불려 나온 적은 경험치 · 처치 수 없음
   R.kills++;
   if (R.pt.length < 500) burst(e.x, e.y - .3, '#fff4dc', 4, 2, .35, .14, .6);
-  gem(e.x, e.y, e.E.xp);
+  gem(e.x, e.y, e.elite ? e.E.xp : e.E.xp * SV_TUNE.xp);
   if (e.elite) { R.eliteK = (R.eliteK || 0) + 1; R.items.push({ k: 'chest', x: e.x, y: e.y, t: 0, evo: minute() >= SV_CFG.evoMin ? 1 : 0 }); fxPush({ k: 'boom', x: e.x, y: e.y, r: 2.5, t: 0, life: .7 }); burst(e.x, e.y - 1, '#ffd45a', 30, 6, .8, .3, 2); host.sfx?.('reveal'); return; }
   const r = Math.random();
   if (r < DROP.food) item('food', e.x, e.y); else if (r < DROP.food + DROP.magnet) item('magnet', e.x, e.y); else if (r < DROP.food + DROP.magnet + DROP.bomb) item('bomb', e.x, e.y);

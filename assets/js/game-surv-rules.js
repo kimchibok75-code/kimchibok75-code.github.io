@@ -77,7 +77,7 @@ export const SV_ACH = [
   { id: 'a09', n: '모든 맵 일반 클리어', g: 800, ok: P => SV_MAPS.every(m => P.rec[m.id + ':normal']?.c > 0) },
   { id: 'a10', n: '영구 특성 하나 최고 단계', g: 150, ok: P => Object.values(P.tal || {}).some(l => l >= SV_TALENT_MAX) },
 ];
-export const SV_RUN = { minSec: 120, failK: .6, maxKills: 3000, maxElite: 4, sec: 900, boss: 120, expire: 3 * 3600e3, log: 30 };
+export const SV_RUN = { minSec: 120, failK: .6, maxKills: 6000, maxElite: 4, sec: 900, boss: 120, expire: 3 * 3600e3, log: 30 };
 
 // 빈 프로필 (서버에 하나: surv.data)
 export const svProfile = () => ({ v: 1, medals: 0, chars: ['c01', 'c02', 'c03'], tal: {}, on: [], rec: {}, col: { w: {}, p: {}, e: {}, m: {}, map: {} }, ach: {}, st: { runs: 0, kills: 0, clears: 0, evoBest: 0 }, first: {}, run: null, log: [] });
