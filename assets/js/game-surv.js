@@ -576,10 +576,16 @@ function weapons(dt) {
   }
 }
 const ang = (x, y) => Math.atan2(y, x);
+// 2026-12-06 사용자: 칼바람에 닿았는데 안 맞음 → 판정을 그림에 맞춤. 그림은 내 몸 가운데(발 위 0.3칸)에 그려지고 칼바람 두께만큼 바깥까지 보임,
+//   적도 발이 아니라 몸 그림이 닿으면 맞은 것으로 (발 · 몸 가운데 중 가까운 쪽, 반경 ×1.15)
+function auraHit(r, fn) {
+  const cx = R.x, cy = R.y - .3, rr = r * 1.15;
+  inRange(cx, cy, rr + 1, e => { const by = e.y - .45 * (e.E.s || 1), d = Math.min(Math.hypot(e.x - cx, e.y - cy), Math.hypot(e.x - cx, by - cy)); if (d <= rr + e.r) fn(e); });
+}
 function fire(w, P) {
   const id = w.id, col = (WCOL[id] || [])[1] || '#fff';
   if (P.k === 'aura') {
-    const hitOnce = () => { inRange(R.x, R.y, P.r, e => hitE(e, P.dmg, id)); fxPush({ k: P.fx, x: R.x, y: R.y, r: P.r, t: 0, life: P.fx === 'bell' ? .7 : .4, evo: !!w.evo }); if (P.fx === 'swing') ringBurst(R.x, R.y - .3, P.r, col, 22, 3.5); else ringBurst(R.x, R.y - .3, P.r * .9, col, 30, 4.5); };
+    const hitOnce = () => { auraHit(P.r, e => hitE(e, P.dmg, id)); fxPush({ k: P.fx, x: R.x, y: R.y, r: P.r, t: 0, life: P.fx === 'bell' ? .7 : .4, evo: !!w.evo }); if (P.fx === 'swing') ringBurst(R.x, R.y - .3, P.r, col, 22, 3.5); else ringBurst(R.x, R.y - .3, P.r * .9, col, 30, 4.5); };
     hitOnce(); for (let i = 1; i < (P.hits || 1); i++) R.dl.push({ t: P.gap * i, f: hitOnce });
     if (P.pull) for (const q of R.gems) if (Math.hypot(q.x - R.x, q.y - R.y) <= P.r) q.pull = true;
     host.sfx?.(P.fx === 'bell' ? 'reveal' : 'hit'); return true;
@@ -981,13 +987,17 @@ const WCOL = { w01: ['#e9fbff', '#3fc6ff'], w02: ['#fff6c0', '#ffb020'], w03: ['
 function fxPush(f) { if (R.fx.length < 220) R.fx.push(f); }
 function num(x, y, v, c, big) { if (R.nums.length > 90) R.nums.shift(); R.nums.push({ x: x + (Math.random() - .5) * .4, y, v: Math.round(v), c, big, t: 0 }); }
 // 빛 알갱이 (x, y 타일 · 속도 타일/초)
+// 2026-12-06 사용자: 번쩍이기만 하고 실속이 없음 → 알갱이 수 · 빛 세기를 줄이고(FXK), 고리 알갱이는 판정 범위 밖으로 안 날아가게
+const FXK = { n: .45, glow: .55 };
 function burst(x, y, c, n = 8, sp = 4, life = .45, sz = .18, up = 0) {
+  n = Math.max(1, Math.round(n * FXK.n));
   for (let i = 0; i < n && R.pt.length < 600; i++) {
     const a = Math.random() * Math.PI * 2, v = sp * (.35 + Math.random() * .75);
     R.pt.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v * .7 - up, t: 0, life: life * (.6 + Math.random() * .6), c, s: sz * (.6 + Math.random() * .8) });
   }
 }
 function ringBurst(x, y, r, c, n = 18, sp = 3) {
+  n = Math.max(4, Math.round(n * FXK.n)); sp = Math.min(sp, .8);   // 판정 경계에서 살짝만 퍼짐
   for (let i = 0; i < n && R.pt.length < 600; i++) { const a = i / n * Math.PI * 2 + Math.random() * .2; R.pt.push({ x: x + Math.cos(a) * r, y: y + Math.sin(a) * r * .7, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * .7, t: 0, life: .35 + Math.random() * .2, c, s: .16 + Math.random() * .1 }); }
 }
 function boltPath(x, y) {   // 하늘에서 내리치는 지그재그 + 곁가지
@@ -1054,7 +1064,7 @@ function glowDot(c) {   // 부드러운 빛 점 (색마다 한 번)
   gr.addColorStop(0, '#ffffff'); gr.addColorStop(.22, c); gr.addColorStop(.6, c + '55'); gr.addColorStop(1, c + '00');
   x.fillStyle = gr; x.fillRect(0, 0, 64, 64); GLOW.set(c, o); return o;
 }
-const glow = (X, Y, sz, c, a = 1) => { g.globalAlpha = a; g.drawImage(glowDot(c), X - sz / 2, Y - sz / 2, sz, sz); };
+const glow = (X, Y, sz, c, a = 1) => { g.globalAlpha = a * FXK.glow; g.drawImage(glowDot(c), X - sz / 2, Y - sz / 2, sz, sz); };
 const DARK = new Map();
 function darkOf(im) {
   let c = DARK.get(im); if (c) return c;
@@ -1247,9 +1257,9 @@ function draw(t) {
       const r = f.r * TS, cy = Y - TS * .3, head = -1.2 + q * Math.PI * 2.2;
       g.save(); g.globalAlpha = (1 - q) * .4; g.strokeStyle = '#06142e'; g.lineWidth = TS * .6; g.beginPath(); g.ellipse(X, cy + 3, r, r * .7, 0, head - 2.4, head); g.stroke();
       g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
-      for (let i = 0; i < 7; i++) { const a1 = head - i * .36; g.globalAlpha = (1 - q) * (1 - i / 7); g.strokeStyle = i < 2 ? '#ffffff' : f.evo && i % 2 ? '#ffd040' : '#45c8ff'; g.lineWidth = TS * (.5 - i * .055); g.beginPath(); g.ellipse(X, cy, r, r * .7, 0, a1 - .38, a1); g.stroke(); }
-      g.globalAlpha = (1 - q) * .8; g.strokeStyle = '#9fe8ff'; g.lineWidth = 3; g.beginPath(); g.ellipse(X, cy, r * (.7 + q * .55), r * (.7 + q * .55) * .7, 0, 0, 7); g.stroke();
-      glow(X + Math.cos(head) * r, cy + Math.sin(head) * r * .7, TS * 1.8, '#5fd8ff', (1 - q));
+      for (let i = 0; i < 4; i++) { const a1 = head - i * .36; g.globalAlpha = (1 - q) * (1 - i / 4); g.strokeStyle = i < 2 ? '#ffffff' : f.evo && i % 2 ? '#ffd040' : '#45c8ff'; g.lineWidth = TS * (.5 - i * .055); g.beginPath(); g.ellipse(X, cy, r, r * .7, 0, a1 - .38, a1); g.stroke(); }
+      g.globalAlpha = (1 - q) * .8; g.strokeStyle = '#9fe8ff'; g.lineWidth = 3; g.beginPath(); g.ellipse(X, cy, r * (.7 + q * .45), r * (.7 + q * .45) * .7, 0, 0, 7); g.stroke();
+      glow(X + Math.cos(head) * r, cy + Math.sin(head) * r * .7, TS * 1.1, '#5fd8ff', (1 - q));
       g.restore(); g.globalAlpha = 1;
     } else if (f.k === 'bolt') {   // 번개: 굵은 빛줄기 3겹 + 곁가지 + 땅에 번쩍
       const P = f.path, line = pts => { g.beginPath(); g.moveTo(sx(pts[0][0]), sy(pts[0][1])); for (const [px, py] of pts) g.lineTo(sx(px), sy(py)); g.stroke(); };
