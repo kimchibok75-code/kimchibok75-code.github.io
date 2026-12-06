@@ -15383,10 +15383,10 @@ function gsFields(s) {   // 주문 제작 조건: 품목 · 등급 범위 · 대
     '<small class="gs-note">이 조건에 맞는 물건만 제출할 수 있어요 (한 번에 최대 ' + GS_MAX_QTY + '개)</small></div>';
 }
 function gsFromForm(form) {   // 2026-12-05 고른 품목 · 옵션이 의뢰에 안 실리던 것: 종류는 조건 칸(data-k)에서 읽고, 고른 값으로 늘 다시 만듦
-  const E = form.elements, box = form.querySelector('.gs-fields'), k = box?.dataset.k || gsParse(E.item.value)?.k; if (!k || !E.sk_o) return null;
+  const E = form.elements, box = form.querySelector('.gs-fields'), k = box?.dataset.k || gsParse(E.namedItem("item").value)?.k; if (!k || !E.sk_o) return null;
   let lo = +E.sk_lo.value, hi = +E.sk_hi.value; if (lo > hi) [lo, hi] = [hi, lo];
   const item = gsMake({ k, t: E.sk_t?.value || '*', lo, hi, o: E.sk_o.value }); if (!gsParse(item)) return null;
-  E.item.value = item; return item;
+  E.namedItem("item").value = item; return item;   /* 2026-12-06 elements.item은 HTMLCollection의 item() 함수라 숨은 칸이 안 바뀌던 것 (대표 옵션이 공격력으로 돌아감) */
 }
 // 2026-12-06 사용자: 품목을 고르면 최근 10건 완료 의뢰의 개당 평균가 (서버 /api/guild/price, 30초 기억)
 const GAVG = new Map();
@@ -15522,8 +15522,8 @@ function openGuild(b) {
         }
         const form = el.querySelector('.guild-form');
         if (!form) return;
-        if (draft) for (const field of ['item', 'qty', 'gold', 'title']) if (draft[field] != null) form.elements[field].value = draft[field];
-        const avgBox = form.querySelector('[data-avg]'), avgDraw = () => { const it = form.elements.item.value; if (avgBox && it) { avgBox.innerHTML = gAvgHtml(it, form.elements.qty.value); gAvgLoad(it, () => { if (avgBox.isConnected && form.elements.item.value === it) avgBox.innerHTML = gAvgHtml(it, form.elements.qty.value); }); } };   // 2026-12-06 최근 10건 평균가
+        if (draft) for (const field of ['item', 'qty', 'gold', 'title']) if (draft[field] != null) form.elements.namedItem(field).value = draft[field];
+        const avgBox = form.querySelector('[data-avg]'), avgDraw = () => { const it = form.elements.namedItem("item").value; if (avgBox && it) { avgBox.innerHTML = gAvgHtml(it, form.elements.qty.value); gAvgLoad(it, () => { if (avgBox.isConnected && form.elements.namedItem("item").value === it) avgBox.innerHTML = gAvgHtml(it, form.elements.qty.value); }); } };   // 2026-12-06 최근 10건 평균가
         avgBox?.addEventListener('click', e => { const bt = e.target.closest('[data-x="avg-fill"]'); if (!bt) return; e.preventDefault(); e.stopPropagation(); form.elements.gold.value = bt.dataset.g; draft = { ...draft, gold: bt.dataset.g }; });
         const sync = () => {
           gsFromForm(form);   // 2026-12-03 주문 제작 조건 → 품목 문자열
