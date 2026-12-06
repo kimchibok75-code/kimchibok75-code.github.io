@@ -223,11 +223,11 @@ async function lobby(tab) {
   R = null; $('.sv-hud').hidden = true; $('#svJoy').hidden = true; if (tab) LOBBY.tab = tab;
   const P = await profLoad();
   if (!root || R) return;
-  if (!P) { $('#svLayer').innerHTML = `<div class="sv-lobby"><header class="sv-lt"><b class="sv-wm">치복 서바이버즈</b><button type="button" class="sv-town" data-a="exit">마을로</button></header><div class="sv-lb"><div class="sv-empty"><p>😢 ${esc(LOBBY.err)}</p><button type="button" class="sv-btn" data-a="retry">다시 불러오기</button></div></div></div>`; $('#svLayer').onclick = e => { const a = e.target.closest('[data-a]')?.dataset.a; if (a === 'exit') survClose(); if (a === 'retry') profLoad(true).then(() => lobby()); }; return; }
+  if (!P) { $('#svLayer').innerHTML = `<div class="sv-lobby"><header class="sv-lt"><b class="sv-wm">치복 서바이버즈 <small>(테스트)</small></b><button type="button" class="sv-town" data-a="exit">마을로</button></header><div class="sv-lb"><div class="sv-empty"><p>😢 ${esc(LOBBY.err)}</p><button type="button" class="sv-btn" data-a="retry">다시 불러오기</button></div></div></div>`; $('#svLayer').onclick = e => { const a = e.target.closest('[data-a]')?.dataset.a; if (a === 'exit') survClose(); if (a === 'retry') profLoad(true).then(() => lobby()); }; return; }
   selFix(P); selSave();
   const snap = snapGet(P), body = { play: lobbyPlay, grow: lobbyGrow, dex: lobbyDex, rank: lobbyRank }[LOBBY.tab](P, snap);
   const fade = !LOBBY.shown, mfade = LOBBY.lastMap && LOBBY.lastMap !== LOBBY.map; LOBBY.shown = 1; LOBBY.lastMap = LOBBY.map;
-  $('#svLayer').innerHTML = `<div class="sv-lobby t-${LOBBY.tab}${fade ? ' fade' : ''}${mfade ? ' mfade' : ''}" style="--bg:url('${bgUrl(SV_MAP_BY[LOBBY.map])}')"><div class="sv-scene"></div><header class="sv-lt"><b class="sv-wm">치복 서바이버즈</b><span class="sv-cur" title="생존 휘장 (서바이버즈 안에서만 써요)"><i class="sv-mdl"></i>${nf(P.medals)}</span>${host.test ? `<button type="button" class="sv-dev${LOBBY.short ? ' on' : ''}" data-a="short" title="테스트 서버 전용: 짧은 판 (3분)" aria-pressed="${!!LOBBY.short}">🧪${LOBBY.short ? ' 3분' : ''}</button>` : ''}<button type="button" class="sv-town" data-a="exit">마을로</button></header>
+  $('#svLayer').innerHTML = `<div class="sv-lobby t-${LOBBY.tab}${fade ? ' fade' : ''}${mfade ? ' mfade' : ''}" style="--bg:url('${bgUrl(SV_MAP_BY[LOBBY.map])}')"><div class="sv-scene"></div><header class="sv-lt"><b class="sv-wm">치복 서바이버즈 <small>(테스트)</small></b><span class="sv-cur" title="생존 휘장 (서바이버즈 안에서만 써요)"><i class="sv-mdl"></i>${nf(P.medals)}</span>${host.test ? `<button type="button" class="sv-dev${LOBBY.short ? ' on' : ''}" data-a="short" title="테스트 서버 전용: 짧은 판 (3분)" aria-pressed="${!!LOBBY.short}">🧪${LOBBY.short ? ' 3분' : ''}</button>` : ''}<button type="button" class="sv-town" data-a="exit">마을로</button></header>
     <nav class="sv-tabs" role="tablist">${LT.map(([k, n]) => `<button type="button" role="tab" data-tab="${k}"${LOBBY.tab === k ? ' aria-selected="true"' : ''}>${n}</button>`).join('')}</nav>
     <div class="sv-lb">${body}</div>${LOBBY.tab === 'play' ? playFoot(snap) : ''}</div><div class="sv-shwrap" id="svSheet" hidden></div>`;
   $('#svLayer').onclick = e => lobbyClick(e, P, snap);
@@ -303,7 +303,7 @@ function heroSize() {
 function drawHero(t) {
   if (!HERO || !HERO.c.isConnected) return;
   const { x, d, w, h } = HERO; x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
-  const fy = h - 92, s = Math.max(.8, Math.min((fy - 74) / 90, w * .2 / 45, 3.2)), cx = w * .38;   /* 발은 아래 명판 위 · 모자는 위 명판 아래 · 무기가 오른쪽 보스 자리까지 안 닿게 */   // 큰 모자 · 무기까지 칸 안에 (모자 포함 키 약 90 · 무기 포함 반너비 약 50)
+  const fy = h - 40, s = Math.max(.8, Math.min((fy - 78) / 92, w * .24 / 50, 3.4)), cx = w * .5;   /* 2026-12-06 사용자: 캐릭터는 가운데 */   /* 발은 아래 명판 위 · 모자는 위 명판 아래 · 무기가 오른쪽 보스 자리까지 안 닿게 */   // 큰 모자 · 무기까지 칸 안에 (모자 포함 키 약 90 · 무기 포함 반너비 약 50)
   x.fillStyle = 'rgba(0,0,0,.3)'; x.beginPath(); x.ellipse(cx, fy, 20 * s, 5 * s, 0, 0, 7); x.fill();
   host.drawPlayer?.(x, cx, fy, { cls: HERO.ch.cls, dir: 1, moving: false, t, s });
 }
@@ -471,7 +471,7 @@ function newRun(ch, map, diff, run) {
     st: 'play', ch, map, diff, run: run.id, tal: run.tal || {}, tk: 0, t: 0, k: run.k || 1, runSec: SV_CFG.runSec * (run.k || 1), x: SV_CFG.map / 2, y: SV_CFG.map / 2, dir: 1, moving: false, face: [1, 0],
     hp: 0, lv: 1, xp: 0, need: svNeed(1), kills: 0, picks: 0, reroll: SV_CFG.reroll, skip: SV_CFG.skip, queue: 0, inv: 0, hurt: 0,
     w: [], p: [], bonusAtk: 0, en: [], shots: [], pools: [], marks: [], eb: [], bz: [], dl: [], gems: [], items: [], fx: [], nums: [], pt: [], flash: 0,
-    acc: 0, eid: 0, cast: 0, boss: null, bossAt: 0, end: null, dmg: {}, eliteN: 0, eliteK: 0, sup: 0, evoN: 0, kinds: {}, obs: makeObs(map), mi: Math.max(0, SV_MAPS.indexOf(map)),
+    acc: 0, eid: 0, cast: 0, boss: null, bossAt: 0, end: null, dmg: {}, eliteN: 0, eliteK: 0, sup: 0, evN: 0, evLast: '', evoN: 0, kinds: {}, obs: makeObs(map), mi: Math.max(0, SV_MAPS.indexOf(map)),
   };
 }
 function beginPlay() {
@@ -491,13 +491,13 @@ function snapDel() { try { localStorage.removeItem(SNAP_K); } catch {} }
 function snapSave() {
   if (!R || R.st === 'result' || R.run === 'local') return;
   const en = R.en.filter(e => e.hp > 0).map(e => ({ k: e.k, x: e.x, y: e.y, hp: e.hp, max: e.max, dmg: e.dmg, elite: e.elite || 0, summoned: e.summoned || 0 }));
-  const s = { at: Date.now(), run: R.run, map: R.map.id, diff: R.diff.id, ch: R.ch.id, R: { tal: R.tal, t: R.t, k: R.k, x: R.x, y: R.y, hp: R.hp, lv: R.lv, xp: R.xp, kills: R.kills, picks: R.picks, reroll: R.reroll, skip: R.skip, queue: R.queue, w: R.w.map(w => ({ id: w.id, lv: w.lv, evo: w.evo })), p: R.p, bonusAtk: R.bonusAtk, eliteN: R.eliteN, eliteK: R.eliteK, sup: R.sup, evoN: R.evoN, kinds: R.kinds, dmg: R.dmg, items: R.items, gems: R.gems.slice(0, 200), en, obs: R.obs.list, boss: R.boss ? { x: R.boss.x, y: R.boss.y, hp: R.boss.hp, max: R.boss.max, dmg: R.boss.dmg } : null, bossT: R.boss ? R.t - R.bossAt : 0 } };
+  const s = { at: Date.now(), run: R.run, map: R.map.id, diff: R.diff.id, ch: R.ch.id, R: { tal: R.tal, t: R.t, k: R.k, x: R.x, y: R.y, hp: R.hp, lv: R.lv, xp: R.xp, kills: R.kills, picks: R.picks, reroll: R.reroll, skip: R.skip, queue: R.queue, w: R.w.map(w => ({ id: w.id, lv: w.lv, evo: w.evo })), p: R.p, bonusAtk: R.bonusAtk, eliteN: R.eliteN, eliteK: R.eliteK, sup: R.sup, evN: R.evN, evoN: R.evoN, kinds: R.kinds, dmg: R.dmg, items: R.items, gems: R.gems.slice(0, 200), en, obs: R.obs.list, boss: R.boss ? { x: R.boss.x, y: R.boss.y, hp: R.boss.hp, max: R.boss.max, dmg: R.boss.dmg } : null, bossT: R.boss ? R.t - R.bossAt : 0 } };
   try { localStorage.setItem(SNAP_K, JSON.stringify(s)); } catch {}
 }
 function resumeRun(s) {
   const map = SV_MAP_BY[s.map], diff = SV_DIFF_BY[s.diff], ch = SV_CHAR_BY[s.ch], D = s.R; if (!map || !diff || !ch) { snapDel(); return lobby(); }
   R = newRun(ch, map, diff, { id: s.run, tal: D.tal, k: D.k });
-  Object.assign(R, { t: D.t, x: D.x, y: D.y, lv: D.lv, xp: D.xp, need: svNeed(D.lv), kills: D.kills, picks: D.picks, reroll: D.reroll, skip: D.skip, queue: D.queue, bonusAtk: D.bonusAtk, eliteN: D.eliteN, eliteK: D.eliteK || 0, sup: D.sup, evoN: D.evoN, kinds: D.kinds || {}, dmg: D.dmg || {}, items: D.items || [], gems: D.gems || [] });
+  Object.assign(R, { t: D.t, x: D.x, y: D.y, lv: D.lv, xp: D.xp, need: svNeed(D.lv), kills: D.kills, picks: D.picks, reroll: D.reroll, skip: D.skip, queue: D.queue, bonusAtk: D.bonusAtk, eliteN: D.eliteN, eliteK: D.eliteK || 0, sup: D.sup, evN: D.evN ?? SV_EVENT.at.filter(a => a <= D.t / 60 / (D.k || 1)).length, evoN: D.evoN, kinds: D.kinds || {}, dmg: D.dmg || {}, items: D.items || [], gems: D.gems || [] });
   R.w = D.w.map(w => ({ ...w, cd: .5 })); R.p = D.p || [];
   R.obs = obsFrom(D.obs || []);
   stats(); R.hp = Math.min(R.S.hp, D.hp);
@@ -552,12 +552,13 @@ function step(dt) {
   R.x = clamp(R.x + mx * S.spd * dt, .6, M - .6); R.y = clamp(R.y + my * S.spd * dt, .6, M - .6);
   pushOut(R, .28);
   if (S.regen) R.hp = Math.min(S.hp, R.hp + S.regen * dt);
-  R.inv = Math.max(0, R.inv - dt); R.hurt = Math.max(0, R.hurt - dt);
+  R.inv = Math.max(0, R.inv - dt); R.hurt = Math.max(0, R.hurt - dt); if (R.evWarn) R.evWarn.t -= dt;
   // 시간 → 엘리트 · 보조 상자 · 보스
   const m = minute();
   if (!R.boss) {
     while (R.eliteN < SV_ELITE.at.length && m >= SV_ELITE.at[R.eliteN]) spawnElite(R.eliteN++);
     while (R.sup < SV_ELITE.support.length && m >= SV_ELITE.support[R.sup]) supportChest(R.sup++);
+    while (R.evN < SV_EVENT.at.length && m >= SV_EVENT.at[R.evN]) evStart(R.evN++);
   }
   if (!R.boss && R.t >= R.runSec) bossStart();
   if (R.boss && R.t - R.bossAt >= SV_CFG.bossSec) return finish(false, '시간 안에 보스를 잡지 못했어요');
@@ -600,6 +601,25 @@ function spawnElite(i) {
   host.sfx?.('roar');
   const can = evoReady().length;
   toastIn(i >= 2 ? (can ? '⭐ 엘리트 등장! 잡으면 진화할 수 있어요' : '⭐ 엘리트 등장! (무기 Lv.6 + 짝 패시브면 상자로 진화)') : '⭐ 엘리트 등장! 잡으면 상자를 줘요');
+}
+// ── 돌발 사건 (2026-12-06 사용자: 단조로움) — 엘리트와 겹치지 않는 때에 하나씩: 포위 · 늑대 떼 · 보물 쥐 ──
+const SV_EVENT = { at: [1.5, 4.5, 7.5, 10.5, 13.5], kinds: ['ring', 'stamp', 'gold'] };
+function evStart() {
+  const opts = SV_EVENT.kinds.filter(k => k !== R.evLast), k = opts[Math.floor(Math.random() * opts.length)]; R.evLast = k;
+  const m = minute(), mix = wave()[2];
+  if (k === 'ring') {   // 둘레를 빙 둘러싼 적 → 한쪽을 뚫고 나가야 함
+    const n = Math.round(22 + m * 2.2), rad = 7.5; let made = 0;
+    for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, x = R.x + Math.cos(a) * rad, y = R.y + Math.sin(a) * rad; if (x < 1 || y < 1 || x > SV_CFG.map - 1 || y > SV_CFG.map - 1 || inObs(x, y, .4)) continue; mkEnemy(pick({ small: mix.small || 0, small2: mix.small2 || 0, normal: mix.normal || 1 }), x, y); made++; }
+    if (made) { toastIn('⚠️ 포위됐어요! 한쪽을 뚫고 나가요'); host.sfx?.('roar'); }
+  } else if (k === 'stamp') {   // 화면 한쪽에서 늑대 떼가 일직선으로 지나감 (1.6초 예고)
+    const a = Math.random() * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a), n = Math.round(12 + m * 1.2), x0 = R.x - ca * 12, y0 = R.y - sa * 12;
+    R.evWarn = { a, t: 1.6, x: R.x, y: R.y, w: n * .75 + 1 }; toastIn('🐺 늑대 떼가 몰려와요! 옆으로 비켜요'); host.sfx?.('roar');
+    R.dl.push({ t: 1.6, f: () => { for (let i = 0; i < n; i++) { const off = (i - (n - 1) / 2) * .75, x = x0 - sa * off - ca * Math.random() * 1.5, y = y0 + ca * off - sa * Math.random() * 1.5; if (x < 1 || y < 1 || x > SV_CFG.map - 1 || y > SV_CFG.map - 1) continue; mkEnemy('sprint', x, y, { run: a, life: 9 }); } } });
+  } else {   // 보물 쥐: 도망 다님, 15초 안에 잡으면 경험치 · 자석 · 고기
+    const p = spawnPos(6, 8); if (!p) return;
+    mkEnemy('small', p[0], p[1], { thief: 1, life: 15, hpK: 14 + m * 3, spd: 2.6 });
+    toastIn('💰 보물 쥐 등장! 도망가기 전에 잡아요'); host.sfx?.('reveal');
+  }
 }
 function supportChest(i) {   // 10분 · 13분: 진화할 무기가 있는데 필드에 진화 상자가 없으면 하나 (각 한 번)
   if (!evoReady().length || R.items.some(it => it.k === 'chest' && it.evo)) return;
@@ -663,6 +683,9 @@ function enemies(dt) {
     const dx = R.x - e.x, dy = R.y - e.y, d = Math.hypot(dx, dy) || 1, ai = e.E.ai, sp = e.spd * (e.slow > 0 ? 1 - e.slowP : 1);
     let vx = dx / d * sp, vy = dy / d * sp;
     e.cd -= dt;
+    if (e.life != null && (e.life -= dt) <= 0) { e.hp = 0; fxPush({ k: 'poof', x: e.x, y: e.y, t: 0, life: .4 }); if (e.thief) toastIn('💨 보물 쥐가 도망갔어요'); continue; }   // 사건 적: 시간이 지나면 사라짐 (보상 없음)
+    if (e.run != null) { vx = Math.cos(e.run) * 7.5; vy = Math.sin(e.run) * 7.5; e.x += vx * dt; e.y += vy * dt; e.dir = vx < 0 ? -1 : 1; if (e.x < .5 || e.y < .5 || e.x > SV_CFG.map - .5 || e.y > SV_CFG.map - .5) e.hp = 0; else if (d < e.r + .28) hurtMe(e.dmg, e.k); continue; }   // 늑대 떼: 곧게 달려 지나감
+    if (e.thief) { const f = d < 6 ? 1.15 : .4; vx = -vx * f; vy = -vy * f; }   // 보물 쥐: 나한테서 도망
     if (ai === 'ranged') {   // 4~6칸 거리를 두고 2.5초마다 예고 뒤 쏨
       if (d < 4) { vx = -vx; vy = -vy; } else if (d < 6) { vx *= .15; vy *= .15; }
       if (e.st === 'warn') { vx = vy = 0; e.st2 -= dt; if (e.st2 <= 0) { e.st = 'walk'; const a = Math.atan2(dy, dx); R.eb.push({ x: e.x, y: e.y - .5, vx: Math.cos(a) * 4.5, vy: Math.sin(a) * 4.5, life: 3, dmg: e.dmg }); } }   // 2026-12-06 피할 수 있게 조금 느리게 (5.5 → 4.5)
@@ -711,6 +734,7 @@ function kill(e) {
   R.kills++;
   if (R.pt.length < 500) burst(e.x, e.y - .3, '#fff4dc', 4, 2, .35, .14, .6);
   gem(e.x, e.y, e.elite ? e.E.xp : e.E.xp * SV_TUNE.xp);
+  if (e.thief) { for (let i = 0; i < 8; i++) gem(e.x + (Math.random() - .5) * 1.6, e.y + (Math.random() - .5) * 1.6, 6 + minute() * 1.5); R.items.push({ k: 'magnet', x: e.x + .6, y: e.y, t: 0 }, { k: 'food', x: e.x - .6, y: e.y, t: 0 }); toastIn('💰 보물 쥐를 잡았어요!'); host.sfx?.('coin'); burst(e.x, e.y - .6, '#ffd45a', 30, 5, .8, .25, 2); return; }
   if (e.elite) { R.eliteK = (R.eliteK || 0) + 1; R.items.push({ k: 'chest', x: e.x, y: e.y, t: 0, evo: minute() >= SV_CFG.evoMin ? 1 : 0 }); fxPush({ k: 'boom', x: e.x, y: e.y, r: 2.5, t: 0, life: .7 }); burst(e.x, e.y - 1, '#ffd45a', 30, 6, .8, .3, 2); host.sfx?.('reveal'); return; }
   const r = Math.random();
   if (r < DROP.food) item('food', e.x, e.y); else if (r < DROP.food + DROP.magnet) item('magnet', e.x, e.y); else if (r < DROP.food + DROP.magnet + DROP.bomb) item('bomb', e.x, e.y);
@@ -1006,17 +1030,24 @@ function levelUp() {
   R.opts = options(); R.lastOpts = R.opts.map(o => o.t + o.id);
   renderLevel();
 }
+// 진화 조합을 한 줄 그림식으로: [무기 Lv.n/6] + [짝 패시브 ✓/✗] = [진화 무기] (2026-12-06 사용자: 조합이 이해가 안 됨)
+function recipe(wid, wlv, givePas) {
+  const D = SV_WEAPONS[wid], pid = pairOf(wid), pa = SV_PASSIVES[pid], E = SV_EVOS[SV_EVO_OF[wid]]; if (!pa || !E) return '';
+  const cw = R.w.find(w => w.id === wid), lv = wlv ?? cw?.lv ?? 0, hasP = givePas || R.p.some(p => p.id === pid), okW = lv >= SV_CFG.wMax;
+  const ready = okW && hasP;
+  return `<span class="sv-rc${ready ? ' ok' : ''}"><em>진화</em><span class="${okW ? 'y' : ''}">${D.i} ${cw || wlv != null ? `Lv.${Math.min(lv, SV_CFG.wMax)}/${SV_CFG.wMax}` : `${D.n} Lv.${SV_CFG.wMax}`}</span>+<span class="${hasP ? 'y' : ''}">${pa.i} ${pa.n}</span>=<span class="ev">${E.i} ${E.n}</span>${ready ? `<b>${SV_CFG.evoMin}분 뒤 엘리트 상자로 진화!</b>` : ''}</span>`;
+}
 function cardHtml(o, i) {
   if (o.t === 'x') return `<button type="button" class="sv-card" data-i="${i}"><span class="sv-ci">${o.i}</span><div><b>${o.n}</b><small>${o.d}</small></div><em>${i + 1}</em></button>`;
   if (o.t === 'w') {
     const D = SV_WEAPONS[o.id], cur = R.w.find(w => w.id === o.id), lv = cur ? cur.lv + 1 : 1, P = PROF[D.p], A = P[lv - 1], Bv = P[lv - 2], pa = SV_PASSIVES[pairOf(o.id)], E = SV_EVOS[SV_EVO_OF[o.id]];
     let d = D.d;
     if (cur) { const ch = []; if (A[0] !== Bv[0]) ch.push(`피해 ${Math.round(D.dmg * SV_TUNE.dmg * Bv[0])} → ${Math.round(D.dmg * SV_TUNE.dmg * A[0])}`); if (A[1] !== Bv[1]) ch.push(D.p === 'A' || D.p === 'D' ? `${D.p === 'A' ? '범위' : '지속'} ×${A[1]}` : `${D.p === 'B' ? '발수' : '대상'} +${A[1] - Bv[1]}`); if (A[2] !== Bv[2]) ch.push(`쿨타임 ×${A[2]}`); d = ch.join(' · '); }
-    const hint = pa && E ? `<i class="sv-evo">${lv >= SV_CFG.wMax ? '최고 레벨! ' : ''}${pa.i} ${pa.n} → ${E.i} ${E.n}${R.p.some(p => p.id === pairOf(o.id)) ? ' ✓' : ''}</i>` : '';
+    const hint = pa && E ? recipe(o.id, lv) : '';
     return `<button type="button" class="sv-card${cur ? '' : ' new'}" data-i="${i}"><span class="sv-ci">${D.i}</span><div><b>${D.n} <span class="sv-lvtag">${cur ? `Lv.${cur.lv} → ${lv}` : '새 무기'}</span></b><small>${d}</small>${hint}</div><em>${i + 1}</em></button>`;
   }
   const P = SV_PASSIVES[o.id], cur = R.p.find(p => p.id === o.id), lv = cur ? cur.lv + 1 : 1, wd = SV_WEAPONS[P.w];
-  const hint = wd ? `<i class="sv-evo">🔗 ${wd.i} ${wd.n}의 짝${R.w.some(w => w.id === P.w) ? ' ✓' : ''}</i>` : '';
+  const hint = wd ? recipe(P.w, null, 1) : '';
   return `<button type="button" class="sv-card${cur ? '' : ' new'} pas" data-i="${i}"><span class="sv-ci">${P.i}</span><div><b>${P.n} <span class="sv-lvtag">${cur ? `Lv.${cur.lv} → ${lv}` : '새 패시브'}</span></b><small>${P.d(lv)}</small>${hint}</div><em>${i + 1}</em></button>`;
 }
 function renderLevel() {
@@ -1074,7 +1105,7 @@ function openChest(it) {
     body = `<div class="sv-evobig"><span>${E.i}</span><b>${E.n}</b><small>${E.d}</small><i class="sv-evo">${D.i} ${D.n} + ${SV_PASSIVES[E.pa].i} ${SV_PASSIVES[E.pa].n}</i></div>`;
   } else {
     const ups = [...R.w.filter(w => !w.evo && w.lv < SV_CFG.wMax).map(w => ({ t: 'w', id: w.id })), ...R.p.filter(p => p.lv < SV_CFG.pMax).map(p => ({ t: 'p', id: p.id }))];
-    if (ups.length) { const o = ups[Math.floor(Math.random() * ups.length)]; body = `<p class="sv-why">${it.evo ? '진화할 무기가 없어서 하나를 강화했어요' : '6분 전에 나온 상자라 강화 1번이에요'}</p><div class="sv-cards">${cardHtml(o, 0).replace('<em>1</em>', '')}</div>`; applyPick(o); }
+    if (ups.length) { const o = ups[Math.floor(Math.random() * ups.length)]; body = `<p class="sv-why">${it.evo ? '진화 조합(무기 Lv.6 + 짝 패시브)을 채운 무기가 아직 없어서, 대신 하나를 한 단계 올려 줬어요' : `진화는 ${SV_CFG.evoMin}분부터 열려요. 이 상자는 가진 것 하나를 한 단계 올려 줬어요`}</p><div class="sv-cards">${cardHtml(o, 0).replace('<em>1</em>', '')}</div>`; applyPick(o); }
     else { R.hp = Math.min(R.S.hp, R.hp + R.S.hp * .25); body = `<p class="sv-why">더 키울 게 없어서 체력을 25% 채웠어요</p>`; }
   }
   R.lockAt = performance.now();
@@ -1094,6 +1125,7 @@ function pauseMenu() {
   const S = R.S;
   $('#svLayer').innerHTML = `<div class="sv-dim"><div class="sv-lvbox sv-pbox"><h3>⏸ 일시정지</h3>
     <div class="sv-stat"><span>최대 체력 <b>${Math.round(S.hp)}</b></span><span>이동 속도 <b>${S.spd.toFixed(1)}</b></span><span>공격력 <b>+${Math.round(S.atk * 100)}%</b></span><span>쿨타임 <b>−${Math.round(S.cdr * 100)}%</b></span><span>범위 <b>+${Math.round(S.area * 100)}%</b></span><span>자석 <b>${S.mag.toFixed(1)}칸</b></span></div>
+    ${R.w.filter(w => !w.evo && SV_EVO_OF[w.id]).length ? `<div class="sv-rcs"><h4>진화 조합</h4>${R.w.filter(w => !w.evo && SV_EVO_OF[w.id]).map(w => recipe(w.id)).join('')}<small>무기를 Lv.${SV_CFG.wMax}까지 올리고 짝 패시브를 가지면, ${SV_CFG.evoMin}분 뒤 엘리트 상자를 열 때 진화해요</small></div>` : ''}
     <div class="sv-lvfoot"><button type="button" class="main" data-a="go">▶ 계속하기</button><button type="button" data-a="quit">🏳️ 포기하기</button></div></div></div>`;
   $('#svLayer').onclick = e => {
     const a = e.target.closest('[data-a]')?.dataset.a;
@@ -1331,6 +1363,12 @@ function draw(t) {
     const L = (e.elite ? 10 : 9) * .65, pulse = .5 + .5 * Math.sin(t * 20); g.save(); g.translate(sx(e.x), sy(e.y)); g.rotate(e.da);
     g.fillStyle = `rgba(230,30,30,${.22 + pulse * .15})`; g.strokeStyle = '#3a0505'; g.lineWidth = 3; g.beginPath(); g.rect(0, -e.r * TS, L * TS, e.r * 2 * TS); g.fill(); g.stroke(); g.restore();
   }
+  if (R.evWarn?.t > 0) {   // 늑대 떼 지나갈 길 (빨간 띠 + 화살표)
+    const v = R.evWarn, pulse = .5 + .5 * Math.sin(t * 18); g.save(); g.translate(sx(v.x), sy(v.y)); g.rotate(v.a);
+    g.fillStyle = `rgba(230,30,30,${.16 + pulse * .14})`; g.strokeStyle = '#3a0505'; g.lineWidth = 3; g.beginPath(); g.rect(-13 * TS, -v.w / 2 * TS, 26 * TS, v.w * TS); g.fill(); g.stroke();
+    g.fillStyle = `rgba(255,255,255,${.5 + pulse * .3})`; for (let i = -2; i <= 2; i++) { const ax = i * 4 * TS; g.beginPath(); g.moveTo(ax + TS * .9, 0); g.lineTo(ax - TS * .5, -TS * .8); g.lineTo(ax - TS * .5, TS * .8); g.closePath(); g.fill(); }
+    g.restore();
+  }
   // 보스 예고 (빨갛게 깜빡 + 어두운 테두리)
   const b = R.boss;
   if (b?.pat && b.pat.t < b.pat.warn && b.pat.k !== 'charge' && b.pat.k !== 'wave') { g.save(); g.globalCompositeOperation = 'lighter'; glow(sx(b.x), sy(b.y) - TS * 1.6, TS * (4 + 2 * b.pat.t / b.pat.warn), '#ff5030', .35 + .25 * Math.sin(t * 16)); g.restore(); g.globalAlpha = 1; }
@@ -1358,7 +1396,7 @@ function draw(t) {
   // 적 · 나 · 보스 (아래쪽이 앞)
   const list = [];
   const vis = (x, y, m = 3) => Math.abs(x - R.cx) < W / TS / 2 + m && Math.abs(y - R.cy) < H / TS / 2 + m;
-  for (const e of R.en) if (e.hp > 0 && vis(e.x, e.y)) list.push([e.y, () => { if (e.elite) eliteAura(e, t); if (e.E.ai === 'ranged' && e.st === 'warn') { g.save(); g.globalCompositeOperation = 'lighter'; glow(sx(e.x), sy(e.y) - TS * .6, TS * 1.8, '#ff4020', .8); g.restore(); g.globalAlpha = 1; } drawMon(e, t); if (e.elite) hpBar(e); }]);
+  for (const e of R.en) if (e.hp > 0 && vis(e.x, e.y)) list.push([e.y, () => { if (e.elite) eliteAura(e, t); if (e.thief) { g.save(); g.globalCompositeOperation = 'lighter'; glow(sx(e.x), sy(e.y) - TS * .4, TS * (1.6 + .3 * Math.sin(t * 8)), '#ffd040', .8); g.restore(); g.globalAlpha = 1; } if (e.E.ai === 'ranged' && e.st === 'warn') { g.save(); g.globalCompositeOperation = 'lighter'; glow(sx(e.x), sy(e.y) - TS * .6, TS * 1.8, '#ff4020', .8); g.restore(); g.globalAlpha = 1; } drawMon(e, t); if (e.elite) hpBar(e); }]);
   for (const o of R.obs.list) if (vis(o.x, o.y, 2)) list.push([o.y, () => drawObs(o)]);
   for (const p of R.pools) if (p.type === 'ring') drawRing(p, t);
   if (b && b.hp > 0) list.push([b.y, () => { if (b.pat?.dig && !b.pat.up) g.globalAlpha = Math.max(.15, 1 - b.pat.t * 1.5); if (b.hp < b.max / 2) { g.save(); g.globalCompositeOperation = 'lighter'; glow(sx(b.x), sy(b.y) - TS * 1.6, TS * 5, '#ff4020', .25 + .1 * Math.sin(t * 6)); g.restore(); g.globalAlpha = 1; } drawMon(b, t); g.globalAlpha = 1; }]);
@@ -1711,8 +1749,52 @@ function injectCss() {
 @media (prefers-reduced-motion:reduce){.sv-lobby,.sv-scene,.sv-sh{animation:none !important}}
 .sv-rew{display:grid;gap:3px;justify-items:center;background:#fff7e0;border:2px solid #f0c24a;border-radius:12px;padding:10px;font-size:17px;text-align:center}
 .sv-rew small{font-size:14px;color:#6b5a2a}.sv-rewbig{font-size:19px;font-weight:800}.sv-rewbig b{color:#c98a0b;font-size:22px}
+/* 2026-12-06 사용자 3차: 위 메뉴는 맵과 확실히 나눔 · 레벨 업 · 상자 · 일시정지 · 결과 · 전투 화면도 로비와 같은 크림색 판 + 먹선 */
+.sv-lt{background:#2b1f14;min-height:50px}
+.sv-wm{text-shadow:none;color:#fff}.sv-wm small{font-size:13px;font-weight:700;color:#ffc23a;margin-left:2px}
+.sv-tabs{background:#2b1f14;padding:0 10px 8px;gap:6px;border-bottom:3px solid #ffc23a;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.sv-tabs button{border-radius:10px;min-height:40px;color:#e9dcc4;text-shadow:none;background:rgba(255,255,255,.06)}
+.sv-tabs button[aria-selected=true]{background:#ffc23a;color:#2b1f14;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}
+.sv-scene::after{background:linear-gradient(rgba(10,14,10,0) 55%,rgba(10,14,10,.45))}
+.sv-dim{background:rgba(20,14,8,.66)}
+.sv-lvbox{background:#fdf5e2;color:#2b1f14;border:3px solid #2b1f14;border-radius:18px;box-shadow:0 6px 0 #2b1f14,0 12px 40px rgba(0,0,0,.45)}
+.sv-lvbox h3{background:#ffc23a;border:2px solid #2b1f14;border-radius:12px;padding:6px 10px;box-shadow:0 3px 0 #2b1f14;color:#2b1f14}.sv-lvbox h3 small{color:#6a4a10}
+.sv-res.win h3{color:#2b1f14}.sv-res.lose h3{background:#e9d6cf;color:#8a2a1a}.sv-pbox h3{background:#f6e7c4}
+.sv-card{background:#fffaf0;border:2px solid #2b1f14;box-shadow:0 3px 0 #2b1f14;color:#2b1f14}
+.sv-card:hover,.sv-card:focus-visible{background:#fff3cf;border-color:#2b1f14;transform:translateY(-1px)}
+.sv-card:active{transform:translateY(2px);box-shadow:0 1px 0 #2b1f14}
+.sv-card.new{background:#fff3cf;border-color:#2b1f14}.sv-card.evo{background:#f6ecff;border-color:#2b1f14}
+.sv-card small{color:#5a4a38}.sv-card em{border-color:#c9b48e;color:#9a8466}
+.sv-lvtag{background:#e8eefc;color:#2f5fc0}.sv-card.new .sv-lvtag{background:#ffe08a;color:#6a4a00}.sv-card.pas .sv-lvtag{background:#efe4ff;color:#6a35a8}
+.sv-lvfoot button{background:#fffaf0;border:2px solid #2b1f14;box-shadow:0 3px 0 #2b1f14;color:#2b1f14;border-radius:14px}
+.sv-lvfoot button.main{background:linear-gradient(#ffd86a,#ffb21e);border:3px solid #2b1f14;color:#2b1f14;font-weight:900}
+.sv-lvfoot button:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #2b1f14}
+.sv-stat span{background:#fffaf0;border:2px solid #2b1f14;color:#7a6650}.sv-stat b{color:#2b1f14}
+.sv-why{color:#7a6650}.sv-note{color:#9a8466}
+.sv-evobig{background:#fff3cf;border:2px solid #2b1f14;box-shadow:0 3px 0 #2b1f14}.sv-evobig small{color:#5a4a38}
+.sv-rew{background:#fff3cf;border:2px solid #2b1f14}.sv-rew small{color:#7a6650}.sv-rewbig b{color:#b87400}
+.sv-dmg summary{color:#2b1f14}.sv-dmg td,.sv-dmg th{border-color:#ecdcbc}
+/* 진화 조합 줄 */
+.sv-rc{display:flex;flex-wrap:wrap;align-items:center;gap:3px 4px;margin-top:5px;font-size:13px;font-style:normal;color:#9a8466;font-weight:700}
+.sv-rc em{font-style:normal;background:#2b1f14;color:#ffc23a;border:0;border-radius:6px;padding:1px 6px;font-size:12px}
+.sv-rc span{background:#efe4cc;border:1.5px solid #c9b48e;border-radius:7px;padding:1px 6px;color:#7a6650;white-space:nowrap}
+.sv-rc span.y{background:#d8f3dc;border-color:#2f8a4a;color:#1f6a32}
+.sv-rc span.ev{background:#f3e6ff;border-color:#9a5bd0;color:#6a35a8}
+.sv-rc b{flex-basis:100%;font-size:13px;color:#b87400}
+.sv-rcs{display:grid;gap:8px;background:#fffaf0;border:2px solid #2b1f14;border-radius:12px;padding:10px}.sv-rcs h4{margin:0;font-size:15px}.sv-rcs .sv-rc{margin:0}.sv-rcs small{font-size:13px;color:#7a6650}
+/* 전투 화면 */
+.sv-hp{border:3px solid #2b1f14;background:rgba(43,31,20,.6)}
+.sv-time{background:#2b1f14;border:2px solid #ffc23a;border-radius:12px}
+.sv-pause{background:#fffaf0;color:#2b1f14;border:2px solid #2b1f14;box-shadow:0 3px 0 #2b1f14}
+.sv-lv{background:#ffc23a;color:#2b1f14;border:2px solid #2b1f14}
+.sv-xp{border:2px solid #2b1f14;height:12px;background:rgba(43,31,20,.55)}
+.sv-kill{background:#2b1f14;border:2px solid rgba(255,194,58,.7)}
+.sv-boss{background:#2b1f14;border:2px solid #ff8a5c}
+.sv-slots span{background:#fffaf0;border:2px solid #2b1f14}.sv-slots span.p{border-color:#6a35a8}.sv-slots span.e{background:rgba(43,31,20,.35);border-color:rgba(255,250,240,.4)}
+.sv-slots b{background:#2b1f14}
+.sv-toast{background:#fdf5e2;color:#2b1f14;border:3px solid #2b1f14;box-shadow:0 4px 0 #2b1f14;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
 `;
   document.head.append(st);
 }
 // 시험용 (node 시뮬레이션에서 한 판을 끝까지 돌려 봄)
-export const _svTest = { q: s => $(s), step, choose, startRun, finish, stats, draw, fxTick, lobby, sheetOpen, sheetRender, drawHero, heroSize, snapSave, resumeRun, snapGet, LOBBY, BP, layer: () => $('#svLayer'), evoReady, get R() { return R; } };
+export const _svTest = { q: s => $(s), step, levelUp, pauseMenu, openChest, choose, startRun, finish, stats, draw, fxTick, lobby, sheetOpen, sheetRender, drawHero, heroSize, snapSave, resumeRun, snapGet, LOBBY, BP, layer: () => $('#svLayer'), evoReady, get R() { return R; } };
