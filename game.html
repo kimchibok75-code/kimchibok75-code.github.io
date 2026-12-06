@@ -4323,6 +4323,7 @@ if (CLONE) { const q = new URLSearchParams(location.search), g = k => q.has(k) ?
   if (g('bx') > 0) SK_UP.bow.x = SK_UP.bow.spread = g('bx'); if (g('bm') > 0) SK_UP.bow.m = g('bm') / 100 / 1.9; if (g('fm') > 0) SK_UP.staff.m = g('fm') / 100 / 1.9;
   if (g('br') > 0) SK_UP_R.boom = g('br'); if (g('bn') > 0) SK_UP.staff.boom = g('bn'); if (g('fc') > 0) SK_UP.staff.cd = g('fc') / .82;
   if (g('sc') > 0) SK_UP.sword.cd = g('sc') / .82; if (g('bc') > 0) SK_UP.bow.cd = g('bc') / .82; if (q.get('noup')) for (const k in SK_UP) SK_UP[k].id = '_off'; }   // noup: 그 화면만 Lv.120 강화 없이 (mySkills가 못 찾음)   // br 폭발 칸 · bn 폭발 마리 · fc 불덩이 쿨타임(Lv.10 초)
+const SURV = { on: false, mod: null };   // 2026-12-06 🎮 미니 게임 (치복 서바이버즈) 중이면 마을을 멈춤 (miniSheet · survGo)
 const CLN = (() => { let v = '0'; try { v = localStorage.getItem('cbt-clone') || '0'; } catch {} return { on: v === '1' || v === 'raw', mode: v === 'raw' ? 'raw' : 'job', pos: {}, res: {} }; })();   // cbt-clone: '1' 전직 분신 · 'raw' Lv.90 전직 없는 분신 · '0' 끔
 const CLIST = () => (CLN.mode === 'raw' ? CLONE_RAW : CLONE_JOBS);
 const CI = k => (JOBS[k] ? { n: JOBS[k].n, i: JOBS[k].i, c: JOBS[k].c, cls: JOBS[k].cls, job: k } : { n: CLASSES[k].n, i: CLASSES[k].i, c: { sword: '#b0473b', bow: '#5f8a3c', staff: '#6a55a8' }[k], cls: k, job: '' });
@@ -5476,6 +5477,14 @@ const winP = (x, y, w, h) => [{ path: R(x, y, w, h, 3), c: '#9fd3ea' }, { flat: 
 const doorP = (x, y, w, h, c = '#7a4b2a') => [{ path: R(x, y, w, h, [w / 2, w / 2, 0, 0]), c }, { flat: 1, path: R(x + 3, y + 6, w - 6, h - 6, [w / 2 - 3, w / 2 - 3, 0, 0]), c: 'rgba(0,0,0,.12)' }, { flat: 1, path: E(x + w - 6, y + h * .55, 1.8, 1.8), c: '#ffd166' }];
 // 건물마다 다른 모양 (가로 W, 세로 H = 차지하는 칸. 지붕은 위로 올라감). lab: 간판 높이
 const BLD = {
+  // 2026-12-06 🎮 임시 미니 게임 센터 (그림이 없어 코드 그림): 보라 평지붕 + 지붕 위 큰 게임기 + 반짝이는 앞 창
+  minigame: (W, H) => {
+    const b = topB(W, H, { kind: 'flat', roof: '#6a4fc9', floor: '#8f78e0', wall: '#fff3d6', wins: [[16, 34, '#3a2a6a'], [W - 50, 34, '#3a2a6a']], door: [W / 2 - 15, 30, '#4a3590'] }), x = W / 2, y = b.rg + 2;
+    return [...b.P, ...awning(12, b.eave - 3, W - 24, '#ff6fa0', '#ffffff', 8),
+      { path: R(x - 30, y - 16, 60, 34, 9), c: '#2a2140' }, { path: R(x - 26, y - 12, 52, 20, 5), c: '#7fe0c0' }, { path: R(x - 26, y - 12, 52, 5, [5, 5, 0, 0]), c: 'rgba(255,255,255,.45)' },
+      { path: R(x - 19, y + 10, 10, 3, 1.5), c: '#ffd45a' }, { path: R(x - 15.5, y + 6.5, 3, 10, 1.5), c: '#ffd45a' }, { path: E(x + 12, y + 11, 3, 3), c: '#ff6fa0' }, { path: E(x + 19, y + 8, 3, 3), c: '#59c7ff' },
+      { path: g => heartPath(g, x, y - 3, 4), c: '#ff6fa0' }];
+  },
   // 카페: 맞배지붕 + 빨간 줄무늬 차양 + 지붕 위 커피잔 간판 (위에서 본 잔)
   cafe: (W, H) => {
     const b = topB(W, H, { kind: 'gable', roof: '#9a5a36', wall: '#fff1dc', wins: [[20, 40], [W - 60, 40]], door: [W / 2 - 14, 28] }), y = b.rg + 2, x = W / 2;
@@ -6410,7 +6419,7 @@ function frame(now) {
   requestAnimationFrame(frame);
   if (GFX.fps && now - last < 1000 / GFX.fps - 4) return;   // 2026-11-24 휴대폰은 '높음'도 60번까지 (90·120Hz 화면에서 배터리를 두 배로 쓰던 것) · 2026-11-22 그래픽 '보통'·'낮음'은 1초에 60·30번만 그림
   apTick(now - last); const dt = Math.min(.05, (now - last) / 1000); last = now; clock += dt;
-  if (!$('#app').hidden && !S.away && !SV.on && !CLN.run) { try { update(dt, now); if (!CLONE || ++frame.n % (CLONE.ot != null || CLONE.rt ? 30 : 8) === 0) { const r0 = performance.now(); render(now); drawStick(); if (TEST_SRV) perfTick(performance.now() - r0); } } catch (e) { showErr(e); } }   // 2026-11-25 분신 시험 화면은 8번에 한 번만 그림 (계산은 매번)   // 화면 보호기 중에는 안 그림   // 오류가 나도 게임이 멈추지 않게
+  if (!$('#app').hidden && !S.away && !SV.on && !CLN.run && !SURV.on) { try { update(dt, now); if (!CLONE || ++frame.n % (CLONE.ot != null || CLONE.rt ? 30 : 8) === 0) { const r0 = performance.now(); render(now); drawStick(); if (TEST_SRV) perfTick(performance.now() - r0); } } catch (e) { showErr(e); } }   // 2026-11-25 분신 시험 화면은 8번에 한 번만 그림 (계산은 매번)   // 화면 보호기 중에는 안 그림   // 오류가 나도 게임이 멈추지 않게
 }
 // 화면 이동은 실제 화면 점(기기 픽셀) 단위로 맞춤: 배율 125%·150% 화면에서 1칸·2칸씩 들쭉날쭉 움직이며 떨리던 것 해결
 const pxR = v => Math.round(v * DPR) / DPR;
@@ -15194,7 +15203,7 @@ function spend(n) { if (me.gold < n) { toast('골드가 부족해요'); return f
 //  · 점진적 공개 · 밀러의 법칙: 긴 설명은 접은 '도움말'에, 화면에는 한 줄 소개 + 숫자 꼬리표만
 //  · 상태 보이기: 진행 막대, 모자란 재료는 빨간 꼬리표에 '얼마 모자란지'까지
 //  · 일관성(제이콥의 법칙): 모든 건물이 같은 순서 — 머리 → 지갑 → 탭 → 내용 → 도움말 → 주 버튼
-const BC = { mwmirror: '#8a4fd0', petshop: '#9a5ad6', ldg: '#7a52c7', restaurant: '#d9483b', sauna: '#4b5a8a', auction: '#b5872b', workshop: '#8c5e32', jeweler: '#4f5bb8', gdg: '#d9a21b', tips: '#2f7fc1', dungeon: '#7a4fc9', jobc: '#5b6fd6', crown: '#d9a21b', event: '#e0a020', hrest: '#b5562b', huntrank: '#c0392b', woodrank: '#5f9a3a', minerank: '#7d838f', guideq: '#3b6fd6', suggest: '#d0743a', beginner: '#3f9a4a', dex: '#8a5bd0', tower: '#7b6fd6', kfr: '#d9472b', raid: '#c0392b', cafe: '#c98a4b', gacha: '#e8553a', smith: '#6f7f92', skin: '#d0659b', hall: '#4a86c5', fishshop: '#2f9bb3', fishrank: '#1f7fa8', farmrank: '#5a9a2e', lumber: '#5f9a3a', quarry: '#8b8f99', farmshed: '#7aae45', rank: '#d9a21b', guide: '#4f9d5a', fountain: '#3f8fd0' };
+const BC = { minigame: '#6a4fc9', mwmirror: '#8a4fd0', petshop: '#9a5ad6', ldg: '#7a52c7', restaurant: '#d9483b', sauna: '#4b5a8a', auction: '#b5872b', workshop: '#8c5e32', jeweler: '#4f5bb8', gdg: '#d9a21b', tips: '#2f7fc1', dungeon: '#7a4fc9', jobc: '#5b6fd6', crown: '#d9a21b', event: '#e0a020', hrest: '#b5562b', huntrank: '#c0392b', woodrank: '#5f9a3a', minerank: '#7d838f', guideq: '#3b6fd6', suggest: '#d0743a', beginner: '#3f9a4a', dex: '#8a5bd0', tower: '#7b6fd6', kfr: '#d9472b', raid: '#c0392b', cafe: '#c98a4b', gacha: '#e8553a', smith: '#6f7f92', skin: '#d0659b', hall: '#4a86c5', fishshop: '#2f9bb3', fishrank: '#1f7fa8', farmrank: '#5a9a2e', lumber: '#5f9a3a', quarry: '#8b8f99', farmshed: '#7aae45', rank: '#d9a21b', guide: '#4f9d5a', fountain: '#3f8fd0' };
 S.btab = {}; S.bhelp = {};
 const WAL = { gold: () => ['🪙', me.gold], wood: () => [RES.wood.i, LIFE().res.wood], stone: () => [RES.stone.i, LIFE().res.stone], fish: () => [COIN.fish[0], LIFE().coins.fish], farm: () => [COIN.farm[0], LIFE().coins.farm], bgc: () => ['🟡', LIFE().bgc || 0] };
 const fmtN = n => Math.floor(n || 0).toLocaleString();
@@ -15660,6 +15669,7 @@ function openBuilding(b, keep) {
   if (id === 'event') return eventSheet(b, keep);
   if (id === 'petshop' && me.admin) return petSheet(b, keep);   // 2026-12-04 🐾 펫샵: 지금은 관리자만 (다른 사람은 '준비 중')
   if (id === 'mwmirror') return mwSheet(b, keep);   // 2026-12-04 거울 마녀의 거울
+  if (id === 'minigame') return miniSheet(b, keep);   // 2026-12-06 🎮 미니 게임 센터 (치복 서바이버즈)
   if (id === 'huntrank') return huntRankSheet(b, keep);
   if (id === 'woodrank' || id === 'minerank') return gatherRankSheet(b, keep);
   if (id === 'dex') return dexSheet(b, keep);
@@ -15895,6 +15905,28 @@ function beginnerSheet(b, keep) {
 }
 // 아직 준비 중인 건물 (2026-11-19 무한의 탑 · 김치볶음밥 전문점)
 const SOON = { petshop: '귀여운 펫을 만나고 데려갈 수 있는 펫샵이에요. 곧 문을 열어요!', restaurant: '맛있는 요리로 힘을 얻는 레스토랑이에요. 생활 대규모 업데이트에서 열려요.', sauna: '뜨끈한 사우나에서 쉬어 가는 곳이에요. 생활 대규모 업데이트에서 열려요.', auction: '플레이어끼리 재료와 장신구를 사고파는 경매장이에요. 생활 대규모 업데이트에서 열려요.', workshop: '목재 · 광석으로 판자 · 주괴를 만드는 종합 공방이에요. 생활 대규모 업데이트에서 열려요.', jeweler: '보석과 주괴로 반지 · 목걸이 · 귀걸이 · 팔찌를 만드는 세공소예요. 생활 대규모 업데이트에서 열려요.', jobc: '레벨이 오르면 여기서 더 강한 직업으로 전직할 수 있어요. 전사 · 궁수 · 마법사의 다음 길을 준비하고 있어요.', dungeon: '깊은 지하로 이어지는 던전이에요. 동료와 함께 들어가 보물을 찾아요.', tower: '끝없이 올라가는 탑이에요. 층마다 더 센 몬스터가 기다려요.', kfr: '김치복이 직접 볶는 김치볶음밥 가게예요. 맛있는 요리로 힘을 얻어요.' };
+// ───────── 🎮 미니 게임 센터 (2026-12-06): 게임 목록 → 치복 서바이버즈 (assets/js/game-surv.js, 처음 들어갈 때 불러옴) ─────────
+// 서바이버즈는 화면 전체를 덮는 따로 노는 게임. 그동안 마을은 멈춤 (SURV.on: 그리기 · 화면 보호기 · 새 버전 새로 고침)
+function miniSheet(b, keep) {
+  reopen = () => miniSheet(b, true);
+  bsOpen(b, { tag: '혼자 즐기는 미니 게임을 모아 둔 곳이에요. 마을 성장과는 따로 놀아요.',
+    body: `<div class="bs-card hero"><h4>⚔️ 치복 서바이버즈 <span class="chip">1단계 시험판</span></h4><p class="muted">몰려오는 몬스터를 피해 다니며 15분을 버티고 최종 보스를 쓰러뜨려요. 공격은 저절로! 레벨이 오를 때마다 무기와 능력을 골라 키워요.</p><p class="muted" style="font-size:12px">아직 보상은 없어요 · 기록은 이 기기에만 남아요</p></div>
+      <div class="bs-card"><h4>🕹️ 다른 미니 게임</h4><p class="muted">곧 더 생겨요!</p></div>`,
+    foot: bbtn('surv', '⚔️ 치복 서바이버즈 시작', '', { wide: true, main: true }) }, a => { if (a === 'surv') survGo(); }, keep);
+}
+async function survGo() {
+  if (SURV.on) return;
+  if (HT || RD || S.away || S.place) return toast('지금은 미니 게임을 할 수 없어요');
+  if (!SURV.mod) { try { SURV.mod = await import('./assets/js/game-surv.js?v=__BUILD__'); } catch (e) { showErr?.(e); return toast('미니 게임을 불러오지 못했어요. 잠시 뒤 다시 해 주세요'); } }
+  closeModal(); STEER.key.clear(); STEER.drag = null;
+  SURV.on = true;
+  SURV.mod.survOpen({
+    test: TEST_SRV, sfx, bgm,
+    monImg: k => ART['mon-' + k] || null,
+    drawPlayer: (g, x, y, o) => drawChar(g, x, y, { ...me, cls: o.cls, dir: o.dir, moving: o.moving, swing: 0, jz: 0, jfly: false, sit: -1, gsit: 0, fz: null, chs: null, tool: null, toolBusy: false, dance: false, dk: '', lie: 0, still: false, emote: null, brag: null }, o.t, o.s),
+    onExit: () => { SURV.on = false; last = performance.now(); bgm('town'); },
+  });
+}
 function soonSheet(b, keep) {
   reopen = null;
   bsOpen(b, { tag: SOON[b.id] || '', body: `<div class="bs-card hero" style="text-align:center"><h4>🚧 준비 중이에요</h4><p class="muted">곧 열려요! 조금만 기다려 주세요.</p></div>`,
@@ -19970,7 +20002,7 @@ function verReload() {   // 새 버전 표시를 붙여 새로 고침 (예전 �
   try { fetch(location.pathname, { cache: 'reload' }).then(go, go); setTimeout(go, 4000); } catch { go(); }
 }
 function reloadSoon() {
-  if (RD || HT?.ld || huntBusy) return setTimeout(reloadSoon, 5000);   /* 2026-12-04 사용자: 전리품 던전은 끝나고 보상을 받은 뒤에 */
+  if (RD || HT?.ld || huntBusy || SURV.on) return setTimeout(reloadSoon, 5000);   /* 2026-12-06 미니 게임 중에도 끝난 뒤에 */   /* 2026-12-04 사용자: 전리품 던전은 끝나고 보상을 받은 뒤에 */
   let el = $('#rlBox'); if (!el) { el = document.createElement('div'); el.id = 'rlBox'; el.setAttribute('role', 'alert'); document.body.append(el); }
   el.innerHTML = `<div class="rl-ic">🔄</div><div class="rl-tx"><b>게임이 새로 바뀌었어요!</b><span><em id="rlN">${RL_SEC}</em>초 뒤에 자동으로 새로 고침해요 · 위치·진행은 그대로예요</span><i class="rl-bar"><i id="rlBar"></i></i></div><button type="button" id="rlGo">지금 새로 고침</button>`;
   iconize(el); sfx('alarm');
@@ -20262,7 +20294,7 @@ for (const t of ['keydown', 'pointerdown', 'wheel', 'touchstart']) addEventListe
 addEventListener('click', e => { if (performance.now() - (SV.wakeAt || 0) < 700) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
 addEventListener('pointermove', e => { if (SV.on) return; if (Math.hypot(e.clientX - SV.mx, e.clientY - SV.my) > 12) { SV.mx = e.clientX; SV.my = e.clientY; svPoke(); } }, true);   // 2026-11-21 화면 보호기 중에는 마우스를 움직여도 안 풀림 (클릭·키·터치로만, 사용자 요청)
 setInterval(() => {   // 5분 동안 조작이 없으면 보호기
-  if (SV.on || !token || $('#app').hidden || S.away || RD || S.place || performance.now() - SV.input < SAVER.idle) return;
+  if (SV.on || SURV.on || !token || $('#app').hidden || S.away || RD || S.place || performance.now() - SV.input < SAVER.idle) return;
   svStart(HT ? 'hunt' : AU.on ? 'life' : 'idle');
 }, 5000);
 function svBeat(on) { return api('/api/saver', { k: SV.k, on, au: AU.on ? AU.kind : '', aup: AU.on && !AU.pick.cafe ? AU_JOBS.map(j => j[0]).filter(k => AU.pick[k] && k !== 'cafe') : undefined }).then(j => { if (j.hunt && SV.on) { for (const x of ['kills', 'exp', 'gold']) SV.hunt[x] += j.hunt[x] || 0; SV.tix += j.hunt.tix || 0; } if (j.hunt?.mats) { const M = SV.hunt.mats ||= {}; for (const [q, v] of Object.entries(j.hunt.mats)) M[q] = (M[q] || 0) + v; } if (j.saver?.got) SV.got = j.saver.got; took(j); return j; }); }
@@ -20953,10 +20985,10 @@ const PLACES = [['⛲', '광장', START.x, START.y], ['🏛️', '회관', ...do
   ['🎰', '가챠', ...door('gacha')], ['🔨', '강화', ...door('smith')], ['👕', '스킨', ...door('skin')], ['☕', '카페', ...door('cafe')], ['🪝', '낚시', ...door('fishshop')], ['📖', '도감', ...door('dex')],
   ['🎣', '강', FISH_AT.x, FISH_AT.y], ['🐚', '바다', SEA_AT.x, SEA_AT.y], ['🌾', '텃밭', ...door('farmshed')], ['🪓', '벌목', ...door('lumber')], ['⛏️', '채석', ...door('quarry')],
   ['🎁', '이벤트', ...door('event')], ['🔥', '쉼터', ...door('hrest')], ['🪙', '던전', ...door('dungeon')], ['🧭', '길드', ...door('guild')], ['🏆', '낚시순위', ...door('fishrank')], ['🏆', '농사순위', ...door('farmrank')], ['🏆', '사냥순위', ...door('huntrank')], ['💬', '건의', ...door('suggest')], ['📘', '가이드', ...door('beginner')],
-  ['🛠️', '공방', ...door('workshop')], ['💍', '세공소', ...door('jeweler')], ['🍽️', '레스토랑', ...door('restaurant')], ['⚖️', '경매장', ...door('auction')]];   // 2026-12-02 사용자: 생활 구역   // 2026-11-22 빠졌던 건물 추가
+  ['🛠️', '공방', ...door('workshop')], ['💍', '세공소', ...door('jeweler')], ['🍽️', '레스토랑', ...door('restaurant')], ['⚖️', '경매장', ...door('auction')], ['🎮', '미니게임', ...door('minigame')]];   // 2026-12-02 사용자: 생활 구역   // 2026-11-22 빠졌던 건물 추가
 // 퀵 메뉴와 가이드에서 여는 시설 창
 function placeOpen(n) {
-  const bid = { '거울': 'mwmirror', '가챠': 'gacha', '카페': 'cafe', '스킨': 'skin', '강화': 'smith', '회관': 'hall', '낚시': 'fishshop', '도감': 'dex', '벌목': 'lumber', '채석': 'quarry', '이벤트': 'event', '쉼터': 'hrest', '던전': 'dungeon', '길드': 'guild', '무한탑': 'tower', '볶음밥': 'kfr', '낚시순위': 'fishrank', '농사순위': 'farmrank', '사냥순위': 'huntrank', '건의': 'suggest', '가이드': 'beginner', '공방': 'workshop', '세공소': 'jeweler', '레스토랑': 'restaurant', '경매장': 'auction' }[n];
+  const bid = { '거울': 'mwmirror', '가챠': 'gacha', '카페': 'cafe', '스킨': 'skin', '강화': 'smith', '회관': 'hall', '낚시': 'fishshop', '도감': 'dex', '벌목': 'lumber', '채석': 'quarry', '이벤트': 'event', '쉼터': 'hrest', '던전': 'dungeon', '길드': 'guild', '무한탑': 'tower', '볶음밥': 'kfr', '낚시순위': 'fishrank', '농사순위': 'farmrank', '사냥순위': 'huntrank', '건의': 'suggest', '가이드': 'beginner', '공방': 'workshop', '세공소': 'jeweler', '레스토랑': 'restaurant', '경매장': 'auction', '미니게임': 'minigame' }[n];
   if (bid) return openBuilding(BUILDINGS.find(b => b.id === bid));
   if (n === '전직') return openJobCenter();
   if (n === '광장') return openWish();

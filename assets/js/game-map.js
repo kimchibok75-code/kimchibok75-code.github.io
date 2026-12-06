@@ -770,3 +770,16 @@ for (const area of GATHER_AREAS) {
 }
 export const gatherNode = id => NODES[id] || areaNodes.get(id);
 export const gatherAreaInRoom = room => GATHER_AREAS.find(a => a.room === room);
+// 37) 2026-12-06 사용자: 🎮 임시 미니 게임 센터 (마을회관 아래 남쪽 풀밭, 치복동 포탈 왼쪽). 누르면 미니 게임 「치복 서바이버즈」 (game-surv.js)
+//     그림이 없어서 코드 그림 (game.html BLD.minigame). 맨 마지막이라 나무 · 돌 번호 그대로 (자리 위 캘 수 있는 것은 off, 꾸밈 나무는 치움). 문 → 서쪽 남북 길
+{
+  const b = { id: 'minigame', name: '미니 게임 센터', icon: '🎮', x: 30, y: 49, w: 5, h: 4 };
+  const near = (x, y) => x >= b.x - 1 && x <= b.x + b.w && y >= b.y - 1 && y <= b.y + b.h;
+  for (let k = DECO.length - 1; k >= 0; k--) { const d = DECO[k]; if (near(d.x, d.y)) { if (tileAt(d.x, d.y) !== WATER) solid[d.y * MW + d.x] = 0; DECO.splice(k, 1); } }
+  for (const n of NODES) if (!n.off && near(n.x, n.y)) { n.off = true; if (tileAt(n.x, n.y) !== WATER) solid[n.y * MW + n.x] = 0; }
+  b.door = { x: b.x + Math.floor(b.w / 2), y: b.y + b.h }; BUILDINGS.push(b);
+  road([[32.5, 53.6], [29.6, 54.1], [26.4, 54.3]], .9, 55);
+  for (let k = DECO.length - 1; k >= 0; k--) { const d = DECO[k]; if (tileAt(d.x, d.y) === PATH) { solid[d.y * MW + d.x] = 0; DECO.splice(k, 1); } }
+  for (const n of NODES) if (!n.off && tileAt(n.x, n.y) === PATH) { n.off = true; solid[n.y * MW + n.x] = 0; }
+  for (let y = b.y; y < b.y + b.h; y++) for (let x = b.x; x < b.x + b.w; x++) block(x, y);
+}
