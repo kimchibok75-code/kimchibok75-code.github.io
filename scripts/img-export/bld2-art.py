@@ -5,7 +5,7 @@ from PIL import Image
 sys.path.insert(0, 'scripts/img-export'); from edge_clean import clean
 import sys as _s
 ONLY = _s.argv[1:]   # 2026-12-03 이름을 주면 그것만 (예: petshop)
-for src, bid in [('텍스쳐 템플릿/내 디자인2/건물 레스토랑.png', 'restaurant'), ('텍스쳐 템플릿/내 디자인2/건물 사우나.png', 'sauna'), ('텍스쳐 템플릿/내 디자인2/펫샵.png', 'petshop')]:
+for src, bid in [('텍스쳐 템플릿/내 디자인2/건물 레스토랑.png', 'restaurant'), ('텍스쳐 템플릿/내 디자인2/건물 사우나.png', 'sauna'), ('텍스쳐 템플릿/내 디자인2/펫샵.png', 'petshop'), ('텍스쳐 템플릿/내 디자인2/건물 미니 게임 센터.png', 'minigame')]:
     if ONLY and bid not in ONLY: continue
     im = Image.open(src).convert('RGBA'); s = 900 / im.width; im = im.resize((900, round(im.height * s)), Image.LANCZOS)
     a = np.array(im); m = a[..., 3] > 200          # 빛 번짐(반투명)은 버리고 진한 부분만

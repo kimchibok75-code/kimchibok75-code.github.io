@@ -771,7 +771,7 @@ for (const area of GATHER_AREAS) {
 export const gatherNode = id => NODES[id] || areaNodes.get(id);
 export const gatherAreaInRoom = room => GATHER_AREAS.find(a => a.room === room);
 // 37) 2026-12-06 사용자: 🎮 임시 미니 게임 센터 (마을회관 아래 남쪽 풀밭, 치복동 포탈 왼쪽). 누르면 미니 게임 「치복 서바이버즈」 (game-surv.js)
-//     그림이 없어서 코드 그림 (game.html BLD.minigame). 맨 마지막이라 나무 · 돌 번호 그대로 (자리 위 캘 수 있는 것은 off, 꾸밈 나무는 치움). 문 → 서쪽 남북 길
+//     그림 b-minigame (사용자 그림, 못 불러오면 game.html BLD.minigame 코드 그림). 맨 마지막이라 나무 · 돌 번호 그대로 (자리 위 캘 수 있는 것은 off, 꾸밈 나무는 치움). 문 → 서쪽 남북 길
 {
   const b = { id: 'minigame', name: '미니 게임 센터', icon: '🎮', x: 30, y: 49, w: 5, h: 4 };
   const near = (x, y) => x >= b.x - 1 && x <= b.x + b.w && y >= b.y - 1 && y <= b.y + b.h;
