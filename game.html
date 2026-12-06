@@ -15921,7 +15921,7 @@ async function survGo() {
   closeModal(); STEER.key.clear(); STEER.drag = null;
   SURV.on = true; if (PERF.el) PERF.el.style.display = 'none';   /* 테스트 서버 속도 표시가 게임 버튼을 가리지 않게 */
   SURV.mod.survOpen({
-    test: TEST_SRV, sfx, bgm, api: (path, body) => api(path, body), uid: me?.uid,   /* 2026-12-06 3단계: 휘장 · 기록 · 랭킹은 서버 /api/surv */
+    test: TEST_SRV, admin: !!me?.admin, sfx, bgm, api: (path, body) => api(path, body), uid: me?.uid,   /* 2026-12-06 3단계: 휘장 · 기록 · 랭킹은 서버 /api/surv */
     monImg: k => ART['mon-' + k] || null, art: k => ART[k] || null,
     drawPlayer: (g, x, y, o) => drawChar(g, x, y, { ...me, cls: o.cls, dir: o.dir, moving: o.moving, swing: 0, jz: 0, jfly: false, sit: -1, gsit: 0, fz: null, chs: null, tool: null, toolBusy: false, dance: false, dk: '', lie: 0, still: false, emote: null, brag: null }, o.t, o.s),
     onExit: () => { SURV.on = false; if (PERF.el) PERF.el.style.display = ''; last = performance.now(); bgm('town'); },

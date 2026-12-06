@@ -225,14 +225,16 @@ async function lobby(tab) {
   if (!root || R) return;
   if (!P) { $('#svLayer').innerHTML = `<div class="sv-lobby"><header class="sv-lt"><b class="sv-wm">치복 서바이버즈 <small>(테스트)</small></b><button type="button" class="sv-town" data-a="exit">마을로</button></header><div class="sv-lb"><div class="sv-empty"><p>😢 ${esc(LOBBY.err)}</p><button type="button" class="sv-btn" data-a="retry">다시 불러오기</button></div></div></div>`; $('#svLayer').onclick = e => { const a = e.target.closest('[data-a]')?.dataset.a; if (a === 'exit') survClose(); if (a === 'retry') profLoad(true).then(() => lobby()); }; return; }
   selFix(P); selSave();
-  const snap = snapGet(P), body = { play: lobbyPlay, grow: lobbyGrow, dex: lobbyDex, rank: lobbyRank }[LOBBY.tab](P, snap);
+  if (LOBBY.tab === 'adm' && !host.admin) LOBBY.tab = 'play';
+  const snap = snapGet(P), body = { play: lobbyPlay, grow: lobbyGrow, dex: lobbyDex, rank: lobbyRank, adm: lobbyAdm }[LOBBY.tab](P, snap);
   const fade = !LOBBY.shown, mfade = LOBBY.lastMap && LOBBY.lastMap !== LOBBY.map; LOBBY.shown = 1; LOBBY.lastMap = LOBBY.map;
-  $('#svLayer').innerHTML = `<div class="sv-lobby t-${LOBBY.tab}${fade ? ' fade' : ''}${mfade ? ' mfade' : ''}" style="--bg:url('${bgUrl(SV_MAP_BY[LOBBY.map])}')"><div class="sv-scene"></div><header class="sv-lt"><b class="sv-wm">치복 서바이버즈 <small>(테스트)</small></b><span class="sv-cur" title="생존 휘장 (서바이버즈 안에서만 써요)"><i class="sv-mdl"></i>${nf(P.medals)}</span>${host.test ? `<button type="button" class="sv-dev${LOBBY.short ? ' on' : ''}" data-a="short" title="테스트 서버 전용: 짧은 판 (3분)" aria-pressed="${!!LOBBY.short}">🧪${LOBBY.short ? ' 3분' : ''}</button>` : ''}<button type="button" class="sv-town" data-a="exit">마을로</button></header>
+  $('#svLayer').innerHTML = `<div class="sv-lobby t-${LOBBY.tab}${fade ? ' fade' : ''}${mfade ? ' mfade' : ''}" style="--bg:url('${bgUrl(SV_MAP_BY[LOBBY.map])}')"><div class="sv-scene"></div><header class="sv-lt"><b class="sv-wm">치복 서바이버즈 <small>(테스트)</small></b><span class="sv-cur" title="생존 휘장 (서바이버즈 안에서만 써요)"><i class="sv-mdl"></i>${nf(P.medals)}</span>${host.test ? `<button type="button" class="sv-dev${LOBBY.short ? ' on' : ''}" data-a="short" title="테스트 서버 전용: 짧은 판 (3분)" aria-pressed="${!!LOBBY.short}">🧪${LOBBY.short ? ' 3분' : ''}</button>` : ''}${host.admin ? `<button type="button" class="sv-dev${LOBBY.tab === 'adm' ? ' on' : ''}" data-a="adm" title="관리자 통계">📊</button>` : ''}<button type="button" class="sv-town" data-a="exit">마을로</button></header>
     <nav class="sv-tabs" role="tablist">${LT.map(([k, n]) => `<button type="button" role="tab" data-tab="${k}"${LOBBY.tab === k ? ' aria-selected="true"' : ''}>${n}</button>`).join('')}</nav>
     <div class="sv-lb">${body}</div>${LOBBY.tab === 'play' ? playFoot(snap) : ''}</div><div class="sv-shwrap" id="svSheet" hidden></div>`;
   $('#svLayer').onclick = e => lobbyClick(e, P, snap);
   if (LOBBY.tab === 'play') heroSize();
   if (LOBBY.tab === 'rank' && !LOBBY.rank) rankLoad();
+  if (LOBBY.tab === 'adm' && !ADM.d && !ADM.busy && !ADM.err) admLoad();
   if (LOBBY.sheet) sheetRender();
   host.bgm?.('town');
 }
@@ -251,6 +253,10 @@ function lobbyClick(e, P, snap) {
   host.sfx?.('click');
   if (a === 'exit') return survClose();
   if (a === 'short') { LOBBY.short = !LOBBY.short; return lobby(); }
+  if (a === 'adm') return lobby('adm');
+  if (a === 'admre') return admLoad(1);
+  if (a === 'admall') { ADM.all = !ADM.all; return admLoad(); }
+  if (a.startsWith('admd:')) { ADM.days = +a.slice(5); return admLoad(); }
   if (a === 'map') return sheetOpen({ k: 'map', pick: LOBBY.map });
   if (a === 'rmap') return sheetOpen({ k: 'map', pick: LOBBY.rmap, rank: 1 });
   if (a === 'char') return sheetOpen({ k: 'char', pick: LOBBY.ch });
@@ -303,7 +309,7 @@ function heroSize() {
 function drawHero(t) {
   if (!HERO || !HERO.c.isConnected) return;
   const { x, d, w, h } = HERO; x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
-  const fy = h - 40, s = Math.max(.8, Math.min((fy - 78) / 92, w * .24 / 50, 3.4)), cx = w * .5;   /* 2026-12-06 사용자: 캐릭터는 가운데 */   /* 발은 아래 명판 위 · 모자는 위 명판 아래 · 무기가 오른쪽 보스 자리까지 안 닿게 */   // 큰 모자 · 무기까지 칸 안에 (모자 포함 키 약 90 · 무기 포함 반너비 약 50)
+  const s = Math.max(.8, Math.min(h * .5 / 78, w * .5 / 50, 7)), fy = Math.min(h - 16, h * .5 + 40 * s), cx = w * .5;   /* 2026-12-06 사용자: 가운데에 크게 (몸 키 약 78) */   /* 2026-12-06 사용자: 캐릭터는 가운데 */   /* 발은 아래 명판 위 · 모자는 위 명판 아래 · 무기가 오른쪽 보스 자리까지 안 닿게 */   // 큰 모자 · 무기까지 칸 안에 (모자 포함 키 약 90 · 무기 포함 반너비 약 50)
   x.fillStyle = 'rgba(0,0,0,.3)'; x.beginPath(); x.ellipse(cx, fy, 20 * s, 5 * s, 0, 0, 7); x.fill();
   host.drawPlayer?.(x, cx, fy, { cls: HERO.ch.cls, dir: 1, moving: false, t, s });
 }
@@ -438,6 +444,40 @@ async function rankLoad() {
   try { const j = host.api ? await host.api(`/api/surv/rank?map=${LOBBY.rmap}&diff=${LOBBY.rdiff}`) : { list: [] }; if (key === LOBBY.rmap + ':' + LOBBY.rdiff) LOBBY.rank = j; }
   catch (e) { LOBBY.rank = { err: e.message || '불러오지 못했어요' }; }
   if (root && !R && LOBBY.tab === 'rank') lobby();
+}
+// ── 📊 관리자 통계 (2026-12-06 지시서): 열 때 · 기간 바꿀 때 · 새로 고침 누를 때만 서버에서 읽음 (자동 갱신 없음) ──
+const ADM = { days: 7, all: false, d: null, busy: false, err: '' };
+async function admLoad(fresh) {
+  ADM.busy = true; ADM.err = ''; if (root && !R && LOBBY.tab === 'adm') lobby();
+  try { ADM.d = await host.api(`/api/surv/admin?days=${ADM.days}&all=${ADM.all ? 1 : 0}${fresh ? '&fresh=1' : ''}`); }
+  catch (e) { ADM.err = e.message || '불러오지 못했어요'; }
+  ADM.busy = false; if (root && !R && LOBBY.tab === 'adm') lobby();
+}
+const CAUSE_N = { boss: '보스', shot: '적 투사체', timeout: '보스 시간 초과', hz: '보스 장판', '?': '알 수 없음' };
+const causeN = k => CAUSE_N[k] || SV_ENEMIES[k]?.n || k;
+const wN = k => { const D = SV_WEAPONS[k]; return D ? `${D.i} ${D.n}` : k; }, pN = k => { const D = SV_PASSIVES[k]; return D ? `${D.i} ${D.n}` : k; }, eN = k => { const D = SV_EVOS[k]; return D ? `${D.i} ${D.n}` : k; };
+function lobbyAdm() {
+  const D = ADM.d, top = `<div class="sv-adh"><div class="sv-seg sm">${[1, 7, 30, 90].map(n => `<button type="button" data-a="admd:${n}" aria-checked="${ADM.days === n}">${n === 1 ? '오늘' : n + '일'}</button>`).join('')}</div><button type="button" class="sv-btn" data-a="admre">새로 고침</button></div><label class="sv-adck"><input type="checkbox" data-a="admall"${ADM.all ? ' checked' : ''}> 짧은 판 · 테스트 계정도 보기</label>`;
+  if (ADM.err) return `${top}<div class="sv-empty"><p>😢 ${esc(ADM.err)}</p></div>`;
+  if (!D) return `${top}<div class="sv-empty"><p>불러오는 중…</p></div>`;
+  if (!D.rows) return `${top}<div class="sv-empty"><p>이 기간에 끝난 판이 없어요</p></div>`;
+  const bar = v => `<i class="sv-abar"><i style="width:${Math.min(100, v)}%"></i></i>`;
+  const tbl = (h, rows) => `<div class="sv-atw"><table class="sv-at"><tr>${h.map(x => `<th>${x}</th>`).join('')}</tr>${rows.join('')}</table></div>`;
+  const sec = (t, body, note) => `<section class="sv-asec"><h4>${t}</h4>${body}${note ? `<p class="sv-mute">${note}</p>` : ''}</section>`;
+  const T = D.tot, cs = D.cause.reduce((a, b) => a + b[1], 0) || 1;
+  return `${top}
+    <div class="sv-akpi"><span>판<b>${nf(D.rows)}${D.cap ? '+' : ''}</b></span><span>사람<b>${nf(D.users)}</b></span><span>클리어<b>${T.clear}%</b></span><span>사망<b>${T.dead}%</b></span><span>포기<b>${T.quit}%</b></span><span>평균 생존<b>${fmtT(T.t)}</b></span><span>평균 레벨<b>${T.lv}</b></span><span>평균 처치<b>${nf(T.kl)}</b></span><span>받은 피해<b>${nf(D.hurt)}</b></span><span>휘장/판<b>${nf(D.medals)}</b></span><span>보스전<b>${nf(D.boss.n)}판</b></span><span>보스 평균<b>${D.boss.t}초</b></span></div>
+    ${sec('🗡️ 무기', tbl(['무기', '고른 판', '클리어', '평균 Lv', '피해 몫', '초당 피해', '진화'], D.w.map(o => `<tr><td>${wN(o.k)}</td><td>${o.pick}%<small>${nf(o.n)}</small></td><td>${o.clear}%</td><td>${o.lv}</td><td>${bar(o.share)}${o.share}%</td><td>${nf(o.dps)}</td><td>${o.evo}%</td></tr>`)), '피해 몫 = 그 무기를 고른 판에서 전체 피해 중 그 무기가 낸 비율 평균')}
+    ${sec('🪶 패시브', tbl(['패시브', '고른 판', '클리어', '평균 Lv'], D.p.map(o => `<tr><td>${pN(o.k)}</td><td>${o.pick}%<small>${nf(o.n)}</small></td><td>${o.clear}%</td><td>${o.lv}</td></tr>`)))}
+    ${sec('⭐ 진화', D.e.length ? tbl(['진화 무기', '판'], D.e.map(([k, n]) => `<tr><td>${eN(k)}</td><td>${nf(n)}</td></tr>`)) : '<p class="sv-mute">아직 없어요</p>')}
+    ${sec('🧩 무기 조합 (많이 쓴 15개)', tbl(['조합', '판', '클리어', '평균 생존'], D.combo.map(o => `<tr><td class="sv-acb">${o.k.split('+').map(k => SV_WEAPONS[k]?.i || k).join(' ')}</td><td>${nf(o.n)}</td><td>${o.clear}%</td><td>${fmtT(o.t)}</td></tr>`)))}
+    ${sec('🗺️ 사냥터 · 난이도', tbl(['사냥터', '판', '클리어', '사망', '평균 생존', 'Lv'], D.md.map(o => { const [m, d] = o.k.split(':'); return `<tr><td>${SV_MAP_BY[m]?.n || m} <small>${SV_DIFF_BY[d]?.n || d}</small></td><td>${nf(o.n)}</td><td>${o.clear}%</td><td>${o.dead}%</td><td>${fmtT(o.t)}</td><td>${o.lv}</td></tr>`; })))}
+    ${sec('🧍 캐릭터', tbl(['캐릭터', '판', '클리어', '평균 생존', '처치'], D.ch.map(o => `<tr><td>${SV_CHAR_BY[o.k]?.n || o.k}</td><td>${nf(o.n)}</td><td>${o.clear}%</td><td>${fmtT(o.t)}</td><td>${nf(o.kl)}</td></tr>`)))}
+    ${sec('💀 사망 원인', D.cause.length ? tbl(['원인', '판', '비율'], D.cause.map(([k, n]) => `<tr><td>${causeN(k)}</td><td>${nf(n)}</td><td>${bar(n / cs * 100)}${Math.round(n / cs * 100)}%</td></tr>`)) : '<p class="sv-mute">없어요</p>', '마지막으로 맞은 것 기준')}
+    ${sec('🔥 영구 특성 (켠 판)', D.tal.length ? tbl(['특성', '판', '평균 단계'], D.tal.map(o => `<tr><td>${SV_TALENT_BY[o.k] ? `${SV_TALENT_BY[o.k].i || ''} ${SV_TALENT_BY[o.k].n}` : o.k}</td><td>${nf(o.n)}</td><td>${o.lv}</td></tr>`)) : '<p class="sv-mute">없어요</p>')}
+    ${sec('🕘 최근 20판', tbl(['언제', '판', '결과', '무기'], D.recent.map(r => { let w = []; try { w = JSON.parse(r.w); } catch {} const ago = Math.round((Date.now() - r.at) / 60000); return `<tr><td>${ago < 60 ? ago + '분 전' : Math.round(ago / 60) + '시간 전'}</td><td>${SV_MAP_BY[r.map]?.n || r.map} · ${SV_CHAR_BY[r.ch]?.n || r.ch}<small>#${r.uid} · Lv.${r.lv} · ${nf(r.kills)}마리</small></td><td>${r.res === 'clear' ? '🏆 클리어' : r.res === 'quit' ? '🏳️ 포기' : '💀 ' + causeN(r.cause)}<small>${fmtT(r.t)}</small></td><td class="sv-acb">${w.map(x => (SV_WEAPONS[x[0]]?.i || '') + (x[3] ? '★' : x[1])).join(' ')}</td></tr>`; })))}
+    ${D.ver.length > 1 ? sec('🔖 게임 버전', tbl(['버전', '판'], D.ver.map(([v, n]) => `<tr><td>${esc(v)}</td><td>${nf(n)}</td></tr>`))) : ''}
+    <p class="sv-mute pad">판이 끝날 때 한 줄씩 저장 · 이 화면은 열거나 누를 때만 읽어요 (30초 기억)${D.cap ? ' · 기간 안 최근 5,000판만 셈' : ''}</p>`;
 }
 // 확인 창 (로비 안)
 function askIn(title, sub, ok) {
@@ -713,7 +753,7 @@ function ebullets(dt) {   // 적 투사체 (빨강 · 주황, 내 공격과 다�
 function hurtMe(dmg, src = '?') {
   if (R.inv > 0) return;   // 맞은 뒤 0.6초 무적, 한 틱에 한 번만
   const v = Math.max(1, dmg * 100 / (100 + R.S.def));
-  R.hp -= v; (R.hb ||= {})[src] = (R.hb[src] || 0) + v; R.inv = SV_CFG.iframe; R.hurt = .25; host.sfx?.('hurt');
+  R.hp -= v; (R.hb ||= {})[src] = (R.hb[src] || 0) + v; R.lastSrc = src; R.inv = SV_CFG.iframe; R.hurt = .25; host.sfx?.('hurt');
   num(R.x, R.y - 1.4, v, '#ff6b6b');
 }
 // 피해 주기 (오버킬 빼고 무기 칸별로 셈)
@@ -1155,7 +1195,7 @@ function pauseMenu() {
 function finish(win, why) {
   if (R.st === 'result') return;
   R.st = 'result'; KEYS.clear(); JOY.on = false; JOY.id = null; $('#svJoy').hidden = true; snapDel();
-  R.end = { win, why, t: Math.min(R.t, R.runSec) / R.k, boss: R.boss ? R.t - R.bossAt : 0 };
+  R.end = { win, why, how: win ? 'clear' : why === '포기했어요' ? 'quit' : 'dead', cause: why === '쓰러졌어요' ? R.lastSrc || '?' : 'timeout', t: Math.min(R.t, R.runSec) / R.k, boss: R.boss ? R.t - R.bossAt : 0 };
   if (win) R.kinds[R.map.boss.img] = 1;
   host.sfx?.(win ? 'jobUp' : 'die');
   const sec = Math.max(1, R.t), rows = R.w.map(w => { const D = wName(w), v = R.dmg[w.id] || 0; return `<tr><td>${D.i} ${D.n} <small>${w.evo ? '진화' : 'Lv.' + w.lv}</small></td><td>${nf(v)}</td><td>${nf(v / sec)}</td></tr>`; }).join('');
@@ -1175,7 +1215,8 @@ function finish(win, why) {
 // 서버 정산: 휘장 · 첫 클리어 보너스 · 업적. 응답을 못 받으면 다시 보냄 (같은 판은 서버가 한 번만 셈)
 async function settle(run, n = 0) {
   const body = { id: run.run, t: run.end.t, boss: run.end.boss, clear: run.end.win ? 1 : 0, kills: run.kills, elite: run.eliteK, lv: run.lv,
-    w: run.w.map(w => w.id), p: run.p.map(p => p.id), e: run.w.filter(w => w.evo).map(w => w.evo), m: Object.keys(run.kinds) };
+    w: run.w.map(w => w.id), p: run.p.map(p => p.id), e: run.w.filter(w => w.evo).map(w => w.evo), m: Object.keys(run.kinds),
+    how: run.end.how, cause: run.end.cause, hurt: Math.round(Object.values(run.hb || {}).reduce((a, b) => a + b, 0)), wd: run.w.map(w => [w.id, w.lv, Math.round(run.dmg[w.id] || 0)]), pd: run.p.map(p => [p.id, p.lv]) };   // 관리자 통계 (판 끝에 한 번)
   const show = h => { if (R === run && root) { const el = $('#svRew'); if (el) el.innerHTML = h; } };
   if (!host.api || run.run === 'local') return show(`🎖️ 생존 휘장 <b>+${svReward(body.t, body.kills, body.elite, body.clear, run.diff.id)}</b> <small>(서버 없이 시험 중이라 저장 안 됨)</small>`);
   try {
@@ -1822,6 +1863,16 @@ function injectCss() {
 .sv-rs.pas small{color:#6a35a8}.sv-rs.evo{background:#f3e6ff;animation:svPopIn .35s}.sv-rs.evo small{color:#c0432a}
 .sv-rs:not(.spin){animation:svPopIn .25s}
 @keyframes svPopIn{from{transform:scale(1.25)}to{transform:none}}
+.sv-adh{display:flex;gap:8px;align-items:center}.sv-adh .sv-seg{flex:1}
+.sv-adck{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--mu)}
+.sv-akpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.sv-akpi span{display:grid;background:var(--pn);border:2px solid var(--ln);border-radius:10px;padding:6px 8px;font-size:12px;color:var(--mu)}.sv-akpi b{font-size:17px;color:var(--tx)}
+.sv-asec{display:grid;gap:6px;background:var(--pn);border:2px solid var(--ln);border-radius:12px;box-shadow:0 3px 0 var(--ln);padding:10px}.sv-asec h4{margin:0;font-size:16px}
+.sv-atw{overflow-x:auto}
+.sv-at{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap}.sv-at th{text-align:right;color:var(--mu);font-weight:700;padding:4px 6px;border-bottom:2px solid var(--ln)}.sv-at td{text-align:right;padding:5px 6px;border-bottom:1px solid #ecdcbc}
+.sv-at th:first-child,.sv-at td:first-child{text-align:left}.sv-at small{display:block;font-size:11px;color:var(--mu)}
+.sv-acb{letter-spacing:1px}
+.sv-abar{display:inline-block;width:42px;height:7px;border-radius:4px;background:#ecdcbc;margin-right:5px;vertical-align:1px;overflow:hidden}.sv-abar i{display:block;height:100%;background:var(--ac2)}
 .sv-toast{background:#fdf5e2;color:#2b1f14;border:3px solid #2b1f14;box-shadow:0 4px 0 #2b1f14;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
 `;
   document.head.append(st);

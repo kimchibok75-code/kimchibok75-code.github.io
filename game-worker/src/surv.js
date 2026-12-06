@@ -17,6 +17,8 @@ async function ensure(env) {
     env.DB.prepare('CREATE TABLE IF NOT EXISTS surv (user_id INTEGER PRIMARY KEY, data TEXT NOT NULL, ver INTEGER NOT NULL DEFAULT 0, at INTEGER NOT NULL DEFAULT 0)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS surv_best (user_id INTEGER NOT NULL, map TEXT NOT NULL, diff TEXT NOT NULL, clear INTEGER NOT NULL, boss REAL NOT NULL, t INTEGER NOT NULL, kills INTEGER NOT NULL, lv INTEGER NOT NULL, ch TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (user_id, map, diff))'),
     env.DB.prepare('CREATE INDEX IF NOT EXISTS surv_best_rank ON surv_best (map, diff, clear DESC, boss, t DESC, kills DESC)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS surv_runs (id TEXT PRIMARY KEY, user_id INTEGER NOT NULL, at INTEGER NOT NULL, ver TEXT NOT NULL, ch TEXT NOT NULL, map TEXT NOT NULL, diff TEXT NOT NULL, res TEXT NOT NULL, t INTEGER NOT NULL, lv INTEGER NOT NULL, tal TEXT NOT NULL, kills INTEGER NOT NULL, hurt INTEGER NOT NULL, cause TEXT NOT NULL, w TEXT NOT NULL, p TEXT NOT NULL, e TEXT NOT NULL, boss INTEGER NOT NULL, boss_t REAL NOT NULL, medals INTEGER NOT NULL, x INTEGER NOT NULL)'),
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS surv_runs_at ON surv_runs (at)'),
   ]);
 }
 async function load(env, uid) {
@@ -44,6 +46,7 @@ export async function survApi(p, m, req, env, user, url) {
   await ensure(env);
   const local = /^(localhost|127\.0\.0\.1)$/.test(url.hostname);
   if (m === 'GET' && p === '/api/surv') { const { P } = await load(env, user.id); return json(out(P)); }
+  if (m === 'GET' && p === '/api/surv/admin') { if (!user.is_admin) fail(403, '관리자만 볼 수 있어요'); return json(await adminDash(env, url)); }
   if (m === 'GET' && p === '/api/surv/rank') return json(await rank(env, user, url.searchParams.get('map'), url.searchParams.get('diff')));
   if (m !== 'POST') fail(404, '없는 주소예요');
   const b = await readJson(req), { P, ver } = await load(env, user.id);
@@ -57,7 +60,7 @@ export async function survApi(p, m, req, env, user, url) {
     await save(env, user.id, P, ver);
     return json({ ok: 1, run: { id: P.run.id, tal, k: P.run.k }, prof: out(P) });
   }
-  if (p === '/api/surv/end') return end(env, user, P, ver, b, local);
+  if (p === '/api/surv/end') return end(env, user, P, ver, b, local, req.headers?.get?.('X-Ver') || 'dev');
   if (p === '/api/surv/talent') {   // 특성 사기 (한 단계씩)
     const T = SV_TALENT_BY[b.k]; if (!T) fail(400, '없는 특성이에요');
     const lv = P.tal[b.k] || 0; if (lv >= SV_TALENT_MAX) fail(400, '이미 최고 단계예요');
@@ -80,7 +83,7 @@ export async function survApi(p, m, req, env, user, url) {
   fail(404, '없는 주소예요');
 }
 // 판 끝: 화면이 보낸 결과를 가볍게 검사 → 휘장 · 기록 · 도감 · 업적 · 랭킹
-async function end(env, user, P, ver, b, local) {
+async function end(env, user, P, ver, b, local, gv) {
   const run = P.run;
   if (!run || run.id !== b.id) {   // 같은 판을 두 번 보내면 (응답을 못 받아 다시 보낸 경우) 지난 결과 그대로
     const last = P.log.find(l => l.run === b.id); if (last) return json({ ok: 1, again: 1, res: last.res, prof: out(P) });
@@ -122,6 +125,13 @@ async function end(env, user, P, ver, b, local) {
       .bind(user.id, run.map, run.diff, mine.clear, mine.boss, mine.t, mine.kills, lv, run.ch, t0));
     if (extra.length) delete RANK_MEM[run.map + ':' + run.diff];
   }
+  // 관리자 통계: 한 판에 한 줄 (전투 중에는 안 씀, 끝날 때 이 저장과 같이). 화면이 보낸 무기별 레벨 · 피해는 이 판 무기만 · 숫자로만 받음
+  const num = (v, mx) => Math.max(0, Math.min(mx, Math.round(Number(v) || 0)));
+  const wd = (Array.isArray(b.wd) ? b.wd : []).filter(x => Array.isArray(x) && ws.includes(String(x[0]))).slice(0, 5).map(x => [String(x[0]), num(x[1], 6), num(x[2], 1e9), es.includes('e' + String(x[0]).slice(1)) ? 1 : 0]);
+  const pd = (Array.isArray(b.pd) ? b.pd : []).filter(x => Array.isArray(x) && ps.includes(String(x[0]))).slice(0, 5).map(x => [String(x[0]), num(x[1], 5)]);
+  const how = clear ? 'clear' : b.how === 'quit' ? 'quit' : 'dead', cause = how === 'dead' ? String(b.cause || '?').replace(/[^a-z0-9]/gi, '').slice(0, 12) || '?' : '';
+  extra.push(env.DB.prepare('INSERT OR IGNORE INTO surv_runs (id, user_id, at, ver, ch, map, diff, res, t, lv, tal, kills, hurt, cause, w, p, e, boss, boss_t, medals, x) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+    .bind(run.id, user.id, t0, String(gv).slice(0, 16), run.ch, run.map, run.diff, how, Math.floor(T), lv, JSON.stringify(run.tal || {}), K, num(b.hurt, 1e9), cause, JSON.stringify(wd), JSON.stringify(pd), JSON.stringify(es), clear ? 1 : 0, Math.round(bossSec * 10) / 10, res.got + res.first + ach.reduce((s2, a) => s2 + a.g, 0), k < 1 || HIDE(user) ? 1 : 0));
   await save(env, user.id, P, ver, extra);
   return json({ ok: 1, res, prof: out(P) });
 }
@@ -136,4 +146,45 @@ async function rank(env, user, map, diff) {
   }
   const i = M.rows.findIndex(r => r.id === user.id);
   return { list: M.rows.slice(0, 50), me: i >= 0 ? { rank: i + 1, ...M.rows[i] } : null, total: M.rows.length };
+}
+
+// ── 관리자 대시보드 (2026-12-06 사용자 지시서): 관리자가 열 때만 읽음 (자동 갱신 없음). 기간 안 판(최대 5,000줄)을 여기서 모아 셈 ──
+const DASH_MEM = {};
+async function adminDash(env, url) {
+  const days = Math.max(1, Math.min(90, Number(url.searchParams.get('days')) || 7)), all = url.searchParams.get('all') === '1', key = days + ':' + all;
+  if (DASH_MEM[key] && now() - DASH_MEM[key].at < 30e3 && url.searchParams.get('fresh') !== '1') return DASH_MEM[key].v;
+  const since = now() - days * 864e5;
+  const rows = (await env.DB.prepare(`SELECT * FROM surv_runs WHERE at >= ?${all ? '' : ' AND x = 0'} ORDER BY at DESC LIMIT 5000`).bind(since).all()).results;
+  const pct = (a, b) => (b ? Math.round(a / b * 1000) / 10 : 0), avg = (a, b) => (b ? Math.round(a / b * 10) / 10 : 0);
+  const grp = () => ({ n: 0, c: 0, d: 0, q: 0, t: 0, k: 0, lv: 0 }), add = (g, r) => { g.n++; g[r.res === 'clear' ? 'c' : r.res === 'quit' ? 'q' : 'd']++; g.t += r.t; g.k += r.kills; g.lv += r.lv; };
+  const fin = g => ({ n: g.n, clear: pct(g.c, g.n), dead: pct(g.d, g.n), quit: pct(g.q, g.n), t: Math.round(g.t / (g.n || 1)), kl: Math.round(g.k / (g.n || 1)), lv: avg(g.lv, g.n) });
+  const tot = grp(), users = new Set(), byMD = {}, byCh = {}, cause = {}, W = {}, Pa = {}, Ev = {}, combo = {}, tal = {}, ver = {};
+  let medals = 0, hurt = 0, bossN = 0, bossT = 0;
+  for (const r of rows) {
+    add(tot, r); users.add(r.user_id); medals += r.medals; hurt += r.hurt; ver[r.ver] = (ver[r.ver] || 0) + 1;
+    add(byMD[r.map + ':' + r.diff] ||= grp(), r); add(byCh[r.ch] ||= grp(), r);
+    if (r.res === 'dead') cause[r.cause] = (cause[r.cause] || 0) + 1;
+    if (r.boss) { bossN++; bossT += r.boss_t; }
+    let w = [], p = [], e = [], tl = {}; try { w = JSON.parse(r.w); p = JSON.parse(r.p); e = JSON.parse(r.e); tl = JSON.parse(r.tal); } catch {}
+    const dsum = w.reduce((s2, x) => s2 + x[2], 0) || 1;
+    for (const [id, lv, dmg, ev] of w) { const o = W[id] ||= { n: 0, c: 0, lv: 0, dmg: 0, share: 0, dps: 0, evo: 0 }; o.n++; if (r.res === 'clear') o.c++; o.lv += lv; o.dmg += dmg; o.share += dmg / dsum; o.dps += dmg / Math.max(1, r.t); if (ev) o.evo++; }
+    for (const [id, lv] of p) { const o = Pa[id] ||= { n: 0, c: 0, lv: 0 }; o.n++; if (r.res === 'clear') o.c++; o.lv += lv; }
+    for (const id of e) Ev[id] = (Ev[id] || 0) + 1;
+    const ck = w.map(x => x[0]).sort().join('+'); if (ck) { const o = combo[ck] ||= { n: 0, c: 0, t: 0 }; o.n++; if (r.res === 'clear') o.c++; o.t += r.t; }
+    for (const k in tl) { const o = tal[k] ||= { n: 0, lv: 0 }; o.n++; o.lv += tl[k]; }
+  }
+  const v = {
+    days, rows: rows.length, cap: rows.length >= 5000, users: users.size, tot: fin(tot), medals: Math.round(medals / (rows.length || 1)), hurt: Math.round(hurt / (rows.length || 1)), boss: { n: bossN, t: avg(bossT, bossN) },
+    md: Object.entries(byMD).map(([k, g]) => ({ k, ...fin(g) })).sort((a, b) => b.n - a.n),
+    ch: Object.entries(byCh).map(([k, g]) => ({ k, ...fin(g) })).sort((a, b) => b.n - a.n),
+    cause: Object.entries(cause).sort((a, b) => b[1] - a[1]),
+    w: Object.entries(W).map(([k, o]) => ({ k, n: o.n, pick: pct(o.n, rows.length), clear: pct(o.c, o.n), lv: avg(o.lv, o.n), share: pct(o.share, o.n), dps: Math.round(o.dps / o.n), dmg: Math.round(o.dmg / o.n), evo: pct(o.evo, o.n) })).sort((a, b) => b.n - a.n),
+    p: Object.entries(Pa).map(([k, o]) => ({ k, n: o.n, pick: pct(o.n, rows.length), clear: pct(o.c, o.n), lv: avg(o.lv, o.n) })).sort((a, b) => b.n - a.n),
+    e: Object.entries(Ev).sort((a, b) => b[1] - a[1]),
+    combo: Object.entries(combo).map(([k, o]) => ({ k, n: o.n, clear: pct(o.c, o.n), t: Math.round(o.t / o.n) })).sort((a, b) => b.n - a.n).slice(0, 15),
+    tal: Object.entries(tal).map(([k, o]) => ({ k, n: o.n, lv: avg(o.lv, o.n) })).sort((a, b) => b.n - a.n),
+    ver: Object.entries(ver).sort((a, b) => b[1] - a[1]).slice(0, 6),
+    recent: rows.slice(0, 20).map(r => ({ at: r.at, uid: r.user_id, ch: r.ch, map: r.map, diff: r.diff, res: r.res, t: r.t, lv: r.lv, kills: r.kills, cause: r.cause, w: r.w, e: r.e })),
+  };
+  DASH_MEM[key] = { at: now(), v }; return v;
 }

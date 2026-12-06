@@ -1,0 +1,3 @@
+-- 2026-12-06 서바이버즈 관리자 통계: 한 판 끝날 때 한 줄 (전투 중에는 안 씀). x = 1이면 짧은 판 · 테스트 계정 (대시보드 기본에서 뺌)
+CREATE TABLE IF NOT EXISTS surv_runs (id TEXT PRIMARY KEY, user_id INTEGER NOT NULL, at INTEGER NOT NULL, ver TEXT NOT NULL, ch TEXT NOT NULL, map TEXT NOT NULL, diff TEXT NOT NULL, res TEXT NOT NULL, t INTEGER NOT NULL, lv INTEGER NOT NULL, tal TEXT NOT NULL, kills INTEGER NOT NULL, hurt INTEGER NOT NULL, cause TEXT NOT NULL, w TEXT NOT NULL, p TEXT NOT NULL, e TEXT NOT NULL, boss INTEGER NOT NULL, boss_t REAL NOT NULL, medals INTEGER NOT NULL, x INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS surv_runs_at ON surv_runs (at);
