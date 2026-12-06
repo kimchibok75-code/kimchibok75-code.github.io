@@ -3,13 +3,13 @@
 //   각 단계 뒤 가드(mk_g_* 표에 '0줄이면 넣기')가 실패하면 batch 전체가 되돌아감 → 이미 팔림 · 동시 구매 · 만료 · 취소와 겹침에도 골드/물건이 한쪽만 바뀌지 않음
 //   같은 요청 id(rid)는 mk_req PRIMARY KEY → 두 번째는 전체 실패, 처음 결과를 돌려줌
 //   판 사람 대금 · 산 물건 · 돌려받는 물건은 정산함(mk_mail)에 → 받을 때(play) 가방 여유를 보고 넣음, 못 넣으면 그대로 둠
-import { npcInstOk } from '../../assets/js/game-market.js';
+import { npcInstOk, mkLg } from '../../assets/js/game-market.js';
 import { outB } from '../../assets/js/game-craft.js';   // 2026-11-30 NPC 매입 기준 = 가장 싼 경로 원가
 import { MK, rhu, mkSlots, mkStackOk, mkCatOf, mkValue, mkMarginOk, mkPriceOk, mkPriceRange, mkPrice, mkFee, NPC_MK, npcBuyP, accSlot, mkName, ACC_BY, FURN_BY, MK_FULL, MK_PAGE, mkFilter, mkFKey, mkFActive, mkFNorm } from '../../assets/js/game-market.js';
 import { furnRollOpt } from '../../assets/js/game-house.js';
 import { LDISH_BY } from '../../assets/js/game-legend.js';   // 2026-11-30 전설 요리 경매장   // 2026-11-30 가구 옵션 랜덤
 import { matAdd, matQty, LIFE2, MAT_BY } from '../../assets/js/game-life.js';
-import { NPC_NAMES, dayKey, accWorn, WEAR, WEAR_DAY, isFood, foodTake, foodGive } from '../../assets/js/game-rules.js';
+import { NPC_NAMES, dayKey, accWorn, WEAR, WEAR_DAY, isFood, foodTake, foodGive, FISH_BY, CROP_BY, FISH_BAG, FARM } from '../../assets/js/game-rules.js';
 
 const fail = (status, msg) => { const e = new Error(msg); e.status = status; e.mkHttp = true; throw e; };   // index.js가 사람이 읽는 오류로 돌려줌
 const G = (DB, t, n) => (n == null ? DB.prepare(`INSERT INTO ${t} (x) SELECT 1 WHERE changes() = 0`) : DB.prepare(`INSERT INTO ${t} (x) SELECT 1 WHERE changes() <> ?`).bind(n));
@@ -40,7 +40,7 @@ async function need(env, b, user) {
 // ── 팔기: 재료(스택) 또는 개별 아이템(inst). 가방에서 빼고 매물로 (같은 batch)
 export async function mkListH(c, b, at, out, env, user) {
   await need(env, b, user); const prev = await reqPrev(env, b.rid, user.id); if (prev) return { ...prev, dup: 1 };
-  const DB = env.DB, L = c.life, kind = b.kind === 'inst' || b.kind === 'ld' ? 'inst' : 'stack', tx = [];
+  const DB = env.DB, L = c.life, kind = b.kind === 'inst' || b.kind === 'ld' || b.kind === 'lg' ? 'inst' : 'stack', tx = [];
   let it, src = '';
   if (kind === 'stack') {
     const id = String(b.item || ''), qty = Math.floor(+b.qty || 0); if (!mkStackOk(id)) fail(400, '거래할 수 없는 물건이에요');
@@ -56,6 +56,12 @@ export async function mkListH(c, b, at, out, env, user) {
     const uuid = crypto.randomUUID(), data = { d: x.d, o: x.o, s: x.s, at: x.at, ...(x.iv ? { iv: x.iv } : {}) };
     tx.push(DB.prepare("INSERT INTO mk_items (uuid, owner, state, tpl, data, at) VALUES (?, ?, 'listed', ?, ?, ?)").bind(uuid, user.id, 'ld_' + x.d, JSON.stringify(data), at));
     it = { kind, item: 'ld_' + x.d, qty: 1, inst: uuid, data };
+  } else if (b.kind === 'lg') {   // 2026-12-06 사용자: 전설 물고기 · 작물 (가방의 하나 → 개별 아이템 mk_items 'lgf_<물고기>' · 'lgc_<작물>', 바로 매물로)
+    const id = String(b.item || ''), fish = id.startsWith('lgf_'); if (!mkLg(id)) fail(400, '전설 물고기 · 작물만 팔 수 있어요');
+    const A = fish ? (Array.isArray(L.fbag) ? L.fbag : []) : (Array.isArray(L.farm?.bag) ? L.farm.bag : []), i = A.findIndex(x => +x.k === +b.inst && x.id === id.slice(4)); if (i < 0) fail(400, '가방에 없어요');
+    const [x] = A.splice(i, 1), uuid = crypto.randomUUID(), data = fish ? { id: x.id, len: +x.len || 0, p: +x.p || 0, at: x.at || at } : { id: x.id, g: +x.g || 0, p: +x.p || 0, at: x.at || at };
+    tx.push(DB.prepare("INSERT INTO mk_items (uuid, owner, state, tpl, data, at) VALUES (?, ?, 'listed', ?, ?, ?)").bind(uuid, user.id, id, JSON.stringify(data), at));
+    it = { kind, item: id, qty: 1, inst: uuid, data };
   } else {
     const r = await DB.prepare("SELECT * FROM mk_items WHERE uuid = ? AND owner = ? AND state = 'bag'").bind(String(b.inst || ''), user.id).first(); if (!r) fail(400, '가방에 없는 아이템이에요');
     it = { kind, item: r.tpl, qty: 1, inst: r.uuid, data: JSON.parse(r.data || '{}') }; src = it.data.src || '';
@@ -107,7 +113,7 @@ export async function mkBuyH(c, b, at, out, env, user) {
   const F = l.seller > 0 ? mkFee(P) : { fee: P, fund: Math.floor(P * MK.fund), burn: P - Math.floor(P * MK.fund), seller: 0 };   // NPC 공급품: 낸 돈 중 1% 금고, 나머지 소각
   const data = { ...JSON.parse(l.data || '{}'), ...(l.src ? { src: l.src } : {}), ...(l.npc ? { src: 'npc' } : {}) };
   if (accWorn(data, at) || (data.fx && data.fx <= at)) fail(409, '기간이 끝난 물건이에요');
-  const isAcc = l.kind === 'inst' && !String(l.item).startsWith('furn_') && !String(l.item).startsWith('ld_');   /* 2026-11-30 전설 요리는 사용 기간 없음 */ if (isAcc && !data.ex) data.ex = at + WEAR.accDays * WEAR_DAY; if (l.kind === 'stack' && isFood(l.item) && !data.fx) data.fx = at + WEAR.foodDays * WEAR_DAY;   // 2026-11-26 산 직후부터 기간이 돎
+  const isAcc = l.kind === 'inst' && !String(l.item).startsWith('furn_') && !String(l.item).startsWith('ld_') && !mkLg(l.item);   /* 2026-11-30 전설 요리는 사용 기간 없음 */ if (isAcc && !data.ex) data.ex = at + WEAR.accDays * WEAR_DAY; if (l.kind === 'stack' && isFood(l.item) && !data.fx) data.fx = at + WEAR.foodDays * WEAR_DAY;   // 2026-11-26 산 직후부터 기간이 돎
   const tx = [DB.prepare("UPDATE mk_listing SET status = 'sold', buyer = ?, rid = ?, done_at = ? WHERE id = ? AND status = 'open' AND price = ? AND exp > ? AND seller <> ?").bind(user.id, b.rid, at, l.id, P, at, user.id), G(DB, 'mk_g_list')];
   if (l.inst) tx.push(DB.prepare("UPDATE mk_items SET owner = ?, state = 'mail', data = ? WHERE uuid = ? AND state = 'listed'").bind(user.id, JSON.stringify(data), l.inst), G(DB, 'mk_g_item'));
   tx.push(DB.prepare('INSERT INTO mk_mail (uid, kind, item, qty, inst, data, why, lid, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(user.id, l.kind, l.item, l.qty, l.inst, JSON.stringify(data), 'bought', l.id, at));
@@ -132,13 +138,19 @@ export async function mkClaimH(c, b, at, out, env, user) {
       if (!raw && isFood(r.item)) foodGive(c, r.item, r.qty, +JSON.parse(r.data || '{}').fx || 0);   // 2026-11-26 산 음식 · 돌려받은 산 음식은 기한을 이어서
       got.items.push([r.item, r.qty]); ids.push(r.id); continue;
     }
+    if (mkLg(r.item)) {   // 2026-12-06 전설 물고기 · 작물: 받으면 다시 물고기 · 작물 가방으로 (꽉 찼으면 다음에)
+      const d = JSON.parse(r.data || '{}'), fish = String(r.item).startsWith('lgf_'), A = fish ? (Array.isArray(L.fbag) ? L.fbag : (L.fbag = [])) : (Array.isArray((L.farm ||= {}).bag) ? L.farm.bag : (L.farm.bag = []));
+      if (A.length >= (fish ? FISH_BAG : FARM.bag)) continue;
+      A.push(fish ? { k: L.fbk = (L.fbk || 0) + 1, id: d.id, len: +d.len || 0, p: +d.p || 0, at: d.at || at } : { k: L.farm.seq = (L.farm.seq || 0) + 1, id: d.id, g: +d.g || 0, p: +d.p || 0, at: d.at || at });
+      tx.push(DB.prepare("DELETE FROM mk_items WHERE uuid = ? AND owner = ? AND state = 'mail'").bind(r.inst, user.id), G(DB, 'mk_g_item')); got.items.push([r.item, 1]); ids.push(r.id); continue;
+    }
     if (String(r.item).startsWith('ld_')) {   // 2026-11-30 전설 요리: 받으면 다시 life.ldi로 (개별 아이템은 지움)
       const d = JSON.parse(r.data || '{}'), A = Array.isArray(L.ldi) ? L.ldi : (L.ldi = []); A.push({ k: L.ldk = (L.ldk || 0) + 1, d: d.d, o: d.o || [], s: +d.s || 0, at: d.at || at, ...(d.iv ? { iv: +d.iv } : {}) });
       tx.push(DB.prepare("DELETE FROM mk_items WHERE uuid = ? AND owner = ? AND state = 'mail'").bind(r.inst, user.id), G(DB, 'mk_g_item')); got.items.push([r.item, 1]); ids.push(r.id); continue;
     }
     tx.push(DB.prepare("UPDATE mk_items SET state = 'bag' WHERE uuid = ? AND owner = ? AND state = 'mail'").bind(r.inst, user.id), G(DB, 'mk_g_item')); got.items.push([r.item, 1]); ids.push(r.id);
   }
-  if (!ids.length) fail(400, '재료 칸이 모자라서 받을 수 없어요');
+  if (!ids.length) fail(400, '가방(재료 · 물고기 · 작물) 칸이 모자라서 받을 수 없어요');
   if (got.gold) { const cn = L.cnt || (L.cnt = {}), np = got.npc || 0; if (got.gold - np) cn.mkSellG = (cn.mkSellG || 0) + got.gold - np; if (np) cn.npcMkG = (cn.npcMkG || 0) + np; delete got.npc; c._noEarn = 1; }
   tx.unshift(DB.prepare(`UPDATE mk_mail SET claimed = ? WHERE uid = ? AND claimed IS NULL AND id IN (${ids.map(() => '?').join(',')})`).bind(at, user.id, ...ids), G(DB, 'mk_g_mail', ids.length));
   const res = { claimed: got }; tx.push(ledger(DB, at, 'claim', user.id, null, null, ids.length, got.gold), reqRow(DB, b.rid, user.id, res, at));
@@ -263,7 +275,7 @@ async function tickClaim(DB, k, idx) {
 async function npcBuy(env, at, S, rnd = Math.random) {
   const DB = env.DB, day = dayKey(at), rows = (await DB.prepare("SELECT * FROM mk_listing WHERE status = 'open' AND seller > 0 AND npc = 0 AND src <> 'npc' AND at <= ? AND exp > ? AND price <= ?").bind(at - MK.listMin, at, S.budget).all()).results;
   // 2026-11-30 지시서 32: 살 수 없는 매물은 먼저 빼고 고름 (예전엔 같은 판매자 · 품목 중 가장 먼저 올린 것 하나만 후보라, 그게 안 되면 그 판매자의 다른 매물도 막혔음)
-  const can = l => !(l.kind === 'stack' && l.v > NPC_MK.rawMaxV) && !(!l.inst && l.margin > NPC_MK.npcMaxM) && !String(l.item).startsWith('ld_') && !(l.inst && at - l.at < NPC_MK.instWait) && !(l.inst && !npcInstOk(l, JSON.parse(l.data || '{}'), outB[l.item]));   // 재료 묶음 마진 30% 이하 · 전설 요리 안 삼 · 6시간 뒤 · 조잡 · 보통만 · 등록가 ≤ min(원가 B × 1.0, 50만)
+  const can = l => !(l.kind === 'stack' && l.v > NPC_MK.rawMaxV) && !(!l.inst && l.margin > NPC_MK.npcMaxM) && !String(l.item).startsWith('ld_') && !mkLg(l.item) && !(l.inst && at - l.at < NPC_MK.instWait) && !(l.inst && !npcInstOk(l, JSON.parse(l.data || '{}'), outB[l.item]));   // 재료 묶음 마진 30% 이하 · 전설 요리 안 삼 · 6시간 뒤 · 조잡 · 보통만 · 등록가 ≤ min(원가 B × 1.0, 50만)
   const grp = new Map(); for (const l of rows.filter(can)) { const k = `${l.seller}|${l.item}`; if (!grp.has(k) || l.at < grp.get(k).at) grp.set(k, l); }
   const cand = [...grp.values()]; if (!cand.length) return 0;
   const l = cand[Math.floor(rnd() * cand.length)], P = l.price, slot = accSlot(l.item), raw = l.kind === 'stack';

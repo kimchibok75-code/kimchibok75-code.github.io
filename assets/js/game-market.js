@@ -3,9 +3,11 @@
 import { LIFE_DATA } from './game-life-data.js';
 import { MAT_BY, lifeSum, ECON_V2, ECON_OF, LIFE6 } from './game-life.js';
 import { evalOf } from './game-craft.js';
-import { ACC_OPTS, ACC_OPT, accOptsOf, FX_N } from './game-rules.js';
+import { ACC_OPTS, ACC_OPT, accOptsOf, FX_N, FISH_BY, CROP_BY } from './game-rules.js';
 import { furnOpt, FURN_FX } from './game-house.js';   // 2026-12-04 옵션 이름으로도 검색   // 2026-12-01 장신구 옵션 새 표
 import { LDISH_BY } from './game-legend.js';   // 2026-11-30 사용자: 전설 요리도 경매장에 (개별 아이템 'ld_<요리>', 옵션이 하나씩 달라서)
+// 2026-12-06 사용자: 전설 물고기 · 작물도 경매장에 (개별 아이템 'lgf_<물고기>' · 'lgc_<작물>', 길이 · 무게 · 값이 하나씩 달라서). 기준 가치 = 가방에 적힌 값(p)
+export const mkLg = id => { const s = String(id || ''); const X = s.startsWith('lgf_') ? FISH_BY[s.slice(4)] : s.startsWith('lgc_') ? CROP_BY[s.slice(4)] : null; return X?.grade === 'legend' ? X : null; };
 export const mkLd = id => (String(id || '').startsWith('ld_') ? LDISH_BY[String(id).slice(3)] || null : null);
 // 전설 요리 기준 가치 = 재료 점수 s로 두 재료 값 어림 (60만 → 5,000만 로그 사이, 두 개) — 그저 그런 요리는 점수가 낮아서 저절로 싸짐
 export const ldValue = s => Math.round(2 * 6e5 * Math.pow(5e7 / 6e5, Math.max(0, Math.min(1, +s || 0))));   // 2026-11-25 6단계: 기준 가치 다시 계산이 game-craft.js에 있음 → 경매장만 불러도 같은 값 · 7단계 평가 가치
@@ -20,16 +22,17 @@ export const MK = {
 export const rhu = x => Math.floor(x + .5);
 export const mkSlots = c => MK.slots.reduce((a, [lv, n]) => (lifeSum(c) >= lv ? n : a), MK.slots[0][1]);
 // 분류: 원물(재료) · 가공품 · 전리품 · 장신구 · 가구 · 소비품
-export const MK_CATS = [['all', '전체'], ['raw', '🪵 제작 재료'], ['proc', '🛠️ 가공품'], ['drop', '⚔️ 전리품'], ['cook', '🥬 요리 재료'], ['food', '🍲 요리 · 소모품'], ['acc', '💍 장신구'], ['furn', '🪑 가구']];   // 2026-11-26 사용자: 제작 재료와 요리 재료(식재료)를 나눔
+export const MK_CATS = [['all', '전체'], ['raw', '🪵 제작 재료'], ['proc', '🛠️ 가공품'], ['drop', '⚔️ 전리품'], ['cook', '🥬 요리 재료'], ['food', '🍲 요리 · 소모품'], ['acc', '💍 장신구'], ['furn', '🪑 가구'], ['lgnd', '🌟 전설 물고기 · 작물']];   // 2026-11-26 사용자: 제작 재료와 요리 재료(식재료)를 나눔
 const ACC_BY = Object.fromEntries(LIFE_DATA.accessories.map(a => [a.id, a])), FURN_BY = Object.fromEntries(LIFE_DATA.furniture.map(f => [f.id, f])), FOOD_BY = Object.fromEntries(LIFE_DATA.food.map(f => [f.id, f]));
 export const QUAL = Object.fromEntries(LIFE_DATA.quality.map(q => [q.id, q]));
 // 거래할 수 있는 스택 아이템: 목재 · 석재 + 1차 재료 · 가공품 · 전리품 (물고기 · 작물 · 장비 · 스킨 · 조각 · 코인은 안 됨)
 export const mkStackOk = id => { const m = MAT_BY[id]; return !!m && (m.phase === 1 || (m.phase === 3 && LIFE6.cook)); };   // 2026-11-25 6단계: 식재료 · 요리도 (스택)
-export const mkCatOf = id => { const m = MAT_BY[id]; if (mkLd(id)) return 'food'; if (!m) return ACC_BY[id] ? 'acc' : FURN_BY[id] ? 'furn' : FOOD_BY[id] ? 'food' : ''; return m.food ? 'food' : m.type === '식재료' ? 'cook' : m.type === '가공품' ? 'proc' : m.type === '전리품' || m.type === '보스 소재' ? 'drop' : 'raw'; };
-export const mkName = id => mkLd(id)?.n || MAT_BY[id]?.n || ACC_BY[id]?.n || FURN_BY[id]?.n || FOOD_BY[id]?.n || id;
+export const mkCatOf = id => { const m = MAT_BY[id]; if (mkLg(id)) return 'lgnd'; if (mkLd(id)) return 'food'; if (!m) return ACC_BY[id] ? 'acc' : FURN_BY[id] ? 'furn' : FOOD_BY[id] ? 'food' : ''; return m.food ? 'food' : m.type === '식재료' ? 'cook' : m.type === '가공품' ? 'proc' : m.type === '전리품' || m.type === '보스 소재' ? 'drop' : 'raw'; };
+export const mkName = id => mkLg(id)?.n || mkLd(id)?.n || MAT_BY[id]?.n || ACC_BY[id]?.n || FURN_BY[id]?.n || FOOD_BY[id]?.n || id;
 // 기준 가치: 스택 = 개당 값 × 개수 / 개별 아이템(장신구 · 가구) = 기준 원가 × 품질 배율 × 옵션 배율(1~1.25)
 export function mkValue(it) {
   if (it.kind === 'stack') return (MAT_BY[it.item]?.v || 0) * Math.max(0, Math.floor(it.qty || 0));
+  if (mkLg(it.item)) return Math.max(1, Math.round(+it.data?.p || 0));
   if (mkLd(it.item)) return +it.data?.iv > 0 ? Math.round(+it.data.iv) : ldValue(it.data?.s);   // 2026-11-30 지시서 32: 재료 두 개 실제 값 + 제작비 (예전에 만든 것은 점수로 어림)
   if (ECON_V2) { const e = evalOf(it.item, it.data); if (e > 0) { const ex = +it.data?.ex; return ex ? Math.max(1, Math.round(e * Math.max(.1, Math.ceil(Math.max(0, ex - Date.now()) / 864e5) / 14))) : e; } }   /* 2026-11-26 쓰던 장신구 = 남은 날 ÷ 14일 (최소 10%) */   // 2026-11-25 7단계: 장신구 · 가구 = 평가 가치 (품질 · 옵션)
   const base = +it.data?.b || ACC_BY[it.item]?.v || FURN_BY[it.item]?.v || FOOD_BY[it.item]?.v || 0, q = QUAL[it.data?.q]?.mul || 1;   // 2026-11-25 제작품은 실제 제작법 원가 B (대체 제작법이면 다름)
@@ -41,7 +44,7 @@ export function mkValue(it) {
 export const MK_TIER_MARGIN = { t1: 100, t2: 100, t3: 200, t4: 200, t5: 400 }, MK_Q_MARGIN = { rough: 30, normal: 100, good: 100, great: 100, master: 150, legend: 200 }, MK_FOOD_MARGIN = 100;   /* 2026-11-25 7단계: 평가 가치가 품질 · 옵션을 이미 반영 → 제작품 위쪽 마진은 줄이고 */
 export const MK_DISC = 50;   // 2026-11-25 7단계: 빨리 팔고 싶으면 평가 가치보다 낮게 (최대 −50%)
 export const MK_PMAX = 1e12;   // 가격 상한 (정수 안전 범위 안, 1조)
-export const mkMarginMax = it => (!ECON_V2 ? (it.kind === 'stack' ? MK.rawMax : QUAL[it.data?.q]?.margin ?? MK.rawMax)
+export const mkMarginMax = it => (mkLg(it.item) ? 400 : !ECON_V2 ? (it.kind === 'stack' ? MK.rawMax : QUAL[it.data?.q]?.margin ?? MK.rawMax)
   : it.kind === 'stack' ? (MAT_BY[it.item]?.food ? MK_FOOD_MARGIN : MK_TIER_MARGIN[ECON_OF[it.item]] ?? MK.rawMax) : MK_Q_MARGIN[it.data?.q] ?? MK.rawMax);
 export const mkMarginOk = (it, m) => Number.isInteger(m) && m >= (ECON_V2 ? -MK_DISC : 0) && m % MK.step === 0 && m <= mkMarginMax(it);
 // 2026-11-25 7단계: 직접 가격 입력 — 평가 가치 × (1 − 할인) ~ × (1 + 상한) 사이의 정수. 마진은 기록용으로 (P ÷ V − 1) 반올림
