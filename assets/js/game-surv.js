@@ -137,6 +137,7 @@ function survClose() {
   removeEventListener('resize', resize); removeEventListener('keydown', onKey, true); removeEventListener('keyup', onKeyUp, true);
   document.removeEventListener('visibilitychange', onVis);
   removeEventListener('pointermove', onPMove, true); removeEventListener('pointerup', onPUp, true); removeEventListener('pointercancel', onPUp, true);
+  LOBBY.shown = 0; LOBBY.sheet = null; HERO = null;
   root?.remove(); root = null; R = null; KEYS.clear(); JOY.on = false; JOY.id = null;
   const h = host; host = null; h?.onExit?.();
 }
@@ -151,6 +152,7 @@ function resize() {
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); cv.style.width = W + 'px'; cv.style.height = H + 'px';
   TS = Math.min(H / SV_CFG.view, W / 9.5);   // 세로 18칸 · 가로 9.5칸 넘게 보임 (예전 14칸은 답답했음)
   SPR.clear();   // 크기가 바뀌면 외곽선 그림도 새로
+  if (!R) heroSize();
 }
 
 // ───────── 입력 ─────────
@@ -163,7 +165,7 @@ function onKey(e) {
   if (e.repeat) { KEYS.add(e.code); return; }
   KEYS.add(e.code);
   if ((R?.st === 'level' || R?.st === 'chest') && /^Digit[1-3]$/.test(e.code)) { const b = root.querySelectorAll('.sv-card')[+e.code.slice(5) - 1]; b?.click(); return; }
-  if (e.code === 'Escape') { if (R?.st === 'play') pauseMenu(); else if (R?.st === 'pause') resume(); }
+  if (e.code === 'Escape') { if (!R && LOBBY.sheet) sheetClose(); else if (R?.st === 'play') pauseMenu(); else if (R?.st === 'pause') resume(); }
 }
 function onKeyUp(e) { if (!root) return; KEYS.delete(e.code); e.stopImmediatePropagation(); }
 function onVis() { if (document.hidden && R?.st === 'play') pauseMenu(); KEYS.clear(); JOY.on = false; JOY.id = null; }
@@ -189,99 +191,244 @@ function moveDir() {
   const d = Math.hypot(x, y); return d ? [x / d, y / d] : [0, 0];   // 대각선도 같은 빠르기
 }
 
-// ───────── 로비 (탭: 플레이 · 성장 · 도감 · 랭킹) ─────────
-// 프로필(휘장 · 캐릭터 · 특성 · 기록 · 도감)은 서버 /api/surv. 서버가 없으면(node 시험) 빈 프로필로
-const LT = [['play', '⚔️ 플레이'], ['grow', '💪 성장'], ['dex', '📖 도감'], ['rank', '🏆 랭킹']];
+// ───────── 로비 = 출격 대기실 (2026-12-06 사용자 개편안 '치복_서바이버즈_로비_UIUX_개편안.md') ─────────
+// 고른 사냥터 배경 + 내 캐릭터가 주인공. 설정은 필요할 때만 여는 선택창(sheet). 어두운 바탕 + 금빛 한 가지 강조색
+// 탭: 플레이(출격) · 성장(특성 공방) · 도감 · 랭킹. 프로필(휘장 · 해금 · 특성 · 기록 · 도감)은 서버 /api/surv
+const LT = [['play', '플레이'], ['grow', '성장'], ['dex', '도감'], ['rank', '랭킹']];
+const SEL_K = 'cbt-surv-sel';   // 마지막으로 고른 캐릭터 · 맵 · 난이도 (이 기기)
+try { Object.assign(LOBBY, JSON.parse(localStorage.getItem(SEL_K) || '{}')); } catch {}
+const selSave = () => { try { localStorage.setItem(SEL_K, JSON.stringify({ ch: LOBBY.ch, map: LOBBY.map, diff: LOBBY.diff })); } catch {} };
+const recKey = () => LOBBY.map + ':' + LOBBY.diff;
+const bgUrl = m => `assets/img/town/hbg-${m.f}.webp`;
 async function profLoad(force) {
   if (LOBBY.P && !force) return LOBBY.P;
   if (!host.api) return (LOBBY.P = svProfile());
-  try { LOBBY.P = svFix(await host.api('/api/surv')); } catch (e) { LOBBY.err = e.message || '서버에 연결할 수 없어요'; LOBBY.P = null; }
+  try { LOBBY.P = svFix(await host.api('/api/surv')); LOBBY.err = ''; } catch (e) { LOBBY.err = e.message || '서버에 연결할 수 없어요'; LOBBY.P = null; }
   return LOBBY.P;
 }
-async function call(path, body) {   // 로비 버튼 (특성 · 해금 · 장착): 결과 프로필로 다시 그림
-  if (LOBBY.busy) return; LOBBY.busy = true;
-  try { const j = await host.api(path, body); if (j.prof) LOBBY.P = svFix(j.prof); for (const a of j.ach || []) toastIn(`🏅 업적 「${a.n}」 +${a.g} 휘장`); host.sfx?.('buy'); }
-  catch (e) { toastIn(e.message || '문제가 생겼어요'); host.sfx?.('error'); }
-  finally { LOBBY.busy = false; lobby(); }
+async function call(path, body, after) {   // 해금 · 특성: 결과 프로필로 다시 그림 (요청 중 버튼 막음)
+  if (LOBBY.busy) return; LOBBY.busy = true; paintBusy();
+  try { const j = await host.api(path, body); if (j.prof) LOBBY.P = svFix(j.prof); for (const a of j.ach || []) toastIn(`업적 「${a.n}」 +${a.g} 휘장`); host.sfx?.('buy'); after?.(); }
+  catch (e) { toastIn(e.message || '문제가 생겼어요. 다시 해 주세요'); host.sfx?.('error'); }
+  finally { LOBBY.busy = false; if (LOBBY.sheet) sheetRender(); else lobby(); }
 }
-const recKey = () => LOBBY.map + ':' + LOBBY.diff;
+const paintBusy = () => root?.querySelectorAll('.sv-lobby button[data-busy]').forEach(b => { b.disabled = true; b.textContent = '…'; });
+function selFix(P) {   // 서버 해금 상태로 고른 것 다시 검사 → 안 되면 기본으로
+  if (!SV_CHAR_BY[LOBBY.ch] || !P.chars.includes(LOBBY.ch)) LOBBY.ch = 'c01';
+  if (!SV_MAP_BY[LOBBY.map] || !svOpen(P, LOBBY.map, 'normal')) LOBBY.map = 'plain';
+  if (!SV_DIFF_BY[LOBBY.diff] || !svOpen(P, LOBBY.map, LOBBY.diff)) LOBBY.diff = 'normal';
+}
 async function lobby(tab) {
   R = null; $('.sv-hud').hidden = true; $('#svJoy').hidden = true; if (tab) LOBBY.tab = tab;
   const P = await profLoad();
-  if (!root) return;
-  if (!P) { $('#svLayer').innerHTML = `<div class="sv-lobby"><header class="sv-lh"><div><b>🎮 치복 서바이버즈</b></div><button type="button" class="sv-x" data-a="exit">나가기</button></header><div class="sv-lbody"><p class="sv-tip">😢 ${LOBBY.err}</p><button type="button" class="sv-go" data-a="retry">다시 불러오기</button></div></div>`; $('#svLayer').onclick = e => { const a = e.target.closest('[data-a]')?.dataset.a; if (a === 'exit') survClose(); if (a === 'retry') profLoad(true).then(() => lobby()); }; return; }
-  if (!P.chars.includes(LOBBY.ch)) LOBBY.ch = 'c01';
-  if (!svOpen(P, LOBBY.map, 'normal')) LOBBY.map = 'plain';
-  if (!svOpen(P, LOBBY.map, LOBBY.diff)) LOBBY.diff = 'normal';
-  const snap = snapGet(P);
-  const body = { play: lobbyPlay, grow: lobbyGrow, dex: lobbyDex, rank: lobbyRank }[LOBBY.tab](P);
-  $('#svLayer').innerHTML = `<div class="sv-lobby"><header class="sv-lh"><div><b>🎮 치복 서바이버즈</b><small>미니 게임 센터 · 본게임과 따로 놀아요</small></div><span class="sv-medal" title="생존 휘장">🎖️ <b>${nf(P.medals)}</b></span><button type="button" class="sv-x" data-a="exit">나가기</button></header>
-    <nav class="sv-tabs">${LT.map(([k, n]) => `<button type="button" data-tab="${k}"${LOBBY.tab === k ? ' aria-selected="true"' : ''}>${n}</button>`).join('')}</nav>
-    <div class="sv-lbody">${snap ? `<div class="sv-resume"><b>⏸ 하던 판이 있어요</b><small>${SV_MAP_BY[snap.map]?.n} · ${SV_DIFF_BY[snap.diff]?.n} · ${fmtT(snap.R.t / (snap.R.k || 1))}</small><button type="button" data-a="resume">이어 하기</button></div>` : ''}${body}</div>
-    ${LOBBY.tab === 'play' ? `<div class="sv-lfoot"><button type="button" class="sv-go" data-a="go">⚔️ 전투 시작</button></div>` : ''}</div>`;
-  $('#svLayer').onclick = e => {
-    const t = e.target.closest('[data-tab]'); if (t) { host.sfx?.('click'); return lobby(t.dataset.tab); }
-    const c = e.target.closest('[data-ch]'); if (c) { const id = c.dataset.ch; if (P.chars.includes(id)) LOBBY.ch = id; else LOBBY.chPick = id; host.sfx?.('click'); return lobby(); }
-    const mp = e.target.closest('[data-map]'); if (mp) { if (svOpen(P, mp.dataset.map, 'normal')) { LOBBY.map = mp.dataset.map; LOBBY.diff = 'normal'; } else toastIn('🔒 ' + svOpenWhy(P, mp.dataset.map, 'normal')); host.sfx?.('click'); return lobby(); }
-    const df = e.target.closest('[data-diff]'); if (df) { if (svOpen(P, LOBBY.map, df.dataset.diff)) LOBBY.diff = df.dataset.diff; else toastIn('🔒 ' + svOpenWhy(P, LOBBY.map, df.dataset.diff)); host.sfx?.('click'); return lobby(); }
-    const tl = e.target.closest('[data-tal]'); if (tl) return call('/api/surv/talent', { k: tl.dataset.tal });
-    const on = e.target.closest('[data-on]'); if (on) { const k = on.dataset.on, list = P.on.includes(k) ? P.on.filter(x => x !== k) : [...P.on, k]; if (list.length > SV_TALENT_ON) return toastIn(`특성은 ${SV_TALENT_ON}개까지 켤 수 있어요`); return call('/api/surv/equip', { on: list }); }
-    const ul = e.target.closest('[data-unlock]'); if (ul) return call('/api/surv/unlock', { id: ul.dataset.unlock });
-    const dt = e.target.closest('[data-dex]'); if (dt) { LOBBY.dex = dt.dataset.dex; return lobby(); }
-    const rm = e.target.closest('[data-rmap]'); if (rm) { LOBBY.rmap = rm.dataset.rmap; LOBBY.rank = null; return lobby(); }
-    const rd = e.target.closest('[data-rdiff]'); if (rd) { LOBBY.rdiff = rd.dataset.rdiff; LOBBY.rank = null; return lobby(); }
-    const a = e.target.closest('[data-a]')?.dataset.a;
-    if (a === 'exit') return survClose();
-    if (a === 'resume') return resumeRun(snap);
-    if (a === 'go') { LOBBY.short = !!$('#svShort')?.checked; return startRun(); }
-  };
-  host.bgm?.('town');
+  if (!root || R) return;
+  if (!P) { $('#svLayer').innerHTML = `<div class="sv-lobby"><header class="sv-lt"><b class="sv-wm">치복 서바이버즈</b><button type="button" class="sv-town" data-a="exit">마을로</button></header><div class="sv-lb"><div class="sv-empty"><p>😢 ${esc(LOBBY.err)}</p><button type="button" class="sv-btn" data-a="retry">다시 불러오기</button></div></div></div>`; $('#svLayer').onclick = e => { const a = e.target.closest('[data-a]')?.dataset.a; if (a === 'exit') survClose(); if (a === 'retry') profLoad(true).then(() => lobby()); }; return; }
+  selFix(P); selSave();
+  const snap = snapGet(P), body = { play: lobbyPlay, grow: lobbyGrow, dex: lobbyDex, rank: lobbyRank }[LOBBY.tab](P, snap);
+  const fade = !LOBBY.shown, mfade = LOBBY.lastMap && LOBBY.lastMap !== LOBBY.map; LOBBY.shown = 1; LOBBY.lastMap = LOBBY.map;
+  $('#svLayer').innerHTML = `<div class="sv-lobby t-${LOBBY.tab}${fade ? ' fade' : ''}${mfade ? ' mfade' : ''}"><header class="sv-lt"><b class="sv-wm">치복 서바이버즈</b><span class="sv-cur" title="생존 휘장 (서바이버즈 안에서만 써요)"><i class="sv-mdl"></i>${nf(P.medals)}</span>${host.test ? `<button type="button" class="sv-dev${LOBBY.short ? ' on' : ''}" data-a="short" title="테스트 서버 전용">🧪 짧은 판 ${LOBBY.short ? '켬' : '끔'}</button>` : ''}<button type="button" class="sv-town" data-a="exit">마을로</button></header>
+    <nav class="sv-tabs" role="tablist">${LT.map(([k, n]) => `<button type="button" role="tab" data-tab="${k}"${LOBBY.tab === k ? ' aria-selected="true"' : ''}>${n}</button>`).join('')}</nav>
+    <div class="sv-lb">${body}</div>${LOBBY.tab === 'play' ? playFoot(snap) : ''}</div><div class="sv-shwrap" id="svSheet" hidden></div>`;
+  $('#svLayer').onclick = e => lobbyClick(e, P, snap);
+  if (LOBBY.tab === 'play') heroSize();
   if (LOBBY.tab === 'rank' && !LOBBY.rank) rankLoad();
+  if (LOBBY.sheet) sheetRender();
+  host.bgm?.('town');
 }
-function lobbyPlay(P) {
-  const ch = SV_CHAR_BY[LOBBY.ch], w = SV_WEAPONS[ch.w], mp = SV_MAP_BY[LOBBY.map], rec = P.rec[recKey()], pick = LOBBY.chPick && SV_CHAR_BY[LOBBY.chPick];
-  const chHtml = SV_CHARS.map(c => { const own = P.chars.includes(c.id); return `<button type="button" class="sv-ch${c.id === ch.id ? ' on' : ''}${own ? '' : ' lock'}" data-ch="${c.id}"><span class="sv-chi">${own ? SV_WEAPONS[c.w].i : '🔒'}</span><b>${c.n}</b><small>${own ? c.d : c.needTx}</small></button>`; }).join('');
-  const unlock = pick && !P.chars.includes(pick.id) ? `<div class="sv-unl"><div><b>🔒 ${pick.n}</b><small>${SV_WEAPONS[pick.w].i} ${SV_WEAPONS[pick.w].n} · ${pick.d}</small><small>조건: ${pick.needTx} ${svCharNeed(P, pick.id) ? '✅' : '❌'} · 🎖️ ${nf(pick.cost)}</small></div><button type="button" data-unlock="${pick.id}"${svCharNeed(P, pick.id) && P.medals >= pick.cost ? '' : ' disabled'}>해금</button></div>` : '';
-  const maps = SV_MAPS.map(m => { const op = svOpen(P, m.id, 'normal'), c = P.rec[m.id + ':normal']?.c; return `<button type="button" class="sv-map${m.id === mp.id ? ' on' : ''}${op ? '' : ' lock'}" data-map="${m.id}"><span>${op ? m.i : '🔒'}</span><b>${m.n}</b>${c ? '<i>✓</i>' : ''}</button>`; }).join('');
-  const diffs = SV_DIFFS.map(d => { const op = svOpen(P, mp.id, d.id); return `<button type="button" class="sv-df${d.id === LOBBY.diff ? ' on' : ''}${op ? '' : ' lock'}" data-diff="${d.id}">${op ? '' : '🔒 '}${d.n}<small>보상 ×${d.rew}</small></button>`; }).join('');
-  const tal = P.on.length ? P.on.map(k => `<span class="sv-tchip">${SV_TALENT_BY[k].i} ${SV_TALENT_BY[k].n} ${P.tal[k]}</span>`).join('') : '<small class="sv-mute">켠 특성 없음 · 성장 탭에서 켜요</small>';
-  return `<h4>캐릭터</h4><div class="sv-chars">${chHtml}</div>${unlock}
-    <div class="sv-info"><div><span>시작 무기</span><b>${w.i} ${w.n}</b><small>${w.d}</small></div><div><span>보스</span><b>👑 ${mp.boss.n}</b><small>15분 버티면 등장 · 2분 안에</small></div></div>
-    <h4>맵</h4><div class="sv-maps">${maps}</div>
-    <h4>난이도</h4><div class="sv-dfs">${diffs}</div>
-    <div class="sv-rec"><span>특성</span><div>${tal}</div></div>
-    <div class="sv-rec"><span>최고 기록 (${mp.n} · ${SV_DIFF_BY[LOBBY.diff].n})</span><b>${rec ? `${fmtT(rec.t)} · ${nf(rec.k)}마리 · Lv.${rec.lv} · 클리어 ${rec.c}번${rec.b != null ? ` · 보스 ${fmtT(rec.b)}` : ''}` : '아직 없어요'}</b>${P.first[recKey()] ? '' : `<small class="sv-mute">첫 클리어 보너스 🎖️ ${SV_DIFF_BY[LOBBY.diff].first}</small>`}</div>
-    ${host.test ? `<label class="sv-short"><input type="checkbox" id="svShort"${LOBBY.short ? ' checked' : ''}> 🧪 짧은 판 (3분 · 테스트 서버만, 랭킹 안 남음)</label>` : ''}
-    <p class="sv-tip">${matchMedia('(pointer: coarse)').matches ? '화면을 누르고 끌면 움직여요. 공격은 저절로!' : '방향키 · WASD로 움직여요. 공격은 저절로! (Esc = 일시정지)'}<br>판이 끝나면 생존 휘장을 받아요 (서바이버즈 안에서만 써요).</p>`;
+function lobbyClick(e, P, snap) {
+  const q = s => e.target.closest(s);
+  const t = q('[data-tab]'); if (t) { host.sfx?.('click'); LOBBY.open = null; return lobby(t.dataset.tab); }
+  const df = q('[data-diff]'); if (df) { const d = df.dataset.diff; if (svOpen(P, LOBBY.map, d)) { LOBBY.diff = d; selSave(); host.sfx?.('click'); return lobby(); } return toastIn(`🔒 ${SV_DIFF_BY[d].n}: ${svOpenWhy(P, LOBBY.map, d)} 하면 열려요`); }
+  const tl = q('[data-tal]'); if (tl) return call('/api/surv/talent', { k: tl.dataset.tal });
+  const on = q('[data-on]'); if (on) { const k = on.dataset.on, list = P.on.includes(k) ? P.on.filter(x => x !== k) : [...P.on, k]; if (list.length > SV_TALENT_ON) return toastIn(`특성은 ${SV_TALENT_ON}개까지 적용할 수 있어요. 하나를 먼저 해제해 주세요`); return call('/api/surv/equip', { on: list }); }
+  const dx = q('[data-dex]'); if (dx) { LOBBY.dex = dx.dataset.dex; LOBBY.dexF = ''; return lobby(); }
+  const dxf = q('[data-dexf]'); if (dxf) { LOBBY.dexF = dxf.dataset.dexf; return lobby(); }
+  const di = q('[data-dexi]'); if (di) return sheetOpen({ k: 'dexi', id: di.dataset.dexi });
+  const rd = q('[data-rdiff]'); if (rd) { LOBBY.rdiff = rd.dataset.rdiff; LOBBY.rank = null; return lobby(); }
+  const rcd = q('[data-recd]'); if (rcd) { LOBBY.recDiff = rcd.dataset.recd; return lobby(); }
+  const a = q('[data-a]')?.dataset.a; if (!a) return;
+  host.sfx?.('click');
+  if (a === 'exit') return survClose();
+  if (a === 'short') { LOBBY.short = !LOBBY.short; return lobby(); }
+  if (a === 'map') return sheetOpen({ k: 'map', pick: LOBBY.map });
+  if (a === 'rmap') return sheetOpen({ k: 'map', pick: LOBBY.rmap, rank: 1 });
+  if (a === 'char') return sheetOpen({ k: 'char', pick: LOBBY.ch });
+  if (a === 'rew') return sheetOpen({ k: 'rew' });
+  if (a === 'rec') { LOBBY.open = LOBBY.open === 'rec' ? null : 'rec'; return lobby(); }
+  if (a === 'tal') return lobby('grow');
+  if (a === 'resume') return resumeRun(snap);
+  if (a === 'go') return goRun(snap);
 }
+// 출격: 진행 중인 판이 있으면 그 판은 보상 없이 끝난다는 확인 뒤 (서버도 새 판을 만들면 예전 판을 지움)
+async function goRun(snap) {
+  if (snap && !(await askIn('진행 중인 판을 그만두고 새로 시작할까요?', '그만둔 판은 보상을 받지 못해요.', '새로 시작'))) return;
+  const b = $('.sv-start'); if (b) { b.disabled = true; b.innerHTML = '<b>출격 준비 중…</b>'; }
+  await startRun();
+  if (!R && root) lobby();
+}
+// ── 플레이: 출격 무대 ──
+function lobbyPlay(P, snap) {
+  const ch = SV_CHAR_BY[LOBBY.ch], w = SV_WEAPONS[ch.w], mp = SV_MAP_BY[LOBBY.map], df = SV_DIFF_BY[LOBBY.diff], rec = P.rec[recKey()];
+  const bossIm = host.monImg?.(mp.boss.img), sil = [mp.m.normal, mp.m.heavy].filter((v, i, a) => a.indexOf(v) === i).map(k => host.monImg?.(k)).filter(Boolean);
+  const run = snap && SV_MAP_BY[snap.map];
+  return `<section class="sv-arena" style="--bg:url('${bgUrl(mp)}')"><div class="sv-abg"></div>
+      ${sil.map((im, i) => `<img class="sv-sil s${i}" src="${im.src}" alt="">`).join('')}
+      <div class="sv-plate map"><b>${mp.n}</b><small>${df.n} · 15분 생존</small></div>
+      <button type="button" class="sv-chg map" data-a="map">사냥터 변경 ›</button>
+      ${bossIm ? `<div class="sv-aboss"><img src="${bossIm.src}" alt=""><small>최종 보스</small><b>${mp.boss.n}</b></div>` : ''}
+      <canvas class="sv-hero" id="svHero"></canvas>
+      <div class="sv-plate ch"><b>${ch.n}</b><small><span class="sv-wi">${w.i}</span>${w.n}</small><button type="button" class="sv-chg" data-a="char">캐릭터 변경 ›</button></div>
+    </section>
+    <section class="sv-ctl">
+      <div class="sv-seg" role="radiogroup" aria-label="난이도">${SV_DIFFS.map(d => { const op = svOpen(P, mp.id, d.id); return `<button type="button" role="radio" data-diff="${d.id}" aria-checked="${d.id === df.id}"${op ? '' : ' class="lk"'}>${op ? '' : '<i class="sv-lock"></i>'}${d.n}</button>`; }).join('')}</div>
+      <button type="button" class="sv-row" data-a="rec" aria-expanded="${LOBBY.open === 'rec'}"><span>최고 기록</span><b>${rec ? `${fmtT(rec.t)} · ${nf(rec.k)}마리${rec.c ? ' · 클리어' : ''}` : '아직 없어요'}</b><em>${LOBBY.open === 'rec' ? '접기' : '상세'}</em></button>
+      ${LOBBY.open === 'rec' && rec ? `<div class="sv-recd"><span>최고 레벨 <b>${rec.lv}</b></span><span>클리어 <b>${rec.c}번</b></span><span>보스 최단 <b>${rec.b != null ? fmtT(rec.b) : '—'}</b></span></div>` : ''}
+      <div class="sv-two"><button type="button" class="sv-row" data-a="tal"><span>특성</span><b>${P.on.length}개 적용 중</b><em>›</em></button><button type="button" class="sv-row" data-a="rew"><span>보상</span><b>×${df.rew}${P.first[recKey()] ? '' : ' · 첫 클리어'}</b><em>›</em></button></div>
+      ${run ? `<p class="sv-runinfo">진행 중인 판: ${run.n} · ${SV_DIFF_BY[snap.diff]?.n} · ${SV_CHAR_BY[snap.ch]?.n} · ${fmtT(snap.R.t / (snap.R.k || 1))}</p>` : ''}
+    </section>`;
+}
+function playFoot(snap) {
+  if (snap) return `<footer class="sv-lf two"><button type="button" class="sv-start" data-a="resume"><b>이어 하기</b><small>${fmtT(snap.R.t / (snap.R.k || 1))}부터</small></button><button type="button" class="sv-btn ghost" data-a="go">새로 시작</button></footer>`;
+  return `<footer class="sv-lf"><button type="button" class="sv-start" data-a="go"><b>전투 시작</b></button></footer>`;
+}
+// 무대의 캐릭터: 본게임 그림(drawPlayer) 그대로, 가만히 숨쉬는 모습. 로비가 보이는 동안 매 장면 다시 그림
+let HERO = null;
+function heroSize() {
+  const c = $('#svHero'); if (!c) { HERO = null; return; }
+  const r = c.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
+  c.width = Math.max(1, Math.round(r.width * d)); c.height = Math.max(1, Math.round(r.height * d));
+  HERO = { c, x: c.getContext('2d'), d, w: r.width, h: r.height, ch: SV_CHAR_BY[LOBBY.ch] };
+}
+function drawHero(t) {
+  if (!HERO || !HERO.c.isConnected) return;
+  const { x, d, w, h } = HERO; x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
+  x.fillStyle = 'rgba(0,0,0,.32)'; x.beginPath(); x.ellipse(w / 2, h * .9, h * .2, h * .045, 0, 0, 7); x.fill();
+  host.drawPlayer?.(x, w / 2, h * .9, { cls: HERO.ch.cls, dir: 1, moving: false, t, s: h * .78 / 62 });
+}
+// 작은 초상 (캐릭터 선택창): 한 번만 그림
+function portraits() {
+  root.querySelectorAll('canvas[data-por]').forEach(c => {
+    const ch = SV_CHAR_BY[c.dataset.por], r = c.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); if (!ch || !r.width) return;
+    c.width = r.width * d; c.height = r.height * d; const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0);
+    host.drawPlayer?.(x, r.width / 2, r.height * .92, { cls: ch.cls, dir: 1, moving: false, t: 0, s: r.height * .8 / 62 });
+  });
+}
+// ── 선택창 (아래에서 올라오는 시트, PC도 같은 칸 안) ──
+function sheetOpen(o) { LOBBY.sheet = { ...o, anim: 1 }; sheetRender(); }
+function sheetClose() { LOBBY.sheet = null; const el = $('#svSheet'); if (el) { el.hidden = true; el.innerHTML = ''; } }
+function sheetRender() {
+  const S = LOBBY.sheet, el = $('#svSheet'), P = LOBBY.P; if (!S || !el || !P) return;
+  const v = { map: sheetMap, char: sheetChar, rew: sheetRew, dexi: sheetDex }[S.k](P, S);
+  const sc = el.querySelector?.('.sv-shb')?.scrollTop || 0;   // 고를 때 다시 그려도 스크롤 그대로
+  el.hidden = false;
+  el.innerHTML = `<div class="sv-shbg" data-x="close"></div><div class="sv-sh${S.anim ? ' up' : ''}" role="dialog" aria-modal="true" aria-label="${v.t}"><header><b>${v.t}</b><button type="button" class="sv-shx" data-x="close" aria-label="닫기">✕</button></header><div class="sv-shb">${v.body}</div>${v.foot ? `<footer>${v.foot}</footer>` : ''}</div>`;
+  el.onclick = e => {
+    e.stopPropagation();
+    const x = e.target.closest('[data-x]')?.dataset.x; if (!x) return;
+    if (x === 'close') { host.sfx?.('close'); return sheetClose(); }
+    if (x.startsWith('pick:')) { S.pick = x.slice(5); host.sfx?.('click'); return sheetRender(); }
+    if (x === 'okmap') { if (S.rank) { LOBBY.rmap = S.pick; LOBBY.rank = null; } else { LOBBY.map = S.pick; if (!svOpen(P, LOBBY.map, LOBBY.diff)) LOBBY.diff = 'normal'; } selSave(); sheetClose(); host.sfx?.('buy'); return lobby(); }
+    if (x === 'okchar') { LOBBY.ch = S.pick; selSave(); sheetClose(); host.sfx?.('buy'); return lobby(); }
+    if (x === 'unlock') return call('/api/surv/unlock', { id: S.pick });
+  };
+  const first = S.anim; S.anim = 0;
+  if (!first) { const b = el.querySelector?.('.sv-shb'); if (b) b.scrollTop = sc; }
+  if (first) el.querySelector('.sv-shb .on')?.scrollIntoView?.({ block: 'nearest' });
+  if (first) el.querySelector('.sv-shx')?.focus({ preventScroll: true });
+  if (S.k === 'char') portraits();
+}
+function sheetMap(P, S) {
+  const m = SV_MAP_BY[S.pick] || SV_MAPS[0], op = svOpen(P, m.id, 'normal'), bossIm = host.monImg?.(m.boss.img), d = S.rank ? SV_DIFF_BY[LOBBY.rdiff || 'normal'] : SV_DIFF_BY[LOBBY.diff];
+  const recs = SV_DIFFS.map(dd => { const r = P.rec[m.id + ':' + dd.id]; return `<span>${dd.n} <b>${r ? (r.c ? `클리어 ${r.c}번` : fmtT(r.t)) : '—'}</b></span>`; }).join('');
+  const list = SV_MAPS.map(x => { const o = svOpen(P, x.id, 'normal'), c = P.rec[x.id + ':normal']?.c; return `<button type="button" class="sv-mt${x.id === m.id ? ' on' : ''}${o ? '' : ' lk'}" data-x="pick:${x.id}" style="--bg:url('${bgUrl(x)}')"><b>${x.n}</b>${c ? '<i class="sv-ck">클리어</i>' : o ? '' : '<i class="sv-lock"></i>'}</button>`; }).join('');
+  return { t: S.rank ? '랭킹 사냥터' : '사냥터 선택',
+    body: `<div class="sv-mts">${list}</div><div class="sv-det"><div class="sv-dh">${bossIm ? `<img src="${bossIm.src}" alt="">` : ''}<div><small>최종 보스</small><b>${m.boss.n}</b><small>15분 버티면 나와요 · 2분 안에 쓰러뜨리면 클리어</small></div></div>
+      ${op ? `<div class="sv-recs">${recs}</div>${S.rank ? '' : `<p class="sv-mute">${d.n} 보상 ×${d.rew}${P.first[m.id + ':' + d.id] ? '' : ` · 첫 클리어 +${d.first} 휘장`}</p>`}` : `<p class="sv-lkw"><i class="sv-lock"></i>${svOpenWhy(P, m.id, 'normal')} 하면 열려요</p>`}</div>`,
+    foot: `<button type="button" class="sv-btn ghost" data-x="close">취소</button><button type="button" class="sv-btn main" data-x="okmap"${op || S.rank ? '' : ' disabled'}>${S.rank ? '이 사냥터 보기' : '이 사냥터로'}</button>` };
+}
+function sheetChar(P, S) {
+  const c = SV_CHAR_BY[S.pick] || SV_CHARS[0], own = P.chars.includes(c.id), w = SV_WEAPONS[c.w], need = svCharNeed(P, c.id);
+  const card = x => `<button type="button" class="sv-cc${x.id === c.id ? ' on' : ''}${P.chars.includes(x.id) ? '' : ' lk'}" data-x="pick:${x.id}"><canvas data-por="${x.id}"></canvas><b>${x.n}</b>${P.chars.includes(x.id) ? '' : '<i class="sv-lock"></i>'}</button>`;
+  const mine = SV_CHARS.filter(x => P.chars.includes(x.id)), lock = SV_CHARS.filter(x => !P.chars.includes(x.id));
+  const pas = SV_PASSIVES[Object.keys(SV_PASSIVES).find(k => SV_PASSIVES[k].w === c.w)];
+  return { t: '캐릭터 선택',
+    body: `<div class="sv-ccs">${mine.map(card).join('')}</div>${lock.length ? `<h5 class="sv-h5">잠긴 캐릭터 ${lock.length}</h5><div class="sv-ccs">${lock.map(card).join('')}</div>` : ''}
+      <div class="sv-det"><div class="sv-dh"><div><b>${c.n}</b><small>${c.d}</small></div></div>
+        <div class="sv-kv"><span>시작 무기</span><b>${w.i} ${w.n}</b><small>${w.d}</small></div>
+        ${pas ? `<div class="sv-kv"><span>짝 패시브 (진화에 필요)</span><b>${pas.i} ${pas.n}</b></div>` : ''}
+        ${own ? '' : `<div class="sv-kv"><span>해금</span><b>${c.needTx} ${need ? '<em class="ok">달성</em>' : '<em class="no">아직</em>'}</b><small>생존 휘장 ${nf(c.cost)}개 (지금 ${nf(P.medals)}개)</small><button type="button" class="sv-btn" data-x="unlock" data-busy${need && P.medals >= c.cost && !LOBBY.busy ? '' : ' disabled'}>휘장 ${nf(c.cost)}개로 해금</button></div>`}
+      </div>`,
+    foot: `<button type="button" class="sv-btn ghost" data-x="close">취소</button><button type="button" class="sv-btn main" data-x="okchar"${own ? '' : ' disabled'}>${own ? '이 캐릭터로' : '먼저 해금해 주세요'}</button>` };
+}
+function sheetRew(P) {
+  const d = SV_DIFF_BY[LOBBY.diff], key = recKey(), first = P.first[key];
+  return { t: '보상 상세',
+    body: `<div class="sv-det"><div class="sv-kv"><span>받는 것</span><b>생존 휘장</b><small>서바이버즈 안에서만 써요 (특성 · 캐릭터 해금). 본게임에는 아무것도 주지 않아요.</small></div>
+      <div class="sv-kv"><span>${SV_MAP_BY[LOBBY.map].n} · ${d.n}</span><b>보상 ×${d.rew}</b></div>
+      <div class="sv-kv"><span>첫 클리어 보너스</span><b>${first ? '이미 받았어요' : `+${d.first} 휘장`}</b></div>
+      <div class="sv-kv"><span>한 판 계산 (판이 끝난 뒤 서버가 정해요)</span><small>버틴 6초마다 1 · 20마리마다 1 · 엘리트 하나에 15 · 클리어 100 → × 난이도 배율<br>실패하면 60%, 2분 안에 끝나면 없음</small></div></div>`,
+    foot: `<button type="button" class="sv-btn main" data-x="close">확인</button>` };
+}
+// ── 성장: 특성 공방 ──
 function lobbyGrow(P) {
-  const rows = SV_TALENTS.map(t => { const lv = P.tal[t.id] || 0, max = lv >= SV_TALENT_MAX, cost = SV_TALENT_COST[lv], on = P.on.includes(t.id);
-    return `<div class="sv-tal${on ? ' on' : ''}"><span class="sv-ti">${t.i}</span><div><b>${t.n} <small>${lv}/${SV_TALENT_MAX}</small></b><small>${lv ? '지금 ' + t.d(lv) : '아직 없음'}${max ? '' : ` → 다음 ${t.d(lv + 1)}`}</small><i class="sv-pips">${Array.from({ length: SV_TALENT_MAX }, (_, i) => `<em${i < lv ? ' class="f"' : ''}></em>`).join('')}</i></div>
-      <div class="sv-tb">${lv ? `<button type="button" class="sv-onb${on ? ' on' : ''}" data-on="${t.id}">${on ? '켜짐' : '켜기'}</button>` : ''}${max ? '<span class="sv-mute">최고</span>' : `<button type="button" data-tal="${t.id}"${P.medals >= cost ? '' : ' disabled'}>🎖️ ${nf(cost)}</button>`}</div></div>`; }).join('');
-  return `<p class="sv-tip">휘장으로 특성을 키워요. 한 판에 <b>${SV_TALENT_ON}개</b>까지 켤 수 있어요 (지금 ${P.on.length}개). 판을 시작할 때 고정돼요.</p><div class="sv-tals">${rows}</div>`;
+  const rows = SV_TALENTS.map(t => {
+    const lv = P.tal[t.id] || 0, max = lv >= SV_TALENT_MAX, cost = SV_TALENT_COST[lv], on = P.on.includes(t.id), can = !max && P.medals >= cost;
+    return `<div class="sv-tal${on ? ' on' : ''}${can ? ' can' : ''}"><span class="sv-ti">${t.i}</span><div class="sv-tm"><b>${t.n}</b><i class="sv-pips" aria-label="${lv}/${SV_TALENT_MAX}단계">${Array.from({ length: SV_TALENT_MAX }, (_, i) => `<em${i < lv ? ' class="f"' : ''}></em>`).join('')}</i><small>${lv ? t.d(lv) : '아직 배우지 않았어요'}</small>
+      ${lv ? `<button type="button" class="sv-onb${on ? ' on' : ''}" data-on="${t.id}" aria-pressed="${on}">${on ? '적용 중' : '적용하기'}</button>` : ''}</div>
+      <div class="sv-tb">${max ? '<span class="sv-max">최대 단계</span>' : `<small>다음 ${t.d(lv + 1)}</small><button type="button" class="sv-btn${can ? ' main' : ''}" data-tal="${t.id}" data-busy${can && !LOBBY.busy ? '' : ' disabled'}>휘장 ${nf(cost)}</button>${can ? '' : `<small class="sv-no">${nf(cost - P.medals)}개 모자라요</small>`}`}</div></div>`;
+  }).join('');
+  return `<div class="sv-gh"><span>보유 휘장 <b>${nf(P.medals)}</b></span><span>적용 <b>${P.on.length} / ${SV_TALENT_ON}</b></span></div><p class="sv-mute pad">적용한 특성은 판을 시작할 때 고정돼요.</p><div class="sv-tals">${rows}</div>`;
+}
+// ── 도감 ──
+const DEX_T = [['w', '무기'], ['p', '패시브'], ['e', '진화'], ['m', '몬스터'], ['ach', '업적'], ['rec', '기록']];
+function monList() { const seen = new Set(), out = []; for (const m of SV_MAPS) for (const i of [...Object.values(m.m), m.boss.img]) if (!seen.has(i)) { seen.add(i); out.push({ i, m, boss: i === m.boss.img }); } return out; }
+function dexCount(P, k) {
+  if (k === 'w') return [Object.keys(P.col.w).length, 12]; if (k === 'p') return [Object.keys(P.col.p).length, 13]; if (k === 'e') return [Object.keys(P.col.e).length, 12];
+  if (k === 'm') { const L = monList(); return [L.filter(x => P.col.m[x.i]).length, L.length]; } if (k === 'ach') return [Object.keys(P.ach).length, SV_ACH.length];
+  return [Object.keys(P.rec).length, SV_MAPS.length * SV_DIFFS.length];
 }
 function lobbyDex(P) {
-  const k = LOBBY.dex || 'w', tabs = [['w', '무기'], ['p', '패시브'], ['e', '진화'], ['m', '몬스터'], ['ach', '업적'], ['rec', '기록']];
+  const k = LOBBY.dex || 'w', [n, all] = dexCount(P, k);
+  const tabs = `<div class="sv-sub" role="tablist">${DEX_T.map(([t, nm]) => { const [a, b] = dexCount(P, t); return `<button type="button" role="tab" data-dex="${t}"${t === k ? ' aria-selected="true"' : ''}>${nm} <small>${a}/${b}</small></button>`; }).join('')}</div>`;
   let body = '';
-  if (k === 'w') body = Object.entries(SV_WEAPONS).map(([id, D]) => dexCard(P.col.w[id], D.i, D.n, D.d, `${P.col.w[id] || 0}판`)).join('');
-  if (k === 'p') body = Object.entries(SV_PASSIVES).map(([id, D]) => dexCard(P.col.p[id], D.i, D.n, D.d(1) + (D.w ? ` · ${SV_WEAPONS[D.w].n}의 짝` : ''), `${P.col.p[id] || 0}판`)).join('');
-  if (k === 'e') body = Object.entries(SV_EVOS).map(([id, E]) => { const got = P.col.e[id]; return dexCard(got, got ? E.i : '❔', got ? E.n : '???', got ? E.d : `힌트: ${SV_WEAPONS[E.w].n} Lv.6 + ${SV_PASSIVES[E.pa].n}`, got ? `${got}번` : '', true); }).join('');
-  if (k === 'm') { const seen = new Set(); body = SV_MAPS.flatMap(m => [...new Set([...Object.values(m.m), m.boss.img])].filter(i => !seen.has(i) && seen.add(i)).map(i => { const got = P.col.m[i], im = host.monImg?.(i); return `<div class="sv-dex${got ? '' : ' no'}"><span class="sv-dexi">${im ? `<img src="${im.src}" alt="">` : '👾'}</span><b>${got ? (i === m.boss.img ? m.boss.n : monName(i)) : '???'}</b><small>${m.n}</small></div>`; })).join(''); }
-  if (k === 'ach') body = SV_ACH.map(a => `<div class="sv-dex wide${P.ach[a.id] ? '' : ' no'}"><span class="sv-dexi">${P.ach[a.id] ? '🏅' : '🔒'}</span><b>${a.n}</b><small>🎖️ ${a.g}${P.ach[a.id] ? ' · 받음' : ''}</small></div>`).join('');
-  if (k === 'rec') body = SV_MAPS.flatMap(m => SV_DIFFS.map(d => { const r = P.rec[m.id + ':' + d.id]; return r ? `<div class="sv-dex wide"><span class="sv-dexi">${m.i}</span><b>${m.n} · ${d.n}</b><small>${fmtT(r.t)} · ${nf(r.k)}마리 · Lv.${r.lv} · 클리어 ${r.c}${r.b != null ? ` · 보스 ${fmtT(r.b)}` : ''}</small></div>` : ''; })).join('') + `<div class="sv-dex wide"><span class="sv-dexi">📊</span><b>누적</b><small>${nf(P.st.runs)}판 · ${nf(P.st.kills)}마리 · 클리어 ${nf(P.st.clears)}번</small></div>`;
-  return `<div class="sv-sub">${tabs.map(([t, n]) => `<button type="button" data-dex="${t}"${t === k ? ' aria-selected="true"' : ''}>${n}</button>`).join('')}</div><div class="sv-dexg">${body || '<p class="sv-tip">아직 기록이 없어요</p>'}</div>`;
+  const tile = (id, got, ic, nm, extra = '') => `<button type="button" class="sv-dt${got ? '' : ' no'}" data-dexi="${k}:${id}"><span class="sv-dti">${ic}</span><b>${got ? nm : '???'}</b>${extra}</button>`;
+  if (k === 'w') body = Object.entries(SV_WEAPONS).map(([id, D]) => tile(id, P.col.w[id], D.i, D.n)).join('');
+  if (k === 'p') body = Object.entries(SV_PASSIVES).map(([id, D]) => tile(id, P.col.p[id], D.i, D.n)).join('');
+  if (k === 'e') body = Object.entries(SV_EVOS).map(([id, E]) => tile(id, P.col.e[id], P.col.e[id] ? E.i : `<span class="sv-silh">${E.i}</span>`, E.n)).join('');
+  if (k === 'm') body = monList().map(x => { const im = host.monImg?.(x.i), got = P.col.m[x.i]; return tile(x.i, got, im ? `<img src="${im.src}" alt="">` : '👾', x.boss ? x.m.boss.n : monName(x.i), x.boss ? '<em class="sv-bt">보스</em>' : ''); }).join('');
+  if (k === 'ach') {
+    const f = LOBBY.dexF || 'all', L = SV_ACH.filter(a => f === 'all' || (f === 'done' ? P.ach[a.id] : !P.ach[a.id]));
+    return `${tabs}<div class="sv-seg sm">${[['all', '전체'], ['todo', '진행 중'], ['done', '완료']].map(([x, nm]) => `<button type="button" data-dexf="${x}" aria-checked="${x === f}">${nm}</button>`).join('')}</div><ul class="sv-list">${L.map(a => `<li class="${P.ach[a.id] ? 'done' : ''}"><b>${a.n}</b><span>${P.ach[a.id] ? '완료' : `휘장 ${a.g}`}</span></li>`).join('') || '<li class="sv-mute">없어요</li>'}</ul>`;
+  }
+  if (k === 'rec') {
+    const dd = LOBBY.recDiff || 'normal';
+    return `${tabs}<div class="sv-seg sm">${SV_DIFFS.map(d => `<button type="button" data-recd="${d.id}" aria-checked="${d.id === dd}">${d.n}</button>`).join('')}</div><ul class="sv-list">${SV_MAPS.map(m => { const r = P.rec[m.id + ':' + dd]; return `<li><b>${m.n}</b><span>${r ? `${fmtT(r.t)} · ${nf(r.k)}마리 · Lv.${r.lv}${r.c ? ` · 클리어 ${r.c}${r.b != null ? ` (보스 ${fmtT(r.b)})` : ''}` : ''}` : '—'}</span></li>`; }).join('')}</ul><p class="sv-mute pad">누적 ${nf(P.st.runs)}판 · ${nf(P.st.kills)}마리 · 클리어 ${nf(P.st.clears)}번</p>`;
+  }
+  return `${tabs}<p class="sv-mute pad">발견 ${n} / ${all} · 눌러서 자세히</p><div class="sv-dg">${body}</div>`;
+}
+function sheetDex(P, S) {
+  const [k, id] = S.id.split(':');
+  let t = '', b = '';
+  if (k === 'w') { const D = SV_WEAPONS[id], got = P.col.w[id], ev = SV_EVOS[SV_EVO_OF[id]]; t = got ? `${D.i} ${D.n}` : '??? 무기'; b = got ? `<div class="sv-kv"><span>설명</span><small>${D.d}</small></div><div class="sv-kv"><span>사용</span><b>${got}판</b></div>${ev ? `<div class="sv-kv"><span>진화</span><b>${P.col.e[SV_EVO_OF[id]] ? `${ev.i} ${ev.n}` : '???'}</b></div>` : ''}` : '<p class="sv-mute">레벨업 선택에서 한 번 고르면 열려요.</p>'; }
+  if (k === 'p') { const D = SV_PASSIVES[id], got = P.col.p[id]; t = got ? `${D.i} ${D.n}` : '??? 패시브'; b = got ? `<div class="sv-kv"><span>1단계 효과</span><small>${D.d(1)}</small></div>${D.w ? `<div class="sv-kv"><span>짝 무기</span><b>${SV_WEAPONS[D.w].i} ${SV_WEAPONS[D.w].n}</b></div>` : ''}<div class="sv-kv"><span>사용</span><b>${got}판</b></div>` : '<p class="sv-mute">레벨업 선택에서 한 번 고르면 열려요.</p>'; }
+  if (k === 'e') { const E = SV_EVOS[id], got = P.col.e[id], W0 = SV_WEAPONS[E.w], P0 = SV_PASSIVES[E.pa]; t = got ? `${E.i} ${E.n}` : '??? 진화'; b = `<div class="sv-combo"><span>${W0.i}<small>${W0.n} Lv.${SV_CFG.wMax}</small></span><i>+</i><span>${P0.i}<small>${P0.n}</small></span><i>→</i><span>${got ? E.i : '?'}<small>${got ? E.n : '???'}</small></span></div><p class="sv-mute">${SV_CFG.evoMin}분 뒤 엘리트 상자에서 진화해요.</p>${got ? `<div class="sv-kv"><span>효과</span><small>${E.d}</small></div><div class="sv-kv"><span>진화</span><b>${got}번</b></div>` : ''}`; }
+  if (k === 'm') { const x = monList().find(o => o.i === id), got = P.col.m[id], im = host.monImg?.(id); t = got ? (x.boss ? x.m.boss.n : monName(id)) : '???'; b = `<div class="sv-dh">${im ? `<img class="${got ? '' : 'no'}" src="${im.src}" alt="">` : ''}<div><small>${x.boss ? '최종 보스' : '몬스터'}</small><b>${x.m.n}</b><small>${got ? '만나서 쓰러뜨렸어요' : '아직 쓰러뜨리지 못했어요'}</small></div></div>`; }
+  return { t, body: `<div class="sv-det">${b}</div>`, foot: `<button type="button" class="sv-btn main" data-x="close">확인</button>` };
 }
 const MON_NAME = { rat: '풀쥐', hen: '꼬꼬닭', boar: '멧돼지', wolf: '늑대', shroom: '버섯', eagle: '독수리', bear: '곰', vine: '덩굴', golem: '바위 골렘', turtle: '돌 거북', ogolem: '광석 골렘', drone: '녹슨 드론', fixbot: '수리 로봇', guard: '경비 로봇', bat: '박쥐', spider: '광산 거미', slime: '독성 슬라임', snake: '독 뱀', croc: '늪지 악어', gdrone: '톱니 드론', cdoll: '태엽 인형', cknight: '태엽 기사', inkm: '잉크 괴물', grimoire: '마법서', pgolem: '종이 골렘' };
 const monName = i => MON_NAME[i] || i;
-const dexCard = (got, i, n, d, cnt, evo) => `<div class="sv-dex${got ? '' : ' no'}${evo ? ' evo' : ''}"><span class="sv-dexi">${i}</span><b>${n}</b><small>${d}</small>${cnt ? `<em>${cnt}</em>` : ''}</div>`;
+// ── 랭킹 ──
 function lobbyRank() {
   LOBBY.rmap ||= LOBBY.map; LOBBY.rdiff ||= 'normal';
-  const R0 = LOBBY.rank, row = (r, i) => `<li class="${r.id === host.uid ? 'me' : ''}"><span class="sv-rk">${i}</span><b>${esc(r.nick)}</b><small>${SV_CHAR_BY[r.ch]?.n || ''} · Lv.${r.lv}</small><span class="sv-rv">${r.clear ? `👑 ${fmtT(r.boss)}` : `⏱ ${fmtT(r.t)}`}<small>${nf(r.kills)}마리</small></span></li>`;
-  return `<div class="sv-sub">${SV_MAPS.map(m => `<button type="button" data-rmap="${m.id}"${m.id === LOBBY.rmap ? ' aria-selected="true"' : ''}>${m.i} ${m.n}</button>`).join('')}</div>
-    <div class="sv-sub">${SV_DIFFS.map(d => `<button type="button" data-rdiff="${d.id}"${d.id === LOBBY.rdiff ? ' aria-selected="true"' : ''}>${d.n}</button>`).join('')}</div>
-    <p class="sv-tip">클리어한 기록이 먼저 (보스를 빨리 잡은 순), 그다음 오래 버틴 순이에요.</p>
-    ${!R0 ? '<p class="sv-tip">불러오는 중…</p>' : R0.err ? `<p class="sv-tip">😢 ${R0.err}</p>` : `${R0.me ? `<ol class="sv-rank"><li class="me"><span class="sv-rk">${R0.me.rank}</span><b>나</b><small>${SV_CHAR_BY[R0.me.ch]?.n || ''} · Lv.${R0.me.lv}</small><span class="sv-rv">${R0.me.clear ? `👑 ${fmtT(R0.me.boss)}` : `⏱ ${fmtT(R0.me.t)}`}<small>${nf(R0.me.kills)}마리</small></span></li></ol>` : ''}
-      <ol class="sv-rank">${R0.list.length ? R0.list.map((r, i) => row(r, i + 1)).join('') : '<p class="sv-tip">아직 기록이 없어요. 첫 번째가 되어 보세요!</p>'}</ol>`}`;
+  const R0 = LOBBY.rank, m = SV_MAP_BY[LOBBY.rmap], sc = r => r.clear ? `<b>${fmtT(r.boss)}</b><small>보스 처치</small>` : `<b>${fmtT(r.t)}</b><small>버팀</small>`;
+  const row = (r, i) => `<li class="${i <= 3 ? 'top t' + i : ''}"><span class="sv-rk">${i}</span><span class="sv-rn"><b>${esc(r.nick)}</b><small>${SV_CHAR_BY[r.ch]?.n || ''} · ${nf(r.kills)}마리</small></span><span class="sv-rv">${sc(r)}</span></li>`;
+  const head = `<div class="sv-rh"><button type="button" class="sv-row" data-a="rmap"><span>사냥터</span><b>${m.n}</b><em>변경 ›</em></button><div class="sv-seg">${SV_DIFFS.map(d => `<button type="button" data-rdiff="${d.id}" aria-checked="${d.id === LOBBY.rdiff}">${d.n}</button>`).join('')}</div></div>`;
+  let list;
+  if (!R0) list = '<div class="sv-empty"><p>불러오는 중…</p></div>';
+  else if (R0.err) list = `<div class="sv-empty"><p>😢 ${esc(R0.err)}</p><button type="button" class="sv-btn" data-rdiff="${LOBBY.rdiff}">다시 불러오기</button></div>`;
+  else if (!R0.list.length) list = '<div class="sv-empty"><p>아직 기록이 없어요. 첫 번째가 되어 보세요!</p></div>';
+  else list = `<div class="sv-me">${R0.me ? `내 순위 <b>${R0.me.rank}위</b> / ${nf(R0.total)}명 · ${R0.me.clear ? `보스 ${fmtT(R0.me.boss)}` : `${fmtT(R0.me.t)} 버팀`}` : '내 기록이 아직 없어요'}</div><ol class="sv-rank">${R0.list.map((r, i) => row(r, i + 1)).join('')}</ol>`;
+  return `${head}<p class="sv-mute pad">클리어한 기록이 먼저(보스를 빨리 잡은 순), 그다음 오래 버틴 순</p>${list}`;
 }
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 async function rankLoad() {
@@ -289,6 +436,15 @@ async function rankLoad() {
   try { const j = host.api ? await host.api(`/api/surv/rank?map=${LOBBY.rmap}&diff=${LOBBY.rdiff}`) : { list: [] }; if (key === LOBBY.rmap + ':' + LOBBY.rdiff) LOBBY.rank = j; }
   catch (e) { LOBBY.rank = { err: e.message || '불러오지 못했어요' }; }
   if (root && !R && LOBBY.tab === 'rank') lobby();
+}
+// 확인 창 (로비 안)
+function askIn(title, sub, ok) {
+  return new Promise(res => {
+    const el = document.createElement('div'); el.className = 'sv-ask';
+    el.innerHTML = `<div class="sv-askc" role="alertdialog"><b>${title}</b><small>${sub}</small><div><button type="button" class="sv-btn ghost" data-v="0">취소</button><button type="button" class="sv-btn main" data-v="1">${ok}</button></div></div>`;
+    el.onclick = e => { const v = e.target.closest('[data-v]')?.dataset.v; if (v == null && e.target !== el) return; el.remove(); res(v === '1'); };
+    $('#svStage').append(el); el.querySelector('[data-v="1"]').focus();
+  });
 }
 
 // ───────── 판 시작 · 이어 하기 ─────────
@@ -320,6 +476,7 @@ function beginPlay() {
   $('#svLayer').innerHTML = ''; $('#svLayer').onclick = null; $('.sv-hud').hidden = false; $('#svBoss').hidden = !R.boss; if (R.boss) $('#svBossN').textContent = '👑 ' + R.map.boss.n;
   GRASS = null; PAT = null;   // 맵마다 바닥 색
   host.sfx?.('warp'); host.bgm?.('hunt-' + R.map.f); slotsHtml();
+  try { if (!localStorage.getItem('cbt-surv-tip')) { localStorage.setItem('cbt-surv-tip', '1'); toastIn(matchMedia('(pointer: coarse)').matches ? '화면을 누르고 끌면 움직여요 · 공격은 저절로!' : '방향키 · WASD로 움직여요 · 공격은 저절로! (Esc 일시정지)'); } } catch {}
 }
 // 이어 하기: 이 기기에 5초마다 판 상태를 저장 (cbt-surv-snap). 30분 안 · 서버의 진행 중 판과 같으면 이어서
 const SNAP_K = 'cbt-surv-snap', SNAP_MS = 30 * 60e3;
@@ -380,7 +537,7 @@ function loop(now) {
   raf = requestAnimationFrame(loop);
   const dt = Math.min(.25, (now - lastT) / 1000); lastT = now;
   if (R?.st === 'play') { acc += dt; let n = 0; while (acc >= SV_CFG.tick && n++ < 8) { step(SV_CFG.tick); acc -= SV_CFG.tick; if (R?.st !== 'play') { acc = 0; break; } } } else acc = 0;
-  if (R) { fxTick(dt); draw(now / 1000); hud(); } else drawLobbyBg(now / 1000);
+  if (R) { fxTick(dt); draw(now / 1000); hud(); } else drawHero(now / 1000);   // 로비: 무대 캐릭터만 (로비가 화면을 다 덮음)
 }
 
 // ───────── 전투 한 틱 ─────────
@@ -1034,11 +1191,6 @@ function grassTex() {   // 2026-12-06 스킬이 잘 보이게 바닥은 차분�
   return (GRASS = c);
 }
 function mkC(w, h) { const c = document.createElement('canvas'); c.width = Math.max(1, w); c.height = Math.max(1, h); return c; }
-function drawLobbyBg(t) {
-  g.setTransform(DPR, 0, 0, DPR, 0, 0);
-  g.fillStyle = grassPat(); g.save(); g.translate(-t * 12 % 256, 0); g.fillRect(0, 0, W + 256, H); g.restore();
-  g.fillStyle = 'rgba(20,32,24,.35)'; g.fillRect(0, 0, W, H);
-}
 const sx = x => (x - R.cx) * TS + W / 2, sy = y => (y - R.cy) * TS + H / 2;
 // 바깥 검은 외곽선 그림 (본게임 inkImage와 같은 느낌): 화면 크기로 한 번 구워 두고 다시 씀 (크기가 바뀌면 SPR.clear)
 const SPR = new Map();
@@ -1343,24 +1495,6 @@ function injectCss() {
 .sv-layer>*{pointer-events:auto}
 .sv-toast{position:absolute;left:50%;top:30%;transform:translateX(-50%);background:rgba(40,0,0,.78);color:#fff;font-weight:800;padding:10px 18px;border-radius:12px;pointer-events:none;animation:svPop .25s}
 @keyframes svPop{from{transform:translate(-50%,10px);opacity:0}}
-.sv-lobby{position:absolute;inset:0;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;background:#fbfcf7}
-.sv-lh{display:flex;align-items:center;gap:10px;padding:max(14px,env(safe-area-inset-top)) 16px 12px;background:#3b6fd6;color:#fff}
-.sv-lh b{display:block;font-size:21px}.sv-lh small{opacity:.85;font-size:14px}
-.sv-x{margin-left:auto;border:0;border-radius:10px;padding:8px 14px;background:rgba(255,255,255,.2);color:#fff;font-weight:700;cursor:pointer;min-height:40px}
-.sv-lbody{overflow:auto;padding:14px 16px;display:grid;gap:12px;align-content:start}
-.sv-lbody h4{margin:0;font-size:17px}
-.sv-chars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.sv-ch{display:grid;justify-items:center;gap:3px;padding:10px 6px;border-radius:12px;border:2px solid #d6dbe3;background:#fff;cursor:pointer;min-height:44px;font:inherit;color:inherit}
-.sv-ch.on{border-color:#3b6fd6;background:#eef3ff;box-shadow:0 0 0 2px rgba(59,111,214,.2)}
-.sv-chi{font-size:26px}.sv-ch b{font-size:16px}.sv-ch small{font-size:13px;color:#5d6b7e;text-align:center}
-.sv-info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.sv-info>div,.sv-rec{background:#fff;border:1px solid #e1e5ec;border-radius:12px;padding:10px;display:grid;gap:2px}
-.sv-info span,.sv-rec span{font-size:13px;color:#6b7686}.sv-info b{font-size:17px}.sv-info small{font-size:13px;color:#5d6b7e}
-.sv-rec b{font-size:16px}
-.sv-short{font-size:16px;display:flex;gap:6px;align-items:center}
-.sv-tip{margin:0;font-size:14px;color:#5d6b7e;line-height:1.6}
-.sv-lfoot{padding:10px 16px max(12px,env(safe-area-inset-bottom));border-top:1px solid #e6e9ef;background:#fff}
-.sv-go{width:100%;min-height:52px;border:0;border-radius:14px;background:#e8553a;color:#fff;font:800 19px "IBM Plex Sans KR",sans-serif;cursor:pointer;box-shadow:0 3px 0 #b8402b}
 .sv-dim{position:absolute;inset:0;background:rgba(10,16,24,.62);display:grid;place-items:center;padding:12px}
 .sv-lvbox{width:min(460px,100%);background:#fbfcf7;border-radius:16px;padding:16px;display:grid;gap:12px;box-shadow:0 10px 40px rgba(0,0,0,.4);max-height:100%;overflow:auto}
 .sv-lvbox h3{margin:0;font-size:21px;text-align:center}.sv-lvbox h3 small{font-size:14px;color:#6b7686;font-weight:600}
@@ -1393,54 +1527,135 @@ function injectCss() {
 .sv-evobig span{font-size:46px}.sv-evobig b{font-size:20px}.sv-evobig small{font-size:14px;color:#5d6b7e}
 .sv-slots span.evo{border-color:#ffb020;background:linear-gradient(#fff6d0,#ffe08a)}
 .sv-slots span.evo b{background:#c07a00}
-.sv-chars{grid-template-columns:repeat(4,minmax(0,1fr))}
-.sv-ch.lock{opacity:.62;background:#f1f3f6}.sv-ch.lock.on{opacity:1}
-.sv-medal{margin-left:auto;background:rgba(255,255,255,.18);border-radius:10px;padding:6px 10px;font-size:16px;white-space:nowrap}.sv-medal b{display:inline;font-size:16px}
-.sv-medal+.sv-x{margin-left:0}
-.sv-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#2f5cb8}
-.sv-tabs button{border:0;background:none;color:rgba(255,255,255,.75);font:700 16px "IBM Plex Sans KR",sans-serif;padding:10px 2px;min-height:44px;cursor:pointer;border-bottom:3px solid transparent}
-.sv-tabs button[aria-selected=true]{color:#fff;border-bottom-color:#ffd45a}
-.sv-sub{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
-.sv-sub button{flex:none;border:1px solid #d6dbe3;background:#fff;border-radius:999px;padding:6px 12px;font:600 14px "IBM Plex Sans KR",sans-serif;cursor:pointer;color:inherit;min-height:34px}
-.sv-sub button[aria-selected=true]{background:#3b6fd6;border-color:#3b6fd6;color:#fff}
-.sv-resume{display:flex;align-items:center;gap:10px;background:#fff7e0;border:2px solid #f0c24a;border-radius:12px;padding:10px}
-.sv-resume b{display:block;font-size:16px}.sv-resume small{font-size:13px;color:#6b5a2a}
-.sv-resume button,.sv-unl button{margin-left:auto;border:0;border-radius:10px;background:#e8553a;color:#fff;font:800 16px "IBM Plex Sans KR",sans-serif;padding:0 14px;min-height:40px;cursor:pointer}
-.sv-unl{display:flex;align-items:center;gap:10px;background:#fff;border:2px dashed #c3cad6;border-radius:12px;padding:10px}
-.sv-unl b{display:block;font-size:16px}.sv-unl small{display:block;font-size:13px;color:#5d6b7e}
-.sv-unl button:disabled,.sv-tb button:disabled{opacity:.4;cursor:default}
-.sv-maps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.sv-map{position:relative;display:grid;justify-items:center;gap:2px;padding:8px 4px;border-radius:12px;border:2px solid #d6dbe3;background:#fff;cursor:pointer;font:inherit;color:inherit;min-height:60px}
-.sv-map span{font-size:22px}.sv-map b{font-size:13px;text-align:center;line-height:1.25}.sv-map i{position:absolute;top:3px;right:5px;font-style:normal;color:#2f9a4a;font-weight:900;font-size:14px}
-.sv-map.on{border-color:#3b6fd6;background:#eef3ff}.sv-map.lock{opacity:.5;background:#f1f3f6}
-.sv-dfs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.sv-df{display:grid;gap:1px;padding:8px 4px;border-radius:12px;border:2px solid #d6dbe3;background:#fff;cursor:pointer;font:700 16px "IBM Plex Sans KR",sans-serif;color:inherit;min-height:48px}
-.sv-df small{font-size:13px;font-weight:500;color:#6b7686}.sv-df.on{border-color:#e8553a;background:#fff1ec}.sv-df.lock{opacity:.5}
-.sv-rec>div{display:flex;flex-wrap:wrap;gap:4px}.sv-tchip{font-size:14px;background:#eef3ff;color:#2f5cb8;border-radius:8px;padding:2px 8px;font-weight:700}
-.sv-mute{color:#8a94a3;font-size:13px}
+.sv-lobby,.sv-shwrap,.sv-ask{--ac:#f2b134;--ac2:#ffcf6a;--bgd:#14161b;--pn:#1e2229;--pn2:#262b34;--ln:#323844;--tx:#eef0f4;--mu:#9aa3b2;color:var(--tx)}
+.sv-shwrap button{font-family:"IBM Plex Sans KR",sans-serif;color:inherit}
+.sv-lobby{position:absolute;inset:0;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;background:var(--bgd);color:var(--tx)}
+.sv-lobby.fade{animation:svFade .22s ease-out}
+@keyframes svFade{from{opacity:0}to{opacity:1}}
+.sv-lobby button{font-family:"IBM Plex Sans KR",sans-serif;color:inherit}
+.sv-lt{display:flex;align-items:center;gap:8px;padding:max(10px,env(safe-area-inset-top)) 14px 8px;min-height:52px}
+.sv-wm{font-size:19px;font-weight:900;letter-spacing:-.02em;margin-right:auto;white-space:nowrap}
+.sv-cur{display:flex;align-items:center;gap:6px;background:var(--pn);border:1px solid var(--ln);border-radius:999px;padding:5px 12px 5px 6px;font-weight:800;font-size:16px;white-space:nowrap}
+.sv-mdl{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffe39a,#e09a1a 60%,#a8640a);box-shadow:inset 0 0 0 2px #7a4a08;flex:none}
+.sv-town,.sv-dev{border:1px solid var(--ln);background:var(--pn);border-radius:10px;padding:0 12px;min-height:44px;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap}
+.sv-dev{font-size:13px;color:var(--mu)}.sv-dev.on{color:var(--ac);border-color:var(--ac)}
+.sv-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--ln);padding:0 6px}
+.sv-tabs button{border:0;background:none;color:var(--mu);font-size:16px;font-weight:700;min-height:46px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}
+.sv-tabs button[aria-selected=true]{color:var(--tx);border-bottom-color:var(--ac)}
+.sv-lb{overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px;padding:12px 12px 16px;min-height:0}
+.sv-mute{color:var(--mu);font-size:14px;margin:0}.sv-mute.pad{padding:0 4px}
+.sv-lock{display:inline-block;width:11px;height:12px;margin-right:5px;vertical-align:-1px;border-radius:2px;background:currentColor;position:relative;opacity:.85}
+.sv-lock::before{content:'';position:absolute;left:2px;top:-6px;width:7px;height:7px;border:2px solid currentColor;border-bottom:0;border-radius:5px 5px 0 0;box-sizing:border-box}
+/* 출격 무대 */
+.sv-arena{position:relative;flex:1 1 auto;min-height:230px;max-height:440px;border-radius:16px;overflow:hidden;background:#222 center/cover no-repeat;isolation:isolate}
+.sv-abg{position:absolute;inset:0;background:var(--bg) center/cover no-repeat;z-index:-2}.mfade .sv-abg{animation:svFade .22s ease-out}
+.sv-abg::after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,0) 30%,rgba(0,0,0,0) 55%,rgba(0,0,0,.62))}
+.sv-sil{position:absolute;bottom:20%;height:16%;filter:brightness(0);opacity:.28;z-index:-1;pointer-events:none}
+.sv-sil.s0{left:4%}.sv-sil.s1{left:18%;bottom:26%;height:12%;opacity:.2}
+.sv-plate{position:absolute;display:grid;gap:1px;background:rgba(14,16,20,.72);border-radius:12px;padding:8px 12px}
+.sv-plate b{font-size:18px;font-weight:800}.sv-plate small{font-size:14px;color:#d5dae3;display:flex;align-items:center;gap:4px}
+.sv-plate.map{left:10px;top:10px}
+.sv-plate.ch{left:10px;bottom:10px;grid-template-columns:auto auto;column-gap:10px;align-items:center}.sv-plate.ch b,.sv-plate.ch small{grid-column:1}.sv-plate.ch .sv-chg{grid-column:2;grid-row:1/3;position:static}
+.sv-wi{font-size:16px}
+.sv-chg{border:1px solid rgba(255,255,255,.28);background:rgba(14,16,20,.72);color:#fff;border-radius:10px;padding:0 12px;min-height:44px;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
+.sv-chg.map{position:absolute;right:10px;top:10px}
+.sv-hero{position:absolute;left:22%;right:22%;top:18%;bottom:12%;width:56%;height:70%;pointer-events:none}
+.sv-aboss{position:absolute;right:10px;bottom:10px;display:grid;justify-items:end;text-align:right;max-width:38%}
+.sv-aboss img{height:clamp(60px,13vh,110px);max-width:100%;object-fit:contain;filter:drop-shadow(0 0 0 #000) drop-shadow(2px 2px 0 #000) drop-shadow(-2px -2px 0 #000)}
+.sv-aboss small{font-size:12px;color:#ffb4a0;font-weight:700;margin-top:2px}.sv-aboss b{font-size:15px;background:rgba(14,16,20,.72);border-radius:8px;padding:2px 8px}
+@media (max-height:640px){.sv-aboss img{height:48px}.sv-sil{display:none}}
+/* 출격 제어부 */
+.sv-ctl{display:grid;gap:8px;flex:none}
+.sv-seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:3px;gap:3px}
+.sv-seg button{border:0;background:none;border-radius:9px;min-height:44px;font-size:16px;font-weight:700;color:var(--mu);cursor:pointer;white-space:nowrap}
+.sv-seg button[aria-checked=true]{background:var(--pn2);color:var(--tx);box-shadow:inset 0 0 0 2px var(--ac)}
+.sv-seg button.lk{color:#6c7482}
+.sv-seg.sm button{min-height:40px;font-size:14px}
+.sv-row{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:0 12px;min-height:48px;cursor:pointer;font-size:15px}
+.sv-row span{color:var(--mu);font-size:14px;white-space:nowrap}.sv-row b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px}.sv-row em{font-style:normal;color:var(--ac);font-weight:700;font-size:14px;white-space:nowrap}
+.sv-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.sv-recd{display:flex;flex-wrap:wrap;gap:6px 14px;padding:4px 6px;font-size:14px;color:var(--mu)}.sv-recd b{color:var(--tx)}
+.sv-runinfo{margin:0;font-size:14px;color:var(--ac2);text-align:center}
+.sv-lf{display:flex;gap:8px;padding:10px 12px max(12px,env(safe-area-inset-bottom));border-top:1px solid var(--ln);background:var(--bgd)}
+.sv-start{flex:1;min-height:58px;border:0;border-radius:14px;background:linear-gradient(#ffc95a,#ec9f22);color:#2a1800 !important;cursor:pointer;display:grid;place-content:center;gap:0;box-shadow:0 3px 0 #a86a0c}
+.sv-start b{font-size:21px;font-weight:900}.sv-start small{font-size:13px;font-weight:700;opacity:.8}
+.sv-start:disabled{opacity:.6;cursor:default}
+.sv-lf.two .sv-btn{flex:none;min-height:58px}
+.sv-btn{border:1px solid var(--ln);background:var(--pn2);border-radius:11px;padding:0 14px;min-height:44px;font-size:15px;font-weight:700;cursor:pointer}
+.sv-btn.main{background:var(--ac);border-color:var(--ac);color:#2a1800}.sv-btn.ghost{background:none}
+.sv-btn:disabled{opacity:.45;cursor:default}
+.sv-empty{display:grid;justify-items:center;gap:10px;padding:30px 10px;color:var(--mu);font-size:15px;text-align:center}.sv-empty p{margin:0}
+/* 선택창 (시트) */
+.sv-shwrap{position:absolute;inset:0;z-index:5}.sv-shwrap[hidden]{display:none}
+.sv-shbg{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+.sv-sh{position:absolute;left:0;right:0;bottom:0;max-height:92%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--bgd);border-radius:18px 18px 0 0;border-top:1px solid var(--ln)}.sv-sh.up{animation:svUp .2s ease-out}
+@keyframes svUp{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+.sv-sh header{display:flex;align-items:center;padding:12px 10px 8px 16px}.sv-sh header b{font-size:18px;margin-right:auto}
+.sv-shx{border:0;background:var(--pn);border-radius:10px;width:44px;height:44px;font-size:18px;cursor:pointer}
+.sv-shb{overflow:auto;padding:4px 12px 12px;display:grid;gap:10px;align-content:start}
+.sv-sh footer{display:flex;gap:8px;padding:10px 12px max(12px,env(safe-area-inset-bottom));border-top:1px solid var(--ln)}.sv-sh footer .sv-btn{flex:1;min-height:50px;font-size:16px}
+.sv-mts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sv-mt{position:relative;aspect-ratio:5/2;border:2px solid transparent;border-radius:12px;background:var(--bg) center/cover #333;cursor:pointer;overflow:hidden;display:flex;align-items:flex-end;padding:0}
+.sv-mt::after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,0) 40%,rgba(0,0,0,.75))}
+.sv-mt b{position:relative;z-index:1;font-size:15px;padding:6px 8px;text-align:left}
+.sv-mt i{position:absolute;z-index:1;top:6px;right:6px;font-style:normal}
+.sv-ck{font-size:12px;font-weight:800;background:var(--ac);color:#2a1800;border-radius:6px;padding:1px 6px}
+.sv-mt.lk{filter:saturate(.35) brightness(.7)}.sv-mt.on{border-color:var(--ac)}
+.sv-det{display:grid;gap:10px;background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:12px}
+.sv-dh{display:flex;gap:12px;align-items:center}.sv-dh img{height:72px;width:72px;object-fit:contain;flex:none}.sv-dh img.no{filter:brightness(0);opacity:.5}
+.sv-dh div{display:grid;gap:2px}.sv-dh b{font-size:18px}.sv-dh small{font-size:14px;color:var(--mu)}
+.sv-recs{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--mu)}.sv-recs b{color:var(--tx)}
+.sv-lkw{margin:0;font-size:15px;color:#ffb4a0}
+.sv-kv{display:grid;gap:3px}.sv-kv span{font-size:13px;color:var(--mu)}.sv-kv b{font-size:16px}.sv-kv small{font-size:14px;color:#c7cdd8;line-height:1.5}
+.sv-kv em{font-style:normal;font-size:13px;margin-left:6px;padding:1px 6px;border-radius:6px}.sv-kv em.ok{background:#1f5a32;color:#9ff0b8}.sv-kv em.no{background:#5a2a1f;color:#ffc0a8}
+.sv-kv .sv-btn{justify-self:start;margin-top:4px}
+.sv-ccs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.sv-cc{position:relative;display:grid;justify-items:center;gap:2px;border:2px solid var(--ln);background:var(--pn);border-radius:12px;padding:6px 4px 8px;cursor:pointer;min-height:44px}
+.sv-cc canvas{width:100%;height:70px}.sv-cc b{font-size:13px;line-height:1.2;text-align:center}.sv-cc i{position:absolute;top:6px;right:4px;color:var(--mu)}
+.sv-cc.lk canvas{filter:saturate(.25) brightness(.75)}.sv-cc.on{border-color:var(--ac)}
+.sv-h5{margin:4px 2px 0;font-size:14px;color:var(--mu);font-weight:700}
+/* 성장 */
+.sv-gh{display:flex;gap:10px}.sv-gh span{flex:1;background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:8px 12px;font-size:14px;color:var(--mu)}.sv-gh b{color:var(--tx);font-size:18px;margin-left:4px}
 .sv-tals{display:grid;gap:8px}
-.sv-tal{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid #e1e5ec;border-radius:12px;padding:8px 10px}
-.sv-tal.on{border-color:#3b6fd6;background:#f4f7ff}
-.sv-ti{font-size:24px}.sv-tal>div{display:grid;gap:2px;min-width:0}.sv-tal b{font-size:17px}.sv-tal b small{font-size:13px;color:#6b7686;font-weight:600}.sv-tal>div>small{font-size:13px;color:#5d6b7e}
-.sv-pips{display:flex;gap:3px}.sv-pips em{width:14px;height:5px;border-radius:3px;background:#dde2ea}.sv-pips em.f{background:#ffb020}
-.sv-tb{margin-left:auto;display:grid;gap:4px;justify-items:end}
-.sv-tb button{border:0;border-radius:9px;background:#e8553a;color:#fff;font:800 14px "IBM Plex Sans KR",sans-serif;padding:0 10px;min-height:34px;cursor:pointer;white-space:nowrap}
-.sv-tb .sv-onb{background:#dfe5ee;color:#3a4656}.sv-tb .sv-onb.on{background:#3b6fd6;color:#fff}
-.sv-dexg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.sv-dex{position:relative;display:grid;justify-items:center;gap:2px;background:#fff;border:1px solid #e1e5ec;border-radius:12px;padding:8px 4px;text-align:center}
-.sv-dex.wide{grid-column:1/-1;grid-template-columns:auto 1fr;justify-items:start;text-align:left;column-gap:10px;align-items:center}.sv-dex.wide .sv-dexi{grid-row:span 2}
-.sv-dexi{font-size:24px;display:grid;place-items:center;min-height:30px}.sv-dexi img{width:36px;height:36px;object-fit:contain}
-.sv-dex b{font-size:14px}.sv-dex small{font-size:12px;color:#6b7686;line-height:1.35}.sv-dex em{position:absolute;top:3px;right:5px;font-style:normal;font-size:12px;color:#3b6fd6;font-weight:700}
-.sv-dex.no{opacity:.55}.sv-dex.no img{filter:brightness(0)}.sv-dex.evo:not(.no){border-color:#e0a0ff;background:#fbf4ff}
+.sv-tal{display:flex;gap:10px;align-items:flex-start;background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:10px}
+.sv-tal.can{border-color:#6a5420}.sv-tal.on{box-shadow:inset 3px 0 0 var(--ac)}
+.sv-ti{font-size:26px;width:40px;text-align:center;flex:none}
+.sv-tm{display:grid;gap:4px;min-width:0;flex:1}.sv-tm b{font-size:17px}.sv-tm small{font-size:14px;color:#c7cdd8}
+.sv-pips{display:flex;gap:3px}.sv-pips em{width:18px;height:6px;border-radius:3px;background:#3a414e}.sv-pips em.f{background:var(--ac)}
+.sv-onb{justify-self:start;border:1px solid var(--ln);background:none;border-radius:9px;padding:0 12px;min-height:40px;font-size:14px;font-weight:700;color:var(--mu);cursor:pointer}
+.sv-onb.on{background:#3a2f12;border-color:var(--ac);color:var(--ac2)}
+.sv-tb{display:grid;gap:4px;justify-items:end;text-align:right;flex:none;max-width:44%}.sv-tb small{font-size:13px;color:var(--mu)}.sv-tb .sv-no{color:#ff9c86}
+.sv-max{font-size:14px;font-weight:800;color:var(--ac2);padding-top:8px}
+/* 도감 · 랭킹 */
+.sv-sub{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;flex:none;scrollbar-width:none}
+.sv-sub button{flex:none;border:1px solid var(--ln);background:var(--pn);border-radius:999px;padding:0 14px;min-height:42px;font-size:15px;font-weight:700;color:var(--mu);cursor:pointer}
+.sv-sub button small{font-size:12px;font-weight:600;margin-left:2px}.sv-sub button[aria-selected=true]{color:var(--tx);border-color:var(--ac)}
+.sv-dg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.sv-dt{position:relative;display:grid;justify-items:center;gap:4px;background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:10px 4px 8px;cursor:pointer;min-height:44px}
+.sv-dti{font-size:28px;height:44px;display:grid;place-items:center}.sv-dti img{height:44px;width:44px;object-fit:contain}
+.sv-dt b{font-size:13px;line-height:1.25;text-align:center}.sv-dt.no{opacity:.55}.sv-dt.no img,.sv-silh{filter:brightness(0) invert(.35)}
+.sv-bt{position:absolute;top:4px;right:4px;font-style:normal;font-size:11px;font-weight:800;background:#5a2a1f;color:#ffc0a8;border-radius:5px;padding:0 5px}
+.sv-combo{display:flex;align-items:center;justify-content:center;gap:8px;text-align:center}.sv-combo span{display:grid;justify-items:center;font-size:30px;gap:2px}.sv-combo small{font-size:12px;color:var(--mu)}.sv-combo i{font-style:normal;color:var(--mu);font-size:18px}
+.sv-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.sv-list li{display:flex;justify-content:space-between;gap:10px;background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:12px;font-size:15px}.sv-list li span{color:var(--mu);font-size:14px;text-align:right}
+.sv-list li.done{border-color:#2f6a42}.sv-list li.done span{color:#9ff0b8}
+.sv-rh{display:grid;gap:8px}
+.sv-me{background:#2e2814;border:1px solid #6a5420;border-radius:12px;padding:10px 12px;font-size:15px;color:#f3e2b4}.sv-me b{color:var(--ac2)}
 .sv-rank{list-style:none;margin:0;padding:0;display:grid;gap:4px}
-.sv-rank li{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #e1e5ec;border-radius:10px;padding:7px 10px}
-.sv-rank li.me{border:2px solid #3b6fd6;background:#eef3ff}
-.sv-rk{min-width:24px;font-weight:900;color:#3b6fd6;text-align:center}.sv-rank b{font-size:16px}.sv-rank small{font-size:13px;color:#6b7686}
-.sv-rv{margin-left:auto;display:grid;justify-items:end;font-weight:800;font-size:16px;white-space:nowrap}
+.sv-rank li{display:flex;align-items:center;gap:10px;background:var(--pn);border-radius:10px;padding:8px 12px;min-height:52px}
+.sv-rk{min-width:28px;font-weight:900;font-size:17px;color:var(--mu);text-align:center}
+.sv-rank li.t1 .sv-rk{color:#ffcf4a}.sv-rank li.t2 .sv-rk{color:#d8dee8}.sv-rank li.t3 .sv-rk{color:#e0a070}
+.sv-rn{display:grid;min-width:0}.sv-rn b{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sv-rn small{font-size:13px;color:var(--mu)}
+.sv-rv{margin-left:auto;display:grid;justify-items:end}.sv-rv b{font-size:17px}.sv-rv small{font-size:12px;color:var(--mu)}
+/* 확인 창 */
+.sv-ask{position:absolute;inset:0;z-index:20;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:20px}
+.sv-askc{background:#1e2229;color:#eef0f4;border:1px solid #323844;border-radius:16px;padding:18px;display:grid;gap:8px;max-width:340px;width:100%}
+.sv-askc b{font-size:18px}.sv-askc small{font-size:15px;color:#9aa3b2}.sv-askc div{display:flex;gap:8px;margin-top:6px}.sv-askc .sv-btn{flex:1;--ac:#f2b134;--pn2:#262b34;--ln:#323844;color:#eef0f4}.sv-askc .sv-btn.main{color:#2a1800}
+@media (prefers-reduced-motion:reduce){.sv-lobby,.sv-abg,.sv-sh{animation:none !important}}
 .sv-rew{display:grid;gap:3px;justify-items:center;background:#fff7e0;border:2px solid #f0c24a;border-radius:12px;padding:10px;font-size:17px;text-align:center}
 .sv-rew small{font-size:14px;color:#6b5a2a}.sv-rewbig{font-size:19px;font-weight:800}.sv-rewbig b{color:#c98a0b;font-size:22px}
 `;
   document.head.append(st);
 }
 // 시험용 (node 시뮬레이션에서 한 판을 끝까지 돌려 봄)
-export const _svTest = { step, choose, startRun, finish, stats, draw, fxTick, lobby, snapSave, resumeRun, snapGet, LOBBY, BP, layer: () => $('#svLayer'), evoReady, get R() { return R; } };
+export const _svTest = { q: s => $(s), step, choose, startRun, finish, stats, draw, fxTick, lobby, sheetOpen, sheetRender, drawHero, heroSize, snapSave, resumeRun, snapGet, LOBBY, BP, layer: () => $('#svLayer'), evoReady, get R() { return R; } };
