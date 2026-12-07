@@ -3927,6 +3927,142 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
   #sheet .mk2 :is(.mk2-tbl, .mk2-history-list, .mk2-sell) { flex: none; }
   #sheet .mk2 :is(.mk2-tb, .mk2-history-list, .mk2-fb) { max-height: none; overflow: visible; }
 }
+/* ───── 2026-12-07 사용자 지시서 V4: 캐릭터 정보 화이트톤 (흰 바탕 · 회색 조작 · 의미 있는 색만: 체력 붉게 · 경험치 금색 · 생활 초록 · 희귀 파랑 · 전설 주황) ───── */
+#panel { background: #fff; --v4i: #202124; --v4m: #656970; --v4l: #e1e3e6; --v4a: #30343b; --v4s: #353941; }
+#panel .panel-body.v4 { display: flex; flex-direction: column; gap: 10px; grid-template-columns: none; padding: 12px 14px 18px; color: var(--v4i); font-size: calc(13px * var(--fs)); }
+#panel .panel-body.v4 > * { grid-column: auto; grid-row: auto; margin: 0; }
+#panel .panel-body.v4 [hidden] { display: none !important; }
+#panel .panel-body.v4 > .me { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; gap: 11px; align-items: center; justify-items: stretch; text-align: left; padding: 2px 0 0; }
+#panel .panel-body.v4 #meCanvas { display: block !important; width: 76px; height: 83px; border-radius: 13px; }
+#panel .v4-who { min-width: 0; display: grid; gap: 2px; }
+#panel .v4-who .lv { font-size: calc(12px * var(--fs)); color: #c94d43; font-weight: 850; }
+#panel .panel-body.v4 .me h2 { grid-column: auto; grid-row: auto; display: block; margin: 0; font-size: calc(21px * var(--fs)); font-weight: 900; letter-spacing: -.8px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
+#panel .panel-body.v4 .me .meTitleRow { grid-column: auto; grid-row: auto; display: flex; align-items: center; gap: 5px; justify-content: flex-start; flex-wrap: nowrap; min-width: 0; margin: 2px 0 0; }
+#panel .panel-body.v4 .me .meTitleRow .tbtn { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: none; border: 0; padding: 0; color: var(--v4m); font-size: calc(11px * var(--fs)); font-weight: 700; box-shadow: none; }
+#panel .panel-body.v4 .me .meBadge { width: 18px; height: 18px; flex: none; }
+#panel .v4-gear { align-self: start; width: 34px; height: 34px; border: 1px solid var(--v4l); border-radius: 8px; background: #fff; color: var(--v4m); font-size: 18px; line-height: 1; padding: 0; margin-top: 6px; cursor: pointer; }
+#panel .v4-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; padding: 3px; background: #f1f2f4; border-radius: 10px; }
+#panel .v4-tabs button { min-height: 40px; border: 0; border-radius: 7px; background: transparent; color: var(--v4m); font-weight: 800; font-size: calc(13.5px * var(--fs)); cursor: pointer; }
+#panel .v4-tabs button[aria-selected="true"] { background: #fff; color: var(--v4i); box-shadow: 0 1px 3px #00000016, inset 0 0 0 1px #dfe1e4; }
+#panel .panel-body.v4 .clsbar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+#panel .panel-body.v4 .clsbar button { min-height: 39px; border: 1px solid var(--v4l); background: #fff; border-radius: 8px; font-weight: 800; color: var(--v4m); box-shadow: none; padding: 5px 2px; white-space: nowrap; }
+#panel .panel-body.v4 .clsbar button[aria-pressed="true"] { background: #f4f5f6; border-color: var(--v4s); color: var(--v4i); box-shadow: inset 0 0 0 1px var(--v4s); }
+#panel .panel-body.v4 .pane { display: flex; flex-direction: column; gap: 8px; }
+#panel .panel-body.v4 .jobnow { display: flex; align-items: center; gap: 9px; width: 100%; padding: 10px 11px; background: #fff; border: 1px solid var(--v4l); border-radius: 10px; text-align: left; color: var(--v4i); box-shadow: none; cursor: pointer; font: inherit; }
+#panel .panel-body.v4 .v4-skhd { cursor: default; }
+#panel .jobnow .jn-ic { font-size: 22px; width: 32px; text-align: center; }
+#panel .jobnow .jc-emb { width: 32px; height: 32px; flex: none; }
+#panel .jobnow .jn-t { display: grid; min-width: 0; }
+#panel .jobnow .jn-t small { font-size: calc(10px * var(--fs)); color: var(--v4a); font-weight: 750; }
+#panel .jobnow .jn-t b { font-weight: 900; font-size: calc(15px * var(--fs)); color: var(--v4i); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#panel .jobnow .jn-s { margin-left: auto; color: var(--v4a); font-size: calc(11px * var(--fs)); font-weight: 800; white-space: nowrap; }
+#panel .v4-card { background: #fff; border: 1px solid var(--v4l); border-radius: 11px; overflow: hidden; }
+#panel .v4-vit { padding: 10px 11px 11px; }
+#panel .panel-body.v4 .mepow { display: flex; justify-content: space-between; align-items: baseline; gap: 5px; margin: 0 0 9px; padding: 0 0 9px; border: 0; border-bottom: 1px solid var(--v4l); border-radius: 0; background: none; font-weight: 750; font-size: calc(12px * var(--fs)); }
+#panel .panel-body.v4 .mepow small { margin: 0; font-size: calc(11px * var(--fs)); color: var(--v4m); font-weight: 500; opacity: 1; }
+#panel .panel-body.v4 .mepow b { font-size: calc(25px * var(--fs)); font-weight: 900; letter-spacing: -.7px; color: var(--v4i); line-height: 1.15; font-variant-numeric: tabular-nums; }
+#panel .panel-body.v4 .bars { display: grid; gap: 0; }
+#panel .v4-ml { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: calc(11px * var(--fs)); font-weight: 700; margin: 6px 0 4px; font-variant-numeric: tabular-nums; }
+#panel .v4-ml small { font-size: 1em; color: var(--v4m); margin-left: 3px; }
+#panel .panel-body.v4 .bars .bar { height: 6px; border: 0; border-radius: 9px; background: #eceef0; }
+#panel .panel-body.v4 .bars .bar i { border-radius: 9px; background: #c69238; }
+#panel .panel-body.v4 .bars .bar.hp i { background: #d96d5a; }
+#panel .v4-h { display: flex; align-items: center; justify-content: space-between; gap: 5px; margin: 7px 0 -1px; }
+#panel .v4-h h3 { font-size: calc(14px * var(--fs)); margin: 0; letter-spacing: -.35px; font-weight: 800; }
+#panel .v4-h small { font-size: calc(11px * var(--fs)); color: var(--v4m); }
+#panel .v4-plain { border: 0; background: none; color: var(--v4a); font-size: calc(12px * var(--fs)); font-weight: 750; min-height: 34px; padding: 5px 4px; cursor: pointer; }
+#panel .v4-pre { display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-bottom: 1px solid var(--v4l); }
+#panel .v4-pre label { font-size: calc(11px * var(--fs)); color: var(--v4m); font-weight: 750; }
+#panel .v4-pre .presets { flex: 1; display: block; margin: 0; }
+#panel .v4-pre select { width: 100%; background: #fff; border: 1px solid var(--v4l); border-radius: 6px; min-height: 34px; padding: 4px 8px; font: inherit; font-weight: 750; color: var(--v4i); }
+#panel .panel-body.v4 .points.v4-pl { display: flex; justify-content: space-between; align-items: center; gap: 4px; padding: 8px 10px; background: #f7f7f8; border: 0; border-bottom: 1px solid var(--v4l); border-radius: 0; font-size: calc(12px * var(--fs)); font-weight: 850; color: var(--v4a); }
+#panel .v4-pl b { font-size: calc(18px * var(--fs)); margin-left: 4px; }
+#panel .v4-inc { display: flex; background: #fff; border: 1px solid #dfe1e4; border-radius: 7px; padding: 2px; gap: 2px; }
+#panel .v4-inc button { min-width: 38px; height: 32px; border: 0; border-radius: 5px; background: none; font-size: calc(11.5px * var(--fs)); font-weight: 800; color: #5d6168; cursor: pointer; }
+#panel .v4-inc button.on { background: var(--v4s); color: #fff; }
+#panel .panel-body.v4 #statRows { display: block; }
+#panel .panel-body.v4 #statRows .stat { grid-template-columns: minmax(0, 1fr) auto 50px; gap: 10px; min-height: 44px; padding: 4px 10px; border: 0; border-bottom: 1px solid #eceef0; border-radius: 0; background: #fff; }
+#panel .panel-body.v4 #statRows .stat:last-child { border-bottom: 0; }
+#panel .panel-body.v4 #statRows .stat b { font-size: calc(14px * var(--fs)); font-weight: 800; }
+#panel .panel-body.v4 .stn .stmain { font-size: calc(10px * var(--fs)); color: #545960; background: #f1f2f4; padding: 2px 5px; border-radius: 4px; margin-left: 5px; font-weight: 700; }
+#panel .panel-body.v4 #statRows .stat .val { font-family: inherit; font-size: calc(18px * var(--fs)); font-weight: 850; letter-spacing: -.3px; margin: 0; }
+#panel .panel-body.v4 #statRows .stat .val em { color: #3d8a55; }
+#panel .panel-body.v4 #statRows .plus { width: 50px; height: 38px; border: 1px solid #dfe1e4; border-radius: 7px; background: #f1f2f4; color: var(--v4a); font-size: calc(13px * var(--fs)); font-weight: 850; }
+#panel .panel-body.v4 #statRows .plus:disabled { opacity: .35; }
+#panel .panel-body.v4 .derived { padding: 2px 10px; display: block; }
+#panel .panel-body.v4 .derived .dvr { height: auto; min-height: 32px; padding: 0; border-radius: 0; border-bottom: 1px solid #eceef0; font-size: calc(12.5px * var(--fs)); }
+#panel .panel-body.v4 .derived .dvr dt { font-weight: 600; }
+#panel .panel-body.v4 .derived .dvr .dvv { font-weight: 800; font-variant-numeric: tabular-nums; }
+#panel .panel-body.v4 .derived .dvs { display: none; }
+#panel .panel-body.v4 .derived .dvg { color: var(--v4m); font-size: calc(10px * var(--fs)); font-weight: 800; padding-top: 9px; margin: 0; }
+#panel .v4-more { display: block; width: calc(100% + 20px); margin: 0 -10px; border: 0; border-top: 1px solid var(--v4l); background: none; padding: 10px; font-weight: 800; color: var(--v4a); font-size: calc(12px * var(--fs)); cursor: pointer; }
+#panel .v4-skl { display: block; }
+#panel .v4-sk { border-bottom: 1px solid var(--v4l); } #panel .v4-sk:last-child { border-bottom: 0; }
+#panel .v4-skr { width: 100%; display: grid; grid-template-columns: 42px minmax(0, 1fr) auto; align-items: center; gap: 9px; padding: 9px 10px; min-height: 64px; border: 0; background: #fff; text-align: left; color: var(--v4i); cursor: pointer; font: inherit; }
+#panel .v4-sk.off .v4-skr { opacity: .55; }
+#panel .v4-ski { width: 41px; height: 41px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 23px; background: #f7f7f8; overflow: hidden; }
+#panel .v4-ski img { width: 100%; height: 100%; object-fit: contain; }
+#panel .v4-skn { min-width: 0; }
+#panel .v4-skn b { font-size: calc(13px * var(--fs)); font-weight: 850; }
+#panel .v4-skg { font-size: calc(10px * var(--fs)); font-weight: 750; color: var(--v4m); }
+#panel .v4-skn small { display: block; font-size: calc(11px * var(--fs)); color: var(--v4m); margin-top: 3px; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#panel .v4-r1 { color: #62666e; } #panel .v4-r2 { color: #3970a4; } #panel .v4-r3 { color: #ac6828; }
+#panel .v4-skm { font-size: calc(10.5px * var(--fs)); color: var(--v4a); font-weight: 800; white-space: nowrap; display: flex; align-items: center; gap: 4px; }
+#panel .v4-skm i { font-style: normal; transition: transform .2s; } #panel .v4-sk.open .v4-skm i { transform: rotate(180deg); }
+#panel .v4-skd { padding: 0 11px 11px 61px; color: #565b63; font-size: calc(12px * var(--fs)); line-height: 1.6; }
+#panel .v4-skd .skbar { height: 5px; background: #eceef0; border-radius: 9px; overflow: hidden; margin: 6px 0 3px; } #panel .v4-skd .skbar i { display: block; height: 100%; background: #4d9668; }
+#panel .v4-skd .mini { margin-top: 6px; }
+#panel .v4-note { margin-top: 4px; background: #fff; border: 1px solid var(--v4l); border-radius: 9px; }
+#panel .v4-note summary { padding: 10px 11px; color: var(--v4a); font-size: calc(12px * var(--fs)); font-weight: 800; cursor: pointer; }
+#panel .v4-note p { padding: 0 11px 10px; margin: 0; font-size: calc(12px * var(--fs)); color: var(--v4m); }
+/* 생활 탭: 같은 구조, 흰 바탕으로 */
+#panel #lifeBox { display: grid; gap: 8px; }
+#panel #lifeBox .lf2-lvbox { background: #fff; border: 1px solid var(--v4l); border-radius: 11px; padding: 12px 12px 10px; }
+#panel #lifeBox .lf2-big { color: var(--v4a); }
+#panel #lifeBox .lf2-bar { background: #eceef0; } #panel #lifeBox .lf2-bar i { background: #4d9668; } #panel #lifeBox .lf2-sk.max .lf2-bar i { background: #c69238; }
+#panel #lifeBox .lf2-list { border-color: var(--v4l); border-radius: 11px; }
+#panel #lifeBox .lf2-sk:hover, #panel #lifeBox .lf2-sk.open { background: #f7f7f8; }
+#panel #lifeBox .lf2-eqg { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--v4l); border: 1px solid var(--v4l); border-radius: 11px; overflow: hidden; }
+#panel #lifeBox .lf2-eqg .lf2-eq { border: 0; border-radius: 0; background: #fff; min-width: 0; }
+#panel #lifeBox .lf2-fxbtn, #panel #lifeBox .lf2-guide { background: #fff; border: 1px solid var(--v4l); border-radius: 9px; color: var(--v4a); }
+#panel #lifeBox .lf2-rank { background: none; border: 0; color: var(--v4a); font-weight: 750; }
+/* 설정 · 직업 관리 시트 */
+.v4-sheet { display: grid; border: 1px solid #e1e3e6; border-radius: 11px; overflow: hidden; margin: 6px 0 10px; }
+.v4-sr { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; padding: 13px 12px; border: 0; border-bottom: 1px solid #e1e3e6; background: #fff; text-align: left; font: inherit; font-weight: 750; color: #202124; }
+.v4-sr:last-child { border-bottom: 0; } button.v4-sr { cursor: pointer; } button.v4-sr:disabled { opacity: .45; cursor: default; }
+.v4-sr small { font-weight: 500; color: #656970; text-align: right; } .v4-sr b { font-variant-numeric: tabular-nums; }
+/* 휴대폰: 접힌 줄 = 'Lv 이름' + 체력 · 경험치 막대와 % · 화살표, 펼치면 '캐릭터 정보' 제목 */
+@media (max-width: 760px) {
+  #panel { height: 54px; border-top: 1px solid #dedfe2; border-radius: 17px 17px 0 0; box-shadow: 0 -4px 18px #16191e19; }
+  #panel.open { height: min(78dvh, 680px); }
+  #panel .peek { display: grid; grid-template-columns: auto minmax(0, 1fr) auto 30px; align-items: center; gap: 10px; height: 54px; min-height: 54px; padding: 8px 11px 2px; }
+  #panel .peek .grip { top: 4px; width: 32px; height: 3px; margin-left: -16px; background: #d4d6d9; }
+  #panel .peek .grow { display: contents; }
+  #panel .peek .grow strong { white-space: nowrap; font-size: calc(13px * var(--fs)); font-weight: 850; letter-spacing: -.5px; max-width: 34vw; overflow: hidden; text-overflow: ellipsis; }
+  #panel .peek .grow strong .lv { color: #c94d43; font-size: .92em; }
+  #panel .peek .minibars { display: grid; gap: 3px; width: auto; max-width: none; margin: 0; min-width: 0; }
+  #panel .peek .v4m { display: grid; grid-template-columns: 32px minmax(0, 1fr) 36px; align-items: center; gap: 4px; font-size: 9px; font-weight: 750; color: #656970; line-height: 1.15; }
+  #panel .peek .v4m > span:first-child { white-space: nowrap; }
+  #panel .peek .mbar { display: block; height: 5px; border: 0; border-radius: 9px; background: #eceef0; overflow: hidden; }
+  #panel .peek .mbar i { display: block; height: 100%; border-radius: 9px; background: #c69238; }
+  #panel .peek .mbar.hp i { background: #d96d5a; }
+  #panel .peek .v4p { text-align: right; font-variant-numeric: tabular-nums; color: #42464d; }
+  #panel .peek .v4-ttl { display: none; font-size: 15px; font-weight: 850; }
+  #panel .peek .badge { grid-column: 3; padding: 1px 6px; font-size: 11px; }
+  #panel .peek .arrow { grid-column: 4; width: 30px; height: 32px; display: grid; place-items: center; color: #565c64; } #panel .peek .arrow svg { width: 18px; height: 18px; }
+  #panel.open .peek { height: 50px; min-height: 50px; grid-template-columns: minmax(0, 1fr) 30px; justify-content: stretch; padding: 8px 11px 2px; border-bottom: 1px solid #e1e3e6; }
+  #panel.open .peek :is(.grow, .badge) { display: none; }
+  #panel.open .peek .v4-ttl { display: block; }
+  #panel.open .peek .arrow { grid-column: 2; transform: rotate(180deg); }
+  #panel .panel-body.v4 { padding: 12px 14px max(16px, env(safe-area-inset-bottom, 0px)); overscroll-behavior: contain; }
+  #panel:not(.open) .panel-body { visibility: hidden; }
+}
+@media (max-width: 345px) {
+  #panel .panel-body.v4 { padding-inline: 10px; }
+  #panel .panel-body.v4 > .me { grid-template-columns: 65px minmax(0, 1fr) auto; gap: 8px; } #panel .panel-body.v4 #meCanvas { width: 65px; height: 75px; }
+  #panel .peek { gap: 5px; padding-inline: 8px; } #panel .peek .v4m { grid-template-columns: 29px minmax(0, 1fr) 32px; }
+  #panel .v4-skr { grid-template-columns: 39px minmax(0, 1fr) auto; gap: 7px; } #panel .v4-ski { width: 39px; height: 39px; }
+}
 </style>
 </head>
 <body>
@@ -4084,43 +4220,50 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
 <div class="app" id="app" hidden>
   <div class="actpad" id="actPad"><button class="ap-sit" id="apSit" type="button" aria-label="앉기">🪑<small>앉기</small></button><button class="ap-jump" id="apJump" type="button" aria-label="점프"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 13l6-6 6 6"/><path d="M6 19l6-6 6 6" opacity=".55"/></svg><small>점프</small></button><button class="ap-use" id="apUse" type="button" aria-label="이용"><span id="apUseI">✋</span><small>이용</small></button><button class="ap-atk" id="apAtk" type="button" aria-label="공격"><span id="apAtkI">🗡️</span><small>공격</small></button></div>
   <aside class="panel" id="panel" aria-label="내 캐릭터">
-    <button class="peek" id="peek" aria-label="캐릭터 정보" aria-expanded="false">
+    <!-- 2026-12-07 사용자 지시서 V4: 캐릭터 정보 화이트톤 (접힘 = Lv 이름 + 체력/경험치 %, 펼침 = 프로필 · 전투/스킬/생활 · 전사/궁수/마법사) -->
+    <button class="peek" id="peek" aria-label="캐릭터 정보 펼치기" aria-expanded="false">
       <span class="grip"></span>
       <canvas id="peekCanvas" aria-hidden="true"></canvas>
-      <span class="grow"><strong><span class="lv" id="peekLv">Lv.1</span><span id="peekName">김복단</span></strong>
-        <span class="minibars"><span class="mbar hp"><i id="peekHp"></i></span><span class="mbar"><i id="peekExp"></i></span></span></span>
+      <span class="grow"><strong><span class="lv" id="peekLv">Lv.1</span> <span id="peekName">김복단</span></strong>
+        <span class="minibars"><span class="v4m"><span>체력</span><span class="mbar hp"><i id="peekHp"></i></span><span class="v4p" id="peekHpP">100%</span></span><span class="v4m"><span>경험치</span><span class="mbar"><i id="peekExp"></i></span><span class="v4p" id="peekExpP">0%</span></span></span></span>
+      <span class="v4-ttl">캐릭터 정보</span>
       <span class="badge" id="peekPts" hidden>+4</span>
-      <span class="arrow">▲</span>
+      <span class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg></span>
     </button>
-    <div class="panel-body">
+    <div class="panel-body v4">
       <div class="me">
         <canvas id="meCanvas" aria-label="내 캐릭터"></canvas>
-        <h2><span class="lv" id="meLv">Lv.1</span><span id="meName">김복단</span><button type="button" class="nkbtn" id="nickBtn" aria-label="닉네임 바꾸기" title="닉네임 바꾸기">✏️</button></h2>
-        <div class="row meTitleRow"><canvas class="meBadge" id="meBadge" width="64" height="64" hidden title="뱃지"></canvas><button type="button" class="badge tbtn" id="meTitle" title="칭호 보기">🏷️ 새로 온 ›</button><button type="button" class="toptag meTop" id="meTop" hidden title="눌러서 왕관 보기"></button></div><!-- 2026-11-23 사용자: 왕관은 칭호 오른쪽, 같이 가운데 -->
-        <div class="row meInfoRow"><button type="button" class="meInfo" id="meInfo" title="내 누적 기록 보기">📊 내 정보</button></div><!-- 2026-11-23 사용자: 랭킹 프로필 창을 내 것으로 -->
-
-        <p class="intro" id="meIntro">림월드 좋아하는 김복단이에요</p>
+        <div class="v4-who">
+          <span class="lv" id="meLv">Lv.1</span>
+          <h2><span id="meName">김복단</span></h2>
+          <div class="row meTitleRow"><canvas class="meBadge" id="meBadge" width="64" height="64" hidden title="뱃지"></canvas><button type="button" class="badge tbtn" id="meTitle" title="칭호 보기">🏷️ 새로 온 ›</button><button type="button" class="toptag meTop" id="meTop" hidden title="눌러서 왕관 보기"></button></div>
+        </div>
+        <button type="button" class="v4-gear" id="meGear" aria-label="캐릭터 설정" title="캐릭터 설정">⚙</button>
+        <div class="v4-hide" hidden><button type="button" class="nkbtn" id="nickBtn" aria-label="닉네임 바꾸기">✏️</button><button type="button" class="meInfo" id="meInfo">📊 내 정보</button><p class="intro" id="meIntro"></p></div>
       </div>
-      <div class="pmode" id="pmode" role="tablist" aria-label="전투 / 생활"><button type="button" role="tab" data-m="combat" aria-selected="true">⚔️ 전투</button><button type="button" role="tab" data-m="life" aria-selected="false">🌱 생활</button></div>
+      <nav class="v4-tabs" id="v4Tabs" role="tablist" aria-label="캐릭터 정보 분류"><button type="button" role="tab" data-v4="combat" aria-selected="true">전투</button><button type="button" role="tab" data-v4="skill" aria-selected="false">스킬</button><button type="button" role="tab" data-v4="life" aria-selected="false">생활</button></nav>
+      <div class="clsbar" id="clsBar" role="group" aria-label="계열 (언제든 무료로 바꿈)"></div>
+      <div class="pmode" id="pmode" role="tablist" hidden><button type="button" role="tab" data-m="combat" aria-selected="true">⚔️ 전투</button><button type="button" role="tab" data-m="life" aria-selected="false">🌱 생활</button></div>
+      <div class="ptabs" role="tablist" id="ptabs" hidden><button role="tab" data-p="stat" aria-selected="true">능력치</button><button role="tab" data-p="skill" aria-selected="false">스킬</button></div>
       <div class="lifebox" id="lifeBox" hidden></div>
-      <div class="bars">
-        <div class="bar hp"><i id="hpFill"></i><span id="hpText">체력</span></div>
-        <div class="bar"><i id="expFill"></i><span id="expText">경험치</span></div>
-      </div>
-      <div class="mepow" id="mePow" title="초당 피해: 공격력 ÷ 공격 간격에 치명타·필살기·스킬 평균까지 더한 값">⚔️ 전투력 <b>0</b><small>초당 피해</small></div>
-      <div class="clsbar" id="clsBar" role="group" aria-label="클래스 (언제든 무료로 바꿈)"></div>
-<div class="jobnow" id="jobNow" aria-live="polite"></div>
-      <div class="ptabs" role="tablist" id="ptabs">
-        <button role="tab" data-p="stat" aria-selected="true">능력치</button>
-        <button role="tab" data-p="skill" aria-selected="false">스킬</button>
-      </div>
       <div class="pane" data-pane="stat">
-        <div class="presets" id="presetBar" role="group" aria-label="능력치 프리셋"></div>
-        <div class="points"><span>남은 포인트</span><span id="ptsLeft">0</span></div>
-        <div class="pane" id="statRows"></div>
-        <dl class="derived" id="derived"></dl>
-        <button class="btn rstat" id="resetStats" type="button">🔄 능력치 초기화</button>
-
+        <button type="button" class="jobnow" id="jobNow" aria-live="polite"></button>
+        <div class="v4-card v4-vit">
+          <div class="mepow" id="mePow" title="초당 피해: 공격력 ÷ 공격 간격에 치명타·필살기·스킬 평균까지 더한 값"><span>전투력 <small>초당 피해</small></span><b>0</b></div>
+          <div class="bars">
+            <div class="v4-ml"><span>체력</span><span id="hpText">0 / 0</span></div><div class="bar hp"><i id="hpFill"></i></div>
+            <div class="v4-ml"><span>경험치</span><span id="expText">0 / 0</span></div><div class="bar"><i id="expFill"></i></div>
+          </div>
+        </div>
+        <div class="v4-h"><h3>능력치 배분</h3><button type="button" class="v4-plain" id="statSet">설정 ›</button></div>
+        <div class="v4-card">
+          <div class="v4-pre"><label for="presetSel">프리셋</label><div class="presets" id="presetBar"></div></div>
+          <div class="points v4-pl"><span>남은 포인트 <b id="ptsLeft">0</b></span><span class="v4-inc" id="statUnit" role="group" aria-label="배분 단위"></span></div>
+          <div id="statRows"></div>
+        </div>
+        <div class="v4-h"><h3>전투 능력치</h3><button type="button" class="v4-plain" id="dvMore">수치 구성 ›</button></div>
+        <div class="v4-card"><dl class="derived" id="derived"></dl></div>
+        <button class="btn rstat" id="resetStats" type="button" hidden>🔄 능력치 초기화</button>
       </div>
       <!-- 2026-12-05 사용자: 캐릭터창 장비 탭 삭제 (가방 → ⚔️ 장비로). 칸은 남겨 둠 (renderEquip · #invBtn 코드가 그대로 쓸 수 있게, 늘 숨김) -->
       <div class="pane" data-pane="equip" hidden style="display:none">
@@ -4129,9 +4272,10 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
         <p class="muted">무기 3개는 모두 끼고 있고, 위에서 고른 클래스의 무기로 싸워요. 장비는 가챠센터에서 뽑고, 대장간에서 <b>칸</b>을 강화해요 (장비를 바꿔도 강화는 그대로).</p>
       </div>
       <div class="pane" data-pane="skill" hidden>
-        <div class="seg skcls" id="skClsBar" role="group" aria-label="직업별 스킬"></div>
-        <ul class="sklist" id="skillList"></ul>
-        <p class="muted">스킬은 <b>가챠센터 → 스킬 뽑기</b>에서 얻어요. 사냥터에서 쿨타임이 차면 <b>자동으로</b> 써요 (마나 없음). 같은 스킬을 또 뽑으면 장 수가 쌓여 레벨이 올라요. 사냥에서는 지금 클래스의 스킬만 써요.</p>
+        <div class="jobnow v4-skhd" id="skHead"></div>
+        <div class="seg skcls" id="skClsBar" role="group" aria-label="직업별 스킬" hidden></div>
+        <div id="skillList"></div>
+        <details class="v4-note"><summary>스킬 획득 및 사용 안내</summary><p>스킬은 <b>가챠센터 → 스킬 뽑기</b>에서 얻어요. 사냥터에서 쿨타임이 차면 <b>자동으로</b> 써요 (마나 없음). 같은 스킬을 또 뽑으면 장 수가 쌓여 레벨이 올라요. 사냥에서는 지금 계열의 스킬만 써요. 전직 스킬은 전직 센터에서 배워요.</p></details>
       </div>
       <!-- 2026-12-06 사용자: 스킨은 가방 → 🎨 스킨 탭으로 (예전 칸은 코드가 쓰니 늘 숨김) -->
       <div class="pane" data-pane="skin" hidden style="display:none">
@@ -17317,9 +17461,10 @@ function syncBars() {
   if (HT && !HT.gd) { if (EXPV.lv === lv && ex < EXPV.ex) ex = EXPV.ex; EXPV.lv = lv; EXPV.ex = ex; } else EXPV.lv = 0;   // 사냥 중엔 같은 레벨에서 막대가 줄지 않음 (서버 값이 따라올 때까지 그 자리)
   if (lv >= LV_CAP) ex = 0;   // 2026-11-28 사용자: 최고 레벨이면 경험치 0
   const need = needExp(lv), pe = Math.min(100, ex / need * 100);
-  $('#hpFill').style.width = `${hp / D.maxHp * 100}%`; $('#hpText').textContent = `체력 ${hp.toLocaleString()} / ${D.maxHp.toLocaleString()}`;
-  $('#expFill').style.width = `${pe}%`; $('#expText').textContent = `경험치 ${fmtExpBar(ex, need)} (${pe.toFixed(1)}%)`;
-  $('#peekHp').style.width = `${hp / D.maxHp * 100}%`; $('#peekExp').style.width = `${pe}%`;
+  const ph = Math.max(0, Math.min(100, hp / D.maxHp * 100));   // 2026-12-07 V4: 이름은 줄 위 왼쪽, 값은 오른쪽 · 접힘 줄에 %
+  $('#hpFill').style.width = `${ph}%`; $('#hpText').textContent = `${hp.toLocaleString()} / ${D.maxHp.toLocaleString()}`;
+  $('#expFill').style.width = `${pe}%`; { const t = `${fmtExpBar(ex, need)} <small>${pe.toFixed(1)}%</small>`; if ($('#expText').dataset.t !== t) { $('#expText').dataset.t = t; $('#expText').innerHTML = t; } }
+  $('#peekHp').style.width = `${ph}%`; $('#peekExp').style.width = `${pe}%`; $('#peekHpP').textContent = `${Math.round(ph)}%`; $('#peekExpP').textContent = `${pe.toFixed(1)}%`;
   $('#peekPts').hidden = !me.points; $('#peekPts').textContent = `+${me.points}`;
   const pw = raidDps(D).toLocaleString(), pb = $('#mePow b'); if (pb.textContent !== pw) pb.textContent = pw;
   $('#coinChip').textContent = goldTxt(me.gold); renderWallet();
@@ -17419,11 +17564,16 @@ function openStatDetail() {
     <button class="btn main" data-close>확인</button>`);
 }
 document.addEventListener('click', e => { if (e.target.closest('#dvMore')) openStatDetail(); });
+const STU = { n: (() => { try { return [1, 10, 100].includes(+localStorage.getItem('cbt-stu')) ? +localStorage.getItem('cbt-stu') : 1; } catch { return 1; } })() };   // 2026-12-07 V4 배분 단위 (이 기기에 기억)
+const DVX = { open: false };
 function renderStats() {
   const sb = skBuffNow(), D1 = derive(), D = withSkBuff(D1, sb);
   $('#ptsLeft').textContent = me.points;
-  $('#presetBar').innerHTML = (me.presets || []).map((p, i) => `<button type="button" data-pr="${i}" aria-pressed="${i === me.preset}">${esc(p.n)}</button>`).join('') + '<button type="button" data-pr="name" aria-label="지금 프리셋 이름 바꾸기">✏️</button>';
-  $('#statRows').innerHTML = Object.entries(STATS).map(([k, s]) => `<div class="stat"><span class="stn${s.main === (me.cls || 'sword') ? ' main' : ''}"><b>${s.i} ${s.n}${s.main === (me.cls || 'sword') ? ' <small class="stmain">★ 주 능력치</small>' : ''}</b><button type="button" class="info" aria-label="${s.n}: 무엇이 오르는지 보기" aria-expanded="false">i</button><span class="tip" role="tooltip">${statTip(k, me.cls || 'sword')}</span></span><span class="val">${D[k]}${D.b[k] ? `<em> (+${D.b[k]})</em>` : ''}</span>${[1, 10, 100].map(n => `<button class="plus ${n === 1 ? 'p1' : 'p10'}" data-s="${k}" data-n="${n}" aria-label="${s.n} ${n} 올리기${n > 1 ? ' (포인트가 모자라면 남은 만큼)' : ''}"${n > 1 ? ` title="한 번에 ${n} (모자라면 남은 만큼)"` : ''} ${me.points ? '' : 'disabled'}>+${n}</button>`).join('')}</div>`).join('');
+  { const sig = JSON.stringify([(me.presets || []).map(p => p.n), me.preset]); const pb = $('#presetBar');   // 2026-12-07 V4: 프리셋은 드롭다운 (이름 바꾸기 · 초기화는 설정 ›)
+    if (pb.dataset.s !== sig) { pb.dataset.s = sig; pb.innerHTML = `<select id="presetSel" aria-label="능력치 프리셋">${(me.presets || []).map((p, i) => `<option value="${i}"${i === me.preset ? ' selected' : ''}>${esc(p.n)}</option>`).join('')}</select>`; } }
+  $('#statUnit').innerHTML = [1, 10, 100].map(n => `<button type="button" data-su="${n}" class="${STU.n === n ? 'on' : ''}" aria-pressed="${STU.n === n}">+${n}</button>`).join('');
+  $('#statRows').innerHTML = Object.entries(STATS).map(([k, s]) => { const mn = s.main === (me.cls || 'sword'), q = Math.min(STU.n, me.points);   /* 2026-12-07 V4: 단위(+1 · +10 · +100)를 위에서 고르고 줄마다 버튼 하나. 남은 포인트보다 커도 누를 수 있음 (남은 만큼만) */
+    return `<div class="stat"><span class="stn${mn ? ' main' : ''}"><b>${s.n}${mn ? ' <small class="stmain">주능력치</small>' : ''}</b><button type="button" class="info" aria-label="${s.n}: 무엇이 오르는지 보기" aria-expanded="false">i</button><span class="tip" role="tooltip">${statTip(k, me.cls || 'sword')}</span></span><span class="val">${D[k]}${D.b[k] ? `<em> (+${D.b[k]})</em>` : ''}</span><button class="plus" data-s="${k}" data-n="${STU.n}" aria-label="${s.n} ${q} 올리기" ${me.points ? '' : 'disabled'}>+${STU.n}</button></div>`; }).join('');
   // 2026-11-21 한 줄에 한 항목: 값 + 초록 +N (장비·스킨·도감·칭호·버프 등 효과로 오른 만큼 = 지금 값 − 능력치·레벨만의 값)
   const B0 = deriveOf(me, true);
   // 2026-11-25 사용자 지시서: 이름 왼쪽 · 최종 값 오른쪽, 그룹별, 기본/추가는 줄을 누르거나 마우스를 올리면 (툴팁), MAX는 작게
@@ -17434,13 +17584,15 @@ function renderStats() {
     return `<div class="dvr${Math.abs(skx) > eps ? ' skb' : ''}" data-tip="${esc(tip)}"><dt>${a.replace(/ ⚔️$/, '')}</dt><dd>${sum}<span class="dvv">${DV_F[k](D[k])}</span>${dvLock(k, D)}</dd></div>`; };
   const all = DV_ROWS(D), grp = (n, ks) => { const r = all.filter(([, k]) => ks.includes(k)); return r.length ? `<div class="dvg">${n}</div>${r.map(row).join('')}` : ''; };
   const help = '(기본 + 오른 만큼) · 초록 = 장비 · 스킨 · 도감 · 칭호 · 버프로 오른 만큼 · 보라 = 지금 켜진 스킬 버프\n줄을 누르면(PC는 마우스를 올리면) 설명 · 상한이 보여요.\n\n레벨이 오르면 포인트 4개를 받아요. 프리셋마다 따로 찍을 수 있고, 위에서 누르면 바로 바뀌어요 (✏️로 이름 바꾸기). 잘못 찍었으면 초기화 (지금 프리셋만, 레벨 × 100 골드).';
-  const html = `<div class="dvh"><span>전투 능력치</span>${itip(help)}<button type="button" class="dv-more" id="dvMore">📊 세부</button></div>`
-    + grp('기본', ['atk', 'mag', 'def', 'mdef', 'maxHp', 'aspdP', 'spd']) + grp('특수', ['crit', 'critM', 'critOv', 'eva', 'sp', 'spMul', 'bossP']) + grp('성장 · 보너스', ['goldB', 'expB', 'enhB', 'lucky'])
-    ;
+  const core = [D.magic ? 'mag' : 'atk', 'aspdP', 'crit', 'critM', 'bossP', 'spd'], rest = k => !core.includes(k);   // 2026-12-07 V4: 핵심 6개만 늘 보이고 나머지는 '전체 능력치 보기'
+  const html = grp('', core).replace('<div class="dvg"></div>', '') + (DVX.open ? grp('기본', ['atk', 'mag', 'def', 'mdef', 'maxHp', 'eva'].filter(rest)) + grp('특수', ['critOv', 'sp', 'spMul'].filter(rest)) + grp('성장 · 보너스', ['goldB', 'expB', 'enhB', 'lucky']) : '')
+    + `<button type="button" class="v4-more" id="dvOpen" aria-expanded="${DVX.open}">${DVX.open ? '접기 ⌃' : '전체 능력치 보기 ⌄'}</button>`;
   if (html !== renderStats.dv && !document.querySelector('#derived .dvr.on, #derived .itip.on')) { renderStats.dv = html; $('#derived').innerHTML = html; }   /* 2026-11-25 사용자: 설명을 열어 둔 동안은 다시 그리지 않고 그대로 둠 (닫으면 다음 갱신 때 반영) */   // 2026-11-25 같은 내용이면 다시 안 그림 (올려 둔 설명이 바로 사라지던 것)
-  $('#resetStats').textContent = `🔄 능력치 초기화 · ${goldTxt(me.lv * 100)}`; $('#resetStats').disabled = !spentPoints(me);
+  $('#resetStats').textContent = `🔄 능력치 초기화 · ${goldTxt(me.lv * 100)}`;
   me.spd0 = 165 * D.spd * lf5k(); me.speed = me.spd0 * fakeSpd();   // 2026-11-25 밤 9~11시 '방송하는 척'이면 마을 걷기 1.2배 · 생활 5단계 가구 이동 속도(lf5k). 민첩 → 이동 속도 (마을 걷기, 2026-11-16 1.5배)
 }
+$('#statUnit').addEventListener('click', e => { const n = +e.target.closest('[data-su]')?.dataset.su; if (!n || n === STU.n) return; STU.n = n; try { localStorage.setItem('cbt-stu', n); } catch {} renderStats(); });
+$('#derived').addEventListener('click', e => { if (!e.target.closest('#dvOpen')) return; DVX.open = !DVX.open; renderStats.dv = ''; renderStats(); });
 $('#statRows').addEventListener('click', e => {
   const inf = e.target.closest('.info');
   if (inf) { const on = !inf.parentElement.classList.contains('open'); document.querySelectorAll('#statRows .stn.open').forEach(x => { x.classList.remove('open'); x.querySelector('.info').setAttribute('aria-expanded', 'false'); }); if (on) { inf.parentElement.classList.add('open'); inf.setAttribute('aria-expanded', 'true'); } return; }
@@ -17455,25 +17607,34 @@ function renderEquip() {
     return it ? row(gIcon(it), itemTag(it), `${tag} · ${itemDesc(it, l)}`, '').replace('<li', `<li data-eq="${k}"`).replace(/(<li[^>]*>)/, `$1<span class="inv-ed eq-ed" data-nm="${it.id}" title="이름 바꾸기">✏️</span><span class="inv-ed eq-ed eq-lk${it.lk ? ' on' : ''}" data-lk="${it.id}" title="${it.lk ? '잠금 풀기' : '잠그기 (분해 · 교체로 잃지 않게)'}">${it.lk ? '🔒' : '🔓'}</span>`) : row(sl.i, '<span class="muted">비어 있음</span>', `${tag} · 가챠센터에서 뽑아요`, '', true); }).join('');
   $('#invBtn').textContent = '🎒 가방';   /* 2026-11-24 */
 }
-function renderCls() {
-  { // 2026-11-23 사용자: 클래스 버튼 아래에 현재 직업 칸
-    const el = $('#jobNow'), C = CLASSES[me.cls || 'sword'], j = JOB_OPEN ? jobOf(me) : '', J = j && JOBS[j], on = J && J.cls === (me.cls || 'sword');
-    if (el) el.innerHTML = on
-      ? `<span class="jc-emb" style="--jc:${J.c}"><img src="assets/img/town/emb-${j}.webp" alt="" draggable="false" onerror="this.replaceWith('${J.i}')"></span><span class="jn-t"><small>현재 직업</small><b>${J.n}</b></span><span class="jn-s">${C.n} 전직</span>`
-      : `<span class="jn-ic">${C.i}</span><span class="jn-t"><small>현재 직업</small><b>${C.n}</b></span><span class="jn-s">${J ? `${J.n}은 ${CLASSES[J.cls].n}일 때만` : '전직 전'}</span>`;
-    if (el) { el.style.setProperty('--jc', on ? J.c : '#8a8f99'); el.className = 'jobnow' + (on ? ` jn-on jn-${j}` : ''); }   // 2026-11-24 사용자: 스킬 칸처럼 직업 색 바탕
-    if (el) el.hidden = !JOB_OPEN;   // 2026-11-23 전직 숨김 중엔 현재 직업 칸도 안 보임
-  }
-  $('#clsBar').innerHTML = Object.entries(CLASSES).map(([k, c]) => { const it = me.equip[k]; return `<button type="button" data-cls="${k}" aria-pressed="${me.cls === k}"><span class="cn">${c.i}${c.n}</span><small>${STATS[c.st].n}${it ? ` · ${pwrTxt(it)}` : ''}</small></button>`; }).join('');
+const V4_CN = { sword: '전사', bow: '궁수', staff: '마법사' };   // 2026-12-07 V4: 위 버튼 이름 (안쪽 이름 · 다른 화면은 그대로 검사)
+function jobHeadHtml(right) {   // 지금 계열 + 전직 직업 한 줄 (전투 탭 · 스킬 탭 머리)
+  const c = me.cls || 'sword', C = CLASSES[c], j = JOB_OPEN ? jobOf(me) : '', J = j && JOBS[j], on = J && J.cls === c;
+  const emb = on ? `<span class="jc-emb" style="--jc:${J.c}"><img src="assets/img/town/emb-${j}.webp" alt="" draggable="false" onerror="this.replaceWith('${J.i}')"></span>` : `<span class="jn-ic">${C.i}</span>`;
+  return `${emb}<span class="jn-t"><small>${right === '직업 관리 ›' ? '현재 직업' : '스킬 보기'} · ${V4_CN[c]}</small><b>${on ? J.n : J ? `${J.n}은 ${V4_CN[J.cls]}일 때만` : '전직 전'}</b></span><span class="jn-s">${right}</span>`;
 }
+function renderCls() {
+  { const el = $('#jobNow'); if (el) { el.innerHTML = jobHeadHtml('직업 관리 ›'); el.className = 'jobnow'; }
+    const sh = $('#skHead'); if (sh) { sh.innerHTML = jobHeadHtml(JOB_OPEN && JOBS[jobOf(me)]?.cls === (me.cls || 'sword') ? '전직 스킬' : ''); } }
+  $('#clsBar').innerHTML = Object.entries(CLASSES).map(([k, c]) => `<button type="button" data-cls="${k}" aria-pressed="${me.cls === k}"><span class="cn">${c.i} ${V4_CN[k]}</span></button>`).join('');
+  iconize($('#clsBar'));
+}
+// 2026-12-07 V4 '직업 관리 ›': 계열별 무기 · 공격 수치 + 지금 직업 + 전직 센터
+document.addEventListener('click', e => { if (!e.target.closest('#jobNow')) return;
+  const j = JOB_OPEN ? jobOf(me) : '', J = j && JOBS[j];
+  const rows = Object.entries(CLASSES).map(([k, c]) => { const it = me.equip[k]; return `<div class="v4-sr"><span>${c.i} ${V4_CN[k]} <small>(${c.n} · ${STATS[c.st].n})</small></span><b>${it ? pwrTxt(it) : '무기 없음'}</b></div>`; }).join('');
+  openModal(`<h3>🎖️ 직업 관리</h3><div class="v4-sheet">${rows}<div class="v4-sr"><span>전직 직업</span><b>${J ? `${J.i || ''} ${J.n} (${V4_CN[J.cls]})` : '전직 전'}</b></div></div><p class="muted">계열은 위 전사 · 궁수 · 마법사 버튼으로 언제든 무료로 바꿔요. 전직 · 직업 변경 · 전직 스킬 해금은 전직 센터에서 해요.</p>${JOB_OPEN ? '<div class="actions"><button type="button" class="btn main" id="v4JobGo">🎖️ 전직 센터 열기</button></div>' : ''}<button class="close" data-close>닫기</button>`,
+    el => el.querySelector('#v4JobGo')?.addEventListener('click', () => { closeModal(); openJobCenter(); }));
+});
 $('#clsBar').addEventListener('click', async e => {
   const k = e.target.closest('[data-cls]')?.dataset.cls; if (k) guideMark('gCls'); if (!k || k === me.cls) return;   // 가이드: 직업 골라 보기
   if (RD?.gd) return toast('🪙 황금 던전 안에서는 직업을 바꿀 수 없어요');   // 2026-11-22
   if (RD && !RD.bg && !RD.jk && !RD.jp && srvNow() >= RD.start - 3000) return toast('⚔️ 레이드 시작 3초 전부터는 무기를 바꿀 수 없어요');   // 2026-11-24 사용자 요청
   const j = await act('/api/class', { cls: k }); if (j) { toast(`${CLASSES[k].i} ${CLASSES[k].n}(으)로 바꿨어요 · ${WTYPES[k].n}으로 싸워요`); logAct(`클래스: ${CLASSES[k].n}`); }
 });
-$('#presetBar').addEventListener('click', async e => {
-  const v = e.target.closest('[data-pr]')?.dataset.pr; if (v == null) return;
+$('#presetBar').addEventListener('change', e => { if (e.target.id !== 'presetSel') return; const v = e.target.value; e.target.value = me.preset; presetPick(v); });   // 2026-12-07 V4 드롭다운 (바뀌면 서버가 정한 값으로 다시 그려짐)
+$('#presetBar').addEventListener('click', e => { const v = e.target.closest('[data-pr]')?.dataset.pr; if (v != null) presetPick(v); });
+async function presetPick(v) {
   if (v === 'name') return formSheet('✏️ 프리셋 이름', [['presetName', '이름 (10글자까지)', 'text', me.presets[me.preset].n]], '저장', async o => { took(await api('/api/preset/name', { i: me.preset, n: o.presetName })); toast('이름을 바꿨어요'); });
   if (+v === me.preset) return;
   if (RD?.gd) return toast('🪙 황금 던전 안에서는 프리셋을 바꿀 수 없어요');   // 2026-11-22
@@ -17487,7 +17648,8 @@ ${cost.toLocaleString()} 골드를 내고 지금 바로 바꿀까요?`, { title:
     pay = 1;
   }
   const j = await act('/api/preset/use', { i: +v, pay }); if (j) toast(`📋 ${me.presets[me.preset].n}(으)로 바꿨어요`);
-});
+  $('#presetBar').dataset.s = ''; renderStats();
+}
 // 스킨 미리보기: 정사각형 칸에 내 캐릭터 얼굴이 그 스킨을 쓴 모습
 let skinSig = '';
 // 무기 스킨 미리보기용 겉모습 (그 무기를 든 모습)
@@ -17689,12 +17851,28 @@ const skRow = (s, n) => {
   return `<li class="${n ? '' : 'off'}${up ? ` jsk jsk-${uj}` : ''}" style="--rc:${rc}"><span class="ski">${s.i}</span><div><span class="lvb">${n ? (lv >= SK_MAX ? 'Lv.MAX' : `Lv.${lv}`) : '없음'}</span><b>${s.n}</b><span class="rt">${up ? `⭐ ${JOBS[uj].n} 강화` : SK_RARE[s.r].n}${n && TEST_SRV ? `<button type="button" class="mini skdel" data-skdel="${s.id}">🧪 빼기</button>` : ''}</span>
     <p>${s.k === 'shield' ? '' : s.d + '<br>'}${skText(s, Math.max(1, lv))}</p>${!up && jobOf(me) === 'rapid' && RS_GHOST[s.id] ? `<p class="rs-ch">⚡ 래피드슈터: 화살 ${s.x || 1}발 → ${(s.x || 1) * (1 + RS_GHOST[s.id])}발로 보여요 (피해 · 판정 그대로)</p>` : ''}${n && lv < SK_MAX ? `<div class="skbar" title="다음 레벨까지 ${next - n}장"><i style="width:${(n - prev) / (next - prev) * 100}%"></i></div><p>다음 레벨까지 ${next - n}장 더 (${n}장 모음)</p>` : ''}</div></li>`;
 };
+// 2026-12-07 V4 스킬 탭: 전직 스킬 · 일반 스킬 두 묶음, 줄을 누르면 바로 아래에 설명 (여러 줄 같이 펼칠 수 있음, 펼치기는 스킬을 쓰지 않음)
+const SKO = new Set();
+const v4Row = (id, ic, nm, sub, sum, meta, det, off) => `<div class="v4-sk${off ? ' off' : ''}${SKO.has(id) ? ' open' : ''}"><button type="button" class="v4-skr" data-sko="${esc(id)}" aria-expanded="${SKO.has(id)}"><span class="v4-ski">${ic}</span><span class="v4-skn"><b>${nm}</b>${sub ? ` <span class="v4-skg">${sub}</span>` : ''}${sum ? `<small>${sum}</small>` : ''}</span><span class="v4-skm">${meta}<i>⌄</i></span></button>${SKO.has(id) ? `<div class="v4-skd">${det}</div>` : ''}</div>`;
 function renderSkills() {
-  skTab ||= me.cls; const own = me.life?.sk || {};
-  $('#skClsBar').innerHTML = Object.entries(CLASSES).map(([k, c]) => `<button type="button" data-skc="${k}" aria-pressed="${skTab === k}">${c.i} ${c.n}${k === me.cls ? ' ✔' : ''}</button>`).join('');
-  $('#skillList').innerHTML = jobSkRows(skTab) + SKILLS.filter(s => s.cls === skTab).map(s => skRow(s, own[s.id] || 0)).join('');
-  iconize($('#skillList')); iconize($('#skClsBar'));
+  skTab = me.cls || 'sword'; const own = me.life?.sk || {}, cls = skTab;
+  const cur = JOB_OPEN ? jobOf(me) : '', J = JOBS[cur], mine = J && J.cls === cls, adv = { sword: '헤럴드', bow: '델빈', staff: '멀린' }[cls];
+  const job = [];
+  if (mine && cur === 'wildhunter') { const wk = wolfPick(me); job.push(v4Row('wolf', `<img src="${wolfSrc(wk)}" alt="">`, `동행 늑대 · ${WOLF_PET.names[wk - 1]}`, '', '마을에서 함께 이동', '외형 변경', `마을에서 나를 졸졸 따라다녀요. 다른 사람에게도 보여요.<br><button type="button" class="mini" data-wolfpick>🐾 외형 바꾸기</button>`)); }
+  if (mine && cur === 'rapid') job.push(v4Row('rapid', '⚡', '초고속 사격', '특성', '화살이 더 많이 보여요', '패시브', '기본 공격 1발 → 3발 · 연속 사격 3발 → 12발 · 독화살 1발 → 8발 · 관통 화살 1발 → 20발 · 화살비 5발 → 50발 (피해 · 판정은 그대로)'));
+  if (mine) JOB_SK.forEach((x, i) => { const on = jobSkHas(me, cur, i), D = jobSkDef(cur, i), st = on ? '' : jobSkOk(me, cur, i) ? '해금 가능' : '조건 부족';
+    const dev = TEST_SRV ? (on && i > 0 ? `<button type="button" class="mini skdel" data-skdel="job:${i}">🧪 빼기</button>` : !on ? `<button type="button" class="mini skdel" data-jskadd="job:${i}">🧪 추가</button>` : '') : '';
+    job.push(v4Row('j' + i, D.i, J.sk[i], on ? `Lv.${x.lv}` : st, '', D.k === 'up' ? '강화' : D.cd ? `${D.cd}초` : '', `${JOB_SKD[cur][i]}<br>${jobSkEff(i, cur)}${on ? '' : `<br><small>전직 센터의 ${adv}에게서 해금해요</small>`}${dev}`, !on)); });
+  const L = SKILLS.filter(s => s.cls === cls), mx = L.filter(s => own[s.id] && skLv(own[s.id]) >= SK_MAX).length;
+  const gen = L.map(s0 => { const n = own[s0.id] || 0, uj = skUpJob(me, s0.cls), up = uj && SK_UP[s0.cls].id === s0.id, s = up ? skUpDef(s0, uj) : s0, lv = n ? Math.min(SK_MAX, skLv(n)) : 0, next = SK_NEED[lv], prev = lv ? SK_NEED[lv - 1] : 0;
+    const tx = skText(s, Math.max(1, lv)), cd = tx.match(/쿨타임 ([\d.]+)초/)?.[1], rt = up ? `<span style="color:${JOBS[uj].c}">${JOBS[uj].n} 강화</span>` : `<span class="v4-r${s.r}">${SK_RARE[s.r].n}</span>`;
+    const det = `${s.k === 'shield' ? '' : s.d + '<br>'}${tx}${n && lv < SK_MAX ? `<div class="skbar"><i style="width:${(n - prev) / (next - prev) * 100}%"></i></div>다음 레벨까지 ${next - n}장 더 (${n}장 모음)` : ''}${!up && cur === 'rapid' && RS_GHOST[s.id] ? `<br><span class="rs-ch">⚡ 래피드슈터: 화살 ${s.x || 1}발 → ${(s.x || 1) * (1 + RS_GHOST[s.id])}발로 보여요</span>` : ''}${n && TEST_SRV ? `<br><button type="button" class="mini skdel" data-skdel="${s0.id}">🧪 빼기</button>` : ''}`;
+    return v4Row(s0.id, s.i, s.n, `${n ? (lv >= SK_MAX ? 'Lv.MAX' : `Lv.${lv}`) : '없음'} · ${rt}`, s.d, cd ? `${cd}초` : '', det, !n); }).join('');
+  $('#skillList').innerHTML = (job.length ? `<div class="v4-h"><h3>전직 스킬</h3><small>${job.length}개</small></div><div class="v4-card v4-skl">${job.join('')}</div>` : '')
+    + `<div class="v4-h"><h3>일반 스킬</h3><small>${L.length}개${mx === L.length ? ' · 모두 MAX' : ''}</small></div><div class="v4-card v4-skl">${gen}</div>`;
+  iconize($('#skillList'));
 }
+$('#skillList').addEventListener('click', e => { if (e.target.closest('[data-skdel], [data-jskadd], [data-wolfpick]')) return; const id = e.target.closest('[data-sko]')?.dataset.sko; if (!id) return; SKO.has(id) ? SKO.delete(id) : SKO.add(id); renderSkills(); });
 // 2026-11-23 사용자: 전직 스킬도 스킬 탭 맨 위에 (그 계열 탭에서). 해금은 전직관에게서만
 const JOB_SK_N = ['광역 어그로', '전 맵 광역 공격', '첫 스킬 강화'];
 // ───────── 🐺 와일드헌터 동행 늑대 (2026-11-23 사용자) ─────────
@@ -17797,7 +17975,7 @@ function pmodeSet(m) {
   $$('#pmode [data-m]').forEach(b => b.setAttribute('aria-selected', b.dataset.m === PM.m)); $('#panel').classList.toggle('lifemode', PM.m === 'life'); $('#lifeBox').hidden = PM.m !== 'life';
   lifeUi(true);
 }
-$('#pmode').hidden = !LIFE_ON;
+$('#pmode').hidden = true; if (!LIFE_ON) $('#v4Tabs [data-v4="life"]').hidden = true;   // 2026-12-07 V4: 전투 · 생활 칸은 위 탭(전투 / 스킬 / 생활)이 대신함
 $('#pmode').addEventListener('click', e => { const m = e.target.closest('[data-m]')?.dataset.m; if (m) pmodeSet(m); });
 function lifeTok(k) {   // 이번 1시간 상한까지 남은 기본 경험치 (서버와 같은 계산: 3초에 1개씩 참)
   const x = me.life?.lx; if (!x?.tk || !Number.isFinite(x.tk[k])) return LIFE_BUCKET.max;
@@ -17866,8 +18044,7 @@ function lifeUi(force) {
   const eqd = LFU.eq ? (E => `<div class="lf2-info"><b>${esc(E.nm)} <span>${E.lv}</span></b><small>${E.d}</small></div>`)(lfEquip(LFU.eq)) : '';
   const worn = LSK_PARTS.filter(([p]) => lskOn(me, p)).length;
   const skin = LSK_PARTS.map(([p, nm, ic]) => { const id = lskOn(me, p), S = id && LSKINS.find(x => x.id === id); return `<button type="button" class="lf2-eq lf2-ls2${id ? ' on' : ''}" data-lfl="${p}" title="${esc(id ? `${S?.n || id} ${nm}` : `${nm} · 기본`)}"><span class="lf2-eim">${id ? `<img src="assets/img/town/lsk-${id}-${p}.webp?v=__BUILD__" alt="">` : `<span class="lf2-ld">${ic}</span>`}</span><span class="lf2-et"><small>${nm}</small><b>${id ? esc(S?.n || id) : '기본'}</b></span></button>`; }).join('');   // 2026-11-27 사용자: 장비 칸과 같은 상자, 누르면 스킨 목록 창
-  const html = `<button type="button" class="lf2-bag" data-lf="bag"><span>🎒</span><b>생활가방</b><i>›</i></button>
-    <div class="lf2-lvbox"><div class="lf2-lvtop"><span>생활 레벨</span><button type="button" class="lf2-rank" data-lf="rank">🏆 랭킹 ›</button></div>
+  const html = `<div class="lf2-lvbox"><div class="lf2-lvtop"><span>생활 레벨</span><button type="button" class="lf2-rank" data-lf="rank">🏆 랭킹 ›</button></div>
       <div class="lf2-big">Lv.${st.sum}<small> / ${LIFE_SUM_MAX}</small></div><div class="lf2-bar big"><i style="width:${(st.sum / LIFE_SUM_MAX * 100).toFixed(1)}%"></i></div>
       <div class="lf2-split"><span>채집 <b>${gSum}</b></span><span>제작 <b>${cSum}</b></span></div></div>
     <button type="button" class="lf2-fxbtn${LFU.fx ? ' on' : ''}" data-lf="fx"><span>📊 지금 적용 중인 생활 효과</span><i>${LFU.fx ? '▲' : '▼'}</i></button>${LFU.fx ? lfFxMini() : ''}
@@ -17884,6 +18061,27 @@ $('#lifeBox').addEventListener('click', e => {
 });
 setInterval(() => { if (PM.m === 'life' && !$('#app').hidden && !document.hidden) lifeUi(); }, 3000);
 setTimeout(() => pmodeSet(PM.m));
+// 2026-12-07 V4: 전투 / 스킬 / 생활 = 같은 너비 탭 하나 (예전 전투 · 생활 칸과 능력치 · 스킬 칸을 이것 하나가 움직임). 계열 버튼은 전투 · 스킬에만
+const V4T = { t: PM.m === 'life' ? 'life' : 'combat' };
+function v4Tab(t) {
+  V4T.t = t; $$('#v4Tabs [data-v4]').forEach(b => b.setAttribute('aria-selected', b.dataset.v4 === t));
+  pmodeSet(t === 'life' ? 'life' : 'combat'); if (t !== 'life') showTab(t === 'skill' ? 'skill' : 'stat'); if (t === 'skill') renderSkills();
+  $('#panel .panel-body').scrollTop = 0;
+}
+$('#v4Tabs').addEventListener('click', e => { const t = e.target.closest('[data-v4]')?.dataset.v4; if (t && t !== V4T.t) { sfx('click'); v4Tab(t); } });
+setTimeout(() => v4Tab(V4T.t));
+// ⚙ 캐릭터 설정: 닉네임 · 이름표 · 칭호 · 내 정보 · 프리셋 이름 · 능력치 초기화 (예전 버튼들을 한 곳에)
+function v4Settings(only) {
+  const pr = me.presets?.[me.preset]?.n || '', n = spentPoints(me), rows = [
+    !only && ['nick', '✏️ 닉네임 · 이름표 색', esc(me.name)], !only && ['title', '🏷️ 칭호 · 뱃지', esc(titleName(me.title) || '새로 온')], !only && ['info', '📊 내 정보', '누적 기록'],
+    ['pname', '📋 프리셋 이름 바꾸기', esc(pr)], ['reset', '🔄 능력치 초기화', n ? `${goldTxt(me.lv * 100)} · 찍은 포인트 ${n}개` : '찍은 포인트 없음']].filter(Boolean);
+  openModal(`<h3>${only ? '📋 능력치 배분 설정' : '⚙ 캐릭터 설정'}</h3><div class="v4-sheet">${rows.map(([k, t, d]) => `<button type="button" class="v4-sr" data-v4s="${k}"${k === 'reset' && !n ? ' disabled' : ''}><span>${t}</span><small>${d} ›</small></button>`).join('')}</div><button class="close" data-close>닫기</button>`,
+    el => el.querySelector('.v4-sheet').addEventListener('click', e => { const k = e.target.closest('[data-v4s]')?.dataset.v4s; if (!k) return; closeModal();
+      if (k === 'nick') $('#nickBtn').click(); if (k === 'title') goDex('title'); if (k === 'info') $('#meInfo').click(); if (k === 'pname') presetPick('name'); if (k === 'reset') $('#resetStats').click(); }));
+}
+$('#meGear').addEventListener('click', () => v4Settings());
+$('#statSet').addEventListener('click', () => v4Settings(1));
+
 // ───────── 2026-12-05 사용자: 🎒 가방 하나로 = 맨 위 ⚔️ 장비 · 🌱 생활. 장비 = 무기 · 방어구 · 장신구 (각각 프리셋 5개)
 // 무기 · 방어구도 장신구와 같은 3열 (장착 중 · 가방 · 상세, .jw-* 모양 그대로) → 휴대폰은 위아래로 쌓이고 상세는 아래에서 올라오는 판
 const BAG = { top: 'gear', sub: 'wpn', back: null };
@@ -19967,7 +20165,7 @@ async function fishBragAsk(fk) {
   netSend({ t: 'fish', s: 4, id: d.id, g: d.grade, n: d.n, len: f.len, big });
   return true;
 }
-function openPanelTab(p) { showTab(p); if (innerWidth <= 760) { $('#panel').classList.add('open'); $('#peek').setAttribute('aria-expanded', 'true'); } }
+function openPanelTab(p) { v4Tab(p === 'skill' ? 'skill' : p === 'life' ? 'life' : 'combat'); if (innerWidth <= 760) { $('#panel').classList.add('open'); $('#peek').setAttribute('aria-expanded', 'true'); } }
 function closePanel() { $('#panel').classList.remove('open'); $('#peek').setAttribute('aria-expanded', 'false'); $('#chat').classList.remove('expanded'); $('#emotes').hidden = true; }
 $('#peek').onclick = () => { const o = $('#panel').classList.toggle('open'); $('#peek').setAttribute('aria-expanded', o); };
 
