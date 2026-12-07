@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<script>if(location.hostname==="www.kimchibok.com")location.replace("https://kimchibok.com"+location.pathname+location.search+location.hash)</script><!-- 2026-11-29 www 주소는 www 없는 주소로 (로그인 · 설정이 주소마다 따로 저장되지 않게) -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>모드 모음집 | 김치복</title>
+  <meta name="description" content="김치복이 직접 쓰고 추천하는 림월드 모드 — 필수, 렉 개선, 그래픽, 중세, 모음집, 맵 파일">
+  <meta name="theme-color" content="#14110f" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f6f1ea" media="(prefers-color-scheme: light)">
+  <meta property="og:title" content="모드 추천 | 김치복">
+  <meta property="og:description" content="김치복이 직접 쓰고 추천하는 림월드 모드">
+  <meta property="og:image" content="assets/img/icon-512.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/img/icon-192.png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="assets/css/style.css?v=__BUILD__">
+</head>
+<body data-page="pack">
+  <div class="bg" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="grain"></i></div>
+
+  <header class="nav glass">
+    <a class="brand" href="./"><img src="assets/img/profile.jpg" alt="" width="32" height="32"><span>김치복</span></a>
+    <nav class="nav-links" aria-label="메뉴">
+      <a href="./#videos">영상</a><a href="schedule.html">방송 일정</a><a href="mods.html" class="on" aria-current="page">모드 추천</a><a href="weekly.html">주간 모드 순위</a><a href="read.html">읽을 거리</a><a href="community.html">커뮤니티</a><a href="game.html">🎮 치복 온라인</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="icon-btn" id="themeBtn" aria-label="테마 전환"></button>
+      <button class="btn btn-accent btn-sm" id="notifyBtn" aria-label="알림 설정"><svg><use href="#i-bell"/></svg><span>알림 받기</span></button>
+    </div>
+  </header>
+
+  <main>
+    <section class="section page-top pack">
+      <a class="back" href="mods.html">← 모드 추천</a>
+      <div class="pk-head glass">
+        <div class="pk-thumb" id="pkThumb"></div>
+        <div class="pk-info">
+          <h1 class="page-title" id="pkTitle">불러오는 중…</h1>
+          <p class="muted" id="pkIntro"></p>
+          <p class="pk-stats" id="pkStats"></p>
+        </div>
+      </div>
+      <ul class="pk-notes" id="pkNotes"></ul>
+      <div class="mod-subs" id="pkTags" aria-label="분류"></div>
+      <div class="mod-toolbar glass pk-bar">
+        <label class="search"><svg><use href="#i-search"/></svg><input id="pkSearch" type="search" placeholder="모드 이름, 설명 검색" autocomplete="off"></label>
+        <span class="muted" id="pkCount"></span>
+      </div>
+      <ol class="mod-list glass pk-list" id="pkList"></ol>
+    </section>
+  </main>
+
+  <script src="assets/js/app.js?v=__BUILD__" type="module"></script>
+</body>
+</html>

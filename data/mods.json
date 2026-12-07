@@ -6122,7 +6122,8 @@
         "size": 0,
         "collection": false,
         "summary": "모드 모음집을 다 욱여넣고 구동하시면 안 됩니다. 하나 하나 무슨 모드인지 먼저 살펴 보시고 적용할 모드만 적용해 주세요. 본 모드 모음집은 1.6 버전에서 제작되었으며, 다른 버전에서는 구동하지 않을 확률이 있습니다. 안녕하세요. 김치복입니다. 모든 DLC를 사용했습니다. 문제 시 게임 버전, DLC 보유 여부를 확인해 보세요."
-      }
+      },
+      "thumb": "https://i.ytimg.com/vi/FBgWbb9ZCoY/mqdefault.jpg"
     },
     {
       "id": "모음집-3788400444",
@@ -6153,7 +6154,8 @@
         "size": 0,
         "collection": false,
         "summary": "모드 모음집을 다 욱여 넣고 구동하시면 안 됩니다. 하나 하나 무슨 모드인지 먼저 살펴 보시고 적용할 모드만 적용해 주세요. 본 모드 모음집은 1.6 버전에서 제작되었으며, 다른 버전에서는 구동하지 않을 확률이 있습니다. 안녕하세요. 김치복입니다. 모든 DLC를 사용했습니다. 문제 시 게임 버전, DLC 보유 여부를 확인해 보세요."
-      }
+      },
+      "thumb": "https://i.ytimg.com/vi/1vrFpiUjhww/mqdefault.jpg"
     },
     {
       "id": "모음집-3760902359",
@@ -6184,7 +6186,8 @@
         "size": 0,
         "collection": false,
         "summary": "모드 모음집을 다 욱여 넣고 구동하시면 안 됩니다. 하나 하나 무슨 모드인지 먼저 살펴 보시고 적용할 모드만 적용해 주세요. 본 모드 모음집은 1.6 버전에서 제작되었으며, 다른 버전에서는 구동하지 않을 확률이 있습니다. 안녕하세요. 김치복입니다. 모든 DLC를 사용했습니다. 문제 시 게임 버전, DLC 보유 여부를 확인해 보세요."
-      }
+      },
+      "thumb": "https://i.ytimg.com/vi/xktVFiDGQAI/mqdefault.jpg"
     },
     {
       "id": "모음집-3748504131",
@@ -6215,7 +6218,8 @@
         "size": 0,
         "collection": false,
         "summary": "모드 모음집을 다 욱여 넣고 구동하시면 안 됩니다. 하나 하나 무슨 모드인지 먼저 살펴 보시고 적용할 모드만 적용해 주세요. 본 모드 모음집은 1.6 버전에서 제작되었으며, 다른 버전에서는 구동하지 않을 확률이 있습니다. 안녕하세요. 김치복입니다. 모든 DLC를 사용했습니다. 문제 시 게임 버전, DLC 보유 여부를 확인해 보세요."
-      }
+      },
+      "thumb": "https://i.ytimg.com/vi/OrlDbfV78_Y/mqdefault.jpg"
     },
     {
       "id": "모음집-3743808572",
@@ -6246,7 +6250,8 @@
         "size": 0,
         "collection": false,
         "summary": "모드 모음집을 다 욱여 넣고 구동하시면 안 됩니다. 하나 하나 무슨 모드인지 먼저 살펴 보시고 적용할 모드만 적용해 주세요. 본 모드 모음집은 1.6 버전에서 제작되었으며, 다른 버전에서는 구동하지 않을 확률이 있습니다. 안녕하세요. 김치복입니다. 모든 DLC를 사용했습니다. 문제 시 게임 버전, DLC 보유 여부를 확인해 보세요."
-      }
+      },
+      "thumb": "https://i.ytimg.com/vi/aBxfI31aDyM/mqdefault.jpg"
     },
     {
       "id": "모음집-3722634181",
@@ -6435,6 +6440,22 @@
       }
     },
     {
+      "id": "모음집-kimchianz",
+      "steamId": null,
+      "url": "pack.html?id=kimchianz",
+      "page": "pack.html?id=kimchianz",
+      "name": "[생방송] 김치안즈 개발 플레이",
+      "desc": "- 모드 151개 전체 목록과 한 줄 설명을 눌러서 보세요.\n- 다 때려 넣고 사용 X, 하나 하나 어떤 모드인지 인지하고 사용하시는 게 중요합니다.",
+      "category": "모음집",
+      "section": "생방송 모드 모음집",
+      "version": "1.6, 1.7",
+      "kind": "collection",
+      "order": 11,
+      "source": "manual",
+      "addedAt": 1796610417676,
+      "thumb": "https://i.ytimg.com/vi/Ne7ZZrJPP9k/mqdefault.jpg"
+    },
+    {
       "id": "모음집-3808120375",
       "steamId": "3808120375",
       "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3808120375",
@@ -6444,7 +6465,7 @@
       "section": "생방송 모드 모음집",
       "version": "1.6",
       "kind": "collection",
-      "order": 11,
+      "order": 12,
       "source": "manual",
       "addedAt": 1794567577771,
       "steam": {
@@ -6463,7 +6484,8 @@
         "size": 0,
         "collection": false,
         "summary": "모드 모음집을 다 욱여넣고 구동하시면 안 됩니다. 하나 하나 무슨 모드인지 먼저 살펴 보시고 적용할 모드만 적용해 주세요. 본 모드 모음집은 1.6 버전에서 제작되었으며, 다른 버전에서는 구동하지 않을 확률이 있습니다. 안녕하세요. 김치복입니다. 모든 DLC를 사용했습니다. 문제 시 게임 버전, DLC 보유 여부를 확인해 보세요."
-      }
+      },
+      "thumb": "https://i.ytimg.com/vi/zc1QH5FQUG0/mqdefault.jpg"
     },
     {
       "id": "모음집-3779514110",
@@ -6475,7 +6497,7 @@
       "section": "생방송 모드 모음집",
       "version": "1.6",
       "kind": "collection",
-      "order": 12,
+      "order": 13,
       "source": "manual",
       "addedAt": 1794567577771,
       "steam": {
@@ -6494,7 +6516,8 @@
         "size": 0,
         "collection": false,
         "summary": "모드 모음집을 다 욱여 넣고 구동하시면 안 됩니다. 하나 하나 무슨 모드인지 먼저 살펴 보시고 적용할 모드만 적용해 주세요. 본 모드 모음집은 1.6 버전에서 제작되었으며, 다른 버전에서는 구동하지 않을 확률이 있습니다. 안녕하세요. 김치복입니다. 모든 DLC를 사용했습니다. 문제 시 게임 버전, DLC 보유 여부를 확인해 보세요."
-      }
+      },
+      "thumb": "https://i.ytimg.com/vi/2ddoUiaoeRU/mqdefault.jpg"
     },
     {
       "id": "모음집-3768184577",
@@ -6506,7 +6529,7 @@
       "section": "생방송 모드 모음집",
       "version": "1.6",
       "kind": "collection",
-      "order": 13,
+      "order": 14,
       "source": "manual",
       "addedAt": 1794567577771,
       "steam": {
@@ -6525,7 +6548,8 @@
         "size": 0,
         "collection": false,
         "summary": "모드 모음집을 다 욱여 넣고 구동하시면 안 됩니다. 하나 하나 무슨 모드인지 먼저 살펴 보시고 적용할 모드만 적용해 주세요. 본 모드 모음집은 1.6 버전에서 제작되었으며, 다른 버전에서는 구동하지 않을 확률이 있습니다. 안녕하세요. 김치복입니다. 모든 DLC를 사용했습니다. 문제 시 게임 버전, DLC 보유 여부를 확인해 보세요."
-      }
+      },
+      "thumb": "https://i.ytimg.com/vi/D9aEo_a_iys/mqdefault.jpg"
     },
     {
       "id": "모음집-3735662129",
@@ -6537,7 +6561,7 @@
       "section": "생방송 모드 모음집",
       "version": "1.6",
       "kind": "collection",
-      "order": 14,
+      "order": 15,
       "source": "manual",
       "addedAt": 1794567577771,
       "steam": {
@@ -6568,7 +6592,7 @@
       "section": "생방송 모드 모음집",
       "version": "1.6",
       "kind": "collection",
-      "order": 15,
+      "order": 16,
       "source": "manual",
       "addedAt": 1794567577771,
       "steam": {
@@ -6599,7 +6623,7 @@
       "section": "생방송 모드 모음집",
       "version": "1.6",
       "kind": "collection",
-      "order": 16,
+      "order": 17,
       "source": "manual",
       "addedAt": 1794567577771,
       "steam": {

@@ -1,0 +1,1243 @@
+{
+ "id": "kimchianz",
+ "name": "[생방송] 김치안즈 개발 플레이",
+ "title": "김치안즈 개발 플레이 모드 목록",
+ "version": "1.6 · 1.7",
+ "date": "2026-12-06",
+ "video": "https://www.youtube.com/watch?v=Ne7ZZrJPP9k",
+ "thumb": "https://i.ytimg.com/vi/Ne7ZZrJPP9k/hqdefault.jpg",
+ "intro": "풀치복 생방송 「림월드 김치안즈 개발」에서 켜 둔 모드 전체 목록이에요. 위에서부터 실제로 켠 순서(불러오는 순서) 그대로입니다.",
+ "notes": [
+  "다 때려 넣고 사용 X, 하나 하나 어떤 모드인지 인지하고 사용하시는 게 중요합니다.",
+  "선행 모드와 필수 DLC도 반드시 확인해 주세요.",
+  "창작마당 주소가 없는 모드(로컬 모드 · 비공개 시험판)는 아직 구독할 수 없어요."
+ ],
+ "tags": {
+  "base": "기본 · 선행",
+  "kcb": "김치복 제작",
+  "qol": "편의",
+  "play": "게임 내용",
+  "furn": "가구 · 장식",
+  "gfx": "그래픽 · 연출",
+  "lang": "번역"
+ },
+ "mods": [
+  {
+   "name": "Harmony",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077",
+   "steamId": "2009463077",
+   "src": "steam",
+   "desc": "많은 모드가 함께 쓰는 기본 패치 라이브러리. 꼭 맨 위에 두세요.",
+   "tag": "base"
+  },
+  {
+   "name": "Faster Game Loading - Continued",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3652938473",
+   "steamId": "3652938473",
+   "src": "steam",
+   "desc": "게임을 켤 때 불러오는 시간을 줄여 줍니다.",
+   "tag": "qol"
+  },
+  {
+   "name": "코어",
+   "url": null,
+   "steamId": null,
+   "src": "official",
+   "desc": "림월드 본편.",
+   "tag": "base",
+   "note": "공식 콘텐츠"
+  },
+  {
+   "name": "로얄티",
+   "url": null,
+   "steamId": null,
+   "src": "official",
+   "desc": "공식 DLC: 제국과 작위, 사이킥 능력, 퀘스트 보상.",
+   "tag": "base",
+   "note": "공식 콘텐츠"
+  },
+  {
+   "name": "이데올로기",
+   "url": null,
+   "steamId": null,
+   "src": "official",
+   "desc": "공식 DLC: 신념 · 의식 · 문화와 역할을 정하는 이데올로기.",
+   "tag": "base",
+   "note": "공식 콘텐츠"
+  },
+  {
+   "name": "바이오테크",
+   "url": null,
+   "steamId": null,
+   "src": "official",
+   "desc": "공식 DLC: 유전자 · 제노타입, 메카나이터, 아이 키우기.",
+   "tag": "base",
+   "note": "공식 콘텐츠"
+  },
+  {
+   "name": "아노말리",
+   "url": null,
+   "steamId": null,
+   "src": "official",
+   "desc": "공식 DLC: 미지의 존재를 연구하는 호러 콘텐츠.",
+   "tag": "base",
+   "note": "공식 콘텐츠"
+  },
+  {
+   "name": "오디세이",
+   "url": null,
+   "steamId": null,
+   "src": "official",
+   "desc": "공식 DLC: 중력선을 타고 다른 지역 · 우주로 떠나는 여행.",
+   "tag": "base",
+   "note": "공식 콘텐츠"
+  },
+  {
+   "name": "Dev In Your Language",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=2142743468",
+   "steamId": "2142743468",
+   "src": "steam",
+   "desc": "번역이 안 되던 개발자 모드 메뉴도 한국어로 보이게 해 줍니다.",
+   "tag": "lang"
+  },
+  {
+   "name": "Character Editor",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=1874644848",
+   "steamId": "1874644848",
+   "src": "steam",
+   "desc": "정착민의 외모 · 능력치 · 특성 · 장비를 자유롭게 고치는 편집기.",
+   "tag": "qol"
+  },
+  {
+   "name": "DragSelect",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=2599942235",
+   "steamId": "2599942235",
+   "src": "steam",
+   "desc": "거래 · 캐러밴 · 수송 포드 창에서 드래그로 여러 개를 한 번에 고릅니다.",
+   "tag": "qol"
+  },
+  {
+   "name": "Development Mode Hotkey",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3009274839",
+   "steamId": "3009274839",
+   "src": "steam",
+   "desc": "단축키(키패드 .) 하나로 개발자 모드를 켜고 끕니다.",
+   "tag": "qol"
+  },
+  {
+   "name": "Pick Up And Haul",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=1279012058",
+   "steamId": "1279012058",
+   "src": "steam",
+   "desc": "정착민이 물건을 주머니에 모았다가 한 번에 창고로 옮겨 운반이 빨라집니다.",
+   "tag": "qol"
+  },
+  {
+   "name": "Keyz' Allow Utilities",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3524716849",
+   "steamId": "3524716849",
+   "src": "steam",
+   "desc": "물건 · 식물을 한꺼번에 고르고 허용 · 금지하는 편의 기능 모음.",
+   "tag": "qol"
+  },
+  {
+   "name": "SimpleCameraSetting",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3232415388",
+   "steamId": "3232415388",
+   "src": "steam",
+   "desc": "카메라 확대 범위와 속도를 조절합니다. 가벼운 Camera+ 대용.",
+   "tag": "qol"
+  },
+  {
+   "name": "Smart Speed",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=1504723424",
+   "steamId": "1504723424",
+   "src": "steam",
+   "desc": "개발자 모드 없이 초고속 배속을 쓰고, 사건 때 속도를 조절합니다.",
+   "tag": "qol"
+  },
+  {
+   "name": "Smarter Construction",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=2202185773",
+   "steamId": "2202185773",
+   "src": "steam",
+   "desc": "건설 순서를 똑똑하게 정해 정착민이 벽 안에 갇히지 않게 합니다.",
+   "tag": "qol"
+  },
+  {
+   "name": "[FSF] Filth Vanishes With Rain And Time",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=1508341791",
+   "steamId": "1508341791",
+   "src": "steam",
+   "desc": "바깥 오물이 비 · 눈이나 시간이 지나면 저절로 사라집니다.",
+   "tag": "gfx"
+  },
+  {
+   "name": "Vanilla Pawns Retextured",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=2275310562",
+   "steamId": "2275310562",
+   "src": "steam",
+   "desc": "정착민의 몸 · 얼굴 그림을 고해상도로 바꿉니다.",
+   "tag": "gfx"
+  },
+  {
+   "name": "Vanilla Hair Retextured",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=2748834409",
+   "steamId": "2748834409",
+   "src": "steam",
+   "desc": "기본 헤어를 고해상도로 깔끔하게 다시 그립니다.",
+   "tag": "gfx"
+  },
+  {
+   "name": "Vanilla Beards Retextured",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=2777098392",
+   "steamId": "2777098392",
+   "src": "steam",
+   "desc": "기본 수염을 고해상도로 깔끔하게 다시 그립니다.",
+   "tag": "gfx"
+  },
+  {
+   "name": "Unlimited Threat Scale",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=2562732435",
+   "steamId": "2562732435",
+   "src": "steam",
+   "desc": "위협 배율(습격 규모)을 상한 없이 올릴 수 있게 합니다.",
+   "tag": "play"
+  },
+  {
+   "name": "[KCB] Mod Folders",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3826388804",
+   "steamId": "3826388804",
+   "src": "steam",
+   "desc": "김치복 제작. 모드 관리 화면에서 모드를 폴더로 묶어 정리합니다.",
+   "tag": "kcb"
+  },
+  {
+   "name": "RandomPlus",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=1434137894",
+   "steamId": "1434137894",
+   "src": "steam",
+   "desc": "정착민 무작위 생성 때 원하는 조건이 나올 때까지 계속 다시 굴립니다.",
+   "tag": "qol"
+  },
+  {
+   "name": "RimHUD",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=1508850027",
+   "steamId": "1508850027",
+   "src": "steam",
+   "desc": "고른 정착민의 정보를 한눈에 보여 주는 정보창(HUD).",
+   "tag": "qol"
+  },
+  {
+   "name": "Scenario Searchbars",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3579415129",
+   "steamId": "3579415129",
+   "src": "steam",
+   "desc": "시나리오 편집 화면의 긴 목록에 검색창을 붙입니다.",
+   "tag": "qol"
+  },
+  {
+   "name": "Scenario Amender [1.5 - 1.6]",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3236547440",
+   "steamId": "3236547440",
+   "src": "steam",
+   "desc": "게임 도중에도 시나리오 내용을 고칠 수 있게 합니다.",
+   "tag": "qol"
+  },
+  {
+   "name": "FasterRandomPlus",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3510981573",
+   "steamId": "3510981573",
+   "src": "steam",
+   "desc": "RandomPlus 다시 굴리기를 훨씬 빠르게 합니다.",
+   "tag": "qol"
+  },
+  {
+   "name": "AB's Head Apparel Tweaker",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=2990606008",
+   "steamId": "2990606008",
+   "src": "steam",
+   "desc": "모자를 써도 머리카락이 보이게 하는 등 머리 장비 표시를 조절합니다.",
+   "tag": "gfx"
+  },
+  {
+   "name": "[KCB] 나만의 편의성",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3834819085",
+   "steamId": "3834819085",
+   "src": "steam",
+   "desc": "김치복 제작. 우클릭 · 버튼 하나로 쓰는 개인용 편의 기능 모음.",
+   "tag": "kcb"
+  },
+  {
+   "name": "[KCB] 치지직 후원 연동",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3848935913",
+   "steamId": "3848935913",
+   "src": "steam",
+   "desc": "김치복 제작. 치지직 · 유튜브 방송 채팅과 후원이 게임 안에서 바로 실행됩니다.",
+   "tag": "kcb"
+  },
+  {
+   "name": "Kimchianz Xenotype (Test)",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3829276362",
+   "steamId": "3829276362",
+   "src": "steam",
+   "desc": "김치복 제작. 김치를 모티브로 한 종족(제노타입)과 관련 콘텐츠 시험판.",
+   "tag": "kcb",
+   "note": "창작마당 주소가 열리지 않아요 (비공개 시험판)"
+  },
+  {
+   "name": "[KCB] Liftoff Effects (이륙 이펙트)",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3837981505",
+   "steamId": "3837981505",
+   "src": "steam",
+   "desc": "김치복 제작. 수송 포드 · 셔틀이 로켓처럼 불꽃과 연기를 뿜으며 이륙합니다.",
+   "tag": "kcb"
+  },
+  {
+   "name": "[KCB] 변방 식당 (Rimworld Restaurant)",
+   "url": null,
+   "steamId": null,
+   "src": "local",
+   "desc": "김치복 제작. 정착지에 식당을 열고 손님을 받아 장사합니다.",
+   "tag": "kcb",
+   "note": "창작마당에 없음 (로컬 모드)"
+  },
+  {
+   "name": "[KCB] Mini Expeditions",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3823866055",
+   "steamId": "3823866055",
+   "src": "steam",
+   "desc": "김치복 제작. 캐러밴 없이 정착민이 잠깐 원정을 다녀와 은화 · 유물을 가져옵니다.",
+   "tag": "kcb"
+  },
+  {
+   "name": "[KCB] Idle RimWorld",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3827626881",
+   "steamId": "3827626881",
+   "src": "steam",
+   "desc": "김치복 제작. 게임 안에서 따로 굴러가는 방치형 성장 콘텐츠.",
+   "tag": "kcb"
+  },
+  {
+   "name": "Who shot my leg off?",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3491552121",
+   "steamId": "3491552121",
+   "src": "steam",
+   "desc": "건강 탭에 부상이 언제, 무엇 때문에 생겼는지 계속 남겨 둡니다.",
+   "tag": "qol"
+  },
+  {
+   "name": "What's That Mod",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=2258431182",
+   "steamId": "2258431182",
+   "src": "steam",
+   "desc": "아이템 · 동물 · 무기 설명에 어느 모드에서 왔는지 표시합니다.",
+   "tag": "qol"
+  },
+  {
+   "name": "Visible Raid Points",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=2562730174",
+   "steamId": "2562730174",
+   "src": "steam",
+   "desc": "습격이 몇 포인트로 만들어졌는지 보여 줍니다.",
+   "tag": "qol"
+  },
+  {
+   "name": "Choose Where To Land",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3537970831",
+   "steamId": "3537970831",
+   "src": "steam",
+   "desc": "셔틀을 탈 때 착륙할 자리를 직접 고릅니다.",
+   "tag": "qol"
+  },
+  {
+   "name": "Common Sense",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=1561769193",
+   "steamId": "1561769193",
+   "src": "steam",
+   "desc": "정착민이 요리 전 청소, 작업 뒤 재료 정리처럼 더 상식적으로 움직입니다.",
+   "tag": "qol"
+  },
+  {
+   "name": "Change map edge limit",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=1546494565",
+   "steamId": "1546494565",
+   "src": "steam",
+   "desc": "맵 가장자리에 건설할 수 없는 칸 수를 조절합니다.",
+   "tag": "qol"
+  },
+  {
+   "name": "[WG] Event Image Popup",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3758529396",
+   "steamId": "3758529396",
+   "src": "steam",
+   "desc": "사건 알림창에 상황에 맞는 그림을 띄워 줍니다.",
+   "tag": "gfx"
+  },
+  {
+   "name": "RPG Style Inventory Revamped",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=2478833213",
+   "steamId": "2478833213",
+   "src": "steam",
+   "desc": "장비 탭을 RPG 게임처럼 부위별 칸으로 보여 줍니다.",
+   "tag": "qol"
+  },
+  {
+   "name": "Goodwill Preview",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3695225114",
+   "steamId": "3695225114",
+   "src": "steam",
+   "desc": "수송 포드 적재 창에서 세력 우호도가 얼마나 바뀔지 미리 봅니다.",
+   "tag": "qol"
+  },
+  {
+   "name": "Bionic icons",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=1677616980",
+   "steamId": "1677616980",
+   "src": "steam",
+   "desc": "건강 탭 신체 부위 칸에 들어간 생체공학 부품을 아이콘으로 보여 줍니다.",
+   "tag": "gfx"
+  },
+  {
+   "name": "Useful Marks",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3506573327",
+   "steamId": "3506573327",
+   "src": "steam",
+   "desc": "정착민 · 동물 머리 위에 작은 표식을 달아 구분합니다.",
+   "tag": "qol"
+  },
+  {
+   "name": "Inventory Management",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3690087113",
+   "steamId": "3690087113",
+   "src": "steam",
+   "desc": "정착민에게 특정 물건을 가져오거나 원하는 창고에 넣으라고 직접 시킵니다.",
+   "tag": "qol"
+  },
+  {
+   "name": "Mad Skills+",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3016488934",
+   "steamId": "3016488934",
+   "src": "steam",
+   "desc": "기술 경험치가 줄어드는 정도를 조절하거나 끕니다.",
+   "tag": "play"
+  },
+  {
+   "name": "Map Preview",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=2800857642",
+   "steamId": "2800857642",
+   "src": "steam",
+   "desc": "월드 지도에서 정착하기 전에 그 자리 맵을 미리 봅니다.",
+   "tag": "qol"
+  },
+  {
+   "name": "Max Buy, Max Sell",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=2889812094",
+   "steamId": "2889812094",
+   "src": "steam",
+   "desc": "거래창에 \"가능한 만큼 사기 · 팔기\" 버튼을 붙입니다.",
+   "tag": "qol"
+  },
+  {
+   "name": "Map Edit Tools",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3229348657",
+   "steamId": "3229348657",
+   "src": "steam",
+   "desc": "지붕 · 지형 등을 바꾸는 맵 편집 도구를 건축 메뉴에 넣습니다.",
+   "tag": "qol"
+  },
+  {
+   "name": "Nice Health Tab",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3328729902",
+   "steamId": "3328729902",
+   "src": "steam",
+   "desc": "정착민 몸 그림으로 다친 곳을 보여 주는 새 건강 탭.",
+   "tag": "qol"
+  },
+  {
+   "name": "Nice Plants Menu",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3685058533",
+   "steamId": "3685058533",
+   "src": "steam",
+   "desc": "식물 고르는 메뉴를 보기 좋게 바꾸고 재배 정보를 정리해 줍니다.",
+   "tag": "qol"
+  },
+  {
+   "name": "Replace Stuff - Continued",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3526354009",
+   "steamId": "3526354009",
+   "src": "steam",
+   "desc": "이미 있는 건물 위에 바로 다른 재료 · 건물로 바꿔 짓습니다.",
+   "tag": "qol"
+  },
+  {
+   "name": "Scrollable Gizmos",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=2838035829",
+   "steamId": "2838035829",
+   "src": "steam",
+   "desc": "화면 아래 명령 버튼이 많으면 스크롤로 넘겨 봅니다.",
+   "tag": "qol"
+  },
+  {
+   "name": "Optional Name Display",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=2466336893",
+   "steamId": "2466336893",
+   "src": "steam",
+   "desc": "정착민 이름을 언제 보일지(마우스를 올렸을 때 등) 정합니다.",
+   "tag": "qol"
+  },
+  {
+   "name": "Pawn Target Fix",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=2014789938",
+   "steamId": "2014789938",
+   "src": "steam",
+   "desc": "정착민이 가까운 적과 맞히기 쉬운 적 중 무엇을 먼저 쏠지 고칩니다.",
+   "tag": "play"
+  },
+  {
+   "name": "Adaptive Storage Framework",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3033901359",
+   "steamId": "3033901359",
+   "src": "steam",
+   "desc": "저장 가구 모드들이 쓰는 선행 프레임워크.",
+   "tag": "base"
+  },
+  {
+   "name": "Pick Up And Haul - Shared Storage Access",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3774922633",
+   "steamId": "3774922633",
+   "src": "steam",
+   "desc": "한 칸에 여러 개를 쌓는 저장 가구에서도 Pick Up And Haul이 잘 되게 합니다.",
+   "tag": "qol"
+  },
+  {
+   "name": "Show Me Your Hands",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=2475965842",
+   "steamId": "2475965842",
+   "src": "steam",
+   "desc": "징집하면 무기를 쥔 손이 보입니다.",
+   "tag": "gfx"
+  },
+  {
+   "name": "Show Me Your Tools - Forked",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3774821567",
+   "steamId": "3774821567",
+   "src": "steam",
+   "desc": "일할 때 망치 · 곡괭이 같은 도구를 들고 일하는 모습을 보여 줍니다.",
+   "tag": "gfx"
+  },
+  {
+   "name": "No Burn Metal",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=1923990111",
+   "steamId": "1923990111",
+   "src": "steam",
+   "desc": "강철 · 은 같은 금속 벽 · 물건이 불에 타지 않습니다.",
+   "tag": "play"
+  },
+  {
+   "name": "Trade UI Revised",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=2683622537",
+   "steamId": "2683622537",
+   "src": "steam",
+   "desc": "거래창을 내 물건 / 상인 물건 두 칸으로 나눠 보기 쉽게 합니다.",
+   "tag": "qol"
+  },
+  {
+   "name": "Use Best Materials",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=2901561962",
+   "steamId": "2901561962",
+   "src": "steam",
+   "desc": "작업대에서 가장 좋은 재료를 자동으로 골라 만듭니다.",
+   "tag": "qol"
+  },
+  {
+   "name": "Traders Have Money",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=2898006725",
+   "steamId": "2898006725",
+   "src": "steam",
+   "desc": "상인이 가진 은화 양을 조절합니다.",
+   "tag": "play"
+  },
+  {
+   "name": "Draw From Center",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3553713342",
+   "steamId": "3553713342",
+   "src": "steam",
+   "desc": "Alt를 누르고 드래그하면 가운데에서부터 넓혀 그립니다.",
+   "tag": "qol"
+  },
+  {
+   "name": "All Memories Fade",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=2800155563",
+   "steamId": "2800155563",
+   "src": "steam",
+   "desc": "기분 효과가 갑자기 끝나지 않고 서서히 약해집니다.",
+   "tag": "play"
+  },
+  {
+   "name": "Door Clearance",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3261310587",
+   "steamId": "3261310587",
+   "src": "steam",
+   "desc": "문 앞 칸에 물건이 쌓이지 않게 합니다.",
+   "tag": "qol"
+  },
+  {
+   "name": "[FSF] More Quests",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=1975779192",
+   "steamId": "1975779192",
+   "src": "steam",
+   "desc": "스토리텔러가 주는 퀘스트 수를 늘립니다.",
+   "tag": "play"
+  },
+  {
+   "name": "[NL] Custom Portraits",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=1569605867",
+   "steamId": "1569605867",
+   "src": "steam",
+   "desc": "화면 위 정착민 막대의 얼굴 크기를 조절합니다.",
+   "tag": "qol"
+  },
+  {
+   "name": "WeaponStats",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=974066449",
+   "steamId": "974066449",
+   "src": "steam",
+   "desc": "맵에 있는 무기 · 옷을 한 탭에서 비교하고 바로 장착시킵니다.",
+   "tag": "qol"
+  },
+  {
+   "name": "Romance On The Rim",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=2654432921",
+   "steamId": "2654432921",
+   "src": "steam",
+   "desc": "데이트 · 연애 단계 등 정착민 연애를 더 풍성하게 만듭니다.",
+   "tag": "play"
+  },
+  {
+   "name": "Leo - Events",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3730168769",
+   "steamId": "3730168769",
+   "src": "steam",
+   "desc": "새 사건 60여 개를 더해 매번 다른 일이 생기게 합니다.",
+   "tag": "play"
+  },
+  {
+   "name": "Auto Cutter",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3492083520",
+   "steamId": "3492083520",
+   "src": "steam",
+   "desc": "동물 도살 · 메카 분해 · 가구 분해를 자동으로 해 주는 절단 장치.",
+   "tag": "play"
+  },
+  {
+   "name": "RimMarket",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3817820660",
+   "steamId": "3817820660",
+   "src": "steam",
+   "desc": "찾아온 상인이 정착지 가판대에서 장사하는 시장을 만듭니다.",
+   "tag": "play"
+  },
+  {
+   "name": "[1.7]边缘仙路-雕梁画栋 RimImmortal-Furniture",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3478098371",
+   "steamId": "3478098371",
+   "src": "steam",
+   "desc": "중국풍 가구 모음.",
+   "tag": "furn"
+  },
+  {
+   "name": "Korean Style Furniture",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3733695302",
+   "steamId": "3733695302",
+   "src": "steam",
+   "desc": "한옥풍 가구 · 구조물 · 작업대를 추가합니다.",
+   "tag": "furn"
+  },
+  {
+   "name": "Vanilla Expanded Framework",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=2023507013",
+   "steamId": "2023507013",
+   "src": "steam",
+   "desc": "Vanilla Expanded 모드들이 쓰는 선행 프레임워크.",
+   "tag": "base"
+  },
+  {
+   "name": "Vanilla Furniture Expanded - Medical Module",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=1718191613",
+   "steamId": "1718191613",
+   "src": "steam",
+   "desc": "의료용 침대 · 생체 모니터 등 의료 가구를 추가합니다.",
+   "tag": "furn"
+  },
+  {
+   "name": "Vanilla Furniture Expanded - Props and Decor",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=2102143149",
+   "steamId": "2102143149",
+   "src": "steam",
+   "desc": "꾸미기 전용 소품을 잔뜩 추가합니다.",
+   "tag": "furn"
+  },
+  {
+   "name": "Vanilla Furniture Expanded - Farming",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=1957158779",
+   "steamId": "1957158779",
+   "src": "steam",
+   "desc": "스프링클러 · 화분 등 농사용 가구를 추가합니다.",
+   "tag": "furn"
+  },
+  {
+   "name": "[sbz] Neat Storage",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3416243474",
+   "steamId": "3416243474",
+   "src": "steam",
+   "desc": "깔끔하게 정리되는 수납 가구 27종.",
+   "tag": "furn"
+  },
+  {
+   "name": "[sbz] Fridge",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3486264784",
+   "steamId": "3486264784",
+   "src": "steam",
+   "desc": "물건을 얼려서 보관하는 냉장고 7종.",
+   "tag": "furn"
+  },
+  {
+   "name": "[sbz] Bookcase",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3789304104",
+   "steamId": "3789304104",
+   "src": "steam",
+   "desc": "책장 4종.",
+   "tag": "furn"
+  },
+  {
+   "name": "Door Mat",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=1505423207",
+   "steamId": "1505423207",
+   "src": "steam",
+   "desc": "밟으면 발에 묻은 오물을 털어 내는 현관 매트.",
+   "tag": "furn"
+  },
+  {
+   "name": "Flooring Floors",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3531114826",
+   "steamId": "3531114826",
+   "src": "steam",
+   "desc": "깔끔한 바닥재 모음.",
+   "tag": "furn"
+  },
+  {
+   "name": "Alpha Props - Parks and Gardens",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3146268928",
+   "steamId": "3146268928",
+   "src": "steam",
+   "desc": "공원 · 정원 소품 150여 개 (Props and Decor 애드온).",
+   "tag": "furn"
+  },
+  {
+   "name": "Gerrymon's Misc Props: Dungeon",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3772571876",
+   "steamId": "3772571876",
+   "src": "steam",
+   "desc": "던전 분위기 꾸미기 소품 (Props and Decor 애드온).",
+   "tag": "furn"
+  },
+  {
+   "name": "Gerrymon's Misc Props: Fences",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3797400517",
+   "steamId": "3797400517",
+   "src": "steam",
+   "desc": "여러 가지 울타리 소품 (Props and Decor 애드온).",
+   "tag": "furn"
+  },
+  {
+   "name": "Gerrymon's Misc Props: Graveyard",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3780458386",
+   "steamId": "3780458386",
+   "src": "steam",
+   "desc": "묘지 꾸미기 소품 (Props and Decor 애드온).",
+   "tag": "furn"
+  },
+  {
+   "name": "Gerrymon's Misc Props: Market",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3825410203",
+   "steamId": "3825410203",
+   "src": "steam",
+   "desc": "시장 · 가판대 꾸미기 소품 (Props and Decor 애드온).",
+   "tag": "furn"
+  },
+  {
+   "name": "Misc. Training",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=717575199",
+   "steamId": "717575199",
+   "src": "steam",
+   "desc": "사격 표적 · 무술 인형 · 활쏘기 과녁 등 훈련 시설.",
+   "tag": "furn"
+  },
+  {
+   "name": "Office Supplies",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3394085110",
+   "steamId": "3394085110",
+   "src": "steam",
+   "desc": "옛날 사무실 분위기 소품.",
+   "tag": "furn"
+  },
+  {
+   "name": "Blue Archive Furniture 5",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3802627735",
+   "steamId": "3802627735",
+   "src": "steam",
+   "desc": "블루 아카이브 백귀야행 가구.",
+   "tag": "furn"
+  },
+  {
+   "name": "Small Dresser",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3239464535",
+   "steamId": "3239464535",
+   "src": "steam",
+   "desc": "1칸짜리 작은 서랍장.",
+   "tag": "furn"
+  },
+  {
+   "name": "Small Table",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3239465764",
+   "steamId": "3239465764",
+   "src": "steam",
+   "desc": "작은 탁자.",
+   "tag": "furn"
+  },
+  {
+   "name": "Wall Televisions",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3582096423",
+   "steamId": "3582096423",
+   "src": "steam",
+   "desc": "브라운관 · 평면 · 대형 벽걸이 TV.",
+   "tag": "furn"
+  },
+  {
+   "name": "Wall Heater",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3286518227",
+   "steamId": "3286518227",
+   "src": "steam",
+   "desc": "벽에 거는 난방기.",
+   "tag": "furn"
+  },
+  {
+   "name": "Resized Multi-Analyzer",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3370850179",
+   "steamId": "3370850179",
+   "src": "steam",
+   "desc": "멀티 분석기 크기를 줄입니다.",
+   "tag": "furn"
+  },
+  {
+   "name": "[sbz] Mini Mech Booster",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3547537902",
+   "steamId": "3547537902",
+   "src": "steam",
+   "desc": "메카 부스터를 1×1칸으로 줄입니다.",
+   "tag": "furn"
+  },
+  {
+   "name": "[sbz] Mini Mech Rechargers",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3554922769",
+   "steamId": "3554922769",
+   "src": "steam",
+   "desc": "메카 충전기를 1×1 · 1×2칸으로 줄입니다.",
+   "tag": "furn"
+  },
+  {
+   "name": "Stationhouse Supplies",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3432907335",
+   "steamId": "3432907335",
+   "src": "steam",
+   "desc": "경찰서 분위기 소품.",
+   "tag": "furn"
+  },
+  {
+   "name": "Tilled Soil",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=725747149",
+   "steamId": "725747149",
+   "src": "steam",
+   "desc": "밭을 갈아 비옥도를 높이는 갈아엎은 흙 바닥.",
+   "tag": "play"
+  },
+  {
+   "name": "Vanilla Brewing Expanded",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=2186560858",
+   "steamId": "2186560858",
+   "src": "steam",
+   "desc": "여러 가지 술과 양조 시설을 추가합니다.",
+   "tag": "play"
+  },
+  {
+   "name": "Vanilla Brewing Expanded - Coffees and Teas",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=2275449762",
+   "steamId": "2275449762",
+   "src": "steam",
+   "desc": "커피 · 차 · 레모네이드를 추가합니다.",
+   "tag": "play"
+  },
+  {
+   "name": "Gene Ripper",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3524806362",
+   "steamId": "3524806362",
+   "src": "steam",
+   "desc": "원하는 유전자 하나를 골라 뽑아냅니다 (대상은 죽음).",
+   "tag": "play"
+  },
+  {
+   "name": "Gene Trader",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=2886375137",
+   "steamId": "2886375137",
+   "src": "steam",
+   "desc": "유전자 팩을 파는 궤도 상인을 추가합니다.",
+   "tag": "play"
+  },
+  {
+   "name": "Vanilla Textures Expanded",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=2016436324",
+   "steamId": "2016436324",
+   "src": "steam",
+   "desc": "바닐라 텍스처를 많이 다듬어 보기 좋게 합니다.",
+   "tag": "gfx"
+  },
+  {
+   "name": "Van's Retexture : Misc. Training",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=2848956469",
+   "steamId": "2848956469",
+   "src": "steam",
+   "desc": "Misc. Training 시설 그림을 바닐라 느낌으로 다시 그립니다.",
+   "tag": "gfx"
+  },
+  {
+   "name": "Retexturedapparel1.5",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3231031246",
+   "steamId": "3231031246",
+   "src": "steam",
+   "desc": "기본 옷을 고해상도로 바꿉니다.",
+   "tag": "gfx"
+  },
+  {
+   "name": "[CF] Anomaly Upscaled 4x",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3239664028",
+   "steamId": "3239664028",
+   "src": "steam",
+   "desc": "아노말리 DLC 그림을 4배 선명하게.",
+   "tag": "gfx"
+  },
+  {
+   "name": "[CF] Better Looking Plants",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3167083455",
+   "steamId": "3167083455",
+   "src": "steam",
+   "desc": "여러 식물 그림을 보기 좋게 다시 그립니다.",
+   "tag": "gfx"
+  },
+  {
+   "name": "[CF] Odyssey Upscaled 4x",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3526956798",
+   "steamId": "3526956798",
+   "src": "steam",
+   "desc": "오디세이 DLC 그림을 4배 선명하게.",
+   "tag": "gfx"
+  },
+  {
+   "name": "[S16] Vanilla Weapons HD",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=2816516665",
+   "steamId": "2816516665",
+   "src": "steam",
+   "desc": "기본 무기를 고해상도로 다시 그립니다.",
+   "tag": "gfx"
+  },
+  {
+   "name": "[S16] Royalty Weapons HD",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=2826282032",
+   "steamId": "2826282032",
+   "src": "steam",
+   "desc": "로얄티 무기를 고해상도로 다시 그립니다.",
+   "tag": "gfx"
+  },
+  {
+   "name": "Clean Textures",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=2865361569",
+   "steamId": "2865361569",
+   "src": "steam",
+   "desc": "땅 · 바닥 텍스처 220여 개를 깔끔하게 바꿉니다.",
+   "tag": "gfx"
+  },
+  {
+   "name": "Malang Face",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=2837046246",
+   "steamId": "2837046246",
+   "src": "steam",
+   "desc": "정착민 얼굴을 귀여운 말랑 페이스로 바꿉니다.",
+   "tag": "gfx"
+  },
+  {
+   "name": "Malang Face add-on: Biotech Gene expanded",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=2880423756",
+   "steamId": "2880423756",
+   "src": "steam",
+   "desc": "바이오테크 제노타입 얼굴도 말랑 페이스 그림으로.",
+   "tag": "gfx"
+  },
+  {
+   "name": "Malang Faces: Anomaly",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3497810058",
+   "steamId": "3497810058",
+   "src": "steam",
+   "desc": "아노말리 DLC 얼굴도 말랑 페이스 그림으로.",
+   "tag": "gfx"
+  },
+  {
+   "name": "Malang More Faces: Another",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=2882140013",
+   "steamId": "2882140013",
+   "src": "steam",
+   "desc": "말랑 페이스 얼굴을 더 추가합니다.",
+   "tag": "gfx"
+  },
+  {
+   "name": "Malang More Faces: Male",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=2882140190",
+   "steamId": "2882140190",
+   "src": "steam",
+   "desc": "남자다운 말랑 페이스 얼굴을 더 추가합니다.",
+   "tag": "gfx"
+  },
+  {
+   "name": "[1.5] Odz Hairs - Male",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3535726052",
+   "steamId": "3535726052",
+   "src": "steam",
+   "desc": "남자 헤어를 추가합니다.",
+   "tag": "gfx"
+  },
+  {
+   "name": "Hard Times: Hair and Beards",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3092175321",
+   "steamId": "3092175321",
+   "src": "steam",
+   "desc": "거친 · 중세풍 헤어와 수염을 추가합니다.",
+   "tag": "gfx"
+  },
+  {
+   "name": "Erin's Hairstyles 2",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=2849477421",
+   "steamId": "2849477421",
+   "src": "steam",
+   "desc": "헤어 22종을 추가합니다.",
+   "tag": "gfx"
+  },
+  {
+   "name": "Erin's Baldur's Gate 3 Hairs",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3069933015",
+   "steamId": "3069933015",
+   "src": "steam",
+   "desc": "발더스 게이트 3 캐릭터 헤어를 추가합니다.",
+   "tag": "gfx"
+  },
+  {
+   "name": "UNAGI_Hair2",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3248775397",
+   "steamId": "3248775397",
+   "src": "steam",
+   "desc": "남자 짧은 머리 21종을 추가합니다.",
+   "tag": "gfx"
+  },
+  {
+   "name": "UNAGI_Hair1",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3244456989",
+   "steamId": "3244456989",
+   "src": "steam",
+   "desc": "여자 귀여운 헤어 21종을 추가합니다.",
+   "tag": "gfx"
+  },
+  {
+   "name": "ScrubDaddy's Hairstyles",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3536769145",
+   "steamId": "3536769145",
+   "src": "steam",
+   "desc": "헤어를 추가합니다.",
+   "tag": "gfx"
+  },
+  {
+   "name": "Yayo's Combat 3 (Continued)",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=2854006492",
+   "steamId": "2854006492",
+   "src": "steam",
+   "desc": "탄약 · 명중 · 회피 등 전투를 더 현실적으로 바꿉니다.",
+   "tag": "play"
+  },
+  {
+   "name": "Follow Me",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3382255579",
+   "steamId": "3382255579",
+   "src": "steam",
+   "desc": "카메라가 고른 정착민을 계속 따라갑니다.",
+   "tag": "qol"
+  },
+  {
+   "name": "RimWorld: Waves",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3831078430",
+   "steamId": "3831078430",
+   "src": "steam",
+   "desc": "바다에 진짜 파도가 칩니다.",
+   "tag": "gfx"
+  },
+  {
+   "name": "Blood Animations",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3228047321",
+   "steamId": "3228047321",
+   "src": "steam",
+   "desc": "피 튀김 · 출혈 · 탄피 등 전투 효과를 더합니다.",
+   "tag": "gfx"
+  },
+  {
+   "name": "Bullet Sounds",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3806470380",
+   "steamId": "3806470380",
+   "src": "steam",
+   "desc": "총알 탄착음과 먼 곳의 총소리를 실감 나게 바꿉니다.",
+   "tag": "gfx"
+  },
+  {
+   "name": "Quiet Wonders",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3822357701",
+   "steamId": "3822357701",
+   "src": "steam",
+   "desc": "웅덩이 · 서리 · 반딧불처럼 날씨와 계절의 소소한 장면을 더합니다.",
+   "tag": "gfx"
+  },
+  {
+   "name": "Sense Of Depth For Tall Buildings",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3246956515",
+   "steamId": "3246956515",
+   "src": "steam",
+   "desc": "높은 건물 뒤에 있는 정착민이 가려져 보여 입체감이 생깁니다.",
+   "tag": "gfx"
+  },
+  {
+   "name": "Yayo Animation 1.7 + Tick Fix",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3821140192",
+   "steamId": "3821140192",
+   "src": "steam",
+   "desc": "정착민이 움직이고 일하는 동작에 애니메이션을 넣습니다.",
+   "tag": "gfx"
+  },
+  {
+   "name": "SQUISHY Ranged",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3833016652",
+   "steamId": "3833016652",
+   "src": "steam",
+   "desc": "총을 쏠 때 몸 전체가 반응하는 사격 애니메이션.",
+   "tag": "gfx"
+  },
+  {
+   "name": "[DG]Simple Popcorn Machine",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3843594817",
+   "steamId": "3843594817",
+   "src": "steam",
+   "desc": "팝콘 기계를 추가합니다.",
+   "tag": "furn"
+  },
+  {
+   "name": "Endless Horizon",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3842486043",
+   "steamId": "3842486043",
+   "src": "steam",
+   "desc": "맵 가장자리 너머 회색 빈 공간 대신 풍경이 이어져 보입니다.",
+   "tag": "gfx"
+  },
+  {
+   "name": "Faction Traits: Quests & Visitors",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3829919233",
+   "steamId": "3829919233",
+   "src": "steam",
+   "desc": "세력 성향에 따라 다른 퀘스트 · 방문 사건이 생깁니다.",
+   "tag": "play"
+  },
+  {
+   "name": "Realistic Rain",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3835737267",
+   "steamId": "3835737267",
+   "src": "steam",
+   "desc": "비 · 눈 · 번개 연출을 바꾸고 웅덩이가 생깁니다.",
+   "tag": "gfx"
+  },
+  {
+   "name": "RimWorld: Living Waters",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3834245888",
+   "steamId": "3834245888",
+   "src": "steam",
+   "desc": "강 · 호수가 실제로 흐르고 물가에 생기가 돕니다.",
+   "tag": "gfx"
+  },
+  {
+   "name": "SQUISHY Melee",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3839642536",
+   "steamId": "3839642536",
+   "src": "steam",
+   "desc": "SQUISHY Ranged 애드온. 근접 공격 애니메이션.",
+   "tag": "gfx"
+  },
+  {
+   "name": "SmallBench",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3636596247",
+   "steamId": "3636596247",
+   "src": "steam",
+   "desc": "일부 생산 건물 크기를 작게 바꿉니다.",
+   "tag": "furn"
+  },
+  {
+   "name": "Rimworld Mod Korean",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3079466972",
+   "steamId": "3079466972",
+   "src": "steam",
+   "desc": "여러 모드의 한국어 번역을 한꺼번에 적용합니다.",
+   "tag": "lang"
+  },
+  {
+   "name": "Auto Translation",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3278005460",
+   "steamId": "3278005460",
+   "src": "steam",
+   "desc": "번역이 안 된 글을 자동으로 기계 번역해 줍니다.",
+   "tag": "lang"
+  },
+  {
+   "name": "메탈킴의 커스텀 세력 제작 (Metalkim's Custom Faction Maker)",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3849548130",
+   "steamId": "3849548130",
+   "src": "steam",
+   "desc": "모드 설정 창에서 기존 세력을 바탕으로 나만의 세력을 만듭니다.",
+   "tag": "play"
+  },
+  {
+   "name": "No Red Eyes",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3223848201",
+   "steamId": "3223848201",
+   "src": "steam",
+   "desc": "가끔 보이는 이상한 빨간 눈 그림을 숨깁니다.",
+   "tag": "gfx"
+  },
+  {
+   "name": "No Gray Eyes",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3223815154",
+   "steamId": "3223815154",
+   "src": "steam",
+   "desc": "가끔 보이는 이상한 회색 눈 그림을 숨깁니다.",
+   "tag": "gfx"
+  },
+  {
+   "name": "[KCB] Faction Colors (세력 색 옷)",
+   "url": null,
+   "steamId": null,
+   "src": "local",
+   "desc": "김치복 제작. 세력 색에 맞춰 옷 색을 입혀 줍니다.",
+   "tag": "kcb",
+   "note": "창작마당에 없음 (로컬 모드)"
+  }
+ ]
+}

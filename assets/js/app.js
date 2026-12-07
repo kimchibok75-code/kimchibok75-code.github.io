@@ -383,10 +383,11 @@ function renderModFilters() {
 }
 function modRow(m, q) {
   const s = m.steam || {};
-  const img = s.preview ? `${s.preview}${s.preview.includes('?') ? '&' : '?'}imw=160&imh=90&ima=fit&impolicy=Letterbox` : '';
+  const img = s.preview ? `${s.preview}${s.preview.includes('?') ? '&' : '?'}imw=160&imh=90&ima=fit&impolicy=Letterbox` : m.thumb || '';   // 2026-12-07 스팀 썸네일이 없으면 유튜브 영상 썸네일
   const vers = versionsOf(m);
   const exact = m.kind === 'collection' || m.kind === 'mapfile'; // 모음집·맵파일은 해당하는 버전만 표시
-  return `<a class="mrow" href="${esc(m.url)}" target="_blank" rel="noopener">
+  const ext = m.page ? '' : ' target="_blank" rel="noopener"';   // 2026-12-07 page = 사이트 안 상세 페이지 (모드 목록)
+  return `<a class="mrow" href="${esc(m.page || m.url)}"${ext}>
     <span class="mthumb">${m.kind === 'mapfile' ? '🗺️' : m.kind === 'collection' || s.collection ? '📦' : '🧩'}${img ? `<img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span>
     <span class="mmain">
       <span class="mname">${hl(m.name, q)}</span>
@@ -662,7 +663,7 @@ function injectShell() {
   </svg>`);
   // 모바일 하단 메뉴 (화면이 좁을 때만 보임)
   const tabs = [['home', './', 'i-home', '홈'], ['schedule', 'schedule.html', 'i-cal', '방송 일정'], ['mods', 'mods.html', 'i-puzzle', '모드'], ['weekly', 'weekly.html', 'i-trophy', '주간 순위'], ['read', 'read.html', 'i-book', '읽을 거리'], ['community', 'community.html', 'i-chat', '커뮤니티'], ['game', 'game.html', 'i-game', '치복 온라인']];
-  document.body.insertAdjacentHTML('beforeend', `<nav class="tabbar glass" aria-label="모바일 메뉴">${tabs.map(([k, href, ic, label]) => `<a href="${href}" class="${(k === PAGE || (k === 'read' && PAGE === 'post')) ? 'on' : ''}"${(k === PAGE || (k === 'read' && PAGE === 'post')) ? ' aria-current="page"' : ''}><svg><use href="#${ic}"/></svg><span>${label}</span></a>`).join('')}</nav>`);
+  document.body.insertAdjacentHTML('beforeend', `<nav class="tabbar glass" aria-label="모바일 메뉴">${tabs.map(([k, href, ic, label]) => `<a href="${href}" class="${(k === PAGE || (k === 'read' && PAGE === 'post') || (k === 'mods' && PAGE === 'pack')) ? 'on' : ''}"${(k === PAGE || (k === 'read' && PAGE === 'post') || (k === 'mods' && PAGE === 'pack')) ? ' aria-current="page"' : ''}><svg><use href="#${ic}"/></svg><span>${label}</span></a>`).join('')}</nav>`);
   document.body.insertAdjacentHTML('beforeend', `
   <footer class="footer">
     <p>© 김치복 · 영상 · 방송 · 모드 정보는 유튜브, 치지직, 스팀에서 자동으로 가져옵니다.</p>
@@ -747,6 +748,36 @@ function initRead() {
   };
   draw();
 }
+// 2026-12-07 모드 모음집 상세 페이지 (pack.html?id=…): data/packs/<id>.json의 모드 목록 전체
+async function initPack() {
+  const id = new URLSearchParams(location.search).get('id') || '';
+  const p = /^[a-z0-9-]+$/.test(id) ? await load(`data/packs/${id}.json`) : null;
+  if (!p?.mods) { $('#pkTitle').textContent = '모음집을 찾을 수 없어요'; return; }
+  document.title = `${p.title || p.name} | 김치복`;
+  const mods = p.mods.map((m, i) => ({ ...m, n: i + 1 }));
+  const noUrl = mods.filter(m => !m.url).length;
+  $('#pkTitle').textContent = p.title || p.name;
+  $('#pkIntro').textContent = p.intro || '';
+  $('#pkThumb').innerHTML = p.thumb ? `<a href="${esc(p.video || '#')}" target="_blank" rel="noopener"><img src="${esc(p.thumb)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()"><span>▶ 영상 보기</span></a>` : '';
+  $('#pkStats').innerHTML = [`🧩 모드 ${mods.length}개`, `🕹️ ${esc(p.version || '')}`, `🔗 창작마당 ${mods.length - noUrl}개`, noUrl ? `⚠️ 주소 없음 ${noUrl}개` : '', p.date ? `📅 ${esc(p.date)} 기준` : ''].filter(Boolean).map(t => `<span>${t}</span>`).join('');
+  $('#pkNotes').innerHTML = (p.notes || []).map(n => `<li>${esc(n)}</li>`).join('');
+  const tags = p.tags || {};
+  let tag = '', q = '';
+  const cnt = t => mods.filter(m => !t || m.tag === t).length;
+  const drawTags = () => { $('#pkTags').innerHTML = [['', '전체'], ...Object.entries(tags)].filter(([t]) => cnt(t)).map(([t, l]) => `<button class="sub ${tag === t ? 'on' : ''}" data-t="${esc(t)}">${esc(l)} <small>${cnt(t)}</small></button>`).join(''); };
+  const draw = () => {
+    const w = norm(q);
+    const list = mods.filter(m => (!tag || m.tag === tag) && (!w || norm(m.name + m.desc).includes(w)));
+    $('#pkList').innerHTML = list.length ? list.map(m => {
+      const name = m.url ? `<a href="${esc(m.url)}" target="_blank" rel="noopener">${hl(m.name, q)}</a>` : `<span>${hl(m.name, q)}</span>`;
+      return `<li class="pk-row ${m.url ? '' : 'nolink'}"><b class="pk-no">${m.n}</b><span class="pk-main"><span class="pk-name">${name}${tags[m.tag] ? `<i class="pk-tag t-${esc(m.tag)}">${esc(tags[m.tag])}</i>` : ''}</span><span class="pk-desc">${hl(m.desc || '', q)}</span>${m.note ? `<span class="pk-note">⚠️ ${esc(m.note)}</span>` : ''}</span>${m.url ? `<a class="pk-go" href="${esc(m.url)}" target="_blank" rel="noopener" aria-label="창작마당에서 보기">창작마당 ↗</a>` : '<span class="pk-go off">주소 없음</span>'}</li>`;
+    }).join('') : '<li class="empty">조건에 맞는 모드가 없어요</li>';
+    $('#pkCount').textContent = `${list.length}개`;
+  };
+  $('#pkTags').onclick = e => { const b = e.target.closest('button'); if (!b) return; tag = b.dataset.t; drawTags(); draw(); };
+  $('#pkSearch').oninput = e => { q = e.target.value.trim(); draw(); };
+  drawTags(); draw();
+}
 async function initPost() {
   const id = new URLSearchParams(location.search).get('id');
   const p = (S.posts?.posts || []).find(x => x.id === id);
@@ -803,6 +834,8 @@ async function main() {
     initRead();
   } else if (PAGE === 'post') {
     initPost();
+  } else if (PAGE === 'pack') {
+    initPack();
   }
   initNotify();
   const times = [S.yt, S.live, S.ws, S.mods].map(x => x?.updatedAt || 0);

@@ -50,7 +50,7 @@ const P = f => path.join(OUT, f);
 const js = fs.readdirSync(P('assets/js')).filter(f => /^game-.*\.js$/.test(f)).sort().map(f => 'assets/js/' + f);
 const GV = crypto.createHash('sha1').update(Buffer.concat(['game.html', ...js].map(f => fs.readFileSync(P(f))))).digest('hex').slice(0, 8);
 fs.writeFileSync(P('game-version.txt'), GV + '\n');
-for (const f of ['index.html', 'mods.html', 'weekly.html', 'schedule.html', 'community.html', 'read.html', 'post.html', 'game.html']) {
+for (const f of ['index.html', 'mods.html', 'weekly.html', 'schedule.html', 'community.html', 'read.html', 'post.html', 'pack.html', 'game.html']) {
   if (!fs.existsSync(P(f))) continue;
   fs.writeFileSync(P(f), fs.readFileSync(P(f), 'utf8').replaceAll('__GAMEV__', GV).replaceAll('__BUILD__', B));
 }
