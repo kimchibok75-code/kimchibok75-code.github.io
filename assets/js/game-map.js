@@ -820,3 +820,25 @@ for (const area of GATHER_AREAS) {
       spawn: [1.6, 7], exitY: 99, bad: (x, y) => x < 0 || y < 1 || x >= 19 || y >= 13 || (x === 18 && (y === 3 || y === 4 || y === 10)), leave: (x, y) => x < .45 });   /* 허수아비 · 짚더미 자리 */
   }
 }
+
+// 39) 2026-12-07 사용자: 🧭 모험가 길드 → 네이버 팬카페 게시판 오른쪽 · 던전 입구 왼쪽 아래 풀밭 / 🔥 사냥꾼 쉼터 · 🏆 사냥 랭킹판(+ 야채만) → 예전 길드 오른쪽 (사냥터 포탈 아래)
+//     맨 마지막이라 나무 · 돌 번호 그대로 (새 자리 위 캘 수 있는 것은 off, 꾸밈 나무는 치움). 예전 길드 · 쉼터 길은 지우고 다시 이음
+{
+  const mv = (id, x, y, door) => {
+    const b = BUILDINGS.find(q => q.id === id); if (!b) return;
+    for (let yy = b.y; yy < b.y + b.h; yy++) for (let xx = b.x; xx < b.x + b.w; xx++) solid[yy * MW + xx] = 0;
+    b.x = x; b.y = y; b.door = door(b);
+  };
+  mv('guild', 61, 28, b => ({ x: b.x + 2, y: b.y + b.h }));
+  mv('huntrank', 68, 38, b => ({ x: b.x + 1, y: b.y + b.h }));
+  mv('hrest', 71, 37, b => ({ x: b.x + 2, y: b.y + b.h }));
+  // 예전 길 지우기 (길드 · 쉼터 사이)
+  for (let y = 34; y <= 42; y++) for (let x = 64; x <= 76; x++) if (tileAt(x, y) === PATH) set(x, y, G);
+  road([[63.5, 31.5], [63.5, 32.6], [63.5, 33.6]], .9, 57);          // 길드 문 → 큰길
+  road([[71, 33.5], [70.5, 37], [70.5, 43.4]], 1, 58);                // 큰길 → 쉼터 · 랭킹판 사이 → 아래 길
+  road([[68.6, 40.6], [71.5, 40.9], [74.4, 40.6]], .9, 59);          // 랭킹판 · 쉼터 문 앞
+  const near = (x, y) => BUILDINGS.some(q => ['guild', 'huntrank', 'hrest'].includes(q.id) && x >= q.x - 1 && x <= q.x + q.w && y >= q.y - 1 && y <= q.y + q.h);
+  for (let k = DECO.length - 1; k >= 0; k--) { const d = DECO[k]; if (near(d.x, d.y) || tileAt(d.x, d.y) === PATH) { if (tileAt(d.x, d.y) !== WATER) solid[d.y * MW + d.x] = 0; DECO.splice(k, 1); } }
+  for (const n of NODES) if (!n.off && (near(n.x, n.y) || tileAt(n.x, n.y) === PATH)) { n.off = true; if (tileAt(n.x, n.y) !== WATER) solid[n.y * MW + n.x] = 0; }
+  for (const q of BUILDINGS) for (let yy = q.y; yy < q.y + q.h; yy++) for (let xx = q.x; xx < q.x + q.w; xx++) solid[yy * MW + xx] = 1;
+}

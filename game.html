@@ -4320,6 +4320,7 @@ import { jfxSoftHit, jfxBarrUpdate, jfxBarrStop, jfxBarr, jfxBarrPulse, jfxBarrE
 import { iconize, preloadIcons, fillTextIco, measureTextIco, drawIco, emojiKey, ico, icoImgFlat, setIconOverride } from './assets/js/game-icons.js?v=__BUILD__';
 import { JOB_CENTER, GATHER_AREAS, gatherAreaInRoom, G, PATH, WATER, STONE, SOIL, DOCK, SAND, GRAVEL, FOREST, tileAt, isSolid, noise2, inCore, BUILDINGS as MAP_BUILDINGS, SPOTS, PORTAL, BACK, FISH_AT, PLOTS, BENCHES, NODES, DECO,
   HOUSE_W, HOUSE_H, DPORTAL, ROOM_W as ROOM_W0, ROOM_H as ROOM_H0, ROOM_DOOR as ROOM_DOOR0, soft, PLAZA_C, PLAZA_R, nearWater, waterIn, shoreNear, seaAt, coastY, SEA_AT, fishShadows, FSHADOW, SEA_BOAT, SUN_PLOTS, SUN_BED } from './assets/js/game-map.js?v=__BUILD__';
+import { makeOcean } from './assets/js/game-ocean.js?v=__BUILD__';   // 2026-12-07 사용자 바다 배경 (강과 바다가 만나는 곳)
 import { UPDATES } from './assets/js/game-updates.js?v=__BUILD__';   // 2026-11-21 업데이트 노트
 import { DW, DH, DONG_NAME, dTileAt, dSolid, dSoft, DTREES, DBENCH, DGATE, DSPAWN, canHouseD, treeUnderHouse, LAKE } from './assets/js/game-dong.js?v=__BUILD__';
 
@@ -6858,6 +6859,7 @@ function paintZone(a) {
   const c = document.createElement('canvas'); c.width = a.W * T * ZK; c.height = a.H * T * ZK; const g = c.getContext('2d'), WP = a.W * T, HP = a.H * T; g.scale(ZK, ZK);
   const R = zr(a.kind === 'fish' ? 71 : 53), blob = (x, y, rx, ry, col, rot = 0) => { g.fillStyle = col; g.beginPath(); g.ellipse(x, y, rx, ry, rot, 0, 7); g.fill(); };
   const soft = (x, y, r, col) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, col); gr.addColorStop(1, col.replace(/[\d.]+\)$/, '0)')); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); };
+  if (a.kind === 'fish') return c;   // 2026-12-07 바다는 makeOcean이 매 장면 그림
   if (a.kind === 'fish') {
     // 바다: 배 둘레가 얕고 밝은 옥빛 → 가장자리는 깊은 남색
     const gr = g.createRadialGradient(WP * .52, HP * .52, 30, WP * .52, HP * .52, WP * .78); gr.addColorStop(0, '#46c2c8'); gr.addColorStop(.35, '#2b9ec0'); gr.addColorStop(.7, '#1d73a8'); gr.addColorStop(1, '#124f84'); g.fillStyle = gr; g.fillRect(0, 0, WP, HP);
@@ -6903,9 +6905,6 @@ const ZSH = Array.from({ length: 14 }, (_, i) => ({ r: 5.2 + (i % 4) * 1.35, sp:
 const onBoatBox = (x, y) => x > 6 * T && x < 16 * T && y > 6.6 * T && y < 11.6 * T;
 function drawZoneSea(a, now) {
   const t = now / 1000, deco = GFX.deco, WP = a.W * T, HP = a.H * T;
-  ctx.save(); ctx.globalCompositeOperation = 'lighter';   // 물빛 (일렁이는 밝은 무늬)
-  if (deco) for (let i = 0; i < 30; i++) { const x = ((i * 157) % WP) + Math.sin(t * .4 + i) * 22, y = ((i * 89) % HP) + Math.cos(t * .33 + i * 1.3) * 16, r = 26 + (i % 5) * 9, k = .5 + .5 * Math.sin(t * .9 + i * 2.1); const gr = ctx.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(150,240,235,${.09 * k})`); gr.addColorStop(1, 'rgba(150,240,235,0)'); ctx.fillStyle = gr; ctx.fillRect(x - r, y - r, r * 2, r * 2); }
-  ctx.restore();
   // 그림자 물고기 (배 둘레를 천천히 돎) + 물결 고리
   for (const s of ZSH) {
     const a0 = s.ph + t * s.sp, x = 11 * T + Math.cos(a0) * s.r * 1.28 * T, y = 9 * T + Math.sin(a0) * s.r * s.q * T;
@@ -6916,11 +6915,6 @@ function drawZoneSea(a, now) {
     if (!deco) continue; const p = (t * .5 + s.ph * .37) % 1; ctx.save(); ctx.globalAlpha = (1 - p) * .45; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.ellipse(x, y, 9 + p * 18, (9 + p * 18) * .45, 0, 0, 7); ctx.stroke(); ctx.restore();
   }
   if (!deco) return;
-  // 잔물결 · 햇빛 반짝임
-  ctx.save(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5;
-  for (let i = 0; i < 46; i++) { const k = (t * .22 + i * .37) % 1, x = ((i * 97) % 22 + .5) * T + Math.sin(t * .7 + i) * 8, y = ((i * 61) % 18 + .5) * T; if (onBoatBox(x, y)) continue; ctx.globalAlpha = Math.sin(k * Math.PI) * .4; ctx.beginPath(); ctx.moveTo(x - 8, y); ctx.quadraticCurveTo(x, y - 3.5, x + 8, y); ctx.stroke(); }
-  ctx.fillStyle = '#fffbe0'; for (let i = 0; i < 24; i++) { const k = Math.sin(t * 2.6 + i * 3.7); if (k < .75) continue; const x = ((i * 131) % 22 + .3) * T, y = ((i * 71) % 18 + .4) * T; if (onBoatBox(x, y)) continue; ctx.globalAlpha = (k - .75) * 3.2; starPath(ctx, x, y, 2.6 + (k - .75) * 8); ctx.fill(); }
-  ctx.restore();
   // 가끔 뛰어오르는 물고기
   { const cyc = 6.5, n = Math.floor(t / cyc), k = (t % cyc) / 1.1, h = Math.sin(n * 91.7) * 43758.5; const r1 = h - Math.floor(h), ang = r1 * 6.28, x = 11 * T + Math.cos(ang) * 7.4 * T, y = 9 * T + Math.sin(ang) * 5 * T;
     if (k < 1 && !onBoatBox(x, y)) { const jy = Math.sin(k * Math.PI) * 30, dir = r1 > .5 ? 1 : -1; ctx.save(); ctx.translate(x + (k - .5) * 34 * dir, y - jy); ctx.rotate(dir * (k - .5) * 2.2); ctx.scale(dir, 1); ctx.fillStyle = '#c9dbe6'; ctx.strokeStyle = '#1b2a36'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.ellipse(0, 0, 9, 3.6, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-8, 0); ctx.lineTo(-14, -4); ctx.lineTo(-14, 4); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
@@ -6967,9 +6961,10 @@ function drawSunLight(now, WP, HP) {
 }
 function renderZone(a, now) {
   const z = S.zoom, ox = pxR(W / 2 - cam.x * z), oy = pxR(H / 2 - cam.y * z), fish = a.kind === 'fish', WP = a.W * T, HP = a.H * T;
-  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = fish ? '#124f84' : '#7fbc59'; ctx.fillRect(0, 0, W, H);
+  const OC = fish && (a.ocean ||= makeOcean(WP, HP));   // 2026-12-07 사용자가 준 바다 배경 (절차 생성, 12초 주기로 일렁임)
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = fish ? OC.base : '#7fbc59'; ctx.fillRect(0, 0, W, H);
   ctx.setTransform(DPR * z, 0, 0, DPR * z, ox * DPR, oy * DPR); ctx.imageSmoothingEnabled = true;
-  ctx.drawImage(a.ground, 0, 0, WP, HP);
+  if (fish) OC.draw(ctx, now / 1000); else ctx.drawImage(a.ground, 0, 0, WP, HP);
   const items = [];
   if (fish) { drawZoneSea(a, now); drawZoneBoat(now); }
   else { sunPlotsDraw(a, now); for (const d of SUN_DECO) items.push({ y: (d.y + 1) * T, f: () => drawDeco(d) }); items.push({ y: 4.2 * T, f: () => drawScarecrow(18.3 * T, 4.2 * T, now) }); items.push({ y: 10.9 * T, f: () => drawHay(18.4 * T, 10.9 * T) }); }
