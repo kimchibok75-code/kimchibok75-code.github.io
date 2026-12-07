@@ -663,6 +663,11 @@ export const GATHER_AREAS = [
     gate: [29.5, .5], back: [28.5, 2.5], sign: [28.2, 10.5] },
   { id: 'rockvalley', room: -6, name: '바위 골짜기', kind: 'rock', rareMul: 1.5, extraMul: 1.5,
     gate: [79.5, 15.5], back: [76.5, 15.5], sign: [73.2, 13.5] },
+  // 2026-12-07 사용자: 🎣 바닷가 나룻배를 타고 나가는 낚시 구역 · 🌾 텃밭 창고 동쪽 끝으로 나가는 밭 (모양 · 입구는 맨 아래 38번)
+  { id: 'seamouth', room: -7, name: '강과 바다가 만나는 곳', kind: 'fish', legendMul: 1.5,
+    gate: [40.5, 61.55], back: [40.5, 59.3], sign: [38.4, 59.7] },
+  { id: 'sunfarm', room: -8, name: '따듯한 햇살이 비추는 밭', kind: 'farm', legendMul: 1.5,
+    gate: [79.5, 48.5], back: [76.6, 48.5], sign: [74.6, 47.4] },
 ];
 const clearMapObjects = predicate => {
   for (const n of NODES) if (!n.off && predicate(n.x, n.y, n.k)) { n.off = true; solid[n.y * MW + n.x] = 0; }
@@ -705,6 +710,7 @@ function trailCenter(points, y) {
   return points.at(-1)[1];
 }
 for (const area of GATHER_AREAS) {
+  if (area.kind !== 'tree' && area.kind !== 'rock') continue;   // 2026-12-07 낚시 · 밭 구역은 38번에서
   const W = 22, H = 16, mid = W / 2, forest = area.kind === 'tree', ground = forest ? FOREST : GRAVEL;
   const { trail } = GATHER_LAYOUT[area.id], salt = forest ? 83 : 107, R = rng(salt);
   const treeTypes = ['round', 'pine', 'pine', 'birch', 'maple'];
@@ -782,4 +788,34 @@ export const gatherAreaInRoom = room => GATHER_AREAS.find(a => a.room === room);
   for (let k = DECO.length - 1; k >= 0; k--) { const d = DECO[k]; if (tileAt(d.x, d.y) === PATH) { solid[d.y * MW + d.x] = 0; DECO.splice(k, 1); } }
   for (const n of NODES) if (!n.off && tileAt(n.x, n.y) === PATH) { n.off = true; solid[n.y * MW + n.x] = 0; }
   for (let y = b.y; y < b.y + b.h; y++) for (let x = b.x; x < b.x + b.w; x++) block(x, y);
+}
+
+// 38) 2026-12-07 사용자: 새 개인 구역 둘 (맨 마지막이라 나무 · 돌 번호 그대로)
+//   🎣 강과 바다가 만나는 곳: 마을회관 남쪽 바닷가 (40, 60~61)에 짧은 나무 선착장 → 끝에 매어 둔 나룻배를 밟으면 들어감.
+//      안은 사방이 바다, 가운데 작은 나룻배 위에서만 움직임 (뱃머리 = 위, 고물 = 아래, 고물 끝으로 걸어가면 마을로)
+//   🌾 따듯한 햇살이 비추는 밭: 텃밭 창고 · 농사 랭킹판 앞 길에서 동쪽 지도 끝 (79, 48)까지 길 → 끝으로 걸어가면 들어감. 밭 16칸 (4×4), 왼쪽 끝으로 걸어가면 마을로
+{
+  for (const y of [60, 61]) { tiles[y * MW + 40] = DOCK; solid[y * MW + 40] = 0; }
+  road([[70.5, 48.3], [74, 48.5], [79.6, 48.5]], 1.05, 56);
+  const clr = (x, y) => (x >= 70 && y >= 46 && y <= 50) || (x >= 37 && x <= 42 && y >= 58 && y <= 61) || GATHER_AREAS.some(a => a.kind === 'fish' || a.kind === 'farm' ? Math.hypot(x + .5 - a.sign[0], y + .6 - a.sign[1]) < 1.25 : false);
+  for (let k = DECO.length - 1; k >= 0; k--) { const d = DECO[k]; if (clr(d.x, d.y) && (tileAt(d.x, d.y) === PATH || d.x >= 72 || d.y >= 58 || GATHER_AREAS.some(a => Math.hypot(d.x + .5 - a.sign[0], d.y + .6 - a.sign[1]) < 1.25))) { if (tileAt(d.x, d.y) !== WATER) solid[d.y * MW + d.x] = 0; DECO.splice(k, 1); } }
+  for (const n of NODES) if (!n.off && clr(n.x, n.y) && (tileAt(n.x, n.y) === PATH || n.x >= 72 || n.y >= 58)) { n.off = true; if (tileAt(n.x, n.y) !== WATER) solid[n.y * MW + n.x] = 0; }
+  for (let x = 72; x < MW; x++) for (let y = 47; y <= 49; y++) if (tileAt(x, y) === PATH) solid[y * MW + x] = 0;
+}
+// 두 구역의 모양 (칸 단위, 구역 안 좌표)
+export const SEA_BOAT = { x0: 9, x1: 13, y0: 4, y1: 14 };   // 나룻배 위 걸을 수 있는 칸 (x0 ≤ x < x1, y0 ≤ y < y1)
+export const SUN_PLOTS = Array.from({ length: 16 }, (_, i) => ({ i, x: 5.4 + (i % 4) * 2.9, y: 3.4 + Math.floor(i / 4) * 2.35 }));   // 밭 칸 가운데 (칸 단위)
+export const SUN_BED = { w: 2.4, h: 1.55 };   // 밭 한 칸 크기 (칸 단위)
+for (const area of GATHER_AREAS) {
+  if (area.kind === 'fish') {
+    const W = 22, H = 18, B = SEA_BOAT, on = (x, y) => x >= B.x0 && x < B.x1 && y >= B.y0 && y < B.y1;
+    Object.assign(area, { W, H, town: false, nodes: [], upper: [], at: new Map(), baseGround: WATER,
+      tileAt: (x, y) => (on(x, y) ? DOCK : WATER), water: (x, y) => x >= 0 && y >= 0 && x < W && y < H && !on(x, y),
+      spawn: [11, 12.4], exitY: 13.55, bad: (x, y) => !on(x, y), leave: (x, y) => y > 13.55 });
+  } else if (area.kind === 'farm') {
+    const W = 20, H = 14;
+    Object.assign(area, { W, H, town: false, nodes: [], upper: [], at: new Map(), baseGround: G, plots: SUN_PLOTS,
+      tileAt: (x, y) => (x >= 3 && x < 17 && y >= 2 && y < 12 ? SOIL : G),
+      spawn: [1.6, 7], exitY: 99, bad: (x, y) => x < 0 || y < 1 || x >= W || y >= H, leave: (x, y) => x < .45 });
+  }
 }

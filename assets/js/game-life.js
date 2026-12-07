@@ -281,6 +281,8 @@ export function rollExtra(nodeK, kind, r, extraMul = 1) {
   return null;
 }
 export function gatherAreaBonusText(area) {
+  if (area.kind === 'fish') return `강 · 바다 물고기 모두 · 낚는 물고기는 모두 그림자 물고기 · 전설 물고기 확률 ${area.legendMul}배`;   // 2026-12-07
+  if (area.kind === 'farm') return `밭 16칸 · 전설 작물 확률 ${area.legendMul}배 · 자라는 시간은 텃밭과 같아요`;
   const node = area.kind === 'tree' ? '\uC77C\uBC18 \uB098\uBB34' : '\uC77C\uBC18 \uBC14\uC704';
   const rare = area.kind === 'tree' ? '\uACE0\uAE09 \uB098\uBB34' : '\uACE0\uAE09 \uAD11\uB9E5';
   return `${rare} 등장 확률 ${area.rareMul}배 · ${node} 추가 재료 획득 확률 ${area.extraMul}배`;

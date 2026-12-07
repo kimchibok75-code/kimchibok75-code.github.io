@@ -4319,7 +4319,7 @@ import { JOB_SK_KILLS, PULL_NS, RAID_GOLD, NPC_N, setJobSale, jobSaleOn, JOB_SAL
 import { jfxSoftHit, jfxBarrUpdate, jfxBarrStop, jfxBarr, jfxBarrPulse, jfxBarrEnd, jfxLureCast, jfxLureEnd, jfxLure, jfxStreak, jfxBarrCast, jfxGhostStep, jfxPet, SUMMON_SLOTS, JOB_COL, jfxLoad, jfxArt, jfxEmb, jfxLevel, jfxOn, jfxAggro, jfxStormCast, jfxStormHit, jfxAwake, jfxAura, jfxPull, jfxDrawGround, jfxDraw, jfxClear, jfxSanctCast, jfxSanct, jfxSanctEnd, jfxDrag, jfxJudgeCast, jfxJudgeHit, jfxLightSlash, SANCT_R, jfxGraspCast, jfxGrasp, jfxGraspEnd, jfxCurseCast, jfxCurse, jfxCurseHit, jfxHerdCast, jfxHerd, jfxHerdEnd, jfxGustStart, jfxGustTick, jfxGustDraw, jfxWildHit, jfxRide, RIDE_UP } from './assets/js/game-jobfx.js?v=__BUILD__';   // 2026-11-23 전직 스킬 연출 · 소환수 이미지 슬롯
 import { iconize, preloadIcons, fillTextIco, measureTextIco, drawIco, emojiKey, ico, icoImgFlat, setIconOverride } from './assets/js/game-icons.js?v=__BUILD__';
 import { JOB_CENTER, GATHER_AREAS, gatherAreaInRoom, G, PATH, WATER, STONE, SOIL, DOCK, SAND, GRAVEL, FOREST, tileAt, isSolid, noise2, inCore, BUILDINGS as MAP_BUILDINGS, SPOTS, PORTAL, BACK, FISH_AT, PLOTS, BENCHES, NODES, DECO,
-  HOUSE_W, HOUSE_H, DPORTAL, ROOM_W as ROOM_W0, ROOM_H as ROOM_H0, ROOM_DOOR as ROOM_DOOR0, soft, PLAZA_C, PLAZA_R, nearWater, waterIn, shoreNear, seaAt, coastY, SEA_AT, fishShadows, FSHADOW } from './assets/js/game-map.js?v=__BUILD__';
+  HOUSE_W, HOUSE_H, DPORTAL, ROOM_W as ROOM_W0, ROOM_H as ROOM_H0, ROOM_DOOR as ROOM_DOOR0, soft, PLAZA_C, PLAZA_R, nearWater, waterIn, shoreNear, seaAt, coastY, SEA_AT, fishShadows, FSHADOW, SEA_BOAT, SUN_PLOTS, SUN_BED } from './assets/js/game-map.js?v=__BUILD__';
 import { UPDATES } from './assets/js/game-updates.js?v=__BUILD__';   // 2026-11-21 업데이트 노트
 import { DW, DH, DONG_NAME, dTileAt, dSolid, dSoft, DTREES, DBENCH, DGATE, DSPAWN, canHouseD, treeUnderHouse, LAKE } from './assets/js/game-dong.js?v=__BUILD__';
 
@@ -6467,7 +6467,7 @@ function update(dt, now) {
     follow(dt, area.W * T, area.H * T); setPlace(area.name);
     updateGatherAccess(area, now);
     gatherAreaPace(area, now);
-    if (me.y > area.exitY * T && Math.abs(me.x - area.spawn[0] * T) < T * 1.5 && !GA?.busy) leaveGatherArea(area);
+    if ((area.leave ? area.leave(me.x / T, me.y / T) : me.y > area.exitY * T && Math.abs(me.x - area.spawn[0] * T) < T * 1.5) && !GA?.busy) leaveGatherArea(area);   /* 2026-12-07 낚시 · 밭 구역은 나가는 곳이 따로 */
     if (now - gatherSaveAt > 1000) saveGatherPosition();
     return;
   }
@@ -6477,6 +6477,7 @@ function update(dt, now) {
   if (!$('#decoBtn').hidden) $('#decoBtn').hidden = true;
 
   for (const a of GATHER_AREAS) {
+    if (a.kind === 'fish' && (F.busy || me.fz || (AU.on && !auHeld()))) continue;   // 2026-12-07 나룻배: 낚시 중 · 자동 생활 중엔 안 탐 (선착장 끝에서 낚시해도 안 들어가게)
     if (Math.abs(me.x - a.gate[0] * T) < T * .65 && Math.abs(me.y - a.gate[1] * T) < T * .65 && !me.jz && !GA?.busy) {
       void enterGatherArea(a);
       break;
@@ -6656,6 +6657,7 @@ function render(now) {
   for (const n of NODES) if (!n.off && vis(n.x * T, n.y * T)) list.push({ y: n.y * T + T - 3, f: () => drawNode(n, now) });
   for (const s of SPOTS) { if (s.id === 'fountain') list.push({ y: (s.y + 1.6) * T, f: () => drawFountain(s, now) }); if (s.id === 'screen') list.push({ y: (s.y + s.h) * T, f: () => drawScreen(s, now) }); }
   if (vis(PORTAL.x, PORTAL.y)) list.push({ y: PORTAL.y, f: () => drawPortal(now) });
+  { const fy = FERRY().y; if (vis(FERRY().x, fy)) list.push({ y: fy - 40, f: () => drawFerry(now) }); }   // 2026-12-07 나룻배 (선착장 끝)
   for (const b of BENCHES) list.push({ y: b.y * T + 24, f: () => drawBench(b) });
   const chars = [me, ...gfxNear(people.filter(p => shown(p) && vis(p.x, p.y)))];
   for (const c of chars) if (vis(c.x, c.y)) list.push({ y: c.y + (c.jfly ? 600 : 0), f: () => c === me && CLN.on && !CLONE ? cloneDraw() : drawCharC(c, c.x, c.y + 6, clock + (c.seed || 0)) });
@@ -6687,6 +6689,7 @@ function render(now) {
 
 // Compact outdoor gathering scenes, reached on foot from the town.
 function renderGatherArea(a, now) {
+  if (a.kind === 'fish' || a.kind === 'farm') return renderZone(a, now);
   const z = S.zoom, ox = pxR(W / 2 - cam.x * z), oy = pxR(H / 2 - cam.y * z);
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   ctx.fillStyle = a.kind === 'tree' ? '#6ea454' : '#c9bfa9'; ctx.fillRect(0, 0, W, H);
@@ -6707,6 +6710,7 @@ function renderGatherArea(a, now) {
 }
 let gatherTravel = false, gatherSaveAt = 0, gatherSaved = '', gatherAccess = null;
 function gatherAreaPace(area, now) {
+  if (area.kind === 'fish' || area.kind === 'farm') return zonePace(area, now);
   const access = gatherAccess;
   if (!access || now < (access.nextNode || 0) || now - access.at >= access.left ||
       GA || me.path.length || STEER.on) return;
@@ -6799,7 +6803,7 @@ async function enterGatherArea(a, restored = null, fromQuick = false) {
   if (gatherTravel || (a.retryAt || 0) > performance.now()) return;
   gatherTravel = true;
   try {
-    if (!a.ground) a.ground = await paintGround(() => {}, a);
+    if (!a.ground) a.ground = a.kind === 'fish' || a.kind === 'farm' ? paintZone(a) : await paintGround(() => {}, a);
     if (me.room || HT || RD || (!restored && !fromQuick && Math.hypot(me.x - a.gate[0] * T, me.y - a.gate[1] * T) > T)) return;
     const lease = crypto.randomUUID(), j = await gatherAccessRequest('enter', a, lease);
     if (!j.gatherArea?.active) {
@@ -6838,8 +6842,176 @@ async function enterGatherArea(a, restored = null, fromQuick = false) {
 }
 function leaveGatherArea(a) {
   if (GA?.busy) return;
+  if (a.kind === 'fish' && F.busy) return;   // 2026-12-07 낚시하는 중이면 다 끝나고
   GA = null; TRK.buf = []; TRK.last = null;
   toTown(a.back.map(v => v * T));
+}
+
+// ───────── 2026-12-07 🎣 강과 바다가 만나는 곳 · 🌾 따듯한 햇살이 비추는 밭 (개인 구역) ─────────
+// 낚시: 나룻배 위에서만 움직이고 사방이 바다 · 바다를 누르면 던짐 (모든 물고기가 그림자 낚시, 강 · 바다 물고기 모두, 전설 ×1.5) · 가만히 있으면 저절로 던짐
+// 밭: 16칸 (4×4), 누르면 심기/수확 · 가만히 있으면 저절로 · 할 일이 없으면 3초 뒤 낚시 의자에 앉음
+function paintZone(a) {
+  const c = document.createElement('canvas'); c.width = a.W * T; c.height = a.H * T; const g = c.getContext('2d'), WP = a.W * T, HP = a.H * T;
+  let s = 7; const R = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  if (a.kind === 'fish') {
+    const gr = g.createRadialGradient(WP / 2, HP * .55, 40, WP / 2, HP * .55, WP * .75); gr.addColorStop(0, '#3f9fca'); gr.addColorStop(.6, '#2f7fae'); gr.addColorStop(1, '#1f5e8a');
+    g.fillStyle = gr; g.fillRect(0, 0, WP, HP);
+    g.fillStyle = 'rgba(120,200,150,.16)'; g.beginPath(); g.ellipse(WP * .15, HP * .2, WP * .35, HP * .22, -.4, 0, 7); g.fill();   // 강물이 섞여 드는 곳 (조금 초록빛)
+    for (let i = 0; i < 90; i++) { g.strokeStyle = `rgba(255,255,255,${.05 + R() * .08})`; g.lineWidth = 1.2; const x = R() * WP, y = R() * HP, w = 6 + R() * 14; g.beginPath(); g.moveTo(x - w, y); g.quadraticCurveTo(x, y - 3, x + w, y); g.stroke(); }
+    // 나룻배 (뱃머리 = 위, 고물 = 아래)
+    const B = SEA_BOAT, x0 = (B.x0 - .45) * T, x1 = (B.x1 + .45) * T, y0 = (B.y0 - 1.3) * T, y1 = (B.y1 + .35) * T, cx = (x0 + x1) / 2;
+    const hull = new Path2D(); hull.moveTo(cx, y0); hull.bezierCurveTo(x1 + 6, y0 + 2.2 * T, x1, y1 - .8 * T, x1 - 8, y1); hull.lineTo(x0 + 8, y1); hull.bezierCurveTo(x0, y1 - .8 * T, x0 - 6, y0 + 2.2 * T, cx, y0); hull.closePath();
+    g.fillStyle = 'rgba(10,40,70,.35)'; g.save(); g.translate(5, 7); g.fill(hull); g.restore();   // 물에 비친 그림자
+    g.fillStyle = '#1b1410'; g.save(); g.translate(0, 0); g.lineWidth = 6; g.strokeStyle = '#1b1410'; g.stroke(hull); g.restore();
+    g.fillStyle = '#8a5a32'; g.fill(hull);
+    g.save(); g.clip(hull); g.fillStyle = '#b07a46'; g.fillRect(x0 + 9, y0, x1 - x0 - 18, y1 - y0);   // 바닥 판
+    g.strokeStyle = 'rgba(70,40,15,.45)'; g.lineWidth = 1.4; for (let x = x0 + 9 + 13; x < x1 - 9; x += 13) { g.beginPath(); g.moveTo(x, y0); g.lineTo(x, y1); g.stroke(); }
+    g.fillStyle = '#7a4c27'; for (const yy of [B.y0 + 2.2, B.y0 + 6.2]) g.fillRect(x0, yy * T, x1 - x0, 10);   // 걸터앉는 가로대
+    g.restore();
+    g.fillStyle = '#6b4220'; g.beginPath(); g.arc(cx, y0 + 12, 4, 0, 7); g.fill();   // 뱃머리 말뚝
+  } else {
+    const gr = g.createLinearGradient(0, 0, 0, HP); gr.addColorStop(0, '#9fd27a'); gr.addColorStop(1, '#86c463'); g.fillStyle = gr; g.fillRect(0, 0, WP, HP);
+    for (let i = 0; i < 160; i++) { g.fillStyle = `rgba(${R() < .5 ? '60,120,40' : '200,240,150'},${.18 + R() * .2})`; const x = R() * WP, y = R() * HP; g.fillRect(x, y, 2, 4 + R() * 3); }
+    for (let i = 0; i < 18; i++) { const x = R() * WP, y = R() * HP; if (x > 2.6 * T && x < 17.4 * T && y > 1.4 * T && y < 12.4 * T) continue; g.fillStyle = ['#ffd84a', '#ff9db5', '#fff', '#c39bff'][i % 4]; for (let k = 0; k < 5; k++) { g.beginPath(); g.arc(x + Math.cos(k * 1.26) * 2.6, y + Math.sin(k * 1.26) * 2.6, 2, 0, 7); g.fill(); } g.fillStyle = '#f2a33a'; g.beginPath(); g.arc(x, y, 1.6, 0, 7); g.fill(); }
+    g.fillStyle = '#d9b98a'; g.fillRect(0, 6.3 * T, 3 * T, 1.4 * T);   // 마을로 가는 흙길 (왼쪽)
+    g.fillStyle = '#7a5530'; rr(g, 2.7 * T, 1.6 * T, 14.6 * T, 10.6 * T, 14); g.fill();   // 밭 둘레
+    g.fillStyle = '#946a3d'; rr(g, 2.9 * T, 1.8 * T, 14.2 * T, 10.2 * T, 12); g.fill();
+    for (const P of a.plots) {
+      const w = SUN_BED.w * T, h = SUN_BED.h * T, x = P.x * T - w / 2, y = P.y * T - h / 2;
+      g.fillStyle = '#5b3a1f'; rr(g, x, y + 3, w, h, 9); g.fill(); g.fillStyle = '#7b5130'; rr(g, x, y, w, h, 9); g.fill();
+      g.strokeStyle = 'rgba(50,30,12,.35)'; g.lineWidth = 1.5; for (const dy of [.33, .66]) { g.beginPath(); g.moveTo(x + 7, y + h * dy); g.lineTo(x + w - 7, y + h * dy); g.stroke(); }
+    }
+    // 울타리 (위 · 아래)
+    g.fillStyle = '#c99b62'; for (let x = 2.6 * T; x < 17.6 * T; x += 18) { g.fillRect(x, 1.05 * T, 5, 16); g.fillRect(x, 12.5 * T, 5, 16); }
+    g.fillRect(2.6 * T, 1.25 * T, 15 * T, 4); g.fillRect(2.6 * T, 12.7 * T, 15 * T, 4);
+  }
+  return c;
+}
+// 바다 그림자 (보여 주기만): 나룻배 둘레를 천천히 헤엄치는 물고기 그림자 여러 마리
+const ZSH = Array.from({ length: 11 }, (_, i) => ({ r: 3.6 + (i % 4) * 1.5, sp: (.05 + (i * 37 % 10) / 120) * (i % 2 ? 1 : -1), ph: i * 1.7, ox: (i * 53 % 7) - 3, oy: (i * 29 % 5) - 2, L: 22 + (i * 13 % 14) }));
+function drawZoneShadows(now) {
+  const t = now / 1000, cx = 11 * T, cy = 9 * T;
+  for (const s of ZSH) {
+    const a0 = s.ph + t * s.sp, x = cx + (Math.cos(a0) * s.r * 1.25 + s.ox * .3) * T, y = cy + (Math.sin(a0) * s.r * .95 + s.oy * .3) * T;
+    if (x > 8.4 * T && x < 13.6 * T && y > 2.4 * T && y < 14.8 * T) continue;   // 배 밑은 안 그림
+    const dir = Math.sign(-Math.sin(a0) * s.sp) || 1, wig = GFX_LOW ? 0 : Math.sin(t * 7 + s.ph) * .25, L = s.L;
+    ctx.save(); ctx.translate(x, y); ctx.scale(dir, 1); ctx.globalAlpha = .4; ctx.fillStyle = '#0b2a4a';
+    ctx.beginPath(); ctx.ellipse(0, 0, L / 2, L / 5.2, 0, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(L / 2 - 3, 0); ctx.lineTo(L / 2 + 8, -6 + wig * 10); ctx.lineTo(L / 2 + 8, 6 + wig * 10); ctx.closePath(); ctx.fill(); ctx.restore();
+  }
+  if (!GFX.deco) return;
+  ctx.save(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.4;
+  for (let i = 0; i < 26; i++) { const k = (t * .25 + i * .37) % 1, x = ((i * 97) % 22 + .5) * T + Math.sin(t + i) * 6, y = ((i * 61) % 18 + .5) * T; if (x > 8.4 * T && x < 13.6 * T && y > 2.4 * T && y < 14.8 * T) continue; ctx.globalAlpha = Math.sin(k * Math.PI) * .35; ctx.beginPath(); ctx.moveTo(x - 7, y); ctx.quadraticCurveTo(x, y - 3, x + 7, y); ctx.stroke(); }
+  ctx.restore();
+}
+// 마을 바닷가 선착장 끝에 매어 둔 나룻배 (들어가는 곳 바로 아래)
+const FERRY = () => { const g = GATHER_AREAS.find(a => a.kind === 'fish'); return { x: g.gate[0] * T, y: (g.gate[1] + 1.05) * T }; };
+function drawFerry(now) {
+  const { x, y } = FERRY(), bob = GFX_LOW ? 0 : Math.sin(now / 700) * 1.5, w = 26, h = 14;
+  ctx.save(); ctx.translate(x, y + bob);
+  ctx.fillStyle = 'rgba(10,40,70,.3)'; ctx.beginPath(); ctx.ellipse(3, 6, w + 3, h * .7, 0, 0, 7); ctx.fill();
+  const hull = new Path2D(); hull.moveTo(-w, -4); hull.quadraticCurveTo(-w + 4, h, 0, h); hull.quadraticCurveTo(w - 4, h, w, -4); hull.quadraticCurveTo(0, -1, -w, -4); hull.closePath();
+  ctx.lineWidth = 5; ctx.strokeStyle = '#1b1410'; ctx.stroke(hull); ctx.fillStyle = '#8a5a32'; ctx.fill(hull);
+  ctx.fillStyle = '#b07a46'; ctx.beginPath(); ctx.ellipse(0, 0, w - 6, 5, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#7a4c27'; ctx.fillRect(-3, -4, 6, 9);
+  ctx.strokeStyle = '#d8c39a'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-w + 3, -3); ctx.quadraticCurveTo(-w - 4, -14, -w + 2, -24); ctx.stroke();   // 밧줄
+  ctx.restore();
+  ctx.textAlign = 'center'; ctx.font = '800 11px "IBM Plex Sans KR", sans-serif'; ctx.fillStyle = '#fff9e9'; ctx.strokeStyle = '#30281f'; ctx.lineWidth = 3;
+  ctx.strokeText('⛵ 나룻배', x, y + 30); fillTextIco(ctx, '⛵ 나룻배', x, y + 30);
+}
+function renderZone(a, now) {
+  const z = S.zoom, ox = pxR(W / 2 - cam.x * z), oy = pxR(H / 2 - cam.y * z), fish = a.kind === 'fish';
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = fish ? '#1f5e8a' : '#86c463'; ctx.fillRect(0, 0, W, H);
+  ctx.setTransform(DPR * z, 0, 0, DPR * z, ox * DPR, oy * DPR);
+  if (fish) {   // 바깥도 바다
+    const t = now / 1000; ctx.drawImage(a.ground, 0, 0, a.W * T, a.H * T);
+    drawZoneShadows(now);
+  } else ctx.drawImage(a.ground, 0, 0, a.W * T, a.H * T);
+  ctx.textAlign = 'center'; ctx.font = '800 13px "IBM Plex Sans KR", sans-serif'; ctx.fillStyle = '#fff9e9'; ctx.strokeStyle = '#30281f'; ctx.lineWidth = 3;
+  const [label, lx, ly] = fish ? ['↓ 고물로 가면 마을로 돌아가요', 11 * T, 14.85 * T] : ['← 마을로 돌아가는 길', 1.7 * T, 6.1 * T];
+  ctx.strokeText(label, lx, ly); ctx.fillText(label, lx, ly);
+  if (!fish) sunPlotsDraw(a, now);
+  drawCharC(me, me.x, me.y + 6, clock + (me.seed || 0));
+  drawTool(); if (fish) drawRods([me], now);
+  nameTag(me, now); drawSpaceHint(now); drawTownFloats();
+}
+// 바다에 던질 찌 자리: 누른 쪽으로 4칸까지, 배 밖의 바다
+function zoneBobber(a, px, py) {
+  const dx = px - me.x, dy = py - me.y, d = Math.hypot(dx, dy) || 1;
+  for (let k = Math.min(Math.max(d, 1.6 * T), 4 * T); k >= T * .8; k -= 4) { const x = me.x + dx / d * k, y = me.y + dy / d * k; if (a.water(Math.floor(x / T), Math.floor(y / T))) return [x, y]; }
+  return null;
+}
+// 저절로 던질 곳: 배 옆 바다에서 아무 데나 (그림자가 많은 쪽)
+function zoneAutoCast(a) {
+  for (let i = 0; i < 20; i++) { const ang = Math.random() * Math.PI * 2, r = (2.2 + Math.random() * 1.6) * T, x = me.x + Math.cos(ang) * r, y = me.y + Math.sin(ang) * r; if (a.water(Math.floor(x / T), Math.floor(y / T))) return handFish(x, y, a); }
+}
+// 🌾 햇살 밭
+const sunPlots = () => { const S0 = LIFE()?.sfarm; const P = Array.isArray(S0?.plots) ? S0.plots : []; while (P.length < SUN_PLOTS.length) P.push(null); return P; };
+function sunPlotsDraw(a, now) {
+  const P = sunPlots(), t = srvNow(), w = SUN_BED.w * T;
+  a.plots.forEach((pl, i) => {
+    const p = P[i], st = plotStage(p, t), x = pl.x * T, y = pl.y * T;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    if (st === 'empty') { ctx.fillStyle = 'rgba(255,248,230,.7)'; ctx.font = '700 10px "IBM Plex Sans KR", sans-serif'; ctx.fillText('빈 밭', x, y); return; }
+    const k = Math.min(1, (t - p.at) / Math.max(1, p.r - p.at)), growth = GFX_LOW ? (st === 'sprout' ? .2 : st === 'grow' ? .65 : 1) : k;
+    [-25, -8.5, 8.5, 25].forEach((dx, m) => cropPlant(x + dx, y + 6, st, growth, m, now));
+    if (st !== 'ready') { ctx.fillStyle = 'rgba(31,42,58,.55)'; rr(ctx, x - w / 2 + 9, y + 12, w - 18, 4, 2); ctx.fill(); ctx.fillStyle = '#8af07a'; rr(ctx, x - w / 2 + 10, y + 13, (w - 20) * k, 2.4, 1.2); ctx.fill(); }
+    else if (!GFX_LOW && Math.sin(now / 250 + i) > .6) { ctx.fillStyle = '#fff6b0'; starPath(ctx, x + w / 2 - 6, y - 14, 4); ctx.fill(); }
+  });
+  ctx.textBaseline = 'alphabetic';
+}
+const sunPlotAt = (a, wx, wy) => a.plots.findIndex(P => Math.abs(wx - P.x * T) < SUN_BED.w * T / 2 && Math.abs(wy - P.y * T) < SUN_BED.h * T / 2 + 3);
+const SUNB = { n: 0, pend: {} };
+const sunReq = b => ({ ...b, area: 'sunfarm', lease: gatherAccess?.lease, au: auFlag() });
+async function sunPlant(i) {
+  if (JOB_FARM() || SUNB.n) return null; const P = sunPlots(); if (P[i]) return null;
+  me.hoeUntil = performance.now() + 800; const now = srvNow(), o = { at: now, r: now + Math.round(FARM.growMin * (1 - (HOES[farmGear(me).hoe]?.[3] || 0)) * 1000 / (1 + (derive().fx?.growSpd || 0) / 100)), opt: 1 };
+  P[i] = o; SUNB.pend[i] = 1; sfx('plant'); townFloat(SUN_PLOTS[i].x * T, SUN_PLOTS[i].y * T - 10, '🌱');
+  SUNB.n++; let j; try { j = await act('/api/farm/plant', sunReq({ i })); } finally { SUNB.n--; delete SUNB.pend[i]; }
+  if (!j) { const Q = sunPlots(); if (Q[i]?.opt) Q[i] = null; return null; }
+  lureDone(j); return j;
+}
+async function sunHarvest(i) {
+  if (JOB_FARM() || SUNB.n) return null;
+  if (cropFull() && !FG_KEYS.some(g => LIFE()?.farm?.sell?.[g])) { say(me, '가방이 꽉 찼어요!', 3000); return toast(`🎒 작물 가방이 꽉 찼어요 (${FARM.bag}개). 텃밭 창고에서 팔아 주세요`); }
+  const P = sunPlots(), old = P[i]; if (!old) return null;
+  me.hoeUntil = performance.now() + 800; P[i] = null; SUNB.pend[i] = 1; sfx('harvest'); townFloat(SUN_PLOTS[i].x * T, SUN_PLOTS[i].y * T - 10, '🧺');
+  SUNB.n++; let j; try { j = await act('/api/farm/harvest', sunReq({ i })); } finally { SUNB.n--; delete SUNB.pend[i]; }
+  if (!j) { const Q = sunPlots(); if (!Q[i]) Q[i] = old; return null; }
+  const got = j.got.map(g => ({ ...g, x: CROP_BY[g.id] })).filter(g => g.x), best = got.reduce((a, g) => (!a || g.p > a.p ? g : a), null);
+  if (best) {
+    me.brag = { crop: { id: best.id, i: best.x.i, n: best.x.n, grade: best.x.grade, g: best.g }, big: best.big, t0: performance.now() };
+    say(me, `${cropText(best.x, best.g, best.big)} 수확!`, 3600);
+    toast(`🧺 ${cropText(best.x, best.g, best.big)} 🪙 ${fmtN(best.p)}${best.sold ? ' · ⚡ 바로 팔림' : ''}`);
+    logAct(`🧺 햇살 밭 수확 ${got.map(g => g.x.i + g.x.n).join(', ')}`);
+    if (SV.on) SV.got.crop = (SV.got.crop || 0) + got.length;
+    const leg = got.find(g => g.grade === 'legend'); if (leg) legendCropPop(leg); else if (got.some(g => g.grade === 'rare')) { emote(me, '😮'); sfx('levelup'); } else emote(me, '🎉');
+  }
+  return j;
+}
+function sunTap(a, i) {
+  const pl = a.plots[i], x = pl.x * T, y = pl.y * T + SUN_BED.h * T / 2 + 9;
+  const doIt = () => { const p = sunPlots()[i], st = plotStage(p, srvNow()); if (st === 'empty') return sunPlant(i); if (st === 'ready') return sunHarvest(i); toast(`🌱 무엇이 자랄까요? ${fmtLeft(plotLeftS(p))} 뒤에 다 자라요`); };
+  if (Math.hypot(me.x - x, me.y - y) < 44) return doIt();
+  walkNear(me, x, y, doIt);
+}
+// 구역마다 저절로 하는 일 (gatherAreaPace가 부름)
+function zonePace(a, now) {
+  const access = gatherAccess; if (!access || now - access.at >= access.left || me.path.length || STEER.on || GA) return;
+  if (a.kind === 'fish') {
+    if (F.busy || Date.now() < F.nextAt || now < (access.nextNode || 0)) return;
+    access.nextNode = now + 700;
+    if (bagFull()) { if (!access.fullMsg) { access.fullMsg = 1; say(me, '가방이 꽉 찼어요!', 3000); toast(`🎒 물고기 가방이 꽉 찼어요 (${FISH_BAG}마리). 낚시점에서 팔아 주세요`); } return; }
+    access.fullMsg = 0; if (me.moving) return; return zoneAutoCast(a);
+  }
+  if (SUNB.n || now < (access.nextNode || 0)) return;
+  access.nextNode = now + 600;
+  const P = sunPlots(), t = srvNow(), todo = [];
+  a.plots.forEach((pl, i) => { const st = plotStage(P[i], t); if (st === 'empty' || (st === 'ready' && !(cropFull() && !FG_KEYS.some(g => LIFE()?.farm?.sell?.[g])))) todo.push([Math.hypot(pl.x * T - me.x, pl.y * T - me.y), i]); });
+  if (todo.length) { access.idle = 0; if (me.gsit) standUp(me); todo.sort((x, y) => x[0] - y[0]); return sunTap(a, todo[0][1]); }
+  // 할 일이 없으면: 3초 가만히 있다가 낚시 의자에 앉음 (2026-12-07 사용자)
+  if (me.gsit || me.moving || me.jz > 0 || me.dance) { access.idle = 0; return; }
+  if (!access.idle) access.idle = now;
+  else if (now - access.idle > 3000) { access.idle = 0; sitDown(me, GSIT); }
 }
 
 // ───────── 집 안 (방 하나: 위쪽 2줄은 벽, 아래 가운데가 문) ─────────
@@ -13959,7 +14131,9 @@ function spaceTarget() {
   const C = [];   // { d: 거리, x, y: 방향을 잴 자리, lx, ly: 표시 자리, go: 실행 }
   const add = (dist, x, y, lx, ly, go, kind) => C.push({ d: dist, x, y, lx, ly, go, kind });
   const area = gatherAreaInRoom(me.room);
-  if (area) {
+  if (area?.kind === 'fish') { const fx = me.x + (f[0] / fl) * 2.6 * T, fy = me.y + (f[1] / fl) * 2.6 * T; add(0, fx, fy, me.x, me.y - 40, () => (area.water(Math.floor(fx / T), Math.floor(fy / T)) ? handFish(fx, fy, area) : zoneAutoCast(area))); }
+  else if (area?.kind === 'farm') area.plots.forEach((pl, i) => { const x = pl.x * T, y = pl.y * T; add(d(x, y) - 8, x, y, x, y - 26, () => sunTap(area, i)); });
+  else if (area) {
     for (const n of area.nodes) if (!n.off) {
       const x = (n.x + .5) * T, y = (n.y + .5) * T;
       add(d(x, y) - 8, x, y, x, y - 32, () => startGather(n));
@@ -14628,6 +14802,9 @@ function tap(sx, sy, wIn) {
   if (gatherAreaInRoom(me.room)) {
     if (hitP) return openProfile(hitP);
     if (onMe) return openPanelTab('stat');
+    { const za = gatherAreaInRoom(me.room);   // 2026-12-07 낚시 · 밭 구역
+      if (za.kind === 'fish') { if (za.water(Math.floor(w.x / T), Math.floor(w.y / T))) return handFish(w.x, w.y, za); return walkNear(me, w.x, w.y); }
+      if (za.kind === 'farm') { const i = sunPlotAt(za, w.x, w.y); if (i >= 0) return sunTap(za, i); return walkNear(me, w.x, w.y); } }
     const n = nodeAtW(w);
     if (n) { S.pick = { o: n, t: performance.now() }; return startGather(n); }
     return walkNear(me, w.x, w.y);
@@ -14675,6 +14852,7 @@ function tap(sx, sy, wIn) {
   { const sg = signAtW(w); if (sg) { S.pick = { o: sg, t: performance.now() }; return openSign(sg.id); } }   // 2026-11-20 안내판 (2026-11-23 누르면 테두리)
   { const ss = SPOTS.find(s => s.id === 'screen'), r = screenRect(ss); if (w.x > r.x - 10 && w.x < r.x + r.w + 10 && w.y > r.y - 10 && w.y < r.base) return openSpot(ss); }   // 큰 전광판
   if (onPortal(w)) { S.pick = { o: PORTAL, t: performance.now() }; return openHuntSelect(); }
+  { const fe = FERRY(); if (Math.abs(w.x - fe.x) < 30 && Math.abs(w.y - fe.y) < 18) { const g = GATHER_AREAS.find(a => a.kind === 'fish'); return walkTo(me, g.gate[0] * T, g.gate[1] * T + 4); } }   // 2026-12-07 나룻배를 누르면 타러 감
   const fo = onFountain(w); if (fo) { S.pick = { o: fo, t: performance.now() }; return openWish(); }
   if (hitP) return openProfile(hitP);
   if (onMe) { openPanelTab('stat'); return; }
@@ -20352,7 +20530,7 @@ function svStart(k) {
   SV.on = true; SV.k = k; SV.at = Date.now(); SV.got = {}; SV.hunt = { kills: 0, exp: 0, gold: 0 }; SV.tix = 0;
   STEER.key.clear(); STEER.drag = null; if (area) STEER.on = false;
   let el = $('#saver'); if (!el) { el = document.createElement('div'); el.id = 'saver'; document.body.append(el); }
-  const [ic, tx] = area ? (area.kind === 'tree' ? ['\u{1FA93}', '\uC790\uB3D9 \uBC8C\uBAA9 \uC911'] : ['\u26CF', '\uC790\uB3D9 \uCC44\uAD11 \uC911']) : SV_TXT[k];
+  const [ic, tx] = area ? (area.kind === 'fish' ? ['🎣', '자동 낚시 중'] : area.kind === 'farm' ? ['🌾', '자동 농사 중'] : area.kind === 'tree' ? ['\u{1FA93}', '\uC790\uB3D9 \uBC8C\uBAA9 \uC911'] : ['\u26CF', '\uC790\uB3D9 \uCC44\uAD11 \uC911']) : SV_TXT[k];
   const where = area?.name || ( k === 'hunt' && HT?.f ? `${HT.f.i || ''} ${HT.f.n}` : '');
   el.innerHTML = `<div class="sv-in"><div class="sv-ic">${ic}</div><div class="sv-tx">${tx}<span class="sv-dot"><i>.</i><i>.</i><i>.</i></span></div>${where ? `<div class="sv-where">${where}</div>` : ''}
     <div class="sv-time" id="svTime"></div><div class="sv-got" id="svGot"></div>${k !== 'idle' ? '<div class="sv-note">1분마다 갱신</div>' : ''}<div class="sv-raid" id="svRaid" hidden></div>
@@ -20381,7 +20559,8 @@ function svDraw() {
   t.textContent = m < 1 ? '방금 시작했어요' : `${m >= 60 ? `${Math.floor(m / 60)}시간 ` : ''}${m % 60}분째`;
   const g = SV.k === 'hunt' ? SV.hunt : SV.got, n = v => (v || 0).toLocaleString();
   $('#svGot').innerHTML = SV.k === 'hunt' ? (g.kills ? `처치 ${n(g.kills)} · ✨ +${n(g.exp)} · 🪙 +${n(g.gold)}${SV.tix ? ` · 🎫 황금 던전 티켓 +${SV.tix}` : ''}` : '') : SV.k === 'life' ? (g.job ? `☕ 알바 ${n(g.job)}번 · 🪙 +${n(g.gold)}` : (g.exp || g.lx || g.gold) ? `${g.lx ? `🌱 +${n(Object.values(g.lx).reduce((a, b) => a + b, 0))}` : `✨ +${n(g.exp)}`} · 🪙 +${n(g.gold)} · 🪵 +${n(g.wood)} · 🪨 +${n(g.stone)}` : '') : '';
-  if (SV.k === 'gather') {
+  if (SV.k === 'gather' && ['fish', 'farm'].includes(gatherAreaInRoom(me.room)?.kind)) $('#svGot').textContent = [gatherAreaInRoom(me.room).kind === 'fish' ? `🐟 낚은 물고기 ${n(g.fish)}마리` : `🧺 수확 ${n(g.crop)}개`, $('#gatherTime').textContent].join(' · ');   // 2026-12-07
+  else if (SV.k === 'gather') {
     const items = Object.entries(g.mat || {}).map(([id, count]) => (MAT_BY[id]?.n || id) + ' +' + n(count));
     $('#svGot').textContent = ['\uC0DD\uD65C \uACBD\uD5D8\uCE58 +' + n(g.exp), '\uBAA9\uC7AC +' + n(g.wood), '\uC11D\uC7AC +' + n(g.stone), ...items, $('#gatherTime').textContent].join(' \u00B7 ');
   }
@@ -21059,6 +21238,8 @@ $('#townBtn').onclick = () => {
   const gatherPlaces = [
     ['🌳', '깊은 숲', 'smallforest'],
     ['🪨', '바위 골짜기', 'rockvalley'],
+    ['⛵', '바다 낚시', 'seamouth'],   // 2026-12-07 강과 바다가 만나는 곳
+    ['🌻', '햇살 밭', 'sunfarm'],      // 2026-12-07 따듯한 햇살이 비추는 밭
   ];
   const all = { ...Object.fromEntries([...PLACES, ...gatherPlaces].map(z => [z[1], z])), ...(myHouse() ? { '내 집': ['🏠', '내 집', ...houseDoor(myHouse())] } : {}), ...(JOB_OPEN ? { '전직': ['🎖️', '전직', 0, 0] } : {}), '거울': ['🪞', '거울', 0, 0] };   // 2026-12-05 사용자: 거울 마녀의 거울 바로가기
   const GROUPS = [['⚔️ 성장 · 전투', '사냥', '던전', '전직', '가챠', '강화', '거울', '쉼터', '스킨', '도감', '이벤트'], ['🌱 생활', '낚시', '텃밭', '벌목', '채석', '공방', '세공소', '레스토랑', '카페', '경매장', '길드'], ['🏘️ 마을', '광장', '회관', '내 집', ...gatherPlaces.map(([, name]) => name)], ['🏆 순위 · 게시판', '낚시순위', '농사순위', '사냥순위', '건의', '가이드']];   // 2026-12-02 사용자: 생활 구역 묶음
@@ -23525,15 +23706,16 @@ function fishAtWater(px, py) {
   const [mx, my] = meTile(); if (mx === s.x && my === s.y) return go();
   if (!walkToTile(me, s.x, s.y, go)) toast('여기서는 물가로 갈 수 없어요');
 }
-async function handFish(px, py) {
-  if (F.busy || HT || me.room) return;
+async function handFish(px, py, ar) {   // ar = 2026-12-07 낚시 구역 (강과 바다가 만나는 곳)
+  if (F.busy || HT || (me.room && !ar)) return;
   const w = Math.ceil((F.nextAt - Date.now()) / 1000); if (w > 0) return toast(`⏳ ${w}초 뒤에 다시 던질 수 있어요`);
-  if (!nearWaterR(...meTile(), 2)) return toast('물가에서만 낚시할 수 있어요');
+  if (!ar && !nearWaterR(...meTile(), 2)) return toast('물가에서만 낚시할 수 있어요');
+  const zb = ar && zoneBobber(ar, px, py); if (ar && !zb) return toast('바다 쪽을 눌러 주세요');
   if (bagFull()) { say(me, '가방이 꽉 찼어요!', 3000); return toast(`🎒 물고기 가방이 꽉 찼어요 (${FISH_BAG}마리). 낚시점에서 팔아 주세요`); }   // 2026-11-28 사용자: 머리 위 말풍선도
   F.busy = true; if (me.sit >= 0) standUp(me); me.path = []; me.moving = false;
-  const [bx, by] = bobberAt(px, py), r = fishGear(me).rod;
+  const [bx, by] = zb || bobberAt(px, py), r = fishGear(me).rod;
   rodOut(me, bx, by, r); const mine = me.fz; netSend({ t: 'fish', s: 1, bx: Math.round(bx), by: Math.round(by), r }); sfx('cast');
-  let j; try { j = await api('/api/fish/hand', { w: [Math.floor(bx / T), Math.floor(by / T)], p: [Math.round(bx), Math.round(by)], q: [Math.round(px), Math.round(py)] }); took(j); }
+  let j; try { j = await api('/api/fish/hand', ar ? { area: ar.id, lease: gatherAccess?.lease } : { w: [Math.floor(bx / T), Math.floor(by / T)], p: [Math.round(bx), Math.round(by)], q: [Math.round(px), Math.round(py)] }); took(j); }
   catch (x) { F.busy = false; if (me.fz === mine) { me.fz = null; netSend({ t: 'fish', s: 0 }); } toastErr(x); return; }
   F.nextAt = Date.now() + j.cooldown;
   // 기다리는 동안 자리를 떠나면(걷기 등으로 낚싯대를 거두면) 바로 취소 → 서버에서도 안 낚임
@@ -23552,7 +23734,7 @@ async function handFish(px, py) {
 // 결과 보여 주기. here = 아직 그 자리에서 낚시하는 모습이면 true
 function fishShow(j, here) {
   const f = j.fish;
-  if (j.caught) { F.caughtAt = Date.now();
+  if (j.caught) { F.caughtAt = Date.now(); if (SV.on && j.area) SV.got.fish = (SV.got.fish || 0) + 1;
     sfx('catch'); if (here) rodEnd(me, f, j.big); else toast(bragText(f, j.big));
     netSend({ t: 'fish', s: 2, id: f.id, g: f.grade, n: f.n, len: f.len, big: !!j.big, sh: j.sh || 0 }); if (j.sh) { SH_GONE.add(j.sh); toast('🐟 그림자 명당에서 낚았어요!'); }
     F.msg = `${j.sea ? '[바다] ' : '[민물] '}${fishTag(f)} ${fmtCm(f.len)}${j.big ? ' <b>대어!</b>' : ''} → ${j.sold ? `바로 팔림 ${goldTxt(f.price)}` : `🎒 가방 ${j.bagN}/${FISH_BAG} · ${goldTxt(f.price)}`}${j.tired ? ' (오늘 많이 낚아서 절반)' : ''}`;

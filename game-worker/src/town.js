@@ -161,7 +161,7 @@ export class Town extends DurableObject {
     // 집 안에 들어감 (r = 집 주인 id, 0 = 마을). 같은 방에 있는 사람끼리만 보임
     if (m.t === 'room') {
       if (!num(m.x, MW * T) || !num(m.y, MH * T)) return;
-      const r = Number.isInteger(m.r) && m.r >= -6 && m.r < 1e9 ? m.r : 0;   /* -3 = 감옥 (2026-11-26) · -4 = 사우나 (2026-11-28) */ Object.assign(a, { room2: r, sit: -1, sp: -1, x: m.x | 0, y: m.y | 0, tx: m.x | 0, ty: m.y | 0 }); this.save(ws, a); const privateArea = gatherAreaInRoom(r); return this.all({ t: 'room', id: a.id, r, x: privateArea ? 0 : a.x, y: privateArea ? 0 : a.y }, ws);
+      const r = Number.isInteger(m.r) && m.r >= -8 && m.r < 1e9 ? m.r : 0;   /* -3 = 감옥 (2026-11-26) · -4 = 사우나 (2026-11-28) */ Object.assign(a, { room2: r, sit: -1, sp: -1, x: m.x | 0, y: m.y | 0, tx: m.x | 0, ty: m.y | 0 }); this.save(ws, a); const privateArea = gatherAreaInRoom(r); return this.all({ t: 'room', id: a.id, r, x: privateArea ? 0 : a.x, y: privateArea ? 0 : a.y }, ws);
     }
     if (m.t === 'dance') { const v = m.on === 2 ? 2 : m.on ? 1 : 0; if (a.dn === v || t - (a.dnAt || 0) < 300) return; a.dn = v; a.dnAt = t; this.save(ws, a); return this.all({ t: 'dance', id: a.id, on: v }, ws); }   // 2026-11-21 춤 (1 춤 · 2 브레이크 댄스, 움직이면 화면이 끔)
     if (m.t === 'sv') { const v = m.on ? 1 : 0; if (a.sv === v) return; a.sv = v; this.save(ws, a); return this.all({ t: 'sv', id: a.id, on: v }, ws); }   // 2026-11-24 화면 보호기 중 → 다른 화면이 그 사람을 근처에서 돌아다니며 일하는 것처럼 그림 (보여 주기만)

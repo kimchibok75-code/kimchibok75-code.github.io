@@ -880,7 +880,7 @@ export function fishPool(rod = 0, bait = 0, sea = false, mod = null) {
   const R = RODS[Math.max(0, Math.min(9, rod))], B = BAITS[Math.max(0, Math.min(9, bait))], gp = { normal: B[1], rare: B[2], legend: B[3] };
   const lists = {}, gw = {};
   for (const g of FG_KEYS) {
-    const l = gp[g] > 0 ? (sea ? FISH_SEA : FISH_RIVER)[g].filter(f => f.min <= R[1] && rod + 1 >= f.rod) : [];
+    const l = gp[g] > 0 ? (sea === 'both' ? [...FISH_RIVER[g], ...FISH_SEA[g]] : (sea ? FISH_SEA : FISH_RIVER)[g]).filter(   /* 2026-12-07 강과 바다가 만나는 곳: 강 · 바다 물고기 모두 */ f => f.min <= R[1] && rod + 1 >= f.rod) : [];
     if (l.length) { lists[g] = l; gw[g] = gp[g]; }
   }
   const sum = Object.values(gw).reduce((a, b) => a + b, 0) || 1;
@@ -898,7 +898,7 @@ export function rollFish(rod = 0, bait = 0, sea = false, mod = null, tv) {   // 
   const l = P.lists[grade], tot = l.reduce((a, f) => a + f.p, 0); let q = Math.random() * tot, f = l[l.length - 1];
   for (const x of l) { if (q < x.p) { f = x; break; } q -= x.p; }
   const hi = Math.min(f.max, P.maxLen), len = Math.round((f.min + Math.random() * (hi - f.min)) * 10) / 10;
-  return { id: f.id, i: f.i, n: f.n, grade, len, price: fishPrice(f, len, FISH_TV[tv ?? gTier(rod, bait)]), sea };
+  return { id: f.id, i: f.i, n: f.n, grade, len, price: fishPrice(f, len, FISH_TV[tv ?? gTier(rod, bait)]), sea: sea === 'both' ? FISH_SEA[grade].includes(f) : sea };
 }
 // 대어: 그 물고기 원래 크기 범위의 위쪽 30%
 export const isBigFish = f => { const d = FISH_BY[f.id] || fishByName(f.n); return !!d && f.len >= d.min + (d.max - d.min) * .7; };
