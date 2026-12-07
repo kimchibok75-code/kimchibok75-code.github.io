@@ -2764,7 +2764,7 @@ body.clone #app > :not(.stage), body.clone #chat, body.clone .hud, body.clone #q
   .clsbar { margin: 0; } .jobnow { padding: 6px 10px; }
 }
 @media (min-width: 761px) { .feed { display: none; } .chatexp { display: none; }
-  .app { grid-template-columns: calc(390px * var(--ui)) minmax(0, 1fr); }   /* 2026-12-07 사용자: PC 캐릭터창도 휴대폰(V4)과 같은 너비 → 휴대폰만 고쳐도 PC가 같이 맞음 (예전 300px) */
+  .app { grid-template-columns: calc(340px * var(--ui)) minmax(0, 1fr); }   /* 2026-12-07 사용자: PC 캐릭터창도 휴대폰(V4) 비율에 가깝게 (예전 300px, 390px은 너무 넓다고 해서 340px) */
   .panel, .hud, .rcol, .chat, .huntbox, .raidbox, .banner, .gather-board, .roombtn, .placebar, .modal, .away, .toast { zoom: var(--ui); }
   .hud { flex-wrap: wrap; padding-right: 134px; row-gap: 5px; }   /* 2026-11-30: 창을 세로로 길게(좁게) 하면 칩이 두 줄이 되며 홈페이지 · 전체화면 · 설정 버튼이 아래 줄로 내려갔음 → 세 버튼은 오른쪽 위에 고정 */
   .hud .spacer { display: none; }
@@ -4464,7 +4464,7 @@ const LF_X = 10, lf5k = () => (LF5.on ? LF_X : 1);   // 2026-11-27 사용자: 5�
 import { vfxUp, vfxCast, vfxHit, vfxDraw, vfxClear, vfxEnv, vfxLevel, vfxTint, vfxOn, lite, fairyStart, fairyFollow, fairyShot } from './assets/js/game-vfx.js?v=__BUILD__';   // 2026-11-21 스킬 이펙트
 import { GP, INV_CAP, invKind, invN, invRoom, INV_NM, fishGear, farmGear, GEAR_LV, cafeCap, cafeLvRaw, FISH_TV, CROP_TV, gTier, rollFish, rollCrop, fishWait, FISH_PRICE_MAX } from './assets/js/game-rules.js?v=__BUILD__';   // 2026-11-29 생활 수입 개편 · 레벨 제한
 import { MW_PARTS, MW_KEY, MW_SKIN, MW_OPT, MW_OPT_KEYS, mwLines, mwTier, mwVal, mwRange } from './assets/js/game-rules.js?v=__BUILD__';   // 2026-12-04 거울 마녀 스킨
-import { JOB_SK_KILLS, PULL_NS, RAID_GOLD, NPC_N, setJobSale, jobSaleOn, JOB_SALE, wishCd, wishReadyAt, WOLF_PET, wolfPick, wolfPetOf, SKIN_PRESET, JOB_KING, kwNeedAsk, JOB_OPEN, JOBS, JOB_REQ, JOB_SK, JOB_SKD, jobSkEff, jobSkDef, JOB_AW, jobCost, jobPickCost, jobHad, jobOf, jobKills, jobSkN, jobSkHas, jobSkReq, jobSkOk, jobReady, gdgDerive } from './assets/js/game-rules.js?v=__BUILD__';   // 2026-11-23 전직 · 황금 던전 버프 빼기
+import { JOB_SK_KILLS, PULL_NS, RAID_GOLD, NPC_N, setJobSale, jobSaleOn, JOB_SALE, wishCd, wishReadyAt, WOLF_PET, wolfPick, wolfPetOf, SKIN_PRESET, JOB_KING, kwNeedAsk, JOB_OPEN, JOBS, JOB_REQ, JOB_SK, JOB_SKD, jobSkEff, jobSkDef, JOB_AW, jobCost, jobPickCost, jobHad, jobOf, jobOfCls, jobKills, jobSkN, jobSkHas, jobSkReq, jobSkOk, jobReady, gdgDerive } from './assets/js/game-rules.js?v=__BUILD__';   // 2026-11-23 전직 · 황금 던전 버프 빼기
 import { jfxSoftHit, jfxBarrUpdate, jfxBarrStop, jfxBarr, jfxBarrPulse, jfxBarrEnd, jfxLureCast, jfxLureEnd, jfxLure, jfxStreak, jfxBarrCast, jfxGhostStep, jfxPet, SUMMON_SLOTS, JOB_COL, jfxLoad, jfxArt, jfxEmb, jfxLevel, jfxOn, jfxAggro, jfxStormCast, jfxStormHit, jfxAwake, jfxAura, jfxPull, jfxDrawGround, jfxDraw, jfxClear, jfxSanctCast, jfxSanct, jfxSanctEnd, jfxDrag, jfxJudgeCast, jfxJudgeHit, jfxLightSlash, SANCT_R, jfxGraspCast, jfxGrasp, jfxGraspEnd, jfxCurseCast, jfxCurse, jfxCurseHit, jfxHerdCast, jfxHerd, jfxHerdEnd, jfxGustStart, jfxGustTick, jfxGustDraw, jfxWildHit, jfxRide, RIDE_UP } from './assets/js/game-jobfx.js?v=__BUILD__';   // 2026-11-23 전직 스킬 연출 · 소환수 이미지 슬롯
 import { iconize, preloadIcons, fillTextIco, measureTextIco, drawIco, emojiKey, ico, icoImgFlat, setIconOverride } from './assets/js/game-icons.js?v=__BUILD__';
 import { JOB_CENTER, GATHER_AREAS, gatherAreaInRoom, G, PATH, WATER, STONE, SOIL, DOCK, SAND, GRAVEL, FOREST, tileAt, isSolid, noise2, inCore, BUILDINGS as MAP_BUILDINGS, SPOTS, PORTAL, BACK, FISH_AT, PLOTS, BENCHES, NODES, DECO,
@@ -21307,7 +21307,7 @@ function jcSheet(p, keep) {
       foot: bbtn('none', '✨ 전직하기', '준비 중', { wide: true, dis: true }), ready: jcPicReady(p) }, () => {}, keep);
   }
   // 2026-11-23 사용자: 열린 직업을 위로, 잠긴 직업(추후 업데이트)은 아래에 ??? 로 (이름·설명·스킬·아이콘 모두 가림)
-  const cur = jobOf(me), CJ = JOBS[cur], hid = k => !!(JOBS[k].soon || (JOBS[k].dev && !me.admin)) && k !== cur, mine = Object.keys(JOBS).filter(k => JOBS[k].cls === p.cls).sort((a, b) => hid(a) - hid(b));
+  const cur = jobOfCls(me, p.cls), CJ = JOBS[cur], hid = k => !!(JOBS[k].soon || (JOBS[k].dev && !me.admin)) && k !== cur, mine = Object.keys(JOBS).filter(k => JOBS[k].cls === p.cls).sort((a, b) => hid(a) - hid(b));
   const sel = S.jcSel[p.cls] = mine.includes(S.jcSel[p.cls]) ? S.jcSel[p.cls] : mine.includes(cur) ? cur : mine.find(k => !hid(k)) || mine[0], SJ = JOBS[sel];
   const kills = jobKills(me, p.cls), lvOk = me.lv >= JOB_REQ.lv, kOk = kills >= JOB_REQ.kills, ready = lvOk && kOk, cost = jobPickCost(me, sel);   // 2026-11-23 사용자: 직업마다 처음 한 번은 무료
   const emb = (k, big) => hid(k) ? `<span class="jc-emb q${big ? ' big' : ''}">?</span>` : `<span class="jc-emb${big ? ' big' : ''}" style="--jc:${JOBS[k].c}"><img src="assets/img/town/emb-${k}.webp" alt="" draggable="false" onerror="this.replaceWith('${JOBS[k].i}')"></span>`;   // 직업 문양 그림 (사용자 그림)
@@ -21361,7 +21361,7 @@ function jcSheet(p, keep) {
     }
     if (a.startsWith('unl:')) {   // 스킬 하나 해금
       if (S.jcBusy) return; S.jcBusy = 1; reopen();
-      const j = await act('/api/job/unlock', { i: +a.slice(4) }); S.jcBusy = 0;
+      const j = await act('/api/job/unlock', { i: +a.slice(4), cls: p.cls }); S.jcBusy = 0;
       if (j) { S.jcNew = j.got; sfx('levelup'); toast(`🔓 ${j.got.map(k => JOBS[j.job].sk[JOB_SK.findIndex(s => s.id === k)]).join(' · ')} 해금!`); }
       return reopen();
     }

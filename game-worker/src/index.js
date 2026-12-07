@@ -38,7 +38,7 @@ export { Jack };
 import { Heist } from './heist.js';   // 2026-11-26 💰 분수 도둑 사건
 export { Heist };
 import { CLAUDE_OPEN, claudeOn, claudeSet } from './claude-npc.js';   // 2026-11-25
-import { raidDerive, raidExpPure, raidGold, raidRankMul, RAID as RAID_R, setJobSale, jobSaleOn, WOLF_PET, SKIN_PRESET, JOB_OPEN, JOBS, JOB_REQ, JOB_SK, jobCost, jobPickCost, jobHad, jobOf, jobKills, jobSkHas, jobSkReq, jobFix, kwNeedAsk, kwSplit, CLASSES as KW_CLS, gdgDerive } from '../../assets/js/game-rules.js';   // 2026-11-23 전직 · 황금 던전 버프 빼기
+import { raidDerive, raidExpPure, raidGold, raidRankMul, RAID as RAID_R, setJobSale, jobSaleOn, WOLF_PET, SKIN_PRESET, JOB_OPEN, JOBS, JOB_REQ, JOB_SK, jobCost, jobPickCost, jobHad, jobOf, jobOfCls, jobKills, jobSkHas, jobSkReq, jobFix, kwNeedAsk, kwSplit, CLASSES as KW_CLS, gdgDerive } from '../../assets/js/game-rules.js';   // 2026-11-23 전직 · 황금 던전 버프 빼기
 import { bingoAutoAt } from '../../assets/js/game-rules.js';
 import { MW_PARTS, MW_KEY, MW_SKIN, mwLines, mwTier, mwRoll } from '../../assets/js/game-rules.js';   // 2026-12-04 거울 마녀 스킨   // 2026-12-02 빙고 레이스 자동
 import { fishGear, farmGear, gTier, GEAR_LV, repriceLife } from '../../assets/js/game-rules.js';   // 2026-11-29 생활 수입 개편
@@ -1142,14 +1142,15 @@ const GAME = {
     if (JOBS[job].dev && !c._adm) fail(400, `${JOBS[job].n}은(는) 아직 준비 중이에요`);   // 2026-12-03 래피드슈터: 개발자(관리자)만   // 2026-11-23 사용자: 버서커·와일드헌터·서머너 잠금 (테스트 서버에서만 고름)
     townOnly(c); gdgLock(c);
     const J = c.life.jc = { job: '', sk: {}, n: 0, ...(c.life.jc || {}) }; J.sk = { ...(J.sk || {}) };
-    if (J.job === job) fail(400, '이미 그 직업이에요');
+    const cls0 = JOBS[job].cls; J.by = { ...(J.by || {}) };   // 2026-12-07 계열마다 전직 하나 (life.jc.by)
+    if (jobOfCls(c, cls0) === job) fail(400, '이미 그 직업이에요');
     if (c.lv < JOB_REQ.lv) fail(400, `${JOB_REQ.lv}레벨부터 전직할 수 있어요`);
     const cls = JOBS[job].cls, kk = jobKills(c, cls);
     if (kk < JOB_REQ.kills) fail(400, `${CLASSES[cls].n} 무기로 몬스터를 ${JOB_REQ.kills.toLocaleString()}마리 잡아야 해요 (지금 ${kk.toLocaleString()}마리)`);
-    const from = JOBS[J.job] ? J.job : '', cost = jobPickCost(c, job);   // 2026-11-23 사용자: 직업마다 처음 한 번은 무료
+    const from = jobOfCls(c, cls), cost = jobPickCost(c, job);   // 2026-11-23 사용자: 직업마다 처음 한 번은 무료
     if (cost) spend(c, cost, 'jobG');
     J.had = [...new Set([...jobHad(c), job])];
-    J.job = job; J.n = (J.n || 0) + 1; J.at = at;
+    J.job = job; J.by[cls] = job; J.n = (J.n || 0) + 1; J.at = at;
     J.sk[job] = (J.sk[job] | 0) | 1;   // 2026-11-23 사용자: 전직하면 Lv.100 스킬은 해금된 채로 받음
     c.cls = cls; c.hp = Math.min(c.hp, derive(c).maxHp);   // 전직한 계열 무기로 바로 바꿔 듦 (전직 스킬이 켜지게)
     return { job, from, cost, log: ['job', `${from ? JOBS[from].n : '첫 전직'} → ${JOBS[job].n}${cost ? ` −${cost}` : ''}`] };
@@ -1157,7 +1158,7 @@ const GAME = {
   // 전직 스킬 해금: 그 직업 전직관에서 [스킬 해금]. 레벨이 되는 스킬을 순서대로 모두 (비용 없음, 직업마다 영구 저장)
   '/api/job/unlock'(c, b) {
     if (!JOB_OPEN) fail(400, '전직은 준비 중이에요');
-    const j = jobOf(c); if (!j) fail(400, '먼저 전직해 주세요');
+    const j = CLASSES[b.cls] ? jobOfCls(c, b.cls) : jobOf(c); if (!j) fail(400, '먼저 전직해 주세요');   // 2026-12-07 전직관 계열(b.cls)의 전직 스킬
     // 2026-11-23 사용자: 스킬마다 따로 해금 (b.i = 0 Lv.100 · 1 Lv.110, Lv.120은 없앰), 조건은 jobSkReq (스킬 MAX · 전직 뒤 처치 수)
     const i = Number(b.i); if (!Number.isInteger(i) || i < 0 || i >= JOB_SK.length) fail(400, '없는 스킬이에요');
     if (jobSkHas(c, j, i)) fail(400, '이미 배운 스킬이에요');
@@ -2493,18 +2494,18 @@ function cheat(c, k, b, at, env, user) {
   if (k === 'jobreset') { delete L.jc; return { msg: '전직 기록을 지웠어요 (시험용)' }; }
   if (k === 'jobset') {   // 2026-11-24 개발자: 연출 · 비용 · 조건 없이 바로 전직 (Lv.100 스킬은 해금된 채로, 그 계열 클래스로 바꿈)
     const j = String(b.id || ''); if (!Object.hasOwn(JOBS, j)) fail(400, '없는 직업이에요');
-    const J = L.jc = { ...(L.jc || {}) }; J.job = j; J.sk = { ...(J.sk || {}), [j]: (J.sk?.[j] | 0) | 1 }; J.had = [...new Set([...(J.had || []), j])]; J.at = at; c.cls = JOBS[j].cls;
+    const J = L.jc = { ...(L.jc || {}) }; J.job = j; J.by = { ...(J.by || {}), [JOBS[j].cls]: j }; J.sk = { ...(J.sk || {}), [j]: (J.sk?.[j] | 0) | 1 }; J.had = [...new Set([...(J.had || []), j])]; J.at = at; c.cls = JOBS[j].cls;
     return { msg: `${JOBS[j].n}(으)로 바로 전직했어요` };
   }
   if (k === 'jobadd') {   // 2026-11-24 개발자: 지금 직업의 전직 스킬 하나 바로 해금 (조건 없이)
-    const m = /^job:([012])$/.exec(String(b.id || '')), j = L.jc?.job; if (!m || !j) fail(400, '전직한 뒤에 쓸 수 있어요');
+    const m = /^job:([012])$/.exec(String(b.id || '')), j = jobOf(c); if (!m || !j) fail(400, '전직한 뒤에 쓸 수 있어요');
     L.jc = { ...L.jc, sk: { ...(L.jc.sk || {}), [j]: (L.jc.sk?.[j] | 0) | (1 << +m[1]) } };
     return { msg: `전직 스킬 Lv.${[100, 110, 120][+m[1]]}을 바로 배웠어요` };
   }
   if (k === 'skdel') {   // 2026-11-24 개발자: 스킬 하나 빼기 (기본 스킬 = 모은 장 0, 전직 스킬 job:번호 = 해금 지우기)
     const id = String(b.id || ''), s = SKILLS.find(x => x.id === id);
     if (s) { if (L.sk) delete L.sk[id]; return { msg: `${s.n} 스킬을 뺐어요` }; }
-    const m = /^job:([12])$/.exec(id), j = L.jc?.job;
+    const m = /^job:([12])$/.exec(id), j = jobOf(c);
     if (m && j && L.jc.sk?.[j]) { L.jc.sk = { ...L.jc.sk, [j]: L.jc.sk[j] & ~(1 << +m[1]) }; return { msg: `전직 스킬 Lv.${[100, 110, 120][+m[1]]}을 뺐어요` }; }
     fail(400, '없는 스킬이에요');
   }

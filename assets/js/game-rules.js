@@ -462,7 +462,7 @@ export const KINGS = {
 export const enhSum = c => ['sword', 'bow', 'staff', 'hat', 'armor', 'shoes'].reduce((a, k) => a + (c?.enh?.[k] || 0), 0);   // 2026-11-24 강화왕: 6칸 강화 단계 합
 export const PAL_SET = { gold: 5 };   // 직업 세트(팔라딘 · 워록) 4부위를 모두 가지고 그 직업(계열 클래스)으로 사냥할 때 골드 +5%
 export const JOB_KING = { paladin: 'sword', warlock: 'staff', wildhunter: 'bow' };   // 직업 스킨 세트가 있는 직업 → 계열 클래스
-export const palSetOn = c => { const j = c?.life?.jc?.job; return !!(JOB_KING[j] && c.cls === JOB_KING[j] && Array.isArray(c?.hats) && KINGS[j].keys.every(k => c.hats.includes(k))); };
+export const palSetOn = c => { const j = jobOf(c); return !!(JOB_KING[j] && c.cls === JOB_KING[j] && Array.isArray(c?.hats) && KINGS[j].keys.every(k => c.hats.includes(k))); };
 export const FISH_KING = KINGS.fish;
 export const kingNext = (K, hats) => K.keys.find(k => !hats.includes(k));
 export const kingNeed = (K, key) => (K.keys.indexOf(key) + 1) * K.every;
@@ -2070,8 +2070,11 @@ export const jobSkOk = (c, job, i) => !jobSkHas(c, job, i) && jobSkReq(c, job, i
 // 2026-11-23 와일드헌터 동행 늑대: 마을에서 졸졸 따라다님 (나중의 펫과는 다른 것). life.wolf = 1~5, 기본 1 (검은 대장)
 export const WOLF_PET = { n: 5, names: ['검은 늑대', '붉은 늑대', '노란 늑대', '푸른 늑대', '회색 늑대'] };
 export const wolfPick = c => { const v = c?.life?.wolf | 0; return v >= 1 && v <= WOLF_PET.n ? v : 1; };
-export const wolfPetOf = c => (JOB_OPEN && c?.life?.jc?.job === 'wildhunter' && (c.cls || 'sword') === 'bow' ? wolfPick(c) : 0);
-export const jobOf = c => (JOBS[c?.life?.jc?.job] ? c.life.jc.job : '');
+export const wolfPetOf = c => (JOB_OPEN && jobOf(c) === 'wildhunter' ? wolfPick(c) : 0);
+// 2026-12-07 사용자: 전직은 계열(전사 · 궁수 · 마법사)마다 하나씩 동시에 가짐 → life.jc.by = { sword, bow, staff }. 계열을 바꾸면 그 계열의 전직이 따라옴
+//   jobOfCls = 그 계열에 가진 전직, jobOf = 지금 든 계열의 전직. 예전 저장(jc.job 하나)은 jobFix가 by로 옮김 (예전에 가져 봤던 직업도 비어 있는 계열에 넣음)
+export const jobOfCls = (c, cls) => { const J = c?.life?.jc, k = J?.by?.[cls] || (JOBS[J?.job]?.cls === cls ? J.job : ''); return JOBS[k] && JOBS[k].cls === cls ? k : ''; };
+export const jobOf = c => jobOfCls(c, c?.cls || 'sword');
 export const jobKills = (c, cls) => c?.life?.cnt?.['kw_' + cls] || 0;
 // 그 직업으로 전직할 수 있나 (레벨 · 그 계열 무기 처치 수)
 export const jobReady = (c, job) => !!JOBS[job] && c.lv >= JOB_REQ.lv && jobKills(c, JOBS[job].cls) >= JOB_REQ.kills;
@@ -2089,7 +2092,12 @@ export const KW_VER = 3;
 export const kwNeedAsk = c => (c?.life?.kwb || 0) < KW_VER && (c?.life?.cnt?.kills || 0) > 0;
 export function jobFix(c) {
   const L = c.life, J = L?.jc;
-  if (J && JOBS[J.job] && !((J.sk?.[J.job] | 0) & 1)) J.sk = { ...(J.sk || {}), [J.job]: (J.sk?.[J.job] | 0) | 1 };   // 2026-11-23 사용자: 이미 전직한 사람도 Lv.100 스킬 해금
+  if (J && JOBS[J.job] && !((J.sk?.[J.job] | 0) & 1)) J.sk = { ...(J.sk || {}), [J.job]: (J.sk?.[J.job] | 0) | 1 };
+  if (J && !J.by) {   // 2026-12-07 계열마다 전직 하나: 지금 직업 먼저, 비어 있는 계열은 예전에 가져 봤던 직업 (마지막 것)
+    const by = {}; if (JOBS[J.job]) by[JOBS[J.job].cls] = J.job;
+    for (const k of [...(J.had || [])].reverse()) { const cl = JOBS[k]?.cls; if (cl && !by[cl] && !JOBS[k].dev) by[cl] = k; }
+    J.by = by; for (const k of Object.values(by)) J.sk = { ...(J.sk || {}), [k]: (J.sk?.[k] | 0) | 1 };
+  }   // 2026-11-23 사용자: 이미 전직한 사람도 Lv.100 스킬 해금
   if (!L || (L.kwb || 0) >= KW_VER) return;
   if (!((L.cnt?.kills || 0) > 0)) L.kwb = KW_VER;
 }
