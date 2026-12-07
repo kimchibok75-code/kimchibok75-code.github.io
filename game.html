@@ -4062,6 +4062,22 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
   #panel .panel-body.v4 { padding: 12px 14px max(16px, env(safe-area-inset-bottom, 0px)); overscroll-behavior: contain; }
   #panel:not(.open) .panel-body { visibility: hidden; }
 }
+
+/* ───── 2026-12-07 사용자: 화이트톤이 심심 → 색은 아주 조금 (직업 색 한 줄 · 체력/경험치), 대신 바탕 층 · 그림자로 깊이 ───── */
+#panel { background: #f4f5f7; }
+#panel .panel-body.v4 { background: #f4f5f7; }
+#panel .v4-card, #panel .panel-body.v4 .jobnow, #panel .v4-note, #panel #lifeBox .lf2-lvbox, #panel #lifeBox .lf2-list, #panel #lifeBox .lf2-fxbtn, #panel #lifeBox .lf2-guide { border-color: #e6e8eb; box-shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 1px 3px rgba(16, 24, 40, .03); }
+#panel .v4-tabs { background: #e9ebee; }
+#panel .panel-body.v4 .clsbar button { background: #fff; border-color: #e6e8eb; }
+#panel .panel-body.v4 .clsbar button[aria-pressed="true"] { background: #202124; border-color: #202124; color: #fff; box-shadow: 0 2px 6px rgba(16, 24, 40, .18); }
+#panel .panel-body.v4 .jobnow.has { box-shadow: inset 3px 0 0 var(--jc), 0 1px 2px rgba(16, 24, 40, .04); }
+#panel .panel-body.v4 .jobnow .jn-t b { letter-spacing: -.3px; }
+#panel .panel-body.v4 .mepow b { letter-spacing: -1px; }
+#panel .v4-inc button.on { background: #202124; }
+#panel .panel-body.v4 #statRows .plus:not(:disabled) { background: #fff; border-color: #cfd3d8; color: #202124; box-shadow: 0 1px 1px rgba(16, 24, 40, .05); }
+#panel .panel-body.v4 #statRows .plus:not(:disabled):active { background: #f1f2f4; }
+#panel .panel-body.v4 .me { background: #fff; border: 1px solid #e6e8eb; border-radius: 14px; padding: 10px 11px; box-shadow: 0 1px 2px rgba(16, 24, 40, .04); }
+#panel .panel-body.v4 #meCanvas { background: #f4f5f7; }
 @media (max-width: 345px) {
   #panel .panel-body.v4 { padding-inline: 10px; }
   #panel .panel-body.v4 > .me { grid-template-columns: 65px minmax(0, 1fr) auto; gap: 8px; } #panel .panel-body.v4 #meCanvas { width: 65px; height: 75px; }
@@ -17619,7 +17635,7 @@ function jobHeadHtml(right) {   // 지금 계열 + 전직 직업 한 줄 (전투
   return `${emb}<span class="jn-t"><small>${right === '직업 관리 ›' ? '현재 직업' : '스킬 보기'} · ${V4_CN[c]}</small><b>${on ? J.n : J ? `${J.n}은 ${V4_CN[J.cls]}일 때만` : '전직 전'}</b></span><span class="jn-s">${right}</span>`;
 }
 function renderCls() {
-  { const el = $('#jobNow'); if (el) { el.innerHTML = jobHeadHtml('직업 관리 ›'); el.className = 'jobnow'; }
+  { const el = $('#jobNow'), jc = JOB_OPEN && JOBS[jobOf(me)]?.c; if (el) { el.innerHTML = jobHeadHtml('직업 관리 ›'); el.className = 'jobnow' + (jc ? ' has' : ''); el.style.setProperty('--jc', jc || '#9aa0a8'); }
     const sh = $('#skHead'); if (sh) { sh.innerHTML = jobHeadHtml(JOB_OPEN && JOBS[jobOf(me)]?.cls === (me.cls || 'sword') ? '전직 스킬' : ''); } }
   $('#clsBar').innerHTML = Object.entries(CLASSES).map(([k, c]) => `<button type="button" data-cls="${k}" aria-pressed="${me.cls === k}"><span class="cn">${c.i} ${V4_CN[k]}</span></button>`).join('');
   iconize($('#clsBar'));
