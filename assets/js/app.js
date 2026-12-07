@@ -162,7 +162,7 @@ document.addEventListener('error', e => { const t = e.target; if (t.tagName === 
 const vidCard = (v, size = 'md') => `
   <button class="vid ${size === 'lg' ? 'big' : ''}" data-id="${esc(v.id)}" data-short="${v.short ? 1 : ''}" data-title="${esc(v.title)}">
     <div class="thumb">${thumbTag(v, size)}${isNew(v) ? '<span class="badge new">NEW</span>' : ''}</div>
-    <div class="info"><div class="title">${esc(v.title)}</div><div class="sub">조회수 ${num(v.views)}회 · ${ago(v.published)}</div></div>
+    <div class="info"><div class="title">${esc(v.title)}</div><div class="sub"><span>조회수 ${num(v.views)}회</span><i> · </i><span>${ago(v.published)}</span></div></div>
   </button>`;
 function renderVideos() {
   const area = $('#videoArea');

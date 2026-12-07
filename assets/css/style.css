@@ -907,3 +907,10 @@ mark { background: rgba(255, 179, 71, .35); color: inherit; border-radius: 3px; 
 @media (max-width: 600px) {
   .mrow .mdesc { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
 }
+
+/* 2026-12-07 홈 영상 카드 · 휴대폰: 모드 분류 칩(.sub)의 여백 · 줄바꿈 금지가 덮어써서 조회수 줄이 밀려 잘리던 것 */
+@media (max-width: 600px) {
+  .vid .sub { padding: 0; border: 0; border-radius: 0; background: none; white-space: normal; font-weight: 500; font-size: 12.5px; line-height: 1.4; display: flex; flex-wrap: wrap; column-gap: 6px; }
+  .vid .sub i { display: none; }
+  .vid .sub span { white-space: nowrap; }
+}
