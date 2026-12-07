@@ -6951,7 +6951,7 @@ function drawSunLight(now, WP, HP) {
 }
 function renderZone(a, now) {
   const z = S.zoom, ox = pxR(W / 2 - cam.x * z), oy = pxR(H / 2 - cam.y * z), fish = a.kind === 'fish', WP = a.W * T, HP = a.H * T;
-  const OC = fish && (a.ocean ||= makeOcean(WP, HP));   // 2026-12-07 사용자가 준 바다 배경 (절차 생성, 12초 주기로 일렁임)
+  const OC = fish && (a.ocean ||= makeOcean(WP, HP, { base: '#4AA6D2', light: '#8ACFEA', dark: '#3A92C6', glint: '#AEE2F2' }));   /* 2026-12-07 사용자: 마을 바다 색처럼 조금 더 밝게 */   // 2026-12-07 사용자가 준 바다 배경 (절차 생성, 12초 주기로 일렁임)
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = fish ? OC.base : '#7fbc59'; ctx.fillRect(0, 0, W, H);
   ctx.setTransform(DPR * z, 0, 0, DPR * z, ox * DPR, oy * DPR); ctx.imageSmoothingEnabled = true;
   if (fish) OC.draw(ctx, now / 1000); else ctx.drawImage(a.ground, 0, 0, WP, HP);
@@ -6966,7 +6966,7 @@ function renderZone(a, now) {
   drawTool(); if (fish) { drawRods([me], now); } else drawSunLight(now, WP, HP);
   nameTag(me, now); drawSpaceHint(now); drawTownFloats();
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);   // 화면 가장자리 은은하게 어둡게
-  const vg = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .35, W / 2, H / 2, Math.max(W, H) * .75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, fish ? 'rgba(5,25,50,.35)' : 'rgba(80,50,0,.2)'); ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+  const vg = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .35, W / 2, H / 2, Math.max(W, H) * .75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, fish ? 'rgba(10,50,90,.16)' : 'rgba(80,50,0,.2)'); ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
 }
 // 바다에 던질 찌 자리: 누른 쪽으로, 배 밖의 바다 (배가 넓어서 5.5칸까지)
 function zoneBobber(a, px, py) {
