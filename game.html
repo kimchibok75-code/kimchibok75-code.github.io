@@ -6097,7 +6097,7 @@ const SIGN_W = 30, SIGN_H = Math.round(SIGN_W * 203 / 160);
 const SIGN_OFF = { fishshop: [-1.4, .7], farmshed: [-2.3, .7], smith: [-2.5, .8], hall: [-2.5, .8], cafe: [-2.4, .8] };   // 2026-11-20 대장간·마을회관·카페·텃밭 창고는 조금 왼쪽으로
 function signSprite(s) {
   const art = ART[s.art];
-  const im = art || ART.sign, w = art ? (/seamouth|sunfarm/.test(s.art) ? 116 : 86) : SIGN_W, h = art ? Math.round(w * im.height / im.width) : SIGN_H;
+  const im = art || ART.sign, w = art ? (/seamouth|sunfarm/.test(s.art) ? 92 : 86) : SIGN_W, h = art ? Math.round(w * im.height / im.width) : SIGN_H;
   return { w, h, sp: sprite('sign:' + (art ? s.art : 'common'), w + BP * 2, h + BP * 2, w / 2 + BP, h + BP,
     g => inkImage(g, im, -w / 2, -h, w, h, art ? 2 : 2.4)) };
 }
@@ -21265,8 +21265,8 @@ $('#townBtn').onclick = () => {
   const gatherPlaces = [
     ['🌳', '깊은 숲', 'smallforest'],
     ['🪨', '바위 골짜기', 'rockvalley'],
-    ['⛵', '바다 낚시', 'seamouth'],   // 2026-12-07 강과 바다가 만나는 곳
-    ['🌻', '햇살 밭', 'sunfarm'],      // 2026-12-07 따듯한 햇살이 비추는 밭
+    ['⛵', '강 바다', 'seamouth'],   // 2026-12-07 강과 바다가 만나는 곳
+    ['🌻', '따듯 밭', 'sunfarm'],      // 2026-12-07 따듯한 햇살이 비추는 밭
   ];
   const all = { ...Object.fromEntries([...PLACES, ...gatherPlaces].map(z => [z[1], z])), ...(myHouse() ? { '내 집': ['🏠', '내 집', ...houseDoor(myHouse())] } : {}), ...(JOB_OPEN ? { '전직': ['🎖️', '전직', 0, 0] } : {}), '거울': ['🪞', '거울', 0, 0] };   // 2026-12-05 사용자: 거울 마녀의 거울 바로가기
   const GROUPS = [['⚔️ 성장 · 전투', '사냥', '던전', '전직', '가챠', '강화', '거울', '쉼터', '스킨', '도감', '이벤트'], ['🌱 생활', '낚시', '텃밭', '벌목', '채석', '공방', '세공소', '레스토랑', '카페', '경매장', '길드'], ['🏘️ 마을', '광장', '회관', '내 집', ...gatherPlaces.map(([, name]) => name)], ['🏆 순위 · 게시판', '낚시순위', '농사순위', '사냥순위', '건의', '가이드']];   // 2026-12-02 사용자: 생활 구역 묶음
