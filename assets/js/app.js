@@ -94,7 +94,7 @@ function renderLive() {
     $('#liveSub').textContent = [l.category, l.viewers != null ? `시청자 ${num(l.viewers)}명` : '', l.openDate ? `${hhmm(l.openDate)} 시작` : ''].filter(Boolean).join(' · ');
   } else {
     $('#liveState').textContent = '지금은 방송 중이 아니에요';
-    $('#liveTitle').textContent = last ? `지난 방송 · ${last.title}` : '치지직 방송국';
+    $('#liveTitle').innerHTML = last ? `<span class="pc-only">지난 방송 · </span>${esc(last.title)}` : '치지직 방송국';   // 2026-12-07 휴대폰은 '지난 방송 ·' 없이 제목만
     $('#liveSub').textContent = last ? `${ago(last.end)} · ${dur(last.end - last.start).replace(/:\d\d$/, '').replace(':', '시간 ')}분 방송${last.category ? ` · ${last.category}` : ''}` : '';
   }
   tickBoard();
