@@ -22802,9 +22802,8 @@ const DX = { tg: '전체', bg: '전체' };
 // 캐릭터창의 칭호 버튼 → 도감 센터로
 async function goDex(tab) {
   const b = BUILDINGS.find(x => x.id === 'dex'); S.btab.dex = tab;
-  if (HT || RD || me.room) return toast('📖 칭호·뱃지는 마을의 도감 센터에서 바꿔요');   // 2026-11-22 레이드·빙고·던전 중에도 못 감 (사용자 요청)
-  if (!await ask('칭호·뱃지는 도감 센터에서 바꿔요.\n도감 센터로 갈까요?', { title: '📖 도감 센터', ok: '가기', no: '닫기' })) return;
-  closePanel(); teleport((b.door.x + .5) * T, (b.door.y + .7) * T); setTimeout(() => openBuilding(b), 350);
+  if (RD) return toast('📖 레이드 · 빙고 중에는 도감 센터를 열 수 없어요');   // 2026-12-07 사용자: 묻지 말고 그 자리에서 바로 도감 센터 창 (레이드 · 빙고 등 RD 맵만 빼고)
+  openBuilding(b);
 }
 // 물고기·스킨 도감 효과 칸 (5개마다)
 function dexHero(k) {
