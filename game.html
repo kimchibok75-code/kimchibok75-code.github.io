@@ -6915,10 +6915,6 @@ function drawZoneSea(a, now) {
     if (!deco) continue; const p = (t * .5 + s.ph * .37) % 1; ctx.save(); ctx.globalAlpha = (1 - p) * .45; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.ellipse(x, y, 9 + p * 18, (9 + p * 18) * .45, 0, 0, 7); ctx.stroke(); ctx.restore();
   }
   if (!deco) return;
-  // 가끔 뛰어오르는 물고기
-  { const cyc = 6.5, n = Math.floor(t / cyc), k = (t % cyc) / 1.1, h = Math.sin(n * 91.7) * 43758.5; const r1 = h - Math.floor(h), ang = r1 * 6.28, x = 11 * T + Math.cos(ang) * 7.4 * T, y = 9 * T + Math.sin(ang) * 5 * T;
-    if (k < 1 && !onBoatBox(x, y)) { const jy = Math.sin(k * Math.PI) * 30, dir = r1 > .5 ? 1 : -1; ctx.save(); ctx.translate(x + (k - .5) * 34 * dir, y - jy); ctx.rotate(dir * (k - .5) * 2.2); ctx.scale(dir, 1); ctx.fillStyle = '#c9dbe6'; ctx.strokeStyle = '#1b2a36'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.ellipse(0, 0, 9, 3.6, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-8, 0); ctx.lineTo(-14, -4); ctx.lineTo(-14, 4); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
-    if (k < 1.6) { for (const kk of [0, 1]) { const q = Math.max(0, k - kk * .9); if (q <= 0 || q > .7) continue; ctx.save(); ctx.globalAlpha = (.7 - q) * 1.2; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6; const sx = x + (kk ? 17 : -17) * (r1 > .5 ? 1 : -1); ctx.beginPath(); ctx.ellipse(sx, y, 5 + q * 22, (5 + q * 22) * .45, 0, 0, 7); ctx.stroke(); ctx.restore(); } } }
 }
 function drawZoneBoat(now) {
   const im = ART['ferry-h']; const w = BOAT_H.w * T, h = im ? w * im.height / im.width : 6 * T, x = BOAT_H.x * T, y = BOAT_H.y * T, bob = GFX_LOW ? 0 : Math.sin(now / 900) * 1.2;
@@ -6926,12 +6922,6 @@ function drawZoneBoat(now) {
   if (GFX.deco) { const t = now / 1000; ctx.save(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; for (let j = 0; j < 3; j++) { const k = (t * .3 + j / 3) % 1; ctx.globalAlpha = (1 - k) * .5; ctx.beginPath(); ctx.ellipse(x + w / 2, y + h * .58, w * (.52 + k * .1), h * (.5 + k * .16), 0, 0, 7); ctx.stroke(); } ctx.restore(); }
   if (im) inkImage(ctx, im, x, y + bob, w, h, 2.6);
   else { ctx.fillStyle = '#8a5a32'; rr(ctx, x, y, w, h, 40); ctx.fill(); }
-}
-function drawZoneSky(now, WP, HP) {   // 갈매기 (그림자는 바다 위에)
-  if (!GFX.deco) return; const t = now / 1000;
-  for (let i = 0; i < 3; i++) { const sp = 34 + i * 9, x = ((t * sp + i * 260) % (WP + 200)) - 100, y = (2.2 + i * 4.2) * T + Math.sin(t * .6 + i) * 18, fl = Math.sin(t * 6 + i * 2);
-    ctx.save(); ctx.globalAlpha = .18; ctx.fillStyle = '#062a46'; ctx.beginPath(); ctx.ellipse(x + 30, y + 46, 9, 3, 0, 0, 7); ctx.fill(); ctx.restore();
-    ctx.save(); ctx.translate(x, y); ctx.strokeStyle = '#2a2f36'; ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-11, -fl * 4); ctx.quadraticCurveTo(-5, -6 - fl * 3, 0, 0); ctx.quadraticCurveTo(5, -6 - fl * 3, 11, -fl * 4); ctx.stroke(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2; ctx.stroke(); ctx.restore(); }
 }
 // 🌾 햇살 밭 움직이는 것 · 꾸밈
 const SUN_DECO = [...[1.2, 3.4, 5.6, 7.8, 10, 12.2, 14.4, 16.6, 18.8].map((x, i) => ({ x, y: 0, k: ['round', 'birch', 'maple', 'cherry', 'pine'][i % 5], s: .95 + (i % 3) * .08 })),
@@ -6973,7 +6963,7 @@ function renderZone(a, now) {
   ctx.strokeText('← 마을', lx, ly); ctx.fillText('← 마을', lx, ly);
   items.push({ y: me.y, f: () => drawCharC(me, me.x, me.y + 6, clock + (me.seed || 0)) });
   items.sort((p, q) => p.y - q.y).forEach(o => o.f());
-  drawTool(); if (fish) { drawRods([me], now); drawZoneSky(now, WP, HP); } else drawSunLight(now, WP, HP);
+  drawTool(); if (fish) { drawRods([me], now); } else drawSunLight(now, WP, HP);
   nameTag(me, now); drawSpaceHint(now); drawTownFloats();
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);   // 화면 가장자리 은은하게 어둡게
   const vg = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .35, W / 2, H / 2, Math.max(W, H) * .75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, fish ? 'rgba(5,25,50,.35)' : 'rgba(80,50,0,.2)'); ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
