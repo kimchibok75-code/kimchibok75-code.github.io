@@ -12,16 +12,11 @@ if al.min() > 200:   # 바탕이 흰색이면 가장자리에서 이어진 흰 �
     wh = (np.minimum(np.minimum(r, g), b) > 236)
     lab, n = ndimage.label(wh); edge = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
     al = np.where(np.isin(lab, list(edge)), 0, 255)
-fg = ndimage.binary_closing(al > 120, iterations=6)
-fg = ndimage.binary_fill_holes(fg)
-lab, n = ndimage.label(fg); sizes = ndimage.sum(fg, lab, range(1, n + 1))
-big = sorted([i + 1 for i, s in enumerate(sizes) if s > fg.size * .02], key=lambda i: np.where(lab == i)[1].mean())
-assert len(big) >= 2, f'팻말 2개를 못 찾았어요 ({len(big)})'
-for name, i in zip(['sign-seamouth', 'sign-sunfarm'], big[:2]):
-    m = ndimage.binary_dilation(lab == i, iterations=2)
-    soft = np.array(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1)))
-    out = a.copy(); out[..., 3] = np.minimum(al, soft)
-    ys, xs = np.where(m); box = (max(0, xs.min() - 2), max(0, ys.min() - 2), xs.max() + 3, ys.max() + 3)
-    c = Image.fromarray(out.astype(np.uint8)).crop(box); s = 420 / max(c.size)
+# 두 팻말 사이 빈 세로줄에서 나눔 (해의 햇살처럼 떨어진 작은 조각도 그 팻말에 같이 들어가게)
+col = (al > 60).sum(0); W = al.shape[1]; mid = W // 4 + int(np.argmin(col[W // 4: W * 3 // 4]))
+for name, (x0, x1) in zip(['sign-seamouth', 'sign-sunfarm'], [(0, mid), (mid, W)]):
+    sub = a[:, x0:x1].copy(); sa = np.where(al[:, x0:x1] > 8, al[:, x0:x1], 0); sub[..., 3] = sa
+    ys, xs = np.where(sa > 60); box = (max(0, xs.min() - 3), max(0, ys.min() - 3), xs.max() + 4, ys.max() + 4)
+    c = Image.fromarray(sub.astype(np.uint8)).crop(box); s = 420 / max(c.size)
     c = c.resize((round(c.size[0] * s), round(c.size[1] * s)), Image.LANCZOS)
-    c.save(f'assets/img/town/{name}.webp', quality=94); print(name, c.size)
+    c.save(f'assets/img/town/{name}.webp', quality=94); print(name, c.size, 'cut at', mid)
