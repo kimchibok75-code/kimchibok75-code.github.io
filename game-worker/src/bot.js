@@ -7,7 +7,8 @@
 import { BOT_STYLE } from './bot-style.js';
 import { LINES_G, GAMER_TAIL, gamerize } from './bot-gamer.js';   // 2026-12-05 사람 게이머 말투
 import { FIELDS, POTS, GACHA, PULL_NS, gachaCostN, gachaCap, skCostN, skAllMax, itemPower, SLOTS, ENH_COST, ENH_MAX, enhNeed, wishCost, wishReadyAt,
-  HATS, EYE_SKINS, SUITS, WSKINS, HAIRS, HAIR_COLORS, TAG_COLORS, RAID, RAID_BOSS, derive, LV_CAP, itemName, guideProg, T, BADGES, hasBadge, CLASSES, AURA_SETS, auraOk, JOBS, JOB_OPEN, JOB_SK, jobOf, jobReady, jobHad, jobPickCost, jobSkOk, jobKills, JOB_REQ } from '../../assets/js/game-rules.js';
+  HATS, EYE_SKINS, SUITS, WSKINS, HAIRS, HAIR_COLORS, TAG_COLORS, RAID, RAID_BOSS, derive, LV_CAP, itemName, guideProg, T, BADGES, hasBadge, CLASSES, AURA_SETS, auraOk, JOBS, JOB_OPEN, JOB_SK, jobOf, jobReady, jobHad, jobPickCost, jobSkOk, jobKills, JOB_REQ, FISH_SHOP, HOES, FERTS, INCENSE, GEAR_LV } from '../../assets/js/game-rules.js';
+import { TOOL_KIND, toolNext } from '../../assets/js/game-life.js';
 import { NODES, FISH_AT, waterIn } from '../../assets/js/game-map.js';
 import { guildItem, guildQty } from '../../assets/js/game-guild.js';
 import { canHouseD, DW, DH } from '../../assets/js/game-dong.js';
@@ -171,6 +172,7 @@ export async function botTick(env, store) {
   if (S.jail) { S.jail = 0; S.mode = ''; S.x = 40 * 32; S.y = 34 * 32; await say(env, u, C.row, '드디어 출소했어요! 착하게 살게요 🙇'); }
 
   // 2) 성장 (사냥 중에도 됨): 능력치 · 물약 · 뽑기 · 강화 · 스킬 · 분수
+  C.c.gold -= await lifeUp(env, u, S, S.gdKeep ? { ...C.c, gold: Math.max(0, C.c.gold - S.gdKeep) } : C.c, t);   // 2026-12-07 사용자: 낚싯대 · 미끼 · 호미 · 비료 · 향로 · 도끼 · 곡괭이도 올림
   const jp = await grow(env, u, S.gdKeep ? { ...C.c, gold: Math.max(0, C.c.gold - S.gdKeep) } : C.c, t);   // 길드 의뢰 보상으로 모으는 골드는 안 씀
   if (jp) { await new Promise(z => setTimeout(z, 4000)); await heistAct(env, u, S, await charOf(env, u), now()); }   // 2026-12-05 잭팟이면 바로 고름 (예전엔 첫 사건 번호만 기억해서 두 번째부터 못 고르고 60초 뒤 자동 정직)
   await jobTick(env, u, S, (await charOf(env, u)).c, t);
@@ -326,6 +328,20 @@ export async function jobTick(env, u, S, c, t) {
   S.jobKeep = t + rnd(10, 20) * 3600e3; S.mode = ''; S.until = 0;
   await act(env, u, '/api/preset/use', { i: CLS_PRE[JOBS[g].cls] });
   C = await charOf(env, u); await say(env, u, C.row, pick([`${ro(JOBS[g].n)} 전직했어요!! ${JOBS[g].i || ''} 축하해 주세요 🎉`, `이제 저 ${ye(JOBS[g].n)}! ${JOBS[g].i || ''} 멋지죠?`, `전직 성공! ${JOBS[g].n} 클로드 출격합니다 ${JOBS[g].i || ''}`]));
+}
+
+// 2026-12-07 사용자: 생활 장비 · 향로 레벨업도 챙김 (20분에 한 번 살펴봄, 한 번에 가진 골드의 30%까지만, 조건은 서버가 다시 확인)
+async function lifeUp(env, u, S, c, t) {
+  if (t < (S.upAt || 0)) return 0; S.upAt = t + 20 * 60e3;
+  const L = c.life || {}, got = []; let g = c.gold;
+  const ok = cost => cost > 0 && cost <= g * .3;
+  const tryUp = async (path, b, cost, name) => { if (!ok(cost)) return; const r = await act(env, u, path, b); if (!r.error) { g -= cost; got.push(name); } };
+  for (const k of ['rod', 'bait']) { const S2 = FISH_SHOP[k], l = L.fish?.[k] || 0; if (l < S2.cost.length && (c.lv || 1) >= GEAR_LV[l + 1]) await tryUp('/api/fish/shop', { k }, S2.cost[l], k === 'rod' ? '낚싯대' : '미끼'); }
+  for (const [k, T] of [['hoe', HOES], ['fert', FERTS]]) { const l = L.farm?.[k] || 0; if (l < T.length - 1 && (c.lv || 1) >= GEAR_LV[l + 1] && (L.cnt?.crops || 0) >= T[l + 1][5]) await tryUp('/api/farm/shop', { k }, T[l + 1][4], k === 'hoe' ? '호미' : '비료'); }
+  for (const k of Object.keys(TOOL_KIND)) { let N; try { N = toolNext(c, k); } catch { continue; } if (!N || N.max || N.lock || N.need?.some(x => !x[3])) continue; await tryUp('/api/tool/up', { k }, N.next?.gold || 0, TOOL_KIND[k].n); }
+  const il = L.inc || 0; if (!c.hunt && il < INCENSE.max) { const [gold, need, lvNeed] = INCENSE.lv[il]; if (c.lv >= lvNeed && (L.cnt?.kills || 0) >= need) await tryUp('/api/hunt/incense', {}, gold, '향로'); }
+  if (got.length) { const C = await charOf(env, u); await say(env, u, C.row, pick([`${got.join(' · ')} 레벨업 했어요! ✨`, `${got.join(' · ')} 올렸어요! 이제 더 잘할 거예요 ^^7`, `골드 모아서 ${got.join(' · ')} 강화 완료! 뿌듯 ^^`])); }
+  return c.gold - g;
 }
 
 async function grow(env, u, c, t) {
