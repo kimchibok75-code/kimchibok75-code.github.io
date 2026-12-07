@@ -1,5 +1,5 @@
 {
-  "updatedAt": 1796626340496,
+  "updatedAt": 1796626394116,
   "categories": [
     {
       "key": "김치복제작",
@@ -4126,38 +4126,6 @@
       }
     },
     {
-      "id": "중세-3448488157",
-      "steamId": "3448488157",
-      "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3448488157",
-      "name": "Medieval Trader Airships (Legacy)",
-      "desc": "정착지에 비행선 상선이 방문함, 가끔 추락 이벤트도 발생함",
-      "category": "중세",
-      "section": "컨텐츠 확장 & 보강 모드",
-      "version": "1.6",
-      "kind": "mod",
-      "order": 25,
-      "source": "manual",
-      "addedAt": 1794567577771,
-      "steam": {
-        "title": "Medieval Trader Airships (Legacy) (Discontinued)",
-        "preview": "https://images.steamusercontent.com/ugc/15053719537876024103/0661ED5783249AF66433DD28693879F31953DAD1/",
-        "subs": 48389,
-        "current": 14786,
-        "favorited": 965,
-        "views": 33219,
-        "tags": [
-          "Mod",
-          "1.6",
-          "1.5"
-        ],
-        "created": 1742497086000,
-        "updated": 1774711181000,
-        "size": 16041536,
-        "collection": false,
-        "summary": "This is a legacy version of Medieval Trader Airships that I am leaving as-is so as to preserve existing saves. This version of the mod will not be updated past Rimworld 1.6. If you want the updated version - requires a n"
-      }
-    },
-    {
       "id": "중세-3017163907",
       "steamId": "3017163907",
       "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3017163907",
@@ -5788,39 +5756,6 @@
       }
     },
     {
-      "id": "중세-3302419308",
-      "steamId": "3302419308",
-      "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3302419308",
-      "name": "Medieval Overhaul: Air Vehicles",
-      "desc": "열기구와 비행선 두 가지 중세 탈것을 추가",
-      "category": "중세",
-      "section": "탈 것 모드",
-      "version": "1.6",
-      "kind": "mod",
-      "order": 75,
-      "source": "manual",
-      "addedAt": 1794567577771,
-      "steam": {
-        "title": "(Deprecated)Medieval Overhaul: Air Vehicles",
-        "preview": "https://images.steamusercontent.com/ugc/2512530792932104504/5B004672AD14F2B4D6233407277B6A150D0E2AEF/",
-        "subs": 69960,
-        "current": 24336,
-        "favorited": 1580,
-        "views": 56750,
-        "tags": [
-          "Mod",
-          "1.5",
-          "1.4",
-          "1.6"
-        ],
-        "created": 1722725991000,
-        "updated": 1756612566000,
-        "size": 1486931,
-        "collection": false,
-        "summary": "This mod is no longer maintained; it is recommended to use Transport Airships instead. 该模组已停止维护，建议使用Transport Airships ================================================== Added two medieval vehicles: Hot Air Balloon and A"
-      }
-    },
-    {
       "id": "중세-3177395100",
       "steamId": "3177395100",
       "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3177395100",
@@ -7105,6 +7040,70 @@
         "size": 12852939,
         "collection": false,
         "summary": "치지직·유튜브 생방송의 채팅과 후원이 림월드 안에서 바로 실행됩니다. [시작하기] - 하단 바 '연동 설정' 버튼(메뉴 왼쪽)을 누르고, 방송 주소를 붙여 넣으면 자동 연결 [채팅] - 내 닉네임과 같은 정착민 머리 위에 말풍선으로 표시 - ㅋㅋ·ㅠㅠ 같은 말은 이모지로, '기분업·기분다운'은 정착민 기분에 반영 - !정보: 내 정착민 정보창 띄우기 [후원·채팅으로 실행하는 기능] - 시청자"
+      }
+    },
+    {
+      "id": "중세-3678496250",
+      "steamId": "3678496250",
+      "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3678496250",
+      "name": "Medieval Trader Airships",
+      "desc": "정착지에 비행선 상선이 방문함, 가끔 추락 이벤트도 발생함 (1.7 새 판, 예전 세이브와 안 맞아 새 게임 권장)",
+      "category": "중세",
+      "section": "컨텐츠 확장 & 보강 모드",
+      "version": "1.7",
+      "kind": "mod",
+      "order": 25,
+      "source": "manual",
+      "addedAt": 1796626393761,
+      "steam": {
+        "title": "Medieval Trader Airships",
+        "preview": "https://images.steamusercontent.com/ugc/15504623207211564827/0661ED5783249AF66433DD28693879F31953DAD1/",
+        "subs": 18654,
+        "current": 7678,
+        "favorited": 362,
+        "views": 9938,
+        "tags": [
+          "Mod",
+          "1.7",
+          "1.6"
+        ],
+        "created": 1772631486000,
+        "updated": 1791991947000,
+        "size": 10813512,
+        "collection": false,
+        "summary": "This is an updated version of Medieval Trader Airships with a modernized assembly that does not play well with existing saves. This is the version of the mod that will be updated past Rimworld 1.6. If you want the previo"
+      }
+    },
+    {
+      "id": "중세-3695137672",
+      "steamId": "3695137672",
+      "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3695137672",
+      "name": "Medieval Transport Airships",
+      "desc": "직접 만들어 타고 다니는 개인용 소형 비행선을 추가 (Air Vehicles 대신 쓰는 1.7 판)",
+      "category": "중세",
+      "section": "탈 것 모드",
+      "version": "1.7",
+      "kind": "mod",
+      "order": 75,
+      "source": "manual",
+      "addedAt": 1796626394116,
+      "steam": {
+        "title": "Medieval Transport Airships",
+        "preview": "https://images.steamusercontent.com/ugc/10644786800389744946/3FC274D997C4AF1456E6317DF93D7C548D45C1DE/",
+        "subs": 13628,
+        "current": 5881,
+        "favorited": 439,
+        "views": 11149,
+        "tags": [
+          "Mod",
+          "1.7",
+          "1.6"
+        ],
+        "created": 1774804277000,
+        "updated": 1791991995000,
+        "size": 8206408,
+        "collection": false,
+        "summary": "Description This mod introduces smaller, personal transport versions of the airships from Medieval Trader Airships. Adds the following: \"Botcher\" transport airship. \"Airo\" transport airship. \"Aoba\" transport airship. \"He"
       }
     }
   ],
