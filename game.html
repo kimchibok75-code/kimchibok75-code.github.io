@@ -6978,6 +6978,7 @@ function sunPlotsDraw(a, now) {   // 2026-12-07 사용자 밭 맵: 칸마다 2�
     const p = P[i], st = plotStage(p, t), c = farmCell(i); if (st === 'empty') continue;
     const k = Math.min(1, (t - p.at) / Math.max(1, p.r - p.at)), growth = GFX_LOW ? (st === 'sprout' ? .2 : st === 'grow' ? .65 : 1) : k;
     for (let r = 0; r < 2; r++) for (let q = 0; q < 4; q++) cropPlant((c.x + 18 + q * 36 + (r ? 2 : 0)) * K, (c.y + 30 + r * 34) * K, st, growth, q + r * 4, now);
+    if (st !== 'ready') { const bx = (c.x + 14) * K, bw = (c.w - 28) * K, by = (c.y + c.h - 6) * K; ctx.fillStyle = 'rgba(31,42,58,.55)'; rr(ctx, bx, by, bw, 5, 2.5); ctx.fill(); ctx.fillStyle = '#8af07a'; rr(ctx, bx + 1, by + 1, (bw - 2) * k, 3, 1.5); ctx.fill(); }   // 2026-12-07 사용자: 자라는 진행도 (작물 아래)
     if (st === 'ready' && !GFX_LOW && Math.sin(now / 250 + i) > .6) { ctx.fillStyle = '#fff6b0'; starPath(ctx, (c.x + c.w - 10) * K, (c.y + 8) * K, 4); ctx.fill(); }
   }
   const sel = SUNB.sel; if (sel && now - sel.t < 1400) { const c = farmCell(sel.i); ctx.save(); ctx.strokeStyle = '#ffe6a3'; ctx.lineWidth = 2.4; ctx.globalAlpha = .9 * (1 - (now - sel.t) / 1400); ctx.beginPath(); ctx.roundRect((c.x + 3) * K, (c.y + 3) * K, (c.w - 6) * K, (c.h - 6) * K, 7); ctx.stroke(); ctx.restore(); }
