@@ -803,19 +803,20 @@ export const gatherAreaInRoom = room => GATHER_AREAS.find(a => a.room === room);
   for (let x = 72; x < MW; x++) for (let y = 47; y <= 49; y++) if (tileAt(x, y) === PATH) solid[y * MW + x] = 0;
 }
 // 두 구역의 모양 (칸 단위, 구역 안 좌표)
-export const SEA_BOAT = { x0: 9, x1: 13, y0: 4, y1: 14 };   // 나룻배 위 걸을 수 있는 칸 (x0 ≤ x < x1, y0 ≤ y < y1)
+export const SEA_BOAT = { x0: 5, x1: 17, y0: 7, y1: 11 };   // 나룻배(가로 그림) 위 걸을 수 있는 칸 (x0 ≤ x < x1, y0 ≤ y < y1)
+const SEA_HULL = { x0: 4, x1: 18, y0: 6, y1: 12 };   // 배 그림이 덮는 칸 (찌를 못 던짐)
 export const SUN_PLOTS = Array.from({ length: 16 }, (_, i) => ({ i, x: 5.4 + (i % 4) * 2.9, y: 3.4 + Math.floor(i / 4) * 2.35 }));   // 밭 칸 가운데 (칸 단위)
 export const SUN_BED = { w: 2.4, h: 1.55 };   // 밭 한 칸 크기 (칸 단위)
 for (const area of GATHER_AREAS) {
   if (area.kind === 'fish') {
-    const W = 22, H = 18, B = SEA_BOAT, on = (x, y) => x >= B.x0 && x < B.x1 && y >= B.y0 && y < B.y1;
+    const W = 22, H = 18, B = SEA_BOAT, on = (x, y) => x >= B.x0 && x < B.x1 && y >= B.y0 && y < B.y1, hull = (x, y) => x >= SEA_HULL.x0 && x < SEA_HULL.x1 && y >= SEA_HULL.y0 && y < SEA_HULL.y1;
     Object.assign(area, { W, H, town: false, nodes: [], upper: [], at: new Map(), baseGround: WATER,
-      tileAt: (x, y) => (on(x, y) ? DOCK : WATER), water: (x, y) => x >= 0 && y >= 0 && x < W && y < H && !on(x, y),
-      spawn: [11, 12.4], exitY: 13.55, bad: (x, y) => !on(x, y), leave: (x, y) => y > 13.55 });
+      tileAt: (x, y) => (on(x, y) ? DOCK : WATER), water: (x, y) => x >= 0 && y >= 0 && x < W && y < H && !hull(x, y),
+      spawn: [9, 9], exitY: 99, bad: (x, y) => !on(x, y), leave: (x, y) => x < 5.4 });   /* 왼쪽 끝으로 가면 마을 */
   } else if (area.kind === 'farm') {
     const W = 20, H = 14;
     Object.assign(area, { W, H, town: false, nodes: [], upper: [], at: new Map(), baseGround: G, plots: SUN_PLOTS,
       tileAt: (x, y) => (x >= 3 && x < 17 && y >= 2 && y < 12 ? SOIL : G),
-      spawn: [1.6, 7], exitY: 99, bad: (x, y) => x < 0 || y < 1 || x >= W || y >= H, leave: (x, y) => x < .45 });
+      spawn: [1.6, 7], exitY: 99, bad: (x, y) => x < 0 || y < 1 || x >= 19 || y >= 13 || (x === 18 && (y === 3 || y === 4 || y === 10)), leave: (x, y) => x < .45 });   /* 허수아비 · 짚더미 자리 */
   }
 }
