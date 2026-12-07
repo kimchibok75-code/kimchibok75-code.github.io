@@ -2219,13 +2219,17 @@
    "img": "https://images.steamusercontent.com/ugc/2508016938391274921/AF0EC2EE94A9129B15BE11F464BEDBF14E40280C/?imw=192&imh=108&ima=fit&impolicy=Letterbox"
   },
   {
-   "name": "[KCB] Faction Colors (세력 색 옷)",
-   "url": null,
-   "steamId": null,
-   "src": "local",
-   "desc": "김치복 제작. 세력 색에 맞춰 옷 색을 입혀 줍니다.",
+   "name": "[KCB] My Faction, My Colors! (세력 색 옷)",
+   "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3852354430",
+   "steamId": "3852354430",
+   "src": "steam",
+   "desc": "김치복 제작. 다른 세력의 방문객·상단·습격대가 옷 일부를 자기 세력 색으로 염색하고 옵니다.",
    "tag": "kcb",
-   "note": "창작마당에 없음 (로컬 모드)"
+   "ver": [
+    "1.6",
+    "1.7"
+   ],
+   "img": "https://images.steamusercontent.com/ugc/15717256307070119617/3F729F01F734188F770F3BBB6ABD4F19E9692833/?imw=192&imh=108&ima=fit&impolicy=Letterbox"
   }
  ],
  "versions": [
