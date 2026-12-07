@@ -860,9 +860,28 @@ mark { background: rgba(255, 179, 71, .35); color: inherit; border-radius: 3px; 
 .pk-go { justify-self: end; }
 .pk-list .empty { padding: 30px; text-align: center; color: var(--muted); }
 @media (max-width: 600px) {
-  .pk-head { grid-template-columns: 1fr; gap: 12px; padding: 12px; }
-  .pk-row { grid-template-columns: 24px 72px minmax(0, 1fr); gap: 8px; padding: 10px 6px; }
-  .pk-th { width: 72px; height: 40px; font-size: 18px; }
-  .pk-ver { grid-column: 3; justify-self: start; }
-  .pk-go { grid-column: 3; justify-self: start; padding: 4px 10px; font-size: 13.5px; }
+  /* 2026-12-07 모음집 상세 · 휴대폰 전면 정리 (머리 작게 · 분류 칩 두 줄 · 모드 한 줄을 낮게) */
+  .pk-head { grid-template-columns: 128px minmax(0, 1fr); gap: 12px; padding: 10px; border-radius: 16px; margin: 6px 0 10px; align-items: start; }
+  .pk-thumb a { border-radius: 9px; }
+  .pk-thumb span { right: 4px; bottom: 4px; padding: 2px 6px; font-size: 11px; }
+  .pk-info .page-title { font-size: 18px; line-height: 1.3; margin: 0 0 4px; }
+  .pk-info .muted { font-size: 12.5px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .pk-stats { grid-column: 1 / -1; gap: 4px; margin-top: 0; }
+  .pk-stats span { padding: 2px 8px; font-size: 12px; }
+  .pk-notes { padding: 8px 10px 8px 26px; font-size: 12.5px; line-height: 1.5; margin-bottom: 10px; }
+  .pack .mod-subs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; overflow: visible; padding: 6px; }
+  .pack .sub { padding: 6px 2px; font-size: 13px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pack .sub small { font-size: 11px; }
+  .pk-list { padding: 2px; }
+  .pk-row { grid-template-columns: 64px minmax(0, 1fr) auto; grid-template-areas: "th main main" "th ver go"; gap: 4px 10px; align-items: start; padding: 8px 4px; }
+  .pk-no { grid-area: th; z-index: 1; justify-self: start; align-self: start; margin: 2px; min-width: 18px; padding: 0 4px; border-radius: 6px; background: rgba(0, 0, 0, .6); color: #fff; font-size: 11px; line-height: 16px; text-align: center; }
+  .pk-th { grid-area: th; width: 64px; height: 36px; font-size: 16px; border-radius: 7px; }
+  .pk-main { grid-area: main; gap: 1px; }
+  .pk-name { font-size: 14.5px; gap: 4px; line-height: 1.3; }
+  .pk-tag { font-size: 10.5px; padding: 0 6px; }
+  .pk-desc { font-size: 12.5px; line-height: 1.4; }
+  .pk-note { font-size: 11.5px; }
+  .pk-ver { grid-area: ver; justify-self: start; align-self: center; }
+  .pk-ver i { font-size: 11px; padding: 1px 5px; }
+  .pk-go { grid-area: go; justify-self: end; align-self: center; padding: 2px 9px; font-size: 12px; }
 }
