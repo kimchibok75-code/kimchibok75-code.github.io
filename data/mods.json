@@ -1,5 +1,5 @@
 {
-  "updatedAt": 1795880124505,
+  "updatedAt": 1796625842991,
   "categories": [
     {
       "key": "김치복제작",
@@ -2935,40 +2935,6 @@
         "size": 2428711,
         "collection": false,
         "summary": "Original Mod: 본 모드의 모든 권리는 원작자에게 있으며, 원작자의 요청으로 삭제될 수 있습니다. 생방송에서 Malang Face 모드를 자주 이용하는데, 텍스쳐의 테두리가 깨지는 게 조금 아쉬워서 제작하게 되었습니다. All rights to this mod belong to the original creator, and it may be removed at the creator’"
-      }
-    },
-    {
-      "id": "그래픽-2877292196",
-      "steamId": "2877292196",
-      "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=2877292196",
-      "name": "Yayo's Animation (Continued)",
-      "desc": "애니메이션 모드, 거의 대부분의 동작에 전용 애니메이션이 생성됨.",
-      "category": "그래픽",
-      "section": "애니메이션",
-      "version": "1.6",
-      "kind": "mod",
-      "order": 38,
-      "source": "manual",
-      "addedAt": 1794567577770,
-      "steam": {
-        "title": "Yayo's Animation (Continued)",
-        "preview": "https://images.steamusercontent.com/ugc/17028521122209171203/0089C7E5E4749CDBEA01BB78BE5D9C64D548D2DF/",
-        "subs": 933678,
-        "current": 670732,
-        "favorited": 31910,
-        "views": 565884,
-        "tags": [
-          "Mod",
-          "1.6",
-          "1.5",
-          "1.4",
-          "1.3"
-        ],
-        "created": 1666208993000,
-        "updated": 1772641052000,
-        "size": 2078626,
-        "collection": false,
-        "summary": "Original mod by Yayo! This is an update. You can find the original here: Support Yayo on Ko-Fi: Support me on Ko-Fi: * Changes from original Updated to 1.4, while also bringing all those improvements to 1.3 as well Added"
       }
     },
     {
@@ -6866,6 +6832,262 @@
         "size": 2029256,
         "collection": false,
         "summary": "Keyz' Allow Utilities A utility mod that adds various quality-of-life improvements for managing items and plants across your colony map. This mod focuses on enhancing selection, allow/forbid controls, and plant managemen"
+      }
+    },
+    {
+      "id": "그래픽-3850358035",
+      "steamId": "3850358035",
+      "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3850358035",
+      "name": "Weathering",
+      "desc": "시간이 지나면 건물·가구에 이끼, 녹, 얼룩, 그을음이 쌓여 낡아 보임. 유적도 오래된 느낌으로.",
+      "category": "그래픽",
+      "section": "그래픽 개선 모드",
+      "version": "1.7",
+      "kind": "mod",
+      "order": 52,
+      "source": "manual",
+      "addedAt": 1796625840185,
+      "steam": {
+        "title": "Weathering",
+        "preview": "https://images.steamusercontent.com/ugc/17228995789870630751/796251E2A5E3A331A61A584D28893E3637D1DA31/",
+        "subs": 20028,
+        "current": 18861,
+        "favorited": 1861,
+        "views": 33888,
+        "tags": [
+          "Mod",
+          "1.7"
+        ],
+        "created": 1796343292000,
+        "updated": 1796596755000,
+        "size": 1642782,
+        "collection": false,
+        "summary": "Weathering Have you ever wondered why ruins are so... clean? I mean, their former owners have already turned into bones, but the furniture? 'Tis but a scratch! Still perfectly fine to eat at their table, apparently. Well"
+      }
+    },
+    {
+      "id": "그래픽-3831078430",
+      "steamId": "3831078430",
+      "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3831078430",
+      "name": "RimWorld: Waves",
+      "desc": "바다에 진짜 파도가 치는 그래픽 모드.",
+      "category": "그래픽",
+      "section": "그래픽 개선 모드",
+      "version": "1.7",
+      "kind": "mod",
+      "order": 53,
+      "source": "manual",
+      "addedAt": 1796625840522,
+      "steam": {
+        "title": "RimWorld: Waves",
+        "preview": "https://images.steamusercontent.com/ugc/17353209061119117529/E0362D36BF98B408F420E9A21AB81B2C28AE9B34/",
+        "subs": 46143,
+        "current": 39565,
+        "favorited": 3161,
+        "views": 45468,
+        "tags": [
+          "Mod",
+          "1.6",
+          "1.7"
+        ],
+        "created": 1793472332000,
+        "updated": 1795698436000,
+        "size": 5188668,
+        "collection": false,
+        "summary": "Many of you asked for rivers, lakes and ponds. RimWorld: Living Waters is out now. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ RimWorld: Waves Real waves for RimWorld's sea: surf that follows your coast, foam, wet sand, gulls, l"
+      }
+    },
+    {
+      "id": "그래픽-3834245888",
+      "steamId": "3834245888",
+      "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3834245888",
+      "name": "RimWorld: Living Waters",
+      "desc": "강과 호수가 실제로 흐르는 것처럼 보이고 물가 풍경이 살아남.",
+      "category": "그래픽",
+      "section": "그래픽 개선 모드",
+      "version": "1.7",
+      "kind": "mod",
+      "order": 54,
+      "source": "manual",
+      "addedAt": 1796625840961,
+      "steam": {
+        "title": "RimWorld: Living Waters",
+        "preview": "https://images.steamusercontent.com/ugc/15985871089409669364/919F6F90BFDED289138BDF4FCBE7A7487B47A1BA/",
+        "subs": 22870,
+        "current": 19701,
+        "favorited": 1446,
+        "views": 24653,
+        "tags": [
+          "Mod",
+          "1.6",
+          "1.7"
+        ],
+        "created": 1793898847000,
+        "updated": 1795560061000,
+        "size": 8951148,
+        "collection": false,
+        "summary": "Living fresh water for RimWorld: rivers that visibly flow with rocks, foam and steps, lakes and ponds with soft shores, light on the water and life around it, ice you can read as a river, and the sound of running water. "
+      }
+    },
+    {
+      "id": "그래픽-3835737267",
+      "steamId": "3835737267",
+      "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3835737267",
+      "name": "Realistic Rain",
+      "desc": "비·눈·번개 효과를 새로 만들고 물웅덩이까지 생김. 렉도 신경 쓴 모드.",
+      "category": "그래픽",
+      "section": "그래픽 개선 모드",
+      "version": "1.7",
+      "kind": "mod",
+      "order": 55,
+      "source": "manual",
+      "addedAt": 1796625841314,
+      "steam": {
+        "title": "Realistic Rain",
+        "preview": "https://images.steamusercontent.com/ugc/17064962723198530733/9CFF4551E5BC000F6CBF56A50D44CB0EB15C1EB5/",
+        "subs": 10006,
+        "current": 7873,
+        "favorited": 644,
+        "views": 13800,
+        "tags": [
+          "Mod",
+          "1.7"
+        ],
+        "created": 1794099177000,
+        "updated": 1796607892000,
+        "size": 893624,
+        "collection": false,
+        "summary": "Realistic Rain is a performance conscious visual overhaul of rain, snow and lightning. Rain now causes puddles to form: brief rain will hardly create any, while heavy rain will saturate the ground, and they slowly dry ou"
+      }
+    },
+    {
+      "id": "그래픽-3842486043",
+      "steamId": "3842486043",
+      "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3842486043",
+      "name": "Endless Horizon",
+      "desc": "맵 바깥의 회색 빈칸 대신 풍경이 끝없이 이어져 보임.",
+      "category": "그래픽",
+      "section": "그래픽 개선 모드",
+      "version": "1.7",
+      "kind": "mod",
+      "order": 56,
+      "source": "manual",
+      "addedAt": 1796625841695,
+      "steam": {
+        "title": "Endless Horizon",
+        "preview": "https://images.steamusercontent.com/ugc/12899146518606478452/5B60AA80DB80561733D145B759031D065D3B5EB8/",
+        "subs": 32210,
+        "current": 28070,
+        "favorited": 3030,
+        "views": 46705,
+        "tags": [
+          "Mod",
+          "1.7"
+        ],
+        "created": 1795103626000,
+        "updated": 1796037176000,
+        "size": 921834,
+        "collection": false,
+        "summary": "Endless Horizon One day, I built a castle. It was a beautiful castle... until I realized I'd built it way too close to the map border. Ever built a beautiful colony, only to realize that the world just... ends at the edg"
+      }
+    },
+    {
+      "id": "그래픽-3822357701",
+      "steamId": "3822357701",
+      "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3822357701",
+      "name": "Quiet Wonders",
+      "desc": "물웅덩이, 서리, 반딧불이처럼 날씨·계절마다 작은 풍경이 생김. 처음엔 너무 과해서 설정에서 조절해 사용 중.",
+      "category": "그래픽",
+      "section": "그래픽 개선 모드",
+      "version": "1.7",
+      "kind": "mod",
+      "order": 57,
+      "source": "manual",
+      "addedAt": 1796625842128,
+      "steam": {
+        "title": "Quiet Wonders",
+        "preview": "https://images.steamusercontent.com/ugc/14459456610715840834/3D63A33EBBB4204AE48AA6AE85B0CE265AE771E2/",
+        "subs": 33247,
+        "current": 27610,
+        "favorited": 1686,
+        "views": 35695,
+        "tags": [
+          "Mod",
+          "1.7",
+          "1.6"
+        ],
+        "created": 1792337715000,
+        "updated": 1796544510000,
+        "size": 12534624,
+        "collection": false,
+        "summary": "Small moments of weather and season around your colony. Rain leaves puddles that dry in the sun. Frost lingers in the shade of walls on cold mornings, and fireflies gather by the water on warm nights. A tree you cut down"
+      }
+    },
+    {
+      "id": "필수-3829919233",
+      "steamId": "3829919233",
+      "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3829919233",
+      "name": "Faction Traits: Quests & Visitors",
+      "desc": "세력마다 성향에 맞는 퀘스트 20종 이상과 방문객 이벤트가 생김.",
+      "category": "필수",
+      "section": "중요 모드",
+      "version": "1.7",
+      "kind": "mod",
+      "order": 27,
+      "source": "manual",
+      "addedAt": 1796625842495,
+      "steam": {
+        "title": "Faction Traits: Quests & Visitors",
+        "preview": "https://images.steamusercontent.com/ugc/16145667593289646380/60E973A7B5AF4117F710B680B8C12EDF79F08C64/",
+        "subs": 2668,
+        "current": 2257,
+        "favorited": 279,
+        "views": 6141,
+        "tags": [
+          "Mod",
+          "1.7",
+          "1.6"
+        ],
+        "created": 1793331269000,
+        "updated": 1796552670000,
+        "size": 14388365,
+        "collection": false,
+        "summary": "Faction Traits: Quests & Visitors Wish RimWorld’s factions felt more distinct? This mod adds 20+ quest types, and 20+ visitor events . A faction’s ideology, technology, and common xenotypes help shape the offers it makes"
+      }
+    },
+    {
+      "id": "그래픽-3821140192",
+      "steamId": "3821140192",
+      "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3821140192",
+      "name": "Yayo Animation 1.7 + Tick Fix",
+      "desc": "애니메이션 모드, 거의 대부분의 동작에 전용 애니메이션이 생성됨. (1.7 · 오류 수정판)",
+      "category": "그래픽",
+      "section": "애니메이션",
+      "version": "1.7",
+      "kind": "mod",
+      "order": 38,
+      "source": "manual",
+      "addedAt": 1796625842991,
+      "steam": {
+        "title": "Yayo Animation 1.7 + Tick Fix",
+        "preview": "https://images.steamusercontent.com/ugc/13914427548757317756/A419506B6191800512FB1A70D32DF5A8F0030D97/",
+        "subs": 30477,
+        "current": 23620,
+        "favorited": 784,
+        "views": 19982,
+        "tags": [
+          "Mod",
+          "1.7",
+          "1.6",
+          "1.5",
+          "1.4",
+          "1.3"
+        ],
+        "created": 1792195340000,
+        "updated": 1792493723000,
+        "size": 2202646,
+        "collection": false,
+        "summary": "Yayo Animation 1.7 + Tick Fix Original animations by YAYO. Continued version by Soky. Tick Overflow Fix by ifchen0. 20 October 2026 — Custom Job Facing Fix Updated the bundled Tick Fix with ifchen0's custom-job facing re"
       }
     }
   ],
