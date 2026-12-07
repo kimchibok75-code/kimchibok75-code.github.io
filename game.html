@@ -20567,7 +20567,7 @@ function svStart(k, quiet) {   // quiet = 2026-12-07 미니 게임 중: 화면�
   el.innerHTML = `<div class="sv-in"><div class="sv-ic">${ic}</div><div class="sv-tx">${tx}<span class="sv-dot"><i>.</i><i>.</i><i>.</i></span></div>${where ? `<div class="sv-where">${where}</div>` : ''}
     <div class="sv-time" id="svTime"></div><div class="sv-got" id="svGot"></div>${k !== 'idle' ? '<div class="sv-note">1분마다 갱신</div>' : ''}<div class="sv-raid" id="svRaid" hidden></div>
     <div class="sv-foot">${PHONE ? '화면을 누르면' : '아무 키나 누르거나 화면을 누르면'} 돌아와요</div></div>`;
-  iconize(el); if (!quiet) { el.hidden = false; document.body.classList.add('saver'); }
+  iconize(el); if (!quiet) { el.hidden = false; document.body.classList.add('saver'); } else el.hidden = true;   /* 2026-12-07 버그: 처음 만든 화면 보호기 칸은 숨김이 아니라서 미니 게임을 덮었음 */
   clearInterval(SV.beatT);
   if (area) {
     let previous = performance.now();
