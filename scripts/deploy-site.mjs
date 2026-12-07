@@ -57,9 +57,19 @@ if (SITE) {
   const live = async f => { const r = await fetch(LIVE + f + '?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw new Error(`${f} 못 받음 (${r.status})`); return Buffer.from(await r.arrayBuffer()); };
   GV = (await live('game-version.txt')).toString().trim();
   if (!/^[0-9a-f]{8}$/.test(GV)) throw new Error('지금 게임 지문을 못 읽었어요: ' + GV);
-  fs.writeFileSync(P('game.html'), await live('game.html'));
+  // 2026-12-07 사고: 예전(캐시된) 게임 파일을 받아 그대로 올려서 가방 리뉴얼 · 미니 게임 센터가 사라졌음
+  //   → 받은 파일이 지금 지문 · 같은 빌드인지 꼭 확인하고, 하나라도 다르면 올리지 않고 멈춤
+  const html = await live('game.html'), htmlS = html.toString();
+  if (!htmlS.includes(GV)) throw new Error(`받은 game.html이 지금 게임(지문 ${GV})이 아니에요 (예전 캐시?) → 올리지 않고 멈춰요`);
+  const LB = (htmlS.match(/game-rules\.js\?v=([0-9a-f]{8})/) || [])[1]; if (!LB) throw new Error('받은 game.html의 빌드 번호를 못 읽었어요 → 멈춰요');
+  fs.writeFileSync(P('game.html'), html);
   let kept = 0;
-  for (const f of js) { try { fs.writeFileSync(P(f), await live(f)); kept++; } catch { fs.rmSync(P(f), { force: true }); } }   // 서버에 아직 없는 새 게임 파일은 빼기
+  for (const f of js) {
+    let buf; try { buf = await live(f); } catch { fs.rmSync(P(f), { force: true }); continue; }   // 서버에 아직 없는 새 게임 파일은 빼기
+    const vs = [...buf.toString().matchAll(/\.js\?v=([0-9a-f]{8})/g)].map(m => m[1]);
+    if (vs.some(v => v !== LB)) throw new Error(`받은 ${f}가 지금 게임과 빌드가 달라요 (${[...new Set(vs)].join(',')} ≠ ${LB}) → 올리지 않고 멈춰요`);
+    fs.writeFileSync(P(f), buf); kept++;
+  }
   console.log(`🎮 게임 파일은 지금 서버 것 그대로 (지문 ${GV} · js ${kept}개) → 게임 새로 고침 없음`);
 } else GV = crypto.createHash('sha1').update(Buffer.concat(['game.html', ...js].map(f => fs.readFileSync(P(f))))).digest('hex').slice(0, 8);
 fs.writeFileSync(P('game-version.txt'), GV + '\n');
