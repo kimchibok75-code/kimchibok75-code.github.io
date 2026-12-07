@@ -6852,7 +6852,7 @@ function leaveGatherArea(a) {
 // 밭: 16칸 (4×4), 누르면 심기/수확 · 가만히 있으면 저절로 · 할 일이 없으면 3초 뒤 낚시 의자에 앉음
 // 2026-12-07 사용자: 맵 퀄리티 3배 → 바닥은 2배 해상도로 한 번 그리고(강 하구 · 깊이 · 바위 · 해초 / 풀 · 흙길 · 이랑 · 꽃), 움직이는 것(물빛 · 파도 · 반짝임 · 갈매기 · 물고기 뛰기 / 햇살 · 꽃가루 · 나비 · 구름 그림자)은 매 장면
 const ZK = 2;   // 바닥 그림 해상도 배율
-const BOAT_H = { x: 4, y: 6, w: 14 };   // 구역 안 가로 나룻배 그림 자리 (칸), 높이는 그림 비율
+const BOAT_H = { x: 6.5, y: 7, w: 9 };   // 구역 안 가로 나룻배 그림 자리 (칸), 높이는 그림 비율
 const zr = s => () => ((s = (s * 16807) % 2147483647) / 2147483647);
 function paintZone(a) {
   const c = document.createElement('canvas'); c.width = a.W * T * ZK; c.height = a.H * T * ZK; const g = c.getContext('2d'), WP = a.W * T, HP = a.H * T; g.scale(ZK, ZK);
@@ -6864,21 +6864,8 @@ function paintZone(a) {
     for (let i = 0; i < 46; i++) soft(R() * WP, R() * HP, 40 + R() * 90, R() < .5 ? 'rgba(10,50,100,.16)' : 'rgba(120,230,230,.10)');   // 깊고 얕은 곳
     // 물속 모래톱 · 해초
     for (let i = 0; i < 7; i++) soft(R() * WP, HP * (.55 + R() * .45), 60 + R() * 60, 'rgba(235,220,160,.12)');
-    for (let i = 0; i < 34; i++) { const x = R() * WP, y = R() * HP; if (x > 3.4 * T && x < 18.6 * T && y > 5.4 * T && y < 12.8 * T) continue; g.strokeStyle = `rgba(20,90,70,${.22 + R() * .2})`; g.lineWidth = 2 + R() * 2; g.lineCap = 'round'; for (let k = 0; k < 4; k++) { const h = 14 + R() * 22, sw = (R() - .5) * 14; g.beginPath(); g.moveTo(x + k * 4, y); g.quadraticCurveTo(x + k * 4 + sw, y - h * .5, x + k * 4 + sw * .4, y - h); g.stroke(); } }
-    // 왼쪽 위: 강 하구 (땅 · 모래 · 강물이 바다로 흘러드는 곳)
-    const land = new Path2D(); land.moveTo(0, 0); land.lineTo(7.4 * T, 0); land.bezierCurveTo(6.6 * T, 1.2 * T, 5.2 * T, 1.4 * T, 4.4 * T, 2.6 * T); land.bezierCurveTo(3.4 * T, 3.8 * T, 1.6 * T, 3.4 * T, 0, 4.6 * T); land.closePath();
-    const sand = new Path2D(); sand.moveTo(0, 0); sand.lineTo(8.3 * T, 0); sand.bezierCurveTo(7.4 * T, 1.5 * T, 5.8 * T, 1.9 * T, 4.9 * T, 3.1 * T); sand.bezierCurveTo(3.7 * T, 4.4 * T, 1.8 * T, 4.1 * T, 0, 5.4 * T); sand.closePath();
-    g.save(); g.shadowColor = 'rgba(255,255,255,.7)'; g.shadowBlur = 12; g.fillStyle = '#e9d39a'; g.fill(sand); g.restore();
-    g.fillStyle = '#e1c787'; g.fill(sand);
-    const gg = g.createLinearGradient(0, 0, 6 * T, 4 * T); gg.addColorStop(0, '#5f9f45'); gg.addColorStop(1, '#79b85a'); g.fillStyle = gg; g.fill(land);
-    for (let i = 0; i < 140; i++) { const x = R() * 7 * T, y = R() * 4.4 * T; if (!g.isPointInPath(land, x * ZK, y * ZK)) continue; g.fillStyle = `rgba(${R() < .5 ? '40,90,30' : '170,220,120'},.35)`; g.fillRect(x, y, 1.5, 3 + R() * 3); }
-    // 강물: 위에서 내려와 바다로 (초록빛 띠가 퍼지며 섞임)
-    const rv = new Path2D(); rv.moveTo(2.2 * T, 0); rv.bezierCurveTo(2.6 * T, 1.6 * T, 3.6 * T, 2.6 * T, 5.8 * T, 4.4 * T); rv.lineTo(7.6 * T, 3.4 * T); rv.bezierCurveTo(5.6 * T, 2.2 * T, 4.4 * T, 1.2 * T, 4.2 * T, 0); rv.closePath();
-    const rg = g.createLinearGradient(3 * T, 0, 7 * T, 5 * T); rg.addColorStop(0, 'rgba(110,190,150,1)'); rg.addColorStop(.7, 'rgba(90,180,170,.8)'); rg.addColorStop(1, 'rgba(70,170,190,0)'); g.fillStyle = rg; g.fill(rv);
-    soft(6.8 * T, 4.6 * T, 3.2 * T, 'rgba(110,200,160,.28)'); soft(8.4 * T, 6 * T, 3 * T, 'rgba(110,200,160,.14)');   // 강물이 퍼지는 곳
-    // 바위 (오른쪽 아래 · 오른쪽 위)
-    const rock = (x, y, s) => { blob(x + 3, y + 4, 20 * s, 9 * s, 'rgba(10,40,70,.35)'); blob(x, y, 20 * s, 13 * s, '#5b6670'); blob(x - 3 * s, y - 3 * s, 15 * s, 9 * s, '#7d8a94'); blob(x - 6 * s, y - 6 * s, 6 * s, 3 * s, '#a7b3bb'); };
-    for (const [x, y, s] of [[19.2, 14.6, 1.2], [20.4, 15.4, .8], [18.4, 15.9, .7], [20.2, 2.4, 1], [3.2, 15.6, .9]]) { soft(x * T, y * T, 34 * s, 'rgba(255,255,255,.22)'); rock(x * T, y * T, s); }
+    for (let i = 0; i < 34; i++) { const x = R() * WP, y = R() * HP; if (x > 6 * T && x < 16 * T && y > 6.4 * T && y < 11.8 * T) continue; g.strokeStyle = `rgba(20,90,70,${.22 + R() * .2})`; g.lineWidth = 2 + R() * 2; g.lineCap = 'round'; for (let k = 0; k < 4; k++) { const h = 14 + R() * 22, sw = (R() - .5) * 14; g.beginPath(); g.moveTo(x + k * 4, y); g.quadraticCurveTo(x + k * 4 + sw, y - h * .5, x + k * 4 + sw * .4, y - h); g.stroke(); } }
+    soft(4 * T, 3 * T, 4.5 * T, 'rgba(110,200,160,.18)'); soft(18 * T, 15 * T, 4 * T, 'rgba(110,200,160,.12)');   /* 강물이 섞여 드는 초록빛 (땅 · 바위는 2026-12-07 사용자가 뺌) */
   } else {
     // 풀밭: 따뜻한 연두 + 햇빛 드는 곳
     const gr = g.createLinearGradient(0, 0, WP, HP); gr.addColorStop(0, '#a8d978'); gr.addColorStop(.5, '#93cc68'); gr.addColorStop(1, '#7fbc59'); g.fillStyle = gr; g.fillRect(0, 0, WP, HP);
@@ -6912,21 +6899,12 @@ function paintZone(a) {
   return c;
 }
 // 움직이는 것들 (보여 주기만)
-const ZSH = Array.from({ length: 14 }, (_, i) => ({ r: 6.6 + (i % 4) * 1.15, sp: (.035 + (i * 37 % 10) / 160) * (i % 2 ? 1 : -1), ph: i * 1.7, L: 20 + (i * 13 % 16), q: .78 + (i % 3) * .06 }));
-const onBoatBox = (x, y) => x > 3.4 * T && x < 18.6 * T && y > 5.5 * T && y < 12.7 * T;
+const ZSH = Array.from({ length: 14 }, (_, i) => ({ r: 5.2 + (i % 4) * 1.35, sp: (.035 + (i * 37 % 10) / 160) * (i % 2 ? 1 : -1), ph: i * 1.7, L: 20 + (i * 13 % 16), q: .78 + (i % 3) * .06 }));
+const onBoatBox = (x, y) => x > 6 * T && x < 16 * T && y > 6.6 * T && y < 11.6 * T;
 function drawZoneSea(a, now) {
   const t = now / 1000, deco = GFX.deco, WP = a.W * T, HP = a.H * T;
   ctx.save(); ctx.globalCompositeOperation = 'lighter';   // 물빛 (일렁이는 밝은 무늬)
   if (deco) for (let i = 0; i < 30; i++) { const x = ((i * 157) % WP) + Math.sin(t * .4 + i) * 22, y = ((i * 89) % HP) + Math.cos(t * .33 + i * 1.3) * 16, r = 26 + (i % 5) * 9, k = .5 + .5 * Math.sin(t * .9 + i * 2.1); const gr = ctx.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(150,240,235,${.09 * k})`); gr.addColorStop(1, 'rgba(150,240,235,0)'); ctx.fillStyle = gr; ctx.fillRect(x - r, y - r, r * 2, r * 2); }
-  ctx.restore();
-  // 강물이 흘러드는 줄무늬
-  ctx.save(); ctx.strokeStyle = '#e8fff4'; ctx.lineCap = 'round'; ctx.lineWidth = 1.6;
-  for (let i = 0; i < 9; i++) { const k = (t * .18 + i / 9) % 1, sx = (2.6 + i * .17) * T, x = sx + k * 4.6 * T, y = (k * 4.4 + (i % 3) * .25) * T; ctx.globalAlpha = Math.sin(k * Math.PI) * .45; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 12, y + 9); ctx.stroke(); }
-  ctx.restore();
-  // 모래톱 · 바위 둘레 파도 거품
-  ctx.save(); ctx.strokeStyle = '#fff'; ctx.lineCap = 'round';
-  for (const [x, y, s] of [[19.2, 14.6, 1.2], [20.4, 15.4, .8], [18.4, 15.9, .7], [20.2, 2.4, 1], [3.2, 15.6, .9]]) for (let j = 0; j < 2; j++) { const k = (t * .35 + j * .5 + x) % 1; ctx.globalAlpha = (1 - k) * .55; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(x * T, y * T + 2, (22 + k * 16) * s, (13 + k * 9) * s, 0, 0, 7); ctx.stroke(); }
-  ctx.lineWidth = 2.4; for (let i = 0; i < 16; i++) { const fx = i / 15, sw = Math.sin(t * 1.6 + i * .8); ctx.globalAlpha = .35 + .25 * sw; const x = (8.3 - 8.3 * fx) * T, y = (fx * 5.4) * T + 6 + sw * 2.5; ctx.beginPath(); ctx.moveTo(x - 8, y); ctx.quadraticCurveTo(x, y - 3, x + 8, y); ctx.stroke(); }
   ctx.restore();
   // 그림자 물고기 (배 둘레를 천천히 돎) + 물결 고리
   for (const s of ZSH) {
@@ -6996,7 +6974,7 @@ function renderZone(a, now) {
   if (fish) { drawZoneSea(a, now); drawZoneBoat(now); }
   else { sunPlotsDraw(a, now); for (const d of SUN_DECO) items.push({ y: (d.y + 1) * T, f: () => drawDeco(d) }); items.push({ y: 4.2 * T, f: () => drawScarecrow(18.3 * T, 4.2 * T, now) }); items.push({ y: 10.9 * T, f: () => drawHay(18.4 * T, 10.9 * T) }); }
   ctx.textAlign = 'center'; ctx.font = '800 14px "IBM Plex Sans KR", sans-serif'; ctx.fillStyle = '#fff9e9'; ctx.strokeStyle = '#30281f'; ctx.lineWidth = 3.4;
-  const [lx, ly] = fish ? [2.6 * T, 9.4 * T] : [1.5 * T, 5.85 * T];
+  const [lx, ly] = fish ? [5 * T, 9.4 * T] : [1.5 * T, 5.85 * T];
   ctx.strokeText('← 마을', lx, ly); ctx.fillText('← 마을', lx, ly);
   items.push({ y: me.y, f: () => drawCharC(me, me.x, me.y + 6, clock + (me.seed || 0)) });
   items.sort((p, q) => p.y - q.y).forEach(o => o.f());
@@ -7013,7 +6991,7 @@ function zoneBobber(a, px, py) {
 }
 // 저절로 던질 곳: 배 옆 바다에서 아무 데나
 function zoneAutoCast(a) {
-  for (let i = 0; i < 30; i++) { const ang = Math.random() * Math.PI * 2, r = (3 + Math.random() * 2.4) * T, x = me.x + Math.cos(ang) * r, y = me.y + Math.sin(ang) * r; if (a.water(Math.floor(x / T), Math.floor(y / T))) return handFish(x, y, a); }
+  for (let i = 0; i < 30; i++) { const ang = Math.random() * Math.PI * 2, r = (2.2 + Math.random() * 2.4) * T, x = me.x + Math.cos(ang) * r, y = me.y + Math.sin(ang) * r; if (a.water(Math.floor(x / T), Math.floor(y / T))) return handFish(x, y, a); }
 }
 // 마을 바닷가 선착장 끝에 매어 둔 나룻배 (사용자 그림 ferry-v, 뱃머리가 선착장 쪽)
 const FERRY = () => { const g = GATHER_AREAS.find(a => a.kind === 'fish'); return { x: g.gate[0] * T, y: (g.gate[1] + .35) * T }; };   // 뱃머리 끝
