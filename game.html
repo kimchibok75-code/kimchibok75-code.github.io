@@ -6934,6 +6934,22 @@ const SUN_TREES = (() => {   // 2026-12-07 사용자: 나무는 위쪽에만, �
   }
   return out;
 })();
+// 2026-12-07 사용자: 따듯밭 은은한 햇살 (왼쪽 위에서 비스듬히 · 아주 옅게 · 천천히 일렁임)
+function drawSunGlow(now, WP, HP) {
+  const t = now / 1000;
+  ctx.save(); ctx.globalCompositeOperation = 'soft-light';
+  const g0 = ctx.createRadialGradient(WP * .12, -HP * .1, 20, WP * .12, -HP * .1, WP * .95); g0.addColorStop(0, 'rgba(255,236,170,.55)'); g0.addColorStop(1, 'rgba(255,236,170,0)');
+  ctx.fillStyle = g0; ctx.fillRect(0, 0, WP, HP); ctx.restore();
+  if (!GFX.deco) return;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 4; i++) {
+    const x = (i * 6.8 - 1 + Math.sin(t * .12 + i * 1.7) * .9) * T, a = .022 + .014 * Math.sin(t * .35 + i * 2.3), w0 = (1.6 + (i % 2) * .9) * T;
+    const gr = ctx.createLinearGradient(x, 0, x + 7 * T, HP); gr.addColorStop(0, `rgba(255,238,180,${a * 2})`); gr.addColorStop(.6, `rgba(255,238,180,${a})`); gr.addColorStop(1, 'rgba(255,238,180,0)');
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.moveTo(x, -10); ctx.lineTo(x + w0, -10); ctx.lineTo(x + w0 + 8 * T, HP); ctx.lineTo(x + 8 * T, HP); ctx.closePath(); ctx.fill();
+  }
+  for (let i = 0; i < 22; i++) { const k = (t * .05 + i * .137) % 1, x = ((i * 113) % 25 + Math.sin(t * .4 + i) * .5) * T, y = (17 - k * 17) * T; ctx.globalAlpha = Math.sin(k * Math.PI) * .45; ctx.fillStyle = '#fff3c4'; ctx.beginPath(); ctx.arc(x, y, 1.2 + (i % 3) * .5, 0, 7); ctx.fill(); }   // 떠다니는 빛 알갱이
+  ctx.restore();
+}
 function renderZone(a, now) {
   const z = S.zoom, ox = pxR(W / 2 - cam.x * z), oy = pxR(H / 2 - cam.y * z), fish = a.kind === 'fish', WP = a.W * T, HP = a.H * T;
   const OC = fish && (a.ocean ||= makeOcean(WP, HP, { base: '#4AA6D2', light: '#8ACFEA', dark: '#3A92C6', glint: '#AEE2F2' }));   /* 2026-12-07 사용자: 마을 바다 색처럼 조금 더 밝게 */   // 2026-12-07 사용자가 준 바다 배경 (절차 생성, 12초 주기로 일렁임)
@@ -6948,7 +6964,7 @@ function renderZone(a, now) {
   ctx.strokeText('← 마을', lx, ly); ctx.fillText('← 마을', lx, ly);
   items.push({ y: me.y, f: () => drawCharC(me, me.x, me.y + 6, clock + (me.seed || 0)) });
   items.sort((p, q) => p.y - q.y).forEach(o => o.f());
-  drawTool(); if (fish) { drawRods([me], now); }
+  drawTool(); if (fish) { drawRods([me], now); } else drawSunGlow(now, WP, HP);
   nameTag(me, now); drawSpaceHint(now); drawTownFloats();
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);   // 화면 가장자리 은은하게 어둡게
   const vg = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .35, W / 2, H / 2, Math.max(W, H) * .75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(10,50,90,.16)'); ctx.fillStyle = vg; if (fish) ctx.fillRect(0, 0, W, H);
