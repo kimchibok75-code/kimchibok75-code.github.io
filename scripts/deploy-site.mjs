@@ -1,6 +1,8 @@
 // 사이트 올리기 (2026-11-29, GitHub Pages 대신 Cloudflare Pages)
 //   node scripts/deploy-site.mjs        → 마지막 커밋(HEAD) 그대로 만들어서 Cloudflare Pages(kimchibok)에 올림
 //   node scripts/deploy-site.mjs --dry  → 만들기만 (올리지 않음)
+//   node scripts/deploy-site.mjs --site → 홈페이지만 (2026-12-07): 게임 파일(game.html · game-*.js · game-version.txt)은 지금 올라가 있는 것을 그대로 받아 씀
+//                                         → 게임 지문이 안 바뀌어 게임 접속자가 새로 고침되지 않고, 아직 안 올린 게임 수정도 안 나감
 // 예전 .github/workflows/update.yml이 하던 준비를 똑같이 함: 게임 파일 지문(game-version.txt · __GAMEV__), __BUILD__, 사이트에 안 올릴 폴더 빼기
 // 커밋하지 않은 수정은 올라가지 않음 (꼭 커밋한 뒤에)
 import { execFileSync } from 'node:child_process';
@@ -12,7 +14,8 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DEP = path.join(os.tmpdir(), 'kimchibok-deploy'), OUT = path.join(DEP, 'site');   // 2026-12-03 DEP/wrangler.toml = 게임 서버 연결(GAME) 설정, DEP/site = 올릴 파일
-const DRY = process.argv.includes('--dry');
+const DRY = process.argv.includes('--dry'), SITE = process.argv.includes('--site');
+const LIVE = 'https://kimchibok.pages.dev/';
 const sh = (cmd, args, o = {}) => execFileSync(cmd, args, { cwd: ROOT, encoding: 'utf8', ...o });
 
 // 1) 커밋 안 한 사이트 파일이 있으면 알려 줌
@@ -48,7 +51,17 @@ const B = sh('git', ['rev-parse', '--short=8', 'HEAD']).trim();
 // 3) 게임 파일 지문: 게임이 바뀌었을 때만 달라짐 → 접속 중인 사람 자동 새로 고침
 const P = f => path.join(OUT, f);
 const js = fs.readdirSync(P('assets/js')).filter(f => /^game-.*\.js$/.test(f)).sort().map(f => 'assets/js/' + f);
-const GV = crypto.createHash('sha1').update(Buffer.concat(['game.html', ...js].map(f => fs.readFileSync(P(f))))).digest('hex').slice(0, 8);
+let GV;
+if (SITE) {
+  // 홈페이지만: 지금 서버의 게임 파일을 그대로 (이미 __GAMEV__ · __BUILD__가 바뀐 파일이라 아래에서 다시 안 바뀜)
+  const live = async f => { const r = await fetch(LIVE + f + '?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw new Error(`${f} 못 받음 (${r.status})`); return Buffer.from(await r.arrayBuffer()); };
+  GV = (await live('game-version.txt')).toString().trim();
+  if (!/^[0-9a-f]{8}$/.test(GV)) throw new Error('지금 게임 지문을 못 읽었어요: ' + GV);
+  fs.writeFileSync(P('game.html'), await live('game.html'));
+  let kept = 0;
+  for (const f of js) { try { fs.writeFileSync(P(f), await live(f)); kept++; } catch { fs.rmSync(P(f), { force: true }); } }   // 서버에 아직 없는 새 게임 파일은 빼기
+  console.log(`🎮 게임 파일은 지금 서버 것 그대로 (지문 ${GV} · js ${kept}개) → 게임 새로 고침 없음`);
+} else GV = crypto.createHash('sha1').update(Buffer.concat(['game.html', ...js].map(f => fs.readFileSync(P(f))))).digest('hex').slice(0, 8);
 fs.writeFileSync(P('game-version.txt'), GV + '\n');
 for (const f of ['index.html', 'mods.html', 'weekly.html', 'schedule.html', 'community.html', 'read.html', 'post.html', 'pack.html', 'game.html']) {
   if (!fs.existsSync(P(f))) continue;

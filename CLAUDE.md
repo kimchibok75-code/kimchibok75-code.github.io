@@ -193,6 +193,8 @@
 
 ## 🚨 2026-11-29 GitHub 계정 숨김 → 배포 · 자동 갱신을 Cloudflare로 옮김 (꼭 먼저 읽기)
 - 2026-11-29 01:0x(KST) 업데이트를 올린 직후 GitHub가 계정 kimchibok75-code를 숨김(flag): 로그인하면 정상, 밖에서는 계정 · 저장소 · Pages 모두 404, gh 토큰도 끊김. GitHub 장애 아님. 원인 추정 = 새 계정 + 5분마다 자동 실행 · 봇 커밋(하루 최대 100개) · 잦은 배포 · 저장소의 실행 파일. 해제는 사용자가 GitHub 지원팀에 요청함
+- **홈페이지만 바꿨으면 `홈페이지만 올리기.bat`** (`node scripts/deploy-site.mjs --site`, 2026-12-07 사용자: 홈페이지 올릴 때 게임이 새로 고침되면 안 됨): game.html · game-*.js · game-version.txt는 지금 서버(kimchibok.pages.dev) 것을 그대로 받아 씀 → 게임 지문이 안 바뀌고, 아직 안 올린 게임 커밋도 안 나감. 게임까지 올릴 때만 아래 '사이트 올리기'
+- 모드 모음집 상세 페이지 `pack.html?id=<id>` = `data/packs/<id>.json` (모드마다 name · url · desc · tag · ver · img · note), mods.json 항목의 `page`가 있으면 그 페이지로 연결, `thumb` = 스팀 썸네일이 없을 때 쓰는 그림 (유튜브 영상)
 - **사이트 배포 = `사이트 올리기.bat`** (`node scripts/deploy-site.mjs`, `--dry`는 만들기만): **마지막 커밋(HEAD)** 을 꺼내 예전 update.yml과 같은 준비(game-version.txt · __GAMEV__ · __BUILD__ · 안 올릴 폴더 빼기) → `wrangler pages deploy` → Cloudflare Pages 프로젝트 **kimchibok** (https://kimchibok.pages.dev). 꼭 커밋한 뒤에 (커밋 안 한 수정은 안 올라감). 예전 `git push` → gh run watch 순서는 이제 안 씀
 - **데이터 자동 갱신 = Cloudflare** `worker/`(kimchibok-live)의 1분 크론이 `worker/src/data.js` → `scripts/update.mjs`의 `run()`: 카페 10분 · 유튜브 30분(새 영상 푸시도) · 창작마당 6시간. 저장은 KV STATE의 `d:<이름>.json`, 사이트는 `https://kimchibok-live.kimchibok.workers.dev/data/<youtube|cafe|workshop>.json`을 먼저 읽고(app.js LIVE_DATA) 못 받으면 사이트 안 data/ 파일. **봇 커밋 없음**
   - scripts/lib-core.mjs = node · Cloudflare 공용 (파일 대신 STORE), scripts/lib.mjs = node용(data/ 폴더). 이 컴퓨터에서 `node scripts/update.mjs mods` 등은 예전처럼 data/ 파일에 씀

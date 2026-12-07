@@ -761,7 +761,7 @@ async function initPack() {
   $('#pkThumb').innerHTML = p.thumb ? `<a href="${esc(p.video || '#')}" target="_blank" rel="noopener"><img src="${esc(p.thumb)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()"><span>▶ 영상 보기</span></a>` : '';
   $('#pkStats').innerHTML = [`🧩 모드 ${mods.length}개`, `🕹️ ${esc(p.version || '')}`, `🔗 창작마당 ${mods.length - noUrl}개`, noUrl ? `⚠️ 주소 없음 ${noUrl}개` : '', p.date ? `📅 ${esc(p.date)} 기준` : ''].filter(Boolean).map(t => `<span>${t}</span>`).join('');
   $('#pkNotes').innerHTML = (p.notes || []).map(n => `<li>${esc(n)}</li>`).join('');
-  const tags = p.tags || {};
+  const tags = p.tags || {}, VS = p.versions || VERSIONS;   // 버전 칸 (모드 추천 목록과 같은 모양)
   let tag = '', q = '';
   const cnt = t => mods.filter(m => !t || m.tag === t).length;
   const drawTags = () => { $('#pkTags').innerHTML = [['', '전체'], ...Object.entries(tags)].filter(([t]) => cnt(t)).map(([t, l]) => `<button class="sub ${tag === t ? 'on' : ''}" data-t="${esc(t)}">${esc(l)} <small>${cnt(t)}</small></button>`).join(''); };
@@ -770,7 +770,10 @@ async function initPack() {
     const list = mods.filter(m => (!tag || m.tag === tag) && (!w || norm(m.name + m.desc).includes(w)));
     $('#pkList').innerHTML = list.length ? list.map(m => {
       const name = m.url ? `<a href="${esc(m.url)}" target="_blank" rel="noopener">${hl(m.name, q)}</a>` : `<span>${hl(m.name, q)}</span>`;
-      return `<li class="pk-row ${m.url ? '' : 'nolink'}"><b class="pk-no">${m.n}</b><span class="pk-main"><span class="pk-name">${name}${tags[m.tag] ? `<i class="pk-tag t-${esc(m.tag)}">${esc(tags[m.tag])}</i>` : ''}</span><span class="pk-desc">${hl(m.desc || '', q)}</span>${m.note ? `<span class="pk-note">⚠️ ${esc(m.note)}</span>` : ''}</span>${m.url ? `<a class="pk-go" href="${esc(m.url)}" target="_blank" rel="noopener" aria-label="창작마당에서 보기">창작마당 ↗</a>` : '<span class="pk-go off">주소 없음</span>'}</li>`;
+      const ico = m.src === 'official' ? '🎮' : m.src === 'local' ? '🛠️' : '🧩';
+      const thumb = `<span class="mthumb pk-th">${ico}${m.img ? `<img src="${esc(m.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span>`;
+      const ver = `<span class="mver pk-ver">${m.ver ? VS.map(v => `<i class="${m.ver.includes(v) ? 'ok' : ''}">${v}</i>`).join('') : '<small>버전 정보 없음</small>'}</span>`;
+      return `<li class="pk-row ${m.url ? '' : 'nolink'}"><b class="pk-no">${m.n}</b>${thumb}<span class="pk-main"><span class="pk-name">${name}${tags[m.tag] ? `<i class="pk-tag t-${esc(m.tag)}">${esc(tags[m.tag])}</i>` : ''}</span><span class="pk-desc">${hl(m.desc || '', q)}</span>${m.note ? `<span class="pk-note">⚠️ ${esc(m.note)}</span>` : ''}</span>${ver}${m.url ? `<a class="pk-go" href="${esc(m.url)}" target="_blank" rel="noopener" aria-label="창작마당에서 보기">창작마당 ↗</a>` : '<span class="pk-go off">주소 없음</span>'}</li>`;
     }).join('') : '<li class="empty">조건에 맞는 모드가 없어요</li>';
     $('#pkCount').textContent = `${list.length}개`;
   };
