@@ -4062,34 +4062,6 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
   #panel .panel-body.v4 { padding: 12px 14px max(16px, env(safe-area-inset-bottom, 0px)); overscroll-behavior: contain; }
   #panel:not(.open) .panel-body { visibility: hidden; }
 }
-
-/* ───── 2026-12-07 사용자: 화이트톤에 색 더하기 (계열 색 --cc · 직업 색 --jc) ───── */
-#panel { --cc: #d9573f; --jc: #d9573f; }
-#panel .v4-tabs { background: color-mix(in srgb, var(--cc) 8%, #f1f2f4); }
-#panel .v4-tabs button[aria-selected="true"] { color: color-mix(in srgb, var(--cc) 75%, #202124); box-shadow: 0 1px 4px color-mix(in srgb, var(--cc) 25%, transparent), inset 0 -3px 0 var(--cc); }
-#panel .panel-body.v4 .clsbar button[data-cls="sword"] { --k: #d9573f; } #panel .panel-body.v4 .clsbar button[data-cls="bow"] { --k: #3d9a55; } #panel .panel-body.v4 .clsbar button[data-cls="staff"] { --k: #7b55d6; }
-#panel .panel-body.v4 .clsbar button { color: color-mix(in srgb, var(--k) 55%, #656970); border-color: color-mix(in srgb, var(--k) 22%, #e1e3e6); }
-#panel .panel-body.v4 .clsbar button[aria-pressed="true"] { background: color-mix(in srgb, var(--k) 13%, #fff); border-color: var(--k); color: color-mix(in srgb, var(--k) 80%, #202124); box-shadow: inset 0 0 0 1px var(--k), 0 2px 6px color-mix(in srgb, var(--k) 22%, transparent); }
-#panel .panel-body.v4 .jobnow { background: linear-gradient(120deg, color-mix(in srgb, var(--jc) 17%, #fff), #fff 70%); border-color: color-mix(in srgb, var(--jc) 45%, #e1e3e6); box-shadow: inset 4px 0 0 var(--jc); }
-#panel .jobnow .jn-t small, #panel .jobnow .jn-s { color: color-mix(in srgb, var(--jc) 70%, #30343b); }
-#panel .v4-vit { background: linear-gradient(180deg, color-mix(in srgb, var(--cc) 7%, #fff), #fff 55%); border-color: color-mix(in srgb, var(--cc) 25%, #e1e3e6); }
-#panel .panel-body.v4 .mepow b { color: color-mix(in srgb, var(--cc) 70%, #202124); }
-#panel .v4-h h3 { display: flex; align-items: center; gap: 6px; } #panel .v4-h h3::before { content: ''; width: 4px; height: 14px; border-radius: 3px; background: var(--cc); }
-#panel .v4-plain { color: color-mix(in srgb, var(--cc) 70%, #30343b); }
-#panel .panel-body.v4 .points.v4-pl { background: color-mix(in srgb, var(--cc) 6%, #f7f7f8); }
-#panel .v4-pl b { color: color-mix(in srgb, var(--cc) 80%, #202124); }
-#panel .v4-inc button.on { background: var(--cc); }
-#panel .v4-sti { width: 22px; text-align: center; flex: none; font-size: 15px; } #panel .v4-sti img.ico { width: 18px; height: 18px; }
-#panel .panel-body.v4 #statRows .stat.mn { background: color-mix(in srgb, var(--cc) 6%, #fff); box-shadow: inset 3px 0 0 var(--cc); }
-#panel .panel-body.v4 .stn .stmain { background: color-mix(in srgb, var(--cc) 15%, #fff); color: color-mix(in srgb, var(--cc) 80%, #202124); }
-#panel .panel-body.v4 #statRows .plus:not(:disabled) { background: color-mix(in srgb, var(--cc) 14%, #fff); border-color: color-mix(in srgb, var(--cc) 55%, #fff); color: color-mix(in srgb, var(--cc) 80%, #202124); }
-#panel .panel-body.v4 .derived .dvr .dvv { color: #202124; } #panel .panel-body.v4 .derived .dvr dt { color: #4a4f57; }
-#panel .v4-more { color: color-mix(in srgb, var(--cc) 70%, #30343b); background: color-mix(in srgb, var(--cc) 4%, #fff); }
-#panel .v4-gear { border-color: color-mix(in srgb, var(--cc) 25%, #e1e3e6); }
-#panel .panel-body.v4 #meCanvas { background: linear-gradient(160deg, color-mix(in srgb, var(--cc) 16%, #fff), color-mix(in srgb, var(--jc) 8%, #fff)); }
-#panel #lifeBox .lf2-lvbox { background: linear-gradient(180deg, #eef7ef, #fff 60%); border-color: #cfe3d3; }
-#panel #lifeBox .lf2-big { color: #2f7d4a; }
-@media (max-width: 760px) { #panel .peek .grow strong .lv { color: var(--cc); } }
 @media (max-width: 345px) {
   #panel .panel-body.v4 { padding-inline: 10px; }
   #panel .panel-body.v4 > .me { grid-template-columns: 65px minmax(0, 1fr) auto; gap: 8px; } #panel .panel-body.v4 #meCanvas { width: 65px; height: 75px; }
@@ -17606,7 +17578,7 @@ function renderStats() {
     if (pb.dataset.s !== sig) { pb.dataset.s = sig; pb.innerHTML = `<select id="presetSel" aria-label="능력치 프리셋">${(me.presets || []).map((p, i) => `<option value="${i}"${i === me.preset ? ' selected' : ''}>${esc(p.n)}</option>`).join('')}</select>`; } }
   $('#statUnit').innerHTML = [1, 10, 100].map(n => `<button type="button" data-su="${n}" class="${STU.n === n ? 'on' : ''}" aria-pressed="${STU.n === n}">+${n}</button>`).join('');
   $('#statRows').innerHTML = Object.entries(STATS).map(([k, s]) => { const mn = s.main === (me.cls || 'sword'), q = Math.min(STU.n, me.points);   /* 2026-12-07 V4: 단위(+1 · +10 · +100)를 위에서 고르고 줄마다 버튼 하나. 남은 포인트보다 커도 누를 수 있음 (남은 만큼만) */
-    return `<div class="stat${mn ? ' mn' : ''}"><span class="stn${mn ? ' main' : ''}"><span class="v4-sti">${s.i}</span><b>${s.n}</b><button type="button" class="info" aria-label="${s.n}: 무엇이 오르는지 보기" aria-expanded="false">i</button>${mn ? '<small class="stmain">주능력치</small>' : ''}<span class="tip" role="tooltip">${statTip(k, me.cls || 'sword')}</span></span><span class="val">${D[k]}${D.b[k] ? `<em> (+${D.b[k]})</em>` : ''}</span><button class="plus" data-s="${k}" data-n="${STU.n}" aria-label="${s.n} ${q} 올리기" ${me.points ? '' : 'disabled'}>+${STU.n}</button></div>`; }).join('');
+    return `<div class="stat"><span class="stn${mn ? ' main' : ''}"><b>${s.n}</b><button type="button" class="info" aria-label="${s.n}: 무엇이 오르는지 보기" aria-expanded="false">i</button>${mn ? '<small class="stmain">주능력치</small>' : ''}<span class="tip" role="tooltip">${statTip(k, me.cls || 'sword')}</span></span><span class="val">${D[k]}${D.b[k] ? `<em> (+${D.b[k]})</em>` : ''}</span><button class="plus" data-s="${k}" data-n="${STU.n}" aria-label="${s.n} ${q} 올리기" ${me.points ? '' : 'disabled'}>+${STU.n}</button></div>`; }).join('');
   // 2026-11-21 한 줄에 한 항목: 값 + 초록 +N (장비·스킨·도감·칭호·버프 등 효과로 오른 만큼 = 지금 값 − 능력치·레벨만의 값)
   const B0 = deriveOf(me, true);
   // 2026-11-25 사용자 지시서: 이름 왼쪽 · 최종 값 오른쪽, 그룹별, 기본/추가는 줄을 누르거나 마우스를 올리면 (툴팁), MAX는 작게
@@ -17640,15 +17612,14 @@ function renderEquip() {
     return it ? row(gIcon(it), itemTag(it), `${tag} · ${itemDesc(it, l)}`, '').replace('<li', `<li data-eq="${k}"`).replace(/(<li[^>]*>)/, `$1<span class="inv-ed eq-ed" data-nm="${it.id}" title="이름 바꾸기">✏️</span><span class="inv-ed eq-ed eq-lk${it.lk ? ' on' : ''}" data-lk="${it.id}" title="${it.lk ? '잠금 풀기' : '잠그기 (분해 · 교체로 잃지 않게)'}">${it.lk ? '🔒' : '🔓'}</span>`) : row(sl.i, '<span class="muted">비어 있음</span>', `${tag} · 가챠센터에서 뽑아요`, '', true); }).join('');
   $('#invBtn').textContent = '🎒 가방';   /* 2026-11-24 */
 }
-const V4_CN = { sword: '전사', bow: '궁수', staff: '마법사' }, V4_CC = { sword: '#d9573f', bow: '#3d9a55', staff: '#7b55d6' };   // 2026-12-07 V4: 위 버튼 이름 (안쪽 이름 · 다른 화면은 그대로 검사)
+const V4_CN = { sword: '전사', bow: '궁수', staff: '마법사' };   // 2026-12-07 V4: 위 버튼 이름 (안쪽 이름 · 다른 화면은 그대로 검사)
 function jobHeadHtml(right) {   // 지금 계열 + 전직 직업 한 줄 (전투 탭 · 스킬 탭 머리)
   const c = me.cls || 'sword', C = CLASSES[c], j = JOB_OPEN ? jobOf(me) : '', J = j && JOBS[j], on = J && J.cls === c;
   const emb = on ? `<span class="jc-emb" style="--jc:${J.c}"><img src="assets/img/town/emb-${j}.webp" alt="" draggable="false" onerror="this.replaceWith('${J.i}')"></span>` : `<span class="jn-ic">${C.i}</span>`;
   return `${emb}<span class="jn-t"><small>${right === '직업 관리 ›' ? '현재 직업' : '스킬 보기'} · ${V4_CN[c]}</small><b>${on ? J.n : J ? `${J.n}은 ${V4_CN[J.cls]}일 때만` : '전직 전'}</b></span><span class="jn-s">${right}</span>`;
 }
 function renderCls() {
-  { const c = me.cls || 'sword', j = JOB_OPEN ? jobOf(me) : '', jc = JOBS[j]?.c || V4_CC[c]; $('#panel').style.setProperty('--cc', V4_CC[c]); $('#panel').style.setProperty('--jc', jc);   // 2026-12-07 사용자: 색이 없어 심심 → 계열 색 · 직업 색
-    const el = $('#jobNow'); if (el) { el.innerHTML = jobHeadHtml('직업 관리 ›'); el.className = 'jobnow'; }
+  { const el = $('#jobNow'); if (el) { el.innerHTML = jobHeadHtml('직업 관리 ›'); el.className = 'jobnow'; }
     const sh = $('#skHead'); if (sh) { sh.innerHTML = jobHeadHtml(JOB_OPEN && JOBS[jobOf(me)]?.cls === (me.cls || 'sword') ? '전직 스킬' : ''); } }
   $('#clsBar').innerHTML = Object.entries(CLASSES).map(([k, c]) => `<button type="button" data-cls="${k}" aria-pressed="${me.cls === k}"><span class="cn">${c.i} ${V4_CN[k]}</span></button>`).join('');
   iconize($('#clsBar'));
