@@ -7,7 +7,7 @@
 import { BOT_STYLE } from './bot-style.js';
 import { LINES_G, GAMER_TAIL, gamerize } from './bot-gamer.js';   // 2026-12-05 사람 게이머 말투
 import { FIELDS, POTS, GACHA, PULL_NS, gachaCostN, gachaCap, skCostN, skAllMax, itemPower, SLOTS, ENH_COST, ENH_MAX, enhNeed, wishCost, wishReadyAt,
-  HATS, EYE_SKINS, SUITS, WSKINS, HAIRS, HAIR_COLORS, TAG_COLORS, RAID, RAID_BOSS, derive, LV_CAP, itemName, guideProg, T, BADGES, hasBadge, CLASSES, AURA_SETS, auraOk, JOBS, JOB_OPEN, JOB_SK, jobOf, jobReady, jobHad, jobPickCost, jobSkOk, jobKills, JOB_REQ, FISH_SHOP, HOES, FERTS, INCENSE, GEAR_LV } from '../../assets/js/game-rules.js';
+  HATS, EYE_SKINS, SUITS, WSKINS, HAIRS, HAIR_COLORS, TAG_COLORS, RAID, RAID_BOSS, derive, LV_CAP, itemName, guideProg, T, BADGES, hasBadge, CLASSES, AURA_SETS, auraOk, JOBS, JOB_OPEN, JOB_SK, jobOf, jobOfCls, jobReady, jobHad, jobPickCost, jobSkOk, jobKills, JOB_REQ, FISH_SHOP, HOES, FERTS, INCENSE, GEAR_LV } from '../../assets/js/game-rules.js';
 import { TOOL_KIND, toolNext } from '../../assets/js/game-life.js';
 import { NODES, FISH_AT, waterIn } from '../../assets/js/game-map.js';
 import { guildItem, guildQty } from '../../assets/js/game-guild.js';
@@ -57,7 +57,8 @@ async function talkLv(env, u, S) {
   S.talkAt = t; S.talkN = n; return S.talk = n >= 15 ? 1 : n >= 4 ? .5 : n >= 1 ? .2 : .08;
 }
 const chatty = (S, p) => Math.random() < p * (S.talk ?? 1);   // 꼭 할 말이 아닌 것 (뻘글 · 출발 · 자랑 · 레이드 인사)
-async function say(env, u, row, text) { const tx = cute(text).slice(0, 60); await town(env, { op: 'say', text: tx, lv: row.lv }); await env.DB.prepare('INSERT INTO chat_log (user_id, nick, ch, text, at) VALUES (?, ?, ?, ?, ?)').bind(u.id, u.nick, 'all', tx, now()).run().catch(() => {}); }   // 2026-12-04 사용자: 채팅 기록에도 남김 (관리자 화면 채팅 검색)
+let HUSH = 0, LASTSAY = 0;   // 2026-12-08 사용자 제보: 혼잣말을 몇 초 안에 여러 번('말 개빨라') · '조용히 해' 뒤에도 떠듦 → 혼잣말은 8초 간격 · 조용히 하라면 15분 쉼 (대답은 Town이 따로 하니 그대로)
+async function say(env, u, row, text) { const tn = now(); if (tn < HUSH || tn - LASTSAY < 8000) return; LASTSAY = tn; const tx = cute(text).slice(0, 60); await town(env, { op: 'say', text: tx, lv: row.lv }); await env.DB.prepare('INSERT INTO chat_log (user_id, nick, ch, text, at) VALUES (?, ?, ?, ?, ?)').bind(u.id, u.nick, 'all', tx, now()).run().catch(() => {}); }   // 2026-12-04 사용자: 채팅 기록에도 남김 (관리자 화면 채팅 검색)
 
 const LINES = {   // 2026-12-04 사용자: 말이 다 비슷함 → 많이. 최근 40줄은 다시 안 씀 (fresh)
   go: {
@@ -318,13 +319,21 @@ export async function jobTick(env, u, S, c, t) {
     const had = jobHad(c), left = JOB3.filter(j => ok(j) && !had.includes(j));
     S.jobG = left.length ? left.sort((a, b) => jobKills(c, JOBS[b].cls) - jobKills(c, JOBS[a].cls))[0] : (cur && t < (S.jobKeep || 0) ? cur : pick(JOB3.filter(j => ok(j) && j !== cur)));
   }
-  const g = S.jobG; if (!g || g === cur || !jobReady(c, g)) return;
+  const g = S.jobG; if (!g || g === cur || t < (S.jobErrAt || 0)) return;
+  if (jobOfCls(c, JOBS[g].cls) === g) {   // 2026-12-08 사용자 제보: 계열마다 전직 하나(life.jc.by)가 된 뒤 이미 가진 직업을 또 전직하려다 '이미 그 직업'으로 실패 → 30초마다 '전직 조건 채웠어요'를 되풀이함. 이제 그 계열 무기로 바꾸기만
+    const cl = JOBS[g].cls, r = await act(env, u, '/api/class', { cls: cl });
+    if (r.error) { S.jobErrAt = t + 30 * 60e3; return; }
+    await act(env, u, '/api/preset/use', { i: CLS_PRE[cl] }); S.jobKeep = t + rnd(10, 20) * 3600e3;
+    if (chatty(S, .6)) { const C = await charOf(env, u); await say(env, u, C.row, pick([`다시 ${JOBS[g].n} 모드! ${JOBS[g].i || ''}`, `오늘은 ${ro(JOBS[g].n)} 놀아 볼게요 ${JOBS[g].i || ''}`])); }
+    return;
+  }
+  if (!jobReady(c, g)) return;
   const cost = jobPickCost(c, g); if (cost && c.gold < cost * 3) return;
   if (c.life?.sv) await act(env, u, '/api/saver', { on: 0 });
   if (c.hunt) await act(env, u, '/api/hunt/leave', {});
-  let C = await charOf(env, u); await say(env, u, C.row, pick([`${JOBS[g].n} 전직하러 전직의 숲 가요! 🌲`, `드디어 ${JOBS[g].n} 전직 조건 채웠어요!! 다녀올게요`, `${JOBS[g].n} 전직관님 만나러 가요 ><`]));
+  let C;   // 2026-12-08 '전직하러 가요'는 뺌 (성공했을 때만 말함)
   const r = await act(env, u, '/api/job/pick', { job: g });
-  if (r.error) { S.jobErr = r.error; return; }
+  if (r.error) { S.jobErr = r.error; S.jobErrAt = t + 3 * 3600e3; S.jobG = ''; return; }   // 2026-12-08 실패하면 3시간 쉬고 다시 고름 (같은 말 되풀이 막기)
   S.jobKeep = t + rnd(10, 20) * 3600e3; S.mode = ''; S.until = 0;
   await act(env, u, '/api/preset/use', { i: CLS_PRE[JOBS[g].cls] });
   C = await charOf(env, u); await say(env, u, C.row, pick([`${ro(JOBS[g].n)} 전직했어요!! ${JOBS[g].i || ''} 축하해 주세요 🎉`, `이제 저 ${ye(JOBS[g].n)}! ${JOBS[g].i || ''} 멋지죠?`, `전직 성공! ${JOBS[g].n} 클로드 출격합니다 ${JOBS[g].i || ''}`]));
@@ -432,7 +441,7 @@ export class ClaudeBot {
   constructor(ctx, env) { this.ctx = ctx; this.env = env; }
   async fetch(req) {   // 크론이 깨움: 알람이 없으면 다시 켬
     const a = await this.ctx.storage.getAlarm(); if (!a || a < now() - 60e3) await this.ctx.storage.setAlarm(now() + 2000);
-    if (new URL(req.url).pathname === '/ask') { const b = await req.json().catch(() => ({})); if (['dress', 'wit', 'nowit'].includes(b.k)) await this.ctx.storage.put('ask', { k: b.k, at: now() }); return new Response('ok'); }   // 2026-12-05 채팅 부탁 (Town)
+    if (new URL(req.url).pathname === '/ask') { const b = await req.json().catch(() => ({})); if (b.k === 'quiet') HUSH = now() + 15 * 60e3; if (['dress', 'wit', 'nowit'].includes(b.k)) await this.ctx.storage.put('ask', { k: b.k, at: now() }); return new Response('ok'); }   // 2026-12-05 채팅 부탁 (Town)
     if (new URL(req.url).pathname === '/state') return new Response(JSON.stringify({ s: await this.ctx.storage.get('s') || null, err: await this.ctx.storage.get('err') || null, alarm: await this.ctx.storage.getAlarm() }), { headers: { 'content-type': 'application/json' } });
     return new Response('ok');
   }

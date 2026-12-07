@@ -364,7 +364,7 @@ export class Town extends DurableObject {
     if (at > t) { R.wait = (R.wait || 0) + 1; const d0 = Date.now(); await (globalThis.scheduler?.wait ? scheduler.wait(at - t) : new Promise(f => setTimeout(f, at - t))); console.log('botWait', Math.round(at - t), Date.now() - d0); R.wait--; }
     const sb = { act: 'bot', op: 'say', text: r.text, lv: B.look?.lv || 0 }; this.botOp(sb); await toRooms(this.env, sb, a.room);   /* 자기 방은 바로 (자기 자신을 fetch하면 안 감) */
     await this.env.DB.prepare('INSERT INTO chat_log (user_id, nick, ch, text, at) VALUES (?, ?, ?, ?, ?)').bind(B.id, B.n, 'all', r.text, Date.now()).run().catch(() => {});
-    const ask = { dressme: 'dress', wit: 'wit', nowit: 'nowit' }[r.k]; if (ask) await this.env.BOT?.get(this.env.BOT.idFromName('main')).fetch('https://bot/ask', { method: 'POST', body: JSON.stringify({ k: ask }) }).catch(() => {});   // 2026-12-05 '꾸며 봐 · 목격해 줘'는 진짜로
+    const ask = { dressme: 'dress', wit: 'wit', nowit: 'nowit', quiet: 'quiet' }[r.k]; if (ask) await this.env.BOT?.get(this.env.BOT.idFromName('main')).fetch('https://bot/ask', { method: 'POST', body: JSON.stringify({ k: ask }) }).catch(() => {});   // 2026-12-05 '꾸며 봐 · 목격해 줘'는 진짜로
   }
   // 관리자 기능 (서버 안에서만 부름)
   async admin(b) {
