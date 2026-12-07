@@ -4319,8 +4319,9 @@ import { JOB_SK_KILLS, PULL_NS, RAID_GOLD, NPC_N, setJobSale, jobSaleOn, JOB_SAL
 import { jfxSoftHit, jfxBarrUpdate, jfxBarrStop, jfxBarr, jfxBarrPulse, jfxBarrEnd, jfxLureCast, jfxLureEnd, jfxLure, jfxStreak, jfxBarrCast, jfxGhostStep, jfxPet, SUMMON_SLOTS, JOB_COL, jfxLoad, jfxArt, jfxEmb, jfxLevel, jfxOn, jfxAggro, jfxStormCast, jfxStormHit, jfxAwake, jfxAura, jfxPull, jfxDrawGround, jfxDraw, jfxClear, jfxSanctCast, jfxSanct, jfxSanctEnd, jfxDrag, jfxJudgeCast, jfxJudgeHit, jfxLightSlash, SANCT_R, jfxGraspCast, jfxGrasp, jfxGraspEnd, jfxCurseCast, jfxCurse, jfxCurseHit, jfxHerdCast, jfxHerd, jfxHerdEnd, jfxGustStart, jfxGustTick, jfxGustDraw, jfxWildHit, jfxRide, RIDE_UP } from './assets/js/game-jobfx.js?v=__BUILD__';   // 2026-11-23 전직 스킬 연출 · 소환수 이미지 슬롯
 import { iconize, preloadIcons, fillTextIco, measureTextIco, drawIco, emojiKey, ico, icoImgFlat, setIconOverride } from './assets/js/game-icons.js?v=__BUILD__';
 import { JOB_CENTER, GATHER_AREAS, gatherAreaInRoom, G, PATH, WATER, STONE, SOIL, DOCK, SAND, GRAVEL, FOREST, tileAt, isSolid, noise2, inCore, BUILDINGS as MAP_BUILDINGS, SPOTS, PORTAL, BACK, FISH_AT, PLOTS, BENCHES, NODES, DECO,
-  HOUSE_W, HOUSE_H, DPORTAL, ROOM_W as ROOM_W0, ROOM_H as ROOM_H0, ROOM_DOOR as ROOM_DOOR0, soft, PLAZA_C, PLAZA_R, nearWater, waterIn, shoreNear, seaAt, coastY, SEA_AT, fishShadows, FSHADOW, SEA_BOAT, SUN_PLOTS, SUN_BED } from './assets/js/game-map.js?v=__BUILD__';
-import { makeOcean } from './assets/js/game-ocean.js?v=__BUILD__';   // 2026-12-07 사용자 바다 배경 (강과 바다가 만나는 곳)
+  HOUSE_W, HOUSE_H, DPORTAL, ROOM_W as ROOM_W0, ROOM_H as ROOM_H0, ROOM_DOOR as ROOM_DOOR0, soft, PLAZA_C, PLAZA_R, nearWater, waterIn, shoreNear, seaAt, coastY, SEA_AT, fishShadows, FSHADOW, SEA_BOAT, SUN_PLOTS, SUN_BED, FARM_K } from './assets/js/game-map.js?v=__BUILD__';
+import { makeOcean } from './assets/js/game-ocean.js?v=__BUILD__';
+import { makeFarmBase, farmCell, FARM_TREES } from './assets/js/game-farmmap.js?v=__BUILD__';   // 2026-12-07 사용자 밭 맵   // 2026-12-07 사용자 바다 배경 (강과 바다가 만나는 곳)
 import { UPDATES } from './assets/js/game-updates.js?v=__BUILD__';   // 2026-11-21 업데이트 노트
 import { DW, DH, DONG_NAME, dTileAt, dSolid, dSoft, DTREES, DBENCH, DGATE, DSPAWN, canHouseD, treeUnderHouse, LAKE } from './assets/js/game-dong.js?v=__BUILD__';
 
@@ -6860,6 +6861,7 @@ function paintZone(a) {
   const R = zr(a.kind === 'fish' ? 71 : 53), blob = (x, y, rx, ry, col, rot = 0) => { g.fillStyle = col; g.beginPath(); g.ellipse(x, y, rx, ry, rot, 0, 7); g.fill(); };
   const soft = (x, y, r, col) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, col); gr.addColorStop(1, col.replace(/[\d.]+\)$/, '0)')); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); };
   if (a.kind === 'fish') return c;   // 2026-12-07 바다는 makeOcean이 매 장면 그림
+  if (a.kind === 'farm') return makeFarmBase(GFX_LOW ? 1 : 1.6);   // 2026-12-07 사용자 밭 맵 (풀은 마을 색)
   if (a.kind === 'fish') {
     // 바다: 배 둘레가 얕고 밝은 옥빛 → 가장자리는 깊은 남색
     const gr = g.createRadialGradient(WP * .52, HP * .52, 30, WP * .52, HP * .52, WP * .78); gr.addColorStop(0, '#46c2c8'); gr.addColorStop(.35, '#2b9ec0'); gr.addColorStop(.7, '#1d73a8'); gr.addColorStop(1, '#124f84'); g.fillStyle = gr; g.fillRect(0, 0, WP, HP);
@@ -6923,50 +6925,26 @@ function drawZoneBoat(now) {
   if (im) inkImage(ctx, im, x, y + bob, w, h, 2.6);
   else { ctx.fillStyle = '#8a5a32'; rr(ctx, x, y, w, h, 40); ctx.fill(); }
 }
-// 🌾 햇살 밭 움직이는 것 · 꾸밈
-const SUN_DECO = [...[1.2, 3.4, 5.6, 7.8, 10, 12.2, 14.4, 16.6, 18.8].map((x, i) => ({ x, y: 0, k: ['round', 'birch', 'maple', 'cherry', 'pine'][i % 5], s: .95 + (i % 3) * .08 })),
-  ...[2.4, 4.8, 9.2, 11.6].map((y, i) => ({ x: 19, y, k: ['pine', 'round', 'cherry', 'birch'][i], s: .9 })),
-  ...[.6, 5.2, 9.4, 13.8, 17.8].map((x, i) => ({ x, y: 13.2, k: ['maple', 'round', 'birch', 'pine', 'cherry'][i], s: .9, front: 1 }))];
-function drawScarecrow(x, y, now) {
-  const sw = GFX_LOW ? 0 : Math.sin(now / 900) * .05; ctx.save(); ctx.translate(x, y);
-  ctx.fillStyle = 'rgba(40,25,10,.28)'; ctx.beginPath(); ctx.ellipse(0, 2, 16, 5, 0, 0, 7); ctx.fill(); ctx.rotate(sw);
-  ctx.lineWidth = 4; ctx.strokeStyle = '#1b1410'; ctx.fillStyle = '#8b5e34'; for (const r of [[-2.5, -52, 5, 54], [-22, -40, 44, 5]]) { ctx.strokeRect(...r); ctx.fillRect(...r); }
-  ctx.fillStyle = '#4f7fbf'; ctx.beginPath(); ctx.moveTo(-14, -40); ctx.lineTo(14, -40); ctx.lineTo(11, -14); ctx.lineTo(-11, -14); ctx.closePath(); ctx.stroke(); ctx.fill();   // 옷
-  ctx.fillStyle = '#e8c27a'; for (const sx of [-24, 24]) { ctx.beginPath(); ctx.arc(sx, -37.5, 4, 0, 7); ctx.fill(); }   // 짚 손
-  ctx.fillStyle = '#f1d9a0'; ctx.beginPath(); ctx.arc(0, -50, 9, 0, 7); ctx.stroke(); ctx.fill();   // 얼굴
-  ctx.fillStyle = '#1b1410'; ctx.fillRect(-4, -52, 2, 2); ctx.fillRect(2, -52, 2, 2); ctx.beginPath(); ctx.arc(0, -47, 3, 0, Math.PI); ctx.stroke();
-  ctx.fillStyle = '#c98a3a'; ctx.beginPath(); ctx.ellipse(0, -57, 15, 4, 0, 0, 7); ctx.stroke(); ctx.fill(); ctx.beginPath(); ctx.moveTo(-8, -57); ctx.quadraticCurveTo(0, -70, 8, -57); ctx.closePath(); ctx.stroke(); ctx.fill();   // 밀짚모자
-  ctx.restore();
-}
-function drawHay(x, y) { ctx.save(); ctx.translate(x, y); ctx.fillStyle = 'rgba(40,25,10,.28)'; ctx.beginPath(); ctx.ellipse(2, 3, 24, 6, 0, 0, 7); ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = '#1b1410'; ctx.fillStyle = '#e2b553'; ctx.beginPath(); ctx.moveTo(-22, 0); ctx.quadraticCurveTo(-22, -30, 0, -32); ctx.quadraticCurveTo(22, -30, 22, 0); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.strokeStyle = 'rgba(150,100,30,.6)'; ctx.lineWidth = 1.4; for (let i = -16; i <= 16; i += 6) { ctx.beginPath(); ctx.moveTo(i, -2); ctx.quadraticCurveTo(i * .8, -18, i * .4, -27); ctx.stroke(); } ctx.restore(); }
-function drawSunLight(now, WP, HP) {
-  const t = now / 1000;
-  ctx.save(); ctx.globalCompositeOperation = 'lighter';   // 비스듬한 햇살 줄기
-  if (GFX.deco) for (let i = 0; i < 5; i++) { const x = (i * 5.2 - 2 + Math.sin(t * .15 + i) * .8) * T, a0 = .05 + .03 * Math.sin(t * .5 + i * 1.7); const gr = ctx.createLinearGradient(x, 0, x + 6 * T, HP); gr.addColorStop(0, `rgba(255,236,170,${a0 * 2})`); gr.addColorStop(1, 'rgba(255,236,170,0)'); ctx.fillStyle = gr; ctx.beginPath(); ctx.moveTo(x, -10); ctx.lineTo(x + 2.2 * T, -10); ctx.lineTo(x + 7.6 * T, HP); ctx.lineTo(x + 4.2 * T, HP); ctx.closePath(); ctx.fill(); }
-  ctx.restore();
-  if (!GFX.deco) return;
-  ctx.save(); ctx.fillStyle = 'rgba(40,70,20,.10)'; for (let i = 0; i < 2; i++) { const x = ((t * 12 + i * 400) % (WP + 400)) - 200, y = (3 + i * 6) * T; ctx.beginPath(); ctx.ellipse(x, y, 5 * T, 2 * T, .2, 0, 7); ctx.fill(); } ctx.restore();   // 구름 그림자
-  ctx.save(); for (let i = 0; i < 36; i++) { const k = (t * .06 + i * .137) % 1, x = ((i * 113) % 20 + Math.sin(t * .5 + i) * .6) * T, y = (14 - k * 15) * T; ctx.globalAlpha = Math.sin(k * Math.PI) * .7; ctx.fillStyle = i % 3 ? '#fff6c8' : '#ffffff'; ctx.beginPath(); ctx.arc(x, y, 1.4 + (i % 3) * .6, 0, 7); ctx.fill(); } ctx.restore();   // 꽃가루 · 빛 알갱이
-  for (let i = 0; i < 3; i++) { const cx = (4 + i * 6) * T + Math.sin(t * .4 + i * 2) * 3 * T, cy = (3 + i * 3.4) * T + Math.cos(t * .55 + i) * 1.6 * T, f = Math.abs(Math.sin(t * 11 + i)); ctx.save(); ctx.translate(cx, cy); ctx.fillStyle = ['#ffd84a', '#ff9db5', '#9fd0ff'][i]; ctx.strokeStyle = '#1b1410'; ctx.lineWidth = 1; for (const s of [-1, 1]) { ctx.beginPath(); ctx.ellipse(s * 4 * f, -2, 4.5 * f + .5, 3.6, s * .5, 0, 7); ctx.fill(); ctx.stroke(); } ctx.fillStyle = '#1b1410'; ctx.fillRect(-.8, -4, 1.6, 6); ctx.restore(); }   // 나비
-}
+// 🌾 햇살 밭 바깥 나무: 사용자 밭 맵의 나무 자리 (논리 좌표) → 마을 나무 그림 (drawDeco)
+const SUN_TREES = FARM_TREES.map(([x, y, sc], i) => ({ x: x * FARM_K / T - .5, y: (y * FARM_K + 3) / T - 1, k: ['round', 'maple', 'pine', 'birch', 'cherry'][i % 5], s: sc * 1.05 }));
 function renderZone(a, now) {
   const z = S.zoom, ox = pxR(W / 2 - cam.x * z), oy = pxR(H / 2 - cam.y * z), fish = a.kind === 'fish', WP = a.W * T, HP = a.H * T;
   const OC = fish && (a.ocean ||= makeOcean(WP, HP, { base: '#4AA6D2', light: '#8ACFEA', dark: '#3A92C6', glint: '#AEE2F2' }));   /* 2026-12-07 사용자: 마을 바다 색처럼 조금 더 밝게 */   // 2026-12-07 사용자가 준 바다 배경 (절차 생성, 12초 주기로 일렁임)
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = fish ? OC.base : '#7fbc59'; ctx.fillRect(0, 0, W, H);
   ctx.setTransform(DPR * z, 0, 0, DPR * z, ox * DPR, oy * DPR); ctx.imageSmoothingEnabled = true;
-  if (fish) OC.draw(ctx, now / 1000); else ctx.drawImage(a.ground, 0, 0, WP, HP);
+  if (fish) OC.draw(ctx, now / 1000); else { ctx.fillStyle = '#8fcb70'; ctx.fillRect(0, 0, WP, HP); ctx.drawImage(a.ground, 0, 0, 1040 * FARM_K, 737 * FARM_K); }
   const items = [];
   if (fish) { drawZoneSea(a, now); drawZoneBoat(now); }
-  else { sunPlotsDraw(a, now); for (const d of SUN_DECO) items.push({ y: (d.y + 1) * T, f: () => drawDeco(d) }); items.push({ y: 4.2 * T, f: () => drawScarecrow(18.3 * T, 4.2 * T, now) }); items.push({ y: 10.9 * T, f: () => drawHay(18.4 * T, 10.9 * T) }); }
+  else { sunPlotsDraw(a, now); for (const d of SUN_TREES) items.push({ y: d.y * T + T - 3, f: () => drawDeco(d) }); }   // 바깥 나무 = 마을 나무 그림
   ctx.textAlign = 'center'; ctx.font = '800 14px "IBM Plex Sans KR", sans-serif'; ctx.fillStyle = '#fff9e9'; ctx.strokeStyle = '#30281f'; ctx.lineWidth = 3.4;
-  const [lx, ly] = fish ? [5 * T, 9.4 * T] : [1.5 * T, 5.85 * T];
+  const [lx, ly] = fish ? [5 * T, 9.4 * T] : [1.6 * T, 7.6 * T];
   ctx.strokeText('← 마을', lx, ly); ctx.fillText('← 마을', lx, ly);
   items.push({ y: me.y, f: () => drawCharC(me, me.x, me.y + 6, clock + (me.seed || 0)) });
   items.sort((p, q) => p.y - q.y).forEach(o => o.f());
-  drawTool(); if (fish) { drawRods([me], now); } else drawSunLight(now, WP, HP);
+  drawTool(); if (fish) { drawRods([me], now); }
   nameTag(me, now); drawSpaceHint(now); drawTownFloats();
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);   // 화면 가장자리 은은하게 어둡게
-  const vg = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .35, W / 2, H / 2, Math.max(W, H) * .75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, fish ? 'rgba(10,50,90,.16)' : 'rgba(80,50,0,.2)'); ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+  const vg = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .35, W / 2, H / 2, Math.max(W, H) * .75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(10,50,90,.16)'); ctx.fillStyle = vg; if (fish) ctx.fillRect(0, 0, W, H);
 }
 // 바다에 던질 찌 자리: 누른 쪽으로, 배 밖의 바다 (배가 넓어서 5.5칸까지)
 function zoneBobber(a, px, py) {
@@ -6993,18 +6971,15 @@ function drawFerry(now) {
 }
 // 🌾 햇살 밭
 const sunPlots = () => { const S0 = LIFE()?.sfarm; const P = Array.isArray(S0?.plots) ? S0.plots : []; while (P.length < SUN_PLOTS.length) P.push(null); return P; };
-function sunPlotsDraw(a, now) {
-  const P = sunPlots(), t = srvNow(), w = SUN_BED.w * T;
-  a.plots.forEach((pl, i) => {
-    const p = P[i], st = plotStage(p, t), x = pl.x * T, y = pl.y * T;
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    if (st === 'empty') { ctx.fillStyle = 'rgba(255,248,230,.7)'; ctx.font = '700 10px "IBM Plex Sans KR", sans-serif'; ctx.fillText('빈 밭', x, y); return; }
+function sunPlotsDraw(a, now) {   // 2026-12-07 사용자 밭 맵: 칸마다 2줄 × 4포기, 게이지 · 칸 테두리 없음 (고른 칸만 잠깐 하이라이트)
+  const P = sunPlots(), t = srvNow(), K = FARM_K;
+  for (let i = 0; i < 16; i++) {
+    const p = P[i], st = plotStage(p, t), c = farmCell(i); if (st === 'empty') continue;
     const k = Math.min(1, (t - p.at) / Math.max(1, p.r - p.at)), growth = GFX_LOW ? (st === 'sprout' ? .2 : st === 'grow' ? .65 : 1) : k;
-    [-25, -8.5, 8.5, 25].forEach((dx, m) => cropPlant(x + dx, y + 6, st, growth, m, now));
-    if (st !== 'ready') { ctx.fillStyle = 'rgba(31,42,58,.55)'; rr(ctx, x - w / 2 + 9, y + 12, w - 18, 4, 2); ctx.fill(); ctx.fillStyle = '#8af07a'; rr(ctx, x - w / 2 + 10, y + 13, (w - 20) * k, 2.4, 1.2); ctx.fill(); }
-    else if (!GFX_LOW && Math.sin(now / 250 + i) > .6) { ctx.fillStyle = '#fff6b0'; starPath(ctx, x + w / 2 - 6, y - 14, 4); ctx.fill(); }
-  });
-  ctx.textBaseline = 'alphabetic';
+    for (let r = 0; r < 2; r++) for (let q = 0; q < 4; q++) cropPlant((c.x + 18 + q * 36 + (r ? 2 : 0)) * K, (c.y + 30 + r * 34) * K, st, growth, q + r * 4, now);
+    if (st === 'ready' && !GFX_LOW && Math.sin(now / 250 + i) > .6) { ctx.fillStyle = '#fff6b0'; starPath(ctx, (c.x + c.w - 10) * K, (c.y + 8) * K, 4); ctx.fill(); }
+  }
+  const sel = SUNB.sel; if (sel && now - sel.t < 1400) { const c = farmCell(sel.i); ctx.save(); ctx.strokeStyle = '#ffe6a3'; ctx.lineWidth = 2.4; ctx.globalAlpha = .9 * (1 - (now - sel.t) / 1400); ctx.beginPath(); ctx.roundRect((c.x + 3) * K, (c.y + 3) * K, (c.w - 6) * K, (c.h - 6) * K, 7); ctx.stroke(); ctx.restore(); }
 }
 const sunPlotAt = (a, wx, wy) => a.plots.findIndex(P => Math.abs(wx - P.x * T) < SUN_BED.w * T / 2 && Math.abs(wy - P.y * T) < SUN_BED.h * T / 2 + 3);
 const SUNB = { n: 0, pend: {} };
@@ -7036,6 +7011,7 @@ async function sunHarvest(i) {
   return j;
 }
 function sunTap(a, i) {
+  SUNB.sel = { i, t: performance.now() };
   const pl = a.plots[i], x = pl.x * T, y = pl.y * T + SUN_BED.h * T / 2 + 9;
   const doIt = () => { const p = sunPlots()[i], st = plotStage(p, srvNow()); if (st === 'empty') return sunPlant(i); if (st === 'ready') return sunHarvest(i); toast(`🌱 무엇이 자랄까요? ${fmtLeft(plotLeftS(p))} 뒤에 다 자라요`); };
   if (Math.hypot(me.x - x, me.y - y) < 44) return doIt();
