@@ -755,11 +755,10 @@ async function initPack() {
   if (!p?.mods) { $('#pkTitle').textContent = '모음집을 찾을 수 없어요'; return; }
   document.title = `${p.title || p.name} | 김치복`;
   const mods = p.mods.map((m, i) => ({ ...m, n: i + 1 }));
-  const noUrl = mods.filter(m => !m.url).length;
   $('#pkTitle').textContent = p.title || p.name;
   $('#pkIntro').textContent = p.intro || '';
   $('#pkThumb').innerHTML = p.thumb ? `<a href="${esc(p.video || '#')}" target="_blank" rel="noopener"><img src="${esc(p.thumb)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()"><span>▶ 영상 보기</span></a>` : '';
-  $('#pkStats').innerHTML = [`🧩 모드 ${mods.length}개`, `🕹️ ${esc(p.version || '')}`, `🔗 창작마당 ${mods.length - noUrl}개`, noUrl ? `⚠️ 주소 없음 ${noUrl}개` : '', p.date ? `📅 ${esc(p.date)} 기준` : ''].filter(Boolean).map(t => `<span>${t}</span>`).join('');
+  $('#pkStats').innerHTML = [`🧩 모드 ${mods.length}개`, `🕹️ ${esc(p.version || '')}`, p.date ? `📅 ${esc(p.date)} 기준` : ''].filter(Boolean).map(t => `<span>${t}</span>`).join('');
   $('#pkNotes').innerHTML = (p.notes || []).map(n => `<li>${esc(n)}</li>`).join('');
   const tags = p.tags || {}, VS = p.versions || VERSIONS;   // 버전 칸 (모드 추천 목록과 같은 모양)
   let tag = '', q = '';
