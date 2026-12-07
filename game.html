@@ -4078,6 +4078,13 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
 #panel .panel-body.v4 #statRows .plus:not(:disabled):active { background: #f1f2f4; }
 #panel .panel-body.v4 .me { background: #fff; border: 1px solid #e6e8eb; border-radius: 14px; padding: 10px 11px; box-shadow: 0 1px 2px rgba(16, 24, 40, .04); }
 #panel .panel-body.v4 #meCanvas { background: #f4f5f7; }
+/* 2026-12-07 사용자: PC 생활 장비 칸이 구겨짐 → 그림 · 이름 · Lv를 위아래로, 줄바꿈 없이 */
+#panel #lifeBox .lf2-eqg .lf2-eq { flex-direction: column; justify-content: center; gap: 4px; padding: 10px 4px 9px; text-align: center; }
+#panel #lifeBox .lf2-eqg .lf2-eim { width: 40px; height: 40px; background: #f4f5f7; } #panel #lifeBox .lf2-eqg .lf2-eim img { width: 34px; height: 34px; }
+#panel #lifeBox .lf2-eqg .lf2-et { align-items: center; min-width: 0; max-width: 100%; }
+#panel #lifeBox .lf2-eqg .lf2-et small, #panel #lifeBox .lf2-eqg .lf2-et b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+#panel #lifeBox .lf2-eqg .lf2-et b { color: #30343b; font-size: calc(13px * var(--fs)); }
+#panel #lifeBox .lf2-eqg .lf2-eq.on { box-shadow: inset 0 0 0 2px #353941; }
 @media (max-width: 345px) {
   #panel .panel-body.v4 { padding-inline: 10px; }
   #panel .panel-body.v4 > .me { grid-template-columns: 65px minmax(0, 1fr) auto; gap: 8px; } #panel .panel-body.v4 #meCanvas { width: 65px; height: 75px; }
