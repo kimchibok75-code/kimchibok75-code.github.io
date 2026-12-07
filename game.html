@@ -6927,7 +6927,13 @@ function drawZoneBoat(now) {
   else { ctx.fillStyle = '#8a5a32'; rr(ctx, x, y, w, h, 40); ctx.fill(); }
 }
 // 🌾 햇살 밭 바깥 나무: 사용자 밭 맵의 나무 자리 (논리 좌표) → 마을 나무 그림 (drawDeco)
-const SUN_TREES = FARM_TREES.map(([x, y, sc], i) => ({ x: x * FARM_K / T - .5, y: (y * FARM_K + 3) / T - 1, k: ['round', 'maple', 'pine', 'birch', 'cherry'][i % 5], s: sc * 1.05 }));
+const SUN_TREES = (() => {   // 2026-12-07 사용자: 나무는 위쪽에만, 빽빽하게 (뒷줄 · 앞줄 엇갈려서)
+  const out = [], kinds = ['round', 'maple', 'pine', 'birch', 'cherry', 'round', 'pine'], h = i => { const v = Math.sin(i * 12.9898) * 43758.5453; return v - Math.floor(v); };
+  for (const [row, y0, gap, ox, sc] of [[0, .3, 1.25, 0, .98], [1, 1.12, 1.35, .62, .9]]) for (let x = -.4 + ox, i = 0; x < 25.3; x += gap, i++) {
+    const r = h(i * 7 + row * 101); out.push({ x: x + (r - .5) * .35, y: y0 + (h(i * 3 + row * 53) - .5) * .25, k: kinds[(i * 3 + row * 2 + Math.floor(r * 3)) % kinds.length], s: sc + r * .14 });
+  }
+  return out;
+})();
 function renderZone(a, now) {
   const z = S.zoom, ox = pxR(W / 2 - cam.x * z), oy = pxR(H / 2 - cam.y * z), fish = a.kind === 'fish', WP = a.W * T, HP = a.H * T;
   const OC = fish && (a.ocean ||= makeOcean(WP, HP, { base: '#4AA6D2', light: '#8ACFEA', dark: '#3A92C6', glint: '#AEE2F2' }));   /* 2026-12-07 사용자: 마을 바다 색처럼 조금 더 밝게 */   // 2026-12-07 사용자가 준 바다 배경 (절차 생성, 12초 주기로 일렁임)
