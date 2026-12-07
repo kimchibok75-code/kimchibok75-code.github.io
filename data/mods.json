@@ -1,5 +1,5 @@
 {
-  "updatedAt": 1796626034207,
+  "updatedAt": 1796626340496,
   "categories": [
     {
       "key": "김치복제작",
@@ -7074,6 +7074,37 @@
         "size": 2202646,
         "collection": false,
         "summary": "Yayo Animation 1.7 + Tick Fix Original animations by YAYO. Continued version by Soky. Tick Overflow Fix by ifchen0. 20 October 2026 — Custom Job Facing Fix Updated the bundled Tick Fix with ifchen0's custom-job facing re"
+      }
+    },
+    {
+      "id": "김치복제작-3848935913",
+      "steamId": "3848935913",
+      "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3848935913",
+      "name": "[KCB] 치지직 후원 연동",
+      "desc": "치지직·유튜브 방송의 채팅과 후원이 림월드 안에서 바로 실행되는 방송용 모드 (시청자 합류, 운석·습격, 룰렛, 오목 등)",
+      "category": "김치복제작",
+      "section": "김치복이 만든 모드",
+      "version": "1.7",
+      "kind": "mod",
+      "order": 15,
+      "source": "manual",
+      "addedAt": 1796626340496,
+      "steam": {
+        "title": "[KCB] 치지직 후원 연동",
+        "preview": "https://images.steamusercontent.com/ugc/10807330031213699794/34446943D9D319154466A1F8FF690700F69425DF/",
+        "subs": 7,
+        "current": 7,
+        "favorited": 0,
+        "views": 58,
+        "tags": [
+          "Mod",
+          "1.7"
+        ],
+        "created": 1796095649000,
+        "updated": 1796095649000,
+        "size": 12852939,
+        "collection": false,
+        "summary": "치지직·유튜브 생방송의 채팅과 후원이 림월드 안에서 바로 실행됩니다. [시작하기] - 하단 바 '연동 설정' 버튼(메뉴 왼쪽)을 누르고, 방송 주소를 붙여 넣으면 자동 연결 [채팅] - 내 닉네임과 같은 정착민 머리 위에 말풍선으로 표시 - ㅋㅋ·ㅠㅠ 같은 말은 이모지로, '기분업·기분다운'은 정착민 기분에 반영 - !정보: 내 정착민 정보창 띄우기 [후원·채팅으로 실행하는 기능] - 시청자"
       }
     }
   ],
