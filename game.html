@@ -20669,7 +20669,7 @@ function enterTown(first) {
     cam = { x: me.x, y: me.y };
     if (!S.greeted) { S.greeted = true; addChat({ sys: true, chat: true, text: `${me.name}님, 치복 온라인에 온 걸 환영해요!` }); logAct('치복 온라인 도착'); }
     if (first) took(first); else act('/api/me');   // 사냥 정산(자리 비운 동안 결과)과 오늘 첫 접속 보너스
-    setTimeout(() => { if (JOB_OPEN && kwNeedAsk(me) && modal.hidden) kwAsk(); else if (updNew() && modal.hidden) showUpdPop(); else if (guideOn() && modal.hidden) showGuide(); }, 700); setTimeout(() => updRewShow(), 2500);   /* 2026-12-01 업데이트 보상 창 (다시 보지 않기 전까지) */   // 2026-11-23 예전 처치 수 나누기를 먼저 (한 번만)
+    setTimeout(() => { if (JOB_OPEN && kwNeedAsk(me) && modal.hidden) kwAsk(); else if (updNew()) { if (modal.hidden) showUpdPop(); else updPopTry(); } else if (guideOn() && modal.hidden) showGuide(); }, 700); setTimeout(() => updRewShow(), 2500);   /* 2026-12-01 업데이트 보상 창 (다시 보지 않기 전까지) */   // 2026-11-23 예전 처치 수 나누기를 먼저 (한 번만)
     checkLive(); clearInterval(liveT); liveT = setInterval(checkLive, 180e3);
     loadBlocks(); netConnect(); loadHouses();   // 그 뒤로는 누가 집을 지으면 서버가 알려 줌 ({t:'house', h})
   });
@@ -24106,6 +24106,16 @@ $('#rankBtn').onclick = () => openRank();
 // 2026-11-22 업데이트 뒤 처음 들어오면 최신 업데이트 요약 창. '다시 보지 않기'를 체크하면 그 업데이트는 다시 안 뜸 (이 기기, localStorage cbt-upd = 본 번호)
 const updSeen = () => { try { return +(localStorage.getItem('cbt-upd') || 0); } catch { return 0; } };
 const updNew = () => UPDATES[0] && updSeen() < UPDATES[0].n;
+// 2026-12-07 사용자 제보: 업데이트 팝업이 안 나옴 → 들어온 뒤 한 번만 봤는데, 그때 다른 창(자리 비움 결과 등)이 떠 있으면 그냥 넘어갔음 → 창이 닫힐 때까지 1초마다 다시 봄 (2분까지)
+let UPD_TRY = 0;
+function updPopTry() {
+  clearInterval(UPD_TRY); const t0 = performance.now();
+  UPD_TRY = setInterval(() => {
+    if (!updNew() || performance.now() - t0 > 120e3) return clearInterval(UPD_TRY);
+    if (!modal.hidden || RD || SV.on || SURV.on || S.away || $('#app').hidden) return;
+    clearInterval(UPD_TRY); showUpdPop();
+  }, 1000);
+}
 // 2026-11-23 사용자: 전직 조건(무기별 처치 수)이 생기기 전에 잡은 몬스터를 어떻게 나눌지 처음 한 번 물어봄 (다 고르면 다시 안 물어봄)
 function kwAsk(sel) {
   const k = LIFE()?.cnt?.kills || 0, cl = Object.keys(CLASSES), each = Math.floor(k / cl.length), pick = sel || null;
