@@ -11744,8 +11744,9 @@ function raidJobCast(s, p, D, D0) {
     let d = D.hit * p.m / n * ab * jobSkMul(p, D), crit = false;
     if (p.judge || p.curse || p.gust || p.barr) { if (spHit(D, RD.spb > 0)) { d *= D.spMul; crit = true; } else { const cm = critHit(D, bt ? RD.bcrit : 0); if (cm) { d *= cm; crit = true; } } }   // 2026-11-23 필살기 먼저   // 심판의 빛: 타격마다 치명타를 굴림
     else d *= critExp(D, bt ? RD.bcrit : 0);   // 다른 직업: 치명타 평균값 (사냥터와 같음)
-    const bd = Math.max(1, Math.round(d * (1 + (D.bossP || 0) / 100) * RDEF())); RD.acc += bd;
-    const B = { ...bossNow(), d: { s: 2.2 } };   /* 2026-12-04 예전엔 서리 해골 군주 흔들림을 두 번 더했음 */
+    const bd = Math.max(1, Math.round(d * (1 + (D.bossP || 0) / 100) * RDEF())), mt = RD.boss === 'mirror' && RD.skTgt?.die == null ? RD.skTgt : null;   /* 2026-12-08 거울 마녀: 숨어 있을 때(마지막 거울 · 분신)는 보스 피해가 0이라 전직 스킬이 안 먹혔음 → 지금 목표(거울 · 분신)에게 */
+    if (mt) lichDeal(mt, bd); else RD.acc += bd;
+    const B = mt ? { x: mt.x, y: mt.y, d: { s: 1 } } : { ...bossNow(), d: { s: 2.2 } };   /* 2026-12-04 예전엔 서리 해골 군주 흔들림을 두 번 더했음 */
     if (!k) jfxStormHit(p.job, i, n, B); else if (k === 'barr' && !own) jfxStreak(me.x, me.y - 30, B.x, B.y - 60, .14);   /* 팔라딘·워록·와헌 타격 연출은 raidJobVis가 (하나만) */
     if (RD.sk) for (const o of RD.sk.values()) if (o.die == null) { lichDeal(o, Math.max(1, Math.round(d * RDEF()))); if (p.judge && own) jfxJudgeHit(i, n, { x: o.x, y: o.y, d: { s: 1 } }); }   // 해골 병사도 모두 맞음
     raidFloat(B.x, B.y - 140, crit ? `치명 ${dj(bd).toLocaleString()}!` : dj(bd).toLocaleString(), crit ? '#ffd166' : '#fff2b0', crit ? 26 : 22);
