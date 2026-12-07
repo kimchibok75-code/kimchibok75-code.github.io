@@ -900,3 +900,8 @@ mark { background: rgba(255, 179, 71, .35); color: inherit; border-radius: 3px; 
   .community .comm-card > div { min-width: 0; }
   .community .comm-card .arrow { font-size: 18px; }
 }
+
+/* 2026-12-07 모드 추천 · 휴대폰: 설명은 최대 3줄 (긴 모음집 설명 때문에 칸이 너무 길어짐) */
+@media (max-width: 600px) {
+  .mrow .mdesc { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+}
