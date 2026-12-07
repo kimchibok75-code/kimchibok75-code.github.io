@@ -2764,7 +2764,7 @@ body.clone #app > :not(.stage), body.clone #chat, body.clone .hud, body.clone #q
   .clsbar { margin: 0; } .jobnow { padding: 6px 10px; }
 }
 @media (min-width: 761px) { .feed { display: none; } .chatexp { display: none; }
-  .app { grid-template-columns: calc(300px * var(--ui)) minmax(0, 1fr); }
+  .app { grid-template-columns: calc(390px * var(--ui)) minmax(0, 1fr); }   /* 2026-12-07 사용자: PC 캐릭터창도 휴대폰(V4)과 같은 너비 → 휴대폰만 고쳐도 PC가 같이 맞음 (예전 300px) */
   .panel, .hud, .rcol, .chat, .huntbox, .raidbox, .banner, .gather-board, .roombtn, .placebar, .modal, .away, .toast { zoom: var(--ui); }
   .hud { flex-wrap: wrap; padding-right: 134px; row-gap: 5px; }   /* 2026-11-30: 창을 세로로 길게(좁게) 하면 칩이 두 줄이 되며 홈페이지 · 전체화면 · 설정 버튼이 아래 줄로 내려갔음 → 세 버튼은 오른쪽 위에 고정 */
   .hud .spacer { display: none; }
@@ -3933,7 +3933,7 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
 #panel .panel-body.v4 > * { grid-column: auto; grid-row: auto; margin: 0; }
 #panel .panel-body.v4 [hidden] { display: none !important; }
 #panel .panel-body.v4 > .me { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; gap: 11px; align-items: center; justify-items: stretch; text-align: left; padding: 2px 0 0; }
-#panel .panel-body.v4 #meCanvas { display: block !important; width: 76px; height: 83px; border-radius: 13px; }
+#panel .panel-body.v4 #meCanvas { display: block !important; width: 76px; height: 83px; border-radius: 13px; cursor: pointer; }
 #panel .v4-who { min-width: 0; display: grid; gap: 2px; }
 #panel .v4-who .lv { font-size: calc(12px * var(--fs)); color: #c94d43; font-weight: 850; }
 #panel .panel-body.v4 .me h2 { grid-column: auto; grid-row: auto; display: block; margin: 0; font-size: calc(21px * var(--fs)); font-weight: 900; letter-spacing: -.8px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
@@ -3984,6 +3984,7 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
 #panel .panel-body.v4 #statRows .stat { grid-template-columns: minmax(0, 1fr) auto 50px; gap: 10px; min-height: 44px; padding: 4px 10px; border: 0; border-bottom: 1px solid #eceef0; border-radius: 0; background: #fff; }
 #panel .panel-body.v4 #statRows .stat:last-child { border-bottom: 0; }
 #panel .panel-body.v4 #statRows .stat b { font-size: calc(14px * var(--fs)); font-weight: 800; }
+#panel .panel-body.v4 .stat .stn small.stmain { display: inline-block; margin-left: 0; }
 #panel .panel-body.v4 .stn .stmain { font-size: calc(10px * var(--fs)); color: #545960; background: #f1f2f4; padding: 2px 5px; border-radius: 4px; margin-left: 5px; font-weight: 700; }
 #panel .panel-body.v4 #statRows .stat .val { font-family: inherit; font-size: calc(18px * var(--fs)); font-weight: 850; letter-spacing: -.3px; margin: 0; }
 #panel .panel-body.v4 #statRows .stat .val em { color: #3d8a55; }
@@ -3997,7 +3998,11 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
 #panel .panel-body.v4 .derived .dvg { color: var(--v4m); font-size: calc(10px * var(--fs)); font-weight: 800; padding-top: 9px; margin: 0; }
 #panel .v4-more { display: block; width: calc(100% + 20px); margin: 0 -10px; border: 0; border-top: 1px solid var(--v4l); background: none; padding: 10px; font-weight: 800; color: var(--v4a); font-size: calc(12px * var(--fs)); cursor: pointer; }
 #panel .v4-skl { display: block; }
-#panel .v4-sk { border-bottom: 1px solid var(--v4l); } #panel .v4-sk:last-child { border-bottom: 0; }
+#panel .v4-sk { border-bottom: 1px solid var(--v4l); }
+#panel .v4-sk.jc .v4-skr, #panel .v4-sk.jc .v4-skd { background: color-mix(in srgb, var(--rc) 9%, #fff); }   /* 2026-12-07 사용자: 전직 스킬은 직업 색 */
+#panel .v4-sk.jc .v4-skr { box-shadow: inset 4px 0 0 var(--rc); }
+#panel .v4-sk.jc .v4-ski { background: color-mix(in srgb, var(--rc) 22%, #fff); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--rc) 60%, #fff); }
+#panel .v4-sk.jc .v4-skg { color: color-mix(in srgb, var(--rc) 70%, #202124); } #panel .v4-sk:last-child { border-bottom: 0; }
 #panel .v4-skr { width: 100%; display: grid; grid-template-columns: 42px minmax(0, 1fr) auto; align-items: center; gap: 9px; padding: 9px 10px; min-height: 64px; border: 0; background: #fff; text-align: left; color: var(--v4i); cursor: pointer; font: inherit; }
 #panel .v4-sk.off .v4-skr { opacity: .55; }
 #panel .v4-ski { width: 41px; height: 41px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 23px; background: #f7f7f8; overflow: hidden; }
@@ -17573,7 +17578,7 @@ function renderStats() {
     if (pb.dataset.s !== sig) { pb.dataset.s = sig; pb.innerHTML = `<select id="presetSel" aria-label="능력치 프리셋">${(me.presets || []).map((p, i) => `<option value="${i}"${i === me.preset ? ' selected' : ''}>${esc(p.n)}</option>`).join('')}</select>`; } }
   $('#statUnit').innerHTML = [1, 10, 100].map(n => `<button type="button" data-su="${n}" class="${STU.n === n ? 'on' : ''}" aria-pressed="${STU.n === n}">+${n}</button>`).join('');
   $('#statRows').innerHTML = Object.entries(STATS).map(([k, s]) => { const mn = s.main === (me.cls || 'sword'), q = Math.min(STU.n, me.points);   /* 2026-12-07 V4: 단위(+1 · +10 · +100)를 위에서 고르고 줄마다 버튼 하나. 남은 포인트보다 커도 누를 수 있음 (남은 만큼만) */
-    return `<div class="stat"><span class="stn${mn ? ' main' : ''}"><b>${s.n}${mn ? ' <small class="stmain">주능력치</small>' : ''}</b><button type="button" class="info" aria-label="${s.n}: 무엇이 오르는지 보기" aria-expanded="false">i</button><span class="tip" role="tooltip">${statTip(k, me.cls || 'sword')}</span></span><span class="val">${D[k]}${D.b[k] ? `<em> (+${D.b[k]})</em>` : ''}</span><button class="plus" data-s="${k}" data-n="${STU.n}" aria-label="${s.n} ${q} 올리기" ${me.points ? '' : 'disabled'}>+${STU.n}</button></div>`; }).join('');
+    return `<div class="stat"><span class="stn${mn ? ' main' : ''}"><b>${s.n}</b><button type="button" class="info" aria-label="${s.n}: 무엇이 오르는지 보기" aria-expanded="false">i</button>${mn ? '<small class="stmain">주능력치</small>' : ''}<span class="tip" role="tooltip">${statTip(k, me.cls || 'sword')}</span></span><span class="val">${D[k]}${D.b[k] ? `<em> (+${D.b[k]})</em>` : ''}</span><button class="plus" data-s="${k}" data-n="${STU.n}" aria-label="${s.n} ${q} 올리기" ${me.points ? '' : 'disabled'}>+${STU.n}</button></div>`; }).join('');
   // 2026-11-21 한 줄에 한 항목: 값 + 초록 +N (장비·스킨·도감·칭호·버프 등 효과로 오른 만큼 = 지금 값 − 능력치·레벨만의 값)
   const B0 = deriveOf(me, true);
   // 2026-11-25 사용자 지시서: 이름 왼쪽 · 최종 값 오른쪽, 그룹별, 기본/추가는 줄을 누르거나 마우스를 올리면 (툴팁), MAX는 작게
@@ -17853,21 +17858,21 @@ const skRow = (s, n) => {
 };
 // 2026-12-07 V4 스킬 탭: 전직 스킬 · 일반 스킬 두 묶음, 줄을 누르면 바로 아래에 설명 (여러 줄 같이 펼칠 수 있음, 펼치기는 스킬을 쓰지 않음)
 const SKO = new Set();
-const v4Row = (id, ic, nm, sub, sum, meta, det, off) => `<div class="v4-sk${off ? ' off' : ''}${SKO.has(id) ? ' open' : ''}"><button type="button" class="v4-skr" data-sko="${esc(id)}" aria-expanded="${SKO.has(id)}"><span class="v4-ski">${ic}</span><span class="v4-skn"><b>${nm}</b>${sub ? ` <span class="v4-skg">${sub}</span>` : ''}${sum ? `<small>${sum}</small>` : ''}</span><span class="v4-skm">${meta}<i>⌄</i></span></button>${SKO.has(id) ? `<div class="v4-skd">${det}</div>` : ''}</div>`;
+const v4Row = (id, ic, nm, sub, sum, meta, det, off, rc) => `<div class="v4-sk${off ? ' off' : ''}${rc ? ' jc' : ''}${SKO.has(id) ? ' open' : ''}"${rc ? ` style="--rc:${rc}"` : ''}><button type="button" class="v4-skr" data-sko="${esc(id)}" aria-expanded="${SKO.has(id)}"><span class="v4-ski">${ic}</span><span class="v4-skn"><b>${nm}</b>${sub ? ` <span class="v4-skg">${sub}</span>` : ''}${sum ? `<small>${sum}</small>` : ''}</span><span class="v4-skm">${meta}<i>⌄</i></span></button>${SKO.has(id) ? `<div class="v4-skd">${det}</div>` : ''}</div>`;
 function renderSkills() {
   skTab = me.cls || 'sword'; const own = me.life?.sk || {}, cls = skTab;
   const cur = JOB_OPEN ? jobOf(me) : '', J = JOBS[cur], mine = J && J.cls === cls, adv = { sword: '헤럴드', bow: '델빈', staff: '멀린' }[cls];
   const job = [];
-  if (mine && cur === 'wildhunter') { const wk = wolfPick(me); job.push(v4Row('wolf', `<img src="${wolfSrc(wk)}" alt="">`, `동행 늑대 · ${WOLF_PET.names[wk - 1]}`, '', '마을에서 함께 이동', '외형 변경', `마을에서 나를 졸졸 따라다녀요. 다른 사람에게도 보여요.<br><button type="button" class="mini" data-wolfpick>🐾 외형 바꾸기</button>`)); }
-  if (mine && cur === 'rapid') job.push(v4Row('rapid', '⚡', '초고속 사격', '특성', '화살이 더 많이 보여요', '패시브', '기본 공격 1발 → 3발 · 연속 사격 3발 → 12발 · 독화살 1발 → 8발 · 관통 화살 1발 → 20발 · 화살비 5발 → 50발 (피해 · 판정은 그대로)'));
+  if (mine && cur === 'wildhunter') { const wk = wolfPick(me); job.push(v4Row('wolf', `<img src="${wolfSrc(wk)}" alt="">`, `동행 늑대 · ${WOLF_PET.names[wk - 1]}`, '', '마을에서 함께 이동', '외형 변경', `마을에서 나를 졸졸 따라다녀요. 다른 사람에게도 보여요.<br><button type="button" class="mini" data-wolfpick>🐾 외형 바꾸기</button>`, 0, J.c)); }
+  if (mine && cur === 'rapid') job.push(v4Row('rapid', '⚡', '초고속 사격', '특성', '화살이 더 많이 보여요', '패시브', '기본 공격 1발 → 3발 · 연속 사격 3발 → 12발 · 독화살 1발 → 8발 · 관통 화살 1발 → 20발 · 화살비 5발 → 50발 (피해 · 판정은 그대로)', 0, J.c));
   if (mine) JOB_SK.forEach((x, i) => { const on = jobSkHas(me, cur, i), D = jobSkDef(cur, i), st = on ? '' : jobSkOk(me, cur, i) ? '해금 가능' : '조건 부족';
     const dev = TEST_SRV ? (on && i > 0 ? `<button type="button" class="mini skdel" data-skdel="job:${i}">🧪 빼기</button>` : !on ? `<button type="button" class="mini skdel" data-jskadd="job:${i}">🧪 추가</button>` : '') : '';
-    job.push(v4Row('j' + i, D.i, J.sk[i], on ? `Lv.${x.lv}` : st, '', D.k === 'up' ? '강화' : D.cd ? `${D.cd}초` : '', `${JOB_SKD[cur][i]}<br>${jobSkEff(i, cur)}${on ? '' : `<br><small>전직 센터의 ${adv}에게서 해금해요</small>`}${dev}`, !on)); });
+    job.push(v4Row('j' + i, D.i, J.sk[i], on ? `Lv.${x.lv}` : st, '', D.k === 'up' ? '강화' : D.cd ? `${D.cd}초` : '', `${JOB_SKD[cur][i]}<br>${jobSkEff(i, cur)}${on ? '' : `<br><small>전직 센터의 ${adv}에게서 해금해요</small>`}${dev}`, !on, J.c)); });
   const L = SKILLS.filter(s => s.cls === cls), mx = L.filter(s => own[s.id] && skLv(own[s.id]) >= SK_MAX).length;
   const gen = L.map(s0 => { const n = own[s0.id] || 0, uj = skUpJob(me, s0.cls), up = uj && SK_UP[s0.cls].id === s0.id, s = up ? skUpDef(s0, uj) : s0, lv = n ? Math.min(SK_MAX, skLv(n)) : 0, next = SK_NEED[lv], prev = lv ? SK_NEED[lv - 1] : 0;
     const tx = skText(s, Math.max(1, lv)), cd = tx.match(/쿨타임 ([\d.]+)초/)?.[1], rt = up ? `<span style="color:${JOBS[uj].c}">${JOBS[uj].n} 강화</span>` : `<span class="v4-r${s.r}">${SK_RARE[s.r].n}</span>`;
     const det = `${s.k === 'shield' ? '' : s.d + '<br>'}${tx}${n && lv < SK_MAX ? `<div class="skbar"><i style="width:${(n - prev) / (next - prev) * 100}%"></i></div>다음 레벨까지 ${next - n}장 더 (${n}장 모음)` : ''}${!up && cur === 'rapid' && RS_GHOST[s.id] ? `<br><span class="rs-ch">⚡ 래피드슈터: 화살 ${s.x || 1}발 → ${(s.x || 1) * (1 + RS_GHOST[s.id])}발로 보여요</span>` : ''}${n && TEST_SRV ? `<br><button type="button" class="mini skdel" data-skdel="${s0.id}">🧪 빼기</button>` : ''}`;
-    return v4Row(s0.id, s.i, s.n, `${n ? (lv >= SK_MAX ? 'Lv.MAX' : `Lv.${lv}`) : '없음'} · ${rt}`, s.d, cd ? `${cd}초` : '', det, !n); }).join('');
+    return v4Row(s0.id, s.i, s.n, `${n ? (lv >= SK_MAX ? 'Lv.MAX' : `Lv.${lv}`) : '없음'} · ${rt}`, s.d, cd ? `${cd}초` : '', det, !n, up ? JOBS[uj].c : ''); }).join('');
   $('#skillList').innerHTML = (job.length ? `<div class="v4-h"><h3>전직 스킬</h3><small>${job.length}개</small></div><div class="v4-card v4-skl">${job.join('')}</div>` : '')
     + `<div class="v4-h"><h3>일반 스킬</h3><small>${L.length}개${mx === L.length ? ' · 모두 MAX' : ''}</small></div><div class="v4-card v4-skl">${gen}</div>`;
   iconize($('#skillList'));
@@ -18080,6 +18085,7 @@ function v4Settings(only) {
       if (k === 'nick') $('#nickBtn').click(); if (k === 'title') goDex('title'); if (k === 'info') $('#meInfo').click(); if (k === 'pname') presetPick('name'); if (k === 'reset') $('#resetStats').click(); }));
 }
 $('#meGear').addEventListener('click', () => v4Settings());
+$('#meCanvas').addEventListener('click', () => { sfx('click'); SKN.part = ''; BAG.back = null; gearBag('skin'); });   // 2026-12-07 사용자: 캐릭터 그림을 누르면 가방 → 🎨 스킨
 $('#statSet').addEventListener('click', () => v4Settings(1));
 
 // ───────── 2026-12-05 사용자: 🎒 가방 하나로 = 맨 위 ⚔️ 장비 · 🌱 생활. 장비 = 무기 · 방어구 · 장신구 (각각 프리셋 5개)
