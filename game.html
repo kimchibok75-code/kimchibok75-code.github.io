@@ -18140,7 +18140,7 @@ function lfFxHtml() {
   const xp = `<table class="lf2-fxt"><colgroup><col class="c0"><col><col><col><col><col></colgroup><thead><tr><th>생활 경험치</th>${COLS.map(([, i]) => `<td>${i}</td>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
   // 그 밖의 생활 효과: 출처별 (셋째 값 1 = 기간제)
   const SRC = [['칭호', GRX.titleFx(me)], ['미식 스펙', GLGX.gmFx(me)], ['스킨', GRX.skinFx(me)], ['도감', GRX.dexFx(me)], ['장비 · 장신구', GRX.gearFx(me)], ['가구', GRX.furnFxC(me)], ['요리', GRX.foodFx(me, now), 1], ['버프 · 쿠폰 · 마을', GRX.buffFx(me), 1]];
-  const KEYS = [['fishP', '물고기 값', ['fishP', 'fishC']], ['farmP', '작물 값', ['farmP', 'farmC']], ['lucky', '생활 대박 확률', ['lucky']], ['fishZ', '낚을 확률', ['fishZ']], ['fishLg', '전설 물고기 확률', ['fishLg']], ['farmLg', '전설 작물 확률', ['farmLg']],
+  const KEYS = [['fishP', '물고기 값', ['fishP', 'fishC']], ['farmP', '작물 값', ['farmP', 'farmC']], ['lucky', '생활 대박 확률', ['lucky']], ['fishZ', '낚을 확률', ['fishZ']], ['fishLg', '전설 물고기 확률', ['fishLg']], ['farmLg', '전설 작물 확률', ['farmLg']], ['nodeRare', '고급 채집물 확률', ['nodeRare']],
     ['fishSpd', '낚시 속도', ['fishSpd']], ['woodSpd', '벌목 속도', ['woodSpd']], ['mineSpd', '채광 속도', ['mineSpd']], ['growSpd', '작물 성장 속도', ['growSpd']], ['furnSpd', '가구 제작 속도', ['furnSpd']], ['accSpd', '장신구 제작 속도', ['accSpd']], ['cookSpd', '요리 제작 속도', ['cookSpd']], ['lootP', '전리품 확률', ['lootP']], ['cafeP', '카페 알바비 · 팁', ['cafeP']]];
   const tool = { woodSpd: ['도끼', LIFE2.tools ? toolOf(me, 'axe').spd : 0], mineSpd: ['곡괭이', LIFE2.tools ? toolOf(me, 'pick').spd : 0] };
   const r2 = v => Math.round(v * 100) / 100;
@@ -22785,7 +22785,7 @@ const JP_RES = { escape: '🏃 도주', solo: '🚨 단독 노역', acc: '🤝 �
 const jpWait = ms => { const m = Math.max(1, Math.round(ms / 60e3)), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60), mm = m % 60; return d ? `${d}일${h ? ` ${h}시간` : ''}` : h ? `${h}시간${mm ? ` ${mm}분` : ''}` : `${mm}분`; };   // 잭팟까지 걸린 시간
 // 2026-11-23 개편 (사용자 결정): 빌 때마다 📘 분수의 축복(경험치 +20% 3분) + 결과 하나 (꽝 없음). 확률은 레벨에 따라 (wishOdds)
 // 💎 큰 소원(값 10배): 노릴 효과를 하나 골라 그 확률 2배 (음료 확률에서 뺌). 고른 것은 이 기기에 기억 (cbt-wpick)
-const WCOL = { pots: '#f39ac2', atk: '#e8836b', gold: '#f2c14e', exp: '#7cc1ef', bgc: '#e0a33a', tix: '#c9a227', golden: '#a77be0', jackpot: '#e8553a' };
+const WCOL = { pots: '#f39ac2', atk: '#e8836b', gold: '#f2c14e', exp: '#7cc1ef', bgc: '#e0a33a', tix: '#c9a227', lgfish: '#4aa8d8', lgcrop: '#7bbf4a', rnode: '#5fd0c8', golden: '#a77be0', jackpot: '#e8553a' };
 const wishPick = () => { let k = ''; try { k = localStorage.getItem('cbt-wpick') || ''; } catch {} return WISH_PICK.includes(k) ? k : 'golden'; };
 const wishK = k => WISH_K.find(x => x[0] === k);
 function wishDesc(k) {

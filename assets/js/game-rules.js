@@ -783,7 +783,7 @@ export const lureOn = (c, k) => { if (!c?.life) return null; const id = lureSt(c
 const lureTier = (c, k) => Math.max(0, Math.min(9, gearCap(c?.lv), Math.floor((k === 'bait' ? c?.life?.fish?.bait : c?.life?.farm?.fert) || 0)));   // 2026-11-30 본 서버 레벨 제한 반영
 const gradesSame = (a, b) => FG_KEYS.every(g => Math.abs((a[g] || 0) - (b[g] || 0)) < 1e-12);
 // 이번 한 번에 쓸 값: { t: 쓸 단계, mod, use: 효과가 있어서 횟수를 쓰는지 }. extra = 물고기 그림자 같은 덤 단계 (합쳐서 9까지)
-const dexLg = (c, k) => 1 + (dexFx(c)[k] || 0) / 100;   // 2026-12-01 도감 다 채우면 전설 확률 ×1.2 (미끼 · 비료 없이도)
+const dexLg = (c, k) => { const ev = +c?.gfx?.[k] || 0; return (1 + (dexFx(c)[k] || 0) / 100) * (1 + ev / 100) * (1 + ((buffFx(c)[k] || 0) - ev) / 100); };   // 2026-12-01 도감 다 채우면 전설 확률 ×1.2 (미끼 · 비료 없이도) · 2026-12-08 사용자: 분수 버프 · 황금기 ×1.5 · 마을 사건(황금 물때 · 풍년 잔치) ×1.2를 곱함
 const withLg = (mod, g) => (g > 1 ? { ...(mod || {}), legend: (mod?.legend || 1) * g } : mod);
 export function lureFish(c, rod, sea, extra = 0) {
   const g = dexLg(c, 'fishLg'), b = lureTier(c, 'bait'), s = lureOn(c, 'bait'), L = s && LURES[s.id]; if (!L) return { t: b, mod: withLg(null, g), use: false };
@@ -1106,7 +1106,9 @@ export const npcRew = c => ({
 export const BUFFS = { gold: { n: '반짝이는 물보라', i: '💰', d: '골드 +30%', fx: { goldP: 30 } }, exp: { n: '맑은 물결', i: '📘', d: '전체 경험치 +30%', fx: { expP: 30 } },
   atk: { n: '용기의 물방울', i: '⚔️', d: '공격력 +20%', fx: { atkP: 20 } }, fish: { n: '물고기의 노래', i: '🎣', d: '물고기 값 +12% · 낚을 확률 +10%p', fx: { fishP: 30, fishZ: 10 } },
   luck: { n: '무지개 축복', i: '🌈', d: '골드 +30% · 전체 경험치 +30% · 치명타 확률 +5%p', fx: { goldP: 30, expP: 30, crit: 5 } },
-  golden: { n: '황금기', i: '👑', d: '공격력 +20% · 골드 +50% · 전체 경험치 +50%', fx: { atkP: 20, goldP: 50, fishP: 50, farmP: 50, expP: 50 } } };   // 2026-11-25 사용자: 황금기 필살기 확률 뺌
+  golden: { n: '황금기', i: '👑', d: '공격력 +20% · 골드 +50% · 전체 경험치 +50% · 전설 물고기 · 작물 · 고급 채집물 1.5배', fx: { atkP: 20, goldP: 50, fishP: 50, farmP: 50, expP: 50, fishLg: 50, farmLg: 50, nodeRare: 50 } },
+  lgfish: { n: '전설의 물결', i: '🐟', d: '전설 물고기 등장 확률 1.5배', fx: { fishLg: 50 } }, lgcrop: { n: '풍요의 이슬', i: '🌾', d: '전설 작물 등장 확률 1.5배', fx: { farmLg: 50 } },
+  rnode: { n: '빛나는 광맥', i: '💎', d: '고급 나무 · 광맥 등장 확률 1.5배', fx: { nodeRare: 50 } } };   // 2026-12-08 사용자: 분수 효과 3개 추가 + 황금기에도 같은 효과   // 2026-11-25 사용자: 황금기 필살기 확률 뺌
 // [무게(%), 결과] — 꽝 50% (2026-11-21 30 → 50, 나머지는 같은 비율로 줄임)
 // 2026-11-21 골드·경험치가 내 실제 사냥 5분어치가 돼서 확률을 줄임 (골드 12 → 3, 경험치 9.3 → 2.3). 줄인 몫은 음료(4.3 → 17.3)와 이벤트 코인 1개(3)로
 export const WISH_TABLE = [[50, { k: 'none' }], [3, { k: 'gold', m: 5 }], [2.3, { k: 'exp', m: 5 }], [7, { k: 'buff', b: 'exp', min: 60 }], [7, { k: 'buff', b: 'gold', min: 60 }],
@@ -1130,8 +1132,9 @@ export const starOf = c => STAR_NPC[c?.life?.mdW] || STAR_NPC.md;
 export const saunaBuffLeft = c => Math.max(0, (c.life?.sauB || 0) - Date.now());
 export const WISH_N = { pots: [10, 100], bgc: [1, 20], tix: [1, 3] };   // 2026-11-29 사용자: 이벤트 코인 1~20개 (예전 10~30)
 //              [id, 아이콘, 이름, Lv.1 확률, Lv.100 확률]
-export const WISH_K = [['pots', '🍹', '음료', 50, 30], ['atk', '⚔️', '공격력 버프', 10, 18], ['gold', '💰', '골드 버프', 10, 18], ['exp', '📘', '전체 경험치 버프', 10, 18],
-  ['bgc', '🟡', '이벤트 코인', 5, 5], ['tix', '🎫', '던전 티켓', 3, 5] /* 2026-12-02 사용자: 황금 던전 · 전리품 던전 중 무작위 */, ['golden', '👑', '황금기', 2, 5.7], ['jackpot', '💰', '잭팟', 10, .3]];   // 2026-11-23 사용자: Lv.100 잭팟 1 → 0.3%, 줄어든 0.7%p는 황금기로 (5 → 5.7%)
+export const WISH_K = [['pots', '🍹', '음료', 38, 18], ['atk', '⚔️', '공격력 버프', 10, 18], ['gold', '💰', '골드 버프', 10, 18], ['exp', '📘', '전체 경험치 버프', 10, 18],
+  ['bgc', '🟡', '이벤트 코인', 5, 5], ['tix', '🎫', '던전 티켓', 3, 5] /* 2026-12-02 사용자: 황금 던전 · 전리품 던전 중 무작위 */,
+  ['lgfish', '🐟', '전설 물고기 버프', 4, 4], ['lgcrop', '🌾', '전설 작물 버프', 4, 4], ['rnode', '💎', '고급 채집물 버프', 4, 4] /* 2026-12-08 사용자: 새 효과 3개, 확률은 음료에서 (음료 50 → 38 · 30 → 18) */, ['golden', '👑', '황금기', 2, 5.7], ['jackpot', '💰', '잭팟', 10, .3]];   // 2026-11-23 사용자: Lv.100 잭팟 1 → 0.3%, 줄어든 0.7%p는 황금기로 (5 → 5.7%)
 export const WISH_PICK = WISH_K.map(x => x[0]).filter(k => k !== 'pots' && k !== 'jackpot');   // 💎 큰 소원(10배 값)으로 노릴 수 있는 것: 그 확률 2배, 늘어난 만큼 음료에서 뺌. 음료·잭팟은 못 고름 (사용자 결정)
 // 2026-11-26 사용자: 잭팟은 Lv.1 10% → 랭킹 1위 레벨에서 0.5%(최저). 1위 레벨은 서버 tops()의 lvN을 setWishTop으로 넣음 (화면 · 서버 같이). 다른 결과는 Lv.100 그대로
 export const WISH_JP = { min: .5, top: 150, noLv: 50 };   // noLv: 이 레벨까지 잭팟 0%
@@ -1151,7 +1154,8 @@ export function wishBuff(k, lv) {
   if (k === 'atk') return { fx: { atkP: 20 }, d: '공격력 +20%' };
   if (k === 'gold') { const w = Math.round(v * LIFE_PRICE_K); return { fx: { goldP: v, fishP: w, farmP: w }, d: `골드 +${v}% · 물고기 · 작물 값 +${w}%` }; }
   if (k === 'exp') return { fx: { expP: v }, d: `전체 경험치 +${v}%` };
-  if (k === 'golden') { const a = Math.round(wLerp(20, 30, lv)); return { fx: { atkP: a, goldP: 50, fishP: 50 * LIFE_PRICE_K, farmP: 50 * LIFE_PRICE_K, expP: 50 }, d: `공격력 +${a}% · 골드 +50% · 전체 경험치 +50% · 물고기 · 작물 값 +${50 * LIFE_PRICE_K}%` }; }
+  if (k === 'golden') { const a = Math.round(wLerp(20, 30, lv)); return { fx: { atkP: a, goldP: 50, fishP: 50 * LIFE_PRICE_K, farmP: 50 * LIFE_PRICE_K, expP: 50, fishLg: 50, farmLg: 50, nodeRare: 50 }, d: `공격력 +${a}% · 골드 +50% · 전체 경험치 +50% · 물고기 · 작물 값 +${50 * LIFE_PRICE_K}% · 전설 물고기 · 전설 작물 · 고급 채집물 1.5배` }; }
+  if (k === 'lgfish' || k === 'lgcrop' || k === 'rnode') return { fx: { ...BUFFS[k].fx }, d: BUFFS[k].d };   // 2026-12-08 사용자
   return null;
 }
 const wRand = ([a, b]) => a + Math.floor(Math.random() * (b - a + 1));
@@ -1226,7 +1230,7 @@ export function optScore(it) { return (it?.o || []).reduce((a, [k, v]) => a + v 
 // ───────── 칭호 (도전 과제를 깨면 생김. 갖고만 있어도 효과) ─────────
 // k: 세는 것 (lv·str·dex·int·luk = 캐릭터 값, 나머지 = life.cnt) · v: 목표 · fx: 보유 효과
 export const FX_N = { atkP: ['공격력', '%'], defP: ['방어', '%'], hpP: ['최대 체력', '%'], crit: ['치명타 확률', '%p'], eva: ['회피', '%p'], goldP: ['사냥 골드', '%'], expP: ['사냥 경험치', '%'], spdP: ['이동 속도', '%'], lucky: ['생활 대박 확률', '%'],
-  fishC: ['물고기 값', '%'], frz: ['빙결 확률', '%'], cafeP: ['카페 알바비·팁', '%'], fishZ: ['낚을 확률', '%p'], lxAll: ['생활 경험치', '%'], lxFish: ['낚시 경험치', '%'], lxFarm: ['농사 경험치', '%'], fishLg: ['전설 물고기 확률', '%'], farmLg: ['전설 작물 확률', '%'], fishSpd: ['낚시 속도', '%'], woodSpd: ['벌목 속도', '%'], mineSpd: ['채광 속도', '%'], growSpd: ['작물 성장 속도', '%'], furnSpd: ['가구 제작 속도', '%'], accSpd: ['장신구 제작 속도', '%'], cookSpd: ['요리 제작 속도', '%'], lootP: ['전리품 확률', '%'], farmP: ['작물 값', '%'], farmC: ['작물 값', '%'], gather: ['채집량', '개'], fishP: ['물고기 값', '%'], enhB: ['강화 확률', '%p'], bossP: ['보스 피해', '%'], regen: ['사냥 중 회복', '%p/초'], jsk_paladin: ['팔라딘 스킬 공격력', '%'], jsk_warlock: ['워록 스킬 공격력', '%'], jsk_wildhunter: ['와일드헌터 스킬 공격력', '%'] };
+  fishC: ['물고기 값', '%'], frz: ['빙결 확률', '%'], cafeP: ['카페 알바비·팁', '%'], fishZ: ['낚을 확률', '%p'], lxAll: ['생활 경험치', '%'], lxFish: ['낚시 경험치', '%'], lxFarm: ['농사 경험치', '%'], fishLg: ['전설 물고기 확률', '%'], farmLg: ['전설 작물 확률', '%'], nodeRare: ['고급 채집물 확률', '%'], fishSpd: ['낚시 속도', '%'], woodSpd: ['벌목 속도', '%'], mineSpd: ['채광 속도', '%'], growSpd: ['작물 성장 속도', '%'], furnSpd: ['가구 제작 속도', '%'], accSpd: ['장신구 제작 속도', '%'], cookSpd: ['요리 제작 속도', '%'], lootP: ['전리품 확률', '%'], farmP: ['작물 값', '%'], farmC: ['작물 값', '%'], gather: ['채집량', '개'], fishP: ['물고기 값', '%'], enhB: ['강화 확률', '%p'], bossP: ['보스 피해', '%'], regen: ['사냥 중 회복', '%p/초'], jsk_paladin: ['팔라딘 스킬 공격력', '%'], jsk_warlock: ['워록 스킬 공격력', '%'], jsk_wildhunter: ['와일드헌터 스킬 공격력', '%'] };
 const tt = (id, n, g, k, v, fx, d) => ({ id, n, g, k, v, fx, d });
 // 2026-12-01 사용자: 전설 요리 칭호 대거 추가 (묶음 '전설 요리'). 요리마다 작은 생활 효과를 하나씩 부여
 function LD_TITLES() {
@@ -1828,8 +1832,8 @@ export const npcExp = lv => Math.round(huntIdleExp(lv) / 20);
 // 마을 사건: 2시간마다 한 번, 40분 동안. 시간으로 정해져서 화면·서버가 똑같이 계산 (저장할 것 없음)
 export const EVENT_BLOCK = 2 * 3600e3, EVENT_LEN = 40 * 60e3;
 export const EVENTS = [
-  { k: 'fish', n: '황금 물때', i: '🐟', d: '물고기 값 +32%', fx: { fishP: 50, fishC: 30 } },   /* 효과는 lifePriceNerf로 × LIFE_PRICE_K */
-  { k: 'farm', n: '풍년 잔치', i: '🌾', d: '작물 값 +20%', fx: { farmP: 50 } },
+  { k: 'fish', n: '황금 물때', i: '🐟', d: '물고기 값 +32% · 전설 물고기 1.2배', fx: { fishP: 50, fishC: 30, fishLg: 20 } },   /* 2026-12-08 사용자: 전설 물고기 ×1.2 */   /* 효과는 lifePriceNerf로 × LIFE_PRICE_K */
+  { k: 'farm', n: '풍년 잔치', i: '🌾', d: '작물 값 +20% · 전설 작물 1.2배', fx: { farmP: 50, farmLg: 20 } },   /* 2026-12-08 사용자: 전설 작물 ×1.2 */
   { k: 'wind', n: '바람 부는 날', i: '🌳', d: '고급 자원 등장 확률 1.5배', fx: {} },
   { k: 'mons', n: '몬스터 대이동', i: '⚔️', d: '사냥 경험치 +25%', fx: { expP: 25 } },
   { k: 'market', n: '반짝 장날', i: '💰', d: '골드 +20%', fx: { goldP: 20 } },
