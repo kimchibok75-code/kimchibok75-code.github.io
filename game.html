@@ -4534,7 +4534,7 @@ import { RAID_MULTI, RAID_MULTI_N, RAID_MULTI_GAP, RAID_STILL, RD_HEAT, LOOTDG, 
   T, MW, MH, START, STAGES, maxSt, gachaOddsOf, ITEM_NAMES, makeItem, OPTS, OPT_N, W_OPTS, A_OPTS, optText, FISH_SHOP, FISHING, fishOdds, fishHit, fishCasts, isBigFish, DEX_STEP, DEX_FX, DEX_SKINS, dexN, dexSkinGot, SKIN_THEMES, themeKeys, themeGot, themeDone, BADGES, BADGE_GROUPS, badgeOf, hasBadge, FISH_RIVER, FISH_SEA, FISH_LIST, FISH_BY, fishByName, FG_KEYS, RODS, BAITS, FISH_BAG, FISH_STORE, CROP_STORE, CROP_LIST, CROP_BY, HOES, FERTS, FARM, farmPlots, cropPool, cropOdds, cropW, plotStage, isBigCrop, GATHER, RES, WORK, workSettle, WORK_PRO, workOne, workRate, HOUSE, costText, WISH, WISH_TABLE, wishTable, WISH_K, WISH_N, WISH_PICK, WISH_BLESS, WISH_BUFF_MIN, wishOdds, setWishTop, wishBuff, HUNT_TIX, BUFFS, progressRewardGold,
   TITLES, TITLE_GROUPS, gearLvNeed, titleOf, titleName, titleProg, titleFx, titleFxOf, ldStack, skinFx, fxText, FX_N,
   dayKey, dailyTasks, dailyNoEnh, dailyProg, DAILY_N, DAILY_NEED, STAMP_GOAL, missionRew, WEEK_TITLE_AT, eventNow, nextEvent, EVENTS, LIVE_FX, FAKE_LIVE, fakeLive, liveGift, VILLAGE, VILLAGE_SCORE, worldFx, NPC_MAX, npcBlk, npcLeft, npcList, npcProg, npcActive, npcExp, npcRew, potPick, OFFLINE_LIFE, WEAR, WEAR_DAY, wearTxt, foodSoon } from './assets/js/game-rules.js?v=__BUILD__';
-import { sfx, bgm, SND, sndSave, sndUnlock, sndMix } from './assets/js/game-sound.js?v=__BUILD__';
+import { sfx, bgm, SND, sndSave, sndUnlock, sndMix, SFXG } from './assets/js/game-sound.js?v=__BUILD__';
 import { LSK_POOL, LSK_GRADE, LSK_MISSION, LM_NAME, lskMissionList, LSK_SRC, LSK_RARITY, lskShard, lskAchList, LIFE_ON, LIFE_SK, LIFE_GATHER, CRAFT_SK, GATHER_DAILY_MS, toolMatTxt, toolMats, toolsOf, LIFE_INFO, LIFE_SUM_MAX, LIFE_BUCKET, lifeState, LIFE2, MATS, MAT_BY, matQty, TOOLS, TOOL_KIND, toolTier, toolOf, toolNext, gatherSec, gatherAreaBonusText, nodeKind, nodeOdds, gatherWind, NODE_NAME, NODE_KINDS, toolLocked, LSK_PARTS, LSKINS, LSK_FX, lskOwn, lskOn, lskFx, DROPS, PEARL } from './assets/js/game-life.js?v=__BUILD__';
 import { LSK_BOX } from './assets/js/game-life-art.js?v=__BUILD__';
 import { ACC_TIER, ACC_TIER_MUL, ALBA, albaOk, albaRun, albaUnit, albaMore, PREP_ALBA, prepAlbaList } from './assets/js/game-craft.js?v=__BUILD__';
@@ -6648,7 +6648,7 @@ const ERRQ = { seen: new Set(), q: [], t: null, n: 0 };
 // 2026-11-28 사용자: 버튼 처리 중 생긴 코드 오류(영어 글)는 토스트로만 보이고 오류 기록에 안 남았음 → 서버가 보낸 안내(한국어 · status 있음)가 아니면 오류 기록으로도 보냄
 // 2026-12-01 사용자: 자동 생활 중 '화면 보호기로 생활하는 중' 오류가 계속 뜸 — 깨울 때 보낸 '보호기 끝' 신호가 실패하거나 늦으면 서버가 5분 넘게 보호기로 봄 → 화면이 깨어 있으면 조용히 다시 끝내기 신호
 let svUnstickAt = 0; const svUnstick = () => { if (Date.now() - svUnstickAt < 4000) return; svUnstickAt = Date.now(); api('/api/saver', { k: 'life', on: 0 }).catch(() => {}); };
-function toastErr(x) { if (x?.status === 409 && /화면 보호기로 생활하는 중/.test(x?.message || '') && !SV.on) { svUnstick(); return; } try { toast(x?.message || String(x)); } catch {} if (x && !x.status && !/[가-힣]/.test(String(x.message || x))) errSend(x); }
+function toastErr(x) { if (x?.status === 409 && /화면 보호기로 생활하는 중/.test(x?.message || '')) { if (!SV.on) svUnstick(); if (!SV.on || SURV.on) return; }   /* 2026-12-08 미니 게임 중엔 이 안내를 안 띄움 */ try { toast(x?.message || String(x)); } catch {} if (x && !x.status && !/[가-힣]/.test(String(x.message || x))) errSend(x); }
 function errSend(e) {
   try {
     if (!token) return;
@@ -16441,18 +16441,32 @@ async function survGo() {
   closeModal(); STEER.key.clear(); STEER.drag = null;
   SURV.on = true; if (PERF.el) PERF.el.style.display = 'none';   /* 테스트 서버 속도 표시가 게임 버튼을 가리지 않게 */
   SURV.mod.survOpen({
-    test: TEST_SRV, admin: !!me?.admin, sfx, bgm, api: (path, body) => api(path, body), uid: me?.uid,   /* 2026-12-06 3단계: 휘장 · 기록 · 랭킹은 서버 /api/surv */
+    test: TEST_SRV, admin: !!me?.admin, sfx: (k, a) => sfx(k, a, true), bgm, api: (path, body) => api(path, body), uid: me?.uid,   /* 2026-12-06 3단계: 휘장 · 기록 · 랭킹은 서버 /api/surv */
     monImg: k => ART['mon-' + k] || null, art: k => ART[k] || null,
     drawPlayer: (g, x, y, o) => drawChar(g, x, y, { ...me, cls: o.cls, dir: o.dir, moving: o.moving, swing: 0, jz: 0, jfly: false, sit: -1, gsit: 0, fz: null, chs: null, tool: null, toolBusy: false, dance: false, dk: '', lie: 0, still: false, emote: null, brag: null }, o.t, o.s),
     toast: t => t && toast(t),
-    onExit: () => { if (SV.on && SV.quiet) void svWake();   /* 미니 게임 동안 사냥 · 생활 결과를 보여 줌 */ SURV.on = false; document.body.classList.remove('surv-on'); survAlert(); if (PERF.el) PERF.el.style.display = ''; last = performance.now(); bgm('town'); },
+    chatTail: survChatTail,   /* 2026-12-08 사용자: 미니 게임 안 마을 채팅 */
+    chatSend: t => { const s = t.replace(/\s+/g, ' ').trim(); if ([...s].length > 60) return '한 번에 60글자까지 보낼 수 있어요'; return trySend(s) ? '' : '마을 서버에 연결 중이에요. 잠시 뒤에 다시 보내 주세요'; },
+    onExit: () => { SFXG.mute = false; if (SV.on && SV.quiet) { if (S.away) svStopQuiet(); else void svWake(); }   /* 미니 게임 동안 사냥 · 생활 결과를 보여 줌 */ SURV.on = false; document.body.classList.remove('surv-on'); survAlert(); if (PERF.el) PERF.el.style.display = ''; last = performance.now(); bgm('town'); },
   });
-  document.body.classList.add('surv-on'); survAlert();
+  document.body.classList.add('surv-on'); survAlert(); SFXG.mute = true;
   // 2026-12-07 사용자: 미니 게임 하는 동안에도 자동 사냥 · 자동 생활은 화면 보호기와 똑같이 (1분마다 신호 하나, 효율 100%). 화면은 안 덮음
   if (!SV.on && (HT || AU.on || gatherAreaInRoom(me.room))) svStart(HT ? 'hunt' : 'life', true);
 }
 // 2026-12-06 사용자: 미니 게임 중에도 레이드 · 빙고 레이스 · 점프 레이스 · 잭팟 레이드 알림
 // 모집 창은 게임 화면 뒤에 열려서 안 보임 → 게임 위 띠(#svAlert)에 남은 시간 + 참여 신청 버튼. 신청하면 게임은 그대로, 시작할 때 판을 저장하고 데려감 (survYield)
+// 2026-12-08 사용자: 미니 게임 안 작은 채팅 · 채팅 창 = 마을 채팅창(#chatLog)의 마지막 n줄 {n 이름, t 글, m 내 글, s 알림}
+function survChatTail(n) {
+  return [...$('#chatLog').children].slice(-n).map(li => {
+    const all = li.textContent.replace(/\s+/g, ' ').trim();
+    if (li.classList.contains('sys')) return { s: 1, t: all };
+    const nm = li.querySelector(':scope > b')?.textContent || '', i = nm ? all.indexOf(nm) : -1;
+    return { n: nm, t: i >= 0 ? all.slice(i + nm.length).trim() : all, m: li.classList.contains('mine') ? 1 : 0 };
+  });
+}
+// 2026-12-08 사용자: 테스트 서버에서 확인용 — 미니 게임 중 5초마다 가상 채팅 (이 화면에만, 서버로 안 보냄)
+const FAKE_CHAT = ['오늘 레이드 누구 가요?', '분수 황금기 떴다!!', '서바이버즈 재밌네 ㅋㅋ', '보스 2분 안에 잡음', '전설 물고기 낚았어요', '시장님 안녕하세요~', '강화 +25 실패 ㅠㅠ', '빙고 레이스 언제 해요?'];
+setInterval(() => { if (!TEST_SRV || !SURV.on) return; const i = Math.floor(Math.random() * FAKE_CHAT.length); addChat({ who: '가상주민' + (1 + i % 3), text: FAKE_CHAT[i], lv: 50 + i * 7 }); }, 5000);
 function survYield() { if (SURV.on) { try { SURV.mod?.survLeave?.(); } catch (e) { showErr(e); } if (SURV.on) SURV.on = false; } }
 const SVA = { x: new Set() };   // ✕로 닫은 알림 (종류:시작 시각)
 function survAlert() {
@@ -20354,7 +20368,7 @@ let token = store.get('cbt-token');
 let apiAt = 0;   // 마지막으로 서버에 저장 요청을 보낸 시각 (접속 신호 아끼기)
 // 2026-11-20 점검 중(관리자만 접속 가능): 서버가 503을 주거나 마을 방이 {t:'maint'}를 보내면 점검 화면. 30초마다 확인해서 끝나면 새로 고침
 const MT = { on: false, t: 0 };
-function showMaint(msg) {
+function showMaint(msg) { survYield();   /* 2026-12-08 미니 게임 위로 안내가 보이게 */
   const el = $('#maintBox'); el.querySelector('p').textContent = msg || '지금은 점검 중이에요. 잠시 뒤에 다시 들어와 주세요'; el.hidden = false;
   if (MT.on) return; MT.on = true;
   try { S.away = true; NET.want = false; NET.ws?.close(); closeModal(); } catch {}
@@ -20953,7 +20967,7 @@ function svStart(k, quiet) {   // quiet = 2026-12-07 미니 게임 중: 화면�
       gatherTick(dt);
       updateGatherAccess(area, now);
       gatherAreaPace(area, now);
-    }, 50);
+    }, quiet ? 200 : 50);
   } else {
     svBeat(1).catch(() => {});
     SV.beatT = setInterval(() => svBeat(1).catch(() => {}), SAVER.beat);
@@ -21017,6 +21031,7 @@ function svTestBtn() {
   document.body.append(b);
 }
 setTimeout(svTestBtn, 2000);
+function svStopQuiet() { if (!SV.on) return; SV.on = false; SV.quiet = false; clearInterval(SV.beatT); clearInterval(SV.tick); $('#saver').hidden = true; }   // 2026-12-08 다른 기기로 넘어갈 때: 결과 창 없이 신호만 멈춤
 async function svWake() {
   if (!SV.on) return; SV.on = false; SV.byHide = false; SV.quiet = false; SV.wakeAt = performance.now(); netSend({ t: 'sv', on: 0 }); clearInterval(SV.beatT); clearInterval(SV.tick);
   const k = SV.k, h = { ...SV.hunt }, tix0 = SV.tix || 0; $('#saver').hidden = true; document.body.classList.remove('saver'); SV.input = performance.now();
@@ -23533,7 +23548,7 @@ for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => { const 
 document.addEventListener('visibilitychange', () => { const ws = NET.ws; if (document.visibilityState !== 'visible' || !ws || ws.readyState !== 1) return; const t0 = Date.now(); try { ws.send('ping'); } catch {} setTimeout(() => { if (NET.ws === ws && NET.seenAt < t0) netDead(ws); }, 5000); });
 // 다른 기기와 겹칠 때: busy = 다른 기기에서 하는 중(여기서 이어서 할지 물어봄), dup = 다른 기기가 이어받아서 여기는 끊김
 function showAway(why, kind) {
-  S.away = true; clearTimeout(moveT); closeModal(); closePanel(); STEER.key.clear(); STEER.drag = null;
+  S.away = true; survYield();   /* 2026-12-08 사용자: 다른 기기가 이어받으면 미니 게임도 닫음 (판은 저장) */ clearTimeout(moveT); closeModal(); closePanel(); STEER.key.clear(); STEER.drag = null;
   const el = $('#away'), other = KIND_N[kind] || '다른 기기';
   el.querySelector('h2').textContent = why === 'busy' ? `${other}에서 이미 접속 중이에요` : '다른 기기에서 이어서 하고 있어요';
   el.querySelector('p').textContent = why === 'busy' ? `${other}의 접속을 끊고 여기(${KIND_N[KIND]})에서 이어서 할까요? 사냥·골드·위치는 그대로 이어져요.` : `다른 기기에서 접속해서 여기(${KIND_N[KIND]})는 연결을 끊었어요. 여기서 다시 하려면 아래 버튼을 눌러 주세요.`;

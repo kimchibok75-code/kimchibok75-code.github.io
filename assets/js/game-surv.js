@@ -122,7 +122,9 @@ export function survOpen(h) {
       <div class="sv-row2"><span class="sv-lv" id="svLv"></span><div class="sv-xp"><i id="svXpBar"></i></div><span class="sv-kill" id="svKill"></span></div>
       <div class="sv-boss" id="svBoss" hidden><b id="svBossN"></b><div class="sv-bhp"><i id="svBossBar"></i></div><span id="svBossT"></span></div>
       <div class="sv-slots" id="svSlots"></div></div>
-    <div class="sv-layer" id="svLayer"></div><div class="sv-joy" id="svJoy" hidden><i></i></div></div>`;
+    <div class="sv-layer" id="svLayer"></div><div class="sv-joy" id="svJoy" hidden><i></i></div>
+    <button type="button" class="sv-mchat run" id="svMChatRun" hidden aria-label="마을 채팅 열기"></button><button type="button" class="sv-chatbtn" id="svChatBtn" hidden aria-label="마을 채팅 열기">💬</button>
+    <div class="sv-chatbox" id="svChatBox" hidden><div class="sv-cbin"><header><b>💬 마을 전체 채팅</b><small id="svCbNote"></small><button type="button" class="sv-cbx" data-cb="x" aria-label="닫기">✕</button></header><ul id="svCbLog"></ul><form id="svCbForm"><input id="svCbIn" maxlength="60" autocomplete="off" placeholder="마을에 말하기 (60글자)"><button type="submit">보내기</button></form></div></div></div>`;
   document.body.append(root);
   cv = $('#svCv'); g = cv.getContext('2d'); PAT = null;
   resize(); addEventListener('resize', resize);
@@ -130,11 +132,12 @@ export function survOpen(h) {
   document.addEventListener('visibilitychange', onVis);
   cv.addEventListener('pointerdown', onPDown); addEventListener('pointermove', onPMove, true); addEventListener('pointerup', onPUp, true); addEventListener('pointercancel', onPUp, true);
   $('#svPauseBtn').onclick = () => pauseMenu();
+  chatWire();
   lobby();
   lastT = performance.now(); raf = requestAnimationFrame(loop);
 }
 function survClose() {
-  cancelAnimationFrame(raf); raf = 0;
+  cancelAnimationFrame(raf); raf = 0; clearInterval(CHAT.t); CHAT.t = 0; CHAT.open = false; CHAT.sig = '';
   removeEventListener('resize', resize); removeEventListener('keydown', onKey, true); removeEventListener('keyup', onKeyUp, true);
   document.removeEventListener('visibilitychange', onVis);
   removeEventListener('pointermove', onPMove, true); removeEventListener('pointerup', onPUp, true); removeEventListener('pointercancel', onPUp, true);
@@ -164,6 +167,7 @@ function resize() {
 const GAME_KEYS = /^(Arrow|Key[WASD]$|Digit[1-3]$|Escape)/;   // Space · Enter는 그대로 (고른 버튼 누르기)
 function onKey(e) {
   if (!root) return;
+  if (CHAT.open) { e.stopImmediatePropagation(); if (e.key === 'Escape') { e.preventDefault(); chatClose(); } return; }   // 2026-12-08 채팅 창: 글자는 입력칸으로
   if (e.key === 'F5' || e.key === 'F11' || e.key === 'F12' || (e.ctrlKey && e.code !== 'ControlLeft' && e.code !== 'ControlRight')) return;   // 브라우저 키는 그대로
   e.stopImmediatePropagation();   // 마을 게임 키(이동 · 채팅 · 단축키)로 안 넘어가게
   if (GAME_KEYS.test(e.code)) e.preventDefault();
@@ -257,6 +261,7 @@ function lobbyClick(e, P, snap) {
   const rd = q('[data-rdiff]'); if (rd) { LOBBY.rdiff = rd.dataset.rdiff; LOBBY.rank = null; return lobby(); }
   const rcd = q('[data-recd]'); if (rcd) { LOBBY.recDiff = rcd.dataset.recd; return lobby(); }
   const a = q('[data-a]')?.dataset.a; if (!a) return;
+  if (q('[data-a="chat"]')) return chatOpen();
   host.sfx?.('click');
   if (a === 'exit') return survClose();
   if (a === 'short') { LOBBY.short = !LOBBY.short; return lobby(); }
@@ -289,6 +294,7 @@ function lobbyPlay(P, snap) {
       ${sil.map((im, i) => `<img class="sv-sil s${i}" src="${im.src}" alt="">`).join('')}
       <div class="sv-plate map"><b>${mp.n}</b><small>${df.n} · 15분 생존</small></div>
       <button type="button" class="sv-chg map" data-a="map">사냥터 변경 ›</button>
+      <button type="button" class="sv-mchat lob" data-a="chat" aria-label="마을 채팅 열기"></button>
       <canvas class="sv-hero" id="svHero"></canvas>
       ${bossIm ? `<div class="sv-aboss"><img src="${bossIm.src}" alt=""><span><small>최종 보스</small><b>${mp.boss.n}</b></span></div>` : ''}
       <div class="sv-plate ch"><b>${ch.n}</b><small><span class="sv-wi">${w.i}</span>${w.n}</small><button type="button" class="sv-chg" data-a="char">캐릭터 변경 ›</button></div>
@@ -1239,6 +1245,40 @@ async function settle(run, n = 0) {
     show(`😢 정산하지 못했어요 <small>${e.message || ''}</small>`);
   }
 }
+// ───────── 2026-12-08 사용자: 마을 채팅 (로비 = 사냥터 명판 아래 · 게임 중 = 무기 칸 위 작은 채팅, 누르면 채팅 창 + 게임 멈춤) ─────────
+const CHAT = { open: false, t: 0, sig: '', paused: false };
+function chatWire() {
+  const box = $('#svChatBox');
+  box.onclick = e => { if (e.target === box || e.target.closest('[data-cb="x"]')) chatClose(); };
+  $('#svMChatRun').onclick = () => chatOpen(); $('#svChatBtn').onclick = () => chatOpen();
+  $('#svCbForm').onsubmit = e => { e.preventDefault(); const inp = $('#svCbIn'), t = inp.value.trim(); if (!t) return; const why = host.chatSend?.(t); if (why) return toastIn(why); inp.value = ''; chatTick(true); };
+  clearInterval(CHAT.t); CHAT.t = setInterval(() => chatTick(), 700); chatTick(true);
+}
+function chatLines(n) { try { return host?.chatTail?.(n) || []; } catch { return []; } }
+const chatLi = l => l.s ? `<li class="s">${esc(l.t)}</li>` : `<li${l.m ? ' class="m"' : ''}><b>${esc(l.n)}</b> ${esc(l.t)}</li>`;
+function chatTick(force) {
+  if (!root) return;
+  const run = !!R && !$('.sv-hud').hidden;
+  $('#svMChatRun').hidden = !run; $('#svChatBtn').hidden = !run;
+  const L = chatLines(CHAT.open ? 40 : 3), sig = L.length + '|' + (L.length ? JSON.stringify(L[L.length - 1]) : '') + '|' + CHAT.open;
+  if (!force && sig === CHAT.sig && !root.querySelector('.sv-mchat.lob:empty')) return; CHAT.sig = sig;
+  const mini = L.slice(-3), mh = mini.length ? `<ul>${mini.map(chatLi).join('')}</ul>` : '<ul><li class="s">마을 채팅이 여기 보여요 · 누르면 채팅 창</li></ul>';
+  for (const el of root.querySelectorAll('.sv-mchat')) el.innerHTML = mh;
+  if (CHAT.open) { const ul = $('#svCbLog'), end = ul.scrollTop + ul.clientHeight >= ul.scrollHeight - 30; ul.innerHTML = L.map(chatLi).join('') || '<li class="s">아직 채팅이 없어요</li>'; if (end || force) ul.scrollTop = ul.scrollHeight; }
+}
+function chatOpen() {
+  if (!root || CHAT.open) return;
+  if (R?.st === 'play') { R.st = 'pause'; CHAT.paused = true; KEYS.clear(); JOY.on = false; JOY.id = null; $('#svJoy').hidden = true; }
+  CHAT.open = true; host.sfx?.('click');
+  $('#svCbNote').textContent = R ? '⏸ 게임 멈춤 · 닫으면 이어서' : '';
+  $('#svChatBox').hidden = false; chatTick(true);
+  if (matchMedia('(pointer: fine)').matches) setTimeout(() => $('#svCbIn')?.focus(), 30);
+}
+function chatClose() {
+  if (!CHAT.open) return; CHAT.open = false; $('#svChatBox').hidden = true; $('#svCbIn')?.blur(); KEYS.clear();
+  if (CHAT.paused) { CHAT.paused = false; if (R?.st === 'pause' && !$('#svLayer').children.length) resume(); }
+  chatTick(true);
+}
 function toastIn(t) { const el = document.createElement('div'); el.className = 'sv-toast'; el.textContent = t; $('#svStage').append(el); setTimeout(() => el.remove(), 2600); }
 
 // ───────── 화면 효과 (전투 계산과 따로) ─────────
@@ -1883,6 +1923,24 @@ function injectCss() {
 .sv-acb{letter-spacing:1px}
 .sv-abar{display:inline-block;width:42px;height:7px;border-radius:4px;background:#ecdcbc;margin-right:5px;vertical-align:1px;overflow:hidden}.sv-abar i{display:block;height:100%;background:var(--ac2)}
 .sv-toast{background:#fdf5e2;color:#2b1f14;border:3px solid #2b1f14;box-shadow:0 4px 0 #2b1f14;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+/* 2026-12-08 사용자: 마을 채팅 — 작은 채팅(로비 사냥터 명판 아래 · 게임 중 무기 칸 위) + 채팅 창 */
+.sv-mchat{position:absolute;display:block;text-align:left;border:0;padding:5px 9px;border-radius:10px;background:rgba(10,12,16,.5);color:#fff;font:600 12.5px/1.35 "IBM Plex Sans KR",sans-serif;cursor:pointer;overflow:hidden;z-index:3}
+.sv-mchat ul{list-style:none;margin:0;padding:0;display:grid;gap:1px}
+.sv-mchat li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px rgba(0,0,0,.8)}
+.sv-mchat li b{color:#ffe08a}.sv-mchat li.m b{color:#9fe0ff}.sv-mchat li.s{color:#c9d2de;font-weight:500}
+.sv-mchat.lob{left:10px;top:76px;width:min(62%,250px)}
+.sv-mchat.run{left:10px;right:62px;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 70px);max-width:300px;pointer-events:auto}
+.sv-mchat[hidden],.sv-chatbtn[hidden],.sv-chatbox[hidden]{display:none}
+.sv-chatbtn{position:absolute;right:10px;bottom:max(10px,env(safe-area-inset-bottom));width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(20,24,30,.72);color:#fff;font-size:22px;display:grid;place-items:center;cursor:pointer;z-index:3;box-shadow:0 3px 10px rgba(0,0,0,.4)}
+.sv-chatbox{position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;padding:10px 10px max(10px,env(safe-area-inset-bottom))}
+.sv-cbin{width:100%;max-width:460px;height:min(70%,520px);display:flex;flex-direction:column;background:#fffaf0;border:2px solid #3a2a1a;border-radius:16px;overflow:hidden;color:#1f2a3a}
+.sv-cbin header{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#5a3a22;color:#fff}.sv-cbin header b{font-size:16px}.sv-cbin header small{flex:1;font-size:12px;color:#ffe08a}
+.sv-cbx{border:0;background:rgba(255,255,255,.18);color:#fff;width:36px;height:36px;border-radius:10px;font-size:18px;cursor:pointer}
+#svCbLog{flex:1;list-style:none;margin:0;padding:8px 12px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;font-size:14px;line-height:1.4;user-select:text;-webkit-user-select:text;touch-action:pan-y}
+#svCbLog li{word-break:break-all}#svCbLog li b{color:#8a4b12}#svCbLog li.m b{color:#1f6fb3}#svCbLog li.s{color:#7a8594;font-size:13px}
+#svCbForm{display:flex;gap:6px;padding:8px;border-top:1px solid #e3d6bf;background:#fff}
+#svCbIn{flex:1;min-width:0;border:1px solid #cdbb9c;border-radius:10px;padding:0 10px;min-height:44px;font-size:15px;user-select:text;-webkit-user-select:text}
+#svCbForm button{border:0;border-radius:10px;background:#d98a2b;color:#fff;font-weight:800;padding:0 16px;min-height:44px;cursor:pointer}
 `;
   document.head.append(st);
 }

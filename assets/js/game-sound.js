@@ -170,8 +170,11 @@ const FX = {
   win: () => { arp([67, 72, 76, 79, 84], .09, { v: .2, t: .3 }); arp([72, 76, 79], 0, { type: 'sine', v: .1, at: .5, t: .9 }); },
 };
 const LIMIT = { chat: 2, hit: 4, coin: 3 };
+// 2026-12-08 사용자: 미니 게임(치복 서바이버즈) 중에는 뒤에서 도는 마을 소리(채집 구역 낚시 등)를 끔. 미니 게임 소리는 force로
+export const SFXG = { mute: false };
 // 효과음 내기. 같은 소리는 동시에 3개까지, 모두 합쳐 14개까지
-export function sfx(k, arg) {
+export function sfx(k, arg, force) {
+  if (SFXG.mute && !force) return;
   if (SND.mute || SND.sfx <= 0 || !FX[k] || !A || A.state !== 'running') return;
   const n = live.get(k) || 0; if (n >= (LIMIT[k] || 3) || total >= 14) return;
   live.set(k, n + 1); total++;
