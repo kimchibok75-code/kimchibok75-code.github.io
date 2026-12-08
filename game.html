@@ -4103,7 +4103,6 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
 .abpop .abp-it b { flex: 1; min-width: 0; font-size: 14px; }
 .abpop .abp-it i { font-style: normal; font-weight: 800; font-size: 16px; color: #9a6a00; }
 .abpop .abp-ic { width: 34px; height: 34px; object-fit: contain; flex: none; }
-.ab-tx small.ab-odds { display: block; color: #8a6a1c; font-size: 11px; line-height: 1.35; margin-top: 2px; }
 .abpop .abp-x { margin: 8px 0 0; font-size: 13px; color: #2f7d4a; text-align: center; }
 </style>
 </head>
@@ -4486,7 +4485,7 @@ import { RAID_MULTI, RAID_MULTI_N, RAID_MULTI_GAP, RAID_STILL, RD_HEAT, LOOTDG, 
 import { sfx, bgm, SND, sndSave, sndUnlock, sndMix } from './assets/js/game-sound.js?v=__BUILD__';
 import { LSK_POOL, LSK_GRADE, LSK_MISSION, LM_NAME, lskMissionList, LSK_SRC, LSK_RARITY, lskShard, lskAchList, LIFE_ON, LIFE_SK, LIFE_GATHER, CRAFT_SK, GATHER_DAILY_MS, toolMatTxt, toolMats, toolsOf, LIFE_INFO, LIFE_SUM_MAX, LIFE_BUCKET, lifeState, LIFE2, MATS, MAT_BY, matQty, TOOLS, TOOL_KIND, toolTier, toolOf, toolNext, gatherSec, gatherAreaBonusText, nodeKind, nodeOdds, gatherWind, NODE_NAME, NODE_KINDS, toolLocked, LSK_PARTS, LSKINS, LSK_FX, lskOwn, lskOn, lskFx, DROPS, PEARL } from './assets/js/game-life.js?v=__BUILD__';
 import { LSK_BOX } from './assets/js/game-life-art.js?v=__BUILD__';
-import { ACC_TIER, ACC_TIER_MUL, ALBA, ALBA_EXTRA, FIND, albaOk, albaRun, albaUnit, albaMore, PREP_ALBA, prepAlbaList } from './assets/js/game-craft.js?v=__BUILD__';
+import { ACC_TIER, ACC_TIER_MUL, ALBA, albaOk, albaRun, albaUnit, albaMore, PREP_ALBA, prepAlbaList } from './assets/js/game-craft.js?v=__BUILD__';
 import { furnFrac, FURN_LIFE as FURN_LIFE_H } from './assets/js/game-house.js?v=__BUILD__';
 import { evalOf, craftXp, QUALS, qtyMaxOf, RECIPES, REC_BY as REC_BY_C, ACC_BY as ACC_BY_C, QUAL_BY, CRAFT as CRAFT_C, FACS, LD_SEC, recB, recOpen, recSk, craftTimeMul, foodDexN, foodDexMax, foodDexSpd, FOOD_DEX, cookMoreP, CRAFT_OF, CRAFT_LV, qualOdds, cqView, cqCap, orderNeed, haveOf as cHave, salvageOf, accSlotN, accSlotCost, optText as accOptText, accV } from './assets/js/game-craft.js?v=__BUILD__';   // 2026-11-25 생활 4단계
 import { accSum, ACC_OPT, ACC_OPTS, accOptsOf, ACC_SLOTS, accCap, accCapMul, accSlotsOpen, FOOD_BY, FOOD_LIST, FOOD_MIN, foodOn, foodsOn, foodMin, FOOD_SLOTS, LURES, LURE_KINDS, lureOn, lureUseCheck, lureLeft, lureSt, lureName } from './assets/js/game-rules.js?v=__BUILD__';
@@ -19166,8 +19165,8 @@ window.furnTrim = im => { const k = im.dataset.ft; if (!k) return; im.removeAttr
     if (x1 < 0) { FTRIM.set(k, ''); return; } const cw = x1 - x0 + 1, ch = y1 - y0 + 1, S = Math.max(cw, ch), o = document.createElement('canvas'); o.width = o.height = S; o.getContext('2d').drawImage(c, x0, y0, cw, ch, (S - cw) / 2, (S - ch) / 2, cw, ch);
     const u = o.toDataURL('image/webp'); FTRIM.set(k, u); im.src = u; } catch { FTRIM.set(k, ''); } };
 const furnIco = (id, cls) => { const f = furnImg(id), u = FTRIM.get(f); return u ? `<img class="${cls || 'mt-ic'}" src="${u}" alt="">` : `<img class="${cls || 'mt-ic'}" src="assets/img/town/${f}?v=__BUILD__" alt="" data-ft="${f}" onload="furnTrim(this)" onerror="this.style.visibility='hidden'">`; };
-const crIcon = (id, cls) => (id === 'find' ? `<span class="${cls || 'mt-ic'} ld-qi">🔍</span>` : id === 'ldish' ? `<span class="${cls || 'mt-ic'} ld-qi">🌟</span>` : FOOD_BY[id] || MAT_BY[id]?.phase === 3 ? (FOOD_BY[id]?.big ? `<span class="fd-bw"><img class="${cls || 'mt-ic'}" src="assets/img/town/item-${FOOD_BY[id].big}.webp?v=__BUILD__" alt="" onerror="this.style.visibility='hidden'"><i class="fd-big" title="대용량">대</i></span>` : `<img class="${cls || 'mt-ic'}" src="assets/img/town/item-${id}.webp?v=__BUILD__" alt="" onerror="this.style.visibility='hidden'">`) : FURN_BY_H[id] ? furnIco(id, cls) : ACC_BY_C[id] ? accImg(id, cls) : matImg(id, cls));
-const crName = id => (id === 'gold' ? '골드' : id === 'find' ? '쓸만한 것' : id === 'ldish' ? '전설 요리' : FOOD_BY[id]?.n || FURN_BY_H[id]?.n || ACC_BY_C[id]?.n || MAT_BY[id]?.n || RES[id]?.n || id);
+const crIcon = (id, cls) => (id === 'ldish' ? `<span class="${cls || 'mt-ic'} ld-qi">🌟</span>` : FOOD_BY[id] || MAT_BY[id]?.phase === 3 ? (FOOD_BY[id]?.big ? `<span class="fd-bw"><img class="${cls || 'mt-ic'}" src="assets/img/town/item-${FOOD_BY[id].big}.webp?v=__BUILD__" alt="" onerror="this.style.visibility='hidden'"><i class="fd-big" title="대용량">대</i></span>` : `<img class="${cls || 'mt-ic'}" src="assets/img/town/item-${id}.webp?v=__BUILD__" alt="" onerror="this.style.visibility='hidden'">`) : FURN_BY_H[id] ? furnIco(id, cls) : ACC_BY_C[id] ? accImg(id, cls) : matImg(id, cls));
+const crName = id => (id === 'gold' ? '골드' : id === 'ldish' ? '전설 요리' : FOOD_BY[id]?.n || FURN_BY_H[id]?.n || ACC_BY_C[id]?.n || MAT_BY[id]?.n || RES[id]?.n || id);
 const qTag = q => (q ? `<span class="cr-q" style="--qc:${QCOL[q]}">${QUAL_BY[q]?.n || q}</span>` : '');
 const crTime = s => (s >= 3600 ? `${Math.floor(s / 3600)}시간 ${Math.floor(s % 3600 / 60)}분` : s >= 60 ? `${Math.floor(s / 60)}분 ${s % 60}초` : `${s}초`);
 async function crLoadAcc() { const j = await api('/api/acc').catch(e => ({ err: e.message })); CRS.furn = (j.items || []).filter(x => FURN_BY_H[x.tpl]); CRS.acc = j.items ? { ...j, items: j.items.filter(x => !FURN_BY_H[x.tpl] && !/^(ld_|lg[fc]_)/.test(x.tpl)) } : j; }   // 2026-11-25 가구는 장신구 창에서 뺌 (같은 mk_items)
@@ -19699,7 +19698,6 @@ function albaPop(rows, sub, extra = '') {
   });
 }
 function albaGotPop(g, n) {   // 공방 · 세공소 · 레스토랑 알바 받기
-  if (g.find) return albaPop(Object.entries(g.mats), `목재 ${nf(g.n * 1000)}개로 ${nf(g.n)}번 찾아서 나온 것이에요`);   // 2026-12-08 🔍 쓸만한 것 찾기
   if (g.mats) return albaPop(Object.entries(g.mats), n ? `재료 ${nf(n)}개를 손질했어요` : '손질한 식재료를 받았어요');
   const ex = g.lx?.got ? `<p class="abp-x">${LIFE_INFO[g.lx.k].i} 경험치 +${nf(g.lx.got)}${g.lx.up ? ` (Lv.${g.lx.lv}!)` : ''}</p>` : '';
   if (g.lx?.got) lifeShow([{ ...g.lx, up: 0 }]);
@@ -19743,7 +19741,7 @@ function prepAlbaBody(b) {
 function albaBody(b) {
   if (b.id === 'restaurant') { const o = albaRun(me, b.id); if (!o || o.prep) return prepAlbaBody(b); }   // 예전에 맡긴 요리 알바는 받기 · 그만두기까지 예전 화면
   const v = albaRun(me, b.id), now = Date.now(), spd = r => craftTimeMul(me, r);
-  const L = [...RECIPES, ...ALBA_EXTRA].filter(r => albaOk(r, b.id)).map(r => ({ r, open: recOpen(me, r), more: albaMore(me, r, v?.r.id === r.id ? v.used : {}, v?.r.id === r.id ? v.fee : 0) }))
+  const L = RECIPES.filter(r => albaOk(r, b.id)).map(r => ({ r, open: recOpen(me, r), more: albaMore(me, r, v?.r.id === r.id ? v.used : {}, v?.r.id === r.id ? v.fee : 0) }))
     .sort((x, y) => (y.open - x.open) || ((y.more > 0) - (x.more > 0)) || (x.r.min - y.r.min));
   const need = r => Object.entries(r.in).map(([id, q]) => `<i class="${cHave(me, id) - (v?.r.id === r.id ? v.used[id] || 0 : 0) >= q ? '' : 'no'}">${crIcon(id, 'ab-mi')}${nf(q)}</i>`).join('') + (r.fee ? `<i class="${me.gold - (v?.fee || 0) >= r.fee ? '' : 'no'}">🪙${nf(r.fee)}</i>` : '');
   let now1 = '';
@@ -19754,12 +19752,12 @@ function albaBody(b) {
       ${v.wait ? `<p class="pab-wait">켜 둔 채로 기다려요 · 모자란 재료(빨간 칸)를 채우면 알바가 알아서 이어서 만들어요</p><span class="ab-need">${need(r)}</span>` : v.on ? `<div class="ab-bar"><i data-ab="p" style="width:${(v.p * 100).toFixed(1)}%"></i></div>
       <div class="ab-row"><span>다음 1개까지</span><b data-ab="t">${crTime(Math.ceil(v.left / 1000))}</b></div>
       <div class="ab-row"><span>남은 재료로</span><b>${nf(v.more)}개 더</b></div>` : ''}
-      <button type="button" class="ab-get" data-x="abget"${v.out ? '' : ' disabled'}>${v.out ? (r.find ? `🎁 ${nf(v.out)}번 찾은 것 받기` : `🎁 ${nf(v.out)}개 받기`) : r.find ? '아직 찾은 게 없어요' : '아직 다 만든 게 없어요'}</button>
+      <button type="button" class="ab-get" data-x="abget"${v.out ? '' : ' disabled'}>${v.out ? `🎁 ${nf(v.out)}개 받기` : '아직 다 만든 게 없어요'}</button>
       ${v.on ? '<button type="button" class="ab-sub" data-x="abstop">그만두기</button>' : `<button type="button" class="ab-sub go" data-x="abgo:${r.id}">🔁 다시 시키기</button>`}
     </div>`;
   }
   const list = `<div class="ab-pick"><div class="ab-sec">${v ? '다른 걸 맡기기' : '무엇을 만들까요?'}<small>⏱ 원래 시간 × ${ALBA.mul} · 하나씩 계속</small></div><div class="ab-list">${L.map(({ r, open, more }) => { const cur = v?.on && v.r.id === r.id;
-      return `<div class="ab-it${cur ? ' cur' : ''}${open ? '' : ' lock'}">${crIcon(r.out, 'ab-ii')}<div class="ab-tx"><b>${esc(r.n)}${r.qty > 1 ? ` ×${r.qty}` : ''}</b><span class="ab-need">${need(r)}</span><small>⏱ ${r.find ? '1번' : '1개'} ${crTime(Math.ceil(albaUnit(r, r.find ? 1 : spd(r)) / 1000))}</small>${r.find ? `<small class="ab-odds">${FIND.odds.map(([id, p, a, z]) => `${esc(crName(id))} ${a}~${z}개 ${p}%`).join(' · ')}</small>` : ''}</div>
+      return `<div class="ab-it${cur ? ' cur' : ''}${open ? '' : ' lock'}">${crIcon(r.out, 'ab-ii')}<div class="ab-tx"><b>${esc(r.n)}${r.qty > 1 ? ` ×${r.qty}` : ''}</b><span class="ab-need">${need(r)}</span><small>⏱ 1개 ${crTime(Math.ceil(albaUnit(r, spd(r)) / 1000))}</small></div>
         <button type="button" class="ab-go" data-x="abgo:${r.id}"${!open || cur ? ' disabled' : ''}>${!open ? `🔒 Lv.${r.min}` : cur ? '하는 중' : '맡기기'}</button></div>`; }).join('') || '<p class="rs-empty">맡길 수 있는 게 없어요</p>'}</div></div>`;
   return `<div class="ab-wrap${v ? ' has' : ''}" data-sc="ab-${b.id}">${v ? `<div class="ab-side"><div class="ab-sec">지금 맡긴 일</div>${now1}</div>` : ''}${list}</div>`;   /* 2026-12-05 사용자: PC 왼쪽 카드와 오른쪽 목록 줄 맞춤 · 창 안에서만 스크롤 */
 }
