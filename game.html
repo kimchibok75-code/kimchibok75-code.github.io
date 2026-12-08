@@ -4091,6 +4091,19 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
   #panel .peek { gap: 5px; padding-inline: 8px; } #panel .peek .v4m { grid-template-columns: 29px minmax(0, 1fr) 32px; }
   #panel .v4-skr { grid-template-columns: 39px minmax(0, 1fr) auto; gap: 7px; } #panel .v4-ski { width: 39px; height: 39px; }
 }
+
+/* ───── 2026-12-08 알바 받기 결과 창 (abpop) ───── */
+.abpop .ask-card { width: min(360px, calc(100vw - 32px)); }
+.abpop .abp-hd { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
+.abpop .abp-hd > span { font-size: 28px; line-height: 1; }
+.abpop .abp-hd h4 { margin: 0; }
+.abpop .abp-hd em { display: block; font-style: normal; font-size: 12.5px; color: #6a6f78; margin-top: 2px; }
+.abpop .abp-list { display: grid; gap: 6px; max-height: 46vh; overflow: auto; }
+.abpop .abp-it { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; background: #fff8e6; border: 1px solid #f0dca8; }
+.abpop .abp-it b { flex: 1; min-width: 0; font-size: 14px; }
+.abpop .abp-it i { font-style: normal; font-weight: 800; font-size: 16px; color: #9a6a00; }
+.abpop .abp-ic { width: 34px; height: 34px; object-fit: contain; flex: none; }
+.abpop .abp-x { margin: 8px 0 0; font-size: 13px; color: #2f7d4a; text-align: center; }
 </style>
 </head>
 <body>
@@ -19669,6 +19682,27 @@ async function ldAct(a, v) {
 }
 // ───── 🧑‍🔧 알바 탭 (2026-12-05 사용자): 하나 고르면 원래 시간 × 5로 하나씩 계속 · 재료는 내 것 · 떨어지면 멈춤 · 모인 것 받기 ─────
 // 휴대폰: 위 '지금 하는 일' 카드 + 아래 목록 한 줄씩 / PC: 같은 카드가 왼쪽, 목록은 오른쪽 두 줄 (CSS ab-)
+// 2026-12-08 사용자: 모든 알바 [받기] = 알바가 만든 것을 창으로 보여 주고 [확인]을 누르면 닫힘
+//   rows = [[재료 id, 개수]…], sub = 한 줄 설명. 아이콘은 crIcon (재료 · 가공품 · 식재료 같이)
+function albaPop(rows, sub, extra = '') {
+  return new Promise(res => {
+    const el = document.createElement('div'); el.className = 'askbox abpop';
+    el.innerHTML = `<div class="ask-card" role="alertdialog" aria-modal="true"><div class="abp-hd"><span>🧑‍🔧</span><div><h4>알바가 만든 것</h4>${sub ? `<em>${sub}</em>` : ''}</div></div>
+      <div class="abp-list">${rows.map(([id, q]) => `<div class="abp-it">${crIcon(id, 'abp-ic')}<b>${esc(crName(id))}</b><i>×${nf(q)}</i></div>`).join('')}</div>${extra}
+      <div class="ask-btns"><button type="button" class="btn main" data-a="1">확인</button></div></div>`;
+    iconize(el);
+    const done = () => { removeEventListener('keydown', key, true); el.remove(); sfx('click'); res(true); };
+    const key = e => { e.stopImmediatePropagation(); if ((e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') && !e.repeat) { e.preventDefault(); done(); } };
+    el.addEventListener('click', e => { if (e.target.closest('[data-a]') || e.target === el) done(); });
+    addEventListener('keydown', key, true); document.body.append(el); el.querySelector('[data-a]').focus(); sfx('coin');
+  });
+}
+function albaGotPop(g, n) {   // 공방 · 세공소 · 레스토랑 알바 받기
+  if (g.mats) return albaPop(Object.entries(g.mats), n ? `재료 ${nf(n)}개를 손질했어요` : '손질한 식재료를 받았어요');
+  const ex = g.lx?.got ? `<p class="abp-x">${LIFE_INFO[g.lx.k].i} 경험치 +${nf(g.lx.got)}${g.lx.up ? ` (Lv.${g.lx.lv}!)` : ''}</p>` : '';
+  if (g.lx?.got) lifeShow([{ ...g.lx, up: 0 }]);
+  return albaPop([[g.id, g.q]], n ? `${nf(n)}번 만들어서 모아 뒀어요` : '', ex);
+}
 function albaGotToast(g) { if (g.mats) { toast(`🎁 받았어요 · ${Object.entries(g.mats).map(([id, q]) => `${crName(id)} ${nf(q)}`).join(' · ')}`); sfx('coin'); return; } toast(`🎁 받았어요 · ${crName(g.id)} ${nf(g.q)}개${g.lx?.got ? ` · ${LIFE_INFO[g.lx.k].i} 경험치 +${nf(g.lx.got)}${g.lx.up ? ` (Lv.${g.lx.lv}!)` : ''}` : ''}`); sfx('coin'); if (g.lx?.got) lifeShow([{ ...g.lx, up: 0 }]); }
 // 🍽️ 레스토랑 알바 = 재료 손질 (2026-12-05 사용자): 물고기 · 작물 등급 체크 → 가방에서 그 등급을 하나씩 10초마다 손질 (싼 것부터)
 const PAB_G = [['normal', '일반'], ['rare', '희귀'], ['legend', '전설']];
@@ -19777,7 +19811,7 @@ function craftSheet(b, keep, go) {
         if (i >= 0) arr.splice(i, 1); else arr.push(g); pabSave(); return reopen?.(); }
       if (x === 'pgo') { if (CRS.busy) return; if ((PAB.sel.f.includes('legend') || PAB.sel.c.includes('legend')) && !await ask('전설 물고기 · 작물도 손질할까요?\n손질하면 되돌릴 수 없어요.', { title: '🔪 전설 손질', ok: '손질하기', danger: 1 })) return;
         CRS.busy = true; const j = await act('/api/alba/start', { bld: b.id, prep: PAB.sel }); CRS.busy = false; if (j) { if (j.albaGot) albaGotToast(j.albaGot); toast('🔪 알바가 재료 손질을 시작했어요'); sfx('coin'); } return reopen?.(); }
-      if (x === 'abget') { const j = await act('/api/alba/claim', { bld: b.id }); if (j?.albaGot) albaGotToast(j.albaGot); return reopen?.(); }
+      if (x === 'abget') { const n0 = albaRun(me, b.id)?.n || 0, j = await act('/api/alba/claim', { bld: b.id }); reopen?.(); if (j?.albaGot) await albaGotPop(j.albaGot, n0); return; }   // 2026-12-08 사용자: 받으면 결과 창
       if (a.startsWith('a')) return cfAccAct(x);
       if (x === 'prepreview' || x === 'prepback') {
         if (x === 'prepreview') PREP.scroll = sheet.scrollTop;
@@ -21934,7 +21968,7 @@ function workSheet(b, keep) {
     foot: `<div class="bs-two">${bbtn('rank', k === 'quarry' ? '🏆 채굴 랭킹판' : '🏆 벌목 랭킹판')}${bbtn('collect', `📦 ${O0.n} 받기`, `${fmtN(have)}개 (${R0.i} ${fmtN(have * W0.per)} 씀)`, { main: true, dis: have < 1 })}</div>` },
     async x => {
       if (x === 'rank') return openBuilding(BUILDINGS.find(q => q.id === (k === 'quarry' ? 'minerank' : 'woodrank')));
-      if (x === 'collect') { const j = await act('/api/work/collect', { kind: k }); if (j) { toast(`📦 ${O0.n} ${j.amt}개 받았어요 (${RES[j.res].i} ${j.used}개 씀)`); logAct(`${W0.n}: ${O0.n} +${j.amt}`); reopen?.(); } }
+      if (x === 'collect') { const j = await act('/api/work/collect', { kind: k }); if (j) { logAct(`${W0.n}: ${O0.n} +${j.amt}`); reopen?.(); await albaPop([[W0.out, j.amt]], `알바 ${w.n}명이 내 ${RES[j.res].n} ${nf(j.used)}개로 가공했어요`); } }   // 2026-12-08 사용자: 받으면 결과 창
       if (x === 'hire') { const j = await act('/api/work/hire', { kind: k }); if (j) { toast(L.work[k].n + 1 >= WORK_PRO.from ? `🦺 숙련 알바를 고용했어요! 1시간에 ${O0.n} ${workOne(k, L.work[k].n + 1)}개씩 가공해요` : '👷 알바를 고용했어요!'); emote(me, '🎉'); logAct(`${W0.n} 알바 고용`); reopen?.(); } }
     }, keep);
 }
