@@ -36,7 +36,7 @@ export function gatherAreaTime(c, at, action, areaId, lease, bg) {
     return { left: usage.day === day ? GATHER_DAILY_MS - (usage.used || 0) : GATHER_DAILY_MS, active: false };
   }
   advanceUsage(usage, at, day);
-  if (action === 'tick' && usage.lease === lease) { if (bg) usage.bg = 1; else delete usage.bg; }   // 2026-12-03 화면이 숨었다는 표시 (다음 신호까지 10분)
+  if (action === 'tick' && usage.lease === lease && bg !== undefined) { if (bg) usage.bg = 1; else delete usage.bg; }   // 2026-12-08 제보: 낚시 · 밭 · 채집 요청(bg 없음)이 숨은 탭 표시를 지워서 45초 만에 입장이 끊겼음 → 확인 신호만 바꿈   // 2026-12-03 화면이 숨었다는 표시 (다음 신호까지 10분)
   if (action === 'enter') delete usage.bg;
   const left = GATHER_DAILY_MS - usage.used;
   if (action === 'enter' && left) {

@@ -6649,7 +6649,7 @@ const ERRQ = { seen: new Set(), q: [], t: null, n: 0 };
 // 2026-11-28 사용자: 버튼 처리 중 생긴 코드 오류(영어 글)는 토스트로만 보이고 오류 기록에 안 남았음 → 서버가 보낸 안내(한국어 · status 있음)가 아니면 오류 기록으로도 보냄
 // 2026-12-01 사용자: 자동 생활 중 '화면 보호기로 생활하는 중' 오류가 계속 뜸 — 깨울 때 보낸 '보호기 끝' 신호가 실패하거나 늦으면 서버가 5분 넘게 보호기로 봄 → 화면이 깨어 있으면 조용히 다시 끝내기 신호
 let svUnstickAt = 0; const svUnstick = () => { if (Date.now() - svUnstickAt < 4000) return; svUnstickAt = Date.now(); api('/api/saver', { k: 'life', on: 0 }).catch(() => {}); };
-function toastErr(x) { if (x?.status === 409 && /화면 보호기로 생활하는 중/.test(x?.message || '')) { if (!SV.on) svUnstick(); if (!SV.on || SURV.on) return; }   /* 2026-12-08 미니 게임 중엔 이 안내를 안 띄움 */ try { toast(x?.message || String(x)); } catch {} if (x && !x.status && !/[가-힣]/.test(String(x.message || x))) errSend(x); }
+function toastErr(x) { if (x?.status === 403 && /입장 정보가 만료/.test(x?.message || '') && gatherAccess) { if (!gatherAccess.renew && !gatherAccess.pinging) gatherAccess.next = 0; return; }   /* 2026-12-08 제보: 채집 구역 입장이 끊기면 안내를 띄우지 않고 바로 확인 → 시간이 남았으면 조용히 다시 입장 (끝났으면 확인 쪽이 알려 줌) */ if (x?.status === 409 && /화면 보호기로 생활하는 중/.test(x?.message || '')) { if (!SV.on) svUnstick(); if (!SV.on || SURV.on) return; }   /* 2026-12-08 미니 게임 중엔 이 안내를 안 띄움 */ try { toast(x?.message || String(x)); } catch {} if (x && !x.status && !/[가-힣]/.test(String(x.message || x))) errSend(x); }
 function errSend(e) {
   try {
     if (!token) return;
