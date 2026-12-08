@@ -4121,6 +4121,38 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
 
 .lr-c.pb-n { box-shadow: inset 0 0 0 3px #3d8f55; } .lr-c.pb-r { box-shadow: inset 0 0 0 3px #3b6fd6; } .lr-c.pb-l { box-shadow: inset 0 0 0 3px #d08a12; background: #fff3d6; }
 .pb-tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 800; color: #fff; background: var(--pc); vertical-align: 2px; }
+
+/* ───── 2026-12-08 자동 생활 결과 창 (sv2-) ───── */
+.sv2 { display: grid; gap: 10px; }
+.sv2 .sv2-hd { display: flex; align-items: center; gap: 10px; }
+.sv2 .sv2-ic { width: 40px; height: 40px; border-radius: 10px; background: #e7f4ea; display: grid; place-items: center; font-size: 22px; flex: none; }
+.sv2 .sv2-hd h3 { margin: 0; font-size: 17px; }
+.sv2 .sv2-hd small { color: #6a6f78; font-size: 12.5px; }
+.sv2 .sv2-bigs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sv2 .sv2-big { border-radius: 10px; padding: 9px 11px; min-width: 0; }
+.sv2 .sv2-big small { display: block; font-size: 12px; opacity: .85; }
+.sv2 .sv2-big b { display: block; font-size: 19px; font-weight: 800; overflow-wrap: anywhere; }
+.sv2 .sv2-big em { font-style: normal; font-size: 12px; font-weight: 700; }
+.sv2 .sv2-big.gold { background: #fff4d9; color: #8a5a00; }
+.sv2 .sv2-big.lx { background: #e7f4ea; color: #24703f; }
+.sv2 .sv2-big.job { background: #f3ebe2; color: #74482a; }
+.sv2 .sv2-ts { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 6px; }
+.sv2 .sv2-t { border: 1px solid #e6e8eb; border-radius: 9px; padding: 6px 2px; text-align: center; min-width: 0; }
+.sv2 .sv2-t .sv2-ti { display: block; font-size: 18px; line-height: 1.2; }
+.sv2 .sv2-t b { display: block; font-size: 14px; }
+.sv2 .sv2-t small { display: block; font-size: 11px; color: #6a6f78; }
+.sv2 .sv2-h { font-size: 12px; color: #6a6f78; margin-bottom: -4px; }
+.sv2 .sv2-ms { display: flex; flex-wrap: wrap; gap: 5px; }
+.sv2 .sv2-m { display: inline-flex; align-items: center; gap: 4px; background: #f2f3f5; border-radius: 999px; padding: 3px 10px 3px 4px; font-size: 12.5px; }
+.sv2 .sv2-m b { font-weight: 800; }
+.sv2 .sv2-mi { width: 22px; height: 22px; object-fit: contain; }
+.sv2 .sv2-lx { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12.5px; }
+.sv2 .sv2-lx b { font-weight: 800; }
+.sv2 .sv2-ns { border-top: 1px solid #eceef1; padding-top: 8px; display: grid; gap: 4px; }
+.sv2 .sv2-n { margin: 0; font-size: 12.5px; color: #5a5f68; }
+.sv2 .sv2-n.warn { color: #c0392b; }
+.sv2 .sv2-n small { color: #8a8f98; }
+.sv2 .sv2-ok { width: 100%; margin-top: 2px; }
 </style>
 </head>
 <body>
@@ -20931,6 +20963,32 @@ document.addEventListener('visibilitychange', () => {
   else if (SV.on && SV.byHide) { SV.byHide = false; svWake(); }
   if (document.visibilityState === 'visible' && gatherAccess) gatherAccess.next = 0;   // 2026-12-03 채집 구역: 돌아오면 바로 입장 확인 (끝나 있으면 같은 자리로 다시)
 });
+// 2026-12-08 사용자: 자동 생활 결과 창 — 큰 숫자 2칸 → 얻은 것 타일 → 새 재료(그림) → 분야별 경험치 → 알림. 0인 칸은 숨김
+function svLifeHtml(g, sec) {
+  const n = v => (v || 0).toLocaleString(), big = (cls, t, v) => `<div class="sv2-big ${cls}"><small>${t}</small><b>${v}</b></div>`;
+  const tile = (ic, v, t) => `<div class="sv2-t"><span class="sv2-ti">${ic}</span><b>${v}</b><small>${t}</small></div>`;
+  let top, tiles;
+  if (g.job) {   // 카페 알바만 자동
+    top = big('gold', '골드 (알바비 + 팁)', `+${n(g.gold)}`) + big('job', '카페 알바', `${n(g.job)}번`);
+    tiles = [tile('🙋', n(g.guest), '손님'), g.exp ? tile('✨', `+${n(g.exp)}`, '경험치') : '', g.cafeUp ? tile('☕', `Lv.${g.cafeUp}`, '알바 레벨') : ''];
+  } else {
+    const lxT = g.lx ? Object.values(g.lx).reduce((a, b) => a + b, 0) : g.exp || 0;
+    top = big('gold', '골드', `+${n(g.gold)}`) + big('lx', '생활 경험치', `+${n(lxT)}${g.up ? ` <em>Lv +${g.up}</em>` : ''}`);
+    tiles = [g.fish ? tile('🐟', n(g.fish), '물고기') : '', g.crop ? tile('🌾', n(g.crop), '작물') : '', g.wood ? tile(RES.wood?.i || '🪵', `+${n(g.wood)}`, '목재') : '', g.stone ? tile(RES.stone?.i || '🪨', `+${n(g.stone)}`, '석재') : ''];
+  }
+  tiles = tiles.filter(Boolean);
+  const mats = Object.entries(g.mat || {}).filter(([, v]) => v > 0);
+  const lx = g.lx ? LIFE_SK.filter(q => g.lx[q]) : [];
+  const note = [g.fishKeep || g.cropKeep ? `<p class="sv2-n">🎒 가방에 넣음 · ${[g.fishKeep ? `물고기 ${n(g.fishKeep)}` : '', g.cropKeep ? `작물 ${n(g.cropKeep)}` : ''].filter(Boolean).join(' · ')} <small>(자동 판매 안 하는 등급)</small></p>` : '',
+    g.fishFull ? `<p class="sv2-n warn">⚠️ 물고기 가방이 꽉 차서 낚시를 멈췄어요 (${FISH_BAG}마리)</p>` : '', g.cropFull ? `<p class="sv2-n warn">⚠️ 작물 가방이 꽉 차서 수확을 멈췄어요 (${FARM.bag}포기)</p>` : ''].join('');
+  return `<div class="sv2"><div class="sv2-hd"><span class="sv2-ic">🧺</span><div><h3>자동 생활 결과</h3><small>자리 비운 ${awayHM(sec)} 동안</small></div></div>
+    <div class="sv2-bigs">${top}</div>
+    ${tiles.length ? `<div class="sv2-ts" style="--n:${tiles.length}">${tiles.join('')}</div>` : ''}
+    ${mats.length ? `<div class="sv2-h">새 재료</div><div class="sv2-ms">${mats.map(([id, v]) => `<span class="sv2-m">${matImg(id, 'sv2-mi')}${esc(MAT_BY[id]?.n || id)} <b>×${n(v)}</b></span>`).join('')}</div>` : ''}
+    ${lx.length ? `<div class="sv2-h">분야별 경험치</div><div class="sv2-lx">${lx.map(q => `<span>${LIFE_INFO[q].i} ${LIFE_INFO[q].n} <b>+${n(g.lx[q])}</b></span>`).join('')}</div>` : ''}
+    ${note ? `<div class="sv2-ns">${note}</div>` : ''}
+    <button class="btn main sv2-ok" data-close>좋아요</button></div>`;
+}
 async function svWake() {
   if (!SV.on) return; SV.on = false; SV.byHide = false; SV.quiet = false; SV.wakeAt = performance.now(); netSend({ t: 'sv', on: 0 }); clearInterval(SV.beatT); clearInterval(SV.tick);
   const k = SV.k, h = { ...SV.hunt }, tix0 = SV.tix || 0; $('#saver').hidden = true; document.body.classList.remove('saver'); SV.input = performance.now();
@@ -20945,6 +21003,7 @@ async function svWake() {
     : g.job ? [['카페 알바', `${n(g.job)}번`], ['손님', `${n(g.guest)}명`], ['골드 (알바비 + 팁)', `+${n(g.gold)}`], ['생활 경험치', `+${n(g.exp)}`], ...(g.cafeUp ? [['알바 레벨', `Lv.${g.cafeUp}`]] : [])]   // 2026-11-22 카페 알바만 자동
     : [...(g.mat ? [['💎 새 재료', Object.entries(g.mat).map(([q, v]) => `${MAT_BY[q]?.n || q} ${v}`).join(' · ')]] : []), ['생활 경험치', g.lx ? (LIFE_SK.filter(q => g.lx[q]).map(q => `${LIFE_INFO[q].i} +${n(g.lx[q])}`).join(' · ') || '+0') : `+${n(g.exp)}${g.up ? ` (레벨 +${g.up})` : ''}`], ['골드 (자동 판매한 물고기·작물 값)', `+${n(g.gold)}`], ['목재 · 석재', `🪵 +${n(g.wood)} · 🪨 +${n(g.stone)}`], ['낚은 물고기 · 수확한 작물', `${n(g.fish)}마리 · ${n(g.crop)}포기`], ...(g.fishKeep || g.cropKeep ? [['🎒 가방에 넣음 (자동 판매 안 하는 등급)', `🐟 ${n(g.fishKeep)}마리 · 🌾 ${n(g.cropKeep)}포기`]] : []), ...(g.fishFull ? [['⚠️ 물고기 가방', `꽉 차서 낚시를 멈췄어요 (${FISH_BAG}마리)`]] : []), ...(g.cropFull ? [['⚠️ 작물 가방', `꽉 차서 수확을 멈췄어요 (${FARM.bag}포기)`]] : [])];   /* 2026-11-27 자동 판매 설정대로 */
   if (!modal.hidden) return;
+  if (k === 'life') return openModal(svLifeHtml(g, s.sec));   // 2026-12-08 사용자: 자동 생활 결과 = 모바일 기준 새 창 (sv2-)
   openModal(`<h3>${SV_TXT[k][0]} ${SV_TXT[k][1].replace(' 중', '')} 결과</h3><p>자리 비운 시간 (${awayHM(s.sec)}) 동안 모은 것</p>
     <table class="ruletable"><tbody>${rows.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</tbody></table><button class="btn main" data-close>좋아요</button>`);
 }
