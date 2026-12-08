@@ -17294,7 +17294,7 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
   document.addEventListener('mouseover', e => { const t = e.target.closest?.('.itip, .dvr, .lb-ci'); if (t && !t.classList.contains('on')) { t.dataset.hv = '1'; t.dataset.click = ''; itipShow(t, true); } });
   document.addEventListener('mouseout', e => { const t = e.target.closest?.('.itip, .dvr, .lb-ci'); if (t && t.dataset.hv && !t.contains(e.relatedTarget)) { t.dataset.hv = ''; itipShow(t, false); } });
 }
-document.addEventListener('click', e => { const b = e.target.closest('button, .gcard, [data-x], [data-a]'); if (b && !b.disabled && !b.closest('[data-close], .close')) sfx('click'); }, true);
+document.addEventListener('click', e => { const b = e.target.closest('button, .gcard, [data-x], [data-a]'); if (b && !b.disabled && !b.closest('[data-close], .close, .askbox')) sfx('click'); }, true);   // 2026-12-09 제보(공방 소리 두 번): 확인 창(.askbox: ask · 알바 결과 등)은 닫을 때 제 소리를 내서 여기선 뺌
 // 서버 버튼(act)이 성공했을 때 소리
 const ACT_SND = [[/house\/(build|up)/, 'build'], [/(collect|job\/finish|sell|claim)/, 'coin'], [/(skin|pots|shop|pack|hire|unlock|title)/, 'buy'], [/farm\/plant/, 'plant'], [/farm\/water/, 'water'], [/farm\/harvest/, 'harvest'], [/village\/give|wish/, 'coin'], [/equip|unequip|preset|stats/, 'pop']];
 const actSnd = path => { for (const [re, k] of ACT_SND) if (re.test(path)) return sfx(k); };
@@ -19832,7 +19832,7 @@ function albaPop(rows, sub, extra = '') {
     const done = () => { removeEventListener('keydown', key, true); el.remove(); sfx('click'); res(true); };
     const key = e => { e.stopImmediatePropagation(); if ((e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') && !e.repeat) { e.preventDefault(); done(); } };
     el.addEventListener('click', e => { if (e.target.closest('[data-a]') || e.target === el) done(); });
-    addEventListener('keydown', key, true); document.body.append(el); el.querySelector('[data-a]').focus(); sfx('coin');
+    addEventListener('keydown', key, true); document.body.append(el); el.querySelector('[data-a]').focus();   /* 2026-12-09 받기(act)가 이미 coin 소리를 내서 두 번 나던 것 */
   });
 }
 function albaGotPop(g, n) {   // 공방 · 세공소 · 레스토랑 알바 받기
@@ -19937,7 +19937,7 @@ function craftSheet(b, keep, go) {
       if (a === 'corder') { const r = REC_BY_C[v]; if (!r || CRS.busy) return; CRS.busy = true; const j = await act('/api/craft/order', { r: v, n: CRS.n }); CRS.busy = false; if (j) { toast(`${r.n} ${CRS.n * r.qty}개 주문했어요 · 대기열에서 확인`); sfx('coin'); } return reopen?.(); }
       if (a === 'ccancel') { if (!await ask('남은 제작을 취소할까요? 미완성 수량의 재료와 골드를 돌려받고, 이미 완성된 것은 조리·제작 현황에서 받을 수 있어요.', { title: '주문 취소', ok: '취소하기' })) return; const j = await act('/api/craft/cancel', { id: v }); if (j) toast(j.ready ? '남은 제작을 취소했어요. 완성품은 받을 수 있어요' : '주문을 취소했어요'); return reopen?.(); }
       if (x === 'cclaim') { const j = await act('/api/craft/claim', { bld: b.id }); if (j?.claimed?.ld) await ldShow(j.claimed.ld); if (j?.claimed?.lx?.length) lifeShow(j.claimed.lx.map(g => ({ ...g, up: 0 })));   /* 2026-12-02 제작 경험치도 머리 위 XP (레벨 업 알림은 아래 토스트가 함) */ if (j?.claimed) { const m =Object.entries(j.claimed.mats || {}).map(([id, q]) => `${crName(id)} ${q}`), it = j.claimed.items || [];
-          toast(`받았어요${m.length ? ` · ${m.join(' · ')}` : ''}${Object.keys(j.claimed.more || {}).length ? ` (🍳 요리 레벨로 ${Object.entries(j.claimed.more).map(([id, q]) => `${crName(id)} +${q}`).join(' · ')} 더!)` : ''}${(j.claimed.lx || []).map(g => ` · ${LIFE_INFO[g.k].i} ${LIFE_INFO[g.k].n} 경험치 +${nf(g.got)}${g.up ? ` (Lv.${g.lv}!)` : ''}`).join('')}${it.length ? ` · ${it.some(q => FURN_BY_H[q.tpl]) ? '가구' : '장신구'} ${it.length}개 (${it.map(q => QUAL_BY[q.q]?.n).join(', ')})${it.some(q => q.state === 'stored') ? ' · 가방이 꽉 차서 일부는 보관함으로' : ''}` : ''}`); sfx('coin'); CRS.acc = null; } return reopen?.(); }
+          toast(`받았어요${m.length ? ` · ${m.join(' · ')}` : ''}${Object.keys(j.claimed.more || {}).length ? ` (🍳 요리 레벨로 ${Object.entries(j.claimed.more).map(([id, q]) => `${crName(id)} +${q}`).join(' · ')} 더!)` : ''}${(j.claimed.lx || []).map(g => ` · ${LIFE_INFO[g.k].i} ${LIFE_INFO[g.k].n} 경험치 +${nf(g.got)}${g.up ? ` (Lv.${g.lv}!)` : ''}`).join('')}${it.length ? ` · ${it.some(q => FURN_BY_H[q.tpl]) ? '가구' : '장신구'} ${it.length}개 (${it.map(q => QUAL_BY[q.q]?.n).join(', ')})${it.some(q => q.state === 'stored') ? ' · 가방이 꽉 차서 일부는 보관함으로' : ''}` : ''}`); CRS.acc = null; } return reopen?.(); }   /* 2026-12-09 coin 소리는 act가 냄 (두 번 나던 것) */
       if (a === 'abgo') { const r = REC_BY_C[v]; if (!r || CRS.busy) return; CRS.busy = true; const j = await act('/api/alba/start', { bld: b.id, r: v }); CRS.busy = false; if (j) { if (j.albaGot) albaGotToast(j.albaGot); toast(`🧑‍🔧 알바가 ${r.n} 만들기 시작했어요`); sfx('coin'); } return reopen?.(); }
       if (x === 'abstop') { if (!await ask('알바를 그만두게 할까요?\n만들던 1개는 사라지고, 다 만든 건 받을 수 있어요.', { title: '🧑‍🔧 알바 그만두기', ok: '그만두기', no: '계속 일하기' })) return; await act('/api/alba/stop', { bld: b.id }); return reopen?.(); }
       if (a === 'pg') { const [, t, g] = x.split(':'), arr = PAB.sel[t]; if (!arr || !PAB_G.some(q => q[0] === g)) return; const i = arr.indexOf(g);
