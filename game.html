@@ -4576,6 +4576,7 @@ if (CLONE) { const q = new URLSearchParams(location.search), g = k => q.has(k) ?
   if (g('bx') > 0) SK_UP.bow.x = SK_UP.bow.spread = g('bx'); if (g('bm') > 0) SK_UP.bow.m = g('bm') / 100 / 1.9; if (g('fm') > 0) SK_UP.staff.m = g('fm') / 100 / 1.9;
   if (g('br') > 0) SK_UP_R.boom = g('br'); if (g('bn') > 0) SK_UP.staff.boom = g('bn'); if (g('fc') > 0) SK_UP.staff.cd = g('fc') / .82;
   if (g('sc') > 0) SK_UP.sword.cd = g('sc') / .82; if (g('bc') > 0) SK_UP.bow.cd = g('bc') / .82; if (q.get('noup')) for (const k in SK_UP) SK_UP[k].id = '_off'; }   // noup: 그 화면만 Lv.120 강화 없이 (mySkills가 못 찾음)   // br 폭발 칸 · bn 폭발 마리 · fc 불덩이 쿨타임(Lv.10 초)
+const TWR = { on: false, mod: null };   // 2026-12-08 🗼 무한의 탑 화면 (towerGo) 중이면 마을을 멈춤
 const SURV = { on: false, mod: null };   // 2026-12-06 🎮 미니 게임 (치복 서바이버즈) 중이면 마을을 멈춤 (miniSheet · survGo)
 const CLN = (() => { let v = '0'; try { v = localStorage.getItem('cbt-clone') || '0'; } catch {} return { on: v === '1' || v === 'raw', mode: v === 'raw' ? 'raw' : 'job', pos: {}, res: {} }; })();   // cbt-clone: '1' 전직 분신 · 'raw' Lv.90 전직 없는 분신 · '0' 끔
 const CLIST = () => (CLN.mode === 'raw' ? CLONE_RAW : CLONE_JOBS);
@@ -6672,7 +6673,7 @@ function frame(now) {
   requestAnimationFrame(frame);
   if (GFX.fps && now - last < 1000 / GFX.fps - 4) return;   // 2026-11-24 휴대폰은 '높음'도 60번까지 (90·120Hz 화면에서 배터리를 두 배로 쓰던 것) · 2026-11-22 그래픽 '보통'·'낮음'은 1초에 60·30번만 그림
   apTick(now - last); const dt = Math.min(.05, (now - last) / 1000); last = now; clock += dt;
-  if (!$('#app').hidden && !S.away && !SV.on && !CLN.run && !SURV.on) { try { update(dt, now); if (!CLONE || ++frame.n % (CLONE.ot != null || CLONE.rt ? 30 : 8) === 0) { const r0 = performance.now(); render(now); drawStick(); if (TEST_SRV) perfTick(performance.now() - r0); } } catch (e) { showErr(e); } }   // 2026-11-25 분신 시험 화면은 8번에 한 번만 그림 (계산은 매번)   // 화면 보호기 중에는 안 그림   // 오류가 나도 게임이 멈추지 않게
+  if (!$('#app').hidden && !S.away && !SV.on && !CLN.run && !SURV.on && !TWR.on) { try { update(dt, now); if (!CLONE || ++frame.n % (CLONE.ot != null || CLONE.rt ? 30 : 8) === 0) { const r0 = performance.now(); render(now); drawStick(); if (TEST_SRV) perfTick(performance.now() - r0); } } catch (e) { showErr(e); } }   // 2026-11-25 분신 시험 화면은 8번에 한 번만 그림 (계산은 매번)   // 화면 보호기 중에는 안 그림   // 오류가 나도 게임이 멈추지 않게
 }
 // 화면 이동은 실제 화면 점(기기 픽셀) 단위로 맞춤: 배율 125%·150% 화면에서 1칸·2칸씩 들쭉날쭉 움직이며 떨리던 것 해결
 const pxR = v => Math.round(v * DPR) / DPR;
@@ -16206,6 +16207,7 @@ function openBuilding(b, keep) {
   if (id === 'farmshed') return openFarm(keep);
   if (id === 'guild') return openGuild(b);
   if (id === 'dungeon') return dgSelect(b, keep);   // 2026-11-22 던전 고르기 → 안내 · 입장   // 2026-11-22 황금 던전
+  if (id === 'tower' && me.admin) return towerGo();   // 2026-12-08 🗼 무한의 탑: 지금은 관리자만 (다른 사람은 '준비 중')
   if (b.soon) return soonSheet(b, keep);
 }
 // ───────── 📮 건의 게시판 · 🔰 초보자 가이드 (2026-11-20, 광장 남쪽에 나란히) ─────────
@@ -16473,7 +16475,7 @@ function survChatTail(n) {
 // 2026-12-08 사용자: 테스트 서버에서 확인용 — 미니 게임 중 5초마다 가상 채팅 (이 화면에만, 서버로 안 보냄)
 const FAKE_CHAT = ['오늘 레이드 누구 가요?', '분수 황금기 떴다!!', '서바이버즈 재밌네 ㅋㅋ', '보스 2분 안에 잡음', '전설 물고기 낚았어요', '시장님 안녕하세요~', '강화 +25 실패 ㅠㅠ', '빙고 레이스 언제 해요?'];
 setInterval(() => { if (!TEST_SRV || !SURV.on) return; const i = Math.floor(Math.random() * FAKE_CHAT.length); addChat({ who: '가상주민' + (1 + i % 3), text: FAKE_CHAT[i], lv: 50 + i * 7 }); }, 5000);
-function survYield() { if (SURV.on) { try { SURV.mod?.survLeave?.(); } catch (e) { showErr(e); } if (SURV.on) SURV.on = false; } }
+function survYield() { if (TWR.on) { try { TWR.mod?.towerClose?.(); } catch (e) { showErr(e); } TWR.on = false; }   /* 2026-12-08 무한의 탑 화면도 닫고 데려감 */ if (SURV.on) { try { SURV.mod?.survLeave?.(); } catch (e) { showErr(e); } if (SURV.on) SURV.on = false; } }
 const SVA = { x: new Set() };   // ✕로 닫은 알림 (종류:시작 시각)
 function survAlert() {
   let el = $('#svAlert');
@@ -16496,6 +16498,20 @@ function survAlert() {
   el.hidden = !rows.length;
 }
 setInterval(survAlert, 500);
+// ───────── 🗼 무한의 탑 메인 화면 (2026-12-08, 관리자만 · assets/js/game-tower.js, 처음 들어갈 때 불러옴) ─────────
+// 화면 전체를 덮는 창. 그동안 마을 그리기는 멈춤 (TWR.on). 전투 · 서버 저장은 아직 (game-tower-rules.js의 TODO)
+async function towerGo() {
+  if (TWR.on) return;
+  if (RD || HT || S.away || S.place || SURV.on) return toast('지금은 무한의 탑에 들어갈 수 없어요');
+  if (!TWR.mod) { try { TWR.mod = await import('./assets/js/game-tower.js?v=__BUILD__'); } catch (e) { showErr?.(e); return toast('무한의 탑을 불러오지 못했어요. 잠시 뒤 다시 해 주세요'); } }
+  closeModal(); STEER.key.clear(); STEER.drag = null;
+  TWR.on = true;
+  TWR.mod.towerOpen({
+    lv: me.lv, admin: !!me.admin, test: TEST_SRV, state: () => me.life?.tower || null,
+    toast: t => t && toast(t), sfx: k => sfx(k), iconize: el => iconize(el),
+    onExit: () => { TWR.on = false; last = performance.now(); },
+  });
+}
 function soonSheet(b, keep) {
   reopen = null;
   bsOpen(b, { tag: SOON[b.id] || '', body: `<div class="bs-card hero" style="text-align:center"><h4>🚧 준비 중이에요</h4><p class="muted">곧 열려요! 조금만 기다려 주세요.</p></div>`,
@@ -20651,7 +20667,7 @@ function verReload() {   // 새 버전 표시를 붙여 새로 고침 (예전 �
   try { fetch(location.pathname, { cache: 'reload' }).then(go, go); setTimeout(go, 4000); } catch { go(); }
 }
 function reloadSoon() {
-  if (RD || HT?.ld || huntBusy || SURV.on) return setTimeout(reloadSoon, 5000);   /* 2026-12-06 미니 게임 중에도 끝난 뒤에 */   /* 2026-12-04 사용자: 전리품 던전은 끝나고 보상을 받은 뒤에 */
+  if (RD || HT?.ld || huntBusy || SURV.on || TWR.on) return setTimeout(reloadSoon, 5000);   /* 2026-12-06 미니 게임 중에도 끝난 뒤에 */   /* 2026-12-04 사용자: 전리품 던전은 끝나고 보상을 받은 뒤에 */
   let el = $('#rlBox'); if (!el) { el = document.createElement('div'); el.id = 'rlBox'; el.setAttribute('role', 'alert'); document.body.append(el); }
   el.innerHTML = `<div class="rl-ic">🔄</div><div class="rl-tx"><b>게임이 새로 바뀌었어요!</b><span><em id="rlN">${RL_SEC}</em>초 뒤에 자동으로 새로 고침해요 · 위치·진행은 그대로예요</span><i class="rl-bar"><i id="rlBar"></i></i></div><button type="button" id="rlGo">지금 새로 고침</button>`;
   iconize(el); sfx('alarm');
@@ -20943,7 +20959,7 @@ for (const t of ['keydown', 'pointerdown', 'wheel', 'touchstart']) addEventListe
 addEventListener('click', e => { if (performance.now() - (SV.wakeAt || 0) < 700) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
 addEventListener('pointermove', e => { if (SV.on) return; if (Math.hypot(e.clientX - SV.mx, e.clientY - SV.my) > 12) { SV.mx = e.clientX; SV.my = e.clientY; svPoke(); } }, true);   // 2026-11-21 화면 보호기 중에는 마우스를 움직여도 안 풀림 (클릭·키·터치로만, 사용자 요청)
 setInterval(() => {   // 5분 동안 조작이 없으면 보호기
-  if (SV.on || SURV.on || !token || $('#app').hidden || S.away || RD || S.place || performance.now() - SV.input < SAVER.idle) return;
+  if (SV.on || SURV.on || TWR.on || !token || $('#app').hidden || S.away || RD || S.place || performance.now() - SV.input < SAVER.idle) return;
   svStart(HT ? 'hunt' : AU.on ? 'life' : 'idle');
 }, 5000);
 function svBeat(on) { return api('/api/saver', { k: SV.k, on, au: AU.on ? AU.kind : '', aup: AU.on && !AU.pick.cafe ? AU_JOBS.map(j => j[0]).filter(k => AU.pick[k] && k !== 'cafe') : undefined }).then(j => { if (j.hunt && SV.on) { for (const x of ['kills', 'exp', 'gold']) SV.hunt[x] += j.hunt[x] || 0; SV.tix += j.hunt.tix || 0; } if (j.hunt?.mats) { const M = SV.hunt.mats ||= {}; for (const [q, v] of Object.entries(j.hunt.mats)) M[q] = (M[q] || 0) + v; } if (j.saver?.got) SV.got = j.saver.got; took(j); return j; }); }
