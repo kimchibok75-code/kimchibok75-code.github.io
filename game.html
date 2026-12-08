@@ -18065,9 +18065,9 @@ function lfFxHtml() {
     const u = GRX.FX_N[k]?.[1] || '%', tot = r2(parts.reduce((a, x) => a + x[1], 0));
     other += `<div class="lf2-fxr"><div class="lf2-fxn"><span>${nm}</span><b>+${tot}${u}</b></div><div class="lf2-fxs">${parts.map(([sn, v, t]) => `<span class="${t ? 'lt' : ''}">${sn} +${r2(v)}${u}</span>`).join('')}</div></div>`;
   }
-  { const st = lifeState(me);   // 2026-12-08 사용자: 가공 속도 (공방 = 가구 제작 레벨, 세공소 = 장신구 제작 레벨, 레벨 1당 +1%)
-    for (const [nm, k] of [['공방 가공 속도', 'furn'], ['세공소 가공 속도', 'acc']]) { const lv = Math.min(100, st[k]?.lv || 0);
-      other += `<div class="lf2-fxr"><div class="lf2-fxn"><span>${nm}</span><b>+${lv}%</b></div><div class="lf2-fxs"><span>${LIFE_INFO[k].n} Lv.${lv} +${lv}%</span></div></div>`; } }
+  { const st = lifeState(me);   // 2026-12-08 사용자: 가공 속도 (공방 = 가구 제작 레벨, 세공소 = 장신구 제작 레벨, 레벨 1당 +0.5%)
+    for (const [nm, k] of [['공방 가공 속도', 'furn'], ['세공소 가공 속도', 'acc']]) { const lv = Math.min(100, st[k]?.lv || 0), v = lv / 2;
+      other += `<div class="lf2-fxr"><div class="lf2-fxn"><span>${nm}</span><b>+${v}%</b></div><div class="lf2-fxs"><span>${LIFE_INFO[k].n} Lv.${lv} +${v}%</span></div></div>`; } }
   return `<div class="lf2-fx">${xp}<small class="lf2-fxk"><i>■</i> 노란 칸 = 기간제 (시간이 지나면 사라짐) · 🛠️ = 가구 · 장신구 · 요리 제작</small>
     <div class="lf2-fxh">그 밖의 생활 효과</div>${other || '<div class="lf2-fxnone">지금 붙은 효과가 없어요</div>'}</div>`;
 }
@@ -19214,10 +19214,10 @@ function cfDetail(b, r, st) {
     <section><h5>수량</h5><div class="cf-qty"><button type="button" class="cf-step" data-x="cn:-1"${N <= 1 ? ' disabled' : ''} aria-label="하나 줄이기">−</button><input type="number" class="cf-n" inputmode="numeric" min="1" max="${QM}" value="${N}" data-cfin="n" aria-label="제작 수량"><button type="button" class="cf-step" data-x="cn:1"${N >= QM ? ' disabled' : ''} aria-label="하나 늘리기">+</button>
       <span class="cf-quick"><button type="button" data-x="cn:5">+5</button><button type="button" data-x="cn:20">+20</button><button type="button" data-x="cn:max"${mx ? '' : ' disabled'}>최대</button></span></div>
       <p class="cf-hint">지금 재료로 최대 <b>${nf(mx)}</b>번 · 주문 한 번에 ${QM}번까지</p></section>
-    <section><h5>제작</h5><dl class="cf-kv"><dt>결과물</dt><dd>${crName(r.out)} ${nf(N * r.qty)}개</dd><dt>제작 비용</dt><dd class="${gold.have < gold.need ? 'no' : ''}">${nf(gold.need)} 골드</dd><dt>제작 시간</dt><dd>${crTime(Math.round(r.sec * N * tm))}${tm < 1 ? ` <small class="up">(제작 레벨 −${Math.round((1 - tm) * 100)}%)</small>` : ''} <small>1번에 ${crTime(r.sec)}</small></dd></dl></section>
+    <section><h5>제작</h5><dl class="cf-kv"><dt>결과물</dt><dd>${crName(r.out)} ${nf(N * r.qty)}개</dd><dt>제작 비용</dt><dd class="${gold.have < gold.need ? 'no' : ''}">${nf(gold.need)} 골드</dd><dt>제작 시간</dt><dd>${crTime(Math.round(r.sec * N * tm))}${tm < 1 ? ` <small class="up">(제작 레벨 −${Math.round((1 - tm) * 100)}%)</small>` : ''} <small>1번에 ${crTime(Math.round(r.sec))}</small></dd></dl></section>
     ${odds}
     <section><h5>경제 정보</h5><dl class="cf-kv"><dt>기준 원가</dt><dd>${nf(B)} 골드 <small>재료 가치 + 제작비</small></dd><dt>결과물 기준 가치</dt><dd>${val} 골드</dd><dt>경매장 24시간 판매</dt><dd>${s.s ? `${nf(s.s.q)}개` : '-'}</dd><dt>지금 매물</dt><dd>${s.o ? `${nf(s.o.q)}개 <small>최저 ${nf(s.o.lo)} 골드</small>` : '-'}</dd></dl>${s.o && s.o.q > 50 ? '<p class="cf-warn">같은 물건이 경매장에 많이 올라와 있어요</p>' : ''}</section>
-  </div><footer class="cf-df">${why ? `<p class="cf-why">${why}</p>` : ''}<button type="button" class="cf-go" data-x="corder:${r.id}"${can ? '' : ' disabled'}><span>${N * r.qty > 1 ? `${nf(N * r.qty)}개 ` : ''}주문하기</span><small>${nf(gold.need)} 골드 · ${crTime(r.sec * N)}</small></button></footer></div>`;
+  </div><footer class="cf-df">${why ? `<p class="cf-why">${why}</p>` : ''}<button type="button" class="cf-go" data-x="corder:${r.id}"${can ? '' : ' disabled'}><span>${N * r.qty > 1 ? `${nf(N * r.qty)}개 ` : ''}주문하기</span><small>${nf(gold.need)} 골드 · ${crTime(Math.round(r.sec * N))}</small></button></footer></div>`;
 }
 function cfQueue(b, V, cap) {
   const now = Date.now(), ready = V.filter(o => o.ready > 0), work = V.filter(o => o.done < o.n), end = work.length ? work[work.length - 1].end : 0, rN = ready.reduce((a, o) => a + o.ready * REC_BY_C[o.r].qty, 0);
@@ -19788,7 +19788,7 @@ function craftSheet(b, keep, go) {
   if (tab === 'spec') body = rsSpec();   // 2026-11-30 미식 스펙
   if (NU) foot = rsStatus(V, cap, isC ? '조리' : '제작');   // 2026-11-27 모든 탭 아래 조리 · 제작 현황
   const qb = readyN ? `받기 ${nf(readyN)}` : V.length ? `${V.length}/${cap}` : '';
-  const crTip = `${LIFE_INFO[CK].i} ${LIFE_INFO[CK].n} Lv.${lv}${CK !== 'cook' ? ` · 가공 속도 ×${+(1 + Math.min(100, lv) / 100).toFixed(2)}` : ''} · ${CK === 'cook' ? '' : CK === 'furn' ? '가구 ' : '장신구 '}제작 시간 −${Math.round(CRAFT_LV.time * lv)}%${CK === 'cook' ? ` · 요리 하나 더 ${Math.round(cookMoreP(me) * 100)}% (전설 요리 제외)` : ' · 좋은 품질 확률 ↑'}`;   // 2026-11-27 제작 레벨
+  const crTip = `${LIFE_INFO[CK].i} ${LIFE_INFO[CK].n} Lv.${lv}${CK !== 'cook' ? ` · 가공 속도 ×${+(1 + Math.min(100, lv) / 200).toFixed(3)}` : ''} · ${CK === 'cook' ? '' : CK === 'furn' ? '가구 ' : '장신구 '}제작 시간 −${Math.round(CRAFT_LV.time * lv)}%${CK === 'cook' ? ` · 요리 하나 더 ${Math.round(cookMoreP(me) * 100)}% (전설 요리 제외)` : ' · 좋은 품질 확률 ↑'}`;   // 2026-11-27 제작 레벨
   bsOpen(b, { cls: (NU ? 'cf rs' : 'cf') + (tab === 'acc' ? ' jw' : tab === 'prep' && isC ? ' rs-prep-view' : ''), tag: NU ? `${LIFE_INFO[CK].n} Lv.${lv} · 상세 정보 ${itip(`${crTip.replace(/<[^>]+>/g, '')}. ${LIFE_INFO[CK].n} 레벨은 완성품을 받을 때 올라요 (시간당 한도 없음). 레벨이 오를수록 제작 시간이 줄고 (Lv.100 −${Math.round(CRAFT_LV.time * 100)}%)${CK === 'cook' ? `, 요리를 하나 더 만들 확률이 생겨요 (Lv.100 ${Math.round(CRAFT_LV.cookMore * 100)}%)` : ', 좋은 품질 확률이 올라요'}. 실패는 없고, 주문할 때 재료와 골드를 먼저 내고 현황 칸(${cap}칸)에서 차례로 만들어요.`)}` : `${crTip} ${itip(`${LIFE_INFO[CK].n} 레벨은 완성품을 받을 때 오르고 (비싼 것일수록 많이, 가공품은 조금), 시간당 한도가 없어요. 레벨이 오를수록: 제작 시간이 줄어요 (Lv.100 −${Math.round(CRAFT_LV.time * 100)}%, 주문할 때 정함)${CK === 'cook' ? ` · 요리를 하나 더 만들 확률 (Lv.100 ${Math.round(CRAFT_LV.cookMore * 100)}%)` : ` · 좋은 품질 확률이 올라요 (품질 = 제작 레벨 ${Math.round(CRAFT_LV.qual * 100)}% + 재료 쪽 생활 레벨 ${Math.round((1 - CRAFT_LV.qual) * 100)}%)`} · ${CK === 'cook' ? '높은 단계 요리' : '높은 단계 제작법'}이 열려요. 실패는 없고, 주문할 때 재료와 골드를 먼저 내고 이 건물 대기열(${cap}칸)에서 차례로 만들어요. 건물마다 대기열이 따로예요.${isC ? ' 전설 물고기 · 전설 채소 · 과일은 🌟 전설 요리 탭에서 같이 요리해 숨겨진 요리를 찾아요.' : ''}`)}`, wal: ['gold'],
     tabs: isC ? restTabs() : isW ? [['make', '가공'], ['alba', '알바'], ['fmake', '가구 제작']] : [['make', '가공'], ['alba', '알바'], ['amake', '장신구 제작'], ['acc', '내 장신구']], tab, body, foot, live: !NU && tab === 'queue' && V.length > 0, ready: cfInputs },   /* 2026-11-27 새 화면은 창 전체를 다시 그리지 않고 현황 막대만 (아래 rsTick) — 1초마다 통째로 다시 그리면 탭 · 버튼 누름이 씹혔음 */
     async x => {
