@@ -1,5 +1,5 @@
 {
-  "updatedAt": 1796647839482,
+  "updatedAt": 1796700073585,
   "categories": [
     {
       "key": "김치복제작",
@@ -7136,6 +7136,40 @@
         "size": 968389,
         "collection": false,
         "summary": "My Faction, My Colors! Visitors, trade caravans and raiders from other factions arrive with some of their clothes dyed in their faction's color. In the mod settings you can set the dye chance, how many pieces (1-3), and "
+      }
+    },
+    {
+      "id": "필수-2889812094",
+      "steamId": "2889812094",
+      "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=2889812094",
+      "name": "Max Buy, Max Sell",
+      "desc": "거래 창에 '살 수 있는 만큼 사기 / 팔 수 있는 만큼 팔기' 버튼이 생김. 은이 딱 맞게 자동으로 맞춰 줌.",
+      "category": "필수",
+      "section": "중요 모드",
+      "version": "1.7",
+      "kind": "mod",
+      "order": 28,
+      "source": "manual",
+      "addedAt": 1796700073585,
+      "steam": {
+        "title": "Max Buy, Max Sell",
+        "preview": "https://images.steamusercontent.com/ugc/1975419820282061865/7F0AB51644EFE1EAAE3406EE855141558FAA405E/",
+        "subs": 61788,
+        "current": 37252,
+        "favorited": 1340,
+        "views": 29806,
+        "tags": [
+          "Mod",
+          "1.7",
+          "1.6",
+          "1.5",
+          "1.4"
+        ],
+        "created": 1668711170000,
+        "updated": 1796430078000,
+        "size": 98020,
+        "collection": false,
+        "summary": "Adds \"Sell/Buy as many as possible\" button to the trade dialog. This button replaces \"<<\" and \">>\" buttons in the trade window when you can buy or sell only some of the items available with the silver you or the trader w"
       }
     }
   ],
