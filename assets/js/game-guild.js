@@ -1,5 +1,5 @@
 import { MAT_BY, hash32 } from './game-life.js';
-import { FOOD_BY } from './game-rules.js';
+import { FOOD_BY, FISH_LIST, FISH_BY, CROP_LIST, CROP_BY } from './game-rules.js';
 
 export const GUILD_OPEN_MS = 72 * 3600e3;
 export const GUILD_WORK_MS = 24 * 3600e3;
@@ -84,16 +84,20 @@ import { ACC_BY, FURN_BY, QUAL } from './game-market.js';
 import { furnOpt } from './game-house.js';
 import { LDISH_BY } from './game-legend.js';
 import { ACC_OPTS, accOptsOf, accWorn } from './game-rules.js';
-export const GS_KINDS = { acc: ['💍', '장신구'], furn: ['🪑', '가구'], ld: ['🌟', '전설 요리'] };
+export const GS_KINDS = { acc: ['💍', '장신구'], furn: ['🪑', '가구'], ld: ['🌟', '전설 요리'], lf: ['🐟', '전설 물고기'], lc: ['🌾', '전설 작물'] };
+// 2026-12-08 사용자: 전설 물고기 · 작물 의뢰 (종류를 고르거나 '아무 전설 물고기/작물'). 등급 · 옵션은 없음 → 'x:lf:<물고기 id | *>:0:0:any'
+export const gsLg = k => k === 'lf' || k === 'lc';
+const LG_BY = k => (k === 'lf' ? FISH_BY : CROP_BY);
 export const GS_MAX_QTY = 10;
 const QIDS = ['rough', 'normal', 'good', 'great', 'master', 'legend'];
-export const gsGrades = k => (k === 'ld' ? ['하', '중', '상', '최상'] : QIDS.map(q => QUAL[q]?.n || q));
-export const gsTpls = k => (k === 'acc' ? Object.values(ACC_BY) : k === 'furn' ? Object.values(FURN_BY) : []);
+export const gsGrades = k => (gsLg(k) ? ['-'] : k === 'ld' ? ['하', '중', '상', '최상'] : QIDS.map(q => QUAL[q]?.n || q));
+export const gsTpls = k => (k === 'acc' ? Object.values(ACC_BY) : k === 'furn' ? Object.values(FURN_BY) : k === 'lf' ? FISH_LIST.filter(f => f.grade === 'legend') : k === 'lc' ? CROP_LIST.filter(f => f.grade === 'legend') : []);
 export const GS_OPTS = ACC_OPTS.map(o => [o.id, o.n]);
 export const gsMake = s => `x:${s.k}:${s.t || '*'}:${s.lo | 0}:${s.hi | 0}:${s.o}`;
 export function gsParse(item) {
-  const m = /^x:(acc|furn|ld):([\w*-]{1,40}):(\d):(\d):(\w{1,20})$/.exec(String(item || '')); if (!m) return null;
+  const m = /^x:(acc|furn|ld|lf|lc):([\w*-]{1,40}):(\d):(\d):(\w{1,20})$/.exec(String(item || '')); if (!m) return null;
   const [, k, t, lo, hi, o] = m, G = gsGrades(k).length;
+  if (gsLg(k)) return lo === '0' && hi === '0' && o === 'any' && (t === '*' || LG_BY(k)[t]?.grade === 'legend') ? { k, t, lo: 0, hi: 0, o } : null;
   if (+lo > +hi || +hi >= G || !GS_OPTS.some(([id]) => id === o)) return null;
   if (t !== '*' && !(k === 'acc' ? ACC_BY[t] : k === 'furn' ? FURN_BY[t] : LDISH_BY[t])) return null;
   return { k, t, lo: +lo, hi: +hi, o };
@@ -101,7 +105,8 @@ export function gsParse(item) {
 export const gsOptName = o => GS_OPTS.find(([id]) => id === o)?.[1] || o;
 export function gsName(s) {
   if (typeof s === 'string') s = gsParse(s); if (!s) return '';
-  const [, kn] = GS_KINDS[s.k], G = gsGrades(s.k), tn = s.t === '*' ? '아무 ' + kn : (ACC_BY[s.t] || FURN_BY[s.t] || LDISH_BY[s.t])?.n || s.t;
+  const [, kn] = GS_KINDS[s.k], G = gsGrades(s.k), tn = s.t === '*' ? '아무 ' + kn : (gsLg(s.k) ? LG_BY(s.k)[s.t] : ACC_BY[s.t] || FURN_BY[s.t] || LDISH_BY[s.t])?.n || s.t;
+  if (gsLg(s.k)) return s.t === '*' ? tn : `${tn} (${kn})`;
   return `${tn} (${s.lo === s.hi ? G[s.lo] : G[s.lo] + '~' + G[s.hi]} · ${gsOptName(s.o)})`;
 }
 const ldG = q => (q >= .9 ? 3 : q >= .7 ? 2 : q >= .4 ? 1 : 0);   // game-legend ldGrade와 같은 기준
@@ -119,4 +124,9 @@ export function gsMatchLd(s, x) {
   if (!s || s.k !== 'ld' || !x || !LDISH_BY[x.d]) return false;
   if (s.t !== '*' && x.d !== s.t) return false;
   return (x.o || []).some(([k, , q]) => k === s.o && ldG(+q || 0) >= s.lo && ldG(+q || 0) <= s.hi);
+}
+// 2026-12-08 전설 물고기 · 작물 (물고기 가방 life.fbag · 작물 가방 life.farm.bag의 하나 {k, id, len|g, p, at})
+export function gsMatchLg(s, x) {
+  if (!s || !gsLg(s.k) || !x) return false;
+  return LG_BY(s.k)[x.id]?.grade === 'legend' && (s.t === '*' || x.id === s.t);
 }

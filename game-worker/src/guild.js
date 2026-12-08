@@ -1,7 +1,7 @@
 import { cleanChat } from './chat.js';
 import { matAdd } from '../../assets/js/game-life.js';
-import { cntAdd, foodTake, isFood } from '../../assets/js/game-rules.js';
-import { GUILD_OPEN_MS, GUILD_WORK_MS, GUILD_MAX_QTY, GUILD_MAX_GOLD, GUILD_TITLE_MAX, guildItem, guildQty, guildDefaultTitle, gsParse, gsName, gsMatchInst, gsMatchLd, GS_MAX_QTY } from '../../assets/js/game-guild.js';
+import { cntAdd, foodTake, isFood, FISH_BAG, FARM } from '../../assets/js/game-rules.js';
+import { GUILD_OPEN_MS, GUILD_WORK_MS, GUILD_MAX_QTY, GUILD_MAX_GOLD, GUILD_TITLE_MAX, guildItem, guildQty, guildDefaultTitle, gsParse, gsName, gsMatchInst, gsMatchLd, gsMatchLg, gsLg, GS_MAX_QTY } from '../../assets/js/game-guild.js';
 
 function fail(status, message) {
   throw Object.assign(new Error(message), { status, mkHttp: true });
@@ -146,7 +146,12 @@ export async function guildAction(action, c, b, at, env, user, announce) {
       if (pick.length !== row.qty || pick.some(x => x.length > 64)) fail(400, `조건에 맞는 물건을 ${row.qty}개 골라 주세요`);
       const tx = [];
       let keep;
-      if (spec.k === 'ld') {
+      if (gsLg(spec.k)) {   // 2026-12-08 전설 물고기 · 작물: 가방의 하나(k)를 골라 기록째로 보관 → 의뢰인이 받으면 가방으로
+        const fish = spec.k === 'lf', A = fish ? (Array.isArray(c.life.fbag) ? c.life.fbag : []) : (Array.isArray(c.life.farm?.bag) ? c.life.farm.bag : []), got = pick.map(k => A.find(x => String(x.k) === k));
+        if (got.some(x => !x || !gsMatchLg(spec, x))) fail(409, '조건에 맞지 않거나 가방에 없는 ' + (fish ? '물고기' : '작물') + '가 있어요');
+        if (fish) c.life.fbag = A.filter(x => !got.includes(x)); else c.life.farm.bag = A.filter(x => !got.includes(x));
+        keep = { lg: got.map(({ k, ...x }) => x) };
+      } else if (spec.k === 'ld') {
         const A = Array.isArray(c.life.ldi) ? c.life.ldi : [], got = pick.map(k => A.find(x => String(x.k) === k));
         if (got.some(x => !x || !gsMatchLd(spec, x))) fail(409, '조건에 맞지 않거나 없는 전설 요리가 있어요');
         c.life.ldi = A.filter(x => !got.includes(x)); keep = { ld: got.map(({ k, ...x }) => x) };
@@ -195,6 +200,11 @@ export async function guildAction(action, c, b, at, env, user, announce) {
     if (gsParse(row.item)) {   // 2026-12-03 주문 제작: 보관해 둔 물건을 가방으로
       let keep = {}; try { keep = JSON.parse(row.food_lots || '{}') || {}; } catch {}
       const tx = [];
+      if (Array.isArray(keep.lg)) {   // 2026-12-08 전설 물고기 · 작물: 가방에 자리가 다 있어야 받음
+        const sp = gsParse(row.item), fish = sp.k === 'lf', L = c.life, A = fish ? (Array.isArray(L.fbag) ? L.fbag : (L.fbag = [])) : (Array.isArray((L.farm ||= {}).bag) ? L.farm.bag : (L.farm.bag = []));
+        if (A.length + keep.lg.length > (fish ? FISH_BAG : FARM.bag)) fail(409, (fish ? '물고기' : '작물') + ' 가방을 ' + (A.length + keep.lg.length - (fish ? FISH_BAG : FARM.bag)) + '칸 비운 뒤 다시 받아 주세요');
+        for (const x of keep.lg) A.push(fish ? { ...x, k: L.fbk = (L.fbk || 0) + 1 } : { ...x, k: L.farm.seq = (L.farm.seq || 0) + 1 });
+      }
       if (Array.isArray(keep.ld)) { const A = Array.isArray(c.life.ldi) ? c.life.ldi : (c.life.ldi = []); for (const x of keep.ld) A.push({ ...x, k: c.life.ldk = (c.life.ldk || 0) + 1 }); }
       for (const u of keep.u || []) tx.push(DB.prepare("UPDATE mk_items SET state = 'bag' WHERE uuid = ? AND owner = ? AND state = 'gmail'").bind(u, uid));
       cntAdd(c, 'guildClaim');

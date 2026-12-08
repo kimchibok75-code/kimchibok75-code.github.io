@@ -4538,7 +4538,7 @@ import { ACC_TIER, ACC_TIER_MUL, ALBA, albaOk, albaRun, albaUnit, albaMore, PREP
 import { furnFrac, FURN_LIFE as FURN_LIFE_H } from './assets/js/game-house.js?v=__BUILD__';
 import { evalOf, craftXp, QUALS, qtyMaxOf, RECIPES, REC_BY as REC_BY_C, ACC_BY as ACC_BY_C, QUAL_BY, CRAFT as CRAFT_C, FACS, LD_SEC, recB, recOpen, recSk, craftTimeMul, foodDexN, foodDexMax, foodDexSpd, FOOD_DEX, cookMoreP, CRAFT_OF, CRAFT_LV, qualOdds, cqView, cqCap, orderNeed, haveOf as cHave, salvageOf, accSlotN, accSlotCost, optText as accOptText, accV } from './assets/js/game-craft.js?v=__BUILD__';   // 2026-11-25 생활 4단계
 import { accSum, ACC_OPT, ACC_OPTS, accOptsOf, ACC_SLOTS, accCap, accCapMul, accSlotsOpen, FOOD_BY, FOOD_LIST, FOOD_MIN, foodOn, foodsOn, foodMin, FOOD_SLOTS, LURES, LURE_KINDS, lureOn, lureUseCheck, lureLeft, lureSt, lureName } from './assets/js/game-rules.js?v=__BUILD__';
-import { GUILD_MAX_QTY, GUILD_MAX_GOLD, GUILD_TITLE_MAX, guildDefaultTitle, guildItems, guildQty, guildItem, gsParse, gsName, gsMake, GS_KINDS, gsGrades, gsTpls, GS_OPTS, GS_MAX_QTY, gsMatchInst, gsMatchLd } from './assets/js/game-guild.js?v=__BUILD__';
+import { GUILD_MAX_QTY, GUILD_MAX_GOLD, GUILD_TITLE_MAX, guildDefaultTitle, guildItems, guildQty, guildItem, gsParse, gsName, gsMake, GS_KINDS, gsGrades, gsTpls, GS_OPTS, GS_MAX_QTY, gsMatchInst, gsMatchLd, gsMatchLg, gsLg } from './assets/js/game-guild.js?v=__BUILD__';
 import { DROP_KILL } from './assets/js/game-life.js?v=__BUILD__';
 import { LOOT_BOX, lootBoxList, PROC_BOX, PROC_GRADE, LIFE6, PREP_FISH, PREP_CROP, prepOfItem, INGS, lifeLv } from './assets/js/game-life.js?v=__BUILD__';   // 2026-11-25 6단계 요리
 import { LDISH, LDISH_N, LDISH_BY, LD_ING, LD_MEH, LD_MEH_K, ldHidden, ldKey, ldScore, ldGrade, ldGradeOdds, GOURMET, GM_KEYS, GM_LIFE, gmApply, gmFx, gmCap, ldMul, LD_FX } from './assets/js/game-legend.js?v=__BUILD__';   // 2026-11-27 전설 요리
@@ -15794,10 +15794,14 @@ function gInvLoad(force) {
   if (!force && GINV.items && Date.now() - GINV.at < 15e3) return Promise.resolve(GINV.items);
   return GINV.busy ||= api('/api/market/mine').then(j => { GINV.items = j.items || []; GINV.at = Date.now(); return GINV.items; }).catch(() => GINV.items || []).finally(() => { GINV.busy = null; });
 }
-const gsHave = s => (s.k === 'ld' ? (me.life?.ldi || []).filter(x => gsMatchLd(s, x)) : (GINV.items || []).filter(it => gsMatchInst(s, it)));
-const gdIcon = (item, cls) => { const s = gsParse(item); return s ? (s.t !== '*' && s.k !== 'ld' ? crIcon(s.t, cls) : s.t !== '*' ? mkIcon('ld_' + s.t, cls) : `<span class="${cls} gs-ic">${GS_KINDS[s.k][0]}</span>`) : crIcon(item, cls); };
+const gsHave = s => (s.k === 'lf' ? (me.life?.fbag || []).filter(x => gsMatchLg(s, x)) : s.k === 'lc' ? (me.life?.farm?.bag || []).filter(x => gsMatchLg(s, x)) : s.k === 'ld' ? (me.life?.ldi || []).filter(x => gsMatchLd(s, x)) : (GINV.items || []).filter(it => gsMatchInst(s, it)));   // 2026-12-08 전설 물고기 · 작물
+const gsKey = (s, x) => (s.k === 'ld' || gsLg(s.k) ? String(x.k) : x.uuid);
+const gsInv = s => s.k === 'acc' || s.k === 'furn';   // 경매장 가방(mk_items)을 읽어야 하는 종류
+const gdIcon = (item, cls) => { const s = gsParse(item); return s ? (s.t !== '*' && gsLg(s.k) ? mkIcon((s.k === 'lf' ? 'lgf_' : 'lgc_') + s.t, cls) : s.t !== '*' && s.k !== 'ld' ? crIcon(s.t, cls) : s.t !== '*' ? mkIcon('ld_' + s.t, cls) : `<span class="${cls} gs-ic">${GS_KINDS[s.k][0]}</span>`) : crIcon(item, cls); };
 const gName = item => (gsParse(item) ? gsName(item) : crName(item));
 function gsRow(s, x, on) {   // 제출할 물건 한 줄
+  if (gsLg(s.k)) { const F = s.k === 'lf', D = (F ? FISH_BY : CROP_BY)[x.id];   // 2026-12-08 전설 물고기 · 작물
+    return `<button type="button" class="btn guild-pick-row gs-pick${on ? ' on' : ''}" data-x="gs-sel" data-k="${esc(String(x.k))}" aria-pressed="${on}">${mkIcon((F ? 'lgf_' : 'lgc_') + x.id, 'guild-icon')}<span class="guild-food-info"><b>${esc(D?.n || x.id)}</b><small>${F ? `${fq(+x.len || 0)}cm` : cropW(+x.g || 0)} · ${fmtN(+x.p || 0)} G</small></span><span class="gs-ck">${on ? '✅' : '⬜'}</span></button>`; }
   const ld = s.k === 'ld', key = ld ? String(x.k) : x.uuid, D = ld ? LDISH_BY[x.d] : null;
   const opt = ld ? ldOptHtml(x.o) : s.k === 'acc' ? esc(accOptsOf(x.data).map(o => `${GS_OPTS.find(([id]) => id === o.k)?.[1] || o.k} +${fq(o.v)}`).join(' · ')) : esc(furnOptTxt(x));
   return `<button type="button" class="btn guild-pick-row gs-pick${on ? ' on' : ''}" data-x="gs-sel" data-k="${esc(key)}" aria-pressed="${on}">${ld ? mkIcon('ld_' + x.d, 'guild-icon') : crIcon(x.tpl, 'guild-icon')}<span class="guild-food-info"><b>${esc(ld ? D?.n || '전설 요리' : crName(x.tpl))}</b> ${ld ? '' : mkQTag(x.data?.q)}<small>${opt}</small></span><span class="gs-ck">${on ? '✅' : '⬜'}</span></button>`;
@@ -15818,7 +15822,7 @@ function goGuild(tab = 'active') {
   walkNear(me, x, y, () => openGuild(b));
 }
 function guildSource(id) {
-  const sp = gsParse(id); if (sp) return sp.k === 'ld' ? '레스토랑 전설 요리' : sp.k === 'acc' ? '세공소 제작 · 경매장' : '공방 제작 · 경매장';
+  const sp = gsParse(id); if (sp) return sp.k === 'lf' ? '낚시 · 경매장' : sp.k === 'lc' ? '텃밭 · 경매장' : sp.k === 'ld' ? '레스토랑 전설 요리' : sp.k === 'acc' ? '세공소 제작 · 경매장' : '공방 제작 · 경매장';
   const material = guildItem(id);
   if (!material) return '';
   if (id === 'wood') return '벌목';
@@ -15865,7 +15869,7 @@ function guildCard(order, mode, now, busy) {
     fmtN(order.offers.length) + '건 · 최고 ' + fmtN(order.offers[0].gold) + ' G</summary><ul>' +
     order.offers.map(o => '<li>' + esc(o.nick) + ' · ' + fmtN(o.gold) + ' G</li>').join('') + '</ul></details>' : '';
   const holdings = mode !== 'history'
-    ? (spec ? '<small class="guild-holdings">조건에 맞는 내 물건 ' + fmtN(have) + '개' + (spec.k !== 'ld' && !GINV.items ? ' (확인 중)' : '') + '</small>'
+    ? (spec ? '<small class="guild-holdings">조건에 맞는 내 물건 ' + fmtN(have) + '개' + (gsInv(spec) && !GINV.items ? ' (확인 중)' : '') + '</small>'
       : '<small class="guild-holdings" data-guild-have="' + esc(order.item) + '"' +
       (mode === 'active' ? ' data-guild-need="' + order.qty + '"' : '') + '>내 보유 ' + fmtN(have) + '개</small>') : '';
   const people = mode === 'history' ? '<small class="guild-history-people">의뢰자 <b>' + esc(order.nick) +
@@ -15882,8 +15886,8 @@ function guildCard(order, mode, now, busy) {
 function guildPickerItems(query, selected) {
   const term = query.trim().toLocaleLowerCase();
   const items = guildItems().filter(item => crName(item.id).toLocaleLowerCase().includes(term));
-  const spec = term ? '' : '<h5>주문 제작 (등급 · 옵션 조건)</h5><div class="guild-picker-items">' + Object.entries(GS_KINDS).map(([k, [i, n]]) =>
-    '<button type="button" class="btn guild-pick-row" data-x="choose-spec" data-kind="' + k + '" aria-pressed="' + (gsParse(selected)?.k === k) + '"><span class="guild-icon gs-ic">' + i + '</span><span class="guild-food-info">' + n + '<small class="guild-food-fx">원하는 등급 범위와 대표 옵션 1개로 주문</small></span></button>').join('') + '</div>';   // 2026-12-03 사용자
+  const spec = term ? '' : '<h5>주문 제작 · 전설 물고기 · 작물</h5><div class="guild-picker-items">' + Object.entries(GS_KINDS).map(([k, [i, n]]) =>
+    '<button type="button" class="btn guild-pick-row" data-x="choose-spec" data-kind="' + k + '" aria-pressed="' + (gsParse(selected)?.k === k) + '"><span class="guild-icon gs-ic">' + i + '</span><span class="guild-food-info">' + n + '<small class="guild-food-fx">' + (gsLg(k) ? '종류를 고르거나 아무 종류로 주문' : '원하는 등급 범위와 대표 옵션 1개로 주문') + '</small></span></button>').join('') + '</div>';   // 2026-12-03 사용자
   if (!items.length) return spec || '<p role="status">검색 결과가 없어요.</p>';
   return spec + ['원물', '전리품', '보스 소재', '가공품', '요리'].map(type => {
     const group = items.filter(item => item.type === type);
@@ -15897,6 +15901,9 @@ function guildPickerItems(query, selected) {
 function gsFields(s) {   // 주문 제작 조건: 품목 · 등급 범위 · 대표 옵션
   const G = gsGrades(s.k), opt = (v, n, on) => '<option value="' + esc(v) + '"' + (on ? ' selected' : '') + '>' + esc(n) + '</option>';
   const tpls = s.k === 'ld' ? [] : gsTpls(s.k);
+  if (gsLg(s.k)) return '<div class="gs-fields" data-k="' + s.k + '"><label class="guild-field">종류<select name="sk_t">' + opt('*', '아무 ' + GS_KINDS[s.k][1] + ' (종류 무관)', s.t === '*') + tpls.map(x => opt(x.id, x.n, s.t === x.id)).join('') + '</select></label>' +   // 2026-12-08 전설 물고기 · 작물: 등급 · 옵션 없음
+    '<input type="hidden" name="sk_lo" value="0"><input type="hidden" name="sk_hi" value="0"><input type="hidden" name="sk_o" value="any">' +
+    '<small class="gs-note">' + (s.k === 'lf' ? '물고기' : '작물') + ' 가방에 있는 전설 ' + (s.k === 'lf' ? '물고기' : '작물') + '만 제출할 수 있어요 (한 번에 최대 ' + GS_MAX_QTY + '개)</small></div>';
   return '<div class="gs-fields" data-k="' + s.k + '">' + (tpls.length ? '<label class="guild-field">품목<select name="sk_t">' + opt('*', '아무 ' + GS_KINDS[s.k][1], s.t === '*') + tpls.map(x => opt(x.id, x.n, s.t === x.id)).join('') + '</select></label>' : '<input type="hidden" name="sk_t" value="*">') +
     '<div class="gs-row"><label class="guild-field">등급 (최소)<select name="sk_lo">' + G.map((g, i) => opt(i, g, i === s.lo)).join('') + '</select></label>' +
     '<label class="guild-field">등급 (최대)<select name="sk_hi">' + G.map((g, i) => opt(i, g, i === s.hi)).join('') + '</select></label></div>' +
@@ -15957,7 +15964,7 @@ function openGuild(b) {
     error = false;
     try {
       data = await api('/api/guild?page=' + page);
-      if ([data.active, ...(data.board || [])].some(o => o && gsParse(o.item) && gsParse(o.item).k !== 'ld')) await gInvLoad();   // 주문 제작: 가방 물건 확인
+      if ([data.active, ...(data.board || [])].some(o => o && gsParse(o.item) && gsInv(gsParse(o.item)))) await gInvLoad();   // 주문 제작: 가방 물건 확인
       ++guildNotice.serial;
       showGuildNotice(data.mine.filter(x => x.state === 'delivered').length);
       guildNotice.next = Date.now() + (data.mine.length ? 60e3 : 300e3);
@@ -15991,7 +15998,7 @@ function openGuild(b) {
     const gsBody = gsSub ? (() => { const s = gsParse(gsSub.order.item), L = gsHave(s), n = gsSub.sel.size, q = gsSub.order.qty;
       return '<section class="guild-picker"><div class="guild-picker-head"><h4>제출할 물건 고르기 · ' + fmtN(n) + ' / ' + fmtN(q) + '</h4><button type="button" class="btn" data-x="gs-back">돌아가기</button></div>' +
         '<p class="gs-note">' + esc(gsName(s)) + ' · 가방에서 조건에 맞는 것만 보여요</p>' +
-        '<div class="guild-picker-items">' + (L.length ? L.map(x => gsRow(s, x, gsSub.sel.has(s.k === 'ld' ? String(x.k) : x.uuid))).join('') : '<p>조건에 맞는 물건이 가방에 없어요.</p>') + '</div>' +
+        '<div class="guild-picker-items">' + (L.length ? L.map(x => gsRow(s, x, gsSub.sel.has(gsKey(s, x)))).join('') : '<p>조건에 맞는 물건이 가방에 없어요.</p>') + '</div>' +
         '<button type="button" class="btn main" data-x="gs-send"' + (n === q ? '' : ' disabled') + '>' + (n === q ? '골라 둔 ' + fmtN(q) + '개 제출하고 보상 받기' : fmtN(q) + '개를 골라 주세요') + '</button></section>'; })() : '';
     const body = notice + (gsSub ? gsBody : reward ? rewardBody : tab === 'post' ? (picking
       ? '<section class="guild-picker"><div class="guild-picker-head"><h4>의뢰 품목 고르기</h4><button type="button" class="btn" data-x="close-picker">돌아가기</button></div>' +
@@ -16084,7 +16091,7 @@ function openGuild(b) {
       },
     }, async (action, button) => {
       if (action === 'show-mine') { S.btab.guild = 'mine'; return render(); }
-      if (action === 'gs-open') { const order = records.find(x => x.id === button.dataset.order); if (!order) return; gsSub = { order, sel: new Set() }; if (gsParse(order.item).k !== 'ld') await gInvLoad(true); render(); sheet.querySelector('.bs-body').scrollTop = 0; return; }   // 2026-12-03 주문 제작 제출
+      if (action === 'gs-open') { const order = records.find(x => x.id === button.dataset.order); if (!order) return; gsSub = { order, sel: new Set() }; if (gsInv(gsParse(order.item))) await gInvLoad(true); render(); sheet.querySelector('.bs-body').scrollTop = 0; return; }   // 2026-12-03 주문 제작 제출
       if (action === 'gs-back') { gsSub = null; return render(); }
       if (action === 'gs-sel' && gsSub) { const k = button.dataset.k, S2 = gsSub.sel; if (S2.has(k)) S2.delete(k); else if (S2.size < gsSub.order.qty) S2.add(k); else return toast(gsSub.order.qty + '개까지만 고를 수 있어요'); return render(); }
       if (action === 'gs-send' && gsSub) {
@@ -16108,7 +16115,7 @@ function openGuild(b) {
         if (action === 'choose-item' && button.dataset.item !== draft?.item) {
           draft = { ...draft, item: button.dataset.item, id: undefined };
         }
-        if (action === 'choose-spec') { const k = button.dataset.kind; if (gsParse(draft?.item)?.k !== k) draft = { ...draft, item: gsMake({ k, t: '*', lo: 0, hi: gsGrades(k).length - 1, o: 'atkP' }), qty: '1', id: undefined }; }   // 2026-12-03 주문 제작
+        if (action === 'choose-spec') { const k = button.dataset.kind; if (gsParse(draft?.item)?.k !== k) draft = { ...draft, item: gsMake({ k, t: '*', lo: 0, hi: gsGrades(k).length - 1, o: gsLg(k) ? 'any' : 'atkP' }), qty: '1', id: undefined }; }   // 2026-12-03 주문 제작
         picking = action === 'pick-item';
         returnToChoice = !picking;
         sheet.querySelector('.bs-body').scrollTop = 0;
