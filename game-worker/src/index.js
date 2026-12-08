@@ -2258,7 +2258,7 @@ async function tops(env) {
   try {
     // 2026-11-23 기부왕(공동 건설 기여도) · 강화왕(강화 합) · 수입왕(번 돈) 추가. 딱지가 여러 개인 사람은 고른 것 하나만 보임 (life.toptag → pick)
     const [lv, fish, farm, hunt, give, enh, inc] = await env.DB.batch([
-      env.DB.prepare(`SELECT u.id, c.lv FROM characters c JOIN users u ON u.id = c.user_id WHERE ${H} AND c.lv >= ${RANK.lv.min} ORDER BY c.lv DESC, c.exp DESC, u.id LIMIT 1`),
+      env.DB.prepare(`SELECT u.id, c.lv FROM characters c JOIN users u ON u.id = c.user_id WHERE ${H} AND c.lv >= ${RANK.lv.min} ORDER BY c.lv DESC, ${RANK.lv.t} DESC, u.id LIMIT 1`),   /* 2026-12-08 레벨 랭킹과 같은 순서 (Lv.200끼리는 먼저 도달한 사람, 예전엔 exp 0끼리 id 순이라 김치복이 1위로 보였음) */
       env.DB.prepare(`SELECT u.id FROM fishing f JOIN users u ON u.id = f.user_id WHERE ${H} AND f.count > 0 ORDER BY f.count DESC, u.id LIMIT 1`),
       env.DB.prepare(`SELECT u.id FROM farming f JOIN users u ON u.id = f.user_id WHERE ${H} AND f.count > 0 ORDER BY f.count DESC, u.id LIMIT 1`),
       env.DB.prepare(`SELECT u.id FROM characters c JOIN users u ON u.id = c.user_id WHERE ${H} AND ${kills} > 0 ORDER BY ${kills} DESC, c.lv DESC, u.id LIMIT 1`),
