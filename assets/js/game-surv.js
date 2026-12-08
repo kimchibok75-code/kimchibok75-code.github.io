@@ -1258,7 +1258,7 @@ function chatLines(n) { try { return host?.chatTail?.(n) || []; } catch { return
 const chatLi = l => l.s ? `<li class="s">${esc(l.t)}</li>` : `<li${l.m ? ' class="m"' : ''}><b>${esc(l.n)}</b> ${esc(l.t)}</li>`;
 function chatTick(force) {
   if (!root) return;
-  const run = !!R && !$('.sv-hud').hidden;
+  const run = !!R && !$('.sv-hud').hidden && !$('#svLayer').children.length;   // 레벨 업 · 상자 선택지 · 일시정지 · 결과 창이 떠 있으면 숨김
   $('#svMChatRun').hidden = !run; $('#svChatBtn').hidden = !run;
   const L = chatLines(CHAT.open ? 40 : 3), sig = L.length + '|' + (L.length ? JSON.stringify(L[L.length - 1]) : '') + '|' + CHAT.open;
   if (!force && sig === CHAT.sig && !root.querySelector('.sv-mchat.lob:empty')) return; CHAT.sig = sig;
@@ -1928,9 +1928,10 @@ function injectCss() {
 .sv-mchat ul{list-style:none;margin:0;padding:0;display:grid;gap:1px}
 .sv-mchat li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px rgba(0,0,0,.8)}
 .sv-mchat li b{color:#ffe08a}.sv-mchat li.m b{color:#9fe0ff}.sv-mchat li.s{color:#c9d2de;font-weight:500}
-.sv-mchat.lob{left:10px;top:76px;width:min(62%,250px)}
+.sv-mchat.lob{left:10px;top:96px;width:min(62%,250px)}
 .sv-mchat.run{left:10px;right:62px;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 70px);max-width:300px;pointer-events:auto}
 .sv-mchat[hidden],.sv-chatbtn[hidden],.sv-chatbox[hidden]{display:none}
+#svRoot:has(.sv-layer>*) .sv-mchat.run,#svRoot:has(.sv-layer>*) .sv-chatbtn{display:none}
 .sv-chatbtn{position:absolute;right:10px;bottom:max(10px,env(safe-area-inset-bottom));width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(20,24,30,.72);color:#fff;font-size:22px;display:grid;place-items:center;cursor:pointer;z-index:3;box-shadow:0 3px 10px rgba(0,0,0,.4)}
 .sv-chatbox{position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;padding:10px 10px max(10px,env(safe-area-inset-bottom))}
 .sv-cbin{width:100%;max-width:460px;height:min(70%,520px);display:flex;flex-direction:column;background:#fffaf0;border:2px solid #3a2a1a;border-radius:16px;overflow:hidden;color:#1f2a3a}
