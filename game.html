@@ -6700,7 +6700,7 @@ function update(dt, now) {
   for (const f of TF) f.t += dt; while (TF.length && TF[0].t > 1.4) TF.shift();
   const area = gatherAreaInRoom(me.room);
   if (area) {
-    { const zm = PHONE ? 1.36 : 1.92; if (area.kind === 'fish' && S.zoom < zm) S.zoom = zm; }   // 2026-12-07 사용자: 최대 축소 120% · 2026-12-08 휴대폰은 85%까지 (화면이 좁아 나룻배가 다 안 보임)
+    { const zm = SEA_PH() ? 1.36 : 1.92; if (area.kind === 'fish' && S.zoom < zm) S.zoom = zm; }   // 2026-12-07 사용자: 최대 축소 120% · 2026-12-08 휴대폰은 85%까지 (화면이 좁아 나룻배가 다 안 보임)
     follow(dt, area.W * T, area.H * T); setPlace(area.name);
     updateGatherAccess(area, now);
     gatherAreaPace(area, now);
@@ -14223,7 +14223,8 @@ const zoomKey = () => (innerWidth <= 760 ? 'cbt-zoom-m' : 'cbt-zoom-pc') + (HT ?
 let zoomT = null;
 const raidFit = () => Math.min(W / RW(), H / RH());   // 레이드 맵 전체가 화면에 들어오는 배율
 const ZOOM_MAX = 4;   // 2026-11-21 가장 가까이 2.6 → 4 (사용자 요청)
-const zoomMin = () => (gatherAreaInRoom(me?.room)?.kind === 'fish' && !HT && !RD ? (PHONE ? 1.36 : 1.6 * 1.2) : PHONE && !HT && !RD && !me?.room ? .58 : .7);   /* 2026-12-07 사용자: 강과 바다가 만나는 곳은 120%까지만 축소 */   // 2026-12-02 사용자: 휴대폰 마을에서는 조금 더 멀리 (.7 → .58)
+function SEA_PH() { return innerWidth <= 760 || PHONE; }   /* 2026-12-08 강바만 휴대폰 축소: 창 너비를 그때그때 봄 (창만 좁혀도 적용) */
+const zoomMin = () => (gatherAreaInRoom(me?.room)?.kind === 'fish' && !HT && !RD ? (SEA_PH() ? 1.36 : 1.6 * 1.2) : PHONE && !HT && !RD && !me?.room ? .58 : .7);   /* 2026-12-07 사용자: 강과 바다가 만나는 곳은 120%까지만 축소 */   // 2026-12-02 사용자: 휴대폰 마을에서는 조금 더 멀리 (.7 → .58)
 function setZoom(z) { S.zoom = Math.max(RD ? Math.min(.7, raidFit()) : zoomMin(), Math.min(ZOOM_MAX, z)); clearTimeout(zoomT); if (RD) return; zoomT = setTimeout(() => { try { localStorage.setItem(zoomKey(), S.zoom.toFixed(2)); } catch {} }, 300); }
 function loadZoom() { clearTimeout(zoomT); let z = 0; try { z = +localStorage.getItem(zoomKey()); } catch {} S.zoom = z ? Math.max(.7, Math.min(ZOOM_MAX, z)) : HT && innerWidth <= 760 ? 1.15 : 1.6; }
 loadZoom();
