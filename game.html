@@ -8415,7 +8415,7 @@ async function bgJoin(start) {
   } catch (x) { toastErr(x); } finally { BGQ.busy = false; }
 }
 async function enterBingo(start) {
-  survYield();
+  survYield(); if (SV.on) svWake();   /* 2026-12-08 채집 구역 보호기가 빙고 화면을 덮지 않게 */
   if (RD?.sa) saYield();
   if (RD) return;
   { const back = HT && !HT.ld && !HT.gd ? FIELDS.findIndex(f => f.id === HT.f?.id) : -1; try { if (back >= 0) localStorage.setItem('cbt-raidback', String(back)); else localStorage.removeItem('cbt-raidback'); } catch {} }   // 2026-12-03 끝난 뒤 하던 사냥터로 (레이드 · 잭팟과 같음)
@@ -8704,7 +8704,7 @@ async function jpJoin(start) {
   } catch (x) { toastErr(x); } finally { JPQ.busy = false; }
 }
 async function enterJump(start) {
-  survYield();
+  survYield(); if (SV.on) svWake();   /* 2026-12-08 채집 구역 보호기가 빙고 화면을 덮지 않게 */
   if (RD?.sa) saYield();
   if (RD) return;
   { const back = HT && !HT.ld && !HT.gd ? FIELDS.findIndex(f => f.id === HT.f?.id) : -1; try { if (back >= 0) localStorage.setItem('cbt-raidback', String(back)); else localStorage.removeItem('cbt-raidback'); } catch {} }   // 2026-12-03 끝난 뒤 하던 사냥터로 (레이드 · 잭팟과 같음)
@@ -9874,7 +9874,7 @@ async function jkJoin(start) {
   } catch (x) { toastErr(x); } finally { JKQ.busy = false; }
 }
 async function enterJack(start) {
-  survYield();
+  survYield(); if (SV.on) svWake();   /* 2026-12-08 채집 구역 보호기가 빙고 화면을 덮지 않게 */
   if (RD?.sa) saYield();
   if (RD || JKQ.entering) return; JKQ.entering = true;
   try {
@@ -20990,8 +20990,8 @@ function svDraw() {
     const items = Object.entries(g.mat || {}).map(([id, count]) => (MAT_BY[id]?.n || id) + ' +' + n(count));
     $('#svGot').textContent = ['\uC0DD\uD65C \uACBD\uD5D8\uCE58 +' + n(g.exp), '\uBAA9\uC7AC +' + n(g.wood), '\uC11D\uC7AC +' + n(g.stone), ...items, $('#gatherTime').textContent].join(' \u00B7 ');
   }
-  const r = $('#svRaid'), rl = RAIDQ.open ? Math.ceil((RAIDQ.open - srvNow()) / 1000) : 0; r.hidden = !(rl > 0);   // 2026-11-21 크게 + 남은 시간
-  if (rl > 0) { const sig = `${RAIDQ.boss}|${rl}`; if (r.dataset.sig !== sig) { r.dataset.sig = sig; r.innerHTML = `<b>${RB().i} ${RB().n} 레이드 모집 중!</b><span>남은 시간 ${Math.floor(rl / 60)}:${String(rl % 60).padStart(2, '0')} · ${PHONE ? '화면을 누르면' : '아무 키나 누르면'} 참여 창이 떠요</span>`; iconize(r); } }
+  const r = $('#svRaid'), rc = svRec(), rl = rc ? Math.ceil((rc[1] - srvNow()) / 1000) : 0; r.hidden = !(rl > 0);   // 2026-11-21 크게 + 남은 시간 · 2026-12-08 빙고 · 점프 · 잭팟 모집도
+  if (rl > 0) { const sig = `${rc[0]}|${rl}`; if (r.dataset.sig !== sig) { r.dataset.sig = sig; r.innerHTML = `<b>${rc[2]} 모집 중!</b><span>남은 시간 ${Math.floor(rl / 60)}:${String(rl % 60).padStart(2, '0')} · ${PHONE ? '화면을 누르면' : '아무 키나 누르면'} 참여 창이 떠요</span>`; iconize(r); } }
 }
 // 2026-11-25 사용자: 웹 창이 완전히 가려지면(다른 창에 덮임·최소화·다른 탭) 브라우저가 게임을 멈춤 → 가려지는 순간 바로 화면 보호기(효율 100%, 1분마다 신호), 다시 보이면 저절로 돌아옴
 document.addEventListener('visibilitychange', () => {
@@ -21038,12 +21038,21 @@ function svTestBtn() {
 }
 setTimeout(svTestBtn, 2000);
 function svStopQuiet() { if (!SV.on) return; SV.on = false; SV.quiet = false; clearInterval(SV.beatT); clearInterval(SV.tick); $('#saver').hidden = true; }   // 2026-12-08 다른 기기로 넘어갈 때: 결과 창 없이 신호만 멈춤
+// 2026-12-08 사용자: 강바만(채집 구역)에서 자동 낚시하다 화면 보호기가 켜지면 빙고 모집 창이 보호기 밑에 가려 안 보였음 → 보호기에 레이드처럼 크게 + 깨면 그 모집 창
+function svRec() {
+  const t = srvNow();
+  if (RAIDQ.open && t < RAIDQ.open && RAIDQ.mine !== RAIDQ.open) return ['raid', RAIDQ.open, `${RB().i} ${RB().n} 레이드`, raidSheet];
+  if (BGQ.open && t < BGQ.open && bgMine() !== BGQ.open) return ['bingo', BGQ.open, '🎱 빙고 레이스', bgSheet];
+  if (JPQ.open && t < JPQ.open && jpMine() !== JPQ.open) return ['jump', JPQ.open, '🦘 점프 레이스', jpSheet];
+  if (JKQ.start && t < JKQ.start && jkMine() !== JKQ.start && !jkIsWin()) return ['jack', JKQ.start, '💰 잭팟 레이드', jkSheet];
+  return null;
+}
 async function svWake() {
   if (!SV.on) return; SV.on = false; SV.byHide = false; SV.quiet = false; SV.wakeAt = performance.now(); netSend({ t: 'sv', on: 0 }); clearInterval(SV.beatT); clearInterval(SV.tick);
   const k = SV.k, h = { ...SV.hunt }, tix0 = SV.tix || 0; $('#saver').hidden = true; document.body.classList.remove('saver'); SV.input = performance.now();
-  if (k === 'gather') return;
+  if (k === 'gather') { const rc = !RD && svRec(); if (rc) rc[3](); return; }
   let j = null; try { j = await svBeat(0); } catch {}
-  if (RAIDQ.open && !RD && srvNow() < RAIDQ.open && RAIDQ.mine !== RAIDQ.open) { raidSheet(); return; }   // 2026-11-21 보호기 중 레이드 모집이 열렸으면 돌아오자마자 모집 창 (결과 창보다 먼저)
+  { const rc = !RD && svRec(); if (rc) { rc[3](); return; } }   // 2026-11-21 보호기 중 레이드 모집이 열렸으면 돌아오자마자 모집 창 (결과 창보다 먼저)
   const s = j?.saver; if (!s || s.sec < 60) return;
   const g = k === 'hunt' ? { ...h, ...(j.hunt ? { kills: h.kills + (j.hunt.kills || 0), exp: h.exp + (j.hunt.exp || 0), gold: h.gold + (j.hunt.gold || 0) } : {}) } : s.got || {}, n = v => (v || 0).toLocaleString();
   if (k === 'idle') return;
