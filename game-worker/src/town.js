@@ -89,7 +89,7 @@ export class Town extends DurableObject {
       return Response.json({ ch: a.room, n: a.n, near: Number.isFinite(x) && nearPlaza(x, y), hunt: !!a.hunt, room: a.room2 || 0, mute: a.mute > now(), limited: !!a.limited });
     }
     if (url.pathname === '/list') { const seen = new Set(), L = []; for (const w of this.members()) { const a = this.info(w); if (seen.has(a.id)) continue; seen.add(a.id); L.push({ id: a.id, n: a.n, lv: a.look?.lv || 0, adm: a.adm ? 1 : 0, hunt: a.hunt ? 1 : 0, room: a.room2 || 0 }); } if (this.bot && !seen.has(this.bot.id)) L.push({ id: this.bot.id, n: this.bot.n, lv: this.bot.look?.lv || 0, adm: 0, hunt: this.bot.hunt ? 1 : 0, room: this.bot.room2 || 0 });   /* 2026-12-04 🤖 클로드AI */ return Response.json(L); }   // 2026-12-03 사용자: 전체 접속자 목록
-    if (url.pathname === '/count') return new Response(String(this.members().length));   // 2026-11-25 동시 접속 기록 (크론이 5분마다)
+    if (url.pathname === '/count') { const L = this.members(); return new Response(L.length + ',' + L.filter(w => this.info(w).kind === 'mobile').length); }   /* 2026-12-08 '인원,휴대폰 인원' */   // 2026-11-25 동시 접속 기록 (크론이 5분마다)
     if (url.pathname === '/has') {   // 다른 채널에서 물어봄: 이 사람이 여기 접속해 있나? (어느 기기인지)
       const id = Number(url.searchParams.get('id')), w = this.members().find(w => this.info(w).id === id);
       return Response.json(w ? { dev: this.info(w).dev, kind: this.info(w).kind } : null);

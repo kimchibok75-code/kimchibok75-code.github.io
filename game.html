@@ -20452,9 +20452,9 @@ const topTagsOf = id => id ? TOP_TAGS.filter(([k]) => TOPS[k] === id) : [];
 const myUid = () => me?.uid || NET.me;
 const topTagOf = id => { const tg = topTagsOf(id); if (!tg.length) return null; const p = id === myUid() ? LIFE()?.toptag : TOPS.pick?.[id]; if (p === 'off') return null; return tg.find(([k]) => k === p) || tg[0]; };   // 2026-12-01 사용자: 'off' = 왕관 숨김
 // 2026-11-23 세부 기록: 걸은 칸·점프·채팅·이모트·춤을 화면이 모았다가 게임 요청(POST)에 st로 같이 보냄 (따로 요청하지 않음). 실패하면 되돌려 놓음
-const STC = { walk: 0, jump: 0, chat: 0, emote: 0, dance: 0 }, ST_NO = /^\/api\/(move|character|admin|block|report|suggest|tips|errlog|nick|password|recovery-code|reset|signup|login|recover|logout|skinpreset\/name)/;
+const STC = { walk: 0, jump: 0, chat: 0, emote: 0, dance: 0, tp: 0, tm: 0 }, ST_NO = /^\/api\/(move|character|admin|block|report|suggest|tips|errlog|nick|password|recovery-code|reset|signup|login|recover|logout|skinpreset\/name)/;
 const stAdd = (k, n = 1) => { STC[k] += n; };
-const stHas = () => STC.walk >= 1 || STC.jump || STC.chat || STC.emote || STC.dance;
+const stHas = () => STC.walk >= 1 || STC.jump || STC.chat || STC.emote || STC.dance || STC.tp || STC.tm;
 // 2026-11-24 사냥 중이면 게임 요청마다 '지난 보고 뒤 화면에서 쓰러뜨린 몬스터'(hk)를 같이 보냄 → 서버가 그 마리 수로 보상. 실패하면 되돌려 다음에 다시
 // 2026-11-24 3배속이면 시계도 3배: 더 흐른 시간(dt × 2)을 사냥 시간 · 보스까지 남은 시간에 더하고, 서버(테스트 서버만)에도 ex초로 알려 보스 시계를 맞춤
 function hkFast(dt, n) {
@@ -20498,7 +20498,7 @@ async function api(path, body, opts = {}) {
   finally { run.leaveRequest = null; }
 }
 async function api1(path, body, opts = {}) {
-  let st = null; if (body && typeof body === 'object' && !Array.isArray(body) && !ST_NO.test(path) && stHas()) { st = { ...STC, walk: Math.floor(STC.walk) }; STC.walk -= st.walk; STC.jump = STC.chat = STC.emote = STC.dance = 0; body = { ...body, st }; }
+  let st = null; if (body && typeof body === 'object' && !Array.isArray(body) && !ST_NO.test(path) && stHas()) { st = { ...STC, walk: Math.floor(STC.walk) }; STC.walk -= st.walk; STC.jump = STC.chat = STC.emote = STC.dance = STC.tp = STC.tm = 0; body = { ...body, st }; }
   try { return await api0(path, body, opts); } catch (x) { if (st) for (const k in st) STC[k] += st[k]; throw x; }
 }
 async function api0(path, body, opts = {}) {
@@ -23555,6 +23555,7 @@ setInterval(() => { try { skinChipSync(); } catch {} }, 1500);   // 2026-11-23 �
 const NET = { ws: null, ch: 1, tries: 0, want: false, ready: false, me: 0, full: 0, pingT: null, sig: '', lookT: null, take: false };
 const DEV = (() => { try { let d = localStorage.getItem('cbt-dev'); if (!d) { d = Math.random().toString(36).slice(2, 12); localStorage.setItem('cbt-dev', d); } return d; } catch { return 'x' + Math.random().toString(36).slice(2, 10); } })();
 const KIND = matchMedia('(pointer: coarse)').matches || innerWidth <= 760 ? 'mobile' : 'pc', KIND_N = { pc: 'PC', mobile: '휴대폰' };
+setInterval(() => { if (token && !document.hidden && !S.away && !CLONE) STC[KIND === 'mobile' ? 'tm' : 'tp']++; }, 1000);   // 2026-12-08 사용자: PC · 휴대폰 이용 시간 (게임 요청에 st로 같이 감)
 const WS_URL = API.replace(/^http/, 'ws') + '/ws';
 function setOnline() { $('#onlineChip').textContent = NET.ready ? `👥 ${people.length + 1}명 · 마을 ${NET.ch}` : '👥 연결 중…'; }
 function netConnect() {
@@ -23795,6 +23796,7 @@ async function admLoad(tab) {   // 탭마다 필요한 것을 서버에서 읽�
   if (tab === 'reports') ADM.reports = (await api(`/api/admin/reports${ADM.done ? '?done=1' : ''}`)).reports;
   if (tab === 'errs') ADM.errs = (await api('/api/admin/errors')).list;
   if (tab === 'resale') ADM.resale = await api('/api/admin/market-resale');
+  if (tab === 'dev') ADM.dev = await api('/api/admin/device');   // 2026-12-08 PC · 휴대폰 비율
   if (tab === 'craft') ADM.craft = await api('/api/admin/craft');   // 2026-12-01 🍳 생활 제작 기록
   if (tab === 'econ') ADM.econ = (await api('/api/admin/econ?n=24')).list;   // 2026-11-27 📊 생활 경제 지표   // 2026-11-21 오류 기록
   if (tab === 'chat') await admChatLoad();   // 2026-11-25 열면 바로 최근 대화 200개
@@ -23808,7 +23810,7 @@ async function openAdmin(tab = ADM.tab, keep) {
   if (!keep) { openModal(bsWrap(ADM_B, { tag: '불러오는 중…', body: '<p class="muted" style="text-align:center;padding:24px 0">불러오는 중…</p>' })); try { await admLoad(tab); } catch (x) { toastErr(x); } }
   reopen = () => openAdmin(S.btab.admin, S.btab.admin === tab);   // 탭을 바꾸면 그 탭 내용을 새로 읽음 · 2026-12-02 제보(본 서버 관리자 화면 깜빡임): 같은 탭을 다시 그릴 땐 다시 읽지 않음 ('불러오는 중…'이 계속 번쩍였음)
   const o = ADM.ov, c = ADM.cnt;
-  const tabs = [['ops', o?.maint?.on ? '🔒 운영' : '🛠️ 운영'], ['flags', '🚨 의심', c.flags], ['reports', '📮 신고', c.reports], ['user', '👤 사람'], ['chat', '💬 채팅'], ['errs', '🐞 오류', ADM.ov?.errs || 0], ['econ', '📊 경제'], ['resale', '⚖️ 되팔기'], ['craft', '🍳 제작'],   /* 2026-11-24 사용자: 운영이 맨 왼쪽 · 처음 열면 운영 */ ...(DEVB() ? [['cheat', '🧪 치트']] : [])];   // 2026-11-20 치트는 테스트 계정에서만
+  const tabs = [['ops', o?.maint?.on ? '🔒 운영' : '🛠️ 운영'], ['flags', '🚨 의심', c.flags], ['reports', '📮 신고', c.reports], ['user', '👤 사람'], ['chat', '💬 채팅'], ['errs', '🐞 오류', ADM.ov?.errs || 0], ['econ', '📊 경제'], ['resale', '⚖️ 되팔기'], ['craft', '🍳 제작'], ['dev', '📱 기기'],   /* 2026-11-24 사용자: 운영이 맨 왼쪽 · 처음 열면 운영 */ ...(DEVB() ? [['cheat', '🧪 치트']] : [])];   // 2026-11-20 치트는 테스트 계정에서만
   if (tab === 'cheat' && !DEVB()) tab = ADM.tab = S.btab.admin = 'ops';
   const tag = o ? `전체 ${fmtN(o.users)}명 · 오늘 가입 ${o.signups} · 하루 접속 ${o.active}${o.maint?.on ? ' · 🔒 점검 중 (관리자만 접속)' : ''}` : '';
   const V = ADM_VIEW[tab](), isTest = me.name === TEST_NICK;
@@ -23839,6 +23841,22 @@ async function admSwitch() {
 }
 const admUserBtn = (id, nick) => `<button class="adm-nick" data-x="who:${id}">${esc(nick)}</button>`;
 const ADM_VIEW = {
+  dev() {   // 2026-12-08 사용자: PC · 휴대폰 비율
+    const D = ADM.dev; if (!D) return { body: '<p class="adm-empty">불러오는 중…</p>', on() {} };
+    const pct = (a, b) => (a + b ? Math.round(a / (a + b) * 100) : 0), hr = s => (s / 3600).toFixed(1) + '시간', dd = d => { const x = new Date(d * 864e5); return (x.getUTCMonth() + 1) + '/' + x.getUTCDate(); };
+    const bar = (a, b) => `<div style="display:flex;height:10px;border-radius:5px;overflow:hidden;background:#eee;margin:3px 0"><i style="width:${pct(a, b)}%;background:#4a7fd6"></i><i style="flex:1;background:#e88a3c"></i></div>`;
+    const P = D.ppl, row = (t, a, b, f = v => v) => `<li class="adm-card"><div class="adm-top"><b>${t}</b><small>💻 PC ${f(a)} (${pct(a, b)}%) · 📱 휴대폰 ${f(b)} (${pct(b, a)}%)</small></div>${bar(a, b)}</li>`;
+    const ccu = D.ccu.slice().reverse().map(c => row(dd(c.day) + ' 평균 동시 접속', +c.pc.toFixed(1), +c.m.toFixed(1))).join('');
+    const daily = D.daily.map(d => row(dd(d.day) + ' 이용 시간', d.tp, d.tm, hr)).join('');
+    return {
+      body: `<div class="adm-info">💻 파랑 = PC · 📱 주황 = 휴대폰. 2026-12-08부터 센 기록이에요. 동시 접속은 5분마다 마을 인원, 이용 시간은 게임 화면을 켜 둔 시간(사람마다 쌓임), 하루 합은 매일 새벽 4시 기록의 차이예요.</div>
+        <ul class="adm-list">${D.last ? row('지금 동시 접속', D.last.pc, D.last.m) : ''}${row('지금까지 이용 시간 합계', D.tp, D.tm, hr)}
+        <li class="adm-card"><div class="adm-top"><b>사람 수 (이용 시간 80% 넘게 쓴 기기)</b><small>💻 PC ${P.pc}명 · 📱 휴대폰 ${P.m}명 · 둘 다 ${P.both}명</small></div></li>
+        ${daily}${ccu}</ul>`,
+      foot: bbtn('rl', '🔄 다시 불러오기', '', { wide: true }),
+      async on(x) { if (x === 'rl') return openAdmin('dev'); },
+    };
+  },
   resale() {
     const R = ADM.resale;
     if (!R) return { body: '<p class="adm-empty">거래 기록을 불러오는 중…</p>', on() {} };

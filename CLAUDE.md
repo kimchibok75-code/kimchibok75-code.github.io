@@ -4,6 +4,8 @@
 > 마지막 정리: 2026-11-23 (사무실에서 이어서 작업하는 방법 정리 → 아래 "새 컴퓨터(사무실 등)에서 시작할 때")
 > **새 대화를 시작하면**: `git status`로 아직 안 올린 작업이 있는지 보고, 사용자가 "보관한 작업 받아 줘"라고 하면 아래 '집 ↔ 사무실 주고받기'대로.
 >
+> **2026-12-08 📱 PC · 휴대폰 비율 기록 (아직 안 올림, 게임 서버 + 사이트, 업데이트 소식 없음)**: 화면이 게임 화면을 켜 둔 초를 STC tp(PC) · tm(휴대폰)으로 모아 st로 보냄 → life.cnt.tp/tm (ST_CAP 3600) · Town /count = '인원,휴대폰 인원' → ccu.ch = '채널별;채널별 휴대폰' · 관리자 화면 📱 기기 탭 = GET /api/admin/device (지금 · 날짜별 평균 동시 접속, 이용 시간 합계, 주로 쓰는 기기별 사람 수, econ_day 차이로 하루 이용 시간)
+>
 > **2026-12-08 조용히 사이트만 (업데이트 소식 없음)** (Pages b075d991 · 지문 d0548122): 채집 구역 4곳 모두 빙고 · 점프 · 잭팟 레이드에 갔다 와도 그 구역 그 자리로 = game.html `gatherRemember(keep)` (cbt-raidgather, 빙고 · 점프 · 잭팟은 keep = 마을에서 새로 고쳐 다시 들어와도 안 지움), 돌아가는 중 아이콘 `GA_ICO`
 >
 > **2026-12-08 #122 v5 배포 = 💬 서바이버즈 마을 채팅 (사이트만)** (Pages 61a35bcf · 지문 2a2f2d51, 게임 서버 그대로): game-surv.js `CHAT` · `chatWire/chatTick/chatOpen/chatClose` (로비 `.sv-mchat.lob` 사냥터 명판 아래 · 게임 중 `.sv-mchat.run` 무기 칸 위 + `.sv-chatbtn` 오른쪽 아래, 열면 `R.st = 'pause'` · 닫으면 resume, svLayer에 창이 있으면 숨김), host `chatTail` = game.html `survChatTail`(#chatLog 마지막 n줄) · `chatSend` = trySend. 미니 게임 중 마을 소리 끔 = game-sound.js `SFXG.mute` (서바이버즈 소리는 sfx(k, a, true)) · 채집 구역 보호기 계산 200ms · 409 보호기 안내 숨김. `showAway` · `showMaint`가 `survYield()` (다른 기기 이어받으면 판 저장 후 닫기, `svStopQuiet`). 테스트 서버만 미니 게임 중 5초마다 가상 채팅 (`FAKE_CHAT`, 화면에만)

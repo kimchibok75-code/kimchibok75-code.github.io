@@ -754,7 +754,7 @@ const spend = (c, n, k) => { if (!Number.isFinite(n) || n < 0) fail(400, '잘못
 // 수입: fishG 물고기 판 골드 · cropG 작물 판 골드 · cafeG 알바비+팁 / 생활: days 들어온 날 수(한국 날짜) · wishJp는 예전 jackpot
 // 화면이 모아 보내는 것 (요청에 st로 같이, 서버가 한 번에 받는 양을 막음): walk 걸은 칸 · jump 점프 · chat 채팅 · emote 이모트 · dance 춤
 // life.st0 = 이 사람 기록을 처음 세기 시작한 시각 (본 서버 배포 날짜는 CLAUDE.md '세부 기록' 참고)
-const ST_CAP = { walk: 4000, jump: 800, chat: 300, emote: 300, dance: 200 };
+const ST_CAP = { walk: 4000, jump: 800, chat: 300, emote: 300, dance: 200, tp: 3600, tm: 3600 };   // 2026-12-08 사용자: tp · tm = PC · 휴대폰으로 게임 화면을 켜 둔 초 (기기 비율 보기)
 function statIn(c, st) {
   if (!c.life) return; c.life.st0 ||= now();
   if (!st || typeof st !== 'object') return;
@@ -2218,8 +2218,8 @@ async function onlineList(env) {
   return ONLINE.p;
 }
 async function ccuLog(env, t) {
-  const ns = []; for (let ch = 1; ch <= MAX_CH; ch++) { let n = 0; try { n = +(await (await env.TOWN.get(env.TOWN.idFromName('town-' + ch)).fetch('https://town/count')).text()) || 0; } catch {} ns.push(n); }
-  await env.DB.prepare('INSERT OR REPLACE INTO ccu (at, n, ch) VALUES (?, ?, ?)').bind(Math.floor(t / 3e5) * 3e5, ns.reduce((a, b) => a + b, 0), ns.join(',')).run();
+  const ns = [], ms = []; for (let ch = 1; ch <= MAX_CH; ch++) { let n = 0, m = 0; try { [n, m] = (await (await env.TOWN.get(env.TOWN.idFromName('town-' + ch)).fetch('https://town/count')).text()).split(',').map(v => +v || 0); } catch {} ns.push(n || 0); ms.push(m || 0); }
+  await env.DB.prepare('INSERT OR REPLACE INTO ccu (at, n, ch) VALUES (?, ?, ?)').bind(Math.floor(t / 3e5) * 3e5, ns.reduce((a, b) => a + b, 0), ns.join(',') + ';' + ms.join(',')).run();   // 2026-12-08 ch = '채널별 인원;채널별 휴대폰 인원'
 }
 async function econDay(env, day) {
   const rows = (await env.DB.prepare("SELECT c.gold, c.lv, c.life FROM characters c JOIN users u ON u.id = c.user_id WHERE u.nick <> ? AND u.nick NOT LIKE 'zz%'").bind(TEST_NICK).all()).results;
@@ -2744,6 +2744,19 @@ async function admin(p, m, req, env, user, url) {
       DB.prepare('SELECT COUNT(DISTINCT user_id) AS n FROM flags WHERE ok_until < ?').bind(t),
       DB.prepare('SELECT COUNT(*) AS n FROM errlog WHERE last_at > ?').bind(t - DAY)]);
     return json({ users: users.results[0].n, signups: sign.results[0].n, active: act.results[0].n, reports: rep.results[0].n, flags: fl.results[0].n, errs: er.results[0].n, maint: await maintGet(env, true), heist: await heistOnGet(env, true) });
+  }
+  if (m === 'GET' && p === '/api/admin/device') {   // 2026-12-08 사용자: PC · 휴대폰 비율 (동시 접속 = ccu 5분마다 · 이용 시간 = life.cnt.tp/tm · 하루 합 = econ_day 차이)
+    const [cc, pp, ed] = await DB.batch([
+      DB.prepare('SELECT at, n, ch FROM ccu WHERE at > ? ORDER BY at').bind(t - 8 * DAY),
+      DB.prepare(`SELECT ${jx('c.life', '$.cnt.tp')} AS tp, ${jx('c.life', '$.cnt.tm')} AS tm FROM characters c JOIN users u ON u.id = c.user_id WHERE ${RANK_HIDE}`),
+      DB.prepare('SELECT day, data FROM econ_day ORDER BY day DESC LIMIT 9')]);
+    const days = {}; let last = null;
+    for (const r of cc.results) { const [a, b] = String(r.ch || '').split(';'); if (b == null) continue; const mo = b.split(',').reduce((x, y) => x + (+y || 0), 0), d = kDay(r.at), D = days[d] ||= { n: 0, pc: 0, m: 0, peak: 0 }; D.n++; D.m += mo; D.pc += r.n - mo; D.peak = Math.max(D.peak, r.n); last = { at: r.at, pc: r.n - mo, m: mo }; }
+    const ppl = { pc: 0, m: 0, both: 0 }; let tp = 0, tm = 0;
+    for (const r of pp.results) { const a = +r.tp || 0, b = +r.tm || 0; if (!a && !b) continue; tp += a; tm += b; const s = a / (a + b); if (s >= .8) ppl.pc++; else if (s <= .2) ppl.m++; else ppl.both++; }
+    const E = ed.results.map(r => { let o = {}; try { o = JSON.parse(r.data).cnt || {}; } catch {} return { day: r.day, tp: o.tp || 0, tm: o.tm || 0 }; }), daily = [];
+    for (let i = 0; i + 1 < E.length; i++) daily.push({ day: E[i].day, tp: E[i].tp - E[i + 1].tp, tm: E[i].tm - E[i + 1].tm });
+    return json({ last, ccu: Object.entries(days).map(([d, D]) => ({ day: +d, pc: D.pc / D.n, m: D.m / D.n, peak: D.peak })), tp, tm, ppl, daily: daily.filter(d => d.tp > 0 || d.tm > 0) });
   }
   if (m === 'GET' && p === '/api/admin/flags') {   // 의심 계정 (점수 높은 순)
     const rows = (await DB.prepare(`SELECT f.user_id AS id, u.nick, u.created_at, u.banned, c.lv, f.k, f.why, f.score, f.at FROM flags f JOIN users u ON u.id = f.user_id LEFT JOIN characters c ON c.user_id = f.user_id
