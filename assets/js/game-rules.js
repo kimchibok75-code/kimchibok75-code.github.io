@@ -1604,7 +1604,7 @@ export const FOOD_LIST = [...LD_ACC.food], FOOD_BY = Object.fromEntries(FOOD_LIS
 for (const [id, v] of Object.entries({ food_herb_salad: 20, food_wood_meal: 20, food_miner_meal: 20, food_fish_soup: 20 })) if (FOOD_BY[id]) FOOD_BY[id].val = v;
 if (FOOD_BY.food_fruit_tea) Object.assign(FOOD_BY.food_fruit_tea, { fx: 'craft_speed', val: 20 });
 // 2026-12-01 사용자: 특선 정식 공격력 3 → 10% · 과일 파이 이동 속도 3 → 10% · 생선 스튜 사냥 경험치 5 → 20% · 과일차 제작 시간 −20 → −10% (대용량도 아래에서 이 값을 복사)
-for (const [id, v] of Object.entries({ food_deluxe: 10, food_fruit_pie: 10, food_fish_stew: 20, food_fruit_tea: 10 })) if (FOOD_BY[id]) FOOD_BY[id].val = v;
+for (const [id, v] of Object.entries({ food_deluxe: 10, food_fruit_pie: 10, food_fish_stew: 20, food_fruit_tea: 30 })) if (FOOD_BY[id]) FOOD_BY[id].val = v;   // 2026-12-08 사용자: 과일차 −10 → −30% (가공 · 제작 시간)
 // 🍱 2026-12-01 사용자: 대용량 음식 = 같은 음식 10개를 합침 → 효과 그대로 · 지속 2시간. id = 원래 id + '_big' (F.big = 원래 id). 레스토랑 제작법 · 경매장 거래는 game-craft.js (MAT_BY에도 넣음)
 export const FOOD_BIG = { n: 10, min: 120 };
 for (const F of FOOD_LIST.slice()) if (!F.legend && !F.big) { const B = { ...F, id: F.id + '_big', n: '대용량 ' + F.n, min: FOOD_BIG.min, big: F.id }; FOOD_LIST.push(B); FOOD_BY[B.id] = B; }
