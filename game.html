@@ -4103,7 +4103,6 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
 .abpop .abp-it b { flex: 1; min-width: 0; font-size: 14px; }
 .abpop .abp-it i { font-style: normal; font-weight: 800; font-size: 16px; color: #9a6a00; }
 .abpop .abp-ic { width: 34px; height: 34px; object-fit: contain; flex: none; }
-.ab-tx small.ab-odds { display: block; color: #8a6a1c; font-size: 11px; line-height: 1.35; margin-top: 2px; }
 .abpop .abp-x { margin: 8px 0 0; font-size: 13px; color: #2f7d4a; text-align: center; }
 </style>
 </head>
@@ -19759,7 +19758,7 @@ function albaBody(b) {
     </div>`;
   }
   const list = `<div class="ab-pick"><div class="ab-sec">${v ? '다른 걸 맡기기' : '무엇을 만들까요?'}<small>⏱ 원래 시간 × ${ALBA.mul} · 하나씩 계속</small></div><div class="ab-list">${L.map(({ r, open, more }) => { const cur = v?.on && v.r.id === r.id;
-      return `<div class="ab-it${cur ? ' cur' : ''}${open ? '' : ' lock'}">${crIcon(r.out, 'ab-ii')}<div class="ab-tx"><b>${esc(r.n)}${r.qty > 1 ? ` ×${r.qty}` : ''}</b><span class="ab-need">${need(r)}</span><small>⏱ ${r.find ? '1번' : '1개'} ${crTime(Math.ceil(albaUnit(r, r.find ? 1 : spd(r)) / 1000))}</small>${r.find ? `<small class="ab-odds">${FIND.odds.map(([id, p, a, z]) => `${esc(crName(id))} ${a}~${z}개 ${p}%`).join(' · ')}</small>` : ''}</div>
+      return `<div class="ab-it${cur ? ' cur' : ''}${open ? '' : ' lock'}">${crIcon(r.out, 'ab-ii')}<div class="ab-tx"><b>${esc(r.n)}${r.qty > 1 ? ` ×${r.qty}` : ''}${r.find ? ' ' + itip('나오는 것 (한 번에 하나)\n' + FIND.odds.map(([id, p, a, z]) => `${crName(id)} ${a}~${z}개 · ${p}%`).join('\n')) : ''}</b><span class="ab-need">${need(r)}</span><small>⏱ ${r.find ? '1번' : '1개'} ${crTime(Math.ceil(albaUnit(r, r.find ? 1 : spd(r)) / 1000))}</small></div>
         <button type="button" class="ab-go" data-x="abgo:${r.id}"${!open || cur ? ' disabled' : ''}>${!open ? `🔒 Lv.${r.min}` : cur ? '하는 중' : '맡기기'}</button></div>`; }).join('') || '<p class="rs-empty">맡길 수 있는 게 없어요</p>'}</div></div>`;
   return `<div class="ab-wrap${v ? ' has' : ''}" data-sc="ab-${b.id}">${v ? `<div class="ab-side"><div class="ab-sec">지금 맡긴 일</div>${now1}</div>` : ''}${list}</div>`;   /* 2026-12-05 사용자: PC 왼쪽 카드와 오른쪽 목록 줄 맞춤 · 창 안에서만 스크롤 */
 }
