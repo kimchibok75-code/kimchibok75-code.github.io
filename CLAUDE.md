@@ -4,6 +4,8 @@
 > 마지막 정리: 2026-11-23 (사무실에서 이어서 작업하는 방법 정리 → 아래 "새 컴퓨터(사무실 등)에서 시작할 때")
 > **새 대화를 시작하면**: `git status`로 아직 안 올린 작업이 있는지 보고, 사용자가 "보관한 작업 받아 줘"라고 하면 아래 '집 ↔ 사무실 주고받기'대로.
 >
+> **2026-12-08 조용히 사이트만 (업데이트 소식 없음)** (Pages b075d991 · 지문 d0548122): 채집 구역 4곳 모두 빙고 · 점프 · 잭팟 레이드에 갔다 와도 그 구역 그 자리로 = game.html `gatherRemember(keep)` (cbt-raidgather, 빙고 · 점프 · 잭팟은 keep = 마을에서 새로 고쳐 다시 들어와도 안 지움), 돌아가는 중 아이콘 `GA_ICO`
+>
 > **2026-12-08 #122 v5 배포 = 💬 서바이버즈 마을 채팅 (사이트만)** (Pages 61a35bcf · 지문 2a2f2d51, 게임 서버 그대로): game-surv.js `CHAT` · `chatWire/chatTick/chatOpen/chatClose` (로비 `.sv-mchat.lob` 사냥터 명판 아래 · 게임 중 `.sv-mchat.run` 무기 칸 위 + `.sv-chatbtn` 오른쪽 아래, 열면 `R.st = 'pause'` · 닫으면 resume, svLayer에 창이 있으면 숨김), host `chatTail` = game.html `survChatTail`(#chatLog 마지막 n줄) · `chatSend` = trySend. 미니 게임 중 마을 소리 끔 = game-sound.js `SFXG.mute` (서바이버즈 소리는 sfx(k, a, true)) · 채집 구역 보호기 계산 200ms · 409 보호기 안내 숨김. `showAway` · `showMaint`가 `survYield()` (다른 기기 이어받으면 판 저장 후 닫기, `svStopQuiet`). 테스트 서버만 미니 게임 중 5초마다 가상 채팅 (`FAKE_CHAT`, 화면에만)
 >
 > **2026-12-08 #122 v4 배포 = ⛲ 분수 새 효과 3개 · 길드 전설 의뢰** (Worker dbc7b260-9189-405b-8790-9fb77a21a17c · Pages 7570ad28 · 지문 1cfed325 · 배포 전 D1 북마크 0000038b-0003d953-0000513b-b40a4d5d096ac78005ec6e6c59e33c58, D1 migration 없음): game-rules `WISH_K` lgfish · lgcrop · rnode 각 4% (음료 50→38 · 30→18), `BUFFS` 같은 키 (fx fishLg · farmLg · nodeRare 50), 황금기 fx에도 셋 · `dexLg` = 도감 × 마을 사건(c.gfx) × 버프 곱하기 · game-life `nodeBuf` (nodeKind · saverRare) · `EVENTS` 황금 물때 fishLg 20 · 풍년 잔치 farmLg 20 / 모험가 길드 전설 물고기 · 작물 의뢰 `x:lf|lc:<id|*>:0:0:any` (game-guild gsLg · gsMatchLg, 납품은 가방 k 골라서, 받기는 가방으로) · 품목 고르기 필터 칩 `GP_F` (가공품 맨 앞, 바꿔도 필터 줄 자리 유지). 업데이트 팝업 h는 새 소식만 (지난 줄 지움)
