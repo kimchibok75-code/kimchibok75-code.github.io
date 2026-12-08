@@ -7032,10 +7032,13 @@ async function restoreGatherPosition() {
   if (area) await enterGatherArea(area, stored);
 }
 // 2026-12-03 사용자: 깊은 숲 · 바위 골짜기에서 레이드에 갔으면 끝난 뒤 마을을 보여 주지 않고 잠깐 가린 채 기다렸다가 그 자리에서 다시 시작
+// 2026-12-08 사용자: 강과 바다가 만나는 곳 · 따듯한 햇살이 비추는 밭도 — 레이드뿐 아니라 빙고 · 점프 · 잭팟 레이드도 끝나면 그 채집 구역으로
+function gatherRemember(keep) { const ga = gatherAreaInRoom(me.room); try { if (ga) sessionStorage.setItem('cbt-raidgather', JSON.stringify({ room: ga.room, x: Math.round(me.x), y: Math.round(me.y) })); else if (!keep) sessionStorage.removeItem('cbt-raidgather'); } catch {} }
+const GA_ICO = { tree: '🌲', rock: '⛰️', fish: '⛵', farm: '🌻' };
 async function gatherBackAfterRaid() {
   let st = null; try { st = JSON.parse(sessionStorage.getItem('cbt-raidgather') || 'null'); sessionStorage.removeItem('cbt-raidgather'); } catch {}
   const area = gatherAreaInRoom(st?.room); if (!area) return;
-  const cv = document.createElement('div'); cv.className = 'gb-cover'; cv.innerHTML = `<span>🌲 ${esc(area.name)}(으)로 돌아가는 중…</span>`; document.body.append(cv);
+  const cv = document.createElement('div'); cv.className = 'gb-cover'; cv.innerHTML = `<span>${GA_ICO[area.kind] || '🌲'} ${esc(area.name)}(으)로 돌아가는 중…</span>`; document.body.append(cv);
   try { await new Promise(r => setTimeout(r, 900)); if (!RD && !HT && !me.room) await enterGatherArea(area, { ...st, keep: 1 }, true); }   /* keep = 레이드 보상 창은 닫지 않음 */
   finally { if (!gatherAreaInRoom(me.room) && !RD) toast('채집 구역으로 돌아가지 못했어요 (오늘 이용 시간이 끝났을 수 있어요)'); cv.classList.add('out'); setTimeout(() => cv.remove(), 400); }
 }
@@ -7846,7 +7849,7 @@ async function raidGo() {
     if (!(await saveHuntBeforeTravel())) return;
     try { if (back >= 0) localStorage.setItem('cbt-raidback', String(back)); else localStorage.removeItem('cbt-raidback'); } catch {}
     if (F.auto) autoFishStop();
-    { const ga = gatherAreaInRoom(me.room); try { if (ga) sessionStorage.setItem('cbt-raidgather', JSON.stringify({ room: ga.room, x: Math.round(me.x), y: Math.round(me.y) })); else sessionStorage.removeItem('cbt-raidgather'); } catch {} }   // 2026-12-03 사용자: 채집 구역에서 갔으면 끝난 뒤 그 자리로
+    gatherRemember();   // 2026-12-03 사용자: 채집 구역에서 갔으면 끝난 뒤 그 자리로
     if (me.room) toTown();
     standUp(me); closeModal(); closePanel();
     RAIDQ.mine = 0; RAIDQ.open = 0; $('#raidChip').hidden = true; try { localStorage.removeItem('cbt-raidjoin'); } catch {}
@@ -8417,6 +8420,7 @@ async function enterBingo(start) {
   if (RD) return;
   { const back = HT && !HT.ld && !HT.gd ? FIELDS.findIndex(f => f.id === HT.f?.id) : -1; try { if (back >= 0) localStorage.setItem('cbt-raidback', String(back)); else localStorage.removeItem('cbt-raidback'); } catch {} }   // 2026-12-03 끝난 뒤 하던 사냥터로 (레이드 · 잭팟과 같음)
   if (!(await saveHuntBeforeTravel())) return;
+  gatherRemember(1);   // 새로 고침해서 다시 들어올 땐(마을) 지난 자리를 지우지 않음
   if (me.room) toTown();
   loadArt('bingo-bg'); sfx('warp');
   closeModal(); closePanel();
@@ -8705,6 +8709,7 @@ async function enterJump(start) {
   if (RD) return;
   { const back = HT && !HT.ld && !HT.gd ? FIELDS.findIndex(f => f.id === HT.f?.id) : -1; try { if (back >= 0) localStorage.setItem('cbt-raidback', String(back)); else localStorage.removeItem('cbt-raidback'); } catch {} }   // 2026-12-03 끝난 뒤 하던 사냥터로 (레이드 · 잭팟과 같음)
   if (!(await saveHuntBeforeTravel())) return;
+  gatherRemember(1);
   if (me.room) toTown();
   sfx('warp'); closeModal(); closePanel(); jpSetMine(start); JP_ART.forEach(loadArt);
   RD = { jp: true, map: jumpMap(JPQ.seed || 1), top: 0, stun: 0, hz: [], start, endAt: start + JUMPMAP.time * 1000, back: { x: me.x, y: me.y }, ps: new Map(), wins: [], rank: 0, vx: 0, vy: 0, ground: true, jn: 0, floats: [], parts: [], fx: [], sendT: 0, hudT: 0, shake: 0, flash: 0, ended: false, ws: null, tries: 0, hi: false, best: 0, cp: null };
@@ -9877,6 +9882,7 @@ async function enterJack(start) {
     try { if (back >= 0) localStorage.setItem('cbt-raidback', String(back)); else localStorage.removeItem('cbt-raidback'); } catch {}
     if (!(await saveHuntBeforeTravel())) return;   // 시작 시각이 되면 사냥 중이어도 데려감
     if (RD) return;
+    gatherRemember(1);
     if (me.room) toTown();
     standUp(me); loadArt('jack-bg'); sfx('warp'); closeModal(); closePanel();
     if (me.fz) netSend({ t: 'fish', s: 0 });
