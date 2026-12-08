@@ -3,7 +3,7 @@
 // - 받기: 끝난 개수만큼 가공품은 재료 가방에, 장신구는 mk_items에 (uuid = 주문 id + 순번 → INSERT OR IGNORE, 캐릭터 저장과 한 batch라 두 번 생기지 않음)
 //   장신구 가방(state 'bag')이 100개면 완성품 보관(state 'stored')으로
 // - 장착 · 해제 · 분해 · 보관함에서 꺼내기도 캐릭터 저장과 같은 batch + 가드 (mk_g_item)
-import { FACS, ALBA, albaOk, albaRun, albaMore, PREP_ALBA, prepAlbaList, QUALS, QUAL_BY, CRAFT, qtyMaxOf, REC_BY, ACC_BY, recOpen, recSk, craftTimeMul, craftXp, cookMoreP, cqCap, cqView, cqBld, haveOf, rollAcc, qualOdds, salvageOf, accSlotN, accSlotCost, accEquipped } from '../../assets/js/game-craft.js';
+import { FACS, ALBA, albaOk, albaRun, albaMore, PREP_ALBA, prepAlbaList, QUALS, QUAL_BY, CRAFT, qtyMaxOf, REC_BY, ACC_BY, recOpen, recSk, craftTimeMul, craftXp, cookMoreP, cqCap, cqView, cqBld, haveOf, rollAcc, qualOdds, salvageOf, accSlotN, accSlotCost, accEquipped, findRoll } from '../../assets/js/game-craft.js';
 import { ACC_SLOTS, accWorn, WEAR, WEAR_DAY, foodTake } from '../../assets/js/game-rules.js';
 import { FURN_BY, furnCheck, furnKeep, roomOf } from '../../assets/js/game-house.js';
 import { LIFE2, LIFE6, matAdd, lskTrack, prepOfItem, MAT_BY, LIFE_INFO, lifeGain } from '../../assets/js/game-life.js';
@@ -132,6 +132,10 @@ function albaGive(c, bld, at) {   // 모인 것 받기 (2026-12-05 사용자: �
     if (!any) return null; cnt(c, 'albaN', A.n || 0); A.n = 0; A.acc = acc; return { mats, n: Object.values(mats).reduce((a, b) => a + b, 0) };
   }
   const r = A && REC_BY[A.r]; if (!r || !(A.n > 0)) return null;
+  if (r.find) {   // 2026-12-08 🔍 쓸만한 것 찾기: 받을 때 n번 굴림 (같은 요청을 다시 해도 같은 결과: 시각 + 지금까지 찾은 수)
+    const roll = findRoll(`${at}|${A.fz || 0}`, A.n), mats = {}; for (const [id, q] of Object.entries(roll)) mats[id] = matAdd(c, id, q);
+    cnt(c, 'albaN', A.n); cnt(c, 'findN', A.n); const n = A.n; A.fz = (A.fz || 0) + n; A.n = 0; A.cn = 0; return { mats, n, find: 1 };
+  }
   const k = A.n * r.qty, got = give(c, r.out, k), lx = null;
   lskTrack(c, 'procUnits', k); cnt(c, 'crP', k); cnt(c, 'albaN', A.n); A.n = 0; A.cn = 0;
   return { id: r.out, q: got, lx };
@@ -150,7 +154,7 @@ export function albaStartH(c, b, at) {
   if (!albaOk(r, bld)) fail(400, '알바에게 맡길 수 없는 제작법이에요');
   if (!recOpen(c, r)) fail(400, `${LIFE_INFO[recSk(r)].n} Lv.${r.min}부터 만들 수 있어요`);
   const AL = c.life.alba && typeof c.life.alba === 'object' ? c.life.alba : (c.life.alba = {}), got = albaGive(c, bld, at);   // 다른 걸 맡기면 모인 것은 먼저 받음
-  const sp = foodCraftMul(c, at) * craftTimeMul(c, r);
+  const sp = r.find ? 1 : foodCraftMul(c, at) * craftTimeMul(c, r);   // 쓸만한 것 찾기는 늘 5분
   AL[bld] = { r: r.id, at, n: 0, on: 1, why: '', ...(sp < 1 && { spd: Math.round(sp * 1e4) / 1e4 }) };
   return { alba: { bld, r: r.id }, ...(got && { albaGot: got }) };
 }

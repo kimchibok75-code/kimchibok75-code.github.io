@@ -118,6 +118,18 @@ export function rollAcc(c, r, seed, k, odds = qualOdds(c, r)) {
 //   저장 life.alba[건물] = { r: 제작법, at: 지금 만드는 하나를 시작한 때, n: 모인 개수(받기 전), on: 1 일하는 중, why: 'mat' 재료 부족 · 'stop' 그만둠, spd: 시간 배율 }
 //   화면과 서버가 같은 albaRun으로 계산 (서버는 요청마다 albaSettle로 실제 재료를 씀)
 export const ALBA = { mul: 5 };
+// 🔍 쓸만한 것 찾기 (2026-12-08 사용자, 공방 알바 전용): 목재 1,000 + 10만 골드 → 5분 → 아래 표에서 하나. 생활 레벨 조건 · 경험치 없음, 속도 효과 안 받음
+//   plan/쓸만한-것-찾기-기획.md (진짜 서버 6.5일 기록: 목재 남아돎 · 고급 판자 모자람). 결과는 받을 때 서버가 굴림 (findRoll)
+export const FIND = { odds: [['fine_plank', 70, 5, 15], ['cloth', 12, 2, 3], ['leather', 12, 2, 4], ['special_plank', 6, 5, 8]] };
+export const FIND_REC = { id: 'make_find', n: '쓸만한 것 찾기', bld: 'workshop', fac: '공방', sec: 60, in: { wood: 1000 }, fee: 100000, qty: 1, out: 'find', min: 0, w: { wood: 1 }, type: '가공품', uniq: false, find: 1 };
+export const ALBA_EXTRA = [FIND_REC];
+REC_BY.make_find = FIND_REC;   // 알바 전용 (RECIPES에 안 넣음 → 직접 주문 · 경매장 · 원가 계산에 안 나옴)
+export function findRoll(seed, n) {   // n번 찾은 결과 → { 재료 id: 개수 }
+  const R = rngOf(`find|${seed}`), out = {}, tot = FIND.odds.reduce((a, o) => a + o[1], 0);
+  for (let i = 0; i < n; i++) { let x = R() * tot, o = FIND.odds[FIND.odds.length - 1]; for (const p of FIND.odds) { if ((x -= p[1]) < 0) { o = p; break; } }
+    out[o[0]] = (out[o[0]] || 0) + o[2] + Math.floor(R() * (o[3] - o[2] + 1)); }
+  return out;
+}
 export const albaOk = (r, bld) => !!r && r.bld === bld && !r.uniq && !r.ld;
 export const albaUnit = (r, spd) => Math.max(1000, Math.round((r?.sec || 10) * 1000 * ALBA.mul * (spd || 1)));
 export const albaMore = (c, r, used = {}, fee = 0) => Math.max(0, Math.min(...Object.entries(r.in).map(([id, q]) => Math.floor((haveOf(c, id) - (used[id] || 0)) / q)), r.fee ? Math.floor((Math.floor(c?.gold || 0) - fee) / r.fee) : Infinity));
