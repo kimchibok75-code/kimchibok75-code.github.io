@@ -3616,6 +3616,9 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
 .guild-pick-row .guild-icon,.guild-choice .guild-icon { width:28px; height:28px; flex-basis:28px; }
 .guild-choice > span:first-of-type { flex:1; }
 .guild-picker-search { display:grid; gap:4px; }
+.guild-pf { display:flex; flex-wrap:wrap; gap:5px; margin:8px 0 4px; }
+.guild-pf .guild-pf-b { min-height:32px; padding:4px 11px; border-radius:999px; font-size:12.5px; background:#fff; border:1px solid #c9d6cb; box-shadow:none; }
+.guild-pf .guild-pf-b[aria-pressed="true"] { background:#2f7a4e; border-color:#2f7a4e; color:#fff; }
 .guild-picker input { box-sizing:border-box; width:100%; min-height:44px; padding:8px; color:inherit; background:#fff; border:1px solid #b9c9bd; border-radius:8px; font:inherit; }
 @media(max-width:760px) {
   .modal > .sheet:has(> .guild-sheet) { --guild-edge:12px; height:calc(100dvh - max(12px, env(safe-area-inset-top))); max-height:100%; }
@@ -15883,13 +15886,17 @@ function guildCard(order, mode, now, busy) {
     (mode === 'mine' || mode === 'history' ? '' : esc(order.nick) + ' · ') + esc(status) + '</small>' + holdings + people + date + '</div></div>' +
     '<div class="guild-pay"><b>' + fmtN(order.gold) + ' G</b>' + (actions ? '<div class="guild-actions">' + actions + '</div>' : '') + '</div>' + offers + '</article>';
 }
+// 2026-12-08 사용자: 의뢰 품목 고르기 필터 (가공품이 맨 앞), 고른 필터는 창을 닫기 전까지 기억
+const GP_TYPES = ['가공품', '원물', '전리품', '보스 소재', '요리'], GP_F = { v: '' };
+const guildPickerChips = () => '<div class="guild-pf" role="group" aria-label="품목 종류">' + [['', '전체'], ...GP_TYPES.map(t => [t, t]), ['spec', '주문 제작 · 전설']].map(([v, n]) =>
+  '<button type="button" class="btn guild-pf-b" data-gpf="' + esc(v) + '" aria-pressed="' + (GP_F.v === v) + '">' + esc(n) + '</button>').join('') + '</div>';
 function guildPickerItems(query, selected) {
-  const term = query.trim().toLocaleLowerCase();
-  const items = guildItems().filter(item => crName(item.id).toLocaleLowerCase().includes(term));
-  const spec = term ? '' : '<h5>주문 제작 · 전설 물고기 · 작물</h5><div class="guild-picker-items">' + Object.entries(GS_KINDS).map(([k, [i, n]]) =>
+  const term = query.trim().toLocaleLowerCase(), F = GP_F.v;
+  const items = F === 'spec' ? [] : guildItems().filter(item => (!F || item.type === F) && crName(item.id).toLocaleLowerCase().includes(term));
+  const spec = term || (F && F !== 'spec') ? '' : '<h5>주문 제작 · 전설 물고기 · 작물</h5><div class="guild-picker-items">' + Object.entries(GS_KINDS).map(([k, [i, n]]) =>
     '<button type="button" class="btn guild-pick-row" data-x="choose-spec" data-kind="' + k + '" aria-pressed="' + (gsParse(selected)?.k === k) + '"><span class="guild-icon gs-ic">' + i + '</span><span class="guild-food-info">' + n + '<small class="guild-food-fx">' + (gsLg(k) ? '종류를 고르거나 아무 종류로 주문' : '원하는 등급 범위와 대표 옵션 1개로 주문') + '</small></span></button>').join('') + '</div>';   // 2026-12-03 사용자
   if (!items.length) return spec || '<p role="status">검색 결과가 없어요.</p>';
-  return spec + ['원물', '전리품', '보스 소재', '가공품', '요리'].map(type => {
+  return spec + GP_TYPES.map(type => {
     const group = items.filter(item => item.type === type);
     if (!group.length) return '';
     return '<h5>' + type + '</h5><div class="guild-picker-items">' + group.map(item =>
@@ -16002,7 +16009,7 @@ function openGuild(b) {
         '<button type="button" class="btn main" data-x="gs-send"' + (n === q ? '' : ' disabled') + '>' + (n === q ? '골라 둔 ' + fmtN(q) + '개 제출하고 보상 받기' : fmtN(q) + '개를 골라 주세요') + '</button></section>'; })() : '';
     const body = notice + (gsSub ? gsBody : reward ? rewardBody : tab === 'post' ? (picking
       ? '<section class="guild-picker"><div class="guild-picker-head"><h4>의뢰 품목 고르기</h4><button type="button" class="btn" data-x="close-picker">돌아가기</button></div>' +
-        '<label class="guild-picker-search">품목 검색<input type="search" placeholder="이름으로 검색"></label>' +
+        '<label class="guild-picker-search">품목 검색<input type="search" placeholder="이름으로 검색"></label>' + guildPickerChips() +
         '<div class="guild-picker-results">' + guildPickerItems('', selected) + '</div></section>'
       : guildPostForm(selected))
       : (tab === 'history' ? historyError : error) ? '<p role="status">의뢰를 불러오지 못했어요.</p>'
@@ -16022,6 +16029,7 @@ function openGuild(b) {
         if (search) {
           const results = el.querySelector('.guild-picker-results');
           search.addEventListener('input', () => { results.innerHTML = guildPickerItems(search.value, selected); });
+          el.querySelectorAll('[data-gpf]').forEach(bt => bt.addEventListener('click', ev => { ev.stopPropagation(); GP_F.v = bt.dataset.gpf; el.querySelectorAll('[data-gpf]').forEach(x => x.setAttribute('aria-pressed', String(x === bt))); results.innerHTML = guildPickerItems(search.value, selected); results.scrollIntoView?.({ block: 'nearest' }); }));
           if (matchMedia('(pointer:fine)').matches) search.focus({ preventScroll: true });
         }
         if (returnToChoice) {
