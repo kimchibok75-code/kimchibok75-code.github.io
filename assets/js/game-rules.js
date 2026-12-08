@@ -385,7 +385,8 @@ export const EVENT_SHOP = { bingo: { coin: 'bgc', cost: 30, keys: ['bingom', 'jk
   { k: 'cgold', n: '골드 1.5배 쿠폰', img: 'ev-cgold', cost: 10, min: 30, cpn: 'gold' },
   { k: 'rs1', n: '허름한 옵션 변경권', img: 'rs1', cost: 10, rs: 1 },
   { k: 'rs2', n: '평범한 옵션 변경권', img: 'rs2', cost: 40, rs: 2 },
-  { k: 'lbox', n: '랜덤 전리품 상자', emo: '🎁', cost: 10, lbox: 1 }] } };   // 2026-12-02 사용자: 전리품 1종류 10개 (룰렛, 결과는 살 때 서버가 정함)   // 2026-11-24 사용자: 이벤트 코인 허름한 10 · 평범한 40
+  { k: 'lbox', n: '랜덤 전리품 상자', emo: '🎁', cost: 10, lbox: 1 },
+  { k: 'pbox', n: '랜덤 가공품 상자', emo: '📦', cost: 10, pbox: 1 }] } };   // 2026-12-08 사용자: 공방 · 세공소 가공품 한 종류 (game-life PROC_BOX)   // 2026-12-02 사용자: 전리품 1종류 10개 (룰렛, 결과는 살 때 서버가 정함)   // 2026-11-24 사용자: 이벤트 코인 허름한 10 · 평범한 40
 // 쿠폰 효과: 저장 life.cpn = { exp: 끝나는 시각, gold: 끝나는 시각 }. 분수 버프와 따로라 같이 받음
 export const COUPONS = { exp: { n: '전체 경험치 1.5배 쿠폰', s: 'EXP ×1.5', img: 'ev-cexp', fx: { expP: 50 } }, gold: { n: '골드 1.5배 쿠폰', s: 'GOLD ×1.5', img: 'ev-cgold', fx: { goldP: 50 } } };
 export const cpnLeft = (c, k, now = Date.now()) => Math.max(0, (c.life?.cpn?.[k] || 0) - now);

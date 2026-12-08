@@ -13,7 +13,7 @@ import { canHouseD } from '../../assets/js/game-dong.js';
 import { marketResaleReview } from './market-review.js';
 import { guildBoard, guildAction, guildHistory, guildNotice, guildPrice } from './guild.js';
 import { mkListH, mkCancelH, mkRepriceH, mkBuyH, mkClaimH, mkDevItemH, mkBrowse, mkMine, mkStats, mkRecentTrades, mkRecentUnitPrice, mkTick, mkSettings, mkSettingsSave, mkRestoreBlock, MK_GUARD_MSG, mkBrowseReset } from './market.js';   // 2026-11-25 경매장 (생활 3단계)
-import { lootBoxRoll, matAdd, gatherSec, lifeState, matQty, MAT_BY, LIFE_ON, LIFE_XP_EACH, lifeGain, lifeGainAll, lifeMigrate, craftRetro, gatherRare, rollPearl, rollFiber, saverRare, TOOL_KIND, toolNext, toolPay, LSK_PARTS, LSKINS, lskKey, lskOwn, lskRoll, lskAchClaim, lskTrade, lskGrant, lskTrack, lskMissionClaim, LIFE2 as LIFE2S, LIFE_SK, LXP_MAX, m2Loot, m2LootCalc, lifeLv } from '../../assets/js/game-life.js';   // 2026-11-25 생활 레벨
+import { lootBoxRoll, procBoxRoll, matAdd, gatherSec, lifeState, matQty, MAT_BY, LIFE_ON, LIFE_XP_EACH, lifeGain, lifeGainAll, lifeMigrate, craftRetro, gatherRare, rollPearl, rollFiber, saverRare, TOOL_KIND, toolNext, toolPay, LSK_PARTS, LSKINS, lskKey, lskOwn, lskRoll, lskAchClaim, lskTrade, lskGrant, lskTrack, lskMissionClaim, LIFE2 as LIFE2S, LIFE_SK, LXP_MAX, m2Loot, m2LootCalc, lifeLv } from '../../assets/js/game-life.js';   // 2026-11-25 생활 레벨
 const LM_GEM = new Set(['gold_ore', 'quartz', 'amethyst', 'ruby', 'sapphire', 'emerald', 'diamond']);   // 2026-11-25 이집트 미션: 금광석 · 보석 채집
 // 생활 도구 스킨을 처음 얻으면 마을 소식 (중복은 알리지 않음)
 const lskChron = (user, L) => { const f = (L || []).find(x => x.new); if (!f) return undefined; const S = LSKINS.find(s => s.id === f.set), P = LSK_PARTS.find(p => p[0] === f.part); return ['lskin', `${S?.n || f.set} ${P?.[1] || f.part}을(를) 얻었어요! 🎉`]; };
@@ -1530,6 +1530,7 @@ const GAME = {
       c.life[S.coin] = have - it.cost; const r = { ev: k, log: ['event-buy', k] };
       if (k === 'pouch') { r.gold = progressRewardGold(c, 'pouch'); c.gold += r.gold; cntAdd(c, 'eventG', r.gold); }
       else if (it.lbox) { const P = b._lb ||= lootBoxRoll(); r.lbox = { ...P, got: matAdd(c, P.k, P.n) ? P.n : 0 }; c.life.lbox = { at, k: P.k, n: P.n }; cntAdd(c, 'lbox'); r.log = ['event-lbox', `${P.k}×${P.n}`]; }   // 2026-12-02 결과는 사는 순간 정해지고 바로 가방에 (화면 룰렛은 보여 주기만)
+      else if (it.pbox) { const P = b._pb ||= procBoxRoll(); r.pbox = { ...P, got: matAdd(c, P.k, P.n) ? P.n : 0 }; cntAdd(c, 'pbox'); r.log = ['event-pbox', `${P.k}×${P.n}`]; }   // 2026-12-08 랜덤 가공품 상자 (결과는 사는 순간)
       else if (it.rs) { const s = c.life.rsc = { ...(c.life.rsc || {}) }; s[it.rs] = (s[it.rs] || 0) + 1; r.rs = it.rs; r.rsn = s[it.rs]; }   // 옵션 변경권 1장
       else { const cp = c.life.cpn = { ...(c.life.cpn || {}) }; cp[it.cpn] = Math.max(cp[it.cpn] || 0, at) + it.min * 60e3; r.until = cp[it.cpn]; }
       return r;

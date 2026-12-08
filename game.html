@@ -4104,6 +4104,10 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
 .abpop .abp-it i { font-style: normal; font-weight: 800; font-size: 16px; color: #9a6a00; }
 .abpop .abp-ic { width: 34px; height: 34px; object-fit: contain; flex: none; }
 .abpop .abp-x { margin: 8px 0 0; font-size: 13px; color: #2f7d4a; text-align: center; }
+
+/* ───── 2026-12-08 랜덤 가공품 상자 룰렛 (pb-) ───── */
+.lr-c.pb-n { box-shadow: inset 0 0 0 3px #3d8f55; } .lr-c.pb-r { box-shadow: inset 0 0 0 3px #3b6fd6; } .lr-c.pb-l { box-shadow: inset 0 0 0 3px #d08a12; background: #fff3d6; }
+.pb-tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 800; color: #fff; background: var(--pc); vertical-align: 2px; }
 </style>
 </head>
 <body>
@@ -4491,7 +4495,7 @@ import { evalOf, craftXp, QUALS, qtyMaxOf, RECIPES, REC_BY as REC_BY_C, ACC_BY a
 import { accSum, ACC_OPT, ACC_OPTS, accOptsOf, ACC_SLOTS, accCap, accCapMul, accSlotsOpen, FOOD_BY, FOOD_LIST, FOOD_MIN, foodOn, foodsOn, foodMin, FOOD_SLOTS, LURES, LURE_KINDS, lureOn, lureUseCheck, lureLeft, lureSt, lureName } from './assets/js/game-rules.js?v=__BUILD__';
 import { GUILD_MAX_QTY, GUILD_MAX_GOLD, GUILD_TITLE_MAX, guildDefaultTitle, guildItems, guildQty, guildItem, gsParse, gsName, gsMake, GS_KINDS, gsGrades, gsTpls, GS_OPTS, GS_MAX_QTY, gsMatchInst, gsMatchLd } from './assets/js/game-guild.js?v=__BUILD__';
 import { DROP_KILL } from './assets/js/game-life.js?v=__BUILD__';
-import { LOOT_BOX, lootBoxList, LIFE6, PREP_FISH, PREP_CROP, prepOfItem, INGS, lifeLv } from './assets/js/game-life.js?v=__BUILD__';   // 2026-11-25 6단계 요리
+import { LOOT_BOX, lootBoxList, PROC_BOX, PROC_GRADE, LIFE6, PREP_FISH, PREP_CROP, prepOfItem, INGS, lifeLv } from './assets/js/game-life.js?v=__BUILD__';   // 2026-11-25 6단계 요리
 import { LDISH, LDISH_N, LDISH_BY, LD_ING, LD_MEH, LD_MEH_K, ldHidden, ldKey, ldScore, ldGrade, ldGradeOdds, GOURMET, GM_KEYS, GM_LIFE, gmApply, gmFx, gmCap, ldMul, LD_FX } from './assets/js/game-legend.js?v=__BUILD__';   // 2026-11-27 전설 요리
 import { roomOf, FURN_BY as FURN_BY_H, FURNS, FURN_FX, FURN_LIFE, FURN_COMBAT, FURN_QMUL, furnCheck, furnFx, furnImg, furnDim, furnRot, furnFlip, furnCanRot, HOUSE_ROOMS, furnOpt, furnOptVal } from './assets/js/game-house.js?v=__BUILD__';   // 2026-11-25 5단계 하우징   // 2026-11-25 장신구 효과
 import { MK_F0, MK_FULL, MK_SLOT_N, mkAccSlot, MK_OPTS, mkFilter, mkSearchText, mkFActive, mkFNorm, NPC_MK, MK, MK_CATS, mkSlots, mkStackOk, mkCatOf, mkValue, mkMarginMax, mkPrice, mkChance, mkName, QUAL, MK_DISC, mkLg } from './assets/js/game-market.js?v=__BUILD__';   // 2026-11-25 경매장   // 생활 도구 스킨 위치표 (life-art.py가 만듦)   // 2026-11-25 생활 레벨
@@ -10102,6 +10106,18 @@ const DUNGEONS = [
   { id: 'loot', cls: 'ld', i: '<img class="dg-im" src="assets/img/town/item-drop_plain.webp?v=__BUILD__" alt="">', n: '전리품 던전', d: `해금된 사냥터 몬스터 ${LOOTDG.sec}초 · 일반 몬스터 전리품 ${Math.round(DROP_KILL.p * LOOTDG.mul * 100)}% · ${LOOTDG.waves.join('초 · ')}초에 보스 ${LOOTDG.bossN}마리씩`, tag: () => `티켓 ${ldLeft()} / ${GOLD_DG.tixMax}장` },   // 2026-12-02 사용자
 ];
 // 2026-12-02 사용자: 🎁 랜덤 전리품 상자 룰렛 (결과는 이미 서버가 정해서 가방에 넣음 → 보여 주기만, 껐다 켜도 문제 없음)
+// 📦 2026-12-08 랜덤 가공품 상자: 확률 설명 · 룰렛 (결과는 서버가 정함, 룰렛은 보여 주기만)
+const procBoxTip = () => { const L = PROC_BOX.list, tot = L.reduce((a, x) => a + x[2], 0);
+  return Object.entries(PROC_GRADE).map(([g, [gn]]) => { const R = L.filter(x => x[1] === g); return `【${gn} ${+(R.reduce((a, x) => a + x[2], 0) / tot * 100).toFixed(1)}%】\n` + R.map(([id, , p, a, z]) => `${MAT_BY[id]?.n || id} ${a === z ? a : `${a}~${z}`}개 · ${+(p / tot * 100).toFixed(2)}%`).join('\n'); }).join('\n'); };
+function procRoulette(R) {
+  const L = PROC_BOX.list, gOf = k => L.find(x => x[0] === k)?.[1] || 'c', N = 34, pick = () => { const tot = L.reduce((a, x) => a + x[2] ** .5, 0); let y = Math.random() * tot; for (const x of L) { if ((y -= x[2] ** .5) < 0) return x[0]; } return L[0][0]; };
+  const strip = Array.from({ length: N }, (_, i) => (i === N - 3 ? R.k : pick()));
+  openModal(`<h3>📦 랜덤 가공품 상자</h3><div class="lr-win"><div class="lr-strip">${strip.map(k => `<span class="lr-c pb-${gOf(k)}">${matImg(k, 'lr-ic')}</span>`).join('')}</div><i class="lr-mark"></i></div><p class="lr-res" hidden></p><button class="btn main" data-close>확인</button>`);
+  const st = $('#modal .lr-strip'), res = $('#modal .lr-res'); if (!st) return; const W = 76, end = (N - 3) * W - (st.parentElement.clientWidth / 2 - W / 2);
+  st.style.transform = 'translateX(0)'; requestAnimationFrame(() => requestAnimationFrame(() => { st.style.transition = 'transform 3.2s cubic-bezier(.12,.75,.15,1)'; st.style.transform = `translateX(${-end}px)`; }));
+  const G = PROC_GRADE[R.g] || PROC_GRADE.c;
+  sfx('click'); setTimeout(() => { if (!res.isConnected) return; res.hidden = false; res.innerHTML = `${matImg(R.k, 'hl-ic')} <b>${esc(MAT_BY[R.k]?.n || R.k)} ×${nf(R.n)}</b> <span class="pb-tag" style="--pc:${G[1]}">${G[0]}</span>${R.got ? '' : '<br><small>재료 가방 종류 칸이 꽉 차서 넘친 곳에 보관했어요</small>'}`; sfx(R.g === 'l' || R.g === 'r' ? 'levelup' : 'coin'); emote(me, '🎉'); }, 3300);
+}
 function lootRoulette(R) {
   const L = lootBoxList(), all = [...L.normal, ...L.boss], N = 34, strip = Array.from({ length: N }, (_, i) => (i === N - 3 ? R.k : all[Math.floor(Math.random() * all.length)]));
   openModal(`<h3>🎁 랜덤 전리품 상자</h3><div class="lr-win"><div class="lr-strip">${strip.map(k => `<span class="lr-c${L.boss.includes(k) ? ' boss' : ''}">${matImg(k, 'lr-ic')}</span>`).join('')}</div><i class="lr-mark"></i></div><p class="lr-res" hidden></p><button class="btn main" data-close>확인</button>`);
@@ -22196,7 +22212,7 @@ function eventSheet(b, keep) {
     const st = own ? chip('✔ 가짐', 'up') : bbtn('buy:' + k, have >= S.cost ? '사기' : `${S.cost - have}개 모자람`, `🎱 ${S.cost}`, { main: have >= S.cost, dis: have < S.cost });
     return `<li class="bs-row fk-row${own ? ' own' : ''}"><span class="bs-ri fk-ic"><canvas data-k="${k}"></canvas></span><div><b class="t">${it.n}</b><div class="cs">${chip(kindOf(k))}${chip(fxText(it.fx || {}), 'up')}</div></div><div class="bs-act">${st}</div></li>`; };
   const useRow = it => { const ok = have >= it.cost, cp = it.cpn && cpnLeft(me, it.cpn);   // 2026-11-21 쓰는 물건 (사면 바로 효과)
-    const d = it.lbox ? chip('🎰 룰렛을 돌려 전리품 한 종류를 10개 받아요', 'up') + chip(`일반 전리품 ${Math.round((1 - LOOT_BOX.boss) * 100)}% · 보스 전리품 ${Math.round(LOOT_BOX.boss * 100)}%`) : it.rs ? chip(`🔄 ${RSCROLL[it.rs].d} · 대장간 → 옵션 변경에서 써요`, 'up') + chip(`가진 것 ${rsHave(it.rs)}장`) : it.k === 'pouch' ? chip(`💰 지금 받으면 ${goldTxt(progressRewardGold(me, 'pouch'))} (캐릭터 레벨 기준)`, 'up') : chip(`${it.min}분 동안 ${it.cpn === 'exp' ? '전체 경험치' : '골드'} ×1.5`, 'up') + (cp ? chip(`⏳ ${fmtLeft(Math.ceil(cp / 1000))} 남음 · 사면 ${it.min}분 늘어나요`, 'gold') : '');
+    const d = it.pbox ? chip('🎰 룰렛을 돌려 공방 · 세공소 가공품 한 종류를 받아요', 'up') + chip(`흔함 · 보통 · 희귀 · 전설 확률 ${itip(procBoxTip())}`) : it.lbox ? chip('🎰 룰렛을 돌려 전리품 한 종류를 10개 받아요', 'up') + chip(`일반 전리품 ${Math.round((1 - LOOT_BOX.boss) * 100)}% · 보스 전리품 ${Math.round(LOOT_BOX.boss * 100)}%`) : it.rs ? chip(`🔄 ${RSCROLL[it.rs].d} · 대장간 → 옵션 변경에서 써요`, 'up') + chip(`가진 것 ${rsHave(it.rs)}장`) : it.k === 'pouch' ? chip(`💰 지금 받으면 ${goldTxt(progressRewardGold(me, 'pouch'))} (캐릭터 레벨 기준)`, 'up') : chip(`${it.min}분 동안 ${it.cpn === 'exp' ? '전체 경험치' : '골드'} ×1.5`, 'up') + (cp ? chip(`⏳ ${fmtLeft(Math.ceil(cp / 1000))} 남음 · 사면 ${it.min}분 늘어나요`, 'gold') : '');
     return `<li class="bs-row ev-row"><span class="bs-ri ev-ic">${it.emo ? `<b class="ev-emo">${it.emo}</b>` : `<img src="assets/img/town/${it.img}.webp?v=__BUILD__" alt="">`}</span><div><b class="t">${it.n}</b><div class="cs">${d}</div></div><div class="bs-act">${bbtn('use:' + it.k, ok ? '사기' : `${it.cost - have}개 모자람`, `🎱 ${it.cost}`, { main: ok, dis: !ok })}</div></li>`; };
   bsOpen(b, { tag: '이벤트 코인으로 물건을 바꿔요', tabs: EV_TABS, tab,
     body: `<div class="bs-card hero"><div class="ev-have"><h4>🟡 이벤트 코인</h4>${bbtn('src', S_EVSRC.open ? '획득처 닫기' : '📍 획득처 보기')}<span class="evh-n">${fmtN(have)}<small>개</small></span></div>${S_EVSRC.open ? `<ul class="ev-src">${EV_SRC.map(([a, b2]) => `<li><b>${a}</b> · ${b2}</li>`).join('')}</ul>` : ''}</div>
@@ -22206,8 +22222,9 @@ function eventSheet(b, keep) {
     async x => {
       if (x === 'src') { S_EVSRC.open = !S_EVSRC.open; reopen?.(); return; }
       if (x.startsWith('use:')) { const it = S.items.find(q => q.k === x.slice(4)); if (!it) return;
-        if (!await ask(`${it.n}을(를) 이벤트 코인 ${it.cost}개로 살까요? ${it.lbox ? '룰렛을 돌려 전리품 한 종류를 10개 받아요 (결과는 사는 순간 정해져요)' : it.rs ? '대장간 → 옵션 변경에서 쓸 수 있어요' : `사면 바로 ${it.k === 'pouch' ? '골드를 받아요' : `${it.min}분 동안 효과가 붙어요`}`}.`, { title: '🎁 이벤트 상점', ok: '사기' })) return;
+        if (!await ask(`${it.n}을(를) 이벤트 코인 ${it.cost}개로 살까요? ${it.pbox ? '룰렛을 돌려 가공품 한 종류를 받아요 (결과는 사는 순간 정해져요)' : it.lbox ? '룰렛을 돌려 전리품 한 종류를 10개 받아요 (결과는 사는 순간 정해져요)' : it.rs ? '대장간 → 옵션 변경에서 쓸 수 있어요' : `사면 바로 ${it.k === 'pouch' ? '골드를 받아요' : `${it.min}분 동안 효과가 붙어요`}`}.`, { title: '🎁 이벤트 상점', ok: '사기' })) return;
         const j = await act('/api/event/buy', { k: it.k }); if (!j?.ev) return;
+        if (j.pbox) { logAct(`📦 랜덤 가공품 상자: ${MAT_BY[j.pbox.k]?.n || j.pbox.k} ×${j.pbox.n}`); return procRoulette(j.pbox); }
         if (j.lbox) { logAct(`🎁 랜덤 전리품 상자: ${MAT_BY[j.lbox.k]?.n || j.lbox.k} ×${j.lbox.n}`); return lootRoulette(j.lbox); }
         if (j.rs) toast(`🔄 ${RSCROLL[j.rs].n} 1장 샀어요! (가진 것 ${j.rsn}장)`); else if (j.gold) toast(`💰 골드 주머니를 열었어요! +${goldTxt(j.gold)}`); else toast(`🎟️ ${it.n} 사용! ${COUPONS[it.cpn].s} · ${fmtLeft(Math.ceil((j.until - Date.now()) / 1000))} 남음 (위쪽에 보여요)`);
         emote(me, '🎉'); sfx('levelup'); logAct(`이벤트 코인 상점: ${it.n}`); syncBars?.(); reopen?.(); return; }

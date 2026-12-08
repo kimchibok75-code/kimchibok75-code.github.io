@@ -322,6 +322,20 @@ export const dropP = D => D.pN * ((DROP_TICK.min + DROP_TICK.max) / 2) / D.roll;
 export const LOOT_BOX = { n: 10, boss: .15 };
 export const lootBoxList = () => ({ normal: Object.values(DROPS).map(d => d.normal), boss: Object.values(DROPS).map(d => d.boss) });
 export function lootBoxRoll(rnd = Math.random) { const L = lootBoxList(), b = rnd() < LOOT_BOX.boss, A = b ? L.boss : L.normal; return { k: A[Math.floor(rnd() * A.length) % A.length], n: LOOT_BOX.n, boss: b ? 1 : 0 }; }
+// 📦 2026-12-08 사용자: 랜덤 가공품 상자 (이벤트 상점, 코인 10개) — 공방 · 세공소 가공품 한 종류 (확률표 임시)
+//   등급 흔함 45 · 보통 35 · 희귀 15 · 전설 5%. 같은 등급 안은 고르게(전설만 특수 주괴 3 · 다이아 2). 개수 = 쓰는 양 · 귀한 정도로 정함 (흔한 것은 많이, 귀한 것은 1~2개)
+export const PROC_BOX = { cost: 10, list: [
+  // [재료 id, 등급, 확률 %, 최소, 최대]
+  ['plank', 'c', 15, 200, 400], ['brick', 'c', 15, 150, 300], ['ingot', 'c', 15, 15, 30],
+  ['fine_plank', 'n', 7, 8, 15], ['leather', 'n', 7, 4, 8], ['cloth', 'n', 7, 4, 8], ['cut_quartz', 'n', 7, 6, 12], ['fine_ingot', 'n', 7, 3, 6],
+  ['special_plank', 'r', 2.5, 2, 4], ['cut_amber', 'r', 2.5, 2, 4], ['cut_amethyst', 'r', 2.5, 2, 3], ['cut_ruby', 'r', 2.5, 1, 2], ['cut_sapphire', 'r', 2.5, 1, 2], ['cut_emerald', 'r', 2.5, 1, 2],
+  ['special_ingot', 'l', 3, 1, 1], ['cut_diamond', 'l', 2, 1, 1]] };
+export const PROC_GRADE = { c: ['흔함', '#8a8f98'], n: ['보통', '#3d8f55'], r: ['희귀', '#3b6fd6'], l: ['전설', '#d08a12'] };
+export function procBoxRoll(rnd = Math.random) {
+  const L = PROC_BOX.list, tot = L.reduce((a, x) => a + x[2], 0); let y = rnd() * tot, o = L[L.length - 1];
+  for (const x of L) { if ((y -= x[2]) < 0) { o = x; break; } }
+  return { k: o[0], g: o[1], n: o[3] + Math.floor(rnd() * (o[4] - o[3] + 1)) };
+}
 export const DROP_KILL = { p: .003, pB: .5 };
 // 사냥 시작 시각과 몬스터 종류별 처치 순서로 드롭을 결정한다.
 export function dropHash(seed, key, i) {
