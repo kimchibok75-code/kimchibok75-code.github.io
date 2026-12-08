@@ -31,6 +31,9 @@ const UPG = ECON_V2 ? [['make_up_fine_plank', 'make_fine_plank', { plank: 30, wo
 // 2026-11-25 6단계 (GPT 4번): 비싼 원물 대체 제작법 = 개당 원가가 정규 제작법의 1.0~1.25배가 되게 수량 조정 (바뀐 재료 값 기준)
 const ALT_FIX = { make_ingot_iron: { in: { iron: 4 }, qty: 2 }, make_fine_ingot_gold: { qty: 2 }, make_cloth_drop_mine: { qty: 8 }, make_special_plank_gold: { in: { gold_wood: 1 }, qty: 3 } };
 if (ECON_V2) for (const r of RECIPES) if (ALT_FIX[r.id]) Object.assign(r, ALT_FIX[r.id], { alt: 1 });
+// 2026-12-08 사용자: 일반 판자 · 일반 주괴(구리 · 철광석) · 벽돌 가공 속도 2배 (시간 절반 → 직접 주문 · 알바 모두)
+export const FAST2 = new Set(['make_plank', 'make_ingot', 'make_ingot_iron', 'make_brick']);
+for (const r of RECIPES) if (FAST2.has(r.id)) r.sec = r.sec / 2;
 export const UPG_IDS = new Set(UPG.map(u => u[0]));
 for (const [id, base, inn, fee] of UPG) { const B = RECIPES.find(r => r.id === base); if (!B) continue; const from = Object.keys(inn)[0];
   RECIPES.push({ ...B, id, in: inn, fee, sec: 20, n: `${MAT_BY[B.out]?.n || B.out} (${MAT_BY[from]?.n || from}로 승급)`, up: 1, hunt: false }); }
@@ -77,7 +80,10 @@ export const FOOD_DEX = { per: 5, spd: 2 };
 export const foodDexN = c => { const R = c?.life?.ldr || {}, C = c?.life?.cnt || {}; return LDISH.filter(d => R[d.id]).length + FOOD_LIST.filter(F => !F.big && (C['fu_' + F.id] || C['fu_' + F.id + '_big'])).length; };
 export const foodDexMax = () => LDISH.length + FOOD_LIST.filter(F => !F.big).length;
 export const foodDexSpd = c => Math.floor(foodDexN(c) / FOOD_DEX.per) * FOOD_DEX.spd;
-export const craftTimeMul = (c, r) => (1 - CRAFT_LV.time * Math.min(100, craftLv(c, r)) / 100) / (1 + ((K => (gmFx(c)[K] || 0) + (furnFxC(c)[K] || 0) + (accFx(c)[K] || 0) + (titleFx(c)[K] || 0))(r.furn ? 'furnSpd' : r.acc ? 'accSpd' : r.bld === 'restaurant' ? 'cookSpd' : '') + (r.bld === 'restaurant' && !r.furn && !r.acc ? foodDexSpd(c) : 0)) / 100);   // 2026-12-01 미식 스펙 · 음식 도감   // 2026-12-01 미식 스펙 가구 · 장신구 · 요리 제작 속도 (가공품은 없음)
+// 2026-12-08 사용자: 가공품(공방 = 가구 제작 레벨, 세공소 = 장신구 제작 레벨) 속도 = 1 + 레벨/100 → Lv.50 1.5배 · Lv.100 2배 (예전 −30%). 가구 · 장신구 · 요리는 그대로 −30%
+export const procCraft = r => !!r && !r.uniq && !r.ld && (r.bld === 'workshop' || r.bld === 'jeweler');
+export const craftLvMul = (c, r) => { const lv = Math.min(100, craftLv(c, r)); return procCraft(r) ? 1 / (1 + lv / 100) : 1 - CRAFT_LV.time * lv / 100; };
+export const craftTimeMul = (c, r) => craftLvMul(c, r) / (1 + ((K => (gmFx(c)[K] || 0) + (furnFxC(c)[K] || 0) + (accFx(c)[K] || 0) + (titleFx(c)[K] || 0))(r.furn ? 'furnSpd' : r.acc ? 'accSpd' : r.bld === 'restaurant' ? 'cookSpd' : '') + (r.bld === 'restaurant' && !r.furn && !r.acc ? foodDexSpd(c) : 0)) / 100);   // 2026-12-01 미식 스펙 · 음식 도감   // 2026-12-01 미식 스펙 가구 · 장신구 · 요리 제작 속도 (가공품은 없음)
 export const cookMoreP = c => CRAFT_LV.cookMore * Math.min(100, lifeState(c).cook.lv) / 100;
 // 경험치 (한 번 만들 때): 원가^0.4 × 분야 배율 → 보통 가구 약 120 · 장신구 약 330 · 요리 약 70 · 가공품은 30%
 export const craftXp = r => { if (r.ld) return CRAFT_LV.ldXp; const k = r.uniq ? recSk(r) : r.bld === 'restaurant' ? 'cook' : 'proc'; return Math.max(1, Math.round(Math.pow(recB(r) / (r.uniq ? 1 : 1), .4) * CRAFT_LV.xp[k])); };
