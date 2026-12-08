@@ -20989,6 +20989,18 @@ function svLifeHtml(g, sec) {
     ${note ? `<div class="sv2-ns">${note}</div>` : ''}
     <button class="btn main sv2-ok" data-close>좋아요</button></div>`;
 }
+// 🧪 2026-12-08 사용자: 화면 보호기 결과 창 검사 버튼 (테스트 서버만, 가상 정보 · 임시). 누를 때마다 자동 생활 → 카페 알바만 → 꽉 참 경고 순서
+const SVT = { i: 0, list: [
+  { gold: 1245000, lx: { fish: 1200, farm: 800, wood: 800, mine: 620 }, up: 1, fish: 128, crop: 64, wood: 420, stone: 310, mat: { fine_wood: 3, sap: 8, copper: 12, amber: 1, resin: 4, iron: 6 }, fishKeep: 12, cropKeep: 4 },
+  { job: 42, guest: 188, gold: 356000, cafeUp: 17 },
+  { gold: 82000, lx: { fish: 300 }, fish: 40, mat: { pearl: 1 }, fishKeep: 40, fishFull: 1 }] };
+function svTestBtn() {
+  if (!TEST_SRV || $('#svTestBtn')) return; const b = document.createElement('button'); b.id = 'svTestBtn'; b.type = 'button'; b.textContent = '🧪 보호기 결과';
+  b.style.cssText = 'position:fixed;left:8px;bottom:120px;z-index:60;padding:6px 10px;border-radius:999px;border:1px solid #c9a227;background:#fff8e1;font:700 12px sans-serif;cursor:pointer';
+  b.addEventListener('click', e => { e.stopPropagation(); const g = SVT.list[SVT.i++ % SVT.list.length]; closeModal?.(); openModal(svLifeHtml(g, 5520)); });
+  document.body.append(b);
+}
+setTimeout(svTestBtn, 2000);
 async function svWake() {
   if (!SV.on) return; SV.on = false; SV.byHide = false; SV.quiet = false; SV.wakeAt = performance.now(); netSend({ t: 'sv', on: 0 }); clearInterval(SV.beatT); clearInterval(SV.tick);
   const k = SV.k, h = { ...SV.hunt }, tix0 = SV.tix || 0; $('#saver').hidden = true; document.body.classList.remove('saver'); SV.input = performance.now();
