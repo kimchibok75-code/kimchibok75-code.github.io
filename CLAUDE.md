@@ -4,6 +4,8 @@
 > 마지막 정리: 2026-11-23 (사무실에서 이어서 작업하는 방법 정리 → 아래 "새 컴퓨터(사무실 등)에서 시작할 때")
 > **새 대화를 시작하면**: `git status`로 아직 안 올린 작업이 있는지 보고, 사용자가 "보관한 작업 받아 줘"라고 하면 아래 '집 ↔ 사무실 주고받기'대로.
 >
+> **2026-12-09 밤 사이트만 다시** (Pages 46569c08 · 지문 c5d265b4): 황금 던전 자동 입장이 쓰러져 끝나면 멈추던 것 → `gdFinish`의 autoNext = GDA.on && !R.quit
+>
 > **2026-12-09 밤 집에서 조용히 (업데이트 소식 없음)** (Worker 2c0f96d6-360f-4aa1-a8da-ef27f9d1e710 · Pages f3db5bf5 · 지문 c40f8ac6 · 배포 전 D1 북마크 00000392-00031e66-0000513c-d81ba5e691ab56ca891b815c496a9856): ⚠️ **사무실이 오늘 push 없이 사이트(a0cffad1, 빌드 e13b8093) · 게임 서버(11:58 KST)를 올렸음** → 집에서 git 코드로 사이트를 덮어 어제 버전으로 돌아가는 사고(Pages 86587cbe) → 대시보드 롤백 7c27202d. 사이트는 배포본에서 되살려 git에 넣음(d12a415, 지문 재계산 일치). **게임 서버 src는 아직 사무실 변경이 git에 없음** → 이번 서버 배포는 git src가 아니라 '배포본 번들 + 고침' (`%TEMP%/wkdep`, wrangler.toml main=index.js no_bundle). **사무실 서버 코드를 push하기 전엔 game-worker에서 그냥 wrangler deploy 하지 말 것** (사무실 서버 작업이 사라짐). 사무실 push 때 합칠 고침: /api/gather '너무 빨라요' = `L.gTat` 평균 속도(GCRA, 1.5배 봐줌) · /api/job/start = `gatherAreaLeaveAll`(gather-area.js) · 화면 `gatherTry`(429면 0.7초 뒤 3번) · 텃밭 `cropPlant` k 0~1
 >
 > **2026-12-09 조용히 사이트만 (업데이트 소식 없음)** (Pages 86587cbe · 지문 ed6d5848): 빈ㅡ이 휴대폰 '타원 크기 음수' 오류로 맵이 덜 그려지던 것 = 텃밭 작물 자란 정도 k가 심은 시각이 srvNow보다 앞서면 음수 → `cropPlant` · drawPlots · sunPlotsDraw에서 0~1로 자름
