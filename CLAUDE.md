@@ -4,6 +4,8 @@
 > 마지막 정리: 2026-11-23 (사무실에서 이어서 작업하는 방법 정리 → 아래 "새 컴퓨터(사무실 등)에서 시작할 때")
 > **새 대화를 시작하면**: `git status`로 아직 안 올린 작업이 있는지 보고, 사용자가 "보관한 작업 받아 줘"라고 하면 아래 '집 ↔ 사무실 주고받기'대로.
 >
+> **2026-12-09 조용히 사이트만 (업데이트 소식 없음)** (Pages 86587cbe · 지문 ed6d5848): 빈ㅡ이 휴대폰 '타원 크기 음수' 오류로 맵이 덜 그려지던 것 = 텃밭 작물 자란 정도 k가 심은 시각이 srvNow보다 앞서면 음수 → `cropPlant` · drawPlots · sunPlotsDraw에서 0~1로 자름
+>
 > **2026-12-08 조용히 사이트만 (업데이트 소식 없음)** (Pages b075d991 · 지문 d0548122): 채집 구역 4곳 모두 빙고 · 점프 · 잭팟 레이드에 갔다 와도 그 구역 그 자리로 = game.html `gatherRemember(keep)` (cbt-raidgather, 빙고 · 점프 · 잭팟은 keep = 마을에서 새로 고쳐 다시 들어와도 안 지움), 돌아가는 중 아이콘 `GA_ICO`
 >
 > **2026-12-08 #122 v5 배포 = 💬 서바이버즈 마을 채팅 (사이트만)** (Pages 61a35bcf · 지문 2a2f2d51, 게임 서버 그대로): game-surv.js `CHAT` · `chatWire/chatTick/chatOpen/chatClose` (로비 `.sv-mchat.lob` 사냥터 명판 아래 · 게임 중 `.sv-mchat.run` 무기 칸 위 + `.sv-chatbtn` 오른쪽 아래, 열면 `R.st = 'pause'` · 닫으면 resume, svLayer에 창이 있으면 숨김), host `chatTail` = game.html `survChatTail`(#chatLog 마지막 n줄) · `chatSend` = trySend. 미니 게임 중 마을 소리 끔 = game-sound.js `SFXG.mute` (서바이버즈 소리는 sfx(k, a, true)) · 채집 구역 보호기 계산 200ms · 409 보호기 안내 숨김. `showAway` · `showMaint`가 `survYield()` (다른 기기 이어받으면 판 저장 후 닫기, `svStopQuiet`). 테스트 서버만 미니 게임 중 5초마다 가상 채팅 (`FAKE_CHAT`, 화면에만)
