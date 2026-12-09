@@ -385,6 +385,7 @@ body.hunting .gather-board { display: none !important; }
 .rs-ti { width: 46px; height: 46px; object-fit: contain; } .rs-tile b { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; } .rs-tile small { font-size: 11px; } .rs-tile small.ok { color: #3f8a37; } .rs-tile small.no, .rs-tile small.lk { color: #8b8f86; }
 .rs-menu { overflow-y: auto; gap: 11px; }
 .rs-hero { display: flex; align-items: center; gap: 16px; padding: 14px 16px; border-radius: 12px; background: #f4ede3; }
+  .rs-tier { display: inline-block; margin: 2px 0 3px; padding: 1px 8px; border-radius: 999px; background: #efe6ff; color: #6a3fb5; font-size: 12px; font-weight: 700; }   /* 2026-12-09 사용자: 장신구 옵션 수치 배율 */
 .rs-big { width: 96px; height: 96px; object-fit: contain; flex: none; } .rs-hero h4 { margin: 0 0 6px; font-size: 26px; } .rs-hero p { margin: 0; color: var(--ink-soft); font-size: 14px; }
 .rs-menu h6 { margin: 0; font-size: 14px; font-weight: 800; }
 .rs-mats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .rs-mats > div { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 10px; background: #eef2ea; font-size: 13.5px; } .rs-mats > div span { flex: 1; min-width: 0; } .rs-mats > div.no { background: #f9e6e2; color: #c0392b; } .rs-mi { width: 22px; height: 22px; object-fit: contain; }
@@ -19802,13 +19803,13 @@ function craftOddsShow(b, tab, r) {
     const pAny = (n) => { const P = {}; const go = (left, pool, pr) => { if (!left || !pool.length) return; const t = pool.reduce((a, x) => a + x[1], 0); for (let i = 0; i < pool.length; i++) { const pi = pr * pool[i][1] / t, k = pool[i][0].id; P[k] = (P[k] || 0) + pi; if (left > 1) go(left - 1, pool.filter((_, j) => j !== i), pi); } }; go(n, W, 1); return P; };
     const any = {}; for (const [q, p] of QO) { const n = QUAL_BY[q].opts; if (!n || !p) continue; const P = n <= 4 ? pAny(n) : {}; for (const [k, v] of Object.entries(P)) any[k] = (any[k] || 0) + p * v; }
     const rows = W.slice().sort((a, b) => b[1] - a[1]).map(([o, w]) => `<tr${o.group === 'life' ? ' class="gm-lf"' : ''}><td>${o.n}</td><td class="num">${pc(w / tot)}</td><td class="num">${pc(any[o.id] || 0)}</td><td>+${fq(o.min * K)} ~ +${fq(o.max * K)}${o.unit}</td></tr>`).join('');
-    body = r ? `<div class="bs-sec">${esc(r.n)} · ${SLOT_NM[A.slot]} · ${ACC_FOCUS[focus] || ''} · 재료 등급 ×${K}</div>
+    body = r ? `<div class="bs-sec">${esc(r.n)} · ${SLOT_NM[A.slot]} · ${ACC_FOCUS[focus] || ''} · 옵션 수치 ×${K}</div>
       <div class="bs-sec">품질 <small>제작 레벨 60% + 재료 쪽 생활 레벨 40% · 전설은 제작 Lv.${CRAFT_LV.legendAt}부터</small></div><table class="ruletable"><tr><th>품질</th><th class="num">확률</th><th>옵션 수</th></tr>${qrow(q => `${QUAL_BY[q].opts}개`)}</table>
       <div class="bs-sec">옵션 ${ACC_OPTS.length}가지 <small>같은 옵션은 한 장신구에 한 번만 · ${SLOT_NM[A.slot]}에 잘 나오는 것 ×1.5 · ${focus !== 'balanced' ? `${ACC_FOCUS[focus]} 옵션 ×1.5` : '균형형은 성향 가중 없음'}</small></div>
       <table class="ruletable"><tr><th>옵션</th><th class="num">첫 옵션</th><th class="num">붙을 확률</th><th>한 줄 값</th></tr>${rows}</table>
       <p class="muted">한 줄 값은 범위 안에서 고르게 나와요. 같은 옵션은 끼면 모두 더해져요 (상한 없음). 연두색 = 생활 옵션</p>` : '<p class="cf-hint">제작법을 먼저 골라 주세요</p>';
     const all = RECIPES.filter(x => x.acc && x.bld === b.id).map(x => { const A2 = ACC_BY_C[x.out]; return `<tr><td>${esc(x.n)}</td><td>${SLOT_NM[A2.slot]}</td><td>${x.hunt ? '전투형 (사냥 소재)' : ACC_FOCUS[A2.focus] || ''}</td><td class="num">×${ACC_TIER_MUL[ACC_TIER[x.out] || 1]}</td></tr>`; }).join('');
-    body += `<details class="rs-more"><summary>모든 장신구 성향 · 재료 등급 ›</summary><table class="ruletable"><tr><th>장신구</th><th>부위</th><th>성향</th><th class="num">값 배율</th></tr>${all}</table></details>`;
+    body += `<details class="rs-more"><summary>모든 장신구 성향 · 옵션 수치 ›</summary><table class="ruletable"><tr><th>장신구</th><th>부위</th><th>성향</th><th class="num">옵션 수치</th></tr>${all}</table></details>`;
   } else {
     const F = r && FURN_BY_H[r.out], fr = F ? furnFrac(F) : 0, E = Object.entries(FURN_FX), sp = FURN_OPT_SPREAD_H;
     const rng = (D, q) => `+${fq(D[3] * fr * (1 - sp) * FURN_QMUL[q])} ~ +${fq(D[3] * fr * (1 + sp) * FURN_QMUL[q])}${D[2]}`;
@@ -19832,7 +19833,7 @@ function rsDetail(b, r, st, verb) {
   const why = !open ? `${LIFE_INFO[recSk(r)].n} Lv.${r.min}부터 만들 수 있어요` : short.length ? short.map(x => `${crName(x.id)} ${nf(x.need - x.have)}${x.id === 'gold' ? ' G' : '개'}`).join(', ') + ' 부족' : '';
   const more = O ? '' : `<details class="rs-more"><summary>경제 정보 ›</summary><dl class="cf-kv sm"><dt>기준 원가</dt><dd>${nf(B)} G</dd><dt>결과물 기준 가치</dt><dd>${nf((MAT_BY[r.out]?.v || 0) * r.qty)} G</dd><dt>경매장 24시간 판매</dt><dd>${s.s ? `${nf(s.s.q)}개` : '-'}</dd><dt>지금 매물</dt><dd>${s.o ? `${nf(s.o.q)}개 · 최저 ${nf(s.o.lo)} G` : '-'}</dd></dl></details>`;
   return `<div class="rs-card rs-menu" data-sc="rsm-${r.id}"><button type="button" class="cf-back" data-x="cback">← 목록</button>
-    <div class="rs-hero">${crIcon(r.out, 'rs-big')}<div><h4>${esc(r.n)}</h4><p>${cfDesc(r)}</p></div></div>
+    <div class="rs-hero">${crIcon(r.out, 'rs-big')}<div><h4>${esc(r.n)}</h4>${r.acc ? `<span class="rs-tier" title="이 장신구에 붙는 옵션 수치 배율 (같은 장신구면 어떤 제작법이든 같아요)">옵션 수치 ×${ACC_TIER_MUL[ACC_TIER[r.out] || 1] || 1}</span>` : ''}<p>${cfDesc(r)}</p></div></div>
     <h6>필요 재료</h6><div class="rs-mats">${mats.map(x => `<div class="${x.have < x.need ? 'no' : ''}">${crIcon(x.id, 'rs-mi')}<span>${crName(x.id)}</span><b>${nf(x.have)} / ${nf(x.need)}</b></div>`).join('')}</div>
     <div class="rs-qty"><span>${r.qty > 1 ? '횟수' : '수량'}</span><button type="button" class="cf-step" data-x="cn:-1"${N <= 1 ? ' disabled' : ''} aria-label="하나 줄이기">−</button><input type="number" class="cf-n" inputmode="numeric" min="1" max="${QM}" value="${N}" data-cfin="n" aria-label="수량"><button type="button" class="cf-step" data-x="cn:1"${N >= QM ? ' disabled' : ''} aria-label="하나 늘리기">+</button><button type="button" class="rs-q" data-x="cn:5">+5</button><button type="button" class="rs-q" data-x="cn:max"${mx ? '' : ' disabled'}>최대</button>${more}</div>
     <div class="rs-cost"><span><small>총 비용</small><b class="${gold.have < gold.need ? 'no' : ''}">${nf(gold.need)} G</b></span><span><small>총 시간</small><b>${crTime(Math.round(r.sec * N * tm))}</b>${tm < 1 ? `<i>−${Math.round((1 - tm) * 100)}%</i>` : ''}</span></div>
