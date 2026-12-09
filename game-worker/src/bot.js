@@ -8,7 +8,7 @@ import { BOT_STYLE } from './bot-style.js';
 import { LINES_G, GAMER_TAIL, gamerize } from './bot-gamer.js';   // 2026-12-05 사람 게이머 말투
 import { FIELDS, POTS, GACHA, PULL_NS, gachaCostN, gachaCap, skCostN, skAllMax, itemPower, SLOTS, ENH_COST, ENH_MAX, enhNeed, wishCost, wishReadyAt,
   HATS, EYE_SKINS, SUITS, WSKINS, HAIRS, HAIR_COLORS, TAG_COLORS, RAID, RAID_BOSS, derive, LV_CAP, itemName, guideProg, T, BADGES, hasBadge, CLASSES, AURA_SETS, auraOk, JOBS, JOB_OPEN, JOB_SK, jobOf, jobOfCls, jobReady, jobHad, jobPickCost, jobSkOk, jobKills, JOB_REQ, FISH_SHOP, HOES, FERTS, INCENSE, GEAR_LV } from '../../assets/js/game-rules.js';
-import { TOOL_KIND, toolNext } from '../../assets/js/game-life.js';
+import { TOOL_KIND, toolNext, LIFE_SK, lifeLv } from '../../assets/js/game-life.js';
 import { NODES, FISH_AT, waterIn } from '../../assets/js/game-map.js';
 import { guildItem, guildQty } from '../../assets/js/game-guild.js';
 import { canHouseD, DW, DH } from '../../assets/js/game-dong.js';
@@ -43,7 +43,7 @@ const town = (env, b) => D.toRooms(env, { act: 'bot', ...b });
 // 마을 방에 보이는 모습 (Town이 다른 사람과 같은 모양으로 보냄)
 async function show(env, u, row, S, extra = {}) {
   let L0 = {}; try { L0 = JSON.parse(row.life || '{}') || {}; } catch {}
-  const st = { gold: row.gold, cls: row.cls, job: (L0.jc?.by?.[row.cls]) || (L0.jc?.job && JOBS[L0.jc.job]?.cls === row.cls ? L0.jc.job : ''), kw: L0.cnt?.['kw_' + row.cls] || 0, rod: L0.fish?.rod || 0, lgf: L0.cnt?.legendFish || Object.keys(L0.cnt || {}).filter(k => k.startsWith('lf_')).reduce((a, k) => a + (L0.cnt[k] || 0), 0), ...(() => { let E = {}; try { E = JSON.parse(row.enh || '{}') || {}; } catch {} const v = ['sword', 'bow', 'staff', 'hat', 'armor', 'shoes'].map(k => +E[k] || 0), C = L0.cnt || {}; return { enh: v.reduce((x, y) => x + y, 0), enhM: Math.max(...v), kills: C.kills || 0, gachaG: (C.gachaG || 0) + (C.skgG || 0), enhG: C.enhG || 0, raid: C.raid || 0, fishN: C.fish || 0 }; })() };   /* 2026-12-07 '강화 얼마나 · 돈 어디 썼어 · 몇 마리 잡았어'도 진짜로 */   // 2026-12-05 '골드 얼마야 · 전직했어?'에 진짜로 대답 (Town bot-talk)
+  const st = { gold: row.gold, cls: row.cls, job: (L0.jc?.by?.[row.cls]) || (L0.jc?.job && JOBS[L0.jc.job]?.cls === row.cls ? L0.jc.job : ''), kw: L0.cnt?.['kw_' + row.cls] || 0, rod: L0.fish?.rod || 0, bait: L0.fish?.bait || 0, hoe: L0.farm?.hoe || 0, fert: L0.farm?.fert || 0, axe: Math.floor(L0.tool?.axe || 0), pick: Math.floor(L0.tool?.pick || 0), inc: L0.inc || 0, lx: Object.fromEntries(LIFE_SK.map(k => [k, lifeLv(L0.lx?.xp?.[k] || 0)])), lgf: L0.cnt?.legendFish || Object.keys(L0.cnt || {}).filter(k => k.startsWith('lf_')).reduce((a, k) => a + (L0.cnt[k] || 0), 0), ...(() => { let E = {}; try { E = JSON.parse(row.enh || '{}') || {}; } catch {} const v = ['sword', 'bow', 'staff', 'hat', 'armor', 'shoes'].map(k => +E[k] || 0), C = L0.cnt || {}; return { enh: v.reduce((x, y) => x + y, 0), enhM: Math.max(...v), kills: C.kills || 0, gachaG: (C.gachaG || 0) + (C.skgG || 0), enhG: C.enhG || 0, raid: C.raid || 0, fishN: C.fish || 0 }; })() };   /* 2026-12-09 '낚시 레벨 · 미끼 · 비료 · 도끼 몇이야'도 진짜로 (생활 장비 단계 · 생활 레벨 lx) */   /* 2026-12-07 '강화 얼마나 · 돈 어디 썼어 · 몇 마리 잡았어'도 진짜로 */   // 2026-12-05 '골드 얼마야 · 전직했어?'에 진짜로 대답 (Town bot-talk)
   const a = { id: u.id, n: u.nick, adm: 0, look: D.lookRow(row), st, x: S.x, y: S.y, tx: S.tx ?? S.x, ty: S.ty ?? S.y, hunt: !!S.hide, au: S.au ? 1 : 0, sv: S.sv ? 1 : 0, sit: -1, room2: 0, doing: S.doing || '', ...extra };
   await town(env, { op: 'set', a });
 }
@@ -455,12 +455,20 @@ export class ClaudeBot {
 //   시세 = 최근 60일 동안 사람들이 실제로 끝낸(납품된) 의뢰의 개당 보상 중간값. 완료 기록이 2건 넘는 품목만 씀 (주문 제작 x:… 는 안 함)
 //   의뢰인: 6~12시간에 한 번, 진행 중 2건까지, 수량 = 그 품목 의뢰들의 흔한 수량, 보상 = 시세 × 수량 × 0.95~1.15, 그 골드를 모을 때까지 성장에 안 씀(이틀 안에 못 모으면 접음). 받을 물건은 받고, 기한 지난 의뢰는 취소해 돌려받음
 //   수행자: 3~6시간에 한 번, 올라온 지 1시간 넘었고(사람 먼저) 가방에 이미 다 있는 의뢰만, 보상이 시세의 70% 이상일 때만 수락 → 바로 납품
+const G_UNIT_MAX = 300, G_GOLD_MAX = 3e7, G_GOLD_PCT = .2;   // 2026-12-09 한 의뢰 보상 최대 3천만 · 가진 골드의 20%까지
 const G_REF_MS = 60 * 864e5, G_NICE = v => { const m = 10 ** Math.max(0, Math.floor(Math.log10(Math.max(1, v))) - 1); return Math.max(m, Math.round(v / m) * m); };
 async function guildRef(env, botId, at) {
   const rows = (await env.DB.prepare("SELECT item, qty, gold FROM guild_orders WHERE state IN ('delivered','claimed') AND done > ? AND owner != ? AND item NOT LIKE 'x:%'").bind(at - G_REF_MS, botId).all()).results || [];
+  // 2026-12-09 사고: 장난 의뢰(목재 1개에 1억 등)가 중간값을 끌어올려 목재 9,000개에 8.6억을 걸었음
+  //   → 개당 값은 수량으로 무게를 둔 중간값 · 의뢰인 2명 이상 · 3건 이상 · 개당 값은 재료 값(v)의 300배까지
   const by = {}; for (const r of rows) if (r.qty > 0 && r.gold > 0 && guildItem(r.item)) (by[r.item] ||= []).push(r);
   const mid = a => { const b = [...a].sort((x, y) => x - y); return b[Math.floor(b.length / 2)]; }, out = {};
-  for (const [k, L] of Object.entries(by)) if (L.length >= 2) out[k] = { unit: mid(L.map(r => r.gold / r.qty)), qty: mid(L.map(r => r.qty)), n: L.length };
+  const wmid = L => { const b = L.map(r => [r.gold / r.qty, r.qty]).sort((x, y) => x[0] - y[0]), half = b.reduce((a, x) => a + x[1], 0) / 2; let a = 0; for (const [u, q] of b) if ((a += q) >= half) return u; return b.at(-1)[0]; };
+  for (const [k, L] of Object.entries(by)) {
+    if (L.length < 3 || new Set(L.map(r => r.owner)).size < 2) continue;
+    const v = guildItem(k)?.v || 0; if (!v) continue;
+    out[k] = { unit: Math.min(wmid(L), v * G_UNIT_MAX), qty: mid(L.map(r => r.qty)), n: L.length };
+  }
   return out;
 }
 export async function guildTick(env, u, S, c, t) {
@@ -486,10 +494,11 @@ export async function guildTick(env, u, S, c, t) {
   if (S.gdPlan && t - S.gdPlan.at > 2 * 864e5) { S.gdPlan = null; S.gdKeep = 0; }
   if (!S.gdPlan && t > (S.gpAt || 0) && mine.filter(o => o.state !== 'delivered').length < 2) {
     const want = items.filter(k => guildQty(c.life || {}, k) < ref[k].qty && !mine.some(o => o.item === k));   // 이미 가진 것 · 이미 의뢰 중인 것은 안 구함
-    if (want.length) { const k = pick(want), R = ref[k], qty = Math.max(1, G_NICE(R.qty)), gold = G_NICE(R.unit * qty * rnd(.95, 1.15)); if (gold >= 1e4) S.gdPlan = { k, qty, gold, at: t }; }
+    if (want.length) { const k = pick(want), R = ref[k], qty = Math.max(1, G_NICE(R.qty)), gold = G_NICE(Math.min(R.unit * qty * rnd(.95, 1.15), G_GOLD_MAX, (c.gold || 0) * G_GOLD_PCT)); if (gold >= 1e4) S.gdPlan = { k, qty, gold, at: t }; }
     S.gpAt = t + rnd(6, 12) * 3600e3;
   }
   if (!S.gdPlan) { S.gdKeep = 0; return; }
+  if (S.gdPlan.gold > G_GOLD_MAX) { S.gdPlan = null; S.gdKeep = 0; return; }   // 2026-12-09 예전에 세운 너무 큰 계획은 버림
   const P = S.gdPlan; if ((c.gold || 0) < P.gold) { S.gdKeep = P.gold; return; }
   const r = await act(env, u, '/api/guild/post', { id: crypto.randomUUID(), item: P.k, qty: P.qty, gold: P.gold }); S.gdPlan = null; S.gdKeep = 0;
   if (!r.error && chatty(S, .8)) { const C = await charOf(env, u); await say(env, u, C.row, pick([`모험가 길드에 ${guildItem(P.k)?.n} 의뢰 올렸어요! 도와주실 분~ 🙏`, `${guildItem(P.k)?.n} 구해요! 길드 의뢰판 봐 주세요 📜`, '길드에 의뢰 하나 걸어 뒀어요 ㅎㅎ 보상 넉넉히 넣었어요'])); }
