@@ -19484,8 +19484,8 @@ function cfAccDet(it, items) {
   return `<div class="jw-db" data-sc="ad"><button type="button" class="cf-adx" data-x="asel:${it.uuid}" aria-label="닫기">✕</button>
     <header class="jw-dh">${accImg(it.tpl, 'jw-big')}<div><h4>${esc(A.n || it.tpl)}</h4><p>${qTag(it.data.q)} ${SLOT_NM[t] || ''} · ${ST[st] || st}</p></div></header>
     <p class="jw-ban${worn ? ' worn' : it.data.ex ? ' ex' : ''}">${worn ? '⛔ 옵션 기간이 끝났어요 · 옵션 효과 없음 (연장하면 다시 적용)' : it.data.ex ? `⏳ 남은 옵션 기간 ${wearTxt(it.data.ex)}` : `착용 시 귀속 · 옵션 유효기간 ${WEAR.accDays}일`}${it.data.bd ? ' · 🔒 귀속됨' : ''}</p>
-    ${cmp}
     <section class="jw-opt"><h5>장신구 옵션</h5>${accOptsOf(it.data).length ? `<div class="jw-og">${accOptsOf(it.data).map(o => `<div class="jw-or"><span>${esc(ACC_OPT[o.k]?.n || o.k)}</span><b>+${fq(o.v)}${u(o.k)}</b></div>`).join('')}</div>` : '<p class="cf-hint">옵션 없음</p>'}</section>
+    ${cmp}
     <dl class="jw-kv"><dt>기준 가치</dt><dd>${nf(accV(it))} G</dd><dt>제작자</dt><dd>${esc(it.data.maker || '-')}</dd><dt>출처</dt><dd>${JW_SRC(it)}</dd></dl></div>
     <footer class="jw-df">${btns}${extB}${bragB}</footer>`;
 }
