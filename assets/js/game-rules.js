@@ -2365,7 +2365,7 @@ export const lifeExpHour = lv => Math.round(huntIdleExp(lv) * LIFE_EXP_RATE);
 //   낚시 성공 1마리(10초마다) · 채집 1번 · 카페 알바 1번(1분) · 작물 1포기 수확
 // 2026-11-25 생활 대개편 (life 브랜치): 생활 활동(낚시·벌목·채광·수확)은 전투 경험치 대신 생활 레벨 경험치 → assets/js/game-life.js
 //   LIFE_ON = false면 예전처럼 전투 경험치. 카페 알바 · 주민 임무 · 가이드는 예전처럼 전투 경험치 (개발 지시서)
-export const LIFE_ON = true, LIFE_XP_EACH = { fish: .75, farm: .825, wood: 1, mine: 1 }   /* 2026-12-10 사용자: 낚시 · 농사 1.5배 (.5 · .55 → .75 · .825) /  2026-12-02 사용자: 벌목 · 채광 1.5배 (장신구 제작보다 너무 느림) → 같은 날 둘 다 1로 */, LIFE_OFF_XP = .1;   // 2026-11-30 사용자: 채집 레벨이 너무 잘 오름 → 1/10, 그다음 네 분야를 맞춤 — 보통 손으로 1시간에 낚시 약 230마리 · 수확 약 220칸 · 벌목 약 300번 · 채광 약 260번 × 한 번 경험치 ≈ 시간당 상한 120 (LIFE_BUCKET)
+export const LIFE_ON = true, LIFE_XP_EACH = { fish: 1, farm: .8, wood: 1, mine: 1 }   /* 2026-12-10 사용자: 낚시 · 농사 올림 (.5 · .55 → 1 · .8) /  2026-12-02 사용자: 벌목 · 채광 1.5배 (장신구 제작보다 너무 느림) → 같은 날 둘 다 1로 */, LIFE_OFF_XP = .1;   // 2026-11-30 사용자: 채집 레벨이 너무 잘 오름 → 1/10, 그다음 네 분야를 맞춤 — 보통 손으로 1시간에 낚시 약 230마리 · 수확 약 220칸 · 벌목 약 300번 · 채광 약 260번 × 한 번 경험치 ≈ 시간당 상한 120 (LIFE_BUCKET)
 export const LIFE_EXP_DIV = { fish: 1000, gather: 300, job: 120, crop: 600 };   // 2026-11-20 텃밭 개편: 수확이 훨씬 잦아져서 crop 150 → 600   // 2026-11-17 너무 많이 올라서 줄임 (예전 250 · 60 · 55 · 40)
 export const lifeExp = (c, k, n = 1) => c.lv >= LV_CAP ? 0 : Math.max(1, Math.round(lifeExpHour(c.lv) / LIFE_EXP_DIV[k] * n * (1 + (derive(c).expB || 0) / 100)));
 
