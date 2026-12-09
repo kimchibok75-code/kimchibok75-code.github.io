@@ -39,6 +39,8 @@ export function craftOrderH(c, b, at) {
   const Q = Array.isArray(c.life.cq) ? c.life.cq : (c.life.cq = []); if (Q.filter(o => cqBld(o) === r.bld).length >= cqCap(c)) fail(400, `${({ workshop: '공방', cafe: '카페', restaurant: '레스토랑', jeweler: '세공소' })[r.bld] || '제작'} 대기열이 꽉 찼어요 (${cqCap(c)}칸)`);   // 2026-11-25 건물마다 따로
   for (const [id, q] of Object.entries(r.in)) if (haveOf(c, id) < q * n) fail(400, `재료가 모자라요 (${id} ${haveOf(c, id)} / ${q * n})`);
   const fee = r.fee * n; if ((c.gold || 0) < fee) fail(400, '골드가 부족해요');
+  if (r.furn) { const pend = Q.reduce((a, o) => { const R2 = REC_BY[o.r]; return a + (R2?.furn ? Math.max(0, (o.n - (o.got || 0)) * (R2.qty || 1)) : 0); }, 0), have = +b._fn || 0, want = n * (r.qty || 1);   // 2026-12-09 사용자: 가구 가방(300)이 꽉 차면 더 못 만듦 — 만들고 있는 것까지 칸을 미리 셈
+    if (have + pend + want > CRAFT.bag) fail(400, have + pend >= CRAFT.bag ? `가구 가방이 꽉 찼어요 (${have}${pend ? ` + 만드는 중 ${pend}` : ''} / ${CRAFT.bag}개). 가구를 팔거나 분해해서 비워 주세요` : `가구 가방에 ${CRAFT.bag - have - pend}개만 더 들어가요 (가방 ${have} + 만드는 중 ${pend} / ${CRAFT.bag})`); }
   // NPC에게 산 재료가 들어가면 그 비율을 적어 둠 (결과물도 NPC 출처 → NPC가 다시 안 삼, 분해해도 따라감)
   let npcIn = 0, allIn = 0; const N = c.life.matNpc || {}, npcMats = {};
   for (const [id, q] of Object.entries(r.in)) { const need = q * n, t = Math.min(need, Math.floor(N[id] || 0)); if (t > 0) { N[id] -= t; npcMats[id] = t; } npcIn += t; allIn += need; take(c, id, need); }
@@ -90,7 +92,7 @@ export async function craftClaimH(c, b, at, out, env, user) {
     if (r.ld) { for (let i = 0; i < o.ready; i++) ldOut.push(ldFinish(c, o, at)); }
     else if (!r.uniq) { const k = o.ready * r.qty + more, got = give(c, r.out, k); if (more) moreN[r.out] = (moreN[r.out] || 0) + more; mats[r.out] = (mats[r.out] || 0) + got; if (o.npc > 0) { const N = c.life.matNpc ||= {}; N[r.out] = (N[r.out] || 0) + Math.ceil(got * o.npc); } lskTrack(c, 'procUnits', k); cnt(c, 'crP', k); }
     else for (let i = o.got || 0; i < o.done; i++) {
-      const rolled = rollAcc(c, r, o.seed, i, Array.isArray(Q.qo) ? Q.qo : qualOdds(c, r)), uuid = `${o.id}-${i}`, bk = isFurn(r.out) ? 'f' : 'a', st = bag[bk] < (bk === 'f' ? CRAFT.bag : CRAFT.accBag) ? 'bag' : 'stored'; if (st === 'bag') bag[bk]++;
+      const rolled = rollAcc(c, r, o.seed, i, Array.isArray(Q.qo) ? Q.qo : qualOdds(c, r)), uuid = `${o.id}-${i}`, bk = isFurn(r.out) ? 'f' : 'a', st = bk === 'f' || bag[bk] < CRAFT.accBag ? 'bag' : 'stored';   /* 2026-12-09 가구는 늘 가방 (보관함 없음, 주문 때 칸을 미리 봄) */ if (st === 'bag') bag[bk]++;
       const data = { ...rolled, maker: user.nick, at, ...(o.npc > 0 && { src: 'npc' }) };
       rowsIns.push([uuid, user.id, st, r.out, JSON.stringify(data), at]);   // 2026-12-03 한 번에 1000개까지 만들 수 있어서 15줄씩 묶어 넣음 (아래)
       items.push({ uuid, tpl: r.out, state: st, ...data }); lskTrack(c, 'craftItems'); if (r.acc) { lskTrack(c, 'craftAcc'); cnt(c, 'crA'); } else cnt(c, 'crF'); cnt(c, 'crQ_' + data.q);
@@ -257,7 +259,7 @@ export function furnMoveH(c, b, at, out, env, user) {   // 원래 자리 → 새
   return { moved: u, r: P[i].r, tx: [env.DB.prepare("UPDATE mk_items SET state = 'placed' WHERE uuid = ? AND owner = ? AND state = 'placed'").bind(u, user.id), G(env.DB)] };
 }
 export async function furnRemoveH(c, b, at, out, env, user) {   // 철거 → 가방 (꽉 차면 보관함). 배치 기록이 없는 '설치' 상태(복구 등으로 남은 것)도 여기서 꺼냄
-  on(); const h = houseOf(c), DB = env.DB, u = String(b.uuid || ''), n = await bagCount(DB, user.id, true), st = n < CRAFT.bag ? 'bag' : 'stored';
+  on(); const h = houseOf(c), DB = env.DB, u = String(b.uuid || ''), st = 'bag';   /* 2026-12-09 가구 보관함 없음 */
   if (!h.furn.some(p => p.u === u) && !(c._furn || []).some(x => x.uuid === u)) fail(400, '설치하지 않은 가구예요');
   h.furn = h.furn.filter(p => p.u !== u); c._furn = (c._furn || []).filter(x => x.uuid !== u);
   return { removed: u, to: st, tx: [DB.prepare("UPDATE mk_items SET state = ? WHERE uuid = ? AND owner = ? AND state = 'placed'").bind(st, u, user.id), G(DB)] };
@@ -282,14 +284,14 @@ export async function furnSaveH(c, b, at, out, env, user) {
   const to = {}, tx = [];
   for (const p of added) tx.push(DB.prepare("UPDATE mk_items SET state = 'placed' WHERE uuid = ? AND owner = ? AND state = ?").bind(p.u, user.id, byU[p.u].state), G(DB));
   for (const p of kept) tx.push(DB.prepare("UPDATE mk_items SET state = 'placed' WHERE uuid = ? AND owner = ? AND state = 'placed'").bind(p.u, user.id), G(DB));   // 저장하는 사이 팔리거나 분해됐으면 통째로 되돌림
-  for (const u of removed) { const st = room > 0 ? 'bag' : 'stored'; if (st === 'bag') room--; to[u] = st; tx.push(DB.prepare("UPDATE mk_items SET state = ? WHERE uuid = ? AND owner = ? AND state = 'placed'").bind(st, u, user.id), G(DB)); }
+  for (const u of removed) { const st = 'bag'; room--;   /* 2026-12-09 가구 보관함 없음 */ to[u] = st; tx.push(DB.prepare("UPDATE mk_items SET state = ? WHERE uuid = ? AND owner = ? AND state = 'placed'").bind(st, u, user.id), G(DB)); }
   h.furn = L.map(p => ({ u: p.u, x: p.x, y: p.y, f: p.f, r: p.r })); if (rid) h.sr = rid; c._furn = items; cnt(c, 'fuSave');
   return { saved: L.length, added: added.length, removed: removed.length, to, tx };
 }
 // 집 단계가 바뀐 뒤 · 가구 크기가 바뀐 뒤 (2026-11-25 침대 · 테이블): 안 맞는 가구만 보관함으로 (지우지 않음). play()가 요청마다 부름 → 다 맞으면 바로 끝
 export async function furnRefit(c, env, user) {
   const h = c.life.house; if (!h?.furn?.length || furnCheck(h.lv, h.furn, c._furn || []).ok) return []; const K = furnKeep(h.lv, h.furn, c._furn || []); if (!K.out.length) return [];
-  h.furn = K.keep; c._furn = (c._furn || []).filter(x => !K.out.some(p => p.u === x.uuid)); const st = 'stored'; return K.out.map(p => env.DB.prepare("UPDATE mk_items SET state = ? WHERE uuid = ? AND owner = ? AND state = 'placed'").bind(st, p.u, user.id));
+  h.furn = K.keep; c._furn = (c._furn || []).filter(x => !K.out.some(p => p.u === x.uuid)); const st = 'bag'; return K.out.map(p => env.DB.prepare("UPDATE mk_items SET state = ? WHERE uuid = ? AND owner = ? AND state = 'placed'").bind(st, p.u, user.id));
 }
 // 다른 사람 집 안 (누구나): 단계 · 배치 · 가구 종류 · 품질 (15초 기억)
 const ROOM_MEM = new Map();

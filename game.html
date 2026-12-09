@@ -18764,7 +18764,7 @@ function openLifeBag(tab = LB.tab, keep) {
   const furnH = () => {   // 2026-11-30 사용자: 생활가방에 가구 (보기만 · 놓기는 집 꾸미기, 팔기는 경매장)
     if (!keep && !LB.furnLd) CRS.furn = undefined;
     if (CRS.furn === undefined) { if (!LB.furnLd) { LB.furnLd = 1; crLoadAcc().catch(() => {}).finally(() => { LB.furnLd = 0; if (LB.tab === 'furn') openLifeBag('furn', true); }); } return head('🪑', '가구', '…', '') + none('불러오는 중…'); }
-    const all = CRS.furn || [], ST = [['placed', '🏠 집에 놓음'], ['bag', '🎒 가방'], ['stored', '📦 보관함'], ['listed', '⚖️ 경매장 판매 중'], ['mail', '📮 정산함']], QR = Object.keys(QCOL), qi = q => QR.indexOf(q || 'normal');
+    const all = CRS.furn || [], ST = [['placed', '🏠 집에 놓음'], ['bag', '🎒 가방'], ['stored', '🎒 가방'], ['listed', '⚖️ 경매장 판매 중'], ['mail', '📮 정산함']], QR = Object.keys(QCOL), qi = q => QR.indexOf(q || 'normal');
     if (!all.length) return devL('furn') + head('🪑', '가구', '0', '개') + none('가구가 없어요 · 🔨 종합 공방 → 가구 제작에서 만들어요');
     const canDm = all.some(DM_OK), n2 = LB.dm.size;
     const dmBtn = canDm && !LB.dmOn ? `<button type="button" class="lb3-dmb" data-x="dmon">🔨 분해</button>` : '';
@@ -18774,7 +18774,8 @@ function openLifeBag(tab = LB.tab, keep) {
         <div class="lb3-frt"><div class="lb3-frn"><b>${esc(F.n || x.tpl)}</b><i class="lb3-gr">${qn}</i><small>${F.w || 1}×${F.h || 1}칸</small></div>${fx ? `<span class="lb3-fx"><i>${esc(fx)}</i></span>` : '<span class="lb3-desc">효과 없음</span>'}</div>
         ${LB.dmOn ? (dm ? `<span class="lb3-ck2${on ? ' on' : ''}">✓</span>` : '') : ''}
         ${open ? `<div class="lb3-fmore"><span>${x.state === 'listed' ? '판매 중이라 설치할 수 없어요' : '놓기는 집 꾸미기 · 팔기는 경매장에서 해요'}</span><span><button type="button" class="lb3-mini" data-x="lbbrag:${x.uuid}">💬 자랑</button></span></div>` : ''}</div>`; };
-    return devL('furn') + head('🪑', '가구', nf(all.length), '개', '', dmBtn) + dmBar + srch('효과 · 이름 검색 (예: 공격력)')
+    const fb = all.filter(x => x.state === 'bag' || x.state === 'stored').length;   // 2026-12-09 가구 보관함을 가방에 합침 (가방 300)
+    return devL('furn') + head('🪑', '가구 가방', `${nf(fb)} / ${CRAFT_C.bag}`, '개', '', dmBtn) + dmBar + srch('효과 · 이름 검색 (예: 공격력)')
       + `<div data-q>${ST.map(([s2, t2]) => { const L2 = all.filter(x => x.state === s2).sort((a2, b2) => qi(b2.data?.q) - qi(a2.data?.q)); return L2.length ? sec(t2, `${L2.length}개`, `<div class="lb3-frs">${L2.map(row).join('')}</div>`) : ''; }).join('')}<p class="lb3-empty lb3-qnone" hidden>찾는 효과가 없어요</p></div>`;
   };
   // 🎣 소모품 (특수 미끼 · 비료 + 그 밖의 것)

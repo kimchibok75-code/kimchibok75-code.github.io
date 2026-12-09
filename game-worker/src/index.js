@@ -22,6 +22,7 @@ import { scanBad } from './filter.js';
 import { startHunt, settle, summary, keepCd } from './hunt.js';
 import { saveNotice, Town, MAX_CH, toRooms, lookRow } from './town.js';
 import { accPresetUseH, accDevFillH, lifeDevFillH, albaSettle, albaStartH, albaStopH, albaClaimH, accLoad, craftOrderH, craftCancelH, craftClaimH, accSlotH, accEquipH, accUnequipH, accDismantleH, accExtendH, accTakeH, accList, craftSkipH, furnPlaceH, furnMoveH, furnRemoveH, furnSaveH, furnRefit, houseRoom, houseRoomReset, cookPrepH, ldCookH, ldEatH, foodUseH, lureUseH } from './craft.js';   // 2026-11-25 생활 4단계 제작 · 장신구
+import { REC_BY as REC_BY_W } from '../../assets/js/game-craft.js';   // 2026-12-09 가구 주문 때 가방 칸 확인
 export { Town };
 import { ClaudeBot, botSetup, BOT } from './bot.js';   // 2026-12-04 🤖 클로드AI
 export { ClaudeBot };
@@ -1340,7 +1341,7 @@ const GAME = {
     return { tool: { k, tier: T[k] + 1 }, log: ['tool', `${TOOL_KIND[k].n} ${T[k] + 1}단계`] };
   },
   // 생활 도구 스킨: 사기 (스킨샵) · 쓰기/벗기
-  '/api/craft/order'(c, b, at) { const r = craftOrderH(c, b, at); spend(c, r._spend, 'craftG'); delete r._spend; return r; },   // 2026-11-25 생활 4단계
+  async '/api/craft/order'(c, b, at, out, env, user) { if (REC_BY_W[String(b.r || '')]?.furn) b._fn = (await env.DB.prepare("SELECT COUNT(*) n FROM mk_items WHERE owner = ? AND state IN ('bag', 'stored') AND substr(tpl, 1, 5) = 'furn_'").bind(user.id).first())?.n || 0; const r = craftOrderH(c, b, at); spend(c, r._spend, 'craftG'); delete r._spend; return r; },   // 2026-11-25 생활 4단계
   '/api/craft/cancel'(c, b, at) { return craftCancelH(c, b, at); },
   '/api/alba/start'(c, b, at) { return albaStartH(c, b, at); },   // 2026-12-05 🧑‍🔧 제작소 알바 (craft.js)
   '/api/alba/stop'(c, b) { return albaStopH(c, b); },
