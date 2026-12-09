@@ -22145,7 +22145,7 @@ function gatherTick(dt) {
   GA.t += dt; if ((GA.st = (GA.st ?? CHOP.first) - dt) <= 0) { GA.st += CHOP.gap; if (!SV.on) chopHit(GA.node); }
   if (GA.t < GA.dur) return;
   GA.busy = true; const pending = GA, n = GA.node;
-  api('/api/gather', { node: n.i, area: n.area, lease: n.area ? gatherAccess?.lease : undefined, x: Math.round(me.x), y: Math.round(me.y), au: n.area ? 1 : auFlag() })
+  gatherTry({ node: n.i, area: n.area, lease: n.area ? gatherAccess?.lease : undefined, x: Math.round(me.x), y: Math.round(me.y), au: n.area ? 1 : auFlag() }, 3)
     .then(j => { const K = n.k === 'tree' ? KINGS.wood : KINGS.mine, k0 = kingNext(K, me.hats), was = k0 && kReady(K); took(j);
       if (SV.on && SV.k === 'gather') {
         SV.got[j.res] = (SV.got[j.res] || 0) + j.amt;
@@ -22164,6 +22164,8 @@ function gatherTick(dt) {
       if (/없는 자원/.test(x.message || '')) { n.off = true; AU.bad.add(n.i); if (!n.area) NODE_AT.delete(n.y * MW + n.x); if (S.pick?.o === n) S.pick = null; } })
     .finally(() => { if (GA === pending) GA = null; });
 }
+// 2026-12-09 제보 '채광 빠르다고 성공 안 됨': 서버가 '너무 빨라요'라고 하면 버리지 않고 0.7초 뒤 다시 보냄 (3번까지)
+const gatherTry = (b, k) => api('/api/gather', b).catch(x => k > 0 && /너무 빨라요/.test(x.message || '') ? new Promise(r => setTimeout(r, 700)).then(() => gatherTry(b, k - 1)) : Promise.reject(x));
 // ───────── 벌목·채광 손맛 (2026-11-18): 소리에 맞춰 팍 팍 내려찍기 ─────────
 const CHOP = { gap: .5, first: .35 };
 // u = 이번 타격까지 진행(0 → 1, 1에서 맞음). 맞은 뒤 잠깐 그대로 → 천천히 들어 올림 → 마지막에 빠르게 내려찍음
