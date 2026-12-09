@@ -226,7 +226,7 @@ export async function accExtendH(c, b, at, out, env, user) {
   const Q = ['rough', 'normal', 'good', 'great', 'master', 'legend'], L = ((await DB.prepare("SELECT uuid, data FROM mk_items WHERE owner = ? AND tpl = ? AND state = 'bag' AND uuid <> ?").bind(user.id, row.tpl, u).all()).results || []).map(r => ({ uuid: r.uuid, d: JSON.parse(r.data || '{}') })).filter(r => !r.d.lock);
   if (!L.length) fail(400, `가방에 같은 장신구(${ACC_BY[row.tpl].n || '같은 종류'})가 하나 더 있어야 해요`);
   L.sort((a, x) => (accWorn(x.d, at) - accWorn(a.d, at)) || (Q.indexOf(a.d.q) - Q.indexOf(x.d.q)) || ((a.d.ex || 9e15) - (x.d.ex || 9e15)));
-  const use = L[0]; d0.ex = Math.min(cap, base + ACC_EXT.days * WEAR_DAY);
+  const pick = String(b.use || ''), use = pick ? L.find(x => x.uuid === pick) : L[0]; if (!use) fail(400, '고른 장신구를 쓸 수 없어요 (같은 종류 · 가방 · 잠금 아님)'); d0.ex = Math.min(cap, base + ACC_EXT.days * WEAR_DAY);
   return { extended: u, ex: d0.ex, used: use.uuid, tx: [DB.prepare("DELETE FROM mk_items WHERE uuid = ? AND owner = ? AND state = 'bag'").bind(use.uuid, user.id), G(DB), DB.prepare("UPDATE mk_items SET data = ? WHERE uuid = ? AND owner = ? AND state = ?").bind(JSON.stringify(d0), u, user.id, row.state), G(DB)] };
 }
 export async function accTakeH(c, b, at, out, env, user) {   // 보관함 → 가방 (가방 100개 미만일 때)
