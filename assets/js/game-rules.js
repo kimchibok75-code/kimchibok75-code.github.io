@@ -863,8 +863,8 @@ RODS.forEach((r, i) => { r[3] = GEAR_GOLD.rod[i]; }); BAITS.forEach((r, i) => { 
 export const gearLvNeed = l => GEAR_LLV[l + 1] ?? 0;   // 지금 단계 l에서 다음으로 올릴 때 필요한 생활 레벨
 // 낚시점 (저장: life.fish.rod / bait = 0~9, 화면에는 Lv 1~10). cost[l] = 지금(l)에서 다음 단계로 올리는 값
 export const FISH_SHOP = {
-  rod: { n: '낚싯대', i: '🎣', names: RODS.map(r => r[0]), cost: RODS.slice(1).map(r => r[3]), need: RODS.slice(1).map(r => r[4]), d: '낚을 확률 ↑ · 더 큰 물고기 · 전설 물고기는 낚싯대 Lv6부터' },
-  bait: { n: '미끼', i: '🪱', names: BAITS.map(b => b[0]), cost: BAITS.slice(1).map(b => b[4]), need: BAITS.slice(1).map(b => b[5]), d: '희귀 · 전설을 만날 확률 ↑ (전설은 미끼 Lv6부터)' },
+  rod: { n: '낚싯대', i: '🎣', names: RODS.map(r => r[0]), cost: RODS.slice(1).map(r => r[3]), need: RODS.slice(1).map(r => r[4]), d: '낚을 확률 ↑ · 더 큰 물고기 · 전설 확률 ↑ (Lv.1 0.02% → Lv.10 0.2%)' },
+  bait: { n: '미끼', i: '🪱', names: BAITS.map(b => b[0]), cost: BAITS.slice(1).map(b => b[4]), need: BAITS.slice(1).map(b => b[5]), d: '희귀 물고기를 만날 확률 ↑' },
 };
 export const FISHING = { cooldown: 3e3, waitMin: 4800, waitMax: 10800, dayFull: 400 };   // 2026-11-25 사용자: 기본(1레벨) 시간 +20% (나중에 줄일 때 티가 나게)   // 2026-11-20 입질 +1초 · 쿨타임 +1초
 // 낚시 횟수 (던져서 당긴 횟수, 놓친 것도 셈) = cnt.cast. 예전 계정은 낚은 수(cnt.fish)부터 시작
@@ -877,11 +877,12 @@ export const fishWait = () => { const r = Math.random(), lo = FISHING.waitMin, h
 // 이 장비로 나올 수 있는 물고기 (규칙 7-3): 최소 크기 ≤ 낚싯대 최대 크기, 낚싯대 Lv ≥ 최소 Lv, 미끼의 그 등급 확률 > 0
 // 등급 확률은 후보가 있는 등급끼리 다시 100%로, 등급 안에서는 엑셀 가중치로
 // 2026-11-25 7단계: mod = 특수 미끼 효과 { rare: 희귀 배율 } (반짝 특수 미끼). 전설 확률은 그대로 두고 희귀만 늘리고 일반에서 뺌 (lureRare)
+export const ROD_LEGEND = .0002, ROD_LEGEND_LV = 6;   // 2026-12-09 낚싯대 Lv마다 전설 0.02%p (Lv.10 = 0.2%)
 export function fishPool(rod = 0, bait = 0, sea = false, mod = null) {
-  const R = RODS[Math.max(0, Math.min(9, rod))], B = BAITS[Math.max(0, Math.min(9, bait))], gp = { normal: B[1], rare: B[2], legend: B[3] };
+  const R = RODS[Math.max(0, Math.min(9, rod))], B = BAITS[Math.max(0, Math.min(9, bait))], lg = ROD_LEGEND * (Math.max(0, Math.min(9, rod)) + 1), gp = { normal: Math.max(0, B[1] + B[3] - lg), rare: B[2], legend: lg };   // 2026-12-09 사용자: 전설은 낚싯대 Lv.1부터 (Lv.10 = 0.2%, 미끼와 상관없이)
   const lists = {}, gw = {};
   for (const g of FG_KEYS) {
-    const l = gp[g] > 0 ? (sea === 'both' ? [...FISH_RIVER[g], ...FISH_SEA[g]] : (sea ? FISH_SEA : FISH_RIVER)[g]).filter(   /* 2026-12-07 강과 바다가 만나는 곳: 강 · 바다 물고기 모두 */ f => f.min <= R[1] && rod + 1 >= f.rod) : [];
+    const l = gp[g] > 0 ? (sea === 'both' ? [...FISH_RIVER[g], ...FISH_SEA[g]] : (sea ? FISH_SEA : FISH_RIVER)[g]).filter(   /* 2026-12-07 강과 바다가 만나는 곳: 강 · 바다 물고기 모두 */ f => g === 'legend' ? f.rod <= Math.max(rod + 1, ROD_LEGEND_LV) : f.min <= R[1] && rod + 1 >= f.rod) : [];   /* 전설: 낮은 낚싯대는 Lv.6 전설까지, 크기 제한 없음 */
     if (l.length) { lists[g] = l; gw[g] = gp[g]; }
   }
   const sum = Object.values(gw).reduce((a, b) => a + b, 0) || 1;
@@ -898,7 +899,7 @@ export function rollFish(rod = 0, bait = 0, sea = false, mod = null, tv) {   // 
   for (const [g, p] of Object.entries(P.grades)) { grade = g; if (r < p) break; r -= p; }
   const l = P.lists[grade], tot = l.reduce((a, f) => a + f.p, 0); let q = Math.random() * tot, f = l[l.length - 1];
   for (const x of l) { if (q < x.p) { f = x; break; } q -= x.p; }
-  const hi = Math.min(f.max, P.maxLen), len = Math.round((f.min + Math.random() * (hi - f.min)) * 10) / 10;
+  const hi = Math.max(f.min, Math.min(f.max, P.maxLen)), len = Math.round((f.min + Math.random() * (hi - f.min)) * 10) / 10;
   return { id: f.id, i: f.i, n: f.n, grade, len, price: fishPrice(f, len, FISH_TV[tv ?? gTier(rod, bait)]), sea: sea === 'both' ? FISH_SEA[grade].includes(f) : sea };
 }
 // 대어: 그 물고기 원래 크기 범위의 위쪽 30%

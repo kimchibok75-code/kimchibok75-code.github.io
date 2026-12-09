@@ -21,7 +21,7 @@ const lf5 = b => (b?._local && b.lf5 ? 10 : 1);   // 2026-11-27 사용자: 10배
 import { scanBad } from './filter.js';
 import { startHunt, settle, summary, keepCd } from './hunt.js';
 import { saveNotice, Town, MAX_CH, toRooms, lookRow } from './town.js';
-import { accPresetUseH, accDevFillH, lifeDevFillH, albaSettle, albaStartH, albaStopH, albaClaimH, accLoad, craftOrderH, craftCancelH, craftClaimH, accSlotH, accEquipH, accUnequipH, accDismantleH, accTakeH, accList, craftSkipH, furnPlaceH, furnMoveH, furnRemoveH, furnSaveH, furnRefit, houseRoom, houseRoomReset, cookPrepH, ldCookH, ldEatH, foodUseH, lureUseH } from './craft.js';   // 2026-11-25 생활 4단계 제작 · 장신구
+import { accPresetUseH, accDevFillH, lifeDevFillH, albaSettle, albaStartH, albaStopH, albaClaimH, accLoad, craftOrderH, craftCancelH, craftClaimH, accSlotH, accEquipH, accUnequipH, accDismantleH, accExtendH, accTakeH, accList, craftSkipH, furnPlaceH, furnMoveH, furnRemoveH, furnSaveH, furnRefit, houseRoom, houseRoomReset, cookPrepH, ldCookH, ldEatH, foodUseH, lureUseH } from './craft.js';   // 2026-11-25 생활 4단계 제작 · 장신구
 export { Town };
 import { ClaudeBot, botSetup, BOT } from './bot.js';   // 2026-12-04 🤖 클로드AI
 export { ClaudeBot };
@@ -665,8 +665,7 @@ async function play(env, user, fn, pu, hk, timing) {   // hk: 사냥 중 화면�
     if (c.life.alba) { const af = albaSettle(c, at); if (af > 0) spend(c, Math.min(af, Math.max(0, Math.floor(c.gold))), 'craftG'); }   // 2026-12-05 🧑‍🔧 알바가 만든 만큼 재료 · 골드 씀
     const res = (await fn(c, at, out)) || {};
     foodLots(c, at);   // 이번 요청에서 먹거나 판 만큼 묶음도 맞춤
-    if (c._worn?.length || at - (c.life.axc || 0) > 600e3) { c.life.axc = at; const W = c._worn || []; for (const t of Object.keys(c.life.jw || {})) c.life.jw[t] = (c.life.jw[t] || []).filter(u => !W.includes(u)); if (W.length) out.accWorn = W.length;
-      res.tx = [...(res.tx || []), env.DB.prepare("UPDATE mk_items SET state = 'worn' WHERE owner = ? AND state IN ('bag', 'stored', 'equip') AND json_extract(data, '$.ex') <= ?").bind(user.id, at)]; }   // 2026-11-26 사용 기간이 끝난 장신구 = 낡아서 없어짐 (10분에 한 번 · 장착 중이 끝났으면 바로)
+    if (!c.life.wornBack) { c.life.wornBack = 1; res.tx = [...(res.tx || []), env.DB.prepare("UPDATE mk_items SET state = 'bag' WHERE owner = ? AND state = 'worn'").bind(user.id)]; }   // 2026-12-09 사용자: 기간이 끝난 장신구는 이제 안 없어짐 (옵션만 꺼짐) → 예전에 낡아 없어진 것도 가방으로 한 번 돌려줌   // 2026-11-26 사용 기간이 끝난 장신구 = 낡아서 없어짐 (10분에 한 번 · 장착 중이 끝났으면 바로)
     { const hr = houseReset(c, at); if (hr) { out.houseReset = hr; c._noEarn = 1; res.tx = [...(res.tx || []), env.DB.prepare('UPDATE houses SET lv = 0 WHERE user_id = ?').bind(user.id)]; houseRoomReset(user.id); } }   // 2026-12-01 사용자: 본 서버 반영 때 집 단계 1단계로 (재화 환불 · 자리 그대로, 한 번)
     { const rf = await furnRefit(c, env, user); if (rf.length) { res.tx = [...(res.tx || []), ...rf.flatMap(q => [q, env.DB.prepare('INSERT INTO mk_g_item (x) SELECT 1 WHERE changes() = 0')])]; out.furnOut = rf.length; houseRoomReset(user.id); } }   /* 2026-11-25 가구 크기가 바뀌어(침대 1×2 · 테이블 2×1) 예전 배치가 안 맞으면 그 가구만 보관함으로 (지우지 않음, 같은 batch) */
     if (!c.life.rsGift) { c.life.rsGift = 1; const s = c.life.rsc = { ...(c.life.rsc || {}) }; for (const k of [1, 2, 3]) s[k] = (s[k] || 0) + 1; out.rsGift = 1; }   // 2026-11-24 사용자: 업데이트 기념 옵션 변경권 3종 1장씩 (한 번)
@@ -1352,6 +1351,7 @@ const GAME = {
   '/api/acc/equip'(c, b, at, out, env, user) { return accEquipH(c, b, at, out, env, user); },
   '/api/acc/unequip'(c, b, at, out, env, user) { return accUnequipH(c, b, at, out, env, user); },
   '/api/acc/dismantle'(c, b, at, out, env, user) { return accDismantleH(c, b, at, out, env, user); },
+  '/api/acc/extend'(c, b, at, out, env, user) { return accExtendH(c, b, at, out, env, user); },   // 2026-12-09 장신구 기간 연장
   '/api/life/devfill'(c, b, at, out, env, user) { return lifeDevFillH(c, b, at, out, env, user); },   // 2026-12-06 테스트 서버: 전설 요리 · 가구 소환
   '/api/acc/take'(c, b, at, out, env, user) { return accTakeH(c, b, at, out, env, user); },
   '/api/cook/prep'(c, b) { return cookPrepH(c, b); },   // 2026-11-25 6단계 카페 식재료 손질 · 요리

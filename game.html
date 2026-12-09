@@ -117,7 +117,6 @@ body.hunting .gather-board { display: none !important; }
 @media (max-width: 760px) { .gather-board { left: 8px; transform: none; width: min(230px, 58vw); padding: 7px 9px; } }   /* 2026-12-05 사용자: 휴대폰 깊은 숲 · 바위 골짜기 남은 시간 칸을 왼쪽으로 (가운데에서 다른 메뉴를 가렸음) */   /* 2026-12-04 사용자: 채집 구역에서 퀵으로 전리품 던전 · 사냥터 · 레이드에 가면 위쪽 남은 시간 칸이 따라오던 것 */
 .gather-board header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .gather-board h2 { margin: 0; font-size: 15px; }
-.gather-board .gb-btns { display: flex; gap: 4px; flex: 0 0 auto; }
 .gather-board button { font: inherit; font-size: 12px; font-weight: 800; padding: 6px 9px; border: 1px solid #cfd2bf; border-radius: 8px; background: white; color: inherit; cursor: pointer; white-space: nowrap; }
 .gather-board div { display: flex; justify-content: space-between; align-items: center; gap: 5px; font-size: 12px; margin-top: 3px; }
 .gather-board progress { display: block; width: 100%; height: 6px; border: 0; border-radius: 6px; margin-top: 5px; accent-color: #69874f; }
@@ -2900,6 +2899,14 @@ a.iconbtn { color: inherit; text-decoration: none; }
 .jw-ban { margin: 0; padding: 8px 10px; border-radius: 8px; background: #e8f3e6; color: #277348; font-size: 12px; font-weight: 700; } .jw-ban.ex { background: #f2f1fb; color: #5059ac; }
 .jw-opt { border: 1px solid #d8dfd1; border-radius: 10px; padding: 10px 12px; display: grid; gap: 6px; } .jw-opt h5 { margin: 0 !important; font-size: 11.5px !important; }
 .jw-or { display: flex; justify-content: space-between; font-size: 15px; font-weight: 700; } .jw-or b { color: #277348; }
+/* 2026-12-09 사용자: 장신구 옵션 2칸씩 · 효과 변화 한 줄 · 기간 끝난 장신구는 붉게 */
+.jw-og { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 8px; } .jw-og .jw-or { font-size: 12.5px; gap: 4px; background: #f6f8f2; border-radius: 8px; padding: 5px 8px; } .jw-og .jw-or span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jw-cv2 { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 6px; align-items: center; font-size: 12.5px; padding: 5px 8px; border-radius: 8px; background: #f4f6f0; margin-bottom: 4px; } .jw-cv2 span { font-weight: 700; color: var(--ink-soft); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .jw-cv2 b { font-weight: 700; white-space: nowrap; } .jw-cv2 em { font-style: normal; } .jw-cv2 i { font-style: normal; font-weight: 800; min-width: 44px; text-align: right; }
+.jw-cv2 .up { color: #1f8a4c; } .jw-cv2 .dn { color: #c8402f; } .jw-cv2 .cap { color: #a87010; } .jw-cv2 .eq { color: #8a9186; } .jw-cv2.up { background: #eaf6ee; } .jw-cv2.dn { background: #fbeeec; }
+.cf-slot.worn, .cf-cell.worn { position: relative; } .cf-slot.worn::after, .cf-cell.worn::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: rgba(220, 40, 30, .32); box-shadow: inset 0 0 0 2px rgba(200, 30, 20, .8); pointer-events: none; }
+.jw-ban.worn { background: #fdecea; color: #b3261e; font-weight: 700; }
+.jw-df .jw-ext { flex: 1 1 100%; min-height: 40px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.2; } .jw-df .jw-ext small { font-size: 11px; font-weight: 500; color: var(--ink-soft); } .jw-df .jw-ext[disabled] { opacity: .55; cursor: default; }
+@media (max-width: 760px) { .jw-acc.has-sel .jw-det, .bs.gbag .jw-acc.has-sel .jw-det { position: fixed !important; left: 8px !important; right: 8px !important; top: 64px !important; bottom: auto !important; width: auto !important; max-height: calc(100% - 120px) !important; z-index: 60 !important; } .jw-db { padding: 12px; gap: 9px; } }
 .jw-cv { background: #f4f6f0; border-radius: 10px; padding: 9px 12px; display: grid; gap: 4px; margin-bottom: 6px; } .jw-cvh { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--ink-soft); } .jw-cvh small { font-weight: 500; }
 .jw-cvr { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; text-align: center; } .jw-cvr small { display: block; font-size: 11px; color: var(--ink-soft); } .jw-cvr b { font-size: 18px; } .jw-cvr i { color: #9aa196; font-style: normal; }
 .jw-cvr b.up, .jw-cst.up, .jw-pw b.up { color: #277348; } .jw-cvr b.dn, .jw-cst.dn, .jw-pw b.dn { color: #c0392b; } .jw-cvr b.cap, .jw-cvr b.eq { color: #8a9186; }
@@ -4450,7 +4457,7 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
     <div class="zoom"><button class="iconbtn" id="zIn" aria-label="크게 보기">＋</button><button class="iconbtn" id="zOut" aria-label="작게 보기">－</button></div></div>
     <div class="banner" id="liveBanner" hidden>🔴 김치복 생방송 중!</div>
     <section class="gather-board" id="gatherBoard" aria-labelledby="gatherTitle" hidden>
-      <header><h2 id="gatherTitle"></h2><span class="gb-btns"><button type="button" id="gatherMove" title="다른 채집 구역으로 바로 이동">이동</button><button type="button" id="gatherReturn">&#47560;&#51012;&#47196;</button></span></header>
+      <header><h2 id="gatherTitle"></h2><button type="button" id="gatherReturn">&#47560;&#51012;&#47196;</button></header>
       <div><span id="gatherTimeLabel">&#50724;&#45720; &#45224;&#51008; &#49884;&#44036;</span><b id="gatherTime"></b></div>
       <progress id="gatherTimeBar" aria-labelledby="gatherTimeLabel"></progress>
     </section>
@@ -4544,7 +4551,7 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
 import { RAID_MULTI, RAID_MULTI_N, RAID_MULTI_GAP, RAID_STILL, RD_HEAT, LOOTDG, ldgMon, ldgRef, ldgPool, lichSkN, lichSkHp, MAIN_BOSS, raidAim, BATTLE, BATTLE_CMDS, JUMP_M, RACE_RANK_COIN, WISH_JP, ENH_BONUS_MAX, eventAt, EVENT_BLOCK, MIRROR, ACCS, accCost, accOwned, NPC_DELIV, HEIST, GRADE_UP, gradeNext, spNow, raidDerive, raidExpPure, HUNT_REWARD_KILLS_PER_MIN, totalPoints, SK_UP, SK_UP_R, skUpJob, skUpDef, FAR, JUMPMAP, jumpMap, jumpHaz, SHARD_ST, shardOf, SHARD_SHOP, ITEM_NM_MAX, itemBaseName, OPT_MAX, enhSum, RSCROLL, INV_MAX, optPool, statTip, raidGold, SPLASH, spHit, MSHIELD, MAIN, LUCKY, LUK_VAL, luckyP, JACK, JACK_ON, RAID_STRONG, raidHitDmg, jackPer, GDG_LOCK, RDIVE, HALL_FUND, wishCost, OPT_G, optRange, critHit, critOver, critExp, critCap, CRIT_MAX, GOLD_DG, gdgTix, gdgGold, gdgHpF, gdgAtk, gdgSweep, gdgKind, cafeMul, LICH, LICH_BLIZ, FREEZE, lichSkPick, EVENT_SHOP, COUPONS, gachaCostN, skCostN, skAllMax, cpnLeft, BINGO, bingoCallAt, bingoLastAt, bingoLines, bingoNeed, bingoName, BINGO_LINES, BINGO_FLOOR, BINGO_WALK, BINGO_HOST, NEWBIE, raidSlotStart, INCENSE, incLv, SAVER, CHAIN, CLEAVE, PIERCE, PRESET_CD, presetSkipCost, JOB_GUEST, GACHA_COST, CAFE, cafeLv, GUIDE_Q, guideProg, GUIDE_MARKS, TAG_COLORS, AURA_SETS, AURA_NEED, auraGot, auraOk, FISH_KING, KINGS, kingNext, kingNeed, kingGoal, kingReady, fkItem, jobGuests, gimOf, gimDmg, MON_GIM, GIMMICK, needExp, GRADES, WTYPES, SLOTS, STATS, CLASSES, WEAPON_SLOTS, ARMOR_SLOTS, ENH_RATE, ENH_COST, ENH_MAX, ENH_STEP, HATS, EYE_SKINS, SUITS, WSKINS, hairId, wskKey, raidSet, RAID, RAID_BOSS, RAID_HIT, OGRE_SWING, raidBossOf, raidPattern, raidReward, raidCrowd, raidDps, RSK, rskCount, rskLv, rskNeed, rskFx, AUTO_LIFE, lifeExpHour, lifeExp, HOUSE_TIERS, HOUSE_INC_CAP, houseSettle, HAIRS, HAIR_COLORS, itemStats, itemPower, itemIcon, itemName, itemDesc, dismantle, GACHA, GACHA_ODDS, GACHA_TEN, gachaInfo, gachaCap, GACHA_LVREQ, enhNeed, SAUNA, MINDAE, STAR_NPC, starOf, SKILLS, SK_RARE, SK_NEED, SK_MAX, skLv, skText, skPow, SKILL_GACHA, skGachaInfo, PRESETS, derive as deriveOf, deriveSteps, pick, nickChecks as nickRule, pwChecks, newCharacter, MONS, FIELDS, POTS, HUNT, LV_CAP, spentPoints, biteDmg, enhRate, JOB, FISH_GRADES,
   T, MW, MH, START, STAGES, maxSt, gachaOddsOf, ITEM_NAMES, makeItem, OPTS, OPT_N, W_OPTS, A_OPTS, optText, FISH_SHOP, FISHING, fishOdds, fishHit, fishCasts, isBigFish, DEX_STEP, DEX_FX, DEX_SKINS, dexN, dexSkinGot, SKIN_THEMES, themeKeys, themeGot, themeDone, BADGES, BADGE_GROUPS, badgeOf, hasBadge, FISH_RIVER, FISH_SEA, FISH_LIST, FISH_BY, fishByName, FG_KEYS, RODS, BAITS, FISH_BAG, FISH_STORE, CROP_STORE, CROP_LIST, CROP_BY, HOES, FERTS, FARM, farmPlots, cropPool, cropOdds, cropW, plotStage, isBigCrop, GATHER, RES, WORK, workSettle, WORK_PRO, workOne, workRate, HOUSE, costText, WISH, WISH_TABLE, wishTable, WISH_K, WISH_N, WISH_PICK, WISH_BLESS, WISH_BUFF_MIN, wishOdds, setWishTop, wishBuff, HUNT_TIX, BUFFS, progressRewardGold,
   TITLES, TITLE_GROUPS, gearLvNeed, titleOf, titleName, titleProg, titleFx, titleFxOf, ldStack, skinFx, fxText, FX_N,
-  dayKey, dailyTasks, dailyNoEnh, dailyProg, DAILY_N, DAILY_NEED, STAMP_GOAL, missionRew, WEEK_TITLE_AT, eventNow, nextEvent, EVENTS, LIVE_FX, FAKE_LIVE, fakeLive, liveGift, VILLAGE, VILLAGE_SCORE, worldFx, NPC_MAX, npcBlk, npcLeft, npcList, npcProg, npcActive, npcExp, npcRew, potPick, OFFLINE_LIFE, WEAR, WEAR_DAY, wearTxt, foodSoon } from './assets/js/game-rules.js?v=__BUILD__';
+  dayKey, dailyTasks, dailyNoEnh, dailyProg, DAILY_N, DAILY_NEED, STAMP_GOAL, missionRew, WEEK_TITLE_AT, eventNow, nextEvent, EVENTS, LIVE_FX, FAKE_LIVE, fakeLive, liveGift, VILLAGE, VILLAGE_SCORE, worldFx, NPC_MAX, npcBlk, npcLeft, npcList, npcProg, npcActive, npcExp, npcRew, potPick, OFFLINE_LIFE, WEAR, WEAR_DAY, wearTxt, accWorn, foodSoon } from './assets/js/game-rules.js?v=__BUILD__';
 import { sfx, bgm, SND, sndSave, sndUnlock, sndMix, SFXG } from './assets/js/game-sound.js?v=__BUILD__';
 import { LSK_POOL, LSK_GRADE, LSK_MISSION, LM_NAME, lskMissionList, LSK_SRC, LSK_RARITY, lskShard, lskAchList, LIFE_ON, LIFE_SK, LIFE_GATHER, CRAFT_SK, GATHER_DAILY_MS, toolMatTxt, toolMats, toolsOf, LIFE_INFO, LIFE_SUM_MAX, LIFE_BUCKET, lifeState, LIFE2, MATS, MAT_BY, matQty, TOOLS, TOOL_KIND, toolTier, toolOf, toolNext, gatherSec, gatherAreaBonusText, nodeKind, nodeOdds, gatherWind, NODE_NAME, NODE_KINDS, toolLocked, LSK_PARTS, LSKINS, LSK_FX, lskOwn, lskOn, lskFx, DROPS, PEARL } from './assets/js/game-life.js?v=__BUILD__';
 import { LSK_BOX } from './assets/js/game-life-art.js?v=__BUILD__';
@@ -17326,7 +17333,7 @@ function buffPopHide() { BFP.el?.remove(); BFP.el = null; BFP.lure = 0; clearTim
 function buffPopShow(sec, bless) {
   const chip = $(bless ? '#blessChip' : '#buffChip'), bf = bless ? null : buffNow(), blEnd = () => LIFE()?.wbl || 0;
   if (chip.hidden || (bless ? blEnd() <= Date.now() : !bf)) return buffPopHide();
-  BFP.bless = !!bless; const B = bless ? null : BUFFS[bf.k]; if (!BFP.el) { BFP.el = document.createElement('div'); BFP.el.className = 'bufpop'; document.body.append(BFP.el); }
+  BFP.bless = !!bless; BFP.kind = bless ? 'bless' : 'buff'; const B = bless ? null : BUFFS[bf.k]; if (!BFP.el) { BFP.el = document.createElement('div'); BFP.el.className = 'bufpop'; document.body.append(BFP.el); }
   const draw = () => {
     if (bless) { const ms = blEnd() - Date.now(); if (ms <= 0) return buffPopHide(); BFP.el.innerHTML = `<span class="bi">📘</span><div><small>⛲ 소원 분수</small><b>분수의 축복</b><em>전체 경험치 +${WISH_BLESS.fx.expP}% (소원을 빌 때마다 ${WISH_BLESS.min}분)</em><small>⏱ ${fmtSec(Math.ceil(ms / 1000))} 남음</small></div>`; iconize?.(BFP.el); return; }
     const b = buffNow(); if (!b) return buffPopHide(); BFP.el.innerHTML = `<span class="bi">${B.i}</span><div><small>⛲ 소원 분수 버프</small><b>${esc(B.n)}</b><em>${esc(b.d || B.d)}</em><small>⏱ ${fmtSec(Math.ceil((b.until - Date.now()) / 1000))} 남음</small></div>`; iconize?.(BFP.el); };
@@ -17338,7 +17345,7 @@ function buffPopShow(sec, bless) {
 // 2026-11-27 사용자: 위쪽 요리 칩(#foodChip)도 마우스를 올리면 먹은 요리 (최대 3개) 효과 · 남은 시간
 function foodPopShow() {
   const chip = $('#foodChip'); if (chip.hidden || !foodsOn(me).length) return buffPopHide();
-  if (!BFP.el) { BFP.el = document.createElement('div'); BFP.el.className = 'bufpop fdpop'; document.body.append(BFP.el); }
+  if (!BFP.el) { BFP.el = document.createElement('div'); BFP.el.className = 'bufpop fdpop'; document.body.append(BFP.el); } BFP.kind = 'food'; BFP.bless = false;
   const draw = () => { const fs = foodsOn(me); if (!fs.length) return buffPopHide();
     BFP.el.innerHTML = `<div><small>🍽️ 먹은 요리 ${fs.length} / ${FOOD_SLOTS}</small>${fs.map(f => { const F = FOOD_BY[f.id]; return `<div class="fdp-r">${crIcon(F.id, 'fdp-ic')}<div><b>${esc(F.n)}</b>${foodFxHtml(F)}<small>⏱ ${fmtSec(Math.ceil((f.until - Date.now()) / 1000))} 남음</small></div></div>`; }).join('')}<small>누르면 생활가방 → 요리</small></div>`; iconize?.(BFP.el); };
   draw(); clearInterval(BFP.iv); BFP.iv = setInterval(draw, 1000);
@@ -17348,7 +17355,7 @@ function foodPopShow() {
 // 2026-12-02 사용자: 특수 미끼 · 비료 칩 — 마우스를 대거나 누르면 남은 수량
 function lurePopShow(sec) {
   const chip = $('#lureChip'); if (chip.hidden) return buffPopHide();
-  if (!BFP.el) { BFP.el = document.createElement('div'); BFP.el.className = 'bufpop fdpop'; document.body.append(BFP.el); } BFP.lure = 1; BFP.bless = false;
+  if (!BFP.el) { BFP.el = document.createElement('div'); BFP.el.className = 'bufpop fdpop'; document.body.append(BFP.el); } BFP.lure = 1; BFP.bless = false; BFP.kind = 'lure';
   const draw = () => { const on = ['bait', 'fert'].map(k => lureOn(me, k)).filter(Boolean); if (!on.length) return buffPopHide();
     BFP.el.innerHTML = `<div><small>켜 둔 특수 미끼 · 비료</small>${on.map(x => `<div class="fdp-r"><img class="fdp-ic" src="assets/img/town/item-${x.id}.webp?v=__BUILD__" alt=""><div><b>${esc(lureName(x.id))}</b><small>${nf(x.left)}번 남음</small></div></div>`).join('')}</div>`; };
   draw(); clearInterval(BFP.iv); BFP.iv = setInterval(draw, 1000);
@@ -17722,7 +17729,7 @@ function syncBars() {
   const pw = raidDps(D).toLocaleString(), pb = $('#mePow b'); if (pb.textContent !== pw) pb.textContent = pw;
   $('#coinChip').textContent = goldTxt(me.gold); renderWallet();
   const nc = $('#nbChip'), nbOn = me.lv <= NEWBIE.max; nc.hidden = !nbOn; if (nbOn) nc.textContent = innerWidth <= 760 && HT ? `🌱 ×2 ~Lv${NEWBIE.max}` : `🌱 초보자 ×2 · Lv${NEWBIE.max}까지`;   // 2026-11-21 · 2026-11-23 휴대폰 사냥 중엔 짧게 (칩 한 줄)
-  const bf = buffNow(), bc = $('#buffChip'); bc.hidden = !bf; if (!bf && BFP.el && !BFP.bless) buffPopHide(); /* 2026-11-24 축복 설명창은 닫지 않음 (버프가 없을 때 축복 창이 바로 사라졌음) */ bc.style.cursor = 'pointer'; if (bf) bc.textContent = `${BUFFS[bf.k].i} ${fmtSec(Math.ceil((bf.until - Date.now()) / 1000))}`;
+  const bf = buffNow(), bc = $('#buffChip'); bc.hidden = !bf; if (!bf && BFP.el && BFP.kind === 'buff') buffPopHide(); /* 2026-12-09 제보: 분수 버프가 없으면 요리 · 미끼 칩 설명까지 바로 닫혀 깜빡였음 → 분수 버프 설명만 */ /* 2026-11-24 축복 설명창은 닫지 않음 (버프가 없을 때 축복 창이 바로 사라졌음) */ bc.style.cursor = 'pointer'; if (bf) bc.textContent = `${BUFFS[bf.k].i} ${fmtSec(Math.ceil((bf.until - Date.now()) / 1000))}`;
   { const el = $('#mdChip'), ms = (LIFE()?.mdB || 0) - Date.now(); el.hidden = ms <= 0; if (ms > 0) el.textContent = `👑 ${starOf(me).s} ${fmtSec(Math.ceil(ms / 1000))}`; }   // 2026-11-28 민대21의 응원
   { const el = $('#sauChip'), ms = (LIFE()?.sauB || 0) - Date.now(); el.hidden = ms <= 0; if (ms > 0) el.textContent = `♨️ +${SAUNA.fx.expP}% ${fmtSec(Math.ceil(ms / 1000))}`; }   // 2026-11-28 사우나 효과
   { const el = $('#blessChip'), ms = (LIFE()?.wbl || 0) - Date.now(); el.hidden = ms <= 0; if (ms > 0) el.textContent = `📘 +${WISH_BLESS.fx.expP}% ${fmtSec(Math.ceil(ms / 1000))}`; }   // 2026-11-23 분수의 축복 (빌 때마다 경험치 +20% 3분)
@@ -19458,25 +19465,28 @@ function jwCmp(it, mode, sw, items) {
   return { rows, o, pow: combat ? [raidDps(d0), raidDps(d1)] : null, hp: ks.includes('hpP') ? [d0.maxHp, d1.maxHp] : null };
 }
 const JW_ST = { up: ['실제 적용 증가', 'up'], dn: ['실제 적용 감소', 'dn'], cap: ['상한 도달 · 적용값 변화 없음', 'cap'], eq: ['효과 변화 없음', 'eq'] };
+const ACC_EXT_DAYS = 7, ACC_EXT_MAX = 28;   // 2026-12-09 장신구 기간 연장 (서버 craft.js ACC_EXT와 같게)
 function cfAccDet(it, items) {
   if (!it) return '<div class="jw-none"><b>장신구를 골라 주세요</b><span>가방이나 장착 칸에서 장신구를 누르면 옵션 · 효과 변화 · 장착을 볼 수 있어요</span></div>';
   const A = ACC_BY_C[it.tpl] || {}, st = it.state, mode = st === 'equip' ? 'un' : st === 'bag' ? 'eq' : '', ST = { equip: '장착 중', bag: '가방', stored: '보관함', listed: '경매장 매물', mail: '정산함' };
   const t = A.slot, LS = me.life?.jw?.[t] || [], full = mode === 'eq' && LS.length >= accSlotN(me, t), sw = full ? (LS.includes(CF.acc.sw) ? CF.acc.sw : LS[0]) : null, u = k => ACC_OPT[k]?.unit || '';
   let cmp = '';
   if (mode) { const C = jwCmp(it, mode, sw, items), sign = d => `${d > 0 ? '+' : d < 0 ? '−' : ''}${fq(Math.abs(d))}`;
-    const card = r => `<div class="jw-cv ${r.st}"><div class="jw-cvh">${esc(ACC_OPT[r.k].n)}${r.st === 'cap' ? `<small>상한 ${fq(r.cp)}${u(r.k)}</small>` : ''}</div><div class="jw-cvr"><div><small>현재</small><b>${fq(r.a)}${u(r.k)}</b></div><i>→</i><div><small>${mode === 'eq' ? '장착 후' : '해제 후'}</small><b class="${r.st}">${fq(r.b)}${u(r.k)}</b></div></div><p class="jw-cst ${JW_ST[r.st][1]}">${r.d ? `${sign(r.d)}${u(r.k)} ` : ''}${JW_ST[r.st][0]}</p></div>`;
+    const card = r => `<div class="jw-cv2 ${r.st}"><span>${esc(ACC_OPT[r.k].n)}</span><b>${fq(r.a)}${u(r.k)} → <em class="${r.st}">${fq(r.b)}${u(r.k)}</em></b><i class="${r.st}">${r.d ? sign(r.d) + u(r.k) : r.st === 'cap' ? '상한' : '−'}</i></div>`;   // 2026-12-09 사용자: 효과 변화를 한 줄씩 짧게 (아래로 많이 안 내려도 보이게)
     const pw = C.pow ? `<div class="jw-pw"><span>전투력</span><b>${nf(C.pow[0])}</b><i>→</i><b class="${C.pow[1] > C.pow[0] ? 'up' : C.pow[1] < C.pow[0] ? 'dn' : ''}">${nf(C.pow[1])}</b>${C.hp && C.hp[0] !== C.hp[1] ? `<span>최대 체력</span><b>${nf(C.hp[0])}</b><i>→</i><b class="${C.hp[1] > C.hp[0] ? 'up' : 'dn'}">${nf(C.hp[1])}</b>` : ''}</div>` : '';
     cmp = `${full ? `<section><h5>바꿀 칸 고르기 <small>${SLOT_NM[t]} 칸이 꽉 찼어요</small></h5><div class="cf-swap">${LS.map(x => { const e = items.find(y => y.uuid === x); return e ? `<button type="button" class="cf-slot eq${x === sw ? ' on' : ''}" style="--qc:${QCOL[e.data.q]}" data-x="asw:${x}" title="${esc(ACC_BY_C[e.tpl]?.n || '')}">${accImg(e.tpl, 'cf-si')}</button>` : ''; }).join('')}</div></section>` : ''}
       <section><h5>${mode === 'eq' ? '장착 시 효과 변화' : '해제 시 효과 변화'}${C.o ? ` <small>${esc(ACC_BY_C[C.o.tpl]?.n || '')}와 바꿈</small>` : ''}</h5>${C.rows.length ? C.rows.map(card).join('') : '<p class="cf-hint">비교할 옵션이 없어요</p>'}${pw}</section>`; }
   const btns = st === 'bag' ? `<button type="button" class="jw-go" data-x="aeq:${it.uuid}${sw ? ':' + sw : ''}">${sw ? '바꿔 끼기' : '장착하기'}</button><button type="button" class="jw-sub" data-x="ads:${it.uuid}">분해</button>` : st === 'equip' ? `<button type="button" class="jw-go" data-x="aun:${it.uuid}">해제하기</button>` : st === 'stored' ? `<button type="button" class="jw-go" data-x="atk:${it.uuid}">가방으로</button><button type="button" class="jw-sub" data-x="ads:${it.uuid}">분해</button>` : `<p class="cf-hint">${ST[st] || st}에 있어서 여기서는 바꿀 수 없어요</p>`;
-  const bragB = `<button type="button" class="jw-sub jw-brag" data-x="abrag:${it.uuid}">💬 채팅 자랑</button>`;   // 2026-12-06 사용자: 가방 장신구에도 자랑하기
+  const bragB = `<button type="button" class="jw-sub jw-brag" data-x="abrag:${it.uuid}">💬 채팅 자랑</button>`;
+  const worn = accWorn(it.data), extOk = ['bag', 'equip', 'stored'].includes(st) && (it.data.ex || 0) < Date.now() + (ACC_EXT_MAX - 1) * WEAR_DAY, same = items.filter(x => x.tpl === it.tpl && x.uuid !== it.uuid && x.state === 'bag' && !x.data.lock).length;
+  const extB = extOk ? `<button type="button" class="jw-sub jw-ext" data-x="aext:${it.uuid}"${same ? '' : ' disabled'}>⏳ 기간 연장 +${ACC_EXT_DAYS}일 <small>${same ? `같은 장신구 1개 사용 (${same}개 있음)` : '같은 장신구가 하나 더 필요해요'}</small></button>` : '';   // 2026-12-09 사용자: 같은 종류 하나를 써서 7일 (남은 기간 최대 28일)   // 2026-12-06 사용자: 가방 장신구에도 자랑하기
   return `<div class="jw-db" data-sc="ad"><button type="button" class="cf-adx" data-x="asel:${it.uuid}" aria-label="닫기">✕</button>
     <header class="jw-dh">${accImg(it.tpl, 'jw-big')}<div><h4>${esc(A.n || it.tpl)}</h4><p>${qTag(it.data.q)} ${SLOT_NM[t] || ''} · ${ST[st] || st}</p></div></header>
-    <p class="jw-ban${it.data.ex ? ' ex' : ''}">${it.data.ex ? `⏳ 남은 사용 기간 ${wearTxt(it.data.ex)}` : `착용 시 귀속 · 옵션 유효기간 ${WEAR.accDays}일`}${it.data.bd ? ' · 🔒 귀속됨 (경매장 판매 불가)' : ''}</p>
-    <section class="jw-opt"><h5>장신구 옵션</h5>${accOptsOf(it.data).map(o => `<div class="jw-or"><span>${esc(ACC_OPT[o.k]?.n || o.k)}</span><b>+${fq(o.v)}${u(o.k)}</b></div>`).join('') || '<p class="cf-hint">옵션 없음</p>'}</section>
+    <p class="jw-ban${worn ? ' worn' : it.data.ex ? ' ex' : ''}">${worn ? '⛔ 옵션 기간이 끝났어요 · 옵션 효과 없음 (연장하면 다시 적용)' : it.data.ex ? `⏳ 남은 옵션 기간 ${wearTxt(it.data.ex)}` : `착용 시 귀속 · 옵션 유효기간 ${WEAR.accDays}일`}${it.data.bd ? ' · 🔒 귀속됨' : ''}</p>
     ${cmp}
+    <section class="jw-opt"><h5>장신구 옵션</h5>${accOptsOf(it.data).length ? `<div class="jw-og">${accOptsOf(it.data).map(o => `<div class="jw-or"><span>${esc(ACC_OPT[o.k]?.n || o.k)}</span><b>+${fq(o.v)}${u(o.k)}</b></div>`).join('')}</div>` : '<p class="cf-hint">옵션 없음</p>'}</section>
     <dl class="jw-kv"><dt>기준 가치</dt><dd>${nf(accV(it))} G</dd><dt>제작자</dt><dd>${esc(it.data.maker || '-')}</dd><dt>출처</dt><dd>${JW_SRC(it)}</dd></dl></div>
-    <footer class="jw-df">${btns}${bragB}</footer>`;
+    <footer class="jw-df">${btns}${extB}${bragB}</footer>`;
 }
 // 적용 효과 전체 (팝업)
 function jwFxPop() {
@@ -19491,7 +19501,7 @@ function cfAccBody() {
   const items = A.items || [], eq = me.life?.jw || {}, cost = accSlotCost(me), F = CF.acc, sum = accSum(me), sel = items.find(x => x.uuid === F.sel);
   const GHOST = { ring: 'ring_copper', neck: 'neck_quartz', ear: 'ear_copper', brace: 'brace_wood' }, nEq = Object.values(eq).flat().filter(Boolean).length, nMax = Object.values(ACC_SLOTS).reduce((a, [, m]) => a + m, 0);
   const grp = t => { const mx = ACC_SLOTS[t][1], L = eq[t] || [], N = accSlotN(me, t);
-    const cells = Array.from({ length: mx }, (_, i) => { if (i < N) { const it = items.find(x => x.uuid === L[i]); return it ? `<button type="button" class="cf-slot eq${F.sel === it.uuid ? ' on' : ''}" style="--qc:${QCOL[it.data.q]}" data-x="asel:${it.uuid}" data-au="${it.uuid}" data-drag="e" data-st="${t}">${accImg(it.tpl, 'cf-si')}</button>` : `<button type="button" class="cf-slot empty${F.part === t ? ' pt' : ''}" data-x="apart:${t}" data-st="${t}" title="빈 칸 · 누르면 가방에서 ${SLOT_NM[t]}만 보기">${accImg(GHOST[t], 'cf-si ghost')}</button>`; }
+    const cells = Array.from({ length: mx }, (_, i) => { if (i < N) { const it = items.find(x => x.uuid === L[i]); return it ? `<button type="button" class="cf-slot eq${F.sel === it.uuid ? ' on' : ''}${accWorn(it.data) ? ' worn' : ''}" style="--qc:${QCOL[it.data.q]}" data-x="asel:${it.uuid}" data-au="${it.uuid}" data-drag="e" data-st="${t}">${accImg(it.tpl, 'cf-si')}</button>` : `<button type="button" class="cf-slot empty${F.part === t ? ' pt' : ''}" data-x="apart:${t}" data-st="${t}" title="빈 칸 · 누르면 가방에서 ${SLOT_NM[t]}만 보기">${accImg(GHOST[t], 'cf-si ghost')}</button>`; }
       return i === N && cost != null ? `<button type="button" class="cf-slot lock buy" data-x="aslot:${t}" title="칸 늘리기 ${nf(cost)} 골드"><i>🔒</i><small>${man(cost)}</small></button>` : '<span class="cf-slot lock" title="잠긴 칸"><i>🔒</i></span>'; }).join('');
     return `<div class="jw-g jw-g-${t}"><div class="jw-gh"><span>${SLOT_NM[t]}</span><b>${L.length}/${mx}</b></div><div class="jw-gc">${cells}</div></div>`; };
   const fxs = Object.entries(sum).map(([k, v]) => { const O = ACC_OPT[k], cp = accCap(me, k), got = Math.min(v, cp); return { k, O, cp, got, over: v > cp + 1e-9 }; }).sort((a, b) => b.got - a.got);
@@ -19512,7 +19522,7 @@ function cfAccBody() {
     <div class="jw-col jw-bag"><div class="jw-h"><h5>장신구 가방</h5><span class="jw-n${fullBag ? ' full' : ''}"><b>${nBag}</b> / ${A.bag}${fullBag ? ' · 가득 참' : ''}</span></div>
       <div class="cf-chips">${[['all', '전체'], ...Object.entries(SLOT_NM)].map(([k, t]) => `<button type="button" class="${F.part === k ? 'on' : ''}" data-x="apart:${k}">${t}</button>`).join('')}</div>
       <div class="jw-flt"><select class="cf-in" data-cfin="aq"><option value="">모든 품질</option>${QR.map(q => `<option value="${q}"${F.q === q ? ' selected' : ''}>${QUAL_BY[q].n}</option>`).join('')}</select><input type="search" class="cf-in" data-cfin="aopt" placeholder="옵션 검색" value="${esc(F.opt)}" autocomplete="off"><select class="cf-in" data-cfin="asort"><option value="new"${F.sort === 'new' ? ' selected' : ''}>최근 순</option><option value="q"${F.sort === 'q' ? ' selected' : ''}>품질 순</option><option value="v"${F.sort === 'v' ? ' selected' : ''}>가치 순</option></select></div>
-      ${bag.length ? `<div class="cf-grid jw-grid gb-grid" data-sc="ag">${bag.map(x => `<button type="button" class="cf-cell gb-cell${F.dm ? (F.ds.has(x.uuid) ? ' dsel' : '') : F.sel === x.uuid ? ' on' : ''}${F.dm && !DM_OK(x) ? ' dno' : ''}" style="--qc:${QCOL[x.data.q]}" data-x="${F.dm ? 'adt' : 'asel'}:${x.uuid}"${F.dm && !DM_OK(x) ? ' disabled' : ''} data-au="${x.uuid}"${!F.dm && x.state === 'bag' ? ' data-drag="b"' : ''}><span class="gb-hd"><span class="gb-ci">${accImg(x.tpl, 'cf-si')}${x.state !== 'bag' ? `<em>${{ stored: '보관', listed: '매물', mail: '정산' }[x.state] || ''}</em>` : ''}${x.data.bd ? '<i class="cf-bd" title="귀속">🔒</i>' : ''}</span><span class="gb-top"><i class="gb-q" style="--qc:${QCOL[x.data.q]}">${QUAL_BY[x.data.q]?.n || ''}</i><em class="gb-v gb-an">${esc(ACC_BY_C[x.tpl]?.n || x.tpl)}</em></span></span><span class="gb-cx">${accOptsOf(x.data).map(o => `<small>${ACC_S[o.k] || ACC_OPT[o.k]?.n || o.k} <b>+${tz(o.v, 2)}${(ACC_OPT[o.k]?.unit || '').replace('%p', '%')}</b></small>`).join('') || '<small class="gb-no">옵션 없음</small>'}</span>${F.dm && F.ds.has(x.uuid) ? '<i class="cf-dck">✓</i>' : ''}</button>`).join('')}</div>` : empty}
+      ${bag.length ? `<div class="cf-grid jw-grid gb-grid" data-sc="ag">${bag.map(x => `<button type="button" class="cf-cell gb-cell${accWorn(x.data) ? ' worn' : ''}${F.dm ? (F.ds.has(x.uuid) ? ' dsel' : '') : F.sel === x.uuid ? ' on' : ''}${F.dm && !DM_OK(x) ? ' dno' : ''}" style="--qc:${QCOL[x.data.q]}" data-x="${F.dm ? 'adt' : 'asel'}:${x.uuid}"${F.dm && !DM_OK(x) ? ' disabled' : ''} data-au="${x.uuid}"${!F.dm && x.state === 'bag' ? ' data-drag="b"' : ''}><span class="gb-hd"><span class="gb-ci">${accImg(x.tpl, 'cf-si')}${x.state !== 'bag' ? `<em>${{ stored: '보관', listed: '매물', mail: '정산' }[x.state] || ''}</em>` : ''}${x.data.bd ? '<i class="cf-bd" title="귀속">🔒</i>' : ''}</span><span class="gb-top"><i class="gb-q" style="--qc:${QCOL[x.data.q]}">${QUAL_BY[x.data.q]?.n || ''}</i><em class="gb-v gb-an">${esc(ACC_BY_C[x.tpl]?.n || x.tpl)}</em></span></span><span class="gb-cx">${accOptsOf(x.data).map(o => `<small>${ACC_S[o.k] || ACC_OPT[o.k]?.n || o.k} <b>+${tz(o.v, 2)}${(ACC_OPT[o.k]?.unit || '').replace('%p', '%')}</b></small>`).join('') || '<small class="gb-no">옵션 없음</small>'}</span>${F.dm && F.ds.has(x.uuid) ? '<i class="cf-dck">✓</i>' : ''}</button>`).join('')}</div>` : empty}
       ${dmFoot}</div>
     <div class="jw-col jw-det">${cfAccDet(F.dm ? null : sel, items)}</div></div>`;
 }
@@ -19537,6 +19547,8 @@ async function cfAccAct(x) {
   if (x === 'agomake') { S.btab.jeweler = 'amake'; return openBuilding(BUILDINGS.find(b => b.id === 'jeweler')); }
   if (a === 'abrag') { const it = (CRS.acc?.items || []).find(y => y.uuid === v); if (!it) return; const lb = `${QUAL_BY[it.data?.q || 'normal']?.n || ''} ${ACC_BY_C[it.tpl]?.n || it.tpl}`, d = '💍 장신구 · ' + accOptsOf(it.data || {}).map(z => accOptText(z)).join(' · ');   // 2026-12-06 사용자: 가방 장신구 💬 채팅 자랑
     return chatBrag(lb, { k: 'it', n: [...lb].slice(0, 24).join(''), v: 1, d: [...d].slice(0, 80).join('') }); }
+  if (a === 'aext') { const it = (CRS.acc?.items || []).find(x => x.uuid === v); if (!it) return; if (!await ask(`같은 종류(${ACC_BY_C[it.tpl]?.n || '장신구'}) 하나를 써서 옵션 기간을 ${ACC_EXT_DAYS}일 늘릴까요?\n(가방에서 기간이 끝났거나 품질이 낮은 것부터 써요 · 남은 기간은 최대 ${ACC_EXT_MAX}일)`, { title: '⏳ 기간 연장', ok: '연장하기' })) return;
+    const j = await act('/api/acc/extend', { uuid: v }); if (j) { toast(`⏳ 기간을 늘렸어요 · ${wearTxt(j.ex)}`); CRS.acc = null; } return reopen?.(); }
   if (['aeq', 'aun', 'ads', 'atk', 'aslot'].includes(a)) { await crAccAct(a, v, x.split(':')[2]); if (a === 'ads') CF.acc.sel = ''; return; }
 }
 // 2026-12-01 사용자: 내 장신구 — 더블 클릭 · 끌어서 장착/해제 · 마우스를 올리면 약식 효과
@@ -19769,7 +19781,7 @@ function craftOddsShow(b, tab, r) {
       <div class="bs-sec">품질 <small>제작 레벨 60% + 재료 쪽 생활 레벨 40% · 전설은 제작 Lv.${CRAFT_LV.legendAt}부터</small></div><table class="ruletable"><tr><th>품질</th><th class="num">확률</th><th>효과 배율</th></tr>${qrow(q => `×${FURN_QMUL[q]}`)}</table>
       <div class="bs-sec">효과 ${E.length}가지 중 하나 <small>모두 같은 확률 · 값은 ±${Math.round(sp * 100)}% 안에서 고르게</small></div>
       <table class="ruletable"><tr><th>효과</th><th class="num">확률</th><th>보통 품질</th><th>전설 품질</th></tr>${rows}</table>
-      <p class="muted">다른 품질 = 보통 값 × 효과 배율. 설치한 가구 효과는 합계 상한 없이 모두 더해요 (같은 효과는 두 번 더해지지 않고, 설치한 것 중 가장 높은 하나만). 연두색 = 생활 효과</p>` : '<p class="cf-hint">제작법을 먼저 골라 주세요</p>';
+      <p class="muted">다른 품질 = 보통 값 × 효과 배율. 설치한 가구 효과는 같은 효과여도 합계 상한 없이 모두 더해요. 연두색 = 생활 효과</p>` : '<p class="cf-hint">제작법을 먼저 골라 주세요</p>';
     const all = RECIPES.filter(x => x.furn && x.bld === b.id).map(x => { const F2 = FURN_BY_H[x.out]; return F2 ? `<tr><td>${esc(x.n)}</td><td>${F2.w}×${F2.h} ${F2.layer === 'wall' ? '벽' : F2.layer === 'rug' ? '카펫' : '바닥'}</td><td class="num">${fq(furnFrac(F2) * 10)}</td></tr>` : ''; }).join('');
     body += `<details class="rs-more"><summary>모든 가구 세기 ›</summary><table class="ruletable"><tr><th>가구</th><th>크기</th><th class="num">세기</th></tr>${all}</table><p class="muted">값 = 기준값 × 세기 ÷ 10 × 품질 배율</p></details>`;
   }
@@ -19783,7 +19795,7 @@ function rsDetail(b, r, st, verb) {
     short = need.filter(x => x.have < x.need), can = open && !short.length, B = recB(r), s = st[r.out] || {}, tm = craftTimeMul(me, r), O = r.uniq ? qualOdds(me, r) : null;
   const why = !open ? `${LIFE_INFO[recSk(r)].n} Lv.${r.min}부터 만들 수 있어요` : short.length ? short.map(x => `${crName(x.id)} ${nf(x.need - x.have)}${x.id === 'gold' ? ' G' : '개'}`).join(', ') + ' 부족' : '';
   const more = O ? '' : `<details class="rs-more"><summary>경제 정보 ›</summary><dl class="cf-kv sm"><dt>기준 원가</dt><dd>${nf(B)} G</dd><dt>결과물 기준 가치</dt><dd>${nf((MAT_BY[r.out]?.v || 0) * r.qty)} G</dd><dt>경매장 24시간 판매</dt><dd>${s.s ? `${nf(s.s.q)}개` : '-'}</dd><dt>지금 매물</dt><dd>${s.o ? `${nf(s.o.q)}개 · 최저 ${nf(s.o.lo)} G` : '-'}</dd></dl></details>`;
-  return `<div class="rs-card rs-menu"><button type="button" class="cf-back" data-x="cback">← 목록</button>
+  return `<div class="rs-card rs-menu" data-sc="rsm-${r.id}"><button type="button" class="cf-back" data-x="cback">← 목록</button>
     <div class="rs-hero">${crIcon(r.out, 'rs-big')}<div><h4>${esc(r.n)}</h4><p>${cfDesc(r)}</p></div></div>
     <h6>필요 재료</h6><div class="rs-mats">${mats.map(x => `<div class="${x.have < x.need ? 'no' : ''}">${crIcon(x.id, 'rs-mi')}<span>${crName(x.id)}</span><b>${nf(x.have)} / ${nf(x.need)}</b></div>`).join('')}</div>
     <div class="rs-qty"><span>${r.qty > 1 ? '횟수' : '수량'}</span><button type="button" class="cf-step" data-x="cn:-1"${N <= 1 ? ' disabled' : ''} aria-label="하나 줄이기">−</button><input type="number" class="cf-n" inputmode="numeric" min="1" max="${QM}" value="${N}" data-cfin="n" aria-label="수량"><button type="button" class="cf-step" data-x="cn:1"${N >= QM ? ' disabled' : ''} aria-label="하나 늘리기">+</button><button type="button" class="rs-q" data-x="cn:5">+5</button><button type="button" class="rs-q" data-x="cn:max"${mx ? '' : ' disabled'}>최대</button>${more}</div>
@@ -20199,8 +20211,8 @@ function heFxBox(all) {   // 2026-12-01 가구 효과 리뉴얼: 미식 스펙�
   const det = {}; furnFx(HE.draft.map(p => all.get(p.u)).filter(Boolean), det); const best = new Set(Object.values(det._best || {}));
   const row = ([k, D]) => `<li${FURN_LIFE.has(D[0]) ? ' class="lf"' : ''}><span>${D[1]}${FURN_COMBAT.has(D[0]) ? ' ⚔️' : ''}</span><b>+${fq(det[k].got)}${D[2]}</b></li>`;
   const E = Object.entries(FURN_FX).filter(([k]) => det[k]), hunt = E.filter(([, D]) => !FURN_LIFE.has(D[0])).map(row).join(''), life = E.filter(([, D]) => FURN_LIFE.has(D[0])).map(row).join('');
-  const dup = HE.draft.filter(p => all.get(p.u) && !best.has(p.u)).length;
-  return `<div class="he-fx2"><h6>✨ 적용 효과 <small>설치한 가구만 · 상한 없음${heDirty() ? ' · 저장하면 적용' : ''}</small>${itip('같은 효과는 두 번 더해지지 않아요. 설치한 가구 중 그 효과가 가장 높은 하나만 적용돼요 (가구 종류는 상관없음)\n서로 다른 효과는 모두 적용돼요 (상한 없음) · ⚔️ 전투 효과는 일반 사냥만 (레이드 · 황금 던전 제외)')}</h6>
+  const dup = 0;   // 2026-12-09 가구 효과 중첩 → 겹쳐서 안 되는 것 없음
+  return `<div class="he-fx2"><h6>✨ 적용 효과 <small>설치한 가구만 · 상한 없음${heDirty() ? ' · 저장하면 적용' : ''}</small>${itip('설치한 가구 효과는 같은 효과여도 모두 더해져요 (상한 없음) · ⚔️ 전투 효과는 일반 사냥만 (레이드 · 황금 던전 제외)')}</h6>
     ${E.length ? `${hunt ? `<div class="he-fxg">⚔️ 사냥</div><ul>${hunt}</ul>` : ''}${life ? `<div class="he-fxg lf">🌱 생활</div><ul>${life}</ul>` : ''}` : '<p class="he-empty">설치한 가구가 없어요<small>가구를 놓으면 여기에 효과가 모여요</small></p>'}${dup ? `<small class="muted">효과가 겹친 ${dup}개는 적용 안 됨 (같은 효과는 가장 높은 하나만)</small>` : ''}</div>`;
 }
 function heInfo(it, n) {   // 상세 칸 위쪽: 그림 · 이름 · 품질 · 효과 · 크기 · 개수
@@ -23481,20 +23493,6 @@ async function visitHouse(h) {
 }
 $('#roomBtn').onclick = () => leaveRoom();
 $('#gatherReturn').onclick = () => { const a = gatherAreaInRoom(me.room); if (a) { if (GA?.busy) return toast('채집이 끝난 후 이동해 주세요'); return leaveGatherArea(a, true); } leaveRoom(); };
-// 2026-12-09 사용자: 채집 구역끼리 바로 이동 (마을로 갔다 오지 않게)
-$('#gatherMove').onclick = () => {
-  const cur = gatherAreaInRoom(me.room); if (!cur) return;
-  const L = GATHER_AREAS.filter(a => a !== cur);
-  openModal(`<h3>🧭 다른 채집 구역으로</h3><div class="placegrid">${L.map((a, i) => `<button class="btn" data-x="${i}"><span class="pi">${GA_ICO[a.kind] || '🌲'}</span><b>${esc(a.name)}</b></button>`).join('')}</div><button class="close" data-close>닫기</button>`,
-    el => wire(el, k => gatherHop(L[+k])));
-};
-async function gatherHop(area) {
-  closeModal();
-  const cur = gatherAreaInRoom(me.room); if (!cur || cur === area) return;
-  if (GA?.busy) return toast('채집이 끝난 후 이동해 주세요');
-  leaveGatherArea(cur, true); if (me.room) return toast('지금은 이동할 수 없어요');
-  await enterGatherArea(area, null, true);
-}
 
 // ───────── 몬스터 그림 (캐릭터와 같은 방식: 바깥 테두리만 두꺼운 선) ─────────
 const EYE2 = (y, dx = 5, c = INK, r = 2.4) => [-dx, dx].map(x => ({ flat: 1, path: E(x, y, r * .85, r), c }));
@@ -23864,6 +23862,7 @@ function onNet(m) {
 }
 // 내 겉모습·레벨이 바뀌면 다른 사람 화면에도 (서버가 저장된 값을 다시 읽음)
 const lookSig = () => JSON.stringify([LIFE()?.acc || null, wolfPetOf(me), me.lv, me.title, LIFE()?.badge || '', LIFE()?.tagc || '', LIFE()?.aura ?? null, me.intro, me.face, me.body, me.eyes, me.hat, me.hair, me.hairC, me.hatHair, me.suit, me.wsk, me.cls, me.enh, Object.values(me.equip || {}).map(it => it?.id)]);
+setInterval(() => lookChanged(), 5000);   // 2026-12-09 레벨이 올라도 마을에 안 알린 경우가 있어 5초마다 확인 (같으면 아무것도 안 보냄)
 function lookChanged() { if (!NET.ready) return; const s = lookSig(); if (s === NET.sig) return; NET.sig = s; clearTimeout(NET.lookT); NET.lookT = setTimeout(() => netSend({ t: 'look' }), 1600); }
 
 // ───────── 차단 목록 (설정) ─────────

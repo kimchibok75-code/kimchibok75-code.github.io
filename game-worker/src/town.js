@@ -198,7 +198,8 @@ export class Town extends DurableObject {
       return this.all(o, ws);
     }
     if (m.t === 'look') {   // 겉모습·레벨이 바뀜 → 저장된 값을 다시 읽어서 알림
-      if (t - a.lookAt < 1500) return; a.lookAt = t;
+      if (t - a.lookAt < 1500) { (this.lookQ ||= new WeakSet()).has(ws) || (this.lookQ.add(ws), setTimeout(() => { this.lookQ.delete(ws); this.webSocketMessage(ws, '{"t":"look"}').catch(() => {}); }, 1600 - (t - a.lookAt))); return; }   // 2026-12-09 제보(100레벨인데 채팅 Lv.99): 1.5초 안에 또 온 알림은 버리지 않고 조금 뒤에 다시 읽음
+      a.lookAt = t;
       const c = await this.env.DB.prepare('SELECT * FROM characters WHERE user_id = ?').bind(a.id).first(); if (!c) return;
       const b = this.info(ws); b.look = lookRow(c); b.lookAt = t; this.save(ws, b);
       return this.all({ t: 'look', p: this.pub(b) }, ws);
