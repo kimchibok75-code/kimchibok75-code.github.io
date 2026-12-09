@@ -5970,6 +5970,7 @@ function bSprite(b) {
     const a = im.height / im.width, w = Math.min(Wd + 56, Math.max(Wd + 24, (Hh + 20) / a)) * (BSC[b.id] || 1) * B_ALL, h = w * a, ox = (w - Wd) / 2, oy = h - Hh - 6;
     return sprite('bo:' + b.id, w + BP * 2, h + BP * 2, ox + BP, oy + BP, g => inkImage(g, im, -ox, -oy, w, h));
   }
+  if (!BLD[b.id]) { const n = 'b-' + (b.art || b.id), A = bSprite.retry ||= {}; if (!A[n] || performance.now() - A[n] > 30e3) { A[n] = performance.now(); loadArt(n); } return null; }   /* 2026-12-09 그림만 있는 건물인데 그림을 못 불러왔으면 건너뛰고 30초마다 다시 받기 */
   return sprite('bk:' + b.id, Wd + 40, Hh + 100, 20, 90, g => inkDraw(g, BLD[b.id](Wd, Hh)));
 }
 // 꽉 참 (2026-11-19): 벌목소·채석장은 쌓인 목재·석재가 최대, 마을회관은 임대 수입이 최대 → 아이콘
@@ -6102,7 +6103,7 @@ function drawCropRank(b, now) {
 function drawBuilding0(b, now) {
   const X = b.x * T, Y = b.y * T, Wd = b.w * T, Hh = b.h * T;
   ctx.fillStyle = 'rgba(31,42,58,.16)'; ctx.beginPath(); ctx.ellipse(X + Wd / 2 + 4, Y + Hh, Wd / 2 + 6, 7, 0, 0, 7); ctx.fill();
-  const bs = bSprite(b); glowSp(b, bs, X, Y, 1, now); blit(bs, X, Y);
+  const bs = bSprite(b); if (bs) { glowSp(b, bs, X, Y, 1, now); blit(bs, X, Y); }
   if (b.id === 'guild') { const im = ART['b-guild']; plaque('🧭 모험가 길드', X + Wd / 2, (im ? bImgRect(b, im).y : Y - 30) - 8, '#d9f4e5', 12); }
   if (b.id === 'mwmirror') { const im = ART['b-mwmirror']; plaque('🪞 거울 마녀의 거울', X + Wd / 2, (im ? bImgRect(b, im).y : Y - 30) - 8, '#ecdcff', 12); }   // 2026-12-04 사용자: 위에 이름
   if (b.id === 'dungeon') { drawDungeonSwirl(b, now); const im = ART['b-dungeon']; plaque('🪙 던전 입구', X + Wd / 2, (im ? bImgRect(b, im).y : Y - 30) - 8, '#ecdcff', 12); }   // 2026-11-23 사용자: 사냥터 포탈처럼 위에 이름
@@ -7723,7 +7724,7 @@ function openHuntSelect() {
     <div class="actions">${(() => { const i = huntLast(), f = FIELDS[i]; return f && me.lv >= f.min ? `<button class="btn main field-card recent" data-f="${i}"><span style="font-size:26px">${f.i}</span><span><small class="rc-l">🕘 최근에 간 사냥터</small><b>${f.n}</b><small style="display:block">Lv.${f.min}–${f.max}</small></span><span class="tagok good">바로 입장</span></button><hr class="rc-hr">` : ''; })()}${FIELDS.map((f, i) => { const lock = me.lv < f.min, E = HREC.est[i], tag = lock ? ['bad', `🔒 Lv.${f.min}부터`] : i === HREC.best ? ['good', '⭐ 추천'] : E?.risk ? ['bad', '⚠️ 위험'] : null; /* 2026-11-24 사용자: 추천 = 내 초당 피해로 계산한 시간당 경험치가 가장 높은 곳 */ return `<button class="btn field-card${lock ? ' locked' : ''}" data-f="${i}"${lock ? ' disabled' : ''}><span style="font-size:26px">${f.i}</span><span><b>${f.n}</b><small style="display:block">Lv.${f.min}–${f.max} · ${f.mons.map(k => (MONS[k].mg ? '🔮' : '') + MONS[k].n + ` Lv.${MONS[k].lv}`).join(', ')}</small>${LIFE2.drops && DROPS[f.id] ? `<small class="hd-drop">얻는 재료 ${matImg(DROPS[f.id].normal, 'hd-ic')}${esc(MAT_BY[DROPS[f.id].normal]?.n || '')} · 보스 ${matImg(DROPS[f.id].boss, 'hd-ic')}${esc(MAT_BY[DROPS[f.id].boss]?.n || '')}</small>` : ''}</span>${tag ? `<span class="tagok ${tag[0]}">${tag[1]}</span>` : ''}</button>`; }).join('')}</div>
     <p class="muted">🔮 = 마법 공격</p><button class="close" data-close>닫기</button>`,
   el => el.querySelector('.actions').addEventListener('click', async e => {
-    const bt = e.target.closest('[data-f]'), i = bt?.dataset.f; if (i == null || huntBusy) return;
+    const bt = e.target.closest?.('[data-f]'), i = bt?.dataset.f; if (i == null || huntBusy) return;
     if (CLN.on && !CLONE) { closeModal(); return cloneRun(+i); }   // 2026-11-24 분신 시험
     if (me.lv < FIELDS[+i].min) return toast(`Lv.${FIELDS[+i].min}부터 들어갈 수 있어요`);
     huntBusy = true;
@@ -8572,9 +8573,9 @@ function bgBuild(force) {
     <aside class="bg-rank" id="bgRank" aria-label="빙고 레이스 순위"></aside>
     <div class="bg-me"><div class="bg-board" id="bgBoard" role="grid" aria-label="내 빙고판">${Array.from({ length: 25 }, (_, i) => `<button type="button" class="bg-cell" data-i="${i}"></button>`).join('')}<i class="bg-x" aria-hidden="true">✕</i></div>
       <button type="button" class="bg-go" id="bgGo">${BGN()}!</button></div>`;
-  box.querySelector('#bgBoard').addEventListener('pointerdown', e => { const c = e.target.closest('[data-i]'); if (c) { e.preventDefault(); bgMark(+c.dataset.i); } });
+  box.querySelector('#bgBoard').addEventListener('pointerdown', e => { const c = e.target.closest?.('[data-i]'); if (c) { e.preventDefault(); bgMark(+c.dataset.i); } });
   box.querySelector('#bgGo').addEventListener('pointerdown', e => { e.preventDefault(); bgPress(); });
-  box.querySelector('#bgRank').addEventListener('click', e => { if (e.target.closest('.bgr-more')) e.currentTarget.classList.toggle('open'); });   // 휴대폰: '전체 보기'를 누르면 펼침
+  box.querySelector('#bgRank').addEventListener('click', e => { if (e.target.closest?.('.bgr-more')) e.currentTarget.classList.toggle('open'); });   // 휴대폰: '전체 보기'를 누르면 펼침
   box.dataset.sig = '';
 }
 function bgHud() {
@@ -8838,7 +8839,7 @@ function jpHud() {
 // 2026-11-27 사용자: 점프맵 순위판 (빙고와 같은 모양) — 도착한 사람(도착 순) 다음 아직 오르는 사람(지금 높은 순)
 function jpRankBox() {
   let el = document.getElementById('jpRank');
-  if (!el) { el = document.createElement('aside'); el.id = 'jpRank'; el.className = 'bg-rank jp-rank'; el.addEventListener('click', e => { if (e.target.closest('.bgr-more')) el.classList.toggle('open'); }); document.body.append(el); }
+  if (!el) { el = document.createElement('aside'); el.id = 'jpRank'; el.className = 'bg-rank jp-rank'; el.addEventListener('click', e => { if (e.target.closest?.('.bgr-more')) el.classList.toggle('open'); }); document.body.append(el); }
   const W = RD.wins.slice().sort((a, b) => a.r - b.r), done = new Set(W.map(w => w.id));
   const rest = [...[...RD.ps.values()].map(o => ({ id: o.id, n: o.name, y: o.ty ?? o.y })), { id: me.uid, n: me.name, y: me.y }].filter(o => !done.has(o.id)).sort((a, b) => a.y - b.y);
   const rows = [...W.map(w => ({ id: w.id, n: w.n, r: w.r, s: `👑 ${(w.at / 1000).toFixed(1)}초` })), ...rest.map((o, i) => ({ id: o.id, n: o.n, r: W.length + i + 1, s: `${jpLeftM(o.y)}m` }))];
@@ -9173,7 +9174,7 @@ function hsBox() {
   const r = HSQ.rec, mine = r && r.id === HSQ.mine, jailed = (me.life?.jail?.until || 0) > srvNow();
   if (!r || hsLeft(r.end) <= 0) { HSQ.box?.remove(); HSQ.box = null; return; }
   if (!HSQ.box) { HSQ.box = document.createElement('div'); HSQ.box.className = 'hs-box'; document.body.append(HSQ.box);
-    HSQ.box.addEventListener('click', async e => { const b = e.target.closest('[data-w]'); if (!b) return;
+    HSQ.box.addEventListener('click', async e => { const b = e.target.closest?.('[data-w]'); if (!b) return;
       if (b.dataset.w === 'no') { HSQ.box.classList.add('min'); return; }
       if (b.dataset.w === 'open') { HSQ.box.classList.remove('min'); return; }
       const j = await hact('/api/heist/witness', { id: HSQ.rec?.id }); if (!j) return; HSQ.joined = HSQ.rec.id; HSQ.rec.n = j.n; sfx('click'); toast('👀 목격했어요! 모집이 끝나면 결과를 알려 드려요'); hsBox(); }); }
@@ -9293,7 +9294,7 @@ function jailOut(gold, why) {
 function jlPanel(force) {
   if (!RD?.jl) return; const c = RD.c, role = RD.role;
   let el = document.getElementById('jailPanel'); if (!el) { el = document.createElement('div'); el.id = 'jailPanel'; el.className = 'jail-panel'; document.body.append(el);
-    el.addEventListener('click', async e => { const b = e.target.closest('[data-j]'); if (!b || !RD?.jl) return; const k = b.dataset.j, C = RD.c;
+    el.addEventListener('click', async e => { const b = e.target.closest?.('[data-j]'); if (!b || !RD?.jl) return; const k = b.dataset.j, C = RD.c;
       if (k === 'leave') return jlLeave();
       if (k === 'bribe') { const n = C.wit.length, per = Math.floor(C.amount * HEIST.bribe / n), got = C.amount - per * n;
         if (!(await ask(`목격자 ${n}명에게 잭팟의 ${Math.round(HEIST.bribe * 100)}%를 나눠 주고 바로 풀려나요.\n\n내가 받는 돈: 🪙 ${fmtN(got)}\n전체 매수 비용: 🪙 ${fmtN(per * n)}\n목격자 1명당: 🪙 ${fmtN(per)}`, { title: '🤫 목격자 매수', ok: '매수하기' }))) return;
@@ -9619,7 +9620,7 @@ function btCard() {
   el.dataset.h = h; el.innerHTML = h; el.hidden = false; iconize(el);
 }
 $('#btBox').addEventListener('click', async e => {
-  const b = e.target.closest('[data-bt]'); if (!b || BT.busy) return;
+  const b = e.target.closest?.('[data-bt]'); if (!b || BT.busy) return;
   const k = b.dataset.bt; BT.busy = true;
   try {
     if (k === 'open' || k === 'stop') {
@@ -9702,7 +9703,7 @@ function btBuild() {
   </div>`;
   $('#btX').onclick = btClose;
   el.onclick = e => { if (e.target === el) btClose(); };
-  $('#btCmds').onclick = e => { const b = e.target.closest('[data-cmd]'); if (!b || b.disabled) return; if (!btSend(b.dataset.cmd)) toast('연결 중이에요. 잠시 뒤에 눌러 주세요'); };
+  $('#btCmds').onclick = e => { const b = e.target.closest?.('[data-cmd]'); if (!b || b.disabled) return; if (!btSend(b.dataset.cmd)) toast('연결 중이에요. 잠시 뒤에 눌러 주세요'); };
   $('#btForm').onsubmit = e => { e.preventDefault(); const i = $('#btInput'), s = i.value.trim(); if (!s) return; if (btSend(s)) i.value = ''; else toast('연결 중이에요. 잠시 뒤에 보내 주세요'); };
   $('#btInput').addEventListener('keydown', e => e.stopPropagation());   // 게임 키(이동 · 채팅 Enter)로 안 넘어가게
   iconize(el);
@@ -10228,7 +10229,7 @@ function procOddsShow() {
   el.innerHTML = `<div class="ask-card" role="dialog" aria-modal="true"><h4>📦 랜덤 가공품 상자 확률</h4><p class="pbo-s">한 번에 가공품 한 종류가 나와요</p><div class="pbo-list">${body}</div><div class="ask-btns"><button type="button" class="btn main" data-a="1">확인</button></div></div>`;
   const done = () => { removeEventListener('keydown', key, true); el.remove(); sfx('close'); };
   const key = e => { e.stopImmediatePropagation(); if (['Enter', 'Escape', ' '].includes(e.key) && !e.repeat) { e.preventDefault(); done(); } };
-  el.addEventListener('click', e => { if (e.target.closest('[data-a]') || e.target === el) done(); });
+  el.addEventListener('click', e => { if (e.target.closest?.('[data-a]') || e.target === el) done(); });
   addEventListener('keydown', key, true); document.body.append(el); el.querySelector('[data-a]').focus(); sfx('click');
 }
 function procRoulette(R) {
@@ -12678,7 +12679,7 @@ function bossAppear() {
 // 2026-11-24 개발자 전용 3배속 버튼 (사냥 현황판 맨 위 큰 버튼, DEVB()만). 화면 전투만 빨라짐 — 서버 보상 계산은 실제 시간 그대로
 const FAST = { on: false, sub: 0, n: 5 };   // 2026-11-24 사용자: 3배 → 5배
 function fastSet(n) { FAST.on = !!n; if (n) FAST.n = n; for (const b of document.querySelectorAll('#hbFast .hb-fast')) { const k = +b.dataset.n, on = FAST.on && FAST.n === k, ic = k === 10 ? '⏩⏩' : '⏩'; b.classList.toggle('on', on); b.textContent = on ? `${ic} ${k}배속 중 (누르면 끔)` : `${ic} ${k}배속 켜기`; } toast(FAST.on ? `⏩ 화면 전투 ${FAST.n}배속` : '보통 속도'); }   // 2026-11-26 사용자: 10배속 버튼도
-$('#hbFast').onclick = e => { const b = e.target.closest('.hb-fast'); if (!b) return; const k = +b.dataset.n; fastSet(FAST.on && FAST.n === k ? 0 : k); };
+$('#hbFast').onclick = e => { const b = e.target.closest?.('.hb-fast'); if (!b) return; const k = +b.dataset.n; fastSet(FAST.on && FAST.n === k ? 0 : k); };
 $('#hbBossNow').onclick = async () => {
   if (!HT || !DEVB() || HT.mons.some(m => m.boss && !m.dead)) return;
   const bn = $('#hbBossNow'); bn.disabled = true;
@@ -14405,7 +14406,7 @@ function keySheet(keep) {
     <div class="kbset">${Object.keys(KEY_ACT).map(k => `<div class="kbrow"><b>${KEY_ACT[k]}</b><button class="btn kbkey${KBW.k === k ? ' wait' : ''}" data-k="${k}">${KBW.k === k ? '바꿀 키를 누르세요… (Esc 취소)' : `<kbd>${esc(KN(k))}</kbd><small>바꾸기</small>`}</button></div>`).join('')}</div>
     ${W.length ? `<ul class="kbwarn">${W.join('')}</ul>` : '<p class="muted kbtip">💡 고정 키 창이 뜨는 Shift, 한/영 키인 오른쪽 Alt는 못 써요.</p>'}
     <div class="row2"><button class="btn" data-k="reset">기본값 (Ctrl 공격 · Alt 점프 · Space 이용)</button><button class="btn main" data-close>다 했어요</button></div>`, el => {
-    el.onclick = e => { const k = e.target.closest('[data-k]')?.dataset.k; if (!k) return;
+    el.onclick = e => { const k = e.target.closest?.('[data-k]')?.dataset.k; if (!k) return;
       if (k === 'reset') { Object.assign(KB, KEY_DEF); kbSave(); KBW.k = null; toast('기본 키(왼쪽 Ctrl 공격 · 왼쪽 Alt 점프 · Space 이용)로 돌렸어요'); } else KBW.k = KBW.k === k ? null : k;
       keySheet(true); };
   }, keep);
@@ -14788,7 +14789,7 @@ function cloneSheet(job) {
     <h4>무기 (${W})</h4><div class="cl-grid">${num('clSt', C.st, 1, STAGES, '단계')}<label class="cl-f"><span>등급</span><select id="clG">${Object.entries(GRADES).map(([k, g]) => `<option value="${k}"${k === C.g ? ' selected' : ''}>${g.n}</option>`).join('')}</select></label>${num('clE', C.e, 0, ENH_MAX, '강화')}</div>
     <div class="actions"><button type="button" class="btn main" data-cl="save">저장</button><button type="button" class="btn" data-cl="reset">내 캐릭터 값으로</button></div><button class="close" data-close>닫기</button>`,
     el => el.addEventListener('click', e => {
-      const a = e.target.closest('[data-cl]')?.dataset.cl; if (!a) return; const A = cloneCfgAll(), v = id => Math.max(0, Math.round(+el.querySelector('#' + id).value || 0));
+      const a = e.target.closest?.('[data-cl]')?.dataset.cl; if (!a) return; const A = cloneCfgAll(), v = id => Math.max(0, Math.round(+el.querySelector('#' + id).value || 0));
       if (a === 'reset') delete A[job];
       else A[job] = { lv: Math.max(1, Math.min(LV_CAP, v('clLv'))), s: [v('clS0'), v('clS1'), v('clS2'), v('clS3')], st: Math.max(1, Math.min(STAGES, v('clSt'))), g: el.querySelector('#clG').value, e: Math.min(ENH_MAX, v('clE')) };
       try { localStorage.setItem('cbt-clone-cfg', JSON.stringify(A)); } catch {}
@@ -14829,7 +14830,7 @@ function gridFinal() {   // 맵마다 그 맵에서 가장 많이 잡은 직업 
     <tr><td><b>평균</b></td>${CLONE_JOBS.map(j => { const p = sum[j] / CLN.grid.length; return `<td><span class="cr-bar"><i style="width:${Math.round(p)}%;background:${CI(j).c}"></i></span> <b>${p.toFixed(1)}%</b></td>`; }).join('')}</tr></table>
     <p>⏩ ${GRID_X}배속 · 장비 옵션 없음 · 보스 없음 · 스킬 모두 Lv.10 · 쓰러짐 ${CLN.grid.map(fi => CLONE_JOBS.map(j => CLN.res[fi + ':' + j].deaths).reduce((a, b) => a + b, 0)).reduce((a, b) => a + b, 0)}번</p><div class="actions"><button type="button" class="btn" data-crf="close">결과 닫기</button><button type="button" class="btn main" data-crf="end">✕ 시험 끝내기</button></div></div>`;
   run.appendChild(el); iconize(el);
-  el.addEventListener('click', e => { const a = e.target.closest('[data-crf]')?.dataset.crf; if (a === 'close') el.remove(); if (a === 'end') { run.remove(); CLN.grid = null; } });
+  el.addEventListener('click', e => { const a = e.target.closest?.('[data-crf]')?.dataset.crf; if (a === 'close') el.remove(); if (a === 'end') { run.remove(); CLN.grid = null; } });
 }
 // 2026-11-25 사용자: 너무 오래 걸림 → 값 여러 개를 한 번에 돌려 한 번에 정함. 직업마다 값 3개 × 태엽 · 마도서관 = 화면 18개
 // 기준 = 지금 값의 와일드헌터. 결과 표에서 직업마다 기준(100%)에 가장 가까운 값을 노랗게
@@ -14865,7 +14866,7 @@ function sweepFinal() {   // 목표 처치 = 세 직업 'Lv.120 없음' 평균 �
     ${Object.keys(est).length ? `<p>${CLONE_JOBS.map(j => `${CI(j).i} ${est[j] || '목표가 후보 밖'}`).join(' · ')}</p>` : ''}
     <p>처치 수 = 같은 값 ${SW_REP}번 평균 · 목표 ±${SW_OK}% 안이면 ✅ 통과 · ⏩ ${SW_X}배속 · 장비 옵션 없음 · 보스 없음 · 스킬 모두 Lv.10</p><div class="actions"><button type="button" class="btn" data-crf="close">결과 닫기</button><button type="button" class="btn main" data-crf="end">✕ 시험 끝내기</button></div></div>`;
   run.appendChild(el); iconize(el);
-  el.addEventListener('click', e => { const a = e.target.closest('[data-crf]')?.dataset.crf; if (a === 'close') el.remove(); if (a === 'end') { run.remove(); CLN.sweep = null; } });
+  el.addEventListener('click', e => { const a = e.target.closest?.('[data-crf]')?.dataset.crf; if (a === 'close') el.remove(); if (a === 'end') { run.remove(); CLN.sweep = null; } });
 }
 function crShow() {
   const el = document.getElementById('crRes'); if (!el) return;
@@ -14879,7 +14880,7 @@ function crFinal() {   // 2026-11-24 셋 다 끝나면 결과 창 (가장 많이
   el.innerHTML = `<div class="cr-card"><h3>📊 분신 시험 결과 · ${min}분${CLN.mode === 'raw' ? ` · Lv.${CLONE_RAW_LV} 전직 없음` : ''}</h3><table><tr><th>직업</th><th>처치</th><th>1분당</th><th>비교</th><th>쓰러짐</th><th>초당 피해</th></tr>${CLIST().map(j => { const r = CLN.res[j], p = Math.round(r.kills / best * 100), I = CI(j); return `<tr><td style="color:${I.c}"><b>${I.i} ${I.n}</b></td><td><b>${r.kills}</b></td><td>${(r.kills / min).toFixed(1)}</td><td><span class="cr-bar"><i style="width:${p}%;background:${I.c}"></i></span> ${p}%</td><td>${r.deaths}</td><td>${fmtTile(r.dps)}</td></tr>`; }).join('')}</table>
     <p>⏩ ${CLONE_X}배속 · 장비 옵션 없음 · 보스 없음 · 스킬 모두 Lv.10</p><div class="actions"><button type="button" class="btn" data-crf="close">결과 닫기</button><button type="button" class="btn main" data-crf="end">✕ 분신 시험 끝내기</button></div></div>`;
   run.appendChild(el); iconize(el);
-  el.addEventListener('click', e => { const a = e.target.closest('[data-crf]')?.dataset.crf; if (a === 'close') el.remove(); if (a === 'end') run.remove(); });
+  el.addEventListener('click', e => { const a = e.target.closest?.('[data-crf]')?.dataset.crf; if (a === 'close') el.remove(); if (a === 'end') run.remove(); });
 }
 // 2026-11-29 사용자: 무기 옵션 시험 — 한 직업을 Lv.180 · 모든 스킨(레이드 스킨 최고) · 6칸 9단계 신화 +20 · 능력치는 주 능력치에 몰아서, 무기 옵션 세 줄(최대치)만 다르게
 // 2026-11-29 사용자: 조합을 다양하게 → 사냥에 힘이 되는 무기 옵션 6가지(공격력 · 치명타 확률 · 치명타 피해 · 공격 속도 · 필살기 · 보스 피해) 중 세 줄로 만들 수 있는 모든 조합 20개를 1번씩 동시에 10배속. 방어구 옵션 없음 · 보스는 5분마다
@@ -14943,7 +14944,7 @@ function otFinal(part) {   // 조합마다 끝난 것만 평균 → 가장 많�
     <ol class="otr-list">${rows.map((x, k) => { const p = x.kills / best * 100; return `<li${k === 0 ? ' class="top"' : ''}><span class="otr-rk">${med[k] || k + 1}</span><div class="otr-nm"><b>${x.v.n}</b><small>${x.v.o.map(o => `${OPTS[o].n} +${otLine(o)[1]}${OPTS[o].u}`).join(' · ')}</small></div><div class="otr-bar"><i style="width:${Math.max(2, p)}%"></i><span>${x.n ? Math.round(x.kills).toLocaleString() + '마리' : '아직'}</span></div><div class="otr-pc"><b>${x.n ? p.toFixed(1) + '%' : '-'}</b><small>보스 ${x.boss.toFixed(1)}${OT_REP > 1 ? ` · ${x.n}/${OT_REP}번 · 흔들림 ${Math.round(x.spread)}` : ''}</small></div></li>`; }).join('')}</ol>
     <p class="otr-note">💡 ${OT_REP > 1 ? `같은 조합도 돌릴 때마다 최대 ${good}마리쯤 흔들려요.` : '같은 조합도 돌릴 때마다 ±5%쯤 흔들려요 (앞의 3번씩 시험 기준).'} 그보다 작은 차이는 거의 같은 세기예요. 5분마다 보스가 나와요 (보스를 빨리 잡을수록 일반 몬스터를 더 잡음).<br>조건: 방어구 옵션 없음 · 모든 스킨(레이드 스킨 최고) · 6칸 9단계 신화 +20 · 스킬 모두 Lv.10 · 전직 스킬 모두</p><div class="actions"><button type="button" class="btn" data-crf="close">결과 닫기</button><button type="button" class="btn main" data-crf="end">✕ 시험 끝내기</button></div></div>`;
   run.appendChild(el); iconize(el);
-  el.addEventListener('click', e => { const a = e.target.closest('[data-crf]')?.dataset.crf; if (a === 'close') el.remove(); if (a === 'end') { run.remove(); CLN.ot = null; CLN.run = false; } });
+  el.addEventListener('click', e => { const a = e.target.closest?.('[data-crf]')?.dataset.crf; if (a === 'close') el.remove(); if (a === 'end') { run.remove(); CLN.ot = null; CLN.run = false; } });
 }
 // 2026-11-29 사용자: 생활 수입 시험 — ① 작물만 ② 낚시만 ③ 작물 + 낚시 ④ 사냥(팔라딘 · 와일드헌터 · 워록)을 동시에 10배속 · 게임 10분 → 골드 비교
 //   모든 조건 최고치: Lv.200 · 모든 스킨(레이드 스킨 최고) · 기간제 버프 · 마을 효과 없음
@@ -15027,7 +15028,7 @@ function ltFinal(part) {
     <p class="otr-note">💡 % = 사냥 세 직업 평균 대비. 낚시 · 농사는 전설 운에 따라 크게 흔들려서 ${LT.rep}번 평균, 사냥은 직업마다 ${LT.hrep}번 평균이에요. 낚시는 쉬지 않고 던질 때, 같이 하면 밭이 다 자랄 때마다 오가는 ${LT.trip}초 동안 낚시를 못 해요. 사냥 골드는 화면에서 쓰러뜨린 몬스터 + 보스.</p>
     <div class="actions"><button type="button" class="btn" data-crf="close">결과 닫기</button><button type="button" class="btn main" data-crf="end">✕ 시험 끝내기</button></div></div>`;
   run.appendChild(el); iconize(el);
-  el.addEventListener('click', e => { const a = e.target.closest('[data-crf]')?.dataset.crf; if (a === 'close') el.remove(); if (a === 'end') { run.remove(); CLN.ot = null; CLN.run = false; clearInterval(CLN.ltT); } });
+  el.addEventListener('click', e => { const a = e.target.closest?.('[data-crf]')?.dataset.crf; if (a === 'close') el.remove(); if (a === 'end') { run.remove(); CLN.ot = null; CLN.run = false; clearInterval(CLN.ltT); } });
 }
 // 2026-11-29 사용자: 레이드 딜량 시험 — 세 직업 × 세 레이드 보스(드래곤 · 오우거 · 서리 해골 군주) = 화면 9개를 동시에 10배속
 //   조건은 무기 옵션 시험과 같음 (Lv.180 · 모든 스킨 · 6칸 9단계 신화 +20) + 무기 옵션은 직업마다 무기 옵션 시험 1위 조합 (RT_WO)
@@ -15155,7 +15156,7 @@ function rgFinal(part) {
         return `<li${k === 0 && c ? ' class="top"' : ''} style="--jc:${I.c}"><span class="otr-rk">${c ? med[k] : '…'}</span><div class="otr-nm"><b>${I.i} ${I.n}</b><small>${rtWo(j).map(o => OPTS[o].n).join(' · ')}</small></div><div class="otr-bar"><i style="width:${c ? Math.max(2, Math.min(100, p.pc * 2)) : 2}%"></i><span>${c ? '넣은 피해 ' + fmtTile(p.boss + p.sk) + ' · 초당 ' + fmtTile((p.boss + p.sk) / Math.max(1, c.T)) : '아직'}</span></div><div class="otr-pc"><b>${c ? p.pc.toFixed(1) + '%' : '-'}</b><small>${r ? `맞음 ${r.hits}${b === 'lich' ? ' · 해골 ' + r.skKill + '마리' : ''}` : ''}</small></div></li>`; }).join('')}</ol>`; }).join('')}
     <p class="otr-note">💡 세 직업이 한 보스를 같이 잡는다고 보고, 세 화면이 1초마다 적은 피해를 같은 게임 시각끼리 더했어요. 합친 피해가 보스 체력의 70%를 넘은 때부터 모두 광폭화(내 피해 ×${RAID.rage.def}), 보스 체력을 넘은 때가 처치예요. 비율 = 처치할 때까지 각자 넣은 피해(보스 + 해골) ÷ 셋의 합.<br>서리 해골 군주의 해골은 세 명 몫(${lichSkN(3)}마리) 체력을 셋이 나눠 잡고, 보스 회복은 세 화면 중 가장 큰 회복으로 쳤어요. 보스 공격은 각자 화면에서 자기만 노려요. 같은 조건도 돌릴 때마다 조금씩 흔들려요.</p><div class="actions"><button type="button" class="btn" data-crf="close">결과 닫기</button><button type="button" class="btn main" data-crf="end">✕ 시험 끝내기</button></div></div>`;
   run.appendChild(el); iconize(el);
-  el.addEventListener('click', e => { const a = e.target.closest('[data-crf]')?.dataset.crf; if (a === 'close') el.remove(); if (a === 'end') { run.remove(); CLN.ot = null; CLN.run = false; } });
+  el.addEventListener('click', e => { const a = e.target.closest?.('[data-crf]')?.dataset.crf; if (a === 'close') el.remove(); if (a === 'end') { run.remove(); CLN.ot = null; CLN.run = false; } });
 }
 function rtFinal(part) {   // 보스마다 가장 센 직업 = 100% · 맨 아래 세 보스 평균
   if (CLN.ot?.rg) return rgFinal(part);
@@ -15169,7 +15170,7 @@ function rtFinal(part) {   // 보스마다 가장 센 직업 = 100% · 맨 아�
     ${RT_BOSS.map(b => { const best = Math.max(1, ...CLONE_JOBS.map(j => dps(R(b, j)))), L = [...CLONE_JOBS].sort((x, y) => dps(R(b, y)) - dps(R(b, x))); return `<h4 class="rt-h">${RAID_BOSS[b].i} ${RAID_BOSS[b].n}</h4><ol class="otr-list">${L.map((j, k) => { const r = R(b, j), p = dps(r) / best * 100, I = CI(j); return `<li${k === 0 && r ? ' class="top"' : ''} style="--jc:${I.c}"><span class="otr-rk">${r ? med[k] : '…'}</span><div class="otr-nm"><b>${I.i} ${I.n}</b><small>${rtWo(j).map(o => OPTS[o].n).join(' · ')}</small></div><div class="otr-bar"><i style="width:${Math.max(2, p)}%"></i><span>${r ? (r.kill ? '⏱ ' + r.kill + '초 처치' : '❌ 5분 안에 못 잡음') + ' · 초당 ' + fmtTile(dps(r)) : '아직'}</span></div><div class="otr-pc"><b>${r ? p.toFixed(1) + '%' : '-'}</b><small>${r ? `총 피해 ${fmtTile(r.dmg)} · 맞음 ${r.hits} · 쓰러짐 ${r.deaths}${r.rageAt ? ` · 광폭화 ${r.rageAt}초` : ''}${b === 'lich' ? ` · 해골 ${r.skKill}마리 · 회복 ${fmtTile(r.heal)}` : ''}` : ''}</small></div></li>`; }).join('')}</ol>`; }).join('')}
     <p class="otr-note">💡 보스를 잡을 때까지 (실제 레이드처럼 5분 제한). 보스 체력은 세 직업 모두 같아요 (세 직업 평균 초당 피해 × ${RAID.hpSec}초). 총 피해 = 보스 + 해골에게 넣은 피해 · 초당 피해 = 총 피해 ÷ 처치 시간 (예고를 피하느라 · 해골을 잡느라 못 때린 시간 · 드래곤이 하늘에 있는 시간 포함). '맞음'은 피하지 못하고 맞은 횟수예요.<br>보스 체력은 실제 레이드처럼 혼자 초당 피해 × ${RAID.hpSec}초 → 30% 아래면 광폭화(보스 공격 ×${RAID.rage.atk} · 내 피해 ×${RAID.rage.def}). 서리 해골 군주는 해골 병사(혼자 3마리)를 먼저 다 잡고 다시 보스를 때리며, 해골이 살아 있는 동안 보스가 회복한 만큼은 피해에서 뺐어요. 도우미 주민 · 다른 참가자는 없어요.</p><div class="actions"><button type="button" class="btn" data-crf="close">결과 닫기</button><button type="button" class="btn main" data-crf="end">✕ 시험 끝내기</button></div></div>`;
   run.appendChild(el); iconize(el);
-  el.addEventListener('click', e => { const a = e.target.closest('[data-crf]')?.dataset.crf; if (a === 'close') el.remove(); if (a === 'end') { run.remove(); CLN.ot = null; CLN.run = false; } });
+  el.addEventListener('click', e => { const a = e.target.closest?.('[data-crf]')?.dataset.crf; if (a === 'close') el.remove(); if (a === 'end') { run.remove(); CLN.ot = null; CLN.run = false; } });
 }
 function cloneEnter() {   // iframe 안: 마을 없이 바로 그 사냥터
   $('#gate').hidden = true; $('#app').hidden = false; document.body.classList.add('clone');
@@ -15647,11 +15648,11 @@ function questTick(dt) {   // true면 이번 장면은 임무가 맡음
 }
 document.addEventListener('click', e => {
   const box = $('#questBox'); if (!box || !box.contains(e.target)) return;
-  if (e.target.closest('[data-guild-task]')) return goGuild();
-  if (e.target.closest('[data-gq]')) return openGuideQ();
-  if (e.target.closest('[data-daily-missions]')) { S.qOpen = false; renderQuests(); return openNews(); }
-  if (e.target.closest('.qbmin')) { box.classList.toggle('min'); try { localStorage.setItem('cbt-qmin', box.classList.contains('min') ? '1' : '0'); } catch {} return; }
-  const li = e.target.closest('[data-go]'); if (!li) return;
+  if (e.target.closest?.('[data-guild-task]')) return goGuild();
+  if (e.target.closest?.('[data-gq]')) return openGuideQ();
+  if (e.target.closest?.('[data-daily-missions]')) { S.qOpen = false; renderQuests(); return openNews(); }
+  if (e.target.closest?.('.qbmin')) { box.classList.toggle('min'); try { localStorage.setItem('cbt-qmin', box.classList.contains('min') ? '1' : '0'); } catch {} return; }
+  const li = e.target.closest?.('[data-go]'); if (!li) return;
   const p = NPC.list[+li.dataset.go]; if (!p) return;
   const was = QL?.pi; if (was === p.i) return questStop('📜 임무 자동 진행을 멈췄어요');   // 2026-11-22 같은 임무를 다시 누르면 멈춤
   auHold();
@@ -15767,7 +15768,7 @@ function ask(msg, { title = '', ok = '확인', no = '취소', danger = false, al
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'Tab') { e.preventDefault(); const L = [bn, ba, by].filter(x => x && !x.hidden), i = L.indexOf(document.activeElement); L[(i + (e.key === 'ArrowLeft' ? L.length - 1 : 1)) % L.length].focus(); return; }
       if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); done(document.activeElement === ba ? 2 : document.activeElement !== bn); }
     };
-    el.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) done(b.dataset.a === '2' ? 2 : b.dataset.a === '1'); else if (e.target === el) done(false); });
+    el.addEventListener('click', e => { const b = e.target.closest?.('[data-a]'); if (b) done(b.dataset.a === '2' ? 2 : b.dataset.a === '1'); else if (e.target === el) done(false); });
     addEventListener('keydown', key, true);
     document.body.append(el); by.focus();
   });
@@ -15784,7 +15785,7 @@ function askNum(msg, { title = '', ok = '확인', value = '', min = 1, max = 1e1
     const go = () => { const v = val(); if (v == null) { warn.textContent = `${nf(min)} ~ ${nf(max)} 사이 숫자를 적어 주세요`; return; } done(v); };
     const key = e => { if (e.key === 'Escape') { e.stopImmediatePropagation(); e.preventDefault(); return done(null); } if (e.key === 'Enter') { e.stopImmediatePropagation(); e.preventDefault(); go(); } };
     inp.addEventListener('input', () => { warn.textContent = inp.value && val() == null ? `${nf(min)} ~ ${nf(max)} 사이 숫자` : inp.value ? `${nf(+inp.value)} G` : ''; });
-    el.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) b.dataset.a === '1' ? go() : done(null); else if (e.target === el) done(null); });
+    el.addEventListener('click', e => { const b = e.target.closest?.('[data-a]'); if (b) b.dataset.a === '1' ? go() : done(null); else if (e.target === el) done(null); });
     addEventListener('keydown', key, true); document.body.append(el); inp.focus(); inp.select();
   });
 }
@@ -15792,12 +15793,12 @@ function closeModal() { itipShow(null); $('#jwTip')?.setAttribute('hidden', '');
 // 2026-11-26 닫기 전에 물어보기 (집 꾸미기처럼 저장 안 한 변경이 있는 창): modalLeave = async () => true면 닫음. ✕ · 바깥 누르기 · Esc가 여기를 거침
 async function modalTryClose() { if (modalLeave && !(await modalLeave())) return; closeModal(); }
 modal.addEventListener('click', e => { if (performance.now() - modalAt < 400) { e.stopPropagation(); e.preventDefault(); } }, true);
-modal.addEventListener('click', e => { if (e.target === modal || e.target.closest('[data-close]')) modalTryClose(); });
+modal.addEventListener('click', e => { if (e.target === modal || e.target.closest?.('[data-close]')) modalTryClose(); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && !modal.hidden && !document.querySelector('.askbox')) modalTryClose(); });
 const actBtn = (id, label, cost) => `<button class="btn" data-a="${id}">${label}${cost ? `<small>${cost}</small>` : ''}</button>`;
 const goldTxt = n => `🪙 ${n.toLocaleString()}`;
 const row = (ic, name, desc, btns, locked) => `<li${locked ? ' class="locked"' : ''}><span class="ic">${ic}</span><span><span class="nm">${name}</span><small>${desc}</small></span><span class="btns">${btns}</span></li>`;
-function wire(el, fn) { el.onclick = async e => { const t = e.target.closest('[data-x]'); if (!t || t.disabled || wire.busy) return; wire.busy = true; try { await fn(t.dataset.x, t); } finally { wire.busy = false; } }; }   // onclick: 다시 열 때 이전 처리기가 쌓이지 않게
+function wire(el, fn) { el.onclick = async e => { const t = e.target.closest?.('[data-x]'); if (!t || t.disabled || wire.busy) return; wire.busy = true; try { await fn(t.dataset.x, t); } finally { wire.busy = false; } }; }   // onclick: 다시 열 때 이전 처리기가 쌓이지 않게
 function spend(n) { if (me.gold < n) { toast('골드가 부족해요'); return false; } me.gold -= n; syncBars(); return true; }   // 4단계 놀거리(미리보기)용
 
 // ───────── 건물 창 공통 틀 (2026-11-17 UI 개편) ─────────
@@ -15845,7 +15846,7 @@ function bsWrap(b, o) {
 }
 function bsOpen(b, o, fn, keep) {
   openModal(bsWrap(b, o), el => {
-    el.querySelector('.bs-tabs')?.addEventListener('click', e => { const t = e.target.closest('[data-tab]')?.dataset.tab; if (!t || t === o.tab) return; S.btab[b.id] = t; reopen?.(); sheet.scrollTop = 0; });
+    el.querySelector('.bs-tabs')?.addEventListener('click', e => { const t = e.target.closest?.('[data-tab]')?.dataset.tab; if (!t || t === o.tab) return; S.btab[b.id] = t; reopen?.(); sheet.scrollTop = 0; });
     el.querySelector('.bs-help')?.addEventListener('toggle', e => { S.bhelp[b.id] = e.target.open; });
     o.ready?.(el); wire(el, fn);
   }, keep);
@@ -16156,7 +16157,7 @@ function openGuild(b) {
         if (!form) return;
         if (draft) for (const field of ['item', 'qty', 'gold', 'title']) if (draft[field] != null) form.elements.namedItem(field).value = draft[field];
         const avgBox = form.querySelector('[data-avg]'), avgDraw = () => { const it = form.elements.namedItem("item").value; if (avgBox && it) { avgBox.innerHTML = gAvgHtml(it, form.elements.qty.value); gAvgLoad(it, () => { if (avgBox.isConnected && form.elements.namedItem("item").value === it) avgBox.innerHTML = gAvgHtml(it, form.elements.qty.value); }); } };   // 2026-12-06 최근 10건 평균가
-        avgBox?.addEventListener('click', e => { const bt = e.target.closest('[data-x="avg-fill"]'); if (!bt) return; e.preventDefault(); e.stopPropagation(); form.elements.gold.value = bt.dataset.g; draft = { ...draft, gold: bt.dataset.g }; });
+        avgBox?.addEventListener('click', e => { const bt = e.target.closest?.('[data-x="avg-fill"]'); if (!bt) return; e.preventDefault(); e.stopPropagation(); form.elements.gold.value = bt.dataset.g; draft = { ...draft, gold: bt.dataset.g }; });
         const sync = () => {
           gsFromForm(form);   // 2026-12-03 주문 제작 조건 → 품목 문자열
           const values = Object.fromEntries(new FormData(form));
@@ -16571,7 +16572,7 @@ function survAlert() {
   if (!SURV.on) { if (el) el.hidden = true; return; }
   if (!el) {
     el = document.createElement('div'); el.id = 'svAlert'; el.setAttribute('role', 'status'); document.body.appendChild(el);
-    el.onclick = e => { const b = e.target.closest('[data-sva]'); if (!b) return; const [k, st, x] = b.dataset.sva.split(':'), start = +st;
+    el.onclick = e => { const b = e.target.closest?.('[data-sva]'); if (!b) return; const [k, st, x] = b.dataset.sva.split(':'), start = +st;
       if (x) { SVA.x.add(k + ':' + st); return survAlert(); }
       sfx('click'); if (k === 'raid') raidJoin(start); if (k === 'bingo') bgJoin(start); if (k === 'jump') jpJoin(start); if (k === 'jack') jkJoin(start); };
   }
@@ -16695,7 +16696,7 @@ function optSheet(b, keep) {
 }
 // 2026-11-24 사용자: i = 옵션 변경의 모든 정보 (변경권 3종 · 규칙 · 등급별 옵션 수·세기 · 단계를 골라 모든 옵션의 등급별 범위)
 const OI = { st: 1 };
-function optInfoSheet(back, st) {
+function optInfoSheet(back = closeModal, st) {
   if (st) OI.st = st; const S = Math.max(1, Math.min(maxSt(), OI.st));
   reopen = () => optInfoSheet(back);
   const gs = Object.entries(GRADES).filter(([k]) => OPT_N[k]);
@@ -16861,7 +16862,7 @@ const topSt = slot => { const box = WEAPON_SLOTS.includes(slot) ? 'w' : 'a', row
 const warnDis = it => ['legend', 'myth'].includes(it.g) && it.st >= topSt(it.slot);
 // 2026-11-25 사용자: 가방 카드를 넓게 + 아래에 옵션 (주 수치는 그 칸 강화를 넣은 값 = 끼면 이 값)
 const invMain = it => { const x = itemStats(it, me.enh?.[it.slot] || 0); return x.atk != null ? `${it.slot === 'staff' ? '🔮 마력' : '⚔️ 공격력'} ${fmtN(x.atk)}` : `🛡️ 방어 ${fmtN(x.def)} · ❤️ ${fmtN(x.hp)}`; };
-function invSheet(back, keep) {
+function invSheet(back = closeModal, keep) {
   if (!keep) { BAG.back = back || null; GBG.sel = ''; } return gearBag(BAG.sub === 'arm' ? 'arm' : 'wpn', keep);   // 2026-12-05 사용자: 새 가방 (장비 탭)
   reopen = () => invSheet(back, true);
   const L = [...invList()].sort((a, b) => b.st - a.st || Object.keys(GRADES).indexOf(b.g) - Object.keys(GRADES).indexOf(a.g));
@@ -16878,7 +16879,7 @@ async function itemLock(id, back) {
   it.lk = j.lk ? 1 : undefined; toast(j.lk ? `🔒 ${itemName(it)} 잠금 · 분해되지 않고, 뽑기로 바꾸면 장비 가방으로 들어가요` : `🔓 ${itemName(it)} 잠금을 풀었어요`);
   renderEquip?.(); back?.();
 }
-function itemNameSheet(id, back) {
+function itemNameSheet(id, back = closeModal) {
   const it = invList().find(x => x.id === id) || Object.values(me.equip).find(x => x?.id === id); if (!it) return back();
   reopen = null;
   openModal(bsWrap({ id: 'inv', icon: '✏️', name: '장비 이름 바꾸기' }, {
@@ -16897,7 +16898,7 @@ function itemNameSheet(id, back) {
     });
   });
 }
-function invDetail(id, back) {
+function invDetail(id, back = closeModal) {
   const it = invList().find(x => x.id === id); if (!it) return invSheet(back, true);
   reopen = () => invDetail(id, back);
   const slot = it.slot, e = me.enh[slot] || 0, cur = me.equip[slot], A = cur ? itemStats(cur, e) : {}, B = itemStats(it, e), wpn = WEAPON_SLOTS.includes(slot);
@@ -17294,7 +17295,7 @@ function openProfile(p, back) {
     portrait(el.querySelector('#profCv'), p, 2.1);
     if (!PROFC.get(p.id) || Date.now() - PROFC.get(p.id).at > 60e3) profGet(p.id).then(v => { const b = el.querySelector('#pStat'); if (b && el.isConnected) { b.innerHTML = pstatHtml(v); iconize(b); } }).catch(() => { const b = el.querySelector('#pStat'); if (b) b.innerHTML = '<p class="pstat-wait">기록을 불러오지 못했어요</p>'; });
     el.addEventListener('click', e => {
-      const a = e.target.closest('[data-p]')?.dataset.p; if (!a) return;
+      const a = e.target.closest?.('[data-p]')?.dataset.p; if (!a) return;
       if (a === 'back') return back();
       if (a === 'home') { const h = HOUSES.find(x => x.id === p.id); if (!h) return toast(`${p.name}님은 아직 집이 없어요`); visitHouse(h); }
       else if (a === 'wave') { closeModal(); emote(me, '👋'); }
@@ -17385,7 +17386,7 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
   document.addEventListener('mouseover', e => { const t = e.target.closest?.('.itip, .dvr, .lb-ci'); if (t && !t.classList.contains('on')) { t.dataset.hv = '1'; t.dataset.click = ''; itipShow(t, true); } });
   document.addEventListener('mouseout', e => { const t = e.target.closest?.('.itip, .dvr, .lb-ci'); if (t && t.dataset.hv && !t.contains(e.relatedTarget)) { t.dataset.hv = ''; itipShow(t, false); } });
 }
-document.addEventListener('click', e => { const b = e.target.closest('button, .gcard, [data-x], [data-a]'); if (b && !b.disabled && !b.closest('[data-close], .close, .askbox')) sfx('click'); }, true);   // 2026-12-09 제보(공방 소리 두 번): 확인 창(.askbox: ask · 알바 결과 등)은 닫을 때 제 소리를 내서 여기선 뺌
+document.addEventListener('click', e => { const b = e.target.closest?.('button, .gcard, [data-x], [data-a]'); if (b && !b.disabled && !b.closest('[data-close], .close, .askbox')) sfx('click'); }, true);   // 2026-12-09 제보(공방 소리 두 번): 확인 창(.askbox: ask · 알바 결과 등)은 닫을 때 제 소리를 내서 여기선 뺌
 // 서버 버튼(act)이 성공했을 때 소리
 const ACT_SND = [[/house\/(build|up)/, 'build'], [/(collect|job\/finish|sell|claim)/, 'coin'], [/(skin|pots|shop|pack|hire|unlock|title)/, 'buy'], [/farm\/plant/, 'plant'], [/farm\/water/, 'water'], [/farm\/harvest/, 'harvest'], [/village\/give|wish/, 'coin'], [/equip|unequip|preset|stats/, 'pop']];
 const actSnd = path => { for (const [re, k] of ACT_SND) if (re.test(path)) return sfx(k); };
@@ -17445,10 +17446,10 @@ function bragInfo(bg, who) {
   }
   if (bg.k === 'it') return openModal(bsWrap({ id: 'inv', icon: '🎒', name: '가방 · 자랑' }, { body: `${by}<div class="bgi-card"><b>${esc(bg.n)}</b><div class="cs">${chip(`× ${Number(bg.v).toLocaleString()}`)}</div>${bg.d ? `<p class="muted">${esc(bg.d)}</p>` : ''}</div>`, foot: bbtn('no', '닫기', '', { wide: true }) }), el => wire(el, () => closeModal()));
 }
-for (const sel of ['#chatLog', '#feed']) document.querySelector(sel)?.addEventListener('click', e => { const a = e.target.closest('[data-bgi]'); if (!a) return; const v = BGM.get(+a.dataset.bgi); if (v) bragInfo(v.bg, v.who); });
+for (const sel of ['#chatLog', '#feed']) document.querySelector(sel)?.addEventListener('click', e => { const a = e.target.closest?.('[data-bgi]'); if (!a) return; const v = BGM.get(+a.dataset.bgi); if (v) bragInfo(v.bg, v.who); });
 const eqLabel = (it, l) => `${it.st}단계 ${GRADES[it.g].n} ${itemName(it)}${l ? ` +${l}` : ''}`;
 const chatSys = t => { addChat({ sys: true, chat: true, text: t }); return false; };   // 채팅 탭에 보이는 안내 (경고·공지·환영)
-$('#chatTabs').addEventListener('click', e => { const b = e.target.closest('[data-ct]'); if (!b) return; const lg = b.dataset.ct === 'log';
+$('#chatTabs').addEventListener('click', e => { const b = e.target.closest?.('[data-ct]'); if (!b) return; const lg = b.dataset.ct === 'log';
   $('#chatTabs').querySelectorAll('[data-ct]').forEach(x => x.setAttribute('aria-selected', String(x === b))); $('#chatLog').hidden = lg; $('#sysLog').hidden = !lg;
   $(lg ? '#logDot' : '#chatDot').hidden = true; const el = $(lg ? '#sysLog' : '#chatLog'); el.scrollTop = el.scrollHeight; chatNewSync(); });
 // ───────── 크기 설정: 화면(UI) · 글씨 · 채팅창 ─────────
@@ -17480,7 +17481,7 @@ const cbgApply = () => { const r = document.documentElement; r.style.setProperty
 cbgApply();
 $('#chatBgR').addEventListener('input', e => { CBG.t = +e.target.value; $('#chatBgV').textContent = CBG.t + '%'; cbgApply(); try { localStorage.setItem('cbt-chatbg', String(CBG.t)); } catch {} });
 $('#chatSetBtn').onclick = e => { e.stopPropagation(); const pop = $('#chatPop'); pop.hidden = !pop.hidden; $('#chatSetBtn').setAttribute('aria-expanded', String(!pop.hidden)); if (!pop.hidden) renderChatPop(); };
-$('#chatPop').addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('[data-cfs]'); if (b) { SZ.cfs = +b.dataset.cfs; applySize(true); renderChatPop(); } });
+$('#chatPop').addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest?.('[data-cfs]'); if (b) { SZ.cfs = +b.dataset.cfs; applySize(true); renderChatPop(); } });
 // 2026-11-24 사용자: 채팅 최소화 (PC만). 창은 없어지고 최근 채팅이 글로만 왼쪽 아래에 뜸. 마우스가 가까이 오면 「펼치기」 버튼. 이 기기에 기억 (cbt-chatmin)
 const CMIN = { on: false };
 try { CMIN.on = localStorage.getItem('cbt-chatmin') === '1'; } catch {}
@@ -17538,7 +17539,7 @@ $('#chatIn').addEventListener('blur', () => $('#chat').classList.remove('typing'
 requestAnimationFrame(() => chatMinSet(CMIN.on));
 if (!isPC()) $('#chatMinBtn').style.display = 'none';   // 2026-11-25 사용자: 채팅 최소화(—)는 PC에만
 $('#chatSizeReset').onclick = () => { SZ.cw = 460; SZ.ch = 132; applySize(true); };
-addEventListener('pointerdown', e => { if (!$('#chatPop').hidden && !e.target.closest('#chatPop, #chatSetBtn')) { $('#chatPop').hidden = true; $('#chatSetBtn').setAttribute('aria-expanded', 'false'); } });
+addEventListener('pointerdown', e => { if (!$('#chatPop').hidden && !e.target.closest?.('#chatPop, #chatSetBtn')) { $('#chatPop').hidden = true; $('#chatSetBtn').setAttribute('aria-expanded', 'false'); } });
 // 오른쪽 위 손잡이를 끌면 채팅창 너비·높이가 바로 바뀜 (왼쪽 아래가 고정)
 { const g = $('#chatGrip'); let d = null;
   g.addEventListener('pointerdown', e => { if (!isPC()) return; e.preventDefault(); e.stopPropagation(); g.setPointerCapture(e.pointerId); d = { x: e.clientX, y: e.clientY, w: SZ.cw, h: SZ.ch }; $('#chat').classList.add('resizing'); });
@@ -17550,7 +17551,7 @@ addEventListener('pointerdown', e => { if (!$('#chatPop').hidden && !e.target.cl
 // 설정 창의 크기 칸 (PC)
 const sizeSetHtml = () => isPC() ? `<div class="uiset" id="uiSet"><div><label>🖥️ 화면 크기 (버튼·창·패널)</label><div class="seg">${segHtml(UI_STEPS, SZ.ui, 'ui')}</div></div>
   <div><label>✏️ 글씨 크기</label><div class="seg">${segHtml(FS_STEPS, SZ.fs, 'fs')}</div></div><p class="muted">지도 그림 크기는 오른쪽 ＋/－ 버튼으로 바꿔요. 이 컴퓨터에만 저장돼요.</p></div>` : '';
-function wireSizeSet(el) { el.querySelector('#uiSet')?.addEventListener('click', e => { const b = e.target.closest('[data-ui], [data-fs]'); if (!b) return; if (b.dataset.ui) SZ.ui = +b.dataset.ui; else SZ.fs = +b.dataset.fs; applySize(true); b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); }); }
+function wireSizeSet(el) { el.querySelector('#uiSet')?.addEventListener('click', e => { const b = e.target.closest?.('[data-ui], [data-fs]'); if (!b) return; if (b.dataset.ui) SZ.ui = +b.dataset.ui; else SZ.fs = +b.dataset.fs; applySize(true); b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); }); }
 
 // PC: 아무것도 안 하고 있을 때 Enter → 채팅 시작. 채팅 칸에서 Enter → 보내고 계속 채팅(빈 칸이면 끝), Esc → 채팅 끝 (다시 화살표로 걷기)
 const PC_KEYS = matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -17640,7 +17641,7 @@ $('#chatIn').addEventListener('keydown', e => {
 $('#chatIn').addEventListener('input', e => { const n = [...e.target.value].length; $('#chatCount').textContent = `${n}/60`; $('#chatCount').classList.toggle('full', n >= 60); $('#chatCount').classList.toggle('near', n >= 45); });
 $('#chatForm').addEventListener('submit', e => { e.preventDefault(); const v = $('#chatIn').value; if (!v.trim()) return; if (trySend(v) !== false) { $('#chatIn').value = ''; $('#chatCount').textContent = '0/60'; $('#chatCount').classList.remove('full'); $('#chatIn').focus(); } });   // 2026-11-20 요청: 보낸 뒤에도 채팅 칸 그대로 → Enter 없이 바로 다음 말. 끝내려면 빈 칸에서 Enter · Esc · 바닥 누르기
 $('#emoBtn').onclick = () => { $('#emotes').hidden = !$('#emotes').hidden; if (innerWidth <= 760) $('#chat').classList.add('expanded'); };
-$('#emotes').addEventListener('click', e => { const em = e.target.closest('[data-e]')?.dataset.e; if (em) { if (em === '💃') danceToggle(); else if (em === '🤸') danceToggle('break'); else emote(me, em); $('#emotes').hidden = true; } });
+$('#emotes').addEventListener('click', e => { const em = e.target.closest?.('[data-e]')?.dataset.e; if (em) { if (em === '💃') danceToggle(); else if (em === '🤸') danceToggle('break'); else emote(me, em); $('#emotes').hidden = true; } });
 $('#chatExp').onclick = () => { const on = $('#chat').classList.toggle('expanded'); if (!on && $('#chat').contains(document.activeElement)) document.activeElement.blur(); };   // 2026-11-25 건의: 접을 때 입력칸 포커스도 풀어서 점프·공격 버튼이 바로 돌아오게
 
 // ───────── 캐릭터창: 능력치 · 장비 · 스킨 · 가방 ─────────
@@ -17692,7 +17693,7 @@ function menuRender() {
 }
 function menuOpen(on) { $('#menuPop').hidden = !on; $('#menuBtn').setAttribute('aria-expanded', String(on)); if (on) menuRender(); }
 $('#menuBtn').onclick = () => menuOpen($('#menuPop').hidden);
-$('#menuPop').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; menuOpen(false); $('#' + b.dataset.m).click(); };
+$('#menuPop').onclick = e => { const b = e.target.closest?.('[data-m]'); if (!b) return; menuOpen(false); $('#' + b.dataset.m).click(); };
 function menuDotSync() { const a = $('#admBtn'), on = (!a.hidden && !!a.dataset.n); if ($('#menuDot').hidden === on) $('#menuDot').hidden = !on; }
 var PAD_COVER = 0;   // 휴대폰에서 아래 창이 가리는 높이 (follow가 지도 맨 아래도 보이게 씀)
 function padPos() { const p = $('#panel'); if (!p) return; const r = p.getBoundingClientRect(), dock = r.height && r.width >= innerWidth * .9, b = dock ? Math.max(0, innerHeight - r.top) : 0;   /* 2026-11-24 아래에 붙은 창(휴대폰 세로)일 때만. 가로 휴대폰·태블릿은 캐릭터창이 왼쪽 세로 줄이라 예전엔 화면 높이 전체만큼 올라가 점프·공격 버튼이 화면 밖으로 사라졌음 */ PAD_COVER = b; document.documentElement.style.setProperty('--padb', Math.round(b) + 'px'); }
@@ -17831,7 +17832,7 @@ function openStatDetail() {
     ${cols.length ? '' : '<p class="muted">아직 장비 · 스킨 · 도감 · 칭호 · 버프로 오른 값이 없어요.</p>'}<p class="muted"><em class="p" style="font-style:normal;font-weight:800;color:#8b3fd9">보라색</em>은 지금 켜진 스킬 버프로 오른 몫이에요. 여러 효과가 곱해지는 값은 더한 순서에 따라 칸이 조금 다를 수 있어요.</p>
     <button class="btn main" data-close>확인</button>`);
 }
-document.addEventListener('click', e => { if (e.target.closest('#dvMore')) openStatDetail(); });
+document.addEventListener('click', e => { if (e.target.closest?.('#dvMore')) openStatDetail(); });
 const STU = { n: (() => { try { return [1, 10, 100].includes(+localStorage.getItem('cbt-stu')) ? +localStorage.getItem('cbt-stu') : 1; } catch { return 1; } })() };   // 2026-12-07 V4 배분 단위 (이 기기에 기억)
 const DVX = { open: false };
 function renderStats() {
@@ -17859,15 +17860,15 @@ function renderStats() {
   $('#resetStats').textContent = `🔄 능력치 초기화 · ${goldTxt(me.lv * 100)}`;
   me.spd0 = 165 * D.spd * lf5k(); me.speed = me.spd0 * fakeSpd();   // 2026-11-25 밤 9~11시 '방송하는 척'이면 마을 걷기 1.2배 · 생활 5단계 가구 이동 속도(lf5k). 민첩 → 이동 속도 (마을 걷기, 2026-11-16 1.5배)
 }
-$('#statUnit').addEventListener('click', e => { const n = +e.target.closest('[data-su]')?.dataset.su; if (!n || n === STU.n) return; STU.n = n; try { localStorage.setItem('cbt-stu', n); } catch {} renderStats(); });
-$('#derived').addEventListener('click', e => { if (!e.target.closest('#dvOpen')) return; DVX.open = !DVX.open; renderStats.dv = ''; renderStats(); });
+$('#statUnit').addEventListener('click', e => { const n = +e.target.closest?.('[data-su]')?.dataset.su; if (!n || n === STU.n) return; STU.n = n; try { localStorage.setItem('cbt-stu', n); } catch {} renderStats(); });
+$('#derived').addEventListener('click', e => { if (!e.target.closest?.('#dvOpen')) return; DVX.open = !DVX.open; renderStats.dv = ''; renderStats(); });
 $('#statRows').addEventListener('click', e => {
-  const inf = e.target.closest('.info');
+  const inf = e.target.closest?.('.info');
   if (inf) { const on = !inf.parentElement.classList.contains('open'); document.querySelectorAll('#statRows .stn.open').forEach(x => { x.classList.remove('open'); x.querySelector('.info').setAttribute('aria-expanded', 'false'); }); if (on) { inf.parentElement.classList.add('open'); inf.setAttribute('aria-expanded', 'true'); } return; }
-  const b = e.target.closest('[data-s]'); if (b) addStat(b.dataset.s, +b.dataset.n || 1);
+  const b = e.target.closest?.('[data-s]'); if (b) addStat(b.dataset.s, +b.dataset.n || 1);
 });
-addEventListener('pointerdown', e => { if (!e.target.closest('#statRows .stn')) document.querySelectorAll('#statRows .stn.open').forEach(x => { x.classList.remove('open'); x.querySelector('.info').setAttribute('aria-expanded', 'false'); }); });
-$('#equipList').addEventListener('click', e => { const lk = e.target.closest('[data-lk]')?.dataset.lk; if (lk) return itemLock(lk); const nm = e.target.closest('[data-nm]')?.dataset.nm; if (nm) return itemNameSheet(nm, () => closeModal()); const s = e.target.closest('[data-eq]')?.dataset.eq; if (s) eqSheet(s); });   /* 2026-11-24 ✏️ = 이름 바꾸기 */   // 2026-11-24 낀 장비 → 가방에 보관
+addEventListener('pointerdown', e => { if (!e.target.closest?.('#statRows .stn')) document.querySelectorAll('#statRows .stn.open').forEach(x => { x.classList.remove('open'); x.querySelector('.info').setAttribute('aria-expanded', 'false'); }); });
+$('#equipList').addEventListener('click', e => { const lk = e.target.closest?.('[data-lk]')?.dataset.lk; if (lk) return itemLock(lk); const nm = e.target.closest?.('[data-nm]')?.dataset.nm; if (nm) return itemNameSheet(nm, () => closeModal()); const s = e.target.closest?.('[data-eq]')?.dataset.eq; if (s) eqSheet(s); });   /* 2026-11-24 ✏️ = 이름 바꾸기 */   // 2026-11-24 낀 장비 → 가방에 보관
 $('#invBtn').addEventListener('click', () => { BAG.back = null; openBag('gear', 'wpn'); });   // 2026-12-05 사용자: 가방 하나로
 $('#accBtn').addEventListener('click', () => { CRS.acc = null; BAG.back = null; openBag('gear', 'acc'); });   // 2026-11-25 장신구 창
 function renderEquip() {
@@ -17888,20 +17889,20 @@ function renderCls() {
   iconize($('#clsBar'));
 }
 // 2026-12-07 V4 '직업 관리 ›': 계열별 무기 · 공격 수치 + 지금 직업 + 전직 센터
-document.addEventListener('click', e => { if (!e.target.closest('#jobNow')) return;
+document.addEventListener('click', e => { if (!e.target.closest?.('#jobNow')) return;
   const j = JOB_OPEN ? jobOf(me) : '', J = j && JOBS[j];
   const rows = Object.entries(CLASSES).map(([k, c]) => { const it = me.equip[k]; return `<div class="v4-sr"><span>${c.i} ${V4_CN[k]} <small>(${c.n} · ${STATS[c.st].n})</small></span><b>${it ? pwrTxt(it) : '무기 없음'}</b></div>`; }).join('');
   openModal(`<h3>🎖️ 직업 관리</h3><div class="v4-sheet">${rows}<div class="v4-sr"><span>전직 직업</span><b>${J ? `${J.i || ''} ${J.n} (${V4_CN[J.cls]})` : '전직 전'}</b></div></div><p class="muted">계열은 위 전사 · 궁수 · 마법사 버튼으로 언제든 무료로 바꿔요. 전직 · 직업 변경 · 전직 스킬 해금은 전직 센터에서 해요.</p>${JOB_OPEN ? '<div class="actions"><button type="button" class="btn main" id="v4JobGo">🎖️ 전직 센터 열기</button></div>' : ''}<button class="close" data-close>닫기</button>`,
     el => el.querySelector('#v4JobGo')?.addEventListener('click', () => { closeModal(); openJobCenter(); }));
 });
 $('#clsBar').addEventListener('click', async e => {
-  const k = e.target.closest('[data-cls]')?.dataset.cls; if (k) guideMark('gCls'); if (!k || k === me.cls) return;   // 가이드: 직업 골라 보기
+  const k = e.target.closest?.('[data-cls]')?.dataset.cls; if (k) guideMark('gCls'); if (!k || k === me.cls) return;   // 가이드: 직업 골라 보기
   if (RD?.gd) return toast('🪙 황금 던전 안에서는 직업을 바꿀 수 없어요');   // 2026-11-22
   if (RD && !RD.bg && !RD.jk && !RD.jp && srvNow() >= RD.start - 3000) return toast('⚔️ 레이드 시작 3초 전부터는 무기를 바꿀 수 없어요');   // 2026-11-24 사용자 요청
   const j = await act('/api/class', { cls: k }); if (j) { toast(`${CLASSES[k].i} ${CLASSES[k].n}(으)로 바꿨어요 · ${WTYPES[k].n}으로 싸워요`); logAct(`클래스: ${CLASSES[k].n}`); }
 });
 $('#presetBar').addEventListener('change', e => { if (e.target.id !== 'presetSel') return; const v = e.target.value; e.target.value = me.preset; presetPick(v); });   // 2026-12-07 V4 드롭다운 (바뀌면 서버가 정한 값으로 다시 그려짐)
-$('#presetBar').addEventListener('click', e => { const v = e.target.closest('[data-pr]')?.dataset.pr; if (v != null) presetPick(v); });
+$('#presetBar').addEventListener('click', e => { const v = e.target.closest?.('[data-pr]')?.dataset.pr; if (v != null) presetPick(v); });
 async function presetPick(v) {
   if (v === 'name') return formSheet('✏️ 프리셋 이름', [['presetName', '이름 (10글자까지)', 'text', me.presets[me.preset].n]], '저장', async o => { took(await api('/api/preset/name', { i: me.preset, n: o.presetName })); toast('이름을 바꿨어요'); });
   if (+v === me.preset) return;
@@ -17975,7 +17976,7 @@ function renderSkins() {
 const ARROWS = [];
 function arrowPick(el, label, list, key, show, after) {
   const draw = () => { if (key === 'hair') me.hair = hairId(me.hair); const i = Math.max(0, list.indexOf(me[key])); el.innerHTML = `<b>${label}</b><button type="button" data-d="-1" aria-label="${label} 이전">◀</button><span class="aval">${show(list[i])}<small>${i + 1}/${list.length}</small></span><button type="button" data-d="1" aria-label="${label} 다음">▶</button>`; };
-  el.onclick = e => { const d = +e.target.closest('[data-d]')?.dataset.d; if (!d) return; const i = Math.max(0, list.indexOf(me[key])); me[key] = list[(i + d + list.length) % list.length]; draw(); after(); };
+  el.onclick = e => { const d = +e.target.closest?.('[data-d]')?.dataset.d; if (!d) return; const i = Math.max(0, list.indexOf(me[key])); me[key] = list[(i + d + list.length) % list.length]; draw(); after(); };
   ARROWS.push(draw); draw();
 }
 // 이름표 배경색 고르기 (2026-11-20): 첫 칸 = 기본
@@ -17986,22 +17987,22 @@ function renderTagSw(box) {
   box.innerHTML = TAG_COLORS.map(v => `<button type="button" class="tsw${v === cur ? ' on' : ''}" data-tc="${v}" aria-label="${v || '기본'}" style="--tc:${v || '#fff'}${v ? '' : ';color:#1f2a3a;box-shadow:inset 0 0 0 1px rgba(31,42,58,.35)'}">${v ? '' : '기본'}</button>`).join('');
 }
 async function pickTagc(e) {
-  const box = e.currentTarget, b = e.target.closest('[data-tc]'); if (!b) return; const v = b.dataset.tc; if (v === (LIFE()?.tagc || '')) return;
+  const box = e.currentTarget, b = e.target.closest?.('[data-tc]'); if (!b) return; const v = b.dataset.tc; if (v === (LIFE()?.tagc || '')) return;
   const j = await act('/api/tagc', { c: v }); if (j) { renderTagSw(box); lookChanged(); toast(v ? '🎨 이름표 색을 바꿨어요' : '🎨 이름표 색을 기본으로'); }
 }
 $('#hatHair').addEventListener('change', e => { me.hatHair = e.target.checked; syncMe(); saveLook(); });
-$('#eyeList').addEventListener('click', e => { const y = e.target.closest('[data-y]')?.dataset.y; if (y) { me.eyes = y; syncMe(); saveLook(); } });
-$('#suitList').addEventListener('click', e => { const s = e.target.closest('[data-s]')?.dataset.s; if (s) { me.suit = me.suit === s ? '' : s; syncMe(); saveLook(); } });
-$('#wskList').addEventListener('click', e => { const w = e.target.closest('[data-w]')?.dataset.w; if (!w) return; const [t, id] = w.split(':'); me.wsk = { ...(me.wsk || {}) }; me.wsk[t] = me.wsk[t] === id ? '' : id; syncMe(); saveLook(); });
+$('#eyeList').addEventListener('click', e => { const y = e.target.closest?.('[data-y]')?.dataset.y; if (y) { me.eyes = y; syncMe(); saveLook(); } });
+$('#suitList').addEventListener('click', e => { const s = e.target.closest?.('[data-s]')?.dataset.s; if (s) { me.suit = me.suit === s ? '' : s; syncMe(); saveLook(); } });
+$('#wskList').addEventListener('click', e => { const w = e.target.closest?.('[data-w]')?.dataset.w; if (!w) return; const [t, id] = w.split(':'); me.wsk = { ...(me.wsk || {}) }; me.wsk[t] = me.wsk[t] === id ? '' : id; syncMe(); saveLook(); });
 $('#auraList').addEventListener('click', async e => {   // 2026-11-22 세트 이펙트 고르기
-  const b = e.target.closest('[data-au]'); if (!b) return; const k = b.dataset.au;
+  const b = e.target.closest?.('[data-au]'); if (!b) return; const k = b.dataset.au;
   if (k && !auraOk(me.hats, k)) return toast(`🔒 ${AURA_SETS[k]} 세트 스킨을 ${AURA_NEED}개 모으면 써요 (지금 ${auraGot(me.hats, k)}개)`);
   if (k === (raidFxOf(me) || '') && LIFE()?.aura != null) return;
   const j = await act('/api/aura', { k }); if (j) { skinSig = ''; renderSkins(); lookChanged(); toast(k ? `✨ ${AURA_SETS[k]} 이펙트를 켰어요` : '✨ 세트 이펙트를 껐어요'); }
 });
-$('#accColor').addEventListener('click', async e => { const v = e.target.closest('[data-cc]')?.dataset.cc; if (v == null) return; const j = await act('/api/acc/wear', { t: 'c', id: v }); if (j) { skinSig = ''; renderSkins(); lookChanged(); } });   // 2026-11-26 수염 색
-$('#accList').addEventListener('click', async e => { const v = e.target.closest('[data-ac]')?.dataset.ac; if (!v) return; const [t2, id] = v.split(':'); if ((LIFE()?.acc || {})[t2] === id || (!id && !(LIFE()?.acc || {})[t2])) return; const j = await act('/api/acc/wear', { t: t2, id }); if (j) { skinSig = ''; renderSkins(); lookChanged(); } });   // 2026-11-26 악세사리 끼기 · 벗기
-$('#hatList').addEventListener('click', e => { const h = e.target.closest('[data-h]')?.dataset.h; if (h) { me.hat = h; syncMe(); saveLook(); } });
+$('#accColor').addEventListener('click', async e => { const v = e.target.closest?.('[data-cc]')?.dataset.cc; if (v == null) return; const j = await act('/api/acc/wear', { t: 'c', id: v }); if (j) { skinSig = ''; renderSkins(); lookChanged(); } });   // 2026-11-26 수염 색
+$('#accList').addEventListener('click', async e => { const v = e.target.closest?.('[data-ac]')?.dataset.ac; if (!v) return; const [t2, id] = v.split(':'); if ((LIFE()?.acc || {})[t2] === id || (!id && !(LIFE()?.acc || {})[t2])) return; const j = await act('/api/acc/wear', { t: t2, id }); if (j) { skinSig = ''; renderSkins(); lookChanged(); } });   // 2026-11-26 악세사리 끼기 · 벗기
+$('#hatList').addEventListener('click', e => { const h = e.target.closest?.('[data-h]')?.dataset.h; if (h) { me.hat = h; syncMe(); saveLook(); } });
 // ───────── 👗 스킨 프리셋 (2026-11-23 사용자): 능력치 프리셋처럼 3칸, 처음엔 잠김 → 차례로 골드로 열기 (100만 · 1,000만 · 5,000만) ─────────
 // 칸 누르기 = 저장된 모습으로 바꾸기 (빈 칸이면 지금 모습 저장) · 💾 = 고른 칸에 지금 모습 덮어쓰기 · ✏️ = 이름. 서버는 저장만, 바꿀 때는 /api/character · /api/aura가 가진 스킨인지 확인
 const SKP = { sel: 0 };
@@ -18033,7 +18034,7 @@ function setWearSheet() {
   const L = setList(), worn = s => (me.hat === s.id) + (me.eyes === s.id) + (me.suit === s.id) + ['sword', 'bow', 'staff'].filter(w => me.wsk?.[w] === s.id).length;
   openModal(`<h3>👕 세트 바로 착용</h3><p class="muted">세트 이름을 누르면 그 세트에서 <b>가진 부위</b>를 한꺼번에 입어요. 없는 부위는 지금 것 그대로예요.</p>
     <div class="setw">${L.length ? L.map(s => `<button type="button" class="setw-i${worn(s) >= s.got ? ' on' : ''}" data-sw="${s.id}"><span class="sw-ic">${s.ic}</span><b>${esc(s.nm)}</b><small>${s.got} / ${s.keys.length}부위${worn(s) >= s.got ? ' · 입는 중' : ''}</small></button>`).join('') : '<p class="muted">아직 가진 세트 스킨이 없어요. 스킨샵에서 사 보세요!</p>'}</div>`,
-    el => { iconize(el); el.querySelector('.setw')?.addEventListener('click', e => { const id = e.target.closest('[data-sw]')?.dataset.sw; if (id) { closeModal(); setWear(id); } }); });
+    el => { iconize(el); el.querySelector('.setw')?.addEventListener('click', e => { const id = e.target.closest?.('[data-sw]')?.dataset.sw; if (id) { closeModal(); setWear(id); } }); });
 }
 async function setWear(id) {
   const own = k => me.hats.includes(k), s = setList().find(x => x.id === id); if (!s) return;
@@ -18075,10 +18076,10 @@ function skpPick(title, desc, onPick) {
   const P = skpOf();
   openModal(`<h3>${title}</h3><p class="muted">${desc}</p><div class="actions skp-pick">${Array.from({ length: P.n }, (_, i) => { const p = P.s[i], on = p?.l && skpSame(p.l);
     return `<button type="button" class="btn${on ? ' main' : ''}" data-pk="${i}"><b>${esc(p?.n || `스킨 ${i + 1}`)}</b><small>${p?.l ? (on ? '지금 이 모습' : '저장돼 있음 · 덮어쓰기') : '비어 있음'}</small></button>`; }).join('')}</div><button class="close" data-close>취소</button>`,
-    el => el.querySelector('.skp-pick').addEventListener('click', e => { const i = e.target.closest('[data-pk]')?.dataset.pk; if (i != null) { closeModal(); onPick(+i); } }));
+    el => el.querySelector('.skp-pick').addEventListener('click', e => { const i = e.target.closest?.('[data-pk]')?.dataset.pk; if (i != null) { closeModal(); onPick(+i); } }));
 }
 $('#skpBar').addEventListener('click', async e => {
-  const v = e.target.closest('[data-sp]')?.dataset.sp; if (v == null) return; const P = skpOf();
+  const v = e.target.closest?.('[data-sp]')?.dataset.sp; if (v == null) return; const P = skpOf();
   if (v === 'save') { if (!P.n) return; return skpPick('💾 어디에 저장할까요?', '지금 모습을 고른 칸에 저장해요.', async i => { const p = skpOf().s[i]; if (p?.l && !await ask(`${p.n || `스킨 ${i + 1}`}에 저장된 모습을 지금 모습으로 덮어쓸까요?`, { title: '💾 스킨 프리셋 저장', ok: '덮어쓰기' })) return; skpSave(i); }); }
   if (v === 'name') { if (!P.n) return; return skpPick('✏️ 어느 칸 이름을 바꿀까요?', '이름은 8글자까지예요.', i => formSheet('✏️ 스킨 프리셋 이름', [['skpName', '이름 (8글자까지)', 'text', skpOf().s[i]?.n || `스킨 ${i + 1}`]], '저장', async o => { took(await api('/api/skinpreset/name', { i, n: o.skpName })); renderSkp(); toast('이름을 바꿨어요'); })); }
   const i = +v;
@@ -18097,19 +18098,19 @@ $('#skpBar').addEventListener('click', async e => {
 });
 // 스킨 보유 효과 자세히 보기 (2026-11-23)
 document.addEventListener('click', e => {
-  if (!e.target.closest('#skinFxMore, .skinFxMore')) return;
+  if (!e.target.closest?.('#skinFxMore, .skinFxMore')) return;
   const list = fxText(skinFx(me)).split(' · ').filter(Boolean).map(t => { const m = t.match(/^(.*) (\+.*)$/); return m ? `<li><span>${m[1]}</span><b>${m[2]}</b></li>` : `<li>${t}</li>`; }).join('');
-  const shop = e.target.closest('.skinFxMore') && skinShop.b;
+  const shop = e.target.closest?.('.skinFxMore') && skinShop.b;
   openModal(`<h3>✨ 스킨 보유 효과</h3><p class="muted">가지고 있는 스킨 효과를 모두 더한 값이에요 (안 써도 붙어요)</p><ul class="skfx-list">${list}</ul>${shop ? '<div class="actions"><button type="button" class="btn main" id="fxBack">← 스킨샵으로</button></div>' : ''}`, el => el.querySelector('#fxBack')?.addEventListener('click', () => skinShop(shop)));
 });
 function swatches(el, list, key, after) {
   el.innerHTML = list.map(c => `<button type="button" style="background:${c}" aria-label="색 ${c}" aria-pressed="${me[key] === c}" data-c="${c}"></button>`).join('');
-  el.onclick = e => { const c = e.target.closest('[data-c]')?.dataset.c; if (!c) return; me[key] = c; $$(`#${el.id} button`).forEach(b => b.setAttribute('aria-pressed', b.dataset.c === c)); after(); };
+  el.onclick = e => { const c = e.target.closest?.('[data-c]')?.dataset.c; if (!c) return; me[key] = c; $$(`#${el.id} button`).forEach(b => b.setAttribute('aria-pressed', b.dataset.c === c)); after(); };
 }
 // 헤어스타일 버튼 (무료, 누르면 바로 바뀜)
 function hairPicker(el, after) {
   el.innerHTML = HAIRS.map(h => `<button type="button" data-hr="${h.id}" aria-pressed="${hairId(me.hair) === h.id}">${h.n}</button>`).join('');
-  el.onclick = e => { const id = e.target.closest('[data-hr]')?.dataset.hr; if (!id) return; me.hair = id; el.querySelectorAll('[data-hr]').forEach(b => b.setAttribute('aria-pressed', b.dataset.hr === id)); after(); };
+  el.onclick = e => { const id = e.target.closest?.('[data-hr]')?.dataset.hr; if (!id) return; me.hair = id; el.querySelectorAll('[data-hr]').forEach(b => b.setAttribute('aria-pressed', b.dataset.hr === id)); after(); };
 }
 // 스킬 탭: 직업별 6종 (가진 것은 레벨·다음 레벨까지 장 수, 없는 것은 흐리게)
 let skTab = null;
@@ -18140,7 +18141,7 @@ function renderSkills() {
     + `<div class="v4-h"><h3>일반 스킬</h3><small>${L.length}개${mx === L.length ? ' · 모두 MAX' : ''}</small></div><div class="v4-card v4-skl">${gen}</div>`;
   iconize($('#skillList'));
 }
-$('#skillList').addEventListener('click', e => { if (e.target.closest('[data-skdel], [data-jskadd], [data-wolfpick]')) return; const id = e.target.closest('[data-sko]')?.dataset.sko; if (!id) return; SKO.has(id) ? SKO.delete(id) : SKO.add(id); renderSkills(); });
+$('#skillList').addEventListener('click', e => { if (e.target.closest?.('[data-skdel], [data-jskadd], [data-wolfpick]')) return; const id = e.target.closest?.('[data-sko]')?.dataset.sko; if (!id) return; SKO.has(id) ? SKO.delete(id) : SKO.add(id); renderSkills(); });
 // 2026-11-23 사용자: 전직 스킬도 스킬 탭 맨 위에 (그 계열 탭에서). 해금은 전직관에게서만
 const JOB_SK_N = ['광역 어그로', '전 맵 광역 공격', '첫 스킬 강화'];
 // ───────── 🐺 와일드헌터 동행 늑대 (2026-11-23 사용자) ─────────
@@ -18151,13 +18152,13 @@ function wolfSheet() {
   const cur = wolfPick(me);
   openModal(`<h3>🐾 동행 늑대 고르기</h3><p class="muted">고른 늑대가 마을에서 나를 따라다녀요.</p><div class="wolfgrid">${WOLF_PET.names.map((n, i) => `<button type="button" class="wolfpk${i + 1 === cur ? ' on' : ''}" data-wk="${i + 1}"><img src="${wolfSrc(i + 1)}" alt=""><b>${n}</b>${i + 1 === cur ? '<small>함께하는 중</small>' : ''}</button>`).join('')}</div><button class="close" data-close>닫기</button>`,
     el => el.querySelector('.wolfgrid').addEventListener('click', async e => {
-      const k = +e.target.closest('[data-wk]')?.dataset.wk; if (!k || k === wolfPick(me)) return;
+      const k = +e.target.closest?.('[data-wk]')?.dataset.wk; if (!k || k === wolfPick(me)) return;
       const j = await act('/api/wolf', { k }); if (!j) return;
       if (me.pet) wolfPoof(me.pet.x, me.pet.y);
       closeModal(); renderSkills(); lookChanged(); toast(`🐾 ${WOLF_PET.names[k - 1]}가 함께해요`);
     }));
 }
-document.addEventListener('click', e => { if (e.target.closest('[data-wolfpick]')) wolfSheet(); });
+document.addEventListener('click', e => { if (e.target.closest?.('[data-wolfpick]')) wolfSheet(); });
 const PET = { h: 36, lag: .42, far: 6.5, fx: [] };   // h = 그림 높이(캐릭터 절반쯤), lag = 몇 초 전 내 자리를 따라감, far = 이 칸보다 멀면 순간이동
 function wolfPoof(x, y) { PET.fx.push({ x, y, t: performance.now() }); }
 // c = 나 또는 다른 사람. 매 장면 늑대 자리를 옮기고 그리기 목록에 넣음
@@ -18223,10 +18224,10 @@ function jobSkRows(cls) {
   }).join('');
 }
 $('#skillList').addEventListener('click', async e => {   // 2026-11-24 개발자: 스킬 빼기 (Lv.100 전직 스킬은 전직하면 늘 다시 생겨서 버튼 없음)
-  const b = e.target.closest('[data-skdel], [data-jskadd]'); if (!b) return; e.stopPropagation();
+  const b = e.target.closest?.('[data-skdel], [data-jskadd]'); if (!b) return; e.stopPropagation();
   const add = 'jskadd' in b.dataset, j = await act('/api/admin/cheat', { k: add ? 'jobadd' : 'skdel', n: 0, id: add ? b.dataset.jskadd : b.dataset.skdel }); if (j) { toast('🧪 ' + j.msg); renderSkills(); }
 });
-$('#skClsBar').addEventListener('click', e => { const k = e.target.closest('[data-skc]')?.dataset.skc; if (k) { skTab = k; renderSkills(); } });
+$('#skClsBar').addEventListener('click', e => { const k = e.target.closest?.('[data-skc]')?.dataset.skc; if (k) { skTab = k; renderSkills(); } });
 function renderBag() {
   const P = ['s', 'l', 'xl'].map(k => [k, POTS[k].i, POTS[k].n, POTS[k].d]);
   $('#potList').innerHTML = P.map(([k, ic, n, d]) => row(ic, `${n} × ${me.pots[k]}`, d, !me.pots[k] ? '' : `<button type="button" class="mini cbrag" data-brag="${esc(n)} ×${me.pots[k]}" data-bn="${esc(n)}" data-bv="${me.pots[k]}" data-bd="${esc(d)}">💬 자랑</button>`)).join('');
@@ -18234,7 +18235,7 @@ function renderBag() {
 function setPotAt(v) { me.potAt = +v; $('#potAt').value = v; $('#hbPot').value = v; }
 const savePotAt = e => { setPotAt(e.target.value); api('/api/pot-at', { v: me.potAt }).catch(x => toastErr(x)); };
 $('#potAt').onchange = savePotAt; $('#hbPot').onchange = savePotAt;
-$('#ptabs').addEventListener('click', e => { const p = e.target.closest('[data-p]')?.dataset.p; if (p) showTab(p); });
+$('#ptabs').addEventListener('click', e => { const p = e.target.closest?.('[data-p]')?.dataset.p; if (p) showTab(p); });
 function showTab(p) { $$('#ptabs [data-p]').forEach(b => b.setAttribute('aria-selected', b.dataset.p === p)); $$('.panel-body > .pane').forEach(el => (el.hidden = el.dataset.pane !== p)); }
 // ───────── 2026-11-25 생활 레벨: 캐릭터창 ⚔️ 전투 / 🌱 생활 (이 기기에 기억 cbt-pmode). 전투 쪽 화면은 그대로 ─────────
 const PM = { m: (() => { try { return localStorage.getItem('cbt-pmode') === 'life' ? 'life' : 'combat'; } catch { return 'combat'; } })() };
@@ -18244,7 +18245,7 @@ function pmodeSet(m) {
   lifeUi(true);
 }
 $('#pmode').hidden = true; if (!LIFE_ON) $('#v4Tabs [data-v4="life"]').hidden = true;   // 2026-12-07 V4: 전투 · 생활 칸은 위 탭(전투 / 스킬 / 생활)이 대신함
-$('#pmode').addEventListener('click', e => { const m = e.target.closest('[data-m]')?.dataset.m; if (m) pmodeSet(m); });
+$('#pmode').addEventListener('click', e => { const m = e.target.closest?.('[data-m]')?.dataset.m; if (m) pmodeSet(m); });
 function lifeTok(k) {   // 이번 1시간 상한까지 남은 기본 경험치 (서버와 같은 계산: 3초에 1개씩 참)
   const x = me.life?.lx; if (!x?.tk || !Number.isFinite(x.tk[k])) return LIFE_BUCKET.max;
   return Math.min(LIFE_BUCKET.max, Math.floor((x.tk[k] + Math.max(0, Date.now() - (x.at[k] || Date.now())) / LIFE_BUCKET.ms * 1000) / 1000));
@@ -18327,8 +18328,8 @@ function lifeUi(force) {
   if (!force && box.dataset.h === html) return; box.dataset.h = html; box.innerHTML = html; iconize(box);
 }
 $('#lifeBox').addEventListener('click', e => {
-  const t = e.target.closest('[data-lfs], [data-lfe], [data-lfl]'); if (t) { const d = t.dataset; if (d.lfs) LFU.sk = LFU.sk === d.lfs ? '' : d.lfs; if (d.lfe) LFU.eq = LFU.eq === d.lfe ? '' : d.lfe; if (d.lfl) { sfx('click'); return lskPick(d.lfl); } sfx('click'); return lifeUi(true); }   // 2026-11-27 눌러야 자세히
-  const k = e.target.closest('[data-lf]')?.dataset.lf; if (k === 'bag') openLifeBag(); if (k === 'rank') openRank('life'); if (k === 'guide') lifeGuide(); if (k === 'lskset') lskSetSheet(); if (k === 'skins') { SKN.part = ''; BAG.back = null; gearBag('skin'); } if (k === 'fx') { LFU.fx = !LFU.fx; sfx('click'); lifeUi(true); } if (k === 'fxd') { sfx('click'); openModal(`<h3>📊 지금 적용 중인 생활 효과</h3>${lfFxHtml()}`); }
+  const t = e.target.closest?.('[data-lfs], [data-lfe], [data-lfl]'); if (t) { const d = t.dataset; if (d.lfs) LFU.sk = LFU.sk === d.lfs ? '' : d.lfs; if (d.lfe) LFU.eq = LFU.eq === d.lfe ? '' : d.lfe; if (d.lfl) { sfx('click'); return lskPick(d.lfl); } sfx('click'); return lifeUi(true); }   // 2026-11-27 눌러야 자세히
+  const k = e.target.closest?.('[data-lf]')?.dataset.lf; if (k === 'bag') openLifeBag(); if (k === 'rank') openRank('life'); if (k === 'guide') lifeGuide(); if (k === 'lskset') lskSetSheet(); if (k === 'skins') { SKN.part = ''; BAG.back = null; gearBag('skin'); } if (k === 'fx') { LFU.fx = !LFU.fx; sfx('click'); lifeUi(true); } if (k === 'fxd') { sfx('click'); openModal(`<h3>📊 지금 적용 중인 생활 효과</h3>${lfFxHtml()}`); }
 });
 setInterval(() => { if (PM.m === 'life' && !$('#app').hidden && !document.hidden) lifeUi(); }, 3000);
 setTimeout(() => pmodeSet(PM.m));
@@ -18339,7 +18340,7 @@ function v4Tab(t) {
   pmodeSet(t === 'life' ? 'life' : 'combat'); if (t !== 'life') showTab(t === 'skill' ? 'skill' : 'stat'); if (t === 'skill') renderSkills();
   $('#panel .panel-body').scrollTop = 0;
 }
-$('#v4Tabs').addEventListener('click', e => { const t = e.target.closest('[data-v4]')?.dataset.v4; if (t && t !== V4T.t) { sfx('click'); v4Tab(t); } });
+$('#v4Tabs').addEventListener('click', e => { const t = e.target.closest?.('[data-v4]')?.dataset.v4; if (t && t !== V4T.t) { sfx('click'); v4Tab(t); } });
 setTimeout(() => v4Tab(V4T.t));
 // ⚙ 캐릭터 설정: 닉네임 · 이름표 · 칭호 · 내 정보 · 프리셋 이름 · 능력치 초기화 (예전 버튼들을 한 곳에)
 function v4Settings(only) {
@@ -18347,7 +18348,7 @@ function v4Settings(only) {
     !only && ['nick', '✏️ 닉네임 · 이름표 색', esc(me.name)], !only && ['title', '🏷️ 칭호 · 뱃지', esc(titleName(me.title) || '새로 온')], !only && ['info', '📊 내 정보', '누적 기록'],
     ['pname', '📋 프리셋 이름 바꾸기', esc(pr)], ['reset', '🔄 능력치 초기화', n ? `${goldTxt(me.lv * 100)} · 찍은 포인트 ${n}개` : '찍은 포인트 없음']].filter(Boolean);
   openModal(`<h3>${only ? '📋 능력치 배분 설정' : '⚙ 캐릭터 설정'}</h3><div class="v4-sheet">${rows.map(([k, t, d]) => `<button type="button" class="v4-sr" data-v4s="${k}"${k === 'reset' && !n ? ' disabled' : ''}><span>${t}</span><small>${d} ›</small></button>`).join('')}</div><button class="close" data-close>닫기</button>`,
-    el => el.querySelector('.v4-sheet').addEventListener('click', e => { const k = e.target.closest('[data-v4s]')?.dataset.v4s; if (!k) return; closeModal();
+    el => el.querySelector('.v4-sheet').addEventListener('click', e => { const k = e.target.closest?.('[data-v4s]')?.dataset.v4s; if (!k) return; closeModal();
       if (k === 'nick') $('#nickBtn').click(); if (k === 'title') goDex('title'); if (k === 'info') $('#meInfo').click(); if (k === 'pname') presetPick('name'); if (k === 'reset') $('#resetStats').click(); }));
 }
 $('#meGear').addEventListener('click', () => v4Settings());
@@ -18391,7 +18392,7 @@ function gpBar(sub) {
 function gpPick(k, title, desc, onlySaved, onPick) {
   const P = gpList(k);
   openModal(`<h3>${title}</h3><p class="muted">${desc}</p><div class="actions skp-pick">${P.map((p, i) => (onlySaved && !p ? '' : `<button type="button" class="btn${gpOn(k, p) ? ' main' : ''}" data-pk="${i}"><b>${esc(p?.n || `프리셋 ${i + 1}`)}</b><small>${p ? (gpOn(k, p) ? '지금 낀 것과 같음' : '저장돼 있음') : '비어 있음'}</small></button>`)).join('')}</div><button class="close" data-close>취소</button>`,
-    el => el.querySelector('.skp-pick').addEventListener('click', e => { const i = e.target.closest('[data-pk]')?.dataset.pk; if (i != null) onPick(+i); }));
+    el => el.querySelector('.skp-pick').addEventListener('click', e => { const i = e.target.closest?.('[data-pk]')?.dataset.pk; if (i != null) onPick(+i); }));
 }
 async function gpAct(sub, x) {
   const k = gbK(sub), back = () => gearBag(sub, true), nm = GP.kinds[k].n, empty = !Object.keys(gpNow(k)).length;
@@ -18640,7 +18641,7 @@ function skpPick2(title, desc, onlySaved, onPick) {
   const P = skpOf();
   openModal(`<h3>${title}</h3><p class="muted">${desc}</p><div class="actions skp-pick">${Array.from({ length: SKIN_PRESET.max }, (_, i) => { const p = P.s[i]; if (onlySaved && !p?.l) return ''; const on = p?.l && skpSame2(p.l);
     return `<button type="button" class="btn${on ? ' main' : ''}" data-pk="${i}"><b>${esc(p?.n || `프리셋 ${i + 1}`)}</b><small>${p?.l ? (on ? '지금 이 모습' : '저장돼 있음') : '비어 있음'}</small></button>`; }).join('')}</div><button class="close" data-close>취소</button>`,
-    el => el.querySelector('.skp-pick').addEventListener('click', e => { const i = e.target.closest('[data-pk]')?.dataset.pk; if (i != null) onPick(+i); }));
+    el => el.querySelector('.skp-pick').addEventListener('click', e => { const i = e.target.closest?.('[data-pk]')?.dataset.pk; if (i != null) onPick(+i); }));
 }
 async function skpSave2(i) { const j = await act('/api/skinpreset/save', { i, l: skpLook2() }); if (j) toast(`💾 ${skpOf().s[i]?.n || `프리셋 ${i + 1}`}에 지금 모습을 저장했어요`); gearBag('skin', true); }
 async function skpUse2(i) {
@@ -18661,8 +18662,8 @@ function gearBag(sub = BAG.sub, keep, top) {
   const ks = keep && !top;   // 2026-12-06 스킨 탭: 다른 화면으로 넘어가면 맨 위부터
   const GSC = ['.bs-body', '.gb-wrap', '.jw-acc', '.jw-eq', '.jw-bag'], sc2 = ks ? GSC.map(q => document.querySelector(`#modal .bs[data-b="gbag"] ${q}`)?.scrollTop || 0) : [], sh0 = ks ? sheet.scrollTop : 0;   // 2026-12-05 사용자: 장비를 누르면 맨 위로 가던 것 (휴대폰은 .jw-acc 전체가 스크롤)
   openModal(bsWrap({ id: 'gbag', icon: '🎒', name: '가방' }, { cls: 'cf jw gbag', tag: BAG.back ? '<button class="dg-back" data-x="bback">← 돌아가기</button>' : '', seg: bagSeg('gear'), tabs, tab: sub, body }), el => {
-    el.querySelector('.bag-seg').onclick = e => { const t = e.target.closest('[data-seg]')?.dataset.seg; if (t && t !== 'gear') openBag(t); };
-    el.querySelector('.bs-tabs').onclick = e => { const t = e.target.closest('[data-tab]')?.dataset.tab; if (t && t !== BAG.sub) gearBag(t, true); };
+    el.querySelector('.bag-seg').onclick = e => { const t = e.target.closest?.('[data-seg]')?.dataset.seg; if (t && t !== 'gear') openBag(t); };
+    el.querySelector('.bs-tabs').onclick = e => { const t = e.target.closest?.('[data-tab]')?.dataset.tab; if (t && t !== BAG.sub) gearBag(t, true); };
     el.querySelector('[data-gsort]')?.addEventListener('change', e => { GBG.sort = e.target.value; gearBag(sub, true); });
     el.querySelectorAll('[data-sc]').forEach(p => { if (sc[p.dataset.sc]) p.scrollTop = sc[p.dataset.sc]; });
     if (sub === 'acc') cfInputs(el);
@@ -18833,8 +18834,8 @@ function openLifeBag(tab = LB.tab, keep) {
   const body = { fish: fishH, crop: cropH, mat: matH, loot: () => matH(true), cook: cookH, food: foodH, ldish: ldishH, acc: accH, furn: furnH, lure: lureH /* 2026-12-02 사용자: 빈 여백 줄임 (큰 테두리 상자 없앰) · 없으면 '소모품 없음' */ }[tab]();   /* 2026-12-02 사용자: 특수 미끼 · 비료는 소모품 탭으로 따로 */
   const sc0 = keep && LB.lastTab === tab ? (document.querySelector('#modal .bs[data-b="lbag"] .bs-body')?.scrollTop || 0) : 0; const scIn = keep && LB.lastTab === tab ? Object.fromEntries([...document.querySelectorAll('#modal .bs[data-b="lbag"] [data-sc]')].map(p => [p.dataset.sc, p.scrollTop])) : {}; LB.lastTab = tab;   // 같은 탭을 다시 그리면 스크롤 그대로 (2026-11-30 안쪽 스크롤 칸도: 특수 미끼 체크하면 맨 위로 가던 것)
   BAG.top = 'life'; openModal(bsWrap({ id: 'lbag', icon: '🎒', name: '가방' }, { tag: '', seg: bagSeg('life'), tabs: LB_TABS.map(([k, t]) => [k, t]) /* 2026-12-02 사용자: 탭 빨간 숫자 뺌 */, tab, body }), el => {
-    el.querySelector('.bs-tabs').onclick = e => { const t = e.target.closest('[data-tab]')?.dataset.tab; if (t && t !== LB.tab) openLifeBag(t, true); };
-    el.querySelector('.bag-seg').onclick = e => { const t = e.target.closest('[data-seg]')?.dataset.seg; if (t && t !== 'life') openBag(t); };   // 2026-12-05 사용자: 가방 하나로 (장비 · 생활)
+    el.querySelector('.bs-tabs').onclick = e => { const t = e.target.closest?.('[data-tab]')?.dataset.tab; if (t && t !== LB.tab) openLifeBag(t, true); };
+    el.querySelector('.bag-seg').onclick = e => { const t = e.target.closest?.('[data-seg]')?.dataset.seg; if (t && t !== 'life') openBag(t); };   // 2026-12-05 사용자: 가방 하나로 (장비 · 생활)
     { const d = el.querySelector('.lb3-det'), t = el.querySelector('.lb3-t.on'), G = t?.parentElement;   // 2026-12-06 사용자: 고른 것 카드는 누른 칸이 있는 줄 바로 아래
       if (d && G?.classList.contains('lb3-grid')) { const top = t.offsetTop; let last = t; for (const c of G.children) if (c.classList.contains('lb3-t') && Math.abs(c.offsetTop - top) < 4) last = c; last.after(d); d.classList.add('inl'); } }
     { const qi = el.querySelector('[data-lbq]');   // 2026-12-06 사용자: 전설 요리 · 가구 옵션 검색 (다시 그리지 않고 줄만 숨김)
@@ -18852,11 +18853,11 @@ function openLifeBag(tab = LB.tab, keep) {
     fx?.addEventListener('toggle', () => { if (fx.isConnected) LB.accFxOpen = fx.open; });
     const bd = el.querySelector('.bs-body'); if (bd) bd.scrollTop = sc0; el.querySelectorAll('[data-sc]').forEach(p => { if (scIn[p.dataset.sc]) p.scrollTop = scIn[p.dataset.sc]; });
     el.querySelector('.bs-body').onclick = async e => {
-      const x = e.target.closest('[data-x]')?.dataset.x || '', [a, v] = x.split(':');
+      const x = e.target.closest?.('[data-x]')?.dataset.x || '', [a, v] = x.split(':');
       if (a === 'dev') { const [, k, g, nn] = x.split(':'), j = await act('/api/admin/cheat', { k, g, n: +nn }); if (j) toast(j.msg || '소환했어요'); return openLifeBag(LB.tab, true); }   // 2026-11-27 🍲 요리 탭 (칸 고르기 · 먹기 · 특수 미끼/비료 켜기)
       if (a === 'fsel' && FDS.sel === x.slice(5)) { FDS.sel = ''; return openLifeBag('food', true); }
       if (a === 'fsel' || a === 'fcat') {
-        const button = e.target.closest('button'), hadFocus = button === document.activeElement;
+        const button = e.target.closest?.('button'), hadFocus = button === document.activeElement;
         const filters = el.querySelector('.fd-cats'), left = filters?.scrollLeft || 0;
         if (a === 'fsel') FDS.sel = x.slice(5); else FDS.cat = v || '';
         openLifeBag('food', true);
@@ -18888,7 +18889,7 @@ function openLifeBag(tab = LB.tab, keep) {
         return chatBrag(lb, { k: 'it', n: [...lb].slice(0, 24).join(''), v: 1, d: [...d].slice(0, 80).join('') });
       }
       if (a === 'kuse' || a === 'eat') return cfFoodUse(v); if (a === 'ldeat') return ldAct('ldeat', v); if (a === 'luse' || a === 'lck') return cfLureUse(v);
-      const fk = e.target.closest('[data-fk]')?.dataset.fk, ck = e.target.closest('[data-ck]')?.dataset.ck;
+      const fk = e.target.closest?.('[data-fk]')?.dataset.fk, ck = e.target.closest?.('[data-ck]')?.dataset.ck;
       if (fk && await fishBragAsk(+fk)) closeModal(); else if (ck && await cropBragAsk(+ck)) closeModal();
     };
   }, keep);
@@ -18945,7 +18946,7 @@ function lifeGuide(tab = LG.tab, keep) {
       <p class="muted">지금 모으는 재료는 이 건물들이 열리면 장신구 · 가공품을 만들거나 사고파는 데 써요.</p>`,
   }[tab]();
   openModal(bsWrap({ id: 'lguide', icon: '📖', name: '생활 가이드' }, { tag: '낚시 · 벌목 · 채광 · 농사 · 생활 재료 · 도구', tabs: LG_TABS, tab, body }), el => {
-    el.querySelector('.bs-tabs').onclick = e => { const t = e.target.closest('[data-tab]')?.dataset.tab; if (t && t !== LG.tab) { lifeGuide(t, true); sheet.scrollTop = 0; } };
+    el.querySelector('.bs-tabs').onclick = e => { const t = e.target.closest?.('[data-tab]')?.dataset.tab; if (t && t !== LG.tab) { lifeGuide(t, true); sheet.scrollTop = 0; } };
   }, keep);
 }
 // 2026-11-25 생활 도구 스킨을 얻었을 때: 처음이면 전용 팝업(그림 + 축하), 이미 있으면 '교환권 조각 +1' 간단 알림
@@ -18954,7 +18955,7 @@ function lifeGuide(tab = LG.tab, keep) {
 function lskSetSheet() {
   const rows = LSKINS.map(S => [S, LSK_PARTS.filter(([p]) => lskOwnC(p, S.id))]).filter(([, P]) => P.length);
   openModal(`<h3>👕 생활 도구 스킨 세트 바로 착용</h3><p class="muted">세트를 누르면 가진 부위를 모두 그 세트로 바꿔요 (없는 부위는 지금 것 그대로)</p>${rows.length ? `<div class="lsw-list">${rows.map(([S, P]) => { const on = P.every(([p]) => me.lsk?.[p] === S.id); return `<button type="button" class="lsw-r${on ? ' on' : ''}" data-x="${S.id}"><span class="lsw-ims">${P.slice(0, 6).map(([p]) => `<img src="assets/img/town/lsk-${S.id}-${p}.webp?v=__BUILD__" alt="" class="lsk-im p-${p}">`).join('')}</span><b>${S.i || '🎨'} ${esc(S.n)}</b><small>${P.length} / ${LSK_PARTS.length}${on ? ' · 착용 중' : ''}</small></button>`; }).join('')}</div>` : '<p class="cf-hint">아직 가진 생활 도구 스킨이 없어요</p>'}<button class="btn" data-close>닫기</button>`,
-    el => el.querySelector('.lsw-list')?.addEventListener('click', async e => { const id = e.target.closest('[data-x]')?.dataset.x; if (!id) return; const j = await act('/api/lskin/set', { id }); if (!j?.lskset) return; const S = LSKINS.find(x => x.id === id); toast(`👕 ${S?.n || id} 세트로 바꿨어요 (${j.lskset.parts.length}부위)`); netSend({ t: 'look' }); lifeUi?.(true); lskSetSheet(); }));
+    el => el.querySelector('.lsw-list')?.addEventListener('click', async e => { const id = e.target.closest?.('[data-x]')?.dataset.x; if (!id) return; const j = await act('/api/lskin/set', { id }); if (!j?.lskset) return; const S = LSKINS.find(x => x.id === id); toast(`👕 ${S?.n || id} 세트로 바꿨어요 (${j.lskset.parts.length}부위)`); netSend({ t: 'look' }); lifeUi?.(true); lskSetSheet(); }));
 }
 const lskOwnC = (p, id) => (me.hats || []).includes(`lsk:${p}:${id}`);
 function keepScroll(fn) { const els = [sheet, ...sheet.querySelectorAll('*')].filter(e => e.scrollTop > 0).map(e => [e.id || e.className, e.scrollTop]); fn?.(); requestAnimationFrame(() => { for (const [k, y] of els) { const e = k === (sheet.id || sheet.className) ? sheet : [...sheet.querySelectorAll('*')].find(q => (q.id || q.className) === k); if (e) e.scrollTop = y; } }); }
@@ -19499,7 +19500,7 @@ function accExtPick(it, L) {
       <div class="ask-btns"><button type="button" class="btn" data-a="0">취소</button><button type="button" class="btn main" data-a="1"${sel ? '' : ' disabled'}>이걸로 연장</button></div></div>`; iconize(el); };
     const done = v => { removeEventListener('keydown', key, true); el.remove(); res(v); };
     const key = e => { if (e.key === 'Escape') { e.stopImmediatePropagation(); e.preventDefault(); done(null); } };
-    el.addEventListener('click', e => { const u = e.target.closest('[data-u]')?.dataset.u; if (u) { sel = u; sfx('click'); return draw(); } const b = e.target.closest('[data-a]'); if (b) { sfx(b.dataset.a === '1' ? 'click' : 'close'); done(b.dataset.a === '1' && sel ? sel : null); } else if (e.target === el) done(null); });
+    el.addEventListener('click', e => { const u = e.target.closest?.('[data-u]')?.dataset.u; if (u) { sel = u; sfx('click'); return draw(); } const b = e.target.closest?.('[data-a]'); if (b) { sfx(b.dataset.a === '1' ? 'click' : 'close'); done(b.dataset.a === '1' && sel ? sel : null); } else if (e.target === el) done(null); });
     addEventListener('keydown', key, true); draw(); document.body.append(el);
   });
 }   // 2026-12-09 장신구 기간 연장 (서버 craft.js ACC_EXT와 같게)
@@ -19744,7 +19745,7 @@ function foodDropPick(act, F) {
     iconize(el);
     const done = v => { removeEventListener('keydown', key, true); el.remove(); sfx(v ? 'click' : 'close'); res(v); };
     const key = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); done(''); } };
-    el.addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (b) done(b.dataset.d); else if (e.target === el) done(''); });
+    el.addEventListener('click', e => { const b = e.target.closest?.('[data-d]'); if (b) done(b.dataset.d); else if (e.target === el) done(''); });
     addEventListener('keydown', key, true); document.body.append(el); el.querySelector('.fd-pb')?.focus();
   });
 }
@@ -19957,7 +19958,7 @@ function albaPop(rows, sub, extra = '') {
     iconize(el);
     const done = () => { removeEventListener('keydown', key, true); el.remove(); sfx('click'); res(true); };
     const key = e => { e.stopImmediatePropagation(); if ((e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') && !e.repeat) { e.preventDefault(); done(); } };
-    el.addEventListener('click', e => { if (e.target.closest('[data-a]') || e.target === el) done(); });
+    el.addEventListener('click', e => { if (e.target.closest?.('[data-a]') || e.target === el) done(); });
     addEventListener('keydown', key, true); document.body.append(el); el.querySelector('[data-a]').focus();   /* 2026-12-09 받기(act)가 이미 coin 소리를 내서 두 번 나던 것 */
   });
 }
@@ -20033,7 +20034,7 @@ function craftSheet(b, keep, go) {
   if (!keep) { CF.mdet = false; PREP.review = false; PREP.scroll = 0; } if (go) S.btab[b.id] = go; const isJ = b.id === 'jeweler', isC = b.id === 'restaurant', isW = b.id === 'workshop', NU = isC || isW || isJ, tab = btab(b.id, isC ? 'cook' : 'make', isC ? restTabs().map(t => t[0]) : isJ ? ['make', 'alba', 'amake', 'acc'] : ['make', 'alba', 'fmake']);   /* 2026-11-30 사용자: 세공소도 공방 화면 (대기열 탭 없이 아래 제작 현황) */ reopen = () => craftSheet(b, true);   // 2026-11-27 REV 02: 레스토랑 · 공방 = 새 화면 (NU)
   if (!MKT.stats && !CF.mkTry) { CF.mkTry = 1; mkLoad(['stats']).then(() => { if (MKT.stats) reopen?.(); }).catch(() => {}); }   // 2026-11-27 한 번만 (못 불러오면 계속 다시 그리던 것 막음)
   if (isJ && tab === 'acc' && !CRS.acc) crLoadAcc().then(() => reopen?.());
-  const V = cqView(me, Date.now(), b.id), cap = cqCap(me), readyN = V.reduce((a, o) => a + Math.max(0, o.ready) * REC_BY_C[o.r].qty, 0), F = FACS[b.id], CK = CRAFT_OF[b.id], lv = lifeState(me)[CK].lv;
+  const V = cqView(me, Date.now(), b.id), cap = cqCap(me), readyN = V.reduce((a, o) => a + Math.max(0, o.ready) * (REC_BY_C[o.r]?.qty || 0), 0), F = FACS[b.id], CK = CRAFT_OF[b.id], lv = lifeState(me)[CK].lv;
   let body = '', foot = '';
   if (tab === 'make' || tab === 'amake' || tab === 'fmake' || tab === 'cook') {
     const L = RECIPES.filter(r => r.bld === b.id && (tab === 'cook' ? true : tab === 'fmake' ? r.furn : tab === 'amake' ? r.acc : !r.uniq)), key = b.id + ':' + tab, sel = L.find(r => r.id === CRS.sel[key]) || L[0] || null;
@@ -20343,11 +20344,11 @@ function houseEditSheet() {
       HE.hov = c || HE.hov; hePlace(); } });
     cv.addEventListener('pointercancel', () => { HE.drag = null; });
     cv.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !HE.drag) { HE.hov = null; if (HE.hold) heUi(1); } });
-    el.querySelector('.he2').addEventListener('pointerdown', e => { if (!HE.hold || e.pointerType !== 'mouse' || e.button > 0 || e.target.closest('canvas, button, [data-hg], [data-x], select, input, label')) return; heDrop(); });   // 빈 곳을 누르면 내려놓기
+    el.querySelector('.he2').addEventListener('pointerdown', e => { if (!HE.hold || e.pointerType !== 'mouse' || e.button > 0 || e.target.closest?.('canvas, button, [data-hg], [data-x], select, input, label')) return; heDrop(); });   // 빈 곳을 누르면 내려놓기
     // 목록: 누르면 들기 (다시 누르면 내려놓기), 마우스는 그대로 방으로 끌어 놓을 수도
     const list = el.querySelector('.he-list');
     const pickFurniture = (e, mouseDrag) => {
-      const b = e.target.closest('[data-hg]');
+      const b = e.target.closest?.('[data-hg]');
       if (!b || HE.mode !== 'edit') return;
       const u = b.dataset.hg;
       if (HE.hold?.u === u) { heDrop(); return; }
@@ -20460,12 +20461,12 @@ function lifeShow(list, quiet) {
 // 가방의 작물을 누르면 → 자랑하기 (2026-11-21, 물고기와 같음): 머리 위로 들어 보임 (움직이면 넣음). 다른 사람에게는 실시간 {t:'crop'}
 // 2026-11-28 사용자: 가방 물건을 누르면 💬 채팅 자랑 (수량과 같이)
 for (const sel of ['#potList', '#wallet']) $(sel).addEventListener('click', async e => {
-  const el = e.target.closest('[data-brag]'); if (!el) return; const lb = el.dataset.brag;
+  const el = e.target.closest?.('[data-brag]'); if (!el) return; const lb = el.dataset.brag;
   if (!(+el.dataset.bv > 0)) return;   // 2026-11-28 사용자: 0개는 자랑 못 함
   if (sel === '#wallet' && !(await ask(`${lb}\n마을 채팅에 자랑할까요?`, { title: '💬 채팅 자랑', ok: '💬 자랑하기', no: '닫기' }))) return;
   chatBrag(lb, { k: 'it', n: el.dataset.bn || lb, v: +el.dataset.bv || 0, d: el.dataset.bd || '' });
 });
-$('#cbagList').onclick = e => { const el = e.target.closest('[data-ck]'); if (el) cropBragAsk(+el.dataset.ck); };
+$('#cbagList').onclick = e => { const el = e.target.closest?.('[data-ck]'); if (el) cropBragAsk(+el.dataset.ck); };
 async function cropBragAsk(ck) {   // 생활가방에서도 부름 (2026-11-28 본 서버 💬 채팅 자랑 그대로)
   const f = cropBagL().find(x => x.k === ck), d = f && CROP_BY[f.id]; if (!d) return;
   const big = isBigCrop(d.id, f.g);
@@ -20480,7 +20481,7 @@ async function cropBragAsk(ck) {   // 생활가방에서도 부름 (2026-11-28 �
   return true;
 }
 // 가방의 물고기를 누르면 → 자랑하기 (2026-11-20): 그 자리에서 머리 위로 들어 보임 (움직이면 넣음)
-$('#fbagList').onclick = e => { const el = e.target.closest('[data-fk]'); if (el) fishBragAsk(+el.dataset.fk); };
+$('#fbagList').onclick = e => { const el = e.target.closest?.('[data-fk]'); if (el) fishBragAsk(+el.dataset.fk); };
 async function fishBragAsk(fk) {
   const f = fishBagL().find(x => x.k === fk), d = f && FISH_BY[f.id]; if (!d) return;
   const fish = { id: d.id, i: d.i, n: d.n, grade: d.grade, len: f.len }, big = isBigFish({ ...d, len: f.len });
@@ -20702,7 +20703,7 @@ function took(j) {
   if (j.foodGone) toast(`⏳ 섭취 기한(${WEAR.foodDays}일)이 지난 요리가 없어졌어요 · ${Object.entries(j.foodGone).map(([id, q]) => `${crName(id)} ${q}개`).join(' · ')}`);
   if (j.accWorn) toast(`⏳ 사용 기간(${WEAR.accDays}일)이 끝난 장신구 ${j.accWorn}개가 낡아서 없어졌어요`);
   if (j.started) toast(`💍 처음 껴서 사용 기간이 시작됐어요 (${WEAR.accDays}일)`);
-  if (j.furnOut) { toast(`📦 가구 크기가 바뀌어 자리에 안 맞는 가구 ${j.furnOut}개를 보관함으로 옮겼어요 (없어지지 않아요)`); if (me.room === me.uid) setTimeout(heRoom); }   /* 내 정보(applyMe)를 맞춘 뒤에 방을 다시 그림 */   // 2026-11-25 침대 1×2 · 테이블 2×1
+  if (j.furnOut) { toast(`📦 가구 크기가 바뀌어 자리에 안 맞는 가구 ${j.furnOut}개를 가방으로 옮겼어요 (없어지지 않아요)`); if (me.room === me.uid) setTimeout(heRoom); }   /* 내 정보(applyMe)를 맞춘 뒤에 방을 다시 그림 */   // 2026-11-25 침대 1×2 · 테이블 2×1
   if (j.fishCoin) toast(`🐚 남은 낚시 코인을 골드로 바꿨어요 (+${j.fishCoin.toLocaleString()})`);   // 2026-11-20 낚시 코인 없앰
   if (j.farmCoin) toast(`🌱 남은 텃밭 코인을 골드로 바꿨어요 (+${j.farmCoin.toLocaleString()})`);   // 2026-11-20 텃밭 개편: 텃밭 코인 없앰
   if (j.auto && !$('#app').hidden) {
@@ -20716,7 +20717,7 @@ function took(j) {
   { const L = [...(j.lsk || []), ...(j.hunt?.lsk || [])]; if (L.length) lskShow(L); }   // 2026-11-25 생활 도구 스킨
   if (j.pearl) matShow({ pearl: 1 }, inTown);
   if (j.fiber) matShow({ fiber: j.fiber }, inTown);
-  applyMe(j.me, !(HT && !j.me.char.hunt));
+  if (j.me?.char) applyMe(j.me, !(HT && !j.me.char.hunt));   /* 2026-12-09 응답에 내 정보가 없으면 건너뜀 */
   if (!modal.hidden && sheet.firstElementChild?.classList.contains('guild-sheet')) {
     for (const label of sheet.querySelectorAll('[data-guild-have]')) {
       const have = guildQty(me.life, label.dataset.guildHave);
@@ -20867,7 +20868,7 @@ async function addStat(k, n = 1) {
 $('#setBtn').onclick = () => openModal(`<h3>⚙️ 설정</h3>${soundSetHtml()}${sizeSetHtml()}<div class="actions">
   ${PC_KEYS ? actBtn('keys', '⌨️ 키 설정', `공격 ${KN('atk')} · 점프 ${KN('jump')}`) : ''}${actBtn('intro', '✏️ 한 줄 소개 바꾸기')}${actBtn('pw', '🔑 비밀번호 바꾸기')}${actBtn('code', '🧾 복구 코드 새로 받기', '지금 비밀번호 필요')}
   ${actBtn('blocks', '🙈 차단 목록', `${S.blocked.size}명`)}${me.admin ? actBtn('admin', '🛡️ 관리자 화면', '신고·채팅 기록·사람 찾기·공지') : ''}${actBtn('out', '🚪 로그아웃')}${actBtn('reset', '⚠️ 계정 초기화', '되돌릴 수 없어요').replace('class="btn"', 'class="btn danger"')}</div><p class="muted">닉네임: <b>${esc(me.name)}</b> · 저장은 자동으로 돼요</p><button class="close" data-close>닫기</button>`, el => { wireSizeSet(el); wireGfxSet(el); el.querySelector('.actions').addEventListener('click', e => {
-  const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return;
+  const a = e.target.closest?.('[data-a]')?.dataset.a; if (!a) return;
   if (a === 'intro') return formSheet('✏️ 한 줄 소개', [['introNew', '한 줄 소개 (30글자까지)', 'text', me.intro]], '저장', async v => { const j = await api('/api/character', { intro: v.introNew }); applyMe(j.me); syncMe(); toast('소개를 바꿨어요'); });
   if (a === 'pw') return formSheet('🔑 비밀번호 바꾸기', [['pwOld', '지금 비밀번호', 'password'], ['pwNew', '새 비밀번호 (영문+숫자 8글자 이상)', 'password'], ['pwNew2', '새 비밀번호 한 번 더', 'password']], '바꾸기', async v => {
     if (v.pwNew !== v.pwNew2) throw new Error('새 비밀번호가 서로 달라요');
@@ -20918,7 +20919,7 @@ function wireGfxSet(el) {
   el.querySelector('#goFx')?.addEventListener('change', e => { GOPT.fx = e.target.checked; vfxOn(GOPT.fx); jfxOn(GOPT.fx); goptSave(); });
   el.querySelector('#goDmg')?.addEventListener('input', e => { GOPT.dmg = +e.target.value; const v = el.querySelector('#goDmgV'); if (v) v.textContent = GOPT.dmg + '%'; goptSave(); });
   el.querySelector('#goUi')?.addEventListener('input', e => { GOPT.ui = +e.target.value; goptUi(); const v = el.querySelector('#goUiV'); if (v) v.textContent = GOPT.ui + '%'; goptSave(); });
-  el.querySelector('#gfxSet')?.addEventListener('click', async e => { const b = e.target.closest('[data-gfx]'); if (!b || b.dataset.gfx === GFX.lv) return;
+  el.querySelector('#gfxSet')?.addEventListener('click', async e => { const b = e.target.closest?.('[data-gfx]'); if (!b || b.dataset.gfx === GFX.lv) return;
     try { localStorage.setItem('cbt-gfx', b.dataset.gfx); } catch {}
     b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
     if (await ask(`그래픽을 '${GFX_STEPS.find(x => x[0] === b.dataset.gfx)[1]}'(으)로 바꿨어요. 새로 고침해야 적용돼요. 지금 새로 고칠까요?`, { title: '🖥️ 그래픽', ok: '지금 새로 고침', no: '나중에' })) { try { savePos?.(); } catch {} setTimeout(() => location.reload(), 300); }
@@ -22086,7 +22087,7 @@ function autoPick() {
     <div class="aubar">${bbtn('go', AU.on ? '🔄 고른 일로 다시 시작' : '▶ 자동 생활 시작', '', { main: true, wide: true, dis: !AU_JOBS.some(j => P[j[0]]) })}${AU.on ? bbtn('off', '⏹ 멈추기', '', { wide: true }) : ''}</div>`;
   const open = keep => openModal(draw(), sh => {
     iconize(sh);
-    sh.onclick = e => { const b = e.target.closest('[data-k],[data-x]'); if (!b || b.disabled) return;
+    sh.onclick = e => { const b = e.target.closest?.('[data-k],[data-x]'); if (!b || b.disabled) return;
       if (b.dataset.k) { const k = b.dataset.k; if (k === 'cafe') { const v = !P.cafe; for (const q in P) P[q] = 0; P.cafe = v ? 1 : 0; } else { P[k] = P[k] ? 0 : 1; P.cafe = 0; } return open(true); }
       const x = b.dataset.x; if (x === 'off') { closeModal(); return autoSet(false); }
       if (x === 'go') { AU.pick = { ...P }; try { localStorage.setItem('cbt-aupick', JSON.stringify(AU.pick)); } catch {} closeModal(); autoSet(true); } };
@@ -22704,7 +22705,7 @@ function mwSheet(b, keep) {
     body: `${banner}<div class="mw-wrap"><nav class="mw-parts">${MW_PARTS.map(partBtn).join('')}</nav><div class="mw-det">${detail}</div></div>${pop}${oddsPop}`,
     foot: it?.p ? '' : `<div class="mw-act">${btns}</div>`,
     ready: el => { el.querySelector('.mw-op')?.addEventListener('click', e => { if (e.target.classList.contains('mw-op')) { MWS.odds = false; reopen?.(); return; }   /* 바깥을 누르면 닫힘 */
-        const b2 = e.target.closest('[data-ot]'); if (!b2) return; MWS.ot = +b2.dataset.ot;   /* 단계 표만 바꿈 (다시 그리지 않아 스크롤 그대로) */
+        const b2 = e.target.closest?.('[data-ot]'); if (!b2) return; MWS.ot = +b2.dataset.ot;   /* 단계 표만 바꿈 (다시 그리지 않아 스크롤 그대로) */
         el.querySelectorAll('[data-ot]').forEach(q => q.classList.toggle('on', q === b2)); el.querySelectorAll('tbody[data-tier]').forEach(q => { q.hidden = q.dataset.tier !== b2.dataset.ot; }); });
       requestAnimationFrame(() => el.querySelectorAll('canvas[data-p]').forEach(cv => skinTile(cv, mwLook(cv.dataset.p), mwMode(cv.dataset.p)))); } },
     async x => {
@@ -22748,14 +22749,14 @@ function hrestSheet(b, keep) {
         <div class="cs">${chip(`사냥터 몬스터 ${INCENSE.base + l}마리${l ? ` (+${l})` : ''}`, l ? 'up' : '')}${chip(`⚔️ 지금까지 잡은 몬스터 ${fmtN(have)}마리`)}</div>
         <p class="muted">몬스터가 많을수록 다음 몬스터를 찾아 덜 걸어서, 같은 시간에 더 많이 잡아요. 한 번 올리면 영원히 그대로예요.</p></div>
       ${max ? '<div class="bs-card"><h4>🏅 향로를 끝까지 올렸어요!</h4></div>' : `<ul class="bs-list fshop"><li class="bs-row"><span class="bs-ri">🔥</span><div><b class="t">다음 단계 Lv${l + 1}</b><div class="cs">${chip(`사냥터 몬스터 +1마리 → ${INCENSE.base + l + 1}마리`, 'up')}${chip(`⭐ Lv.${nx[2]}부터`, lvShort ? 'no' : 'up')}${chip(`⚔️ 처치 ${fmtN(Math.min(have, nx[1]))} / ${fmtN(nx[1])}마리`, have < nx[1] ? 'no' : 'up')}</div></div>
-        <div class="bs-act">${bbtn('up', lvShort ? `Lv.${nx[2]}부터` : short ? `${fmtN(nx[1] - have)}마리 더` : '올리기', goldTxt(nx[0]), { main: !short, dis: short || me.gold < nx[0] })}</div></li></ul>`}
+        <div class="bs-act">${bbtn('up', lvShort ? `Lv.${nx[2]}부터` : short ? `${fmtN(nx[1] - have)}마리 더` : (HT || me.hunt) ? '사냥 중엔 못 올려요' : '올리기', goldTxt(nx[0]), { main: !short && !(HT || me.hunt), dis: short || me.gold < nx[0] || !!(HT || me.hunt) })}</div></li></ul>`}
       <div class="bs-card"><h4>📊 단계별</h4><table class="bs-table"><thead><tr><th>단계</th><th>몬스터</th><th>레벨</th><th>골드</th><th>필요 처치</th><th></th></tr></thead><tbody>${INCENSE.lv.map((_, i) => lvRow(i)).join('')}</tbody></table></div>`,
     foot: `<div class="bs-two">${bbtn('rank', '🏆 사냥 랭킹판')}${bbtn('portal', '🌀 사냥하러 가기', '', { main: true })}</div>` },
     async x => {
       if (x === 'portal') return goPortal();
       if (x === 'rank') return openBuilding(BUILDINGS.find(q => q.id === 'huntrank'));
       if (x === 'up') { const g = INCENSE.lv[l][0]; if (!(await ask(`향로를 Lv${l + 1}로 올릴까요?
-${fmtN(g)} 골드를 써요`, { title: '🔥 향로 올리기', ok: '올리기' }))) return; took(await api('/api/hunt/incense', {})); sfx('build'); toast(`🔥 향로 Lv${l + 1}! 사냥터 몬스터가 ${INCENSE.base + l + 1}마리가 돼요`); hrestSheet(b, true); }
+${fmtN(g)} 골드를 써요`, { title: '🔥 향로 올리기', ok: '올리기' }))) return; if (HT || me.hunt) return toast('사냥 중에는 향로를 올릴 수 없어요. 마을에서 올려 주세요'); try { took(await api('/api/hunt/incense', {})); } catch (x) { sfx('error'); return toastErr(x); } sfx('build'); toast(`🔥 향로 Lv${l + 1}! 사냥터 몬스터가 ${INCENSE.base + l + 1}마리가 돼요`); hrestSheet(b, true); }
     }, keep);
 }
 // 🏆 사냥 랭킹판 (2026-11-21, 쉼터 왼쪽): 지금까지 잡은 몬스터 수 (서버 /api/rank?k=kills, 상위 50명 + 내 순위)
@@ -23093,7 +23094,7 @@ function wishChooseUi(o, n) {
     iconize(el);
     const done = v => { removeEventListener('keydown', key, true); el.remove(); sfx('click'); res(v); };
     const key = e => { e.stopImmediatePropagation(); if (e.key === 'Escape') { e.preventDefault(); done(0); } else if (e.key === 'Enter' && !e.repeat && document.activeElement?.dataset?.v) { e.preventDefault(); done(+document.activeElement.dataset.v); } else if (/^Arrow(Up|Down|Left|Right)$|^Tab$/.test(e.key)) { e.preventDefault(); const L = [...el.querySelectorAll('[data-v]')], i = L.indexOf(document.activeElement); L[(i + 1) % L.length].focus(); } };
-    el.addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) done(+b.dataset.v); });
+    el.addEventListener('click', e => { const b = e.target.closest?.('[data-v]'); if (b) done(+b.dataset.v); });
     addEventListener('keydown', key, true); document.body.append(el); el.querySelector('[data-v="1"]').focus();
   });
 }
@@ -23112,7 +23113,7 @@ function openTitles(tab) {
       return `<li class="${has ? 'own' : 'lock'}${on ? ' on' : ''}"><span class="ic">${has ? '🏷️' : '🔒'}</span><span><span class="nm">「${x.n}」</span><small>${x.d}${has ? '' : ` · ${p.toLocaleString()} / ${x.v.toLocaleString()}`}</small>${has ? '' : `<span class="tbar"><i style="width:${p / x.v * 100}%"></i></span>`}<small class="fx">${fxText(x.fx) || '효과 없음'}</small></span>
         <span class="btns">${has ? (on ? '<span class="tagok">달고 있음</span>' : `<button class="mini main" data-x="${x.id}">달기</button>`) : ''}</span></li>`;
     }).join('')}</ul><button class="close" data-close>닫기</button>`, el => {
-    el.querySelector('.ttabs').onclick = e => { const t = e.target.closest('[data-t]')?.dataset.t; if (t) openTitles(t); };
+    el.querySelector('.ttabs').onclick = e => { const t = e.target.closest?.('[data-t]')?.dataset.t; if (t) openTitles(t); };
     wire(el.querySelector('.titles'), async id => { const j = await act('/api/title', { id }); if (j) { toast(`🏷️ 「${titleName(id)}」 칭호를 달았어요`); openTitles(); } });
   }, !!tab);
 }
@@ -23265,7 +23266,7 @@ function gachaTable(slot = 'sword') {
         return `<td style="--gc:${g.c}"><img src="${itemImg(it)}" alt=""><b>${x.atk ?? x.def}</b>${x.hp != null ? `<small>♥${x.hp}</small>` : ''}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>
     <p class="muted">랜덤 옵션: 뽑을 때 등급만큼 붙어요 (무기: ${W_OPTS.map(k => OPTS[k].n).join('·')} / 방어구: ${A_OPTS.map(k => OPTS[k].n).join('·')}). 단계와 등급이 높을수록 옵션 수치도 커져요. 무기 옵션은 <b>지금 클래스의 무기</b>만 적용돼요.</p>
     <div class="actions"><button class="btn" data-x="back">가챠센터로</button></div>`, el => {
-    el.querySelector('.rtabs').onclick = e => { const t = e.target.closest('[data-t]')?.dataset.t; if (t) gachaTable(t); };
+    el.querySelector('.rtabs').onclick = e => { const t = e.target.closest?.('[data-t]')?.dataset.t; if (t) gachaTable(t); };
     wire(el.querySelector('.actions'), () => openBuilding(gachaB()));
   }, true);
 }
@@ -23407,7 +23408,7 @@ function skinPreview(b, o) {
     };
     requestAnimationFrame(draw);
     el.querySelector('.actions').onclick = async e => {
-      const y = e.target.closest('[data-y]')?.dataset.y; if (!y) return;
+      const y = e.target.closest?.('[data-y]')?.dataset.y; if (!y) return;
       if (y === 'buy') { const j = await act('/api/skin', { id: key }); if (!j) return; logAct(`${item.n} 구입 −${price}`); toast(`${item.n} 샀어요!`); emote(me, '❤️'); o.wear(); syncMe(); saveLook(); }
       if (y === 'wear') { if (on) off(me); else o.wear(); syncMe(); saveLook(); }
       skinShop(b);
@@ -23680,7 +23681,7 @@ $('#skinChip').onclick = () => {
   const L = goList(); if (!L.length) { skinChipSig = ''; return skinChipSync(); }
   if (L.length === 1) return skinGo(L[0].k, L[0].w);
   openModal(`<h3>🎁 받을 수 있는 것</h3><p class="muted">누르면 받는 곳으로 가요.</p><div class="actions">${L.map((x, i) => `<button class="btn" data-i="${i}">${x.i} ${x.n}${x.k !== 'jobsk' ? `<small>${kReadyL(KINGS[x.k]).length}부위</small>` : ''}</button>`).join('')}</div>`,
-    el => { iconize(el); el.onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; closeModal(); const x = L[+b.dataset.i]; skinGo(x.k, x.w); }; });
+    el => { iconize(el); el.onclick = e => { const b = e.target.closest?.('[data-i]'); if (!b) return; closeModal(); const x = L[+b.dataset.i]; skinGo(x.k, x.w); }; });
 };
 setInterval(() => { try { skinChipSync(); } catch {} }, 1500);   // 2026-11-23 내 정보 (랭킹 프로필 창, 늘 새 기록으로)
 
@@ -24668,7 +24669,7 @@ function openGuideBook(open = 0) {
       doc.scrollTop = 0; setMode('doc');
     };
     root.addEventListener('click', e => {
-      const b = e.target.closest('button'); if (!b) return;
+      const b = e.target.closest?.('button'); if (!b) return;
       if (b.dataset.g) { if (q.value) q.value = ''; return show(b.dataset.g); }
       if (b.dataset.r != null) { const [id, i] = b.dataset.r.split(':'); q.value = ''; return show(id, i === '' ? null : +i); }
       if (b.hasAttribute('data-back')) { if (q.value) { q.value = ''; show(GB.cur); } return setMode('toc'); }
@@ -24691,9 +24692,9 @@ async function openRank(k = RK.k) {
   const mine = d && !d.error ? `<div class="rk-me"><span>내 순위</span><b>${d.me.rank ? `${d.me.rank}위` : '순위 없음'}</b><span class="rk-v">${k === 'lv' && !d.me.rank ? '<small>Lv.10부터 순위에 올라요</small>' : R[2](d.me.v)}${d.me.f ? `<small>${d.me.f.i} ${esc(d.me.f.n)}</small>` : ''}</span></div>` : '';
   openModal(bsWrap({ id: 'rank', icon: '🏆', name: '랭킹' }, { tag: k === 'earn' ? '' : k === 'life' ? '낚시 · 벌목 · 채광 · 농사 생활 레벨을 모두 더해요 (전투 레벨과 따로)' : k === 'give' ? '공동 건설에 기부한 점수를 모두 더해요' : k === 'enh' ? '장비 칸 6개의 강화 단계를 모두 더해요' : k === 'fishp' ? '지금까지 낚은 물고기 중 가장 비싸게 팔린 한 마리' : k === 'fishl' ? '지금까지 낚은 물고기 중 가장 큰 한 마리' : k === 'fishn' ? '지금까지 낚은 물고기 수' : 'Lv.10부터 · 레벨이 같으면 경험치가 많은 순서',
     tabs: RANKS.map(([id, n]) => [id, n]), tab: k, body: rows, foot: mine }), el => {
-    el.querySelector('.bs-tabs').onclick = e => { const t = e.target.closest('[data-tab]')?.dataset.tab; if (t && t !== RK.k) { openRank(t); sheet.scrollTop = 0; } };
+    el.querySelector('.bs-tabs').onclick = e => { const t = e.target.closest?.('[data-tab]')?.dataset.tab; if (t && t !== RK.k) { openRank(t); sheet.scrollTop = 0; } };
     el.querySelector('.bs')?.classList.add('rk');
-    el.querySelector('.rk-list')?.addEventListener('click', e => { const id = +e.target.closest('[data-pid]')?.dataset.pid; if (id) openProfileId(id, () => openRank(RK.k)); });   // 2026-11-21 이름 누르면 캐릭터 정보
+    el.querySelector('.rk-list')?.addEventListener('click', e => { const id = +e.target.closest?.('[data-pid]')?.dataset.pid; if (id) openProfileId(id, () => openRank(RK.k)); });   // 2026-11-21 이름 누르면 캐릭터 정보
     // 휴대폰: 종목 탭 대신 드롭다운
     const tb = el.querySelector('.bs-tabs'), sel = document.createElement('label'); sel.className = 'rk-sel';
     sel.innerHTML = `<span>종목</span><select aria-label="랭킹 종목">${RANKS.map(([id, n]) => `<option value="${id}"${id === k ? ' selected' : ''}>${esc(String(n).replace(/<[^>]*>/g, ''))}</option>`).join('')}</select>`;
@@ -24732,7 +24733,7 @@ function kwAsk(sel) {
     <div class="actions"><button type="button" class="btn main" id="kwGo"${pick ? '' : ' disabled'}>이렇게 정하기</button></div>`);
   iconize($('#sheet'));
   $('#sheet').onclick = async e => {
-    const b = e.target.closest('[data-kw]'); if (b) return kwAsk(b.dataset.kw);
+    const b = e.target.closest?.('[data-kw]'); if (b) return kwAsk(b.dataset.kw);
     if (e.target.id !== 'kwGo' || !pick) return;
     const nm = pick === 'even' ? '세 무기에 고르게 나누기' : `${CLASSES[pick].n}에 몰기`;
     if (!(await ask(`'${nm}'(으)로 정할까요? 한 번 정하면 바꿀 수 없어요.`, { title: '⚔️ 예전 처치 수', ok: '정하기', no: '다시 고르기' }))) return kwAsk(pick);
@@ -25127,7 +25128,7 @@ function syncHudChips() {
     const label = effect ? effect.label + ' +' + effect.value + '%' :
       chip.id === 'placeChip' ? '현재 위치' : chip.id === 'onlineChip' ? '접속자' : chip.textContent.trim();
     if (label && chip.getAttribute('aria-label') !== label) chip.setAttribute('aria-label', label);
-    const [end, duration, clock = now] = timers[chip.id] || [];
+    const tm = Object.prototype.hasOwnProperty.call(timers, chip.id) && Array.isArray(timers[chip.id]) ? timers[chip.id] : [], end = tm[0], duration = tm[1], clock = tm[2] === undefined ? now : tm[2];   /* 2026-12-09 아이폰 사파리 오류: 구조 분해 대신 */
     hudTimer(chip, end, duration, clock);
   }
   hudDetailRefresh();
