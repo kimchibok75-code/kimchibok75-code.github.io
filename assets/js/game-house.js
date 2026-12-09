@@ -52,7 +52,7 @@ export const furnOpt = it => {   // 새 효과 { k, v: 보통 품질 값 } — �
 export const furnOptVal = it => { const o = furnOpt(it); return o ? Math.round(o.v * (FURN_QMUL[it.data?.q] ?? 1) * 100) / 100 : 0; };   // 품질까지 곱한 값 (표시용)
 // items = [{ uuid, tpl, data: { q, fo } }] 설치된 것 → { fx 키: 값 } (2026-12-01 상한 없음). 2026-12-03: 같은 효과(fx 키)는 설치한 것 중 가장 높은 값 하나만 (가구 종류 상관없음). detail = 화면 표시용
 export function furnFx(items, detail) {
-  const best = {}; for (const it of items || []) { const o = furnOpt(it); if (!o) continue; const m = FURN_QMUL[it.data?.q] ?? 1, sc = o.v * m, key = o.k; if (!best[key] || sc > best[key].sc) best[key] = { m, it, o, sc }; }   // 2026-12-03 사용자: 같은 효과는 두 번 더하지 않고 설치된 것 중 가장 높은 값 하나만 (가구 종류는 상관없음)
+  const best = {}; for (const it of items || []) { const o = furnOpt(it); if (!o) continue; const m = FURN_QMUL[it.data?.q] ?? 1; best[it.uuid || Math.random()] = { m, it, o }; }   // 2026-12-09 사용자: 가구 효과는 이제 모두 더함 (같은 효과도 중첩)
   const sum = {}; for (const { m, o } of Object.values(best)) sum[o.k] = (sum[o.k] || 0) + o.v * m;
   const fx = {}; for (const [k, v] of Object.entries(sum)) { const D = FURN_FX[k]; if (!D) continue; const x = Math.round(v * 1000) / 1000; fx[D[0]] = x; if (detail) detail[k] = { raw: x, got: x }; }
   if (detail) detail._best = Object.fromEntries(Object.entries(best).map(([t, b]) => [t, b.it.uuid]));

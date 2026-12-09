@@ -264,12 +264,22 @@ export function nodeOdds(nodeK, lv, rare = 0, factorMul = 1) {
   return w;
 }
 export function pickOdds(w, r) { let a = 0; for (const [k, p] of Object.entries(w)) { a += p; if (r < a) return k; } return Object.keys(w).at(-1); }
+export const nodeRareW = (c, nodeK) => Math.min(50, toolRare(c, nodeK === 'tree' ? 'axe' : 'pick') + (accFx(c).rareW || 0));   // 2026-12-09 화면 보호기도 같은 값
 export function nodeKind(c, uid, node, wind = gatherWind(Date.now())) {   // node = game-map NODES의 하나 {i, k: tree|rock}
   if (!on2('nodes')) return 'normal';
   const sk = node.k === 'tree' ? 'wood' : 'mine', lv = lifeState(c)[sk].lv, cy = Math.floor(c?.life?.ncy?.[node.i] || 0);
-  return pickOdds(nodeOdds(node.k, lv, Math.min(50, toolRare(c, node.k === 'tree' ? 'axe' : 'pick') + (accFx(c).rareW || 0)), wind * (node.rareMul || 1) * nodeBuf(c)), rand01(`${uid}|n${node.i}|${cy}`));   // 2026-11-25 장신구 희귀 가중치 (도구와 합쳐 +50%까지)
+  return pickOdds(nodeOdds(node.k, lv, nodeRareW(c, node.k), wind * (node.rareMul || 1) * nodeBuf(c)), rand01(`${uid}|n${node.i}|${cy}`));   // 2026-11-25 장신구 희귀 가중치 (도구와 합쳐 +50%까지)
 }
-const nodeBuf = c => 1 + (buffFx(c || {}).nodeRare || 0) / 100;   // 2026-12-08 사용자: 분수 '고급 채집물 버프' · 황금기 ×1.5
+export const nodeBuf = c => 1 + (buffFx(c || {}).nodeRare || 0) / 100;
+// 2026-12-09 사용자: 🍀 대박이면 자원 두 배에 더해 고급 채집물 하나를 꼭 (그 노드에서 나올 수 있는 추가 재료 중 원래 확률 비율대로). 낚시 = 진주 · 농사 = 식물 섬유
+export function luckyRare(c, nodeK, kind = 'normal', rnd = Math.random) {
+  if (!on2(nodeK === 'fish' || nodeK === 'farm' ? 'pearl' : 'nodes')) return null;
+  if (nodeK === 'fish') return matAdd(c, 'pearl', 1) ? 'pearl' : null;
+  if (nodeK === 'farm') return matAdd(c, 'fiber', 1) ? 'fiber' : null;
+  const ex = Object.entries(nodeDef(nodeK, kind).extra || {}), sum = ex.reduce((a, [, p]) => a + p, 0); if (!sum) return null;
+  let r = rnd() * sum; for (const [id, p] of ex) { if ((r -= p) < 0) return matAdd(c, id, 1) ? id : null; }
+  return matAdd(c, ex.at(-1)[0], 1) ? ex.at(-1)[0] : null;
+}   // 2026-12-08 사용자: 분수 '고급 채집물 버프' · 황금기 ×1.5
 const nodeDef = (nodeK, kind) => NODE_KINDS[nodeK].find(n => n.k === kind) || NODE_KINDS[nodeK][0];
 // 추가 재료 (기본 자원과 따로, 한 번에 최대 1개, 대박 · 채집량 효과 없음)
 export function rollExtra(nodeK, kind, r, extraMul = 1) {
@@ -301,14 +311,14 @@ export const PEARL = { fish: .03, crop: .4 };   // 2026-12-04 사용자: 식물 
 export const rollPearl = (c, rnd = Math.random) => (on2('pearl') && rnd() < PEARL.fish && matAdd(c, 'pearl', 1) ? 'pearl' : null);
 export function rollFiber(c, n, rnd = Math.random) { let k = 0; if (on2('pearl')) for (let i = 0; i < n; i++) if (rnd() < PEARL.crop && matAdd(c, 'fiber', 1)) k++; return k; }
 // 화면 보호기: 승인된 행동 횟수마다 같은 확률 (특정 노드가 없어서 종류도 그 자리에서 굴림)
-export function saverRare(c, { trees = 0, rocks = 0, fish = 0, crops = 0 }, rnd = Math.random) {
+export function saverRare(c, { trees = 0, rocks = 0, fish = 0, crops = 0 }, rnd = Math.random, lk = 0) {   // lk = 대박 확률 % (2026-12-09: 대박마다 고급 채집물 하나)
   const got = {}, put = id => { if (id && matAdd(c, id, 1)) got[id] = (got[id] || 0) + 1; };
   const lsk = []; for (const [w, n] of [['wood', trees], ['mine', rocks], ['fish', fish], ['farm', crops]]) for (let i = 0; i < n; i++) lsk.push(...lskRoll(c, w, rnd));   // 생활 도구 스킨 (승인된 행동 횟수마다)
   if (lsk.length) got._lsk = lsk;
-  const one = (nodeK, n) => { if (!on2('nodes')) return; const sk = nodeK === 'tree' ? 'wood' : 'mine', w = nodeOdds(nodeK, lifeState(c)[sk].lv, toolRare(c, nodeK === 'tree' ? 'axe' : 'pick'), gatherWind(Date.now()) * nodeBuf(c));
-    for (let i = 0; i < n; i++) put(rollExtra(nodeK, pickOdds(w, rnd()), rnd())); };
+  const one = (nodeK, n) => { if (!on2('nodes')) return; const sk = nodeK === 'tree' ? 'wood' : 'mine', w = nodeOdds(nodeK, lifeState(c)[sk].lv, nodeRareW(c, nodeK), gatherWind(Date.now()) * nodeBuf(c));
+    for (let i = 0; i < n; i++) { const kd = pickOdds(w, rnd()); put(rollExtra(nodeK, kd, rnd())); if (lk && rnd() * 100 < lk) { const id = luckyRare(c, nodeK, kd, rnd); if (id) got[id] = (got[id] || 0) + 1; } } };
   one('tree', trees); one('rock', rocks);
-  if (on2('pearl')) { for (let i = 0; i < fish; i++) if (rnd() < PEARL.fish) put('pearl'); for (let i = 0; i < crops; i++) if (rnd() < PEARL.crop) put('fiber'); }
+  if (on2('pearl')) { for (let i = 0; i < fish; i++) { if (rnd() < PEARL.fish) put('pearl'); if (lk && rnd() * 100 < lk) put('pearl'); } for (let i = 0; i < crops; i++) { if (rnd() < PEARL.crop) put('fiber'); if (lk && rnd() * 100 < lk) put('fiber'); } }
   return got;
 }
 
