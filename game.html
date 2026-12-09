@@ -4078,6 +4078,9 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
   #panel .peek .v4p { text-align: right; font-variant-numeric: tabular-nums; color: #42464d; }
   #panel .peek .v4-ttl { display: none; font-size: 15px; font-weight: 850; }
   #panel .peek .badge { grid-column: 3; padding: 1px 6px; font-size: 11px; }
+  /* 2026-12-09 사용자: 접힌 줄 글씨가 너무 작음 · +4(남은 능력치 포인트) 필요 없음 */
+  #panel .peek #peekPts { display: none !important; } #panel .peek { grid-template-columns: auto minmax(0, 1fr) 30px; } #panel .peek .arrow { grid-column: 3; }
+  #panel .peek .grow strong { font-size: calc(15px * var(--fs)); } #panel .peek .v4m { font-size: 11.5px; grid-template-columns: 38px minmax(0, 1fr) 44px; } #panel .peek .mbar { height: 6px; } #panel .peek .v4p { font-weight: 800; }
   #panel .peek .arrow { grid-column: 4; width: 30px; height: 32px; display: grid; place-items: center; color: #565c64; } #panel .peek .arrow svg { width: 18px; height: 18px; }
   #panel.open .peek { height: 50px; min-height: 50px; grid-template-columns: minmax(0, 1fr) 30px; justify-content: stretch; padding: 8px 11px 2px; border-bottom: 1px solid #e1e3e6; }
   #panel.open .peek :is(.grow, .badge) { display: none; }
