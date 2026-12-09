@@ -2976,7 +2976,7 @@ a.iconbtn { color: inherit; text-decoration: none; }
 .skn-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .skn-part, .skn-opt { position: relative; min-width: 0; padding: 5px 4px 6px; border: 1.5px solid #e1e6dc; border-radius: 11px; background: #f7f8f2; font: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }
 .skn-im { width: 100%; aspect-ratio: 1; border-radius: 8px; background: #fff; display: grid; place-items: center; overflow: hidden; }
-.skn-im img { width: 84%; height: 84%; object-fit: contain; image-rendering: auto; }
+.skn-im img { width: 84%; height: 84%; object-fit: contain; image-rendering: auto; } .skn-im img.ska-w { background: radial-gradient(circle, #e9ece4 30%, transparent 32%); border-radius: 50%; }
 .skn-im .skn-fb { font-size: 26px; }
 .skn-none { display: grid; place-items: center; gap: 0; color: #a3aa9f; } .skn-none i { font-style: normal; font-size: 26px; line-height: 1; } .skn-none small { font-size: 10.5px; font-weight: 700; }
 .skn-part b, .skn-opt b { max-width: 100%; font-size: 12px; line-height: 1.25; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -18502,8 +18502,18 @@ async function gbAct(sub, x) {
 const SKN = { part: '', sp: 0 };
 const SKA = new Map();
 const skNoEmo = n => String(n || '').replace(/^[^\p{L}\p{N}]+\s*/u, '') || String(n || '');
+// 2026-12-09 사용자: 가방 → 스킨이 렉 (부위마다 가진 스킨 그림을 한꺼번에 수십~수백 장 만들었음) → 창을 먼저 띄우고 그림은 한 장씩 채움 (SKL)
+const SKL = { lazy: 0, q: new Map(), run: 0 };
+function skPump() {
+  if (SKL.run) return; SKL.run = 1;
+  const step = () => { const t0 = performance.now();
+    while (SKL.q.size && performance.now() - t0 < 10) { const [key, a] = SKL.q.entries().next().value; SKL.q.delete(key); const url = skinArt(...a); document.querySelectorAll(`img[data-ska="${CSS.escape(key)}"]`).forEach(im => { if (url) { im.src = url; im.classList.remove('ska-w'); } else im.replaceWith(Object.assign(document.createElement('span'), { className: 'skn-fb', textContent: im.dataset.fb || '' })); }); }
+    if (SKL.q.size) requestAnimationFrame(step); else SKL.run = 0; };
+  requestAnimationFrame(step);
+}
 function skinArt(kind, id, o = {}) {
   const key = [kind, id, o.c ?? '', o.h ?? ''].join('|'); if (SKA.has(key)) return SKA.get(key);
+  if (SKL.lazy) { SKL.q.set(key, [kind, id, o]); return 'ska:' + key; }
   const W = 360, cv = document.createElement('canvas'); cv.width = cv.height = W; const g = cv.getContext('2d');
   g.translate(W / 2, W * .66); g.scale(4, 4); const hy = -45, hc = o.c || me.hairC || HAIR_COLORS[0];
   let P = null, ok = true;
@@ -18530,7 +18540,7 @@ function skinArt(kind, id, o = {}) {
   const url = out.toDataURL(); if (ok) SKA.set(key, url); return url;
 }
 function skLater() { if (SKN.t) return; SKN.t = setTimeout(() => { SKN.t = 0; if (!modal.hidden && BAG.sub === 'skin' && sheet.querySelector('.bs[data-b="gbag"]')) gearBag('skin', true); }, 700); }   // 그림을 아직 못 불러왔으면 잠시 뒤 다시 그림
-const skImg = (url, fb = '') => (url ? `<img src="${url}" alt="" draggable="false">` : `<span class="skn-fb">${fb}</span>`);
+const skImg = (url, fb = '') => (url?.startsWith?.('ska:') ? `<img class="ska-w" data-ska="${esc(url.slice(4))}" data-fb="${esc(fb)}" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="" draggable="false">` : url ? `<img src="${url}" alt="" draggable="false">` : `<span class="skn-fb">${fb}</span>`);
 const skNone = t => `<span class="skn-none"><i>⊘</i>${t ? `<small>${t}</small>` : ''}</span>`;
 const lskImg = (id, p, ic) => skImg(skinArt('lsk', `${id || 'base'}:${p}`), ic);
 // 파츠: key → { n 이름, i 아이콘, cur 지금 id, opts() [{id, n, art, lock}], pick(id) }
@@ -18638,9 +18648,10 @@ function gearBag(sub = BAG.sub, keep, top) {
   if (sub !== BAG.sub) { GBG.sel = ''; GBG.dm = false; GBG.ds.clear(); SKN.part = ''; }
   BAG.top = 'gear'; BAG.sub = sub; reopen = () => gearBag(BAG.sub, true);
   if (sub === 'acc' && !CRS.acc) crLoadAcc().then(() => { if (BAG.top === 'gear' && BAG.sub === 'acc' && !modal.hidden && sheet.querySelector('.bs[data-b="gbag"]')) gearBag('acc', true); }).catch(() => {});
-  const body = sub === 'skin' ? `<div class="gb-wrap skn-wrap">${skinBody()}</div>` : `<div class="gb-wrap">${gpBar(sub)}${sub === 'acc' ? cfAccBody() : gbBody(sub)}</div>`;
+  let skb = ''; if (sub === 'skin') { SKL.lazy = 1; try { skb = skinBody(); } finally { SKL.lazy = 0; } }
+  const body = sub === 'skin' ? `<div class="gb-wrap skn-wrap">${skb}</div>` : `<div class="gb-wrap">${gpBar(sub)}${sub === 'acc' ? cfAccBody() : gbBody(sub)}</div>`;
   const cnt = k => (k === 'skin' ? '' : k === 'acc' ? (CRS.acc ? (CRS.acc.items || []).filter(x => x.state === 'bag').length : 0) : invList().filter(it => gbSlots(k).includes(it.slot)).length);
-  const tabs = GB_SUB.map(([k, t]) => [k, t, cnt(k) || '']);
+  const tabs = GB_SUB.map(([k, t]) => [k, t, '']);   // 2026-12-09 사용자: 탭에 개수는 안 보임
   const sc = keep && !top ? Object.fromEntries([...document.querySelectorAll('#modal .bs[data-b="gbag"] [data-sc]')].map(p => [p.dataset.sc, p.scrollTop])) : {};
   const ks = keep && !top;   // 2026-12-06 스킨 탭: 다른 화면으로 넘어가면 맨 위부터
   const GSC = ['.bs-body', '.gb-wrap', '.jw-acc', '.jw-eq', '.jw-bag'], sc2 = ks ? GSC.map(q => document.querySelector(`#modal .bs[data-b="gbag"] ${q}`)?.scrollTop || 0) : [], sh0 = ks ? sheet.scrollTop : 0;   // 2026-12-05 사용자: 장비를 누르면 맨 위로 가던 것 (휴대폰은 .jw-acc 전체가 스크롤)
@@ -18650,6 +18661,7 @@ function gearBag(sub = BAG.sub, keep, top) {
     el.querySelector('[data-gsort]')?.addEventListener('change', e => { GBG.sort = e.target.value; gearBag(sub, true); });
     el.querySelectorAll('[data-sc]').forEach(p => { if (sc[p.dataset.sc]) p.scrollTop = sc[p.dataset.sc]; });
     if (sub === 'acc') cfInputs(el);
+    if (sub === 'skin' && SKL.q.size) skPump();
     el.querySelector('[data-skhh]')?.addEventListener('change', e => { me.hatHair = e.target.checked; syncMe(); saveLook(); lookChanged(); });   // 2026-12-06 모자 고르기: 헤어 보이기
     if (top) { sheet.scrollTop = 0; for (const q of GSC) { const p = el.querySelector(q); if (p) p.scrollTop = 0; } }
     if (ks) { GSC.forEach((q, i) => { const p = el.querySelector(q); if (p && sc2[i]) p.scrollTop = sc2[i]; }); if (sh0) sheet.scrollTop = sh0; }
