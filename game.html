@@ -19619,7 +19619,7 @@ function cfInputs(el) {
   el.querySelectorAll('[data-sc]').forEach(p => { const k = p.dataset.sc; if (CF.sc[k]) p.scrollTop = CF.sc[k]; p.addEventListener('scroll', () => { CF.sc[k] = p.scrollTop; }, { passive: true }); });
 }
 // ── 2026-11-25 6단계 카페: 식재료 손질 · 내 요리
-const FOOD_FXN = { craft_speed: ['가공 · 제작 시간', '%'], life_xp: ['생활 경험치', '%'], life_lucky_pp: ['생활 대박 확률', '%p'], combat_xp: ['사냥 경험치', '%'], farm_xp: ['농사 경험치', '%'], life_gold: ['물고기 · 작물 값', '%'], wood_xp: ['벌목 경험치', '%'], mine_xp: ['채광 경험치', '%'], fish_xp: ['낚시 경험치', '%'], move: ['이동 속도', '%'], attack: ['공격력', '%'] };
+const FOOD_FXN = { legend: ['전설 물고기 · 작물 확률', '%'], craft_speed: ['가공 · 제작 시간', '%'], life_xp: ['생활 경험치', '%'], life_lucky_pp: ['생활 대박 확률', '%p'], combat_xp: ['사냥 경험치', '%'], farm_xp: ['농사 경험치', '%'], life_gold: ['물고기 · 작물 값', '%'], wood_xp: ['벌목 경험치', '%'], mine_xp: ['채광 경험치', '%'], fish_xp: ['낚시 경험치', '%'], move: ['이동 속도', '%'], attack: ['공격력', '%'] };
 const foodTxt1 = (fx, val) => `${FOOD_FXN[fx]?.[0] || fx} ${fx === 'craft_speed' ? '−' : '+'}${fx === 'life_gold' ? Math.round(val * .4 * 100) / 100 : val}${FOOD_FXN[fx]?.[1] || ''}`;
 const foodTxt = F => `${foodTxt1(F.fx, F.val)}${F.fx2 ? ` · ${foodTxt1(F.fx2, F.val2)}` : ''}`;   // 2026-11-26 전설 요리는 효과 둘
 // 2026-11-25 사용자: 손질 = 생선 · 작물 탭 · 바둑판 카드를 눌러 고르기 · 등급(일반 · 희귀 · 전설) 체크로 한꺼번에 · 아래에 합산 결과와 '손질하기'
@@ -19667,7 +19667,7 @@ async function cfPrepAct(x) {
 }
 // 2026-11-27 사용자: 내 요리 = 인벤토리 칸 (누르면 아래에 먹기) · 유통 기한 하루 안 남은 것은 칸 오른쪽 위 ⏳ · 능력별 거르기
 const FD_CAT = [['', '전체'], ['fight', '⚔️ 전투'], ['lxp', '📈 생활 경험치'], ['gold', '💰 골드'], ['luck', '🍀 대박'], ['craft', '⏱ 제작'], ['move', '👟 이동'], ['perm', '🌟 전설 요리']];
-const FD_OF = { attack: 'fight', combat_xp: 'fight', life_xp: 'lxp', farm_xp: 'lxp', wood_xp: 'lxp', mine_xp: 'lxp', fish_xp: 'lxp', life_gold: 'gold', life_lucky_pp: 'luck', craft_speed: 'craft', move: 'move' };
+const FD_OF = { legend: 'luck', attack: 'fight', combat_xp: 'fight', life_xp: 'lxp', farm_xp: 'lxp', wood_xp: 'lxp', mine_xp: 'lxp', fish_xp: 'lxp', life_gold: 'gold', life_lucky_pp: 'luck', craft_speed: 'craft', move: 'move' };
 const FDS = { sel: '', cat: '' };
 const fdCats = F => new Set([F.fx, F.fx2].filter(Boolean).map(k => FD_OF[k]).filter(Boolean));
 function cfFood() {   // 2026-12-06 사용자: 생활 가방 리뉴얼 — 먹는 중 3칸 카드 · 종류 칩 · 4칸 타일 · 고른 요리 카드 (같은 lb2 무드)
@@ -19755,7 +19755,7 @@ function rsStatus(V, cap, word) {
 }
 // 목록: 이미지 타일 (검색 · 만들 수 있는 것만)
 // 2026-12-01 사용자: 메뉴판 순서 = 사냥 쪽(공격력 · 사냥 경험치 · 이동) → 생활 채집 분야 순서(낚시 · 벌목 · 채광 · 농사) → 생활 전체(경험치 · 물고기 작물 값 · 가공 · 제작 시간). 요리 → 대용량 → 소모품
-const RS_FX_ORDER = ['attack', 'combat_xp', 'move', 'fish_xp', 'wood_xp', 'mine_xp', 'farm_xp', 'life_xp', 'life_gold', 'life_lucky_pp', 'craft_speed'];
+const RS_FX_ORDER = ['attack', 'combat_xp', 'move', 'fish_xp', 'wood_xp', 'mine_xp', 'farm_xp', 'life_xp', 'life_gold', 'legend', 'life_lucky_pp', 'craft_speed'];
 const rsSort = rows => { const ki = { food: 0, big: 1, lure: 2 }, fi = r => { const F = FOOD_BY[r.out]; const i = F ? RS_FX_ORDER.indexOf(F.fx) : -1; return i < 0 ? 99 : i; }; return rows.map((r, i) => [r, i]).sort((a, b) => ki[rsKind(a[0])] - ki[rsKind(b[0])] || fi(a[0]) - fi(b[0]) || a[1] - b[1]).map(x => x[0]); };
 const RS_KIND = [['all', '전체'], ['food', '요리'], ['big', '대용량'], ['lure', '소모품']], rsKind = r => (r?.big ? 'big' : r?.lure ? 'lure' : 'food');   // 2026-12-01 사용자: 레스토랑 메뉴판 필터
 function rsList(b, tab, L, sel) {

@@ -783,7 +783,7 @@ export const lureOn = (c, k) => { if (!c?.life) return null; const id = lureSt(c
 const lureTier = (c, k) => Math.max(0, Math.min(9, gearCap(c?.lv), Math.floor((k === 'bait' ? c?.life?.fish?.bait : c?.life?.farm?.fert) || 0)));   // 2026-11-30 본 서버 레벨 제한 반영
 const gradesSame = (a, b) => FG_KEYS.every(g => Math.abs((a[g] || 0) - (b[g] || 0)) < 1e-12);
 // 이번 한 번에 쓸 값: { t: 쓸 단계, mod, use: 효과가 있어서 횟수를 쓰는지 }. extra = 물고기 그림자 같은 덤 단계 (합쳐서 9까지)
-const dexLg = (c, k) => { const ev = +c?.gfx?.[k] || 0; return (1 + (dexFx(c)[k] || 0) / 100) * (1 + ev / 100) * (1 + ((buffFx(c)[k] || 0) - ev) / 100); };   // 2026-12-01 도감 다 채우면 전설 확률 ×1.2 (미끼 · 비료 없이도) · 2026-12-08 사용자: 분수 버프 · 황금기 ×1.5 · 마을 사건(황금 물때 · 풍년 잔치) ×1.2를 곱함
+const dexLg = (c, k) => { const ev = +c?.gfx?.[k] || 0; return (1 + (dexFx(c)[k] || 0) / 100) * (1 + ev / 100) * (1 + ((buffFx(c)[k] || 0) - ev) / 100) * (1 + (foodFx(c)[k] || 0) / 100); };   /* 2026-12-09 사용자: 해산물 요리 = 전설 물고기 · 작물 확률 +10% (FOOD_LIST의 food_seafood fx legend) */   // 2026-12-01 도감 다 채우면 전설 확률 ×1.2 (미끼 · 비료 없이도) · 2026-12-08 사용자: 분수 버프 · 황금기 ×1.5 · 마을 사건(황금 물때 · 풍년 잔치) ×1.2를 곱함
 const withLg = (mod, g) => (g > 1 ? { ...(mod || {}), legend: (mod?.legend || 1) * g } : mod);
 export function lureFish(c, rod, sea, extra = 0) {
   const g = dexLg(c, 'fishLg'), b = lureTier(c, 'bait'), s = lureOn(c, 'bait'), L = s && LURES[s.id]; if (!L) return { t: b, mod: withLg(null, g), use: false };
@@ -1605,7 +1605,7 @@ export const ACC_NOCAP = true;   // 2026-12-02 사용자: 장신구 착용 효�
 export const accCap = (c, k, n = accSlotsOpen(c)) => { const O = ACC_OPT[k]; if (!O) return 0; if (ACC_NOCAP) return Infinity; return O.group === 'combat' ? Math.round(O.cap * accCapMul(n) * 100) / 100 : O.cap; };
 export function accFx(c) { const fx = {}, n = accSlotsOpen(c); for (const [k, v] of Object.entries(accSum(c))) { const key = ACC_FX[k]; if (key) fx[key] = Math.round(((fx[key] || 0) + Math.min(accCap(c, k, n), v)) * 100) / 100; } return fx; }
 // 2026-11-25 6단계 요리 (14_food): 한 번에 1종, 30분, 로그아웃 중에도 시간이 흐름 (끝나는 시각 저장). 전투 효과는 일반 사냥만 (pureFx에 없음)
-export const FOOD_LIST = [...LD_ACC.food], FOOD_BY = Object.fromEntries(FOOD_LIST.map(f => [f.id, f])), FOOD_MIN = 30;   // 2026-12-01 복사본 (대용량 음식을 뒤에 붙임, 자동 데이터는 그대로)
+export const FOOD_LIST = LD_ACC.food.map(f => f.id === 'food_seafood' ? { ...f, fx: 'legend', val: 10 } : f), FOOD_BY = Object.fromEntries(FOOD_LIST.map(f => [f.id, f])), FOOD_MIN = 30;   // 2026-12-01 복사본 (대용량 음식을 뒤에 붙임, 자동 데이터는 그대로)
 // 2026-11-25 7단계 (GPT 14번): 전문 생활 경험치 요리는 +20% (전체 +10%인 생선 스테이크와 차이), 과일차는 대박 대신 제작 시간 −20% (주문할 때 서버가 정함)
 for (const [id, v] of Object.entries({ food_herb_salad: 20, food_wood_meal: 20, food_miner_meal: 20, food_fish_soup: 20 })) if (FOOD_BY[id]) FOOD_BY[id].val = v;
 if (FOOD_BY.food_fruit_tea) Object.assign(FOOD_BY.food_fruit_tea, { fx: 'craft_speed', val: 20 });
@@ -1616,7 +1616,7 @@ export const FOOD_BIG = { n: 10, min: 120 };
 for (const F of FOOD_LIST.slice()) if (!F.legend && !F.big) { const B = { ...F, id: F.id + '_big', n: '대용량 ' + F.n, min: FOOD_BIG.min, big: F.id }; FOOD_LIST.push(B); FOOD_BY[B.id] = B; }
 export const foodBase = id => FOOD_BY[id]?.big || id;   // 대용량 → 원래 음식 (같은 음식으로 침: 칸 하나, 그림)
 export const foodCraftMul = (c, now) => foodsOn(c, now).reduce((m, f) => (FOOD_BY[f.id].fx === 'craft_speed' ? m * (1 - FOOD_BY[f.id].val / 100) : m), 1);
-const FOOD_KEY = { life_xp: ['lxAll'], life_lucky_pp: ['lucky'], combat_xp: ['expC'], farm_xp: ['lxFarm'], life_gold: ['fishP', 'farmP'], wood_xp: ['lxWood'], mine_xp: ['lxMine'], fish_xp: ['lxFish'], move: ['spdP'], attack: ['atkP'] };
+const FOOD_KEY = { legend: ['fishLg', 'farmLg'], life_xp: ['lxAll'], life_lucky_pp: ['lucky'], combat_xp: ['expC'], farm_xp: ['lxFarm'], life_gold: ['fishP', 'farmP'], wood_xp: ['lxWood'], mine_xp: ['lxMine'], fish_xp: ['lxFish'], move: ['spdP'], attack: ['atkP'] };
 // 2026-11-26 사용자: 요리는 한 사람이 동시에 최대 3종 (FOOD_SLOTS). life.food = [{ id, until, at }] (예전 한 개짜리 { id, until }도 읽음)
 //   같은 요리를 또 먹으면 그 요리 시간만 다시 시작 (쌓이지 않음), 다른 요리는 빈 칸에, 3칸이 다 차면 하나를 골라 뺌 (서버 drop)
 export const FOOD_SLOTS = 3;
