@@ -117,6 +117,7 @@ body.hunting .gather-board { display: none !important; }
 @media (max-width: 760px) { .gather-board { left: 8px; transform: none; width: min(230px, 58vw); padding: 7px 9px; } }   /* 2026-12-05 사용자: 휴대폰 깊은 숲 · 바위 골짜기 남은 시간 칸을 왼쪽으로 (가운데에서 다른 메뉴를 가렸음) */   /* 2026-12-04 사용자: 채집 구역에서 퀵으로 전리품 던전 · 사냥터 · 레이드에 가면 위쪽 남은 시간 칸이 따라오던 것 */
 .gather-board header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .gather-board h2 { margin: 0; font-size: 15px; }
+.gather-board .gb-btns { display: flex; gap: 4px; flex: 0 0 auto; }
 .gather-board button { font: inherit; font-size: 12px; font-weight: 800; padding: 6px 9px; border: 1px solid #cfd2bf; border-radius: 8px; background: white; color: inherit; cursor: pointer; white-space: nowrap; }
 .gather-board div { display: flex; justify-content: space-between; align-items: center; gap: 5px; font-size: 12px; margin-top: 3px; }
 .gather-board progress { display: block; width: 100%; height: 6px; border: 0; border-radius: 6px; margin-top: 5px; accent-color: #69874f; }
@@ -1616,6 +1617,12 @@ kbd.gk { display: inline-grid; place-items: center; min-width: 26px; height: 26p
 /* 게임 안 확인 창 (브라우저 기본 확인 창 대신) */
 .askbox { position: fixed; inset: 0; z-index: 90; background: rgba(31, 42, 58, .42); display: grid; place-items: center; padding: 16px; animation: askIn .12s ease-out; }
 @keyframes askIn { from { opacity: 0; } }
+.wch .ask-card { width: min(400px, calc(100vw - 24px)); }
+.wch-row { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 12px; border: 2px solid rgba(0,0,0,.12); border-radius: 12px; background: #fff; }
+.wch-row.new { border-color: #e8b53a; background: #fff8e3; }
+.wch-i { font-size: 28px; text-align: center; } .wch-i img.ico { width: 32px; height: 32px; }
+.wch-t { display: grid; gap: 1px; min-width: 0; } .wch-t b { font-size: 15px; } .wch-t em { font-style: normal; font-size: 13px; color: #3b4a5c; overflow-wrap: anywhere; } .wch-t small { font-size: 11.5px; color: #7a8594; }
+.wch-row .btn { min-width: 64px; padding: 9px 12px; }
 .ask-card { width: min(360px, 100%); background: var(--paper, #fffaf0); border: 2.5px solid var(--ink); border-radius: 18px; box-shadow: 0 6px 0 var(--ink); padding: 18px 18px 16px; display: grid; gap: 14px; animation: askPop .16s cubic-bezier(.2, 1.4, .4, 1); }
 @keyframes askPop { from { transform: scale(.9); } }
 .ask-card h4 { margin: 0; font-size: calc(16px * var(--fs)); }
@@ -2858,7 +2865,8 @@ a.iconbtn { color: inherit; text-decoration: none; }
   .bufpop { position: fixed; z-index: 130; pointer-events: none; display: flex; gap: 12px; align-items: center; min-width: 220px; max-width: min(340px, calc(100vw - 20px)); padding: 12px 16px; border-radius: 14px; background: #1f2a3a; color: #fff; box-shadow: 0 8px 22px rgba(0,0,0,.3); font-family: "IBM Plex Sans KR", sans-serif; }
   .bufpop .bi { font-size: 38px; line-height: 1; } .bufpop .bi img { width: 40px; height: 40px; } .bufpop > div { display: grid; gap: 2px; }
   .bufpop small { font-size: 12px; color: #b8c4d4; } .bufpop b { font-size: 18px; } .bufpop em { font-style: normal; font-size: 15px; font-weight: 700; color: #ffd46b; }   /* 2026-11-23 분수 버프 설명 */
-  .itip-pop { position: fixed; z-index: 120; pointer-events: none; width: max-content; max-width: min(440px, calc(100vw - 24px)); padding: 9px 11px; border-radius: 10px; background: #1f2a3a; color: #fff; font: 600 13px/1.45 "IBM Plex Sans KR", sans-serif; font-style: normal; text-align: left; white-space: pre-line; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+  .itip-pop { position: fixed; z-index: 120; pointer-events: none; width: max-content; max-width: min(440px, calc(100vw - 24px)); padding: 9px 11px; border-radius: 10px; background: #1f2a3a; color: #fff; font: 600 13px/1.45 "IBM Plex Sans KR", sans-serif; font-style: normal; text-align: left; white-space: pre-line; word-break: keep-all; overflow-wrap: anywhere; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+  @media (max-width: 760px) { .itip-pop { font-size: 12px; line-height: 1.4; max-height: calc(100vh - 16px); overflow: hidden; } }
 /* ── 2026-11-30 세공소 · 내 장신구 3열 (세공소_UIUX 지시서): 장착 27% · 가방 44% · 상세 29%. 배경 #F7F8F2 · 패널 #FFF · 테두리 #D8DFD1 · 강조 #5059AC · 증가 #277348 */
 .sheet:has(> .bs.jw) { width: min(1200px, 100%) !important; height: min(800px, calc(100% - 20px)); background: #f7f8f2; }
 .jw-acc { height: 100%; display: grid; grid-template-columns: 27fr 44fr 29fr; gap: 12px; min-height: 0; }
@@ -4439,7 +4447,7 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
     <div class="zoom"><button class="iconbtn" id="zIn" aria-label="크게 보기">＋</button><button class="iconbtn" id="zOut" aria-label="작게 보기">－</button></div></div>
     <div class="banner" id="liveBanner" hidden>🔴 김치복 생방송 중!</div>
     <section class="gather-board" id="gatherBoard" aria-labelledby="gatherTitle" hidden>
-      <header><h2 id="gatherTitle"></h2><button type="button" id="gatherReturn">&#47560;&#51012;&#47196;</button></header>
+      <header><h2 id="gatherTitle"></h2><span class="gb-btns"><button type="button" id="gatherMove" title="다른 채집 구역으로 바로 이동">이동</button><button type="button" id="gatherReturn">&#47560;&#51012;&#47196;</button></span></header>
       <div><span id="gatherTimeLabel">&#50724;&#45720; &#45224;&#51008; &#49884;&#44036;</span><b id="gatherTime"></b></div>
       <progress id="gatherTimeBar" aria-labelledby="gatherTimeLabel"></progress>
     </section>
@@ -6226,7 +6234,7 @@ function hoverWrap(o, ax, ay, draw) { if (GFX_LOW) return draw(); const up = hvT
 const NKC = new Map();
 function nodeKindC(n) {
   if (!LIFE2.nodes || !me.life || !me.uid) return 'normal';
-  const st = lifeState(me), wind = gatherWind(srvNow()), k = `${wind}|${n.i}|${me.life.ncy?.[n.i] || 0}|${st[n.k === 'tree' ? 'wood' : 'mine'].lv}|${toolTier(me, n.k === 'tree' ? 'axe' : 'pick')}`;
+  const st = lifeState(me), wind = gatherWind(srvNow()), k = `${wind}|${GRX.buffFx(me).nodeRare || 0}|${n.i}|${me.life.ncy?.[n.i] || 0}|${st[n.k === 'tree' ? 'wood' : 'mine'].lv}|${toolTier(me, n.k === 'tree' ? 'axe' : 'pick')}`;
   let v = NKC.get(k); if (v === undefined) { if (NKC.size > 600) NKC.clear(); v = nodeKind(me, me.uid, n, wind); NKC.set(k, v); } return v;
 }
 // 2026-11-25 바위 · 그루터기 · 돌조각 = 사용자 그림 (텍스쳐 템플릿/생활/노드, 검은 테두리는 게임이 그림). 그림이 없으면 예전 코드 그림
@@ -7084,9 +7092,15 @@ async function enterGatherArea(a, restored = null, fromQuick = false) {
     toast('채집 구역을 불러오지 못했어요. 길에서 물러났다가 다시 시도해 주세요');
   } finally { gatherTravel = false; }
 }
-function leaveGatherArea(a) {
+// 2026-12-09 제보: 강바만에서 낚싯대를 던진 채 '마을로'가 안 눌림 → 낚시를 취소하고 나감
+function fishAbort() {
+  if (!F.busy) return;
+  if (me.fz) { me.fz = null; netSend({ t: 'fish', s: 0 }); }   // handFish가 기다리다 알아채고 서버에도 취소를 보냄
+  F.busy = false; api('/api/fish/cancel', {}).catch(() => {});
+}
+function leaveGatherArea(a, force) {
   if (GA?.busy) return;
-  if (a.kind === 'fish' && F.busy) return;   // 2026-12-07 낚시하는 중이면 다 끝나고
+  if (a.kind === 'fish' && F.busy) { if (!force) return; fishAbort(); }   // 2026-12-07 낚시하는 중이면 다 끝나고 (직접 누르면 취소하고)
   GA = null; TRK.buf = []; TRK.last = null;
   toTown(a.back.map(v => v * T));
 }
@@ -8309,12 +8323,37 @@ async function ldResume() {
 }
 setInterval(() => { if (SV.on && HT?.ld && !HT.gd) { svWake(); return; } ldResume(); }, 1500);   // 2026-12-05 제보: 화면 보호기가 켜진 채 던전에 들어가 있으면 영원히 못 잡음 → 바로 깨움 (던전은 화면이 직접 싸워서 보호기와 같이 못 돎)
 // 2026-12-05 제보: 전리품 던전 중 창을 내리면 화면 계산이 멈춰 보스 · 몹이 그대로 멈추고 갇힘 → 5초 넘게 숨겨지면 멈춰 두고(남은 시간 보장), 돌아오면 ldResume이 이어서
+// 2026-12-09 사용자: 황금 · 전리품 던전은 다른 창에 다녀와도 알아서 진행 → 멈추지 않고, 숨겨진 동안 BGD가 화면 계산(update)만 따라잡아 돌림 (그림은 안 그림)
+//   돌아왔을 때 마을이면 그동안의 결과를 한 창에 (몇 번 돌았고 무엇을 얻었는지)
+const BGD = { last: 0, sum: null };
+const bgdIn = () => !!((HT?.ld && !HT.gd) || RD?.gd);
+function bgdAdd(k, v) { const S0 = BGD.sum ||= { ld: 0, gd: 0, exp: 0, gold: 0, kills: 0, m: {}, best: 0 }; if (k === 'ld') { S0.ld++; S0.exp += v.exp || 0; S0.gold += v.gold || 0; S0.kills += v.kills || 0; for (const [id, q] of Object.entries(v.ld?.m || {})) if (q > 0) S0.m[id] = (S0.m[id] || 0) + q; } else { S0.gd++; S0.gold += v.gold || 0; S0.best = Math.max(S0.best, v.best || 0); } }
+function bgdShow() {
+  const S0 = BGD.sum; if (!S0) return; BGD.sum = null; const M = Object.entries(S0.m);
+  const what = [S0.ld ? `전리품 던전 <b>${S0.ld}번</b>` : '', S0.gd ? `황금 던전 <b>${S0.gd}번</b>` : ''].filter(Boolean).join(' · ');
+  if (bgdIn()) { sysMsg(`⏩ 자리를 비운 동안 ${what.replace(/<[^>]+>/g, '')} 돌았어요 (골드 +${S0.gold.toLocaleString()})`); return; }
+  openModal(`<h3>⏩ 자리를 비운 동안 던전을 돌았어요</h3><p>${what}</p><table class="ruletable"><tbody>${S0.kills ? `<tr><td>처치</td><td>${S0.kills.toLocaleString()}마리</td></tr>` : ''}${S0.exp ? `<tr><td>경험치</td><td>+${S0.exp.toLocaleString()}</td></tr>` : ''}<tr><td>골드</td><td>+${S0.gold.toLocaleString()}</td></tr>${S0.best ? `<tr><td>황금 던전</td><td>${S0.best}단계까지</td></tr>` : ''}</tbody></table>${S0.ld ? `<div class="bs-sec">얻은 전리품</div><div class="ldg-got">${M.length ? M.map(([k, q]) => `<span>${matImg(k, 'hl-ic')}${esc(MAT_BY[k]?.n || k)} <b>×${q}</b></span>`).join('') : '<small>이번엔 전리품이 없었어요</small>'}</div>` : ''}<button class="btn main" data-close>확인</button>`);
+}
+const bgdOk = () => !$('#app').hidden && !S.away && !CLN.run && !SURV.on && !CLONE;
+function bgdRun(sec) { const now = performance.now(); try { while (sec > 0 && bgdIn()) { const d = Math.min(.05, sec); sec -= d; clock += d; update(d, now); } } catch (e) { console.warn('bg dungeon', e); } }
+setInterval(() => {
+  if (!document.hidden || !bgdOk()) return;
+  const now = performance.now(), gap = BGD.last ? Math.min(120, (now - BGD.last) / 1000) : 0; BGD.last = now;
+  if (bgdIn()) bgdRun(gap);
+}, 500);
+// 휴대폰은 숨겨지면 타이머까지 멈춤 → 돌아오면 멈춰 있던 시간(최대 15분)을 조금씩 나눠 따라잡은 뒤 결과
+document.addEventListener('visibilitychange', async () => {
+  if (document.visibilityState === 'hidden') { BGD.last = performance.now(); return; }
+  let gap = BGD.last && bgdOk() ? Math.min(900, (performance.now() - BGD.last) / 1000) : 0; BGD.last = 0;
+  while (gap > .5 && bgdIn() && !document.hidden) { const d = Math.min(20, gap); gap -= d; bgdRun(d); await new Promise(r => setTimeout(r, 0)); }
+  setTimeout(bgdShow, 700);
+});
 const LDH = { tm: 0 };
 document.addEventListener('visibilitychange', () => {
   clearTimeout(LDH.tm);
   if (document.visibilityState === 'visible') { LDR.at = 0; return; }
   LDH.tm = setTimeout(async () => {
-    if (!document.hidden || !HT?.ld || HT.gd || HT.dying || CLONE) return;
+    if (true || !document.hidden || !HT?.ld || HT.gd || HT.dying || CLONE) return;   /* 2026-12-09 사용자: 이제 멈추지 않음 (BGD가 숨겨진 동안 계속 진행) */
     try { took(await api('/api/ldg/pause', {})); if (HT?.ld) exitHuntView(); sysMsg('⏸ 화면을 내려서 전리품 던전을 멈춰 뒀어요. 돌아오면 남은 시간 그대로 이어서 해요'); }
     catch (x) { console.warn('ldg pause', x); }
   }, 5000);
@@ -10288,6 +10327,7 @@ async function ldFinish() {
   catch (x) { toastErr(x); if (HT) HT.ldEnd = 0; } finally { huntBusy = false; }
 }
 function ldResult(h, autoNext = false) {
+  if (document.hidden) { bgdAdd('ld', h); return; }   // 2026-12-09 다른 창에 있는 동안 끝난 판은 모아서 돌아올 때 한 창에
   const M = Object.entries(h.ld?.m || {}).filter(([, q]) => q > 0);
   openModal(`<h3>🎁 전리품 던전 결과</h3>${huntSummary(h)}<div class="bs-sec">얻은 전리품</div><div class="ldg-got">${M.length ? M.map(([k, q]) => `<span>${matImg(k, 'hl-ic')}${esc(MAT_BY[k]?.n || k)} <b>×${q}</b></span>`).join('') : '<small>이번엔 전리품이 없었어요</small>'}</div><p class="muted">저장된 전리품은 생활가방 → 전리품에서 확인할 수 있어요</p>${autoNext && LDA.on ? (ldLeft() > 0 ? `<div class="lda-box" id="ldaBox"><label><input type="checkbox" id="ldaResultChk" checked> 전리품 던전 자동 입장</label><span id="ldaPending" role="status"><b id="ldaCnt">${LDA.sec}</b>초 뒤 입장 · 티켓 ${ldLeft()}장</span></div>` : '<p class="muted">🎫 티켓을 다 써서 자동 입장을 마쳤어요</p>') : ''}<button class="btn main" data-close>확인</button>`);
   const check = $('#ldaResultChk');
@@ -10525,6 +10565,7 @@ async function gdFinish() {
   const r = j?.gdg; if (!r) return toast('황금 던전 결과를 받지 못했어요');
   const stg = r.kills.map((k, s) => k ? `<li>${s + 1}단계 · ${k}/${GOLD_DG.n}마리 <b>🪙 ${(k * gdgGold(s + 1)).toLocaleString()}</b></li>` : '').join('');
   logAct(`황금 던전 ${r.best}단계 +${r.gold.toLocaleString()}`);
+  if (document.hidden) return bgdAdd('gd', r);   // 2026-12-09
   openModal(`<h3>🪙 황금 던전 ${R.died ? '— 쓰러졌어요' : R.endAt ? '— 시간 끝!' : ''}</h3><p>${r.best ? `<b>${r.best}단계</b>까지 다 물리쳤어요!` : '첫 스테이지를 다 물리치지 못했어요.'} ${r.bestNow > r.best ? `(내 최고 기록 ${r.bestNow}단계)` : ''}</p>
     <ul class="raidinfo"><li>🪙 골드 <b>+${r.gold.toLocaleString()}</b></li>${stg}<li class="muted" style="list-style:none"><img class="gd-tk sm" src="assets/img/town/gdg-ticket.webp?v=__BUILD__" alt=""> 남은 티켓 ${r.left}장${r.left && r.bestNow ? ` · 소탕하면 ${goldTxt(gdgSweep(r.bestNow))}` : ''}</li></ul>
     <button class="btn main" data-close>마을로</button>`);
@@ -17241,7 +17282,9 @@ function itipShow(t, on) {
   t.classList.add('on'); const d = document.createElement('div'); d.className = 'itip-pop'; d.textContent = t.dataset.tip; document.body.append(d);
   const r = t.getBoundingClientRect(), w = d.offsetWidth, h = d.offsetHeight;
   d.style.left = Math.max(12, Math.min(innerWidth - w - 12, r.left - 10)) + 'px';
-  d.style.top = (r.bottom + 8 + h > innerHeight - 8 ? r.top - h - 8 : r.bottom + 8) + 'px';
+  /* 2026-12-09 휴대폰에서 설명이 화면 위·아래로 잘리던 것: 넓은 쪽에 놓고 화면 안으로 */
+  const dn = innerHeight - r.bottom, up = r.top; let top = r.bottom + 8 + h <= innerHeight - 8 ? r.bottom + 8 : (up >= dn ? r.top - h - 8 : r.bottom + 8);
+  d.style.top = Math.max(8, Math.min(innerHeight - h - 8, top)) + 'px';
 }
 // 2026-11-23 분수 버프 칩 설명 (사용자 요청): PC는 마우스를 올리면, 휴대폰은 누르면 5초 동안 크게 보여 줌. 빈 곳을 누르면 닫힘
 const BFP = { el: null, t: 0, iv: 0 };
@@ -20569,7 +20612,7 @@ function showSavedHuntLoot(run, saved) {
 function took(j) {
   if (HT && j.me?.id === me.uid && Number.isSafeInteger(j.me.rev) && j.me.rev < (me.rev || 0)) return;
   if (j.adm) admBadge(j.adm);
-  if (j.lucky) { const L = j.lucky, t = L.k === 'fish' ? '물고기 한 마리 더!' : L.k === 'crop' ? `작물 ${L.n}개 더!` : `${L.k === 'wood' ? '목재' : '석재'} 두 배! (+${L.n})`; if (!HT && !RD) townFloat(me.x, me.y - 80, '🍀 대박! ' + t, '#8ef08a'); toast('🍀 대박! ' + t); sfx('levelup'); }   // 2026-11-23 운: 가끔 두 배   // 관리자: 처리 안 한 신고 · 의심 계정 수
+  if (j.lucky) { const L = j.lucky; let t = L.k === 'fish' ? '물고기 한 마리 더!' : L.k === 'crop' ? `작물 ${L.n}개 더!` : `${L.k === 'wood' ? '목재' : '석재'} 두 배! (+${L.n})`; if (L.ex) t += ` + ${MAT_BY[L.ex]?.n || L.ex}${L.exn > 1 ? ' ×' + L.exn : ''}`; if (!HT && !RD) townFloat(me.x, me.y - 80, '🍀 대박! ' + t, '#8ef08a'); toast('🍀 대박! ' + t); sfx('levelup'); }   // 2026-11-23 운: 가끔 두 배   // 관리자: 처리 안 한 신고 · 의심 계정 수
   if (j.m2Loot || j.houseReset || j.lxMig) updRewAdd();   // 2026-12-01 사용자: 업데이트로 반영된 것 (생활 레벨 · 집 환불 · 만렙 전리품) 한 화면
   if (j.reprice) setTimeout(() => toast(`💰 가지고 있던 물고기 · 작물 ${fmtN(j.reprice.n)}개가 새 값으로 올랐어요 (+${fmtN(j.reprice.plus)}골드어치)`, 6000), 1500);   // 2026-11-29 생활 수입 개편
   if (j.shardBack || j.rsGift) ask([j.rsGift ? '업데이트 기념으로 허름한 · 평범한 · 화려한\n옵션 변경권을 1장씩 드렸어요!' : '', j.shardBack ? `지금까지 장비 뽑기를 한 만큼 계산해서\n그 일부를 💠 장비 파편 ${fmtN(j.shardBack)}개로 드렸어요!` : '', '대장간 → 옵션 변경 · 파편 탭에서 써 보세요.'].filter(Boolean).join('\n\n'), { title: '🎁 업데이트 선물', ok: '확인', no: '' });   // 2026-11-24 변경권 3종 1장씩 + 지난 뽑기 몫 파편   // 2026-11-24 지난 뽑기 몫 파편
@@ -21759,7 +21802,7 @@ $('#townBtn').onclick = () => {
         if (current === area) return;
         if (current) {
           if (GA?.busy) return toast('채집이 끝난 후 이동해 주세요');
-          leaveGatherArea(current);
+          leaveGatherArea(current, true);
         }
         if (me.room) return toast('마을로 돌아온 뒤 이동해 주세요');
         auHold();
@@ -22937,13 +22980,13 @@ async function doWish(big) {
     jackpot: `💰💰 <b>잭팟!!!</b> 분수에 모인 돈 × ${WISH.jpMul} = 🪙 <b>${fmtN(w.gold || 0)}</b>`,
   }[w.k] || (w.buff ? `${BUFFS[w.buff].i} <b>${BUFFS[w.buff].n}</b>! ${w.d} (${w.min}분)${w.choose ? ' · 지금 버프와 골라 주세요' : ''}` : '💧 퐁당!');
   const full = `${msg}<br><small>📘 분수의 축복: 전체 경험치 +${WISH_BLESS.fx.expP}% (${w.bless || WISH_BLESS.min}분)</small>`;
-  wishPop({ pots: '🍹', bgc: '🟡', tix: '🎫', jackpot: '💰' }[w.k] || (w.buff ? BUFFS[w.buff]?.i : '') || '⛲', msg, w.k === 'jackpot' || w.k === 'golden');   // 2026-11-23 사용자: 뭐가 나왔는지 3초 팝업
+  if (!w.choose) wishPop({ pots: '🍹', bgc: '🟡', tix: '🎫', jackpot: '💰' }[w.k] || (w.buff ? BUFFS[w.buff]?.i : '') || '⛲', msg, w.k === 'jackpot' || w.k === 'golden');   // 2026-12-09 사용자: 버프 고르기면 결과 팝업 없이 고르기 창만   // 2026-11-23 사용자: 뭐가 나왔는지 3초 팝업
   emote(me, '🎉'); if (!HT) townFloat(fx, fy - 20, w.gold ? `+${fmtN(w.gold)}` : '✨', '#ffe28a');
   if (w.k === 'jackpot') { sfx('levelup'); sysMsg(`⛲ 소원 분수 💰 잭팟! 🪙 ${fmtN(w.gold)}골드${w.jk ? ` (그중 ${fmtN(w.jk.pool)}골드는 잭팟 레이드에 걸렸어요 — 2분 뒤 모두가 나를 털러 와요!)` : '를 받았어요!'}`); toast(`💰 잭팟!! 🪙 ${fmtN(w.gold)}`); if (w.jk) { JKQ.asked = 0; setTimeout(jkCheck, 500); } }
   if (w.k === 'golden') { sfx('levelup'); sysMsg('⛲ 분수에서 👑 황금기가 나왔어요!'); }
   logAct(`소원: ${msg.replace(/<[^>]+>/g, '')}`);
   syncBars(); ftLoad(true); openWish();   // 2026-11-27 사용자: 결과는 가운데 팝업(wishPop)으로만, 창 맨 위에는 안 띄움
-  if (w.choose) setTimeout(() => wishChoose(w.choose), 450);   // 2026-11-25 다른 버프가 걸려 있으면 고르기
+  if (w.choose) setTimeout(() => wishChoose(w.choose), 150);   // 2026-11-25 다른 버프가 걸려 있으면 고르기
 }
 // 2026-11-25 사용자: 분수에서 버프가 나왔는데 다른 버프가 걸려 있으면 어느 쪽을 쓸지 고름 (같은 버프면 그냥 덮어씀)
 async function wishChoose(ch) {
@@ -22951,18 +22994,26 @@ async function wishChoose(ch) {
   try {
     const B = k => BUFFS[k] || { i: '✨', n: k }, o = ch?.old, n = ch?.now || {};
     const oldTxt = o ? `${B(o.k).i} ${B(o.k).n} ${o.d || ''} (남은 ${Math.max(1, Math.ceil((o.left || 0) / 60))}분)` : '지금 버프';
-    const take = await ask(`지금 버프
-${oldTxt}
-
-새로 나온 버프
-${B(n.k).i} ${B(n.k).n} ${n.d || ''} (${n.min || 30}분)
-
-버프는 한 개만 가질 수 있어요. 어느 쪽을 쓸까요?`, { title: '⛲ 버프 고르기', ok: '새 버프 받기', no: '지금 버프 유지' });
+    const take = await wishChooseUi(o ? { i: B(o.k).i, n: B(o.k).n, d: o.d || '', t: `남은 ${Math.max(1, Math.ceil((o.left || 0) / 60))}분` } : { i: '✨', n: '지금 버프', d: '', t: '' },
+      { i: B(n.k).i, n: B(n.k).n, d: n.d || '', t: `${n.min || 30}분` });
     const j = await act('/api/wish/pick', { take: take ? 1 : 0 }); if (!j) return;
     toast(take ? `${B(n.k).i} ${B(n.k).n}로 바꿨어요 (30분)` : '지금 버프를 그대로 써요'); syncBars(); if (!$('#modal').hidden && reopen) reopen();
   } finally { WCH.busy = 0; }
 }
 const WCH = { busy: 0 };
+// 2026-12-09 사용자: 버프 고르기 = 버프마다 설명 옆에 '선택' 버튼 (1 = 새 버프, 0 = 지금 버프)
+function wishChooseUi(o, n) {
+  return new Promise(res => {
+    const el = document.createElement('div'); el.className = 'askbox wch';
+    const row = (b, v, tag) => `<div class="wch-row${v ? ' new' : ''}"><span class="wch-i">${b.i}</span><div class="wch-t"><small>${tag}</small><b>${esc(b.n)}</b>${b.d ? `<em>${esc(b.d)}</em>` : ''}${b.t ? `<small>⏱ ${esc(b.t)}</small>` : ''}</div><button type="button" class="btn${v ? ' main' : ''}" data-v="${v}">선택</button></div>`;
+    el.innerHTML = `<div class="ask-card" role="alertdialog" aria-modal="true"><h4>⛲ 버프 고르기</h4><p>버프는 한 개만 가질 수 있어요. 쓸 버프를 골라 주세요.</p>${row(n, 1, '✨ 새로 나온 버프')}${row(o, 0, '지금 버프')}</div>`;
+    iconize(el);
+    const done = v => { removeEventListener('keydown', key, true); el.remove(); sfx('click'); res(v); };
+    const key = e => { e.stopImmediatePropagation(); if (e.key === 'Escape') { e.preventDefault(); done(0); } else if (e.key === 'Enter' && !e.repeat && document.activeElement?.dataset?.v) { e.preventDefault(); done(+document.activeElement.dataset.v); } else if (/^Arrow(Up|Down|Left|Right)$|^Tab$/.test(e.key)) { e.preventDefault(); const L = [...el.querySelectorAll('[data-v]')], i = L.indexOf(document.activeElement); L[(i + 1) % L.length].focus(); } };
+    el.addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) done(+b.dataset.v); });
+    addEventListener('keydown', key, true); document.body.append(el); el.querySelector('[data-v="1"]').focus();
+  });
+}
 
 // ───────── 칭호 ─────────
 function openTitles(tab) {
@@ -23396,7 +23447,21 @@ async function visitHouse(h) {
   enterRoom({ id: h.id, nick: h.nick });
 }
 $('#roomBtn').onclick = () => leaveRoom();
-$('#gatherReturn').onclick = () => leaveRoom();
+$('#gatherReturn').onclick = () => { const a = gatherAreaInRoom(me.room); if (a) { if (GA?.busy) return toast('채집이 끝난 후 이동해 주세요'); return leaveGatherArea(a, true); } leaveRoom(); };
+// 2026-12-09 사용자: 채집 구역끼리 바로 이동 (마을로 갔다 오지 않게)
+$('#gatherMove').onclick = () => {
+  const cur = gatherAreaInRoom(me.room); if (!cur) return;
+  const L = GATHER_AREAS.filter(a => a !== cur);
+  openModal(`<h3>🧭 다른 채집 구역으로</h3><div class="placegrid">${L.map((a, i) => `<button class="btn" data-x="${i}"><span class="pi">${GA_ICO[a.kind] || '🌲'}</span><b>${esc(a.name)}</b></button>`).join('')}</div><button class="close" data-close>닫기</button>`,
+    el => wire(el, k => gatherHop(L[+k])));
+};
+async function gatherHop(area) {
+  closeModal();
+  const cur = gatherAreaInRoom(me.room); if (!cur || cur === area) return;
+  if (GA?.busy) return toast('채집이 끝난 후 이동해 주세요');
+  leaveGatherArea(cur, true); if (me.room) return toast('지금은 이동할 수 없어요');
+  await enterGatherArea(area, null, true);
+}
 
 // ───────── 몬스터 그림 (캐릭터와 같은 방식: 바깥 테두리만 두꺼운 선) ─────────
 const EYE2 = (y, dx = 5, c = INK, r = 2.4) => [-dx, dx].map(x => ({ flat: 1, path: E(x, y, r * .85, r), c }));

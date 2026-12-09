@@ -1502,6 +1502,13 @@ function draw(t) {
     g.save(); g.translate(ex, ey); g.rotate(a); g.fillStyle = it.evo ? '#ff60e0' : '#ffd040'; g.strokeStyle = '#161a24'; g.lineWidth = 3; g.beginPath(); g.moveTo(14, 0); g.lineTo(-8, -10); g.lineTo(-4, 0); g.lineTo(-8, 10); g.closePath(); g.stroke(); g.fill(); g.restore();
     const sp = emoSpr('🎁', 22); g.drawImage(sp.c, ex - Math.cos(a) * 26 - sp.w / 2, ey - Math.sin(a) * 26 - sp.h / 2, sp.w, sp.h);
   }
+  for (const e of R.en) {   // 2026-12-09 사용자: 보물 쥐 위치 화살표 (화면 밖이면 가장자리, 안이면 머리 위에서 콕콕)
+    if (!e.thief || e.hp <= 0) continue; const X = sx(e.x), Y = sy(e.y) - TS * .4;
+    if (X > 20 && Y > 60 && X < W - 20 && Y < H - 20) { const bob = Math.abs(Math.sin(t * 6)) * 8, ty = Y - TS * 1.1 - bob; g.save(); g.translate(X, ty); g.fillStyle = '#ffd040'; g.strokeStyle = '#161a24'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, 12); g.lineTo(-11, -6); g.lineTo(-4, -4); g.lineTo(-4, -14); g.lineTo(4, -14); g.lineTo(4, -4); g.lineTo(11, -6); g.closePath(); g.stroke(); g.fill(); g.restore(); continue; }
+    const cx = W / 2, cy = H / 2, a = Math.atan2(Y - cy, X - cx), m = 34, ex = clamp(cx + Math.cos(a) * W, m, W - m), ey = clamp(cy + Math.sin(a) * H, m + 60, H - m - 70), pl = 1 + .12 * Math.sin(t * 10);
+    g.save(); g.translate(ex, ey); g.rotate(a); g.scale(pl, pl); g.fillStyle = '#ffd040'; g.strokeStyle = '#161a24'; g.lineWidth = 3.5; g.beginPath(); g.moveTo(18, 0); g.lineTo(-10, -13); g.lineTo(-5, 0); g.lineTo(-10, 13); g.closePath(); g.stroke(); g.fill(); g.restore();
+    const sp = emoSpr('💰', 24); g.drawImage(sp.c, ex - Math.cos(a) * 30 - sp.w / 2, ey - Math.sin(a) * 30 - sp.h / 2, sp.w, sp.h);
+  }
   // 적 · 나 · 보스 (아래쪽이 앞)
   const list = [];
   const vis = (x, y, m = 3) => Math.abs(x - R.cx) < W / TS / 2 + m && Math.abs(y - R.cy) < H / TS / 2 + m;

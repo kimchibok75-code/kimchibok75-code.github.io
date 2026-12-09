@@ -1889,6 +1889,13 @@ export const VILLAGE = [
   { id: 'wheel', n: '마을 대관람차', i: '🎆', need: { wood: 150000, stone: 150000, gold: 1250000000 }, fx: { expP: 2 } },
   { id: 'wtree', n: '세계수', i: '🌳', need: { wood: 250000, stone: 250000, gold: 2500000000 }, fx: { atkP: 2, hpP: 2 } },
   { id: 'star', n: '별빛 천문대', i: '🌟', need: { wood: 400000, stone: 400000, gold: 5000000000 }, fx: { goldP: 2, expP: 2, fishC: 5 } },
+  // 2026-12-09 사용자: 10개가 다 지어짐 → 더 힘든 6개 추가 (골드 · 목재 · 석재 모두 크게, 효과는 작게) + 전설 물고기 · 작물 · 고급 채집물 확률 (fishLg · farmLg = dexLg가 c.gfx로 곱함, nodeRare = nodeBuf)
+  { id: 'harbor', n: '대항구', i: '⚓', need: { wood: 650000, stone: 650000, gold: 8000000000 }, fx: { fishLg: 10, fishC: 5 } },
+  { id: 'castle', n: '치복 성', i: '🏰', need: { wood: 1000000, stone: 1000000, gold: 13000000000 }, fx: { atkP: 2, hpP: 2, nodeRare: 10 } },
+  { id: 'arena', n: '대투기장', i: '🏟️', need: { wood: 1500000, stone: 1500000, gold: 20000000000 }, fx: { atkP: 3 } },
+  { id: 'library', n: '대도서관', i: '📚', need: { wood: 2200000, stone: 2200000, gold: 32000000000 }, fx: { expP: 3, farmLg: 10 } },
+  { id: 'mint', n: '황금 조폐국', i: '🪙', need: { wood: 3200000, stone: 3200000, gold: 50000000000 }, fx: { goldP: 3, nodeRare: 10 } },
+  { id: 'sky', n: '하늘 정원', i: '🌈', need: { wood: 5000000, stone: 5000000, gold: 80000000000 }, fx: { goldP: 2, expP: 2, atkP: 2, fishLg: 10, farmLg: 10, nodeRare: 15 } },
 ];
 // 2026-11-27 공동 건설 기여 점수 계수 (관리자가 여기만 바꾸면 됨 · 점수는 읽을 때 계산). 근거: 후반 공사 필요량이 목재 : 석재 : 골드 = 1 : 1 : 5,000
 // → 공사 하나를 같은 비중으로 채우게 골드 5,000 = 1점. 석재는 캐는 곳 · 고용 효율(시간당 8 vs 목재 11)이 낮아 1.2점. 예전(골드 500 = 1점)은 골드 많은 사람만 압도적이었음
