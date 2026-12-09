@@ -6556,6 +6556,7 @@ const FARM_SY = 1.2;   /* 2026-11-26 사용자: 아래쪽으로만 더 (위 끝�
 const FARM_IMG = () => { const im = ART.farm, w = 333, h0 = im ? w * im.height / im.width : 157, h = h0 * FARM_SY; return { x: 56 * T - w / 2, y: 48 * T - h0 * 1.14 / 2, w, h }; };
 // 2026-11-20 텃밭 개편: 무엇이 자라는지는 수확 전까지 비밀 → 새싹(0~39%) · 자라는 중 · 수확 가능(봉오리가 반짝) 세 모습만
 function cropPlant(x, y, st, k, idx, now) {   // 2026-11-26 사용자: 작물도 검은 테두리 → 같은 모양을 검게 조금 크게 먼저 그리고 그 위에 색
+  k = Math.max(0, Math.min(1, +k || 0));   /* 2026-12-09 심은 시각이 서버 시계보다 조금 앞서면 k가 음수 → 잎 크기가 음수라 ellipse 오류로 화면 그리기가 멈췄음 (빈ㅡ이 제보) */
   const h = st === 'sprout' ? 5 + k * 10 : st === 'grow' ? 9 + k * 9 : 19;
   ctx.fillStyle = 'rgba(60,35,15,.28)'; ctx.beginPath(); ctx.ellipse(x, y, 5 + h * .2, 2.2, 0, 0, 7); ctx.fill();   // 발밑 그림자
   cropPlant0(x, y, st, k, idx, now, h, 1.3); cropPlant0(x, y, st, k, idx, now, h, 0);
@@ -6590,7 +6591,7 @@ function drawPlots(now) {
     }
     const p = f.plots[i], st = plotStage(p, t);
     if (st === 'empty') { ctx.fillStyle = 'rgba(255,248,230,.75)'; ctx.font = '700 11px "IBM Plex Sans KR", sans-serif'; ctx.fillText('빈 밭', P.x, P.y); return; }
-    const k = Math.min(1, (t - p.at) / Math.max(1, p.r - p.at));
+    const k = Math.max(0, Math.min(1, (t - p.at) / Math.max(1, p.r - p.at)));
     const growth = GFX_LOW ? (st === 'sprout' ? .2 : st === 'grow' ? .65 : 1) : k;
     [-33, -11, 11, 33].forEach((dx, m) => cropPlant(P.x + dx, P.y + 5, st, growth, m, now));
     if (st !== 'ready') { ctx.fillStyle = 'rgba(31,42,58,.55)'; rr(ctx, bx + 12, P.y + 10, BED_W - 24, 5, 2.5); ctx.fill(); ctx.fillStyle = '#8af07a'; rr(ctx, bx + 13, P.y + 11, (BED_W - 26) * k, 3, 1.5); ctx.fill(); }
@@ -7238,7 +7239,7 @@ function sunPlotsDraw(a, now) {   // 2026-12-07 사용자 밭 맵: 칸마다 2�
   const P = sunPlots(), t = srvNow(), K = FARM_K;
   for (let i = 0; i < 16; i++) {
     const p = P[i], st = plotStage(p, t), c = farmCell(i); if (st === 'empty') continue;
-    const k = Math.min(1, (t - p.at) / Math.max(1, p.r - p.at)), growth = GFX_LOW ? (st === 'sprout' ? .2 : st === 'grow' ? .65 : 1) : k;
+    const k = Math.max(0, Math.min(1, (t - p.at) / Math.max(1, p.r - p.at))), growth = GFX_LOW ? (st === 'sprout' ? .2 : st === 'grow' ? .65 : 1) : k;
     for (let r = 0; r < 2; r++) for (let q = 0; q < 4; q++) cropPlant((c.x + 18 + q * 36 + (r ? 2 : 0)) * K, (c.y + 30 + r * 34) * K, st, growth, q + r * 4, now);
     if (st !== 'ready') { const bx = (c.x + 14) * K, bw = (c.w - 28) * K, by = (c.y + c.h - 6) * K; ctx.fillStyle = 'rgba(31,42,58,.55)'; rr(ctx, bx, by, bw, 5, 2.5); ctx.fill(); ctx.fillStyle = '#8af07a'; rr(ctx, bx + 1, by + 1, (bw - 2) * k, 3, 1.5); ctx.fill(); }   // 2026-12-07 사용자: 자라는 진행도 (작물 아래)
     if (st === 'ready' && !GFX_LOW && Math.sin(now / 250 + i) > .6) { ctx.fillStyle = '#fff6b0'; starPath(ctx, (c.x + c.w - 10) * K, (c.y + 8) * K, 4); ctx.fill(); }
@@ -22150,7 +22151,7 @@ function openFarm(keep) {
     const p = f.plots[i], st = plotStage(p, t);
     if (st === 'empty') { empty++; return `<button class="plot empty" data-x="p:${i}"><span>➕</span><small>심기</small></button>`; }
     if (st === 'ready') { ready++; return `<button class="plot ready" data-x="p:${i}"><span>🎁</span><small>수확!</small></button>`; }
-    const k = Math.min(1, (t - p.at) / Math.max(1, p.r - p.at));
+    const k = Math.max(0, Math.min(1, (t - p.at) / Math.max(1, p.r - p.at)));
     return `<button class="plot" data-x="p:${i}"><span>${st === 'sprout' ? '🌱' : '🌿'}</span><i style="--k:${k * 100}%"></i><small>${fmtLeft(plotLeftS(p))}</small></button>`;
   }).join('');
   const full = bag.length >= FARM.bag;
