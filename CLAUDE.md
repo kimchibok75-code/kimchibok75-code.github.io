@@ -4,6 +4,8 @@
 > 마지막 정리: 2026-11-23 (사무실에서 이어서 작업하는 방법 정리 → 아래 "새 컴퓨터(사무실 등)에서 시작할 때")
 > **새 대화를 시작하면**: `git status`로 아직 안 올린 작업이 있는지 보고, 사용자가 "보관한 작업 받아 줘"라고 하면 아래 '집 ↔ 사무실 주고받기'대로.
 >
+> **2026-12-09 수집된 오류 고침 조용히 (사이트만)** (Pages 7c27202d, 임시 사본 = 아래 + f125f27): 자동화 스크립트(0루트0 '치복 온라인 자동 도우미' Tampermonkey)의 가짜 키 입력 → `e.target.closest?.(` 모두 · 그림만 있는 건물 그림을 못 불러오면 bSprite null + 30초마다 loadArt · 사냥 중 향로 버튼 끔 · took이 j.me?.char 없으면 applyMe 건너뜀 · invSheet/invDetail/optInfoSheet/itemNameSheet back 기본 closeModal · craftSheet 모르는 제작법 qty 0 · 사파리 syncHudChips 구조 분해 대신 · furnOut 글 '가방으로'
+>
 > **2026-12-09 조용히 사이트만 (업데이트 소식 없음)** (Pages c876d865, 임시 사본 = v4 것 + ae153c9): 경매장 · 길드 전설 물고기 · 작물 아이콘이 가운데로 밀리던 것 = mkIcon이 fishPic/cropPic에 ` fpi` → `.fpic.fpi` (block · margin auto 끔)
 >
 > **2026-12-09 #123 v4 배포 = 💍 장신구 옵션 수치 표시 (사이트만)** (Pages 25f3a8de · 지문 9e1f2758, 게임 서버 그대로, 임시 사본 = v3 것 + c1c04e6 · e2b7b27, 무한의 탑 · 42b19eb는 여전히 안 올라감): 장신구 제작 상세 이름 아래 `.rs-tier` '옵션 수치 ×0.5~1' (= ACC_TIER_MUL[ACC_TIER[결과물]]), 확률 보기의 '재료 등급' 글자 → '옵션 수치'
