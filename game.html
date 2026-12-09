@@ -22951,7 +22951,7 @@ function openWish(msg, keep) {
       <div class="wf-w2"><b class="wf-wg">${wfG(w.gold)}</b><small>${fmtT(w.at)}</small></div><div class="wf-w3">${got}<i>${det ? (open ? '▲' : '▼') : ''}</i></div></button>${open && det ? `<ul class="wf-wd">${det}</ul>` : ''}</li>`;
   };
   const winsH = `<div class="wf-sec"><h4>🏆 최근 잭팟 당첨자</h4><small>최근 ${wins.length || 5}건</small></div>${wins.length ? `<ol class="wf-wins">${wins.map(winRow).join('')}</ol>` : `<p class="muted wf-none">${F0 ? '아직 당첨자가 없어요. 첫 주인공이 되어 보세요!' : '불러오는 중…'}</p>`}`;
-  const body = `${msg ? `<div class="wishres">${msg}</div>` : ''}<div class="wf-gold"><span>보유 골드</span><b>🪙 ${wfG(me.gold)}</b></div>${jp}${st}${pick}${info}${winsH}`;
+  const body = `${msg ? `<div class="wishres">${msg}</div>` : ''}${jp}${st}${pick}${info}${winsH}`;
   // 아래 고정 버튼: 일반 · 큰 소원 (비용이 가장 잘 보이게) + 공통 안내 한 줄
   const [, pi, pn] = wishK(pk), why = p => left ? `⏳ ${fmtLeft(left)} 뒤` : p ? '골드 부족' : '';
   const foot = `<div class="wf-btns"><button type="button" class="wf-b" data-x="wish"${left || poor ? ' disabled' : ''}><span>일반 소원</span><b>${wfG(c1)}</b><small${why(poor) ? ' class="no"' : ''}>${why(poor) || '무작위 보상'}</small></button>
