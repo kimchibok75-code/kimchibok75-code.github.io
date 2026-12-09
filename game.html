@@ -10605,7 +10605,7 @@ function gdAutoNext() {
 async function gdFinish() {
   const R = RD; if (!R?.gd) return;
   const j = await gdSend();
-  const autoNext = GDA.on && !R.died && !R.quit;
+  const autoNext = GDA.on && !R.quit;   /* 2026-12-09 제보 '자동 입장 안 됨': 황금 던전은 보통 쓰러지며 끝나는데 쓰러지면 자동 입장을 멈췄음 → 퇴장하기만 멈춤 */
   if (autoNext) { try { const b = localStorage.getItem('cbt-raidback'); if (b != null) { GDA.back ??= +b; localStorage.removeItem('cbt-raidback'); } } catch {} }   /* 다음 판 전에 사냥터로 돌아가지 않게 (다 돌면 gdBackHunt) */
   HT = null; me.hp = R.hpSave ?? me.hp; exitRaid();
   const r = j?.gdg; if (!r) { gdBackHunt(); return toast('황금 던전 결과를 받지 못했어요'); }
