@@ -19234,7 +19234,7 @@ function marketSheet(b, keep, go) {
         ${sel.kind === 'stack' ? `<div class="mk2-fr"><span>수량</span><div class="mk2-qty"><button type="button" data-x="q:-1"${qty <= 1 ? ' disabled' : ''}>−</button><input id="mkQty" class="mk2-in" type="number" min="1" max="${qmax}" value="${qty}" inputmode="numeric"><small>/ ${n(qmax)}</small><button type="button" data-x="q:1"${qty >= qmax ? ' disabled' : ''}>+</button><button type="button" data-x="q:max">최대</button></div></div>` : ''}
         <p class="mk2-recent-price" data-market-price="${esc(sel.item)}" role="status">최근 거래가 불러오는 중…</p>
         <label class="mk2-fl" for="mkP">등록 총액 (G)</label><input id="mkP" class="mk2-in mk2-price" type="number" inputmode="numeric" min="1" step="1" value="${P}" aria-label="등록 총액">
-        <div class="mk2-quick"><button type="button" data-x="m:-1">−5%</button><button type="button" data-x="m:1">+5%</button><button type="button" class="${!MKT.p && m === -20 ? 'on' : ''}" data-x="mset:-20">빠른 판매</button><button type="button" class="${!MKT.p && m === 0 ? 'on' : ''}" data-x="mset:0">기준가</button><button type="button" class="${!MKT.p && m === mx ? 'on' : ''}" data-x="mset:${mx}">적정 최대</button></div>
+        <div class="mk2-quick"><button type="button" class="${MKT.avgP && MKT.p === MKT.avgP ? 'on' : ''}" data-x="avgp">평균가</button><button type="button" class="${!MKT.p && m === -20 ? 'on' : ''}" data-x="mset:-20">빠른 판매</button><button type="button" class="${!MKT.p && m === 0 ? 'on' : ''}" data-x="mset:0">기준가</button><button type="button" class="${!MKT.p && m === mx ? 'on' : ''}" data-x="mset:${mx}">적정 최대</button></div>
         </div>
         <footer class="mk2-ff">${full ? `<p class="mk2-warn">등록 칸이 꽉 찼어요 (${open.length} / ${slots})${slotTip}</p>` : ''}<button type="button" class="mk2-cta" data-x="list"${full || MKT.busy ? ' disabled' : ''}>매물 등록</button></footer>`;
     }
@@ -19344,6 +19344,9 @@ function marketSheet(b, keep, go) {
       if (a === 'q') { const S0 = MKT.sel, mx = S0 ? Math.min(S0.have, MK.qtyMax) : 1; return mkSetQty(v === 'max' ? mx : (Math.floor(MKT.qty) || 1) + (+v)); }
       if (a === 'm') { MKT.m = Math.max(-MK_DISC, MKT.m + (+v) * MK.step); MKT.p = null; return reopen?.(); }
       if (a === 'mset') { MKT.m = +v; MKT.p = null; return reopen?.(); }
+      if (x === 'avgp') { const sel = MKT.sel; if (!sel) return; const qty = sel.kind === 'stack' ? Math.max(1, Math.min(sel.have, MK.qtyMax, Math.floor(+($('#mkQty')?.value || MKT.qty)) || 1)) : 1, r = await mkReadTrades(sel.item);   /* 2026-12-10 사용자: −5% · +5% 대신 최근 20건 평균가 × 수량 */
+        if (!r?.count || !(r.unit > 0)) return toast(r ? '최근 체결된 거래가 없어서 평균가를 못 정해요' : '최근 거래가를 불러오지 못했어요');
+        MKT.p = MKT.avgP = Math.max(1, Math.round(r.unit * qty)); return reopen?.(); }
       if (x === 'list') { const sel = MKT.sel; if (!sel || MKT.busy) return; const qty = sel.kind === 'stack' ? Math.max(1, Math.min(sel.have, MK.qtyMax, Math.floor(+($('#mkQty')?.value || MKT.qty)) || 1)) : 1, it = { kind: sel.kind, item: sel.item, qty, data: sel.data || {} }, vv = mkValue(it), m = Math.max(-MK_DISC, Math.min(mkMarginMax(it), MKT.m)), direct = MKT.p != null && mkPriceFree(MKT.p), P = direct ? MKT.p : mkPrice(vv, m);
         if (!await ask(`${mkName(sel.item)}${sel.kind === 'stack' ? ` ${qty}개` : ''}\n등록 총액 ${P.toLocaleString()} G\n판매 대금은 정산에서 받아요 (내 거래 → 정산)`, { title: '경매장 등록', ok: '등록' })) return;
         return mkTrade('list', { kind: sel.kind, item: sel.item, qty, inst: sel.inst || undefined, price: P, want: P }); }
@@ -19367,7 +19370,7 @@ function marketSheet(b, keep, go) {
 }
 function mkSetQty(q, redraw) {   // 수량을 바꾸면 개당 가격을 그대로 두고 총액 · 허용 범위 · 수수료를 다시 계산
   const S0 = MKT.sel; if (!S0) return; const mx = S0.kind === 'stack' ? Math.min(S0.have, MK.qtyMax) : 1, q0 = Math.max(1, Math.floor(MKT.qty) || 1), q1 = Math.max(1, Math.min(mx, Math.floor(q) || 1));
-  if (MKT.p != null) MKT.p = Math.round(MKT.p / q0 * q1); MKT.qty = q1; if (redraw) redraw(); else reopen?.();
+  if (MKT.p != null) { const av = MKT.p === MKT.avgP; MKT.p = Math.round(MKT.p / q0 * q1); if (av) MKT.avgP = MKT.p; } MKT.qty = q1; if (redraw) redraw(); else reopen?.();
 }
 // ── 2026-11-25 생활 4단계: 공방 · 세공소 (가공 · 장신구 제작, 공용 대기열) · 내 장신구 (장착 칸 · 가방 · 보관함 · 분해)
 const CRS = { sel: {}, n: 1, acc: null, busy: false, cat: 'all' };   // sel[건물] = 고른 제작법 id
