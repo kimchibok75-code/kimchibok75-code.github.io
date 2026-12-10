@@ -3741,6 +3741,10 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
 .lb-ci b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .92em; } .lb-ci em { flex: none; font-style: normal; font-weight: 800; color: #1e6fe0; }
 .gb-cover { position: fixed; inset: 0; z-index: 35; background: #0f1a12; display: grid; place-items: center; color: #e8f3e4; font-weight: 700; font-size: 18px; transition: opacity .35s; }
 .gb-cover.out { opacity: 0; pointer-events: none; }
+.mv-cover .mv-in { display: grid; gap: 14px; justify-items: center; }
+.mv-cover .mv-bar { display: block; width: 180px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.15); overflow: hidden; }
+.mv-cover .mv-bar b { display: block; width: 40%; height: 100%; border-radius: 3px; background: #8fd36a; animation: mvBar 1s ease-in-out infinite; }
+@keyframes mvBar { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
 #hudDetailText .onl-list { display: grid; gap: 2px; max-height: 320px; overflow-y: auto; min-width: 190px; padding-right: 4px; }
 #hudDetailText .onl-r { display: flex; align-items: baseline; gap: 5px; white-space: nowrap; }
 #hudDetailText .onl-r em { font-style: normal; font-size: .8em; opacity: .7; min-width: 46px; }
@@ -7100,9 +7104,24 @@ async function gatherBackAfterRaid() {
   try { await new Promise(r => setTimeout(r, 900)); if (!RD && !HT && !me.room) await enterGatherArea(area, { ...st, keep: 1 }, true); }   /* keep = 레이드 보상 창은 닫지 않음 */
   finally { if (!gatherAreaInRoom(me.room) && !RD) toast('채집 구역으로 돌아가지 못했어요 (오늘 이용 시간이 끝났을 수 있어요)'); cv.classList.add('out'); setTimeout(() => cv.remove(), 400); }
 }
+// 2026-12-11 사용자: 채집 구역에 들어가고 나올 때 '이동 중…' 화면으로 가리고, 그림을 다 불러오고 한 번 그려 본 뒤에 보여 줌
+function moveCover(text) {
+  const el = document.createElement('div'); el.className = 'gb-cover mv-cover'; el.innerHTML = `<div class="mv-in"><span>${text}</span><i class="mv-bar"><b></b></i></div>`; document.body.append(el);
+  const t0 = performance.now();
+  return async (ok = true) => {
+    if (ok) try {
+      const ims = Object.entries(ART).filter(([k, im]) => /^(gather|tree|ferry|sun|sign|stump|rubble|node)/.test(k) && im?.decode).map(([, im]) => im.decode().catch(() => {}));
+      await Promise.race([Promise.all(ims), new Promise(r => setTimeout(r, 2500))]);
+      for (let i = 0; i < 4; i++) await new Promise(r => requestAnimationFrame(() => r()));   // 몇 장면 그려서 그림을 미리 만들어 둠
+      sprCheck(); await new Promise(r => requestAnimationFrame(() => r()));
+      const wait = 700 - (performance.now() - t0); if (wait > 0) await new Promise(r => setTimeout(r, wait));
+    } catch {}
+    el.classList.add('out'); setTimeout(() => el.remove(), 400);
+  };
+}
 async function enterGatherArea(a, restored = null, fromQuick = false) {
   if (gatherTravel || (a.retryAt || 0) > performance.now()) return;
-  gatherTravel = true;
+  gatherTravel = true; const mv = moveCover(`${GA_ICO[a.kind] || '🌲'} ${esc(a.name)}(으)로 이동 중…`);
   try {
     if (!a.ground) a.ground = a.kind === 'fish' || a.kind === 'farm' ? paintZone(a) : await paintGround(() => {}, a);
     if (me.room || HT || RD || (!restored && !fromQuick && Math.hypot(me.x - a.gate[0] * T, me.y - a.gate[1] * T) > T)) return;
@@ -7139,7 +7158,7 @@ async function enterGatherArea(a, restored = null, fromQuick = false) {
   } catch (error) {
     a.retryAt = performance.now() + 3000;
     toast('채집 구역을 불러오지 못했어요. 길에서 물러났다가 다시 시도해 주세요');
-  } finally { gatherTravel = false; }
+  } finally { gatherTravel = false; mv(me.room === a.room); }
 }
 // 2026-12-09 제보: 강바만에서 낚싯대를 던진 채 '마을로'가 안 눌림 → 낚시를 취소하고 나감
 function fishAbort() {
@@ -7151,7 +7170,8 @@ function leaveGatherArea(a, force) {
   if (GA?.busy) return;
   if (a.kind === 'fish' && F.busy) { if (!force) return; fishAbort(); }   // 2026-12-07 낚시하는 중이면 다 끝나고 (직접 누르면 취소하고)
   GA = null; TRK.buf = []; TRK.last = null;
-  toTown(a.back.map(v => v * T));
+  const mv = moveCover('🏘️ 마을로 이동 중…');
+  try { toTown(a.back.map(v => v * T)); } finally { mv(); }
 }
 
 // ───────── 2026-12-07 🎣 강과 바다가 만나는 곳 · 🌾 따듯한 햇살이 비추는 밭 (개인 구역) ─────────
