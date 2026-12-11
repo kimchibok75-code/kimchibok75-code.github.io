@@ -347,48 +347,36 @@ body.hunting .gather-board { display: none !important; }
   .pt-row { grid-template-columns: 30px minmax(0, 1fr); } .pt-row .btns { grid-column: 1 / -1; } .pt-row .btns .bb { flex: 1; }
 }
 @media (max-width: 760px) { .pt-pop { align-items: end; padding: 0; } .pt-pc { border-radius: 16px 16px 0 0; max-height: 88%; } }
-/* 2026-12-11 🔢 넘버 러시 (nr-): 화면 전체를 덮는 카드 판 (휴대폰 기준). 짙은 보라 · 검정 + 금색 강조 (기획서 15) */
-.nr-root { position: fixed; inset: 0; z-index: 30; overflow-y: auto; overscroll-behavior: contain; padding: max(10px, env(safe-area-inset-top)) 12px 18px; box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 560px); justify-content: center; align-content: start; gap: 10px; color: #efe6ff;
-  background: radial-gradient(120% 70% at 50% 0%, #3a1d63 0%, #1a0d2e 55%, #0c0716 100%); font-family: "IBM Plex Sans KR", sans-serif; }
-body.nrushing .hud, body.nrushing .rcol, body.nrushing #chat, body.nrushing #panel, body.nrushing #actPad, body.nrushing #raidBox, body.nrushing #questBox { display: none !important; }
-.nr-top { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto 36px; align-items: center; gap: 8px; padding-bottom: 8px; }
-.nr-top > div { display: grid; } .nr-logo { font-size: 18px; letter-spacing: 2px; background: linear-gradient(90deg, #ffe39a, #e0a83a); -webkit-background-clip: text; background-clip: text; color: transparent; } .nr-top small { font-size: 12.5px; color: #b9a6d8; }
-.nr-tsec { font-size: 15px; font-weight: 900; color: #ffd36b; min-width: 42px; text-align: right; }
-.nr-x { width: 36px; height: 36px; border-radius: 50%; border: 1px solid #4b3470; background: #241536; color: #cdbbe9; font-size: 16px; cursor: pointer; }
-.nr-tbar { grid-column: 1 / -1; height: 5px; border-radius: 3px; background: #2b1b42; overflow: hidden; } .nr-tbar i { display: block; height: 100%; background: linear-gradient(90deg, #ffd36b, #ff7a59); transition: width .1s linear; }
-.nr-me { display: grid; grid-template-columns: 1fr 1.6fr 1fr; gap: 6px; padding: 10px; border-radius: 16px; background: linear-gradient(180deg, #2a1745, #1d1032); border: 1px solid #4a2f72; text-align: center; }
-.nr-me > div { display: grid; } .nr-me small { font-size: 11.5px; color: #a993c9; } .nr-me b { font-size: 20px; } .nr-sc b { font-size: 30px; color: #fff; text-shadow: 0 0 14px #b07cff88; }
-.nr-sc em { font-style: normal; font-size: 13px; font-weight: 900; } .nr-sc em.up, .nr-list s.up { color: #5fe3a1; } .nr-sc em.dn, .nr-list s.dn { color: #ff6b7d; }
-.nr-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; } .nr-cards.fin { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.nr-card { --kc: #9b5cff; display: grid; justify-items: center; align-content: start; gap: 4px; padding: 10px 6px; border-radius: 16px; border: 2px solid color-mix(in srgb, var(--kc) 55%, #000); background: linear-gradient(180deg, color-mix(in srgb, var(--kc) 28%, #1b0f2e), #160b26); color: #f3eaff; font: inherit; cursor: pointer; transition: transform .15s; text-align: center; min-width: 0; }
-.nr-card > i { font-style: normal; font-size: 26px; } .nr-card > b { font-size: 13.5px; } .nr-card > small { font-size: 11.5px; color: #c8b6e6; }
-.nr-card.on { transform: translateY(-5px) scale(1.03); border-color: var(--kc); box-shadow: 0 0 0 2px var(--kc), 0 8px 22px color-mix(in srgb, var(--kc) 50%, transparent); }
-.nr-card.dis { opacity: .35; cursor: default; } .nr-card:disabled:not(.on):not(.dis) { opacity: .6; }
-.nr-card ul { list-style: none; margin: 2px 0 0; padding: 0; width: 100%; display: grid; gap: 2px; }
-.nr-card li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 4px; font-size: 11px; padding: 3px 5px; border-radius: 6px; background: #ffffff10; text-align: left; }
-.nr-card li span { font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .nr-card li s { text-decoration: none; color: #ffd36b; font-weight: 800; } .nr-card li u { grid-column: 1 / -1; text-decoration: none; color: #a993c9; font-size: 10.5px; }
-.nr-card .nr-keep { font-size: 13px; color: #e8dcff; margin-top: 8px; }
-.k-safe { --kc: #2fbf8f; } .k-risk { --kc: #9b5cff; } .k-fate, .k-go { --kc: #e0a83a; } .k-keep { --kc: #5aa9ff; }
-.nr-ok { min-height: 50px; border-radius: 14px; border: 0; font: inherit; font-size: 16px; font-weight: 900; color: #23123b; background: linear-gradient(90deg, #ffe39a, #e0a83a); cursor: pointer; }
-.nr-ok:disabled { background: #2b1b42; color: #8e7bb0; cursor: default; } .nr-ok.done { background: #1f3d33; color: #7ff0bd; }
-.nr-wait { display: grid; justify-items: center; gap: 6px; padding: 26px 10px; text-align: center; border-radius: 16px; background: #ffffff08; } .nr-wait b { font-size: 18px; } .nr-wait small { color: #b9a6d8; }
-.nr-rev { display: grid; gap: 8px; }
-.nr-big { --kc: #9b5cff; display: grid; justify-items: center; gap: 2px; padding: 14px 10px; border-radius: 18px; border: 2px solid var(--kc); background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--kc) 35%, #1b0f2e), #140a24 75%); }
-.nr-big > i { font-style: normal; font-size: 28px; } .nr-big > b { font-size: 14px; color: #d7c7f2; } .nr-big small { font-size: 13px; color: #c8b6e6; min-height: 18px; } .nr-big small b { color: #fff; font-size: 16px; }
-.nr-big strong { font-size: 40px; font-weight: 900; line-height: 1.1; animation: nrPop .35s cubic-bezier(.3, 1.6, .5, 1); } .nr-big strong.q { color: #8e7bb0; }
-.nr-big strong.up { color: #6ff0b0; } .nr-big strong.dn { color: #ff6b7d; } .nr-big strong.eq { color: #d7c7f2; } .nr-big strong.gold { color: #ffd36b; text-shadow: 0 0 18px #ffb43a; }
+/* 2026-12-11 🔢 넘버 러시 = 빙고 레이스와 같은 팝업 판 (.bgpanel · .bg-calls · .bg-rank · .bg-me를 같이 씀, 여기는 다른 것만) */
+.nrpanel > .bg-calls.nr-calls { justify-content: space-between; }
+.nr-rd b { font-size: 30px; } .nrpanel .nr-rd b { font-size: 40px; }
+.nr-say { flex: 1; display: grid; gap: 4px; text-align: center; min-width: 0; } .nr-say > b { font-size: 16px; } .nrpanel .nr-say > b { font-size: 19px; }
+.nr-res { font-size: 26px; font-weight: 900; color: var(--ink); animation: nrPop .35s cubic-bezier(.3, 1.6, .5, 1); } .nr-res.up { color: #1f9a5a; } .nr-res.dn { color: #d23a3a; } .nr-res.gold { color: #c77a00; text-shadow: 0 0 10px #ffd166; } .nr-res.eq { color: #6b6355; }
 @keyframes nrPop { from { transform: scale(.4); opacity: 0; } }
-.nr-hot { text-align: center; padding: 8px 10px; border-radius: 12px; background: #ffffff0d; font-weight: 800; font-size: 13.5px; } .nr-hot.gold { background: linear-gradient(90deg, #5a3d0e, #2a1745); color: #ffe39a; } .nr-hot.ruin { background: #3d1220; color: #ff9aa8; }
-.nr-list { border-radius: 16px; background: #ffffff08; border: 1px solid #3a2560; padding: 8px; } .nr-list h5 { margin: 2px 4px 6px; font-size: 13px; color: #b9a6d8; }
-.nr-list ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
-.nr-list li { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto auto 30px; align-items: center; gap: 6px; padding: 7px 8px; border-radius: 10px; background: #ffffff08; font-size: 13px; }
-.nr-list li.me { background: linear-gradient(90deg, #4a2a7a, #2a1745); box-shadow: inset 0 0 0 1px #9b5cff; }
-.nr-list li > b { text-align: center; color: #ffd36b; } .nr-list li > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .nr-list li > u { text-decoration: none; font-weight: 900; min-width: 54px; text-align: right; }
-.nr-list li > s { text-decoration: none; font-size: 11px; font-weight: 900; text-align: right; }
-.nr-list em { --kc: #6b5a8a; font-style: normal; font-size: 11px; font-weight: 800; padding: 1px 7px; border-radius: 8px; background: color-mix(in srgb, var(--kc) 35%, #1b0f2e); color: #efe6ff; white-space: nowrap; } .nr-list em.ok { --kc: #2fbf8f; }
-.nr-hist { display: grid; gap: 3px; max-height: 40vh; overflow: auto; margin: 6px 0; } .nr-hist > div { display: grid; grid-template-columns: 34px 24px minmax(0, 1fr) auto; gap: 6px; align-items: center; font-size: 13px; padding: 4px 6px; border-radius: 8px; background: #f4eefc; }
-.nr-hist span.up { color: #1d9a62; font-weight: 800; } .nr-hist span.dn { color: #d23a4c; font-weight: 800; } .nr-hist span.gold { color: #b07a10; font-weight: 900; } .nr-hist u { text-decoration: none; color: #6f6283; font-size: 12px; }
-.nr-ic { background: linear-gradient(135deg, #6b2fbf, #e0a83a) !important; color: #fff !important; }
+.nr-sc { flex: none; display: grid; justify-items: center; min-width: 92px; padding: 4px 10px; border-radius: 12px; background: #efe6d2; border: 2px solid #b9ab8e; }
+.nr-sc small { font-size: 11.5px; font-weight: 800; color: #6b6355; } .nr-sc b { font-size: 24px; font-weight: 900; line-height: 1.1; } .nr-sc em { font-style: normal; font-size: 12.5px; font-weight: 900; } .nr-sc em.up { color: #1f9a5a; } .nr-sc em.dn { color: #d23a3a; }
+.nr-me { align-items: stretch; }
+.nr-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; min-width: min(460px, 100%); } .nr-cards.fin { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.nr-card { --kc: #9b5cff; position: relative; display: grid; justify-items: center; align-content: start; gap: 2px; padding: 10px 6px 8px; border-radius: 14px; border: 2.5px solid var(--ink); background: linear-gradient(180deg, color-mix(in srgb, var(--kc) 22%, #fff), #fffaf0); cursor: pointer; text-align: center; touch-action: manipulation; transition: transform .12s; min-width: 0; }
+.nr-card > i { font-style: normal; font-size: 28px; line-height: 1.1; } .nr-card > b { font-size: 16px; font-weight: 900; } .nr-card > small { font-size: 11.5px; font-weight: 700; color: #6b6355; line-height: 1.3; }
+.nr-card.on { transform: translateY(-4px); background: linear-gradient(180deg, color-mix(in srgb, var(--kc) 55%, #fff), color-mix(in srgb, var(--kc) 18%, #fff)); box-shadow: 0 0 0 3px var(--kc); }
+.nr-card.dis { opacity: .4; cursor: default; filter: grayscale(.6); }
+.nr-i { margin-top: 4px; padding: 1px 10px; border-radius: 99px; border: 1.5px solid #b9ab8e; background: #fff; font: inherit; font-size: 11px; font-weight: 800; color: #6b6355; cursor: pointer; }
+.k-safe { --kc: #2fbf8f; } .k-risk { --kc: #9b5cff; } .k-fate, .k-go { --kc: #f0a020; } .k-keep { --kc: #4a9be8; }
+.nr-go { font-size: 22px; } .nr-go.done { font-size: 17px; }
+.nr-wait { display: grid; place-items: center; min-height: 64px; padding: 0 16px; font-weight: 800; font-size: 15px; color: #5a4e3c; }
+.nr-odds { position: absolute; inset: 0; z-index: 9; display: grid; place-items: center; background: rgba(18,12,8,.35); pointer-events: auto; }
+.nr-odds > div { min-width: 220px; padding: 12px 16px; background: rgba(255,252,244,.98); border: 2.5px solid var(--ink); border-radius: 16px; box-shadow: var(--shadow); display: grid; gap: 4px; }
+.nr-odds h5 { margin: 0 0 4px; font-size: 15px; } .nr-odds p { margin: 0; display: flex; justify-content: space-between; gap: 18px; font-size: 14px; font-weight: 800; }
+.nr-odds p span.up { color: #1f9a5a; } .nr-odds p span.dn { color: #d23a3a; } .nr-odds p span.gold { color: #c77a00; } .nr-odds small { text-align: center; color: #9a8f7c; font-size: 11.5px; margin-top: 4px; }
+.nr-hist { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 10px; } .nr-hist span { font-size: 12.5px; font-weight: 800; padding: 2px 7px; border-radius: 8px; background: #efe6d2; } .nr-hist span b { margin-right: 3px; color: #8a7a60; }
+.nr-hist span.up { color: #1f9a5a; } .nr-hist span.dn { color: #d23a3a; } .nr-hist span.gold { color: #c77a00; }
+.nr-ic { background: radial-gradient(circle at 35% 30%, #e7d4ff, #9b5cff) !important; color: #3a1a6a !important; }
+@media (max-width: 760px) {
+  .nr-say > b, .nrpanel .nr-say > b { font-size: 14px; } .nr-res { font-size: 20px; } .nr-sc { min-width: 74px; padding: 3px 6px; } .nr-sc b { font-size: 19px; }
+  .nrpanel .nr-rd b { font-size: 28px; } .nr-cards { min-width: 0; width: 100%; gap: 6px; } .nr-card { padding: 8px 4px 6px; } .nr-card > i { font-size: 24px; } .nr-card > b { font-size: 14px; } .nr-card > small { font-size: 10.5px; }
+  .nr-go { height: 46px; }
+}
 /* 2026-12-11 사용자: 펫샵 휴대폰 기준 다시 (px-). 위 펫 카드 · 큰 누름 칸 · 2열 */
 .bs.px .bs-body { gap: 10px; }
 .px-head { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 6px 12px; align-items: center; padding: 12px; border-radius: 18px; background: linear-gradient(160deg, #fff6fb 0%, #f1e6ff 100%); border: 1.5px solid #e4d3f7; }
@@ -4579,7 +4567,7 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
       <div class="bt-box" id="btBox" hidden></div>
       <div class="hb-sk" id="raidSk" aria-label="스킬 쿨타임"></div>
     </section>
-    <section class="bgpanel" id="bgPanel" hidden aria-label="빙고 레이스"></section><section class="nr-root" id="nrRoot" hidden aria-label="넘버 러시"></section>
+    <section class="bgpanel" id="bgPanel" hidden aria-label="빙고 레이스"></section><section class="bgpanel nrpanel" id="nrPanel" hidden aria-label="넘버 러시"></section>
     <section class="bt-pop" id="btPop" hidden aria-label="채팅 배틀"></section>
     <section class="huntbox hb2" id="huntBox" hidden aria-label="자동 사냥">
       <div class="hb-top"><div class="hb-tt"><b id="hbField">엘로아</b><small><span id="hbTime">0초</span><span class="hb-srvw"><span id="hbSrv" role="status"></span></span></small></div><span class="hb-mode" id="hbManT">자동 전투</span><button class="hbmin hbwish" id="hbWish" type="button" title="소원 분수" aria-label="소원 분수 열기">⛲</button><button class="hbmin" id="hbMin" type="button" aria-label="현황판 접기" aria-expanded="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button></div>
@@ -6865,7 +6853,7 @@ const pxR = v => Math.round(v * DPR) / DPR;
 function follow(dt, mw, mh, x0 = 0, y0 = 0) {
   const vw = W / S.zoom, vh = H / S.zoom;
   let tx = me.x, ty = me.y - (innerWidth <= 760 ? 40 : 0) + (HT && !HT.gd ? (innerWidth <= 760 ? -H * .12 : H * .14) / S.zoom : 0);
-  const cov = innerWidth <= 760 && !HT && (!RD || RD.bg) ? (RD?.bg ? 420 : PAD_COVER) / S.zoom : 0, top = RD?.bg && innerWidth <= 760 ? 170 / S.zoom : 0;   // 빙고: 휴대폰은 위(부른 숫자)·아래(내 판)에 가리는 만큼 맵을 옮김   // 2026-11-20 휴대폰: 아래 창에 가려진 만큼 더 내려가 지도 맨 아래(치복동 포탈 등)가 보이게
+  const cov = innerWidth <= 760 && !HT && (!RD || RD.bg || RD.nr) ? (RD?.bg || RD?.nr ? 420 : PAD_COVER) / S.zoom : 0, top = (RD?.bg || RD?.nr) && innerWidth <= 760 ? 170 / S.zoom : 0;   // 빙고: 휴대폰은 위(부른 숫자)·아래(내 판)에 가리는 만큼 맵을 옮김   // 2026-11-20 휴대폰: 아래 창에 가려진 만큼 더 내려가 지도 맨 아래(치복동 포탈 등)가 보이게
   tx = Math.max(x0 + vw / 2, Math.min(x0 + mw - vw / 2, tx)); ty = Math.max(y0 + vh / 2 - top, Math.min(y0 + mh - vh / 2 + cov, ty));
   if (vw > mw) tx = x0 + mw / 2; if (vh > mh + cov + top) ty = y0 + (mh + cov - top) / 2;
   const k = 1 - Math.exp(-dt * 7); cam.x += (tx - cam.x) * k; cam.y += (ty - cam.y) * k;   // 프레임 간격이 달라도 똑같이 부드럽게
@@ -7941,7 +7929,7 @@ let huntBusy = false, syncT = null;
 // 보스 공격 순서는 시작 시각으로 정해져서 모두의 화면이 같음 (raidPattern). 보스 체력은 레이드 방(서버)이 1초마다 알려 줌
 let RD = null;                   // 지금 레이드 중인 상태
 const RAIDQ = { asked: 0, skew: 0, t: null, tick: null };   // asked = 이미 물어본 레이드, skew = 서버 시계 - 내 시계
-const RW = () => RD?.sa ? SA.W : RD?.jl ? JAIL.W * T : RD?.jp ? JUMPMAP.W : (RD?.bg ? BINGO.W : RD?.gd ? GOLD_DG.W : RD?.jk ? JACK.W : RAID.W) * T, RH = () => RD?.sa ? SA.H : RD?.jl ? JAIL.H * T : RD?.jp ? JUMPMAP.H : (RD?.bg ? BINGO.H : RD?.gd ? GOLD_DG.H : RD?.jk ? JACK.H : RAID.H) * T;   // 빙고 레이스 맵도 같은 자리(RD)를 씀
+const RW = () => RD?.sa ? SA.W : RD?.jl ? JAIL.W * T : RD?.jp ? JUMPMAP.W : (RD?.bg || RD?.nr ? BINGO.W : RD?.gd ? GOLD_DG.W : RD?.jk ? JACK.W : RAID.W) * T, RH = () => RD?.sa ? SA.H : RD?.jl ? JAIL.H * T : RD?.jp ? JUMPMAP.H : (RD?.bg || RD?.nr ? BINGO.H : RD?.gd ? GOLD_DG.H : RD?.jk ? JACK.H : RAID.H) * T;   // 빙고 레이스 맵도 같은 자리(RD)를 씀
 const srvNow = () => Date.now() + RAIDQ.skew;
 const DRAGON = () => ({ x: RW() / 2, y: 9 * T });   // 드래곤 발 (가운데 위)
 const DMOUTH = 4.6 * T;   // 발에서 입까지 높이 (불 뿜는 곳)
@@ -8487,6 +8475,7 @@ async function leaveRaid() {
   if (RD?.jl) return jlLeave();
   if (RD?.jp) return jpLeave();
   if (RD?.bg) return bgLeave();
+  if (RD?.nr) return nrLeave();   // 2026-12-11
   if (RD?.jk) return jkLeave();
   if (RD?.gd) return gdLeave();
   if (!RD) return;
@@ -8910,21 +8899,30 @@ function exitBingo() {
   exitRaid();
 }
 // ───── 🔢 넘버 러시 (2026-12-11 사용자 기획서, 지금은 개발자만 열 수 있음) ─────
-// 빙고 레이스와 같은 흐름: 개발자가 열면 2분 모집 → 신청한 사람은 시작할 때 넘버 러시 화면으로 (RD = { nr: true }, 화면 전체를 덮는 카드 판 #nrRoot)
-// 라운드마다 카드 고르기 → 확정 → 선택 · 기호 · 숫자 · 점수 차례로 공개 (서버가 정한 결과를 sAt부터 시간에 맞춰 보여 줌). 10라운드 = 점수 확정 / 운명에 맡기기
+// 빙고 레이스와 같은 형식: 개발자가 열면 2분 모집 → 신청한 사람은 시작할 때 빙고 레이스 맵으로 (김치복이 진행, 걸어 다니기는 꾸밈)
+// 화면 위에 팝업 패널(#nrPanel, 빙고와 같은 크림색 판): 위 = 라운드 · 내 점수 / 오른쪽 = 순위 / 아래 = 카드 고르기 · 확정
+// 공개는 서버가 정한 결과를 sAt부터 시간에 맞춰: 선택(머리 위 카드) → 기호 → 숫자(머리 위 숫자) → 점수 · 순위. 10라운드 = 점수 확정 / 운명에 맡기기
 const NRQ = { open: 0, at: 0, joined: 0, busy: false, tick: null, asked: 0 };   // open = 판 번호(처음 정한 시작 시각) · at = 실제 시작 (개발자 '바로 시작'이면 당겨짐)
 const NR_TTL = '🔢 넘버 러시 모집! · ';
 const nrMine = () => { try { return +localStorage.getItem('cbt-nrush') || 0; } catch { return 0; } };
 const nrSetMine = v => { try { v ? localStorage.setItem('cbt-nrush', String(v)) : localStorage.removeItem('cbt-nrush'); } catch {} };
 const NR_KI = { safe: '🛡️', risk: '🎲', fate: '🔮', keep: '🔒', go: '🔮' };
-const nrKN = k => (k === 'keep' ? '점수 확정' : k === 'go' ? '운명에 맡기기' : NR_KINDS[k]?.n || '');
+const nrKN = k => (k === 'keep' ? '점수 확정' : k === 'go' ? '운명에 맡기기' : { safe: '안정', risk: '모험', fate: '운명' }[k] || '');
 const nrOpTxt = (o, v) => (o === '=' ? '확정' : o === '+' || o === '−' ? `${o}${nf(v)}` : `${o}${v}`);
+const nrCls = (o, v) => (o === '+' || (o === '×' && v > 1) ? (o === '×' && v >= 5 ? 'gold' : 'up') : o === '×' && v === 1 || o === '=' ? 'eq' : 'dn');
+// 카드 한 줄 설명 (확률표는 ⓘ를 눌러야 보임)
+function nrShort(r, k, s) {
+  if (k === 'keep') return `${nf(s)}점 그대로`;
+  const rows = nrRows(r, k === 'go' ? 'go' : k, s); if (!rows.length) return '3라운드부터';
+  const up = rows.filter(x => x.to > s).reduce((a, x) => a + x.p, 0), mx = rows.reduce((a, x) => (x.to > a.to ? x : a));
+  if (k === 'safe') return `늘 올라요 · 최대 ${nrOpTxt(mx.o, mx.v)}`;
+  return `${Math.round(up)}% 올라요 · 최대 ${nrOpTxt(mx.o, mx.v)}`;
+}
 async function nrCheck() {
   if (RDX() || !token || $('#app').hidden) return;
   let j; try { j = await api('/api/nrush'); } catch { return; }
-  RAIDQ.skew = j.now - Date.now();
+  RAIDQ.skew = j.now - Date.now(); NRQ.at = j.at || j.open;
   const mine = nrMine();
-  NRQ.at = j.at || j.open;
   if (mine && j.run === mine && srvNow() >= (j.at || mine)) return enterNr(mine);
   if (mine && j.last === mine) return nrClaim(mine);
   if (mine && j.run !== mine && j.last !== mine) nrSetMine(0);
@@ -8938,9 +8936,9 @@ function nrSheet() {
   bsOpen({ id: 'nrush', icon: '<span class="bg-ic nr-ic">N</span>', name: '넘버 러시' }, {
     tag: '카드를 골라 점수를 키우는 10라운드 승부',
     body: `<div class="rq-hero"><div class="rq-time"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16" class="bg"/><circle cx="18" cy="18" r="16" class="fg" id="nrRing" stroke-dasharray="${ring(left())}"/></svg><b id="nrLeft">${left()}</b><small>초 남음</small></div>
-        <div class="rq-who"><b id="nrJoined">${NRQ.joined}명</b><span>참여 중</span><em>${mine ? '✅ 참여 신청 완료! 모집이 끝나면 넘버 러시로 가요' : '모두 같이 해요!'}</em></div></div>
-      <div class="rq-rew"><span>🟡<b>1위 50 · 2위 40 · 3위 30개</b><small>11위부터 5개 · 직접 고른 라운드 ${NR.direct}번 이상</small></span></div>
-      <ul class="rq-tips"><li>🛡️ <b>안정</b>은 늘 오르고, 🎲 <b>모험</b>은 오르거나 내리고, 🔮 <b>운명</b>은 크게 흔들려요 (3라운드부터)</li><li>🃏 라운드마다 8초 안에 고르고 <b>확정</b>. 안 고르면 안정 카드</li><li>🏁 10라운드: 점수를 확정할지, 운명에 맡길지!</li></ul>`,
+        <div class="rq-who"><b id="nrJoined">${NRQ.joined}명</b><span>참여 중</span><em>${mine ? '✅ 참여 신청 완료! 모집이 끝나면 넘버 러시 맵으로 가요' : '모두 같이 해요!'}</em></div></div>
+      <div class="rq-rew"><span>🟡<b>1위 50 · 2위 40 · 3위 30개</b><small>11위부터 5개</small></span></div>
+      <ul class="rq-tips"><li>🛡️ <b>안정</b>은 늘 오르고, 🎲 <b>모험</b>은 오르거나 내리고, 🔮 <b>운명</b>은 크게 흔들려요</li><li>🃏 라운드마다 고르고 <b>확정!</b> (8초 안에 안 고르면 안정)</li><li>🏁 10라운드: 점수를 지킬지, 운명에 맡길지</li></ul>`,
     foot: mine ? `<div class="bs-two">${bbtn('no', '닫기', '', { main: true })}</div>` : `<div class="bs-two">${bbtn('no', '나중에')}${bbtn('join', '🔢 참여하기', '시작할 때 데려가요', { main: true })}</div>`,
     ready: () => {
       clearInterval(NRQ.tick);
@@ -8964,7 +8962,7 @@ setInterval(nrChip, 1000);
 setInterval(async () => { if (!NRQ.open || RD || SV.on || document.visibilityState !== 'visible') return; try { const j = await api('/api/nrush'); if (j.open === NRQ.open) { NRQ.joined = j.joined || 0; NRQ.at = j.at || NRQ.at; } } catch {} }, 3000);   /* at = 개발자가 '바로 시작'으로 당겼을 때 */
 async function nrJoin(start) {
   if (RDX() || NRQ.busy) return; NRQ.busy = true;
-  try { const j = await api('/api/nrush/join', { start }); took(j); jobQuitMsg(j.jobQuit); NRQ.joined = j.nrush?.n || NRQ.joined; nrSetMine(start); closeModal(); toast('✅ 넘버 러시 참여 신청! 시작하면 넘버 러시로 가요'); nrChip(); }
+  try { const j = await api('/api/nrush/join', { start }); took(j); jobQuitMsg(j.jobQuit); NRQ.joined = j.nrush?.n || NRQ.joined; nrSetMine(start); closeModal(); toast('✅ 넘버 러시 참여 신청! 시작하면 넘버 러시 맵으로 가요'); nrChip(); }
   catch (x) { toastErr(x); } finally { NRQ.busy = false; }
 }
 async function enterNr(start) {
@@ -8975,15 +8973,20 @@ async function enterNr(start) {
   if (!(await saveHuntBeforeTravel())) return;
   gatherRemember(1);
   if (me.room) toTown();
-  closeModal(); closePanel(); nrSetMine(start); sfx('warp');
+  loadArt('bingo-bg'); sfx('warp');
+  closeModal(); closePanel(); nrSetMine(start);
   if (me.fz) netSend({ t: 'fish', s: 0 });
-  GA = null; me.tool = null; me.fz = null; me.brag = null; me.bubble = null; me.then = null;
-  RD = { nr: true, start, back: { x: me.x, y: me.y }, ps: new Map(), my: { k: '', c: 0, h: [] }, round: 0, ph: 'wait', pEnd: 0, sAt: 0, res: null, fin: null, ws: null, tries: 0, hi: false, ended: false, uiT: 0, stg: -1 };
-  document.body.classList.add('hunting', 'raiding', 'nrushing'); setPlace('넘버 러시');
-  const el = $('#nrRoot'); el.hidden = false; el.innerHTML = '';
+  GA = null; me.tool = null; me.toolW = undefined; me.toolT = 0; me.toolBusy = false; me.fz = null; me.brag = null; me.bubble = null; me.then = null; me.afterLand = null;
+  RD = { nr: true, start, back: { x: me.x, y: me.y }, ps: new Map(), host: null, my: { k: '', c: 0, h: [] }, round: 0, ph: 'wait', pEnd: 0, sAt: 0, res: null, fin: null, ws: null, tries: 0, hi: false, ended: false,
+    floats: [], parts: [], fx: [], goal: null, sendT: 0, shake: 0, flash: 0, uiT: 0, stg: -1, odds: '', hostSay: '', hostSayT: 0 };
+  me.x = BGW() * (.2 + Math.random() * .6); me.y = BGH() * .8; me.path = []; me.moving = false; me.sit = -1; cam = { x: me.x, y: me.y };
+  S.zoom = PHONE ? Math.max(raidFit(), Math.min(1, (H - 420) / BGH())) : raidFit();
+  document.body.classList.add('hunting', 'raiding', 'bingoing', 'nrushing'); $('#raidBox').hidden = false; setPlace('넘버 러시'); $('#raidTitle').textContent = '🔢 넘버 러시'; $('#raidSk').hidden = true;
+  const el = $('#nrPanel'); el.hidden = false; el.innerHTML = ''; el.dataset.h = '';
+  requestAnimationFrame(() => { const rb = $('#raidBox').getBoundingClientRect(); el.style.setProperty('--bgtop', Math.round(rb.bottom + 6) + 'px'); });
   netSend({ t: 'hunt', on: true });
   nrConnect(); nrUi(true);
-  if (srvNow() < start + 3000) raceSplash([[RACE_IMG.start, 1200]]);
+  if (srvNow() < (NRQ.at || start) + 3000) raceSplash([[RACE_IMG.start, 1200]]);
 }
 function nrConnect() {
   if (!RD?.nr) return;
@@ -8994,81 +8997,127 @@ function nrConnect() {
   ws.onclose = ev => { if (RD?.nr && RD.ws === ws && !RD.ended && ev.code !== 4403 && RD.tries++ < 8) setTimeout(nrConnect, 1500); };
 }
 const nrSend = o => { if (RD?.hi && RD.ws?.readyState === 1) RD.ws.send(JSON.stringify(o)); };
-function nrPs(list) {   // [id, 점수, 순위, 확정] 또는 {id, n, look, s, r, c, o}
-  for (const p of list || []) { const o = Array.isArray(p) ? { id: p[0], s: p[1], r: p[2], c: p[3] } : p; const a = RD.ps.get(o.id); RD.ps.set(o.id, { ...(a || {}), ...o }); }
+function nrPs(list) {   // [id, 점수, 순위, 확정] 또는 {id, n, look, x, y, s, r, c, o}
+  for (const p of list || []) {
+    const o = Array.isArray(p) ? { id: p[0], s: p[1], r: p[2], c: p[3] } : p, a = RD.ps.get(o.id);
+    if (!a) RD.ps.set(o.id, { ...(o.look || {}), name: o.n, id: o.id, n: o.n, s: o.s, r: o.r, c: o.c, o: o.o, x: o.x ?? BGW() / 2, y: o.y ?? BGH() * .8, tx: o.x ?? BGW() / 2, ty: o.y ?? BGH() * .8, dir: 1, seed: (o.id % 17) * .37, moving: false });
+    else { a.s = o.s; a.r = o.r; a.c = o.c; if (o.x != null) { a.tx = o.x; a.ty = o.y; } }
+  }
 }
 function nrMsg(m) {
   if (!RD?.nr) return;
   if (m.now) RAIDQ.skew = m.now - Date.now();
   if (m.t === 'gone') { nrClaimTry(true); return; }
   const take = () => { if (m.at) RD.at = m.at; RD.round = m.round; RD.ph = m.ph; RD.pEnd = m.pEnd; RD.sAt = m.sAt; RD.res = m.res; RD.fin = m.fin; };
-  if (m.t === 'hi') { RD.hi = true; nrPs(m.ps); RD.my = m.my || RD.my; take(); }
-  if (m.t === 'rd') { nrPs(m.ps); take(); RD.my.k = ''; RD.my.c = 0; RD.stg = -1; sfx('pop'); }
-  if (m.t === 'cf') { const o = RD.ps.get(m.id); if (o) o.c = 1; }
-  if (m.t === 'rv') { RD.prev = new Map([...RD.ps].map(([id, o]) => [id, { ...o }])); nrPs(m.ps); take(); RD.stg = -1; const mine = m.res?.find(x => x[0] === me.uid); if (mine) RD.my.h = [...(RD.my.h || []), { r: m.round, k: mine[1], o: mine[2], v: mine[3], nm: mine[4], f: mine[5], t: mine[6] }]; }
+  if (m.t === 'hi') {
+    if (m.host) RD.host = { ...m.host, name: m.host.n, x: BGW() * BINGO_HOST.x, y: BGH() * BINGO_HOST.y, dir: 1, seed: .3, moving: false };
+    RD.hi = true; nrPs(m.ps); RD.my = m.my || RD.my; take();
+    const mp = RD.ps.get(me.uid); if (mp) { me.x = mp.x; me.y = mp.y; cam = { x: me.x, y: me.y }; RD.ps.delete(me.uid); RD.meP = mp; }
+  }
+  if (m.t === 'pos') for (const [id, x, y] of m.ps || []) { const o = RD.ps.get(id); if (o && id !== me.uid) { o.tx = x; o.ty = y; } }
+  if (m.t === 'rd') { nrPs(m.ps); take(); RD.my.k = ''; RD.my.c = 0; RD.stg = -1; RD.odds = ''; sfx('pop'); RD.hostSay = `${m.round}라운드 · ${NR_NAMES[m.round - 1]}!`; RD.hostSayT = 2.6; for (const o of RD.ps.values()) o.bubble = null; }
+  if (m.t === 'cf') { const o = m.id === me.uid ? RD.meP : RD.ps.get(m.id); if (o) o.c = 1; }
+  if (m.t === 'rv') { nrPs(m.ps); take(); RD.stg = -1; const mine = m.res?.find(x => x[0] === me.uid); if (mine) RD.my.h = [...(RD.my.h || []), { r: m.round, k: mine[1], o: mine[2], v: mine[3], nm: mine[4], f: mine[5], t: mine[6] }]; RD.hostSay = m.round >= NR.rounds ? '하위 순위부터 공개해요!' : '공개!'; RD.hostSayT = 2; }
   if (m.t === 'end') { nrPs(m.ps); nrEnd(); }
+  if (RD.ps.has(me.uid)) { RD.meP = { ...(RD.meP || {}), ...RD.ps.get(me.uid) }; RD.ps.delete(me.uid); }
   nrUi(true);
 }
 function nrPick(k) { if (!RD?.nr || RD.ph !== 'pick' || RD.my.c) return; RD.my.k = k; nrSend({ t: 'k', k }); sfx('click'); nrUi(true); }
-function nrConfirm() { if (!RD?.nr || RD.ph !== 'pick' || RD.my.c || !RD.my.k) return; RD.my.c = 1; nrSend({ t: 'c' }); const o = RD.ps.get(me.uid); if (o) o.c = 1; sfx('pop'); nrUi(true); }
-// 공개 단계: 일반 = 0 선택 · 1 기호 · 2 숫자 · 3 점수 (NR.show 초) / 최종 = 묶음 순서대로 (몇 묶음까지 공개됐는지)
+function nrConfirm() { if (!RD?.nr || RD.ph !== 'pick' || RD.my.c || !RD.my.k) return; RD.my.c = 1; nrSend({ t: 'c' }); if (RD.meP) RD.meP.c = 1; sfx('pop'); nrUi(true); }
+// 공개 단계: 일반 = 0 선택 · 1 기호 · 2 숫자 · 3 점수 / 최종 = 공개된 묶음 수
 function nrStage(t) {
   if (RD.ph !== 'show') return -1;
   const e = (t - RD.sAt) / 1000;
   if (!RD.fin) { let a = 0; for (let i = 0; i < NR.show.length; i++) { a += NR.show[i]; if (e < a) return i; } return 3; }
-  let a = 0, n = 0; for (const g of RD.fin) { a += g.length > 1 ? NR.fin.group : NR.fin.solo; if (e >= a - (g.length > 1 ? NR.fin.group : NR.fin.solo) * .45) n++; else break; } return n;   // 묶음이 반쯤 지나면 그 묶음 결과가 보임
+  let a = 0, n = 0; for (const g of RD.fin) { const d = g.length > 1 ? NR.fin.group : NR.fin.solo; a += d; if (e >= a - d * .45) n++; else break; } return n;
+}
+const nrHidden = (id, stg) => { if (!RD.fin) return stg < 3; const gi = RD.fin.findIndex(g => g.includes(id)); return gi < 0 || gi >= stg; };
+const nrPerson = id => (id === me.uid ? me : RD.ps.get(id));
+// 공개 단계가 바뀔 때 맵 위 머리 위 연출 (카드 → 숫자)
+function nrStageFx(stg) {
+  const res = RD.res || [];
+  if (!RD.fin) {
+    if (stg === 0) for (const x of res) { const p = nrPerson(x[0]); if (p) p.bubble = { text: NR_KI[x[1]] + ' ' + nrKN(x[1]), until: performance.now() + 3200 }; }
+    if (stg === 2) for (const x of res) { const p = nrPerson(x[0]); if (!p) continue; const c = nrCls(x[2], x[3]); bgFloat(p.x, p.y - 70, `${x[4] ? x[4] + ' ' : ''}${nrOpTxt(x[2], x[3])}`, c === 'gold' ? '#ffd166' : c === 'up' ? '#7ee8a8' : c === 'dn' ? '#ff7b7b' : '#fff', x[0] === me.uid ? 24 : 17); if (x[2] === '×' && (x[3] >= 5 || !x[3])) bgBurst(p.x, p.y - 40, x[3] ? '#ffd166' : '#ff6b6b', 20); }
+    if (stg === 2) sfx(res.some(x => x[2] === '×' && x[3] >= 5) ? 'win' : 'pop'); if (stg === 3) sfx('coin');
+  } else if (stg > 0) {
+    const g = RD.fin[stg - 1] || []; for (const id of g) { const x = res.find(q => q[0] === id), p = nrPerson(id); if (!x || !p) continue; const c = nrCls(x[2], x[3]); bgFloat(p.x, p.y - 70, `${x[4] ? x[4] + ' ' : ''}${nrOpTxt(x[2], x[3])}`, c === 'gold' ? '#ffd166' : c === 'up' ? '#7ee8a8' : c === 'dn' ? '#ff7b7b' : '#fff', 20); if (x[2] === '×' && (x[3] >= 5 || !x[3])) bgBurst(p.x, p.y - 40, x[3] ? '#ffd166' : '#ff6b6b', 24); }
+    sfx(g.length > 1 ? 'pop' : 'coin'); const lead = res.filter(x => !nrHidden(x[0], stg)).reduce((a, x) => (!a || x[6] > a[6] ? x : a), null); if (lead) { RD.hostSay = `지금 1위 ${nrPerson(lead[0])?.name || ''}!`; RD.hostSayT = 2.2; }
+  }
 }
 function nrUpdate(dt) {
+  const D = derive();
+  RD.shake *= Math.exp(-10 * dt); RD.flash = Math.max(0, RD.flash - dt); RD.hostSayT = Math.max(0, (RD.hostSayT || 0) - dt);
+  for (const p of RD.parts) { p.t += dt; p.vy += 300 * dt; p.x += p.vx * dt; p.y += p.vy * dt; } RD.parts = RD.parts.filter(p => p.t < p.life);
+  for (const f of RD.floats) f.t += dt; RD.floats = RD.floats.filter(f => f.t < 1.6);
+  for (const o of RD.ps.values()) { const dx = o.tx - o.x, dy = o.ty - o.y, d = Math.hypot(dx, dy), sp = Math.max(170, d * 2.2) * dt; if (d > 1) { const k = Math.min(1, sp / d); o.x += dx * k; o.y += dy * k; o.moving = true; if (Math.abs(dx) > 2) o.dir = dx < 0 ? -1 : 1; } else o.moving = false; }
+  const sd = steerDir(); let vx = 0, vy = 0; const sp = 165 * D.spd;
+  if (sd) { const l = Math.hypot(sd[0], sd[1]) || 1; vx = sd[0] / l; vy = sd[1] / l; RD.goal = null; }
+  else if (RD.goal) { const dx = RD.goal.x - me.x, dy = RD.goal.y - me.y, d = Math.hypot(dx, dy); if (d < 4) RD.goal = null; else { vx = dx / d; vy = dy / d; } }
+  if (vx || vy) { me.x = Math.max(BGW() * BINGO_WALK.x0, Math.min(BGW() * BINGO_WALK.x1, me.x + vx * sp * dt)); me.y = Math.max(BGH() * BINGO_WALK.y0, Math.min(BGH() * BINGO_WALK.y1, me.y + vy * sp * dt)); me.moving = true; if (Math.abs(vx) > .15) me.dir = vx < 0 ? -1 : 1; } else me.moving = false;
+  if (!RD.ended && (RD.sendT -= dt) <= 0) { RD.sendT = .5; nrSend({ t: 'p', x: Math.round(me.x), y: Math.round(me.y) }); }
   if ((RD.uiT -= dt) <= 0) { RD.uiT = .1; nrUi(); }
   if (!RD.ended && RD.ph === 'show' && RD.round >= NR.rounds && RD.fin && srvNow() > RD.sAt + nrFinalSec(RD.fin) * 1000 + 5000 && (RD.endT = (RD.endT || 0) + dt) > 3) { RD.endT = 0; nrClaimTry(); }
 }
-function nrRender() { ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = '#120a1f'; ctx.fillRect(0, 0, W, H); }
+function nrRender(now) {
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = '#7bb35a'; ctx.fillRect(0, 0, W, H);
+  const z = S.zoom, sh = SHK(RD.shake), ox = pxR(W / 2 - cam.x * z + (Math.random() - .5) * 2 * sh), oy = pxR(H / 2 - cam.y * z + (Math.random() - .5) * 2 * sh);
+  ctx.setTransform(DPR * z, 0, 0, DPR * z, ox * DPR, oy * DPR);
+  if (ART['bingo-bg']) ctx.drawImage(ART['bingo-bg'], 0, 0, BGW(), BGH()); else { ctx.fillStyle = '#efe1c8'; ctx.fillRect(0, 0, BGW(), BGH()); }
+  const vw2 = W / z / 2 + 60, vh2 = H / z / 2 + 90, inV = o => Math.abs(o.x - cam.x) < vw2 && Math.abs(o.y - cam.y) < vh2, others = [...RD.ps.values()].filter(inV), list = [];
+  if (RD.host) list.push({ y: RD.host.y, f: () => drawChar(ctx, RD.host.x, RD.host.y + 6, RD.host, clock * .8 + RD.host.seed) });
+  for (const o of others) list.push({ y: o.y, f: () => drawChar(ctx, o.x, o.y + 6, o, clock + o.seed) });
+  list.push({ y: me.y, f: () => drawChar(ctx, me.x, me.y + 6, me, clock) });
+  list.sort((a, b) => a.y - b.y).forEach(o => o.f());
+  for (const p of RD.parts) { ctx.globalAlpha = Math.max(0, 1 - p.t / p.life); ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.s, 0, 7); ctx.fill(); } ctx.globalAlpha = 1;
+  if (RD.host) { const hs = RD.hostSayT > 0 ? RD.hostSay : RD.ph === 'wait' ? '넘버 러시에 온 걸 환영해요!' : ''; RD.host.bubble = hs ? { text: hs, until: now + 1000 } : null; nameTag(RD.host, now); }
+  for (const o of others) nameTag(o, now);
+  nameTag(me, now);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (const f of RD.floats) { ctx.globalAlpha = Math.min(1, (1.6 - f.t) * 2.5) * DMA(); ctx.font = `900 ${f.size}px "IBM Plex Sans KR", sans-serif`; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(31,42,58,.9)'; const y = f.y - f.t * 26; ctx.strokeText(f.text, f.x, y); ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, y); }
+  ctx.globalAlpha = 1;
+}
 function nrUi(force) {
-  const el = $('#nrRoot'); if (!el || !RD?.nr) return;
+  const el = $('#nrPanel'); if (!el || !RD?.nr) return;
   const t = srvNow(), stg = nrStage(t), fin = RD.round >= NR.rounds;
-  if (stg !== RD.stg) { force = true; if (RD.ph === 'show' && !fin && stg >= 1) sfx(stg === 1 ? 'click' : stg === 2 ? 'pop' : 'coin'); if (fin && stg > (RD.stg || 0)) sfx('pop'); RD.stg = stg; }
-  // 시간 막대 · 남은 초 (매번)
-  const tm = RD.ph === 'pick' ? Math.max(0, (RD.pEnd - t) / 1000) : RD.ph === 'wait' ? Math.max(0, ((RD.at || RD.start) + NR.intro * 1000 - t) / 1000) : 0;
-  const tb = el.querySelector('.nr-tbar i'); if (tb) tb.style.width = `${RD.ph === 'pick' ? Math.min(100, tm / NR.pick * 100) : 0}%`;
-  const ts = el.querySelector('.nr-tsec'); if (ts) ts.textContent = RD.ph === 'pick' || RD.ph === 'wait' ? `${Math.ceil(tm)}초` : RD.ph === 'show' ? '공개' : '';
+  if (stg !== RD.stg) { if (RD.ph === 'show') nrStageFx(stg); RD.stg = stg; force = true; }
+  // 위 상자(#raidBox): 남은 시간 막대
+  const tl = RD.ph === 'pick' ? Math.max(0, (RD.pEnd - t) / 1000) : RD.ph === 'wait' ? Math.max(0, ((RD.at || RD.start) + NR.intro * 1000 - t) / 1000) : 0;
+  $('#raidHp').style.width = `${RD.ph === 'pick' ? Math.min(100, tl / NR.pick * 100).toFixed(1) : 0}%`;
+  $('#raidHpT').textContent = RD.ph === 'pick' ? `${Math.ceil(tl)}초 남음` : RD.ph === 'wait' ? `${Math.ceil(tl)}초 뒤 시작` : RD.ph === 'show' ? '공개 중' : '끝!';
+  $('#raidN').textContent = `${RD.ps.size + 1}명`; $('#raidMsg').textContent = RD.round ? `${RD.round} / ${NR.rounds} 라운드` : '';
   if (!force) return;
-  const meP = RD.ps.get(me.uid) || {}, res = RD.res || [], R = new Map(res.map(x => [x[0], x]));
-  const myS = RD.ph === 'show' && R.has(me.uid) && (fin ? !nrHidden(me.uid, stg) : stg < 3) ? R.get(me.uid)[5] : meP.s ?? NR.start;
-  const myR = RD.ph === 'show' && (fin ? nrHidden(me.uid, stg) : stg < 3) ? R.get(me.uid)?.[7] || meP.r : meP.r;
-  const lastH = (RD.my.h || []).slice(-1)[0], dlt = lastH && !(RD.ph === 'show' && (fin ? nrHidden(me.uid, stg) : stg < 3)) ? lastH.t - lastH.f : null;
-  const top = `<header class="nr-top"><div><b class="nr-logo">NUMBER RUSH</b><small>${RD.round ? `${RD.round} / ${NR.rounds} 라운드 · ${NR_NAMES[RD.round - 1]}` : '곧 시작해요'}</small></div><span class="nr-tsec"></span><button type="button" class="nr-x" data-x="leave" aria-label="나가기">✕</button><div class="nr-tbar"><i></i></div></header>
-    <section class="nr-me"><div><small>내 순위</small><b>${myR ? `${myR}위` : '-'}</b></div><div class="nr-sc"><small>내 점수</small><b>${nf(myS)}</b>${dlt != null && dlt !== 0 ? `<em class="${dlt > 0 ? 'up' : 'dn'}">${dlt > 0 ? '+' : ''}${nf(dlt)}</em>` : ''}</div><div><small>참가</small><b>${RD.ps.size}명</b></div></section>`;
-  let mid = '';
-  if (RD.ph === 'wait') mid = `<div class="nr-wait"><b>곧 1라운드가 시작돼요</b><small>카드를 골라 점수를 키우고, 마지막에 1위를 노려요!</small></div>`;
-  else if (RD.ph === 'pick') {
-    const ks = fin ? ['keep', 'go'] : ['safe', 'risk', 'fate'], s = meP.s ?? NR.start;
-    mid = `<div class="nr-cards${fin ? ' fin' : ''}">${ks.map(k => { const dis = !fin && k === 'fate' && !nrCanFate(RD.round), rows = k === 'keep' ? [] : nrRows(RD.round, fin ? 'go' : k, s), on = RD.my.k === k;
-        return `<button type="button" class="nr-card k-${k}${on ? ' on' : ''}${dis ? ' dis' : ''}" ${dis || RD.my.c ? 'disabled' : `data-x="k:${k}"`}><i>${NR_KI[k]}</i><b>${nrKN(k)}</b>${k === 'keep' ? `<small class="nr-keep">${nf(s)}점 그대로 최종 점수</small>` : dis ? '<small>3라운드부터</small>' : `<ul>${rows.map(x => `<li><span>${x.nm ? x.nm + ' ' : ''}${nrOpTxt(x.o, x.v)}</span><u>${nf(x.to)}</u><s>${x.p}%</s></li>`).join('')}</ul>`}</button>`; }).join('')}</div>
-      <button type="button" class="nr-ok${RD.my.c ? ' done' : ''}" data-x="ok" ${!RD.my.k || RD.my.c ? 'disabled' : ''}>${RD.my.c ? '✅ 확정! 다른 사람을 기다려요' : RD.my.k ? `${NR_KI[RD.my.k]} ${nrKN(RD.my.k)} 확정` : '카드를 골라 주세요'}</button>`;
-  } else if (RD.ph === 'show') {
-    const x = R.get(me.uid);
-    if (fin) { const hid = nrHidden(me.uid, stg); mid = `<div class="nr-rev fin">${x ? `<div class="nr-big k-${x[1]}"><i>${NR_KI[x[1]]}</i><b>${nrKN(x[1])}</b>${hid ? '<strong class="q">?</strong><small>차례를 기다리는 중…</small>' : `<strong class="${nrCls(x)}">${x[4] ? x[4] + ' ' : ''}${nrOpTxt(x[2], x[3])}</strong><small>${nf(x[5])} → <b>${nf(x[6])}</b></small>`}</div>` : ''}${nrLead(stg)}</div>`; }
-    else mid = `<div class="nr-rev">${x ? `<div class="nr-big k-${x[1]}"><i>${NR_KI[x[1]]}</i><b>${nrKN(x[1])}</b><strong class="${stg >= 2 ? nrCls(x) : ''}">${stg < 1 ? '?' : stg < 2 ? x[2] + ' ?' : nrOpTxt(x[2], x[3])}</strong><small>${stg >= 3 ? `${nf(x[5])} → <b>${nf(x[6])}</b>` : '　'}</small></div>` : ''}${nrHot(stg)}</div>`;
-  } else mid = `<div class="nr-wait"><b>결과를 정리하는 중…</b></div>`;
-  // 순위 목록
-  const rows = [...RD.ps.values()].map(o => { const x = R.get(o.id), hide = RD.ph === 'show' && x && (fin ? nrHidden(o.id, stg) : stg < 3); return { o, x, s: hide ? x[5] : o.s, r: hide ? x[7] : o.r, hide, up: x && !hide ? x[7] - o.r : 0 }; }).sort((a, b) => a.r - b.r || (a.o.o || 0) - (b.o.o || 0));
-  const list = `<section class="nr-list"><h5>순위</h5><ol>${rows.map(({ o, x, s, r, hide, up }) => {
-      const chip = RD.ph === 'pick' ? (o.c ? '<em class="ok">확정</em>' : '<em>고르는 중</em>') : RD.ph === 'show' && x ? `<em class="k-${x[1]}">${NR_KI[x[1]]}${fin ? (hide ? '' : ' ' + nrOpTxt(x[2], x[3])) : stg >= 2 ? ' ' + nrOpTxt(x[2], x[3]) : stg >= 1 ? ' ' + x[2] : ''}</em>` : '';
-      return `<li class="${o.id === me.uid ? 'me' : ''}"><b>${r || '-'}</b><span>${esc(o.n || '')}</span>${chip}<u>${nf(s)}</u>${up > 0 ? `<s class="up">▲${up}</s>` : up < 0 ? `<s class="dn">▼${-up}</s>` : '<s></s>'}</li>`; }).join('')}</ol></section>`;
-  const html = top + mid + list;
-  if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; nrUi(); }
+  const mp = RD.meP || {}, res = RD.res || [], R = new Map(res.map(x => [x[0], x])), x = R.get(me.uid), hid = RD.ph === 'show' && x && nrHidden(me.uid, stg);
+  const myS = hid ? x[5] : mp.s ?? NR.start, myR = hid ? x[7] : mp.r, lastH = (RD.my.h || []).slice(-1)[0], dlt = lastH && !hid && RD.ph !== 'pick' ? lastH.t - lastH.f : null;
+  // 위 판: 라운드 원 + 단계 글 + 내 점수
+  const say = RD.ph === 'wait' ? '곧 1라운드가 시작돼요' : RD.ph === 'pick' ? (RD.my.c ? '확정! 다른 사람을 기다려요' : fin ? '점수를 지킬까, 운명에 맡길까?' : '카드를 골라 확정해요') : fin ? '하위 순위부터 차례로 공개!' : ['선택 공개', '기호 공개', '숫자 공개', '점수 반영'][Math.max(0, stg)];
+  const top = `<div class="bg-calls nr-calls"><div class="bgc-new nr-rd"><small>${RD.round ? NR_NAMES[RD.round - 1] : '준비'}</small><b>${RD.round || '-'}</b></div><div class="nr-say"><b>${say}</b>${RD.ph === 'show' && x ? `<span class="nr-res ${hid ? '' : nrCls(x[2], x[3])}">${NR_KI[x[1]]} ${hid || (!RD.fin && stg < 1) ? '?' : !RD.fin && stg < 2 ? x[2] + ' ?' : (x[4] ? x[4] + ' ' : '') + nrOpTxt(x[2], x[3])}</span>` : ''}</div>
+      <div class="nr-sc"><small>${myR ? myR + '위' : '내 점수'}</small><b>${nf(myS)}</b>${dlt ? `<em class="${dlt > 0 ? 'up' : 'dn'}">${dlt > 0 ? '+' : ''}${nf(dlt)}</em>` : ''}</div></div>`;
+  // 순위 (빙고와 같은 판)
+  const all = [...RD.ps.values(), { ...mp, id: me.uid, n: me.name || mp.n }].map(o => { const q = R.get(o.id), h = RD.ph === 'show' && q && nrHidden(o.id, stg); return { id: o.id, n: o.n || o.name, r: h ? q[7] : o.r, s: h ? q[5] : o.s, c: o.c, q, h }; }).sort((a, b) => (a.r || 99) - (b.r || 99));
+  const rank = rankHtml('🏆 순위', `${all.length}명`, all.map(o => ({ id: o.id, n: o.n, r: o.r || '-', s: `${RD.ph === 'pick' ? (o.c ? '✅ ' : '') : ''}${nf(o.s ?? NR.start)}` })), '아직 아무도 없어요');
+  // 아래 판: 카드 (한 줄 설명) + 확정 / 공개 중엔 내 결과
+  let bot;
+  if (RD.ph === 'pick') {
+    const ks = fin ? ['keep', 'go'] : ['safe', 'risk', 'fate'], s = mp.s ?? NR.start;
+    bot = `<div class="nr-cards${fin ? ' fin' : ''}">${ks.map(k => { const dis = !fin && k === 'fate' && !nrCanFate(RD.round);
+        return `<div class="nr-card k-${k}${RD.my.k === k ? ' on' : ''}${dis ? ' dis' : ''}" ${dis || RD.my.c ? '' : `data-x="k:${k}"`}><i>${NR_KI[k]}</i><b>${nrKN(k)}</b><small>${nrShort(RD.round, k, s)}</small>${k !== 'keep' && !dis ? `<button type="button" class="nr-i" data-x="odds:${k}" aria-label="확률 보기">확률</button>` : ''}</div>`; }).join('')}</div>
+      <button type="button" class="bg-go nr-go${RD.my.c ? ' done' : RD.my.k ? ' ready' : ''}" data-x="ok">${RD.my.c ? '✅ 확정' : '확정!'}</button>`;
+  } else bot = `<div class="nr-wait">${RD.ph === 'wait' ? '🃏 라운드마다 카드를 골라 점수를 키워요' : RD.ph === 'show' ? '🥁 결과를 보는 중…' : '수고했어요!'}</div>`;
+  const odds = RD.odds && RD.ph === 'pick' ? (() => { const k = RD.odds, rows = nrRows(RD.round, k === 'go' ? 'go' : k, mp.s ?? NR.start);
+    return `<div class="nr-odds" data-x="oddsx"><div><h5>${NR_KI[k]} ${nrKN(k)} 확률</h5>${rows.map(r => `<p><span class="${nrCls(r.o, r.v)}">${r.nm ? r.nm + ' ' : ''}${nrOpTxt(r.o, r.v)}</span><b>${r.p}%</b></p>`).join('')}<small>눌러서 닫기</small></div></div>`; })() : '';
+  const html = `${top}<aside class="bg-rank">${rank}</aside><div class="bg-me nr-me">${bot}</div>${odds}`;
+  if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html;
+    if (innerWidth <= 760) { const rk = el.querySelector('.bg-rank:not(.open)'), rb = $('#raidBox').getBoundingClientRect(); if (rk) el.style.setProperty('--bgtop', Math.round(Math.max(rb.bottom, rk.getBoundingClientRect().bottom) + 6) + 'px'); }   /* 휴대폰: 위 판이 순위판에 가리지 않게 그 아래로 */
+  }
 }
-const nrCls = x => (x[2] === '+' || (x[2] === '×' && x[3] > 1) ? (x[2] === '×' && x[3] >= 5 ? 'gold' : 'up') : x[2] === '×' && x[3] === 1 ? 'eq' : x[2] === '=' ? 'eq' : 'dn');
-function nrHidden(id, stg) { if (!RD.fin) return false; const gi = RD.fin.findIndex(g => g.includes(id)); return gi < 0 || gi >= stg; }
-function nrHot(stg) {   // 숫자 공개 뒤: ×5 · ×10 · ×0 같은 큰 결과 알림
-  if (stg < 2) return ''; const hot = (RD.res || []).filter(x => x[2] === '×' && (x[3] >= 5 || x[3] === 0)).slice(0, 3);
-  return hot.map(x => `<div class="nr-hot ${x[3] ? 'gold' : 'ruin'}">${x[3] ? '✨' : '💥'} ${esc(RD.ps.get(x[0])?.n || '')} ${x[4] ? x[4] + ' ' : ''}×${x[3]}!</div>`).join('');
-}
-function nrLead(stg) {   // 최종 공개: 지금까지 공개된 사람 중 임시 1위
-  const shown = (RD.res || []).filter(x => !nrHidden(x[0], stg)); if (!shown.length) return '<div class="nr-hot">🥁 하위 순위부터 공개해요…</div>';
-  const b = shown.reduce((a, x) => (x[6] > a[6] ? x : a)); return `<div class="nr-hot gold">👑 지금 1위 ${esc(RD.ps.get(b[0])?.n || '')} · ${nf(b[6])}점</div>`;
-}
-$('#nrRoot').addEventListener('click', e => { const b = e.target.closest?.('[data-x]'); if (!b || !RD?.nr) return; const x = b.dataset.x; if (x.startsWith('k:')) nrPick(x.slice(2)); else if (x === 'ok') nrConfirm(); else if (x === 'leave') nrLeave(); });
+$('#nrPanel').addEventListener('click', e => {
+  const b = e.target.closest?.('[data-x]'); if (!b || !RD?.nr) return; const x = b.dataset.x;
+  if (x.startsWith('odds:')) { e.stopPropagation(); RD.odds = x.slice(5); return nrUi(true); }
+  if (x === 'oddsx') { RD.odds = ''; return nrUi(true); }
+  if (x.startsWith('k:')) nrPick(x.slice(2)); else if (x === 'ok') nrConfirm();
+});
+$('#nrPanel').addEventListener('click', e => { if (e.target.closest?.('.bgr-more')) e.target.closest('.bg-rank')?.classList.toggle('open'); });
 async function nrClaimTry(gone) {
   if (NRQ.claiming) return; NRQ.claiming = true;
   try { const j = await api('/api/nrush'); if (j.last === RD?.start) nrEnd(); else if (gone && j.run !== RD?.start) { toast('이 넘버 러시에 들어갈 수 없어요'); nrSetMine(0); exitNr(); } else if (RD?.ws?.readyState !== 1) nrConnect(); }
@@ -9086,17 +9135,17 @@ async function nrClaim(start) {
   if (RD?.nr) exitNr(); nrSetMine(0);
   if (!j) return toast('넘버 러시 보상을 받지 못했어요');
   took(j); const r = j.nrush; logAct(`넘버 러시 ${r.rank}위 ${nf(r.score)}점 +${r.coin} 이벤트 코인`); if (r.rank === 1) emote(me, '🎉');
-  openModal(`<h3>${r.rank === 1 ? '👑 넘버 러시 우승!' : `🔢 넘버 러시 ${r.rank}위`}</h3><p>${r.n}명 중 ${r.rank}위 · 최종 <b>${nf(r.score)}점</b></p>
-    <ul class="raidinfo"><li>🟡 이벤트 코인 <b>+${r.coin}</b> <small>${r.ok ? `(가진 코인 ${fmtN(r.have)}개)` : `(직접 고른 라운드 ${r.dir}번 · ${r.need}번 이상이어야 보상)`}</small></li></ul>
-    <div class="nr-hist">${(r.h || []).map(x => `<div><b>${x.r}R</b><i>${NR_KI[x.k]}</i><span class="${nrCls([0, x.k, x.o, x.v])}">${x.nm ? x.nm + ' ' : ''}${nrOpTxt(x.o, x.v)}</span><u>${nf(x.f)} → ${nf(x.t)}</u></div>`).join('')}</div>
-    <p class="muted">📊 지금까지 ${r.plays}번 참여 · ${r.wins}번 우승</p><button class="btn main" data-close>마을로</button>`);
+  openModal(`<h3>${r.rank === 1 ? '🥇 넘버 러시 1위!' : `🔢 넘버 러시 ${r.rank}위!`}</h3><p>${r.n}명이 함께했어요 · 최종 <b>${nf(r.score)}점</b></p>
+    <ul class="raidinfo"><li>🟡 이벤트 코인 <b>+${r.coin}</b> <small>${r.ok ? `(가진 코인 ${fmtN(r.have)}개 · 이벤트 상점에서 써요)` : `(직접 고른 라운드 ${r.dir}번 · ${r.need}번 이상이어야 받아요)`}</small></li><li class="muted" style="list-style:none">📊 지금까지 넘버 러시 ${r.plays}번 참여 · ${r.wins}번 1위</li></ul>
+    <div class="nr-hist">${(r.h || []).map(q => `<span class="${nrCls(q.o, q.v)}"><b>${q.r}</b>${NR_KI[q.k]} ${nrOpTxt(q.o, q.v)}</span>`).join('')}</div>
+    <button class="btn main" data-close>마을로</button>`);
 }
 async function nrLeave() {
   if (!RD?.nr || RD.ended) return;
-  if (!(await ask('지금 나가면 이번 넘버 러시 보상은 받을 수 없어요. (남은 라운드는 안정 카드 · 점수 확정으로 처리돼요)', { title: '🚪 넘버 러시에서 나갈까요?', ok: '나가기', danger: true }))) return;
+  if (!(await ask('지금 나가면 이번 넘버 러시 보상은 받을 수 없어요.', { title: '🚪 넘버 러시에서 나갈까요?', ok: '나가기', danger: true }))) return;
   exitNr(); nrSetMine(0); toast('🚪 넘버 러시에서 나왔어요');
 }
-function exitNr() { document.body.classList.remove('nrushing'); const el = $('#nrRoot'); el.hidden = true; el.innerHTML = ''; el.dataset.h = ''; exitRaid(); }
+function exitNr() { document.body.classList.remove('nrushing', 'bingoing'); const el = $('#nrPanel'); el.hidden = true; el.innerHTML = ''; el.dataset.h = ''; $('#raidSk').hidden = false; exitRaid(); }
 // ───── 🦘 점프 레이스 (2026-11-24) ─────
 // 관리자가 열면 2분 모집 → 참가자는 모집이 끝날 때 옆모습(2D) 점프 레이스로. 좌우 이동(PC 화살표 · 휴대폰 끌기) + 점프(점프 키 · 점프 버튼)만
 // 발판은 아래에서 위로만 막힘 (밑에서 뛰어 올라가 통과). 깃발에 닿으면 중간 지점, 깃발보다 JUMPMAP.fall 아래로 떨어지면 그 깃발로. 맨 위 왕관 발판 = 완주
@@ -18290,7 +18339,7 @@ document.addEventListener('click', e => { if (!e.target.closest?.('#jobNow')) re
 $('#clsBar').addEventListener('click', async e => {
   const k = e.target.closest?.('[data-cls]')?.dataset.cls; if (k) guideMark('gCls'); if (!k || k === me.cls) return;   // 가이드: 직업 골라 보기
   if (RD?.gd) return toast('🪙 황금 던전 안에서는 직업을 바꿀 수 없어요');   // 2026-11-22
-  if (RD && !RD.bg && !RD.jk && !RD.jp && srvNow() >= RD.start - 3000) return toast('⚔️ 레이드 시작 3초 전부터는 무기를 바꿀 수 없어요');   // 2026-11-24 사용자 요청
+  if (RD && !RD.bg && !RD.nr && !RD.jk && !RD.jp && srvNow() >= RD.start - 3000) return toast('⚔️ 레이드 시작 3초 전부터는 무기를 바꿀 수 없어요');   // 2026-11-24 사용자 요청
   const j = await act('/api/class', { cls: k }); if (j) { toast(`${CLASSES[k].i} ${CLASSES[k].n}(으)로 바꿨어요 · ${WTYPES[k].n}으로 싸워요`); logAct(`클래스: ${CLASSES[k].n}`); }
 });
 $('#presetBar').addEventListener('change', e => { if (e.target.id !== 'presetSel') return; const v = e.target.value; e.target.value = me.preset; presetPick(v); });   // 2026-12-07 V4 드롭다운 (바뀌면 서버가 정한 값으로 다시 그려짐)
