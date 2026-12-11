@@ -2892,7 +2892,7 @@ export const petReq = c => (c.lv || 1) >= PET.lv || petLifeSum(c) >= PET.life;
 export const PET_NAME_MAX = 8;   // 2026-12-11 펫 이름 글자 수
 // 다른 사람에게 보일 펫 = { k: 외형, n: 이름 } (데리고 다니는 펫이 있을 때만, 없으면 0)
 export const petLookOf = c => { const p = c?.life?.pet; return p?.cur && PET_BY[p.cur] ? { k: p.cur, n: typeof p.nm === 'string' ? p.nm.slice(0, PET_NAME_MAX) : '', h: petFull(p, Date.now()) <= 0 ? 1 : 0 } : 0; };   /* h = 배고픔 (다른 사람 화면에서 시무룩) */
-export const petOk = (c, adm) => petReq(c) && (!PET.dev || !!adm);
+export const petOk = (c, adm) => (PET.dev ? !!adm : petReq(c));   // 2026-12-11 공개 전(dev)엔 관리자면 레벨 상관없이 시험 가능
 export const petOf = c => c.life?.pet || null;
 export const petFloor = () => 0;
 // 친밀도: Lv L → L+1 경험치 = 60 + 2.4 × L (Lv.1 → 100 합 17,820 = 하루 100씩 178일)

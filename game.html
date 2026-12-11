@@ -16886,7 +16886,7 @@ function openBuilding(b, keep) {
   if (id === 'farmrank') return farmRankSheet(b, keep);
   if (id === 'hrest') return hrestSheet(b, keep);
   if (id === 'event') return eventSheet(b, keep);
-  if (id === 'petshop' && me.admin) return petSheet(b, keep);   // 2026-12-04 🐾 펫샵: 지금은 관리자만 (다른 사람은 '준비 중')
+  if (id === 'petshop' && petOk(me, me.admin)) return petSheet(b, keep);   // 2026-12-04 🐾 펫샵: 지금은 관리자만 (다른 사람은 '준비 중')
   if (id === 'mwmirror') return mwSheet(b, keep);   // 2026-12-04 거울 마녀의 거울
   if (id === 'minigame') return miniSheet(b, keep);   // 2026-12-06 🎮 미니 게임 센터 (치복 서바이버즈)
   if (id === 'huntrank') return huntRankSheet(b, keep);
@@ -18765,7 +18765,7 @@ const PET = { h: 36, lag: .42, far: 6.5, fx: [] };   // h = 그림 높이(캐릭
 function wolfPoof(x, y) { PET.fx.push({ x, y, t: performance.now() }); }
 // c = 나 또는 다른 사람. 매 장면 늑대 자리를 옮기고 그리기 목록에 넣음
 function petStep(c, now) {
-  const k = c === me ? (wolfPetOf(me) || myPetK()) : (c.wolf | 0) || (c.pk?.k && PET_BY[c.pk.k] ? 'p:' + c.pk.k : 0);   /* 2026-12-11 펫샵 펫 = 'p:외형', 다른 사람 펫도 보임 */
+  const k = c === me ? (wolfPetOf(me) || myPetK()) : (c.wolf | 0) || ((!PETR.dev || TEST_SRV) && c.pk?.k && PET_BY[c.pk.k] ? 'p:' + c.pk.k : 0);   /* 공개 전엔 진짜 사이트에서 남의 펫 안 그림 */   /* 2026-12-11 펫샵 펫 = 'p:외형', 다른 사람 펫도 보임 */
   if (!k || c.hunt) { c.pet = null; return null; }
   let P = c.pet; const side = (c.dir || 1) > 0 ? -1 : 1;
   if (!P || P.k !== k || P.room !== (c.room || 0)) { const fresh = !P; P = c.pet = { k, x: c.x + side * 20, y: c.y + 3, dir: c.dir || 1, tr: [], last: now, mv: 0, room: c.room || 0 }; if (!fresh) wolfPoof(P.x, P.y); }
@@ -23189,7 +23189,7 @@ function mwOddsHtml() {   // 확률 보기 (짧게). 단계 버튼은 다시 그
 // ═════ 2026-12-04 사용자: 🐾 펫샵 (지금은 관리자만 · 어디에도 안 보임). 탭: 외형 · 외형 뽑기 · 친밀도 · 능력 ═════
 const PTS = { pop: null, got: null, busy: false };
 const petMine = () => LIFE()?.pet || null;
-const myPetK = () => { const p = LIFE()?.pet; return me.admin && p?.cur && PET_BY[p.cur] ? 'p:' + p.cur : 0; };
+const myPetK = () => { const p = LIFE()?.pet; return petOk(me, me.admin) && p?.cur && PET_BY[p.cur] ? 'p:' + p.cur : 0; };
 // 펫 그림 (코드로 그림 — 그림 파일이 생기면 바꿈). (x, y) = 발 가운데, h = 키
 // 2026-12-11 사용자 그림 펫 (블랙탄 치와와): 자세 idle · sit · jump · sad · sleepy · sleep, 모두 오른쪽을 봄. z = 공중 높이
 function drawPetArt(g, L, pose, x, y, h, t, dir, mv, z = 0) {
@@ -23265,7 +23265,7 @@ function ptItemDesc(I) { const a = []; if (I.full) a.push(`포만감 +${I.full}`
 async function petAct(path, body) { if (PTS.busy) return null; PTS.busy = true; try { return await act(path, body); } finally { PTS.busy = false; } }
 async function petSheet(b, keep) {
   reopen = () => petSheet(b, true);
-  if (!petReq(me)) return bsOpen(b, { cls: 'ptx px', tag: '', body: `<div class="px-lock"><i>🔒</i><b>아직 이용할 수 없어요</b><p>캐릭터 <b>Lv.${PETR.lv}</b> 또는 생활 레벨 합 <b>${PETR.life}</b>부터 펫을 데려갈 수 있어요</p><small>지금 Lv.${me.lv} · 생활 레벨 합 ${petLifeSum(me)}</small></div>` }, () => {}, keep);
+  if (!petOk(me, me.admin)) return bsOpen(b, { cls: 'ptx px', tag: '', body: `<div class="px-lock"><i>🔒</i><b>아직 이용할 수 없어요</b><p>캐릭터 <b>Lv.${PETR.lv}</b> 또는 생활 레벨 합 <b>${PETR.life}</b>부터 펫을 데려갈 수 있어요</p><small>지금 Lv.${me.lv} · 생활 레벨 합 ${petLifeSum(me)}</small></div>` }, () => {}, keep);
   if (!petMine()) { if (!(await petAct('/api/pet/open', {}))) return; }
   const p = petMine(); if (!p) return;
   let tab = S.btab.petshop || 'care'; if (!PT_TABS.some(t => t[0] === tab)) tab = S.btab.petshop = 'care';
