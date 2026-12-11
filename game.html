@@ -397,6 +397,30 @@ body.nrushing .actpad, body.nrushing .rcol, body.nrushing #questBox, body.nrushi
 .nr-rev.keep .kv { font-size: 40px; font-weight: 900; line-height: 1.1; font-variant-numeric: tabular-nums; animation: nrPop .4s cubic-bezier(.3, 1.6, .5, 1); } .nr-rev.keep .kv.f2 { font-size: 32px; } .nr-rev.keep .kv.f3 { font-size: 26px; } .nr-rev.keep small { font-size: 13px; color: #6b5a42; }
 .nr-rev.idle { grid-template-columns: 1fr; justify-items: center; } .nr-rev.idle small { font-size: 14px; font-weight: 700; color: #6b5a42; text-align: center; }
 @keyframes nrPop { from { transform: scale(.55); opacity: 0; } }
+/* 실시간 순위 띠 (2026-12-11 사용자): 1~3위 + 나, 칸마다 두 줄 */
+.nr-live { display: grid; gap: 4px; margin: -4px -4px 0; padding: 6px; border-radius: 12px; background: #2b2220; color: #fff8e6; }
+.nr-live .t { font-size: 11px; font-weight: 800; color: #ffd36b; padding-left: 2px; }
+.nr-live .g { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.nr-live span { display: grid; gap: 1px; padding: 3px 6px; border-radius: 8px; background: rgba(255,255,255,.1); min-width: 0; }
+.nr-live span.me { background: #ffd36b; color: var(--ink); }
+.nr-live em { font-style: normal; font-size: 12px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .nr-live em b { color: #ffd36b; font-weight: 900; margin-right: 4px; } .nr-live span.me em b { color: #8a4b00; }
+.nr-live u { text-decoration: none; display: flex; align-items: center; gap: 3px; font-size: 12.5px; font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; }
+.nr-live s { text-decoration: none; font-size: 10px; font-weight: 900; } .nr-live s.up { color: #5fe09a; } .nr-live s.dn { color: #ff8f8f; } .nr-live span.me s.up { color: #157a47; } .nr-live span.me s.dn { color: #c22e2e; }
+/* 공개 카드 뒤집기 (2026-12-11 사용자) */
+.nr-fcs { display: flex; gap: 8px; justify-content: flex-end; }
+.nr-fc { perspective: 600px; height: 78px; min-width: 60px; } .nr-fc.num { min-width: 96px; flex: 1 1 auto; max-width: 200px; } .nr-fc.wide { width: min(220px, 80%); }
+.nr-fc .in { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transform: rotateY(180deg); transition: transform .45s; }
+.nr-fc.open .in { transform: none; transition: none; } .nr-fc.anim .in { animation: nrFlip .55s cubic-bezier(.3, 1.3, .5, 1) both; }
+.nr-fc .bk, .nr-fc .fr { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 12px; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.nr-fc .bk { transform: rotateY(180deg); background: repeating-linear-gradient(45deg, var(--kc) 0 6px, color-mix(in srgb, var(--kc) 78%, #fff) 6px 12px); border: 2px solid color-mix(in srgb, var(--kc) 55%, var(--ink)); color: #fff; font-size: 28px; font-weight: 900; text-shadow: 0 2px 0 rgba(31,42,58,.35); }
+.nr-fc .fr { background: #fffdf8; border: 2px solid color-mix(in srgb, var(--kc) 45%, var(--ink)); padding: 0 8px; }
+.nr-fc .fr b { font-size: 40px; font-weight: 900; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--ink); } .nr-fc .fr b.f2 { font-size: 30px; } .nr-fc .fr b.f3 { font-size: 23px; }
+.nr-rev.up .nr-fc.num .fr b { color: #157a47; } .nr-rev.dn .nr-fc.num .fr b { color: #c22e2e; } .nr-rev.gold .nr-fc.num .fr { background: linear-gradient(180deg, #fff6cf, #ffd36b); box-shadow: 0 0 14px #ffd36b; } .nr-rev.gold .nr-fc.num .fr b { color: #8a4b00; }
+.nr-rev.ruin .nr-fc.num .fr { background: #ffdcd6; } .nr-rev.ruin .nr-fc.num.anim .fr b { animation: nrCrack .8s .5s both; }
+.nr-rev.keep .nr-fc .fr b { font-size: 38px; }
+@keyframes nrFlip { 0% { transform: rotateY(180deg) scale(.92); } 70% { transform: rotateY(-12deg) scale(1.06); } 100% { transform: none; } }
+@keyframes nrCrack { 40% { transform: rotate(-6deg) scale(1.1); } 100% { transform: rotate(4deg) scale(.9); opacity: .55; } }
+@media (prefers-reduced-motion: reduce) { .nr-fc.anim .in { animation: none; } }
 /* 큰 결과 알림 · 기록 */
 .nr-notes { display: grid; gap: 4px; }
 .nr-note { padding: 4px 9px; border-radius: 10px; font-size: 13px; font-weight: 800; background: #f3ecdc; text-align: center; animation: nrPop .35s ease-out; }
@@ -406,7 +430,7 @@ body.nrushing .actpad, body.nrushing .rcol, body.nrushing #questBox, body.nrushi
 .nr-log span { flex: none; display: flex; align-items: center; gap: 3px; height: 24px; padding: 0 8px; border-radius: 8px; background: var(--kl); font-size: 12px; font-weight: 800; white-space: nowrap; }
 .nr-log span b { font-size: 10.5px; color: #8a6d3b; } .nr-log span.up { color: #1f8a50; } .nr-log span.dn { color: #c22e2e; } .nr-log span.gold { color: #b06a00; }
 .nr-ic { background: radial-gradient(circle at 35% 30%, #e7d4ff, #9b5cff) !important; color: #3a1a6a !important; }
-@media (max-width: 360px) { .nr-main { padding: 12px; gap: 8px; } .nr-cards { gap: 6px; } .nr-card > b { font-size: 16px; } .nr-card > i { font-size: 26px; } .nr-card > small { font-size: 11px; } .nr-stat .big b { font-size: 28px; } .nr-rev .eqn { font-size: 38px; } .nr-ttl b { font-size: 18px; } }
+@media (max-width: 360px) { .nr-fc { height: 66px; min-width: 50px; } .nr-fc.num { min-width: 80px; } .nr-fc .fr b { font-size: 32px; } .nr-main { padding: 12px; gap: 8px; } .nr-cards { gap: 6px; } .nr-card > b { font-size: 16px; } .nr-card > i { font-size: 26px; } .nr-card > small { font-size: 11px; } .nr-stat .big b { font-size: 28px; } .nr-rev .eqn { font-size: 38px; } .nr-ttl b { font-size: 18px; } }
 @media (prefers-reduced-motion: reduce) { .nr-rev .eqn.in, .nr-rev.keep .kv, .nr-note, .nr-card { animation: none !important; transition: none !important; } }
 /* 결과 창 */
 .sheet:has(.nrr) > h3.nrr-h { margin: 0 0 10px; padding-right: 48px; font-size: 19px; }
@@ -9172,11 +9196,17 @@ function nrUi(force) {
           <span class="risk" aria-label="${k === 'keep' ? '위험 없음' : `위험도 ${NR_RISK[k]} / 3`}">${k === 'keep' ? '<em>안전</em>' : Array.from({ length: 3 }, (_, j) => `<i class="${j < NR_RISK[k] ? 'on' : ''}"></i>`).join('')}</span><small>${dis ? '3라운드부터' : NR_FL[k]}</small></button>`; }).join('')}</div>
       ${RD.my.c ? `<p class="nr-hint ok">✅ 선택 완료 · 공개 대기 중</p>` : RD.my.k ? `<button type="button" class="nr-ok" data-x="ok">${NR_KI[RD.my.k]} 확정하기</button>` : `<p class="nr-hint">카드를 골라 주세요</p>`}`;
   } else if (RD.ph === 'show' && x) {
+    // 2026-12-11 사용자: 수식 · 숫자를 카드 한 장씩 — 뒤집히면서 나옴 (막 공개된 단계에서만 뒤집는 움직임, 다시 그려도 반복 안 함)
+    const myG = RD.fin ? RD.fin.findIndex(g => g.includes(me.uid)) : -1, just = RD.fin ? stg - 1 === myG : null;
     const sOp = RD.fin ? !hid : stg >= 1, sN = RD.fin ? !hid : stg >= 2, ch = x[6] - x[5], cls = !sN ? '' : ch > 0 ? (x[2] === '×' && x[3] >= 5 ? 'gold' : 'up') : ch < 0 ? 'dn' : 'eq';
-    if (x[1] === 'keep') body = `<div class="nr-rev keep k-keep"><b class="kt">🔒 점수 확정</b><b class="kv ${nrFit(x[6], 'rv')}">${sN ? nf(x[6]) : '…'}</b><small>${RD.fin && hid ? '하위 순위부터 공개하는 중… 내 차례를 기다려요' : '최종 점수 유지'}</small></div>`;
-    else body = `<div class="nr-rev k-${x[1]} ${cls}${sN && x[2] === '×' && !x[3] ? ' ruin' : ''}"><div class="who"><i>${NR_KI[x[1]]}</i><b>${nrKN(x[1])}</b>${sN && x[4] ? `<em>${x[4]}</em>` : ''}</div>
-        <div class="res"><b class="eqn ${sN ? 'in ' + nrFit(nrOpTxt(x[2], x[3]), 'rv') : ''}">${sOp ? x[2] : '?'}${sN ? (x[2] === '+' || x[2] === '−' ? nf(x[3]) : x[3]) : '?'}</b>
+    const fl = (open, anim, face, extra = '') => `<div class="nr-fc${open ? ' open' : ''}${open && anim ? ' anim' : ''} ${extra}"><div class="in"><span class="bk">?</span><span class="fr">${open ? face : ''}</span></div></div>`;
+    if (x[1] === 'keep') body = `<div class="nr-rev keep k-keep"><b class="kt">🔒 점수 확정</b>${fl(sN, RD.fin ? just : stg === 2, `<b class="kv ${nrFit(x[6], 'rv')}">${nf(x[6])}</b>`, 'wide')}<small>${RD.fin && hid ? '하위 순위부터 공개하는 중… 내 차례를 기다려요' : '최종 점수 유지'}</small></div>`;
+    else {
+      const num = x[2] === '+' || x[2] === '−' ? nf(x[3]) : String(x[3]);
+      body = `<div class="nr-rev k-${x[1]} ${cls}${sN && x[2] === '×' && !x[3] ? ' ruin' : ''}"><div class="who"><i>${NR_KI[x[1]]}</i><b>${nrKN(x[1])}</b>${sN && x[4] ? `<em>${x[4]}</em>` : ''}</div>
+        <div class="res"><div class="nr-fcs">${fl(sOp, RD.fin ? just : stg === 1, `<b>${x[2]}</b>`, 'op')}${fl(sN, RD.fin ? just : stg === 2, `<b class="${nrFit(num, 'rv')}">${num}</b>`, 'num')}</div>
         <small>${RD.fin && hid ? '내 차례를 기다려요' : sN ? `${nf(x[5])} → <b>${nf(x[6])}</b>` : '　'}</small></div></div>`;
+    }
   } else body = `<div class="nr-rev idle"><small>${RD.ph === 'wait' ? '🃏 곧 1라운드! 카드를 골라 점수를 키워요' : '🥁 정리하는 중…'}</small></div>`;
   const hist = `<div class="nr-log">${(RD.my.h || []).map(q => `<span class="k-${q.k} ${nrChg(q)}"><b>${q.r}</b>${NR_KI[q.k]}${q.o === '=' ? '확정' : nrOpTxt(q.o, q.v)}</span>`).join('')}</div>`;
   let note = '';   // 큰 결과만 (×5 · ×10 · ×0)
@@ -9186,7 +9216,12 @@ function nrUi(force) {
   }
   const odds = RD.odds && RD.ph === 'pick' ? (() => { const k = RD.odds, rows2 = nrRows(RD.round, k === 'go' ? 'go' : k, mp.s ?? NR.start);
     return `<div class="nr-odds" data-x="oddsx"><div class="k-${k}"><h5>${NR_KI[k]} ${nrKN(k)} 확률</h5>${rows2.map(r => `<p><span class="${nrCls(r.o, r.v)}">${r.nm ? r.nm + ' ' : ''}${nrOpTxt(r.o, r.v)}</span><u>${nf(r.to)}</u><b>${r.p}%</b></p>`).join('')}<small>눌러서 닫기</small></div></div>`; })() : '';
-  const html = `<section class="nr-main">${note ? `<div class="nr-notes">${note}</div>` : ''}${head}${stat}${body}${hist}</section>${odds}`;
+  // 2026-12-11 사용자: 판 위에 실시간 순위 (1~3위 + 나, 공개 단계에 맞춰 바뀜 · ▲▼ 변동)
+  const all = [...RD.ps.values(), { ...mp, id: me.uid, n: mp.n || me.name }].map(o => { const q = R.get(o.id), h = RD.ph === 'show' && q && nrHidden(o.id, stg); return { id: o.id, n: o.n || o.name, r: h ? q[7] : o.r, s: h ? q[5] : o.s, mv: q && !h && q[7] ? q[7] - o.r : 0 }; })
+    .sort((a, b) => (a.r || 99) - (b.r || 99) || (b.s ?? 0) - (a.s ?? 0));
+  const top3 = all.slice(0, 3), meR = all.find(o => o.id === me.uid), pick = meR && !top3.includes(meR) ? [...top3, meR] : top3;
+  const live = `<div class="nr-live"><b class="t">🏆 실시간 순위</b><div class="g">${pick.map(o => `<span class="${o.id === me.uid ? 'me' : ''}"><em><b>${o.r || '-'}</b>${esc(o.id === me.uid ? '나' : o.n || '')}</em><u>${nf(o.s ?? NR.start)}${o.mv > 0 ? `<s class="up">▲${o.mv}</s>` : o.mv < 0 ? `<s class="dn">▼${-o.mv}</s>` : ''}</u></span>`).join('')}</div></div>`;
+  const html = `<section class="nr-main">${live}${note ? `<div class="nr-notes">${note}</div>` : ''}${head}${stat}${body}${hist}</section>${odds}`;
   if (el.dataset.h !== html) {
     const lg0 = el.querySelector('.nr-log'), stick = !lg0 || lg0.scrollLeft + lg0.clientWidth >= lg0.scrollWidth - 8, sl = lg0?.scrollLeft || 0;
     el.dataset.h = html; el.innerHTML = html; const lg = el.querySelector('.nr-log'); if (lg) lg.scrollLeft = stick ? lg.scrollWidth : sl;   /* 최신 기록으로, 과거를 보던 중이면 그대로 */
