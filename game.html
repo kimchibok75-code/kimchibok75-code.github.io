@@ -7202,6 +7202,7 @@ function renderGatherArea(a, now) {
   const items = a.upper.map(d => ({ y: (d.y + 1) * T, draw: () => drawDeco(d) }));
   for (const n of a.nodes) if (!n.off) items.push({ y: (n.y + 1) * T, draw: () => drawNode(n, now) });
   for (const c of chars) items.push({ y: c.y, draw: () => drawCharC(c, c.x, c.y + 6, clock + (c.seed || 0)) });
+  { const pl = []; petPush(pl, chars, () => true, now); for (const o of pl) items.push({ y: o.y, draw: o.f }); }   /* 2026-12-11 채집 구역에서도 펫이 따라옴 */
   items.sort((a, b) => a.y - b.y).forEach(o => o.draw());
   drawTool();
   for (const c of chars) nameTag(c, now);
@@ -7511,6 +7512,7 @@ function renderZone(a, now) {
   const [lx, ly] = fish ? [5 * T, 9.4 * T] : [1.6 * T, 7.6 * T];
   ctx.strokeText('← 마을', lx, ly); ctx.fillText('← 마을', lx, ly);
   items.push({ y: me.y, f: () => drawCharC(me, me.x, me.y + 6, clock + (me.seed || 0)) });
+  if (!fish) petPush(items, [me], () => true, now);   /* 2026-12-11 햇살 밭에서도 펫이 따라옴 (강바만은 배 위라 안 데려감) */
   items.sort((p, q) => p.y - q.y).forEach(o => o.f());
   drawTool(); if (fish) { drawRods([me], now); } else drawSunGlow(now, WP, HP);
   nameTag(me, now); drawSpaceHint(now); drawTownFloats();
