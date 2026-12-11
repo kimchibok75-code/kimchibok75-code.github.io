@@ -26,7 +26,7 @@ export const MK_CATS = [['all', '전체'], ['raw', '🪵 제작 재료'], ['proc
 const ACC_BY = Object.fromEntries(LIFE_DATA.accessories.map(a => [a.id, a])), FURN_BY = Object.fromEntries(LIFE_DATA.furniture.map(f => [f.id, f])), FOOD_BY = Object.fromEntries(LIFE_DATA.food.map(f => [f.id, f]));
 export const QUAL = Object.fromEntries(LIFE_DATA.quality.map(q => [q.id, q]));
 // 거래할 수 있는 스택 아이템: 목재 · 석재 + 1차 재료 · 가공품 · 전리품 (물고기 · 작물 · 장비 · 스킨 · 조각 · 코인은 안 됨)
-export const mkStackOk = id => { const m = MAT_BY[id]; return !!m && (m.phase === 1 || (m.phase === 3 && LIFE6.cook)); };   // 2026-11-25 6단계: 식재료 · 요리도 (스택)
+export const mkStackOk = id => { const m = MAT_BY[id]; return !!m && !m.pet && (m.phase === 1 || (m.phase === 3 && LIFE6.cook)); };   /* 2026-12-11 펫 용품은 펫샵 공개 전까지 경매장 거래 안 함 */   // 2026-11-25 6단계: 식재료 · 요리도 (스택)
 export const mkCatOf = id => { const m = MAT_BY[id]; if (mkLg(id)) return 'lgnd'; if (mkLd(id)) return 'food'; if (!m) return ACC_BY[id] ? 'acc' : FURN_BY[id] ? 'furn' : FOOD_BY[id] ? 'food' : ''; return m.food ? 'food' : m.type === '식재료' ? 'cook' : m.type === '가공품' ? 'proc' : m.type === '전리품' || m.type === '보스 소재' ? 'drop' : 'raw'; };
 export const mkName = id => mkLg(id)?.n || mkLd(id)?.n || MAT_BY[id]?.n || ACC_BY[id]?.n || FURN_BY[id]?.n || FOOD_BY[id]?.n || id;
 // 기준 가치: 스택 = 개당 값 × 개수 / 개별 아이템(장신구 · 가구) = 기준 원가 × 품질 배율 × 옵션 배율(1~1.25)

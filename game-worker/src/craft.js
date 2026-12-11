@@ -8,7 +8,7 @@ import { ACC_SLOTS, accWorn, WEAR, WEAR_DAY, foodTake } from '../../assets/js/ga
 import { FURN_BY, furnCheck, furnKeep, roomOf } from '../../assets/js/game-house.js';
 import { LIFE2, LIFE6, matAdd, lskTrack, prepOfItem, MAT_BY, LIFE_INFO, lifeGain } from '../../assets/js/game-life.js';
 import { LDISH_BY, LD_ING, ldKey, ldScore, ldRoll, gmEat, ldDishOf, LD_MEH_K } from '../../assets/js/game-legend.js';
-import { isBigFish, FISH_BY, CROP_BY } from '../../assets/js/game-rules.js';
+import { isBigFish, FISH_BY, CROP_BY, petOk } from '../../assets/js/game-rules.js';
 import { FOOD_BY, FOOD_MIN, foodOn, foodsOn, foodMin, FOOD_SLOTS, foodCraftMul, LURES, lureUseCheck, lureActivate, foodBase } from '../../assets/js/game-rules.js';
 
 const fail = (status, msg) => { const e = new Error(msg); e.status = status; e.mkHttp = true; throw e; };
@@ -34,6 +34,7 @@ const give = (c, id, n) => { const L = c.life; if (id === 'wood' || id === 'ston
 
 export function craftOrderH(c, b, at) {
   on(); const r = REC_BY[String(b.r || '')], n = Math.floor(+b.n || 0); if (!r) fail(400, '없는 제작법이에요');
+  if (r.pet && !petOk(c, c._adm)) fail(400, '펫 용품은 아직 만들 수 없어요');   // 2026-12-11 펫샵 공개 전엔 관리자만 (화면 탭도 숨김)
   if (!recOpen(c, r)) fail(400, `${LIFE_INFO[recSk(r)].n} Lv.${r.min}부터 만들 수 있어요`);
   if (!(n >= 1 && n <= qtyMaxOf(r))) fail(400, `수량은 1~${qtyMaxOf(r)}개예요`);
   const Q = Array.isArray(c.life.cq) ? c.life.cq : (c.life.cq = []); if (Q.filter(o => cqBld(o) === r.bld).length >= cqCap(c)) fail(400, `${({ workshop: '공방', cafe: '카페', restaurant: '레스토랑', jeweler: '세공소' })[r.bld] || '제작'} 대기열이 꽉 찼어요 (${cqCap(c)}칸)`);   // 2026-11-25 건물마다 따로
