@@ -18804,11 +18804,14 @@ function petPush(list, chars, vis, now) {
 const PET_MOOD = { sit: 1.2, sleepy: 30, sleep: 60, jumpLag: .12 };   // 초
 function petMood(P, c, now, dt) {
   const oz = c.jz || 0; P.zq = P.zq || []; P.zq.push([now, oz]); while (P.zq.length > 1 && P.zq[0][0] < now - PET_MOOD.jumpLag * 1000) P.zq.shift();
-  const tz = P.zq[0][1] * .8; P.z = tz > (P.z || 0) ? tz : Math.max(0, (P.z || 0) - Math.max(140, (P.z || 0) * 6) * dt);   /* 조금 늦게 따라 뜀, 내려올 땐 떨어지듯 */
+  const tz = P.zq[0][1] * .8, z0 = P.z || 0;   /* 조금 늦게 따라 뜀 */
+  P.z = tz >= z0 ? z0 + (tz - z0) * Math.min(1, dt * 18) : Math.max(tz, z0 - Math.max(140, z0 * 6) * dt);   /* 2026-12-11 내려올 때 목표 높이 밑으로 안 내려감 (밑으로 갔다 끌려 올라가길 되풀이해 떨렸음) */
+  if (P.z < .3) P.z = 0;
   const moving = Math.hypot(c.x - (P.mx ?? c.x), c.y - (P.my ?? c.y)) > .5 || oz > 0 || P.mv > .2; P.mx = c.x; P.my = c.y;
   if (moving) P.qt = now; const q = (now - (P.qt || now)) / 1000;
   const hungry = c === me ? !!petMine() && petPhase(petMine(), Date.now()).hungry : !!c.pk?.h;
-  P.pose = P.z > 3 ? 'jump' : moving || q < PET_MOOD.sit ? 'idle' : q >= PET_MOOD.sleep ? 'sleep' : q >= PET_MOOD.sleepy ? 'sleepy' : hungry ? 'sad' : 'sit';
+  P.air = P.air ? P.z > 1 : P.z > 4;   /* 점프 자세 켜고 끄는 높이를 다르게 (경계에서 자세가 깜빡이지 않게) */
+  P.pose = P.air ? 'jump' : moving || q < PET_MOOD.sit ? 'idle' : q >= PET_MOOD.sleep ? 'sleep' : q >= PET_MOOD.sleepy ? 'sleepy' : hungry ? 'sad' : 'sit';
   if (hungry && P.pose === 'sit') P.pose = 'sad';
 }
 function petNameTag(P) {   // 2026-12-11 펫 이름표: 펫 발밑, 작은 흰 글씨 + 진한 테두리
