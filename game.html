@@ -4278,6 +4278,7 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
 #panel .v4-cls { display: grid; gap: 8px; padding: 8px; flex: none; }   /* flex: none = 창 높이가 모자라도 안 찌그러짐 (overflow hidden이라 잘렸음) */
 #panel .panel-body.v4 .v4-cls .jobnow { border: 0; border-radius: 9px; background: #f6f7f8; box-shadow: none; }
 #panel .panel-body.v4 .v4-cls .jobnow.has { box-shadow: inset 3px 0 0 var(--jv, var(--jc)); }
+#panel .v4-tabs button[aria-selected="true"] { background: #202124; color: #fff; box-shadow: 0 2px 6px rgba(16, 24, 40, .18); }   /* 2026-12-11 사용자: 고른 탭도 계열 버튼처럼 검은 바탕 · 흰 글씨 */
 /* 2026-12-11 사용자: 지금 직업 칸 · 전투력 칸을 직업 색으로 (전직 전이면 그대로) */
 #panel .panel-body.v4 .v4-cls .jobnow.has { background: linear-gradient(135deg, color-mix(in oklch, var(--jv) 55%, #fff), color-mix(in oklch, var(--jv) 25%, #fff)); }   /* oklch = 섞어도 색이 덜 바램 (sRGB는 탁했음) */
 #panel.pj-on .v4-card.v4-vit { background: linear-gradient(160deg, color-mix(in oklch, var(--pjv) 34%, #fff), color-mix(in oklch, var(--pjv) 12%, #fff)); }
