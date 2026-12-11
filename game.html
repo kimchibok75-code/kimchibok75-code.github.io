@@ -382,6 +382,10 @@ body.nrushing .actpad, body.nrushing .rcol, body.nrushing #questBox, body.nrushi
 .nr-cards.picked .nr-card:not(.on) { opacity: .62; }
 .nr-card.on { border: 3px solid var(--ink); padding: 9px 5px 9px; transform: translateY(-4px); box-shadow: 0 4px 0 color-mix(in srgb, var(--kc) 70%, var(--ink)); }
 .nr-card.dis { opacity: .4; filter: grayscale(.7); cursor: default; } .nr-card:disabled:not(.dis) { cursor: default; }
+.nr-cw { display: grid; gap: 4px; min-width: 0; }
+.nr-od { margin: 0; min-height: 16px; display: flex; justify-content: center; gap: 6px; font-size: 12px; font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.nr-od .up { color: #1f9a5a; } .nr-od .dn { color: #d23a3a; } .nr-od .eq { color: #3f86d6; }
+.nr-hint b { font-weight: 900; color: inherit; } p.nr-hint { display: flex; justify-content: center; align-items: center; gap: 4px; flex-wrap: wrap; padding: 4px 10px; text-align: center; }
 .nr-hint { margin: 0; min-height: 44px; display: grid; place-items: center; font-size: 14px; font-weight: 700; color: #8a6d3b; border-radius: 12px; background: #f3ecdc; } .nr-hint.ok { color: #1f7a45; background: #dff5ec; }
 .nr-ok { min-height: 48px; border-radius: 14px; border: 2.5px solid var(--ink); background: linear-gradient(180deg, #ffde59, #ff9d1f); color: #4a2400; font: inherit; font-size: 17px; font-weight: 900; cursor: pointer; box-shadow: 0 3px 0 rgba(31,42,58,.35); }
 /* 공개: 카드 색 배경만, 연산은 한 덩어리로 크게 */
@@ -9162,6 +9166,12 @@ function nrRender(now) {
 const NR_EN = { safe: 'SAFE', risk: 'RISK', fate: 'FATE', keep: 'KEEP', go: 'FATE' };
 const nrChg = q => (q.t > q.f ? (q.o === '×' && q.v >= 5 ? 'gold' : 'up') : q.t < q.f ? 'dn' : 'eq');   // 2026-12-11 개선안: 색은 실제 점수 변화로
 const nrFit = (v, k) => { const n = String(typeof v === 'number' ? nf(v) : v).length; return k === 'sc' ? (n > 9 ? 'f3' : n > 7 ? 'f2' : '') : (n > 8 ? 'f3' : n > 6 ? 'f2' : ''); };   // 긴 숫자는 글자를 줄임
+const nrOdd = (r, k, s) => {   // 2026-12-11 사용자: 카드 밑 확률 축약 (▲ 오를 확률 · ▼ 내릴 확률)
+  if (k === 'keep') return '<span class="eq">변동 없음</span>';
+  const rows = nrRows(r, k === 'go' ? 'go' : k, s); if (!rows.length) return '';
+  const up = Math.round(rows.filter(x => x.to > s).reduce((a, x) => a + x.p, 0)), dn = Math.round(rows.filter(x => x.to < s).reduce((a, x) => a + x.p, 0));
+  return `${up ? `<span class="up">▲${up}%</span>` : ''}${dn ? `<span class="dn">▼${dn}%</span>` : ''}`;
+};
 const NR_FL = { safe: '꾸준히 올라요', risk: '오르거나 내려요', fate: '크게 흔들려요', keep: '지금 점수 그대로', go: '마지막 한 번 더' };
 const NR_RISK = { safe: 0, risk: 2, fate: 3, keep: 0, go: 3 };
 const NR_PH = ['선택 공개', '기호 공개', '숫자 공개', '순위 변동'];
@@ -9190,11 +9200,12 @@ function nrUi(force) {
   const stat = `<div class="nr-stat"><div class="tm"><small>남은 시간</small><b class="nr-tv">-</b></div><div class="big"><small>내 점수</small><b class="nr-myscore ${nrFit(myS, 'sc')}">${nf(myS)}</b></div>${fin && myR ? `<div class="rk"><small>${RD.ph === 'show' ? '지금 순위' : '내 순위'}</small><b>${myR}위</b></div>` : `<div><small>직전</small><b class="${dlt > 0 ? 'up' : dlt < 0 ? 'dn' : ''}">${dlt == null ? '—' : (dlt > 0 ? '+' : dlt < 0 ? '−' : '') + nf(Math.abs(dlt))}</b></div>`}</div><div class="nr-tline"><i></i></div>`;
   let body;
   if (RD.ph === 'pick') {
-    const ks = fin ? ['keep', 'go'] : ['safe', 'risk', 'fate'];
+    const ks = fin ? ['keep', 'go'] : ['safe', 'risk', 'fate'], s0 = mp.s ?? NR.start;
+    // 2026-12-11 사용자: 확정 버튼 없음 — 카드를 누르면 그 카드가 켜지고(바꿀 수 있음), 시간이 끝나면 그 카드로 결정
     body = `<div class="nr-cards${fin ? ' fin' : ''}${RD.my.k ? ' picked' : ''}">${ks.map(k => { const dis = !fin && k === 'fate' && !nrCanFate(RD.round), on = RD.my.k === k;
-        return `<button type="button" class="nr-card k-${k}${on ? ' on' : ''}${dis ? ' dis' : ''}" ${dis || RD.my.c ? 'disabled' : `data-x="k:${k}"`} aria-pressed="${on}"><span class="en">${NR_EN[k]}</span><i>${NR_KI[k]}</i><b>${nrKN(k)}</b>
-          <span class="risk" aria-label="${k === 'keep' ? '위험 없음' : `위험도 ${NR_RISK[k]} / 3`}">${k === 'keep' ? '<em>안전</em>' : Array.from({ length: 3 }, (_, j) => `<i class="${j < NR_RISK[k] ? 'on' : ''}"></i>`).join('')}</span><small>${dis ? '3라운드부터' : NR_FL[k]}</small></button>`; }).join('')}</div>
-      ${RD.my.c ? `<p class="nr-hint ok">✅ 선택 완료 · 공개 대기 중</p>` : RD.my.k ? `<button type="button" class="nr-ok" data-x="ok">${NR_KI[RD.my.k]} 확정하기</button>` : `<p class="nr-hint">카드를 골라 주세요</p>`}`;
+        return `<div class="nr-cw"><button type="button" class="nr-card k-${k}${on ? ' on' : ''}${dis ? ' dis' : ''}" ${dis ? 'disabled' : `data-x="k:${k}"`} aria-pressed="${on}"><span class="en">${NR_EN[k]}</span><i>${NR_KI[k]}</i><b>${nrKN(k)}</b>
+          <span class="risk" aria-label="${k === 'keep' ? '위험 없음' : `위험도 ${NR_RISK[k]} / 3`}">${k === 'keep' ? '<em>안전</em>' : Array.from({ length: 3 }, (_, j) => `<i class="${j < NR_RISK[k] ? 'on' : ''}"></i>`).join('')}</span><small>${dis ? '3라운드부터' : NR_FL[k]}</small></button><p class="nr-od">${dis ? '' : nrOdd(RD.round, k, s0)}</p></div>`; }).join('')}</div>
+      <p class="nr-hint${RD.my.k ? ' ok' : ''}">${RD.my.k ? `${NR_KI[RD.my.k]} <b>${nrKN(RD.my.k)}</b> 선택 중 · 시간이 끝나면 자동 결정` : `시간 안에 고르지 않으면 ${fin ? '점수 확정' : '안정'} 카드로 결정돼요`}</p>`;
   } else if (RD.ph === 'show' && x) {
     // 2026-12-11 사용자: 수식 · 숫자를 카드 한 장씩 — 뒤집히면서 나옴 (막 공개된 단계에서만 뒤집는 움직임, 다시 그려도 반복 안 함)
     const myG = RD.fin ? RD.fin.findIndex(g => g.includes(me.uid)) : -1, just = RD.fin ? stg - 1 === myG : null;
