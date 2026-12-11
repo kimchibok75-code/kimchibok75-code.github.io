@@ -7,7 +7,7 @@ import { PET, PET_BY, PET_AB, PET_SNACK, petOk, petNew, petAff, cropW, ACCS, acc
   SKILLS, SK_RARE, SK_NEED, SK_MAX, skLv, SKILL_GACHA, skGachaInfo, rollSkill, skAllMax,
   foodLots, offlineLife, offlineHuntAway, offlineAway, PRESET_CD, presetSkipCost, dayKey, dailyState, checkDaily, eventNow, wishCd, wishReadyAt, worldFx, VILLAGE, giveScore, VILLAGE_SCORE, liveGift, fxText, addExp, RAID, RAID_BOSS, raidReward, raidCrowd, raidDps, raidSet, autoSettle, lifeExp, RSK, rskCount, rskLv, HOUSE_TIERS, houseSettle, houseReset, houseResetView, EVENT_SHOP, PULL_NS, gachaCostN, skCostN, NPC_MAX, npcBlk, npcList, npcState, npcProg, npcActive, npcGold, npcExp, fishWait, fishCasts, progressRewardGold, progressRewardXp, npcRew, workRate } from '../../assets/js/game-rules.js';
 import { MIRROR_FROM, FOOD_BY, foodTake, GOLD_IN, GOLD_OUT, gearLvNeed, lureFish, lureCrop, lureSpend, lureOn, FISH_LIST, CROP_LIST, fishPrice, cropPrice } from '../../assets/js/game-rules.js';   // 2026-11-25 7단계 특수 미끼 · 특수 비료
-import { inGatherArea, gatherAreaTime, gatherExtend } from './gather-area.js';
+import { inGatherArea, gatherAreaTime, gatherAreaLeaveAll, gatherExtend } from './gather-area.js';
 import { isSolid, NODES, gatherNode, BACK, tileAt, WATER, waterIn, seaAt, shadowAt, FSHADOW, GATHER_AREAS, SUN_PLOTS } from '../../assets/js/game-map.js';
 import { canHouseD } from '../../assets/js/game-dong.js';
 import { marketResaleReview } from './market-review.js';
@@ -1545,7 +1545,7 @@ const GAME = {
   // 카페 알바: 1분 기다리면 골드
   '/api/job/start'(c, b, at) {
     notSaverLife(c, at);
-    townOnly(c); if (c.jobAt) fail(400, '이미 알바 중이에요'); if (inGatherArea(c, at)) fail(400, '채집 구역에서는 카페 알바를 할 수 없어요. 마을로 돌아간 뒤 해 주세요');
+    townOnly(c); if (c.jobAt) fail(400, '이미 알바 중이에요'); gatherAreaLeaveAll(c, at);   /* 2026-12-09 제보 '카페 알바가 안 됨': 채집 구역을 나가기 신호 없이 빠져나오면(퀵 · 레이드 등) 서버가 최대 10분 동안 아직 구역 안이라고 보고 막았음 → 마을에서 알바를 시작하면 남은 입장 정보를 끝냄 (화면이 구역 안에서는 이미 막음) */
     c.jobAt = at; delete c.life.svJob;   // 손으로 시작한 알바는 보호기 알바가 아님
   },
   '/api/job/finish'(c, b, at) {
@@ -1854,7 +1854,7 @@ const GAME = {
     const n = gatherNode(Number(b.node)); if (!n || n.off || n.area !== b.area) fail(400, '없는 자원이에요');
     if (n.area && !gatherAreaTime(c, at, 'tick', n.area, b.lease).active) fail(403, '채집 맵 이용 시간이 끝났거나 입장 정보가 만료됐어요');
     const L = c.life, G = GATHER[n.k];
-    const fk = lf5(b), gs = Math.max(GATHER.gap, gatherSec(c, n.k, G.sec) * 1000 * .8); if (at - L.gatherAt < gs / fk) fail(429, '너무 빨라요');   // 2026-11-30 지시서 32: 화면과 같은 채집 시간(도구 속도 반영)의 80% (예전 1.2초 고정이라 실제 채집 1.9초보다 짧았음)
+    const fk = lf5(b), gs = Math.max(GATHER.gap, gatherSec(c, n.k, G.sec) * 1000 * .8); { const iv = gs / fk, tat = Math.max(L.gTat || 0, at); if (tat - at > iv * 1.5) fail(429, '너무 빨라요'); L.gTat = tat + iv; }   /* 2026-12-09 제보 '채광 빠르다고 성공 안 됨': 예전엔 바로 앞 요청과의 간격만 봐서 휴대폰 인터넷이 잠깐 느렸다 빨라지면 정상 플레이도 걸렸음 → 평균 속도만 막음 (일찍 온 요청은 한 번 반 간격까지 봐줌) */   // 2026-11-30 지시서 32: 화면과 같은 채집 시간(도구 속도 반영)의 80% (예전 1.2초 고정이라 실제 채집 1.9초보다 짧았음)
     if ((L.nodes[n.i] || 0) > at) fail(400, `아직 자라는 중이에요 (${Math.ceil((L.nodes[n.i] - at) / 60e3)}분)`);
     const x = Number(b.x), y = Number(b.y);
     if (!(Math.abs(x - (n.x + .5) * T) < 2.6 * T && Math.abs(y - (n.y + .5) * T) < 2.6 * T)) fail(400, '조금 더 가까이 가서 해 주세요');

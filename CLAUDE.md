@@ -4,6 +4,16 @@
 > 마지막 정리: 2026-11-23 (사무실에서 이어서 작업하는 방법 정리 → 아래 "새 컴퓨터(사무실 등)에서 시작할 때")
 > **새 대화를 시작하면**: `git status`로 아직 안 올린 작업이 있는지 보고, 사용자가 "보관한 작업 받아 줘"라고 하면 아래 '집 ↔ 사무실 주고받기'대로.
 >
+> **2026-12-11 조용히 사이트만 (업데이트 소식 없음)** (Pages 7e225308 · 지문 bc5c057c): 휴대폰에서 미리 그린 그림(나무 · 건물 · 테두리)이 투명해지던 것 = GPU가 캔버스를 비움 (보통 캔버스로 그린 바닥은 멀쩡) → game.html 모듈 맨 앞에서 휴대폰은 #map · #svCv 말고 모든 2d 캔버스를 willReadFrequently로 (getContext 덮어씀) + 안전장치 `sprCheck/sprReset` 5초 · 채집 구역 들어가고 나올 때 `moveCover` '이동 중…' 화면 (그림 decode · 4장면 그린 뒤, 최소 0.7초)
+>
+> **2026-12-10 #124 배포** (Worker f5176987-64b9-4547-a664-21f97362fe69 · Pages 80d39b7b · 지문 06da41be · 배포 전 D1 북마크 00000396-00011043-0000513d-558f60179bd650178b5ea2e3a93cfdc6, D1 migration 없음, 다음 번호 #125): 서버는 여전히 '배포본 번들 + 고침' (`%TEMP%/wkdep`, 아래 12-09 메모) — 사무실 서버 코드 push 전엔 game-worker에서 그냥 deploy 금지. 낚시 · 농사 기본 생활 경험치 `LIFE_XP_EACH` fish 1 · farm .8 (예전 .5 · .55) · 해산물 요리 = 전설 물고기 · 작물 확률 +10% (`FOOD_KEY.legend`, dexLg에 foodFx 곱함) · 경매장 최근 평균 `mkRecentUnitPrice` 20건 · 팔기 −5%/+5% 대신 「평균가」 (`data-x="avgp"`, `MKT.avgP`, 평균 개당가 × 수량, 수량 바꾸면 mkSetQty가 같이 고침)
+>
+> **2026-12-09 밤 사이트만 다시** (Pages 46569c08 · 지문 c5d265b4): 황금 던전 자동 입장이 쓰러져 끝나면 멈추던 것 → `gdFinish`의 autoNext = GDA.on && !R.quit
+>
+> **2026-12-09 밤 집에서 조용히 (업데이트 소식 없음)** (Worker 2c0f96d6-360f-4aa1-a8da-ef27f9d1e710 · Pages f3db5bf5 · 지문 c40f8ac6 · 배포 전 D1 북마크 00000392-00031e66-0000513c-d81ba5e691ab56ca891b815c496a9856): ⚠️ **사무실이 오늘 push 없이 사이트(a0cffad1, 빌드 e13b8093) · 게임 서버(11:58 KST)를 올렸음** → 집에서 git 코드로 사이트를 덮어 어제 버전으로 돌아가는 사고(Pages 86587cbe) → 대시보드 롤백 7c27202d. 사이트는 배포본에서 되살려 git에 넣음(d12a415, 지문 재계산 일치). **게임 서버 src는 아직 사무실 변경이 git에 없음** → 이번 서버 배포는 git src가 아니라 '배포본 번들 + 고침' (`%TEMP%/wkdep`, wrangler.toml main=index.js no_bundle). **사무실 서버 코드를 push하기 전엔 game-worker에서 그냥 wrangler deploy 하지 말 것** (사무실 서버 작업이 사라짐). 사무실 push 때 합칠 고침: /api/gather '너무 빨라요' = `L.gTat` 평균 속도(GCRA, 1.5배 봐줌) · /api/job/start = `gatherAreaLeaveAll`(gather-area.js) · 화면 `gatherTry`(429면 0.7초 뒤 3번) · 텃밭 `cropPlant` k 0~1
+>
+> **2026-12-09 조용히 사이트만 (업데이트 소식 없음)** (Pages 86587cbe · 지문 ed6d5848): 빈ㅡ이 휴대폰 '타원 크기 음수' 오류로 맵이 덜 그려지던 것 = 텃밭 작물 자란 정도 k가 심은 시각이 srvNow보다 앞서면 음수 → `cropPlant` · drawPlots · sunPlotsDraw에서 0~1로 자름
+>
 > **2026-12-09 수집된 오류 고침 조용히 (사이트만)** (Pages 7c27202d, 임시 사본 = 아래 + f125f27): 자동화 스크립트(0루트0 '치복 온라인 자동 도우미' Tampermonkey)의 가짜 키 입력 → `e.target.closest?.(` 모두 · 그림만 있는 건물 그림을 못 불러오면 bSprite null + 30초마다 loadArt · 사냥 중 향로 버튼 끔 · took이 j.me?.char 없으면 applyMe 건너뜀 · invSheet/invDetail/optInfoSheet/itemNameSheet back 기본 closeModal · craftSheet 모르는 제작법 qty 0 · 사파리 syncHudChips 구조 분해 대신 · furnOut 글 '가방으로'
 >
 > **2026-12-09 조용히 사이트만 (업데이트 소식 없음)** (Pages c876d865, 임시 사본 = v4 것 + ae153c9): 경매장 · 길드 전설 물고기 · 작물 아이콘이 가운데로 밀리던 것 = mkIcon이 fishPic/cropPic에 ` fpi` → `.fpic.fpi` (block · margin auto 끔)
@@ -372,6 +382,7 @@
 - 기획 자료: life 폴더의 `생활 대규모 업데이트/`(개발 지시서·이미지 지침·시뮬 보고서·밸런스 xlsx), `plan/생활개편-기존시스템-분석/`(사전 조사 보고서)
 
 ## 꼭 지킬 것
+- **사이트 · 게임 서버를 올리기 전에 꼭: 지금 진짜 사이트 지문(kimchibok.pages.dev/game-version.txt)이 git 기록(CLAUDE.md 배포 메모 · git log)에 있는 버전인지 확인. 모르는 지문이면 다른 컴퓨터에서 push 안 하고 배포한 것 → 올리지 말고 사용자에게 먼저 알림** (2026-12-09 사고: 사무실이 push 없이 올린 a0cffad1을 집에서 git 코드로 덮어 어제 버전으로 돌아감 → 대시보드 롤백으로 7c27202d 복구)
 - **클로드AI 대화 업그레이드(bot-talk.js 등 게임 서버만 바뀌는 대화 개선)는 묻지 말고 늘 바로 게임 서버에 배포** (2026-12-06 사용자: '항상 자동으로 올려')
 - **업데이트 소식(game-updates.js)은 날짜마다 번호 하나** (2026-12-04 사용자): 같은 날 배포는 그날 번호 항목에 줄을 더함. 날짜가 바뀔 때만 새 번호
 - **설명은 항상 쉬운 한국어로.** 영어로 설명하지 않기. 사용자가 해야 할 일은 "1. 어디를 → 2. 무엇을 누르기"처럼 구체적인 순서로 적기.

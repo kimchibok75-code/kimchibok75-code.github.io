@@ -3743,6 +3743,10 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
 .lb-ci b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .92em; } .lb-ci em { flex: none; font-style: normal; font-weight: 800; color: #1e6fe0; }
 .gb-cover { position: fixed; inset: 0; z-index: 35; background: #0f1a12; display: grid; place-items: center; color: #e8f3e4; font-weight: 700; font-size: 18px; transition: opacity .35s; }
 .gb-cover.out { opacity: 0; pointer-events: none; }
+.mv-cover .mv-in { display: grid; gap: 14px; justify-items: center; }
+.mv-cover .mv-bar { display: block; width: 180px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.15); overflow: hidden; }
+.mv-cover .mv-bar b { display: block; width: 40%; height: 100%; border-radius: 3px; background: #8fd36a; animation: mvBar 1s ease-in-out infinite; }
+@keyframes mvBar { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
 #hudDetailText .onl-list { display: grid; gap: 2px; max-height: 320px; overflow-y: auto; min-width: 190px; padding-right: 4px; }
 #hudDetailText .onl-r { display: flex; align-items: baseline; gap: 5px; white-space: nowrap; }
 #hudDetailText .onl-r em { font-style: normal; font-size: .8em; opacity: .7; min-width: 46px; }
@@ -4557,6 +4561,16 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
 <div class="toast" id="toast" role="status"></div>
 
 <script type="module">
+// 2026-12-11 근본 해결: 휴대폰은 GPU가 잠깐 멈추거나 메모리가 모자라면(앱 전환 · 화면 꺼짐 등) GPU 캔버스 내용을 통째로 비움
+// → 미리 그려 둔 나무 · 건물 · 테두리 그림이 투명해졌음 (보통 캔버스로 그린 바닥은 멀쩡했음). 그래서 휴대폰에서는 화면 캔버스(#map) 말고
+// (미니 게임 화면 #svCv도 빼고) 모든 캔버스를 처음부터 보통 캔버스(willReadFrequently)로 만듦 → 브라우저가 비우지 않음
+if (innerWidth <= 760 || matchMedia('(pointer: coarse)').matches) {
+  const gc = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function (type, opt) {
+    if (type === '2d' && this.id !== 'map' && this.id !== 'svCv' && !(opt && 'willReadFrequently' in opt)) opt = { ...(opt || {}), willReadFrequently: true };
+    return gc.call(this, type, opt);
+  };
+}
 'use strict';
 import { RAID_MULTI, RAID_MULTI_N, RAID_MULTI_GAP, RAID_STILL, RD_HEAT, LOOTDG, ldgMon, ldgRef, ldgPool, lichSkN, lichSkHp, MAIN_BOSS, raidAim, BATTLE, BATTLE_CMDS, JUMP_M, RACE_RANK_COIN, WISH_JP, ENH_BONUS_MAX, eventAt, EVENT_BLOCK, MIRROR, ACCS, accCost, accOwned, NPC_DELIV, HEIST, GRADE_UP, gradeNext, spNow, raidDerive, raidExpPure, HUNT_REWARD_KILLS_PER_MIN, totalPoints, SK_UP, SK_UP_R, skUpJob, skUpDef, FAR, JUMPMAP, jumpMap, jumpHaz, SHARD_ST, shardOf, SHARD_SHOP, ITEM_NM_MAX, itemBaseName, OPT_MAX, enhSum, RSCROLL, INV_MAX, optPool, statTip, raidGold, SPLASH, spHit, MSHIELD, MAIN, LUCKY, LUK_VAL, luckyP, JACK, JACK_ON, RAID_STRONG, raidHitDmg, jackPer, GDG_LOCK, RDIVE, HALL_FUND, wishCost, OPT_G, optRange, critHit, critOver, critExp, critCap, CRIT_MAX, GOLD_DG, gdgTix, gdgGold, gdgHpF, gdgAtk, gdgSweep, gdgKind, cafeMul, LICH, LICH_BLIZ, FREEZE, lichSkPick, EVENT_SHOP, COUPONS, gachaCostN, skCostN, skAllMax, cpnLeft, BINGO, bingoCallAt, bingoLastAt, bingoLines, bingoNeed, bingoName, BINGO_LINES, BINGO_FLOOR, BINGO_WALK, BINGO_HOST, NEWBIE, raidSlotStart, INCENSE, incLv, SAVER, CHAIN, CLEAVE, PIERCE, PRESET_CD, presetSkipCost, JOB_GUEST, GACHA_COST, CAFE, cafeLv, GUIDE_Q, guideProg, GUIDE_MARKS, TAG_COLORS, AURA_SETS, AURA_NEED, auraGot, auraOk, FISH_KING, KINGS, kingNext, kingNeed, kingGoal, kingReady, fkItem, jobGuests, gimOf, gimDmg, MON_GIM, GIMMICK, needExp, GRADES, WTYPES, SLOTS, STATS, CLASSES, WEAPON_SLOTS, ARMOR_SLOTS, ENH_RATE, ENH_COST, ENH_MAX, ENH_STEP, HATS, EYE_SKINS, SUITS, WSKINS, hairId, wskKey, raidSet, RAID, RAID_BOSS, RAID_HIT, OGRE_SWING, raidBossOf, raidPattern, raidReward, raidCrowd, raidDps, RSK, rskCount, rskLv, rskNeed, rskFx, AUTO_LIFE, lifeExpHour, lifeExp, HOUSE_TIERS, HOUSE_INC_CAP, houseSettle, HAIRS, HAIR_COLORS, itemStats, itemPower, itemIcon, itemName, itemDesc, dismantle, GACHA, GACHA_ODDS, GACHA_TEN, gachaInfo, gachaCap, GACHA_LVREQ, enhNeed, SAUNA, MINDAE, STAR_NPC, starOf, SKILLS, SK_RARE, SK_NEED, SK_MAX, skLv, skText, skPow, SKILL_GACHA, skGachaInfo, PRESETS, derive as deriveOf, deriveSteps, pick, nickChecks as nickRule, pwChecks, newCharacter, MONS, FIELDS, POTS, HUNT, LV_CAP, spentPoints, biteDmg, enhRate, JOB, FISH_GRADES,
   T, MW, MH, START, STAGES, maxSt, gachaOddsOf, ITEM_NAMES, makeItem, OPTS, OPT_N, W_OPTS, A_OPTS, optText, FISH_SHOP, FISHING, fishOdds, fishHit, fishCasts, isBigFish, DEX_STEP, DEX_FX, DEX_SKINS, dexN, dexSkinGot, SKIN_THEMES, themeKeys, themeGot, themeDone, BADGES, BADGE_GROUPS, badgeOf, hasBadge, FISH_RIVER, FISH_SEA, FISH_LIST, FISH_BY, fishByName, FG_KEYS, RODS, BAITS, FISH_BAG, FISH_STORE, CROP_STORE, CROP_LIST, CROP_BY, HOES, FERTS, FARM, farmPlots, cropPool, cropOdds, cropW, plotStage, isBigCrop, GATHER, RES, WORK, workSettle, WORK_PRO, workOne, workRate, HOUSE, costText, WISH, WISH_TABLE, wishTable, WISH_K, WISH_N, WISH_PICK, WISH_BLESS, WISH_BUFF_MIN, wishOdds, setWishTop, wishBuff, HUNT_TIX, BUFFS, progressRewardGold,
@@ -5376,7 +5390,7 @@ artReady.then(() => { for (const [k, a] of [['dragon', 'd-head'], ['ogre', 'og-h
   inkImage(q, im, 32 - w / 2, 32 - h / 2, w, h, 3.4); setIconOverride(k, cv.toDataURL()); } });
 // 그림 조각 (캐릭터 스킨용): inkDraw 안에서 테두리 없이 그림을 그림. rot = 돌리기(가운데 기준)
 // 그림 바깥 테두리 (2026-11-18): 그림 모양대로 검게 칠한 판(silOf)을 둘레 16방향으로 O만큼 밀어 그린 뒤 그 위에 그림
-const SIL = new WeakMap(), RING = Array.from({ length: 16 }, (_, i) => [Math.cos(i * Math.PI / 8), Math.sin(i * Math.PI / 8)]);
+let SIL = new WeakMap(); const RING = Array.from({ length: 16 }, (_, i) => [Math.cos(i * Math.PI / 8), Math.sin(i * Math.PI / 8)]);
 function silOf(im, fresh) {
   let c = SIL.get(im); if (c && !fresh) return c;   // fresh = 매번 바뀌는 그림(드래곤 판)
   if (!c) { c = document.createElement('canvas'); SIL.set(im, c); }
@@ -5752,9 +5766,29 @@ function sprite(key, w, h, ox, oy, draw, rk) {   // rk: 해상도 배율 (없으
   let s = SPR.get(key); if (s) return s;
   const c = document.createElement('canvas'), k = rk || SPR_K; c.width = Math.ceil(w * k); c.height = Math.ceil(h * k);
   const g = c.getContext('2d'); g.scale(k, k); g.translate(ox, oy); draw(g);
-  s = { c, w, h, ox, oy }; SPR.set(key, s); return s;
+  s = { c, w, h, ox, oy }; SPR.set(key, s); c.addEventListener?.('contextlost', () => { sprLost = 1; }); return s;
 }
-const blit = (s, x, y, sc = 1) => ctx.drawImage(s.c, x - s.ox * sc, y - s.oy * sc, s.w * sc, s.h * sc);
+const blit = (s, x, y, sc = 1) => { s.u = clock; ctx.drawImage(s.c, x - s.ox * sc, y - s.oy * sc, s.w * sc, s.h * sc); };
+// 2026-12-10 제보(빈ㅡ이 휴대폰, 작은 숲): 기본 나무 · 가장자리 나무만 안 보임 = 메모리가 모자라면 브라우저가 미리 그려 둔 그림(스프라이트)을 조용히 비움
+// (그림 원본을 바로 그리는 희귀 나무는 보였음, 마을 바닥이 사라지던 것과 같은 원인) → 그림을 만들 때 칠해진 곳이 있는지 기억해 두고,
+// 5초마다 최근에 쓴 그림 몇 개를 다시 봐서 비었으면 모아 둔 그림을 모두 지움 → 다음 장면에서 저절로 다시 그림
+let sprLost = 0;
+function sprProbe(c) {
+  try { const q = sprProbe.q ||= document.createElement('canvas').getContext('2d', { willReadFrequently: true }); q.canvas.width = q.canvas.height = 8; q.drawImage(c, 0, 0, 8, 8);
+    const d = q.getImageData(0, 0, 8, 8).data; for (let i = 3; i < d.length; i += 4) if (d[i] > 8) return 1; } catch {}
+  return 0;
+}
+function sprReset() {
+  SPR.clear(); OUTL.clear(); SIL = new WeakMap(); HAIR_TINT.clear(); ACC_TINT.clear(); NTAG.m.clear(); RS_SIL.clear(); ROOM_GROUND.clear(); sprLost = 0;
+  console.warn('그림 다시 그리기 (브라우저가 그림을 비웠음)');
+}
+function sprCheck() {
+  if (document.hidden) return; if (sprLost) return sprReset();
+  let n = 0, fresh = 0; for (const s of SPR.values()) { if (clock - (s.u ?? -1e9) > 6) continue;   // 최근 6초 안에 그린 그림만
+    if (s.p === undefined) { if (fresh++ < 24) s.p = sprProbe(s.c); continue; }   // 처음 볼 때 칠해진 곳이 있는지만 적어 둠 (만들 때 바로 재면 로딩이 느려짐)
+    if (!s.p) continue; if (!sprProbe(s.c)) return sprReset(); if (++n >= 4) break; }
+}
+setInterval(sprCheck, 5000); document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(sprCheck, 800); });
 const winP = (x, y, w, h) => [{ path: R(x, y, w, h, 3), c: '#9fd3ea' }, { flat: 1, path: R(x + w / 2 - 1, y, 2, h, 0), c: 'rgba(255,255,255,.75)' }, { flat: 1, path: R(x, y + h / 2 - 1, w, 2, 0), c: 'rgba(255,255,255,.75)' }, { flat: 1, path: PG([[x + 3, y + h - 3], [x + w * .45, y + 3], [x + w * .6, y + 3], [x + w * .15, y + h - 3]]), c: 'rgba(255,255,255,.35)' }];
 const doorP = (x, y, w, h, c = '#7a4b2a') => [{ path: R(x, y, w, h, [w / 2, w / 2, 0, 0]), c }, { flat: 1, path: R(x + 3, y + 6, w - 6, h - 6, [w / 2 - 3, w / 2 - 3, 0, 0]), c: 'rgba(0,0,0,.12)' }, { flat: 1, path: E(x + w - 6, y + h * .55, 1.8, 1.8), c: '#ffd166' }];
 // 건물마다 다른 모양 (가로 W, 세로 H = 차지하는 칸. 지붕은 위로 올라감). lab: 간판 높이
@@ -6586,6 +6620,7 @@ const FARM_SY = 1.2;   /* 2026-11-26 사용자: 아래쪽으로만 더 (위 끝�
 const FARM_IMG = () => { const im = ART.farm, w = 333, h0 = im ? w * im.height / im.width : 157, h = h0 * FARM_SY; return { x: 56 * T - w / 2, y: 48 * T - h0 * 1.14 / 2, w, h }; };
 // 2026-11-20 텃밭 개편: 무엇이 자라는지는 수확 전까지 비밀 → 새싹(0~39%) · 자라는 중 · 수확 가능(봉오리가 반짝) 세 모습만
 function cropPlant(x, y, st, k, idx, now) {   // 2026-11-26 사용자: 작물도 검은 테두리 → 같은 모양을 검게 조금 크게 먼저 그리고 그 위에 색
+  k = Math.max(0, Math.min(1, +k || 0));   /* 2026-12-09 심은 시각이 서버 시계보다 조금 앞서면 k가 음수 → 잎 크기가 음수라 ellipse 오류로 화면 그리기가 멈췄음 (빈ㅡ이 제보) */
   const h = st === 'sprout' ? 5 + k * 10 : st === 'grow' ? 9 + k * 9 : 19;
   ctx.fillStyle = 'rgba(60,35,15,.28)'; ctx.beginPath(); ctx.ellipse(x, y, 5 + h * .2, 2.2, 0, 0, 7); ctx.fill();   // 발밑 그림자
   cropPlant0(x, y, st, k, idx, now, h, 1.3); cropPlant0(x, y, st, k, idx, now, h, 0);
@@ -6620,7 +6655,7 @@ function drawPlots(now) {
     }
     const p = f.plots[i], st = plotStage(p, t);
     if (st === 'empty') { ctx.fillStyle = 'rgba(255,248,230,.75)'; ctx.font = '700 11px "IBM Plex Sans KR", sans-serif'; ctx.fillText('빈 밭', P.x, P.y); return; }
-    const k = Math.min(1, (t - p.at) / Math.max(1, p.r - p.at));
+    const k = Math.max(0, Math.min(1, (t - p.at) / Math.max(1, p.r - p.at)));
     const growth = GFX_LOW ? (st === 'sprout' ? .2 : st === 'grow' ? .65 : 1) : k;
     [-33, -11, 11, 33].forEach((dx, m) => cropPlant(P.x + dx, P.y + 5, st, growth, m, now));
     if (st !== 'ready') { ctx.fillStyle = 'rgba(31,42,58,.55)'; rr(ctx, bx + 12, P.y + 10, BED_W - 24, 5, 2.5); ctx.fill(); ctx.fillStyle = '#8af07a'; rr(ctx, bx + 13, P.y + 11, (BED_W - 26) * k, 3, 1.5); ctx.fill(); }
@@ -7072,9 +7107,24 @@ async function gatherBackAfterRaid() {
   try { await new Promise(r => setTimeout(r, 900)); if (!RD && !HT && !me.room) await enterGatherArea(area, { ...st, keep: 1 }, true); }   /* keep = 레이드 보상 창은 닫지 않음 */
   finally { if (!gatherAreaInRoom(me.room) && !RD) toast('채집 구역으로 돌아가지 못했어요 (오늘 이용 시간이 끝났을 수 있어요)'); cv.classList.add('out'); setTimeout(() => cv.remove(), 400); }
 }
+// 2026-12-11 사용자: 채집 구역에 들어가고 나올 때 '이동 중…' 화면으로 가리고, 그림을 다 불러오고 한 번 그려 본 뒤에 보여 줌
+function moveCover(text) {
+  const el = document.createElement('div'); el.className = 'gb-cover mv-cover'; el.innerHTML = `<div class="mv-in"><span>${text}</span><i class="mv-bar"><b></b></i></div>`; document.body.append(el);
+  const t0 = performance.now();
+  return async (ok = true) => {
+    if (ok) try {
+      const ims = Object.entries(ART).filter(([k, im]) => /^(gather|tree|ferry|sun|sign|stump|rubble|node)/.test(k) && im?.decode).map(([, im]) => im.decode().catch(() => {}));
+      await Promise.race([Promise.all(ims), new Promise(r => setTimeout(r, 2500))]);
+      for (let i = 0; i < 4; i++) await new Promise(r => requestAnimationFrame(() => r()));   // 몇 장면 그려서 그림을 미리 만들어 둠
+      sprCheck(); await new Promise(r => requestAnimationFrame(() => r()));
+      const wait = 700 - (performance.now() - t0); if (wait > 0) await new Promise(r => setTimeout(r, wait));
+    } catch {}
+    el.classList.add('out'); setTimeout(() => el.remove(), 400);
+  };
+}
 async function enterGatherArea(a, restored = null, fromQuick = false) {
   if (gatherTravel || (a.retryAt || 0) > performance.now()) return;
-  gatherTravel = true;
+  gatherTravel = true; const mv = moveCover(`${GA_ICO[a.kind] || '🌲'} ${esc(a.name)}(으)로 이동 중…`);
   try {
     if (!a.ground) a.ground = a.kind === 'fish' || a.kind === 'farm' ? paintZone(a) : await paintGround(() => {}, a);
     if (me.room || HT || RD || (!restored && !fromQuick && Math.hypot(me.x - a.gate[0] * T, me.y - a.gate[1] * T) > T)) return;
@@ -7116,7 +7166,7 @@ async function enterGatherArea(a, restored = null, fromQuick = false) {
   } catch (error) {
     a.retryAt = performance.now() + 3000;
     toast('채집 구역을 불러오지 못했어요. 길에서 물러났다가 다시 시도해 주세요');
-  } finally { gatherTravel = false; }
+  } finally { gatherTravel = false; mv(me.room === a.room); }
 }
 // 2026-12-11 사용자: 채집 구역 '연장' = 하루 한 번 · 구역 하나만 3시간 (서버 /api/gather/extend)
 function gatherExtSync(g) {
@@ -7150,7 +7200,8 @@ function leaveGatherArea(a, force) {
   if (GA?.busy) return;
   if (a.kind === 'fish' && F.busy) { if (!force) return; fishAbort(); }   // 2026-12-07 낚시하는 중이면 다 끝나고 (직접 누르면 취소하고)
   GA = null; TRK.buf = []; TRK.last = null;
-  toTown(a.back.map(v => v * T));
+  const mv = moveCover('🏘️ 마을로 이동 중…');
+  try { toTown(a.back.map(v => v * T)); } finally { mv(); }
 }
 
 // ───────── 2026-12-07 🎣 강과 바다가 만나는 곳 · 🌾 따듯한 햇살이 비추는 밭 (개인 구역) ─────────
@@ -7301,7 +7352,7 @@ function sunPlotsDraw(a, now) {   // 2026-12-07 사용자 밭 맵: 칸마다 2�
   const P = sunPlots(), t = srvNow(), K = FARM_K;
   for (let i = 0; i < 16; i++) {
     const p = P[i], st = plotStage(p, t), c = farmCell(i); if (st === 'empty') continue;
-    const k = Math.min(1, (t - p.at) / Math.max(1, p.r - p.at)), growth = GFX_LOW ? (st === 'sprout' ? .2 : st === 'grow' ? .65 : 1) : k;
+    const k = Math.max(0, Math.min(1, (t - p.at) / Math.max(1, p.r - p.at))), growth = GFX_LOW ? (st === 'sprout' ? .2 : st === 'grow' ? .65 : 1) : k;
     for (let r = 0; r < 2; r++) for (let q = 0; q < 4; q++) cropPlant((c.x + 18 + q * 36 + (r ? 2 : 0)) * K, (c.y + 30 + r * 34) * K, st, growth, q + r * 4, now);
     if (st !== 'ready') { const bx = (c.x + 14) * K, bw = (c.w - 28) * K, by = (c.y + c.h - 6) * K; ctx.fillStyle = 'rgba(31,42,58,.55)'; rr(ctx, bx, by, bw, 5, 2.5); ctx.fill(); ctx.fillStyle = '#8af07a'; rr(ctx, bx + 1, by + 1, (bw - 2) * k, 3, 1.5); ctx.fill(); }   // 2026-12-07 사용자: 자라는 진행도 (작물 아래)
     if (st === 'ready' && !GFX_LOW && Math.sin(now / 250 + i) > .6) { ctx.fillStyle = '#fff6b0'; starPath(ctx, (c.x + c.w - 10) * K, (c.y + 8) * K, 4); ctx.fill(); }
@@ -10634,7 +10685,7 @@ function gdAutoNext() {
 async function gdFinish() {
   const R = RD; if (!R?.gd) return;
   const j = await gdSend();
-  const autoNext = GDA.on && !R.died && !R.quit;
+  const autoNext = GDA.on && !R.quit;   /* 2026-12-09 제보 '자동 입장 안 됨': 황금 던전은 보통 쓰러지며 끝나는데 쓰러지면 자동 입장을 멈췄음 → 퇴장하기만 멈춤 */
   if (autoNext) { try { const b = localStorage.getItem('cbt-raidback'); if (b != null) { GDA.back ??= +b; localStorage.removeItem('cbt-raidback'); } } catch {} }   /* 다음 판 전에 사냥터로 돌아가지 않게 (다 돌면 gdBackHunt) */
   HT = null; me.hp = R.hpSave ?? me.hp; exitRaid();
   const r = j?.gdg; if (!r) { gdBackHunt(); return toast('황금 던전 결과를 받지 못했어요'); }
@@ -19290,7 +19341,7 @@ function marketSheet(b, keep, go) {
         ${sel.kind === 'stack' ? `<div class="mk2-fr"><span>수량</span><div class="mk2-qty"><button type="button" data-x="q:-1"${qty <= 1 ? ' disabled' : ''}>−</button><input id="mkQty" class="mk2-in" type="number" min="1" max="${qmax}" value="${qty}" inputmode="numeric"><small>/ ${n(qmax)}</small><button type="button" data-x="q:1"${qty >= qmax ? ' disabled' : ''}>+</button><button type="button" data-x="q:max">최대</button></div></div>` : ''}
         <p class="mk2-recent-price" data-market-price="${esc(sel.item)}" role="status">최근 거래가 불러오는 중…</p>
         <label class="mk2-fl" for="mkP">등록 총액 (G)</label><input id="mkP" class="mk2-in mk2-price" type="number" inputmode="numeric" min="1" step="1" value="${P}" aria-label="등록 총액">
-        <div class="mk2-quick"><button type="button" data-x="m:-1">−5%</button><button type="button" data-x="m:1">+5%</button><button type="button" class="${!MKT.p && m === -20 ? 'on' : ''}" data-x="mset:-20">빠른 판매</button><button type="button" class="${!MKT.p && m === 0 ? 'on' : ''}" data-x="mset:0">기준가</button><button type="button" class="${!MKT.p && m === mx ? 'on' : ''}" data-x="mset:${mx}">적정 최대</button></div>
+        <div class="mk2-quick"><button type="button" class="${MKT.avgP && MKT.p === MKT.avgP ? 'on' : ''}" data-x="avgp">평균가</button><button type="button" class="${!MKT.p && m === -20 ? 'on' : ''}" data-x="mset:-20">빠른 판매</button><button type="button" class="${!MKT.p && m === 0 ? 'on' : ''}" data-x="mset:0">기준가</button><button type="button" class="${!MKT.p && m === mx ? 'on' : ''}" data-x="mset:${mx}">적정 최대</button></div>
         </div>
         <footer class="mk2-ff">${full ? `<p class="mk2-warn">등록 칸이 꽉 찼어요 (${open.length} / ${slots})${slotTip}</p>` : ''}<button type="button" class="mk2-cta" data-x="list"${full || MKT.busy ? ' disabled' : ''}>매물 등록</button></footer>`;
     }
@@ -19400,6 +19451,9 @@ function marketSheet(b, keep, go) {
       if (a === 'q') { const S0 = MKT.sel, mx = S0 ? Math.min(S0.have, MK.qtyMax) : 1; return mkSetQty(v === 'max' ? mx : (Math.floor(MKT.qty) || 1) + (+v)); }
       if (a === 'm') { MKT.m = Math.max(-MK_DISC, MKT.m + (+v) * MK.step); MKT.p = null; return reopen?.(); }
       if (a === 'mset') { MKT.m = +v; MKT.p = null; return reopen?.(); }
+      if (x === 'avgp') { const sel = MKT.sel; if (!sel) return; const qty = sel.kind === 'stack' ? Math.max(1, Math.min(sel.have, MK.qtyMax, Math.floor(+($('#mkQty')?.value || MKT.qty)) || 1)) : 1, r = await mkReadTrades(sel.item);   /* 2026-12-10 사용자: −5% · +5% 대신 최근 20건 평균가 × 수량 */
+        if (!r?.count || !(r.unit > 0)) return toast(r ? '최근 체결된 거래가 없어서 평균가를 못 정해요' : '최근 거래가를 불러오지 못했어요');
+        MKT.p = MKT.avgP = Math.max(1, Math.round(r.unit * qty)); return reopen?.(); }
       if (x === 'list') { const sel = MKT.sel; if (!sel || MKT.busy) return; const qty = sel.kind === 'stack' ? Math.max(1, Math.min(sel.have, MK.qtyMax, Math.floor(+($('#mkQty')?.value || MKT.qty)) || 1)) : 1, it = { kind: sel.kind, item: sel.item, qty, data: sel.data || {} }, vv = mkValue(it), m = Math.max(-MK_DISC, Math.min(mkMarginMax(it), MKT.m)), direct = MKT.p != null && mkPriceFree(MKT.p), P = direct ? MKT.p : mkPrice(vv, m);
         if (!await ask(`${mkName(sel.item)}${sel.kind === 'stack' ? ` ${qty}개` : ''}\n등록 총액 ${P.toLocaleString()} G\n판매 대금은 정산에서 받아요 (내 거래 → 정산)`, { title: '경매장 등록', ok: '등록' })) return;
         return mkTrade('list', { kind: sel.kind, item: sel.item, qty, inst: sel.inst || undefined, price: P, want: P }); }
@@ -19423,7 +19477,7 @@ function marketSheet(b, keep, go) {
 }
 function mkSetQty(q, redraw) {   // 수량을 바꾸면 개당 가격을 그대로 두고 총액 · 허용 범위 · 수수료를 다시 계산
   const S0 = MKT.sel; if (!S0) return; const mx = S0.kind === 'stack' ? Math.min(S0.have, MK.qtyMax) : 1, q0 = Math.max(1, Math.floor(MKT.qty) || 1), q1 = Math.max(1, Math.min(mx, Math.floor(q) || 1));
-  if (MKT.p != null) MKT.p = Math.round(MKT.p / q0 * q1); MKT.qty = q1; if (redraw) redraw(); else reopen?.();
+  if (MKT.p != null) { const av = MKT.p === MKT.avgP; MKT.p = Math.round(MKT.p / q0 * q1); if (av) MKT.avgP = MKT.p; } MKT.qty = q1; if (redraw) redraw(); else reopen?.();
 }
 // ── 2026-11-25 생활 4단계: 공방 · 세공소 (가공 · 장신구 제작, 공용 대기열) · 내 장신구 (장착 칸 · 가방 · 보관함 · 분해)
 const CRS = { sel: {}, n: 1, acc: null, busy: false, cat: 'all' };   // sel[건물] = 고른 제작법 id
@@ -19675,7 +19729,7 @@ function cfInputs(el) {
   el.querySelectorAll('[data-sc]').forEach(p => { const k = p.dataset.sc; if (CF.sc[k]) p.scrollTop = CF.sc[k]; p.addEventListener('scroll', () => { CF.sc[k] = p.scrollTop; }, { passive: true }); });
 }
 // ── 2026-11-25 6단계 카페: 식재료 손질 · 내 요리
-const FOOD_FXN = { craft_speed: ['가공 · 제작 시간', '%'], life_xp: ['생활 경험치', '%'], life_lucky_pp: ['생활 대박 확률', '%p'], combat_xp: ['사냥 경험치', '%'], farm_xp: ['농사 경험치', '%'], life_gold: ['물고기 · 작물 값', '%'], wood_xp: ['벌목 경험치', '%'], mine_xp: ['채광 경험치', '%'], fish_xp: ['낚시 경험치', '%'], move: ['이동 속도', '%'], attack: ['공격력', '%'] };
+const FOOD_FXN = { legend: ['전설 물고기 · 작물 확률', '%'], craft_speed: ['가공 · 제작 시간', '%'], life_xp: ['생활 경험치', '%'], life_lucky_pp: ['생활 대박 확률', '%p'], combat_xp: ['사냥 경험치', '%'], farm_xp: ['농사 경험치', '%'], life_gold: ['물고기 · 작물 값', '%'], wood_xp: ['벌목 경험치', '%'], mine_xp: ['채광 경험치', '%'], fish_xp: ['낚시 경험치', '%'], move: ['이동 속도', '%'], attack: ['공격력', '%'] };
 const foodTxt1 = (fx, val) => `${FOOD_FXN[fx]?.[0] || fx} ${fx === 'craft_speed' ? '−' : '+'}${fx === 'life_gold' ? Math.round(val * .4 * 100) / 100 : val}${FOOD_FXN[fx]?.[1] || ''}`;
 const foodTxt = F => `${foodTxt1(F.fx, F.val)}${F.fx2 ? ` · ${foodTxt1(F.fx2, F.val2)}` : ''}`;   // 2026-11-26 전설 요리는 효과 둘
 // 2026-11-25 사용자: 손질 = 생선 · 작물 탭 · 바둑판 카드를 눌러 고르기 · 등급(일반 · 희귀 · 전설) 체크로 한꺼번에 · 아래에 합산 결과와 '손질하기'
@@ -19723,7 +19777,7 @@ async function cfPrepAct(x) {
 }
 // 2026-11-27 사용자: 내 요리 = 인벤토리 칸 (누르면 아래에 먹기) · 유통 기한 하루 안 남은 것은 칸 오른쪽 위 ⏳ · 능력별 거르기
 const FD_CAT = [['', '전체'], ['fight', '⚔️ 전투'], ['lxp', '📈 생활 경험치'], ['gold', '💰 골드'], ['luck', '🍀 대박'], ['craft', '⏱ 제작'], ['move', '👟 이동'], ['perm', '🌟 전설 요리']];
-const FD_OF = { attack: 'fight', combat_xp: 'fight', life_xp: 'lxp', farm_xp: 'lxp', wood_xp: 'lxp', mine_xp: 'lxp', fish_xp: 'lxp', life_gold: 'gold', life_lucky_pp: 'luck', craft_speed: 'craft', move: 'move' };
+const FD_OF = { legend: 'luck', attack: 'fight', combat_xp: 'fight', life_xp: 'lxp', farm_xp: 'lxp', wood_xp: 'lxp', mine_xp: 'lxp', fish_xp: 'lxp', life_gold: 'gold', life_lucky_pp: 'luck', craft_speed: 'craft', move: 'move' };
 const FDS = { sel: '', cat: '' };
 const fdCats = F => new Set([F.fx, F.fx2].filter(Boolean).map(k => FD_OF[k]).filter(Boolean));
 function cfFood() {   // 2026-12-06 사용자: 생활 가방 리뉴얼 — 먹는 중 3칸 카드 · 종류 칩 · 4칸 타일 · 고른 요리 카드 (같은 lb2 무드)
@@ -19811,7 +19865,7 @@ function rsStatus(V, cap, word) {
 }
 // 목록: 이미지 타일 (검색 · 만들 수 있는 것만)
 // 2026-12-01 사용자: 메뉴판 순서 = 사냥 쪽(공격력 · 사냥 경험치 · 이동) → 생활 채집 분야 순서(낚시 · 벌목 · 채광 · 농사) → 생활 전체(경험치 · 물고기 작물 값 · 가공 · 제작 시간). 요리 → 대용량 → 소모품
-const RS_FX_ORDER = ['attack', 'combat_xp', 'move', 'fish_xp', 'wood_xp', 'mine_xp', 'farm_xp', 'life_xp', 'life_gold', 'life_lucky_pp', 'craft_speed'];
+const RS_FX_ORDER = ['attack', 'combat_xp', 'move', 'fish_xp', 'wood_xp', 'mine_xp', 'farm_xp', 'life_xp', 'life_gold', 'legend', 'life_lucky_pp', 'craft_speed'];
 const rsSort = rows => { const ki = { food: 0, big: 1, lure: 2 }, fi = r => { const F = FOOD_BY[r.out]; const i = F ? RS_FX_ORDER.indexOf(F.fx) : -1; return i < 0 ? 99 : i; }; return rows.map((r, i) => [r, i]).sort((a, b) => ki[rsKind(a[0])] - ki[rsKind(b[0])] || fi(a[0]) - fi(b[0]) || a[1] - b[1]).map(x => x[0]); };
 const RS_KIND = [['all', '전체'], ['food', '요리'], ['big', '대용량'], ['lure', '소모품']], rsKind = r => (r?.big ? 'big' : r?.lure ? 'lure' : 'food');   // 2026-12-01 사용자: 레스토랑 메뉴판 필터
 function rsList(b, tab, L, sel) {
@@ -22210,7 +22264,7 @@ function gatherTick(dt) {
   GA.t += dt; if ((GA.st = (GA.st ?? CHOP.first) - dt) <= 0) { GA.st += CHOP.gap; if (!SV.on) chopHit(GA.node); }
   if (GA.t < GA.dur) return;
   GA.busy = true; const pending = GA, n = GA.node;
-  api('/api/gather', { node: n.i, area: n.area, lease: n.area ? gatherAccess?.lease : undefined, x: Math.round(me.x), y: Math.round(me.y), au: n.area ? 1 : auFlag() })
+  gatherTry({ node: n.i, area: n.area, lease: n.area ? gatherAccess?.lease : undefined, x: Math.round(me.x), y: Math.round(me.y), au: n.area ? 1 : auFlag() }, 3)
     .then(j => { const K = n.k === 'tree' ? KINGS.wood : KINGS.mine, k0 = kingNext(K, me.hats), was = k0 && kReady(K); took(j);
       if (SV.on && SV.k === 'gather') {
         SV.got[j.res] = (SV.got[j.res] || 0) + j.amt;
@@ -22229,6 +22283,8 @@ function gatherTick(dt) {
       if (/없는 자원/.test(x.message || '')) { n.off = true; AU.bad.add(n.i); if (!n.area) NODE_AT.delete(n.y * MW + n.x); if (S.pick?.o === n) S.pick = null; } })
     .finally(() => { if (GA === pending) GA = null; });
 }
+// 2026-12-09 제보 '채광 빠르다고 성공 안 됨': 서버가 '너무 빨라요'라고 하면 버리지 않고 0.7초 뒤 다시 보냄 (3번까지)
+const gatherTry = (b, k) => api('/api/gather', b).catch(x => k > 0 && /너무 빨라요/.test(x.message || '') ? new Promise(r => setTimeout(r, 700)).then(() => gatherTry(b, k - 1)) : Promise.reject(x));
 // ───────── 벌목·채광 손맛 (2026-11-18): 소리에 맞춰 팍 팍 내려찍기 ─────────
 const CHOP = { gap: .5, first: .35 };
 // u = 이번 타격까지 진행(0 → 1, 1에서 맞음). 맞은 뒤 잠깐 그대로 → 천천히 들어 올림 → 마지막에 빠르게 내려찍음
@@ -22343,7 +22399,7 @@ function openFarm(keep) {
     const p = f.plots[i], st = plotStage(p, t);
     if (st === 'empty') { empty++; return `<button class="plot empty" data-x="p:${i}"><span>➕</span><small>심기</small></button>`; }
     if (st === 'ready') { ready++; return `<button class="plot ready" data-x="p:${i}"><span>🎁</span><small>수확!</small></button>`; }
-    const k = Math.min(1, (t - p.at) / Math.max(1, p.r - p.at));
+    const k = Math.max(0, Math.min(1, (t - p.at) / Math.max(1, p.r - p.at)));
     return `<button class="plot" data-x="p:${i}"><span>${st === 'sprout' ? '🌱' : '🌿'}</span><i style="--k:${k * 100}%"></i><small>${fmtLeft(plotLeftS(p))}</small></button>`;
   }).join('');
   const full = bag.length >= FARM.bag;

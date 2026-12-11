@@ -230,7 +230,7 @@ export async function mkRecentUnitPrice(env, item) {
     `SELECT COUNT(*) AS count, ROUND(AVG(price * 1.0 / qty)) AS unit FROM (
        SELECT price, qty FROM mk_listing
        WHERE item = ? AND status = 'sold' AND done_at IS NOT NULL AND qty > 0
-       ORDER BY done_at DESC, id DESC LIMIT 10
+       ORDER BY done_at DESC, id DESC LIMIT 20
      )`
   ).bind(item).first();
 }
