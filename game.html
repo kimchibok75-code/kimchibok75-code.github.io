@@ -435,6 +435,7 @@ body.nrushing .actpad, body.nrushing .rcol, body.nrushing #questBox, body.nrushi
 .nr-log span b { font-size: 10.5px; color: #8a6d3b; } .nr-log span.up { color: #1f8a50; } .nr-log span.dn { color: #c22e2e; } .nr-log span.gold { color: #b06a00; }
 .nr-ic { background: radial-gradient(circle at 35% 30%, #e7d4ff, #9b5cff) !important; color: #3a1a6a !important; }
 /* 2026-12-12 사용자: PC에서 넘버 러시 판이 휴대폰 크기(440px)로 작게 보임 → 화면 크기에 맞춰 키움 (판 모양은 그대로, transform 확대) */
+body.nrushing .app { grid-template-columns: minmax(0, 1fr) !important; }   /* 2026-12-12 PC: 넘버 러시 중 캐릭터창(#panel)을 숨기면 게임 화면이 캐릭터창 칸(340px)으로 밀려 들어가 휴대폰처럼 좁아졌음 → 한 칸으로 */
 @media (min-width: 761px) { .nrpanel { --nrz: 1.2; } }
 @media (min-width: 761px) and (min-height: 800px) { .nrpanel { --nrz: 1.35; } }
 @media (min-width: 1100px) and (min-height: 920px) { .nrpanel { --nrz: 1.55; } }
