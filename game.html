@@ -4168,6 +4168,7 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
 #panel .v4-h { display: flex; align-items: center; justify-content: space-between; gap: 5px; margin: 7px 0 -1px; }
 #panel .v4-h h3 { font-size: calc(14px * var(--fs)); margin: 0; letter-spacing: -.35px; font-weight: 800; }
 #panel .v4-h small { font-size: calc(11px * var(--fs)); color: var(--v4m); }
+#panel #skillList .v4-h { margin: 12px 0 8px; } #panel #skillList .v4-h:first-child { margin-top: 2px; }   /* 2026-12-11 사용자: 전직 스킬 · 일반 스킬 제목 아래 공간이 너무 없음 */
 #panel .v4-plain { border: 0; background: none; color: var(--v4a); font-size: calc(12px * var(--fs)); font-weight: 750; min-height: 34px; padding: 5px 4px; cursor: pointer; }
 #panel .v4-pre { display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-bottom: 1px solid var(--v4l); }
 #panel .v4-pre label { font-size: calc(11px * var(--fs)); color: var(--v4m); font-weight: 750; }
@@ -4276,10 +4277,10 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
 /* 2026-12-11 사용자: 계열(전사 · 궁수 · 마법사) + 지금 직업을 박스 하나로 · 왼쪽 캐릭터창 큰 박스 모두 테두리 */
 #panel .v4-cls { display: grid; gap: 8px; padding: 8px; flex: none; }   /* flex: none = 창 높이가 모자라도 안 찌그러짐 (overflow hidden이라 잘렸음) */
 #panel .panel-body.v4 .v4-cls .jobnow { border: 0; border-radius: 9px; background: #f6f7f8; box-shadow: none; }
-#panel .panel-body.v4 .v4-cls .jobnow.has { box-shadow: inset 3px 0 0 var(--jc); }
+#panel .panel-body.v4 .v4-cls .jobnow.has { box-shadow: inset 3px 0 0 var(--jv, var(--jc)); }
 /* 2026-12-11 사용자: 지금 직업 칸 · 전투력 칸을 직업 색으로 (전직 전이면 그대로) */
-#panel .panel-body.v4 .v4-cls .jobnow.has { background: linear-gradient(135deg, color-mix(in srgb, var(--jc) 48%, #fff), color-mix(in srgb, var(--jc) 24%, #fff)); }
-#panel.pj-on .v4-card.v4-vit { background: linear-gradient(160deg, color-mix(in srgb, var(--pjc) 32%, #fff), color-mix(in srgb, var(--pjc) 12%, #fff)); }
+#panel .panel-body.v4 .v4-cls .jobnow.has { background: linear-gradient(135deg, color-mix(in oklch, var(--jv) 55%, #fff), color-mix(in oklch, var(--jv) 25%, #fff)); }   /* oklch = 섞어도 색이 덜 바램 (sRGB는 탁했음) */
+#panel.pj-on .v4-card.v4-vit { background: linear-gradient(160deg, color-mix(in oklch, var(--pjv) 34%, #fff), color-mix(in oklch, var(--pjv) 12%, #fff)); }
 #panel.pj-on .panel-body.v4 .v4-vit .mepow { border-bottom-color: color-mix(in srgb, var(--pjc) 35%, #fff); }
 #panel .v4-card, #panel .v4-note, #panel .v4-tabs, #panel #lifeBox .lf2-lvbox, #panel #lifeBox .lf2-list, #panel #lifeBox .lf2-eqg, #panel #lifeBox .lf2-fxbtn, #panel #lifeBox .lf2-guide, #panel .panel-body.v4 > .me { border: 2.5px solid #a3a9b1; }   /* 2026-12-11 사용자: 검은색 별로 → 회색 */
 #panel .panel-body.v4 > .jobnow { border: 2.5px solid #a3a9b1; }
@@ -18505,7 +18506,7 @@ function jobHeadHtml(right) {   // 지금 계열 + 전직 직업 한 줄 (전투
   return `${emb}<span class="jn-t"><small>${right === '직업 관리 ›' ? '현재 직업' : '스킬 보기'} · ${V4_CN[c]}</small><b>${on ? J.n : J ? `${J.n}은 ${V4_CN[J.cls]}일 때만` : '전직 전'}</b></span><span class="jn-s">${right}</span>`;
 }
 function renderCls() {
-  { const el = $('#jobNow'), jc = JOB_OPEN && JOBS[jobOf(me)]?.c; if (el) { el.innerHTML = jobHeadHtml('직업 관리 ›'); el.className = 'jobnow' + (jc ? ' has' : ''); el.style.setProperty('--jc', jc || '#9aa0a8'); } $('#panel')?.style.setProperty('--pjc', jc || '#9aa0a8'); $('#panel')?.classList.toggle('pj-on', !!jc);
+  { const el = $('#jobNow'), jc = JOB_OPEN && JOBS[jobOf(me)]?.c; if (el) { el.innerHTML = jobHeadHtml('직업 관리 ›'); el.className = 'jobnow' + (jc ? ' has' : ''); el.style.setProperty('--jc', jc || '#9aa0a8'); } $('#panel')?.style.setProperty('--pjc', jc || '#9aa0a8'); { const jv = JOB_VIVID[jobOf(me)] || jc || '#9aa0a8'; el?.style.setProperty('--jv', jv); $('#panel')?.style.setProperty('--pjv', jv); } $('#panel')?.classList.toggle('pj-on', !!jc);
     const sh = $('#skHead'); if (sh) { sh.innerHTML = jobHeadHtml(JOB_OPEN && JOBS[jobOf(me)]?.cls === (me.cls || 'sword') ? '전직 스킬' : ''); } }
   $('#clsBar').innerHTML = Object.entries(CLASSES).map(([k, c]) => `<button type="button" data-cls="${k}" aria-pressed="${me.cls === k}"><span class="cn">${c.i} ${V4_CN[k]}</span></button>`).join('');
   iconize($('#clsBar'));
@@ -18857,6 +18858,7 @@ function drawPetFx(now) {
     return true; });
   ctx.restore();
 }
+const JOB_VIVID = { paladin: '#ffc21a', wildhunter: '#4fcf3a', warlock: '#a25cff', berserker: '#ff4d3d', ranger: '#2fb8ff', summoner: '#ff6fd0', rapid: '#3aa9ff' };   // 2026-12-11 캐릭터창 바탕용 맑은 직업 색 (JOBS.c는 탁해서)
 function jobSkRows(cls) {
   if (!JOB_OPEN) return '';
   const cur = jobOf(me), J = JOBS[cur], mine = J && J.cls === cls, adv = { sword: '헤럴드', bow: '델빈', staff: '멀린' }[cls];
