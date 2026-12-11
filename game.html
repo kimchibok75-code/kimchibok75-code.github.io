@@ -463,7 +463,7 @@ body.nrushing .actpad, body.nrushing .rcol, body.nrushing #questBox, body.nrushi
 @media (max-width: 360px) { .nrr-rds span { font-size: 11px; } .nrr-rds b { font-size: 11px; } .nrr-hero > div b { font-size: 28px; } }
 /* 2026-12-11 사용자: 펫샵 휴대폰 기준 다시 (px-). 위 펫 카드 · 큰 누름 칸 · 2열 */
 .bs.px .bs-body { gap: 10px; }
-.px-nm { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; } .px-kind { font-size: 11px; font-weight: 700; color: #8a6d8a; } .px-ren { margin-left: auto; padding: 3px 9px; border-radius: 99px; border: 1.5px solid #d8c2d8; background: #fff; font: inherit; font-size: 11.5px; font-weight: 800; color: #6b4a6b; cursor: pointer; min-height: 28px; }
+.px-nm { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; } .px-lvc { font-style: normal; flex: none; padding: 1px 8px; border-radius: 99px; background: #6b3fa0; color: #fff; font-size: 12px; font-weight: 900; line-height: 1.5; } .px-ren { padding: 0 !important; width: 30px; height: 30px; display: grid; place-items: center; font-size: 15px !important; } .px-kind { font-size: 11px; font-weight: 700; color: #8a6d8a; } .px-ren { margin-left: auto; padding: 3px 9px; border-radius: 99px; border: 1.5px solid #d8c2d8; background: #fff; font: inherit; font-size: 11.5px; font-weight: 800; color: #6b4a6b; cursor: pointer; min-height: 28px; }
 .px-head { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 6px 12px; align-items: center; padding: 12px; border-radius: 18px; background: linear-gradient(160deg, #fff6fb 0%, #f1e6ff 100%); border: 1.5px solid #e4d3f7; }
 .px-pic { position: relative; width: 92px; height: 92px; border-radius: 22px; background: radial-gradient(circle at 50% 64%, #fff 0, #ead9ff 75%); display: grid; place-items: center; }
 .px-pic canvas { width: 92px; height: 92px; } .px-pic > i { font-style: normal; font-size: 40px; opacity: .45; }
@@ -4615,6 +4615,7 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
       <button type="button" class="chip" id="autoChip" hidden title="자동 생활 중 (누르면 멈춤)">🧺 자동 생활</button>
       <span class="chip" id="buffChip" hidden></span>
       <span class="chip" id="blessChip" hidden></span>
+      <span class="chip" id="petChip" hidden></span>
       <span class="chip" id="sauChip" hidden></span>
       <span class="chip" id="mdChip" hidden></span>
       <span class="chip nb" id="nbChip" hidden title="초보자 버프"></span>
@@ -4763,7 +4764,7 @@ import { GP, INV_CAP, invKind, invN, invRoom, INV_NM, fishGear, farmGear, GEAR_L
 import { MW_PARTS, MW_KEY, MW_SKIN, MW_OPT, MW_OPT_KEYS, mwLines, mwTier, mwVal, mwRange } from './assets/js/game-rules.js?v=__BUILD__';   // 2026-12-04 거울 마녀 스킨
 import { JOB_SK_KILLS, PULL_NS, RAID_GOLD, NPC_N, setJobSale, jobSaleOn, JOB_SALE, wishCd, wishReadyAt, WOLF_PET, wolfPick, wolfPetOf, SKIN_PRESET, JOB_KING, kwNeedAsk, JOB_OPEN, JOBS, JOB_REQ, JOB_SK, JOB_SKD, jobSkEff, jobSkDef, JOB_AW, jobCost, jobPickCost, jobHad, jobOf, jobOfCls, jobKills, jobSkN, jobSkHas, jobSkReq, jobSkOk, jobReady, gdgDerive } from './assets/js/game-rules.js?v=__BUILD__';   // 2026-11-23 전직 · 황금 던전 버프 빼기
 import { jfxSoftHit, jfxBarrUpdate, jfxBarrStop, jfxBarr, jfxBarrPulse, jfxBarrEnd, jfxLureCast, jfxLureEnd, jfxLure, jfxStreak, jfxBarrCast, jfxGhostStep, jfxPet, SUMMON_SLOTS, JOB_COL, jfxLoad, jfxArt, jfxEmb, jfxLevel, jfxOn, jfxAggro, jfxStormCast, jfxStormHit, jfxAwake, jfxAura, jfxPull, jfxDrawGround, jfxDraw, jfxClear, jfxSanctCast, jfxSanct, jfxSanctEnd, jfxDrag, jfxJudgeCast, jfxJudgeHit, jfxLightSlash, SANCT_R, jfxGraspCast, jfxGrasp, jfxGraspEnd, jfxCurseCast, jfxCurse, jfxCurseHit, jfxHerdCast, jfxHerd, jfxHerdEnd, jfxGustStart, jfxGustTick, jfxGustDraw, jfxWildHit, jfxRide, RIDE_UP } from './assets/js/game-jobfx.js?v=__BUILD__';   // 2026-11-23 전직 스킬 연출 · 소환수 이미지 슬롯
-import { iconize, preloadIcons, fillTextIco, measureTextIco, drawIco, emojiKey, ico, icoImgFlat, setIconOverride } from './assets/js/game-icons.js?v=__BUILD__';
+import { iconize, preloadIcons, fillTextIco, measureTextIco, drawIco, emojiKey, ico, icoImgFlat, setIconOverride, EMOJI as ICO_EMOJI } from './assets/js/game-icons.js?v=__BUILD__';
 import { JOB_CENTER, GATHER_AREAS, gatherAreaInRoom, G, PATH, WATER, STONE, SOIL, DOCK, SAND, GRAVEL, FOREST, tileAt, isSolid, noise2, inCore, BUILDINGS as MAP_BUILDINGS, SPOTS, PORTAL, BACK, FISH_AT, PLOTS, BENCHES, NODES, DECO,
   HOUSE_W, HOUSE_H, DPORTAL, ROOM_W as ROOM_W0, ROOM_H as ROOM_H0, ROOM_DOOR as ROOM_DOOR0, soft, PLAZA_C, PLAZA_R, nearWater, waterIn, shoreNear, seaAt, coastY, SEA_AT, fishShadows, FSHADOW, SEA_BOAT, SUN_PLOTS, SUN_BED, FARM_K } from './assets/js/game-map.js?v=__BUILD__';
 import { makeOcean } from './assets/js/game-ocean.js?v=__BUILD__';
@@ -5511,6 +5512,10 @@ const GFX = { lv: GFX_LV, ...({ high: { dpr: 2, fps: PHONE ? 60 : 0, fx: 1, ppl:
 if (CLONE) Object.assign(GFX, { lv: 'low', dpr: CLONE.ot != null || CLONE.rt ? .3 : .5, fps: 0, fx: 0, ppl: 0, deco: 0 });   // 2026-11-29 무기 옵션 시험(ot)은 해상도 더 낮게 · 30번에 한 번 그림 · 바깥 화면은 안 그림(CLN.run)   // 2026-11-25 분신 시험 화면: 해상도 낮게 · 꾸밈 없음
 const GFX_LOW = GFX.lv === 'low';
 vfxLevel(GFX.fx); jfxLevel(GFX.fx); vfxOn(GOPT.fx); jfxOn(GOPT.fx); goptUi(); jfxLoad(); jfxArt(k => ART[k]); for (const f of FIELDS) setIconOverride('fi_' + f.id, `assets/img/town/fi-${f.id}.webp?v=__BUILD__`);   /* 2026-11-26 사냥터 아이콘 그림 */ setIconOverride('sanct', 'assets/img/town/sk-sanct.webp'); setIconOverride('upsword', 'assets/img/town/sk-upsword.webp'); setIconOverride('upbow', 'assets/img/town/sk-upbow.webp'); setIconOverride('upstaff', 'assets/img/town/sk-upstaff.webp');   /* 2026-11-24 Lv.120 강화 스킬 */ setIconOverride('judge', 'assets/img/town/sk-judge.webp'); setIconOverride('grasp', 'assets/img/town/sk-grasp.webp'); setIconOverride('curse', 'assets/img/town/sk-curse.webp'); setIconOverride('herd', 'assets/img/town/sk-herd.webp'); setIconOverride('gust', 'assets/img/town/sk-gust.webp');   /* 2026-11-23 팔라딘 스킬 아이콘 (사용자 그림) */   /* 2026-11-23 전직 연출: 그래픽 설정 · 소환수 이미지 슬롯 불러오기 (assets/img/summon/, 없으면 도형) */ if (GFX_LOW) document.documentElement.classList.add('gfx-low');   // 낮음: 창·글자 그림자도 끔 (CSS .gfx-low) setIconOverride('wood', 'assets/img/town/item-wood.webp'); setIconOverride('stone', 'assets/img/town/item-stone.webp');   /* 2026-11-25 🪵 · 🪨 아이콘 = 사용자 그림 (생활) */
+// 2026-12-11 펫샵 임시 아이콘 (scripts/img-export/pet-icons.py → ic-<키>.webp, 진짜 그림이 생기면 같은 이름으로 덮어씀). 🐕 = 치와와 그림
+{ const PET_ICO = { '🍖': 'pet_full', '🎲': 'pet_dice', '💌': 'pet_letter', '🎟': 'pet_ticket', '🍪': 'pet_cookie', '🥓': 'pet_bacon', '🍱': 'pet_bento', '⚽': 'pet_ball', '🐤': 'pet_chick', '🧴': 'pet_lotion', '📿': 'pet_beads', '🦴': 'pet_bone' };
+  for (const [e, k] of Object.entries(PET_ICO)) { if (!ICO_EMOJI[e]) ICO_EMOJI[e] = k; setIconOverride(ICO_EMOJI[e], `assets/img/town/ic-${k}.webp`); }
+  if (!ICO_EMOJI['🐕']) ICO_EMOJI['🐕'] = 'pet_chi'; setIconOverride(ICO_EMOJI['🐕'], 'assets/img/town/pet-chi-idle.webp'); }
 const SPR_K = Math.min(PHONE ? [1.5, 1.25, 1, 1][LOWMEM] : 2, { high: 9, mid: PHONE ? 1.25 : 1.5, low: 1 }[GFX.lv]);   // 건물·나무 그림 해상도
 let GK = Math.min(PHONE ? [1, .75, .6, .5][LOWMEM] : 1.6, { high: 9, mid: PHONE ? .75 : 1.25, low: PHONE ? .6 : 1 }[GFX.lv]), ground = null;
 // 그리는 다른 사람 수 제한: 많으면 나와 가까운 사람부터
@@ -18347,6 +18352,9 @@ function syncBars() {
   { const el = $('#mdChip'), ms = (LIFE()?.mdB || 0) - Date.now(); el.hidden = ms <= 0; if (ms > 0) el.textContent = `👑 ${starOf(me).s} ${fmtSec(Math.ceil(ms / 1000))}`; }   // 2026-11-28 민대21의 응원
   { const el = $('#sauChip'), ms = (LIFE()?.sauB || 0) - Date.now(); el.hidden = ms <= 0; if (ms > 0) el.textContent = `♨️ +${SAUNA.fx.expP}% ${fmtSec(Math.ceil(ms / 1000))}`; }   // 2026-11-28 사우나 효과
   { const el = $('#blessChip'), ms = (LIFE()?.wbl || 0) - Date.now(); el.hidden = ms <= 0; if (ms > 0) el.textContent = `📘 +${WISH_BLESS.fx.expP}% ${fmtSec(Math.ceil(ms / 1000))}`; }   // 2026-11-23 분수의 축복 (빌 때마다 경험치 +20% 3분)
+  { const el = $('#petChip'), p = petOk(me, me.admin) ? petMine() : null, A = p?.cur && p.ab ? PET_AB[p.ab] : null, ph = A ? petPhase(p, Date.now()) : null;   // 2026-12-11 펫 능력 칩 (켜져 있을 때 · 배고플 때)
+    const t = !A ? '' : ph.hungry ? '🍖 펫 배고픔' : ph.on ? `${A.i} +${petAbVal(p.ab, petLv(p), petBuf(p, 'up', Date.now()))}% ${ph.always ? fmtSec(Math.ceil(ph.left)) : Math.ceil(ph.left) + '초'}` : '';
+    el.hidden = !t; if (t && el.dataset.t !== t) { el.dataset.t = t; el.textContent = t; el.title = ph.hungry ? '포만감이 0이라 펫이 능력을 안 써요' : `펫 능력 ${A.n}`; } }
   { const el = $('#foodChip'), fs = foodsOn(me), f = fs[0], t = f ? `🍲 ${fs.length > 1 ? `요리 ${fs.length}개` : FOOD_BY[f.id].n} ${fmtSec(Math.ceil((Math.min(...fs.map(x => x.until)) - Date.now()) / 1000))}` : ''; el.hidden = !f;   /* 2026-11-26 여러 개면 개수 · 가장 먼저 끝나는 시간 */ if (el.dataset.t !== t) { el.dataset.t = t; el.textContent = t; } }   // 2026-11-25 요리 효과
   { const el = $('#lureChip'), on = ['bait', 'fert'].map(k => lureOn(me, k)).filter(Boolean), show = !!on.length && !HT && !RD && !me.room;   // 2026-12-02 사용자: 켜 둔 특수 미끼 · 비료 아이콘만 (둘 다면 한 칩), 마을에서만, 마우스 · 누르면 남은 수량
     el.hidden = !show; if (!show && BFP.lure) buffPopHide(); if (show) { const sig = on.map(x => x.id).join(); if (el.dataset.t !== sig) { el.dataset.t = sig; el.innerHTML = on.map(x => `<img src="assets/img/town/item-${x.id}.webp?v=__BUILD__" alt="">`).join(''); } } }
@@ -23265,11 +23273,11 @@ function petTile(cv, id, h = .78) {   // 창 안 작은 그림
 const petNum = v => Math.round(v * 10) / 10;
 // 2026-12-11 사용자: 펫샵 화면을 휴대폰 기준으로 다시 (PC는 생각하지 않음). 위 = 늘 보이는 펫 카드(친밀도 · 포만감 · 능력 상태), 탭 = 돌보기 · 능력 · 외형 · 뽑기
 const PT_TABS = [['care', '🍖 돌보기'], ['ab', '✨ 능력'], ['look', '🐾 외형'], ['gacha', '🎁 뽑기']];
-const PT_BF = { dur: '능력 켜짐 +20%', cd: '쉬는 시간 −20%', slow: '포만감 절반만 줆', up: '능력 수치 +20%', always: '능력 늘 켜짐' };
+const PT_BF = { dur: '능력이 켜져 있는 시간 +20%', cd: '능력이 쉬는 시간 −20%', slow: '포만감이 절반만 줄어요', up: '능력 수치 +20%', always: '능력이 쉬지 않고 계속 켜져 있어요' };   /* 2026-12-11 사용자: 몇 분 동안인지 분명하게 */
 const PT_WHERE = { snack: '레스토랑', toy: '종합 공방', care: '세공소', deco: '세공소', train: '종합 공방' };
 const PT_GROUP = [['🍖 간식', ['snack']], ['🧸 놀이 · 손질', ['toy', 'care', 'deco', 'train']]];
 const ptLeft = ms => ms >= 3600e3 ? `${Math.floor(ms / 3600e3)}시간 ${Math.floor(ms % 3600e3 / 60e3)}분` : ms >= 60e3 ? `${Math.floor(ms / 60e3)}분` : `${Math.ceil(ms / 1000)}초`;
-function ptItemDesc(I) { const a = []; if (I.full) a.push(`포만감 +${I.full}`); if (I.bf) a.push(`${ptLeft(I.bf[1] * 1000)} ${PT_BF[I.bf[0]]}`); return a.join(' · '); }
+function ptItemDesc(I) { const a = []; if (I.full) a.push(`포만감 +${I.full}`); if (I.bf) a.push(`${ptLeft(I.bf[1] * 1000)} 동안 ${PT_BF[I.bf[0]]}`); return a.join(' · '); }
 async function petAct(path, body) { if (PTS.busy) return null; PTS.busy = true; try { return await act(path, body); } finally { PTS.busy = false; } }
 async function petSheet(b, keep) {
   reopen = () => petSheet(b, true);
@@ -23279,17 +23287,17 @@ async function petSheet(b, keep) {
   let tab = S.btab.petshop || 'care'; if (!PT_TABS.some(t => t[0] === tab)) tab = S.btab.petshop = 'care';
   const now = Date.now(), blv = petLv(p), full = petFull(p, now), cy = petCycle(p, now), ph = petPhase(p, now), L = PET_BY[p.cur], up = petBuf(p, 'up', now);
   const mx = blv >= PETR.bond.max, need = petNeed(blv), dl = petDayLeft(p, now), fp = Math.round(full / PETR.full.max * 100), bp = mx ? 100 : Math.min(100, (p.bx || 0) / need * 100);
-  const st = !p.cur ? ['off', '펫과 함께 다니면 능력이 켜져요'] : !p.ab ? ['off', '✨ 능력 탭에서 능력을 골라 주세요'] : ph.hungry ? ['hungry', '🍖 배고파서 능력을 안 써요'] : ph.on ? ['on', `${PET_AB[p.ab].i} ${PET_AB[p.ab].n} +${petAbVal(p.ab, blv, up)}% · ${ph.always ? '늘 켜짐 ' : ''}${Math.ceil(ph.left)}초`] : ['rest', `${PET_AB[p.ab].i} 쉬는 중 · ${Math.ceil(ph.left)}초 뒤 켜짐`];
+  const st = !p.cur ? ['off', '펫과 함께 다니면 능력이 켜져요'] : !p.ab ? ['off', '✨ 능력 탭에서 능력을 골라 주세요'] : ph.hungry ? ['hungry', '🍖 배고파서 능력을 안 써요'] : ph.on ? ['on', `${PET_AB[p.ab].i} ${PET_AB[p.ab].n} +${petAbVal(p.ab, blv, up)}% · ${ph.always ? `계속 켜짐 · ${ptLeft(ph.left * 1000)} 남음` : `${Math.ceil(ph.left)}초 남음`}`] : ['rest', `${PET_AB[p.ab].i} 쉬는 중 · ${Math.ceil(ph.left)}초 뒤 켜짐`];
   const head = `<div class="px-head${p.cur ? '' : ' none'}">
-      <div class="px-pic">${p.cur ? `<canvas data-pet="${p.cur}"></canvas>` : '<i>🐾</i>'}<em>Lv.${blv}</em></div>
-      <div class="px-info"><b class="px-nm">${L ? `${L.i} ${p.nm ? esc(p.nm) : L.n}${p.nm ? `<small class="px-kind">${L.n}</small>` : ''}<button type="button" class="px-ren" data-x="pname" aria-label="이름 짓기">✏️ ${p.nm ? '이름 바꾸기' : '이름 짓기'}</button>` : '함께하는 펫 없음'}</b>
+      <div class="px-pic">${p.cur ? `<canvas data-pet="${p.cur}"></canvas>` : '<i>🐾</i>'}</div>
+      <div class="px-info"><b class="px-nm">${L ? `<em class="px-lvc">Lv.${blv}</em><span class="px-nmt">${p.nm ? esc(p.nm) : L.n}</span>${p.nm ? `<small class="px-kind">${L.n}</small>` : ''}<button type="button" class="px-ren" data-x="pname" aria-label="${p.nm ? '이름 바꾸기' : '이름 짓기'}" title="${p.nm ? '이름 바꾸기' : '이름 짓기'}">✏️</button>` : '함께하는 펫 없음'}</b>
         <div class="px-bar bond"><span>💗 친밀도</span><div><i style="width:${bp}%"></i></div><small>${mx ? 'MAX' : `${nf(p.bx || 0)}/${nf(need)}`}</small></div>
         <div class="px-bar full${full <= 0 ? ' empty' : ''}"><span>🍖 포만감</span><div><i style="width:${fp}%"></i></div><small>${Math.floor(full)}</small></div></div>
       <div class="px-st ${st[0]}"><i></i>${st[1]}</div></div>`;
   let body = '';
   if (tab === 'care') {
     const items = PETR.items.map(I => ({ I, n: matQty(me, I.id), on: I.bf && (p.bf?.[I.bf[0]] || 0) > now }));
-    body = `<div class="px-day"><div><b>오늘 친밀도 ${PETR.bond.day - dl} / ${PETR.bond.day}</b><small>${mx ? '최고 레벨이에요!' : `능력 ×${petNum(1 + blv / 100)} · Lv.100이면 ×2`}</small></div><div class="px-ring" style="--p:${Math.round((PETR.bond.day - dl) / PETR.bond.day * 100)}"><span>${dl ? `+${dl}` : '✓'}</span></div></div>
+    body = `<div class="px-day"><b>오늘 친밀도 ${PETR.bond.day - dl} / ${PETR.bond.day}</b></div>
       ${PT_GROUP.map(([gn, ks], gi) => `<h5 class="px-gh">${gn}</h5><div class="px-items${gi ? '' : ' three'}">${items.filter(x => ks.includes(x.I.k)).map(({ I, n, on }) => { const fb = I.full && full >= PETR.full.max, can = n > 0 && !!p.cur && !fb;
         return `<button type="button" class="px-it${can ? '' : ' dim'}${on ? ' on' : ''}" data-x="${can ? 'use:' + I.id : 'pitinfo:' + I.id}">${on ? `<em class="px-tm">⏱ ${ptLeft(p.bf[I.bf[0]] - now)}</em>` : ''}${crIcon(I.id, 'px-ic')}<b>${I.n}</b><small>${ptItemDesc(I) || '　'}</small><span class="px-own">${I.bx ? `<u>💗+${I.bx}</u>` : ''}<s>×${nf(n)}</s></span>${fb ? '<em class="px-full">배불러요</em>' : ''}</button>`; }).join('')}</div>`).join('')}
       <p class="px-note">펫 용품은 <b>레스토랑 · 종합 공방 · 세공소</b>의 「🐾 펫 용품」 탭에서 만들어요. 포만감은 게임을 켜 둔 동안 1시간에 ${PETR.full.rate}씩 줄어요${petBuf(p, 'slow', now) ? ' (🧴 지금은 절반)' : ''}.</p>`;
