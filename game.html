@@ -324,6 +324,8 @@ body.hunting .gather-board { display: none !important; }
 .pt-aff { position: relative; height: 18px; border-radius: 9px; background: #efe6fb; overflow: hidden; }
 .pt-aff > i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, #ff9ac8, #c06bff); border-radius: 9px; }
 .pt-aff > u { position: absolute; top: 0; bottom: 0; width: 2px; background: #5b3c86; text-decoration: none; }
+.pt-full > i { background: linear-gradient(90deg, #ffb45c, #ff7a3d); }   /* 2026-12-11 포만감 */
+.pt-row .pt-ic { width: 30px; height: 30px; object-fit: contain; vertical-align: middle; }
 .pt-aff > span { position: absolute; inset: 0; display: grid; place-items: center; font-size: 12px; font-weight: 800; color: #3b2457; }
 .pt-stat { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .pt-stat > div { background: #fff; border: 1px solid #ece2f8; border-radius: 10px; padding: 6px; text-align: center; min-width: 0; }
 .pt-stat b { display: block; font-size: 16px; } .pt-stat small { font-size: 11.5px; color: #8a7aa3; }
@@ -4606,7 +4608,7 @@ import { DW, DH, DONG_NAME, dTileAt, dSolid, dSoft, DTREES, DBENCH, DGATE, DSPAW
 
 import * as GRX from './assets/js/game-rules.js?v=__BUILD__';
 import { raidSkip } from './assets/js/game-rules.js?v=__BUILD__';   // 2026-12-02 21시 레이드 없음   // 2026-12-02 생활 효과 상세 칸
-import { PET as PETR, PET_BY, PET_AB, PET_SNACK, petReq, petLifeSum, petAff, petCycle, petPhase, petAbVal, petFloor } from './assets/js/game-rules.js?v=__BUILD__';   // 2026-12-04 🐾 펫샵
+import { PET as PETR, PET_BY, PET_AB, PET_ITEM, petReq, petOk, petLifeSum, petCycle, petPhase, petAbVal, petLv, petNeed, petDayLeft, petFull, petBuf, PET_TOTAL } from './assets/js/game-rules.js?v=__BUILD__';   // 2026-12-04 🐾 펫샵
 import * as GLX from './assets/js/game-life.js?v=__BUILD__';
 import * as GLGX from './assets/js/game-legend.js?v=__BUILD__';
 // 2026-11-24 👥 분신 시험 (아래 "분신 시험" 블록 설명). 어디서나 먼저 쓸 수 있게 맨 위에
@@ -20142,13 +20144,13 @@ setInterval(() => { const n = document.querySelector('#modal .ab-now'); if (!n |
   if (+n.dataset.n !== v.n || +n.dataset.on !== (v.on ? 1 : 0) || +(n.dataset.w || 0) !== (v.wait ? 1 : 0)) return reopen?.();
   const p = n.querySelector('[data-ab="p"]'), t = n.querySelector('[data-ab="t"]'); if (p) p.style.width = (v.p * 100).toFixed(1) + '%'; if (t) t.textContent = crTime(Math.ceil(v.left / 1000)); }, 1000);
 function craftSheet(b, keep, go) {
-  if (!keep) { CF.mdet = false; PREP.review = false; PREP.scroll = 0; } if (go) S.btab[b.id] = go; const isJ = b.id === 'jeweler', isC = b.id === 'restaurant', isW = b.id === 'workshop', NU = isC || isW || isJ, tab = btab(b.id, isC ? 'cook' : 'make', isC ? restTabs().map(t => t[0]) : isJ ? ['make', 'alba', 'amake', 'acc'] : ['make', 'alba', 'fmake']);   /* 2026-11-30 사용자: 세공소도 공방 화면 (대기열 탭 없이 아래 제작 현황) */ reopen = () => craftSheet(b, true);   // 2026-11-27 REV 02: 레스토랑 · 공방 = 새 화면 (NU)
+  if (!keep) { CF.mdet = false; PREP.review = false; PREP.scroll = 0; } if (go) S.btab[b.id] = go; const isJ = b.id === 'jeweler', isC = b.id === 'restaurant', isW = b.id === 'workshop', NU = isC || isW || isJ, PTAB = petOk(me, me.admin) ? [['pet', '🐾 펫 용품']] : [], tab = btab(b.id, isC ? 'cook' : 'make', [...(isC ? restTabs().map(t => t[0]) : isJ ? ['make', 'alba', 'amake', 'acc'] : ['make', 'alba', 'fmake']), ...PTAB.map(t => t[0])]);   /* 2026-12-11 🐾 펫 용품 탭 (펫을 쓸 수 있을 때만) */   /* 2026-11-30 사용자: 세공소도 공방 화면 (대기열 탭 없이 아래 제작 현황) */ reopen = () => craftSheet(b, true);   // 2026-11-27 REV 02: 레스토랑 · 공방 = 새 화면 (NU)
   if (!MKT.stats && !CF.mkTry) { CF.mkTry = 1; mkLoad(['stats']).then(() => { if (MKT.stats) reopen?.(); }).catch(() => {}); }   // 2026-11-27 한 번만 (못 불러오면 계속 다시 그리던 것 막음)
   if (isJ && tab === 'acc' && !CRS.acc) crLoadAcc().then(() => reopen?.());
   const V = cqView(me, Date.now(), b.id), cap = cqCap(me), readyN = V.reduce((a, o) => a + Math.max(0, o.ready) * (REC_BY_C[o.r]?.qty || 0), 0), F = FACS[b.id], CK = CRAFT_OF[b.id], lv = lifeState(me)[CK].lv;
   let body = '', foot = '';
-  if (tab === 'make' || tab === 'amake' || tab === 'fmake' || tab === 'cook') {
-    const L = RECIPES.filter(r => r.bld === b.id && (tab === 'cook' ? true : tab === 'fmake' ? r.furn : tab === 'amake' ? r.acc : !r.uniq)), key = b.id + ':' + tab, sel = L.find(r => r.id === CRS.sel[key]) || L[0] || null;
+  if (tab === 'make' || tab === 'amake' || tab === 'fmake' || tab === 'cook' || tab === 'pet') {
+    const L = RECIPES.filter(r => r.bld === b.id && (tab === 'pet' ? r.pet : r.pet ? false : tab === 'cook' ? true : tab === 'fmake' ? r.furn : tab === 'amake' ? r.acc : !r.uniq)), key = b.id + ':' + tab, sel = L.find(r => r.id === CRS.sel[key]) || L[0] || null;
     if (sel && CRS.sel[key] !== sel.id) { CRS.sel[key] = sel.id; CRS.n = 1; }
     const st = {}; for (const r of MKT.stats?.sold || []) (st[r.item] ||= {}).s = r; for (const r of MKT.stats?.open || []) (st[r.item] ||= {}).o = r;
     body = NU ? `<div class="rs-cook${CF.mdet ? ' m-det' : ''}">${rsList(b, tab, L, sel)}${rsDetail(b, sel, st, isC ? '요리하기' : tab === 'make' ? '가공하기' : '만들기')}</div>` : `<div class="cf-split${CF.mdet ? ' m-det' : ''}">${cfLeft(b, tab, L, sel)}${cfDetail(b, sel, st)}</div>`;
@@ -20163,7 +20165,7 @@ function craftSheet(b, keep, go) {
   const qb = readyN ? `받기 ${nf(readyN)}` : V.length ? `${V.length}/${cap}` : '';
   const crTip = `${LIFE_INFO[CK].i} ${LIFE_INFO[CK].n} Lv.${lv}${CK !== 'cook' ? ` · 가공 속도 ×${+(1 + Math.min(100, lv) / 200).toFixed(3)}` : ''} · ${CK === 'cook' ? '' : CK === 'furn' ? '가구 ' : '장신구 '}제작 시간 −${Math.round(CRAFT_LV.time * lv)}%${CK === 'cook' ? ` · 요리 하나 더 ${Math.round(cookMoreP(me) * 100)}% (전설 요리 제외)` : ' · 좋은 품질 확률 ↑'}`;   // 2026-11-27 제작 레벨
   bsOpen(b, { cls: (NU ? 'cf rs' : 'cf') + (tab === 'acc' ? ' jw' : tab === 'prep' && isC ? ' rs-prep-view' : ''), tag: NU ? `${LIFE_INFO[CK].n} Lv.${lv} · 상세 정보 ${itip(`${crTip.replace(/<[^>]+>/g, '')}. ${LIFE_INFO[CK].n} 레벨은 완성품을 받을 때 올라요 (시간당 한도 없음). 레벨이 오를수록 제작 시간이 줄고 (Lv.100 −${Math.round(CRAFT_LV.time * 100)}%)${CK === 'cook' ? `, 요리를 하나 더 만들 확률이 생겨요 (Lv.100 ${Math.round(CRAFT_LV.cookMore * 100)}%)` : ', 좋은 품질 확률이 올라요'}. 실패는 없고, 주문할 때 재료와 골드를 먼저 내고 현황 칸(${cap}칸)에서 차례로 만들어요.`)}` : `${crTip} ${itip(`${LIFE_INFO[CK].n} 레벨은 완성품을 받을 때 오르고 (비싼 것일수록 많이, 가공품은 조금), 시간당 한도가 없어요. 레벨이 오를수록: 제작 시간이 줄어요 (Lv.100 −${Math.round(CRAFT_LV.time * 100)}%, 주문할 때 정함)${CK === 'cook' ? ` · 요리를 하나 더 만들 확률 (Lv.100 ${Math.round(CRAFT_LV.cookMore * 100)}%)` : ` · 좋은 품질 확률이 올라요 (품질 = 제작 레벨 ${Math.round(CRAFT_LV.qual * 100)}% + 재료 쪽 생활 레벨 ${Math.round((1 - CRAFT_LV.qual) * 100)}%)`} · ${CK === 'cook' ? '높은 단계 요리' : '높은 단계 제작법'}이 열려요. 실패는 없고, 주문할 때 재료와 골드를 먼저 내고 이 건물 대기열(${cap}칸)에서 차례로 만들어요. 건물마다 대기열이 따로예요.${isC ? ' 전설 물고기 · 전설 채소 · 과일은 🌟 전설 요리 탭에서 같이 요리해 숨겨진 요리를 찾아요.' : ''}`)}`, wal: ['gold'],
-    tabs: isC ? restTabs() : isW ? [['make', '가공'], ['alba', '알바'], ['fmake', '가구 제작']] : [['make', '가공'], ['alba', '알바'], ['amake', '장신구 제작'], ['acc', '내 장신구']], tab, body, foot, live: !NU && tab === 'queue' && V.length > 0, ready: cfInputs },   /* 2026-11-27 새 화면은 창 전체를 다시 그리지 않고 현황 막대만 (아래 rsTick) — 1초마다 통째로 다시 그리면 탭 · 버튼 누름이 씹혔음 */
+    tabs: [...(isC ? restTabs() : isW ? [['make', '가공'], ['alba', '알바'], ['fmake', '가구 제작']] : [['make', '가공'], ['alba', '알바'], ['amake', '장신구 제작'], ['acc', '내 장신구']]), ...PTAB], tab, body, foot, live: !NU && tab === 'queue' && V.length > 0, ready: cfInputs },   /* 2026-11-27 새 화면은 창 전체를 다시 그리지 않고 현황 막대만 (아래 rsTick) — 1초마다 통째로 다시 그리면 탭 · 버튼 누름이 씹혔음 */
     async x => {
       const [a, v] = x.split(':'), key = b.id + ':' + tab;
       if (a === 'cslot') { CRS.slot = v; CF.sc['l-' + b.id + '-' + tab] = 0; const cur = REC_BY_C[CRS.sel[key]]; if (v !== 'all' && ACC_BY_C[cur?.out]?.slot !== v) { const f = RECIPES.find(r => r.bld === b.id && r.acc && ACC_BY_C[r.out]?.slot === v); if (f) { CRS.sel[key] = f.id; CRS.n = 1; } } return reopen?.(); }   /* 2026-11-30 고른 부위에 맞는 첫 제작법을 오른쪽에 */
@@ -22731,14 +22733,19 @@ function petTile(cv, id, h = .78) {   // 창 안 작은 그림
   if (PET_BY[id]) drawPetLook(g, id, w / 2, hh * .9, hh * h, performance.now() / 1000, 1);
 }
 const petNum = v => Math.round(v * 10) / 10;
-const PT_TABS = [['look', '🐾 외형'], ['gacha', '🎁 외형 뽑기'], ['aff', '💗 친밀도'], ['ab', '✨ 능력']];
+const PT_TABS = [['look', '🐾 외형'], ['gacha', '🎁 외형 뽑기'], ['aff', '💗 친밀도 · 포만감'], ['ab', '✨ 능력']];
+// 2026-12-11 사용자: 포만감 · 친밀도 Lv 다시 설계 (골드 강화 없앰). 펫 용품은 레스토랑 · 공방 · 세공소 '🐾 펫 용품' 탭에서 만듦
+const PT_BF = { dur: '능력 켜짐 시간 +20%', cd: '능력 쉬는 시간 −20%', slow: '포만감이 절반만 줄어요', up: '능력 수치 +20%', always: '능력이 쉬지 않고 늘 켜져요' };
+const PT_WHERE = { snack: '레스토랑', toy: '종합 공방', care: '세공소', deco: '세공소', train: '종합 공방' };
+const ptLeft = ms => ms >= 3600e3 ? `${Math.floor(ms / 3600e3)}시간 ${Math.floor(ms % 3600e3 / 60e3)}분` : ms >= 60e3 ? `${Math.floor(ms / 60e3)}분` : `${Math.ceil(ms / 1000)}초`;
+function ptItemDesc(I) { const a = []; if (I.full) a.push(`포만감 +${I.full}`); if (I.bf) a.push(`${ptLeft(I.bf[1] * 1000)} 동안 ${PT_BF[I.bf[0]]}`); if (I.bx) a.push(`친밀도 +${I.bx}`); return a.join(' · '); }
 async function petAct(path, body) { if (PTS.busy) return null; PTS.busy = true; try { return await act(path, body); } finally { PTS.busy = false; } }
 async function petSheet(b, keep) {
   reopen = () => petSheet(b, true);
   if (!petReq(me)) return bsOpen(b, { cls: 'ptx', tag: '', body: `<div class="pt-card"><h4>🔒 아직 이용할 수 없어요</h4><p class="muted">캐릭터 <b>Lv.${PETR.lv}</b> 또는 생활 레벨 합 <b>${PETR.life}</b>부터 펫을 데려갈 수 있어요.<br>지금: Lv.${me.lv} · 생활 레벨 합 ${petLifeSum(me)}</p></div>` }, () => {}, keep);
   if (!petMine()) { if (!(await petAct('/api/pet/open', {}))) return; }
   const p = petMine(); if (!p) return;
-  const tab = S.btab.petshop || 'look', now = Date.now(), aff = petAff(p, now), cy = petCycle(p, now), ph = petPhase(p, now), L = PET_BY[p.cur];
+  const tab = S.btab.petshop || 'look', now = Date.now(), blv = petLv(p), full = petFull(p, now), cy = petCycle(p, now), ph = petPhase(p, now), L = PET_BY[p.cur], up = petBuf(p, 'up', now);
   const curName = L ? `${L.i} ${L.n}` : '혼자 다녀요';
   let body = '';
   if (tab === 'look') {
@@ -22755,21 +22762,26 @@ async function petSheet(b, keep) {
       ${left ? '' : '<p class="pt-soon">🎉 모든 외형을 모았어요!</p>'}
       <div class="pt-card"><h4>얻는 곳 <small>준비 중</small></h4><p class="pt-soon">뽑기권 · 선택권을 얻는 곳은 곧 생겨요. 처음 한 번은 선택권 1장을 선물로 드려요.</p></div>`;
   } else if (tab === 'aff') {
-    const fl = petFloor(p), hold = (p.affAt || 0) + PETR.aff.hold - now;
-    body = `<div class="pt-card"><h4>💗 친밀도 <small>${L ? L.n : '펫 없음'}</small></h4>
-        <div class="pt-aff"><i style="width:${aff}%"></i>${fl ? `<u style="left:${fl}%" title="최소값"></u>` : ''}<span>${petNum(aff)} / ${PETR.aff.max}</span></div>
-        <div class="pt-stat"><div><b>${petNum(fl)}</b><small>최소값</small></div><div><b>${Math.round(cy.dur)}초</b><small>능력 켜짐</small></div><div><b>${Math.round(cy.cd)}초</b><small>다시 켜질 때까지</small></div></div>
-        <p class="muted">친밀도가 100에 가까울수록 능력이 오래 켜지고 빨리 다시 켜져요. ${aff > fl ? (hold > 0 ? `앞으로 <b>${hold >= 3600e3 ? Math.floor(hold / 3600e3) + "시간 " : ""}${Math.ceil(hold % 3600e3 / 60e3)}분</b> 동안은 그대로, 그 뒤 1시간에 ${PETR.aff.decay}씩 최소값까지 내려가요.` : `지금 1시간에 ${PETR.aff.decay}씩 내려가는 중이에요.`) : '최소값이에요.'}</p></div>
-      <div class="pt-card"><h4>🍪 간식 주기 <small>레스토랑에서 만들 수 있게 될 예정</small></h4>${PETR.snacks.map(x => `<div class="pt-row"><i>${x.i}</i><span class="t"><b>${x.n}</b><small>친밀도 +${x.v} · 가진 것 ${p.sn?.[x.id] | 0}개</small></span><span class="btns">${bbtn('snack:' + x.id, '주기', '', { main: (p.sn?.[x.id] | 0) > 0 && !!p.cur, dis: !(p.sn?.[x.id] | 0) || !p.cur || aff >= PETR.aff.max })}</span></div>`).join('')}</div>
-      <div class="pt-card"><h4>🏠 방 배경 · 🎀 액세서리 <small>친밀도 최소값을 올려요</small></h4><p class="pt-soon">방 배경과 액세서리는 준비 중이에요. 꾸미면 친밀도가 그 아래로 떨어지지 않아요.</p></div>`;
+    const need = petNeed(blv), mx = blv >= PETR.bond.max, dl = petDayLeft(p, now), done = mx ? PET_TOTAL : Array.from({ length: blv - 1 }, (_, i) => petNeed(i + 1)).reduce((x, y) => x + y, 0) + (p.bx || 0);
+    const daysLeft = mx ? 0 : Math.ceil((PET_TOTAL - done) / PETR.bond.day), fp = Math.round(full / PETR.full.max * 100);
+    body = `<div class="pt-card"><h4>💗 친밀도 Lv.${blv} <small>${L ? L.n : '펫 없음'} · 최고 Lv.${PETR.bond.max}</small></h4>
+        <div class="pt-aff"><i style="width:${mx ? 100 : Math.min(100, (p.bx || 0) / need * 100)}%"></i><span>${mx ? '최고 레벨!' : `${nf(p.bx || 0)} / ${nf(need)}`}</span></div>
+        <div class="pt-stat"><div><b>×${petNum(1 + blv / 100)}</b><small>능력 수치 (Lv.100 = ×2)</small></div><div><b>${dl} / ${PETR.bond.day}</b><small>오늘 더 올릴 수 있는 친밀도</small></div><div><b>${mx ? '완료' : `약 ${daysLeft}일`}</b><small>Lv.100까지 (매일 꽉 채우면)</small></div></div>
+        <p class="muted">펫 용품을 쓰면 친밀도가 올라요. 하루에 ${PETR.bond.day}까지 (한국 시간 자정에 새로), 매일 채우면 약 6개월에 Lv.100이 되고 능력 수치가 2배가 돼요.</p></div>
+      <div class="pt-card"><h4>🍖 포만감 <small>${petNum(full)} / ${PETR.full.max}</small></h4>
+        <div class="pt-aff pt-full"><i style="width:${fp}%"></i><span>${full <= 0 ? '배고파요! 능력을 안 써요' : `${petNum(full)} / ${PETR.full.max}`}</span></div>
+        <p class="muted">펫을 데리고 게임을 켜 둔 동안 1시간에 ${PETR.full.rate}씩 줄어요 (게임을 끈 동안은 그대로). <b>포만감이 0이면 펫이 능력을 쓰지 않아요</b> — 간식을 먹여 주세요.${petBuf(p, 'slow', now) ? ` 🧴 샴푸 효과로 지금은 절반만 줄어요 (${ptLeft(p.bf.slow - now)} 남음).` : ''}</p></div>
+      <div class="pt-card"><h4>🎒 펫 용품 <small>1회용 · 레스토랑 · 공방 · 세공소 「🐾 펫 용품」에서 만들어요</small></h4>${PETR.items.map(I => { const n = matQty(me, I.id), on = I.bf && (p.bf?.[I.bf[0]] || 0) > now, fullBlock = I.full && full >= PETR.full.max;
+        return `<div class="pt-row${on ? ' on' : ''}"><i>${crIcon(I.id, 'pt-ic')}</i><span class="t"><b>${I.n} <small class="muted">×${nf(n)}</small></b><small>${ptItemDesc(I)}${on ? ` · <b>${ptLeft(p.bf[I.bf[0]] - now)} 남음</b>` : ''} · ${PT_WHERE[I.k]}</small></span><span class="btns">${bbtn('use:' + I.id, fullBlock ? '배불러요' : '쓰기', '', { main: n > 0 && !!p.cur && !fullBlock, dis: !n || !p.cur || fullBlock })}</span></div>`; }).join('')}
+        ${p.cur ? '' : '<p class="pt-soon">펫을 데리고 다녀야 쓸 수 있어요 (외형 탭)</p>'}</div>`;
   } else {
-    body = `<div class="pt-card"><div class="pt-now${ph.on ? ' on' : ''}"><i class="dot"></i>${!p.cur ? '펫을 데리고 다니면 능력이 켜져요' : !p.ab ? '아래에서 능력을 골라 주세요' : ph.on ? `${PET_AB[p.ab].i} ${PET_AB[p.ab].n} +${petAbVal(p.ab, p.lv?.[p.ab])}% 켜짐 · ${Math.ceil(ph.left)}초 남음` : `쉬는 중 · ${Math.ceil(ph.left)}초 뒤 켜짐`}</div>
-        <p class="muted">고른 능력 하나가 켜짐 ${Math.round(cy.dur)}초 → 쉼 ${Math.round(cy.cd)}초를 되풀이해요 (친밀도가 높을수록 더 오래 · 더 자주). 능력은 언제든 무료로 바꿀 수 있어요.</p></div>
-      <div class="pt-card"><h4>능력 <small>강화 최대 ${PETR.max}단계</small></h4>${PETR.abs.map(x => { const lv = p.lv?.[x.id] | 0, on = p.ab === x.id, mx = lv >= PETR.max;
-        return `<div class="pt-row${on ? ' on' : ''}"><i>${x.i}</i><span class="t"><b>${x.n} +${petAbVal(x.id, lv)}%</b><small>${x.d ? x.d + ' · ' : ''}${lv}단계${mx ? ' (최대)' : ` → 다음 +${petAbVal(x.id, lv + 1)}%`}</small></span>
-          <span class="btns">${on ? bbtn('noop', '사용 중', '', { dis: true }) : bbtn('ab:' + x.id, '고르기', '')}${bbtn('up:' + x.id, mx ? '최대' : '강화', mx ? '' : `🪙 ${fmtN(PETR.cost(lv))}`, { main: !mx && me.gold >= PETR.cost(lv), dis: mx || me.gold < PETR.cost(lv) })}</span></div>`; }).join('')}</div>`;
+    body = `<div class="pt-card"><div class="pt-now${ph.on ? ' on' : ''}"><i class="dot"></i>${!p.cur ? '펫을 데리고 다니면 능력이 켜져요' : !p.ab ? '아래에서 능력을 골라 주세요' : ph.hungry ? '🍖 배고파서 능력을 안 써요 — 간식을 주세요' : ph.on ? `${PET_AB[p.ab].i} ${PET_AB[p.ab].n} +${petAbVal(p.ab, blv, up)}% 켜짐 · ${ph.always ? '늘 켜짐 ' : ''}${Math.ceil(ph.left)}초 남음` : `쉬는 중 · ${Math.ceil(ph.left)}초 뒤 켜짐`}</div>
+        <p class="muted">고른 능력 하나가 켜짐 ${Math.round(cy.dur)}초 → 쉼 ${Math.round(cy.cd)}초를 되풀이해요 (포만감이 있을 때만). 능력 수치는 친밀도 Lv.${blv} → ×${petNum(1 + blv / 100)}${up ? ' · 📿 목걸이 +20%' : ''}. 능력은 언제든 무료로 바꿀 수 있어요.</p></div>
+      <div class="pt-card"><h4>능력 <small>지금 → 친밀도 Lv.100</small></h4>${PETR.abs.map(x => { const on = p.ab === x.id;
+        return `<div class="pt-row${on ? ' on' : ''}"><i>${x.i}</i><span class="t"><b>${x.n} +${petAbVal(x.id, blv, up)}%</b><small>${x.d ? x.d + ' · ' : ''}Lv.100이면 +${petAbVal(x.id, PETR.bond.max, up)}%</small></span>
+          <span class="btns">${on ? bbtn('noop', '사용 중', '', { dis: true }) : bbtn('ab:' + x.id, '고르기', '')}</span></div>`; }).join('')}</div>`;
   }
-  const dev = me.admin ? `<div class="pt-card"><h4>🧪 시험 <small>관리자만 보여요</small></h4><div class="pt-dev"><button data-x="dev:gt">뽑기권 +5</button><button data-x="dev:st">선택권 +1</button><button data-x="dev:sn">간식 각 +5</button><button data-x="dev:a0">친밀도 0</button><button data-x="dev:a80">친밀도 80 · 하루 지남</button></div></div>` : '';
+  const dev = me.admin ? `<div class="pt-card"><h4>🧪 시험 <small>관리자만 보여요</small></h4><div class="pt-dev"><button data-x="dev:gt">뽑기권 +5</button><button data-x="dev:st">선택권 +1</button><button data-x="dev:it">펫 용품 각 +5</button><button data-x="dev:f0">포만감 0</button><button data-x="dev:f100">포만감 100</button><button data-x="dev:l50">친밀도 Lv.50</button><button data-x="dev:l1">친밀도 Lv.1</button><button data-x="dev:d0">오늘 상한 초기화</button></div></div>` : '';
   const pick = PTS.pop === 'pick' ? `<div class="pt-pop"><div class="pt-pc"><h4>💌 받을 외형 고르기 <small class="muted">아직 없는 외형만</small></h4><div class="pt-grid">${PETR.looks.filter(x => !p.has.includes(x.id)).map(x => `<button type="button" class="pt-lk" data-x="pick:${x.id}"><canvas data-pet="${x.id}"></canvas><span>${x.n}</span></button>`).join('')}</div>${bbtn('popx', '닫기', '')}</div></div>` : '';
   const got = PTS.got && PET_BY[PTS.got] ? `<div class="pt-pop" data-x="gotx"><div class="pt-pc pt-rv"><span class="pt-burst"></span><canvas data-pet="${PTS.got}" data-big="1"></canvas><b>${PET_BY[PTS.got].i} ${PET_BY[PTS.got].n}</b><span class="muted">새 외형을 얻었어요!</span>${bbtn('gotx', '확인', '', { main: true })}</div></div>` : '';
   bsOpen(b, { cls: 'ptx', tag: '함께 다니며 능력을 걸어 주는 펫', wal: ['gold'], tabs: PT_TABS, tab, live: tab === 'ab' || tab === 'aff', body: body + dev + pick + got,
@@ -22782,10 +22794,9 @@ async function petSheet(b, keep) {
       if (x.startsWith('wear:')) { const id = x.slice(5); if (id === (p.cur || '')) return; if (await petAct('/api/pet/wear', { id })) { toast(id ? `${PET_BY[id].i} ${PET_BY[id].n}가 함께해요` : '혼자 다녀요'); reopen(); } return; }
       if (x === 'gacha') { const j = await petAct('/api/pet/gacha', {}); if (j?.petGot) { PTS.got = j.petGot; sfx('levelup'); reopen(); } return; }
       if (x.startsWith('pick:')) { const id = x.slice(5); if (!(await ask(`${PET_BY[id].i} ${PET_BY[id].n}을(를) 외형 선택권 1장으로 받을까요?`, { ok: '받기' }))) return; const j = await petAct('/api/pet/pick', { id }); if (j?.petGot) { PTS.pop = null; PTS.got = j.petGot; sfx('levelup'); reopen(); } return; }
-      if (x.startsWith('snack:')) { const id = x.slice(6); if (await petAct('/api/pet/snack', { id })) { sfx('coin'); toast(`💗 ${PET_SNACK[id].n}를 줬어요 (친밀도 +${PET_SNACK[id].v})`); reopen(); } return; }
+      if (x.startsWith('use:')) { const id = x.slice(4), I = PET_ITEM[id], j = await petAct('/api/pet/use', { id }); if (j?.petUse) { const u = j.petUse; sfx(u.up ? 'levelup' : 'coin'); toast(`${I.i} ${I.n}을(를) 썼어요${I.full ? ` · 포만감 +${I.full}` : ''}${u.bx ? ` · 친밀도 +${u.bx}` : I.bx ? ' · 오늘 친밀도는 다 올렸어요' : ''}${u.up ? ` · 💗 친밀도 Lv.${u.up}!` : ''}`); reopen(); } return; }
       if (x.startsWith('ab:')) { const id = x.slice(3); if (await petAct('/api/pet/ab', { id })) { toast(`${PET_AB[id].i} 능력을 「${PET_AB[id].n}」(으)로 바꿨어요`); reopen(); } return; }
-      if (x.startsWith('up:')) { const id = x.slice(3), lv = petMine()?.lv?.[id] | 0; if (!(await ask(`${PET_AB[id].n} ${lv} → ${lv + 1}단계 강화에 ${fmtN(PETR.cost(lv))} 골드를 쓸까요?`, { ok: '강화' }))) return; if (await petAct('/api/pet/abup', { id })) { sfx('levelup'); toast(`✨ ${PET_AB[id].n} ${lv + 1}단계!`); reopen(); } return; }
-      if (x.startsWith('dev:')) { const k = x.slice(4), body = k === 'gt' ? { gt: 5 } : k === 'st' ? { st: 1 } : k === 'sn' ? { sn: 5 } : k === 'a0' ? { aff: 0 } : { aff: 80, old: 1 }; if (await petAct('/api/pet/dev', body)) reopen(); return; }
+      if (x.startsWith('dev:')) { const k = x.slice(4), body = { gt: { gt: 5 }, st: { st: 1 }, it: { it: 5 }, f0: { fu: 0 }, f100: { fu: 100 }, l50: { blv: 50 }, l1: { blv: 1 }, d0: { day0: 1 } }[k] || {}; if (await petAct('/api/pet/dev', body)) reopen(); return; }
     }, keep);
 }
 function mwSheet(b, keep) {
@@ -24202,7 +24213,7 @@ const ADM_VIEW = {
     const D = ADM.craft; if (!D) return { body: '<div class="adm-info">불러오는 중…</div>' };
     const G = [['all', '전체'], ['restaurant', '🍽️ 레스토랑'], ['workshop', '🪚 공방'], ['jeweler', '💎 세공소']], g = ADM.craftG || 'all', srt = ADM.craftS || 'n';
     const recN = id => (id === 'make_ldish' ? '🌟 전설 요리' : REC_BY_C[id]?.n || id), bldOf = id => (id === 'make_ldish' ? 'restaurant' : REC_BY_C[id]?.bld || '');
-    const kind = id => { const r = REC_BY_C[id]; return !r ? '' : r.ld ? '전설 요리' : r.big ? '대용량' : r.lure ? '소모품' : r.furn ? '가구' : r.acc ? '장신구' : r.bld === 'restaurant' ? '요리' : '가공품'; };
+    const kind = id => { const r = REC_BY_C[id]; return !r ? '' : r.ld ? '전설 요리' : r.big ? '대용량' : r.pet ? '펫 용품' : r.lure ? '소모품' : r.furn ? '가구' : r.acc ? '장신구' : r.bld === 'restaurant' ? '요리' : '가공품'; };
     const rows = Object.entries(D.made || {}).map(([id, [n, p, top, tn]]) => ({ id, n, p, top, tn, d: D.day?.[id] || 0, b: bldOf(id) })).filter(x => g === 'all' || x.b === g)
       .sort((a, b) => (srt === 'p' ? b.p - a.p : srt === 'd' ? b.d - a.d : b.n - a.n) || b.n - a.n);
     const tot = rows.reduce((a, x) => a + x.n, 0), eat = Object.entries(D.eat || {}).sort((a, b) => b[1][0] - a[1][0]);

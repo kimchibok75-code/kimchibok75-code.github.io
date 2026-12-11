@@ -8,7 +8,7 @@
 import { LIFE_DATA } from './game-life-data.js';
 import { gmFx, LDISH } from './game-legend.js';   // 2026-11-26 전설 물고기 (표에 줄을 더함)
 import { prepOfItem, MAT_BY, lifeState, lifeSum, rand01, hash32, ECON_V2, LIFE6 } from './game-life.js';
-import { FISH_BY as FB_R, CROP_BY as CB_R, ACC_OPT, ACC_OPTS, accOptN, ACC_SLOTS, FOOD_BIG, LURES, FOOD_LIST, furnFxC, accFx, titleFx } from './game-rules.js';
+import { FISH_BY as FB_R, CROP_BY as CB_R, ACC_OPT, ACC_OPTS, accOptN, ACC_SLOTS, FOOD_BIG, LURES, FOOD_LIST, furnFxC, accFx, titleFx, PET_ITEM } from './game-rules.js';
 import { FURN_BY as FURN_BY_HS, furnRollOpt } from './game-house.js';   // 2026-11-30 가구 옵션 랜덤
 
 export const CRAFT = { queue: 3, queue175: 4, qtyMax: 1000, procMax: 1000,   /* 2026-12-03 사용자: 모든 제작소 한 번에 최대 1000개 */ bag: 300, accBag: 300, salvage: .2 };   /* 2026-12-09 사용자: 가구 보관함을 가방에 합침 · 가구 가방 300 (넘으면 비울 때까지 가구 제작 못 함) */   /* 2026-12-04 사용자: 장신구 가방 300 (가구 가방 bag 100 그대로) */   /* 2026-12-02 사용자: 분해 30% → 20% */   // 2026-11-25 사용자: 가공은 주문당 100개까지 (V1.1은 20, 장신구는 20 그대로)
@@ -48,6 +48,20 @@ if (LIFE6.cook) for (const [id, out, inn, fee] of LURE_RECIPES) RECIPES.push({ i
 if (LIFE6.cook) for (const F of LIFE_DATA.food) { if (F.legend) continue; const base = RECIPES.find(r => r.out === F.id && r.bld === 'restaurant'), m = MAT_BY[F.id]; if (!base || !m) continue; const id = F.id + '_big';
   MAT_BY[id] = { ...m, id, n: '대용량 ' + m.n, v: m.v * FOOD_BIG.n, v0: m.v * FOOD_BIG.n, big: F.id };
   RECIPES.push({ id: 'make_big_' + F.id, n: '대용량 ' + m.n, fac: '카페', phase: 3, in: { [F.id]: FOOD_BIG.n }, fee: 0, sec: base.sec * 2, min: base.min, w: base.w, out: id, qty: 1, type: '소모품', bld: 'restaurant', acc: false, furn: false, uniq: false, hunt: false, big: 1 }); }
+// 🐾 2026-12-11 사용자: 펫 용품 (1회용). 재료는 지금 안 쓰이고 쌓이는 것만 (plan/펫-소모품-기획.md: 남는 양의 70~85%를 빨아들이게)
+//   과일 · 고급 주괴 · 특수 주괴 · 마력목은 이미 모자라서 안 씀. 목걸이 = 상위 세공석 5종 중 아무거나 · 꾸러미 = 사냥터 10곳 전리품 중 아무거나 (제작법이 여러 개, 결과는 같은 물건)
+export const PET_RECIPES = [
+  ['make_pet_cookie', 'pet_cookie', 'restaurant', { grain: 120, vegetable: 150 }, 500, 20, '펫 곡물 쿠키'],
+  ['make_pet_jerky', 'pet_jerky', 'restaurant', { fish_common: 240, vegetable: 250, grain: 60 }, 1000, 30, '펫 생선 육포'],
+  ['make_pet_feast', 'pet_feast', 'restaurant', { fish_rare: 330, grain: 200, vegetable: 600 }, 3000, 60, '펫 생선 정식'],
+  ['make_pet_ball', 'pet_ball', 'workshop', { brick: 500, fiber: 100 }, 1000, 30, '벽돌 공'],
+  ['make_pet_squeak', 'pet_squeak', 'workshop', { brick: 300, resin: 50, cloth: 3 }, 1000, 30, '송진 삑삑이'],
+  ['make_pet_shampoo', 'pet_shampoo', 'jeweler', { resin: 40, pearl: 40, cut_quartz: 60, fiber: 120 }, 3000, 60, '진주 샴푸'],
+  ...['cut_amethyst', 'cut_ruby', 'cut_sapphire', 'cut_emerald', 'cut_diamond'].map(g => ['make_pet_neck_' + g.slice(4), 'pet_neck', 'jeweler', { [g]: 20, pearl: 20, cloth: 3 }, 5000, 60, `보석 방울 목걸이 (${MAT_BY[g]?.n || g})`]),
+  ...['plain', 'forest', 'canyon', 'factory', 'mine', 'swamp', 'volcano', 'snow', 'clock', 'library'].map(f => ['make_pet_kit_' + f, 'pet_kit', 'workshop', { ['drop_' + f]: 50, ['boss_' + f]: 9, brick: 300 }, 3000, 60, `사냥 훈련 꾸러미 (${MAT_BY['drop_' + f]?.n || f})`]),
+];
+for (const I of Object.values(PET_ITEM)) MAT_BY[I.id] ||= { id: I.id, n: I.n, type: '소모품', v: 0, v0: 0, phase: 3, img: `item-${I.id}.webp`, pet: 1, i: I.i };
+for (const [id, out, bld, inn, fee, sec, n] of PET_RECIPES) RECIPES.push({ id, n, fac: bld === 'restaurant' ? '카페' : bld === 'jeweler' ? '세공소' : '공방', phase: 3, in: inn, fee, sec, min: 0, w: {}, out, qty: 1, type: '소모품', bld, acc: false, furn: false, uniq: false, hunt: false, pet: 1 });
 // 화면 이름: 데이터 이름이 id 그대로인 가공 제작법은 결과물 이름으로, 같은 결과물의 다른 제작법은 (주재료 이름) 붙임
 for (const r of RECIPES) { const first = RECIPES.find(q => q.out === r.out), base = ACC_BY[r.out]?.n || MAT_BY[r.out]?.n || r.out, alt = first !== r, k = Object.keys(r.in).find(id => !(id in first.in)) || Object.keys(r.in)[0], main = MAT_BY[k]?.n || k;
   if (/^[a-z_]+( 대체 제작)?$/.test(r.n) || /대체$|형$/.test(r.n)) r.n = alt ? `${base} (${main} 사용)` : base; }
@@ -67,6 +81,7 @@ const matV = id => (id === 'wood' ? 20 : id === 'stone' ? 30 : MAT_BY[id]?.v || 
 // 완성품 기준 원가 B = 넣은 재료의 기준 가치 합 + 제작비 (가공품의 결과 가치는 표의 고정값)
 export const recB = r => Object.entries(r.in).reduce((a, [id, q]) => a + matV(id) * q, 0) + r.fee;
 for (const r of RECIPES) if (r.lure && MAT_BY[r.out]) { r.std = recB(r); MAT_BY[r.out].v = MAT_BY[r.out].v0 = Math.round(recB(r) / (r.qty || 1)); }   // 7단계 특수 미끼 · 비료 값 = 원가
+for (const r of RECIPES) if (r.pet) { r.std = recB(r); const m = MAT_BY[r.out]; if (m && (!m.v || recB(r) < m.v)) m.v = m.v0 = recB(r); }   // 2026-12-11 펫 용품 값 = 가장 싼 제작법의 원가
 // 2026-11-27 사용자: 제작 레벨 (가구 제작 · 장신구 제작 · 요리). 제작법 잠금 = 그 제작 레벨 (가공품은 예전처럼 벌목 · 채광 레벨)
 export const CRAFT_OF = { workshop: 'furn', jeweler: 'acc', restaurant: 'cook' };   // 건물 → 제작 분야 (시간 줄임 · 경험치)
 export const recSk = r => (r.furn ? 'furn' : r.acc ? 'acc' : r.bld === 'restaurant' ? 'cook' : FACS[r.bld].sk);   // 잠금에 쓰는 분야

@@ -2795,14 +2795,30 @@ export const PET = {
     { id: 'ham', n: '햄스터', i: '🐹', c: '#e9b878', c2: '#fff6e8' }, { id: 'peng', n: '펭귄', i: '🐧', c: '#2f3a4f', c2: '#f6f8fb' },
     { id: 'slime', n: '슬라임', i: '🟢', c: '#6fd68a', c2: '#c8ffd6' }, { id: 'drake', n: '아기 용', i: '🐲', c: '#7fb8ff', c2: '#ffe08a' },
   ],
-  dur: [60, 120], cd: [90, 30],                // 친밀도 0 → 100: 켜짐 60 → 120초, 쉼 90 → 30초 (가운데는 고르게)
-  aff: { max: 100, hold: 864e5, decay: 2 },    // 올린 뒤 하루는 그대로, 그 뒤 1시간에 2씩 (최소값까지)
-  snacks: [                                    // 간식 (나중에 레스토랑에서 만들 예정 — 지금은 구획만)
-    { id: 'pet_cookie', n: '펫 쿠키', i: '🍪', v: 5 }, { id: 'pet_jerky', n: '펫 육포', i: '🥓', v: 12 }, { id: 'pet_cake', n: '펫 케이크', i: '🍰', v: 30 },
+  // 2026-12-11 사용자: 포만감 · 친밀도 다시 설계 (골드 강화 없앰)
+  //   🍖 포만감 0 ~ 100: 펫을 데리고 게임을 켜 둔 동안 1시간에 10씩 줄어듦 (끈 동안은 안 줆). 0이면 펫 능력(스킬)을 안 씀 → 간식으로 채움
+  //   💗 친밀도 Lv.1 → 100: 소모품을 쓰면 친밀도 경험치. 하루에 올릴 수 있는 양 상한(day) → 매일 꽉 채우면 약 6개월(178일)에 Lv.100
+  //      능력 수치 = 기본값 × (1 + Lv/100) → Lv.100 = 기본의 2배 (버프 효과 +100%)
+  cycle: { dur: 90, cd: 60 },                  // 능력 켜짐 90초 → 쉼 60초 되풀이 (장난감으로 늘이고 줄임)
+  full: { max: 100, rate: 10, gap: 600e3 },    // rate = 1시간에 줄어드는 양 · gap = 요청 사이가 이보다 길면 그 뒤는 게임을 끈 것으로 봄
+  bond: { max: 100, day: 100 },                // 친밀도 최고 Lv · 하루 경험치 상한 (한국 날짜)
+  base: 5,                                     // 능력 기본값 = abs.v × base (Lv.100이면 × 2)
+  // 소모품 (1회용, 레스토랑 · 공방 · 세공소에서 만듦 → 재료 가방). full = 포만감 + · bx = 친밀도 경험치 + · bf = [효과, 초]
+  //   bf: dur 능력 켜짐 +20% · cd 쉬는 시간 −20% · slow 포만감이 절반만 줆 · up 능력 수치 +20% · always 쉬지 않고 늘 켜짐
+  items: [
+    { id: 'pet_cookie', n: '펫 곡물 쿠키', i: '🍪', k: 'snack', full: 10, bx: 3 },
+    { id: 'pet_jerky', n: '펫 생선 육포', i: '🥓', k: 'snack', full: 25, bx: 6 },
+    { id: 'pet_feast', n: '펫 생선 정식', i: '🍱', k: 'snack', full: 60, bx: 15 },
+    { id: 'pet_ball', n: '벽돌 공', i: '⚽', k: 'toy', bx: 5, bf: ['dur', 3600] },
+    { id: 'pet_squeak', n: '송진 삑삑이', i: '🐤', k: 'toy', bx: 5, bf: ['cd', 3600] },
+    { id: 'pet_shampoo', n: '진주 샴푸', i: '🧴', k: 'care', bx: 20, bf: ['slow', 3 * 3600] },
+    { id: 'pet_neck', n: '보석 방울 목걸이', i: '📿', k: 'deco', bx: 0, bf: ['up', 86400] },
+    { id: 'pet_kit', n: '사냥 훈련 꾸러미', i: '🦴', k: 'train', bx: 10, bf: ['always', 1800] },
   ],
-  rooms: [{ id: 'room_basic', n: '기본 방', i: '🏠', v: 0 }],           // 방 배경 (친밀도 최소값을 올림) — 준비 중
-  accs: [{ id: 'acc_none', n: '없음', i: '➖', v: 0 }],                 // 액세서리 (친밀도 최소값을 올림) — 준비 중
-  abs: [                                       // 능력: 강화 단계마다 v씩 (최대 max단계)
+  bfMul: { dur: 1.2, cd: .8, slow: .5, up: 1.2 },
+  rooms: [{ id: 'room_basic', n: '기본 방', i: '🏠', v: 0 }],           // 방 배경 — 준비 중
+  accs: [{ id: 'acc_none', n: '없음', i: '➖', v: 0 }],                 // 액세서리 — 준비 중
+  abs: [                                       // 능력: 기본값 = v × base, 친밀도 Lv로 커짐
     { id: 'atk', n: '공격력', i: '⚔️', u: '%', v: 1, fx: ['atkP'] },
     { id: 'exp', n: '사냥 경험치', i: '✨', u: '%', v: 2, fx: ['expP'] },
     { id: 'gold', n: '사냥 골드', i: '🪙', u: '%', v: 2, fx: ['goldP'] },
@@ -2810,30 +2826,53 @@ export const PET = {
     { id: 'lspd', n: '생활 작업 속도', i: '⏱️', u: '%', v: 2, fx: ['woodSpd', 'mineSpd', 'fishSpd', 'growSpd'], d: '벌목 · 채광 · 낚시 · 작물 성장 속도' },
     { id: 'loot', n: '전리품 확률', i: '🎁', u: '%', v: 1, fx: ['lootP'] },
   ],
-  max: 10,
-  cost: lv => Math.round(5e6 * 2 ** lv),       // 강화 골드: 지금 단계 lv → lv+1 (0→1 500만 … 9→10 25.6억)
 };
 export const PET_BY = Object.fromEntries(PET.looks.map(x => [x.id, x]));
 export const PET_AB = Object.fromEntries(PET.abs.map(x => [x.id, x]));
-export const PET_SNACK = Object.fromEntries(PET.snacks.map(x => [x.id, x]));
+export const PET_ITEM = Object.fromEntries(PET.items.map(x => [x.id, x]));
+export const PET_SNACK = PET_ITEM;   // 예전 이름
 export const petLifeSum = c => c.life?.lx?.s || 0;
 export const petReq = c => (c.lv || 1) >= PET.lv || petLifeSum(c) >= PET.life;
 export const petOk = (c, adm) => petReq(c) && (!PET.dev || !!adm);
 export const petOf = c => c.life?.pet || null;
-export const petFloor = p => (PET.rooms.find(x => x.id === p?.room)?.v || 0) + (PET.accs.find(x => x.id === p?.acc)?.v || 0);
-export function petAff(p, at = Date.now()) {
-  if (!p) return 0; const fl = petFloor(p), v = Math.min(PET.aff.max, p.aff || 0), over = at - (p.affAt || 0) - PET.aff.hold;
-  return Math.max(fl, Math.min(PET.aff.max, over > 0 ? v - over / 3600e3 * PET.aff.decay : v));
+export const petFloor = () => 0;
+// 친밀도: Lv L → L+1 경험치 = 60 + 2.4 × L (Lv.1 → 100 합 17,820 = 하루 100씩 178일)
+export const petNeed = L => Math.round(60 + 2.4 * L);
+export const PET_TOTAL = Array.from({ length: PET.bond.max - 1 }, (_, i) => petNeed(i + 1)).reduce((a, b) => a + b, 0);
+export const petLv = p => Math.max(1, Math.min(PET.bond.max, p?.blv | 0 || 1));
+export const petDayLeft = (p, at = Date.now()) => p?.bd?.d === dayKey(at) ? Math.max(0, PET.bond.day - (p.bd.n || 0)) : PET.bond.day;
+export function petBond(p, n, at = Date.now()) {   // 친밀도 경험치 n 더하기 (하루 상한까지) → 실제로 오른 양
+  const d = dayKey(at); if (p.bd?.d !== d) p.bd = { d, n: 0 };
+  let g = Math.max(0, Math.min(n, PET.bond.day - p.bd.n)); if (petLv(p) >= PET.bond.max) g = 0; p.bd.n += g;
+  let lv = petLv(p), x = (p.bx || 0) + g; while (lv < PET.bond.max && x >= petNeed(lv)) { x -= petNeed(lv); lv++; } p.blv = lv; p.bx = lv >= PET.bond.max ? 0 : x; return g;
 }
-export const petCycle = (p, at = Date.now()) => { const k = petAff(p, at) / PET.aff.max; return { dur: PET.dur[0] + (PET.dur[1] - PET.dur[0]) * k, cd: PET.cd[0] + (PET.cd[1] - PET.cd[0]) * k }; };
-export function petPhase(p, at = Date.now()) {   // { on: 켜짐?, left: 지금 상태가 끝나기까지 초 }
+export const petBuf = (p, k, at = Date.now()) => (p?.bf?.[k] || 0) > at;
+// 포만감: 서버는 요청마다 petTick으로 줄이고 (끈 동안은 안 줆), 화면은 마지막 값에서 어림
+function fullDrop(p, from, to) {   // from ~ to (ms) 동안 줄어드는 양 (샴푸가 켜진 동안은 절반)
+  if (to <= from) return 0; const r = PET.full.rate / 3600e3, s = Math.min(Math.max(p.bf?.slow || 0, from), to);
+  return (s - from) * r * PET.bfMul.slow + (to - s) * r;
+}
+export function petFull(p, at = Date.now()) {
+  if (!p) return 0; const v = Math.max(0, Math.min(PET.full.max, p.fu || 0)); if (!p.cur || !p.fuAt) return v;
+  const to = Math.min(at, p.fuAt + PET.full.gap); return Math.max(0, v - fullDrop(p, p.fuAt, to));
+}
+export function petTick(p, at = Date.now()) { if (!p) return; p.fu = petFull(p, at); p.fuAt = at; }
+export const petCycle = (p, at = Date.now()) => ({ dur: PET.cycle.dur * (petBuf(p, 'dur', at) ? PET.bfMul.dur : 1), cd: PET.cycle.cd * (petBuf(p, 'cd', at) ? PET.bfMul.cd : 1) });
+export function petPhase(p, at = Date.now()) {   // { on: 켜짐?, left: 지금 상태가 끝나기까지 초, hungry: 포만감 0 }
   if (!p?.cur || !p.ab) return { on: false, left: 0 };
+  if (petFull(p, at) <= 0) return { on: false, left: 0, hungry: true };
+  if (petBuf(p, 'always', at)) return { on: true, left: (p.bf.always - at) / 1000, always: true };
   const { dur, cd } = petCycle(p, at), T = dur + cd, e = (((at - (p.abAt || 0)) / 1000) % T + T) % T;
   return e < dur ? { on: true, left: dur - e } : { on: false, left: T - e };
 }
-export const petAbVal = (id, lv) => Math.round((PET_AB[id]?.v || 0) * Math.max(1, lv | 0) * 100) / 100;   // 0단계도 1단계 값 (능력을 고르면 바로 조금)
+export const petAff = p => petLv(p);   // 예전 이름
+export const petAbVal = (id, lv, up) => Math.round((PET_AB[id]?.v || 0) * PET.base * (1 + Math.max(1, lv | 0) / 100) * (up ? PET.bfMul.up : 1) * 100) / 100;
 export function petFx(c, at = Date.now()) {
   const p = petOf(c), fx = {}; if (!p?.cur || !p.ab || !PET_AB[p.ab] || !petPhase(p, at).on) return fx;
-  const v = petAbVal(p.ab, p.lv?.[p.ab]); for (const k of PET_AB[p.ab].fx) fx[k] = v; return fx;
+  const v = petAbVal(p.ab, petLv(p), petBuf(p, 'up', at)); for (const k of PET_AB[p.ab].fx) fx[k] = v; return fx;
 }
-export const petNew = () => ({ has: [], cur: '', gt: 0, st: 1, aff: 0, affAt: 0, sn: {}, room: 'room_basic', acc: 'acc_none', ab: '', lv: {}, abAt: 0 });   // 처음 한 번 외형 선택권 1장
+export function petFix(p) {   // 2026-12-11 예전 펫(친밀도 0~100 · 골드 강화 단계 · 간식 칸)을 새 규칙으로 (관리자만 쓰던 시험 자료라 따로 돌려주지 않음)
+  if (!p || p.v2) return p; delete p.aff; delete p.affAt; delete p.sn; delete p.lv;
+  Object.assign(p, { v2: 1, blv: p.blv || 1, bx: p.bx || 0, bd: p.bd || null, fu: p.fu ?? PET.full.max, fuAt: p.fuAt || 0, bf: p.bf || {} }); return p;
+}
+export const petNew = () => ({ has: [], cur: '', gt: 0, st: 1, blv: 1, bx: 0, bd: null, fu: PET.full.max, fuAt: 0, bf: {}, room: 'room_basic', acc: 'acc_none', ab: '', abAt: 0, v2: 1 });   // 처음 한 번 외형 선택권 1장 · 포만감 가득
