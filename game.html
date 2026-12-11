@@ -347,84 +347,92 @@ body.hunting .gather-board { display: none !important; }
   .pt-row { grid-template-columns: 30px minmax(0, 1fr); } .pt-row .btns { grid-column: 1 / -1; } .pt-row .btns .bb { flex: 1; }
 }
 @media (max-width: 760px) { .pt-pop { align-items: end; padding: 0; } .pt-pc { border-radius: 16px 16px 0 0; max-height: 88%; } }
-/* 2026-12-11 🔢 넘버 러시 화면 (nr-): 기획서 14 · 15번 구성 + 우리 게임 스타일 (크림색 판 · 먹선 --ink · 갈색 글씨). 카드 색: 안정 에메랄드 · 모험 보라 · 운명 붉은 금색 */
+/* 2026-12-11 🔢 넘버 러시 (nr-) — 사용자 개선안 (Downloads/넘버러시_UI_UX_개선안.md): 그래픽은 그대로, 테두리 위계만
+   1 모달 외곽 = 진한 선 2.5px / 2 조작 요소(카드 · 확정 버튼) = 2px, 고른 카드만 3px / 3 정보(시간 · 점수 · 공개 · 그래프 · 보상 · 순위) = 옅은 배경만 / 4 칩 · 태그 = 선 없음 */
 .nrpanel { position: absolute; inset: 0; z-index: 7; pointer-events: none; font-family: "IBM Plex Sans KR", sans-serif; color: var(--ink); }
 .nrpanel > * { pointer-events: auto; }
-body.nrushing .actpad, body.nrushing .rcol, body.nrushing #questBox { display: none !important; }
-.k-safe { --kc: #1fae7e; --kl: #d6f5e8; } .k-risk { --kc: #8a4fe0; --kl: #ece0ff; } .k-fate, .k-go { --kc: #d2861a; --kl: #ffeccc; } .k-keep { --kc: #3f86d6; --kl: #dcebfb; }
-/* 판 하나 = 화면 가운데 (2026-12-11 사용자) */
-body.nrushing #panel, body.nrushing #svTestBtn, body.nrushing .hud { display: none !important; }
-.nr-main { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(440px, calc(100% - 20px)); max-height: calc(100% - 20px); overflow: auto; display: grid; gap: 8px; padding: 10px; background: rgba(255,252,244,.98); border: 2.5px solid var(--ink); border-radius: 20px; box-shadow: var(--shadow); }
-.nr-head { display: grid; grid-template-columns: minmax(0, 1fr) auto 32px; align-items: center; gap: 8px; }
-.nr-ttl { display: grid; line-height: 1.15; } .nr-ttl b { font-size: 16px; font-weight: 900; } .nr-ttl small { font-size: 11.5px; font-weight: 800; color: #8a6d3b; }
-.nr-ph { font-size: 12px; font-weight: 900; padding: 2px 10px; border-radius: 99px; background: var(--ink); color: #fff8e6; white-space: nowrap; }
-.nr-x { width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--ink); background: #fff; font-size: 14px; font-weight: 900; cursor: pointer; }
-.nr-prog { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; } .nr-prog i { height: 7px; border-radius: 4px; background: #e6dcc6; border: 1.5px solid #b9ab8e; } .nr-prog i.done { background: #b9ab8e; } .nr-prog i.now { background: #ffb52e; border-color: var(--ink); }
-.nr-prog i.sp { border-color: #d23a3a; } .nr-prog i.fin { border-color: #d2861a; }
-.nr-stat .tm.hot { background: #ffd9d3; border-color: #e0463c; } .nr-stat .tm.hot b { color: #d23a3a; animation: nrBeat .5s infinite alternate; } @keyframes nrBeat { to { transform: scale(1.12); } }
-.nr-stat .rk { background: #fff1b8; border-color: #d2861a; }
-.nr-stat > .nr-tline { display: block; padding: 0; border: 0; border-radius: 3px; }
-.nr-tline { grid-column: 1 / -1; height: 5px; border-radius: 3px; background: #e6dcc6; overflow: hidden; } .nr-tline i { display: block; height: 100%; background: linear-gradient(90deg, #ffb52e, #ff7a3d); transition: width .1s linear; }
+body.nrushing .actpad, body.nrushing .rcol, body.nrushing #questBox, body.nrushing #panel, body.nrushing #svTestBtn, body.nrushing .hud, body:has(.nrr) #svTestBtn { display: none !important; }
+.k-safe { --kc: #1fae7e; --kl: #dff5ec; } .k-risk { --kc: #8a4fe0; --kl: #eee4ff; } .k-fate, .k-go { --kc: #d2861a; --kl: #fff0d4; } .k-keep { --kc: #3f86d6; --kl: #e1eefc; }
+.nr-main { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(440px, calc(100% - 16px)); max-height: calc(100% - 16px); overflow: auto; overscroll-behavior: contain; display: grid; gap: 10px; padding: 14px; background: rgba(255,252,244,.98); border: 2.5px solid var(--ink); border-radius: 20px; box-shadow: var(--shadow); }
+/* 머리 · 라운드 진행 */
+.nr-head { display: grid; grid-template-columns: minmax(0, 1fr) auto 44px; align-items: center; gap: 8px; }
+.nr-ttl { display: grid; line-height: 1.2; min-width: 0; } .nr-ttl b { font-size: 20px; font-weight: 900; } .nr-ttl small { font-size: 13px; font-weight: 700; color: #8a6d3b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nr-ph { font-size: 12.5px; font-weight: 800; padding: 3px 10px; border-radius: 99px; background: #efe6d2; color: #5a4632; white-space: nowrap; }
+.nr-x { width: 44px; height: 44px; margin: -6px -6px -6px 0; border-radius: 50%; border: 0; background: transparent; font-size: 18px; font-weight: 900; color: var(--ink); cursor: pointer; } .nr-x:hover { background: #efe6d2; }
+.nr-prog { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; }
+.nr-prog i { position: relative; height: 6px; border-radius: 3px; background: #ebe3d1; } .nr-prog i.done { background: #c9b994; } .nr-prog i.now { background: #ffb52e; }
+.nr-prog i.sp::after, .nr-prog i.fin::after { content: ''; position: absolute; left: 50%; top: 9px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: #d2861a; }   /* 특별 라운드(7 · 10) 표식 */
+/* 상태 그룹: 남은 시간 28 / 내 점수 44 / 직전 · 순위 28 — 선 없이 한 덩어리 */
+.nr-stat { display: grid; grid-template-columns: 28fr 44fr 28fr; align-items: center; padding: 6px; border-radius: 14px; background: #f3ecdc; }
+.nr-stat > div { display: grid; justify-items: center; min-width: 0; padding: 2px 4px; }
+.nr-stat small { font-size: 11.5px; font-weight: 700; color: #8a6d3b; } .nr-stat b { font-size: 18px; font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.nr-stat .big { padding: 6px 4px; border-radius: 10px; background: #fffdf8; } .nr-stat .big b { font-size: 34px; line-height: 1.05; } .nr-stat .big b.f2 { font-size: 27px; } .nr-stat .big b.f3 { font-size: 21px; }
+.nr-stat b.up { color: #1f9a5a; } .nr-stat b.dn { color: #d23a3a; } .nr-stat .nr-tv.sm { font-size: 14px; color: #8a6d3b; } .nr-stat.hot .nr-tv { color: #d23a3a; }
+.nr-stat .rk b { color: #b06a00; }
+.nr-tline { height: 5px; margin-top: -6px; border-radius: 3px; background: #ebe3d1; overflow: hidden; } .nr-tline i { display: block; height: 100%; background: #ffb52e; transition: width .1s linear; }
+.nr-main:has(.nr-stat.hot) .nr-tline i { background: #e0463c; }
+/* 카드 */
+.nr-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .nr-cards.fin { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.nr-card { position: relative; display: grid; justify-items: center; align-content: start; gap: 3px; padding: 10px 6px 10px; border-radius: 14px; border: 2px solid color-mix(in srgb, var(--kc) 55%, var(--ink)); background: var(--kl); font: inherit; color: inherit; cursor: pointer; text-align: center; touch-action: manipulation; min-width: 0; min-height: 132px; transition: transform .15s, opacity .15s; }
+.nr-card .en { padding: 1px 8px; border-radius: 99px; background: var(--kc); color: #fff; font-size: 10.5px; font-weight: 900; letter-spacing: .5px; white-space: nowrap; line-height: 1.5; }
+.nr-card > i { font-style: normal; font-size: 30px; line-height: 1.15; } .nr-card > b { font-size: 18px; font-weight: 900; line-height: 1.2; white-space: nowrap; }
+.nr-card .risk { display: flex; gap: 4px; height: 12px; align-items: center; } .nr-card .risk i { width: 9px; height: 9px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 1.5px #9a8a72; } .nr-card .risk i.on { background: #e0463c; box-shadow: none; }
+.nr-card .risk em { font-style: normal; font-size: 11.5px; font-weight: 800; color: var(--kc); }
+.nr-card > small { font-size: 12px; font-weight: 600; color: #6b5a42; line-height: 1.3; }
+.nr-cards.picked .nr-card:not(.on) { opacity: .62; }
+.nr-card.on { border: 3px solid var(--ink); padding: 9px 5px 9px; transform: translateY(-4px); box-shadow: 0 4px 0 color-mix(in srgb, var(--kc) 70%, var(--ink)); }
+.nr-card.dis { opacity: .4; filter: grayscale(.7); cursor: default; } .nr-card:disabled:not(.dis) { cursor: default; }
+.nr-hint { margin: 0; min-height: 44px; display: grid; place-items: center; font-size: 14px; font-weight: 700; color: #8a6d3b; border-radius: 12px; background: #f3ecdc; } .nr-hint.ok { color: #1f7a45; background: #dff5ec; }
+.nr-ok { min-height: 48px; border-radius: 14px; border: 2.5px solid var(--ink); background: linear-gradient(180deg, #ffde59, #ff9d1f); color: #4a2400; font: inherit; font-size: 17px; font-weight: 900; cursor: pointer; box-shadow: 0 3px 0 rgba(31,42,58,.35); }
+/* 공개: 카드 색 배경만, 연산은 한 덩어리로 크게 */
+.nr-rev { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; min-height: 186px;   /* 카드 + 안내 줄과 같은 높이 → 공개 때 판이 줄었다 늘었다 안 함 */ padding: 12px 14px; border-radius: 14px; background: var(--kl, #f3ecdc); }
+.nr-rev .who { display: grid; justify-items: center; gap: 2px; min-width: 64px; } .nr-rev .who i { font-style: normal; font-size: 36px; line-height: 1; } .nr-rev .who b { font-size: 15px; font-weight: 900; white-space: nowrap; }
+.nr-rev .who em { font-style: normal; font-size: 11px; font-weight: 800; padding: 1px 7px; border-radius: 99px; background: var(--ink); color: #fff8e6; white-space: nowrap; }
+.nr-rev .res { display: grid; justify-items: end; gap: 2px; min-width: 0; }
+.nr-rev .eqn { font-size: 46px; font-weight: 900; line-height: 1.05; color: #b9ab8e; white-space: nowrap; font-variant-numeric: tabular-nums; } .nr-rev .eqn.f2 { font-size: 36px; } .nr-rev .eqn.f3 { font-size: 28px; }
+.nr-rev .eqn.in { color: var(--ink); animation: nrPop .4s cubic-bezier(.3, 1.6, .5, 1); }
+.nr-rev.up .eqn.in { color: #157a47; } .nr-rev.dn .eqn.in { color: #c22e2e; } .nr-rev.gold .eqn.in { color: #b06a00; text-shadow: 0 0 12px #ffd36b; } .nr-rev.ruin .eqn.in { color: #8a1c17; }
+.nr-rev .res small { font-size: 14px; font-weight: 700; color: #6b5a42; white-space: nowrap; font-variant-numeric: tabular-nums; } .nr-rev .res small b { font-size: 17px; color: var(--ink); }
+.nr-rev.keep { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 2px; } .nr-rev.keep .kt { font-size: 17px; font-weight: 900; color: #2f6fb3; white-space: nowrap; }
+.nr-rev.keep .kv { font-size: 40px; font-weight: 900; line-height: 1.1; font-variant-numeric: tabular-nums; animation: nrPop .4s cubic-bezier(.3, 1.6, .5, 1); } .nr-rev.keep .kv.f2 { font-size: 32px; } .nr-rev.keep .kv.f3 { font-size: 26px; } .nr-rev.keep small { font-size: 13px; color: #6b5a42; }
+.nr-rev.idle { grid-template-columns: 1fr; justify-items: center; } .nr-rev.idle small { font-size: 14px; font-weight: 700; color: #6b5a42; text-align: center; }
+@keyframes nrPop { from { transform: scale(.55); opacity: 0; } }
+/* 큰 결과 알림 · 기록 */
 .nr-notes { display: grid; gap: 4px; }
-.nr-note { padding: 4px 9px; border-radius: 10px; border: 2px solid var(--ink); font-size: 12.5px; font-weight: 900; background: #fffaf0; text-align: center; animation: nrPop .35s cubic-bezier(.3, 1.6, .5, 1); }
-.nr-note.gold { background: linear-gradient(90deg, #ffe58a, #ffb52e); } .nr-note.ruin { background: #ffd2cc; color: #a3231d; }
-.nr-stat { display: grid; grid-template-columns: 1fr 1.5fr 1fr; gap: 6px; }
-.nr-stat > div { display: grid; justify-items: center; padding: 4px; border-radius: 12px; background: #efe6d2; border: 2px solid #d9ccb0; } .nr-stat small { font-size: 11px; font-weight: 800; color: #8a6d3b; }
-.nr-stat b { font-size: 18px; font-weight: 900; } .nr-stat .big { background: #fffdf6; border-color: var(--ink); } .nr-stat .big b { font-size: 26px; line-height: 1.1; } .nr-stat b.up { color: #1f9a5a; } .nr-stat b.dn { color: #d23a3a; }
-.nr-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; padding-top: 6px; } .nr-cards.fin { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.nr-card { position: relative; display: grid; justify-items: center; align-content: start; gap: 2px; padding: 16px 5px 8px; border-radius: 14px; border: 2.5px solid var(--ink); background: linear-gradient(180deg, var(--kl), #fffdf6 70%); cursor: pointer; text-align: center; touch-action: manipulation; transition: transform .15s, box-shadow .15s; min-width: 0; }
-.nr-card::before { content: ''; position: absolute; inset: 4px; border-radius: 10px; border: 1.5px dashed color-mix(in srgb, var(--kc) 55%, transparent); pointer-events: none; }
-.nr-card .en { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); padding: 0 8px; border-radius: 99px; background: var(--kc); color: #fff; border: 2px solid var(--ink); font-size: 10.5px; font-weight: 900; letter-spacing: 1px; }
-.nr-card > i { font-style: normal; font-size: 28px; line-height: 1.1; } .nr-card > b { font-size: 15px; font-weight: 900; }
-.nr-card .risk { display: flex; gap: 3px; font-size: 11px; font-weight: 800; color: #3f86d6; } .nr-card .risk i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--ink); background: #fff; } .nr-card .risk i.on { background: #e0463c; }
-.nr-card > small { font-size: 11px; font-weight: 700; color: #6b5a42; line-height: 1.3; min-height: 2.6em; }
-.nr-card.on { transform: translateY(-8px) scale(1.04); box-shadow: 0 0 0 3px var(--kc), 0 8px 0 rgba(31,42,58,.25); z-index: 1; }
-.nr-card.off { opacity: .45; } .nr-card.dis { opacity: .4; filter: grayscale(.7); cursor: default; }
-.nr-i { padding: 0 10px; border-radius: 99px; border: 1.5px solid #b9ab8e; background: #fff; font: inherit; font-size: 11px; font-weight: 800; color: #6b5a42; cursor: pointer; }
-.nr-ok { min-height: 48px; border-radius: 14px; border: 2.5px solid var(--ink); background: #cfc6b4; color: #6b6355; font: inherit; font-size: 17px; font-weight: 900; cursor: pointer; }
-.nr-ok.ready { background: linear-gradient(180deg, #ffde59, #ff9d1f); color: #5a2a00; } .nr-ok.done { background: #8fe3a4; color: #1f5a30; font-size: 15px; }
-/* 공개 */
-.nr-rev { display: grid; grid-template-columns: 96px minmax(0, 1fr); grid-template-rows: auto auto; align-items: center; gap: 4px 12px; padding: 8px; border-radius: 16px; background: linear-gradient(180deg, var(--kl), #fffdf6); border: 2.5px solid var(--ink); }
-.nr-rev .card { grid-row: span 2; position: relative; display: grid; justify-items: center; padding: 14px 4px 8px; border-radius: 12px; border: 2.5px solid var(--ink); background: #fffdf6; } .nr-rev .card .en { position: absolute; top: -9px; padding: 0 7px; border-radius: 99px; background: var(--kc); color: #fff; border: 2px solid var(--ink); font-size: 10px; font-weight: 900; }
-.nr-rev .card i { font-style: normal; font-size: 30px; } .nr-rev .card b { font-size: 13px; font-weight: 900; }
-.nr-rev .eq { display: flex; align-items: center; gap: 8px; } .nr-rev .eq em { font-style: normal; font-size: 13px; font-weight: 900; padding: 1px 8px; border-radius: 99px; background: var(--ink); color: #fff8e6; }
-.nr-rev .op, .nr-rev .num { display: grid; place-items: center; min-width: 52px; height: 56px; padding: 0 8px; border-radius: 12px; border: 2.5px solid var(--ink); background: #fff; font-size: 30px; font-weight: 900; color: #b9ab8e; }
-.nr-rev .op.in, .nr-rev .num.in { color: var(--ink); animation: nrPop .35s cubic-bezier(.3, 1.6, .5, 1); }
-.nr-rev.up .num.in { background: #d6f5e8; color: #157a47; } .nr-rev.dn .num.in { background: #ffd9d3; color: #b3261e; animation: nrShake .4s; } .nr-rev.gold .num.in { background: linear-gradient(180deg, #fff1b8, #ffc94d); color: #8a4b00; box-shadow: 0 0 14px #ffc94d; }
-.nr-rev.ruin .num.in { animation: nrCrumble .7s forwards; } .nr-rev > small { font-size: 13px; font-weight: 800; color: #6b5a42; }
-@keyframes nrPop { from { transform: scale(.4); opacity: 0; } } @keyframes nrShake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
-@keyframes nrCrumble { 60% { transform: scale(1.1) rotate(-6deg); } to { transform: scale(.85) translateY(6px) rotate(8deg); opacity: .5; filter: grayscale(1); } }
-.nr-idle { display: grid; place-items: center; min-height: 64px; font-weight: 800; font-size: 14px; color: #6b5a42; }
-.nr-log { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; } .nr-log span { flex: none; display: flex; align-items: center; gap: 2px; padding: 1px 7px; border-radius: 8px; border: 1.5px solid #d9ccb0; background: var(--kl); font-size: 11.5px; font-weight: 800; }
-.nr-log span b { font-size: 10px; color: #8a6d3b; margin-right: 2px; } .nr-log span.up { color: #1f8a50; } .nr-log span.dn { color: #c22e2e; } .nr-log span.gold { color: #b06a00; }
-/* 확률 작은 창 */
-.nr-odds { position: absolute; inset: 0; z-index: 9; display: grid; place-items: center; background: rgba(18,12,8,.35); }
-.nr-odds > div { min-width: 230px; padding: 12px 16px; background: rgba(255,252,244,.99); border: 2.5px solid var(--ink); border-radius: 16px; box-shadow: var(--shadow); display: grid; gap: 4px; border-top: 8px solid var(--kc); }
-.nr-odds h5 { margin: 0 0 4px; font-size: 15px; } .nr-odds p { margin: 0; display: grid; grid-template-columns: 1fr auto 44px; gap: 10px; font-size: 13.5px; font-weight: 800; } .nr-odds p u { text-decoration: none; color: #8a6d3b; font-weight: 600; } .nr-odds p b { text-align: right; }
-.nr-odds p span.up { color: #1f9a5a; } .nr-odds p span.dn { color: #d23a3a; } .nr-odds p span.gold { color: #c77a00; } .nr-odds small { text-align: center; color: #9a8f7c; font-size: 11.5px; margin-top: 4px; }
-.nr-hist { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 10px; } .nr-hist span { font-size: 12.5px; font-weight: 800; padding: 2px 7px; border-radius: 8px; background: #efe6d2; } .nr-hist span b { margin-right: 3px; color: #8a7a60; }
-.nr-hist span.up { color: #1f9a5a; } .nr-hist span.dn { color: #d23a3a; } .nr-hist span.gold { color: #c77a00; }
+.nr-note { padding: 4px 9px; border-radius: 10px; font-size: 13px; font-weight: 800; background: #f3ecdc; text-align: center; animation: nrPop .35s ease-out; }
+.nr-note.gold { background: #ffe9a8; color: #7a4a00; } .nr-note.ruin { background: #ffdcd6; color: #a3231d; }
+.nr-log { display: flex; gap: 5px; height: 24px; overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 10px, #000 calc(100% - 16px), transparent); mask-image: linear-gradient(90deg, transparent, #000 10px, #000 calc(100% - 16px), transparent); padding: 0 10px; }
+.nr-log::-webkit-scrollbar { display: none; }
+.nr-log span { flex: none; display: flex; align-items: center; gap: 3px; height: 24px; padding: 0 8px; border-radius: 8px; background: var(--kl); font-size: 12px; font-weight: 800; white-space: nowrap; }
+.nr-log span b { font-size: 10.5px; color: #8a6d3b; } .nr-log span.up { color: #1f8a50; } .nr-log span.dn { color: #c22e2e; } .nr-log span.gold { color: #b06a00; }
 .nr-ic { background: radial-gradient(circle at 35% 30%, #e7d4ff, #9b5cff) !important; color: #3a1a6a !important; }
-/* 넘버 러시 결과 창 */
-.nrr { display: grid; gap: 10px; }
-.nrr-hero { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 18px; border: 2.5px solid var(--ink); background: linear-gradient(180deg, #fff6df, #f3e6c8); }
+@media (max-width: 360px) { .nr-main { padding: 12px; gap: 8px; } .nr-cards { gap: 6px; } .nr-card > b { font-size: 16px; } .nr-card > i { font-size: 26px; } .nr-card > small { font-size: 11px; } .nr-stat .big b { font-size: 28px; } .nr-rev .eqn { font-size: 38px; } .nr-ttl b { font-size: 18px; } }
+@media (prefers-reduced-motion: reduce) { .nr-rev .eqn.in, .nr-rev.keep .kv, .nr-note, .nr-card { animation: none !important; transition: none !important; } }
+/* 결과 창 */
+.sheet:has(.nrr) > h3.nrr-h { margin: 0 0 10px; padding-right: 48px; font-size: 19px; }
+.nrr { display: grid; gap: 12px; }
+.nrr h5 { margin: 0 0 6px; font-size: 14px; font-weight: 900; }
+.nrr-hero { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 18px; border: 2.5px solid var(--ink); background: linear-gradient(180deg, #fff6df, #f3e6c8); }
 .nrr-hero.top { background: linear-gradient(180deg, #fff1b8, #ffd36b); }
-.nrr-hero .md { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: #fffdf6; border: 2.5px solid var(--ink); font-size: 40px; line-height: 1; } .nrr-hero .md b { font-size: 28px; } .nrr-hero .md small { font-size: 11px; font-weight: 800; margin-top: -8px; }
-.nrr-hero > div { display: grid; } .nrr-hero > div small { font-size: 13px; font-weight: 800; color: #8a6d3b; } .nrr-hero > div b { font-size: 34px; font-weight: 900; line-height: 1.1; } .nrr-hero em { font-style: normal; font-size: 16px; margin-left: 2px; }
-.nrr-coin { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 14px; border: 2px solid #d9ccb0; background: #fffdf6; } .nrr-coin img { width: 34px; height: 34px; }
-.nrr-coin > div { display: grid; } .nrr-coin b { font-size: 16px; } .nrr-coin small { font-size: 12px; color: #6b5a42; } .nrr-coin.no { background: #f4efe4; } .nrr-coin.no img { filter: grayscale(1); opacity: .6; } .nrr-coin.no b { color: #8a7a60; }
-.nrr-graph { display: grid; gap: 2px; padding: 8px 10px 6px; border-radius: 14px; background: #efe6d2; } .nrr-graph svg { width: 100%; height: 70px; display: block; }
-.nrr-graph .area { fill: #ffd36b55; stroke: none; } .nrr-graph .ln { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; } .nrr-graph circle { fill: #ffb52e; stroke: var(--ink); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
-.nrr-graph small { font-size: 12px; font-weight: 800; color: #6b5a42; text-align: center; }
-.nrr-rds { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
-.nrr-rds > div { display: grid; justify-items: center; padding: 4px 2px 5px; border-radius: 10px; border: 2px solid #d9ccb0; background: linear-gradient(180deg, var(--kl), #fffdf6); min-width: 0; }
-.nrr-rds small { font-size: 10px; font-weight: 800; color: #8a6d3b; } .nrr-rds i { font-style: normal; font-size: 17px; line-height: 1.1; } .nrr-rds b { font-size: 12.5px; font-weight: 900; } .nrr-rds u { text-decoration: none; font-size: 10.5px; color: #6b5a42; font-weight: 700; }
-.nrr-rds .up b { color: #1f8a50; } .nrr-rds .dn b { color: #c22e2e; } .nrr-rds .gold { border-color: #ffb52e; } .nrr-rds .gold b { color: #b06a00; }
-.nrr-rank { padding: 8px 10px; border-radius: 14px; background: #efe6d2; } .nrr-rank h5 { margin: 0 0 6px; font-size: 14px; }
-.nrr-rank ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; max-height: 180px; overflow: auto; }
-.nrr-rank li { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 6px; align-items: center; padding: 3px 8px; border-radius: 8px; background: #fffdf6; font-size: 13px; } .nrr-rank li.me { outline: 2px solid #ffb52e; background: #fff1b8; }
-.nrr-rank li b { text-align: center; } .nrr-rank li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; } .nrr-rank li u { text-decoration: none; font-weight: 900; }
+.nrr-hero .md { flex: none; display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: #fffdf6; font-size: 38px; line-height: 1; } .nrr-hero .md b { font-size: 26px; } .nrr-hero .md small { font-size: 11px; font-weight: 800; margin-top: -8px; }
+.nrr-hero > div { display: grid; min-width: 0; } .nrr-hero > div small { font-size: 13px; font-weight: 800; color: #7a5a24; } .nrr-hero > div b { font-size: 34px; font-weight: 900; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; } .nrr-hero em { font-style: normal; font-size: 16px; margin-left: 2px; }
+.nrr-coin { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 14px; background: #f3ecdc; } .nrr-coin img { width: 32px; height: 32px; flex: none; }
+.nrr-coin > div { display: grid; min-width: 0; } .nrr-coin b { font-size: 15px; } .nrr-coin small { font-size: 12px; color: #6b5a42; } .nrr-coin.no img { filter: grayscale(1); opacity: .55; } .nrr-coin.no b { color: #7a6a52; }
+.nrr-rank ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.nrr-rank li { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 8px; align-items: center; min-height: 32px; padding: 0 10px; border-radius: 9px; font-size: 14px; }
+.nrr-rank li:nth-child(odd):not(.me) { background: #f7f1e4; } .nrr-rank li.me { background: #ffe9a8; font-weight: 800; } .nrr-rank li.gap { min-height: 18px; justify-content: center; color: #9a8f7c; display: flex; }
+.nrr-rank li b { text-align: center; font-size: 13px; } .nrr-rank li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .nrr-rank li u { text-decoration: none; font-weight: 900; font-variant-numeric: tabular-nums; }
+.nrr-rank details { margin-top: 4px; } .nrr-rank summary { cursor: pointer; font-size: 12.5px; font-weight: 800; color: #8a6d3b; padding: 4px 0; } .nrr-rank details ol { max-height: 200px; overflow: auto; }
+.nrr-graph { padding: 10px 12px 8px; border-radius: 14px; background: #f3ecdc; display: grid; gap: 2px; } .nrr-graph svg { width: 100%; height: 74px; display: block; }
+.nrr-graph .area { fill: #ffd36b66; } .nrr-graph .ln { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; } .nrr-graph circle { fill: #ffb52e; stroke: var(--ink); stroke-width: 1.2; vector-effect: non-scaling-stroke; } .nrr-graph circle.best { fill: #ff7a3d; }
+.nrr-graph .ax { display: flex; justify-content: space-between; font-size: 11px; color: #8a7a60; font-weight: 700; } .nrr-graph > small { font-size: 12.5px; font-weight: 800; color: #5a4632; text-align: center; margin-top: 2px; }
+.nrr-rds { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; } .nrr-rds.wide { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.nrr-rds > div { display: grid; justify-items: center; padding: 5px 2px; border-radius: 10px; background: var(--kl); min-width: 0; }
+.nrr-rds small { font-size: 10.5px; font-weight: 700; color: #8a6d3b; } .nrr-rds i { font-style: normal; font-size: 17px; line-height: 1.2; } .nrr-rds b { font-size: 13px; font-weight: 900; white-space: nowrap; } .nrr-rds u { text-decoration: none; font-size: 11px; color: #6b5a42; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.nrr-rds .up b { color: #1f8a50; } .nrr-rds .dn b { color: #c22e2e; } .nrr-rds .gold b { color: #b06a00; }
 .nrr-foot { margin: 0; text-align: center; font-size: 12px; color: #8a7a60; }
+.nrr-go { width: 100%; min-height: 50px; font-size: 17px; }
+@media (max-width: 360px) { .nrr-rds { grid-template-columns: repeat(4, minmax(0, 1fr)); } .nrr-hero > div b { font-size: 28px; } }
 /* 2026-12-11 사용자: 펫샵 휴대폰 기준 다시 (px-). 위 펫 카드 · 큰 누름 칸 · 2열 */
 .bs.px .bs-body { gap: 10px; }
 .px-head { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 6px 12px; align-items: center; padding: 12px; border-radius: 18px; background: linear-gradient(160deg, #fff6fb 0%, #f1e6ff 100%); border: 1.5px solid #e4d3f7; }
@@ -9128,6 +9136,8 @@ function nrRender(now) {
 //   위 = 타이틀 · 라운드 · 진행도(10칸) · 단계 · 남은 시간 / 가운데 아래 = 내 순위 · 점수 · 직전 변화 · 카드 고르기 · 확정 · 카드 기록 / 오른쪽 = 참가자 순위(순위 변화 · 확정 여부 · 공개된 카드)
 //   공개 = 고른 카드 → 연산 기호 → (정적) → 숫자 → 점수가 오르거나 내림 · 순위 다시 배치. 큰 결과(×5 · ×10 · ×0 · 큰 역전)만 알림 띠
 const NR_EN = { safe: 'SAFE', risk: 'RISK', fate: 'FATE', keep: 'KEEP', go: 'FATE' };
+const nrChg = q => (q.t > q.f ? (q.o === '×' && q.v >= 5 ? 'gold' : 'up') : q.t < q.f ? 'dn' : 'eq');   // 2026-12-11 개선안: 색은 실제 점수 변화로
+const nrFit = (v, k) => { const n = String(typeof v === 'number' ? nf(v) : v).length; return k === 'sc' ? (n > 9 ? 'f3' : n > 7 ? 'f2' : '') : (n > 8 ? 'f3' : n > 6 ? 'f2' : ''); };   // 긴 숫자는 글자를 줄임
 const NR_FL = { safe: '꾸준히 올라요', risk: '오르거나 내려요', fate: '크게 흔들려요', keep: '지금 점수 그대로', go: '마지막 한 번 더' };
 const NR_RISK = { safe: 0, risk: 2, fate: 3, keep: 0, go: 3 };
 const NR_PH = ['선택 공개', '기호 공개', '숫자 공개', '순위 변동'];
@@ -9144,7 +9154,7 @@ function nrUi(force) {
   const tl = RD.ph === 'pick' ? Math.max(0, (RD.pEnd - t) / 1000) : RD.ph === 'wait' ? Math.max(0, ((RD.at || RD.start) + NR.intro * 1000 - t) / 1000) : 0;
   const mp = RD.meP || {}, res = RD.res || [], R = new Map(res.map(x => [x[0], x])), x = R.get(me.uid), hid = RD.ph === 'show' && x && nrHidden(me.uid, stg);
   // 매 틱: 남은 시간 · 점수 세기
-  const tEl = el.querySelector('.nr-tv'); if (tEl) { tEl.textContent = RD.ph === 'pick' || RD.ph === 'wait' ? Math.ceil(tl) + '초' : '-'; tEl.parentElement.classList.toggle('hot', RD.ph === 'pick' && tl <= 3); }
+  const tEl = el.querySelector('.nr-tv'); if (tEl) { const hot = RD.ph === 'pick' && tl <= 3; tEl.textContent = RD.ph === 'pick' || RD.ph === 'wait' ? Math.ceil(tl) + '초' : RD.ph === 'show' ? '공개 중' : '—'; tEl.classList.toggle('sm', RD.ph === 'show'); el.querySelector('.nr-stat')?.classList.toggle('hot', hot); }   /* 2026-12-11 개선안: 3초 이하면 시간 · 막대만 빨갛게 */
   const tb = el.querySelector('.nr-tline i'); if (tb) tb.style.width = `${RD.ph === 'pick' ? Math.min(100, tl / NR.pick * 100) : RD.ph === 'wait' ? Math.min(100, tl / NR.intro * 100) : 0}%`;
   const scEl = el.querySelector('.nr-myscore');
   if (scEl && x && RD.ph === 'show' && !hid) { const st0 = RD.fin ? RD.sAt + (RD.fin.slice(0, RD.fin.findIndex(g => g.includes(me.uid))).reduce((a, g) => a + (g.length > 1 ? NR.fin.group : NR.fin.solo), 0)) * 1000 : RD.sAt + (NR.show[0] + NR.show[1] + NR.show[2]) * 1000, k = Math.max(0, Math.min(1, (t - st0) / 800)); scEl.textContent = nf(Math.round(x[5] + (x[6] - x[5]) * (1 - (1 - k) ** 3))); }
@@ -9153,21 +9163,22 @@ function nrUi(force) {
   const prog = Array.from({ length: NR.rounds }, (_, i) => `<i class="${i + 1 < RD.round ? 'done' : i + 1 === RD.round ? 'now' : ''}${i === 6 ? ' sp' : ''}${i === 9 ? ' fin' : ''}"></i>`).join('');
   const head = `<header class="nr-head"><div class="nr-ttl"><b>넘버 러시</b><small>${RD.round ? `${RD.round}라운드 · ${NR_NAMES[RD.round - 1]}` : '준비'}</small></div><span class="nr-ph">${nrPhase(stg)}</span><button type="button" class="nr-x" data-x="leave" aria-label="나가기">✕</button>
       <div class="nr-prog">${prog}</div></header>`;
-  const stat = `<div class="nr-stat"><div class="tm"><small>남은 시간</small><b class="nr-tv">-</b></div><div class="big"><small>내 점수</small><b class="nr-myscore">${nf(myS)}</b></div>${fin && myR ? `<div class="rk"><small>내 순위</small><b>${myR}위</b></div>` : `<div><small>직전</small><b class="${dlt > 0 ? 'up' : dlt < 0 ? 'dn' : ''}">${dlt == null ? '-' : (dlt > 0 ? '+' : '') + nf(dlt)}</b></div>`}<div class="nr-tline"><i></i></div></div>`;
+  const stat = `<div class="nr-stat"><div class="tm"><small>남은 시간</small><b class="nr-tv">-</b></div><div class="big"><small>내 점수</small><b class="nr-myscore ${nrFit(myS, 'sc')}">${nf(myS)}</b></div>${fin && myR ? `<div class="rk"><small>${RD.ph === 'show' ? '지금 순위' : '내 순위'}</small><b>${myR}위</b></div>` : `<div><small>직전</small><b class="${dlt > 0 ? 'up' : dlt < 0 ? 'dn' : ''}">${dlt == null ? '—' : (dlt > 0 ? '+' : dlt < 0 ? '−' : '') + nf(Math.abs(dlt))}</b></div>`}</div><div class="nr-tline"><i></i></div>`;
   let body;
   if (RD.ph === 'pick') {
-    const ks = fin ? ['keep', 'go'] : ['safe', 'risk', 'fate'], s = mp.s ?? NR.start;
-    body = `<div class="nr-cards${fin ? ' fin' : ''}">${ks.map(k => { const dis = !fin && k === 'fate' && !nrCanFate(RD.round), on = RD.my.k === k;
-        return `<div class="nr-card k-${k}${on ? ' on' : ''}${dis ? ' dis' : ''}${RD.my.c && !on ? ' off' : ''}" ${dis || RD.my.c ? '' : `data-x="k:${k}"`}><span class="en">${NR_EN[k]}</span><i>${NR_KI[k]}</i><b>${nrKN(k)}</b>
-          <span class="risk">${k === 'keep' ? '안전' : Array.from({ length: 3 }, (_, j) => `<i class="${j < NR_RISK[k] ? 'on' : ''}"></i>`).join('')}</span><small>${dis ? '3라운드부터' : NR_FL[k]}</small></div>`;   /* 2026-12-11 사용자: 확률 · 배수는 안 보여 줌 */ }).join('')}</div>
-      <button type="button" class="nr-ok${RD.my.c ? ' done' : RD.my.k ? ' ready' : ''}" data-x="ok" ${!RD.my.k || RD.my.c ? 'disabled' : ''}>${RD.my.c ? '✅ 확정! 다른 사람을 기다려요' : RD.my.k ? `${nrKN(RD.my.k)} 확정` : '카드를 골라 주세요'}</button>`;
+    const ks = fin ? ['keep', 'go'] : ['safe', 'risk', 'fate'];
+    body = `<div class="nr-cards${fin ? ' fin' : ''}${RD.my.k ? ' picked' : ''}">${ks.map(k => { const dis = !fin && k === 'fate' && !nrCanFate(RD.round), on = RD.my.k === k;
+        return `<button type="button" class="nr-card k-${k}${on ? ' on' : ''}${dis ? ' dis' : ''}" ${dis || RD.my.c ? 'disabled' : `data-x="k:${k}"`} aria-pressed="${on}"><span class="en">${NR_EN[k]}</span><i>${NR_KI[k]}</i><b>${nrKN(k)}</b>
+          <span class="risk" aria-label="${k === 'keep' ? '위험 없음' : `위험도 ${NR_RISK[k]} / 3`}">${k === 'keep' ? '<em>안전</em>' : Array.from({ length: 3 }, (_, j) => `<i class="${j < NR_RISK[k] ? 'on' : ''}"></i>`).join('')}</span><small>${dis ? '3라운드부터' : NR_FL[k]}</small></button>`; }).join('')}</div>
+      ${RD.my.c ? `<p class="nr-hint ok">✅ 선택 완료 · 공개 대기 중</p>` : RD.my.k ? `<button type="button" class="nr-ok" data-x="ok">${NR_KI[RD.my.k]} 확정하기</button>` : `<p class="nr-hint">카드를 골라 주세요</p>`}`;
   } else if (RD.ph === 'show' && x) {
-    const sOp = RD.fin ? !hid : stg >= 1, sN = RD.fin ? !hid : stg >= 2, cls = sN ? nrCls(x[2], x[3]) : '';
-    body = `<div class="nr-rev k-${x[1]} ${cls}${sN && x[2] === '×' && !x[3] ? ' ruin' : ''}"><div class="card"><span class="en">${NR_EN[x[1]]}</span><i>${NR_KI[x[1]]}</i><b>${nrKN(x[1])}</b></div>
-        <div class="eq"><span class="op${sOp ? ' in' : ''}">${sOp ? (x[2] === '=' ? '🔒' : x[2]) : '?'}</span><span class="num${sN ? ' in' : ''}">${sN ? (x[2] === '=' ? '확정' : x[2] === '+' || x[2] === '−' ? nf(x[3]) : x[3]) : '?'}</span>${sN && x[4] ? `<em>${x[4]}</em>` : ''}</div>
-        <small>${RD.fin && hid ? '하위 순위부터 공개하는 중… 내 차례를 기다려요' : sN ? `${nf(x[5])} → ${nf(x[6])}` : '　'}</small></div>`;
-  } else body = `<div class="nr-idle">${RD.ph === 'wait' ? '🃏 곧 1라운드! 카드를 골라 점수를 키워요' : '🥁 정리하는 중…'}</div>`;
-  const hist = (RD.my.h || []).length ? `<div class="nr-log">${RD.my.h.map(q => `<span class="k-${q.k} ${nrCls(q.o, q.v)}"><b>${q.r}</b>${NR_KI[q.k]}${nrOpTxt(q.o, q.v)}</span>`).join('')}</div>` : '';
+    const sOp = RD.fin ? !hid : stg >= 1, sN = RD.fin ? !hid : stg >= 2, ch = x[6] - x[5], cls = !sN ? '' : ch > 0 ? (x[2] === '×' && x[3] >= 5 ? 'gold' : 'up') : ch < 0 ? 'dn' : 'eq';
+    if (x[1] === 'keep') body = `<div class="nr-rev keep k-keep"><b class="kt">🔒 점수 확정</b><b class="kv ${nrFit(x[6], 'rv')}">${sN ? nf(x[6]) : '…'}</b><small>${RD.fin && hid ? '하위 순위부터 공개하는 중… 내 차례를 기다려요' : '최종 점수 유지'}</small></div>`;
+    else body = `<div class="nr-rev k-${x[1]} ${cls}${sN && x[2] === '×' && !x[3] ? ' ruin' : ''}"><div class="who"><i>${NR_KI[x[1]]}</i><b>${nrKN(x[1])}</b>${sN && x[4] ? `<em>${x[4]}</em>` : ''}</div>
+        <div class="res"><b class="eqn ${sN ? 'in ' + nrFit(nrOpTxt(x[2], x[3]), 'rv') : ''}">${sOp ? x[2] : '?'}${sN ? (x[2] === '+' || x[2] === '−' ? nf(x[3]) : x[3]) : '?'}</b>
+        <small>${RD.fin && hid ? '내 차례를 기다려요' : sN ? `${nf(x[5])} → <b>${nf(x[6])}</b>` : '　'}</small></div></div>`;
+  } else body = `<div class="nr-rev idle"><small>${RD.ph === 'wait' ? '🃏 곧 1라운드! 카드를 골라 점수를 키워요' : '🥁 정리하는 중…'}</small></div>`;
+  const hist = `<div class="nr-log">${(RD.my.h || []).map(q => `<span class="k-${q.k} ${nrChg(q)}"><b>${q.r}</b>${NR_KI[q.k]}${q.o === '=' ? '확정' : nrOpTxt(q.o, q.v)}</span>`).join('')}</div>`;
   let note = '';   // 큰 결과만 (×5 · ×10 · ×0)
   if (RD.ph === 'show' && (RD.fin ? stg > 0 : stg >= 2)) {
     const seen = RD.fin ? res.filter(q => !nrHidden(q[0], stg)) : res;
@@ -9176,7 +9187,11 @@ function nrUi(force) {
   const odds = RD.odds && RD.ph === 'pick' ? (() => { const k = RD.odds, rows2 = nrRows(RD.round, k === 'go' ? 'go' : k, mp.s ?? NR.start);
     return `<div class="nr-odds" data-x="oddsx"><div class="k-${k}"><h5>${NR_KI[k]} ${nrKN(k)} 확률</h5>${rows2.map(r => `<p><span class="${nrCls(r.o, r.v)}">${r.nm ? r.nm + ' ' : ''}${nrOpTxt(r.o, r.v)}</span><u>${nf(r.to)}</u><b>${r.p}%</b></p>`).join('')}<small>눌러서 닫기</small></div></div>`; })() : '';
   const html = `<section class="nr-main">${note ? `<div class="nr-notes">${note}</div>` : ''}${head}${stat}${body}${hist}</section>${odds}`;
-  if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; nrUi(); }
+  if (el.dataset.h !== html) {
+    const lg0 = el.querySelector('.nr-log'), stick = !lg0 || lg0.scrollLeft + lg0.clientWidth >= lg0.scrollWidth - 8, sl = lg0?.scrollLeft || 0;
+    el.dataset.h = html; el.innerHTML = html; const lg = el.querySelector('.nr-log'); if (lg) lg.scrollLeft = stick ? lg.scrollWidth : sl;   /* 최신 기록으로, 과거를 보던 중이면 그대로 */
+    nrUi();
+  }
 }
 $('#nrPanel').addEventListener('click', e => {
   const b = e.target.closest?.('[data-x]'); if (!b || !RD?.nr) return; const x = b.dataset.x;
@@ -9202,18 +9217,22 @@ async function nrClaim(start) {
   if (RD?.nr) exitNr(); nrSetMine(0);
   if (!j) return toast('넘버 러시 보상을 받지 못했어요');
   took(j); const r = j.nrush; logAct(`넘버 러시 ${r.rank}위 ${nf(r.score)}점 +${r.coin} 이벤트 코인`); if (r.rank === 1) emote(me, '🎉');
-  // 2026-12-11 사용자: 결과 창 다시 — 큰 순위 메달 · 최종 점수 · 코인 칸 · 10라운드 점수 흐름(그래프) · 라운드 칸 5×2
-  const h = r.h || [], md = ['🥇', '🥈', '🥉'][r.rank - 1], pts = [NR.start, ...h.map(q => q.t)], mx = Math.max(...pts, 1), W2 = 300, H2 = 70;
-  const xy = (v, i) => `${(i / Math.max(1, pts.length - 1) * W2).toFixed(1)},${(H2 - 6 - v / mx * (H2 - 14)).toFixed(1)}`;
-  const line = pts.map(xy).join(' '), best = h.reduce((a, q) => (q.t - q.f > (a ? a.t - a.f : -Infinity) ? q : a), null);
-  openModal(`<div class="nrr"><div class="nrr-hero${r.rank <= 3 ? ' top' : ''}"><span class="md">${md || `<b>${r.rank}</b><small>위</small>`}</span><div><small>${r.n}명 중 ${r.rank}위</small><b>${nf(r.score)}<em>점</em></b></div></div>
-    <div class="nrr-coin${r.ok ? '' : ' no'}"><img src="assets/img/town/bingocoin.webp" alt=""><div><b>이벤트 코인 +${r.coin}</b><small>${r.ok ? `가진 코인 ${fmtN(r.have)}개` : `직접 고른 라운드가 ${r.dir}번이에요 (${r.need}번 이상이어야 받아요)`}</small></div></div>
-    <div class="nrr-graph"><svg viewBox="0 0 ${W2} ${H2}" preserveAspectRatio="none"><polyline points="0,${H2 - 6} ${line} ${W2},${H2 - 6}" class="area"/><polyline points="${line}" class="ln"/>${pts.map((v, i) => `<circle cx="${xy(v, i).split(',')[0]}" cy="${xy(v, i).split(',')[1]}" r="3"/>`).join('')}</svg>
-      <small>${best ? `최고의 한 수: ${best.r}라운드 ${NR_KI[best.k]} ${nrOpTxt(best.o, best.v)}` : ''}</small></div>
-    <div class="nrr-rds">${h.map(q => `<div class="k-${q.k} ${nrCls(q.o, q.v)}"><small>${q.r}R</small><i>${NR_KI[q.k]}</i><b>${nrOpTxt(q.o, q.v)}</b><u>${nf(q.t)}</u></div>`).join('')}</div>
-    ${(r.list || []).length ? `<div class="nrr-rank"><h5>🏆 최종 순위</h5><ol>${r.list.map(q => `<li class="${q[0] === me.uid ? 'me' : ''}"><b>${['🥇', '🥈', '🥉'][q[3] - 1] || q[3]}</b><span>${esc(q[1] || '')}</span><u>${nf(q[2])}</u></li>`).join('')}</ol></div>` : ''}
+  // 2026-12-11 개선안: 최종 성적 → 보상 → 최종 순위 → 점수 변화 → 라운드 기록. 닫기 버튼은 제목 줄에 (금색 카드와 안 겹치게)
+  const h = r.h || [], md = ['🥇', '🥈', '🥉'][r.rank - 1], pts = [NR.start, ...h.map(q => q.t)], mx = Math.max(...pts, 1), mn = Math.min(0, ...pts), W2 = 300, H2 = 74, PX = 8;
+  const px = i => PX + i / Math.max(1, pts.length - 1) * (W2 - PX * 2), py = v => H2 - 8 - (v - mn) / (mx - mn || 1) * (H2 - 18);
+  const line = pts.map((v, i) => `${px(i).toFixed(1)},${py(v).toFixed(1)}`).join(' '), best = h.reduce((a, q) => (q.t - q.f > (a ? a.t - a.f : -Infinity) ? q : a), null), bi = best ? best.r : -1;
+  const list = r.list || [], mine = list.findIndex(q => q[0] === me.uid), show = list.length > 8 ? list.filter((q, i) => i < 5 || Math.abs(i - mine) <= 1) : list;
+  const rowH = q => `<li class="${q[0] === me.uid ? 'me' : ''}"><b>${q[3] <= 3 ? ['🥇', '🥈', '🥉'][q[3] - 1] : q[3] + '위'}</b><span title="${esc(q[1] || '')}">${esc(q[1] || '')}</span><u>${nf(q[2])}</u></li>`;
+  const rankHtml2 = list.length ? `<section class="nrr-rank"><h5>🏆 최종 순위</h5><ol>${show.map((q, i) => (i && show[i - 1][3] + 1 < q[3] && list.indexOf(q) - list.indexOf(show[i - 1]) > 1 ? '<li class="gap">⋯</li>' : '') + rowH(q)).join('')}</ol>${show.length < list.length ? `<details><summary>전체 ${list.length}명 보기</summary><ol>${list.map(rowH).join('')}</ol></details>` : ''}</section>` : '';
+  openModal(`<h3 class="nrr-h">넘버 러시 결과</h3><div class="nrr">
+    <div class="nrr-hero${r.rank <= 3 ? ' top' : ''}"><span class="md">${md || `<b>${r.rank}</b><small>위</small>`}</span><div><small>${r.n}명 중 ${r.rank}위</small><b>${nf(r.score)}<em>점</em></b></div></div>
+    <div class="nrr-coin${r.ok ? '' : ' no'}"><img src="assets/img/town/bingocoin.webp" alt=""><div><b>${r.ok ? `이벤트 코인 +${r.coin}` : '이벤트 코인 미획득'}</b><small>${r.ok ? `가진 코인 ${fmtN(r.have)}개` : `직접 선택 ${r.dir}회 / 필요 ${r.need}회`}</small></div></div>
+    ${rankHtml2}
+    <section class="nrr-graph"><h5>점수 변화</h5><svg viewBox="0 0 ${W2} ${H2}" preserveAspectRatio="none" aria-hidden="true"><polygon points="${px(0)},${H2 - 8} ${line} ${px(pts.length - 1)},${H2 - 8}" class="area"/><polyline points="${line}" class="ln"/>${pts.map((v, i) => `<circle cx="${px(i).toFixed(1)}" cy="${py(v).toFixed(1)}" r="${i === bi ? 4.5 : 2.6}" class="${i === bi ? 'best' : ''}"/>`).join('')}</svg>
+      <div class="ax"><span>시작</span><span>5R</span><span>10R</span></div>${best ? `<small>최고의 한 수: ${best.r}라운드 ${NR_KI[best.k]} ${best.o === '=' ? '확정' : nrOpTxt(best.o, best.v)}</small>` : ''}</section>
+    <section class="nrr-rds-w"><h5>라운드 기록</h5><div class="nrr-rds${h.some(q => q.t >= 1e5) ? ' wide' : ''}">${h.map(q => `<div class="k-${q.k} ${nrChg(q)}"><small>${q.r}R</small><i>${NR_KI[q.k]}</i><b>${q.o === '=' ? '확정' : nrOpTxt(q.o, q.v)}</b><u>${nf(q.t)}</u></div>`).join('')}</div></section>
     <p class="nrr-foot">넘버 러시 ${r.plays}번 참여 · 1위 ${r.wins}번</p>
-    <button class="btn main" data-close>마을로</button></div>`);
+    <button class="btn main nrr-go" data-close>마을로</button></div>`);
 }
 async function nrLeave() {
   if (!RD?.nr || RD.ended) return;
