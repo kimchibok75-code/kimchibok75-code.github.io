@@ -117,6 +117,8 @@ body.hunting .gather-board { display: none !important; }
 @media (max-width: 760px) { .gather-board { left: 8px; transform: none; width: min(230px, 58vw); padding: 7px 9px; } }   /* 2026-12-05 사용자: 휴대폰 깊은 숲 · 바위 골짜기 남은 시간 칸을 왼쪽으로 (가운데에서 다른 메뉴를 가렸음) */   /* 2026-12-04 사용자: 채집 구역에서 퀵으로 전리품 던전 · 사냥터 · 레이드에 가면 위쪽 남은 시간 칸이 따라오던 것 */
 .gather-board header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .gather-board h2 { margin: 0; font-size: 15px; }
+.gather-board .gb-btns { display: flex; gap: 5px; flex: none; }
+.gather-board #gatherExt:disabled { opacity: .45; cursor: default; }   /* 2026-12-11 사용자: 채집 구역 3시간 연장 */
 .gather-board button { font: inherit; font-size: 12px; font-weight: 800; padding: 6px 9px; border: 1px solid #cfd2bf; border-radius: 8px; background: white; color: inherit; cursor: pointer; white-space: nowrap; }
 .gather-board div { display: flex; justify-content: space-between; align-items: center; gap: 5px; font-size: 12px; margin-top: 3px; }
 .gather-board progress { display: block; width: 100%; height: 6px; border: 0; border-radius: 6px; margin-top: 5px; accent-color: #69874f; }
@@ -4465,7 +4467,7 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
     <div class="zoom"><button class="iconbtn" id="zIn" aria-label="크게 보기">＋</button><button class="iconbtn" id="zOut" aria-label="작게 보기">－</button></div></div>
     <div class="banner" id="liveBanner" hidden>🔴 김치복 생방송 중!</div>
     <section class="gather-board" id="gatherBoard" aria-labelledby="gatherTitle" hidden>
-      <header><h2 id="gatherTitle"></h2><button type="button" id="gatherReturn">&#47560;&#51012;&#47196;</button></header>
+      <header><h2 id="gatherTitle"></h2><span class="gb-btns"><button type="button" id="gatherExt" title="하루 한 번, 채집 구역 하나만 3시간 연장">⏳ 연장</button><button type="button" id="gatherReturn">&#47560;&#51012;&#47196;</button></span></header>
       <div><span id="gatherTimeLabel">&#50724;&#45720; &#45224;&#51008; &#49884;&#44036;</span><b id="gatherTime"></b></div>
       <progress id="gatherTimeBar" aria-labelledby="gatherTimeLabel"></progress>
     </section>
@@ -7028,14 +7030,14 @@ function updateGatherAccess(area, now) {
           access.renew = true; const lease = crypto.randomUUID();
           return void gatherAccessRequest('enter', area, lease).then(k => {
             if (gatherAccess !== access) return;
-            if (k.gatherArea?.active) { access.lease = lease; access.left = k.gatherArea.left; access.at = performance.now(); access.expiring = false; access.next = access.at + 25000; access.renew = false; }
+            if (k.gatherArea?.active) { gatherExtSync(k.gatherArea); access.lease = lease; access.left = k.gatherArea.left; access.at = performance.now(); access.expiring = false; access.next = access.at + 25000; access.renew = false; }
             else { leaveGatherArea(area); toast('오늘 채집 맵 이용 시간이 끝났어요'); }
           }).catch(() => { access.renew = false; access.next = performance.now() + 3000; });
         }
         if (access.renew) return;
         leaveGatherArea(area);
         toast('오늘 채집 맵 이용 시간이 끝났거나 입장이 만료됐어요');
-      } else { access.left = j.gatherArea.left; access.at = performance.now(); access.expiring = false; }
+      } else { access.left = j.gatherArea.left; access.at = performance.now(); access.expiring = false; gatherExtSync(j.gatherArea); }
     }).catch(() => {}).finally(() => { access.pinging = false; });
   }
 }
@@ -7076,7 +7078,13 @@ async function enterGatherArea(a, restored = null, fromQuick = false) {
   try {
     if (!a.ground) a.ground = a.kind === 'fish' || a.kind === 'farm' ? paintZone(a) : await paintGround(() => {}, a);
     if (me.room || HT || RD || (!restored && !fromQuick && Math.hypot(me.x - a.gate[0] * T, me.y - a.gate[1] * T) > T)) return;
-    const lease = crypto.randomUUID(), j = await gatherAccessRequest('enter', a, lease);
+    const lease = crypto.randomUUID(); let j = await gatherAccessRequest('enter', a, lease);
+    if (!j.gatherArea?.active && !restored && j.gatherArea && !j.gatherArea.left && !j.gatherArea.ext) {   // 2026-12-11 오늘 시간을 다 썼고 아직 연장 안 했으면 입구에서 연장을 물어봄
+      if (await ask(`오늘 ${a.name} 이용 시간을 다 썼어요.\n머무를 수 있는 시간을 3시간 연장하시겠습니까?\n(하루에 한 번, 채집 구역 하나만 연장할 수 있어요)`, { title: '⏳ 이용 시간 연장', ok: '예', no: '아니오' })) {
+        try { await api('/api/gather/extend', { area: a.id, lease }); toast(`⏳ ${a.name} 이용 시간이 3시간 늘었어요`); sfx('coin'); j = await gatherAccessRequest('enter', a, lease); } catch (e) { toastErr(e); }
+      }
+      if (!j.gatherArea?.active) { a.retryAt = performance.now() + 3000; return; }
+    }
     if (!j.gatherArea?.active) {
       a.retryAt = performance.now() + 3000;
       if (restored) clearGatherPosition();
@@ -7088,7 +7096,7 @@ async function enterGatherArea(a, restored = null, fromQuick = false) {
       return;
     }
     const now = performance.now();
-    gatherAccess = { lease, left: j.gatherArea.left, at: now, next: now + 25000 };
+    gatherAccess = { lease, left: j.gatherArea.left, at: now, next: now + 25000 }; gatherExtSync(j.gatherArea);
     if (me.fz) { netSend({ t: 'fish', s: 0 }); me.fz = null; }
     standUp(me); GA = null; if (!restored?.keep) closeModal(); closePanel();
     me.room = a.room; me.path = []; me.then = null; me.moving = false;
@@ -7102,7 +7110,6 @@ async function enterGatherArea(a, restored = null, fromQuick = false) {
     TRK.buf = []; TRK.last = null;
     netSend({ t: 'room', r: a.room, x: 0, y: 0 });
     $('#gatherTitle').textContent = a.name;
-    $('#gatherTimeBar').max = GATHER_DAILY_MS;
     updateGatherAccess(a, now);
     $('#gatherBoard').hidden = false;
     setPlace(a.name); if (!restored) { toast(gatherAreaBonusText(a)); sfx('door'); }
@@ -7110,6 +7117,28 @@ async function enterGatherArea(a, restored = null, fromQuick = false) {
     a.retryAt = performance.now() + 3000;
     toast('채집 구역을 불러오지 못했어요. 길에서 물러났다가 다시 시도해 주세요');
   } finally { gatherTravel = false; }
+}
+// 2026-12-11 사용자: 채집 구역 '연장' = 하루 한 번 · 구역 하나만 3시간 (서버 /api/gather/extend)
+function gatherExtSync(g) {
+  if (!g) return;
+  $('#gatherTimeBar').max = g.cap || GATHER_DAILY_MS;
+  const b = $('#gatherExt'), a = gatherAreaInRoom(me.room), done = g.ext || '';
+  b.disabled = !!done;
+  b.textContent = done ? (a && done === a.id ? '✅ 연장함' : '⏳ 연장') : '⏳ 연장';
+  b.title = done ? (a && done === a.id ? '오늘 이 구역을 3시간 연장했어요' : `오늘은 이미 ${GATHER_AREAS.find(x => x.id === done)?.name || '다른 구역'}을(를) 연장했어요`) : '하루 한 번, 채집 구역 하나만 3시간 연장';
+}
+async function gatherExtend() {
+  const a = gatherAreaInRoom(me.room), access = gatherAccess;
+  if (!a || !access) return;
+  const b = $('#gatherExt'); if (b.disabled) return toast(b.title);
+  if (!await ask(`${a.name}에 머무를 수 있는 시간을 3시간 연장하시겠습니까?\n(하루에 한 번, 채집 구역 하나만 연장할 수 있어요)`, { title: '⏳ 이용 시간 연장', ok: '예', no: '아니오' })) return;
+  if (gatherAccess !== access) return;
+  try {
+    const j = await api('/api/gather/extend', { area: a.id, lease: access.lease });
+    const g = j.gatherArea; gatherExtSync(g);
+    if (g?.active) { access.left = g.left; access.at = performance.now(); access.expiring = false; access.seconds = -1; }
+    toast(`⏳ ${a.name} 이용 시간이 3시간 늘었어요`); sfx('coin');
+  } catch (e) { toastErr(e); }
 }
 // 2026-12-09 제보: 강바만에서 낚싯대를 던진 채 '마을로'가 안 눌림 → 낚시를 취소하고 나감
 function fishAbort() {
@@ -23531,6 +23560,7 @@ async function visitHouse(h) {
   enterRoom({ id: h.id, nick: h.nick });
 }
 $('#roomBtn').onclick = () => leaveRoom();
+$('#gatherExt').onclick = () => void gatherExtend();
 $('#gatherReturn').onclick = () => { const a = gatherAreaInRoom(me.room); if (a) { if (GA?.busy) return toast('채집이 끝난 후 이동해 주세요'); return leaveGatherArea(a, true); } leaveRoom(); };
 
 // ───────── 몬스터 그림 (캐릭터와 같은 방식: 바깥 테두리만 두꺼운 선) ─────────

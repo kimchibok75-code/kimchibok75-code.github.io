@@ -7,7 +7,7 @@ import { PET, PET_BY, PET_AB, PET_SNACK, petOk, petNew, petAff, cropW, ACCS, acc
   SKILLS, SK_RARE, SK_NEED, SK_MAX, skLv, SKILL_GACHA, skGachaInfo, rollSkill, skAllMax,
   foodLots, offlineLife, offlineHuntAway, offlineAway, PRESET_CD, presetSkipCost, dayKey, dailyState, checkDaily, eventNow, wishCd, wishReadyAt, worldFx, VILLAGE, giveScore, VILLAGE_SCORE, liveGift, fxText, addExp, RAID, RAID_BOSS, raidReward, raidCrowd, raidDps, raidSet, autoSettle, lifeExp, RSK, rskCount, rskLv, HOUSE_TIERS, houseSettle, houseReset, houseResetView, EVENT_SHOP, PULL_NS, gachaCostN, skCostN, NPC_MAX, npcBlk, npcList, npcState, npcProg, npcActive, npcGold, npcExp, fishWait, fishCasts, progressRewardGold, progressRewardXp, npcRew, workRate } from '../../assets/js/game-rules.js';
 import { MIRROR_FROM, FOOD_BY, foodTake, GOLD_IN, GOLD_OUT, gearLvNeed, lureFish, lureCrop, lureSpend, lureOn, FISH_LIST, CROP_LIST, fishPrice, cropPrice } from '../../assets/js/game-rules.js';   // 2026-11-25 7단계 특수 미끼 · 특수 비료
-import { inGatherArea, gatherAreaTime } from './gather-area.js';
+import { inGatherArea, gatherAreaTime, gatherExtend } from './gather-area.js';
 import { isSolid, NODES, gatherNode, BACK, tileAt, WATER, waterIn, seaAt, shadowAt, FSHADOW, GATHER_AREAS, SUN_PLOTS } from '../../assets/js/game-map.js';
 import { canHouseD } from '../../assets/js/game-dong.js';
 import { marketResaleReview } from './market-review.js';
@@ -1842,6 +1842,11 @@ const GAME = {
   '/api/gather/area'(c, b, at) {
     if (b.action === 'enter') { townOnly(c); notWorking(c); }
     return { gatherArea: gatherAreaTime(c, at, b.action, b.area, b.lease, b.bg ? 1 : 0) };
+  },
+  '/api/gather/extend'(c, b, at) {   // 2026-12-11 사용자: 하루 한 번 · 채집 구역 하나만 3시간 연장
+    const r = gatherExtend(c, at, b.area, b.lease);
+    if (r.err) fail(400, r.err);
+    return { ...r, log: ['gaExt', b.area] };
   },
   async '/api/gather'(c, b, at, out, env, user) {
     notSaverLife(c, at);   // 2026-11-30 지시서 32
