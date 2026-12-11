@@ -8,7 +8,7 @@
 import { LIFE_DATA } from './game-life-data.js';
 import { gmFx, LDISH } from './game-legend.js';   // 2026-11-26 전설 물고기 (표에 줄을 더함)
 import { prepOfItem, MAT_BY, lifeState, lifeSum, rand01, hash32, ECON_V2, LIFE6 } from './game-life.js';
-import { FISH_BY as FB_R, CROP_BY as CB_R, ACC_OPT, ACC_OPTS, accOptN, ACC_SLOTS, FOOD_BIG, LURES, FOOD_LIST, furnFxC, accFx, titleFx, PET_ITEM } from './game-rules.js';
+import { FISH_BY as FB_R, CROP_BY as CB_R, ACC_OPT, ACC_OPTS, accOptN, ACC_SLOTS, FOOD_BIG, LURES, FOOD_LIST, furnFxC, accFx, titleFx, PET_ITEM, PET } from './game-rules.js';
 import { FURN_BY as FURN_BY_HS, furnRollOpt } from './game-house.js';   // 2026-11-30 가구 옵션 랜덤
 
 export const CRAFT = { queue: 3, queue175: 4, qtyMax: 1000, procMax: 1000,   /* 2026-12-03 사용자: 모든 제작소 한 번에 최대 1000개 */ bag: 300, accBag: 300, salvage: .2 };   /* 2026-12-09 사용자: 가구 보관함을 가방에 합침 · 가구 가방 300 (넘으면 비울 때까지 가구 제작 못 함) */   /* 2026-12-04 사용자: 장신구 가방 300 (가구 가방 bag 100 그대로) */   /* 2026-12-02 사용자: 분해 30% → 20% */   // 2026-11-25 사용자: 가공은 주문당 100개까지 (V1.1은 20, 장신구는 20 그대로)
@@ -60,8 +60,11 @@ export const PET_RECIPES = [
   ...['cut_amethyst', 'cut_ruby', 'cut_sapphire', 'cut_emerald', 'cut_diamond'].map(g => ['make_pet_neck_' + g.slice(4), 'pet_neck', 'jeweler', { [g]: 20, pearl: 20, cloth: 3 }, 5000, 60, `보석 방울 목걸이 (${MAT_BY[g]?.n || g})`]),
   ...['plain', 'forest', 'canyon', 'factory', 'mine', 'swamp', 'volcano', 'snow', 'clock', 'library'].map(f => ['make_pet_kit_' + f, 'pet_kit', 'workshop', { ['drop_' + f]: 50, ['boss_' + f]: 9, brick: 300 }, 3000, 60, `사냥 훈련 꾸러미 (${MAT_BY['drop_' + f]?.n || f})`]),
 ];
-for (const I of Object.values(PET_ITEM)) MAT_BY[I.id] ||= { id: I.id, n: I.n, type: '소모품', v: 0, v0: 0, phase: 3, img: `item-${I.id}.webp`, pet: 1, i: I.i };
-for (const [id, out, bld, inn, fee, sec, n] of PET_RECIPES) RECIPES.push({ id, n, fac: bld === 'restaurant' ? '카페' : bld === 'jeweler' ? '세공소' : '공방', phase: 3, in: inn, fee, sec, min: 0, w: {}, out, qty: 1, type: '소모품', bld, acc: false, furn: false, uniq: false, hunt: false, pet: 1 });
+// 2026-12-11 사용자: 펫샵 공개 전엔 진짜 사이트 화면에 펫 용품 제작법 · 재료를 아예 넣지 않음 (공방 · 레스토랑 목록에 보였음).
+//   서버(location 없음)와 이 컴퓨터 테스트 서버(localhost)에서만 넣음. 서버는 craftOrderH가 관리자만 받음
+const PET_CRAFT_ON = !PET.dev || typeof location === 'undefined' || /^(localhost|127\.|\[::1\])/.test(location.hostname || '');
+if (PET_CRAFT_ON) for (const I of Object.values(PET_ITEM)) MAT_BY[I.id] ||= { id: I.id, n: I.n, type: '소모품', v: 0, v0: 0, phase: 3, img: `item-${I.id}.webp`, pet: 1, i: I.i };
+if (PET_CRAFT_ON) for (const [id, out, bld, inn, fee, sec, n] of PET_RECIPES) RECIPES.push({ id, n, fac: bld === 'restaurant' ? '카페' : bld === 'jeweler' ? '세공소' : '공방', phase: 3, in: inn, fee, sec, min: 0, w: {}, out, qty: 1, type: '소모품', bld, acc: false, furn: false, uniq: false, hunt: false, pet: 1 });
 // 화면 이름: 데이터 이름이 id 그대로인 가공 제작법은 결과물 이름으로, 같은 결과물의 다른 제작법은 (주재료 이름) 붙임
 for (const r of RECIPES) { const first = RECIPES.find(q => q.out === r.out), base = ACC_BY[r.out]?.n || MAT_BY[r.out]?.n || r.out, alt = first !== r, k = Object.keys(r.in).find(id => !(id in first.in)) || Object.keys(r.in)[0], main = MAT_BY[k]?.n || k;
   if (/^[a-z_]+( 대체 제작)?$/.test(r.n) || /대체$|형$/.test(r.n)) r.n = alt ? `${base} (${main} 사용)` : base; }
