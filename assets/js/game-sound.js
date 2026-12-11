@@ -276,6 +276,8 @@ function musicKick() {
   if (fileOn) { const o = fileOf(want); if (o) { o.el.play().catch(() => {}); return; } }
   M.step = 0; M.next = A.currentTime + .15; M.timer = setInterval(schedule, 120); schedule();
 }
+// 2026-12-11 사용자: 레이드 들어갈 때 렉 → 모집 중에 그 곡을 미리 받아 둠 (재생은 안 함)
+export function bgmWarm(mode) { try { if (!FILES[mode] || !A || SND.mute || SND.bgm <= 0) return; if (SND.mix) { if (!BADB.has(mode)) bufLoad(mode).catch(() => BADB.add(mode)); } else fileOf(mode); } catch {} }
 // 배경 음악 바꾸기 (null = 끔)
 export function bgm(mode) { if (mode && !FILES[mode] && !SONGS[mode] && mode.includes('-')) mode = mode.split('-')[0]; M.want = mode; musicKick(); }   // 'hunt-plain'처럼 파일이 없으면 코드 노래 'hunt'
 // 지금 소리 상태 (확인용): 'running'이면 소리가 남

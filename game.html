@@ -4576,7 +4576,7 @@ import { RAID_MULTI, RAID_MULTI_N, RAID_MULTI_GAP, RAID_STILL, RD_HEAT, LOOTDG, 
   T, MW, MH, START, STAGES, maxSt, gachaOddsOf, ITEM_NAMES, makeItem, OPTS, OPT_N, W_OPTS, A_OPTS, optText, FISH_SHOP, FISHING, fishOdds, fishHit, fishCasts, isBigFish, DEX_STEP, DEX_FX, DEX_SKINS, dexN, dexSkinGot, SKIN_THEMES, themeKeys, themeGot, themeDone, BADGES, BADGE_GROUPS, badgeOf, hasBadge, FISH_RIVER, FISH_SEA, FISH_LIST, FISH_BY, fishByName, FG_KEYS, RODS, BAITS, FISH_BAG, FISH_STORE, CROP_STORE, CROP_LIST, CROP_BY, HOES, FERTS, FARM, farmPlots, cropPool, cropOdds, cropW, plotStage, isBigCrop, GATHER, RES, WORK, workSettle, WORK_PRO, workOne, workRate, HOUSE, costText, WISH, WISH_TABLE, wishTable, WISH_K, WISH_N, WISH_PICK, WISH_BLESS, WISH_BUFF_MIN, wishOdds, setWishTop, wishBuff, HUNT_TIX, BUFFS, progressRewardGold,
   TITLES, TITLE_GROUPS, gearLvNeed, titleOf, titleName, titleProg, titleFx, titleFxOf, ldStack, skinFx, fxText, FX_N,
   dayKey, dailyTasks, dailyNoEnh, dailyProg, DAILY_N, DAILY_NEED, STAMP_GOAL, missionRew, WEEK_TITLE_AT, eventNow, nextEvent, EVENTS, LIVE_FX, FAKE_LIVE, fakeLive, liveGift, VILLAGE, VILLAGE_SCORE, worldFx, NPC_MAX, npcBlk, npcLeft, npcList, npcProg, npcActive, npcExp, npcRew, potPick, OFFLINE_LIFE, WEAR, WEAR_DAY, wearTxt, accWorn, foodSoon } from './assets/js/game-rules.js?v=__BUILD__';
-import { sfx, bgm, SND, sndSave, sndUnlock, sndMix, SFXG } from './assets/js/game-sound.js?v=__BUILD__';
+import { sfx, bgm, bgmWarm, SND, sndSave, sndUnlock, sndMix, SFXG } from './assets/js/game-sound.js?v=__BUILD__';
 import { LSK_POOL, LSK_GRADE, LSK_MISSION, LM_NAME, lskMissionList, LSK_SRC, LSK_RARITY, lskShard, lskAchList, LIFE_ON, LIFE_SK, LIFE_GATHER, CRAFT_SK, GATHER_DAILY_MS, toolMatTxt, toolMats, toolsOf, LIFE_INFO, LIFE_SUM_MAX, LIFE_BUCKET, lifeState, LIFE2, MATS, MAT_BY, matQty, TOOLS, TOOL_KIND, toolTier, toolOf, toolNext, gatherSec, gatherAreaBonusText, nodeKind, nodeOdds, gatherWind, NODE_NAME, NODE_KINDS, toolLocked, LSK_PARTS, LSKINS, LSK_FX, lskOwn, lskOn, lskFx, DROPS, PEARL } from './assets/js/game-life.js?v=__BUILD__';
 import { LSK_BOX } from './assets/js/game-life-art.js?v=__BUILD__';
 import { ACC_TIER, ACC_TIER_MUL, ALBA, albaOk, albaRun, albaUnit, albaMore, PREP_ALBA, prepAlbaList } from './assets/js/game-craft.js?v=__BUILD__';
@@ -5381,6 +5381,33 @@ let raidArtP = null;
 const loadArt = n => new Promise(ok => { const im = new Image(); im.onload = () => { ART[n] = im; ok(); }; im.onerror = () => ok(); im.src = `assets/img/town/${n}.webp?v=__BUILD__`; });
 const LSK_REQ = new Set(), lskArt = (id, p) => { const k = `lsk-${id}-${p}`; if (id && !ART[k] && !LSK_REQ.has(k)) { LSK_REQ.add(k); loadArt(k); } return id ? ART[k] : null; };   // 2026-11-25 도구 스킨 그림 (처음 쓸 때 불러옴)
 const loadRaidArt = () => (raidArtP ||= Promise.all(ART_RAID.map(loadArt)).then(() => { raidArtDone = true; }));
+// 2026-12-11 사용자: PC에서 레이드 들어갈 때 렉 → 모집 중에 그 보스 그림을 미리 풀어 두고(decode), 신청하면 보스를 한 번 보이지 않게 그려
+// 테두리 · 조각 합친 판을 만들어 둠 + 배경 음악도 미리 받음 (예전엔 모두 들어가는 순간 한꺼번에 했음)
+const RAID_ART_PRE = { rdragon: ['raid-bg', 'd-'], ogre: ['ogre-bg', 'og-'], lich: ['lich-bg', 'lk-'], mirror: ['mirror-bg', 'mw-'] };
+const RWARM = { dec: new Set(), drew: new Set() };
+async function raidPrewarm(boss, draw) {
+  if (!RAID_BOSS[boss]) return;
+  try {
+    await loadRaidArt();
+    if (!RWARM.dec.has(boss)) {
+      RWARM.dec.add(boss);
+      const [bg, pre] = RAID_ART_PRE[boss] || [];
+      for (const k of ART_RAID) if (k === bg || (pre && k.startsWith(pre))) { const im = ART[k]; if (im?.decode) { try { await im.decode(); } catch {} await new Promise(r => setTimeout(r, 30)); } }   /* 하나씩 쉬어 가며 (게임이 멈칫하지 않게) */
+      bgmWarm('raid-' + boss);
+    }
+    if (!draw || RWARM.drew.has(boss) || RD) return;
+    await new Promise(r => setTimeout(r, 200));
+    if (RD) return;
+    RWARM.drew.add(boss);
+    const z = raidFit(), t = performance.now() / 1000;
+    ctx.save(); ctx.setTransform(DPR * z, 0, 0, DPR * z, -1e6, -1e6);   /* 화면 밖 = 보이지 않음 (테두리 배율은 레이드와 같게) */
+    try {
+      if (boss === 'rdragon') drawDragon(0, 0, t, false, 0, false, {});
+      else if (boss === 'ogre') drawOgre(0, 0, t, 0, 0, 0, false);
+      else if (boss === 'lich') drawLich(0, 0, t, 0, 0, false);
+    } catch {} finally { ctx.restore(); }
+  } catch {}
+}
 let raidArtDone = false;   // 2026-12-03 레이드 그림을 다 받아 봤는지 (못 받은 맵은 그때 코드 그림으로)
 const RAID_BG = { rdragon: 'raid-bg', ogre: 'ogre-bg', lich: 'lich-bg', mirror: 'mirror-bg' };
 const artReady = Promise.all(ART_N.map(loadArt));
@@ -7864,13 +7891,13 @@ async function raidCheck() {
   if (mine && j.run === mine) return enterRaid(mine, j.rboss);   // 레이드 중에 새로고침 → 다시 들어감
   if (mine && j.last === mine) { RD = null; return raidClaim(mine); }   // 끝났는데 보상을 못 받았음
   if (mine && mine < j.now - RAID.every) try { localStorage.removeItem('cbt-raid'); } catch {}
-  { let pj = 0; try { pj = +localStorage.getItem('cbt-raidjoin') || 0; } catch {} if (pj && (j.open === pj || j.run === pj)) { RAIDQ.mine = pj; RAIDQ.mboss = j.boss || j.rboss; RAIDQ.asked = pj; if (j.open === pj) { RAIDQ.open = pj; RAIDQ.boss = RAID_BOSS[j.boss] ? j.boss : raidBossOf(pj); RAIDQ.joined = j.joined || 0; } return; } }   /* 2026-11-24 신청한 레이드: 새로 고침해도 시작 5초 전에 들어감 */
+  { let pj = 0; try { pj = +localStorage.getItem('cbt-raidjoin') || 0; } catch {} if (pj && (j.open === pj || j.run === pj)) { RAIDQ.mine = pj; RAIDQ.mboss = j.boss || j.rboss; RAIDQ.asked = pj; if (j.open === pj) raidPrewarm(RAIDQ.mboss, true); if (j.open === pj) { RAIDQ.open = pj; RAIDQ.boss = RAID_BOSS[j.boss] ? j.boss : raidBossOf(pj); RAIDQ.joined = j.joined || 0; } return; } }   /* 2026-11-24 신청한 레이드: 새로 고침해도 시작 5초 전에 들어감 */
   if (!j.open || j.open <= j.now + 1500 || RAIDQ.asked === j.open) return;
   RAIDQ.asked = j.open; RAIDQ.j10 = j.joined10 ?? j.joined; raidAsk(j.open, j.joined, j.boss);
 }
 // 레이드 모집 창 (2026-11-18 새로): 건물 창과 같은 틀. 닫아도 위쪽 칩(#raidChip)으로 모집이 끝날 때까지 다시 열 수 있음
 function raidAsk(start, joined, boss) {
-  loadRaidArt();
+  loadRaidArt(); setTimeout(() => raidPrewarm(RAID_BOSS[boss] ? boss : raidBossOf(start), RAIDQ.mine === start), 1500);
   sfx('alarm');
   RAIDQ.boss = RAID_BOSS[boss] ? boss : raidBossOf(start); const B = RB();
   sysMsg(`${B.i} ${B.n} 레이드 모집 중! 2분 안에 참여하세요`);
@@ -7947,6 +7974,7 @@ async function raidJoin(start) {
   try {
     const j = await api('/api/raid/join', { start }); took(j); jobQuitMsg(j.jobQuit);
     RAIDQ.mine = start; RAIDQ.mboss = j.raid?.boss || RAIDQ.boss; try { localStorage.setItem('cbt-raidjoin', String(start)); } catch {}
+    if (srvNow() < start - RAID_PRE - 1500) raidPrewarm(RAIDQ.mboss, true);   /* 2026-12-11 신청하면 보스 그림을 미리 만들어 둠 */
     closeModal(); raidChip(); sfx('pop');
     toast(HT?.ld ? '✅ 레이드 참여 신청! 시작 5초 전에 전리품 던전을 나가 레이드로 가요 (끝나면 마을로)' : HT ? '✅ 레이드 참여 신청! 사냥은 계속하고, 시작 5초 전에 레이드로 가요 (끝나면 이 사냥터로 돌아와요)' : '✅ 레이드 참여 신청! 하던 일은 계속하고, 시작 5초 전에 레이드로 가요');
     if (srvNow() >= start - RAID_PRE) raidGo();
