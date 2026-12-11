@@ -20316,7 +20316,11 @@ function cfInputs(el) {
       if (k === 'n') { const x = Math.floor(+v); if (!(x >= 1)) return; CRS.n = x; } else if (k === 'q') CF.q = v; else if (k === 'can') CF.can = v; else if (k === 'aq') CF.acc.q = v; else if (k === 'aopt') CF.acc.opt = v; else if (k === 'asort') CF.acc.sort = v;
       let pos = null; try { pos = inp.selectionStart; } catch {} CF.foc = ev === 'input' ? { k, pos } : null; reopen?.(); };
     if (inp.type === 'search') committedInput(inp, change);
-    else inp.addEventListener(ev, change);
+    else if (k === 'n') {   /* 2026-12-12 제보: 만들 수량을 직접 칠 때 글자마다 창을 다시 그려 입력칸이 왼쪽으로 튐 → 치는 동안은 값만 기억, 다 치면(Enter · 칸 밖) 다시 그림 */
+      inp.addEventListener('input', () => { const x = Math.floor(+inp.value); if (x >= 1) CRS.n = x; });
+      inp.addEventListener('change', () => { CF.foc = null; const ro = reopen; setTimeout(() => { if (inp.isConnected) ro?.(); }, 250); });   // 바로 다시 그리면 그 사이 누른 '만들기' 버튼이 사라져 안 눌림
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); inp.blur(); } });
+    } else inp.addEventListener(ev, change);
   });
   if (CF.foc) { const i = el.querySelector(`[data-cfin="${CF.foc.k}"]`); if (i) { i.focus({ preventScroll: true }); try { if (CF.foc.pos != null) i.setSelectionRange(CF.foc.pos, CF.foc.pos); } catch {} } CF.foc = null; }
   el.querySelectorAll('[data-sc]').forEach(p => { const k = p.dataset.sc; if (CF.sc[k]) p.scrollTop = CF.sc[k]; p.addEventListener('scroll', () => { CF.sc[k] = p.scrollTop; }, { passive: true }); });
