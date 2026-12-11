@@ -21484,10 +21484,11 @@ function verReload() {   // 새 버전 표시를 붙여 새로 고침 (예전 �
 function reloadSoon() {
   if (RD || HT?.ld || huntBusy || SURV.on) return setTimeout(reloadSoon, 5000);   /* 2026-12-06 미니 게임 중에도 끝난 뒤에 */   /* 2026-12-04 사용자: 전리품 던전은 끝나고 보상을 받은 뒤에 */
   let el = $('#rlBox'); if (!el) { el = document.createElement('div'); el.id = 'rlBox'; el.setAttribute('role', 'alert'); document.body.append(el); }
-  el.innerHTML = `<div class="rl-ic">🔄</div><div class="rl-tx"><b>게임이 새로 바뀌었어요!</b><span><em id="rlN">${RL_SEC}</em>초 뒤에 자동으로 새로 고침해요 · 위치·진행은 그대로예요</span><i class="rl-bar"><i id="rlBar"></i></i></div><button type="button" id="rlGo">지금 새로 고침</button>`;
+  el.innerHTML = `<div class="rl-ic">🔄</div><div class="rl-tx"><b>게임이 새로 바뀌었어요!</b><span><em id="rlN">${RL_SEC}</em>초 뒤에 자동으로 새로 고침해요 · 위치·진행은 그대로예요</span><i class="rl-bar"><i id="rlBar"></i></i></div>`;   /* 2026-12-12 사용자: '지금 새로 고침' 버튼 없이 10초 뒤 꼭 새로 고침 */
   iconize(el); sfx('alarm');
-  const end = Date.now() + RL_SEC * 1000, go = () => { clearInterval(tk); try { savePos(true); } catch {} el.querySelector('em').textContent = '0'; setTimeout(verReload, 700); };
-  el.querySelector('#rlGo').onclick = go;
+  const end = Date.now() + RL_SEC * 1000, go = async () => { clearInterval(tk); try { savePos(true); } catch {} el.querySelector('em').textContent = '0';
+    if (SV.on) try { await Promise.race([svWake(), new Promise(r => setTimeout(r, 3000))]); } catch {}   // 2026-12-12 화면 보호기 중이면 보호기 보상을 먼저 정산하고 새로 고침
+    setTimeout(verReload, 700); };
   const tk = setInterval(() => {
     if (RD || HT?.ld) { clearInterval(tk); el.remove(); return setTimeout(reloadSoon, 5000); }   // 그 사이 레이드에 들어가면 끝난 뒤 다시
     const left = Math.max(0, end - Date.now()); $('#rlN').textContent = Math.ceil(left / 1000); $('#rlBar').style.width = `${left / (RL_SEC * 10)}%`;
