@@ -1370,7 +1370,7 @@ h1, h2, h3, .display { font-family: var(--font-display); font-weight: 400; lette
 .pmode button { border: 0; background: transparent; padding: 7px 2px; border-radius: 9px; font-weight: 800; font-size: calc(13px * var(--fs)); color: var(--ink-soft); }
 .pmode button[aria-selected="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
 .pmode button[data-m="life"][aria-selected="true"] { background: #eaf7e4; color: #2f6b22; }
-#panel.lifemode .bars, #panel.lifemode #mePow, #panel.lifemode #clsBar, #panel.lifemode #jobNow, #panel.lifemode #ptabs, #panel.lifemode .panel-body > .pane { display: none !important; }
+#panel.lifemode .bars, #panel.lifemode #mePow, #panel.lifemode #clsBox, #panel.lifemode #clsBar, #panel.lifemode #jobNow, #panel.lifemode #ptabs, #panel.lifemode .panel-body > .pane { display: none !important; }
 .lifebox { display: flex; flex-direction: column; gap: 8px; }
 .lf-sum { background: linear-gradient(135deg, #eef9e8, #f8fbe9); border: 1px solid #cfe6c2; border-radius: 12px; padding: 9px 11px; }
 .lf-sum .lf-top { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
@@ -4273,6 +4273,12 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
 #panel .panel-body.v4 .clsbar button[aria-pressed="true"] { background: #202124; border-color: #202124; color: #fff; box-shadow: 0 2px 6px rgba(16, 24, 40, .18); }
 #panel .panel-body.v4 .jobnow.has { box-shadow: inset 3px 0 0 var(--jc), 0 1px 2px rgba(16, 24, 40, .04); }
 #panel .panel-body.v4 .jobnow .jn-t b { letter-spacing: -.3px; }
+/* 2026-12-11 사용자: 계열(전사 · 궁수 · 마법사) + 지금 직업을 박스 하나로 · 왼쪽 캐릭터창 큰 박스 모두 테두리 */
+#panel .v4-cls { display: grid; gap: 8px; padding: 8px; }
+#panel .panel-body.v4 .v4-cls .jobnow { border: 0; border-radius: 9px; background: #f6f7f8; box-shadow: none; }
+#panel .panel-body.v4 .v4-cls .jobnow.has { box-shadow: inset 3px 0 0 var(--jc); }
+#panel .v4-card, #panel .v4-note, #panel .v4-tabs, #panel #lifeBox .lf2-lvbox, #panel #lifeBox .lf2-list, #panel #lifeBox .lf2-eqg, #panel #lifeBox .lf2-fxbtn, #panel #lifeBox .lf2-guide { border: 1.5px solid #cbd0d6; }
+#panel .panel-body.v4 > .jobnow { border: 1.5px solid #cbd0d6; }
 #panel .panel-body.v4 .mepow b { letter-spacing: -1px; }
 #panel .v4-inc button.on { background: #202124; }
 #panel .panel-body.v4 #statRows .plus:not(:disabled) { background: #fff; border-color: #cfd3d8; color: #202124; box-shadow: 0 1px 1px rgba(16, 24, 40, .05); }
@@ -4533,12 +4539,11 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
         <div class="v4-hide" hidden><button type="button" class="nkbtn" id="nickBtn" aria-label="닉네임 바꾸기">✏️</button><button type="button" class="meInfo" id="meInfo">📊 내 정보</button><p class="intro" id="meIntro"></p></div>
       </div>
       <nav class="v4-tabs" id="v4Tabs" role="tablist" aria-label="캐릭터 정보 분류"><button type="button" role="tab" data-v4="combat" aria-selected="true">전투</button><button type="button" role="tab" data-v4="skill" aria-selected="false">스킬</button><button type="button" role="tab" data-v4="life" aria-selected="false">생활</button></nav>
-      <div class="clsbar" id="clsBar" role="group" aria-label="계열 (언제든 무료로 바꿈)"></div>
+      <div class="v4-card v4-cls" id="clsBox"><div class="clsbar" id="clsBar" role="group" aria-label="계열 (언제든 무료로 바꿈)"></div><button type="button" class="jobnow" id="jobNow" aria-live="polite"></button></div>   <!-- 2026-12-11 사용자: 계열 · 직업을 박스 하나로 -->
       <div class="pmode" id="pmode" role="tablist" hidden><button type="button" role="tab" data-m="combat" aria-selected="true">⚔️ 전투</button><button type="button" role="tab" data-m="life" aria-selected="false">🌱 생활</button></div>
       <div class="ptabs" role="tablist" id="ptabs" hidden><button role="tab" data-p="stat" aria-selected="true">능력치</button><button role="tab" data-p="skill" aria-selected="false">스킬</button></div>
       <div class="lifebox" id="lifeBox" hidden></div>
       <div class="pane" data-pane="stat">
-        <button type="button" class="jobnow" id="jobNow" aria-live="polite"></button>
         <div class="v4-card v4-vit">
           <div class="mepow" id="mePow" title="초당 피해: 공격력 ÷ 공격 간격에 치명타·필살기·스킬 평균까지 더한 값"><span>전투력 <small>초당 피해</small></span><b>0</b></div>
           <div class="bars">
