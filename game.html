@@ -24753,7 +24753,15 @@ const ADM_VIEW = {
         if (x === 'snap') { await api('/api/admin/snap-now', {}); toast('모두 사본을 만들었어요'); }
         if (x === 'jumpnow') { const j = await api('/api/jump'); if (!j.open) return toast('모집 중인 점프 레이스가 없어요. 먼저 열어 주세요'); closeModal(); return jpNow(j.open); }
         if (x === 'nropen') { await api('/api/admin/nrush', {}); closeModal(); toast('🔢 넘버 러시 모집을 열었어요 (2분)'); NRQ.asked = 0; setTimeout(nrCheck, 600); return; }
-        if (x === 'nrnow') { if (!nrMine() && NRQ.open) await nrJoin(NRQ.open); const j = await api('/api/admin/nrush-now', {}); NRQ.open = j.start; NRQ.at = j.at; NRQ.asked = j.start; closeModal(); toast('⚡ 3초 뒤 넘버 러시 시작'); return; }
+        if (x === 'nrnow') {   // 2026-12-11 사용자: 열린 판이 없어도 바로 — 없으면 열고 → 나를 넣고 → 3초 뒤 시작
+          let st = await api('/api/nrush'); RAIDQ.skew = st.now - Date.now();
+          if (!st.open) { await api('/api/admin/nrush', {}); st = await api('/api/nrush'); }
+          if (!st.open) return toast('넘버 러시를 열지 못했어요');
+          NRQ.open = st.open; NRQ.at = st.at || st.open; NRQ.asked = st.open;
+          if (nrMine() !== st.open) await nrJoin(st.open);
+          if (nrMine() !== st.open) return;
+          const j = await api('/api/admin/nrush-now', {}); NRQ.at = j.at; closeModal(); toast('⚡ 3초 뒤 넘버 러시 시작'); return;
+        }
         if (x === 'jumpopen') { await api('/api/admin/jump', {}); closeModal(); toast('🦘 점프 레이스 모집을 열었어요 (2분, 모두에게 창이 떠요)'); JPQ.asked = 0; setTimeout(jpCheck, 600); return; }
         if (x === 'bingo' || x === 'bingo3') { const need = x === 'bingo3' ? 3 : 1; await api('/api/admin/bingo', { need }); closeModal(); toast(`🎱 ${bingoName(need)} 레이스 모집을 열었어요 (2분, 모두에게 창이 떠요)`); BGQ.asked = 0; setTimeout(bgCheck, 300); }
         if (x === 'playtop' || x === 'playback') {   // 2026-11-22 테스트 서버: 랭킹 1위 캐릭터로 플레이 / 돌아가기
