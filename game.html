@@ -426,8 +426,8 @@ body.nrushing .actpad, body.nrushing .rcol, body.nrushing #questBox, body.nrushi
 @keyframes nrCrack { 40% { transform: rotate(-6deg) scale(1.1); } 100% { transform: rotate(4deg) scale(.9); opacity: .55; } }
 @media (prefers-reduced-motion: reduce) { .nr-fc.anim .in { animation: none; } }
 /* 큰 결과 알림 · 기록 */
-.nr-notes { display: grid; gap: 4px; }
-.nr-note { padding: 4px 9px; border-radius: 10px; font-size: 13px; font-weight: 800; background: #f3ecdc; text-align: center; animation: nrPop .35s ease-out; }
+.nr-notes { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); width: min(420px, calc(100% - 24px)); display: grid; gap: 4px; z-index: 5; pointer-events: none; }
+.nr-note { padding: 6px 12px; border-radius: 12px; border: 2px solid var(--ink); font-size: 14px; font-weight: 900; background: #f3ecdc; text-align: center; box-shadow: var(--shadow); animation: nrPop .35s ease-out, nrOut .4s 2.8s ease-in forwards; } @keyframes nrOut { to { opacity: 0; transform: translateY(-6px); } }
 .nr-note.gold { background: #ffe9a8; color: #7a4a00; } .nr-note.ruin { background: #ffdcd6; color: #a3231d; }
 .nr-log { display: flex; gap: 5px; height: 24px; overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 10px, #000 calc(100% - 16px), transparent); mask-image: linear-gradient(90deg, transparent, #000 10px, #000 calc(100% - 16px), transparent); padding: 0 10px; }
 .nr-log::-webkit-scrollbar { display: none; }
@@ -9117,14 +9117,24 @@ function nrStage(t) {
 const nrHidden = (id, stg) => { if (!RD.fin) return stg < 3; const gi = RD.fin.findIndex(g => g.includes(id)); return gi < 0 || gi >= stg; };
 const nrPerson = id => (id === me.uid ? me : RD.ps.get(id));
 // 공개 단계가 바뀔 때 맵 위 머리 위 연출 (카드 → 숫자)
+// 2026-12-11 사용자: 큰 결과(×5 · ×10 · ×0) 알림 = 모두에게, 라운드마다 사람마다 한 번만 (판을 다시 그려도 안 다시 뜸)
+function nrBigNotes(list) {
+  const el = $('#nrPanel'); if (!el) return; RD.noted = RD.noted || new Set();
+  let box = el.querySelector(':scope > .nr-notes'); if (!box) { box = document.createElement('div'); box.className = 'nr-notes'; el.appendChild(box); }
+  for (const q of list) {
+    if (!(q[2] === '×' && (q[3] >= 5 || !q[3]))) continue; const key = RD.round + ':' + q[0]; if (RD.noted.has(key)) continue; RD.noted.add(key);
+    const d = document.createElement('div'); d.className = `nr-note ${q[3] ? 'gold' : 'ruin'}`; d.textContent = `${q[3] ? '✨' : '💥'} ${nrPerson(q[0])?.name || ''} ${q[4] || (q[3] ? '대박' : '파멸')} ×${q[3]}`;
+    box.appendChild(d); setTimeout(() => d.remove(), 3200);
+  }
+}
 function nrStageFx(stg) {
   const res = RD.res || [];
   if (!RD.fin) {
     if (stg === 0) for (const x of res) { const p = nrPerson(x[0]); if (p) p.bubble = { text: NR_KI[x[1]] + ' ' + nrKN(x[1]), until: performance.now() + 3200 }; }
     if (stg === 2) for (const x of res) { const p = nrPerson(x[0]); if (!p) continue; const c = nrCls(x[2], x[3]); bgFloat(p.x, p.y - 70, `${x[4] ? x[4] + ' ' : ''}${nrOpTxt(x[2], x[3])}`, c === 'gold' ? '#ffd166' : c === 'up' ? '#7ee8a8' : c === 'dn' ? '#ff7b7b' : '#fff', x[0] === me.uid ? 24 : 17); if (x[2] === '×' && (x[3] >= 5 || !x[3])) bgBurst(p.x, p.y - 40, x[3] ? '#ffd166' : '#ff6b6b', 20); }
-    if (stg === 2) sfx(res.some(x => x[2] === '×' && x[3] >= 5) ? 'win' : 'pop'); if (stg === 3) sfx('coin');
+    if (stg === 2) { sfx(res.some(x => x[2] === '×' && x[3] >= 5) ? 'win' : 'pop'); nrBigNotes(res); } if (stg === 3) sfx('coin');
   } else if (stg > 0) {
-    const g = RD.fin[stg - 1] || []; for (const id of g) { const x = res.find(q => q[0] === id), p = nrPerson(id); if (!x || !p) continue; const c = nrCls(x[2], x[3]); bgFloat(p.x, p.y - 70, `${x[4] ? x[4] + ' ' : ''}${nrOpTxt(x[2], x[3])}`, c === 'gold' ? '#ffd166' : c === 'up' ? '#7ee8a8' : c === 'dn' ? '#ff7b7b' : '#fff', 20); if (x[2] === '×' && (x[3] >= 5 || !x[3])) bgBurst(p.x, p.y - 40, x[3] ? '#ffd166' : '#ff6b6b', 24); }
+    const g = RD.fin[stg - 1] || []; nrBigNotes(res.filter(q => g.includes(q[0]))); for (const id of g) { const x = res.find(q => q[0] === id), p = nrPerson(id); if (!x || !p) continue; const c = nrCls(x[2], x[3]); bgFloat(p.x, p.y - 70, `${x[4] ? x[4] + ' ' : ''}${nrOpTxt(x[2], x[3])}`, c === 'gold' ? '#ffd166' : c === 'up' ? '#7ee8a8' : c === 'dn' ? '#ff7b7b' : '#fff', 20); if (x[2] === '×' && (x[3] >= 5 || !x[3])) bgBurst(p.x, p.y - 40, x[3] ? '#ffd166' : '#ff6b6b', 24); }
     sfx(g.length > 1 ? 'pop' : 'coin'); const lead = res.filter(x => !nrHidden(x[0], stg)).reduce((a, x) => (!a || x[6] > a[6] ? x : a), null); if (lead) { RD.hostSay = `지금 1위 ${nrPerson(lead[0])?.name || ''}!`; RD.hostSayT = 2.2; }
   }
 }
@@ -9220,11 +9230,6 @@ function nrUi(force) {
     }
   } else body = `<div class="nr-rev idle"><small>${RD.ph === 'wait' ? '🃏 곧 1라운드! 카드를 골라 점수를 키워요' : '🥁 정리하는 중…'}</small></div>`;
   const hist = `<div class="nr-log">${(RD.my.h || []).map(q => `<span class="k-${q.k} ${nrChg(q)}"><b>${q.r}</b>${NR_KI[q.k]}${q.o === '=' ? '확정' : nrOpTxt(q.o, q.v)}</span>`).join('')}</div>`;
-  let note = '';   // 큰 결과만 (×5 · ×10 · ×0)
-  if (RD.ph === 'show' && (RD.fin ? stg > 0 : stg >= 2)) {
-    const seen = RD.fin ? res.filter(q => !nrHidden(q[0], stg)) : res;
-    note = seen.filter(q => q[2] === '×' && (q[3] >= 5 || !q[3])).slice(-2).map(q => `<div class="nr-note ${q[3] ? 'gold' : 'ruin'}">${q[3] ? '✨' : '💥'} ${esc(nrPerson(q[0])?.name || '')} ${q[4] || ''} ×${q[3]}</div>`).join('');
-  }
   const odds = RD.odds && RD.ph === 'pick' ? (() => { const k = RD.odds, rows2 = nrRows(RD.round, k === 'go' ? 'go' : k, mp.s ?? NR.start);
     return `<div class="nr-odds" data-x="oddsx"><div class="k-${k}"><h5>${NR_KI[k]} ${nrKN(k)} 확률</h5>${rows2.map(r => `<p><span class="${nrCls(r.o, r.v)}">${r.nm ? r.nm + ' ' : ''}${nrOpTxt(r.o, r.v)}</span><u>${nf(r.to)}</u><b>${r.p}%</b></p>`).join('')}<small>눌러서 닫기</small></div></div>`; })() : '';
   // 2026-12-11 사용자: 판 위에 실시간 순위 (1~3위 + 나, 공개 단계에 맞춰 바뀜 · ▲▼ 변동)
@@ -9232,10 +9237,10 @@ function nrUi(force) {
     .sort((a, b) => (a.r || 99) - (b.r || 99) || (b.s ?? 0) - (a.s ?? 0));
   const top3 = all.slice(0, 3), meR = all.find(o => o.id === me.uid), pick = meR && !top3.includes(meR) ? [...top3, meR] : top3;
   const live = `<div class="nr-live"><b class="t">🏆 실시간 순위</b><div class="g">${pick.map(o => `<span class="${o.id === me.uid ? 'me' : ''}"><em><b>${o.r || '-'}</b>${esc(o.id === me.uid ? '나' : o.n || '')}</em><u>${nf(o.s ?? NR.start)}${o.mv > 0 ? `<s class="up">▲${o.mv}</s>` : o.mv < 0 ? `<s class="dn">▼${-o.mv}</s>` : ''}</u></span>`).join('')}</div></div>`;
-  const html = `<section class="nr-main">${live}${note ? `<div class="nr-notes">${note}</div>` : ''}${head}${stat}${body}${hist}</section>${odds}`;
+  const html = `<section class="nr-main">${live}${head}${stat}${body}${hist}</section>${odds}`;
   if (el.dataset.h !== html) {
     const lg0 = el.querySelector('.nr-log'), stick = !lg0 || lg0.scrollLeft + lg0.clientWidth >= lg0.scrollWidth - 8, sl = lg0?.scrollLeft || 0;
-    el.dataset.h = html; el.innerHTML = html; const lg = el.querySelector('.nr-log'); if (lg) lg.scrollLeft = stick ? lg.scrollWidth : sl;   /* 최신 기록으로, 과거를 보던 중이면 그대로 */
+    const nb = el.querySelector(':scope > .nr-notes'); el.dataset.h = html; el.innerHTML = html; if (nb) el.appendChild(nb); const lg = el.querySelector('.nr-log'); if (lg) lg.scrollLeft = stick ? lg.scrollWidth : sl;   /* 최신 기록으로, 과거를 보던 중이면 그대로 */
     nrUi();
   }
 }
