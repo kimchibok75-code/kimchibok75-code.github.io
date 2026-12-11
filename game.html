@@ -4278,6 +4278,7 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
 #panel .v4-cls { display: grid; gap: 8px; padding: 8px; flex: none; }   /* flex: none = 창 높이가 모자라도 안 찌그러짐 (overflow hidden이라 잘렸음) */
 #panel .panel-body.v4 .v4-cls .jobnow { border: 0; border-radius: 9px; background: #f6f7f8; box-shadow: none; }
 #panel .panel-body.v4 .v4-cls .jobnow.has { box-shadow: inset 3px 0 0 var(--jv, var(--jc)); }
+#petChip { display: inline-flex; align-items: center; gap: 4px; } #petChip .pc-ic { width: 20px; height: 20px; object-fit: contain; margin: -3px 0; } #petChip.hungry { background: #ffe3dc; border-color: #e0846e; }
 #panel .v4-tabs button[aria-selected="true"] { background: #202124; color: #fff; box-shadow: 0 2px 6px rgba(16, 24, 40, .18); }   /* 2026-12-11 사용자: 고른 탭도 계열 버튼처럼 검은 바탕 · 흰 글씨 */
 /* 2026-12-11 사용자: 지금 직업 칸 · 전투력 칸을 직업 색으로 (전직 전이면 그대로) */
 #panel .panel-body.v4 .v4-cls .jobnow.has { background: linear-gradient(135deg, color-mix(in oklch, var(--jv) 55%, #fff), color-mix(in oklch, var(--jv) 25%, #fff)); }   /* oklch = 섞어도 색이 덜 바램 (sRGB는 탁했음) */
@@ -17982,6 +17983,19 @@ function foodPopShow() {
   const r = chip.getBoundingClientRect(), w = BFP.el.offsetWidth;
   BFP.el.style.left = Math.max(10, Math.min(innerWidth - w - 10, r.left + r.width / 2 - w / 2)) + 'px'; BFP.el.style.top = (r.bottom + 8) + 'px'; clearTimeout(BFP.t);
 }
+// 2026-12-11 사용자: 펫 능력 칩도 다른 버프처럼 설명 상자 (마우스를 대거나 누르면)
+function petPopShow(sec) {
+  const chip = $('#petChip'); if (chip.hidden) return buffPopHide();
+  if (!BFP.el) { BFP.el = document.createElement('div'); BFP.el.className = 'bufpop fdpop'; document.body.append(BFP.el); } BFP.lure = 0; BFP.bless = false; BFP.kind = 'pet';
+  const draw = () => { const p = petMine(), A = p?.cur && p.ab ? PET_AB[p.ab] : null; if (!A) return buffPopHide(); const now = Date.now(), ph = petPhase(p, now), L = PET_BY[p.cur], lv = petLv(p), full = Math.floor(petFull(p, now));
+    BFP.el.innerHTML = `<div><small>🐾 펫 능력</small><div class="fdp-r"><img class="fdp-ic" src="assets/img/town/${L?.art || 'pet-chi'}-${ph.hungry ? 'sad' : 'idle'}.webp?v=__BUILD__" alt=""><div><b>${esc(p.nm || L?.n || '펫')} <span class="muted">Lv.${lv}</span></b><small>${A.i} ${A.n} +${petAbVal(p.ab, lv, petBuf(p, 'up', now))}%</small></div></div>
+      <small>${ph.hungry ? '🍖 포만감이 0이라 능력을 안 써요 · 간식을 주세요' : ph.always ? `계속 켜짐 · ${ptLeft(ph.left * 1000)} 남음` : ph.on ? `켜짐 · ${Math.ceil(ph.left)}초 남음` : `쉬는 중 · ${Math.ceil(ph.left)}초 뒤 켜짐`}</small><small>🍖 포만감 ${full} / ${PETR.full.max}</small></div>`; iconize(BFP.el); };
+  draw(); clearInterval(BFP.iv); BFP.iv = setInterval(draw, 1000);
+  const r = chip.getBoundingClientRect(), w = BFP.el.offsetWidth;
+  BFP.el.style.left = Math.max(10, Math.min(innerWidth - w - 10, r.left + r.width / 2 - w / 2)) + 'px'; BFP.el.style.top = (r.bottom + 8) + 'px'; clearTimeout(BFP.t); if (sec) BFP.t = setTimeout(buffPopHide, sec * 1000);
+}
+{ const pc = $('#petChip'); pc.style.cursor = 'pointer'; if (matchMedia('(hover: hover) and (pointer: fine)').matches) { pc.addEventListener('mouseenter', () => petPopShow()); pc.addEventListener('mouseleave', buffPopHide); }
+  document.addEventListener('click', e => { if (e.target.closest?.('#petChip')) { e.stopImmediatePropagation(); petPopShow(5); } }, true); }
 // 2026-12-02 사용자: 특수 미끼 · 비료 칩 — 마우스를 대거나 누르면 남은 수량
 function lurePopShow(sec) {
   const chip = $('#lureChip'); if (chip.hidden) return buffPopHide();
@@ -18363,9 +18377,9 @@ function syncBars() {
   { const el = $('#mdChip'), ms = (LIFE()?.mdB || 0) - Date.now(); el.hidden = ms <= 0; if (ms > 0) el.textContent = `👑 ${starOf(me).s} ${fmtSec(Math.ceil(ms / 1000))}`; }   // 2026-11-28 민대21의 응원
   { const el = $('#sauChip'), ms = (LIFE()?.sauB || 0) - Date.now(); el.hidden = ms <= 0; if (ms > 0) el.textContent = `♨️ +${SAUNA.fx.expP}% ${fmtSec(Math.ceil(ms / 1000))}`; }   // 2026-11-28 사우나 효과
   { const el = $('#blessChip'), ms = (LIFE()?.wbl || 0) - Date.now(); el.hidden = ms <= 0; if (ms > 0) el.textContent = `📘 +${WISH_BLESS.fx.expP}% ${fmtSec(Math.ceil(ms / 1000))}`; }   // 2026-11-23 분수의 축복 (빌 때마다 경험치 +20% 3분)
-  { const el = $('#petChip'), p = petOk(me, me.admin) ? petMine() : null, A = p?.cur && p.ab ? PET_AB[p.ab] : null, ph = A ? petPhase(p, Date.now()) : null;   // 2026-12-11 펫 능력 칩 (켜져 있을 때 · 배고플 때)
-    const t = !A ? '' : ph.hungry ? '🍖 펫 배고픔' : ph.on ? `${A.i} +${petAbVal(p.ab, petLv(p), petBuf(p, 'up', Date.now()))}% ${ph.always ? fmtSec(Math.ceil(ph.left)) : Math.ceil(ph.left) + '초'}` : '';
-    el.hidden = !t; if (t && el.dataset.t !== t) { el.dataset.t = t; el.textContent = t; el.title = ph.hungry ? '포만감이 0이라 펫이 능력을 안 써요' : `펫 능력 ${A.n}`; } }
+  { const el = $('#petChip'), p = petOk(me, me.admin) ? petMine() : null, A = p?.cur && p.ab ? PET_AB[p.ab] : null, ph = A ? petPhase(p, Date.now()) : null;   // 2026-12-11 펫 능력 칩 (켜져 있을 때 · 배고플 때) — 펫 그림 + 효과, 누르면 설명 상자
+    const t = !A ? '' : ph.hungry ? '배고픔' : ph.on ? `${A.i} +${petAbVal(p.ab, petLv(p), petBuf(p, 'up', Date.now()))}% ${ph.always ? fmtSec(Math.ceil(ph.left)) : Math.ceil(ph.left) + '초'}` : '';
+    el.hidden = !t; if (t && el.dataset.t !== t) { el.dataset.t = t; el.classList.toggle('hungry', ph.hungry); el.innerHTML = `<img class="pc-ic" src="assets/img/town/${PET_BY[p.cur]?.art || 'pet-chi'}-${ph.hungry ? 'sad' : 'idle'}.webp?v=__BUILD__" alt="">${t}`; iconize(el); } }
   { const el = $('#foodChip'), fs = foodsOn(me), f = fs[0], t = f ? `🍲 ${fs.length > 1 ? `요리 ${fs.length}개` : FOOD_BY[f.id].n} ${fmtSec(Math.ceil((Math.min(...fs.map(x => x.until)) - Date.now()) / 1000))}` : ''; el.hidden = !f;   /* 2026-11-26 여러 개면 개수 · 가장 먼저 끝나는 시간 */ if (el.dataset.t !== t) { el.dataset.t = t; el.textContent = t; } }   // 2026-11-25 요리 효과
   { const el = $('#lureChip'), on = ['bait', 'fert'].map(k => lureOn(me, k)).filter(Boolean), show = !!on.length && !HT && !RD && !me.room;   // 2026-12-02 사용자: 켜 둔 특수 미끼 · 비료 아이콘만 (둘 다면 한 칩), 마을에서만, 마우스 · 누르면 남은 수량
     el.hidden = !show; if (!show && BFP.lure) buffPopHide(); if (show) { const sig = on.map(x => x.id).join(); if (el.dataset.t !== sig) { el.dataset.t = sig; el.innerHTML = on.map(x => `<img src="assets/img/town/item-${x.id}.webp?v=__BUILD__" alt="">`).join(''); } } }
@@ -18847,7 +18861,7 @@ function petNameTag(P) {   // 2026-12-11 펫 이름표: 펫 발밑, 작은 흰 �
 function petWalkDraw(P, t) {   // 2026-12-04 펫샵 펫 (능력이 켜져 있으면 머리 위 반짝임)
   const id = P.k.slice(2); drawPetLook(ctx, id, P.x, P.y + 4, 30, t, P.dir, P.mv > .2, P.pose || 'idle', P.z || 0);
   if (P.nm) petNameTag(P);
-  const p = P.mine && petMine(); if (p && petPhase(p).on && !GFX_LOW) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 3; i++) { const a = t * 2 + i * 2.09; ctx.fillStyle = 'rgba(255,200,250,.8)'; ctx.beginPath(); ctx.arc(P.x + Math.cos(a) * 12, P.y - 30 + Math.sin(a) * 4, 1.8, 0, 7); ctx.fill(); } ctx.restore(); }
+  /* 2026-12-11 사용자: 능력이 켜졌을 때 머리 위에서 빙빙 돌던 반짝이는 뺌 (위쪽 펫 칩으로 알 수 있음) */
 }
 function drawPetFx(now) {
   if (GFX_LOW) { PET.fx.length = 0; return; }
