@@ -3893,6 +3893,7 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
   content: ''; inset: 4px;
   background: center / contain no-repeat var(--raid-face);
 }
+#stage .hud #petChip[data-pet-face]::before { content: ''; inset: 3px; background: center / contain no-repeat var(--pet-face); filter: none; }
 #stage .hud #raidChip[data-raid-face="mirror"]::before { background-size: 62px auto; background-position: 55% 20%; }
 #stage .hud .chip[data-mobile-effect]::before { font-size: 15px; font-weight: 900; }
 #stage .hud .chip[data-mobile-effect]::after { z-index: 0; }
@@ -4277,13 +4278,13 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
 /* 2026-12-11 사용자: 계열(전사 · 궁수 · 마법사) + 지금 직업을 박스 하나로 · 왼쪽 캐릭터창 큰 박스 모두 테두리 */
 #panel .v4-cls { display: grid; gap: 8px; padding: 8px; flex: none; }   /* flex: none = 창 높이가 모자라도 안 찌그러짐 (overflow hidden이라 잘렸음) */
 #panel .panel-body.v4 .v4-cls .jobnow { border: 0; border-radius: 9px; background: #f6f7f8; box-shadow: none; }
-#panel .panel-body.v4 .v4-cls .jobnow.has { box-shadow: inset 3px 0 0 var(--jv, var(--jc)); }
+#panel .panel-body.v4 .v4-cls .jobnow.has { box-shadow: inset 3px 0 0 var(--jc); }
 #petChip { display: inline-flex; align-items: center; gap: 4px; } #petChip .pc-ic { width: 20px; height: 20px; object-fit: contain; margin: -3px 0; } #petChip.hungry { background: #ffe3dc; border-color: #e0846e; }
 #panel .v4-tabs button[aria-selected="true"] { background: #202124; color: #fff; box-shadow: 0 2px 6px rgba(16, 24, 40, .18); }   /* 2026-12-11 사용자: 고른 탭도 계열 버튼처럼 검은 바탕 · 흰 글씨 */
 /* 2026-12-11 사용자: 지금 직업 칸 · 전투력 칸을 직업 색으로 (전직 전이면 그대로) */
-#panel .panel-body.v4 .v4-cls .jobnow.has { background: linear-gradient(135deg, color-mix(in oklch, var(--jv) 55%, #fff), color-mix(in oklch, var(--jv) 25%, #fff)); }   /* oklch = 섞어도 색이 덜 바램 (sRGB는 탁했음) */
-#panel.pj-on .v4-card.v4-vit { background: linear-gradient(160deg, color-mix(in oklch, var(--pjv) 34%, #fff), color-mix(in oklch, var(--pjv) 12%, #fff)); }
-#panel.pj-on .panel-body.v4 .v4-vit .mepow { border-bottom-color: color-mix(in srgb, var(--pjc) 35%, #fff); }
+/* 2026-12-11 사용자: 전투력 줄만 어두운 직업 색 + 흰 글씨 (밝은 색은 촌스러움) */
+#panel.pj-on .panel-body.v4 .v4-vit .mepow { margin: -2px -2px 10px; padding: 9px 11px; border: 0; border-radius: 10px; background: linear-gradient(135deg, color-mix(in oklch, var(--pjc) 78%, #000), color-mix(in oklch, var(--pjc) 52%, #000)); }
+#panel.pj-on .panel-body.v4 .v4-vit .mepow, #panel.pj-on .panel-body.v4 .v4-vit .mepow b { color: #fff; } #panel.pj-on .panel-body.v4 .v4-vit .mepow small { color: #ffffffb8; }
 #panel .v4-card, #panel .v4-note, #panel .v4-tabs, #panel #lifeBox .lf2-lvbox, #panel #lifeBox .lf2-list, #panel #lifeBox .lf2-eqg, #panel #lifeBox .lf2-fxbtn, #panel #lifeBox .lf2-guide, #panel .panel-body.v4 > .me { border: 2.5px solid #a3a9b1; }   /* 2026-12-11 사용자: 검은색 별로 → 회색 */
 #panel .panel-body.v4 > .jobnow { border: 2.5px solid #a3a9b1; }
 #panel .panel-body.v4 .mepow b { letter-spacing: -1px; }
@@ -17994,8 +17995,8 @@ function petPopShow(sec) {
   const r = chip.getBoundingClientRect(), w = BFP.el.offsetWidth;
   BFP.el.style.left = Math.max(10, Math.min(innerWidth - w - 10, r.left + r.width / 2 - w / 2)) + 'px'; BFP.el.style.top = (r.bottom + 8) + 'px'; clearTimeout(BFP.t); if (sec) BFP.t = setTimeout(buffPopHide, sec * 1000);
 }
-{ const pc = $('#petChip'); pc.style.cursor = 'pointer'; if (matchMedia('(hover: hover) and (pointer: fine)').matches) { pc.addEventListener('mouseenter', () => petPopShow()); pc.addEventListener('mouseleave', buffPopHide); }
-  document.addEventListener('click', e => { if (e.target.closest?.('#petChip')) { e.stopImmediatePropagation(); petPopShow(5); } }, true); }
+{ const pc = $('#petChip'); pc.style.cursor = 'pointer';   /* 설명은 다른 버프 칩과 같은 위쪽 상세 창(hudEffectDetail) */
+  document.addEventListener('click', e => { if (!e.target.closest?.('#petChip')) return; e.stopImmediatePropagation(); if (hudActivating) { const b = BUILDINGS.find(x => x.id === 'petshop'); if (b) petSheet(b); } else petPopShow(5); }, true); }
 // 2026-12-02 사용자: 특수 미끼 · 비료 칩 — 마우스를 대거나 누르면 남은 수량
 function lurePopShow(sec) {
   const chip = $('#lureChip'); if (chip.hidden) return buffPopHide();
@@ -25675,11 +25676,11 @@ const hudIcons = {
   placeChip: '📍', onlineChip: '👥', coinChip: '🪙', guildHuntChip: '🧭', guildNoticeChip: '✉️', liveChip: '📺', jobChip: '☕',
   buffChip: '⛲', blessChip: '📘', sauChip: '♨️', mdChip: '👑', nbChip: '🌱',
   cpnExp: '🎟️', cpnGold: '💰', foodChip: '🍲', raidChip: '🐉', jkChip: '💰',
-  bgChip: '🎱', jpChip: '🦘', skinChip: '🎁', evChip: '🎉', hsVisit: '🚨',
+  bgChip: '🎱', jpChip: '🦘', skinChip: '🎁', evChip: '🎉', hsVisit: '🚨', petChip: '🐕',
 };
 const hudRaidArt = { rdragon: 'd-head', ogre: 'og-head', lich: 'lk-head', mirror: 'mw-idle' };
 const hudActions = {
-  guildNoticeChip: '길드 열기', foodChip: '생활가방 열기',
+  guildNoticeChip: '길드 열기', foodChip: '생활가방 열기', petChip: '펫샵 열기',
   raidChip: '레이드 열기', jkChip: '잭팟 열기', bgChip: '빙고 열기', jpChip: '점프 레이스 열기',
   skinChip: '스킨 받으러 가기', evChip: '이벤트 열기', hsVisit: '감옥 방문', hsChoose: '잭팟 고르기',
 };
@@ -25741,6 +25742,10 @@ function hudEffectDetail(chip) {
     const title = chip.id === 'placeChip' ? '현재 위치' : '접속자';
     return `<b>${title}</b><span>${esc(chip.textContent.trim().replace(/^\S+\s+/, ''))}</span>`;
   }
+  if (chip.id === 'petChip') {   // 2026-12-11 펫 능력
+    const p = petMine(), A = p?.ab ? PET_AB[p.ab] : null; if (!A) return '<b>펫</b>'; const ph = petPhase(p, now), lv = petLv(p);
+    return `<b>${esc(p.nm || PET_BY[p.cur]?.n || '펫')} Lv.${lv}</b><span>${A.i} ${esc(A.n)} <strong class="effect-rate">+${petAbVal(p.ab, lv, petBuf(p, 'up', now))}%</strong></span><small>${ph.hungry ? '🍖 배고파서 능력을 안 써요' : ph.always ? `계속 켜짐 · ${esc(fmtSec(Math.ceil(ph.left)))} 남음` : `⏱ ${Math.ceil(ph.left)}초 남음`} · 포만감 ${Math.floor(petFull(p, now))}</small>`;
+  }
   if (chip.id === 'nbChip') return `<b>초보자 버프</b><span>Lv.${NEWBIE.max}까지 사냥·레이드 경험치와 골드 2배</span>`;
   const text = esc(chip.textContent.trim());
   return chip.id === 'evChip' ? `<b>${text}</b><span>${esc(chip.title)}</span>` : text;
@@ -25798,11 +25803,16 @@ function syncHudChips() {
     bgChip: [BGQ.open, BINGO.recruit, serverNow], jpChip: [JPQ.open, JUMPMAP.recruit, serverNow],
     evChip: [e?.end, e ? e.end - e.start : 0],
     hsChoose: [HSQ.choose?.end, HEIST.choose * 1000, serverNow],
+    petChip: (() => { const p = petMine(); if (!p?.ab || !petOk(me, me.admin)) return []; const ph = petPhase(p, now); return ph.on ? [now + ph.left * 1000, ph.always ? ph.left * 1000 : petCycle(p, now).dur * 1000] : []; })(),   /* 2026-12-11 펫 능력 남은 시간 테두리 */
   };
   for (const chip of document.querySelectorAll('#stage .hud .chip')) {
     const icon = chip.id === 'buffChip' ? BUFFS[buff?.k]?.i || hudIcons.buffChip
       : chip.id === 'raidChip' ? RB().i
       : chip.id === 'evChip' ? e?.i || hudIcons.evChip : chip.id === 'hsChoose' ? '💰' : hudIcons[chip.id];
+    if (chip.id === 'petChip' && !chip.hidden) {   // 2026-12-11 펫 칩 = 다른 버프처럼 둥근 사각 박스 + 펫 그림 (배고프면 시무룩)
+      const p = petMine(), f = `${PET_BY[p?.cur]?.art || 'pet-chi'}-${p && petPhase(p, now).hungry ? 'sad' : 'idle'}`;
+      if (chip.dataset.petFace !== f) { chip.dataset.petFace = f; chip.style.setProperty('--pet-face', `url("assets/img/town/${f}.webp?v=__BUILD__")`); }
+    }
     if (chip.id === 'raidChip' && !chip.hidden) {
       const boss = RAIDQ.boss || 'rdragon';
       if (hudRaidArt[boss] && chip.dataset.raidFace !== boss) {
