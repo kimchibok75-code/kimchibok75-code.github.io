@@ -2848,12 +2848,8 @@ const PRICE_KEYS = new Set(['fishP', 'fishC', 'farmP', 'farmC']);
 export const PET = {
   dev: true,                                   // true = 관리자만 (화면 · 서버 둘 다)
   lv: 150, life: 300,                          // 이용 조건: 캐릭터 Lv.150 또는 생활 레벨 합 300
-  looks: [
-    { id: 'dog', n: '멍멍이', i: '🐶', c: '#d9a066', c2: '#fff1dc' }, { id: 'cat', n: '냥냥이', i: '🐱', c: '#f0a24a', c2: '#ffe9cc' },
-    { id: 'rabbit', n: '토끼', i: '🐰', c: '#f4f0ea', c2: '#ffc9d6' }, { id: 'chick', n: '병아리', i: '🐥', c: '#ffd84d', c2: '#ff9f3a' },
-    { id: 'fox', n: '여우', i: '🦊', c: '#e8763a', c2: '#fff3e6' }, { id: 'panda', n: '판다', i: '🐼', c: '#f7f7f2', c2: '#2b2b33' },
-    { id: 'ham', n: '햄스터', i: '🐹', c: '#e9b878', c2: '#fff6e8' }, { id: 'peng', n: '펭귄', i: '🐧', c: '#2f3a4f', c2: '#f6f8fb' },
-    { id: 'slime', n: '슬라임', i: '🟢', c: '#6fd68a', c2: '#c8ffd6' }, { id: 'drake', n: '아기 용', i: '🐲', c: '#7fb8ff', c2: '#ffe08a' },
+  looks: [   // 2026-12-11 사용자: 예전 코드 그림 펫 10종 모두 뺌 → 블랙탄 치와와 하나 (사용자 그림 6자세, art = assets/img/town/<art>-<자세>.webp)
+    { id: 'chi', n: '블랙탄 치와와', i: '🐕', c: '#2b2224', c2: '#e2a46a', art: 'pet-chi' },
   ],
   // 2026-12-11 사용자: 포만감 · 친밀도 다시 설계 (골드 강화 없앰)
   //   🍖 포만감 0 ~ 100: 펫을 데리고 게임을 켜 둔 동안 1시간에 10씩 줄어듦 (끈 동안은 안 줆). 0이면 펫 능력(스킬)을 안 씀 → 간식으로 채움
@@ -2895,7 +2891,7 @@ export const petLifeSum = c => c.life?.lx?.s || 0;
 export const petReq = c => (c.lv || 1) >= PET.lv || petLifeSum(c) >= PET.life;
 export const PET_NAME_MAX = 8;   // 2026-12-11 펫 이름 글자 수
 // 다른 사람에게 보일 펫 = { k: 외형, n: 이름 } (데리고 다니는 펫이 있을 때만, 없으면 0)
-export const petLookOf = c => { const p = c?.life?.pet; return p?.cur && PET_BY[p.cur] ? { k: p.cur, n: typeof p.nm === 'string' ? p.nm.slice(0, PET_NAME_MAX) : '' } : 0; };
+export const petLookOf = c => { const p = c?.life?.pet; return p?.cur && PET_BY[p.cur] ? { k: p.cur, n: typeof p.nm === 'string' ? p.nm.slice(0, PET_NAME_MAX) : '', h: petFull(p, Date.now()) <= 0 ? 1 : 0 } : 0; };   /* h = 배고픔 (다른 사람 화면에서 시무룩) */
 export const petOk = (c, adm) => petReq(c) && (!PET.dev || !!adm);
 export const petOf = c => c.life?.pet || null;
 export const petFloor = () => 0;
@@ -2934,8 +2930,13 @@ export function petFx(c, at = Date.now()) {
   const p = petOf(c), fx = {}; if (!p?.cur || !p.ab || !PET_AB[p.ab] || !petPhase(p, at).on) return fx;
   const v = petAbVal(p.ab, petLv(p), petBuf(p, 'up', at)); for (const k of PET_AB[p.ab].fx) fx[k] = v; return fx;
 }
+// 2026-12-11 없어진 외형(예전 펫 10종)은 빼고, 가진 외형이 하나도 없으면 치와와를 줌 (관리자 시험 자료)
+export function petLooksFix(p) {
+  if (!p) return p; p.has = (Array.isArray(p.has) ? p.has : []).filter(id => PET_BY[id]);
+  if (!p.has.length) { p.has = [PET.looks[0].id]; p.cur = p.has[0]; } if (p.cur && !PET_BY[p.cur]) p.cur = p.has[0]; return p;   /* cur '' = 혼자 다니기는 그대로 */
+}
 export function petFix(p) {   // 2026-12-11 예전 펫(친밀도 0~100 · 골드 강화 단계 · 간식 칸)을 새 규칙으로 (관리자만 쓰던 시험 자료라 따로 돌려주지 않음)
-  if (!p || p.v2) return p; delete p.aff; delete p.affAt; delete p.sn; delete p.lv;
+  if (p) petLooksFix(p); if (!p || p.v2) return p; delete p.aff; delete p.affAt; delete p.sn; delete p.lv;
   Object.assign(p, { v2: 1, blv: p.blv || 1, bx: p.bx || 0, bd: p.bd || null, fu: p.fu ?? PET.full.max, fuAt: p.fuAt || 0, bf: p.bf || {} }); return p;
 }
 export const petNew = () => ({ has: [], cur: '', gt: 0, st: 1, blv: 1, bx: 0, bd: null, fu: PET.full.max, fuAt: 0, bf: {}, room: 'room_basic', acc: 'acc_none', ab: '', abAt: 0, v2: 1 });   // 처음 한 번 외형 선택권 1장 · 포만감 가득

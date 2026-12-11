@@ -1,0 +1,32 @@
+# 2026-12-11 사용자 그림: 블랙탄 치와와 6자세 (위: 기본 · 앉기 · 점프 / 아래: 시무룩 · 졸림 · 잠)
+# 원본 텍스쳐 템플릿/내 디자인2/펫 블랙탄 치와와.webp (배경 투명) → 덩어리마다 잘라 같은 배율로 + 바깥 검은 테두리 → assets/img/town/pet-chi-<자세>.webp
+# 발 = 그림 아래 끝 · 가로 가운데 = 몸통 가운데. 모두 오른쪽을 보게 맞춤 (점프는 왼쪽을 보고 있어서 뒤집음). 찍히는 w/h는 game.html PET_ART에
+import json, numpy as np
+from PIL import Image, ImageFilter
+from scipy import ndimage
+SRC = '텍스쳐 템플릿/내 디자인2/펫 블랙탄 치와와.webp'
+NAMES = ['idle', 'sit', 'jump', 'sad', 'sleepy', 'sleep']; FLIP = {'jump'}
+SC = .5; OUT = 7   # 줄이는 배율 · 바깥 테두리 두께(원본 픽셀)
+im = Image.open(SRC).convert('RGBA'); a = np.array(im)
+m = a[..., 3] > 24
+lab, n = ndimage.label(ndimage.binary_closing(m, iterations=3))
+objs = [(s, (lab[s] > 0).sum()) for s in ndimage.find_objects(lab)]
+objs = [o for o in objs if o[1] > 3000]   # 부스러기 빼기
+objs.sort(key=lambda o: (round(o[0][0].start / 300), o[0][1].start))
+assert len(objs) == 6, len(objs)
+meta = {}
+for name, (sl, _) in zip(NAMES, objs):
+    y0, y1, x0, x1 = sl[0].start, sl[0].stop, sl[1].start, sl[1].stop
+    P = OUT + 4
+    crop = Image.fromarray(a[max(0, y0 - P):y1 + P, max(0, x0 - P):x1 + P])
+    al = np.array(crop)[..., 3] > 24
+    al = ndimage.binary_fill_holes(al)
+    ring = ndimage.binary_dilation(al, iterations=OUT)
+    edge = Image.fromarray((ring * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2))
+    base = Image.new('RGBA', crop.size, (28, 22, 24, 0)); base.putalpha(edge)
+    base.alpha_composite(crop)
+    if name in FLIP: base = base.transpose(Image.FLIP_LEFT_RIGHT)
+    w, h = base.size; base = base.resize((max(1, round(w * SC)), max(1, round(h * SC))), Image.LANCZOS)
+    base.save(f'assets/img/town/pet-chi-{name}.webp', quality=92, method=6)
+    meta[name] = base.size
+print(json.dumps(meta))
