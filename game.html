@@ -23197,7 +23197,7 @@ function drawPetArt(g, L, pose, x, y, h, t, dir, mv, z = 0) {
   const k = h * 1.08 / 180 * 180 / Math.max(180, ART[`${L.art}-idle`]?.height || 180), w = im.width * k, hh = im.height * k, bob = mv && !z ? Math.abs(Math.sin(t * 11)) * 2.4 * (h / 30) : 0, br = pose === 'sleep' || pose === 'sleepy' ? Math.sin(t * 1.6) * .018 : 0;
   g.save(); g.translate(x, y);
   g.fillStyle = 'rgba(0,0,0,.2)'; const sr = Math.max(.45, 1 - z / 60); g.beginPath(); g.ellipse(0, 0, w * .34 * sr, w * .08 * sr, 0, 0, 7); g.fill();
-  g.translate(0, -z - bob); g.scale((dir < 0 ? -1 : 1), 1 + br); inkImage(g, im, -w / 2, -hh, w, hh, 3.2);   /* 2026-12-11 사용자: 테두리 더 두껍게 (다른 그림처럼 화면 크기로 둘레를 따라 그림) */
+  g.translate(0, -z - bob); g.scale((dir < 0 ? -1 : 1), 1 + br); inkImage(g, im, -w / 2, -hh, w, hh, 2);   /* 2026-12-11 사용자: 테두리 더 두껍게 (다른 그림처럼 화면 크기로 둘레를 따라 그림) */
   if (pose === 'sleep' && !GFX_LOW) { g.scale(dir < 0 ? -1 : 1, 1); g.fillStyle = '#3a2a4a'; g.font = `900 ${Math.round(h * .32)}px "IBM Plex Sans KR", sans-serif`; for (let i = 0; i < 3; i++) { const q = (t * .5 + i / 3) % 1; g.globalAlpha = Math.sin(q * Math.PI); g.fillText('z', w * .22 + q * h * .35, -hh * .8 - q * h * .6); } }
   g.restore(); return true;
 }
