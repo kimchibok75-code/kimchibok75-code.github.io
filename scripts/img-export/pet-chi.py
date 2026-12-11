@@ -6,7 +6,7 @@ from PIL import Image, ImageFilter
 from scipy import ndimage
 SRC = '텍스쳐 템플릿/내 디자인2/펫 블랙탄 치와와.png'
 NAMES = ['idle', 'sit', 'jump', 'sad', 'sleepy', 'sleep']; FLIP = {'jump'}
-SC = .5; OUT = 7   # 줄이는 배율 · 바깥 테두리 두께(원본 픽셀)
+SC = .5; OUT = 4   # 줄이는 배율 · 그림에 넣는 얇은 테두리(원본 픽셀). 굵은 바깥 테두리는 게임이 그릴 때 inkImage로 (그림 크기에 맞춰 모양을 따라감)
 im = Image.open(SRC).convert('RGBA'); a = np.array(im)
 m = a[..., 3] > 24
 lab, n = ndimage.label(ndimage.binary_closing(m, iterations=3))
