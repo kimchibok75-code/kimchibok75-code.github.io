@@ -347,6 +347,55 @@ body.hunting .gather-board { display: none !important; }
   .pt-row { grid-template-columns: 30px minmax(0, 1fr); } .pt-row .btns { grid-column: 1 / -1; } .pt-row .btns .bb { flex: 1; }
 }
 @media (max-width: 760px) { .pt-pop { align-items: end; padding: 0; } .pt-pc { border-radius: 16px 16px 0 0; max-height: 88%; } }
+/* 2026-12-11 사용자: 펫샵 휴대폰 기준 다시 (px-). 위 펫 카드 · 큰 누름 칸 · 2열 */
+.bs.px .bs-body { gap: 10px; }
+.px-head { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 6px 12px; align-items: center; padding: 12px; border-radius: 18px; background: linear-gradient(160deg, #fff6fb 0%, #f1e6ff 100%); border: 1.5px solid #e4d3f7; }
+.px-pic { position: relative; width: 92px; height: 92px; border-radius: 22px; background: radial-gradient(circle at 50% 64%, #fff 0, #ead9ff 75%); display: grid; place-items: center; }
+.px-pic canvas { width: 92px; height: 92px; } .px-pic > i { font-style: normal; font-size: 40px; opacity: .45; }
+.px-pic em { position: absolute; left: 50%; bottom: -8px; transform: translateX(-50%); font-style: normal; font-size: 12px; font-weight: 900; color: #fff; background: linear-gradient(90deg, #ff7eb6, #a35cf0); border-radius: 10px; padding: 1px 9px; white-space: nowrap; box-shadow: 0 2px 6px rgba(120,60,180,.35); }
+.px-info { display: grid; gap: 7px; min-width: 0; } .px-nm { font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.px-bar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; color: #5b4573; }
+.px-bar > div { height: 10px; border-radius: 6px; background: #fff; box-shadow: inset 0 0 0 1px #e6d8f6; overflow: hidden; } .px-bar > div > i { display: block; height: 100%; border-radius: 6px; transition: width .4s; }
+.px-bar.bond i { background: linear-gradient(90deg, #ff9ac8, #b66af5); } .px-bar.full i { background: linear-gradient(90deg, #ffc46b, #ff7a3d); }
+.px-bar small { font-size: 11.5px; color: #8a7aa3; min-width: 34px; text-align: right; } .px-bar.full.empty small { color: #e0463c; }
+.px-st { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; margin-top: 6px; padding: 9px 12px; border-radius: 12px; background: #fff; font-size: 13.5px; font-weight: 800; color: #4a3a5e; }
+.px-st > i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #bbb; } .px-st.on > i { background: #34c46a; box-shadow: 0 0 0 4px #34c46a33; animation: pxBlink 1.6s infinite; }
+.px-st.rest > i { background: #f0b43c; } .px-st.hungry { background: #fff0ee; color: #c2362c; } .px-st.hungry > i { background: #e0463c; }
+@keyframes pxBlink { 50% { box-shadow: 0 0 0 7px #34c46a11; } }
+.px-day { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border-radius: 14px; background: #fff; border: 1.5px solid #ece2f8; }
+.px-day > div:first-child { display: grid; gap: 2px; } .px-day b { font-size: 15px; } .px-day small { font-size: 12px; color: #8a7aa3; }
+.px-ring { flex: none; width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(#d26bd8 calc(var(--p) * 1%), #efe6fb 0); }
+.px-ring span { width: 38px; height: 38px; border-radius: 50%; background: #fff; display: grid; place-items: center; font-size: 13px; font-weight: 900; color: #a14fc0; }
+.px-gh { margin: 4px 2px -2px; font-size: 14px; color: #5b4573; }
+.px-items { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.px-it { position: relative; display: grid; justify-items: center; align-content: start; gap: 3px; padding: 12px 8px 10px; border-radius: 16px; border: 1.5px solid #ece2f8; background: #fff; font: inherit; color: inherit; cursor: pointer; text-align: center; -webkit-tap-highlight-color: transparent; }
+.px-items.three { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .px-items.three .px-it { padding: 10px 4px 8px; } .px-items.three .px-ic { width: 44px; height: 44px; } .px-items.three .px-it b { font-size: 12.5px; }
+.px-it:active { transform: scale(.97); } .px-it.on { border-color: #b66af5; background: #faf4ff; }
+.px-it.dim { background: #faf8fc; } .px-it.dim .px-ic { filter: grayscale(.8); opacity: .5; }
+.px-ic { width: 52px; height: 52px; object-fit: contain; } .px-ic.big { width: 84px; height: 84px; }
+.px-it b { font-size: 14px; } .px-it small { font-size: 11.5px; color: #7e6f95; line-height: 1.35; }
+.px-own { display: flex; gap: 6px; justify-content: center; margin-top: auto; font-size: 12px; font-weight: 800; }
+.px-own u { text-decoration: none; color: #c04d9b; } .px-own s { text-decoration: none; color: #3b2457; background: #f1e9fb; border-radius: 8px; padding: 0 7px; }
+.px-it .px-tm { position: absolute; top: 6px; left: 6px; font-style: normal; font-size: 10.5px; font-weight: 900; color: #fff; background: #a35cf0; border-radius: 8px; padding: 1px 6px; }
+.px-it .px-full { position: absolute; top: 6px; right: 6px; font-style: normal; font-size: 10.5px; font-weight: 900; color: #c2362c; background: #ffe7e4; border-radius: 8px; padding: 1px 6px; }
+.px-note { margin: 0; font-size: 12.5px; color: #7e6f95; line-height: 1.5; padding: 0 2px; } .px-note.top { padding: 10px 12px; background: #fff; border-radius: 12px; border: 1.5px solid #ece2f8; }
+.px-abs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.px-ab { position: relative; display: grid; justify-items: center; gap: 2px; padding: 12px 8px; min-height: 128px; border-radius: 16px; border: 1.5px solid #ece2f8; background: #fff; font: inherit; color: inherit; cursor: pointer; text-align: center; }
+.px-ab > i { font-style: normal; font-size: 30px; } .px-ab b { font-size: 14px; } .px-ab strong { font-size: 20px; color: #8b3fd0; } .px-ab small { font-size: 11.5px; color: #8a7aa3; } .px-ab small.d { font-size: 10.5px; }
+.px-ab.on { border: 2px solid #a35cf0; background: #f6eeff; } .px-ab em { position: absolute; top: 6px; right: 6px; font-style: normal; font-size: 10.5px; font-weight: 900; color: #fff; background: #a35cf0; border-radius: 8px; padding: 1px 6px; }
+.px-looks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.px-lk { position: relative; display: grid; justify-items: center; gap: 2px; padding: 8px 4px; border-radius: 16px; border: 1.5px solid #ece2f8; background: #fff; font: inherit; color: inherit; cursor: pointer; min-width: 0; }
+.px-lk canvas { width: 72px; height: 72px; } .px-lk span { font-size: 12.5px; font-weight: 800; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.px-lk.on { border: 2px solid #a35cf0; background: #f6eeff; } .px-lk.no { cursor: default; } .px-lk.no canvas { filter: grayscale(1) brightness(.35); opacity: .5; } .px-lk.no span { color: #b2a6c4; }
+.px-lk em { position: absolute; top: 5px; right: 5px; font-style: normal; font-size: 10px; font-weight: 900; color: #fff; background: #a35cf0; border-radius: 7px; padding: 0 5px; }
+.px-gc { display: grid; gap: 10px; }
+.px-g { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; grid-template-rows: auto auto; align-items: center; gap: 8px 10px; padding: 14px; border-radius: 16px; background: #fff; border: 1.5px solid #ece2f8; }
+.px-g > i { grid-row: span 1; font-style: normal; font-size: 34px; text-align: center; } .px-g > div { display: grid; } .px-g b { font-size: 15px; } .px-g small { font-size: 12px; color: #8a7aa3; }
+.px-g > span { font-size: 13px; font-weight: 900; color: #6b3fa0; background: #f3eafd; border-radius: 10px; padding: 3px 9px; } .px-g .bb { grid-column: 1 / -1; width: 100%; min-height: 48px; }
+.bs.px .bb.wide { width: 100%; min-height: 46px; }
+.px-lock { display: grid; justify-items: center; gap: 8px; padding: 28px 16px; text-align: center; } .px-lock i { font-style: normal; font-size: 44px; } .px-lock b { font-size: 17px; } .px-lock p { margin: 0; font-size: 13.5px; color: #5b4573; } .px-lock small { color: #8a7aa3; }
+.px-info2 { justify-items: center; text-align: center; } .px-info2 b { font-size: 18px; } .px-info2 p { margin: 0; font-size: 13.5px; color: #4a3a5e; } .px-info2 small { color: #c2362c; font-size: 12.5px; }
+.px-dev summary { font-size: 12px; color: #9a8cb0; cursor: pointer; padding: 4px 2px; } .px-dev .pt-dev { margin-top: 6px; }
 .mw-pop { position: absolute; inset: 0; z-index: 30; display: grid; place-items: center; background: rgba(20,8,32,.55); border-radius: 16px; padding: 12px; }
 .mw-pc { width: min(800px, 100%); max-height: 100%; overflow: auto; background: #fff; border-radius: 16px; padding: 14px; box-shadow: 0 10px 40px rgba(0,0,0,.35); }
 .mw-pc h4 { margin: 0; } .mw-cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; } .mw-cmp > div { display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 12px; background: #f6f3fa; } .mw-cmp > div.new { background: #f1e7ff; outline: 2px solid #b98af0; } .mw-cmp h5 { margin: 0; }
@@ -22733,68 +22782,67 @@ function petTile(cv, id, h = .78) {   // 창 안 작은 그림
   if (PET_BY[id]) drawPetLook(g, id, w / 2, hh * .9, hh * h, performance.now() / 1000, 1);
 }
 const petNum = v => Math.round(v * 10) / 10;
-const PT_TABS = [['look', '🐾 외형'], ['gacha', '🎁 외형 뽑기'], ['aff', '💗 친밀도 · 포만감'], ['ab', '✨ 능력']];
-// 2026-12-11 사용자: 포만감 · 친밀도 Lv 다시 설계 (골드 강화 없앰). 펫 용품은 레스토랑 · 공방 · 세공소 '🐾 펫 용품' 탭에서 만듦
-const PT_BF = { dur: '능력 켜짐 시간 +20%', cd: '능력 쉬는 시간 −20%', slow: '포만감이 절반만 줄어요', up: '능력 수치 +20%', always: '능력이 쉬지 않고 늘 켜져요' };
+// 2026-12-11 사용자: 펫샵 화면을 휴대폰 기준으로 다시 (PC는 생각하지 않음). 위 = 늘 보이는 펫 카드(친밀도 · 포만감 · 능력 상태), 탭 = 돌보기 · 능력 · 외형 · 뽑기
+const PT_TABS = [['care', '🍖 돌보기'], ['ab', '✨ 능력'], ['look', '🐾 외형'], ['gacha', '🎁 뽑기']];
+const PT_BF = { dur: '능력 켜짐 +20%', cd: '쉬는 시간 −20%', slow: '포만감 절반만 줆', up: '능력 수치 +20%', always: '능력 늘 켜짐' };
 const PT_WHERE = { snack: '레스토랑', toy: '종합 공방', care: '세공소', deco: '세공소', train: '종합 공방' };
+const PT_GROUP = [['🍖 간식', ['snack']], ['🧸 놀이 · 손질', ['toy', 'care', 'deco', 'train']]];
 const ptLeft = ms => ms >= 3600e3 ? `${Math.floor(ms / 3600e3)}시간 ${Math.floor(ms % 3600e3 / 60e3)}분` : ms >= 60e3 ? `${Math.floor(ms / 60e3)}분` : `${Math.ceil(ms / 1000)}초`;
-function ptItemDesc(I) { const a = []; if (I.full) a.push(`포만감 +${I.full}`); if (I.bf) a.push(`${ptLeft(I.bf[1] * 1000)} 동안 ${PT_BF[I.bf[0]]}`); if (I.bx) a.push(`친밀도 +${I.bx}`); return a.join(' · '); }
+function ptItemDesc(I) { const a = []; if (I.full) a.push(`포만감 +${I.full}`); if (I.bf) a.push(`${ptLeft(I.bf[1] * 1000)} ${PT_BF[I.bf[0]]}`); return a.join(' · '); }
 async function petAct(path, body) { if (PTS.busy) return null; PTS.busy = true; try { return await act(path, body); } finally { PTS.busy = false; } }
 async function petSheet(b, keep) {
   reopen = () => petSheet(b, true);
-  if (!petReq(me)) return bsOpen(b, { cls: 'ptx', tag: '', body: `<div class="pt-card"><h4>🔒 아직 이용할 수 없어요</h4><p class="muted">캐릭터 <b>Lv.${PETR.lv}</b> 또는 생활 레벨 합 <b>${PETR.life}</b>부터 펫을 데려갈 수 있어요.<br>지금: Lv.${me.lv} · 생활 레벨 합 ${petLifeSum(me)}</p></div>` }, () => {}, keep);
+  if (!petReq(me)) return bsOpen(b, { cls: 'ptx px', tag: '', body: `<div class="px-lock"><i>🔒</i><b>아직 이용할 수 없어요</b><p>캐릭터 <b>Lv.${PETR.lv}</b> 또는 생활 레벨 합 <b>${PETR.life}</b>부터 펫을 데려갈 수 있어요</p><small>지금 Lv.${me.lv} · 생활 레벨 합 ${petLifeSum(me)}</small></div>` }, () => {}, keep);
   if (!petMine()) { if (!(await petAct('/api/pet/open', {}))) return; }
   const p = petMine(); if (!p) return;
-  const tab = S.btab.petshop || 'look', now = Date.now(), blv = petLv(p), full = petFull(p, now), cy = petCycle(p, now), ph = petPhase(p, now), L = PET_BY[p.cur], up = petBuf(p, 'up', now);
-  const curName = L ? `${L.i} ${L.n}` : '혼자 다녀요';
+  let tab = S.btab.petshop || 'care'; if (!PT_TABS.some(t => t[0] === tab)) tab = S.btab.petshop = 'care';
+  const now = Date.now(), blv = petLv(p), full = petFull(p, now), cy = petCycle(p, now), ph = petPhase(p, now), L = PET_BY[p.cur], up = petBuf(p, 'up', now);
+  const mx = blv >= PETR.bond.max, need = petNeed(blv), dl = petDayLeft(p, now), fp = Math.round(full / PETR.full.max * 100), bp = mx ? 100 : Math.min(100, (p.bx || 0) / need * 100);
+  const st = !p.cur ? ['off', '펫과 함께 다니면 능력이 켜져요'] : !p.ab ? ['off', '✨ 능력 탭에서 능력을 골라 주세요'] : ph.hungry ? ['hungry', '🍖 배고파서 능력을 안 써요'] : ph.on ? ['on', `${PET_AB[p.ab].i} ${PET_AB[p.ab].n} +${petAbVal(p.ab, blv, up)}% · ${ph.always ? '늘 켜짐 ' : ''}${Math.ceil(ph.left)}초`] : ['rest', `${PET_AB[p.ab].i} 쉬는 중 · ${Math.ceil(ph.left)}초 뒤 켜짐`];
+  const head = `<div class="px-head${p.cur ? '' : ' none'}">
+      <div class="px-pic">${p.cur ? `<canvas data-pet="${p.cur}"></canvas>` : '<i>🐾</i>'}<em>Lv.${blv}</em></div>
+      <div class="px-info"><b class="px-nm">${L ? `${L.i} ${L.n}` : '함께하는 펫 없음'}</b>
+        <div class="px-bar bond"><span>💗 친밀도</span><div><i style="width:${bp}%"></i></div><small>${mx ? 'MAX' : `${nf(p.bx || 0)}/${nf(need)}`}</small></div>
+        <div class="px-bar full${full <= 0 ? ' empty' : ''}"><span>🍖 포만감</span><div><i style="width:${fp}%"></i></div><small>${Math.floor(full)}</small></div></div>
+      <div class="px-st ${st[0]}"><i></i>${st[1]}</div></div>`;
   let body = '';
-  if (tab === 'look') {
-    body = `<div class="pt-card"><div class="pt-hero"><canvas data-pet="${p.cur || ''}"></canvas><div class="pt-hi"><span class="muted">함께 다니는 펫</span><b class="nm">${curName}</b>
-        <span class="muted">가진 외형 ${p.has.length} / ${PETR.looks.length}</span>${p.cur ? bbtn('wear:', '혼자 다니기', '') : ''}</div></div></div>
-      <div class="pt-card"><h4>외형 고르기 <small>누르면 바로 데리고 다녀요</small></h4><div class="pt-grid">${PETR.looks.map(x => { const own = p.has.includes(x.id);
-        return `<button type="button" class="pt-lk${x.id === p.cur ? ' on' : ''}${own ? '' : ' no'}" ${own ? `data-x="wear:${x.id}"` : 'disabled'}><canvas data-pet="${x.id}"></canvas><span>${own ? x.n : '???'}</span>${x.id === p.cur ? '<em class="pt-tag">함께</em>' : ''}</button>`; }).join('')}</div>
-        ${p.has.length ? '' : `<p class="pt-soon">아직 외형이 없어요. <b>외형 뽑기</b> 탭에서 처음 받은 외형 선택권으로 골라 보세요!</p>`}</div>`;
-  } else if (tab === 'gacha') {
-    const left = PETR.looks.filter(x => !p.has.includes(x.id)).length;
-    body = `<div class="pt-tix"><div><i>🎟️</i><b>${p.gt | 0}</b><small>외형 뽑기권</small></div><div><i>💌</i><b>${p.st | 0}</b><small>외형 선택권</small></div></div>
-      <div class="pt-gc"><div><h4>🎲 랜덤 뽑기</h4><p>뽑기권 1장으로 아직 없는 외형 중 하나가 무작위로 나와요.</p>${bbtn('gacha', '뽑기', '🎟️ 1', { main: true, dis: (p.gt | 0) < 1 || !left })}</div>
-        <div><h4>💌 골라서 받기</h4><p>선택권 1장으로 아직 없는 외형 중 원하는 것을 골라요.</p>${bbtn('pickopen', '고르기', '💌 1', { main: true, dis: (p.st | 0) < 1 || !left })}</div></div>
-      ${left ? '' : '<p class="pt-soon">🎉 모든 외형을 모았어요!</p>'}
-      <div class="pt-card"><h4>얻는 곳 <small>준비 중</small></h4><p class="pt-soon">뽑기권 · 선택권을 얻는 곳은 곧 생겨요. 처음 한 번은 선택권 1장을 선물로 드려요.</p></div>`;
-  } else if (tab === 'aff') {
-    const need = petNeed(blv), mx = blv >= PETR.bond.max, dl = petDayLeft(p, now), done = mx ? PET_TOTAL : Array.from({ length: blv - 1 }, (_, i) => petNeed(i + 1)).reduce((x, y) => x + y, 0) + (p.bx || 0);
-    const daysLeft = mx ? 0 : Math.ceil((PET_TOTAL - done) / PETR.bond.day), fp = Math.round(full / PETR.full.max * 100);
-    body = `<div class="pt-card"><h4>💗 친밀도 Lv.${blv} <small>${L ? L.n : '펫 없음'} · 최고 Lv.${PETR.bond.max}</small></h4>
-        <div class="pt-aff"><i style="width:${mx ? 100 : Math.min(100, (p.bx || 0) / need * 100)}%"></i><span>${mx ? '최고 레벨!' : `${nf(p.bx || 0)} / ${nf(need)}`}</span></div>
-        <div class="pt-stat"><div><b>×${petNum(1 + blv / 100)}</b><small>능력 수치 (Lv.100 = ×2)</small></div><div><b>${dl} / ${PETR.bond.day}</b><small>오늘 더 올릴 수 있는 친밀도</small></div><div><b>${mx ? '완료' : `약 ${daysLeft}일`}</b><small>Lv.100까지 (매일 꽉 채우면)</small></div></div>
-        <p class="muted">펫 용품을 쓰면 친밀도가 올라요. 하루에 ${PETR.bond.day}까지 (한국 시간 자정에 새로), 매일 채우면 약 6개월에 Lv.100이 되고 능력 수치가 2배가 돼요.</p></div>
-      <div class="pt-card"><h4>🍖 포만감 <small>${petNum(full)} / ${PETR.full.max}</small></h4>
-        <div class="pt-aff pt-full"><i style="width:${fp}%"></i><span>${full <= 0 ? '배고파요! 능력을 안 써요' : `${petNum(full)} / ${PETR.full.max}`}</span></div>
-        <p class="muted">펫을 데리고 게임을 켜 둔 동안 1시간에 ${PETR.full.rate}씩 줄어요 (게임을 끈 동안은 그대로). <b>포만감이 0이면 펫이 능력을 쓰지 않아요</b> — 간식을 먹여 주세요.${petBuf(p, 'slow', now) ? ` 🧴 샴푸 효과로 지금은 절반만 줄어요 (${ptLeft(p.bf.slow - now)} 남음).` : ''}</p></div>
-      <div class="pt-card"><h4>🎒 펫 용품 <small>1회용 · 레스토랑 · 공방 · 세공소 「🐾 펫 용품」에서 만들어요</small></h4>${PETR.items.map(I => { const n = matQty(me, I.id), on = I.bf && (p.bf?.[I.bf[0]] || 0) > now, fullBlock = I.full && full >= PETR.full.max;
-        return `<div class="pt-row${on ? ' on' : ''}"><i>${crIcon(I.id, 'pt-ic')}</i><span class="t"><b>${I.n} <small class="muted">×${nf(n)}</small></b><small>${ptItemDesc(I)}${on ? ` · <b>${ptLeft(p.bf[I.bf[0]] - now)} 남음</b>` : ''} · ${PT_WHERE[I.k]}</small></span><span class="btns">${bbtn('use:' + I.id, fullBlock ? '배불러요' : '쓰기', '', { main: n > 0 && !!p.cur && !fullBlock, dis: !n || !p.cur || fullBlock })}</span></div>`; }).join('')}
-        ${p.cur ? '' : '<p class="pt-soon">펫을 데리고 다녀야 쓸 수 있어요 (외형 탭)</p>'}</div>`;
+  if (tab === 'care') {
+    const items = PETR.items.map(I => ({ I, n: matQty(me, I.id), on: I.bf && (p.bf?.[I.bf[0]] || 0) > now }));
+    body = `<div class="px-day"><div><b>오늘 친밀도 ${PETR.bond.day - dl} / ${PETR.bond.day}</b><small>${mx ? '최고 레벨이에요!' : `능력 ×${petNum(1 + blv / 100)} · Lv.100이면 ×2`}</small></div><div class="px-ring" style="--p:${Math.round((PETR.bond.day - dl) / PETR.bond.day * 100)}"><span>${dl ? `+${dl}` : '✓'}</span></div></div>
+      ${PT_GROUP.map(([gn, ks], gi) => `<h5 class="px-gh">${gn}</h5><div class="px-items${gi ? '' : ' three'}">${items.filter(x => ks.includes(x.I.k)).map(({ I, n, on }) => { const fb = I.full && full >= PETR.full.max, can = n > 0 && !!p.cur && !fb;
+        return `<button type="button" class="px-it${can ? '' : ' dim'}${on ? ' on' : ''}" data-x="${can ? 'use:' + I.id : 'pitinfo:' + I.id}">${on ? `<em class="px-tm">⏱ ${ptLeft(p.bf[I.bf[0]] - now)}</em>` : ''}${crIcon(I.id, 'px-ic')}<b>${I.n}</b><small>${ptItemDesc(I) || '　'}</small><span class="px-own">${I.bx ? `<u>💗+${I.bx}</u>` : ''}<s>×${nf(n)}</s></span>${fb ? '<em class="px-full">배불러요</em>' : ''}</button>`; }).join('')}</div>`).join('')}
+      <p class="px-note">펫 용품은 <b>레스토랑 · 종합 공방 · 세공소</b>의 「🐾 펫 용품」 탭에서 만들어요. 포만감은 게임을 켜 둔 동안 1시간에 ${PETR.full.rate}씩 줄어요${petBuf(p, 'slow', now) ? ' (🧴 지금은 절반)' : ''}.</p>`;
+  } else if (tab === 'ab') {
+    body = `<p class="px-note top">고른 능력 하나가 <b>${Math.round(cy.dur)}초 켜짐 → ${Math.round(cy.cd)}초 쉼</b>을 되풀이해요. 포만감이 0이면 안 써요. 언제든 무료로 바꿀 수 있어요.</p>
+      <div class="px-abs">${PETR.abs.map(x => { const on = p.ab === x.id;
+        return `<button type="button" class="px-ab${on ? ' on' : ''}" data-x="${on ? 'noop' : 'ab:' + x.id}"><i>${x.i}</i><b>${x.n}</b><strong>+${petAbVal(x.id, blv, up)}%</strong><small>Lv.100 +${petAbVal(x.id, PETR.bond.max, up)}%</small>${x.d ? `<small class="d">${x.d}</small>` : ''}${on ? '<em>사용 중</em>' : ''}</button>`; }).join('')}</div>`;
+  } else if (tab === 'look') {
+    body = `<div class="px-looks">${PETR.looks.map(x => { const own = p.has.includes(x.id);
+        return `<button type="button" class="px-lk${x.id === p.cur ? ' on' : ''}${own ? '' : ' no'}" ${own ? `data-x="wear:${x.id}"` : 'disabled'}><canvas data-pet="${x.id}"></canvas><span>${own ? x.n : '???'}</span>${x.id === p.cur ? '<em>함께</em>' : ''}</button>`; }).join('')}</div>
+      <p class="px-note">가진 외형 ${p.has.length} / ${PETR.looks.length} · 누르면 바로 데리고 다녀요</p>
+      ${p.cur ? bbtn('wear:', '혼자 다니기', '', { wide: true }) : ''}${p.has.length ? '' : `<p class="pt-soon">아직 외형이 없어요. 🎁 뽑기 탭에서 처음 받은 선택권으로 골라 보세요!</p>`}`;
   } else {
-    body = `<div class="pt-card"><div class="pt-now${ph.on ? ' on' : ''}"><i class="dot"></i>${!p.cur ? '펫을 데리고 다니면 능력이 켜져요' : !p.ab ? '아래에서 능력을 골라 주세요' : ph.hungry ? '🍖 배고파서 능력을 안 써요 — 간식을 주세요' : ph.on ? `${PET_AB[p.ab].i} ${PET_AB[p.ab].n} +${petAbVal(p.ab, blv, up)}% 켜짐 · ${ph.always ? '늘 켜짐 ' : ''}${Math.ceil(ph.left)}초 남음` : `쉬는 중 · ${Math.ceil(ph.left)}초 뒤 켜짐`}</div>
-        <p class="muted">고른 능력 하나가 켜짐 ${Math.round(cy.dur)}초 → 쉼 ${Math.round(cy.cd)}초를 되풀이해요 (포만감이 있을 때만). 능력 수치는 친밀도 Lv.${blv} → ×${petNum(1 + blv / 100)}${up ? ' · 📿 목걸이 +20%' : ''}. 능력은 언제든 무료로 바꿀 수 있어요.</p></div>
-      <div class="pt-card"><h4>능력 <small>지금 → 친밀도 Lv.100</small></h4>${PETR.abs.map(x => { const on = p.ab === x.id;
-        return `<div class="pt-row${on ? ' on' : ''}"><i>${x.i}</i><span class="t"><b>${x.n} +${petAbVal(x.id, blv, up)}%</b><small>${x.d ? x.d + ' · ' : ''}Lv.100이면 +${petAbVal(x.id, PETR.bond.max, up)}%</small></span>
-          <span class="btns">${on ? bbtn('noop', '사용 중', '', { dis: true }) : bbtn('ab:' + x.id, '고르기', '')}</span></div>`; }).join('')}</div>`;
+    const left = PETR.looks.filter(x => !p.has.includes(x.id)).length;
+    body = `<div class="px-gc"><div class="px-g"><i>🎲</i><div><b>랜덤 뽑기</b><small>아직 없는 외형 중 하나</small></div><span>🎟️ ${p.gt | 0}장</span>${bbtn('gacha', '뽑기', '🎟️ 1', { main: true, dis: (p.gt | 0) < 1 || !left })}</div>
+        <div class="px-g"><i>💌</i><div><b>골라서 받기</b><small>원하는 외형을 골라요</small></div><span>💌 ${p.st | 0}장</span>${bbtn('pickopen', '고르기', '💌 1', { main: true, dis: (p.st | 0) < 1 || !left })}</div></div>
+      ${left ? `<p class="px-note">아직 없는 외형 ${left}개 · 뽑기권 · 선택권을 얻는 곳은 곧 생겨요 (처음 한 번 선택권 1장 선물)</p>` : '<p class="pt-soon">🎉 모든 외형을 모았어요!</p>'}`;
   }
-  const dev = me.admin ? `<div class="pt-card"><h4>🧪 시험 <small>관리자만 보여요</small></h4><div class="pt-dev"><button data-x="dev:gt">뽑기권 +5</button><button data-x="dev:st">선택권 +1</button><button data-x="dev:it">펫 용품 각 +5</button><button data-x="dev:f0">포만감 0</button><button data-x="dev:f100">포만감 100</button><button data-x="dev:l50">친밀도 Lv.50</button><button data-x="dev:l1">친밀도 Lv.1</button><button data-x="dev:d0">오늘 상한 초기화</button></div></div>` : '';
-  const pick = PTS.pop === 'pick' ? `<div class="pt-pop"><div class="pt-pc"><h4>💌 받을 외형 고르기 <small class="muted">아직 없는 외형만</small></h4><div class="pt-grid">${PETR.looks.filter(x => !p.has.includes(x.id)).map(x => `<button type="button" class="pt-lk" data-x="pick:${x.id}"><canvas data-pet="${x.id}"></canvas><span>${x.n}</span></button>`).join('')}</div>${bbtn('popx', '닫기', '')}</div></div>` : '';
-  const got = PTS.got && PET_BY[PTS.got] ? `<div class="pt-pop" data-x="gotx"><div class="pt-pc pt-rv"><span class="pt-burst"></span><canvas data-pet="${PTS.got}" data-big="1"></canvas><b>${PET_BY[PTS.got].i} ${PET_BY[PTS.got].n}</b><span class="muted">새 외형을 얻었어요!</span>${bbtn('gotx', '확인', '', { main: true })}</div></div>` : '';
-  bsOpen(b, { cls: 'ptx', tag: '함께 다니며 능력을 걸어 주는 펫', wal: ['gold'], tabs: PT_TABS, tab, live: tab === 'ab' || tab === 'aff', body: body + dev + pick + got,
+  const dev = me.admin ? `<details class="px-dev"><summary>🧪 시험 (관리자만)</summary><div class="pt-dev"><button data-x="dev:gt">뽑기권 +5</button><button data-x="dev:st">선택권 +1</button><button data-x="dev:it">펫 용품 각 +5</button><button data-x="dev:f0">포만감 0</button><button data-x="dev:f100">포만감 100</button><button data-x="dev:l50">친밀도 Lv.50</button><button data-x="dev:l1">친밀도 Lv.1</button><button data-x="dev:d0">오늘 상한 초기화</button></div></details>` : '';
+  const pick = PTS.pop === 'pick' ? `<div class="pt-pop"><div class="pt-pc"><h4>💌 받을 외형 고르기 <small class="muted">아직 없는 외형만</small></h4><div class="px-looks">${PETR.looks.filter(x => !p.has.includes(x.id)).map(x => `<button type="button" class="px-lk" data-x="pick:${x.id}"><canvas data-pet="${x.id}"></canvas><span>${x.n}</span></button>`).join('')}</div>${bbtn('popx', '닫기', '', { wide: true })}</div></div>` : '';
+  const info = PTS.info && PET_ITEM[PTS.info] ? (() => { const I = PET_ITEM[PTS.info], n = matQty(me, I.id), fb = I.full && full >= PETR.full.max; return `<div class="pt-pop" data-x="popx"><div class="pt-pc px-info2">${crIcon(I.id, 'px-ic big')}<b>${I.n}</b><p>${ptItemDesc(I)}${I.bx ? ` · 친밀도 +${I.bx}` : ''}</p><small>${!p.cur ? '펫을 데리고 다녀야 쓸 수 있어요' : fb ? '포만감이 가득이에요' : n ? '' : `가진 것이 없어요 · ${PT_WHERE[I.k]} 「🐾 펫 용품」 탭에서 만들어요`}</small>${bbtn('popx', '닫기', '', { wide: true })}</div></div>`; })() : '';
+  const got = PTS.got && PET_BY[PTS.got] ? `<div class="pt-pop" data-x="gotx"><div class="pt-pc pt-rv"><span class="pt-burst"></span><canvas data-pet="${PTS.got}" data-big="1"></canvas><b>${PET_BY[PTS.got].i} ${PET_BY[PTS.got].n}</b><span class="muted">새 외형을 얻었어요!</span>${bbtn('gotx', '확인', '', { main: true, wide: true })}</div></div>` : '';
+  bsOpen(b, { cls: 'ptx px', tag: '', wal: [], tabs: PT_TABS, tab, live: tab === 'care' || tab === 'ab', body: head + body + dev + pick + info + got,
     ready: el => requestAnimationFrame(() => el.querySelectorAll('canvas[data-pet]').forEach(cv => petTile(cv, cv.dataset.pet, cv.dataset.big ? .72 : .78))) },
     async x => {
       if (x === 'noop') return;
-      if (x === 'popx') { PTS.pop = null; return reopen(); }
+      if (x === 'popx') { PTS.pop = null; PTS.info = null; return reopen(); }
       if (x === 'gotx') { PTS.got = null; return reopen(); }
       if (x === 'pickopen') { PTS.pop = 'pick'; return reopen(); }
+      if (x.startsWith('pitinfo:')) { PTS.info = x.slice(8); return reopen(); }
       if (x.startsWith('wear:')) { const id = x.slice(5); if (id === (p.cur || '')) return; if (await petAct('/api/pet/wear', { id })) { toast(id ? `${PET_BY[id].i} ${PET_BY[id].n}가 함께해요` : '혼자 다녀요'); reopen(); } return; }
       if (x === 'gacha') { const j = await petAct('/api/pet/gacha', {}); if (j?.petGot) { PTS.got = j.petGot; sfx('levelup'); reopen(); } return; }
       if (x.startsWith('pick:')) { const id = x.slice(5); if (!(await ask(`${PET_BY[id].i} ${PET_BY[id].n}을(를) 외형 선택권 1장으로 받을까요?`, { ok: '받기' }))) return; const j = await petAct('/api/pet/pick', { id }); if (j?.petGot) { PTS.pop = null; PTS.got = j.petGot; sfx('levelup'); reopen(); } return; }
-      if (x.startsWith('use:')) { const id = x.slice(4), I = PET_ITEM[id], j = await petAct('/api/pet/use', { id }); if (j?.petUse) { const u = j.petUse; sfx(u.up ? 'levelup' : 'coin'); toast(`${I.i} ${I.n}을(를) 썼어요${I.full ? ` · 포만감 +${I.full}` : ''}${u.bx ? ` · 친밀도 +${u.bx}` : I.bx ? ' · 오늘 친밀도는 다 올렸어요' : ''}${u.up ? ` · 💗 친밀도 Lv.${u.up}!` : ''}`); reopen(); } return; }
+      if (x.startsWith('use:')) { const id = x.slice(4), I = PET_ITEM[id], j = await petAct('/api/pet/use', { id }); if (j?.petUse) { const u = j.petUse; sfx(u.up ? 'levelup' : 'coin'); toast(`${I.i} ${I.n}${I.full ? ` · 포만감 +${I.full}` : ''}${u.bx ? ` · 💗 +${u.bx}` : I.bx ? ' · 오늘 친밀도는 다 올렸어요' : ''}${u.up ? ` · 친밀도 Lv.${u.up}!` : ''}`); reopen(); } return; }
       if (x.startsWith('ab:')) { const id = x.slice(3); if (await petAct('/api/pet/ab', { id })) { toast(`${PET_AB[id].i} 능력을 「${PET_AB[id].n}」(으)로 바꿨어요`); reopen(); } return; }
       if (x.startsWith('dev:')) { const k = x.slice(4), body = { gt: { gt: 5 }, st: { st: 1 }, it: { it: 5 }, f0: { fu: 0 }, f100: { fu: 100 }, l50: { blv: 50 }, l1: { blv: 1 }, d0: { day0: 1 } }[k] || {}; if (await petAct('/api/pet/dev', body)) reopen(); return; }
     }, keep);
