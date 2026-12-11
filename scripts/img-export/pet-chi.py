@@ -1,10 +1,10 @@
 # 2026-12-11 사용자 그림: 블랙탄 치와와 6자세 (위: 기본 · 앉기 · 점프 / 아래: 시무룩 · 졸림 · 잠)
-# 원본 텍스쳐 템플릿/내 디자인2/펫 블랙탄 치와와.webp (배경 투명) → 덩어리마다 잘라 같은 배율로 + 바깥 검은 테두리 → assets/img/town/pet-chi-<자세>.webp
+# 원본 텍스쳐 템플릿/내 디자인2/펫 블랙탄 치와와.png (배경 투명) → 덩어리마다 잘라 같은 배율로 + 바깥 검은 테두리 → assets/img/town/pet-chi-<자세>.webp
 # 발 = 그림 아래 끝 · 가로 가운데 = 몸통 가운데. 모두 오른쪽을 보게 맞춤 (점프는 왼쪽을 보고 있어서 뒤집음). 찍히는 w/h는 game.html PET_ART에
 import json, numpy as np
 from PIL import Image, ImageFilter
 from scipy import ndimage
-SRC = '텍스쳐 템플릿/내 디자인2/펫 블랙탄 치와와.webp'
+SRC = '텍스쳐 템플릿/내 디자인2/펫 블랙탄 치와와.png'
 NAMES = ['idle', 'sit', 'jump', 'sad', 'sleepy', 'sleep']; FLIP = {'jump'}
 SC = .5; OUT = 7   # 줄이는 배율 · 바깥 테두리 두께(원본 픽셀)
 im = Image.open(SRC).convert('RGBA'); a = np.array(im)
