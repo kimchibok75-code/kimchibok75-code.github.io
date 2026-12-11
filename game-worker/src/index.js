@@ -2685,8 +2685,7 @@ async function admin(p, m, req, env, user, url) {
     await toRooms(env, { act: 'jump', start: j.start }); await done('jump', String(j.start));
     return json({ ok: true, start: j.start });
   }
-  if (m === 'POST' && p === '/api/admin/nrush') {   // 2026-12-11 🔢 넘버 러시: 지금부터 2분 모집 (개발자만 — 테스트 계정 또는 테스트 서버)
-    if (!isDev) fail(403, '넘버 러시는 아직 개발자만 열 수 있어요');
+  if (m === 'POST' && p === '/api/admin/nrush') {   // 2026-12-11 🔢 넘버 러시: 지금부터 2분 모집 (관리자 누구나 — 빙고 · 점프처럼, '바로 시작'만 개발자)
     const ku = await env.DB.prepare("SELECT c.* FROM characters c JOIN users u ON u.id = c.user_id WHERE u.nick = '김치복'").first();   // 진행자 = 김치복 캐릭터 (빙고와 같음)
     const res = await nrDO(env).fetch('https://nr/force', { method: 'POST', body: JSON.stringify({ host: ku ? { n: '김치복', ...lookRow(ku) } : null }) }), j = await res.json(); if (!res.ok) fail(400, j.error || '열 수 없어요');
     await toRooms(env, { act: 'nrush', start: j.start }); await done('nrush', String(j.start));
