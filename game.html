@@ -434,6 +434,14 @@ body.nrushing .actpad, body.nrushing .rcol, body.nrushing #questBox, body.nrushi
 .nr-log span { flex: none; display: flex; align-items: center; gap: 3px; height: 24px; padding: 0 8px; border-radius: 8px; background: var(--kl); font-size: 12px; font-weight: 800; white-space: nowrap; }
 .nr-log span b { font-size: 10.5px; color: #8a6d3b; } .nr-log span.up { color: #1f8a50; } .nr-log span.dn { color: #c22e2e; } .nr-log span.gold { color: #b06a00; }
 .nr-ic { background: radial-gradient(circle at 35% 30%, #e7d4ff, #9b5cff) !important; color: #3a1a6a !important; }
+/* 2026-12-12 사용자: PC에서 넘버 러시 판이 휴대폰 크기(440px)로 작게 보임 → 화면 크기에 맞춰 키움 (판 모양은 그대로, transform 확대) */
+@media (min-width: 761px) { .nrpanel { --nrz: 1.2; } }
+@media (min-width: 761px) and (min-height: 800px) { .nrpanel { --nrz: 1.35; } }
+@media (min-width: 1100px) and (min-height: 920px) { .nrpanel { --nrz: 1.55; } }
+@media (min-width: 761px) {
+  .nr-main { transform: translate(-50%, -50%) scale(var(--nrz)); max-height: calc((100% - 16px) / var(--nrz)); }
+  .nr-notes { transform: translateX(-50%) scale(var(--nrz)); transform-origin: 50% 0; }
+}
 @media (max-width: 360px) { .nr-fc { height: 66px; min-width: 50px; } .nr-fc.num { min-width: 80px; } .nr-fc .fr b { font-size: 32px; } .nr-main { padding: 12px; gap: 8px; } .nr-cards { gap: 6px; } .nr-card > b { font-size: 16px; } .nr-card > i { font-size: 26px; } .nr-card > small { font-size: 11px; } .nr-stat .big b { font-size: 28px; } .nr-rev .eqn { font-size: 38px; } .nr-ttl b { font-size: 18px; } }
 @media (prefers-reduced-motion: reduce) { .nr-rev .eqn.in, .nr-rev.keep .kv, .nr-note, .nr-card { animation: none !important; transition: none !important; } }
 /* 결과 창 */
