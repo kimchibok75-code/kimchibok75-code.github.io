@@ -454,13 +454,13 @@ body.nrushing .actpad, body.nrushing .rcol, body.nrushing #questBox, body.nrushi
 .nrr-graph { padding: 10px 12px 8px; border-radius: 14px; background: #f3ecdc; display: grid; gap: 2px; } .nrr-graph svg { width: 100%; height: 74px; display: block; }
 .nrr-graph .area { fill: #ffd36b66; } .nrr-graph .ln { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; } .nrr-graph circle { fill: #ffb52e; stroke: var(--ink); stroke-width: 1.2; vector-effect: non-scaling-stroke; } .nrr-graph circle.best { fill: #ff7a3d; }
 .nrr-graph .ax { display: flex; justify-content: space-between; font-size: 11px; color: #8a7a60; font-weight: 700; } .nrr-graph > small { font-size: 12.5px; font-weight: 800; color: #5a4632; text-align: center; margin-top: 2px; }
-.nrr-rds { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; } .nrr-rds.wide { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.nrr-rds > div { display: grid; justify-items: center; padding: 5px 2px; border-radius: 10px; background: var(--kl); min-width: 0; }
-.nrr-rds small { font-size: 10.5px; font-weight: 700; color: #8a6d3b; } .nrr-rds i { font-style: normal; font-size: 17px; line-height: 1.2; } .nrr-rds b { font-size: 13px; font-weight: 900; white-space: nowrap; } .nrr-rds u { text-decoration: none; font-size: 11px; color: #6b5a42; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.nrr-rds { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }   /* 2026-12-11 사용자: 라운드 기록 축약 — 한 칸 한 줄 */
+.nrr-rds span { display: flex; align-items: center; justify-content: center; gap: 2px; height: 28px; padding: 0 3px; border-radius: 8px; background: var(--kl); font-size: 12px; min-width: 0; white-space: nowrap; overflow: hidden; }
+.nrr-rds i { font-style: normal; font-size: 11px; flex: none; } .nrr-rds b.sm { font-size: 10px; letter-spacing: -.3px; } .nrr-rds b { font-size: 12px; font-weight: 900; overflow: hidden; text-overflow: ellipsis; }
 .nrr-rds .up b { color: #1f8a50; } .nrr-rds .dn b { color: #c22e2e; } .nrr-rds .gold b { color: #b06a00; }
 .nrr-foot { margin: 0; text-align: center; font-size: 12px; color: #8a7a60; }
 .nrr-go { width: 100%; min-height: 50px; font-size: 17px; }
-@media (max-width: 360px) { .nrr-rds { grid-template-columns: repeat(4, minmax(0, 1fr)); } .nrr-hero > div b { font-size: 28px; } }
+@media (max-width: 360px) { .nrr-rds span { font-size: 11px; } .nrr-rds b { font-size: 11px; } .nrr-hero > div b { font-size: 28px; } }
 /* 2026-12-11 사용자: 펫샵 휴대폰 기준 다시 (px-). 위 펫 카드 · 큰 누름 칸 · 2열 */
 .bs.px .bs-body { gap: 10px; }
 .px-head { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 6px 12px; align-items: center; padding: 12px; border-radius: 18px; background: linear-gradient(160deg, #fff6fb 0%, #f1e6ff 100%); border: 1.5px solid #e4d3f7; }
@@ -9281,7 +9281,7 @@ async function nrClaim(start) {
     ${rankHtml2}
     <section class="nrr-graph"><h5>점수 변화</h5><svg viewBox="0 0 ${W2} ${H2}" preserveAspectRatio="none" aria-hidden="true"><polygon points="${px(0)},${H2 - 8} ${line} ${px(pts.length - 1)},${H2 - 8}" class="area"/><polyline points="${line}" class="ln"/>${pts.map((v, i) => `<circle cx="${px(i).toFixed(1)}" cy="${py(v).toFixed(1)}" r="${i === bi ? 4.5 : 2.6}" class="${i === bi ? 'best' : ''}"/>`).join('')}</svg>
       <div class="ax"><span>시작</span><span>5R</span><span>10R</span></div>${best ? `<small>최고의 한 수: ${best.r}라운드 ${NR_KI[best.k]} ${best.o === '=' ? '확정' : nrOpTxt(best.o, best.v)}</small>` : ''}</section>
-    <section class="nrr-rds-w"><h5>라운드 기록</h5><div class="nrr-rds${h.some(q => q.t >= 1e5) ? ' wide' : ''}">${h.map(q => `<div class="k-${q.k} ${nrChg(q)}"><small>${q.r}R</small><i>${NR_KI[q.k]}</i><b>${q.o === '=' ? '확정' : nrOpTxt(q.o, q.v)}</b><u>${nf(q.t)}</u></div>`).join('')}</div></section>
+    <section class="nrr-rds-w"><h5>라운드 기록</h5><div class="nrr-rds">${h.map(q => `<span class="k-${q.k} ${nrChg(q)}" title="${q.r}라운드 → ${nf(q.t)}점"><i>${NR_KI[q.k]}</i>${(t => `<b class="${t.length > 5 ? 'sm' : ''}">${t}</b>`)(q.o === '=' ? '확정' : nrOpTxt(q.o, q.v))}</span>`).join('')}</div></section>
     <p class="nrr-foot">넘버 러시 ${r.plays}번 참여 · 1위 ${r.wins}번</p>
     <button class="btn main nrr-go" data-close>마을로</button></div>`);
 }
