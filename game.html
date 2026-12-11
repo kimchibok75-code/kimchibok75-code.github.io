@@ -18788,11 +18788,11 @@ function petStep(c, now) {
   P.wt = null; P.pz = 0;
   const h = P.tr[0], tx = h[1] + side * (GAP - 2), ty = h[2] + 3;
   const far = Math.hypot(c.x - P.x, c.y - P.y);
-  if (far > PET.far * T) {   // 너무 멀어짐 → 연기와 함께 옆으로
+  if (typeof P.k !== 'string' && far > PET.far * T) {   // 너무 멀어짐 → 연기와 함께 옆으로 (늑대만. 2026-12-11 펫샵 펫은 순간이동 없이 빨리 달려옴)
     wolfPoof(P.x, P.y); P.x = c.x + side * GAP; P.y = c.y + 3; P.tr = [[now, c.x, c.y]]; wolfPoof(P.x, P.y); P.mv = 0; return P;
   }
   const dx = tx - P.x, dy = ty - P.y, d = Math.hypot(dx, dy);
-  if (d > 4) { const sp = Math.min(d / dt, Math.max(170, (c.speed || 165) * 1.15) * (d > 3 * T ? 1.6 : 1)); P.x += dx / d * sp * dt; P.y += dy / d * sp * dt; P.mv = Math.min(1, P.mv + dt * 6); if (Math.abs(dx) > 2) P.dir = dx > 0 ? 1 : -1; }
+  if (d > 4) { const base = Math.max(170, (c.speed || 165) * 1.15), sp = Math.min(d / dt, typeof P.k === 'string' ? Math.max(base, d * 3.2) : base * (d > 3 * T ? 1.6 : 1));   /* 펫샵 펫: 멀수록 빨라짐 (거리 × 3.2/초) */ P.x += dx / d * sp * dt; P.y += dy / d * sp * dt; P.mv = Math.min(1, P.mv + dt * 6); if (Math.abs(dx) > 2) P.dir = dx > 0 ? 1 : -1; }
   else { P.mv = Math.max(0, P.mv - dt * 5); if (P.mv < .2) P.dir = c.dir || P.dir; }
   return P;
 }
