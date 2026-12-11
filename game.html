@@ -7512,7 +7512,8 @@ function renderZone(a, now) {
   const [lx, ly] = fish ? [5 * T, 9.4 * T] : [1.6 * T, 7.6 * T];
   ctx.strokeText('← 마을', lx, ly); ctx.fillText('← 마을', lx, ly);
   items.push({ y: me.y, f: () => drawCharC(me, me.x, me.y + 6, clock + (me.seed || 0)) });
-  if (!fish) petPush(items, [me], () => true, now);   /* 2026-12-11 햇살 밭에서도 펫이 따라옴 (강바만은 배 위라 안 데려감) */
+  PET.box = fish ? { x0: SEA_BOAT.x0 * T + 10, x1: SEA_BOAT.x1 * T - 10, y0: SEA_BOAT.y0 * T + 10, y1: SEA_BOAT.y1 * T - 2 } : null;   /* 2026-12-11 강바만은 나룻배 위에 태움 */
+  petPush(items, [me], () => true, now); PET.box = null;
   items.sort((p, q) => p.y - q.y).forEach(o => o.f());
   drawTool(); if (fish) { drawRods([me], now); } else drawSunGlow(now, WP, HP);
   nameTag(me, now); drawSpaceHint(now); drawTownFloats();
@@ -18763,13 +18764,14 @@ function wolfSheet() {
     }));
 }
 document.addEventListener('click', e => { if (e.target.closest?.('[data-wolfpick]')) wolfSheet(); });
-const PET = { h: 36, lag: .42, far: 6.5, fx: [] };   // h = 그림 높이(캐릭터 절반쯤), lag = 몇 초 전 내 자리를 따라감, far = 이 칸보다 멀면 순간이동
+const PET = { h: 36, lag: .42, far: 6.5, fx: [], box: null };   // h = 그림 높이(캐릭터 절반쯤), lag = 몇 초 전 내 자리를 따라감, far = 이 칸보다 멀면 순간이동
 function wolfPoof(x, y) { PET.fx.push({ x, y, t: performance.now() }); }
 // c = 나 또는 다른 사람. 매 장면 늑대 자리를 옮기고 그리기 목록에 넣음
 function petStep(c, now) {
   const k = c === me ? (myPetK() || wolfPetOf(me)) : ((!PETR.dev || TEST_SRV) && c.pk?.k && PET_BY[c.pk.k] ? 'p:' + c.pk.k : 0) || (c.wolf | 0);   /* 2026-12-11 펫샵 펫이 와일드헌터 늑대보다 먼저 (데리고 다니는 펫이 있으면 늑대 대신) */   /* 공개 전엔 진짜 사이트에서 남의 펫 안 그림 */   /* 2026-12-11 펫샵 펫 = 'p:외형', 다른 사람 펫도 보임 */
   if (!k || c.hunt) { c.pet = null; return null; }
-  let P = c.pet; const side = (c.dir || 1) > 0 ? -1 : 1, GAP = typeof k === 'string' ? 34 : 20;   /* 2026-12-11 펫샵 펫은 캐릭터와 더 떨어져서 (얼굴에 붙어 보였음) */
+  let P = c.pet, side = (c.dir || 1) > 0 ? -1 : 1; const GAP = typeof k === 'string' ? 34 : 20, BX = PET.box;
+  if (BX && (c.x + side * GAP < BX.x0 || c.x + side * GAP > BX.x1)) side = -side;   /* 2026-12-11 배 위: 배 끝이면 반대쪽에 */   /* 2026-12-11 펫샵 펫은 캐릭터와 더 떨어져서 (얼굴에 붙어 보였음) */
   if (!P || P.k !== k || P.room !== (c.room || 0)) { const fresh = !P; P = c.pet = { k, x: c.x + side * GAP, y: c.y + 3, dir: c.dir || 1, tr: [], last: now, mv: 0, room: c.room || 0 }; if (!fresh) wolfPoof(P.x, P.y); }
   P.nm = typeof P.k === 'string' ? (c === me ? LIFE()?.pet?.nm : c.pk?.n) || '' : ''; P.mine = c === me;   /* 2026-12-11 펫 이름 (펫 밑에) */
   const dt = Math.min(.1, (now - P.last) / 1000); P.last = now;
@@ -18796,6 +18798,7 @@ function petStep(c, now) {
   const dx = tx - P.x, dy = ty - P.y, d = Math.hypot(dx, dy);
   if (d > 4) { const base = Math.max(170, (c.speed || 165) * 1.15), sp = Math.min(d / dt, typeof P.k === 'string' ? Math.max(base, d * 3.2) : base * (d > 3 * T ? 1.6 : 1));   /* 펫샵 펫: 멀수록 빨라짐 (거리 × 3.2/초) */ P.x += dx / d * sp * dt; P.y += dy / d * sp * dt; P.mv = Math.min(1, P.mv + dt * 6); if (Math.abs(dx) > 2) P.dir = dx > 0 ? 1 : -1; }
   else { P.mv = Math.max(0, P.mv - dt * 5); if (P.mv < .2) P.dir = c.dir || P.dir; }
+  if (BX) { P.x = Math.max(BX.x0, Math.min(BX.x1, P.x)); P.y = Math.max(BX.y0, Math.min(BX.y1, P.y)); }   /* 배 밖(바다)으로 안 나감 */
   return P;
 }
 // 그리기 목록에 늑대 넣기 (renderTown·renderDong·renderJobc)
