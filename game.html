@@ -20049,8 +20049,8 @@ window.furnTrim = im => { const k = im.dataset.ft; if (!k) return; im.removeAttr
     if (x1 < 0) { FTRIM.set(k, ''); return; } const cw = x1 - x0 + 1, ch = y1 - y0 + 1, S = Math.max(cw, ch), o = document.createElement('canvas'); o.width = o.height = S; o.getContext('2d').drawImage(c, x0, y0, cw, ch, (S - cw) / 2, (S - ch) / 2, cw, ch);
     const u = o.toDataURL('image/webp'); FTRIM.set(k, u); im.src = u; } catch { FTRIM.set(k, ''); } };
 const furnIco = (id, cls) => { const f = furnImg(id), u = FTRIM.get(f); return u ? `<img class="${cls || 'mt-ic'}" src="${u}" alt="">` : `<img class="${cls || 'mt-ic'}" src="assets/img/town/${f}?v=__BUILD__" alt="" data-ft="${f}" onload="furnTrim(this)" onerror="this.style.visibility='hidden'">`; };
-const crIcon = (id, cls) => (id === 'ldish' ? `<span class="${cls || 'mt-ic'} ld-qi">🌟</span>` : FOOD_BY[id] || MAT_BY[id]?.phase === 3 ? (FOOD_BY[id]?.big ? `<span class="fd-bw"><img class="${cls || 'mt-ic'}" src="assets/img/town/item-${FOOD_BY[id].big}.webp?v=__BUILD__" alt="" onerror="this.style.visibility='hidden'"><i class="fd-big" title="대용량">대</i></span>` : `<img class="${cls || 'mt-ic'}" src="assets/img/town/item-${id}.webp?v=__BUILD__" alt="" onerror="this.style.visibility='hidden'">`) : FURN_BY_H[id] ? furnIco(id, cls) : ACC_BY_C[id] ? accImg(id, cls) : matImg(id, cls));
-const crName = id => (id === 'gold' ? '골드' : id === 'ldish' ? '전설 요리' : FOOD_BY[id]?.n || FURN_BY_H[id]?.n || ACC_BY_C[id]?.n || MAT_BY[id]?.n || RES[id]?.n || id);
+const crIcon = (id, cls) => (PET_ITEM[id] ? `<img class="${cls || 'mt-ic'}" src="assets/img/town/item-${id}.webp?v=__BUILD__" alt="">` : id === 'ldish' ?   /* 2026-12-11 펫 용품 (화면 쪽 MAT_BY에는 없음 — game-craft가 고치는 건 다른 사본) */ `<span class="${cls || 'mt-ic'} ld-qi">🌟</span>` : FOOD_BY[id] || MAT_BY[id]?.phase === 3 ? (FOOD_BY[id]?.big ? `<span class="fd-bw"><img class="${cls || 'mt-ic'}" src="assets/img/town/item-${FOOD_BY[id].big}.webp?v=__BUILD__" alt="" onerror="this.style.visibility='hidden'"><i class="fd-big" title="대용량">대</i></span>` : `<img class="${cls || 'mt-ic'}" src="assets/img/town/item-${id}.webp?v=__BUILD__" alt="" onerror="this.style.visibility='hidden'">`) : FURN_BY_H[id] ? furnIco(id, cls) : ACC_BY_C[id] ? accImg(id, cls) : matImg(id, cls));
+const crName = id => (PET_ITEM[id] ? PET_ITEM[id].n : id === 'gold' ? '골드' : id === 'ldish' ? '전설 요리' : FOOD_BY[id]?.n || FURN_BY_H[id]?.n || ACC_BY_C[id]?.n || MAT_BY[id]?.n || RES[id]?.n || id);
 const qTag = q => (q ? `<span class="cr-q" style="--qc:${QCOL[q]}">${QUAL_BY[q]?.n || q}</span>` : '');
 const crTime = s => (s >= 3600 ? `${Math.floor(s / 3600)}시간 ${Math.floor(s % 3600 / 60)}분` : s >= 60 ? `${Math.floor(s / 60)}분 ${s % 60}초` : `${s}초`);
 async function crLoadAcc() { const j = await api('/api/acc').catch(e => ({ err: e.message })); CRS.furn = (j.items || []).filter(x => FURN_BY_H[x.tpl]); CRS.acc = j.items ? { ...j, items: j.items.filter(x => !FURN_BY_H[x.tpl] && !/^(ld_|lg[fc]_)/.test(x.tpl)) } : j; }   // 2026-11-25 가구는 장신구 창에서 뺌 (같은 mk_items)
@@ -21081,7 +21081,7 @@ async function crAccAct(a, v, w) {
     const j = await act('/api/acc/dismantle', { uuid: v }); if (j) { toast(`🔨 분해했어요 ${Object.entries(j.back || {}).map(([id, q]) => `${crName(id)} +${q}`).join(' · ')}`); CRS.acc = null; } return reopen?.(); }
 }
 // 2026-11-25 새 재료를 얻었을 때: 머리 위 아이콘 + 기록 (보스 · 희귀는 토스트)
-const matImg = (id, cls = 'mt-ic') => FOOD_BY[id]?.big ? crIcon(id, cls) : `<img class="${cls}" src="assets/img/town/${RES[id] ? 'item-' + id : (MAT_BY[id]?.img || id + '.webp').replace('.webp', '')}.webp?v=__BUILD__" alt="">`;   // 2026-11-25 목재 · 석재도 사용자 그림 (item-wood · item-stone)
+const matImg = (id, cls = 'mt-ic') => FOOD_BY[id]?.big || PET_ITEM[id] ? crIcon(id, cls) : `<img class="${cls}" src="assets/img/town/${RES[id] ? 'item-' + id : (MAT_BY[id]?.img || id + '.webp').replace('.webp', '')}.webp?v=__BUILD__" alt="">`;   // 2026-11-25 목재 · 석재도 사용자 그림 (item-wood · item-stone)
 function matShow(map, float = true, pre = '💎') {
   if (!map) return; for (const [id, n] of Object.entries(map)) { const m = MAT_BY[id]; if (!m || !(n > 0)) continue;
     if (float && !$('#app').hidden) townFloat(me.x - 18, me.y - 74, `💎 ${m.n} +${n}`, '#ffe9a8');
@@ -23276,7 +23276,7 @@ const PT_TABS = [['care', '🍖 돌보기'], ['ab', '✨ 능력'], ['look', '�
 const PT_BF = { dur: '능력이 켜져 있는 시간 +20%', cd: '능력이 쉬는 시간 −20%', slow: '포만감이 절반만 줄어요', up: '능력 수치 +20%', always: '능력이 쉬지 않고 계속 켜져 있어요' };   /* 2026-12-11 사용자: 몇 분 동안인지 분명하게 */
 const PT_WHERE = { snack: '레스토랑', toy: '종합 공방', care: '세공소', deco: '세공소', train: '종합 공방' };
 const PT_GROUP = [['🍖 간식', ['snack']], ['🧸 놀이 · 손질', ['toy', 'care', 'deco', 'train']]];
-const ptLeft = ms => ms >= 3600e3 ? `${Math.floor(ms / 3600e3)}시간 ${Math.floor(ms % 3600e3 / 60e3)}분` : ms >= 60e3 ? `${Math.floor(ms / 60e3)}분` : `${Math.ceil(ms / 1000)}초`;
+const ptLeft = ms => ms >= 3600e3 ? `${Math.floor(ms / 3600e3)}시간${Math.floor(ms % 3600e3 / 60e3) ? ` ${Math.floor(ms % 3600e3 / 60e3)}분` : ''}` : ms >= 60e3 ? `${Math.floor(ms / 60e3)}분` : `${Math.ceil(ms / 1000)}초`;
 function ptItemDesc(I) { const a = []; if (I.full) a.push(`포만감 +${I.full}`); if (I.bf) a.push(`${ptLeft(I.bf[1] * 1000)} 동안 ${PT_BF[I.bf[0]]}`); return a.join(' · '); }
 async function petAct(path, body) { if (PTS.busy) return null; PTS.busy = true; try { return await act(path, body); } finally { PTS.busy = false; } }
 async function petSheet(b, keep) {
