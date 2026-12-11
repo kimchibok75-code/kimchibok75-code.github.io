@@ -2893,6 +2893,9 @@ export const PET_ITEM = Object.fromEntries(PET.items.map(x => [x.id, x]));
 export const PET_SNACK = PET_ITEM;   // 예전 이름
 export const petLifeSum = c => c.life?.lx?.s || 0;
 export const petReq = c => (c.lv || 1) >= PET.lv || petLifeSum(c) >= PET.life;
+export const PET_NAME_MAX = 8;   // 2026-12-11 펫 이름 글자 수
+// 다른 사람에게 보일 펫 = { k: 외형, n: 이름 } (데리고 다니는 펫이 있을 때만, 없으면 0)
+export const petLookOf = c => { const p = c?.life?.pet; return p?.cur && PET_BY[p.cur] ? { k: p.cur, n: typeof p.nm === 'string' ? p.nm.slice(0, PET_NAME_MAX) : '' } : 0; };
 export const petOk = (c, adm) => petReq(c) && (!PET.dev || !!adm);
 export const petOf = c => c.life?.pet || null;
 export const petFloor = () => 0;

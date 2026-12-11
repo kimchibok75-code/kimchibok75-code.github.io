@@ -463,6 +463,7 @@ body.nrushing .actpad, body.nrushing .rcol, body.nrushing #questBox, body.nrushi
 @media (max-width: 360px) { .nrr-rds span { font-size: 11px; } .nrr-rds b { font-size: 11px; } .nrr-hero > div b { font-size: 28px; } }
 /* 2026-12-11 사용자: 펫샵 휴대폰 기준 다시 (px-). 위 펫 카드 · 큰 누름 칸 · 2열 */
 .bs.px .bs-body { gap: 10px; }
+.px-nm { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; } .px-kind { font-size: 11px; font-weight: 700; color: #8a6d8a; } .px-ren { margin-left: auto; padding: 3px 9px; border-radius: 99px; border: 1.5px solid #d8c2d8; background: #fff; font: inherit; font-size: 11.5px; font-weight: 800; color: #6b4a6b; cursor: pointer; min-height: 28px; }
 .px-head { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 6px 12px; align-items: center; padding: 12px; border-radius: 18px; background: linear-gradient(160deg, #fff6fb 0%, #f1e6ff 100%); border: 1.5px solid #e4d3f7; }
 .px-pic { position: relative; width: 92px; height: 92px; border-radius: 22px; background: radial-gradient(circle at 50% 64%, #fff 0, #ead9ff 75%); display: grid; place-items: center; }
 .px-pic canvas { width: 92px; height: 92px; } .px-pic > i { font-style: normal; font-size: 40px; opacity: .45; }
@@ -4772,7 +4773,7 @@ import { DW, DH, DONG_NAME, dTileAt, dSolid, dSoft, DTREES, DBENCH, DGATE, DSPAW
 
 import * as GRX from './assets/js/game-rules.js?v=__BUILD__';
 import { raidSkip } from './assets/js/game-rules.js?v=__BUILD__';   // 2026-12-02 21시 레이드 없음   // 2026-12-02 생활 효과 상세 칸
-import { PET as PETR, PET_BY, PET_AB, PET_ITEM, petReq, petOk, petLifeSum, petCycle, petPhase, petAbVal, petLv, petNeed, petDayLeft, petFull, petBuf, PET_TOTAL } from './assets/js/game-rules.js?v=__BUILD__';   // 2026-12-04 🐾 펫샵
+import { PET as PETR, PET_BY, PET_AB, PET_ITEM, PET_NAME_MAX, petLookOf, petReq, petOk, petLifeSum, petCycle, petPhase, petAbVal, petLv, petNeed, petDayLeft, petFull, petBuf, PET_TOTAL } from './assets/js/game-rules.js?v=__BUILD__';   // 2026-12-04 🐾 펫샵
 import * as GLX from './assets/js/game-life.js?v=__BUILD__';
 import * as GLGX from './assets/js/game-legend.js?v=__BUILD__';
 // 2026-11-24 👥 분신 시험 (아래 "분신 시험" 블록 설명). 어디서나 먼저 쓸 수 있게 맨 위에
@@ -5917,7 +5918,7 @@ function stepChar(ch, dt) {
 // ───────── 다른 유저 (실시간: 서버의 마을 방에서 받아 옴) ─────────
 let people = [];
 function mkPerson(d) {
-  return { id: d.id, name: d.n, adm: d.adm, acc: d.acc || null, lsk: d.lsk || {}, lv: d.lv, title: d.title, badge: d.badge || "", tagc: d.tagc || '', aura: d.aura ?? null, wolf: d.wolf | 0, intro: d.intro, face: d.face, body: d.body, eyes: d.eyes, hat: d.hat, hair: d.hair, hairC: d.hairC, hatHair: d.hatHair !== false, suit: d.suit || '', wsk: d.wsk || {}, equip: d.equip || {}, cls: d.cls || 'sword', enh: d.enh || {},
+  return { id: d.id, name: d.n, adm: d.adm, acc: d.acc || null, lsk: d.lsk || {}, lv: d.lv, title: d.title, badge: d.badge || "", tagc: d.tagc || '', aura: d.aura ?? null, wolf: d.wolf | 0, pk: d.pet || 0, intro: d.intro, face: d.face, body: d.body, eyes: d.eyes, hat: d.hat, hair: d.hair, hairC: d.hairC, hatHair: d.hatHair !== false, suit: d.suit || '', wsk: d.wsk || {}, equip: d.equip || {}, cls: d.cls || 'sword', enh: d.enh || {},
     x: d.tx ?? d.x, y: d.ty ?? d.y, path: [], seed: (d.id % 17) * .37, speed: 195, hunt: !!d.hunt, au: !!d.au, sv: !!d.sv, dance: d.dn ? performance.now() - (d.id % 7) * 300 : 0, dk: d.dn === 2 ? 'break' : '', room: d.room || 0, sit: -1, sp: d.sp ?? -1, bubble: null, emote: null };
 }
 const personOf = id => people.find(p => p.id === id);
@@ -16375,6 +16376,21 @@ function askNum(msg, { title = '', ok = '확인', value = '', min = 1, max = 1e1
     addEventListener('keydown', key, true); document.body.append(el); inp.focus(); inp.select();
   });
 }
+// 2026-12-11 글자 입력 창 (펫 이름 등): 확인 → 글자 (빈 글자도), 취소 → null
+function askText(msg, { title = '', ok = '확인', value = '', max = 8, ph = '' } = {}) {
+  return new Promise(res => {
+    const el = document.createElement('div'); el.className = 'askbox';
+    el.innerHTML = `<div class="ask-card" role="alertdialog" aria-modal="true">${title ? '<h4></h4>' : ''}<p></p><input type="text" class="mk2-in" style="width:100%;margin:8px 0 2px;font-size:calc(16px * var(--fs))" maxlength="${max}" autocomplete="off"><small class="askn-w" style="display:block;min-height:1.2em;color:#8a7a60"></small><div class="ask-btns"><button type="button" class="btn" data-a="0">취소</button><button type="button" class="btn main" data-a="1"></button></div></div>`;
+    if (title) el.querySelector('h4').textContent = title; el.querySelector('p').textContent = msg; el.querySelector('[data-a="1"]').textContent = ok;
+    const inp = el.querySelector('input'), cnt = el.querySelector('.askn-w'); inp.value = value; inp.placeholder = ph;
+    const sync = () => { cnt.textContent = `${[...inp.value].length} / ${max}글자`; }; sync();
+    const done = v => { removeEventListener('keydown', key, true); el.remove(); sfx(v != null ? 'click' : 'close'); res(v); };
+    const key = e => { if (e.key === 'Escape') { e.stopImmediatePropagation(); e.preventDefault(); return done(null); } if (e.key === 'Enter' && !e.isComposing) { e.stopImmediatePropagation(); e.preventDefault(); done(inp.value.trim()); } };
+    inp.addEventListener('input', sync);
+    el.addEventListener('click', e => { const b = e.target.closest?.('[data-a]'); if (b) done(b.dataset.a === '1' ? inp.value.trim() : null); else if (e.target === el) done(null); });
+    addEventListener('keydown', key, true); document.body.append(el); inp.focus(); inp.select();
+  });
+}
 function closeModal() { itipShow(null); $('#jwTip')?.setAttribute('hidden', ''); if (!modal.hidden) sfx('close'); modal.hidden = true; sheet.innerHTML = ''; modalHtml = ''; reopen = null; modalLeave = null; }
 // 2026-11-26 닫기 전에 물어보기 (집 꾸미기처럼 저장 안 한 변경이 있는 창): modalLeave = async () => true면 닫음. ✕ · 바깥 누르기 · Esc가 여기를 거침
 async function modalTryClose() { if (modalLeave && !(await modalLeave())) return; closeModal(); }
@@ -18749,10 +18765,11 @@ const PET = { h: 36, lag: .42, far: 6.5, fx: [] };   // h = 그림 높이(캐릭
 function wolfPoof(x, y) { PET.fx.push({ x, y, t: performance.now() }); }
 // c = 나 또는 다른 사람. 매 장면 늑대 자리를 옮기고 그리기 목록에 넣음
 function petStep(c, now) {
-  const k = c === me ? (wolfPetOf(me) || myPetK()) : c.wolf | 0;   /* 2026-12-04 펫샵 펫 = 'p:외형' (나에게만 보임) */
+  const k = c === me ? (wolfPetOf(me) || myPetK()) : (c.wolf | 0) || (c.pk?.k && PET_BY[c.pk.k] ? 'p:' + c.pk.k : 0);   /* 2026-12-11 펫샵 펫 = 'p:외형', 다른 사람 펫도 보임 */
   if (!k || c.hunt) { c.pet = null; return null; }
   let P = c.pet; const side = (c.dir || 1) > 0 ? -1 : 1;
   if (!P || P.k !== k || P.room !== (c.room || 0)) { const fresh = !P; P = c.pet = { k, x: c.x + side * 20, y: c.y + 3, dir: c.dir || 1, tr: [], last: now, mv: 0, room: c.room || 0 }; if (!fresh) wolfPoof(P.x, P.y); }
+  P.nm = typeof P.k === 'string' ? (c === me ? LIFE()?.pet?.nm : c.pk?.n) || '' : ''; P.mine = c === me;   /* 2026-12-11 펫 이름 (펫 밑에) */
   const dt = Math.min(.1, (now - P.last) / 1000); P.last = now;
   P.tr.push([now, c.x, c.y]); while (P.tr.length > 2 && P.tr[1][0] < now - PET.lag * 1000) P.tr.shift();
   // 주인이 가만히 있으면(1.2초) 둘레를 알아서 어슬렁 (2026-11-23 사용자): 2.5칸 안 아무 데로 천천히 → 잠깐 멈춤 → 또
@@ -18782,9 +18799,16 @@ function petStep(c, now) {
 function petPush(list, chars, vis, now) {
   for (const c of chars) { const P = petStep(c, now); if (P && vis(P.x, P.y)) list.push({ y: P.y - 1, f: () => typeof P.k === 'string' ? petWalkDraw(P, clock) : jfxPet(ctx, P.k, P.x, P.y + 4, PET.h, P.dir, P.mv > .2, GFX_LOW && P.mv <= .2 ? 0 : clock + (c.seed || 0)) }); }
 }
+function petNameTag(P) {   // 2026-12-11 펫 이름표: 펫 발밑, 작은 흰 글씨 + 진한 테두리
+  ctx.save(); ctx.font = '800 10px "IBM Plex Sans KR", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  const y = P.y + 9, w = ctx.measureText(P.nm).width + 10;
+  ctx.fillStyle = P.mine ? 'rgba(255,236,170,.92)' : 'rgba(255,252,244,.88)'; ctx.beginPath(); ctx.roundRect(P.x - w / 2, y - 1, w, 14, 7); ctx.fill();
+  ctx.fillStyle = '#3a2a1e'; ctx.fillText(P.nm, P.x, y + 1); ctx.restore();
+}
 function petWalkDraw(P, t) {   // 2026-12-04 펫샵 펫 (능력이 켜져 있으면 머리 위 반짝임)
   const id = P.k.slice(2); drawPetLook(ctx, id, P.x, P.y + 4, 30, t, P.dir, P.mv > .2);
-  const p = petMine(); if (p && petPhase(p).on && !GFX_LOW) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 3; i++) { const a = t * 2 + i * 2.09; ctx.fillStyle = 'rgba(255,200,250,.8)'; ctx.beginPath(); ctx.arc(P.x + Math.cos(a) * 12, P.y - 30 + Math.sin(a) * 4, 1.8, 0, 7); ctx.fill(); } ctx.restore(); }
+  if (P.nm) petNameTag(P);
+  const p = P.mine && petMine(); if (p && petPhase(p).on && !GFX_LOW) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 3; i++) { const a = t * 2 + i * 2.09; ctx.fillStyle = 'rgba(255,200,250,.8)'; ctx.beginPath(); ctx.arc(P.x + Math.cos(a) * 12, P.y - 30 + Math.sin(a) * 4, 1.8, 0, 7); ctx.fill(); } ctx.restore(); }
 }
 function drawPetFx(now) {
   if (GFX_LOW) { PET.fx.length = 0; return; }
@@ -23228,7 +23252,7 @@ async function petSheet(b, keep) {
   const st = !p.cur ? ['off', '펫과 함께 다니면 능력이 켜져요'] : !p.ab ? ['off', '✨ 능력 탭에서 능력을 골라 주세요'] : ph.hungry ? ['hungry', '🍖 배고파서 능력을 안 써요'] : ph.on ? ['on', `${PET_AB[p.ab].i} ${PET_AB[p.ab].n} +${petAbVal(p.ab, blv, up)}% · ${ph.always ? '늘 켜짐 ' : ''}${Math.ceil(ph.left)}초`] : ['rest', `${PET_AB[p.ab].i} 쉬는 중 · ${Math.ceil(ph.left)}초 뒤 켜짐`];
   const head = `<div class="px-head${p.cur ? '' : ' none'}">
       <div class="px-pic">${p.cur ? `<canvas data-pet="${p.cur}"></canvas>` : '<i>🐾</i>'}<em>Lv.${blv}</em></div>
-      <div class="px-info"><b class="px-nm">${L ? `${L.i} ${L.n}` : '함께하는 펫 없음'}</b>
+      <div class="px-info"><b class="px-nm">${L ? `${L.i} ${p.nm ? esc(p.nm) : L.n}${p.nm ? `<small class="px-kind">${L.n}</small>` : ''}<button type="button" class="px-ren" data-x="pname" aria-label="이름 짓기">✏️ ${p.nm ? '이름 바꾸기' : '이름 짓기'}</button>` : '함께하는 펫 없음'}</b>
         <div class="px-bar bond"><span>💗 친밀도</span><div><i style="width:${bp}%"></i></div><small>${mx ? 'MAX' : `${nf(p.bx || 0)}/${nf(need)}`}</small></div>
         <div class="px-bar full${full <= 0 ? ' empty' : ''}"><span>🍖 포만감</span><div><i style="width:${fp}%"></i></div><small>${Math.floor(full)}</small></div></div>
       <div class="px-st ${st[0]}"><i></i>${st[1]}</div></div>`;
@@ -23266,10 +23290,14 @@ async function petSheet(b, keep) {
       if (x === 'gotx') { PTS.got = null; return reopen(); }
       if (x === 'pickopen') { PTS.pop = 'pick'; return reopen(); }
       if (x.startsWith('pitinfo:')) { PTS.info = x.slice(8); return reopen(); }
-      if (x.startsWith('wear:')) { const id = x.slice(5); if (id === (p.cur || '')) return; if (await petAct('/api/pet/wear', { id })) { toast(id ? `${PET_BY[id].i} ${PET_BY[id].n}가 함께해요` : '혼자 다녀요'); reopen(); } return; }
+      if (x.startsWith('wear:')) { const id = x.slice(5); if (id === (p.cur || '')) return; if (await petAct('/api/pet/wear', { id })) { toast(id ? `${PET_BY[id].i} ${PET_BY[id].n}가 함께해요` : '혼자 다녀요'); netSend({ t: 'look' }); reopen(); } return; }
       if (x === 'gacha') { const j = await petAct('/api/pet/gacha', {}); if (j?.petGot) { PTS.got = j.petGot; sfx('levelup'); reopen(); } return; }
       if (x.startsWith('pick:')) { const id = x.slice(5); if (!(await ask(`${PET_BY[id].i} ${PET_BY[id].n}을(를) 외형 선택권 1장으로 받을까요?`, { ok: '받기' }))) return; const j = await petAct('/api/pet/pick', { id }); if (j?.petGot) { PTS.pop = null; PTS.got = j.petGot; sfx('levelup'); reopen(); } return; }
       if (x.startsWith('use:')) { const id = x.slice(4), I = PET_ITEM[id], j = await petAct('/api/pet/use', { id }); if (j?.petUse) { const u = j.petUse; sfx(u.up ? 'levelup' : 'coin'); toast(`${I.i} ${I.n}${I.full ? ` · 포만감 +${I.full}` : ''}${u.bx ? ` · 💗 +${u.bx}` : I.bx ? ' · 오늘 친밀도는 다 올렸어요' : ''}${u.up ? ` · 친밀도 Lv.${u.up}!` : ''}`); reopen(); } return; }
+      if (x === 'pname') {   // 2026-12-11 펫 이름 짓기
+        const n = await askText(`${PET_BY[p.cur]?.n || '펫'}의 이름을 지어 주세요. 펫 밑에 보이고 다른 사람도 볼 수 있어요 (비우면 이름 없음)`, { title: '✏️ 펫 이름', ok: '정하기', value: p.nm || '', max: PET_NAME_MAX, ph: `최대 ${PET_NAME_MAX}글자` });
+        if (n == null) return; if (await petAct('/api/pet/name', { n })) { toast(n ? `🐾 이름을 「${n}」(으)로 정했어요` : '🐾 이름을 지웠어요'); netSend({ t: 'look' }); reopen(); } return;
+      }
       if (x.startsWith('ab:')) { const id = x.slice(3); if (await petAct('/api/pet/ab', { id })) { toast(`${PET_AB[id].i} 능력을 「${PET_AB[id].n}」(으)로 바꿨어요`); reopen(); } return; }
       if (x.startsWith('dev:')) { const k = x.slice(4), body = { gt: { gt: 5 }, st: { st: 1 }, it: { it: 5 }, f0: { fu: 0 }, f100: { fu: 100 }, l50: { blv: 50 }, l1: { blv: 1 }, d0: { day0: 1 } }[k] || {}; if (await petAct('/api/pet/dev', body)) reopen(); return; }
     }, keep);
@@ -24471,7 +24499,7 @@ function onNet(m) {
   else if (m.t === 'mv') { const p = personOf(m.id); if (p && Array.isArray(m.p)) netRecv(p, m.p); }
   else if (m.t === 'tool') { const p = personOf(m.id); if (p) { p.tool = ['axe', 'pick', 'hoe'].includes(m.k) ? m.k : null; p.toolAt = p.tool ? performance.now() : 0; } }   // 2026-12-02 다른 사람의 채집 도구
   else if (m.t === 'atk') { const p = personOf(m.id); if (p && RD?.sa && p.room === SAUNAR) { if (m.a === 4) saPourFx(p); } else if (p && shown(p) && Number.isFinite(m.a) && m.a !== 4) townAtk(p, m.a); }   // 2026-11-28 사우나 물 붓기 (a: 4)
-  else if (m.t === 'look') { const p = personOf(m.p.id), d = m.p; if (p) Object.assign(p, { acc: d.acc || null, lv: d.lv, title: d.title, badge: d.badge || "", tagc: d.tagc || '', aura: d.aura ?? null, wolf: d.wolf | 0, intro: d.intro, face: d.face, body: d.body, eyes: d.eyes, hat: d.hat, hair: d.hair, hairC: d.hairC, hatHair: d.hatHair !== false, suit: d.suit || '', wsk: d.wsk || {}, equip: d.equip || {}, cls: d.cls || 'sword', enh: d.enh || {}, lsk: d.lsk || {} }); }
+  else if (m.t === 'look') { const p = personOf(m.p.id), d = m.p; if (p) Object.assign(p, { acc: d.acc || null, lv: d.lv, title: d.title, badge: d.badge || "", tagc: d.tagc || '', aura: d.aura ?? null, wolf: d.wolf | 0, pk: d.pet || 0, intro: d.intro, face: d.face, body: d.body, eyes: d.eyes, hat: d.hat, hair: d.hair, hairC: d.hairC, hatHair: d.hatHair !== false, suit: d.suit || '', wsk: d.wsk || {}, equip: d.equip || {}, cls: d.cls || 'sword', enh: d.enh || {}, lsk: d.lsk || {} }); }
   else if (m.t === 'rc') chatFill(m.chat, NET.me);   // 2026-11-29 돌아왔을 때 놓친 채팅
   else if (m.t === 'say') {
     if (S.blocked.has(m.id)) return;
@@ -24501,7 +24529,7 @@ function onNet(m) {
   setOnline();
 }
 // 내 겉모습·레벨이 바뀌면 다른 사람 화면에도 (서버가 저장된 값을 다시 읽음)
-const lookSig = () => JSON.stringify([LIFE()?.acc || null, wolfPetOf(me), me.lv, me.title, LIFE()?.badge || '', LIFE()?.tagc || '', LIFE()?.aura ?? null, me.intro, me.face, me.body, me.eyes, me.hat, me.hair, me.hairC, me.hatHair, me.suit, me.wsk, me.cls, me.enh, Object.values(me.equip || {}).map(it => it?.id)]);
+const lookSig = () => JSON.stringify([LIFE()?.acc || null, wolfPetOf(me), petLookOf(me), me.lv, me.title, LIFE()?.badge || '', LIFE()?.tagc || '', LIFE()?.aura ?? null, me.intro, me.face, me.body, me.eyes, me.hat, me.hair, me.hairC, me.hatHair, me.suit, me.wsk, me.cls, me.enh, Object.values(me.equip || {}).map(it => it?.id)]);
 setInterval(() => lookChanged(), 5000);   // 2026-12-09 레벨이 올라도 마을에 안 알린 경우가 있어 5초마다 확인 (같으면 아무것도 안 보냄)
 function lookChanged() { if (!NET.ready) return; const s = lookSig(); if (s === NET.sig) return; NET.sig = s; clearTimeout(NET.lookT); NET.lookT = setTimeout(() => netSend({ t: 'look' }), 1600); }
 
