@@ -2637,6 +2637,60 @@ export const BINGO_JOIN_COIN = 0;
 // 2026-11-21 사용자 결정: 1위 최소 30개 · 2위 최소 20개 · 3위 최소 10개 보장 (사람이 많으면 참가자 수 기준이 더 큼)
 export const bingoCoins = rank => rank > 0 ? (RACE_RANK_COIN[rank - 1] ?? 5) : BINGO_JOIN_COIN;
 
+// ───────── 🔢 넘버 러시 (2026-12-11 사용자 기획서 Downloads/넘버러시_게임기획서_v1.0.md, 지금은 개발자만 열 수 있음) ─────────
+// 10라운드 카드 고르기 → 점수. 1~9 = 안정 · 모험 · 운명(3라운드부터) 중 하나, 10 = 점수 확정 / 운명에 맡기기. 결과는 서버가 공개 전에 정함
+// 보상 = 빙고 · 점프 레이스와 같은 이벤트 코인 (순위 RACE_RANK_COIN, 같은 점수는 같은 순위). 직접 고른 라운드가 6번 넘어야 받음 (기획서 13)
+export const NR = { recruit: 120e3, cap: 30, rounds: 10, start: 100, pick: 8, intro: 4, show: [1, 1.2, .8, 1.5], fin: { group: 2.2, solo: 2.6, tail: 3 }, outro: 4, direct: 6, rise: 100 };
+export const NR_NAMES = ['시작', '축적', '도약', '경쟁', '추격', '증폭', '대격변', '재기', '결전', '최후의 선택'];
+export const NR_KINDS = { safe: { n: '안정의 카드', e: 'SAFE', c: '#2fbf8f' }, risk: { n: '모험의 카드', e: 'RISK', c: '#9b5cff' }, fate: { n: '운명의 카드', e: 'FATE', c: '#e0a83a' } };
+export const nrBase = r => (r <= 3 ? 50 : r <= 6 ? 100 : r === 7 ? 150 : 200);
+const nrA = (r, s) => Math.max(nrBase(r), Math.floor(s * .3)), nrC = (r, s) => Math.max(nrBase(r), Math.floor(s * .1));
+// 표: [연산, 수, 확률%, 이름]. 덧셈 · 뺄셈의 수 = 'A' 또는 'C'의 배수 (예: '2A')
+const T_SAFE = [['+', 'A', 55], ['+', '2A', 35], ['+', '3A', 10]];
+const T_RISK = [
+  [['+', '2C', 35], ['+', '3C', 15], ['×', 2, 15], ['−', 'C', 15], ['÷', 2, 20]],
+  [['+', '2C', 30], ['+', '4C', 10], ['×', 2, 20], ['×', 3, 3], ['−', '2C', 17], ['÷', 2, 20]],
+  [['+', '2C', 25], ['+', '4C', 10], ['×', 2, 22], ['×', 3, 4], ['−', '2C', 10], ['÷', 2, 29]]];
+const T_FATE = [['÷', 5, 10], ['÷', 2, 25], ['+', '4C', 20], ['×', 1, 15], ['×', 2, 20], ['×', 3, 8], ['×', 5, 2]];
+const T_FATE_L = [['÷', 5, 10], ['÷', 2, 25], ['+', '5C', 20], ['×', 1, 15], ['×', 2, 20], ['×', 3, 7], ['×', 5, 3]];
+const T_FATE7 = [['×', 0, 18, '파멸'], ['÷', 5, 15, '붕괴'], ['÷', 2, 20, '몰락'], ['×', 1, 20, '생존'], ['×', 2, 15, '도약'], ['×', 3, 7, '각성'], ['×', 5, 4, '기적'], ['×', 10, 1, '초월']];
+const T_FINAL = [['×', 0, 20, '파멸'], ['÷', 2, 32, '몰락'], ['×', 1, 25, '생존'], ['×', 2, 16, '도약'], ['×', 3, 5, '대역전'], ['×', 5, 1.5, '기적'], ['×', 10, .5, '초월']];
+export const nrCanFate = r => r >= 3 && r <= 9;
+export function nrTable(r, k) {
+  if (r >= NR.rounds) return k === 'go' ? T_FINAL : [];
+  if (k === 'safe') return T_SAFE;
+  if (k === 'risk') return T_RISK[r <= 3 ? 0 : r <= 6 ? 1 : 2];
+  if (k === 'fate') return !nrCanFate(r) ? [] : r === 7 ? T_FATE7 : r >= 8 ? T_FATE_L : T_FATE;
+  return [];
+}
+// 한 줄을 지금 점수 s에 맞춘 실제 숫자로: { o, v, p, nm, to }
+export function nrRow(row, r, s) {
+  const [o, x, p, nm] = row; let v = x, to = s;
+  if (typeof x === 'string') { const m = parseInt(x) || 1, u = x.endsWith('A') ? nrA(r, s) : nrC(r, s); v = m * u; }
+  if (o === '+') to = s + v; else if (o === '−') to = s - v; else if (o === '×') to = s * v; else if (o === '÷') to = Math.floor(s / v);
+  return { o, v, p, nm: nm || '', to: Math.max(0, Math.floor(to)) };
+}
+export const nrRows = (r, k, s) => nrTable(r, k).map(x => nrRow(x, r, s));
+export function nrDraw(r, k, s, rnd = Math.random()) {   // rnd 0~1 → 고른 한 줄
+  const T = nrRows(r, k, s); if (!T.length) return { o: '=', v: 0, p: 100, nm: '확정', to: s };
+  let u = rnd * T.reduce((a, x) => a + x.p, 0); for (const x of T) { if ((u -= x.p) < 0) return x; } return T[T.length - 1];
+}
+export const nrRevive = (r, s) => (r >= 8 && s <= 0 ? NR.start : s);   // 8 · 9 · 10라운드 시작 때 0점이면 100점
+export function nrRanks(list) {   // [{id, s}] → {id: 순위} (같은 점수 = 같은 순위, 다음은 건너뜀)
+  const a = [...list].sort((x, y) => y.s - x.s), out = {}; a.forEach((x, i) => { out[x.id] = i && a[i - 1].s === x.s ? out[a[i - 1].id] : i + 1; }); return out;
+}
+// 최종 공개 순서: 기존 4위 아래를 최대 세 묶음(하위부터) → 3위 · 2위 · 1위 하나씩. 3명 이하면 모두 하나씩 (같은 점수는 참가 순번)
+export function nrFinalOrder(list) {   // list = [{id, s, o 참가 순번}] (10라운드 전 점수)
+  const a = [...list].sort((x, y) => y.s - x.s || x.o - y.o);
+  if (a.length <= 3) return a.reverse().map(x => [x.id]);
+  const top = a.slice(0, 3), low = a.slice(3).reverse(), g = Math.min(3, low.length), out = [];
+  for (let i = 0; i < g; i++) out.push(low.slice(Math.floor(i * low.length / g), Math.floor((i + 1) * low.length / g)).map(x => x.id));
+  return [...out, ...top.reverse().map(x => [x.id])];
+}
+export const nrShowSec = () => NR.show.reduce((a, b) => a + b, 0);
+export const nrFinalSec = groups => groups.reduce((a, g) => a + (g.length > 1 ? NR.fin.group : NR.fin.solo), 0) + NR.fin.tail;
+export const nrCoins = rank => (rank > 0 ? RACE_RANK_COIN[rank - 1] ?? 5 : 0);   // 빙고 · 점프와 같음
+
 // ───────── 황금 던전 (2026-11-22) ─────────
 // 던전 입구 → 티켓 1장으로 30초. 스테이지마다 황금 몬스터 20마리가 아주 빠르게 하나씩 나오고, 다 나오면 바로 다음 스테이지 (잡든 못 잡든)
 // 한 마리 골드 = 10 × 2^(스테이지−1) (1스테이지 10 · 2스테이지 20 · 3스테이지 40 …). 스테이지마다 몬스터 체력·몸통박치기가 세짐

@@ -40,7 +40,7 @@ import { Heist } from './heist.js';   // 2026-11-26 💰 분수 도둑 사건
 export { Heist };
 import { CLAUDE_OPEN, claudeOn, claudeSet } from './claude-npc.js';   // 2026-11-25
 import { raidDerive, raidExpPure, raidGold, raidRankMul, RAID as RAID_R, setJobSale, jobSaleOn, WOLF_PET, SKIN_PRESET, JOB_OPEN, JOBS, JOB_REQ, JOB_SK, jobCost, jobPickCost, jobHad, jobOf, jobOfCls, jobKills, jobSkHas, jobSkReq, jobFix, kwNeedAsk, kwSplit, CLASSES as KW_CLS, gdgDerive } from '../../assets/js/game-rules.js';   // 2026-11-23 전직 · 황금 던전 버프 빼기
-import { bingoAutoAt } from '../../assets/js/game-rules.js';
+import { bingoAutoAt, nrCoins, NR } from '../../assets/js/game-rules.js';
 import { MW_PARTS, MW_KEY, MW_SKIN, mwLines, mwTier, mwRoll } from '../../assets/js/game-rules.js';   // 2026-12-04 거울 마녀 스킨   // 2026-12-02 빙고 레이스 자동
 import { fishGear, farmGear, gTier, GEAR_LV, repriceLife } from '../../assets/js/game-rules.js';   // 2026-11-29 생활 수입 개편
 import { GP, gpOf, gpSnap, giveExp, JUMP_COIN, NPC_DELIV, HEIST, GRADE_UP, gradeNext, OPT_N, rollOneOpt, SHARD_BACK, shardBackOf, shardOf, SHARD_SHOP, ITEM_NM_MAX, enhSum, RSCROLL, INV_MAX, INV_CAP, invKind, invRoom, INV_NM, rerollOpts, JACK, JACK_ON, GDG_LOCK, bingoCoins, HALL_FUND, wishCost, WISH_PICK, WISH_BLESS, WISH_N, WISH_BUFF_MIN, wishBuff, HUNT_TIX, GOLD_DG, gdgCap, gdgSweep, gdgTix } from '../../assets/js/game-rules.js';
@@ -49,16 +49,19 @@ import { lifeEcon, econDue, econList, craftStat } from './econ.js';   // 2026-11
 import { track, bumpReject, scan, snapAll, restore, groups, hash as gHash, devOf } from './guard.js';
 export { Raid };
 export { Quiz, Jump };
+import { NumRush } from './nrush.js';
+export { NumRush };
 const raidDO = env => env.RAID.get(env.RAID.idFromName('main'));
 const jackDO = env => env.JACK.get(env.JACK.idFromName('main'));
 const heistDO = env => env.HEIST.get(env.HEIST.idFromName('main'));   // 2026-11-26 분수 도둑 사건 (하나)   // 2026-11-23 💰 잭팟 레이드 방도 하나
 const jumpDO = env => env.JUMP.get(env.JUMP.idFromName('main'));   // 2026-11-24 점프 레이스 방 하나
 const battleDO = env => env.BATTLE.get(env.BATTLE.idFromName('main'));   // 2026-11-29 ⚔️ 채팅 배틀 방 하나
+const nrDO = env => env.NRUSH.get(env.NRUSH.idFromName('main'));   // 2026-12-11 🔢 넘버 러시 방 하나
 const quizDO = env => env.QUIZ.get(env.QUIZ.idFromName('main'));   // 2026-11-21 빙고 레이스 방도 하나 (클래스 이름은 Quiz)   // 레이드 방은 하나
 
 const ORIGINS = ['https://kimchibok.pages.dev', 'https://kimchibok75-code.github.io', 'https://kimchibok.com', 'https://www.kimchibok.com', 'http://localhost:5173', 'http://127.0.0.1:5173'];
 // 2026-12-04 사용자: 동의 전에는 '새로 시작하는 것'만 막음 (사냥 · 자동 생활 · 화면 보호기 · 전리품 던전 마무리처럼 이미 하던 것은 그대로)
-const TERMS_BLOCK = new Set(['/api/hunt/start', '/api/ldg/run', '/api/raid/join', '/api/bingo/join', '/api/jump/join', '/api/jack/join', '/api/gdg/run', '/api/gdg/sweep', '/api/sauna/enter', '/api/gacha/pull', '/api/skill/pull', '/api/enhance', '/api/wish', '/api/house/build', '/api/guild/post']);
+const TERMS_BLOCK = new Set(['/api/hunt/start', '/api/ldg/run', '/api/raid/join', '/api/bingo/join', '/api/nrush/join', '/api/jump/join', '/api/jack/join', '/api/gdg/run', '/api/gdg/sweep', '/api/sauna/enter', '/api/gacha/pull', '/api/skill/pull', '/api/enhance', '/api/wish', '/api/house/build', '/api/guild/post']);
 const TERMS_VER = '2026-12-04';   // 2026-12-04 사용자: 최초 동의(팬 게임 · 언제든 사라질 수 있음 · 불합리하게 느껴지는 패치) — 가입 때 받고, 예전 유저는 시작할 때 한 번 (users.terms)
 // 예전 판: '2026-11-18'   // 가입 안내(개인 팬 게임·수익 없음·언제든 바뀜·운영 미흡) 판. 화면 game.html의 TERMS_VER와 같게
 const PBKDF2_ITER = 30000;            // 비밀번호 해시 반복 횟수 (무료 요금제 CPU 한도 안에서)
@@ -163,6 +166,11 @@ export default {
       if (req.headers.get('Upgrade') !== 'websocket') return new Response('websocket only', { status: 426 });
       if (!ORIGINS.includes(origin)) return new Response('forbidden', { status: 403 });
       return battleDO(env).fetch(new Request('https://battle/ws', req));
+    }
+    if (new URL(req.url).pathname === '/bingo-ws' && new URL(req.url).searchParams.get('g') === 'nr') {   // 2026-12-11 🔢 넘버 러시 (사이트 중계 주소를 늘리지 않으려고 빙고 주소 + ?g=nr)
+      if (req.headers.get('Upgrade') !== 'websocket') return new Response('websocket only', { status: 426 });
+      if (!ORIGINS.includes(origin)) return new Response('forbidden', { status: 403 });
+      return nrDO(env).fetch(new Request('https://nr/ws', req));
     }
     if (new URL(req.url).pathname === '/bingo-ws') {   // 2026-11-21 빙고 (로그인·참가자 확인은 빙고 레이스 방이 첫 메시지로 함)
       if (req.headers.get('Upgrade') !== 'websocket') return new Response('websocket only', { status: 426 });
@@ -285,6 +293,7 @@ async function route(req, env, url, timing, ctx) {
   if (m === 'GET' && p === '/api/jack/result') return json(await (await jackDO(env).fetch(`https://jack/result?start=${Number(url.searchParams.get('start'))}&uid=${s.user.id}`)).json());
   if (m === 'GET' && p === '/api/jump') { const j = await (await jumpDO(env).fetch('https://jump/state')).json(); return json({ ...j, now: now() }); }   // 2026-11-24 점프 레이스 모집·진행 상태
   if (m === 'GET' && p === '/api/battle') { const j = await (await battleDO(env).fetch(`https://battle/state?uid=${s.user.id}`)).json(); return json({ ...j, admin: !!s.user.is_admin }); }   // 2026-11-29 ⚔️ 채팅 배틀 상태 (사우나 화면이 봄)
+  if (m === 'GET' && p === '/api/nrush') { const j = await (await nrDO(env).fetch('https://nr/state')).json(); return json({ ...j, now: now() }); }   // 2026-12-11 🔢 넘버 러시
   if (m === 'GET' && p === '/api/bingo') { const j = await (await quizDO(env).fetch('https://quiz/state')).json(); return json({ ...j, now: now() }); }   // 2026-11-21 빙고 레이스 모집·진행 상태
   if (m === 'GET' && p === '/api/raid') { const j = await (await raidDO(env).fetch('https://raid/state')).json(); return json({ ...j, now: now() }); }
   if (m === 'GET' && p === '/api/whoami') return json({ nick: s.user.nick, admin: !!s.user.is_admin });   // 홈페이지(모드 추천 편집 버튼)용. 게임 정산은 안 함
@@ -584,7 +593,7 @@ async function heistJailEnd(env) { try { const j = await (await heistDO(env).fet
 async function heistBusy(env) { try { const j = await (await heistDO(env).fetch('https://heist/state?uid=0')).json(); return !!j.active || !!j.jailOn; } catch { return false; } }   // 2026-11-26 감옥 중에도 (사용자: 감옥 5분 동안 잭팟 안 터짐)
 async function heistOpen(env, user, c, amount, pool0, win) { const j = await (await heistDO(env).fetch('https://heist/open', { method: 'POST', body: JSON.stringify({ uid: user.id, nick: user.nick, look: lookOf(c), amount, pool0, win }) })).json().catch(() => ({})); return j.id ? { id: j.id, amount: j.amount, end: j.end } : null; }
 // 감옥에 있는 동안 막는 것: 골드·경험치를 버는 능동 활동 (채팅 · 가방 · 꾸미기는 됨). 시간은 서버가 적어 둔 life.jail.until
-const JAIL_NO = /^\/api\/(hunt\/start|fish\/(hand|reel)|gather|farm\/(plant|harvest)|job\/start|work\/|raid\/join|gdg\/|jack\/join|bingo\/join|jump\/join|wish|npc\/done|guild\/|gacha\/pull|skill\/pull|enhance|gear\/)/;
+const JAIL_NO = /^\/api\/(hunt\/start|fish\/(hand|reel)|gather|farm\/(plant|harvest)|job\/start|work\/|raid\/join|gdg\/|jack\/join|bingo\/join|nrush\/join|jump\/join|wish|npc\/done|guild\/|gacha\/pull|skill\/pull|enhance|gear\/)/;
 function jailCheck(c, p, at) { const j = c.life?.jail; if (j && j.until > at && JAIL_NO.test(p)) fail(400, `🚨 감옥에 있어요 (남은 형량 ${Math.ceil((j.until - at) / 1000)}초)`); }
 async function heistApi(p, m, req, env, user) {
   const D = heistDO(env), post = (k, o) => D.fetch('https://heist/' + k, { method: 'POST', body: JSON.stringify({ ...o, uid: user.id }) });
@@ -1279,6 +1288,24 @@ const GAME = {
   async '/api/battle/leave'(c, b, at, out, env, user) {
     const res = await battleDO(env).fetch('https://battle/leave', { method: 'POST', body: JSON.stringify({ uid: user.id }) }), j = await res.json(); if (!res.ok) fail(400, j.error || '취소하지 못했어요');
     return { battle: j };
+  },
+  async '/api/nrush/join'(c, b, at, out, env, user) {   // 2026-12-11 🔢 넘버 러시 신청 (빙고처럼 신청만, 시작하면 화면이 데려감)
+    const res = await nrDO(env).fetch('https://nr/join', { method: 'POST', body: JSON.stringify({ start: Number(b.start), uid: user.id, nick: user.nick, look: lookOf(c) }) });
+    const j = await res.json(); if (!res.ok) fail(400, j.error || '참여하지 못했어요');
+    const jobQuit = c.jobAt ? GAME['/api/job/quit'](c, {}, at) : null;
+    return { nrush: { start: j.start, n: j.n }, jobQuit };
+  },
+  // 넘버 러시 보상: 빙고 · 점프와 같은 순위별 이벤트 코인 (같은 점수 = 같은 순위). 직접 고른 라운드가 NR.direct번 이상이어야
+  // 기록 = cnt.nrPlay · nrWin · nrTop3 · nrBest(최고 최종 점수) · nrX10 · nrX0
+  async '/api/nrush/claim'(c, b, at, out, env, user) {
+    const start = Number(b.start); if (c.life.nrGot === start) fail(400, '이미 보상을 받았어요');
+    const res = await nrDO(env).fetch(`https://nr/result?start=${start}&uid=${user.id}`), j = await res.json(); if (!res.ok) fail(400, j.error || '기록이 없어요');
+    const ok = j.dir >= NR.direct, rank = Math.max(0, j.rank | 0), coin = ok ? nrCoins(rank) : 0;
+    c.life.bgc = Math.max(0, (c.life.bgc | 0) + coin); c.life.nrGot = start;
+    cntAdd(c, 'nrPlay'); if (rank === 1) cntAdd(c, 'nrWin'); if (rank && rank <= 3) cntAdd(c, 'nrTop3'); if (j.x10) cntAdd(c, 'nrX10'); if (j.x0) cntAdd(c, 'nrX0');
+    const cn = c.life.cnt; cn.nrBest = Math.max(cn.nrBest || 0, j.score | 0);
+    return { nrush: { rank, coin, ok, dir: j.dir, need: NR.direct, score: j.score, n: j.n, h: j.h, have: c.life.bgc, plays: cn.nrPlay || 0, wins: cn.nrWin || 0 }, log: ['nrush', `${rank}위 ${j.score}점`],
+      chron: rank === 1 && j.n > 1 ? ['nrush', `넘버 러시 1위! (${j.n}명 중 · ${j.score}점)`] : null };
   },
   async '/api/bingo/join'(c, b, at, out, env, user) {   // 2026-12-03 사용자: 수락하면 마을로 와져서 전리품 던전이 끝났음 → 신청만 (시작할 때 화면이 데려감)
     const look = lookOf(c);
@@ -2651,6 +2678,17 @@ async function admin(p, m, req, env, user, url) {
   if (m === 'POST' && p === '/api/admin/jump') {   // 2026-11-24 점프 레이스: 지금부터 2분 모집
     const res = await jumpDO(env).fetch('https://jump/force', { method: 'POST', body: '{}' }), j = await res.json(); if (!res.ok) fail(400, j.error);
     await toRooms(env, { act: 'jump', start: j.start }); await done('jump', String(j.start));
+    return json({ ok: true, start: j.start });
+  }
+  if (m === 'POST' && p === '/api/admin/nrush') {   // 2026-12-11 🔢 넘버 러시: 지금부터 2분 모집 (개발자만 — 테스트 계정 또는 테스트 서버)
+    if (!isDev) fail(403, '넘버 러시는 아직 개발자만 열 수 있어요');
+    const res = await nrDO(env).fetch('https://nr/force', { method: 'POST' }), j = await res.json(); if (!res.ok) fail(400, j.error || '열 수 없어요');
+    await toRooms(env, { act: 'nrush', start: j.start }); await done('nrush', String(j.start));
+    return json({ ok: true, start: j.start });
+  }
+  if (m === 'POST' && p === '/api/admin/nrush-now') {   // 모집 건너뛰기 (3초 뒤 시작)
+    if (!isDev) fail(403, '개발자만');
+    const res = await nrDO(env).fetch('https://nr/now', { method: 'POST' }), j = await res.json(); if (!res.ok) fail(400, j.error || '안 돼요');
     return json({ ok: true, start: j.start });
   }
   if (m === 'POST' && p === '/api/admin/bingo') {   // 2026-11-21 빙고: 지금부터 2분 모집 (김치복 캐릭터가 숫자를 불러 줌)

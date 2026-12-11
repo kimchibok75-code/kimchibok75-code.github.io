@@ -103,6 +103,15 @@ class_name = "ClaudeBot"
 tag = "v9"
 new_sqlite_classes = ["ClaudeBot"]
 
+# 🔢 넘버 러시 (개발자가 열 때만, 하나만 씀) — 2026-12-11
+[[durable_objects.bindings]]
+name = "NRUSH"
+class_name = "NumRush"
+
+[[migrations]]
+tag = "v10"
+new_sqlite_classes = ["NumRush"]
+
 [vars]
 CHZZK_CHANNEL = "d44a982c742226605f4fcf3b6b4e7629"   # 김치복 치지직 채널 (config/site.json과 같음)
 
