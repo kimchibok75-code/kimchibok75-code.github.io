@@ -1304,7 +1304,7 @@ const GAME = {
     c.life.bgc = Math.max(0, (c.life.bgc | 0) + coin); c.life.nrGot = start;
     cntAdd(c, 'nrPlay'); if (rank === 1) cntAdd(c, 'nrWin'); if (rank && rank <= 3) cntAdd(c, 'nrTop3'); if (j.x10) cntAdd(c, 'nrX10'); if (j.x0) cntAdd(c, 'nrX0');
     const cn = c.life.cnt; cn.nrBest = Math.max(cn.nrBest || 0, j.score | 0);
-    return { nrush: { rank, coin, ok, dir: j.dir, need: NR.direct, score: j.score, n: j.n, h: j.h, have: c.life.bgc, plays: cn.nrPlay || 0, wins: cn.nrWin || 0 }, log: ['nrush', `${rank}위 ${j.score}점`],
+    return { nrush: { rank, coin, ok, dir: j.dir, need: NR.direct, score: j.score, n: j.n, h: j.h, have: c.life.bgc, plays: cn.nrPlay || 0, wins: cn.nrWin || 0, list: j.list || [] }, log: ['nrush', `${rank}위 ${j.score}점`],
       chron: rank === 1 && j.n > 1 ? ['nrush', `넘버 러시 1위! (${j.n}명 중 · ${j.score}점)`] : null };
   },
   async '/api/bingo/join'(c, b, at, out, env, user) {   // 2026-12-03 사용자: 수락하면 마을로 와져서 전리품 던전이 끝났음 → 신청만 (시작할 때 화면이 데려감)

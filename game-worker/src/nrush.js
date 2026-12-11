@@ -49,7 +49,7 @@ export class NumRush extends DurableObject {
       if (!R || R.start !== st) return J({ error: '넘버 러시 기록이 없어요' }, 404);
       if (!R.done) return J({ error: '넘버 러시가 아직 끝나지 않았어요' }, 400);
       const P = R.players[uid]; if (!P) return J({ error: '이 넘버 러시에 참여하지 않았어요' }, 404);
-      return J({ rank: P.rk, score: P.s, dir: P.dir, n: Object.keys(R.players).length, h: P.h, x10: P.h.some(x => x.o === '×' && x.v === 10), x0: P.h.some(x => x.o === '×' && x.v === 0), win: P.rk === 1 });
+      return J({ rank: P.rk, score: P.s, dir: P.dir, n: Object.keys(R.players).length, h: P.h, x10: P.h.some(x => x.o === '×' && x.v === 10), x0: P.h.some(x => x.o === '×' && x.v === 0), win: P.rk === 1, list: Object.entries(R.players).map(([id, q]) => [+id, q.n, q.s, q.rk]).sort((x, y) => x[3] - y[3]).slice(0, 50) });   // 2026-12-11 끝난 뒤 순위표
     }
     if (p === '/ws') {
       if (req.headers.get('Upgrade') !== 'websocket') return new Response('websocket only', { status: 426 });

@@ -2640,7 +2640,7 @@ export const bingoCoins = rank => rank > 0 ? (RACE_RANK_COIN[rank - 1] ?? 5) : B
 // ───────── 🔢 넘버 러시 (2026-12-11 사용자 기획서 Downloads/넘버러시_게임기획서_v1.0.md, 지금은 개발자만 열 수 있음) ─────────
 // 10라운드 카드 고르기 → 점수. 1~9 = 안정 · 모험 · 운명(3라운드부터) 중 하나, 10 = 점수 확정 / 운명에 맡기기. 결과는 서버가 공개 전에 정함
 // 보상 = 빙고 · 점프 레이스와 같은 이벤트 코인 (순위 RACE_RANK_COIN, 같은 점수는 같은 순위). 직접 고른 라운드가 6번 넘어야 받음 (기획서 13)
-export const NR = { recruit: 120e3, cap: 30, rounds: 10, start: 100, pick: 8, intro: 4, show: [1, 1.2, .8, 1.5], fin: { group: 2.2, solo: 2.6, tail: 3 }, outro: 4, direct: 6, rise: 100 };
+export const NR = { recruit: 120e3, cap: 30, rounds: 10, start: 100, pick: 10, intro: 4, show: [1, 1.2, .8, 1.5], fin: { group: 2.2, solo: 2.6, tail: 3 }, outro: 4, direct: 6, rise: 100 };
 export const NR_NAMES = ['시작', '축적', '도약', '경쟁', '추격', '증폭', '대격변', '재기', '결전', '최후의 선택'];
 export const NR_KINDS = { safe: { n: '안정의 카드', e: 'SAFE', c: '#2fbf8f' }, risk: { n: '모험의 카드', e: 'RISK', c: '#9b5cff' }, fate: { n: '운명의 카드', e: 'FATE', c: '#e0a83a' } };
 export const nrBase = r => (r <= 3 ? 50 : r <= 6 ? 100 : r === 7 ? 150 : 200);
