@@ -1774,6 +1774,8 @@ kbd.gk { display: inline-grid; place-items: center; min-width: 26px; height: 26p
 .uiset .lit-tool { display: grid; gap: 6px; margin: -2px 0 2px 26px; padding: 8px; border-radius: 10px; background: #f6f1e6; }
 .uiset .lit-tool[hidden] { display: none; }
 .uiset .lit-tool .mini { justify-self: start; }
+.uiset .lit-fx { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; font-weight: 700; }
+.uiset .lit-fx label { display: inline-flex; align-items: center; gap: 4px; }
 /* UI 투명도 (--uia): :where라서 원래 있던 숨김·흐림 규칙이 먼저 이김. 마우스를 올리거나 입력 중이면 진하게 */
 :root { --uia: 1; }
 :where(#panel, .hud, .rcol, #questBox, #raidBox, #huntBox, #chat, #actPad) { opacity: var(--uia); transition: opacity .2s; }
@@ -6013,7 +6015,7 @@ function sprite(key, w, h, ox, oy, draw, rk) {   // rk: 해상도 배율 (없으
   const g = c.getContext('2d'); g.scale(k, k); g.translate(ox, oy); draw(g);
   s = { c, w, h, ox, oy }; SPR.set(key, s); c.addEventListener?.('contextlost', () => { sprLost = 1; }); return s;
 }
-const blit = (s, x, y, sc = 1) => { s.u = clock; if (LIT.rec) LIT.rec.push(s, x, y, sc); ctx.drawImage(s.c, x - s.ox * sc, y - s.oy * sc, s.w * sc, s.h * sc); };
+const blit = (s, x, y, sc = 1) => { s.u = clock; ctx.drawImage(s.c, x - s.ox * sc, y - s.oy * sc, s.w * sc, s.h * sc); if (LIT.rec) { LIT.rec.push(s, x, y, sc); if (LIT.surf) litSurfDraw(s, x, y, sc); } };
 // 2026-12-10 제보(빈ㅡ이 휴대폰, 작은 숲): 기본 나무 · 가장자리 나무만 안 보임 = 메모리가 모자라면 브라우저가 미리 그려 둔 그림(스프라이트)을 조용히 비움
 // (그림 원본을 바로 그리는 희귀 나무는 보였음, 마을 바닥이 사라지던 것과 같은 원인) → 그림을 만들 때 칠해진 곳이 있는지 기억해 두고,
 // 5초마다 최근에 쓴 그림 몇 개를 다시 봐서 비었으면 모아 둔 그림을 모두 지움 → 다음 장면에서 저절로 다시 그림
@@ -7182,6 +7184,12 @@ function drawShadows(now, vx0, vy0, vw, vh) {
 // 설정 → 그래픽 상세 체크박스 (GOPT.lit, 기본 꺼짐, 이 기기에만). 지금은 마을(타운)에만. 현실 1시간 = 게임 하루, 모든 기기가 같은 서버 시계(srvNow) 기준
 // 순서: 바닥 → 해 그림자(건물 · 나무 그림 실루엣을 땅에 눕혀 그림, 지난 장면에 그린 것) → 건물 · 사람 → 빛 판(주변광 + 구름 그림자 + 건물 · 포탈 불빛)을 곱하기 → 물 반짝임 · 창 빛 → 이름표 · 말풍선 (빛 영향 없음)
 const LIT = { fix: null, cap: [], rec: null, lb: null, q: null, dots: new Map(), anchors: null };
+// 2026-12-13 V2 지시서(Downloads/chibok_lighting_v2.md): 효과별 켜고 끄기 (이 기기에만 cbt-litfx). amb = 주변광을 낮(12시)으로 고정하고 해 방향만 바꿔 보는 시험
+LIT.fx = (() => { const d = { surf: 1, glare: 1, rays: 1, shadow: 1, water: 1, dbg: 0, amb: 0 }; try { return { ...d, ...JSON.parse(localStorage.getItem('cbt-litfx') || '{}') }; } catch { return d; } })();
+const litFxSave = () => { try { localStorage.setItem('cbt-litfx', JSON.stringify(LIT.fx)); } catch {} };
+const LIT_FXN = [['surf', '표면 빛'], ['glare', '눈부심'], ['rays', '빛줄기'], ['shadow', '그림자'], ['water', '물 반짝임'], ['dbg', '해 방향 표시'], ['amb', '주변광 고정(낮)']];
+// 해: 06시 동쪽(화면 오른쪽) → 12시 북쪽(화면 위, 그림자는 앞쪽) → 18시 서쪽(왼쪽). 고도 = 70° × sin
+function litSun(h) { const th = Math.PI * (h - 6) / 12, el = Math.max(0, Math.sin(th)); return { th, el, elev: 70 * el, sx: Math.cos(th) }; }
 const LIT_EPOCH = Date.UTC(2026, 0, 1);   // 게임 자정 기준점 (모든 기기 같음) → 현실 매시 정각 = 게임 자정, 30분 = 게임 정오
 const LIT_K = [   // [게임 시각, 주변광 RGB(선형), 햇빛 RGB, 햇빛 세기, 건물 불빛] = 지시서 4.1 표 그대로
   [0, [.17, .23, .39], [1, .9, .75], 0, 1], [4, [.18, .24, .40], [1, .83, .62], 0, 1], [5.5, [.29, .32, .45], [1, .63, .36], .10, .85],
@@ -7218,13 +7226,28 @@ function litDot(col) {   // 가운데가 밝고 끝이 0인 부드러운 빛 (�
 }
 const LIT_SIL = new WeakMap();
 function litSil(c) { let s = LIT_SIL.get(c); if (s) return s; s = document.createElement('canvas'); s.width = c.width; s.height = c.height; const q = s.getContext('2d'); q.drawImage(c, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#14203a'; q.fillRect(0, 0, s.width, s.height); LIT_SIL.set(c, s); return s; }
+// V2 표면 빛 (노멀맵이 없어서 근사): 그림 모양(알파) 안에서 해가 오는 쪽 절반은 따뜻하게 밝히고 반대쪽 절반은 어둡게 → 아침 · 저녁에 좌우 지붕 · 벽 명암이 뒤바뀜
+// 그림마다 · 해 방향(좌/우)마다 한 번만 만들어 두고, 세기는 globalAlpha로 (매 장면 새로 그리지 않음)
+const LIT_SURF = new WeakMap();
+function litSurfOf(c, side) {
+  let m = LIT_SURF.get(c); if (!m) LIT_SURF.set(c, m = {}); if (m[side]) return m[side];
+  const mk = stops => { const o = document.createElement('canvas'); o.width = c.width; o.height = c.height; const q = o.getContext('2d'), g = q.createLinearGradient(side > 0 ? 0 : c.width, 0, side > 0 ? c.width : 0, 0);
+    for (const [at, col] of stops) g.addColorStop(at, col); q.fillStyle = g; q.fillRect(0, 0, o.width, o.height); q.globalCompositeOperation = 'destination-in'; q.drawImage(c, 0, 0); return o; };
+  return m[side] = { lt: mk([[0, 'rgba(255,226,176,0)'], [.45, 'rgba(255,226,176,0)'], [1, 'rgba(255,226,176,1)']]), dk: mk([[0, 'rgba(22,26,52,1)'], [.55, 'rgba(22,26,52,0)'], [1, 'rgba(22,26,52,0)']]) };
+}
+function litSurfDraw(s, x, y, sc) {
+  const S = LIT.surf, o = litSurfOf(s.c, S.side), X = x - s.ox * sc, Y = y - s.oy * sc, w = s.w * sc, h = s.h * sc, a0 = ctx.globalAlpha, op = ctx.globalCompositeOperation;
+  ctx.globalAlpha = a0 * S.dk; ctx.drawImage(o.dk, X, Y, w, h); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a0 * S.lt; ctx.drawImage(o.lt, X, Y, w, h);
+  ctx.globalCompositeOperation = op; ctx.globalAlpha = a0;
+}
 // 건물 · 나무 · 바위를 그리는 동안 blit을 기억 → 다음 장면 시작에 그 실루엣으로 그림자
 const litRec = f => { if (!GOPT.lit) return f(); LIT.rec = LIT.cap2 ||= []; try { f(); } finally { LIT.rec = null; } };
 function litShadows(L, h) {
-  const cap = LIT.cap; if (!cap.length) return;
+  const cap = LIT.cap; if (!cap.length || !LIT.fx.shadow) return;
   const th = Math.PI * (h - 6) / 12, el = Math.sin(th); if (el <= 0 || L.str < .02) return;
   // 2026-12-13 사용자: 그림자는 건물 · 나무 바로 아래(발 자리)에서 시작해 앞쪽(화면 아래)으로. 해가 낮을수록 길고 옆으로 기울어짐, 한낮엔 짧게
-  const sk = Math.cos(th) * .45, sq = .2 + .28 * (1 - el), a = Math.min(.3, L.str * .75) * Math.min(1, el * 4);   // 아침(해 오른쪽) → 왼쪽 아래, 저녁 → 오른쪽 아래
+  const elev = 70 * el, len = 1 / Math.tan(Math.max(elev, 8) * Math.PI / 180);   // V2: 길이 = 높이 / tan(max(고도, 8°))
+  const sq = Math.min(.85, Math.max(.12, len * .22)), sk = Math.cos(th) * .6, a = Math.min(.3, L.str * .75) * Math.min(1, elev / 8);   // 아침(해 오른쪽) → 왼쪽 아래, 저녁 → 오른쪽 아래, 지평선 가까이 흐려짐
   if (a < .01) return;
   ctx.save(); ctx.globalAlpha = a; const T0 = ctx.getTransform();
   for (let i = 0; i < cap.length; i += 4) { const s = cap[i], x = cap[i + 1], y = cap[i + 2], sc = cap[i + 3];
@@ -7233,11 +7256,50 @@ function litShadows(L, h) {
     ctx.drawImage(litSil(s.c), -s.ox * sc, -(s.h - BP * .8) * sc, s.w * sc, s.h * sc); }
   ctx.restore();
 }
+// V2 화면 밖 태양: 해 방향 화면 가장자리 바깥 22% 지점에 가상 광원 → 넓은 베일 + 좁은 핵심 눈부심 (일출 · 일몰 강하게, 한낮 약하게, 밤 0)
+// 빛줄기: 1/4 크기 판에 해 근처 빛 + 건물 · 나무 실루엣(가림)을 그리고, 해 쪽에서 바깥으로 여러 번 늘여 겹쳐 그림(방사형 번짐) → 가린 곳 뒤로 어두운 길, 틈으로 빛 줄기
+function litSunFx(L, h, z, ox, oy) {
+  const sun = litSun(h), F = LIT.fx; if (sun.el <= 0 || L.str < .02) { if (F.dbg) litSunDbg(sun, h, W / 2, -40); return; }
+  const gs = Math.min(1, L.str / .42) * (.3 + .7 * (1 - sun.el)) * Math.min(1, sun.elev / 6);
+  let dx = sun.sx, dy = -(.25 + .75 * sun.el); const dl = Math.hypot(dx, dy); dx /= dl; dy /= dl;
+  const tE = Math.min(Math.abs(dx) > 1e-3 ? W / 2 / Math.abs(dx) : 1e9, Math.abs(dy) > 1e-3 ? H / 2 / Math.abs(dy) : 1e9), px = W / 2 + dx * tE * 1.22, py = H / 2 + dy * tE * 1.22;
+  const rgb = L.sun.map(v => Math.round(Math.min(1, v) * 255)).join(','), col = a => `rgba(${rgb},${a})`;
+  ctx.save(); ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  if (F.rays && GFX.lv !== 'low' && gs > .05 && LIT.cap.length) {
+    const RS = .25, rw = Math.max(1, Math.ceil(W * RS)), rh = Math.max(1, Math.ceil(H * RS)), N = GFX.lv === 'high' ? (PHONE ? 14 : 22) : 10;
+    if (!LIT.ra) { LIT.ra = document.createElement('canvas'); LIT.rb = document.createElement('canvas'); }
+    const A = LIT.ra, B = LIT.rb; for (const c of [A, B]) if (c.width !== rw || c.height !== rh) { c.width = rw; c.height = rh; }
+    const qa = A.getContext('2d'), qb = B.getContext('2d'), R = Math.max(W, H) * .75 * RS;
+    qa.setTransform(1, 0, 0, 1, 0, 0); qa.globalCompositeOperation = 'source-over'; qa.globalAlpha = 1; qa.fillStyle = '#000'; qa.fillRect(0, 0, rw, rh);
+    const g = qa.createRadialGradient(px * RS, py * RS, 0, px * RS, py * RS, R); g.addColorStop(0, col(1)); g.addColorStop(.45, col(.55)); g.addColorStop(1, col(0)); qa.fillStyle = g; qa.fillRect(0, 0, rw, rh);
+    qa.setTransform(z * RS, 0, 0, z * RS, ox * RS, oy * RS); const cap = LIT.cap;   // 가리는 것 = 건물 · 나무 · 바위 실루엣 (지난 장면에 그린 것)
+    for (let i = 0; i < cap.length; i += 4) { const sp = cap[i], sc = cap[i + 3]; qa.drawImage(litSil(sp.c), cap[i + 1] - sp.ox * sc, cap[i + 2] - sp.oy * sc, sp.w * sc, sp.h * sc); }
+    qb.setTransform(1, 0, 0, 1, 0, 0); qb.globalCompositeOperation = 'source-over'; qb.clearRect(0, 0, rw, rh); qb.globalCompositeOperation = 'lighter';
+    let wsum = 0; for (let i = 0; i < N; i++) wsum += Math.pow(.93, i);
+    for (let i = 0; i < N; i++) { const k = 1 + i * .05; qb.globalAlpha = Math.pow(.93, i) / wsum; qb.setTransform(k, 0, 0, k, px * RS * (1 - k), py * RS * (1 - k)); qb.drawImage(A, 0, 0); }
+    ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = Math.min(.55, gs * .5); ctx.imageSmoothingEnabled = true; ctx.drawImage(B, 0, 0, W, H);
+  }
+  if (F.glare && gs > .02) {
+    ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = 1;
+    for (const [r, a] of [[H * 1.35, .18 * gs], [H * .45, .5 * gs]]) {   // 넓은 베일 · 좁은 핵심
+      const g = ctx.createRadialGradient(px, py, 0, px, py, r); g.addColorStop(0, col(a)); g.addColorStop(.35, col(a * .6)); g.addColorStop(.7, col(a * .15)); g.addColorStop(1, col(0));
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
+  }
+  ctx.restore();
+  if (F.dbg) litSunDbg(sun, h, Math.min(W - 30, Math.max(30, W / 2 + dx * tE * .92)), Math.min(H - 30, Math.max(30, H / 2 + dy * tE * .92)));
+}
+function litSunDbg(sun, h, x, y) {   // 해 방향 표시 (시험용): 가장자리 해 · 가운데에서 해 쪽 노란 화살표 · 그림자 쪽 회색 화살표 · 시각 / 고도
+  ctx.save(); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+  const cx = W / 2, cy = H / 2, ar = (x1, y1, c) => { ctx.strokeStyle = c; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(x1, y1); ctx.stroke(); const a = Math.atan2(y1 - cy, x1 - cx); ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x1 - 12 * Math.cos(a - .4), y1 - 12 * Math.sin(a - .4)); ctx.lineTo(x1 - 12 * Math.cos(a + .4), y1 - 12 * Math.sin(a + .4)); ctx.closePath(); ctx.fillStyle = c; ctx.fill(); };
+  if (sun.el > 0) { const ux = x - cx, uy = y - cy, ul = Math.hypot(ux, uy) || 1; ar(cx + ux / ul * 90, cy + uy / ul * 90, '#ffc83a'); ar(cx - ux / ul * 60, cy - uy / ul * 60, 'rgba(40,50,80,.8)'); }
+  ctx.font = '800 13px "IBM Plex Sans KR", sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = '#1b2235'; ctx.fillStyle = '#fff3c4';
+  const t = `☀ ${litHM(h)} · 고도 ${Math.round(sun.elev)}°`, ty = Math.max(22, Math.min(H - 12, y + (y < 40 ? 26 : 0))); ctx.strokeText(t, x, ty); ctx.fillText(t, x, ty); ctx.restore();
+}
 function litComposite(L, h, z, ox, oy, now) {
   const LS = GFX.lv === 'low' ? .25 : .5, bw = Math.max(1, Math.ceil(W * LS)), bh = Math.max(1, Math.ceil(H * LS));
   if (!LIT.lb) { LIT.lb = document.createElement('canvas'); LIT.q = LIT.lb.getContext('2d'); }
   const lb = LIT.lb, q = LIT.q; if (lb.width !== bw || lb.height !== bh) { lb.width = bw; lb.height = bh; }
-  const moon = L.lamp * .07, ill = [0, 1, 2].map(k => Math.min(1, L.amb[k] + L.sun[k] * L.str + moon * [.7, .85, 1.3][k])), srgb = ill.map(v => Math.round(Math.pow(v, 1 / 1.8) * 255));
+  const LA = LIT.fx.amb ? litAt(12) : L, moon = LA.lamp * .07, ill = [0, 1, 2].map(k => Math.min(1, LA.amb[k] + LA.sun[k] * LA.str + moon * [.7, .85, 1.3][k])), srgb = ill.map(v => Math.round(Math.pow(v, 1 / 1.8) * 255));
   q.globalCompositeOperation = 'source-over'; q.globalAlpha = 1; q.fillStyle = `rgb(${srgb})`; q.fillRect(0, 0, bw, bh);
   const S2 = (wx, wy) => [(wx * z + ox) * LS, (wy * z + oy) * LS];
   if (GFX.deco && L.str > .05) {   // 구름 그림자: 월드에 붙어 천천히 흘러감 (낮에만, 직접광 5~12%)
@@ -7253,12 +7315,13 @@ function litComposite(L, h, z, ox, oy, now) {
     q.globalAlpha = Math.min(1, A.a * lamp); q.drawImage(litDot(A.col), x - r, y - r * .7, r * 2, r * 1.4); }
   if (L.lamp > .05) { const [x, y] = S2(me.x, me.y - 10), r = 2.6 * T * z * LS; q.globalAlpha = .28 * L.lamp; q.drawImage(litDot('#fff2d8'), x - r, y - r * .75, r * 2, r * 1.5); }   // 내 캐릭터 둘레 (밤에도 잘 보이게)
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'multiply'; ctx.imageSmoothingEnabled = true; ctx.drawImage(lb, 0, 0, cv.width, cv.height); ctx.restore();
+  litSunFx(L, h, z, ox, oy);
   // 창 · 포탈 자체 빛 (곱하기 뒤에 더해서 밤에 반짝) + 물 반짝임
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   for (const A of litAnchors()) { if (!A.win && !A.magic) continue; const lamp = A.magic ? Math.max(.3, litAt(h).lamp) : litAt(h - A.off).lamp; if (lamp < .05) continue;
     if (A.x < vx0 - 80 || A.x > vx1 + 80 || A.y < vy0 - 80 || A.y > vy1 + 80) continue;
     const r = (A.magic ? 1.3 : .9) * T; ctx.globalAlpha = (A.magic ? .35 : .22) * lamp; ctx.drawImage(litDot(A.col), A.x - r, A.y - r * .8, r * 2, r * 1.6); }
-  if (GFX.deco) {
+  if (GFX.deco && LIT.fx.water) {
     const low = L.str > .02 ? Math.max(0, 1 - Math.abs(h - 12) / 6) : 0, k = L.str > .02 ? .18 + L.str * (1 + (1 - low) * 1.6) : .22 * L.lamp;   // 아침 · 노을 = 금빛 반짝임 더, 한낮 = 은은하게, 밤 = 약한 달빛
     const col = L.str > .02 ? `#${L.sun.map(v => Math.round(Math.min(1, v) * 255).toString(16).padStart(2, '0')).join('')}` : '#c4d8ff', dot = litDot(col);
     const tx0 = Math.max(0, Math.floor(vx0 / T)), ty0 = Math.max(0, Math.floor(vy0 / T)), tx1 = Math.min(MW - 1, Math.ceil(vx1 / T)), ty1 = Math.min(MH - 1, Math.ceil(vy1 / T)), st = GFX.lv === 'high' ? 1 : 2;
@@ -7286,7 +7349,8 @@ function render(now) {
   if (ground && sw > 0 && sh > 0) ctx.drawImage(ground, sx * groundK, sy * groundK, sw * groundK, sh * groundK, sx, sy, sw, sh);   /* groundK: 바닥을 다시 그리면 해상도가 바뀔 수 있음 */
   if (GFX.deco) drawWater(now, vx0, vy0, vw, vh);
   drawShadows(now, vx0, vy0, vw, vh);
-  const LH = GOPT.lit ? litHour() : 0, LL = GOPT.lit ? litAt(LH) : null; if (LL) { LIT.cap = LIT.cap2 || []; LIT.cap2 = []; ctx.save(); ctx.beginPath(); ctx.rect(0, 0, MW * T, MH * T); ctx.clip(); litShadows(LL, LH); ctx.restore(); }   // 2026-12-13 🌗 빛 효과 (테스트)
+  const LH = GOPT.lit ? litHour() : 0, LL = GOPT.lit ? litAt(LH) : null; if (LL) { const su = litSun(LH), sk = Math.pow(Math.abs(su.sx), .7) * Math.min(1, LL.str / .3) * Math.min(1, su.elev / 8); LIT.surf = LIT.fx.surf && sk > .03 ? { side: su.sx >= 0 ? 1 : -1, lt: .32 * sk, dk: .28 * sk } : null; } else LIT.surf = null;
+  if (LL) { LIT.cap = LIT.cap2 || []; LIT.cap2 = []; ctx.save(); ctx.beginPath(); ctx.rect(0, 0, MW * T, MH * T); ctx.clip(); litShadows(LL, LH); ctx.restore(); }   // 2026-12-13 🌗 빛 효과 (테스트)
   drawPlots(now);
   if (me.path.length && !STEER.on) { const d = me.path[me.path.length - 1]; ctx.strokeStyle = 'rgba(232,85,58,.85)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(d.x, d.y + 6, 9 + Math.sin(now / 150) * 2, 4, 0, 0, 7); ctx.stroke(); }
   const m = 5 * T, vis = (x, y) => x > vx0 - m && x < vx0 + vw + m && y > vy0 - m && y < vy0 + vh + m * 1.6;
@@ -22017,7 +22081,7 @@ const gfxSetHtml = () => `<div class="uiset" id="gfxSet"><div><label>🖥️ 그
   <label class="chk"><input type="checkbox" id="goShake" ${GOPT.shake ? 'checked' : ''}> 📳 화면 흔들림</label>
   <label class="chk"><input type="checkbox" id="goNoP" ${GOPT.noP ? 'checked' : ''}> <span>🙅 다른 사람 안 눌리게<small class="muted" style="display:block;font-weight:500">켜면 마을에서 다른 사람을 눌러도 정보창이 안 떠요 (사람이 많을 때 바닥 · 건물 누르기 편하게)</small></span></label>
   <label class="chk"><input type="checkbox" id="goLit" ${GOPT.lit ? 'checked' : ''}> <span>🌗 시간 변화 · 빛 효과 <b class="lit-tag">테스트</b><small class="muted" style="display:block;font-weight:500">마을에 아침 · 노을 · 밤과 그림자 · 건물 불빛이 생겨요 (현실 1시간 = 게임 하루, 아직 시험 중인 기능)</small></span></label>
-  <div class="lit-tool" id="litTool" ${GOPT.lit ? '' : 'hidden'}><label class="gorange">🕒 시간 미리보기 <input type="range" id="litFix" min="0" max="24" step="0.25" value="${LIT.fix ?? litHour()}"> <b id="litFixV">${litHM(LIT.fix ?? litHour())}${LIT.fix == null ? ' (지금)' : ''}</b></label> <button type="button" class="mini" id="litNow">지금 시간으로</button></div>
+  <div class="lit-tool" id="litTool" ${GOPT.lit ? '' : 'hidden'}><label class="gorange">🕒 시간 미리보기 <input type="range" id="litFix" min="0" max="24" step="0.25" value="${LIT.fix ?? litHour()}"> <b id="litFixV">${litHM(LIT.fix ?? litHour())}${LIT.fix == null ? ' (지금)' : ''}</b></label> <button type="button" class="mini" id="litNow">지금 시간으로</button><div class="lit-fx">${LIT_FXN.map(([k, n]) => `<label><input type="checkbox" data-litfx="${k}" ${LIT.fx[k] ? 'checked' : ''}> ${n}</label>`).join('')}</div></div>
   <label class="chk"><input type="checkbox" id="goExpSum" ${EXPSUM.on ? 'checked' : ''}> 🔢 경험치 요약 보기 <small class="muted">(1억부터 2.9억처럼)</small></label>
   <label class="chk"><input type="checkbox" id="goFx" ${GOPT.fx ? 'checked' : ''}> <span>✨ 스킬 이펙트<small class="muted" style="display:block;font-weight:500">끄면 빛·연기·마법진 같은 스킬 효과가 안 보여요 (와일드헌터 늑대·요정은 보여요)</small></span></label>
   <label class="gorange">🪟 UI 투명도 <input type="range" id="goUi" min="30" max="100" step="5" value="${GOPT.ui}"> <b id="goUiV">${GOPT.ui}%</b></label>
@@ -22027,6 +22091,7 @@ function wireGfxSet(el) {
   el.querySelector('#goShake')?.addEventListener('change', e => { GOPT.shake = e.target.checked; goptSave(); });
   el.querySelector('#goLit')?.addEventListener('change', e => { GOPT.lit = e.target.checked; goptSave(); const t = el.querySelector('#litTool'); if (t) t.hidden = !GOPT.lit; if (!GOPT.lit) LIT.fix = null; });   // 2026-12-13 🌗 빛 효과 (테스트)
   el.querySelector('#litFix')?.addEventListener('input', e => { LIT.fix = +e.target.value % 24; const v = el.querySelector('#litFixV'); if (v) v.textContent = litHM(LIT.fix); });   // 시간 미리보기 = 이 화면에만 (저장 안 함)
+  el.querySelectorAll('[data-litfx]').forEach(i => i.addEventListener('change', e => { LIT.fx[e.target.dataset.litfx] = e.target.checked ? 1 : 0; litFxSave(); }));   // V2 효과별 켜고 끄기
   el.querySelector('#litNow')?.addEventListener('click', () => { LIT.fix = null; const h = litHour(), r = el.querySelector('#litFix'), v = el.querySelector('#litFixV'); if (r) r.value = h; if (v) v.textContent = litHM(h) + ' (지금)'; });
   el.querySelector('#goNoP')?.addEventListener('change', e => { GOPT.noP = e.target.checked; goptSave(); });   // 2026-11-30 사용자: 다른 사람 안 눌리게
   el.querySelector('#goExpSum')?.addEventListener('change', e => { EXPSUM.on = e.target.checked; try { localStorage.setItem('cbt-expsum', EXPSUM.on ? '1' : '0'); } catch {} try { syncBars(); } catch {} });
