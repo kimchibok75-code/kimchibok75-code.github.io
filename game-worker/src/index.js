@@ -1697,9 +1697,9 @@ const GAME = {
   // 2026-12-04 사용자: 🐾 펫샵 (PET.dev = 관리자만). life.pet은 처음 쓸 때 만들고 외형 선택권 1장을 줌
   '/api/pet/open'(c) { petGate(c); return { pet: c.life.pet }; },
   '/api/pet/gacha'(c) {   // 외형 뽑기권 1장 → 아직 없는 외형 중 무작위
-    const p = petGate(c); if ((p.gt | 0) < 1) fail(400, '외형 뽑기권이 없어요');
+    const p = petGate(c), mat = matQty(c, 'pet_gt'); if ((p.gt | 0) < 1 && mat < 1) fail(400, '외형 뽑기권이 없어요');   // 2026-12-12 세공소에서 만든 뽑기권(재료 가방 pet_gt)도 씀 — 받은 것(p.gt) 먼저
     const pool = PET.looks.filter(x => !p.has.includes(x.id)); if (!pool.length) fail(400, '모든 외형을 이미 가지고 있어요');
-    const got = pool[Math.floor(Math.random() * pool.length)].id; p.gt--; p.has.push(got); if (!p.cur) petWear(p, got, now());
+    const got = pool[Math.floor(Math.random() * pool.length)].id; if ((p.gt | 0) >= 1) p.gt--; else { c.life.mat.pet_gt -= 1; if (!c.life.mat.pet_gt) delete c.life.mat.pet_gt; } p.has.push(got); if (!p.cur) petWear(p, got, now());
     return { pet: p, petGot: got };
   },
   '/api/pet/pick'(c, b) {   // 외형 선택권 1장 → 고른 외형 (아직 없는 것만)

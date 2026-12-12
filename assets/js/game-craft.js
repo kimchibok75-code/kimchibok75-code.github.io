@@ -60,12 +60,16 @@ export const PET_RECIPES = [
   ['make_pet_squeak', 'pet_squeak', 'workshop', { brick: 750, resin: 65, cloth: 12 }, 3000, 60, '말랑 삑삑이'],
   ['make_pet_shampoo', 'pet_shampoo', 'jeweler', { resin: 40, pearl: 60, cut_quartz: 50, fiber: 120 }, 5000, 90, '반짝 거품 샴푸'],
   ...['cut_amethyst', 'cut_ruby', 'cut_sapphire', 'cut_emerald', 'cut_diamond'].map(g => ['make_pet_neck_' + g.slice(4), 'pet_neck', 'jeweler', { [g]: 25, pearl: 20, cloth: 3 }, 5000, 60, `딸랑 방울 목걸이 (${MAT_BY[g]?.n || g} 사용)`]),
+  // 2026-12-12 사용자: 세공소에서 🎟️ 펫 외형 뽑기권 (안 쓰고 쌓이는 사냥 · 보스 전리품 + 진주 · 수정 세공석, 일부러 어렵게: 30분 · 10만 골드 · 세공소 잠금 분야(채광) Lv.30)
+  ...['plain', 'forest', 'canyon', 'factory', 'mine', 'swamp', 'volcano', 'snow', 'clock', 'library'].map(f => ['make_pet_gt_' + f, 'pet_gt', 'jeweler', { ['drop_' + f]: 400, ['boss_' + f]: 80, pearl: 60, cut_quartz: 80 }, 100000, 1800, `펫 외형 뽑기권 (${MAT_BY['drop_' + f]?.n || f} 사용)`]),
 ];
+export const PET_GT = { id: 'pet_gt', n: '펫 외형 뽑기권', i: '🎟️', min: 30 };
 // 2026-12-11 사용자: 펫샵 공개 전엔 진짜 사이트 화면에 펫 용품 제작법 · 재료를 아예 넣지 않음 (공방 · 레스토랑 목록에 보였음).
 //   서버(location 없음)와 이 컴퓨터 테스트 서버(localhost)에서만 넣음. 서버는 craftOrderH가 관리자만 받음
 const PET_CRAFT_ON = !PET.dev || typeof location === 'undefined' || !/(^|\.)kimchibok\.(com|pages\.dev)$/.test(location.hostname || '');   /* 진짜 사이트 주소(kimchibok.com · *.kimchibok.pages.dev)만 뺌 */
+if (PET_CRAFT_ON) MAT_BY[PET_GT.id] ||= { id: PET_GT.id, n: PET_GT.n, type: '소모품', v: 0, v0: 0, phase: 3, img: `item-${PET_GT.id}.webp`, pet: 1, i: PET_GT.i };
 if (PET_CRAFT_ON) for (const I of Object.values(PET_ITEM)) MAT_BY[I.id] ||= { id: I.id, n: I.n, type: '소모품', v: 0, v0: 0, phase: 3, img: `item-${I.id}.webp`, pet: 1, i: I.i };
-if (PET_CRAFT_ON) for (const [id, out, bld, inn, fee, sec, n] of PET_RECIPES) RECIPES.push({ id, n, fac: bld === 'restaurant' ? '카페' : bld === 'jeweler' ? '세공소' : '공방', phase: 3, in: inn, fee, sec, min: 0, w: {}, out, qty: 1, type: '소모품', bld, acc: false, furn: false, uniq: false, hunt: false, pet: 1 });
+if (PET_CRAFT_ON) for (const [id, out, bld, inn, fee, sec, n] of PET_RECIPES) RECIPES.push({ id, n, fac: bld === 'restaurant' ? '카페' : bld === 'jeweler' ? '세공소' : '공방', phase: 3, in: inn, fee, sec, min: out === PET_GT.id ? PET_GT.min : 0, w: {}, out, qty: 1, type: '소모품', bld, acc: false, furn: false, uniq: false, hunt: false, pet: 1 });
 // 화면 이름: 데이터 이름이 id 그대로인 가공 제작법은 결과물 이름으로, 같은 결과물의 다른 제작법은 (주재료 이름) 붙임
 for (const r of RECIPES) { const first = RECIPES.find(q => q.out === r.out), base = ACC_BY[r.out]?.n || MAT_BY[r.out]?.n || r.out, alt = first !== r, k = Object.keys(r.in).find(id => !(id in first.in)) || Object.keys(r.in)[0], main = MAT_BY[k]?.n || k;
   if (/^[a-z_]+( 대체 제작)?$/.test(r.n) || /대체$|형$/.test(r.n)) r.n = alt ? `${base} (${main} 사용)` : base; }
