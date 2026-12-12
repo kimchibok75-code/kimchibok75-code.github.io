@@ -4,7 +4,10 @@
 import json, numpy as np
 from PIL import Image, ImageFilter
 from scipy import ndimage
-SRC = '텍스쳐 템플릿/내 디자인2/펫 블랙탄 치와와.png'
+import sys
+# 2026-12-12: 다른 견종도 같은 6자세 판 → python pet-chi.py <원본> <그림 키>  (예: '텍스쳐 템플릿/내 디자인3/시바.webp' pet-shiba)
+SRC = sys.argv[1] if len(sys.argv) > 2 else '텍스쳐 템플릿/내 디자인2/펫 블랙탄 치와와.png'
+KEY = sys.argv[2] if len(sys.argv) > 2 else 'pet-chi'
 NAMES = ['idle', 'sit', 'jump', 'sad', 'sleepy', 'sleep']; FLIP = {'jump'}
 SC = .5; OUT = 4   # 줄이는 배율 · 그림에 넣는 얇은 테두리(원본 픽셀). 굵은 바깥 테두리는 게임이 그릴 때 inkImage로 (그림 크기에 맞춰 모양을 따라감)
 im = Image.open(SRC).convert('RGBA'); a = np.array(im)
@@ -27,6 +30,6 @@ for name, (sl, _) in zip(NAMES, objs):
     base.alpha_composite(crop)
     if name in FLIP: base = base.transpose(Image.FLIP_LEFT_RIGHT)
     w, h = base.size; base = base.resize((max(1, round(w * SC)), max(1, round(h * SC))), Image.LANCZOS)
-    base.save(f'assets/img/town/pet-chi-{name}.webp', quality=92, method=6)
+    base.save(f'assets/img/town/{KEY}-{name}.webp', quality=92, method=6)
     meta[name] = base.size
 print(json.dumps(meta))

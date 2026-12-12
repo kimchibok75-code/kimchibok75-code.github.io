@@ -2850,6 +2850,13 @@ export const PET = {
   lv: 150, life: 300,                          // 이용 조건: 캐릭터 Lv.150 또는 생활 레벨 합 300
   looks: [   // 2026-12-11 사용자: 예전 코드 그림 펫 10종 모두 뺌 → 블랙탄 치와와 하나 (사용자 그림 6자세, art = assets/img/town/<art>-<자세>.webp)
     { id: 'chi', n: '블랙탄 치와와', i: '🐕', c: '#2b2224', c2: '#e2a46a', art: 'pet-chi' },
+    // 2026-12-12 사용자 그림 6종 (텍스쳐 템플릿/내 디자인3 → scripts/img-export/pet-chi.py <원본> pet-<키>)
+    { id: 'golden', n: '골든 리트리버', i: '🦮', c: '#e0a24e', c2: '#f6d9a0', art: 'pet-golden' },
+    { id: 'maltese', n: '말티즈', i: '🐶', c: '#f7f2e6', c2: '#e9dcc4', art: 'pet-maltese' },
+    { id: 'border', n: '보더콜리', i: '🐶', c: '#262426', c2: '#f4efe6', art: 'pet-border' },
+    { id: 'shiba', n: '시바견', i: '🐶', c: '#e39a4c', c2: '#fbe6c4', art: 'pet-shiba' },
+    { id: 'jindo', n: '진돗개', i: '🐶', c: '#f8f4ea', c2: '#eadfcc', art: 'pet-jindo' },
+    { id: 'poodle', n: '토이푸들', i: '🐩', c: '#c9773e', c2: '#e3a06a', art: 'pet-poodle' },
   ],
   // 2026-12-11 사용자: 포만감 · 친밀도 다시 설계 (골드 강화 없앰)
   //   🍖 포만감 0 ~ 100: 펫을 데리고 게임을 켜 둔 동안 1시간에 10씩 줄어듦 (끈 동안은 안 줆). 0이면 펫 능력(스킬)을 안 씀 → 간식으로 채움

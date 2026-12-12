@@ -23249,7 +23249,9 @@ const petMine = () => LIFE()?.pet || null;
 const myPetK = () => { const p = LIFE()?.pet; return petOk(me, me.admin) && p?.cur && PET_BY[p.cur] ? 'p:' + p.cur : 0; };
 // 펫 그림 (코드로 그림 — 그림 파일이 생기면 바꿈). (x, y) = 발 가운데, h = 키
 // 2026-12-11 사용자 그림 펫 (블랙탄 치와와): 자세 idle · sit · jump · sad · sleepy · sleep, 모두 오른쪽을 봄. z = 공중 높이
+const PET_ART_REQ = {}, petArtLoad = a => { if (!PET_ART_REQ[a]) { PET_ART_REQ[a] = 1; Promise.all(['idle', 'sit', 'jump', 'sad', 'sleepy', 'sleep'].map(k => loadArt(`${a}-${k}`))).then(() => { if (!ART[`${a}-idle`]) PET_ART_REQ[a] = 2; }); } };
 function drawPetArt(g, L, pose, x, y, h, t, dir, mv, z = 0) {
+  if (!ART[`${L.art}-idle`]) { petArtLoad(L.art); return PET_ART_REQ[L.art] === 1; }   /* 2026-12-12 치와와 말고 다른 견종은 처음 그릴 때 불러옴 (불러오는 동안은 안 그림) */
   const im = ART[`${L.art}-${pose}`] || ART[`${L.art}-idle`]; if (!im) return false;
   const k = h * 1.08 / 180 * 180 / Math.max(180, ART[`${L.art}-idle`]?.height || 180), w = im.width * k, hh = im.height * k, bob = mv && !z ? Math.abs(Math.sin(t * 11)) * 2.4 * (h / 30) : 0, br = pose === 'sleep' || pose === 'sleepy' ? Math.sin(t * 1.6) * .018 : 0;
   g.save(); g.translate(x, y);
@@ -23362,7 +23364,7 @@ async function petSheet(b, keep) {
   const info = PTS.info && PET_ITEM[PTS.info] ? (() => { const I = PET_ITEM[PTS.info], n = matQty(me, I.id), fb = I.full && full >= PETR.full.max; return `<div class="pt-pop" data-x="popx"><div class="pt-pc px-info2">${crIcon(I.id, 'px-ic big')}<b>${I.n}</b><p>${ptItemDesc(I)}${I.bx ? ` · 친밀도 +${I.bx}` : ''}</p><small>${!p.cur ? '펫을 데리고 다녀야 쓸 수 있어요' : fb ? '포만감이 가득이에요' : n ? '' : `가진 것이 없어요 · ${PT_WHERE[I.k]} 「🐾 펫 용품」 탭에서 만들어요`}</small>${bbtn('popx', '닫기', '', { wide: true })}</div></div>`; })() : '';
   const got = PTS.got && PET_BY[PTS.got] ? `<div class="pt-pop" data-x="gotx"><div class="pt-pc pt-rv"><span class="pt-burst"></span><canvas data-pet="${PTS.got}" data-big="1"></canvas><b>${PET_BY[PTS.got].i} ${PET_BY[PTS.got].n}</b><span class="muted">새 외형을 얻었어요!</span>${bbtn('gotx', '확인', '', { main: true, wide: true })}</div></div>` : '';
   bsOpen(b, { cls: 'ptx px', tag: '', wal: [], tabs: PT_TABS, tab, live: tab === 'care' || tab === 'ab', body: head + body + dev + pick + info + got,
-    ready: el => requestAnimationFrame(() => el.querySelectorAll('canvas[data-pet]').forEach(cv => petTile(cv, cv.dataset.pet, cv.dataset.big ? .72 : .78))) },
+    ready: el => { const draw = () => el.querySelectorAll('canvas[data-pet]').forEach(cv => petTile(cv, cv.dataset.pet, cv.dataset.big ? .72 : .78)); requestAnimationFrame(draw); const need = [...el.querySelectorAll('canvas[data-pet]')].map(cv => PET_BY[cv.dataset.pet]?.art).filter(a => a && !ART[`${a}-idle`]); if (need.length) Promise.all(need.map(a => loadArt(`${a}-idle`))).then(() => el.isConnected && draw()); } },   /* 2026-12-12 다른 견종 그림은 창을 열 때 불러와 다시 그림 */
     async x => {
       if (x === 'noop') return;
       if (x === 'popx') { PTS.pop = null; PTS.info = null; return reopen(); }
