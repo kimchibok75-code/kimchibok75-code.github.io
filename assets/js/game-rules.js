@@ -2879,8 +2879,8 @@ export const PET = {
     { id: 'pet_ball', n: '통통 장난감 공', i: '⚽', k: 'toy', bx: 5, bf: ['dur', 12 * 3600] },
     { id: 'pet_squeak', n: '말랑 삑삑이', i: '🐤', k: 'toy', bx: 5, bf: ['cd', 12 * 3600] },
     { id: 'pet_shampoo', n: '반짝 거품 샴푸', i: '🧴', k: 'care', bx: 20, bf: ['slow', 12 * 3600] },
-    { id: 'pet_neck', n: '딸랑 방울 목걸이', i: '📿', k: 'deco', bx: 0, bf: ['up', 86400] },
-    { id: 'pet_kit', n: '사냥 훈련 꾸러미', i: '🦴', k: 'train', bx: 10, bf: ['always', 1800] },
+    { id: 'pet_neck', n: '딸랑 방울 목걸이', i: '📿', k: 'deco', bx: 0, bf: ['up', 12 * 3600] },   /* 2026-12-12 사용자: 목걸이도 12시간 */
+    // 2026-12-12 사용자: 사냥 훈련 꾸러미(pet_kit, 30분 동안 능력이 쉬지 않음)는 뺌
   ],
   bfMul: { dur: 1.2, cd: .8, slow: .5, up: 1.2 },
   rooms: [{ id: 'room_basic', n: '기본 방', i: '🏠', v: 0 }],           // 방 배경 — 준비 중
