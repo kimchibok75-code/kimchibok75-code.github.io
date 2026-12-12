@@ -5,7 +5,7 @@
 // - 보상은 끝난 뒤 각자 /api/bingo/claim 으로 받음 (여기서는 순위만 기억)
 import { DurableObject } from 'cloudflare:workers';
 import { toRooms } from './town.js';
-import { BINGO, bingoCallAt, bingoLastAt, bingoLines, bingoNeed } from '../../assets/js/game-rules.js';
+import { BINGO, bingoCallAt, bingoLastAt, bingoLines, bingoNeed, MINI_PUB } from '../../assets/js/game-rules.js';
 
 const now = () => Date.now();
 const J = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json' } });
@@ -29,15 +29,16 @@ export class Quiz extends DurableObject {
     if (p === '/force') {   // 관리자: 지금부터 2분 모집. 부를 숫자 순서는 여기서 정해 둠
       if (R && !R.done) return J({ error: '이미 빙고 레이스가 진행 중이에요' }, 400);
       const b = await req.json().catch(() => ({}));
+      if (b.pub && R?.done && t < (R.doneAt || 0) + MINI_PUB.cd) return J({ error: `${Math.ceil(((R.doneAt || 0) + MINI_PUB.cd - t) / 1000)}초 뒤에 다시 열 수 있어요` }, 400);   // 2026-12-12 누구나 여는 것: 끝나고 1분 뒤부터
       const opensAt = Number(b.opensAt) || 0;
       const start = (opensAt || t) + BINGO.recruit;
       if (opensAt && (start <= t || opensAt > t + 5 * 60e3)) return J({ error: '자동 빙고 모집 시간이 아니에요' }, 409);
-      this.r = { start, opensAt, need: bingoNeed(b.need), seq: nums().slice(0, BINGO.maxCalls), host: b.host || null, players: {}, ci: -1, wins: [], endAt: 0, done: false };
+      this.r = { start, opensAt, need: bingoNeed(b.need), seq: nums().slice(0, BINGO.maxCalls), host: b.host || null, players: {}, ci: -1, wins: [], endAt: 0, done: false, pub: b.pub ? 1 : 0, by: b.pub ? String(b.by || '').slice(0, 12) : '' };
       await this.keep();
       await this.ctx.storage.setAlarm(opensAt ? Math.max(opensAt, t) : start);
       return J({ start: this.r.start, need: this.r.need });
     }
-    if (p === '/state') return J({ need: bingoNeed(R?.need), open: R && !R.done && t >= (R.opensAt || 0) && t < R.start ? R.start : 0, joined: R && t < R.start ? Object.keys(R.players).length : 0, run: R && !R.done ? R.start : 0, last: R?.done ? R.start : 0 });
+    if (p === '/state') return J({ need: bingoNeed(R?.need), open: R && !R.done && t >= (R.opensAt || 0) && t < R.start ? R.start : 0, joined: R && t < R.start ? Object.keys(R.players).length : 0, run: R && !R.done ? R.start : 0, last: R?.done && !R.cancel ? R.start : 0, pub: R?.pub ? 1 : 0, by: R?.by || '', cancel: R?.cancel ? R.start : 0, cd: R?.done ? (R.doneAt || 0) + MINI_PUB.cd : 0 });
     if (p === '/join') {
       const b = await req.json();
       if (!R || R.done || b.start !== R.start || t < (R.opensAt || 0) || t >= R.start) return J({ error: '빙고 레이스 모집 시간이 아니에요' }, 400);
@@ -53,8 +54,9 @@ export class Quiz extends DurableObject {
       const st = Number(url.searchParams.get('start')), uid = Number(url.searchParams.get('uid'));
       if (!R || R.start !== st) return J({ error: '빙고 레이스 기록이 없어요' }, 404);
       if (!R.done) return J({ error: '빙고 레이스가 아직 끝나지 않았어요' }, 400);
+      if (R.cancel) return J({ error: '인원이 모자라 취소된 빙고 레이스예요' }, 400);
       const me = R.players[uid]; if (!me) return J({ error: '이 빙고 레이스에 참여하지 않았어요' }, 404);
-      return J({ need: bingoNeed(R.need), rank: me.rank, lines: bingoLines(me.m), n: Object.keys(R.players).length, wins: R.wins.length, calls: R.ci + 1 });
+      return J({ need: bingoNeed(R.need), rank: me.rank, lines: bingoLines(me.m), n: Object.keys(R.players).length, wins: R.wins.length, calls: R.ci + 1, pub: R.pub ? 1 : 0 });
     }
     if (p === '/ws') {
       if (req.headers.get('Upgrade') !== 'websocket') return new Response('websocket only', { status: 426 });
@@ -133,14 +135,20 @@ export class Quiz extends DurableObject {
       this.ctx.waitUntil(toRooms(this.env, { act: 'bingo', start: R.start }));
     }
     if (t < R.start) return this.ctx.storage.setAlarm(R.start);
-    if (!Object.keys(R.players).length) { R.done = true; return this.keep(); }
+    const pn = Object.keys(R.players).length;
+    if (R.pub && pn < MINI_PUB.min) {   // 2026-12-12 누구나 연 것: 5명이 안 되면 취소
+      R.done = true; R.cancel = 1; R.doneAt = t; await this.keep();
+      this.ctx.waitUntil(toRooms(this.env, { act: 'minicancel', g: 'bingo', start: R.start, n: pn }));
+      return;
+    }
+    if (!pn) { R.done = true; R.doneAt = t; return this.keep(); }
     let changed = R.dirty; R.dirty = false;
     while (!R.endAt && R.ci + 1 < R.seq.length && t >= bingoCallAt(R.start, R.ci + 1)) {
       R.ci++; changed = true;
       this.all({ t: 'c', i: R.ci, v: R.seq[R.ci], now: t });
     }
     if (!R.endAt && t >= bingoLastAt(R.start)) { R.endAt = t + BINGO.outro * 1000; changed = true; this.all({ t: 'last', endAt: R.endAt, now: t }); }   // 숫자를 다 부름
-    if (R.endAt && t >= R.endAt) { R.done = true; await this.keep(); this.all({ t: 'end', now: t }); return; }
+    if (R.endAt && t >= R.endAt) { R.done = true; R.doneAt = t; await this.keep(); this.all({ t: 'end', now: t }); return; }
     this.tell(R, t);
     if (changed) await this.keep();
     await this.ctx.storage.setAlarm(t + 500);

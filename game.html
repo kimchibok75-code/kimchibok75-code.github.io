@@ -438,6 +438,7 @@ body.nrushing .actpad, body.nrushing .rcol, body.nrushing #questBox, body.nrushi
 .nr-log span b { font-size: 10.5px; color: #8a6d3b; } .nr-log span.up { color: #1f8a50; } .nr-log span.dn { color: #c22e2e; } .nr-log span.gold { color: #b06a00; }
 .nr-ic { background: radial-gradient(circle at 35% 30%, #e7d4ff, #9b5cff) !important; color: #3a1a6a !important; }
 /* 2026-12-12 사용자: PC에서 넘버 러시 판이 휴대폰 크기(440px)로 작게 보임 → 화면 크기에 맞춰 키움 (판 모양은 그대로, transform 확대) */
+/* 2026-12-12 미니 게임 센터 빙고 · 넘버 러시 열기 */ .mg-card .mg-st { margin: 8px 0; font-size: 13px; font-weight: 800; color: #8a6d3b; } .mg-card .mg-st.on { color: #2e7d32; } #bgChip u, #nrChip u { text-decoration: none; font-weight: 900; color: #ffe08a; }
 body.nrushing .app { grid-template-columns: minmax(0, 1fr) !important; }   /* 2026-12-12 PC: 넘버 러시 중 캐릭터창(#panel)을 숨기면 게임 화면이 캐릭터창 칸(340px)으로 밀려 들어가 휴대폰처럼 좁아졌음 → 한 칸으로 */
 @media (min-width: 761px) { .nrpanel { --nrz: 1.2; } }
 @media (min-width: 761px) and (min-height: 800px) { .nrpanel { --nrz: 1.35; } }
@@ -4799,7 +4800,7 @@ import { UPDATES } from './assets/js/game-updates.js?v=__BUILD__';   // 2026-11-
 import { DW, DH, DONG_NAME, dTileAt, dSolid, dSoft, DTREES, DBENCH, DGATE, DSPAWN, canHouseD, treeUnderHouse, LAKE } from './assets/js/game-dong.js?v=__BUILD__';
 
 import * as GRX from './assets/js/game-rules.js?v=__BUILD__';
-import { raidSkip } from './assets/js/game-rules.js?v=__BUILD__';   // 2026-12-02 21시 레이드 없음   // 2026-12-02 생활 효과 상세 칸
+import { raidSkip, MINI_PUB } from './assets/js/game-rules.js?v=__BUILD__';   // 2026-12-02 21시 레이드 없음   // 2026-12-02 생활 효과 상세 칸
 import { PET as PETR, PET_BY, PET_AB, PET_ITEM, PET_NAME_MAX, petAbLeft, petLookOf, petReq, petOk, petLifeSum, petCycle, petPhase, petAbVal, petLv, petNeed, petDayLeft, petFull, petBuf, PET_TOTAL } from './assets/js/game-rules.js?v=__BUILD__';   // 2026-12-04 🐾 펫샵
 import * as GLX from './assets/js/game-life.js?v=__BUILD__';
 import * as GLGX from './assets/js/game-legend.js?v=__BUILD__';
@@ -8698,7 +8699,7 @@ async function huntBack(i) {
 // 관리자가 열면 마을 모두에게 2분 모집 창 → 참여하면 모집이 끝날 때 빙고 레이스 맵(RD.bg)으로. 레이드와 같은 RD 자리를 써서 '레이드 중' 막기(사냥·낚시·저장 등)가 그대로 걸림
 // 화면: 위 = 부른 숫자(새 숫자가 하나씩 뜸) · 오른쪽 = 순위 · 아래(휴대폰)/오른쪽 아래(PC) = 내 숫자판 + 빙고 버튼. 바닥의 큰 5×5 칸에도 내 판을 비춰 그림
 // 칸은 직접 눌러 지움 (부른 숫자만). 한 줄이 되면 빙고! 를 직접 눌러야 순위에 들어감. 줄이 안 됐는데 누르면 BINGO.penalty초 동안 못 누름
-const BGQ = { open: 0, joined: 0, busy: false, tick: null, asked: 0, need: 1 };
+const BGQ = { open: 0, joined: 0, busy: false, tick: null, asked: 0, need: 1, pub: 0, by: '', ann: 0 };   // pub = 2026-12-12 미니 게임 센터에서 누가 엶 (창 없이 채팅 안내 + 위쪽 칩을 눌러 참가)
 const BGN = () => bingoName(RD?.bg ? RD.need : BGQ.need);   // '빙고' / '3빙고'
 const BGW = () => BINGO.W * T, BGH = () => BINGO.H * T;
 const BG_TTL = '🎱 빙고 레이스 모집! · ';
@@ -8715,14 +8716,17 @@ function rankHtml(title, sub, rows, empty) {
 async function bgCheck() {
   if (RDX() || !token || $('#app').hidden) return;
   let j; try { j = await api('/api/bingo'); } catch { return; }
-  RAIDQ.skew = j.now - Date.now(); BGQ.need = bingoNeed(j.need);
+  RAIDQ.skew = j.now - Date.now(); BGQ.need = bingoNeed(j.need); BGQ.pub = j.pub ? 1 : 0; BGQ.by = j.by || '';
   const mine = bgMine();
+  if (mine && j.cancel === mine) { try { localStorage.removeItem('cbt-bingo'); } catch {} BGQ.open = 0; return bgChip(); }   // 2026-12-12 5명이 안 돼 취소
   if (mine && j.run === mine && srvNow() >= mine) return enterBingo(mine);   // 빙고 중 새로 고침 → 다시 들어감
   if (mine && j.last === mine) return bgClaim(mine);                     // 끝났는데 보상을 못 받았음
   if (mine && j.run !== mine && j.last !== mine) try { localStorage.removeItem('cbt-bingo'); } catch {}
   if (mine && j.open === mine) { BGQ.open = mine; BGQ.joined = j.joined; return bgChip(); }   // 이미 참여 신청함 (모집 중 새로 고침)
   if (!j.open || j.open <= j.now + 1500 || BGQ.asked === j.open) return;
-  BGQ.asked = j.open; BGQ.open = j.open; BGQ.joined = j.joined || 0; sfx('alarm'); sysMsg('🎱 빙고 레이스 모집 중! 2분 안에 참여하세요'); bgChip(); bgSheet();
+  BGQ.asked = j.open; BGQ.open = j.open; BGQ.joined = j.joined || 0;
+  if (j.pub) { if (BGQ.ann !== j.open) { BGQ.ann = j.open; sfx('click'); miniAnn('bingo', j.by); } return bgChip(); }   // 2026-12-12 누가 연 것: 창 없이 채팅 안내 + 위쪽 칩
+  sfx('alarm'); sysMsg('🎱 빙고 레이스 모집 중! 2분 안에 참여하세요'); bgChip(); bgSheet();
 }
 // 2026-11-27 레이스 로고 · 시작 · 끝 그림을 화면 가운데에 차례로 (누르기는 통과)
 const RACE_IMG = { bingo: 'assets/img/town/race-bingo.webp', jump: 'assets/img/town/race-jump.webp', start: 'assets/img/town/race-start.webp', end: 'assets/img/town/race-end.webp' };
@@ -8745,9 +8749,9 @@ function bgSheet() {
         <div class="rq-who"><b id="bgJoined">${BGQ.joined}명</b><span>참여 중</span><em>${mine ? '✅ 참여 신청 완료! 모집이 끝나면 빙고 레이스 맵으로 가요' : '모두 같이 해요!'}</em></div>
       </div>
       <div class="rq-rew">
-        <span>🎱<b>1위 50 · 2위 40 · 3위 30개</b><small>11위부터 5개</small></span>
+        ${BGQ.pub ? `<span>🎱<b>1위 = 참가자 수 · 꼴찌 1개</b><small>${MINI_PUB.min}명 이상이면 시작해요 (지금 ${BGQ.joined}명)</small></span>` : '<span>🎱<b>1위 50 · 2위 40 · 3위 30개</b><small>11위부터 5개</small></span>'}
       </div>
-      <ul class="rq-tips"><li>🔢 숫자가 하나씩 불려요. <b>내 판에 있으면 직접 눌러서</b> 지워요</li><li>🎯 ${BGQ.need === 3 ? '<b>세 줄</b>(가로·세로·대각선 아무거나)이 되면 바로 <b>3빙고!</b> 버튼' : '한 줄(가로·세로·대각선)이 되면 바로 <b>빙고!</b> 버튼'}. 누른 순서대로 순위예요</li><li>🟡 순위별 코인 · 1~10위 ${RACE_RANK_COIN.join(' · ')}개, 11위부터 5개</li><li>⚠️ 줄이 모자란데 누르면 ${BINGO.penalty}초, 안 나온 숫자를 누르면 ${BINGO.markPen}초 동안 못 눌러요</li></ul>`,
+      <ul class="rq-tips"><li>🔢 숫자가 하나씩 불려요. <b>내 판에 있으면 직접 눌러서</b> 지워요</li><li>🎯 ${BGQ.need === 3 ? '<b>세 줄</b>(가로·세로·대각선 아무거나)이 되면 바로 <b>3빙고!</b> 버튼' : '한 줄(가로·세로·대각선)이 되면 바로 <b>빙고!</b> 버튼'}. 누른 순서대로 순위예요</li><li>🟡 ${BGQ.pub ? `순위별 코인 · 1위 = 참가자 수, 한 등수마다 1개씩 적게, 꼴찌 1개 (빙고를 못 해도 1개)` : `순위별 코인 · 1~10위 ${RACE_RANK_COIN.join(' · ')}개, 11위부터 5개`}</li><li>⚠️ 줄이 모자란데 누르면 ${BINGO.penalty}초, 안 나온 숫자를 누르면 ${BINGO.markPen}초 동안 못 눌러요</li></ul>`,
     foot: mine ? `<div class="bs-two">${bbtn('no', '닫기', '', { main: true })}</div>` : `<div class="bs-two">${bbtn('no', '나중에')}${bbtn('join', '🎱 참여하기', '하던 사냥·낚시는 멈춰요', { main: true })}</div>`,
     ready: () => {
       clearInterval(BGQ.tick);
@@ -8766,11 +8770,12 @@ function bgChip() {
   const c = $('#bgChip'), start = BGQ.open, l = start ? Math.ceil((start - srvNow()) / 1000) : 0, mine = !!start && bgMine() === start;
   const on = start && l > 0 && !RDX();
   ttlMark(BG_TTL, on && !mine);
-  if (start && l <= 0 && !RD) { BGQ.open = 0; if (mine) enterBingo(start); }
+  if (start && l <= 0 && !RD) { BGQ.open = 0; if (mine) { if (BGQ.pub) setTimeout(bgCheck, 1500); else enterBingo(start); } }   // 누가 연 것은 5명이 찼는지 서버에 물어본 뒤 (모자라면 취소)
   if (!on) { c.hidden = true; return; }
-  const sig = `${l}|${BGQ.joined}|${mine}`; if (c.hidden || c.dataset.sig !== sig) { c.dataset.sig = sig; c.innerHTML = `빙고 레이스 <b>${Math.floor(l / 60)}:${String(l % 60).padStart(2, '0')}</b> · ${mine ? '참여 완료' : BGQ.joined + '명'}`; } c.hidden = false;
+  const tm = `${Math.floor(l / 60)}:${String(l % 60).padStart(2, '0')}`;
+  const sig = `${l}|${BGQ.joined}|${mine}|${BGQ.pub}`; if (c.hidden || c.dataset.sig !== sig) { c.dataset.sig = sig; c.innerHTML = BGQ.pub ? `빙고 레이스 <b>${tm}</b> · ${BGQ.joined}/${MINI_PUB.min}명 · ${mine ? '참가 완료' : '<u>눌러서 참가</u>'}` : `빙고 레이스 <b>${tm}</b> · ${mine ? '참여 완료' : BGQ.joined + '명'}`; } c.hidden = false;
 }
-$('#bgChip').onclick = () => bgSheet();
+$('#bgChip').onclick = () => (BGQ.pub && BGQ.open && bgMine() !== BGQ.open ? bgJoin(BGQ.open) : bgSheet());   /* 2026-12-12 누가 연 것: 칩을 누르면 바로 참가 */
 setInterval(bgChip, 1000);
 setInterval(async () => {   // 모집 중 인원
   if (!BGQ.open || RD || SV.on || document.visibilityState !== 'visible') return;
@@ -9021,7 +9026,7 @@ function exitBingo() {
 // 빙고 레이스와 같은 형식: 개발자가 열면 2분 모집 → 신청한 사람은 시작할 때 빙고 레이스 맵으로 (김치복이 진행, 걸어 다니기는 꾸밈)
 // 화면 위에 팝업 패널(#nrPanel, 빙고와 같은 크림색 판): 위 = 라운드 · 내 점수 / 오른쪽 = 순위 / 아래 = 카드 고르기 · 확정
 // 공개는 서버가 정한 결과를 sAt부터 시간에 맞춰: 선택(머리 위 카드) → 기호 → 숫자(머리 위 숫자) → 점수 · 순위. 10라운드 = 점수 확정 / 운명에 맡기기
-const NRQ = { open: 0, at: 0, joined: 0, busy: false, tick: null, asked: 0 };   // open = 판 번호(처음 정한 시작 시각) · at = 실제 시작 (개발자 '바로 시작'이면 당겨짐)
+const NRQ = { open: 0, at: 0, joined: 0, busy: false, tick: null, asked: 0, pub: 0, by: '', ann: 0 };   // open = 판 번호(처음 정한 시작 시각) · at = 실제 시작 (개발자 '바로 시작'이면 당겨짐)
 const NR_TTL = '🔢 넘버 러시 모집! · ';
 const nrMine = () => { try { return +localStorage.getItem('cbt-nrush') || 0; } catch { return 0; } };
 const nrSetMine = v => { try { v ? localStorage.setItem('cbt-nrush', String(v)) : localStorage.removeItem('cbt-nrush'); } catch {} };
@@ -9040,14 +9045,17 @@ function nrShort(r, k, s) {
 async function nrCheck() {
   if (RDX() || !token || $('#app').hidden) return;
   let j; try { j = await api('/api/nrush'); } catch { return; }
-  RAIDQ.skew = j.now - Date.now(); NRQ.at = j.at || j.open;
+  RAIDQ.skew = j.now - Date.now(); NRQ.at = j.at || j.open; NRQ.pub = j.pub ? 1 : 0; NRQ.by = j.by || '';
   const mine = nrMine();
+  if (mine && j.cancel === mine) { nrSetMine(0); NRQ.open = 0; return nrChip(); }   // 2026-12-12 5명이 안 돼 취소
   if (mine && j.run === mine && srvNow() >= (j.at || mine)) return enterNr(mine);
   if (mine && j.last === mine) return nrClaim(mine);
   if (mine && j.run !== mine && j.last !== mine) nrSetMine(0);
   if (mine && j.open === mine) { NRQ.open = mine; NRQ.joined = j.joined; return nrChip(); }
   if (!j.open || j.open <= j.now + 1500 || NRQ.asked === j.open) return;
-  NRQ.asked = j.open; NRQ.open = j.open; NRQ.joined = j.joined || 0; sfx('alarm'); sysMsg('🔢 넘버 러시 모집 중! 2분 안에 참여하세요'); nrChip(); nrSheet();
+  NRQ.asked = j.open; NRQ.open = j.open; NRQ.joined = j.joined || 0;
+  if (j.pub) { if (NRQ.ann !== j.open) { NRQ.ann = j.open; sfx('click'); miniAnn('nr', j.by); } return nrChip(); }   // 2026-12-12 누가 연 것: 창 없이 채팅 안내 + 위쪽 칩
+  sfx('alarm'); sysMsg('🔢 넘버 러시 모집 중! 2분 안에 참여하세요'); nrChip(); nrSheet();
 }
 function nrSheet() {
   const start = NRQ.open; if (!start || RDX()) return;
@@ -9056,7 +9064,7 @@ function nrSheet() {
     tag: '카드를 골라 점수를 키우는 10라운드 승부',
     body: `<div class="rq-hero"><div class="rq-time"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16" class="bg"/><circle cx="18" cy="18" r="16" class="fg" id="nrRing" stroke-dasharray="${ring(left())}"/></svg><b id="nrLeft">${left()}</b><small>초 남음</small></div>
         <div class="rq-who"><b id="nrJoined">${NRQ.joined}명</b><span>참여 중</span><em>${mine ? '✅ 참여 신청 완료! 모집이 끝나면 넘버 러시 맵으로 가요' : '모두 같이 해요!'}</em></div></div>
-      <div class="rq-rew"><span>🟡<b>1위 50 · 2위 40 · 3위 30개</b><small>11위부터 5개</small></span></div>
+      <div class="rq-rew">${NRQ.pub ? `<span>🟡<b>1위 = 참가자 수 · 꼴찌 1개</b><small>${MINI_PUB.min}명 이상이면 시작해요 (지금 ${NRQ.joined}명)</small></span>` : '<span>🟡<b>1위 50 · 2위 40 · 3위 30개</b><small>11위부터 5개</small></span>'}</div>
       <ul class="rq-tips"><li>🛡️ <b>안정</b>은 늘 오르고, 🎲 <b>모험</b>은 오르거나 내리고, 🔮 <b>운명</b>은 크게 흔들려요</li><li>🃏 라운드마다 고르고 <b>확정!</b> (${NR.pick}초 안에 안 고르면 안정)</li><li>🏁 10라운드: 점수를 지킬지, 운명에 맡길지</li></ul>`,
     foot: mine ? `<div class="bs-two">${bbtn('no', '닫기', '', { main: true })}</div>` : `<div class="bs-two">${bbtn('no', '나중에')}${bbtn('join', '🔢 참여하기', '시작할 때 데려가요', { main: true })}</div>`,
     ready: () => {
@@ -9072,11 +9080,12 @@ function nrSheet() {
 function nrChip() {
   const c = $('#nrChip'), start = NRQ.open, l = start ? Math.ceil(((NRQ.at || start) - srvNow()) / 1000) : 0, mine = !!start && nrMine() === start, on = start && l > 0 && !RDX();
   ttlMark(NR_TTL, on && !mine);
-  if (start && l <= 0 && !RD) { NRQ.open = 0; if (mine) enterNr(start); }
+  if (start && l <= 0 && !RD) { NRQ.open = 0; if (mine) { if (NRQ.pub) setTimeout(nrCheck, 1500); else enterNr(start); } }
   if (!on) { c.hidden = true; return; }
-  const sig = `${l}|${NRQ.joined}|${mine}`; if (c.hidden || c.dataset.sig !== sig) { c.dataset.sig = sig; c.innerHTML = `넘버 러시 <b>${Math.floor(l / 60)}:${String(l % 60).padStart(2, '0')}</b> · ${mine ? '참여 완료' : NRQ.joined + '명'}`; } c.hidden = false;
+  const tm = `${Math.floor(l / 60)}:${String(l % 60).padStart(2, '0')}`;
+  const sig = `${l}|${NRQ.joined}|${mine}|${NRQ.pub}`; if (c.hidden || c.dataset.sig !== sig) { c.dataset.sig = sig; c.innerHTML = NRQ.pub ? `넘버 러시 <b>${tm}</b> · ${NRQ.joined}/${MINI_PUB.min}명 · ${mine ? '참가 완료' : '<u>눌러서 참가</u>'}` : `넘버 러시 <b>${tm}</b> · ${mine ? '참여 완료' : NRQ.joined + '명'}`; } c.hidden = false;
 }
-$('#nrChip').onclick = () => nrSheet();
+$('#nrChip').onclick = () => (NRQ.pub && NRQ.open && nrMine() !== NRQ.open ? nrJoin(NRQ.open) : nrSheet());   /* 2026-12-12 누가 연 것: 칩을 누르면 바로 참가 */
 setInterval(nrChip, 1000);
 setInterval(async () => { if (!NRQ.open || RD || SV.on || document.visibilityState !== 'visible') return; try { const j = await api('/api/nrush'); if (j.open === NRQ.open) { NRQ.joined = j.joined || 0; NRQ.at = j.at || NRQ.at; } } catch {} }, 3000);   /* at = 개발자가 '바로 시작'으로 당겼을 때 */
 async function nrJoin(start) {
@@ -17246,12 +17255,50 @@ function beginnerSheet(b, keep) {
 const SOON = { petshop: '귀여운 펫을 만나고 데려갈 수 있는 펫샵이에요. 곧 문을 열어요!', restaurant: '맛있는 요리로 힘을 얻는 레스토랑이에요. 생활 대규모 업데이트에서 열려요.', sauna: '뜨끈한 사우나에서 쉬어 가는 곳이에요. 생활 대규모 업데이트에서 열려요.', auction: '플레이어끼리 재료와 장신구를 사고파는 경매장이에요. 생활 대규모 업데이트에서 열려요.', workshop: '목재 · 광석으로 판자 · 주괴를 만드는 종합 공방이에요. 생활 대규모 업데이트에서 열려요.', jeweler: '보석과 주괴로 반지 · 목걸이 · 귀걸이 · 팔찌를 만드는 세공소예요. 생활 대규모 업데이트에서 열려요.', jobc: '레벨이 오르면 여기서 더 강한 직업으로 전직할 수 있어요. 전사 · 궁수 · 마법사의 다음 길을 준비하고 있어요.', dungeon: '깊은 지하로 이어지는 던전이에요. 동료와 함께 들어가 보물을 찾아요.', tower: '끝없이 올라가는 탑이에요. 층마다 더 센 몬스터가 기다려요.', kfr: '김치복이 직접 볶는 김치볶음밥 가게예요. 맛있는 요리로 힘을 얻어요.' };
 // ───────── 🎮 미니 게임 센터 (2026-12-06): 게임 목록 → 치복 서바이버즈 (assets/js/game-surv.js, 처음 들어갈 때 불러옴) ─────────
 // 서바이버즈는 화면 전체를 덮는 따로 노는 게임. 그동안 마을은 멈춤 (SURV.on: 그리기 · 화면 보호기 · 새 버전 새로 고침)
+// 2026-12-12 사용자: 21시 자동 빙고 대신 미니 게임 센터에서 누구나 빙고 레이스 · 넘버 러시 모집을 엶 (2분 모집 · 5명 이상이면 시작 · 끝나고 1분 뒤부터 다시)
+const MGC = { b: null, n: null, at: 0, busy: false, ld: 0 };
+async function miniLoad() { MGC.ld = Date.now(); try { const [b, n] = await Promise.all([api('/api/bingo'), api('/api/nrush')]); MGC.b = b; MGC.n = n; MGC.at = Date.now(); } catch {} }
+const MINI_NM = { bingo: '빙고 레이스', nr: '넘버 러시' };
+function miniCard(g) {
+  const j = g === 'nr' ? MGC.n : MGC.b, t = j ? j.now + (Date.now() - MGC.at) : 0;
+  let st = '불러오는 중…', can = false;
+  if (j) {
+    if (j.open && t < (g === 'nr' ? j.at || j.open : j.open)) st = `📣 모집 중이에요 · 위쪽 ${g === 'nr' ? '🔢' : '🎱'} 아이콘을 눌러 참가 신청하세요`;
+    else if (j.run) st = '🎮 지금 게임이 진행 중이에요';
+    else if (j.cd && t < j.cd) st = `⏳ ${Math.ceil((j.cd - t) / 1000)}초 뒤에 다시 열 수 있어요`;
+    else { st = '누구나 모집을 열 수 있어요'; can = true; }
+  }
+  const ic = g === 'nr' ? '🔢' : '🎱', d = g === 'nr' ? '카드를 골라 점수를 키우는 10라운드 승부' : '숫자가 불리면 내 판에서 지우고, 한 줄이 되면 빙고!';
+  return `<div class="bs-card mg-card"><h4>${ic} ${MINI_NM[g]}</h4><p class="muted">${d}</p>
+    <p class="muted" style="font-size:12px">2분 모집 · ${MINI_PUB.min}명 이상이면 시작 (모자라면 취소) · 🟡 이벤트 코인 1위 = 참가자 수, 꼴찌 1개</p>
+    <p class="mg-st${can ? ' on' : ''}">${st}</p>${bbtn('mo:' + g, `${ic} ${MINI_NM[g]} 모집 열기`, '', { wide: true, main: can, dis: !can })}</div>`;
+}
 function miniSheet(b, keep) {
   reopen = () => miniSheet(b, true);
-  bsOpen(b, { tag: '혼자 즐기는 미니 게임을 모아 둔 곳이에요. 마을 성장과는 따로 놀아요.',
-    body: `<div class="bs-card hero"><h4>⚔️ 치복 서바이버즈 <small style="font-weight:600;opacity:.7">(테스트)</small></h4><p class="muted">몰려오는 몬스터를 피해 다니며 15분을 버티고 최종 보스를 쓰러뜨려요. 공격은 저절로! 레벨이 오를 때마다 무기 12종 · 패시브 13종 중에서 골라 키우고, 엘리트 상자로 진화시켜요.</p><p class="muted" style="font-size:12px">맵 8곳 · 캐릭터 8명 · 난이도 3단계 · 랭킹 · 생존 휘장(서바이버즈 안에서만 써요)</p></div>
-      <div class="bs-card"><h4>🕹️ 다른 미니 게임</h4><p class="muted">곧 더 생겨요!</p></div>`,
-    foot: bbtn('surv', '⚔️ 치복 서바이버즈 시작', '', { wide: true, main: true }) }, a => { if (a === 'surv') survGo(); }, keep);
+  if (!keep || Date.now() - MGC.ld > 5000) miniLoad().then(() => { if (!modal.hidden && sheet.querySelector('.bs[data-b="minigame"]')) reopen?.(); });
+  bsOpen(b, { tag: '친구들과 같이 하는 레이스와 혼자 즐기는 미니 게임을 모아 둔 곳이에요.', live: true,
+    body: `${miniCard('bingo')}${miniCard('nr')}
+      <div class="bs-card hero"><h4>⚔️ 치복 서바이버즈 <small style="font-weight:600;opacity:.7">(테스트)</small></h4><p class="muted">몰려오는 몬스터를 피해 다니며 15분을 버티고 최종 보스를 쓰러뜨려요. 공격은 저절로! 레벨이 오를 때마다 무기 12종 · 패시브 13종 중에서 골라 키우고, 엘리트 상자로 진화시켜요.</p><p class="muted" style="font-size:12px">맵 8곳 · 캐릭터 8명 · 난이도 3단계 · 랭킹 · 생존 휘장(서바이버즈 안에서만 써요)</p></div>`,
+    foot: bbtn('surv', '⚔️ 치복 서바이버즈 시작', '', { wide: true, main: true }) }, a => { if (a === 'surv') survGo(); if (a?.startsWith?.('mo:')) miniOpen(a.slice(3)); }, keep);
+}
+async function miniOpen(g) {
+  if (MGC.busy || RDX()) return;
+  if (!(await ask(`${MINI_NM[g]} 모집을 열까요? 2분 동안 모집하고, ${MINI_PUB.min}명 이상 모이면 시작해요. 연 사람은 바로 참가돼요.`, { title: `${g === 'nr' ? '🔢' : '🎱'} ${MINI_NM[g]} 열기`, ok: '모집 열기' }))) return;
+  MGC.busy = true;
+  try {
+    const j = await api('/api/mini/open', { g }); took(j);
+    const st = j.mini?.start; if (g === 'nr') { NRQ.pub = 1; await nrJoin(st); } else { BGQ.pub = 1; await bgJoin(st); }
+    await miniLoad(); if (!modal.hidden) reopen?.();
+  } catch (x) { toastErr(x); await miniLoad(); if (!modal.hidden) reopen?.(); } finally { MGC.busy = false; }
+}
+function miniAnn(g, by) {
+  chatSys(`${g === 'nr' ? '🔢' : '🎱'} ${by ? esc(by) + '님이 ' : ''}${MINI_NM[g]} 모집을 열었어요! 위쪽 ${g === 'nr' ? '🔢' : '🎱'} 아이콘을 눌러 참가 신청하세요 (2분 · ${MINI_PUB.min}명 이상 모이면 시작)`);
+}
+function miniCancel(m) {
+  const g = m.g === 'nr' ? 'nr' : 'bingo';
+  chatSys(`😢 ${MINI_NM[g]} 참가자가 ${m.n | 0}명이라 취소됐어요 (${MINI_PUB.min}명 이상 필요) · 1분 뒤에 다시 열 수 있어요`);
+  if (g === 'nr') { if (nrMine() === m.start) nrSetMine(0); if (NRQ.open === m.start) NRQ.open = 0; nrChip(); }
+  else { if (bgMine() === m.start) try { localStorage.removeItem('cbt-bingo'); } catch {} if (BGQ.open === m.start) BGQ.open = 0; bgChip(); }
 }
 async function survGo() {
   if (SURV.on) return;
@@ -21969,7 +22016,7 @@ function svStopQuiet() { if (!SV.on) return; SV.on = false; SV.quiet = false; cl
 function svRec() {
   const t = srvNow();
   if (RAIDQ.open && t < RAIDQ.open && RAIDQ.mine !== RAIDQ.open) return ['raid', RAIDQ.open, `${RB().i} ${RB().n} 레이드`, raidSheet];
-  if (BGQ.open && t < BGQ.open && bgMine() !== BGQ.open) return ['bingo', BGQ.open, '🎱 빙고 레이스', bgSheet];
+  if (BGQ.open && !BGQ.pub && t < BGQ.open && bgMine() !== BGQ.open) return ['bingo', BGQ.open, '🎱 빙고 레이스', bgSheet];   /* 누가 연 것(pub)은 창 없이 칩만 */
   if (JPQ.open && t < JPQ.open && jpMine() !== JPQ.open) return ['jump', JPQ.open, '🦘 점프 레이스', jpSheet];
   if (JKQ.start && t < JKQ.start && jkMine() !== JKQ.start && !jkIsWin()) return ['jack', JKQ.start, '💰 잭팟 레이드', jkSheet];
   return null;
@@ -24690,8 +24737,9 @@ function onNet(m) {
   else if (m.t === 'event' && m.e?.k === 'village') { sysMsg(`🎉 마을 사람들이 힘을 모아 「${String(m.e.n).slice(0, 20)}」을(를) 완성했어요! 이제 마을 모두에게 효과가 생겨요`); toast(`🎉 「${String(m.e.n).slice(0, 20)}」 완성!`); NEWS.at = 0; emote(me, '🎉'); act('/api/me'); }
   else if (m.t === 'raid') raidCheck();
   else if (m.t === 'jack') { JKQ.asked = 0; jkCheck(); }   // 2026-11-23 잭팟 레이드 열림
-  else if (m.t === 'bingo') { BGQ.asked = 0; bgCheck(); }
-  else if (m.t === 'nrush') { NRQ.asked = 0; nrCheck(); }   // 2026-12-11
+  else if (m.t === 'bingo') { BGQ.asked = 0; if (m.pub) { BGQ.ann = m.start; miniAnn('bingo', m.by); } bgCheck(); }
+  else if (m.t === 'nrush') { NRQ.asked = 0; if (m.pub) { NRQ.ann = m.start; miniAnn('nr', m.by); } nrCheck(); }
+  else if (m.t === 'minicancel') miniCancel(m);   // 2026-12-12   // 2026-12-11
   else if (m.t === 'battle') { if (btIn()) btPoll(true); }   // 2026-11-29 ⚔️ 채팅 배틀이 켜지거나 꺼짐
   else if (m.t === 'jump') { JPQ.asked = 0; jpCheck(); }   // 2026-11-24 관리자가 점프 레이스를 엶   // 관리자가 빙고를 엶   // 관리자가 레이드를 엶
   else if (m.t === 'heist') heistMsg(m.h);   // 2026-11-26 분수 도둑 사건
@@ -25784,12 +25832,12 @@ const hudIcons = {
   placeChip: '📍', onlineChip: '👥', coinChip: '🪙', guildHuntChip: '🧭', guildNoticeChip: '✉️', liveChip: '📺', jobChip: '☕',
   buffChip: '⛲', blessChip: '📘', sauChip: '♨️', mdChip: '👑', nbChip: '🌱',
   cpnExp: '🎟️', cpnGold: '💰', foodChip: '🍲', raidChip: '🐉', jkChip: '💰',
-  bgChip: '🎱', jpChip: '🦘', skinChip: '🎁', evChip: '🎉', hsVisit: '🚨', petChip: '🐕',
+  bgChip: '🎱', nrChip: '🔢', jpChip: '🦘', skinChip: '🎁', evChip: '🎉', hsVisit: '🚨', petChip: '🐕',
 };
 const hudRaidArt = { rdragon: 'd-head', ogre: 'og-head', lich: 'lk-head', mirror: 'mw-idle' };
 const hudActions = {
   guildNoticeChip: '길드 열기', foodChip: '생활가방 열기', petChip: '펫샵 열기',
-  raidChip: '레이드 열기', jkChip: '잭팟 열기', bgChip: '빙고 열기', jpChip: '점프 레이스 열기',
+  raidChip: '레이드 열기', jkChip: '잭팟 열기', bgChip: '빙고 열기', nrChip: '넘버 러시 열기', jpChip: '점프 레이스 열기',
   skinChip: '스킨 받으러 가기', evChip: '이벤트 열기', hsVisit: '감옥 방문', hsChoose: '잭팟 고르기',
 };
 const hudDetail = $('#hudDetail');
@@ -25872,7 +25920,8 @@ function hudDetailRefresh() {
   if (!chip.isConnected || !chip.getClientRects().length) return hudDetailClose();
   const details = hudEffectDetail(chip), text = $('#hudDetailText');
   if (text.dataset.details !== details) { text.dataset.details = details; text.innerHTML = details; }
-  const action = $('#hudDetailAction'), label = hudActions[chip.id];
+  const action = $('#hudDetailAction'), pubJoin = (chip.id === 'bgChip' && BGQ.pub && BGQ.open && bgMine() !== BGQ.open) || (chip.id === 'nrChip' && NRQ.pub && NRQ.open && nrMine() !== NRQ.open);
+  const label = pubJoin ? '✋ 참가 신청' : hudActions[chip.id];   /* 2026-12-12 미니 게임 센터에서 누가 연 것: 아이콘 → 참가 신청 */
   action.hidden = !label || (chip.id === 'foodChip' && !!(HT || RD));
   action.textContent = label || '';
   const anchor = chip.getBoundingClientRect(), stage = $('#stage').getBoundingClientRect();
@@ -25908,7 +25957,7 @@ function syncHudChips() {
     foodChip: [firstFood?.until, foodMin(FOOD_BY[firstFood?.id]) * 60000],
     raidChip: [RAIDQ.open, RAID.recruit, serverNow],
     jkChip: [fight ? JKQ.end : JKQ.start, fight ? JACK.fight : JACK.recruit, serverNow],
-    bgChip: [BGQ.open, BINGO.recruit, serverNow], jpChip: [JPQ.open, JUMPMAP.recruit, serverNow],
+    bgChip: [BGQ.open, BINGO.recruit, serverNow], nrChip: [NRQ.at || NRQ.open, NR.recruit, serverNow], jpChip: [JPQ.open, JUMPMAP.recruit, serverNow],
     evChip: [e?.end, e ? e.end - e.start : 0],
     hsChoose: [HSQ.choose?.end, HEIST.choose * 1000, serverNow],
     petChip: (() => { const p = petMine(); if (!p?.ab || !petOk(me, me.admin)) return []; const ph = petPhase(p, now); return ph.on ? [now + ph.left * 1000, ph.always ? ph.left * 1000 : petCycle(p, now).dur * 1000] : []; })(),   /* 2026-12-11 펫 능력 남은 시간 테두리 */

@@ -2184,9 +2184,9 @@ export const raidBossOf = start => raidBossN(Math.round((start - RAID.recruit) /
 export const raidSlotStart = t => Math.floor(t / RAID.every) * RAID.every + RAID.recruit;   // 이번 시간 레이드 시작 시각
 export const isHourlyRaid = start => (start - RAID.recruit) % RAID.every === 0;
 // 2026-12-02 사용자: 21시(한국 시간) 정각 레이드 없앰 → 그 시간엔 빙고 레이스 (21:00 · 21:10 · 21:20 자동)
-export const RAID_SKIP = [[21, 0]];
+export const RAID_SKIP = [];   // 2026-12-12 사용자: 21시 레이드 다시 돎 (자동 빙고 없앰)
 export const raidSkip = start => { const d = new Date(start - RAID.recruit + 9 * 3600e3); return RAID_SKIP.some(([h, m]) => d.getUTCHours() === h && d.getUTCMinutes() === m); };
-export const BINGO_AUTO = [[21, 0], [21, 10], [21, 20]];   // 한국 시간 [시, 분] — 이 시각에 빙고 레이스 모집 시작
+export const BINGO_AUTO = [];   // 2026-12-12 사용자: 21:00 · 21:10 · 21:20 자동 빙고 없앰 → 미니 게임 센터에서 누구나 엶 (MINI_PUB)   // 한국 시간 [시, 분] — 이 시각에 빙고 레이스 모집 시작
 export const bingoAutoAt = t => { const d = new Date(t + 9 * 3600e3); return BINGO_AUTO.some(([h, m]) => d.getUTCHours() === h && d.getUTCMinutes() === m); };
 // 보상: 사냥 약 25분어치 골드 + 지금 레벨의 30% 경험치
 // 2026-11-24 레이드 골드 개편 (사용자, 모든 레이드): 레벨 × 66,000 × 피해 순위 배율 (1위 2 · 2위 1.8 · 3위 1.6 · 4위 1.4 · 5위 1.2 · 그 밖 1)
@@ -2697,6 +2697,11 @@ export function nrFinalOrder(list) {   // list = [{id, s, o 참가 순번}] (10�
 }
 export const nrShowSec = () => NR.show.reduce((a, b) => a + b, 0);
 export const nrFinalSec = groups => groups.reduce((a, g) => a + (g.length > 1 ? NR.fin.group : NR.fin.solo), 0) + NR.fin.tail;
+// 2026-12-12 사용자: 미니 게임 센터에서 누구나 여는 빙고 레이스 · 넘버 러시 (개발자가 여는 것은 예전 규칙 그대로)
+// 신청 min명 이상이면 시작, 모자라면 취소. 모집이 끝나거나(취소 포함) 게임이 끝나고 cd 뒤부터 다시 열 수 있음
+// 보상 = 이벤트 코인 1위 = 참가자 수, 한 등수마다 1개씩 적게, 꼴찌 1개 (빙고를 못 한 사람도 1개)
+export const MINI_PUB = { min: 5, cd: 60e3 };
+export const pubCoin = (rank, n) => rank > 0 ? Math.max(1, (n | 0) - rank + 1) : 1;
 export const nrCoins = rank => (rank > 0 ? RACE_RANK_COIN[rank - 1] ?? 5 : 0);   // 빙고 · 점프와 같음
 
 // ───────── 황금 던전 (2026-11-22) ─────────

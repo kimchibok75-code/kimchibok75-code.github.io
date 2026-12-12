@@ -4,7 +4,8 @@
 // - 10라운드: 점수 확정 / 운명에 맡기기 → 하위 묶음부터 순서대로 공개 (nrFinalOrder)
 // - 고르지 않으면 안정 카드(10라운드는 점수 확정). 직접 고른 라운드 수(dir)가 NR.direct 넘어야 보상 (/api/nrush/claim)
 import { DurableObject } from 'cloudflare:workers';
-import { NR, BINGO, nrCanFate, nrDraw, nrRevive, nrRanks, nrFinalOrder, nrShowSec, nrFinalSec } from '../../assets/js/game-rules.js';
+import { toRooms } from './town.js';
+import { MINI_PUB, NR, BINGO, nrCanFate, nrDraw, nrRevive, nrRanks, nrFinalOrder, nrShowSec, nrFinalSec } from '../../assets/js/game-rules.js';
 
 const now = () => Date.now();
 const J = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json' } });
@@ -26,7 +27,8 @@ export class NumRush extends DurableObject {
     if (p === '/force') {
       if (R && !R.done) return J({ error: '이미 넘버 러시가 진행 중이에요' }, 400);
       const fb = await req.json().catch(() => ({}));
-      this.r = { host: fb.host || null, start: t + NR.recruit, at: t + NR.recruit, players: {}, order: 0, round: 0, ph: 'wait', pEnd: 0, sAt: 0, res: null, fin: null, done: false };
+      if (fb.pub && R?.done && t < (R.doneAt || 0) + MINI_PUB.cd) return J({ error: `${Math.ceil(((R.doneAt || 0) + MINI_PUB.cd - t) / 1000)}초 뒤에 다시 열 수 있어요` }, 400);   // 2026-12-12 누구나 여는 것: 끝나고 1분 뒤부터
+      this.r = { pub: fb.pub ? 1 : 0, by: fb.pub ? String(fb.by || '').slice(0, 12) : '', host: fb.host || null, start: t + NR.recruit, at: t + NR.recruit, players: {}, order: 0, round: 0, ph: 'wait', pEnd: 0, sAt: 0, res: null, fin: null, done: false };
       await this.keep(); await this.ctx.storage.setAlarm(this.r.at);
       return J({ start: this.r.start });
     }
@@ -35,7 +37,7 @@ export class NumRush extends DurableObject {
       R.at = t + 3000; await this.keep(); await this.ctx.storage.setAlarm(R.at);   // start(판 번호)는 그대로, 실제 시작(at)만 당김
       return J({ start: R.start, at: R.at });
     }
-    if (p === '/state') return J({ open: R && !R.done && t < R.at ? R.start : 0, at: R && !R.done ? R.at : 0, joined: R && t < R.at ? Object.keys(R.players).length : 0, run: R && !R.done ? R.start : 0, last: R?.done ? R.start : 0 });
+    if (p === '/state') return J({ open: R && !R.done && t < R.at ? R.start : 0, at: R && !R.done ? R.at : 0, joined: R && t < R.at ? Object.keys(R.players).length : 0, run: R && !R.done ? R.start : 0, last: R?.done && !R.cancel ? R.start : 0, pub: R?.pub ? 1 : 0, by: R?.by || '', cancel: R?.cancel ? R.start : 0, cd: R?.done ? (R.doneAt || 0) + MINI_PUB.cd : 0 });
     if (p === '/join') {
       const b = await req.json();
       if (!R || R.done || b.start !== R.start || t >= R.at) return J({ error: '넘버 러시 모집 시간이 아니에요' }, 400);
@@ -48,8 +50,9 @@ export class NumRush extends DurableObject {
       const st = Number(url.searchParams.get('start')), uid = Number(url.searchParams.get('uid'));
       if (!R || R.start !== st) return J({ error: '넘버 러시 기록이 없어요' }, 404);
       if (!R.done) return J({ error: '넘버 러시가 아직 끝나지 않았어요' }, 400);
+      if (R.cancel) return J({ error: '인원이 모자라 취소된 넘버 러시예요' }, 400);
       const P = R.players[uid]; if (!P) return J({ error: '이 넘버 러시에 참여하지 않았어요' }, 404);
-      return J({ rank: P.rk, score: P.s, dir: P.dir, n: Object.keys(R.players).length, h: P.h, x10: P.h.some(x => x.o === '×' && x.v === 10), x0: P.h.some(x => x.o === '×' && x.v === 0), win: P.rk === 1, list: Object.entries(R.players).map(([id, q]) => [+id, q.n, q.s, q.rk]).sort((x, y) => x[3] - y[3]).slice(0, 50) });   // 2026-12-11 끝난 뒤 순위표
+      return J({ rank: P.rk, score: P.s, dir: P.dir, n: Object.keys(R.players).length, h: P.h, x10: P.h.some(x => x.o === '×' && x.v === 10), x0: P.h.some(x => x.o === '×' && x.v === 0), win: P.rk === 1, pub: R.pub ? 1 : 0, list: Object.entries(R.players).map(([id, q]) => [+id, q.n, q.s, q.rk]).sort((x, y) => x[3] - y[3]).slice(0, 50) });   // 2026-12-11 끝난 뒤 순위표
     }
     if (p === '/ws') {
       if (req.headers.get('Upgrade') !== 'websocket') return new Response('websocket only', { status: 426 });
@@ -129,14 +132,20 @@ export class NumRush extends DurableObject {
   async alarm() {
     const R = await this.load(), t = now(); if (!R || R.done) return;
     if (t < R.at) return this.ctx.storage.setAlarm(R.at);
-    if (!Object.keys(R.players).length) { R.done = true; return this.keep(); }
+    const pn = Object.keys(R.players).length;
+    if (R.pub && pn < MINI_PUB.min && R.ph === 'wait') {   // 2026-12-12 누구나 연 것: 5명이 안 되면 취소
+      R.done = true; R.cancel = 1; R.doneAt = t; await this.keep();
+      this.ctx.waitUntil(toRooms(this.env, { act: 'minicancel', g: 'nr', start: R.start, n: pn }));
+      return;
+    }
+    if (!pn) { R.done = true; R.doneAt = t; return this.keep(); }
     let next;
     if (R.ph === 'wait') { if (t < R.at + NR.intro * 1000) next = R.at + NR.intro * 1000; else next = this.newRound(R, t); }
     else if (R.ph === 'pick') next = t >= R.pEnd || Object.values(R.players).every(x => x.c) ? this.reveal(R, t) : R.pEnd;
     else if (R.ph === 'show') {
       const end = R.sAt + (R.fin ? nrFinalSec(R.fin) : nrShowSec()) * 1000;
       if (t < end) next = end;
-      else if (R.round >= NR.rounds) { R.done = true; R.ph = 'done'; await this.keep(); this.all({ t: 'end', ps: this.ps(R), now: t }); return; }
+      else if (R.round >= NR.rounds) { R.done = true; R.doneAt = t; R.ph = 'done'; await this.keep(); this.all({ t: 'end', ps: this.ps(R), now: t }); return; }
       else next = this.newRound(R, t);
     }
     await this.keep();
