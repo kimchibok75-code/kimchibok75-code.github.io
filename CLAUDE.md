@@ -4,6 +4,8 @@
 > 마지막 정리: 2026-11-23 (사무실에서 이어서 작업하는 방법 정리 → 아래 "새 컴퓨터(사무실 등)에서 시작할 때")
 > **새 대화를 시작하면**: `git status`로 아직 안 올린 작업이 있는지 보고, 사용자가 "보관한 작업 받아 줘"라고 하면 아래 '집 ↔ 사무실 주고받기'대로.
 >
+> **2026-12-12 넘버 러시 순위 = 달리기 경주 (아직 안 올림, 사이트만)**: 판 위 실시간 순위표(.nr-live) 대신 캔버스 경주 `nrRaceSet(all)` · `nrRaceDraw()`(nrRender가 매 장면, 캔버스 `RD.raceCv`는 판을 다시 그려도 옮겨 붙임): 1~5위 + 나, 앞(오른쪽)일수록 높은 순위, 레인은 처음 들어온 순서, 순위가 바뀌면 천천히 따라잡아 제침 + ▲▼ · 배경 하늘 · 언덕 · 관중석 · 트랙 · 결승선. 테스트 서버에서 봇 8명(heist-bots make 8 + scratchpad nrws.mjs 무작위 카드)으로 PC · 휴대폰 확인 / 생활 대개편 업데이트 보상 창(`updRewShow`)은 force일 때만
+>
 > **2026-12-12 펫 외형 6종 추가 (아직 안 올림 · 게임 서버도 같이 올려야 뽑기 · 선택권이 새 외형을 줌)**: 사용자 그림 `텍스쳐 템플릿/내 디자인3/<견종>.webp` (치와와와 같은 6자세 판) → `PYTHONUTF8=1 python scripts/img-export/pet-chi.py <원본> pet-<키>` → PET.looks golden · maltese · border · shiba · jindo · poodle. 치와와 말고는 처음 그릴 때 불러옴 (`petArtLoad`, 펫샵 창은 열 때 불러와 다시 그림)
 >
 > **2026-12-12 조용히 사이트만 다시** (지문 a64cb8ab): 넘버 러시 PC 진짜 원인 = #panel을 숨겨도 `.app` 그리드 340px 칸이 남아 게임 화면이 밀려 좁아짐 → `body.nrushing .app` 한 칸 · 새 버전 알림 버튼 없이 10초 뒤 꼭 새로 고침(보호기 중이면 svWake로 정산 먼저) · 전설 요리 도감 lddex · lddf keepScroll · 제작 수량 입력(data-cfin n)은 치는 동안 값만, change(Enter · blur)에서 다시 그림

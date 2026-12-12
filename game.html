@@ -402,6 +402,9 @@ body.nrushing .actpad, body.nrushing .rcol, body.nrushing #questBox, body.nrushi
 .nr-rev.idle { grid-template-columns: 1fr; justify-items: center; } .nr-rev.idle small { font-size: 14px; font-weight: 700; color: #6b5a42; text-align: center; }
 @keyframes nrPop { from { transform: scale(.55); opacity: 0; } }
 /* 실시간 순위 띠 (2026-12-11 사용자): 1~3위 + 나, 칸마다 두 줄 */
+.nr-race { display: grid; gap: 4px; margin: -4px -4px 0; padding: 6px; border-radius: 12px; background: #2b2220; color: #fff8e6; }
+.nr-race .t { font-size: 11px; font-weight: 800; color: #ffd36b; padding-left: 2px; }
+.nr-race .nr-rcv { display: block; width: 100%; height: 124px; border-radius: 8px; }   /* 2026-12-12 달리기 경주 */
 .nr-live { display: grid; gap: 4px; margin: -4px -4px 0; padding: 6px; border-radius: 12px; background: #2b2220; color: #fff8e6; }
 .nr-live .t { font-size: 11px; font-weight: 800; color: #ffd36b; padding-left: 2px; }
 .nr-live .g { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
@@ -9200,6 +9203,7 @@ function nrRender(now) {
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   for (const f of RD.floats) { ctx.globalAlpha = Math.min(1, (1.6 - f.t) * 2.5) * DMA(); ctx.font = `900 ${f.size}px "IBM Plex Sans KR", sans-serif`; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(31,42,58,.9)'; const y = f.y - f.t * 26; ctx.strokeText(f.text, f.x, y); ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, y); }
   ctx.globalAlpha = 1;
+  nrRaceDraw();
 }
 // 2026-12-11 사용자: 화면 구성은 기획서 14 · 15번대로, 그림 스타일만 우리 게임(크림색 판 · 먹선 · 갈색 글씨)
 //   위 = 타이틀 · 라운드 · 진행도(10칸) · 단계 · 남은 시간 / 가운데 아래 = 내 순위 · 점수 · 직전 변화 · 카드 고르기 · 확정 · 카드 기록 / 오른쪽 = 참가자 순위(순위 변화 · 확정 여부 · 공개된 카드)
@@ -9222,6 +9226,73 @@ function nrPhase(stg) {
 }
 // 2026-12-11 사용자: 판 하나를 화면 가운데에 (위 띠 · 아래 판 따로 두면 휴대폰에서 튀어나옴). 남은 시간은 판 안에, 순위표는 게임 중엔 안 보여 줌
 //   마지막 라운드(최후의 선택)에서만 내 순위를 보여 주고, 끝난 뒤 결과 창에 순위표
+// 2026-12-12 사용자: 판 위 실시간 순위표 → 캐릭터들이 달리기 경주 (순위가 바뀌면 서로 제치며 자리를 바꿈). 1~5위 + 나, 앞(오른쪽)일수록 순위가 높음
+//   캔버스(RD.raceCv)는 판을 다시 그려도 그대로 옮겨 붙임 · 그리기는 nrRender가 매 장면 nrRaceDraw
+const NR_RACE = { n: 5, h: 124, top: 50 };
+function nrRaceSet(all) {
+  const top = all.slice(0, NR_RACE.n), meR = all.find(o => o.id === me.uid), list = meR && !top.includes(meR) ? [...top, meR] : top;
+  const R = (RD.race ||= { m: new Map(), lanes: [], scroll: 0, last: performance.now() });
+  list.forEach((o, i) => {
+    let a = R.m.get(o.id);
+    if (!a) { let ln = 0; while (R.lanes.includes(ln)) ln++; R.lanes.push(ln); a = { id: o.id, ln, x: -40, slot: i, r: o.r, pop: 0, pd: 0 }; R.m.set(o.id, a); }
+    if (a.r && o.r && o.r !== a.r) { a.pd = a.r - o.r; a.pop = 1.6; }   /* ▲ 오름 · ▼ 내림 */
+    Object.assign(a, { slot: i, r: o.r, s: o.s, n: o.id === me.uid ? '나' : o.n || '', me: o.id === me.uid, out: false });
+  });
+  for (const a of R.m.values()) if (!list.some(o => o.id === a.id)) a.out = true;   /* 순위 밖으로 밀리면 뒤로 빠져나감 */
+}
+function nrRaceDraw() {
+  const R = RD?.race, cv = RD?.raceCv; if (!R || !cv || !cv.isConnected) return;
+  const w = Math.max(200, cv.clientWidth), h = NR_RACE.h, k = Math.min(3, (window.devicePixelRatio || 1) * 1.4);
+  if (cv.width !== Math.round(w * k) || cv.height !== Math.round(h * k)) { cv.width = Math.round(w * k); cv.height = Math.round(h * k); }
+  const g = cv.getContext('2d'), now = performance.now(), dt = Math.min(.1, (now - R.last) / 1000), t = now / 1000; R.last = now;
+  const run = RD.ph === 'show' || RD.ph === 'pick' ? 1 : .55; R.scroll += dt * 90 * run;
+  g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, w, h);
+  // 하늘 · 해 · 구름
+  const sky = g.createLinearGradient(0, 0, 0, 46); sky.addColorStop(0, '#7ec8f0'); sky.addColorStop(1, '#cfeefa'); g.fillStyle = sky; g.fillRect(0, 0, w, 46);
+  g.fillStyle = 'rgba(255,240,170,.9)'; g.beginPath(); g.arc(w - 36, 13, 8, 0, 7); g.fill();
+  g.fillStyle = 'rgba(255,255,255,.92)'; for (let i = 0; i < 4; i++) { const cx = ((i * 157 - R.scroll * .12) % (w + 80) + w + 80) % (w + 80) - 40, cy = 9 + (i % 2) * 9; g.beginPath(); g.ellipse(cx, cy, 15, 5, 0, 0, 7); g.ellipse(cx + 9, cy - 3, 9, 5, 0, 0, 7); g.fill(); }
+  // 먼 언덕 (천천히 흐름)
+  g.fillStyle = '#9fd17d'; g.beginPath(); g.moveTo(0, 46); for (let x = 0; x <= w + 10; x += 10) g.lineTo(x, 36 - Math.sin((x + R.scroll * .25) / 37) * 5 - Math.sin((x + R.scroll * .25) / 13) * 2); g.lineTo(w, 46); g.fill();
+  // 관중석 (점 관중)
+  g.fillStyle = '#c9a77a'; g.fillRect(0, 40, w, 10); g.fillStyle = '#a7835a'; g.fillRect(0, 48, w, 2);
+  const cols = ['#e86b5a', '#f2c14e', '#5ab0e8', '#8fd06b', '#c78de8', '#fff'];
+  for (let x = ((-R.scroll * .6) % 9) - 9, i = 0; x < w + 9; x += 9, i++) { const j = Math.floor((x + R.scroll * .6) / 9) & 1023; g.fillStyle = cols[j % 6]; g.beginPath(); g.arc(x, 43 - (Math.sin(t * 6 + j) > .7 ? 2 : 0), 2.6, 0, 7); g.fill(); }
+  // 트랙
+  const T0 = NR_RACE.top, T1 = h - 8; g.fillStyle = '#d9784f'; g.fillRect(0, T0, w, T1 - T0); g.fillStyle = '#c86a43'; g.fillRect(0, T0, w, 3);
+  g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 1.2; const LN = 6, lh = (T1 - T0 - 6) / LN;
+  for (let i = 1; i < LN; i++) { const y = T0 + 3 + i * lh; g.setLineDash([12, 8]); g.lineDashOffset = R.scroll; g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); } g.setLineDash([]);
+  g.fillStyle = '#6fae4c'; g.fillRect(0, T1, w, h - T1); g.fillStyle = '#5d9a3e'; for (let x = ((-R.scroll) % 14) - 14; x < w; x += 14) g.fillRect(x, T1 + 2, 3, 3);
+  // 결승선 (체크무늬)
+  const fx = w - 22; for (let y = T0, j = 0; y < T1; y += 5, j++) for (let c = 0; c < 2; c++) { g.fillStyle = (j + c) % 2 ? '#222' : '#fff'; g.fillRect(fx + c * 5, y, 5, 5); }
+  g.fillStyle = '#6b4a2e'; g.fillRect(fx + 3, T0 - 20, 2.5, 20); g.fillStyle = '#e8433a'; g.beginPath(); g.moveTo(fx + 5.5, T0 - 20); g.lineTo(fx + 17, T0 - 16); g.lineTo(fx + 5.5, T0 - 12); g.fill();
+  // 달리는 사람: 자리 = 순위(앞 = 오른쪽), 줄 = 처음 정한 레인
+  const all = [...R.m.values()], n = Math.max(1, all.filter(a => !a.out).length), x1 = w - 46, x0 = 30, gap = n > 1 ? Math.min(64, (x1 - x0) / (n - 1)) : 0;
+  for (const a of all) {
+    const tx = a.out ? -50 : x1 - a.slot * gap, d = tx - a.x; a.v = Math.max(-120, Math.min(120, d * 1.6));   /* 천천히 따라잡아 제치는 모습이 보이게 */ a.x += a.v * dt; a.pop = Math.max(0, a.pop - dt);
+    if (a.out && a.x < -40) { R.m.delete(a.id); R.lanes = R.lanes.filter(l => l !== a.ln); }
+  }
+  const sc = .56, lanesY = a => T0 + 3 + (a.ln % LN + .82) * lh;
+  for (const a of [...R.m.values()].sort((p, q) => lanesY(p) - lanesY(q))) {
+    const p = a.me ? me : RD.ps.get(a.id); if (!p) continue; const y = lanesY(a);
+    const pr = { ...p, x: 0, y: 0, moving: true, dir: 1, sit: -1, jz: 0, fz: null, chs: null, tool: null, swing: 0, emote: null, bubble: null, brag: null, dance: 0, path: null };
+    const pace = 1 + Math.max(0, a.v) / 60;   /* 제칠 때는 다리가 더 빨리 */
+    g.fillStyle = 'rgba(0,0,0,.18)'; g.beginPath(); g.ellipse(a.x, y + 1, 9, 2.5, 0, 0, 7); g.fill();
+    if (a.v > 25) { g.fillStyle = 'rgba(255,240,220,.7)'; for (let i = 0; i < 3; i++) { const q = (t * 3 + i / 3) % 1; g.globalAlpha = .6 * (1 - q); g.beginPath(); g.arc(a.x - 10 - q * 16, y - 2 - q * 4, 2 + q * 3, 0, 7); g.fill(); } g.globalAlpha = 1; }
+    g.save(); g.translate(a.x, y); g.rotate(Math.min(.12, Math.max(0, a.v) / 900) + .04); drawChar(g, 0, 0, pr, t * pace * 1.35 + (a.ln * .7), sc); g.restore();
+  }
+  // 이름표는 캐릭터를 다 그린 뒤 따로 (겹쳐 달릴 때 캐릭터에 가려지지 않게, 앞줄이 위)
+  for (const a of [...R.m.values()].sort((p, q) => (p.me - q.me) || lanesY(p) - lanesY(q))) {   /* 내 이름표가 맨 위 */
+    if (!(a.me ? me : RD.ps.get(a.id))) continue; const y = lanesY(a);
+    // 머리 위: 순위 · 이름 · 점수
+    const ty = y - 44; g.font = '800 9px "IBM Plex Sans KR", sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'center';
+    const nm = String(a.n).slice(0, 5), lab = `${a.r || '-'}  ${nm}`, tw = g.measureText(lab).width + 10;
+    g.fillStyle = a.me ? '#ffd36b' : 'rgba(43,34,32,.86)'; g.beginPath(); g.roundRect(a.x - tw / 2, ty - 7, tw, 14, 7); g.fill();
+    g.fillStyle = a.me ? '#8a4b00' : '#ffd36b'; g.textAlign = 'left'; g.fillText(String(a.r || '-'), a.x - tw / 2 + 5, ty + .5);
+    g.fillStyle = a.me ? '#2b2220' : '#fff8e6'; g.fillText(nm, a.x - tw / 2 + 5 + g.measureText(String(a.r || '-') + '  ').width, ty + .5);
+    g.textAlign = 'center'; g.font = '800 8.5px "IBM Plex Sans KR", sans-serif'; g.lineWidth = 2.5; g.strokeStyle = 'rgba(43,34,32,.85)'; g.fillStyle = '#fff'; const sv = nf(a.s ?? NR.start); g.strokeText(sv, a.x, ty + 12); g.fillText(sv, a.x, ty + 12);
+    if (a.pop > 0 && a.pd) { g.globalAlpha = Math.min(1, a.pop * 1.5); g.font = '900 11px "IBM Plex Sans KR", sans-serif'; g.fillStyle = a.pd > 0 ? '#22b864' : '#e24a4a'; g.strokeStyle = '#fff'; g.lineWidth = 3; const s2 = a.pd > 0 ? `▲${a.pd}` : `▼${-a.pd}`, yy = ty - 12 - (1.6 - a.pop) * 6; g.strokeText(s2, a.x, yy); g.fillText(s2, a.x, yy); g.globalAlpha = 1; }
+  }
+}
 function nrUi(force) {
   const el = $('#nrPanel'); if (!el || !RD?.nr) return;
   const t = srvNow(), stg = nrStage(t), fin = RD.round >= NR.rounds;
@@ -9267,11 +9338,13 @@ function nrUi(force) {
   const all = [...RD.ps.values(), { ...mp, id: me.uid, n: mp.n || me.name }].map(o => { const q = R.get(o.id), h = RD.ph === 'show' && q && nrHidden(o.id, stg); return { id: o.id, n: o.n || o.name, r: h ? q[7] : o.r, s: h ? q[5] : o.s, mv: q && !h && q[7] ? q[7] - o.r : 0 }; })
     .sort((a, b) => (a.r || 99) - (b.r || 99) || (b.s ?? 0) - (a.s ?? 0));
   const top3 = all.slice(0, 3), meR = all.find(o => o.id === me.uid), pick = meR && !top3.includes(meR) ? [...top3, meR] : top3;
-  const live = `<div class="nr-live"><b class="t">🏆 실시간 순위</b><div class="g">${pick.map(o => `<span class="${o.id === me.uid ? 'me' : ''}"><em><b>${o.r || '-'}</b>${esc(o.id === me.uid ? '나' : o.n || '')}</em><u>${nf(o.s ?? NR.start)}${o.mv > 0 ? `<s class="up">▲${o.mv}</s>` : o.mv < 0 ? `<s class="dn">▼${-o.mv}</s>` : ''}</u></span>`).join('')}</div></div>`;
+  nrRaceSet(all); void pick;   /* 2026-12-12 순위표 대신 달리기 경주 (nrRaceDraw) */
+  const live = `<div class="nr-race"><b class="t">🏃 실시간 순위 레이스</b><i class="slot"></i></div>`;
   const html = `<section class="nr-main">${live}${head}${stat}${body}${hist}</section>${odds}`;
   if (el.dataset.h !== html) {
     const lg0 = el.querySelector('.nr-log'), stick = !lg0 || lg0.scrollLeft + lg0.clientWidth >= lg0.scrollWidth - 8, sl = lg0?.scrollLeft || 0;
-    const nb = el.querySelector(':scope > .nr-notes'); el.dataset.h = html; el.innerHTML = html; if (nb) el.appendChild(nb); const lg = el.querySelector('.nr-log'); if (lg) lg.scrollLeft = stick ? lg.scrollWidth : sl;   /* 최신 기록으로, 과거를 보던 중이면 그대로 */
+    const nb = el.querySelector(':scope > .nr-notes'); el.dataset.h = html; el.innerHTML = html; if (nb) el.appendChild(nb);
+    { const sl = el.querySelector('.nr-race .slot'); if (sl) { if (!RD.raceCv) { RD.raceCv = document.createElement('canvas'); RD.raceCv.className = 'nr-rcv'; } sl.replaceWith(RD.raceCv); } }   /* 경주 그림판은 하나를 계속 옮겨 붙임 */ const lg = el.querySelector('.nr-log'); if (lg) lg.scrollLeft = stick ? lg.scrollWidth : sl;   /* 최신 기록으로, 과거를 보던 중이면 그대로 */
     nrUi();
   }
 }
@@ -21348,6 +21421,7 @@ function applyMe(m, keep) {
 const UPR_KEY = 'cbt-upr-no';   // 다시 보지 않기 (이 기기)
 function updRewAdd() { clearTimeout(updRewAdd.t); updRewAdd.t = setTimeout(() => updRewShow(), 1500); }
 async function updRewShow(force) {
+  if (!force) return;   // 2026-12-12 사용자: 생활 대개편 업데이트 보상 창은 이제 저절로 안 뜸 (12-01 지급은 끝남)
   try { if (!force && localStorage.getItem(UPR_KEY) === String(me.uid)) return; } catch {}
   if (!force && updRewShow.done) return; if (!modal.hidden && !force) { clearTimeout(updRewShow.t); updRewShow.t = setTimeout(() => updRewShow(), 3000); return; } updRewShow.done = 1;
   let R; try { R = (await api('/api/upr', {}))?.upr; } catch { updRewShow.done = 0; return; } if (!R) return; if (!modal.hidden && !force) { updRewShow.done = 0; return updRewShow(); }
