@@ -8749,9 +8749,9 @@ function bgSheet() {
         <div class="rq-who"><b id="bgJoined">${BGQ.joined}명</b><span>참여 중</span><em>${mine ? '✅ 참여 신청 완료! 모집이 끝나면 빙고 레이스 맵으로 가요' : '모두 같이 해요!'}</em></div>
       </div>
       <div class="rq-rew">
-        ${BGQ.pub ? `<span>🎱<b>1위 = 참가자 수 · 꼴찌 1개</b><small>${MINI_PUB.min}명 이상이면 시작해요 (지금 ${BGQ.joined}명)</small></span>` : '<span>🎱<b>1위 50 · 2위 40 · 3위 30개</b><small>11위부터 5개</small></span>'}
+        ${BGQ.pub ? `<span>🎱<b>1위 = 참가자 수 × 2 · 꼴찌 2개</b><small>${MINI_PUB.min}명 이상이면 시작해요 (지금 ${BGQ.joined}명)</small></span>` : '<span>🎱<b>1위 50 · 2위 40 · 3위 30개</b><small>11위부터 5개</small></span>'}
       </div>
-      <ul class="rq-tips"><li>🔢 숫자가 하나씩 불려요. <b>내 판에 있으면 직접 눌러서</b> 지워요</li><li>🎯 ${BGQ.need === 3 ? '<b>세 줄</b>(가로·세로·대각선 아무거나)이 되면 바로 <b>3빙고!</b> 버튼' : '한 줄(가로·세로·대각선)이 되면 바로 <b>빙고!</b> 버튼'}. 누른 순서대로 순위예요</li><li>🟡 ${BGQ.pub ? `순위별 코인 · 1위 = 참가자 수, 한 등수마다 1개씩 적게, 꼴찌 1개 (빙고를 못 해도 1개)` : `순위별 코인 · 1~10위 ${RACE_RANK_COIN.join(' · ')}개, 11위부터 5개`}</li><li>⚠️ 줄이 모자란데 누르면 ${BINGO.penalty}초, 안 나온 숫자를 누르면 ${BINGO.markPen}초 동안 못 눌러요</li></ul>`,
+      <ul class="rq-tips"><li>🔢 숫자가 하나씩 불려요. <b>내 판에 있으면 직접 눌러서</b> 지워요</li><li>🎯 ${BGQ.need === 3 ? '<b>세 줄</b>(가로·세로·대각선 아무거나)이 되면 바로 <b>3빙고!</b> 버튼' : '한 줄(가로·세로·대각선)이 되면 바로 <b>빙고!</b> 버튼'}. 누른 순서대로 순위예요</li><li>🟡 ${BGQ.pub ? `순위별 코인 · 1위 = 참가자 수 × 2, 한 등수마다 2개씩 적게, 꼴찌 2개 (빙고를 못 해도 2개)` : `순위별 코인 · 1~10위 ${RACE_RANK_COIN.join(' · ')}개, 11위부터 5개`}</li><li>⚠️ 줄이 모자란데 누르면 ${BINGO.penalty}초, 안 나온 숫자를 누르면 ${BINGO.markPen}초 동안 못 눌러요</li></ul>`,
     foot: mine ? `<div class="bs-two">${bbtn('no', '닫기', '', { main: true })}</div>` : `<div class="bs-two">${bbtn('no', '나중에')}${bbtn('join', '🎱 참여하기', '하던 사냥·낚시는 멈춰요', { main: true })}</div>`,
     ready: () => {
       clearInterval(BGQ.tick);
@@ -9064,7 +9064,7 @@ function nrSheet() {
     tag: '카드를 골라 점수를 키우는 10라운드 승부',
     body: `<div class="rq-hero"><div class="rq-time"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16" class="bg"/><circle cx="18" cy="18" r="16" class="fg" id="nrRing" stroke-dasharray="${ring(left())}"/></svg><b id="nrLeft">${left()}</b><small>초 남음</small></div>
         <div class="rq-who"><b id="nrJoined">${NRQ.joined}명</b><span>참여 중</span><em>${mine ? '✅ 참여 신청 완료! 모집이 끝나면 넘버 러시 맵으로 가요' : '모두 같이 해요!'}</em></div></div>
-      <div class="rq-rew">${NRQ.pub ? `<span>🟡<b>1위 = 참가자 수 · 꼴찌 1개</b><small>${MINI_PUB.min}명 이상이면 시작해요 (지금 ${NRQ.joined}명)</small></span>` : '<span>🟡<b>1위 50 · 2위 40 · 3위 30개</b><small>11위부터 5개</small></span>'}</div>
+      <div class="rq-rew">${NRQ.pub ? `<span>🟡<b>1위 = 참가자 수 × 2 · 꼴찌 2개</b><small>${MINI_PUB.min}명 이상이면 시작해요 (지금 ${NRQ.joined}명)</small></span>` : '<span>🟡<b>1위 50 · 2위 40 · 3위 30개</b><small>11위부터 5개</small></span>'}</div>
       <ul class="rq-tips"><li>🛡️ <b>안정</b>은 늘 오르고, 🎲 <b>모험</b>은 오르거나 내리고, 🔮 <b>운명</b>은 크게 흔들려요</li><li>🃏 라운드마다 고르고 <b>확정!</b> (${NR.pick}초 안에 안 고르면 안정)</li><li>🏁 10라운드: 점수를 지킬지, 운명에 맡길지</li></ul>`,
     foot: mine ? `<div class="bs-two">${bbtn('no', '닫기', '', { main: true })}</div>` : `<div class="bs-two">${bbtn('no', '나중에')}${bbtn('join', '🔢 참여하기', '시작할 때 데려가요', { main: true })}</div>`,
     ready: () => {
@@ -17270,7 +17270,7 @@ function miniCard(g) {
   }
   const ic = g === 'nr' ? '🔢' : '🎱', d = g === 'nr' ? '카드를 골라 점수를 키우는 10라운드 승부' : '숫자가 불리면 내 판에서 지우고, 한 줄이 되면 빙고!';
   return `<div class="bs-card mg-card"><h4>${ic} ${MINI_NM[g]}</h4><p class="muted">${d}</p>
-    <p class="muted" style="font-size:12px">2분 모집 · ${MINI_PUB.min}명 이상이면 시작 (모자라면 취소) · 🟡 이벤트 코인 1위 = 참가자 수, 꼴찌 1개</p>
+    <p class="muted" style="font-size:12px">2분 모집 · ${MINI_PUB.min}명 이상이면 시작 (모자라면 취소) · 🟡 이벤트 코인 1위 = 참가자 수 × 2, 꼴찌 2개</p>
     <p class="mg-st${can ? ' on' : ''}">${st}</p>${bbtn('mo:' + g, `${ic} ${MINI_NM[g]} 모집 열기`, '', { wide: true, main: can, dis: !can })}</div>`;
 }
 function miniSheet(b, keep) {

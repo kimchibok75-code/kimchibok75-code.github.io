@@ -2699,9 +2699,9 @@ export const nrShowSec = () => NR.show.reduce((a, b) => a + b, 0);
 export const nrFinalSec = groups => groups.reduce((a, g) => a + (g.length > 1 ? NR.fin.group : NR.fin.solo), 0) + NR.fin.tail;
 // 2026-12-12 사용자: 미니 게임 센터에서 누구나 여는 빙고 레이스 · 넘버 러시 (개발자가 여는 것은 예전 규칙 그대로)
 // 신청 min명 이상이면 시작, 모자라면 취소. 모집이 끝나거나(취소 포함) 게임이 끝나고 cd 뒤부터 다시 열 수 있음
-// 보상 = 이벤트 코인 1위 = 참가자 수, 한 등수마다 1개씩 적게, 꼴찌 1개 (빙고를 못 한 사람도 1개)
+// 보상 = 이벤트 코인 1위 = 참가자 수 × 2, 한 등수마다 2개씩 적게, 꼴찌 2개 (빙고를 못 한 사람도 2개) — 2026-12-12 사용자: 5명 10~2개 · 13명 26~2개
 export const MINI_PUB = { min: 5, cd: 60e3 };
-export const pubCoin = (rank, n) => rank > 0 ? Math.max(1, (n | 0) - rank + 1) : 1;
+export const pubCoin = (rank, n) => 2 * (rank > 0 ? Math.max(1, (n | 0) - rank + 1) : 1);
 export const nrCoins = rank => (rank > 0 ? RACE_RANK_COIN[rank - 1] ?? 5 : 0);   // 빙고 · 점프와 같음
 
 // ───────── 황금 던전 (2026-11-22) ─────────
