@@ -7223,13 +7223,14 @@ const litRec = f => { if (!GOPT.lit) return f(); LIT.rec = LIT.cap2 ||= []; try 
 function litShadows(L, h) {
   const cap = LIT.cap; if (!cap.length) return;
   const th = Math.PI * (h - 6) / 12, el = Math.sin(th); if (el <= 0 || L.str < .02) return;
-  const ang = Math.max(el, Math.sin(13 * Math.PI / 180)), len = Math.min(2.3, Math.cos(Math.asin(ang)) / ang) * .55 + .12;   // 고도 13도 아래로는 더 안 길어짐, 최대 높이의 2.3배
-  const sx = -Math.cos(th) * len, sy = (.18 + .22 * el) * len, a = Math.min(.32, L.str * .75) * Math.min(1, el * 4);   // 해가 오른쪽(아침) → 그림자 왼쪽, 저녁은 반대
+  // 2026-12-13 사용자: 그림자는 건물 · 나무 바로 아래(발 자리)에서 시작해 앞쪽(화면 아래)으로. 해가 낮을수록 길고 옆으로 기울어짐, 한낮엔 짧게
+  const sk = Math.cos(th) * .45, sq = .2 + .28 * (1 - el), a = Math.min(.3, L.str * .75) * Math.min(1, el * 4);   // 아침(해 오른쪽) → 왼쪽 아래, 저녁 → 오른쪽 아래
   if (a < .01) return;
   ctx.save(); ctx.globalAlpha = a; const T0 = ctx.getTransform();
   for (let i = 0; i < cap.length; i += 4) { const s = cap[i], x = cap[i + 1], y = cap[i + 2], sc = cap[i + 3];
-    ctx.setTransform(T0.a, T0.b, T0.c, T0.d, T0.e, T0.f); ctx.transform(1, 0, -sx, -sy, x, y);   // 그림의 세로(위쪽)를 땅 위 그림자 방향으로 눕힘 (위아래 뒤집혀 발밑 아래쪽으로)
-    ctx.drawImage(litSil(s.c), -s.ox * sc, -s.oy * sc, s.w * sc, s.h * sc); }
+    const yb = y + (s.h - s.oy - BP * .8) * sc;   // 그림 맨 아래(= 땅에 닿는 곳). 건물은 기준점이 왼쪽 위라 발 자리 대신 그림 아래 끝을 씀
+    ctx.setTransform(T0.a, T0.b, T0.c, T0.d, T0.e, T0.f); ctx.transform(1, 0, sk * sq, -sq, x, yb);   // 그림 아래 끝에서 앞쪽(아래)으로 뒤집어 눌러 그림 (높은 곳일수록 앞쪽 · 옆으로)
+    ctx.drawImage(litSil(s.c), -s.ox * sc, -(s.h - BP * .8) * sc, s.w * sc, s.h * sc); }
   ctx.restore();
 }
 function litComposite(L, h, z, ox, oy, now) {
@@ -7285,7 +7286,7 @@ function render(now) {
   if (ground && sw > 0 && sh > 0) ctx.drawImage(ground, sx * groundK, sy * groundK, sw * groundK, sh * groundK, sx, sy, sw, sh);   /* groundK: 바닥을 다시 그리면 해상도가 바뀔 수 있음 */
   if (GFX.deco) drawWater(now, vx0, vy0, vw, vh);
   drawShadows(now, vx0, vy0, vw, vh);
-  const LH = GOPT.lit ? litHour() : 0, LL = GOPT.lit ? litAt(LH) : null; if (LL) { LIT.cap = LIT.cap2 || []; LIT.cap2 = []; litShadows(LL, LH); }   // 2026-12-13 🌗 빛 효과 (테스트)
+  const LH = GOPT.lit ? litHour() : 0, LL = GOPT.lit ? litAt(LH) : null; if (LL) { LIT.cap = LIT.cap2 || []; LIT.cap2 = []; ctx.save(); ctx.beginPath(); ctx.rect(0, 0, MW * T, MH * T); ctx.clip(); litShadows(LL, LH); ctx.restore(); }   // 2026-12-13 🌗 빛 효과 (테스트)
   drawPlots(now);
   if (me.path.length && !STEER.on) { const d = me.path[me.path.length - 1]; ctx.strokeStyle = 'rgba(232,85,58,.85)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(d.x, d.y + 6, 9 + Math.sin(now / 150) * 2, 4, 0, 0, 7); ctx.stroke(); }
   const m = 5 * T, vis = (x, y) => x > vx0 - m && x < vx0 + vw + m && y > vy0 - m && y < vy0 + vh + m * 1.6;
@@ -7310,7 +7311,9 @@ function render(now) {
   if (vis(BS.x, BS.y)) list.push({ y: BS.y, f: () => drawCharC(BS, BS.x, BS.y + 6, clock + BS.seed) });
   for (const P of STARS) if (P.look && vis(P.x, P.y)) list.push({ y: P.y, f: () => drawCharC(P, P.x, P.y + 6, clock + P.seed) });   // 2026-11-28 민대21 · 2026-11-30 스드1
   if (vis(ES.x, ES.y)) list.push({ y: ES.y, f: () => drawCharC(ES, ES.x, ES.y + 6, clock + ES.seed) });   // 강화왕 손미끌 (2026-11-24)   // 사냥왕 야채만 (2026-11-22)
+  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, MW * T, MH * T); ctx.clip();   // 2026-12-13 사용자: 지도 끝 나무 그림 · 그림자가 지도 밖(파란 바깥)으로 삐져나오지 않게 (단순 사각형이라 가벼움)
   list.sort((a, b) => a.y - b.y).forEach(o => o.f());
+  ctx.restore();
   drawPetFx(now);
   drawTownAtk();
   drawTool(); drawRods(chars.filter(c => vis(c.x, c.y)), now);
