@@ -1711,6 +1711,7 @@ kbd.gk { display: inline-grid; place-items: center; min-width: 26px; height: 26p
 .chat-log b { font-weight: 700; }
 .chat-log .sys { color: #5d4a1f; background: #fff7e2; border-radius: 8px; padding: 3px 8px; margin: 3px 0; font-size: calc(13px * var(--fs) * var(--chat-fs)); line-height: 1.45; }
 .chat-log .sys.warn { color: #9b2c1a; background: #ffece7; }
+.chat-log .sys.mgann, #feed .sys.mgann { color: #1f5fbf; background: #dff1ff; font-weight: 700; }   /* 2026-12-12 미니 게임 센터 모집 안내 */
 .chat-log .sys.legend, #feed .sys.legend { display: flex; align-items: center; gap: 6px; color: #8a5a00; background: #fff6d8; font-weight: 700; } .chat-log .sys.legend, #feed .sys.legend { justify-content: flex-start; text-align: left; } .sys.legend .fpic { width: 26px; height: 26px; flex: none; object-fit: contain; font-size: 20px; margin: 0; filter: drop-shadow(1px 0 0 #15120e) drop-shadow(-1px 0 0 #15120e) drop-shadow(0 1px 0 #15120e) drop-shadow(0 -1px 0 #15120e); }   /* 2026-11-28 사용자: 왼쪽 정렬 · 뱃지 테두리 얇게 (1px) */ .sys.legend b { font-weight: 900; }   /* 2026-11-28 전설 물고기 · 작물 */
 .chat-log .sys.brag, #feed .sys.brag { color: #e0202e; background: #fff0f0; font-weight: 800; }   /* 2026-11-25 9단계 신화 · 잭팟 */
 .chat-log li.mine, .chat-log li.adm { color: #1c5bd6; }
@@ -17292,7 +17293,7 @@ async function miniOpen(g) {
   } catch (x) { toastErr(x); await miniLoad(); if (!modal.hidden) reopen?.(); } finally { MGC.busy = false; }
 }
 function miniAnn(g, by) {
-  chatSys(`${g === 'nr' ? '🔢' : '🎱'} ${by ? esc(by) + '님이 ' : ''}${MINI_NM[g]} 모집을 열었어요! 위쪽 ${g === 'nr' ? '🔢' : '🎱'} 아이콘을 눌러 참가 신청하세요 (2분 · ${MINI_PUB.min}명 이상 모이면 시작)`);
+  addChat({ sys: true, chat: true, cls: 'mgann', html: `${g === 'nr' ? '🔢' : '🎱'} ${by ? esc(by) + '님이 ' : ''}${MINI_NM[g]} 모집을 열었어요! 위쪽 ${g === 'nr' ? '🔢' : '🎱'} 아이콘을 눌러 참가 신청하세요 (2분 · ${MINI_PUB.min}명 이상 모이면 시작)` });   // 2026-12-12 사용자: 하늘 배경 + 파란 글씨
 }
 function miniCancel(m) {
   const g = m.g === 'nr' ? 'nr' : 'bingo';
