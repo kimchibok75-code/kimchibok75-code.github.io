@@ -404,7 +404,7 @@ body.nrushing .actpad, body.nrushing .rcol, body.nrushing #questBox, body.nrushi
 /* 실시간 순위 띠 (2026-12-11 사용자): 1~3위 + 나, 칸마다 두 줄 */
 .nr-race { display: grid; gap: 4px; margin: -4px -4px 0; padding: 6px; border-radius: 12px; background: #2b2220; color: #fff8e6; }
 .nr-race .t { font-size: 11px; font-weight: 800; color: #ffd36b; padding-left: 2px; }
-.nr-race .nr-rcv { display: block; width: 100%; height: 124px; border-radius: 8px; }   /* 2026-12-12 달리기 경주 */
+.nr-race .nr-rcv { display: block; width: 100%; height: 138px; border-radius: 8px; }   /* 2026-12-12 달리기 경주 */
 .nr-live { display: grid; gap: 4px; margin: -4px -4px 0; padding: 6px; border-radius: 12px; background: #2b2220; color: #fff8e6; }
 .nr-live .t { font-size: 11px; font-weight: 800; color: #ffd36b; padding-left: 2px; }
 .nr-live .g { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
@@ -9228,14 +9228,15 @@ function nrPhase(stg) {
 //   마지막 라운드(최후의 선택)에서만 내 순위를 보여 주고, 끝난 뒤 결과 창에 순위표
 // 2026-12-12 사용자: 판 위 실시간 순위표 → 캐릭터들이 달리기 경주 (순위가 바뀌면 서로 제치며 자리를 바꿈). 1~5위 + 나, 앞(오른쪽)일수록 순위가 높음
 //   캔버스(RD.raceCv)는 판을 다시 그려도 그대로 옮겨 붙임 · 그리기는 nrRender가 매 장면 nrRaceDraw
-const NR_RACE = { n: 5, h: 124, top: 50 };
+const NR_SAY = { up: ['대박!', '좋아!'], dn: ['안돼!', '이런!'] };
+const NR_RACE = { n: 5, h: 138, top: 64 };   /* 위 14px = 말풍선 자리 */
 function nrRaceSet(all) {
   const top = all.slice(0, NR_RACE.n), meR = all.find(o => o.id === me.uid), list = meR && !top.includes(meR) ? [...top, meR] : top;
   const R = (RD.race ||= { m: new Map(), lanes: [], scroll: 0, last: performance.now() });
   list.forEach((o, i) => {
     let a = R.m.get(o.id);
     if (!a) { let ln = 0; while (R.lanes.includes(ln)) ln++; R.lanes.push(ln); a = { id: o.id, ln, x: -40, slot: i, r: o.r, pop: 0, pd: 0 }; R.m.set(o.id, a); }
-    if (a.r && o.r && o.r !== a.r) { a.pd = a.r - o.r; a.pop = 1.6; }   /* ▲ 오름 · ▼ 내림 */
+    if (a.r && o.r && o.r !== a.r) { a.pd = a.r - o.r; a.pop = 2.2; const W2 = a.pd > 0 ? NR_SAY.up : NR_SAY.dn; a.say = W2[Math.floor(Math.random() * W2.length)]; }   /* ▲ 오름 · ▼ 내림 + 말풍선 (2026-12-12 사용자) */
     Object.assign(a, { slot: i, r: o.r, s: o.s, n: o.id === me.uid ? '나' : o.n || '', me: o.id === me.uid, out: false });
   });
   for (const a of R.m.values()) if (!list.some(o => o.id === a.id)) a.out = true;   /* 순위 밖으로 밀리면 뒤로 빠져나감 */
@@ -9248,15 +9249,15 @@ function nrRaceDraw() {
   const run = RD.ph === 'show' || RD.ph === 'pick' ? 1 : .55; R.scroll += dt * 90 * run;
   g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, w, h);
   // 하늘 · 해 · 구름
-  const sky = g.createLinearGradient(0, 0, 0, 46); sky.addColorStop(0, '#7ec8f0'); sky.addColorStop(1, '#cfeefa'); g.fillStyle = sky; g.fillRect(0, 0, w, 46);
-  g.fillStyle = 'rgba(255,240,170,.9)'; g.beginPath(); g.arc(w - 36, 13, 8, 0, 7); g.fill();
-  g.fillStyle = 'rgba(255,255,255,.92)'; for (let i = 0; i < 4; i++) { const cx = ((i * 157 - R.scroll * .12) % (w + 80) + w + 80) % (w + 80) - 40, cy = 9 + (i % 2) * 9; g.beginPath(); g.ellipse(cx, cy, 15, 5, 0, 0, 7); g.ellipse(cx + 9, cy - 3, 9, 5, 0, 0, 7); g.fill(); }
+  const O = NR_RACE.top - 50, sky = g.createLinearGradient(0, 0, 0, 46 + O); sky.addColorStop(0, '#7ec8f0'); sky.addColorStop(1, '#cfeefa'); g.fillStyle = sky; g.fillRect(0, 0, w, 46 + O);
+  g.fillStyle = 'rgba(255,240,170,.9)'; g.beginPath(); g.arc(w - 36, 13 + O * .4, 8, 0, 7); g.fill();
+  g.fillStyle = 'rgba(255,255,255,.92)'; for (let i = 0; i < 4; i++) { const cx = ((i * 157 - R.scroll * .12) % (w + 80) + w + 80) % (w + 80) - 40, cy = 9 + O * .4 + (i % 2) * 9; g.beginPath(); g.ellipse(cx, cy, 15, 5, 0, 0, 7); g.ellipse(cx + 9, cy - 3, 9, 5, 0, 0, 7); g.fill(); }
   // 먼 언덕 (천천히 흐름)
-  g.fillStyle = '#9fd17d'; g.beginPath(); g.moveTo(0, 46); for (let x = 0; x <= w + 10; x += 10) g.lineTo(x, 36 - Math.sin((x + R.scroll * .25) / 37) * 5 - Math.sin((x + R.scroll * .25) / 13) * 2); g.lineTo(w, 46); g.fill();
+  g.fillStyle = '#9fd17d'; g.beginPath(); g.moveTo(0, 46 + O); for (let x = 0; x <= w + 10; x += 10) g.lineTo(x, 36 + O - Math.sin((x + R.scroll * .25) / 37) * 5 - Math.sin((x + R.scroll * .25) / 13) * 2); g.lineTo(w, 46 + O); g.fill();
   // 관중석 (점 관중)
-  g.fillStyle = '#c9a77a'; g.fillRect(0, 40, w, 10); g.fillStyle = '#a7835a'; g.fillRect(0, 48, w, 2);
+  g.fillStyle = '#c9a77a'; g.fillRect(0, 40 + O, w, 10); g.fillStyle = '#a7835a'; g.fillRect(0, 48 + O, w, 2);
   const cols = ['#e86b5a', '#f2c14e', '#5ab0e8', '#8fd06b', '#c78de8', '#fff'];
-  for (let x = ((-R.scroll * .6) % 9) - 9, i = 0; x < w + 9; x += 9, i++) { const j = Math.floor((x + R.scroll * .6) / 9) & 1023; g.fillStyle = cols[j % 6]; g.beginPath(); g.arc(x, 43 - (Math.sin(t * 6 + j) > .7 ? 2 : 0), 2.6, 0, 7); g.fill(); }
+  for (let x = ((-R.scroll * .6) % 9) - 9, i = 0; x < w + 9; x += 9, i++) { const j = Math.floor((x + R.scroll * .6) / 9) & 1023; g.fillStyle = cols[j % 6]; g.beginPath(); g.arc(x, 43 + O - (Math.sin(t * 6 + j) > .7 ? 2 : 0), 2.6, 0, 7); g.fill(); }
   // 트랙
   const T0 = NR_RACE.top, T1 = h - 8; g.fillStyle = '#d9784f'; g.fillRect(0, T0, w, T1 - T0); g.fillStyle = '#c86a43'; g.fillRect(0, T0, w, 3);
   g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 1.2; const LN = 6, lh = (T1 - T0 - 6) / LN;
@@ -9290,7 +9291,20 @@ function nrRaceDraw() {
     g.fillStyle = a.me ? '#8a4b00' : '#ffd36b'; g.textAlign = 'left'; g.fillText(String(a.r || '-'), a.x - tw / 2 + 5, ty + .5);
     g.fillStyle = a.me ? '#2b2220' : '#fff8e6'; g.fillText(nm, a.x - tw / 2 + 5 + g.measureText(String(a.r || '-') + '  ').width, ty + .5);
     g.textAlign = 'center'; g.font = '800 8.5px "IBM Plex Sans KR", sans-serif'; g.lineWidth = 2.5; g.strokeStyle = 'rgba(43,34,32,.85)'; g.fillStyle = '#fff'; const sv = nf(a.s ?? NR.start); g.strokeText(sv, a.x, ty + 12); g.fillText(sv, a.x, ty + 12);
-    if (a.pop > 0 && a.pd) { g.globalAlpha = Math.min(1, a.pop * 1.5); g.font = '900 11px "IBM Plex Sans KR", sans-serif'; g.fillStyle = a.pd > 0 ? '#22b864' : '#e24a4a'; g.strokeStyle = '#fff'; g.lineWidth = 3; const s2 = a.pd > 0 ? `▲${a.pd}` : `▼${-a.pd}`, yy = ty - 12 - (1.6 - a.pop) * 6; g.strokeText(s2, a.x, yy); g.fillText(s2, a.x, yy); g.globalAlpha = 1; }
+    if (a.pop > 0 && a.pd) {   /* 제치면 대박! · 좋아! / 밀리면 안돼! · 이런! — 이름표 위 말풍선 + 순위 변동 */
+      const al = Math.min(1, a.pop * 1.5), up = a.pd > 0, txt = `${a.say || ''} ${up ? '▲' + a.pd : '▼' + -a.pd}`, pp = 1 + Math.max(0, a.pop - 2) * 1.5;
+      g.font = '900 10px "IBM Plex Sans KR", sans-serif'; const bw = g.measureText(txt).width + 12, bx = Math.max(bw / 2 + 2, Math.min(w - bw / 2 - 2, a.x)), by = Math.max(9, ty - 19);
+      g.save(); g.globalAlpha = al; g.translate(bx, by); g.scale(pp, pp); g.fillStyle = '#fff'; g.strokeStyle = up ? '#22b864' : '#e24a4a'; g.lineWidth = 1.6;
+      g.beginPath(); g.roundRect(-bw / 2, -8, bw, 15, 7.5); g.fill(); g.stroke(); g.beginPath(); g.moveTo(a.x - bx - 4, 6.5); g.lineTo(a.x - bx, 11); g.lineTo(a.x - bx + 4, 6.5); g.fill();
+      g.fillStyle = up ? '#14834a' : '#c22e2e'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 0, 0); g.restore(); g.globalAlpha = 1; }
+  }
+}
+// 2026-12-12 사용자: 숫자가 1천 단위를 넘으면 공개 카드 · 점수 칸 밖으로 넘쳤음 → 칸에 맞을 때까지 글자를 줄임
+function nrFitNums(el) {
+  for (const b of el.querySelectorAll('.nr-fc .fr b, .nr-stat b, .nr-myscore')) {
+    const box = b.closest('.fr') || b.parentElement; if (!box) continue; b.style.fontSize = ''; const room = box.clientWidth - (b.closest('.fr') ? 14 : 4); let fs = parseFloat(getComputedStyle(b).fontSize), n = 0;
+    const inl = getComputedStyle(b).display === 'inline', z = inl ? (box.getBoundingClientRect().width / box.offsetWidth || 1) : 1, w = () => (inl ? b.getBoundingClientRect().width / z : b.scrollWidth);   /* 글자 칸은 화면 배율(--nrz)을 나눠서 */
+    while (w() > room && fs > 12 && n++ < 30) { fs *= .92; b.style.fontSize = fs + 'px'; }
   }
 }
 function nrUi(force) {
@@ -9303,7 +9317,7 @@ function nrUi(force) {
   const tEl = el.querySelector('.nr-tv'); if (tEl) { const hot = RD.ph === 'pick' && tl <= 3; tEl.textContent = RD.ph === 'pick' || RD.ph === 'wait' ? Math.ceil(tl) + '초' : RD.ph === 'show' ? '공개 중' : '—'; tEl.classList.toggle('sm', RD.ph === 'show'); el.querySelector('.nr-stat')?.classList.toggle('hot', hot); }   /* 2026-12-11 개선안: 3초 이하면 시간 · 막대만 빨갛게 */
   const tb = el.querySelector('.nr-tline i'); if (tb) tb.style.width = `${RD.ph === 'pick' ? Math.min(100, tl / NR.pick * 100) : RD.ph === 'wait' ? Math.min(100, tl / NR.intro * 100) : 0}%`;
   const scEl = el.querySelector('.nr-myscore');
-  if (scEl && x && RD.ph === 'show' && !hid) { const st0 = RD.fin ? RD.sAt + (RD.fin.slice(0, RD.fin.findIndex(g => g.includes(me.uid))).reduce((a, g) => a + (g.length > 1 ? NR.fin.group : NR.fin.solo), 0)) * 1000 : RD.sAt + (NR.show[0] + NR.show[1] + NR.show[2]) * 1000, k = Math.max(0, Math.min(1, (t - st0) / 800)); scEl.textContent = nf(Math.round(x[5] + (x[6] - x[5]) * (1 - (1 - k) ** 3))); }
+  if (scEl && x && RD.ph === 'show' && !hid) { const st0 = RD.fin ? RD.sAt + (RD.fin.slice(0, RD.fin.findIndex(g => g.includes(me.uid))).reduce((a, g) => a + (g.length > 1 ? NR.fin.group : NR.fin.solo), 0)) * 1000 : RD.sAt + (NR.show[0] + NR.show[1] + NR.show[2]) * 1000, k = Math.max(0, Math.min(1, (t - st0) / 800)); scEl.textContent = nf(Math.round(x[5] + (x[6] - x[5]) * (1 - (1 - k) ** 3))); nrFitNums(scEl.parentElement); }
   if (!force) return;
   const myS = hid ? x[5] : mp.s ?? NR.start, myR = hid ? x[7] : mp.r, lastH = (RD.my.h || []).slice(-1)[0], dlt = lastH && !hid ? lastH.t - lastH.f : null;
   const prog = Array.from({ length: NR.rounds }, (_, i) => `<i class="${i + 1 < RD.round ? 'done' : i + 1 === RD.round ? 'now' : ''}${i === 6 ? ' sp' : ''}${i === 9 ? ' fin' : ''}"></i>`).join('');
@@ -9344,6 +9358,7 @@ function nrUi(force) {
   if (el.dataset.h !== html) {
     const lg0 = el.querySelector('.nr-log'), stick = !lg0 || lg0.scrollLeft + lg0.clientWidth >= lg0.scrollWidth - 8, sl = lg0?.scrollLeft || 0;
     const nb = el.querySelector(':scope > .nr-notes'); el.dataset.h = html; el.innerHTML = html; if (nb) el.appendChild(nb);
+    nrFitNums(el);
     { const sl = el.querySelector('.nr-race .slot'); if (sl) { if (!RD.raceCv) { RD.raceCv = document.createElement('canvas'); RD.raceCv.className = 'nr-rcv'; } sl.replaceWith(RD.raceCv); } }   /* 경주 그림판은 하나를 계속 옮겨 붙임 */ const lg = el.querySelector('.nr-log'); if (lg) lg.scrollLeft = stick ? lg.scrollWidth : sl;   /* 최신 기록으로, 과거를 보던 중이면 그대로 */
     nrUi();
   }
