@@ -1,7 +1,7 @@
 // 치복 온라인 서버 (Cloudflare Worker + D1) — 1단계: 계정 · 로그인 · 저장 / 2단계: 사냥 · 상점 · 강화
 // 계산과 검사는 전부 서버가 함. 화면이 보낸 숫자는 믿지 않음.
 import { gmFx } from '../../assets/js/game-legend.js';   // 2026-12-01 미식 스펙 작물 성장 속도
-import { PET, PET_BY, PET_AB, PET_ITEM, PET_NAME_MAX, petLooksFix, petOk, petNew, petFix, petTick, petFull, petBond, petLv, cropW, ACCS, accCost, cafeMul, INCENSE, SAVER, saverLife, jobGuests, CAFE, cafeLv, cafeGain, GUIDE_Q, GUIDE_MARKS, guideQ, guideProg, guideInit, guideNext, npcExp as guideExp, TAG_COLORS, auraOk, RODS, BAITS, KINGS, kingNext, kingNeed, kingGoal, kingReady, hasBadge, fkItem, OWNER_NICK, jobTips, nickChecks, pwChecks, allOk, newCharacter, derive, makeItem, FACES, BODIES, HAIRS, hairId, HAIR_COLORS, EYES, MW, MH, T, STATS, SLOTS, CLASSES, HATS, EYE_SKINS, SUITS, WSKINS, wskKey, POTS, FIELDS, ENH_COST, ENH_MAX, HUNT, spentPoints, itemName, enhRate, JOB, FISHING, rollFish, fishHit, isBigFish,
+import { PET, PET_BY, PET_AB, PET_ITEM, PET_NAME_MAX, petLooksFix, petAbLeft, petOk, petNew, petFix, petTick, petFull, petBond, petLv, cropW, ACCS, accCost, cafeMul, INCENSE, SAVER, saverLife, jobGuests, CAFE, cafeLv, cafeGain, GUIDE_Q, GUIDE_MARKS, guideQ, guideProg, guideInit, guideNext, npcExp as guideExp, TAG_COLORS, auraOk, RODS, BAITS, KINGS, kingNext, kingNeed, kingGoal, kingReady, hasBadge, fkItem, OWNER_NICK, jobTips, nickChecks, pwChecks, allOk, newCharacter, derive, makeItem, FACES, BODIES, HAIRS, hairId, HAIR_COLORS, EYES, MW, MH, T, STATS, SLOTS, CLASSES, HATS, EYE_SKINS, SUITS, WSKINS, wskKey, POTS, FIELDS, ENH_COST, ENH_MAX, HUNT, spentPoints, itemName, enhRate, JOB, FISHING, rollFish, fishHit, isBigFish,
   GACHA, GACHA_TEN, gachaInfo, gachaCap, gachaKeep, enhNeed, SAUNA, MINDAE, STAR_NPC, rollGacha, itemPower, dismantle, GRADES, PRESETS, defaultPresets, totalPoints,
   fixLife, cntAdd, checkTitles, titleOf, FISH_SHOP, FISH_BY, FISH_BAG, FISH_STORE, CROP_STORE, FISH_COIN_GOLD, FISH_PRICE_MAX, FG_KEYS, CROP_BY, HOES, FERTS, FARM, farmPlots, rollCrop, isBigCrop, FARM_COIN_GOLD, GATHER, WORK, workSettle, HOUSE, WISH, rollWish, setWishTop, START, LV_CAP, TITLES, rollOpts, STAGES, maxSt,
   SKILLS, SK_RARE, SK_NEED, SK_MAX, skLv, SKILL_GACHA, skGachaInfo, rollSkill, skAllMax,
@@ -1725,14 +1725,16 @@ const GAME = {
     if (I.bf) { p.bf ||= {}; p.bf[I.bf[0]] = at + I.bf[1] * 1000; }
     const lv0 = petLv(p), g = petBond(p, I.bx || 0, at); return { pet: p, petUse: { id: I.id, bx: g, up: petLv(p) > lv0 ? petLv(p) : 0 } };
   },
-  '/api/pet/ab'(c, b, at) {   // 능력 바꾸기 (언제든, 무료)
+  '/api/pet/ab'(c, b, at) {   // 능력 바꾸기 (무료). 2026-12-12 사용자: 24시간에 한 번 (처음 고를 땐 바로)
     const p = petGate(c), id = String(b.id || ''); if (!PET_AB[id]) fail(400, '없는 능력이에요'); if (p.ab === id) return { pet: p };
-    p.ab = id; p.abAt = at; return { pet: p };
+    const left = petAbLeft(p, at); if (left > 0) fail(400, `능력은 24시간에 한 번만 바꿀 수 있어요 (${Math.ceil(left / 3600e3)}시간 뒤)`);
+    if (p.ab) p.abCh = at; p.ab = id; p.abAt = at; return { pet: p };
   },
   '/api/pet/dev'(c, b, at) {   // 시험용 (관리자만): gt · st · 소모품 · 친밀도 Lv · 포만감
     const p = petGate(c); const n = v => Math.max(0, Math.min(999, Number(v) | 0));
     p.gt = (p.gt | 0) + n(b.gt); p.st = (p.st | 0) + n(b.st); if (b.it) for (const I of PET.items) matAdd(c, I.id, n(b.it));
     if (b.blv != null) { p.blv = Math.max(1, Math.min(PET.bond.max, Number(b.blv) | 0)); p.bx = 0; }
+    if (b.abfree) delete p.abCh;   // 2026-12-12 능력 바꾸기 24시간 기다림 없애기 (시험용)
     if (b.fu != null) { p.fu = Math.max(0, Math.min(PET.full.max, Number(b.fu) || 0)); p.fuAt = at; }
     if (b.day0) p.bd = null;
     return { pet: p };

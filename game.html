@@ -498,6 +498,7 @@ body.nrushing .app { grid-template-columns: minmax(0, 1fr) !important; }   /* 20
 .px-it { position: relative; display: grid; justify-items: center; align-content: start; gap: 3px; padding: 12px 8px 10px; border-radius: 16px; border: 1.5px solid #ece2f8; background: #fff; font: inherit; color: inherit; cursor: pointer; text-align: center; -webkit-tap-highlight-color: transparent; }
 .px-items.three { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .px-items.three .px-it { padding: 10px 4px 8px; } .px-items.three .px-ic { width: 44px; height: 44px; } .px-items.three .px-it b { font-size: 12.5px; }
 .px-it:active { transform: scale(.97); } .px-it.on { border-color: #b66af5; background: #faf4ff; }
+.px-ab.dim { opacity: .45; cursor: default; } .px-note.wait { color: #b45309; font-weight: 700; }   /* 2026-12-12 능력 24시간 */
 .px-it.dim { background: #faf8fc; } .px-it.dim .px-ic { filter: grayscale(.8); opacity: .5; }
 .px-ic { width: 52px; height: 52px; object-fit: contain; } .px-ic.big { width: 84px; height: 84px; }
 .px-it b { font-size: 14px; } .px-it small { font-size: 11.5px; color: #7e6f95; line-height: 1.35; }
@@ -1039,9 +1040,9 @@ img.sh-it[src*="/gus.webp"] { filter: none; }   /* 2026-11-25 등급 업 주문�
 .jc-emb img { object-fit: contain; filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.55)); } .jc-emb.q { background: #8a8f99; font-weight: 900; } .jc-card.locked { opacity: .75; }   /* 2026-11-23 직업 문양 그림 · 잠긴 직업 ? */
 .jc-card { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; border: 2px solid transparent; } .jc-card.on { border-color: var(--jc); background: color-mix(in srgb, var(--jc) 8%, var(--paper, #fff)); }
 .jc-card h4 { margin: 0 0 3px; justify-content: flex-start; } .bs-card.jc-card h4 small.jc-tag { margin: 0 0 0 2px; color: #fff; font-weight: 800; font-size: calc(11.5px * var(--fs)); padding: 2px 8px; }   /* 2026-11-23 사용자: '지금 직업'은 직업 이름 바로 오른쪽에 흰 글씨로 */ .jc-card p { margin: 0 0 6px; font-size: calc(13px * var(--fs)); line-height: 1.5; } .jc-tag { padding: 1px 6px; border-radius: 6px; background: var(--jc); color: #fff; font-size: 11px; text-shadow: 0 1px 2px rgba(0,0,0,.55); } .jc-tag.soon { background: #6b7280; }
-img.ico[alt^="🐾"], img.ico[alt^="🐺"] { object-fit: contain; }   /* 2026-11-23 와일드헌터 스킬 아이콘 = 늑대 그림 (세로로 김) */
-img.ico[alt^="⚜"], img.ico[alt^="🔆"], img.ico[alt^="🖐"], img.ico[alt^="⛓"], img.ico[alt^="🐾"], img.ico[alt^="🐺"] { transform: scale(1.45); transform-origin: center; }   /* 2026-11-23 사용자: 성역 전개 · 심판의 빛 아이콘(사용자 그림)을 더 크게 */
-:is(.ski, .jc-ski, .hb-sk .sk, .ski2) img.ico:is([alt^="⚜"], [alt^="🔆"], [alt^="🖐"], [alt^="⛓"], [alt^="🐾"], [alt^="🐺"], [alt^="🔱"], [alt^="🎇"], [alt^="🎆"]) { transform: scale(1.2); }   /* 2026-11-23 사용자: 스킬 칸 안에서는 칸 밖으로 안 나오게 (칸 안쪽 크기에 맞춤) */
+img.ico[alt^="🪃"], img.ico[alt^="🦊"] { object-fit: contain; }   /* 2026-11-23 와일드헌터 스킬 아이콘 = 늑대 그림 (세로로 김). 2026-12-12 사용자: 스킬 아이콘은 스킬에만 → 늘 쓰는 🐾 · 🐺 대신 스킬 전용 🪃 · 🦊 (그림으로 바뀜) */
+img.ico[alt^="⚜"], img.ico[alt^="🔆"], img.ico[alt^="🖐"], img.ico[alt^="⛓"], img.ico[alt^="🪃"], img.ico[alt^="🦊"] { transform: scale(1.45); transform-origin: center; }   /* 2026-11-23 사용자: 성역 전개 · 심판의 빛 아이콘(사용자 그림)을 더 크게 */
+:is(.ski, .jc-ski, .hb-sk .sk, .ski2) img.ico:is([alt^="⚜"], [alt^="🔆"], [alt^="🖐"], [alt^="⛓"], [alt^="🪃"], [alt^="🦊"], [alt^="🔱"], [alt^="🎇"], [alt^="🎆"]) { transform: scale(1.2); }   /* 2026-11-23 사용자: 스킬 칸 안에서는 칸 밖으로 안 나오게 (칸 안쪽 크기에 맞춤) */
 :is(.ski, .jc-ski) { overflow: hidden; }
 .jc-note { font-size: calc(12.5px * var(--fs)); margin: 6px 2px 0; line-height: 1.5; } .jc-cost { margin: 2px 2px 4px; }
 /* 2026-11-23 사용자: 와일드헌터 스킬 칸은 녹색, 팔라딘은 노란색 */
@@ -4799,7 +4800,7 @@ import { DW, DH, DONG_NAME, dTileAt, dSolid, dSoft, DTREES, DBENCH, DGATE, DSPAW
 
 import * as GRX from './assets/js/game-rules.js?v=__BUILD__';
 import { raidSkip } from './assets/js/game-rules.js?v=__BUILD__';   // 2026-12-02 21시 레이드 없음   // 2026-12-02 생활 효과 상세 칸
-import { PET as PETR, PET_BY, PET_AB, PET_ITEM, PET_NAME_MAX, petLookOf, petReq, petOk, petLifeSum, petCycle, petPhase, petAbVal, petLv, petNeed, petDayLeft, petFull, petBuf, PET_TOTAL } from './assets/js/game-rules.js?v=__BUILD__';   // 2026-12-04 🐾 펫샵
+import { PET as PETR, PET_BY, PET_AB, PET_ITEM, PET_NAME_MAX, petAbLeft, petLookOf, petReq, petOk, petLifeSum, petCycle, petPhase, petAbVal, petLv, petNeed, petDayLeft, petFull, petBuf, PET_TOTAL } from './assets/js/game-rules.js?v=__BUILD__';   // 2026-12-04 🐾 펫샵
 import * as GLX from './assets/js/game-life.js?v=__BUILD__';
 import * as GLGX from './assets/js/game-legend.js?v=__BUILD__';
 // 2026-11-24 👥 분신 시험 (아래 "분신 시험" 블록 설명). 어디서나 먼저 쓸 수 있게 맨 위에
@@ -22016,7 +22017,7 @@ function enterTown(first) {
     cam = { x: me.x, y: me.y };
     if (!S.greeted) { S.greeted = true; addChat({ sys: true, chat: true, text: `${me.name}님, 치복 온라인에 온 걸 환영해요!` }); logAct('치복 온라인 도착'); }
     if (first) took(first); else act('/api/me');   // 사냥 정산(자리 비운 동안 결과)과 오늘 첫 접속 보너스
-    setTimeout(() => { if (JOB_OPEN && kwNeedAsk(me) && modal.hidden) kwAsk(); else if (updNew()) { if (modal.hidden) showUpdPop(); else updPopTry(); } else if (guideOn() && modal.hidden) showGuide(); }, 700); setTimeout(() => updRewShow(), 2500);   /* 2026-12-01 업데이트 보상 창 (다시 보지 않기 전까지) */   // 2026-11-23 예전 처치 수 나누기를 먼저 (한 번만)
+    setTimeout(() => { if (false && JOB_OPEN && kwNeedAsk(me) && modal.hidden) kwAsk(); /* 2026-12-12 사용자: 예전 처치 나누기 창 안 띄움 (서버 jobFix가 지금 무기로 정함) */ else if (updNew()) { if (modal.hidden) showUpdPop(); else updPopTry(); } else if (guideOn() && modal.hidden) showGuide(); }, 700); setTimeout(() => updRewShow(), 2500);   /* 2026-12-01 업데이트 보상 창 (다시 보지 않기 전까지) */   // 2026-11-23 예전 처치 수 나누기를 먼저 (한 번만)
     checkLive(); clearInterval(liveT); liveT = setInterval(checkLive, 180e3);
     loadBlocks(); netConnect(); loadHouses();   // 그 뒤로는 누가 집을 지으면 서버가 알려 줌 ({t:'house', h})
   });
@@ -23434,9 +23435,11 @@ async function petSheet(b, keep) {
         return `<button type="button" class="px-it${can ? '' : ' dim'}${on ? ' on' : ''}" data-x="${can ? 'use:' + I.id : 'pitinfo:' + I.id}">${on ? `<em class="px-tm">⏱ ${ptLeft(p.bf[I.bf[0]] - now)}</em>` : ''}${crIcon(I.id, 'px-ic')}<b>${I.n}</b><small>${ptItemDesc(I) || '　'}</small><span class="px-own">${I.bx ? `<u>💗+${I.bx}</u>` : ''}<s>×${nf(n)}</s></span>${fb ? '<em class="px-full">배불러요</em>' : ''}</button>`; }).join('')}</div>`).join('')}
       <p class="px-note">펫 용품은 <b>레스토랑 · 종합 공방 · 세공소</b>의 「🐾 펫 용품」 탭에서 만들어요. 포만감은 게임을 켜 둔 동안 1시간에 ${PETR.full.rate}씩 줄어요${petBuf(p, 'slow', now) ? ' (🧴 지금은 절반)' : ''}.</p>`;
   } else if (tab === 'ab') {
-    body = `<p class="px-note top">고른 능력 하나가 <b>${Math.round(cy.dur)}초 켜짐 → ${Math.round(cy.cd)}초 쉼</b>을 되풀이해요. 포만감이 0이면 안 써요. 언제든 무료로 바꿀 수 있어요.</p>
-      <div class="px-abs">${PETR.abs.map(x => { const on = p.ab === x.id;
-        return `<button type="button" class="px-ab${on ? ' on' : ''}" data-x="${on ? 'noop' : 'ab:' + x.id}"><i>${x.i}</i><b>${x.n}</b><strong>+${petAbVal(x.id, blv, up)}%</strong><small>Lv.100 +${petAbVal(x.id, PETR.bond.max, up)}%</small>${x.d ? `<small class="d">${x.d}</small>` : ''}${on ? '<em>사용 중</em>' : ''}</button>`; }).join('')}</div>`;
+    const abL = petAbLeft(p, now);   /* 2026-12-12 사용자: 능력은 24시간에 한 번만 바꿈 */
+    body = `<p class="px-note top">고른 능력 하나가 <b>${Math.round(cy.dur)}초 켜짐 → ${cy.cd}초 쉼</b>을 되풀이해요. 쉬는 시간은 친밀도가 오를수록 짧아져요 (Lv.1 ${PETR.cycle.cd}초 → Lv.100 ${PETR.cycle.cdMin}초). 포만감이 0이면 안 써요.</p>
+      <p class="px-note${abL ? ' wait' : ''}">${!p.ab ? '처음 고를 땐 바로 정해져요. 그 뒤로는 <b>24시간에 한 번</b> 무료로 바꿀 수 있어요.' : abL ? `⏳ <b>${ptLeft(abL)}</b> 뒤에 다시 바꿀 수 있어요 (24시간에 한 번)` : '지금 바꿀 수 있어요 · 바꾸면 24시간 동안 다시 못 바꿔요'}</p>
+      <div class="px-abs">${PETR.abs.map(x => { const on = p.ab === x.id, lk = !on && abL > 0;
+        return `<button type="button" class="px-ab${on ? ' on' : ''}${lk ? ' dim' : ''}" data-x="${on || lk ? 'noop' : 'ab:' + x.id}"${lk ? ' aria-disabled="true"' : ''}><i>${x.i}</i><b>${x.n}</b><strong>+${petAbVal(x.id, blv, up)}%</strong><small>Lv.100 +${petAbVal(x.id, PETR.bond.max, up)}%</small>${x.d ? `<small class="d">${x.d}</small>` : ''}${on ? '<em>사용 중</em>' : ''}</button>`; }).join('')}</div>`;
   } else if (tab === 'look') {
     body = `<div class="px-looks">${PETR.looks.map(x => { const own = p.has.includes(x.id);
         return `<button type="button" class="px-lk${x.id === p.cur ? ' on' : ''}${own ? '' : ' no'}" ${own ? `data-x="wear:${x.id}"` : 'disabled'}><canvas data-pet="${x.id}"></canvas><span>${own ? x.n : '???'}</span>${x.id === p.cur ? '<em>함께</em>' : ''}</button>`; }).join('')}</div>
@@ -23468,7 +23471,7 @@ async function petSheet(b, keep) {
         const n = await askText(`${PET_BY[p.cur]?.n || '펫'}의 이름을 지어 주세요. 펫 밑에 보이고 다른 사람도 볼 수 있어요 (비우면 이름 없음)`, { title: '✏️ 펫 이름', ok: '정하기', value: p.nm || '', max: PET_NAME_MAX, ph: `최대 ${PET_NAME_MAX}글자` });
         if (n == null) return; if (await petAct('/api/pet/name', { n })) { toast(n ? `🐾 이름을 「${n}」(으)로 정했어요` : '🐾 이름을 지웠어요'); netSend({ t: 'look' }); reopen(); } return;
       }
-      if (x.startsWith('ab:')) { const id = x.slice(3); if (await petAct('/api/pet/ab', { id })) { toast(`${PET_AB[id].i} 능력을 「${PET_AB[id].n}」(으)로 바꿨어요`); reopen(); } return; }
+      if (x.startsWith('ab:')) { const id = x.slice(3); if (p.ab && !(await ask('바꾸면 24시간 동안 다시 못 바꿔요', { title: `능력을 「${PET_AB[id].n}」(으)로 바꿀까요?`, ok: '바꾸기' }))) return; if (await petAct('/api/pet/ab', { id })) { toast(`${PET_AB[id].i} 능력을 「${PET_AB[id].n}」(으)로 바꿨어요`); reopen(); } return; }
       if (x.startsWith('dev:')) { const k = x.slice(4), body = { gt: { gt: 5 }, st: { st: 1 }, it: { it: 5 }, f0: { fu: 0 }, f100: { fu: 100 }, l50: { blv: 50 }, l1: { blv: 1 }, d0: { day0: 1 } }[k] || {}; if (await petAct('/api/pet/dev', body)) reopen(); return; }
     }, keep);
 }

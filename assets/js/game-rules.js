@@ -2011,8 +2011,8 @@ export const JOBS = {
     d: '한 발의 위력 대신 압도적인 사격 속도로 전장을 지배하는 궁수. 잔상을 남기며 쉴 새 없이 쏘아요' },
   // soon = 2026-11-23 사용자: 추후 업데이트 (진짜 서버에서는 못 고름, 이 컴퓨터 테스트 서버에서만 고를 수 있음)
   wildhunter: { cls: 'bow', n: '와일드헌터', i: '🐺', c: '#667F59', tint: 'green', hits: 50,   /* tint: 와일드헌터일 때 모든 스킬 이펙트 초록 (2026-11-23 사용자) */ sk: ['늑대 몰이', '늑대 질풍', '연속 사격 강화'],   /* 2026-11-23 사용자: 와일드헌터 구현 — 늑대 5마리 (내 디자인/와일드 헌터 늑대들.png → wh-wolf1~5). 수치는 팔라딘·워록과 같은 총량 (끌기 30초·쿨 60초 / 총 1,500%·쿨 30초) */
-    sko: [{ i: '🐾', dur: 30, cd: 60, wait: 0, herd: 1, e: '30초 동안 중앙으로 몬스터 유인 · 쿨타임 60초' },
-      { i: '🐺', dur: 15, cd: 30, wait: 0, m: 12, hits: 50, gust: 1, e: '0.3초마다 24% 데미지로 50번 공격 · 쿨타임 30초' }   /* 2026-11-24 6단계 1,250 → 1,200% */   /* 2026-11-24 1,500% → 1,250% (활 피해 배율을 올린 만큼 와일드헌터가 넘치지 않게) */], d: '숲의 짐승들과 함께 사냥하는 사냥꾼. 야수 무리가 적에게 돌진해요' },
+    sko: [{ i: '🪃', dur: 30, cd: 60, wait: 0, herd: 1, e: '30초 동안 중앙으로 몬스터 유인 · 쿨타임 60초' },
+      { i: '🦊', dur: 15, cd: 30, wait: 0, m: 12, hits: 50, gust: 1, e: '0.3초마다 24% 데미지로 50번 공격 · 쿨타임 30초' }   /* 2026-11-24 6단계 1,250 → 1,200% */   /* 2026-11-24 1,500% → 1,250% (활 피해 배율을 올린 만큼 와일드헌터가 넘치지 않게) */], d: '숲의 짐승들과 함께 사냥하는 사냥꾼. 야수 무리가 적에게 돌진해요' },
   summoner: { cls: 'staff', n: '서머너', i: '🔮', c: '#6497AE', soon: 1, hits: 5, sk: ['정령의 부름', '정령왕의 분노', '폭발하는 불덩이'], d: '네 원소의 정령을 부리는 소환사. 화염·얼음·번개·대지가 차례로 몰아쳐요' },
   // 2026-11-23 사용자: 워록 개편 — 죽음의 손아귀(가운데 검은 구체에서 사슬 손아귀가 몬스터를 끌고 옴) · 죽음의 저주(1초마다 100% × 15번)
   warlock: { cls: 'staff', n: '워록', i: '💀', c: '#795A9A', tint: 'purple', hits: 15, sk: ['죽음의 손아귀', '죽음의 저주', '폭발하는 불덩이'],   /* tint = 워록일 때 모든 스킬 이펙트 보라 (2026-11-23 사용자) */
@@ -2118,7 +2118,9 @@ export function jobFix(c) {
     J.by = by; for (const k of Object.values(by)) J.sk = { ...(J.sk || {}), [k]: (J.sk?.[k] | 0) | 1 };
   }   // 2026-11-23 사용자: 이미 전직한 사람도 Lv.100 스킬 해금
   if (!L || (L.kwb || 0) >= KW_VER) return;
-  if (!((L.cnt?.kills || 0) > 0)) L.kwb = KW_VER;
+  if (!((L.cnt?.kills || 0) > 0)) { L.kwb = KW_VER; return; }
+  // 2026-12-12 사용자: '예전에 잡은 몬스터 나누기' 창을 더는 띄우지 않음 → 아직 안 고른 사람은 지금 쓰는 무기로 몰아줌 (그 무기로 따로 센 수가 더 많으면 그대로)
+  const cnt = L.cnt, k = 'kw_' + (CLASSES[c.cls] ? c.cls : 'sword'); cnt[k] = Math.max(cnt[k] || 0, cnt.kills || 0); L.kwb = KW_VER;
 }
 export function kwSplit(c, how) {   // how: 'sword' | 'bow' | 'staff' | 'even'
   const L = c.life, cnt = L.cnt || (L.cnt = {}), k = cnt.kills || 0, cl = Object.keys(CLASSES);
@@ -2862,32 +2864,34 @@ export const PET = {
   //   🍖 포만감 0 ~ 100: 펫을 데리고 게임을 켜 둔 동안 1시간에 10씩 줄어듦 (끈 동안은 안 줆). 0이면 펫 능력(스킬)을 안 씀 → 간식으로 채움
   //   💗 친밀도 Lv.1 → 100: 소모품을 쓰면 친밀도 경험치. 하루에 올릴 수 있는 양 상한(day) → 매일 꽉 채우면 약 6개월(178일)에 Lv.100
   //      능력 수치 = 기본값 × (1 + Lv/100) → Lv.100 = 기본의 2배 (버프 효과 +100%)
-  cycle: { dur: 90, cd: 60 },                  // 능력 켜짐 90초 → 쉼 60초 되풀이 (장난감으로 늘이고 줄임)
+  cycle: { dur: 90, cd: 60, cdMin: 5 },        // 능력 켜짐 90초 → 쉼 60초 되풀이 (장난감으로 늘이고 줄임). 2026-12-12 사용자: 쉼은 친밀도 Lv.1 60초 → Lv.100 5초
+  abGap: 86400e3,                              // 2026-12-12 사용자: 능력은 24시간에 한 번만 바꿈 (처음 고를 땐 바로)
   full: { max: 100, rate: 10, gap: 600e3 },    // rate = 1시간에 줄어드는 양 · gap = 요청 사이가 이보다 길면 그 뒤는 게임을 끈 것으로 봄
   bond: { max: 100, day: 100 },                // 친밀도 최고 Lv · 하루 경험치 상한 (한국 날짜)
-  base: 5,                                     // 능력 기본값 = abs.v × base (Lv.100이면 × 2)
+  base: 5,                                     // 능력 Lv.100 값 = abs.v × base × 2 (Lv.1은 1%, petAbVal)
   // 소모품 (1회용, 레스토랑 · 공방 · 세공소에서 만듦 → 재료 가방). full = 포만감 + · bx = 친밀도 경험치 + · bf = [효과, 초]
   //   bf: dur 능력 켜짐 +20% · cd 쉬는 시간 −20% · slow 포만감이 절반만 줆 · up 능력 수치 +20% · always 쉬지 않고 늘 켜짐
   items: [
-    { id: 'pet_cookie', n: '펫 곡물 쿠키', i: '🍪', k: 'snack', full: 10, bx: 3 },
-    { id: 'pet_jerky', n: '펫 생선 육포', i: '🥓', k: 'snack', full: 25, bx: 6 },
-    { id: 'pet_feast', n: '펫 생선 정식', i: '🍱', k: 'snack', full: 60, bx: 15 },
-    { id: 'pet_ball', n: '벽돌 공', i: '⚽', k: 'toy', bx: 5, bf: ['dur', 3600] },
-    { id: 'pet_squeak', n: '송진 삑삑이', i: '🐤', k: 'toy', bx: 5, bf: ['cd', 3600] },
-    { id: 'pet_shampoo', n: '진주 샴푸', i: '🧴', k: 'care', bx: 20, bf: ['slow', 3 * 3600] },
-    { id: 'pet_neck', n: '보석 방울 목걸이', i: '📿', k: 'deco', bx: 0, bf: ['up', 86400] },
+    // 2026-12-12 사용자: 이름에 재료 이름(송진 · 진주 · 벽돌 · 생선 …)을 그대로 쓰지 않음 · 놀이 · 손질은 모두 12시간
+    { id: 'pet_cookie', n: '펫 바삭 쿠키', i: '🍪', k: 'snack', full: 10, bx: 3 },
+    { id: 'pet_jerky', n: '펫 쫀득 육포', i: '🥓', k: 'snack', full: 25, bx: 6 },
+    { id: 'pet_feast', n: '펫 든든 정식', i: '🍱', k: 'snack', full: 60, bx: 15 },
+    { id: 'pet_ball', n: '통통 장난감 공', i: '⚽', k: 'toy', bx: 5, bf: ['dur', 12 * 3600] },
+    { id: 'pet_squeak', n: '말랑 삑삑이', i: '🐤', k: 'toy', bx: 5, bf: ['cd', 12 * 3600] },
+    { id: 'pet_shampoo', n: '반짝 거품 샴푸', i: '🧴', k: 'care', bx: 20, bf: ['slow', 12 * 3600] },
+    { id: 'pet_neck', n: '딸랑 방울 목걸이', i: '📿', k: 'deco', bx: 0, bf: ['up', 86400] },
     { id: 'pet_kit', n: '사냥 훈련 꾸러미', i: '🦴', k: 'train', bx: 10, bf: ['always', 1800] },
   ],
   bfMul: { dur: 1.2, cd: .8, slow: .5, up: 1.2 },
   rooms: [{ id: 'room_basic', n: '기본 방', i: '🏠', v: 0 }],           // 방 배경 — 준비 중
   accs: [{ id: 'acc_none', n: '없음', i: '➖', v: 0 }],                 // 액세서리 — 준비 중
   abs: [                                       // 능력: 기본값 = v × base, 친밀도 Lv로 커짐
-    { id: 'atk', n: '공격력', i: '⚔️', u: '%', v: 1, fx: ['atkP'] },
+    { id: 'atk', n: '공격력', i: '⚔️', u: '%', v: 2, max: 20, fx: ['atkP'] },   /* 2026-12-12 사용자: 최대 20% (Lv.100 = 20%, 목걸이로도 안 넘음) */
     { id: 'exp', n: '사냥 경험치', i: '✨', u: '%', v: 2, fx: ['expP'] },
     { id: 'gold', n: '사냥 골드', i: '🪙', u: '%', v: 2, fx: ['goldP'] },
     { id: 'lexp', n: '생활 경험치', i: '🌱', u: '%', v: 2, fx: ['lxAll'] },
     { id: 'lspd', n: '생활 작업 속도', i: '⏱️', u: '%', v: 2, fx: ['woodSpd', 'mineSpd', 'fishSpd', 'growSpd'], d: '벌목 · 채광 · 낚시 · 작물 성장 속도' },
-    { id: 'loot', n: '전리품 확률', i: '🎁', u: '%', v: 1, fx: ['lootP'] },
+    { id: 'loot', n: '전리품 확률', i: '🎁', u: '%', v: 2, max: 20, fx: ['lootP'] },   /* 2026-12-12 사용자: 최대 20% */
   ],
 };
 export const PET_BY = Object.fromEntries(PET.looks.map(x => [x.id, x]));
@@ -2923,7 +2927,9 @@ export function petFull(p, at = Date.now()) {
   const to = Math.min(at, p.fuAt + PET.full.gap); return Math.max(0, v - fullDrop(p, p.fuAt, to));
 }
 export function petTick(p, at = Date.now()) { if (!p) return; p.fu = petFull(p, at); p.fuAt = at; }
-export const petCycle = (p, at = Date.now()) => ({ dur: PET.cycle.dur * (petBuf(p, 'dur', at) ? PET.bfMul.dur : 1), cd: PET.cycle.cd * (petBuf(p, 'cd', at) ? PET.bfMul.cd : 1) });
+export const petCdBase = p => PET.cycle.cd - (PET.cycle.cd - PET.cycle.cdMin) * (petLv(p) - 1) / (PET.bond.max - 1);   // 친밀도 Lv.1 60초 → Lv.100 5초
+export const petCycle = (p, at = Date.now()) => ({ dur: PET.cycle.dur * (petBuf(p, 'dur', at) ? PET.bfMul.dur : 1), cd: Math.max(1, Math.round(petCdBase(p) * (petBuf(p, 'cd', at) ? PET.bfMul.cd : 1))) });   /* 초 단위 정수 */
+export const petAbLeft = (p, at = Date.now()) => (p?.ab && p.abCh ? Math.max(0, p.abCh + PET.abGap - at) : 0);   // 능력을 다시 바꿀 수 있을 때까지 ms
 export function petPhase(p, at = Date.now()) {   // { on: 켜짐?, left: 지금 상태가 끝나기까지 초, hungry: 포만감 0 }
   if (!p?.cur || !p.ab) return { on: false, left: 0 };
   if (petFull(p, at) <= 0) return { on: false, left: 0, hungry: true };
@@ -2932,7 +2938,8 @@ export function petPhase(p, at = Date.now()) {   // { on: 켜짐?, left: 지금 
   return e < dur ? { on: true, left: dur - e } : { on: false, left: T - e };
 }
 export const petAff = p => petLv(p);   // 예전 이름
-export const petAbVal = (id, lv, up) => Math.round((PET_AB[id]?.v || 0) * PET.base * (1 + Math.max(1, lv | 0) / 100) * (up ? PET.bfMul.up : 1) * 100) / 100;
+// 2026-12-12 사용자: 친밀도 Lv.1 = 딱 1% → Lv.100 = v × base × 2 (지금 모두 20%), 0.1% 단위로 고르게 (5.05% 같은 숫자 안 나오게). 목걸이 ×1.2, max가 있으면(공격력 · 전리품) 그 위로 안 감
+export const petAbVal = (id, lv, up) => { const A = PET_AB[id]; if (!A) return 0; const top = A.v * PET.base * 2, L = Math.max(1, Math.min(PET.bond.max, lv | 0)), v = (1 + (top - 1) * (L - 1) / (PET.bond.max - 1)) * (up ? PET.bfMul.up : 1), r = Math.round(v * 10) / 10; return A.max ? Math.min(A.max, r) : r; };
 export function petFx(c, at = Date.now()) {
   const p = petOf(c), fx = {}; if (!p?.cur || !p.ab || !PET_AB[p.ab] || !petPhase(p, at).on) return fx;
   const v = petAbVal(p.ab, petLv(p), petBuf(p, 'up', at)); for (const k of PET_AB[p.ab].fx) fx[k] = v; return fx;
