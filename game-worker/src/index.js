@@ -1293,6 +1293,11 @@ const GAME = {
   async '/api/mini/open'(c, b, at, out, env, user) {
     const g = b.g === 'nr' ? 'nr' : 'bingo';
     if (b._mo) return { mini: b._mo, log: ['mini', g] };   // 저장이 겹쳐 다시 불려도 두 번 열지 않게
+    {   // 2026-12-12 사용자: 빙고 레이스 · 넘버 러시 중 하나가 모집 · 진행 중이면 다른 것도 못 열고, 1분 쉬는 시간도 같이
+      const o = await (g === 'nr' ? quizDO(env).fetch('https://quiz/state') : nrDO(env).fetch('https://nr/state')).then(r => r.json()).catch(() => ({})), on = g === 'nr' ? '빙고 레이스' : '넘버 러시';
+      if (o.open || o.run) fail(400, `지금 ${on}가 진행 중이라 열 수 없어요`);
+      if (o.cd && Date.now() < o.cd) fail(400, `${Math.ceil((o.cd - Date.now()) / 1000)}초 뒤에 다시 열 수 있어요`);
+    }
     const ku = await env.DB.prepare("SELECT c.* FROM characters c JOIN users u ON u.id = c.user_id WHERE u.nick = '김치복'").first(), host = ku ? { n: '김치복', ...lookRow(ku) } : null;
     const res = await (g === 'nr' ? nrDO(env).fetch('https://nr/force', { method: 'POST', body: JSON.stringify({ host, pub: 1, by: user.nick }) }) : quizDO(env).fetch('https://quiz/force', { method: 'POST', body: JSON.stringify({ host, need: 1, pub: 1, by: user.nick }) }));
     const j = await res.json(); if (!res.ok) fail(400, j.error || '열 수 없어요');

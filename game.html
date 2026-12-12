@@ -17261,12 +17261,13 @@ const MGC = { b: null, n: null, at: 0, busy: false, ld: 0 };
 async function miniLoad() { MGC.ld = Date.now(); try { const [b, n] = await Promise.all([api('/api/bingo'), api('/api/nrush')]); MGC.b = b; MGC.n = n; MGC.at = Date.now(); } catch {} }
 const MINI_NM = { bingo: '빙고 레이스', nr: '넘버 러시' };
 function miniCard(g) {
-  const j = g === 'nr' ? MGC.n : MGC.b, t = j ? j.now + (Date.now() - MGC.at) : 0;
+  const j = g === 'nr' ? MGC.n : MGC.b, o = g === 'nr' ? MGC.b : MGC.n, t = j ? j.now + (Date.now() - MGC.at) : 0, cd = Math.max(j?.cd || 0, o?.cd || 0);   /* 2026-12-12 두 게임이 쉬는 시간을 같이 씀 */
   let st = '불러오는 중…', can = false;
   if (j) {
     if (j.open && t < (g === 'nr' ? j.at || j.open : j.open)) st = `📣 모집 중이에요 · 위쪽 ${g === 'nr' ? '🔢' : '🎱'} 아이콘을 눌러 참가 신청하세요`;
     else if (j.run) st = '🎮 지금 게임이 진행 중이에요';
-    else if (j.cd && t < j.cd) st = `⏳ ${Math.ceil((j.cd - t) / 1000)}초 뒤에 다시 열 수 있어요`;
+    else if (o && (o.open || o.run)) st = `🔒 ${g === 'nr' ? '빙고 레이스' : '넘버 러시'}가 진행 중이라 열 수 없어요`;
+    else if (cd && t < cd) st = `⏳ ${Math.ceil((cd - t) / 1000)}초 뒤에 다시 열 수 있어요`;
     else { st = '누구나 모집을 열 수 있어요'; can = true; }
   }
   const ic = g === 'nr' ? '🔢' : '🎱', d = g === 'nr' ? '카드를 골라 점수를 키우는 10라운드 승부' : '숫자가 불리면 내 판에서 지우고, 한 줄이 되면 빙고!';
