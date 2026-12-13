@@ -55,7 +55,7 @@ export const PET_RECIPES = [
   //   하루 1명 = 쿠키 4 · 육포 1 · 정식 0.5 · 공 · 삑삑이 · 샴푸 · 목걸이 각 1, 펫 쓰는 18명이 남는 양의 약 50~90%를 씀
   ['make_pet_cookie', 'pet_cookie', 'restaurant', { grain: 60, sap: 15, vegetable: 120 }, 300, 20, '펫 바삭 쿠키'],
   ['make_pet_jerky', 'pet_jerky', 'restaurant', { fish_common: 250, fish_rare: 80, grain: 20 }, 600, 40, '펫 쫀득 육포'],
-  ['make_pet_feast', 'pet_feast', 'restaurant', { fish_rare: 300, vegetable: 600, grain: 120, food_seafood: 8 }, 2000, 90, '펫 든든 정식'],
+  ['make_pet_feast', 'pet_feast', 'restaurant', { fish_rare: 300, fish_common: 150, vegetable: 600, grain: 120 }, 2000, 90, '펫 든든 정식'],
   ['make_pet_ball', 'pet_ball', 'workshop', { brick: 600, stone: 3000, plank: 250, fiber: 120 }, 8000, 180, '통통 장난감 공'],
   ['make_pet_squeak', 'pet_squeak', 'workshop', { brick: 400, wood: 2000, resin: 30, cloth: 3 }, 8000, 180, '말랑 삑삑이'],
   ['make_pet_shampoo', 'pet_shampoo', 'jeweler', { pearl: 30, cut_quartz: 30, fiber: 80, cut_amethyst: 4, resin: 15 }, 12000, 240, '반짝 거품 샴푸'],
