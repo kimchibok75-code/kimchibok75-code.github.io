@@ -2549,6 +2549,7 @@ body.bingoing .raidbox { width: min(220px, calc(40% - 12px)); }
 .bgpanel .bgc-new { width: 92px; height: 92px; border-width: 4px; } .bgpanel .bgc-new b { font-size: 46px; } .bgpanel .bgc-new small { top: -12px; font-size: 13px; padding: 1px 8px; }
 .bgpanel .bgc-old { gap: 7px; flex-wrap: nowrap; overflow: hidden; min-width: 0; }   /* 2026-12-13 지난 숫자가 많으면 두 줄로 넘치던 것 → 한 줄, 넘치는 옛 숫자는 잘림 */ .bgpanel .bgc-old span { width: 46px; height: 46px; font-size: 20px; border-width: 2.5px; }
 .bgpanel > .bg-me { padding: 16px; gap: 16px; border-width: 3px; border-radius: 24px; }
+.bgpanel > .bg-me { width: min(820px, max(520px, calc(100% - 540px))); } .bgpanel .bg-me .bg-board { flex: 1; grid-template-columns: repeat(5, minmax(0, 1fr)); }   /* 2026-12-13 사용자: PC도 경주 · 숫자 칸 · 빙고판 세 상자 너비를 같게 (판은 남는 너비만큼 넓어짐) */
 .bgpanel { --bgc: max(44px, min(96px, calc((100vh - 70px - 16px - 112px - 150px - 32px - 64px) / 5 - 8px))); }   /* 2026-12-13 경주 칸만큼 빙고판을 줄임 (남은 높이 ÷ 5) */
 .bgpanel .bg-board { grid-template-columns: repeat(5, var(--bgc)); gap: 8px; }
 .bgpanel .bg-cell { height: var(--bgc); font-size: calc(var(--bgc) * .42); border-radius: 14px; border-width: 2.5px; }
