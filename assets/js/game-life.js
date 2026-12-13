@@ -9,7 +9,7 @@
 // 저장: c.life.lx = { v, s: 레벨 합계(랭킹용), t: 경험치 합계, xp: {fish, wood, mine, farm}, tk: {…} 남은 토큰 ×1000, at: {…} 토큰을 마지막으로 채운 시각, r: {…} 보너스 소수 나머지 ×1000, m: 소급 기록 }
 import { LIFE_DATA } from './game-life-data.js';
 import { gmFx } from './game-legend.js';   // 2026-12-01 미식 스펙 생활 능력치
-import { petFx, setSaverGatherSec, LIFE_ON, LIFE_XP_EACH, COUPONS, cpnLeft, titleFx, skinFx, dexFx, gearFx, buffFx, BUFFS, WISH_BLESS, FISH_BY, CROP_BY, accFx, furnFxC, foodFx, LURES, FIELDS, LV_CAP, eventNow } from './game-rules.js';
+import { petFx, petOwnFx, setSaverGatherSec, LIFE_ON, LIFE_XP_EACH, COUPONS, cpnLeft, titleFx, skinFx, dexFx, gearFx, buffFx, BUFFS, WISH_BLESS, FISH_BY, CROP_BY, accFx, furnFxC, foodFx, LURES, FIELDS, LV_CAP, eventNow } from './game-rules.js';
 
 export { LIFE_ON, LIFE_XP_EACH };
 // 2026-11-27 사용자: 제작 레벨 3개 더함 (🪑 가구 제작 · 💍 장신구 제작 · 🍳 요리) → 7개 × Lv.100 = 합계 700. 경험치는 완성품을 받을 때 (game-craft.js craftXp), 시간당 한도 없음
@@ -66,7 +66,7 @@ export const LX_AK = { fish: 'lxFish', wood: 'lxWood', mine: 'lxMine', farm: 'lx
 export function lifeXpParts(c, now = Date.now(), k) {   // k: 분야 (fish · wood · mine · farm · furn · acc · cook) → 분야별 보너스도 더함
   const r2 = v => Math.round((+v || 0) * 100) / 100, ak = LX_AK[k], b = c.life?.buff;
   const F = lskFx(c), A = accFx(c), FU = furnFxC(c), FD = foodFx(c, now), D = ak ? dexFx(c) : {};
-  const perm = { lsk: r2((k ? F[k] || 0 : 0) + F.all), acc: r2((A.lxAll || 0) + (ak ? A[ak] || 0 : 0)), furn: r2((FU.lxAll || 0) + (ak ? FU[ak] || 0 : 0)), gm: r2(gmFx(c).lxAll), title: r2((titleFx(c).lxAll || 0) + (titleFx(c).xpAll || 0)),   /* 전체 경험치 칭호도 생활에 */ dex: r2(ak ? D[ak] : 0), pet: r2(petFx(c, now).lxAll) };
+  const perm = { lsk: r2((k ? F[k] || 0 : 0) + F.all), acc: r2((A.lxAll || 0) + (ak ? A[ak] || 0 : 0)), furn: r2((FU.lxAll || 0) + (ak ? FU[ak] || 0 : 0)), gm: r2(gmFx(c).lxAll), title: r2((titleFx(c).lxAll || 0) + (titleFx(c).xpAll || 0)),   /* 전체 경험치 칭호도 생활에 */ dex: r2(ak ? D[ak] : 0), pet: r2((petFx(c, now).lxAll || 0) + (petOwnFx(c).lxAll || 0) + (petOwnFx(c).xpAll || 0)) };   /* 2026-12-13 펫 외형 보유 효과 (생활 경험치 · 전체 경험치)도 */
   const timed = { buff: r2(b && b.until > now && BUFFS[b.k] ? +(b.fx || BUFFS[b.k].fx)?.expP : 0), bless: r2(c.life?.wbl > now ? WISH_BLESS.fx.expP : 0), cpn: r2(cpnLeft(c, 'exp', now) > 0 ? COUPONS.exp.fx.expP : 0), food: r2((FD.lxAll || 0) + (ak ? FD[ak] || 0 : 0)), live: r2(c.gfx?.lxAll) };   // 2026-12-04 방송 보너스(마을 효과)도 생활 경험치에
   let P = Object.values(perm).reduce((a, v) => a + v, 0), T = Object.values(timed).reduce((a, v) => a + v, 0);
   const neu = P + timed.food, cap = Math.min(LIFE_BONUS_NEW_CAP, neu);   // 새 생활 보너스(요리 포함) 합계 상한 — 2026-12-02 사용자: 상한 없앰 (Infinity)

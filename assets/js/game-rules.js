@@ -2864,6 +2864,12 @@ export const PET = {
     { id: 'shiba', n: '시바견', i: '🐶', c: '#e39a4c', c2: '#fbe6c4', art: 'pet-shiba', ofx: { bossP: .2 } },
     { id: 'jindo', n: '진돗개', i: '🐶', c: '#f8f4ea', c2: '#eadfcc', art: 'pet-jindo', ofx: { critD: .2 } },
     { id: 'poodle', n: '토이푸들', i: '🐩', c: '#c9773e', c2: '#e3a06a', art: 'pet-poodle', ofx: { lootP: .2 } },
+    // 2026-12-13 사용자 그림 고양이 5종 (같은 6자세 판, pet-chi.py)
+    { id: 'ragdoll', n: '랙돌', i: '🐱', c: '#f3e6d4', c2: '#a8836a', art: 'pet-ragdoll', ofx: { hpP: .2 } },
+    { id: 'russian', n: '러시안 블루', i: '🐱', c: '#8d93a4', c2: '#b7bccb', art: 'pet-russian', ofx: { defP: .2 } },
+    { id: 'scottish', n: '스코티시 폴드', i: '🐱', c: '#a9b0bb', c2: '#f4f2ee', art: 'pet-scottish', ofx: { lxAll: .2 } },
+    { id: 'kshort', n: '코리안 쇼트헤어', i: '🐱', c: '#eaa458', c2: '#f9dcb2', art: 'pet-kshort', ofx: { fishC: .2 } },
+    { id: 'persian', n: '페르시안', i: '🐱', c: '#f7f1ea', c2: '#ecdcd2', art: 'pet-persian', ofx: { xpAll: .1 } },
   ],
   // 2026-12-11 사용자: 포만감 · 친밀도 다시 설계 (골드 강화 없앰)
   //   🍖 포만감 0 ~ 100: 펫을 데리고 게임을 켜 둔 동안 1시간에 10씩 줄어듦 (끈 동안은 안 줆). 0이면 펫 능력(스킬)을 안 씀 → 간식으로 채움

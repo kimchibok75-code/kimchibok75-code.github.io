@@ -15,7 +15,7 @@ m = a[..., 3] > 24
 lab, n = ndimage.label(ndimage.binary_closing(m, iterations=3))
 objs = [(s, (lab[s] > 0).sum()) for s in ndimage.find_objects(lab)]
 objs = [o for o in objs if o[1] > 3000]   # 부스러기 빼기
-objs.sort(key=lambda o: (round(o[0][0].start / 300), o[0][1].start))
+H = a.shape[0]; objs.sort(key=lambda o: ((o[0][0].start + o[0][0].stop) / 2 > H / 2, o[0][1].start))   # 2026-12-13 줄은 그림 가운데 높이로 나눔 (스코티시 폴드 자세가 뒤바뀌었음)
 assert len(objs) == 6, len(objs)
 meta = {}
 for name, (sl, _) in zip(NAMES, objs):
@@ -23,6 +23,11 @@ for name, (sl, _) in zip(NAMES, objs):
     P = OUT + 4
     crop = Image.fromarray(a[max(0, y0 - P):y1 + P, max(0, x0 - P):x1 + P])
     al = np.array(crop)[..., 3] > 24
+    cl, cn = ndimage.label(ndimage.binary_closing(al, iterations=3))   # 2026-12-13 옆 그림 수염 조각 같은 떨어진 부스러기 지움 (가장 큰 덩어리만)
+    if cn > 1:
+        big = np.argmax(ndimage.sum(np.ones_like(cl), cl, range(1, cn + 1))) + 1
+        keep = ndimage.binary_dilation(cl == big, iterations=2) & al
+        ca = np.array(crop); ca[..., 3] = np.where(keep, ca[..., 3], 0); crop = Image.fromarray(ca); al = keep
     al = ndimage.binary_fill_holes(al)
     ring = ndimage.binary_dilation(al, iterations=OUT)
     edge = Image.fromarray((ring * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2))
