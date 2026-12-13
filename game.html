@@ -2552,6 +2552,7 @@ body.bingoing .raidbox { width: min(220px, calc(40% - 12px)); }
 .bgpanel { --bgc: max(44px, min(96px, calc((100vh - 70px - 16px - 112px - 150px - 32px - 64px) / 5 - 8px))); }   /* 2026-12-13 경주 칸만큼 빙고판을 줄임 (남은 높이 ÷ 5) */
 .bgpanel .bg-board { grid-template-columns: repeat(5, var(--bgc)); gap: 8px; }
 .bgpanel .bg-cell { height: var(--bgc); font-size: calc(var(--bgc) * .42); border-radius: 14px; border-width: 2.5px; }
+.bg-cell { padding: 0; white-space: nowrap; word-break: keep-all; overflow: hidden; min-width: 0; letter-spacing: -.02em; }   /* 2026-12-13 휴대폰에서 두 자리 숫자가 세로로 깨지던 것 */
 .bgpanel .bg-cell.on::after { inset: 9px; border-width: 5px; }
 .bgpanel .bg-go { width: 150px; font-size: 34px; border-radius: 18px; } .bgpanel .bg-go.done { font-size: 24px; }
 .bgpanel > .bg-rank { width: 260px; max-height: calc(100% - 80px); top: 70px; padding: 10px 12px; }
@@ -2564,7 +2565,7 @@ body.bingoing .raidbox { width: min(220px, calc(40% - 12px)); }
   .bgpanel > .bg-me { width: 100%; flex-direction: row; align-items: stretch; padding: 8px; gap: 8px; margin-top: 0; margin-bottom: auto; flex-shrink: 0; }   /* 2026-12-13 경주가 들어와서 빙고! 버튼은 판 오른쪽 */
   .bgpanel > .bg-race { width: 100%; } .bgpanel > .bg-race .nr-rcv { height: 104px; }
   .bgpanel .bg-board { flex: 1; grid-template-columns: repeat(5, 1fr); gap: 5px; }
-  .bgpanel .bg-cell { height: max(34px, min(15vw, 68px, calc((100vh - var(--bgtop, 160px) - 100px - 84px - 116px - 64px) / 5 - 5px))); font-size: min(7vw, 28px); }
+  .bgpanel .bg-cell { height: max(34px, min(15vw, 68px, calc((100vh - var(--bgtop, 160px) - 100px - 84px - 116px - 64px) / 5 - 5px))); font-size: min(6.4vw, 27px); }
   .bgpanel .bg-go { width: 66px; height: auto; font-size: 19px; padding: 0 4px; writing-mode: horizontal-tb; }
   .bgpanel .bg-go.done { font-size: 13px; }
   .bgpanel > .bg-rank { top: 62px; right: 8px; width: calc(48% - 8px); }
