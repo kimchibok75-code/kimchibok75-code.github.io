@@ -405,7 +405,7 @@ body.nrushing .actpad, body.nrushing .rcol, body.nrushing #questBox, body.nrushi
 .nr-race { display: grid; gap: 4px; margin: -4px -4px 0; padding: 6px; border-radius: 12px; background: #2b2220; color: #fff8e6; }
 .nr-race .t { font-size: 11px; font-weight: 800; color: #ffd36b; padding-left: 2px; }
 .nr-race .nr-rcv { display: block; width: 100%; height: 138px; border-radius: 8px; }   /* 2026-12-12 달리기 경주 */
-.bgpanel > .bg-race { width: min(820px, calc(100% - 40px)); margin: 0; pointer-events: none; flex-shrink: 0; }   /* 2026-12-13 빙고 레이스 달리기 */
+.bgpanel > .bg-race { width: min(820px, max(520px, calc(100% - 540px)));   /* 2026-12-13 위로 올라가서 PC 왼쪽 위 빙고 상자와 겹치지 않게 숫자 칸과 같은 너비 */ margin: 0; pointer-events: none; flex-shrink: 0; }   /* 2026-12-13 빙고 레이스 달리기 */
 .bgpanel > .bg-calls { flex-shrink: 0; }   /* 2026-12-13 경주가 들어오면서 숫자 칸이 납작하게 찌그러졌음 */
 .nr-live { display: grid; gap: 4px; margin: -4px -4px 0; padding: 6px; border-radius: 12px; background: #2b2220; color: #fff8e6; }
 .nr-live .t { font-size: 11px; font-weight: 800; color: #ffd36b; padding-left: 2px; }
@@ -8910,8 +8910,8 @@ function bgPress() {
 function bgBuild(force) {
   const box = $('#bgPanel'); if (box.dataset.ok && !force) return;
   box.dataset.ok = 1;
-  box.innerHTML = `<div class="bg-calls" id="bgCalls" aria-live="polite"></div>
-    <div class="bg-race nr-race"><canvas class="nr-rcv"></canvas></div>
+  box.innerHTML = `<div class="bg-race nr-race"><canvas class="nr-rcv"></canvas></div>
+    <div class="bg-calls" id="bgCalls" aria-live="polite"></div>
     <aside class="bg-rank" id="bgRank" aria-label="빙고 레이스 순위" hidden></aside>
     <div class="bg-me"><div class="bg-board" id="bgBoard" role="grid" aria-label="내 빙고판">${Array.from({ length: 25 }, (_, i) => `<button type="button" class="bg-cell" data-i="${i}"></button>`).join('')}<i class="bg-x" aria-hidden="true">✕</i></div>
       <button type="button" class="bg-go" id="bgGo">${BGN()}!</button></div>`;
