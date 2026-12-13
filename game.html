@@ -6016,7 +6016,7 @@ function sprite(key, w, h, ox, oy, draw, rk) {   // rk: 해상도 배율 (없으
   const g = c.getContext('2d'); g.scale(k, k); g.translate(ox, oy); draw(g);
   s = { c, w, h, ox, oy }; SPR.set(key, s); c.addEventListener?.('contextlost', () => { sprLost = 1; }); return s;
 }
-const blit = (s, x, y, sc = 1) => { s.u = clock; ctx.drawImage(s.c, x - s.ox * sc, y - s.oy * sc, s.w * sc, s.h * sc); if (LIT.rec) { LIT.rec.push(s, x, y, sc); try { if (LIT.bld) { LIT_BLDS.set(s.c, LIT.bld); if (LIT.wl > .04 && litWinOk(LIT.bld)) litWinTint(s, x, y, sc); } if (LIT.surf && s.w * sc * LIT.z > 38) litSurfDraw(s, x, y, sc); } catch (e) { litFail(e, '표면 빛'); } } };   // 표면 빛은 화면에서 38px보다 크게 보일 때만 (멀리 보면 작은 나무 · 돌은 건너뜀)
+const blit = (s, x, y, sc = 1) => { s.u = clock; ctx.drawImage(s.c, x - s.ox * sc, y - s.oy * sc, s.w * sc, s.h * sc); if (LIT.rec) { LIT.rec.push(s, x, y, sc); try { if (LIT.bld) { LIT_BLDS.set(s.c, LIT.bld); /* 2026-12-14 사용자: 원래 색은 건드리지 않음 → 창을 주황으로 물들이던 litWinTint는 안 씀 (빛 판에서 창 자리를 밝게만) */ } if (LIT.surf && s.w * sc * LIT.z > 38) litSurfDraw(s, x, y, sc); } catch (e) { litFail(e, '표면 빛'); } } };   // 표면 빛은 화면에서 38px보다 크게 보일 때만 (멀리 보면 작은 나무 · 돌은 건너뜀)
 // 2026-12-10 제보(빈ㅡ이 휴대폰, 작은 숲): 기본 나무 · 가장자리 나무만 안 보임 = 메모리가 모자라면 브라우저가 미리 그려 둔 그림(스프라이트)을 조용히 비움
 // (그림 원본을 바로 그리는 희귀 나무는 보였음, 마을 바닥이 사라지던 것과 같은 원인) → 그림을 만들 때 칠해진 곳이 있는지 기억해 두고,
 // 5초마다 최근에 쓴 그림 몇 개를 다시 봐서 비었으면 모아 둔 그림을 모두 지움 → 다음 장면에서 저절로 다시 그림
@@ -7278,7 +7278,8 @@ function litWinHalo(mk, w, h) {   // 둘레로 넓고 부드럽게 퍼지는 번
   const P = Math.round(Math.max(w, h) * .12), ha = document.createElement('canvas'); ha.width = w + P * 2; ha.height = h + P * 2; const qh = ha.getContext('2d');
   const sm = document.createElement('canvas'); sm.width = Math.max(1, Math.round(w / 6)); sm.height = Math.max(1, Math.round(h / 6)); const qs = sm.getContext('2d'); qs.imageSmoothingEnabled = true; qs.drawImage(mk, 0, 0, sm.width, sm.height);
   qh.imageSmoothingEnabled = true; for (const k of [.5, .3, .15]) { qh.filter = `blur(${Math.max(1, Math.round(P * k))}px)`; qh.drawImage(sm, P, P, w, h); }
-  return { ha, P };
+  const wm = document.createElement('canvas'); wm.width = w; wm.height = h; const qw = wm.getContext('2d'); qw.drawImage(mk, 0, 0); qw.globalCompositeOperation = 'source-in'; qw.fillStyle = '#fff'; qw.fillRect(0, 0, w, h);   // 2026-12-14 흰 판 = 빛 판에서 창 자리는 어두워지지 않게 (원래 색 그대로)
+  return { ha, P, wm };
 }
 function litWinMask(sp, im) {   // 칠한 그림 → 건물 스프라이트 판 크기에 맞춤 (그림은 판 안 BP 여백 안쪽에 그려져 있음)
   const c = sp.c, w = c.width, h = c.height, k = w / sp.w, mk = document.createElement('canvas'); mk.width = w; mk.height = h; const q = mk.getContext('2d');
@@ -7286,7 +7287,7 @@ function litWinMask(sp, im) {   // 칠한 그림 → 건물 스프라이트 판 
   q.globalCompositeOperation = 'source-in'; q.fillStyle = 'rgb(255,178,92)'; q.fillRect(0, 0, w, h);
   let on = 0, op = 0; try { const d = q.getImageData(0, 0, w, h).data, d0 = c.getContext('2d').getImageData(0, 0, w, h).data; for (let i = 3; i < d.length; i += 16) { on += d[i]; if (d0[i] > 200) op += 255; } } catch {}
   const f = op ? on / op : 0;   // 칠한 몫이 크면 (게시판 · 큰 유리) 물들임을 옅게 → 글씨 · 그림이 보이게
-  return { mk, ...litWinHalo(mk, w, h), ta: f > .18 ? .22 : f > .08 ? .45 : .7, crisp: f > .18 };
+  return { mk, ...litWinHalo(mk, w, h), f };
 }
 function litWin(sp) {   // 2026-12-13 사용자: 크기가 안 맞고 너무 밝음 → 하늘빛 유리 픽셀만 모아 덩어리(연결된 칸)마다 크기 · 모양을 따져 창문처럼 생긴 것만 남김 (금장식 · 간판 · 큰 유리 돔 · 수조는 빠짐)
   const c = sp.c; if (LIT_WIN.has(c)) return LIT_WIN.get(c); let res = null;
@@ -7303,13 +7304,10 @@ function litWin(sp) {   // 2026-12-13 사용자: 크기가 안 맞고 너무 밝
       if (n < 24 || n > op * .03 || bw < 4 || bh < 4 || bw / bh > 3.2 || bh / bw > 3.2 || fill < .45) continue;   // 창문처럼 생긴 덩어리만 (너무 작음 · 너무 큼 · 길쭉함 · 듬성듬성 = 빼기)
       for (const k of comp) { const i = k * 4; o[i] = 255; o[i + 1] = 178; o[i + 2] = 92; o[i + 3] = 255; } kept++; }
     if (kept) { const mk = document.createElement('canvas'); mk.width = w; mk.height = h; mk.getContext('2d').putImageData(out, 0, 0);
-      res = { mk, ...litWinHalo(mk, w, h), ta: .7 }; } } catch {}
+      res = { mk, ...litWinHalo(mk, w, h) }; } } catch {}
   LIT_WIN.set(c, res); return res;
 }
 
-function litWinTint(s, x, y, sc) {   // 창 유리를 따뜻한 주황빛으로 물들임 (밝기 · 번짐은 빛 판에서)
-  const win = litWin(s); if (!win) return; const a0 = ctx.globalAlpha; ctx.globalAlpha = a0 * win.ta * LIT.wl; ctx.drawImage(win.mk, x - s.ox * sc, y - s.oy * sc, s.w * sc, s.h * sc); ctx.globalAlpha = a0;
-}
 // 건물 · 나무 · 바위를 그리는 동안 blit을 기억 → 다음 장면 시작에 그 실루엣으로 그림자
 const litRec = (f, bld) => { if (!GOPT.lit) return f(); LIT.rec = LIT.cap2 ||= []; LIT.bld = bld || ''; try { f(); } finally { LIT.rec = null; LIT.bld = false; } };
 const litShadows = (...a) => litShadowsG(...a);
@@ -7411,8 +7409,9 @@ function litComposite0(L, h, z, ox, oy, now) {
       q.globalCompositeOperation = 'source-over'; q.globalAlpha = 1; q.fillStyle = '#fff'; q.fillRect(x, y, w, hh);   // 판 자체는 원래 밝기 그대로 (밤에도 글씨가 또렷)
       q.globalCompositeOperation = 'lighter'; q.globalAlpha = .7 * lp; q.drawImage(litDot(col), x - w * .35, y - hh * .2, w * 1.7, hh * 2.2); } q.globalCompositeOperation = 'lighter'; }   // 둘레로 번지는 빛
   if (L.lamp > .04) { const cap = LIT.cap; for (let i = 0; i < cap.length; i += 4) { const sp = cap[i], bid = LIT_BLDS.get(sp.c); if (!litWinOk(bid)) continue;
-      const win = LIT_WIN.get(sp.c); if (!win) continue; const sc = cap[i + 3], [x, y] = S2(cap[i + 1] - sp.ox * sc, cap[i + 2] - sp.oy * sc), w = sp.w * sc * z * LS, hh = sp.h * sc * z * LS; if (x > bw || y > bh || x + w < 0 || y + hh < 0) continue;
-      const pw = win.P * w / sp.c.width, ph = win.P * hh / sp.c.height; q.globalAlpha = Math.min(1, 1.1 * L.lamp); q.drawImage(win.ha, x - pw, y - ph, w + pw * 2, hh + ph * 2); if (win.crisp) { q.globalAlpha = Math.min(1, .8 * L.lamp); q.drawImage(win.mk, x, y, w, hh); } } }   // 창문 불빛 (번짐) · 넓게 칠한 곳(게시판)은 칠한 모양 그대로도 밝게
+      const win = litWin(sp); if (!win) continue;   /* 처음 한 번만 만듦 */ const sc = cap[i + 3], [x, y] = S2(cap[i + 1] - sp.ox * sc, cap[i + 2] - sp.oy * sc), w = sp.w * sc * z * LS, hh = sp.h * sc * z * LS; if (x > bw || y > bh || x + w < 0 || y + hh < 0) continue;
+      const pw = win.P * w / sp.c.width, ph = win.P * hh / sp.c.height; q.globalAlpha = Math.min(1, 1.1 * L.lamp); q.drawImage(win.ha, x - pw, y - ph, w + pw * 2, hh + ph * 2);
+      q.globalCompositeOperation = 'source-over'; q.globalAlpha = Math.min(1, 1.3 * L.lamp); q.drawImage(win.wm, x, y, w, hh); q.globalCompositeOperation = 'lighter'; } }   // 창문 불빛: 둘레로 번지고, 창 자리는 원래 색 그대로 (어두워지지 않음)
   if (L.lamp > .05) { const [x, y] = S2(me.x, me.y - 10), r = 2.6 * T * z * LS; q.globalAlpha = .28 * L.lamp; q.drawImage(litDot('#fff2d8'), x - r, y - r * .75, r * 2, r * 1.5); }   // 내 캐릭터 둘레 (밤에도 잘 보이게)
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'multiply'; ctx.imageSmoothingEnabled = true; ctx.drawImage(lb, 0, 0, cv.width, cv.height); ctx.restore();
   litSunFx(L, h, z, ox, oy);
