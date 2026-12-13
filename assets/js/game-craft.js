@@ -59,7 +59,8 @@ export const PET_RECIPES = [
   ['make_pet_ball', 'pet_ball', 'workshop', { brick: 600, stone: 3000, plank: 250, fiber: 120 }, 8000, 180, '통통 장난감 공'],
   ['make_pet_squeak', 'pet_squeak', 'workshop', { brick: 400, wood: 2000, resin: 30, cloth: 3 }, 8000, 180, '말랑 삑삑이'],
   ['make_pet_shampoo', 'pet_shampoo', 'jeweler', { pearl: 30, cut_quartz: 30, fiber: 80, cut_amethyst: 4, resin: 15 }, 12000, 240, '반짝 거품 샴푸'],
-  ...['cut_amethyst', 'cut_ruby', 'cut_sapphire', 'cut_emerald', 'cut_diamond'].map(g => ['make_pet_neck_' + g.slice(4), 'pet_neck', 'jeweler', { [g]: 8, pearl: 12, ingot: 60, cloth: 1 }, 12000, 240, `딸랑 방울 목걸이 (${MAT_BY[g]?.n || g} 사용)`]),
+  // 2026-12-13 사용자: 세공석마다 값이 달라서 같은 개수면 안 맞음 → 값으로 맞춤 (자수정 5천 × 8 ≈ 루비 · 사파이어 · 에메랄드 7,500 × 5 ≈ 다이아몬드 24,500 × 2)
+  ...[['cut_amethyst', 8], ['cut_ruby', 5], ['cut_sapphire', 5], ['cut_emerald', 5], ['cut_diamond', 2]].map(([g, q]) => ['make_pet_neck_' + g.slice(4), 'pet_neck', 'jeweler', { [g]: q, pearl: 12, ingot: 60, cloth: 1 }, 12000, 240, `딸랑 방울 목걸이 (${MAT_BY[g]?.n || g} 사용)`]),
   // 2026-12-12 사용자: 세공소에서 🎟️ 펫 외형 뽑기권 (안 쓰고 쌓이는 사냥 · 보스 전리품 + 진주 · 수정 세공석, 일부러 어렵게: 30분 · 10만 골드 · 세공소 잠금 분야(채광) Lv.30)
   ...['plain', 'forest', 'canyon', 'factory', 'mine', 'swamp', 'volcano', 'snow', 'clock', 'library'].map(f => ['make_pet_gt_' + f, 'pet_gt', 'jeweler', { ['drop_' + f]: 400, ['boss_' + f]: 80, pearl: 60, cut_quartz: 80 }, 100000, 1800, `펫 외형 뽑기권 (${MAT_BY['drop_' + f]?.n || f} 사용)`]),
 ];
