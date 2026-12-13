@@ -2772,6 +2772,12 @@ async function admin(p, m, req, env, user, url) {
     await done('bingo', `${j.start} · ${j.need === 3 ? '3빙고' : '빙고'}`);
     return json({ ok: true, start: j.start, need: j.need });
   }
+  if (m === 'POST' && p === '/api/admin/mini-stop') {   // 2026-12-13 사용자: 빙고 레이스 · 점프 레이스 · 넘버 러시 강제 종료 (관리자, 보상 없음)
+    const g = body?.g, DO = g === 'jump' ? jumpDO(env) : g === 'nr' ? nrDO(env) : g === 'bingo' ? quizDO(env) : null; if (!DO) fail(400, '없는 게임이에요');
+    const res = await DO.fetch('https://mini/stop', { method: 'POST' }), j = await res.json(); if (!res.ok) fail(400, j.error || '안 돼요');
+    await toRooms(env, { act: 'minicancel', g, start: j.start, n: 0, stop: 1 }); await done('mini-stop', g + ' ' + j.start);
+    return json({ ok: true });
+  }
   if (m === 'POST' && p === '/api/admin/bingo-now') {   // 2026-12-13 사용자: 빙고 레이스 바로 시작 (관리자, 모집 건너뛰고 3초 뒤)
     const res = await quizDO(env).fetch('https://quiz/now', { method: 'POST' }), j = await res.json(); if (!res.ok) fail(400, j.error || '안 돼요');
     await toRooms(env, { act: 'bingo', start: j.start, from: j.from }); await done('bingo-now', String(j.start));

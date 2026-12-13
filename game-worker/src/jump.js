@@ -37,6 +37,11 @@ export class Jump extends DurableObject {
       R.start = t + 3000; R.endAt = R.start + JUMPMAP.time * 1000; await this.keep(); await this.ctx.storage.setAlarm(R.start);
       return J({ start: R.start, end: R.endAt, seed: R.seed });
     }
+    if (p === '/stop') {   // 2026-12-13 사용자: 관리자 강제 종료 (모집 중 · 진행 중 모두, 보상 없음 = 취소와 같음)
+      if (!R || R.done) return J({ error: '진행 중인 게임이 없어요' }, 400);
+      R.done = true; R.cancel = 1; R.doneAt = t - MINI_PUB.cd; await this.keep(); await this.ctx.storage.deleteAlarm();
+      this.all({ t: 'stop', now: t }); return J({ start: R.start });
+    }
     if (p === '/state') return J({ open: R && !R.done && t < R.start ? R.start : 0, joined: R && !R.done ? Object.keys(R.players).length : 0, run: R && !R.done ? R.start : 0, end: R && !R.done ? R.endAt : 0, seed: R && !R.done ? R.seed : 0, last: R?.done && !R.cancel ? R.start : 0, pub: R?.pub ? 1 : 0, by: R?.by || '', cancel: R?.cancel ? R.start : 0, cd: R?.done ? (R.doneAt || 0) + MINI_PUB.cd : 0 });
     if (p === '/join') {
       const b = await req.json();

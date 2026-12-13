@@ -37,6 +37,11 @@ export class NumRush extends DurableObject {
       R.at = t + 3000; await this.keep(); await this.ctx.storage.setAlarm(R.at);   // start(판 번호)는 그대로, 실제 시작(at)만 당김
       return J({ start: R.start, at: R.at });
     }
+    if (p === '/stop') {   // 2026-12-13 사용자: 관리자 강제 종료 (모집 중 · 진행 중 모두, 보상 없음 = 취소와 같음)
+      if (!R || R.done) return J({ error: '진행 중인 게임이 없어요' }, 400);
+      R.done = true; R.cancel = 1; R.doneAt = t - MINI_PUB.cd; await this.keep(); await this.ctx.storage.deleteAlarm();
+      this.all({ t: 'stop', now: t }); return J({ start: R.start });
+    }
     if (p === '/state') return J({ open: R && !R.done && t < R.at ? R.start : 0, at: R && !R.done ? R.at : 0, joined: R && t < R.at ? Object.keys(R.players).length : 0, run: R && !R.done ? R.start : 0, last: R?.done && !R.cancel ? R.start : 0, pub: R?.pub ? 1 : 0, by: R?.by || '', cancel: R?.cancel ? R.start : 0, cd: R?.done ? (R.doneAt || 0) + MINI_PUB.cd : 0 });
     if (p === '/join') {
       const b = await req.json();
