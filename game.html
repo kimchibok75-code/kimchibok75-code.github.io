@@ -23479,6 +23479,7 @@ function petTile(cv, id, h = .78) {   // 창 안 작은 그림
 const petNum = v => Math.round(v * 10) / 10;
 // 2026-12-11 사용자: 펫샵 화면을 휴대폰 기준으로 다시 (PC는 생각하지 않음). 위 = 늘 보이는 펫 카드(친밀도 · 포만감 · 능력 상태), 탭 = 돌보기 · 능력 · 외형 · 뽑기
 const PT_TABS = [['care', '🍖 돌보기'], ['ab', '✨ 능력'], ['look', '🐾 외형'], ['gacha', '🎁 뽑기']];
+const PT_STI = '<img class="ico" src="assets/img/town/ic-pet_st.webp" alt="" draggable="false">';   /* 2026-12-13 사용자 그림: 펫 외형 선택권 (scripts/img-export/pet-items.py) */
 const PT_BF = { dur: '능력 지속 시간 20% 증가', cd: '능력 쿨타임 20% 감소', slow: '포만감 감소 속도 50% 감소', up: '능력 수치 20% 증가', always: '쿨타임 없이 능력 계속 유지' };   /* 2026-12-13 사용자: 게임 말투 (지속 시간 · 쿨타임) */   /* 2026-12-11 사용자: 몇 분 동안인지 분명하게 */
 const PT_WHERE = { snack: '레스토랑', toy: '종합 공방', care: '세공소', deco: '세공소', train: '종합 공방' };
 const PT_GROUP = [['🍖 간식', ['snack']], ['🧸 놀이 · 손질', ['toy', 'care', 'deco', 'train']]];
@@ -23521,11 +23522,11 @@ async function petSheet(b, keep) {
   } else {
     const left = PETR.looks.filter(x => !p.has.includes(x.id)).length, gtN = (p.gt | 0) + matQty(me, 'pet_gt');   /* 2026-12-12 세공소에서 만든 뽑기권도 */
     body = `<div class="px-gc"><div class="px-g"><i>🎲</i><div><b>랜덤 뽑기</b><small>아직 없는 외형 중 하나</small></div><span>🎟️ ${gtN}장</span>${bbtn('gacha', '뽑기', '🎟️ 1', { main: true, dis: gtN < 1 || !left })}</div>
-        <div class="px-g"><i>💌</i><div><b>골라서 받기</b><small>원하는 외형을 골라요</small></div><span>💌 ${p.st | 0}장</span>${bbtn('pickopen', '고르기', '💌 1', { main: true, dis: (p.st | 0) < 1 || !left })}</div></div>
+        <div class="px-g"><i>${PT_STI}</i><div><b>골라서 받기</b><small>원하는 외형을 골라요</small></div><span>${PT_STI} ${p.st | 0}장</span>${bbtn('pickopen', '고르기', PT_STI + ' 1', { main: true, dis: (p.st | 0) < 1 || !left })}</div></div>
       ${left ? `<p class="px-note">아직 없는 외형 ${left}개 · 🎟️ 외형 뽑기권은 <b>세공소</b>의 「🐾 펫 용품」에서 만들어요 (처음 한 번 선택권 1장 선물)</p>` : '<p class="pt-soon">🎉 모든 외형을 모았어요!</p>'}`;
   }
   const dev = me.admin ? `<details class="px-dev"><summary>🧪 시험 (관리자만)</summary><div class="pt-dev"><button data-x="dev:gt">뽑기권 +5</button><button data-x="dev:st">선택권 +1</button><button data-x="dev:it">펫 용품 각 +5</button><button data-x="dev:f0">포만감 0</button><button data-x="dev:f100">포만감 100</button><button data-x="dev:l50">친밀도 Lv.50</button><button data-x="dev:l1">친밀도 Lv.1</button><button data-x="dev:d0">오늘 상한 초기화</button></div></details>` : '';
-  const pick = PTS.pop === 'pick' ? `<div class="pt-pop"><div class="pt-pc"><h4>💌 받을 외형 고르기 <small class="muted">아직 없는 외형만</small></h4><div class="px-looks">${PETR.looks.filter(x => !p.has.includes(x.id)).map(x => `<button type="button" class="px-lk" data-x="pick:${x.id}"><canvas data-pet="${x.id}"></canvas><span>${x.n}</span></button>`).join('')}</div>${bbtn('popx', '닫기', '', { wide: true })}</div></div>` : '';
+  const pick = PTS.pop === 'pick' ? `<div class="pt-pop"><div class="pt-pc"><h4>${PT_STI} 받을 외형 고르기 <small class="muted">아직 없는 외형만</small></h4><div class="px-looks">${PETR.looks.filter(x => !p.has.includes(x.id)).map(x => `<button type="button" class="px-lk" data-x="pick:${x.id}"><canvas data-pet="${x.id}"></canvas><span>${x.n}</span></button>`).join('')}</div>${bbtn('popx', '닫기', '', { wide: true })}</div></div>` : '';
   const info = PTS.info && PET_ITEM[PTS.info] ? (() => { const I = PET_ITEM[PTS.info], n = matQty(me, I.id), fb = I.full && full >= PETR.full.max; return `<div class="pt-pop" data-x="popx"><div class="pt-pc px-info2">${crIcon(I.id, 'px-ic big')}<b>${I.n}</b><p>${ptItemDesc(I)}${I.bx ? ` · 친밀도 +${I.bx}` : ''}</p><small>${!p.cur ? '펫을 데리고 다녀야 쓸 수 있어요' : fb ? '포만감이 가득이에요' : n ? '' : `가진 것이 없어요 · ${PT_WHERE[I.k]} 「🐾 펫 용품」 탭에서 만들어요`}</small>${bbtn('popx', '닫기', '', { wide: true })}</div></div>`; })() : '';
   const got = PTS.got && PET_BY[PTS.got] ? `<div class="pt-pop" data-x="gotx"><div class="pt-pc pt-rv"><span class="pt-burst"></span><canvas data-pet="${PTS.got}" data-big="1"></canvas><b>${PET_BY[PTS.got].i} ${PET_BY[PTS.got].n}</b><span class="muted">새 외형을 얻었어요!</span>${bbtn('gotx', '확인', '', { main: true, wide: true })}</div></div>` : '';
   bsOpen(b, { cls: 'ptx px', tag: '', wal: [], tabs: PT_TABS, tab, live: tab === 'care' || tab === 'ab', body: head + body + dev + pick + info + got,
