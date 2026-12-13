@@ -2772,6 +2772,11 @@ async function admin(p, m, req, env, user, url) {
     await done('bingo', `${j.start} · ${j.need === 3 ? '3빙고' : '빙고'}`);
     return json({ ok: true, start: j.start, need: j.need });
   }
+  if (m === 'POST' && p === '/api/admin/bingo-now') {   // 2026-12-13 사용자: 빙고 레이스 바로 시작 (관리자, 모집 건너뛰고 3초 뒤)
+    const res = await quizDO(env).fetch('https://quiz/now', { method: 'POST' }), j = await res.json(); if (!res.ok) fail(400, j.error || '안 돼요');
+    await toRooms(env, { act: 'bingo', start: j.start, from: j.from }); await done('bingo-now', String(j.start));
+    return json({ ok: true, start: j.start, from: j.from });
+  }
   if (m === 'POST' && p === '/api/admin/raid') {   // 지금부터 30초 모집하는 레이드를 엶 (시험용)
     if (body?.boss === 'mirror' && Date.now() < MIRROR_FROM && !/^(localhost|127\.0\.0\.1)$/.test(url.hostname)) fail(403, '거울 마녀는 12월 4일 21:30부터 부를 수 있어요');   // 2026-11-28
     const res = await raidDO(env).fetch('https://raid/force', { method: 'POST', body: JSON.stringify({ boss: body?.boss }) }), j = await res.json(); if (!res.ok) fail(400, j.error);

@@ -38,6 +38,11 @@ export class Quiz extends DurableObject {
       await this.ctx.storage.setAlarm(opensAt ? Math.max(opensAt, t) : start);
       return J({ start: this.r.start, need: this.r.need });
     }
+    if (p === '/now') {   // 2026-12-13 사용자: 관리자 '바로 시작' = 모집을 건너뛰고 3초 뒤 시작 (사람 수 상관없이)
+      if (!R || R.done || t >= R.start) return J({ error: '모집 중인 빙고 레이스가 없어요' }, 400);
+      const from = R.start; R.start = t + 3000; R.opensAt = 0; R.announced = 1; R.go = 1; await this.keep(); await this.ctx.storage.setAlarm(R.start);
+      return J({ start: R.start, from, need: R.need });
+    }
     if (p === '/state') return J({ need: bingoNeed(R?.need), open: R && !R.done && t >= (R.opensAt || 0) && t < R.start ? R.start : 0, joined: R && t < R.start ? Object.keys(R.players).length : 0, run: R && !R.done ? R.start : 0, last: R?.done && !R.cancel ? R.start : 0, pub: R?.pub ? 1 : 0, by: R?.by || '', cancel: R?.cancel ? R.start : 0, cd: R?.done ? (R.doneAt || 0) + MINI_PUB.cd : 0 });
     if (p === '/join') {
       const b = await req.json();
@@ -137,7 +142,7 @@ export class Quiz extends DurableObject {
     }
     if (t < R.start) return this.ctx.storage.setAlarm(R.start);
     const pn = Object.keys(R.players).length;
-    if (R.pub && pn < MINI_PUB.min) {   // 2026-12-12 누구나 연 것: 5명이 안 되면 취소
+    if (R.pub && !R.go && pn < MINI_PUB.min) {   // 2026-12-12 누구나 연 것: 5명이 안 되면 취소
       R.done = true; R.cancel = 1; R.doneAt = t; await this.keep();
       this.ctx.waitUntil(toRooms(this.env, { act: 'minicancel', g: 'bingo', start: R.start, n: pn }));
       return;
