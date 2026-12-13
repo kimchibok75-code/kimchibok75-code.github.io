@@ -22866,7 +22866,7 @@ const PLACES = [['⛲', '광장', START.x, START.y], ['🏛️', '회관', ...do
   ['🛠️', '공방', ...door('workshop')], ['💍', '세공소', ...door('jeweler')], ['🍽️', '레스토랑', ...door('restaurant')], ['⚖️', '경매장', ...door('auction')], ['🎮', '미니게임', ...door('minigame')]];   // 2026-12-02 사용자: 생활 구역   // 2026-11-22 빠졌던 건물 추가
 // 퀵 메뉴와 가이드에서 여는 시설 창
 function placeOpen(n) {
-  const bid = { '거울': 'mwmirror', '가챠': 'gacha', '카페': 'cafe', '스킨': 'skin', '강화': 'smith', '회관': 'hall', '낚시': 'fishshop', '도감': 'dex', '벌목': 'lumber', '채석': 'quarry', '이벤트': 'event', '쉼터': 'hrest', '던전': 'dungeon', '길드': 'guild', '무한탑': 'tower', '볶음밥': 'kfr', '낚시순위': 'fishrank', '농사순위': 'farmrank', '사냥순위': 'huntrank', '건의': 'suggest', '가이드': 'beginner', '공방': 'workshop', '세공소': 'jeweler', '레스토랑': 'restaurant', '경매장': 'auction', '미니게임': 'minigame' }[n];
+  const bid = { '거울': 'mwmirror', '가챠': 'gacha', '카페': 'cafe', '스킨': 'skin', '강화': 'smith', '회관': 'hall', '낚시': 'fishshop', '도감': 'dex', '벌목': 'lumber', '채석': 'quarry', '이벤트': 'event', '쉼터': 'hrest', '던전': 'dungeon', '길드': 'guild', '무한탑': 'tower', '볶음밥': 'kfr', '낚시순위': 'fishrank', '농사순위': 'farmrank', '사냥순위': 'huntrank', '건의': 'suggest', '가이드': 'beginner', '공방': 'workshop', '세공소': 'jeweler', '레스토랑': 'restaurant', '경매장': 'auction', '미니게임': 'minigame', '펫샵': 'petshop' }[n];
   if (bid) return openBuilding(BUILDINGS.find(b => b.id === bid));
   if (n === '전직') return openJobCenter();
   if (n === '광장') return openWish();
@@ -22894,9 +22894,9 @@ $('#townBtn').onclick = () => {
     ['⛵', '강바만', 'seamouth'],   // 2026-12-07 강과 바다가 만나는 곳
     ['🌻', '따듯밭', 'sunfarm'],      // 2026-12-07 따듯한 햇살이 비추는 밭
   ];
-  const all = { ...Object.fromEntries([...PLACES, ...gatherPlaces].map(z => [z[1], z])), ...(myHouse() ? { '내 집': ['🏠', '내 집', ...houseDoor(myHouse())] } : {}), ...(JOB_OPEN ? { '전직': ['🎖️', '전직', 0, 0] } : {}), '거울': ['🪞', '거울', 0, 0] };   // 2026-12-05 사용자: 거울 마녀의 거울 바로가기
-  const GROUPS = [['⚔️ 성장 · 전투', '사냥', '던전', '전직', '가챠', '강화', '거울', '쉼터', '스킨', '도감', '이벤트'], ['🌱 생활', '낚시', '텃밭', '벌목', '채석', '공방', '세공소', '레스토랑', '카페', '경매장', '길드'], ['🏘️ 마을', '광장', '회관', '내 집', ...gatherPlaces.map(([, name]) => name)], ['🏆 순위 · 게시판', '낚시순위', '농사순위', '사냥순위', '건의', '가이드']];   // 2026-12-02 사용자: 생활 구역 묶음
-  const outlined = new Set(['전직', '공방', '세공소', '레스토랑', '경매장', '길드']);
+  const all = { ...Object.fromEntries([...PLACES, ...gatherPlaces].map(z => [z[1], z])), ...(myHouse() ? { '내 집': ['🏠', '내 집', ...houseDoor(myHouse())] } : {}), ...(JOB_OPEN ? { '전직': ['🎖️', '전직', 0, 0] } : {}), ...(petOk(me, me.admin) ? { '펫샵': ['🐕', '펫샵', 0, 0] } : {}), '거울': ['🪞', '거울', 0, 0] };   /* 2026-12-13 사용자: 펫샵 바로가기 (펫을 쓸 수 있는 사람만 = 지금은 관리자) */   // 2026-12-05 사용자: 거울 마녀의 거울 바로가기
+  const GROUPS = [['⚔️ 성장 · 전투', '사냥', '던전', '전직', '가챠', '강화', '거울', '쉼터', '스킨', '도감', '이벤트'], ['🌱 생활', '낚시', '텃밭', '벌목', '채석', '공방', '세공소', '레스토랑', '카페', '경매장', '길드', '펫샵'], ['🏘️ 마을', '광장', '회관', '내 집', ...gatherPlaces.map(([, name]) => name)], ['🏆 순위 · 게시판', '낚시순위', '농사순위', '사냥순위', '건의', '가이드']];   // 2026-12-02 사용자: 생활 구역 묶음
+  const outlined = new Set(['전직', '공방', '세공소', '레스토랑', '경매장', '길드', '펫샵']);
   const list = [], html = GROUPS.map(([h, ...g]) => `<div class="placeh">${h}</div><div class="placegrid">${g.filter(n => all[n]).map(n => { list.push(all[n]); const [i] = all[n]; return `<button class="btn" data-x="${list.length - 1}"><span class="pi${outlined.has(n) ? ' ink' : ''}">${i}</span><b>${n}</b></button>`; }).join('')}</div>`).join('<hr class="placesep">');
   openModal(`<h3>퀵</h3>${html}<button class="close" data-close>닫기</button>`,
     el => wire(el, async k => {
