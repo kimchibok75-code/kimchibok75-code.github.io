@@ -123,7 +123,7 @@ export function twCss() {
 .bs.tw .tw-cap small{position:relative;font-size:10px;opacity:.85}
 .bs.tw .tw-fl{position:relative;height:auto;aspect-ratio:720/331;border:0;padding:0 8% 6.5%;cursor:pointer;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:4px;font:inherit;color:#fff;min-height:0;background:none;margin-top:-3px}   /* 2026-12-13 사용자 그림: 한 층 = tw-floor.webp */
 .bs.tw .tw-fl::before{content:"";position:absolute;inset:0;background:url(${IMG}tw-floor.webp) center/100% 100% no-repeat;pointer-events:none}
-.bs.tw .tw-fl.raid::after{content:"";position:absolute;inset:0;background:#d23a2e;mix-blend-mode:multiply;opacity:.55;pointer-events:none;-webkit-mask:url(${IMG}tw-floor.webp) center/100% 100% no-repeat;mask:url(${IMG}tw-floor.webp) center/100% 100% no-repeat}   /* 레이드 층 = 붉게 */
+.bs.tw .tw-fl.raid::before{background-image:url(${IMG}tw-floor-raid.webp)}   /* 2026-12-13 사용자 그림: 레이드 층 */
 .bs.tw .tw-fl.done::before{filter:saturate(.45) brightness(.82)}
 .bs.tw .tw-fl.cur::before{filter:drop-shadow(0 0 3px #ffd84a) drop-shadow(0 0 8px rgba(255,216,74,.8))}
 .bs.tw .tw-fl.sel .tw-mid{background:rgba(255,216,74,.96);color:#3a2a00}
