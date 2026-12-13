@@ -404,7 +404,7 @@ body.nrushing .actpad, body.nrushing .rcol, body.nrushing #questBox, body.nrushi
 /* 실시간 순위 띠 (2026-12-11 사용자): 1~3위 + 나, 칸마다 두 줄 */
 .nr-race { display: grid; gap: 4px; margin: -4px -4px 0; padding: 6px; border-radius: 12px; background: #2b2220; color: #fff8e6; }
 .nr-race .t { font-size: 11px; font-weight: 800; color: #ffd36b; padding-left: 2px; }
-.nr-race .nr-rcv { display: block; width: 100%; height: 138px; border-radius: 8px; }   /* 2026-12-12 달리기 경주 */
+.nr-race .nr-rcv { display: block; width: 100%; height: 138px; border-radius: 8px; } .bgpanel > .bg-race .nr-rcv { height: 178px; }   /* 2026-12-13 빙고 PC 경주 높게 (캐릭터 크게) */   /* 2026-12-12 달리기 경주 */
 .bgpanel > .bg-race { width: min(820px, max(520px, calc(100% - 540px)));   /* 2026-12-13 위로 올라가서 PC 왼쪽 위 빙고 상자와 겹치지 않게 숫자 칸과 같은 너비 */ margin: 0; pointer-events: none; flex-shrink: 0; }   /* 2026-12-13 빙고 레이스 달리기 */
 .bgpanel > .bg-calls { flex-shrink: 0; }   /* 2026-12-13 경주가 들어오면서 숫자 칸이 납작하게 찌그러졌음 */
 .nr-live { display: grid; gap: 4px; margin: -4px -4px 0; padding: 6px; border-radius: 12px; background: #2b2220; color: #fff8e6; }
@@ -2550,7 +2550,7 @@ body.bingoing .raidbox { width: min(220px, calc(40% - 12px)); }
 .bgpanel .bgc-old { gap: 7px; flex-wrap: nowrap; overflow: hidden; min-width: 0; }   /* 2026-12-13 지난 숫자가 많으면 두 줄로 넘치던 것 → 한 줄, 넘치는 옛 숫자는 잘림 */ .bgpanel .bgc-old span { width: 46px; height: 46px; font-size: 20px; border-width: 2.5px; }
 .bgpanel > .bg-me { padding: 16px; gap: 16px; border-width: 3px; border-radius: 24px; }
 .bgpanel > .bg-me { width: min(820px, max(520px, calc(100% - 540px))); } .bgpanel .bg-me .bg-board { flex: 1; grid-template-columns: repeat(5, minmax(0, 1fr)); }   /* 2026-12-13 사용자: PC도 경주 · 숫자 칸 · 빙고판 세 상자 너비를 같게 (판은 남는 너비만큼 넓어짐) */
-.bgpanel { --bgc: max(44px, min(96px, calc((100vh - 70px - 16px - 112px - 150px - 32px - 64px) / 5 - 8px))); }   /* 2026-12-13 경주 칸만큼 빙고판을 줄임 (남은 높이 ÷ 5) */
+.bgpanel { --bgc: max(44px, min(96px, calc((100vh - 70px - 16px - 112px - 190px - 32px - 64px) / 5 - 8px))); }   /* 2026-12-13 경주 칸만큼 빙고판을 줄임 (남은 높이 ÷ 5) */
 .bgpanel .bg-board { grid-template-columns: repeat(5, var(--bgc)); gap: 8px; }
 .bgpanel .bg-cell { height: var(--bgc); font-size: calc(var(--bgc) * .56);   /* 2026-12-13 사용자: PC 숫자가 작음 (.42 → .56) */ border-radius: 14px; border-width: 2.5px; }
 .bg-cell { padding: 0; white-space: nowrap; word-break: keep-all; overflow: hidden; min-width: 0; letter-spacing: -.02em; }   /* 2026-12-13 휴대폰에서 두 자리 숫자가 세로로 깨지던 것 */
@@ -9291,7 +9291,7 @@ function nrRaceSet(all) {
 }
 function nrRaceDraw() {
   const R = RD?.race, cv = RD?.raceCv; if (!R || !cv || !cv.isConnected) return;
-  const w = Math.max(200, cv.clientWidth), h = cv.clientHeight || NR_RACE.h, TOP = h < NR_RACE.h ? Math.round(h * .5) : NR_RACE.top,   /* 2026-12-13 빙고 휴대폰은 낮게 그림 */ k = Math.min(3, (window.devicePixelRatio || 1) * 1.4);
+  const w = Math.max(200, cv.clientWidth), h = cv.clientHeight || NR_RACE.h, TOP = RD.bg ? Math.round(h * .55) : h < NR_RACE.h ? Math.round(h * .5) : NR_RACE.top,   /* 2026-12-13 빙고: 캐릭터를 크게 그리려고 하늘(머리 위 자리)을 넓게 */   /* 2026-12-13 빙고 휴대폰은 낮게 그림 */ k = Math.min(3, (window.devicePixelRatio || 1) * 1.4);
   if (cv.width !== Math.round(w * k) || cv.height !== Math.round(h * k)) { cv.width = Math.round(w * k); cv.height = Math.round(h * k); }
   const g = cv.getContext('2d'), now = performance.now(), dt = Math.min(.1, (now - R.last) / 1000), t = now / 1000; R.last = now;
   const run = RD.bg ? (RD.ended ? .4 : 1) : RD.ph === 'show' || RD.ph === 'pick' ? 1 : .55; R.scroll += dt * 90 * run;
@@ -9320,7 +9320,7 @@ function nrRaceDraw() {
     const tx = a.out ? -50 : x1 - a.slot * gap, d = tx - a.x; a.v = Math.max(-120, Math.min(120, d * 1.6));   /* 천천히 따라잡아 제치는 모습이 보이게 */ a.x += a.v * dt; a.pop = Math.max(0, a.pop - dt); a.tmPop = Math.max(0, (a.tmPop || 0) - dt);
     if (a.out && a.x < -40) { R.m.delete(a.id); R.lanes = R.lanes.filter(l => l !== a.ln); }
   }
-  const sc = .56, lanesY = a => T0 + 3 + (a.ln % LN + .82) * lh;
+  const sc = RD.bg ? (h >= 150 ? .8 : .62) : .56, lanesY = a =>   /* 2026-12-13 사용자: 빙고 레이스 캐릭터가 너무 작음 */ T0 + 3 + (a.ln % LN + .82) * lh;
   for (const a of [...R.m.values()].sort((p, q) => lanesY(p) - lanesY(q))) {
     const p = a.me ? me : RD.ps.get(a.id); if (!p) continue; const y = lanesY(a);
     const pr = { ...p, x: 0, y: 0, moving: true, dir: 1, sit: -1, jz: 0, fz: null, chs: null, tool: null, swing: 0, emote: null, bubble: null, brag: null, dance: 0, path: null };
@@ -9333,7 +9333,7 @@ function nrRaceDraw() {
   for (const a of [...R.m.values()].sort((p, q) => (p.me - q.me) || lanesY(p) - lanesY(q))) {   /* 내 이름표가 맨 위 */
     if (!(a.me ? me : RD.ps.get(a.id))) continue; const y = lanesY(a);
     // 머리 위: 순위 · 이름 · 점수
-    const ty = y - 44; g.font = '800 9px "IBM Plex Sans KR", sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'center';
+    const ty = y - 86 * sc; g.font = '800 9px "IBM Plex Sans KR", sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'center';
     const nm = String(a.n).slice(0, 5), lab = `${a.r || '-'}  ${nm}`, tw = g.measureText(lab).width + 10;
     g.fillStyle = a.me ? '#ffd36b' : 'rgba(43,34,32,.86)'; g.beginPath(); g.roundRect(a.x - tw / 2, ty - 7, tw, 14, 7); g.fill();
     g.fillStyle = a.me ? '#8a4b00' : '#ffd36b'; g.textAlign = 'left'; g.fillText(String(a.r || '-'), a.x - tw / 2 + 5, ty + .5);
