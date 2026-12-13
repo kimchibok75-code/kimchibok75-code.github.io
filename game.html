@@ -24158,11 +24158,13 @@ function wishChooseUi(o, n) {
 }
 
 // ───────── 칭호 ─────────
+// 2026-12-13 펫 칭호는 펫이 공개되기 전(PET.dev)엔 관리자에게만 보임
+const titleVis = x => !(x.pet && PETR.dev && !me.admin), TITLES_V = () => TITLES.filter(titleVis), TGROUPS_V = () => TITLE_GROUPS.filter(g => g !== '펫' || !PETR.dev || me.admin);
 function openTitles(tab) {
   S.ttab = tab || S.ttab || '전체';
-  const own = new Set(LIFE().titles), fx = titleFx(me), tabs = ['전체', '가진 것', ...TITLE_GROUPS];
-  const list = TITLES.filter(x => (x.id !== 'chief' || own.has('chief')) && (S.ttab === '전체' || (S.ttab === '가진 것' ? own.has(x.id) : x.g === S.ttab)));
-  openModal(`<h3>🏷️ 칭호 <small class="muted">${own.size} / ${TITLES.length - (own.has('chief') ? 0 : 1)}</small></h3>
+  const own = new Set(LIFE().titles), fx = titleFx(me), tabs = ['전체', '가진 것', ...TGROUPS_V()];
+  const list = TITLES_V().filter(x => (x.id !== 'chief' || own.has('chief')) && (S.ttab === '전체' || (S.ttab === '가진 것' ? own.has(x.id) : x.g === S.ttab)));
+  openModal(`<h3>🏷️ 칭호 <small class="muted">${own.size} / ${TITLES_V().length - (own.has('chief') ? 0 : 1)}</small></h3>
     <p class="muted" style="margin:0 0 6px">칭호는 <b>갖고만 있어도</b> 효과가 있어요. 하나를 골라 달면 마을에서 이름 위에 보여요 (예: <b>「10레벨을 달성한」 김치복</b>).</p>
     <div class="points" style="background:#fff;border-color:var(--line)"><span>가진 칭호 효과 합계</span><span style="font-size:12.5px;text-align:right">${fxText(fx) || '아직 없어요'}</span></div>
     <div class="rtabs ttabs">${tabs.map(t => `<button type="button" data-t="${t}" aria-pressed="${S.ttab === t}">${t}</button>`).join('')}</div>
@@ -24236,14 +24238,14 @@ function dexSheet(b, keep) {
   const tab = btab('dex', 'title', DEX_TABS.map(t => t[0])), L = LIFE(), cnt = L.cnt || {};
   let body = '', tag = '', help = '', ready = null;
   if (tab === 'title') {
-    const own = new Set((L.titles || []).filter(id => titleOf(id))), tabs = ['전체', '가진 것', ...TITLE_GROUPS], fx = titleFx(me);
-    const list = TITLES.filter(x => (x.id !== 'chief' || own.has('chief')) && (DX.tg === '전체' || (DX.tg === '가진 것' ? own.has(x.id) : x.g === DX.tg)));
+    const own = new Set((L.titles || []).filter(id => titleOf(id))), tabs = ['전체', '가진 것', ...TGROUPS_V()], fx = titleFx(me);
+    const list = TITLES_V().filter(x => (x.id !== 'chief' || own.has('chief')) && (DX.tg === '전체' || (DX.tg === '가진 것' ? own.has(x.id) : x.g === DX.tg)));
     const row = x => { const has = own.has(x.id), on = me.title === x.id, p = Math.min(x.v, titleProg(me, x));
       const hide = x.stack && !has, sn = x.stack && has ? ldStack(me, x) : 0;   // 2026-11-27 전설 요리: 못 먹어 본 건 ??? · 먹은 횟수 ×N
       return `<li class="dxrow${on ? ' cur' : ''}${has ? '' : ' lock'}"><span class="dxi">${has ? '🏷️' : '🔒'}</span><div class="dxm"><b>「${hide ? '???' : esc(x.n)}」${sn ? ` <span class="ld-x">×${sn}</span>` : ''}</b><small>${esc(x.d)}</small><div class="cs">${chip(hide ? '???' : (fxText(titleFxOf(me, x)) || '효과 없음') + (x.stack ? ` (한 번에 ${fxText(x.fx)})` : ''), 'up')}</div>${has ? '' : thinBar(p / x.v)}</div>
         <div class="dxa">${has ? (on ? chip('✓ 달고 있음', 'gold') : bbtn('t:' + x.id, '달기', '', { main: true })) : chip(`${fmtN(p)} / ${fmtN(x.v)}`)}</div></li>`; };
     tag = '칭호는 갖고만 있어도 효과 · 하나를 골라 이름 위에 달아요';
-    body = `<div class="bs-card hero dxhero"><h4>🏷️ 칭호<small>${own.size} / ${TITLES.length - (own.has('chief') ? 0 : 1)}</small></h4><div class="cs">${chip(`지금: 「${esc(titleName(me.title) || '새로 온')}」`, 'gold')}</div><p class="dxfx"><b>가진 칭호 효과</b> ${esc(fxText(fx) || '아직 없어요')}</p></div>
+    body = `<div class="bs-card hero dxhero"><h4>🏷️ 칭호<small>${own.size} / ${TITLES_V().length - (own.has('chief') ? 0 : 1)}</small></h4><div class="cs">${chip(`지금: 「${esc(titleName(me.title) || '새로 온')}」`, 'gold')}</div><p class="dxfx"><b>가진 칭호 효과</b> ${esc(fxText(fx) || '아직 없어요')}</p></div>
       <div class="dxpills">${tabs.map(t => `<button type="button" data-x="tg:${esc(t)}" class="${DX.tg === t ? 'on' : ''}">${esc(t)}</button>`).join('')}</div><ul class="dexl">${list.map(row).join('') || '<li class="muted">해당하는 칭호가 없어요</li>'}</ul>`;
     help = '<p>칭호는 도전 과제를 이루면 생겨요. <b>갖고만 있어도</b> 효과가 있고, 하나를 골라 달면 마을에서 이름 위에 보여요.</p>';
   } else if (tab === 'badge') {

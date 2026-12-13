@@ -1271,7 +1271,7 @@ function LD_TITLES() {
 // 전설 물고기 칭호 이름: '강의 용을 낚은', '은하 고래를 낚은' (받침에 따라 을/를)
 const josa = w => { const c = w.charCodeAt(w.length - 1) - 0xac00; return c >= 0 && c < 11172 && c % 28 ? '을' : '를'; };
 const legendTitle = n => `${n}${josa(n)} 낚은`;
-export const TITLE_GROUPS = ['마을', '미션', '성장', '사냥', '낚시', '전설 물고기', '텃밭', '채집', '장비', '빙고 레이스', '넘버 러시', '감옥', '전설 요리', '생활', '제작 · 요리', '모험가 길드'];   // 2026-11-30 생활 · 제작 · 요리   // 2026-11-27 전설 요리   // 2026-11-26 감옥 탭
+export const TITLE_GROUPS = ['마을', '미션', '성장', '사냥', '낚시', '전설 물고기', '텃밭', '채집', '장비', '빙고 레이스', '넘버 러시', '감옥', '전설 요리', '생활', '제작 · 요리', '모험가 길드', '펫'];   /* 2026-12-13 펫 */   // 2026-11-30 생활 · 제작 · 요리   // 2026-11-27 전설 요리   // 2026-11-26 감옥 탭
 export const TITLES = [
   tt('new', '새로 온', '마을', 'lv', 1, {}, '치복 온라인에 처음 왔어요'),
   tt('guide', '마을을 한 바퀴 돈', '마을', 'guideDone', 1, { expP: 2, goldP: 2 }, '📘 가이드 퀘스트를 모두 끝내기'),
@@ -1333,6 +1333,17 @@ export const TITLES = [
   tt('nrx10', '운명을 거머쥔', '넘버 러시', 'nrX10', 1, { critD: 2 }, '넘버 러시에서 ×10 뽑기'), tt('nrx0', '모든 걸 잃어 본', '넘버 러시', 'nrX0', 1, { goldP: 1 }, '넘버 러시에서 ×0 뽑기'),
   tt('nrb1', '만 점을 넘긴', '넘버 러시', 'nrBest', 10000, { atkP: 1 }, '넘버 러시 최종 1만 점 넘기'), tt('nrb10', '십만 점을 넘긴', '넘버 러시', 'nrBest', 100000, { atkP: 2, xpAll: 2 }, '넘버 러시 최종 10만 점 넘기'),
   tt('bgw10', '전설의 빙고왕인', '빙고 레이스', 'bingo1', 10, { expP: 3, goldP: 2 }, '빙고 레이스 1위 10번'), tt('bgp20', '빙고판을 사랑하는', '빙고 레이스', 'bingoPlay', 20, { goldP: 2 }, '빙고 레이스 20번 참여'),
+  // 2026-12-13 사용자: 🐾 펫 칭호 (pet: 1 = PET.dev 동안은 관리자 화면에만 보임). 진행은 life.pet (외형 · 친밀도 · 이름) + 펫 용품 쓴 수 cnt.petUse_<종류>
+  ...[['pt1', '첫 펫을 맞이한', c => petHas(c).length, 1, { hpP: 1 }, '펫 외형 1개 갖기'], ['ptl3', '펫 친구가 늘어난', c => petHas(c).length, 3, { goldP: 1 }, '펫 외형 3개 모으기'],
+    ['ptl6', '펫 수집가인', c => petHas(c).length, 6, { expP: 1, goldP: 1 }, '펫 외형 6개 모으기'], ['ptlall', '모든 펫을 모은', c => petHas(c).length, 12, { atkP: 2, goldP: 2, expP: 2 }, '펫 외형 모두 모으기'],
+    ['ptdog', '강아지 박사인', c => PET_DOGS.filter(id => petHas(c).includes(id)).length, 7, { bossP: 2 }, '강아지 외형 7종 모두 모으기'], ['ptcat', '고양이 집사인', c => PET_CATS.filter(id => petHas(c).includes(id)).length, 5, { critD: 2 }, '고양이 외형 5종 모두 모으기'],
+    ['ptnm', '이름을 지어 준', c => (c.life?.pet?.nm ? 1 : 0), 1, { expP: 1 }, '펫에게 이름 지어 주기'],
+    ['ptb10', '마음이 통한', c => (c.life?.pet ? petLv(c.life.pet) : 0), 10, { hpP: 1 }, '펫 친밀도 Lv.10'], ['ptb30', '서로를 믿는', c => (c.life?.pet ? petLv(c.life.pet) : 0), 30, { atkP: 1 }, '펫 친밀도 Lv.30'],
+    ['ptb60', '단짝이 된', c => (c.life?.pet ? petLv(c.life.pet) : 0), 60, { atkP: 1, critD: 1 }, '펫 친밀도 Lv.60'], ['ptb100', '영혼의 단짝인', c => (c.life?.pet ? petLv(c.life.pet) : 0), 100, { atkP: 2, critD: 2, xpAll: 1 }, '펫 친밀도 Lv.100'],
+    ['pts10', '간식을 챙기는', c => c.life?.cnt?.petUse_snack || 0, 10, { goldP: 1 }, '펫 간식 10번 주기'], ['pts100', '펫 요리사인', c => c.life?.cnt?.petUse_snack || 0, 100, { goldP: 2, expP: 1 }, '펫 간식 100번 주기'],
+    ['ptt20', '공놀이를 좋아하는', c => c.life?.cnt?.petUse_toy || 0, 20, { spdP: 2 }, '펫 장난감 20번 쓰기'], ['ptc10', '털이 반짝이는', c => c.life?.cnt?.petUse_care || 0, 10, { defP: 2 }, '펫 샴푸 10번 쓰기'],
+    ['ptd10', '방울 소리가 들리는', c => c.life?.cnt?.petUse_deco || 0, 10, { goldP: 1, hpP: 1 }, '펫 목걸이 10번 쓰기']]
+    .map(([id, n, f, v, fx, d]) => ({ ...tt(id, n, '펫', id, v, fx, d), f, pet: 1 })),
   tt('wi10', '소원을 비는', '마을', 'wish', 10, { goldP: 1 }, '소원 10번'), tt('wi100', '분수의 단골인', '마을', 'wish', 100, { goldP: 2, expP: 1 }, '소원 100번'),
   tt('jack', '대박이 난', '마을', 'jackpot', 1, { goldP: 3 }, '분수에서 대박 (아주 드묾)'),
   tt('dq10', '미션을 해결하는', '미션', 'daily', 10, { goldP: 1 }, '일일 미션 10개'), tt('dq100', '마을의 해결사인', '미션', 'daily', 100, { goldP: 2, expP: 2 }, '일일 미션 100개'),
@@ -2973,3 +2984,7 @@ export function petFix(p) {   // 2026-12-11 예전 펫(친밀도 0~100 · 골드
   Object.assign(p, { v2: 1, blv: p.blv || 1, bx: p.bx || 0, bd: p.bd || null, fu: p.fu ?? PET.full.max, fuAt: p.fuAt || 0, bf: p.bf || {} }); return p;
 }
 export const petNew = () => ({ has: [], cur: '', gt: 0, st: 1, blv: 1, bx: 0, bd: null, fu: PET.full.max, fuAt: 0, bf: {}, room: 'room_basic', acc: 'acc_none', ab: '', abAt: 0, v2: 1 });   // 처음 한 번 외형 선택권 1장 · 포만감 가득
+// 2026-12-13 펫 칭호용: 가진 외형 · 강아지/고양이 목록
+export const PET_CATS = ['ragdoll', 'russian', 'scottish', 'kshort', 'persian'];
+export const PET_DOGS = ['chi', 'golden', 'maltese', 'border', 'shiba', 'jindo', 'poodle'];
+function petHas(c) { const h = c?.life?.pet?.has; return Array.isArray(h) ? h : []; }
