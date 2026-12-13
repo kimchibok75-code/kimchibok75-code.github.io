@@ -16766,7 +16766,8 @@ function guildCard(order, mode, now, busy) {
     '<div class="guild-pay"><b>' + fmtN(order.gold) + ' G</b>' + (actions ? '<div class="guild-actions">' + actions + '</div>' : '') + '</div>' + offers + '</article>';
 }
 // 2026-12-08 사용자: 의뢰 품목 고르기 필터 (가공품이 맨 앞), 고른 필터는 창을 닫기 전까지 기억
-const GP_TYPES = ['가공품', '원물', '전리품', '보스 소재', '요리'], GP_F = { v: '' };
+const GP_TYPES = ['가공품', '원물', '전리품', '보스 소재', '요리', '소모품'],   /* 2026-12-13 소모품 = 펫 용품 · 뽑기권 */
+  GP_F = { v: '' };
 const guildPickerChips = () => '<div class="guild-pf" role="group" aria-label="품목 종류">' + [['', '전체'], ...GP_TYPES.map(t => [t, t]), ['spec', '주문 제작 · 전설']].map(([v, n]) =>
   '<button type="button" class="btn guild-pf-b" data-gpf="' + esc(v) + '" aria-pressed="' + (GP_F.v === v) + '">' + esc(n) + '</button>').join('') + '</div>';
 function guildPickerItems(query, selected) {

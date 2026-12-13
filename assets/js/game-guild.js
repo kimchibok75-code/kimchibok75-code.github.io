@@ -8,6 +8,12 @@ export const GUILD_MAX_GOLD = 10000000000;   // 2026-12-03 사용자: 1억 → 1
 export const GUILD_TITLE_MAX = 42;
 
 const titleTemplates = {
+  소모품: [   // 2026-12-13 펫 용품 · 펫 외형 뽑기권
+    n => '우리 펫에게 ' + n + ' 선물하고 싶어요',
+    n => n + ' 급구합니다',
+    n => '펫이 ' + n + ' 기다려요',
+    n => n + ' 넉넉히 구해요',
+  ],
   요리: [
     n => n + ' 먹으려고 점심을 안 먹었어요',
     n => '길드 회식 메뉴 · ' + n,
@@ -69,7 +75,8 @@ export const guildItem = id => {
   if (!Object.hasOwn(MAT_BY, id)) return null;
   const m = MAT_BY[id];
   const food = FOOD_BY[id];
-  return (m.phase === 1 && guildTypes.has(m.type)) || (m.type === '요리' && food && !food.legend) ? m : null;
+  return (m.phase === 1 && guildTypes.has(m.type)) || m.pet ||   /* 2026-12-13 사용자: 펫 용품 · 뽑기권도 의뢰 */
+    (m.type === '요리' && food && !food.legend) ? m : null;
 };
 export const guildItems = () => Object.values(MAT_BY).filter(m => guildItem(m.id));
 export function guildQty(life, id) {
