@@ -405,6 +405,8 @@ body.nrushing .actpad, body.nrushing .rcol, body.nrushing #questBox, body.nrushi
 .nr-race { display: grid; gap: 4px; margin: -4px -4px 0; padding: 6px; border-radius: 12px; background: #2b2220; color: #fff8e6; }
 .nr-race .t { font-size: 11px; font-weight: 800; color: #ffd36b; padding-left: 2px; }
 .nr-race .nr-rcv { display: block; width: 100%; height: 138px; border-radius: 8px; }   /* 2026-12-12 달리기 경주 */
+.bgpanel > .bg-race { width: min(820px, calc(100% - 40px)); margin: 0; pointer-events: none; flex-shrink: 0; }   /* 2026-12-13 빙고 레이스 달리기 */
+.bgpanel > .bg-calls { flex-shrink: 0; }   /* 2026-12-13 경주가 들어오면서 숫자 칸이 납작하게 찌그러졌음 */
 .nr-live { display: grid; gap: 4px; margin: -4px -4px 0; padding: 6px; border-radius: 12px; background: #2b2220; color: #fff8e6; }
 .nr-live .t { font-size: 11px; font-weight: 800; color: #ffd36b; padding-left: 2px; }
 .nr-live .g { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
@@ -2540,10 +2542,11 @@ body.bingoing .raidbox { width: min(220px, calc(40% - 12px)); }
 .bgpanel > .bg-calls { width: min(820px, calc(100% - 540px)); max-width: none; min-width: 520px; min-height: 112px; padding: 12px 20px; gap: 16px; border-width: 3px; border-radius: 22px; }
 .bgpanel .bgc-wait { font-size: 21px; }
 .bgpanel .bgc-new { width: 92px; height: 92px; border-width: 4px; } .bgpanel .bgc-new b { font-size: 46px; } .bgpanel .bgc-new small { top: -12px; font-size: 13px; padding: 1px 8px; }
-.bgpanel .bgc-old { gap: 7px; } .bgpanel .bgc-old span { width: 46px; height: 46px; font-size: 20px; border-width: 2.5px; }
+.bgpanel .bgc-old { gap: 7px; flex-wrap: nowrap; overflow: hidden; min-width: 0; }   /* 2026-12-13 지난 숫자가 많으면 두 줄로 넘치던 것 → 한 줄, 넘치는 옛 숫자는 잘림 */ .bgpanel .bgc-old span { width: 46px; height: 46px; font-size: 20px; border-width: 2.5px; }
 .bgpanel > .bg-me { padding: 16px; gap: 16px; border-width: 3px; border-radius: 24px; }
-.bgpanel .bg-board { grid-template-columns: repeat(5, min(10vh, 96px)); gap: 8px; }
-.bgpanel .bg-cell { height: min(10vh, 96px); font-size: min(4.6vh, 40px); border-radius: 14px; border-width: 2.5px; }
+.bgpanel { --bgc: max(44px, min(96px, calc((100vh - 70px - 16px - 112px - 150px - 32px - 64px) / 5 - 8px))); }   /* 2026-12-13 경주 칸만큼 빙고판을 줄임 (남은 높이 ÷ 5) */
+.bgpanel .bg-board { grid-template-columns: repeat(5, var(--bgc)); gap: 8px; }
+.bgpanel .bg-cell { height: var(--bgc); font-size: calc(var(--bgc) * .42); border-radius: 14px; border-width: 2.5px; }
 .bgpanel .bg-cell.on::after { inset: 9px; border-width: 5px; }
 .bgpanel .bg-go { width: 150px; font-size: 34px; border-radius: 18px; } .bgpanel .bg-go.done { font-size: 24px; }
 .bgpanel > .bg-rank { width: 260px; max-height: calc(100% - 80px); top: 70px; padding: 10px 12px; }
@@ -2553,10 +2556,12 @@ body.bingoing .raidbox { width: min(220px, calc(40% - 12px)); }
   .bgpanel > .bg-calls { width: 100%; min-width: 0; min-height: 0; padding: 8px 12px; gap: 10px; border-radius: 16px; }
   .bgpanel .bgc-new { width: 64px; height: 64px; } .bgpanel .bgc-new b { font-size: 31px; }
   .bgpanel .bgc-old span { width: 34px; height: 34px; font-size: 15px; } .bgpanel .bgc-old span:nth-child(n+6) { display: none; }
-  .bgpanel > .bg-me { width: 100%; flex-direction: column; padding: 10px; gap: 10px; margin-top: auto; margin-bottom: auto; }
-  .bgpanel .bg-board { grid-template-columns: repeat(5, 1fr); gap: 6px; }
-  .bgpanel .bg-cell { height: min(16vw, 13vh, 76px); font-size: min(7.5vw, 30px); }
-  .bgpanel .bg-go { width: auto; height: 62px; font-size: 28px; }
+  .bgpanel > .bg-me { width: 100%; flex-direction: row; align-items: stretch; padding: 8px; gap: 8px; margin-top: 0; margin-bottom: auto; flex-shrink: 0; }   /* 2026-12-13 경주가 들어와서 빙고! 버튼은 판 오른쪽 */
+  .bgpanel > .bg-race { width: 100%; } .bgpanel > .bg-race .nr-rcv { height: 104px; }
+  .bgpanel .bg-board { flex: 1; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+  .bgpanel .bg-cell { height: max(34px, min(15vw, 68px, calc((100vh - var(--bgtop, 160px) - 100px - 84px - 116px - 64px) / 5 - 5px))); font-size: min(7vw, 28px); }
+  .bgpanel .bg-go { width: 66px; height: auto; font-size: 19px; padding: 0 4px; writing-mode: horizontal-tb; }
+  .bgpanel .bg-go.done { font-size: 13px; }
   .bgpanel > .bg-rank { top: 62px; right: 8px; width: calc(48% - 8px); }
   /* 2026-12-03 사용자: 휴대폰 빙고 레이스 위쪽이 엉망 (제목 · 인원이 세로로 깨지고 나가기 · ▼ 버튼이 순위판 밑에 깔림) → 왼쪽 빙고 상자 52% · 오른쪽 순위판 48%로 나란히, 위 끝 맞춤 (높이는 place()가) */
   body.bingoing .raidbox { left: 8px; width: calc(52% - 12px); padding: 6px 8px; }
@@ -8863,11 +8868,11 @@ function bgMsg(m) {
   if (m.t === 'mx') bgMiss(m.pen);   // 서버도 안 나온 숫자라고 함
   if (m.t === 'last') { RD.endAt = m.endAt; RD.hostSay = '숫자를 다 불렀어요!'; RD.hostSayT = 3; }
   if (m.ps) for (const p of m.ps) {
-    const [id, x, y, rank, look, n] = Array.isArray(p) ? [p[0], p[1], p[2], p[3], null, null] : [p.id, p.x, p.y, p.rank, p.look, p.n];
+    const [id, x, y, rank, look, n, mc] = Array.isArray(p) ? [p[0], p[1], p[2], p[3], null, null, p[4]] : [p.id, p.x, p.y, p.rank, p.look, p.n, p.mc];
     if (id === me.uid) continue;
     let o = RD.ps.get(id);
     if (!o && look) { o = { id, name: n, ...look, x, y, tx: x, ty: y, dir: 1, seed: (id % 17) * .37, moving: false }; RD.ps.set(id, o); }
-    if (o) { o.tx = x; o.ty = y; o.rank = rank; }
+    if (o) { o.tx = x; o.ty = y; o.rank = rank; if (mc != null) o.mc = mc; }
   }
   if (m.t === 'end') bgEnd();
   bgHud();
@@ -8899,13 +8904,22 @@ function bgBuild(force) {
   const box = $('#bgPanel'); if (box.dataset.ok && !force) return;
   box.dataset.ok = 1;
   box.innerHTML = `<div class="bg-calls" id="bgCalls" aria-live="polite"></div>
-    <aside class="bg-rank" id="bgRank" aria-label="빙고 레이스 순위"></aside>
+    <div class="bg-race nr-race"><canvas class="nr-rcv"></canvas></div>
+    <aside class="bg-rank" id="bgRank" aria-label="빙고 레이스 순위" hidden></aside>
     <div class="bg-me"><div class="bg-board" id="bgBoard" role="grid" aria-label="내 빙고판">${Array.from({ length: 25 }, (_, i) => `<button type="button" class="bg-cell" data-i="${i}"></button>`).join('')}<i class="bg-x" aria-hidden="true">✕</i></div>
       <button type="button" class="bg-go" id="bgGo">${BGN()}!</button></div>`;
   box.querySelector('#bgBoard').addEventListener('pointerdown', e => { const c = e.target.closest?.('[data-i]'); if (c) { e.preventDefault(); bgMark(+c.dataset.i); } });
   box.querySelector('#bgGo').addEventListener('pointerdown', e => { e.preventDefault(); bgPress(); });
   box.querySelector('#bgRank').addEventListener('click', e => { if (e.target.closest?.('.bgr-more')) e.currentTarget.classList.toggle('open'); });   // 휴대폰: '전체 보기'를 누르면 펼침
+  RD.raceCv = box.querySelector('.bg-race canvas');   // 2026-12-13 순위표 대신 달리기 경주 (넘버 러시와 같은 그림)
   box.dataset.sig = '';
+}
+// 2026-12-13 사용자: 빙고 레이스 달리기 순위 = 빙고한 사람(빙고 순서, 머리에 걸린 시간) → 나머지는 칠한 칸이 많은 순
+const bgBits = m => { let c = 0; m = m | 0; while (m) { m &= m - 1; c++; } return c; };
+function bgRaceSet() {
+  const W = new Map((RD.wins || []).map(w => [w.id, w])), L = [{ id: me.uid, n: '나', mc: bgBits(RD.m) }, ...[...RD.ps.values()].map(o => ({ id: o.id, n: o.name || '', mc: o.mc || 0 }))];
+  L.sort((a, b) => { const wa = W.get(a.id), wb = W.get(b.id); if (wa || wb) return wa && wb ? wa.r - wb.r : wa ? -1 : 1; return b.mc - a.mc || a.id - b.id; });
+  nrRaceSet(L.map((o, i) => { const w = W.get(o.id); return { id: o.id, n: o.n, r: i + 1, lab: w ? '' : `${o.mc}칸`, tm: w ? `${(Math.max(0, w.at || 0) / 1000).toFixed(1)}초` : '' }; }));
 }
 function bgHud() {
   if (!RD?.bg) return;
@@ -8957,7 +8971,8 @@ function bgUpdate(dt) {
     me.moving = true; if (Math.abs(vx) > .15) me.dir = vx < 0 ? -1 : 1;
   } else me.moving = false;
   if (!RD.ended && (RD.sendT -= dt) <= 0) { RD.sendT = .5; bgSendWS({ t: 'p', x: Math.round(me.x), y: Math.round(me.y) }); }
-  if ((RD.hudT -= dt) <= 0) { RD.hudT = .2; bgHud(); }
+  if ((RD.hudT -= dt) <= 0) { RD.hudT = .2; bgHud(); bgRaceSet(); }
+  nrRaceDraw();   // 2026-12-13 달리기 경주
   if (!RD.ended && RD.endAt && srvNow() > RD.endAt + 4000 && (RD.endT = (RD.endT || 0) + dt) > 3) { RD.endT = 0; bgClaimTry(); }   // '끝' 신호를 놓쳤으면 3초마다 직접 확인
   if (!RD.ended && !RD.endAt && srvNow() > bingoLastAt(RD.start) + BINGO.outro * 1000 + 8000 && (RD.endT = (RD.endT || 0) + dt) > 3) { RD.endT = 0; bgClaimTry(); }
 }
@@ -9259,20 +9274,21 @@ function nrRaceSet(all) {
   list.forEach((o, i) => {
     let a = R.m.get(o.id);
     if (!a) { let ln = 0; while (R.lanes.includes(ln)) ln++; R.lanes.push(ln); a = { id: o.id, ln, x: -40, slot: i, r: o.r, pop: 0, pd: 0 }; R.m.set(o.id, a); }
-    if (a.r && o.r && o.r !== a.r) { a.pd = a.r - o.r; a.pop = 2.2; const W2 = a.pd > 0 ? NR_SAY.up : NR_SAY.dn; a.say = W2[Math.floor(Math.random() * W2.length)]; }   /* ▲ 오름 · ▼ 내림 + 말풍선 (2026-12-12 사용자) */
-    Object.assign(a, { slot: i, r: o.r, s: o.s, n: o.id === me.uid ? '나' : o.n || '', me: o.id === me.uid, out: false });
+    if (a.r && o.r && o.r !== a.r && !o.tm) { a.pd = a.r - o.r; a.pop = 2.2; const W2 = a.pd > 0 ? NR_SAY.up : NR_SAY.dn; a.say = W2[Math.floor(Math.random() * W2.length)]; }   /* ▲ 오름 · ▼ 내림 + 말풍선 (2026-12-12 사용자) */
+    if (o.tm && !a.tm) { a.pop = 0; a.pd = 0; a.tmPop = 1.2; }   /* 2026-12-13 빙고: 빙고하면 시간 말풍선 (톡 튀어나옴) */
+    Object.assign(a, { slot: i, r: o.r, s: o.s, lab: o.lab, tm: o.tm || '', n: o.id === me.uid ? '나' : o.n || '', me: o.id === me.uid, out: false });
   });
   for (const a of R.m.values()) if (!list.some(o => o.id === a.id)) a.out = true;   /* 순위 밖으로 밀리면 뒤로 빠져나감 */
 }
 function nrRaceDraw() {
   const R = RD?.race, cv = RD?.raceCv; if (!R || !cv || !cv.isConnected) return;
-  const w = Math.max(200, cv.clientWidth), h = NR_RACE.h, k = Math.min(3, (window.devicePixelRatio || 1) * 1.4);
+  const w = Math.max(200, cv.clientWidth), h = cv.clientHeight || NR_RACE.h, TOP = h < NR_RACE.h ? Math.round(h * .5) : NR_RACE.top,   /* 2026-12-13 빙고 휴대폰은 낮게 그림 */ k = Math.min(3, (window.devicePixelRatio || 1) * 1.4);
   if (cv.width !== Math.round(w * k) || cv.height !== Math.round(h * k)) { cv.width = Math.round(w * k); cv.height = Math.round(h * k); }
   const g = cv.getContext('2d'), now = performance.now(), dt = Math.min(.1, (now - R.last) / 1000), t = now / 1000; R.last = now;
-  const run = RD.ph === 'show' || RD.ph === 'pick' ? 1 : .55; R.scroll += dt * 90 * run;
+  const run = RD.bg ? (RD.ended ? .4 : 1) : RD.ph === 'show' || RD.ph === 'pick' ? 1 : .55; R.scroll += dt * 90 * run;
   g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, w, h);
   // 하늘 · 해 · 구름
-  const O = NR_RACE.top - 50, sky = g.createLinearGradient(0, 0, 0, 46 + O); sky.addColorStop(0, '#7ec8f0'); sky.addColorStop(1, '#cfeefa'); g.fillStyle = sky; g.fillRect(0, 0, w, 46 + O);
+  const O = TOP - 50, sky = g.createLinearGradient(0, 0, 0, 46 + O); sky.addColorStop(0, '#7ec8f0'); sky.addColorStop(1, '#cfeefa'); g.fillStyle = sky; g.fillRect(0, 0, w, 46 + O);
   g.fillStyle = 'rgba(255,240,170,.9)'; g.beginPath(); g.arc(w - 36, 13 + O * .4, 8, 0, 7); g.fill();
   g.fillStyle = 'rgba(255,255,255,.92)'; for (let i = 0; i < 4; i++) { const cx = ((i * 157 - R.scroll * .12) % (w + 80) + w + 80) % (w + 80) - 40, cy = 9 + O * .4 + (i % 2) * 9; g.beginPath(); g.ellipse(cx, cy, 15, 5, 0, 0, 7); g.ellipse(cx + 9, cy - 3, 9, 5, 0, 0, 7); g.fill(); }
   // 먼 언덕 (천천히 흐름)
@@ -9282,7 +9298,7 @@ function nrRaceDraw() {
   const cols = ['#e86b5a', '#f2c14e', '#5ab0e8', '#8fd06b', '#c78de8', '#fff'];
   for (let x = ((-R.scroll * .6) % 9) - 9, i = 0; x < w + 9; x += 9, i++) { const j = Math.floor((x + R.scroll * .6) / 9) & 1023; g.fillStyle = cols[j % 6]; g.beginPath(); g.arc(x, 43 + O - (Math.sin(t * 6 + j) > .7 ? 2 : 0), 2.6, 0, 7); g.fill(); }
   // 트랙
-  const T0 = NR_RACE.top, T1 = h - 8; g.fillStyle = '#d9784f'; g.fillRect(0, T0, w, T1 - T0); g.fillStyle = '#c86a43'; g.fillRect(0, T0, w, 3);
+  const T0 = TOP, T1 = h - (h < NR_RACE.h ? 4 : 8); g.fillStyle = '#d9784f'; g.fillRect(0, T0, w, T1 - T0); g.fillStyle = '#c86a43'; g.fillRect(0, T0, w, 3);
   g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 1.2; const LN = 6, lh = (T1 - T0 - 6) / LN;
   for (let i = 1; i < LN; i++) { const y = T0 + 3 + i * lh; g.setLineDash([12, 8]); g.lineDashOffset = R.scroll; g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); } g.setLineDash([]);
   g.fillStyle = '#6fae4c'; g.fillRect(0, T1, w, h - T1); g.fillStyle = '#5d9a3e'; for (let x = ((-R.scroll) % 14) - 14; x < w; x += 14) g.fillRect(x, T1 + 2, 3, 3);
@@ -9292,7 +9308,7 @@ function nrRaceDraw() {
   // 달리는 사람: 자리 = 순위(앞 = 오른쪽), 줄 = 처음 정한 레인
   const all = [...R.m.values()], n = Math.max(1, all.filter(a => !a.out).length), x1 = w - 46, x0 = 30, gap = n > 1 ? Math.min(64, (x1 - x0) / (n - 1)) : 0;
   for (const a of all) {
-    const tx = a.out ? -50 : x1 - a.slot * gap, d = tx - a.x; a.v = Math.max(-120, Math.min(120, d * 1.6));   /* 천천히 따라잡아 제치는 모습이 보이게 */ a.x += a.v * dt; a.pop = Math.max(0, a.pop - dt);
+    const tx = a.out ? -50 : x1 - a.slot * gap, d = tx - a.x; a.v = Math.max(-120, Math.min(120, d * 1.6));   /* 천천히 따라잡아 제치는 모습이 보이게 */ a.x += a.v * dt; a.pop = Math.max(0, a.pop - dt); a.tmPop = Math.max(0, (a.tmPop || 0) - dt);
     if (a.out && a.x < -40) { R.m.delete(a.id); R.lanes = R.lanes.filter(l => l !== a.ln); }
   }
   const sc = .56, lanesY = a => T0 + 3 + (a.ln % LN + .82) * lh;
@@ -9313,7 +9329,12 @@ function nrRaceDraw() {
     g.fillStyle = a.me ? '#ffd36b' : 'rgba(43,34,32,.86)'; g.beginPath(); g.roundRect(a.x - tw / 2, ty - 7, tw, 14, 7); g.fill();
     g.fillStyle = a.me ? '#8a4b00' : '#ffd36b'; g.textAlign = 'left'; g.fillText(String(a.r || '-'), a.x - tw / 2 + 5, ty + .5);
     g.fillStyle = a.me ? '#2b2220' : '#fff8e6'; g.fillText(nm, a.x - tw / 2 + 5 + g.measureText(String(a.r || '-') + '  ').width, ty + .5);
-    g.textAlign = 'center'; g.font = '800 8.5px "IBM Plex Sans KR", sans-serif'; g.lineWidth = 2.5; g.strokeStyle = 'rgba(43,34,32,.85)'; g.fillStyle = '#fff'; const sv = nf(a.s ?? NR.start); g.strokeText(sv, a.x, ty + 12); g.fillText(sv, a.x, ty + 12);
+    g.textAlign = 'center'; g.font = '800 8.5px "IBM Plex Sans KR", sans-serif'; g.lineWidth = 2.5; g.strokeStyle = 'rgba(43,34,32,.85)'; g.fillStyle = '#fff'; const sv = a.lab ?? nf(a.s ?? NR.start); if (sv) { g.strokeText(sv, a.x, ty + 12); g.fillText(sv, a.x, ty + 12); }
+    if (a.tm) {   /* 2026-12-13 빙고 레이스: 빙고한 사람은 머리 위에 걸린 시간 말풍선을 계속 달고 달림 */
+      const pp = 1 + a.tmPop * .5; g.font = '900 10px "IBM Plex Sans KR", sans-serif'; const txt = `⏱ ${a.tm}`, bw = g.measureText(txt).width + 12, bx = Math.max(bw / 2 + 2, Math.min(w - bw / 2 - 2, a.x)), by = Math.max(9, ty - 19);
+      g.save(); g.translate(bx, by); g.scale(pp, pp); g.fillStyle = '#fff6d6'; g.strokeStyle = '#e0a42a'; g.lineWidth = 1.6;
+      g.beginPath(); g.roundRect(-bw / 2, -8, bw, 15, 7.5); g.fill(); g.stroke(); g.beginPath(); g.moveTo(a.x - bx - 4, 6.5); g.lineTo(a.x - bx, 11); g.lineTo(a.x - bx + 4, 6.5); g.fill();
+      g.fillStyle = '#8a5a00'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 0, 0); g.restore(); continue; }
     if (a.pop > 0 && a.pd) {   /* 제치면 대박! · 좋아! / 밀리면 안돼! · 이런! — 이름표 위 말풍선 + 순위 변동 */
       const al = Math.min(1, a.pop * 1.5), up = a.pd > 0, txt = `${a.say || ''} ${up ? '▲' + a.pd : '▼' + -a.pd}`, pp = 1 + Math.max(0, a.pop - 2) * 1.5;
       g.font = '900 10px "IBM Plex Sans KR", sans-serif'; const bw = g.measureText(txt).width + 12, bx = Math.max(bw / 2 + 2, Math.min(w - bw / 2 - 2, a.x)), by = Math.max(9, ty - 19);

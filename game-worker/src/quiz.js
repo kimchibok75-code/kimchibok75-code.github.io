@@ -67,10 +67,11 @@ export class Quiz extends DurableObject {
     return J({ error: 'not found' }, 404);
   }
 
+  // 2026-12-13
   send(ws, o) { try { ws.send(JSON.stringify(o)); } catch {} }
   all(o) { const s = JSON.stringify(o); for (const w of this.ctx.getWebSockets()) { const a = w.deserializeAttachment(); if (a?.uid) try { w.send(s); } catch {} } }
   calls(R) { return R.seq.slice(0, R.ci + 1); }
-  pub(R, full) { return { start: R.start, host: full ? R.host : undefined, ps: Object.entries(R.players).map(([id, p]) => full ? { id: +id, n: p.n, look: p.look, x: p.x, y: p.y, rank: p.rank } : [+id, p.x, p.y, p.rank]) }; }
+  pub(R, full) { return { start: R.start, host: full ? R.host : undefined, ps: Object.entries(R.players).map(([id, p]) => full ? { id: +id, n: p.n, look: p.look, x: p.x, y: p.y, rank: p.rank, mc: bitN(p.m) } : [+id, p.x, p.y, p.rank, bitN(p.m)]) }; }   // mc = 칠한 칸 수 (2026-12-13 달리기 경주 순위)
   tell(R, t) { const full = R.rv && R.rv !== R.rvSent; if (full) R.rvSent = R.rv; this.all({ t: 's', ...this.pub(R, full), full: full ? 1 : 0, now: t }); R.bAt = t; }
 
   async webSocketMessage(ws, msg) {
@@ -154,3 +155,4 @@ export class Quiz extends DurableObject {
     await this.ctx.storage.setAlarm(t + 500);
   }
 }
+function bitN(m) { let c = 0; m = m | 0; while (m) { m &= m - 1; c++; } return c; }   // 2026-12-13 칠한 칸 수
