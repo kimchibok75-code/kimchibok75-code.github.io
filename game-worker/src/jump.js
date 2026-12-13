@@ -5,7 +5,8 @@
 //   자리 {t:'p'}: 한꺼번에 너무 높이 오르면(순간이동) 무시 · 완주 {t:'goal'}: 맨 위 근처까지 실제로 올라왔고 시작 뒤 JUMPMAP.minClear초가 지났을 때만
 // - 보상(칭호 · 뱃지)은 끝난 뒤 각자 /api/jump/claim (여기서는 순위 · 최고 높이만 기억)
 import { DurableObject } from 'cloudflare:workers';
-import { JUMPMAP, jumpMap } from '../../assets/js/game-rules.js';
+import { JUMPMAP, jumpMap, MINI_PUB } from '../../assets/js/game-rules.js';
+import { toRooms } from './town.js';
 
 const now = () => Date.now();
 const J = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json' } });
@@ -24,8 +25,10 @@ export class Jump extends DurableObject {
     await this.kick(R, t);
     if (p === '/force') {
       if (R && !R.done) return J({ error: '이미 점프 레이스가 진행 중이에요' }, 400);
+      const b = await req.json().catch(() => ({}));
+      if (b.pub && R?.done && t < (R.doneAt || 0) + MINI_PUB.cd) return J({ error: `${Math.ceil(((R.doneAt || 0) + MINI_PUB.cd - t) / 1000)}초 뒤에 다시 열 수 있어요` }, 400);   // 2026-12-13 누구나 여는 것: 끝나고 1분 뒤부터
       const start = t + JUMPMAP.recruit;
-      this.r = { start, endAt: start + JUMPMAP.time * 1000, seed: 1 + Math.floor(Math.random() * 2e9), players: {}, wins: [], done: false, rv: 0 };
+      this.r = { start, endAt: start + JUMPMAP.time * 1000, seed: 1 + Math.floor(Math.random() * 2e9), players: {}, wins: [], done: false, rv: 0, pub: b.pub ? 1 : 0, by: b.pub ? String(b.by || '').slice(0, 12) : '' };
       await this.keep(); await this.ctx.storage.setAlarm(start);
       return J({ start, seed: this.r.seed });
     }
@@ -34,7 +37,7 @@ export class Jump extends DurableObject {
       R.start = t + 3000; R.endAt = R.start + JUMPMAP.time * 1000; await this.keep(); await this.ctx.storage.setAlarm(R.start);
       return J({ start: R.start, end: R.endAt, seed: R.seed });
     }
-    if (p === '/state') return J({ open: R && !R.done && t < R.start ? R.start : 0, joined: R && !R.done ? Object.keys(R.players).length : 0, run: R && !R.done ? R.start : 0, end: R && !R.done ? R.endAt : 0, seed: R && !R.done ? R.seed : 0, last: R?.done ? R.start : 0 });
+    if (p === '/state') return J({ open: R && !R.done && t < R.start ? R.start : 0, joined: R && !R.done ? Object.keys(R.players).length : 0, run: R && !R.done ? R.start : 0, end: R && !R.done ? R.endAt : 0, seed: R && !R.done ? R.seed : 0, last: R?.done && !R.cancel ? R.start : 0, pub: R?.pub ? 1 : 0, by: R?.by || '', cancel: R?.cancel ? R.start : 0, cd: R?.done ? (R.doneAt || 0) + MINI_PUB.cd : 0 });
     if (p === '/join') {
       const b = await req.json();
       if (!R || R.done || b.start !== R.start || t >= R.start) return J({ error: '점프 레이스 모집 시간이 아니에요' }, 400);
@@ -47,9 +50,10 @@ export class Jump extends DurableObject {
       const st = Number(url.searchParams.get('start')), uid = Number(url.searchParams.get('uid'));
       if (!R || R.start !== st) return J({ error: '점프 레이스 기록이 없어요' }, 404);
       if (!R.done) return J({ error: '점프 레이스가 아직 끝나지 않았어요' }, 400);
+      if (R.cancel) return J({ error: '인원이 모자라 취소된 점프 레이스예요' }, 400);
       const me = R.players[uid]; if (!me) return J({ error: '이 점프 레이스에 참여하지 않았어요' }, 404);
       const G = jumpMap(R.seed).goal, h = Math.round(Math.max(0, Math.min(1, (JUMPMAP.H - 40 - me.top) / (JUMPMAP.H - 40 - G.y))) * 100);
-      return J({ rank: me.rank, high: me.rank ? 100 : h, n: Object.keys(R.players).length, wins: R.wins.length, time: me.rank ? R.wins.find(w => w.id === uid)?.at : 0 });
+      return J({ rank: me.rank, high: me.rank ? 100 : h, n: Object.keys(R.players).length, wins: R.wins.length, time: me.rank ? R.wins.find(w => w.id === uid)?.at : 0, pub: R.pub ? 1 : 0 });
     }
     if (p === '/ws') {
       if (req.headers.get('Upgrade') !== 'websocket') return new Response('websocket only', { status: 426 });
@@ -112,8 +116,14 @@ export class Jump extends DurableObject {
   async alarm() {
     const R = await this.load(), t = now(); if (!R || R.done) return;
     if (t < R.start - 50) return this.ctx.storage.setAlarm(R.start);
-    if (!Object.keys(R.players).length) { R.done = true; return this.keep(); }
-    if (t >= R.endAt) { R.done = true; await this.keep(); this.all({ t: 'end', now: t }); return; }
+    const pn = Object.keys(R.players).length;
+    if (R.pub && pn < MINI_PUB.min) {   // 2026-12-13 누구나 연 것: 5명이 안 되면 취소
+      R.done = true; R.cancel = 1; R.doneAt = t; await this.keep();
+      this.ctx.waitUntil(toRooms(this.env, { act: 'minicancel', g: 'jump', start: R.start, n: pn }));
+      return;
+    }
+    if (!pn) { R.done = true; R.doneAt = t; return this.keep(); }
+    if (t >= R.endAt) { R.done = true; R.doneAt = t; await this.keep(); this.all({ t: 'end', now: t }); return; }
     this.tell(R, t);
     if (t - (R.kAt || 0) > 5000) { R.kAt = t; await this.keep(); }   // 자리 · 최고 높이는 5초마다 저장
     await this.ctx.storage.setAlarm(t + 500);

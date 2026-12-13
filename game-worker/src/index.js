@@ -1276,8 +1276,8 @@ const GAME = {
     c.life.jpGot = start; cntAdd(c, 'jumpPlay');
     const rank = Math.max(0, j.rank | 0), cn = c.life.cnt;
     if (rank) { cntAdd(c, 'jumpClear'); if (rank === 1) cntAdd(c, 'jump1'); if (j.time) cn.jumpBest = cn.jumpBest ? Math.min(cn.jumpBest, j.time) : j.time; }
-    const coin = JUMP_COIN(rank); c.life.bgc = Math.max(0, (c.life.bgc | 0) + coin);   // 2026-11-26 사용자: 점프 레이스 이벤트 코인
-    return { jump: { rank, coin, high: j.high || 0, n: j.n, wins: j.wins, time: j.time || 0, clears: cn.jumpClear || 0, plays: cn.jumpPlay || 0 }, log: ['jump', rank ? `${rank}위` : `높이 ${j.high}%`], chron: rank === 1 ? ['jump', `점프 레이스 1위! (${j.n}명 중)`] : null };
+    const coin = j.pub ? pubCoin(rank, j.n) : JUMP_COIN(rank); c.life.bgc = Math.max(0, (c.life.bgc | 0) + coin);   // 2026-11-26 사용자: 점프 레이스 이벤트 코인
+    return { jump: { pub: j.pub ? 1 : 0, rank, coin, high: j.high || 0, n: j.n, wins: j.wins, time: j.time || 0, clears: cn.jumpClear || 0, plays: cn.jumpPlay || 0 }, log: ['jump', rank ? `${rank}위` : `높이 ${j.high}%`], chron: rank === 1 ? ['jump', `점프 레이스 1위! (${j.n}명 중)`] : null };
   },
   // 2026-11-29 ⚔️ 채팅 배틀: 사우나에 있는 사람만 참가 · 취소 (보상 없음, 캐릭터는 안 바뀜)
   async '/api/battle/join'(c, b, at, out, env, user) {
@@ -1291,17 +1291,23 @@ const GAME = {
   },
   // 2026-12-12 사용자: 미니 게임 센터에서 누구나 빙고 레이스 · 넘버 러시를 엶 (2분 모집 · 5명 이상이면 시작 · 끝나고 1분 뒤부터 다시). 진행은 김치복 캐릭터 (관리자 열기와 같음)
   async '/api/mini/open'(c, b, at, out, env, user) {
-    const g = b.g === 'nr' ? 'nr' : 'bingo';
+    const g = b.g === 'nr' ? 'nr' : b.g === 'jump' ? 'jump' : 'bingo';   // 2026-12-13 점프 레이스도
     if (b._mo) return { mini: b._mo, log: ['mini', g] };   // 저장이 겹쳐 다시 불려도 두 번 열지 않게
-    {   // 2026-12-12 사용자: 빙고 레이스 · 넘버 러시 중 하나가 모집 · 진행 중이면 다른 것도 못 열고, 1분 쉬는 시간도 같이
-      const o = await (g === 'nr' ? quizDO(env).fetch('https://quiz/state') : nrDO(env).fetch('https://nr/state')).then(r => r.json()).catch(() => ({})), on = g === 'nr' ? '빙고 레이스' : '넘버 러시';
-      if (o.open || o.run) fail(400, `지금 ${on}가 진행 중이라 열 수 없어요`);
-      if (o.cd && Date.now() < o.cd) fail(400, `${Math.ceil((o.cd - Date.now()) / 1000)}초 뒤에 다시 열 수 있어요`);
+    {   // 2026-12-12 사용자: 빙고 레이스 · 넘버 러시 · 점프 레이스 중 하나가 모집 · 진행 중이면 다른 것도 못 열고, 1분 쉬는 시간도 같이
+      const ST = { bingo: [quizDO, 'quiz', '빙고 레이스'], nr: [nrDO, 'nr', '넘버 러시'], jump: [jumpDO, 'jump', '점프 레이스'] };
+      for (const k in ST) {
+        if (k === g) continue;
+        const [D, h, on] = ST[k], o = await D(env).fetch(`https://${h}/state`).then(r => r.json()).catch(() => ({}));
+        if (o.open || o.run) fail(400, `지금 ${on}가 진행 중이라 열 수 없어요`);
+        if (o.cd && Date.now() < o.cd) fail(400, `${Math.ceil((o.cd - Date.now()) / 1000)}초 뒤에 다시 열 수 있어요`);
+      }
     }
     const ku = await env.DB.prepare("SELECT c.* FROM characters c JOIN users u ON u.id = c.user_id WHERE u.nick = '김치복'").first(), host = ku ? { n: '김치복', ...lookRow(ku) } : null;
-    const res = await (g === 'nr' ? nrDO(env).fetch('https://nr/force', { method: 'POST', body: JSON.stringify({ host, pub: 1, by: user.nick }) }) : quizDO(env).fetch('https://quiz/force', { method: 'POST', body: JSON.stringify({ host, need: 1, pub: 1, by: user.nick }) }));
+    const res = await (g === 'nr' ? nrDO(env).fetch('https://nr/force', { method: 'POST', body: JSON.stringify({ host, pub: 1, by: user.nick }) })
+      : g === 'jump' ? jumpDO(env).fetch('https://jump/force', { method: 'POST', body: JSON.stringify({ pub: 1, by: user.nick }) })
+      : quizDO(env).fetch('https://quiz/force', { method: 'POST', body: JSON.stringify({ host, need: 1, pub: 1, by: user.nick }) }));
     const j = await res.json(); if (!res.ok) fail(400, j.error || '열 수 없어요');
-    await toRooms(env, { act: g === 'nr' ? 'nrush' : 'bingo', start: j.start, pub: 1, by: user.nick });
+    await toRooms(env, { act: g === 'nr' ? 'nrush' : g, start: j.start, pub: 1, by: user.nick });
     b._mo = { g, start: j.start };
     return { mini: b._mo, log: ['mini', g] };
   },

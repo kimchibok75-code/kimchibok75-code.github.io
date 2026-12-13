@@ -385,7 +385,7 @@ export class Town extends DurableObject {
     if (b.act === 'battle') this.all({ t: 'battle' });   // 2026-11-29 ⚔️ 채팅 배틀이 켜지거나 꺼짐 → 사우나 화면이 상태를 다시 봄
     if (b.act === 'nrush') this.all({ t: 'nrush', start: b.start, pub: b.pub ? 1 : 0, by: b.by || '' });
     if (b.act === 'minicancel') this.all({ t: 'minicancel', g: b.g, start: b.start, n: b.n | 0 });   // 2026-12-12 5명이 안 돼 취소   // 2026-12-11 넘버 러시 모집
-    if (b.act === 'jump') this.all({ t: 'jump', start: b.start });   // 2026-11-24 관리자가 점프 레이스를 엶   // 2026-11-21 관리자가 빙고를 엶   // 관리자가 레이드를 엶   // 마을 사건·공동 건설 소식
+    if (b.act === 'jump') this.all({ t: 'jump', start: b.start, pub: b.pub ? 1 : 0, by: b.by || '' });   // 2026-11-24 관리자가 점프 레이스를 엶   // 2026-11-21 관리자가 빙고를 엶   // 관리자가 레이드를 엶   // 마을 사건·공동 건설 소식
     if (b.act === 'maint') for (const w of this.members()) {   // 2026-11-20 점검 시작: 관리자가 아닌 사람은 모두 내보냄
       const a = this.info(w); if (a.adm || a.gone) continue;
       a.gone = true; this.save(w, a); this.send(w, { t: 'maint', msg: b.msg || MAINT_MSG }); try { w.close(4003, 'maint'); } catch {} this.all({ t: 'leave', id: a.id }, w);

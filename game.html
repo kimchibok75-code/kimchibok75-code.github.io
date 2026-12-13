@@ -438,7 +438,8 @@ body.nrushing .actpad, body.nrushing .rcol, body.nrushing #questBox, body.nrushi
 .nr-log span b { font-size: 10.5px; color: #8a6d3b; } .nr-log span.up { color: #1f8a50; } .nr-log span.dn { color: #c22e2e; } .nr-log span.gold { color: #b06a00; }
 .nr-ic { background: radial-gradient(circle at 35% 30%, #e7d4ff, #9b5cff) !important; color: #3a1a6a !important; }
 /* 2026-12-12 사용자: PC에서 넘버 러시 판이 휴대폰 크기(440px)로 작게 보임 → 화면 크기에 맞춰 키움 (판 모양은 그대로, transform 확대) */
-/* 2026-12-12 미니 게임 센터 빙고 · 넘버 러시 열기 */ .mg-card .mg-st { margin: 8px 0; font-size: 13px; font-weight: 800; color: #8a6d3b; } .mg-card .mg-st.on { color: #2e7d32; } #bgChip u, #nrChip u { text-decoration: none; font-weight: 900; color: #ffe08a; }
+/* 2026-12-13 모집 팝업 받지 않기 */ .bs-foot .mgp-off { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 8px; font-size: 12.5px; font-weight: 700; color: #6b6b6b; cursor: pointer; } .bs-foot .mgp-off input { width: 16px; height: 16px; margin: 0; }
+/* 2026-12-12 미니 게임 센터 빙고 · 넘버 러시 열기 */ .mg-card .mg-st { margin: 8px 0; font-size: 13px; font-weight: 800; color: #8a6d3b; } .mg-card .mg-st.on { color: #2e7d32; } #bgChip u, #nrChip u, #jpChip u { text-decoration: none; font-weight: 900; color: #ffe08a; }
 body.nrushing .app { grid-template-columns: minmax(0, 1fr) !important; }   /* 2026-12-12 PC: 넘버 러시 중 캐릭터창(#panel)을 숨기면 게임 화면이 캐릭터창 칸(340px)으로 밀려 들어가 휴대폰처럼 좁아졌음 → 한 칸으로 */
 @media (min-width: 761px) { .nrpanel { --nrz: 1.2; } }
 @media (min-width: 761px) and (min-height: 800px) { .nrpanel { --nrz: 1.35; } }
@@ -8714,6 +8715,11 @@ function rankHtml(title, sub, rows, empty) {
   const li = rows.map((w, i) => (i === mi && mi > 3 ? '<li class="gap">⋯</li>' : '') + `<li class="${i === mi ? 'me' : ''}${i >= 3 && i !== mi ? ' x' : ''}"><b>${bgRankTxt(w.r)}</b><span>${esc(w.n || '')}</span><small>${w.s || ''}</small></li>`).join('');
   return `<h4>${title} <small>${sub}</small></h4><ol>${li}</ol>${rows.length > 3 ? `<button type="button" class="bgr-more"><span class="o">▼ 전체 ${rows.length}명 보기</span><span class="c">▲ 접기</span></button>` : ''}`;
 }
+// 2026-12-13 사용자: 누가 연 미니 게임 모집도 레이드처럼 팝업 · 팝업 아래 '받지 않기' 체크 · 설정에서 다시 켬 (이 기기 localStorage cbt-minipop)
+const MGP = { on: (() => { try { return localStorage.getItem('cbt-minipop') !== '0'; } catch { return true; } })() };
+const mgpSet = on => { MGP.on = !!on; try { localStorage.setItem('cbt-minipop', on ? '1' : '0'); } catch {} };
+const mgpFoot = pub => pub ? `<label class="chk mgp-off"><input type="checkbox" id="mgpOff"> 게임 모집 알람 팝업 받지 않기</label>` : '';
+const mgpPop = () => MGP.on && !MGC.busy;   // 모집을 연 사람은 바로 참가되니 안 띄움
 async function bgCheck() {
   if (RDX() || !token || $('#app').hidden) return;
   let j; try { j = await api('/api/bingo'); } catch { return; }
@@ -8726,7 +8732,7 @@ async function bgCheck() {
   if (mine && j.open === mine) { BGQ.open = mine; BGQ.joined = j.joined; return bgChip(); }   // 이미 참여 신청함 (모집 중 새로 고침)
   if (!j.open || j.open <= j.now + 1500 || BGQ.asked === j.open) return;
   BGQ.asked = j.open; BGQ.open = j.open; BGQ.joined = j.joined || 0;
-  if (j.pub) { if (BGQ.ann !== j.open) { BGQ.ann = j.open; sfx('click'); miniAnn('bingo', j.by); } return bgChip(); }   // 2026-12-12 누가 연 것: 창 없이 채팅 안내 + 위쪽 칩
+  if (j.pub) { if (BGQ.ann !== j.open) { BGQ.ann = j.open; miniAnn('bingo', j.by); } if (!mgpPop()) { sfx('click'); return bgChip(); } sfx('alarm'); bgChip(); return bgSheet(); }   // 2026-12-13 누가 연 것도 팝업 (받지 않기면 채팅 안내 + 위쪽 칩만)
   sfx('alarm'); sysMsg('🎱 빙고 레이스 모집 중! 2분 안에 참여하세요'); bgChip(); bgSheet();
 }
 // 2026-11-27 레이스 로고 · 시작 · 끝 그림을 화면 가운데에 차례로 (누르기는 통과)
@@ -8753,7 +8759,7 @@ function bgSheet() {
         ${BGQ.pub ? `<span>🎱<b>1위 = 참가자 수 × 2 · 꼴찌 2개</b><small>${MINI_PUB.min}명 이상이면 시작해요 (지금 ${BGQ.joined}명)</small></span>` : '<span>🎱<b>1위 50 · 2위 40 · 3위 30개</b><small>11위부터 5개</small></span>'}
       </div>
       <ul class="rq-tips"><li>🔢 숫자가 하나씩 불려요. <b>내 판에 있으면 직접 눌러서</b> 지워요</li><li>🎯 ${BGQ.need === 3 ? '<b>세 줄</b>(가로·세로·대각선 아무거나)이 되면 바로 <b>3빙고!</b> 버튼' : '한 줄(가로·세로·대각선)이 되면 바로 <b>빙고!</b> 버튼'}. 누른 순서대로 순위예요</li><li>🟡 ${BGQ.pub ? `순위별 코인 · 1위 = 참가자 수 × 2, 한 등수마다 2개씩 적게, 꼴찌 2개 (빙고를 못 해도 2개)` : `순위별 코인 · 1~10위 ${RACE_RANK_COIN.join(' · ')}개, 11위부터 5개`}</li><li>⚠️ 줄이 모자란데 누르면 ${BINGO.penalty}초, 안 나온 숫자를 누르면 ${BINGO.markPen}초 동안 못 눌러요</li></ul>`,
-    foot: mine ? `<div class="bs-two">${bbtn('no', '닫기', '', { main: true })}</div>` : `<div class="bs-two">${bbtn('no', '나중에')}${bbtn('join', '🎱 참여하기', '하던 사냥·낚시는 멈춰요', { main: true })}</div>`,
+    foot: (mine ? `<div class="bs-two">${bbtn('no', '닫기', '', { main: true })}</div>` : `<div class="bs-two">${bbtn('no', '나중에')}${bbtn('join', '🎱 참여하기', '하던 사냥·낚시는 멈춰요', { main: true })}</div>`) + mgpFoot(BGQ.pub),
     ready: () => {
       clearInterval(BGQ.tick);
       BGQ.tick = setInterval(() => {
@@ -9055,7 +9061,7 @@ async function nrCheck() {
   if (mine && j.open === mine) { NRQ.open = mine; NRQ.joined = j.joined; return nrChip(); }
   if (!j.open || j.open <= j.now + 1500 || NRQ.asked === j.open) return;
   NRQ.asked = j.open; NRQ.open = j.open; NRQ.joined = j.joined || 0;
-  if (j.pub) { if (NRQ.ann !== j.open) { NRQ.ann = j.open; sfx('click'); miniAnn('nr', j.by); } return nrChip(); }   // 2026-12-12 누가 연 것: 창 없이 채팅 안내 + 위쪽 칩
+  if (j.pub) { if (NRQ.ann !== j.open) { NRQ.ann = j.open; miniAnn('nr', j.by); } if (!mgpPop()) { sfx('click'); return nrChip(); } sfx('alarm'); nrChip(); return nrSheet(); }   // 2026-12-13 누가 연 것도 팝업
   sfx('alarm'); sysMsg('🔢 넘버 러시 모집 중! 2분 안에 참여하세요'); nrChip(); nrSheet();
 }
 function nrSheet() {
@@ -9067,7 +9073,7 @@ function nrSheet() {
         <div class="rq-who"><b id="nrJoined">${NRQ.joined}명</b><span>참여 중</span><em>${mine ? '✅ 참여 신청 완료! 모집이 끝나면 넘버 러시 맵으로 가요' : '모두 같이 해요!'}</em></div></div>
       <div class="rq-rew">${NRQ.pub ? `<span>🟡<b>1위 = 참가자 수 × 2 · 꼴찌 2개</b><small>${MINI_PUB.min}명 이상이면 시작해요 (지금 ${NRQ.joined}명)</small></span>` : '<span>🟡<b>1위 50 · 2위 40 · 3위 30개</b><small>11위부터 5개</small></span>'}</div>
       <ul class="rq-tips"><li>🛡️ <b>안정</b>은 늘 오르고, 🎲 <b>모험</b>은 오르거나 내리고, 🔮 <b>운명</b>은 크게 흔들려요</li><li>🃏 라운드마다 고르고 <b>확정!</b> (${NR.pick}초 안에 안 고르면 안정)</li><li>🏁 10라운드: 점수를 지킬지, 운명에 맡길지</li></ul>`,
-    foot: mine ? `<div class="bs-two">${bbtn('no', '닫기', '', { main: true })}</div>` : `<div class="bs-two">${bbtn('no', '나중에')}${bbtn('join', '🔢 참여하기', '시작할 때 데려가요', { main: true })}</div>`,
+    foot: (mine ? `<div class="bs-two">${bbtn('no', '닫기', '', { main: true })}</div>` : `<div class="bs-two">${bbtn('no', '나중에')}${bbtn('join', '🔢 참여하기', '시작할 때 데려가요', { main: true })}</div>`) + mgpFoot(NRQ.pub),
     ready: () => {
       clearInterval(NRQ.tick);
       NRQ.tick = setInterval(() => {
@@ -9425,21 +9431,24 @@ function exitNr() { document.body.classList.remove('nrushing'); const el = $('#n
 // 관리자가 열면 2분 모집 → 참가자는 모집이 끝날 때 옆모습(2D) 점프 레이스로. 좌우 이동(PC 화살표 · 휴대폰 끌기) + 점프(점프 키 · 점프 버튼)만
 // 발판은 아래에서 위로만 막힘 (밑에서 뛰어 올라가 통과). 깃발에 닿으면 중간 지점, 깃발보다 JUMPMAP.fall 아래로 떨어지면 그 깃발로. 맨 위 왕관 발판 = 완주
 // RD = { jp: true, … } (레이드 자리를 같이 써서 사냥·낚시·저장 막기가 그대로 걸림). 보상 = 칭호 · 뱃지 (/api/jump/claim)
-const JPQ = { open: 0, joined: 0, busy: false, tick: null, asked: 0, end: 0, seed: 0 };
+const JPQ = { open: 0, joined: 0, busy: false, tick: null, asked: 0, end: 0, seed: 0, pub: 0, by: '', ann: 0 };
 const JP_TTL = '🦘 점프 레이스 모집! · ';
 const jpMine = () => { try { return +localStorage.getItem('cbt-jump') || 0; } catch { return 0; } };
 const jpSetMine = v => { try { v ? localStorage.setItem('cbt-jump', String(v)) : localStorage.removeItem('cbt-jump'); } catch {} };
 async function jpCheck() {
   if (RDX() || !token || $('#app').hidden) return;
   let j; try { j = await api('/api/jump'); } catch { return; }
-  RAIDQ.skew = j.now - Date.now(); JPQ.end = j.end || 0; if (j.seed) JPQ.seed = j.seed;
+  RAIDQ.skew = j.now - Date.now(); JPQ.end = j.end || 0; if (j.seed) JPQ.seed = j.seed; JPQ.pub = j.pub ? 1 : 0; JPQ.by = j.by || '';
   const mine = jpMine();
+  if (mine && j.cancel === mine) { jpSetMine(0); JPQ.open = 0; return jpChip(); }   // 2026-12-13 5명이 안 돼 취소
   if (mine && j.run === mine && srvNow() >= mine) return enterJump(mine);
   if (mine && j.last === mine) return jpClaim(mine);
   if (mine && j.run !== mine && j.last !== mine) jpSetMine(0);
   if (mine && j.open === mine) { JPQ.open = mine; JPQ.joined = j.joined; return jpChip(); }
   if (!j.open || j.open <= j.now + 1500 || JPQ.asked === j.open) return;
-  JPQ.asked = j.open; JPQ.open = j.open; JPQ.joined = j.joined || 0; sfx('alarm'); sysMsg('🦘 점프 레이스 모집 중! 2분 안에 참여하세요'); jpChip(); jpSheet();
+  JPQ.asked = j.open; JPQ.open = j.open; JPQ.joined = j.joined || 0;
+  if (j.pub) { if (JPQ.ann !== j.open) { JPQ.ann = j.open; miniAnn('jump', j.by); } if (!mgpPop()) { sfx('click'); return jpChip(); } sfx('alarm'); jpChip(); return jpSheet(); }   // 2026-12-13 미니 게임 센터에서 누가 연 것
+  sfx('alarm'); sysMsg('🦘 점프 레이스 모집 중! 2분 안에 참여하세요'); jpChip(); jpSheet();
 }
 function jpSheet() {
   racePre();
@@ -9449,9 +9458,9 @@ function jpSheet() {
     tag: '좌우로 움직이고 점프해서 맨 위 왕관까지!',
     body: `<img class="rq-logo" src="assets/img/town/race-jump.webp" alt="점프 레이스"><div class="rq-hero"><div class="rq-time"><b id="jpLeft">${left()}</b><small>초 남음</small></div>
         <div class="rq-who"><b id="jpJoined">${JPQ.joined}명</b><span>참여 중</span><em>${mine ? '✅ 참여 신청 완료! 모집이 끝나면 점프 레이스로 가요' : '모두 같이 해요!'}</em></div></div>
-      <div class="rq-rew"><span>🏁<b>먼저 오르면 순위</b><small>${JUMPMAP.time / 60}분 안에</small></span><span>💾<b>세이브 라인</b><small>선까지 오르면 저장</small></span><span class="sk">🟡<b>이벤트 코인</b><small>1위 50개 · 11위부터 5개</small></span></div>
-      <ul class="rq-tips"><li>⬅️➡️ ${PHONE ? '화면을 끌어서' : '화살표(A·D)로'} 좌우 이동 · ${PHONE ? '점프 버튼' : KN('jump') + ' 키'}로 점프 (공중에서 한 번 더 = 2단 점프)</li><li>🪜 발판은 밑에서 뛰어 올라가면 통과해요</li><li>🦔 가시 공 · 🐦 새에 닿으면 튕겨 나가요</li><li>💾 반짝이는 세이브 라인까지 올라가면 저장돼요. 많이 떨어지면 거기서 다시</li><li>🟡 순위별 코인 · 1~10위 ${RACE_RANK_COIN.join(' · ')}개, 11위부터 5개 · 미완주 5개</li><li>⏱ 1등이 도착하면 30초 뒤 끝나요</li></ul>`,
-    foot: (mine ? `<div class="bs-two">${bbtn('no', '닫기', '', { main: true })}</div>` : `<div class="bs-two">${bbtn('no', '나중에')}${bbtn('join', '🦘 참여하기', '하던 사냥·낚시는 멈춰요', { main: true })}</div>`) + (DEVB() ? `<div class="bs-two" style="margin-top:6px">${bbtn('now', '⚡ 바로 시작 (개발자)', '참여하고 3초 뒤 시작')}</div>` : ''),
+      <div class="rq-rew"><span>🏁<b>먼저 오르면 순위</b><small>${JUMPMAP.time / 60}분 안에</small></span><span>💾<b>세이브 라인</b><small>선까지 오르면 저장</small></span><span class="sk">🟡<b>이벤트 코인</b><small>${JPQ.pub ? `1위 = 참가자 수 × 2 · 꼴찌 2개 · ${MINI_PUB.min}명 이상이면 시작 (지금 ${JPQ.joined}명)` : '1위 50개 · 11위부터 5개'}</small></span></div>
+      <ul class="rq-tips"><li>⬅️➡️ ${PHONE ? '화면을 끌어서' : '화살표(A·D)로'} 좌우 이동 · ${PHONE ? '점프 버튼' : KN('jump') + ' 키'}로 점프 (공중에서 한 번 더 = 2단 점프)</li><li>🪜 발판은 밑에서 뛰어 올라가면 통과해요</li><li>🦔 가시 공 · 🐦 새에 닿으면 튕겨 나가요</li><li>💾 반짝이는 세이브 라인까지 올라가면 저장돼요. 많이 떨어지면 거기서 다시</li><li>🟡 ${JPQ.pub ? '순위별 코인 · 1위 = 참가자 수 × 2, 한 등수마다 2개씩 적게, 꼴찌 2개 (못 올라가도 2개)' : `순위별 코인 · 1~10위 ${RACE_RANK_COIN.join(' · ')}개, 11위부터 5개 · 미완주 5개`}</li><li>⏱ 1등이 도착하면 30초 뒤 끝나요</li></ul>`,
+    foot: (mine ? `<div class="bs-two">${bbtn('no', '닫기', '', { main: true })}</div>` : `<div class="bs-two">${bbtn('no', '나중에')}${bbtn('join', '🦘 참여하기', '하던 사냥·낚시는 멈춰요', { main: true })}</div>`) + mgpFoot(JPQ.pub) + (DEVB() ? `<div class="bs-two" style="margin-top:6px">${bbtn('now', '⚡ 바로 시작 (개발자)', '참여하고 3초 뒤 시작')}</div>` : ''),
     ready: () => { clearInterval(JPQ.tick); JPQ.tick = setInterval(() => { const b = document.getElementById('jpLeft'); if (!b || RD) return clearInterval(JPQ.tick); const l = left(); if (l <= 0) { clearInterval(JPQ.tick); closeModal(); return; } b.textContent = l; const jn = document.getElementById('jpJoined'); if (jn) jn.textContent = JPQ.joined + '명'; }, 250); },
   }, async x => { if (x === 'join') jpJoin(start); if (x === 'no') closeModal(); if (x === 'now') jpNow(start); });
 }
@@ -9463,11 +9472,12 @@ function jpChip() {
   const c = $('#jpChip'), start = JPQ.open, l = start ? Math.ceil((start - srvNow()) / 1000) : 0, mine = !!start && jpMine() === start;
   const on = start && l > 0 && !RDX();
   ttlMark(JP_TTL, on && !mine);
-  if (start && l <= 0 && !RD) { JPQ.open = 0; if (mine) enterJump(start); }
+  if (start && l <= 0 && !RD) { JPQ.open = 0; if (mine) { if (JPQ.pub) setTimeout(jpCheck, 1500); else enterJump(start); } }   // 누가 연 것은 5명이 찼는지 서버에 물어본 뒤
   if (!on) { c.hidden = true; return; }
-  const sig = `${l}|${JPQ.joined}|${mine}`; if (c.hidden || c.dataset.sig !== sig) { c.dataset.sig = sig; c.innerHTML = `점프 레이스 <b>${Math.floor(l / 60)}:${String(l % 60).padStart(2, '0')}</b> · ${mine ? '참여 완료' : JPQ.joined + '명'}`; } c.hidden = false;
+  const tm = `${Math.floor(l / 60)}:${String(l % 60).padStart(2, '0')}`;
+  const sig = `${l}|${JPQ.joined}|${mine}|${JPQ.pub}`; if (c.hidden || c.dataset.sig !== sig) { c.dataset.sig = sig; c.innerHTML = JPQ.pub ? `점프 레이스 <b>${tm}</b> · ${JPQ.joined}/${MINI_PUB.min}명 · ${mine ? '참가 완료' : '<u>눌러서 참가</u>'}` : `점프 레이스 <b>${tm}</b> · ${mine ? '참여 완료' : JPQ.joined + '명'}`; } c.hidden = false;
 }
-$('#jpChip').onclick = () => jpSheet();
+$('#jpChip').onclick = () => (JPQ.pub && JPQ.open && jpMine() !== JPQ.open ? jpJoin(JPQ.open) : jpSheet());   /* 2026-12-13 누가 연 것: 칩을 누르면 바로 참가 */
 setInterval(jpChip, 1000);
 setInterval(async () => { if (!JPQ.open || RD || SV.on || document.visibilityState !== 'visible') return; try { const j = await api('/api/jump'); if (j.open === JPQ.open) JPQ.joined = j.joined || 0; } catch {} }, 6000);
 async function jpJoin(start) {
@@ -17257,20 +17267,21 @@ const SOON = { petshop: '귀여운 펫을 만나고 데려갈 수 있는 펫샵�
 // ───────── 🎮 미니 게임 센터 (2026-12-06): 게임 목록 → 치복 서바이버즈 (assets/js/game-surv.js, 처음 들어갈 때 불러옴) ─────────
 // 서바이버즈는 화면 전체를 덮는 따로 노는 게임. 그동안 마을은 멈춤 (SURV.on: 그리기 · 화면 보호기 · 새 버전 새로 고침)
 // 2026-12-12 사용자: 21시 자동 빙고 대신 미니 게임 센터에서 누구나 빙고 레이스 · 넘버 러시 모집을 엶 (2분 모집 · 5명 이상이면 시작 · 끝나고 1분 뒤부터 다시)
-const MGC = { b: null, n: null, at: 0, busy: false, ld: 0 };
-async function miniLoad() { MGC.ld = Date.now(); try { const [b, n] = await Promise.all([api('/api/bingo'), api('/api/nrush')]); MGC.b = b; MGC.n = n; MGC.at = Date.now(); } catch {} }
-const MINI_NM = { bingo: '빙고 레이스', nr: '넘버 러시' };
+const MGC = { b: null, n: null, j: null, at: 0, busy: false, ld: 0 };
+async function miniLoad() { MGC.ld = Date.now(); try { const [b, n, jp] = await Promise.all([api('/api/bingo'), api('/api/nrush'), api('/api/jump')]); MGC.b = b; MGC.n = n; MGC.j = jp; MGC.at = Date.now(); } catch {} }
+const MINI_NM = { bingo: '빙고 레이스', nr: '넘버 러시', jump: '점프 레이스' }, MINI_IC = { bingo: '🎱', nr: '🔢', jump: '🦘' }, MINI_K = { bingo: 'b', nr: 'n', jump: 'j' };   // 2026-12-13 점프 레이스도
 function miniCard(g) {
-  const j = g === 'nr' ? MGC.n : MGC.b, o = g === 'nr' ? MGC.b : MGC.n, t = j ? j.now + (Date.now() - MGC.at) : 0, cd = Math.max(j?.cd || 0, o?.cd || 0);   /* 2026-12-12 두 게임이 쉬는 시간을 같이 씀 */
+  const j = MGC[MINI_K[g]], others = Object.keys(MINI_K).filter(k => k !== g), t = j ? j.now + (Date.now() - MGC.at) : 0, cd = Math.max(...Object.values(MINI_K).map(k => MGC[k]?.cd || 0));   /* 2026-12-12 세 게임이 쉬는 시간을 같이 씀 */
+  const busy = others.find(k => MGC[MINI_K[k]]?.open || MGC[MINI_K[k]]?.run);
   let st = '불러오는 중…', can = false;
   if (j) {
-    if (j.open && t < (g === 'nr' ? j.at || j.open : j.open)) st = `📣 모집 중이에요 · 위쪽 ${g === 'nr' ? '🔢' : '🎱'} 아이콘을 눌러 참가 신청하세요`;
+    if (j.open && t < (g === 'nr' ? j.at || j.open : j.open)) st = `📣 모집 중이에요 · 위쪽 ${MINI_IC[g]} 아이콘을 눌러 참가 신청하세요`;
     else if (j.run) st = '🎮 지금 게임이 진행 중이에요';
-    else if (o && (o.open || o.run)) st = `🔒 ${g === 'nr' ? '빙고 레이스' : '넘버 러시'}가 진행 중이라 열 수 없어요`;
+    else if (busy) st = `🔒 ${MINI_NM[busy]}가 진행 중이라 열 수 없어요`;
     else if (cd && t < cd) st = `⏳ ${Math.ceil((cd - t) / 1000)}초 뒤에 다시 열 수 있어요`;
     else { st = '누구나 모집을 열 수 있어요'; can = true; }
   }
-  const ic = g === 'nr' ? '🔢' : '🎱', d = g === 'nr' ? '카드를 골라 점수를 키우는 10라운드 승부' : '숫자가 불리면 내 판에서 지우고, 한 줄이 되면 빙고!';
+  const ic = MINI_IC[g], d = g === 'nr' ? '카드를 골라 점수를 키우는 10라운드 승부' : g === 'jump' ? '좌우로 움직이고 점프해서 맨 위 왕관까지 먼저 오르기!' : '숫자가 불리면 내 판에서 지우고, 한 줄이 되면 빙고!';
   return `<div class="bs-card mg-card"><h4>${ic} ${MINI_NM[g]}</h4><p class="muted">${d}</p>
     <p class="muted" style="font-size:12px">2분 모집 · ${MINI_PUB.min}명 이상이면 시작 (모자라면 취소) · 🟡 이벤트 코인 1위 = 참가자 수 × 2, 꼴찌 2개</p>
     <p class="mg-st${can ? ' on' : ''}">${st}</p>${bbtn('mo:' + g, `${ic} ${MINI_NM[g]} 모집 열기`, '', { wide: true, main: can, dis: !can })}</div>`;
@@ -17279,27 +17290,28 @@ function miniSheet(b, keep) {
   reopen = () => miniSheet(b, true);
   if (!keep || Date.now() - MGC.ld > 5000) miniLoad().then(() => { if (!modal.hidden && sheet.querySelector('.bs[data-b="minigame"]')) reopen?.(); });
   bsOpen(b, { tag: '친구들과 같이 하는 레이스와 혼자 즐기는 미니 게임을 모아 둔 곳이에요.', live: true,
-    body: `${miniCard('bingo')}${miniCard('nr')}
+    body: `${miniCard('bingo')}${miniCard('nr')}${miniCard('jump')}
       <div class="bs-card hero"><h4>⚔️ 치복 서바이버즈 <small style="font-weight:600;opacity:.7">(테스트)</small></h4><p class="muted">몰려오는 몬스터를 피해 다니며 15분을 버티고 최종 보스를 쓰러뜨려요. 공격은 저절로! 레벨이 오를 때마다 무기 12종 · 패시브 13종 중에서 골라 키우고, 엘리트 상자로 진화시켜요.</p><p class="muted" style="font-size:12px">맵 8곳 · 캐릭터 8명 · 난이도 3단계 · 랭킹 · 생존 휘장(서바이버즈 안에서만 써요)</p></div>`,
     foot: bbtn('surv', '⚔️ 치복 서바이버즈 시작', '', { wide: true, main: true }) }, a => { if (a === 'surv') survGo(); if (a?.startsWith?.('mo:')) miniOpen(a.slice(3)); }, keep);
 }
 async function miniOpen(g) {
   if (MGC.busy || RDX()) return;
-  if (!(await ask(`${MINI_NM[g]} 모집을 열까요? 2분 동안 모집하고, ${MINI_PUB.min}명 이상 모이면 시작해요. 연 사람은 바로 참가돼요.`, { title: `${g === 'nr' ? '🔢' : '🎱'} ${MINI_NM[g]} 열기`, ok: '모집 열기' }))) return;
+  if (!(await ask(`${MINI_NM[g]} 모집을 열까요? 2분 동안 모집하고, ${MINI_PUB.min}명 이상 모이면 시작해요. 연 사람은 바로 참가돼요.`, { title: `${MINI_IC[g]} ${MINI_NM[g]} 열기`, ok: '모집 열기' }))) return;
   MGC.busy = true;
   try {
     const j = await api('/api/mini/open', { g }); took(j);
-    const st = j.mini?.start; if (g === 'nr') { NRQ.pub = 1; await nrJoin(st); } else { BGQ.pub = 1; await bgJoin(st); }
+    const st = j.mini?.start; if (g === 'nr') { NRQ.pub = 1; await nrJoin(st); } else if (g === 'jump') { JPQ.pub = 1; JPQ.asked = st; JPQ.open = st; await jpJoin(st); } else { BGQ.pub = 1; await bgJoin(st); }
     await miniLoad(); if (!modal.hidden) reopen?.();
   } catch (x) { toastErr(x); await miniLoad(); if (!modal.hidden) reopen?.(); } finally { MGC.busy = false; }
 }
 function miniAnn(g, by) {
-  addChat({ sys: true, chat: true, cls: 'mgann', html: `${g === 'nr' ? '🔢' : '🎱'} ${by ? esc(by) + '님이 ' : ''}${MINI_NM[g]} 모집을 열었어요! 위쪽 ${g === 'nr' ? '🔢' : '🎱'} 아이콘을 눌러 참가 신청하세요 (2분 · ${MINI_PUB.min}명 이상 모이면 시작)` });   // 2026-12-12 사용자: 하늘 배경 + 파란 글씨
+  addChat({ sys: true, chat: true, cls: 'mgann', html: `${MINI_IC[g]} ${by ? esc(by) + '님이 ' : ''}${MINI_NM[g]} 모집을 열었어요! 위쪽 ${MINI_IC[g]} 아이콘을 눌러 참가 신청하세요 (2분 · ${MINI_PUB.min}명 이상 모이면 시작)` });   // 2026-12-12 사용자: 하늘 배경 + 파란 글씨
 }
 function miniCancel(m) {
-  const g = m.g === 'nr' ? 'nr' : 'bingo';
+  const g = m.g === 'nr' ? 'nr' : m.g === 'jump' ? 'jump' : 'bingo';
   chatSys(`😢 ${MINI_NM[g]} 참가자가 ${m.n | 0}명이라 취소됐어요 (${MINI_PUB.min}명 이상 필요) · 1분 뒤에 다시 열 수 있어요`);
   if (g === 'nr') { if (nrMine() === m.start) nrSetMine(0); if (NRQ.open === m.start) NRQ.open = 0; nrChip(); }
+  else if (g === 'jump') { if (jpMine() === m.start) jpSetMine(0); if (JPQ.open === m.start) JPQ.open = 0; jpChip(); }
   else { if (bgMine() === m.start) try { localStorage.removeItem('cbt-bingo'); } catch {} if (BGQ.open === m.start) BGQ.open = 0; bgChip(); }
 }
 async function survGo() {
@@ -21752,6 +21764,7 @@ const soundSetHtml = () => `<div class="sndset"><label>🔊 효과음 <input typ
   ${'wakeLock' in navigator ? `<label class="chk"><input type="checkbox" id="wakeOn" ${WAKE.on ? 'checked' : ''}> 📱 화면 꺼짐 방지</label>` : ''}
   ${ROT.can ? `<label class="chk"><input type="checkbox" id="rotOn" ${ROT.on ? 'checked' : ''}> 🔒 화면 회전 잠금</label>` : ''}
   ${navigator.maxTouchPoints > 0 ? `<label class="chk"><input type="checkbox" id="forceMOn" ${FORCE_M ? 'checked' : ''}> 📱 휴대폰 화면으로 보기 <small class="muted" style="display:block;font-size:11px;font-weight:600">세로인데 PC 화면으로 나오면 켜 주세요 · 화면 너비 ${innerWidth}${FORCE_M && innerWidth > 760 ? ' · 그래도 PC 화면이면 브라우저 메뉴(⋮)에서 「데스크톱 버전」을 꺼 주세요' : ''}</small></label>` : ''}
+  <label class="chk"><input type="checkbox" id="mgpOn" ${MGP.on ? 'checked' : ''}> <span>🎮 게임 모집 알람 팝업<small class="muted" style="display:block;font-weight:500">다른 사람이 미니 게임 센터에서 연 빙고 · 넘버 러시 · 점프 레이스 모집 창</small></span></label>
   <label class="chk"><input type="checkbox" id="sndMixOn" ${SND.mix ? 'checked' : ''}> <span>🎧 다른 앱 소리와 같이 듣기<small class="muted" style="display:block;font-weight:500">유튜브 창 모드 등이 안 멈춰요 (배경 음악 음질은 조금 낮아져요)</small></span></label></div>${gfxSetHtml()}`;
 // 2026-11-21 화면 꺼짐 방지 (사용자 요청: 휴대폰 크롬 앱이 화면이 꺼지면서 멈춤). 브라우저 Screen Wake Lock → 게임이 화면에 떠 있는 동안만, 다른 앱으로 가면 저절로 풀리고 돌아오면 다시 켬. 기본 켬, 이 기기에 기억 (localStorage cbt-wake)
 const WAKE = { on: (() => { try { return localStorage.getItem('cbt-wake') !== '0'; } catch { return true; } })(), lock: null, busy: false };
@@ -21784,6 +21797,7 @@ setTimeout(wakeSync, 1500);
 document.addEventListener('input', e => {
   if (e.target.id === 'rotOn') { ROT.on = e.target.checked; ROT.dir = ''; try { localStorage.setItem('cbt-rot', ROT.on ? '1' : '0'); } catch {} rotSync(); toast(ROT.on ? '🔒 지금 방향으로 화면 회전을 잠갔어요 (앱 · 전체 화면에서만 돼요)' : '🔓 화면 회전 잠금을 풀었어요'); return; }
   if (e.target.id === 'forceMOn') { try { localStorage.setItem('cbt-forcem', e.target.checked ? '1' : '0'); } catch {} toast('📱 화면을 다시 불러와요'); setTimeout(() => location.reload(), 600); return; }   // 2026-12-03 휴대폰 화면 강제
+  if (e.target.id === 'mgpOn' || e.target.id === 'mgpOff') { mgpSet(e.target.id === 'mgpOn' ? e.target.checked : !e.target.checked); toast(MGP.on ? '🎮 게임 모집 팝업을 다시 받아요' : '🎮 게임 모집 팝업을 안 띄워요 (채팅 안내 · 위쪽 아이콘은 그대로 · 설정에서 다시 켤 수 있어요)'); if (e.target.id === 'mgpOff' && !MGP.on) closeModal(); return; }   // 2026-12-13
   if (e.target.id === 'sndMixOn') { sndMix(e.target.checked); toast(SND.mix ? '🎧 다른 앱 소리와 같이 들어요 (배경 음악 음질이 조금 낮아져요)' : '🎧 게임 소리만 들어요'); return; }
   if (e.target.id === 'wakeOn') { WAKE.on = e.target.checked; try { localStorage.setItem('cbt-wake', WAKE.on ? '1' : '0'); } catch {} wakeSync(); toast(WAKE.on ? '📱 게임이 떠 있는 동안 화면이 안 꺼져요' : '📱 화면 꺼짐 방지를 껐어요'); return; }
 
@@ -22018,8 +22032,8 @@ function svStopQuiet() { if (!SV.on) return; SV.on = false; SV.quiet = false; cl
 function svRec() {
   const t = srvNow();
   if (RAIDQ.open && t < RAIDQ.open && RAIDQ.mine !== RAIDQ.open) return ['raid', RAIDQ.open, `${RB().i} ${RB().n} 레이드`, raidSheet];
-  if (BGQ.open && !BGQ.pub && t < BGQ.open && bgMine() !== BGQ.open) return ['bingo', BGQ.open, '🎱 빙고 레이스', bgSheet];   /* 누가 연 것(pub)은 창 없이 칩만 */
-  if (JPQ.open && t < JPQ.open && jpMine() !== JPQ.open) return ['jump', JPQ.open, '🦘 점프 레이스', jpSheet];
+  if (BGQ.open && (!BGQ.pub || MGP.on) && t < BGQ.open && bgMine() !== BGQ.open) return ['bingo', BGQ.open, '🎱 빙고 레이스', bgSheet];   /* 누가 연 것(pub)은 창 없이 칩만 */
+  if (JPQ.open && (!JPQ.pub || MGP.on) && t < JPQ.open && jpMine() !== JPQ.open) return ['jump', JPQ.open, '🦘 점프 레이스', jpSheet];
   if (JKQ.start && t < JKQ.start && jkMine() !== JKQ.start && !jkIsWin()) return ['jack', JKQ.start, '💰 잭팟 레이드', jkSheet];
   return null;
 }
@@ -24743,7 +24757,7 @@ function onNet(m) {
   else if (m.t === 'nrush') { NRQ.asked = 0; if (m.pub) { NRQ.ann = m.start; miniAnn('nr', m.by); } nrCheck(); }
   else if (m.t === 'minicancel') miniCancel(m);   // 2026-12-12   // 2026-12-11
   else if (m.t === 'battle') { if (btIn()) btPoll(true); }   // 2026-11-29 ⚔️ 채팅 배틀이 켜지거나 꺼짐
-  else if (m.t === 'jump') { JPQ.asked = 0; jpCheck(); }   // 2026-11-24 관리자가 점프 레이스를 엶   // 관리자가 빙고를 엶   // 관리자가 레이드를 엶
+  else if (m.t === 'jump') { JPQ.asked = 0; if (m.pub) { JPQ.ann = m.start; miniAnn('jump', m.by); } jpCheck(); }   // 2026-11-24 관리자가 점프 레이스를 엶   // 관리자가 빙고를 엶   // 관리자가 레이드를 엶
   else if (m.t === 'heist') heistMsg(m.h);   // 2026-11-26 분수 도둑 사건
   else if (m.t === 'brag') addChat({ sys: true, chat: true, other: true, brag: true, text: m.text });   // 2026-11-25 빨간 알림
   else if (m.t === 'notice') { setPin(m.text); if (!m.text) return; chatSys(`📢 공지: ${m.text}`); if (PHONE) toast(`📢 ${m.text}`); else showNotice(m.text); }
@@ -25922,7 +25936,7 @@ function hudDetailRefresh() {
   if (!chip.isConnected || !chip.getClientRects().length) return hudDetailClose();
   const details = hudEffectDetail(chip), text = $('#hudDetailText');
   if (text.dataset.details !== details) { text.dataset.details = details; text.innerHTML = details; }
-  const action = $('#hudDetailAction'), pubJoin = (chip.id === 'bgChip' && BGQ.pub && BGQ.open && bgMine() !== BGQ.open) || (chip.id === 'nrChip' && NRQ.pub && NRQ.open && nrMine() !== NRQ.open);
+  const action = $('#hudDetailAction'), pubJoin = (chip.id === 'bgChip' && BGQ.pub && BGQ.open && bgMine() !== BGQ.open) || (chip.id === 'nrChip' && NRQ.pub && NRQ.open && nrMine() !== NRQ.open) || (chip.id === 'jpChip' && JPQ.pub && JPQ.open && jpMine() !== JPQ.open);
   const label = pubJoin ? '✋ 참가 신청' : hudActions[chip.id];   /* 2026-12-12 미니 게임 센터에서 누가 연 것: 아이콘 → 참가 신청 */
   action.hidden = !label || (chip.id === 'foodChip' && !!(HT || RD));
   action.textContent = label || '';
