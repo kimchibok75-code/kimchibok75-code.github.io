@@ -21632,7 +21632,7 @@ let verNew = false, verTo = '';
 //   새로 고칠 때 주소 끝에 새 버전 표시(?v=)를 붙여 꼭 새 파일을 받게 하고, 다 열리면 주소에서 지움 (같은 버전으로 2분 안에 또 새로 고치지 않게 sessionStorage로 막음)
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(null, '', u.pathname + (u.search || '') + u.hash); } } catch {}
 async function checkVer() {
-  if (document.visibilityState !== 'visible') return;   // 2026-11-20 숨겨진 화면에서는 확인 안 함 (다시 볼 때 확인)
+  if (document.visibilityState !== 'visible' && !(SV.on && !SV.quiet)) return;   // 2026-11-20 숨겨진 화면에서는 확인 안 함 (다시 볼 때 확인) · 2026-12-13 사용자: 화면 보호기 중이면 숨겨져 있어도 확인해서 바로 새로 고침
   if (GAMEV.startsWith('__') || verNew) return;
   try {
     const v = (await (await fetch(`game-version.txt?t=${Date.now()}`, { cache: 'no-store' })).text()).trim();
@@ -21650,6 +21650,7 @@ function verReload() {   // 새 버전 표시를 붙여 새로 고침 (예전 �
 }
 function reloadSoon() {
   if (RD || HT?.ld || huntBusy || SURV.on) return setTimeout(reloadSoon, 5000);   /* 2026-12-06 미니 게임 중에도 끝난 뒤에 */   /* 2026-12-04 사용자: 전리품 던전은 끝나고 보상을 받은 뒤에 */
+  if (SV.on && !SV.quiet) return svReload();   // 2026-12-13 사용자: 화면 보호기 중(숨겨진 화면 포함)이면 알림 없이 바로 새로 고침 → 새 화면에서 보호기를 그대로 이어 감
   let el = $('#rlBox'); if (!el) { el = document.createElement('div'); el.id = 'rlBox'; el.setAttribute('role', 'alert'); document.body.append(el); }
   el.innerHTML = `<div class="rl-ic">🔄</div><div class="rl-tx"><b>게임이 새로 바뀌었어요!</b><span><em id="rlN">${RL_SEC}</em>초 뒤에 자동으로 새로 고침해요 · 위치·진행은 그대로예요</span><i class="rl-bar"><i id="rlBar"></i></i></div>`;   /* 2026-12-12 사용자: '지금 새로 고침' 버튼 없이 10초 뒤 꼭 새로 고침 */
   iconize(el); sfx('alarm');
@@ -22048,6 +22049,23 @@ function svRec() {
   if (JKQ.start && t < JKQ.start && jkMine() !== JKQ.start && !jkIsWin()) return ['jack', JKQ.start, '💰 잭팟 레이드', jkSheet];
   return null;
 }
+// 2026-12-13 사용자: 업데이트가 나오면 화면 보호기 중에도 바로 새로 고침. 서버 쪽 보호기 기록(life.sv)은 끝내지 않고 두었다가
+//   새 화면이 같은 종류로 다시 켜서 이어 감 (보상은 1분마다 서버가 넣으므로 그대로, 결과 창도 처음 켠 때부터 합계)
+const SV_RESUME = 'cbt-svresume';
+function svReload() {
+  try { sessionStorage.setItem(SV_RESUME, JSON.stringify({ k: SV.k, at: SV.at, hunt: SV.hunt, tix: SV.tix || 0, got: SV.got, hide: !!SV.byHide, t: Date.now() })); } catch {}
+  try { savePos(true); } catch {}
+  clearInterval(SV.beatT); clearInterval(SV.tick); SV.on = false;
+  setTimeout(verReload, 300);
+}
+function svResume() {
+  let r = null; try { r = JSON.parse(sessionStorage.getItem(SV_RESUME) || 'null'); sessionStorage.removeItem(SV_RESUME); } catch {}
+  if (!r || Date.now() - r.t > 180e3 || SV.on || RD || S.away || !token) return;
+  const k = HT ? 'hunt' : r.k === 'gather' ? 'idle' : r.k === 'life' && !AU.on ? 'idle' : r.k;
+  svStart(k);
+  if (SV.k === r.k || (r.k === 'gather' && SV.k === 'gather')) { SV.at = r.at; SV.hunt = r.hunt || SV.hunt; SV.tix = r.tix || 0; if (r.got) SV.got = r.got; svDraw(); }
+  SV.byHide = r.hide && document.visibilityState === 'hidden';
+}
 async function svWake() {
   if (!SV.on) return; SV.on = false; SV.byHide = false; SV.quiet = false; SV.wakeAt = performance.now(); netSend({ t: 'sv', on: 0 }); clearInterval(SV.beatT); clearInterval(SV.tick);
   const k = SV.k, h = { ...SV.hunt }, tix0 = SV.tix || 0; $('#saver').hidden = true; document.body.classList.remove('saver'); SV.input = performance.now();
@@ -22078,7 +22096,7 @@ function enterTown(first) {
   if (!me.terms) termsGateShow();   // 2026-12-04 최초 동의
   if (CL_OPEN) api('/api/claude').then(j => { CLD.on = !!j?.on; }).catch(() => {});   // 2026-11-25 🌱 클로드 켜짐 여부
   bgm('town');   // first: 방금 받은 /api/me 결과 (자리 비운 동안 결과가 들어 있을 수 있음)
-  setTimeout(() => { raidWatch(); raidCheck(); bgCheck(); nrCheck(); jkCheck(); jpCheck(); gdRecover(); heistInit(); setTimeout(saResume, 1200); mdLoad(); setInterval(mdLoad, 5 * 60e3); }, 1500);   // 30분마다 레이드
+  setTimeout(() => { raidWatch(); raidCheck(); bgCheck(); nrCheck(); jkCheck(); jpCheck(); gdRecover(); heistInit(); setTimeout(saResume, 1200); setTimeout(svResume, 1500); mdLoad(); setInterval(mdLoad, 5 * 60e3); }, 1500);   // 30분마다 레이드
   $('#gate').hidden = true; $('#app').hidden = false; void checkGuildNotice(true); lastSaved = `${Math.round(me.x)},${Math.round(me.y)}`;
   setTimeout(() => {
     resize(); me.hp = Math.min(me.hp, derive().maxHp); syncMe();
