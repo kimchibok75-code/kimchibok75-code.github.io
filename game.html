@@ -23600,7 +23600,7 @@ const PET_ART_REQ = {}, petArtLoad = a => { if (!PET_ART_REQ[a]) { PET_ART_REQ[a
 function drawPetArt(g, L, pose, x, y, h, t, dir, mv, z = 0) {
   if (!ART[`${L.art}-idle`]) { petArtLoad(L.art); return PET_ART_REQ[L.art] === 1; }   /* 2026-12-12 치와와 말고 다른 견종은 처음 그릴 때 불러옴 (불러오는 동안은 안 그림) */
   const im = ART[`${L.art}-${pose}`] || ART[`${L.art}-idle`]; if (!im) return false;
-  const k = h * 1.08 / 180 * 180 / Math.max(180, ART[`${L.art}-idle`]?.height || 180), w = im.width * k, hh = im.height * k, bob = mv && !z ? Math.abs(Math.sin(t * 11)) * 2.4 * (h / 30) : 0, br = pose === 'sleep' || pose === 'sleepy' ? Math.sin(t * 1.6) * .018 : 0;
+  const k = h * 1.08 / 180 * 180 / Math.max(180, ART[`${L.art}-idle`]?.height || 180) * (L.sc || 1),   /* 2026-12-13 sc = 외형마다 크기 (고양이는 판이 커서 조금 줄임) */ w = im.width * k, hh = im.height * k, bob = mv && !z ? Math.abs(Math.sin(t * 11)) * 2.4 * (h / 30) : 0, br = pose === 'sleep' || pose === 'sleepy' ? Math.sin(t * 1.6) * .018 : 0;
   g.save(); g.translate(x, y);
   g.fillStyle = 'rgba(0,0,0,.2)'; const sr = Math.max(.45, 1 - z / 60); g.beginPath(); g.ellipse(0, 0, w * .34 * sr, w * .08 * sr, 0, 0, 7); g.fill();
   g.translate(0, -z - bob); g.scale((dir < 0 ? -1 : 1), 1 + br); inkImage(g, im, -w / 2, -hh, w, hh, 1.6);   /* 2026-12-11 사용자: 테두리 더 두껍게 (다른 그림처럼 화면 크기로 둘레를 따라 그림) */
