@@ -3,9 +3,9 @@
 //   body = 탑 (1~3층이 보이고 위로 끌어 올려 위층 구경) + 고른 층 정보 / foot(정비하기 · 시작 · 랭킹 · 나가기)는 game.html이 bbtn으로
 // 층 고르기 · 스크롤 · 강화 고르기 층(layer)은 이 파일이 팝업 안에서 바로 처리 (팝업을 다시 그리지 않아 스크롤이 그대로)
 // 규칙(층 유형 · 강화 선택지 · 시즌 배치)은 game-tower-rules.js — 서버와 같이 쓸 파일
-import { TOWER, TOWER_TYPES, TOWER_GRADES, TOWER_BUFF_BY, towerBuffTxt, towerSeasonEnd, towerFloor, towerPicks, towerFix, towerNext, towerCanStart, towerMonName } from './game-tower-rules.js';
+import { TOWER, TOWER_TYPES, TOWER_GRADES, TOWER_BUFF_BY, towerBuffTxt, towerSeasonEnd, towerFloor, towerPicks, towerFix, towerNext, towerCanStart, towerMonName, towerSpec, towerDerive } from './game-tower-rules.js';
 import { RAID_BOSS } from './game-rules.js';
-export { TOWER, towerNext, towerCanStart };
+export { TOWER, towerNext, towerCanStart, towerSpec, towerDerive, towerBuffTxt };
 
 const IMG = 'assets/img/town/';
 const RAID_IMG = { rdragon: 'd-head', ogre: 'og-head', lich: 'lk-head', mirror: 'mw-idle' };
@@ -102,7 +102,7 @@ function pickDo(el, T, h, i) {
   const o = T.pk?.ops[i]; if (!o) return;
   h.sfx?.('click');
   if (T.pk.dev) { h.toast?.(`🧪 미리 보기: ${towerBuffTxt(o.id, o.g)} (저장 안 함)`); return pickClose(el); }
-  h.toast?.('🚧 강화 저장은 준비 중이에요');
+  if (T.pk.busy) return; T.pk.busy = true; Promise.resolve(h.pick?.(T.pk.fl, i)).then(ok => { if (T.pk) T.pk.busy = false; if (ok) pickClose(el); });   // 2026-12-13 서버에 저장 (game.html towerSheet)
 }
 function pickClose(el) { const L = el.querySelector('.tw-layer'); L.hidden = true; L.innerHTML = ''; }
 

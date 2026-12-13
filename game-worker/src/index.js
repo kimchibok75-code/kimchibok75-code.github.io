@@ -10,6 +10,7 @@ import { MIRROR_FROM, FOOD_BY, foodTake, GOLD_IN, GOLD_OUT, gearLvNeed, lureFish
 import { inGatherArea, gatherAreaTime, gatherAreaLeaveAll, gatherExtend } from './gather-area.js';
 import { isSolid, NODES, gatherNode, BACK, tileAt, WATER, waterIn, seaAt, shadowAt, FSHADOW, GATHER_AREAS, SUN_PLOTS } from '../../assets/js/game-map.js';
 import { canHouseD } from '../../assets/js/game-dong.js';
+import { TOWER, towerFix, towerSpec, towerPicks, towerDerive, towerRew } from '../../assets/js/game-tower-rules.js';   // 2026-12-13 🗼 무한의 탑 실제 전투
 import { marketResaleReview } from './market-review.js';
 import { guildBoard, guildAction, guildHistory, guildNotice, guildPrice } from './guild.js';
 import { mkListH, mkCancelH, mkRepriceH, mkBuyH, mkClaimH, mkDevItemH, mkBrowse, mkMine, mkStats, mkRecentTrades, mkRecentUnitPrice, mkTick, mkSettings, mkSettingsSave, mkRestoreBlock, MK_GUARD_MSG, mkBrowseReset } from './market.js';   // 2026-11-25 경매장 (생활 3단계)
@@ -61,7 +62,7 @@ const quizDO = env => env.QUIZ.get(env.QUIZ.idFromName('main'));   // 2026-11-21
 
 const ORIGINS = ['https://kimchibok.pages.dev', 'https://kimchibok75-code.github.io', 'https://kimchibok.com', 'https://www.kimchibok.com', 'http://localhost:5173', 'http://127.0.0.1:5173'];
 // 2026-12-04 사용자: 동의 전에는 '새로 시작하는 것'만 막음 (사냥 · 자동 생활 · 화면 보호기 · 전리품 던전 마무리처럼 이미 하던 것은 그대로)
-const TERMS_BLOCK = new Set(['/api/hunt/start', '/api/ldg/run', '/api/raid/join', '/api/bingo/join', '/api/nrush/join', '/api/mini/open', '/api/jump/join', '/api/jack/join', '/api/gdg/run', '/api/gdg/sweep', '/api/sauna/enter', '/api/gacha/pull', '/api/skill/pull', '/api/enhance', '/api/wish', '/api/house/build', '/api/guild/post']);
+const TERMS_BLOCK = new Set(['/api/hunt/start', '/api/tower/start', '/api/ldg/run', '/api/raid/join', '/api/bingo/join', '/api/nrush/join', '/api/mini/open', '/api/jump/join', '/api/jack/join', '/api/gdg/run', '/api/gdg/sweep', '/api/sauna/enter', '/api/gacha/pull', '/api/skill/pull', '/api/enhance', '/api/wish', '/api/house/build', '/api/guild/post']);
 const TERMS_VER = '2026-12-04';   // 2026-12-04 사용자: 최초 동의(팬 게임 · 언제든 사라질 수 있음 · 불합리하게 느껴지는 패치) — 가입 때 받고, 예전 유저는 시작할 때 한 번 (users.terms)
 // 예전 판: '2026-11-18'   // 가입 안내(개인 팬 게임·수익 없음·언제든 바뀜·운영 미흡) 판. 화면 game.html의 TERMS_VER와 같게
 const PBKDF2_ITER = 30000;            // 비밀번호 해시 반복 횟수 (무료 요금제 CPU 한도 안에서)
@@ -782,6 +783,8 @@ const saTick = (c, at) => { const s = c.life.sau; if (!s) return 0; const add = 
   const e = progressRewardXp(c, 'sauna', add / (60 * SAUNA.expDiv)); if (e > 0) { const x = giveExp(c, e); if (x.gold) s.gold = (s.gold || 0) + x.gold; else s.exp += e; }   /* 2026-11-28 최고 레벨이면 골드 */ if (!s.got && s.sec >= SAUNA.buffSec) s.got = 1; return e; };
 const saBuff = (c, from) => { c.life.sauB = Math.max(c.life.sauB || 0, from + SAUNA.buffMin * 60e3); cntAdd(c, 'saunaBuff'); };   // 겹치지 않음: 더 늦게 끝나는 쪽 하나만
 const saStale = (c, at) => { const s = c.life.sau; if (s && at - s.last > SAUNA.gap * 1000) { if (s.got) saBuff(c, s.last); delete c.life.sau; } };
+const towerSt = (c, at) => { const st = towerFix(c.life.tower, at); if (c.life.tower?.cur && c.life.tower.s === st.s) st.cur = c.life.tower.cur; return st; };   // 2026-12-13 시즌이 바뀌면 처음부터
+function towerGate(c) { if (TOWER.admin && !c._adm) fail(403, '무한의 탑은 준비 중이에요'); if (c.lv < TOWER.minLv) fail(400, `Lv.${TOWER.minLv}부터 도전할 수 있어요`); }
 const townOnly = c => { if (c.hunt) fail(400, '사냥 중에는 할 수 없어요. 마을로 돌아온 뒤에 해 주세요'); };
 const petGate = c => { if (!petOk(c, c._adm)) fail(403, PET.dev && !c._adm ? '펫샵은 아직 준비 중이에요' : `펫샵은 Lv.${PET.lv} 또는 생활 레벨 합 ${PET.life}부터 쓸 수 있어요`); const p = petLooksFix(c.life.pet ||= petNew()); for (const k of ['has']) if (!Array.isArray(p[k])) p[k] = []; petFix(p); p.bf ||= {}; return p; };
 const petWear = (p, id, at) => { if (p.cur !== id) { petTick(p, at); p.cur = id; p.abAt = at; } };
@@ -1536,6 +1539,48 @@ const GAME = {
     const g = gdgTicket(c, at); if (!g.best) fail(400, '아직 다 물리친 스테이지가 없어요. 먼저 한 번 도전해 주세요');
     const gold = gdgSweep(g.best); g.n--; c.gold += gold; cntAdd(c, 'gdgG', gold);
     return { gdgSweep: { gold, best: g.best, left: g.n }, log: ['gdg-sweep', `${g.best}단계 +${gold}`] };
+  },
+  // ═════ 2026-12-13 🗼 무한의 탑 (관리자만 = TOWER.admin): 시작 → 화면에서 싸움 → 끝 (깼으면 강화 고르기 차례) ═════
+  //   저장 life.tower = { s 시즌, f 깬 층, pick 고를 차례인 층, b: [[강화 id, 등급]…], cur: {fl, at, dps} 진행 중 }
+  '/api/tower/start'(c, b, at) {
+    towerGate(c); townOnly(c); if (c.jobAt) fail(400, '카페 알바 중에는 들어갈 수 없어요');
+    if (!c.equip?.[c.cls || 'sword']) fail(400, '무기를 끼지 않아 공격할 수 없어요. 캐릭터창 → 장비에서 무기를 끼워 주세요');
+    const st = towerSt(c, at), fl = Math.floor(+b.fl || 0);
+    if (st.pick) fail(400, '먼저 강화를 골라 주세요');
+    if (fl !== st.f + 1) fail(400, `지금은 ${st.f + 1}층에 도전할 수 있어요`);
+    const D = towerDerive(c, st); st.cur = { fl, at, dps: Math.round(raidDps(D) * 100) / 100 }; c.life.tower = st; cntAdd(c, 'twRun');
+    return { twRun: { fl, start: at, hp0: D.maxHp }, tower: st, log: ['tower', `${fl}층 시작`] };
+  },
+  // 끝: ok = 화면에서 목표를 다 이룸. 서버는 그 층 몬스터 체력 합을 낼 수 있을 만큼 시간이 흘렀는지만 확인 (황금 던전과 같은 방식)
+  '/api/tower/end'(c, b, at) {
+    const st = towerSt(c, at), cur = st.cur; if (!cur || at - cur.at > 900e3) { delete st.cur; c.life.tower = st; fail(400, '진행 중인 무한의 탑 층이 없어요'); }
+    const sp = towerSpec(st.s, cur.fl), sec = (at - cur.at) / 1000 - TOWER.intro, need = sp.total / Math.max(1, cur.dps * TOWER.capK);
+    const pu = b.pots && typeof b.pots === 'object' ? b.pots : {}; for (const k of Object.keys(POTS)) { const n = Math.max(0, Math.min(c.pots?.[k] || 0, Math.floor(+pu[k] || 0), 300)); if (n) c.pots[k] -= n; }   // 탑에서 마신 물약
+    const ok = !!b.ok && sec >= need - 1 && sec <= sp.dur + 20; delete st.cur;
+    let rew = null;
+    if (ok) {
+      st.f = cur.fl; st.pick = cur.fl; rew = towerRew(cur.fl);
+      if (rew.gold) { c.gold += rew.gold; cntAdd(c, 'twG', rew.gold); }
+      if (rew.shard) c.life.shard = (c.life.shard || 0) + rew.shard;
+      if (rew.rs3) { const R = c.life.rsc ||= {}; R[3] = (R[3] || 0) + rew.rs3; }
+      c.life.twBest = Math.max(c.life.twBest || 0, cur.fl); cntAdd(c, 'twClear');
+    }
+    c.life.tower = st;
+    return { twEnd: { fl: cur.fl, ok, sec: Math.round(sec), rew, why: b.ok && !ok ? '너무 빨리 끝나 서버 확인에 실패했어요' : '' }, tower: st, log: ['tower', `${cur.fl}층 ${ok ? '클리어' : '실패'}`] };
+  },
+  '/api/tower/pick'(c, b, at) {
+    towerGate(c); const st = towerSt(c, at), fl = Math.floor(+b.fl || 0), i = Math.floor(+b.i);
+    if (!st.pick || st.pick !== fl) fail(400, '고를 강화가 없어요');
+    const o = towerPicks(st.s, fl)[i]; if (!o) fail(400, '잘못된 선택이에요');
+    st.b = [...st.b, [o.id, o.g]]; st.pick = 0; c.life.tower = st;
+    return { tower: st, log: ['tower', `${fl}층 강화 ${o.id} ${o.g}`] };
+  },
+  '/api/tower/dev'(c, b, at) {   // 관리자 시험: 기록 지우기 · 층 정하기
+    if (!c._adm) fail(403, '관리자만 쓸 수 있어요');
+    const st = towerSt(c, at); delete st.cur;
+    if (b.reset) { st.f = 0; st.pick = 0; st.b = []; }
+    if (b.f != null) { st.f = Math.max(0, Math.min(999, Math.floor(+b.f) || 0)); st.pick = 0; }
+    c.life.tower = st; return { tower: st };
   },
   // ═════ 2026-12-04 🪞 거울 마녀 스킨: 거울 조각(life.mws) 1개로 사기 · 옵션 바꾸기(고르기) · 강화 ═════
   '/api/mw/buy'(c, b) {
