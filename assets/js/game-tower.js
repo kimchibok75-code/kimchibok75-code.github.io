@@ -116,29 +116,26 @@ export function twCss() {
   background:radial-gradient(circle at 20% 15%,rgba(255,255,255,.7) 0 1px,transparent 2px),radial-gradient(circle at 70% 40%,rgba(255,255,255,.5) 0 1px,transparent 2px),radial-gradient(circle at 40% 70%,rgba(255,255,255,.4) 0 1px,transparent 2px),linear-gradient(#1b1640,#3a2f6e 55%,#7b6aa8);
   background-size:120px 140px,90px 110px,150px 170px,100% 100%;background-attachment:local;box-shadow:inset 0 0 0 2px rgba(0,0,0,.15)}
 .bs.tw .tw-view::-webkit-scrollbar{display:none}
-.bs.tw .tw-col{width:min(84%,340px);margin:0 auto;display:flex;flex-direction:column}
+.bs.tw .tw-col{width:min(92%,380px);margin:0 auto;display:flex;flex-direction:column}
 .bs.tw .tw-cap{position:relative;height:110px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;color:#fff;padding-bottom:8px}
 .bs.tw .tw-cap i{position:absolute;bottom:0;left:50%;transform:translateX(-50%);border-left:80px solid transparent;border-right:80px solid transparent;border-bottom:84px solid #5b4b86}
 .bs.tw .tw-cap span{position:relative;font-size:28px;font-weight:900;color:#ffe68a;text-shadow:0 0 12px #ffcc33,0 2px 0 #000}
 .bs.tw .tw-cap small{position:relative;font-size:10px;opacity:.85}
-.bs.tw .tw-fl{position:relative;height:var(--fh,110px);border:0;padding:0 6px;cursor:pointer;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:4px;font:inherit;color:#fff;min-height:0;
-  background:repeating-linear-gradient(0deg,transparent 0 20px,rgba(0,0,0,.22) 20px 22px),repeating-linear-gradient(90deg,transparent 0 42px,rgba(0,0,0,.14) 42px 44px),linear-gradient(90deg,#4d4370,#6b5f96 30%,#776ba3 55%,#544a7c);
-  box-shadow:inset 0 -5px 0 rgba(0,0,0,.35),inset 0 3px 0 rgba(255,255,255,.12);border-left:5px solid #3a3159;border-right:5px solid #3a3159;border-radius:0}
-.bs.tw .tw-fl::after{content:"";position:absolute;left:-9px;right:-9px;bottom:-3px;height:8px;background:#3a3159;border-radius:3px;z-index:1}
-.bs.tw .tw-fl.raid{background:repeating-linear-gradient(0deg,transparent 0 20px,rgba(0,0,0,.25) 20px 22px),linear-gradient(90deg,#6e2a2a,#a8443a 40%,#b8503f 60%,#6e2a2a);border-color:#4a1a1a}
-.bs.tw .tw-fl.raid::after{background:#4a1a1a}
-.bs.tw .tw-fl.done{filter:saturate(.45) brightness(.82)}
-.bs.tw .tw-fl.cur{box-shadow:inset 0 -5px 0 rgba(0,0,0,.35),inset 0 0 0 3px #ffd84a,0 0 18px rgba(255,216,74,.55)}
+.bs.tw .tw-fl{position:relative;height:auto;aspect-ratio:720/331;border:0;padding:0 8% 6.5%;cursor:pointer;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:4px;font:inherit;color:#fff;min-height:0;background:none;margin-top:-3px}   /* 2026-12-13 사용자 그림: 한 층 = tw-floor.webp */
+.bs.tw .tw-fl::before{content:"";position:absolute;inset:0;background:url(${IMG}tw-floor.webp) center/100% 100% no-repeat;pointer-events:none}
+.bs.tw .tw-fl.raid::after{content:"";position:absolute;inset:0;background:#d23a2e;mix-blend-mode:multiply;opacity:.55;pointer-events:none;-webkit-mask:url(${IMG}tw-floor.webp) center/100% 100% no-repeat;mask:url(${IMG}tw-floor.webp) center/100% 100% no-repeat}   /* 레이드 층 = 붉게 */
+.bs.tw .tw-fl.done::before{filter:saturate(.45) brightness(.82)}
+.bs.tw .tw-fl.cur::before{filter:drop-shadow(0 0 3px #ffd84a) drop-shadow(0 0 8px rgba(255,216,74,.8))}
 .bs.tw .tw-fl.sel .tw-mid{background:rgba(255,216,74,.96);color:#3a2a00}
-.bs.tw .tw-mid{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;padding:5px 9px;border-radius:11px;background:rgba(20,14,40,.75);min-width:76px}
-.bs.tw .tw-mid b{font-size:19px;font-weight:900;line-height:1.05}.bs.tw .tw-mid small{font-size:10.5px;opacity:.92;white-space:nowrap}
+.bs.tw .tw-mid{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;padding:3px 8px;border-radius:10px;background:rgba(20,14,40,.78);min-width:64px;margin-bottom:2%}
+.bs.tw .tw-mid b{font-size:17px;font-weight:900;line-height:1.05}.bs.tw .tw-mid small{font-size:10.5px;opacity:.92;white-space:nowrap}
 .bs.tw .tw-mid em{font-style:normal;font-size:10.5px;font-weight:800;color:#9ef0a2}.bs.tw .tw-mid em.now{color:#ffd84a}.bs.tw .tw-fl.sel .tw-mid em{color:#7a4d00}
-.bs.tw .tw-bub{position:relative;z-index:2;justify-self:center;display:flex;align-items:center;justify-content:center;gap:2px;height:min(78%,70px);aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 3px 0 rgba(0,0,0,.3)}
+.bs.tw .tw-bub{position:relative;z-index:2;justify-self:center;display:flex;align-items:center;justify-content:center;gap:2px;height:min(36%,56px);margin-bottom:9%;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 3px 0 rgba(0,0,0,.3)}
 .bs.tw .tw-bub.rew{border-radius:14px;background:rgba(255,244,214,.95)}
 .bs.tw .tw-bub img{max-width:78%;max-height:78%;object-fit:contain;filter:drop-shadow(0 1px 0 #000) drop-shadow(0 -1px 0 #000) drop-shadow(1px 0 0 #000) drop-shadow(-1px 0 0 #000)}
 .bs.tw .tw-bub.rew img{max-width:46%;max-height:62%}.bs.tw .tw-bub.rew img:only-child{max-width:70%;max-height:70%}
-.bs.tw .tw-base{height:64px;background:linear-gradient(#5b4f86 0 44px,#4f8a45 44px);margin:0 -22px;display:flex;justify-content:center}
-.bs.tw .tw-door{width:46px;height:42px;margin-top:2px;border-radius:23px 23px 0 0;background:linear-gradient(#2a1d10,#4a3018);box-shadow:inset 0 0 0 4px #8a6a3a}
+.bs.tw .tw-base{height:28px;margin:-6px -40px 0;background:linear-gradient(#5f9f52,#4a8240);border-radius:50% 50% 0 0 / 14px 14px 0 0}   /* 2026-12-13 층 그림에 문이 있어서 바닥은 풀밭만 */
+.bs.tw .tw-door{display:none}
 .bs.tw .tw-info{margin-top:10px;background:#fff;border:2px solid #e7d9bd;border-radius:14px;padding:10px}
 .bs.tw .tw-ih{display:flex;align-items:center;gap:8px}.bs.tw .tw-ih>b{font-size:19px;font-weight:900}
 .bs.tw .tw-type{font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;background:#ece6ff;color:#4a3a8a}.bs.tw .tw-type.raid{background:#ffe3df;color:#a8312a}
