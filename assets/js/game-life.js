@@ -51,6 +51,13 @@ export function lifeState(c) {
   return out;
 }
 export const lifeSum = c => lifeState(c).sum;
+// 2026-12-13 사용자: 전용 채집 구역은 그 분야 생활 Lv.20부터 (작은 숲 = 벌목 · 바위 골짜기 = 채광 · 강바만 = 낚시 · 따듯밭 = 농사)
+export const GATHER_AREA_LV = 20, GATHER_AREA_SK = { tree: 'wood', rock: 'mine', fish: 'fish', farm: 'farm' };
+export const gatherAreaReq = (c, a) => { const sk = GATHER_AREA_SK[a?.kind] || 'wood', lv = lifeState(c)[sk]?.lv || 0; return { sk, lv, need: GATHER_AREA_LV, ok: lv >= GATHER_AREA_LV, n: LIFE_INFO[sk].n }; };
+// 2026-12-13 사용자: 경매장 · 모험가 길드는 사냥 Lv.100 또는 통합 생활 레벨(분야 레벨 합) 100부터
+export const PRO_GATE = { lv: 100, life: 100 };
+export const proOk = c => (c?.lv | 0) >= PRO_GATE.lv || lifeSum(c) >= PRO_GATE.life;
+export const proTxt = c => `사냥 Lv.${PRO_GATE.lv} 또는 통합 생활 레벨 ${PRO_GATE.life}부터 쓸 수 있어요 (지금 사냥 Lv.${c?.lv | 0} · 생활 ${lifeSum(c)})`;
 
 // 생활 경험치 보너스 (%) — 출처별로 나눔 (2026-12-02 사용자: 머리 위 'XP 고정+기간제' · 생활 탭 효과 상세)
 //   perm 고정 = 생활 도구 스킨 · 장신구 · 가구 · 미식 · 칭호 · 도감 / timed 기간제 = 분수 버프(경험치 · 무지개 · 황금기) · 분수의 축복 · 경험치 쿠폰 · 요리
@@ -270,7 +277,7 @@ export function nodeKind(c, uid, node, wind = gatherWind(Date.now())) {   // nod
   const sk = node.k === 'tree' ? 'wood' : 'mine', lv = lifeState(c)[sk].lv, cy = Math.floor(c?.life?.ncy?.[node.i] || 0);
   return pickOdds(nodeOdds(node.k, lv, nodeRareW(c, node.k), wind * (node.rareMul || 1) * nodeBuf(c)), rand01(`${uid}|n${node.i}|${cy}`));   // 2026-11-25 장신구 희귀 가중치 (도구와 합쳐 +50%까지)
 }
-export const nodeBuf = c => 1 + (buffFx(c || {}).nodeRare || 0) / 100;
+export const nodeBuf = c => (1 + (buffFx(c || {}).nodeRare || 0) / 100) * (1 + (petFx(c || {}).nodeRare || 0) / 100);   // 2026-12-13 펫 능력 고급 채집물 확률
 // 2026-12-09 사용자: 🍀 대박이면 자원 두 배에 더해 고급 채집물 하나를 꼭 (그 노드에서 나올 수 있는 추가 재료 중 원래 확률 비율대로). 낚시 = 진주 · 농사 = 식물 섬유
 export function luckyRare(c, nodeK, kind = 'normal', rnd = Math.random) {
   if (!on2(nodeK === 'fish' || nodeK === 'farm' ? 'pearl' : 'nodes')) return null;

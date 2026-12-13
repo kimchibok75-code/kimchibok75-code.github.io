@@ -783,7 +783,7 @@ export const lureOn = (c, k) => { if (!c?.life) return null; const id = lureSt(c
 const lureTier = (c, k) => Math.max(0, Math.min(9, gearCap(c?.lv), Math.floor((k === 'bait' ? c?.life?.fish?.bait : c?.life?.farm?.fert) || 0)));   // 2026-11-30 본 서버 레벨 제한 반영
 const gradesSame = (a, b) => FG_KEYS.every(g => Math.abs((a[g] || 0) - (b[g] || 0)) < 1e-12);
 // 이번 한 번에 쓸 값: { t: 쓸 단계, mod, use: 효과가 있어서 횟수를 쓰는지 }. extra = 물고기 그림자 같은 덤 단계 (합쳐서 9까지)
-const dexLg = (c, k) => { const ev = +c?.gfx?.[k] || 0; return (1 + (dexFx(c)[k] || 0) / 100) * (1 + ev / 100) * (1 + ((buffFx(c)[k] || 0) - ev) / 100) * (1 + (foodFx(c)[k] || 0) / 100); };   /* 2026-12-09 사용자: 해산물 요리 = 전설 물고기 · 작물 확률 +10% (FOOD_LIST의 food_seafood fx legend) */   // 2026-12-01 도감 다 채우면 전설 확률 ×1.2 (미끼 · 비료 없이도) · 2026-12-08 사용자: 분수 버프 · 황금기 ×1.5 · 마을 사건(황금 물때 · 풍년 잔치) ×1.2를 곱함
+const dexLg = (c, k) => { const ev = +c?.gfx?.[k] || 0; return (1 + (dexFx(c)[k] || 0) / 100) * (1 + ev / 100) * (1 + ((buffFx(c)[k] || 0) - ev) / 100) * (1 + (foodFx(c)[k] || 0) / 100) * (1 + (petFx(c)[k] || 0) / 100); };   /* 2026-12-13 펫 능력 전설 물고기 · 작물 확률 */   /* 2026-12-09 사용자: 해산물 요리 = 전설 물고기 · 작물 확률 +10% (FOOD_LIST의 food_seafood fx legend) */   // 2026-12-01 도감 다 채우면 전설 확률 ×1.2 (미끼 · 비료 없이도) · 2026-12-08 사용자: 분수 버프 · 황금기 ×1.5 · 마을 사건(황금 물때 · 풍년 잔치) ×1.2를 곱함
 const withLg = (mod, g) => (g > 1 ? { ...(mod || {}), legend: (mod?.legend || 1) * g } : mod);
 export function lureFish(c, rod, sea, extra = 0) {
   const g = dexLg(c, 'fishLg'), b = lureTier(c, 'bait'), s = lureOn(c, 'bait'), L = s && LURES[s.id]; if (!L) return { t: b, mod: withLg(null, g), use: false };
@@ -2897,6 +2897,10 @@ export const PET = {
     { id: 'lexp', n: '생활 경험치', i: '🌱', u: '%', v: 2, fx: ['lxAll'] },
     { id: 'lspd', n: '생활 작업 속도', i: '⏱️', u: '%', v: 2, fx: ['woodSpd', 'mineSpd', 'fishSpd', 'growSpd'], d: '벌목 · 채광 · 낚시 · 작물 성장 속도' },
     { id: 'loot', n: '전리품 확률', i: '🎁', u: '%', v: 2, max: 20, fx: ['lootP'] },   /* 2026-12-12 사용자: 최대 20% */
+    // 2026-12-13 사용자: 전설 물고기 · 전설 작물 · 고급 채집물 확률 (지금 확률에 곱함: +20% = ×1.2)
+    { id: 'lgfish', n: '전설 물고기 확률', i: '🐠', u: '%', v: 2, fx: ['fishLg'], d: '전설 물고기가 나올 확률 (지금 확률에 곱해요)' },
+    { id: 'lgcrop', n: '전설 작물 확률', i: '🌽', u: '%', v: 2, fx: ['farmLg'], d: '전설 작물이 나올 확률 (지금 확률에 곱해요)' },
+    { id: 'rnode', n: '고급 채집물 확률', i: '🪨', u: '%', v: 2, fx: ['nodeRare'], d: '나무 · 바위에서 고급 채집물이 나올 확률 (지금 확률에 곱해요)' },
   ],
 };
 export const PET_BY = Object.fromEntries(PET.looks.map(x => [x.id, x]));

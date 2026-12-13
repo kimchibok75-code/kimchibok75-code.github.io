@@ -4774,7 +4774,7 @@ import { RAID_MULTI, RAID_MULTI_N, RAID_MULTI_GAP, RAID_STILL, RD_HEAT, LOOTDG, 
   TITLES, TITLE_GROUPS, gearLvNeed, titleOf, titleName, titleProg, titleFx, titleFxOf, ldStack, skinFx, fxText, FX_N,
   dayKey, dailyTasks, dailyNoEnh, dailyProg, DAILY_N, DAILY_NEED, STAMP_GOAL, missionRew, WEEK_TITLE_AT, eventNow, nextEvent, EVENTS, LIVE_FX, FAKE_LIVE, fakeLive, liveGift, VILLAGE, VILLAGE_SCORE, worldFx, NPC_MAX, npcBlk, npcLeft, npcList, npcProg, npcActive, npcExp, npcRew, potPick, OFFLINE_LIFE, WEAR, WEAR_DAY, wearTxt, accWorn, foodSoon } from './assets/js/game-rules.js?v=__BUILD__';
 import { sfx, bgm, bgmWarm, SND, sndSave, sndUnlock, sndMix, SFXG } from './assets/js/game-sound.js?v=__BUILD__';
-import { LSK_POOL, LSK_GRADE, LSK_MISSION, LM_NAME, lskMissionList, LSK_SRC, LSK_RARITY, lskShard, lskAchList, LIFE_ON, LIFE_SK, LIFE_GATHER, CRAFT_SK, GATHER_DAILY_MS, toolMatTxt, toolMats, toolsOf, LIFE_INFO, LIFE_SUM_MAX, LIFE_BUCKET, lifeState, LIFE2, MATS, MAT_BY, matQty, TOOLS, TOOL_KIND, toolTier, toolOf, toolNext, gatherSec, gatherAreaBonusText, nodeKind, nodeOdds, gatherWind, NODE_NAME, NODE_KINDS, toolLocked, LSK_PARTS, LSKINS, LSK_FX, lskOwn, lskOn, lskFx, DROPS, PEARL } from './assets/js/game-life.js?v=__BUILD__';
+import { LSK_POOL, LSK_GRADE, LSK_MISSION, LM_NAME, lskMissionList, LSK_SRC, LSK_RARITY, lskShard, lskAchList, LIFE_ON, LIFE_SK, LIFE_GATHER, CRAFT_SK, GATHER_DAILY_MS, toolMatTxt, toolMats, toolsOf, LIFE_INFO, LIFE_SUM_MAX, LIFE_BUCKET, lifeState, LIFE2, MATS, MAT_BY, matQty, TOOLS, TOOL_KIND, toolTier, toolOf, toolNext, gatherSec, gatherAreaBonusText, nodeKind, nodeOdds, gatherWind, NODE_NAME, NODE_KINDS, toolLocked, LSK_PARTS, LSKINS, LSK_FX, lskOwn, lskOn, lskFx, DROPS, PEARL, gatherAreaReq, proOk, proTxt, PRO_GATE } from './assets/js/game-life.js?v=__BUILD__';
 import { LSK_BOX } from './assets/js/game-life-art.js?v=__BUILD__';
 import { ACC_TIER, ACC_TIER_MUL, ALBA, albaOk, albaRun, albaUnit, albaMore, PREP_ALBA, prepAlbaList } from './assets/js/game-craft.js?v=__BUILD__';
 import { furnFrac, FURN_LIFE as FURN_LIFE_H } from './assets/js/game-house.js?v=__BUILD__';
@@ -7353,6 +7353,7 @@ function moveCover(text) {
 }
 async function enterGatherArea(a, restored = null, fromQuick = false) {
   if (gatherTravel || (a.retryAt || 0) > performance.now()) return;
+  { const q = gatherAreaReq(me, a); if (!q.ok) { a.retryAt = performance.now() + 3000; if (restored) clearGatherPosition(); return toast(`🔒 ${a.name}은(는) ${q.n} Lv.${q.need}부터 들어갈 수 있어요 (지금 Lv.${q.lv})`); } }   // 2026-12-13 사용자
   gatherTravel = true; const mv = moveCover(`${GA_ICO[a.kind] || '🌲'} ${esc(a.name)}(으)로 이동 중…`);
   try {
     if (!a.ground) a.ground = a.kind === 'fish' || a.kind === 'farm' ? paintZone(a) : await paintGround(() => {}, a);
@@ -16791,6 +16792,7 @@ function guildPostForm(item) {
     '<button type="submit" class="btn main">골드 맡기고 의뢰 등록</button></form>';
 }
 function openGuild(b) {
+  if (!me.admin && !proOk(me)) return proLockSheet(b);   // 2026-12-13 퀵 메뉴로 와도
   let data = null, loading = false, error = false, draft = null, page = 0, picking = false;
   let lastTab = '', returnToChoice = false;
   let history = null, historyBusy = false, historyError = false, reward = null, gsSub = null;   // gsSub = 주문 제작 제출 고르기 {order, sel: Set}
@@ -17013,6 +17015,7 @@ function openBuilding(b, keep) {
   if (id === 'smith') return smithSheet(b, keep);
   if (id === 'sauna' && saOpen()) return saEnter();   // 2026-11-28 ♨️ 사우나
   if (b.art === 'crystal') return crystalTalk();   // 2026-11-24 수정 기둥
+  if ((id === 'auction' || id === 'guild') && !me.admin && !proOk(me)) return proLockSheet(b);   // 2026-12-13
   if (id === 'auction' && LIFE2.market && (TEST_SRV || !b.soon)) return marketSheet(b, keep);
   if (id === 'restaurant' && LIFE2.craft && COOK_ON() && (TEST_SRV || !b.soon)) return craftSheet(b, keep);   // 2026-11-28 🍽️ 레스토랑 = 손질 · 요리 (테스트 서버만)
   if ((id === 'workshop' || id === 'jeweler') && LIFE2.craft && (TEST_SRV || !b.soon)) return craftSheet(b, keep);   // 2026-11-25 공방 · 세공소 (테스트 서버만, 진짜 서버는 '준비 중')   // 2026-11-25 경매장 (지금은 테스트 서버에서만 열림, 진짜 서버는 '준비 중')
@@ -17395,6 +17398,13 @@ function towerSheet(b, keep) {
       return toast(`⚔️ ${nx}F 전투는 준비 중이에요`);   // TODO: 층 유형별 전투 (TOWER_TYPES[f.type].ready)
     }
   }, keep);
+}
+// 2026-12-13 사용자: 경매장 · 모험가 길드는 사냥 Lv.100 또는 통합 생활 레벨 100부터
+function proLockSheet(b) {
+  reopen = null; const ls = lifeState(me).sum;
+  bsOpen(b, { tag: SOON[b.id] || '', body: `<div class="bs-card hero" style="text-align:center"><h4>🔒 아직 쓸 수 없어요</h4><p class="muted">사냥 <b>Lv.${PRO_GATE.lv}</b> 또는 통합 생활 레벨 <b>${PRO_GATE.life}</b>부터 쓸 수 있어요.</p>
+      <p class="muted" style="font-size:13px">지금 사냥 Lv.${me.lv} · 통합 생활 레벨 ${ls} (낚시 · 벌목 · 채광 · 농사 · 제작 레벨을 모두 더한 값)</p></div>`,
+    foot: bbtn('close', '알겠어요', '', { wide: true, main: true }) }, a => { if (a === 'close') closeModal(); });
 }
 function soonSheet(b, keep) {
   reopen = null;
