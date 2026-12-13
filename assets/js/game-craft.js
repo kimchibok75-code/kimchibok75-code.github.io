@@ -51,15 +51,15 @@ if (LIFE6.cook) for (const F of LIFE_DATA.food) { if (F.legend) continue; const 
 // 🐾 2026-12-11 사용자: 펫 용품 (1회용). 재료는 지금 안 쓰이고 쌓이는 것만 (plan/펫-소모품-기획.md: 남는 양의 70~85%를 빨아들이게)
 //   과일 · 고급 주괴 · 특수 주괴 · 마력목은 이미 모자라서 안 씀. 목걸이 = 상위 세공석 5종 중 아무거나 · 꾸러미 = 사냥터 10곳 전리품 중 아무거나 (제작법이 여러 개, 결과는 같은 물건)
 export const PET_RECIPES = [
-  // 2026-12-12 사용자: 놀이 · 손질 12시간 기준으로 다시 · 재료는 서버 경제 기록 12-09 → 12-12 (3일)의 하루 남는 양으로 다시 맞춤 (plan/펫-소모품-기획.md 6번)
-  //   하루 1명 = 쿠키 2 · 육포 1.5 · 정식 1 · 공 1 · 삑삑이 1 · 샴푸 1 · 목걸이 1 (사냥 훈련 꾸러미는 뺌), 18명이 남는 양의 약 75~85%를 씀 (채소만 쌓인 재고가 많아 100% 넘게)
-  ['make_pet_cookie', 'pet_cookie', 'restaurant', { grain: 150, vegetable: 150 }, 500, 20, '펫 바삭 쿠키'],
-  ['make_pet_jerky', 'pet_jerky', 'restaurant', { fish_common: 450, vegetable: 250, grain: 80 }, 1000, 30, '펫 쫀득 육포'],
-  ['make_pet_feast', 'pet_feast', 'restaurant', { fish_rare: 100, grain: 250, vegetable: 600 }, 3000, 60, '펫 든든 정식'],
-  ['make_pet_ball', 'pet_ball', 'workshop', { brick: 1300, fiber: 400 }, 3000, 60, '통통 장난감 공'],
-  ['make_pet_squeak', 'pet_squeak', 'workshop', { brick: 750, resin: 65, cloth: 12 }, 3000, 60, '말랑 삑삑이'],
-  ['make_pet_shampoo', 'pet_shampoo', 'jeweler', { resin: 40, pearl: 60, cut_quartz: 50, fiber: 120 }, 5000, 90, '반짝 거품 샴푸'],
-  ...['cut_amethyst', 'cut_ruby', 'cut_sapphire', 'cut_emerald', 'cut_diamond'].map(g => ['make_pet_neck_' + g.slice(4), 'pet_neck', 'jeweler', { [g]: 25, pearl: 20, cloth: 3 }, 5000, 60, `딸랑 방울 목걸이 (${MAT_BY[g]?.n || g} 사용)`]),
+  // 2026-12-13 사용자: 재료 다시 (서버 경제 기록 12-09 → 12-13, 4일 · 62명의 하루 남는 양) — 잘 안 쓰고 쌓이는 자원 위주, 12시간 용품은 크게 (plan/펫-소모품-기획.md 7번)
+  //   하루 1명 = 쿠키 4 · 육포 1 · 정식 0.5 · 공 · 삑삑이 · 샴푸 · 목걸이 각 1, 펫 쓰는 18명이 남는 양의 약 50~90%를 씀
+  ['make_pet_cookie', 'pet_cookie', 'restaurant', { grain: 150, sap: 40, vegetable: 300 }, 800, 20, '펫 바삭 쿠키'],
+  ['make_pet_jerky', 'pet_jerky', 'restaurant', { fish_common: 600, fish_rare: 200, grain: 50 }, 1500, 40, '펫 쫀득 육포'],
+  ['make_pet_feast', 'pet_feast', 'restaurant', { fish_rare: 800, vegetable: 1500, grain: 300, food_seafood: 20 }, 5000, 90, '펫 든든 정식'],
+  ['make_pet_ball', 'pet_ball', 'workshop', { brick: 1500, stone: 8000, plank: 600, fiber: 300 }, 20000, 180, '통통 장난감 공'],
+  ['make_pet_squeak', 'pet_squeak', 'workshop', { brick: 1000, wood: 5000, resin: 80, cloth: 6 }, 20000, 180, '말랑 삑삑이'],
+  ['make_pet_shampoo', 'pet_shampoo', 'jeweler', { pearl: 80, cut_quartz: 70, fiber: 200, cut_amethyst: 10, resin: 40 }, 30000, 240, '반짝 거품 샴푸'],
+  ...['cut_amethyst', 'cut_ruby', 'cut_sapphire', 'cut_emerald', 'cut_diamond'].map(g => ['make_pet_neck_' + g.slice(4), 'pet_neck', 'jeweler', { [g]: 20, pearl: 30, ingot: 150, cloth: 3 }, 30000, 240, `딸랑 방울 목걸이 (${MAT_BY[g]?.n || g} 사용)`]),
   // 2026-12-12 사용자: 세공소에서 🎟️ 펫 외형 뽑기권 (안 쓰고 쌓이는 사냥 · 보스 전리품 + 진주 · 수정 세공석, 일부러 어렵게: 30분 · 10만 골드 · 세공소 잠금 분야(채광) Lv.30)
   ...['plain', 'forest', 'canyon', 'factory', 'mine', 'swamp', 'volcano', 'snow', 'clock', 'library'].map(f => ['make_pet_gt_' + f, 'pet_gt', 'jeweler', { ['drop_' + f]: 400, ['boss_' + f]: 80, pearl: 60, cut_quartz: 80 }, 100000, 1800, `펫 외형 뽑기권 (${MAT_BY['drop_' + f]?.n || f} 사용)`]),
 ];

@@ -2873,31 +2873,33 @@ export const PET = {
   abGap: 86400e3,                              // 2026-12-12 사용자: 능력은 24시간에 한 번만 바꿈 (처음 고를 땐 바로)
   full: { max: 100, rate: 10, gap: 600e3 },    // rate = 1시간에 줄어드는 양 · gap = 요청 사이가 이보다 길면 그 뒤는 게임을 끈 것으로 봄
   bond: { max: 100, day: 100 },                // 친밀도 최고 Lv · 하루 경험치 상한 (한국 날짜)
-  base: 5,                                     // 능력 Lv.100 값 = abs.v × base × 2 (Lv.1은 1%, petAbVal)
+  base: 5,                                     // (예전 값, 안 씀)
+  abLv: [10, 50],                              // 2026-12-13 사용자: 능력은 모두 친밀도 Lv.1 10% → Lv.100 50% (petAbVal)
   // 소모품 (1회용, 레스토랑 · 공방 · 세공소에서 만듦 → 재료 가방). full = 포만감 + · bx = 친밀도 경험치 + · bf = [효과, 초]
   //   bf: dur 능력 켜짐 +20% · cd 쉬는 시간 −20% · slow 포만감이 절반만 줆 · up 능력 수치 +20% · always 쉬지 않고 늘 켜짐
   items: [
     // 2026-12-12 사용자: 이름에 재료 이름(송진 · 진주 · 벽돌 · 생선 …)을 그대로 쓰지 않음 · 놀이 · 손질은 모두 12시간
-    { id: 'pet_cookie', n: '펫 바삭 쿠키', i: '🍪', k: 'snack', full: 10, bx: 3 },
-    { id: 'pet_jerky', n: '펫 쫀득 육포', i: '🥓', k: 'snack', full: 25, bx: 6 },
-    { id: 'pet_feast', n: '펫 든든 정식', i: '🍱', k: 'snack', full: 60, bx: 15 },
-    { id: 'pet_ball', n: '통통 장난감 공', i: '⚽', k: 'toy', bx: 5, bf: ['dur', 12 * 3600] },
-    { id: 'pet_squeak', n: '말랑 삑삑이', i: '🐤', k: 'toy', bx: 5, bf: ['cd', 12 * 3600] },
-    { id: 'pet_shampoo', n: '반짝 거품 샴푸', i: '🧴', k: 'care', bx: 20, bf: ['slow', 12 * 3600] },
-    { id: 'pet_neck', n: '딸랑 방울 목걸이', i: '📿', k: 'deco', bx: 0, bf: ['up', 12 * 3600] },   /* 2026-12-12 사용자: 목걸이도 12시간 */
+    // 2026-12-13 사용자: 간식마다 성격을 다르게 — 쿠키 = 친밀도 간식 · 육포 = 배 채우기 · 정식 = 둘 다 크게 (비쌈) / 놀이 · 손질도 친밀도
+    { id: 'pet_cookie', n: '펫 바삭 쿠키', i: '🍪', k: 'snack', full: 5, bx: 10 },
+    { id: 'pet_jerky', n: '펫 쫀득 육포', i: '🥓', k: 'snack', full: 40, bx: 2 },
+    { id: 'pet_feast', n: '펫 든든 정식', i: '🍱', k: 'snack', full: 70, bx: 20 },
+    { id: 'pet_ball', n: '통통 장난감 공', i: '⚽', k: 'toy', bx: 15, bf: ['dur', 12 * 3600] },
+    { id: 'pet_squeak', n: '말랑 삑삑이', i: '🐤', k: 'toy', bx: 15, bf: ['cd', 12 * 3600] },
+    { id: 'pet_shampoo', n: '반짝 거품 샴푸', i: '🧴', k: 'care', bx: 25, bf: ['slow', 12 * 3600] },
+    { id: 'pet_neck', n: '딸랑 방울 목걸이', i: '📿', k: 'deco', bx: 10, bf: ['up', 12 * 3600] },   /* 2026-12-12 사용자: 목걸이도 12시간 */
     // 2026-12-12 사용자: 사냥 훈련 꾸러미(pet_kit, 30분 동안 능력이 쉬지 않음)는 뺌
   ],
   bfMul: { dur: 1.2, cd: .8, slow: .5, up: 1.2 },
   rooms: [{ id: 'room_basic', n: '기본 방', i: '🏠', v: 0 }],           // 방 배경 — 준비 중
   accs: [{ id: 'acc_none', n: '없음', i: '➖', v: 0 }],                 // 액세서리 — 준비 중
   abs: [                                       // 능력: 기본값 = v × base, 친밀도 Lv로 커짐
-    { id: 'atk', n: '공격력', i: '⚔️', u: '%', v: 2, max: 20, fx: ['atkP'] },   /* 2026-12-12 사용자: 최대 20% (Lv.100 = 20%, 목걸이로도 안 넘음) */
+    { id: 'atk', n: '공격력', i: '⚔️', u: '%', v: 2, fx: ['atkP'] },   /* 2026-12-13 사용자: Lv.1 10% → Lv.100 50% (예전 최대 20%는 없앰) */
     { id: 'exp', n: '사냥 경험치', i: '✨', u: '%', v: 2, fx: ['expP'] },
     { id: 'gold', n: '사냥 골드', i: '🪙', u: '%', v: 2, fx: ['goldP'] },
     { id: 'lexp', n: '생활 경험치', i: '🌱', u: '%', v: 2, fx: ['lxAll'] },
     { id: 'lspd', n: '생활 작업 속도', i: '⏱️', u: '%', v: 2, fx: ['woodSpd', 'mineSpd', 'fishSpd', 'growSpd'], d: '벌목 · 채광 · 낚시 · 작물 성장 속도' },
-    { id: 'loot', n: '전리품 확률', i: '🎁', u: '%', v: 2, max: 20, fx: ['lootP'] },   /* 2026-12-12 사용자: 최대 20% */
-    // 2026-12-13 사용자: 전설 물고기 · 전설 작물 · 고급 채집물 확률 (지금 확률에 곱함: +20% = ×1.2)
+    { id: 'loot', n: '전리품 확률', i: '🎁', u: '%', v: 2, fx: ['lootP'] },
+    // 2026-12-13 사용자: 전설 물고기 · 전설 작물 · 고급 채집물 확률 (지금 확률에 곱함: 50% 증가 = ×1.5)
     { id: 'lgfish', n: '전설 물고기 확률', i: '🐠', u: '%', v: 2, fx: ['fishLg'], d: '전설 물고기가 나올 확률 (지금 확률에 곱해요)' },
     { id: 'lgcrop', n: '전설 작물 확률', i: '🌽', u: '%', v: 2, fx: ['farmLg'], d: '전설 작물이 나올 확률 (지금 확률에 곱해요)' },
     { id: 'rnode', n: '고급 채집물 확률', i: '🪨', u: '%', v: 2, fx: ['nodeRare'], d: '나무 · 바위에서 고급 채집물이 나올 확률 (지금 확률에 곱해요)' },
@@ -2948,7 +2950,7 @@ export function petPhase(p, at = Date.now()) {   // { on: 켜짐?, left: 지금 
 }
 export const petAff = p => petLv(p);   // 예전 이름
 // 2026-12-12 사용자: 친밀도 Lv.1 = 딱 1% → Lv.100 = v × base × 2 (지금 모두 20%), 0.1% 단위로 고르게 (5.05% 같은 숫자 안 나오게). 목걸이 ×1.2, max가 있으면(공격력 · 전리품) 그 위로 안 감
-export const petAbVal = (id, lv, up) => { const A = PET_AB[id]; if (!A) return 0; const top = A.v * PET.base * 2, L = Math.max(1, Math.min(PET.bond.max, lv | 0)), v = (1 + (top - 1) * (L - 1) / (PET.bond.max - 1)) * (up ? PET.bfMul.up : 1), r = Math.round(v * 10) / 10; return A.max ? Math.min(A.max, r) : r; };
+export const petAbVal = (id, lv, up) => { const A = PET_AB[id]; if (!A) return 0; const [lo, hi] = PET.abLv, L = Math.max(1, Math.min(PET.bond.max, lv | 0)), v = (lo + (hi - lo) * (L - 1) / (PET.bond.max - 1)) * (up ? PET.bfMul.up : 1), r = Math.round(v * 10) / 10; return A.max ? Math.min(A.max, r) : r; };
 export function petFx(c, at = Date.now()) {
   const p = petOf(c), fx = {}; if (!p?.cur || !p.ab || !PET_AB[p.ab] || !petPhase(p, at).on) return fx;
   const v = petAbVal(p.ab, petLv(p), petBuf(p, 'up', at)); for (const k of PET_AB[p.ab].fx) fx[k] = v; return fx;

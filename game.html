@@ -18158,8 +18158,8 @@ function petPopShow(sec) {
   const chip = $('#petChip'); if (chip.hidden) return buffPopHide();
   if (!BFP.el) { BFP.el = document.createElement('div'); BFP.el.className = 'bufpop fdpop'; document.body.append(BFP.el); } BFP.lure = 0; BFP.bless = false; BFP.kind = 'pet';
   const draw = () => { const p = petMine(), A = p?.cur && p.ab ? PET_AB[p.ab] : null; if (!A) return buffPopHide(); const now = Date.now(), ph = petPhase(p, now), L = PET_BY[p.cur], lv = petLv(p), full = Math.floor(petFull(p, now));
-    BFP.el.innerHTML = `<div><small>🐾 펫 능력</small><div class="fdp-r"><img class="fdp-ic" src="assets/img/town/${L?.art || 'pet-chi'}-${ph.hungry ? 'sad' : 'idle'}.webp?v=__BUILD__" alt=""><div><b>${esc(p.nm || L?.n || '펫')} <span class="muted">Lv.${lv}</span></b><small>${A.i} ${A.n} +${petAbVal(p.ab, lv, petBuf(p, 'up', now))}%</small></div></div>
-      <small>${ph.hungry ? '🍖 포만감이 0이라 능력을 안 써요 · 간식을 주세요' : ph.always ? `계속 켜짐 · ${ptLeft(ph.left * 1000)} 남음` : ph.on ? `켜짐 · ${Math.ceil(ph.left)}초 남음` : `쉬는 중 · ${Math.ceil(ph.left)}초 뒤 켜짐`}</small><small>🍖 포만감 ${full} / ${PETR.full.max}</small></div>`; iconize(BFP.el); };
+    BFP.el.innerHTML = `<div><small>🐾 펫 능력</small><div class="fdp-r"><img class="fdp-ic" src="assets/img/town/${L?.art || 'pet-chi'}-${ph.hungry ? 'sad' : 'idle'}.webp?v=__BUILD__" alt=""><div><b>${esc(p.nm || L?.n || '펫')} <span class="muted">Lv.${lv}</span></b><small>${A.i} ${A.n} ${petAbVal(p.ab, lv, petBuf(p, 'up', now))}% 증가</small></div></div>
+      <small>${ph.hungry ? '🍖 포만감이 0이라 능력을 안 써요 · 간식을 주세요' : ph.always ? `쿨타임 없이 계속 유지 · ${ptLeft(ph.left * 1000)} 남음` : ph.on ? `지속 시간 ${Math.ceil(ph.left)}초 남음` : `쿨타임 ${Math.ceil(ph.left)}초`}</small><small>🍖 포만감 ${full} / ${PETR.full.max}</small></div>`; iconize(BFP.el); };
   draw(); clearInterval(BFP.iv); BFP.iv = setInterval(draw, 1000);
   const r = chip.getBoundingClientRect(), w = BFP.el.offsetWidth;
   BFP.el.style.left = Math.max(10, Math.min(innerWidth - w - 10, r.left + r.width / 2 - w / 2)) + 'px'; BFP.el.style.top = (r.bottom + 8) + 'px'; clearTimeout(BFP.t); if (sec) BFP.t = setTimeout(buffPopHide, sec * 1000);
@@ -18548,7 +18548,7 @@ function syncBars() {
   { const el = $('#sauChip'), ms = (LIFE()?.sauB || 0) - Date.now(); el.hidden = ms <= 0; if (ms > 0) el.textContent = `♨️ +${SAUNA.fx.expP}% ${fmtSec(Math.ceil(ms / 1000))}`; }   // 2026-11-28 사우나 효과
   { const el = $('#blessChip'), ms = (LIFE()?.wbl || 0) - Date.now(); el.hidden = ms <= 0; if (ms > 0) el.textContent = `📘 +${WISH_BLESS.fx.expP}% ${fmtSec(Math.ceil(ms / 1000))}`; }   // 2026-11-23 분수의 축복 (빌 때마다 경험치 +20% 3분)
   { const el = $('#petChip'), p = petOk(me, me.admin) ? petMine() : null, A = p?.cur && p.ab ? PET_AB[p.ab] : null, ph = A ? petPhase(p, Date.now()) : null;   // 2026-12-11 펫 능력 칩 (켜져 있을 때 · 배고플 때) — 펫 그림 + 효과, 누르면 설명 상자
-    const t = !A ? '' : ph.hungry ? '배고픔' : ph.on ? `${A.i} +${petAbVal(p.ab, petLv(p), petBuf(p, 'up', Date.now()))}% ${ph.always ? fmtSec(Math.ceil(ph.left)) : Math.ceil(ph.left) + '초'}` : '';
+    const t = !A ? '' : ph.hungry ? '배고픔' : ph.on ? `${A.i} ${petAbVal(p.ab, petLv(p), petBuf(p, 'up', Date.now()))}% 증가 ${ph.always ? fmtSec(Math.ceil(ph.left)) : Math.ceil(ph.left) + '초'}` : '';
     el.hidden = !t; if (t && el.dataset.t !== t) { el.dataset.t = t; el.classList.toggle('hungry', ph.hungry); el.innerHTML = `<img class="pc-ic" src="assets/img/town/${PET_BY[p.cur]?.art || 'pet-chi'}-${ph.hungry ? 'sad' : 'idle'}.webp?v=__BUILD__" alt="">${t}`; iconize(el); } }
   { const el = $('#foodChip'), fs = foodsOn(me), f = fs[0], t = f ? `🍲 ${fs.length > 1 ? `요리 ${fs.length}개` : FOOD_BY[f.id].n} ${fmtSec(Math.ceil((Math.min(...fs.map(x => x.until)) - Date.now()) / 1000))}` : ''; el.hidden = !f;   /* 2026-11-26 여러 개면 개수 · 가장 먼저 끝나는 시간 */ if (el.dataset.t !== t) { el.dataset.t = t; el.textContent = t; } }   // 2026-11-25 요리 효과
   { const el = $('#lureChip'), on = ['bait', 'fert'].map(k => lureOn(me, k)).filter(Boolean), show = !!on.length && !HT && !RD && !me.room;   // 2026-12-02 사용자: 켜 둔 특수 미끼 · 비료 아이콘만 (둘 다면 한 칩), 마을에서만, 마우스 · 누르면 남은 수량
@@ -23479,7 +23479,7 @@ function petTile(cv, id, h = .78) {   // 창 안 작은 그림
 const petNum = v => Math.round(v * 10) / 10;
 // 2026-12-11 사용자: 펫샵 화면을 휴대폰 기준으로 다시 (PC는 생각하지 않음). 위 = 늘 보이는 펫 카드(친밀도 · 포만감 · 능력 상태), 탭 = 돌보기 · 능력 · 외형 · 뽑기
 const PT_TABS = [['care', '🍖 돌보기'], ['ab', '✨ 능력'], ['look', '🐾 외형'], ['gacha', '🎁 뽑기']];
-const PT_BF = { dur: '능력이 켜져 있는 시간 +20%', cd: '능력이 쉬는 시간 −20%', slow: '포만감이 절반만 줄어요', up: '능력 수치 +20%', always: '능력이 쉬지 않고 계속 켜져 있어요' };   /* 2026-12-11 사용자: 몇 분 동안인지 분명하게 */
+const PT_BF = { dur: '능력 지속 시간 20% 증가', cd: '능력 쿨타임 20% 감소', slow: '포만감 감소 속도 50% 감소', up: '능력 수치 20% 증가', always: '쿨타임 없이 능력 계속 유지' };   /* 2026-12-13 사용자: 게임 말투 (지속 시간 · 쿨타임) */   /* 2026-12-11 사용자: 몇 분 동안인지 분명하게 */
 const PT_WHERE = { snack: '레스토랑', toy: '종합 공방', care: '세공소', deco: '세공소', train: '종합 공방' };
 const PT_GROUP = [['🍖 간식', ['snack']], ['🧸 놀이 · 손질', ['toy', 'care', 'deco', 'train']]];
 const ptLeft = ms => ms >= 3600e3 ? `${Math.floor(ms / 3600e3)}시간${Math.floor(ms % 3600e3 / 60e3) ? ` ${Math.floor(ms % 3600e3 / 60e3)}분` : ''}` : ms >= 60e3 ? `${Math.floor(ms / 60e3)}분` : `${Math.ceil(ms / 1000)}초`;
@@ -23493,7 +23493,7 @@ async function petSheet(b, keep) {
   let tab = S.btab.petshop || 'care'; if (!PT_TABS.some(t => t[0] === tab)) tab = S.btab.petshop = 'care';
   const now = Date.now(), blv = petLv(p), full = petFull(p, now), cy = petCycle(p, now), ph = petPhase(p, now), L = PET_BY[p.cur], up = petBuf(p, 'up', now);
   const mx = blv >= PETR.bond.max, need = petNeed(blv), dl = petDayLeft(p, now), fp = Math.round(full / PETR.full.max * 100), bp = mx ? 100 : Math.min(100, (p.bx || 0) / need * 100);
-  const st = !p.cur ? ['off', '펫과 함께 다니면 능력이 켜져요'] : !p.ab ? ['off', '✨ 능력 탭에서 능력을 골라 주세요'] : ph.hungry ? ['hungry', '🍖 배고파서 능력을 안 써요'] : ph.on ? ['on', `${PET_AB[p.ab].i} ${PET_AB[p.ab].n} +${petAbVal(p.ab, blv, up)}% · ${ph.always ? `계속 켜짐 · ${ptLeft(ph.left * 1000)} 남음` : `${Math.ceil(ph.left)}초 남음`}`] : ['rest', `${PET_AB[p.ab].i} 쉬는 중 · ${Math.ceil(ph.left)}초 뒤 켜짐`];
+  const st = !p.cur ? ['off', '펫과 함께 다니면 능력이 발동해요'] : !p.ab ? ['off', '✨ 능력 탭에서 능력을 골라 주세요'] : ph.hungry ? ['hungry', '🍖 배고파서 능력을 안 써요'] : ph.on ? ['on', `${PET_AB[p.ab].i} ${PET_AB[p.ab].n} ${petAbVal(p.ab, blv, up)}% 증가 · ${ph.always ? `계속 유지 · ${ptLeft(ph.left * 1000)} 남음` : `지속 시간 ${Math.ceil(ph.left)}초 남음`}`] : ['rest', `${PET_AB[p.ab].i} 쿨타임 ${Math.ceil(ph.left)}초`];
   const head = `<div class="px-head${p.cur ? '' : ' none'}">
       <div class="px-pic">${p.cur ? `<canvas data-pet="${p.cur}"></canvas>` : '<i>🐾</i>'}</div>
       <div class="px-info"><b class="px-nm">${L ? `<em class="px-lvc">Lv.${blv}</em><span class="px-nmt">${p.nm ? esc(p.nm) : L.n}</span>${p.nm ? `<small class="px-kind">${L.n}</small>` : ''}<button type="button" class="px-ren" data-x="pname" aria-label="${p.nm ? '이름 바꾸기' : '이름 짓기'}" title="${p.nm ? '이름 바꾸기' : '이름 짓기'}">✏️</button>` : '함께하는 펫 없음'}</b>
@@ -23509,10 +23509,10 @@ async function petSheet(b, keep) {
       <p class="px-note">펫 용품은 <b>레스토랑 · 종합 공방 · 세공소</b>의 「🐾 펫 용품」 탭에서 만들어요. 포만감은 게임을 켜 둔 동안 1시간에 ${PETR.full.rate}씩 줄어요${petBuf(p, 'slow', now) ? ' (🧴 지금은 절반)' : ''}.</p>`;
   } else if (tab === 'ab') {
     const abL = petAbLeft(p, now);   /* 2026-12-12 사용자: 능력은 24시간에 한 번만 바꿈 */
-    body = `<p class="px-note top">고른 능력 하나가 <b>${Math.round(cy.dur)}초 켜짐 → ${cy.cd}초 쉼</b>을 되풀이해요. 쉬는 시간은 친밀도가 오를수록 짧아져요 (Lv.1 ${PETR.cycle.cd}초 → Lv.100 ${PETR.cycle.cdMin}초). 포만감이 0이면 안 써요.</p>
+    body = `<p class="px-note top">고른 능력 하나가 <b>지속 시간 ${Math.round(cy.dur)}초 · 쿨타임 ${cy.cd}초</b>로 반복 발동해요. 쿨타임은 친밀도가 오를수록 줄어요 (Lv.1 ${PETR.cycle.cd}초 → Lv.100 ${PETR.cycle.cdMin}초). 포만감이 0이면 발동하지 않아요.</p>
       <p class="px-note${abL ? ' wait' : ''}">${!p.ab ? '처음 고를 땐 바로 정해져요. 그 뒤로는 <b>24시간에 한 번</b> 무료로 바꿀 수 있어요.' : abL ? `⏳ <b>${ptLeft(abL)}</b> 뒤에 다시 바꿀 수 있어요 (24시간에 한 번)` : '지금 바꿀 수 있어요 · 바꾸면 24시간 동안 다시 못 바꿔요'}</p>
       <div class="px-abs">${PETR.abs.map(x => { const on = p.ab === x.id, lk = !on && abL > 0;
-        return `<button type="button" class="px-ab${on ? ' on' : ''}${lk ? ' dim' : ''}" data-x="${on || lk ? 'noop' : 'ab:' + x.id}"${lk ? ' aria-disabled="true"' : ''}><i>${x.i}</i><b>${x.n}</b><strong>+${petAbVal(x.id, blv, up)}%</strong><small>Lv.100 +${petAbVal(x.id, PETR.bond.max, up)}%</small>${x.d ? `<small class="d">${x.d}</small>` : ''}${on ? '<em>사용 중</em>' : ''}</button>`; }).join('')}</div>`;
+        return `<button type="button" class="px-ab${on ? ' on' : ''}${lk ? ' dim' : ''}" data-x="${on || lk ? 'noop' : 'ab:' + x.id}"${lk ? ' aria-disabled="true"' : ''}><i>${x.i}</i><b>${x.n}</b><strong>${petAbVal(x.id, blv, up)}% 증가</strong><small>Lv.100 ${petAbVal(x.id, PETR.bond.max, up)}% 증가</small>${x.d ? `<small class="d">${x.d}</small>` : ''}${on ? '<em>사용 중</em>' : ''}</button>`; }).join('')}</div>`;
   } else if (tab === 'look') {
     body = `<div class="px-looks">${PETR.looks.map(x => { const own = p.has.includes(x.id);
         return `<button type="button" class="px-lk${x.id === p.cur ? ' on' : ''}${own ? '' : ' no'}" ${own ? `data-x="wear:${x.id}"` : 'disabled'}><canvas data-pet="${x.id}"></canvas><span>${own ? x.n : '???'}</span>${x.id === p.cur ? '<em>함께</em>' : ''}</button>`; }).join('')}</div>
@@ -25926,7 +25926,7 @@ function hudEffectDetail(chip) {
   }
   if (chip.id === 'petChip') {   // 2026-12-11 펫 능력
     const p = petMine(), A = p?.ab ? PET_AB[p.ab] : null; if (!A) return '<b>펫</b>'; const ph = petPhase(p, now), lv = petLv(p);
-    return `<b>${esc(p.nm || PET_BY[p.cur]?.n || '펫')} Lv.${lv}</b><span>${A.i} ${esc(A.n)} <strong class="effect-rate">+${petAbVal(p.ab, lv, petBuf(p, 'up', now))}%</strong></span><small>${ph.hungry ? '🍖 배고파서 능력을 안 써요' : ph.always ? `계속 켜짐 · ${esc(fmtSec(Math.ceil(ph.left)))} 남음` : `⏱ ${Math.ceil(ph.left)}초 남음`} · 포만감 ${Math.floor(petFull(p, now))}</small>`;
+    return `<b>${esc(p.nm || PET_BY[p.cur]?.n || '펫')} Lv.${lv}</b><span>${A.i} ${esc(A.n)} <strong class="effect-rate">${petAbVal(p.ab, lv, petBuf(p, 'up', now))}% 증가</strong></span><small>${ph.hungry ? '🍖 배고파서 능력을 안 써요' : ph.always ? `계속 유지 · ${esc(fmtSec(Math.ceil(ph.left)))} 남음` : ph.on ? `지속 시간 ${Math.ceil(ph.left)}초 남음` : `쿨타임 ${Math.ceil(ph.left)}초`} · 포만감 ${Math.floor(petFull(p, now))}</small>`;
   }
   if (chip.id === 'nbChip') return `<b>초보자 버프</b><span>Lv.${NEWBIE.max}까지 사냥·레이드 경험치와 골드 2배</span>`;
   const text = esc(chip.textContent.trim());
