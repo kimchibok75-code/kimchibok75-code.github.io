@@ -516,6 +516,7 @@ body.nrushing .app { grid-template-columns: minmax(0, 1fr) !important; }   /* 20
 .px-looks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .px-lk { position: relative; display: grid; justify-items: center; gap: 2px; padding: 8px 4px; border-radius: 16px; border: 1.5px solid #ece2f8; background: #fff; font: inherit; color: inherit; cursor: pointer; min-width: 0; }
 .px-lk canvas { width: 72px; height: 72px; } .px-lk span { font-size: 12.5px; font-weight: 800; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.px-lk .px-ofx { font-size: 10.5px; font-weight: 700; color: #b2a6c4; line-height: 1.25; text-align: center; } .px-lk .px-ofx.on { color: #7a3fd0; }   /* 2026-12-13 외형 보유 효과 */
 .px-lk.on { border: 2px solid #a35cf0; background: #f6eeff; } .px-lk.no { cursor: default; } .px-lk.no canvas { filter: grayscale(1) brightness(.35); opacity: .5; } .px-lk.no span { color: #b2a6c4; }
 .px-lk em { position: absolute; top: 5px; right: 5px; font-style: normal; font-size: 10px; font-weight: 900; color: #fff; background: #a35cf0; border-radius: 7px; padding: 0 5px; }
 .px-gc { display: grid; gap: 10px; }
@@ -23479,6 +23480,7 @@ function petTile(cv, id, h = .78) {   // 창 안 작은 그림
 const petNum = v => Math.round(v * 10) / 10;
 // 2026-12-11 사용자: 펫샵 화면을 휴대폰 기준으로 다시 (PC는 생각하지 않음). 위 = 늘 보이는 펫 카드(친밀도 · 포만감 · 능력 상태), 탭 = 돌보기 · 능력 · 외형 · 뽑기
 const PT_TABS = [['care', '🍖 돌보기'], ['ab', '✨ 능력'], ['look', '🐾 외형'], ['gacha', '🎁 뽑기']];
+const ptOfx = o => Object.entries(o || {}).map(([k, v]) => `${FX_N[k]?.[0] || k} ${Math.round(v * 100) / 100}${FX_N[k]?.[1] === '%p' ? '%p' : '%'} 증가`).join(' · ');   /* 2026-12-13 펫 외형 보유 효과 글자 */
 const PT_STI = '<img class="ico" src="assets/img/town/ic-pet_st.webp" alt="" draggable="false">';   /* 2026-12-13 사용자 그림: 펫 외형 선택권 (scripts/img-export/pet-items.py) */
 const PT_BF = { dur: '능력 지속 시간 20% 증가', cd: '능력 쿨타임 20% 감소', slow: '포만감 감소 속도 50% 감소', up: '능력 수치 20% 증가', always: '쿨타임 없이 능력 계속 유지' };   /* 2026-12-13 사용자: 게임 말투 (지속 시간 · 쿨타임) */   /* 2026-12-11 사용자: 몇 분 동안인지 분명하게 */
 const PT_WHERE = { snack: '레스토랑', toy: '종합 공방', care: '세공소', deco: '세공소', train: '종합 공방' };
@@ -23516,8 +23518,8 @@ async function petSheet(b, keep) {
         return `<button type="button" class="px-ab${on ? ' on' : ''}${lk ? ' dim' : ''}" data-x="${on || lk ? 'noop' : 'ab:' + x.id}"${lk ? ' aria-disabled="true"' : ''}><i>${x.i}</i><b>${x.n}</b><strong>${petAbVal(x.id, blv, up)}% 증가</strong><small>Lv.100 ${petAbVal(x.id, PETR.bond.max, up)}% 증가</small>${x.d ? `<small class="d">${x.d}</small>` : ''}${on ? '<em>사용 중</em>' : ''}</button>`; }).join('')}</div>`;
   } else if (tab === 'look') {
     body = `<div class="px-looks">${PETR.looks.map(x => { const own = p.has.includes(x.id);
-        return `<button type="button" class="px-lk${x.id === p.cur ? ' on' : ''}${own ? '' : ' no'}" ${own ? `data-x="wear:${x.id}"` : 'disabled'}><canvas data-pet="${x.id}"></canvas><span>${own ? x.n : '???'}</span>${x.id === p.cur ? '<em>함께</em>' : ''}</button>`; }).join('')}</div>
-      <p class="px-note">가진 외형 ${p.has.length} / ${PETR.looks.length} · 누르면 바로 데리고 다녀요</p>
+        return `<button type="button" class="px-lk${x.id === p.cur ? ' on' : ''}${own ? '' : ' no'}" ${own ? `data-x="wear:${x.id}"` : 'disabled'}><canvas data-pet="${x.id}"></canvas><span>${own ? x.n : '???'}</span><small class="px-ofx${own ? ' on' : ''}">${ptOfx(x.ofx)}</small>${x.id === p.cur ? '<em>함께</em>' : ''}</button>`; }).join('')}</div>
+      <p class="px-note">가진 외형 ${p.has.length} / ${PETR.looks.length} · 누르면 바로 데리고 다녀요 · <b>보유 효과</b>는 가지고만 있어도 늘 적용돼요${p.has.length ? ` (지금 ${ptOfx(Object.fromEntries(Object.entries(p.has.reduce((a, id) => { for (const [k, v] of Object.entries(PET_BY[id]?.ofx || {})) a[k] = (a[k] || 0) + v; return a; }, {}))))})` : ''}</p>
       ${p.cur ? bbtn('wear:', '혼자 다니기', '', { wide: true }) : ''}${p.has.length ? '' : `<p class="pt-soon">아직 외형이 없어요. 🎁 뽑기 탭에서 처음 받은 선택권으로 골라 보세요!</p>`}`;
   } else {
     const left = PETR.looks.filter(x => !p.has.includes(x.id)).length, gtN = (p.gt | 0) + matQty(me, 'pet_gt');   /* 2026-12-12 세공소에서 만든 뽑기권도 */

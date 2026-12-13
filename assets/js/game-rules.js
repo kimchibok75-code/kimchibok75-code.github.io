@@ -1230,7 +1230,7 @@ export function optScore(it) { return (it?.o || []).reduce((a, [k, v]) => a + v 
 
 // ───────── 칭호 (도전 과제를 깨면 생김. 갖고만 있어도 효과) ─────────
 // k: 세는 것 (lv·str·dex·int·luk = 캐릭터 값, 나머지 = life.cnt) · v: 목표 · fx: 보유 효과
-export const FX_N = { atkP: ['공격력', '%'], defP: ['방어', '%'], hpP: ['최대 체력', '%'], crit: ['치명타 확률', '%p'], eva: ['회피', '%p'], goldP: ['사냥 골드', '%'], expP: ['사냥 경험치', '%'], xpAll: ['전체 경험치', '%'], spdP: ['이동 속도', '%'], lucky: ['생활 대박 확률', '%'],
+export const FX_N = { atkP: ['공격력', '%'], critD: ['치명타 피해', '%'], defP: ['방어', '%'], hpP: ['최대 체력', '%'], crit: ['치명타 확률', '%p'], eva: ['회피', '%p'], goldP: ['사냥 골드', '%'], expP: ['사냥 경험치', '%'], xpAll: ['전체 경험치', '%'], spdP: ['이동 속도', '%'], lucky: ['생활 대박 확률', '%'],
   fishC: ['물고기 값', '%'], frz: ['빙결 확률', '%'], cafeP: ['카페 알바비·팁', '%'], fishZ: ['낚을 확률', '%p'], lxAll: ['생활 경험치', '%'], lxFish: ['낚시 경험치', '%'], lxFarm: ['농사 경험치', '%'], fishLg: ['전설 물고기 확률', '%'], farmLg: ['전설 작물 확률', '%'], nodeRare: ['고급 채집물 확률', '%'], fishSpd: ['낚시 속도', '%'], woodSpd: ['벌목 속도', '%'], mineSpd: ['채광 속도', '%'], growSpd: ['작물 성장 속도', '%'], furnSpd: ['가구 제작 속도', '%'], accSpd: ['장신구 제작 속도', '%'], cookSpd: ['요리 제작 속도', '%'], lootP: ['전리품 확률', '%'], farmP: ['작물 값', '%'], farmC: ['작물 값', '%'], gather: ['채집량', '개'], fishP: ['물고기 값', '%'], enhB: ['강화 확률', '%p'], bossP: ['보스 피해', '%'], regen: ['사냥 중 회복', '%p/초'], jsk_paladin: ['팔라딘 스킬 공격력', '%'], jsk_warlock: ['워록 스킬 공격력', '%'], jsk_wildhunter: ['와일드헌터 스킬 공격력', '%'] };
 const tt = (id, n, g, k, v, fx, d) => ({ id, n, g, k, v, fx, d });
 // 2026-12-01 사용자: 전설 요리 칭호 대거 추가 (묶음 '전설 요리'). 요리마다 작은 생활 효과를 하나씩 부여
@@ -1521,7 +1521,7 @@ export const titleFxOf = (c, x) => { const n = ldStack(c, x); if (n === 1) retur
 export function titleFx(c) { const fx = {}; for (const id of c.life?.titles || []) { const x = titleOf(id); if (x) addFx(fx, titleFxOf(c, x)); } return fx; }
 // 효과 합계: 가진 칭호 전부 + 지금 버프 + 장비 옵션(방어구 3칸 + 지금 클래스 무기)
 export function statFx(c) {
-  const fx = titleFx(c); addFx(fx, gmFx(c));   // 2026-11-30 🍽️ 미식 스펙 (전설 요리를 먹어 쌓인 영구 효과)
+  const fx = titleFx(c); addFx(fx, gmFx(c)); addFx(fx, petOwnFx(c));   // 2026-12-13 펫 외형 보유 효과   // 2026-11-30 🍽️ 미식 스펙 (전설 요리를 먹어 쌓인 영구 효과)
   addFx(fx, skinFx(c));   // 스킨 보유 효과
   addFx(fx, dexFx(c));    // 도감 효과 (물고기 · 스킨 5개마다)
   addFx(fx, buffFx(c));   // 버프 · 쿠폰 · 마을 전체 효과
@@ -1543,7 +1543,7 @@ export function buffFx(c) {
 }
 // 2026-11-23 사용자: 황금 던전은 기간제 버프를 하나도 안 씀 → 능력치·장비(옵션)·스킨·칭호·도감처럼 영구로 오른 것만
 // 빠지는 것: 분수 버프·황금기·축복 · 이벤트 쿠폰 · 마을 전체 효과(사건·방송·공동 건설) · 초보자 버프 · 전투 중 버프 스킬(전투 함성·매의 눈 등)
-export function pureFx(c) { const fx = titleFx(c); addFx(fx, gmFx(c)); addFx(fx, skinFx(c)); addFx(fx, dexFx(c)); addFx(fx, gearFx(c)); return fx; }
+export function pureFx(c) { const fx = titleFx(c); addFx(fx, gmFx(c)); addFx(fx, petOwnFx(c)); addFx(fx, skinFx(c)); addFx(fx, dexFx(c)); addFx(fx, gearFx(c)); return fx; }
 export function gdgDerive(c) { const D = derive(c, { fx: pureFx(c), nb: false }); D.skills = D.skills.filter(k => k.s.k !== 'buff' && k.s.k !== 'awake'); return D; }
 export function gearFx(c) { const fx = {}; for (const s of [...ARMOR_SLOTS, CLASSES[c.cls] ? c.cls : 'sword']) addFx(fx, Object.fromEntries(c.equip?.[s]?.o || [])); addFx(fx, accFx(c)); return fx; }   // 2026-11-25 장신구도 장비처럼 (사냥 · 레이드 · 황금 던전)
 // ── 2026-11-25 장신구 (생활 4단계): 장착한 장신구 옵션 합 → 옵션마다 장신구 상한(09 cap) → 기존 효과 키. 기존 최종 상한(치명 70% · 회피 45% 등)은 derive가 그대로
@@ -2856,14 +2856,14 @@ export const PET = {
   dev: true,                                   // true = 관리자만 (화면 · 서버 둘 다)
   lv: 150, life: 200,                          // 이용 조건: 캐릭터 Lv.150 또는 생활 레벨 합 200 (2026-12-13 사용자, 예전 300)
   looks: [   // 2026-12-11 사용자: 예전 코드 그림 펫 10종 모두 뺌 → 블랙탄 치와와 하나 (사용자 그림 6자세, art = assets/img/town/<art>-<자세>.webp)
-    { id: 'chi', n: '블랙탄 치와와', i: '🐕', c: '#2b2224', c2: '#e2a46a', art: 'pet-chi' },
+    { id: 'chi', n: '블랙탄 치와와', i: '🐕', c: '#2b2224', c2: '#e2a46a', art: 'pet-chi', ofx: { atkP: .2 } },   /* ofx = 2026-12-13 사용자: 외형 보유 효과 (가지고만 있으면, petOwnFx) */
     // 2026-12-12 사용자 그림 6종 (텍스쳐 템플릿/내 디자인3 → scripts/img-export/pet-chi.py <원본> pet-<키>)
-    { id: 'golden', n: '골든 리트리버', i: '🦮', c: '#e0a24e', c2: '#f6d9a0', art: 'pet-golden' },
-    { id: 'maltese', n: '말티즈', i: '🐶', c: '#f7f2e6', c2: '#e9dcc4', art: 'pet-maltese' },
-    { id: 'border', n: '보더콜리', i: '🐶', c: '#262426', c2: '#f4efe6', art: 'pet-border' },
-    { id: 'shiba', n: '시바견', i: '🐶', c: '#e39a4c', c2: '#fbe6c4', art: 'pet-shiba' },
-    { id: 'jindo', n: '진돗개', i: '🐶', c: '#f8f4ea', c2: '#eadfcc', art: 'pet-jindo' },
-    { id: 'poodle', n: '토이푸들', i: '🐩', c: '#c9773e', c2: '#e3a06a', art: 'pet-poodle' },
+    { id: 'golden', n: '골든 리트리버', i: '🦮', c: '#e0a24e', c2: '#f6d9a0', art: 'pet-golden', ofx: { goldP: .2 } },
+    { id: 'maltese', n: '말티즈', i: '🐶', c: '#f7f2e6', c2: '#e9dcc4', art: 'pet-maltese', ofx: { expP: .2 } },
+    { id: 'border', n: '보더콜리', i: '🐶', c: '#262426', c2: '#f4efe6', art: 'pet-border', ofx: { crit: .1 } },
+    { id: 'shiba', n: '시바견', i: '🐶', c: '#e39a4c', c2: '#fbe6c4', art: 'pet-shiba', ofx: { bossP: .2 } },
+    { id: 'jindo', n: '진돗개', i: '🐶', c: '#f8f4ea', c2: '#eadfcc', art: 'pet-jindo', ofx: { critD: .2 } },
+    { id: 'poodle', n: '토이푸들', i: '🐩', c: '#c9773e', c2: '#e3a06a', art: 'pet-poodle', ofx: { lootP: .2 } },
   ],
   // 2026-12-11 사용자: 포만감 · 친밀도 다시 설계 (골드 강화 없앰)
   //   🍖 포만감 0 ~ 100: 펫을 데리고 게임을 켜 둔 동안 1시간에 10씩 줄어듦 (끈 동안은 안 줆). 0이면 펫 능력(스킬)을 안 씀 → 간식으로 채움
@@ -2951,6 +2951,8 @@ export function petPhase(p, at = Date.now()) {   // { on: 켜짐?, left: 지금 
 export const petAff = p => petLv(p);   // 예전 이름
 // 2026-12-12 사용자: 친밀도 Lv.1 = 딱 1% → Lv.100 = v × base × 2 (지금 모두 20%), 0.1% 단위로 고르게 (5.05% 같은 숫자 안 나오게). 목걸이 ×1.2, max가 있으면(공격력 · 전리품) 그 위로 안 감
 export const petAbVal = (id, lv, up) => { const A = PET_AB[id]; if (!A) return 0; const [lo, hi] = PET.abLv, L = Math.max(1, Math.min(PET.bond.max, lv | 0)), v = (lo + (hi - lo) * (L - 1) / (PET.bond.max - 1)) * (up ? PET.bfMul.up : 1), r = Math.round(v * 10) / 10; return A.max ? Math.min(A.max, r) : r; };
+// 2026-12-13 사용자: 펫 외형마다 보유 효과 (가진 외형 모두 더함, 데리고 다니지 않아도)
+export function petOwnFx(c) { const fx = {}; for (const id of c?.life?.pet?.has || []) if (PET_BY[id]?.ofx) addFx(fx, PET_BY[id].ofx); return fx; }
 export function petFx(c, at = Date.now()) {
   const p = petOf(c), fx = {}; if (!p?.cur || !p.ab || !PET_AB[p.ab] || !petPhase(p, at).on) return fx;
   const v = petAbVal(p.ab, petLv(p), petBuf(p, 'up', at)); for (const k of PET_AB[p.ab].fx) fx[k] = v; return fx;
