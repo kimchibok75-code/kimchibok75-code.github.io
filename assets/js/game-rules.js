@@ -2854,7 +2854,7 @@ const PRICE_KEYS = new Set(['fishP', 'fishC', 'farmP', 'farmC']);
 //   능력 = 켜짐(dur) → 쉼(cd)을 되풀이하는 버프. 친밀도가 100에 가까울수록 켜짐이 길고 쉼이 짧음. 친밀도는 올린 뒤 하루가 지나면 1시간에 decay씩 떨어짐 (최소값 = 방 배경 + 액세서리)
 export const PET = {
   dev: true,                                   // true = 관리자만 (화면 · 서버 둘 다)
-  lv: 150, life: 300,                          // 이용 조건: 캐릭터 Lv.150 또는 생활 레벨 합 300
+  lv: 150, life: 200,                          // 이용 조건: 캐릭터 Lv.150 또는 생활 레벨 합 200 (2026-12-13 사용자, 예전 300)
   looks: [   // 2026-12-11 사용자: 예전 코드 그림 펫 10종 모두 뺌 → 블랙탄 치와와 하나 (사용자 그림 6자세, art = assets/img/town/<art>-<자세>.webp)
     { id: 'chi', n: '블랙탄 치와와', i: '🐕', c: '#2b2224', c2: '#e2a46a', art: 'pet-chi' },
     // 2026-12-12 사용자 그림 6종 (텍스쳐 템플릿/내 디자인3 → scripts/img-export/pet-chi.py <원본> pet-<키>)
