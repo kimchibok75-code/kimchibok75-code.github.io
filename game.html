@@ -7270,7 +7270,7 @@ function litBot(sp) {
 // 2026-12-13 사용자: 건물마다 창문을 찾아 밤에 빛나게 → 건물 그림의 밝은 유리색(하늘빛 유리 · 노란 불빛 창) 픽셀만 골라 창문 판을 한 번 만들어 둠 (+ 번짐 판)
 const LIT_BLDS = new WeakMap(), LIT_WIN = new WeakMap(), LIT_NOWIN = new Set(['aquarium', 'mwmirror', 'screen']);   // 창문으로 잘못 잡히는 것 (수조 유리 · 거울)
 // 2026-12-14 사용자: 창문(밤에 빛날 곳)을 직접 칠함 → '텍스쳐 템플릿/창문 지정' 빨강 = assets/img/town/win-<그림>.webp (scripts/img-export/win-mask.py가 만들고 이 목록도 찍어 줌). 칠하지 않은 건물은 예전처럼 자동으로 찾음
-const LIT_WMASK = new Set(['aquarium', 'auction', 'beginner', 'cafe', 'cafeboard', 'crystal', 'dex', 'dungeon', 'event', 'fishshop', 'gacha', 'guild', 'hall', 'hrest', 'jeweler', 'jobc', 'lumber', 'minigame', 'mwmirror', 'petshop', 'quarry', 'restaurant', 'sauna', 'skin', 'smith', 'workshop']);
+const LIT_WMASK = new Set(['aquarium', 'auction', 'beginner', 'cafe', 'cafeboard', 'crystal', 'dex', 'dungeon', 'event', 'fishshop', 'gacha', 'guild', 'hall', 'hrest', 'jeweler', 'jobc', 'lumber', 'minigame', 'mwmirror', 'petshop', 'quarry', 'restaurant', 'sauna', 'skin', 'smith', 'suggest', 'workshop']);
 const LIT_WKEY = new Map(), LIT_WREQ = new Set();
 const litWKey = bid => { let k = LIT_WKEY.get(bid); if (k === undefined) { k = BUILDINGS.find(b => b.id === bid)?.art || bid; LIT_WKEY.set(bid, k); } return k; };   // 수정 기둥 4개 = 그림 하나(crystal)
 const litWinOk = bid => !!bid && (LIT_WMASK.has(litWKey(bid)) || (!LIT_NONE.has(bid) && !LIT_NOWIN.has(bid)));   // 칠한 건물은 게시판 · 수조여도 빛남
