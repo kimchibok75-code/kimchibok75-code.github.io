@@ -3908,6 +3908,14 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
   .guild-form { grid-template-columns:minmax(0,1fr); }
 }
 
+/* 2026-12-14 사용자: 게임 시각 = 위쪽 칩 줄의 작은 상자 (AM 8 · PM 6), 다른 아이콘 칸과 같은 크기 · 같은 색 */
+#stage .hud .gclock { box-sizing: border-box; flex: 0 0 auto; display: grid; place-items: center; align-content: center; gap: 0; min-width: 42px; height: 42px; padding: 0 6px; border: 2px solid var(--ink); border-radius: 11px; background: rgba(251, 252, 247, .94); color: var(--ink); font: inherit; line-height: 1; cursor: pointer; pointer-events: auto; }
+#stage .hud .gclock[hidden] { display: none; }
+#stage .hud .gclock small { font-size: 10px; font-weight: 800; opacity: .6; letter-spacing: .02em; }
+#stage .hud .gclock b { font-size: 17px; font-weight: 900; font-variant-numeric: tabular-nums; margin-top: 1px; }
+#stage .hud .gclock { position: relative; }
+#stage .hud .gclock .gc-tip { position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(-50%); z-index: 9; display: grid; gap: 2px; width: max-content; max-width: 220px; padding: 7px 10px; border: 2px solid var(--ink); border-radius: 10px; background: var(--paper, #fbfcf7); box-shadow: var(--shadow); font-size: 12.5px; font-weight: 700; line-height: 1.35; text-align: left; white-space: nowrap; }
+#stage .hud .gclock .gc-tip[hidden] { display: none; } #stage .hud .gclock .gc-tip b { font-size: 15px; margin: 0; } #stage .hud .gclock .gc-tip i { font-style: normal; opacity: .65; font-size: 11.5px; }
 #hudDetail, #mobileQuestBtn { display: none; }
 #stage .hud :is(#autoChip, #fishChip, #lureChip) { display: none !important; }
 #stage .hud :is(.chip[data-mobile-icon], #coinChip) {
@@ -4656,6 +4664,7 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
       <span class="chip" id="placeChip">📍 광장</span>
       <span class="chip hide-m" id="onlineChip">👥 23명</span>
       <span class="chip" id="coinChip">🪙 1,230</span>
+      <button type="button" class="gclock" id="gameClock" hidden aria-label="게임 시각"><small></small><b></b><span class="gc-tip" hidden></span></button>   <!-- 2026-12-14 시간 시스템: AM 8 · PM 6 (빛 효과를 켰을 때 마을에서) -->
       <span class="chip" id="guildHuntChip" hidden></span>
       <button type="button" class="chip" id="guildNoticeChip" hidden></button>
       <button type="button" class="chip livec" id="liveChip" hidden title="방송 중 (누르면 설명)">LIVE</button>
@@ -7289,6 +7298,29 @@ function litWinMask(sp, im) {   // 칠한 그림 → 건물 스프라이트 판 
   const f = op ? on / op : 0;   // 칠한 몫이 크면 (게시판 · 큰 유리) 물들임을 옅게 → 글씨 · 그림이 보이게
   return { mk, ...litWinHalo(mk, w, h), f };
 }
+// 2026-12-14 사용자: 휴대폰 부하 → 건물마다 처음 한 번 만드는 빛 판(창문 · 번짐 · 표면 빛 · 그림자 실루엣 · 바닥 줄)을 마을에 들어가기 전에 미리 만들어 둠 (조금씩 나눠서, 화면이 멈칫하지 않게)
+const LIT_WARM = { done: false, run: null, ms: 0, max: 0, n: 0 }, LIT_WARMED = new WeakSet();
+const litLive = () => { if (!GOPT.lit) return false; if (!LIT_WARM.done) litWarm(); return LIT_WARM.done; };   // 준비가 끝나기 전엔 빛 효과 없이 그림 (준비는 뒤에서 조금씩)
+function litWarmOne(sp, bid) { if (LIT_WARMED.has(sp)) return; LIT_WARMED.add(sp); try { if (bid && litWinOk(bid)) litWin(sp); litSurfOf(sp.c, 1); litSurfOf(sp.c, -1); litSil(sp.c); litBot(sp); } catch {} }
+setInterval(() => { if (!LIT_WARM.done || !GOPT.lit || document.hidden) return; const t = performance.now(); for (const sp of SPR.values()) { if (LIT_WARMED.has(sp)) continue; litWarmOne(sp, LIT_BLDS.get(sp.c) || ''); if (performance.now() - t > 6) break; } }, 2000);   // 나중에 새로 생긴 그림 (다른 동네로 가면)
+function litWarm(onStep) {
+  if (LIT_WARM.done) return Promise.resolve(); if (LIT_WARM.run) return LIT_WARM.run;
+  return LIT_WARM.run = (async () => {
+    const t0 = performance.now(), keys = new Set(), job = [];
+    for (const b of BUILDINGS) { const k = litWKey(b.id); if (LIT_WMASK.has(k) && !ART['win-' + k] && !keys.has(k)) { keys.add(k); LIT_WREQ.add(k); job.push(loadArt('win-' + k)); } }
+    await Promise.all(job);   // 칠한 창문 그림 먼저 받기
+    const list = BUILDINGS.map(b => { try { const sp = bSprite(b); if (sp) LIT_BLDS.set(sp.c, b.id); return sp && [sp, b.id]; } catch { return null; } }).filter(Boolean);
+    for (const s of SPR.values()) if (!list.some(x => x[0] === s)) list.push([s, '']);   // 나무 · 바위 · 집 등 이미 만든 그림
+    let i = 0, last = performance.now();
+    for (const [sp, bid] of list) {
+      const a = performance.now();
+      litWarmOne(sp, bid);
+      const d = performance.now() - a; LIT_WARM.max = Math.max(LIT_WARM.max, d); LIT_WARM.n++;
+      if (performance.now() - last > 12) { onStep?.(++i / list.length); await new Promise(r => setTimeout(r, 0)); last = performance.now(); }   // 12ms마다 한 번 쉬어 화면이 굳지 않게
+    }
+    LIT_WARM.ms = performance.now() - t0; LIT_WARM.done = true; LIT_WARM.run = null;
+  })();
+}
 function litWin(sp) {   // 2026-12-13 사용자: 크기가 안 맞고 너무 밝음 → 하늘빛 유리 픽셀만 모아 덩어리(연결된 칸)마다 크기 · 모양을 따져 창문처럼 생긴 것만 남김 (금장식 · 간판 · 큰 유리 돔 · 수조는 빠짐)
   const c = sp.c; if (LIT_WIN.has(c)) return LIT_WIN.get(c); let res = null;
   { const bid = LIT_BLDS.get(c), key = bid && litWKey(bid); if (key && LIT_WMASK.has(key)) { const im = ART['win-' + key];
@@ -7309,7 +7341,7 @@ function litWin(sp) {   // 2026-12-13 사용자: 크기가 안 맞고 너무 밝
 }
 
 // 건물 · 나무 · 바위를 그리는 동안 blit을 기억 → 다음 장면 시작에 그 실루엣으로 그림자
-const litRec = (f, bld) => { if (!GOPT.lit) return f(); LIT.rec = LIT.cap2 ||= []; LIT.bld = bld || ''; try { f(); } finally { LIT.rec = null; LIT.bld = false; } };
+const litRec = (f, bld) => { if (!GOPT.lit || !LIT_WARM.done) return f(); LIT.rec = LIT.cap2 ||= []; LIT.bld = bld || ''; try { f(); } finally { LIT.rec = null; LIT.bld = false; } };
 const litShadows = (...a) => litShadowsG(...a);
 function litShadows0(L, h) {
   const cap = LIT.cap; if (!cap.length || !litOn('shadow')) return;
@@ -7457,7 +7489,7 @@ function render(now) {
   if (ground && sw > 0 && sh > 0) ctx.drawImage(ground, sx * groundK, sy * groundK, sw * groundK, sh * groundK, sx, sy, sw, sh);   /* groundK: 바닥을 다시 그리면 해상도가 바뀔 수 있음 */
   if (GFX.deco) drawWater(now, vx0, vy0, vw, vh);
   drawShadows(now, vx0, vy0, vw, vh);
-  const LH = GOPT.lit ? litHour() : 0, LL = GOPT.lit ? litAt(LH) : null; LIT.wl = LL ? litAt(LH).lamp : 0; if (LL) { const su = litSun(LH), sk = Math.pow(Math.abs(su.sx), .7) * Math.min(1, LL.str / .3) * Math.min(1, su.elev / 8); LIT.z = S.zoom; LIT.surf = litOn('surf') && sk > .03 ? { side: su.sx >= 0 ? 1 : -1, k: .42 * sk } : null; } else LIT.surf = null;
+  const LLv = litLive(), LH = LLv ? litHour() : 0, LL = LLv ? litAt(LH) : null; LIT.wl = LL ? litAt(LH).lamp : 0; if (LL) { const su = litSun(LH), sk = Math.pow(Math.abs(su.sx), .7) * Math.min(1, LL.str / .3) * Math.min(1, su.elev / 8); LIT.z = S.zoom; LIT.surf = litOn('surf') && sk > .03 ? { side: su.sx >= 0 ? 1 : -1, k: .42 * sk } : null; } else LIT.surf = null;
   const LT0 = LL ? performance.now() : 0; let LTx = 0;   // 빛 효과 시간 (사람 · 건물을 그리는 시간은 빼고)
   if (LL) { LIT.cap = LIT.cap2 || []; LIT.cap2 = []; ctx.save(); ctx.beginPath(); ctx.rect(0, 0, MW * T, MH * T); ctx.clip(); litShadows(LL, LH); ctx.restore(); LTx = performance.now() - LT0; }   // 2026-12-13 🌗 빛 효과 (테스트)
   drawPlots(now);
@@ -22217,10 +22249,10 @@ const gfxSetHtml = () => `<div class="uiset" id="gfxSet"><div><label>🖥️ 그
   <p class="muted">UI 투명도: 캐릭터창·채팅·버튼 같은 화면 위 칸이 흐려져요. 마우스를 올리면 잠깐 진하게 보여요.</p></div></div>`;
 function wireGfxSet(el) {
   el.querySelector('#goShake')?.addEventListener('change', e => { GOPT.shake = e.target.checked; goptSave(); });
-  el.querySelector('#goLit')?.addEventListener('change', e => { GOPT.lit = e.target.checked; goptSave(); const t = el.querySelector('#litTool'); if (t) t.hidden = !GOPT.lit; if (!GOPT.lit) LIT.fix = null; });   // 2026-12-13 🌗 빛 효과 (테스트)
-  el.querySelector('#litFix')?.addEventListener('input', e => { LIT.fix = +e.target.value % 24; const v = el.querySelector('#litFixV'); if (v) v.textContent = litHM(LIT.fix); });   // 시간 미리보기 = 이 화면에만 (저장 안 함)
+  el.querySelector('#goLit')?.addEventListener('change', e => { GOPT.lit = e.target.checked; goptSave(); if (GOPT.lit && !LIT_WARM.done) { toast('🌗 빛 효과 준비 중…'); litWarm().then(() => toast('🌗 빛 효과를 켰어요')); } const t = el.querySelector('#litTool'); if (t) t.hidden = !GOPT.lit; if (!GOPT.lit) LIT.fix = null; });   // 2026-12-13 🌗 빛 효과 (테스트)
+  el.querySelector('#litFix')?.addEventListener('input', e => { LIT.fix = +e.target.value % 24; const v = el.querySelector('#litFixV'); if (v) v.textContent = litHM(LIT.fix); gameClockDraw(); });   // 시간 미리보기 = 이 화면에만 (저장 안 함)
   el.querySelectorAll('[data-litfx]').forEach(i => i.addEventListener('change', e => { LIT.fx[e.target.dataset.litfx] = e.target.checked ? 1 : 0; litFxSave(); }));   // V2 효과별 켜고 끄기
-  el.querySelector('#litNow')?.addEventListener('click', () => { LIT.fix = null; const h = litHour(), r = el.querySelector('#litFix'), v = el.querySelector('#litFixV'); if (r) r.value = h; if (v) v.textContent = litHM(h) + ' (지금)'; });
+  el.querySelector('#litNow')?.addEventListener('click', () => { LIT.fix = null; const h = litHour(), r = el.querySelector('#litFix'), v = el.querySelector('#litFixV'); if (r) r.value = h; if (v) v.textContent = litHM(h) + ' (지금)'; gameClockDraw(); });
   el.querySelector('#goNoP')?.addEventListener('change', e => { GOPT.noP = e.target.checked; goptSave(); });   // 2026-11-30 사용자: 다른 사람 안 눌리게
   el.querySelector('#goExpSum')?.addEventListener('change', e => { EXPSUM.on = e.target.checked; try { localStorage.setItem('cbt-expsum', EXPSUM.on ? '1' : '0'); } catch {} try { syncBars(); } catch {} });
   el.querySelector('#goFx')?.addEventListener('change', e => { GOPT.fx = e.target.checked; vfxOn(GOPT.fx); jfxOn(GOPT.fx); goptSave(); });
@@ -26358,6 +26390,30 @@ async function liveCheckin() {
 }
 
 const mobileHud = matchMedia('(max-width: 760px)');
+// 2026-12-14 사용자: 시간 시스템 = 위쪽 작은 상자에 AM 8 · PM 6. 게임 시각은 빛 효과와 같은 litHour (현실 1시간 = 게임 하루 → 게임 1시간 = 현실 2분 30초)
+// 매초 다시 그리지 않음 (사용자): 글자는 게임 시각의 '시'가 바뀌는 순간에 한 번만 (그때까지 타이머 하나), 상세 시각(분)은 마우스를 올리거나 누를 때만
+const gcAmPm = h => { const hh = Math.floor(h) % 24; return [hh < 12 ? 'AM' : 'PM', hh % 12 || 12]; };
+const GC = { t: 0, vis: false };
+function gameClockDraw() {
+  const el = $('#gameClock'); clearTimeout(GC.t); if (!el || !GC.vis) return;
+  const h = litHour(), [ap, hr] = gcAmPm(h); el.querySelector('small').textContent = ap; el.querySelector('b').textContent = hr; el.setAttribute('aria-label', `게임 시각 ${ap} ${hr}시`);
+  if (LIT.fix == null) GC.t = setTimeout(gameClockDraw, Math.max(500, (Math.floor(h) + 1 - h) * 150e3 + 80));   // 다음 '시'가 되는 순간
+}
+function gameClockVis() {   // 보일지 말지만 봄 (글자는 안 건드림) — 빛 효과(테스트)를 켰을 때 마을에서만
+  const show = !!(GOPT.lit && me && !me.room && !HT && !RD && !CLONE); if (show === GC.vis) return;
+  GC.vis = show; const el = $('#gameClock'); if (el) el.hidden = !show; if (show) gameClockDraw(); else { clearTimeout(GC.t); gcTip(false); }
+}
+function gcTip(on) {
+  const el = $('#gameClock'), tp = el?.querySelector('.gc-tip'); if (!tp) return; clearTimeout(GC.tt);
+  if (!on) { tp.hidden = true; return; }
+  const h = litHour(), m = Math.floor(h * 60) % 60, [ap, hr] = gcAmPm(h), nx = h < 6.5 ? 6.5 : h < 17 ? 17 : h < 19 ? 19 : 30.5, nm = nx >= 24 ? '새벽' : nx === 17 ? '저녁' : nx === 19 ? '밤' : '낮', ph = h < 4.5 || h >= 19 ? '밤' : h < 6.5 ? '새벽' : h < 17 ? '낮' : '저녁';
+  tp.innerHTML = `<b>${ap} ${hr}:${String(m).padStart(2, '0')}</b><span>${ph} · ${nm}까지 약 ${Math.max(1, Math.round((nx - h) * 2.5))}분</span><i>현실 1시간 = 게임 하루</i>`; tp.hidden = false;
+}
+{ const el = $('#gameClock');
+  el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') gcTip(true); });
+  el.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') gcTip(false); });
+  el.addEventListener('click', e => { e.stopPropagation(); const tp = el.querySelector('.gc-tip'); if (tp.hidden || e.pointerType !== 'mouse') { gcTip(true); GC.tt = setTimeout(() => gcTip(false), 4000); } else gcTip(false); });   // 휴대폰: 누르면 4초 동안
+}
 const hudIcons = {
   placeChip: '📍', onlineChip: '👥', coinChip: '🪙', guildHuntChip: '🧭', guildNoticeChip: '✉️', liveChip: '📺', jobChip: '☕',
   buffChip: '⛲', blessChip: '📘', sauChip: '♨️', mdChip: '👑', nbChip: '🌱',
@@ -26568,7 +26624,7 @@ window.addEventListener('keydown', e => {
   }
 }, true);
 mobileHud.addEventListener('change', () => { hudDetailClose(); syncHudChips(); renderQuests(); });
-setInterval(() => { if (!$('#app').hidden) syncHudChips(); }, 500);
+setInterval(() => { if (!$('#app').hidden) { syncHudChips(); gameClockVis(); } }, 500);
 $('#newsBtn').onclick = () => openNews(); $('#evChip').onclick = () => openHall('news');
 
 // 2026-11-22 PC 공지: 화면 위 가운데 큰 알림 (글 길이에 따라 7~15초, 새 공지가 오면 바꿈)
@@ -26599,7 +26655,9 @@ showAuth('login');
   Promise.all([groundReady, meP, artReady]).then(async ([, j]) => {
     if (j) { await bootStep(92, '마을에 들어가는 중…'); applyMe(j.me); if (CLONE) cloneEnter(); else { await restoreGatherPosition(); enterTown(j); }
       if (!CLONE && saWant() && LIFE()?.sau && !HT && !RD) { await bootStep(96, '사우나로 가는 중…'); await loadArt('sauna-bg'); try { await saEnter(true); } catch {} }   // 2026-11-28 사용자: 사우나에서 다시 접속하면 마을이 보였다가 사우나로 감 → 로딩 화면에서 사우나까지 들어간 뒤 보여 줌
-      await new Promise(r => setTimeout(r, 200)); }   // 첫 화면을 한 번 그린 뒤에 걷음
+      await new Promise(r => setTimeout(r, 200));   // 첫 화면을 한 번 그린 뒤에 걷음
+      if (GOPT.lit && !CLONE) { await bootStep(97, '빛 효과 준비 중…'); await Promise.race([litWarm(), new Promise(r => setTimeout(r, 8000))]); }   // 2026-12-14 휴대폰 부하: 빛 판을 다 만든 뒤 입장 (아주 느린 기기는 8초까지만 기다림)
+    }
     bootDone();
   });
   setTimeout(bootDone, 25e3);   // 혹시 멈춰도 25초 뒤에는 걷음
