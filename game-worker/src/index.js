@@ -127,6 +127,7 @@ export default {
       ctx.waitUntil(env.DB.batch([
         env.DB.prepare('DELETE FROM activity WHERE at < ?').bind(t - 90 * d),
         env.DB.prepare('DELETE FROM chronicle WHERE at < ?').bind(t - 60 * d),
+        env.DB.prepare('DELETE FROM perf_log WHERE at < ?').bind(t - 30 * d),   // 2026-12-14 기기 속도 기록 30일
         env.DB.prepare('DELETE FROM sessions WHERE expires_at < ?').bind(t),
         env.DB.prepare('DELETE FROM signups WHERE at < ?').bind(t - 8 * d),   // 기기 가입 제한(일주일) 때문에 8일 보관
         env.DB.prepare('DELETE FROM access WHERE last_at < ?').bind(t - 60 * d),
@@ -320,7 +321,7 @@ async function route(req, env, url, timing, ctx) {
   if (s.user.nick === BOT.nick && (tradeRoute || /^\/api\/(market|guild)/.test(p))) fail(403, '클로드AI는 경매장 · 모험가 길드를 쓰지 않아요');   // 2026-12-04
   if (m === 'POST' && g && !tradeRoute && !VER_FREE.has(p) && !/^(localhost|127\.0\.0\.1)$/.test(url.hostname) && !(await verOk(req))) return json({ error: '게임이 새로 바뀌었어요. 새로 고침할게요', ver: VER.cur, old: 1 }, 426);   // 2026-11-28 예전 화면 막기
   if (m === 'POST' && g) { const b = await readBody(req); if (b && typeof b === 'object') { for (const k of Object.keys(b)) if (k[0] === '_') delete b[k]; if (/^(localhost|127\.0\.0\.1)$/.test(url.hostname)) b._local = 1; }   // 2026-11-21 _로 시작하는 값은 서버 안에서만 씀 (예: 분수 _o를 보내 잭팟을 고르는 것 막기) · 2026-11-23 _local = 이 컴퓨터 테스트 서버
-    try { return await play(env, s.user, (c, at, out) => { statIn(c, b.st); jailCheck(c, p, at); if (PRO_PATH.test(tradeRoute ? '/api/market/' + tradeRoute[2] : p) && !c._adm && !proOk(c)) fail(400, proTxt(c)); return g(c, b, at, out, env, s.user, ctx); }, b.pu && typeof b.pu === 'object' ? b.pu : null, b.hk && typeof b.hk === 'object' ? (b._local ? b.hk : { k: b.hk.k, ...(typeof b.hk.id === 'string' && /^[a-f0-9-]{36}$/.test(b.hk.id) && Number.isSafeInteger(b.hk.start) && { id: b.hk.id, start: b.hk.start }), ...(b.hk.b > 0 && { b: Math.min(12, Math.floor(+b.hk.b) || 0), bk: b.hk.bk && typeof b.hk.bk === 'object' ? b.hk.bk : null }) }) : null, timing); } catch (e) {   /* hk.ex(3배속 시계)는 이 컴퓨터 테스트 서버만 */ if (e instanceof HttpError && e.status === 400) await bumpReject(env, s.user.id); throw e; } }
+    try { return await play(env, s.user, (c, at, out) => { statIn(c, b.st); jailCheck(c, p, at); if (PRO_PATH.test(tradeRoute ? '/api/market/' + tradeRoute[2] : p) && !c._adm && !proOk(c)) fail(400, proTxt(c)); return g(c, b, at, out, env, s.user, ctx); }, b.pu && typeof b.pu === 'object' ? b.pu : null, b.hk && typeof b.hk === 'object' ? (b._local ? b.hk : { k: b.hk.k, ...(typeof b.hk.id === 'string' && /^[a-f0-9-]{36}$/.test(b.hk.id) && Number.isSafeInteger(b.hk.start) && { id: b.hk.id, start: b.hk.start }), ...(Array.isArray(b.hk.fp) && { fp: b.hk.fp.slice(0, 4).map(v => +v || 0) }), ...(b.hk.b > 0 && { b: Math.min(12, Math.floor(+b.hk.b) || 0), bk: b.hk.bk && typeof b.hk.bk === 'object' ? b.hk.bk : null }) }) : null, timing); } catch (e) {   /* hk.ex(3배속 시계)는 이 컴퓨터 테스트 서버만 */ if (e instanceof HttpError && e.status === 400) await bumpReject(env, s.user.id); throw e; } }
   if (m === 'POST' && p === '/api/password') return changePw(req, env, s);
   if (m === 'POST' && p === '/api/nick') return changeNick(req, env, s);
   if (m === 'POST' && p === '/api/recovery-code') return newRecovery(req, env, s.user);
@@ -690,6 +691,7 @@ async function play(env, user, fn, pu, hk, timing) {   // hk: 사냥 중 화면�
     if (c.life.auto?.on && (c.hunt || c.jobAt)) c.life.auto.on = 0;   // 사냥·알바를 시작하면 자동 생활은 꺼짐
     const dg0 = c.gold, dq = checkDaily(c, at); if (c.gold > dg0) cntAdd(c, 'dailyG', c.gold - dg0); if (dq.length) out.daily = dq;   // 매일 의뢰 · 도장
     const got = checkTitles(c); if (got.length) out.newTitles = got;   // 새로 깬 칭호
+    if (hk?.fp && c.hunt) await perfAcc(env, user, c, hk);   // 2026-12-14 순위권 10명 기기 속도 기록
     if (c.lv >= LV_CAP && !c.life.lv200) c.life.lv200 = lv0 < LV_CAP ? at : 0;   // 2026-11-29 최고 레벨 도달 시각 (레벨 랭킹: 먼저 도달한 사람이 위). 예전에 도달한 사람은 0 → 관리자가 채움
     { const e = c.gold - g0 + c._spent; if (e > 0 && !c._noEarn) c.life.earn = (c.life.earn || 0) + Math.round(e); }   // 번 돈 (랭킹): 이번에 늘어난 골드 + 쓴 골드
     { const C1 = c.life.cnt || {}, sum = (K, S) => K.reduce((a, k) => a + ((+C1[k] || 0) - (+S[k] || 0)), 0), r = Math.round((c.gold - g0) - (sum(GOLD_IN, gc0) - sum(GOLD_OUT, gc0)));   // 2026-11-30 지시서 32: 골드 회계 확인 (0이 정상)
@@ -730,6 +732,7 @@ async function play(env, user, fn, pu, hk, timing) {   // hk: 사냥 중 화면�
       if (res.log) await log(env, user.id, res.log[0], res.log[1] || '');
       if (c._lxMig) await log(env, user.id, 'life-mig', JSON.stringify({ src: c._lxMig.src, xp: c._lxMig.xp, cut: c._lxMig.cut, lv: c.lv }));   // 생활 레벨 소급 감사 기록
       if (res.after) await res.after();   // 캐릭터 저장이 끝난 뒤 할 일 (낚시 기록 등)
+      if (c._perf) { const P = c._perf; await env.DB.prepare('INSERT INTO perf_log (user_id, at, sec, frames, slow, kills, field, phone, lv) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(user.id, Date.now(), +P.s.toFixed(1), Math.round(P.f), +P.sl.toFixed(1), P.k, P.fi, P.ph ? 1 : 0, c.lv).run().catch(() => {}); }
       if (c._fund > 0 && user.nick !== TEST_NICK && !user.nick.startsWith('zz')) { await env.DB.prepare('UPDATE village SET fund = fund + ? WHERE id = 1').bind(c._fund).run().catch(() => {}); WORLD.at = NEWS.at = 0; }   // 마을 금고 (테스트 계정은 안 셈)
       if (c._cheat) { const x = c._cheat; await env.DB.prepare(`INSERT INTO flags (user_id, k, why, score, at) VALUES (?, 'hunt-kill', ?, 1, ?) ON CONFLICT(user_id, k) DO UPDATE SET why = excluded.why, score = flags.score + 1, at = excluded.at`)
         .bind(user.id, `불가능한 사냥 처치 수: 요청 ${x.req.toLocaleString()}마리 · 허용 ${x.allow.toLocaleString()}마리 (${x.sec}초, ${x.f}) — 넘친 몫은 안 줌`.slice(0, 300), Date.now()).run().catch(() => {}); }   // 2026-11-25 보안: 이상할 때만 기록 (score = 발생 횟수)
@@ -755,6 +758,20 @@ function dailyBonus(c, at) {
   if (c.bonusDay === day) return;
   c.bonusDay = day; const g = c.lv * 20; c.gold += g; cntAdd(c, 'days'); cntAdd(c, 'loginG', g);
   return { bonus: g };
+}
+// 2026-12-14 사용자: 처치 수 차이가 기기 때문인지 확인 — 레벨 순위 10명만, 사냥 화면을 켠 동안 화면이 그린 장면 수 · 느린 시간 · 처치 수를 모아 5분마다 perf_log 한 줄 (30일 보관)
+//   화면은 사냥 보고(hk)에 fp = [장면 수, 초, 1초 20장면 아래였던 초, 휴대폰 1/0]을 붙여 보냄. 그 밖의 사람은 모으지 않음
+const PERF = { top: 10, sec: 300, keep: 30 };
+async function perfTop(env) {
+  try { if (!RANK_MEM.lv || now() - RANK_MEM.lv.at > 600e3) await rankList(env, { id: 0 }, 'lv'); } catch { return []; }
+  return (RANK_MEM.lv?.all || []).slice(0, PERF.top).map(x => x.id);
+}
+async function perfAcc(env, user, c, hk) {
+  if (!(await perfTop(env)).includes(user.id)) { delete c.life.pfa; return; }
+  const [f, s, sl, ph] = hk.fp, sec = Math.max(0, Math.min(900, s)); if (!(sec > 0)) return;
+  const A = c.life.pfa ||= { f: 0, s: 0, sl: 0, k: 0, ph: 0 }, k = Object.values(hk.k || {}).reduce((a, n) => a + Math.max(0, Math.min(5000, +n || 0)), 0);
+  A.f += Math.max(0, Math.min(sec * 300, f)); A.s += sec; A.sl += Math.max(0, Math.min(sec, sl)); A.k += k; A.ph = ph ? 1 : 0;
+  if (A.s >= PERF.sec) { c._perf = { ...A, fi: c.hunt.f }; delete c.life.pfa; }
 }
 const fundAdd = (c, n) => { if (n) c._fund = Math.max(0, (c._fund || 0) + n * HALL_FUND.rate); };   // 2026-11-23 마을 금고: 골드를 쓰는 모든 곳의 1% (spend가 자동으로, 공동 건설 기부는 빼고)
 const skinPre = c => { const P = c.life.skp && typeof c.life.skp === 'object' ? c.life.skp : (c.life.skp = { n: 0, s: [] }); if (!Array.isArray(P.s)) P.s = []; P.n = SKIN_PRESET.free ? SKIN_PRESET.max : Math.max(0, Math.min(SKIN_PRESET.max, P.n | 0)); return P; };   /* 2026-12-06 무료 5칸 */   // 2026-11-23 스킨 프리셋
@@ -2905,7 +2922,8 @@ async function admin(p, m, req, env, user, url) {
     for (const r of pp.results) { const a = +r.tp || 0, b = +r.tm || 0; if (!a && !b) continue; tp += a; tm += b; const s = a / (a + b); if (s >= .8) ppl.pc++; else if (s <= .2) ppl.m++; else ppl.both++; }
     const E = ed.results.map(r => { let o = {}; try { o = JSON.parse(r.data).cnt || {}; } catch {} return { day: r.day, tp: o.tp || 0, tm: o.tm || 0 }; }), daily = [];
     for (let i = 0; i + 1 < E.length; i++) daily.push({ day: E[i].day, tp: E[i].tp - E[i + 1].tp, tm: E[i].tm - E[i + 1].tm });
-    return json({ last, ccu: Object.entries(days).map(([d, D]) => ({ day: +d, pc: D.pc / D.n, m: D.m / D.n, peak: D.peak })), tp, tm, ppl, daily: daily.filter(d => d.tp > 0 || d.tm > 0) });
+    const pf = await DB.prepare(`SELECT p.user_id, u.nick, COUNT(*) n, SUM(p.sec) s, SUM(p.frames) f, SUM(p.slow) sl, SUM(p.kills) k, SUM(p.phone * p.sec) ps, MAX(p.at) last, MAX(p.lv) lv FROM perf_log p JOIN users u ON u.id = p.user_id WHERE p.at > ? GROUP BY p.user_id ORDER BY k * 1.0 / s DESC`).bind(t - Math.min(30, +url.searchParams.get('pd') || 1) * DAY).all().catch(() => ({ results: [] }));   // 2026-12-14 순위권 10명 기기 속도
+    return json({ perf: pf.results, last, ccu: Object.entries(days).map(([d, D]) => ({ day: +d, pc: D.pc / D.n, m: D.m / D.n, peak: D.peak })), tp, tm, ppl, daily: daily.filter(d => d.tp > 0 || d.tm > 0) });
   }
   if (m === 'GET' && p === '/api/admin/flags') {   // 의심 계정 (점수 높은 순)
     const rows = (await DB.prepare(`SELECT f.user_id AS id, u.nick, u.created_at, u.banned, c.lv, f.k, f.why, f.score, f.at FROM flags f JOIN users u ON u.id = f.user_id LEFT JOIN characters c ON c.user_id = f.user_id
