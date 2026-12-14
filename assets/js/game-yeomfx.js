@@ -11,8 +11,23 @@ export function ymOn(on) { ON = !!on; if (!ON) L.length = 0; }
 export function ymLevel(k) { LV = k; MAX = Math.round((PHONE ? 220 : 480) * k); }
 export function ymClear() { L.length = 0; }
 const rnd = (a, b) => a + Math.random() * (b - a);
-const add = o => { if (!ON || L.length >= MAX) return null; const p = { t: 0, ...o }; L.push(p); return p; };
+const add = o => { if (!ON || L.length >= MAX) return null; ymPreload(); const p = { t: 0, ...o }; L.push(p); return p; };
 const C = { jet: '#120b0d', jet2: '#25161a', dark: '#4b1016', blood: '#9b1622', crim: '#c03440', gold: '#9a8150', goldL: '#c8ad73', ash: '#ddd3c8', ashD: '#9a8f86' };
+// 2026-12-14 사용자 그림 (텍스쳐 템플릿/내 디자인3 → scripts/img-export/yeomra-art.py → assets/img/town/ym-*.webp). 공개 전이라 염라 연출이 처음 생길 때만 불러옴
+let BASE = 'assets/img/town/'; export function ymBase(b) { BASE = b; }
+const IM = {}, img = k => { let o = IM[k]; if (!o) { o = IM[k] = new Image(); o.decoding = 'async'; o.src = BASE + k + '.webp'; } return o.complete && o.naturalWidth ? o : null; };
+export const YM_ART = ['ym-atk', 'ym-idle', 'ym-roar', 'ym-vortex', 'ym-chain', 'ym-ghost1', 'ym-ghost2', 'ym-ghost3', 'ym-ghost4', 'ym-circle', 'ym-gate', 'ym-roll', 'ym-scroll', 'ym-cloud', 'ym-seal', 'ym-claw', 'ym-talis', 'ym-sword', 'ym-smoke'];
+let PRE = 0; export function ymPreload() { if (PRE) return; PRE = 1; for (const k of YM_ART) img(k); }
+function dimg(g, k, x, y, w, o = {}) {   // 그림 하나: 가로 w, 기준점 (ax, ay), 회전 · 뒤집기 · 세로 늘이기 · 진하기
+  const im = img(k); if (!im) return false; const h = w * im.naturalHeight / im.naturalWidth;
+  g.save(); g.translate(x, y); if (o.rot) g.rotate(o.rot); g.scale((o.flip || 1) * (o.sx || 1), o.sy || 1); if (o.a != null) g.globalAlpha *= Math.max(0, Math.min(1, o.a)); if (o.op) g.globalCompositeOperation = o.op;
+  g.drawImage(im, -w * (o.ax ?? .5), -h * (o.ay ?? .5), w, h); g.restore(); return true;
+}
+function ghost(g, x, y, vx, vy, size, a, seed) {   // 망자의 영혼 그림: 옆으로 나는 것(1 · 3) · 서 있는 것(2 · 4)
+  const side = Math.abs(vx) > Math.abs(vy) * .6, k = side ? (seed % 2 ? 'ym-ghost1' : 'ym-ghost3') : (seed % 2 ? 'ym-ghost2' : 'ym-ghost4');
+  return dimg(g, k, x, y, size * (side ? 1.5 : 1), { flip: vx < 0 ? -1 : 1, rot: side ? Math.max(-.5, Math.min(.5, Math.atan2(vy, Math.abs(vx) || 1))) * (vx < 0 ? -1 : 1) : 0, a });
+}
+function imgfx(o) { return add({ k: 'imgfx', ...o }); }   // { img, x, y, w, life, ay, grow, rise, a0, rot, vr, gl(바닥이면 1), flip }
 const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${Math.max(0, a)})`; };
 
 // ── 조각들 ──
@@ -43,7 +58,7 @@ export function ymCast(id, o) {
       const tx = o.tx ?? x + dir * 60, ty = (o.ty ?? y - 22) + 22; add({ k: 'trail', x, y: y - 20, x1: tx, y1: ty - 20, life: .5 }); for (let k = 0; k <= 3; k++) smoke(x + (tx - x) * k / 3, y + (ty - y) * k / 3 - 10, 1, 30, 16, .7); break; }
     case 's_whirl': orbit(x, y - 24, 4, 42, .9, 7); break;   // 윤회참: 영혼이 둘레를 돎
     case 's_guard': ymGuard(x, y, 1.2); break;   // 명계의 가호
-    case 's_roar': add({ k: 'aura', x, y, life: 6, r: 32 }); shock(x, y, 8, 80, .55, C.blood, 16); smoke(x, y, 8, 110, 16, .9); break;   // 염라의 위엄
+    case 's_roar': add({ k: 'spirit', img: 'ym-idle', x, y: y + 4, w: 150, life: 1.6, dir }); add({ k: 'aura', x, y, life: 6, r: 32 }); shock(x, y, 8, 80, .55, C.blood, 16); smoke(x, y, 8, 110, 16, .9); break;   // 염라의 위엄
     case 's_quake': smoke(x, y, 6, 90, 14, .6); break;
     case 's_will': {   // 혼백참: 영혼이 뒤엉킨 초승달 검기가 날아감
       const tx = o.tx ?? x + dir * 200, ty = o.ty ?? y - 22, a = Math.atan2(ty - (y - 22), tx - x), sp = o.sp || 600, life = o.life || .45;
@@ -54,25 +69,25 @@ export function ymCast(id, o) {
 export function ymHit(id, o) {
   const { tx, ty } = o, gy = o.gy ?? ty + 18, dir = (o.x != null && tx < o.x) ? -1 : 1;
   switch (id) {
-    case 's_bash': slash(tx - dir * 10, ty, 40, dir, -2.5, 3.1, 24, .32); dflash(tx, ty, 40, .16); flecks(tx, ty, 8, 220); smoke(tx, gy, 3, 60, 12, .5); break;   // 귀신참
+    case 's_bash': imgfx({ img: 'ym-claw', x: tx, y: ty, w: 62, life: .32, grow: .2, fin: .04, flip: dir }); slash(tx - dir * 10, ty, 40, dir, -2.5, 3.1, 24, .32); dflash(tx, ty, 40, .16); flecks(tx, ty, 8, 220); smoke(tx, gy, 3, 60, 12, .5); break;   // 귀신참
     case 's_whirl': { const i = o.i || 0; add({ k: 'ringslash', x: tx, y: ty + 6, r: 36 + i * 6, dir: i % 2 ? -1 : 1, life: .3, w: 16 }); flecks(tx, ty, 5, 180); break; }   // 윤회참: 원형 검격
-    case 's_quake': rift(tx, gy, 54, 1.7); shock(tx, gy, 10, 110, .5, C.blood, 18); for (let k = 0; k < 5; k++) { const a = k / 5 * 6.283 + rnd(-.3, .3); plume(tx + Math.cos(a) * 40, gy + Math.sin(a) * 22, rnd(50, 80), .7); } plume(tx, gy, 95, .8); smoke(tx, gy, 10, 160, 16, .8); dflash(tx, ty, 60, .2); break;   // 지옥개방
+    case 's_quake': imgfx({ img: 'ym-circle', gl: 1, x: tx, y: gy + 4, w: 175, life: 1.7, grow: .08, fin: .12, hold: .6 }); rift(tx, gy, 54, 1.7); shock(tx, gy, 10, 110, .5, C.blood, 18); for (let k = 0; k < 5; k++) { const a = k / 5 * 6.283 + rnd(-.3, .3); plume(tx + Math.cos(a) * 40, gy + Math.sin(a) * 22, rnd(50, 80), .7); } plume(tx, gy, 95, .8); smoke(tx, gy, 10, 160, 16, .8); dflash(tx, ty, 60, .2); break;   // 지옥개방
     case 's_will': dflash(tx, ty, 30, .14); flecks(tx, ty, 6, 200); souls(tx, ty, 2, 60, .7); break;   // 혼백참
     default: dflash(tx, ty, 26, .12); flecks(tx, ty, 4, 160);
   }
 }
 // ── 명계의 가호 · 아비규환 생존 효과: 검은 영혼이 모여 방벽 ──
-export function ymGuard(x, y, life = 1.2) { orbit(x, y - 24, 6, 70, life, 4, 1); add({ k: 'dome', x, y, life: life + .4 }); }
+export function ymGuard(x, y, life = 1.2, big) { if (big) add({ k: 'spirit', img: 'ym-roar', x, y: y + 6, w: 210, life: life + .5, a0: .85 }); orbit(x, y - 24, 6, 70, life, 4, 1); add({ k: 'dome', x, y, life: life + .4 }); }
 // ── Lv.120 아비규환: 캐릭터 뒤에 거대한 염라의 영체가 순간 나타나 원형 검격 ──
 export function ymSpin(x, y, r, dir = 1) {
-  add({ k: 'giant', x, y, life: .85, dir, r });
+  add({ k: 'giant', x, y, life: .9, dir, r });
   add({ k: 'ringslash', x, y: y - 14, r: r * .8, dir, life: .38, w: 30, big: 1 });
   shock(x, y, 14, r * 1.1, .45, C.blood, 22); rift(x, y, 40, 1.2); smoke(x, y, 14, 200, 18, .9); souls(x, y - 20, 5, 120, 1);
 }
 export function ymDashSmoke(x, y) { smoke(x, y - 6, 1, 30, 14, .6); }
 
 // ── Lv.100 황천개문: 전장 가운데 명계의 문 (Z = { x, y, age }) ──
-export function ymGateCast(x, y) { rift(x, y + 10, 90, 2.2); shock(x, y + 10, 20, 240, .8, C.blood, 26); smoke(x, y, 20, 260, 22, 1.3); souls(x, y - 60, 8, 160, 1.4); }
+export function ymGateCast(x, y) { imgfx({ img: 'ym-vortex', x, y: y - 70, w: 110, life: .9, grow: 1.8, vr: 7, fin: .05, hold: .3, a0: .9 }); rift(x, y + 10, 90, 2.2); shock(x, y + 10, 20, 240, .8, C.blood, 26); smoke(x, y, 20, 260, 22, 1.3); souls(x, y - 60, 8, 160, 1.4); }
 export function ymGateEnd(x, y) { smoke(x, y - 40, 14, 200, 20, 1); souls(x, y - 60, 6, 140, 1); }
 function gateShape(g, s) {   // 동양풍 문: 기둥 둘 · 위로 휜 지붕 보 · 가로대 (모두 면)
   const W = 110 * s, H = 170 * s, pw = 16 * s;
@@ -91,13 +106,36 @@ export function ymGate(g, layer, Z, left, mons, now) {
   if (layer === 0) {
     { g.save(); g.globalCompositeOperation = 'multiply'; g.fillStyle = `rgba(214,120,118,${.4 * a})`; g.fillRect(-4000, -4000, 8000, 8000);   // 2026-12-14 사용자: 문이 열려 있는 동안 맵 전체가 조금 핏빛으로 물듦 (바닥에만, 캐릭터 · 몬스터는 그대로)
       g.globalCompositeOperation = 'source-over'; const vg = g.createRadialGradient(0, 0, 120, 0, 0, 900); vg.addColorStop(0, 'rgba(60,8,12,0)'); vg.addColorStop(1, `rgba(60,8,12,${.22 * a})`); g.fillStyle = vg; g.fillRect(-4000, -4000, 8000, 8000); g.restore(); }
+    if (img('ym-circle')) {   // 2026-12-14 사용자 그림: 갈라진 명계의 바닥 문양 + 둘레를 감는 검은 사슬
+      const gw = g.createRadialGradient(0, 4, 0, 0, 4, 190); gw.addColorStop(0, rgba(C.blood, (.45 + .15 * Math.sin(now * 3)) * a)); gw.addColorStop(1, rgba(C.blood, 0)); g.save(); g.scale(1, .5); g.fillStyle = gw; g.beginPath(); g.arc(0, 8, 190, 0, 6.283); g.fill(); g.restore();
+      dimg(g, 'ym-circle', 0, 6, 300 * (.6 + .4 * up), { a });
+      dimg(g, 'ym-chain', 0, -6, 330 * (.6 + .4 * up), { a: .75 * a, rot: Math.sin(now * .8) * .05, sy: .75 });
+      g.restore(); return;
+    }
     const R = 150 * up; g.save(); g.scale(1, .5);
     const gr = g.createRadialGradient(0, 0, 0, 0, 0, R); gr.addColorStop(0, rgba(C.blood, .32 * a)); gr.addColorStop(.55, rgba(C.dark, .3 * a)); gr.addColorStop(1, rgba(C.jet, 0)); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, R, 0, 6.283); g.fill();
     for (let i = 0; i < 3; i++) { const r = R * (.45 + .25 * i), b = 7 - i * 1.5, sp = (now * (i % 2 ? -.3 : .25)) % 6.283; g.fillStyle = rgba(i === 1 ? C.gold : C.blood, (.35 - i * .06) * a);   // 판결 고리 (도는 끊긴 고리 면)
       for (let k = 0; k < 6; k++) { const a0 = sp + k / 6 * 6.283, a1 = a0 + .7; g.beginPath(); g.arc(0, 0, r + b, a0, a1); g.arc(0, 0, Math.max(0, r - b), a1, a0, true); g.closePath(); g.fill(); } }
     g.restore();
   } else {
-    const rise = up < 1 ? (1 - (1 - up) ** 3) : 1; g.globalAlpha = out; g.translate(0, (1 - rise) * 60); g.save(); g.scale(1, rise);
+    const rise = up < 1 ? (1 - (1 - up) ** 3) : 1; g.globalAlpha = out; g.translate(0, (1 - rise) * 60);
+    if (img('ym-gate')) {   // 2026-12-14 사용자 그림: 땅에서 솟는 명계의 문 + 문 안 소용돌이가 돎
+      const GW = 230, GH = GW * img('ym-gate').naturalHeight / img('ym-gate').naturalWidth;
+      const bg = g.createRadialGradient(0, -GH * .45, 0, 0, -GH * .45, GW * .9); bg.addColorStop(0, rgba(C.blood, .45 * a)); bg.addColorStop(1, rgba(C.blood, 0)); g.fillStyle = bg; g.beginPath(); g.arc(0, -GH * .45, GW * .9, 0, 6.283); g.fill();
+      g.save(); g.scale(1, rise); dimg(g, 'ym-gate', 0, 8, GW, { ay: 1 });
+      g.beginPath(); g.rect(-GW * .135, 8 - GH * .64, GW * .29, GH * .6); g.clip(); dimg(g, 'ym-vortex', GW * .01, 8 - GH * .33, GW * .5, { rot: now * 2.4, a: .7 }); g.restore();
+      if (Math.random() < .04 * LV) add({ k: 'orbit', cx: Z.x, cy: Z.y - GH * .45, R: GW * .62, a: rnd(0, 6.283), sp: 2.2, life: 2.4, shrink: 1, r: rnd(8, 10) });   // 문 둘레를 맴도는 망자들
+      g.restore(); g.save();
+      const ms = (mons || []).filter(m => !m.dead && !m.boss).map(m => [m, Math.hypot(m.x - Z.x, m.y - Z.y)]).filter(([, d]) => d > 40).sort((p, q) => p[1] - q[1]).slice(0, 6);
+      const gx = Z.x, gyy = Z.y - GH * .35;
+      for (const [m] of ms) { const tx = m.x, ty = m.y - 16 * (m.d?.s || 1), dx = tx - gx, dy = ty - gyy, L2 = Math.hypot(dx, dy), n = Math.max(3, Math.floor(L2 / 13)), an = Math.atan2(dy, dx);   // 문에서 몬스터까지 검은 사슬
+        for (let i = 0; i < n; i++) { const kk = (i + .5) / n, px = gx + dx * kk, py = gyy + dy * kk + Math.sin(kk * Math.PI) * 12; g.save(); g.translate(px, py); g.rotate(an + (i % 2 ? Math.PI / 2 : 0));
+          g.fillStyle = rgba('#2a2024', .95 * a); g.beginPath(); g.ellipse(0, 0, 8, i % 2 ? 2.8 : 4.8, 0, 0, 6.283); g.fill(); g.fillStyle = rgba(C.jet, a); g.beginPath(); g.ellipse(0, 0, 4.5, i % 2 ? 1.2 : 2.4, 0, 0, 6.283); g.fill(); g.fillStyle = rgba(C.blood, .5 * a); g.beginPath(); g.ellipse(-2, -1.5, 3, 1, 0, 0, 6.283); g.fill(); g.restore(); } }
+      g.restore();
+      if (Math.random() < .5 * LV && ms.length) { const [m] = ms[Math.floor(Math.random() * ms.length)]; add({ k: 'seek', x: m.x, y: m.y - 20, tx: Z.x, ty: Z.y - GH * .35, t: 0, life: .9, r: rnd(7, 9) }); }
+      return;
+    }
+    g.save(); g.scale(1, rise);
     const { W, H } = gateShape(g, s); g.restore();
     const cx = 0, cy = -H * .42 * rise, pr = W * .38;   // 문 안쪽 소용돌이
     const gr = g.createRadialGradient(cx, cy, 0, cx, cy, pr); gr.addColorStop(0, rgba(C.jet, .95 * a)); gr.addColorStop(.7, rgba(C.dark, .85 * a)); gr.addColorStop(1, rgba(C.blood, 0)); g.fillStyle = gr; g.beginPath(); g.ellipse(cx, cy, pr, pr * 1.35 * rise, 0, 0, 6.283); g.fill();
@@ -120,7 +158,7 @@ export function ymGate(g, layer, Z, left, mons, now) {
 }
 
 // ── Lv.110 생사판결: 생사부를 펼치고 · 적 발밑 판결 문양 · 하늘에서 검붉은 영체 대검이 수직으로 꽂힘 ──
-export function ymVerdictCast(x, y) { add({ k: 'scroll', x, y: y - 96, life: 1.6 }); shock(x, y, 10, 120, .6, C.gold, 14); smoke(x, y, 6, 90, 14, .8); }
+export function ymVerdictCast(x, y) { add({ k: 'scroll', x, y: y - 100, life: 1.8 }); shock(x, y, 10, 120, .6, C.gold, 14); smoke(x, y, 6, 90, 14, .8); }
 export function ymVerdictHit(i, n, m) {
   const x = m.x, y = m.y, s = Math.max(1, m.d?.s || 1); add({ k: 'seal', x, y, life: .9, s });
   add({ k: 'blade', x, y, life: 1, s, at: .32, fx: 0 });
@@ -141,9 +179,9 @@ export function ymDraw(g, layer) {
   if (layer === 0) { dt = last ? Math.min(.05, now - last) : 0; last = now; }
   for (const o of L) {
     if (layer === 0) { o.t += dt; if (o.vx != null) { o.x += o.vx * dt; o.y += o.vy * dt; o.vx *= Math.exp(-2.4 * dt); o.vy *= Math.exp(-2.4 * dt); } if (o.k === 'wave') { o.x += Math.cos(o.a) * o.sp * dt; o.y += Math.sin(o.a) * o.sp * dt; if (Math.random() < .6 * LV) add({ k: 'soul', x: o.x, y: o.y, vx: -Math.cos(o.a) * 60 + rnd(-20, 20), vy: -Math.sin(o.a) * 60 + rnd(-20, 20), r: rnd(3.5, 5.5), life: .5, w: rnd(0, 6) }); }
-      if (o.k === 'blade' && !o.fx && o.t >= o.at) { o.fx = 1; rift(o.x, o.y, 26 * o.s + 14, 1.1); shock(o.x, o.y, 8, 60 * o.s + 20, .4, C.blood, 14); flecks(o.x, o.y - 20, 8, 240); smoke(o.x, o.y, 5, 120, 14, .6); souls(o.x, o.y - 30, 2, 80, .8); } }
+      if (o.k === 'blade' && !o.fx && o.t >= o.at) { o.fx = 1; imgfx({ img: 'ym-claw', x: o.x, y: o.y - 18 * o.s, w: 70 * o.s, life: .4, grow: .25, fin: .03 }); imgfx({ img: 'ym-cloud', x: o.x, y: o.y - 6, w: 90 * o.s + 30, life: .9, grow: .5, rise: 14, a0: .75, fin: .1, hold: .2 }); imgfx({ img: 'ym-smoke', x: o.x, y: o.y - 30 * o.s, w: 46 * o.s + 14, life: 1.2, grow: .3, rise: 40, a0: .55, fin: .2, hold: .3 }); rift(o.x, o.y, 26 * o.s + 14, 1.1); shock(o.x, o.y, 8, 60 * o.s + 20, .4, C.blood, 14); flecks(o.x, o.y - 20, 8, 240); smoke(o.x, o.y, 5, 120, 14, .6); souls(o.x, o.y - 30, 2, 80, .8); } }
     const k = Math.min(1, o.t / o.life), fade = 1 - k;
-    const ground = o.k === 'rift' || o.k === 'shock' || o.k === 'seal';
+    const ground = o.k === 'rift' || o.k === 'shock' || o.k === 'seal' || o.k === 'giant' || o.k === 'spirit' || (o.k === 'imgfx' && !!o.gl);
     if ((layer === 0) !== ground) continue;
     g.save();
     if (o.k === 'rift') {   // 찢어진 틈: 바깥 어두운 틈 + 속은 검붉게 빛남 · 가운데서부터 쫙
@@ -157,6 +195,10 @@ export function ymDraw(g, layer) {
       const r = o.r0 + (o.r1 - o.r0) * (1 - (1 - k) ** 2), b = o.band * (1 - k * .5) + 2; g.translate(o.x, o.y); g.scale(1, .55);
       const rin = Math.max(0, r - b), gr = g.createRadialGradient(0, 0, rin, 0, 0, r + b); gr.addColorStop(0, rgba(o.c, 0)); gr.addColorStop(.5, rgba(o.c, .5 * fade)); gr.addColorStop(1, rgba(o.c, 0));
       g.fillStyle = gr; g.beginPath(); g.arc(0, 0, r + b, 0, 6.283); g.arc(0, 0, rin, 0, 6.283, true); g.fill();
+    } else if (o.k === 'seal' && img('ym-seal')) {   // 2026-12-14 사용자 그림: 적 발밑 판결 고리
+      const ap = Math.min(1, o.t / .12), a = ap * (k < .7 ? 1 : (1 - k) / .3), W = (62 + 16 * o.s) * (1.25 - .25 * ap);
+      const gl = g.createRadialGradient(o.x, o.y, 0, o.x, o.y, W * .6); gl.addColorStop(0, rgba(C.blood, .45 * a)); gl.addColorStop(1, rgba(C.blood, 0)); g.save(); g.translate(o.x, o.y); g.scale(1, .5); g.translate(-o.x, -o.y); g.fillStyle = gl; g.beginPath(); g.arc(o.x, o.y, W * .6, 0, 6.283); g.fill(); g.restore();
+      dimg(g, 'ym-seal', o.x, o.y, W, { a });
     } else if (o.k === 'seal') {   // 판결 문양: 붉은 바탕 원 + 탁한 금 고리 조각 + 가운데 '判'
       const ap = Math.min(1, o.t / .12), a = ap * (k < .7 ? 1 : (1 - k) / .3), R = (30 + 10 * o.s) * (.7 + .3 * ap); g.translate(o.x, o.y); g.scale(1, .5);
       const gr = g.createRadialGradient(0, 0, 0, 0, 0, R); gr.addColorStop(0, rgba(C.blood, .5 * a)); gr.addColorStop(1, rgba(C.dark, .15 * a)); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, R, 0, 6.283); g.fill();
@@ -165,6 +207,13 @@ export function ymDraw(g, layer) {
     } else if (o.k === 'smoke') {
       const r = o.r * (1 + k * 1.4), gr = g.createRadialGradient(o.x, o.y, 0, o.x, o.y, r); gr.addColorStop(0, rgba(o.c, .32 * fade)); gr.addColorStop(.5, rgba(o.c, .18 * fade)); gr.addColorStop(1, rgba(o.c, 0));
       g.fillStyle = gr; g.beginPath(); g.arc(o.x, o.y, r, 0, 6.283); g.fill();
+    } else if (o.k === 'imgfx') {   // 그림 하나가 커지며 떠오르고 사라짐
+      const ap = Math.min(1, o.t / (o.fin ?? .08)), a = (o.a0 ?? 1) * ap * (k < (o.hold ?? .4) ? 1 : (1 - k) / (1 - (o.hold ?? .4)));
+      dimg(g, o.img, o.x, o.y - (o.rise || 0) * k, o.w * (1 + (o.grow || 0) * k), { ay: o.ay, a, rot: (o.rot || 0) + (o.vr || 0) * o.t, flip: o.flip, sy: o.sy, op: o.op });
+    } else if (o.k === 'spirit') {   // 캐릭터 뒤로 떠오르는 염라 영체 (그림)
+      const ap = Math.min(1, o.t / .14), a = ap * (k < .55 ? 1 : (1 - k) / .45), up = (1 - ap) * 24;
+      const gl = g.createRadialGradient(o.x, o.y - o.w * .45, 0, o.x, o.y - o.w * .45, o.w * .7); gl.addColorStop(0, rgba(C.blood, .35 * a)); gl.addColorStop(1, rgba(C.blood, 0)); g.fillStyle = gl; g.beginPath(); g.arc(o.x, o.y - o.w * .45, o.w * .7, 0, 6.283); g.fill();
+      dimg(g, o.img, o.x, o.y + up, o.w * (.9 + .1 * ap), { ay: .92, a: a * (o.a0 ?? .9), flip: o.dir || 1 });
     } else if (o.k === 'trail') {   // 귀신참이 지나간 자리: 뒤로 갈수록 가늘고 옅은 검은 연기 띠
       const dx = o.x1 - o.x, dy = o.y1 - o.y, d = Math.hypot(dx, dy) || 1, nx = -dy / d, ny = dx / d, N = 18;
       for (const [wk, col, al] of [[1, C.jet2, .35], [.55, C.dark, .5]]) { g.fillStyle = rgba(col, al * fade); g.beginPath();
@@ -173,11 +222,11 @@ export function ymDraw(g, layer) {
     } else if (o.k === 'fleck') {
       const a = Math.atan2(o.vy, o.vx); g.translate(o.x, o.y); g.rotate(a); g.globalAlpha = fade; g.fillStyle = C.crim; g.beginPath(); g.moveTo(o.s * 1.9, 0); g.lineTo(0, o.s * .5); g.lineTo(-o.s * 1.1, 0); g.lineTo(0, -o.s * .5); g.closePath(); g.fill();
     } else if (o.k === 'soul') {
-      const wob = Math.sin(o.t * 8 + o.w) * 4; g.translate(o.x + wob, o.y); g.rotate(Math.atan2(o.vy, o.vx || .01)); soulShape(g, o.r, Math.min(1, fade * 1.6));
+      const wob = Math.sin(o.t * 8 + o.w) * 4; if (!ghost(g, o.x + wob, o.y, o.vx, o.vy, o.r * 3.4, Math.min(1, fade * 1.6), Math.floor(o.w * 10))) { g.translate(o.x + wob, o.y); g.rotate(Math.atan2(o.vy, o.vx || .01)); soulShape(g, o.r, Math.min(1, fade * 1.6)); }
     } else if (o.k === 'seek') {   // 몬스터에게서 빠져나와 문으로 빨려 드는 영혼
-      const e = 1 - (1 - k) ** 2, x = o.x + (o.tx - o.x) * e, y = o.y + (o.ty - o.y) * e - Math.sin(k * Math.PI) * 30; g.translate(x, y); g.rotate(Math.atan2(o.ty - o.y, o.tx - o.x)); soulShape(g, o.r * (1 - k * .5), Math.min(1, fade * 2));
+      const e = 1 - (1 - k) ** 2, x = o.x + (o.tx - o.x) * e, y = o.y + (o.ty - o.y) * e - Math.sin(k * Math.PI) * 30; if (!ghost(g, x, y, o.tx - o.x, o.ty - o.y, o.r * 3.6 * (1 - k * .45), Math.min(1, fade * 2), Math.floor(o.x))) { g.translate(x, y); g.rotate(Math.atan2(o.ty - o.y, o.tx - o.x)); soulShape(g, o.r * (1 - k * .5), Math.min(1, fade * 2)); }
     } else if (o.k === 'orbit') {
-      const R = o.R * (o.shrink ? 1 - k * .55 : 1), an = o.a + o.t * o.sp, x = o.cx + Math.cos(an) * R, y = o.cy + Math.sin(an) * R * .45; g.translate(x, y); g.rotate(an + Math.PI / 2); soulShape(g, o.r, Math.min(1, o.t / .15) * fade);
+      const R = o.R * (o.shrink ? 1 - k * .55 : 1), an = o.a + o.t * o.sp, x = o.cx + Math.cos(an) * R, y = o.cy + Math.sin(an) * R * .45; if (!ghost(g, x, y, -Math.sin(an) * o.sp, Math.cos(an) * o.sp * .45, o.r * 3.4, Math.min(1, o.t / .15) * fade, Math.floor(o.a * 3))) { g.translate(x, y); g.rotate(an + Math.PI / 2); soulShape(g, o.r, Math.min(1, o.t / .15) * fade); }
     } else if (o.k === 'dflash') {
       const gr = g.createRadialGradient(o.x, o.y, 0, o.x, o.y, o.r); gr.addColorStop(0, rgba(C.crim, .6 * fade * fade)); gr.addColorStop(.5, rgba(C.blood, .3 * fade)); gr.addColorStop(1, rgba(C.dark, 0)); g.fillStyle = gr; g.beginPath(); g.arc(o.x, o.y, o.r, 0, 6.283); g.fill();
     } else if (o.k === 'slash') {   // 검붉은 검격: 칠흑 → 암적 → 핏빛 → 회백 날
@@ -202,6 +251,10 @@ export function ymDraw(g, layer) {
     } else if (o.k === 'dome') {   // 명계의 가호: 검은 영혼이 모여 생긴 방벽
       const ap = Math.min(1, o.t / .35), a = ap * fade; g.translate(o.x, o.y - 24);
       const gr = g.createRadialGradient(0, 0, 10, 0, 0, 44); gr.addColorStop(0, rgba(C.jet, 0)); gr.addColorStop(.7, rgba(C.jet2, .3 * a)); gr.addColorStop(.92, rgba(C.dark, .55 * a)); gr.addColorStop(1, rgba(C.blood, 0)); g.fillStyle = gr; g.beginPath(); g.ellipse(0, 0, 40, 46, 0, 0, 6.283); g.fill();
+    } else if (o.k === 'giant' && img('ym-atk')) {   // 2026-12-14 아비규환: 사용자 그림 — 등 뒤에서 거대한 염라가 튀어나와 검을 휘두름
+      const ap = Math.min(1, o.t / .1), a = ap * (k < .5 ? 1 : (1 - k) / .5), lunge = Math.sin(Math.min(1, o.t / .3) * Math.PI / 2) * 26;
+      const gl = g.createRadialGradient(o.x, o.y - 60, 0, o.x, o.y - 60, 220); gl.addColorStop(0, rgba(C.blood, .4 * a)); gl.addColorStop(1, rgba(C.blood, 0)); g.fillStyle = gl; g.beginPath(); g.arc(o.x, o.y - 60, 220, 0, 6.283); g.fill();
+      dimg(g, 'ym-atk', o.x + o.dir * (lunge - 30), o.y + 10, 330 * (.88 + .12 * ap), { ay: .78, ax: .48, a, flip: o.dir });
     } else if (o.k === 'giant') {   // 아비규환: 등 뒤 거대한 염라 영체 (면류관 · 넓은 어깨 · 검을 휘두르는 팔)
       const ap = Math.min(1, o.t / .12), a = ap * (k < .5 ? 1 : (1 - k) / .5), S = 1 + k * .12; g.translate(o.x, o.y - 10); g.scale(o.dir * S, S); g.globalAlpha = .5 * a;
       const body = g.createLinearGradient(0, -170, 0, 0); body.addColorStop(0, rgba(C.dark, .95)); body.addColorStop(.6, rgba(C.jet, .8)); body.addColorStop(1, rgba(C.jet, 0));
@@ -214,6 +267,12 @@ export function ymDraw(g, layer) {
       g.fillStyle = rgba(C.jet, .95); g.beginPath(); g.moveTo(-8, -8); g.lineTo(60, -5); g.lineTo(60, 5); g.lineTo(-8, 8); g.closePath(); g.fill();
       g.fillStyle = rgba(C.blood, .9); g.beginPath(); g.moveTo(58, -6); g.lineTo(150, -2); g.lineTo(162, 0); g.lineTo(150, 3); g.lineTo(58, 6); g.closePath(); g.fill(); g.fillStyle = rgba(C.ash, .7); g.beginPath(); g.moveTo(64, -1.5); g.lineTo(156, 0); g.lineTo(64, 1.5); g.closePath(); g.fill();
       g.restore();
+    } else if (o.k === 'scroll' && img('ym-scroll')) {   // 2026-12-14 사용자 그림: 말린 생사부가 돌며 나타나 쫙 펼쳐지고, 부적이 흩날림
+      const a = k < .75 ? 1 : (1 - k) / .25;
+      if (o.t < .28) dimg(g, 'ym-roll', o.x, o.y, 46, { rot: (1 - o.t / .28) * 6 + .6, a: Math.min(1, o.t / .08) });
+      else { const u = Math.min(1, (o.t - .28) / .22), e = 1 - (1 - u) ** 3; if (!o.tl) { o.tl = 1; imgfx({ img: 'ym-talis', x: o.x, y: o.y + 6, w: 130, life: 1.1, grow: .5, rise: 26, fin: .1, hold: .3 }); }
+        const gl = g.createRadialGradient(o.x, o.y, 0, o.x, o.y, 120); gl.addColorStop(0, rgba(C.goldL, .35 * a * e)); gl.addColorStop(1, rgba(C.goldL, 0)); g.fillStyle = gl; g.beginPath(); g.arc(o.x, o.y, 120, 0, 6.283); g.fill();
+        dimg(g, 'ym-scroll', o.x, o.y + Math.sin(o.t * 3) * 3, 170, { sx: .08 + .92 * e, a }); }
     } else if (o.k === 'scroll') {   // 생사부: 공중에서 두루마리가 펼쳐짐
       const op = Math.min(1, o.t / .3), a = k < .75 ? 1 : (1 - k) / .25, w = 18 + 110 * (1 - (1 - op) ** 3), h = 62; g.translate(o.x, o.y); g.globalAlpha = a;
       g.fillStyle = rgba(C.jet, .35); g.fillRect(-w / 2 + 3, -h / 2 + 5, w, h);
@@ -221,6 +280,11 @@ export function ymDraw(g, layer) {
       g.fillStyle = rgba(C.blood, .85); g.fillRect(-w / 2, -h / 2, w, 6); g.fillRect(-w / 2, h / 2 - 6, w, 6);
       if (op > .6) { g.globalAlpha = a * (op - .6) / .4; g.fillStyle = C.jet; g.font = 'bold 18px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('生 死', 0, -9); g.fillStyle = C.blood; g.font = 'bold 22px serif'; g.fillText('判', 0, 15); g.globalAlpha = a; }
       g.fillStyle = C.jet; for (const sx of [-1, 1]) { g.beginPath(); g.ellipse(sx * w / 2, 0, 6, h / 2 + 6, 0, 0, 6.283); g.fill(); } g.fillStyle = C.gold; for (const sx of [-1, 1]) { g.beginPath(); g.ellipse(sx * w / 2, -h / 2 - 7, 5, 4, 0, 0, 6.283); g.ellipse(sx * w / 2, h / 2 + 7, 5, 4, 0, 0, 6.283); g.fill(); }
+    } else if (o.k === 'blade' && img('ym-sword')) {   // 2026-12-14 사용자 그림: 처형의 대검이 하늘에서 수직으로 꽂힘
+      const S = o.s * .9 + .3, fall = Math.min(1, o.t / o.at), y = -440 * (1 - fall * fall), stay = o.t < o.at ? 1 : Math.max(0, 1 - (o.t - o.at) / (o.life - o.at)), al = Math.min(1, o.t / .08) * stay, BW = 40 * S, BH = BW * img('ym-sword').naturalHeight / img('ym-sword').naturalWidth;
+      if (o.t < o.at) { const tg = g.createLinearGradient(0, o.y + y - BH - 160, 0, o.y + y - BH * .4); tg.addColorStop(0, rgba(C.blood, 0)); tg.addColorStop(1, rgba(C.blood, .4 * al)); g.fillStyle = tg; g.fillRect(o.x - BW * .22, o.y + y - BH - 160, BW * .44, 160 + BH * .6); }
+      else { const gl = g.createRadialGradient(o.x, o.y - BH * .4, 0, o.x, o.y - BH * .4, BH * .7); gl.addColorStop(0, rgba(C.blood, .4 * al)); gl.addColorStop(1, rgba(C.blood, 0)); g.fillStyle = gl; g.beginPath(); g.arc(o.x, o.y - BH * .4, BH * .7, 0, 6.283); g.fill(); }
+      dimg(g, 'ym-sword', o.x, o.y + y + 6 * S + (o.t >= o.at ? Math.min(1, (o.t - o.at) / .06) * 6 * S : 0), BW, { ay: 1, a: al });
     } else if (o.k === 'blade') {   // 처형의 대검: 위에서 수직으로 떨어져 꽂힌 뒤 사라짐
       const S = o.s * .9 + .3, fall = Math.min(1, o.t / o.at), y = -420 * (1 - fall * fall), stay = o.t < o.at ? 1 : Math.max(0, 1 - (o.t - o.at) / (o.life - o.at)), al = Math.min(1, o.t / .08) * stay;
       g.translate(o.x, o.y + y); g.scale(S, S); g.globalAlpha = al;

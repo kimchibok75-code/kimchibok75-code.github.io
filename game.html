@@ -14355,7 +14355,7 @@ function upSurvive(dt, D) {
   const U = k.s;   // 2026-12-03 직업마다 다른 강화(래피드슈터 잔상 회피)도 같이: 강화된 스킬 정의 그대로
   if (U.sv === 'guard') {
     HT.guard = U.svSec; HT.svCd = U.svCd; sfx('crit'); fxShake(5);
-    if (YMJ(me)) ymGuard(me.x, me.y, 1.4); else { fxRing(me.x, me.y - 20, '#ff4a3a', 70, .45); fxRing(me.x, me.y - 20, '#ffb0a0', 46, .35); fxBurst(me.x, me.y - 24, '#ff6a5a', 16, 180, 3, 0); }   // 2026-12-14 염라: 망자의 영혼이 몸을 보호
+    if (YMJ(me)) ymGuard(me.x, me.y, 1.4, 1); else { fxRing(me.x, me.y - 20, '#ff4a3a', 70, .45); fxRing(me.x, me.y - 20, '#ffb0a0', 46, .35); fxBurst(me.x, me.y - 24, '#ff6a5a', 16, 180, 3, 0); }   // 2026-12-14 염라: 망자의 영혼이 몸을 보호
     return floatText(me.x, me.y - 70, `🛡️ 받는 피해 −${U.svRed}%`, '#ff8a7a', 15, 1.1, true);
   }
   const dst = svSpot(U.sv === 'dash' || U.sv === 'ghost'); if (!dst) return;   // 갈 곳이 없으면 보류 (쿨타임 안 씀)
