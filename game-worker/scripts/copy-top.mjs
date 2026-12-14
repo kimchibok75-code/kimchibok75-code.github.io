@@ -13,10 +13,16 @@ const remote = sql => {
   return JSON.parse(out.slice(out.indexOf('[')))[0].results;
 };
 // 랭킹과 같은 규칙: 테스트·zz 계정 빼고, 레벨 → 경험치 순
-const [top] = remote(`SELECT c.*, u.nick AS top_nick FROM characters c JOIN users u ON u.id = c.user_id WHERE u.nick <> '테스트' AND u.nick NOT LIKE 'zz%' ORDER BY c.lv DESC, c.exp DESC LIMIT 1`);
+// 2026-12-15 사용자: 닉네임을 주면 그 사람으로 (예: node scripts/copy-top.mjs 민대21). 장신구 · 가구 실물(mk_items)도 top_items에
+const who = process.argv[2], wq = who ? `u.nick = '${who.replace(/'/g, "''")}'` : `u.nick <> '테스트' AND u.nick NOT LIKE 'zz%'`;
+const [top] = remote(`SELECT c.*, u.nick AS top_nick FROM characters c JOIN users u ON u.id = c.user_id WHERE ${wq} ORDER BY c.lv DESC, c.exp DESC LIMIT 1`);
 if (!top) { console.log('랭킹 1위를 못 찾았어요'); process.exit(1); }
 const v = JSON.stringify({ ...top, at: Date.now() }).replace(/'/g, "''");
 const f = join(mkdtempSync(join(tmpdir(), 'cbt-')), 'top.sql');
 writeFileSync(f, `INSERT INTO settings (k, v) VALUES ('top_char', '${v}') ON CONFLICT(k) DO UPDATE SET v = excluded.v;`);
-localSql(`INSERT INTO settings (k, v) VALUES ('top_char', '${v}') ON CONFLICT(k) DO UPDATE SET v = excluded.v;`);   // 2026-11-23 로컬 SQLite에 직접 (local-sql.mjs)
-console.log(`끝! 랭킹 1위 ${top.top_nick} (Lv.${top.lv}) 캐릭터를 테스트 서버에 넣었어요`);
+localSql(`INSERT INTO settings (k, v) VALUES ('top_char', '${v}') ON CONFLICT(k) DO UPDATE SET v = excluded.v;`);
+let items = []; try { items = remote(`SELECT * FROM mk_items WHERE owner = ${top.user_id}`); } catch {}
+const iv = JSON.stringify(items).replace(/'/g, "''");
+localSql(`INSERT INTO settings (k, v) VALUES ('top_items', '${iv}') ON CONFLICT(k) DO UPDATE SET v = excluded.v;`);
+console.log(`장신구 · 가구 ${items.length}개`);   // 2026-11-23 로컬 SQLite에 직접 (local-sql.mjs)
+console.log(`끝! ${who ? '' : '랭킹 1위 '}${top.top_nick} (Lv.${top.lv}) 캐릭터를 테스트 서버에 넣었어요`);

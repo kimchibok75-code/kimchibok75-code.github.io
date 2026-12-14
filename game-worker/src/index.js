@@ -2867,12 +2867,24 @@ async function admin(p, m, req, env, user, url) {
     let src, msg;
     if (p === '/api/admin/play-top') {
       src = await getS('top_char'); if (!src) fail(400, '랭킹 1위 데이터가 없어요. game-worker 폴더에서 node scripts/copy-top.mjs 를 먼저 실행해 주세요');
-      if (!(await getS('my_char_' + user.id))) await DB.prepare('INSERT INTO settings (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v').bind('my_char_' + user.id, JSON.stringify(mine)).run();   // 처음 한 번만 내 캐릭터를 기억
+      const first = !(await getS('my_char_' + user.id));
+      if (first) await DB.prepare('INSERT INTO settings (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v').bind('my_char_' + user.id, JSON.stringify(mine)).run();   // 처음 한 번만 내 캐릭터를 기억
+      // 2026-12-15 사용자: 그 캐릭터의 장신구 · 가구 실물도 (낀 장신구 · 놓은 가구가 그대로 보이게). 내 것은 owner = -내 id로 잠깐 치워 둠
+      const items = (await getS('top_items')) || [];
+      if (items.length) {
+        const ic = (await DB.prepare("SELECT name FROM pragma_table_info('mk_items')").all()).results.map(r => r.name);
+        const st = [];
+        if (first || !(await DB.prepare('SELECT 1 FROM mk_items WHERE owner = ? LIMIT 1').bind(-user.id).first())) st.push(DB.prepare('UPDATE mk_items SET owner = ? WHERE owner = ?').bind(-user.id, user.id));   // 아직 치워 둔 게 없으면 내 것을 치움 (예전 1위 데이터엔 실물이 없었음)
+        st.push(DB.prepare('DELETE FROM mk_items WHERE owner = ?').bind(user.id));
+        for (const it of items) { const c2 = ic.filter(c => c in it); st.push(DB.prepare(`INSERT OR REPLACE INTO mk_items (${c2.join(',')}) VALUES (${c2.map(() => '?').join(',')})`).bind(...c2.map(c => c === 'owner' ? user.id : it[c] ?? null))); }
+        for (let i = 0; i < st.length; i += 90) await DB.batch(st.slice(i, i + 90));
+      }
       src = { ...src, hunt: '' };   // 사냥 중이던 기록이면 마을에서 시작
-      msg = `랭킹 1위 ${src.top_nick} (Lv.${src.lv}) 캐릭터로 바꿨어요`;
+      msg = `${src.top_nick} (Lv.${src.lv}) 캐릭터로 바꿨어요`;
     } else {
       src = await getS('my_char_' + user.id); if (!src) fail(400, '돌아갈 내 캐릭터 기록이 없어요');
       await DB.prepare('DELETE FROM settings WHERE k = ?').bind('my_char_' + user.id).run(); msg = '원래 내 캐릭터로 돌아왔어요';
+      if (await DB.prepare('SELECT 1 FROM mk_items WHERE owner = ? LIMIT 1').bind(-user.id).first() || (await getS('top_items'))?.length) await DB.batch([DB.prepare('DELETE FROM mk_items WHERE owner = ?').bind(user.id), DB.prepare('UPDATE mk_items SET owner = ? WHERE owner = ?').bind(user.id, -user.id)]);   // 치워 둔 내 장신구 · 가구를 돌려놓음
     }
     const use = cols.filter(c => c in src);
     await DB.prepare(`UPDATE characters SET ${use.map(c => c + ' = ?').join(', ')}, ver = ver + 1 WHERE user_id = ?`).bind(...use.map(c => src[c]), user.id).run();
