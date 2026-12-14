@@ -28,7 +28,7 @@ function flash(x, y, r, life = .18, c = C.hot) { add({ k: 'flash', x, y, r, life
 export function strCast(id, o) {
   const { x, y } = o, dir = o.dir || 1;
   switch (id) {
-    case 'm_fire': add({ k: 'swing', x, y: y - 26, r: 46, dir, life: .26, a0: -1.6, w: 18 }); dust(x, y, 6, 90, 10, .5); break;   // 충격파 스윙: 지팡이를 크게 휘두름
+    case 'm_fire': add({ k: 'slash', x: x + dir * 4, y: y - 30, r: 74, dir, life: .36, a0: -2.5, sweep: 3.2, w: 32 }); dust(x, y, 6, 90, 10, .5); break;   // 충격파 스윙: 지팡이를 크게 휘두름
     case 'm_ice': dust(x, y, 8, 120, 12, .6); rocks(x, y, 4, 120, 4); break;   // 돌 던지기: 땅을 박차 돌을 뜯어 냄
     case 'm_shield': add({ k: 'aura', x, y, life: 1.6, r: 34 }); ring(x, y, 10, 70, .5, C.fire, 8); dust(x, y, 10, 160, 12, .7); flash(x, y - 26, 46, .25); break;   // 근성 방어: 힘을 주며 주황 기운
     case 'm_bolt': flash(x + dir * 20, y - 26, 30, .14, C.white); dust(x, y, 5, 80, 9, .4); break;   // 풍압 펀치: 주먹 끝 번쩍
@@ -41,7 +41,7 @@ export function strHit(id, o) {
   const { tx, ty } = o, gy = o.gy ?? ty + 18;
   if ((id === 'm_fire' || id === 'm_ice') && !o.land) return;   // 날아가는 것은 닿을 때(land) 그림
   switch (id) {
-    case 'wave': ring(tx, ty, 5, 30, .22, C.white, 4); dust(tx, gy, 2, 50, 7, .35); break;   // 기본 공격 풍압
+    case 'wave': ring(tx, ty, 6, 46, .24, C.white, 7); ring(tx, ty, 4, 30, .2, C.fire, 5); flash(tx, ty, 34, .12, C.white); sparks(tx, ty, 7, 230); dust(tx, gy, 4, 90, 10, .45); break;   // 기본 공격 풍압: 퍽!
     case 'm_fire': ring(tx, ty, 6, 44, .3, C.white, 6); sparks(tx, ty, 8, 200); dust(tx, gy, 4, 70, 9, .4); break;
     case 'm_ice': rocks(tx, ty, 9, 220, 5); flash(tx, ty, 34, .16, C.white); dust(tx, gy, 6, 110, 11, .55); break;   // 돌이 부서짐
     case 'm_bolt': {   // 풍압: 앞 사람(px, py) → 목표로 바람 줄 + 둥근 충격
@@ -67,11 +67,16 @@ export function strShock(x, y) {
 }
 // Lv.110 빅 스윙 (i 번째, 방향 번갈아)
 export function strSwing(x, y, dir, i) {
-  const d = i % 2 ? -dir : dir; add({ k: 'swing', x, y: y - 24, r: 120 + i * 8, dir: d, life: .32, a0: -2.2 + (i % 2) * .4, w: 30, big: 1 });
+  const d = i % 2 ? -dir : dir; add({ k: 'slash', x, y: y - 24, r: 110 + i * 8, dir: d, life: .4, a0: -2.6 + (i % 2) * .4, sweep: 3.6, w: 44 });
   add({ k: 'swing', x, y: y - 24, r: 92 + i * 6, dir: d, life: .26, a0: -2, w: 12, white: 1 });
   dust(x, y, 10, 220, 14, .6);
 }
 export function strSwingHit(tx, ty) { sparks(tx, ty, 6, 240); dust(tx, ty + 18, 3, 80, 9, .4); }
+// 기본 공격: 지팡이를 위에서 크게 내려 휘두름 (두꺼운 주황 호 + 흰 칼바람 + 발밑 먼지)
+export function strBasic(x, y, dir) {
+  add({ k: 'slash', x: x + dir * 4, y: y - 30, r: 66, dir, life: .34, a0: -2.5, sweep: 3.1, w: 26 });   // 2026-12-14 사용자: 휘두름 흔적을 남겨 타격감 있게 → 두꺼운 흔적 + 잔상 줄 + 앞쪽 하얀 날
+  dust(x + dir * 30, y + 2, 6, 120, 10, .45); sparks(x + dir * 40, y - 8, 4, 160);
+}
 // Lv.120 지팡이 투척 (던지는 순간)
 export function strThrow(x, y, dir) { add({ k: 'swing', x, y: y - 26, r: 56, dir, life: .22, a0: -1.8, w: 20 }); dust(x, y, 10, 160, 12, .6); flash(x + dir * 18, y - 36, 40, .15, C.white); }
 
@@ -86,8 +91,8 @@ export function strShot(g, p, now) {
     g.strokeStyle = '#7a5434'; g.lineWidth = 5.5; g.beginPath(); g.moveTo(-33, 0); g.lineTo(33, 0); g.stroke();
     g.fillStyle = '#1f2a3a'; g.beginPath(); g.arc(34, 0, 8.5, 0, 6.283); g.fill(); g.fillStyle = '#ffcf7a'; g.beginPath(); g.arc(34, 0, 6, 0, 6.283); g.fill();
   } else if (p.st === 'wave') {   // 지팡이를 휘둘러 생긴 풍압 (초승달)
-    g.rotate(p.a); g.globalCompositeOperation = 'lighter';
-    for (const [w, a, r] of [[10, .18, 16], [5, .45, 13]]) { g.strokeStyle = `rgba(255,236,200,${a})`; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.arc(-6, 0, r, -1.1, 1.1); g.stroke(); }
+    g.rotate(p.a); g.globalCompositeOperation = 'lighter'; if (p.big) g.scale(1.6, 1.6);
+    for (const [w, a, r] of [[16, .14, 18], [10, .22, 16], [5, .55, 13]]) { g.strokeStyle = `rgba(255,236,200,${a})`; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.arc(-6, 0, r, -1.1, 1.1); g.stroke(); }
     g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 2; g.beginPath(); g.moveTo(-34, -5); g.lineTo(-10, -5); g.moveTo(-30, 5); g.lineTo(-10, 5); g.stroke();
   } else {   // 돌: 테두리 있는 바위 덩이가 돌며 날아감 + 흙 꼬리
     const s = p.big ? 11 : 7; g.globalAlpha = .35; g.fillStyle = C.dust; g.beginPath(); g.ellipse(-s * 1.6 * Math.cos(p.a), -s * 1.6 * Math.sin(p.a), s * 1.3, s * .9, 0, 0, 6.283); g.fill(); g.globalAlpha = 1;
@@ -137,6 +142,20 @@ export function strDraw(g, layer) {
       const sweep = Math.min(1, o.t / (o.life * .45)), a0 = o.a0, a1 = a0 + 3.2 * sweep; g.translate(o.x, o.y); g.scale(o.dir, 1);
       if (!o.white) { g.globalCompositeOperation = 'lighter'; }
       for (const [w, al, c] of o.white ? [[o.w, .6 * fade, '#ffffff']] : [[o.w * 1.6, .16 * fade, '#ff9a3c'], [o.w, .38 * fade, '#ffc27a'], [o.w * .35, .8 * fade, '#fff2d8']]) { g.globalAlpha = al; g.strokeStyle = c; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.arc(0, 0, o.r, a0, a1); g.stroke(); }
+    } else if (o.k === 'slash') {   // 휘두름 흔적: 앞날이 지나간 자리를 두꺼운 초승달로 남기고, 뒤로 갈수록 가늘고 흐리게 + 잔상 줄
+      const lead = o.a0 + o.sweep * Math.min(1, (1 - (1 - Math.min(1, o.t / (o.life * .35))) ** 3)), tail = o.a0 + o.sweep * Math.max(0, (o.t - o.life * .3) / (o.life * .7)); g.translate(o.x, o.y); g.scale(o.dir, 1);
+      if (lead > tail) {
+        const cres = (wk, col, al, comp) => { g.globalCompositeOperation = comp; g.globalAlpha = al * fade; g.fillStyle = col; g.beginPath(); const N = 24;   // 꼬리는 가늘고 앞날은 두꺼운 초승달 면
+          for (let i = 0; i <= N; i++) { const a = tail + (lead - tail) * i / N, f = (i / N) ** 1.4, rr = o.r + o.w * wk * f * .5; i ? g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : g.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+          for (let i = N; i >= 0; i--) { const a = tail + (lead - tail) * i / N, f = (i / N) ** 1.4, rr = o.r - o.w * wk * f * .5; g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+          g.closePath(); g.fill(); };
+        cres(1.25, '#a8401a', .55, 'source-over'); cres(1, '#f07a2c', .85, 'source-over'); cres(.62, '#ffc070', .95, 'source-over'); cres(.28, '#fff6e2', .95, 'source-over');   // 밝은 바닥에서도 잘 보이게 덮어 칠함
+        g.globalCompositeOperation = 'lighter'; g.globalAlpha = .95 * fade; g.strokeStyle = '#ffffff'; g.lineWidth = 2.4; g.lineCap = 'round'; g.beginPath(); g.arc(0, 0, o.r + o.w * .42, tail + (lead - tail) * .45, lead); g.stroke();   // 바깥 하얀 날
+        g.globalAlpha = .45 * fade; g.strokeStyle = '#ffe2b8'; g.lineWidth = 2;   // 잔상 줄 (안 · 바깥)
+        for (const k of [-.5, -.28, .38, .6]) { g.beginPath(); g.arc(0, 0, o.r + o.w * k, tail + (lead - tail) * .25, lead); g.stroke(); }
+        const ex = Math.cos(lead) * o.r, ey = Math.sin(lead) * o.r, gr = g.createRadialGradient(ex, ey, 0, ex, ey, o.w * .8); gr.addColorStop(0, 'rgba(255,255,255,.95)'); gr.addColorStop(1, 'rgba(255,190,110,0)');   // 앞날 번쩍
+        g.globalAlpha = fade; g.fillStyle = gr; g.beginPath(); g.arc(ex, ey, o.w * .8, 0, 6.283); g.fill();
+      }
     } else if (o.k === 'aura') {   // 근성 방어: 몸에서 솟는 주황 기운
       g.globalCompositeOperation = 'lighter'; const a = Math.min(1, o.t / .15) * fade;
       for (let i = 0; i < 7; i++) { const an = i / 7 * 6.283 + o.t * 2, px = o.x + Math.cos(an) * o.r * .6, h = 26 + 14 * Math.sin(o.t * 9 + i); g.globalAlpha = .3 * a; g.strokeStyle = i % 2 ? '#ffb15a' : '#ffe2a8'; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath(); g.moveTo(px, o.y - 6); g.lineTo(px, o.y - 6 - h); g.stroke(); }
