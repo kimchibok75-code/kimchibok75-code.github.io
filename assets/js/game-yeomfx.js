@@ -89,6 +89,8 @@ export function ymGate(g, layer, Z, left, mons, now) {
   const up = Math.min(1, Z.age / .45), out = Math.min(1, left / .5), a = up * out, s = 1;
   g.save(); g.translate(Z.x, Z.y);
   if (layer === 0) {
+    { g.save(); g.globalCompositeOperation = 'multiply'; g.fillStyle = `rgba(214,120,118,${.4 * a})`; g.fillRect(-4000, -4000, 8000, 8000);   // 2026-12-14 사용자: 문이 열려 있는 동안 맵 전체가 조금 핏빛으로 물듦 (바닥에만, 캐릭터 · 몬스터는 그대로)
+      g.globalCompositeOperation = 'source-over'; const vg = g.createRadialGradient(0, 0, 120, 0, 0, 900); vg.addColorStop(0, 'rgba(60,8,12,0)'); vg.addColorStop(1, `rgba(60,8,12,${.22 * a})`); g.fillStyle = vg; g.fillRect(-4000, -4000, 8000, 8000); g.restore(); }
     const R = 150 * up; g.save(); g.scale(1, .5);
     const gr = g.createRadialGradient(0, 0, 0, 0, 0, R); gr.addColorStop(0, rgba(C.blood, .32 * a)); gr.addColorStop(.55, rgba(C.dark, .3 * a)); gr.addColorStop(1, rgba(C.jet, 0)); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, R, 0, 6.283); g.fill();
     for (let i = 0; i < 3; i++) { const r = R * (.45 + .25 * i), b = 7 - i * 1.5, sp = (now * (i % 2 ? -.3 : .25)) % 6.283; g.fillStyle = rgba(i === 1 ? C.gold : C.blood, (.35 - i * .06) * a);   // 판결 고리 (도는 끊긴 고리 면)
