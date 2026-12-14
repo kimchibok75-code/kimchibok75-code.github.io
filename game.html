@@ -16941,7 +16941,9 @@ function closeModal() { itipShow(null); $('#jwTip')?.setAttribute('hidden', '');
 // 2026-11-26 닫기 전에 물어보기 (집 꾸미기처럼 저장 안 한 변경이 있는 창): modalLeave = async () => true면 닫음. ✕ · 바깥 누르기 · Esc가 여기를 거침
 async function modalTryClose() { if (modalLeave && !(await modalLeave())) return; closeModal(); }
 modal.addEventListener('click', e => { if (performance.now() - modalAt < 400) { e.stopPropagation(); e.preventDefault(); } }, true);
-modal.addEventListener('click', e => { if (e.target === modal || e.target.closest?.('[data-close]')) modalTryClose(); });
+let modalDownIn = false;   // 2026-12-14 사용자: 창 안(수량 칸 등)에서 끌다가 창 밖에서 놓으면 click이 바깥(#modal)으로 와 창이 꺼지던 것 → 바깥에서 누르기 시작했을 때만 닫음
+modal.addEventListener('pointerdown', e => { modalDownIn = e.target !== modal; }, true);
+modal.addEventListener('click', e => { if ((e.target === modal && !modalDownIn) || e.target.closest?.('[data-close]')) modalTryClose(); modalDownIn = false; });
 addEventListener('keydown', e => { if (e.key === 'Escape' && !modal.hidden && !document.querySelector('.askbox')) modalTryClose(); });
 const actBtn = (id, label, cost) => `<button class="btn" data-a="${id}">${label}${cost ? `<small>${cost}</small>` : ''}</button>`;
 const goldTxt = n => `🪙 ${n.toLocaleString()}`;
