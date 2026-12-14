@@ -1243,7 +1243,7 @@ function LD_TITLES() {
   const ldrN = c => Object.keys(c.life?.ldr || {}).filter(ldHidden).length, ldmN = c => Object.keys(c.life?.ldm || {}).length, gmN = c => Object.values(c.life?.gm || {}).filter(v => v > 0).length;
   return [
     // 숨겨진 레시피마다: 그 요리를 한 번 먹어 보기
-    ...[...LDISH_T.filter(d => !ldGrainKey(d.id)), ...LDISH_T.filter(d => ldGrainKey(d.id))].map((d, i) => tt('ldx_' + d.id, `${d.n} 맛을 본`, G, 'ld_' + d.id, 1, { ...tastingFx[i % tastingFx.length] }, `숨겨진 전설 요리 「${d.n}」 먹기`)),
+    ...[...LDISH_T.filter(d => !ldGrainKey(d.id) && !/_c6[12]$/.test(d.id)), ...LDISH_T.filter(d => ldGrainKey(d.id) && !/_c6[12]$/.test(d.id)), ...LDISH_T.filter(d => /_c6[12]$/.test(d.id))].map((d, i) =>   /* 2026-12-15 새 최상급 6개는 맨 뒤 (예전 칭호 효과가 안 바뀌게) */ tt('ldx_' + d.id, `${d.n} 맛을 본`, G, 'ld_' + d.id, 1, { ...tastingFx[i % tastingFx.length] }, `숨겨진 전설 요리 「${d.n}」 먹기`)),
     // 만들기
     tt('ldc5', '전설 요리에 눈뜬', G, 'ldCook', 5, { lxAll: .5 }, '전설 요리 5번 만들기'), tt('ldc10', '불 조절을 아는', G, 'ldCook', 10, { cookSpd: .5 }, '전설 요리 10번 만들기'),
     tt('ldc50', '전설의 냄비를 쥔', G, 'ldCook', 50, { cookSpd: .75 }, '전설 요리 50번 만들기'), tt('ldc100', '백 번의 전설을 끓인', G, 'ldCook', 100, { lxAll: 1, cookSpd: 1 }, '전설 요리 100번 만들기'),
