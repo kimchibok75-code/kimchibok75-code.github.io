@@ -28,8 +28,8 @@ function ghost(g, x, y, vx, vy, size, a, seed) {   // 망자의 영혼 그림: �
   return dimg(g, k, x, y, size * (side ? 1.5 : 1), { flip: vx < 0 ? -1 : 1, rot: side ? Math.max(-.5, Math.min(.5, Math.atan2(vy, Math.abs(vx) || 1))) * (vx < 0 ? -1 : 1) : 0, a });
 }
 let SOFT = null;   // 사슬 둘레 은은한 검붉은 기운 (한 번 만들어 둠)
-function softDot() { if (SOFT) return SOFT; const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(40,4,8,1)'); gr.addColorStop(.5, 'rgba(60,8,14,.5)'); gr.addColorStop(1, 'rgba(60,8,14,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return SOFT = c; }
-function ymChain(g, x0, y0, x1, y1, s = 1, sag = 0, a = 1) {   // 2026-12-14 사용자: 워록 사슬 디자인 참고 — 칠흑 고리 + 핏빛 한 겹
+function softDot() { if (SOFT) return SOFT; const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(.5, 'rgba(0,0,0,.45)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return SOFT = c; }
+function ymChain(g, x0, y0, x1, y1, s = 1, sag = 0, a = 1) {   // 2026-12-14 사용자: 워록 사슬 디자인 참고 — 검은 고리 (출렁임 없음)
   const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy); if (L < 4) return;
   const n = Math.max(2, Math.floor(L / (10 * s))), nx = -dy / L, ny = dx / L, at = f => { const sg = Math.sin(f * Math.PI) * sag; return [x0 + dx * f + nx * sg, y0 + dy * f + ny * sg]; };
   g.save(); const m = Math.max(4, Math.floor(L / (12 * s))), gs = 15 * s; g.globalAlpha = a * .35;
@@ -37,8 +37,7 @@ function ymChain(g, x0, y0, x1, y1, s = 1, sag = 0, a = 1) {   // 2026-12-14 사
   g.globalAlpha = a;
   for (let i = 0; i < n; i++) { const f = (i + .5) / n, [px, py] = at(f), flat = i % 2, ds = Math.PI * Math.cos(f * Math.PI) * sag, tg = Math.atan2(dy + ny * ds, dx + nx * ds);
     g.save(); g.translate(px, py); g.rotate(tg); const rx = 6.5 * s, ry = flat ? 1.4 * s : 3.6 * s;
-    g.strokeStyle = '#1c0c0f'; g.lineWidth = 3.4 * s; g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, 7); g.stroke();
-    g.strokeStyle = '#7a1520'; g.lineWidth = 1.8 * s; g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, 7); g.stroke(); g.restore(); }
+    g.strokeStyle = '#141012'; g.lineWidth = 2.8 * s; g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, 7); g.stroke(); g.restore(); }   // 2026-12-14 사용자: 그냥 검은 사슬
   g.restore();
 }
 function imgfx(o) { return add({ k: 'imgfx', ...o }); }   // { img, x, y, w, life, ay, grow, rise, a0, rot, vr, gl(바닥이면 1), flip }
@@ -142,7 +141,7 @@ export function ymGate(g, layer, Z, left, mons, now) {
       g.restore(); g.save();
       const ms = (mons || []).filter(m => !m.dead && !m.boss).map(m => [m, Math.hypot(m.x - Z.x, m.y - Z.y)]).filter(([, d]) => d > 40).sort((p, q) => p[1] - q[1]).slice(0, 6);
       const gx = Z.x, gyy = Z.y - GH * .35;
-      for (const [m] of ms) ymChain(g, gx, gyy, m.x, m.y - 16 * (m.d?.s || 1), 1.15, 14 + Math.sin(now * 2 + m.x) * 6, a);   // 문에서 몬스터까지 사슬 (워록 사슬 방식)
+      for (const [m] of ms) ymChain(g, gx, gyy, m.x, m.y - 16 * (m.d?.s || 1), 1.15, 14, a);   // 문에서 몬스터까지 사슬 (워록 사슬 방식)
       g.restore();
       if (Math.random() < .5 * LV && ms.length) { const [m] = ms[Math.floor(Math.random() * ms.length)]; add({ k: 'seek', x: m.x, y: m.y - 20, tx: Z.x, ty: Z.y - GH * .35, t: 0, life: .9, r: rnd(7, 9) }); }
       return;
