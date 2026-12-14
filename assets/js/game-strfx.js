@@ -49,7 +49,8 @@ export function strHit(id, o) {
     case 'm_meteor': crack(tx, gy, 62, 1.6, 1.3); ring(tx, gy, 14, 120, .5, C.dust, 14); ring(tx, gy, 10, 80, .35, C.white, 6); rocks(tx, gy, 16, 300, 6); dust(tx, gy, 16, 220, 16, .9); flash(tx, ty, 70, .2); break;   // 스매쉬
     case 'throw': rocks(tx, ty, 5, 150, 4); flash(tx, ty, 22, .12, C.white); break;   // 순간 투척 한 발
     case 'boom': crack(tx, gy, o.r * .8, 1.5, 1.2); ring(tx, gy, 16, o.r * 1.1, .5, C.dust, 16); ring(tx, gy, 12, o.r * .8, .32, C.white, 7); rocks(tx, gy, 20, 320, 6); dust(tx, gy, 20, 260, 17, 1); flash(tx, ty, o.r * .7, .22); break;   // Lv.120 지팡이가 꽂힌 자리
-    case 'catch': ring(tx, gy, 8, 60, .3, C.fire, 7); dust(tx, gy, 8, 120, 12, .5); break;   // 지팡이를 낚아챔
+    case 'catch': ring(tx, gy, 8, 60, .3, C.fire, 7); dust(tx, gy, 8, 120, 12, .5); break;   // 지팡이를 낚아챔 · 날아온 몬스터가 떨어짐
+    case 'bounce': { const s = o.s || 1; add({ k: 'slab', x: tx, y: gy, r: 20 * s + 8, life: .55 }); crack(tx, gy, 22 * s + 10, .9, .8); ring(tx, gy, 6, 34 * s + 10, .3, C.dust, 8); rocks(tx, gy, 6, 200, 5); dust(tx, gy, 6, 110, 11, .55); break; }   // 대지 진동: 몬스터 발밑 땅이 솟구쳐 튕김
   }
 }
 // Lv.100 대지 진동: 큰 원부터 안쪽으로 쿵 · 쿵 · 쿵 (i = 0 바깥 → 2 안쪽)
@@ -156,6 +157,11 @@ export function strDraw(g, layer) {
         const ex = Math.cos(lead) * o.r, ey = Math.sin(lead) * o.r, gr = g.createRadialGradient(ex, ey, 0, ex, ey, o.w * .8); gr.addColorStop(0, 'rgba(255,255,255,.95)'); gr.addColorStop(1, 'rgba(255,190,110,0)');   // 앞날 번쩍
         g.globalAlpha = fade; g.fillStyle = gr; g.beginPath(); g.arc(ex, ey, o.w * .8, 0, 6.283); g.fill();
       }
+    } else if (o.k === 'slab') {   // 튕겨 오른 땅판: 순간 솟았다 떨어짐
+      const up = Math.sin(Math.min(1, k * 1.6) * Math.PI) * o.r * .9; g.translate(o.x, o.y);
+      g.globalAlpha = .3 * fade; g.fillStyle = '#1f2a3a'; g.beginPath(); g.ellipse(0, 0, o.r, o.r * .42, 0, 0, 6.283); g.fill();
+      g.globalAlpha = Math.min(1, fade * 2); g.translate(0, -up); g.rotate(Math.sin(k * 9) * .15); g.fillStyle = '#1f2a3a'; g.beginPath(); g.ellipse(0, 0, o.r + 2, o.r * .45 + 2, 0, 0, 6.283); g.fill();
+      g.fillStyle = '#9b7b57'; g.beginPath(); g.ellipse(0, 0, o.r, o.r * .45, 0, 0, 6.283); g.fill(); g.fillStyle = '#7a5e42'; g.fillRect(-o.r, 0, o.r * 2, o.r * .25); g.fillStyle = '#b8996f'; g.beginPath(); g.ellipse(-o.r * .2, -o.r * .08, o.r * .5, o.r * .16, 0, 0, 6.283); g.fill();
     } else if (o.k === 'aura') {   // 근성 방어: 몸에서 솟는 주황 기운
       g.globalCompositeOperation = 'lighter'; const a = Math.min(1, o.t / .15) * fade;
       for (let i = 0; i < 7; i++) { const an = i / 7 * 6.283 + o.t * 2, px = o.x + Math.cos(an) * o.r * .6, h = 26 + 14 * Math.sin(o.t * 9 + i); g.globalAlpha = .3 * a; g.strokeStyle = i % 2 ? '#ffb15a' : '#ffe2a8'; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath(); g.moveTo(px, o.y - 6); g.lineTo(px, o.y - 6 - h); g.stroke(); }

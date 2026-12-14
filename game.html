@@ -13042,7 +13042,7 @@ function raidJobCast(s, p, D, D0) {
   const n = Math.max(1, p.n), step = p.dur / n;
   if (p.barr) { RD.barr = p.dur + .4; RD.barrAge = 0; RD.barrP = 0; }   // 2026-12-03 무한 탄막: 이동 1.6배 (늑대는 안 탐)
   if (p.gust) RD.ride = p.dur + .4;   /* 늑대를 타는 건 내 것이라 늘 (다른 사람에게도 보이게 raidSend의 r) */
-  if (p.smash) { const B = bossNow(); for (let i = 0; i < n; i++) RD.q.push({ t: .75 + i * step, f: () => { if (!RD || RD.ended) return; me.swing = .3; if (i === 0) { strShock(B.x, B.y); sfx('boom'); RD.shake = Math.max(RD.shake || 0, 16); } else { strSwing(me.x, me.y, i % 2 ? -1 : 1, i); sfx('crit'); } } }); }   // 2026-12-14 스트랭스 낙하 강타 (레이드는 보스 자리에 충격파)
+  if (p.smash) { for (let i = 0; i < n; i++) RD.q.push({ t: .75 + i * step, f: () => { if (!RD || RD.ended) return; const B = bossNow(); me.swing = .3; strShock(B.x, B.y); sfx('boom'); RD.shake = Math.max(RD.shake || 0, 14); } }); }   // 2026-12-14 스트랭스 낙하 강타 (레이드는 1.5초마다 보스 자리에 땅찍기 충격파)
   else if (own) raidJobVis(k, me.x, me.y, p.dur, n); else if (!k) { jfxStormCast(p.job, me.x, me.y); sfx('boom'); }
   RD.shake = Math.max(RD.shake || 0, 9);
   for (let i = 0; i < n; i++) RD.q.push({ t: (p.smash ? .75 : p.judge ? .55 : p.curse ? .4 : p.gust || p.barr ? .25 : .1) + i * step, f: () => {
@@ -13973,9 +13973,10 @@ function updateHunt(dt) {
     const dx = me.x - m.x, dy = me.y - m.y, d = Math.hypot(dx, dy);
     if (!m.aggro && d < (AG?.sight || SIGHT) * T) { m.aggro = true; if (!m.g) floatText(m.x, m.y - 46 * m.d.s, '!', '#ffcf5a', 16, .7, true);
       if (AG?.pack) for (const o of HT.mons) if (!o.dead && !o.aggro && Math.hypot(o.x - m.x, o.y - m.y) < AG.pack * T) { o.aggro = true; floatText(o.x, o.y - 46 * o.d.s, '!', '#ff8a5a', 15, .7, true); } }   // 2026-11-22 화산·설원: 한 마리가 알아채면 근처 동료도 같이 덤빔   // 2026-11-20 가까이(SIGHT칸) 온 캐릭터를 발견하면 다가옴 (공격한 몬스터는 원래대로)
-    const pull = HT.ag > 0 && !m.boss;   // 2026-11-23 전직 광역 어그로: 켜져 있는 동안 새로 생긴 몬스터까지 계속 나에게 (보스 빼고), 빠르게 달려옴
+    const pull = HT.ag > 0 && !m.boss && HT.agJob !== 'strength';   /* 2026-12-14 스트랭스 대지 진동은 끌어오지 않음 (땅이 튕겨 곡사로 날아옴, strFling) */   // 2026-11-23 전직 광역 어그로: 켜져 있는 동안 새로 생긴 몬스터까지 계속 나에게 (보스 빼고), 빠르게 달려옴
     if (pull && !m.aggro) { m.aggro = true; m.pullFx = 1; }
     if (m.frz > 0) { m.frz -= dt; m.moving = false; continue; }   // 2026-11-22 빙결: 잠깐 꼼짝 못 함
+    if (m.stFly) { m.moving = false; continue; }   // 2026-12-14 스트랭스: 날아가는 중 (자리는 strQuakeTick)
     if (m.g) { gimStep(m, dt, D); continue; }   // 기믹(돌진·달려들기·급강하·내려찍기) 중
     if (pull && HT.sanct) {   // 2026-11-23 팔라딘 성역 전개: 빛의 대검 쪽으로 질질 끌려옴 (걷지 않고 미끄러지듯, 멀수록 조금 빠르게). 닿는 곳에 내가 있으면 때림
       const sx = HT.sanct.x - m.x, sy = HT.sanct.y - m.y, sd = Math.hypot(sx, sy), inR = sd < SANCT_R * (HT.sanct.k === 'lure' ? .16 : .55); m.drag = !inR;   /* 2026-12-03 질풍 유인: 가운데까지 바짝 */ if (!m.held) m.hAt = clock; m.held = true; m.moving = false;
@@ -14382,7 +14383,8 @@ function strQuakeTick(dt) {
 function strFling(x, y) {
   for (const m of HT.mons) { if (m.dead || m.boss || m.stFly || m.g?.under) continue; const dx = m.x - x, dy = m.y - y, d = Math.hypot(dx, dy); if (d < STR_Q.near * T) continue;
     const a = Math.atan2(dy, dx) + (Math.random() - .5) * .8, r = (1.1 + Math.random() * .9) * T;
-    m.stFly = { x0: m.x, y0: m.y, x1: x + Math.cos(a) * r, y1: y + Math.sin(a) * r * .8, t: 0, dur: .5 + Math.min(.3, d / T * .03), h: 50 + Math.min(80, d * .15) }; m.aggro = true; m.hitT = .1; m.sq = .6; }
+    strHit('bounce', { tx: m.x, ty: m.y - 10, gy: m.y, s: m.d.s });   // 몬스터 발밑 땅이 튕겨 오름
+    m.stFly = { x0: m.x, y0: m.y, x1: x + Math.cos(a) * r, y1: y + Math.sin(a) * r * .8, t: 0, dur: .6 + Math.min(.35, d / T * .035), h: 80 + Math.min(110, d * .22) }; m.aggro = true; m.hitT = .12; m.sq = .5; }
 }
 // ───────── 🎖️ 전직 스킬 (2026-11-23): 효과는 직업이 달라도 같음 · 연출만 다름 (game-jobfx.js). 서버 hunt.js가 같은 규칙으로 실제 결과를 계산 ─────────
 function jobCast(s, p, D) {
@@ -14398,7 +14400,7 @@ function jobCast(s, p, D) {
   else if (s.k === 'storm') {   // 전 맵 광역 공격: 총피해를 먼저 정하고(치명타는 기대값) 타수로 똑같이 나눔 → 직업마다 타수가 달라도 총피해 같음
     const n = Math.max(1, p.n), bt = HT.bt > 0, aw = HT.aw > 0, step = p.dur / n;
     const base = D.hit * p.m * critExp(D, (bt ? HT.bcrit : 0) + (aw ? JOB_AW.crit : 0)) * (1 + ((bt ? HT.batk : 0) + (aw ? JOB_AW.atk : 0)) / 100) * jobSkMul(p, D);
-    if (p.smash) { HT.stLeap = { t: 0, dur: .94 }; strCast('m_meteor', { x: me.x, y: me.y }); sfx('warp'); }   // 2026-12-14 스트랭스 낙하 강타: 높이 뛰어 거꾸로 떨어짐 (.75초에 착지 = 첫 타)
+    if (p.smash) { for (let i = 0; i < n; i++) HT.q.push({ t: i * step, f: () => { if (!HT) return; HT.stLeap = { t: 0, dur: .94 }; strCast('m_meteor', { x: me.x, y: me.y }); sfx('warp'); } }); }   // 2026-12-14 스트랭스 낙하 강타: 1.5초마다 높이 뛰어 거꾸로 떨어짐 (.75초에 착지 = 타격)
     else if (p.judge) { jfxJudgeCast(me.x, me.y); fxShake(9); sfx('jJudge'); }   // 2026-11-23 팔라딘 심판의 빛: 하늘에 거대한 문양
     else if (p.curse) { jfxCurseCast(me.x, me.y); HT.curse = curseMake(HT.gd ? GDW() : HW * T, HT.gd ? GDH() : HH * T, p.dur + .6);   /* 던전은 던전 크기로 */ fxShake(10); sfx('jCurse'); }
     else if (p.barr) { jfxBarrCast(me.x, me.y); HT.barr = p.dur + .4; HT.barrN = 0; HT.barrAge = 0; HT.barrP = 0; fxShake(6); sfx('jVolley'); }   // 2026-12-03 래피드슈터 무한 탄막: 이동 1.6배 + 0.05초마다 사방으로 화살 (연출, 실제 피해는 아래 50번)
@@ -14406,7 +14408,7 @@ function jobCast(s, p, D) {
     else { jfxStormCast(p.job, me.x, me.y); fxShake(7); sfx('boom'); }   // 하늘에 거대한 문양
     for (let i = 0; i < n; i++) HT.q.push({ t: (p.smash ? .75 : p.judge ? .55 : p.curse ? .4 : p.gust || p.barr ? .25 : .1) + i * step, f: () => {
       if (!HT) return; let shown = 0;
-      if (p.smash) { if (i === 0) { strShock(me.x, me.y); fxShake(18); sfx('boom'); } else { me.swing = .3; me.dir = i % 2 ? -(me.dir || 1) : (me.dir || 1); strSwing(me.x, me.y, me.dir || 1, i); fxShake(8); sfx('crit'); } }   // 2026-12-14 첫 타 = 충격파, 그 뒤 빅 스윙 5번
+      if (p.smash) { me.swing = .3; strShock(me.x, me.y); fxShake(i === n - 1 ? 20 : 14); sfx('boom'); hitStop(.05); }   // 2026-12-14 착지할 때마다 땅찍기 충격파
       const GT = p.gust || p.barr ? gustTargets() : null; if (GT && p.gust) jfxGustTick(GT); else if (GT) for (const m of GT) jfxStreak(me.x, me.y - 30, m.x, m.y - 20 * m.d.s, .12);   /* 늑대 질풍: 이번에 늑대가 물어뜯는 몬스터(최대 5) — 숫자는 그 몬스터만 */ fxShake(p.judge ? (i === n - 1 ? 18 : 12) : p.curse ? (i === n - 1 ? 8 : 3) : i === n - 1 ? 9 : 4); sfx(p.judge ? 'jJudgeHit' : p.curse ? 'jCurseHit' : p.gust ? 'jBite' : i % 2 ? 'hit' : 'crit');
       for (const m of HT.mons) {
         if (m.dead) continue;
@@ -14419,7 +14421,7 @@ function jobCast(s, p, D) {
         }
         const vis = GT ? GT.includes(m) : Math.hypot(m.x - me.x, m.y - me.y) < 13 * T;   // 이펙트는 화면 근처만 (피해는 모두)
         if (vis && !GT && shown < (p.judge || p.curse ? 20 : 12)) { if (p.smash) strSwingHit(m.x, m.y - 20 * m.d.s); else if (p.judge) jfxJudgeHit(i, n, m); else if (p.curse) jfxCurseHit(m); else jfxStormHit(p.job, i, n, m); shown++; }
-        stormHit(m, dmg, D, vis, p.judge || (p.smash && i === 0), kind, p.smash ? '#ffd29a' : p.curse ? '#d2b4ff' : p.gust ? '#dff0c8' : p.barr ? '#8fd8ff' : '');
+        stormHit(m, dmg, D, vis, p.judge || p.smash, kind, p.smash ? '#ffd29a' : p.curse ? '#d2b4ff' : p.gust ? '#dff0c8' : p.barr ? '#8fd8ff' : '');
       }
     } });
   }
