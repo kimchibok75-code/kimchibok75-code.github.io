@@ -96,6 +96,7 @@ html, body { -webkit-user-select: none; user-select: none; -webkit-touch-callout
 input, textarea, [contenteditable], .code-box, .err-pre, .sel-ok, .sel-ok * { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
 @media (pointer: fine) { .chat-log, .chat-log * { -webkit-user-select: text; user-select: text; } }   /* 2026-11-28 사용자: PC는 마우스로 채팅 글을 긁어 복사할 수 있게 */
 .sfest { display: inline-block; vertical-align: middle; margin-left: 8px; padding: 3px 10px; border-radius: 999px; background: #f3eee4; color: #7a5a2a; border: 1.5px solid #e0d2b4; font-size: 12.5px; font-weight: 800; } .sfest.on { background: #fff2c4; color: #a45a00; border-color: #f0b93a; box-shadow: 0 0 0 3px rgba(240,185,58,.25); }   /* 2026-11-28 대장장이 축제 칩 */
+.bgi-pic { display: grid; place-items: center; width: 96px; height: 96px; margin: 0 auto 6px; } .bgi-pic img, .bgi-pic .mt-ic { width: 96px !important; height: 96px !important; object-fit: contain; }
 .cbrag { white-space: nowrap; } .chat.mini .chat-log a.cbg, .feed a.cbg, #feed a.cbg { pointer-events: auto; }   /* 2026-11-28 작게 접은 채팅 · 휴대폰 알림 줄은 클릭이 통과돼서 [이름]을 눌러도 안 열렸음 */
 a.cbg { color: #1e6fe0; font-weight: 800; text-decoration: underline; cursor: pointer; } .bgi-by { margin: 0 0 8px; font-weight: 700; color: var(--ink-soft); } .bgi-card { display: grid; justify-items: center; gap: 8px; padding: 14px; border-radius: 14px; border: 2px solid var(--gc, var(--line)); background: #fff; } .bgi-card .fpic.big { width: 96px; height: 96px; font-size: 64px; } .bgi-card > b { font-size: 18px; } #wallet .wcell { cursor: pointer; } #wallet .wcell.zero { cursor: default; }   /* 2026-11-28 채팅 자랑 */
 .ico { width: 1.25em; height: 1.25em; vertical-align: -.28em; display: inline-block; margin: 0 .04em; pointer-events: none; user-select: none; }
@@ -18937,6 +18938,9 @@ function chatBrag(label, bg) {
 const eqBg = (it, l) => ({ k: 'eq', it: { slot: it.slot, st: it.st, g: it.g, nm: it.nm || '', o: it.o || [] }, l: l | 0 });
 // 채팅의 [이름]을 누르면: 자랑한 것 정보 창 (2026-11-28 사용자)
 const BGM = new Map(); let bgN = 0;
+// 2026-12-15 사용자: 음식 · 장신구 · 가구 자랑에 그림이 안 나오던 것 → 자랑할 때 그림 키(ic)를 같이 보냄 (예전 자랑은 그림 없이)
+const bragPic = ic => { ic = String(ic || ''); if (!/^[a-z0-9_:]{1,40}$/.test(ic)) return ''; if (ic.startsWith('ld:')) { const d = Object.values(LDISH_BY).find(x => x.img === ic.slice(3)); return d ? `<span class="bgi-pic">${ldImg(d, 'ld-im')}</span>` : ''; }
+  return FOOD_BY[ic] || MAT_BY[ic] || ACC_BY_C[ic] || FURN_BY_H[ic] || PET_ITEM[ic] ? `<span class="bgi-pic">${crIcon(ic, 'mt-ic')}</span>` : ''; };
 function bragInfo(bg, who) {
   reopen = null; const by = who ? `<p class="bgi-by">💬 ${esc(who)}님의 자랑</p>` : '';
   if (bg.k === 'eq') {
@@ -18953,7 +18957,7 @@ function bragInfo(bg, who) {
     const gr = FISH_GRADES[d.grade] || {}, size = fish ? fmtCm(bg.len) : cropW(bg.g);
     return openModal(bsWrap({ id: fish ? 'fishshop' : 'farmshed', icon: d.i || (fish ? '🐟' : '🌱'), name: `${fish ? '물고기' : '작물'} · 자랑` }, { body: `${by}<div class="bgi-card" style="--gc:${gr.c || '#9aa'}">${fish ? fishPic(d, 'big') : cropPic(d, 'big')}<b>${esc(d.n)}</b><div class="cs">${chip(gr.n || '')}${chip(fish ? `📏 ${size}` : `⚖️ ${size}`)}${chip(`🪙 ${fmtN(bg.p)}`)}</div></div>`, foot: bbtn('no', '닫기', '', { wide: true }) }), el => wire(el, () => closeModal()));
   }
-  if (bg.k === 'it') return openModal(bsWrap({ id: 'inv', icon: '🎒', name: '가방 · 자랑' }, { body: `${by}<div class="bgi-card"><b>${esc(bg.n)}</b><div class="cs">${chip(`× ${Number(bg.v).toLocaleString()}`)}</div>${bg.d ? `<p class="muted">${esc(bg.d)}</p>` : ''}</div>`, foot: bbtn('no', '닫기', '', { wide: true }) }), el => wire(el, () => closeModal()));
+  if (bg.k === 'it') return openModal(bsWrap({ id: 'inv', icon: '🎒', name: '가방 · 자랑' }, { body: `${by}<div class="bgi-card">${bragPic(bg.ic)}<b>${esc(bg.n)}</b><div class="cs">${chip(`× ${Number(bg.v).toLocaleString()}`)}</div>${bg.d ? `<p class="muted">${esc(bg.d)}</p>` : ''}</div>`, foot: bbtn('no', '닫기', '', { wide: true }) }), el => wire(el, () => closeModal()));
 }
 for (const sel of ['#chatLog', '#feed']) document.querySelector(sel)?.addEventListener('click', e => { const a = e.target.closest?.('[data-bgi]'); if (!a) return; const v = BGM.get(+a.dataset.bgi); if (v) bragInfo(v.bg, v.who); });
 const eqLabel = (it, l) => `${it.st}단계 ${GRADES[it.g].n} ${itemName(it)}${l ? ` +${l}` : ''}`;
@@ -20431,13 +20435,13 @@ function openLifeBag(tab = LB.tab, keep) {
       if (a === 'lddrop') { if (!await ask('이 전설 요리를 버릴까요? 돌려받는 것은 없어요.', { title: '🗑️ 버리기', ok: '버리기', danger: 1 })) return; const j = await act('/api/ldish/drop', { k: +v }); if (j) toast('🗑️ 전설 요리를 버렸어요'); return openLifeBag(LB.tab, true); }
       if (a === 'lbbrag' || a === 'ldbrag') {   // 2026-12-05 사용자: 생활가방 장신구 · 가구 · 전설 요리도 💬 채팅 자랑
         let lb = '', d = '';
-        if (a === 'ldbrag') { const x = (L.ldi || []).find(y => String(y.k) === v), D2 = x && LDISH_BY[x.d]; if (!D2) return; lb = D2.n; d = '🌟 전설 요리 · ' + (x.o || []).map(([k, val, q]) => `${FX_N[k]?.[0] || k} +${fq(val)}${FX_N[k]?.[1] || ''} (${ldGrade(q ?? .5)[0]})`).join(' · '); }
+        let ic = ''; if (a === 'ldbrag') { const x = (L.ldi || []).find(y => String(y.k) === v), D2 = x && LDISH_BY[x.d]; if (!D2) return; lb = D2.n; ic = 'ld:' + D2.img; d = '🌟 전설 요리 · ' + (x.o || []).map(([k, val, q]) => `${FX_N[k]?.[0] || k} +${fq(val)}${FX_N[k]?.[1] || ''} (${ldGrade(q ?? .5)[0]})`).join(' · '); }
         else { const it = [...(CRS.acc?.items || []), ...(CRS.furn || [])].find(y => y.uuid === v); if (!it) return; const q = QUAL_BY[it.data?.q || 'normal']?.n || '';
-          if (ACC_BY_C[it.tpl]) { lb = `${q} ${ACC_BY_C[it.tpl].n}`; d = '💍 장신구 · ' + accOptsOf(it.data || {}).map(z => accOptText(z)).join(' · '); }
+          ic = it.tpl; if (ACC_BY_C[it.tpl]) { lb = `${q} ${ACC_BY_C[it.tpl].n}`; d = '💍 장신구 · ' + accOptsOf(it.data || {}).map(z => accOptText(z)).join(' · '); }
           else { const F = FURN_BY_H[it.tpl] || {}; lb = `${q} ${F.n || it.tpl}`; d = `🪑 가구 ${F.w || 1}×${F.h || 1}칸 · ${furnOptTxt(it) || ''}`; } }
         if (!(await ask(`${lb}
 마을 채팅에 자랑할까요?`, { title: '💬 채팅 자랑', ok: '💬 자랑하기', no: '닫기' }))) return;
-        return chatBrag(lb, { k: 'it', n: [...lb].slice(0, 24).join(''), v: 1, d: [...d].slice(0, 80).join('') });
+        return chatBrag(lb, { k: 'it', n: [...lb].slice(0, 24).join(''), v: 1, d: [...d].slice(0, 80).join(''), ic });
       }
       if (a === 'kuse' || a === 'eat') return cfFoodUse(v); if (a === 'ldeat') return ldAct('ldeat', v); if (a === 'luse' || a === 'lck') return cfLureUse(v);
       const fk = e.target.closest?.('[data-fk]')?.dataset.fk, ck = e.target.closest?.('[data-ck]')?.dataset.ck;
@@ -21141,7 +21145,7 @@ async function cfAccAct(x) {
   if (x === 'areset') { Object.assign(CF.acc, { part: 'all', q: '', opt: '', sort: 'new' }); return reopen?.(); }
   if (x === 'agomake') { S.btab.jeweler = 'amake'; return openBuilding(BUILDINGS.find(b => b.id === 'jeweler')); }
   if (a === 'abrag') { const it = (CRS.acc?.items || []).find(y => y.uuid === v); if (!it) return; const lb = `${QUAL_BY[it.data?.q || 'normal']?.n || ''} ${ACC_BY_C[it.tpl]?.n || it.tpl}`, d = '💍 장신구 · ' + accOptsOf(it.data || {}).map(z => accOptText(z)).join(' · ');   // 2026-12-06 사용자: 가방 장신구 💬 채팅 자랑
-    return chatBrag(lb, { k: 'it', n: [...lb].slice(0, 24).join(''), v: 1, d: [...d].slice(0, 80).join('') }); }
+    return chatBrag(lb, { k: 'it', n: [...lb].slice(0, 24).join(''), v: 1, d: [...d].slice(0, 80).join(''), ic: it.tpl }); }
   if (a === 'aext') { const it = (CRS.acc?.items || []).find(x => x.uuid === v); if (!it) return; const L = (CRS.acc?.items || []).filter(x => x.tpl === it.tpl && x.uuid !== it.uuid && x.state === 'bag' && !x.data.lock); if (!L.length) return toast(`⏳ 연장하려면 가방에 같은 장신구(${ACC_BY_C[it.tpl]?.n || ''})가 하나 더 있어야 해요`);
     const use = await accExtPick(it, L); if (!use) return;
     const j = await act('/api/acc/extend', { uuid: v, use }); if (j) { toast(`⏳ 기간을 늘렸어요 · ${wearTxt(j.ex)}`); CRS.acc = null; } return reopen?.(); }

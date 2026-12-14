@@ -55,7 +55,7 @@ function cleanBg(b) {
   if (b.k === 'eq') { const it = b.it || {}; return { k: 'eq', it: { slot: bgS(it.slot, 8), st: bgN(it.st, 1, 9) | 0, g: bgS(it.g, 10), nm: bgS(it.nm, 24), o: (Array.isArray(it.o) ? it.o : []).slice(0, 4).map(x => [bgS(x?.[0], 10), bgN(x?.[1], 0, 1e4)]) }, l: bgN(b.l, 0, 30) | 0 }; }
   if (b.k === 'fish') return { k: 'fish', id: bgS(b.id, 8), len: bgN(b.len, 0, 1e6), p: bgN(b.p, 0, 1e9) | 0 };
   if (b.k === 'crop') return { k: 'crop', id: bgS(b.id, 8), g: bgN(b.g, 0, 1e9), p: bgN(b.p, 0, 1e9) | 0 };
-  if (b.k === 'it') return { k: 'it', n: bgS(b.n, 24), v: bgN(b.v, 0, 1e15), d: bgS(b.d, 80) };
+  if (b.k === 'it') { const ic = typeof b.ic === 'string' && /^[a-z0-9_:]{1,40}$/.test(b.ic) ? b.ic : ''; return { k: 'it', n: bgS(b.n, 24), v: bgN(b.v, 0, 1e15), d: bgS(b.d, 80), ...(ic ? { ic } : {}) }; }
   return null;
 }
 const RECENT_N = 50, RECENT_MS = 3 * 3600e3;   // 2026-11-29 최근 채팅 보관 (줄 · 시간)
