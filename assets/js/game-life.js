@@ -183,7 +183,8 @@ const CROP_ING = { c1: 'vegetable', c2: 'vegetable', c3: 'vegetable', c4: 'veget
   c13: 'vegetable', c14: 'vegetable', c15: 'grain', c16: 'vegetable', c17: 'vegetable', c18: 'vegetable', c19: 'fruit', c20: 'fruit', c21: 'fruit', c22: 'vegetable', c23: 'vegetable', c24: 'grain',
   c25: 'fruit', c26: 'fruit', c27: 'vegetable', c28: 'fruit', c29: 'fruit', c30: 'fruit', c31: 'vegetable', c32: 'vegetable', c33: 'vegetable', c34: 'vegetable',
   c35: 'vegetable', c36: 'fruit', c37: 'vegetable', c38: 'vegetable', c39: 'fruit', c40: 'fruit',
-  c41: 'grain', c42: 'grain', c43: 'grain', c44: 'grain', c45: 'grain', c46: 'grain', c47: 'grain', c48: 'grain', c49: 'grain', c50: 'grain', c51: 'grain' };   // 2026-12-01 새 곡물 11종
+  c41: 'grain', c42: 'grain', c43: 'grain', c44: 'grain', c45: 'grain', c46: 'grain', c47: 'grain', c48: 'grain', c49: 'grain', c50: 'grain', c51: 'grain',
+  c52: 'fruit', c53: 'fruit', c54: 'fruit', c55: 'fruit', c56: 'fruit', c57: 'fruit' };   /* 2026-12-14 새 과일 6종 */   // 2026-12-01 새 곡물 11종
 export const PREP_LEGEND_K = 1 / 7;   // 2026-12-01 사용자: 전설 물고기 · 작물 손질이 너무 많이 나옴 (은하 고래 62,500개) → 7분의 1
 // 2026-12-02 사용자: 전설 손질은 100 ~ 250개 (가장 싼 전설 100 · 가장 비싼 전설 250, 그 사이는 값의 로그 비율)
 export const PREP_LEGEND = { lo: 100, hi: 250 };
