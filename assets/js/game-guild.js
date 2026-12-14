@@ -75,7 +75,7 @@ export const guildItem = id => {
   if (!Object.hasOwn(MAT_BY, id)) return null;
   const m = MAT_BY[id];
   const food = FOOD_BY[id];
-  return (m.phase === 1 && guildTypes.has(m.type)) || m.pet ||   /* 2026-12-13 사용자: 펫 용품 · 뽑기권도 의뢰 */
+  return (m.phase === 1 && guildTypes.has(m.type)) || m.pet || /^lure_(bait|fert)/.test(id) ||   /* 2026-12-13 사용자: 펫 용품 · 뽑기권도 의뢰 · 2026-12-15 특수 미끼 · 비료도 */
     (m.type === '요리' && food && !food.legend) ? m : null;
 };
 export const guildItems = () => Object.values(MAT_BY).filter(m => guildItem(m.id));
