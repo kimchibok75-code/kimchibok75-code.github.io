@@ -876,6 +876,7 @@ body.nrushing .app { grid-template-columns: minmax(0, 1fr) !important; }   /* 20
 .ld3 .gd3-tk img { filter: drop-shadow(0 3px 0 rgba(70,30,130,.35)); } .ld3 .gd3-tk img.used { filter: grayscale(1) opacity(.55); } .ld3 .gd3-rule div { border-color: rgba(140,100,210,.45); color: #4a2f80; } .ld3-tki { font-size: 52px; line-height: 1; filter: drop-shadow(0 3px 0 rgba(70,30,130,.35)); } .ld3-tki.used { filter: grayscale(1) opacity(.55); }
 .pab-boot { margin: 6px 2px 0; font-size: 12px; color: var(--ink-soft); }   /* 2026-12-14 알바 장화 분해 안내 */
 .fboot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; } .fboot > span { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; font-size: 13.5px; } .fboot .hl-ic { width: 22px; height: 22px; }   /* 2026-12-14 장화 분해 */
+#autoBtn.au-off { display: none !important; }
 .evbtn { position: relative; } .evbtn .ev-ic { display: grid; place-items: center; font-size: 22px; line-height: 1; } .evbtn .ev-dot { position: absolute; top: 4px; right: 4px; width: 9px; height: 9px; border-radius: 50%; background: #ff4d4f; box-shadow: 0 0 0 2px #fff; }   /* 2026-12-14 이벤트 탭 */
 .evs { display: grid; gap: 12px; } .evs-hd { display: flex; flex-direction: column; gap: 2px; min-height: 30px; padding-right: 44px; } .evs-hd h3 { margin: 0; font-size: 20px; } .evs-hd small { color: var(--ink-soft); font-size: 12.5px; }
 .evs-list { display: grid; gap: 10px; } .evs-it { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 12px; border: 1px solid #e6e0d2; border-radius: 16px; background: #fff; text-align: left; font: inherit; color: inherit; cursor: pointer; min-height: 72px; }
@@ -26955,6 +26956,7 @@ function evTabSheet(id) {
   modal.querySelector('[data-evback]')?.addEventListener('click', () => evTabSheet());
 }
 $('#eventBtn').onclick = () => evTabSheet();
+setInterval(() => { const b = $('#autoBtn'); if (b) b.classList.toggle('au-off', !!(HT || RD || gatherAreaInRoom(me.room))); }, 400);   // 2026-12-15 사용자: 채집 구역 · 사냥터(레이드 · 던전 · 이벤트 포함)에서는 오른쪽 자동 버튼 숨김
 setInterval(() => { const d = $('#eventBtn .ev-dot'); if (d) d.hidden = !EV_LIST().some(x => x.on); }, 5000);
 $('#newsBtn').onclick = () => openNews(); $('#evChip').onclick = () => openHall('news');
 
