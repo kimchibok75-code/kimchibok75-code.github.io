@@ -874,6 +874,18 @@ body.nrushing .app { grid-template-columns: minmax(0, 1fr) !important; }   /* 20
 .ld3 .gd3-tk img { filter: drop-shadow(0 3px 0 rgba(70,30,130,.35)); } .ld3 .gd3-tk img.used { filter: grayscale(1) opacity(.55); } .ld3 .gd3-rule div { border-color: rgba(140,100,210,.45); color: #4a2f80; } .ld3-tki { font-size: 52px; line-height: 1; filter: drop-shadow(0 3px 0 rgba(70,30,130,.35)); } .ld3-tki.used { filter: grayscale(1) opacity(.55); }
 .pab-boot { margin: 6px 2px 0; font-size: 12px; color: var(--ink-soft); }   /* 2026-12-14 알바 장화 분해 안내 */
 .fboot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; } .fboot > span { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; font-size: 13.5px; } .fboot .hl-ic { width: 22px; height: 22px; }   /* 2026-12-14 장화 분해 */
+.evbtn { position: relative; } .evbtn .ev-ic { display: grid; place-items: center; font-size: 22px; line-height: 1; } .evbtn .ev-dot { position: absolute; top: 4px; right: 4px; width: 9px; height: 9px; border-radius: 50%; background: #ff4d4f; box-shadow: 0 0 0 2px #fff; }   /* 2026-12-14 이벤트 탭 */
+.evs { display: grid; gap: 12px; } .evs-hd { display: flex; flex-direction: column; gap: 2px; min-height: 30px; padding-right: 44px; } .evs-hd h3 { margin: 0; font-size: 20px; } .evs-hd small { color: var(--ink-soft); font-size: 12.5px; }
+.evs-list { display: grid; gap: 10px; } .evs-it { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 12px; border: 1px solid #e6e0d2; border-radius: 16px; background: #fff; text-align: left; font: inherit; color: inherit; cursor: pointer; min-height: 72px; }
+.evs-it.on { border-color: #f0b44a; background: linear-gradient(135deg, #fff8e6, #fff); box-shadow: 0 2px 10px rgba(240, 160, 40, .18); } .evs-ic { flex: none; width: 46px; height: 46px; display: grid; place-items: center; font-size: 26px; border-radius: 14px; background: #f4efe4; }
+.evs-it.on .evs-ic { background: #ffe7b3; } .evs-tx { flex: 1; min-width: 0; display: grid; gap: 1px; } .evs-tx em { font-style: normal; font-size: 11px; font-weight: 700; color: #a07a2a; } .evs-tx b { font-size: 16px; } .evs-tx small { font-size: 12.5px; color: var(--ink-soft); }
+.evs-live { flex: none; font-style: normal; font-size: 11px; font-weight: 800; color: #fff; background: #e8553a; border-radius: 999px; padding: 3px 8px; } .evs-go { flex: none; font-size: 22px; color: #bbb; }
+.evd-back { align-self: flex-start; min-height: 36px; padding: 0 12px; border: 1px solid #e0d9c8; border-radius: 10px; background: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.evd-hero { display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 18px; background: #f6f1e6; } .evd-hero.on { background: linear-gradient(135deg, #ffe7b3, #fff4d6); } .evd-ic { flex: none; width: 58px; height: 58px; display: grid; place-items: center; font-size: 34px; border-radius: 16px; background: #fff; }
+.evd-hero em { font-style: normal; font-size: 11.5px; font-weight: 700; color: #a07a2a; } .evd-hero h3 { margin: 1px 0; font-size: 20px; } .evd-hero small { font-size: 13px; color: #6b5a3a; font-weight: 600; }
+.evd-d { margin: 0; font-size: 14px; line-height: 1.55; } .evd-sec h4 { margin: 0 0 6px; font-size: 14px; } .evd-sec p { margin: 0; font-size: 14px; }
+.evd-rows { display: grid; gap: 6px; } .evd-rows > div { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 12px; background: #fff; border: 1px solid #eee6d6; font-size: 14px; } .evd-rows b { color: #c0572c; font-size: 15px; }
+.evd-notes { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 12.5px; color: var(--ink-soft); line-height: 1.5; }
 .ld3-sw { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: #fff7e0; border: 1px solid #f0d58a; font-size: 13px; line-height: 1.5; } .ld3-sw small { display: block; color: #8a6d2a; } .ld3-sw.off { background: #f4f4ef; border-color: #e2e2d8; color: #888; }   /* 2026-12-14 전리품 던전 소탕 */
 .ldg-sw-r { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; font-size: 15px; margin: 6px 0 4px; }
 .ld3-auto { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 10px 2px 2px; padding: 9px 12px; border-radius: 12px; background: #f3ecff; border: 1px solid #cdb8f2; font-weight: 700; cursor: pointer; } .ld3-auto input { width: 18px; height: 18px; accent-color: #7a52c7; } .ld3-auto small { flex-basis: 100%; font-weight: 400; color: #6b5a8a; padding-left: 26px; } .lda-box { margin: 10px 0; padding: 10px 12px; border-radius: 12px; background: #f3ecff; border: 1px solid #cdb8f2; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; } .lda-box b { font-size: 20px; color: #7a52c7; } .lda-box .btn { margin-left: auto; }   /* 2026-12-02 전리품 던전 자동 입장 */
@@ -4704,7 +4716,7 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
       <button class="iconbtn" id="fsBtn" aria-label="전체화면" title="전체화면 (Esc로 나가기)">⛶</button>
       <button class="iconbtn" id="setBtn" aria-label="설정">⚙️</button>
     </div>
-    <div class="rcol"><div class="side"><button class="iconbtn lb menuBtn" id="menuBtn" type="button" aria-label="메뉴" aria-expanded="false"><img class="shortcut-art" src="assets/img/town/menu-menu.webp?v=__BUILD__" alt=""><small>메뉴</small><i class="dot" id="menuDot" hidden></i></button><div class="menuPop" id="menuPop" hidden></div><button class="iconbtn adm" id="admBtn" hidden aria-label="관리자 화면" title="관리자 화면 (관리자만 보여요)"><img class="shortcut-art" src="assets/img/town/menu-admin.webp?v=__BUILD__" alt=""><small>관리자</small></button><button class="iconbtn lb" id="rankBtn" aria-label="랭킹" title="랭킹: 레벨 · 번 돈 · 물고기 · 강화"><img class="shortcut-art" src="assets/img/town/menu-rank.webp?v=__BUILD__" alt=""><small>랭킹</small></button><button class="iconbtn lb" id="newsBtn" aria-label="일일 미션" title="일일 미션"><img class="shortcut-art" src="assets/img/town/menu-mission.webp?v=__BUILD__" alt=""><small>미션</small></button><button class="iconbtn lb" id="mobileQuestBtn" type="button" aria-controls="questBox" aria-expanded="false" aria-label="임무"><img class="shortcut-art" src="assets/img/town/menu-mission.webp?v=__BUILD__" alt=""><small>임무</small></button><button class="iconbtn lb" id="townBtn" aria-label="퀵" title="퀵: 현재 위치에서 시설 창 열기"><img class="shortcut-art" src="assets/img/town/menu-quick.webp?v=__BUILD__" alt=""><small>퀵</small></button><button class="iconbtn lb" id="autoBtn" aria-label="자동" title="자동: 텃밭·벌목·채광·낚시를 알아서 해요" aria-pressed="false"><img class="shortcut-art" src="assets/img/town/menu-auto.webp?v=__BUILD__" alt=""><small>자동</small></button><button type="button" class="iconbtn lb" id="lifeBagBtn" aria-label="가방" title="가방"><img class="shortcut-art" src="assets/img/town/menu-bag.webp?v=__BUILD__" alt=""><small>가방</small></button><button class="iconbtn lb wishbtn" id="wishBtn" aria-label="소원 분수" title="소원 분수: 어디서든 소원을 빌 수 있어요"><img class="shortcut-art" src="assets/img/town/menu-fountain.webp?v=__BUILD__" alt=""><small>분수</small></button><button type="button" id="lf5Btn" class="iconbtn lb lf5btn" hidden aria-pressed="false" aria-label="생활 10배속 켜기" title="생활 10배속 켜기"><span class="shortcut-symbol" aria-hidden="true">⏩</span><small>생활 10배속</small></button></div>
+    <div class="rcol"><div class="side"><button class="iconbtn lb menuBtn" id="menuBtn" type="button" aria-label="메뉴" aria-expanded="false"><img class="shortcut-art" src="assets/img/town/menu-menu.webp?v=__BUILD__" alt=""><small>메뉴</small><i class="dot" id="menuDot" hidden></i></button><div class="menuPop" id="menuPop" hidden></div><button class="iconbtn lb evbtn" id="eventBtn" type="button" aria-label="이벤트" title="이벤트: 지금 진행 중인 이벤트"><span class="shortcut-art ev-ic" aria-hidden="true">🎉</span><small>이벤트</small><i class="ev-dot" hidden></i></button><button class="iconbtn adm" id="admBtn" hidden aria-label="관리자 화면" title="관리자 화면 (관리자만 보여요)"><img class="shortcut-art" src="assets/img/town/menu-admin.webp?v=__BUILD__" alt=""><small>관리자</small></button><button class="iconbtn lb" id="rankBtn" aria-label="랭킹" title="랭킹: 레벨 · 번 돈 · 물고기 · 강화"><img class="shortcut-art" src="assets/img/town/menu-rank.webp?v=__BUILD__" alt=""><small>랭킹</small></button><button class="iconbtn lb" id="newsBtn" aria-label="일일 미션" title="일일 미션"><img class="shortcut-art" src="assets/img/town/menu-mission.webp?v=__BUILD__" alt=""><small>미션</small></button><button class="iconbtn lb" id="mobileQuestBtn" type="button" aria-controls="questBox" aria-expanded="false" aria-label="임무"><img class="shortcut-art" src="assets/img/town/menu-mission.webp?v=__BUILD__" alt=""><small>임무</small></button><button class="iconbtn lb" id="townBtn" aria-label="퀵" title="퀵: 현재 위치에서 시설 창 열기"><img class="shortcut-art" src="assets/img/town/menu-quick.webp?v=__BUILD__" alt=""><small>퀵</small></button><button class="iconbtn lb" id="autoBtn" aria-label="자동" title="자동: 텃밭·벌목·채광·낚시를 알아서 해요" aria-pressed="false"><img class="shortcut-art" src="assets/img/town/menu-auto.webp?v=__BUILD__" alt=""><small>자동</small></button><button type="button" class="iconbtn lb" id="lifeBagBtn" aria-label="가방" title="가방"><img class="shortcut-art" src="assets/img/town/menu-bag.webp?v=__BUILD__" alt=""><small>가방</small></button><button class="iconbtn lb wishbtn" id="wishBtn" aria-label="소원 분수" title="소원 분수: 어디서든 소원을 빌 수 있어요"><img class="shortcut-art" src="assets/img/town/menu-fountain.webp?v=__BUILD__" alt=""><small>분수</small></button><button type="button" id="lf5Btn" class="iconbtn lb lf5btn" hidden aria-pressed="false" aria-label="생활 10배속 켜기" title="생활 10배속 켜기"><span class="shortcut-symbol" aria-hidden="true">⏩</span><small>생활 10배속</small></button></div>
     <div class="zoom"><button class="iconbtn" id="zIn" aria-label="크게 보기">＋</button><button class="iconbtn" id="zOut" aria-label="작게 보기">－</button></div></div>
     <div class="banner" id="liveBanner" hidden>🔴 김치복 생방송 중!</div>
     <section class="gather-board" id="gatherBoard" aria-labelledby="gatherTitle" hidden>
@@ -26891,6 +26903,48 @@ window.addEventListener('keydown', e => {
 }, true);
 mobileHud.addEventListener('change', () => { hudDetailClose(); syncHudChips(); renderQuests(); });
 setInterval(() => { if (!$('#app').hidden) { syncHudChips(); gameClockVis(); } }, 500);
+// ───── 🎉 이벤트 탭 (2026-12-14 사용자): 메뉴 밑 버튼 → 진행 중인 이벤트 목록 → 누르면 상세 (뒤로 · ✕), 휴대폰 기준
+function hotNext(now = srvNow()) {   // 다음 핫타임 시작 · 끝 (한국 시간 매일 21~23시)
+  const k = now + 9 * 3600e3, day = Math.floor(k / 864e5) * 864e5, s = day + FAKE_LIVE.h0 * 3600e3 - 9 * 3600e3, e = day + FAKE_LIVE.h1 * 3600e3 - 9 * 3600e3;
+  return now < e ? [s, e] : [s + 864e5, e + 864e5];
+}
+const evLeft = ms => { const m = Math.max(0, Math.ceil(ms / 60e3)); return m >= 60 ? `${Math.floor(m / 60)}시간 ${m % 60}분` : `${m}분`; };
+const EV_LIST = () => {
+  const now = srvNow(), live = liveOn(), [hs, he] = hotNext(now), hotOn = fakeOn(), pc = v => `+${v}%`;
+  return [
+    { id: 'hot', i: '🔥', n: '매일 핫타임', kind: '상시 이벤트', on: hotOn,
+      st: hotOn ? `진행 중 · ${evLeft(he - now)} 남음` : live ? '방송 보너스가 대신 적용 중' : `다음 · ${new Date(hs + 9 * 3600e3).getUTCDate() === new Date(now + 9 * 3600e3).getUTCDate() ? '오늘' : '내일'} 밤 ${FAKE_LIVE.h0 - 12}시 시작 (${evLeft(hs - now)} 뒤)`,
+      when: `매일 밤 ${FAKE_LIVE.h0 - 12}시 ~ ${FAKE_LIVE.h1 - 12}시 (한국 시간)`,
+      d: '매일 밤 마을이 북적이는 시간! 사냥과 생활이 더 잘 돼요.',
+      rows: [['⚔️ 사냥 경험치', pc(FAKE_LIVE.fx.expP)], ['🪙 사냥 골드', pc(FAKE_LIVE.fx.goldP)], ['🌱 생활 경험치', pc(FAKE_LIVE.fx.lxAll)], ['👟 마을 걷기 속도', `×${FAKE_LIVE.town}`]],
+      notes: ['김치복 방송 중에는 핫타임 대신 방송 보너스(x2)가 적용돼요', '레이드 · 황금 던전에는 적용되지 않아요 (기간제 효과 제외)'] },
+    { id: 'live', i: '📺', n: '방송 보너스 x2', kind: '상시 이벤트', on: live,
+      st: live ? '진행 중 · 김치복 방송 중!' : '김치복이 방송을 켜면 시작',
+      when: '김치복 치지직 방송 중 언제든지',
+      d: '김치복이 방송하는 동안 모두에게 두 배 보너스!',
+      rows: [['⚔️ 사냥 경험치', '×2'], ['🪙 사냥 골드', '×2'], ['🌱 생활 경험치', '×2']],
+      notes: ['방송이 시작되면 자동으로 켜지고, 끝나면 꺼져요', '방송 중에는 매일 핫타임 대신 이 보너스가 적용돼요', '레이드 · 황금 던전에는 적용되지 않아요 (기간제 효과 제외)'] },
+  ];
+};
+function evTabSheet(id) {
+  const L = EV_LIST(), E = id && L.find(x => x.id === id);
+  if (!E) {
+    openModal(`<div class="evs"><div class="evs-hd"><h3>🎉 이벤트</h3><small>지금 진행 중인 이벤트 · 상시 이벤트</small></div>
+      <div class="evs-list">${L.map(x => `<button type="button" class="evs-it${x.on ? ' on' : ''}" data-ev="${x.id}"><span class="evs-ic">${x.i}</span><span class="evs-tx"><em>${x.kind}</em><b>${x.n}</b><small>${x.st}</small></span>${x.on ? '<i class="evs-live">진행 중</i>' : ''}<span class="evs-go">›</span></button>`).join('')}</div></div>`);
+  } else {
+    openModal(`<div class="evs evd"><div class="evs-hd"><button type="button" class="evd-back" data-evback>‹ 뒤로</button></div>
+      <div class="evd-hero${E.on ? ' on' : ''}"><span class="evd-ic">${E.i}</span><div><em>${E.kind}</em><h3>${E.n}</h3><small>${E.st}</small></div></div>
+      <p class="evd-d">${E.d}</p>
+      <div class="evd-sec"><h4>⏰ 기간</h4><p>${E.when}</p></div>
+      <div class="evd-sec"><h4>🎁 효과</h4><div class="evd-rows">${E.rows.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('')}</div></div>
+      <ul class="evd-notes">${E.notes.map(n => `<li>${n}</li>`).join('')}</ul></div>`);
+  }
+  iconize(modal);
+  modal.querySelectorAll('[data-ev]').forEach(b => b.onclick = () => evTabSheet(b.dataset.ev));
+  modal.querySelector('[data-evback]')?.addEventListener('click', () => evTabSheet());
+}
+$('#eventBtn').onclick = () => evTabSheet();
+setInterval(() => { const d = $('#eventBtn .ev-dot'); if (d) d.hidden = !EV_LIST().some(x => x.on); }, 5000);
 $('#newsBtn').onclick = () => openNews(); $('#evChip').onclick = () => openHall('news');
 
 // 2026-11-22 PC 공지: 화면 위 가운데 큰 알림 (글 길이에 따라 7~15초, 새 공지가 오면 바꿈)
