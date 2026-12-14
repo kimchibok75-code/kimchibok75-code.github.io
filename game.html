@@ -97,6 +97,7 @@ input, textarea, [contenteditable], .code-box, .err-pre, .sel-ok, .sel-ok * { -w
 @media (pointer: fine) { .chat-log, .chat-log * { -webkit-user-select: text; user-select: text; } }   /* 2026-11-28 사용자: PC는 마우스로 채팅 글을 긁어 복사할 수 있게 */
 .sfest { display: inline-block; vertical-align: middle; margin-left: 8px; padding: 3px 10px; border-radius: 999px; background: #f3eee4; color: #7a5a2a; border: 1.5px solid #e0d2b4; font-size: 12.5px; font-weight: 800; } .sfest.on { background: #fff2c4; color: #a45a00; border-color: #f0b93a; box-shadow: 0 0 0 3px rgba(240,185,58,.25); }   /* 2026-11-28 대장장이 축제 칩 */
 .bgi-pic { display: grid; place-items: center; width: 96px; height: 96px; margin: 0 auto 6px; } .bgi-pic img, .bgi-pic .mt-ic { width: 96px !important; height: 96px !important; object-fit: contain; }
+.gs-vrl { margin: 2px 0 4px; font-size: 12.5px; font-weight: 700; color: #6b5a3a; background: #f6f1e6; border-radius: 8px; padding: 6px 8px; }
 .cbrag { white-space: nowrap; } .chat.mini .chat-log a.cbg, .feed a.cbg, #feed a.cbg { pointer-events: auto; }   /* 2026-11-28 작게 접은 채팅 · 휴대폰 알림 줄은 클릭이 통과돼서 [이름]을 눌러도 안 열렸음 */
 a.cbg { color: #1e6fe0; font-weight: 800; text-decoration: underline; cursor: pointer; } .bgi-by { margin: 0 0 8px; font-weight: 700; color: var(--ink-soft); } .bgi-card { display: grid; justify-items: center; gap: 8px; padding: 14px; border-radius: 14px; border: 2px solid var(--gc, var(--line)); background: #fff; } .bgi-card .fpic.big { width: 96px; height: 96px; font-size: 64px; } .bgi-card > b { font-size: 18px; } #wallet .wcell { cursor: pointer; } #wallet .wcell.zero { cursor: default; }   /* 2026-11-28 채팅 자랑 */
 .ico { width: 1.25em; height: 1.25em; vertical-align: -.28em; display: inline-block; margin: 0 .04em; pointer-events: none; user-select: none; }
@@ -4834,7 +4835,7 @@ import { ACC_TIER, ACC_TIER_MUL, ALBA, albaOk, albaRun, albaUnit, albaMore, PREP
 import { furnFrac, FURN_LIFE as FURN_LIFE_H } from './assets/js/game-house.js?v=__BUILD__';
 import { evalOf, craftXp, QUALS, qtyMaxOf, RECIPES, REC_BY as REC_BY_C, ACC_BY as ACC_BY_C, QUAL_BY, CRAFT as CRAFT_C, FACS, LD_SEC, recB, recOpen, recSk, craftTimeMul, foodDexN, foodDexMax, foodDexSpd, FOOD_DEX, cookMoreP, CRAFT_OF, CRAFT_LV, qualOdds, cqView, cqCap, orderNeed, haveOf as cHave, salvageOf, accSlotN, accSlotCost, optText as accOptText, accV } from './assets/js/game-craft.js?v=__BUILD__';   // 2026-11-25 생활 4단계
 import { accSum, ACC_OPT, ACC_OPTS, accOptsOf, ACC_SLOTS, accCap, accCapMul, accSlotsOpen, FOOD_BY, FOOD_LIST, FOOD_MIN, foodOn, foodsOn, foodMin, FOOD_SLOTS, LURES, LURE_KINDS, lureOn, lureUseCheck, lureLeft, lureSt, lureName } from './assets/js/game-rules.js?v=__BUILD__';
-import { GUILD_MAX_QTY, GUILD_MAX_GOLD, GUILD_TITLE_MAX, guildDefaultTitle, guildItems, guildQty, guildItem, gsParse, gsName, gsMake, GS_KINDS, gsGrades, gsTpls, GS_OPTS, GS_MAX_QTY, gsMatchInst, gsMatchLd, gsMatchLg, gsLg } from './assets/js/game-guild.js?v=__BUILD__';
+import { GUILD_MAX_QTY, GUILD_MAX_GOLD, GUILD_TITLE_MAX, guildDefaultTitle, guildItems, guildQty, guildItem, gsParse, gsName, gsMake, GS_KINDS, gsGrades, gsTpls, GS_OPTS, GS_MAX_QTY, gsMatchInst, gsMatchLd, gsMatchLg, gsLg, gsOptName, gsOptRange } from './assets/js/game-guild.js?v=__BUILD__';
 import { DROP_KILL } from './assets/js/game-life.js?v=__BUILD__';
 import { LOOT_BOX, lootBoxList, PROC_BOX, PROC_GRADE, LIFE6, PREP_FISH, PREP_CROP, prepOfItem, INGS, lifeLv } from './assets/js/game-life.js?v=__BUILD__';   // 2026-11-25 6단계 요리
 import { LDISH, LDISH_N, LDISH_BY, LD_ING, LD_MEH, LD_MEH_K, ldHidden, ldKey, ldScore, ldGrade, ldGradeOdds, GOURMET, GM_KEYS, GM_LIFE, gmApply, gmFx, gmCap, ldMul, LD_FX, gmNorm } from './assets/js/game-legend.js?v=__BUILD__';   // 2026-11-27 전설 요리
@@ -17078,7 +17079,7 @@ function numc(inp) {
   show(raw); hint();
 }
 document.addEventListener('formdata', e => { for (const el of e.target.querySelectorAll?.('input[data-numc]') || []) if (el.name) e.formData.set(el.name, el.value); }, true);
-const NUMC_SEL = '.bs[data-b="auction"] input[type="number"], .bs[data-b="guild"] input[type="number"], .askbox input[type="number"]';
+const NUMC_SEL = '.bs[data-b="auction"] input[type="number"], .bs[data-b="guild"] input[type="number"]:not(.nonumc), .askbox input[type="number"]';   /* .nonumc = 소수 칸 (2026-12-15 길드 옵션 수치) */
 const numcScan = () => { for (const el of document.querySelectorAll(NUMC_SEL)) numc(el); };
 new MutationObserver(numcScan).observe($('#modal'), { childList: true, subtree: true }); new MutationObserver(numcScan).observe(document.body, { childList: true });
 // 2026-12-03 숫자 하나 입력받는 확인 창 (경매장 가격 바꾸기 등). 취소 = null
@@ -17338,12 +17339,17 @@ function gsFields(s) {   // 주문 제작 조건: 품목 · 등급 범위 · 대
     '<div class="gs-row"><label class="guild-field">등급 (최소)<select name="sk_lo">' + G.map((g, i) => opt(i, g, i === s.lo)).join('') + '</select></label>' +
     '<label class="guild-field">등급 (최대)<select name="sk_hi">' + G.map((g, i) => opt(i, g, i === s.hi)).join('') + '</select></label></div>' +
     '<label class="guild-field">대표 옵션<select name="sk_o">' + opt('any', '옵션 무관', s.o === 'any') + GS_OPTS.map(([id, n]) => opt(id, n + ' (꼭 붙어 있어야)', id === s.o)).join('') + '</select></label>' +   /* 2026-12-14 사용자: 옵션 무관이 기본 */
+    (s.k === 'acc' ? '<div class="gs-vr"' + (s.o === 'any' ? ' hidden' : '') + '><p class="gs-vrl" data-gsvr></p><div class="gs-row"><label class="guild-field">옵션 수치 (최소)<input type="number" class="nonumc" name="sk_vlo" min="0" step="0.01" inputmode="decimal" placeholder="제한 없음" value="' + (s.vlo > 0 ? s.vlo : '') + '"></label>' +
+      '<label class="guild-field">옵션 수치 (최대)<input type="number" class="nonumc" name="sk_vhi" min="0" step="0.01" inputmode="decimal" placeholder="제한 없음" value="' + (s.vhi > 0 ? s.vhi : '') + '"></label></div></div>' : '') +   /* 2026-12-15 사용자: 장신구 의뢰 = 옵션 수치 범위 */
     '<small class="gs-note">이 조건에 맞는 물건만 제출할 수 있어요 (한 번에 최대 ' + GS_MAX_QTY + '개)</small></div>';
 }
 function gsFromForm(form) {   // 2026-12-05 고른 품목 · 옵션이 의뢰에 안 실리던 것: 종류는 조건 칸(data-k)에서 읽고, 고른 값으로 늘 다시 만듦
   const E = form.elements, box = form.querySelector('.gs-fields'), k = box?.dataset.k || gsParse(E.namedItem("item").value)?.k; if (!k || !E.sk_o) return null;
   let lo = +E.sk_lo.value, hi = +E.sk_hi.value; if (lo > hi) [lo, hi] = [hi, lo];
-  const item = gsMake({ k, t: E.sk_t?.value || '*', lo, hi, o: E.sk_o.value }); if (!gsParse(item)) return null;
+  const t = E.sk_t?.value || '*', o = E.sk_o.value; let vlo = Math.max(0, +E.sk_vlo?.value || 0), vhi = Math.max(0, +E.sk_vhi?.value || 0); if (vhi > 0 && vlo > vhi) [vlo, vhi] = [vhi, vlo];
+  const vr = box?.querySelector('.gs-vr'); if (vr) { vr.hidden = o === 'any'; const R = gsOptRange(t, o), G = gsGrades(k), lbl = vr.querySelector('[data-gsvr]');   /* 2026-12-15 고른 등급 · 옵션으로 나올 수 있는 값 한 줄 */
+    if (lbl && R) lbl.textContent = `${G[lo]}${lo === hi ? '' : '~' + G[hi]} · ${gsOptName(o)}: ${R[0]} ~ ${R[1]}${R[2]} 사이로 나와요`; }
+  const item = gsMake({ k, t, lo, hi, o, vlo: o === 'any' ? 0 : vlo, vhi: o === 'any' ? 0 : vhi }); if (!gsParse(item)) return null;
   E.namedItem("item").value = item; return item;   /* 2026-12-06 elements.item은 HTMLCollection의 item() 함수라 숨은 칸이 안 바뀌던 것 (대표 옵션이 공격력으로 돌아감) */
 }
 // 2026-12-06 사용자: 품목을 고르면 최근 10건 완료 의뢰의 개당 평균가 (서버 /api/guild/price, 30초 기억)
