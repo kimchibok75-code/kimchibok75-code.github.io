@@ -13870,7 +13870,7 @@ function updateHunt(dt) {
   bossFit();
   HT.shake *= Math.exp(-14 * dt); if (HT.shake < .2) HT.shake = 0;
   me.hurt = Math.max(0, (me.hurt || 0) - dt);
-  if (HT.freeze > 0) { HT.freeze -= dt; dt *= .08; }   // 맞는 순간 아주 잠깐 멈칫 (쫀득한 손맛)
+  if (HT.freeze > 0) HT.freeze -= dt;   // 2026-12-14 사용자: 때리고 맞을 때마다 화면이 투두두둑 끊김 → 멈칫(시간 느리게) 없앰. 손맛은 흔들림 · 번쩍 · 숫자로 (예전: dt × .08)
   me.swing = Math.max(0, (me.swing || 0) - dt); me.lunge = Math.max(0, (me.lunge || 0) - dt);
   // 투사체
   for (const p of HT.shots) {
