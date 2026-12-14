@@ -59,6 +59,14 @@ export function strQuake(x, y, R, i) {
   crack(x, y, r, 1.3, 1 + (2 - i) * .15); ring(x, y, r * .85, r * 1.08, .45, C.dust, 16 - i * 3); ring(x, y, r * .9, r * 1.02, .25, C.white, 5);
   for (let k = 0; k < 10; k++) { const a = k / 10 * 6.283 + i; const px = x + Math.cos(a) * r, py = y + Math.sin(a) * r * .55; rocks(px, py, 1, 160, 5); dust(px, py, 1, 50, 14, .8); }
 }
+// 2026-12-14 사용자: 대지 진동 = 몸에서 땅을 타고 충격파가 파바바박 달려가 몬스터를 튕김. 한 번 땅을 찍고 → 몬스터마다 땅 위로 터지는 줄
+export const STR_LINE_SP = 760;   // 충격파가 달려가는 속도 (px/초)
+export function strSlam(x, y) { crack(x, y, 42, 1.1, 1.2); ring(x, y, 10, 90, .4, C.dust, 14); ring(x, y, 8, 60, .25, C.white, 6); rocks(x, y, 10, 260, 6); dust(x, y, 12, 200, 14, .8); flash(x, y - 10, 70, .2, C.white); }
+export function strLine(x0, y0, x1, y1) {   // 땅을 따라 달려가는 충격파 (닿는 시간 = 거리 ÷ STR_LINE_SP)
+  const d = Math.hypot(x1 - x0, y1 - y0), n = Math.max(2, Math.round(d / 26)), pts = [];
+  for (let i = 1; i <= n; i++) { const k = i / n; pts.push({ x: x0 + (x1 - x0) * k + rnd(-6, 6), y: y0 + (y1 - y0) * k + rnd(-4, 4), at: d * k / STR_LINE_SP, hit: 0 }); }
+  add({ k: 'qline', x: x0, y: y0, pts, life: d / STR_LINE_SP + .7 });
+}
 export function strFlyDust(x, y) { dust(x, y, 1, 30, 9, .5); }   // 날아가는 몬스터 꼬리
 // Lv.110 낙하 강타: 바닥에 엄청난 충격파
 export function strShock(x, y) {
@@ -117,9 +125,10 @@ export function strDraw(g, layer) {
   const now = performance.now() / 1000; let dt = 0;
   if (layer === 0) { dt = last ? Math.min(.05, now - last) : 0; last = now; }
   for (const o of L) {
+    if (layer === 0 && o.k === 'qline') for (const p of o.pts) if (!p.hit && o.t >= p.at) { p.hit = 1; rocks(p.x, p.y, 2, 150, 4); dust(p.x, p.y, 2, 70, 10, .5); add({ k: 'spike', x: p.x, y: p.y, life: .32, s: rnd(.8, 1.2) }); }
     if (layer === 0) { o.t += dt; if (o.vx != null) { o.x += o.vx * dt; o.y += o.vy * dt; o.vx *= Math.exp(-2.6 * dt); o.vy *= Math.exp(-2.6 * dt); } if (o.k === 'rock') { o.vz -= 900 * dt; o.z = Math.max(0, o.z + o.vz * dt); if (o.z === 0 && o.vz < 0) { o.vz *= -.3; o.vx *= .5; o.vy *= .5; } o.rot += o.vr * dt; } }
     const k = Math.min(1, o.t / o.life), fade = 1 - k;
-    const ground = o.k === 'crack' || o.k === 'ring';
+    const ground = o.k === 'crack' || o.k === 'ring' || o.k === 'qline';
     if ((layer === 0) !== ground) continue;
     g.save();
     if (o.k === 'crack') {   // 들쭉날쭉한 금 + 패인 자국 (처음 0.1초에 쫙)
@@ -157,6 +166,14 @@ export function strDraw(g, layer) {
         const ex = Math.cos(lead) * o.r, ey = Math.sin(lead) * o.r, gr = g.createRadialGradient(ex, ey, 0, ex, ey, o.w * .8); gr.addColorStop(0, 'rgba(255,255,255,.95)'); gr.addColorStop(1, 'rgba(255,190,110,0)');   // 앞날 번쩍
         g.globalAlpha = fade; g.fillStyle = gr; g.beginPath(); g.arc(ex, ey, o.w * .8, 0, 6.283); g.fill();
       }
+    } else if (o.k === 'qline') {   // 지나간 자리: 갈라진 금 줄
+      g.globalAlpha = .8 * (k < .7 ? 1 : (1 - k) / .3); g.strokeStyle = '#2b1f14'; g.lineWidth = 3; g.lineJoin = 'round'; g.beginPath(); g.moveTo(o.x, o.y);
+      for (const p of o.pts) { if (o.t < p.at) break; g.lineTo(p.x, p.y); } g.stroke();
+      g.strokeStyle = `rgba(255,190,110,${.5 * fade})`; g.lineWidth = 1.5; g.stroke();
+    } else if (o.k === 'spike') {   // 땅이 툭 솟구치는 돌 송곳 (파바바박)
+      const up = Math.sin(Math.min(1, k * 1.8) * Math.PI) * 22 * o.s, w = 9 * o.s; g.translate(o.x, o.y);
+      g.globalAlpha = Math.min(1, fade * 2); g.fillStyle = '#1f2a3a'; g.beginPath(); g.moveTo(-w - 2, 1); g.lineTo(0, -up - 3); g.lineTo(w + 2, 1); g.closePath(); g.fill();
+      g.fillStyle = '#9b7b57'; g.beginPath(); g.moveTo(-w, 0); g.lineTo(0, -up); g.lineTo(w, 0); g.closePath(); g.fill(); g.fillStyle = '#b8996f'; g.beginPath(); g.moveTo(-w * .5, 0); g.lineTo(0, -up); g.lineTo(-w * .1, 0); g.closePath(); g.fill();
     } else if (o.k === 'slab') {   // 튕겨 오른 땅판: 순간 솟았다 떨어짐
       const up = Math.sin(Math.min(1, k * 1.6) * Math.PI) * o.r * .9; g.translate(o.x, o.y);
       g.globalAlpha = .3 * fade; g.fillStyle = '#1f2a3a'; g.beginPath(); g.ellipse(0, 0, o.r, o.r * .42, 0, 0, 6.283); g.fill();

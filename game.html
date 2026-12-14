@@ -4822,7 +4822,7 @@ import { MW_PARTS, MW_KEY, MW_SKIN, MW_OPT, MW_OPT_KEYS, mwLines, mwTier, mwVal,
 import { STR_SK } from './assets/js/game-rules.js?v=__BUILD__';   // 2026-12-14 스트랭스 기본 스킬 이름
 import { JOB_SK_KILLS, PULL_NS, RAID_GOLD, NPC_N, setJobSale, jobSaleOn, JOB_SALE, wishCd, wishReadyAt, WOLF_PET, wolfPick, wolfPetOf, SKIN_PRESET, JOB_KING, kwNeedAsk, JOB_OPEN, JOBS, JOB_REQ, JOB_SK, JOB_SKD, jobSkEff, jobSkDef, JOB_AW, jobCost, jobPickCost, jobHad, jobOf, jobOfCls, jobKills, jobSkN, jobSkHas, jobSkReq, jobSkOk, jobReady, gdgDerive } from './assets/js/game-rules.js?v=__BUILD__';   // 2026-11-23 전직 · 황금 던전 버프 빼기
 import { jfxSoftHit, jfxBarrUpdate, jfxBarrStop, jfxBarr, jfxBarrPulse, jfxBarrEnd, jfxLureCast, jfxLureEnd, jfxLure, jfxStreak, jfxBarrCast, jfxGhostStep, jfxPet, SUMMON_SLOTS, JOB_COL, jfxLoad, jfxArt, jfxEmb, jfxLevel, jfxOn, jfxAggro, jfxStormCast, jfxStormHit, jfxAwake, jfxAura, jfxPull, jfxDrawGround, jfxDraw, jfxClear, jfxSanctCast, jfxSanct, jfxSanctEnd, jfxDrag, jfxJudgeCast, jfxJudgeHit, jfxLightSlash, SANCT_R, jfxGraspCast, jfxGrasp, jfxGraspEnd, jfxCurseCast, jfxCurse, jfxCurseHit, jfxHerdCast, jfxHerd, jfxHerdEnd, jfxGustStart, jfxGustTick, jfxGustDraw, jfxWildHit, jfxRide, RIDE_UP } from './assets/js/game-jobfx.js?v=__BUILD__';   // 2026-11-23 전직 스킬 연출 · 소환수 이미지 슬롯
-import { strBasic, strOn, strLevel, strClear, strCast, strHit, strQuake, strFlyDust, strShock, strSwing, strSwingHit, strThrow, strShot, strShotTrail, strLeapDraw, strDraw } from './assets/js/game-strfx.js?v=__BUILD__';   // 2026-12-14 💪 스트랭스 전용 연출 (다른 직업 연출과 따로)
+import { strSlam, strLine, STR_LINE_SP, strBasic, strOn, strLevel, strClear, strCast, strHit, strQuake, strFlyDust, strShock, strSwing, strSwingHit, strThrow, strShot, strShotTrail, strLeapDraw, strDraw } from './assets/js/game-strfx.js?v=__BUILD__';   // 2026-12-14 💪 스트랭스 전용 연출 (다른 직업 연출과 따로)
 import { iconize, preloadIcons, fillTextIco, measureTextIco, drawIco, emojiKey, ico, icoImgFlat, setIconOverride, EMOJI as ICO_EMOJI } from './assets/js/game-icons.js?v=__BUILD__';
 import { JOB_CENTER, GATHER_AREAS, gatherAreaInRoom, G, PATH, WATER, STONE, SOIL, DOCK, SAND, GRAVEL, FOREST, tileAt, isSolid, noise2, inCore, BUILDINGS as MAP_BUILDINGS, SPOTS, PORTAL, BACK, FISH_AT, PLOTS, BENCHES, NODES, DECO,
   HOUSE_W, HOUSE_H, DPORTAL, ROOM_W as ROOM_W0, ROOM_H as ROOM_H0, ROOM_DOOR as ROOM_DOOR0, soft, PLAZA_C, PLAZA_R, nearWater, waterIn, shoreNear, seaAt, coastY, SEA_AT, fishShadows, FSHADOW, SEA_BOAT, SUN_PLOTS, SUN_BED, FARM_K } from './assets/js/game-map.js?v=__BUILD__';
@@ -14373,9 +14373,9 @@ function strQuakeTick(dt) {
   const Q = HT.stq;
   if (Q) { Q.left -= dt; Q.next -= dt;
     if (Q.next <= 0 && Q.left > 0) { Q.next = STR_Q.every; const x = me.x, y = me.y; me.swing = .3;
-      for (let i = 0; i < 3; i++) HT.q.push({ t: i * STR_Q.gap, f: () => { if (!HT) return; strQuake(x, y, STR_Q.R * T, i); fxShake(i === 2 ? 12 : 7); sfx(i === 2 ? 'boom' : 'hit'); if (i === 2) strFling(x, y); } }); }
+      strSlam(x, y); fxShake(10); sfx('boom'); strFling(x, y); }   // 2026-12-14 사용자: 땅을 찍으면 몸에서 땅을 타고 충격파가 파바바박 → 닿은 몬스터가 튕겨 날아옴
     if (Q.left <= 0) HT.stq = null; }
-  for (const m of HT.mons) { const F = m.stFly; if (!F) continue; F.t += dt; const k = Math.min(1, F.t / F.dur), e = 1 - (1 - k) ** 2;
+  for (const m of HT.mons) { const F = m.stFly; if (!F || F.wait != null) continue; F.t += dt; const k = Math.min(1, F.t / F.dur), e = 1 - (1 - k) ** 2;
     m.x = F.x0 + (F.x1 - F.x0) * e; m.y = F.y0 + (F.y1 - F.y0) * e; m.stz = Math.sin(k * Math.PI) * F.h; if (Math.random() < .5) strFlyDust(m.x, m.y);
     if (k >= 1 || m.dead) { m.stFly = null; m.stz = 0; if (!m.dead) strHit('catch', { tx: m.x, ty: m.y - 10, gy: m.y }); } }
   if (HT.stLeap && (HT.stLeap.t += dt) >= HT.stLeap.dur) HT.stLeap = null;
@@ -14383,8 +14383,10 @@ function strQuakeTick(dt) {
 function strFling(x, y) {
   for (const m of HT.mons) { if (m.dead || m.boss || m.stFly || m.g?.under) continue; const dx = m.x - x, dy = m.y - y, d = Math.hypot(dx, dy); if (d < STR_Q.near * T) continue;
     const a = Math.atan2(dy, dx) + (Math.random() - .5) * .8, r = (1.1 + Math.random() * .9) * T;
+    strLine(x, y, m.x, m.y); m.stFly = { wait: d / STR_LINE_SP };   // 충격파가 닿을 때까지 기다렸다가
+    HT.q.push({ t: d / STR_LINE_SP, f: () => { if (!HT || m.dead) { m.stFly = null; return; } const dx2 = m.x - x, dy2 = m.y - y, d2 = Math.hypot(dx2, dy2);
     strHit('bounce', { tx: m.x, ty: m.y - 10, gy: m.y, s: m.d.s });   // 몬스터 발밑 땅이 튕겨 오름
-    m.stFly = { x0: m.x, y0: m.y, x1: x + Math.cos(a) * r, y1: y + Math.sin(a) * r * .8, t: 0, dur: .6 + Math.min(.35, d / T * .035), h: 80 + Math.min(110, d * .22) }; m.aggro = true; m.hitT = .12; m.sq = .5; }
+    m.stFly = { x0: m.x, y0: m.y, x1: x + Math.cos(a) * r, y1: y + Math.sin(a) * r * .8, t: 0, dur: .6 + Math.min(.35, d2 / T * .035), h: 80 + Math.min(110, d2 * .22) }; m.aggro = true; m.hitT = .12; m.sq = .5; } }); }
 }
 // ───────── 🎖️ 전직 스킬 (2026-11-23): 효과는 직업이 달라도 같음 · 연출만 다름 (game-jobfx.js). 서버 hunt.js가 같은 규칙으로 실제 결과를 계산 ─────────
 function jobCast(s, p, D) {
