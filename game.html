@@ -22568,10 +22568,10 @@ function svStart(k, quiet) {   // quiet = 2026-12-07 미니 게임 중: 화면�
     <div class="sv-time" id="svTime"></div><div class="sv-got" id="svGot"></div>${k !== 'idle' ? '<div class="sv-note">1분마다 갱신</div>' : ''}<div class="sv-raid" id="svRaid" hidden></div>
     <div class="sv-foot">${PHONE ? '화면을 누르면' : '아무 키나 누르거나 화면을 누르면'} 돌아와요</div></div>`;
   iconize(el); if (!quiet) { el.hidden = false; document.body.classList.add('saver'); } else el.hidden = true;   /* 2026-12-07 버그: 처음 만든 화면 보호기 칸은 숨김이 아니라서 미니 게임을 덮었음 */
-  clearInterval(SV.beatT);
+  clearInterval(SV.beatT); SV.beatW?.(); SV.beatW = null;
   if (area) {
     let previous = performance.now();
-    SV.beatT = setInterval(() => {
+    const tick = () => {
       if (!SV.on || me.room !== area.room) return;
       const now = performance.now(), dt = Math.min(.2, (now - previous) / 1000);
       previous = now;
@@ -22579,7 +22579,9 @@ function svStart(k, quiet) {   // quiet = 2026-12-07 미니 게임 중: 화면�
       gatherTick(dt);
       updateGatherAccess(area, now);
       gatherAreaPace(area, now);
-    }, quiet ? 200 : 50);
+    };
+    SV.beatT = setInterval(() => { if (!document.hidden || !BGT) tick(); }, quiet ? 200 : 50);   // 보일 때는 보통 타이머
+    if (BGT) SV.beatW = BGT.every(quiet ? 200 : 50, () => { if (document.hidden) tick(); });   // 2026-12-14 숨겨진 동안은 워커 타이머 (BGT)
   } else {
     svBeat(1).catch(() => {});
     SV.beatT = setInterval(() => svBeat(1).catch(() => {}), SAVER.beat);
@@ -22643,7 +22645,7 @@ function svTestBtn() {
   document.body.append(b);
 }
 setTimeout(svTestBtn, 2000);
-function svStopQuiet() { if (!SV.on) return; SV.on = false; SV.quiet = false; clearInterval(SV.beatT); clearInterval(SV.tick); $('#saver').hidden = true; }   // 2026-12-08 다른 기기로 넘어갈 때: 결과 창 없이 신호만 멈춤
+function svStopQuiet() { if (!SV.on) return; SV.on = false; SV.quiet = false; clearInterval(SV.beatT); SV.beatW?.(); SV.beatW = null; clearInterval(SV.tick); $('#saver').hidden = true; }   // 2026-12-08 다른 기기로 넘어갈 때: 결과 창 없이 신호만 멈춤
 // 2026-12-08 사용자: 강바만(채집 구역)에서 자동 낚시하다 화면 보호기가 켜지면 빙고 모집 창이 보호기 밑에 가려 안 보였음 → 보호기에 레이드처럼 크게 + 깨면 그 모집 창
 function svRec() {
   const t = srvNow();
@@ -22659,7 +22661,7 @@ const SV_RESUME = 'cbt-svresume';
 function svReload() {
   try { sessionStorage.setItem(SV_RESUME, JSON.stringify({ k: SV.k, at: SV.at, hunt: SV.hunt, tix: SV.tix || 0, got: SV.got, hide: !!SV.byHide, t: Date.now() })); } catch {}
   try { savePos(true); } catch {}
-  clearInterval(SV.beatT); clearInterval(SV.tick); SV.on = false;
+  clearInterval(SV.beatT); SV.beatW?.(); SV.beatW = null; clearInterval(SV.tick); SV.on = false;
   setTimeout(verReload, 300);
 }
 function svResume() {
@@ -22671,7 +22673,7 @@ function svResume() {
   SV.byHide = r.hide && document.visibilityState === 'hidden';
 }
 async function svWake() {
-  if (!SV.on) return; SV.on = false; SV.byHide = false; SV.quiet = false; SV.wakeAt = performance.now(); netSend({ t: 'sv', on: 0 }); clearInterval(SV.beatT); clearInterval(SV.tick);
+  if (!SV.on) return; SV.on = false; SV.byHide = false; SV.quiet = false; SV.wakeAt = performance.now(); netSend({ t: 'sv', on: 0 }); clearInterval(SV.beatT); SV.beatW?.(); SV.beatW = null; clearInterval(SV.tick);
   const k = SV.k, h = { ...SV.hunt }, tix0 = SV.tix || 0; $('#saver').hidden = true; document.body.classList.remove('saver'); SV.input = performance.now();
   if (k === 'gather') { const rc = !RD && svRec(); if (rc) rc[3](); return; }
   let j = null; try { j = await svBeat(0); } catch {}
@@ -25840,7 +25842,15 @@ const fishTag = f => `${fishPic(f, 's')} <b style="color:${fgOf(f.grade).c}">${f
 const F = { tab: 'price', rank: null, nextAt: 0, busy: false };
 const FSPOT = { x: FISH_AT.x, y: FISH_AT.y };
 const meTile = () => [Math.floor(me.x / T), Math.floor(me.y / T)];
-const sleep = ms => new Promise(r => setTimeout(r, ms));
+// 2026-12-14 제보(두르미295 등): 창을 내리면 크롬이 타이머를 1초 → 5분 뒤엔 1분에 한 번으로 늦춰서, 채집 구역(강바만 등) 자동 낚시가 거의 멈추고
+//   입질을 30초 안에 못 당겨 계속 놓쳤음 · 화면을 한 번씩 봐야 결과가 들어왔음 → 숨겨진 동안은 웹 워커 타이머(덜 늦춰짐)로 돌림
+const BGT = (() => { try {
+  const w = new Worker(URL.createObjectURL(new Blob(["const T={};onmessage=e=>{const[d,id,ms]=e.data;if(d==='i'){clearInterval(T[id]);delete T[id];if(ms)T[id]=setInterval(()=>postMessage(id),ms);}else setTimeout(()=>postMessage(id),ms);}"], { type: 'text/javascript' })));
+  const cb = new Map(); let n = 0; w.onmessage = e => { const f = cb.get(e.data); if (f) f(); };
+  return { every(ms, f) { const id = 'i' + (++n); cb.set(id, f); w.postMessage(['i', id, ms]); return () => { w.postMessage(['i', id, 0]); cb.delete(id); }; },
+    after(ms, f) { const id = 't' + (++n); cb.set(id, () => { cb.delete(id); f(); }); w.postMessage(['t', id, ms]); } };
+} catch { return null; } })();
+const sleep = ms => new Promise(r => (document.hidden && BGT ? BGT.after(ms, r) : setTimeout(r, ms)));
 const fmtCm = n => (n >= 1000 ? `${(n / 100).toLocaleString(undefined, { maximumFractionDigits: 1 })}m` : `${n}cm`);
 const bragText = (f, big) => `${f.i} ${fmtCm(f.len)}짜리 ${f.n}${f.grade && f.grade !== 'normal' ? `(${fgOf(f.grade).n})` : ''} 잡았다!${big ? ' 대어!' : ''}`;
 const fishBagL = () => LIFE()?.fbag || [];
