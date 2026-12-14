@@ -320,8 +320,8 @@ async function route(req, env, url, timing, ctx) {
   const g = GAME[tradeRoute ? '/api/market/' + tradeRoute[2] : p];
   if (s.user.nick === BOT.nick && (tradeRoute || /^\/api\/(market|guild)/.test(p))) fail(403, '클로드AI는 경매장 · 모험가 길드를 쓰지 않아요');   // 2026-12-04
   if (m === 'POST' && g && !tradeRoute && !VER_FREE.has(p) && !/^(localhost|127\.0\.0\.1)$/.test(url.hostname) && !(await verOk(req))) return json({ error: '게임이 새로 바뀌었어요. 새로 고침할게요', ver: VER.cur, old: 1 }, 426);   // 2026-11-28 예전 화면 막기
-  if (m === 'POST' && g) { const b = await readBody(req); if (b && typeof b === 'object') { for (const k of Object.keys(b)) if (k[0] === '_') delete b[k]; if (/^(localhost|127\.0\.0\.1)$/.test(url.hostname)) b._local = 1; }   // 2026-11-21 _로 시작하는 값은 서버 안에서만 씀 (예: 분수 _o를 보내 잭팟을 고르는 것 막기) · 2026-11-23 _local = 이 컴퓨터 테스트 서버
-    try { return await play(env, s.user, (c, at, out) => { statIn(c, b.st); jailCheck(c, p, at); if (PRO_PATH.test(tradeRoute ? '/api/market/' + tradeRoute[2] : p) && !c._adm && !proOk(c)) fail(400, proTxt(c)); return g(c, b, at, out, env, s.user, ctx); }, b.pu && typeof b.pu === 'object' ? b.pu : null, b.hk && typeof b.hk === 'object' ? (b._local ? b.hk : { k: b.hk.k, ...(typeof b.hk.id === 'string' && /^[a-f0-9-]{36}$/.test(b.hk.id) && Number.isSafeInteger(b.hk.start) && { id: b.hk.id, start: b.hk.start }), ...(Array.isArray(b.hk.fp) && { fp: b.hk.fp.slice(0, 4).map(v => +v || 0) }), ...(b.hk.b > 0 && { b: Math.min(12, Math.floor(+b.hk.b) || 0), bk: b.hk.bk && typeof b.hk.bk === 'object' ? b.hk.bk : null }) }) : null, timing); } catch (e) {   /* hk.ex(3배속 시계)는 이 컴퓨터 테스트 서버만 */ if (e instanceof HttpError && e.status === 400) await bumpReject(env, s.user.id); throw e; } }
+  if (m === 'POST' && g) { const b = await readBody(req); if (b && typeof b === 'object') { for (const k of Object.keys(b)) if (k[0] === '_') delete b[k]; b._dev = String(req.headers.get('X-Dev') || '').slice(0, 64); if (b.hk && typeof b.hk === 'object') b.hk.dev = b._dev; if (/^(localhost|127\.0\.0\.1)$/.test(url.hostname)) b._local = 1; }   // 2026-11-21 _로 시작하는 값은 서버 안에서만 씀 (예: 분수 _o를 보내 잭팟을 고르는 것 막기) · 2026-11-23 _local = 이 컴퓨터 테스트 서버
+    try { return await play(env, s.user, (c, at, out) => { statIn(c, b.st); jailCheck(c, p, at); if (PRO_PATH.test(tradeRoute ? '/api/market/' + tradeRoute[2] : p) && !c._adm && !proOk(c)) fail(400, proTxt(c)); return g(c, b, at, out, env, s.user, ctx); }, b.pu && typeof b.pu === 'object' ? b.pu : null, b.hk && typeof b.hk === 'object' ? (b._local ? b.hk : { k: b.hk.k, ...(typeof b.hk.id === 'string' && /^[a-f0-9-]{36}$/.test(b.hk.id) && Number.isSafeInteger(b.hk.start) && { id: b.hk.id, start: b.hk.start }), dev: b._dev, ...(Array.isArray(b.hk.fp) && { fp: b.hk.fp.slice(0, 4).map(v => +v || 0) }), ...(b.hk.b > 0 && { b: Math.min(12, Math.floor(+b.hk.b) || 0), bk: b.hk.bk && typeof b.hk.bk === 'object' ? b.hk.bk : null }) }) : null, timing); } catch (e) {   /* hk.ex(3배속 시계)는 이 컴퓨터 테스트 서버만 */ if (e instanceof HttpError && e.status === 400) await bumpReject(env, s.user.id); throw e; } }
   if (m === 'POST' && p === '/api/password') return changePw(req, env, s);
   if (m === 'POST' && p === '/api/nick') return changeNick(req, env, s);
   if (m === 'POST' && p === '/api/recovery-code') return newRecovery(req, env, s.user);
@@ -667,7 +667,7 @@ async function play(env, user, fn, pu, hk, timing) {   // hk: 사냥 중 화면�
     if (!c.hunt) {   // 마을: 체력이 1초에 2%씩 참
       const max = derive(c).maxHp;
       c.hp = Math.min(max, Math.round(c.hp + Math.max(0, (at - (c.hpAt || at)) / 1000) * max * HUNT.townRegen)); c.hpAt = at;
-    } else { const sv = !c.hunt.ld && svLive(c, at);   /* 2026-12-04 전리품 던전은 화면 보호기로 안 침 (보호기 신호가 남아 있어도 화면 처치 인정) */ out.hunt = settle(c, at, sv ? SAVER.gap : undefined, pu, sv ? null : hk); if (out.hunt?.cheat) { c._cheat = out.hunt.cheat; delete out.hunt.cheat; } }   // 2026-11-25 보안: 불가능한 처치 수 → 아래에서 의심 기록   // 화면 보호기 신호가 오는 동안은 100% 구간이 더 김
+    } else { let sv = !c.hunt.ld && svLive(c, at); if (hk) { if (sv) { delete c.life.sv; sv = false; } c.life.hkDev = [hk.dev || '', at]; } else if (sv && c.life.hkDev && at - c.life.hkDev[1] < 120e3 && c.life.hkDev[0] !== (c.life.sv.dev || '')) { delete c.life.sv; sv = false; }   /* 2026-12-14 VIP 제보: 집 PC가 화면 보호기 신호를 계속 보내는 동안 휴대폰으로 이어받아 사냥하면 서버가 화면 처치를 버리고 예전 속도로만 계산했음 → 화면이 보고하면(그 화면에서 사냥 중) 보호기 신호는 끝 */   /* 2026-12-04 전리품 던전은 화면 보호기로 안 침 (보호기 신호가 남아 있어도 화면 처치 인정) */ out.hunt = settle(c, at, sv ? SAVER.gap : undefined, pu, sv ? null : hk); if (out.hunt?.cheat) { c._cheat = out.hunt.cheat; delete out.hunt.cheat; } }   // 2026-11-25 보안: 불가능한 처치 수 → 아래에서 의심 기록   // 화면 보호기 신호가 오는 동안은 100% 구간이 더 김
     // 2026-11-18 마을에서 화면을 닫아도 자리 비움: 마지막 접속 신호(life.seen) 뒤 5분 넘게 비었으면 효율 50%(경험치 10%)로 마을 일 + 사냥 반반 (최대 4시간)
     if (!c.hunt && !out.hunt && !(c.life.jail?.until > (c.life.seen || 0))) { const gap = c.life.seen ? (at - c.life.seen) / 1000 : 0;   /* 2026-11-26 감옥에 있던 동안은 자리 비움 보상 없음 */
       if (gap >= AWAY_MIN) { const w = offlineAway(c, gap - HUNT.onlineGap); if (w) out.away = { ...w, gap: Math.round(gap) }; } }   // 2026-11-25 사용자: 최근 사냥 속도 50%(버프 뺌) · 최대 8시간, 생활 보상 없음
@@ -901,6 +901,7 @@ const GAME = {
   // 화면 보호기 (2026-11-20): on 1 = 시작·4분마다 신호, on 0 = 돌아옴. 자동 생활이면 신호 사이 시간만큼 서버가 계산 (효율 100%, 최대 SAVER.gap초씩)
   '/api/saver'(c, b, at, out, env, user) {
     if (b.on && c.hunt?.ld) fail(400, '전리품 던전에서는 화면 보호기가 켜지지 않아요');
+    { const hd = c.life.hkDev; if (b.on && c.hunt && hd && hd[0] !== (b._dev || '') && at - hd[1] < 120e3) { delete c.life.sv; return { saver: null, svStop: 1 }; } }   // 2026-12-14 다른 기기가 2분 안에 화면으로 사냥 중 → 이 기기(잠긴 예전 기기)의 보호기 신호는 무시하고 멈추게 함
     let after = null, legend = null, chronL = null; const L = c.life, k = ['hunt', 'life', 'idle'].includes(b.k) ? b.k : 'idle', sv = L.sv, live = svLive(c, at);
     if (live && sv.k === 'life' && sv.cafe && !c.hunt && !inGatherArea(c, at)) saverJobs(c, at, sv);   // 2026-11-22 '카페 알바만' 자동: 1분 알바를 끝내고 다시 시작 (예전엔 화면이 멈춰 알바가 한 번도 안 늘었음)
     else if (live && sv.k === 'life' && !c.hunt && !c.jobAt) {
@@ -916,7 +917,7 @@ const GAME = {
     if (!c.jobAt || !b.on || b.au !== 'cafe') delete L.svJob;
     const au = ['all', 'tree', 'rock', 'fish', 'farm', 'cafe', 'woodonly', 'mineonly'].includes(b.au) ? b.au : '';   // 2026-11-25 벌목만 · 채광만   // 2026-11-23 자동 생활 종류도 기억 (낚시만이면 낚시만 계산)
     const aup = Array.isArray(b.aup) ? [...new Set(b.aup.filter(x => ['farm', 'tree', 'rock', 'fish', 'sea'].includes(x)))] : undefined;   // 2026-11-25 체크한 일 (카페는 au='cafe')
-    if (b.on) { L.sv = live ? { ...sv, k, last: at, cafe: au === 'cafe' ? 1 : 0, au, aup } : { k, at, last: at, got: {}, cafe: au === 'cafe' ? 1 : 0, au, aup };
+    if (b.on) { L.sv = live ? { ...sv, k, last: at, cafe: au === 'cafe' ? 1 : 0, au, aup, dev: b._dev || '' } : { k, at, last: at, got: {}, cafe: au === 'cafe' ? 1 : 0, au, aup, dev: b._dev || '' };
       if (L.sv.cafe && k === 'life' && !c.hunt && !c.jobAt) { c.jobAt = at; L.svJob = 1; }   // 알바를 안 하던 중이면 바로 시작
       return { saver: { k, sec: Math.round((at - L.sv.at) / 1000), got: L.sv.got }, after, legend, chron: chronL }; }
     delete L.sv; return { saver: live ? { k: sv.k, sec: Math.round((at - sv.at) / 1000), got: sv.got || {} } : null, after, legend, chron: chronL };

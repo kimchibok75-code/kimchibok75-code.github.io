@@ -22629,7 +22629,7 @@ setInterval(() => {   // 5분 동안 조작이 없으면 보호기
   if (SV.on || SURV.on || !token || $('#app').hidden || S.away || RD || S.place || performance.now() - SV.input < SAVER.idle) return;
   svStart(HT ? 'hunt' : AU.on ? 'life' : 'idle');
 }, 5000);
-function svBeat(on) { return api('/api/saver', { k: SV.k, on, au: AU.on ? AU.kind : '', aup: AU.on && !AU.pick.cafe ? AU_JOBS.map(j => j[0]).filter(k => AU.pick[k] && k !== 'cafe') : undefined }).then(j => { if (j.hunt && SV.on) { for (const x of ['kills', 'exp', 'gold']) SV.hunt[x] += j.hunt[x] || 0; SV.tix += j.hunt.tix || 0; } if (j.hunt?.mats) { const M = SV.hunt.mats ||= {}; for (const [q, v] of Object.entries(j.hunt.mats)) M[q] = (M[q] || 0) + v; } if (j.saver?.got) SV.got = j.saver.got; took(j); return j; }); }
+function svBeat(on) { return api('/api/saver', { k: SV.k, on, au: AU.on ? AU.kind : '', aup: AU.on && !AU.pick.cafe ? AU_JOBS.map(j => j[0]).filter(k => AU.pick[k] && k !== 'cafe') : undefined }).then(j => { if (j.svStop) { svStopQuiet(); return j; }   /* 2026-12-14 다른 기기에서 화면으로 사냥 중 → 이 기기 보호기는 멈춤 */ if (j.hunt && SV.on) { for (const x of ['kills', 'exp', 'gold']) SV.hunt[x] += j.hunt[x] || 0; SV.tix += j.hunt.tix || 0; } if (j.hunt?.mats) { const M = SV.hunt.mats ||= {}; for (const [q, v] of Object.entries(j.hunt.mats)) M[q] = (M[q] || 0) + v; } if (j.saver?.got) SV.got = j.saver.got; took(j); return j; }); }
 function svStart(k, quiet) {   // quiet = 2026-12-07 미니 게임 중: 화면은 안 덮고 신호(사냥 · 자동 생활 정산)만
   if (CLONE || HT?.ld) return;
   SV.quiet = !!quiet;
@@ -25313,7 +25313,7 @@ for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => { const 
 document.addEventListener('visibilitychange', () => { const ws = NET.ws; if (document.visibilityState !== 'visible' || !ws || ws.readyState !== 1) return; const t0 = Date.now(); try { ws.send('ping'); } catch {} setTimeout(() => { if (NET.ws === ws && NET.seenAt < t0) netDead(ws); }, 5000); });
 // 다른 기기와 겹칠 때: busy = 다른 기기에서 하는 중(여기서 이어서 할지 물어봄), dup = 다른 기기가 이어받아서 여기는 끊김
 function showAway(why, kind) {
-  S.away = true; survYield();   /* 2026-12-08 사용자: 다른 기기가 이어받으면 미니 게임도 닫음 (판은 저장) */ clearTimeout(moveT); closeModal(); closePanel(); STEER.key.clear(); STEER.drag = null;
+  S.away = true; if (SV.on) svStopQuiet(); /* 2026-12-14 VIP 제보: 다른 기기가 이어받아도 이 기기가 보호기 신호를 계속 보내 그 기기의 화면 처치가 무시됐음 → 바로 멈춤 */ survYield();   /* 2026-12-08 사용자: 다른 기기가 이어받으면 미니 게임도 닫음 (판은 저장) */ clearTimeout(moveT); closeModal(); closePanel(); STEER.key.clear(); STEER.drag = null;
   const el = $('#away'), other = KIND_N[kind] || '다른 기기';
   el.querySelector('h2').textContent = why === 'busy' ? `${other}에서 이미 접속 중이에요` : '다른 기기에서 이어서 하고 있어요';
   el.querySelector('p').textContent = why === 'busy' ? `${other}의 접속을 끊고 여기(${KIND_N[KIND]})에서 이어서 할까요? 사냥·골드·위치는 그대로 이어져요.` : `다른 기기에서 접속해서 여기(${KIND_N[KIND]})는 연결을 끊었어요. 여기서 다시 하려면 아래 버튼을 눌러 주세요.`;
