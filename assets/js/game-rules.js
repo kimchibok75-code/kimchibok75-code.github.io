@@ -3,7 +3,7 @@
 
 import { FISH_TABLE } from './game-fish.js';
 import { LIFE_DATA as LD_ACC } from './game-life-data.js';
-import { gmFx, LD_NAMED, ldRoll, ldHidden, LDISH as LDISH_T, ldGrainKey } from './game-legend.js';   // 2026-11-26 전설 물고기 재료 · 요리 · 장신구 · 가구 (표에 줄을 더함, 먼저 불러야 함)
+import { gmFx, gmCritFix, LD_NAMED, ldRoll, ldHidden, LDISH as LDISH_T, ldGrainKey } from './game-legend.js';   // 2026-11-26 전설 물고기 재료 · 요리 · 장신구 · 가구 (표에 줄을 더함, 먼저 불러야 함)
 import { furnFx } from './game-house.js';   // 2026-11-25 가구 (5단계)   // 2026-11-25 장신구 옵션 (4단계)
 import { CROP_TABLE, HOE_TABLE, FERT_TABLE } from './game-crop.js';
 import { FSHADOW } from './game-map.js';   // 2026-12-04 화면 보호기 낚시 그림자 덤 (game-map.js는 아무것도 안 불러와서 꼬이지 않음)
@@ -953,6 +953,7 @@ export const newLife = () => ({ coins: { fish: 0, farm: 0 }, res: { wood: 0, sto
   sk: {}, skg: 0, nodes: {}, gatherAt: 0, lure: { bait: '', fert: '', open: {}, v: 2 }, work: { lumber: { n: 0, at: 0, acc: 0 }, quarry: { n: 0, at: 0, acc: 0 } } });
 export function fixLife(l) {
   const d = newLife(); if (!l || typeof l !== 'object') return d;
+  gmCritFix(l);   // 2026-12-14 치명타 확률 미식 스펙 · 전설 요리 옵션 → 치명타 피해
   lureSt({ life: l });   // 2026-12-03 특수 미끼 · 비료 낱개로 옮기기 (기본값을 채우기 전에: 새 기본값은 이미 v 2)
   for (const k of Object.keys(d)) if (l[k] === undefined || l[k] === null && k !== 'buff') l[k] = d[k];
   for (const k of ['coins', 'res', 'fish']) l[k] = { ...d[k], ...l[k] };
@@ -1569,7 +1570,7 @@ export const ACC_OPT_OLD = Object.fromEntries(LD_ACC.options.map(o => [o.id, { .
 // 2026-12-01 사용자: 장신구 옵션도 미식 스펙과 같은 19가지 (id = 효과 키 그대로). [이름, 단위, 한 줄 최소, 최대, 합계 상한, 성향, 잘 나오는 부위]. 전투 상한은 예전처럼 연 칸 수에 따라 (accCap)
 const AO = (n, unit, min, max, cap, group, fav) => ({ n, unit, min, max, cap, group, fav });
 export const ACC_OPT = Object.fromEntries(Object.entries({
-  atkP: AO('공격력', '%', .3, 1.5, 6.5, 'combat', 'ring'), hpP: AO('최대 체력', '%', .5, 2, 9, 'combat', 'ring'), defP: AO('방어', '%', .5, 2, 9, 'combat', 'brace'), crit: AO('치명타 확률', '%p', .1, .5, 1.8, 'combat', 'ring'),
+  atkP: AO('공격력', '%', .3, 1.5, 6.5, 'combat', 'ring'), hpP: AO('최대 체력', '%', .5, 2, 9, 'combat', 'ring'), defP: AO('방어', '%', .5, 2, 9, 'combat', 'brace'), critD: AO('치명타 피해', '%', .4, 2, 7.2, 'combat', 'ring'),   /* 2026-12-14 민들래 건의: 치명타 확률 → 치명타 피해 (값 ×4, 예전 장신구는 accOptN이 옮겨 읽음) */
   bossP: AO('보스 피해', '%', .5, 2, 6.5, 'combat', 'neck'), expP: AO('사냥 경험치', '%', .5, 2, 15, 'combat', 'neck'), goldP: AO('사냥 골드', '%', .5, 1.5, 10, 'combat', 'neck'), spdP: AO('이동 속도', '%', .3, 1, 8, 'common', 'ear'),
   fishP: AO('물고기 값', '%', .2, .8, 4, 'life', 'neck'), farmP: AO('작물 값', '%', .2, .8, 4, 'life', 'ear'), lucky: AO('생활 대박 확률', '%', .03, .1, .6, 'life', 'brace'), lxAll: AO('생활 경험치', '%', .5, 2, 15, 'life', 'neck'),
   fishSpd: AO('낚시 속도', '%', .5, 2, 10, 'life', 'neck'), woodSpd: AO('벌목 속도', '%', .5, 2, 10, 'life', 'ring'), mineSpd: AO('채광 속도', '%', .5, 2, 10, 'life', 'brace'), growSpd: AO('작물 성장 속도', '%', .5, 2, 10, 'life', 'ear'),
@@ -1577,7 +1578,7 @@ export const ACC_OPT = Object.fromEntries(Object.entries({
 }).map(([id, o]) => [id, { id, ...o, cap0: o.cap }]));
 export const ACC_OPTS = Object.values(ACC_OPT);
 // 예전 옵션 → 새 효과: 한 줄 값은 '예전 최대 대비 비율' 그대로 새 최대에 맞춤 (굴림 z 그대로)
-const ACC_OLD = { attack: 'atkP', hp: 'hpP', pdef: 'defP', mdef: 'defP', atk_speed: 'atkP', crit: 'crit', crit_dmg: 'bossP', ultimate: 'crit', boss_dmg: 'bossP', combat_xp: 'expP', hunt_gold: 'goldP',
+const ACC_OLD = { attack: 'atkP', hp: 'hpP', pdef: 'defP', mdef: 'defP', atk_speed: 'atkP', crit: 'critD', crit_dmg: 'bossP', ultimate: 'critD', boss_dmg: 'bossP', combat_xp: 'expP', hunt_gold: 'goldP',
   fish_xp: 'fishSpd', wood_xp: 'woodSpd', mine_xp: 'mineSpd', farm_xp: 'growSpd', life_xp: 'lxAll', life_lucky_pp: 'lucky', gather_speed: 'woodSpd', rare_weight: 'lucky', move: 'spdP' };
 export const accOptN = o => { if (!o || ACC_OPT[o.k]) return o; const k = ACC_OLD[o.k], O0 = ACC_OPT_OLD[o.k]; if (!k || !O0) return null; return { k, v: Math.round((+o.v || 0) * ACC_OPT[k].max / O0.max * 100) / 100, z: o.z, old: o.k }; };
 export const accOptsOf = d => (d?.o || []).map(accOptN).filter(Boolean);
@@ -2772,6 +2773,7 @@ export const HUNT_TIX = { sec: 5 * 3600, max: 99 };
 // 2026-12-04 사용자: 10분 → 1분. 받는 보상은 예전 10분과 같은 수준 — 일반 몬스터 한 마리당 전리품 확률 · 경험치 · 골드 10배 (mul 10 → 100, exp · gold .5 → 5) + 더 약하게 (체력 .455 → .25 · 공격 1 → .7)
 //   보스는 예전처럼 한 판에 6마리 (30초 · 60초에 3마리씩) · 보스 보상은 예전 그대로 (bexp · bgold .5, 전리품 확률은 원래 100%), 보스 체력 .3 · 공격 .7
 export const LOOTDG = { sec: 60, waves: [30, 60], bossN: 3, mul: 100, hp: .25, atk: .7, bhp: .075, batk: .175,   /* 2026-12-04 사용자: 보스 75% 약하게 (.3 · .7 → .075 · .175) */ bexp: .5, bgold: .5, exp: 1, gold: 1, grace: 1800 };   /* 2026-12-04 사용자: 일반 몬스터 경험치 · 골드는 100%만 (500% → 100%) */
+export const LDG_SWEEP = 2 / 3;   // 2026-12-14 민들래 건의 · 사용자: ⚡ 전리품 던전 소탕 = 티켓 1장 · 최근 판 보상(경험치 · 골드 · 전리품)의 3분의 2
 export const LOOTDG_OLD = { sec: 600, waves: [300, 600], bossN: 3, mul: 10, hp: .455, atk: 1,   /* 2026-12-02 사용자: 체력 0.7배 (.65 → .455) · 공격은 기준의 100% */ exp: .5, gold: .5, grace: 1800 };   /* exp · gold: 2026-12-02 사용자 경험치 · 골드 50% */   /* 2026-12-02 사용자: 조금 더 약하게 (체력 .8 → .65 · 공격 .7 → .6) */   // 2026-12-02 사용자: 일반 몬스터 전리품은 기본 3% · 10분 뒤엔 남은 보스를 다 잡아야 끝 (자동 종료 없음)
 export const ldgRef = lv => { let r = 0; FIELDS.forEach((f, i) => { if (lv >= f.min) r = i; }); return r; };   // 내 레벨에 맞는 사냥터 (몬스터 세기 · 보상 기준)
 const ldAvg = (L, k) => L.reduce((a, m) => a + (m[k] || 0), 0) / Math.max(1, L.length);
@@ -2912,7 +2914,8 @@ export const PET = {
   //   💗 친밀도 Lv.1 → 100: 소모품을 쓰면 친밀도 경험치. 하루에 올릴 수 있는 양 상한(day) → 매일 꽉 채우면 약 6개월(178일)에 Lv.100
   //      능력 수치 = 기본값 × (1 + Lv/100) → Lv.100 = 기본의 2배 (버프 효과 +100%)
   cycle: { dur: 90, cd: 60, cdMin: 5 },        // 능력 켜짐 90초 → 쉼 60초 되풀이 (장난감으로 늘이고 줄임). 2026-12-12 사용자: 쉼은 친밀도 Lv.1 60초 → Lv.100 5초
-  abGap: 86400e3,                              // 2026-12-12 사용자: 능력은 24시간에 한 번만 바꿈 (처음 고를 땐 바로)
+  abGap: 0, abFull: 50,                        // 2026-12-14 스드1 건의 · 사용자: 기다림 없이 바꿀 때마다 포만감 50 (처음 고를 땐 무료). 예전 abGap 24시간
+  abGap0: 86400e3,                              // 2026-12-12 사용자: 능력은 24시간에 한 번만 바꿈 (처음 고를 땐 바로)
   full: { max: 100, rate: 10, gap: 600e3 },    // rate = 1시간에 줄어드는 양 · gap = 요청 사이가 이보다 길면 그 뒤는 게임을 끈 것으로 봄
   bond: { max: 100, day: 100 },                // 친밀도 최고 Lv · 하루 경험치 상한 (한국 날짜)
   base: 5,                                     // (예전 값, 안 씀)

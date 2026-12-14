@@ -128,8 +128,8 @@ const rngOf = key => { let i = 0; return () => rand01(`${key}|${i++}`); };
 // 2026-11-30 지시서 32 (P1): 장신구 옵션 수치 × 재료 등급 배율 (시험 초기값). 결과물마다 등급을 정해 둠 → 대체 제작법(싼 재료 · 전리품)으로 만들어도 같은 물건은 같은 등급
 //   z(등급 표시 · 평가용 굴림 0~1)는 배율과 상관없이 그대로. 이미 가진 장신구는 안 바뀜 (만들 때 수치가 정해짐)
 export const ACC_TIER_MUL = { 1: .5, 2: .65, 3: .8, 4: .9, 5: 1 };
-export const ACC_TIER = { ring_copper: 1, neck_quartz: 1, ear_copper: 1, brace_wood: 1, ring_ruby: 2, ring_emerald: 2, ring_amber: 2, ring_tusk: 2, neck_sapphire: 2, ear_amethyst: 2,
-  neck_canyon: 3, ear_ember: 3, brace_cobra: 3, brace_moon: 3, ring_diamond: 4, brace_clock: 4, neck_star: 4, ear_library: 5 };
+export const ACC_TIER = { ring_copper: 1, neck_quartz: 1, ear_copper: 1, brace_wood: 1, ring_ruby: 2, ring_emerald: 2, ring_amber: 2, ring_tusk: 2, neck_sapphire: 3, ear_amethyst: 2,
+  neck_canyon: 3, ear_ember: 3, brace_cobra: 3, brace_moon: 3, ring_diamond: 4, brace_clock: 4, neck_star: 4, ear_library: 5, ring_world: 4, neck_abyss: 5 };   /* 2026-12-14 생활형 상위 장신구 */
 export const ACC_TIER_K = id => ACC_TIER_MUL[ACC_TIER[id] || 1];
 export function rollAcc(c, r, seed, k, odds = qualOdds(c, r)) {
   const R = rngOf(`${seed}|${k}`), A = ACC_BY[r.out], x = R(); let a = 0, q = odds.findLast(([, p]) => p > 0)?.[0] || 'normal';
@@ -156,9 +156,10 @@ export const albaMore = (c, r, used = {}, fee = 0) => Math.max(0, Math.min(...Ob
 //   저장 life.alba.restaurant = { prep: { f: [등급…], c: [등급…] }, at, n: 손질한 수(받기 전), acc: { 식재료: 개수 }, on, why }
 //   싼 것부터 (값 p 작은 순). 창고 · 가방 밖 것은 안 씀. 받을 때 식재료로
 export const PREP_ALBA = { sec: 10, grades: ['normal', 'rare', 'legend'] };
+export const PREP_BOOT = { id: 'f15', P: { to: 'drop_plain', n: 1 } };   // 2026-12-14 낡은 장화 분해 = 야생 가죽 1 (낚시점 분해와 같음)
 export const prepAlbaList = (c, g) => {
   const L = c?.life || {}, out = [], gf = new Set(g?.f || []), gc = new Set(g?.c || []);
-  for (const it of L.fbag || []) { const f = FB_R[it.id]; if (f && gf.has(f.grade) && prepOfItem('fish', it.id)) out.push({ t: 'f', k: +it.k, id: it.id, p: +it.p || 0 }); }
+  for (const it of L.fbag || []) { const f = FB_R[it.id]; if (f && gf.has(f.grade) && (prepOfItem('fish', it.id) || it.id === PREP_BOOT.id)) out.push({ t: 'f', k: +it.k, id: it.id, p: +it.p || 0 }); }   /* 2026-12-14 사용자: 일반 물고기를 고르면 낡은 장화도 분해 (→ 야생 가죽) */
   for (const it of L.farm?.bag || []) { const x = CB_R[it.id]; if (x && gc.has(x.grade) && prepOfItem('crop', it.id)) out.push({ t: 'c', k: +it.k, id: it.id, p: +it.p || 0 }); }
   return out.sort((a, b) => a.p - b.p || a.k - b.k);
 };
@@ -167,7 +168,7 @@ function prepAlbaRun(c, A, now) {
   const unit = PREP_ALBA.sec * 1000, list = prepAlbaList(c, A.prep), used = [], gain = {}; let at = A.at || now, n = A.n || 0, on = !!A.on, why = on ? '' : A.why || '', i = 0;
   if (!on && why === 'mat') { on = true; why = ''; at = now; }   // 2026-12-05 사용자: 예전에 '재료 떨어져 멈춤'이던 것도 켜진 채로
   while (on && now >= at + unit && i < list.length) {
-    const it = list[i++], P = prepOfItem(it.t === 'f' ? 'fish' : 'crop', it.id); used.push(it); n++; at += unit;
+    const it = list[i++], P = it.id === PREP_BOOT.id ? PREP_BOOT.P : prepOfItem(it.t === 'f' ? 'fish' : 'crop', it.id); used.push(it); n++; at += unit;
     gain[P.to] = (gain[P.to] || 0) + P.n; for (const [id, q] of Object.entries(P.ex || {})) gain[id] = (gain[id] || 0) + q;
   }
   if (on && i >= list.length) { why = 'wait'; at = now; }   // 다 했으면 지금부터 기다림

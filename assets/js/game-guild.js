@@ -125,13 +125,14 @@ export function gsMatchInst(s, it, at = Date.now()) {
   if (d.bd || d.lock || (s.k === 'acc' && accWorn(d, at))) return false;
   const qi = QIDS.indexOf(d.q); if (qi < s.lo || qi > s.hi) return false;
   if (s.o === 'any') return true;
-  return s.k === 'acc' ? accOptsOf(d).some(o => o.k === s.o) : furnOpt(it)?.k === s.o;
+  const so = s.o === 'crit' ? 'critD' : s.o;   /* 2026-12-14 예전 '치명타 확률' 의뢰 = 치명타 피해 */
+  return s.k === 'acc' ? accOptsOf(d).some(o => o.k === so) : furnOpt(it)?.k === so;
 }
 // 전설 요리(life.ldi의 하나 {k, d, o: [[효과, 값, 굴림]]})
 export function gsMatchLd(s, x) {
   if (!s || s.k !== 'ld' || !x || !LDISH_BY[x.d]) return false;
   if (s.t !== '*' && x.d !== s.t) return false;
-  return (x.o || []).some(([k, , q]) => (s.o === 'any' || k === s.o) && ldG(+q || 0) >= s.lo && ldG(+q || 0) <= s.hi);
+  return (x.o || []).some(([k, , q]) => (s.o === 'any' || (k === 'crit' ? 'critD' : k) === (s.o === 'crit' ? 'critD' : s.o)) && ldG(+q || 0) >= s.lo && ldG(+q || 0) <= s.hi);
 }
 // 2026-12-08 전설 물고기 · 작물 (물고기 가방 life.fbag · 작물 가방 life.farm.bag의 하나 {k, id, len|g, p, at})
 export function gsMatchLg(s, x) {

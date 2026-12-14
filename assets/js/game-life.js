@@ -324,7 +324,7 @@ export function saverRare(c, { trees = 0, rocks = 0, fish = 0, crops = 0 }, rnd 
   const lsk = []; for (const [w, n] of [['wood', trees], ['mine', rocks], ['fish', fish], ['farm', crops]]) for (let i = 0; i < n; i++) lsk.push(...lskRoll(c, w, rnd));   // 생활 도구 스킨 (승인된 행동 횟수마다)
   if (lsk.length) got._lsk = lsk;
   const one = (nodeK, n) => { if (!on2('nodes')) return; const sk = nodeK === 'tree' ? 'wood' : 'mine', w = nodeOdds(nodeK, lifeState(c)[sk].lv, nodeRareW(c, nodeK), gatherWind(Date.now()) * nodeBuf(c));
-    for (let i = 0; i < n; i++) { const kd = pickOdds(w, rnd()); put(rollExtra(nodeK, kd, rnd())); if (lk && rnd() * 100 < lk) { const id = luckyRare(c, nodeK, kd, rnd); if (id) got[id] = (got[id] || 0) + 1; } } };
+    for (let i = 0; i < n; i++) { const kd = pickOdds(w, rnd()), ex = rollExtra(nodeK, kd, rnd()); put(ex); if (lk && rnd() * 100 < lk) { put(ex); /* 2026-12-14 대박이면 고급 채집물도 두 배 */ const id = luckyRare(c, nodeK, kd, rnd); if (id) got[id] = (got[id] || 0) + 1; } } };
   one('tree', trees); one('rock', rocks);
   if (on2('pearl')) { for (let i = 0; i < fish; i++) { if (rnd() < PEARL.fish) put('pearl'); if (lk && rnd() * 100 < lk) put('pearl'); } for (let i = 0; i < crops; i++) { if (rnd() < PEARL.crop) put('fiber'); if (lk && rnd() * 100 < lk) put('fiber'); } }
   return got;

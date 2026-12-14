@@ -54,7 +54,7 @@ export const LDISH_N = LDISH_ALL.filter(d => ldFC(d.id)).length;   // 만들 수
 export const LDISH_BY = Object.fromEntries([...LDISH_ALL, LD_MEH].map(d => [d.id, d]));   // 예전에 만든 요리(다른 조합)도 보여 주고 먹을 수 있게
 // 🍽️ 미식 스펙 (2026-11-30 사용자, 값은 임시): 효과마다 한 번 굴릴 범위 [가장 낮게, 가장 높게]. 쌓이는 상한 없음 (2026-11-30 사용자). 효과 이름 · 단위는 game-rules.js FX_N
 export const GOURMET = {
-  atkP: { lo: .05, hi: .3 }, hpP: { lo: .05, hi: .3 }, defP: { lo: .05, hi: .3 }, crit: { lo: .02, hi: .12 },
+  atkP: { lo: .05, hi: .3 }, hpP: { lo: .05, hi: .3 }, defP: { lo: .05, hi: .3 }, critD: { lo: .08, hi: .48 },   /* 2026-12-14 민들래 건의: 치명타 확률(상한 70%라 상위권엔 쓸모없음) → 치명타 피해 (값 ×4 = GM_CRIT) */
   bossP: { lo: .05, hi: .3 }, expP: { lo: .05, hi: .3 }, goldP: { lo: .05, hi: .3 }, spdP: { lo: .03, hi: .2 },
   fishP: { lo: .02, hi: .12 }, farmP: { lo: .02, hi: .12 },   /* 2026-11-30 물고기 · 작물 값 × .4 */ lucky: { lo: .003, hi: .02 },
   // 2026-12-01 사용자: 생활 능력치 (화면은 연두색 칸, GM_LIFE). 생활 경험치 · 낚시 속도(입질까지 시간) · 벌목 · 채광 속도(채집 시간) · 작물 성장 속도 · 가구 · 장신구 · 요리 제작 속도(주문할 때)
@@ -87,19 +87,29 @@ export const ldGrade = q => (q >= .9 ? ['최상', '#d4a017'] : q >= .7 ? ['상',
 // 미식 스펙 효과 (상한 없음). game-rules.js statFx · pureFx가 더함
 // 2026-11-30 지시서 32 (P1, 운영자 결정 대기): 미식 스펙 연착륙 비교용 — LD_FX.soft = { 효과: C } 이면 적용값 = C × (1 − e^(−원시값/C)). 원시값(life.gm)은 그대로 쌓고 적용값만 바꿈. null = 지금처럼 그대로 (선형)
 //   안 B5 / B10: 공격 · 체력 · 방어 · 보스 · 골드 · 경험치 5% / 10% · 치명 2 / 4%p · 이동 3 / 6% · 물고기 · 작물 값 2 / 4% · 대박 .3 / .6%p
-export const GM_SOFT = { B5: { atkP: 5, hpP: 5, defP: 5, bossP: 5, goldP: 5, expP: 5, crit: 2, spdP: 3, fishP: 2, farmP: 2, lucky: .3 }, B10: { atkP: 10, hpP: 10, defP: 10, bossP: 10, goldP: 10, expP: 10, crit: 4, spdP: 6, fishP: 4, farmP: 4, lucky: .6, lxAll: 10, fishSpd: 6, woodSpd: 6, mineSpd: 6, growSpd: 6, furnSpd: 6, accSpd: 6, cookSpd: 6, lootP: 10 } };
+export const GM_SOFT = { B5: { atkP: 5, hpP: 5, defP: 5, bossP: 5, goldP: 5, expP: 5, critD: 8, spdP: 3, fishP: 2, farmP: 2, lucky: .3 }, B10: { atkP: 10, hpP: 10, defP: 10, bossP: 10, goldP: 10, expP: 10, critD: 16, spdP: 6, fishP: 4, farmP: 4, lucky: .6, lxAll: 10, fishSpd: 6, woodSpd: 6, mineSpd: 6, growSpd: 6, furnSpd: 6, accSpd: 6, cookSpd: 6, lootP: 10 } };
 // LD_FX.soft = GM_SOFT.B10;   2026-12-02 사용자: 미식 스펙 상한 없앰 (쌓인 값 그대로 적용)   // 2026-11-30 지시서 33: B10 적용 (원시값 life.gm은 그대로, 적용만 C × (1 − e^(−raw/C)))
 export const gmCap = k => LD_FX.soft?.[k] ?? null;   // 효과마다 다가가는 최대값 C
 export const gmApply = (k, raw, soft = LD_FX.soft) => { const C = soft?.[k]; return C ? C * (1 - Math.exp(-raw / C)) : raw; };
-export const gmFx = c => { const g = c?.life?.gm || {}, o = {}; for (const k of GM_KEYS) if (g[k] > 0) o[k] = Math.round(gmApply(k, g[k]) * 1000) / 1000; return o; };
-export function gmEat(c, o) { const g = c.life.gm ||= {}, add = {}; for (const [k, v] of o || []) if (GOURMET[k]) { const b = g[k] || 0, nv = b + v; g[k] = Math.round(nv * 1000) / 1000; add[k] = Math.round((nv - b) * 1000) / 1000; } return add; }
+export const gmFx = c => { const g0 = c?.life?.gm || {}, g = g0.crit > 0 ? { ...g0, critD: (g0.critD || 0) + g0.crit * GM_CRIT } : g0, o = {}; for (const k of GM_KEYS) if (g[k] > 0) o[k] = Math.round(gmApply(k, g[k]) * 1000) / 1000; return o; };   /* 2026-12-14 아직 안 옮긴 치명타 확률도 치명타 피해로 */
+// 2026-12-14 예전 '치명타 확률' 옵션은 치명타 피해로 (값 × GM_CRIT). 가진 요리 · 쌓인 미식 스펙 모두 (gmCritFix = fixLife가 부름)
+export const GM_CRIT = 4, gmNorm = ([k, v, q]) => (k === 'crit' ? ['critD', Math.round(v * GM_CRIT * 1000) / 1000, q] : [k, v, q]);
+export function gmCritFix(l) { const g = l?.gm; if (g && g.crit > 0) { g.critD = Math.round(((g.critD || 0) + g.crit * GM_CRIT) * 1000) / 1000; delete g.crit; } else if (g && 'crit' in g) delete g.crit; if (Array.isArray(l?.ldi)) for (const x of l.ldi) if (Array.isArray(x?.o) && x.o.some(r => r?.[0] === 'crit')) x.o = x.o.map(gmNorm); }
+export function gmEat(c, o) { const g = c.life.gm ||= {}, add = {}; for (const [k, v] of (o || []).map(gmNorm)) if (GOURMET[k]) { const b = g[k] || 0, nv = b + v; g[k] = Math.round(nv * 1000) / 1000; add[k] = Math.round((nv - b) * 1000) / 1000; } return add; }
 
 const ADD = {
   // 2026-11-27 사용자: 일반 돌 → 🧱 벽돌 (공방 가공, 석재 3개). 집 단계 · 가구에 씀 (아래 FURN_BRICK · game-rules.js HOUSE_TIERS)
   materials: [
     { id: 'brick', n: '벽돌', type: '가공품', v: 100, phase: 1, src: '제작', img: 'item-brick.webp' },
   ],
+  // 2026-12-14 빈ㅡ이 건의 · 사용자: 생활형 상위 장신구 (4 · 5단계). 그림은 사용자가 나중에 줌 → 그때까지 임시 그림(item-ring_world · item-neck_abyss = 에메랄드 반지 · 사파이어 목걸이 사본)
+  accessories: [
+    { id: 'ring_world', n: '세계수 반지', slot: 'ring', focus: 'life', min: 60, v: 176500, img: 'item-ring_world.webp' },
+    { id: 'neck_abyss', n: '심해의 목걸이', slot: 'neck', focus: 'life', min: 80, v: 241000, img: 'item-neck_abyss.webp' },
+  ],
   recipes: [
+    { id: 'make_ring_world', n: '세계수 반지', fac: '세공소', phase: 1, in: { special_ingot: 6, gold_wood: 3, cut_emerald: 2 }, fee: 20000, sec: 60, min: 60, w: { mine: .8, wood: .2 }, out: 'ring_world', qty: 1, type: '장신구', std: 176500 },
+    { id: 'make_neck_abyss', n: '심해의 목걸이', fac: '세공소', phase: 1, in: { special_ingot: 8, cut_diamond: 1, pearl: 20, gold_wood: 2 }, fee: 25000, sec: 60, min: 80, w: { mine: .8, wood: .2 }, out: 'neck_abyss', qty: 1, type: '장신구', std: 241000 },
     { id: 'make_brick', n: '벽돌', fac: '공방', phase: 1, in: { stone: 3 }, fee: 20, sec: 10, min: 0, w: { mine: 1 }, out: 'brick', qty: 1, type: '가공', std: 100 },
   ],
 };

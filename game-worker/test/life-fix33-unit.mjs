@@ -12,7 +12,7 @@ ok(G.LD_FX.sMode === 'lin' && G.LD_FX.soft === null, '재료 점수 배율 적�
   const c = R.newCharacter();
   c.life.gm = { atkP: 30, crit: 8 };
   const fx = G.gmFx(c);
-  ok(fx.atkP === 30 && fx.crit === 8 && c.life.gm.atkP === 30, '미식 누적값 그대로 적용');
+  ok(fx.atkP === 30 && fx.critD === 32 && !fx.crit && c.life.gm.atkP === 30, '미식 누적값 그대로 적용 (2026-12-14 치명타 확률 → 치명타 피해 ×4)');
 }
 // 2) 카페 해금
 ok([[164, 27], [165, 27], [169, 27], [170, 28], [174, 28], [175, 29], [179, 29], [180, 30], [200, 30], [140, 27], [100, 21]].every(([lv, v]) => R.cafeCap(lv) === v), '카페 알바 레벨 상한: 165 27 · 170 28 · 175 29 · 180 30 (27 이하 그대로)');

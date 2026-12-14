@@ -81,7 +81,7 @@ export const mkAccSlot = id => ACC_BY[id]?.slot || '';
 const optName = k => ACC_OPT[k]?.n || FX_N?.[k]?.[0] || FURN_FX[k]?.[1] || '';
 export function mkSearchText(x) {
   const d = x?.data || {}, L = [];
-  try { if (Array.isArray(d.o)) { if (String(x.item).startsWith('ld_')) for (const o of d.o) L.push(optName(o?.[0])); else for (const o of accOptsOf(d)) L.push(optName(o.k)); } } catch {}
+  try { if (Array.isArray(d.o)) { if (String(x.item).startsWith('ld_')) for (const o of d.o) L.push(optName(o?.[0] === 'crit' ? 'critD' : o?.[0]));   /* 2026-12-14 치명타 확률 → 치명타 피해 */ else for (const o of accOptsOf(d)) L.push(optName(o.k)); } } catch {}
   try { const fo = furnOpt({ tpl: x.item, uuid: x.inst || '', data: d }); if (fo) L.push(optName(fo.k)); } catch {}
   return (mkName(x.item) + ' ' + L.filter(Boolean).join(' ')).toLowerCase();
 }

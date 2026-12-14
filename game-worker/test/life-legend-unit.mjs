@@ -34,7 +34,7 @@ const gc = R.newCharacter();
 G.gmEat(gc, [['atkP', 10], ['crit', 1]]);
 const ad = G.gmEat(gc, [['atkP', 10]]);
 const gcBase = { ...gc, life: { ...gc.life, gm: {} } };
-ok(gc.life.gm.atkP === 20 && ad.atkP === 10 && Math.abs(R.statFx(gc).atkP - (R.statFx(gcBase).atkP || 0) - 20) < .01 && Math.abs(R.pureFx(gc).crit - (R.pureFx(gcBase).crit || 0) - 1) < .01, '전설 요리의 누적 공격 20 · 치명 1이 능력치에 적용');
+ok(gc.life.gm.atkP === 20 && ad.atkP === 10 && Math.abs(R.statFx(gc).atkP - (R.statFx(gcBase).atkP || 0) - 20) < .01 && Math.abs(R.pureFx(gc).critD - (R.pureFx(gcBase).critD || 0) - 4) < .01, '전설 요리의 누적 공격 20 · 치명 1이 능력치에 적용');
 ok(!R.TITLES.some(t => t.id.startsWith('ld_')), '전설 요리 칭호(능력치)는 없앰');
 const go = G.ldGradeOdds(.37); ok(Math.abs(Object.values(go).reduce((a, v) => a + v, 0) - 1) < 1e-9, '확률 표 합 100%');
 const old = R.fixLife({ ldb: { dragon_feast: 2 }, ldr: { dragon_feast: [1, 'f32', 'c40'] } }); ok(old.ldi.length === 2 && old.ldi[0].d === 'f32_c40' && old.ldr.f32_c40 && !old.ldb, '예전 가진 전설 요리 → 새 형식으로 옮김');

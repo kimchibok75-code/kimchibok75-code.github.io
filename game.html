@@ -872,6 +872,10 @@ body.nrushing .app { grid-template-columns: minmax(0, 1fr) !important; }   /* 20
 .ld3 { background: radial-gradient(120% 140% at 0% 0%, #f5edff 0%, #e3d2ff 45%, #b99af0 100%); border-color: #9d7ad8; box-shadow: 0 4px 0 #8462c4, inset 0 1px 0 #fbf8ff; }   /* 2026-12-02 전리품 던전 (황금 던전과 같은 틀, 보라) */
 .ld3 .gd3-t h4 { color: #3a2468; } .ld3 .gd3-t p, .ld3 .gd3-tk small, .ld3 .gd3-rec { color: #5b3f8f; } .ld3 .gd3-rec { border-color: #c9b2f0; box-shadow: 0 2px 0 #b597ea; } .ld3 .gd3-rec b { color: #7a44d0; }
 .ld3 .gd3-tk img { filter: drop-shadow(0 3px 0 rgba(70,30,130,.35)); } .ld3 .gd3-tk img.used { filter: grayscale(1) opacity(.55); } .ld3 .gd3-rule div { border-color: rgba(140,100,210,.45); color: #4a2f80; } .ld3-tki { font-size: 52px; line-height: 1; filter: drop-shadow(0 3px 0 rgba(70,30,130,.35)); } .ld3-tki.used { filter: grayscale(1) opacity(.55); }
+.pab-boot { margin: 6px 2px 0; font-size: 12px; color: var(--ink-soft); }   /* 2026-12-14 알바 장화 분해 안내 */
+.fboot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; } .fboot > span { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; font-size: 13.5px; } .fboot .hl-ic { width: 22px; height: 22px; }   /* 2026-12-14 장화 분해 */
+.ld3-sw { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: #fff7e0; border: 1px solid #f0d58a; font-size: 13px; line-height: 1.5; } .ld3-sw small { display: block; color: #8a6d2a; } .ld3-sw.off { background: #f4f4ef; border-color: #e2e2d8; color: #888; }   /* 2026-12-14 전리품 던전 소탕 */
+.ldg-sw-r { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; font-size: 15px; margin: 6px 0 4px; }
 .ld3-auto { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 10px 2px 2px; padding: 9px 12px; border-radius: 12px; background: #f3ecff; border: 1px solid #cdb8f2; font-weight: 700; cursor: pointer; } .ld3-auto input { width: 18px; height: 18px; accent-color: #7a52c7; } .ld3-auto small { flex-basis: 100%; font-weight: 400; color: #6b5a8a; padding-left: 26px; } .lda-box { margin: 10px 0; padding: 10px 12px; border-radius: 12px; background: #f3ecff; border: 1px solid #cdb8f2; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; } .lda-box b { font-size: 20px; color: #7a52c7; } .lda-box .btn { margin-left: auto; }   /* 2026-12-02 전리품 던전 자동 입장 */
 .hb2 .hb-ld-auto:not([hidden]) { display: flex; align-items: center; justify-content: flex-start; gap: 7px; padding: 4px 8px; }
 .hb2.min .hb-ld-auto:not([hidden]) { display: none; }
@@ -3124,6 +3128,9 @@ a.iconbtn { color: inherit; text-decoration: none; }
 .jw-pw { display: grid; grid-template-columns: auto 1fr auto 1fr; gap: 2px 8px; align-items: center; font-size: 12px; color: var(--ink-soft); } .jw-pw b { color: var(--ink); text-align: right; } .jw-pw i { font-style: normal; color: #9aa196; }
 .jw-kv { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 5px 10px; font-size: 12px; border-top: 1px solid #eef0ea; padding-top: 10px; } .jw-kv dt { color: var(--ink-soft); } .jw-kv dd { margin: 0; text-align: right; font-weight: 700; }
 .jw-df { display: flex; gap: 8px; padding: 12px 15px; border-top: 1px solid #eef0ea; background: #fff; } .jw-df .cf-hint { margin: 0; }
+.jw-df:has(> .jw-ic ~ .jw-ic ~ .jw-ic ~ .jw-ic) { flex-wrap: wrap !important; } .jw-df:has(> .jw-ic ~ .jw-ic ~ .jw-ic ~ .jw-ic) > .jw-go { flex: 1 1 100%; min-height: 42px; }   /* 2026-12-14 잠금 버튼이 늘어 아이콘 버튼이 4개면 장착 버튼은 위 한 줄 */
+.gb-cx small.hit { background: #ffe9a8; color: #6b4300; border-radius: 4px; box-shadow: 0 0 0 2px #ffe9a8; }   /* 2026-12-14 스드1 건의: 옵션 검색에 맞는 옵션 줄 색칠 */
+.gb-ci { position: relative; } .jw-lki { position: absolute; right: -4px; bottom: -4px; font-style: normal; font-size: 12px; line-height: 1; filter: drop-shadow(0 1px 0 #fff); } .jw-lk.on { background: #fff6df; border-color: #e6c66b; }   /* 2026-12-14 장신구 잠금 */
 .jw-df { flex-wrap: wrap; } .jw-df .jw-brag { flex: 1 1 100%; min-height: 38px; color: #1e6fe0; }   /* 2026-12-06 사용자: 장신구 💬 채팅 자랑 (아래 한 줄) */
 .jw-go { flex: 1; min-height: 44px; border: 0; border-radius: 10px; background: #5059ac; color: #fff; font: inherit; font-weight: 800; font-size: 15px; cursor: pointer; } .jw-go:hover { background: #434b97; }
 .jw-sub { flex: none; min-width: 84px; min-height: 44px; border: 1px solid #d8dfd1; border-radius: 10px; background: #fff; font: inherit; font-weight: 700; cursor: pointer; } .jw-sub:hover { background: #f7f8f2; }
@@ -3147,6 +3154,10 @@ a.iconbtn { color: inherit; text-decoration: none; }
   .jw-bag { min-height: 0; padding: 12px 12px 0; overflow: visible; } .jw-grid { flex: none; max-height: 52vh; overflow-y: auto; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)) !important; }
   .jw-bag .cf-chips { flex-wrap: wrap; } .jw-flt { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .jw-flt input { grid-column: 1 / -1; order: -1; }
   .jw-bf { flex-wrap: wrap; } .jw-bf.dm { margin: 0 -12px; padding: 10px 12px 12px; }
+  @media (max-width: 360px) { .jw-g { grid-template-columns: 50px minmax(0, 1fr) !important; } .jw-g .jw-gc, .jw-g-neck .jw-gc, .jw-g-brace .jw-gc, .jw-g-ear .jw-gc { grid-template-columns: repeat(5, 36px) !important; gap: 4px !important; } .jw-eq .cf-slot { width: 36px !important; height: 36px !important; } }   /* 2026-12-14 아주 좁은 휴대폰(320px)에서 장착 칸이 옆으로 넘치던 것 */
+  /* 2026-12-14 민대21 제보: 세공소 '내 장신구'는 일괄 분해 줄이 목록 맨 아래라 한참 내려야 했음 → 목록 위로 (장비 가방은 그대로) */
+  .bs:not(.gbag) .jw-bag > .jw-grid, .bs:not(.gbag) .jw-bag > .cf-blank { order: 2; } .bs:not(.gbag) .jw-bag > .jw-bf { order: 1; border-top: 0; border-bottom: 1px solid #eef0ea; }
+  .bs:not(.gbag) .jw-bag > .jw-bf:not(.dm) { margin: 0 -12px; padding: 8px 12px; }
   .jw-acc .cf-blank { padding: 18px 10px; }
 }
 /* ── 2026-12-05 사용자: 🎒 가방 하나로 = ⚔️ 장비 · 🌱 생활 (맨 위 진한 칸) · 장비 = 무기 · 방어구 · 장신구 (각각 프리셋 5개, 3열 = 장착 · 가방 · 상세) */
@@ -3296,6 +3307,7 @@ a.iconbtn { color: inherit; text-decoration: none; }
 .lb3-fr.fu .lb3-fri img, .lb3-fr.fu .lb3-fri .mt-ic { width: 84% !important; height: 84% !important; object-position: center; }
 .lb3-dmb { flex: none; margin-left: 8px; min-height: 34px; padding: 0 12px; border: 1.5px solid #e2b8b0; border-radius: 10px; background: #fff6f4; color: #b3412e; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
 .lb3-dmbar { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 10px 9px 12px; border: 1.5px solid #e2b8b0; border-radius: 14px; background: #fff6f4; box-shadow: 0 4px 12px rgba(0,0,0,.06); }
+.lb3-dmbar { flex-wrap: wrap; } .lb3-dmbar > .lb3-dmq { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 5px; } .lb3-dmq small { font-size: 11.5px; color: #8a6a62; margin-right: 2px; } .lb3-dmq .lb3-mini { border-left: 4px solid var(--qc); } .lb3-dmq .lb3-mini.on { background: #8c2f20; color: #fff; }   /* 2026-12-14 품질로 고르기 */
 .lb3-dmbar > div { display: grid; min-width: 0; } .lb3-dmbar b { font-size: 13.5px; color: #8c2f20; } .lb3-dmbar small { font-size: 11.5px; color: #8a6a62; } .lb3-dmbar > span { display: flex; gap: 5px; flex: none; }
 .lb3-dmgo { min-height: 34px; padding: 0 12px; border: 0; border-radius: 9px; background: #c4472f; color: #fff; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; } .lb3-dmgo:disabled { background: #e2c4bd; cursor: default; }
 .lb3-ck2 { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #d5dbcf; display: grid; place-items: center; color: transparent; font-size: 14px; font-weight: 900; } .lb3-ck2.on { border-color: #c4472f; background: #c4472f; color: #fff; }
@@ -4798,7 +4810,7 @@ if (innerWidth <= 760 || matchMedia('(pointer: coarse)').matches) {
 }
 'use strict';
 import { NR, NR_NAMES, NR_KINDS, nrRows, nrCanFate, nrFinalSec } from './assets/js/game-rules.js?v=__BUILD__';   // 2026-12-11 🔢 넘버 러시
-import { RAID_MULTI, RAID_MULTI_N, RAID_MULTI_GAP, RAID_STILL, RD_HEAT, LOOTDG, ldgMon, ldgRef, ldgPool, lichSkN, lichSkHp, MAIN_BOSS, raidAim, BATTLE, BATTLE_CMDS, JUMP_M, RACE_RANK_COIN, WISH_JP, ENH_BONUS_MAX, eventAt, EVENT_BLOCK, MIRROR, ACCS, accCost, accOwned, NPC_DELIV, HEIST, GRADE_UP, gradeNext, spNow, raidDerive, raidExpPure, HUNT_REWARD_KILLS_PER_MIN, totalPoints, SK_UP, SK_UP_R, skUpJob, skUpDef, FAR, JUMPMAP, jumpMap, jumpHaz, SHARD_ST, shardOf, SHARD_SHOP, ITEM_NM_MAX, itemBaseName, OPT_MAX, enhSum, RSCROLL, INV_MAX, optPool, statTip, raidGold, SPLASH, spHit, MSHIELD, MAIN, LUCKY, LUK_VAL, luckyP, JACK, JACK_ON, RAID_STRONG, raidHitDmg, jackPer, GDG_LOCK, RDIVE, HALL_FUND, wishCost, OPT_G, optRange, critHit, critOver, critExp, critCap, CRIT_MAX, GOLD_DG, gdgTix, gdgGold, gdgHpF, gdgAtk, gdgSweep, gdgKind, cafeMul, LICH, LICH_BLIZ, FREEZE, lichSkPick, EVENT_SHOP, COUPONS, gachaCostN, skCostN, skAllMax, cpnLeft, BINGO, bingoCallAt, bingoLastAt, bingoLines, bingoNeed, bingoName, BINGO_LINES, BINGO_FLOOR, BINGO_WALK, BINGO_HOST, NEWBIE, raidSlotStart, INCENSE, incLv, SAVER, CHAIN, CLEAVE, PIERCE, PRESET_CD, presetSkipCost, JOB_GUEST, GACHA_COST, CAFE, cafeLv, GUIDE_Q, guideProg, GUIDE_MARKS, TAG_COLORS, AURA_SETS, AURA_NEED, auraGot, auraOk, FISH_KING, KINGS, kingNext, kingNeed, kingGoal, kingReady, fkItem, jobGuests, gimOf, gimDmg, MON_GIM, GIMMICK, needExp, GRADES, WTYPES, SLOTS, STATS, CLASSES, WEAPON_SLOTS, ARMOR_SLOTS, ENH_RATE, ENH_COST, ENH_MAX, ENH_STEP, HATS, EYE_SKINS, SUITS, WSKINS, hairId, wskKey, raidSet, RAID, RAID_BOSS, RAID_HIT, OGRE_SWING, raidBossOf, raidPattern, raidReward, raidCrowd, raidDps, RSK, rskCount, rskLv, rskNeed, rskFx, AUTO_LIFE, lifeExpHour, lifeExp, HOUSE_TIERS, HOUSE_INC_CAP, houseSettle, HAIRS, HAIR_COLORS, itemStats, itemPower, itemIcon, itemName, itemDesc, dismantle, GACHA, GACHA_ODDS, GACHA_TEN, gachaInfo, gachaCap, GACHA_LVREQ, enhNeed, SAUNA, MINDAE, STAR_NPC, starOf, SKILLS, SK_RARE, SK_NEED, SK_MAX, skLv, skText, skPow, SKILL_GACHA, skGachaInfo, PRESETS, derive as deriveOf, deriveSteps, pick, nickChecks as nickRule, pwChecks, newCharacter, MONS, FIELDS, POTS, HUNT, LV_CAP, spentPoints, biteDmg, enhRate, JOB, FISH_GRADES,
+import { RAID_MULTI, RAID_MULTI_N, RAID_MULTI_GAP, RAID_STILL, RD_HEAT, LOOTDG, LDG_SWEEP, ldgMon, ldgRef, ldgPool, lichSkN, lichSkHp, MAIN_BOSS, raidAim, BATTLE, BATTLE_CMDS, JUMP_M, RACE_RANK_COIN, WISH_JP, ENH_BONUS_MAX, eventAt, EVENT_BLOCK, MIRROR, ACCS, accCost, accOwned, NPC_DELIV, HEIST, GRADE_UP, gradeNext, spNow, raidDerive, raidExpPure, HUNT_REWARD_KILLS_PER_MIN, totalPoints, SK_UP, SK_UP_R, skUpJob, skUpDef, FAR, JUMPMAP, jumpMap, jumpHaz, SHARD_ST, shardOf, SHARD_SHOP, ITEM_NM_MAX, itemBaseName, OPT_MAX, enhSum, RSCROLL, INV_MAX, optPool, statTip, raidGold, SPLASH, spHit, MSHIELD, MAIN, LUCKY, LUK_VAL, luckyP, JACK, JACK_ON, RAID_STRONG, raidHitDmg, jackPer, GDG_LOCK, RDIVE, HALL_FUND, wishCost, OPT_G, optRange, critHit, critOver, critExp, critCap, CRIT_MAX, GOLD_DG, gdgTix, gdgGold, gdgHpF, gdgAtk, gdgSweep, gdgKind, cafeMul, LICH, LICH_BLIZ, FREEZE, lichSkPick, EVENT_SHOP, COUPONS, gachaCostN, skCostN, skAllMax, cpnLeft, BINGO, bingoCallAt, bingoLastAt, bingoLines, bingoNeed, bingoName, BINGO_LINES, BINGO_FLOOR, BINGO_WALK, BINGO_HOST, NEWBIE, raidSlotStart, INCENSE, incLv, SAVER, CHAIN, CLEAVE, PIERCE, PRESET_CD, presetSkipCost, JOB_GUEST, GACHA_COST, CAFE, cafeLv, GUIDE_Q, guideProg, GUIDE_MARKS, TAG_COLORS, AURA_SETS, AURA_NEED, auraGot, auraOk, FISH_KING, KINGS, kingNext, kingNeed, kingGoal, kingReady, fkItem, jobGuests, gimOf, gimDmg, MON_GIM, GIMMICK, needExp, GRADES, WTYPES, SLOTS, STATS, CLASSES, WEAPON_SLOTS, ARMOR_SLOTS, ENH_RATE, ENH_COST, ENH_MAX, ENH_STEP, HATS, EYE_SKINS, SUITS, WSKINS, hairId, wskKey, raidSet, RAID, RAID_BOSS, RAID_HIT, OGRE_SWING, raidBossOf, raidPattern, raidReward, raidCrowd, raidDps, RSK, rskCount, rskLv, rskNeed, rskFx, AUTO_LIFE, lifeExpHour, lifeExp, HOUSE_TIERS, HOUSE_INC_CAP, houseSettle, HAIRS, HAIR_COLORS, itemStats, itemPower, itemIcon, itemName, itemDesc, dismantle, GACHA, GACHA_ODDS, GACHA_TEN, gachaInfo, gachaCap, GACHA_LVREQ, enhNeed, SAUNA, MINDAE, STAR_NPC, starOf, SKILLS, SK_RARE, SK_NEED, SK_MAX, skLv, skText, skPow, SKILL_GACHA, skGachaInfo, PRESETS, derive as deriveOf, deriveSteps, pick, nickChecks as nickRule, pwChecks, newCharacter, MONS, FIELDS, POTS, HUNT, LV_CAP, spentPoints, biteDmg, enhRate, JOB, FISH_GRADES,
   T, MW, MH, START, STAGES, maxSt, gachaOddsOf, ITEM_NAMES, makeItem, OPTS, OPT_N, W_OPTS, A_OPTS, optText, FISH_SHOP, FISHING, fishOdds, fishHit, fishCasts, isBigFish, DEX_STEP, DEX_FX, DEX_SKINS, dexN, dexSkinGot, SKIN_THEMES, themeKeys, themeGot, themeDone, BADGES, BADGE_GROUPS, badgeOf, hasBadge, FISH_RIVER, FISH_SEA, FISH_LIST, FISH_BY, fishByName, FG_KEYS, RODS, BAITS, FISH_BAG, FISH_STORE, CROP_STORE, CROP_LIST, CROP_BY, HOES, FERTS, FARM, farmPlots, cropPool, cropOdds, cropW, plotStage, isBigCrop, GATHER, RES, WORK, workSettle, WORK_PRO, workOne, workRate, HOUSE, costText, WISH, WISH_TABLE, wishTable, WISH_K, WISH_N, WISH_PICK, WISH_BLESS, WISH_BUFF_MIN, wishOdds, setWishTop, wishBuff, HUNT_TIX, BUFFS, progressRewardGold,
   TITLES, TITLE_GROUPS, gearLvNeed, titleOf, titleName, titleProg, titleFx, titleFxOf, ldStack, skinFx, fxText, FX_N,
   dayKey, dailyTasks, dailyNoEnh, dailyProg, DAILY_N, DAILY_NEED, STAMP_GOAL, missionRew, WEEK_TITLE_AT, eventNow, nextEvent, EVENTS, LIVE_FX, FAKE_LIVE, fakeLive, liveGift, VILLAGE, VILLAGE_SCORE, worldFx, NPC_MAX, npcBlk, npcLeft, npcList, npcProg, npcActive, npcExp, npcRew, potPick, OFFLINE_LIFE, WEAR, WEAR_DAY, wearTxt, accWorn, foodSoon } from './assets/js/game-rules.js?v=__BUILD__';
@@ -4812,7 +4824,7 @@ import { accSum, ACC_OPT, ACC_OPTS, accOptsOf, ACC_SLOTS, accCap, accCapMul, acc
 import { GUILD_MAX_QTY, GUILD_MAX_GOLD, GUILD_TITLE_MAX, guildDefaultTitle, guildItems, guildQty, guildItem, gsParse, gsName, gsMake, GS_KINDS, gsGrades, gsTpls, GS_OPTS, GS_MAX_QTY, gsMatchInst, gsMatchLd, gsMatchLg, gsLg } from './assets/js/game-guild.js?v=__BUILD__';
 import { DROP_KILL } from './assets/js/game-life.js?v=__BUILD__';
 import { LOOT_BOX, lootBoxList, PROC_BOX, PROC_GRADE, LIFE6, PREP_FISH, PREP_CROP, prepOfItem, INGS, lifeLv } from './assets/js/game-life.js?v=__BUILD__';   // 2026-11-25 6단계 요리
-import { LDISH, LDISH_N, LDISH_BY, LD_ING, LD_MEH, LD_MEH_K, ldHidden, ldKey, ldScore, ldGrade, ldGradeOdds, GOURMET, GM_KEYS, GM_LIFE, gmApply, gmFx, gmCap, ldMul, LD_FX } from './assets/js/game-legend.js?v=__BUILD__';   // 2026-11-27 전설 요리
+import { LDISH, LDISH_N, LDISH_BY, LD_ING, LD_MEH, LD_MEH_K, ldHidden, ldKey, ldScore, ldGrade, ldGradeOdds, GOURMET, GM_KEYS, GM_LIFE, gmApply, gmFx, gmCap, ldMul, LD_FX, gmNorm } from './assets/js/game-legend.js?v=__BUILD__';   // 2026-11-27 전설 요리
 import { roomOf, FURN_BY as FURN_BY_H, FURNS, FURN_FX, FURN_LIFE, FURN_COMBAT, FURN_QMUL, furnCheck, furnFx, furnImg, furnDim, furnRot, furnFlip, furnCanRot, HOUSE_ROOMS, furnOpt, furnOptVal } from './assets/js/game-house.js?v=__BUILD__';   // 2026-11-25 5단계 하우징   // 2026-11-25 장신구 효과
 import { MK_F0, MK_FULL, MK_SLOT_N, mkAccSlot, MK_OPTS, mkFilter, mkSearchText, mkFActive, mkFNorm, NPC_MK, MK, MK_CATS, mkSlots, mkStackOk, mkCatOf, mkValue, mkMarginMax, mkPrice, mkChance, mkName, QUAL, MK_DISC, mkLg } from './assets/js/game-market.js?v=__BUILD__';   // 2026-11-25 경매장   // 생활 도구 스킨 위치표 (life-art.py가 만듦)   // 2026-11-25 생활 레벨
 var LF5 = { on: false };   // 2026-11-25 생활 시험 5배속 (테스트 서버만, 아래 #lf5Btn)
@@ -7609,8 +7621,8 @@ function gatherAreaPace(area, now) {
       GA || me.path.length || STEER.on) return;
   access.nextNode = now + 500;
   const nearest = area.nodes.filter(n => !n.off && nodeReady(n))
-    .map(n => [Math.hypot((n.x + .5) * T - me.x, (n.y + .5) * T - me.y), n])
-    .sort((a, b) => a[0] - b[0]);
+    .map(n => [Math.hypot((n.x + .5) * T - me.x, (n.y + .5) * T - me.y), n, AU_NRANK[nodeKindC(n)] || 0])
+    .sort((a, b) => b[2] - a[2] || a[0] - b[0]);   /* 2026-12-14 빈ㅡ이 건의: 채집 구역도 고급 나무 · 바위 먼저 */
   for (const [, node] of nearest) {
     startGather(node, false);
     if (GA || me.path.length) return;
@@ -8491,7 +8503,7 @@ function raidSheet() {
         <span>✨<b>${fmtN(raidExpPure(me))}</b><small>경험치 약</small></span>
         <span class="sk">${B.i}<b>스킨 1개 확정</b><small>30% 확률로 2개!</small></span>
       </div>
-      <ul class="rq-tips"><li>⚔️ 공격·스킬은 <b>자동</b>이에요. ${RAID_MOVE()} 빨간 공격만 피하세요</li><li>🚫 기간제 버프(분수 · 쿠폰 · 축복 · 마을 효과 · 초보자)는 레이드에 적용 안 돼요</li><li>👥 10레벨 이상 한 명마다 보상 +3% (최대 +60%)${bonus ? ` · 내가 들어가면 +${bonus}%` : ''} ${itip('🔥 바닥이 빨개지면 피하세요\n🎯 보스는 사람이 모인 곳을 노려요\n🔥 체력 30% 아래면 광폭화 (더 아프고 단단해져요)\n👥 혼자 잡으면 골드·경험치 −15%\n💤 쓰러져도 끝까지 있으면 보상을 받아요\n🚪 중간에 나가면 그 레이드 보상은 없어요')}</li></ul>`,
+      <ul class="rq-tips"><li>⚔️ 공격·스킬은 <b>자동</b>, 이동은 직접 해요. ${RAID_MOVE()} 보스 가까이 가고 빨간 공격은 피하세요</li><li>🚫 기간제 버프(분수 · 쿠폰 · 축복 · 마을 효과 · 초보자)는 레이드에 적용 안 돼요</li><li>👥 10레벨 이상 한 명마다 보상 +3% (최대 +60%)${bonus ? ` · 내가 들어가면 +${bonus}%` : ''} ${itip('🔥 바닥이 빨개지면 피하세요\n🎯 보스는 사람이 모인 곳을 노려요\n🔥 체력 30% 아래면 광폭화 (더 아프고 단단해져요)\n👥 혼자 잡으면 골드·경험치 −15%\n💤 쓰러져도 끝까지 있으면 보상을 받아요\n🚪 중간에 나가면 그 레이드 보상은 없어요')}</li></ul>`,
     foot: `<div class="bs-two">${bbtn('no', '나중에')}${bbtn('join', '⚔️ 참여하기', '사냥은 계속하다가 시작 5초 전에 가요', { main: true })}</div>`,
     ready: el => {
       clearInterval(RAIDQ.tick);
@@ -8586,7 +8598,7 @@ function enterRaid(start, boss) {
   setTimeout(lukWarn, 700);
   vfxClear(); jfxClear(); strClear(); ymClear();   // 2026-11-23 전직 연출도 비움
   loadRaidArt();
-  bgm('raid-' + (boss || raidBossOf(start))); sfx('roar'); toast(`⚔️ 레이드는 공격·스킬이 자동이에요. 기간제 버프는 적용 안 돼요. ${RAID_MOVE()} ${(RAID_BOSS[boss] ? boss : raidBossOf(start)) === 'lich' ? '푸른 공격을 피하고 해골 병사부터 잡으세요!' : boss === 'mirror' ? '분홍 예고를 피하고, 기믹은 화면 위 안내를 따라요!' : '빨간 공격만 피하세요!'}`);   // 2026-11-20 안내
+  bgm('raid-' + (boss || raidBossOf(start))); sfx('roar'); toast(`⚔️ 레이드는 공격·스킬이 자동, 이동은 직접 해요. 기간제 버프는 적용 안 돼요. ${RAID_MOVE()} ${(RAID_BOSS[boss] ? boss : raidBossOf(start)) === 'lich' ? '푸른 공격을 피하고 해골 병사부터 잡으세요!' : boss === 'mirror' ? '분홍 예고를 피하고, 기믹은 화면 위 안내를 따라요!' : '빨간 공격만 피하세요!'}`);   // 2026-11-20 안내
   boss = RAID_BOSS[boss] ? boss : raidBossOf(start);
   try { localStorage.setItem('cbt-raid', String(start)); } catch {}
   RD = { start, boss, club: 0, back: { x: me.x, y: me.y }, ps: new Map(), hp: 1, max: 1, pat: raidPattern(start, boss), hits: new Set(), fx: [], floats: [], parts: [], atkT: 1, sendT: 0, acc: 0,
@@ -8838,22 +8850,24 @@ function updateRaid(dt) {
   if (!RD.dead && (mwJailed() || RD.stunT > 0)) { me.moving = false; RD.goal = null; }   /* 2026-11-28 산산조각 기절도 */   // 2026-11-28 거울 감옥에 갇히면 못 움직이고 못 때림
   else if (!RD.dead) {
     me.hp = Math.min(D.maxHp, me.hp + D.maxHp * .01 * dt);   // 아주 조금씩 회복
-    // 움직이기: 화살표·끌기 → 그 방향, 바닥 누르기 → 그 자리. 안 움직이면 자동으로 드래곤에게 다가가서 공격
+    // 움직이기: 화살표·끌기 → 그 방향, 바닥 누르기 → 그 자리. 자동 전투는 닿는 거리 안에서 공격 · 스킬만 (2026-12-14 다가가기 없앰)
     const sd = mwRev(steerDir()); let vx = 0, vy = 0, sp = 165 * D.spd * (me.jn === 2 ? JUMP.air2 : me.jn ? JUMP.air : 1) * (RD.ride > 0 || RD.barr > 0 ? 1.6 : 1);   // 2026-11-20 마을과 같은 걷기·점프 속도 (늑대를 타면 1.6배)
     if (sd) { const l = Math.hypot(sd[0], sd[1]) || 1; vx = sd[0] / l; vy = sd[1] / l; RD.goal = null; RD.ctl = .9; }
     else if (RD.goal) { const dx = RD.goal.x - me.x, dy = RD.goal.y - me.y, d = Math.hypot(dx, dy); if (d < 4) RD.goal = null; else { vx = dx / d; vy = dy / d; RD.ctl = .9; } }
-    else if (!RD.man && (RD.ctl -= dt) <= 0 && live && lichTgt()) {   // 2026-11-22 서리 해골 군주: 해골 병사부터 (근접은 옆으로, 원거리는 7칸 안까지)
+    else if (RD.rtAim && !RD.man && (RD.ctl -= dt) <= 0 && live && lichTgt()) {   /* 2026-12-14 민들래 건의: 자동 전투는 공격 · 스킬만, 이동은 직접 (예전엔 자동으로 다가가 바닥 누르기와 다퉈 떨렸음). 딜량 시험(RD.rtAim)만 예전처럼 */   // 2026-11-22 서리 해골 군주: 해골 병사부터 (근접은 옆으로, 원거리는 7칸 안까지)
       const o = lichTgt(), far = D.far, tx = far ? o.x : o.x + (me.x < o.x ? -.75 : .75) * T, ty = far ? o.y + 1.2 * T : o.y, dx = tx - me.x, dy = ty - me.y, d = Math.hypot(dx, dy);
       if (far ? Math.hypot(o.x - me.x, o.y - me.y) > 7 * T : d > .35 * T) { vx = dx / d; vy = dy / d; sp *= .9; }
     }
-    else if (!RD.man && RD.ctl <= 0 && live) {
+    else if (RD.rtAim && !RD.man && RD.ctl <= 0 && live) {
       const tx = DA.x + Math.max(-2.2 * T, Math.min(2.2 * T, me.x - DA.x)), ty = Math.max(DA.y, D0.y) + (D.far ? 5.5 : 1.3) * T, dx = tx - me.x, dy = ty - me.y, d = Math.hypot(dx, dy);
       if (!DP.air && d > (D.far ? 2.5 : .6) * T) { vx = dx / d; vy = dy / d; sp *= .85; }
     }
     RD.lmv = !!(vx || vy); if (RD.boss === 'lich') sp *= (1 - lfzStep()) * (RD.bliz?.t < RD.bliz?.end ? 1 - LICH_BLIZ.slow : 1);   /* 2026-12-03 사용자: 10% 단위로 · 블리자드 중 더 느림 */   // 2026-12-03 서리 해골 군주: 얼어붙은 만큼 느려짐 (다 얼면 0%)
     if (me.jn === 2) { [vx, vy] = airStep(me, vx * sp, vy * sp, dt); sp = 1; if (Math.abs(vx) + Math.abs(vy) < 1) vx = vy = 0; }   // 2026-11-21 더블 점프 중: 방향을 천천히 바꿈
     if (vx || vy) {
+      const ox = me.x, oy = me.y;
       me.x = Math.max(.6 * T, Math.min(RW() - .6 * T, me.x + vx * sp * dt)); me.y = Math.max(RD.boss === 'mirror' ? 6.2 * T : D0.y + .9 * T, Math.min(RH() - .5 * T, me.y + vy * sp * dt));
+      if (RD.goal && Math.hypot(me.x - ox, me.y - oy) < .05 * sp * dt) RD.goal = null;   /* 2026-12-14 누른 자리가 갈 수 없는 끝이면 목표를 지움 (계속 '걷는 중'으로 남아 떨려 보였음) */
       me.moving = true; if (me.jn !== 2 && Math.abs(vx) > .15) me.dir = vx < 0 ? -1 : 1;
     } else me.moving = false;
     if (me.jn === 2 && sd && Math.abs(sd[0]) > .15) me.dir = sd[0] < 0 ? -1 : 1;   // 2026-11-21 공중에서도 보는 쪽은 방향키대로 바로
@@ -11430,11 +11444,20 @@ function ldgSheet(b, keep) {   // 2026-12-02 사용자: 황금 던전 창과 같
       </div>
       <div class="bs-card ld3-card"><h4>⏱ ${sec}초 진행 <small>${W.map(w => w + '초').join(' · ')}에 보스 ${LOOTDG.bossN}마리씩</small></h4>${tl}</div>
       <label class="ld3-auto"><input type="checkbox" id="ldAutoChk"${LDA.on ? ' checked' : ''}> 🔁 티켓을 다 쓸 때까지 자동 입장 <small>끝나면 결과를 보여 주고 ${LDA.sec}초 뒤 다음 던전으로</small></label>
-      <div class="gd2-stats"><div><small>도전</small><b>${runs}번</b></div><div><small>한 번에 최고</small><b>${S.top ? `🎁 ${S.top}개` : '-'}</b></div><div><small>모은 전리품</small><b>${S.sum ? `${S.sum.toLocaleString()}개` : '-'}</b></div></div>`,
+      <div class="gd2-stats"><div><small>도전</small><b>${runs}번</b></div><div><small>한 번에 최고</small><b>${S.top ? `🎁 ${S.top}개` : '-'}</b></div><div><small>모은 전리품</small><b>${S.sum ? `${S.sum.toLocaleString()}개` : '-'}</b></div></div>
+      ${(L => L ? `<div class="ld3-sw">⚡ <b>소탕</b> = 티켓 1장으로 바로 끝, 직접 깬 최근 판 보상의 <b>3분의 2</b><small>최근 판: ✨ ${fmtExp(L.exp)} · ${goldTxt(L.gold)} · 🎁 ${Object.values(L.m || {}).reduce((a, q) => a + q, 0)}개</small></div>` : '<div class="ld3-sw off">⚡ 소탕은 한 번 직접 깨면 열려요 (최근 판 보상의 3분의 2)</div>')(LIFE()?.ldLast)}`,
     help: `사냥터 하나가 무작위로 정해지고, 그 사냥터 몬스터가 모두 섞여 나와요. 몬스터 수는 사냥터와 같아요 (향로를 올렸으면 그만큼 많아요).<br>전리품은 잡는 동안 바로 재료 가방에 들어가요. ${sec / 60}분이 지나면 일반 몬스터는 더 안 나오고, 남은 보스를 다 잡으면 끝나요. 중간에 나가기도 돼요 (그때까지 얻은 것은 그대로).<br>🎫 티켓: 매일 0시 ${GOLD_DG.tickets}장 충전 (최대 ${GOLD_DG.tixMax}장) · 사냥 중에 가끔 · 분수의 「던전 티켓」`,
-    foot: bbtn('go', '⚔️ 입장', left ? `티켓 1장 · 남은 ${left}장` : '내일 다시 와요', { main: true, wide: true, dis: !left }) },
+    foot: `<div class="bs-two">${bbtn('sweep', '⚡ 소탕', LIFE()?.ldLast ? '최근 판의 3분의 2' : '먼저 직접 깨요', { dis: !left || !LIFE()?.ldLast })}${bbtn('go', '⚔️ 입장', left ? `티켓 1장 · 남은 ${left}장` : '내일 다시 와요', { main: true, dis: !left })}</div>` },
     async x => {
       if (x === 'back') return dgSelect(b, true);
+      if (x === 'sweep') {   /* 2026-12-14 민들래 건의: ⚡ 전리품 던전 소탕 */
+        const L = LIFE()?.ldLast; if (!L) return;
+        if (!await ask(`티켓 1장으로 바로 끝내고, 최근 판 보상의 3분의 2를 받아요\n최근 판: 경험치 ${fmtExp(L.exp)} · 골드 ${L.gold.toLocaleString()} · 전리품 ${Object.values(L.m || {}).reduce((a, q) => a + q, 0)}개`, { title: '⚡ 전리품 던전 소탕', ok: '소탕하기' })) return;
+        const j = await act('/api/ldg/sweep', {}); if (!j?.ldgSweep) return; const s = j.ldgSweep, M = Object.entries(s.m || {});
+        sfx('coin'); logAct(`전리품 던전 소탕 +${s.gold.toLocaleString()}G · 전리품 ${s.n}개`);
+        openModal(`<h3>⚡ 전리품 던전 소탕</h3><div class="ldg-sw-r"><span>✨ 경험치 <b>+${fmtExp(s.exp)}</b></span><span>${goldTxt(s.gold)}</span></div><div class="bs-sec">얻은 전리품</div><div class="ldg-got">${M.length ? M.map(([k, q]) => `<span>${matImg(k, 'hl-ic')}${esc(MAT_BY[k]?.n || k)} <b>×${q}</b></span>`).join('') : '<small>이번엔 전리품이 없었어요</small>'}</div><p class="muted">남은 티켓 ${s.left}장</p><div class="actions"><button class="btn main" data-x="ldsw-ok">확인</button></div>`);
+        $('#modal [data-x="ldsw-ok"]').onclick = () => { closeModal(); ldgSheet(b); }; return;
+      }
       if (x === 'tixreset') { const j = await act('/api/admin/cheat', { k: 'gdg', n: 0 }); if (j) { toast('🧪 던전 티켓을 채웠어요'); reopen?.(); } return; }
       if (x === 'go') { ldAutoSet(!!$('#ldAutoChk')?.checked); await ldGo(); }
     }, keep);
@@ -15936,7 +15959,7 @@ function manualHunt(dt, D) {
 }
 $('#hbSetBtn').onclick = () => { const st = $('#hbSet'); st.hidden = !st.hidden; $('#huntBox').classList.toggle('setop', !st.hidden); $('#hbSetBtn').textContent = st.hidden ? '⚙ 전투 설정' : '설정 닫기'; try { localStorage.setItem('cbt-hbset', st.hidden ? '0' : '1'); } catch {} };   // 2026-12-02 새 현황판: 자동 전투 · 강한 보스 스위치는 여기 안에
 $('#hbMan').onchange = e => setManual(!e.target.checked);   // 2026-11-26 사용자: '자동 전투' 체크 (끄면 수동)
-$('#raidAuto').onchange = e => { if (!RD) return; RD.man = !e.target.checked; e.target.blur(); document.body.classList.toggle('raid-man', RD.man); RD.goal = null; toast(RD.man ? (PC_KEYS ? `🎮 수동 전투: 화살표 이동 · ${KN('atk')} 공격 (꾹 누르면 계속)` : '🎮 수동 전투: 끌어서 이동 · 공격 버튼으로 공격') : '🤖 자동 전투로 바꿨어요'); };
+$('#raidAuto').onchange = e => { if (!RD) return; RD.man = !e.target.checked; e.target.blur(); document.body.classList.toggle('raid-man', RD.man); RD.goal = null; toast(RD.man ? (PC_KEYS ? `🎮 수동 전투: 화살표 이동 · ${KN('atk')} 공격 (꾹 누르면 계속)` : '🎮 수동 전투: 끌어서 이동 · 공격 버튼으로 공격') : '🤖 자동 전투: 가까이 가면 공격 · 스킬은 자동, 이동은 직접'); };
 $('#hbBossF').onchange = async e => { const on = e.target.checked; e.target.blur(); try { took(await api('/api/hunt/bossf', { on: on ? 1 : 0 })); toast(on ? '💀 이제 강한 보스와도 싸워요. 지면 쓰러져요' : '👑 질 것 같은 보스는 피해요 (손해 없음)'); } catch (er) { e.target.checked = !on; toast(er.message); } };
 function huntZ() {
   if (HT.dying || me.hp <= 0) return;
@@ -19926,7 +19949,7 @@ async function gpAct(sub, x) {
   if (did) emote(me, '🎉'); back();
 }
 // 무기 · 방어구 3열
-const ACC_S = { atkP: '공·마', hpP: '체력', defP: '방어', crit: '치명', bossP: '보스', expP: '경험', goldP: '골드', spdP: '이속', fishP: '물고기값', farmP: '작물값', lucky: '대박', lxAll: '생활경험', fishSpd: '낚시속도', woodSpd: '벌목속도', mineSpd: '채광속도', growSpd: '성장속도', furnSpd: '가구제작', accSpd: '장신구제작', cookSpd: '요리제작', lootP: '전리품' };   // 2026-12-05 사용자: 장신구 가방 카드도 옵션 바로
+const ACC_S = { atkP: '공·마', hpP: '체력', defP: '방어', crit: '치명', critD: '치피', bossP: '보스', expP: '경험', goldP: '골드', spdP: '이속', fishP: '물고기값', farmP: '작물값', lucky: '대박', lxAll: '생활경험', fishSpd: '낚시속도', woodSpd: '벌목속도', mineSpd: '채광속도', growSpd: '성장속도', furnSpd: '가구제작', accSpd: '장신구제작', cookSpd: '요리제작', lootP: '전리품' };   // 2026-12-05 사용자: 장신구 가방 카드도 옵션 바로
 const OPT_S = { atkP: '공·마', crit: '치명', critD: '치피', aspd: '공속', sp: '필살', bossP: '보스', steal: '흡혈', goldP: '골드', expP: '경험', hpP: '체력', defP: '물방', mdefP: '마방', eva: '회피', regen: '회복', potP: '물약', spdP: '이속' };   // 가방 카드용 짧은 옵션 이름
 const gbChip = it => `<i class="gb-q gb-qs" style="--qc:${GRADES[it.g].c}" title="${it.st}단계 ${GRADES[it.g].n}"><b>${it.st}</b>${GRADES[it.g].n}</i>`;   // 2026-12-05 사용자: 단계 + 등급 한 칩 (9 신화)
 const gbMain = (it, slot = it.slot) => { const x = itemStats(it, me.enh?.[slot] || 0); return x.atk ?? x.def ?? 0; };
@@ -20286,7 +20309,7 @@ function openLifeBag(tab = LB.tab, keep) {
     if (!all.length) return devL('furn') + head('🪑', '가구', '0', '개') + none('가구가 없어요 · 🔨 종합 공방 → 가구 제작에서 만들어요');
     const canDm = all.some(DM_OK), n2 = LB.dm.size;
     const dmBtn = canDm && !LB.dmOn ? `<button type="button" class="lb3-dmb" data-x="dmon">🔨 분해</button>` : '';
-    const dmBar = LB.dmOn ? `<div class="lb3-dmbar"><div><b>🔨 분해할 가구 고르기</b><small>${n2 ? `${n2}개 골랐어요` : '가방 · 보관함 가구를 눌러 골라요'}</small></div><span><button type="button" class="lb3-mini" data-x="dmall">모두</button><button type="button" class="lb3-mini" data-x="dmx">취소</button><button type="button" class="lb3-dmgo" data-x="dmgo"${n2 ? '' : ' disabled'}>분해 ${n2 || ''}</button></span></div>` : '';
+    const dmBar = LB.dmOn ? `<div class="lb3-dmbar"><div><b>🔨 분해할 가구 고르기</b><small>${n2 ? `${n2}개 골랐어요` : '가방 · 보관함 가구를 눌러 골라요'}</small></div><span><button type="button" class="lb3-mini" data-x="dmall">모두</button><button type="button" class="lb3-mini" data-x="dmx">취소</button><button type="button" class="lb3-dmgo" data-x="dmgo"${n2 ? '' : ' disabled'}>분해 ${n2 || ''}</button></span>${(() => { const ok = all.filter(DM_OK), qs = Object.keys(QCOL).filter(q => ok.some(x => (x.data?.q || 'normal') === q)); return qs.length ? `<div class="lb3-dmq"><small>품질로 고르기</small>${qs.map(q => { const L = ok.filter(x => (x.data?.q || 'normal') === q), on = L.every(x => LB.dm.has(x.uuid)); return `<button type="button" class="lb3-mini${on ? ' on' : ''}" data-x="dmq:${q}" style="--qc:${QCOL[q]}">${QUAL_BY[q]?.n || q} ${L.length}</button>`; }).join('')}</div>` : ''; })()}</div>` : '';   /* 2026-12-14 꼬마리븐 건의: 품질별로 한꺼번에 고르기 (다시 누르면 빼기) */
     const row = x => { const F = FURN_BY_H[x.tpl] || {}, q = x.data?.q || 'normal', dm = LB.dmOn && DM_OK(x), on = dm && LB.dm.has(x.uuid), open = !LB.dmOn && x.uuid === selK, fx = furnOptTxt(x), qn = QUAL_BY[q]?.n || '';
       return `<div class="lb3-fr fu${open ? ' open' : ''}${on ? ' pick' : ''}${LB.dmOn && !dm ? ' off' : ''}" role="button" tabindex="0" data-x="${LB.dmOn ? (dm ? `dms:${x.uuid}` : '') : `lbsel:${x.uuid}`}" data-s="${sk((F.n || x.tpl) + ' ' + qn + ' ' + fx)}" style="--ac:${QCOL[q]}"><span class="lb3-fri">${crIcon(x.tpl, 'mt-ic')}</span>
         <div class="lb3-frt"><div class="lb3-frn"><b>${esc(F.n || x.tpl)}</b><i class="lb3-gr">${qn}</i><small>${F.w || 1}×${F.h || 1}칸</small></div>${fx ? `<span class="lb3-fx"><i>${esc(fx)}</i></span>` : '<span class="lb3-desc">효과 없음</span>'}</div>
@@ -20387,6 +20410,7 @@ function openLifeBag(tab = LB.tab, keep) {
       if (a === 'mti') { const id = x.slice(4), m = MAT_BY[id], q = RES[id] ? L.res?.[id] || 0 : matQty(me, id); if (m || RES[id]) toast(`${RES[id]?.n || m.n} · ${fmtN(q)}개${m?.v ? ` · 기준 가치 🪙 ${fmtN(m.v)}` : ''}${RES[id] ? ' · 집 짓기 · 공동 건설 · 가공' : m?.type ? ` · ${m.type}` : ''}`); return; }
       if (a === 'dmon') { LB.dmOn = 1; LB.dm.clear(); return openLifeBag(LB.tab, true); } if (a === 'dmx') { LB.dmOn = 0; LB.dm.clear(); return openLifeBag(LB.tab, true); }
       if (a === 'dms') { LB.dm.has(v) ? LB.dm.delete(v) : LB.dm.add(v); return openLifeBag(LB.tab, true); }
+      if (a === 'dmq') { const L = (CRS.furn || []).filter(x => DM_OK(x) && (x.data?.q || 'normal') === v), on = L.every(x => LB.dm.has(x.uuid)); for (const x of L) on ? LB.dm.delete(x.uuid) : LB.dm.add(x.uuid); return openLifeBag(LB.tab, true); }   // 2026-12-14 품질로 고르기
       if (a === 'dmall') { const all = (LB.tab === 'acc' ? CRS.acc?.items : CRS.furn) || []; for (const it of all) if (DM_OK(it)) LB.dm.add(it.uuid); return openLifeBag(LB.tab, true); }
       if (a === 'dmgo') { const us = [...LB.dm]; if (!us.length) return;   /* 2026-12-06 사용자: 100개가 넘으면 100개씩 나눠 보냄 */ if (!await ask(`고른 ${LB.tab === 'acc' ? '장신구' : '가구'} ${us.length}개를 분해할까요? 넣은 재료를 조금(${Math.round(CRAFT_C.salvage * 100)}%, 1개짜리는 0) 돌려받아요. 되돌릴 수 없어요.`, { title: '🔨 분해하기', ok: '분해', danger: 1 })) return;
         let j = null; const sum = { n: 0, back: {} }; for (let i = 0; i < us.length; i += 100) { const r = await act('/api/acc/dismantle', { uuids: us.slice(i, i + 100) }); if (!r) break; j = sum; sum.n += r.n || 0; for (const [id, q] of Object.entries(r.back || {})) sum.back[id] = (sum.back[id] || 0) + q; } if (!j) return; LB.dm.clear(); LB.dmOn = 0; CRS.acc = CRS.furn = undefined; const bk = Object.entries(j.back || {}).filter(([, q]) => q > 0);
@@ -20933,7 +20957,7 @@ const crTime = s => (s >= 3600 ? `${Math.floor(s / 3600)}시간 ${Math.floor(s %
 async function crLoadAcc() { const j = await api('/api/acc').catch(e => ({ err: e.message })); CRS.furn = (j.items || []).filter(x => FURN_BY_H[x.tpl]); CRS.acc = j.items ? { ...j, items: j.items.filter(x => !FURN_BY_H[x.tpl] && !/^(ld_|lg[fc]_)/.test(x.tpl)) } : j; }   // 2026-11-25 가구는 장신구 창에서 뺌 (같은 mk_items)
 // ── 2026-11-25 사용자: 공방 · 세공소 창 새 디자인. 창 크기 고정(.bs.cf) · 가공/제작 = 왼쪽 목록 + 오른쪽 상세 · 대기열 = 세로 작업 목록 · 내 장신구 = 장착 칸 / 적용 효과 / 가방 그리드 + 상세 · 비교
 // 게임 규칙(제작법 · 확률 · 값 · 저장)은 그대로, 화면만. 공방 · 세공소는 대기열이 따로 (cqView(me, now, 건물))
-const DM_OK = x => x.state === 'bag' || x.state === 'stored', dmVisible = () => [...document.querySelectorAll('.cf-grid [data-x^="adt:"]:not([disabled])')].map(b => b.dataset.x.slice(4));
+const DM_OK = x => (x.state === 'bag' || x.state === 'stored') && !x.data?.lock,   /* 2026-12-14 잠긴 장신구는 분해 목록에서 빠짐 */ dmVisible = () => [...document.querySelectorAll('.cf-grid [data-x^="adt:"]:not([disabled])')].map(b => b.dataset.x.slice(4));
 const CF = { q: '', can: false, sc: {}, mdet: false, foc: null, acc: { part: 'all', q: '', opt: '', sort: 'new', sel: '', dm: false, ds: new Set() } };   /* dm · ds = 2026-11-30 여러 개 분해 */
 const SLOT_NM = { ring: '반지', neck: '목걸이', ear: '귀걸이', brace: '팔찌' }, ACC_FOCUS = { balanced: '균형형', combat: '전투형', life: '생활형' };
 const nf = v => Math.round(v || 0).toLocaleString(), man = v => (v >= 1e8 ? `${+(v / 1e8).toFixed(v % 1e8 ? 1 : 0)}억` : v >= 1e4 ? `${+(v / 1e4).toFixed(v % 1e4 && v < 1e5 ? 1 : 0)}만` : nf(v)), hhmm = t => { const d = new Date(t); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
@@ -21032,7 +21056,9 @@ function cfAccDet(it, items) {
     const pw = C.pow ? `<div class="jw-pw"><span>전투력</span><b>${nf(C.pow[0])}</b><i>→</i><b class="${C.pow[1] > C.pow[0] ? 'up' : C.pow[1] < C.pow[0] ? 'dn' : ''}">${nf(C.pow[1])}</b>${C.hp && C.hp[0] !== C.hp[1] ? `<span>최대 체력</span><b>${nf(C.hp[0])}</b><i>→</i><b class="${C.hp[1] > C.hp[0] ? 'up' : 'dn'}">${nf(C.hp[1])}</b>` : ''}</div>` : '';
     cmp = `${full ? `<section><h5>바꿀 칸 고르기 <small>${SLOT_NM[t]} 칸이 꽉 찼어요</small></h5><div class="cf-swap">${LS.map(x => { const e = items.find(y => y.uuid === x); return e ? `<button type="button" class="cf-slot eq${x === sw ? ' on' : ''}" style="--qc:${QCOL[e.data.q]}" data-x="asw:${x}" title="${esc(ACC_BY_C[e.tpl]?.n || '')}">${accImg(e.tpl, 'cf-si')}</button>` : ''; }).join('')}</div></section>` : ''}
       <section><h5>${mode === 'eq' ? '장착 시 효과 변화' : '해제 시 효과 변화'}${C.o ? ` <small>${esc(ACC_BY_C[C.o.tpl]?.n || '')}와 바꿈</small>` : ''}</h5>${C.rows.length ? C.rows.map(card).join('') : '<p class="cf-hint">비교할 옵션이 없어요</p>'}${pw}</section>`; }
-  const btns = st === 'bag' ? `<button type="button" class="jw-go" data-x="aeq:${it.uuid}${sw ? ':' + sw : ''}">${sw ? '바꿔 끼기' : '장착하기'}</button><button type="button" class="jw-sub jw-ic" data-x="ads:${it.uuid}" title="분해">🔨<small>분해</small></button>` : st === 'equip' ? `<button type="button" class="jw-go" data-x="aun:${it.uuid}">해제하기</button>` : st === 'stored' ? `<button type="button" class="jw-go" data-x="atk:${it.uuid}">가방으로</button><button type="button" class="jw-sub jw-ic" data-x="ads:${it.uuid}" title="분해">🔨<small>분해</small></button>` : `<p class="cf-hint">${ST[st] || st}에 있어서 여기서는 바꿀 수 없어요</p>`;
+  const lk = !!it.data?.lock, dsB = lk ? '' : `<button type="button" class="jw-sub jw-ic" data-x="ads:${it.uuid}" title="분해">🔨<small>분해</small></button>`;   /* 2026-12-14 스드1 건의: 잠긴 것은 분해 버튼 없음 */
+  const lockB = ['bag', 'equip', 'stored'].includes(st) ? `<button type="button" class="jw-sub jw-ic jw-lk${lk ? ' on' : ''}" data-x="alk:${it.uuid}" title="${lk ? '잠금 풀기' : '잠그면 분해 · 연장 재료 · 경매장 팔기에서 빠져요'}">${lk ? '🔐' : '🔓'}<small>${lk ? '잠김' : '잠금'}</small></button>` : '';
+  const btns = st === 'bag' ? `<button type="button" class="jw-go" data-x="aeq:${it.uuid}${sw ? ':' + sw : ''}">${sw ? '바꿔 끼기' : '장착하기'}</button>${dsB}` : st === 'equip' ? `<button type="button" class="jw-go" data-x="aun:${it.uuid}">해제하기</button>` : st === 'stored' ? `<button type="button" class="jw-go" data-x="atk:${it.uuid}">가방으로</button>${dsB}` : `<p class="cf-hint">${ST[st] || st}에 있어서 여기서는 바꿀 수 없어요</p>`;
   const bragB = `<button type="button" class="jw-sub jw-ic" data-x="abrag:${it.uuid}" title="채팅에 자랑하기">💬<small>자랑</small></button>`;
   const worn = accWorn(it.data), extOk = ['bag', 'equip', 'stored'].includes(st) && (it.data.ex || 0) < Date.now() + (ACC_EXT_MAX - 1) * WEAR_DAY, same = items.filter(x => x.tpl === it.tpl && x.uuid !== it.uuid && x.state === 'bag' && !x.data.lock).length;
   const extB = extOk ? `<button type="button" class="jw-sub jw-ic${same ? '' : ' off'}" data-x="aext:${it.uuid}" title="${same ? `같은 장신구 1개를 써서 ${ACC_EXT_DAYS}일 연장 (${same}개 있음)` : '같은 장신구가 하나 더 있어야 연장할 수 있어요'}">⏳<small>+${ACC_EXT_DAYS}일</small></button>` : '';   // 2026-12-09 사용자: 같은 종류 하나를 써서 7일 (남은 기간 최대 28일)   // 2026-12-06 사용자: 가방 장신구에도 자랑하기
@@ -21042,7 +21068,7 @@ function cfAccDet(it, items) {
     <section class="jw-opt"><h5>장신구 옵션</h5>${accOptsOf(it.data).length ? `<div class="jw-og">${accOptsOf(it.data).map(o => `<div class="jw-or"><span>${esc(ACC_OPT[o.k]?.n || o.k)}</span><b>+${fq(o.v)}${u(o.k)}</b></div>`).join('')}</div>` : '<p class="cf-hint">옵션 없음</p>'}</section>
     ${cmp}
     <dl class="jw-kv"><dt>기준 가치</dt><dd>${nf(accV(it))} G</dd><dt>제작자</dt><dd>${esc(it.data.maker || '-')}</dd><dt>출처</dt><dd>${JW_SRC(it)}</dd></dl></div>
-    <footer class="jw-df">${btns}${extB}${bragB}</footer>`;
+    <footer class="jw-df">${btns}${lockB}${extB}${bragB}</footer>`;
 }
 // 적용 효과 전체 (팝업)
 function jwFxPop() {
@@ -21071,14 +21097,14 @@ function cfAccBody() {
   const dmFoot = F.dm ? (() => { const L = bag.filter(DM_OK), pick = items.filter(x => F.ds.has(x.uuid) && DM_OK(x)), back = {}; for (const x of pick) for (const [id, q] of salvageOf(x.data.r || RECIPES.find(r => r.out === x.tpl)?.id)) back[id] = (back[id] || 0) + q;
     return `<div class="jw-bf dm"><div class="jw-dmi"><b>${pick.length}개 선택</b><small>${Object.entries(back).map(([id, q]) => `${crName(id)} ${nf(q)}`).join(' · ') || '돌려받는 재료 없음'}</small></div><button type="button" class="cf-btn sm" data-x="adall">${L.length && L.every(x => F.ds.has(x.uuid)) ? '선택 해제' : `보이는 것 모두 (${L.length})`}</button><button type="button" class="cf-btn sm" data-x="adm">취소</button><button type="button" class="cf-btn sm main" data-x="adgo"${pick.length ? '' : ' disabled'}>🔨 분해</button></div>`; })()
     : `<div class="jw-bf"><span>${nf(bag.length)}개 표시 중</span><button type="button" class="cf-btn sm" data-x="adm"${owned.some(DM_OK) ? '' : ' disabled'}>일괄 분해</button></div>`;
-  return `<div class="jw-acc${sel && !F.dm ? ' has-sel' : ''}">
+  return `<div class="jw-acc${sel && !F.dm ? ' has-sel' : ''}" data-sc="aw">
     <div class="jw-col jw-eq" data-sc="al"><div class="jw-h"><h5>장착 중</h5><span class="jw-n"><b>${nEq}</b> / ${nMax}</span></div>
       ${grp('ring')}<div class="jw-gr">${grp('neck')}${grp('ear')}${grp('brace')}</div>
       <div class="jw-fxs"><div class="jw-h"><h5>적용 효과</h5><span class="jw-n">${fxs.length}종</span></div>${fxs.length ? fxs.slice(0, 4).map(fxRow).join('') + (fxs.length > 4 ? `<p class="cf-hint">외 ${fxs.length - 4}종</p>` : '') : '<p class="cf-hint">장착하면 옵션별 적용값이 보여요</p>'}<button type="button" class="jw-all" data-x="afx">전체 효과 보기</button></div></div>
     <div class="jw-col jw-bag"><div class="jw-h"><h5>장신구 가방</h5><span class="jw-n${fullBag ? ' full' : ''}"><b>${nBag}</b> / ${A.bag}${fullBag ? ' · 가득 참' : ''}</span></div>
       <div class="cf-chips">${[['all', '전체'], ...Object.entries(SLOT_NM)].map(([k, t]) => `<button type="button" class="${F.part === k ? 'on' : ''}" data-x="apart:${k}">${t}</button>`).join('')}</div>
       <div class="jw-flt"><select class="cf-in" data-cfin="aq"><option value="">모든 품질</option>${QR.map(q => `<option value="${q}"${F.q === q ? ' selected' : ''}>${QUAL_BY[q].n}</option>`).join('')}</select><input type="search" class="cf-in" data-cfin="aopt" placeholder="옵션 검색" value="${esc(F.opt)}" autocomplete="off"><select class="cf-in" data-cfin="asort"><option value="new"${F.sort === 'new' ? ' selected' : ''}>최근 순</option><option value="q"${F.sort === 'q' ? ' selected' : ''}>품질 순</option><option value="v"${F.sort === 'v' ? ' selected' : ''}>가치 순</option></select></div>
-      ${bag.length ? `<div class="cf-grid jw-grid gb-grid" data-sc="ag">${bag.map(x => `<button type="button" class="cf-cell gb-cell${accWorn(x.data) ? ' worn' : ''}${F.dm ? (F.ds.has(x.uuid) ? ' dsel' : '') : F.sel === x.uuid ? ' on' : ''}${F.dm && !DM_OK(x) ? ' dno' : ''}" style="--qc:${QCOL[x.data.q]}" data-x="${F.dm ? 'adt' : 'asel'}:${x.uuid}"${F.dm && !DM_OK(x) ? ' disabled' : ''} data-au="${x.uuid}"${!F.dm && x.state === 'bag' ? ' data-drag="b"' : ''}><span class="gb-hd"><span class="gb-ci">${accImg(x.tpl, 'cf-si')}${x.state !== 'bag' ? `<em>${{ stored: '보관', listed: '매물', mail: '정산' }[x.state] || ''}</em>` : ''}${x.data.bd ? '<i class="cf-bd" title="귀속">🔒</i>' : ''}</span><span class="gb-top"><i class="gb-q" style="--qc:${QCOL[x.data.q]}">${QUAL_BY[x.data.q]?.n || ''}</i><em class="gb-v gb-an">${esc(ACC_BY_C[x.tpl]?.n || x.tpl)}</em></span></span><span class="gb-cx">${accOptsOf(x.data).map(o => `<small>${ACC_S[o.k] || ACC_OPT[o.k]?.n || o.k} <b>+${tz(o.v, 2)}${(ACC_OPT[o.k]?.unit || '').replace('%p', '%')}</b></small>`).join('') || '<small class="gb-no">옵션 없음</small>'}</span>${F.dm && F.ds.has(x.uuid) ? '<i class="cf-dck">✓</i>' : ''}</button>`).join('')}</div>` : empty}
+      ${bag.length ? `<div class="cf-grid jw-grid gb-grid" data-sc="ag">${bag.map(x => `<button type="button" class="cf-cell gb-cell${accWorn(x.data) ? ' worn' : ''}${F.dm ? (F.ds.has(x.uuid) ? ' dsel' : '') : F.sel === x.uuid ? ' on' : ''}${F.dm && !DM_OK(x) ? ' dno' : ''}" style="--qc:${QCOL[x.data.q]}" data-x="${F.dm ? 'adt' : 'asel'}:${x.uuid}"${F.dm && !DM_OK(x) ? ' disabled' : ''} data-au="${x.uuid}"${!F.dm && x.state === 'bag' ? ' data-drag="b"' : ''}><span class="gb-hd"><span class="gb-ci">${accImg(x.tpl, 'cf-si')}${x.data?.lock ? '<i class="jw-lki" title="잠김">🔐</i>' : ''}${x.state !== 'bag' ? `<em>${{ stored: '보관', listed: '매물', mail: '정산' }[x.state] || ''}</em>` : ''}${x.data.bd ? '<i class="cf-bd" title="귀속">🔒</i>' : ''}</span><span class="gb-top"><i class="gb-q" style="--qc:${QCOL[x.data.q]}">${QUAL_BY[x.data.q]?.n || ''}</i><em class="gb-v gb-an">${esc(ACC_BY_C[x.tpl]?.n || x.tpl)}</em></span></span><span class="gb-cx">${accOptsOf(x.data).map(o => `<small${opt && accOptText(o).includes(opt) ? ' class="hit"' : ''}>${ACC_S[o.k] || ACC_OPT[o.k]?.n || o.k} <b>+${tz(o.v, 2)}${(ACC_OPT[o.k]?.unit || '').replace('%p', '%')}</b></small>`).join('') || '<small class="gb-no">옵션 없음</small>'}</span>${F.dm && F.ds.has(x.uuid) ? '<i class="cf-dck">✓</i>' : ''}</button>`).join('')}</div>` : empty}
       ${dmFoot}</div>
     <div class="jw-col jw-det">${cfAccDet(F.dm ? null : sel, items)}</div></div>`;
 }
@@ -21097,6 +21123,7 @@ async function cfAccAct(x) {
 돌려받는 재료: ${Object.entries(back).map(([id, q]) => `${crName(id)} ${q}`).join(' · ') || '없음'}
 (넣은 재료의 ${Math.round(CRAFT_C.salvage * 100)}%, 제작비 · 품질 · 옵션은 돌려받지 않아요. 되돌릴 수 없어요)`, { title: '🔨 분해', ok: '분해하기', danger: true })) return;
     const j = await act('/api/acc/dismantle', { uuids: pick.map(it => it.uuid) }); if (j) { toast(`🔨 ${j.n || pick.length}개 분해했어요 ${Object.entries(j.back || {}).map(([id, q]) => `${crName(id)} +${q}`).join(' · ')}`); CF.acc.ds.clear(); CF.acc.dm = false; CRS.acc = null; } return reopen?.(); }
+  if (a === 'alk') { const j = await act('/api/acc/lock', { uuid: v }); if (j?.accLock) { const it = (CRS.acc?.items || []).find(y => y.uuid === v); if (it) { if (j.accLock.lock) it.data.lock = 1; else delete it.data.lock; } CF.acc.ds.delete(v); toast(j.accLock.lock ? '🔒 잠갔어요 · 분해 · 연장 재료 · 경매장 팔기에서 빠져요' : '🔓 잠금을 풀었어요'); } return reopen?.(); }   // 2026-12-14 장신구 잠금
   if (a === 'asw') { CF.acc.sw = v; return reopen?.(); }
   if (x === 'afx') return jwFxPop();   // 2026-11-30 전체 효과 · 상한 팝업
   if (x === 'areset') { Object.assign(CF.acc, { part: 'all', q: '', opt: '', sort: 'new' }); return reopen?.(); }
@@ -21357,7 +21384,7 @@ function rsDetail(b, r, st, verb) {
   const why = !open ? `${LIFE_INFO[recSk(r)].n} Lv.${r.min}부터 만들 수 있어요` : short.length ? short.map(x => `${crName(x.id)} ${nf(x.need - x.have)}${x.id === 'gold' ? ' G' : '개'}`).join(', ') + ' 부족' : '';
   const more = O ? '' : `<details class="rs-more"><summary>경제 정보 ›</summary><dl class="cf-kv sm"><dt>기준 원가</dt><dd>${nf(B)} G</dd><dt>결과물 기준 가치</dt><dd>${nf((MAT_BY[r.out]?.v || 0) * r.qty)} G</dd><dt>경매장 24시간 판매</dt><dd>${s.s ? `${nf(s.s.q)}개` : '-'}</dd><dt>지금 매물</dt><dd>${s.o ? `${nf(s.o.q)}개 · 최저 ${nf(s.o.lo)} G` : '-'}</dd></dl></details>`;
   return `<div class="rs-card rs-menu" data-sc="rsm-${r.id}"><button type="button" class="cf-back" data-x="cback">← 목록</button>
-    <div class="rs-hero">${crIcon(r.out, 'rs-big')}<div><h4>${esc(r.n)}</h4>${r.acc ? `<span class="rs-tier" title="이 장신구에 붙는 옵션 수치 배율 (같은 장신구면 어떤 제작법이든 같아요)">옵션 수치 ×${ACC_TIER_MUL[ACC_TIER[r.out] || 1] || 1}</span>` : ''}<p>${cfDesc(r)}</p></div></div>
+    <div class="rs-hero">${crIcon(r.out, 'rs-big')}<div><h4>${esc(r.n)}</h4>${r.acc ? `<span class="rs-tier" title="이 장신구에 붙는 옵션 수치 배율 (같은 장신구면 어떤 제작법이든 같아요)">옵션 수치 ×${ACC_TIER_MUL[ACC_TIER[r.out] || 1] || 1}</span>` : ''}${r.furn && FURN_BY_H[r.out] ? `<span class="rs-tier" title="효과는 무작위 1가지. 값 = 효과 기준값 × 이 세기 × 굴림(±20%) × 품질 (같은 가구면 어떤 제작법이든 같아요)">효과 세기 ×${Math.round(furnFrac(FURN_BY_H[r.out]) * 100) / 10}</span>` : ''}<p>${cfDesc(r)}</p></div></div>
     <h6>필요 재료</h6><div class="rs-mats">${mats.map(x => `<div class="${x.have < x.need ? 'no' : ''}">${crIcon(x.id, 'rs-mi')}<span>${crName(x.id)}</span><b>${nf(x.have)} / ${nf(x.need)}</b></div>`).join('')}</div>
     <div class="rs-qty"><span>${r.qty > 1 ? '횟수' : '수량'}</span><button type="button" class="cf-step" data-x="cn:-1"${N <= 1 ? ' disabled' : ''} aria-label="하나 줄이기">−</button><input type="number" class="cf-n" inputmode="numeric" min="1" max="${QM}" value="${N}" data-cfin="n" aria-label="수량"><button type="button" class="cf-step" data-x="cn:1"${N >= QM ? ' disabled' : ''} aria-label="하나 늘리기">+</button><button type="button" class="rs-q" data-x="cn:5">+5</button><button type="button" class="rs-q" data-x="cn:max"${mx ? '' : ' disabled'}>최대</button>${more}</div>
     <div class="rs-cost"><span><small>총 비용</small><b class="${gold.have < gold.need ? 'no' : ''}">${nf(gold.need)} G</b></span><span><small>총 시간</small><b>${crTime(Math.round(r.sec * N * tm))}</b>${tm < 1 ? `<i>−${Math.round((1 - tm) * 100)}%</i>` : ''}</span></div>
@@ -21386,7 +21413,7 @@ const LDS = { s: [null, null], pk: -1, busy: 0, dex: '', df: 'all' };
 const ldImg = (d, cls = 'ld-im') => `<img class="${cls}" src="assets/img/town/item-ld_${d.img}.webp?v=__BUILD__" alt="" onerror="this.outerHTML='${d.i}'">`;   // 사용자 그림 (없으면 이모지)
 const ldIngPic = (id, cls) => (id[0] === 'f' ? fishPic(FISH_BY[id], cls) : cropPic(CROP_BY[id], cls));
 const ldIngN = id => (id[0] === 'f' ? FISH_BY[id] : CROP_BY[id])?.n || id;
-const ldOptHtml = o => (o || []).map(([k, v, q]) => { const [g, col] = ldGrade(q ?? .5); return `<span class="ld-op" style="--gc:${col}">${FX_N[k]?.[0] || k} +${fq(v)}${FX_N[k]?.[1] || ''}<i>${g}</i></span>`; }).join('');
+const ldOptHtml = o => (o || []).map(gmNorm).map(([k, v, q]) => {   /* 2026-12-14 예전 치명타 확률 → 치명타 피해로 보여 줌 */ const [g, col] = ldGrade(q ?? .5); return `<span class="ld-op" style="--gc:${col}">${FX_N[k]?.[0] || k} +${fq(v)}${FX_N[k]?.[1] || ''}<i>${g}</i></span>`; }).join('');
 const ldItems = () => { const L = me.life || {}; return [...(L.fbag || []).filter(x => FISH_BY[x.id]?.grade === 'legend').map(x => ({ t: 'f', k: x.k, id: x.id, p: x.p, sz: `${x.len}cm` })),
   ...(L.farm?.bag || []).filter(x => CROP_BY[x.id]?.grade === 'legend').map(x => ({ t: 'c', k: x.k, id: x.id, p: x.p, sz: cropW(x.g) }))].filter(x => LD_ING[x.id]).sort((a, b) => b.p - a.p); };
 const ldKeyOf = x => `${x.t}-${x.k}`;
@@ -21520,7 +21547,7 @@ function prepAlbaBody(b) {
   const same = v?.on && sig(A?.prep) === sig(sel), lg = sel.f.includes('legend') || sel.c.includes('legend');
   const row = (t, ic, nm) => `<div class="pab-row"><span class="pab-k">${ic} ${nm}</span>${PAB_G.map(([g, gn]) => { const on = sel[t].includes(g), n = Math.max(0, cntOf(t, g)); return `<button type="button" class="pab-c ${g}${on ? ' on' : ''}" data-x="pg:${t}:${g}"><b>${on ? '✓ ' : ''}${gn}</b><small>${nf(n)}개</small></button>`; }).join('')}</div>`;
   const pick = `<div class="ab-pick"><div class="ab-sec">${v ? '등급 바꾸기' : '무엇을 손질할까요?'}<small>⏱ 하나에 ${PREP_ALBA.sec}초 · 싼 것부터</small></div>
-    <div class="pab-box">${row('f', '🐟', '물고기')}${row('c', '🌾', '작물')}
+    <div class="pab-box">${row('f', '🐟', '물고기')}${row('c', '🌾', '작물')}<p class="pab-boot">👢 물고기 <b>일반</b>을 고르면 낡은 장화도 분해해서 야생 가죽으로 모아요</p>
     ${lg ? '<p class="pab-warn">⚠️ 전설도 손질해요 (되돌릴 수 없어요)</p>' : ''}
     ${v?.on ? '<p class="pab-wait">✅ 체크를 바꾸면 바로 적용돼요 · 고른 등급이 가방에 들어오면 알바가 알아서 손질해요</p>' : `<button type="button" class="ab-get pab-go" data-x="pgo"${same || !(sel.f.length || sel.c.length) ? ' disabled' : ''}>${same ? '이 등급으로 손질하는 중' : !(sel.f.length || sel.c.length) ? '손질할 등급을 골라 주세요' : total ? `🔪 맡기기 · 지금 ${nf(total)}개 (약 ${crTime(total * PREP_ALBA.sec)})` : '🔪 맡기기 · 들어오면 바로 손질'}</button>`}</div></div>`;
   return `<div class="ab-wrap${v ? ' has' : ''}" data-sc="ab-${b.id}">${v ? `<div class="ab-side"><div class="ab-sec">지금 맡긴 일</div>${now1}</div>` : ''}${pick}</div>`;
@@ -22241,7 +22268,7 @@ function took(j) {
   const lv0 = me.lv, inTown = !$('#app').hidden;
   if (j.lexp && inTown) townFloat(me.x + 18, me.y - 52, `✨ +${j.lexp.toLocaleString()}`, '#cfe6ff');   // 생활 경험치 (예전, LIFE_ON이 꺼져 있을 때)
   if (j.lx) lifeShow(j.lx, !inTown);   // 2026-11-25 생활 레벨 경험치
-  if (j.rare) { const nk = j.res === 'wood' ? 'tree' : 'rock'; if (j.rare.kind !== 'normal') sysMsg(`✨ ${NODE_NAME[nk][j.rare.kind]}에서 캤어요`); matShow(j.rare.extra ? { [j.rare.extra]: 1 } : null, inTown); }
+  if (j.rare) { const nk = j.res === 'wood' ? 'tree' : 'rock'; if (j.rare.kind !== 'normal') sysMsg(`✨ ${NODE_NAME[nk][j.rare.kind]}에서 캤어요`); matShow(j.rare.extra ? { [j.rare.extra]: j.rare.x2 ? 2 : 1 } : null, inTown); }
   { const L = [...(j.lsk || []), ...(j.hunt?.lsk || [])]; if (L.length) lskShow(L); }   // 2026-11-25 생활 도구 스킨
   if (j.pearl) matShow({ pearl: 1 }, inTown);
   if (j.fiber) matShow({ fiber: j.fiber }, inTown);
@@ -22399,7 +22426,7 @@ $('#setBtn').onclick = () => openModal(`<h3>⚙️ 설정</h3>${soundSetHtml()}$
   ${PC_KEYS ? actBtn('keys', '⌨️ 키 설정', `공격 ${KN('atk')} · 점프 ${KN('jump')}`) : ''}${actBtn('intro', '✏️ 한 줄 소개 바꾸기')}${actBtn('pw', '🔑 비밀번호 바꾸기')}${actBtn('code', '🧾 복구 코드 새로 받기', '지금 비밀번호 필요')}
   ${actBtn('blocks', '🙈 차단 목록', `${S.blocked.size}명`)}${me.admin ? actBtn('admin', '🛡️ 관리자 화면', '신고·채팅 기록·사람 찾기·공지') : ''}${actBtn('out', '🚪 로그아웃')}${actBtn('reset', '⚠️ 계정 초기화', '되돌릴 수 없어요').replace('class="btn"', 'class="btn danger"')}</div><p class="muted">닉네임: <b>${esc(me.name)}</b> · 저장은 자동으로 돼요</p><button class="close" data-close>닫기</button>`, el => { wireSizeSet(el); wireGfxSet(el); el.querySelector('.actions').addEventListener('click', e => {
   const a = e.target.closest?.('[data-a]')?.dataset.a; if (!a) return;
-  if (a === 'intro') return formSheet('✏️ 한 줄 소개', [['introNew', '한 줄 소개 (30글자까지)', 'text', me.intro]], '저장', async v => { const j = await api('/api/character', { intro: v.introNew }); applyMe(j.me); syncMe(); toast('소개를 바꿨어요'); });
+  if (a === 'intro') return formSheet('✏️ 한 줄 소개', [['introNew', '한 줄 소개 (30글자까지)', 'text', me.intro]], '저장', async v => { const j = await api('/api/character', { intro: v.introNew }); applyMe(j.me, true);   /* 2026-12-14 뿔베리 제보: 소개를 바꿔도 자리 그대로 (예전엔 서버 저장 위치로 튐 → 좁은 맵 탈출) */ syncMe(); toast('소개를 바꿨어요'); });
   if (a === 'pw') return formSheet('🔑 비밀번호 바꾸기', [['pwOld', '지금 비밀번호', 'password'], ['pwNew', '새 비밀번호 (영문+숫자 8글자 이상)', 'password'], ['pwNew2', '새 비밀번호 한 번 더', 'password']], '바꾸기', async v => {
     if (v.pwNew !== v.pwNew2) throw new Error('새 비밀번호가 서로 달라요');
     await api('/api/password', { old: v.pwOld, pw: v.pwNew }); toast('비밀번호를 바꿨어요. 다른 기기는 로그아웃됐어요');
@@ -23517,9 +23544,10 @@ const AU_SEQS = { woodonly: ['tree'], mineonly: ['rock'], tree: ['tree', 'tree',
 const auSeq = () => ['tree', 'rock', 'fish', 'sea'].filter(k => AU.pick[k]);   // 고른 일만 차례로
 const AU_FISH_EXTRA = 5000;   // 낚시만: 재사용 대기 +5초
 const AU_SAY = { tree: ['🪓 나무 하러 가 볼까?', '🌳 오늘도 벌목!'], rock: ['⛏️ 돌 캐러 가자~', '🪨 반짝이는 거 없나?'], fish: ['🎣 강에서 한 마리 낚아 볼까', '🐟 강 낚시 시간!'], sea: ['🌊 바다로 가자!', '🐚 바다 낚시 해 볼까'], walk: ['🚶 잠깐 산책~', '👋 다들 뭐 하나?'], farm: ['🌱 텃밭 좀 볼까?', '🥕 수확할 시간!'] };
-function auNode(k) {   // 다시 자란 것 중 가장 가까운 나무·바위
-  let b = null, bd = 1e9;
-  for (const n of NODES) { if (n.k !== k || n.off || AU.bad.has(n.i) || !nodeReady(n)) continue; const d = Math.hypot(n.x * T - me.x, n.y * T - me.y); if (d < bd) { bd = d; b = n; } }
+const AU_NRANK = { normal: 0, fine: 1, metal: 1, magic: 2, crystal: 2, legend: 3 };   // 2026-12-14 빈ㅡ이 건의: 자동 생활은 고급 나무 · 바위 먼저 (높은 등급 → 같으면 가까운 것)
+function auNode(k) {   // 다시 자란 것 중 등급 높은 것 → 가장 가까운 나무·바위
+  let b = null, bd = 1e9, br = -1;
+  for (const n of NODES) { if (n.k !== k || n.off || AU.bad.has(n.i) || !nodeReady(n)) continue; const r = AU_NRANK[nodeKindC(n)] || 0, d = Math.hypot(n.x * T - me.x, n.y * T - me.y); if (r > br || (r === br && d < bd)) { br = r; bd = d; b = n; } }
   return b;
 }
 // 2026-11-21 자동 낚시 자리 (사용자 요청): 강(바다) 어디든 무작위 물가 자리를 골라 그 자리에서 5번 연속 → 다음 묶음은 바다(강)의 다른 무작위 자리
@@ -23751,7 +23779,7 @@ function gatherTick(dt) {
         SV.got.exp = (SV.got.exp || 0) + (j.lx?.got || j.lexp || 0);
         if (j.rare?.extra) {
           const mats = SV.got.mat ||= {};
-          mats[j.rare.extra] = (mats[j.rare.extra] || 0) + 1;
+          mats[j.rare.extra] = (mats[j.rare.extra] || 0) + (j.rare.x2 ? 2 : 1);
         }
         return;
       }
@@ -24229,9 +24257,9 @@ async function petSheet(b, keep) {
         return `<button type="button" class="px-it${can ? '' : ' dim'}${on ? ' on' : ''}" data-x="${can ? 'use:' + I.id : 'pitinfo:' + I.id}">${on ? `<em class="px-tm">⏱ ${ptLeft(p.bf[I.bf[0]] - now)}</em>` : ''}${crIcon(I.id, 'px-ic')}<b>${I.n}</b><small>${ptItemDesc(I) || '　'}</small><span class="px-own">${I.bx ? `<u>💗+${I.bx}</u>` : ''}<s>×${nf(n)}</s></span>${fb ? '<em class="px-full">배불러요</em>' : ''}</button>`; }).join('')}</div>`).join('')}
       <p class="px-note">펫 용품은 <b>레스토랑 · 종합 공방 · 세공소</b>의 「🐾 펫 용품」 탭에서 만들어요. 포만감은 게임을 켜 둔 동안 1시간에 ${PETR.full.rate}씩 줄어요${petBuf(p, 'slow', now) ? ' (🧴 지금은 절반)' : ''}.</p>`;
   } else if (tab === 'ab') {
-    const abL = petAbLeft(p, now);   /* 2026-12-12 사용자: 능력은 24시간에 한 번만 바꿈 */
+    const abF = PETR.abFull, fuN = Math.floor(petFull(p, now)), abL = p.ab && fuN < abF ? 1 : 0;   /* 2026-12-14 사용자: 바꿀 때마다 포만감 50 (예전 24시간에 한 번) */
     body = `<p class="px-note top">고른 능력 하나가 <b>지속 시간 ${Math.round(cy.dur)}초 · 쿨타임 ${cy.cd}초</b>로 반복 발동해요. 쿨타임은 친밀도가 오를수록 줄어요 (Lv.1 ${PETR.cycle.cd}초 → Lv.100 ${PETR.cycle.cdMin}초). 포만감이 0이면 발동하지 않아요.</p>
-      <p class="px-note${abL ? ' wait' : ''}">${!p.ab ? '처음 고를 땐 바로 정해져요. 그 뒤로는 <b>24시간에 한 번</b> 무료로 바꿀 수 있어요.' : abL ? `⏳ <b>${ptLeft(abL)}</b> 뒤에 다시 바꿀 수 있어요 (24시간에 한 번)` : '지금 바꿀 수 있어요 · 바꾸면 24시간 동안 다시 못 바꿔요'}</p>
+      <p class="px-note${abL ? ' wait' : ''}">${!p.ab ? '처음 고를 땐 무료로 바로 정해져요. 그 뒤로는 바꿀 때마다 <b>포만감 ' + abF + '</b>이 들어요.' : abL ? `🍖 포만감이 <b>${abF}</b> 있어야 바꿀 수 있어요 (지금 ${fuN}) · 간식을 먹이면 차요` : `바꿀 때마다 <b>포만감 ${abF}</b>이 들어요 (지금 ${fuN})`}</p>
       <div class="px-abs">${PETR.abs.map(x => { const on = p.ab === x.id, lk = !on && abL > 0;
         return `<button type="button" class="px-ab${on ? ' on' : ''}${lk ? ' dim' : ''}" data-x="${on || lk ? 'noop' : 'ab:' + x.id}"${lk ? ' aria-disabled="true"' : ''}><i>${x.i}</i><b>${x.n}</b><strong>${petAbVal(x.id, blv, up)}% 증가</strong><small>Lv.100 ${petAbVal(x.id, PETR.bond.max, up)}% 증가</small>${x.d ? `<small class="d">${x.d}</small>` : ''}${on ? '<em>사용 중</em>' : ''}</button>`; }).join('')}</div>`;
   } else if (tab === 'look') {
@@ -24269,7 +24297,7 @@ async function petSheet(b, keep) {
         const n = await askText(`${PET_BY[p.cur]?.n || '펫'}의 이름을 지어 주세요. 펫 밑에 보이고 다른 사람도 볼 수 있어요 (비우면 이름 없음)`, { title: '✏️ 펫 이름', ok: '정하기', value: p.nm || '', max: PET_NAME_MAX, ph: `최대 ${PET_NAME_MAX}글자` });
         if (n == null) return; if (await petAct('/api/pet/name', { n })) { toast(n ? `🐾 이름을 「${n}」(으)로 정했어요` : '🐾 이름을 지웠어요'); netSend({ t: 'look' }); reopen(); } return;
       }
-      if (x.startsWith('ab:')) { const id = x.slice(3); if (p.ab && !(await ask('바꾸면 24시간 동안 다시 못 바꿔요', { title: `능력을 「${PET_AB[id].n}」(으)로 바꿀까요?`, ok: '바꾸기' }))) return; if (await petAct('/api/pet/ab', { id })) { toast(`${PET_AB[id].i} 능력을 「${PET_AB[id].n}」(으)로 바꿨어요`); reopen(); } return; }
+      if (x.startsWith('ab:')) { const id = x.slice(3); if (p.ab && !(await ask(`포만감 ${PETR.abFull}을 써서 바꿔요 (지금 ${Math.floor(petFull(p))} → ${Math.max(0, Math.floor(petFull(p)) - PETR.abFull)})`, { title: `능력을 「${PET_AB[id].n}」(으)로 바꿀까요?`, ok: '바꾸기' }))) return; if (await petAct('/api/pet/ab', { id })) { toast(`${PET_AB[id].i} 능력을 「${PET_AB[id].n}」(으)로 바꿨어요`); reopen(); } return; }
       if (x.startsWith('dev:')) { const k = x.slice(4), body = { gt: { gt: 5 }, st: { st: 1 }, it: { it: 5 }, f0: { fu: 0 }, f100: { fu: 100 }, l50: { blv: 50 }, l1: { blv: 1 }, d0: { day0: 1 } }[k] || {}; if (await petAct('/api/pet/dev', body)) reopen(); return; }
     }, keep);
 }
@@ -24481,6 +24509,7 @@ function fishSell(b, keep) {
     body: `<div class="bs-card hero"><h4>🎒 물고기 가방<small>${bag.length} / ${FISH_BAG}</small></h4>${thinBar(bag.length / FISH_BAG)}<div class="cs">${chip(`다 팔면 ${goldTxt(total)}`, 'up')}</div></div>
       ${bag.length ? `<div class="fsel">${bbtn('all', '전부')}${FG_KEYS.filter(g => n(g)).map(g => bbtn('g:' + g, `<span style="color:${FG[g].c}">${FG[g].n}</span> ${n(g)}`)).join('')}${bbtn('none', '고르기 취소')}</div>` : ''}
       ${cards}
+      ${(nb => nb ? `<div class="bs-card fboot"><span>👢 낡은 장화 <b>${nb}</b>개 → ${matImg('drop_plain', 'hl-ic')} 야생 가죽 ${nb}개</span>${bbtn('boot', '🔨 분해')}</div>` : '')(bag.filter(f => f.id === 'f15').length)}
       <div class="bs-card"><h4>⚡ 낚자마자 바로 팔기</h4><div class="fauto">${FG_KEYS.map(g => `<label><input type="checkbox" data-g="${g}"${auto[g] ? ' checked' : ''}> <b style="color:${FG[g].c}">${FG[g].n}</b></label>`).join('')}</div>
         <p class="muted">체크한 등급은 가방에 넣지 않고 낚는 즉시 골드로 바꿔요. 가방이 꽉 차면 체크 안 한 등급은 낚을 수 없어요.</p></div>`,
     foot: bbtn('sell', FSL.sel.size ? `${FSL.sel.size}마리 팔기` : '팔 물고기를 골라 주세요', FSL.sel.size ? goldTxt(sum) : '', { main: true, wide: true, dis: !FSL.sel.size }),
@@ -24492,6 +24521,7 @@ function fishSell(b, keep) {
       if (x[0] === 'k') { const k = +x.slice(1); if (FSL.sel.has(k)) FSL.sel.delete(k); else FSL.sel.add(k); return reopen(); }
       if (x === 'all') { bag.forEach(f => FSL.sel.add(f.k)); return reopen(); }
       if (x === 'none') { FSL.sel.clear(); return reopen(); }
+      if (x === 'boot') { const nb = bag.filter(f => f.id === 'f15').length; if (!nb || !await ask(`낡은 장화 ${nb}개를 분해해서 야생 가죽 ${nb}개를 받을까요?`, { title: '👢 장화 분해', ok: '분해하기' })) return; const j = await act('/api/fish/boot', {}); if (j?.bootDm) { for (const f of bag) if (f.id === 'f15') FSL.sel.delete(f.k); sfx('coin'); toast(`🔨 장화 ${j.bootDm}개 → 야생 가죽 +${j.bootDm}`); } return reopen(); }   // 2026-12-14 사용자: 장화 분해 → 가죽
       if (x.startsWith('g:')) { const g = x.slice(2), l = bag.filter(f => gOf(f) === g), allOn = l.every(f => FSL.sel.has(f.k)); l.forEach(f => (allOn ? FSL.sel.delete(f.k) : FSL.sel.add(f.k))); return reopen(); }
       if (x !== 'sell' || !FSL.sel.size) return;
       const leg = picked.filter(f => gOf(f) === 'legend').length;

@@ -215,6 +215,7 @@ export async function accDismantleH(c, b, at, out, env, user) {
   on(); const DB = env.DB, us = [...new Set((Array.isArray(b.uuids) ? b.uuids : [b.uuid]).map(x => String(x || '')).filter(Boolean))].slice(0, 100); if (!us.length) fail(400, '분해할 장신구를 골라 주세요');
   const rows = []; for (let i = 0; i < us.length; i += 90) { const part = us.slice(i, i + 90); rows.push(...(await DB.prepare(`SELECT uuid, tpl, data FROM mk_items WHERE owner = ? AND state IN ('bag', 'stored') AND uuid IN (${part.map(() => '?').join(',')})`).bind(user.id, ...part).all()).results); }   // 2026-12-06 사용자: 100개를 고르면 오류 (D1은 한 문장에 값 100개까지 — 100 + 주인 = 101) → 90개씩 나눠 읽음
   if (rows.length !== us.length) fail(400, '분해할 수 없는 장신구가 있어요 (장착 · 매물 중이면 먼저 빼 주세요)');
+  if (rows.some(r => { try { return JSON.parse(r.data || '{}').lock; } catch { return false; } })) fail(400, '잠긴 장신구는 분해할 수 없어요 (잠금을 먼저 풀어 주세요)');   /* 2026-12-14 스드1 건의: 장신구 잠금 */
   const back = {}, tx = [];
   for (const row of rows) { const d = JSON.parse(row.data || '{}'), rid = d.r || Object.values(REC_BY).find(r => r.out === row.tpl)?.id;
     for (const [id, q] of salvageOf(rid)) { const g = give(c, id, q); back[id] = (back[id] || 0) + g; if (d.src === 'npc' && g > 0) { const N = c.life.matNpc ||= {}; N[id] = (N[id] || 0) + g; } }
@@ -222,6 +223,12 @@ export async function accDismantleH(c, b, at, out, env, user) {
   return { dismantled: us.length === 1 ? us[0] : us, n: rows.length, back, tx };
 }
 // 2026-12-09 사용자: 장신구 기간 연장 = 같은 종류 장신구 하나를 써서 7일 더 (남은 기간은 최대 28일까지). 쓸 것은 가방에서 저절로 (잠금 · 장착 · 매물 아닌 것 중 기간이 끝났거나 덜 좋은 것부터)
+// 2026-12-14 스드1 건의: 장신구 잠금 (data.lock) — 잠긴 것은 분해 · 기간 연장 재료 · 경매장 팔기에서 빠짐. 한 번 더 누르면 풂
+export async function accLockH(c, b, at, out, env, user) {
+  on(); const DB = env.DB, u = String(b.uuid || ''), row = await DB.prepare("SELECT uuid, tpl, data, state FROM mk_items WHERE uuid = ? AND owner = ? AND state IN ('bag', 'equip', 'stored')").bind(u, user.id).first(); if (!row || !ACC_BY[row.tpl] || isFurn(row.tpl)) fail(400, '장신구가 없어요');
+  const d = JSON.parse(row.data || '{}'); if (d.lock) delete d.lock; else d.lock = 1;
+  return { accLock: { uuid: u, lock: d.lock ? 1 : 0 }, tx: [DB.prepare("UPDATE mk_items SET data = ? WHERE uuid = ? AND owner = ? AND state = ?").bind(JSON.stringify(d), u, user.id, row.state), G(DB)] };
+}
 export const ACC_EXT = { days: 7, max: 28 };
 export async function accExtendH(c, b, at, out, env, user) {
   on(); const DB = env.DB, u = String(b.uuid || ''), row = await DB.prepare("SELECT uuid, tpl, data, state FROM mk_items WHERE uuid = ? AND owner = ? AND state IN ('bag', 'equip', 'stored')").bind(u, user.id).first(); if (!row || !ACC_BY[row.tpl]) fail(400, '장신구가 없어요');
