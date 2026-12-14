@@ -1893,8 +1893,8 @@ body.surv-on .toast { z-index: 9700; }
 .stat .tip ul.sd li em { font-style: normal; opacity: .6; font-size: .86em; white-space: nowrap; }
 .stat .tip .sd-n { margin-top: 7px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,.15); opacity: .8; font-size: .88em; }   /* 2026-11-23 주 능력치 표시 · i 설명 */
 .stat .tip { display: none; position: absolute; left: 6px; right: 6px; top: calc(100% - 2px); z-index: 4; background: var(--ink); color: #fff; border-radius: 10px; padding: 8px 10px; font-size: calc(12.5px * var(--fs)); line-height: 1.5; box-shadow: var(--shadow); pointer-events: none; }
-.stat .stn.open .tip { display: block; }
-@media (hover: hover) { .stat .stn:has(.info:hover) .tip { display: block; } }
+.stat .stn.open .tip { display: none; }   /* 2026-12-14 설명은 body의 #stTipF로 띄움 (stTipPlace) */
+#stTipF { position: fixed; z-index: 3000; left: 0; top: 0; width: 0; height: 0; padding: 0; margin: 0; border: 0; background: none; box-shadow: none; } #stTipF[hidden] { display: none; }
 .stat small { display: block; color: var(--ink-soft); font-size: calc(12px * var(--fs)); }
 .stat .val { font-family: var(--font-display); font-size: calc(22px * var(--fs)); text-align: right; font-variant-numeric: tabular-nums; }
 .stat .val em { font-style: normal; font-family: var(--font-body); font-size: calc(12px * var(--fs)); color: var(--leaf); font-weight: 700; }
@@ -19269,12 +19269,24 @@ function renderStats() {
 }
 $('#statUnit').addEventListener('click', e => { const n = +e.target.closest?.('[data-su]')?.dataset.su; if (!n || n === STU.n) return; STU.n = n; try { localStorage.setItem('cbt-stu', n); } catch {} renderStats(); });
 $('#derived').addEventListener('click', e => { if (!e.target.closest?.('#dvOpen')) return; DVX.open = !DVX.open; renderStats.dv = ''; renderStats(); });
+// 2026-12-14 제보: 능력치 i 설명이 캐릭터창 아래에서 잘림 (창이 스크롤 칸이라 밖으로 못 나감) → 화면 기준 위치로 띄우고, 아래 자리가 모자라면 위로
+function stTipPlace(stn) {   // 설명을 화면 맨 위 층(body)의 상자 하나에 옮겨 띄움 (캐릭터창 안이면 다른 칩 · 버튼 밑에 깔림)
+  const tip = stn?.querySelector('.tip'), row = stn?.closest('.stat'); if (!tip || !row) return stTipHide();
+  let f = $('#stTipF'); if (!f) { f = document.createElement('div'); f.id = 'stTipF'; f.className = 'stat'; f.innerHTML = '<span class="tip" role="tooltip"></span>'; document.body.append(f); }
+  const ft = f.firstChild; ft.innerHTML = tip.innerHTML; f.hidden = false;
+  const r = row.getBoundingClientRect(), w = Math.min(r.width - 12, innerWidth - 16);
+  Object.assign(ft.style, { display: 'block', position: 'fixed', left: Math.max(8, r.left + 6) + 'px', right: 'auto', width: w + 'px', top: (r.bottom - 2) + 'px', zIndex: 3000 });
+  const h = ft.offsetHeight; if (h && r.bottom - 2 + h > innerHeight - 8) ft.style.top = Math.max(8, r.top - h + 2) + 'px';
+}
+function stTipHide() { const f = $('#stTipF'); if (f) f.hidden = true; }
+$('#statRows').addEventListener('pointerover', e => { const inf = e.target.closest?.('.info'); if (inf && matchMedia('(hover: hover)').matches) stTipPlace(inf.parentElement); });
+$('#statRows').addEventListener('pointerout', e => { const inf = e.target.closest?.('.info'); if (inf && !inf.parentElement.classList.contains('open')) stTipHide(); });
 $('#statRows').addEventListener('click', e => {
   const inf = e.target.closest?.('.info');
-  if (inf) { const on = !inf.parentElement.classList.contains('open'); document.querySelectorAll('#statRows .stn.open').forEach(x => { x.classList.remove('open'); x.querySelector('.info').setAttribute('aria-expanded', 'false'); }); if (on) { inf.parentElement.classList.add('open'); inf.setAttribute('aria-expanded', 'true'); } return; }
+  if (inf) { const on = !inf.parentElement.classList.contains('open'); document.querySelectorAll('#statRows .stn.open').forEach(x => { x.classList.remove('open'); x.querySelector('.info').setAttribute('aria-expanded', 'false'); }); if (on) { inf.parentElement.classList.add('open'); inf.setAttribute('aria-expanded', 'true'); stTipPlace(inf.parentElement); } else stTipHide(); return; }
   const b = e.target.closest?.('[data-s]'); if (b) addStat(b.dataset.s, +b.dataset.n || 1);
 });
-addEventListener('pointerdown', e => { if (!e.target.closest?.('#statRows .stn')) document.querySelectorAll('#statRows .stn.open').forEach(x => { x.classList.remove('open'); x.querySelector('.info').setAttribute('aria-expanded', 'false'); }); });
+addEventListener('pointerdown', e => { if (!e.target.closest?.('#statRows .stn')) stTipHide(); if (!e.target.closest?.('#statRows .stn')) document.querySelectorAll('#statRows .stn.open').forEach(x => { x.classList.remove('open'); x.querySelector('.info').setAttribute('aria-expanded', 'false'); }); });
 $('#equipList').addEventListener('click', e => { const lk = e.target.closest?.('[data-lk]')?.dataset.lk; if (lk) return itemLock(lk); const nm = e.target.closest?.('[data-nm]')?.dataset.nm; if (nm) return itemNameSheet(nm, () => closeModal()); const s = e.target.closest?.('[data-eq]')?.dataset.eq; if (s) eqSheet(s); });   /* 2026-11-24 ✏️ = 이름 바꾸기 */   // 2026-11-24 낀 장비 → 가방에 보관
 $('#invBtn').addEventListener('click', () => { BAG.back = null; openBag('gear', 'wpn'); });   // 2026-12-05 사용자: 가방 하나로
 $('#accBtn').addEventListener('click', () => { CRS.acc = null; BAG.back = null; openBag('gear', 'acc'); });   // 2026-11-25 장신구 창
