@@ -1335,8 +1335,9 @@ export const TITLES = [
   tt('bgw10', '전설의 빙고왕인', '빙고 레이스', 'bingo1', 10, { expP: 3, goldP: 2 }, '빙고 레이스 1위 10번'), tt('bgp20', '빙고판을 사랑하는', '빙고 레이스', 'bingoPlay', 20, { goldP: 2 }, '빙고 레이스 20번 참여'),
   // 2026-12-13 사용자: 🐾 펫 칭호 (pet: 1 = PET.dev 동안은 관리자 화면에만 보임). 진행은 life.pet (외형 · 친밀도 · 이름) + 펫 용품 쓴 수 cnt.petUse_<종류>
   ...[['pt1', '첫 펫을 맞이한', c => petHas(c).length, 1, { hpP: 1 }, '펫 외형 1개 갖기'], ['ptl3', '펫 친구가 늘어난', c => petHas(c).length, 3, { goldP: 1 }, '펫 외형 3개 모으기'],
-    ['ptl6', '펫 수집가인', c => petHas(c).length, 6, { expP: 1, goldP: 1 }, '펫 외형 6개 모으기'], ['ptlall', '모든 펫을 모은', c => petHas(c).length, 12, { atkP: 2, goldP: 2, expP: 2 }, '펫 외형 모두 모으기'],
+    ['ptl6', '펫 수집가인', c => petHas(c).length, 6, { expP: 1, goldP: 1 }, '펫 외형 6개 모으기'], ['ptlall', '모든 펫을 모은', c => petHas(c).length, 19, { atkP: 2, goldP: 2, expP: 2 }, '펫 외형 모두 모으기'],
     ['ptdog', '강아지 박사인', c => PET_DOGS.filter(id => petHas(c).includes(id)).length, 7, { bossP: 2 }, '강아지 외형 7종 모두 모으기'], ['ptcat', '고양이 집사인', c => PET_CATS.filter(id => petHas(c).includes(id)).length, 5, { critD: 2 }, '고양이 외형 5종 모두 모으기'],
+    ['ptwild', '야생의 친구인', c => PET_WILD.filter(id => petHas(c).includes(id)).length, 7, { atkP: 2 }, '야생 동물 외형 7종 모두 모으기'],
     ['ptnm', '이름을 지어 준', c => (c.life?.pet?.nm ? 1 : 0), 1, { expP: 1 }, '펫에게 이름 지어 주기'],
     ['ptb10', '마음이 통한', c => (c.life?.pet ? petLv(c.life.pet) : 0), 10, { hpP: 1 }, '펫 친밀도 Lv.10'], ['ptb30', '서로를 믿는', c => (c.life?.pet ? petLv(c.life.pet) : 0), 30, { atkP: 1 }, '펫 친밀도 Lv.30'],
     ['ptb60', '단짝이 된', c => (c.life?.pet ? petLv(c.life.pet) : 0), 60, { atkP: 1, critD: 1 }, '펫 친밀도 Lv.60'], ['ptb100', '영혼의 단짝인', c => (c.life?.pet ? petLv(c.life.pet) : 0), 100, { atkP: 2, critD: 2, xpAll: 1 }, '펫 친밀도 Lv.100'],
@@ -2881,6 +2882,14 @@ export const PET = {
     { id: 'scottish', n: '스코티시 폴드', i: '🐱', c: '#a9b0bb', c2: '#f4f2ee', art: 'pet-scottish', sc: .9, ofx: { lxAll: .2 } },
     { id: 'kshort', n: '코리안 쇼트헤어', i: '🐱', c: '#eaa458', c2: '#f9dcb2', art: 'pet-kshort', sc: .9, ofx: { fishC: .2 } },
     { id: 'persian', n: '페르시안', i: '🐱', c: '#f7f1ea', c2: '#ecdcd2', art: 'pet-persian', sc: .9, ofx: { xpAll: .1 } },
+    // 2026-12-14 사용자 그림 야생 동물 7종 (같은 6자세 판, 제미나이 표시 지운 뒤 pet-chi.py)
+    { id: 'hedgehog', n: '고슴도치', i: '🦔', c: '#8a6448', c2: '#f3dcc0', art: 'pet-hedgehog', ofx: { farmC: .2 } },
+    { id: 'wolf', n: '늑대', i: '🐺', c: '#8d97a8', c2: '#f4f4f2', art: 'pet-wolf', ofx: { crit: .1 } },
+    { id: 'lion', n: '사자', i: '🦁', c: '#e7a73c', c2: '#c86f2a', art: 'pet-lion', ofx: { atkP: .2 } },
+    { id: 'fox', n: '여우', i: '🦊', c: '#ec6a2a', c2: '#fbeee0', art: 'pet-fox', ofx: { spdP: .2 } },
+    { id: 'elephant', n: '코끼리', i: '🐘', c: '#9aa3b0', c2: '#f2b8c0', art: 'pet-elephant', ofx: { hpP: .2 } },
+    { id: 'panda', n: '판다', i: '🐼', c: '#2a2a30', c2: '#f7f4ec', art: 'pet-panda', ofx: { lxAll: .2 } },
+    { id: 'tiger', n: '호랑이', i: '🐯', c: '#f08a2a', c2: '#2a2226', art: 'pet-tiger', ofx: { critD: .2 } },
   ],
   // 2026-12-11 사용자: 포만감 · 친밀도 다시 설계 (골드 강화 없앰)
   //   🍖 포만감 0 ~ 100: 펫을 데리고 게임을 켜 둔 동안 1시간에 10씩 줄어듦 (끈 동안은 안 줆). 0이면 펫 능력(스킬)을 안 씀 → 간식으로 채움
@@ -2987,4 +2996,5 @@ export const petNew = () => ({ has: [], cur: '', gt: 0, st: 1, blv: 1, bx: 0, bd
 // 2026-12-13 펫 칭호용: 가진 외형 · 강아지/고양이 목록
 export const PET_CATS = ['ragdoll', 'russian', 'scottish', 'kshort', 'persian'];
 export const PET_DOGS = ['chi', 'golden', 'maltese', 'border', 'shiba', 'jindo', 'poodle'];
+export const PET_WILD = ['hedgehog', 'wolf', 'lion', 'fox', 'elephant', 'panda', 'tiger'];   // 2026-12-14
 function petHas(c) { const h = c?.life?.pet?.has; return Array.isArray(h) ? h : []; }

@@ -5599,7 +5599,7 @@ const ART = {};
 const MON_MO = { cknight: { atk: [.473, 0], dead: [.554, 0] }, gdrone: { atk: [.345, 0], dead: [.497, 0] }, cdoll: { atk: [.458, 0], dead: [.488, 0] }, clord: { atk: [.502, 0], dead: [.467, 0] }, grimoire: { atk: [.514, 0], dead: [.499, 0] }, inkm: { atk: [.528, 0], dead: [.548, 0] }, pgolem: { atk: [.48, 0], dead: [.476, 0] }, keeper: { atk: [.502, 0, .75, .85], dead: [.468, 0] } /* 2026-11-24 사용자: 금서의 관리자 공격 모션이 너무 커서 크기 ×.85 · 가로는 ×.75 (셋째 · 넷째 값 = 가로 · 세로 배율) */, flizard: { atk: [.499, 0], dead: [.502, 0] }, lslime: { atk: [.568, 0], dead: [.508, 0] }, vscorp: { atk: [.495, 0], dead: [.537, 0] }, lgiant: { atk: [.515, -1], dead: [.486, 0] },
   swolf: { atk: [.501, 0], dead: [.51, 0] }, fspider: { atk: [.499, 0], dead: [.509, 0] }, ispirit: { atk: [.497, 0], dead: [.47, 0] }, troll: { atk: [.562, 0], dead: [.513, 0] } };   // 2026-11-22 설원 (발 자리 = 눈 가운데가 기본 그림과 같은 곳)
 const MON_IMG = ['cknight', 'gdrone', 'cdoll', 'clord', 'grimoire', 'inkm', 'pgolem', 'keeper', 'ggoblin', 'gspider', 'ggolem', 'mimic', 'rat', 'hen', 'boar', 'wolf', 'shroom', 'vine', 'eagle', 'turtle', 'golem', 'drone', 'guard', 'fixbot', 'kingboar', 'bear', 'lord', 'boss', 'bat', 'spider', 'ogolem', 'mole', 'snake', 'croc', 'slime', 'cobra', 'flizard', 'lslime', 'vscorp', 'lgiant', 'swolf', 'fspider', 'ispirit', 'troll'];   // 2026-11-20 사용자 몬스터 그림 (mon-art.py), 2026-11-22 화산·설원
-const ART_N = [...['idle', 'sit', 'jump', 'sad', 'sleepy', 'sleep'].map(k => 'pet-chi-' + k), 'sauna-hat', ...ACCS.map(a => 'ac-' + a.id), 'sign', 'sign-smallforest', 'sign-rockvalley', 'ferry-v', 'ferry-h', 'sign-seamouth', 'sign-sunfarm', 'd-head', 'og-head', 'lk-head', 'fx-lich', ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'lc-' + n), ...FIELDS.map(f => 'hbg-' + f.id), ...MON_IMG.map(k => 'mon-' + k), ...Object.keys(MON_MO).flatMap(k => ['atk', 'dead'].map(m => `mon-${k}-${m}`)), 'fx-dragon', 'fx-ogre', 'fx-fishking', 'fx-farmking', 'fx-magic', 'fx-huntking', 'fx-cyber', 'fx-bingom', 'fx-maid', 'fx-paladin', 'b-farmrank', 'b-suggest', 'b-beginner', 'b-tips', 'b-aquarium', 'aq-front', 'aq-water', 'aq-surf', 'b-croprank', 'b-cafeboard', 'b-auction', 'b-workshop', 'b-jeweler', 'b-restaurant', 'b-sauna', 'b-petshop', 'b-minigame', 'b-mwmirror', 'fx-mirror', ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'mws-' + n), 'b-crystal', 'b-dex', 'bench', 'soon-sign', 'b-tower', 'b-kfr', 'dportal', 'dportal-hole', 'b-gacha', 'b-cafe', 'b-skin', 'b-hall', 'b-smith', 'b-fishshop', 'b-fishrank', 'b-lumber', 'b-quarry', 'b-farmshed', 'farm', 'fountain', 'fountain-water', ...[1, 2, 3, 4, 5, 6, 7, 8].map(i => 'hair-' + i),
+const ART_N = [...['idle', 'sit', 'jump', 'sad', 'sleepy', 'sleep'].map(k => 'pet-chi-' + k), 'sauna-hat', ...ACCS.map(a => 'ac-' + a.id), 'sign', 'sign-smallforest', 'sign-rockvalley', 'ferry-v', 'ferry-h', 'sign-seamouth', 'sign-sunfarm', 'lantern', 'd-head', 'og-head', 'lk-head', 'fx-lich', ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'lc-' + n), ...FIELDS.map(f => 'hbg-' + f.id), ...MON_IMG.map(k => 'mon-' + k), ...Object.keys(MON_MO).flatMap(k => ['atk', 'dead'].map(m => `mon-${k}-${m}`)), 'fx-dragon', 'fx-ogre', 'fx-fishking', 'fx-farmking', 'fx-magic', 'fx-huntking', 'fx-cyber', 'fx-bingom', 'fx-maid', 'fx-paladin', 'b-farmrank', 'b-suggest', 'b-beginner', 'b-tips', 'b-aquarium', 'aq-front', 'aq-water', 'aq-surf', 'b-croprank', 'b-cafeboard', 'b-auction', 'b-workshop', 'b-jeweler', 'b-restaurant', 'b-sauna', 'b-petshop', 'b-minigame', 'b-mwmirror', 'fx-mirror', ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'mws-' + n), 'b-crystal', 'b-dex', 'bench', 'soon-sign', 'b-tower', 'b-kfr', 'dportal', 'dportal-hole', 'b-gacha', 'b-cafe', 'b-skin', 'b-hall', 'b-smith', 'b-fishshop', 'b-fishrank', 'b-lumber', 'b-quarry', 'b-farmshed', 'farm', 'fountain', 'fountain-water', ...[1, 2, 3, 4, 5, 6, 7, 8].map(i => 'hair-' + i),
   ...[1, 2, 3, 4, 5].map(i => 'tree-' + i), ...[1, 2, 3, 4, 5, 6, 7, 8].flatMap(i => ['house-' + i, 'house-' + i + '-roof']),
   'rd-hat', 'rd-suit', 'rd-sword', 'rd-bow', 'rd-staff', 'portal', 'portal-hole',
   ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'og-' + n), ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'wt-' + n), ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'jk-' + n), ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'jq-' + n), ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'jg-' + n), ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'js-' + n), ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'ow-' + n), ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'cj-' + n), ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'mc-' + n), ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'ch-' + n), ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'wd-' + n), ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].flatMap(n => ['ek-' + n, 'mg-' + n, 'fk-' + n, 'mk-' + n, 'wk-' + n, 'fa-' + n, 'cy-' + n, 'hk-' + n, 'bm-' + n, 'md-' + n]), ...['berserker', 'paladin', 'ranger', 'wildhunter', 'summoner', 'warlock'].map(j => 'emb-' + j), 'pal-sword', 'pal-circle', 'pal-circle2', 'wl-circle', 'wl-hand', 'wl-seal', 'wl-magic', ...[1, 2, 3, 4, 5].flatMap(i => ['wh-wolf' + i, 'wh-atk' + i, 'wh-howl' + i]), 'wh-threat', 'wh-zone', ...['hat', 'suit', 'eyes', 'sword'].map(n => 'pl-' + n), ...['hat', 'suit', 'eyes', 'staff'].map(n => 'wls-' + n), 'fx-warlock', 'fx-wildhunter', 'fx-wind', 'fx-cheetah', 'fx-mecha', 'fx-winter', ...['hat', 'suit', 'eyes', 'bow'].map(n => 'whs-' + n), ...[['jw', 'sword'], ['ja', 'bow'], ['jm', 'staff']].flatMap(([p, w]) => ['hat', 'suit', 'eyes', w].map(n => p + '-' + n)), 'b-hrest', 'b-huntrank', 'b-woodrank', 'b-minerank', 'fx-lumberking', 'b-jobc', 'b-event', 'b-dungeon', 'b-guild', 'dungeon-hole', 'bingocoin', 'bingo-badge', ...['sword', 'bow', 'staff'].flatMap(w => [7, 8, 9].map(n => `w-${w}-${n}`)), ...['hat', 'armor', 'shoeL', 'shoeR'].flatMap(w => [7, 8, 9].map(n => `a-${w}-${n}`))];
@@ -6295,7 +6295,7 @@ function drawDungeonSwirl(b, now) {
 const AQ = { swim: [.0894, .3165, .9106, .7181], surf: [.0752, .0997, .9235, .2859], top: null, at: 0, busy: 0, fish: [], cv: null, cv2: null };
 async function aqLoad() {
   if (AQ.busy || Date.now() - AQ.at < 60e3) return; AQ.busy = 1;
-  try { const r = F.rank && !F.rank.error && Date.now() - (F.rankAt || 0) < 30e3 ? F.rank : await api('/api/fish/rank'); AQ.top = (r.len || []).map(x => ({ ...x.len, id: fishDef(x.len)?.id, nick: x.nick })).filter(f => f.id && FISH_BY[f.id]?.img).slice(0, 3); } catch {}
+  try { const r = await api('/api/week/top?k=fish'); AQ.top = (r.top || []).map(x => ({ ...x, id: fishDef(x)?.id })).filter(f => f.id && FISH_BY[f.id]?.img).slice(0, 3); } catch {}   /* 2026-12-14 사용자: 이번 주(일요일 0시 초기화) 제일 큰 물고기 */
   AQ.at = Date.now(); AQ.busy = 0;
 }
 function aqFish(i, f) {   // 물고기 한 마리 상태 (자리는 헤엄칠 칸 안의 0~1 비율)
@@ -6368,7 +6368,7 @@ function drawAquarium(b, now) {
 const CRK = { spots: [[.4965, .3417, .3551], [.1554, .4003, .279], [.8465, .4255, .2854]], top: null, at: 0, busy: 0 };
 async function crkLoad() {
   if (CRK.busy || Date.now() - CRK.at < 60e3) return; CRK.busy = 1;
-  try { const r = FMR.rank && !FMR.rank.error && Date.now() - (FMR.at || 0) < 30e3 ? FMR.rank : await api('/api/farm/rank'); CRK.top = (r.w || []).map(x => ({ ...x.w, nick: x.nick })).filter(c => c.id && CROP_BY[c.id]?.img).slice(0, 3); } catch {}
+  try { const r = await api('/api/week/top?k=crop'); CRK.top = (r.top || []).filter(c => c.id && CROP_BY[c.id]?.img).slice(0, 3); } catch {}   /* 2026-12-14 사용자: 이번 주(일요일 0시 초기화) 제일 무거운 작물 */
   if (TEST_SRV && (CRK.top || []).length < 3) { const pool = CROP_LIST.filter(c => c.img && c.grade !== 'normal'); while ((CRK.top ||= []).length < 3 && pool.length) { const c = pool.splice(Math.floor(Math.random() * pool.length), 1)[0]; CRK.top.push({ id: c.id, g: 0, nick: '임시', tmp: 1 }); } }
   CRK.at = Date.now(); CRK.busy = 0;
 }
@@ -6672,6 +6672,14 @@ function drawSign(s) {
   const up = hvTick(s, HV_UP.node), now = performance.now();
   ctx.save(); ctx.translate(s.x, s.y); ctx.scale(up, up); glowSp(s, sp, 0, 0, 1, now); blit(sp, 0, 0); ctx.restore();
 }
+// 2026-12-14 사용자: 🏮 마을 랜턴 (사용자 그림 lantern.webp + 빛 나는 곳 win-lantern.webp, scripts/img-export/lantern-art.py). 자리 = 발 [칸 x, 칸 y], 밤에 창 · 바닥이 빛남
+const LANTERNS = [[42.9, 58.9], [50, 51.6], [61.9, 51.3], [76.9, 51.5], [23.3, 10.4], [72.4, 18.2]].map(([x, y], i) => ({ id: 'lantern' + i, x: x * T, y: y * T }));
+const LANTERN_W = 40;
+function lanternSp() {
+  const im = ART.lantern; if (!im) return null; const w = LANTERN_W, h = Math.round(w * im.height / im.width);
+  const sp = sprite('lantern', w + BP * 2, h + BP * 2, w / 2 + BP, h + BP, g => inkImage(g, im, -w / 2, -h, w, h, 2)); LIT_BLDS.set(sp.c, 'lantern'); return sp;
+}
+function drawLantern(L) { const sp = lanternSp(); if (!sp) return; ctx.fillStyle = 'rgba(31,42,58,.18)'; ctx.beginPath(); ctx.ellipse(L.x, L.y - 1, LANTERN_W * .36, 3.5, 0, 0, 7); ctx.fill(); blit(sp, L.x, L.y); }
 const signAtW = w => !me.room && ART.sign ? signList().find(s => {
   const { w: width, h } = signSprite(s);
   return Math.abs(w.x - s.x) < width / 2 + 5 && w.y > s.y - h - 4 && w.y < s.y + 6;
@@ -7243,8 +7251,9 @@ function litAnchors() {
   if (LIT.anchors) return LIT.anchors; const L = [];
   for (const b of BUILDINGS) { if (LIT_NONE.has(b.id) || b.art === 'crystal') continue;
     const col = LIT_COL[b.id] || '#FFD18B', cx = (b.x + b.w / 2) * T, by = (b.y + b.h) * T, off = (5 + litHash(b.id) * 10) / 60;   // 건물마다 게임 5~15분씩 늦게 켜짐 (모두 같은 순간에 안 켜지게)
-    L.push({ x: cx, y: by + T * .5, r: Math.max(2.4, b.w * .55) * T, col, a: .85, off, flick: b.id === 'smith' });   // 문 앞 바닥에 닿는 빛
+    L.push({ x: cx, y: by + T * .5, r: Math.max(3.6, b.w * .85) * T, col, a: .62, off, flick: b.id === 'smith', soft: 1 });   // 문 앞 바닥에 닿는 빛 (2026-12-14 사용자: 더 크고 은은하게)
   }
+  for (const Ln of LANTERNS) L.push({ x: Ln.x, y: Ln.y - T * .2, r: 2.6 * T, col: '#FFD18B', a: .75, off: (2 + litHash(Ln.id) * 6) / 60, soft: 1 });   // 2026-12-14 랜턴 둘레 바닥
   L.push({ x: PORTAL.x, y: PORTAL.y - T, r: 3.2 * T, col: '#83D9FF', a: .9, off: 0, magic: 1 });   // 사냥터 포탈 (낮에도 약하게)
   L.push({ x: DPORTAL.x, y: DPORTAL.y - T, r: 3 * T, col: '#83D9FF', a: .8, off: 0, magic: 1 });
   L.push({ x: PLAZA_C.x * T, y: PLAZA_C.y * T, r: 3 * T, col: '#83D9FF', a: .45, off: .1 });   // 분수
@@ -7279,7 +7288,7 @@ function litBot(sp) {
 // 2026-12-13 사용자: 건물마다 창문을 찾아 밤에 빛나게 → 건물 그림의 밝은 유리색(하늘빛 유리 · 노란 불빛 창) 픽셀만 골라 창문 판을 한 번 만들어 둠 (+ 번짐 판)
 const LIT_BLDS = new WeakMap(), LIT_WIN = new WeakMap(), LIT_NOWIN = new Set(['aquarium', 'mwmirror', 'screen']);   // 창문으로 잘못 잡히는 것 (수조 유리 · 거울)
 // 2026-12-14 사용자: 창문(밤에 빛날 곳)을 직접 칠함 → '텍스쳐 템플릿/창문 지정' 빨강 = assets/img/town/win-<그림>.webp (scripts/img-export/win-mask.py가 만들고 이 목록도 찍어 줌). 칠하지 않은 건물은 예전처럼 자동으로 찾음
-const LIT_WMASK = new Set(['aquarium', 'auction', 'beginner', 'cafe', 'cafeboard', 'crystal', 'dex', 'dungeon', 'event', 'fishshop', 'gacha', 'guild', 'hall', 'hrest', 'jeweler', 'jobc', 'lumber', 'minigame', 'mwmirror', 'petshop', 'quarry', 'restaurant', 'sauna', 'skin', 'smith', 'suggest', 'workshop']);
+const LIT_WMASK = new Set(['aquarium', 'auction', 'beginner', 'cafe', 'cafeboard', 'crystal', 'dex', 'dungeon', 'event', 'fishshop', 'gacha', 'guild', 'hall', 'hrest', 'jeweler', 'jobc', 'lumber', 'minigame', 'mwmirror', 'lantern', 'petshop', 'quarry', 'restaurant', 'sauna', 'skin', 'smith', 'suggest', 'workshop']);
 const LIT_WKEY = new Map(), LIT_WREQ = new Set();
 const litWKey = bid => { let k = LIT_WKEY.get(bid); if (k === undefined) { k = BUILDINGS.find(b => b.id === bid)?.art || bid; LIT_WKEY.set(bid, k); } return k; };   // 수정 기둥 4개 = 그림 하나(crystal)
 const litWinOk = bid => !!bid && (LIT_WMASK.has(litWKey(bid)) || (!LIT_NONE.has(bid) && !LIT_NOWIN.has(bid)));   // 칠한 건물은 게시판 · 수조여도 빛남
@@ -7435,6 +7444,7 @@ function litComposite0(L, h, z, ox, oy, now) {
     const lamp = A.magic ? Math.max(.3, litAt(h).lamp) : litAt(h - A.off).lamp; if (lamp < .02) continue;
     if (A.x + A.r < vx0 || A.x - A.r > vx1 || A.y + A.r < vy0 || A.y - A.r > vy1) continue;   // 화면 밖 빛은 건너뜀 (빛이 화면에 닿으면 그림)
     const fl = A.flick ? 1 + Math.sin(tt * 7.3 + A.x) * .04 + Math.sin(tt * 13.1) * .03 : 1, [x, y] = S2(A.x, A.y), r = A.r * z * LS * fl;
+    if (A.soft) { q.globalAlpha = Math.min(1, A.a * lamp * .5); q.drawImage(litDot(A.col), x - r * 1.6, y - r * 1.1, r * 3.2, r * 2.2); q.globalAlpha = Math.min(1, A.a * lamp * .55); q.drawImage(litDot(A.col), x - r * .9, y - r * .62, r * 1.8, r * 1.24); continue; }   // 2026-12-14 사용자: 넓고 은은하게 (가운데가 덜 쨍함)
     q.globalAlpha = Math.min(1, A.a * lamp * .55); q.drawImage(litDot(A.col), x - r * 1.5, y - r * 1.05, r * 3, r * 2.1);   // 넓고 옅은 바깥 빛
     q.globalAlpha = Math.min(1, A.a * lamp); q.drawImage(litDot(A.col), x - r * .65, y - r * .46, r * 1.3, r * .92); }   // 밝은 가운데
   { const lp = Math.max(.25, L.lamp); for (const [x0, y0, w0, h0, col] of litPanels()) { const [x, y] = S2(x0, y0), w = w0 * z * LS, hh = h0 * z * LS; if (x > bw || y > bh || x + w < 0 || y + hh < 0) continue;
@@ -7497,7 +7507,8 @@ function render(now) {
   const m = 5 * T, vis = (x, y) => x > vx0 - m && x < vx0 + vw + m && y > vy0 - m && y < vy0 + vh + m * 1.6;
   const list = [];
   for (const b of BUILDINGS) if (vis(b.x * T + b.w * T / 2, (b.y + b.h) * T)) { list.push({ y: (b.y + b.h) * T, f: () => litRec(() => drawBuilding(b, now), b.id) }); if (b.soon && !(b.id === 'sauna' && saOpen()) && ART['soon-sign']) list.push({ y: soonAt(b).y, f: () => drawSoon(b) }); }
-  if (ART.sign) for (const sg of signList()) if (vis(sg.x, sg.y)) list.push({ y: sg.y, f: () => drawSign(sg) });   // 2026-11-20 안내판
+  if (ART.sign) for (const sg of signList()) if (vis(sg.x, sg.y)) list.push({ y: sg.y, f: () => drawSign(sg) });
+  if (ART.lantern) for (const L of LANTERNS) if (vis(L.x, L.y)) list.push({ y: L.y, f: () => litRec(() => drawLantern(L), 'lantern') });   // 2026-12-14 랜턴 (litRec = 밤에 창 빛 · 그림자)   // 2026-11-20 안내판
   if (vis(DPORTAL.x, DPORTAL.y)) list.push({ y: DPORTAL.y, f: () => drawGate(GATE_T, now) });
   for (const d of DECO) if (vis(d.x * T, d.y * T)) list.push({ y: d.y * T + T - 3, f: () => litRec(() => drawDeco(d)) });
   for (const n of NODES) if (!n.off && vis(n.x * T, n.y * T)) list.push({ y: n.y * T + T - 3, f: () => litRec(() => drawNode(n, now)) });

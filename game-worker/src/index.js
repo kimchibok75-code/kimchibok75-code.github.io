@@ -258,6 +258,7 @@ async function route(req, env, url, timing, ctx) {
   if (m === 'POST' && p === '/api/move') return saveMove(req, env, s.user);
   if (m === 'GET' && p === '/api/fish/rank') return fishRank(env, s.user);
   if (m === 'GET' && p === '/api/farm/rank') return farmRank(env, s.user);
+  if (m === 'GET' && p === '/api/week/top') return weekTop(env, url.searchParams.get('k') === 'crop' ? 'crop' : 'fish');   // 2026-12-14 이번 주 1~3위
   if (m === 'GET' && p === '/api/chzzk/check') return chzzkCheck(env, s.user);
   if (m === 'GET' && p === '/api/rank') return rankList(env, s.user, url.searchParams.get('k'));
   if (m === 'GET' && p === '/api/market' && /^(localhost|127\.0\.0\.1)$/.test(url.hostname)) await mkTick(env, Date.now()).catch(() => {});   // 2026-11-25 테스트 서버는 크론이 안 돌아서 경매장을 열 때 대신 (차례마다 한 번)
@@ -836,14 +837,14 @@ function saverRank(env, user, g) {
         ON CONFLICT(user_id) DO UPDATE SET count = count + excluded.count,
         best_price_fish = CASE WHEN excluded.best_price > best_price THEN excluded.best_price_fish ELSE best_price_fish END, best_price = MAX(best_price, excluded.best_price),
         best_len_fish = CASE WHEN excluded.best_len > best_len THEN excluded.best_len_fish ELSE best_len_fish END, best_len = MAX(best_len, excluded.best_len)`)
-        .bind(user.id, F.n, day, F.fp.price, a, F.fl.len, b).run();
+        .bind(user.id, F.n, day, F.fp.price, a, F.fl.len, b).run(); await weekBest(env, user.id, 'fish', F.fl.len, b);
       delete RANK_MEM._fish; delete RANK_MEM.fishp; delete RANK_MEM.fishl; delete RANK_MEM.fishn; }
     if (C) { const a = JSON.stringify(C.cp), b = JSON.stringify(C.cw);
       await env.DB.prepare(`INSERT INTO farming (user_id, count, best_price, best_price_crop, best_w, best_w_crop) VALUES (?, ?, ?, ?, ?, ?)
         ON CONFLICT(user_id) DO UPDATE SET count = count + excluded.count,
         best_price_crop = CASE WHEN excluded.best_price > best_price THEN excluded.best_price_crop ELSE best_price_crop END, best_price = MAX(best_price, excluded.best_price),
         best_w_crop = CASE WHEN excluded.best_w > best_w THEN excluded.best_w_crop ELSE best_w_crop END, best_w = MAX(best_w, excluded.best_w)`)
-        .bind(user.id, C.n, C.cp.p, a, C.cw.g, b).run(); }
+        .bind(user.id, C.n, C.cp.p, a, C.cw.g, b).run(); await weekBest(env, user.id, 'crop', C.cw.g, b); }
   };
 }
 // 2026-11-22 황금 던전 안에서는 직업·프리셋을 못 바꿈 (사용자 요청). 입장(/api/gdg/run) 뒤 끝(/api/gdg/end) 전까지, 최대 10분
@@ -1901,7 +1902,7 @@ const GAME = {
         ON CONFLICT(user_id) DO UPDATE SET count = count + excluded.count,
         best_price_crop = CASE WHEN excluded.best_price > best_price THEN excluded.best_price_crop ELSE best_price_crop END, best_price = MAX(best_price, excluded.best_price),
         best_w_crop = CASE WHEN excluded.best_w > best_w THEN excluded.best_w_crop ELSE best_w_crop END, best_w = MAX(best_w, excluded.best_w)`)
-      .bind(user.id, got.length, bp.p, info(bp), bw.g, info(bw)).run();
+      .bind(user.id, got.length, bp.p, info(bp), bw.g, info(bw)).run().then(() => weekBest(env, user.id, 'crop', bw.g, info(bw)));
     const lg = got.filter(g => g.grade === 'legend').reduce((a, x) => (!a || x.p > a.p ? x : a), null);
     const fiber = rollFiber(c, got.length), lsk = []; for (let q = 0; q < got.length; q++) lsk.push(...lskRoll(c, 'farm'));
     lskTrack(c, 'farm', got.length); cntAdd(c, b.au ? 'lifeA_farm' : 'lifeD_farm', got.length); lskTrack(c, 'rareGet', got.filter(g => g.grade === 'rare' || g.grade === 'legend').length); lskTrack(c, 'legendGet', got.filter(g => g.grade === 'legend').length); lskTrack(c, 'legendCrop', got.filter(g => g.grade === 'legend').length);   // 2026-11-25 생활 스킨 미션   // 호미 (수확한 두둑마다)   // 2026-11-25 수확한 두둑마다 5% 식물 섬유
@@ -2287,7 +2288,7 @@ async function fishOnce(c, b, at, env, user, now) {
         ON CONFLICT(user_id) DO UPDATE SET count = count + 1, gold = gold + excluded.gold, day = excluded.day, day_n = excluded.day_n,
         best_price_fish = CASE WHEN excluded.best_price > best_price THEN excluded.best_price_fish ELSE best_price_fish END, best_price = MAX(best_price, excluded.best_price),
         best_len_fish = CASE WHEN excluded.best_len > best_len THEN excluded.best_len_fish ELSE best_len_fish END, best_len = MAX(best_len, excluded.best_len)`)
-      .bind(user.id, sell, day, dayN, sell, info2, fish.len, info2).run(); delete RANK_MEM._fish; delete RANK_MEM.fishp; delete RANK_MEM.fishl; delete RANK_MEM.fishn; } };   // 낚았을 때만 한 번 씀 (없으면 새로). 2026-11-21 낚은 순간의 값(효과 포함)으로 기록하고 랭킹 기억을 비움 → 바로 반영
+      .bind(user.id, sell, day, dayN, sell, info2, fish.len, info2).run(); await weekBest(env, user.id, 'fish', fish.len, info2); delete RANK_MEM._fish; delete RANK_MEM.fishp; delete RANK_MEM.fishl; delete RANK_MEM.fishn; } };   // 낚았을 때만 한 번 씀 (없으면 새로). 2026-11-21 낚은 순간의 값(효과 포함)으로 기록하고 랭킹 기억을 비움 → 바로 반영
 }
 
 // ───────── 랭킹 (2026-11-17): 레벨 · 번 돈 · 낚시 · 강화 합 · 기여도. 상위 50명 + 내 순위. 1분 동안 기억 ─────────
@@ -2359,7 +2360,20 @@ async function econMon(env, rows, sum) {
   return o;
 }
 const TEST_NICK = '테스트';   // 관리자 화면 '테스트 계정으로 전환' 계정 (랭킹 · 어뷰징 검사에서 빠짐)
-const RANK_HIDE = "u.nick <> '테스트' AND u.nick NOT LIKE 'zz%'";   // 2026-11-20 김치복도 랭킹에 들어감
+const RANK_HIDE = "u.nick <> '테스트' AND u.nick NOT LIKE 'zz%'";
+// 2026-12-14 사용자: 이번 주 기록 (대형 수조 · 작물 순위대). 주는 한국 시간 일요일 0시에 바뀜
+const weekNo = (t = Date.now()) => Math.floor((Math.floor((t + 9 * 3600e3) / 86400e3) + 4) / 7);
+const weekBest = (env, uid, kind, v, info) => env.DB.prepare(`INSERT INTO week_best (kind, wk, user_id, v, info, at) VALUES (?, ?, ?, ?, ?, ?)
+  ON CONFLICT(kind, wk, user_id) DO UPDATE SET info = CASE WHEN excluded.v > v THEN excluded.info ELSE info END, at = CASE WHEN excluded.v > v THEN excluded.at ELSE at END, v = MAX(v, excluded.v)`)
+  .bind(kind, weekNo(), uid, v, info, Date.now()).run().then(() => { delete RANK_MEM['_wk_' + kind]; }).catch(() => {});
+async function weekTop(env, kind) {
+  const k = '_wk_' + kind, wk = weekNo(); let B = RANK_MEM[k];
+  if (!B || B.wk !== wk || now() - B.at > 30e3) {
+    let rows = []; try { rows = (await env.DB.prepare(`SELECT u.nick, w.info FROM week_best w JOIN users u ON u.id = w.user_id WHERE w.kind = ? AND w.wk = ? AND u.banned = 0 AND ${RANK_HIDE} ORDER BY w.v DESC, w.at ASC LIMIT 3`).bind(kind, wk).all()).results; } catch {}
+    B = RANK_MEM[k] = { at: now(), wk, r: rows.map(x => { try { return { nick: x.nick, ...JSON.parse(x.info) }; } catch { return null; } }).filter(Boolean) };
+  }
+  return json({ top: B.r, wk, next: (wk * 7 - 4 + 7) * 86400e3 - 9 * 3600e3 });
+}   // 2026-11-20 김치복도 랭킹에 들어감
 // 2026-11-23 랭킹 1위 딱지 (이름표·채팅): lv 레벨 1위 · fish 낚시 많이 (낚시 랭킹판 '제일 많이') · farm 농사 많이 (농사 랭킹판 '제일 많이') · hunt 사냥 많이 (사냥 랭킹 = 잡은 몬스터 수)
 // 4종을 한 번에 2분마다 한 번만 물어봄 (응답마다 붙여도 DB는 2분에 한 번)
 let TOPS = { at: 0, v: {} };
