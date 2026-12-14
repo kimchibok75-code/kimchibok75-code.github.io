@@ -7378,6 +7378,7 @@ function litSunScr(sun) {   // 화면에서 해 쪽 방향 + 가장자리 바깥
   const tE = Math.min(Math.abs(dx) > 1e-3 ? W / 2 / Math.abs(dx) : 1e9, Math.abs(dy) > 1e-3 ? H / 2 / Math.abs(dy) : 1e9);
   return { dx, dy, tE, px: W / 2 + dx * tE * 1.22, py: H / 2 + dy * tE * 1.22 };
 }
+const LIT_RPAD = .35;   // 2026-12-14 사용자 제보(강바만에 세로 그라데이션 띠): 빛줄기 판을 화면보다 넓게(해 자리 너머까지) → 늘여 겹칠 때 판 가장자리가 화면에 안 보이고, 화면이 움직여 옮겨 그려도 빈 곳이 안 생김
 function litSunFx(L, h, z, ox, oy) {
   const sun = litSun(h), F = LIT.fx; if (sun.el <= 0 || L.str < .02) { if (F.dbg) litSunDbg(sun, h, W / 2, -40); return; }
   const gs = Math.min(1, L.str / .42) * (.3 + .7 * (1 - sun.el)) * Math.min(1, sun.elev / 6);
@@ -7387,19 +7388,19 @@ function litSunFx(L, h, z, ox, oy) {
   if (litOn('rays') && GFX.lv !== 'low' && gs > .05 && LIT.cap.length) {   // 빛줄기 판은 4장면에 한 번 (확대가 바뀌거나 해가 많이 움직이면 바로)
     const RO = LIT.rayO, fresh = !RO || RO.z !== z || RO.w !== W || RO.h !== H || Math.abs(RO.px - px) > 6 || Math.abs(RO.py - py) > 6 || Math.abs(ox - RO.ox) > W * .2 || Math.abs(oy - RO.oy) > H * .2 || (LIT.fn++ % 30 === 0);   /* 2026-12-14 사용자 제보(뛰어다닐 때 잔렉): 4장면마다 다시 만들던 것 → 30장면마다 + 화면이 20% 넘게 움직였을 때만 (그 사이엔 옮겨 그림) */
     if (fresh) {
-    const RS = .25, rw = Math.max(1, Math.ceil(W * RS)), rh = Math.max(1, Math.ceil(H * RS)), N = GFX.lv === 'high' ? (PHONE ? 12 : 16) : 9;
+    const RS = .25, PX = W * LIT_RPAD, PY = H * LIT_RPAD, rw = Math.max(1, Math.ceil((W + PX * 2) * RS)), rh = Math.max(1, Math.ceil((H + PY * 2) * RS)), N = GFX.lv === 'high' ? (PHONE ? 12 : 16) : 9;
     if (!LIT.ra) { LIT.ra = document.createElement('canvas'); LIT.rb = document.createElement('canvas'); }
     const A = LIT.ra, B = LIT.rb; for (const c of [A, B]) if (c.width !== rw || c.height !== rh) { c.width = rw; c.height = rh; }
     const qa = A.getContext('2d'), qb = B.getContext('2d'), R = Math.max(W, H) * .75 * RS;
     qa.setTransform(1, 0, 0, 1, 0, 0); qa.globalCompositeOperation = 'source-over'; qa.globalAlpha = 1; qa.fillStyle = '#000'; qa.fillRect(0, 0, rw, rh);
-    const g = qa.createRadialGradient(px * RS, py * RS, 0, px * RS, py * RS, R); g.addColorStop(0, col(1)); g.addColorStop(.45, col(.55)); g.addColorStop(1, col(0)); qa.fillStyle = g; qa.fillRect(0, 0, rw, rh);
-    qa.setTransform(z * RS, 0, 0, z * RS, ox * RS, oy * RS); const cap = LIT.cap;   // 가리는 것 = 건물 · 나무 · 바위 실루엣 (지난 장면에 그린 것)
+    const g = qa.createRadialGradient((px + PX) * RS, (py + PY) * RS, 0, (px + PX) * RS, (py + PY) * RS, R); g.addColorStop(0, col(1)); g.addColorStop(.45, col(.55)); g.addColorStop(1, col(0)); qa.fillStyle = g; qa.fillRect(0, 0, rw, rh);
+    qa.setTransform(z * RS, 0, 0, z * RS, (ox + PX) * RS, (oy + PY) * RS); const cap = LIT.cap;   // 가리는 것 = 건물 · 나무 · 바위 실루엣 (지난 장면에 그린 것)
     for (let i = 0; i < cap.length; i += 4) { const sp = cap[i], sc = cap[i + 3]; qa.drawImage(litSil(sp.c), cap[i + 1] - sp.ox * sc, cap[i + 2] - sp.oy * sc, sp.w * sc, sp.h * sc); }
     qb.setTransform(1, 0, 0, 1, 0, 0); qb.globalCompositeOperation = 'source-over'; qb.clearRect(0, 0, rw, rh); qb.globalCompositeOperation = 'lighter';
     let wsum = 0; for (let i = 0; i < N; i++) wsum += Math.pow(.95, i);
-    for (let i = 0; i < N; i++) { const k = 1 + i * .08; qb.globalAlpha = Math.pow(.95, i) / wsum; qb.setTransform(k, 0, 0, k, px * RS * (1 - k), py * RS * (1 - k)); qb.drawImage(A, 0, 0); }
+    for (let i = 0; i < N; i++) { const k = 1 + i * .08; qb.globalAlpha = Math.pow(.95, i) / wsum; qb.setTransform(k, 0, 0, k, (px + PX) * RS * (1 - k), (py + PY) * RS * (1 - k)); qb.drawImage(A, 0, 0); }
     LIT.rayO = { z, w: W, h: H, px, py, ox, oy }; }
-    const R0 = LIT.rayO; ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = Math.min(.8, gs * .85); ctx.imageSmoothingEnabled = true; ctx.drawImage(LIT.rb, ox - R0.ox, oy - R0.oy, W, H);
+    const R0 = LIT.rayO; ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = Math.min(.8, gs * .85); ctx.imageSmoothingEnabled = true; ctx.drawImage(LIT.rb, ox - R0.ox - W * LIT_RPAD, oy - R0.oy - H * LIT_RPAD, W * (1 + LIT_RPAD * 2), H * (1 + LIT_RPAD * 2));
   }
   if (litOn('glare') && gs > .02) {
     ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = 1;
