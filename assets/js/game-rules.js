@@ -2680,7 +2680,7 @@ export const NR = { recruit: 120e3, cap: 30, rounds: 10, start: 100, pick: 10, i
 export const NR_NAMES = ['시작', '축적', '도약', '경쟁', '추격', '증폭', '대격변', '재기', '결전', '최후의 선택'];
 export const NR_KINDS = { safe: { n: '안정의 카드', e: 'SAFE', c: '#2fbf8f' }, risk: { n: '모험의 카드', e: 'RISK', c: '#9b5cff' }, fate: { n: '운명의 카드', e: 'FATE', c: '#e0a83a' } };
 export const nrBase = r => (r <= 3 ? 50 : r <= 6 ? 100 : r === 7 ? 150 : 200);
-const nrA = (r, s) => Math.max(nrBase(r), Math.floor(s * .3)), nrC = (r, s) => Math.max(nrBase(r), Math.floor(s * .1));
+const nrA = (r, s) => Math.max(nrBase(r), Math.floor(s * .18)), nrC = (r, s) => Math.max(nrBase(r), Math.floor(s * .1));   // 2026-12-14 사용자: 안정이 너무 셈 (점수의 30% → 18%). 시뮬 2만 판: 안정만 고른 사람 우승 41% → 16% (5가지 고르는 법 중 공정 몫 20%), 가장 꾸준한 점수는 그대로
 // 표: [연산, 수, 확률%, 이름]. 덧셈 · 뺄셈의 수 = 'A' 또는 'C'의 배수 (예: '2A')
 const T_SAFE = [['+', 'A', 55], ['+', '2A', 35], ['+', '3A', 10]];
 const T_RISK = [
