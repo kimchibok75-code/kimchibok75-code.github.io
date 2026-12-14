@@ -17140,7 +17140,7 @@ function guildPickerItems(query, selected) {
   const term = query.trim().toLocaleLowerCase(), F = GP_F.v;
   const items = F === 'spec' ? [] : guildItems().filter(item => (!F || item.type === F) && crName(item.id).toLocaleLowerCase().includes(term));
   const spec = term || (F && F !== 'spec') ? '' : '<h5>주문 제작 · 전설 물고기 · 작물</h5><div class="guild-picker-items">' + Object.entries(GS_KINDS).map(([k, [i, n]]) =>
-    '<button type="button" class="btn guild-pick-row" data-x="choose-spec" data-kind="' + k + '" aria-pressed="' + (gsParse(selected)?.k === k) + '"><span class="guild-icon gs-ic">' + i + '</span><span class="guild-food-info">' + n + '<small class="guild-food-fx">' + (gsLg(k) ? '종류를 고르거나 아무 종류로 주문' : '원하는 등급 범위와 대표 옵션 1개로 주문') + '</small></span></button>').join('') + '</div>';   // 2026-12-03 사용자
+    '<button type="button" class="btn guild-pick-row" data-x="choose-spec" data-kind="' + k + '" aria-pressed="' + (gsParse(selected)?.k === k) + '"><span class="guild-icon gs-ic">' + i + '</span><span class="guild-food-info">' + n + '<small class="guild-food-fx">' + (gsLg(k) ? '종류를 고르거나 아무 종류로 주문' : '원하는 등급 범위로 주문 (대표 옵션은 골라도 되고 안 골라도 돼요)') + '</small></span></button>').join('') + '</div>';   // 2026-12-03 사용자
   if (!items.length) return spec || '<p role="status">검색 결과가 없어요.</p>';
   return spec + GP_TYPES.map(type => {
     const group = items.filter(item => item.type === type);
@@ -17160,7 +17160,7 @@ function gsFields(s) {   // 주문 제작 조건: 품목 · 등급 범위 · 대
   return '<div class="gs-fields" data-k="' + s.k + '">' + (tpls.length ? '<label class="guild-field">품목<select name="sk_t">' + opt('*', '아무 ' + GS_KINDS[s.k][1], s.t === '*') + tpls.map(x => opt(x.id, x.n, s.t === x.id)).join('') + '</select></label>' : '<input type="hidden" name="sk_t" value="*">') +
     '<div class="gs-row"><label class="guild-field">등급 (최소)<select name="sk_lo">' + G.map((g, i) => opt(i, g, i === s.lo)).join('') + '</select></label>' +
     '<label class="guild-field">등급 (최대)<select name="sk_hi">' + G.map((g, i) => opt(i, g, i === s.hi)).join('') + '</select></label></div>' +
-    '<label class="guild-field">대표 옵션 (꼭 붙어 있어야 해요)<select name="sk_o">' + GS_OPTS.map(([id, n]) => opt(id, n, id === s.o)).join('') + '</select></label>' +
+    '<label class="guild-field">대표 옵션<select name="sk_o">' + opt('any', '옵션 무관', s.o === 'any') + GS_OPTS.map(([id, n]) => opt(id, n + ' (꼭 붙어 있어야)', id === s.o)).join('') + '</select></label>' +   /* 2026-12-14 사용자: 옵션 무관이 기본 */
     '<small class="gs-note">이 조건에 맞는 물건만 제출할 수 있어요 (한 번에 최대 ' + GS_MAX_QTY + '개)</small></div>';
 }
 function gsFromForm(form) {   // 2026-12-05 고른 품목 · 옵션이 의뢰에 안 실리던 것: 종류는 조건 칸(data-k)에서 읽고, 고른 값으로 늘 다시 만듦
@@ -17370,7 +17370,7 @@ function openGuild(b) {
         if (action === 'choose-item' && button.dataset.item !== draft?.item) {
           draft = { ...draft, item: button.dataset.item, id: undefined };
         }
-        if (action === 'choose-spec') { const k = button.dataset.kind; if (gsParse(draft?.item)?.k !== k) draft = { ...draft, item: gsMake({ k, t: '*', lo: 0, hi: gsGrades(k).length - 1, o: gsLg(k) ? 'any' : 'atkP' }), qty: '1', id: undefined }; }   // 2026-12-03 주문 제작
+        if (action === 'choose-spec') { const k = button.dataset.kind; if (gsParse(draft?.item)?.k !== k) draft = { ...draft, item: gsMake({ k, t: '*', lo: 0, hi: gsGrades(k).length - 1, o: 'any' }), qty: '1', id: undefined }; }   // 2026-12-03 주문 제작
         picking = action === 'pick-item';
         returnToChoice = !picking;
         sheet.querySelector('.bs-body').scrollTop = 0;

@@ -105,11 +105,11 @@ export function gsParse(item) {
   const m = /^x:(acc|furn|ld|lf|lc):([\w*-]{1,40}):(\d):(\d):(\w{1,20})$/.exec(String(item || '')); if (!m) return null;
   const [, k, t, lo, hi, o] = m, G = gsGrades(k).length;
   if (gsLg(k)) return lo === '0' && hi === '0' && o === 'any' && (t === '*' || LG_BY(k)[t]?.grade === 'legend') ? { k, t, lo: 0, hi: 0, o } : null;
-  if (+lo > +hi || +hi >= G || !GS_OPTS.some(([id]) => id === o)) return null;
+  if (+lo > +hi || +hi >= G || !(o === 'any' || GS_OPTS.some(([id]) => id === o))) return null;   // 2026-12-14 사용자: 대표 옵션 '옵션 무관'(any)
   if (t !== '*' && !(k === 'acc' ? ACC_BY[t] : k === 'furn' ? FURN_BY[t] : LDISH_BY[t])) return null;
   return { k, t, lo: +lo, hi: +hi, o };
 }
-export const gsOptName = o => GS_OPTS.find(([id]) => id === o)?.[1] || o;
+export const gsOptName = o => (o === 'any' ? '옵션 무관' : GS_OPTS.find(([id]) => id === o)?.[1] || o);
 export function gsName(s) {
   if (typeof s === 'string') s = gsParse(s); if (!s) return '';
   const [, kn] = GS_KINDS[s.k], G = gsGrades(s.k), tn = s.t === '*' ? '아무 ' + kn : (gsLg(s.k) ? LG_BY(s.k)[s.t] : ACC_BY[s.t] || FURN_BY[s.t] || LDISH_BY[s.t])?.n || s.t;
@@ -124,13 +124,14 @@ export function gsMatchInst(s, it, at = Date.now()) {
   if (s.t !== '*' && it.tpl !== s.t) return false;
   if (d.bd || d.lock || (s.k === 'acc' && accWorn(d, at))) return false;
   const qi = QIDS.indexOf(d.q); if (qi < s.lo || qi > s.hi) return false;
+  if (s.o === 'any') return true;
   return s.k === 'acc' ? accOptsOf(d).some(o => o.k === s.o) : furnOpt(it)?.k === s.o;
 }
 // 전설 요리(life.ldi의 하나 {k, d, o: [[효과, 값, 굴림]]})
 export function gsMatchLd(s, x) {
   if (!s || s.k !== 'ld' || !x || !LDISH_BY[x.d]) return false;
   if (s.t !== '*' && x.d !== s.t) return false;
-  return (x.o || []).some(([k, , q]) => k === s.o && ldG(+q || 0) >= s.lo && ldG(+q || 0) <= s.hi);
+  return (x.o || []).some(([k, , q]) => (s.o === 'any' || k === s.o) && ldG(+q || 0) >= s.lo && ldG(+q || 0) <= s.hi);
 }
 // 2026-12-08 전설 물고기 · 작물 (물고기 가방 life.fbag · 작물 가방 life.farm.bag의 하나 {k, id, len|g, p, at})
 export function gsMatchLg(s, x) {
