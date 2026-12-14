@@ -2,13 +2,15 @@
 //   - 플레이어가 버튼을 누를 때와 같은 서버 기능(GAME)을 play()로 불러서 함 → 규칙 · 비용 · 보상이 모두 같음
 //   - 사냥 · 생활은 화면 보호기와 같은 방식(/api/saver 신호)으로 서버가 계산 (효율도 화면 보호기와 같음)
 //   - 마을 방(Town)에는 가짜 접속자로 보임 (act 'bot'), 레이드는 레이드 방이 1초마다 대신 움직이고 때림 (raid.js bot)
-//   - 경매장은 쓰지 않음, 랭킹에는 들어감. 모험가 길드는 2026-12-05부터 씀 (guildTick: 지난 완료 기록의 시세로만 의뢰 · 수행)
+//   - 경매장은 2026-12-14부터 씀 (marketTick: 남는 재료를 시세대로 조금씩 팔고, 쓰는 것만 삼), 랭킹에는 들어감. 모험가 길드는 2026-12-05부터 씀 (guildTick: 지난 완료 기록의 시세로만 의뢰 · 수행)
 // 두뇌는 Durable Object ClaudeBot 하나가 BOT.tick초마다 깨어나 한 번씩 생각함. 크론(5분)이 꺼져 있으면 다시 켬
 import { BOT_STYLE } from './bot-style.js';
 import { LINES_G, GAMER_TAIL, gamerize } from './bot-gamer.js';   // 2026-12-05 사람 게이머 말투
 import { FIELDS, POTS, GACHA, PULL_NS, gachaCostN, gachaCap, skCostN, skAllMax, itemPower, SLOTS, ENH_COST, ENH_MAX, enhNeed, wishCost, wishReadyAt,
   HATS, EYE_SKINS, SUITS, WSKINS, HAIRS, HAIR_COLORS, TAG_COLORS, RAID, RAID_BOSS, derive, LV_CAP, itemName, guideProg, T, BADGES, hasBadge, CLASSES, AURA_SETS, auraOk, JOBS, JOB_OPEN, JOB_SK, jobOf, jobOfCls, jobReady, jobHad, jobPickCost, jobSkOk, jobKills, JOB_REQ, FISH_SHOP, HOES, FERTS, INCENSE, GEAR_LV } from '../../assets/js/game-rules.js';
-import { TOOL_KIND, toolNext, LIFE_SK, lifeLv } from '../../assets/js/game-life.js';
+import { TOOL_KIND, toolNext, LIFE_SK, lifeLv, LIFE2, MAT_BY } from '../../assets/js/game-life.js';
+import { MK, mkSlots, mkStackOk, mkName } from '../../assets/js/game-market.js';   // 2026-12-14 경매장
+import { isFood, foodsOn, FOOD_SLOTS, LURES, lureOn } from '../../assets/js/game-rules.js';
 import { NODES, FISH_AT, waterIn } from '../../assets/js/game-map.js';
 import { guildItem, guildQty } from '../../assets/js/game-guild.js';
 import { canHouseD, DW, DH } from '../../assets/js/game-dong.js';
@@ -178,6 +180,7 @@ export async function botTick(env, store) {
   if (jp) { await new Promise(z => setTimeout(z, 4000)); await heistAct(env, u, S, await charOf(env, u), now()); }   // 2026-12-05 잭팟이면 바로 고름 (예전엔 첫 사건 번호만 기억해서 두 번째부터 못 고르고 60초 뒤 자동 정직)
   await jobTick(env, u, S, (await charOf(env, u)).c, t);
   await guildTick(env, u, S, (await charOf(env, u)).c, t);   // 2026-12-05 사용자: 모험가 길드
+  await marketTick(env, u, S, (await charOf(env, u)).c, t);   // 2026-12-14 사용자: 경매장 (팔기 · 사기 스스로, 물량 조절)
   C = await charOf(env, u); const c = C.c;
   if (c.lv > (S.lv || 0)) { if (S.lv && c.lv % ((S.talk ?? 1) < .5 ? 10 : 5) === 0) await say(env, u, C.row, `레벨 ${c.lv} 됐어요! 🎉`); S.lv = c.lv; }
 
@@ -502,4 +505,72 @@ export async function guildTick(env, u, S, c, t) {
   const P = S.gdPlan; if ((c.gold || 0) < P.gold) { S.gdKeep = P.gold; return; }
   const r = await act(env, u, '/api/guild/post', { id: crypto.randomUUID(), item: P.k, qty: P.qty, gold: P.gold }); S.gdPlan = null; S.gdKeep = 0;
   if (!r.error && chatty(S, .8)) { const C = await charOf(env, u); await say(env, u, C.row, pick([`모험가 길드에 ${guildItem(P.k)?.n} 의뢰 올렸어요! 도와주실 분~ 🙏`, `${guildItem(P.k)?.n} 구해요! 길드 의뢰판 봐 주세요 📜`, '길드에 의뢰 하나 걸어 뒀어요 ㅎㅎ 보상 넉넉히 넣었어요'])); }
+}
+
+// ⚖️ 경매장 (2026-12-14 사용자: 클로드가 판매 · 구매를 스스로 판단. 대신 시장 경제를 생각해서 물량은 적당히)
+//   팔기: 안 쓰고 쌓이는 재료만 (목재 · 석재는 500개, 길드 시세 품목은 흔한 의뢰 수량만큼, 나머지는 20개 남김)
+//     · 한 번에 한 품목에 매물 하나, 동시에 MK_BOT.open개까지 · 2~4시간에 한 번 살펴봄
+//     · 수량 = 최근 24시간 팔린 양의 30% (안 팔린 품목은 남는 것의 10%, 20개까지 맛보기) → 시장이 받아 줄 만큼만
+//     · 다른 사람 매물이 이미 하루 팔리는 양보다 많으면 (물건이 넘침) 그 품목은 안 올림
+//     · 값 = 최근 실제 거래가(24시간 평균 → 최근 20건 평균 → 기준 가치) 근처. 남의 최저가에 맞추되 평균의 95% 밑으로는 절대 안 내림 (값 후려치기 · 시세 무너뜨리기 금지)
+//     · 12시간 넘게 안 팔리면 내려서 다음에 다시 값을 매김
+//   사기: 자기가 실제로 쓰는 것만 (전투 · 생활에 도움 되는 요리 → 바로 먹음, 특수 미끼 · 비료 → 켜서 씀, 모아 두는 길드 의뢰 품목이 시세보다 싸면)
+//     · 3~6시간에 한 번, 한 번에 가진 골드의 3% · 3천만까지, 하루 MK_BOT.buyDay건까지
+//     · 시세(평균)의 110%를 넘는 매물은 안 삼, 내 매물 · 한 사람 매물만 계속 사지 않게 같은 판매자는 하루 2건까지
+const MK_BOT = { open: 4, keepRaw: 500, keep: 20, minAge: 12 * 3600e3, buyDay: 6, buyPct: .03, buyMax: 3e7 };
+const BOT_FOOD = ['food_deluxe_big', 'food_fish_stew_big', 'food_deluxe', 'food_fish_stew', 'food_seafood_big', 'food_fish_steak_big', 'food_seafood', 'food_fish_steak'];   // 공격 · 사냥 경험치 · 전설 · 생활 경험치
+async function mkRef(env, ST, item) {   // 개당 시세: 24시간 평균 → 최근 20건 평균 → 기준 가치
+  const s = ST.sold.find(x => x.item === item); if (s && s.q > 0 && s.avg > 0) return { unit: s.avg, q24: s.q, n24: s.n };
+  const r = await env.DB.prepare("SELECT COUNT(*) n, AVG(price * 1.0 / qty) unit FROM (SELECT price, qty FROM mk_listing WHERE item = ? AND status = 'sold' AND qty > 0 ORDER BY done_at DESC LIMIT 20)").bind(item).first().catch(() => null);
+  if (r?.n >= 3 && r.unit > 0) return { unit: r.unit, q24: 0, n24: 0 };
+  const v = MAT_BY[item]?.v || 0; return v > 0 ? { unit: v, q24: 0, n24: 0, base: 1 } : null;
+}
+export async function marketTick(env, u, S, c, t) {
+  if (!c || c.lv < 30 || S.raid || !LIFE2.market) return;
+  if (t < (S.mkChk || 0)) return; S.mkChk = t + rnd(2, 4) * 3600e3;
+  const DB = env.DB, rid = () => crypto.randomUUID(), L = c.life || {};
+  const mine = await D.mkMine(env, u).catch(() => null); if (!mine) return;
+  if (mine.mail?.length) await act(env, u, '/api/market/claim', { rid: rid() });   // 판 돈 · 산 물건 받기
+  const ST = await D.mkStats(env).catch(() => null); if (!ST) return;
+  let open = mine.open || [], said = '';
+  // 오래 안 팔린 매물은 내림 (다음 차례에 새 시세로 다시)
+  for (const o of open) if (t - o.at > MK_BOT.minAge) { const r = await act(env, u, '/api/market/cancel', { rid: rid(), id: o.id }); if (!r.error) open = open.filter(x => x.id !== o.id); }
+  // ── 팔기
+  const ref0 = await guildRef(env, u.id, t).catch(() => ({})), keepOf = id => id === 'wood' || id === 'stone' ? MK_BOT.keepRaw : Math.max(MK_BOT.keep, ref0[id]?.qty || 0);
+  const have = { wood: Math.floor(L.res?.wood || 0), stone: Math.floor(L.res?.stone || 0) };
+  for (const [id, q] of Object.entries(L.mat || {})) if (mkStackOk(id) && !isFood(id) && !MAT_BY[id]?.pet && !LURES[id]) have[id] = Math.floor(q || 0);   // 요리 · 펫 용품 · 미끼는 쓰려고 산 것 (안 팖)
+  const cand = Object.entries(have).map(([id, q]) => [id, q - keepOf(id)]).filter(([id, s]) => s > 0 && !open.some(o => o.item === id)).sort(() => Math.random() - .5);
+  for (const [id, surplus] of cand) {
+    if (open.length >= Math.min(MK_BOT.open, mkSlots(c))) break;
+    const R = await mkRef(env, ST, id); if (!R) continue;
+    const others = ST.open.find(x => x.item === id), oq = others?.q || 0;
+    if (oq > Math.max(R.q24, 10)) continue;   // 이미 물건이 넘침
+    const qty = Math.min(surplus, MK.qtyMax, R.q24 > 0 ? Math.max(1, Math.round(R.q24 * .3)) : Math.max(1, Math.min(20, Math.round(surplus * .1))));
+    let unit = R.unit * rnd(1, 1.05); if (others?.lo > 0) unit = Math.min(unit, others.lo * .99); unit = Math.max(unit, R.unit * .95);
+    const price = Math.max(1, Math.round(unit * qty));
+    const r = await act(env, u, '/api/market/list', { rid: rid(), kind: 'stack', item: id, qty, price });
+    if (!r.error) { open.push({ item: id, at: t }); said ||= `${MAT_BY[id]?.n || (id === 'wood' ? '목재' : id === 'stone' ? '석재' : id)} ${qty}개 경매장에 올렸어요`; }
+  }
+  // ── 사기 (쓰는 것만)
+  const day = Math.floor((t + 9 * 3600e3) / 864e5); if (S.mkDay !== day) { S.mkDay = day; S.mkBuyN = 0; S.mkBy = {}; }
+  let budget = Math.min((c.gold - (S.gdKeep || 0)) * MK_BOT.buyPct, MK_BOT.buyMax);
+  const want = [];
+  if (foodsOn(c, t).length < FOOD_SLOTS) want.push(...BOT_FOOD.filter(id => !foodsOn(c, t).some(f => f.id.replace(/_big$/, '') === id.replace(/_big$/, '')) && !(L.mat?.[id] > 0)).slice(0, 3).map(id => ({ id, why: 'food' })));
+  for (const k of ['bait', 'fert']) if (!lureOn(c, k)) { const id = `lure_${k}_gold`; if (!(L.mat?.[id] > 0)) want.push({ id, why: 'lure', n: k === 'bait' ? 20 : 10 }); }
+  if (S.gdPlan) want.push({ id: S.gdPlan.k, why: 'guild', cap: S.gdPlan.gold / S.gdPlan.qty, n: S.gdPlan.qty });
+  for (const w of want) {
+    if (S.mkBuyN >= MK_BOT.buyDay || budget <= 0) break;
+    const R = await mkRef(env, ST, w.id); if (!R) continue;
+    const top = Math.min(R.unit * 1.1, w.cap ? w.cap * .9 : Infinity);
+    const rows = (await DB.prepare("SELECT id, seller, qty, price FROM mk_listing WHERE item = ? AND status = 'open' AND exp > ? AND seller != ? AND qty <= ? ORDER BY price * 1.0 / qty LIMIT 10").bind(w.id, t, u.id, w.n || 3).all().catch(() => ({ results: [] }))).results || [];
+    const l = rows.find(x => x.price / x.qty <= top && x.price <= budget && ((S.mkBy[x.seller] || 0) < 2)); if (!l) continue;
+    const r = await act(env, u, '/api/market/buy', { rid: rid(), id: l.id, want: l.price }); if (r.error) continue;
+    budget -= l.price; S.mkBuyN++; S.mkBy[l.seller] = (S.mkBy[l.seller] || 0) + 1;
+    await act(env, u, '/api/market/claim', { rid: rid() });
+    if (w.why === 'food') { const C2 = await charOf(env, u), on = foodsOn(C2.c, now()); await act(env, u, '/api/food/use', { id: w.id, ...(on.length >= FOOD_SLOTS ? { drop: on[0].id } : {}) }); }
+    else if (w.why === 'lure') await act(env, u, '/api/lure/use', { id: w.id, on: 1 });
+    else if (w.why === 'guild' && S.gdPlan && guildQty((await charOf(env, u)).c.life || {}, S.gdPlan.k) >= S.gdPlan.qty) { S.gdPlan = null; S.gdKeep = 0; }   // 경매장에서 싸게 구했으면 의뢰는 안 올림
+    said = said || `경매장에서 ${mkName(w.id)} 샀어요! ${w.why === 'food' ? '냠냠 먹고 힘내요 🍲' : w.why === 'lure' ? '바로 써 볼게요 ✨' : '길드에 의뢰 안 해도 되겠다 ㅎㅎ'}`;
+  }
+  if (said && chatty(S, .5)) { const C = await charOf(env, u); await say(env, u, C.row, said); }
 }
