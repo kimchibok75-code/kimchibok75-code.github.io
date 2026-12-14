@@ -262,7 +262,7 @@ export class Raid extends DurableObject {
     if (!a.uid || !R || R.done) return;
     const P = R.players[a.uid]; if (!P) return;
     if (m.t === 'js') {   // 2026-11-23 전직 스킬을 썼다 → 모두에게 알려 줌 (연출만, 피해는 'p'로). 1초에 한 번까지
-      const K = ['sanct', 'grasp', 'herd', 'judge', 'curse', 'gust'];
+      const K = ['sanct', 'grasp', 'herd', 'judge', 'curse', 'gust', 'verdict'];   // 2026-12-14 염라 생사판결
       if (!K.includes(m.k) || (P.jsAt && t - P.jsAt < 1000)) return; P.jsAt = t;
       const num = (v, lo, hi, d) => Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d;
       return this.all({ t: 'js', id: a.uid, k: m.k, x: Math.round(num(m.x, 0, RAID.W * 32, P.x)), y: Math.round(num(m.y, 0, RAID.H * 32, P.y)), d: num(m.d, 1, 40, 15), n: Math.round(num(m.n, 1, 60, 1)) });

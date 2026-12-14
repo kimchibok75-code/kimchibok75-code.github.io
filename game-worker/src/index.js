@@ -573,7 +573,7 @@ async function fountain(env) {
 // 2026-11-23 💰 잭팟 레이드 열기 (당첨자 = user). 이미 진행 중이면 null → 당첨금을 다 받음
 // 레이드·빙고·잭팟 맵에서 다른 사람에게 보일 겉모습 (2026-11-23: 고른 세트 이펙트 aura · 뱃지 · 이름표 색도 같이 — 예전엔 빠져서 레이드에서 고른 이펙트 대신 예전 규칙으로 보였음)
 const MD_MEM = {};   // NPC마다 { at, look }
-const lookOf = c => ({ acc: c.life?.acc || null, lv: c.lv, title: c.title, badge: typeof c.life?.badge === 'string' ? c.life.badge : '', tagc: c.life?.tagc || '', aura: typeof c.life?.aura === 'string' ? c.life.aura : null, face: c.face, body: c.body, eyes: c.eyes, hat: c.hat, hair: c.hair, hairC: c.hairC, hatHair: c.hatHair, suit: c.suit, wsk: c.wsk, cls: c.cls, enh: c.enh, equip: c.equip, stf: c.cls === 'staff' && jobOfCls(c, 'staff') === 'strength' ? 1 : 0 });   /* 2026-12-14 스트랭스 지팡이 2배 */
+const lookOf = c => ({ acc: c.life?.acc || null, lv: c.lv, title: c.title, badge: typeof c.life?.badge === 'string' ? c.life.badge : '', tagc: c.life?.tagc || '', aura: typeof c.life?.aura === 'string' ? c.life.aura : null, face: c.face, body: c.body, eyes: c.eyes, hat: c.hat, hair: c.hair, hairC: c.hairC, hatHair: c.hatHair, suit: c.suit, wsk: c.wsk, cls: c.cls, enh: c.enh, equip: c.equip, stf: c.cls === 'staff' && jobOfCls(c, 'staff') === 'strength' ? 1 : 0, ysw: c.cls === 'sword' && jobOfCls(c, 'sword') === 'yeomra' ? 1 : 0 });   /* 2026-12-14 스트랭스 지팡이 2배 */
 async function jackOpen(env, user, c, pool, admin, look0) {
   if (!(pool > 0)) return null;
   const look = look0 || lookOf(c);   /* look0: 관리자가 다른 사람(최근 당첨자)을 당첨자로 열 때 그 사람 겉모습 */
