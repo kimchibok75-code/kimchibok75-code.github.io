@@ -2792,7 +2792,8 @@ export function ldgMon(fi, lv, d, boss) {   // d = 원래 몬스터 (그림 · �
 }
 export const ldgTix = (g, at) => gdgTix(g, at);   // 충전 규칙은 황금 던전 티켓과 같음
 
-export const gdgSweep = best => best > 0 ? GOLD_DG.n * GOLD_DG.gold * (2 ** best - 1) : 0;   // 1~best 스테이지를 다 잡은 골드
+export const GDG_SWEEP_K = .8;   // 2026-12-15 사용자: 황금 던전 소탕 = 한 판 최고 수익(life.gdg.top)의 80%
+export const gdgSweep = (best, top) => top > 0 ? Math.round(top * GDG_SWEEP_K) : best > 0 ? Math.round(GOLD_DG.n * GOLD_DG.gold * (2 ** best - 1) * GDG_SWEEP_K) : 0;   // 최고 수익 기록이 없으면 다 잡은 단계 골드의 80%   // 1~best 스테이지를 다 잡은 골드
 export const gdgKind = i => GOLD_DG.kinds[(Math.floor(i / GOLD_DG.n) * 3 + i * 7) % 4];
 // 서버 확인: 화면이 보낸 스테이지별 처치 수를 정리 (앞 스테이지를 다 잡아야 다음이 있음, 초당 피해로 낼 수 있는 만큼까지만)
 export function gdgCap(kills, dps, sec) {

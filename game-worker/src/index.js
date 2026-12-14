@@ -1577,8 +1577,8 @@ const GAME = {
     if (!c.equip?.[c.cls || 'sword']) fail(400, '무기를 끼지 않아 공격할 수 없어요. 캐릭터창 → 장비에서 무기를 끼워 주세요');   /* 2026-11-25 무기 없으면 못 들어감 */ 
     if (GDG_LOCK && !c._adm) fail(400, '황금 던전은 점검 중이에요. 곧 다시 열려요');   // 2026-11-24 관리자는 점검 중에도 (개발자 버튼)
     /* 2026-12-04 사용자: 사냥 중에도 됨 (퀵 메뉴) */
-    const g = gdgTicket(c, at); if (!g.best) fail(400, '아직 다 물리친 스테이지가 없어요. 먼저 한 번 도전해 주세요');
-    const gold = gdgSweep(g.best); g.n--; c.gold += gold; cntAdd(c, 'gdgG', gold);
+    const g = gdgTicket(c, at); if (!g.best && !g.top) fail(400, '아직 기록이 없어요. 먼저 한 번 도전해 주세요');
+    const gold = gdgSweep(g.best, g.top); g.n--; c.gold += gold; cntAdd(c, 'gdgG', gold);
     return { gdgSweep: { gold, best: g.best, left: g.n }, log: ['gdg-sweep', `${g.best}단계 +${gold}`] };
   },
   // ═════ 2026-12-13 🗼 무한의 탑 (관리자만 = TOWER.admin): 시작 → 화면에서 싸움 → 끝 (깼으면 강화 고르기 차례) ═════

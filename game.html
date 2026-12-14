@@ -11524,7 +11524,7 @@ function ldResult(h, autoNext = false) {
 const kShort = n => n >= 1e8 ? `${+(n / 1e8).toFixed(n < 1e9 ? 1 : 0)}억` : n >= 1e4 ? `${+(n / 1e4).toFixed(n < 1e5 ? 1 : 0)}만` : n.toLocaleString();
 function gdgSheet(b, keep) {
   reopen = () => gdgSheet(b, true);
-  const left = gdLeft(), best = gdBest(), L = LIFE()?.gdg || {}, sw = gdgSweep(best);
+  const left = gdLeft(), best = gdBest(), L = LIFE()?.gdg || {}, sw = gdgSweep(best, L.top);
   const tix = `<img class="gd-tk${left ? '' : ' used'}" src="assets/img/town/gdg-ticket.webp?v=__BUILD__" alt="티켓"><b class="gd-tkn">× ${left}</b>`;
   // 골드 계단: 다 물리친 단계(금색) · 다음 도전(테두리) · 그 위(흐림). 10칸
   const s0 = Math.max(1, best - 6), bars = Array.from({ length: 10 }, (_, i) => { const s = s0 + i, st = s <= best ? 'ok' : s === best + 1 ? 'next' : '';
@@ -11537,15 +11537,15 @@ function gdgSheet(b, keep) {
       </div>
       <div class="bs-card gd2-stair"><h4>🪙 한 마리 골드 <small>단계마다 2배${best ? ' · 금색 = 다 물리친 단계' : ''}</small></h4><div class="gd2-bars">${bars}</div></div>
       <div class="gd2-stats"><div><small>최고 기록</small><b>${best ? `${best}단계` : '-'}</b></div><div><small>한 번에 최고</small><b>${L.top ? `🪙 ${kShort(L.top)}` : '-'}</b></div><div><small>도전</small><b>${L.runs || 0}번</b></div></div>`,
-    help: `황금 몬스터가 바닥 가장자리 아무 데서나 나와서 나에게 몰려와요. ${GOLD_DG.n}마리가 다 나오면 잡든 못 잡든 바로 다음 단계예요. 단계마다 몬스터가 세지고, 못 잡은 몬스터는 쌓여요.<br>공격은 자동이고, ${PHONE ? '바닥을 눌러' : '화살표(WASD)나 클릭으로'} 직접 움직여 몸통박치기를 피해요. 쓰러지거나 ${GOLD_DG.dur}초가 지나면 끝!<br>⚡ 즉시 소탕: 티켓 1장으로 다 물리친 최고 단계까지의 골드를 바로 받아요.`,
-    foot: `<div class="lda-box"><label><input type="checkbox" id="gdAutoChk"${GDA.on ? ' checked' : ''}> 🔁 티켓을 다 쓸 때까지 자동 입장</label></div><div class="bs-two">${bbtn('sweep', '⚡ 즉시 소탕', best ? `${best}단계까지 · 🪙 ${kShort(sw)}` : '먼저 도전해요', { dis: !left || !best })}${bbtn('go', '⚔️ 입장', left ? `티켓 1장 · 남은 ${left}장` : '내일 다시 와요', { main: true, dis: !left })}</div>` },
+    help: `황금 몬스터가 바닥 가장자리 아무 데서나 나와서 나에게 몰려와요. ${GOLD_DG.n}마리가 다 나오면 잡든 못 잡든 바로 다음 단계예요. 단계마다 몬스터가 세지고, 못 잡은 몬스터는 쌓여요.<br>공격은 자동이고, ${PHONE ? '바닥을 눌러' : '화살표(WASD)나 클릭으로'} 직접 움직여 몸통박치기를 피해요. 쓰러지거나 ${GOLD_DG.dur}초가 지나면 끝!<br>⚡ 즉시 소탕: 티켓 1장으로 한 판 최고 수익의 80%를 바로 받아요.`,
+    foot: `<div class="lda-box"><label><input type="checkbox" id="gdAutoChk"${GDA.on ? ' checked' : ''}> 🔁 티켓을 다 쓸 때까지 자동 입장</label></div><div class="bs-two">${bbtn('sweep', '⚡ 즉시 소탕', sw ? `최고 수익의 80% · 🪙 ${kShort(sw)}` : '먼저 도전해요', { dis: !left || !sw })}${bbtn('go', '⚔️ 입장', left ? `티켓 1장 · 남은 ${left}장` : '내일 다시 와요', { main: true, dis: !left })}</div>` },
     async x => {
       if (x === 'back') return dgSelect(b, true);
       if (x === 'tixreset') { const j = await act('/api/admin/cheat', { k: 'gdg', n: 0 }); if (j) { toast('🧪 황금 던전 티켓을 10장으로 채웠어요'); reopen?.(); } return; }
       if (x === 'sweep') {
         if (!await ask(`티켓 1장으로 1~${best}단계를 즉시 소탕할까요? ${goldTxt(sw)} 골드를 바로 받아요.`, { title: '⚡ 즉시 소탕', ok: '소탕하기' })) return;
         const j = await act('/api/gdg/sweep', {}); if (!j?.gdgSweep) return;
-        sfx('coin'); emote(me, '🎉'); toast(`⚡ ${j.gdgSweep.best}단계까지 소탕! +${goldTxt(j.gdgSweep.gold)} · 남은 티켓 ${j.gdgSweep.left}장`); logAct(`황금 던전 소탕 +${j.gdgSweep.gold.toLocaleString()}`); reopen?.(); return;
+        sfx('coin'); emote(me, '🎉'); toast(`⚡ 소탕 완료! +${goldTxt(j.gdgSweep.gold)} · 남은 티켓 ${j.gdgSweep.left}장`); logAct(`황금 던전 소탕 +${j.gdgSweep.gold.toLocaleString()}`); reopen?.(); return;
       }
       if (x !== 'go') return;
       if (!(await huntMove('황금 던전에 들어가면'))) return;
