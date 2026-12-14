@@ -174,7 +174,7 @@ const LIMIT = { chat: 2, hit: 4, coin: 3 };
 export const SFXG = { mute: false };
 // 효과음 내기. 같은 소리는 동시에 3개까지, 모두 합쳐 14개까지
 export function sfx(k, arg, force) {
-  if (SFXG.mute && !force) return;
+  if ((SFXG.mute || SFXG.sv) && !force) return;   // 2026-12-15 사용자: 화면 보호기 중엔 효과음 끔 (배경 음악은 그대로)
   if (SND.mute || SND.sfx <= 0 || !FX[k] || !A || A.state !== 'running') return;
   const n = live.get(k) || 0; if (n >= (LIMIT[k] || 3) || total >= 14) return;
   live.set(k, n + 1); total++;
