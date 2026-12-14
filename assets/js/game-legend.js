@@ -108,8 +108,8 @@ const ADD = {
     { id: 'neck_abyss', n: '심해의 목걸이', slot: 'neck', focus: 'life', min: 80, v: 241000, img: 'item-neck_abyss.webp' },
   ],
   recipes: [
-    { id: 'make_ring_world', n: '세계수 반지', fac: '세공소', phase: 1, in: { special_ingot: 6, gold_wood: 3, cut_emerald: 2 }, fee: 20000, sec: 60, min: 60, w: { mine: .8, wood: .2 }, out: 'ring_world', qty: 1, type: '장신구', std: 176500 },
-    { id: 'make_neck_abyss', n: '심해의 목걸이', fac: '세공소', phase: 1, in: { special_ingot: 8, cut_diamond: 1, pearl: 20, gold_wood: 2 }, fee: 25000, sec: 60, min: 80, w: { mine: .8, wood: .2 }, out: 'neck_abyss', qty: 1, type: '장신구', std: 241000 },
+    { id: 'make_ring_world', n: '세계수 반지', fac: '세공소', phase: 1, in: { special_ingot: 6, special_plank: 10, cut_emerald: 2 }, fee: 20000, sec: 60, min: 60, w: { mine: .8, wood: .2 }, out: 'ring_world', qty: 1, type: '장신구', std: 176500 },
+    { id: 'make_neck_abyss', n: '심해의 목걸이', fac: '세공소', phase: 1, in: { special_ingot: 8, cut_diamond: 1, pearl: 20, special_plank: 12 }, fee: 25000, sec: 60, min: 80, w: { mine: .8, wood: .2 }, out: 'neck_abyss', qty: 1, type: '장신구', std: 241000 },
     { id: 'make_brick', n: '벽돌', fac: '공방', phase: 1, in: { stone: 3 }, fee: 20, sec: 10, min: 0, w: { mine: 1 }, out: 'brick', qty: 1, type: '가공', std: 100 },
   ],
 };
