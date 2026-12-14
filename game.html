@@ -8883,9 +8883,14 @@ function updateRaid(dt) {
 // 다른 참가자의 공격 (2026-11-20): 1초 동안 준 피해를 2~3번으로 나눠, 그 사람 → 보스로 베기·화살·마법 + 숫자 (조금 작고 옅게)
 const RPN = () => [...(RD?.ps?.keys() || [])].filter(k => k > 0).length + 1;   // 2026-11-25 진짜 참가자 수 (도우미 주민 빼고)
 function raidOtherHits(o, d) { const n = d > 0 ? 2 + (Math.random() < .5 ? 1 : 0) : 0; o.hq = []; for (let i = 0; i < n; i++) o.hq.push({ t: i * .9 / n + Math.random() * .1, d: d / n }); }
+function raidOtherTgt(o) {   // 다른 사람 · 주민이 때리는 것: 서버도 주민을 그 앞으로 옮기니 가장 가까운 것
+  const L = RD.boss === 'mirror' ? RD.mt : RD.boss === 'lich' ? RD.sk : null; if (!L?.size) return null; let b = null, bd = 1e9;
+  for (const x of L.values()) { if (x.die != null || (x.born != null && x.born < .6) || (x.k === 'p' && x.uid === o.id)) continue; const dd = Math.hypot(x.x - o.x, x.y - o.y); if (dd < bd) { bd = dd; b = x; } }
+  return b;
+}
 function raidOtherHit(o, d, D0) {
   if (o.dead || !RD || RD.ended) return;
-  const c = o.cls || 'sword', far = c !== 'sword', hx = bossHX(D0), hy = bossHY();
+  const c = o.cls || 'sword', far = c !== 'sword', tg = raidOtherTgt(o), hx = tg ? tg.x : bossHX(D0), hy = tg ? tg.y - 22 : bossHY();   /* 2026-12-14 사용자: 거울 마녀 주민이 분신 · 거울 대신 본체를 때리는 것처럼 보임 → 분신 · 거울 · 해골이 있으면 가장 가까운 것 */
   o.swing = .18; if (!o.moving) o.dir = D0.x < o.x ? -1 : 1;
   const onScr = Math.abs(o.x - cam.x) < innerWidth / S.zoom && Math.abs(o.y - cam.y) < innerHeight / S.zoom; if (!onScr) return;
   if (RD.fx.length < (PHONE ? 60 : 140)) RD.fx.push({ k: far ? (c === 'staff' ? 'orb' : 'arrow') : 'slash', x0: o.x, y0: o.y - 30, x: hx, y: hy, t: 0, life: far ? .25 : .15 });
@@ -15505,10 +15510,16 @@ function steerTick(dt) {
 // Ctrl+W(탭 닫기)는 브라우저 규칙이라 못 막음 → Ctrl을 누른 지 2초 안에 페이지를 떠나려 하면 '나가시겠습니까?' 창
 const KEY_DEF = { atk: 'ControlLeft', jump: 'AltLeft', use: 'Space', sit: 'KeyZ' },   /* 2026-12-02 사용자: 앉기 기본 Z */   // 2026-11-20 사용자 결정: 기본 왼쪽 Ctrl 공격 · 왼쪽 Alt 점프 · (2026-11-22) 이용 키도 바꿀 수 있음, 기본 스페이스바
   KEY_ACT = { atk: '⚔️ 공격', jump: '🦘 점프', use: '✋ 이용', sit: '🪑 앉기' };
-const KB = (() => { const o = { ...KEY_DEF }; let j = {}; try { j = JSON.parse(localStorage.getItem('cbt-keys') || '{}'); for (const k in o) if (typeof j[k] === 'string' && j[k]) o[k] = j[k]; } catch {} if (new Set(Object.values(o)).size < Object.keys(o).length) Object.assign(o, KEY_DEF); o._sit = !!j?.sit; return o; })();
+const KB = (() => { const o = { ...KEY_DEF }; let j = {}; try { j = JSON.parse(localStorage.getItem('cbt-keys') || '{}'); for (const k in o) if (typeof j[k] === 'string' && j[k]) o[k] = j[k]; } catch {}
+  // 2026-12-14 사용자: 업데이트마다 단축키가 풀림 = 예전에 저장한 키(예: 점프 Z)가 나중에 생긴 기본 키(앉기 Z)와 겹치면 모두 기본으로 되돌렸음 (저장도 안 해서 매번)
+  //   → 내가 저장한 키는 그대로 두고, 겹치는 새 기본 키만 비어 있는 다른 키로 (못 찾으면 비움)
+  const mine = new Set(Object.keys(o).filter(k => typeof j[k] === 'string' && j[k])), used = () => new Set(Object.values(o).filter(Boolean));
+  if (new Set([...mine].map(k => o[k])).size < mine.size) { Object.assign(o, KEY_DEF); mine.clear(); }   // 내가 저장한 키끼리 겹치면(고장) 그때만 기본으로
+  for (const k of Object.keys(o)) if (!mine.has(k) && [...mine].some(m => o[m] === o[k])) { const u = used(); o[k] = ['KeyZ', 'KeyX', 'KeyC', 'KeyV', 'KeyF', 'KeyR', 'KeyQ', 'KeyE', 'KeyG', 'KeyT'].find(c => !u.has(c)) || ''; }
+  o._sit = !!j?.sit; return o; })();
 const kbSave = () => { try { const { _sit, ...o } = KB; localStorage.setItem('cbt-keys', JSON.stringify(o)); } catch {} };
 const KEY_NM = { Space: 'Space', ControlLeft: '왼쪽 Ctrl', ControlRight: '오른쪽 Ctrl', AltLeft: '왼쪽 Alt', AltRight: '오른쪽 Alt', Backquote: '`', Minus: '-', Equal: '=', BracketLeft: '[', BracketRight: ']', Backslash: '\\', Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Slash: '/', IntlBackslash: '\\' };
-function keyName(c) { if (!c) return '?'; if (KEY_NM[c]) return KEY_NM[c]; let r; if ((r = /^Key([A-Z])$/.exec(c))) return r[1]; if ((r = /^Digit(\d)$/.exec(c))) return r[1]; if ((r = /^Numpad(.+)$/.exec(c))) return '숫자패드 ' + r[1]; return c; }
+function keyName(c) { if (!c) return '없음'; if (KEY_NM[c]) return KEY_NM[c]; let r; if ((r = /^Key([A-Z])$/.exec(c))) return r[1]; if ((r = /^Digit(\d)$/.exec(c))) return r[1]; if ((r = /^Numpad(.+)$/.exec(c))) return '숫자패드 ' + r[1]; return c; }
 const KN = k => keyName(KB[k]);   // 안내 글에 쓰는 지금 키 이름 (k: atk | jump | use)
 function keyBan(c) {   // 못 쓰는 키면 이유
   if (KEYDIR[c]) return '걷기 키(화살표·WASD)예요';
