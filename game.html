@@ -6675,6 +6675,10 @@ function drawSign(s) {
 // 2026-12-14 사용자: 🏮 마을 랜턴 (사용자 그림 lantern.webp + 빛 나는 곳 win-lantern.webp, scripts/img-export/lantern-art.py). 자리 = 발 [칸 x, 칸 y], 밤에 창 · 바닥이 빛남
 const LANTERNS = [[42.9, 58.9], [50, 51.6], [61.9, 51.3], [76.9, 51.5], [23.3, 10.4], [72.4, 18.2]].map(([x, y], i) => ({ id: 'lantern' + i, x: x * T, y: y * T }));
 const LANTERN_W = 40;
+// 2026-12-14 사용자: 채집 구역 랜턴 (발 자리 [칸 x, 칸 y], 그 구역 좌표). 마을보다 조금 더 밝게 (ZL_LIGHT)
+const ZONE_LANTERNS = { smallforest: [[8.9, 3.6], [12.55, 11.5]], rockvalley: [[12.9, 3.5], [13.6, 11.7]], sunfarm: [[3.92, 3.13], [21.27, 3.49], [3.92, 15.99], [21.27, 15.87]] };
+const zoneLanterns = a => (ZONE_LANTERNS[a.id] || []).map(([x, y], i) => ({ id: a.id + 'L' + i, x: x * T, y: y * T }));
+const zoneLanternLights = a => zoneLanterns(a).map(Ln => ({ x: Ln.x, y: Ln.y - T * .2, r: 3.1 * T, col: '#FFD18B', a: .95, off: (2 + litHash(Ln.id) * 6) / 60, soft: 1 }));
 function lanternSp() {
   const im = ART.lantern; if (!im) return null; const w = LANTERN_W, h = Math.round(w * im.height / im.width);
   const sp = sprite('lantern', w + BP * 2, h + BP * 2, w / 2 + BP, h + BP, g => inkImage(g, im, -w / 2, -h, w, h, 2)); LIT_BLDS.set(sp.c, 'lantern'); return sp;
@@ -7253,6 +7257,7 @@ function litAnchors() {
     const col = LIT_COL[b.id] || '#FFD18B', cx = (b.x + b.w / 2) * T, by = (b.y + b.h) * T, off = (5 + litHash(b.id) * 10) / 60;   // 건물마다 게임 5~15분씩 늦게 켜짐 (모두 같은 순간에 안 켜지게)
     L.push({ x: cx, y: by + T * .5, r: Math.max(3.6, b.w * .85) * T, col, a: .62, off, flick: b.id === 'smith', soft: 1 });   // 문 앞 바닥에 닿는 빛 (2026-12-14 사용자: 더 크고 은은하게)
   }
+  { const fe = FERRY(), im = ART['ferry-v'], h = im ? FERRY_W * im.height / im.width : 86; L.push({ x: fe.x, y: fe.y + h * .2, r: 2.4 * T, col: '#FFD18B', a: .75, off: .05, soft: 1 }); }   // 2026-12-14 나룻배 랜턴
   for (const Ln of LANTERNS) L.push({ x: Ln.x, y: Ln.y - T * .2, r: 2.6 * T, col: '#FFD18B', a: .75, off: (2 + litHash(Ln.id) * 6) / 60, soft: 1 });   // 2026-12-14 랜턴 둘레 바닥
   L.push({ x: PORTAL.x, y: PORTAL.y - T, r: 3.2 * T, col: '#83D9FF', a: .9, off: 0, magic: 1 });   // 사냥터 포탈 (낮에도 약하게)
   L.push({ x: DPORTAL.x, y: DPORTAL.y - T, r: 3 * T, col: '#83D9FF', a: .8, off: 0, magic: 1 });
@@ -7288,7 +7293,7 @@ function litBot(sp) {
 // 2026-12-13 사용자: 건물마다 창문을 찾아 밤에 빛나게 → 건물 그림의 밝은 유리색(하늘빛 유리 · 노란 불빛 창) 픽셀만 골라 창문 판을 한 번 만들어 둠 (+ 번짐 판)
 const LIT_BLDS = new WeakMap(), LIT_WIN = new WeakMap(), LIT_NOWIN = new Set(['aquarium', 'mwmirror', 'screen']);   // 창문으로 잘못 잡히는 것 (수조 유리 · 거울)
 // 2026-12-14 사용자: 창문(밤에 빛날 곳)을 직접 칠함 → '텍스쳐 템플릿/창문 지정' 빨강 = assets/img/town/win-<그림>.webp (scripts/img-export/win-mask.py가 만들고 이 목록도 찍어 줌). 칠하지 않은 건물은 예전처럼 자동으로 찾음
-const LIT_WMASK = new Set(['aquarium', 'auction', 'beginner', 'cafe', 'cafeboard', 'crystal', 'dex', 'dungeon', 'event', 'fishshop', 'gacha', 'guild', 'hall', 'hrest', 'jeweler', 'jobc', 'lumber', 'minigame', 'mwmirror', 'lantern', 'petshop', 'quarry', 'restaurant', 'sauna', 'skin', 'smith', 'suggest', 'workshop']);
+const LIT_WMASK = new Set(['aquarium', 'auction', 'beginner', 'cafe', 'cafeboard', 'crystal', 'dex', 'dungeon', 'event', 'fishshop', 'gacha', 'guild', 'hall', 'hrest', 'jeweler', 'jobc', 'lumber', 'minigame', 'mwmirror', 'lantern', 'ferry-v', 'ferry-h', 'petshop', 'quarry', 'restaurant', 'sauna', 'skin', 'smith', 'suggest', 'workshop']);
 const LIT_WKEY = new Map(), LIT_WREQ = new Set();
 const litWKey = bid => { let k = LIT_WKEY.get(bid); if (k === undefined) { k = BUILDINGS.find(b => b.id === bid)?.art || bid; LIT_WKEY.set(bid, k); } return k; };   // 수정 기둥 4개 = 그림 하나(crystal)
 const litWinOk = bid => !!bid && (LIT_WMASK.has(litWKey(bid)) || (!LIT_NONE.has(bid) && !LIT_NOWIN.has(bid)));   // 칠한 건물은 게시판 · 수조여도 빛남
@@ -7421,6 +7426,15 @@ function litCharShadows0(L, h, list) {   // 사람 = 발에서 해 반대쪽으�
   ctx.restore();
 }
 const litComposite = (...a) => litCompositeG(...a);
+// 2026-12-14 사용자: 채집 구역도 마을과 같은 시간 · 같은 기준으로 빛 효과 → LIT.Z = { id, W, H (픽셀), water(칸), anchors } 동안 빛 판이 그 구역 것을 씀
+const litAnchorsNow = () => LIT.Z ? LIT.Z.anchors : litAnchors();
+function litZoneBegin(Z) {
+  LIT.Z = Z; const LLv = litLive(), LH = LLv ? litHour() : 0, LL = LLv ? litAt(LH) : null; LIT.wl = LL ? LL.lamp : 0;
+  if (LL) { const su = litSun(LH), sk = Math.pow(Math.abs(su.sx), .7) * Math.min(1, LL.str / .3) * Math.min(1, su.elev / 8); LIT.z = S.zoom; LIT.surf = litOn('surf') && sk > .03 ? { side: su.sx >= 0 ? 1 : -1, k: .42 * sk } : null;
+    LIT.cap = LIT.cap2 || []; LIT.cap2 = []; ctx.save(); ctx.beginPath(); ctx.rect(0, 0, Z.W, Z.H); ctx.clip(); litShadows(LL, LH); ctx.restore(); } else LIT.surf = null;
+  return { LL, LH };
+}
+function litZoneEnd(R, z, ox, oy, now) { try { if (R.LL) { const a = performance.now(); litComposite(R.LL, R.LH, z, ox, oy, now); litCost(performance.now() - a); } } finally { LIT.Z = null; LIT.surf = null; } }
 function litComposite0(L, h, z, ox, oy, now) {
   const LS = GFX.lv === 'low' ? .25 : .5, bw = Math.max(1, Math.ceil(W * LS)), bh = Math.max(1, Math.ceil(H * LS));
   if (!LIT.lb || !LIT.q || LIT.q.isContextLost?.()) { LIT.lb = document.createElement('canvas'); LIT.q = LIT.lb.getContext('2d'); LIT.rayO = null; }   // 메모리가 모자라 판을 잃었으면 새로
@@ -7429,8 +7443,9 @@ function litComposite0(L, h, z, ox, oy, now) {
   q.globalCompositeOperation = 'source-over'; q.globalAlpha = 1; q.fillStyle = `rgb(${srgb})`; q.fillRect(0, 0, bw, bh);
   const S2 = (wx, wy) => [(wx * z + ox) * LS, (wy * z + oy) * LS];
   if (GFX.deco && L.str > .05) {   // 구름 그림자: 월드에 붙어 천천히 흘러감 (낮에만, 직접광 5~12%)
-    const t = srvNow() / 1000, span = 40 * T; q.globalAlpha = Math.min(.12, L.str * .3);
-    for (let i = 0; i < 6; i++) { const wx = ((i * 0.37 * MW * T + t * 9) % (MW * T + span)) - span / 2, wy = (litHash('c' + i) * MH) * T, r = (9 + litHash('r' + i) * 8) * T, [x, y] = S2(wx, wy);
+    const t = srvNow() / 1000, span = 40 * T; q.globalAlpha = Math.min(.07, L.str * .18);   /* 2026-12-14 사용자: 바다 얼룩 → 구름 그림자 옅게 */
+    const ZW = LIT.Z ? LIT.Z.W : MW * T, ZH = LIT.Z ? LIT.Z.H : MH * T;   /* 2026-12-14 채집 구역 크기 */
+    for (let i = 0; i < 6; i++) { const wx = ((i * 0.37 * ZW + t * 9) % (ZW + span)) - span / 2, wy = litHash('c' + i) * ZH, r = (9 + litHash('r' + i) * 8) * T, [x, y] = S2(wx, wy);
       q.drawImage(litDot('#000000'), x - r * z * LS, y - r * .6 * z * LS, r * 2 * z * LS, r * 1.2 * z * LS); } }
   const sun = litSun(h), sp = litSunScr(sun);
   if (sun.el > 0 && L.str > .03) {   // 방향성 하늘빛: 해 쪽은 따뜻하게 더하고 반대쪽은 차갑게 살짝 어둡게 (노을 · 아침일수록 강함)
@@ -7440,14 +7455,14 @@ function litComposite0(L, h, z, ox, oy, now) {
     q.globalCompositeOperation = 'source-over'; q.fillStyle = g2; q.fillRect(0, 0, bw, bh); }
   q.globalCompositeOperation = 'lighter';
   const tt = now / 1000, vx0 = -ox / z, vy0 = -oy / z, vx1 = vx0 + W / z, vy1 = vy0 + H / z;
-  for (const A of litAnchors()) {
+  for (const A of litAnchorsNow()) {
     const lamp = A.magic ? Math.max(.3, litAt(h).lamp) : litAt(h - A.off).lamp; if (lamp < .02) continue;
     if (A.x + A.r < vx0 || A.x - A.r > vx1 || A.y + A.r < vy0 || A.y - A.r > vy1) continue;   // 화면 밖 빛은 건너뜀 (빛이 화면에 닿으면 그림)
     const fl = A.flick ? 1 + Math.sin(tt * 7.3 + A.x) * .04 + Math.sin(tt * 13.1) * .03 : 1, [x, y] = S2(A.x, A.y), r = A.r * z * LS * fl;
     if (A.soft) { q.globalAlpha = Math.min(1, A.a * lamp * .5); q.drawImage(litDot(A.col), x - r * 1.6, y - r * 1.1, r * 3.2, r * 2.2); q.globalAlpha = Math.min(1, A.a * lamp * .55); q.drawImage(litDot(A.col), x - r * .9, y - r * .62, r * 1.8, r * 1.24); continue; }   // 2026-12-14 사용자: 넓고 은은하게 (가운데가 덜 쨍함)
     q.globalAlpha = Math.min(1, A.a * lamp * .55); q.drawImage(litDot(A.col), x - r * 1.5, y - r * 1.05, r * 3, r * 2.1);   // 넓고 옅은 바깥 빛
     q.globalAlpha = Math.min(1, A.a * lamp); q.drawImage(litDot(A.col), x - r * .65, y - r * .46, r * 1.3, r * .92); }   // 밝은 가운데
-  { const lp = Math.max(.25, L.lamp); for (const [x0, y0, w0, h0, col] of litPanels()) { const [x, y] = S2(x0, y0), w = w0 * z * LS, hh = h0 * z * LS; if (x > bw || y > bh || x + w < 0 || y + hh < 0) continue;
+  { const lp = Math.max(.25, L.lamp); for (const [x0, y0, w0, h0, col] of (LIT.Z ? [] : litPanels())) { const [x, y] = S2(x0, y0), w = w0 * z * LS, hh = h0 * z * LS; if (x > bw || y > bh || x + w < 0 || y + hh < 0) continue;
       q.globalCompositeOperation = 'source-over'; q.globalAlpha = 1; q.fillStyle = '#fff'; q.fillRect(x, y, w, hh);   // 판 자체는 원래 밝기 그대로 (밤에도 글씨가 또렷)
       q.globalCompositeOperation = 'lighter'; q.globalAlpha = .7 * lp; q.drawImage(litDot(col), x - w * .35, y - hh * .2, w * 1.7, hh * 2.2); } q.globalCompositeOperation = 'lighter'; }   // 둘레로 번지는 빛
   if (L.lamp > .04) { const cap = LIT.cap; for (let i = 0; i < cap.length; i += 4) { const sp = cap[i], bid = LIT_BLDS.get(sp.c); if (!litWinOk(bid)) continue;
@@ -7464,18 +7479,18 @@ function litComposite0(L, h, z, ox, oy, now) {
       for (let i = 0; i < cap.length && n < 30; i += 4) { const sp = cap[i]; if (LIT_BLDS.has(sp.c)) continue; const x = cap[i + 1], y = cap[i + 2], hv = ((x * 7 + y * 13) % 97) / 97; if (hv > .45) continue;
         if (x < vx0 || x > vx1 || y < vy0 || y > vy1) continue; n++; const a = tt * (.4 + hv) + hv * 30, fx = x + Math.cos(a) * (14 + hv * 10), fy = y - 26 - hv * 20 + Math.sin(a * 1.3) * 8, tw = .5 + .5 * Math.sin(tt * 3 + hv * 50);
         ctx.globalAlpha = Math.min(1, (lamp0 - .3) * 1.4) * tw; ctx.drawImage(litDot('#dfff8a'), fx - 4, fy - 4, 8, 8); } } }
-  for (const A of litAnchors()) { if (!A.win && !A.magic) continue; const lamp = A.magic ? Math.max(.3, litAt(h).lamp) : litAt(h - A.off).lamp; if (lamp < .05) continue;
+  for (const A of litAnchorsNow()) { if (!A.win && !A.magic) continue; const lamp = A.magic ? Math.max(.3, litAt(h).lamp) : litAt(h - A.off).lamp; if (lamp < .05) continue;
     if (A.x < vx0 - 80 || A.x > vx1 + 80 || A.y < vy0 - 80 || A.y > vy1 + 80) continue;
     const r = (A.magic ? 1.3 : .9) * T; ctx.globalAlpha = (A.magic ? .35 : .22) * lamp; ctx.drawImage(litDot(A.col), A.x - r, A.y - r * .8, r * 2, r * 1.6); }
   if (GFX.deco && litOn('water')) {
     const low = L.str > .02 ? Math.max(0, 1 - Math.abs(h - 12) / 6) : 0, k = L.str > .02 ? .18 + L.str * (1 + (1 - low) * 1.6) : .22 * L.lamp;   // 아침 · 노을 = 금빛 반짝임 더, 한낮 = 은은하게, 밤 = 약한 달빛
     const mist = Math.max(0, 1 - Math.abs(h - 5.6) / 1.6) + .5 * Math.max(0, 1 - Math.abs(h - 19.2) / 1.2);   // 새벽 물안개 (해 질 녘에도 조금)
     const col = L.str > .02 ? `#${L.sun.map(v => Math.round(Math.min(1, v) * 255).toString(16).padStart(2, '0')).join('')}` : '#c4d8ff', dot = litDot(col);
-    const tx0 = Math.max(0, Math.floor(vx0 / T)), ty0 = Math.max(0, Math.floor(vy0 / T)), tx1 = Math.min(MW - 1, Math.ceil(vx1 / T)), ty1 = Math.min(MH - 1, Math.ceil(vy1 / T)), st = GFX.lv === 'high' && z >= .8 ? 1 : 2, wk = `${tx0},${ty0},${tx1},${ty1},${st}`;
-    if (LIT.wk !== wk) { LIT.wk = wk; LIT.wt = []; for (let ty = ty0; ty <= ty1; ty += st) for (let tx = tx0; tx <= tx1; tx += st) if (waterIn(tx, ty)) LIT.wt.push(tx, ty); }   // 물 칸 목록 기억
+    const ZM = LIT.Z, wIn = ZM ? ZM.water : waterIn, st = GFX.lv === 'high' && z >= .8 ? 1 : 2, tx0 = Math.max(0, Math.floor(vx0 / T / st) * st), ty0 = Math.max(0, Math.floor(vy0 / T / st) * st), tx1 = Math.min((ZM ? Math.ceil(ZM.W / T) : MW) - 1, Math.ceil(vx1 / T)), ty1 = Math.min((ZM ? Math.ceil(ZM.H / T) : MH) - 1, Math.ceil(vy1 / T)),   /* 2026-12-14 사용자 제보(새벽 강 깜빡임): 2칸 건너 고를 때 시작 칸을 짝수로 맞춤 (움직이면 홀짝이 바뀌어 다른 칸이 빛났음) */ wk = `${ZM?.id || ''},${tx0},${ty0},${tx1},${ty1},${st}`;
+    if (LIT.wk !== wk) { LIT.wk = wk; LIT.wt = []; for (let ty = ty0; ty <= ty1; ty += st) for (let tx = tx0; tx <= tx1; tx += st) if (wIn(tx, ty)) LIT.wt.push(tx, ty); }   // 물 칸 목록 기억
     for (let wi = 0; wi < LIT.wt.length; wi += 2) { const tx = LIT.wt[wi], ty = LIT.wt[wi + 1];
       const hv = (Math.imul(tx * 73856093 ^ ty * 19349663, 2654435761) >>> 0) / 4294967296, ph = Math.sin(tt * (1.1 + hv * 1.7) + hv * 40);   // 월드 칸마다 위상 · 속도가 달라 줄무늬처럼 안 보임
-      if (mist > .02 && hv < .12 && LIT.auto < 2) { ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = mist * .3 * (.6 + .4 * Math.sin(tt * .2 + hv * 60)); const r = (2.6 + hv * 6) * T, mx = tx * T + Math.sin(tt * .05 + hv * 9) * T * 1.5; ctx.drawImage(litDot('#eef3ff'), mx - r, ty * T - r * .45, r * 2, r * .9); ctx.globalCompositeOperation = 'lighter'; }
+      if (mist > .02 && hv < .08 && LIT.auto < 2 && !LIT.Z && !seaAt(tx, ty)) { ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = mist * .14 * (.7 + .3 * Math.sin(tt * .2 + hv * 60)); const r = (3.6 + hv * 6) * T,   /* 2026-12-14 사용자: 바다가 얼룩져 보임 → 물안개는 강 · 연못에만, 더 넓고 옅게 */ mx = tx * T + Math.sin(tt * .05 + hv * 9) * T * 1.5; ctx.drawImage(litDot('#eef3ff'), mx - r, ty * T - r * .45, r * 2, r * .9); ctx.globalCompositeOperation = 'lighter'; }
       if (ph < .55) continue; const sw = sun.el > 0 ? 1 + .9 * Math.max(0, ((tx * T * z + ox - W / 2) * sp.dx + (ty * T * z + oy - H / 2) * sp.dy) / (Math.hypot(W, H) / 2)) : 1, a = (ph - .55) / .45 * k * sw, s = (3 + hv * 4);
       ctx.globalAlpha = Math.min(.8, a); ctx.drawImage(dot, tx * T + hv * T - s, ty * T + ((hv * 7) % 1) * T - s * .5, s * 2, s); } }
   ctx.restore();
@@ -7488,6 +7503,7 @@ function render(now) {
   const area = gatherAreaInRoom(me.room);
   if (area) return renderGatherArea(area, now);
   if (me.room) return renderRoom(now);
+  LIT.Z = null;
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   ctx.fillStyle = '#5fb3d9'; ctx.fillRect(0, 0, W, H);
   const z = S.zoom, tk = SHK(S.tshake || 0), ox = pxR(W / 2 - cam.x * z + (Math.random() - .5) * tk * 2), oy = pxR(H / 2 - cam.y * z + (Math.random() - .5) * tk * 2);   // tk: 벌목·채광 타격 때 아주 작은 흔들림
@@ -7514,7 +7530,7 @@ function render(now) {
   for (const n of NODES) if (!n.off && vis(n.x * T, n.y * T)) list.push({ y: n.y * T + T - 3, f: () => litRec(() => drawNode(n, now)) });
   for (const s of SPOTS) { if (s.id === 'fountain') list.push({ y: (s.y + 1.6) * T, f: () => drawFountain(s, now) }); if (s.id === 'screen') list.push({ y: (s.y + s.h) * T, f: () => drawScreen(s, now) }); }
   if (vis(PORTAL.x, PORTAL.y)) list.push({ y: PORTAL.y, f: () => drawPortal(now) });
-  { const fe = FERRY(); if (vis(fe.x, fe.y)) list.push({ y: fe.y - 8, f: () => drawFerry(now) }); }   // 2026-12-07 나룻배 (선착장 끝)
+  { const fe = FERRY(); if (vis(fe.x, fe.y)) list.push({ y: fe.y - 8, f: () => litRec(() => drawFerry(now), 'ferry-v') }); }   // 2026-12-07 나룻배 (선착장 끝)
   for (const b of BENCHES) list.push({ y: b.y * T + 24, f: () => drawBench(b) });
   const chars = [me, ...gfxNear(people.filter(p => shown(p) && vis(p.x, p.y)))];
   if (LL && LIT.fx.shadow) litCharShadows(LL, LH, [...chars.filter(c => vis(c.x, c.y) && !c.jfly), ...NPC.list.filter(p => vis(p.x, p.y)), ...JCN.filter(p => vis(p.x, p.y))]);   // 2026-12-13 🌗 사람 그림자
@@ -7560,13 +7576,18 @@ function renderGatherArea(a, now) {
   ctx.fillStyle = '#fff9e9'; ctx.strokeStyle = '#30281f'; ctx.lineWidth = 3;
   const label = '↓ 마을로 돌아가는 길', lx = a.spawn[0] * T, ly = (a.H - .8) * T;
   ctx.strokeText(label, lx, ly); ctx.fillText(label, lx, ly);
+  const LR = litZoneBegin({ id: a.id, W: a.W * T, H: a.H * T, water: () => false, anchors: zoneLanternLights(a) });   // 2026-12-14 사용자: 시간 · 빛 효과
   const chars = [me];
-  const items = a.upper.map(d => ({ y: (d.y + 1) * T, draw: () => drawDeco(d) }));
-  for (const n of a.nodes) if (!n.off) items.push({ y: (n.y + 1) * T, draw: () => drawNode(n, now) });
+  const items = a.upper.map(d => ({ y: (d.y + 1) * T, draw: () => litRec(() => drawDeco(d)) }));
+  for (const n of a.nodes) if (!n.off) items.push({ y: (n.y + 1) * T, draw: () => litRec(() => drawNode(n, now)) });
+  if (ART.lantern) for (const Ln of zoneLanterns(a)) items.push({ y: Ln.y, draw: () => litRec(() => drawLantern(Ln), 'lantern') });   // 2026-12-14 랜턴
   for (const c of chars) items.push({ y: c.y, draw: () => drawCharC(c, c.x, c.y + 6, clock + (c.seed || 0)) });
   { const pl = []; petPush(pl, chars, () => true, now); for (const o of pl) items.push({ y: o.y, draw: o.f }); }   /* 2026-12-11 채집 구역에서도 펫이 따라옴 */
+  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, a.W * T, a.H * T); ctx.clip();   // 2026-12-14 사용자: 구역 밖으로 그림이 튀어나가지 않게
   items.sort((a, b) => a.y - b.y).forEach(o => o.draw());
+  ctx.restore();
   drawTool();
+  litZoneEnd(LR, z, ox, oy, now);
   for (const c of chars) nameTag(c, now);
   drawSpaceHint(now); drawTownFloats();
 }
@@ -7835,9 +7856,12 @@ function drawZoneBoat(now) {
   const im = ART['ferry-h']; const w = BOAT_H.w * T, h = im ? w * im.height / im.width : 6 * T, x = BOAT_H.x * T, y = BOAT_H.y * T, bob = GFX_LOW ? 0 : Math.sin(now / 900) * 1.2;
   ctx.save(); ctx.fillStyle = 'rgba(6,40,70,.32)'; ctx.beginPath(); ctx.ellipse(x + w / 2 + 6, y + h * .62 + 8, w * .5, h * .42, 0, 0, 7); ctx.fill(); ctx.restore();   // 물에 비친 그림자
   if (GFX.deco) { const t = now / 1000; ctx.save(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; for (let j = 0; j < 3; j++) { const k = (t * .3 + j / 3) % 1; ctx.globalAlpha = (1 - k) * .5; ctx.beginPath(); ctx.ellipse(x + w / 2, y + h * .58, w * (.52 + k * .1), h * (.5 + k * .16), 0, 0, 7); ctx.stroke(); } ctx.restore(); }
-  if (im) inkImage(ctx, im, x, y + bob, w, h, 2.6);
+  if (im) { const sp = sprite('ferry-h:' + Math.round(w), w + BP * 2, h + BP * 2, BP, BP, g => inkImage(g, im, 0, 0, w, h, 2.6)); LIT_BLDS.set(sp.c, 'ferry-h'); blit(sp, x, y - h * FERRY_TOP + bob); }   // 2026-12-14 새 그림: 장대 · 랜턴 몫만큼 위로 (몸통 자리는 예전과 같게) · 밤에 랜턴 빛
   else { ctx.fillStyle = '#8a5a32'; rr(ctx, x, y, w, h, 40); ctx.fill(); }
 }
+const FERRY_TOP = .1353;   // scripts/img-export/ferry-art.py 가 찍은 가로 배 몸통 위 끝 비율
+function zoneBoatLights() { const im = ART['ferry-h']; if (!im) return []; const w = BOAT_H.w * T, h = w * im.height / im.width; return [{ x: BOAT_H.x * T + w * .16, y: BOAT_H.y * T - h * FERRY_TOP + h * .45, r: 3 * T, col: '#FFD18B', a: .8, off: 0, soft: 1 },
+  { x: me.x - T * .75, y: me.y - T * .35, r: 1.7 * T, col: '#FFC97A', a: .55, off: 0, soft: 1 }]; }   // 2026-12-14 사용자: 캐릭터 왼쪽에 약한 빛 (랜턴 빛을 받는 것처럼)
 // 🌾 햇살 밭 바깥 나무: 사용자 밭 맵의 나무 자리 (논리 좌표) → 마을 나무 그림 (drawDeco)
 const SUN_TREES = (() => {   // 2026-12-07 사용자: 나무는 위쪽에만, 빽빽하게 (뒷줄 · 앞줄 엇갈려서)
   const out = [], kinds = ['round', 'maple', 'pine', 'birch', 'cherry', 'round', 'pine'], h = i => { const v = Math.sin(i * 12.9898) * 43758.5453; return v - Math.floor(v); };
@@ -7868,17 +7892,20 @@ function renderZone(a, now) {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = fish ? OC.base : '#7fbc59'; ctx.fillRect(0, 0, W, H);
   ctx.setTransform(DPR * z, 0, 0, DPR * z, ox * DPR, oy * DPR); ctx.imageSmoothingEnabled = true;
   if (fish) OC.draw(ctx, now / 1000); else { ctx.fillStyle = '#8fcb70'; ctx.fillRect(0, 0, WP, HP); ctx.drawImage(a.ground, 0, 0, 1040 * FARM_K, 737 * FARM_K); }
-  const items = [];
-  if (fish) { drawZoneSea(a, now); drawZoneBoat(now); }
-  else { sunPlotsDraw(a, now); for (const d of SUN_TREES) items.push({ y: d.y * T + T - 3, f: () => drawDeco(d) }); }   // 바깥 나무 = 마을 나무 그림
+  const items = [], LR = litZoneBegin({ id: a.id, W: WP, H: HP, water: fish ? (x, y) => a.water(x, y) : () => false, anchors: fish ? zoneBoatLights() : zoneLanternLights(a) });   // 2026-12-14 사용자: 시간 · 빛 효과 (마을과 같은 기준)
+  if (fish) { drawZoneSea(a, now); litRec(() => drawZoneBoat(now), 'ferry-h'); }
+  else { sunPlotsDraw(a, now); for (const d of SUN_TREES) items.push({ y: d.y * T + T - 3, f: () => litRec(() => drawDeco(d)) }); if (ART.lantern) for (const Ln of zoneLanterns(a)) items.push({ y: Ln.y, f: () => litRec(() => drawLantern(Ln), 'lantern') }); }   // 바깥 나무 = 마을 나무 그림
   ctx.textAlign = 'center'; ctx.font = '800 14px "IBM Plex Sans KR", sans-serif'; ctx.fillStyle = '#fff9e9'; ctx.strokeStyle = '#30281f'; ctx.lineWidth = 3.4;
   const [lx, ly] = fish ? [5 * T, 9.4 * T] : [1.6 * T, 7.6 * T];
   ctx.strokeText('← 마을', lx, ly); ctx.fillText('← 마을', lx, ly);
   items.push({ y: me.y, f: () => drawCharC(me, me.x, me.y + 6, clock + (me.seed || 0)) });
   PET.box = fish ? { x0: SEA_BOAT.x0 * T + 10, x1: SEA_BOAT.x1 * T - 10, y0: SEA_BOAT.y0 * T + 10, y1: SEA_BOAT.y1 * T - 2 } : null;   /* 2026-12-11 강바만은 나룻배 위에 태움 */
   petPush(items, [me], () => true, now); PET.box = null;
+  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, WP, HP); ctx.clip();   // 2026-12-14 사용자: 구역 밖으로 그림이 튀어나가지 않게
   items.sort((p, q) => p.y - q.y).forEach(o => o.f());
-  drawTool(); if (fish) { drawRods([me], now); } else drawSunGlow(now, WP, HP);
+  ctx.restore();
+  drawTool(); if (fish) { drawRods([me], now); } else if (!LR.LL || LR.LL.str > .05) drawSunGlow(now, WP, HP);   /* 햇살은 낮에만 */
+  litZoneEnd(LR, z, ox, oy, now);
   nameTag(me, now); drawSpaceHint(now); drawTownFloats();
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);   // 화면 가장자리 은은하게 어둡게
   const vg = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .35, W / 2, H / 2, Math.max(W, H) * .75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(10,50,90,.16)'); ctx.fillStyle = vg; if (fish) ctx.fillRect(0, 0, W, H);
@@ -7901,7 +7928,7 @@ function drawFerry(now) {
   ctx.save(); ctx.fillStyle = 'rgba(6,40,70,.3)'; ctx.beginPath(); ctx.ellipse(x + 4, y + h * .55 + 5, FERRY_W * .55, h * .5, 0, 0, 7); ctx.fill();
   if (GFX.deco) { const t = now / 1000; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6; for (let j = 0; j < 2; j++) { const k = (t * .35 + j / 2) % 1; ctx.globalAlpha = (1 - k) * .5; ctx.beginPath(); ctx.ellipse(x, y + h * .55, FERRY_W * (.6 + k * .2), h * (.52 + k * .08), 0, 0, 7); ctx.stroke(); } }
   ctx.restore();
-  if (im) inkImage(ctx, im, x - FERRY_W / 2, y + bob, FERRY_W, h, 2.2);
+  if (im) { const sp = sprite('ferry-v', FERRY_W + BP * 2, Math.round(h) + BP * 2, FERRY_W / 2 + BP, BP, g => inkImage(g, im, -FERRY_W / 2, 0, FERRY_W, h, 2.2)); LIT_BLDS.set(sp.c, 'ferry-v'); blit(sp, x, y + bob); }   // 2026-12-14 새 그림 · 밤에 랜턴 빛
   ctx.strokeStyle = '#d8c39a'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x - 4, y + 6); ctx.quadraticCurveTo(x - 14, y - 6, x - 6, y - 16); ctx.stroke();   // 선착장에 묶은 밧줄
   ctx.textAlign = 'center'; ctx.font = '800 11px "IBM Plex Sans KR", sans-serif'; ctx.fillStyle = '#fff9e9'; ctx.strokeStyle = '#30281f'; ctx.lineWidth = 3;
   ctx.strokeText('⛵ 나룻배', x, y + h + 16); fillTextIco(ctx, '⛵ 나룻배', x, y + h + 16);
