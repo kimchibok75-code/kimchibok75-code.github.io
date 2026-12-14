@@ -47,8 +47,8 @@ function drawSummon(g, k, x, y, o = {}) {
 
 
 // ── 직업 색 (지시문 팔레트) ──
-export const JOB_COL = { berserker: '#A83732', paladin: '#F3DC8A', ranger: '#7A9C71', wildhunter: '#667F59', summoner: '#6497AE', warlock: '#795A9A', rapid: '#5CC8FF' };   // 2026-11-23 팔라딘 = 빛노란색 (전직의 특징)
-const LITE = { berserker: '#ff6a5a', paladin: '#fff4c4',ranger: '#b8e6a0', wildhunter: '#a6d68a', summoner: '#9ad8f2', warlock: '#c69cf0', rapid: '#9fdcff' };   // 빛용 밝은 색
+export const JOB_COL = { berserker: '#A83732', paladin: '#F3DC8A', ranger: '#7A9C71', wildhunter: '#667F59', summoner: '#6497AE', strength: '#E0702C', warlock: '#795A9A', rapid: '#5CC8FF' };   // 2026-11-23 팔라딘 = 빛노란색 (전직의 특징)
+const LITE = { berserker: '#ff6a5a', paladin: '#fff4c4',ranger: '#b8e6a0', wildhunter: '#a6d68a', summoner: '#9ad8f2', strength: '#ffb15a', warlock: '#c69cf0', rapid: '#9fdcff' };   // 빛용 밝은 색
 const ELEM = ['fire', 'ice', 'bolt', 'earth'], ELEM_C = { fire: '#ff8a4a', ice: '#9fe3ff', bolt: '#ffe45a', earth: '#d0a070' };
 
 // ── 2026-11-23 사용자: 도형 연출은 유치함 → 직업 문양 그림(내 디자인/직업 문양 … .png → assets/img/town/emb-<직업>.webp)을 중심으로, 빛·불꽃으로 화려하게 ──

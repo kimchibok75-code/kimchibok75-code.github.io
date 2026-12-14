@@ -1983,9 +1983,12 @@ export function skText(s, lv) {
 }
 // 가진 스킬: c.life.sk = { 스킬id: 모은 장 수 }. 지금 클래스 스킬만 사냥에서 씀
 export const limitSk = (L, s) => L.map(k => { if (!k.p.limit) return k; const cd = Math.max(LIMIT.minCd, k.p.cd / (1 + Math.max(0, s))), f = cd / k.p.cd; return { ...k, p: { ...k.p, cd, m: k.p.m * f } }; });
+export const STR_SK = { m_fire: { n: '충격파 스윙', i: '🌀', d: '지팡이를 휘둘러 풍압을 날림' }, m_ice: { n: '돌 던지기', i: '🪨', d: '바위를 뜯어 던져 기절' }, m_shield: { n: '근성 방어', i: '💪', d: '근육에 힘을 줘 공격 막기 · 필살기 확률 증가' },
+  m_bolt: { n: '풍압 펀치', i: '👊', d: '주먹 바람이 최대 4마리를 연달아 때림' }, m_heal: { n: '순간 투척', i: '🎯', d: '돌을 쉴 새 없이 집어 던짐' }, m_meteor: { n: '스매쉬', i: '💥', d: '뛰어올라 지팡이로 내려찍고 기절' } };
 export function mySkills(c, cls = c.cls) {
   const o = c.life?.sk || {}, j = skUpJob(c, cls);   // 2026-11-24 전직 Lv.120: 첫 스킬이 강화판으로
-  return SKILLS.filter(s => s.cls === cls && o[s.id] > 0).map(s => { const S = j && SK_UP[cls]?.id === s.id ? skUpDef(s, j) : s, lv = Math.min(SK_MAX, skLv(o[s.id])); return { s: S, lv, p: skPow(S, lv) }; });
+  const st = cls === 'staff' && JOB_OPEN && jobOfCls(c, cls) === 'strength';   // 2026-12-14 스트랭스: 마법사 기본 스킬은 이름 · 설명 · 아이콘만 바뀜 (st = 화면 연출 표시, 수치는 그대로)
+  return SKILLS.filter(s => s.cls === cls && o[s.id] > 0).map(s => { const s0 = st && STR_SK[s.id] ? { ...s, ...STR_SK[s.id], st: 1 } : s, S = j && SK_UP[cls]?.id === s.id ? { ...skUpDef(s0, j), ...(st ? { st: 1 } : {}) } : s0, lv = Math.min(SK_MAX, skLv(o[s.id])); return { s: S, lv, p: skPow(S, lv) }; });
 }
 // ───────── 🎖️ 전직 (2026-11-23, 원본: 사용자 지시문 「치복RPG_전직시스템」) ─────────
 // 기본 클래스(검사·궁수·마법사)는 예전처럼 언제든 무료로 바꿈. 전직은 그 위에 하나만 가짐: life.jc = { job, sk: { 직업id: 해금한 스킬 수 0~3 }, n: 전직·변경 횟수, at }
@@ -2025,7 +2028,13 @@ export const JOBS = {
   wildhunter: { cls: 'bow', n: '와일드헌터', i: '🐺', c: '#667F59', tint: 'green', hits: 50,   /* tint: 와일드헌터일 때 모든 스킬 이펙트 초록 (2026-11-23 사용자) */ sk: ['늑대 몰이', '늑대 질풍', '연속 사격 강화'],   /* 2026-11-23 사용자: 와일드헌터 구현 — 늑대 5마리 (내 디자인/와일드 헌터 늑대들.png → wh-wolf1~5). 수치는 팔라딘·워록과 같은 총량 (끌기 30초·쿨 60초 / 총 1,500%·쿨 30초) */
     sko: [{ i: '🪃', dur: 30, cd: 60, wait: 0, herd: 1, e: '30초 동안 중앙으로 몬스터 유인 · 쿨타임 60초' },
       { i: '🦊', dur: 15, cd: 30, wait: 0, m: 12, hits: 50, gust: 1, e: '0.3초마다 24% 데미지로 50번 공격 · 쿨타임 30초' }   /* 2026-11-24 6단계 1,250 → 1,200% */   /* 2026-11-24 1,500% → 1,250% (활 피해 배율을 올린 만큼 와일드헌터가 넘치지 않게) */], d: '숲의 짐승들과 함께 사냥하는 사냥꾼. 야수 무리가 적에게 돌진해요' },
-  summoner: { cls: 'staff', n: '서머너', i: '🔮', c: '#6497AE', soon: 1, hits: 5, sk: ['정령의 부름', '정령왕의 분노', '폭발하는 불덩이'], d: '네 원소의 정령을 부리는 소환사. 화염·얼음·번개·대지가 차례로 몰아쳐요' },
+  // 2026-12-14 사용자: 서머너 삭제 → 💪 스트랭스 (마법사 계열이지만 마법으로 몸을 강화해 싸우는 전사 컨셉). 아이콘은 우선 워록 것 그대로, 수치도 워록과 같은 총량
+  //   Lv.100 대지 진동 = 끌기(서버는 다른 몰이와 같은 aggro) · 주기적으로 땅을 쳐 멀리 있는 몬스터를 나에게 날림 / Lv.110 낙하 강타 = 높이 뛰어 거꾸로 떨어져 충격파 + 빅 스윙 5번
+  //   Lv.120 지팡이 투척 (SK_UP_JOB) · 기본 마법사 스킬은 이름 · 설명 · 아이콘 · 연출만 바뀜 (STR_SK, 수치는 그대로) · 지팡이 2배 (화면)
+  strength: { cls: 'staff', n: '스트랭스', i: '💪', c: '#B4602E', dev: 1, hits: 6, sk: ['대지 진동', '낙하 강타', '지팡이 투척'],
+    sko: [{ i: '🖐️', dur: 30, cd: 60, wait: 0, quake: 1, e: '30초 동안 땅을 내리쳐 멀리 있는 몬스터를 나에게 날림 · 쿨타임 60초' },
+      { i: '⛓️', dur: 2.1, cd: 30, wait: 0, m: 14, hits: 6, smash: 1, e: '충격파 + 빅 스윙 5번 · 233% 데미지로 6번 공격 · 쿨타임 30초' }],
+    d: '마법으로 근육을 끌어올려 지팡이를 둔기처럼 휘두르는 괴력의 마법사. 땅을 부수고 적을 날려 버려요' },
   // 2026-11-23 사용자: 워록 개편 — 죽음의 손아귀(가운데 검은 구체에서 사슬 손아귀가 몬스터를 끌고 옴) · 죽음의 저주(1초마다 100% × 15번)
   warlock: { cls: 'staff', n: '워록', i: '💀', c: '#795A9A', tint: 'purple', hits: 15, sk: ['죽음의 손아귀', '죽음의 저주', '폭발하는 불덩이'],   /* tint = 워록일 때 모든 스킬 이펙트 보라 (2026-11-23 사용자) */
     sko: [{ i: '🖐️', dur: 30, cd: 60, wait: 0, grasp: 1, e: '30초 동안 중앙으로 몬스터 유인 · 쿨타임 60초' },
@@ -2059,7 +2068,8 @@ export const SK_UP = {
 export const SK_UP_R = { spin: 3.2,   /* 2026-11-25 +12% 목표 중간값 */   /* 2026-11-25 3 → 3.6 → 4.2칸(태엽 108%로 넘침) → 3.6칸 */ boom: 2.45,   /* 2026-11-25 확정 2.45칸 · 그 전: +12% 목표 중간값 2.7칸 · 예전: 값 비교 시험: 2.2칸 · 8마리 태엽 90% → 3.2칸 · 10마리 97% */ near: 3, dist: 4.5 };   // 2026-11-24 2차: 회전 베기 2.4 → 3칸 · 폭발 1.9 → 2.2칸
 // 2026-12-03 래피드슈터 Lv.120 「한계 돌파」: 직업마다 다른 강화 (없으면 SK_UP[클래스]). Lv.10에서 30발 × 33% = 990% · 3.4초
 //   limit = 추가 공격 속도 s만큼 쿨타임 ÷ (1 + s), 한 번 피해도 같은 비율로 줄임 → 이론상 초당 피해는 같음 (derive의 limitSk, 최소 쿨타임 LIMIT.minCd)
-export const SK_UP_JOB = { rapid: { id: 'b_multi', n: '한계 돌파', i: '⚡', d: '공격 속도만큼 더 자주 쏘는 30발 연사', cd: 3.4 / .82, m: .33 / 1.9, x: 30, limit: 1, sv: 'ghost', svCd: 8 } };
+export const SK_UP_JOB = { strength: { ...SK_UP.staff, n: '지팡이 투척', i: '🎆', d: '지팡이를 힘껏 던지고 달려가 낚아챔', throw: 1, sv: 'dash', svCd: 10 },   /* 2026-12-14 스트랭스: 수치는 폭발하는 불덩이 그대로 (연출만), 생존은 대시 */
+  rapid: { id: 'b_multi', n: '한계 돌파', i: '⚡', d: '공격 속도만큼 더 자주 쏘는 30발 연사', cd: 3.4 / .82, m: .33 / 1.9, x: 30, limit: 1, sv: 'ghost', svCd: 8 } };
 export const LIMIT = { minCd: 1 };
 export const upDefOf = (job, cls) => SK_UP_JOB[job] || SK_UP[cls];
 export const SV_TXT = { ghost: '👥 3마리 이상 붙으면 잔상을 남기며 후방 이동 · 무적 (8초)', guard: '🛡️ 3마리 이상 붙으면 3초간 받는 피해 −30% (12초)', dash: '💨 3마리 이상 붙으면 대시 · 무적 (8초)', blink: '✨ 3마리 이상 붙으면 순간이동 · 0.5초 무적 (10초)' };   // 2026-11-24 축약
@@ -2072,7 +2082,7 @@ export const JOB_SKD = {
   paladin: ['거대한 빛의 검으로 성역을 전개합니다.', '모든 몬스터에게 빛의 심판을 내립니다.', '돌진 베기가 더 강한 회전 베기로 바뀝니다.'],
   rapid: ['잔상을 남기며 사냥터 바깥을 돌아 유인 화살로 몬스터를 가운데로 끌어모읍니다.', '움직이며 사방으로 끝없는 화살 탄막을 쏟아붓습니다.', '연속 사격이 공격 속도만큼 더 빨라지는 30발 연사로 바뀝니다.'],
   wildhunter: ['늑대 무리를 풀어 사냥터 가장자리의 몬스터들을 가운데로 몰아옵니다.', '늑대들이 돌풍처럼 몬스터 사이를 휘젓고 다니며 물어뜯습니다.', '연속 사격이 여러 적을 노리고 더 강해집니다.'],
-  summoner: ['네 원소의 결정을 불러 몬스터들을 나에게 끌어들임', '화염·얼음·번개·대지가 차례로, 마지막엔 한꺼번에 사냥터를 덮침', '불덩이가 더 강한 폭발하는 불덩이로 바뀝니다.'],
+  strength: ['지팡이로 땅을 쿵 · 쿵 · 쿵 내리쳐 멀리 있는 몬스터들을 내 쪽으로 날려 버립니다.', '하늘 높이 뛰어올라 거꾸로 떨어지며 땅을 부수고, 빅 스윙을 다섯 번 몰아칩니다.', '충격파 스윙이 지팡이를 힘껏 던지고 고속으로 달려가 낚아채는 지팡이 투척으로 바뀝니다.'],
   warlock: ['어두운 차원을 열어 죽음의 손아귀를 불러 냅니다.', '모든 몬스터에게 죽음의 저주를 겁니다.', '불덩이가 더 강한 폭발하는 불덩이로 바뀝니다.'],
 };
 // 수치 한 줄 (기존 skText처럼). job이 없으면 타수 없이. 직업이 따로 정한 글(sko의 e)이 있으면 그것
@@ -2113,7 +2123,7 @@ export const jobReady = (c, job) => !!JOBS[job] && c.lv >= JOB_REQ.lv && jobKill
 export function jobSkills(c, cls = c.cls) {
   const j = jobOf(c); if (!JOB_OPEN || !j || JOBS[j].cls !== cls) return [];
   return JOB_SK.map((x, i) => [jobSkDef(j, i), i]).filter(([s, i]) => s.k !== 'up' && jobSkHas(c, j, i) && c.lv >= s.lv).map(([s, i]) => ({ s: { ...s, cls, job: j, n: JOBS[j].sk[i], r: 3 }, lv: 1,
-    p: { cd: s.cd, dur: s.dur, m: s.m || 0, n: s.hits || JOBS[j].hits, walk: s.walk || 1, atk: s.atk || 0, crit: s.crit || 0, aspd: s.aspd || 0, any: 1, job: j, sanct: s.sanct || 0, judge: s.judge || 0, grasp: s.grasp || 0, curse: s.curse || 0, herd: s.herd || 0, gust: s.gust || 0, lure: s.lure || 0, barr: s.barr || 0, lite: JOBS[j].lite || 0 } }));
+    p: { cd: s.cd, dur: s.dur, m: s.m || 0, n: s.hits || JOBS[j].hits, walk: s.walk || 1, atk: s.atk || 0, crit: s.crit || 0, aspd: s.aspd || 0, any: 1, job: j, sanct: s.sanct || 0, judge: s.judge || 0, grasp: s.grasp || 0, curse: s.curse || 0, herd: s.herd || 0, gust: s.gust || 0, lure: s.lure || 0, barr: s.barr || 0, quake: s.quake || 0, smash: s.smash || 0, lite: JOBS[j].lite || 0 } }));
 }
 // 기존 데이터: 무기별 처치 수가 없던 때의 처치 (2026-11-23 사용자: 세 무기에 같은 값을 주는 건 아님 → 처음 접속할 때 한 번 물어봄)
 //   ① 한 무기로 몰기: 고른 무기 = 지금까지 잡은 전체(cnt.kills), 나머지 0   ② 고르게 나누기: 세 무기에 1/3씩
