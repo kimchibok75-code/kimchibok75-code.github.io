@@ -7,7 +7,7 @@ import { CLAUDE_NPC, claudeCalled, claudeOn, claudeReply, claudeLog, clNear, clC
 import { maintGet, MAINT_MSG } from './maint.js';
 import { botReply } from './bot-talk.js';
 import { BOT_STYLE } from './bot-style.js';   // 2026-12-04 🤖 클로드AI 대화
-import { T, MW, MH, FISH_BY, fishByName, CROP_BY, wolfPetOf, petLookOf, jobOfCls } from '../../assets/js/game-rules.js';
+import { T, MW, MH, FISH_BY, fishByName, CROP_BY, wolfPetOf, petLookOf, jobOfCls, JOBS } from '../../assets/js/game-rules.js';
 import { SPOTS, gatherAreaInRoom } from '../../assets/js/game-map.js';
 // 광장: 분수 가운데에서 이 거리 안 (치지직 채팅은 여기 있는 사람 말만 마을에 보임)
 const FOUNT = SPOTS.find(s => s.id === 'fountain'), PLAZA = { x: (FOUNT.x + 1) * T, y: (FOUNT.y + 1) * T, r: 9 * T };
@@ -29,8 +29,8 @@ async function sha256(s) {   // index.js 와 같은 방식 (base64url)
 const badgeOfRow = r => { try { const b = JSON.parse(r.life || '{}').badge; return typeof b === 'string' ? b.slice(0, 24) : ''; } catch { return ''; } };
 const tagcOfRow = r => { try { const v = JSON.parse(r.life || '{}').tagc; return typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v : ''; } catch { return ''; } };
 const petOfRow = r => { try { return petLookOf({ life: JSON.parse(r.life || '{}') }); } catch { return 0; } };   // 2026-12-11 펫샵 펫 + 이름 (다른 사람에게도)
-const stfOfRow = r => { try { return jobOfCls({ cls: r.cls, life: JSON.parse(r.life || '{}') }, 'staff') === 'strength' && r.cls === 'staff' ? 1 : 0; } catch { return 0; } };   // 2026-12-14 스트랭스: 지팡이 2배 (남에게도)
-const yswOfRow = r => { try { return r.cls === 'sword' && jobOfCls({ cls: r.cls, life: JSON.parse(r.life || '{}') }, 'sword') === 'yeomra' ? 1 : 0; } catch { return 0; } };   // 2026-12-14 염라 쌍검
+const stfOfRow = r => { try { return !JOBS.strength?.dev && jobOfCls({ cls: r.cls, life: JSON.parse(r.life || '{}') }, 'staff') === 'strength' && r.cls === 'staff' ? 1 : 0; } catch { return 0; } };   // 2026-12-14 스트랭스: 지팡이 2배 (남에게도)
+const yswOfRow = r => { try { return !JOBS.yeomra?.dev && r.cls === 'sword' && jobOfCls({ cls: r.cls, life: JSON.parse(r.life || '{}') }, 'sword') === 'yeomra' ? 1 : 0; } catch { return 0; } };   // 2026-12-14 염라 쌍검
 const wolfOfRow = r => { try { return wolfPetOf({ cls: r.cls, life: JSON.parse(r.life || '{}') }); } catch { return 0; } };   // 2026-11-23 와일드헌터 동행 늑대 (0 = 없음)
 const lskOfRow = r => { try { const L = JSON.parse(r.life || '{}'), H = JSON.parse(r.hats || '[]'), o = {}; for (const [p, id] of Object.entries(L.lsk || {})) if (typeof id === 'string' && H.includes(`lsk:${p}:${id}`)) o[p] = id.slice(0, 24); return o; } catch { return {}; } };   // 2026-11-25 생활 도구 스킨
 const auraOfRow = r => { try { const v = JSON.parse(r.life || '{}').aura; return typeof v === 'string' ? v.slice(0, 24) : null; } catch { return null; } };   // 2026-11-22 세트 이펙트 (null = 예전 규칙: 입은 스킨 3개)
