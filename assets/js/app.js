@@ -119,7 +119,7 @@ function renderWeek() {
     const [y, m, d] = [dt.getUTCFullYear(), dt.getUTCMonth(), dt.getUTCDate()];
     const key = dkey(y, m, d); const dow = dt.getUTCDay();
     const plans = plannedOn(y, m, d);
-    const livedToday = (S.live?.history || []).some(h => keyOf(h.start) === key) || (S.live?.open && S.live.openDate && keyOf(S.live.openDate) === key);
+    const livedToday = (S.live?.history || []).some(h => keyOf(h.start) === key) || (S.live?.open && S.live.openDate && keyOf(S.live.openDate) === key) || airedOn(key).length;
     // 상태: on(방송 중) · plan(예정) · event(특별) · done(방송 끝) · off(휴방) · none(없음)
     const ps = plans.filter(p => p.type === 'plan' || p.type === 'event');
     let st = 'none', label = '쉬는 날';
@@ -251,12 +251,15 @@ function plannedOn(y, m, d) {
   }
   return out;
 }
+// 2026-12-14 기록이 남지 않은 방송한 날 (schedule.json의 aired: [{date, time?, title?}] 또는 날짜 글자)
+const airedOn = key => (S.sched?.aired || []).map(a => typeof a === 'string' ? { date: a } : a).filter(a => a.date === key);
 function dayItems(y, m, d) {
   const key = dkey(y, m, d);
   const todayKey = keyOf(Date.now());
   const items = [];
   const lives = (S.live?.history || []).filter(h => keyOf(h.start) === key).map(h => ({ type: 'live', at: h.start, title: h.title, sub: `${hhmm(h.start)} ~ ${hhmm(h.end)} · ${h.category || ''}`, url: h.url, thumb: h.thumb }));
   if (S.live?.open && S.live.openDate && keyOf(S.live.openDate) === key) lives.unshift({ type: 'live', at: S.live.openDate, title: `🔴 ${S.live.title || '방송 중'}`, sub: `${hhmm(S.live.openDate)} 시작 · 방송 중`, url: S.live.url, thumb: S.live.thumb });
+  if (!lives.length) for (const a of airedOn(key)) { const [h = 21, mi = 0] = (a.time || '').split(':').map(Number); lives.push({ type: 'live', at: kstTime(y, m, d, h, mi), title: a.title || '생방송', sub: a.time ? `${hhmm(kstTime(y, m, d, h, mi))} · 치지직` : '치지직 생방송', url: S.cfg.chzzk.url }); }
   items.push(...lives);
   for (const p of plannedOn(y, m, d)) {
     if (p.type === 'plan' && (key < todayKey || lives.length)) continue; // 지난 날은 실제 방송 기록으로 표시

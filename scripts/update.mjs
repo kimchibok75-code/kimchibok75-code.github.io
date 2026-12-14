@@ -137,7 +137,11 @@ async function updateLive() {
     const end = kst(v.publishDate);
     return { id: v.videoNo, title: v.videoTitle, start: end - v.duration * 1000, end, category: v.videoCategoryValue, thumb: v.thumbnailImageUrl, url: `https://chzzk.naver.com/video/${v.videoNo}` };
   });
-  const history = [...fromReplays, ...(prev.history || [])]
+  // 2026-12-14 다시 보기를 안 남기는 방송도 기록: 방송 상태(live-detail)의 시작 · 끝 시각으로 (다시 보기가 있으면 그쪽이 먼저)
+  const fromDetail = !open && d.openDate && d.closeDate
+    ? [{ id: 'L' + (d.liveId ?? ''), title: d.liveTitle || '생방송', start: kst(d.openDate), end: kst(d.closeDate), category: d.liveCategoryValue || null, thumb: null, url: config.chzzk.url }]
+    : [];
+  const history = [...fromReplays, ...fromDetail, ...(prev.history || [])]
     .filter((v, i, a) => a.findIndex(x => Math.abs(x.start - v.start) < 30 * 60 * 1000) === i)
     .sort((a, b) => b.start - a.start).slice(0, 200);
 
