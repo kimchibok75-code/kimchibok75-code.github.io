@@ -822,7 +822,11 @@ const sunFarm = (c, b, at) => {
 const farmHere = (c, b) => { if (c.hunt) fail(400, '사냥 중에는 텃밭을 돌볼 수 없어요'); const x = Number(b.x), y = Number(b.y); if (!Number.isFinite(x) || !Number.isFinite(y) || Math.hypot(x - 56 * T, y - 48 * T) > 12 * T) fail(400, '텃밭 근처에서만 심고 거둘 수 있어요'); };
 const notWorking = c => { if (c.jobAt) fail(400, '카페 알바 중이에요. 알바를 끝내거나 그만둔 뒤에 해 주세요'); };
 // 2026-11-30 지시서 32 (P0): 화면 보호기가 생활을 대신 하는 동안(서버가 시간으로 정산)에는 손으로 하는 생활 요청을 받지 않음 → 같은 시간에 두 번 받지 않게. 화면을 깨우면 보호기가 먼저 끝남 (on:0)
-const notSaverLife = (c, at) => { if (svLive(c, at) && c.life.sv.k === 'life') fail(409, '화면 보호기로 생활하는 중이에요. 화면을 깨운 뒤에 해 주세요'); };
+const notSaverLife = (c, at, b) => { if (b?._dev) c.life.lfDev = [b._dev, at];   /* 2026-12-14 마지막으로 직접(화면으로) 생활한 기기 */
+  if (!(svLive(c, at) && c.life.sv.k === 'life')) return;
+  if (b?._dev && c.life.sv.dev && b._dev !== c.life.sv.dev) { delete c.life.sv; return; }   /* 2026-12-14 다른 기기에서 이어서 하면 예전 기기의 보호기 신호는 끝 (예전엔 남은 5분 동안 새 기기의 생활이 409로 막힘) */
+  if (b && !b._sv) { delete c.life.sv; return; }   /* 2026-12-14 화면 보호기 생활도 실제 자동 생활 그대로 (화면이 요청을 보냄) → 사람이 직접 하는 요청이 오면 예전 방식 보호기 신호는 끝 */
+};
 
 // 2단계 기능들: (캐릭터, 보낸 내용, 지금 시각, 사냥 정산 결과) → 캐릭터를 바꾸고, 화면에 알려 줄 것을 돌려줌
 const svLive = (c, at) => !!c.life?.sv && at - c.life.sv.last <= (SAVER.gap + 10) * 1000;   // 2026-11-20 화면 보호기 신호가 아직 오는 중
@@ -903,7 +907,8 @@ const GAME = {
   // 화면 보호기 (2026-11-20): on 1 = 시작·4분마다 신호, on 0 = 돌아옴. 자동 생활이면 신호 사이 시간만큼 서버가 계산 (효율 100%, 최대 SAVER.gap초씩)
   '/api/saver'(c, b, at, out, env, user) {
     if (b.on && c.hunt?.ld) fail(400, '전리품 던전에서는 화면 보호기가 켜지지 않아요');
-    { const hd = c.life.hkDev; if (b.on && c.hunt && hd && hd[0] !== (b._dev || '') && at - hd[1] < 120e3) { delete c.life.sv; return { saver: null, svStop: 1 }; } }   // 2026-12-14 다른 기기가 2분 안에 화면으로 사냥 중 → 이 기기(잠긴 예전 기기)의 보호기 신호는 무시하고 멈추게 함
+    { const hd = c.life.hkDev; if (b.on && c.hunt && hd && hd[0] !== (b._dev || '') && at - hd[1] < 120e3) { delete c.life.sv; return { saver: null, svStop: 1 }; } }
+    { const ld = c.life.lfDev; if (b.on && !c.hunt && ld && ld[0] !== (b._dev || '') && at - ld[1] < 120e3) { delete c.life.sv; return { saver: null, svStop: 1 }; } }   // 2026-12-14 생활도: 다른 기기가 2분 안에 직접 생활 중 → 이 기기 보호기 신호는 무시하고 멈춤 (두 번 받기 · 막힘 막기)   // 2026-12-14 다른 기기가 2분 안에 화면으로 사냥 중 → 이 기기(잠긴 예전 기기)의 보호기 신호는 무시하고 멈추게 함
     let after = null, legend = null, chronL = null; const L = c.life, k = ['hunt', 'life', 'idle'].includes(b.k) ? b.k : 'idle', sv = L.sv, live = svLive(c, at);
     if (live && sv.k === 'life' && sv.cafe && !c.hunt && !inGatherArea(c, at)) saverJobs(c, at, sv);   // 2026-11-22 '카페 알바만' 자동: 1분 알바를 끝내고 다시 시작 (예전엔 화면이 멈춰 알바가 한 번도 안 늘었음)
     else if (live && sv.k === 'life' && !c.hunt && !c.jobAt) {
@@ -1677,12 +1682,12 @@ const GAME = {
   },
   // 카페 알바: 1분 기다리면 골드
   '/api/job/start'(c, b, at) {
-    notSaverLife(c, at);
+    notSaverLife(c, at, b);
     townOnly(c); if (c.jobAt) fail(400, '이미 알바 중이에요'); gatherAreaLeaveAll(c, at);   /* 2026-12-09 제보 '카페 알바가 안 됨': 채집 구역을 나가기 신호 없이 빠져나오면(퀵 · 레이드 등) 서버가 최대 10분 동안 아직 구역 안이라고 보고 막았음 → 마을에서 알바를 시작하면 남은 입장 정보를 끝냄 (화면이 구역 안에서는 이미 막음) */
     c.jobAt = at; delete c.life.svJob;   // 손으로 시작한 알바는 보호기 알바가 아님
   },
   '/api/job/finish'(c, b, at) {
-    notSaverLife(c, at);
+    notSaverLife(c, at, b);
     if (!c.jobAt) fail(400, '알바 중이 아니에요');
     const left = Math.ceil((c.jobAt + JOB.sec * 1000 - at) / 1000);
     if (left > 0) fail(400, `아직 ${left}초 남았어요`);
@@ -1698,8 +1703,8 @@ const GAME = {
   '/api/job/quit'(c, b, at) { const cl = cafeLv(c), tips = c.jobAt ? Math.round(jobTips(c.jobAt, cl, at) * cafeMul(derive(c).fx)) : 0, n = c.jobAt ? jobGuests(c.jobAt, cl).filter(g => c.jobAt + g.t <= at).length : 0; c.gold += tips; c.jobAt = 0; if (tips) cntAdd(c, 'cafeG', tips); const cx = n * 3, up = cx ? cafeGain(c, cx) : 0; if (n) cntAdd(c, 'guest', n); (c.life.cnt ||= {}).cafeLv = Math.max(c.life.cnt.cafeLv || 0, cafeLv(c)); return { tips, cafe: { xp: cx, up, lv: cafeLv(c) } }; },   // 그만두면 손님 경험치만
   // 손 낚시: 물을 누르면 바로. 서버가 결과를 정하고, 화면은 wait(ms) 뒤에 입질 → 결과를 보여 줌
   // 손 낚시 (2026-11-19 나눔): 던지기(hand) → 입질 시간(wait) 뒤 당기기(reel). 자리를 떠나면 화면이 cancel → 아무것도 안 낚임
-  '/api/fish/hand'(c, b, at, out, env, user) { notSaverLife(c, at); return fishCast(c, b, at, env, user); },
-  '/api/fish/reel'(c, b, at, out, env, user) { notSaverLife(c, at); const r = fishReel(c, at, env, user); const mark = x => { if (x?.caught) cntAdd(c, b.au ? 'lifeA_fish' : 'lifeD_fish'); return x; }; return r?.then ? r.then(mark) : mark(r); },   // 2026-11-25 직접 · 자동 생활 따로 셈 (au = 화면의 자동 생활 · 임무 자동)
+  '/api/fish/hand'(c, b, at, out, env, user) { notSaverLife(c, at, b); return fishCast(c, b, at, env, user); },
+  '/api/fish/reel'(c, b, at, out, env, user) { notSaverLife(c, at, b); const r = fishReel(c, at, env, user); const mark = x => { if (x?.caught) cntAdd(c, b.au ? 'lifeA_fish' : 'lifeD_fish'); return x; }; return r?.then ? r.then(mark) : mark(r); },   // 2026-11-25 직접 · 자동 생활 따로 셈 (au = 화면의 자동 생활 · 임무 자동)
   '/api/fish/cancel'(c) { delete c.life.fcast; },
   // 자동 낚시용 미끼 사기 (골드)
   // 자동 낚시 한 번: 미끼 1개를 씀. 낚을 확률은 손 낚시보다 조금 낮음. 쿨타임은 손 낚시와 같음 (2초, 2026-11-17)
@@ -1904,7 +1909,7 @@ const GAME = {
   // ───── 🌱 텃밭 (2026-11-20 개편): 수수께끼 씨앗 심기 · 수확(작물 가방으로) · 팔기 · 호미/비료 · 농사왕 ─────
   // 심는 순간 작물·무게·값·다 자라는 시각을 정해서 저장 (그 뒤 장비를 바꿔도 안 바뀜). 화면에는 수확 전까지 작물을 안 알려 줌(meOut)
   '/api/farm/plant'(c, b, at) {   // i = 칸 번호 · all = 빈 칸 모두
-    notSaverLife(c, at); const SF = sunFarm(c, b, at); if (!SF) farmHere(c, b);
+    notSaverLife(c, at, b); const SF = sunFarm(c, b, at); if (!SF) farmHere(c, b);
     notWorking(c);   // 2026-11-22 알바 중에는 텃밭 일 안 됨
     const f = SF ? { plots: SF.plots } : c.life.farm, G = farmGear(c), n = SF ? SF.plots.length : farmPlots(G.hoe);   // 2026-11-29 레벨 제한 · 2026-12-07 햇살 밭은 16칸 모두 열림
     let idx;
@@ -1919,7 +1924,7 @@ const GAME = {
     return { planted: idx.length, log: ['plant', `${idx.length}칸`], ...(lureN && { lure: { k: 'fert', n: lureN, id: c._lu?.fert, left: lureOn(c, 'fert')?.left || 0 } }) };
   },
   '/api/farm/harvest'(c, b, at, out, env, user) {   // i = 칸 번호 · all = 다 자란 칸 모두
-    notSaverLife(c, at); const SF = sunFarm(c, b, at); if (!SF) farmHere(c, b);
+    notSaverLife(c, at, b); const SF = sunFarm(c, b, at); if (!SF) farmHere(c, b);
     notWorking(c);   // 2026-11-22 알바 중에는 텃밭 일 안 됨
     const DL = derive(c), f0 = c.life.farm, f = SF ? { plots: SF.plots, bag: f0.bag, sell: f0.sell, get seq() { return f0.seq; }, set seq(v) { f0.seq = v; } } : f0, mul = 1 + ((DL.fx.farmP || 0) + DL.lukV) / 100, cn = c.life.cnt, best = c.life.cbest ||= {}, got = []; let full = 0, lucky = 0, luckyEx = 0;   // 2026-11-23 운: 작물 값 + 행운(가끔 하나 더)
     const idx = b.all ? f.plots.map((_, i) => i) : [Number(b.i)];
@@ -1999,7 +2004,7 @@ const GAME = {
     return { ...r, log: ['gaExt', b.area] };
   },
   async '/api/gather'(c, b, at, out, env, user) {
-    notSaverLife(c, at);   // 2026-11-30 지시서 32
+    notSaverLife(c, at, b);   // 2026-11-30 지시서 32
     townOnly(c); notWorking(c);
     const n = gatherNode(Number(b.node)); if (!n || n.off || n.area !== b.area) fail(400, '없는 자원이에요');
     if (n.area && !gatherAreaTime(c, at, 'tick', n.area, b.lease).active) fail(403, '채집 맵 이용 시간이 끝났거나 입장 정보가 만료됐어요');

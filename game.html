@@ -22667,6 +22667,10 @@ setInterval(() => {   // 5분 동안 조작이 없으면 보호기
   svStart(HT ? 'hunt' : AU.on ? 'life' : 'idle');
 }, 5000);
 // 2026-12-14 사용자: 테스트 서버 전용 '보호기 10초 시험' 스위치 (관리자 → 치트) — 켜면 10초만 가만히 있어도 화면 보호기
+// 2026-12-14 실제 자동 생활 보호기: 시작할 때 기록 → 깨울 때 차이 = 결과 창 (서버 추정 계산이 아니라 실제로 캔 · 낚은 것)
+function svSnap() { const L = me.life || {}, c = L.cnt || {}; return { at: Date.now(), gold: me.gold || 0, trees: c.trees || 0, rocks: c.rocks || 0, fish: c.fish || 0, crop: c.crops || 0, wood: L.res?.wood || 0, stone: L.res?.stone || 0, mat: { ...(L.mat || {}) }, lx: Object.fromEntries(LIFE_SK.map(q => [q, L.lx?.xp?.[q] || 0])) }; }
+function svDiff(a) { const b = svSnap(), d = k => Math.max(0, (b[k] || 0) - (a[k] || 0)), mat = {}, lx = {}; for (const [k, v] of Object.entries(b.mat)) if (v > (a.mat[k] || 0)) mat[k] = v - (a.mat[k] || 0); for (const q of LIFE_SK) if (b.lx[q] > a.lx[q]) lx[q] = Math.round((b.lx[q] - a.lx[q]) * 100) / 100;
+  return { gold: d('gold'), trees: d('trees'), rocks: d('rocks'), fish: d('fish'), crop: d('crop'), wood: d('wood'), stone: d('stone'), mat, lx }; }
 const svIdle = () => { try { if (TEST_SRV && localStorage.getItem('cbt-svfast') === '1') return 10e3; } catch {} return SAVER.idle; };
 function svBeat(on) { return api('/api/saver', { k: SV.k, on, au: AU.on ? AU.kind : '', aup: AU.on && !AU.pick.cafe ? AU_JOBS.map(j => j[0]).filter(k => AU.pick[k] && k !== 'cafe') : undefined }).then(j => { if (j.svStop) { svStopQuiet(); return j; }   /* 2026-12-14 다른 기기에서 화면으로 사냥 중 → 이 기기 보호기는 멈춤 */ if (j.hunt && SV.on) { for (const x of ['kills', 'exp', 'gold']) SV.hunt[x] += j.hunt[x] || 0; SV.tix += j.hunt.tix || 0; } if (j.hunt?.mats) { const M = SV.hunt.mats ||= {}; for (const [q, v] of Object.entries(j.hunt.mats)) M[q] = (M[q] || 0) + v; } if (j.saver?.got) SV.got = j.saver.got; took(j); return j; }); }
 function svStart(k, quiet) {   // quiet = 2026-12-07 미니 게임 중: 화면은 안 덮고 신호(사냥 · 자동 생활 정산)만
@@ -22674,7 +22678,7 @@ function svStart(k, quiet) {   // quiet = 2026-12-07 미니 게임 중: 화면�
   SV.quiet = !!quiet;
   const area = gatherAreaInRoom(me.room);
   if (area) k = 'gather';
-  else netSend({ t: 'sv', on: 1 });   /* 2026-11-24 다른 사람 화면에서는 돌아다니며 일하는 것처럼 보임 */
+  else if (!(k === 'life' && AU.on && !AU.pick.cafe && !me.room && !HT && !RD)) netSend({ t: 'sv', on: 1 });   /* 2026-12-14 실제 자동 생활 보호기는 진짜로 움직이니 흉내 신호 안 보냄 */   /* 2026-11-24 다른 사람 화면에서는 돌아다니며 일하는 것처럼 보임 */
   SV.on = true; SV.k = k; SV.at = Date.now(); SV.got = {}; SV.hunt = { kills: 0, exp: 0, gold: 0 }; SV.tix = 0;
   STEER.key.clear(); STEER.drag = null; if (area) STEER.on = false;
   let el = $('#saver'); if (!el) { el = document.createElement('div'); el.id = 'saver'; document.body.append(el); }
@@ -22700,6 +22704,12 @@ function svStart(k, quiet) {   // quiet = 2026-12-07 미니 게임 중: 화면�
     if (BGT) SV.beatW = BGT.every(quiet ? 200 : 50, () => { if (document.hidden) tick(); });   // 2026-12-14 숨겨진 동안은 워커 타이머 (BGT)
   } else if (k === 'hunt' && HT && !HT.ld) {   // 2026-12-14 사용자: 보호기 사냥도 실제 사냥 그대로 — BGD가 화면 계산(update)을 돌리고 huntSync가 1분마다 처치를 보고 (서버 가상 계산 · 기록 속도 안 씀)
     SV.acc = SV.hunt; if (!document.hidden) BGD.last = 0; void huntSync(true);   /* 숨겨서 켜진 보호기면 숨긴 시각(BGD.last)을 지우지 않음 — 지우면 휴대폰이 멈췄다 돌아와도 따라잡을 시간이 0 */
+  } else if (k === 'life' && AU.on && !AU.pick.cafe && !me.room && !HT && !RD) {   // 2026-12-14 사용자: 생활 보호기도 실제 자동 생활 그대로 — 그림만 안 그리고 화면 계산(update)을 계속 돌려 진짜로 캐고 낚음 (서버 추정 계산 안 씀)
+    SV.real = svSnap(); let previous = performance.now();
+    const tick = () => { if (!SV.on || !SV.real) return; const now = performance.now(), dt = Math.min(.25, (now - previous) / 1000); previous = now;
+      try { for (let left = dt; left > .001; left -= .05) { const d = Math.min(.05, left); clock += d; update(d, now); } } catch (e) { showErr?.(e); } };
+    SV.beatT = setInterval(() => { if (!document.hidden || !BGT) tick(); }, 50);   // 보일 때는 보통 타이머
+    if (BGT) SV.beatW = BGT.every(50, () => { if (document.hidden) tick(); });   // 창을 내린 동안은 워커 타이머 (크롬이 늦추지 않음)
   } else {
     svBeat(1).catch(() => {});
     SV.beatT = setInterval(() => svBeat(1).catch(() => {}), SAVER.beat);
@@ -22709,7 +22719,7 @@ function svStart(k, quiet) {   // quiet = 2026-12-07 미니 게임 중: 화면�
 function svDraw() {
   const m = Math.floor((Date.now() - SV.at) / 60e3), t = $('#svTime'); if (!t) return;
   t.textContent = m < 1 ? '방금 시작했어요' : `${m >= 60 ? `${Math.floor(m / 60)}시간 ` : ''}${m % 60}분째`;
-  const g = SV.k === 'hunt' ? SV.hunt : SV.got, n = v => (v || 0).toLocaleString();
+  const g = SV.k === 'hunt' ? SV.hunt : SV.real ? svDiff(SV.real) : SV.got, n = v => (v || 0).toLocaleString();
   $('#svGot').innerHTML = SV.k === 'hunt' ? (g.kills ? `처치 ${n(g.kills)} · ✨ +${n(g.exp)} · 🪙 +${n(g.gold)}${SV.tix ? ` · 🎫 황금 던전 티켓 +${SV.tix}` : ''}` : '') : SV.k === 'life' ? (g.job ? `☕ 알바 ${n(g.job)}번 · 🪙 +${n(g.gold)}` : (g.exp || g.lx || g.gold) ? `${g.lx ? `🌱 +${n(Object.values(g.lx).reduce((a, b) => a + b, 0))}` : `✨ +${n(g.exp)}`} · 🪙 +${n(g.gold)} · 🪵 +${n(g.wood)} · 🪨 +${n(g.stone)}` : '') : '';
   if (SV.k === 'gather' && ['fish', 'farm'].includes(gatherAreaInRoom(me.room)?.kind)) $('#svGot').textContent = [gatherAreaInRoom(me.room).kind === 'fish' ? `🐟 낚은 물고기 ${n(g.fish)}마리` : `🧺 수확 ${n(g.crop)}개`, $('#gatherTime').textContent].join(' · ');   // 2026-12-07
   else if (SV.k === 'gather') {
@@ -22763,7 +22773,7 @@ function svTestBtn() {
   document.body.append(b);
 }
 setTimeout(svTestBtn, 2000);
-function svStopQuiet() { if (!SV.on) return; SV.on = false; SV.acc = null; SV.quiet = false; clearInterval(SV.beatT); SV.beatW?.(); SV.beatW = null; clearInterval(SV.tick); $('#saver').hidden = true; }   // 2026-12-08 다른 기기로 넘어갈 때: 결과 창 없이 신호만 멈춤
+function svStopQuiet() { if (!SV.on) return; SV.on = false; SV.acc = null; SV.real = null; SV.quiet = false; clearInterval(SV.beatT); SV.beatW?.(); SV.beatW = null; clearInterval(SV.tick); $('#saver').hidden = true; }   // 2026-12-08 다른 기기로 넘어갈 때: 결과 창 없이 신호만 멈춤
 // 2026-12-08 사용자: 강바만(채집 구역)에서 자동 낚시하다 화면 보호기가 켜지면 빙고 모집 창이 보호기 밑에 가려 안 보였음 → 보호기에 레이드처럼 크게 + 깨면 그 모집 창
 function svRec() {
   const t = srvNow();
@@ -22795,6 +22805,8 @@ async function svWake() {
   const k = SV.k, h = { ...SV.hunt }, tix0 = SV.tix || 0; $('#saver').hidden = true; document.body.classList.remove('saver'); SV.input = performance.now();
   if (k === 'gather') { const rc = !RD && svRec(); if (rc) rc[3](); return; }
   let j = null;
+  if (SV.real) { const a = SV.real; SV.real = null; for (let i = 0; i < 40 && (F.busy || GA?.busy); i++) await new Promise(r => setTimeout(r, 100));   /* 2026-12-14 실제 자동 생활 보호기: 하던 요청이 끝난 뒤 차이를 셈 */
+    const g = svDiff(a), sec = Math.round((Date.now() - a.at) / 1000); { const rc = !RD && svRec(); if (rc) { rc[3](); return; } } if (sec < 60 || !modal.hidden) return; return openModal(svLifeHtml(g, sec)); }
   if (SV.acc) { await new Promise(r => setTimeout(r, 50)); while (BGD.busy || BGD.wait) await new Promise(r => setTimeout(r, 50)); try { await huntSync(true); } catch {}   /* 돌아와 따라잡는 게 끝난 뒤 보고 · 결과 (휴대폰이 멈췄던 시간까지) */ const sec = Math.round((Date.now() - SV.at) / 1000); SV.acc = null; j = { saver: { k, sec, got: {} } }; Object.assign(h, SV.hunt); }   // 실제 사냥 보호기: 마지막 처치까지 보고한 뒤 화면이 모은 결과
   else try { j = await svBeat(0); } catch {}
   { const rc = !RD && svRec(); if (rc) { rc[3](); return; } }   // 2026-11-21 보호기 중 레이드 모집이 열렸으면 돌아오자마자 모집 창 (결과 창보다 먼저)
