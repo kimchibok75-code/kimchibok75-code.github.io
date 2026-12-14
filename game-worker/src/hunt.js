@@ -106,13 +106,16 @@ export function startHunt(c, fi, at) {
 // 2026-11-24 사용자: 화면을 켜고 사냥하는 동안은 화면에서 실제로 쓰러뜨린 몬스터만큼 경험치·골드·처치 수 (서버 가상 계산 안 함)
 //   hk = 화면이 요청마다 같이 보내는 '지난 보고 뒤 쓰러뜨린 몬스터' {k: {몬스터 종류: 마리}}. hk가 왔거나 마지막 보고가 onlineGap 안이면 화면 모드
 //   화면 보호기 · 화면을 닫은 시간(offline)은 예전처럼 가상 계산. 보스는 예전처럼 서버가 보스 시간에 계산
+const HUNT_CATCH = 3700;   // 화면이 따라잡는 최대 1시간 + 여유
 export function settle(c, at, onGap = HUNT.onlineGap, pu, hk) {   // onGap: 100%로 쳐 주는 시간 (화면 보호기 중이면 더 김) · pu: 화면에서 마신 물약 {종류: 개수}
   const h = c.hunt; if (!h) return null;
   if (hk?.id && h.reportId === hk.id) return null;
+  if (!hk && onGap === HUNT.onlineGap && h.scr > 0 && at - h.scr > HUNT.onlineGap * 1000 && at - h.scr < HUNT_CATCH * 1000) return null;   // 2026-12-14 화면이 보고하던 사냥인데 잠깐 멈췄던 것(휴대폰 · 숨은 창) → 화면이 돌아와 따라잡은 처치를 보고할 때까지 이 시간은 정산하지 않음 (자리 비움을 겹쳐 주면 두 번 받음, 1시간 넘으면 예전처럼 자리 비움)
   if (hk?.id) h.reportId = hk.id;
   const p0 = { ...(c.pots || {}) };   // 2026-11-22 정산 전 물약 (아래에서 화면에서 마신 개수와 맞춤)
   const gap = Math.max(0, (at - h.last) / 1000);
-  const online = Math.min(gap, onGap), offline = Math.min(gap - online, HUNT.offlineMax);
+  const cov = hk && typeof hk === 'object' ? Math.max(0, Math.min(3600, +hk.cov || 0)) : 0;   // 2026-12-14 화면이 숨김 · 보호기 중에도 실제로 계산한 사냥 초 → 그만큼은 화면 사냥으로 침 (자리 비움을 겹쳐 주지 않음)
+  const online = Math.min(gap, Math.max(onGap, cov)), offline = Math.min(gap - online, HUNT.offlineMax);
   const rep = hk && typeof hk === 'object' ? hk : null, scr = !!rep || (onGap === HUNT.onlineGap && h.scr > 0 && at - h.scr <= HUNT.onlineGap * 1000);
   const repFrom = h.scr || h.start || h.last;   // 2026-11-25 보안: 지난 보고(없으면 사냥 시작) 뒤 서버 기준 흐른 시간
   if (rep) h.scr = at;
@@ -130,12 +133,12 @@ export function settle(c, at, onGap = HUNT.onlineGap, pu, hk) {   // onGap: 100%
     const K = rep?.k && typeof rep.k === 'object' && D.hit > 0 ? rep.k : {};   // 2026-11-25 무기가 없으면 처치 보상 없음
     // 2026-11-25 보안: 처치 수 상한 = 그 시간 동안 사냥터에 나올 수 있는 몬스터 수 (화면은 몬스터가 쓰러지고 3초 뒤에 새로 나옴 → 한 자리에서 3초에 1마리가 최대)
     //   자리 수 = 향로까지 더한 사냥터 몬스터 수. 넉넉하게 2.5초에 1마리 + 처음 자리 수 + 여유 10 (네트워크 지연 · 재시도 · 광역 · 필살 모두 이 안). 능력치와 상관없이 정상 플레이는 절대 못 넘음
-    const slots = INCENSE.base + incLv(c), el = Math.max(0, (at - repFrom) / 1000) + Math.max(0, +rep?.ex || 0), allow = Math.ceil(slots * (el + 6) / 2.5) + slots + 10;
-    let req = 0; for (const [k, v] of Object.entries(K)) if (Object.hasOwn(MONS, k) && allowedMons.includes(k)) req += Math.max(0, Math.min(2000, Math.floor(+v || 0)));
+    const slots = INCENSE.base + incLv(c), el = Math.max(Math.max(0, (at - repFrom) / 1000), Math.max(0, Math.min(3600, +rep?.cov || 0))) + Math.max(0, +rep?.ex || 0)   /* 2026-12-14 cov: 휴대폰이 멈췄다 따라잡으며 한꺼번에 보고해도 화면이 계산한 시간만큼 인정 (누락 없게) */, allow = Math.ceil(slots * (el + 6) / 2.5) + slots + 10;
+    let req = 0; for (const [k, v] of Object.entries(K)) if (Object.hasOwn(MONS, k) && allowedMons.includes(k)) req += Math.max(0, Math.min(20000, Math.floor(+v || 0)));
     let got = 0, left = Math.min(req, allow); if (req > allow) out.cheat = { req, allow, sec: Math.round(el), f: f.n };   // 넘친 몫은 안 줌 → index.js가 의심 기록
     for (const [k, v] of Object.entries(K)) {
       if (!Object.hasOwn(MONS, k) || !allowedMons.includes(k)) continue;
-      const n = Math.min(left, Math.max(0, Math.min(2000, Math.floor(+v || 0)))); left -= n; scrK += n; if (n) KK[k] = (KK[k] || 0) + n;
+      const n = Math.min(left, Math.max(0, Math.min(20000, Math.floor(+v || 0)))); left -= n; scrK += n; if (n) KK[k] = (KK[k] || 0) + n;
       const mk = h.ld ? ldgMon(h.f, h.ld.lv, MONS[k], false) : MONS[k];   /* 2026-12-02 전리품 던전: 내 레벨에 맞춘 몬스터 */
       for (let i = 0; i < n; i++) { const lv0 = c.lv, [g, e] = reward(c, h, out, f, mk, D, false, 1); onG += g; onE += e; if (c.lv !== lv0) D = derive(c); }
       got += n;
