@@ -172,7 +172,7 @@ export function ymGate(g, layer, Z, left, mons, now) {
 export function ymVerdictCast(x, y) { add({ k: 'scroll', x, y: y - 100, life: 1.8 }); shock(x, y, 10, 120, .6, C.gold, 14); smoke(x, y, 6, 90, 14, .8); }
 export function ymVerdictHit(i, n, m) {
   const x = m.x, y = m.y, s = Math.max(1, m.d?.s || 1); add({ k: 'seal', x, y, life: .9, s });
-  add({ k: 'blade', x, y, life: 1, s, at: .32, fx: 0 });
+  add({ k: 'blade', x, y, life: 2, s, at: .32, fx: 0 });   // 2026-12-14 사용자: 꽂힌 검을 더 오래 (1.2초 그대로 + 0.45초에 사라짐)
 }
 
 // ── 날아가는 것 · 매 장면 ──
@@ -293,7 +293,7 @@ export function ymDraw(g, layer) {
       if (op > .6) { g.globalAlpha = a * (op - .6) / .4; g.fillStyle = C.jet; g.font = 'bold 18px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('生 死', 0, -9); g.fillStyle = C.blood; g.font = 'bold 22px serif'; g.fillText('判', 0, 15); g.globalAlpha = a; }
       g.fillStyle = C.jet; for (const sx of [-1, 1]) { g.beginPath(); g.ellipse(sx * w / 2, 0, 6, h / 2 + 6, 0, 0, 6.283); g.fill(); } g.fillStyle = C.gold; for (const sx of [-1, 1]) { g.beginPath(); g.ellipse(sx * w / 2, -h / 2 - 7, 5, 4, 0, 0, 6.283); g.ellipse(sx * w / 2, h / 2 + 7, 5, 4, 0, 0, 6.283); g.fill(); }
     } else if (o.k === 'blade' && img('ym-sword')) {   // 2026-12-14 사용자 그림: 처형의 대검이 하늘에서 수직으로 꽂힘
-      const S = o.s * .9 + .3, fall = Math.min(1, o.t / o.at), y = -440 * (1 - fall * fall), stay = o.t < o.at ? 1 : Math.max(0, 1 - (o.t - o.at) / (o.life - o.at)), al = Math.min(1, o.t / .08) * stay, BW = 40 * S, BH = BW * img('ym-sword').naturalHeight / img('ym-sword').naturalWidth;
+      const S = o.s * .9 + .3, fall = Math.min(1, o.t / o.at), y = -440 * (1 - fall * fall), stay = Math.min(1, Math.max(0, (o.life - o.t) / .45)), al = Math.min(1, o.t / .08) * stay, BW = 40 * S, BH = BW * img('ym-sword').naturalHeight / img('ym-sword').naturalWidth;
       if (o.t < o.at) { const tg = g.createLinearGradient(0, o.y + y - BH - 160, 0, o.y + y - BH * .4); tg.addColorStop(0, rgba(C.blood, 0)); tg.addColorStop(1, rgba(C.blood, .4 * al)); g.fillStyle = tg; g.fillRect(o.x - BW * .22, o.y + y - BH - 160, BW * .44, 160 + BH * .6); }
       else { const gl = g.createRadialGradient(o.x, o.y - BH * .4, 0, o.x, o.y - BH * .4, BH * .7); gl.addColorStop(0, rgba(C.blood, .4 * al)); gl.addColorStop(1, rgba(C.blood, 0)); g.fillStyle = gl; g.beginPath(); g.arc(o.x, o.y - BH * .4, BH * .7, 0, 6.283); g.fill(); }
       dimg(g, 'ym-sword', o.x, o.y + y + 6 * S + (o.t >= o.at ? Math.min(1, (o.t - o.at) / .06) * 6 * S : 0), BW, { ay: 1, a: al });
