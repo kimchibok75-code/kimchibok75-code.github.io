@@ -7385,7 +7385,7 @@ function litSunFx(L, h, z, ox, oy) {
   const rgb = L.sun.map(v => Math.round(Math.min(1, v) * 255)).join(','), col = a => `rgba(${rgb},${a})`;
   ctx.save(); ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   if (litOn('rays') && GFX.lv !== 'low' && gs > .05 && LIT.cap.length) {   // 빛줄기 판은 4장면에 한 번 (확대가 바뀌거나 해가 많이 움직이면 바로)
-    const RO = LIT.rayO, fresh = !RO || RO.z !== z || RO.w !== W || RO.h !== H || Math.abs(RO.px - px) > 6 || Math.abs(RO.py - py) > 6 || (LIT.fn++ % 4 === 0);
+    const RO = LIT.rayO, fresh = !RO || RO.z !== z || RO.w !== W || RO.h !== H || Math.abs(RO.px - px) > 6 || Math.abs(RO.py - py) > 6 || Math.abs(ox - RO.ox) > W * .2 || Math.abs(oy - RO.oy) > H * .2 || (LIT.fn++ % 30 === 0);   /* 2026-12-14 사용자 제보(뛰어다닐 때 잔렉): 4장면마다 다시 만들던 것 → 30장면마다 + 화면이 20% 넘게 움직였을 때만 (그 사이엔 옮겨 그림) */
     if (fresh) {
     const RS = .25, rw = Math.max(1, Math.ceil(W * RS)), rh = Math.max(1, Math.ceil(H * RS)), N = GFX.lv === 'high' ? (PHONE ? 12 : 16) : 9;
     if (!LIT.ra) { LIT.ra = document.createElement('canvas'); LIT.rb = document.createElement('canvas'); }
