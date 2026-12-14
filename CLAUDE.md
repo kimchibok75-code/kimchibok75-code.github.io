@@ -4,6 +4,8 @@
 > 마지막 정리: 2026-11-23 (사무실에서 이어서 작업하는 방법 정리 → 아래 "새 컴퓨터(사무실 등)에서 시작할 때")
 > **새 대화를 시작하면**: `git status`로 아직 안 올린 작업이 있는지 보고, 사용자가 "보관한 작업 받아 줘"라고 하면 아래 '집 ↔ 사무실 주고받기'대로.
 >
+> **2026-12-14 #128 뒤 조용히 (사이트만)** (Pages 144ca5b1 · 지문 88ac252a): 강바만 물 반짝임 줄임 (구역 `LIT.Z`면 물 칸 35% · 짧게 · 세기 35%)
+>
 > **2026-12-14 #128 팝업 배포 (quiet 뺌)** (Worker 1ab47f63-bed5-4c9e-a8c9-5d6dd3523e19 · Pages fd375b7e · 지문 8a6cf164 · 배포 전 D1 북마크 000003b0-000955a1-00005141-495d00f43ed371780c37ec8161e36a33 · **D1 migration 0046_week_best**, 다음 번호 #129): 펫 야생 동물 7종 (`PET_WILD`, 칭호 ptwild, 그림 pet-chi.py로, 원본 잠자는 그림의 제미나이 별은 판다 알파로 역합성해 지움) · 대형 수조 · 작물 순위대 = 이번 주 기록 (`week_best` 표, index.js `weekNo` 한국 일요일 0시 · `weekBest` · `GET /api/week/top?k=fish|crop`) · 랜턴 (`lantern.webp` + `win-lantern` 마스크, scripts/img-export/lantern-art.py, 마을 `LANTERNS` 6 · 구역 `ZONE_LANTERNS` 8, 구역은 더 밝게) · 나룻배 새 그림 (ferry-art.py, `FERRY_TOP`, 랜턴 마스크 win-ferry-v/h) · 채집 구역 시간 · 빛 (`LIT.Z` + `litZoneBegin/End`, `litAnchorsNow`) · 구역 그림 clip · 문 앞 빛 넓고 은은하게 (anchor `soft`) · 햇빛 줄기 판 30장면마다 + 화면보다 35% 넓게 (`LIT_RPAD`, 잔렉 · 세로 띠) · 물안개 강만 · 탁함 개선 (채도 ×1.35, 82%) · 🤖 클로드AI 경매장 (bot.js `marketTick`, `MK_BOT`)
 >
 > **2026-12-13 조용히 (업데이트 소식 없음)** (Worker d8625e8a-af92-4d16-a71f-a11190ae1fdb · Pages f7061ed8 · 지문 f90853a0 · 배포 전 D1 북마크 000003b0-000121a9-00005140-ed72561a54b3e011cd1c2207017fae45): 관리자 빙고 '⚡ 바로 시작'(quiz.js /now, R.go = 인원 취소 안 함, toRooms bingo {from} → 참가자는 새 시각으로) · 미니 게임 '🛑 끝내기'(각 DO /stop, /api/admin/mini-stop, 보상 없음, 바로 다시 열기) · 빙고 상자 순서 경주 → 숫자 → 판, PC 세 상자 같은 너비 · 판 숫자 크게 · 휴대폰 두 자리 숫자 줄바꿈(nowrap) · 경주 캐릭터 크게(PC 178px · sc .8) · 고양이 펫 sc .9 · 미니 게임 센터 서바이버즈 버튼을 카드 안으로
