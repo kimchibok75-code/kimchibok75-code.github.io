@@ -26419,7 +26419,7 @@ async function openRank(k = RK.k) {
 }
 $('#rankBtn').onclick = () => openRank();
 
-// ───────── 시작 안내 창: 게임을 켤 때마다 (오늘 하루 보지 않기 가능) ─────────
+// ───────── 시작 안내 창: 게임을 켤 때마다 (일주일간 보지 않기 가능) ─────────
 // 2026-11-22 업데이트 뒤 처음 들어오면 최신 업데이트 요약 창. '다시 보지 않기'를 체크하면 그 업데이트는 다시 안 뜸 (이 기기, localStorage cbt-upd = 본 번호)
 const updSeen = () => { try { return +(localStorage.getItem('cbt-upd') || 0); } catch { return 0; } };
 const updKey = x => x.n + (x.v || 0) / 100;   // 2026-12-07 사용자: 날짜마다 번호 하나지만, 같은 날 덧붙이면(v) 팝업을 한 번 더 띄움
@@ -26477,7 +26477,8 @@ function showUpdPop() {
     el.querySelector('#updOk').onclick = () => { save(); closeModal(); if (guideOn()) setTimeout(showGuide, 200); };
   });
 }
-const guideOn = () => { try { return localStorage.getItem('cbt-guide-skip') !== dayKey(Date.now()); } catch { return true; } };
+const guideHid = () => { try { const v = localStorage.getItem('cbt-guide-skip') || ''; return v.startsWith('w:') ? +v.slice(2) > Date.now() : v === dayKey(Date.now()); } catch { return false; } };   /* 2026-12-15 사용자: 일주일간 보지 않기 ('w:' + 끝나는 시각), 예전 하루 값도 그날은 그대로 */
+const guideOn = () => !guideHid();
 // 2026-11-17 건물 창 틀(bsWrap)로 다시 만듦: 탭 3개(오늘 할 일 · 놀거리 · 조작) + 아래 고정 버튼
 function showGuide(keep) {
   reopen = () => showGuide(true);
@@ -26500,11 +26501,11 @@ function showGuide(keep) {
       : [['끌기', '화면을 끌면 그 방향으로 걸어요'], ['누르기', '바닥 · 건물 · 사람을 누르면 그곳으로'], ['두 손가락', '지도 크게 · 작게'], ['💬', '채팅 기록 펼치기 · ⚙️로 글씨 크기'], ['⚙️', '설정: 내 정보 · 비밀번호 · 차단 목록']];
     body = `<ul class="bs-list gd">${tips.map(([k, t]) => `<li class="gd-key"><span>${k}</span><span>${t}</span></li>`).join('')}</ul>`;
   }
-  const skip = (() => { try { return localStorage.getItem('cbt-guide-skip') === day; } catch { return false; } })();
+  const skip = guideHid();
   bsOpen({ id: 'guide', icon: '', name: `<img class="it-logo" src="assets/img/logo-h.webp" alt="치복 온라인"><span>어서 오세요, ${esc(me.name)}님!</span>` }, {
     tabs: [['goal', '🗺️ 소개'], ['keys', pc ? '⌨️ 조작' : '👆 조작']], tab, body,
-    foot: `<div class="it-foot"><div class="l"><button type="button" class="wg-link" data-x="book">📘 게임 가이드</button><label class="wg-skip"><input type="checkbox" id="guideSkip"${skip ? ' checked' : ''}> 오늘 하루 보지 않기</label></div>${bbtn('go', '시작하기', '', { main: true })}</div>`,
-    ready: el => { el.querySelector('#guideSkip').onchange = e => { try { if (e.target.checked) localStorage.setItem('cbt-guide-skip', day); else localStorage.removeItem('cbt-guide-skip'); } catch {} }; } },
+    foot: `<div class="it-foot"><div class="l"><button type="button" class="wg-link" data-x="book">📘 게임 가이드</button><label class="wg-skip"><input type="checkbox" id="guideSkip"${skip ? ' checked' : ''}> 일주일간 보지 않기</label></div>${bbtn('go', '시작하기', '', { main: true })}</div>`,
+    ready: el => { el.querySelector('#guideSkip').onchange = e => { try { if (e.target.checked) localStorage.setItem('cbt-guide-skip', 'w:' + (Date.now() + 7 * 864e5)); else localStorage.removeItem('cbt-guide-skip'); } catch {} }; } },
     x => {
       if (x === 'go') return closeModal();
       if (x === 'news') return openNews('daily');
