@@ -7492,7 +7492,7 @@ function litComposite0(L, h, z, ox, oy, now) {
     for (let wi = 0; wi < LIT.wt.length; wi += 2) { const tx = LIT.wt[wi], ty = LIT.wt[wi + 1];
       const hv = (Math.imul(tx * 73856093 ^ ty * 19349663, 2654435761) >>> 0) / 4294967296, ph = Math.sin(tt * (1.1 + hv * 1.7) + hv * 40);   // 월드 칸마다 위상 · 속도가 달라 줄무늬처럼 안 보임
       if (mist > .02 && hv < .08 && LIT.auto < 2 && !LIT.Z && !seaAt(tx, ty)) { ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = mist * .14 * (.7 + .3 * Math.sin(tt * .2 + hv * 60)); const r = (3.6 + hv * 6) * T,   /* 2026-12-14 사용자: 바다가 얼룩져 보임 → 물안개는 강 · 연못에만, 더 넓고 옅게 */ mx = tx * T + Math.sin(tt * .05 + hv * 9) * T * 1.5; ctx.drawImage(litDot('#eef3ff'), mx - r, ty * T - r * .45, r * 2, r * .9); ctx.globalCompositeOperation = 'lighter'; }
-      if (ph < .55) continue; const sw = sun.el > 0 ? 1 + .9 * Math.max(0, ((tx * T * z + ox - W / 2) * sp.dx + (ty * T * z + oy - H / 2) * sp.dy) / (Math.hypot(W, H) / 2)) : 1, a = (ph - .55) / .45 * k * sw, s = (3 + hv * 4);
+      const SZ = LIT.Z ? .82 : .55; if (ph < SZ || (LIT.Z && hv > .35)) continue; const sw = sun.el > 0 ? 1 + .9 * Math.max(0, ((tx * T * z + ox - W / 2) * sp.dx + (ty * T * z + oy - H / 2) * sp.dy) / (Math.hypot(W, H) / 2)) : 1, a = (ph - SZ) / (1 - SZ) * k * sw * (LIT.Z ? .35 : 1), s = (3 + hv * 4);   /* 2026-12-14 사용자: 강바만 물이 너무 반짝임 (사방이 물) → 구역은 칸 35%만 · 더 짧게 · 35% 세기 */
       ctx.globalAlpha = Math.min(.8, a); ctx.drawImage(dot, tx * T + hv * T - s, ty * T + ((hv * 7) % 1) * T - s * .5, s * 2, s); } }
   ctx.restore();
 }
