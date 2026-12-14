@@ -4,6 +4,8 @@
 > 마지막 정리: 2026-11-23 (사무실에서 이어서 작업하는 방법 정리 → 아래 "새 컴퓨터(사무실 등)에서 시작할 때")
 > **새 대화를 시작하면**: `git status`로 아직 안 올린 작업이 있는지 보고, 사용자가 "보관한 작업 받아 줘"라고 하면 아래 '집 ↔ 사무실 주고받기'대로.
 >
+> **2026-12-14 #128 v2 = 🍎 새 과일 9종 (팝업 다시)** (Worker 0ea9ea77-4270-4e5e-9e9b-44f7eac54059 · Pages 70b3062c · 지문 5310c92d · 배포 전 D1 북마크 000003b0-000ad93b-00005141-20d81e1eb4140a38fc626f7112543ac9, D1 migration 없음): 일반 과일 c52~c60 사과 · 배 · 복숭아 · 포도 · 귤 · 체리 · 키위 · 레몬 · 바나나 (game-crop.js, game-life `CROP_ING` fruit) → 수확 중 과일 약 12% → 33%. 그림 = 사용자 판 한 장 3×3 (원본 `텍스쳐 템플릿/내 디자인3/과일 9종 (사과~바나나).webp`, 바나나 위 제미나이 별은 주변 두 색으로 메움). 희귀는 과일 · 채소 · 곡물 5종씩이라 안 늘림. 작물 도감 60종
+>
 > **2026-12-14 #128 뒤 조용히 (사이트만)** (Pages 144ca5b1 · 지문 88ac252a): 강바만 물 반짝임 줄임 (구역 `LIT.Z`면 물 칸 35% · 짧게 · 세기 35%)
 >
 > **2026-12-14 #128 팝업 배포 (quiet 뺌)** (Worker 1ab47f63-bed5-4c9e-a8c9-5d6dd3523e19 · Pages fd375b7e · 지문 8a6cf164 · 배포 전 D1 북마크 000003b0-000955a1-00005141-495d00f43ed371780c37ec8161e36a33 · **D1 migration 0046_week_best**, 다음 번호 #129): 펫 야생 동물 7종 (`PET_WILD`, 칭호 ptwild, 그림 pet-chi.py로, 원본 잠자는 그림의 제미나이 별은 판다 알파로 역합성해 지움) · 대형 수조 · 작물 순위대 = 이번 주 기록 (`week_best` 표, index.js `weekNo` 한국 일요일 0시 · `weekBest` · `GET /api/week/top?k=fish|crop`) · 랜턴 (`lantern.webp` + `win-lantern` 마스크, scripts/img-export/lantern-art.py, 마을 `LANTERNS` 6 · 구역 `ZONE_LANTERNS` 8, 구역은 더 밝게) · 나룻배 새 그림 (ferry-art.py, `FERRY_TOP`, 랜턴 마스크 win-ferry-v/h) · 채집 구역 시간 · 빛 (`LIT.Z` + `litZoneBegin/End`, `litAnchorsNow`) · 구역 그림 clip · 문 앞 빛 넓고 은은하게 (anchor `soft`) · 햇빛 줄기 판 30장면마다 + 화면보다 35% 넓게 (`LIT_RPAD`, 잔렉 · 세로 띠) · 물안개 강만 · 탁함 개선 (채도 ×1.35, 82%) · 🤖 클로드AI 경매장 (bot.js `marketTick`, `MK_BOT`)
