@@ -172,7 +172,10 @@ export function ymGate(g, layer, Z, left, mons, now) {
 export function ymVerdictCast(x, y) { add({ k: 'scroll', x, y: y - 100, life: 1.8 }); shock(x, y, 10, 120, .6, C.gold, 14); smoke(x, y, 6, 90, 14, .8); }
 export function ymVerdictHit(i, n, m) {
   const x = m.x, y = m.y, s = Math.max(1, m.d?.s || 1); add({ k: 'seal', x, y, life: .9, s });
-  add({ k: 'blade', x, y, life: 2, s, at: .32, fx: 0 });   // 2026-12-14 사용자: 꽂힌 검을 더 오래 (1.2초 그대로 + 0.45초에 사라짐)
+  // 2026-12-14 사용자: 0.5초 동안 아무 때나 시작해 검이 우수수 쏟아짐 · 꽂힌 검은 날 끝이 땅에 묻힘 · 1.2초 그대로 보이다 사라짐
+  const N = i < 6 ? 4 : 2;
+  for (let j = 0; j < N; j++) { const dl = j ? rnd(0, .5) : rnd(0, .12), a = rnd(0, 6.283), r = j ? rnd(26, 62) * s : 0;
+    add({ k: 'blade', x: x + Math.cos(a) * r, y: y + Math.sin(a) * r * .5, life: dl + 2, s: s * (j ? rnd(.6, .85) : 1), at: .26, dl, fx: 0, tilt: j ? rnd(-.12, .12) : 0, main: !j }); }
 }
 
 // ── 날아가는 것 · 매 장면 ──
@@ -190,7 +193,7 @@ export function ymDraw(g, layer) {
   if (layer === 0) { dt = last ? Math.min(.05, now - last) : 0; last = now; }
   for (const o of L) {
     if (layer === 0) { o.t += dt; if (o.vx != null) { o.x += o.vx * dt; o.y += o.vy * dt; o.vx *= Math.exp(-2.4 * dt); o.vy *= Math.exp(-2.4 * dt); } if (o.k === 'wave') { o.x += Math.cos(o.a) * o.sp * dt; o.y += Math.sin(o.a) * o.sp * dt; if (Math.random() < .6 * LV) add({ k: 'soul', x: o.x, y: o.y, vx: -Math.cos(o.a) * 60 + rnd(-20, 20), vy: -Math.sin(o.a) * 60 + rnd(-20, 20), r: rnd(3.5, 5.5), life: .5, w: rnd(0, 6) }); }
-      if (o.k === 'blade' && !o.fx && o.t >= o.at) { o.fx = 1; imgfx({ img: 'ym-claw', x: o.x, y: o.y - 18 * o.s, w: 70 * o.s, life: .4, grow: .25, fin: .03 }); imgfx({ img: 'ym-cloud', x: o.x, y: o.y - 6, w: 90 * o.s + 30, life: .9, grow: .5, rise: 14, a0: .75, fin: .1, hold: .2 }); imgfx({ img: 'ym-smoke', x: o.x, y: o.y - 30 * o.s, w: 46 * o.s + 14, life: 1.2, grow: .3, rise: 40, a0: .55, fin: .2, hold: .3 }); rift(o.x, o.y, 26 * o.s + 14, 1.1); shock(o.x, o.y, 8, 60 * o.s + 20, .4, C.blood, 14); flecks(o.x, o.y - 20, 8, 240); smoke(o.x, o.y, 5, 120, 14, .6); souls(o.x, o.y - 30, 2, 80, .8); } }
+      if (o.k === 'blade' && !o.fx && o.t >= (o.dl || 0) + o.at) { o.fx = 1; if (!o.main) { shock(o.x, o.y, 4, 34 * o.s, .3, C.blood, 8); smoke(o.x, o.y - 4, 2, 40, 10, .5); } else { imgfx({ img: 'ym-claw', x: o.x, y: o.y - 18 * o.s, w: 70 * o.s, life: .4, grow: .25, fin: .03 }); imgfx({ img: 'ym-cloud', x: o.x, y: o.y - 6, w: 90 * o.s + 30, life: .9, grow: .5, rise: 14, a0: .75, fin: .1, hold: .2 }); imgfx({ img: 'ym-smoke', x: o.x, y: o.y - 30 * o.s, w: 46 * o.s + 14, life: 1.2, grow: .3, rise: 40, a0: .55, fin: .2, hold: .3 }); rift(o.x, o.y, 26 * o.s + 14, 1.1); shock(o.x, o.y, 8, 60 * o.s + 20, .4, C.blood, 14); flecks(o.x, o.y - 20, 8, 240); smoke(o.x, o.y, 5, 120, 14, .6); souls(o.x, o.y - 30, 2, 80, .8); } } }
     const k = Math.min(1, o.t / o.life), fade = 1 - k;
     const ground = o.k === 'rift' || o.k === 'shock' || o.k === 'seal' || (o.k === 'imgfx' && !!o.gl);
     if ((layer === 0) !== ground) continue;
@@ -293,10 +296,13 @@ export function ymDraw(g, layer) {
       if (op > .6) { g.globalAlpha = a * (op - .6) / .4; g.fillStyle = C.jet; g.font = 'bold 18px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('生 死', 0, -9); g.fillStyle = C.blood; g.font = 'bold 22px serif'; g.fillText('判', 0, 15); g.globalAlpha = a; }
       g.fillStyle = C.jet; for (const sx of [-1, 1]) { g.beginPath(); g.ellipse(sx * w / 2, 0, 6, h / 2 + 6, 0, 0, 6.283); g.fill(); } g.fillStyle = C.gold; for (const sx of [-1, 1]) { g.beginPath(); g.ellipse(sx * w / 2, -h / 2 - 7, 5, 4, 0, 0, 6.283); g.ellipse(sx * w / 2, h / 2 + 7, 5, 4, 0, 0, 6.283); g.fill(); }
     } else if (o.k === 'blade' && img('ym-sword')) {   // 2026-12-14 사용자 그림: 처형의 대검이 하늘에서 수직으로 꽂힘
-      const S = o.s * .9 + .3, fall = Math.min(1, o.t / o.at), y = -440 * (1 - fall * fall), stay = Math.min(1, Math.max(0, (o.life - o.t) / .45)), al = Math.min(1, o.t / .08) * stay, BW = 40 * S, BH = BW * img('ym-sword').naturalHeight / img('ym-sword').naturalWidth;
-      if (o.t < o.at) { const tg = g.createLinearGradient(0, o.y + y - BH - 160, 0, o.y + y - BH * .4); tg.addColorStop(0, rgba(C.blood, 0)); tg.addColorStop(1, rgba(C.blood, .4 * al)); g.fillStyle = tg; g.fillRect(o.x - BW * .22, o.y + y - BH - 160, BW * .44, 160 + BH * .6); }
+      const te = o.t - (o.dl || 0); if (te < 0) { g.restore(); continue; }
+      const S = o.s * .9 + .3, fall = Math.min(1, te / o.at), y = -440 * (1 - fall * fall), stay = Math.min(1, Math.max(0, (o.life - o.t) / .45)), al = Math.min(1, te / .06) * stay, BW = 40 * S, BH = BW * img('ym-sword').naturalHeight / img('ym-sword').naturalWidth, sink = te >= o.at ? BH * .2 : 0;
+      if (te < o.at) { const tg = g.createLinearGradient(0, o.y + y - BH - 160, 0, o.y + y - BH * .4); tg.addColorStop(0, rgba(C.blood, 0)); tg.addColorStop(1, rgba(C.blood, .4 * al)); g.fillStyle = tg; g.fillRect(o.x - BW * .22, o.y + y - BH - 160, BW * .44, 160 + BH * .6); }
       else { const gl = g.createRadialGradient(o.x, o.y - BH * .4, 0, o.x, o.y - BH * .4, BH * .7); gl.addColorStop(0, rgba(C.blood, .4 * al)); gl.addColorStop(1, rgba(C.blood, 0)); g.fillStyle = gl; g.beginPath(); g.arc(o.x, o.y - BH * .4, BH * .7, 0, 6.283); g.fill(); }
-      dimg(g, 'ym-sword', o.x, o.y + y + 6 * S + (o.t >= o.at ? Math.min(1, (o.t - o.at) / .06) * 6 * S : 0), BW, { ay: 1, a: al });
+      if (te >= o.at) { g.fillStyle = rgba(C.jet, .55 * al); g.beginPath(); g.ellipse(o.x, o.y + 1, BW * .32, BW * .1, 0, 0, 6.283); g.fill(); }   // 박힌 자리 패인 그림자
+      g.save(); g.beginPath(); g.rect(o.x - BW * 2, o.y - 2000, BW * 4, 2002); g.clip();   // 발밑 선 아래는 안 그림 = 날 끝이 땅에 묻힘
+      dimg(g, 'ym-sword', o.x, o.y + y + sink + (te >= o.at ? Math.min(1, (te - o.at) / .05) * 4 * S : 0), BW, { ay: 1, a: al, rot: o.tilt || 0 }); g.restore();
     } else if (o.k === 'blade') {   // 처형의 대검: 위에서 수직으로 떨어져 꽂힌 뒤 사라짐
       const S = o.s * .9 + .3, fall = Math.min(1, o.t / o.at), y = -420 * (1 - fall * fall), stay = o.t < o.at ? 1 : Math.max(0, 1 - (o.t - o.at) / (o.life - o.at)), al = Math.min(1, o.t / .08) * stay;
       g.translate(o.x, o.y + y); g.scale(S, S); g.globalAlpha = al;
