@@ -31,6 +31,7 @@ ITEM_SHEETS = {   # 파일 이름 → 왼쪽부터 재료 id
   '일반 생선살, 희귀 생선살, 채소, 과일, 곡물.png': ['fish_common', 'fish_rare', 'vegetable', 'fruit', 'grain'],
   '생선 스테이크, 과일차, 생선 스튜, 채소 샐러드, 해산물 요리.png': ['food_fish_steak', 'food_fruit_tea', 'food_fish_stew', 'food_herb_salad', 'food_seafood'],
   '나무꾼 도시락, 광부 도시락, 생선 수프, 과일 파이, 특선 정식.png': ['food_wood_meal', 'food_miner_meal', 'food_fish_soup', 'food_fruit_pie', 'food_deluxe'],
+  '세계수 반지, 심해의 목걸이.png': ['ring_world', 'neck_abyss'],   # 2026-12-14 생활형 상위 장신구 (사용자 그림)
   '특수 미끼, 반짝 특수 미끼, 특수 비료, 반짝 특수 비료.png': ['lure_bait', 'lure_bait_gold', 'lure_fert', 'lure_fert_gold'],
 }
 NODE_SHEET = ('나무 · 고급 나무 · 마력 나무 · 황금 나무 · 바위 · 금속 광맥 · 수정 광맥 · 전설 광맥.png', ['tree-normal', 'tree-fine', 'tree-magic', 'tree-legend', 'rock-normal', 'rock-metal', 'rock-crystal', 'rock-legend'])
