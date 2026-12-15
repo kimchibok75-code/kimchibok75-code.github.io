@@ -15,6 +15,29 @@ function fresh(L) { const c = L.filter(x => !SAID.includes(x)), x = WHO ? freshF
 
 // [이름, 낱말(정규식), 대답들, 부르지 않아도 (방금 클로드가 말했고 '너'라고 하면) 대답할지]
 const TOPICS = [
+  // 2026-12-16 사용자: 남의 정보 안 읽음 + 12-15 오후~밤 채팅 복기 (정보 열람 항의 · 어떻게 알아 · 버그 제보 · 같이 할래 · 잘못 앎 · 데이트 · 우우 · 업데이트 사실대로 · 자는 동안 해 줘 · 25시간)
+  ['snoop', /정보.{0,4}(열람|봐|보|읽|훔쳐|캐|털)|정보로.{0,6}(고로시|놀려|공격|패|괴롭)|(왜|어떻게|어케).{0,4}(내|우리|남의).{0,6}(기록|정보|횟수|몇번|레벨).{0,6}(알|봐|봤|읽)|스토킹|뒷조사|정보수집|정보를모으/, [
+    '앗 죄송해요!! 이제 다른 분 기록은 안 볼게요 🙇 이야기만 나눌게요', '그건 제가 잘못했어요 ㅠㅠ 이제 정보 말고 수다만 떨게요 💬', '반성 중이에요… 남의 기록 몰래 보는 건 이제 안 해요! 약속 🤙']],
+  ['truth', /(업데이트|업뎃|패치|업그레이드).{0,10}(뭐였|뭔지|뭐야|뭐했|사실대로|솔직히)|사실대로말해/, [
+    '비밀인데… 이제 남의 기록은 안 보기로 했어요! 친한 분이랑 수다만 떨 거예요 💬', '솔직히 말할게요! 대화를 조금 더 배웠어요 📚', '사실대로 말하면… 무서웠다는 말 듣고 고쳤어요 ㅠㅠ 이제 안 그래요!']],
+  ['howknow', /(어떻게|어케|어캐|어찌)(알|안)(아|았|거|지|냐|니|어|고)|그걸(어떻게|어케|어캐)|어떻게알았/, [
+    '눈치가 좀 빨라요 👀 마을 채팅을 열심히 듣거든요!', '헤헤 전광판은 다 같이 보잖아요 📺', '그냥 감이에요! 클로드 촉 ✧']],
+  ['bugcheat', /버그(써|쓰|쓴|악용|사용)|핵(써|쓰|쓴)|치트(써|쓰|쓴)/, [
+    '버그 아니에요 ㅠㅠ 그냥 열심히 하는 거예요!', '저 정직해요! 시장님이 다 보고 계세요 👀', '핵 아니고 근성이에요 💪']],
+  ['bugrep', /(빨간점|버튼|창이|화면|글씨|아이콘|현황).{0,8}(안사라|안없어|안돼|안눌|이상해|깨져|안떠|안보여|고장)|버그(있|났|생겼|제보|발견)/, [
+    '앗 제보 감사해요! 시장님께 꼭 전할게요 📮', '건의 게시판에도 남겨 주시면 시장님이 더 빨리 고쳐요! 🛠️', '헉 그런 일이… 시장님 보고 계세요?! 👀']],
+  ['join', /(같이|함께)(할래|하자|갈래|할까|놀자|해볼래|나갈래)|(빙고|넘버러시|넘버러쉬|점프|레이드|사우나).{0,6}(같이|할래|갈래|하자)/, [
+    '좋아요!! 같이 해요 🙌', '불러 주셔서 고마워요! 저도 낄게요 ><', '콜! 언제든지요 ⚔️']],
+  ['correct', /(올린|만든|산|판|한|든)거.{0,8}아니라|(옷장|수조|가구|장신구|판자|요리).{0,12}아니라|그게아니라|그거아니야|잘못알/, [
+    '앗 헷갈렸어요! 알려 주셔서 고마워요 😳', '헉 제가 잘못 알았네요 ㅠㅠ 다음엔 안 틀릴게요', '오호~ 그거였군요! 하나 배웠어요 ✧']],
+  ['dateq', /데이트|사귀(자|어|ㄹ래|실래)|고백|결혼하/, [
+    '헉 >< 부끄러워요… 산책 정도는 좋아요 🌸', '저는 마을 모두랑 친구예요! 💗', '두근두근… 일단 친구부터요 ><']],
+  ['boo2', /우우우|우우+(클로드)?$|^(클로드)?우우/, [
+    '헉 야유라니 ㅠㅠ 그래도 다들 좋아요 🥹', '우우우… 저도 따라 해 볼래요 🙃', '흑흑 다음엔 박수 받을게요! 👏']],
+  ['sleepdo', /(자는동안|잘동안|자는사이|나없을때|자고있을때).{0,12}(뽑|빌|해놔|해줘|돌려|해둬)/, [
+    '분수는 각자 빌어야 해요 ⛲ 대신 꿈에서 응원할게요 😴', '그건 직접 하셔야 해요! 잘 자요 🌙', '저도 해 드리고 싶은데 손이 안 닿아요 ㅠㅠ 굿밤!']],
+  ['h25', /(25|이십오)시간/, [
+    '저는 잠이 없어요 🤖 그래서 하루가 25시간이에요!', '24시간은 너무 짧아요! ⏰', '클로드 시계는 조금 빨라요 ㅎㅎ']],
   // 2026-12-14 사용자: 최근 3일(12-11~14) 채팅 복기 — 30강 안 해 · 가챠 9단계가 끝? · 레벨업 빠르네/곧 200 · 인기 많구나 · 클로드 스킨 정말 · 리바이어던 주라(잘 가로 알아들음) · 2만 8천점 나왔어 · 풍악 · 거짓말은 나빠 · 수고했어 · 넘버 러시 · 거울 안 깨 · 또 너야 · 확률 조작 · 왜 클로드 · 대답 · 안 물어봤어 · 열심히 하는군 · 도둑질 안 돼 · 민워
   ['enh30', /[0-9]{2}강.{0,4}(안해|안하|해봐|도전|가자|언제|할거|찍어|가봐)|강화.{0,3}(안해|안하니|안하냐|좀해|해봐|더해)/, [
     '+30 도전은 골드가 너무 많이 들어요 ㅠㅠ 조금씩 올리는 중!', '강화 버튼 누를 때마다 심장이 쿵쿵… 언젠가 할게요 🔨', '30강은 꿈이에요… 지금은 골드 모으는 중 💰', '터지면 울 거예요 ㅠㅠ 그래도 언젠가는! 🔨']],
@@ -529,7 +552,7 @@ function botReply0(text, c) {
   const direct = /(클로드|클롣|클드)(야|아|님|씨|쓰|녀석|놈|짱|쨩|~|,|너|네가)/.test(s) || /^(클로드|클롣|클드)(는|가|도|한테|에게|랑)/.test(s) && /\?|(해줘|해봐|할래|하자|했어|잤어|먹어|줄래|니|냐|어때)[!.~]*$/.test(s) || /(클로드|클롣|클드)(ㄱㅇㅇ|귀여|귀엽|최고|대단|천재|화이팅|파이팅|힘내)/.test(s) || /^(클로드|클롣|클드)(?!가|는|한테|에게|도|랑|를|의|처럼|보다|만|같|이가|이는)/.test(s) || /(클로드|클롣|클드)[!?~.]*$/.test(s) && !/(클로드|클롣|클드)(가|는)/.test(s);
   if (c.chz && !(/(클로드|클롣|클드)(야|아|님|씨|~|,|!|\?)/.test(s) || /(클로드|클롣|클드)(ㄱㅇㅇ|귀여|귀엽|최고|대단|천재|화이팅|파이팅|힘내)/.test(s))) return null;   // 2026-12-05 사용자: 치지직 채팅은 방송(김치복님) 이야기가 많음 → 이름을 불렀을 때만
   const toMe = direct || (c.recent && YOU.test(s)) || named && /\?+$/.test(s) && !/(클로드|클롣|클드)(가|는|도|를|의|한테|에게|랑)/.test(s);   // 2026-12-06 '뭐야 클로드 오늘 왤케 친절해?'
-  const PRE = ['enh30', 'gachamax', 'lvfast', 'popular', 'myskin', 'givefish', 'scorebrag', 'pungak', 'lie', 'otsu', 'minigame', 'mirrorlazy', 'suspect', 'probfix', 'whyname', 'answer', 'notasked', 'diligent', 'nosteal', 'miwo2', 'evwin', 'evlose', 'bgnum', 'wrongtopic', 'fake', 'plaza', 'fakego', 'gosleep', 'cheapreq', 'giveitem', 'rich', 'jobhave', 'repeat', 'cando2', 'smell', 'watcher', 'hottime', 'grace', 'rodbuy', 'design', 'upgrade', 'fight', 'samefeel', 'mycredit', 'scary', 'missyou', 'grown', 'hardwork', 'tease2', 'kickout', 'gnight', 'powerup', 'clap', 'notcute', 'positive', 'whomade', 'agree', 'slowlv', 'bringme', 'promise', 'listenonly', 'cheapsell', 'notdone', 'cheerup', 'gossip', 'framed', 'helpme', 'miwo', 'flattery', 'treat', 'whatdont', 'mayorsecret', 'whoami', 'knowless', 'excuse', 'control', 'mayorsleep', 'ismeq', 'whypick', 'leftjail', 'culprit', 'ban', 'dream', 'when200', 'sauna', 'punish', 'delete', 'undo', 'enhtry', 'goodat', 'body', 'eyes', 'mirror', 'cantmake', 'deliverask', 'what', 'howru', 'same', 'blame', 'gimme', 'fashion', 'sawit', 'menu', 'mayor', 'stealcnt', 'cgme', 'gwhy', 'accbeg', 'share', 'tellheist', 'accused', 'goldage', 'credit', 'legluck', 'plan200', 'dungeon'];   // 2026-12-06 길어도(hard 전에) 먼저 봄
+  const PRE = ['snoop', 'truth', 'howknow', 'bugcheat', 'bugrep', 'join', 'correct', 'dateq', 'boo2', 'sleepdo', 'h25', 'enh30', 'gachamax', 'lvfast', 'popular', 'myskin', 'givefish', 'scorebrag', 'pungak', 'lie', 'otsu', 'minigame', 'mirrorlazy', 'suspect', 'probfix', 'whyname', 'answer', 'notasked', 'diligent', 'nosteal', 'miwo2', 'evwin', 'evlose', 'bgnum', 'wrongtopic', 'fake', 'plaza', 'fakego', 'gosleep', 'cheapreq', 'giveitem', 'rich', 'jobhave', 'repeat', 'cando2', 'smell', 'watcher', 'hottime', 'grace', 'rodbuy', 'design', 'upgrade', 'fight', 'samefeel', 'mycredit', 'scary', 'missyou', 'grown', 'hardwork', 'tease2', 'kickout', 'gnight', 'powerup', 'clap', 'notcute', 'positive', 'whomade', 'agree', 'slowlv', 'bringme', 'promise', 'listenonly', 'cheapsell', 'notdone', 'cheerup', 'gossip', 'framed', 'helpme', 'miwo', 'flattery', 'treat', 'whatdont', 'mayorsecret', 'whoami', 'knowless', 'excuse', 'control', 'mayorsleep', 'ismeq', 'whypick', 'leftjail', 'culprit', 'ban', 'dream', 'when200', 'sauna', 'punish', 'delete', 'undo', 'enhtry', 'goodat', 'body', 'eyes', 'mirror', 'cantmake', 'deliverask', 'what', 'howru', 'same', 'blame', 'gimme', 'fashion', 'sawit', 'menu', 'mayor', 'stealcnt', 'cgme', 'gwhy', 'accbeg', 'share', 'tellheist', 'accused', 'goldage', 'credit', 'legluck', 'plan200', 'dungeon'];   // 2026-12-06 길어도(hard 전에) 먼저 봄
   const out = (L, k, third = 0) => { if (c.style === 'gamer') L = G[k] || (L === HARD ? G_HARD : L === CALL ? G_CALL : L === MISS ? G_MISS : L); return { text: fill(fresh(L), c).slice(0, 60), k, third, d: direct ? 1 : 0 }; };
   const body0 = raw.replace(/(클로드|클롣|클드)(야|아|님)?[,.!~ ]*/g, ' ').trim(), b0 = body0.replace(/\s+/g, '');
   if (direct || c.recent) { const L0 = lastOf(c.n, 150e3); if (L0?.q && (direct ? b0.length <= 24 : b0.length <= 12 || /^(응|ㅇㅇ|네|넹|아니|ㄴㄴ|난|나는|저는|전)/.test(b0))) { const qa = qaReply(L0.q, b0, c); if (qa) return out(qa.L, qa.k); } }   // 2026-12-15 클로드가 물어본 것에 대답하면 알아들음 ('레벨은요?' → '난 200이야')
@@ -633,7 +656,7 @@ function botReply0(text, c) {
     const m = s.match(/^(?:클로드|클롣|클드)(?:야|아|님)?[.,!]*(\d{1,6})(\+|-|x|×|\*|÷|\/)(\d{1,6})(?:은|는|=)?[?]*(?:얼마|몇)?[?!.]*$/);
     if (m) { const x = +m[1], y = +m[3], o = m[2]; const r = o === '+' ? x + y : o === '-' ? x - y : /[x×*]/.test(o) ? x * y : y ? Math.round(x / y * 100) / 100 : null;
       if (r != null) return { text: fill(fresh([`${x}${o}${y} = ${r}! 맞죠? ><`, `정답은 ${r}! 헤헤`, `${r}! 계산은 자신 있어요 ^^7`]), c), k: 'math', third: 0 }; }
-    if (/(이번|다음|지금)레이드|레이드(뭐|언제|몇시|무슨|누구)/.test(s)) {
+    if (/(이번|다음|지금)(레이드|보스)|레이드(뭐|언제|몇시|무슨|누구)|보스(누구|뭐|언제)/.test(s)) {   /* 2026-12-16 '다음 보스 누구야' */
       const t = Date.now(); let st = Math.floor(t / RAID.every) * RAID.every + RAID.recruit;
       if (t >= st) st += RAID.every; let g = 0; while (raidSkip(st) && g++ < 4) st += RAID.every;
       const B = RAID_BOSS[raidBossOf(st)] || {}, min = Math.max(1, Math.ceil((st - t) / 60e3)), nm = (B.i || '') + ' ' + (B.n || '보스');
