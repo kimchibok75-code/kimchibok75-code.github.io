@@ -22347,6 +22347,7 @@ function applyMe(m, keep) {
   if ($('#potAt')) setPotAt(me.potAt);
   me.lsk = Object.fromEntries(LSK_PARTS.map(([p]) => [p, lskOn(me, p)]).filter(x => x[1])); NKC.clear(); me._acc = Array.isArray(c.acc) ? c.acc : me._acc || []; me._furn = Array.isArray(c.furn) ? c.furn : me._furn || []; if (me.room > 0 && me.room === me.uid) setRoom(me.life?.house?.lv || 0, myRoomFurn(), me.uid);   // 2026-11-25 장착 장신구 (효과 계산용)   // 2026-11-25 쓰고 있는 생활 도구 스킨 · 노드 종류 다시 계산
   lifeUi();   // 2026-11-25 생활 탭
+  try { usetSync(); } catch {}   /* 2026-12-15 퀵 · 자동 생활 설정 PC · 휴대폰 같이 */
 }
 // ───────── 2026-12-01 사용자: 업데이트 보상 한 화면 (생활 레벨 소급 · 집 단계 환불 · 만렙 전리품). 서버는 한 번만 알려 주니 이 기기에 기억해 두고, '다시 보지 않기'를 체크할 때까지 접속할 때마다 보여 줌
 const UPR_KEY = 'cbt-upr-no';   // 다시 보지 않기 (이 기기)
@@ -23596,7 +23597,16 @@ function teleport(px, py, quiet) {
   standUp(me); me.x = px; me.y = py; me.path = []; me.moving = false; GA = null; cam = { x: me.x, y: me.y }; savePos(true); netGo(); if (!quiet) emote(me, '✨');
 }
 // 2026-12-15 사용자: 퀵 즐겨찾기 (✕ 왼쪽 '즐겨찾기 편집' → 고르기 · 저장 · 초기화 · 닫기, 고른 버튼은 맨 위에 한 번 더 모임 = 원래 자리에서도 그대로). 이 기기에만 (cbt-qfav)
-const QFAV = { get: () => { try { const v = JSON.parse(localStorage.getItem('cbt-qfav') || '[]'); return Array.isArray(v) ? v.filter(x => typeof x === 'string') : []; } catch { return []; } }, set: v => { try { localStorage.setItem('cbt-qfav', JSON.stringify(v)); } catch {} } };
+const QFAV = { get: () => { const sv = me.life?.uset?.qfav; if (Array.isArray(sv)) return sv.filter(x => typeof x === 'string'); try { const v = JSON.parse(localStorage.getItem('cbt-qfav') || '[]'); return Array.isArray(v) ? v.filter(x => typeof x === 'string') : []; } catch { return []; } }, set: v => { try { localStorage.setItem('cbt-qfav', JSON.stringify(v)); } catch {} usetPush('qfav', v); } };   /* 2026-12-15 사용자: 서버(life.uset)에 저장 → PC · 휴대폰 같이 */
+// 2026-12-15 사용자: 퀵 즐겨찾기 · 자동 생활 체크 = 캐릭터에 저장 (PC · 휴대폰 같이). 서버에 아직 없고 이 기기에 예전 설정이 있으면 그걸 올림
+function usetPush(k, v) { if (!me.life) return; (me.life.uset ||= {})[k] = v; api('/api/uset', { [k]: v }).then(j => { if (j?.uset && me.life) me.life.uset = j.uset; }).catch(() => {}); }
+function usetSync() {
+  if (!me.life || typeof AU === 'undefined') return; const U = me.life.uset || {};
+  if (Array.isArray(U.qfav)) { try { localStorage.setItem('cbt-qfav', JSON.stringify(U.qfav)); } catch {} }
+  else { let v = []; try { v = JSON.parse(localStorage.getItem('cbt-qfav') || '[]'); } catch {} if (Array.isArray(v) && v.length) usetPush('qfav', v.filter(x => typeof x === 'string')); }
+  if (U.aup && typeof U.aup === 'object' && Object.keys(U.aup).length) { if (JSON.stringify(U.aup) !== JSON.stringify(AU.pick)) { AU.pick = { ...U.aup }; try { localStorage.setItem('cbt-aupick', JSON.stringify(AU.pick)); } catch {} } }
+  else if (localStorage.getItem('cbt-aupick') || localStorage.getItem('cbt-automode')) usetPush('aup', { ...AU.pick });
+}
 $('#townBtn').onclick = () => quickSheet();
 function quickSheet(edit, sel) {
   if (RD) return toast('레이드가 끝날 때까지 나갈 수 없어요');
@@ -23840,7 +23850,7 @@ function autoPick() {
     sh.onclick = e => { const b = e.target.closest?.('[data-k],[data-x]'); if (!b || b.disabled) return;
       if (b.dataset.k) { const k = b.dataset.k; if (k === 'cafe') { const v = !P.cafe; for (const q in P) P[q] = 0; P.cafe = v ? 1 : 0; } else { P[k] = P[k] ? 0 : 1; P.cafe = 0; } return open(true); }
       const x = b.dataset.x; if (x === 'off') { closeModal(); return autoSet(false); }
-      if (x === 'go') { AU.pick = { ...P }; try { localStorage.setItem('cbt-aupick', JSON.stringify(AU.pick)); } catch {} closeModal(); autoSet(true); } };
+      if (x === 'go') { AU.pick = { ...P }; try { localStorage.setItem('cbt-aupick', JSON.stringify(AU.pick)); } catch {} usetPush('aup', { ...AU.pick }); closeModal(); autoSet(true); } };
   }, keep);
   open();
 }

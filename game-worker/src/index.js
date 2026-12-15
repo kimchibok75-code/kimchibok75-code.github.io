@@ -1872,6 +1872,13 @@ const GAME = {
   '/api/tagc'(c, b) { const v = String(b.c || ''); if (!TAG_COLORS.includes(v)) fail(400, '없는 색이에요'); c.life.tagc = v; },   // 이름표 배경색
   // 2026-11-23 왕 딱지 고르기 (여러 개면 하나만 보임): '' = 기본. 바로 딱지 기억(TOPS)에도 반영 → 다른 서버 인스턴스는 2분 안에
   '/api/toptag'(c, b, at, out, env, user) { const k = String(b.k || ''); if (k && k !== 'off' && !TOP_KEYS.includes(k)) fail(400, '잘못된 딱지예요');   /* 2026-12-01 'off' = 왕관 숨김 */ c.life.toptag = k; return { after: async () => { if (TOPS.v) (TOPS.v.pick ||= {})[user.id] = k; } }; },
+  // 2026-12-15 사용자: 퀵 즐겨찾기 · 자동 생활 체크를 PC · 휴대폰 같이 (life.uset = {qfav: [이름…], aup: {일: 1}})
+  '/api/uset'(c, b) {
+    const U = (c.life.uset && typeof c.life.uset === 'object') ? c.life.uset : (c.life.uset = {});
+    if (b.qfav !== undefined) { if (!Array.isArray(b.qfav)) fail(400, '잘못된 값이에요'); U.qfav = [...new Set(b.qfav.filter(x => typeof x === 'string' && x.length <= 24))].slice(0, 60); }
+    if (b.aup !== undefined) { if (!b.aup || typeof b.aup !== 'object') fail(400, '잘못된 값이에요'); const A = {}; for (const k of ['farm', 'tree', 'rock', 'fish', 'sea', 'cafe']) if (b.aup[k]) A[k] = 1; U.aup = A; }
+    return { uset: U };
+  },
   '/api/badge'(c, b) { const id = String(b.id || ''); if (id && !hasBadge(c, id)) fail(400, '아직 없는 뱃지예요'); c.life.badge = id; },
   // 낚시점: 낚싯대 · 미끼 올리기 (2026-11-20부터 골드, 한 단계씩)
   '/api/fish/shop'(c, b) {
