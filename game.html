@@ -443,6 +443,10 @@ body.nrushing .actpad, body.nrushing .rcol, body.nrushing #questBox, body.nrushi
 .nr-ic { background: radial-gradient(circle at 35% 30%, #e7d4ff, #9b5cff) !important; color: #3a1a6a !important; }
 /* 2026-12-12 사용자: PC에서 넘버 러시 판이 휴대폰 크기(440px)로 작게 보임 → 화면 크기에 맞춰 키움 (판 모양은 그대로, transform 확대) */
 /* 2026-12-13 모집 팝업 받지 않기 */ .bs-foot .mgp-off { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 8px; font-size: 12.5px; font-weight: 700; color: #6b6b6b; cursor: pointer; } .bs-foot .mgp-off input { width: 16px; height: 16px; margin: 0; }
+/* 2026-12-15 미니 게임 센터 한 줄 카드 */ .mg2-h { margin: 6px 2px 0; font-size: 14px; font-weight: 900; } .mg2-h small { display: block; margin-top: 1px; font-size: 11.5px; font-weight: 600; color: var(--ink-soft); }
+.mg2 { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 9px 10px; border: 1px solid #e6dfcf; border-radius: 14px; background: #fff; } .mg2.surv { background: linear-gradient(135deg, #fff4d6, #ffe9b8); border-color: #e7c873; }
+.mg2-ic { font-size: 26px; line-height: 1; text-align: center; } .mg2-tx { display: grid; gap: 1px; min-width: 0; } .mg2-tx b { font-size: 15px; } .mg2-tx small { font-size: 12px; color: var(--ink-soft); line-height: 1.35; } .mg2-tx em { font-style: normal; font-size: 11.5px; font-weight: 800; color: #8a6d3b; } .mg2-tx em.on { color: #2e7d32; }
+.mg2-t { font-style: normal; font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 999px; background: #3b2f1e; color: #fff; vertical-align: 2px; } .mg2 > button { min-height: 38px; padding: 0 12px; white-space: nowrap; width: auto; }
 /* 2026-12-12 미니 게임 센터 빙고 · 넘버 러시 열기 */ .mg-card .mg-st { margin: 8px 0; font-size: 13px; font-weight: 800; color: #8a6d3b; } .mg-card .mg-st.on { color: #2e7d32; } #bgChip u, #nrChip u, #jpChip u { text-decoration: none; font-weight: 900; color: #ffe08a; }
 body.nrushing .app { grid-template-columns: minmax(0, 1fr) !important; }   /* 2026-12-12 PC: 넘버 러시 중 캐릭터창(#panel)을 숨기면 게임 화면이 캐릭터창 칸(340px)으로 밀려 들어가 휴대폰처럼 좁아졌음 → 한 칸으로 */
 @media (min-width: 761px) { .nrpanel { --nrz: 1.2; } }
@@ -883,6 +887,8 @@ body.nrushing .app { grid-template-columns: minmax(0, 1fr) !important; }   /* 20
 .evs-it.on { border-color: #f0b44a; background: linear-gradient(135deg, #fff8e6, #fff); box-shadow: 0 2px 10px rgba(240, 160, 40, .18); } .evs-ic { flex: none; width: 46px; height: 46px; display: grid; place-items: center; font-size: 26px; border-radius: 14px; background: #f4efe4; }
 .evs-it.on .evs-ic { background: #ffe7b3; } .evs-tx { flex: 1; min-width: 0; display: grid; gap: 1px; } .evs-tx em { font-style: normal; font-size: 11px; font-weight: 700; color: #a07a2a; } .evs-tx b { font-size: 16px; } .evs-tx small { font-size: 12.5px; color: var(--ink-soft); }
 .evs-live { flex: none; font-style: normal; font-size: 11px; font-weight: 800; color: #fff; background: #e8553a; border-radius: 999px; padding: 3px 8px; } .evs-go { flex: none; font-size: 22px; color: #bbb; }
+.evs-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .evs-tabs button { min-height: 38px; border: 1px solid #e0d9c8; border-radius: 12px; background: #fff; font: inherit; font-weight: 800; font-size: 13.5px; color: #8a7a5a; cursor: pointer; } .evs-tabs button.on { background: #3b2f1e; border-color: #3b2f1e; color: #fff; }
+.evs-none { margin: 18px 0; text-align: center; color: var(--ink-soft); font-size: 13.5px; } .evs-it.past { opacity: .72; filter: grayscale(.5); }
 .evd-back { align-self: flex-start; min-height: 36px; padding: 0 12px; border: 1px solid #e0d9c8; border-radius: 10px; background: #fff; font: inherit; font-weight: 700; cursor: pointer; }
 .evd-hero { display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 18px; background: #f6f1e6; } .evd-hero.on { background: linear-gradient(135deg, #ffe7b3, #fff4d6); } .evd-ic { flex: none; width: 58px; height: 58px; display: grid; place-items: center; font-size: 34px; border-radius: 16px; background: #fff; }
 .evd-hero em { font-style: normal; font-size: 11.5px; font-weight: 700; color: #a07a2a; } .evd-hero h3 { margin: 1px 0; font-size: 20px; } .evd-hero small { font-size: 13px; color: #6b5a3a; font-weight: 600; }
@@ -1603,6 +1609,9 @@ button.chip { cursor: pointer; font: inherit; font-weight: 700; }
 .iconbtn { width: 38px; height: 38px; border-radius: 12px; border: 2px solid var(--ink); background: rgba(251, 252, 247, .94); font-size: calc(18px * var(--fs)); display: grid; place-items: center; }
 .gx-gl { display: block; margin: 8px 0 2px; font-size: 12px; font-weight: 700; color: var(--ink-soft); text-align: center; }
 .placesep { border: 0; border-top: 1.5px dashed var(--line); margin: 8px 2px; }   /* 2026-11-26 바로가기 구분선 */
+.qk-hd { display: flex; align-items: center; gap: 8px; min-height: 46px; padding-right: 54px; } .qk-hd h3 { margin: 0; flex: 1; } .qk-edit { min-height: 34px; padding: 0 12px; border: 2px solid var(--ink); border-radius: 999px; background: #fff7dc; font: inherit; font-weight: 800; font-size: 13px; white-space: nowrap; cursor: pointer; }
+.qf-tip { margin: 0 0 8px; font-size: 12.5px; color: var(--ink-soft); } .qk-ed .placegrid .btn { position: relative; opacity: .7; } .qk-ed .placegrid .btn.qf-on { opacity: 1; background: #fff1bf; border-color: #d39a1c; box-shadow: 0 0 0 2px #f6c445 inset; } .qf-st { position: absolute; top: 1px; right: 4px; font-style: normal; color: #c98a10; font-size: 11px; line-height: 1; }
+.qf-foot { position: sticky; bottom: -1px; display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 6px; padding: 10px 0 2px; background: var(--paper, #fff); } .qf-foot .btn { justify-content: center; } .qf-h { color: #c98a10; } .qf-g .btn { background: #fff7dc; }
 .placegrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 5px; margin: 2px 0; }
 .placegrid .btn { display: flex; align-items: center; gap: 5px; justify-content: flex-start; padding: 6px 8px; min-height: 0; text-align: left; white-space: nowrap; }
 .placegrid .pi { font-size: 18px; flex: none; } .placegrid .pt { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; } .placegrid .pt small { font-size: 11.5px; font-weight: 500; color: #6b7686; }
@@ -3745,6 +3754,15 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
   .bs.mk2 .mk2-tbl.buy .mk2-tr > :not(.mk2-mobile-buy) { display: none; }
   .bs.mk2 .mk2-tbl.buy .mk2-tr { display: block; padding: 6px 8px; }
   .bs.mk2 .mk2-tbl.buy .mk2-tr > .mk2-mobile-buy { display: grid; grid-template-columns: minmax(0, 1fr) 64px; align-items: start; gap: 6px; }
+  /* 2026-12-15 사용자: 휴대폰 내 거래 · 판매 중 줄이 너무 길었음 → 위 품목 / 아래 수량 · 총액 · 남은 시간 한 줄 / 오른쪽 작은 버튼 두 개 */
+  .bs.mk2 .mk2-tbl.deals .mk2-tr { grid-template-columns: auto auto minmax(0, 1fr) 74px; grid-template-areas: 'p p p b' 'q t r b'; gap: 2px 8px; padding: 7px 8px; align-items: center; }
+  .bs.mk2 .mk2-tbl.deals .mk2-tr > :nth-child(1) { grid-area: p; } .bs.mk2 .mk2-tbl.deals .mk2-tr > :nth-child(2) { grid-area: q; } .bs.mk2 .mk2-tbl.deals .mk2-tr > :nth-child(3) { grid-area: t; } .bs.mk2 .mk2-tbl.deals .mk2-tr > :nth-child(4) { grid-area: r; }
+  .bs.mk2 .mk2-tbl.deals .mk2-tr > :nth-child(5) { grid-area: b; grid-column: auto; display: grid; gap: 4px; align-self: center; }
+  .bs.mk2 .mk2-tbl.deals .mk2-tr > :is(:nth-child(2), :nth-child(3), :nth-child(4)) { font-size: 12.5px; white-space: nowrap; }
+  .bs.mk2 .mk2-tbl.deals .mk2-tr [data-label]::before { display: inline; margin-right: 3px; font-size: 11px; }
+  .bs.mk2 .mk2-tbl.deals .mk2-tr > :nth-child(2)::before { content: '수량'; } .bs.mk2 .mk2-tbl.deals .mk2-tr > :nth-child(3)::before { content: '총액'; } .bs.mk2 .mk2-tbl.deals .mk2-tr > :nth-child(4)::before { content: ''; margin: 0; }
+  .bs.mk2 .mk2-tbl.deals .mk2-tr .mk2-b { min-height: 30px; padding: 0 4px; font-size: 12px; white-space: nowrap; }
+  .bs.mk2 .mk2-tbl.deals .mk2-tr .mk2-ic { width: 30px; height: 30px; }
   .mk2-mobile-buy details { min-width: 0; }
   .mk2-mobile-buy summary {
     display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center;
@@ -3765,7 +3783,11 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
   .bs.rs .rs-lc > h5 { flex-wrap: wrap; }
   .bs.rs .rs-tool { flex-wrap: wrap; }
   .bs.rs .rs-tool .cf-in { flex: 1 1 100px; width: 0; max-width: 100%; }
-  .bs.rs .rs-mats, .bs.rs .rs-cost { grid-template-columns: minmax(0, 1fr); }
+  /* 2026-12-15 사용자: 휴대폰 제작 상세 = 만들기 버튼까지 한 화면에 (위 그림 칸 낮게 · 재료 한 줄에 2개 · 비용 · 시간 한 줄) */
+  .bs.rs .rs-mats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; } .bs.rs .rs-mats > div { padding: 5px 7px; gap: 5px; font-size: 12px; line-height: 1.25; } .bs.rs .rs-mats > div span { overflow-wrap: anywhere; } .bs.rs .rs-mats > div b { font-size: 11.5px; white-space: nowrap; } .bs.rs .rs-mats .rs-mi { width: 24px; height: 24px; }
+  .bs.rs .rs-hero { gap: 10px; padding: 7px 10px; } .bs.rs .rs-hero .rs-big { width: 46px; height: 46px; } .bs.rs .rs-hero h4 { margin: 0 0 2px; font-size: 16px; } .bs.rs .rs-hero p { font-size: 11.5px; line-height: 1.35; } .bs.rs .rs-hero .rs-tier { font-size: 11px; }
+  .bs.rs .rs-cost { grid-template-columns: 1fr 1fr; gap: 8px; padding: 7px 10px; } .bs.rs .rs-cost span { gap: 6px; } .bs.rs .rs-cost small { font-size: 11.5px; white-space: nowrap; } .bs.rs .rs-cost b { font-size: 15px; white-space: nowrap; } .bs.rs .rs-cost i { font-size: 10.5px; }
+  .bs.rs .rs-menu { gap: 7px; } .bs.rs .rs-menu > h6 { margin: 0; } .bs.rs .rs-qty { gap: 5px; } .bs.rs .rs-qty > span { margin-right: 4px; } .bs.rs .rs-menu > .rs-go { min-height: 46px; margin-top: 2px; }
   .bs.rs .rs-qty { flex-wrap: wrap; }
 
   .sheet:has(> .bs.rs.rs-prep-view) { overflow-y: auto; }
@@ -4097,6 +4119,7 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
   grid-area: 1 / 1; width: 21px; height: 21px; object-fit: contain;
   filter: url(#shortcut-ink);
 }
+#stage :is(.side, .menuPop) .evbtn .ev-ic { filter: none; } #stage :is(.side, .menuPop) .evbtn .ev-ic img.ico { width: 20px; height: 20px; }   /* 2026-12-15 사용자: 이벤트 아이콘은 그림 자체에 테두리가 있어 외곽선 필터를 겹치면 너무 두꺼움 */
 #stage :is(.side, .menuPop) .shortcut-symbol { grid-area: 1 / 1; font-size: 15px; line-height: 1; align-self: center; }
 #stage .side > .iconbtn > small, #stage .menuPop .iconbtn > small {
   grid-area: 2 / 1; font: 800 calc(10px * var(--fs))/1.15 var(--font-body); letter-spacing: -.2px; white-space: nowrap;
@@ -4830,7 +4853,7 @@ import { RAID_MULTI, RAID_MULTI_N, RAID_MULTI_GAP, RAID_STILL, RD_HEAT, LOOTDG, 
   TITLES, TITLE_GROUPS, gearLvNeed, titleOf, titleName, titleProg, titleFx, titleFxOf, ldStack, skinFx, fxText, FX_N,
   dayKey, dailyTasks, dailyNoEnh, dailyProg, DAILY_N, DAILY_NEED, STAMP_GOAL, missionRew, WEEK_TITLE_AT, eventNow, nextEvent, EVENTS, LIVE_FX, FAKE_LIVE, fakeLive, liveGift, VILLAGE, VILLAGE_SCORE, worldFx, NPC_MAX, npcBlk, npcLeft, npcList, npcProg, npcActive, npcExp, npcRew, potPick, OFFLINE_LIFE, WEAR, WEAR_DAY, wearTxt, accWorn, foodSoon } from './assets/js/game-rules.js?v=__BUILD__';
 import { sfx, bgm, bgmWarm, SND, sndSave, sndUnlock, sndMix, SFXG } from './assets/js/game-sound.js?v=__BUILD__';
-import { LSK_POOL, LSK_GRADE, LSK_MISSION, LM_NAME, lskMissionList, LSK_SRC, LSK_RARITY, lskShard, lskAchList, LIFE_ON, LIFE_SK, LIFE_GATHER, CRAFT_SK, GATHER_DAILY_MS, toolMatTxt, toolMats, toolsOf, LIFE_INFO, LIFE_SUM_MAX, LIFE_BUCKET, lifeState, LIFE2, MATS, MAT_BY, matQty, TOOLS, TOOL_KIND, toolTier, toolOf, toolNext, gatherSec, gatherAreaBonusText, nodeKind, nodeOdds, gatherWind, NODE_NAME, NODE_KINDS, toolLocked, LSK_PARTS, LSKINS, LSK_FX, lskOwn, lskOn, lskFx, DROPS, PEARL, gatherAreaReq, proOk, proTxt, PRO_GATE } from './assets/js/game-life.js?v=__BUILD__';
+import { LSK_POOL, LSK_GRADE, LSK_MISSION, LM_NAME, lskMissionList, LSK_SRC, LSK_RARITY, lskShard, lskAchList, LIFE_ON, LIFE_SK, LIFE_GATHER, CRAFT_SK, GATHER_DAILY_MS, GA_BONUS, toolMatTxt, toolMats, toolsOf, LIFE_INFO, LIFE_SUM_MAX, LIFE_BUCKET, lifeState, LIFE2, MATS, MAT_BY, matQty, TOOLS, TOOL_KIND, toolTier, toolOf, toolNext, gatherSec, gatherAreaBonusText, nodeKind, nodeOdds, gatherWind, NODE_NAME, NODE_KINDS, toolLocked, LSK_PARTS, LSKINS, LSK_FX, lskOwn, lskOn, lskFx, DROPS, PEARL, gatherAreaReq, proOk, proTxt, PRO_GATE } from './assets/js/game-life.js?v=__BUILD__';
 import { LSK_BOX } from './assets/js/game-life-art.js?v=__BUILD__';
 import { ACC_TIER, ACC_TIER_MUL, ALBA, albaOk, albaRun, albaUnit, albaMore, PREP_ALBA, prepAlbaList } from './assets/js/game-craft.js?v=__BUILD__';
 import { furnFrac, FURN_LIFE as FURN_LIFE_H } from './assets/js/game-house.js?v=__BUILD__';
@@ -17876,16 +17899,17 @@ function miniCard(g) {
     else { st = '누구나 모집을 열 수 있어요'; can = true; }
   }
   const ic = MINI_IC[g], d = g === 'nr' ? '카드를 골라 점수를 키우는 10라운드 승부' : g === 'jump' ? '좌우로 움직이고 점프해서 맨 위 왕관까지 먼저 오르기!' : '숫자가 불리면 내 판에서 지우고, 한 줄이 되면 빙고!';
-  return `<div class="bs-card mg-card"><h4>${ic} ${MINI_NM[g]}</h4><p class="muted">${d}</p>
-    <p class="muted" style="font-size:12px">2분 모집 · ${MINI_PUB.min}명 이상이면 시작 (모자라면 취소) · 🟡 이벤트 코인 1위 = 참가자 수 × 2, 꼴찌 2개</p>
-    <p class="mg-st${can ? ' on' : ''}">${st}</p>${bbtn('mo:' + g, `${ic} ${MINI_NM[g]} 모집 열기`, '', { wide: true, main: can, dis: !can })}</div>`;
+  return `<div class="mg2"><span class="mg2-ic">${ic}</span><div class="mg2-tx"><b>${MINI_NM[g]}</b><small>${d}</small><em class="mg-st${can ? ' on' : ''}">${st}</em></div>${bbtn('mo:' + g, '모집 열기', '', { main: can, dis: !can })}</div>`;   /* 2026-12-15 사용자: 카드가 쓸데없이 커서 한 줄 카드로 */
 }
 function miniSheet(b, keep) {
   reopen = () => miniSheet(b, true);
   if (!keep || Date.now() - MGC.ld > 5000) miniLoad().then(() => { if (!modal.hidden && sheet.querySelector('.bs[data-b="minigame"]')) reopen?.(); });
   bsOpen(b, { tag: '친구들과 같이 하는 레이스와 혼자 즐기는 미니 게임을 모아 둔 곳이에요.', live: true,
-    body: `${miniCard('bingo')}${miniCard('nr')}${miniCard('jump')}
-      <div class="bs-card hero"><h4>⚔️ 치복 서바이버즈 <small style="font-weight:600;opacity:.7">(테스트)</small></h4><p class="muted">몰려오는 몬스터를 피해 다니며 15분을 버티고 최종 보스를 쓰러뜨려요. 공격은 저절로! 레벨이 오를 때마다 무기 12종 · 패시브 13종 중에서 골라 키우고, 엘리트 상자로 진화시켜요.</p><p class="muted" style="font-size:12px">맵 8곳 · 캐릭터 8명 · 난이도 3단계 · 랭킹 · 생존 휘장(서바이버즈 안에서만 써요)</p>${bbtn('surv', '⚔️ 치복 서바이버즈 시작', '', { wide: true, main: true })}</div>`,
+    /* 2026-12-15 사용자: 서바이버즈 맨 위 · 개인 / 단체 나눔 · 카드 작게 */
+    body: `<div class="mg2-h">🧍 개인 <small>혼자 언제든</small></div>
+      <div class="mg2 surv"><span class="mg2-ic">⚔️</span><div class="mg2-tx"><b>치복 서바이버즈 <i class="mg2-t">테스트</i></b><small>몰려오는 몬스터를 피해 15분 버티고 최종 보스를 쓰러뜨려요. 공격은 저절로, 무기 12종 · 패시브 13종 · 진화</small><em>맵 8곳 · 캐릭터 8명 · 난이도 3단계 · 랭킹</em></div>${bbtn('surv', '시작', '', { main: true })}</div>
+      <div class="mg2-h">👥 단체 <small>2분 모집 · ${MINI_PUB.min}명 이상이면 시작 · 🟡 이벤트 코인 1위 = 참가자 수 × 2, 꼴찌 2개</small></div>
+      ${miniCard('bingo')}${miniCard('nr')}${miniCard('jump')}`,
     /* 2026-12-13 사용자: 서바이버즈 시작 버튼이 창 아래에 고정돼 다른 카드를 가렸음 → 서바이버즈 카드 안으로 */ }, a => { if (a === 'surv') survGo(); if (a?.startsWith?.('mo:')) miniOpen(a.slice(3)); }, keep);
 }
 async function miniOpen(g) {
@@ -23475,7 +23499,7 @@ function placeOpen(n) {
   if (n === '광장') return openWish();
   if (n === '강') return openFishing();
   if (n === '바다') return toast('🐚 바다를 누르면 바다 물고기를 낚아요');
-  if (n === '텃밭') return openFarm();
+  if (n === '텃밭') return (async () => { if (!(await huntMove('텃밭에 가면'))) return; if (!HT && !RD) { const [x, y] = door('farmshed'); if (Math.hypot(me.x - x, me.y - y) > T * 1.5 && teleport(x, y) === false) return; } openFarm(); })();   // 2026-12-15 사용자: 퀵 텃밭 = 텃밭 창고 앞으로 가서 창
   if (n === '사냥') return openHuntSelect();
   if (n === '내 집' && myHouse()) return openHouse(myHouse());
 }
@@ -23487,7 +23511,10 @@ function teleport(px, py, quiet) {
   if (me.fz) { netSend({ t: 'fish', s: 0 }); me.fz = null; }   // 낚시 중 순간이동 → 낚싯대 거둠 (기다리던 낚시는 취소)
   standUp(me); me.x = px; me.y = py; me.path = []; me.moving = false; GA = null; cam = { x: me.x, y: me.y }; savePos(true); netGo(); if (!quiet) emote(me, '✨');
 }
-$('#townBtn').onclick = () => {
+// 2026-12-15 사용자: 퀵 즐겨찾기 (✕ 왼쪽 '즐겨찾기 편집' → 고르기 · 저장 · 초기화 · 닫기, 고른 버튼은 맨 위에 한 번 더 모임 = 원래 자리에서도 그대로). 이 기기에만 (cbt-qfav)
+const QFAV = { get: () => { try { const v = JSON.parse(localStorage.getItem('cbt-qfav') || '[]'); return Array.isArray(v) ? v.filter(x => typeof x === 'string') : []; } catch { return []; } }, set: v => { try { localStorage.setItem('cbt-qfav', JSON.stringify(v)); } catch {} } };
+$('#townBtn').onclick = () => quickSheet();
+function quickSheet(edit, sel) {
   if (RD) return toast('레이드가 끝날 때까지 나갈 수 없어요');
   // 2026-12-04 사용자: 사냥 중에도 퀵 이동 — 고르면 사냥을 저장하고 나온 뒤 그곳으로 (전리품 던전은 멈춰 둠)
   // 2026-11-26 사용자: 묶음 셋 + 구분선 (① 성장 · 전투 ② 마을 · 생활 ③ 순위 · 게시판). 강 · 바다는 바로가기에서 뺌 (가이드 퀘스트는 PLACES 그대로 씀)
@@ -23500,9 +23527,16 @@ $('#townBtn').onclick = () => {
   const all = { ...Object.fromEntries([...PLACES, ...gatherPlaces].map(z => [z[1], z])), ...(myHouse() ? { '내 집': ['🏠', '내 집', ...houseDoor(myHouse())] } : {}), ...(JOB_OPEN ? { '전직': ['🎖️', '전직', 0, 0] } : {}), ...(!PETR.dev || petOk(me, me.admin) ? { '펫샵': ['🐕', '펫샵', 0, 0] } : {}), '거울': ['🪞', '거울', 0, 0] };   /* 2026-12-13 사용자: 펫샵 바로가기 (펫을 쓸 수 있는 사람만 = 지금은 관리자) */   // 2026-12-05 사용자: 거울 마녀의 거울 바로가기
   const GROUPS = [['⚔️ 성장 · 전투', '사냥', '던전', '전직', '가챠', '강화', '거울', '쉼터', '스킨', '도감', '이벤트'], ['🌱 생활', '낚시', '텃밭', '벌목', '채석', '공방', '세공소', '레스토랑', '카페', '경매장', '길드', '펫샵'], ['🏘️ 마을', '광장', '회관', '내 집', ...gatherPlaces.map(([, name]) => name)], ['🏆 순위 · 게시판', '낚시순위', '농사순위', '사냥순위', '건의', '가이드']];   // 2026-12-02 사용자: 생활 구역 묶음
   const outlined = new Set(['전직', '공방', '세공소', '레스토랑', '경매장', '길드', '펫샵']);
-  const list = [], html = GROUPS.map(([h, ...g]) => `<div class="placeh">${h}</div><div class="placegrid">${g.filter(n => all[n]).map(n => { list.push(all[n]); const [i] = all[n]; return `<button class="btn" data-x="${list.length - 1}"><span class="pi${outlined.has(n) ? ' ink' : ''}">${i}</span><b>${n}</b></button>`; }).join('')}</div>`).join('<hr class="placesep">');
-  openModal(`<h3>퀵</h3>${html}<button class="close" data-close>닫기</button>`,
+  const fav = (edit ? sel : QFAV.get()).filter(n => all[n]), favS = new Set(fav);
+  const list = [], btn = n => { list.push(all[n]); const [i] = all[n]; return `<button class="btn${edit && favS.has(n) ? ' qf-on' : ''}" data-x="${list.length - 1}"><span class="pi${outlined.has(n) ? ' ink' : ''}">${i}</span><b>${n}</b>${edit ? `<i class="qf-st">${favS.has(n) ? '★' : '☆'}</i>` : ''}</button>`; };
+  const favHtml = !edit && fav.length ? `<div class="placeh qf-h">⭐ 즐겨찾기</div><div class="placegrid qf-g">${fav.map(btn).join('')}</div><hr class="placesep">` : '';
+  const html = favHtml + GROUPS.map(([h, ...g]) => `<div class="placeh">${h}</div><div class="placegrid">${g.filter(n => all[n]).map(btn).join('')}</div>`).join('<hr class="placesep">');
+  const head = edit ? `<div class="qk-hd"><h3>⭐ 즐겨찾기 편집</h3></div><p class="qf-tip">즐겨찾기에 넣을 버튼을 눌러 고르세요 · 고른 버튼은 퀵 맨 위에 모여요 (${fav.length}개)</p>`
+    : `<div class="qk-hd"><h3>퀵</h3><button type="button" class="qk-edit" data-qfe>⭐ 즐겨찾기 편집</button></div>`;
+  const foot = edit ? `<div class="qf-foot"><button type="button" class="btn" data-qf="reset">초기화</button><button type="button" class="btn" data-qf="close">닫기</button><button type="button" class="btn primary" data-qf="save">저장하기</button></div>` : '<button class="close" data-close>닫기</button>';
+  openModal(`<div class="qk${edit ? ' qk-ed' : ''}">${head}${html}${foot}</div>`,
     el => wire(el, async k => {
+      if (edit) { const n = list[+k][1]; return quickSheet(true, favS.has(n) ? sel.filter(x => x !== n) : [...sel, n]); }
       const [, n, target] = list[+k];
       closeModal();
       const area = GATHER_AREAS.find(a => a.id === target);   // 2026-12-04 사용자: 사냥 중 퀵 = 시설 창은 사냥하면서 그대로, 장소가 바뀌는 곳만 묻고 이동
@@ -23521,7 +23555,12 @@ $('#townBtn').onclick = () => {
       } else placeOpen(n);
       guideMark('gWarp');
     }));
-};
+  modal.querySelector('[data-qfe]')?.addEventListener('click', () => quickSheet(true, QFAV.get()));
+  modal.querySelectorAll('[data-qf]').forEach(b => b.onclick = () => { const k = b.dataset.qf;
+    if (k === 'save') { QFAV.set(sel); toast(sel.length ? `⭐ 즐겨찾기 ${sel.length}개 저장했어요` : '⭐ 즐겨찾기를 비웠어요'); quickSheet(); }
+    else if (k === 'reset') { QFAV.set([]); toast('⭐ 즐겨찾기를 모두 지웠어요'); quickSheet(true, []); }
+    else quickSheet(); });
+}
 // ───────── 자유 행동: 켜 두면 캐릭터가 알아서 돌아다니고, 근처 사람에게 인사 ─────────
 const ROAM = { on: false, next: 2, pause: 0 };
 function setRoam(on) { ROAM.on = on; ROAM.next = 1; ROAM.pause = 0; }   // 자유 행동은 자동 생활에 합쳐짐 (산책 차례)
@@ -26921,7 +26960,7 @@ function hotNext(now = srvNow()) {   // 다음 핫타임 시작 · 끝 (한국 �
   const k = now + 9 * 3600e3, day = Math.floor(k / 864e5) * 864e5, s = day + FAKE_LIVE.h0 * 3600e3 - 9 * 3600e3, e = day + FAKE_LIVE.h1 * 3600e3 - 9 * 3600e3;
   return now < e ? [s, e] : [s + 864e5, e + 864e5];
 }
-const evLeft = ms => { const m = Math.max(0, Math.ceil(ms / 60e3)); return m >= 60 ? `${Math.floor(m / 60)}시간 ${m % 60}분` : `${m}분`; };
+const evLeft = ms => { const m = Math.max(0, Math.ceil(ms / 60e3)); return m >= 1440 ? `${Math.floor(m / 1440)}일 ${Math.floor(m % 1440 / 60)}시간` : m >= 60 ? `${Math.floor(m / 60)}시간 ${m % 60}분` : `${m}분`; };
 const EV_LIST = () => {
   const now = srvNow(), live = liveOn(), [hs, he] = hotNext(now), hotOn = fakeOn(), pc = v => `+${v}%`;
   return [
@@ -26937,13 +26976,27 @@ const EV_LIST = () => {
       d: '김치복이 방송하는 동안 모두에게 두 배 보너스!',
       rows: [['⚔️ 사냥 경험치', '×2'], ['🪙 사냥 골드', '×2'], ['🌱 생활 경험치', '×2']],
       notes: ['방송이 시작되면 자동으로 켜지고, 끝나면 꺼져요', '방송 중에는 매일 핫타임 대신 이 보너스가 적용돼요', '레이드 · 황금 던전에는 적용되지 않아요 (기간제 효과 제외)'] },
+    ...EV_TIMED().map(x => { const s = kDayMs(x.from), e = kDayMs(x.to) + 864e5, on = now >= s && now < e, past = now >= e;
+      return { ...x, kind: '기간 이벤트', on, past, soon: now < s,
+        st: on ? `진행 중 · ${evLeft(e - now)} 남음` : past ? '종료된 이벤트' : `${evLeft(s - now)} 뒤 시작`, when: `${kDate(x.from)} ~ ${kDate(x.to)} (한국 시간)` }; }),
   ];
 };
+// 2026-12-15 사용자: 기간 이벤트 (끝나면 저절로 지난 이벤트 탭으로). from · to = 한국 날짜 (to 날 끝까지)
+const kDayMs = d => Date.parse(d + 'T00:00:00+09:00');
+const kDate = d => { const [, m, dd] = d.split('-').map(Number); return `${m}월 ${dd}일`; };
+const EV_TIMED = () => [
+  GA_BONUS.ms && { id: 'gabonus', i: '🙇', n: '채집 구역 이용 시간 +' + Math.round(GA_BONUS.ms / 3600e3) + '시간', from: GA_BONUS.from, to: GA_BONUS.to,
+    d: '창을 내리거나 화면 보호기일 때 채집 구역 자동 진행이 거의 멈추던 문제에 대한 사과 보상이에요. 불편을 드려 죄송합니다.',
+    rows: [['🌲 모든 채집 구역 하루 이용 시간', `+${Math.round(GA_BONUS.ms / 3600e3)}시간`]],
+    notes: ['기간 동안 매일 저절로 적용돼요 (따로 받을 필요 없음)', '연장(⏳)과 같이 쓸 수 있어요', '기간이 끝나면 지난 이벤트로 옮겨져요'] },
+].filter(Boolean);
+let EVT = 'now';
 function evTabSheet(id) {
-  const L = EV_LIST(), E = id && L.find(x => x.id === id);
+  const L = EV_LIST().sort((a, b) => (b.kind === '기간 이벤트') - (a.kind === '기간 이벤트')), E = id && L.find(x => x.id === id), past = L.filter(x => x.past), cur = L.filter(x => !x.past), V = EVT === 'past' ? past : cur;
   if (!E) {
-    openModal(`<div class="evs"><div class="evs-hd"><h3>🎉 이벤트</h3><small>지금 진행 중인 이벤트 · 상시 이벤트</small></div>
-      <div class="evs-list">${L.map(x => `<button type="button" class="evs-it${x.on ? ' on' : ''}" data-ev="${x.id}"><span class="evs-ic">${x.i}</span><span class="evs-tx"><em>${x.kind}</em><b>${x.n}</b><small>${x.st}</small></span>${x.on ? '<i class="evs-live">진행 중</i>' : ''}<span class="evs-go">›</span></button>`).join('')}</div></div>`);
+    openModal(`<div class="evs"><div class="evs-hd"><h3>🎉 이벤트</h3><small>${EVT === 'past' ? '끝난 기간 이벤트' : '지금 진행 중인 이벤트 · 상시 이벤트'}</small></div>
+      <div class="evs-tabs"><button type="button" class="${EVT === 'now' ? 'on' : ''}" data-evt="now">진행 중 · 상시</button><button type="button" class="${EVT === 'past' ? 'on' : ''}" data-evt="past">지난 이벤트${past.length ? ` ${past.length}` : ''}</button></div>
+      <div class="evs-list">${V.length ? '' : '<p class="evs-none">지난 이벤트가 아직 없어요</p>'}${V.map(x => `<button type="button" class="evs-it${x.on ? ' on' : ''}${x.past ? ' past' : ''}" data-ev="${x.id}"><span class="evs-ic">${x.i}</span><span class="evs-tx"><em>${x.kind}</em><b>${x.n}</b><small>${x.st}</small></span>${x.on ? '<i class="evs-live">진행 중</i>' : ''}<span class="evs-go">›</span></button>`).join('')}</div></div>`);
   } else {
     openModal(`<div class="evs evd"><div class="evs-hd"><button type="button" class="evd-back" data-evback>‹ 뒤로</button></div>
       <div class="evd-hero${E.on ? ' on' : ''}"><span class="evd-ic">${E.i}</span><div><em>${E.kind}</em><h3>${E.n}</h3><small>${E.st}</small></div></div>
@@ -26955,6 +27008,7 @@ function evTabSheet(id) {
   iconize(modal);
   modal.querySelectorAll('[data-ev]').forEach(b => b.onclick = () => evTabSheet(b.dataset.ev));
   modal.querySelector('[data-evback]')?.addEventListener('click', () => evTabSheet());
+  modal.querySelectorAll('[data-evt]').forEach(b => b.onclick = () => { EVT = b.dataset.evt; evTabSheet(); });
 }
 $('#eventBtn').onclick = () => evTabSheet();
 setInterval(() => { const b = $('#autoBtn'); if (b) b.classList.toggle('au-off', !!(HT || RD || gatherAreaInRoom(me.room))); }, 400);   // 2026-12-15 사용자: 채집 구역 · 사냥터(레이드 · 던전 · 이벤트 포함)에서는 오른쪽 자동 버튼 숨김

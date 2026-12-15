@@ -1,13 +1,12 @@
 import { GATHER_AREAS } from '../../assets/js/game-map.js';
-import { GATHER_DAILY_MS } from '../../assets/js/game-life.js';
+import { GATHER_DAILY_MS, GA_BONUS } from '../../assets/js/game-life.js';
+export { GA_BONUS };
 
 const DAY = 864e5, KST = 9 * 3600e3, GRACE = 45000, GRACE_BG = 600e3;   // 2026-12-03 화면 보호기(숨은 탭) 중엔 브라우저가 타이머를 1분에 한 번으로 늦춰서 10분까지 기다림
 const dayOf = at => Math.floor((at + KST) / DAY);
 // 2026-12-11 사용자: 채집 구역 하나를 하루 한 번 3시간 연장 (life.gaExt = {d: 한국 날짜, a: 구역 id})
 export const GATHER_EXT_MS = 3 * 3600e3;
 const extOf = (c, day) => { const e = c.life?.gaExt; return e && e.d === day ? e.a : ''; };
-// 2026-12-14 보상 (제보: 창을 내리면 채집 구역 자동 진행이 거의 멈췄음, 12-03 ~ 12-14): 정한 한국 날짜 동안 모든 구역 하루 이용 시간 +ms. ms 0이면 꺼짐
-export const GA_BONUS = { ms: 2 * 3600e3, from: '2026-12-15', to: '2026-12-21' };
 const kday = s => dayOf(Date.parse(s + 'T00:00:00+09:00'));
 export const gaBonusOf = day => (GA_BONUS.ms && day >= kday(GA_BONUS.from) && day <= kday(GA_BONUS.to) ? GA_BONUS.ms : 0);
 const capOf = (c, areaId, day) => GATHER_DAILY_MS + gaBonusOf(day) + (extOf(c, day) === areaId ? GATHER_EXT_MS : 0);
