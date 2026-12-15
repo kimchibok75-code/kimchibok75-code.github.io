@@ -682,6 +682,7 @@ body.nrushing .app { grid-template-columns: minmax(0, 1fr) !important; }   /* 20
 .ldp-c { position: relative; display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid #e8dcc2; border-radius: 12px; background: #fffaf0; font: inherit; text-align: left; cursor: pointer; min-width: 0; }
 .ldp-c .fpic { width: 46px; height: 46px; object-fit: contain; flex: none; } .ldp-c > span { display: grid; gap: 2px; min-width: 0; } .ldp-c b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ldp-c small { font-size: 12px; color: var(--ink-soft); } .ldp-c em { font-style: normal; font-size: 11px; color: #9a6b00; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ldp-c:hover { border-color: #c89b2b; } .ldp-c.on { border: 2px solid #c89b2b; padding: 7px 9px; background: #fff1c7; } .ldp-c > i { position: absolute; right: 8px; top: 6px; font-style: normal; font-weight: 900; color: #b07a00; }
+.bs.rs { position: relative; } .ldp-pop { border-radius: 14px; background: rgba(40, 28, 10, .5); } .ldp-pc { width: min(640px, 100%); } .ldp-hd { display: flex; align-items: center; gap: 8px; } .ldp-hd h4 { flex: 1; } .ldp-x { border: 0; background: #f1ebe0; border-radius: 999px; width: 30px; height: 30px; font: inherit; font-weight: 900; cursor: pointer; } .ldp-clr { justify-self: start; }
 .rs-ls { position: relative; } .rs-lch { position: absolute; right: 10px; bottom: 8px; font-style: normal; font-size: 11px; font-weight: 800; color: #9a6b00; background: #fff1c7; border: 1px solid #ecd28a; border-radius: 999px; padding: 1px 8px; } .rs-ls.res .rs-lch { display: none; }
 @media (max-width: 760px) {
   .ldp-g { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; max-height: 62vh; } .ldp-c { flex-direction: column; text-align: center; gap: 4px; padding: 8px 6px; } .ldp-c.on { padding: 7px 5px; } .ldp-c > span { justify-items: center; width: 100%; } .ldp-c b { font-size: 13px; max-width: 100%; } .ldp-c .fpic { width: 52px; height: 52px; }
@@ -21520,7 +21521,7 @@ function rsLegend() {
       <div class="rs-crow">${slot(0, a)}<span class="rs-op" aria-hidden="true">+</span>${slot(1, b)}<span class="rs-op" aria-hidden="true">=</span><div class="rs-ls res"><span class="rs-lp${d ? '' : ' q'}">${d ? ldImg(d, 'fpic') : '?'}</span><span><b>${d ? esc(d.n) : ck ? '???' : '전설 요리'}</b><small>${d ? (d.id === 'meh' ? '해 본 조합 · 숨겨진 레시피가 아니에요' : '찾은 숨겨진 레시피') : ck ? '✨ 처음 해 보는 조합 · 숨겨진 레시피일까요?' : '재료 2개를 골라요'}</small></span></div></div>
       ${qual}${(lvOk => `<button type="button" class="rs-go${lvOk ? '' : ' no'}" data-x="ldcook"${ck && lvOk && !LDS.busy ? '' : ' disabled'}>${!lvOk ? `요리 Lv.${REC_BY_C.make_ldish.min}부터 만들 수 있어요 (지금 Lv.${lifeState(me).cook.lv})` : ck ? `전설 요리 만들기 · ${crTime(Math.round(LD_SEC * craftTimeMul(me, REC_BY_C.make_ldish)))}` : '전설 물고기 하나 + 전설 채소 · 과일 하나를 골라요'}</button>`)(recOpen(me, REC_BY_C.make_ldish))}</div>
     <div class="rs-card"><h5>숨겨진 레시피 도감 <small class="rs-gold">${found.length} / ${LDISH.length} 발견</small><span class="cf-chips ld-df"><button type="button" class="${LDS.df === 'all' ? 'on' : ''}" data-x="lddf:all">전체</button><button type="button" class="${LDS.df === 'got' ? 'on' : ''}" data-x="lddf:got">발견한 것</button></span></h5>
-      ${view.length ? `<div class="rs-dex">${view.map(x => { const h = (L.ldi || []).filter(y => y.d === x.id).length; return `<button type="button" class="rs-dt${R[x.id] ? ' got' : ''}${LDS.dex === x.id ? ' on' : ''}" data-x="lddex:${x.id}" title="${R[x.id] ? esc(x.n) : '???'}">${R[x.id] ? ldImg(x, 'rs-dti') : '?'}${h ? `<i>${h}</i>` : ''}</button>`; }).join('')}</div>` : '<p class="ld-none">아직 만든 전설 요리가 없어요</p>'}${dexInfo}</div></div>`;
+      ${view.length ? `<div class="rs-dex">${view.map(x => { const h = (L.ldi || []).filter(y => y.d === x.id).length; return `<button type="button" class="rs-dt${R[x.id] ? ' got' : ''}${LDS.dex === x.id ? ' on' : ''}" data-x="lddex:${x.id}" title="${R[x.id] ? esc(x.n) : '???'}">${R[x.id] ? ldImg(x, 'rs-dti') : '?'}${h ? `<i>${h}</i>` : ''}</button>`; }).join('')}</div>` : '<p class="ld-none">아직 만든 전설 요리가 없어요</p>'}${dexInfo}</div></div>${LDS.pk >= 0 ? ldPickPop(LDS.pk) : ''}`;
 }
 // 🎲 전설 요리 확률 보기 (2026-11-30 사용자): 옵션 수 · 등급 · 옵션 종류와 범위 · 재료 값 → 점수
 function ldOddsShow(cur) {
@@ -21569,30 +21570,21 @@ async function ldShow(list) {   // 전설 요리를 받을 때 결과
 }
 // 2026-12-15 사용자: 전설 요리 재료 고르기 = 따로 뜨는 창 (물고기 / 채소 · 과일 · 곡물), 고르면 레스토랑으로 돌아감
 const LD_CK = { vegetable: '🥬 채소', fruit: '🍎 과일', grain: '🌾 곡물' };
-function ldPickSheet(i) {
-  const back = reopen, ret = () => (back ? back() : closeModal());
-  const draw = () => {
-    const all = ldItems().filter(x => x.t === (i ? 'c' : 'f')), kindOf = x => CROP_ING[x.id] || 'vegetable', cur = LDS.s[i];
-    const kinds = i ? Object.keys(LD_CK).filter(k => all.some(x => kindOf(x) === k)) : [], f = i && kinds.includes(LDS.pf) ? LDS.pf : 'all';
-    const list = all.filter(x => f === 'all' || kindOf(x) === f), other = LDS.s[i ? 0 : 1] && ldItems().find(x => ldKeyOf(x) === LDS.s[i ? 0 : 1]);
-    const chips = kinds.length > 1 ? `<div class="cf-chips ldp-f"><button type="button" class="${f === 'all' ? 'on' : ''}" data-pf="all">전체 ${all.length}</button>${kinds.map(k => `<button type="button" class="${f === k ? 'on' : ''}" data-pf="${k}">${LD_CK[k]} ${all.filter(x => kindOf(x) === k).length}</button>`).join('')}</div>` : '';
-    const card = x => { const kk = ldKeyOf(x), on = cur === kk, R = me.life?.ldr || {}, ck = other ? ldKey(i ? other.id : x.id, i ? x.id : other.id) : null, gotR = ck && ldHidden(ck) && R[ck];
-      return `<button type="button" class="ldp-c${on ? ' on' : ''}" data-pk="${kk}">${ldIngPic(x.id)}<span><b>${esc(ldIngN(x.id))}</b><small>${x.sz} · 🪙 ${fmtN(x.p)}</small>${gotR ? `<em>📖 ${esc(LDISH_BY[ck].n)}</em>` : ''}</span>${on ? '<i>✓</i>' : ''}</button>`; };
-    openModal(`<h3>${i ? '🌿 전설 채소 · 과일 · 곡물 고르기' : '🐟 전설 물고기 고르기'}</h3>
-      <p class="muted ldp-h">${other ? `함께 넣을 재료: <b>${esc(ldIngN(other.id))}</b> · ` : ''}비싼 재료일수록 좋은 옵션이 잘 나와요</p>${chips}
-      ${list.length ? `<div class="ldp-g">${list.map(card).join('')}</div>` : `<p class="ld-none">${i ? '작물 가방에 전설 채소 · 과일 · 곡물이' : '물고기 가방에 전설 물고기가'} 없어요 (창고에 있으면 ${i ? '텃밭 창고' : '낚시점'}에서 꺼내 주세요)</p>`}
-      <div class="actions">${cur ? '<button type="button" class="btn" data-pc="clear">선택 빼기</button>' : ''}<button type="button" class="btn main" data-pc="back">← 레스토랑으로</button></div>`);
-    sheet.onclick = e => { const b = e.target.closest?.('[data-pk],[data-pf],[data-pc]'); if (!b) return;
-      if (b.dataset.pf) { LDS.pf = b.dataset.pf; return draw(); }
-      if (b.dataset.pc === 'clear') { LDS.s[i] = null; return ret(); }
-      if (b.dataset.pc === 'back') return ret();
-      LDS.s[i] = b.dataset.pk; sfx('click'); ret(); };
-  };
-  draw();
+function ldPickPop(i) {   // 레스토랑 창 안에 뜨는 팝업 (가방 · 펫샵처럼)
+  const all = ldItems().filter(x => x.t === (i ? 'c' : 'f')), kindOf = x => CROP_ING[x.id] || 'vegetable', cur = LDS.s[i];
+  const kinds = i ? Object.keys(LD_CK).filter(k => all.some(x => kindOf(x) === k)) : [], f = i && kinds.includes(LDS.pf) ? LDS.pf : 'all';
+  const list = all.filter(x => f === 'all' || kindOf(x) === f), oth = LDS.s[i ? 0 : 1], other = oth && ldItems().find(x => ldKeyOf(x) === oth), R = me.life?.ldr || {};
+  const chips = kinds.length > 1 ? `<div class="cf-chips ldp-f"><button type="button" class="${f === 'all' ? 'on' : ''}" data-x="ldpf:all">전체 ${all.length}</button>${kinds.map(k => `<button type="button" class="${f === k ? 'on' : ''}" data-x="ldpf:${k}">${LD_CK[k]} ${all.filter(x => kindOf(x) === k).length}</button>`).join('')}</div>` : '';
+  const card = x => { const kk = ldKeyOf(x), on = cur === kk, ck = other ? ldKey(i ? other.id : x.id, i ? x.id : other.id) : null, gotR = ck && ldHidden(ck) && R[ck];
+    return `<button type="button" class="ldp-c${on ? ' on' : ''}" data-x="ldsel:${kk}">${ldIngPic(x.id)}<span><b>${esc(ldIngN(x.id))}</b><small>${x.sz} · 🪙 ${fmtN(x.p)}</small>${gotR ? `<em>📖 ${esc(LDISH_BY[ck].n)}</em>` : ''}</span>${on ? '<i>✓</i>' : ''}</button>`; };
+  return `<div class="pt-pop ldp-pop" data-x="ldpx"><div class="pt-pc ldp-pc" data-x="ldpin"><div class="ldp-hd"><h4>${i ? '🌿 전설 채소 · 과일 · 곡물' : '🐟 전설 물고기'} 고르기</h4><button type="button" class="ldp-x" data-x="ldpx" aria-label="닫기">✕</button></div>
+    <p class="muted ldp-h">${other ? `함께 넣을 재료: <b>${esc(ldIngN(other.id))}</b> · ` : ''}비싼 재료일수록 좋은 옵션이 잘 나와요</p>${chips}
+    ${list.length ? `<div class="ldp-g">${list.map(card).join('')}</div>` : `<p class="ld-none">${i ? '작물 가방에 전설 채소 · 과일 · 곡물이' : '물고기 가방에 전설 물고기가'} 없어요 (창고에 있으면 ${i ? '텃밭 창고' : '낚시점'}에서 꺼내 주세요)</p>`}
+    ${cur ? '<button type="button" class="btn sm ldp-clr" data-x="ldclr">선택 빼기</button>' : ''}</div></div>`;
 }
 async function ldAct(a, v) {
-  if (a === 'ldslot') return ldPickSheet(+v);   // 2026-12-15 사용자: 재료 칸을 누르면 따로 창에서 고름
-  if (a === 'ldsel') { if (LDS.pk < 0) return; LDS.s[LDS.pk] = LDS.s[LDS.pk] === v ? null : v; LDS.pk = LDS.s[0] && LDS.s[1] ? -1 : !LDS.s[0] ? 0 : 1; return reopen?.(); }
+  if (a === 'ldslot') { LDS.pk = +v; return keepScroll(reopen); }   // 2026-12-15 사용자: 재료 칸을 누르면 레스토랑 창 안에 팝업으로 고름
+  if (a === 'ldsel') { if (LDS.pk < 0) return; LDS.s[LDS.pk] = v; LDS.pk = -1; sfx('click'); return keepScroll(reopen); }
   if (a === 'ldcook') {
     const all = ldItems(), [x, y] = LDS.s.map(k => all.find(z => ldKeyOf(z) === k)); if (!x || !y || LDS.busy) return; const ck = ldKey(x.id, y.id), L0 = me.life || {}, d = ldHidden(ck) ? (L0.ldr?.[ck] ? LDISH_BY[ck] : null) : (L0.ldm?.[ck] ? LD_MEH : null);
     if (!await ask(`${ldIngN(x.id)} (${x.sz}) + ${ldIngN(y.id)} (${y.sz})\n→ ${d ? `${d.i} ${d.n}` : '❓ 무엇이 나올까요?'}\n\n레스토랑 조리 현황에서 ${crTime(Math.round(LD_SEC * craftTimeMul(me, REC_BY_C.make_ldish)))} 걸려요. 완성 전에 취소하면 둘 다 돌려받아요.`, { title: '🌟 전설 요리', ok: '만들기' })) return;
@@ -21752,6 +21744,10 @@ function craftSheet(b, keep, go) {
       if (a === 'ldslot') return ldAct('ldslot', v);
       if (a === 'ldsel') return ldAct('ldsel', x.slice(6));
       if (a === 'lddf') { LDS.df = v; return keepScroll(reopen); }
+      if (a === 'ldpf') { LDS.pf = v; return keepScroll(reopen); }
+      if (x === 'ldpin') return;
+      if (x === 'ldpx') { LDS.pk = -1; return keepScroll(reopen); }
+      if (x === 'ldclr') { if (LDS.pk >= 0) LDS.s[LDS.pk] = null; LDS.pk = -1; return keepScroll(reopen); }
       if (x === 'ldate') return ldAteShow();
       if (x === 'ldodds') { const all = ldItems(), [p1, p2] = LDS.s.map(k => all.find(z => ldKeyOf(z) === k)), s0 = p1 && p2 ? ldScore(p1.p, p2.p) : null; return ldOddsShow(s0 != null ? { n: '고른 재료', s: s0 } : null); }
       if (a === 'lddex') { LDS.dex = LDS.dex === v ? '' : v; return keepScroll(reopen); }   /* 2026-12-12 사용자: 도감 레시피를 누르면 스크롤이 맨 위로 가던 것 */
