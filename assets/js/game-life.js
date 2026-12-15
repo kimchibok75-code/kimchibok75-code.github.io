@@ -179,7 +179,7 @@ for (const f of LIFE_DATA.food) MAT_BY[f.id] = { id: f.id, n: f.n, type: '요리
 for (const [id, L] of Object.entries(LURES)) MAT_BY[id] = { id, n: L.n, type: '소모품', v: 0, v0: 0, phase: 3, img: `item-${id}.webp`, food: 1, lure: 1 };
 // 손질 (카페): 물고기 · 작물 한 마리/포기 → 식재료 n개. 수율 = round(기본가 ÷ 식재료 값), 기본가가 식재료 값의 75% 아래면 손질 불가 (값 차이 ±33% 안)
 // 물고기: 일반 → 일반 생선살, 희귀 · 전설 → 고급 생선살 / 작물: 이름으로 채소 · 과일 · 곡물. 전설은 기본 손질 대상이 아님 (따로 확인해야 함)
-const CROP_ING = { c1: 'vegetable', c2: 'vegetable', c3: 'vegetable', c4: 'vegetable', c5: 'vegetable', c6: 'vegetable', c7: 'grain', c8: 'grain', c9: 'vegetable', c10: 'vegetable', c11: 'vegetable', c12: 'vegetable',
+export const CROP_ING = { c1: 'vegetable', c2: 'vegetable', c3: 'vegetable', c4: 'vegetable', c5: 'vegetable', c6: 'vegetable', c7: 'grain', c8: 'grain', c9: 'vegetable', c10: 'vegetable', c11: 'vegetable', c12: 'vegetable',
   c13: 'vegetable', c14: 'vegetable', c15: 'grain', c16: 'vegetable', c17: 'vegetable', c18: 'vegetable', c19: 'fruit', c20: 'fruit', c21: 'fruit', c22: 'vegetable', c23: 'vegetable', c24: 'grain',
   c25: 'fruit', c26: 'fruit', c27: 'vegetable', c28: 'fruit', c29: 'fruit', c30: 'fruit', c31: 'vegetable', c32: 'vegetable', c33: 'vegetable', c34: 'vegetable',
   c35: 'vegetable', c36: 'fruit', c37: 'vegetable', c38: 'vegetable', c39: 'fruit', c40: 'fruit',
