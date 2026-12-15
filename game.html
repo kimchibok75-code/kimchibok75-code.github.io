@@ -7454,19 +7454,31 @@ function litWin(sp) {   // 2026-12-13 사용자: 크기가 안 맞고 너무 밝
 // 건물 · 나무 · 바위를 그리는 동안 blit을 기억 → 다음 장면 시작에 그 실루엣으로 그림자
 const litRec = (f, bld) => { if (!GOPT.lit || !LIT_WARM.done) return f(); LIT.rec = LIT.cap2 ||= []; LIT.bld = bld || ''; try { f(); } finally { LIT.rec = null; LIT.bld = false; } };
 const litShadows = (...a) => litShadowsG(...a);
+// 2026-12-15 사용자: 렉 줄이기 — 그림자를 매 장면 그리지 않고 한 장에 구워 둠 (해는 게임 0.02시간 = 3초 단위, 화면 밖 여백 25%, 다시 굽기는 0.25초에 한 번까지)
+const LIT_SID = new WeakMap(); let litSidN = 0; const litSid = c => { let v = LIT_SID.get(c); if (!v) LIT_SID.set(c, v = ++litSidN); return v; };
 function litShadows0(L, h) {
   const cap = LIT.cap; if (!cap.length || !litOn('shadow')) return;
-  const th = Math.PI * (h - 6) / 12, el = Math.sin(th); if (el <= 0 || L.str < .02) return;
+  const hq = Math.round(h * 50) / 50, th = Math.PI * (hq - 6) / 12, el = Math.sin(th); if (el <= 0 || L.str < .02) return;
   // 2026-12-13 사용자: 그림자는 건물 · 나무 바로 아래(발 자리)에서 시작해 앞쪽(화면 아래)으로. 해가 낮을수록 길고 옆으로 기울어짐, 한낮엔 짧게
   const elev = 70 * el, len = 1 / Math.tan(Math.max(elev, 8) * Math.PI / 180);   // V2: 길이 = 높이 / tan(max(고도, 8°))
-  const sq = Math.min(.85, Math.max(.12, len * .22)), sk = Math.cos(th) * .6, a = Math.min(.3, L.str * .75) * Math.min(1, elev / 8);   // 아침(해 오른쪽) → 왼쪽 아래, 저녁 → 오른쪽 아래, 지평선 가까이 흐려짐
+  const sq = Math.min(.85, Math.max(.12, len * .22)), sk = Math.cos(th) * .6, a = Math.round(Math.min(.3, L.str * .75) * Math.min(1, elev / 8) * 200) / 200;   // 아침(해 오른쪽) → 왼쪽 아래, 저녁 → 오른쪽 아래, 지평선 가까이 흐려짐
   if (a < .01) return;
-  ctx.save(); ctx.globalAlpha = a; const T0 = ctx.getTransform();
-  for (let i = 0; i < cap.length; i += 4) { const s = cap[i], x = cap[i + 1], y = cap[i + 2], sc = cap[i + 3];
-    const bu = litBot(s), yb = y + (bu - s.oy - s.h * .07) * sc;   // 2026-12-13 사용자: 그림자 시작을 조금 위로 → 그림에서 실제로 칠해진 맨 아래 줄보다 7% 위 (빈 틈 없이 건물 밑에 붙음)
-    ctx.setTransform(T0.a, T0.b, T0.c, T0.d, T0.e, T0.f); ctx.transform(1, 0, sk * sq, -sq, x, yb);   // 그림 아래 끝에서 앞쪽(아래)으로 뒤집어 눌러 그림 (높은 곳일수록 앞쪽 · 옆으로)
-    ctx.drawImage(litSil(s.c), -s.ox * sc, -(bu - s.h * .07) * sc, s.w * sc, s.h * sc); }
-  ctx.restore();
+  const T0 = ctx.getTransform(), k = T0.a; if (!(k > 0)) return;
+  const vx0 = -T0.e / k, vy0 = -T0.f / k, vw = cv.width / k, vh = cv.height / k, now = performance.now(), S = LIT.sh || (LIT.sh = { c: null, at: 0 });
+  let sig = hq * 1e3 + a * 7e5 + k * 131; for (let i = 0; i < cap.length; i += 4) sig = (sig * 31 + litSid(cap[i].c) * 7 + cap[i + 1] * 3 + cap[i + 2] * 5 + cap[i + 3] * 977) % 2147483647;
+  const inView = S.c && S.k === k && vx0 >= S.x0 && vy0 >= S.y0 && vx0 + vw <= S.x0 + S.w && vy0 + vh <= S.y0 + S.h;
+  if (!inView || (S.sig !== sig && now - S.at > 250)) {
+    const R = PHONE ? .5 : .65, mx = vw * .25, my = vh * .25, x0 = vx0 - mx, y0 = vy0 - my, w = vw + mx * 2, h2 = vh + my * 2, cw = Math.max(1, Math.ceil(w * k * R)), ch = Math.max(1, Math.ceil(h2 * k * R));
+    if (!S.c) { S.c = document.createElement('canvas'); S.q = S.c.getContext('2d'); }
+    if (S.c.width !== cw || S.c.height !== ch) { S.c.width = cw; S.c.height = ch; } else S.q.clearRect(0, 0, cw, ch);
+    const q = S.q, sk2 = k * R; q.globalAlpha = a;
+    for (let i = 0; i < cap.length; i += 4) { const sp = cap[i], x = cap[i + 1], y = cap[i + 2], sc = cap[i + 3];
+      const bu = litBot(sp), yb = y + (bu - sp.oy - sp.h * .07) * sc;   // 2026-12-13 사용자: 그림자 시작을 조금 위로 → 그림에서 실제로 칠해진 맨 아래 줄보다 7% 위 (빈 틈 없이 건물 밑에 붙음)
+      q.setTransform(sk2, 0, 0, sk2, -x0 * sk2, -y0 * sk2); q.transform(1, 0, sk * sq, -sq, x, yb);   // 그림 아래 끝에서 앞쪽(아래)으로 뒤집어 눌러 그림 (높은 곳일수록 앞쪽 · 옆으로)
+      q.drawImage(litSil(sp.c), -sp.ox * sc, -(bu - sp.h * .07) * sc, sp.w * sc, sp.h * sc); }
+    q.setTransform(1, 0, 0, 1, 0, 0); Object.assign(S, { k, x0, y0, w, h: h2, sig, at: now });
+  }
+  ctx.drawImage(S.c, S.x0, S.y0, S.w, S.h);
 }
 // V2 화면 밖 태양: 해 방향 화면 가장자리 바깥 22% 지점에 가상 광원 → 넓은 베일 + 좁은 핵심 눈부심 (일출 · 일몰 강하게, 한낮 약하게, 밤 0)
 // 빛줄기: 1/4 크기 판에 해 근처 빛 + 건물 · 나무 실루엣(가림)을 그리고, 해 쪽에서 바깥으로 여러 번 늘여 겹쳐 그림(방사형 번짐) → 가린 곳 뒤로 어두운 길, 틈으로 빛 줄기
@@ -7538,11 +7550,26 @@ function litZoneBegin(Z) {
 function litZoneEnd(R, z, ox, oy, now) { try { if (R.LL) { const a = performance.now(); litComposite(R.LL, R.LH, z, ox, oy, now); litCost(performance.now() - a); } } finally { LIT.Z = null; LIT.surf = null; } }
 function litComposite0(L, h, z, ox, oy, now) {
   const LS = GFX.lv === 'low' ? .25 : .5, bw = Math.max(1, Math.ceil(W * LS)), bh = Math.max(1, Math.ceil(H * LS));
-  if (!LIT.lb || !LIT.q || LIT.q.isContextLost?.()) { LIT.lb = document.createElement('canvas'); LIT.q = LIT.lb.getContext('2d'); LIT.rayO = null; }   // 메모리가 모자라 판을 잃었으면 새로
-  const lb = LIT.lb, q = LIT.q; if (lb.width !== bw || lb.height !== bh) { lb.width = bw; lb.height = bh; }
+  if (!LIT.lb || !LIT.q || LIT.q.isContextLost?.()) { LIT.lb = document.createElement('canvas'); LIT.q = LIT.lb.getContext('2d'); LIT.rayO = null; LIT.bc = null; }
+  // 2026-12-15 사용자: 렉 줄이기 — 빛 판(랜턴 · 창문 · 전광판 · 구름 그림자)은 0.2초에 한 번만 다시 그림. 화면 둘레 15% 여백을 같이 그려 두고 카메라가 움직인 만큼 밀어서 씀
+  const P = Math.round(Math.max(W, H) * .15), BC = LIT.bc, tt = now / 1000, vx0 = -ox / z, vy0 = -oy / z, vx1 = vx0 + W / z, vy1 = vy0 + H / z;
+  if (!BC || BC.q.isContextLost?.() || now - BC.at > 200 || BC.z !== z || BC.W !== W || BC.H !== H || BC.ZN !== LIT.Z || Math.abs(ox - BC.ox) > P * .8 || Math.abs(oy - BC.oy) > P * .8) litBoard(L, h, z, ox, oy, now, LS, P);
+  { const B = LIT.bc, lb = LIT.lb, q = LIT.q; if (lb.width !== bw || lb.height !== bh) { lb.width = bw; lb.height = bh; }
+    q.globalCompositeOperation = 'source-over'; q.globalAlpha = 1; q.drawImage(B.c, (ox - B.ox - P) * LS, (oy - B.oy - P) * LS);
+    q.globalCompositeOperation = 'lighter';
+    if (L.lamp > .05) { const x = (me.x * z + ox) * LS, y = ((me.y - 10) * z + oy) * LS, r = 2.6 * T * z * LS; q.globalAlpha = .28 * L.lamp; q.drawImage(litDot('#fff2d8'), x - r, y - r * .75, r * 2, r * 1.5); }   // 내 캐릭터 둘레 (밤에도 잘 보이게, 매 장면)
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'multiply'; ctx.imageSmoothingEnabled = true; ctx.drawImage(lb, 0, 0, cv.width, cv.height); ctx.restore(); }
+  litSunFx(L, h, z, ox, oy);
+  litGlow(L, h, tt, vx0, vy0, vx1, vy1, z);
+}
+function litBoard(L, h, z, ox, oy, now, LS, P) {
+  const bw = Math.max(1, Math.ceil((W + P * 2) * LS)), bh = Math.max(1, Math.ceil((H + P * 2) * LS));
+  if (!LIT.bc || LIT.bc.q.isContextLost?.()) { const c = document.createElement('canvas'); LIT.bc = { c, q: c.getContext('2d') }; }
+  const lb = LIT.bc.c, q = LIT.bc.q; if (lb.width !== bw || lb.height !== bh) { lb.width = bw; lb.height = bh; }
+  Object.assign(LIT.bc, { at: now, z, W, H, ox, oy, ZN: LIT.Z });   // 메모리가 모자라 판을 잃었으면 새로
   const LA = LIT.fx.amb ? litAt(12) : L, moon = LA.lamp * .07, ill0 = [0, 1, 2].map(k => Math.min(1, LA.amb[k] + LA.sun[k] * LA.str + moon * [.7, .85, 1.3][k])), im0 = (ill0[0] + ill0[1] + ill0[2]) / 3, ill = ill0.map(v => Math.max(0, Math.min(1, 1 - (1 - (im0 + (v - im0) * 1.35)) * .82))), srgb = ill.map(v => Math.round(Math.pow(v, 1 / 1.8) * 255));   /* 2026-12-14 사용자: 환경 빛이 탁함 → 색은 더 또렷하게(회색 빼기 ×1.35) · 어두워지는 정도는 82%만 */
   q.globalCompositeOperation = 'source-over'; q.globalAlpha = 1; q.fillStyle = `rgb(${srgb})`; q.fillRect(0, 0, bw, bh);
-  const S2 = (wx, wy) => [(wx * z + ox) * LS, (wy * z + oy) * LS];
+  const S2 = (wx, wy) => [(wx * z + ox + P) * LS, (wy * z + oy + P) * LS];
   if (GFX.deco && L.str > .05) {   // 구름 그림자: 월드에 붙어 천천히 흘러감 (낮에만, 직접광 5~12%)
     const t = srvNow() / 1000, span = 40 * T; q.globalAlpha = Math.min(.07, L.str * .18);   /* 2026-12-14 사용자: 바다 얼룩 → 구름 그림자 옅게 */
     const ZW = LIT.Z ? LIT.Z.W : MW * T, ZH = LIT.Z ? LIT.Z.H : MH * T;   /* 2026-12-14 채집 구역 크기 */
@@ -7550,12 +7577,12 @@ function litComposite0(L, h, z, ox, oy, now) {
       q.drawImage(litDot('#000000'), x - r * z * LS, y - r * .6 * z * LS, r * 2 * z * LS, r * 1.2 * z * LS); } }
   const sun = litSun(h), sp = litSunScr(sun);
   if (sun.el > 0 && L.str > .03) {   // 방향성 하늘빛: 해 쪽은 따뜻하게 더하고 반대쪽은 차갑게 살짝 어둡게 (노을 · 아침일수록 강함)
-    const k = Math.min(1, L.str / .42) * (.35 + .65 * (1 - sun.el)), g = q.createLinearGradient(sp.px * LS, sp.py * LS, (W - sp.px) * LS, (H - sp.py) * LS), rgb = L.sun.map(v => Math.round(Math.min(1, v) * 255)).join(',');
+    const k = Math.min(1, L.str / .42) * (.35 + .65 * (1 - sun.el)), g = q.createLinearGradient((sp.px + P) * LS, (sp.py + P) * LS, (W - sp.px + P) * LS, (H - sp.py + P) * LS), rgb = L.sun.map(v => Math.round(Math.min(1, v) * 255)).join(',');
     g.addColorStop(0, `rgba(${rgb},${.16 * k})`); g.addColorStop(.5, `rgba(${rgb},0)`); g.addColorStop(1, 'rgba(0,0,0,0)'); q.globalCompositeOperation = 'lighter'; q.globalAlpha = 1; q.fillStyle = g; q.fillRect(0, 0, bw, bh);
-    const g2 = q.createLinearGradient(sp.px * LS, sp.py * LS, (W - sp.px) * LS, (H - sp.py) * LS); g2.addColorStop(0, 'rgba(30,40,90,0)'); g2.addColorStop(.55, 'rgba(30,40,90,0)'); g2.addColorStop(1, `rgba(30,40,90,${.07 * k})`);   /* 2026-12-14 탁함: 해 반대쪽 남색 옅게 */
+    const g2 = q.createLinearGradient((sp.px + P) * LS, (sp.py + P) * LS, (W - sp.px + P) * LS, (H - sp.py + P) * LS); g2.addColorStop(0, 'rgba(30,40,90,0)'); g2.addColorStop(.55, 'rgba(30,40,90,0)'); g2.addColorStop(1, `rgba(30,40,90,${.07 * k})`);   /* 2026-12-14 탁함: 해 반대쪽 남색 옅게 */
     q.globalCompositeOperation = 'source-over'; q.fillStyle = g2; q.fillRect(0, 0, bw, bh); }
   q.globalCompositeOperation = 'lighter';
-  const tt = now / 1000, vx0 = -ox / z, vy0 = -oy / z, vx1 = vx0 + W / z, vy1 = vy0 + H / z;
+  const tt = now / 1000, vx0 = -(ox + P) / z, vy0 = -(oy + P) / z, vx1 = vx0 + (W + P * 2) / z, vy1 = vy0 + (H + P * 2) / z;
   for (const A of litAnchorsNow()) {
     const lamp = A.magic ? Math.max(.3, litAt(h).lamp) : litAt(h - A.off).lamp; if (lamp < .02) continue;
     if (A.x + A.r < vx0 || A.x - A.r > vx1 || A.y + A.r < vy0 || A.y - A.r > vy1) continue;   // 화면 밖 빛은 건너뜀 (빛이 화면에 닿으면 그림)
@@ -7570,10 +7597,9 @@ function litComposite0(L, h, z, ox, oy, now) {
       const win = litWin(sp); if (!win) continue;   /* 처음 한 번만 만듦 */ const sc = cap[i + 3], [x, y] = S2(cap[i + 1] - sp.ox * sc, cap[i + 2] - sp.oy * sc), w = sp.w * sc * z * LS, hh = sp.h * sc * z * LS; if (x > bw || y > bh || x + w < 0 || y + hh < 0) continue;
       const pw = win.P * w / sp.c.width, ph = win.P * hh / sp.c.height; q.globalAlpha = Math.min(1, 1.1 * L.lamp); q.drawImage(win.ha, x - pw, y - ph, w + pw * 2, hh + ph * 2);
       q.globalCompositeOperation = 'source-over'; q.globalAlpha = Math.min(1, 1.3 * L.lamp); q.drawImage(win.wm, x, y, w, hh); q.globalCompositeOperation = 'lighter'; } }   // 창문 불빛: 둘레로 번지고, 창 자리는 원래 색 그대로 (어두워지지 않음)
-  if (L.lamp > .05) { const [x, y] = S2(me.x, me.y - 10), r = 2.6 * T * z * LS; q.globalAlpha = .28 * L.lamp; q.drawImage(litDot('#fff2d8'), x - r, y - r * .75, r * 2, r * 1.5); }   // 내 캐릭터 둘레 (밤에도 잘 보이게)
-  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'multiply'; ctx.imageSmoothingEnabled = true; ctx.drawImage(lb, 0, 0, cv.width, cv.height); ctx.restore();
-  litSunFx(L, h, z, ox, oy);
-  // 창 · 포탈 자체 빛 (곱하기 뒤에 더해서 밤에 반짝) + 물 반짝임
+}
+  // 창 · 포탈 자체 빛 (곱하기 뒤에 더해서 밤에 반짝) + 물안개 (2026-12-15 사용자: 물 반짝임은 없앰)
+function litGlow(L, h, tt, vx0, vy0, vx1, vy1, z) {
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   { const lamp0 = litAt(h).lamp, cap = LIT.cap;
     if (GFX.deco && LIT.auto < 2 && lamp0 > .3) { let n = 0;   // 밤 반딧불이: 나무 둘레를 천천히 맴도는 작은 연두빛 (나무마다 정해진 자리, 30마리까지)
@@ -7583,17 +7609,14 @@ function litComposite0(L, h, z, ox, oy, now) {
   for (const A of litAnchorsNow()) { if (!A.win && !A.magic) continue; const lamp = A.magic ? Math.max(.3, litAt(h).lamp) : litAt(h - A.off).lamp; if (lamp < .05) continue;
     if (A.x < vx0 - 80 || A.x > vx1 + 80 || A.y < vy0 - 80 || A.y > vy1 + 80) continue;
     const r = (A.magic ? 1.3 : .9) * T; ctx.globalAlpha = (A.magic ? .35 : .22) * lamp; ctx.drawImage(litDot(A.col), A.x - r, A.y - r * .8, r * 2, r * 1.6); }
-  if (GFX.deco && litOn('water')) {
-    const low = L.str > .02 ? Math.max(0, 1 - Math.abs(h - 12) / 6) : 0, k = L.str > .02 ? .18 + L.str * (1 + (1 - low) * 1.6) : .22 * L.lamp;   // 아침 · 노을 = 금빛 반짝임 더, 한낮 = 은은하게, 밤 = 약한 달빛
+  if (GFX.deco && litOn('water') && !LIT.Z && LIT.auto < 2) {   // 2026-12-15 사용자: 물 반짝임은 없앰 (렉) → 새벽 · 해 질 녘 물안개만 (강 · 연못, 안개 칸 목록만 기억)
     const mist = Math.max(0, 1 - Math.abs(h - 5.6) / 1.6) + .5 * Math.max(0, 1 - Math.abs(h - 19.2) / 1.2);   // 새벽 물안개 (해 질 녘에도 조금)
-    const col = L.str > .02 ? `#${L.sun.map(v => Math.round(Math.min(1, v) * 255).toString(16).padStart(2, '0')).join('')}` : '#c4d8ff', dot = litDot(col);
-    const ZM = LIT.Z, wIn = ZM ? ZM.water : waterIn, st = GFX.lv === 'high' && z >= .8 ? 1 : 2, tx0 = Math.max(0, Math.floor(vx0 / T / st) * st), ty0 = Math.max(0, Math.floor(vy0 / T / st) * st), tx1 = Math.min((ZM ? Math.ceil(ZM.W / T) : MW) - 1, Math.ceil(vx1 / T)), ty1 = Math.min((ZM ? Math.ceil(ZM.H / T) : MH) - 1, Math.ceil(vy1 / T)),   /* 2026-12-14 사용자 제보(새벽 강 깜빡임): 2칸 건너 고를 때 시작 칸을 짝수로 맞춤 (움직이면 홀짝이 바뀌어 다른 칸이 빛났음) */ wk = `${ZM?.id || ''},${tx0},${ty0},${tx1},${ty1},${st}`;
-    if (LIT.wk !== wk) { LIT.wk = wk; LIT.wt = []; for (let ty = ty0; ty <= ty1; ty += st) for (let tx = tx0; tx <= tx1; tx += st) if (wIn(tx, ty)) LIT.wt.push(tx, ty); }   // 물 칸 목록 기억
-    for (let wi = 0; wi < LIT.wt.length; wi += 2) { const tx = LIT.wt[wi], ty = LIT.wt[wi + 1];
-      const hv = (Math.imul(tx * 73856093 ^ ty * 19349663, 2654435761) >>> 0) / 4294967296, ph = Math.sin(tt * (1.1 + hv * 1.7) + hv * 40);   // 월드 칸마다 위상 · 속도가 달라 줄무늬처럼 안 보임
-      if (mist > .02 && hv < .08 && LIT.auto < 2 && !LIT.Z && !seaAt(tx, ty)) { ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = mist * .14 * (.7 + .3 * Math.sin(tt * .2 + hv * 60)); const r = (3.6 + hv * 6) * T,   /* 2026-12-14 사용자: 바다가 얼룩져 보임 → 물안개는 강 · 연못에만, 더 넓고 옅게 */ mx = tx * T + Math.sin(tt * .05 + hv * 9) * T * 1.5; ctx.drawImage(litDot('#eef3ff'), mx - r, ty * T - r * .45, r * 2, r * .9); ctx.globalCompositeOperation = 'lighter'; }
-      const SEA = LIT.Z || seaAt(tx, ty), SZ = SEA ? .82 : .55; if (ph < SZ || (SEA && hv > .35)) continue;   /* 2026-12-14 사용자: 마을 바다도 너무 반짝임 → 바다는 강바만과 같게 */ const sw = sun.el > 0 ? 1 + .9 * Math.max(0, ((tx * T * z + ox - W / 2) * sp.dx + (ty * T * z + oy - H / 2) * sp.dy) / (Math.hypot(W, H) / 2)) : 1, a = (ph - SZ) / (1 - SZ) * k * sw * (SEA ? .35 : 1), s = (3 + hv * 4);   /* 2026-12-14 사용자: 강바만 물이 너무 반짝임 (사방이 물) → 구역은 칸 35%만 · 더 짧게 · 35% 세기 */
-      ctx.globalAlpha = Math.min(.8, a); ctx.drawImage(dot, tx * T + hv * T - s, ty * T + ((hv * 7) % 1) * T - s * .5, s * 2, s); } }
+    if (mist > .02) {
+      const st = GFX.lv === 'high' && z >= .8 ? 1 : 2, tx0 = Math.max(0, Math.floor(vx0 / T / st) * st), ty0 = Math.max(0, Math.floor(vy0 / T / st) * st), tx1 = Math.min(MW - 1, Math.ceil(vx1 / T)), ty1 = Math.min(MH - 1, Math.ceil(vy1 / T)), wk = `${tx0},${ty0},${tx1},${ty1},${st}`;
+      if (LIT.wk !== wk) { LIT.wk = wk; LIT.wt = []; for (let ty = ty0; ty <= ty1; ty += st) for (let tx = tx0; tx <= tx1; tx += st) { if (!waterIn(tx, ty) || seaAt(tx, ty)) continue; const hv = (Math.imul(tx * 73856093 ^ ty * 19349663, 2654435761) >>> 0) / 4294967296; if (hv < .08) LIT.wt.push(tx, ty, hv); } }
+      ctx.globalCompositeOperation = 'source-over'; const md = litDot('#eef3ff');
+      for (let wi = 0; wi < LIT.wt.length; wi += 3) { const tx = LIT.wt[wi], ty = LIT.wt[wi + 1], hv = LIT.wt[wi + 2];
+        ctx.globalAlpha = mist * .14 * (.7 + .3 * Math.sin(tt * .2 + hv * 60)); const r = (3.6 + hv * 6) * T, mx = tx * T + Math.sin(tt * .05 + hv * 9) * T * 1.5; ctx.drawImage(md, mx - r, ty * T - r * .45, r * 2, r * .9); } } }
   ctx.restore();
 }
 const litShadowsG = litGuard('그림자', litShadows0), litCharShadowsG = litGuard('사람 그림자', litCharShadows0), litCompositeG = litGuard('빛 판', litComposite0);
