@@ -6,6 +6,8 @@ import { cleanChat } from './chat.js';
 import { CLAUDE_NPC, claudeCalled, claudeOn, claudeReply, claudeLog, clNear, clClose } from './claude-npc.js';   // 2026-11-25 🌱 클로드 NPC
 import { maintGet, MAINT_MSG } from './maint.js';
 import { botReply } from './bot-talk.js';
+import { remember } from './bot-brain.js';
+import { qOf } from './bot-mind.js';   // 2026-12-15 클로드AI가 먼저 건 말도 이어서 알아듣게
 import { BOT_STYLE } from './bot-style.js';   // 2026-12-04 🤖 클로드AI 대화
 import { T, MW, MH, FISH_BY, fishByName, CROP_BY, wolfPetOf, petLookOf, jobOfCls, JOBS } from '../../assets/js/game-rules.js';
 import { SPOTS, gatherAreaInRoom } from '../../assets/js/game-map.js';
@@ -131,6 +133,7 @@ export class Town extends DurableObject {
     if (this.pin === undefined) { try { const r = await this.env.DB.prepare("SELECT v FROM settings WHERE k = 'notice'").first(); this.pin = r ? JSON.parse(r.v) : null; } catch { this.pin = null; } }
     this.send(ws, { t: 'hi', id: a.id, ch: a.room, list: [...others.map(w => this.pub(this.info(w))), ...(this.bot ? [this.pub(this.bot)] : [])], chat: this.recent, pin: this.pin });
     this.all({ t: 'join', p: this.pub(a) }, ws);
+    if (this.bot && !here && (this.bot.fr || []).includes(u.id)) this.ctx.waitUntil(this.env.BOT?.get(this.env.BOT.idFromName('main')).fetch('https://bot/arrive', { method: 'POST', body: JSON.stringify({ id: u.id, n: u.nick }) }).catch(() => {}));   // 2026-12-15 친한 사람이 마을에 오면 클로드AI가 먼저 인사 (ClaudeBot이 간격을 정함)
   }
 
   async webSocketMessage(ws, msg) {
@@ -352,13 +355,19 @@ export class Town extends DurableObject {
     }
     if (!B) return;
     if (b.op === 'go') { Object.assign(B, { x: b.x, y: b.y, tx: b.tx, ty: b.ty }); keep(); return this.all({ t: 'go', id: B.id, x: b.x, y: b.y, tx: b.tx, ty: b.ty }); }
-    if (b.op === 'say') { B.sayAt = Date.now(); if (/됐어요|🎉|받았어요|보세요|전직|열었어요|낚았|베었어요|성공|잡았어요|클리어/.test(b.text || '')) B.bragAt = B.sayAt;   /* 2026-12-05 남한테 한 ㅊㅊ를 가로채던 것: 자랑한 뒤에만 */ const o = { t: 'say', id: B.id, n: B.n, lv: b.lv || B.look?.lv || 0, text: String(b.text || '').slice(0, 60), ch: 'all', at: Date.now() }; this.keep(o); return this.all(o); }
+    if (b.op === 'say') { B.sayAt = Date.now(); if (b.to) remember(b.to, b.k || 'poke', b.text, b.q ?? qOf(b.text));   /* 2026-12-15 클로드가 먼저 건 말 (그 사람 대답을 이어 받음) */ if (/됐어요|🎉|받았어요|보세요|전직|열었어요|낚았|베었어요|성공|잡았어요|클리어/.test(b.text || '')) B.bragAt = B.sayAt;   /* 2026-12-05 남한테 한 ㅊㅊ를 가로채던 것: 자랑한 뒤에만 */ const o = { t: 'say', id: B.id, n: B.n, lv: b.lv || B.look?.lv || 0, text: String(b.text || '').slice(0, 60), ch: 'all', at: Date.now() }; this.keep(o); return this.all(o); }
   }
   // 2026-12-04 사용자: 축하하면 'ㅇㅇ님 감사해요!', 뭐 하냐고 물으면 지금 하는 일. 이름(클로드)을 부르거나, 클로드AI가 방금(2분 안) 말한 뒤의 축하에만
   async botHear(a, text, chz) {   // 2026-12-04 🤖 클로드AI 대화 (bot-talk.js). 방이 잠들어도 되게 '방금 말했나'는 저장된 최근 채팅으로 봄
     const B = this.bot; if (!B || a.id === B.id) return;
     const t = Date.now(), last = Math.max(B.sayAt || 0, ...this.recent.filter(o => o.id === B.id).map(o => o.at || 0));
-    const r = botReply(text, { style: BOT_STYLE, n: a.n, lv: B.look?.lv || 1, doing: B.doing, st: B.st, chz: !!chz, recent: t - last < 120e3, fresh: t - (B.bragAt || 0) < 40e3 }); if (!r) return;   // 2026-12-05 st = 골드 · 직업 (bot.js show), chz = 치지직 채팅
+    const recent = t - last < 120e3, BOTD = this.env.BOT?.get(this.env.BOT.idFromName('main'));
+    let cx = null; if (BOTD && (recent || /클로드|클롣|클드/.test(text))) {   // 2026-12-15 그 사람 상태 · 친밀도 (ClaudeBot이 3분 기억, 여기도 2분 기억)
+      const M = this.botCx ||= new Map(), o = M.get(a.id);
+      if (o && t - o.at < 120e3) cx = o.v;
+      else { cx = await Promise.race([BOTD.fetch('https://bot/ctx?id=' + a.id).then(x => x.json()).catch(() => null), new Promise(f => setTimeout(() => f(null), 1500))]); if (cx) { M.set(a.id, { v: cx, at: t }); if (M.size > 200) M.delete(M.keys().next().value); } }
+    }
+    const r = botReply(text, { style: BOT_STYLE, n: a.n, lv: B.look?.lv || 1, doing: B.doing, st: B.st, chz: !!chz, recent, fresh: t - (B.bragAt || 0) < 40e3, me: cx?.me || null, fr: cx?.fr || null, pos: { x: a.x, y: a.y } }); if (!r) return;   // 2026-12-05 st = 골드 · 직업 (bot.js show), chz = 치지직 채팅
     const R = this.botRe ||= { at: 0, third: 0, who: new Map() };
     if (t - R.at < 8000 && R.wait >= (r.d ? 5 : 2)) return;   // 이름을 부른 말은 더 많이 기다려 줌   // 한꺼번에 많이 오면 두 개까지만 차례로
     const w = R.who.get(a.id) || {}; if (t - (w[r.k === 'congrats' ? 'c' : 'x'] || 0) < (r.k === 'congrats' ? 60e3 : r.d ? 3e3 : 12e3)) return;   // 같은 사람에게 너무 자주 X
@@ -368,7 +377,9 @@ export class Town extends DurableObject {
     if (at > t) { R.wait = (R.wait || 0) + 1; const d0 = Date.now(); await (globalThis.scheduler?.wait ? scheduler.wait(at - t) : new Promise(f => setTimeout(f, at - t))); console.log('botWait', Math.round(at - t), Date.now() - d0); R.wait--; }
     const sb = { act: 'bot', op: 'say', text: r.text, lv: B.look?.lv || 0 }; this.botOp(sb); await toRooms(this.env, sb, a.room);   /* 자기 방은 바로 (자기 자신을 fetch하면 안 감) */
     await this.env.DB.prepare('INSERT INTO chat_log (user_id, nick, ch, text, at) VALUES (?, ?, ?, ?, ?)').bind(B.id, B.n, 'all', r.text, Date.now()).run().catch(() => {});
-    const ask = { dressme: 'dress', wit: 'wit', nowit: 'nowit', quiet: 'quiet' }[r.k]; if (ask) await this.env.BOT?.get(this.env.BOT.idFromName('main')).fetch('https://bot/ask', { method: 'POST', body: JSON.stringify({ k: ask }) }).catch(() => {});   // 2026-12-05 '꾸며 봐 · 목격해 줘'는 진짜로
+    const ask = { dressme: 'dress', wit: 'wit', nowit: 'nowit', quiet: 'quiet' }[r.k]; if (ask) await BOTD?.fetch('https://bot/ask', { method: 'POST', body: JSON.stringify({ k: ask }) }).catch(() => {});
+    if (r.ask) await BOTD?.fetch('https://bot/ask', { method: 'POST', body: JSON.stringify({ k: 'do', ...r.ask, who: a.n }) }).catch(() => {});   // 2026-12-15 '방어구 뽑아 · 워록해 · 이리 와'
+    if (r.d || recent) { this.botCx?.delete(a.id); this.ctx.waitUntil(BOTD?.fetch('https://bot/talk', { method: 'POST', body: JSON.stringify({ id: a.id, n: a.n, text: String(text).slice(0, 60), k: r.k }) }).catch(() => {})); }   // 2026-12-15 친밀도 · 지난 주제   // 2026-12-05 '꾸며 봐 · 목격해 줘'는 진짜로
   }
   // 관리자 기능 (서버 안에서만 부름)
   async admin(b) {

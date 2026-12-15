@@ -11,7 +11,7 @@ const iga = w => (bat(w) ? '이' : '가');
 
 // 사람마다 방금 클로드가 한 대답 (DO가 살아 있는 동안만)
 const LAST = new Map();
-export function remember(n, k, text) { if (!n) return; LAST.set(n, { k, text, at: Date.now() }); if (LAST.size > 200) LAST.delete(LAST.keys().next().value); }
+export function remember(n, k, text, q = '') { if (!n) return; LAST.set(n, { k, text, q, at: Date.now() });   /* 2026-12-15 q = 클로드가 물어본 것 (bot-mind qaReply) */ if (LAST.size > 200) LAST.delete(LAST.keys().next().value); }
 export function lastOf(n, ms = 90e3) { const L = LAST.get(n); return L && Date.now() - L.at < ms ? L : null; }
 
 const AGREE = ['그럼요! ✧', '완전 맞아요! 👍', '{n}님 말이 다 맞아요 ^^7', '인정! 백 번 인정이에요 👍', '네네 그렇죠~ (끄덕끄덕)'];

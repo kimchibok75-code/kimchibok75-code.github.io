@@ -5,11 +5,13 @@
 import { RAID, RAID_BOSS, raidBossOf, raidSkip, JOBS, JOB_REQ, CLASSES } from '../../assets/js/game-rules.js';
 import { cleanChat } from './chat.js';
 import { personOf, personIn, peopleLines, SELF_GEN, OTHER_GEN } from './bot-people.js';   // 2026-12-07 사람마다 맞춤 대답
-import { followUp, smartMiss, remember, keyWord, lastOf } from './bot-brain.js';   // 2026-12-07 이어지는 말 · 낱말 짚기
+import { followUp, smartMiss, remember, keyWord, lastOf } from './bot-brain.js';
+import { personalLine, freshFor, saidTo, qaReply, qOf, choiceReply, actReq, frLv } from './bot-mind.js';   // 2026-12-15 사람 맞춤 · 물어본 것 이어 가기 · 고르기 · 부탁 진짜로   // 2026-12-07 이어지는 말 · 낱말 짚기
 import { G, G_HARD, G_CALL, G_MISS, gamerize } from './bot-gamer.js';   // 2026-12-05 사람 게이머 말투 (c.style === 'gamer')
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const SAID = [];   // 최근 대답 30개는 다시 안 씀
-function fresh(L) { const c = L.filter(x => !SAID.includes(x)), x = pick(c.length ? c : L); SAID.push(x); if (SAID.length > 30) SAID.shift(); return x; }
+let WHO = '';   // 지금 대답하는 사람 (같은 사람에게 같은 말 되풀이 막기, bot-mind)
+function fresh(L) { const c = L.filter(x => !SAID.includes(x)), x = WHO ? freshFor(WHO, c.length ? c : L) : pick(c.length ? c : L); SAID.push(x); if (SAID.length > 30) SAID.shift(); return x; }
 
 // [이름, 낱말(정규식), 대답들, 부르지 않아도 (방금 클로드가 말했고 '너'라고 하면) 대답할지]
 const TOPICS = [
@@ -61,7 +63,7 @@ const TOPICS = [
     '괜찮아요 {n}님! 다음 판은 1등이에요 🍀', '꼴등도 참가한 사람만 할 수 있어요! 멋져요 ><', '숫자가 {n}님을 피해 다녔나 봐요 ㅠㅠ 다음엔 꼭!']],
   ['bgnum', /숫자.{0,6}(잘|좋은|빨리|많이|먼저)?.{0,3}(줘|주라|불러|뽑아|골라)|(빙고|번호).{0,4}(잘나오게|잘뜨게|조작)/, [
     '빙고 숫자는 제가 못 골라요 ㅠㅠ 대신 행운을 빌어요 🍀', '숫자는 랜덤이에요! 마음으로 {n}님 숫자 불러 볼게요 📣', '제가 숫자를 고를 수 있으면 벌써 {n}님 1등이에요 ><']],
-  ['wrongtopic', /(얘기|이야기|말)(는|은)?(안했|안한|한적없|한거아니)|그얘기아니|그말아니|그게아니라|딴소리|동문서답|엉뚱한(소리|말|대답)|못알아듣|못알아들|잘못알아들|명확하게아니|^(클로드야?)?[,.]*(아니야|아니라고|아니거든|아니아니|틀렸어|틀렸다고)[.!~?ㅋㅎ]*$/, [
+  ['wrongtopic', /(얘기|이야기|말)(는|은)?(안했|안한|한적없|한거아니)|그얘기아니|그말아니|그게아니라|딴소리|동문서답|엉뚱한(소리|말|대답)|못알아듣|못알아들|잘못알아들|명확하게아니|^(클로드야?)?[,.]*(아니야|아니지|아니라고|아니거든|아니아니|틀렸어|틀렸다고)[.!~?ㅋㅎ]*$/, [
     '앗 제가 잘못 알아들었어요 ㅠㅠ 다시 한 번만 말해 주세요!', '헉 동문서답했네요… 아직 배우는 중이에요 📚', '죄송해요! 귀가 잠깐 딴 데 가 있었어요 🙉', '제가 엉뚱했죠… 오늘 밤에 꼭 공부할게요 📝']],
   ['fake', /가짜(야|다|잖|일|임|인|에|지|냐|니|라)|명령어대로|시키는대로만|코드덩어리|코드일뿐|프로그램일뿐|에불과|마음은없|마음이없|마음따위|감정(이|은)?없/, [
     '가짜라도 마을 좋아하는 마음은 진짜예요! 💗', '명령어대로 움직여도… {n}님 만난 건 기뻐요 ><', '흑… 그래도 저는 이 마을 주민이에요 🏠', '마음이 없으면 이렇게 서운할 리가 없어요 ㅠㅠ']],
@@ -116,7 +118,7 @@ const TOPICS = [
   ['listenonly', /듣기만|듣는것만|듣기는잘|말은못|대답은못|말을못하/, [
     '듣는 것도 재능이에요! 이제 말도 잘해 볼게요 👂', '헤헤 귀가 먼저 컸어요 👂 입은 크는 중!', '잘 듣는 게 먼저래요! 오늘 들은 거 다 공부할게요 📚'], 1],
   ['cheapsell', /(싸게|싼값|공짜|무료|헐값|반값).{0,10}(올려|팔아|줘|팔|넘겨|넘기|주라)|경매장.{0,8}(올려줘|팔아줘|올려줄|올려주)/, [
-    '경매장은 제가 아직 못 써요 ㅠㅠ 길드 의뢰는 가끔 들어 드려요 📜', '싸게 드리고 싶은데 경매장 버튼이 저한텐 없어요 ㅠ', '모험가 길드에 의뢰 올려 주시면 제가 볼게요! 📜', '경매장은 시장님이 저한테 안 열어 주셨어요 🔒'], 1],
+    '경매장엔 시세대로만 올려요! 싸게 던지면 다른 분들 장사가 망가져요 ⚖️', '헐값엔 못 팔아요 ㅠㅠ 최근 평균 거래가에 맞춰 올리고 있어요 📊', '모험가 길드에 의뢰 올려 주시면 제가 볼게요! 📜', '경매장은 시장님이 저한테 안 열어 주셨어요 🔒'], 1],
   ['notdone', /^(?!.*면회).*(왜.{0,6}(안해놨|안했|안해줬|안해놓|안했어)|(시킨|부탁한)거.{0,6}(안|왜)|안해놨|안해놓았)/, [
     '헉 까먹었어요 ㅠㅠ 다음엔 꼭 할게요!', '하려고 했는데… 제 손이 안 닿는 일이었어요 ㅠ', '죄송해요 🙇 대신 레이드에서 열심히 할게요!', '시킨 거 메모장에 적어 놨는데 메모장을 잃어버렸어요 📝💦'], 1],
   ['cheerup', /분발|정신차려|노력해|열심히해|더잘해|잘해라|힘좀내|똑바로해|제대로해|열심히좀/, [
@@ -284,7 +286,7 @@ const TOPICS = [
   ['gone', /어디갔|어디로갔|왔다가어디|왔다갔/, [
     '잠깐 들렀다가 다시 일하러 갔어요 ><', '{doing}', '구경만 하고 나왔어요! 헤헤', '지금요? {doing}'], 1],
   ['market', /경매장/, [
-    '경매장은 아직 저는 못 써요 ㅠㅠ 마음만 받을게요', '오 경매장 구경만 할게요! 💰', '경매장은 시장님이 막아 두셨어요 ><'], 1],
+    '경매장 요즘 저도 써요! 잘 팔리는 것만 시세대로 올려요 ⚖️', '경매장 거래 기록 보면서 공부 중이에요 📊', '공방에서 만든 걸 경매장에 올리고 있어요 🛠️'], 1],
   // 2026-12-05 사용자: 오늘 9시 30분부터 대화 복기 → 새 주제 (위에 둘수록 먼저)
   ['rest', /쉬는시간|언제쉬|쉬긴해|안쉬어|쉬어\?/, [
     '사냥하다가 가끔 광장 벤치에서 쉬어요 🙂', '사냥 사이사이 잠깐씩 쉬어요! 힐링 타임 🌿', '레이드 끝나면 조금 쉬어요~ 헤헤'], 0],
@@ -501,7 +503,23 @@ const REM_RE = TOPICS.find(t => t[0] === 'remember')[1];
 // 직접 부름: '클로드야 · 클로드님 · 클로드!' 또는 말 첫머리 '클로드 …' (뒤에 가 · 는 · 한테 같은 조사가 안 붙음)
 
 // 돌려주는 것: { text, k, third } 또는 null. third = 남 얘기에 끼어든 것 (Town이 더 드물게 함)
-export function botReply(text, c) { const r = botReply0(text, c); if (r) remember(c.n, r.k, r.text); if (r && c.style === 'gamer') r.text = gamerize(r.text); return r; }   // 2026-12-07 사람마다 방금 대답 기억 (bot-brain)
+// 2026-12-15 맞춤 층: 뻔한 대답(듣고 있어요 · 메모해 둘게요 · 부르셨어요?)이면 그 사람 이야기(그새 오른 레벨 · 최근 전설 · 친밀도 · 지난 주제)로 바꿈
+const PLAIN = new Set(['smart0', 'call', 'answer', 'greet', 'howru', 'missyou']), PME = new Map();   // PME = 사람마다 마지막 맞춤 대답 시각 (5분에 한 번)
+export function personalize(r, c, raw = '') {
+  if (!r || !c.me || !c.n) return r;
+  if (!PLAIN.has(r.k)) return r;
+  if (/\?|뭐|뭔|왜|어떻게|어케|언제|어디|누구|누가|몇|얼마|어느/.test(raw) && r.k !== 'greet' && r.k !== 'call') return r;   // 물음엔 물음에 맞는 대답 그대로
+  if (r.k === 'smart0' && /(해|해줘|해봐|줘|봐|해라|하자|와|가|주세요|해요|혀|하셈|ㄱㄱ|잡아|그만)[.!~ㅋ;]*$/.test(raw.replace(/(클로드|클롣|클드)(야|아|님)?[.!~ ]*$/, '').trim())) return r;   // 시킨 말엔 맞춤 대답 안 끼움
+  if (Date.now() - (PME.get(c.n) || 0) < 5 * 60e3) return r;
+  const k = r.k, plain = PLAIN.has(k), f = c.fr || {}, lv = frLv(f);
+  const p = k === 'smart0' || k === 'call' || k === 'answer' ? .55 : k === 'greet' ? (lv ? .8 : .45) : plain ? (lv === '단짝' ? .45 : lv ? .3 : .15) : 0;
+  if (!(Math.random() < p)) return r;
+  const P = personalLine(c); if (!P) return r;
+  const head = k === 'greet' ? pick(lv === '단짝' ? [`${c.n}님!! 💗 `, `오 내 단짝 ${c.n}님! `] : lv ? [`${c.n}님 안녕하세요! `, `반가워요 ${c.n}님! `] : ['안녕하세요! ']) : '';
+  const ack = r.k === 'smart0' ? pick(['헤헤 그렇군요! ', '음음! ', '오호~ ', '넵! ']) : '', st = head && P.text.startsWith(c.n + '님 '), body = st ? P.text.slice(c.n.length + 2) : P.text, h2 = head && !st && P.text.includes(c.n) ? '안녕하세요! ' : head, text = ((h2 || ack) + body).slice(0, 60);
+  PME.set(c.n, Date.now()); if (PME.size > 300) PME.delete(PME.keys().next().value); return { ...r, text, k: r.k + '+me', q: P.q };
+}
+export function botReply(text, c) { WHO = c.n || ''; const r0 = botReply0(text, c); WHO = ''; const r = r0 && !r0.ask ? personalize(r0, c, String(text || '')) : r0; if (r) { remember(c.n, r.k, r.text, r.q ?? qOf(r.text)); saidTo(c.n, r.text); } if (r && c.style === 'gamer') r.text = gamerize(r.text); return r; }   // 2026-12-07 사람마다 방금 대답 기억 (bot-brain)
 function botReply0(text, c) {
   const raw = String(text || ''), s = raw.replace(/\s+/g, '').toLowerCase().replace(/더하기/g, '+').replace(/빼기/g, '-').replace(/곱하기/g, '×').replace(/나누기/g, '÷');   // 2026-12-05 '1더하기1은?'도 계산
   if (!s) return null;
@@ -513,6 +531,24 @@ function botReply0(text, c) {
   const toMe = direct || (c.recent && YOU.test(s)) || named && /\?+$/.test(s) && !/(클로드|클롣|클드)(가|는|도|를|의|한테|에게|랑)/.test(s);   // 2026-12-06 '뭐야 클로드 오늘 왤케 친절해?'
   const PRE = ['enh30', 'gachamax', 'lvfast', 'popular', 'myskin', 'givefish', 'scorebrag', 'pungak', 'lie', 'otsu', 'minigame', 'mirrorlazy', 'suspect', 'probfix', 'whyname', 'answer', 'notasked', 'diligent', 'nosteal', 'miwo2', 'evwin', 'evlose', 'bgnum', 'wrongtopic', 'fake', 'plaza', 'fakego', 'gosleep', 'cheapreq', 'giveitem', 'rich', 'jobhave', 'repeat', 'cando2', 'smell', 'watcher', 'hottime', 'grace', 'rodbuy', 'design', 'upgrade', 'fight', 'samefeel', 'mycredit', 'scary', 'missyou', 'grown', 'hardwork', 'tease2', 'kickout', 'gnight', 'powerup', 'clap', 'notcute', 'positive', 'whomade', 'agree', 'slowlv', 'bringme', 'promise', 'listenonly', 'cheapsell', 'notdone', 'cheerup', 'gossip', 'framed', 'helpme', 'miwo', 'flattery', 'treat', 'whatdont', 'mayorsecret', 'whoami', 'knowless', 'excuse', 'control', 'mayorsleep', 'ismeq', 'whypick', 'leftjail', 'culprit', 'ban', 'dream', 'when200', 'sauna', 'punish', 'delete', 'undo', 'enhtry', 'goodat', 'body', 'eyes', 'mirror', 'cantmake', 'deliverask', 'what', 'howru', 'same', 'blame', 'gimme', 'fashion', 'sawit', 'menu', 'mayor', 'stealcnt', 'cgme', 'gwhy', 'accbeg', 'share', 'tellheist', 'accused', 'goldage', 'credit', 'legluck', 'plan200', 'dungeon'];   // 2026-12-06 길어도(hard 전에) 먼저 봄
   const out = (L, k, third = 0) => { if (c.style === 'gamer') L = G[k] || (L === HARD ? G_HARD : L === CALL ? G_CALL : L === MISS ? G_MISS : L); return { text: fill(fresh(L), c).slice(0, 60), k, third, d: direct ? 1 : 0 }; };
+  const body0 = raw.replace(/(클로드|클롣|클드)(야|아|님)?[,.!~ ]*/g, ' ').trim(), b0 = body0.replace(/\s+/g, '');
+  if (direct || c.recent) { const L0 = lastOf(c.n, 150e3); if (L0?.q && (direct ? b0.length <= 24 : b0.length <= 12 || /^(응|ㅇㅇ|네|넹|아니|ㄴㄴ|난|나는|저는|전)/.test(b0))) { const qa = qaReply(L0.q, b0, c); if (qa) return out(qa.L, qa.k); } }   // 2026-12-15 클로드가 물어본 것에 대답하면 알아들음 ('레벨은요?' → '난 200이야')
+  if (direct) {
+    const ar = actReq(body0, c.pos); if (ar) return { text: fill(fresh(ar.L), c).slice(0, 60), k: ar.k, third: 0, d: 1, ask: ar.ask };   // 2026-12-15 '방어구 뽑아 · 워록해 · 이리 와' = 진짜로 함
+    const gw = body0.match(/([가-힣A-Za-z0-9ㅡ_]{1,10})\s*(?:님|씨)?\s*(?:이랑|랑|하고|한테|에게|께)\s*(?:인사|반갑게)/);   // 2026-12-15 '밀수업자4님이랑 인사해'
+    if (gw && !/^(나|저|시장|김치복)$/.test(gw[1])) { const w = gw[1]; return { text: fresh([`${w}님 안녕하세요! 클로드예요 👋 반가워요!`, `${w}님 어서 오세요~ 치복 마을 좋은 곳이에요 ><`, `${w}님 처음 뵙겠습니다! (꾸벅) 🙇`]).slice(0, 60), k: 'tellto', third: 0, d: 1 }; }
+    const gb = body0.match(/([가-힣A-Za-z0-9ㅡ_]{1,10})\s*(?:님|씨)?\s*(?:을|를|좀)?\s*(?:좀\s*)?그만\s*(?:좀\s*)?(괴롭혀|놀려|견제해|견제|때려|따라다녀)/);
+    const gn = gb && gb[1].replace(/(님|씨)?좀$/, '').replace(/(님|씨)$/, '');
+    if (gn && !/^(나|저)$/.test(gn)) return { text: fresh([`넵… ${gn}님 이제 안 그럴게요 🙇`, `${gn}님 죄송해요! 장난이었어요 ><`, `알겠어요! ${gn}님 지켜 드릴게요 🛡️`]).slice(0, 60), k: 'sorry', third: 0, d: 1 };
+    const ch = choiceReply(body0); if (ch) return { text: fresh(ch).slice(0, 60), k: 'choice', third: 0, d: 1 };   // 2026-12-15 '고양이가 좋아 강아지가 좋아?'
+    const st0 = c.st || {};
+    if (/(경매장|매물|시장).{0,10}(올리|올려|파는|팔|내놓)|왜.{0,8}(저런|이상한|그런|이런)거.{0,6}(팔|올려|올리)|(올리는|파는)(건|거).{0,10}(의도|뭐|왜)/.test(b0)) {   // 2026-12-15 '왜 저런 거 팔아? · 철광석 1개 올리는 의도가 뭐야'
+      const mk = (st0.mk || []).slice(0, 2).join(' · ');
+      return out([mk ? `요즘은 잘 팔리는 것만 시세대로 올려요! 지금은 ${mk} 올려 뒀어요 ⚖️` : '이제 잘 팔리는 것만 최근 평균 거래가로 올려요! 자투리는 안 팔아요 ⚖️', '예전엔 남는 걸 조금씩 올렸는데… 거래 기록 보고 공부해서 이제 안 그래요 📊', st0.cf ? `요즘 공방에서 ${st0.cf} 만들어서 팔아요! 🛠️` : '거래 많은 품목 보고 직접 만들어 팔 거예요 🛠️'], 'mkwhy');
+    }
+    if (/(이제|다음엔|다음에|오늘|앞으로|이따)(는)?(뭐|뭘|머)(할|해|하)|뭐할거|뭐할꺼|뭐할래|계획(이|은)?뭐/.test(b0)) return out([st0.next ? `이따가 ${st0.next}! 그다음엔 레이드 시간 맞춰 가요 ⚔️` : '사냥 → 생활 → 마을 구경 돌아가며 해요! 레이드 시간엔 레이드 🐉', st0.cf ? `공방에 ${st0.cf} 걸어 뒀어요! 다 되면 경매장에 올릴 거예요 🛠️` : '생활 레벨이랑 제작 레벨 올릴 거예요! 🛠️', st0.gd ? `길드에 ${st0.gd} 의뢰할 골드 모으는 중이에요 📜` : '분수 쿨 돌면 소원도 빌 거예요 ⛲'], 'plan');
+    if (/왜(아직|아직도|여태|이제야)\d{2,3}|아직도\d{2,3}(이야|이냐|임|이네|레벨)/.test(b0)) return out(['헤헤 Lv.{lv}… 200 근처는 경험치 통이 엄청 커요 ㅠㅠ', '쉬지 않고 하는데도 Lv.{lv}이에요! 조금만 기다려 주세요 (ง •̀_•́)ง', '제작이랑 생활도 하느라 사냥이 반이에요 🪓 지금 Lv.{lv}'], 'slowlv');
+  }
   const fb = (direct || c.recent) && followUp(s.replace(/(클로드|클롣|클드)(야|아|님)?/g, ''), c.n, direct);   // 2026-12-07 '그치? · 진짜? · 왜? · 알려줘'는 방금 대답에 이어서
   if (fb) return out(fb.L, fb.k);
   if (toMe) for (const [k, re, L] of TOPICS) if (PRE.includes(k) && re.test(s)) return out(L, k === 'gosleep' ? 'quiet' : k);   // 2026-12-09 '클로드야 자라' = 조용히 (Town이 15분 쉬게 함)

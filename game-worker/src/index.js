@@ -238,6 +238,7 @@ async function route(req, env, url, timing, ctx) {
   if (m === 'POST' && p === '/api/login') return login(req, env);
   if (m === 'POST' && p === '/api/recover') return recover(req, env);
   const authStart = timing ? Date.now() : 0;
+  if (m === 'GET' && p === '/api/bot/reset' && /^(localhost|127\.0\.0\.1)$/.test(url.hostname)) return json(await (await env.BOT.get(env.BOT.idFromName('main')).fetch('https://bot/reset')).text());   // 2026-12-15 테스트 서버만: 클로드AI 제작 · 경매장 바로 다시 보기
   if (m === 'GET' && p === '/api/bot/kick') return json(await (await env.BOT.get(env.BOT.idFromName('main')).fetch('https://bot/state')).json());   // 2026-12-04 🤖 클로드AI 두뇌 깨우기 (멈춰 있을 때만 켬, 상태만 보여 줌)
   if (m === 'POST' && p === '/api/claude/say') {   // 2026-12-04 사용자: 클로드가 마을 채팅으로 업데이트 인사 (한 번 쓰는 열쇠 = settings claude_say_key, 쓰면 지움)
     const b = await readBody(req), row = await env.DB.prepare("SELECT v FROM settings WHERE k = 'claude_say_key'").first();
