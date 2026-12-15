@@ -256,7 +256,7 @@ async function route(req, env, url, timing, ctx) {
     return json({ ok: true, terms: 1 });
   }
   if (s.user.terms !== TERMS_VER && m === 'POST' && TERMS_BLOCK.has(p)) fail(403, '게임 이용 안내에 동의해야 이용할 수 있어요. 새로 고침해 주세요');   // 동의 전에는 게임 요청을 모두 막음 (읽기만 됨)
-  if (m === 'GET' && p === '/api/me') { await track(env, s.user.id, req); return play(env, s.user, async (c, at, out) => { const r = dailyBonus(c, at); if (s.user.is_admin) out.adm = await admCounts(env); return r; }, undefined, undefined, timing); }
+  if (m === 'GET' && p === '/api/me') { await track(env, s.user.id, req); return play(env, s.user, async (c, at, out) => { const r = dailyBonus(c, at); if (s.user.is_admin) out.adm = await admCounts(env); else if (await ipWarnNeed(env, s.user.id, c, s.user.nick)) out.ipw = 1; return r; }, undefined, undefined, timing); }
   if (m === 'POST' && p === '/api/logout') { await env.DB.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(s.tokenHash).run(); return json({ ok: true }); }
   if (m === 'POST' && p === '/api/character') return saveLook(req, env, s.user);
   if (m === 'POST' && p === '/api/move') return saveMove(req, env, s.user);
@@ -390,6 +390,18 @@ const clearFails = (env, user, ip) => env.DB.prepare('DELETE FROM login_fails WH
 const findUser = (env, nick) => env.DB.prepare('SELECT * FROM users WHERE nick_key = ?').bind(String(nick || '').trim().toLowerCase()).first();
 
 // ───────── 가입 · 로그인 · 비밀번호 찾기 ─────────
+// 2026-12-15 사용자: 같은 IP(또는 같은 기기)로 접속한 다른 계정이 있으면 로그인할 때 안내 팝업 (거래는 막지 않음). 관리자 · 테스트 · 클로드AI · zz 시험 계정은 빼고 셈
+//   동의 = life.ipAg {ids: 그때 묶인 계정, at}. 묶인 계정이 새로 생기면 다시 물어봄
+async function ipLinks(env, uid) {
+  const r = (await env.DB.prepare(`SELECT DISTINCT y.user_id id FROM access x JOIN access y ON x.h = y.h AND x.kind = y.kind AND y.user_id != x.user_id JOIN users u ON u.id = y.user_id
+    WHERE x.user_id = ? AND x.kind IN ('ip', 'dev') AND u.is_admin = 0 AND u.nick NOT IN ('테스트', '클로드AI') AND u.nick NOT LIKE 'zz%'`).bind(uid).all()).results;
+  return r.map(x => x.id).sort((a, b) => a - b);
+}
+async function ipWarnNeed(env, uid, c, nick) {
+  if (/^(zz|테스트$|클로드AI$)/.test(nick || '')) return false;
+  const ids = await ipLinks(env, uid); if (!ids.length) return false;
+  const ag = Array.isArray(c.life?.ipAg?.ids) ? c.life.ipAg.ids : []; return ids.some(i => !ag.includes(i));
+}
 async function signup(req, env) {
   const b = await readBody(req), nick = String(b.nick || '').trim(), pw = String(b.pw || '');
   if (!allOk(nickChecks(nick))) fail(400, '닉네임 규칙을 확인해 주세요 (띄어쓰기 포함 2~10글자, 한글·영문·숫자·띄어쓰기)');
@@ -1878,6 +1890,11 @@ const GAME = {
     if (b.qfav !== undefined) { if (!Array.isArray(b.qfav)) fail(400, '잘못된 값이에요'); U.qfav = [...new Set(b.qfav.filter(x => typeof x === 'string' && x.length <= 24))].slice(0, 60); }
     if (b.aup !== undefined) { if (!b.aup || typeof b.aup !== 'object') fail(400, '잘못된 값이에요'); const A = {}; for (const k of ['farm', 'tree', 'rock', 'fish', 'sea', 'cafe']) if (b.aup[k]) A[k] = 1; U.aup = A; }
     return { uset: U };
+  },
+  async '/api/ipwarn'(c, b, at, out, env, user) {   // 2026-12-15 같은 IP 계정 안내 동의
+    if (String(b.txt || '').trim() !== '동의합니다') fail(400, '‘동의합니다’를 입력해 주세요');
+    const ids = await ipLinks(env, user.id); c.life.ipAg = { ids, at };
+    return { ipAg: 1, log: ['ipwarn', `같은 IP 계정 안내 동의 · 묶인 계정 ${ids.join(',')}`] };
   },
   '/api/badge'(c, b) { const id = String(b.id || ''); if (id && !hasBadge(c, id)) fail(400, '아직 없는 뱃지예요'); c.life.badge = id; },
   // 낚시점: 낚싯대 · 미끼 올리기 (2026-11-20부터 골드, 한 단계씩)
