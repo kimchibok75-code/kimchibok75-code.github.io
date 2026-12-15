@@ -4127,7 +4127,7 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
   grid-area: 1 / 1; width: 21px; height: 21px; object-fit: contain;
   filter: url(#shortcut-ink);
 }
-#stage :is(.side, .menuPop) .evbtn .ev-ic { filter: none; } #stage :is(.side, .menuPop) .evbtn .ev-ic img.ico { width: 20px; height: 20px; }   /* 2026-12-15 사용자: 이벤트 아이콘은 그림 자체에 테두리가 있어 외곽선 필터를 겹치면 너무 두꺼움 */
+#stage :is(.side, .menuPop) .evbtn .ev-ic { filter: none; } #stage :is(.side, .menuPop) .evbtn .ev-ic img.ico { width: 20px; height: 20px; filter: none; }   /* 2026-12-15 사용자: 이벤트 아이콘은 그림 자체에 테두리가 있어 외곽선 필터를 겹치면 너무 두꺼움 */
 #stage :is(.side, .menuPop) .shortcut-symbol { grid-area: 1 / 1; font-size: 15px; line-height: 1; align-self: center; }
 #stage .side > .iconbtn > small, #stage .menuPop .iconbtn > small {
   grid-area: 2 / 1; font: 800 calc(10px * var(--fs))/1.15 var(--font-body); letter-spacing: -.2px; white-space: nowrap;
