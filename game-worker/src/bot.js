@@ -456,7 +456,7 @@ export class ClaudeBot {
     const a = await this.ctx.storage.getAlarm(); if (!a || a < now() - 60e3) await this.ctx.storage.setAlarm(now() + 2000);
     if (new URL(req.url).pathname === '/ask') { const b = await req.json().catch(() => ({})); if (b.k === 'quiet') HUSH = now() + 15 * 60e3; if (['dress', 'wit', 'nowit'].includes(b.k)) await this.ctx.storage.put('ask', { k: b.k, at: now() }); if (b.k === 'do') { await this.ctx.storage.put('ask', { ...b, at: now() }); await this.ctx.storage.setAlarm(now() + 1500); } return new Response('ok'); }   // 2026-12-15 'do' = 부탁을 진짜로 (곧바로 생각)   // 2026-12-05 채팅 부탁 (Town)
     const P = new URL(req.url).pathname;
-    if (P === '/ctx') { const id = +new URL(req.url).searchParams.get('id') || 0, fr = (await this.ctx.storage.get('fr')) || {}; return Response.json({ me: await meCached(this.env, id), fr: fr[id] || null }); }   // 2026-12-15 Town이 대답 전에 물어봄
+    if (P === '/ctx') { const id = +new URL(req.url).searchParams.get('id') || 0, fr = (await this.ctx.storage.get('fr')) || {}; return Response.json({ me: null, fr: fr[id] || null }); }   /* 2026-12-16 사용자: 그 사람 정보는 안 읽음 (친밀도만) */   // 2026-12-15 Town이 대답 전에 물어봄
     if (P === '/talk') { await frTalk(this.env, this.ctx.storage, await req.json().catch(() => ({}))); return new Response('ok'); }
     if (P === '/arrive') { await frArrive(this.env, this.ctx.storage, await req.json().catch(() => ({}))); return new Response('ok'); }
     if (P === '/reset') { const S = (await this.ctx.storage.get('s')) || {}; S.mkChk = S.cfChk = 0; await this.ctx.storage.put('s', S); await this.ctx.storage.setAlarm(now() + 1500); return new Response('ok'); }   // 테스트 서버만 (index.js가 localhost일 때만 부름)
@@ -589,7 +589,6 @@ export async function frTalk(env, store, b) {
   const id = +b.id || 0; if (!id || !b.n) return; const t = now(), day = Math.floor((t + 9 * 3600e3) / 864e5), F = (await store.get('fr')) || {}, f = F[id] ||= { n: b.n, pts: 0, talks: 0, first: t };
   f.n = String(b.n).slice(0, 12); f.talks = (f.talks || 0) + 1; f.last = t; if (f.day !== day) { f.day = day; f.dayN = 0; } if (f.dayN < FR_DAY) { f.dayN++; f.pts = (f.pts || 0) + 1; }
   const tp = topicOf(String(b.text || '').replace(/\s+/g, '')); if (tp) f.tp = { k: tp, at: t };
-  const me = await meCached(env, id); if (me) f.snap = { lv: me.lv, lgf: me.lgf, enhM: me.enhM, at: t };   // 다음에 '그새 오른 것'을 볼 기준
   const ids = Object.keys(F); if (ids.length > 400) for (const k of ids.sort((a, b) => (F[a].last || 0) - (F[b].last || 0)).slice(0, ids.length - 400)) delete F[k];
   await store.put('fr', F); await store.put('frIds', Object.keys(F).filter(k => F[k].pts >= FR_MIN).map(Number));
 }
@@ -600,18 +599,18 @@ async function frArrive(env, store, b) {   // 친한 사람이 마을에 들어�
   const S = (await store.get('s')) || {}; if (!far || t < HUSH || S.raid || S.jail || S.hv || (S.talk ?? 1) < .2 || t - GREET_AT < 4 * 60e3 || t - (f.greetAt || 0) < 3 * 3600e3) return;
   GREET_AT = t; await new Promise(z => setTimeout(z, rnd(2500, 5000)));
   const u = await botUser(env), C = await charOf(env, u); if (!C) return;
-  const me = await meCached(env, id), P = me && Math.random() < .6 ? personalLine({ me, fr: f, n: f.n }) : null, lv = frLv(f), gap = t - (f.last || t);
+  const P = Math.random() < .6 ? personalLine({ fr: f, n: f.n }) : null, lv = frLv(f), gap = t - (f.last || t);   /* 2026-12-16 남의 정보 안 읽음 */
   const hi = lv === '단짝' ? [`${f.n}님 오셨다!! 💗 기다렸어요`, `내 단짝 ${f.n}님 등장! ✧`] : [`${f.n}님 어서 오세요! 👋`, `오 ${f.n}님 왔다! 안녕하세요 ><`];
   const text = P ? `${pick([`${f.n}님 어서 오세요! `, `${f.n}님 왔다! `])}${P.text.replace(new RegExp('^' + f.n + '님\\s*'), '')}` : gap > 2 * 864e5 ? `${f.n}님 ${Math.round(gap / 864e5)}일 만이에요!! 보고 싶었어요 🥺` : pick(hi);
   const F2 = (await store.get('fr')) || {}; if (F2[id]) { F2[id].greetAt = t; await store.put('fr', F2); }
   await say(env, u, C.row, text, f.n, P?.q);
 }
-async function pokeFriend(env, u, S, row, t, store) {   // 가끔: 방금 채팅한 친한 사람에게 지난 이야기 · 그 사람 소식으로 말 걸기
+async function pokeFriend(env, u, S, row, t, store) {   // 가끔: 방금 채팅한 친한 사람에게 지난 이야기로 말 걸기 (그 사람 정보는 안 읽음)
   if (t < (S.pokeAt || 0) || (S.talk ?? 1) < .5 || S.raid || S.hv || t < HUSH) return; S.pokeAt = t + rnd(30, 60) * 60e3;
   const F = (await store.get('fr')) || {};
   const rows = (await env.DB.prepare('SELECT user_id, MAX(at) at FROM chat_log WHERE at > ? AND user_id > 0 AND user_id != ? GROUP BY user_id').bind(t - 10 * 60e3, u.id).all().catch(() => ({}))).results || [];
   const cand = rows.map(r => F[r.user_id] && [r.user_id, F[r.user_id]]).filter(x => x && x[1].pts >= FR_MIN && t - (x[1].pokeAt || 0) > 4 * 3600e3 && t - (x[1].last || 0) > 3 * 60e3); if (!cand.length) return;
-  const [id, f] = pick(cand), me = await meCached(env, id), P = me ? personalLine({ me, fr: f, n: f.n }) : null; if (!P) return;
+  const [id, f] = pick(cand), P = personalLine({ fr: f, n: f.n }); if (!P) return;   /* 2026-12-16 지난 이야기 · 친밀도로만 */
   F[id].pokeAt = t; await store.put('fr', F); await say(env, u, row, P.text, f.n, P.q);
 }
 

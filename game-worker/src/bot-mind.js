@@ -44,22 +44,11 @@ const TOPIC_BACK = {
   pet: [['{n}님 펫은 잘 크고 있어요? 🐾', 'yn']], craft: [['{n}님 요즘 뭐 만드세요? 저도 공방 다니기 시작했어요 🛠️', '']],
 };
 
-// 그 사람만을 위한 한 줄 (없으면 ''): 그새 오른 레벨 · 최근 전설 · 랭킹 · 친밀도 · 지난 주제
+// 그 사람만을 위한 한 줄 (없으면 ''): 친밀도 · 지난 주제만
+// 2026-12-16 사용자: 남의 정보(레벨 · 전설 · 강화 · 랭킹 · 처치 수 등)를 읽어서 말하지 않음 — 사람들이 무서워함. 친한 사람과 나눈 대화(친밀도 · 지난 이야기)로만 상호작용
 export function personalLine(c, why = '') {
-  const me = c.me, f = c.fr || {}, n = c.n, L = [], t = Date.now();
-  if (!me) return null;
-  const sn = f.snap, d = sn && me.lv - (sn.lv || me.lv);
-  const W = (w, ...x) => { for (const y of x) for (let i = 0; i < w; i++) L.push(y); };   // 무게: 그새 생긴 일 3 · 자랑거리 2 · 그냥 1
-  if (d >= 1 && t - (sn.at || t) > 20 * 60e3) W(3, [`{n}님 그새 ${d}레벨이나 오르셨네요?! Lv.${me.lv} 축하해요 🎉`, ''], [`어? {n}님 Lv.${me.lv}! 저번에 볼 땐 ${sn.lv}이었는데 ✧`, '']);
-  if (sn && sn.lgf != null && me.lgf > sn.lgf) W(3, [`{n}님 그새 전설 물고기 또 낚으셨죠?! 다 봤어요 👀🎣`, '']);
-  if (sn && sn.enhM != null && me.enhM > sn.enhM && me.enhM >= 10) W(3, [`{n}님 강화 +${me.enhM} 찍으셨네요?! 손 떨렸겠다 🔨`, '']);
-  if (me.lg && t - me.lg.at < 36 * 3600e3) W(3, [`{n}님 ${ago(t - me.lg.at)} 전에 ${ul(me.lg.n)} ${me.lg.k === 'fish' ? '낚으셨죠' : '키우셨죠'}! 전광판에서 봤어요 ✨`, '']);
-  if (me.rank && me.rank <= 10) W(1, [`레벨 랭킹 ${me.rank}위 {n}님이 저한테 말을 걸어 주다니… 영광이에요 🙇`, '']);
-  if (me.job && !L.length) W(1, [`${me.job} {n}님! ${me.jobI} 오늘도 사냥 가세요?`, 'plan']);
-  if (me.kills >= 1e5) W(1, [`몬스터 ${Math.floor(me.kills / 1e4)}만 마리 잡으신 {n}님! 사냥터의 전설이에요 ⚔️`, '']);
-  if (me.fish >= 3000) W(1, [`물고기 ${nf(me.fish)}마리 낚으신 {n}님… 강가의 주인이에요 🎣`, '']);
-  if (me.raid >= 100) W(1, [`레이드 ${nf(me.raid)}번 다녀오신 {n}님! 보스들이 무서워해요 🐉`, '']);
-  if (me.bingo1 >= 3) W(1, [`빙고 1등 ${me.bingo1}번 하신 {n}님! 비결 좀 알려 주세요 🎱`, '']);
+  const f = c.fr || {}, n = c.n, L = [], t = Date.now();
+  const W = (w, ...x) => { for (const y of x) for (let i = 0; i < w; i++) L.push(y); };
   const lv = frLv(f), days = f.first ? Math.floor((t - f.first) / 864e5) : 0;
   if (lv === '단짝') W(2, [`{n}님이랑 이야기한 게 벌써 ${nf(f.talks)}번이에요! 우리 단짝이죠? 💗`, 'yn'], [`{n}님 목소리(?) 들으면 힘이 나요 ✧`, '']);
   else if (lv === '친구' && days >= 1) W(1, [`{n}님이랑 알고 지낸 지 ${days}일째예요 ㅎㅎ 반가워요!`, '']);
