@@ -21521,12 +21521,12 @@ function ldOddsShow(cur) {
 // 🍽️ 미식 스펙 탭: 전설 요리를 먹어 쌓인 영구 효과 (효과마다 상한) + 가진 전설 요리 (먹기)
 function rsSpec() {   // 2026-12-01 사용자: 빈 공간 줄이고 요리를 위로 — 가진 전설 요리(먹기) 먼저 → 미식 스펙은 사냥 · 생활 두 묶음의 촘촘한 칸
   const L = me.life || {}, g = L.gm || {}, held = [...(L.ldi || [])].sort((x, y) => y.s - x.s), ate = L.cnt?.ldEat || 0;
-  const cell = k => { const v = g[k] || 0, a = gmApply(k, v), Lm = GM_LIMIT[k], u = FX_N[k]?.[1] || '', over = Lm && v >= Lm; return `<div class="gm-r${GM_LIFE.has(k) ? ' lf' : ''}${v ? '' : ' z'}${over ? ' ov' : ''}" title="한계점 ${fq(Lm)}${u} · 넘는 몫은 먹을 때 절반만 쌓여요"><span>${FX_N[k]?.[0] || k}</span><b>+${fq(a)}${u}</b>${Lm ? `<small class="gm-raw">${over ? '⚠️ 한계점 넘음 · 절반' : `한계점 ${fq(Lm)}${u}`}</small>` : ''}</div>`; };   // 2026-12-15 사용자: 미식 스펙 한계점   // 2026-11-30 지시서 33: 적용값(굵게) + 쌓인 값 · 최대 (작게)
+  const cell = k => { const v = g[k] || 0, a = gmApply(k, v), Lm = GM_LIMIT[k], u = FX_N[k]?.[1] || '', over = Lm && v >= Lm; return `<div class="gm-r${GM_LIFE.has(k) ? ' lf' : ''}${v ? '' : ' z'}${over ? ' ov' : ''}" title="한계점 ${fq(Lm)}${u} · 넘는 몫은 먹을 때 3분의 1만 쌓여요"><span>${FX_N[k]?.[0] || k}</span><b>+${fq(a)}${u}</b>${Lm ? `<small class="gm-raw">${over ? '⚠️ 한계점 넘음 · 3분의 1' : `한계점 ${fq(Lm)}${u}`}</small>` : ''}</div>`; };   // 2026-12-15 사용자: 미식 스펙 한계점   // 2026-11-30 지시서 33: 적용값(굵게) + 쌓인 값 · 최대 (작게)
   const grp = (t, ks) => `<div class="gm-grp"><h6>${t}</h6><div class="gm-rows">${ks.map(cell).join('')}</div></div>`;
   const card = x => { const d = LDISH_BY[x.d]; if (!d) return ''; return `<div class="gm-c">${ldImg(d, 'ld-ci')}<div><b>${esc(d.n)}</b><div class="ld-ops">${ldOptHtml(x.o)}</div></div><button type="button" class="btn sm main" data-x="ldeat:${x.k}">먹기</button></div>`; };
   return `<div class="rs-leg">
     <div class="rs-card"><h5>가진 전설 요리 <small>${nf(held.length)}개</small></h5>${held.length ? `<div class="gm-list">${held.map(card).join('')}</div>` : '<p class="ld-none">가진 전설 요리가 없어요. 전설 요리 탭에서 만들어요</p>'}</div>
-    <div class="rs-card"><h5>미식 스펙 <small class="rs-gold">먹은 전설 요리 ${nf(ate)}개</small> ${itip('전설 요리를 먹으면 그 요리의 옵션이 여기에 영원히 쌓여요 (쌓인 값은 지워지지 않아요). 굵은 숫자가 실제로 붙는 효과예요. 효과마다 한계점이 있어서, 한계점을 넘는 몫은 먹을 때 절반만 쌓여요. 사냥 · 레이드 · 황금 던전 · 생활에 모두 적용돼요.')}<button type="button" class="gm-ate" data-x="ldate">🍽️ 먹은 요리 보기</button></h5>
+    <div class="rs-card"><h5>미식 스펙 <small class="rs-gold">먹은 전설 요리 ${nf(ate)}개</small> ${itip('전설 요리를 먹으면 그 요리의 옵션이 여기에 영원히 쌓여요 (쌓인 값은 지워지지 않아요). 굵은 숫자가 실제로 붙는 효과예요. 효과마다 한계점이 있어서, 한계점을 넘는 몫은 먹을 때 3분의 1만 쌓여요. 사냥 · 레이드 · 황금 던전 · 생활에 모두 적용돼요.')}<button type="button" class="gm-ate" data-x="ldate">🍽️ 먹은 요리 보기</button></h5>
       ${grp('⚔️ 사냥', GM_KEYS.filter(k => !GM_LIFE.has(k)))}${grp('🌿 생활', GM_KEYS.filter(k => GM_LIFE.has(k)))}</div></div>`;
 }
 // 2026-11-30 사용자: 지금까지 먹은 전설 요리 (팝업, 글자로만). 먹은 횟수 cnt.ld_<조합>

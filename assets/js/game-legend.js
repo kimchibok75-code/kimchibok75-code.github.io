@@ -98,9 +98,9 @@ export const gmFx = c => { const g0 = c?.life?.gm || {}, g = g0.crit > 0 ? { ...
 // 2026-12-14 예전 '치명타 확률' 옵션은 치명타 피해로 (값 × GM_CRIT). 가진 요리 · 쌓인 미식 스펙 모두 (gmCritFix = fixLife가 부름)
 export const GM_CRIT = 4, gmNorm = ([k, v, q]) => (k === 'crit' ? ['critD', Math.round(v * GM_CRIT * 1000) / 1000, q] : [k, v, q]);
 export function gmCritFix(l) { const g = l?.gm; if (g && g.crit > 0) { g.critD = Math.round(((g.critD || 0) + g.crit * GM_CRIT) * 1000) / 1000; delete g.crit; } else if (g && 'crit' in g) delete g.crit; if (Array.isArray(l?.ldi)) for (const x of l.ldi) if (Array.isArray(x?.o) && x.o.some(r => r?.[0] === 'crit')) x.o = x.o.map(gmNorm); }
-// 2026-12-15 사용자: 미식 스펙 한계점 — 쌓인 값이 한계점을 넘는 몫은 먹을 때 절반만 쌓임 (이미 쌓인 값은 그대로, 최상 재료 요리 약 9~10번어치)
-export const GM_LIMIT = { atkP: 15, hpP: 15, defP: 15, bossP: 15, goldP: 15, expP: 15, critD: 24, spdP: 10, fishP: 6, farmP: 6, lucky: 1, lxAll: 15, fishSpd: 10, woodSpd: 10, mineSpd: 10, growSpd: 10, furnSpd: 10, accSpd: 10, cookSpd: 10, lootP: 15 };
-export const GM_OVER_K = .5;
+// 2026-12-15 사용자: 미식 스펙 한계점 — 쌓인 값이 한계점을 넘는 몫은 먹을 때 3분의 1만 쌓임 (이미 쌓인 값은 그대로)
+export const GM_LIMIT = { atkP: 50, hpP: 50, defP: 50, bossP: 50, goldP: 50, expP: 50, critD: 50, spdP: 30, fishP: 50, farmP: 50, lucky: 2, lxAll: 50, fishSpd: 50, woodSpd: 50, mineSpd: 50, growSpd: 50, furnSpd: 50, accSpd: 50, cookSpd: 50, lootP: 50 };
+export const GM_OVER_K = 1 / 3;
 export const gmAddOf = (k, b, v) => { const L = GM_LIMIT[k]; if (!L || b + v <= L) return v; const under = Math.max(0, L - b); return under + (v - under) * GM_OVER_K; };
 export function gmEat(c, o) { const g = c.life.gm ||= {}, add = {}; for (const [k, v] of (o || []).map(gmNorm)) if (GOURMET[k]) { const b = g[k] || 0, nv = b + gmAddOf(k, b, v); g[k] = Math.round(nv * 1000) / 1000; add[k] = Math.round((nv - b) * 1000) / 1000; } return add; }
 
