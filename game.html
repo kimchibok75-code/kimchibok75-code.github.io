@@ -1401,12 +1401,13 @@ h1, h2, h3, .display { font-family: var(--font-display); font-weight: 400; lette
 .terms .agree { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; font-weight: 500; line-height: 1.45; } .terms .agree span { display: grid; gap: 3px; } .terms .agree span b { font-weight: 800; } .terms .agree span small { font-size: calc(12.5px * var(--fs)); color: #6b5a3a; line-height: 1.5; }
 .terms .agree input { order: 2; width: 20px; height: 20px; margin: 0; }   /* 2026-12-04 사용자: 체크 박스는 오른쪽 */
 .tTxtL { display: grid; gap: 5px; font-size: calc(13px * var(--fs)); } .tTxt { font: inherit; font-size: 16px; padding: 9px 11px; border-radius: 10px; border: 1.5px solid #f0c77a; background: #fff; } .tTxt.ok { border-color: var(--leaf); background: #eef8ea; }
-/* 2026-12-15 같은 IP 계정 안내 */ #ipGate { position: fixed; inset: 0; z-index: 9998; display: grid; place-items: center; padding: 16px; background: rgba(20, 24, 18, .78); font-family: "IBM Plex Sans KR", sans-serif; }
-#ipGate[hidden] { display: none; } #ipGate .ip-card { width: min(560px, 100%); max-height: calc(100dvh - 32px); overflow: auto; background: #fffdf6; color: #2b1f14; border-radius: 18px; padding: 24px 22px; display: grid; gap: 14px; box-shadow: 0 10px 40px rgba(0,0,0,.4); border: 3px solid #2b1f14; }
-#ipGate h2 { margin: 0; font-size: 22px; text-align: center; color: #b0421b; } #ipGate .ip-body { display: grid; gap: 10px; background: #fff7e6; border-radius: 12px; padding: 14px 16px; }
-#ipGate .ip-body p { margin: 0; font-size: 15px; line-height: 1.6; } #ipGate .ip-lead { font-weight: 800; } #ipGate .ip-warn { background: #fde8e1; border-left: 4px solid #d6542b; padding: 9px 11px; border-radius: 8px; font-weight: 700; }
-#ipGate .ip-l { display: grid; gap: 8px; font-size: 14.5px; } #ipGate .ip-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; } #ipGate #ipTxt { font-size: 17px; padding: 11px 13px; border: 2px solid #2b1f14; border-radius: 10px; min-width: 0; } #ipGate #ipGo { min-height: 48px; min-width: 88px; font-size: 16px; } #ipGate .err:empty { display: none; }
-@media (max-width: 760px) { #ipGate { padding: 10px; } #ipGate .ip-card { padding: 18px 14px; } #ipGate h2 { font-size: 19px; } #ipGate .ip-body p { font-size: 14px; } }
+/* 2026-12-15 같은 IP 계정 안내 */ :is(#ipGate, #rwGate) { position: fixed; inset: 0; z-index: 9998; display: grid; place-items: center; padding: 16px; background: rgba(20, 24, 18, .78); font-family: "IBM Plex Sans KR", sans-serif; }
+:is(#ipGate, #rwGate)[hidden] { display: none; } :is(#ipGate, #rwGate) .ip-card { width: min(560px, 100%); max-height: calc(100dvh - 32px); overflow: auto; background: #fffdf6; color: #2b1f14; border-radius: 18px; padding: 24px 22px; display: grid; gap: 14px; box-shadow: 0 10px 40px rgba(0,0,0,.4); border: 3px solid #2b1f14; }
+:is(#ipGate, #rwGate) h2 { margin: 0; font-size: 22px; text-align: center; color: #b0421b; } :is(#ipGate, #rwGate) .ip-body { display: grid; gap: 10px; background: #fff7e6; border-radius: 12px; padding: 14px 16px; }
+:is(#ipGate, #rwGate) .ip-body p { margin: 0; font-size: 15px; line-height: 1.6; } :is(#ipGate, #rwGate) .ip-lead { font-weight: 800; } :is(#ipGate, #rwGate) .ip-warn { background: #fde8e1; border-left: 4px solid #d6542b; padding: 9px 11px; border-radius: 8px; font-weight: 700; }
+:is(#ipGate, #rwGate) .ip-l { display: grid; gap: 8px; font-size: 14.5px; } :is(#ipGate, #rwGate) .ip-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; } :is(#ipGate, #rwGate) #ipTxt { font-size: 17px; padding: 11px 13px; border: 2px solid #2b1f14; border-radius: 10px; min-width: 0; } :is(#ipGate, #rwGate) #ipGo { min-height: 48px; min-width: 88px; font-size: 16px; } :is(#ipGate, #rwGate) .err:empty { display: none; }
+@media (max-width: 760px) { :is(#ipGate, #rwGate) { padding: 10px; } :is(#ipGate, #rwGate) .ip-card { padding: 18px 14px; } :is(#ipGate, #rwGate) h2 { font-size: 19px; } :is(#ipGate, #rwGate) .ip-body p { font-size: 14px; } }
+#ipGate { z-index: 9997; } #rwGate .ip-warn { font-size: 16px; } #rwGate .rw-go { width: 100%; min-height: 50px; font-size: 17px; }
 #termsGate { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; padding: 16px; background: rgba(20, 24, 18, .78); }
 /* 2026-12-04 사용자: 글씨 크게 · 휴대폰은 화면 가득 */ #termsGate .tg-card { width: min(620px, 100%); padding: 24px 22px; gap: 14px; } #termsGate h2 { font-size: 24px !important; } #termsGate .tg-sub { font-size: 15px; line-height: 1.5; }
 #termsGate .terms { gap: 10px; padding: 14px; } #termsGate .terms .agree { padding: 13px 14px; } #termsGate .terms .agree span b { font-size: 17px; } #termsGate .terms .agree span small { font-size: 14.5px; line-height: 1.55; } #termsGate .terms .agree input { width: 26px; height: 26px; }
@@ -2529,6 +2530,21 @@ body.saunaing #raidBox .rb-bar, body.saunaing #raidMin { display: none !importan
 .adm-empty { text-align: center; color: var(--ink-soft); padding: 22px 0; margin: 0; }
 .adm-seg { display: flex; gap: 6px; align-items: center; margin-bottom: 8px; } .adm-seg button { font: inherit; font-size: calc(13px * var(--fs)); padding: 6px 12px; border-radius: 99px; border: 1.5px solid var(--line); background: #fff; cursor: pointer; }
 .adm-seg button[aria-pressed="true"] { background: var(--bc, #6c4fc2); color: #fff; border-color: transparent; }
+/* 2026-12-15 관리자 화면 리뉴얼 */
+.adm-subs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; padding-bottom: 8px; border-bottom: 1.5px dashed var(--line); }
+.adm-subs button { font: inherit; font-weight: 800; font-size: calc(13px * var(--fs)); padding: 7px 12px; border-radius: 10px; border: 1.5px solid var(--line); background: #fff; cursor: pointer; display: inline-flex; gap: 5px; align-items: center; }
+.adm-subs button[aria-pressed="true"] { background: #2b1f14; color: #fff; border-color: #2b1f14; } .adm-subs button i { font-style: normal; background: #e02424; color: #fff; border-radius: 99px; padding: 0 6px; font-size: .85em; }
+.adm-hero { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; } .adm-hero > div { background: #fff; border: 1.5px solid var(--line); border-radius: 12px; padding: 10px; display: grid; gap: 2px; text-align: center; }
+.adm-hero b { font-size: calc(20px * var(--fs)); } .adm-hero small { color: var(--muted, #776); font-size: calc(12px * var(--fs)); } .adm-hero .warn { background: #fde8e1; border-color: #d6542b; }
+.adm-todos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+.adm-todo { font: inherit; text-align: left; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 8px; align-items: center; padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; cursor: pointer; }
+.adm-todo .adm-ti { grid-row: span 2; font-size: 24px; } .adm-todo b { font-size: calc(20px * var(--fs)); line-height: 1; } .adm-todo > span:not(.adm-ti) { font-weight: 800; font-size: calc(13px * var(--fs)); grid-column: 2; } .adm-todo small { grid-column: 1 / -1; color: var(--muted, #776); font-size: calc(11.5px * var(--fs)); margin-top: 4px; }
+.adm-todo { grid-template-areas: "i n" "i k" "s s"; } .adm-todo .adm-ti { grid-area: i; } .adm-todo b { grid-area: n; } .adm-todo > span:not(.adm-ti) { grid-area: k; } .adm-todo small { grid-area: s; }
+.adm-todo.on { border-color: #e02424; background: #fff4f1; } .adm-todo.on b { color: #c0392b; }
+.adm-quick { display: flex; flex-wrap: wrap; gap: 6px; }
+.rk-card .rk-in { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; } .rk-card .rk-in summary { cursor: pointer; font-size: calc(13px * var(--fs)); }
+.rk-how { font-style: normal; font-size: .82em; font-weight: 800; padding: 0 6px; border-radius: 6px; background: #eee; } .rk-how.high, .rk-how.low { background: #fde8e1; color: #b0421b; } .rk-how.link { background: #e6eefc; color: #2f5fb3; }
+@media (max-width: 760px) { .adm-hero, .adm-todos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .adm-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .adm-cols .adm-card + .adm-card { margin-top: 0; }
 @media (max-width: 600px) { .adm-cols { grid-template-columns: 1fr; } }
 .adm-h { margin: 0 0 4px; font-size: calc(14px * var(--fs)); display: flex; align-items: center; gap: 6px; } .adm-h small { color: var(--ink-soft); font-weight: 600; }
@@ -22691,6 +22707,11 @@ const nickChecks = nickRule;
 const TERMS_VER = '2026-12-04';   // 2026-12-04 최초 동의 (예전 '2026-11-18')
 const termsOk = box => { const t = box.querySelector('.tTxt'), ok = t.value.trim() === '동의합니다'; t.classList.toggle('ok', ok); return box.querySelector('.tA').checked && box.querySelector('.tB').checked && box.querySelector('.tC').checked && ok; };
 // 2026-12-15 사용자: 같은 IP에서 접속한 다른 계정이 있으면 안내 (거래는 막지 않음, 닫기 없음, ‘동의합니다’를 입력해야 확인)
+function rwGateShow() {   // 2026-12-15 관리자가 검토 대기에서 '경고'를 누른 사람: 확인해야 닫힘 (life.rwarn {at, msg, ok})
+  const W = me.life?.rwarn; if (!W || W.ok) return; const G = $('#rwGate'); if (!G || !G.hidden) return;
+  $('#rwMsg').textContent = W.msg || ''; $('#rwAt').textContent = new Date(W.at).toLocaleString('ko-KR', { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' }); G.hidden = false;
+  const go = $('#rwGo'); go.disabled = false; go.onclick = async () => { go.disabled = true; try { await api('/api/rwarn/ok', {}); if (me.life.rwarn) me.life.rwarn.ok = Date.now(); G.hidden = true; } catch (x) { $('#rwErr').textContent = x.message || '다시 시도해 주세요'; go.disabled = false; } };
+}
 function ipGateShow() {
   const G = $('#ipGate'); if (!G || !G.hidden) return; G.hidden = false;
   const inp = $('#ipTxt'), go = $('#ipGo'), err = $('#ipErr'), ok = () => inp.value.trim() === '동의합니다';
@@ -22982,6 +23003,7 @@ setInterval(sendSeen, 120e3); document.addEventListener('visibilitychange', () =
 let liveT = null;
 function enterTown(first) {
   if (!me.terms) termsGateShow();   // 2026-12-04 최초 동의
+  rwGateShow();   /* 2026-12-15 관리자 경고 (몰아주기) */
   if (first?.ipw) ipGateShow(); else if (!first) api('/api/me').then(j => { if (j?.ipw) ipGateShow(); }).catch(() => {});   /* 2026-12-15 같은 IP 계정 안내 (로그인으로 들어오면 내 정보를 한 번 더 물어봄) */
   if (CL_OPEN) api('/api/claude').then(j => { CLD.on = !!j?.on; }).catch(() => {});   // 2026-11-25 🌱 클로드 켜짐 여부
   bgm('town');   // first: 방금 받은 /api/me 결과 (자리 비운 동안 결과가 들어 있을 수 있음)
@@ -25736,7 +25758,10 @@ function openBlocks() {
 
 // ───────── 관리자 화면 (2026-11-20 새로 정리): 🚨 의심 · 📮 신고 · 👤 사람 · 💬 채팅 · 🛠️ 운영(점검·공지·사본) · 🧪 치트 ─────────
 const fmtT = t => new Date(t).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-const ADM = { tab: 'ops', done: false, chat: null, user: null, flags: null, reports: null, ov: null, cnt: { reports: 0, flags: 0 }, q: { nick: '', text: '', who: '' }, msg: '' };
+const ADM = { tab: 'home', done: false, chat: null, user: null, flags: null, reports: null, risk: null, riskAll: false, ov: null, cnt: { reports: 0, flags: 0, risk: 0 }, q: { nick: '', text: '', who: '' }, msg: '', sub: { safety: 'risk', stats: 'econ' } };
+// 2026-12-15 사용자: 관리자 화면 리뉴얼 = 큰 탭 6개 (홈 · 안전 · 사람 · 운영 · 통계 · 오류) + 안전 · 통계 안에 작은 탭. 예전 탭 이름(flags · reports · econ …)으로 열어도 알맞은 큰 탭의 작은 탭으로 감
+const ADM_SUB = { safety: [['risk', '⚖️ 검토 대기'], ['reports', '📮 신고'], ['flags', '🧾 기타 신호'], ['chat', '💬 채팅 기록']], stats: [['econ', '📊 경제'], ['resale', '⚖️ 되팔기'], ['craft', '🍳 제작'], ['dev', '📱 기기']] };
+const ADM_TOP = Object.fromEntries(Object.entries(ADM_SUB).flatMap(([t, L]) => L.map(([k]) => [k, t])));
 const ADM_B = { id: 'admin', icon: '🛡️', name: '관리자 화면' };
 // 의심 종류 (서버 guard.js의 k)
 const FLAG_K = { 'hunt-kill': '🗡️ 불가능한 사냥', 'multi-ip': '🌐 같은 IP', 'multi-dev': '📱 같은 기기', 'fast-exp': '⚡ 빠른 성장', 'fast-gold': '💰 빠른 돈', 'bot-hours': '🤖 쉬지 않음', 'bot-repeat': '🔁 같은 일 반복',
@@ -25744,12 +25769,13 @@ const FLAG_K = { 'hunt-kill': '🗡️ 불가능한 사냥', 'multi-ip': '🌐 �
 const daysAgo = t => { const d = Math.floor((Date.now() - t) / 864e5); return d < 1 ? '오늘' : `${d}일 전`; };
 function admBadge(c) {
   if (c) ADM.cnt = c; const b = $('#admBtn'); if (!b) return;
-  const n = (ADM.cnt.flags || 0) + (ADM.cnt.reports || 0); if (n) b.dataset.n = n > 99 ? '99+' : n; else delete b.dataset.n;
+  const n = (ADM.cnt.risk || 0) + (ADM.cnt.reports || 0); if (n) b.dataset.n = n > 99 ? '99+' : n; else delete b.dataset.n;   /* 2026-12-15 숫자 = 검토 대기 + 신고 (기타 신호는 빼고) */
 }
-$('#admBtn').onclick = () => openAdmin(ADM.cnt.flags ? 'flags' : ADM.cnt.reports ? 'reports' : ADM.tab === 'cheat' && !DEVB() ? 'ops' : ADM.tab);
+$('#admBtn').onclick = () => openAdmin('home');
 async function admLoad(tab) {   // 탭마다 필요한 것을 서버에서 읽음
-  if (!ADM.ov || tab === 'ops' || tab === 'flags' || tab === 'reports') ADM.ov = await api('/api/admin/overview').catch(() => ADM.ov);
-  if (ADM.ov) admBadge({ reports: ADM.ov.reports, flags: ADM.ov.flags });
+  if (!ADM.ov || tab === 'home' || tab === 'ops' || tab === 'flags' || tab === 'reports' || tab === 'risk') ADM.ov = await api('/api/admin/overview').catch(() => ADM.ov);
+  if (ADM.ov) admBadge({ reports: ADM.ov.reports, flags: ADM.ov.flags, risk: ADM.ov.risk || 0 });
+  if (tab === 'risk') ADM.risk = await api(`/api/admin/risk${ADM.riskAll ? '?all=1' : ''}`);   // 2026-12-15 부정 거래 검토 대기
   if (tab === 'flags') ADM.flags = await api('/api/admin/flags');
   if (tab === 'reports') ADM.reports = (await api(`/api/admin/reports${ADM.done ? '?done=1' : ''}`)).reports;
   if (tab === 'errs') ADM.errs = (await api('/api/admin/errors')).list;
@@ -25764,17 +25790,20 @@ async function admFind(q) {   // q: 닉네임 또는 {id}
   ADM.user = await api(q.id ? `/api/admin/user?id=${q.id}` : `/api/admin/user?nick=${encodeURIComponent(q)}`); ADM.q.who = ADM.user.user.nick; return openAdmin('user', true);
 }
 async function openAdmin(tab = ADM.tab, keep) {
-  ADM.tab = tab; S.btab.admin = tab;
-  if (!keep) { openModal(bsWrap(ADM_B, { tag: '불러오는 중…', body: '<p class="muted" style="text-align:center;padding:24px 0">불러오는 중…</p>' })); try { await admLoad(tab); } catch (x) { toastErr(x); } }
+  if (ADM_TOP[tab]) { ADM.sub[ADM_TOP[tab]] = tab; tab = ADM_TOP[tab]; }   /* 예전 탭 이름 → 큰 탭 + 작은 탭 */
+  if (!['home', 'safety', 'user', 'ops', 'stats', 'errs', 'cheat'].includes(tab)) tab = 'home';
+  ADM.tab = tab; S.btab.admin = tab; const view = ADM_SUB[tab] ? ADM.sub[tab] : tab;
+  if (!keep) { openModal(bsWrap(ADM_B, { tag: '불러오는 중…', body: '<p class="muted" style="text-align:center;padding:24px 0">불러오는 중…</p>' })); try { await admLoad(view); } catch (x) { toastErr(x); } }
   reopen = () => openAdmin(S.btab.admin, S.btab.admin === tab);   // 탭을 바꾸면 그 탭 내용을 새로 읽음 · 2026-12-02 제보(본 서버 관리자 화면 깜빡임): 같은 탭을 다시 그릴 땐 다시 읽지 않음 ('불러오는 중…'이 계속 번쩍였음)
   const o = ADM.ov, c = ADM.cnt;
-  const tabs = [['ops', o?.maint?.on ? '🔒 운영' : '🛠️ 운영'], ['flags', '🚨 의심', c.flags], ['reports', '📮 신고', c.reports], ['user', '👤 사람'], ['chat', '💬 채팅'], ['errs', '🐞 오류', ADM.ov?.errs || 0], ['econ', '📊 경제'], ['resale', '⚖️ 되팔기'], ['craft', '🍳 제작'], ['dev', '📱 기기'],   /* 2026-11-24 사용자: 운영이 맨 왼쪽 · 처음 열면 운영 */ ...(DEVB() ? [['cheat', '🧪 치트']] : [])];   // 2026-11-20 치트는 테스트 계정에서만
-  if (tab === 'cheat' && !DEVB()) tab = ADM.tab = S.btab.admin = 'ops';
+  const tabs = [['home', '🏠 홈'], ['safety', '🚨 안전', (c.risk || 0) + (c.reports || 0)], ['user', '👤 사람'], ['ops', o?.maint?.on ? '🔒 운영' : '🛠️ 운영'], ['stats', '📊 통계'], ['errs', '🐞 오류', ADM.ov?.errs || 0], ...(DEVB() ? [['cheat', '🧪 치트']] : [])];   // 2026-12-15 리뉴얼: 큰 탭 6개 (치트는 테스트 계정 · 테스트 서버만)
+  if (tab === 'cheat' && !DEVB()) return openAdmin('home', keep);
   const tag = o ? `전체 ${fmtN(o.users)}명 · 오늘 가입 ${o.signups} · 하루 접속 ${o.active}${o.maint?.on ? ' · 🔒 점검 중 (관리자만 접속)' : ''}` : '';
-  const V = ADM_VIEW[tab](), isTest = me.name === TEST_NICK;
+  const V = ADM_VIEW[view](), isTest = me.name === TEST_NICK;
+  const subs = ADM_SUB[tab] ? `<div class="adm-subs">${ADM_SUB[tab].map(([k, n]) => { const cnt = k === 'risk' ? c.risk : k === 'reports' ? c.reports : 0; return `<button data-x="sub:${k}" aria-pressed="${k === view}">${n}${cnt ? `<i>${cnt}</i>` : ''}</button>`; }).join('')}</div>` : '';
   const sw = `<div class="adm-sw"><span>지금 계정: <b>${esc(me.name)}</b>${isTest ? ' (테스트)' : ' · 랭킹에 나와요'}</span><button class="mini main" data-x="switch">${isTest ? `↩️ ${esc(store.get('cbt-token-main') ? '김치복' : '김치복 (다시 로그인)')}으로 돌아가기` : '🧪 테스트 계정으로 전환'}</button></div>`;
-  bsOpen(ADM_B, { tag, tabs, tab, body: sw + V.body, foot: V.foot }, async (x, btn) => { try { if (x === 'switch') return await admSwitch(); await V.on(x, btn, sheet); } catch (err) { toastErr(err); } }, true);
-  if (tab === 'chat') { const l = document.querySelector('#modal .admchat'); if (l) l.scrollTop = l.scrollHeight; }   // 맨 아래(가장 최근)부터 보이게
+  bsOpen(ADM_B, { tag, tabs, tab, body: (tab === 'home' ? sw : '') + subs + V.body, foot: V.foot }, async (x, btn) => { try { if (x === 'switch') return await admSwitch(); if (x.startsWith('sub:')) { const k = x.slice(4); ADM.sub[tab] = k; await admLoad(k); return openAdmin(tab, true); } if (x.startsWith('go:')) return openAdmin(x.slice(3)); await V.on(x, btn, sheet); } catch (err) { toastErr(err); } }, true);
+  if (view === 'chat') { const l = document.querySelector('#modal .admchat'); if (l) l.scrollTop = l.scrollHeight; }   // 맨 아래(가장 최근)부터 보이게
 }
 // 2026-11-20 김치복 ↔ 테스트 계정 바로 전환 (김치복 로그인은 cbt-token-main에 기억해 두고 돌아올 때 씀)
 const TEST_NICK = '테스트';
@@ -25807,6 +25836,52 @@ function perfCard(P) {
     ${P.length ? `<table class="adm-tbl" style="width:100%;font-size:12px;border-collapse:collapse"><tr><th align="left">사람</th><th>1분 처치</th><th>장면</th><th>느림</th><th>기기</th><th>시간</th></tr>${rows}</table>` : '<p class="adm-empty">아직 기록이 없어요 (사냥 화면 5분마다 한 줄)</p>'}</li>`;
 }
 const ADM_VIEW = {
+  home() {   // 2026-12-15 리뉴얼: 한눈에 보기 + 할 일 (누르면 그 탭으로)
+    const o = ADM.ov || {}, c = ADM.cnt || {};
+    const todo = (x, ic, n, sub, k) => `<button class="adm-todo${n ? ' on' : ''}" data-x="go:${x}"><span class="adm-ti">${ic}</span><b>${n || 0}</b><span>${k}</span><small>${sub}</small></button>`;
+    return {
+      body: `<div class="adm-hero"><div><b>${fmtN(o.users || 0)}</b><small>전체 계정</small></div><div><b>${o.active || 0}</b><small>하루 접속</small></div><div><b>${o.signups || 0}</b><small>오늘 가입</small></div><div class="${o.maint?.on ? 'warn' : ''}"><b>${o.maint?.on ? '🔒 점검 중' : '✅ 정상'}</b><small>서버 상태</small></div></div>
+        <h4 class="adm-h">📌 처리할 일</h4>
+        <div class="adm-todos">${todo('risk', '⚖️', c.risk, '치우친 거래 · 같은 IP 거래', '검토 대기')}${todo('reports', '📮', c.reports, '처리 안 한 신고', '신고')}${todo('errs', '🐞', o.errs, '최근 24시간', '오류')}${todo('flags', '🧾', c.flags, '불가능한 사냥 등', '기타 신호')}</div>
+        <h4 class="adm-h">👤 사람 찾기</h4><div class="admform"><input id="aWho" placeholder="닉네임" value="${esc(ADM.q.who)}"><button class="mini main" data-x="find">찾기</button></div>
+        <h4 class="adm-h">🧭 바로 가기</h4><div class="adm-quick"><button class="mini" data-x="go:ops">🛠️ 점검 · 공지 · 이벤트</button><button class="mini" data-x="go:chat">💬 채팅 기록</button><button class="mini" data-x="go:econ">📊 경제</button><button class="mini" data-x="go:dev">📱 기기</button></div>`,
+      async on(x, btn, el) { if (x === 'find') { const v = el.querySelector('#aWho').value.trim(); if (v) await admFind(v); } },
+    };
+  },
+  risk() {   // 2026-12-15 부정 거래 검토 대기 (risk.js): 받는 사람마다 한 장
+    const R = ADM.risk; if (!R) return { body: '<p class="adm-empty">불러오는 중…</p>', on() {} };
+    const ST = { open: ['검토 대기', 'lo'], ok: ['문제없음', ''], warn: ['경고함', 'mid'], claw: ['회수함', 'mid'], tban: ['거래 정지', 'lo'], ban: ['영구 정지', 'lo'] };
+    const HOW = { high: '비싸게 사 줌', low: '싸게 넘김', link: '같은 IP 거래' };
+    const trade = r => `<li><small class="muted">${fmtT(r.at)}</small> ${r.src === 'mk' ? '⚖️ 경매장' : '🧭 길드'} <b>${esc(mkName(r.item))}</b>${r.qty > 1 ? ` ×${fmtN(r.qty)}` : ''} · 🪙 ${fmtN(r.price)}${r.fair ? ` <small>(시세 ${fmtN(r.fair)})</small>` : ''} <i class="rk-how ${r.how}">${HOW[r.how] || ''}</i></li>`;
+    const card = k => { const d = k.data || {}, st = ST[k.status] || ST.open;
+      return `<li class="adm-card rk-card${k.status === 'open' ? ' hot' : ''}"><div class="adm-top">${admUserBtn(k.uid, k.nick)}<small>Lv.${k.lv ?? '-'} · 🪙 ${fmtN(k.gold || 0)}${k.banned ? ' · 차단됨' : ''}${k.trade_until > Date.now() ? ` · 거래 정지 ~${fmtT(k.trade_until)}` : ''}</small><span class="adm-score">점수 ${k.score}</span></div>
+        <div class="cs">${chip(st[0], st[1])}${d.total ? chip(`치우친 가치 🪙 ${fmtN(d.total)}`, 'lo') : ''}${d.total ? chip(`사냥 수입 ${d.hours}시간어치`) : ''}${d.lkN ? chip(`🔗 같은 IP 거래 ${d.lkN}건`, 'mid') : ''}${d.givers >= 2 ? chip(`보낸 사람 ${d.givers}명`, 'mid') : ''}</div>
+        <ul class="rk-in">${(d.in || []).map(e => `<li><details><summary>${e.link ? '🔗 ' : ''}<b>${esc(e.nick)}</b> → 이 사람 · ${e.n}건${e.g ? ` · 🪙 ${fmtN(e.g)}` : ''}</summary><ul class="admlog">${(e.rows || []).map(trade).join('')}</ul></details></li>`).join('')}</ul>
+        ${k.decided_at ? `<small class="muted">결정 ${fmtT(k.decided_at)}${k.note ? ' · ' + esc(k.note) : ''}</small>` : ''}
+        <div class="adm-acts"><button class="mini" data-x="who:${k.uid}">👤 자세히</button>${k.status === 'open' ? `<button class="mini" data-x="ok:${k.uid}">✅ 문제없음</button><button class="mini" data-x="warn:${k.uid}">⚠️ 경고</button><button class="mini" data-x="claw:${k.uid}:${d.total || 0}">↩️ 회수</button><button class="mini" data-x="tban:${k.uid}">⛔ 거래 정지</button><button class="mini danger" data-x="ban:${k.uid}">🚫 영구 정지</button>` : `<button class="mini" data-x="reopen:${k.uid}">↺ 다시 검토</button>${k.trade_until > Date.now() ? `<button class="mini" data-x="untban:${k.uid}">거래 정지 풀기</button>` : ''}`}</div></li>`; };
+    const L = R.list || [], open = L.filter(k => k.status === 'open');
+    return {
+      body: `<div class="adm-info">⚖️ 한 시간마다 지난 30일 거래를 봐요. <b>시세에서 크게 벗어난 거래</b>(1.6배 넘게 비싸게 사거나 절반 아래로 넘김)로 받은 몫이 <b>받은 사람 사냥 수입 30분어치 · 500만 골드</b>를 넘거나, <b>같은 IP · 기기 계정끼리 거래</b>가 하나라도 있으면 여기 쌓여요. 자동으로 막지 않아요 — 보고 정해 주세요. ${itip('점수 = 받은 몫이 수입 몇 시간어치인지 (같은 IP 상대면 ×2) + 보낸 사람 수(2명부터) + 같은 IP 거래 1건에 0.5\n\n✅ 문제없음: 30일 동안 숨김 (새로 많이 받거나 같은 IP 거래가 생기면 다시 올라옴)\n⚠️ 경고: 그 사람에게 경고 창이 떠요 (확인해야 닫힘)\n↩️ 회수: 적은 만큼 골드를 빼요\n⛔ 거래 정지: 경매장 사기 · 팔기 · 길드 의뢰를 못 함 (받기 · 취소는 됨)\n🚫 영구 정지: 로그인 불가\n\n모든 결정은 아래 기록에 남아요')}</div>
+        <div class="adm-seg"><button data-x="all:0" aria-pressed="${!ADM.riskAll}">검토 대기 ${open.length}</button><button data-x="all:1" aria-pressed="${ADM.riskAll}">결정한 것도 보기</button></div>
+        ${L.length ? `<ul class="adm-list">${L.map(card).join('')}</ul>` : '<p class="adm-empty">검토할 거래가 없어요 👍</p>'}
+        <details class="adm-card"><summary><b>📜 최근 결정 기록</b> <small>${(R.log || []).length}</small></summary><ul class="admlog">${(R.log || []).map(l => `<li><small class="muted">${fmtT(l.at)}</small> <b>${esc(l.nick || '#' + l.uid)}</b> · ${esc(l.detail)}</li>`).join('') || '<li class="muted">아직 없어요</li>'}</ul></details>`,
+      foot: bbtn('scan', '🔄 지금 다시 검사', '보통은 한 시간마다 저절로 해요', { wide: true }),
+      async on(x) {
+        const [a, id, v] = x.split(':'), k = L.find(q => q.uid === +id), nm = k?.nick || '';
+        if (a === 'who') return admFind({ id });
+        if (a === 'all') { ADM.riskAll = id === '1'; await admLoad('risk'); return openAdmin('risk', true); }
+        if (a === 'scan') { const j = await api('/api/admin/risk-scan', {}); toast(`검사했어요 (${j.n}명)`); await admLoad('risk'); return openAdmin('risk', true); }
+        const body = { uid: +id, act: a };
+        if (a === 'ok' && !(await ask(`30일 동안 목록에서 숨겨요. 새로 많이 받거나 같은 IP 거래가 생기면 다시 올라와요.`, { title: `${nm}님 문제없음으로 할까요?`, ok: '문제없음' }))) return;
+        if (a === 'warn' && !(await ask('다음에 접속하면 몰아주기 경고 창이 떠요 (확인해야 닫혀요).', { title: `${nm}님에게 경고할까요?`, ok: '경고 보내기' }))) return;
+        if (a === 'claw') { const g = await askNum(`${nm}님 골드에서 뺄 금액 (받은 치우친 몫 ${fmtN(+v || 0)} G)`, { title: '↩️ 골드 회수', ok: '회수', value: +v || '', min: 1 }); if (g == null) return; body.gold = g; }
+        if (a === 'tban') { const d = await askNum(`${nm}님이 경매장 · 길드 거래를 못 하는 날 수 (받기 · 취소는 돼요)`, { title: '⛔ 거래 정지', ok: '정지', value: 7, min: 1, max: 365 }); if (d == null) return; body.days = d; }
+        if (a === 'ban' && !(await ask('로그인할 수 없게 돼요. 사람 찾기에서 풀 수 있어요.', { title: `${nm}님을 영구 정지할까요?`, ok: '영구 정지', danger: true }))) return;
+        const j = await api('/api/admin/risk/act', body); toast(`처리했어요 · ${j.detail}`);
+        await admLoad('risk'); openAdmin('risk', true);
+      },
+    };
+  },
   dev() {   // 2026-12-08 사용자: PC · 휴대폰 비율
     const D = ADM.dev; if (!D) return { body: '<p class="adm-empty">불러오는 중…</p>', on() {} };
     const pct = (a, b) => (a + b ? Math.round(a / (a + b) * 100) : 0), hr = s => (s / 3600).toFixed(1) + '시간', dd = d => { const x = new Date(d * 864e5); return (x.getUTCMonth() + 1) + '/' + x.getUTCDate(); };
@@ -25886,11 +25961,13 @@ const ADM_VIEW = {
     const U = ADM.user, u = U?.user;
     const card = !u ? '<p class="adm-empty">닉네임을 넣고 찾아 주세요. 의심·신고 목록에서 이름을 눌러도 와요.</p>' : `<div class="adm-card">
         <div class="adm-top"><b class="adm-big">${esc(u.nick)}</b><small>#${u.id} · Lv.${u.lv ?? '-'} · 🪙 ${fmtN(u.gold || 0)}</small></div>
-        <div class="cs">${chip(`가입 ${fmtT(u.created_at)}`)}${chip(`마지막 로그인 ${u.last_login ? fmtT(u.last_login) : '-'}`)}${chip(`경고(7일) ${u.warns}`, u.warns ? 'mid' : '')}${chip(`신고 ${u.reports}`, u.reports ? 'lo' : '')}${chip(`IP ${u.ips} · 기기 ${u.devs}`)}${u.mute_until > Date.now() ? chip(`채팅 금지 ~${fmtT(u.mute_until)}`, 'lo') : ''}${u.banned ? chip('영구 차단됨', 'lo') : ''}</div>
-        <div class="adm-acts"><button class="mini" data-x="mute:10">10분 조용</button><button class="mini" data-x="mute:60">1시간</button><button class="mini" data-x="mute:1440">24시간</button><button class="mini" data-x="mute:0">조용 풀기</button><button class="mini" data-x="kick">내보내기</button><button class="mini" data-x="temp">🔑 임시 비밀번호</button><button class="mini danger" data-x="ban">${u.banned ? '차단 풀기' : '영구 차단'}</button></div></div>
+        <div class="cs">${chip(`가입 ${fmtT(u.created_at)}`)}${chip(`마지막 로그인 ${u.last_login ? fmtT(u.last_login) : '-'}`)}${chip(`경고(7일) ${u.warns}`, u.warns ? 'mid' : '')}${chip(`신고 ${u.reports}`, u.reports ? 'lo' : '')}${chip(`IP ${u.ips} · 기기 ${u.devs}`)}${u.mute_until > Date.now() ? chip(`채팅 금지 ~${fmtT(u.mute_until)}`, 'lo') : ''}${u.trade_until > Date.now() ? chip(`⛔ 거래 정지 ~${fmtT(u.trade_until)}`, 'lo') : ''}${u.banned ? chip('영구 차단됨', 'lo') : ''}</div>
+        <div class="adm-acts"><button class="mini" data-x="mute:10">10분 조용</button><button class="mini" data-x="mute:60">1시간</button><button class="mini" data-x="mute:1440">24시간</button><button class="mini" data-x="mute:0">조용 풀기</button><button class="mini" data-x="kick">내보내기</button><button class="mini" data-x="temp">🔑 임시 비밀번호</button>${u.trade_until > Date.now() ? '<button class="mini" data-x="tban:0">거래 정지 풀기</button>' : '<button class="mini" data-x="tban:7">⛔ 거래 정지</button>'}<button class="mini danger" data-x="ban">${u.banned ? '차단 풀기' : '영구 차단'}</button></div></div>
       <div class="adm-cols">
         <div class="adm-card"><h4 class="adm-h">🔗 같은 IP·기기 계정 <small>${U.links.length}</small></h4>${U.links.length ? `<ul class="adm-mini">${U.links.map(l => `<li>${admUserBtn(l.id, l.nick)}<small>Lv.${l.lv ?? '-'} · ${String(l.kinds).split(',').map(k => (k === 'ip' ? 'IP' : '기기')).join('·')}${l.banned ? ' · 차단' : ''}</small></li>`).join('')}</ul>` : '<p class="muted">없어요</p>'}
-          <h4 class="adm-h">🚨 의심 <small>${U.flags.length}</small></h4>${U.flags.length ? `<ul class="adm-mini">${U.flags.map(f => `<li><span><b>${FLAG_K[f.k] || esc(f.k)}</b> <small>${esc(f.why)}</small></span></li>`).join('')}</ul>` : '<p class="muted">없어요</p>'}</div>
+          <h4 class="adm-h">⚖️ 거래 검토 ${U.risk ? `<small>점수 ${U.risk.score}</small>` : ''}</h4>${U.risk ? `<p class="muted" style="margin:0">${U.risk.data?.total ? `치우친 가치 🪙 ${fmtN(U.risk.data.total)} · ` : ''}${U.risk.data?.lkN ? `같은 IP 거래 ${U.risk.data.lkN}건 · ` : ''}<button class="mini" data-x="go:risk">검토 대기로</button></p>` : '<p class="muted">없어요</p>'}
+          ${U.rlog?.length ? `<ul class="adm-mini">${U.rlog.map(l => `<li><span><small>${fmtT(l.at)}</small> ${esc(l.detail)}</span></li>`).join('')}</ul>` : ''}
+          <h4 class="adm-h">🧾 기타 신호 <small>${U.flags.length}</small></h4>${U.flags.length ? `<ul class="adm-mini">${U.flags.map(f => `<li><span><b>${FLAG_K[f.k] || esc(f.k)}</b> <small>${esc(f.why)}</small></span></li>`).join('')}</ul>` : '<p class="muted">없어요</p>'}</div>
         <div class="adm-card"><h4 class="adm-h">📸 되돌리기 사본 ${itip('매일 새벽 4시에 캐릭터를 통째로 저장해요 (7일 보관).\n되돌리면 레벨·골드·장비·가방·생활 기록이 그때로 돌아가요.\n되돌리기 전 모습도 사본으로 남아서 다시 되돌릴 수 있어요.')}</h4>
           ${U.snaps.length ? `<ul class="adm-mini">${U.snaps.map(s => `<li><span><b>${esc(s.day)}</b> <small>Lv.${s.lv} · 🪙 ${fmtN(s.gold)}</small></span><button class="mini" data-x="restore:${esc(s.day)}">되돌리기</button></li>`).join('')}</ul>` : '<p class="muted">아직 사본이 없어요</p>'}</div>
       </div>`;
@@ -25907,6 +25984,8 @@ const ADM_VIEW = {
         }
         if (a === 'restore') { const day = x.slice(8); if (!(await ask(`${u.nick}님의 캐릭터를 「${day}」 사본으로 되돌려요. 그 사람은 마을에서 잠깐 나가져요.`, { title: '이 계정을 되돌릴까요?', ok: '되돌리기', danger: true }))) return; await api('/api/admin/restore', { id: u.id, day }); toast('되돌렸어요'); }
         if (a === 'mute') await api('/api/admin/mute', { id: u.id, min: +v });
+        if (a === 'tban') { let d = 0; if (+v) { d = await askNum(`${u.nick}님이 경매장 · 길드 거래를 못 하는 날 수 (받기 · 취소는 돼요)`, { title: '⛔ 거래 정지', ok: '정지', value: 7, min: 1, max: 365 }); if (d == null) return; } await api('/api/admin/tradeban', { id: u.id, days: d }); }   /* 2026-12-15 */
+        if (a === 'go') return openAdmin(v);
         if (a === 'kick') await api('/api/admin/kick', { id: u.id });
         if (a === 'ban') { if (!u.banned && !(await ask('나중에 풀 수 있어요.', { title: `${u.nick}님을 영구 차단할까요?`, ok: '차단', danger: true }))) return; await api('/api/admin/ban', { id: u.id, on: !u.banned }); }
         if (a !== 'restore') toast('처리했어요');
@@ -27163,6 +27242,11 @@ showAuth('login');
   setTimeout(bootDone, 25e3);   // 혹시 멈춰도 25초 뒤에는 걷음
 }
 </script>
+<div id="rwGate" hidden role="alertdialog" aria-modal="true" aria-labelledby="rwTitle"><div class="ip-card"><h2 id="rwTitle">⚠️ 운영진 경고</h2>
+  <div class="ip-body"><p class="ip-lead">거래 기록을 확인한 결과, 아래 내용으로 경고를 드려요. <small class="muted">(<span id="rwAt"></span>)</small></p>
+    <p class="ip-warn" id="rwMsg"></p>
+    <p>치복 온라인은 다 함께 즐기고 소통하기 위해 만들어진 작은 팬 게임이에요. 같은 일이 다시 확인되면 <b>거래 정지나 이용 정지</b> 등 더 무거운 제재가 이루어질 수 있어요.</p></div>
+  <button type="button" class="btn main rw-go" id="rwGo">확인했어요</button><p class="err" id="rwErr" role="alert"></p></div></div>
 <div id="ipGate" hidden role="dialog" aria-modal="true" aria-labelledby="ipTitle"><div class="ip-card"><h2 id="ipTitle">⚠️ 동일 IP 접속 계정 안내</h2>
   <div class="ip-body"><p class="ip-lead">현재 계정과 동일한 IP에서 접속한 다른 계정이 확인되었어요.</p>
     <p>치복 온라인은 순위나 보상을 두고 경쟁하기보다는, <b>다 함께 즐기고 소통하기 위해 만들어진 작은 팬 게임</b>이에요.</p>

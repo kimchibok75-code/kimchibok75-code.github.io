@@ -50,6 +50,7 @@ import { LDG_SWEEP } from '../../assets/js/game-rules.js';   // 2026-12-14 전�
 import { maintGet, maintSet, MAINT_MSG } from './maint.js';
 import { lifeEcon, econDue, econList, craftStat } from './econ.js';   // 2026-11-27 생활 경제 지표 (3시간마다)
 import { track, bumpReject, scan, snapAll, restore, groups, hash as gHash, devOf } from './guard.js';
+import { riskScan, riskList, riskAct } from './risk.js';   // 2026-12-15 부정 거래 검토
 export { Raid };
 export { Quiz, Jump };
 import { NumRush } from './nrush.js';
@@ -137,6 +138,7 @@ export default {
         env.DB.prepare('DELETE FROM ccu WHERE at < ?').bind(t - 90 * d),   // 2026-11-25 동시 접속 기록 90일   // 2026-11-21 오류 기록 14일
       ]).catch(() => {}));
       ctx.waitUntil(scan(env).catch(e => console.error('scan', e?.stack || e)));   // 2026-11-20 어뷰징 감시 (한 시간마다)
+      ctx.waitUntil(riskScan(env).catch(e => console.error('risk', e?.stack || e)));   // 2026-12-15 치우친 거래 검토 (한 시간마다)
       if (new Date(t + 9 * 3600e3).getUTCHours() === 4) ctx.waitUntil(snapAll(env, dayKey(t)).catch(e => console.error('snap', e?.stack || e))); ctx.waitUntil(econDay(env, dayKey(t)).catch(e => console.error('econ', e?.stack || e)));   // 매일 새벽 4시 캐릭터 사본
     }
   },
@@ -324,7 +326,7 @@ async function route(req, env, url, timing, ctx) {
   if (s.user.nick === BOT.nick && (tradeRoute || /^\/api\/(market|guild)/.test(p))) fail(403, '클로드AI는 경매장 · 모험가 길드를 쓰지 않아요');   // 2026-12-04
   if (m === 'POST' && g && !tradeRoute && !VER_FREE.has(p) && !/^(localhost|127\.0\.0\.1)$/.test(url.hostname) && !(await verOk(req))) return json({ error: '게임이 새로 바뀌었어요. 새로 고침할게요', ver: VER.cur, old: 1 }, 426);   // 2026-11-28 예전 화면 막기
   if (m === 'POST' && g) { const b = await readBody(req); if (b && typeof b === 'object') { for (const k of Object.keys(b)) if (k[0] === '_') delete b[k]; b._dev = String(req.headers.get('X-Dev') || '').slice(0, 64); if (b.hk && typeof b.hk === 'object') b.hk.dev = b._dev; if (/^(localhost|127\.0\.0\.1)$/.test(url.hostname)) b._local = 1; }   // 2026-11-21 _로 시작하는 값은 서버 안에서만 씀 (예: 분수 _o를 보내 잭팟을 고르는 것 막기) · 2026-11-23 _local = 이 컴퓨터 테스트 서버
-    try { return await play(env, s.user, (c, at, out) => { statIn(c, b.st); jailCheck(c, p, at); if (PRO_PATH.test(tradeRoute ? '/api/market/' + tradeRoute[2] : p) && !c._adm && !proOk(c)) fail(400, proTxt(c)); return g(c, b, at, out, env, s.user, ctx); }, b.pu && typeof b.pu === 'object' ? b.pu : null, b.hk && typeof b.hk === 'object' ? (b._local ? b.hk : { k: b.hk.k, ...(typeof b.hk.id === 'string' && /^[a-f0-9-]{36}$/.test(b.hk.id) && Number.isSafeInteger(b.hk.start) && { id: b.hk.id, start: b.hk.start }), dev: b._dev, cov: Math.max(0, Math.min(3600, +b.hk.cov || 0)), ...(Array.isArray(b.hk.fp) && { fp: b.hk.fp.slice(0, 4).map(v => +v || 0) }), ...(b.hk.b > 0 && { b: Math.min(12, Math.floor(+b.hk.b) || 0), bk: b.hk.bk && typeof b.hk.bk === 'object' ? b.hk.bk : null }) }) : null, timing); } catch (e) {   /* hk.ex(3배속 시계)는 이 컴퓨터 테스트 서버만 */ if (e instanceof HttpError && e.status === 400) await bumpReject(env, s.user.id); throw e; } }
+    try { return await play(env, s.user, (c, at, out) => { statIn(c, b.st); jailCheck(c, p, at); if (PRO_PATH.test(tradeRoute ? '/api/market/' + tradeRoute[2] : p) && !c._adm) { if (!proOk(c)) fail(400, proTxt(c)); if ((s.user.trade_until || 0) > at) fail(403, `거래가 정지된 계정이에요 (${kTime(s.user.trade_until)}까지). 받기 · 취소는 할 수 있어요`); }   /* 2026-12-15 부정 거래 조치 */ return g(c, b, at, out, env, s.user, ctx); }, b.pu && typeof b.pu === 'object' ? b.pu : null, b.hk && typeof b.hk === 'object' ? (b._local ? b.hk : { k: b.hk.k, ...(typeof b.hk.id === 'string' && /^[a-f0-9-]{36}$/.test(b.hk.id) && Number.isSafeInteger(b.hk.start) && { id: b.hk.id, start: b.hk.start }), dev: b._dev, cov: Math.max(0, Math.min(3600, +b.hk.cov || 0)), ...(Array.isArray(b.hk.fp) && { fp: b.hk.fp.slice(0, 4).map(v => +v || 0) }), ...(b.hk.b > 0 && { b: Math.min(12, Math.floor(+b.hk.b) || 0), bk: b.hk.bk && typeof b.hk.bk === 'object' ? b.hk.bk : null }) }) : null, timing); } catch (e) {   /* hk.ex(3배속 시계)는 이 컴퓨터 테스트 서버만 */ if (e instanceof HttpError && e.status === 400) await bumpReject(env, s.user.id); throw e; } }
   if (m === 'POST' && p === '/api/password') return changePw(req, env, s);
   if (m === 'POST' && p === '/api/nick') return changeNick(req, env, s);
   if (m === 'POST' && p === '/api/recovery-code') return newRecovery(req, env, s.user);
@@ -1891,6 +1893,7 @@ const GAME = {
     if (b.aup !== undefined) { if (!b.aup || typeof b.aup !== 'object') fail(400, '잘못된 값이에요'); const A = {}; for (const k of ['farm', 'tree', 'rock', 'fish', 'sea', 'cafe']) if (b.aup[k]) A[k] = 1; U.aup = A; }
     return { uset: U };
   },
+  '/api/rwarn/ok'(c, b, at) { if (c.life.rwarn && !c.life.rwarn.ok) c.life.rwarn.ok = at; return { log: ['rwarn-ok', '부정 거래 경고 확인'] }; },   // 2026-12-15 관리자 경고를 읽고 확인
   async '/api/ipwarn'(c, b, at, out, env, user) {   // 2026-12-15 같은 IP 계정 안내 동의
     if (String(b.txt || '').trim() !== '동의합니다') fail(400, '‘동의합니다’를 입력해 주세요');
     const ids = await ipLinks(env, user.id); c.life.ipAg = { ids, at };
@@ -2789,11 +2792,12 @@ async function modsOrder(req, env, user) {
 
 // 관리자 버튼 숫자: 처리 안 한 신고 · 의심 계정
 async function admCounts(env) {
-  const t = now(), [r, f, e] = await env.DB.batch([
+  const t = now(), [r, f, e, k] = await env.DB.batch([
     env.DB.prepare('SELECT COUNT(DISTINCT target_id) AS n FROM reports WHERE done = 0'),
     env.DB.prepare('SELECT COUNT(DISTINCT user_id) AS n FROM flags WHERE ok_until < ?').bind(t),
-    env.DB.prepare('SELECT COUNT(*) AS n FROM errlog WHERE last_at > ?').bind(t - 864e5)]);
-  return { reports: r.results[0].n, flags: f.results[0].n, errs: e.results[0].n };
+    env.DB.prepare('SELECT COUNT(*) AS n FROM errlog WHERE last_at > ?').bind(t - 864e5),
+    env.DB.prepare("SELECT COUNT(*) AS n FROM risk_cases WHERE status = 'open'")]).catch(async () => [...(await env.DB.batch([env.DB.prepare('SELECT COUNT(DISTINCT target_id) AS n FROM reports WHERE done = 0'), env.DB.prepare('SELECT COUNT(DISTINCT user_id) AS n FROM flags WHERE ok_until < ?').bind(t), env.DB.prepare('SELECT COUNT(*) AS n FROM errlog WHERE last_at > ?').bind(t - 864e5)])), { results: [{ n: 0 }] }]);
+  return { reports: r.results[0].n, flags: f.results[0].n, errs: e.results[0].n, risk: k.results[0].n };
 }
 async function admin(p, m, req, env, user, url) {
   if (!user.is_admin) fail(403, '관리자만 쓸 수 있어요');
@@ -2968,7 +2972,8 @@ async function admin(p, m, req, env, user, url) {
       DB.prepare('SELECT k, why, score, at, ok_until FROM flags WHERE user_id = ? ORDER BY score DESC').bind(u.id),
       DB.prepare('SELECT day, lv, gold, at FROM char_snap WHERE user_id = ? ORDER BY at DESC').bind(u.id),
       DB.prepare("SELECT COUNT(CASE WHEN kind = 'ip' THEN 1 END) AS ip, COUNT(CASE WHEN kind = 'dev' THEN 1 END) AS dev FROM access WHERE user_id = ?").bind(u.id)]);
-    return json({ user: { ...u, warns: w.results[0].n, reports: r.results[0].n, ips: acc.results[0].ip, devs: acc.results[0].dev }, links: links.results, flags: fl.results, snaps: snaps.results });
+    const rk = await DB.prepare('SELECT * FROM risk_cases WHERE uid = ?').bind(u.id).first().catch(() => null), rlog = (await DB.prepare('SELECT * FROM risk_log WHERE uid = ? ORDER BY at DESC LIMIT 10').bind(u.id).all().catch(() => ({ results: [] }))).results, tu = await DB.prepare('SELECT trade_until FROM users WHERE id = ?').bind(u.id).first().catch(() => null);
+    return json({ user: { ...u, warns: w.results[0].n, reports: r.results[0].n, ips: acc.results[0].ip, devs: acc.results[0].dev, trade_until: tu?.trade_until || 0 }, links: links.results, flags: fl.results, snaps: snaps.results, risk: rk ? { ...rk, data: JSON.parse(rk.data || '{}') } : null, rlog });
   }
   if (m === 'GET' && p === '/api/admin/overview') {   // 관리자 화면 맨 위 요약
     const [users, sign, act, rep, fl, er] = await DB.batch([
@@ -2978,7 +2983,8 @@ async function admin(p, m, req, env, user, url) {
       DB.prepare('SELECT COUNT(DISTINCT target_id) AS n FROM reports WHERE done = 0'),
       DB.prepare('SELECT COUNT(DISTINCT user_id) AS n FROM flags WHERE ok_until < ?').bind(t),
       DB.prepare('SELECT COUNT(*) AS n FROM errlog WHERE last_at > ?').bind(t - DAY)]);
-    return json({ users: users.results[0].n, signups: sign.results[0].n, active: act.results[0].n, reports: rep.results[0].n, flags: fl.results[0].n, errs: er.results[0].n, maint: await maintGet(env, true), heist: await heistOnGet(env, true) });
+    const rk = await DB.prepare("SELECT COUNT(*) AS n FROM risk_cases WHERE status = 'open'").first().catch(() => ({ n: 0 }));
+    return json({ risk: rk?.n || 0, users: users.results[0].n, signups: sign.results[0].n, active: act.results[0].n, reports: rep.results[0].n, flags: fl.results[0].n, errs: er.results[0].n, maint: await maintGet(env, true), heist: await heistOnGet(env, true) });
   }
   if (m === 'GET' && p === '/api/admin/device') {   // 2026-12-08 사용자: PC · 휴대폰 비율 (동시 접속 = ccu 5분마다 · 이용 시간 = life.cnt.tp/tm · 하루 합 = econ_day 차이)
     const [cc, pp, ed] = await DB.batch([
@@ -2994,6 +3000,10 @@ async function admin(p, m, req, env, user, url) {
     const pf = await DB.prepare(`SELECT p.user_id, u.nick, COUNT(*) n, SUM(p.sec) s, SUM(p.frames) f, SUM(p.slow) sl, SUM(p.kills) k, SUM(p.phone * p.sec) ps, MAX(p.at) last, MAX(p.lv) lv FROM perf_log p JOIN users u ON u.id = p.user_id WHERE p.at > ? GROUP BY p.user_id ORDER BY k * 1.0 / s DESC`).bind(t - Math.min(30, +url.searchParams.get('pd') || 1) * DAY).all().catch(() => ({ results: [] }));   // 2026-12-14 순위권 10명 기기 속도
     return json({ perf: pf.results, last, ccu: Object.entries(days).map(([d, D]) => ({ day: +d, pc: D.pc / D.n, m: D.m / D.n, peak: D.peak })), tp, tm, ppl, daily: daily.filter(d => d.tp > 0 || d.tm > 0) });
   }
+  if (m === 'GET' && p === '/api/admin/risk') return json(await riskList(env, q('all') === '1'));   // 2026-12-15 부정 거래 검토 대기
+  if (m === 'POST' && p === '/api/admin/risk/act') { const r = await riskAct(env, user, body, t); await done('risk', `${body.uid} ${r.detail}`); if (body.act === 'ban') await toRooms(env, { act: 'kick', id: Number(body.uid), why: '이용이 정지됐어요' }); return json(r); }
+  if (m === 'POST' && p === '/api/admin/tradeban') { const u = await userOf(id), d = Math.max(0, Math.min(365, Math.floor(+body.days || 0))); await DB.batch([DB.prepare('UPDATE users SET trade_until = ? WHERE id = ?').bind(d ? t + d * DAY : 0, u.id), DB.prepare('INSERT INTO risk_log (at, admin, uid, act, detail) VALUES (?, ?, ?, ?, ?)').bind(t, user.id, u.id, d ? 'tban' : 'untban', d ? `거래 정지 ${d}일 (사람 찾기)` : '거래 정지 풂 (사람 찾기)')]); await done('tradeban', `${u.nick} ${d}`); return json({ ok: true }); }   // 2026-12-15
+  if (m === 'POST' && p === '/api/admin/risk-scan') { const n = await riskScan(env, t); await done('risk-scan', String(n)); return json({ ok: true, n }); }
   if (m === 'GET' && p === '/api/admin/flags') {   // 의심 계정 (점수 높은 순)
     const rows = (await DB.prepare(`SELECT f.user_id AS id, u.nick, u.created_at, u.banned, c.lv, f.k, f.why, f.score, f.at FROM flags f JOIN users u ON u.id = f.user_id LEFT JOIN characters c ON c.user_id = f.user_id
       WHERE f.ok_until < ? ORDER BY f.at DESC LIMIT 400`).bind(t).all()).results, by = new Map();

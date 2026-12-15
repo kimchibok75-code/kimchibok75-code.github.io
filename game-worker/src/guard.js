@@ -47,7 +47,7 @@ export async function scan(env) {
       flag(id, 'multi-' + g.kind, `같은 ${g.kind === 'ip' ? 'IP(인터넷)' : '기기(브라우저)'}에서 ${g.ids.length}개 계정: ${nm(g.ids)}`, g.ids.length - 1);
   }
 
-  // 2) 너무 빠른 성장: 지난 기록보다 경험치·번 돈이 보통의 몇 배로 늘었으면
+  // 2) 너무 빠른 성장: 2026-12-15 사용자 — '보통' 기준이 예전 경제라 접속한 모두가 걸려서 표시는 끔 (기록만 둠). 부정 거래는 risk.js가 따로 봄
   const chars = (await DB.prepare(`SELECT c.user_id AS id, c.lv, c.exp, CASE WHEN json_valid(c.life) THEN json_extract(c.life, '$.earn') END AS earn
     FROM characters c JOIN users u ON u.id = c.user_id WHERE c.updated_at > ? AND ${HIDE}`).bind(t - 2 * H).all()).results;
   const old = new Map((await DB.prepare('SELECT * FROM growth').all()).results.map(r => [r.user_id, r]));
@@ -56,17 +56,17 @@ export async function scan(env) {
     const xp = cumExp(c.lv, c.exp), earn = Number(c.earn) || 0, g = old.get(c.id), hr = g ? (t - g.at) / H : 0;
     if (g && hr >= .5 && hr <= 3) {
       const xr = (xp - g.xp) / hr, er = (earn - g.earn) / hr, xNorm = huntIdleExp(c.lv) / .7, gNorm = 1500 * c.lv + 8000;
-      if (xr > xNorm * 4) flag(c.id, 'fast-exp', `경험치가 시간당 ${Math.round(xr).toLocaleString()} (보통의 ${(xr / xNorm).toFixed(1)}배)`, Math.min(5, Math.floor(xr / xNorm / 2)));
-      if (er > Math.max(gNorm * 10, 5e5)) flag(c.id, 'fast-gold', `번 돈이 시간당 ${Math.round(er).toLocaleString()}골드 (보통의 ${(er / gNorm).toFixed(1)}배)`, Math.min(5, Math.floor(er / gNorm / 5)));
+      if (false && xr > xNorm * 4) flag(c.id, 'fast-exp', `경험치가 시간당 ${Math.round(xr).toLocaleString()} (보통의 ${(xr / xNorm).toFixed(1)}배)`, Math.min(5, Math.floor(xr / xNorm / 2)));
+      if (false && er > Math.max(gNorm * 10, 5e5)) flag(c.id, 'fast-gold', `번 돈이 시간당 ${Math.round(er).toLocaleString()}골드 (보통의 ${(er / gNorm).toFixed(1)}배)`, Math.min(5, Math.floor(er / gNorm / 5)));
     }
     saveG.push(DB.prepare('INSERT OR REPLACE INTO growth (user_id, at, xp, earn) VALUES (?, ?, ?, ?)').bind(c.id, t, xp, earn));
   }
 
-  // 3) 매크로·봇 의심: 하루 24시간 중 20시간 넘게 활동, 또는 6시간 동안 같은 일을 1,500번 넘게
-  for (const r of (await DB.prepare(`SELECT a.user_id AS id, COUNT(DISTINCT a.at / 3600000) AS hrs FROM activity a JOIN users u ON u.id = a.user_id
+  // 3) 매크로·봇 의심: 2026-12-15 끔 — 자동 생활 · 화면 보호기(공식 기능)도 걸려서 의미가 없었음
+  if (false) for (const r of (await DB.prepare(`SELECT a.user_id AS id, COUNT(DISTINCT a.at / 3600000) AS hrs FROM activity a JOIN users u ON u.id = a.user_id
       WHERE a.at > ? AND ${HIDE} GROUP BY a.user_id HAVING hrs >= 20`).bind(t - D).all()).results)
     flag(r.id, 'bot-hours', `24시간 중 ${r.hrs}시간 동안 쉬지 않고 활동 (자동 생활을 켜 둔 것일 수도 있어요)`, 2);
-  for (const r of (await DB.prepare(`SELECT a.user_id AS id, a.kind, COUNT(*) AS n FROM activity a JOIN users u ON u.id = a.user_id
+  if (false) for (const r of (await DB.prepare(`SELECT a.user_id AS id, a.kind, COUNT(*) AS n FROM activity a JOIN users u ON u.id = a.user_id
       WHERE a.at > ? AND a.kind NOT IN ('login', 'move') AND ${HIDE} GROUP BY a.user_id, a.kind HAVING n >= 1500`).bind(t - 6 * H).all()).results)
     flag(r.id, 'bot-repeat', `6시간 동안 '${r.kind}'만 ${r.n.toLocaleString()}번 반복`, 2);
 
@@ -97,7 +97,8 @@ export async function scan(env) {
   const st = out.map(([uid, k, why, score]) => DB.prepare(`INSERT INTO flags (user_id, k, why, score, at) VALUES (?, ?, ?, ?, ?)
     ON CONFLICT(user_id, k) DO UPDATE SET why = excluded.why, score = excluded.score, at = excluded.at`).bind(uid, k, why.slice(0, 300), score, t));
   const all = [...saveG, ...st,
-    DB.prepare('DELETE FROM flags WHERE at < ? AND ok_until < ?').bind(t - 25 * H, t),   // 하루 넘게 다시 안 잡히면 지움
+    DB.prepare('DELETE FROM flags WHERE at < ? AND ok_until < ?').bind(t - 25 * H, t),
+    DB.prepare("DELETE FROM flags WHERE k IN ('fast-exp', 'fast-gold', 'bot-hours', 'bot-repeat')"),   // 2026-12-15 끈 검사의 예전 표시 지움   // 하루 넘게 다시 안 잡히면 지움
     DB.prepare('DELETE FROM growth WHERE at < ?').bind(t - 6 * H),
     DB.prepare('DELETE FROM rejects WHERE hr < ?').bind(Math.floor(t / H) - 48)];
   for (let i = 0; i < all.length; i += 80) await DB.batch(all.slice(i, i + 80));
