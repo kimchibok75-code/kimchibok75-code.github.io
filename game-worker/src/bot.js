@@ -11,7 +11,8 @@ import { FIELDS, POTS, GACHA, PULL_NS, gachaCostN, gachaCap, skCostN, skAllMax, 
 import { TOOL_KIND, toolNext, LIFE_SK, lifeLv, LIFE2, MAT_BY } from '../../assets/js/game-life.js';
 import { MK, mkSlots, mkStackOk, mkName } from '../../assets/js/game-market.js';   // 2026-12-14 경매장
 import { isFood, foodsOn, FOOD_SLOTS, LURES, lureOn } from '../../assets/js/game-rules.js';
-import { NODES, FISH_AT, waterIn } from '../../assets/js/game-map.js';
+import { NODES, FISH_AT, waterIn, GATHER_AREAS, gatherNode } from '../../assets/js/game-map.js';
+import { gatherAreaReq } from '../../assets/js/game-life.js';
 import { guildItem, guildQty } from '../../assets/js/game-guild.js';
 import { canHouseD, DW, DH } from '../../assets/js/game-dong.js';
 import { RECIPES, recOpen, haveOf, cqView, cqCap, cqBld, recB } from '../../assets/js/game-craft.js';   // 2026-12-15 제작
@@ -45,6 +46,33 @@ async function act(env, u, path, body = {}) {   // 플레이어가 버튼을 누
 async function look(env, u, b) { try { const r = await D.saveLook(new Request('https://bot/look', { method: 'POST', body: JSON.stringify(b) }), env, u); return await r.json(); } catch (e) { return { error: String(e?.message || e) }; } }
 const charOf = async (env, u) => { const row = await env.DB.prepare('SELECT * FROM characters WHERE user_id = ?').bind(u.id).first(); return row ? { row, c: D.toChar(row) } : null; };
 const town = (env, b) => D.toRooms(env, { act: 'bot', ...b });
+// 2026-12-16 사용자: 클로드AI도 채집 구역에 들어감 (작은 숲 · 바위 골짜기). 사람처럼 입장 정보(lease)를 받고 다 자란 나무 · 바위를 4초쯤마다 진짜 /api/gather로
+const GA_BOT = ['smallforest', 'rockvalley'], GA_NODES = {};
+for (let i = 1000; i < 1400; i++) { const n = gatherNode(i); if (n?.area && GA_BOT.includes(n.area)) (GA_NODES[n.area] ||= []).push(n); }
+const sleep = ms => new Promise(f => setTimeout(f, ms));
+async function gaEnter(env, u, S, c) {
+  const ok = GATHER_AREAS.filter(a => GA_BOT.includes(a.id) && GA_NODES[a.id]?.length && gatherAreaReq(c, a).ok); if (!ok.length) return false;
+  for (const A of ok.sort(() => Math.random() - .5)) {
+    const lease = crypto.randomUUID(), r = await act(env, u, '/api/gather/area', { action: 'enter', area: A.id, lease });
+    if (!r.error && r.gatherArea?.active && r.gatherArea.left > 5 * 60e3) { S.ga = { id: A.id, room: A.room, lease, n: 0 }; const n0 = GA_NODES[A.id][0]; S.x = S.tx = (n0.x + .5) * T; S.y = S.ty = (n0.y + .5) * T; return true; }
+    if (!r.error && r.gatherArea?.active) await act(env, u, '/api/gather/area', { action: 'leave', area: A.id, lease });
+  }
+  return false;
+}
+async function gaLeave(env, u, S) { if (S.ga?.lease) await act(env, u, '/api/gather/area', { action: 'leave', area: S.ga.id, lease: S.ga.lease }); S.ga = undefined; }
+async function gaTick(env, u, S) {   // 한 차례(30초)에 20초쯤 채집. false = 입장 시간이 끝남
+  const A = GATHER_AREAS.find(a => a.id === S.ga.id), L0 = GA_NODES[A.id], end = now() + 20e3; let bad = 0;
+  while (now() < end && bad < 4) {
+    const C = await charOf(env, u), nd = C?.c.life?.nodes || {}, t0 = now(), ready = L0.filter(n => !(nd[n.i] > t0));
+    if (!ready.length) { await sleep(3000); continue; }
+    const n = ready.sort((a, b) => Math.hypot(a.x * T - S.x, a.y * T - S.y) - Math.hypot(b.x * T - S.x, b.y * T - S.y))[Math.floor(Math.random() * Math.min(3, ready.length))], x = (n.x + .5) * T, y = (n.y + .5) * T;
+    await town(env, { op: 'go', x: S.x, y: S.y, tx: x, ty: y }); S.x = S.tx = x; S.y = S.ty = y;
+    const r = await act(env, u, '/api/gather', { node: n.i, area: A.id, lease: S.ga.lease, x, y, au: 1 });
+    if (r.error) { if (/만료|끝났/.test(r.error)) return false; bad++; await sleep(/너무 빨라/.test(r.error) ? 2500 : 1500); continue; }
+    S.ga.n++; await sleep(rnd(3500, 5000));
+  }
+  return true;
+}
 
 // 마을 방에 보이는 모습 (Town이 다른 사람과 같은 모양으로 보냄)
 async function show(env, u, row, S, extra = {}) {
@@ -127,7 +155,7 @@ export async function botTick(env, store) {
   let C = await charOf(env, u); if (!C) return;
   await talkLv(env, u, S);
   { const q = await store.get('ask'); if (q) { await store.delete('ask');   // 2026-12-05 채팅 부탁: 꾸며 봐 → 다음 차례에 갈아입음 · 목격해 / 하지 마 → 10분 동안
-    if (q.k === 'dress') S.lookAt = 0; else if (q.k === 'do') S.req = q; else if (q.k === 'nowish') S.noWish = t + 6 * 3600e3; else S.witP = { v: q.k === 'wit' ? 1 : 0, until: t + 600e3 }; } }
+    if (q.k === 'dress') S.lookAt = 0; else if (q.k === 'do' || DO_K.has(q.k)) S.req = q; else if (q.k === 'nowish') S.noWish = t + 6 * 3600e3; else S.witP = { v: q.k === 'wit' ? 1 : 0, until: t + 600e3 }; } }
   S.frIds = (await store.get('frIds')) || [];
 
   // 1) 레이드: 모집 중이면 신청 → 시작하면 레이드 방이 대신 싸움 → 끝나면 보상
@@ -150,6 +178,7 @@ export async function botTick(env, store) {
       if (!r.error) {
         await D.raidDO(env).fetch('https://raid/bot', { method: 'POST', body: JSON.stringify({ uid: u.id }) }).catch(() => {});
         if (['hunt', 'life', 'town'].includes(S.mode)) { S.pm = S.mode; S.pr = Math.max(0, (S.until || 0) - t); }
+        await gaLeave(env, u, S);   // 2026-12-16 채집 구역에서 나와 레이드로
         S.raid = st.open; S.mode = 'raid'; S.doing = `${RAID_BOSS[st.boss]?.n || '보스'} 레이드 중이에요! 🐉`; C = await charOf(env, u);
         await show(env, u, C.row, { ...S, hide: 1 }); if (chatty(S, .7)) await say(env, u, C.row, fresh(LN().raid));
         await store.put('s', S); return;
@@ -210,6 +239,7 @@ export async function botTick(env, store) {
 
   // 4) 지금 할 일: 사냥 → 생활 → 마을 구경 → …
   if (!S.mode || t > S.until) {
+    await gaLeave(env, u, S);   // 2026-12-16 생활이 끝나면 채집 구역에서 나옴
     if (c.life?.sv) await act(env, u, '/api/saver', { on: 0 });
     if (c.hunt) await act(env, u, '/api/hunt/leave', {});
     const next = S.forceNext || (S.mode === 'hunt' ? 'life' : S.mode === 'life' ? 'town' : 'hunt'), forced = !!S.forceNext; S.forceNext = '';   // 2026-12-15 '생활해 · 사냥 가'면 그 일 먼저
@@ -232,6 +262,12 @@ export async function botTick(env, store) {
     await act(env, u, '/api/saver', { k: 'hunt', on: 1 });
     C = await charOf(env, u); S.doing = (BOT_STYLE === 'gamer' ? DOING_G : DOING).hunt(FIELDS[C.c.hunt?.f ?? 0]?.n || '사냥터', C.c.lv); await show(env, u, C.row, { ...S, hide: 1 });
   } else if (S.mode === 'life') {
+    if (S.ga === undefined) { S.ga = null; if (Math.random() < .7) { if (C.c.life?.sv) await act(env, u, '/api/saver', { on: 0 }); if (await gaEnter(env, u, S, C.c) && chatty(S, .5)) { S.sayAt = t + 3 * 60e3; await say(env, u, C.row, pick(S.ga.id === 'smallforest' ? ['작은 숲에 나무하러 왔어요 🌲', '숲 냄새 좋다~ 열심히 벨게요 🪓', '작은 숲 도착! 나무 쑥쑥 🌳'] : ['바위 골짜기 도착! 캐러 가요 ⛏️', '골짜기에서 돌 캐는 중이에요 🪨', '오늘은 바위 골짜기다! ⛏️'])); } } }
+    if (S.ga) {
+      if (!(await gaTick(env, u, S))) await gaLeave(env, u, S);
+      if (S.ga) { const A = GATHER_AREAS.find(a => a.id === S.ga.id); S.au = 1; S.sv = 0; S.doing = `${A.name}에서 ${A.kind === 'tree' ? '나무 베는' : '바위 캐는'} 중이에요 ${A.kind === 'tree' ? '🪓' : '⛏️'}`; C = await charOf(env, u); await show(env, u, C.row, S, { room2: A.room }); await store.put('s', S); return; }
+      S.ga = null; S.spot = null;
+    }
     if (!S.spot) { S.spot = pick([[14, 30], [12, 40], [22, 12], [60, 10], [56, 47], [30, 52], [48, 58]]); const [x, y] = S.spot; S.tx = x * 32; S.ty = y * 32; await town(env, { op: 'go', x: S.x, y: S.y, tx: S.tx, ty: S.ty }); S.x = S.tx; S.y = S.ty; }
     await act(env, u, '/api/saver', { k: 'life', on: 1, au: 'all', aup: ['farm', 'tree', 'rock', 'fish', 'sea'] });
     S.au = 1; S.sv = 1; S.doing = (BOT_STYLE === 'gamer' ? DOING_G : DOING).life(); C = await charOf(env, u); await show(env, u, C.row, S);
@@ -370,6 +406,7 @@ async function lifeUp(env, u, S, c, t) {
 }
 
 let NOWISH = 0;
+const DO_K = new Set(['pull', 'cls', 'mode', 'come']);   // 2026-12-16 채팅 부탁을 진짜로 하는 종류 (bot-mind actReq)
 async function grow(env, u, c, t) {
   let jp = false;
   const ready = wishReadyAt(c.life?.wishAt), wc = wishCost(c.lv), gStep = guideProg(c)?.q?.[0] === 'wish';
@@ -458,7 +495,7 @@ export class ClaudeBot {
   constructor(ctx, env) { this.ctx = ctx; this.env = env; }
   async fetch(req) {   // 크론이 깨움: 알람이 없으면 다시 켬
     const a = await this.ctx.storage.getAlarm(); if (!a || a < now() - 60e3) await this.ctx.storage.setAlarm(now() + 2000);
-    if (new URL(req.url).pathname === '/ask') { const b = await req.json().catch(() => ({})); if (b.k === 'quiet') HUSH = now() + 15 * 60e3; if (['dress', 'wit', 'nowit'].includes(b.k)) await this.ctx.storage.put('ask', { k: b.k, at: now() }); if (b.k === 'do') { await this.ctx.storage.put('ask', { ...b, at: now() }); await this.ctx.storage.setAlarm(now() + 1500); } return new Response('ok'); }   // 2026-12-15 'do' = 부탁을 진짜로 (곧바로 생각)   // 2026-12-05 채팅 부탁 (Town)
+    if (new URL(req.url).pathname === '/ask') { const b = await req.json().catch(() => ({})); if (b.k === 'quiet') HUSH = now() + 15 * 60e3; if (['dress', 'wit', 'nowit', 'nowish'].includes(b.k)) await this.ctx.storage.put('ask', { k: b.k, at: now() }); if (b.k === 'do' || DO_K.has(b.k)) { await this.ctx.storage.put('ask', { ...b, at: now() }); await this.ctx.storage.setAlarm(now() + 1500); }   /* 2026-12-16 Town이 {k: 'do', ...ask}로 보내서 k가 pull · mode 등으로 덮여 버려졌음 → 그 이름도 받음 */ return new Response('ok'); }   // 2026-12-15 'do' = 부탁을 진짜로 (곧바로 생각)   // 2026-12-05 채팅 부탁 (Town)
     const P = new URL(req.url).pathname;
     if (P === '/ctx') { const id = +new URL(req.url).searchParams.get('id') || 0, fr = (await this.ctx.storage.get('fr')) || {}; return Response.json({ me: null, fr: fr[id] || null }); }   /* 2026-12-16 사용자: 그 사람 정보는 안 읽음 (친밀도만) */   // 2026-12-15 Town이 대답 전에 물어봄
     if (P === '/talk') { await frTalk(this.env, this.ctx.storage, await req.json().catch(() => ({}))); return new Response('ok'); }
