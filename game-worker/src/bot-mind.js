@@ -52,10 +52,11 @@ export function personalLine(c, why = '') {
   const lv = frLv(f), days = f.first ? Math.floor((t - f.first) / 864e5) : 0;
   if (lv === '단짝') W(2, [`{n}님이랑 이야기한 게 벌써 ${nf(f.talks)}번이에요! 우리 단짝이죠? 💗`, 'yn'], [`{n}님 목소리(?) 들으면 힘이 나요 ✧`, '']);
   else if (lv === '친구' && days >= 1) W(1, [`{n}님이랑 알고 지낸 지 ${days}일째예요 ㅎㅎ 반가워요!`, '']);
-  if (f.tp && t - f.tp.at > 10 * 60e3 && t - f.tp.at < 3 * 864e5 && TOPIC_BACK[f.tp.k]) { W(3, pick(TOPIC_BACK[f.tp.k])); }
+  if (f.tp && t - f.tp.at > 10 * 60e3 && t - f.tp.at < 3 * 864e5 && TOPIC_BACK[f.tp.k] && !(t - (TBUSED.get(n + '|' + f.tp.k) || 0) < 864e5)) { W(3, pick(TOPIC_BACK[f.tp.k])); TBK.k = f.tp.k; } else TBK.k = '';   /* 2026-12-16 같은 지난 이야기는 사람마다 하루 한 번 (김치복님께 '경매장 뭐 잘 팔려요?'를 세 번 물었음) */
   if (!L.length) return null;
-  const [text, q] = pick(L); return { text: text.replace(/\{n\}/g, n), q };
+  const [text, q] = pick(L); if (TBK.k && TOPIC_BACK[TBK.k].some(x => x[0] === text)) { TBUSED.set(n + '|' + TBK.k, t); if (TBUSED.size > 500) TBUSED.delete(TBUSED.keys().next().value); } return { text: text.replace(/\{n\}/g, n), q };
 }
+const TBUSED = new Map(), TBK = { k: '' };
 
 // 같은 사람 되풀이 막기: 사람마다 최근 대답 16개
 const PSAID = new Map();

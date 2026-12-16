@@ -19,7 +19,7 @@ import { mkValue } from '../../assets/js/game-market.js';
 import { eventNow, fakeLive, raidBossOf, raidSkip, GRADES } from '../../assets/js/game-rules.js';
 import { meOf, personalLine, frLv, topicOf } from './bot-mind.js';   // 2026-12-15 친밀도 · 사람 맞춤
 
-export const BOT = { nick: '클로드AI', tick: 30, hunt: [25, 35], life: [25, 35], town: [2, 4] };   /* 2026-12-04 사용자: 사냥 · 생활 반반 */   // 분 단위 (사냥 · 생활 · 마을 구경)
+export const BOT = { nick: '클로드AI', tick: 30, hunt: [5, 8], life: [50, 65], town: [2, 4] };   /* 2026-12-16 사용자: 생활(마을 · 채집) 70% 넘게 → 레이드(30분마다 약 4분, 끝나면 하던 일 이어서)까지 넣은 30일 흉내에서 생활 73% · 사냥 10% · 구경 4% · 레이드 13% (예전 12-04 반반) */   // 분 단위 (사냥 · 생활 · 마을 구경)
 let D = null;   // index.js가 넣어 줌 (play · GAME · toChar · charInsert · saveLook · raidDO · heistDO · lookRow · toRooms)
 export const botSetup = d => { D = d; };
 const now = () => Date.now(), rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)];
@@ -127,7 +127,7 @@ export async function botTick(env, store) {
   let C = await charOf(env, u); if (!C) return;
   await talkLv(env, u, S);
   { const q = await store.get('ask'); if (q) { await store.delete('ask');   // 2026-12-05 채팅 부탁: 꾸며 봐 → 다음 차례에 갈아입음 · 목격해 / 하지 마 → 10분 동안
-    if (q.k === 'dress') S.lookAt = 0; else if (q.k === 'do') S.req = q; else S.witP = { v: q.k === 'wit' ? 1 : 0, until: t + 600e3 }; } }
+    if (q.k === 'dress') S.lookAt = 0; else if (q.k === 'do') S.req = q; else if (q.k === 'nowish') S.noWish = t + 6 * 3600e3; else S.witP = { v: q.k === 'wit' ? 1 : 0, until: t + 600e3 }; } }
   S.frIds = (await store.get('frIds')) || [];
 
   // 1) 레이드: 모집 중이면 신청 → 시작하면 레이드 방이 대신 싸움 → 끝나면 보상
@@ -139,6 +139,7 @@ export async function botTick(env, store) {
       const nk = (r.raid?.skins || []).filter(x => x.n === 1).map(x => x.skin);   // 2026-12-04 사용자: 레이드 스킨 얻으면 바로 끼기
       if (nk.length) { C = await charOf(env, u); await wearKeys(env, u, C.c, nk); C = await charOf(env, u); await say(env, u, C.row, pick(['레이드 스킨 받았어요! 바로 입어 봤어요 ✨', '새 레이드 스킨 어때요? 헤헤', '득템! 바로 장착했어요 ^^7', '레이드 보상 스킨 입었어요 >< 예쁘죠?'])); S.lookAt = Math.max(S.lookAt || 0, t + 60 * 60e3); }
       S.raid = 0; S.mode = ''; S.until = 0;
+      if (S.pm && S.pr > 60e3) { S.mode = S.pm; S.until = t + S.pr; } S.pm = ''; S.pr = 0;   // 2026-12-16 레이드 끝나면 하던 일(생활 등)을 남은 시간만큼 이어서 (예전엔 늘 사냥부터 다시)
     } else { await store.put('s', S); return; }
   } else {
     const st = await (await D.raidDO(env).fetch('https://raid/state')).json().catch(() => ({}));
@@ -148,6 +149,7 @@ export async function botTick(env, store) {
       const r = await act(env, u, '/api/raid/join', { start: st.open });
       if (!r.error) {
         await D.raidDO(env).fetch('https://raid/bot', { method: 'POST', body: JSON.stringify({ uid: u.id }) }).catch(() => {});
+        if (['hunt', 'life', 'town'].includes(S.mode)) { S.pm = S.mode; S.pr = Math.max(0, (S.until || 0) - t); }
         S.raid = st.open; S.mode = 'raid'; S.doing = `${RAID_BOSS[st.boss]?.n || '보스'} 레이드 중이에요! 🐉`; C = await charOf(env, u);
         await show(env, u, C.row, { ...S, hide: 1 }); if (chatty(S, .7)) await say(env, u, C.row, fresh(LN().raid));
         await store.put('s', S); return;
@@ -182,6 +184,7 @@ export async function botTick(env, store) {
 
   // 2) 성장 (사냥 중에도 됨): 능력치 · 물약 · 뽑기 · 강화 · 스킬 · 분수
   C.c.gold -= await lifeUp(env, u, S, S.gdKeep ? { ...C.c, gold: Math.max(0, C.c.gold - S.gdKeep) } : C.c, t);   // 2026-12-07 사용자: 낚싯대 · 미끼 · 호미 · 비료 · 향로 · 도끼 · 곡괭이도 올림
+  NOWISH = S.noWish || 0;   // 2026-12-16 '분수 하지 마' = 6시간 분수 안 빔
   const jp = await grow(env, u, S.gdKeep ? { ...C.c, gold: Math.max(0, C.c.gold - S.gdKeep) } : C.c, t);   // 길드 의뢰 보상으로 모으는 골드는 안 씀
   if (jp) { await new Promise(z => setTimeout(z, 4000)); await heistAct(env, u, S, await charOf(env, u), now()); }   // 2026-12-05 잭팟이면 바로 고름 (예전엔 첫 사건 번호만 기억해서 두 번째부터 못 고르고 60초 뒤 자동 정직)
   await jobTick(env, u, S, (await charOf(env, u)).c, t);
@@ -366,10 +369,11 @@ async function lifeUp(env, u, S, c, t) {
   return c.gold - g;
 }
 
+let NOWISH = 0;
 async function grow(env, u, c, t) {
   let jp = false;
   const ready = wishReadyAt(c.life?.wishAt), wc = wishCost(c.lv), gStep = guideProg(c)?.q?.[0] === 'wish';
-  if (t >= ready && (gStep ? c.gold >= wc : c.gold >= wc * 4 || (t - ready > 20 * 60e3 && c.gold >= wc * 1.5))) {   // 2026-12-04 사용자: 알아서 판단 — 여유가 있을 때 (물약 · 뽑기 돈은 남김), 오래 쉬었으면 조금 빠듯해도   // 2026-12-04 사용자: 분수는 일반 유저처럼 쿨타임마다 계속 (가장 먼저, 값만 있으면) · 가끔 큰 소원
+  if (t >= ready && t >= NOWISH && (gStep ? c.gold >= wc : c.gold >= wc * 4 || (t - ready > 20 * 60e3 && c.gold >= wc * 1.5))) {   // 2026-12-04 사용자: 알아서 판단 — 여유가 있을 때 (물약 · 뽑기 돈은 남김), 오래 쉬었으면 조금 빠듯해도   // 2026-12-04 사용자: 분수는 일반 유저처럼 쿨타임마다 계속 (가장 먼저, 값만 있으면) · 가끔 큰 소원
     const big = c.gold > wishCost(c.lv, true) * 3 && Math.random() < .3;
     const r = await act(env, u, '/api/wish', big ? { big: 1, pick: pick(['gold', 'exp', 'atk', 'gold']) } : {}); if (!r.error) c.gold -= wishCost(c.lv, big);
     if (r.wish?.heist) { await say(env, u, (await charOf(env, u)).row, pick(['어… 잭팟이 터졌는데 이거 어쩌죠?', '분수 돈이 다 제 앞에… 😳', '잭팟이다!! 이걸 어떡하지…', '헉 잭팟… 고민되네요 🤔'])); jp = true; }
