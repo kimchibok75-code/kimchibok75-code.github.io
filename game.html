@@ -4599,7 +4599,8 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
   var ua = (navigator.userAgent.match(/(SamsungBrowser|Whale|NAVER|KAKAOTALK|Edg|Chrome|Firefox|Version)\/[\d.]+/g) || []).join(' ');
   addEventListener('error', function (e) {
     if (!document.getElementById('boot')) return;
-    var f = e.filename || (e.target && e.target.src) || '';
+    var f = e.filename || (e.target && e.target.src) || (e.target && e.target.href) || '';
+    if (f && f.indexOf(location.origin) !== 0 && !e.message) return;   // 2026-12-17 다른 사이트 파일(Cloudflare 방문 통계 beacon · 글꼴 CDN)을 못 받은 건 게임과 상관없음 → 빨간 오류로 안 보임 (사용자 제보: 자주 뜸)
     say('⚠️ 오류: ' + (e.message || '파일을 못 불러왔어요') + (f ? ' (' + f.split('/').pop().split('?')[0] + (e.lineno ? ' ' + e.lineno + '줄' : '') + ')' : '') + ' · ' + ua);
     if (/export named|does not provide|import|module|SyntaxError/i.test(e.message || '')) stale();
   }, true);
