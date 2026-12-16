@@ -26694,7 +26694,7 @@ function kwAsk(sel) {
     setTimeout(() => { if (updNew() && modal.hidden) showUpdPop(); else if (guideOn() && modal.hidden) showGuide(); }, 400);
   };
 }
-const LEG_ALERT = { fish: 2500000, crop: 2000000 };   // 2026-12-09 사용자: 전설 알림이 너무 많음 → 기본 값이 이만큼 넘는 전설만 마을 채팅에 (물고기 6종 · 작물 5종, 전광판 · 본인 축하 창은 그대로)
+const LEG_ALERT = { fish: 25000000, crop: 50000000 };   // 2026-12-16 사용자: 전설 알림은 최고 등급만 = 물고기 3종(수정 리바이어던 · 강의 용 · 은하 고래) · 작물 3종(세계수의 열매 · 달빛 산삼 · 태양신의 옥수수). 전광판 · 본인 축하 창은 그대로 (예전 12-09: 250만 · 200만)
 function showUpdPop() {
   const u = UPDATES[0], seen = updSeen();
   // 2026-11-23 사용자: 더 짧게 · 이모지 없이 → 큰 소식(h)은 제목만, 없으면 분류 이름만, 6줄까지 (나머지는 '외 N개')
