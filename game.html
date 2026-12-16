@@ -644,6 +644,29 @@ body.nrushing .app { grid-template-columns: minmax(0, 1fr) !important; }   /* 20
 .rs-dt.got { background: #f8ecd2; border-color: #e8d6a8; color: inherit; align-content: center; gap: 2px; } .rs-dt.got span { font-size: 26px; line-height: 1; } .rs-dti { width: 42px; height: 38px; object-fit: contain; } .rs-dxi { width: 40px; height: 40px; object-fit: contain; flex: none; } .ld-ci { width: 56px; height: 56px; object-fit: contain; } .rs-dt.got small { font-size: 11px; color: #a87010; font-weight: 800; }
 .rs-dt.on { box-shadow: 0 0 0 2px #c89b2b inset; } .rs-dt i { position: absolute; right: -4px; top: -4px; font-style: normal; font-size: 10px; background: #c89b2b; color: #fff; border-radius: 8px; padding: 0 4px; }
 .rs-dx { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 10px; background: #fbf6ea; border: 1px solid #ecdcb4; } .rs-dx > div { flex: 1; display: grid; gap: 2px; } .rs-dx small { color: var(--ink-soft); font-size: 12px; }
+/* 2026-12-16 숨겨진 레시피 도감 (휴대폰 기준, ldx-) */
+.ldx { display: grid; gap: 8px; } .ldx-top { display: flex; align-items: baseline; gap: 8px; } .ldx-top h5 { margin: 0; flex: 1; } .ldx-pc { font-size: 20px; color: #a87010; } .ldx-pc small { font-size: 13px; color: var(--ink-soft); }
+.ldx-bar { display: block; height: 6px; border-radius: 3px; background: #ece4d2; overflow: hidden; } .ldx-bar > i { display: block; height: 100%; background: linear-gradient(90deg, #e9b949, #c8901e); } .ldx-bar.big { height: 8px; border-radius: 4px; }
+.ldx-f { display: flex; flex-wrap: wrap; gap: 6px; } .ldx-list { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); }
+.ldx-g { display: grid; gap: 8px; padding: 10px; border-radius: 12px; border: 1px solid #ece2cc; background: #fffcf5; } .ldx-g.done { border-color: #e2c36e; background: linear-gradient(#fff8e4, #fffcf5); }
+.ldx-h { display: flex; align-items: center; gap: 8px; min-width: 0; } .ldx-h b { flex: 1; min-width: 0; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ldx-fp { width: 34px; height: 34px; object-fit: contain; flex: none; font-size: 24px; }
+.ldx-n { flex: none; font-size: 12px; font-weight: 800; color: #8a6a1a; background: #f6ecd3; border-radius: 999px; padding: 2px 9px; } .ldx-g.done .ldx-n { background: #e9b949; color: #fff; }
+.ldx-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); gap: 6px; }
+.ldx-t { position: relative; display: grid; justify-items: center; align-content: start; gap: 3px; padding: 6px 3px 5px; min-width: 0; min-height: 76px; border-radius: 10px; border: 1px dashed #cfc8b8; background: #f3f1ec; font: inherit; color: #9a9384; cursor: pointer; }
+.ldx-t.got { border: 1px solid #e8d6a8; background: #f8ecd2; color: inherit; } .ldx-t.on { box-shadow: 0 0 0 2px #c89b2b inset; border-color: #c89b2b; }
+.ldx-tp { width: 44px; height: 44px; display: grid; place-items: center; font-size: 24px; font-weight: 900; color: #b5ad9c; } .ldx-ti { width: 44px; height: 44px; object-fit: contain; }
+.ldx-t small { max-width: 100%; font-size: 10.5px; font-weight: 700; line-height: 1.25; word-break: keep-all; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; text-align: center; }
+.ldx-t i { position: absolute; right: 3px; top: 3px; font-style: normal; font-size: 10px; background: #c89b2b; color: #fff; border-radius: 8px; padding: 0 5px; }
+.ldx-d { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 10px; background: #fff; border: 1px solid #ecdcb4; } .ldx-d > div { flex: 1; min-width: 0; display: grid; gap: 3px; } .ldx-d b { font-size: 14px; } .ldx-d small { font-size: 11.5px; color: var(--ink-soft); }
+.ldx-di { width: 52px; height: 52px; object-fit: contain; flex: none; } .ldx-dq { width: 52px; height: 52px; flex: none; display: grid; place-items: center; font-size: 26px; font-weight: 900; color: #b5ad9c; background: #f3f1ec; border-radius: 10px; }
+.ldx-ing { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; font-size: 12px; font-weight: 700; } .ldx-ing i { font-style: normal; color: #b0872e; margin: 0 2px; } .ldx-ing em { font-style: normal; color: #9a9384; } .ldx-ip { width: 20px; height: 20px; object-fit: contain; font-size: 15px; }
+.ldx-fs { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; } .ldx-fb { position: relative; display: grid; justify-items: center; gap: 1px; padding: 4px 2px 3px; min-width: 0; border-radius: 10px; border: 1px solid #e6dcc6; background: #fffcf5; font: inherit; cursor: pointer; }
+.ldx-fb small { font-size: 10px; font-weight: 800; color: #8a6a1a; } .ldx-fb.done { background: #fff3cf; border-color: #e2c36e; } .ldx-fb.done small { color: #b07c00; } .ldx-fb.on { border-color: #c89b2b; box-shadow: 0 0 0 2px #c89b2b inset; background: #f8ecd2; }
+.ldx .fpic.ldx-fbp { width: 32px !important; height: 26px !important; margin: 0 !important; object-fit: contain; font-size: 20px; }
+.ldx-k { display: flex; gap: 6px; } .ldx-k button { flex: 1; }
+.ldx-fs.lcr { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+@media (min-width: 761px) { .ldx-fs { grid-template-columns: repeat(13, minmax(0, 1fr)); } .ldx-fs.lcr { grid-template-columns: repeat(11, minmax(0, 1fr)); } }
+.ldx .fpic.ldx-fp { width: 34px !important; height: 34px !important; margin: 0 !important; object-fit: contain; } .ldx .fpic.ldx-ip { width: 20px !important; height: 20px !important; margin: 0 3px 0 0 !important; object-fit: contain; display: inline-block; vertical-align: middle; }
 /* 2026-11-30 개발자 즉시 완료 */ .rs-xpwarn { margin: 4px 0 0; font-size: 12px; color: #b5651d; } .rs-skip { font: inherit; font-size: 13px; font-weight: 800; padding: 8px 12px; margin-right: 8px; border-radius: 10px; border: 1px dashed #d08a20; background: #fff4dc; color: #a05a00; cursor: pointer; white-space: nowrap; } .rs-skip.wide { width: 100%; margin: 0 0 8px; }
 /* 2026-11-30 도끼 · 곡괭이 화면 (tl-) */
 .tl { display: grid; gap: 10px; } .bs-card.tl-hero { display: flex; flex-direction: row; gap: 14px; align-items: center; } .tl-pic { flex: none; width: 92px; height: 92px; border-radius: 16px; background: radial-gradient(circle at 50% 40%, #fffbe8, #efe6cf); display: grid; place-items: center; }
@@ -21559,7 +21582,7 @@ function rsPrep() {   // 2026-11-27 사용자 시안: 왼쪽 '보유 재료 [생
 const act2 = (p, b) => act(p, b);
 // 🌟 2026-11-30 전설 요리 v2 (사용자): 전설 재료(물고기 · 채소 · 과일) 물고기 하나 + 채소 · 과일 하나 → 그 조합 요리 (78가지, 2026-11-30 사용자, 실패 없음). 옵션은 받을 때 랜덤 (재료가 비쌀수록 좋은 옵션)
 //   먹으면 옵션이 🍽️ 미식 스펙(life.gm)에 쌓임 — 레스토랑 '미식 스펙' 탭. 예전 칭호 효과는 없음
-const LDS = { s: [null, null], pk: -1, busy: 0, dex: '', df: 'all' };
+const LDS = { s: [null, null], pk: -1, busy: 0, dex: '', df: 'all', fx: '', dk: 'f' };
 const ldImg = (d, cls = 'ld-im') => `<img class="${cls}" src="assets/img/town/item-ld_${d.img}.webp?v=__BUILD__" alt="" onerror="this.outerHTML='${d.i}'">`;   // 사용자 그림 (없으면 이모지)
 const ldIngPic = (id, cls) => (id[0] === 'f' ? fishPic(FISH_BY[id], cls) : cropPic(CROP_BY[id], cls));
 const ldIngN = id => (id[0] === 'f' ? FISH_BY[id] : CROP_BY[id])?.n || id;
@@ -21576,13 +21599,43 @@ function rsLegend() {
   const st = Math.max(1, Math.round(s * 5)), stars = '★'.repeat(st) + '☆'.repeat(5 - st);
   const qual = ck ? `<div class="ld-qual"><span>재료 등급 <b class="ld-star">${stars}</b></span><span>옵션 1개</span><span>높은 값 ${s >= .66 ? '아주 잘 나옴' : s >= .33 ? '잘 나옴' : '보통'}${d?.id === 'meh' ? ' (그저 그런 요리라 덜 나옴)' : ''}</span></div>` : '';
   const oddsBtn = `<button type="button" class="ld-oddsbtn" data-x="ldodds">🎲 확률 보기</button>`;
-  const found = LDISH.filter(x => R[x.id]), view = LDS.df === 'got' ? found : LDISH, sel = LDISH_BY[LDS.dex], sr = sel && R[sel.id], held = (L.ldi || []).filter(x => x.d === sel?.id).length, ate = sel ? L.cnt?.['ld_' + sel.id] || 0 : 0;
-  const dexInfo = !sel ? '' : `<div class="rs-dx">${sr ? ldImg(sel, 'rs-dxi') : '<span class="ld-i sm">?</span>'}<div><b>${sr ? esc(sel.n) : '???'}</b><small>${sr ? `${esc(ldIngN(sel.a))} + ${esc(ldIngN(sel.b))} · 먹은 횟수 ${nf(ate)} · 가진 것 ${nf(held)}` : '숨겨진 레시피 · 전설 물고기 + 전설 채소 · 과일 중 어떤 조합일까요?'}</small></div></div>`;
+  const found = LDISH.filter(x => R[x.id]), sel = LDISH_BY[LDS.dex], dex = ldDexHtml(L, R, found, sel);   /* 2026-12-16 사용자: 도감을 휴대폰 기준으로 다시 — 전설 물고기마다 한 묶음 */
   return `<div class="rs-leg"><div class="rs-card"><h5>전설 요리 만들기 ${oddsBtn} ${itip(`전설 물고기 하나 + 전설 채소 · 과일 · 곡물 하나를 통째로 넣어요 (13 × 11 = ${LDISH_N}가지). 그중 ${LDISH.length}가지만 숨겨진 레시피라 도감에 올라가고, 나머지 조합은 「그저 그런 전설 요리」가 나와요 (높은 값이 덜 나옴). 실패는 없어요. 조리 현황에서 1개에 ${Math.round(LD_SEC / 60)}분 (요리 레벨이 높으면 짧아짐) 걸리고, 받을 때 옵션이 정해져요. 옵션은 하나 붙고, 넣은 재료가 비쌀수록 높은 값이 잘 나와요. 먹으면 옵션이 미식 스펙에 영원히 쌓여요. 시작 전에 취소하면 재료를 돌려받아요.`)}</h5>
       <div class="rs-crow">${slot(0, a)}<span class="rs-op" aria-hidden="true">+</span>${slot(1, b)}<span class="rs-op" aria-hidden="true">=</span><div class="rs-ls res"><span class="rs-lp${d ? '' : ' q'}">${d ? ldImg(d, 'fpic') : '?'}</span><span><b>${d ? esc(d.n) : ck ? '???' : '전설 요리'}</b><small>${d ? (d.id === 'meh' ? '해 본 조합 · 숨겨진 레시피가 아니에요' : '찾은 숨겨진 레시피') : ck ? '✨ 처음 해 보는 조합 · 숨겨진 레시피일까요?' : '재료 2개를 골라요'}</small></span></div></div>
       ${qual}${(lvOk => `<button type="button" class="rs-go${lvOk ? '' : ' no'}" data-x="ldcook"${ck && lvOk && !LDS.busy ? '' : ' disabled'}>${!lvOk ? `요리 Lv.${REC_BY_C.make_ldish.min}부터 만들 수 있어요 (지금 Lv.${lifeState(me).cook.lv})` : ck ? `전설 요리 만들기 · ${crTime(Math.round(LD_SEC * craftTimeMul(me, REC_BY_C.make_ldish)))}` : '전설 물고기 하나 + 전설 채소 · 과일 하나를 골라요'}</button>`)(recOpen(me, REC_BY_C.make_ldish))}</div>
-    <div class="rs-card"><h5>숨겨진 레시피 도감 <small class="rs-gold">${found.length} / ${LDISH.length} 발견</small><span class="cf-chips ld-df"><button type="button" class="${LDS.df === 'all' ? 'on' : ''}" data-x="lddf:all">전체</button><button type="button" class="${LDS.df === 'got' ? 'on' : ''}" data-x="lddf:got">발견한 것</button></span></h5>
-      ${view.length ? `<div class="rs-dex">${view.map(x => { const h = (L.ldi || []).filter(y => y.d === x.id).length; return `<button type="button" class="rs-dt${R[x.id] ? ' got' : ''}${LDS.dex === x.id ? ' on' : ''}" data-x="lddex:${x.id}" title="${R[x.id] ? esc(x.n) : '???'}">${R[x.id] ? ldImg(x, 'rs-dti') : '?'}${h ? `<i>${h}</i>` : ''}</button>`; }).join('')}</div>` : '<p class="ld-none">아직 만든 전설 요리가 없어요</p>'}${dexInfo}</div></div>${LDS.pk >= 0 ? ldPickPop(LDS.pk) : ''}`;
+    ${dex}</div>${LDS.pk >= 0 ? ldPickPop(LDS.pk) : ''}`;
+}
+// 📖 숨겨진 레시피 도감 (2026-12-16 사용자: 휴대폰 기준 리뉴얼) — 전설 물고기마다 한 묶음 · 찾은 수 · 고르면 그 묶음 바로 아래 자세히
+function ldKeep(fn, after) {   /* 2026-12-16 사용자: 도감을 눌러도 스크롤이 위로 가지 않게 (그 자리에서 바로 + 다음 장면에도 맞춤) */
+  const q = () => [...sheet.querySelectorAll('.rs-leg, .bs-body')], ys = q().map(e => e.scrollTop), sy = sheet.scrollTop, ae = document.activeElement?.dataset?.x;
+  fn?.(); const put = () => { q().forEach((e, i) => { if (ys[i] != null) e.scrollTop = ys[i]; }); sheet.scrollTop = sy; }; put();
+  if (ae) sheet.querySelector(`[data-x="${CSS.escape(ae)}"]`)?.focus({ preventScroll: true });
+  if (after) { after(); q().forEach((e, i) => { ys[i] = e.scrollTop; }); }   /* after가 옮긴 자리를 그대로 지킴 */
+  requestAnimationFrame(() => { put(); requestAnimationFrame(put); });
+}
+function ldShowDet() {   /* 고른 레시피 자세히가 화면 밑에 가려졌으면 그만큼만 내림 (위로는 안 감) */
+  const d = sheet.querySelector('.ldx-d'), l = d?.closest('.rs-leg'); if (!d || !l) return;
+  const over = d.getBoundingClientRect().bottom + 8 - l.getBoundingClientRect().bottom; if (over > 0) l.scrollTop += over;
+}
+function ldDexHtml(L, R, found, sel) {
+  const fish = Object.keys(LD_ING).filter(k => k[0] === 'f'), fOf = x => (x.a[0] === 'f' ? x.a : x.b), cOf = x => (x.a[0] === 'f' ? x.b : x.a);
+  const byC = LDS.dk === 'c', keyOf = byC ? cOf : fOf, other = byC ? fOf : cOf, ids = Object.keys(LD_ING).filter(k => (k[0] === 'f') !== byC);
+  const G = ids.map(f => ({ f, xs: LDISH.filter(x => keyOf(x) === f) })).filter(g => g.xs.length).map(g => ({ ...g, got: g.xs.filter(x => R[x.id]).length }));
+  if (!G.some(g => g.f === LDS.fx)) LDS.fx = (G.find(g => g.got < g.xs.length) || G[0])?.f || '';
+  const cur = G.find(g => g.f === LDS.fx), pc = Math.round(found.length / LDISH.length * 100);
+  const info = x => { const ok = R[x.id], held = (L.ldi || []).filter(y => y.d === x.id).length, ate = L.cnt?.['ld_' + x.id] || 0;
+    return `<div class="ldx-d">${ok ? ldImg(x, 'ldx-di') : '<span class="ldx-dq">?</span>'}<div><b>${ok ? esc(x.n) : '아직 못 찾은 레시피'}</b>
+      <span class="ldx-ing">${ldIngPic(keyOf(x), 'ldx-ip')}${esc(ldIngN(keyOf(x)))} <i>+</i> ${ok ? `${ldIngPic(other(x), 'ldx-ip')}${esc(ldIngN(other(x)))}` : '<em>???</em>'}</span>
+      ${ok ? `<small>먹은 횟수 ${nf(ate)} · 가진 것 ${nf(held)}</small>` : `<small>이 ${byC ? '작물과 어울리는 전설 물고기' : '물고기와 어울리는 전설 작물'}를 찾아봐요</small>`}</div></div>`; };
+  const tile = x => { const ok = R[x.id], h = (L.ldi || []).filter(y => y.d === x.id).length;
+    return `<button type="button" class="ldx-t${ok ? ' got' : ''}${LDS.dex === x.id ? ' on' : ''}" data-x="lddex:${x.id}"><span class="ldx-tp">${ok ? ldImg(x, 'ldx-ti') : '?'}</span><small>${ok ? esc(x.n) : '???'}</small>${h ? `<i>${h}</i>` : ''}</button>`; };
+  const fbtn = g => `<button type="button" class="ldx-fb${g.f === LDS.fx ? ' on' : ''}${g.got === g.xs.length ? ' done' : ''}" data-x="ldfx:${g.f}" title="${esc(ldIngN(g.f))}">${ldIngPic(g.f, 'ldx-fbp')}<small>${g.got}/${g.xs.length}</small></button>`;
+  return `<div class="rs-card ldx"><div class="ldx-top"><h5>숨겨진 레시피 도감</h5><b class="ldx-pc">${found.length} <small>/ ${LDISH.length}</small></b></div>
+    <i class="ldx-bar big"><i style="width:${pc}%"></i></i>
+    <div class="cf-chips ldx-k"><button type="button" class="${byC ? '' : 'on'}" data-x="lddk:f">🐟 물고기 기준</button><button type="button" class="${byC ? 'on' : ''}" data-x="lddk:c">🌾 작물 기준</button></div>
+    <div class="ldx-fs${byC ? ' lcr' : ''}">${G.map(fbtn).join('')}</div>
+    ${cur ? `<div class="ldx-g${cur.got === cur.xs.length ? ' done' : ''}"><div class="ldx-h">${ldIngPic(cur.f, 'ldx-fp')}<b>${esc(ldIngN(cur.f))}</b><span class="ldx-n">${cur.got === cur.xs.length ? '✓ ' : ''}${cur.got} / ${cur.xs.length}</span></div>
+      <div class="ldx-row">${cur.xs.map(tile).join('')}</div>${sel && cur.xs.includes(sel) ? info(sel) : ''}</div>` : ''}</div>`;
 }
 // 🎲 전설 요리 확률 보기 (2026-11-30 사용자): 옵션 수 · 등급 · 옵션 종류와 범위 · 재료 값 → 점수
 function ldOddsShow(cur) {
@@ -21811,7 +21864,9 @@ function craftSheet(b, keep, go) {
       if (x === 'ldclr') { if (LDS.pk >= 0) LDS.s[LDS.pk] = null; LDS.pk = -1; return keepScroll(reopen); }
       if (x === 'ldate') return ldAteShow();
       if (x === 'ldodds') { const all = ldItems(), [p1, p2] = LDS.s.map(k => all.find(z => ldKeyOf(z) === k)), s0 = p1 && p2 ? ldScore(p1.p, p2.p) : null; return ldOddsShow(s0 != null ? { n: '고른 재료', s: s0 } : null); }
-      if (a === 'lddex') { LDS.dex = LDS.dex === v ? '' : v; return keepScroll(reopen); }   /* 2026-12-12 사용자: 도감 레시피를 누르면 스크롤이 맨 위로 가던 것 */
+      if (a === 'ldfx') { LDS.fx = v; LDS.dex = ''; return ldKeep(reopen); }   /* 2026-12-16 도감 물고기 · 작물 고르기 */
+      if (a === 'lddk') { if (LDS.dk !== v) { LDS.dk = v; LDS.fx = ''; LDS.dex = ''; } return ldKeep(reopen); }   /* 물고기 기준 / 작물 기준 */
+      if (a === 'lddex') { LDS.dex = LDS.dex === v ? '' : v; return ldKeep(reopen, LDS.dex ? ldShowDet : null); }   /* 자세히가 화면 밑에 숨으면 필요한 만큼만 내려 보여 줌 */   /* 2026-12-12 사용자: 도감 레시피를 누르면 스크롤이 맨 위로 가던 것 */
       if (a === 'ldeat' || x === 'ldcook') return ldAct(a, v);
       if (a === 'luse' || a === 'lck') return cfLureUse(v);
     }, keep);
