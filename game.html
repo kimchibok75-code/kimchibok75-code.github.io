@@ -4918,7 +4918,7 @@ if (innerWidth <= 760 || matchMedia('(pointer: coarse)').matches) {
 'use strict';
 import { NR, NR_NAMES, NR_KINDS, nrRows, nrCanFate, nrFinalSec } from './assets/js/game-rules.js?v=__BUILD__';   // 2026-12-11 🔢 넘버 러시
 import { RAID_MULTI, RAID_MULTI_N, RAID_MULTI_GAP, RAID_STILL, RD_HEAT, LOOTDG, LDG_SWEEP, ldgMon, ldgRef, ldgPool, lichSkN, lichSkHp, MAIN_BOSS, raidAim, BATTLE, BATTLE_CMDS, JUMP_M, RACE_RANK_COIN, WISH_JP, ENH_BONUS_MAX, eventAt, EVENT_BLOCK, MIRROR, ACCS, accCost, accOwned, NPC_DELIV, HEIST, GRADE_UP, gradeNext, spNow, raidDerive, raidExpPure, HUNT_REWARD_KILLS_PER_MIN, totalPoints, SK_UP, SK_UP_R, skUpJob, skUpDef, FAR, JUMPMAP, jumpMap, jumpHaz, SHARD_ST, shardOf, SHARD_SHOP, ITEM_NM_MAX, itemBaseName, OPT_MAX, enhSum, RSCROLL, INV_MAX, optPool, statTip, raidGold, SPLASH, spHit, MSHIELD, MAIN, LUCKY, LUK_VAL, luckyP, JACK, JACK_ON, RAID_STRONG, raidHitDmg, jackPer, GDG_LOCK, RDIVE, HALL_FUND, wishCost, OPT_G, optRange, critHit, critOver, critExp, critCap, CRIT_MAX, GOLD_DG, gdgTix, gdgGold, gdgHpF, gdgAtk, gdgSweep, gdgKind, cafeMul, LICH, LICH_BLIZ, FREEZE, lichSkPick, EVENT_SHOP, COUPONS, gachaCostN, skCostN, skAllMax, cpnLeft, BINGO, bingoCallAt, bingoLastAt, bingoLines, bingoNeed, bingoName, BINGO_LINES, BINGO_FLOOR, BINGO_WALK, BINGO_HOST, NEWBIE, raidSlotStart, INCENSE, incLv, SAVER, CHAIN, CLEAVE, PIERCE, PRESET_CD, presetSkipCost, JOB_GUEST, GACHA_COST, CAFE, cafeLv, GUIDE_Q, guideProg, GUIDE_MARKS, TAG_COLORS, AURA_SETS, AURA_NEED, auraGot, auraOk, FISH_KING, KINGS, kingNext, kingNeed, kingGoal, kingReady, fkItem, jobGuests, gimOf, gimDmg, MON_GIM, GIMMICK, needExp, GRADES, WTYPES, SLOTS, STATS, CLASSES, WEAPON_SLOTS, ARMOR_SLOTS, ENH_RATE, ENH_COST, ENH_MAX, ENH_STEP, HATS, EYE_SKINS, SUITS, WSKINS, hairId, wskKey, raidSet, RAID, RAID_BOSS, RAID_HIT, OGRE_SWING, raidBossOf, raidPattern, raidReward, raidCrowd, raidDps, RSK, rskCount, rskLv, rskNeed, rskFx, AUTO_LIFE, lifeExpHour, lifeExp, HOUSE_TIERS, HOUSE_INC_CAP, houseSettle, HAIRS, HAIR_COLORS, itemStats, itemPower, itemIcon, itemName, itemDesc, dismantle, GACHA, GACHA_ODDS, GACHA_TEN, gachaInfo, gachaCap, GACHA_LVREQ, enhNeed, SAUNA, MINDAE, STAR_NPC, starOf, SKILLS, SK_RARE, SK_NEED, SK_MAX, skLv, skText, skPow, SKILL_GACHA, skGachaInfo, PRESETS, derive as deriveOf, deriveSteps, pick, nickChecks as nickRule, pwChecks, newCharacter, MONS, FIELDS, POTS, HUNT, LV_CAP, spentPoints, biteDmg, enhRate, JOB, FISH_GRADES,
-  T, MW, MH, START, STAGES, maxSt, gachaOddsOf, ITEM_NAMES, makeItem, OPTS, OPT_N, W_OPTS, A_OPTS, optText, FISH_SHOP, FISHING, fishOdds, fishHit, fishCasts, isBigFish, DEX_STEP, DEX_FX, DEX_SKINS, dexN, dexSkinGot, SKIN_THEMES, themeKeys, themeGot, themeDone, BADGES, BADGE_GROUPS, badgeOf, hasBadge, FISH_RIVER, FISH_SEA, FISH_LIST, FISH_BY, fishByName, FG_KEYS, RODS, BAITS, FISH_BAG, FISH_STORE, CROP_STORE, CROP_LIST, CROP_BY, HOES, FERTS, FARM, farmPlots, cropPool, cropOdds, cropW, plotStage, isBigCrop, GATHER, RES, WORK, workSettle, WORK_PRO, workOne, workRate, HOUSE, costText, WISH, WISH_TABLE, wishTable, WISH_K, WISH_N, WISH_PICK, WISH_BLESS, WISH_BUFF_MIN, wishOdds, setWishTop, wishBuff, HUNT_TIX, BUFFS, progressRewardGold,
+  T, MW, MH, START, STAGES, maxSt, gachaOddsOf, ITEM_NAMES, makeItem, OPTS, OPT_N, W_OPTS, A_OPTS, optText, FISH_SHOP, FISHING, fishOdds, fishHit, fishCasts, isBigFish, DEX_STEP, DEX_FX, DEX_SKINS, dexN, dexSkinGot, SKIN_THEMES, themeKeys, themeGot, themeDone, BADGES, BADGE_GROUPS, badgeOf, hasBadge, FISH_RIVER, FISH_SEA, FISH_LIST, FISH_BY, fishByName, FG_KEYS, RODS, BAITS, FISH_BAG, FISH_STORE, CROP_STORE, CROP_LIST, CROP_BY, HOES, FERTS, FARM, farmPlots, cropPool, cropOdds, hoeLegend, cropW, plotStage, isBigCrop, GATHER, RES, WORK, workSettle, WORK_PRO, workOne, workRate, HOUSE, costText, WISH, WISH_TABLE, wishTable, WISH_K, WISH_N, WISH_PICK, WISH_BLESS, WISH_BUFF_MIN, wishOdds, setWishTop, wishBuff, HUNT_TIX, BUFFS, progressRewardGold,
   TITLES, TITLE_GROUPS, gearLvNeed, titleOf, titleName, titleProg, titleFx, titleFxOf, ldStack, skinFx, fxText, FX_N,
   dayKey, dailyTasks, dailyNoEnh, dailyProg, DAILY_N, DAILY_NEED, STAMP_GOAL, missionRew, WEEK_TITLE_AT, eventNow, nextEvent, EVENTS, LIVE_FX, FAKE_LIVE, fakeLive, liveGift, VILLAGE, VILLAGE_SCORE, worldFx, NPC_MAX, npcBlk, npcLeft, npcList, npcProg, npcActive, npcExp, npcRew, potPick, OFFLINE_LIFE, WEAR, WEAR_DAY, wearTxt, accWorn, foodSoon } from './assets/js/game-rules.js?v=__BUILD__';
 import { sfx, bgm, bgmWarm, SND, sndSave, sndUnlock, sndMix, SFXG } from './assets/js/game-sound.js?v=__BUILD__';
@@ -18830,11 +18830,11 @@ const SIGN_INFO = {
     ['🤫', '비밀', '무엇이 자랄지는 수확할 때까지 비밀이에요'],
     ['👆', '심기 · 수확', '밭의 두둑을 누르면 하나씩 심고 거둬요'],
     ['🎒', '가방 · 팔기', `작물 가방은 최대 ${FARM.bag}개. 여기서 팔아야 골드가 돼요. 무거울수록 비싸요 (0.5~1.5배)`],
-    ['🛒', '호미 · 비료', '호미는 밭 칸·무게·속도, 비료는 희귀·전설 확률을 올려요. 한 번 사면 영원히, 누적 수확과 캐릭터 레벨이 필요해요 (레벨보다 높은 단계는 그 레벨이 쓸 수 있는 단계까지만 효과)'],
+    ['🛒', '호미 · 비료', '호미는 밭 칸·무게·속도·전설 확률(Lv.1부터), 비료는 희귀 확률을 올려요. 한 번 사면 영원히, 누적 수확과 캐릭터 레벨이 필요해요 (레벨보다 높은 단계는 그 레벨이 쓸 수 있는 단계까지만 효과)'],
     ['👑', '농사왕', '목표를 이루면 농사왕 스킨을 한 부위씩 받아요'] ],
     odds: () => { const F = LIFE()?.farm || {};
-      return sgSec('🧪 비료 · 등급 확률', sgTable(['Lv', '비료', '일반', '희귀', '전설'], FERTS.map((r, i) => [i + 1, r[0], sgPc(r[1]), sgPc(r[2]), sgPc(r[3])]), F.fert ?? 0), '그 등급에 지금 호미로 키울 작물이 없으면, 있는 등급끼리 나눠요')
-        + sgSec('⛏️ 호미', sgTable(['Lv', '호미', '최대 무게', '밭', '시간', '레벨', '값 배율'], HOES.map((r, i) => [i + 1, r[0], r[1] >= 1000 ? `${fmtN(r[1] / 1000)}kg` : `${r[1]}g`, `${r[2]}칸`, r[3] ? `-${Math.round(r[3] * 100)}%` : '-', `Lv.${GEAR_LV[i]}`, `×${CROP_TV[i]}`]), F.hoe ?? 0)); } }),
+      return sgSec('🧪 비료 · 등급 확률', sgTable(['Lv', '비료', '일반', '희귀'], FERTS.map((r, i) => [i + 1, r[0], sgPc(r[1]), sgPc(r[2])]), F.fert ?? 0), '전설 확률은 호미가 정해요 (일반에서 그만큼 빠져요). 그 등급에 지금 호미로 키울 작물이 없으면, 있는 등급끼리 나눠요')
+        + sgSec('⛏️ 호미', sgTable(['Lv', '호미', '최대 무게', '밭', '시간', '전설', '레벨', '값 배율'], HOES.map((r, i) => [i + 1, r[0], r[1] >= 1000 ? `${fmtN(r[1] / 1000)}kg` : `${r[1]}g`, `${r[2]}칸`, r[3] ? `-${Math.round(r[3] * 100)}%` : '-', sgPc(hoeLegend(i)), `Lv.${GEAR_LV[i]}`, `×${CROP_TV[i]}`]), F.hoe ?? 0)); } }),
 };
 function openSign(id, keep) {
   const area = GATHER_AREAS.find(a => a.id === id);
@@ -19943,8 +19943,8 @@ function lfEquip(k) {   // → { nm 이름, lv 표시, d 자세히, im 그림(�
   const im = sk || ['rod', 'hoe', 'axe', 'pick'].includes(k) ? `<img src="assets/img/town/lsk-${sk || 'base'}-${k}.webp?v=__BUILD__" alt="" onerror="this.replaceWith(document.createTextNode('${LF_EQ.find(x => x[0] === k)[1]}'))">` : LF_EQ.find(x => x[0] === k)[1];
   if (k === 'rod') { const l = F.rod || 0, R = RODS[l]; return { nm: R[0], lv: `Lv.${l + 1}`, d: `최대 ${fmtCm(R[1])} · 낚을 확률 ${Math.round(R[2] * 100)}% · 낚시점에서 올려요`, im }; }
   if (k === 'bait') { const l = F.bait || 0, R = BAITS[l]; return { nm: R[0], lv: `Lv.${l + 1}`, d: `일반 ${pc(R[1])} · 희귀 ${pc(R[2])} · 전설 ${pc(R[3])} · 낚시점에서 올려요`, im }; }
-  if (k === 'hoe') { const l = FA.hoe || 0, R = HOES[l]; return { nm: R[0], lv: `Lv.${l + 1}`, d: `최대 ${cropW(R[1])} · 밭 ${R[2]}칸 · 자라는 시간 −${Math.round(R[3] * 100)}% · 텃밭 창고에서 올려요`, im }; }
-  if (k === 'fert') { const l = FA.fert || 0, R = FERTS[l]; return { nm: R[0], lv: `Lv.${l + 1}`, d: `일반 ${pc(R[1] / 100)} · 희귀 ${pc(R[2] / 100)} · 전설 ${pc(R[3] / 100)} · 텃밭 창고에서 올려요`, im }; }
+  if (k === 'hoe') { const l = FA.hoe || 0, R = HOES[l]; return { nm: R[0], lv: `Lv.${l + 1}`, d: `최대 ${cropW(R[1])} · 밭 ${R[2]}칸 · 자라는 시간 −${Math.round(R[3] * 100)}% · 전설 ${pc(hoeLegend(l) / 100)} · 텃밭 창고에서 올려요`, im }; }
+  if (k === 'fert') { const l = FA.fert || 0, R = FERTS[l]; return { nm: R[0], lv: `Lv.${l + 1}`, d: `일반 ${pc(R[1] / 100)} · 희귀 ${pc(R[2] / 100)} · 텃밭 창고에서 올려요`, im }; }
   const T = toolOf(me, k); return { nm: k === 'axe' ? '도끼' : '곡괭이', lv: LIFE2.tools ? `Lv.${T.tier}` : '-', d: LIFE2.tools ? `채집 속도 +${T.spd}% · 희귀 확률 +${T.rare}% · ${k === 'axe' ? '벌목소' : '채석장'}에서 올려요` : '다음 업데이트', im };
 }
 // 2026-12-02 사용자: 생활 탭 '지금 적용 중인 생활 효과' 펼침 칸 (전투 탭 능력치 상세처럼, 필요할 때만 펼침)
@@ -23206,11 +23206,11 @@ const SM_LINES = () => {
     '심어라, 심어라, 또 심어라! 빈 밭은 농부의 수치야.',
     '잎만 봐서는 몰라. 무 같아도 황금 당근일 수 있거든. 흐흐.',
     nh ? `자네 다음 호미는 ${nh[0]}이군. 수확을 ${fmtN(nh[5])}번은 해야 할 걸세. (지금 ${fmtN(hv)}번)` : '전설의 호미라니… 이제 나랑 맞먹는구먼!',
-    nf ? `비료를 ${nf[0]}(으)로 바꾸면 희귀한 녀석들이 더 잘 나오지.` : '최고급 비료라… 자네 밭에선 전설도 심심찮게 나오겠어.',
+    nf ? `비료를 ${nf[0]}(으)로 바꾸면 희귀한 녀석들이 더 잘 나오지.` : '최고급 비료라… 자네 밭에선 희귀한 녀석들이 심심찮게 나오겠어.',
     '호미가 좋아야 밭이 넓어지고, 무거운 작물도 캘 수 있어.',
     '작물은 가방에 모였다가 창고에서 팔아야 돈이 된다네. 가방이 꽉 차면 수확을 못 해!',
     '무거울수록 값이 나가. 같은 수박이라도 큰 놈이 훨씬 비싸지.',
-    '전설 작물은 호미랑 비료가 둘 다 좋아야 얼굴을 보여 줘.',
+    '전설 작물은 좋은 호미를 쓸수록 자주 얼굴을 보여 줘.',
     '세계수의 열매… 평생 한 번 볼까 말까 한 물건이야.',
     '도감 센터에 가 봤나? 작물을 5종 모을 때마다 힘이 생긴다네.',
     '수확한 작물은 뱃지로도 달 수 있지. 나는 황금 당근 뱃지가 탐나.',
@@ -24278,11 +24278,11 @@ function gearCard(o) {
 function farmShop(b, keep) {
   reopen = () => openFarm(true);
   const L = LIFE(), f = L.farm, have = L.cnt.crops || 0, pc = v => `${v < 1 && v > 0 ? +v.toFixed(3) : +v.toFixed(1)}%`;
-  const desc = (k, l) => { const R = (k === 'hoe' ? HOES : FERTS)[l]; return k === 'hoe' ? `최대 ${cropW(R[1])} · 밭 ${R[2]}칸 · 자라는 시간 −${Math.round(R[3] * 100)}%` : `일반 ${pc(R[1])} · 희귀 ${pc(R[2])} · 전설 ${pc(R[3])}`; };
+  const desc = (k, l) => { const R = (k === 'hoe' ? HOES : FERTS)[l]; return k === 'hoe' ? `최대 ${cropW(R[1])} · 밭 ${R[2]}칸 · 자라는 시간 −${Math.round(R[3] * 100)}% · 전설 ${pc(hoeLegend(l))}` : `일반 ${pc(R[1])} · 희귀 ${pc(R[2])}`; };
   const plv = lifeState(me).farm.lv;   // 2026-11-27 농사 레벨 조건
   const G = farmGear(me), lvl = me.lv || 1;   // 2026-11-29 레벨 제한
   const item = (k, ic) => { const T0 = k === 'hoe' ? HOES : FERTS, l = f[k], max = l >= T0.length - 1, nx = max ? null : T0[l + 1], lk = !max && lvl < GEAR_LV[l + 1], lvN = max ? 0 : gearLvNeed(l), lvShort = !max && plv < lvN, short = !max && (lk || lvShort || have < nx[5]), capd = G[k] < l;
-    const R0 = T0[l], R1 = nx || R0, sts = k === 'hoe' ? [['최대 무게', cropW(R0[1]), cropW(R1[1])], ['밭', `${R0[2]}칸`, `${R1[2]}칸`], ['자라는 시간', `−${Math.round(R0[3] * 100)}%`, `−${Math.round(R1[3] * 100)}%`]] : [['일반', pc(R0[1]), pc(R1[1])], ['희귀', pc(R0[2]), pc(R1[2])], ['전설', pc(R0[3]), pc(R1[3])]];
+    const R0 = T0[l], R1 = nx || R0, sts = k === 'hoe' ? [['최대 무게', cropW(R0[1]), cropW(R1[1])], ['밭', `${R0[2]}칸`, `${R1[2]}칸`], ['자라는 시간', `−${Math.round(R0[3] * 100)}%`, `−${Math.round(R1[3] * 100)}%`], ['전설', `${+hoeLegend(l).toFixed(2)}%`, `${+hoeLegend(nx ? l + 1 : l).toFixed(2)}%`]] : [['일반', pc(R0[1]), pc(R1[1])], ['희귀', pc(R0[2]), pc(R1[2])]];
     if (FARM_NEW) return gearCard({ k, ic, name: R0[0], next: nx?.[0] || '', l, n: T0.length, max, sts, cost: nx?.[4] || 0, dis: short || me.gold < (nx?.[4] || 0),
       btn: lk ? `Lv.${GEAR_LV[l + 1]}부터` : lvShort ? `농사 Lv.${lvN} 필요` : short ? `수확 ${fmtN(nx[5] - have)}번 더` : max ? '최고 단계' : me.gold < nx[4] ? '골드가 모자라요' : `${ic} Lv.${l + 2}로 올리기`,
       reqs: max ? [] : [['🔒', '캐릭터 레벨', lvl, GEAR_LV[l + 1], `Lv.${lvl} / ${GEAR_LV[l + 1]}`, `${GEAR_LV[l + 1] - lvl} 부족`], ['🌾', '농사 레벨', plv, lvN, `Lv.${plv} / ${lvN}`, `${lvN - plv} 부족`], ['🧺', '수확 횟수', have, nx[5], `${fmtN(Math.min(have, nx[5]))} / ${fmtN(nx[5])}`, `${fmtN(nx[5] - have)} 부족`], ['🪙', '골드', me.gold, nx[4], `${fmtN(Math.min(me.gold, nx[4]))} / ${fmtN(nx[4])}`, `${fmtN(nx[4] - me.gold)} 부족`]],
@@ -26525,7 +26525,7 @@ const GUIDE = () => {
   ] },
   { id: 'farm', g: 2, i: '🌾', t: '텃밭 · 채집', d: '수수께끼 씨앗 · 나무 · 바위 · 알바 고용', s: [
     ['텃밭', `두둑을 누르면 수수께끼 씨앗(무료)을 심고, <b>${FARM.growMin / 60}분</b> 뒤 수확해요. 무엇이 자랄지는 수확할 때 알아요! 작물은 작물 가방(최대 ${FARM.bag})에 모였다가 텃밭 창고에서 팔아요. 📦 창고 ${CROP_STORE}칸.`],
-    ['호미 · 비료', '텃밭 창고 → 상점. 골드 + 누적 수확 수로 올려요. 호미는 밭 칸(6 → 9칸) · 자라는 시간, 비료는 큰 작물 · 희귀 · 전설 확률.'],
+    ['호미 · 비료', '텃밭 창고 → 상점. 골드 + 누적 수확 수로 올려요. 호미는 밭 칸(6 → 9칸) · 자라는 시간 · 전설 확률(Lv.1 0.03% → Lv.10 0.33%), 비료는 희귀 확률.'],
     ['👑 농사왕', '텃밭 창고 → 농사왕 탭. 수확 · 희귀 · 전설 · 도감 목표를 이루면 농사왕 스킨을 받아요. 옆의 농사 랭킹판 · 작물 순위대도 구경해요.'],
     ['나무 · 바위', `마을의 나무 · 바위를 누르면 🪵 목재 · 🪨 석재를 얻어요. 나무는 ${GATHER.tree.regrow[0] / 60e3}~${GATHER.tree.regrow[1] / 60e3}분, 바위는 ${GATHER.rock.regrow[0] / 60e3}~${GATHER.rock.regrow[1] / 60e3}분 뒤 다시 자라요.`],
     ['벌목소 · 채석장', `알바를 고용하면 화면을 꺼도 목재 · 석재가 쌓여요 (최대 ${WORK.lumber.max}명, 6번째부터 숙련 알바, 최대 ${WORK.lumber.cap}시간치). 가서 받기를 눌러요. 벌목왕 · 채굴왕 세트와 랭킹판도 있어요.`],

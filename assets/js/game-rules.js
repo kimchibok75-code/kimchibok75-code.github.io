@@ -980,6 +980,10 @@ export const CROP_BY = Object.fromEntries(CROP_LIST.map(x => [x.id, x]));
 // 호미 [이름, 최대 무게 g, 밭 칸 수, 자라는 시간 줄임, 값, 필요 누적 수확] · 비료 [이름, 일반 %, 희귀 %, 전설 %, 값, 필요 누적 수확] (둘 다 10단계, 저장은 0~9)
 export const HOES = HOE_TABLE, FERTS = FERT_TABLE;
 HOES.forEach((r, i) => { r[4] = GEAR_GOLD.hoe[i]; }); FERTS.forEach((r, i) => { r[4] = GEAR_GOLD.fert[i]; });   // 2026-11-27 값 다시 (위 GEAR_GOLD)
+// 2026-12-16 사용자: 낚시처럼 전설 작물은 호미 Lv.1부터 (Lv마다 1/30 %p, Lv.10 = 0.333% = 예전 최고 비료와 같음). 비료는 희귀만 → 예전 비료 전설 몫은 일반으로
+export const HOE_LEGEND = 1 / 30, HOE_LEGEND_LV = 6;   // % 단위 (FERTS와 같이). 낮은 호미는 호미 Lv.6 전설까지, 무게 제한 없음
+export const hoeLegend = hoe => HOE_LEGEND * (lv9(hoe) + 1);
+FERTS.forEach(r => { r[1] += r[3]; r[3] = 0; });
 export const FARM = { growMin: 360, growMax: 360,   /* 2026-12-02 사용자: 낚시 대비 너무 빨라 2배 (180 → 360초) */ maxPlots: 9, priceMin: 2, priceMax: 5e7,   /* 2026-11-29 5천만 */ bag: 300, big: .7 };   // 2026-11-28 사용자: 작물 가방 200 → 300
 const lv9 = v => Math.max(0, Math.min(9, v | 0));
 export const farmPlots = hoe => HOES[lv9(hoe)][2];
@@ -987,9 +991,9 @@ export const newFarm = () => ({ v: 2, hoe: 0, fert: 0, plots: Array(9).fill(null
 // 이 장비로 나올 수 있는 작물 (규칙 6): 호미 Lv ≥ 작물 최소 Lv, 호미 최대 무게 ≥ 작물 최소 무게, 비료의 그 등급 확률 > 0
 // 일반·희귀는 등급 안에서 같은 확률, 전설은 엑셀 가중치. 후보 없는 등급의 확률은 남은 등급에 나눠 줌
 export function cropPool(hoe = 0, fert = 0, mod = null) {   // mod: 특수 비료 효과 (fishPool과 같음)
-  const H = HOES[lv9(hoe)], F = FERTS[lv9(fert)], gp = { normal: F[1], rare: F[2], legend: F[3] }, lists = {}, gw = {};
+  const H = HOES[lv9(hoe)], F = FERTS[lv9(fert)], lg = hoeLegend(hoe), gp = { normal: Math.max(0, F[1] - lg), rare: F[2], legend: lg }, lists = {}, gw = {};   // 2026-12-16 전설 = 호미
   for (const g of FG_KEYS) {
-    const l = gp[g] > 0 ? CROP_LIST.filter(x => x.grade === g && lv9(hoe) + 1 >= x.hoe && x.min <= H[1]) : [];
+    const l = gp[g] > 0 ? CROP_LIST.filter(x => x.grade === g && (g === 'legend' ? x.hoe <= Math.max(lv9(hoe) + 1, HOE_LEGEND_LV) : lv9(hoe) + 1 >= x.hoe && x.min <= H[1])) : [];
     if (l.length) { lists[g] = l; gw[g] = gp[g]; }
   }
   const sum = Object.values(gw).reduce((a, b) => a + b, 0) || 1;
