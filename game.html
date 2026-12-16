@@ -3220,8 +3220,8 @@ a.iconbtn { color: inherit; text-decoration: none; }
 .jw-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; } .jw-h h5 { margin: 0 !important; font-size: 15px !important; color: var(--ink) !important; }
 .jw-n { font-size: 12px; color: var(--ink-soft); white-space: nowrap; } .jw-n b { font-size: 16px; color: var(--ink); } .jw-n.full, .jw-n.full b { color: #c0392b; }
 .jw-g { display: grid; gap: 5px; align-content: start; } .jw-gh { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; font-size: 12px; font-weight: 700; color: var(--ink-soft); } .jw-gh b { font-size: 12px; color: var(--ink); font-weight: 800; }
-.jw-gc { display: grid; grid-template-columns: repeat(5, 44px); gap: 6px; } .jw-g-neck .jw-gc, .jw-g-brace .jw-gc { grid-template-columns: repeat(2, 44px); } .jw-g-ear .jw-gc { grid-template-columns: 44px; }
-.jw-gr { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 8px 14px; } .jw-gr .jw-g-brace { grid-column: 1 / -1; } .jw-g-brace .jw-gc { grid-template-columns: repeat(4, 44px) !important; }   /* 2026-12-02 사용자: 반지 / 목걸이 · 귀걸이 / 팔찌 한 줄 (4칸) */
+.jw-gc { display: grid; grid-template-columns: repeat(2, 44px); gap: 6px; }   /* 2026-12-17 6칸 개편: 반지도 2칸 */ .jw-g-neck .jw-gc, .jw-g-brace .jw-gc { grid-template-columns: repeat(2, 44px); } .jw-g-ear .jw-gc { grid-template-columns: 44px; }
+.jw-gr { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 8px 14px; } .jw-gr .jw-g-brace { grid-column: 1 / -1; } .jw-g-brace .jw-gc { grid-template-columns: repeat(2, 44px) !important; }   /* 2026-12-02 사용자: 반지 / 목걸이 · 귀걸이 / 팔찌 한 줄 (4칸) */
 .jw-eq .cf-slot { width: 44px; height: 44px; } .cf-slot.empty.pt { border-color: #5059ac; border-style: solid; }
 .jw-fxs { border-top: 1px solid #eef0ea; padding-top: 12px; margin-top: auto; display: grid; gap: 10px; }
 .jw-fx { display: grid; gap: 4px; } .jw-fx > div { display: flex; justify-content: space-between; font-size: 13px; } .jw-fx b { color: #277348; }
@@ -3551,6 +3551,10 @@ a.iconbtn { color: inherit; text-decoration: none; }
   .bs.gbag .jw-eq > .jw-h { grid-area: h; } .bs.gbag .jw-eq > .jw-g-ring { grid-area: r; } .bs.gbag .jw-eq > .jw-gr { grid-area: g; }
   .bs.gbag .jw-eq > .jw-fxs { grid-area: fx; margin: 0; padding: 0 0 0 24px; border-top: 0; border-left: 1px solid #eef0ea; align-self: stretch; gap: 6px; }
   .bs.gbag .jw-fxs .jw-fx > div { font-size: 12.5px; } .bs.gbag .jw-all { min-height: 34px; padding: 6px 10px; }
+  /* 2026-12-17 사용자: PC 장착 중 최적화 = 반지 · 목걸이 · 귀걸이 · 팔찌 한 줄 + 바로 아래 모두 +7일, 오른쪽 적용 효과 */
+  .bs.gbag .jw-eq:has(.jw-g-ring) { grid-template-columns: auto auto auto auto minmax(0, 1fr); grid-template-areas: "h h h h fx" "r n e b fx" "x x x x fx"; column-gap: 18px; row-gap: 10px; }
+  .bs.gbag .jw-eq .jw-gr { display: contents; } .bs.gbag .jw-eq .jw-g-neck { grid-area: n; } .bs.gbag .jw-eq .jw-g-ear { grid-area: e; } .bs.gbag .jw-eq .jw-g-brace { grid-area: b; }
+  .bs.gbag .jw-eq .jw-g .jw-gh { gap: 10px; } .bs.gbag .jw-eq > .jw-extall { grid-area: x; justify-self: start; align-self: start; }
 }
 @media (min-width: 761px) and (max-width: 1060px) { .bs.gbag .jw-grid.gb-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } }
 .gb-eo { display: none; }
