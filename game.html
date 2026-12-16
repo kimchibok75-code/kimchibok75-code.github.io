@@ -458,6 +458,9 @@ body.nrushing .app { grid-template-columns: minmax(0, 1fr) !important; }   /* 20
 }
 @media (max-width: 360px) { .nr-fc { height: 66px; min-width: 50px; } .nr-fc.num { min-width: 80px; } .nr-fc .fr b { font-size: 32px; } .nr-main { padding: 12px; gap: 8px; } .nr-cards { gap: 6px; } .nr-card > b { font-size: 16px; } .nr-card > i { font-size: 26px; } .nr-card > small { font-size: 11px; } .nr-stat .big b { font-size: 28px; } .nr-rev .eqn { font-size: 38px; } .nr-ttl b { font-size: 18px; } }
 @media (prefers-reduced-motion: reduce) { .nr-rev .eqn.in, .nr-rev.keep .kv, .nr-note, .nr-card { animation: none !important; transition: none !important; } }
+/* 2026-12-16 사용자: 넘버 러시 중 채팅이 판(z-index 7)에 가려 안 보였음 → 채팅 · 휴대폰 알림 줄(#feed, 마을과 같은 검은 줄)을 판 위 레이어로, 알림 줄은 3줄까지 */
+body.nrushing #chat, body.nrushing #feed { z-index: 9; } body.nrushing #feed li:not(:nth-last-child(-n+3)) { display: none; } body.nrushing #zoomPct { display: none !important; }
+@media (max-width: 760px) { body.nrushing .feed { bottom: calc(66px + env(safe-area-inset-bottom, 0px)); } body.nrushing .nr-main { top: 8px; transform: translateX(-50%) scale(var(--nrs, 1)); transform-origin: 50% 0; max-height: none; overflow: visible; } }   /* 휴대폰: 판을 위로 붙이고 알림 줄 3줄 · 채팅줄 자리를 비움 (모자라면 판 전체를 줄임, 자르지 않음 --nrs = nrFit) */
 /* 결과 창 */
 .sheet:has(.nrr) > h3.nrr-h { margin: 0 0 10px; padding-right: 48px; font-size: 19px; }
 .nrr { display: grid; gap: 12px; }
@@ -644,6 +647,35 @@ body.nrushing .app { grid-template-columns: minmax(0, 1fr) !important; }   /* 20
 .rs-dt.got { background: #f8ecd2; border-color: #e8d6a8; color: inherit; align-content: center; gap: 2px; } .rs-dt.got span { font-size: 26px; line-height: 1; } .rs-dti { width: 42px; height: 38px; object-fit: contain; } .rs-dxi { width: 40px; height: 40px; object-fit: contain; flex: none; } .ld-ci { width: 56px; height: 56px; object-fit: contain; } .rs-dt.got small { font-size: 11px; color: #a87010; font-weight: 800; }
 .rs-dt.on { box-shadow: 0 0 0 2px #c89b2b inset; } .rs-dt i { position: absolute; right: -4px; top: -4px; font-style: normal; font-size: 10px; background: #c89b2b; color: #fff; border-radius: 8px; padding: 0 4px; }
 .rs-dx { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 10px; background: #fbf6ea; border: 1px solid #ecdcb4; } .rs-dx > div { flex: 1; display: grid; gap: 2px; } .rs-dx small { color: var(--ink-soft); font-size: 12px; }
+.jw-col .jw-extall { flex: 0 0 auto; height: auto; min-height: 34px; padding: 6px 10px; display: flex; align-items: center; justify-content: center; gap: 6px; } .jw-extall small { font-weight: 700; opacity: .75; }   /* 2026-12-16 PC 장착 칸에서 세로로 늘어나던 것 */
+.np2 { display: grid; gap: 10px; --npg: #b7791f; }
+.np2-hero { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 14px; color: #fff; background: radial-gradient(120% 140% at 0 0, #f6c453 0, #d9902a 45%, #8f4f12 100%); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.25), 0 3px 10px rgba(143,79,18,.25); }
+.np2-hero > div { display: grid; flex: 0 0 auto; } .np2-hero small { font-size: 12px; font-weight: 700; opacity: .9; } .np2-hero > div b { font-size: 30px; line-height: 1.05; letter-spacing: -.5px; text-shadow: 0 2px 0 rgba(0,0,0,.18); } .np2-hero em { font-style: normal; font-size: 14px; margin-left: 2px; }
+.np2-hero p { margin: 0 0 0 auto; display: grid; gap: 4px; font-size: 12px; text-align: right; } .np2-hero p span { padding: 2px 8px; border-radius: 8px; background: rgba(0,0,0,.16); white-space: nowrap; } .np2-hero p b { color: #fff4c9; }
+@media (max-width: 760px) { .np2-hero { padding: 10px 12px; } .np2-hero > div b { font-size: 24px; } .np2-hero p { font-size: 11px; } .np2-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .np2-t { padding: 8px 4px 7px; } .np2-t .np2-ic { width: 34px; height: 34px; } .np2-dock { padding: 8px 10px; } .np2-foot .btn { min-height: 42px; } .np2-foot span b { font-size: 18px; } }
+.np2-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 12px; background: #ece5d6; } .np2-seg button { min-height: 42px; border: 0; border-radius: 9px; background: transparent; font: inherit; font-weight: 800; font-size: 15px; color: #7a705f; cursor: pointer; }
+.np2-seg button[aria-selected="true"] { background: #fff; color: #2a2418; box-shadow: 0 1px 4px rgba(0,0,0,.12); } .np2-seg i { font-style: normal; display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; margin-left: 4px; border-radius: 10px; background: #e2552f; color: #fff; font-size: 12px; }
+.np2-bar { display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 14px; } .np2-bar span { margin-right: auto; } .np2-bar .btn { min-height: 32px; padding: 4px 12px; font-size: 12.5px; }
+.np2-gh { margin: 4px 0 -2px; font-size: 13.5px; color: #6b5a3a; }
+.np2-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.np2-t { position: relative; overflow: hidden; display: grid; justify-items: center; gap: 1px; padding: 10px 6px 9px; border: 1.5px solid #e1d8c5; border-radius: 12px; background: #fff; font: inherit; cursor: pointer; transition: transform .08s, border-color .1s; }
+.np2-t:active { transform: scale(.97); } .np2-t .np2-ic { width: 40px; height: 40px; margin-bottom: 3px; } .np2-t b { font-size: 13px; line-height: 1.2; } .np2-t small { font-size: 11px; color: #7a705f; }
+.np2-per { font-size: 11px; font-weight: 800; color: var(--npg); } .np2-cost { font-size: 13px; font-weight: 900; color: var(--npg); }
+.np2-t.off, .np2-t.shop.no { opacity: .45; } .np2-t.off { cursor: default; } .np2-t.sel { border-color: #e0a63a; background: #fffaf0; } .np2-t.on { border-color: #2a2418; box-shadow: 0 0 0 2px #2a2418 inset; }
+.np2-bd { position: absolute; top: 5px; right: 5px; padding: 1px 6px; border-radius: 8px; background: #e2552f; color: #fff; font-size: 10.5px; font-weight: 800; } .np2-fill { position: absolute; left: 0; bottom: 0; height: 4px; background: linear-gradient(90deg, #f1b84a, #e2552f); }
+.np2-dock { position: sticky; bottom: -1px; z-index: 2; display: grid; gap: 8px; padding: 10px; margin-top: 4px; border-radius: 14px; background: #fffdf7; border: 1.5px solid #e2c98e; box-shadow: 0 -6px 16px rgba(60,40,10,.12); }
+.np2-ed { display: grid; gap: 8px; } .np2-ed.hint { place-items: center; min-height: 40px; font-size: 13px; color: #8a7f6c; font-weight: 700; }
+.np2-edh { display: flex; align-items: center; gap: 10px; } .np2-edh .np2-eic { width: 36px; height: 36px; } .np2-edh > div { display: grid; flex: 1 1 auto; min-width: 0; } .np2-edh b { font-size: 15px; } .np2-edh small { font-size: 12px; color: #7a705f; }
+.np2-x { border: 0; background: #efe8da; width: 30px; height: 30px; border-radius: 50%; font-size: 14px; cursor: pointer; flex: 0 0 auto; }
+.np2-rg { -webkit-appearance: none; appearance: none; width: 100%; height: 10px; border-radius: 6px; background: linear-gradient(90deg, #e9a93a var(--p), #e9e2d2 var(--p)); outline: none; margin: 4px 0; }
+.np2-rg::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 3px solid #c97a1c; box-shadow: 0 2px 6px rgba(0,0,0,.25); cursor: pointer; } .np2-rg::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 3px solid #c97a1c; }
+.np2-q { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 13.5px; } .np2-q b.pt { color: var(--npg); font-size: 16px; } .np2-q b.bad { color: #c8452c; }
+.np2-qb { display: flex; gap: 5px; } .np2-qb .btn, .np2-step .btn { min-height: 34px; padding: 4px 10px; font-size: 12.5px; white-space: nowrap; }
+.np2-step { display: flex; align-items: center; gap: 6px; } .np2-step b { min-width: 34px; text-align: center; font-size: 17px; }
+.np2-go { min-height: 46px; font-size: 15px; }
+.np2-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; } .np2-ed + .np2-foot { padding-top: 8px; border-top: 1px dashed #e2d3ae; } .np2-foot span { display: grid; font-size: 12px; color: #7a705f; font-weight: 700; } .np2-foot span b { font-size: 20px; color: var(--npg); } .np2-foot .btn { min-height: 46px; padding: 6px 22px; font-size: 15px; }
+@media (min-width: 761px) { .np2-grid { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); } }
+#stage .hud #accExChip[data-acc-face]::before { content: ''; inset: 4px; background: center / contain no-repeat var(--acc-face); filter: none; } #stage .hud #accExChip[data-acc-worn] { background: #ffe3de; border-color: #d2483a; }   /* 2026-12-16 장신구 기간 박스 */
 /* 2026-12-16 숨겨진 레시피 도감 (휴대폰 기준, ldx-) */
 .ldx { display: grid; gap: 8px; } .ldx-top { display: flex; align-items: baseline; gap: 8px; } .ldx-top h5 { margin: 0; flex: 1; } .ldx-pc { font-size: 20px; color: #a87010; } .ldx-pc small { font-size: 13px; color: var(--ink-soft); }
 .ldx-bar { display: block; height: 6px; border-radius: 3px; background: #ece4d2; overflow: hidden; } .ldx-bar > i { display: block; height: 100%; background: linear-gradient(90deg, #e9b949, #c8901e); } .ldx-bar.big { height: 8px; border-radius: 4px; }
@@ -4828,6 +4860,7 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
       <button type="button" class="chip raidc bgc" id="bgChip" hidden title="빙고 레이스 모집 중 (누르면 참여 창)"></button><button type="button" class="chip raidc bgc nrc" id="nrChip" hidden title="넘버 러시 모집 중 (누르면 참여 창)"></button>
       <button type="button" class="chip raidc jpc" id="jpChip" hidden title="점프 레이스 모집 중 (누르면 참여 창)"></button>
       <button type="button" class="chip skinc" id="skinChip" hidden title="받을 수 있는 스킨이 있어요 (누르면 받으러 가기)"></button>
+      <button type="button" class="chip accexc" id="accExChip" hidden title="장신구 옵션 기간이 곧 끝나요 (누르면 내 장신구)"></button>
       <span class="chip ev" id="evChip" hidden></span>
       <span class="spacer"></span>
       <a class="iconbtn" id="homeBtn" href="./" aria-label="김치복 홈페이지로" title="김치복 홈페이지로 돌아가기">🏠</a>
@@ -4949,8 +4982,9 @@ import { LSK_POOL, LSK_GRADE, LSK_MISSION, LM_NAME, lskMissionList, LSK_SRC, LSK
 import { LSK_BOX } from './assets/js/game-life-art.js?v=__BUILD__';
 import { ACC_TIER, ACC_TIER_MUL, ALBA, albaOk, albaRun, albaUnit, albaMore, PREP_ALBA, prepAlbaList } from './assets/js/game-craft.js?v=__BUILD__';
 import { furnFrac, FURN_LIFE as FURN_LIFE_H } from './assets/js/game-house.js?v=__BUILD__';
-import { evalOf, craftXp, QUALS, qtyMaxOf, RECIPES, REC_BY as REC_BY_C, ACC_BY as ACC_BY_C, QUAL_BY, CRAFT as CRAFT_C, FACS, LD_SEC, recB, recOpen, recSk, craftTimeMul, foodDexN, foodDexMax, foodDexSpd, FOOD_DEX, cookMoreP, CRAFT_OF, CRAFT_LV, qualOdds, cqView, cqCap, orderNeed, haveOf as cHave, salvageOf, accSlotN, accSlotCost, optText as accOptText, accV } from './assets/js/game-craft.js?v=__BUILD__';   // 2026-11-25 생활 4단계
+import { accExtN, accExtDropP, ACC_EXT_TOOL, ACC_EXT_MAT, evalOf, craftXp, QUALS, qtyMaxOf, RECIPES, REC_BY as REC_BY_C, ACC_BY as ACC_BY_C, QUAL_BY, CRAFT as CRAFT_C, FACS, LD_SEC, recB, recOpen, recSk, craftTimeMul, foodDexN, foodDexMax, foodDexSpd, FOOD_DEX, cookMoreP, CRAFT_OF, CRAFT_LV, qualOdds, cqView, cqCap, orderNeed, haveOf as cHave, salvageOf, accSlotN, accSlotCost, optText as accOptText, accV } from './assets/js/game-craft.js?v=__BUILD__';   // 2026-11-25 생활 4단계
 import { accSum, ACC_OPT, ACC_OPTS, accOptsOf, ACC_SLOTS, accCap, accCapMul, accSlotsOpen, FOOD_BY, FOOD_LIST, FOOD_MIN, foodOn, foodsOn, foodMin, FOOD_SLOTS, LURES, LURE_KINDS, lureOn, lureUseCheck, lureLeft, lureSt, lureName } from './assets/js/game-rules.js?v=__BUILD__';
+import { GUILD_NPC, npcBought } from './assets/js/game-guild.js?v=__BUILD__';   // 2026-12-16 길드 납품소
 import { GUILD_MAX_QTY, GUILD_MAX_GOLD, GUILD_TITLE_MAX, guildDefaultTitle, guildItems, guildQty, guildItem, gsParse, gsName, gsMake, GS_KINDS, gsGrades, gsTpls, GS_OPTS, GS_MAX_QTY, gsMatchInst, gsMatchLd, gsMatchLg, gsLg, gsOptName, gsOptRange } from './assets/js/game-guild.js?v=__BUILD__';
 import { DROP_KILL } from './assets/js/game-life.js?v=__BUILD__';
 import { LOOT_BOX, lootBoxList, PROC_BOX, PROC_GRADE, LIFE6, PREP_FISH, PREP_CROP, prepOfItem, INGS, lifeLv, CROP_ING } from './assets/js/game-life.js?v=__BUILD__';   // 2026-11-25 6단계 요리
@@ -4980,6 +5014,7 @@ import { raidSkip, MINI_PUB } from './assets/js/game-rules.js?v=__BUILD__';   //
 import { PET as PETR, PET_BY, PET_AB, PET_ITEM, PET_NAME_MAX, petAbLeft, petLookOf, petReq, petOk, petLifeSum, petCycle, petPhase, petAbVal, petLv, petNeed, petDayLeft, petFull, petBuf, PET_TOTAL } from './assets/js/game-rules.js?v=__BUILD__';   // 2026-12-04 🐾 펫샵
 import * as GLX from './assets/js/game-life.js?v=__BUILD__';
 import * as GLGX from './assets/js/game-legend.js?v=__BUILD__';
+MAT_BY[ACC_EXT_MAT.id] ||= ACC_EXT_MAT;   // 2026-12-16 game-craft가 넣은 연장 도구를 화면 쪽 MAT_BY(?v 붙은 game-life.js 사본)에도
 // 2026-11-24 👥 분신 시험 (아래 "분신 시험" 블록 설명). 어디서나 먼저 쓸 수 있게 맨 위에
 const CLONE_JOBS = ['paladin', 'wildhunter', 'warlock'], CLONE_RAW = ['sword', 'bow', 'staff'], CLONE_RAW_LV = 90, CLONE_X = 10, CLONE_SEC = 900;   // 2026-11-24 사용자: 분신 시험 10배속   // 2026-11-24 Lv.90 전직 없는 시험(raw)도   // 2026-11-24 사용자: 5배속으로 6분 (보스 없이)
 const CLONE = (() => { try { const q = new URLSearchParams(location.search), j = q.get('clone'); return j && (JOBS[j] || CLASSES[j]) && window.parent !== window ? { job: j, f: Math.max(0, Math.min(FIELDS.length - 1, +q.get('cf') || 0)), x: Math.max(1, Math.min(20, +q.get('x') || CLONE_X)), vk: q.get('vk') || '', ot: q.has('ot') ? +q.get('ot') : null, rt: RAID_BOSS[q.get('rt')] ? q.get('rt') : '', bh: +q.get('bh') || 0, ad: +q.get('ad') || 0, rg: q.get('rg') === '1', wo: q.get('wo') || '', as: q.has('as') ? +q.get('as') : null, ms: +q.get('ms') || 0, lv: +q.get('lv') || 0, lt: q.get('lt') === '1', sec: Math.max(60, +q.get('sec') || CLONE_SEC), on: false, deaths: 0, t0: 0 } : null; } catch { return null; } })();
@@ -17330,7 +17365,36 @@ function bsOpen(b, o, fn, keep) {
 // 창이 열려 있고 data-live면 1초마다 다시 그림 (남은 시간 · 체력 · 텃밭)
 setInterval(() => { if (!modal.hidden && !wire.busy && sheet.querySelector('.bs[data-live]')) reopen?.(); }, 1000);
 
-const GUILD_TABS = [['board', '의뢰판'], ['active', '진행 중'], ['mine', '내가 건 의뢰'], ['history', '기록'], ['post', '의뢰 등록']];
+const GUILD_TABS = [['board', '의뢰판'], ['active', '진행 중'], ['mine', '내가 건 의뢰'], ['history', '기록'], ['post', '의뢰 등록'], ['npc', '🏪 납품소']];
+// 2026-12-16 🏪 길드 납품소 (NPC 상점) 다시: 위 포인트 → 📦 납품하기 / 🛒 교환하기. 카드를 누르면 아래 편집 칸 (밀대 · 빠른 버튼). 담은 수량 NPQ, 고른 카드 NPS, 보기 NPV
+const NPQ = {}, NPS = { give: '', shop: '' }, NPB = {};
+let NPV = 'give';
+const npHave = id => Math.floor(RES[id] ? LIFE().res?.[id] || 0 : matQty(me, id));
+const npNm = id => RES[id]?.n || MAT_BY[id]?.n || id;
+const npK = n => (n >= 1e8 ? Math.floor(n / 1e7) / 10 + '억' : n >= 1e4 ? Math.floor(n / 1e3) / 10 + '만' : fmtN(n));
+const npSum = () => Object.entries(NPQ).reduce((a, [id, q]) => a + Math.min(q, npHave(id)) * GUILD_NPC.pts[id], 0);
+const npPts = () => LIFE().gnp || 0;
+const npShopLeft = S => S.week - npcBought(LIFE(), S.id, srvNow());
+const npGiveEd = () => { const id = NPS.give; if (!id) return ''; const h = npHave(id), q = Math.min(NPQ[id] || 0, h), per = GUILD_NPC.pts[id];
+  return `<div class="np2-ed"><div class="np2-edh">${matImg(id, 'np2-eic')}<div><b>${esc(npNm(id))}</b><small>보유 ${fmtN(h)} · 개당 ${fmtN(per)}점</small></div><button class="np2-x" data-x="np-sel" data-id="" aria-label="닫기">✕</button></div>
+    <input type="range" class="np2-rg" min="0" max="${h}" step="1" value="${q}" data-nprg="${id}" style="--p:${h ? q / h * 100 : 0}%">
+    <div class="np2-q"><span data-npq><b>${fmtN(q)}</b>개 → <b class="pt">+${fmtN(q * per)}</b>점</span><span class="np2-qb"><button class="btn" data-x="np-set" data-f="0">빼기</button><button class="btn" data-x="np-set" data-f=".1">10%</button><button class="btn" data-x="np-set" data-f=".5">절반</button><button class="btn main" data-x="np-set" data-f="1">전부</button></span></div></div>`; };
+const npShopEd = () => { const S = GUILD_NPC.shop.find(x => x.id === NPS.shop); if (!S) return ''; const left = npShopLeft(S), can = Math.max(0, Math.min(left, Math.floor(npPts() / S.cost))), q = Math.max(can ? 1 : 0, Math.min(NPB[S.id] || 1, can));
+  return `<div class="np2-ed"><div class="np2-edh">${matImg(S.id, 'np2-eic')}<div><b>${esc(npNm(S.id))}</b><small>개당 ${fmtN(S.cost)}점 · 보유 ${fmtN(npHave(S.id))} · 주 ${fmtN(left)}개 남음</small></div><button class="np2-x" data-x="np-sel" data-id="" aria-label="닫기">✕</button></div>
+    <div class="np2-q"><span class="np2-step"><button class="btn" data-x="np-bq" data-d="-1"${q > 1 ? '' : ' disabled'}>−</button><b>${fmtN(q)}</b><button class="btn" data-x="np-bq" data-d="1"${q < can ? '' : ' disabled'}>+</button><button class="btn" data-x="np-bq" data-d="max"${q < can ? '' : ' disabled'}>최대 ${fmtN(can)}</button></span>
+    <span>${can ? `<b class="pt">−${fmtN(q * S.cost)}</b>점 · 남는 포인트 ${fmtN(npPts() - q * S.cost)}` : `<b class="bad">${left <= 0 ? '이번 주 한도를 다 썼어요' : '포인트가 ' + fmtN(S.cost - npPts()) + '점 모자라요'}</b>`}</span></div>
+    <button class="btn main np2-go" data-x="np-buy" data-id="${S.id}" data-n="${q}"${can ? '' : ' disabled'}>${can ? `${esc(npNm(S.id))} ${fmtN(q)}개 받기` : '교환할 수 없어요'}</button></div>`; };
+const npBody = () => { const P = npPts(), sum = npSum(), nSel = Object.values(NPQ).filter(Boolean).length;
+  const seg = `<div class="np2-seg" role="tablist"><button role="tab" data-x="np-view" data-v="give" aria-selected="${NPV === 'give'}">📦 납품하기${nSel ? ` <i>${nSel}</i>` : ''}</button><button role="tab" data-x="np-view" data-v="shop" aria-selected="${NPV === 'shop'}">🛒 교환하기</button></div>`;
+  const hero = `<div class="np2-hero"><div><small>내 납품 포인트</small><b>${fmtN(P)}<em>점</em></b></div><p><span>🪵 목재 1개 = <b>1점</b></span><span>석재 2 · 벽돌 6 · 주괴 65점</span></p></div>`;
+  if (NPV === 'give') { const ids = Object.keys(GUILD_NPC.pts).sort((a, b) => (npHave(b) > 0) - (npHave(a) > 0));
+    const tiles = ids.map(id => { const h = npHave(id), q = Math.min(NPQ[id] || 0, h);
+      return `<button class="np2-t${q ? ' sel' : ''}${NPS.give === id ? ' on' : ''}${h ? '' : ' off'}" data-x="np-sel" data-id="${id}"${h ? '' : ' disabled'}>${matImg(id, 'np2-ic')}<b>${esc(npNm(id))}</b><small>보유 ${npK(h)}</small><span class="np2-per">개당 ${fmtN(GUILD_NPC.pts[id])}점</span>${q ? `<span class="np2-bd">${npK(q)}개</span><i class="np2-fill" style="width:${q / h * 100}%"></i>` : ''}</button>`; }).join('');
+    return `<div class="np2">${hero}${seg}<div class="np2-bar"><span>가진 하급 자원</span><button class="btn sm" data-x="np-every">모두 담기</button><button class="btn sm" data-x="np-clear"${nSel ? '' : ' disabled'}>비우기</button></div><div class="np2-grid">${tiles}</div>
+      <div class="np2-dock">${npGiveEd()}<div class="np2-foot"><span>담은 자원 ${nSel}종<b data-np-sum>+${fmtN(sum)}점</b></span><button class="btn main" data-x="np-give"${sum ? '' : ' disabled'}>납품하기</button></div></div></div>`; }
+  const grp = GUILD_NPC.groups.map(([g, gn]) => `<h4 class="np2-gh">${gn}</h4><div class="np2-grid shop">${GUILD_NPC.shop.filter(S => S.g === g).map(S => { const left = npShopLeft(S), ok = left > 0 && P >= S.cost;
+    return `<button class="np2-t shop${ok ? '' : ' no'}${NPS.shop === S.id ? ' on' : ''}" data-x="np-sel" data-id="${S.id}">${matImg(S.id, 'np2-ic')}<b>${esc(npNm(S.id))}</b><span class="np2-cost">${fmtN(S.cost)}점</span><small>${left > 0 ? `이번 주 ${npcBought(LIFE(), S.id, srvNow())}/${S.week}` : '이번 주 끝'}</small></button>`; }).join('')}</div>`).join('');
+  const ed = npShopEd(); return `<div class="np2">${hero}${seg}${grp}${ed ? `<div class="np2-dock">${ed}</div>` : ''}</div>`; };
 const GUILD_DONE = { post: '의뢰를 등록했어요', accept: '의뢰를 수락했어요', submit: '제출하고 보상 골드를 받았어요', leave: '의뢰를 포기했어요', cancel: '의뢰를 취소하고 골드를 돌려받았어요', claim: '생활가방으로 물품을 받았어요', offer: '의뢰인에게 보상 인상을 제안했어요', raise: '의뢰 보상을 올렸어요' };
 
 const guildNotice = { uid: null, next: 0, ready: 0, serial: 0, sync: null };
@@ -17587,7 +17651,7 @@ function openGuild(b) {
         '<p class="gs-note">' + esc(gsName(s)) + ' · 가방에서 조건에 맞는 것만 보여요</p>' +
         '<div class="guild-picker-items">' + (L.length ? L.map(x => gsRow(s, x, gsSub.sel.has(gsKey(s, x)))).join('') : '<p>조건에 맞는 물건이 가방에 없어요.</p>') + '</div>' +
         '<button type="button" class="btn main" data-x="gs-send"' + (n === q ? '' : ' disabled') + '>' + (n === q ? '골라 둔 ' + fmtN(q) + '개 제출하고 보상 받기' : fmtN(q) + '개를 골라 주세요') + '</button></section>'; })() : '';
-    const body = notice + (gsSub ? gsBody : reward ? rewardBody : tab === 'post' ? (picking
+    const body = tab === 'npc' ? npBody() : notice + (gsSub ? gsBody : reward ? rewardBody : tab === 'post' ? (picking
       ? '<section class="guild-picker"><div class="guild-picker-head"><h4>의뢰 품목 고르기</h4><button type="button" class="btn" data-x="close-picker">돌아가기</button></div>' +
         '<label class="guild-picker-search">품목 검색<input type="search" placeholder="이름으로 검색"></label>' + guildPickerChips() +
         '<div class="guild-picker-results">' + guildPickerItems('', selected) + '</div></section>'
@@ -17605,6 +17669,7 @@ function openGuild(b) {
       ready(el) {
         const body = el.querySelector('.bs-body');
         body.scrollTop = scroll;
+        el.querySelectorAll('[data-nprg]').forEach(rg => rg.addEventListener('input', () => { const id = rg.dataset.nprg, q = Math.floor(+rg.value) || 0, per = GUILD_NPC.pts[id]; if (q) NPQ[id] = q; else delete NPQ[id]; rg.style.setProperty('--p', (rg.max > 0 ? q / rg.max * 100 : 0) + '%'); el.querySelector('[data-npq]').innerHTML = `<b>${fmtN(q)}</b>개 → <b class="pt">+${fmtN(q * per)}</b>점`; const t = el.querySelector(`.np2-t[data-id="${id}"]`); if (t) { t.classList.toggle('sel', q > 0); let bd = t.querySelector('.np2-bd'), fl = t.querySelector('.np2-fill'); if (q && !bd) { t.insertAdjacentHTML('beforeend', '<span class="np2-bd"></span><i class="np2-fill"></i>'); bd = t.querySelector('.np2-bd'); fl = t.querySelector('.np2-fill'); } if (bd) { bd.textContent = npK(q) + '개'; bd.hidden = !q; fl.style.width = (q / rg.max * 100) + '%'; } } const sm = npSum(); el.querySelector('[data-np-sum]').textContent = '+' + fmtN(sm) + '점'; el.querySelector('[data-x="np-give"]').disabled = !sm; }));
         const search = el.querySelector('.guild-picker input');
         if (search) {
           const results = el.querySelector('.guild-picker-results');
@@ -17678,6 +17743,18 @@ function openGuild(b) {
         });
       },
     }, async (action, button) => {
+      if (action === 'np-view') { NPV = button.dataset.v; return render(); }
+      if (action === 'np-sel') { const id = button.dataset.id; if (NPV === 'give') { NPS.give = id; if (id && !NPQ[id]) NPQ[id] = npHave(id); } else NPS.shop = id; return render(); }
+      if (action === 'np-set') { const id = NPS.give; if (id) NPQ[id] = Math.floor(npHave(id) * +button.dataset.f); if (!NPQ[id]) delete NPQ[id]; return render(); }
+      if (action === 'np-bq') { const S = GUILD_NPC.shop.find(x => x.id === NPS.shop); if (!S) return; const can = Math.min(npShopLeft(S), Math.floor(npPts() / S.cost)); const d = button.dataset.d; NPB[S.id] = Math.max(1, Math.min(can, d === 'max' ? can : (NPB[S.id] || 1) + +d)); return render(); }
+      if (action === 'np-every') { for (const id in GUILD_NPC.pts) { const h = npHave(id); if (h) NPQ[id] = h; } return render(); }
+      if (action === 'np-clear') { for (const id in NPQ) delete NPQ[id]; NPS.give = ''; return render(); }
+      if (action === 'np-give') { const items = {}; for (const [id, q] of Object.entries(NPQ)) { const n = Math.min(q, npHave(id)); if (n > 0) items[id] = n; } const sum = npSum(); if (!sum) return;
+        if (!await ask(Object.entries(items).map(([id, q]) => npNm(id) + ' ' + fmtN(q) + '개').join(', ') + '\n→ 납품 포인트 +' + fmtN(sum) + '점\n납품한 자원은 돌려받을 수 없어요.', { title: '📦 길드에 납품', ok: '납품하기' })) return;
+        const j = await act('/api/guild/npc/give', { items }); if (!j?.npcGive) return; for (const id in NPQ) delete NPQ[id]; NPS.give = ''; sfx('coin'); toast('📦 납품 완료 · +' + fmtN(j.npcGive.pts) + '점 (모두 ' + fmtN(j.npcGive.total) + '점)'); return render(); }
+      if (action === 'np-buy') { const id = button.dataset.id, n = +button.dataset.n || 1, S = GUILD_NPC.shop.find(x => x.id === id); if (!S) return;
+        if (!await ask(npNm(id) + ' ' + fmtN(n) + '개를 받을까요?\n납품 포인트 −' + fmtN(S.cost * n) + '점', { title: '🛒 포인트 교환', ok: '교환하기' })) return;
+        const j = await act('/api/guild/npc/buy', { id, n }); if (!j?.npcBuy) return; NPB[id] = 1; sfx('coin'); toast('🎁 ' + npNm(id) + ' ' + fmtN(n) + '개를 받았어요' + (j.npcBuy.left ? ' (이번 주 ' + fmtN(j.npcBuy.left) + '개 더)' : ' (이번 주 끝)')); return render(); }
       if (action === 'show-mine') { S.btab.guild = 'mine'; return render(); }
       if (action === 'gs-open') { const order = records.find(x => x.id === button.dataset.order); if (!order) return; gsSub = { order, sel: new Set() }; if (gsInv(gsParse(order.item))) await gInvLoad(true); render(); sheet.querySelector('.bs-body').scrollTop = 0; return; }   // 2026-12-03 주문 제작 제출
       if (action === 'gs-back') { gsSub = null; return render(); }
@@ -19312,6 +19389,7 @@ $('#chatIn').addEventListener('input', e => { const n = [...e.target.value].leng
 $('#chatForm').addEventListener('submit', e => { e.preventDefault(); const v = $('#chatIn').value; if (!v.trim()) return; if (trySend(v) !== false) { $('#chatIn').value = ''; $('#chatCount').textContent = '0/60'; $('#chatCount').classList.remove('full'); $('#chatIn').focus(); } });   // 2026-11-20 요청: 보낸 뒤에도 채팅 칸 그대로 → Enter 없이 바로 다음 말. 끝내려면 빈 칸에서 Enter · Esc · 바닥 누르기
 $('#emoBtn').onclick = () => { $('#emotes').hidden = !$('#emotes').hidden; if (innerWidth <= 760) $('#chat').classList.add('expanded'); };
 $('#emotes').addEventListener('click', e => { const em = e.target.closest?.('[data-e]')?.dataset.e; if (em) { if (em === '💃') danceToggle(); else if (em === '🤸') danceToggle('break'); else emote(me, em); $('#emotes').hidden = true; } });
+setInterval(function nrFit() { const m = document.body.classList.contains('nrushing') && innerWidth <= 760 && $('.nr-main'); if (!m) return; const h = m.offsetHeight, room = $('#feed').getBoundingClientRect().bottom - 3 * 30 - 14, k = h > 0 ? Math.max(.6, Math.min(1, room / h)) : 1; const P = $('#nrPanel'); if (Math.abs(k - (+P.style.getPropertyValue('--nrs') || 1)) > .005) P.style.setProperty('--nrs', k.toFixed(3)); }, 300);   /* 2026-12-16 넘버 러시 판이 채팅 알림 줄(3줄 약 90px)을 가리지 않게 */
 $('#chatExp').onclick = () => { const on = $('#chat').classList.toggle('expanded'); if (!on && $('#chat').contains(document.activeElement)) document.activeElement.blur(); };   // 2026-11-25 건의: 접을 때 입력칸 포커스도 풀어서 점프·공격 버튼이 바로 돌아오게
 
 // ───────── 캐릭터창: 능력치 · 장비 · 스킨 · 가방 ─────────
@@ -20640,7 +20718,7 @@ function lifeGuide(tab = LG.tab, keep) {
     craft: () => `<p class="muted">🪚 공방(벌목소 옆)은 목재 · 가죽 · 천 가공, 💎 세공소는 광석 · 보석 가공과 장신구를 만들어요. 제작 숙련도는 따로 없고 <b>생활 레벨</b>을 그대로 써요 (공방 = 벌목, 세공소 = 채광).</p>
       ${lgRow('📋', '대기열', `공방 · 세공소가 같이 쓰는 <b>${CRAFT_C.queue}칸</b> (통합 생활 Lv.175부터 ${CRAFT_C.queue175}칸). 가공은 주문마다 1~${CRAFT_C.procMax}개 · 장신구는 1~${CRAFT_C.qtyMax}개, 한 번에 하나씩 차례로 만들어요. 가공 10초, 장신구 30~60초. 주문할 때 재료 · 골드를 먼저 내고, 시작 전 주문만 취소(그대로 돌려받음)할 수 있어요. 접속을 끊어도 시간이 지나면 만들어져요.`)}
       ${lgRow('✨', '품질 (장신구만)', `조잡함 · 보통 · 우수함 · 뛰어남 · 걸작 · 전설 6단계. 생활 레벨이 높을수록 좋은 품질이 잘 나와요 (실패 없음). 품질이 높으면 옵션 개수 · 기준 가치 · 경매장 마진 상한이 커져요. 결과는 주문할 때 정해져서 다시 접속해도 바뀌지 않아요.`)}
-      ${lgRow('💍', '장신구 칸', `기본 반지 2 · 목걸이 1 · 귀걸이 1 · 팔찌 2 = 6칸, 골드로 늘려 최대 17칸 (반지 10 · 목걸이 2 · 팔찌 4). 같은 옵션은 모두 더해서 그대로 (상한 없음). 전투 옵션은 일반 사냥 · 레이드 · 황금 던전, 생활 옵션은 그 생활에.`)}
+      ${lgRow('💍', '장신구 칸', `반지 2 · 목걸이 1 · 귀걸이 1 · 팔찌 2 = 6칸. 옵션 기간은 🔧 연장 도구(세공소 가공 · 분해하면 가끔)로 7일씩 늘려요 (비싼 장신구일수록 도구가 많이 들어요, 최대 28일). 같은 옵션은 모두 더해서 그대로 (상한 없음). 전투 옵션은 일반 사냥 · 레이드 · 황금 던전, 생활 옵션은 그 생활에.`)}
       ${lgRow('🔨', '분해', `가방 · 보관함의 장신구만 (장착 · 매물은 안 돼요). 넣은 재료의 ${Math.round(CRAFT_C.salvage * 100)}% (적으면 0), 제작비 · 품질 · 옵션은 돌려받지 않아요.`)}
       ${lgRow('📦', '가방', `장신구 가방 ${CRAFT_C.accBag}개. 꽉 차면 완성품은 보관함에 모였다가 자리가 나면 꺼내요.`)}`,
     skin: () => { const MS = lskMissionList(me), RN = { normal: '일반', rare: '희귀', legend: '전설' }, WH = { fish: '낚시 성공', wood: '벌목', mine: '채광', farm: '수확 두둑', hunt: '사냥 3분 기회' };   /* 2026-11-25 15세트 · 공유 풀 · 미션 */
@@ -21233,8 +21311,8 @@ function cfAccDet(it, items) {
   const lockB = ['bag', 'equip', 'stored'].includes(st) ? `<button type="button" class="jw-sub jw-ic jw-lk${lk ? ' on' : ''}" data-x="alk:${it.uuid}" title="${lk ? '잠금 풀기' : '잠그면 분해 · 연장 재료 · 경매장 팔기에서 빠져요'}">${lk ? '🔐' : '🔓'}<small>${lk ? '잠김' : '잠금'}</small></button>` : '';
   const btns = st === 'bag' ? `<button type="button" class="jw-go" data-x="aeq:${it.uuid}${sw ? ':' + sw : ''}">${sw ? '바꿔 끼기' : '장착하기'}</button>${dsB}` : st === 'equip' ? `<button type="button" class="jw-go" data-x="aun:${it.uuid}">해제하기</button>` : st === 'stored' ? `<button type="button" class="jw-go" data-x="atk:${it.uuid}">가방으로</button>${dsB}` : `<p class="cf-hint">${ST[st] || st}에 있어서 여기서는 바꿀 수 없어요</p>`;
   const bragB = `<button type="button" class="jw-sub jw-ic" data-x="abrag:${it.uuid}" title="채팅에 자랑하기">💬<small>자랑</small></button>`;
-  const worn = accWorn(it.data), extOk = ['bag', 'equip', 'stored'].includes(st) && (it.data.ex || 0) < Date.now() + (ACC_EXT_MAX - 1) * WEAR_DAY, same = items.filter(x => x.tpl === it.tpl && x.uuid !== it.uuid && x.state === 'bag' && !x.data.lock).length;
-  const extB = extOk ? `<button type="button" class="jw-sub jw-ic${same ? '' : ' off'}" data-x="aext:${it.uuid}" title="${same ? `같은 장신구 1개를 써서 ${ACC_EXT_DAYS}일 연장 (${same}개 있음)` : '같은 장신구가 하나 더 있어야 연장할 수 있어요'}">⏳<small>+${ACC_EXT_DAYS}일</small></button>` : '';   // 2026-12-09 사용자: 같은 종류 하나를 써서 7일 (남은 기간 최대 28일)   // 2026-12-06 사용자: 가방 장신구에도 자랑하기
+  const worn = accWorn(it.data), extOk = ['bag', 'equip', 'stored'].includes(st) && (it.data.ex || 0) < Date.now() + (ACC_EXT_MAX - 1) * WEAR_DAY, same = items.filter(x => x.tpl === it.tpl && x.uuid !== it.uuid && x.state === 'bag' && !x.data.lock).length; const xn = accExtN(it), xh = Math.floor(me.life?.mat?.[ACC_EXT_TOOL.id] || 0), xok = same || xh >= xn;   /* 2026-12-16 🔧 연장 도구 */
+  const extB = extOk ? `<button type="button" class="jw-sub jw-ic${xok ? '' : ' off'}" data-x="aext:${it.uuid}" title="${ACC_EXT_DAYS}일 연장: 🔧 연장 도구 ${xn}개 (가진 것 ${xh}개)${same ? ` 또는 같은 장신구 1개 (${same}개 있음)` : ''}">⏳<small>+${ACC_EXT_DAYS}일</small></button>` : '';   // 2026-12-09 사용자: 같은 종류 하나를 써서 7일 (남은 기간 최대 28일)   // 2026-12-06 사용자: 가방 장신구에도 자랑하기
   return `<div class="jw-db" data-sc="ad"><button type="button" class="cf-adx" data-x="asel:${it.uuid}" aria-label="닫기">✕</button>
     <header class="jw-dh">${accImg(it.tpl, 'jw-big')}<div><h4>${esc(A.n || it.tpl)}</h4><p>${qTag(it.data.q)} ${SLOT_NM[t] || ''} · ${ST[st] || st}</p></div></header>
     <p class="jw-ban${worn ? ' worn' : it.data.ex ? ' ex' : ''}">${worn ? '⛔ 옵션 기간이 끝났어요 · 옵션 효과 없음 (연장하면 다시 적용)' : it.data.ex ? `⏳ 남은 옵션 기간 ${wearTxt(it.data.ex)}` : `착용 시 귀속 · 옵션 유효기간 ${WEAR.accDays}일`}${it.data.bd ? ' · 🔒 귀속됨' : ''}</p>
@@ -21262,16 +21340,18 @@ function cfAccBody() {
   const fxs = Object.entries(sum).map(([k, v]) => { const O = ACC_OPT[k], cp = accCap(me, k), got = Math.min(v, cp); return { k, O, cp, got, over: v > cp + 1e-9 }; }).sort((a, b) => b.got - a.got);
   const fxRow = f => `<div class="jw-fx"><div><span>${esc(f.O.n)}</span><b>+${fq(f.got)}${f.O.unit || ''}</b></div></div>`;   /* 2026-12-02 상한 없음 → 막대 · 상한 글자 뺌 */
   const QR = Object.keys(QCOL), qi = q => QR.indexOf(q), opt = F.opt.trim(), owned = items.filter(x => x.state !== 'equip');
-  let bag = owned.filter(x => (F.part === 'all' || ACC_BY_C[x.tpl]?.slot === F.part) && (!F.q || x.data.q === F.q) && (!opt || (x.data.o || []).some(o => accOptText(o).includes(opt))));
+  let bag = owned.filter(x => (F.part === 'all' || ACC_BY_C[x.tpl]?.slot === F.part) && (!F.q || x.data.q === F.q) && (!opt || accOptsOf(x.data).some(o => accOptText(o).includes(opt))));
   if (F.sort === 'q') bag = [...bag].sort((a, b) => qi(b.data.q) - qi(a.data.q)); else if (F.sort === 'v') bag = [...bag].sort((a, b) => accV(b) - accV(a));
   const nBag = items.filter(x => x.state === 'bag').length, filt = F.part !== 'all' || F.q || opt, fullBag = nBag >= (A.bag || 300);
   const empty = !owned.length ? '<div class="cf-blank"><b>가방이 비었어요</b><span>세공소에서 만들거나 경매장에서 살 수 있어요</span><button type="button" class="cf-btn main" data-x="agomake">장신구 만들러 가기</button></div>'
     : `<div class="cf-blank"><b>조건에 맞는 장신구가 없어요</b>${filt ? '<button type="button" class="cf-btn" data-x="areset">필터 초기화</button>' : ''}</div>`;
   const dmFoot = F.dm ? (() => { const L = bag.filter(DM_OK), pick = items.filter(x => F.ds.has(x.uuid) && DM_OK(x)), back = {}; for (const x of pick) for (const [id, q] of salvageOf(x.data.r || RECIPES.find(r => r.out === x.tpl)?.id)) back[id] = (back[id] || 0) + q;
-    return `<div class="jw-bf dm"><div class="jw-dmi"><b>${pick.length}개 선택</b><small>${Object.entries(back).map(([id, q]) => `${crName(id)} ${nf(q)}`).join(' · ') || '돌려받는 재료 없음'}</small></div><button type="button" class="cf-btn sm" data-x="adall">${L.length && L.every(x => F.ds.has(x.uuid)) ? '선택 해제' : `보이는 것 모두 (${L.length})`}</button><button type="button" class="cf-btn sm" data-x="adm">취소</button><button type="button" class="cf-btn sm main" data-x="adgo"${pick.length ? '' : ' disabled'}>🔨 분해</button></div>`; })()
+    return `<div class="jw-bf dm"><div class="jw-dmi"><b>${pick.length}개 선택</b><small>${Object.keys(back).length ? '최대 ' + Object.entries(back).map(([id, q]) => `${crName(id)} ${nf(q)}`).join(' · ') + ' (한 개씩 50%) · 🔧 가끔' : '돌려받는 재료 없음'}</small></div><button type="button" class="cf-btn sm" data-x="adall">${L.length && L.every(x => F.ds.has(x.uuid)) ? '선택 해제' : `보이는 것 모두 (${L.length})`}</button><button type="button" class="cf-btn sm" data-x="adm">취소</button><button type="button" class="cf-btn sm main" data-x="adgo"${pick.length ? '' : ' disabled'}>🔨 분해</button></div>`; })()
     : `<div class="jw-bf"><span>${nf(bag.length)}개 표시 중</span><button type="button" class="cf-btn sm" data-x="adm"${owned.some(DM_OK) ? '' : ' disabled'}>일괄 분해</button></div>`;
   return `<div class="jw-acc${sel && !F.dm ? ' has-sel' : ''}" data-sc="aw">
     <div class="jw-col jw-eq" data-sc="al"><div class="jw-h"><h5>장착 중</h5><span class="jw-n"><b>${nEq}</b> / ${nMax}</span></div>
+      ${(() => { const cap = Date.now() + (ACC_EXT_MAX - 1) * WEAR_DAY, L = Object.values(eq).flat().map(u => items.find(x => x.uuid === u)).filter(x => x && (x.data.ex || 0) < cap), need = L.reduce((a, x) => a + accExtN(x), 0), xh = Math.floor(me.life?.mat?.[ACC_EXT_TOOL.id] || 0);
+        return L.length ? `<button type="button" class="cf-btn sm jw-extall${xh ? '' : ' off'}" data-x="aextall">🔧 모두 +${ACC_EXT_DAYS}일 <small>도구 ${nf(need)}개 · 가진 것 ${nf(xh)}개</small></button>` : ''; })()}
       ${grp('ring')}<div class="jw-gr">${grp('neck')}${grp('ear')}${grp('brace')}</div>
       <div class="jw-fxs"><div class="jw-h"><h5>적용 효과</h5><span class="jw-n">${fxs.length}종</span></div>${fxs.length ? fxs.slice(0, 4).map(fxRow).join('') + (fxs.length > 4 ? `<p class="cf-hint">외 ${fxs.length - 4}종</p>` : '') : '<p class="cf-hint">장착하면 옵션별 적용값이 보여요</p>'}<button type="button" class="jw-all" data-x="afx">전체 효과 보기</button></div></div>
     <div class="jw-col jw-bag"><div class="jw-h"><h5>장신구 가방</h5><span class="jw-n${fullBag ? ' full' : ''}"><b>${nBag}</b> / ${A.bag}${fullBag ? ' · 가득 참' : ''}</span></div>
@@ -21286,6 +21366,9 @@ async function cfAccAct(x) {
   if (a === 'asel') { const now = Date.now(), D = CF.acc.dc; if (D && D.u === v && now - D.t < 450) { CF.acc.dc = null; CF.acc.sel = v; return jwQuick(v); }   // 2026-12-01 사용자: 더블 클릭 = 장착 · 해제
     CF.acc.dc = { u: v, t: now }; CF.acc.sel = CF.acc.sel === v ? '' : v; CF.sc.ad = 0; return reopen?.(); }
   if (a === 'apart') { CF.acc.part = v; return reopen?.(); }
+  if (x === 'aextall') { const xh = Math.floor(me.life?.mat?.[ACC_EXT_TOOL.id] || 0); if (!xh) return toast('🔧 연장 도구가 없어요 · 세공소 가공에서 만들거나 분해하면 가끔 나와요');   // 2026-12-16 끼고 있는 것 모두 연장
+    if (!await ask(`끼고 있는 장신구를 모두 ${ACC_EXT_DAYS}일 늘릴까요?\n기간이 짧은 것부터, 도구가 모자라면 거기까지만 해요 (가진 연장 도구 ${xh}개)`, { title: '🔧 모두 연장', ok: '모두 연장' })) return;
+    const j = await act('/api/acc/extend-all', {}); if (j) { toast(`⏳ ${j.extAll.n}개 기간을 늘렸어요 · 🔧 ${j.extAll.tools}개 사용${j.extAll.short ? ` · 도구가 모자라 ${j.extAll.short}개는 못 함` : ''}`); CRS.acc = null; } return reopen?.(); }
   if (x === 'adm') { CF.acc.dm = !CF.acc.dm; CF.acc.ds.clear(); return reopen?.(); }   // 2026-11-30 사용자: 장신구 여러 개 분해
   if (a === 'adt') { const D = CF.acc.ds; D.has(v) ? D.delete(v) : D.add(v); return reopen?.(); }
   if (x === 'adall') { const L = dmVisible(), D = CF.acc.ds; if (L.length && L.every(u => D.has(u))) L.forEach(u => D.delete(u)); else L.forEach(u => D.add(u)); return reopen?.(); }
@@ -21293,7 +21376,8 @@ async function cfAccAct(x) {
     const hi = pick.filter(it => ['great', 'master', 'legend'].includes(it.data.q)).length;
     if (!await ask(`장신구 ${pick.length}개를 분해할까요?${hi ? `
 ⚠️ 좋은 품질(우수 이상)이 ${hi}개 있어요` : ''}
-돌려받는 재료: ${Object.entries(back).map(([id, q]) => `${crName(id)} ${q}`).join(' · ') || '없음'}
+돌려받는 재료 (한 개씩 50% 확률): 최대 ${Object.entries(back).map(([id, q]) => `${crName(id)} ${q}`).join(' · ') || '없음'}
+🔧 비싼 장신구일수록 연장 도구가 나올 수 있어요
 (넣은 재료의 ${Math.round(CRAFT_C.salvage * 100)}%, 제작비 · 품질 · 옵션은 돌려받지 않아요. 되돌릴 수 없어요)`, { title: '🔨 분해', ok: '분해하기', danger: true })) return;
     const j = await act('/api/acc/dismantle', { uuids: pick.map(it => it.uuid) }); if (j) { toast(`🔨 ${j.n || pick.length}개 분해했어요 ${Object.entries(j.back || {}).map(([id, q]) => `${crName(id)} +${q}`).join(' · ')}`); CF.acc.ds.clear(); CF.acc.dm = false; CRS.acc = null; } return reopen?.(); }
   if (a === 'alk') { const j = await act('/api/acc/lock', { uuid: v }); if (j?.accLock) { const it = (CRS.acc?.items || []).find(y => y.uuid === v); if (it) { if (j.accLock.lock) it.data.lock = 1; else delete it.data.lock; } CF.acc.ds.delete(v); toast(j.accLock.lock ? '🔒 잠갔어요 · 분해 · 연장 재료 · 경매장 팔기에서 빠져요' : '🔓 잠금을 풀었어요'); } return reopen?.(); }   // 2026-12-14 장신구 잠금
@@ -21303,6 +21387,10 @@ async function cfAccAct(x) {
   if (x === 'agomake') { S.btab.jeweler = 'amake'; return openBuilding(BUILDINGS.find(b => b.id === 'jeweler')); }
   if (a === 'abrag') { const it = (CRS.acc?.items || []).find(y => y.uuid === v); if (!it) return; const lb = `${QUAL_BY[it.data?.q || 'normal']?.n || ''} ${ACC_BY_C[it.tpl]?.n || it.tpl}`, d = '💍 장신구 · ' + accOptsOf(it.data || {}).map(z => accOptText(z)).join(' · ');   // 2026-12-06 사용자: 가방 장신구 💬 채팅 자랑
     return chatBrag(lb, { k: 'it', n: [...lb].slice(0, 24).join(''), v: 1, d: [...d].slice(0, 80).join(''), ic: it.tpl }); }
+  if (a === 'aext') { const it0 = (CRS.acc?.items || []).find(x => x.uuid === v); if (!it0) return; const xn = accExtN(it0), xh = Math.floor(me.life?.mat?.[ACC_EXT_TOOL.id] || 0), L0 = (CRS.acc?.items || []).filter(x => x.tpl === it0.tpl && x.uuid !== it0.uuid && x.state === 'bag' && !x.data.lock);   // 2026-12-16 🔧 연장 도구 먼저
+    if (xh >= xn) { const r = await ask(`${ACC_BY_C[it0.tpl]?.n || '장신구'}의 기간을 ${ACC_EXT_DAYS}일 늘릴까요?\n🔧 연장 도구 ${xn}개 사용 (가진 것 ${xh}개)`, { title: '⏳ 기간 연장', ok: `🔧 도구 ${xn}개로 연장`, ...(L0.length && { alt: '같은 장신구 쓰기' }) }); if (!r) return;
+      if (r === true) { const j = await act('/api/acc/extend', { uuid: v, tool: 1 }); if (j) { toast(`⏳ 기간을 늘렸어요 · ${wearTxt(j.ex)} · 🔧 ${j.tools}개 사용`); CRS.acc = null; } return reopen?.(); } }
+    else if (!L0.length) return toast(`🔧 연장 도구가 ${xn}개 필요해요 (가진 것 ${xh}개) · 세공소 가공에서 만들거나 분해하면 가끔 나와요`); }
   if (a === 'aext') { const it = (CRS.acc?.items || []).find(x => x.uuid === v); if (!it) return; const L = (CRS.acc?.items || []).filter(x => x.tpl === it.tpl && x.uuid !== it.uuid && x.state === 'bag' && !x.data.lock); if (!L.length) return toast(`⏳ 연장하려면 가방에 같은 장신구(${ACC_BY_C[it.tpl]?.n || ''})가 하나 더 있어야 해요`);
     const use = await accExtPick(it, L); if (!use) return;
     const j = await act('/api/acc/extend', { uuid: v, use }); if (j) { toast(`⏳ 기간을 늘렸어요 · ${wearTxt(j.ex)}`); CRS.acc = null; } return reopen?.(); }
@@ -22207,7 +22295,7 @@ async function crAccAct(a, v, w) {
   if (a === 'aun') { const j = await act('/api/acc/unequip', { uuid: v }); if (j) { toast('해제했어요'); CRS.acc = null; } return reopen?.(); }
   if (a === 'atk') { const j = await act('/api/acc/take', { uuid: v }); if (j) CRS.acc = null; return reopen?.(); }
   if (a === 'ads') { const back = salvageOf(it?.data?.r || RECIPES.find(r => r.out === it?.tpl)?.id), hi = ['great', 'master', 'legend'].includes(it?.data?.q);
-    if (!await ask(`${ACC_BY_C[it?.tpl]?.n} (${QUAL_BY[it?.data?.q]?.n || ''})을 분해할까요?\n돌려받는 재료: ${back.map(([id, q]) => `${crName(id)} ${q}`).join(' · ') || '없음'}\n(넣은 재료의 30%, 제작비 · 품질 · 옵션은 돌려받지 않아요)`, { title: '🔨 분해', ok: '분해', danger: hi })) return;
+    if (!await ask(`${ACC_BY_C[it?.tpl]?.n} (${QUAL_BY[it?.data?.q]?.n || ''})을 분해할까요?\n돌려받는 재료 (한 개씩 50% 확률): 최대 ${back.map(([id, q]) => `${crName(id)} ${q}`).join(' · ') || '없음'}${ACC_BY_C[it?.tpl] && !String(it?.tpl).startsWith('furn_') ? `\n🔧 연장 도구가 나올 확률 ${Math.round(accExtDropP(it) * 1000) / 10}%` : ''}\n(제작비 · 품질 · 옵션은 돌려받지 않아요)`, { title: '🔨 분해', ok: '분해', danger: hi })) return;
     const j = await act('/api/acc/dismantle', { uuid: v }); if (j) { toast(`🔨 분해했어요 ${Object.entries(j.back || {}).map(([id, q]) => `${crName(id)} +${q}`).join(' · ')}`); CRS.acc = null; } return reopen?.(); }
 }
 // 2026-11-25 새 재료를 얻었을 때: 머리 위 아이콘 + 기록 (보스 · 희귀는 토스트)
@@ -22471,6 +22559,8 @@ function showSavedHuntLoot(run, saved) {
   matShow(delta, false, '⚔️ 전리품');
   return Object.keys(delta).length > 0;
 }
+setInterval(() => { const R = me?.life?.accRefund; if (!R || !me.uid || RD || !modal.hidden || localStorage.getItem('cbt-accref') === String(R.at)) return; localStorage.setItem('cbt-accref', String(R.at));   // 2026-12-16 장신구 6칸 개편 안내 (한 번)
+  ask(`장신구 칸이 6칸(반지 2 · 목걸이 1 · 팔찌 2 · 귀걸이 1)으로 바뀌고\n모든 장신구 옵션 수치가 2.5배가 됐어요 (가지고 있던 장신구도).${R.g ? `\n\n칸을 늘리느라 쓴 🪙 ${fmtN(R.g)}골드를 돌려드렸어요.` : ''}${R.n ? `\n넘치게 끼고 있던 장신구 ${R.n}개는 가치가 낮은 것부터 가방으로 옮겼어요.` : ''}`, { title: '💍 장신구 개편', ok: '확인', no: '' }); }, 3000);
 function took(j) {
   if (HT && j.me?.id === me.uid && Number.isSafeInteger(j.me.rev) && j.me.rev < (me.rev || 0)) return;
   if (j.adm) admBadge(j.adm);
@@ -24252,6 +24342,7 @@ async function farmHarvest0(i) {
     const leg = got.find(g => g.grade === 'legend'); if (leg) legendCropPop(leg);
     else if (got.some(g => g.grade === 'rare')) { emote(me, '😮'); sfx('levelup'); } else emote(me, '🎉');
   }
+  if (j.replant) { setTimeout(() => sfx('plant'), 350); logAct(`🌱 마을 텃밭 증축: ${j.replant}칸 바로 다시 심음`); }   // 2026-12-16 공동 건설 '마을 텃밭 증축'
   reopen?.(); return j;
 }
 function legendCropPop(g) {
@@ -25593,7 +25684,18 @@ $('#skinChip').onclick = () => {
   openModal(`<h3>🎁 받을 수 있는 것</h3><p class="muted">누르면 받는 곳으로 가요.</p><div class="actions">${L.map((x, i) => `<button class="btn" data-i="${i}">${x.i} ${x.n}${x.k !== 'jobsk' ? `<small>${kReadyL(KINGS[x.k]).length}부위</small>` : ''}</button>`).join('')}</div>`,
     el => { iconize(el); el.onclick = e => { const b = e.target.closest?.('[data-i]'); if (!b) return; closeModal(); const x = L[+b.dataset.i]; skinGo(x.k, x.w); }; });
 };
-setInterval(() => { try { skinChipSync(); } catch {} }, 1500);   // 2026-11-23 내 정보 (랭킹 프로필 창, 늘 새 기록으로)
+setInterval(() => { try { skinChipSync(); } catch {} }, 1500);
+// 2026-12-16 민들래: 팔찌 기간이 끝난 걸 몰라서 손해 → 끼고 있는 장신구가 하루 안에 끝나거나 끝났으면 위쪽 칩 (누르면 내 장신구 → 🔧 모두 +7일) + 끝나면 기록에 한 줄
+const ACCEX = { sig: '', told: new Set() };
+setInterval(() => { try {
+  const el = $('#accExChip'); if (!el || !me?.uid) return; const now = Date.now(), L = (me._acc || []).filter(x => x?.data?.ex), worn = L.filter(x => x.data.ex <= now), soon = L.filter(x => x.data.ex > now && x.data.ex - now < WEAR_DAY);
+  for (const x of worn) if (!ACCEX.told.has(x.uuid)) { ACCEX.told.add(x.uuid); sysMsg(`⛔ ${ACC_BY_C[x.tpl]?.n || '장신구'}의 옵션 기간이 끝났어요 · 연장하면 다시 적용돼요`); }
+  const sig = `${worn.length}/${soon.length}/${!!RD}`; if (sig === ACCEX.sig) return; ACCEX.sig = sig;
+  el.hidden = !!RD || !(worn.length + soon.length); el.classList.toggle('worn', !!worn.length);
+  const top = (worn[0] || soon[0]);   /* 사용자: 칩 글자 대신 다른 버프와 같은 박스 (syncHudChips: 그림 · 남은 시간 테두리 · 누르면 상세) */
+  el.dataset.tpl = top?.tpl || ''; el.textContent = worn.length ? `장신구 ${worn.length}개 기간 끝${soon.length ? ` · ${soon.length}개 곧` : ''}` : `장신구 ${soon.length}개 곧 끝남`;
+} catch {} }, 1500);
+$('#accExChip').onclick = () => { if (hudActivating || !$('#accExChip').hasAttribute('data-mobile-icon')) accSheet(); };   // 2026-11-23 내 정보 (랭킹 프로필 창, 늘 새 기록으로)
 
 // ───────── 실시간 마을 (3단계): 다른 사람 보기 · 채팅 · 이모트 ─────────
 // 위치는 "어디서 어디로 걷기 시작"만 보내고, 길은 각자 화면이 똑같이 계산해요 (주고받는 양이 아주 적음)
@@ -27008,13 +27110,13 @@ const hudIcons = {
   placeChip: '📍', onlineChip: '👥', coinChip: '🪙', guildHuntChip: '🧭', guildNoticeChip: '✉️', liveChip: '📺', jobChip: '☕',
   buffChip: '⛲', blessChip: '📘', sauChip: '♨️', mdChip: '👑', nbChip: '🌱',
   cpnExp: '🎟️', cpnGold: '💰', foodChip: '🍲', raidChip: '🐉', jkChip: '💰',
-  bgChip: '🎱', nrChip: '🔢', jpChip: '🦘', skinChip: '🎁', evChip: '🎉', hsVisit: '🚨', petChip: '🐕',
+  bgChip: '🎱', nrChip: '🔢', jpChip: '🦘', skinChip: '🎁', evChip: '🎉', hsVisit: '🚨', petChip: '🐕', accExChip: '💍',
 };
 const hudRaidArt = { rdragon: 'd-head', ogre: 'og-head', lich: 'lk-head', mirror: 'mw-head' };
 const hudActions = {
   guildNoticeChip: '길드 열기', foodChip: '생활가방 열기', petChip: '펫샵 열기',
   raidChip: '레이드 열기', jkChip: '잭팟 열기', bgChip: '빙고 열기', nrChip: '넘버 러시 열기', jpChip: '점프 레이스 열기',
-  skinChip: '스킨 받으러 가기', evChip: '이벤트 열기', hsVisit: '감옥 방문', hsChoose: '잭팟 고르기',
+  skinChip: '스킨 받으러 가기', accExChip: '🔧 내 장신구 열기', evChip: '이벤트 열기', hsVisit: '감옥 방문', hsChoose: '잭팟 고르기',
 };
 const hudDetail = $('#hudDetail');
 const hudTimers = new WeakMap();
@@ -27078,6 +27180,8 @@ function hudEffectDetail(chip) {
     const p = petMine(), A = p?.ab ? PET_AB[p.ab] : null; if (!A) return '<b>펫</b>'; const ph = petPhase(p, now), lv = petLv(p);
     return `<b>${esc(p.nm || PET_BY[p.cur]?.n || '펫')} Lv.${lv}</b><span>${A.i} ${esc(A.n)} <strong class="effect-rate">${petAbVal(p.ab, lv, petBuf(p, 'up', now))}% 증가</strong></span><small>${ph.hungry ? '🍖 배고파서 능력을 안 써요' : ph.always ? `계속 유지 · ${esc(fmtSec(Math.ceil(ph.left)))} 남음` : ph.on ? `지속 시간 ${Math.ceil(ph.left)}초 남음` : `쿨타임 ${Math.ceil(ph.left)}초`} · 포만감 ${Math.floor(petFull(p, now))}</small>`;
   }
+  if (chip.id === 'accExChip') { const L = (me._acc || []).filter(x => x?.data?.ex && x.data.ex - now < WEAR_DAY).sort((a, b) => a.data.ex - b.data.ex);   // 2026-12-16
+    return `<b>💍 장신구 옵션 기간</b>${L.map(x => `<span>${esc(ACC_BY_C[x.tpl]?.n || '장신구')} · ${x.data.ex <= now ? '<strong style="color:#c22e2e">⛔ 기간 끝 (효과 없음)</strong>' : '⏱ ' + esc(wearTxt(x.data.ex, now))}</span>`).join('')}<small>🔧 연장 도구로 7일씩 늘려요 (내 장신구 → 모두 +7일)</small>`; }
   if (chip.id === 'nbChip') return `<b>초보자 버프</b><span>Lv.${NEWBIE.max}까지 사냥·레이드 경험치와 골드 2배</span>`;
   const text = esc(chip.textContent.trim());
   return chip.id === 'evChip' ? `<b>${text}</b><span>${esc(chip.title)}</span>` : text;
@@ -27136,6 +27240,7 @@ function syncHudChips() {
     bgChip: [BGQ.open, BINGO.recruit, serverNow], nrChip: [NRQ.at || NRQ.open, NR.recruit, serverNow], jpChip: [JPQ.open, JUMPMAP.recruit, serverNow],
     evChip: [e?.end, e ? e.end - e.start : 0],
     hsChoose: [HSQ.choose?.end, HEIST.choose * 1000, serverNow],
+    accExChip: (() => { const L = (me._acc || []).filter(x => x?.data?.ex > now).sort((a, b) => a.data.ex - b.data.ex); return L.length ? [L[0].data.ex, WEAR_DAY] : []; })(),   /* 2026-12-16 장신구 기간 (하루 안) */
     petChip: (() => { const p = petMine(); if (!p?.ab || !petOk(me, me.admin)) return []; const ph = petPhase(p, now); return ph.on ? [now + ph.left * 1000, ph.always ? ph.left * 1000 : petCycle(p, now).dur * 1000] : []; })(),   /* 2026-12-11 펫 능력 남은 시간 테두리 */
   };
   for (const chip of document.querySelectorAll('#stage .hud .chip')) {
@@ -27145,6 +27250,10 @@ function syncHudChips() {
     if (chip.id === 'petChip' && !chip.hidden) {   // 2026-12-11 펫 칩 = 다른 버프처럼 둥근 사각 박스 + 펫 그림 (배고프면 시무룩)
       const p = petMine(), f = `${PET_BY[p?.cur]?.art || 'pet-chi'}-${p && petPhase(p, now).hungry ? 'sad' : 'idle'}`;
       if (chip.dataset.petFace !== f) { chip.dataset.petFace = f; chip.style.setProperty('--pet-face', `url("assets/img/town/${f}.webp?v=__BUILD__")`); }
+    }
+    if (chip.id === 'accExChip' && !chip.hidden) {   // 2026-12-16 사용자: 장신구 기간 알림도 다른 것과 같은 박스 + 그 장신구 그림 (끝난 게 있으면 빨갛게)
+      const f = chip.dataset.tpl || ''; if (f && chip.dataset.accFace !== f) { chip.dataset.accFace = f; chip.style.setProperty('--acc-face', `url("assets/img/town/item-${f}.webp?v=__BUILD__")`); }
+      chip.toggleAttribute('data-acc-worn', chip.classList.contains('worn'));
     }
     if (chip.id === 'raidChip' && !chip.hidden) {
       const boss = RAIDQ.boss || 'rdragon';

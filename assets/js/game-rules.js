@@ -1572,6 +1572,9 @@ export const furnFxC = c => (Array.isArray(c?._furn) && c._furn.length ? furnFx(
 for (const o of LD_ACC.options) if (o.id === 'life_xp') o.n = '생활 XP'; else if (o.id === 'combat_xp') o.n = '사냥 XP';   // 2026-12-01 사용자: '전체 생활 XP' → '생활 XP' (분야로 안 나뉜 것은 그냥 생활 경험치). 자동 데이터는 그대로 두고 이름만
 export const ACC_OPT_OLD = Object.fromEntries(LD_ACC.options.map(o => [o.id, { ...o, cap: ACC_CAP[o.id] ?? o.cap, cap0: o.cap }]));   // 2026-12-01 예전 옵션 (이미 가진 장신구를 읽을 때만)
 // 2026-12-01 사용자: 장신구 옵션도 미식 스펙과 같은 19가지 (id = 효과 키 그대로). [이름, 단위, 한 줄 최소, 최대, 합계 상한, 성향, 잘 나오는 부위]. 전투 상한은 예전처럼 연 칸 수에 따라 (accCap)
+// 2026-12-16 사용자: 장신구 칸을 반지 2 · 목걸이 1 · 팔찌 2 · 귀걸이 1 (6칸)으로 줄이고 옵션 수치 ×2.5 (진짜 서버 17칸 착용자 19명: 좋은 6개만 남기면 최고 효과가 지금과 같아지는 배율).
+//   위 표는 예전(17칸) 값 그대로 두고 ACC_OPT가 곱함. 새로 만든 장신구는 data.v2 = 1 (이미 ×2.5로 굴림), 예전 장신구는 accOptsOf가 읽을 때 ×2.5 → 같은 가치
+export const ACC_V2 = 2.5;
 const AO = (n, unit, min, max, cap, group, fav) => ({ n, unit, min, max, cap, group, fav });
 export const ACC_OPT = Object.fromEntries(Object.entries({
   atkP: AO('공격력', '%', .3, 1.5, 6.5, 'combat', 'ring'), hpP: AO('최대 체력', '%', .5, 2, 9, 'combat', 'ring'), defP: AO('방어', '%', .5, 2, 9, 'combat', 'brace'), critD: AO('치명타 피해', '%', .4, 2, 7.2, 'combat', 'ring'),   /* 2026-12-14 민들래 건의: 치명타 확률 → 치명타 피해 (값 ×4, 예전 장신구는 accOptN이 옮겨 읽음) */
@@ -1579,14 +1582,14 @@ export const ACC_OPT = Object.fromEntries(Object.entries({
   fishP: AO('물고기 값', '%', .2, .8, 4, 'life', 'neck'), farmP: AO('작물 값', '%', .2, .8, 4, 'life', 'ear'), lucky: AO('생활 대박 확률', '%', .03, .1, .6, 'life', 'brace'), lxAll: AO('생활 경험치', '%', .5, 2, 15, 'life', 'neck'),
   fishSpd: AO('낚시 속도', '%', .5, 2, 10, 'life', 'neck'), woodSpd: AO('벌목 속도', '%', .5, 2, 10, 'life', 'ring'), mineSpd: AO('채광 속도', '%', .5, 2, 10, 'life', 'brace'), growSpd: AO('작물 성장 속도', '%', .5, 2, 10, 'life', 'ear'),
   furnSpd: AO('가구 제작 속도', '%', .5, 2, 10, 'life', 'ring'), accSpd: AO('장신구 제작 속도', '%', .5, 2, 10, 'life', 'brace'), cookSpd: AO('요리 제작 속도', '%', .5, 2, 10, 'life', 'ear'), lootP: AO('전리품 확률', '%', .5, 2, 10, 'life', 'brace'),   /* 2026-12-02 사용자 */
-}).map(([id, o]) => [id, { id, ...o, cap0: o.cap }]));
+}).map(([id, o]) => [id, { id, ...o, min: Math.round(o.min * ACC_V2 * 1000) / 1000, max: Math.round(o.max * ACC_V2 * 1000) / 1000, cap: o.cap * ACC_V2, cap0: o.cap * ACC_V2 }]));
 export const ACC_OPTS = Object.values(ACC_OPT);
 // 예전 옵션 → 새 효과: 한 줄 값은 '예전 최대 대비 비율' 그대로 새 최대에 맞춤 (굴림 z 그대로)
 const ACC_OLD = { attack: 'atkP', hp: 'hpP', pdef: 'defP', mdef: 'defP', atk_speed: 'atkP', crit: 'critD', crit_dmg: 'bossP', ultimate: 'critD', boss_dmg: 'bossP', combat_xp: 'expP', hunt_gold: 'goldP',
   fish_xp: 'fishSpd', wood_xp: 'woodSpd', mine_xp: 'mineSpd', farm_xp: 'growSpd', life_xp: 'lxAll', life_lucky_pp: 'lucky', gather_speed: 'woodSpd', rare_weight: 'lucky', move: 'spdP' };
 export const accOptN = o => { if (!o || ACC_OPT[o.k]) return o; const k = ACC_OLD[o.k], O0 = ACC_OPT_OLD[o.k]; if (!k || !O0) return null; return { k, v: Math.round((+o.v || 0) * ACC_OPT[k].max / O0.max * 100) / 100, z: o.z, old: o.k }; };
-export const accOptsOf = d => (d?.o || []).map(accOptN).filter(Boolean);
-export const ACC_SLOTS = { ring: [2, 10], neck: [1, 2], ear: [1, 1], brace: [2, 4] };   // [기본, 최대]
+export const accOptsOf = d => (d?.o || []).map(o => (o && ACC_OPT[o.k] && !d.v2 ? { ...o, v: Math.round((+o.v || 0) * ACC_V2 * 100) / 100 } : accOptN(o))).filter(Boolean);   /* 2026-12-16 예전 장신구(v2 없음)는 ×2.5. 예전 옵션 이름(accOptN)은 새 최대에 맞춰 옮겨서 이미 ×2.5 */
+export const ACC_SLOTS = { ring: [2, 2], neck: [1, 1], ear: [1, 1], brace: [2, 2] };   // [기본, 최대] 2026-12-16 사용자: 6칸으로 (예전 반지 10 · 목걸이 2 · 팔찌 4 = 17칸, 칸 사기 없앰 → 산 칸 값은 돌려줌 accLoad)
 export const ACC_FX = Object.fromEntries(Object.keys(ACC_OPT).map(k => [k, k]));   // 2026-12-01 옵션 id = 효과 키
 // ═════ 2026-11-26 사용자: 장신구 사용 기간 2주 · 음식 섭취 기한 5일 (낡아서 없어지면 새로 사고 만드는 회전)
 // 장신구는 '산 직후'부터 (그 전부터 도는 건 야박함), 직접 만든 장신구는 처음 낄 때부터. 음식은 만들 때(받을 때)부터 5일 (2026-11-26 사용자). 한 번 시작하면 되팔아도 이어서 돎
@@ -1668,7 +1671,7 @@ export function deriveSteps(c) {
   out.push({ k: 'nb', n: '초보자', D: derive(c, { fx }) });
   return out;
 }
-export const fxText = fx => Object.entries(fx).map(([k, v]) => `${FX_N[k]?.[0] || OPTS[k]?.n || k} +${v}${FX_N[k]?.[1] ?? OPTS[k]?.u ?? ''}`).join(' · ');
+export const fxText = fx => Object.entries(fx).map(([k, v]) => k === 'replant' ? '수확하면 바로 다시 심기' : `${FX_N[k]?.[0] || OPTS[k]?.n || k} +${v}${FX_N[k]?.[1] ?? OPTS[k]?.u ?? ''}`).join(' · ');
 
 // ───────── 할 이유 (기획서 4-8): 매일 의뢰 · 주간 도장 · 마을 사건 · 공동 건설 · 방송 보너스 ─────────
 export const dayKey = t => new Date(t + 9 * 3600e3).toISOString().slice(0, 10);   // 한국 날짜
@@ -1916,6 +1919,7 @@ export const VILLAGE = [
   // 2026-12-09 사용자: 10개가 다 지어짐 → 더 힘든 6개 추가 (골드 · 목재 · 석재 모두 크게, 효과는 작게) + 전설 물고기 · 작물 · 고급 채집물 확률 (fishLg · farmLg = dexLg가 c.gfx로 곱함, nodeRare = nodeBuf)
   { id: 'harbor', n: '대항구', i: '⚓', need: { wood: 650000, stone: 650000, gold: 8000000000 }, fx: { fishLg: 10, fishC: 5 } },
   { id: 'castle', n: '치복 성', i: '🏰', need: { wood: 1000000, stone: 1000000, gold: 13000000000 }, fx: { atkP: 2, hpP: 2, nodeRare: 10 } },
+  { id: 'farm2', n: '마을 텃밭 증축', i: '🌾', need: { wood: 1200000, stone: 1200000, gold: 16000000000 }, fx: { growSpd: 5, replant: 1 } },   /* 2026-12-16 스드1 건의 #85 (사용자: 성장 속도 15는 많음 → 5): 치복 성 다음 목표 = 텃밭 증축 (작물 성장 속도 + 수확하면 그 자리에 바로 다시 심기, 서버 /api/farm/harvest가 c.gfx.replant를 봄) */
   { id: 'arena', n: '대투기장', i: '🏟️', need: { wood: 1500000, stone: 1500000, gold: 20000000000 }, fx: { atkP: 3 } },
   { id: 'library', n: '대도서관', i: '📚', need: { wood: 2200000, stone: 2200000, gold: 32000000000 }, fx: { expP: 3, farmLg: 10 } },
   { id: 'mint', n: '황금 조폐국', i: '🪙', need: { wood: 3200000, stone: 3200000, gold: 50000000000 }, fx: { goldP: 3, nodeRare: 10 } },

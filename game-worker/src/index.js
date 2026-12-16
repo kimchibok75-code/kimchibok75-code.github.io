@@ -1,5 +1,6 @@
 // 치복 온라인 서버 (Cloudflare Worker + D1) — 1단계: 계정 · 로그인 · 저장 / 2단계: 사냥 · 상점 · 강화
 // 계산과 검사는 전부 서버가 함. 화면이 보낸 숫자는 믿지 않음.
+import { GUILD_NPC, npcWeek } from '../../assets/js/game-guild.js';   // 2026-12-16 길드 납품소
 import { gmFx } from '../../assets/js/game-legend.js';   // 2026-12-01 미식 스펙 작물 성장 속도
 import { PET, PET_BY, PET_AB, PET_ITEM, PET_NAME_MAX, petLooksFix, petAbLeft, petOk, petNew, petFix, petTick, petFull, petBond, petLv, cropW, ACCS, accCost, cafeMul, INCENSE, SAVER, saverLife, jobGuests, CAFE, cafeLv, cafeGain, GUIDE_Q, GUIDE_MARKS, guideQ, guideProg, guideInit, guideNext, npcExp as guideExp, TAG_COLORS, auraOk, RODS, BAITS, KINGS, kingNext, kingNeed, kingGoal, kingReady, hasBadge, fkItem, OWNER_NICK, jobTips, nickChecks, pwChecks, allOk, newCharacter, derive, makeItem, FACES, BODIES, HAIRS, hairId, HAIR_COLORS, EYES, MW, MH, T, STATS, SLOTS, CLASSES, HATS, EYE_SKINS, SUITS, WSKINS, wskKey, POTS, FIELDS, ENH_COST, ENH_MAX, HUNT, spentPoints, itemName, enhRate, JOB, FISHING, rollFish, fishHit, isBigFish,
   GACHA, GACHA_TEN, gachaInfo, gachaCap, gachaKeep, enhNeed, SAUNA, MINDAE, STAR_NPC, rollGacha, itemPower, dismantle, GRADES, PRESETS, defaultPresets, totalPoints,
@@ -23,7 +24,7 @@ import { scanBad } from './filter.js';
 import { startHunt, settle, summary, keepCd } from './hunt.js';
 import { saveNotice, Town, MAX_CH, toRooms, lookRow } from './town.js';
 import { accLockH } from './craft.js';
-import { accPresetUseH, accDevFillH, lifeDevFillH, albaSettle, albaStartH, albaStopH, albaClaimH, accLoad, craftOrderH, craftCancelH, craftClaimH, accSlotH, accEquipH, accUnequipH, accDismantleH, accExtendH, accTakeH, accList, craftSkipH, furnPlaceH, furnMoveH, furnRemoveH, furnSaveH, furnRefit, houseRoom, houseRoomReset, cookPrepH, ldCookH, ldEatH, foodUseH, lureUseH } from './craft.js';   // 2026-11-25 생활 4단계 제작 · 장신구
+import { accExtendAllH, accPresetUseH, accDevFillH, lifeDevFillH, albaSettle, albaStartH, albaStopH, albaClaimH, accLoad, craftOrderH, craftCancelH, craftClaimH, accSlotH, accEquipH, accUnequipH, accDismantleH, accExtendH, accTakeH, accList, craftSkipH, furnPlaceH, furnMoveH, furnRemoveH, furnSaveH, furnRefit, houseRoom, houseRoomReset, cookPrepH, ldCookH, ldEatH, foodUseH, lureUseH } from './craft.js';   // 2026-11-25 생활 4단계 제작 · 장신구
 import { REC_BY as REC_BY_W } from '../../assets/js/game-craft.js';   // 2026-12-09 가구 주문 때 가방 칸 확인
 export { Town };
 import { ClaudeBot, botSetup, BOT } from './bot.js';   // 2026-12-04 🤖 클로드AI
@@ -822,7 +823,7 @@ const towerSt = (c, at) => { const st = towerFix(c.life.tower, at); if (c.life.t
 function towerGate(c) { if (TOWER.admin && !c._adm) fail(403, '무한의 탑은 준비 중이에요'); if (c.lv < TOWER.minLv) fail(400, `Lv.${TOWER.minLv}부터 도전할 수 있어요`); }
 const townOnly = c => { if (c.hunt) fail(400, '사냥 중에는 할 수 없어요. 마을로 돌아온 뒤에 해 주세요'); };
 const petGate = c => { if (!petOk(c, c._adm)) fail(403, PET.dev && !c._adm ? '펫샵은 아직 준비 중이에요' : `펫샵은 Lv.${PET.lv} 또는 생활 레벨 합 ${PET.life}부터 쓸 수 있어요`); const p = petLooksFix(c.life.pet ||= petNew()); for (const k of ['has']) if (!Array.isArray(p[k])) p[k] = []; petFix(p); p.bf ||= {}; return p; };
-const petWear = (p, id, at) => { if (p.cur !== id) { petTick(p, at); p.cur = id; p.abAt = at; } };
+const petWear = (p, id, at) => { if (p.cur !== id) { petTick(p, at); p.cur = id; if (!p.abAt) p.abAt = at; } };   // 2026-12-16 건의 #86: 소환 해제 → 다시 소환하면 주기가 처음(켜짐)부터라 쉬는 시간 없이 버프가 계속됐음 → 주기 기준 시각은 처음 한 번만 (끄고 켜도 시계는 그대로 흐름)
 // 2026-12-04 사용자: 텃밭은 근처에서만 (사냥 중 · 다른 맵 · 멀리서 안 됨). 화면이 보낸 내 위치(px)로 확인 — 텃밭 가운데 (56, 48)칸 또는 창고 문 근처
 // 2026-12-07 🌾 따듯한 햇살이 비추는 밭 (개인 구역, b.area = 'sunfarm'): 밭 16칸이 따로 (life.sfarm.plots), 가방 · 판매 설정 · 랭킹은 텃밭과 같이
 const sunFarm = (c, b, at) => {
@@ -1451,6 +1452,21 @@ const GAME = {
   '/api/acc/unequip'(c, b, at, out, env, user) { return accUnequipH(c, b, at, out, env, user); },
   '/api/acc/dismantle'(c, b, at, out, env, user) { return accDismantleH(c, b, at, out, env, user); },
   '/api/acc/extend'(c, b, at, out, env, user) { return accExtendH(c, b, at, out, env, user); },
+  '/api/guild/npc/give'(c, b) {   // 2026-12-16 🏪 길드 납품소: 하급 자원 납품 → 납품 포인트 (life.gnp)
+    const L = c.life, give = b.items && typeof b.items === 'object' ? b.items : {}; let pts = 0, n = 0; const got = {};
+    for (const [id, q0] of Object.entries(give)) { const per = GUILD_NPC.pts[id]; if (!per || !Object.hasOwn(GUILD_NPC.pts, id)) fail(400, '납품할 수 없는 물건이에요');
+      const q = Math.floor(+q0 || 0); if (q <= 0) continue; const bag = id === 'wood' || id === 'stone' ? (L.res ||= {}) : (L.mat ||= {}), have = Math.floor(bag[id] || 0);
+      if (q > have) fail(400, `${MAT_BY[id]?.n || id}이(가) 모자라요 (가진 것 ${have}개)`); bag[id] = have - q; if (!bag[id] && bag !== L.res) delete bag[id]; pts += q * per; n += q; got[id] = q; }
+    if (!n) fail(400, '납품할 수량을 넣어 주세요'); L.gnp = (L.gnp || 0) + pts; cntAdd(c, 'gnpGive', n); cntAdd(c, 'gnpPts', pts);
+    return { npcGive: { n, pts, items: got, total: L.gnp }, log: ['guild-npc', `납품 ${n}개 → ${pts}점`] };
+  },
+  '/api/guild/npc/buy'(c, b, at) {   // 납품 포인트 → 특수 주괴 (일주일 7개까지)
+    const L = c.life, S = GUILD_NPC.shop.find(x => x.id === String(b.id || '')); if (!S) fail(400, '없는 물건이에요'); const q = Math.max(1, Math.min(100, Math.floor(+b.n || 1)));
+    const w = npcWeek(at); if (L.gnw?.w !== w) L.gnw = { w, n: {} }; const used = L.gnw.n[S.id] || 0; if (used + q > S.week) fail(400, used >= S.week ? `이번 주 교환을 다 했어요 (일요일 0시에 다시 ${S.week}개)` : `이번 주에는 ${S.week - used}개까지 바꿀 수 있어요 (일요일 0시에 다시)`);
+    if ((L.gnp || 0) < S.cost * q) fail(400, `납품 포인트가 모자라요 (${S.cost * q}점 필요)`); L.gnp -= S.cost * q; L.gnw.n[S.id] = used + q; matAdd(c, S.id, q); cntAdd(c, 'gnpBuy_' + S.id, q);
+    return { npcBuy: { id: S.id, n: q, total: L.gnp, left: S.week - used - q }, log: ['guild-npc-buy', `${S.id} ${q}개`] };
+  },
+  '/api/acc/extend-all'(c, b, at, out, env, user) { return accExtendAllH(c, b, at, out, env, user); },   // 2026-12-16 끼고 있는 것 모두 연장 (연장 도구)
   '/api/acc/lock'(c, b, at, out, env, user) { return accLockH(c, b, at, out, env, user); },   // 2026-12-14 스드1 건의: 장신구 잠금   // 2026-12-09 장신구 기간 연장
   '/api/life/devfill'(c, b, at, out, env, user) { return lifeDevFillH(c, b, at, out, env, user); },   // 2026-12-06 테스트 서버: 전설 요리 · 가구 소환
   '/api/acc/take'(c, b, at, out, env, user) { return accTakeH(c, b, at, out, env, user); },
@@ -1853,7 +1869,7 @@ const GAME = {
   '/api/pet/ab'(c, b, at) {   // 능력 바꾸기 (무료). 2026-12-12 사용자: 24시간에 한 번 (처음 고를 땐 바로)
     const p = petGate(c), id = String(b.id || ''); if (!PET_AB[id]) fail(400, '없는 능력이에요'); if (p.ab === id) return { pet: p };
     if (p.ab) { petTick(p, at); if ((p.fu || 0) < PET.abFull) fail(400, `능력을 바꾸려면 포만감이 ${PET.abFull} 있어야 해요 (지금 ${Math.floor(p.fu || 0)})`); p.fu = Math.round(((p.fu || 0) - PET.abFull) * 100) / 100; p.abCh = at; }   /* 2026-12-14 사용자: 24시간 기다림 대신 포만감 50 */
-    p.ab = id; p.abAt = at; return { pet: p };
+    p.ab = id; if (!p.abAt) p.abAt = at; return { pet: p };   /* 2026-12-16 능력을 바꿔도 주기는 그대로 (바꿀 때마다 켜짐부터 시작하던 것) */
   },
   '/api/pet/dev'(c, b, at) {   // 시험용 (관리자만): gt · st · 소모품 · 친밀도 Lv · 포만감
     const p = petGate(c); const n = v => Math.max(0, Math.min(999, Number(v) | 0));
@@ -1970,6 +1986,7 @@ const GAME = {
       cntAdd(c, 'cc_' + x.id); if (!best[x.id] || p.g > best[x.id]) best[x.id] = p.g;
       if (x.grade === 'rare') cntAdd(c, 'rareCrop'); if (x.grade === 'legend') cntAdd(c, 'legendCrop'); if (big) cntAdd(c, 'bigCrop');
     }
+    let replant = 0; if (!SF && c.gfx?.replant) try { replant = GAME['/api/farm/plant'](c, { ...b, all: 1 }, at).planted || 0; } catch {}   /* 2026-12-16 스드1 건의: 공동 건설 '마을 텃밭 증축'을 지으면 수확한 칸에 바로 다시 심음 */
     if (!got.length) fail(400, full ? `작물 가방이 꽉 찼어요 (${FARM.bag}개). 텃밭 창고에서 팔아 주세요` : '다 자란 작물이 없어요');
     cntAdd(c, 'crops', got.length); const lx = LIFE_ON ? lifeGain(c, 'farm', got.length * LIFE_XP_EACH.farm, at, undefined, lf5(b)) : null, lexp = LIFE_ON ? 0 : lifeExp(c, 'crop', got.length); if (lexp) addExp(c, lexp);   // 2026-11-25 수확한 두둑마다 농사 경험치 (행운으로 더 나온 건 안 셈)
     // 농사 랭킹판 기록 (제일 비싼 · 제일 무거운 · 수확 수)
@@ -1982,7 +1999,7 @@ const GAME = {
     const lg = got.filter(g => g.grade === 'legend').reduce((a, x) => (!a || x.p > a.p ? x : a), null);
     const fiber = rollFiber(c, got.length), lsk = []; for (let q = 0; q < got.length; q++) lsk.push(...lskRoll(c, 'farm'));
     lskTrack(c, 'farm', got.length); cntAdd(c, b.au ? 'lifeA_farm' : 'lifeD_farm', got.length); lskTrack(c, 'rareGet', got.filter(g => g.grade === 'rare' || g.grade === 'legend').length); lskTrack(c, 'legendGet', got.filter(g => g.grade === 'legend').length); lskTrack(c, 'legendCrop', got.filter(g => g.grade === 'legend').length);   // 2026-11-25 생활 스킨 미션   // 호미 (수확한 두둑마다)   // 2026-11-25 수확한 두둑마다 5% 식물 섬유
-    return { ...(lsk.length && { lsk }), got, lexp, lx, fiber, after, lucky: lucky ? { k: 'crop', n: lucky, ex: luckyEx ? 'fiber' : null, exn: luckyEx } : 0, legend: lg ? ['crop', { id: lg.id, n: CROP_BY[lg.id].n, g: lg.g, p: lg.p }] : null, log: ['harvest', `${got.length}개`], chron: got.some(g => g.grade === 'legend') ? ['farm', `전설 작물 ${got.filter(g => g.grade === 'legend').map(g => `${CROP_BY[g.id].n} ${cropW(g.g)}`).join(', ')}을(를) 수확했어요!`]   /* 2026-11-28 사용자: 작물도 무게 */ : null };
+    return { ...(lsk.length && { lsk }), ...(replant && { replant }), got, lexp, lx, fiber, after, lucky: lucky ? { k: 'crop', n: lucky, ex: luckyEx ? 'fiber' : null, exn: luckyEx } : 0, legend: lg ? ['crop', { id: lg.id, n: CROP_BY[lg.id].n, g: lg.g, p: lg.p }] : null, log: ['harvest', `${got.length}개`], chron: got.some(g => g.grade === 'legend') ? ['farm', `전설 작물 ${got.filter(g => g.grade === 'legend').map(g => `${CROP_BY[g.id].n} ${cropW(g.g)}`).join(', ')}을(를) 수확했어요!`]   /* 2026-11-28 사용자: 작물도 무게 */ : null };
   },
   // 작물 가방 팔기: ks = 팔 작물 번호들. 확인 창의 합계(want)와 다르면 거절
   '/api/farm/sell'(c, b) {

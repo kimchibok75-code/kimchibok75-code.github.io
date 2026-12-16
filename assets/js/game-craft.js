@@ -71,9 +71,16 @@ const PET_CRAFT_ON = !PET.dev || typeof location === 'undefined' || !/(^|\.)kimc
 if (PET_CRAFT_ON) MAT_BY[PET_GT.id] ||= { id: PET_GT.id, n: PET_GT.n, type: '소모품', v: 0, v0: 0, phase: 3, img: `item-${PET_GT.id}.webp`, pet: 1, i: PET_GT.i };
 if (PET_CRAFT_ON) for (const I of Object.values(PET_ITEM)) MAT_BY[I.id] ||= { id: I.id, n: I.n, type: '소모품', v: 0, v0: 0, phase: 3, img: `item-${I.id}.webp`, pet: 1, i: I.i };
 if (PET_CRAFT_ON) for (const [id, out, bld, inn, fee, sec, n] of PET_RECIPES) RECIPES.push({ id, n, fac: bld === 'restaurant' ? '카페' : bld === 'jeweler' ? '세공소' : '공방', phase: 3, in: inn, fee, sec, min: out === PET_GT.id ? PET_GT.min : 0, w: {}, out, qty: 1, type: '소모품', bld, acc: false, furn: false, uniq: false, hunt: false, pet: 1 });
+// 2026-12-16 사용자: 🔧 장신구 연장 도구 (세공소 가공) — 한 번 쓰면 +7일, 필요 개수 = 장신구 평가 가치 ÷ 10만 (최소 1, accExtN). 분해하면 25% 확률로 가치 ÷ 20만 개 (accExtDrop).
+//   재료 = 일반 주괴 6 + 수정 세공석 1 (약 1.6만 골드어치). 경매장 · 길드 거래 (phase 3 소모품)
+export const ACC_EXT_TOOL = { id: 'acc_ext', n: '장신구 연장 도구', i: '🔧', v: 15800, per: 100000, drop: .25, dropPer: 200000 };
+export const ACC_EXT_MAT = MAT_BY[ACC_EXT_TOOL.id] ||= { id: ACC_EXT_TOOL.id, n: ACC_EXT_TOOL.n, type: '소모품', v: ACC_EXT_TOOL.v, v0: ACC_EXT_TOOL.v, phase: 3, img: 'item-acc_ext.webp', i: ACC_EXT_TOOL.i };
+RECIPES.push({ id: 'make_acc_ext', n: ACC_EXT_TOOL.n, fac: '세공소', phase: 3, in: { ingot: 6, cut_quartz: 1 }, fee: 500, sec: 300, min: 0, w: {}, out: ACC_EXT_TOOL.id, qty: 1, type: '소모품', bld: 'jeweler', acc: false, furn: false, uniq: false, hunt: false });
 // 화면 이름: 데이터 이름이 id 그대로인 가공 제작법은 결과물 이름으로, 같은 결과물의 다른 제작법은 (주재료 이름) 붙임
 for (const r of RECIPES) { const first = RECIPES.find(q => q.out === r.out), base = ACC_BY[r.out]?.n || MAT_BY[r.out]?.n || r.out, alt = first !== r, k = Object.keys(r.in).find(id => !(id in first.in)) || Object.keys(r.in)[0], main = MAT_BY[k]?.n || k;
   if (/^[a-z_]+( 대체 제작)?$/.test(r.n) || /대체$|형$/.test(r.n)) r.n = alt ? `${base} (${main} 사용)` : base; }
+// 2026-12-16 사용자: 특수 주괴를 조금 쉽게 (진짜 서버 누적: 미스릴 3개로 1,138개 · 고급 주괴 18개 승급으로 562개, 미스릴은 은의 약 1/14) → 미스릴 3 → 2 (+50%), 승급 고급 주괴 18 · 석재 200 → 12 · 150 (재료값 25.4만 → 17만, 결과 21.1만보다 싸짐)
+for (const r of RECIPES) { if (r.id === 'make_special_ingot') r.in = { mithril: 2 }; else if (r.id === 'make_up_special_ingot') r.in = { fine_ingot: 12, stone: 150 }; }
 export const REC_BY = Object.fromEntries(RECIPES.map(r => [r.id, r]));
 // 2026-11-27 사용자: 🌟 전설 요리 (전설 물고기 1 + 전설 채소 · 과일 1)도 레스토랑 대기열에서 오래 (30분). RECIPES에는 없음 (요리 목록에 안 나옴) — 결과(어떤 요리인지)는 받을 때 서버가 정함
 export const LD_SEC = 1800, LD_LV = 40;   // 2026-11-27 사용자: 전설 요리는 요리 Lv.40부터
@@ -131,16 +138,17 @@ export const ACC_TIER_MUL = { 1: .5, 2: .65, 3: .8, 4: .9, 5: 1 };
 export const ACC_TIER = { ring_copper: 1, neck_quartz: 1, ear_copper: 1, brace_wood: 1, ring_ruby: 2, ring_emerald: 2, ring_amber: 2, ring_tusk: 2, neck_sapphire: 3, ear_amethyst: 2,
   neck_canyon: 3, ear_ember: 3, brace_cobra: 3, brace_moon: 3, ring_diamond: 4, brace_clock: 4, neck_star: 4, ear_library: 5, ring_world: 4, neck_abyss: 5 };   /* 2026-12-14 생활형 상위 장신구 */
 export const ACC_TIER_K = id => ACC_TIER_MUL[ACC_TIER[id] || 1];
+export const ACC_COMBAT_W = 3;
 export function rollAcc(c, r, seed, k, odds = qualOdds(c, r)) {
   const R = rngOf(`${seed}|${k}`), A = ACC_BY[r.out], x = R(); let a = 0, q = odds.findLast(([, p]) => p > 0)?.[0] || 'normal';
   for (const [id, p] of odds) { a += p; if (x < a) { q = id; break; } }
   if (r.furn) return { q, o: [], fo: FURN_BY_HS[r.out] ? furnRollOpt(FURN_BY_HS[r.out], R) : undefined, b: recB(r), r: r.id };   // 가구: 품질 + 2026-11-30 랜덤 옵션 하나 (furnRollOpt)
-  const focus = r.hunt ? 'combat' : A.focus, pool = ACC_OPTS.map(o => [o, (o.fav === A.slot ? 1.5 : 1) * (focus !== 'balanced' && o.group === focus ? 1.5 : 1)]), o = [];
+  const focus = r.hunt ? 'combat' : A.focus, pool = ACC_OPTS.map(o => [o, (o.fav === A.slot ? 1.5 : 1) * (focus !== 'balanced' && o.group === focus ? (focus === 'combat' ? ACC_COMBAT_W : 1.5) : 1)]), o = [];   /* 2026-12-16 민들래: 사냥형에 생활 옵션이 잘 뜸 (전투 7종 < 생활 11종이라 사냥형도 전투 48%) → 사냥형만 전투 가중치 1.5 → 3 */
   for (let n = QUAL_BY[q].opts; n > 0 && pool.length; n--) {
     const tot = pool.reduce((s, p) => s + p[1], 0); let y = R() * tot, i = 0; for (; i < pool.length - 1; i++) { y -= pool[i][1]; if (y < 0) break; }
     const [[O]] = pool.splice(i, 1), q0 = R(), v = Math.round((O.min + q0 * (O.max - O.min)) * ACC_TIER_K(r.out) * 100) / 100; o.push({ k: O.id, v, z: Math.round(q0 * 1000) / 1000 });
   }
-  return { q, o, b: recB(r), r: r.id };
+  return { q, o, b: recB(r), r: r.id, v2: 1 };   /* 2026-12-16 ×2.5 범위로 굴린 장신구 표시 (accOptsOf가 다시 곱하지 않게) */
 }
 // 대기열: life.cq = [{ id, r, n(수량), at(주문 시각), seed, got(받은 수), npc(NPC 출처 재료 비율) }]
 // 2026-11-25 사용자: 공방 · 세공소 대기열을 따로 (V1.1은 공용 한 줄). 건물마다 칸 수 cqCap, 건물마다 앞 주문이 끝나야 다음 주문 시작 → 두 건물은 동시에 만듦
@@ -204,9 +212,10 @@ export function orderNeed(c, r, n) { return Object.entries(r.in).map(([id, q]) =
 export const salvageOf = rid => { const r = REC_BY[rid]; return r ? Object.entries(r.in).map(([id, q]) => [id, Math.floor(q * CRAFT.salvage)]).filter(x => x[1] > 0) : []; };
 // 장착 칸: 기본 반지 2 · 목걸이 1 · 귀걸이 1 · 팔찌 2 = 6, 늘려서 최대 17 (반지 10 · 목걸이 2 · 팔찌 4). 늘리는 값은 산 횟수 순서대로 10_slots
 export const ACC_SLOT_N = { ring: '반지', neck: '목걸이', ear: '귀걸이', brace: '팔찌' };
-export const accSlotN = (c, t) => ACC_SLOTS[t][0] + Math.max(0, Math.floor(c?.life?.accBuy?.[t] || 0));
+export const accSlotN = (c, t) => Math.min(ACC_SLOTS[t][1], ACC_SLOTS[t][0] + Math.max(0, Math.floor(c?.life?.accBuy?.[t] || 0)));
 export const accBought = c => Object.keys(ACC_SLOTS).reduce((a, t) => a + Math.max(0, Math.floor(c?.life?.accBuy?.[t] || 0)), 0);
-export const accSlotCost = c => LIFE_DATA.slots[accBought(c)]?.cost ?? null;   // 다음 한 칸 값 (다 샀으면 null)
+export const accSlotCost = c => (Object.keys(ACC_SLOTS).every(t => ACC_SLOTS[t][0] >= ACC_SLOTS[t][1]) ? null : LIFE_DATA.slots[accBought(c)]?.cost ?? null);   /* 2026-12-16 6칸 고정이면 칸 사기 없음 */
+export const accSlotPaid = c => LIFE_DATA.slots.slice(0, accBought(c)).reduce((a, x) => a + (x?.cost || 0), 0);   // 2026-12-16 지금까지 칸 사느라 쓴 골드 (6칸 개편 때 돌려줌)   // 다음 한 칸 값 (다 샀으면 null)
 export const accEquipped = c => Object.values(c?.life?.jw || {}).flat().filter(Boolean);
 export const optName = k => ACC_OPT[k]?.n || k;
 export const optText = o0 => { const o = accOptN(o0); return o ? `${optName(o.k)} +${o.v}${ACC_OPT[o.k]?.unit || ''}` : ''; };   // 2026-12-01 예전 옵션은 새 효과로 옮겨 보여 줌
@@ -240,5 +249,12 @@ export function evalOf(tpl, data) {
   return Math.max(1, Math.round(B * (EV_Q[data?.q] ?? 1) * (kind === 'acc' ? evOptF(data?.o) : 1)));
 }
 export const accV = it => evalOf(it?.tpl, it?.data);
+export const accExtN = it => Math.max(1, Math.round(accV0(it) / ACC_EXT_TOOL.per));   // 2026-12-16 +7일에 드는 연장 도구 수 (비쌀수록 많이, 기준 = 제작 가치 × 품질 배율 보통 1 ~ 전설 3.5)
+// 2026-12-16 사용자: 분해 = 원래 재료는 한 개씩 ACC_SALV_P(50%) 확률 + 연장 도구는 확률 25% × min(1, 가치 ÷ 20만), 개수 = 가치 ÷ 20만 (최소 1)
+//   기대 회수 (재료값 대비): 구리 반지 8% → 6.4% · 루비 반지 10% → 6.4% · 다이아 반지 12% → 8% · 심해 목걸이 11.5% → 7.7% (싸게 사서 분해하는 게 주괴를 사는 것보다 이득이던 것)
+export const ACC_SALV_P = .5;
+export const accExtDropP = it => ACC_EXT_TOOL.drop * Math.min(1, accV0(it) / ACC_EXT_TOOL.dropPer);
+export const accExtDrop = (it, r) => (r < accExtDropP(it) ? Math.max(1, Math.round(accV0(it) / ACC_EXT_TOOL.dropPer)) : 0);
+export const accSalvRoll = (list, R = Math.random) => list.map(([id, q]) => { let n = 0; for (let i = 0; i < q; i++) if (R() < ACC_SALV_P) n++; return [id, n]; }).filter(([, n]) => n > 0);   // 분해할 때 (r = 0~1 난수)
 export const accV0 = it => Math.round((it?.data?.b || ACC_BY[it?.tpl]?.v || 0) * (QUAL_BY[it?.data?.q]?.mul || 1) * (1 + .25 * ((it?.data?.o || []).reduce((a, o) => a + (+o.z || 0), 0) / Math.max(1, (it?.data?.o || []).length))) + .5 - 1e-9);
 export { hash32 };

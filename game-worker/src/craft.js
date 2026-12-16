@@ -3,7 +3,7 @@
 // - 받기: 끝난 개수만큼 가공품은 재료 가방에, 장신구는 mk_items에 (uuid = 주문 id + 순번 → INSERT OR IGNORE, 캐릭터 저장과 한 batch라 두 번 생기지 않음)
 //   장신구 가방(state 'bag')이 100개면 완성품 보관(state 'stored')으로
 // - 장착 · 해제 · 분해 · 보관함에서 꺼내기도 캐릭터 저장과 같은 batch + 가드 (mk_g_item)
-import { FACS, ALBA, albaOk, albaRun, albaMore, PREP_ALBA, prepAlbaList, QUALS, QUAL_BY, CRAFT, qtyMaxOf, REC_BY, ACC_BY, recOpen, recSk, craftTimeMul, craftXp, cookMoreP, cqCap, cqView, cqBld, haveOf, rollAcc, qualOdds, salvageOf, accSlotN, accSlotCost, accEquipped } from '../../assets/js/game-craft.js';
+import { FACS, ALBA, albaOk, albaRun, albaMore, PREP_ALBA, prepAlbaList, QUALS, QUAL_BY, CRAFT, qtyMaxOf, REC_BY, ACC_BY, recOpen, recSk, craftTimeMul, craftXp, cookMoreP, cqCap, cqView, cqBld, haveOf, rollAcc, qualOdds, salvageOf, accSlotN, accSlotCost, accEquipped, accSlotPaid, accV0, accExtN, accExtDrop, accSalvRoll, ACC_EXT_TOOL } from '../../assets/js/game-craft.js';
 import { ACC_SLOTS, accWorn, WEAR, WEAR_DAY, foodTake } from '../../assets/js/game-rules.js';
 import { FURN_BY, furnCheck, furnKeep, roomOf } from '../../assets/js/game-house.js';
 import { LIFE2, LIFE6, matAdd, lskTrack, prepOfItem, MAT_BY, LIFE_INFO, lifeGain } from '../../assets/js/game-life.js';
@@ -18,6 +18,15 @@ const cnt = (c, k, n = 1) => { const C = c.life.cnt || (c.life.cnt = {}); C[k] =
 
 // 장착한 장신구 · 설치한 가구 실물 읽기 (play · 내 정보에서 한 번). 둘 다 없으면 DB를 안 읽음 (2026-11-25 가구도 같은 한 번에)
 export async function accLoad(env, c, uid) {
+  if (!c.life.jw6) {   // 2026-12-16 사용자: 장신구 6칸 개편 — 처음 한 번 산 칸 값 돌려주고, 넘치게 낀 것은 가치 높은 것만 남기고 가방으로
+    c.life.jw6 = 1; const paid = accSlotPaid(c); delete c.life.accBuy; if (paid > 0) { c.gold = (c.gold || 0) + paid; cnt(c, 'accSlotRefG', paid); }
+    const all = accEquipped(c), off = []; if (all.length > Object.values(ACC_SLOTS).reduce((a, [, m]) => a + m, 0) || Object.keys(ACC_SLOTS).some(t => (c.life.jw?.[t] || []).length > ACC_SLOTS[t][1])) {
+      const rows = (await env.DB.prepare(`SELECT uuid, tpl, data FROM mk_items WHERE owner = ? AND state = 'equip' AND uuid IN (${all.map(() => '?').join(',')})`).bind(uid, ...all).all()).results, val = new Map(rows.map(r => [r.uuid, accV0({ tpl: r.tpl, data: JSON.parse(r.data || '{}') })]));
+      for (const t of Object.keys(ACC_SLOTS)) { const L = c.life.jw?.[t] || [], lim = ACC_SLOTS[t][1]; if (L.length <= lim) continue; const keep = [...L].sort((a, x) => (val.get(x) || 0) - (val.get(a) || 0)).slice(0, lim); off.push(...L.filter(u => !keep.includes(u))); c.life.jw[t] = keep; }
+      for (let i = 0; i < off.length; i += 90) { const part = off.slice(i, i + 90); await env.DB.prepare(`UPDATE mk_items SET state = 'bag' WHERE owner = ? AND state = 'equip' AND uuid IN (${part.map(() => '?').join(',')})`).bind(uid, ...part).run(); }
+    }
+    if (paid > 0 || off.length) c.life.accRefund = { g: paid, n: off.length, at: Date.now() };   // 화면이 한 번 알려 줌
+  }
   const acc = accEquipped(c), fu = (c.life.house?.furn || []).map(p => p.u), ids = [...acc, ...fu]; if (!ids.length) { c._acc = []; c._furn = []; return; }
   const rows = (await env.DB.prepare(`SELECT uuid, tpl, data, state FROM mk_items WHERE owner = ? AND state IN ('equip', 'placed') AND uuid IN (${ids.map(() => '?').join(',')})`).bind(uid, ...ids).all()).results;
   const map = r => ({ uuid: r.uuid, tpl: r.tpl, data: JSON.parse(r.data || '{}') });
@@ -218,7 +227,9 @@ export async function accDismantleH(c, b, at, out, env, user) {
   if (rows.some(r => { try { return JSON.parse(r.data || '{}').lock; } catch { return false; } })) fail(400, '잠긴 장신구는 분해할 수 없어요 (잠금을 먼저 풀어 주세요)');   /* 2026-12-14 스드1 건의: 장신구 잠금 */
   const back = {}, tx = [];
   for (const row of rows) { const d = JSON.parse(row.data || '{}'), rid = d.r || Object.values(REC_BY).find(r => r.out === row.tpl)?.id;
-    for (const [id, q] of salvageOf(rid)) { const g = give(c, id, q); back[id] = (back[id] || 0) + g; if (d.src === 'npc' && g > 0) { const N = c.life.matNpc ||= {}; N[id] = (N[id] || 0) + g; } }
+    const SV = salvageOf(rid), isAcc = ACC_BY[row.tpl] && !isFurn(row.tpl);   /* 2026-12-16 장신구는 재료 한 개씩 50% 확률 (가구는 그대로) */
+    for (const [id, q] of (isAcc ? accSalvRoll(SV) : SV)) { const g = give(c, id, q); back[id] = (back[id] || 0) + g; if (d.src === 'npc' && g > 0) { const N = c.life.matNpc ||= {}; N[id] = (N[id] || 0) + g; } }
+    if (ACC_BY[row.tpl] && !isFurn(row.tpl)) { const td = accExtDrop({ tpl: row.tpl, data: d }, Math.random()); if (td) back[ACC_EXT_TOOL.id] = (back[ACC_EXT_TOOL.id] || 0) + give(c, ACC_EXT_TOOL.id, td); }   /* 2026-12-16 분해하면 가끔 연장 도구 */
     cnt(c, 'crD'); tx.push(DB.prepare("DELETE FROM mk_items WHERE uuid = ? AND owner = ? AND state IN ('bag', 'stored')").bind(row.uuid, user.id), G(DB)); }
   return { dismantled: us.length === 1 ? us[0] : us, n: rows.length, back, tx };
 }
@@ -233,11 +244,28 @@ export const ACC_EXT = { days: 7, max: 28 };
 export async function accExtendH(c, b, at, out, env, user) {
   on(); const DB = env.DB, u = String(b.uuid || ''), row = await DB.prepare("SELECT uuid, tpl, data, state FROM mk_items WHERE uuid = ? AND owner = ? AND state IN ('bag', 'equip', 'stored')").bind(u, user.id).first(); if (!row || !ACC_BY[row.tpl]) fail(400, '장신구가 없어요');
   const d0 = JSON.parse(row.data || '{}'), base = Math.max(at, d0.ex || at + WEAR.accDays * WEAR_DAY), cap = at + ACC_EXT.max * WEAR_DAY; if (base >= cap - 36e5) fail(400, `남은 기간은 최대 ${ACC_EXT.max}일까지예요`);
+  if (b.tool) {   // 2026-12-16 🔧 연장 도구로 연장 (개수 = accExtN)
+    const n = accExtN({ tpl: row.tpl, data: d0 }), have = Math.floor(c.life.mat?.[ACC_EXT_TOOL.id] || 0); if (have < n) fail(400, `연장 도구가 모자라요 (${n}개 필요, 지금 ${have}개)`);
+    c.life.mat[ACC_EXT_TOOL.id] = have - n; if (!c.life.mat[ACC_EXT_TOOL.id]) delete c.life.mat[ACC_EXT_TOOL.id]; cnt(c, 'accExt'); d0.ex = Math.min(cap, base + ACC_EXT.days * WEAR_DAY);
+    return { extended: u, ex: d0.ex, tools: n, tx: [DB.prepare("UPDATE mk_items SET data = ? WHERE uuid = ? AND owner = ? AND state = ?").bind(JSON.stringify(d0), u, user.id, row.state), G(DB)] };
+  }
   const Q = ['rough', 'normal', 'good', 'great', 'master', 'legend'], L = ((await DB.prepare("SELECT uuid, data FROM mk_items WHERE owner = ? AND tpl = ? AND state = 'bag' AND uuid <> ?").bind(user.id, row.tpl, u).all()).results || []).map(r => ({ uuid: r.uuid, d: JSON.parse(r.data || '{}') })).filter(r => !r.d.lock);
   if (!L.length) fail(400, `가방에 같은 장신구(${ACC_BY[row.tpl].n || '같은 종류'})가 하나 더 있어야 해요`);
   L.sort((a, x) => (accWorn(x.d, at) - accWorn(a.d, at)) || (Q.indexOf(a.d.q) - Q.indexOf(x.d.q)) || ((a.d.ex || 9e15) - (x.d.ex || 9e15)));
   const pick = String(b.use || ''), use = pick ? L.find(x => x.uuid === pick) : L[0]; if (!use) fail(400, '고른 장신구를 쓸 수 없어요 (같은 종류 · 가방 · 잠금 아님)'); d0.ex = Math.min(cap, base + ACC_EXT.days * WEAR_DAY);
   return { extended: u, ex: d0.ex, used: use.uuid, tx: [DB.prepare("DELETE FROM mk_items WHERE uuid = ? AND owner = ? AND state = 'bag'").bind(use.uuid, user.id), G(DB), DB.prepare("UPDATE mk_items SET data = ? WHERE uuid = ? AND owner = ? AND state = ?").bind(JSON.stringify(d0), u, user.id, row.state), G(DB)] };
+}
+// 2026-12-16 사용자: 끼고 있는 장신구 모두 한 번에 +7일 (연장 도구로). 기간이 짧은 것부터, 28일 꽉 찬 것 · 도구가 모자란 것은 건너뜀
+export async function accExtendAllH(c, b, at, out, env, user) {
+  on(); const DB = env.DB, ids = accEquipped(c), T = ACC_EXT_TOOL.id; if (!ids.length) fail(400, '끼고 있는 장신구가 없어요');
+  const rows = ((await DB.prepare(`SELECT uuid, tpl, data FROM mk_items WHERE owner = ? AND state = 'equip' AND uuid IN (${ids.map(() => '?').join(',')})`).bind(user.id, ...ids).all()).results || []).map(r => ({ ...r, d: JSON.parse(r.data || '{}') }));
+  const cap = at + ACC_EXT.max * WEAR_DAY, have = Math.floor(c.life.mat?.[T] || 0), tx = [], done = []; let used = 0, short = 0;
+  rows.sort((a, x) => (a.d.ex || 9e15) - (x.d.ex || 9e15));
+  for (const r of rows) { const base = Math.max(at, r.d.ex || at + WEAR.accDays * WEAR_DAY); if (base >= cap - 36e5) continue; const n = accExtN({ tpl: r.tpl, data: r.d }); if (have - used < n) { short++; continue; }
+    used += n; r.d.ex = Math.min(cap, base + ACC_EXT.days * WEAR_DAY); done.push(r.uuid); tx.push(DB.prepare("UPDATE mk_items SET data = ? WHERE uuid = ? AND owner = ? AND state = 'equip'").bind(JSON.stringify(r.d), r.uuid, user.id), G(DB)); }
+  if (!done.length) fail(400, short ? `연장 도구가 모자라요 (지금 ${have}개)` : '모두 최대 기간(28일)이에요');
+  c.life.mat[T] = have - used; if (!c.life.mat[T]) delete c.life.mat[T]; cnt(c, 'accExt', done.length);
+  return { extAll: { n: done.length, tools: used, short }, tx };
 }
 export async function accTakeH(c, b, at, out, env, user) {   // 보관함 → 가방 (가방 100개 미만일 때)
   on(); const DB = env.DB, u = String(b.uuid || ''), row = await DB.prepare("SELECT tpl FROM mk_items WHERE uuid = ? AND owner = ? AND state = 'stored'").bind(u, user.id).first(); if (!row) fail(400, '보관함에 없는 물건이에요');

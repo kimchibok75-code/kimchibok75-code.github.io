@@ -75,7 +75,7 @@ export const guildItem = id => {
   if (!Object.hasOwn(MAT_BY, id)) return null;
   const m = MAT_BY[id];
   const food = FOOD_BY[id];
-  return (m.phase === 1 && guildTypes.has(m.type)) || m.pet || /^lure_(bait|fert)/.test(id) ||   /* 2026-12-13 사용자: 펫 용품 · 뽑기권도 의뢰 · 2026-12-15 특수 미끼 · 비료도 */
+  return (m.phase === 1 && guildTypes.has(m.type)) || m.pet || /^lure_(bait|fert)/.test(id) || id === 'acc_ext' ||   /* 2026-12-16 장신구 연장 도구 */   /* 2026-12-13 사용자: 펫 용품 · 뽑기권도 의뢰 · 2026-12-15 특수 미끼 · 비료도 */
     (m.type === '요리' && food && !food.legend) ? m : null;
 };
 export const guildItems = () => Object.values(MAT_BY).filter(m => guildItem(m.id));
@@ -150,3 +150,22 @@ export function gsMatchLg(s, x) {
   if (!s || !gsLg(s.k) || !x) return false;
   return LG_BY(s.k)[x.id]?.grade === 'legend' && (s.t === '*' || x.id === s.t);
 }
+
+// ───────── 2026-12-16 사용자 (스드1 · 쫑글이 채팅): 🏪 길드 납품소 = NPC 상점. 남아도는 하급 자원 → 납품 포인트 → 원하는 자원 사기
+// 2026-12-17 사용자: 목재 1개 = 1점 기준으로 다시. 1점 ≈ 10골드어치 → 납품은 기준 가치 ÷ 20 (석재 · 벽돌은 올림), 교환은 기준 가치 ÷ 10 = 하급 자원 2골드어치로 원하는 자원 1골드어치
+// 진짜 서버 65명 보유(12-16): 석재 888만 · 목재 384만 · 벽돌 43만 · 일반 판자 43만 · 식물 섬유 11만 · 일반 주괴 6.9만 (모두 쓸 데가 모자람)
+// 사용자: 일주일 한도 너무 적음 → 약 4~5배 (특수 주괴 7 → 30). 한 사람이 일주일에 모두 사면 378만 점 = 목재 378만 개 (석재면 189만 개)
+export const GUILD_NPC = {
+  pts: { wood: 1, stone: 2, plank: 4, brick: 6, copper: 20, iron: 35, sap: 40, fine_wood: 50, ingot: 65, resin: 75, fiber: 75 },
+  groups: [['bar', '주괴 · 판자'], ['raw', '광석 · 목재 · 진주'], ['gem', '보석']],
+  shop: [
+    { id: 'special_ingot', cost: 14100, week: 30, g: 'bar' }, { id: 'special_plank', cost: 2730, week: 100, g: 'bar' },
+    { id: 'fine_ingot', cost: 1380, week: 300, g: 'bar' }, { id: 'fine_plank', cost: 310, week: 1000, g: 'bar' },
+    { id: 'mithril', cost: 7000, week: 30, g: 'raw' }, { id: 'gold_ore', cost: 1100, week: 300, g: 'raw' }, { id: 'silver', cost: 450, week: 800, g: 'raw' },
+    { id: 'magic_wood', cost: 900, week: 300, g: 'raw' }, { id: 'quartz', cost: 750, week: 300, g: 'raw' }, { id: 'pearl', cost: 1250, week: 200, g: 'raw' },
+    { id: 'amethyst', cost: 4500, week: 50, g: 'gem' }, { id: 'amber', cost: 3500, week: 50, g: 'gem' },
+    { id: 'ruby', cost: 7000, week: 15, g: 'gem' }, { id: 'sapphire', cost: 7000, week: 15, g: 'gem' }, { id: 'emerald', cost: 7000, week: 15, g: 'gem' },
+  ],
+};
+export const npcWeek = (t = Date.now()) => Math.floor((Math.floor((t + 9 * 3600e3) / 86400e3) + 4) / 7);   // 한국 일요일 0시마다 (서버 weekNo와 같은 식)
+export const npcBought = (life, id, t = Date.now()) => (life?.gnw?.w === npcWeek(t) ? life.gnw.n?.[id] || 0 : 0);
