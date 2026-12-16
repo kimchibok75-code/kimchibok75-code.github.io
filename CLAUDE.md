@@ -4,6 +4,13 @@
 > 마지막 정리: 2026-11-23 (사무실에서 이어서 작업하는 방법 정리 → 아래 "새 컴퓨터(사무실 등)에서 시작할 때")
 > **새 대화를 시작하면**: `git status`로 아직 안 올린 작업이 있는지 보고, 사용자가 "보관한 작업 받아 줘"라고 하면 아래 '집 ↔ 사무실 주고받기'대로.
 >
+> **2026-12-17 #131 배포 (팝업 있음)** (Worker 91461dc1-c0e3-4102-849b-fe645332d11d · Pages dc420483 · 지문 1c6b6a1f · 소스 4f27ed7 · 배포 전 D1 북마크 000003bd-0009e600-00005143-f0acf722bf56d0e1cf707045c86bf4de, D1 migration 없음, 다음 번호 #132):
+> - **💍 장신구 6칸** (`ACC_SLOTS` 반지 2 · 목걸이 1 · 팔찌 2 · 귀걸이 1, 칸 늘리기 없음) · **옵션 ×2.5** (`ACC_V2`, ACC_OPT min/max/cap에 곱함, 새로 만든 것은 data.v2 = 1, 예전 것은 `accOptsOf`가 읽을 때 ×2.5 → 저장값은 안 바꿈, 옵션은 꼭 accOptsOf로 읽을 것). 처음 접속 때 한 번(`life.jw6`, craft.js accLoad): 칸 산 골드 환급(`accSlotPaid`, cnt accSlotRefG) · 넘친 장착은 accV0 높은 것만 남기고 bag · 안내 `life.accRefund` (화면 cbt-accref)
+> - **🔧 연장 도구** `acc_ext` (`ACC_EXT_TOOL` · `ACC_EXT_MAT`, game.html에도 `MAT_BY[ACC_EXT_MAT.id] ||=` — game.html은 game-life를 ?v=로 따로 불러 MAT_BY가 다른 객체), 세공소 `make_acc_ext` (일반 주괴 6 · 수정 세공석 1), 경매장 · 길드(guildItem) 거래. 연장 1번 = `accExtN` = accV0 ÷ 10만 개, `/api/acc/extend {uuid, tool: 1}` · `/api/acc/extend-all` (`accExtendAllH`, 28일 가까운 것 건너뜀). 분해 = 재료 한 개씩 `ACC_SALV_P` 50% + 도구 `accExtDrop` (25% × 가치/20만). 사냥형 전투 옵션 가중 `ACC_COMBAT_W` 3. 특수 주괴 미스릴 2 · 승급 고급 주괴 12 · 석재 150
+> - **장신구 기간 박스** `#accExChip` (위쪽 버프 박스 시스템 hudIcons/hudActions/timers, 끝난 것 있으면 빨강, 누르면 상세 → 내 장신구)
+> - **🏪 길드 납품소** (모험가 길드 탭 'npc', game-guild `GUILD_NPC`: 목재 1점 기준 · 납품 = 기준 가치 ÷ 20 · 교환 = ÷ 10, 15가지 주간 한도 `week` = 일요일 0시 `npcWeek`, 저장 `life.gnp` 포인트 · `life.gnw = {w, n}`, `/api/guild/npc/give {items}` · `/api/guild/npc/buy {id, n}`). 화면 `npBody` (np2- CSS, 카드 + 아래 편집 칸 밀대 · 빠른 버튼)
+> - 공동 건설 **마을 텃밭 증축** farm2 (치복 성 다음, growSpd 5 · replant = 수확 응답에 바로 plant all) · 넘버 러시 중 #chat · #feed 위 층 + `nrFit` 판 크기 · 펫 다시 꺼내도 버프 주기 이어짐 (petWear abAt 유지, #86)
+>
 > **2026-12-16 조용히 사이트 다시 (Pages 63b14752 · 지문 464a2b7d)**: 전설 요리 · 미식 스펙 탭을 내려 두면 저절로 위로 가던 것 = 레스토랑 창(craftSheet)을 다시 그릴 때 `.rs-leg`에 data-sc가 없어 스크롤 기억을 안 했음 → `data-sc="rsleg"` · `"rsgm"` + cfInputs의 scroll 기억은 `p.isConnected`일 때만 (떼어진 칸의 늦은 scroll 0이 기억을 지웠음) + 다음 장면에도 한 번 더 맞춤. 새 스크롤 칸을 만들면 data-sc를 꼭 달 것
 >
 > **2026-12-16 조용히 사이트 (Pages 4328f860 · 지문 35159afb · 소스 47bef13)**: 레스토랑 전설 요리 → 숨겨진 레시피 도감 휴대폰 기준 다시 (`ldDexHtml`, CSS `ldx-`): 위 찾은 수 · 막대 → 🐟 물고기 기준 / 🌾 작물 기준 (`LDS.dk`) → 재료 칸(찾은 수, 다 찾으면 금색, `LDS.fx`) → 고른 재료의 레시피만 + 누르면 그 묶음 아래 자세히. 누를 때 스크롤 = `ldKeep(fn, after)` (다시 그린 그 자리에서 바로 + 다음 두 장면, keepScroll은 다음 장면에만이라 잠깐 튐) · 자세히가 가려지면 `ldShowDet`가 그만큼만 내림. 클래스 이름 `.c`는 다른 데서 flex라 쓰지 말 것 (`lcr`). 망령 해파리 숨겨진 레시피 = 4개 (물고기마다 3~7개, 리바이어던 7)
