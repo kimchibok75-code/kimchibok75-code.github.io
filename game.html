@@ -5987,12 +5987,15 @@ function imgAlive(im) {
 }
 function groundCheck() {
   if (grFix) return; if (ground && imgAlive(ground)) return;
-  grFix = (async () => { const keep = GK; try {
+  if (Date.now() - (groundCheck.at || 0) < 2000) return; groundCheck.at = Date.now();
+  if (!groundCheck.sent) { groundCheck.sent = 1; errSend(new Error(`바닥 그림 없음 (${ground ? '비었음' : '없음'} · K ${groundK} · ${PHONE ? '휴대폰' : 'PC'})`)); }   // 2026-12-16 오류 기록으로 얼마나 자주인지 봄
+  grFix = (async () => { const keep = GK; let last = ''; try {
     for (const k of [groundK, .75, .5, .4]) { if (k > groundK) continue; GK = k;
       try { const cv = await paintGround(() => {}); let im = cv;
         if (PHONE && window.createImageBitmap) try { const bm = await createImageBitmap(cv); if (imgAlive(bm)) { im = bm; cv.width = cv.height = 0; } } catch {}
         if (ground && ground.close) try { ground.close(); } catch {}
-        ground = im; groundK = k; return; } catch (x) { console.warn('바닥 복구', k, x.message); } }
+        ground = im; groundK = k; return; } catch (x) { last = x.message; console.warn('바닥 복구', k, x.message); } }
+    if (!groundCheck.fail) { groundCheck.fail = 1; errSend(new Error('바닥 다시 그리기 모두 실패: ' + last)); }
   } finally { GK = keep; grFix = null; } })();
 }
 groundReady.then(() => { setInterval(() => { if (!document.hidden) groundCheck(); }, 5000); document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(groundCheck, 600); }); for (const ev of ['focus', 'pageshow', 'resize']) window.addEventListener(ev, () => setTimeout(groundCheck, 400)); document.addEventListener('fullscreenchange', () => setTimeout(groundCheck, 400)); });   // 2026-12-05 제보: 아직도 가끔 사라짐 → 15초 → 5초마다, 창 전환 · 크기 바뀜 · 전체화면 때도 바로 확인
@@ -7668,6 +7671,7 @@ function render(now) {
   const vx0 = cam.x - W / z / 2, vy0 = cam.y - H / z / 2, vw = W / z, vh = H / z;
   const sx = Math.max(0, Math.floor(vx0)), sy = Math.max(0, Math.floor(vy0)), sw = Math.min(MW * T - sx, Math.ceil(vw) + 2), sh = Math.min(MH * T - sy, Math.ceil(vh) + 2);
   if (ground && sw > 0 && sh > 0) ctx.drawImage(ground, sx * groundK, sy * groundK, sw * groundK, sh * groundK, sx, sy, sw, sh);   /* groundK: 바닥을 다시 그리면 해상도가 바뀔 수 있음 */
+  else if (!ground) { ctx.fillStyle = '#86b95b'; ctx.fillRect(0, 0, MW * T, MH * T); groundCheck(); }   /* 2026-12-16 제보: PC에서도 바닥이 없이 파란색만 → 풀색으로 채우고 바로 다시 그림 */
   if (GFX.deco) drawWater(now, vx0, vy0, vw, vh);
   drawShadows(now, vx0, vy0, vw, vh);
   const LLv = litLive(), LH = LLv ? litHour() : 0, LL = LLv ? litAt(LH) : null; LIT.wl = LL ? litAt(LH).lamp : 0; if (LL) { const su = litSun(LH), sk = Math.pow(Math.abs(su.sx), .7) * Math.min(1, LL.str / .3) * Math.min(1, su.elev / 8); LIT.z = S.zoom; LIT.surf = litOn('surf') && sk > .03 ? { side: su.sx >= 0 ? 1 : -1, k: .42 * sk } : null; } else LIT.surf = null;
@@ -22773,7 +22777,7 @@ $('#authCard').addEventListener('submit', async e => {
   if (mode === 'login') {
     if (!n || !p) { err.textContent = '닉네임과 비밀번호를 입력해 주세요'; return; }
     busy(btn, true, '들어가는 중…');
-    try { const keep = $('#keep').checked, j = await api('/api/login', { nick: n, pw: p, keep }); token = j.token; store.set('cbt-token', token, keep); applyMe(j.me); enterTown(); }
+    try { const keep = $('#keep').checked, j = await api('/api/login', { nick: n, pw: p, keep }); token = j.token; store.set('cbt-token', token, keep); applyMe(j.me); await groundReady; if (!ground) groundCheck(); enterTown(); }   /* 2026-12-16 바닥을 다 그린 뒤 입장 (자동 로그인과 같게) */
     catch (x) { err.textContent = x.message; }
     finally { busy(btn, false, '마을로 들어가기'); }
     return;
@@ -27237,9 +27241,11 @@ let toastT; function toast(t) { const el = $('#toast'); el.textContent = t; el.c
 preloadIcons(); iconize(document.body);
 
 // 처음 열 때: 로그인 유지 중이면 바로 마을로
+// 2026-12-16 제보: 들어갈 때 '서버에 연결할 수 없어요'가 자주 → 연결 실패(잠깐 끊김)는 두 번 더 해 보고 그래도 안 되면 로그인 화면
+async function meRetry() { for (let i = 0; ; i++) { try { return await api('/api/me'); } catch (x) { if (i >= 2 || !/서버에 연결할 수 없어요/.test(x.message || '') || !token) throw x; await bootStep(82, `서버에 다시 연결하는 중… (${i + 2}/3)`); await new Promise(r => setTimeout(r, 1500 * (i + 1))); } } }
 showAuth('login');
 {
-  const meP = token ? groundReady.then(() => bootStep(82, '내 정보 불러오는 중…')).then(() => api('/api/me')).catch(() => null) : null;
+  const meP = token ? groundReady.then(() => bootStep(82, '내 정보 불러오는 중…')).then(() => meRetry()).catch(() => null) : null;
   Promise.all([groundReady, meP, artReady]).then(async ([, j]) => {
     if (j) { await bootStep(92, '마을에 들어가는 중…'); applyMe(j.me); if (CLONE) cloneEnter(); else { await restoreGatherPosition(); enterTown(j); }
       if (!CLONE && saWant() && LIFE()?.sau && !HT && !RD) { await bootStep(96, '사우나로 가는 중…'); await loadArt('sauna-bg'); try { await saEnter(true); } catch {} }   // 2026-11-28 사용자: 사우나에서 다시 접속하면 마을이 보였다가 사우나로 감 → 로딩 화면에서 사우나까지 들어간 뒤 보여 줌
