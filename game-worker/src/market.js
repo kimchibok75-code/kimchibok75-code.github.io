@@ -199,13 +199,14 @@ export const mkBrowseReset = () => { listCache = null; listLoading = null; };
 // 내 매물 · 정산함 · 최근 거래 · 칸
 export async function mkMine(env, user) {
   const DB = env.DB, [open, mail, hist] = await Promise.all([
-    DB.prepare("SELECT id, item, qty, price, margin, v, at, exp, cat FROM mk_listing WHERE seller = ? AND status = 'open' ORDER BY at DESC").bind(user.id).all(),
+    DB.prepare("SELECT id, item, qty, price, margin, v, at, exp, cat, data FROM mk_listing WHERE seller = ? AND status = 'open' ORDER BY at DESC").bind(user.id).all(),
     DB.prepare('SELECT id, kind, item, qty, gold, why, at FROM mk_mail WHERE uid = ? AND claimed IS NULL ORDER BY id DESC LIMIT 60').bind(user.id).all(),
     // 2026-12-02 사용자: 거래 기록 자세히 (가격 · 효과 · 등록 · 거래 시각) → 매물 표를 같이 읽음
     DB.prepare("SELECT g.lid, g.kind, g.item, g.qty, g.gold, g.at, l.price, l.data, l.at AS lat, l.done_at AS dat, l.npc FROM mk_ledger g LEFT JOIN mk_listing l ON l.id = g.lid WHERE g.uid = ? AND g.kind IN ('list', 'cancel', 'buy', 'sell', 'npc_sell', 'expire') ORDER BY g.id DESC LIMIT 50").bind(user.id).all()]);
   const items = (await DB.prepare("SELECT uuid, tpl, data, state FROM mk_items WHERE owner = ? AND state = 'bag'").bind(user.id).all()).results.map(r => ({ uuid: r.uuid, tpl: r.tpl, data: JSON.parse(r.data || '{}') })).filter(x => !x.data.bd);
   const H = hist.results.map(r => { let d = {}; try { d = JSON.parse(r.data || '{}'); } catch {} return { ...r, data: d }; });
-  return { open: open.results, mail: mail.results, hist: H, items };
+  const O = open.results.map(r => { let d = {}; try { d = JSON.parse(r.data || '{}'); } catch {} return { ...r, data: d }; });   /* 2026-12-16 사용자: 내 거래(판매 중)에 효과가 엉뚱하게 보이던 것 = data를 안 보냈음 */
+  return { open: O, mail: mail.results, hist: H, items };
 }
 export async function mkRecentTrades(env) {
   const { results } = await env.DB.prepare(

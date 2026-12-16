@@ -3786,6 +3786,15 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
   .bs .rs-status .rs-tg:not(:has(.rs-slot:not(.empty))) .rs-tm { display: none; } .bs .rs-status .rs-tm b { font-size: 13px; white-space: nowrap; } .bs .rs-status .rs-tm small { font-size: 11px; }
   .bs .rs-status .rs-slot { width: 30px; height: 30px; } .bs .rs-status .rs-claim { min-height: 36px; padding: 6px 10px; font-size: 12px; white-space: nowrap; flex: none; }
   .bs .rs-status .rs-where { font-size: 11px; margin-top: 3px; }
+  /* 2026-12-16 사용자: 휴대폰 제작 현황이 세로 · 두 줄로 깨지던 것 (칸 줄이 84px만 남아 접혔음) → 두 줄 고정: 위 = 이름 + 받기 버튼, 아래 = 칸 한 줄(좁으면 칸이 줄어듦) + 남은 시간 */
+  .bs .rs-status .rs-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'h claim' 'slots tm'; align-items: center; gap: 6px 8px; }
+  .bs .rs-status .rs-tg { display: contents; }
+  .bs .rs-status .rs-h { grid-area: h; min-width: 0; display: flex; align-items: baseline; gap: 6px; cursor: pointer; } .bs .rs-status .rs-h small { display: inline; white-space: nowrap; }
+  .bs .rs-status .rs-slots { grid-area: slots; display: flex; flex-wrap: nowrap; gap: 4px; min-width: 0; cursor: pointer; }
+  .bs .rs-status .rs-slot { flex: 0 1 30px; min-width: 18px; width: auto; height: auto; aspect-ratio: 1; } .bs .rs-status .rs-si { width: 70%; height: 70%; }
+  .bs .rs-status .rs-tm { grid-area: tm; display: grid; justify-items: end; text-align: right; cursor: pointer; } .bs .rs-status .rs-tm b, .bs .rs-status .rs-tm small { white-space: nowrap; overflow-wrap: normal; }
+  .bs .rs-status .rs-claim { grid-area: claim; }
+  .bs .rs-status .rs-skip { grid-column: 1 / -1; } .bs .rs-status .rs-ok { width: 14px; height: 14px; font-size: 9px; top: -5px; right: -5px; }
 }
 @media (max-width: 760px) {
   .bs.mk2 .mk2-tbl :is(.mk2-tr, .mk2-tr.npc) { grid-template: none / repeat(2, minmax(0, 1fr)); gap: 6px 10px; padding: 10px; }
