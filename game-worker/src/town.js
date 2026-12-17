@@ -371,7 +371,8 @@ export class Town extends DurableObject {
     const R = this.botRe ||= { at: 0, third: 0, who: new Map() };
     if (t - R.at < 8000 && R.wait >= (r.d ? 5 : 2)) return;   // 이름을 부른 말은 더 많이 기다려 줌   // 한꺼번에 많이 오면 두 개까지만 차례로
     const w = R.who.get(a.id) || {}; if (t - (w[r.k === 'congrats' ? 'c' : 'x'] || 0) < (r.k === 'congrats' ? 60e3 : r.d ? 3e3 : 12e3)) return;   // 같은 사람에게 너무 자주 X
-    if (r.third) { if (t - R.third < 90e3 || Math.random() < .4) return; R.third = t; }   // 남 얘기에 끼어드는 건 가끔만
+    if (r.third) return;   /* 2026-12-17 사용자: 너무 시끄러움 → 남 얘기에 끼어들지 않음 · 이름을 안 부른 말엔 30%만 */
+    if (!r.d && Math.random() < .7) return;   // 남 얘기에 끼어드는 건 가끔만
     w[r.k === 'congrats' ? 'c' : 'x'] = t; R.who.set(a.id, w);
     const at = Math.max(t + 1600 + Math.random() * 900, (R.at || 0) + 2500); R.at = at;   /* 사용자: 바로 대답하면 AI 같음 → 약 2초 뒤 */   // 방금 대답했으면 2.5초 뒤 차례로 (예전엔 3초 안 말은 버려서 '한 사람한테만 대답'처럼 보였음)
     if (at > t) { R.wait = (R.wait || 0) + 1; const d0 = Date.now(); await (globalThis.scheduler?.wait ? scheduler.wait(at - t) : new Promise(f => setTimeout(f, at - t))); console.log('botWait', Math.round(at - t), Date.now() - d0); R.wait--; }

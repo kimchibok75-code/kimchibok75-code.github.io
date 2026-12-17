@@ -88,11 +88,12 @@ export const cute = t => { t = String(t || ''); if (BOT_STYLE === 'gamer') { t =
 async function talkLv(env, u, S) {
   const t = now(); if (S.talkAt && t - S.talkAt < 120e3) return S.talk ?? 1;
   const n = (await env.DB.prepare('SELECT COUNT(*) n FROM chat_log WHERE at > ? AND user_id != ?').bind(t - 20 * 60e3, u.id).first().catch(() => null))?.n ?? 20;
-  S.talkAt = t; S.talkN = n; return S.talk = n >= 15 ? 1 : n >= 4 ? .5 : n >= 1 ? .2 : .08;
+  S.talkAt = t; S.talkN = n; return S.talk = n >= 15 ? .5 : n >= 4 ? .25 : n >= 1 ? .1 : .04;   /* 2026-12-17 사용자: 말수 절반 */
 }
 const chatty = (S, p) => Math.random() < p * (S.talk ?? 1);   // 꼭 할 말이 아닌 것 (뻘글 · 출발 · 자랑 · 레이드 인사)
 let HUSH = 0, LASTSAY = 0;   // 2026-12-08 사용자 제보: 혼잣말을 몇 초 안에 여러 번('말 개빨라') · '조용히 해' 뒤에도 떠듦 → 혼잣말은 8초 간격 · 조용히 하라면 15분 쉼 (대답은 Town이 따로 하니 그대로)
-async function say(env, u, row, text, to = '', q) { const tn = now(); if (tn < HUSH || tn - LASTSAY < 8000) return; LASTSAY = tn; const tx = cute(text).slice(0, 60); await town(env, { op: 'say', text: tx, lv: row.lv, ...(to && { to, q }) }); await env.DB.prepare('INSERT INTO chat_log (user_id, nick, ch, text, at) VALUES (?, ?, ?, ?, ?)').bind(u.id, u.nick, 'all', tx, now()).run().catch(() => {}); }   // 2026-12-04 사용자: 채팅 기록에도 남김 (관리자 화면 채팅 검색)
+let LASTIDLE = 0;   /* 2026-12-17 사용자: 너무 시끄러움 → 누구에게 하는 말이 아니면(혼잣말 · 출발 · 자랑 · 레이드 인사) 20분에 한 번만 */
+async function say(env, u, row, text, to = '', q) { const tn = now(); if (tn < HUSH || tn - LASTSAY < 8000) return; if (!to) { if (tn - LASTIDLE < 20 * 60e3) return; LASTIDLE = tn; } LASTSAY = tn; const tx = cute(text).slice(0, 60); await town(env, { op: 'say', text: tx, lv: row.lv, ...(to && { to, q }) }); await env.DB.prepare('INSERT INTO chat_log (user_id, nick, ch, text, at) VALUES (?, ?, ?, ?, ?)').bind(u.id, u.nick, 'all', tx, now()).run().catch(() => {}); }   // 2026-12-04 사용자: 채팅 기록에도 남김 (관리자 화면 채팅 검색)
 
 const LINES = {   // 2026-12-04 사용자: 말이 다 비슷함 → 많이. 최근 40줄은 다시 안 씀 (fresh)
   go: {
@@ -601,8 +602,7 @@ async function doReq(env, u, S, t) {
 const SITU_SAID = new Set();
 async function situ(env, u, S, t) {
   const L = [], once = (k, x) => { if (!SITU_SAID.has(k)) L.push([k, x]); };
-  try { const rows = (await env.DB.prepare("SELECT k, v FROM settings WHERE k IN ('lg_fish', 'lg_crop')").all()).results || [];
-    for (const r of rows) { const v = JSON.parse(r.v || '{}'); if (v.nick && v.nick !== u.nick && t - (v.at || 0) < 30 * 60e3) once('lg' + v.at, pick(r.k === 'lg_fish' ? [`${v.nick}님 아까 ${ul(v.n)} 낚으셨대요!! 🎉 부럽다…`, `와 ${v.nick}님 전설 ${v.n}! 저도 낚고 싶어요 🎣`] : [`${v.nick}님 전설 작물 ${v.n} 키우셨대요! 🌱🎉`, `${v.nick}님 밭에서 ${ig(v.n)} 나왔대요! 대박 ✨`])); } } catch {}
+  /* 2026-12-17 사용자: 남이 뭐 낚았다 · 키웠다는 말 하지 않음 (예전 lg_fish · lg_crop 혼잣말 뺌) */
   { let st = Math.floor(t / RAID.every) * RAID.every + RAID.recruit; if (t >= st) st += RAID.every; let g = 0; while (raidSkip(st) && g++ < 4) st += RAID.every;
     const m = (st - t) / 60e3, B = RAID_BOSS[raidBossOf(st)]; if (B && m > 2 && m < 7) once('rd' + st, pick([`${Math.ceil(m)}분 뒤 ${B.n} 레이드예요! 물약 챙기세요 🧪`, `곧 ${B.n} 나와요! 같이 가요 ${B.i || '⚔️'}`])); }
   { const e = eventNow(t); if (e?.n) once('ev' + e.start, pick([`지금 마을에 '${e.n}' 중이에요! ${e.i || ''} ${e.d ? e.d.slice(0, 24) : ''}`, `${e.i || '✨'} ${e.n}! 이럴 때 바짝 해야죠`])); }
