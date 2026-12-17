@@ -4,6 +4,8 @@
 > 마지막 정리: 2026-11-23 (사무실에서 이어서 작업하는 방법 정리 → 아래 "새 컴퓨터(사무실 등)에서 시작할 때")
 > **새 대화를 시작하면**: `git status`로 아직 안 올린 작업이 있는지 보고, 사용자가 "보관한 작업 받아 줘"라고 하면 아래 '집 ↔ 사무실 주고받기'대로.
 >
+> **2026-12-17 #131 v2 팝업 다시 = 📋 퀵 프리셋 탭 (사이트만, Pages 8bb11b5c · 지문 7aed460d · 소스 cd68c0a)**: 퀵 창 = 🧭 이동 · 📋 프리셋 두 탭 (`quickSheet(edit, sel, tab, keep)`, `S.qtab`, `qkTabs/qkTabWire`). 프리셋 탭 `qpHtml` · `qpAct` (CSS qp-): 직업 = `clsSwitch` (#clsBar 리스너에서 뺀 함수) · 능력치 = `presetPick` · 무기/방어구/장신구 = `gpUseDo` (gpAct에서 뺀 함수, 빈 칸 = /api/gp/save) · 펫 능력 = /api/pet/ab (포만감 50 확인). 누른 뒤 같은 탭을 keep으로 다시 그려 스크롤 그대로. `.sheet:has(.qk)` 580px로 두 탭 같은 너비
+>
 > **2026-12-17 사이트 조용히 (Pages b1aad5d0 · 지문 7ad7f3e7) + 클로드AI 조용히 (Worker 27854fc6-083d-4be0-8b8c-f567dfe9cd76 · 배포 전 D1 북마크 000003bf-00020a19-00005144-b5702e95655f7e69140a8f7c04aec040)**: 사이트 = 로딩 오류 · PC 장착 중 한 줄 · took j.me · 소리 장치 오류 숨김 · 분해 확인 창 칸(ask의 `html`, CSS dmq-) · 여러 개 분해 줄. **클로드AI (사용자: 너무 시끄러움 · 남이 뭐 잡았다는 말 하지 말라고 했음)**: situ에서 남의 전설 lg_fish · lg_crop 혼잣말 뺌 · say()가 누구에게 하는 말 아니면 20분에 한 번(`LASTIDLE`) · talkLv 절반 · Town botHear = 남 얘기 끼어들기(third) 없음 + 이름 안 부른 말엔 30%만. 남의 성과를 말하는 혼잣말은 다시 넣지 말 것 (하루 117줄이었음)
 >
 > **2026-12-17 새벽 채팅 · 오류 점검 (게임 서버만 배포, Worker 2dfe06a5-4490-4ac1-84a6-cfe479797700 · 소스 def5ccc · 배포 전 D1 북마크 000003bf-00013180-00005144-265576d1e2605b31c26617140833ed02)**: 클로드AI = 방금(20분 안) 이야기한 사람이 다시 들어오면 frArrive 인사 안 함 · 새 주제 whyzone. **사이트는 아직 안 올림** (3102f28 로딩 오류 · 0a0312a PC 장착 중 한 줄 · def5ccc의 took `j.me?.char` · 'Failed to start the audio device' 숨김 · 분해 창 연장 도구 개수 `accExtDropN`). 확인 필요: 빈ㅡ이 '오른쪽 쯤에 자동 있던 칸이 사라짐' (어느 화면인지 모름)
