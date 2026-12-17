@@ -637,7 +637,7 @@ let GREET_AT = 0;
 async function frArrive(env, store, b) {   // 친한 사람이 마을에 들어옴 → 3시간에 한 번 · 클로드 전체 4분에 한 번 · 말수 규칙 지킴
   const id = +b.id || 0, t = now(), F = (await store.get('fr')) || {}, f = F[id]; if (!f || (f.pts || 0) < FR_MIN) return;
   const far = t - (f.arriveAt || 0) > 3 * 3600e3; f.arriveAt = t; await store.put('fr', F);
-  const S = (await store.get('s')) || {}; if (!far || t < HUSH || S.raid || S.jail || S.hv || (S.talk ?? 1) < .2 || t - GREET_AT < 4 * 60e3 || t - (f.greetAt || 0) < 3 * 3600e3) return;
+  const S = (await store.get('s')) || {}; if (!far || t < HUSH || S.raid || S.jail || S.hv || (S.talk ?? 1) < .2 || t - GREET_AT < 4 * 60e3 || t - (f.greetAt || 0) < 3 * 3600e3 || t - (f.last || 0) < 20 * 60e3) return;   /* 2026-12-17 방금까지 이야기한 사람이 다시 들어온 것(방 · 채널 이동)엔 '어서 오세요' 안 함 (민대21에게 같은 말 두 번) */
   GREET_AT = t; await new Promise(z => setTimeout(z, rnd(2500, 5000)));
   const u = await botUser(env), C = await charOf(env, u); if (!C) return;
   const P = Math.random() < .6 ? personalLine({ fr: f, n: f.n }) : null, lv = frLv(f), gap = t - (f.last || t);   /* 2026-12-16 남의 정보 안 읽음 */

@@ -4987,7 +4987,7 @@ import { LSK_POOL, LSK_GRADE, LSK_MISSION, LM_NAME, lskMissionList, LSK_SRC, LSK
 import { LSK_BOX } from './assets/js/game-life-art.js?v=__BUILD__';
 import { ACC_TIER, ACC_TIER_MUL, ALBA, albaOk, albaRun, albaUnit, albaMore, PREP_ALBA, prepAlbaList } from './assets/js/game-craft.js?v=__BUILD__';
 import { furnFrac, FURN_LIFE as FURN_LIFE_H } from './assets/js/game-house.js?v=__BUILD__';
-import { accExtN, accExtDropP, ACC_EXT_TOOL, ACC_EXT_MAT, evalOf, craftXp, QUALS, qtyMaxOf, RECIPES, REC_BY as REC_BY_C, ACC_BY as ACC_BY_C, QUAL_BY, CRAFT as CRAFT_C, FACS, LD_SEC, recB, recOpen, recSk, craftTimeMul, foodDexN, foodDexMax, foodDexSpd, FOOD_DEX, cookMoreP, CRAFT_OF, CRAFT_LV, qualOdds, cqView, cqCap, orderNeed, haveOf as cHave, salvageOf, accSlotN, accSlotCost, optText as accOptText, accV } from './assets/js/game-craft.js?v=__BUILD__';   // 2026-11-25 생활 4단계
+import { accExtN, accExtDropP, accExtDropN, ACC_EXT_TOOL, ACC_EXT_MAT, evalOf, craftXp, QUALS, qtyMaxOf, RECIPES, REC_BY as REC_BY_C, ACC_BY as ACC_BY_C, QUAL_BY, CRAFT as CRAFT_C, FACS, LD_SEC, recB, recOpen, recSk, craftTimeMul, foodDexN, foodDexMax, foodDexSpd, FOOD_DEX, cookMoreP, CRAFT_OF, CRAFT_LV, qualOdds, cqView, cqCap, orderNeed, haveOf as cHave, salvageOf, accSlotN, accSlotCost, optText as accOptText, accV } from './assets/js/game-craft.js?v=__BUILD__';   // 2026-11-25 생활 4단계
 import { accSum, ACC_OPT, ACC_OPTS, accOptsOf, ACC_SLOTS, accCap, accCapMul, accSlotsOpen, FOOD_BY, FOOD_LIST, FOOD_MIN, foodOn, foodsOn, foodMin, FOOD_SLOTS, LURES, LURE_KINDS, lureOn, lureUseCheck, lureLeft, lureSt, lureName } from './assets/js/game-rules.js?v=__BUILD__';
 import { GUILD_NPC, npcBought } from './assets/js/game-guild.js?v=__BUILD__';   // 2026-12-16 길드 납품소
 import { GUILD_MAX_QTY, GUILD_MAX_GOLD, GUILD_TITLE_MAX, guildDefaultTitle, guildItems, guildQty, guildItem, gsParse, gsName, gsMake, GS_KINDS, gsGrades, gsTpls, GS_OPTS, GS_MAX_QTY, gsMatchInst, gsMatchLd, gsMatchLg, gsLg, gsOptName, gsOptRange } from './assets/js/game-guild.js?v=__BUILD__';
@@ -7167,6 +7167,7 @@ let last = performance.now(), clock = 0;
 // 오류를 화면에 알려 줌 (10초에 한 번). 사용자가 이 글을 알려 주면 고치기 쉬움
 let errAt = 0;
 function showErr(e) {
+  if (/Failed to start the audio device/.test(String(e?.message || e))) return;   /* 2026-12-17 아이폰 사파리 소리 장치 오류: 게임엔 상관없어 안 보임 */
   console.error(e); errSend(e); if (performance.now() - errAt < 10e3) return; errAt = performance.now();
   const at = (String(e?.stack || '').split('\n').find(l => /\.(html|js)/.test(l)) || '').match(/([\w-]+\.(?:html|js))[^:]*:(\d+)/);
   try { toast(`⚠️ 오류: ${e?.message || e}${at ? ` (${at[1]} ${at[2]}줄)` : ''}`); } catch {}
@@ -7180,7 +7181,7 @@ function toastErr(x) { if (x?.status === 403 && /입장 정보가 만료/.test(x
 function errSend(e) {
   try {
     if (!token) return;
-    const msg = String(e?.message || e || '').slice(0, 300); if (!msg || /ResizeObserver loop|^Script error\.?$/.test(msg)) return;
+    const msg = String(e?.message || e || '').slice(0, 300); if (!msg || /ResizeObserver loop|^Script error\.?$|Failed to start the audio device/.test(msg)) return;
     const st = String(e?.stack || ''), m = (st.split('\n').find(l => /\.(html|js)/.test(l)) || '').match(/([\w-]+\.(?:html|js))[^:]*:(\d+)/), src = m ? `${m[1]}:${m[2]}` : '';
     const sig = msg + '|' + src; if (ERRQ.seen.has(sig) || ERRQ.n >= 8) return; ERRQ.seen.add(sig); ERRQ.n++;
     const win = document.querySelector('#modal:not([hidden]) .bs-head h3')?.textContent || '';
@@ -21351,7 +21352,7 @@ function cfAccBody() {
   const empty = !owned.length ? '<div class="cf-blank"><b>가방이 비었어요</b><span>세공소에서 만들거나 경매장에서 살 수 있어요</span><button type="button" class="cf-btn main" data-x="agomake">장신구 만들러 가기</button></div>'
     : `<div class="cf-blank"><b>조건에 맞는 장신구가 없어요</b>${filt ? '<button type="button" class="cf-btn" data-x="areset">필터 초기화</button>' : ''}</div>`;
   const dmFoot = F.dm ? (() => { const L = bag.filter(DM_OK), pick = items.filter(x => F.ds.has(x.uuid) && DM_OK(x)), back = {}; for (const x of pick) for (const [id, q] of salvageOf(x.data.r || RECIPES.find(r => r.out === x.tpl)?.id)) back[id] = (back[id] || 0) + q;
-    return `<div class="jw-bf dm"><div class="jw-dmi"><b>${pick.length}개 선택</b><small>${Object.keys(back).length ? '최대 ' + Object.entries(back).map(([id, q]) => `${crName(id)} ${nf(q)}`).join(' · ') + ' (한 개씩 50%) · 🔧 가끔' : '돌려받는 재료 없음'}</small></div><button type="button" class="cf-btn sm" data-x="adall">${L.length && L.every(x => F.ds.has(x.uuid)) ? '선택 해제' : `보이는 것 모두 (${L.length})`}</button><button type="button" class="cf-btn sm" data-x="adm">취소</button><button type="button" class="cf-btn sm main" data-x="adgo"${pick.length ? '' : ' disabled'}>🔨 분해</button></div>`; })()
+    return `<div class="jw-bf dm"><div class="jw-dmi"><b>${pick.length}개 선택</b><small>${Object.keys(back).length ? '최대 ' + Object.entries(back).map(([id, q]) => `${crName(id)} ${nf(q)}`).join(' · ') + ' (한 개씩 50%) · 🔧 확률로 최대 ' + pick.reduce((n, x) => n + (String(x.tpl).startsWith('furn_') ? 0 : accExtDropN(x)), 0) + '개' : '돌려받는 재료 없음'}</small></div><button type="button" class="cf-btn sm" data-x="adall">${L.length && L.every(x => F.ds.has(x.uuid)) ? '선택 해제' : `보이는 것 모두 (${L.length})`}</button><button type="button" class="cf-btn sm" data-x="adm">취소</button><button type="button" class="cf-btn sm main" data-x="adgo"${pick.length ? '' : ' disabled'}>🔨 분해</button></div>`; })()
     : `<div class="jw-bf"><span>${nf(bag.length)}개 표시 중</span><button type="button" class="cf-btn sm" data-x="adm"${owned.some(DM_OK) ? '' : ' disabled'}>일괄 분해</button></div>`;
   return `<div class="jw-acc${sel && !F.dm ? ' has-sel' : ''}" data-sc="aw">
     <div class="jw-col jw-eq" data-sc="al"><div class="jw-h"><h5>장착 중</h5><span class="jw-n"><b>${nEq}</b> / ${nMax}</span></div>
@@ -22300,7 +22301,7 @@ async function crAccAct(a, v, w) {
   if (a === 'aun') { const j = await act('/api/acc/unequip', { uuid: v }); if (j) { toast('해제했어요'); CRS.acc = null; } return reopen?.(); }
   if (a === 'atk') { const j = await act('/api/acc/take', { uuid: v }); if (j) CRS.acc = null; return reopen?.(); }
   if (a === 'ads') { const back = salvageOf(it?.data?.r || RECIPES.find(r => r.out === it?.tpl)?.id), hi = ['great', 'master', 'legend'].includes(it?.data?.q);
-    if (!await ask(`${ACC_BY_C[it?.tpl]?.n} (${QUAL_BY[it?.data?.q]?.n || ''})을 분해할까요?\n돌려받는 재료 (한 개씩 50% 확률): 최대 ${back.map(([id, q]) => `${crName(id)} ${q}`).join(' · ') || '없음'}${ACC_BY_C[it?.tpl] && !String(it?.tpl).startsWith('furn_') ? `\n🔧 연장 도구가 나올 확률 ${Math.round(accExtDropP(it) * 1000) / 10}%` : ''}\n(제작비 · 품질 · 옵션은 돌려받지 않아요)`, { title: '🔨 분해', ok: '분해', danger: hi })) return;
+    if (!await ask(`${ACC_BY_C[it?.tpl]?.n} (${QUAL_BY[it?.data?.q]?.n || ''})을 분해할까요?\n돌려받는 재료 (한 개씩 50% 확률): 최대 ${back.map(([id, q]) => `${crName(id)} ${q}`).join(' · ') || '없음'}${ACC_BY_C[it?.tpl] && !String(it?.tpl).startsWith('furn_') ? `\n🔧 연장 도구: ${Math.round(accExtDropP(it) * 1000) / 10}% 확률로 ${accExtDropN(it)}개 (비싼 장신구일수록 많이)` : ''}\n(제작비 · 품질 · 옵션은 돌려받지 않아요)`, { title: '🔨 분해', ok: '분해', danger: hi })) return;
     const j = await act('/api/acc/dismantle', { uuid: v }); if (j) { toast(`🔨 분해했어요 ${Object.entries(j.back || {}).map(([id, q]) => `${crName(id)} +${q}`).join(' · ')}`); CRS.acc = null; } return reopen?.(); }
 }
 // 2026-11-25 새 재료를 얻었을 때: 머리 위 아이콘 + 기록 (보스 · 희귀는 토스트)
@@ -22603,7 +22604,7 @@ function took(j) {
     }
   }
   let huntLootChanged = false;
-  if (HT && !HT.gd) {
+  if (HT && !HT.gd && j.me?.char) {   /* 2026-12-17 사냥 중 낚시처럼 응답에 me가 없으면 건너뜀 (오류 8번) */
     const savedHunt = j.me.char.hunt;
     const final = j.summary || j.hunt?.summary;
     const totals = savedHunt?.start === HT.t0 ? (savedHunt.ld?.m || savedHunt.m)

@@ -254,7 +254,8 @@ export const accExtN = it => Math.max(1, Math.round(accV0(it) / ACC_EXT_TOOL.per
 //   기대 회수 (재료값 대비): 구리 반지 8% → 6.4% · 루비 반지 10% → 6.4% · 다이아 반지 12% → 8% · 심해 목걸이 11.5% → 7.7% (싸게 사서 분해하는 게 주괴를 사는 것보다 이득이던 것)
 export const ACC_SALV_P = .5;
 export const accExtDropP = it => ACC_EXT_TOOL.drop * Math.min(1, accV0(it) / ACC_EXT_TOOL.dropPer);
-export const accExtDrop = (it, r) => (r < accExtDropP(it) ? Math.max(1, Math.round(accV0(it) / ACC_EXT_TOOL.dropPer)) : 0);
+export const accExtDropN = it => Math.max(1, Math.round(accV0(it) / ACC_EXT_TOOL.dropPer));   /* 2026-12-17 나오면 몇 개 (비쌀수록 많이) */
+export const accExtDrop = (it, r) => (r < accExtDropP(it) ? accExtDropN(it) : 0);
 export const accSalvRoll = (list, R = Math.random) => list.map(([id, q]) => { let n = 0; for (let i = 0; i < q; i++) if (R() < ACC_SALV_P) n++; return [id, n]; }).filter(([, n]) => n > 0);   // 분해할 때 (r = 0~1 난수)
 export const accV0 = it => Math.round((it?.data?.b || ACC_BY[it?.tpl]?.v || 0) * (QUAL_BY[it?.data?.q]?.mul || 1) * (1 + .25 * ((it?.data?.o || []).reduce((a, o) => a + (+o.z || 0), 0) / Math.max(1, (it?.data?.o || []).length))) + .5 - 1e-9);
 export { hash32 };
