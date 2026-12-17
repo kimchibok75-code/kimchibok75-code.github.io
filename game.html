@@ -1699,6 +1699,18 @@ button.chip { cursor: pointer; font: inherit; font-weight: 700; }
 .gx-gl { display: block; margin: 8px 0 2px; font-size: 12px; font-weight: 700; color: var(--ink-soft); text-align: center; }
 .placesep { border: 0; border-top: 1.5px dashed var(--line); margin: 8px 2px; }   /* 2026-11-26 바로가기 구분선 */
 .qk-hd { display: flex; align-items: center; gap: 8px; min-height: 46px; padding-right: 54px; } .qk-hd h3 { margin: 0; flex: 1; } .qk-edit { min-height: 34px; padding: 0 12px; border: 2px solid var(--ink); border-radius: 999px; background: #fff7dc; font: inherit; font-weight: 800; font-size: 13px; white-space: nowrap; cursor: pointer; }
+/* 2026-12-17 퀵 탭 (이동 · 프리셋) */
+.qk-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0 0 8px; } .qk-tabs button { min-height: 40px; border: 2px solid var(--ink); border-radius: 12px; background: #fff; font: inherit; font-weight: 800; font-size: 14.5px; cursor: pointer; } .qk-tabs button[aria-selected="true"] { background: var(--ink); color: #fff; }
+.qp { display: grid; gap: 10px; } .qp-sec { border: 1.5px solid var(--line); border-radius: 12px; background: #fff; padding: 8px 9px 9px; }
+.qp-h { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; } .qp-h b { font-size: 14.5px; } .qp-h small { margin-left: auto; font-size: 11.5px; color: var(--ink-soft); text-align: right; }
+.qp-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; } .qp-row.qp-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .qp-row.qp-pet { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.qp-c { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 50px; min-width: 0; padding: 5px 6px; border: 2px solid #c9ced6; border-radius: 10px; background: #f7f8fa; font: inherit; color: var(--ink); cursor: pointer; text-align: center; }
+.qp-c .qp-i { font-size: 20px; flex: none; line-height: 1; } .qp-c .qp-t { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; } .qp-pet .qp-c, .qp-3 .qp-c { justify-content: flex-start; text-align: left; }
+.qp-c b { font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .qp-c small { font-size: 11px; color: #6b7686; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qp-c.on { border-color: #d39a1c; background: #fff1bf; box-shadow: 0 0 0 2px #f6c445 inset; } .qp-c.on small { color: #9a6a00; font-weight: 700; } .qp-c.off { border-style: dashed; background: #fff; } .qp-c.off b { color: #9aa0a8; }
+.sheet:has(.qk) { width: min(580px, 100%) !important; }   /* 두 탭 같은 너비 */
+.qp-none { grid-column: 1 / -1; margin: 0; font-size: 12.5px; color: var(--ink-soft); } .qp-tip { margin: 0; font-size: 12px; color: var(--ink-soft); text-align: center; }
+@media (max-width: 760px) { .qp-row { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; } .qp-c { min-height: 46px; padding: 4px 3px; } .qp-c b { font-size: 12.5px; } .qp-c small { font-size: 10.5px; } .qp-row.qp-pet { grid-template-columns: 1fr 1fr; } .qp-3 .qp-c { justify-content: center; text-align: center; flex-direction: column; gap: 2px; } }
 .qf-tip { margin: 0 0 8px; font-size: 12.5px; color: var(--ink-soft); } .qk-ed .placegrid .btn { position: relative; opacity: .7; } .qk-ed .placegrid .btn.qf-on { opacity: 1; background: #fff1bf; border-color: #d39a1c; box-shadow: 0 0 0 2px #f6c445 inset; } .qf-st { position: absolute; top: 1px; right: 4px; font-style: normal; color: #c98a10; font-size: 11px; line-height: 1; }
 .qf-foot { position: sticky; bottom: -1px; display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 6px; padding: 10px 0 2px; background: var(--paper, #fff); } .qf-foot .btn { justify-content: center; } .qf-h { color: #c98a10; } .qf-g .btn { background: #fff7dc; }
 .placegrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 5px; margin: 2px 0; }
@@ -19664,12 +19676,13 @@ document.addEventListener('click', e => { if (!e.target.closest?.('#jobNow')) re
   openModal(`<h3>🎖️ 직업 관리</h3><div class="v4-sheet">${rows}<div class="v4-sr"><span>전직 직업</span><b>${J ? `${J.i || ''} ${J.n} (${V4_CN[J.cls]})` : '전직 전'}</b></div></div><p class="muted">계열은 위 전사 · 궁수 · 마법사 버튼으로 언제든 무료로 바꿔요. 전직 · 직업 변경 · 전직 스킬 해금은 전직 센터에서 해요.</p>${JOB_OPEN ? '<div class="actions"><button type="button" class="btn main" id="v4JobGo">🎖️ 전직 센터 열기</button></div>' : ''}<button class="close" data-close>닫기</button>`,
     el => el.querySelector('#v4JobGo')?.addEventListener('click', () => { closeModal(); openJobCenter(); }));
 });
-$('#clsBar').addEventListener('click', async e => {
-  const k = e.target.closest?.('[data-cls]')?.dataset.cls; if (k) guideMark('gCls'); if (!k || k === me.cls) return;   // 가이드: 직업 골라 보기
+$('#clsBar').addEventListener('click', e => { const k = e.target.closest?.('[data-cls]')?.dataset.cls; if (k) guideMark('gCls'); clsSwitch(k); });   // 가이드: 직업 골라 보기
+async function clsSwitch(k) {   // 2026-12-17 퀵 프리셋 탭도 같이 씀
+  if (!k || k === me.cls) return;
   if (RD?.gd) return toast('🪙 황금 던전 안에서는 직업을 바꿀 수 없어요');   // 2026-11-22
   if (RD && !RD.bg && !RD.nr && !RD.jk && !RD.jp && srvNow() >= RD.start - 3000) return toast('⚔️ 레이드 시작 3초 전부터는 무기를 바꿀 수 없어요');   // 2026-11-24 사용자 요청
   const j = await act('/api/class', { cls: k }); if (j) { toast(`${CLASSES[k].i} ${CLASSES[k].n}(으)로 바꿨어요 · ${WTYPES[k].n}으로 싸워요`); logAct(`클래스: ${CLASSES[k].n}`); }
-});
+}
 $('#presetBar').addEventListener('change', e => { if (e.target.id !== 'presetSel') return; const v = e.target.value; e.target.value = me.preset; presetPick(v); });   // 2026-12-07 V4 드롭다운 (바뀌면 서버가 정한 값으로 다시 그려짐)
 $('#presetBar').addEventListener('click', e => { const v = e.target.closest?.('[data-pr]')?.dataset.pr; if (v != null) presetPick(v); });
 async function presetPick(v) {
@@ -20198,12 +20211,15 @@ async function gpAct(sub, x) {
   const i = +x.split(':')[1], p = gpList(k)[i]; if (!(i >= 0)) return;
   if (!p) return save(i);
   if (gpOn(k, p)) return toast(`이미 ${gpName(k, i)}을(를) 끼고 있어요`);
+  await gpUseDo(k, i); back();
+}
+async function gpUseDo(k, i) {   // 2026-12-17 프리셋 바꿔 끼기 (장비 가방 · 퀵 프리셋 탭 같이)
   const j = await act('/api/gp/use', { k, i }); if (!j) return;
   const U = j.gpUse || {}, did = k === 'j' ? (U.on || 0) + (U.off || 0) : (U.did || []).length, miss = k === 'j' ? U.miss || 0 : (U.miss || []).length;
   if (k === 'j') { CRS.acc = null; CF.acc.sel = ''; await crLoadAcc().catch(() => {}); }
   GBG.sel = ''; renderEquip?.(); syncMe?.();
   toast(`${did ? `🔁 ${gpName(k, i)}(으)로 바꿨어요` : `${gpName(k, i)} — 바꿀 것이 없었어요`}${miss ? ` · 없어진 ${k === 'j' ? `장신구 ${miss}개` : U.miss.join('·')}은(는) 건너뜀` : ''}`);
-  if (did) emote(me, '🎉'); back();
+  if (did) emote(me, '🎉');
 }
 // 무기 · 방어구 3열
 const ACC_S = { atkP: '공·마', hpP: '체력', defP: '방어', crit: '치명', critD: '치피', bossP: '보스', expP: '경험', goldP: '골드', spdP: '이속', fishP: '물고기값', farmP: '작물값', lucky: '대박', lxAll: '생활경험', fishSpd: '낚시속도', woodSpd: '벌목속도', mineSpd: '채광속도', growSpd: '성장속도', furnSpd: '가구제작', accSpd: '장신구제작', cookSpd: '요리제작', lootP: '전리품' };   // 2026-12-05 사용자: 장신구 가방 카드도 옵션 바로
@@ -23820,7 +23836,42 @@ function usetSync() {
   else if (localStorage.getItem('cbt-aupick') || localStorage.getItem('cbt-automode')) usetPush('aup', { ...AU.pick });
 }
 $('#townBtn').onclick = () => quickSheet();
-function quickSheet(edit, sel) {
+// 2026-12-17 사용자: 퀵 = 🧭 이동 · 📋 프리셋 두 탭. 프리셋 = 직업 · 능력치 · 무기 · 방어구 · 장신구 · 펫 능력을 한 곳에서 바꿈 (각 기능의 원래 규칙 · 서버 요청 그대로)
+const QP = { busy: false };
+const qpCell = (x, on, ic, n, sub, off) => `<button type="button" class="qp-c${on ? ' on' : ''}${off ? ' off' : ''}" data-qp="${x}" aria-pressed="${!!on}">${ic ? `<span class="qp-i">${ic}</span>` : ''}<span class="qp-t"><b>${esc(n)}</b><small>${sub}</small></span></button>`;
+function qpHtml() {
+  const sec = (h, note, cells, cls = '') => `<section class="qp-sec"><div class="qp-h"><b>${h}</b>${note ? `<small>${note}</small>` : ''}</div><div class="qp-row${cls}">${cells}</div></section>`;
+  const cls = Object.entries(CLASSES).map(([k, c]) => { const j = JOB_OPEN ? jobOfCls(me, k) : '', J = j && JOBS[j]; return qpCell('cls:' + k, me.cls === k, c.i, V4_CN[k], J ? J.n : '전직 전'); }).join('');
+  const left = (me.life?.pAt || 0) + PRESET_CD - srvNow(), SK = ['str', 'dex', 'int', 'luk'];
+  const st = (me.presets || []).map((P, i) => { const v = P?.s || [], m = v.reduce((a, x, j) => (x > v[a] ? j : a), 0); return qpCell('st:' + i, i === me.preset, '', P?.n || `프리셋 ${i + 1}`, i === me.preset ? '사용 중' : v[m] ? `${STATS[SK[m]].n} ${nf(v[m])}` : '비어 있음'); }).join('');
+  const gp = k => gpList(k).map((P, i) => { const on = gpOn(k, P); return qpCell(`gp:${k}:${i}`, on, '', P?.n || `${i + 1}`, !P ? '+ 저장' : on ? '사용 중' : '바꿔 끼기', !P); }).join('');
+  let pet = '';
+  if (!PETR.dev || petOk(me, me.admin)) { const P = petMine();
+    pet = P?.cur ? sec('🐾 펫 능력', P.ab ? `바꿀 때 포만감 ${PETR.abFull}` : '처음 고를 땐 무료', PETR.abs.map(A => qpCell('pet:' + A.id, P.ab === A.id, A.i, A.n, P.ab === A.id ? `사용 중 · +${petAbVal(A.id, petLv(P))}%` : `+${petAbVal(A.id, petLv(P))}%`)).join(''), ' qp-pet')
+      : sec('🐾 펫 능력', '', '<p class="qp-none">펫샵에서 펫을 데리고 다니면 여기서 능력을 바꿀 수 있어요</p>'); }
+  return `<div class="qp">${sec('🎖️ 직업', '무료 · 계열마다 전직 그대로', cls, ' qp-3')}${sec('📊 능력치', left > 0 ? `${Math.ceil(left / 60e3)}분 뒤 무료 · 지금은 골드` : '10분에 한 번', st)}${sec('⚔️ 무기', '', gp('w'))}${sec('🛡️ 방어구', '', gp('a'))}${sec('💍 장신구', '', gp('j'))}${pet}<p class="qp-tip">빈 칸을 누르면 지금 낀 것을 저장해요 · 이름 바꾸기 · 비우기는 가방에서</p></div>`;
+}
+async function qpAct(x) {
+  if (QP.busy) return; QP.busy = true;
+  try {
+    const [t, a, b] = x.split(':');
+    if (t === 'cls') await clsSwitch(a);
+    else if (t === 'st') await presetPick(a);
+    else if (t === 'gp') { const k = a, i = +b, P = gpList(k)[i], nm = GP.kinds[k].n;
+      if (!P) { if (!Object.keys(gpNow(k)).length) toast(`낀 ${nm}가 없어요`); else if (await act('/api/gp/save', { k, i })) toast(`💾 ${gpName(k, i)}에 지금 낀 ${nm}를 저장했어요`); }
+      else if (gpOn(k, P)) toast(`이미 ${gpName(k, i)}을(를) 끼고 있어요`);
+      else await gpUseDo(k, i); }
+    else if (t === 'pet') { const P = petMine(), A = PET_AB[a]; if (!P || !A || P.ab === a) return;
+      if (P.ab && !(await ask(`포만감 ${PETR.abFull}을 써서 바꿔요 (지금 ${Math.floor(petFull(P))} → ${Math.max(0, Math.floor(petFull(P)) - PETR.abFull)})`, { title: `능력을 「${A.n}」(으)로 바꿀까요?`, ok: '바꾸기' }))) return;
+      if (await petAct('/api/pet/ab', { id: a })) toast(`${A.i} 능력을 「${A.n}」(으)로 바꿨어요`); }
+  } finally { QP.busy = false; if (!modal.hidden && modal.querySelector('.qp')) quickSheet(false, null, 'pre', true); }
+}
+function quickSheet(edit, sel, tab, keep) {
+  tab = edit ? 'move' : (tab || S.qtab || 'move'); S.qtab = tab;
+  if (tab === 'pre') {
+    openModal(`<div class="qk"><div class="qk-hd"><h3>퀵</h3></div>${qkTabs(tab)}${qpHtml()}<button class="close" data-close>닫기</button></div>`, el => { iconize(el); qkTabWire(el); el.querySelector('.qp').addEventListener('click', e => { const x = e.target.closest?.('[data-qp]')?.dataset.qp; if (x) qpAct(x); }); }, keep);
+    return;
+  }
   if (RD) return toast('레이드가 끝날 때까지 나갈 수 없어요');
   // 2026-12-04 사용자: 사냥 중에도 퀵 이동 — 고르면 사냥을 저장하고 나온 뒤 그곳으로 (전리품 던전은 멈춰 둠)
   // 2026-11-26 사용자: 묶음 셋 + 구분선 (① 성장 · 전투 ② 마을 · 생활 ③ 순위 · 게시판). 강 · 바다는 바로가기에서 뺌 (가이드 퀘스트는 PLACES 그대로 씀)
@@ -23838,7 +23889,7 @@ function quickSheet(edit, sel) {
   const favHtml = !edit && fav.length ? `<div class="placeh qf-h">⭐ 즐겨찾기</div><div class="placegrid qf-g">${fav.map(btn).join('')}</div><hr class="placesep">` : '';
   const html = favHtml + GROUPS.map(([h, ...g]) => `<div class="placeh">${h}</div><div class="placegrid">${g.filter(n => all[n]).map(btn).join('')}</div>`).join('<hr class="placesep">');
   const head = edit ? `<div class="qk-hd"><h3>⭐ 즐겨찾기 편집</h3></div><p class="qf-tip">즐겨찾기에 넣을 버튼을 눌러 고르세요 · 고른 버튼은 퀵 맨 위에 모여요 (${fav.length}개)</p>`
-    : `<div class="qk-hd"><h3>퀵</h3><button type="button" class="qk-edit" data-qfe>⭐ 즐겨찾기 편집</button></div>`;
+    : `<div class="qk-hd"><h3>퀵</h3><button type="button" class="qk-edit" data-qfe>⭐ 즐겨찾기 편집</button></div>${qkTabs('move')}`;
   const foot = edit ? `<div class="qf-foot"><button type="button" class="btn" data-qf="reset">초기화</button><button type="button" class="btn" data-qf="close">닫기</button><button type="button" class="btn primary" data-qf="save">저장하기</button></div>` : '<button class="close" data-close>닫기</button>';
   openModal(`<div class="qk${edit ? ' qk-ed' : ''}">${head}${html}${foot}</div>`,
     el => wire(el, async k => {
@@ -23861,12 +23912,15 @@ function quickSheet(edit, sel) {
       } else placeOpen(n);
       guideMark('gWarp');
     }));
+  qkTabWire(modal);
   modal.querySelector('[data-qfe]')?.addEventListener('click', () => quickSheet(true, QFAV.get()));
   modal.querySelectorAll('[data-qf]').forEach(b => b.onclick = () => { const k = b.dataset.qf;
     if (k === 'save') { QFAV.set(sel); toast(sel.length ? `⭐ 즐겨찾기 ${sel.length}개 저장했어요` : '⭐ 즐겨찾기를 비웠어요'); quickSheet(); }
     else if (k === 'reset') { QFAV.set([]); toast('⭐ 즐겨찾기를 모두 지웠어요'); quickSheet(true, []); }
     else quickSheet(); });
 }
+function qkTabs(tab) { return `<div class="qk-tabs" role="tablist">${[['move', '🧭 이동'], ['pre', '📋 프리셋']].map(([k, n]) => `<button type="button" role="tab" data-qt="${k}" aria-selected="${tab === k}">${n}</button>`).join('')}</div>`; }
+function qkTabWire(el) { el.querySelectorAll('[data-qt]').forEach(b => b.onclick = e => { e.stopPropagation(); if (b.dataset.qt !== S.qtab) quickSheet(false, null, b.dataset.qt); }); }
 // ───────── 자유 행동: 켜 두면 캐릭터가 알아서 돌아다니고, 근처 사람에게 인사 ─────────
 const ROAM = { on: false, next: 2, pause: 0 };
 function setRoam(on) { ROAM.on = on; ROAM.next = 1; ROAM.pause = 0; }   // 자유 행동은 자동 생활에 합쳐짐 (산책 차례)
