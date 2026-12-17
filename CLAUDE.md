@@ -4,6 +4,8 @@
 > 마지막 정리: 2026-11-23 (사무실에서 이어서 작업하는 방법 정리 → 아래 "새 컴퓨터(사무실 등)에서 시작할 때")
 > **새 대화를 시작하면**: `git status`로 아직 안 올린 작업이 있는지 보고, 사용자가 "보관한 작업 받아 줘"라고 하면 아래 '집 ↔ 사무실 주고받기'대로.
 >
+> **2026-12-17 새벽 채팅 · 오류 점검 (게임 서버만 배포, Worker 2dfe06a5-4490-4ac1-84a6-cfe479797700 · 소스 def5ccc · 배포 전 D1 북마크 000003bf-00013180-00005144-265576d1e2605b31c26617140833ed02)**: 클로드AI = 방금(20분 안) 이야기한 사람이 다시 들어오면 frArrive 인사 안 함 · 새 주제 whyzone. **사이트는 아직 안 올림** (3102f28 로딩 오류 · 0a0312a PC 장착 중 한 줄 · def5ccc의 took `j.me?.char` · 'Failed to start the audio device' 숨김 · 분해 창 연장 도구 개수 `accExtDropN`). 확인 필요: 빈ㅡ이 '오른쪽 쯤에 자동 있던 칸이 사라짐' (어느 화면인지 모름)
+>
 > **2026-12-17 #131 배포 (팝업 있음)** (Worker 91461dc1-c0e3-4102-849b-fe645332d11d · Pages dc420483 · 지문 1c6b6a1f · 소스 4f27ed7 · 배포 전 D1 북마크 000003bd-0009e600-00005143-f0acf722bf56d0e1cf707045c86bf4de, D1 migration 없음, 다음 번호 #132):
 > - **💍 장신구 6칸** (`ACC_SLOTS` 반지 2 · 목걸이 1 · 팔찌 2 · 귀걸이 1, 칸 늘리기 없음) · **옵션 ×2.5** (`ACC_V2`, ACC_OPT min/max/cap에 곱함, 새로 만든 것은 data.v2 = 1, 예전 것은 `accOptsOf`가 읽을 때 ×2.5 → 저장값은 안 바꿈, 옵션은 꼭 accOptsOf로 읽을 것). 처음 접속 때 한 번(`life.jw6`, craft.js accLoad): 칸 산 골드 환급(`accSlotPaid`, cnt accSlotRefG) · 넘친 장착은 accV0 높은 것만 남기고 bag · 안내 `life.accRefund` (화면 cbt-accref)
 > - **🔧 연장 도구** `acc_ext` (`ACC_EXT_TOOL` · `ACC_EXT_MAT`, game.html에도 `MAT_BY[ACC_EXT_MAT.id] ||=` — game.html은 game-life를 ?v=로 따로 불러 MAT_BY가 다른 객체), 세공소 `make_acc_ext` (일반 주괴 6 · 수정 세공석 1), 경매장 · 길드(guildItem) 거래. 연장 1번 = `accExtN` = accV0 ÷ 10만 개, `/api/acc/extend {uuid, tool: 1}` · `/api/acc/extend-all` (`accExtendAllH`, 28일 가까운 것 건너뜀). 분해 = 재료 한 개씩 `ACC_SALV_P` 50% + 도구 `accExtDrop` (25% × 가치/20만). 사냥형 전투 옵션 가중 `ACC_COMBAT_W` 3. 특수 주괴 미스릴 2 · 승급 고급 주괴 12 · 석재 150
