@@ -9526,7 +9526,7 @@ const bgBits = m => { let c = 0; m = m | 0; while (m) { m &= m - 1; c++; } retur
 function bgRaceSet() {
   const W = new Map((RD.wins || []).map(w => [w.id, w])), L = [{ id: me.uid, n: '나', mc: bgBits(RD.m) }, ...[...RD.ps.values()].map(o => ({ id: o.id, n: o.name || '', mc: o.mc || 0 }))];
   L.sort((a, b) => { const wa = W.get(a.id), wb = W.get(b.id); if (wa || wb) return wa && wb ? wa.r - wb.r : wa ? -1 : 1; return b.mc - a.mc || a.id - b.id; });
-  nrRaceSet(L.map((o, i) => { const w = W.get(o.id); return { id: o.id, n: o.n, r: i + 1, lab: w ? '' : `${o.mc}칸`, tm: w ? `${(Math.max(0, w.at || 0) / 1000).toFixed(1)}초` : '' }; }));
+  nrRaceSet(L.map((o, i) => { const w = W.get(o.id); return { id: o.id, n: o.n, r: i + 1, lab: w ? '' : `${o.mc}칸`, tm: w ? `${(Math.max(0, w.at || 0) / 1000).toFixed(1)}초` : '' }; }), true);
 }
 function bgHud() {
   if (!RD?.bg) return;
@@ -9876,12 +9876,12 @@ function nrPhase(stg) {
 //   캔버스(RD.raceCv)는 판을 다시 그려도 그대로 옮겨 붙임 · 그리기는 nrRender가 매 장면 nrRaceDraw
 const NR_SAY = { up: ['대박!', '좋아!'], dn: ['안돼!', '이런!'] };
 const NR_RACE = { n: 5, h: 138, top: 64 };   /* 위 14px = 말풍선 자리 */
-function nrRaceSet(all) {
-  const top = all.slice(0, NR_RACE.n), meR = all.find(o => o.id === me.uid), list = meR && !top.includes(meR) ? [...top, meR] : top;
-  const R = (RD.race ||= { m: new Map(), lanes: [], scroll: 0, last: performance.now() });
+function nrRaceSet(all, full) {   /* full: 빙고 레이스 = 모두 달림 (화면 너비만큼 보이고 넘치면 카메라가 옆으로 넘기며 보여 줌) */
+  const top = all.slice(0, NR_RACE.n), meR = all.find(o => o.id === me.uid), list = full ? all : meR && !top.includes(meR) ? [...top, meR] : top;
+  const R = (RD.race ||= { m: new Map(), lanes: [], scroll: 0, last: performance.now() }); R.full = !!full; R.total = all.length;
   list.forEach((o, i) => {
     let a = R.m.get(o.id);
-    if (!a) { let ln = 0; while (R.lanes.includes(ln)) ln++; R.lanes.push(ln); a = { id: o.id, ln, x: -40, slot: i, r: o.r, pop: 0, pd: 0 }; R.m.set(o.id, a); }
+    if (!a) { let ln = 0; while (R.lanes.includes(ln)) ln++; R.lanes.push(ln); a = { id: o.id, ln, x: -40, slot: i, r: o.r, pop: 0, pd: 0, fresh: !!full }; R.m.set(o.id, a); }
     if (a.r && o.r && o.r !== a.r && !o.tm) { a.pd = a.r - o.r; a.pop = 2.2; const W2 = a.pd > 0 ? NR_SAY.up : NR_SAY.dn; a.say = W2[Math.floor(Math.random() * W2.length)]; }   /* ▲ 오름 · ▼ 내림 + 말풍선 (2026-12-12 사용자) */
     if (o.tm && !a.tm) { a.pop = 0; a.pd = 0; a.tmPop = 1.2; }   /* 2026-12-13 빙고: 빙고하면 시간 말풍선 (톡 튀어나옴) */
     Object.assign(a, { slot: i, r: o.r, s: o.s, lab: o.lab, tm: o.tm || '', n: o.id === me.uid ? '나' : o.n || '', me: o.id === me.uid, out: false });
@@ -9914,41 +9914,57 @@ function nrRaceDraw() {
   const fx = w - 22; for (let y = T0, j = 0; y < T1; y += 5, j++) for (let c = 0; c < 2; c++) { g.fillStyle = (j + c) % 2 ? '#222' : '#fff'; g.fillRect(fx + c * 5, y, 5, 5); }
   g.fillStyle = '#6b4a2e'; g.fillRect(fx + 3, T0 - 20, 2.5, 20); g.fillStyle = '#e8433a'; g.beginPath(); g.moveTo(fx + 5.5, T0 - 20); g.lineTo(fx + 17, T0 - 16); g.lineTo(fx + 5.5, T0 - 12); g.fill();
   // 달리는 사람: 자리 = 순위(앞 = 오른쪽), 줄 = 처음 정한 레인
-  const all = [...R.m.values()], n = Math.max(1, all.filter(a => !a.out).length), x1 = w - 46, x0 = 30, gap = n > 1 ? Math.min(64, (x1 - x0) / (n - 1)) : 0;
+  const sc = RD.bg ? (h >= 150 ? .8 : Math.max(.42, .62 * Math.min(1, h / 104))) : .56;   /* 2026-12-13 작은 휴대폰은 경주 칸이 낮아져서 캐릭터도 같이 줄임 */
+  const all = [...R.m.values()], n = Math.max(1, all.filter(a => !a.out).length), x1 = w - 46, x0 = 30;
+  // 2026-12-19 사용자: 빙고 레이스는 화면 너비만큼 사람이 보이고, 꽉 차면 줄 전체가 오른쪽으로 밀리며 다음 순위를 차례로 보여 줌 (끝까지 가면 다시 1위부터)
+  const G = Math.max(42, Math.round(64 * sc)), cap = Math.max(2, Math.floor((x1 - x0) / G) + 1), pg = R.full && n > cap;
+  const gap = pg ? G : n > 1 ? Math.min(64, (x1 - x0) / (n - 1)) : 0;
+  const P = (R.pg ||= { off: 0, tgt: 0, at: now + 3500 });   /* 실제 시간으로 넘김 (장면 수가 적어도 같은 박자) */
+  if (pg) { const last = n - cap; if (now >= P.at) { P.tgt = P.tgt >= last ? 0 : Math.min(last, P.tgt + cap - 1); P.at = now + (P.tgt ? 3000 : 4500); } if (P.tgt > last) P.tgt = last; } else { P.tgt = 0; P.at = now + 3500; }
+  const pdt = Math.min(1, (now - (P.t || now)) / 1000); P.t = now; P.off += (P.tgt - P.off) * (1 - Math.exp(-pdt * 3.2)); if (Math.abs(P.tgt - P.off) < .002) P.off = P.tgt;   /* 실제 시간으로 미끄러짐 (느린 기기도 넘기는 박자와 맞게) */
+  const cam = P.off * gap;
   for (const a of all) {
-    const tx = a.out ? -50 : x1 - a.slot * gap, d = tx - a.x; a.v = Math.max(-120, Math.min(120, d * 1.6));   /* 천천히 따라잡아 제치는 모습이 보이게 */ a.x += a.v * dt; a.pop = Math.max(0, a.pop - dt); a.tmPop = Math.max(0, (a.tmPop || 0) - dt);
-    if (a.out && a.x < -40) { R.m.delete(a.id); R.lanes = R.lanes.filter(l => l !== a.ln); }
+    const tx = a.out ? -50 - cam : x1 - a.slot * gap; if (a.fresh) { a.x = tx - 30; a.fresh = false; }   /* 빙고: 처음엔 제자리 바로 옆에서 시작 (멀리서 기어 오지 않게) */
+    const d = tx - a.x, vm = R.full ? 420 : 120; a.v = Math.max(-vm, Math.min(vm, d * (R.full ? 2.4 : 1.6)));   /* 빙고(모두 달림)는 멀리 밀리면 빨리 제자리로 (순서가 바로 보이게) */   /* 천천히 따라잡아 제치는 모습이 보이게 */ a.x += a.v * dt; a.pop = Math.max(0, a.pop - dt); a.tmPop = Math.max(0, (a.tmPop || 0) - dt);
+    a.dx = a.x + cam;   /* 화면 자리 = 줄 자리 + 카메라 */
+    if (a.out && a.dx < -40) { R.m.delete(a.id); R.lanes = R.lanes.filter(l => l !== a.ln); }
   }
-  const sc = RD.bg ? (h >= 150 ? .8 : Math.max(.42, .62 * Math.min(1, h / 104))) : .56,   /* 2026-12-13 작은 휴대폰은 경주 칸이 낮아져서 캐릭터도 같이 줄임 */ lanesY = a =>   /* 2026-12-13 사용자: 빙고 레이스 캐릭터가 너무 작음 */ T0 + 3 + (a.ln % LN + .82) * lh;
-  for (const a of [...R.m.values()].sort((p, q) => lanesY(p) - lanesY(q))) {
+  const vis = a => a.dx > -36 && a.dx < w + 36, lanesY = a =>   /* 2026-12-13 사용자: 빙고 레이스 캐릭터가 너무 작음 */ T0 + 3 + (a.ln % LN + .82) * lh;
+  for (const a of [...R.m.values()].filter(vis).sort((p, q) => lanesY(p) - lanesY(q))) {
     const p = a.me ? me : RD.ps.get(a.id); if (!p) continue; const y = lanesY(a);
     const pr = { ...p, x: 0, y: 0, moving: true, dir: 1, sit: -1, jz: 0, fz: null, chs: null, tool: null, swing: 0, emote: null, bubble: null, brag: null, dance: 0, path: null };
     const pace = 1 + Math.max(0, a.v) / 60;   /* 제칠 때는 다리가 더 빨리 */
-    g.fillStyle = 'rgba(0,0,0,.18)'; g.beginPath(); g.ellipse(a.x, y + 1, 9, 2.5, 0, 0, 7); g.fill();
-    if (a.v > 25) { g.fillStyle = 'rgba(255,240,220,.7)'; for (let i = 0; i < 3; i++) { const q = (t * 3 + i / 3) % 1; g.globalAlpha = .6 * (1 - q); g.beginPath(); g.arc(a.x - 10 - q * 16, y - 2 - q * 4, 2 + q * 3, 0, 7); g.fill(); } g.globalAlpha = 1; }
-    g.save(); g.translate(a.x, y); g.rotate(Math.min(.12, Math.max(0, a.v) / 900) + .04); drawChar(g, 0, 0, pr, t * pace * 1.35 + (a.ln * .7), sc); g.restore();
+    g.fillStyle = 'rgba(0,0,0,.18)'; g.beginPath(); g.ellipse(a.dx, y + 1, 9, 2.5, 0, 0, 7); g.fill();
+    if (a.v > 25) { g.fillStyle = 'rgba(255,240,220,.7)'; for (let i = 0; i < 3; i++) { const q = (t * 3 + i / 3) % 1; g.globalAlpha = .6 * (1 - q); g.beginPath(); g.arc(a.dx - 10 - q * 16, y - 2 - q * 4, 2 + q * 3, 0, 7); g.fill(); } g.globalAlpha = 1; }
+    g.save(); g.translate(a.dx, y); g.rotate(Math.min(.12, Math.max(0, a.v) / 900) + .04); drawChar(g, 0, 0, pr, t * pace * 1.35 + (a.ln * .7), sc); g.restore();
   }
   // 이름표는 캐릭터를 다 그린 뒤 따로 (겹쳐 달릴 때 캐릭터에 가려지지 않게, 앞줄이 위)
-  for (const a of [...R.m.values()].sort((p, q) => (p.me - q.me) || lanesY(p) - lanesY(q))) {   /* 내 이름표가 맨 위 */
+  for (const a of [...R.m.values()].filter(vis).sort((p, q) => (p.me - q.me) || lanesY(p) - lanesY(q))) {   /* 내 이름표가 맨 위 */
     if (!(a.me ? me : RD.ps.get(a.id))) continue; const y = lanesY(a);
     // 머리 위: 순위 · 이름 · 점수
     const ty = y - 86 * sc; g.font = '800 9px "IBM Plex Sans KR", sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'center';
     const nm = String(a.n).slice(0, 5), lab = `${a.r || '-'}  ${nm}`, tw = g.measureText(lab).width + 10;
-    g.fillStyle = a.me ? '#ffd36b' : 'rgba(43,34,32,.86)'; g.beginPath(); g.roundRect(a.x - tw / 2, ty - 7, tw, 14, 7); g.fill();
-    g.fillStyle = a.me ? '#8a4b00' : '#ffd36b'; g.textAlign = 'left'; g.fillText(String(a.r || '-'), a.x - tw / 2 + 5, ty + .5);
-    g.fillStyle = a.me ? '#2b2220' : '#fff8e6'; g.fillText(nm, a.x - tw / 2 + 5 + g.measureText(String(a.r || '-') + '  ').width, ty + .5);
-    g.textAlign = 'center'; g.font = '800 8.5px "IBM Plex Sans KR", sans-serif'; g.lineWidth = 2.5; g.strokeStyle = 'rgba(43,34,32,.85)'; g.fillStyle = '#fff'; const sv = a.lab ?? nf(a.s ?? NR.start); if (sv) { g.strokeText(sv, a.x, ty + 12); g.fillText(sv, a.x, ty + 12); }
+    g.fillStyle = a.me ? '#ffd36b' : 'rgba(43,34,32,.86)'; g.beginPath(); g.roundRect(a.dx - tw / 2, ty - 7, tw, 14, 7); g.fill();
+    g.fillStyle = a.me ? '#8a4b00' : '#ffd36b'; g.textAlign = 'left'; g.fillText(String(a.r || '-'), a.dx - tw / 2 + 5, ty + .5);
+    g.fillStyle = a.me ? '#2b2220' : '#fff8e6'; g.fillText(nm, a.dx - tw / 2 + 5 + g.measureText(String(a.r || '-') + '  ').width, ty + .5);
+    g.textAlign = 'center'; g.font = '800 8.5px "IBM Plex Sans KR", sans-serif'; g.lineWidth = 2.5; g.strokeStyle = 'rgba(43,34,32,.85)'; g.fillStyle = '#fff'; const sv = a.lab ?? nf(a.s ?? NR.start); if (sv) { g.strokeText(sv, a.dx, ty + 12); g.fillText(sv, a.dx, ty + 12); }
     if (a.tm) {   /* 2026-12-13 빙고 레이스: 빙고한 사람은 머리 위에 걸린 시간 말풍선을 계속 달고 달림 */
-      const pp = 1 + a.tmPop * .5; g.font = '900 10px "IBM Plex Sans KR", sans-serif'; const txt = `⏱ ${a.tm}`, bw = g.measureText(txt).width + 12, bx = Math.max(bw / 2 + 2, Math.min(w - bw / 2 - 2, a.x)), by = Math.max(9, ty - 19);
+      const pp = 1 + a.tmPop * .5; g.font = '900 10px "IBM Plex Sans KR", sans-serif'; const txt = `⏱ ${a.tm}`, bw = g.measureText(txt).width + 12, bx = Math.max(bw / 2 + 2, Math.min(w - bw / 2 - 2, a.dx)), by = Math.max(9, ty - 19);
       g.save(); g.translate(bx, by); g.scale(pp, pp); g.fillStyle = '#fff6d6'; g.strokeStyle = '#e0a42a'; g.lineWidth = 1.6;
-      g.beginPath(); g.roundRect(-bw / 2, -8, bw, 15, 7.5); g.fill(); g.stroke(); g.beginPath(); g.moveTo(a.x - bx - 4, 6.5); g.lineTo(a.x - bx, 11); g.lineTo(a.x - bx + 4, 6.5); g.fill();
+      g.beginPath(); g.roundRect(-bw / 2, -8, bw, 15, 7.5); g.fill(); g.stroke(); g.beginPath(); g.moveTo(a.dx - bx - 4, 6.5); g.lineTo(a.dx - bx, 11); g.lineTo(a.dx - bx + 4, 6.5); g.fill();
       g.fillStyle = '#8a5a00'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 0, 0); g.restore(); continue; }
-    if (a.pop > 0 && a.pd) {   /* 제치면 대박! · 좋아! / 밀리면 안돼! · 이런! — 이름표 위 말풍선 + 순위 변동 */
+    if (a.pop > 0 && a.pd && (!R.full || a.me || a.r <= 3)) {   /* 2026-12-19 빙고(모두 달림)는 나 · 1~3위만 말풍선 */ /* 제치면 대박! · 좋아! / 밀리면 안돼! · 이런! — 이름표 위 말풍선 + 순위 변동 */
       const al = Math.min(1, a.pop * 1.5), up = a.pd > 0, txt = `${a.say || ''} ${up ? '▲' + a.pd : '▼' + -a.pd}`, pp = 1 + Math.max(0, a.pop - 2) * 1.5;
-      g.font = '900 10px "IBM Plex Sans KR", sans-serif'; const bw = g.measureText(txt).width + 12, bx = Math.max(bw / 2 + 2, Math.min(w - bw / 2 - 2, a.x)), by = Math.max(9, ty - 19);
+      g.font = '900 10px "IBM Plex Sans KR", sans-serif'; const bw = g.measureText(txt).width + 12, bx = Math.max(bw / 2 + 2, Math.min(w - bw / 2 - 2, a.dx)), by = Math.max(9, ty - 19);
       g.save(); g.globalAlpha = al; g.translate(bx, by); g.scale(pp, pp); g.fillStyle = '#fff'; g.strokeStyle = up ? '#22b864' : '#e24a4a'; g.lineWidth = 1.6;
-      g.beginPath(); g.roundRect(-bw / 2, -8, bw, 15, 7.5); g.fill(); g.stroke(); g.beginPath(); g.moveTo(a.x - bx - 4, 6.5); g.lineTo(a.x - bx, 11); g.lineTo(a.x - bx + 4, 6.5); g.fill();
+      g.beginPath(); g.roundRect(-bw / 2, -8, bw, 15, 7.5); g.fill(); g.stroke(); g.beginPath(); g.moveTo(a.dx - bx - 4, 6.5); g.lineTo(a.dx - bx, 11); g.lineTo(a.dx - bx + 4, 6.5); g.fill();
       g.fillStyle = up ? '#14834a' : '#c22e2e'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 0, 0); g.restore(); g.globalAlpha = 1; }
+  }
+  if (pg) {   /* 지금 보이는 순위 · 전체 인원 (왼쪽 위) */
+    const a0 = Math.max(1, Math.round(P.off) + 1), a1 = Math.min(n, Math.round(P.off) + cap), txt = `${a0}~${a1}위 · 전체 ${R.total || n}명`;
+    const sm = h < 120, fz = sm ? 8 : 10, bh = sm ? 13 : 17; g.font = `800 ${fz}px "IBM Plex Sans KR", sans-serif`; g.textAlign = 'left'; g.textBaseline = 'middle'; const bw = g.measureText(txt).width + 12;
+    g.fillStyle = 'rgba(43,34,32,.8)'; g.beginPath(); g.roundRect(4, 4, bw, bh, bh / 2); g.fill(); g.fillStyle = '#ffe9a8'; g.fillText(txt, 10, 4 + bh / 2 + .5);
+    for (let i = 0; i < 2; i++) { g.globalAlpha = .45 + .4 * Math.max(0, Math.sin(t * 4 - i)); g.fillStyle = '#fff'; g.beginPath(); const ax = 8 + bw + i * 7, ay = 4 + bh / 2; g.moveTo(ax, ay - 4); g.lineTo(ax + 5, ay); g.lineTo(ax, ay + 4); g.fill(); } g.globalAlpha = 1;
   }
 }
 // 2026-12-12 사용자: 숫자가 1천 단위를 넘으면 공개 카드 · 점수 칸 밖으로 넘쳤음 → 칸에 맞을 때까지 글자를 줄임
