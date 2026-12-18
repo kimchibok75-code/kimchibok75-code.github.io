@@ -7354,7 +7354,8 @@ function follow(dt, mw, mh, x0 = 0, y0 = 0) {
 }
 // 마을에 떠오르는 글자 (채집 +3 등)
 const TF = [];
-const townFloat = (x, y, text, color = '#fff') => TF.push({ x, y, text, color, t: 0 });
+const fxHidden = () => { try { return document.hidden || SV.on; } catch { return document.hidden; } };   /* 2026-12-19 사용자: 창을 내린 동안 채집 글자 · 조각이 쌓였다가 돌아올 때 한꺼번에 떠서 렉 → 안 보일 땐 안 만듦 */
+const townFloat = (x, y, text, color = '#fff') => { if (fxHidden()) return; TF.push({ x, y, text, color, t: 0 }); if (TF.length > 16) TF.splice(0, TF.length - 16); };
 function update(dt, now) {
   S.barT -= dt; if (S.barT <= 0) { S.barT = .15; syncBars(); }
   jumpTick(me, dt);
@@ -24758,6 +24759,7 @@ function chopHit(n) {
   sfx(tree ? 'chop' : 'mine');
   S.tshake = Math.max(S.tshake || 0, 1.4);   // 아주 미세하게
   n.hitAt = performance.now(); n.hitDir = -side;
+  if (fxHidden()) return; if (TP.length > 120) TP.splice(0, TP.length - 120);
   const R = (a, b) => a + Math.random() * (b - a);
   for (let i = 0; i < (tree ? 7 : 6); i++) TP.push({ x, y, vx: side * R(40, 130) + R(-25, 25), vy: R(-170, -60), g: 520, t: 0, life: R(.35, .6), c: tree ? (Math.random() < .5 ? '#c99a5b' : '#8a5a2e') : (Math.random() < .5 ? '#b7b2aa' : '#8d877e'), s: R(1.8, 3.2), r: R(0, 6), k: 'chip' });
   if (tree) for (let i = 0; i < 3; i++) TP.push({ x: x + R(-14, 14), y: y - R(24, 44), vx: R(-30, 30), vy: R(-20, 10), g: 70, t: 0, life: R(.7, 1.1), c: Math.random() < .5 ? '#7fcf5a' : '#5aa845', s: R(2.2, 3.2), r: R(0, 6), k: 'leaf' });
