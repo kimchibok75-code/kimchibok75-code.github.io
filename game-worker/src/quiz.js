@@ -60,6 +60,10 @@ export class Quiz extends DurableObject {
       await this.keep();
       return J({ start: R.start, n: Object.keys(R.players).length });
     }
+    if (p === '/bot') {   // 2026-12-18 사용자: 클로드AI도 미니 게임 참가 (서버가 대신 칠함)
+      const b = await req.json().catch(() => ({})), P = R && !R.done && R.players[b.uid]; if (!P) return J({ error: 'no' }, 400);
+      P.bot = 1; P.dl = 1200 + Math.floor(Math.random() * 2800); await this.keep(); return J({ ok: 1 });
+    }
     if (p === '/result') {   // 보상 받기 전 확인 (받았는지는 캐릭터의 life.bgGot 이 지킴)
       const st = Number(url.searchParams.get('start')), uid = Number(url.searchParams.get('uid'));
       if (!R || R.start !== st) return J({ error: '빙고 레이스 기록이 없어요' }, 404);
@@ -157,6 +161,11 @@ export class Quiz extends DurableObject {
     while (!R.endAt && R.ci + 1 < R.seq.length && t >= bingoCallAt(R.start, R.ci + 1)) {
       R.ci++; changed = true;
       this.all({ t: 'c', i: R.ci, v: R.seq[R.ci], now: t });
+    }
+    if (!R.endAt && R.ci >= 0) for (const [id, P] of Object.entries(R.players)) if (P.bot && !P.rank) {   // 2026-12-18 클로드AI: 사람처럼 조금 늦게 칠하고 외침
+      for (let j = 0; j <= R.ci; j++) { const i = P.b.indexOf(R.seq[j]); if (i >= 0 && !(P.m & (1 << i)) && t >= bingoCallAt(R.start, j) + (P.dl || 2000)) { P.m |= 1 << i; changed = true; } }
+      if (bingoLines(P.m) >= bingoNeed(R.need)) { if (!P.bw) { P.bw = t + 1000 + Math.floor(Math.random() * 2000); changed = true; }
+        else if (t >= P.bw) { P.rank = R.wins.length + 1; const w = { id: +id, n: P.n, r: P.rank, at: t - bingoCallAt(R.start, 0) }; R.wins.push(w); changed = true; if (R.wins.length >= Object.keys(R.players).length) R.endAt = t + BINGO.outro * 1000; this.all({ t: 'win', ...w, endAt: R.endAt, now: t }); } }
     }
     if (!R.endAt && t >= bingoLastAt(R.start)) { R.endAt = t + BINGO.outro * 1000; changed = true; this.all({ t: 'last', endAt: R.endAt, now: t }); }   // 숫자를 다 부름
     if (R.endAt && t >= R.endAt) { R.done = true; R.doneAt = t; await this.keep(); this.all({ t: 'end', now: t }); return; }

@@ -50,9 +50,8 @@ export function personalLine(c, why = '') {
   const f = c.fr || {}, n = c.n, L = [], t = Date.now();
   const W = (w, ...x) => { for (const y of x) for (let i = 0; i < w; i++) L.push(y); };
   const lv = frLv(f), days = f.first ? Math.floor((t - f.first) / 864e5) : 0;
-  if (lv === '단짝') W(2, [`{n}님이랑 이야기한 게 벌써 ${nf(f.talks)}번이에요! 우리 단짝이죠? 💗`, 'yn'], [`{n}님 목소리(?) 들으면 힘이 나요 ✧`, '']);
-  else if (lv === '친구' && days >= 1) W(1, [`{n}님이랑 알고 지낸 지 ${days}일째예요 ㅎㅎ 반가워요!`, '']);
-  if (f.tp && t - f.tp.at > 10 * 60e3 && t - f.tp.at < 3 * 864e5 && TOPIC_BACK[f.tp.k] && !(t - (TBUSED.get(n + '|' + f.tp.k) || 0) < 864e5)) { W(3, pick(TOPIC_BACK[f.tp.k])); TBK.k = f.tp.k; } else TBK.k = '';   /* 2026-12-16 같은 지난 이야기는 사람마다 하루 한 번 (김치복님께 '경매장 뭐 잘 팔려요?'를 세 번 물었음) */
+  if (lv === '단짝') W(1, [`{n}님 오면 힘이 나요 ✧`, '']);   /* 2026-12-18 사용자: '이야기한 게 N번 · 알고 지낸 지 N일째'처럼 세고 있다는 티 내는 말은 뺌 */
+  if (f.tp && t - f.tp.at > 10 * 60e3 && t - f.tp.at < 3 * 864e5 && TOPIC_BACK[f.tp.k] && !f.tp.u && !(t - (TBUSED.get(n + '|' + f.tp.k) || 0) < 864e5)) { W(3, pick(TOPIC_BACK[f.tp.k])); TBK.k = f.tp.k; } else TBK.k = '';   /* 2026-12-16 같은 지난 이야기는 사람마다 하루 한 번 (김치복님께 '경매장 뭐 잘 팔려요?'를 세 번 물었음) */
   if (!L.length) return null;
   const [text, q] = pick(L); if (TBK.k && TOPIC_BACK[TBK.k].some(x => x[0] === text)) { TBUSED.set(n + '|' + TBK.k, t); if (TBUSED.size > 500) TBUSED.delete(TBUSED.keys().next().value); } return { text: text.replace(/\{n\}/g, n), q };
 }
@@ -104,8 +103,17 @@ export function choiceReply(body) {
 }
 
 // ───── 부탁을 진짜로 (Town이 ClaudeBot /ask로 넘김)
+const MK_ALIAS = { 특주: '특수주괴', 고주: '고급주괴', 일주: '일반주괴', 비료: '특수비료', 미끼: '특수미끼' };
 export function actReq(body, a) {
   const b = String(body || '').replace(/\s+/g, '');
+  if (/(거야|거냐|거임|는거|건가|나요|하니|하냐)\?*$|\?$/.test(b) && !/(줘|줄래|해줄래|해줘)\?*$/.test(b)) return null;   /* 2026-12-18 '돈 모일 때마다 가챠하는 거야?'는 물음이지 부탁이 아님 */
+  { const m = b.match(/^(?:클로드|클롣)?(?:야|아|님)?[,.!~]*(.{2,24}?)(?:좀|도|나|이나)?(?:만들어|제작해|가공해|만들|제작)(?:줘|주세요|줄래|봐|라|와|놔|줄수있어)?[!.~ㅋ]*$/);   // 2026-12-18 '특수 주괴 만들어 줘' = 진짜로 주문
+    if (m) { const w = m[1].replace(/(을|를|이랑|랑|하고|와|과)$/, '').split(/이랑|랑|하고|,|와|과|및/).map(x => x.replace(/(을|를|좀|도|나|이나)$/, '')).filter(x => x.length >= 2).map(x => MK_ALIAS[x] || x).slice(0, 2);
+      if (w.length && !/(나|저|우리|집|돈|골드|레벨|친구)$/.test(w[0])) return { ask: { k: 'make', w }, L: ['넵! 공방 가서 확인해 볼게요 🛠️', '만들 수 있는지 볼게요! ⚒️', '재료 있나 보고 올게요 🛠️'], k: 'act_make' }; } }
+  if (/(의뢰|납품).{0,10}(남겼|올렸|넣었|걸었|확인|봐|해줘|해라|부탁)|(전용|내)의뢰/.test(b)) return { ask: { k: 'gchk' }, L: ['길드 의뢰판 보고 올게요! 📜', '넵! 의뢰 확인하러 가요 📜'], k: 'act_gchk' };   // 2026-12-18
+  if (/(마을|공동건설|건설)(에|에다|에도)?.{0,6}(기부|넣어|내|보태)(해|해라|해줘|좀|하자|해봐)?/.test(b) && !/했(어|냐|니|지)/.test(b)) return { ask: { k: 'give' }, L: ['넵! 마을회관 가서 기부할게요 🏗️', '마을을 위해서라면! 기부하러 가요 ✧'], k: 'act_give' };   // 2026-12-18 '마을에 기부하라고'
+  if (/(리바이어던|물고기|전설|대어|고래|용).{0,8}(잡아|낚아)(와|줘|오|봐|라)?/.test(b)) return { ask: { k: 'mode', m: 'life' }, L: ['넵! 낚싯대 들고 가요 🎣 나오면 꼭 자랑할게요', '전설은 운이라… 그래도 열심히 낚아 볼게요 🎣'], k: 'act_life' };   // 2026-12-18
+  if (/(갑옷|방어구)(좀|도)?(맞춰|바꿔|올려|좋은걸로)/.test(b)) return { ask: { k: 'pull', box: 'a' }, L: ['넵! 방어구 뽑으러 가요 🎲'], k: 'act_pull' };
   if (/(방어구|갑옷|투구|신발)(좀|도|한번)?(뽑아|뽑아봐|뽑아줘|뽑기해|돌려|가챠)/.test(b)) return { ask: { k: 'pull', box: 'a' }, L: ['넵! 방어구 뽑으러 가요 🎲 결과 알려 드릴게요', '방어구 뽑기 갑니다! 신화 나와라~ 🎲'], k: 'act_pull' };
   if (/(무기|장비|검|활|지팡이)(좀|도|한번)?(뽑아|뽑아봐|뽑아줘|뽑기해|돌려|가챠)/.test(b)) return { ask: { k: 'pull', box: 'w' }, L: ['넵! 무기 뽑기 돌려 볼게요 🎲', '무기 뽑으러 가요! 결과 보고할게요 ><'], k: 'act_pull' };
   if (/스킬(좀|도)?(뽑아|뽑아봐|뽑기해|돌려)/.test(b)) return { ask: { k: 'pull', box: 'sk' }, L: ['스킬 뽑기 돌려 볼게요! ✨'], k: 'act_pull' };

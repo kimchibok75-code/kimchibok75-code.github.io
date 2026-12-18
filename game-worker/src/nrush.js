@@ -51,6 +51,10 @@ export class NumRush extends DurableObject {
       await this.keep();
       return J({ start: R.start, at: R.at, n: Object.keys(R.players).length });
     }
+    if (p === '/bot') {   // 2026-12-18 사용자: 클로드AI도 참가 (라운드마다 서버가 대신 고름)
+      const b = await req.json().catch(() => ({})), P = R && !R.done && R.players[b.uid]; if (!P) return J({ error: 'no' }, 400);
+      P.bot = 1; await this.keep(); return J({ ok: 1 });
+    }
     if (p === '/result') {
       const st = Number(url.searchParams.get('start')), uid = Number(url.searchParams.get('uid'));
       if (!R || R.start !== st) return J({ error: '넘버 러시 기록이 없어요' }, 404);
@@ -102,7 +106,7 @@ export class NumRush extends DurableObject {
     if (m.t === 'c' && !P.c && ok.includes(P.k)) {   // 확정
       P.c = 1; if (P.sel === R.round) P.dir++;
       await this.keep(); this.all({ t: 'cf', id: a.uid, now: t });
-      if (Object.values(R.players).every(x => x.c)) await this.ctx.storage.setAlarm(t + 300);   // 모두 확정 → 바로 공개
+      if (Object.values(R.players).every(x => x.c || x.bot)) await this.ctx.storage.setAlarm(t + 300);   // 모두 확정 → 바로 공개
     }
   }
   async webSocketClose(ws) { try { ws.close(); } catch {} }
@@ -114,7 +118,8 @@ export class NumRush extends DurableObject {
 
   newRound(R, t) {
     R.round++; R.ph = 'pick'; R.pEnd = t + NR.pick * 1000; R.res = null; R.fin = null;
-    for (const P of Object.values(R.players)) { P.s = nrRevive(R.round, P.s); P.k = ''; P.c = 0; P.sel = 0; }
+    for (const P of Object.values(R.players)) { P.s = nrRevive(R.round, P.s); P.k = ''; P.c = 0; P.sel = 0;
+      if (P.bot) { const fin = R.round >= NR.rounds, ok = fin ? ['keep', 'go'] : nrCanFate(R.round) ? KINDS : ['safe', 'risk'], w = fin ? [.6, .4] : ok.length === 3 ? [.45, .35, .2] : [.55, .45]; let x = Math.random(), i = 0; while (i < ok.length - 1 && (x -= w[i]) > 0) i++; P.k = ok[i]; P.sel = R.round; } }   /* 2026-12-18 클로드AI: 안정 위주로 고름 */
     this.all({ t: 'rd', ps: this.ps(R), ...this.pub(R, t) });
     return R.pEnd;
   }
@@ -146,7 +151,7 @@ export class NumRush extends DurableObject {
     if (!pn) { R.done = true; R.doneAt = t; return this.keep(); }
     let next;
     if (R.ph === 'wait') { if (t < R.at + NR.intro * 1000) next = R.at + NR.intro * 1000; else next = this.newRound(R, t); }
-    else if (R.ph === 'pick') next = t >= R.pEnd || Object.values(R.players).every(x => x.c) ? this.reveal(R, t) : R.pEnd;
+    else if (R.ph === 'pick') next = t >= R.pEnd || Object.values(R.players).every(x => x.c || x.bot) ? this.reveal(R, t) : R.pEnd;
     else if (R.ph === 'show') {
       const end = R.sAt + (R.fin ? nrFinalSec(R.fin) : nrShowSec()) * 1000;
       if (t < end) next = end;

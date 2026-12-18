@@ -378,7 +378,7 @@ export class Town extends DurableObject {
     if (at > t) { R.wait = (R.wait || 0) + 1; const d0 = Date.now(); await (globalThis.scheduler?.wait ? scheduler.wait(at - t) : new Promise(f => setTimeout(f, at - t))); console.log('botWait', Math.round(at - t), Date.now() - d0); R.wait--; }
     const sb = { act: 'bot', op: 'say', text: r.text, lv: B.look?.lv || 0 }; this.botOp(sb); await toRooms(this.env, sb, a.room);   /* 자기 방은 바로 (자기 자신을 fetch하면 안 감) */
     await this.env.DB.prepare('INSERT INTO chat_log (user_id, nick, ch, text, at) VALUES (?, ?, ?, ?, ?)').bind(B.id, B.n, 'all', r.text, Date.now()).run().catch(() => {});
-    const ask = { dressme: 'dress', wit: 'wit', nowit: 'nowit', quiet: 'quiet', nowish: 'nowish' }[r.k]; if (ask) await BOTD?.fetch('https://bot/ask', { method: 'POST', body: JSON.stringify({ k: ask }) }).catch(() => {});
+    const ask = { dressme: 'dress', lookbad: 'dress', wit: 'wit', nowit: 'nowit', quiet: 'quiet', nowish: 'nowish' }[r.k]; if (ask) await BOTD?.fetch('https://bot/ask', { method: 'POST', body: JSON.stringify({ k: ask }) }).catch(() => {});
     if (r.ask) await BOTD?.fetch('https://bot/ask', { method: 'POST', body: JSON.stringify({ k: 'do', ...r.ask, who: a.n }) }).catch(() => {});   // 2026-12-15 '방어구 뽑아 · 워록해 · 이리 와'
     if (r.d || recent) { this.botCx?.delete(a.id); this.ctx.waitUntil(BOTD?.fetch('https://bot/talk', { method: 'POST', body: JSON.stringify({ id: a.id, n: a.n, text: String(text).slice(0, 60), k: r.k }) }).catch(() => {})); }   // 2026-12-15 친밀도 · 지난 주제   // 2026-12-05 '꾸며 봐 · 목격해 줘'는 진짜로
   }
