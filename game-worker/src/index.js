@@ -64,7 +64,14 @@ const heistDO = env => env.HEIST.get(env.HEIST.idFromName('main'));   // 2026-11
 const jumpDO = env => env.JUMP.get(env.JUMP.idFromName('main'));   // 2026-11-24 점프 레이스 방 하나
 const battleDO = env => env.BATTLE.get(env.BATTLE.idFromName('main'));   // 2026-11-29 ⚔️ 채팅 배틀 방 하나
 const nrDO = env => env.NRUSH.get(env.NRUSH.idFromName('main'));
-const rpsDO = env => env.RPS.get(env.RPS.idFromName('main'));   // 2026-12-19 ✊ 역전! 가위바위보 방 하나   // 2026-12-11 🔢 넘버 러시 방 하나
+const rpsDO = env => env.RPS.get(env.RPS.idFromName('main'));
+// 2026-12-19 사용자: 테스트 서버(이 컴퓨터)에서 역전! 가위바위보를 열면 가상 참가자 10명 (시험용 목격봇 계정, 서버가 대신 고름 = 클로드AI 방식) — 진짜 서버에선 안 씀
+const RPS_TEST_NPC = 10;
+async function rpsTestNpc(env, start) {
+  const { results } = await env.DB.prepare("SELECT c.*, u.nick FROM characters c JOIN users u ON u.id = c.user_id WHERE u.nick LIKE '목격봇%' ORDER BY u.id LIMIT ?").bind(RPS_TEST_NPC).all();
+  for (const r of results || []) { const c = toChar(r), D = rpsDO(env); const j = await D.fetch('https://rps/join', { method: 'POST', body: JSON.stringify({ start: Number(start), uid: r.user_id, nick: r.nick, look: lookOf(c) }) }); if (j.ok) await D.fetch('https://rps/bot', { method: 'POST', body: JSON.stringify({ uid: r.user_id }) }); }
+  return (results || []).length;
+}   // 2026-12-19 ✊ 역전! 가위바위보 방 하나   // 2026-12-11 🔢 넘버 러시 방 하나
 const quizDO = env => env.QUIZ.get(env.QUIZ.idFromName('main'));   // 2026-11-21 빙고 레이스 방도 하나 (클래스 이름은 Quiz)   // 레이드 방은 하나
 
 const ORIGINS = ['https://kimchibok.pages.dev', 'https://kimchibok75-code.github.io', 'https://kimchibok.com', 'https://www.kimchibok.com', 'http://localhost:5173', 'http://127.0.0.1:5173'];
@@ -1368,6 +1375,7 @@ const GAME = {
     const j = await res.json(); if (!res.ok) fail(400, j.error || '열 수 없어요');
     await toRooms(env, { act: g === 'nr' ? 'nrush' : g, start: j.start, pub: 1, by: user.nick });   /* rps는 act 'rps' */
     b._mo = { g, start: j.start };
+    if (g === 'rps' && b._local) await rpsTestNpc(env, j.start);   /* 테스트 서버만 가상 참가자 10명 */
     return { mini: b._mo, log: ['mini', g] };
   },
   async '/api/rps/join'(c, b, at, out, env, user) {   // 2026-12-19 ✊ 역전! 가위바위보 신청 (시작하면 화면이 데려감)
@@ -2902,7 +2910,8 @@ async function admin(p, m, req, env, user, url) {
   if (m === 'POST' && p === '/api/admin/rps') {   // 2026-12-19 ✊ 역전! 가위바위보: 30초 모집 (관리자)
     const res = await rpsDO(env).fetch('https://rps/force', { method: 'POST', body: '{}' }), j = await res.json(); if (!res.ok) fail(400, j.error || '열 수 없어요');
     await toRooms(env, { act: 'rps', start: j.start }); await done('rps', String(j.start));
-    return json({ ok: true, start: j.start });
+    const npc = /^(localhost|127\.0\.0\.1)$/.test(url.hostname) ? await rpsTestNpc(env, j.start) : 0;   /* 테스트 서버만 가상 참가자 */
+    return json({ ok: true, start: j.start, npc });
   }
   if (m === 'POST' && p === '/api/admin/rps-now') {   // 모집 건너뛰기 (3초 뒤 시작)
     const res = await rpsDO(env).fetch('https://rps/now', { method: 'POST' }), j = await res.json(); if (!res.ok) fail(400, j.error || '안 돼요');
