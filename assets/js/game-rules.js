@@ -2740,6 +2740,30 @@ export const nrFinalSec = groups => groups.reduce((a, g) => a + (g.length > 1 ? 
 export const MINI_PUB = { min: 5, cd: 60e3 };
 export const MINI_ADM_REC = 30e3;   // 2026-12-19 사용자: 관리자(개발자)가 여는 미니 게임은 모집 30초 (누구나 여는 것은 2분 그대로)
 export const pubCoin = (rank, n) => 2 * (rank > 0 ? Math.max(1, (n | 0) - rank + 1) : 1);
+// ───── ✊ 역전! 가위바위보 (2026-12-19 사용자 기획서 Downloads/reversal_rock_paper_scissors.md) ─────
+// 1대1 토너먼트. 처음 가위바위보 승자 역전 확률 90% · 패자 70% → 지고 있는 사람이 자기 확률로 역전 시도 → 성공하면 상대를 이기는 패로 바뀌고 자기 확률만 −10%p → 실패하면 끝 (상대 승리)
+// 화면 · 서버가 같은 시간표(rpsDur)를 씀. 결과(steps)는 서버가 정해서 보냄
+export const RPS = { recruit: 120e3, cap: 64, pick: 6, redo: 3, reveal: 1.5, charge: 2, hit: .6, endPause: 1.5, between: 2, bigIntro: 2.6, p0: [90, 70], step: 10 };
+export const RPS_HANDS = ['s', 'r', 'p'];   // 가위 · 바위 · 보
+export const RPS_NM = { s: '가위', r: '바위', p: '보' }, RPS_IC = { s: '✌️', r: '✊', p: '✋' };
+export const RPS_BEAT = { s: 'r', r: 'p', p: 's' };   // 이 패를 이기는 패 (가위 → 바위, 바위 → 보, 보 → 가위)
+export const rpsWins = (a, b) => RPS_BEAT[b] === a;
+// 역전 사슬: ka · kb = 처음 패(서로 다름). 돌려줌 { w0: 처음 이긴 쪽 0|1, steps: [[누가, 성공?, 바뀐 패, 시도 확률]…], w: 최종 승자 0|1 }
+export function rpsChain(ka, kb, rnd = Math.random) {
+  const w0 = rpsWins(ka, kb) ? 0 : 1, pr = [0, 0], hand = [ka, kb]; pr[w0] = RPS.p0[0]; pr[1 - w0] = RPS.p0[1];
+  let lead = w0; const steps = [];
+  for (let n = 0; n < 40; n++) {
+    const who = 1 - lead, p = Math.max(0, pr[who]), ok = p > 0 && rnd() * 100 < p;
+    if (!ok) { steps.push([who, 0, hand[who], p]); break; }
+    hand[who] = RPS_BEAT[hand[lead]]; pr[who] -= RPS.step; steps.push([who, 1, hand[who], p]); lead = who;
+  }
+  return { w0, steps, w: lead };
+}
+export const rpsDur = steps => (RPS.reveal + steps.length * (RPS.charge + RPS.hit) + RPS.endPause) * 1000;   // 공개부터 끝까지 (ms)
+export const rpsStageName = left => (left <= 2 ? '결승' : left <= 4 ? '준결승' : `${left}강`);
+export const rpsBig = left => left <= 4;   // 준결승 · 결승은 모두가 봄
+// 순위: 우승 1 · 준우승 2 · 준결승 탈락 3 · 8강 탈락 5 · 16강 탈락 9 …  (탈락한 판의 남은 인원 / 2 + 1)
+export const rpsPlace = left => Math.floor(left / 2) + 1;
 export const nrCoins = rank => (rank > 0 ? RACE_RANK_COIN[rank - 1] ?? 5 : 0);   // 빙고 · 점프와 같음
 
 // ───────── 황금 던전 (2026-11-22) ─────────

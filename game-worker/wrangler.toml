@@ -112,6 +112,15 @@ class_name = "NumRush"
 tag = "v10"
 new_sqlite_classes = ["NumRush"]
 
+# ✊ 역전! 가위바위보 (미니 게임, 하나만 씀) — 2026-12-19
+[[durable_objects.bindings]]
+name = "RPS"
+class_name = "Rps"
+
+[[migrations]]
+tag = "v11"
+new_sqlite_classes = ["Rps"]
+
 [vars]
 CHZZK_CHANNEL = "d44a982c742226605f4fcf3b6b4e7629"   # 김치복 치지직 채널 (config/site.json과 같음)
 

@@ -167,6 +167,12 @@ const FX = {
   // Lv.120 폭발하는 불덩이: 날아감(후웅) / 터짐(콰광 + 타닥타닥)
   jFireCast: r => { noise({ ft: 'lowpass', f: 500 * r, f2: 2400, t: .3, v: .22, a: .08 }); tone({ type: 'sawtooth', f: 120 * r, f2: 260, t: .25, v: .05, lp: 1200 }); },
   jFireBoom: r => { noise({ ft: 'lowpass', f: 1400 * r, f2: 100, t: .8, v: .55 }); tone({ f: 85 * r, f2: 32, t: .6, v: .36 }); for (let i = 0; i < 7; i++) noise({ ft: 'highpass', f: 2500 + Math.random() * 3000, t: .03, v: .14, at: .12 + Math.random() * .5 }); },
+  // 2026-12-19 역전! 가위바위보: 심장 박동(두근) · 기 모으기(우우웅) · 역전 팡! · 실패(쿵… 내려앉음) · 가위바위보 손 내밀기
+  rpsBeat: r => { tone({ f: 62 * r, f2: 40, t: .16, v: .42 }); tone({ f: 58 * r, f2: 36, t: .2, v: .32, at: .17 }); },
+  rpsCharge: r => { tone({ type: 'sawtooth', f: 90 * r, f2: 420, t: 1.9, v: .05, a: 1.6, lp: 1600 }); noise({ ft: 'bandpass', f: 300, f2: 2600, q: 2, t: 1.9, v: .08, a: 1.7 }); },
+  rpsBang: r => { noise({ ft: 'lowpass', f: 2600 * r, f2: 120, t: .5, v: .6 }); tone({ type: 'square', f: 180 * r, f2: 50, t: .3, v: .22, lp: 1400 }); tone({ f: 70 * r, f2: 30, t: .45, v: .4 }); noise({ ft: 'highpass', f: 5000, t: .06, v: .3 }); arp([76, 83], .05, { type: 'triangle', v: .14, t: .25, at: .04 }); },
+  rpsFail: r => { tone({ f: 110 * r, f2: 38, t: .7, v: .42 }); noise({ ft: 'lowpass', f: 500, f2: 80, t: .5, v: .3 }); tone({ type: 'triangle', f: 330 * r, f2: 150, t: .6, v: .1, at: .08 }); },
+  rpsShoot: r => { noise({ ft: 'lowpass', f: 1400 * r, f2: 300, t: .18, v: .4 }); tone({ type: 'square', f: 240 * r, f2: 90, t: .12, v: .14, lp: 1600 }); },
   win: () => { arp([67, 72, 76, 79, 84], .09, { v: .2, t: .3 }); arp([72, 76, 79], 0, { type: 'sine', v: .1, at: .5, t: .9 }); },
 };
 const LIMIT = { chat: 2, hit: 4, coin: 3 };

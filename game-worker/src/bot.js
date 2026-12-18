@@ -287,7 +287,7 @@ export async function botTick(env, store) {
 }
 
 // 🎮 미니 게임 (2026-12-18 사용자: 참가시켜): 모집 중이면 신청 → 방(quiz.js · nrush.js)이 '/bot' 표시를 보고 대신 칠하고 · 고름 → 끝나면 보상 받기
-const MG = [['bg', 'QUIZ', '/api/bingo/join', '/api/bingo/claim', 'bgGot', '빙고 레이스'], ['nr', 'NRUSH', '/api/nrush/join', '/api/nrush/claim', 'nrGot', '넘버 러시']];
+const MG = [['bg', 'QUIZ', '/api/bingo/join', '/api/bingo/claim', 'bgGot', '빙고 레이스'], ['nr', 'NRUSH', '/api/nrush/join', '/api/nrush/claim', 'nrGot', '넘버 러시'], ['rps', 'RPS', '/api/rps/join', '/api/rps/claim', 'rpsGot', '역전 가위바위보']];   /* 2026-12-19 역전! 가위바위보도 */
 async function miniTick(env, u, S, C, t) {
   S.mg ||= {};
   for (const [k, B, jp, cp, got, nm] of MG) {
@@ -295,7 +295,7 @@ async function miniTick(env, u, S, C, t) {
     const st = await (await DO.fetch('https://x/state')).json().catch(() => ({}));
     const mine = S.mg[k];
     if (mine && (st.last === mine || (st.run !== mine && st.open !== mine))) {   // 끝남 (또는 취소)
-      S.mg[k] = 0; if (C.c.life?.[got] !== mine) { const r = await act(env, u, cp, { start: mine }); const rk = r.bingo?.rank ?? r.nrush?.rank;
+      S.mg[k] = 0; if (C.c.life?.[got] !== mine) { const r = await act(env, u, cp, { start: mine }); const rk = r.bingo?.rank ?? r.nrush?.rank ?? r.rps?.rank;
         if (!r.error && chatty(S, .7)) await say(env, u, (await charOf(env, u)).row, rk === 1 ? pick([`${nm} 1등!! 🎉`, `${nm} 1위 했어요! 헤헤 ✌️`]) : rk && rk <= 3 ? pick([`${nm} ${rk}등! 아깝다 ㅎㅎ`, `${rk}등이에요! 다음엔 1등 🔥`]) : pick([`${nm} 재밌었어요! 다음에 또 해요 ><`, '다음 판엔 꼭 이길 거예요 💪'])); }
       continue;
     }
