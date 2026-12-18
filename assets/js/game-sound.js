@@ -200,6 +200,10 @@ const FX = {
     for (let k = 0; k < 6; k++) tone({ type: 'sawtooth', f: N(59) * r * .5 * (k % 2 ? 1.012 : .988), f2: N(57) * r * .5, t: .2, v: .144, a: .02, lp: 900, at: 1.32 + k * .13 });   // 와아앙~ (떨리며 내려감)
     tone({ type: 'triangle', f: N(59) * r, f2: N(55) * r, t: .95, v: .08, a: .05, at: 1.32 });
   },
+  rpsClap: r => {   // 2026-12-19 사용자: 매 판 이긴 사람에게 박수 (짝짝짝 + 와~)
+    for (let i = 0; i < 34; i++) { const at = Math.pow(Math.random(), .8) * 1.9, f = 900 + Math.random() * 1100; noise({ ft: 'bandpass', f: f * r, q: 1.4, t: .045 + Math.random() * .03, v: (.1 + Math.random() * .12) * (1 - at / 2.6), at }); noise({ ft: 'highpass', f: 2500, t: .02, v: .05, at }); }
+    noise({ ft: 'bandpass', f: 520, f2: 900, q: 1.8, t: 1.7, v: .07, a: .25, at: .05 }); noise({ ft: 'bandpass', f: 1300, f2: 1700, q: 2.5, t: 1.4, v: .04, a: .3, at: .1 });   // 와~
+  },
   rpsShoot: r => { noise({ ft: 'lowpass', f: 1400 * r, f2: 300, t: .18, v: .4 }); tone({ type: 'square', f: 240 * r, f2: 90, t: .12, v: .14, lp: 1600 }); },
   win: () => { arp([67, 72, 76, 79, 84], .09, { v: .2, t: .3 }); arp([72, 76, 79], 0, { type: 'sine', v: .1, at: .5, t: .9 }); },
 };

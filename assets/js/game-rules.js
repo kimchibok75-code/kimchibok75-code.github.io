@@ -2743,7 +2743,7 @@ export const pubCoin = (rank, n) => 2 * (rank > 0 ? Math.max(1, (n | 0) - rank +
 // ───── ✊ 역전! 가위바위보 (2026-12-19 사용자 기획서 Downloads/reversal_rock_paper_scissors.md) ─────
 // 1대1 토너먼트. 처음 가위바위보 승자 역전 확률 90% · 패자 70% → 지고 있는 사람이 자기 확률로 역전 시도 → 성공하면 상대를 이기는 패로 바뀌고 자기 확률만 −10%p → 실패하면 끝 (상대 승리)
 // 화면 · 서버가 같은 시간표(rpsDur)를 씀. 결과(steps)는 서버가 정해서 보냄
-export const RPS = { recruit: 120e3, cap: 64, pick: 10, redo: 5, reveal: 1.5, charge: 2, hit: 1.3, endPause: 3, between: 2, bigIntro: 2.6, p0: [90, 70], step: 10 };
+export const RPS = { recruit: 120e3, cap: 64, pick: 10, redo: 5, reveal: 1.5, charge: 2, hit: 1.3, endPause: 3, between: 2, bigIntro: 2.6, p0: [90, 70], step: 10, koBonus: 10 };   /* 2026-12-19 사용자: 나를 이긴 사람이 우승하면 이벤트 코인 +koBonus (직접 골랐을 때만) */
 export const RPS_HANDS = ['s', 'r', 'p'];   // 가위 · 바위 · 보
 export const RPS_NM = { s: '가위', r: '바위', p: '보' }, RPS_IC = { s: '✌️', r: '✊', p: '✋' };
 export const RPS_BEAT = { s: 'r', r: 'p', p: 's' };   // 이 패를 이기는 패 (가위 → 바위, 바위 → 보, 보 → 가위)

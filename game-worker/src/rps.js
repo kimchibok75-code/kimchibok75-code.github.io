@@ -62,7 +62,8 @@ export class Rps extends DurableObject {
       if (!R.done) return J({ error: '역전 가위바위보가 아직 끝나지 않았어요' }, 400);
       if (R.cancel) return J({ error: '취소된 역전 가위바위보예요' }, 400);
       const P = R.players[uid]; if (!P) return J({ error: '이 역전 가위바위보에 참여하지 않았어요' }, 404);
-      return J({ place: P.place, n: Object.keys(R.players).length, dir: P.dir, tot: P.tot, rev: P.rev, mw: P.mw, pub: R.pub ? 1 : 0, list: Object.entries(R.players).map(([id, q]) => [+id, q.n, q.place]).sort((x, y) => x[2] - y[2]).slice(0, 64) });
+      const win = +(Object.entries(R.players).find(([, q]) => q.place === 1)?.[0] || 0);
+      return J({ place: P.place, n: Object.keys(R.players).length, dir: P.dir, tot: P.tot, rev: P.rev, mw: P.mw, pub: R.pub ? 1 : 0, by: P.by || 0, byN: R.players[P.by]?.n || '', win, list: Object.entries(R.players).map(([id, q]) => [+id, q.n, q.place]).sort((x, y) => x[2] - y[2]).slice(0, 64) });
     }
     if (p === '/ws') {
       if (req.headers.get('Upgrade') !== 'websocket') return new Response('websocket only', { status: 426 });
@@ -144,7 +145,7 @@ export class Rps extends DurableObject {
   }
   finishMatch(R, M) {
     M.ph = 'done'; const lo = M.w === M.a ? M.b : M.a;
-    R.players[M.w].mw++; R.players[lo].out = R.size; R.players[lo].place = rpsPlace(R.size);
+    R.players[M.w].mw++; R.players[lo].out = R.size; R.players[lo].place = rpsPlace(R.size); R.players[lo].by = M.w;   /* 나를 이긴 사람 */
     const row = R.br[R.br.length - 1]; const r = row.find(x => x[0] === M.a && x[1] === M.b); if (r) r[2] = M.w;
   }
   async schedule(R, t) {

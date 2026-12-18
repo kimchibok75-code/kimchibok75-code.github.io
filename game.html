@@ -514,6 +514,21 @@ body.rpsing #chat, body.rpsing #feed { z-index: 9; } body.rpsing #feed li:not(:n
 .rp-wait { min-height: 70px; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 10px 14px; border-radius: 14px; background: #f3ecdc; }
 .rp-wait > b.i { font-size: 40px; line-height: 1; } .rp-wait > div { display: grid; gap: 3px; } .rp-wait b.t { font-size: 17px; font-weight: 900; } .rp-wait small.s { font-size: 13px; font-weight: 700; color: #8a6d3b; }
 .rp-msg.win.big { font-size: 25px; }
+.rp-winov { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 14px; background: radial-gradient(circle at 50% 45%, rgba(255,240,190,.97), rgba(255,250,236,.95) 70%); opacity: 0; visibility: hidden; pointer-events: none; overflow: hidden; }
+.rp-winov.show { opacity: 1; visibility: visible; animation: rpOvIn .25s ease-out; }
+.rp-winov::before { content: ''; position: absolute; inset: -40%; background: repeating-conic-gradient(rgba(255,190,60,.22) 0 10deg, transparent 10deg 20deg); animation: rpRays 6s linear infinite; }
+.rp-winov > * { position: relative; } .rp-winov b { white-space: nowrap; } .rp-winov > div { display: grid; justify-items: center; line-height: 1; }
+.rp-wov .rp-cv { width: 138px; height: 148px; filter: drop-shadow(0 4px 0 rgba(43,34,32,.25)); } .rp-winov.show .rp-wov { animation: rpWonIn .45s cubic-bezier(.2, 1.6, .4, 1); }
+.rp-winov b { font-size: 78px; font-weight: 900; letter-spacing: 2px; color: #ffd23c; -webkit-text-stroke: 3px #2b2220; paint-order: stroke fill; text-shadow: 0 5px 0 #b8580c, 0 8px 14px rgba(0,0,0,.25); }
+.rp-winov.show b { animation: rpSlam .5s cubic-bezier(.2, 1.5, .4, 1) .08s both; } .rp-winov small { margin-top: 4px; font-size: 14px; font-weight: 900; color: #6b4a2e; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rp-winov.mine b { color: #7dff9a; text-shadow: 0 5px 0 #1f8a50, 0 8px 14px rgba(0,0,0,.25); }
+.rp-m.sm .rp-winov b { font-size: 46px; -webkit-text-stroke-width: 2px; } .rp-m.sm .rp-wov .rp-cv { width: 76px; height: 82px; }
+@keyframes rpOvIn { from { opacity: 0; } } @keyframes rpRays { to { transform: rotate(360deg); } }
+@keyframes rpSlam { 0% { transform: scale(3.2) rotate(-12deg); opacity: 0; } 60% { transform: scale(.9) rotate(3deg); opacity: 1; } 100% { transform: scale(1) rotate(-4deg); } }
+@keyframes rpWonIn { from { transform: translateY(30px) scale(.4); } }
+@media (max-width: 400px) { .rp-wov .rp-cv { width: 112px; height: 120px; } .rp-winov b { font-size: 62px; } }
+@media (max-width: 340px) { .rp-wov .rp-cv { width: 92px; height: 99px; } .rp-winov b { font-size: 52px; } .rp-m.sm .rp-winov b { font-size: 40px; } .rp-m.sm .rp-wov .rp-cv { width: 64px; height: 69px; } }
+.rpr-ko { margin: 6px 0; padding: 8px 10px; border-radius: 12px; background: #fff1d0; color: #8a4b00; font-weight: 800; text-align: center; }
 .rp-win { display: grid; justify-items: center; gap: 2px; padding: 10px 8px 12px; border-radius: 14px; background: radial-gradient(circle at 50% 30%, #fff4cf, #f3ecdc 70%); text-align: center; animation: rpIn .5s ease-out; } @keyframes rpIn { from { opacity: 0; transform: translateY(14px); } }
 .rp-win .crown { font-size: 30px; line-height: 1; animation: rpWon 1.2s ease-in-out infinite; } .rp-win .rp-cv { width: 116px; height: 124px; }
 .rp-win .nm { font-size: 22px; font-weight: 900; color: #b06a00; } .rp-win > small { font-size: 12.5px; font-weight: 700; color: #8a6d3b; }
@@ -529,7 +544,7 @@ body.rpsing #chat, body.rpsing #feed { z-index: 9; } body.rpsing #feed li:not(:n
 @media (max-width: 400px) { .rp-sd.me .rp-who b::after { content: none; } }
 @media (min-width: 761px) and (max-height: 560px) { body.rpsing .chat { width: min(var(--chat-w), 250px); } }   /* 가로 휴대폰(PC 모양): 경기 칸 자리를 위해 채팅창을 좁게 (이 게임 중에만) */
 @media (max-width: 760px) and (orientation: landscape) and (max-height: 500px) {   /* 작은 휴대폰 가로: 줄이지 않고 아래 채팅 줄 위 칸을 꽉 채움 */
-  body.rpsing #rpsRoot .nr-main.rp-main { top: 6px; transform: translateX(-50%); width: calc(100% - 12px); height: calc(100% - 76px - env(safe-area-inset-bottom, 0px)); }
+  body.rpsing #rpsRoot .nr-main.rp-main { top: 6px; transform: translateX(-50%); width: min(calc(100% - 12px), 560px); height: calc(100% - 76px - env(safe-area-inset-bottom, 0px)); }
   body.rpsing #feed { display: none; }
   #rpsRoot .rp-cards { gap: 5px; } #rpsRoot .rp-cards .nr-card { min-height: 42px; padding: 3px 8px; } #rpsRoot .rp-cards .nr-card > i { font-size: 22px; } #rpsRoot .rp-foot { gap: 5px; } #rpsRoot .rp-foot .rp-hint { font-size: 11.5px; line-height: 1.25; padding: 3px 6px; }
 }
@@ -539,6 +554,8 @@ body.rpsing #chat, body.rpsing #feed { z-index: 9; } body.rpsing #feed li:not(:n
 @media (min-width: 761px) and (max-height: 560px), (max-width: 760px) and (orientation: landscape) and (max-height: 500px) {
   body.rpsing .rppanel .nr-main.rp-main { display: grid; grid-template-columns: minmax(0, 1fr) 210px; grid-template-rows: auto minmax(0, 1fr); width: var(--rpw, min(760px, calc(100% - 16px))); height: calc((100% - 16px) / var(--nrz, 1)); max-height: none; overflow: hidden; padding: 10px; gap: 6px 10px; }
   .rp-main > .nr-head { grid-column: 1 / -1; }
+  .rp-wov .rp-cv { width: 96px; height: 103px; } .rp-winov b { font-size: 54px; } .rp-sd.me .rp-who b::after { content: none; }
+  .rp-m.sm .rp-winov { gap: 2px; } .rp-m.sm .rp-winov b { font-size: 34px; } .rp-m.sm .rp-wov .rp-cv { width: 54px; height: 58px; } .rp-m.sm .rp-winov small { max-width: 90px; font-size: 11px; }   /* 가로: 준결승 칸이 좁음 */
   .rp-ms.n2 { grid-template-columns: 1fr 1fr; } .rp-m.sm .rp-cvw { display: none; } .rp-m.sm .rp-row { grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr); } .rp-m.sm .rp-rev { font-size: 10px; } .rp-m.sm .rp-tier { font-size: 9.5px; }   /* 준결승 두 경기를 옆으로 */ .rp-body { gap: 6px; } .rp-foot { align-self: center; } .rp-bn.big { display: none; }
   .rp-hw { width: 70px; height: 70px; } .rp-hand { font-size: 40px; } .rp-who { height: 32px; } .rp-cv { width: 28px; height: 30px; } .rp-pr { height: 34px; } .rp-pr b { font-size: 18px; } .rp-msg { min-height: 22px; font-size: 13px; }
   .rp-m.sm .rp-hw { width: 48px; height: 48px; } .rp-m.sm .rp-hand { font-size: 28px; } .rp-m.sm .rp-who { height: 26px; } .rp-m.sm .rp-cv { width: 22px; height: 24px; } .rp-m.sm .rp-pr { height: 28px; } .rp-m.sm .rp-pr b { font-size: 14px; }
@@ -9700,7 +9717,6 @@ function bgFloorAt(c, r) {
 }
 function bgRender(now) {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = '#7bb35a'; ctx.fillRect(0, 0, W, H);
-  S.zoom = innerWidth <= 760 ? Math.max(raidFit(), Math.min(1, (H - 420) / BGH())) : raidFit(); cam = { x: BGW() / 2, y: BGH() / 2 };   /* 창 크기가 바뀌어도 맵 전체가 보이게 (매 장면 맞춤) */
   const z = S.zoom, sh = SHK(RD.shake), ox = pxR(W / 2 - cam.x * z + (Math.random() - .5) * 2 * sh), oy = pxR(H / 2 - cam.y * z + (Math.random() - .5) * 2 * sh);
   ctx.setTransform(DPR * z, 0, 0, DPR * z, ox * DPR, oy * DPR);
   if (ART['bingo-bg']) ctx.drawImage(ART['bingo-bg'], 0, 0, BGW(), BGH()); else { ctx.fillStyle = '#efe1c8'; ctx.fillRect(0, 0, BGW(), BGH()); }
@@ -10330,7 +10346,7 @@ function rpCharCv(id, side, sz) {
 function rpCard(M, sm) {
   const side = (id, s) => `<div class="rp-sd s${s}${id === me.uid ? ' me' : ''}" data-s="${s}"><div class="rp-who"><span class="rp-cvw" data-id="${id}"></span><b title="${esc(rpName(id))}">${esc(rpName(id))}</b></div>
       <div class="rp-hw"><i class="rp-ring"></i><span class="rp-hand">❔</span><i class="rp-boom"></i></div><div class="rp-pr"><b>-</b><small></small></div></div>`;
-  return `<div class="rp-m${sm ? ' sm' : ''}" data-i="${M.i}"><div class="rp-row">${side(M.a, 0)}<div class="rp-mid"><b class="rp-vs">VS</b><span class="rp-rev">역전 <b>0</b>회</span><em class="rp-tier"></em></div>${side(M.b, 1)}</div><p class="rp-msg"></p><div class="nr-tline rp-tm"><i></i></div></div>`;
+  return `<div class="rp-m${sm ? ' sm' : ''}" data-i="${M.i}"><div class="rp-row">${side(M.a, 0)}<div class="rp-mid"><b class="rp-vs">VS</b><span class="rp-rev">역전 <b>0</b>회</span><em class="rp-tier"></em></div>${side(M.b, 1)}</div><p class="rp-msg"></p><div class="nr-tline rp-tm"><i></i></div><div class="rp-winov"><span class="rp-wov"></span><div><b>WIN</b><small></small></div></div></div>`;
 }
 const RP_EN = { s: 'SCISSORS', r: 'ROCK', p: 'PAPER' };
 function rpUi(force) {
@@ -10428,6 +10444,7 @@ function rpFrame(t) {
     else if (S.stage === 'fail') { tx = '실패…'; cls = 'fail'; }
     else { tx = `🏆 ${esc(rpName(M.w))} 승리! · 역전 ${S.rev}회`; cls = 'end'; }
     if (msg.dataset.tx !== tx) { msg.dataset.tx = tx; msg.innerHTML = cls.startsWith('win') ? `<span class="pop">${tx}</span>` : tx; } msg.className = `rp-msg ${cls}`;
+    { const ov = card.querySelector('.rp-winov'), show = ended && !!M.w; if (show && ov.dataset.w !== String(M.w)) { ov.dataset.w = M.w; const w = ov.querySelector('.rp-wov'); w.innerHTML = ''; w.appendChild(rpCharCv(M.w, false, card.classList.contains('sm') ? 1.4 : 2.4)); ov.querySelector('small').textContent = rpName(M.w) + (M.w === me.uid ? ' (나)' : ''); } ov.classList.toggle('show', show); ov.classList.toggle('mine', show && M.w === me.uid); }   /* 2026-12-19 사용자: 매 판 이긴 사람 크게 + WIN */
     card.classList.toggle('flash', S.stage === 'win' && S.k < .25); card.classList.toggle('dark', S.stage === 'fail' && S.k < .55);
     if (S.stage === 'win' && S.k < .3) shake = (1 - S.k / .3) * (6 + S.rev); if (S.stage === 'reveal' && S.e < .95) shake = 4; if (S.stage === 'fail' && S.k < .2) shake = 3;
     const sh = SHK(shake); card.style.transform = sh > .3 ? `translate(${(Math.random() - .5) * sh}px, ${(Math.random() - .5) * sh}px)` : '';
@@ -10437,7 +10454,7 @@ function rpFrame(t) {
       if (S.stage === 'charge') { rpFire(key + ':c' + S.i, () => sfx('rpsTense')); for (const b of [0, .45, .8, 1.1, 1.35, 1.55, 1.72, 1.86]) if (S.k * RPS.charge >= b) rpFire(key + ':b' + S.i + ':' + b, () => sfx('rpsBeat')); }
       if (S.stage === 'win') rpFire(key + ':w' + S.i, () => { sfx('rpsEpic'); if (S.rev >= 3) sfx('rpsEpic2'); });
       if (S.stage === 'fail') rpFire(key + ':f' + S.i, () => sfx('rpsSad'));
-      if (ended) rpFire(key + ':e', () => sfx(M.w === me.uid ? 'win' : 'coin'));
+      if (ended) rpFire(key + ':e', () => { sfx('rpsClap'); if (M.w === me.uid) sfx('win'); });   /* 박수 */
     }
   }
   rpWaitText(el, t);
@@ -10456,21 +10473,51 @@ $('#rpsRoot').addEventListener('click', e => {
 });
 function rpUpdate(dt) {
   rpUi();
-  for (const o of RD.ps.values()) if (o.x == null) { o.x = BGW() * (.12 + Math.random() * .76); o.y = BGH() * (.5 + Math.random() * .42); o.seed = (o.id % 17) * .37; o.dir = Math.random() < .5 ? -1 : 1; }
+  RD.seatT = (RD.seatT || 0) - dt; if (RD.seatT <= 0) { RD.seatT = .5; rpSeat(); }
+  me.path = []; me.moving = false; me.sit = -1; me.jz = 0; if (RD.meSeat) { me.x = RD.meSeat.x; me.y = RD.meSeat.y; me.dir = RD.meSeat.d; }   /* 움직이지 못하게 (키 · 끌기로 움직여도 제자리) */
   if (!RD.ended && RD.ph === 'done' && (RD.endT = (RD.endT || 0) + dt) > 4) { RD.endT = 0; rpClaimTry(); }
+}
+// 2026-12-19 사용자: 참가자는 모두 판(가운데) · 채팅창을 피해 양옆(휴대폰은 판 아래)에 겹치지 않게 줄 세우고 움직이지 않음
+//   화면 크기 · 판 자리 · 인원이 바뀔 때만 다시 계산 (0.5초마다 확인)
+const rpView = () => { if (innerWidth <= 760) { const z = W / BGW(), cb = $('.chat')?.getBoundingClientRect().top || H - 66; return { z, ox: 0, oy: pxR(Math.min(cb, H) - BGH() * z) }; }   /* 휴대폰: 맵을 가로로 꽉 채우고 아래 끝을 채팅 줄에 붙임 (판 아래 칸에 사람들이 서게) */
+  if (H > W * 1.15) { const z = W / BGW(); return { z, ox: 0, oy: pxR(H - BGH() * z) }; }   /* 세로 태블릿: 맵을 가로로 꽉 채우고 아래에 붙임 (판 아래 빈 칸) */
+  const z = raidFit(); return { z, ox: pxR(W / 2 - BGW() / 2 * z), oy: pxR(H / 2 - BGH() / 2 * z) }; };   /* 맵 전체가 보이는 배율 · 자리 (창 크기가 바뀌어도, 그리기 · 자리 배치가 같은 값) */
+function rpSeat() {
+  const cv = $('#map'), m = $('.rp-main'); if (!cv || !RD?.rps) return;
+  const cr = cv.getBoundingClientRect(), { z, ox, oy } = rpView();
+  const box = el => { const r = el?.getBoundingClientRect(); return r && r.width && r.height ? { l: r.left - cr.left - 6, t: r.top - cr.top - 6, r: r.right - cr.left + 6, b: r.bottom - cr.top + 6 } : null; };
+  const blocks = [box(m), box($('#chat')), box($('#feed')?.lastElementChild)].filter(Boolean);
+  const alive = new Set((RD.br[RD.br.length - 1] || []).flatMap(r => [r[0], r[1]])), ids = [me.uid, ...[...RD.ps.keys()].filter(i => i !== me.uid).sort((a, b) => (alive.has(b) - alive.has(a)) || a - b)];   /* 나 → 아직 남은 사람 → 탈락한 사람 */
+  const sig = [alive.size, W, H, z, ...blocks.flatMap(b => [b.l, b.t, b.r, b.b].map(Math.round)), ids.length].join(',');
+  if (RD.seatSig === sig) return; RD.seatSig = sig;
+  const mx0 = Math.max(2, ox), mx1 = Math.min(W - 2, ox + BGW() * z), my0 = Math.max(4, oy + BGH() * .12 * z), my1 = Math.min(H - 4, oy + BGH() * BINGO_WALK.y1 * z);
+  const free = (l, t, r, b) => l >= mx0 && r <= mx1 && t >= my0 && b <= my1 && !blocks.some(k => l < k.r && r > k.l && t < k.b && b > k.t);
+  const pc = blocks[0] ? (blocks[0].l + blocks[0].r) / 2 : W / 2;
+  let cells = [], kk = 1;
+  for (let k = 1; k >= .44; k *= .9) {   /* 다 못 들어가면 칸 · 캐릭터를 같이 조금씩 줄임 (캐릭터 크기 = 칸 크기라 안 겹침) */
+    kk = k; const cw = 92 * z * k, ch = 112 * z * k; cells = [];   /* 이름표 너비만큼 띄움 */
+    const xs = []; for (let x = mx0; x + cw <= pc; x += cw) xs.push(x); for (let x = mx1 - cw; x >= pc; x -= cw) xs.push(x);   /* 왼쪽은 왼쪽 끝부터, 오른쪽은 오른쪽 끝부터 (가장자리 좁은 칸도 씀) · 줄은 아래부터 */
+    for (let y = my1 - ch; y >= my0; y -= ch) for (const x of xs) if (free(x, y, x + cw, y + ch)) cells.push({ x: x + cw / 2, y: y + ch - 6, d: Math.abs(x + cw / 2 - pc) });
+    if (cells.length >= ids.length) break;
+  }
+  RD.seatK = kk;
+  const by = A => A.sort((a, b) => a.d - b.d || a.y - b.y), Lc = by(cells.filter(c => c.x < pc)), Rc = by(cells.filter(c => c.x >= pc));
+  cells = []; for (let i = 0; i < Math.max(Lc.length, Rc.length); i++) { if (Lc[i]) cells.push(Lc[i]); if (Rc[i]) cells.push(Rc[i]); }   /* 판 가까운 곳부터 왼쪽 · 오른쪽 번갈아 */
+  ids.forEach((id, i) => { const o = id === me.uid ? me : RD.ps.get(id); if (!o) return; const c = cells[i]; o.rpHide = !c; if (!c) return;   /* 자리가 없으면 나도 안 보임 (채팅 줄 밑에 두지 않음) */   /* 자리가 모자라면 겹치지 않게 안 보임 (나와 남은 사람 먼저) */
+    const cc = c || { x: W / 2, y: H - 20 }; o.x = (cc.x - ox) / z; o.y = (cc.y - oy) / z - 6; o.dir = cc.x < pc ? 1 : -1; o.fdir = o.dir; o.seed = (id % 17) * .37; o.path = []; o.moving = false; if (o === me) RD.meSeat = { x: o.x, y: o.y, d: o.dir }; });
 }
 // 맵 = 빙고 레이스 맵 (넘버 러시와 같음) + 참가자들이 서 있음 (지금 경기 중인 사람은 머리 위 패)
 function rpRender(now) {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = '#7bb35a'; ctx.fillRect(0, 0, W, H);
-  const z = S.zoom, ox = pxR(W / 2 - cam.x * z), oy = pxR(H / 2 - cam.y * z);
+  const { z, ox, oy } = rpView(); S.zoom = z; cam = { x: BGW() / 2, y: BGH() / 2 };
   ctx.setTransform(DPR * z, 0, 0, DPR * z, ox * DPR, oy * DPR);
   if (ART['bingo-bg']) ctx.drawImage(ART['bingo-bg'], 0, 0, BGW(), BGH()); else { ctx.fillStyle = '#efe1c8'; ctx.fillRect(0, 0, BGW(), BGH()); }
   const alive = new Set((RD.br[RD.br.length - 1] || []).flatMap(r => [r[0], r[1]])), list = [];
-  for (const o of RD.ps.values()) if (o.id !== me.uid && o.x != null) list.push({ y: o.y, o });
-  list.push({ y: me.y, o: me });
+  for (const o of RD.ps.values()) if (o.id !== me.uid && o.x != null && !o.rpHide) list.push({ y: o.y, o });
+  if (!me.rpHide) list.push({ y: me.y, o: me });
   list.sort((a, b) => a.y - b.y);
-  for (const { o } of list) { const out = RD.br.length && !alive.has(o === me ? me.uid : o.id) && RD.ph !== 'done'; ctx.globalAlpha = out ? .45 : 1; drawChar(ctx, o.x, o.y + 6, o, (o === me ? clock : clock + (o.seed || 0))); ctx.globalAlpha = 1; }
-  for (const { o } of list) nameTag(o, now);
+  for (const { o } of list) { const out = RD.br.length && !alive.has(o === me ? me.uid : o.id) && RD.ph !== 'done'; ctx.globalAlpha = out ? .45 : 1; drawChar(ctx, o.x, o.y + 6, o, (o === me ? clock : clock + (o.seed || 0)), RD.seatK || 1); ctx.globalAlpha = 1; }
+  for (const { o } of list) if ((RD.seatK || 1) >= .85 || o === me) nameTag(o, now);   /* 많이 줄였을 땐 내 이름표만 (겹치지 않게) */
 }
 async function rpClaimTry(gone) {
   if (RPQ.claiming) return; RPQ.claiming = true;
@@ -10495,6 +10542,7 @@ async function rpClaim(start) {
   openModal(`<h3 class="nrr-h">역전! 가위바위보 결과</h3><div class="nrr rpr">
     <div class="nrr-hero${r.rank <= 3 ? ' top' : ''}"><span class="md">${r.rank === 1 ? '🏆' : r.rank === 2 ? '🥈' : r.rank === 3 ? '🥉' : '✊'}</span><div><small>${r.n}명 토너먼트</small><b>${plc(r.rank)}</b></div></div>
     <div class="nrr-coin${r.ok ? '' : ' no'}"><img src="assets/img/town/bingocoin.webp" alt=""><div><b>${r.ok ? `이벤트 코인 +${r.coin}` : '이벤트 코인 미획득'}</b><small>${r.ok ? `가진 코인 ${fmtN(r.have)}개` : `직접 고른 판 ${r.dir} / ${r.tot} (모두 직접 골라야 해요)`}</small></div></div>
+    ${r.ko ? `<p class="rpr-ko">🎁 나를 이긴 <b>${esc(r.koN)}</b>님이 우승! 보너스 +${r.ko}</p>` : ''}
     <p class="rpr-st">이긴 경기 ${r.mw | 0}번 · 한 경기 최다 역전 ${r.rev | 0}회</p>
     ${list.length ? `<section class="nrr-rank"><h5>🏆 최종 순위</h5><ol>${list.slice(0, 8).map(rowH).join('')}</ol>${list.length > 8 ? `<details><summary>전체 ${list.length}명 보기</summary><ol>${list.map(rowH).join('')}</ol></details>` : ''}</section>` : ''}
     <p class="nrr-foot">역전! 가위바위보 ${r.plays}번 참여 · 우승 ${r.wins}번</p>
@@ -10505,7 +10553,7 @@ async function rpLeave() {
   if (!(await ask('지금 나가면 이번 역전! 가위바위보 보상은 받을 수 없어요. (남은 경기는 무작위로 진행돼요)', { title: '🚪 경기장에서 나갈까요?', ok: '나가기', danger: true }))) return;
   exitRps(); rpSetMine(0); toast('🚪 역전! 가위바위보에서 나왔어요');
 }
-function exitRps() { document.body.classList.remove('rpsing'); const el = $('#rpsRoot'); el.hidden = true; el.innerHTML = ''; exitRaid(); }
+function exitRps() { delete me.rpHide; document.body.classList.remove('rpsing'); const el = $('#rpsRoot'); el.hidden = true; el.innerHTML = ''; exitRaid(); }
 // ───── 🦘 점프 레이스 (2026-11-24) ─────
 // 관리자가 열면 2분 모집 → 참가자는 모집이 끝날 때 옆모습(2D) 점프 레이스로. 좌우 이동(PC 화살표 · 휴대폰 끌기) + 점프(점프 키 · 점프 버튼)만
 // 발판은 아래에서 위로만 막힘 (밑에서 뛰어 올라가 통과). 깃발에 닿으면 중간 지점, 깃발보다 JUMPMAP.fall 아래로 떨어지면 그 깃발로. 맨 위 왕관 발판 = 완주
@@ -19862,7 +19910,7 @@ setInterval(function rpPlace() {   /* 2026-12-19 PC · 태블릿: 판이 왼쪽 
   let z = base, x = 0, y = 0;
   let rw = '';
   if (c && c.width && c.height) { const L = c.right + 10, R = vw - 8;
-    if (vh < 560) { const w = Math.min(760, R - L); rw = w + 'px'; if (vw / 2 - w / 2 < L) x = Math.max(0, L + w / 2 - vw / 2); }   /* 가로 휴대폰: 줄이지 않고 너비를 채팅창 옆 남은 칸에 맞춤 */
+    if (vh < 560) { const w = R - L - 80 >= 520 ? Math.min(600, R - L - 80) : Math.min(600, R - L - 12); rw = w + 'px'; x = (L + R) / 2 - vw / 2; }   /* 판은 520px 아래로 안 줄임 (좁으면 양옆 자리 대신 판) */   /* 가로 휴대폰: 채팅창 옆 남은 칸 가운데, 양옆에 캐릭터 설 자리를 남김 */
     else if (vw / 2 - w0 * base / 2 < L) {
       const h0 = m.offsetHeight, zA = Math.min(base, (R - L) / w0), zB = Math.min(base, (c.top - 16) / h0, (vw - 16) / w0);   /* 옆으로(A) · 채팅창 위로(B, 세로 태블릿) 중 더 크게 보이는 쪽 */
       if (zB > zA) { z = Math.max(.75, zB); y = Math.min(0, c.top - 8 - h0 * z / 2 - vh / 2); }
