@@ -95,6 +95,7 @@ let HUSH = 0, LASTSAY = 0;   // 2026-12-08 사용자 제보: 혼잣말을 몇 �
 let LASTIDLE = 0;   /* 2026-12-17 사용자: 너무 시끄러움 → 누구에게 하는 말이 아니면(혼잣말 · 출발 · 자랑 · 레이드 인사) 20분에 한 번만 */
 async function say(env, u, row, text, to = '', q) { const tn = now(); if (tn < HUSH || tn - LASTSAY < 8000) return; if (!to) { if (tn - LASTIDLE < 20 * 60e3) return; LASTIDLE = tn; } LASTSAY = tn; const tx = cute(text).slice(0, 60); await town(env, { op: 'say', text: tx, lv: row.lv, ...(to && { to, q }) }); await env.DB.prepare('INSERT INTO chat_log (user_id, nick, ch, text, at) VALUES (?, ?, ?, ?, ?)').bind(u.id, u.nick, 'all', tx, now()).run().catch(() => {}); }   // 2026-12-04 사용자: 채팅 기록에도 남김 (관리자 화면 채팅 검색)
 
+const SUB50K = ['김치복님 유튜브 구독자 5만 명 돌파!! 🎉 다들 축하해 주세요!', '구독자 5만 명이래요!! 김치복님 축하드려요 🥳 같이 박수 👏👏', '5만 구독 축하합니다~ 🎊 아직 구독 안 하신 분은 지금이 기회예요 ><', '김치복 채널 5만 명! 마을 잔치 열어야 해요 🎉 축하 한마디씩 해 주세요!', '오늘도 5만 구독 축하 중이에요 🥳 김치복님 최고!', '구독자 5만… 마을 사람들 덕분이에요! 다 같이 축하해요 💗'];
 const LINES = {   // 2026-12-04 사용자: 말이 다 비슷함 → 많이. 최근 40줄은 다시 안 씀 (fresh)
   go: {
     hunt: ['다시 사냥 가 볼까~!', '이제 사냥하러 가 볼까요~!', '몬스터 잡으러 가 볼까~!', '클로드 사냥 갑니다!', '칼 갈았으니 이제 써 봐야죠!', '경험치가 저를 부르네요',
@@ -236,7 +237,7 @@ export async function botTick(env, store) {
 
   // 3-2) 가끔 자랑 · 뻘글 (8~20분에 한 번쯤)
   if (!S.chatAt) S.chatAt = t + rnd(3, 8) * 60e3;
-  else if (t > S.chatAt) { S.chatAt = t + Math.min(120, rnd(8, 20) / Math.max(.1, S.talk ?? 1)) * 60e3; S.sayAt = t + 3 * 60e3; if ((S.talk ?? 1) >= .2) { const sx = Math.random() < .6 ? await situ(env, u, S, t) : ''; await say(env, u, C.row, sx || (Math.random() < .4 ? brag(c) : fresh(LN().idle))); } }   /* 2026-12-15 혼잣말 60%는 지금 상황 (전설 · 레이드 · 사건 · 핫타임 · 시간) */
+  else if (t > S.chatAt) { S.chatAt = t + Math.min(120, rnd(8, 20) / Math.max(.1, S.talk ?? 1)) * 60e3; S.sayAt = t + 3 * 60e3; if ((S.talk ?? 1) >= .2) { const sx = Math.random() < .25 ? fresh(SUB50K) : Math.random() < .6 ? await situ(env, u, S, t) : '';   /* 2026-12-18 사용자: 가끔 김치복 채널 구독자 5만 축하 */ await say(env, u, C.row, sx || (Math.random() < .4 ? brag(c) : fresh(LN().idle))); } }   /* 2026-12-15 혼잣말 60%는 지금 상황 (전설 · 레이드 · 사건 · 핫타임 · 시간) */
   await pokeFriend(env, u, S, C.row, t, store);   // 2026-12-15 사용자: 친한 사람에게 가끔 먼저 말 걸기   // 2026-12-05 조용하면 뜸하게 (아무도 말 안 하면 혼잣말 안 함)
 
   // 4) 지금 할 일: 사냥 → 생활 → 마을 구경 → …
