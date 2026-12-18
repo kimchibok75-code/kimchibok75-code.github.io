@@ -2707,7 +2707,11 @@ body.bingoing .raidbox { width: min(220px, calc(40% - 12px)); }
 .bgpanel { --bgc: max(44px, min(96px, calc((100vh - 70px - 16px - 112px - 190px - 32px - 64px) / 5 - 8px))); }   /* 2026-12-13 경주 칸만큼 빙고판을 줄임 (남은 높이 ÷ 5) */
 .bgpanel .bg-board { grid-template-columns: repeat(5, var(--bgc)); gap: 8px; }
 .bgpanel .bg-cell { height: var(--bgc); font-size: calc(var(--bgc) * .56);   /* 2026-12-13 사용자: PC 숫자가 작음 (.42 → .56) */ border-radius: 14px; border-width: 2.5px; }
-.bg-cell { padding: 0; white-space: nowrap; word-break: keep-all; overflow: hidden; min-width: 0; letter-spacing: -.02em; }   /* 2026-12-13 휴대폰에서 두 자리 숫자가 세로로 깨지던 것 */
+.bg-cell { padding: 0; white-space: nowrap; word-break: keep-all; overflow: hidden; min-width: 0; letter-spacing: -.02em; }
+@media (min-width: 761px) {   /* 2026-12-19 사용자: 세로 태블릿(768×1024)에서 칸이 좁고 길어 숫자가 잘림 → 칸 높이 · 숫자 크기를 칸 너비로도 제한 */
+  .bgpanel .bg-me .bg-board { container-type: inline-size; }
+  .bgpanel .bg-me .bg-cell { height: min(var(--bgc), calc((100cqw - 32px) / 5 * 1.05)); font-size: min(calc(var(--bgc) * .56), calc((100cqw - 32px) / 5 * .44)); }
+}   /* 2026-12-13 휴대폰에서 두 자리 숫자가 세로로 깨지던 것 */
 .bgpanel .bg-cell.on::after { inset: 9px; border-width: 5px; }
 .bgpanel .bg-go { width: 150px; font-size: 34px; border-radius: 18px; } .bgpanel .bg-go.done { font-size: 24px; }
 .bgpanel > .bg-rank { width: 260px; max-height: calc(100% - 80px); top: 70px; padding: 10px 12px; }
