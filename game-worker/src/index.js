@@ -1356,7 +1356,8 @@ const GAME = {
   },
   // 2026-12-12 사용자: 미니 게임 센터에서 누구나 빙고 레이스 · 넘버 러시를 엶 (2분 모집 · 5명 이상이면 시작 · 끝나고 1분 뒤부터 다시). 진행은 김치복 캐릭터 (관리자 열기와 같음)
   async '/api/mini/open'(c, b, at, out, env, user) {
-    const g = b.g === 'nr' ? 'nr' : b.g === 'jump' ? 'jump' : b.g === 'rps' ? 'rps' : 'bingo';   /* 2026-12-19 역전! 가위바위보 */   // 2026-12-13 점프 레이스도
+    const g = b.g === 'nr' ? 'nr' : b.g === 'jump' ? 'jump' : b.g === 'rps' ? 'rps' : 'bingo';
+    if (g === 'rps' && !b._local) fail(400, '아직 준비 중인 게임이에요');   /* 2026-12-19 사용자: 역전! 가위바위보는 관리자 화면에서만 열기 (공개 전) */   /* 2026-12-19 역전! 가위바위보 */   // 2026-12-13 점프 레이스도
     if (b._mo) return { mini: b._mo, log: ['mini', g] };   // 저장이 겹쳐 다시 불려도 두 번 열지 않게
     {   // 2026-12-12 사용자: 빙고 레이스 · 넘버 러시 · 점프 레이스 중 하나가 모집 · 진행 중이면 다른 것도 못 열고, 1분 쉬는 시간도 같이
       const ST = { bingo: [quizDO, 'quiz', '빙고 레이스'], nr: [nrDO, 'nr', '넘버 러시'], jump: [jumpDO, 'jump', '점프 레이스'], rps: [rpsDO, 'rps', '역전! 가위바위보'] };
@@ -1375,7 +1376,7 @@ const GAME = {
     const j = await res.json(); if (!res.ok) fail(400, j.error || '열 수 없어요');
     await toRooms(env, { act: g === 'nr' ? 'nrush' : g, start: j.start, pub: 1, by: user.nick });   /* rps는 act 'rps' */
     b._mo = { g, start: j.start };
-    if (g === 'rps' && b._local) await rpsTestNpc(env, j.start);   /* 테스트 서버만 가상 참가자 10명 */
+    if (g === 'rps' && b._local) await rpsTestNpc(env, j.start);   /* (누구나 열기는 테스트 서버에서만 — 위에서 막음) */   /* 테스트 서버만 가상 참가자 10명 */
     return { mini: b._mo, log: ['mini', g] };
   },
   async '/api/rps/join'(c, b, at, out, env, user) {   // 2026-12-19 ✊ 역전! 가위바위보 신청 (시작하면 화면이 데려감)

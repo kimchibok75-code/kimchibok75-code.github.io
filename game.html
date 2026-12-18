@@ -18626,7 +18626,7 @@ function miniSheet(b, keep) {
     body: `<div class="mg2-h">🧍 개인 <small>혼자 언제든</small></div>
       <div class="mg2 surv"><span class="mg2-ic">⚔️</span><div class="mg2-tx"><b>치복 서바이버즈 <i class="mg2-t">테스트</i></b><small>몰려오는 몬스터를 피해 15분 버티고 최종 보스를 쓰러뜨려요. 공격은 저절로, 무기 12종 · 패시브 13종 · 진화</small><em>맵 8곳 · 캐릭터 8명 · 난이도 3단계 · 랭킹</em></div>${bbtn('surv', '시작', '', { main: true })}</div>
       <div class="mg2-h">👥 단체 <small>2분 모집 · ${MINI_PUB.min}명 이상이면 시작 · 🟡 이벤트 코인 1위 = 참가자 수 × 2, 꼴찌 2개</small></div>
-      ${miniCard('bingo')}${miniCard('nr')}${miniCard('jump')}${miniCard('rps')}`,
+      ${miniCard('bingo')}${miniCard('nr')}${miniCard('jump')}`,   /* 2026-12-19 사용자: 역전! 가위바위보는 아직 관리자 화면에서만 (미니 게임 센터에 안 올림) */
     /* 2026-12-13 사용자: 서바이버즈 시작 버튼이 창 아래에 고정돼 다른 카드를 가렸음 → 서바이버즈 카드 안으로 */ }, a => { if (a === 'surv') survGo(); if (a?.startsWith?.('mo:')) miniOpen(a.slice(3)); }, keep);
 }
 async function miniOpen(g) {
