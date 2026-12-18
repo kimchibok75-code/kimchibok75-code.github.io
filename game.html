@@ -620,6 +620,9 @@ body.nrushing #chat, body.nrushing #feed { z-index: 9; } body.nrushing #feed li:
 .rs-si { width: 32px; height: 32px; object-fit: contain; } .rs-star { color: #b0872e; font-size: 22px; font-weight: 900; } .rs-ok { position: absolute; right: -5px; top: -5px; font-style: normal; font-size: 10px; background: #5d8f48; color: #fff; border-radius: 50%; width: 16px; height: 16px; display: grid; place-items: center; }   /* 2026-11-27 사용자: 현황 막대가 1초마다 새로 그려져서 등장 애니메이션이 계속 깜빡였음 → 없앰 */
 @keyframes rsBlink { 50% { box-shadow: 0 0 0 3px rgba(216,161,51,.25); } }
 .rs-tm { display: grid; } .rs-tm small { font-size: 12px; color: var(--ink-soft); } .rs-tm b { font-size: 16px; white-space: nowrap; }
+@media (min-width: 761px) {   /* 2026-12-19 사용자: 제작 현황 최대 8칸 → 칸이 조금 줄어 '모두 완성까지' 글자가 밀려나지 않게 */
+  .rs-tg { gap: 16px; } .rs-h, .rs-tm { flex: none; } .rs-slots { flex: 0 1 auto; min-width: 0; gap: 6px; } .rs-slot { flex: 0 1 44px; min-width: 30px; width: auto; height: auto; aspect-ratio: 1; } .rs-slot .rs-si { width: 70%; height: 70%; }
+}
 .rs-claim { flex: none; min-width: 220px; border: 0; border-radius: 10px; padding: 12px 18px; background: #567f43; color: #fff; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; } .rs-claim:disabled { background: #dde3d6; color: #8b8f86; cursor: default; }
 .rs-list { list-style: none; margin: 10px 0 0; padding: 10px 0 0; border-top: 1px solid #d3dbc9; display: grid; gap: 6px; max-height: 160px; overflow-y: auto; }
 .rs-list li { display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 10px; background: #fff; font-size: 14px; } .rs-list li b { white-space: nowrap; } .rs-li { width: 24px; height: 24px; object-fit: contain; }
