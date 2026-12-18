@@ -5,7 +5,7 @@
 // - 보상은 끝난 뒤 각자 /api/bingo/claim 으로 받음 (여기서는 순위만 기억)
 import { DurableObject } from 'cloudflare:workers';
 import { toRooms } from './town.js';
-import { BINGO, bingoCallAt, bingoLastAt, bingoLines, bingoNeed, MINI_PUB } from '../../assets/js/game-rules.js';
+import { BINGO, bingoCallAt, bingoLastAt, bingoLines, bingoNeed, MINI_PUB, MINI_ADM_REC } from '../../assets/js/game-rules.js';
 
 const now = () => Date.now();
 const J = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json' } });
@@ -31,7 +31,7 @@ export class Quiz extends DurableObject {
       const b = await req.json().catch(() => ({}));
       if (b.pub && R?.done && t < (R.doneAt || 0) + MINI_PUB.cd) return J({ error: `${Math.ceil(((R.doneAt || 0) + MINI_PUB.cd - t) / 1000)}초 뒤에 다시 열 수 있어요` }, 400);   // 2026-12-12 누구나 여는 것: 끝나고 1분 뒤부터
       const opensAt = Number(b.opensAt) || 0;
-      const start = (opensAt || t) + BINGO.recruit;
+      const start = (opensAt || t) + (b.pub || opensAt ? BINGO.recruit : MINI_ADM_REC);   /* 2026-12-19 관리자가 연 것은 30초 */
       if (opensAt && (start <= t || opensAt > t + 5 * 60e3)) return J({ error: '자동 빙고 모집 시간이 아니에요' }, 409);
       this.r = { start, opensAt, need: bingoNeed(b.need), seq: nums().slice(0, BINGO.maxCalls), host: b.host || null, players: {}, ci: -1, wins: [], endAt: 0, done: false, pub: b.pub ? 1 : 0, by: b.pub ? String(b.by || '').slice(0, 12) : '' };
       await this.keep();

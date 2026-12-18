@@ -5,7 +5,7 @@
 // - 고르지 않으면 안정 카드(10라운드는 점수 확정). 직접 고른 라운드 수(dir)가 NR.direct 넘어야 보상 (/api/nrush/claim)
 import { DurableObject } from 'cloudflare:workers';
 import { toRooms } from './town.js';
-import { MINI_PUB, NR, BINGO, nrCanFate, nrDraw, nrRevive, nrRanks, nrFinalOrder, nrShowSec, nrFinalSec } from '../../assets/js/game-rules.js';
+import { MINI_PUB, MINI_ADM_REC, NR, BINGO, nrCanFate, nrDraw, nrRevive, nrRanks, nrFinalOrder, nrShowSec, nrFinalSec } from '../../assets/js/game-rules.js';
 
 const now = () => Date.now();
 const J = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json' } });
@@ -28,7 +28,7 @@ export class NumRush extends DurableObject {
       if (R && !R.done) return J({ error: '이미 넘버 러시가 진행 중이에요' }, 400);
       const fb = await req.json().catch(() => ({}));
       if (fb.pub && R?.done && t < (R.doneAt || 0) + MINI_PUB.cd) return J({ error: `${Math.ceil(((R.doneAt || 0) + MINI_PUB.cd - t) / 1000)}초 뒤에 다시 열 수 있어요` }, 400);   // 2026-12-12 누구나 여는 것: 끝나고 1분 뒤부터
-      this.r = { pub: fb.pub ? 1 : 0, by: fb.pub ? String(fb.by || '').slice(0, 12) : '', host: fb.host || null, start: t + NR.recruit, at: t + NR.recruit, players: {}, order: 0, round: 0, ph: 'wait', pEnd: 0, sAt: 0, res: null, fin: null, done: false };
+      this.r = { pub: fb.pub ? 1 : 0, by: fb.pub ? String(fb.by || '').slice(0, 12) : '', host: fb.host || null, start: t + (fb.pub ? NR.recruit : MINI_ADM_REC), at: t + (fb.pub ? NR.recruit : MINI_ADM_REC), players: {}, order: 0, round: 0, ph: 'wait', pEnd: 0, sAt: 0, res: null, fin: null, done: false };
       await this.keep(); await this.ctx.storage.setAlarm(this.r.at);
       return J({ start: this.r.start });
     }

@@ -9354,7 +9354,7 @@ async function bgCheck() {
   if (!j.open || j.open <= j.now + 1500 || BGQ.asked === j.open) return;
   BGQ.asked = j.open; BGQ.open = j.open; BGQ.joined = j.joined || 0;
   if (j.pub) { if (BGQ.ann !== j.open) { BGQ.ann = j.open; miniAnn('bingo', j.by); } if (!mgpPop()) { sfx('click'); return bgChip(); } sfx('alarm'); bgChip(); return bgSheet(); }   // 2026-12-13 누가 연 것도 팝업 (받지 않기면 채팅 안내 + 위쪽 칩만)
-  sfx('alarm'); sysMsg('🎱 빙고 레이스 모집 중! 2분 안에 참여하세요'); bgChip(); bgSheet();
+  sfx('alarm'); sysMsg(`🎱 빙고 레이스 모집 중! ${Math.max(1, Math.round((j.open - j.now) / 1000))}초 안에 참여하세요`); bgChip(); bgSheet();
 }
 // 2026-11-27 레이스 로고 · 시작 · 끝 그림을 화면 가운데에 차례로 (누르기는 통과)
 const RACE_IMG = { bingo: 'assets/img/town/race-bingo.webp', jump: 'assets/img/town/race-jump.webp', start: 'assets/img/town/race-start.webp', end: 'assets/img/town/race-end.webp' };
@@ -9694,7 +9694,7 @@ async function nrCheck() {
   if (!j.open || j.open <= j.now + 1500 || NRQ.asked === j.open) return;
   NRQ.asked = j.open; NRQ.open = j.open; NRQ.joined = j.joined || 0;
   if (j.pub) { if (NRQ.ann !== j.open) { NRQ.ann = j.open; miniAnn('nr', j.by); } if (!mgpPop()) { sfx('click'); return nrChip(); } sfx('alarm'); nrChip(); return nrSheet(); }   // 2026-12-13 누가 연 것도 팝업
-  sfx('alarm'); sysMsg('🔢 넘버 러시 모집 중! 2분 안에 참여하세요'); nrChip(); nrSheet();
+  sfx('alarm'); sysMsg(`🔢 넘버 러시 모집 중! ${Math.max(1, Math.round(((j.at || j.open) - j.now) / 1000))}초 안에 참여하세요`); nrChip(); nrSheet();
 }
 function nrSheet() {
   const start = NRQ.open; if (!start || RDX()) return;
@@ -10103,7 +10103,7 @@ async function jpCheck() {
   if (!j.open || j.open <= j.now + 1500 || JPQ.asked === j.open) return;
   JPQ.asked = j.open; JPQ.open = j.open; JPQ.joined = j.joined || 0;
   if (j.pub) { if (JPQ.ann !== j.open) { JPQ.ann = j.open; miniAnn('jump', j.by); } if (!mgpPop()) { sfx('click'); return jpChip(); } sfx('alarm'); jpChip(); return jpSheet(); }   // 2026-12-13 미니 게임 센터에서 누가 연 것
-  sfx('alarm'); sysMsg('🦘 점프 레이스 모집 중! 2분 안에 참여하세요'); jpChip(); jpSheet();
+  sfx('alarm'); sysMsg(`🦘 점프 레이스 모집 중! ${Math.max(1, Math.round((j.open - j.now) / 1000))}초 안에 참여하세요`); jpChip(); jpSheet();
 }
 function jpSheet() {
   racePre();
@@ -26362,9 +26362,9 @@ const ADM_VIEW = {
         <div class="adm-cols"><div class="adm-card"><h4 class="adm-h">📺 방송 보너스 ${itip('방송 연결이 안 될 때나 이벤트용.\n켜는 동안 마을 모두 경험치·골드 2배.')}</h4><div class="adm-acts"><button class="mini" data-x="live:60">1시간</button><button class="mini" data-x="live:180">3시간</button><button class="mini" data-x="live:0">끄기</button></div></div>
           <div class="adm-card"><h4 class="adm-h">⚔️ 레이드 지금 열기 ${itip('이벤트용. 2분 모집 창이 마을 모두에게 떠요.')}</h4><div class="adm-acts"><button class="mini" data-x="raid:0">🐉 드래곤</button><button class="mini" data-x="raid:1">👹 오우거</button><button class="mini" data-x="raid:2">☠️ 서리 해골 군주</button></div>${DEVB() ? `<div class="adm-acts"><button class="mini main" data-x="rgo:0">⚡ 드래곤 바로 시작</button><button class="mini main" data-x="rgo:1">⚡ 오우거 바로 시작</button><button class="mini main" data-x="rgo:2">⚡ 서리 해골 군주 바로 시작</button>${TEST_SRV ? '<button class="mini main" data-x="rgo:3">🪞 거울 마녀 바로 시작 (개발)</button>' : ''}</div><small class="muted">바로 시작 = 열기 + 내가 참여 + 3초 뒤 시작 (개발자만)</small>` : ''}</div>
           ${DEVB() ? `<div class="adm-card"><h4 class="adm-h">🛑 레이드 강제 종료 ${itip('개발자(테스트 계정)만 보여요. 모집 중이거나 진행 중인 레이드를 바로 끝내요. 실패로 처리돼서 아무도 보상을 못 받아요.')}</h4><div class="adm-acts"><button class="mini" data-x="raidend">🛑 지금 끝내기</button></div></div>` : ''}
-          <div class="adm-card"><h4 class="adm-h">🎱 빙고 레이스 지금 열기 ${itip('2분 모집 창이 마을 모두에게 떠요. 참여한 사람은 빙고 레이스 맵으로 가서 숫자판으로 빙고를 해요. 무대에는 김치복 캐릭터가 서서 숫자를 불러요.')}</h4><div class="adm-acts"><button class="mini" data-x="bingo">🎱 빙고 레이스 열기</button><button class="mini" data-x="bingo3" title="세 줄을 채우고 3빙고를 외쳐야 이겨요">🎱 3빙고 레이스 열기</button><button class="mini" data-x="mstop:bingo" title="모집 중이거나 진행 중인 빙고 레이스를 바로 끝내요 (보상 없음)">🛑 끝내기</button><button class="mini main" data-x="bgnow" title="열린 모집이 없으면 열고 → 나도 참가 → 모집을 건너뛰어 3초 뒤 시작 (사람 수 상관없이)">⚡ 바로 시작</button></div></div>
-          <div class="adm-card"><h4 class="adm-h">🦘 점프 레이스 지금 열기 ${itip('2분 모집 창이 마을 모두에게 떠요. 참여한 사람은 옆모습 점프 레이스에서 다 같이 맨 위까지 올라가는 경주를 해요. 보상은 칭호 · 뱃지.')}</h4><div class="adm-acts"><button class="mini" data-x="jumpopen">🦘 점프 레이스 열기</button><button class="mini" data-x="mstop:jump" title="모집 중이거나 진행 중인 점프 레이스를 바로 끝내요 (보상 없음)">🛑 끝내기</button>${DEVB() ? '<button class="mini" data-x="jumpnow" title="모집을 건너뛰고 3초 뒤 시작 (개발자)">⚡ 바로 시작</button>' : ''}</div></div>
-          <div class="adm-card"><h4 class="adm-h">🔢 넘버 러시 지금 열기 ${itip('2분 모집 창이 마을 모두에게 떠요. 10라운드 동안 안정 · 모험 · 운명 카드를 골라 점수를 키우는 게임. 보상은 빙고 · 점프와 같은 이벤트 코인.')}</h4><div class="adm-acts"><button class="mini" data-x="nropen">🔢 넘버 러시 열기</button><button class="mini" data-x="mstop:nr" title="모집 중이거나 진행 중인 넘버 러시를 바로 끝내요 (보상 없음)">🛑 끝내기</button>${DEVB() ? '<button class="mini" data-x="nrnow" title="모집을 건너뛰고 3초 뒤 시작 (개발자)">⚡ 바로 시작</button>' : ''}</div></div>
+          <div class="adm-card"><h4 class="adm-h">🎱 빙고 레이스 지금 열기 ${itip('30초 모집 창이 마을 모두에게 떠요. 참여한 사람은 빙고 레이스 맵으로 가서 숫자판으로 빙고를 해요. 무대에는 김치복 캐릭터가 서서 숫자를 불러요.')}</h4><div class="adm-acts"><button class="mini" data-x="bingo">🎱 빙고 레이스 열기</button><button class="mini" data-x="bingo3" title="세 줄을 채우고 3빙고를 외쳐야 이겨요">🎱 3빙고 레이스 열기</button><button class="mini" data-x="mstop:bingo" title="모집 중이거나 진행 중인 빙고 레이스를 바로 끝내요 (보상 없음)">🛑 끝내기</button><button class="mini main" data-x="bgnow" title="열린 모집이 없으면 열고 → 나도 참가 → 모집을 건너뛰어 3초 뒤 시작 (사람 수 상관없이)">⚡ 바로 시작</button></div></div>
+          <div class="adm-card"><h4 class="adm-h">🦘 점프 레이스 지금 열기 ${itip('30초 모집 창이 마을 모두에게 떠요. 참여한 사람은 옆모습 점프 레이스에서 다 같이 맨 위까지 올라가는 경주를 해요. 보상은 칭호 · 뱃지.')}</h4><div class="adm-acts"><button class="mini" data-x="jumpopen">🦘 점프 레이스 열기</button><button class="mini" data-x="mstop:jump" title="모집 중이거나 진행 중인 점프 레이스를 바로 끝내요 (보상 없음)">🛑 끝내기</button>${DEVB() ? '<button class="mini" data-x="jumpnow" title="모집을 건너뛰고 3초 뒤 시작 (개발자)">⚡ 바로 시작</button>' : ''}</div></div>
+          <div class="adm-card"><h4 class="adm-h">🔢 넘버 러시 지금 열기 ${itip('30초 모집 창이 마을 모두에게 떠요. 10라운드 동안 안정 · 모험 · 운명 카드를 골라 점수를 키우는 게임. 보상은 빙고 · 점프와 같은 이벤트 코인.')}</h4><div class="adm-acts"><button class="mini" data-x="nropen">🔢 넘버 러시 열기</button><button class="mini" data-x="mstop:nr" title="모집 중이거나 진행 중인 넘버 러시를 바로 끝내요 (보상 없음)">🛑 끝내기</button>${DEVB() ? '<button class="mini" data-x="nrnow" title="모집을 건너뛰고 3초 뒤 시작 (개발자)">⚡ 바로 시작</button>' : ''}</div></div>
           <div class="adm-card"><h4 class="adm-h">🎖️ 개발자 전직하기 ${itip('관리자만 · 비용 · 조건 · 연출 없이 바로 전직 (Lv.100 스킬 해금, 계열 클래스로). 준비 중인 직업(래피드슈터)도 여기서.')}</h4><div class="adm-acts">${Object.keys(JOBS).map(j => `<button class="mini" data-x="jobdev:${j}">${JOBS[j].i} ${JOBS[j].n}${jobOf(me) === j ? ' ✔' : ''}</button>`).join('')}</div></div>
           <div class="adm-card"><h4 class="adm-h">🎖️ 전직 할인 이벤트 ${itip('켜면 끌 때까지 전직 비용(이미 해 본 직업으로 돌아갈 때) ' + JOB_SALE.pct + '% 할인. 켜고 끌 때 마을에 공지가 떠요.')}</h4><div class="adm-acts"><button class="mini${jobSaleOn() ? ' on' : ''}" data-x="jobsale">${jobSaleOn() ? '🟢 할인 중 · 끄기' : '켜기 (' + JOB_SALE.pct + '% 할인)'}</button></div></div>
           <div class="adm-card"><h4 class="adm-h">💰 분수 도둑 사건 ${itip('켜면 분수 잭팟이 \'도둑 사건\'으로 바뀌어요 (훔치기 / 정직하게 살기 → 목격자 → 감옥). 끄면 예전처럼 잭팟 골드를 바로 받아요.')}</h4><div class="adm-acts"><button class="mini${ADM.ov?.heist ? ' on' : ''}" data-x="heiston">${ADM.ov?.heist ? '🟢 켜짐 · 끄기' : '꺼짐 · 켜기'}</button></div></div>
@@ -26392,7 +26392,7 @@ const ADM_VIEW = {
         if (x.startsWith('live:')) { const min = +x.slice(5); await api('/api/admin/live', { min }); return toast(min ? `방송 보너스를 ${min}분 동안 켰어요 (30초 안에 반영)` : '방송 보너스를 껐어요'); }
         if (x === 'snap') { await api('/api/admin/snap-now', {}); toast('모두 사본을 만들었어요'); }
         if (x === 'jumpnow') { const j = await api('/api/jump'); if (!j.open) return toast('모집 중인 점프 레이스가 없어요. 먼저 열어 주세요'); closeModal(); return jpNow(j.open); }
-        if (x === 'nropen') { await api('/api/admin/nrush', {}); closeModal(); toast('🔢 넘버 러시 모집을 열었어요 (2분)'); NRQ.asked = 0; setTimeout(nrCheck, 600); return; }
+        if (x === 'nropen') { await api('/api/admin/nrush', {}); closeModal(); toast('🔢 넘버 러시 모집을 열었어요 (30초)'); NRQ.asked = 0; setTimeout(nrCheck, 600); return; }
         if (x === 'nrnow') {   // 2026-12-11 사용자: 열린 판이 없어도 바로 — 없으면 열고 → 나를 넣고 → 3초 뒤 시작
           let st = await api('/api/nrush'); RAIDQ.skew = st.now - Date.now();
           if (!st.open) { await api('/api/admin/nrush', {}); st = await api('/api/nrush'); }
@@ -26402,7 +26402,7 @@ const ADM_VIEW = {
           if (nrMine() !== st.open) return;
           const j = await api('/api/admin/nrush-now', {}); NRQ.at = j.at; closeModal(); toast('⚡ 3초 뒤 넘버 러시 시작'); return;
         }
-        if (x === 'jumpopen') { await api('/api/admin/jump', {}); closeModal(); toast('🦘 점프 레이스 모집을 열었어요 (2분, 모두에게 창이 떠요)'); JPQ.asked = 0; setTimeout(jpCheck, 600); return; }
+        if (x === 'jumpopen') { await api('/api/admin/jump', {}); closeModal(); toast('🦘 점프 레이스 모집을 열었어요 (30초, 모두에게 창이 떠요)'); JPQ.asked = 0; setTimeout(jpCheck, 600); return; }
         if (x.startsWith('mstop:')) {   // 2026-12-13 사용자: 미니 게임 강제 종료 (관리자)
           const g = x.slice(6); if (!(await ask(`지금 ${MINI_NM[g]}를 끝낼까요?\n모집 중이든 진행 중이든 바로 끝나고, 아무도 보상을 받지 않아요.`, { title: '🛑 게임 끝내기', ok: '끝내기', danger: true }))) return;
           await api('/api/admin/mini-stop', { g }); toast(`🛑 ${MINI_NM[g]}를 끝냈어요`); return;
@@ -26416,7 +26416,7 @@ const ADM_VIEW = {
           if (bgMine() !== st.open) return;
           const j = await api('/api/admin/bingo-now', {}); try { localStorage.setItem('cbt-bingo', String(j.start)); } catch {} BGQ.open = j.start; closeModal(); toast('⚡ 3초 뒤 빙고 레이스 시작'); bgChip(); return;
         }
-        if (x === 'bingo' || x === 'bingo3') { const need = x === 'bingo3' ? 3 : 1; await api('/api/admin/bingo', { need }); closeModal(); toast(`🎱 ${bingoName(need)} 레이스 모집을 열었어요 (2분, 모두에게 창이 떠요)`); BGQ.asked = 0; setTimeout(bgCheck, 300); }
+        if (x === 'bingo' || x === 'bingo3') { const need = x === 'bingo3' ? 3 : 1; await api('/api/admin/bingo', { need }); closeModal(); toast(`🎱 ${bingoName(need)} 레이스 모집을 열었어요 (30초, 모두에게 창이 떠요)`); BGQ.asked = 0; setTimeout(bgCheck, 300); }
         if (x === 'playtop' || x === 'playback') {   // 2026-11-22 테스트 서버: 랭킹 1위 캐릭터로 플레이 / 돌아가기
           const top = x === 'playtop';
           if (!(await ask(top ? '지금 내 캐릭터를 진짜 서버 랭킹 1위 캐릭터로 바꿀까요?\n(처음 바꿀 때 내 캐릭터는 기억해 둬요)' : '원래 내 캐릭터로 돌아갈까요?', { title: top ? '👑 랭킹 1위로 플레이' : '↩️ 내 캐릭터로', ok: top ? '바꾸기' : '돌아가기' }))) return;

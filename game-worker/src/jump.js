@@ -5,7 +5,7 @@
 //   자리 {t:'p'}: 한꺼번에 너무 높이 오르면(순간이동) 무시 · 완주 {t:'goal'}: 맨 위 근처까지 실제로 올라왔고 시작 뒤 JUMPMAP.minClear초가 지났을 때만
 // - 보상(칭호 · 뱃지)은 끝난 뒤 각자 /api/jump/claim (여기서는 순위 · 최고 높이만 기억)
 import { DurableObject } from 'cloudflare:workers';
-import { JUMPMAP, jumpMap, MINI_PUB } from '../../assets/js/game-rules.js';
+import { JUMPMAP, jumpMap, MINI_PUB, MINI_ADM_REC } from '../../assets/js/game-rules.js';
 import { toRooms } from './town.js';
 
 const now = () => Date.now();
@@ -27,7 +27,7 @@ export class Jump extends DurableObject {
       if (R && !R.done) return J({ error: '이미 점프 레이스가 진행 중이에요' }, 400);
       const b = await req.json().catch(() => ({}));
       if (b.pub && R?.done && t < (R.doneAt || 0) + MINI_PUB.cd) return J({ error: `${Math.ceil(((R.doneAt || 0) + MINI_PUB.cd - t) / 1000)}초 뒤에 다시 열 수 있어요` }, 400);   // 2026-12-13 누구나 여는 것: 끝나고 1분 뒤부터
-      const start = t + JUMPMAP.recruit;
+      const start = t + (b.pub ? JUMPMAP.recruit : MINI_ADM_REC);   /* 2026-12-19 관리자가 연 것은 30초 */
       this.r = { start, endAt: start + JUMPMAP.time * 1000, seed: 1 + Math.floor(Math.random() * 2e9), players: {}, wins: [], done: false, rv: 0, pub: b.pub ? 1 : 0, by: b.pub ? String(b.by || '').slice(0, 12) : '' };
       await this.keep(); await this.ctx.storage.setAlarm(start);
       return J({ start, seed: this.r.seed });

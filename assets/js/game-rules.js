@@ -2738,6 +2738,7 @@ export const nrFinalSec = groups => groups.reduce((a, g) => a + (g.length > 1 ? 
 // 신청 min명 이상이면 시작, 모자라면 취소. 모집이 끝나거나(취소 포함) 게임이 끝나고 cd 뒤부터 다시 열 수 있음
 // 보상 = 이벤트 코인 1위 = 참가자 수 × 2, 한 등수마다 2개씩 적게, 꼴찌 2개 (빙고를 못 한 사람도 2개) — 2026-12-12 사용자: 5명 10~2개 · 13명 26~2개
 export const MINI_PUB = { min: 5, cd: 60e3 };
+export const MINI_ADM_REC = 30e3;   // 2026-12-19 사용자: 관리자(개발자)가 여는 미니 게임은 모집 30초 (누구나 여는 것은 2분 그대로)
 export const pubCoin = (rank, n) => 2 * (rank > 0 ? Math.max(1, (n | 0) - rank + 1) : 1);
 export const nrCoins = rank => (rank > 0 ? RACE_RANK_COIN[rank - 1] ?? 5 : 0);   // 빙고 · 점프와 같음
 
