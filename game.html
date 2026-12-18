@@ -20738,7 +20738,7 @@ function lifeGuide(tab = LG.tab, keep) {
       return `<div class="bs-sec">${K.i} ${K.n} <small>지금 Lv.${i + 1} · ${k === 'axe' ? '벌목소' : '채석장'}에서 올려요</small></div><table class="ruletable lg-tb"><tbody><tr><td>Lv</td><td>필요 Lv</td><td>값</td><td>속도</td><td>희귀</td></tr>${toolsOf(k).map((t, q) => `<tr${q === i ? ' class="on"' : ''}><td>${t.tier}</td><td>${t.min}</td><td>${t.gold ? `🪙 ${fmtN(t.gold)}${t.qty ? `<br><small>+ ${toolMatTxt(t, ' · ')}</small>` : ''}` : '기본'}${toolLocked(t) ? '<br><small>🔒 제작 업데이트 후</small>' : ''}</td><td>+${t.spd}%</td><td>+${t.rare}%</td></tr>`).join('')}</tbody></table>`; }).join('')
       + `<p class="muted"><b>속도</b>는 나무 · 바위를 캐는 시간에만 들어가요 (걷는 시간 · 다시 자라는 시간은 그대로). <b>희귀</b>는 희귀 나무 · 광맥이 나올 확률을 그만큼 상대적으로 올려요. 주괴는 다음 업데이트(공방 · 세공소)에서 만들 수 있어요. 낚싯대 · 미끼 · 호미 · 비료는 예전처럼 낚시점 · 텃밭 창고에서.</p>`,
     craft: () => `<p class="muted">🪚 공방(벌목소 옆)은 목재 · 가죽 · 천 가공, 💎 세공소는 광석 · 보석 가공과 장신구를 만들어요. 제작 숙련도는 따로 없고 <b>생활 레벨</b>을 그대로 써요 (공방 = 벌목, 세공소 = 채광).</p>
-      ${lgRow('📋', '대기열', `공방 · 세공소가 같이 쓰는 <b>${CRAFT_C.queue}칸</b> (통합 생활 Lv.175부터 ${CRAFT_C.queue175}칸). 가공은 주문마다 1~${CRAFT_C.procMax}개 · 장신구는 1~${CRAFT_C.qtyMax}개, 한 번에 하나씩 차례로 만들어요. 가공 10초, 장신구 30~60초. 주문할 때 재료 · 골드를 먼저 내고, 시작 전 주문만 취소(그대로 돌려받음)할 수 있어요. 접속을 끊어도 시간이 지나면 만들어져요.`)}
+      ${lgRow('📋', '대기열', `공방 · 세공소 · 레스토랑마다 따로 <b>${CRAFT_C.queue}칸</b>, 그 건물 제작 레벨 20마다 1칸 늘어 Lv.100이면 <b>8칸</b>. 가공은 주문마다 1~${CRAFT_C.procMax}개 · 장신구는 1~${CRAFT_C.qtyMax}개, 한 번에 하나씩 차례로 만들어요. 가공 10초, 장신구 30~60초. 주문할 때 재료 · 골드를 먼저 내고, 시작 전 주문만 취소(그대로 돌려받음)할 수 있어요. 접속을 끊어도 시간이 지나면 만들어져요.`)}
       ${lgRow('✨', '품질 (장신구만)', `조잡함 · 보통 · 우수함 · 뛰어남 · 걸작 · 전설 6단계. 생활 레벨이 높을수록 좋은 품질이 잘 나와요 (실패 없음). 품질이 높으면 옵션 개수 · 기준 가치 · 경매장 마진 상한이 커져요. 결과는 주문할 때 정해져서 다시 접속해도 바뀌지 않아요.`)}
       ${lgRow('💍', '장신구 칸', `반지 2 · 목걸이 1 · 귀걸이 1 · 팔찌 2 = 6칸. 옵션 기간은 🔧 연장 도구(세공소 가공 · 분해하면 가끔)로 7일씩 늘려요 (비싼 장신구일수록 도구가 많이 들어요, 최대 28일). 같은 옵션은 모두 더해서 그대로 (상한 없음). 전투 옵션은 일반 사냥 · 레이드 · 황금 던전, 생활 옵션은 그 생활에.`)}
       ${lgRow('🔨', '분해', `가방 · 보관함의 장신구만 (장착 · 매물은 안 돼요). 넣은 재료의 ${Math.round(CRAFT_C.salvage * 100)}% (적으면 0), 제작비 · 품질 · 옵션은 돌려받지 않아요.`)}
@@ -21235,6 +21235,7 @@ const CF = { q: '', can: false, sc: {}, mdet: false, foc: null, acc: { part: 'al
 const SLOT_NM = { ring: '반지', neck: '목걸이', ear: '귀걸이', brace: '팔찌' }, ACC_FOCUS = { balanced: '균형형', combat: '전투형', life: '생활형' };
 const nf = v => Math.round(v || 0).toLocaleString(), man = v => (v >= 1e8 ? `${+(v / 1e8).toFixed(v % 1e8 ? 1 : 0)}억` : v >= 1e4 ? `${+(v / 1e4).toFixed(v % 1e4 && v < 1e5 ? 1 : 0)}만` : nf(v)), hhmm = t => { const d = new Date(t); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 const cfMax = r => Math.max(0, Math.min(qtyMaxOf(r), ...orderNeed(me, r, 1).map(q => (q.need ? Math.floor(q.have / q.need) : 1e9))));
+const cfCanN = r => Math.max(0, Math.min(...orderNeed(me, r, 1).map(q => (q.need ? Math.floor(q.have / q.need) : 1e9))));   /* 2026-12-19 사용자: 목록 칸에 '24 제작 가능' (주문 최대 1000으로 자르지 않은 실제 수) */
 const foodFxHtml = F => `<span class="fd-fxl">${foodTxt(F).split(' · ').filter(Boolean).map(t => `<i>• ${esc(t)}</i>`).join('')}</span>`;   // 2026-12-02 사용자: 음식 효과를 장신구 옵션처럼 아래로 나열
 const lureTxt = id => { const L = LURES[id]; return L ? `${L.d} · 1개 = 1번` : ""; };   // 2026-12-06 생활 가방 리뉴얼 때 지워져서 레스토랑 소모품 설명이 멈추던 것 (0루트0 · 민들래 제보)
 function cfDesc(r) {
@@ -21595,7 +21596,7 @@ async function cfFoodUse(id) {
 const RS = { open: false };
 // 1초마다 현황 막대만 새로 (창의 다른 부분 · 탭은 그대로 → 누름이 안 씹힘)
 setInterval(() => { if (modal.hidden) return; const B = sheet.querySelector('.bs.rs'), el = B?.querySelector('.rs-status'); if (!el) return; const id = B.dataset.b, V = cqView(me, Date.now(), id); if (!V.length && !el.querySelector('.rs-slot:not(.empty)')) return;
-  const h = rsStatus(V, cqCap(me), id === 'restaurant' ? '조리' : '제작'); if (RS.h === h) return; RS.h = h;
+  const h = rsStatus(V, cqCap(me, id), id === 'restaurant' ? '조리' : '제작'); if (RS.h === h) return; RS.h = h;
   const sc = el.querySelector('.rs-list')?.scrollTop || 0; el.outerHTML = h;   // 2026-12-03 사용자: 1초마다 다시 그리면서 펼친 목록 스크롤이 맨 위로 올라가던 것 → 그대로
   if (sc) { const l = B.querySelector('.rs-status .rs-list'); if (l) l.scrollTop = sc; } }, 1000);
 // 2026-11-30 지시서 32 (P3): 한꺼번에 받으면 시간당 경험치 상한(기본 ${LIFE_BUCKET.max})을 넘는 몫은 버려짐 → 받기 전에 예상 손실을 보여 줌 (상한은 그대로)
@@ -21625,7 +21626,7 @@ function rsList(b, tab, L, sel) {
   const chips = tab === 'amake' || ck ? `<div class="cf-chips rs-chips">${(ck ? RS_KIND : [['all', '전체'], ...Object.entries(SLOT_NM)]).map(([k, t]) => `<button type="button" class="${part === k ? 'on' : ''}" data-x="${ck ? 'ckind' : 'cslot'}:${k}">${t} <small>${k === 'all' ? L.length : L.filter(r => slotOf(r) === k).length}</small></button>`).join('')}</div>` : '';
   return `<div class="rs-card rs-lc"><h5>${b.id === 'restaurant' ? '메뉴판' : '제작 목록'}${tab === 'amake' || tab === 'fmake' ? '<button type="button" class="ld-oddsbtn rs-oddc" data-x="codds">🎲 확률 보기</button>' : ''}</h5><div class="rs-tool"><input type="search" class="cf-in" data-cfin="q" placeholder="이름 검색" value="${esc(CF.q)}" autocomplete="off"><label class="cf-ck"><input type="checkbox" data-cfin="can"${CF.can ? ' checked' : ''}> 제작 가능만</label></div>${chips}
     <div class="rs-tiles" data-sc="l-${b.id}-${tab}">${rows.map(r => { const open = recOpen(me, r), mx = open ? cfMax(r) : 0;
-      return `<button type="button" class="rs-tile${sel?.id === r.id ? ' on' : ''}${open ? '' : ' lock'}" data-x="csel:${r.id}">${crIcon(r.out, 'rs-ti')}<b>${esc(r.n)}${r.qty > 1 ? ` ×${r.qty}` : ''}</b><small class="${open ? (mx ? 'ok' : 'no') : 'lk'}">${open ? (mx ? '제작 가능' : '재료 부족') : `${LIFE_INFO[recSk(r)].n} Lv.${r.min}`}</small></button>`; }).join('') || '<p class="rs-empty">조건에 맞는 것이 없어요</p>'}</div></div>`;
+      return `<button type="button" class="rs-tile${sel?.id === r.id ? ' on' : ''}${open ? '' : ' lock'}" data-x="csel:${r.id}">${crIcon(r.out, 'rs-ti')}<b>${esc(r.n)}${r.qty > 1 ? ` ×${r.qty}` : ''}</b><small class="${open ? (mx ? 'ok' : 'no') : 'lk'}">${open ? (mx ? `${fmtN(cfCanN(r))} 제작 가능` : '재료 부족') : `${LIFE_INFO[recSk(r)].n} Lv.${r.min}`}</small></button>`; }).join('') || '<p class="rs-empty">조건에 맞는 것이 없어요</p>'}</div></div>`;
 }
 // 2026-12-01 사용자: 장신구 · 가구 제작 🎲 확률 보기 — 고른 제작법으로 나올 수 있는 것 모두 (품질 · 옵션 종류 · 옵션 값 범위 · 상한)
 function craftOddsShow(b, tab, r) {
@@ -21910,7 +21911,7 @@ function craftSheet(b, keep, go) {
   if (!keep) { CF.mdet = false; PREP.review = false; PREP.scroll = 0; } if (go) S.btab[b.id] = go; const isJ = b.id === 'jeweler', isC = b.id === 'restaurant', isW = b.id === 'workshop', NU = isC || isW || isJ, PTAB = petOk(me, me.admin) ? [['pet', '🐾 펫 용품']] : [], tab = btab(b.id, isC ? 'cook' : 'make', [...(isC ? restTabs().map(t => t[0]) : isJ ? ['make', 'alba', 'amake', 'acc'] : ['make', 'alba', 'fmake']), ...PTAB.map(t => t[0])]);   /* 2026-12-11 🐾 펫 용품 탭 (펫을 쓸 수 있을 때만) */   /* 2026-11-30 사용자: 세공소도 공방 화면 (대기열 탭 없이 아래 제작 현황) */ reopen = () => craftSheet(b, true);   // 2026-11-27 REV 02: 레스토랑 · 공방 = 새 화면 (NU)
   if (!MKT.stats && !CF.mkTry) { CF.mkTry = 1; mkLoad(['stats']).then(() => { if (MKT.stats) reopen?.(); }).catch(() => {}); }   // 2026-11-27 한 번만 (못 불러오면 계속 다시 그리던 것 막음)
   if (isJ && tab === 'acc' && !CRS.acc) crLoadAcc().then(() => reopen?.());
-  const V = cqView(me, Date.now(), b.id), cap = cqCap(me), readyN = V.reduce((a, o) => a + Math.max(0, o.ready) * (REC_BY_C[o.r]?.qty || 0), 0), F = FACS[b.id], CK = CRAFT_OF[b.id], lv = lifeState(me)[CK].lv;
+  const V = cqView(me, Date.now(), b.id), cap = cqCap(me, b.id), readyN = V.reduce((a, o) => a + Math.max(0, o.ready) * (REC_BY_C[o.r]?.qty || 0), 0), F = FACS[b.id], CK = CRAFT_OF[b.id], lv = lifeState(me)[CK].lv;
   let body = '', foot = '';
   if (tab === 'make' || tab === 'amake' || tab === 'fmake' || tab === 'cook' || tab === 'pet') {
     const L = RECIPES.filter(r => r.bld === b.id && (tab === 'pet' ? r.pet : r.pet ? false : tab === 'cook' ? true : tab === 'fmake' ? r.furn : tab === 'amake' ? r.acc : !r.uniq)), key = b.id + ':' + tab, sel = L.find(r => r.id === CRS.sel[key]) || L[0] || null;

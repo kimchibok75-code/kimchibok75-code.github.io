@@ -11,7 +11,7 @@ import { prepOfItem, MAT_BY, lifeState, lifeSum, rand01, hash32, ECON_V2, LIFE6 
 import { FISH_BY as FB_R, CROP_BY as CB_R, ACC_OPT, ACC_OPTS, accOptN, ACC_SLOTS, FOOD_BIG, LURES, FOOD_LIST, furnFxC, accFx, titleFx, PET_ITEM, PET } from './game-rules.js';
 import { FURN_BY as FURN_BY_HS, furnRollOpt } from './game-house.js';   // 2026-11-30 가구 옵션 랜덤
 
-export const CRAFT = { queue: 3, queue175: 4, qtyMax: 1000, procMax: 1000,   /* 2026-12-03 사용자: 모든 제작소 한 번에 최대 1000개 */ bag: 300, accBag: 300, salvage: .2 };   /* 2026-12-09 사용자: 가구 보관함을 가방에 합침 · 가구 가방 300 (넘으면 비울 때까지 가구 제작 못 함) */   /* 2026-12-04 사용자: 장신구 가방 300 (가구 가방 bag 100 그대로) */   /* 2026-12-02 사용자: 분해 30% → 20% */   // 2026-11-25 사용자: 가공은 주문당 100개까지 (V1.1은 20, 장신구는 20 그대로)
+export const CRAFT = { queue: 3, queue175: 4, qtyMax: 9999, procMax: 9999,   /* 2026-12-19 사용자: 모든 제작소 한 번에 최대 9999개 (예전 1000) */ bag: 300, accBag: 300, salvage: .2 };   /* 2026-12-09 사용자: 가구 보관함을 가방에 합침 · 가구 가방 300 (넘으면 비울 때까지 가구 제작 못 함) */   /* 2026-12-04 사용자: 장신구 가방 300 (가구 가방 bag 100 그대로) */   /* 2026-12-02 사용자: 분해 30% → 20% */   // 2026-11-25 사용자: 가공은 주문당 100개까지 (V1.1은 20, 장신구는 20 그대로)
 export const qtyMaxOf = r => (r?.uniq ? CRAFT.qtyMax : CRAFT.procMax);   // 2026-12-03 모두 1000 (예전 장신구 · 가구 20 · 가공 100)
 export const FACS = { workshop: { n: '공방', i: '🪚', sk: 'wood' }, jeweler: { n: '세공소', i: '💎', sk: 'mine' }, restaurant: { n: '레스토랑', i: '🍽️', sk: 'fish' } };   // 2026-11-25 6단계 카페 요리 (요리 레벨은 따로 없음)
 const FAC_OF = { 공방: 'workshop', 세공소: 'jeweler', 카페: 'restaurant' };   // 2026-11-28 사용자: 요리는 레스토랑 (자동 데이터의 fac '카페' 그대로 → 건물만 레스토랑)
@@ -197,7 +197,9 @@ export function albaRun(c, bld, now = Date.now()) {
   const more = albaMore(c, r, used, fee), wait = on && !more; if (wait) { why = 'wait'; at = now; }
   return { r, unit, at, n, on, why, wait, used, fee, out: n * (r.qty || 1), left: on && !wait ? Math.max(0, at + unit - now) : 0, p: on && !wait ? Math.min(1, Math.max(0, (now - at) / unit)) : 0, more };
 }
-export const cqCap = c => (lifeSum(c) >= 175 ? CRAFT.queue175 : CRAFT.queue);
+/* 2026-12-19 사용자: 제작 현황 칸 = 그 건물 제작 레벨 기준 (기본 3칸 · 20레벨마다 +1 → Lv.100 8칸). 예전 통합 생활 Lv.175 4칸보다 줄지 않음 */
+export const CQ_LV = { per: 20, max: 8 };
+export const cqCap = (c, bld) => { const old = lifeSum(c) >= 175 ? CRAFT.queue175 : CRAFT.queue, k = CRAFT_OF[bld]; if (!k) return old; const lv = Math.min(100, lifeState(c)[k]?.lv || 0); return Math.max(old, Math.min(CQ_LV.max, CRAFT.queue + Math.floor(lv / CQ_LV.per))); };
 export const cqBld = o => REC_BY[o?.r]?.bld || 'workshop';
 export function cqView(c, now = Date.now(), bld) {
   const t = {}; return (Array.isArray(c?.life?.cq) ? c.life.cq : []).map(o => {

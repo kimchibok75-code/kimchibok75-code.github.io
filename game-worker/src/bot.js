@@ -758,7 +758,7 @@ export async function craftTick(env, u, S, c, t) {
   const want = (id, r) => { const d = D[id]; if (!hot(d)) return 0; return Math.ceil((d.q * .3 + (d.gq || 0)) / Math.max(1, r.qty || 1)); };
   const names = [];
   for (const bld of ['workshop', 'jeweler', 'restaurant']) {
-    if (Q.filter(o => cqBld(o) === bld).length >= Math.min(1, cqCap(c))) continue;   // 건물마다 하나씩만 걸어 둠 (천천히)
+    if (Q.filter(o => cqBld(o) === bld).length >= Math.min(1, cqCap(c, bld))) continue;   // 건물마다 하나씩만 걸어 둠 (천천히)
     const recs = RECIPES.filter(r => r.bld === bld && !r.pet && !r.ld && !r.big && recOpen(c, r));
     let best = null;
     for (const r of recs) {

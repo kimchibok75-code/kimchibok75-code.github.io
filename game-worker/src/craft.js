@@ -46,7 +46,7 @@ export function craftOrderH(c, b, at) {
   if (r.pet && !petOk(c, c._adm)) fail(400, '펫 용품은 아직 만들 수 없어요');   // 2026-12-11 펫샵 공개 전엔 관리자만 (화면 탭도 숨김)
   if (!recOpen(c, r)) fail(400, `${LIFE_INFO[recSk(r)].n} Lv.${r.min}부터 만들 수 있어요`);
   if (!(n >= 1 && n <= qtyMaxOf(r))) fail(400, `수량은 1~${qtyMaxOf(r)}개예요`);
-  const Q = Array.isArray(c.life.cq) ? c.life.cq : (c.life.cq = []); if (Q.filter(o => cqBld(o) === r.bld).length >= cqCap(c)) fail(400, `${({ workshop: '공방', cafe: '카페', restaurant: '레스토랑', jeweler: '세공소' })[r.bld] || '제작'} 대기열이 꽉 찼어요 (${cqCap(c)}칸)`);   // 2026-11-25 건물마다 따로
+  const Q = Array.isArray(c.life.cq) ? c.life.cq : (c.life.cq = []); if (Q.filter(o => cqBld(o) === r.bld).length >= cqCap(c, r.bld)) fail(400, `${({ workshop: '공방', cafe: '카페', restaurant: '레스토랑', jeweler: '세공소' })[r.bld] || '제작'} 대기열이 꽉 찼어요 (${cqCap(c, r.bld)}칸)`);   // 2026-11-25 건물마다 따로
   for (const [id, q] of Object.entries(r.in)) if (haveOf(c, id) < q * n) fail(400, `재료가 모자라요 (${id} ${haveOf(c, id)} / ${q * n})`);
   const fee = r.fee * n; if ((c.gold || 0) < fee) fail(400, '골드가 부족해요');
   if (r.furn) { const pend = Q.reduce((a, o) => { const R2 = REC_BY[o.r]; return a + (R2?.furn ? Math.max(0, (o.n - (o.got || 0)) * (R2.qty || 1)) : 0); }, 0), have = +b._fn || 0, want = n * (r.qty || 1);   // 2026-12-09 사용자: 가구 가방(300)이 꽉 차면 더 못 만듦 — 만들고 있는 것까지 칸을 미리 셈
@@ -90,23 +90,25 @@ export function craftCancelH(c, b, at) {
   else Q.splice(i, 1);
   return { cancelled: id, refund: r.ld ? 0 : refund, ready: keep - (o.got || 0) };
 }
+const UQ_CLAIM = 500;
 const CRAFT_XP_SK = r => ({ workshop: 'furn', jeweler: 'acc', restaurant: 'cook' })[r.bld];   // 경험치 = 그 건물 제작 분야 (가공품도 조금)
 export async function craftClaimH(c, b, at, out, env, user) {
   on(); const V = cqView(c, at, ['workshop', 'jeweler', 'restaurant'].includes(b?.bld) ? b.bld : undefined).filter(o => o.ready > 0); if (!V.length) return { claimed: { mats: {}, items: [] } };   // bld: 그 건물 것만 받기 (없으면 모두). 받을 것이 없으면 바로 끝 (주석에 들어가 빠졌던 것 고침)
-  const DB = env.DB, bag = { a: await bagCount(DB, user.id, false), f: await bagCount(DB, user.id, true) }; const tx = [], mats = {}, items = [], lx = {}, moreN = {}, ldOut = [], rowsIns = [];
+  let uqN = 0; const DB = env.DB, bag = { a: await bagCount(DB, user.id, false), f: await bagCount(DB, user.id, true) }; const tx = [], mats = {}, items = [], lx = {}, moreN = {}, ldOut = [], rowsIns = [];
   for (const o of V) {
     const r = REC_BY[o.r], Q = c.life.cq.find(x => x.id === o.id);
+    if (r.uniq && !r.ld) { o.ready = Math.min(o.ready, Math.max(0, UQ_CLAIM - uqN)); if (!o.ready) continue; o.done = (o.got || 0) + o.ready; }   /* 2026-12-19 받을 몫을 먼저 자름 (경험치 · 기록도 받은 만큼만) */
     cnt(c, 'cf_' + r.id, r.ld || r.uniq ? o.ready : o.ready * r.qty);   // 2026-11-27 제작법마다 만든 수 (경제 지표)
     const xs = CRAFT_XP_SK(r); if (xs) { const g = lifeGain(c, xs, craftXp(r) * o.ready, at); if (g) (lx[xs] ||= { k: xs, got: 0, up: 0, a: 0, t: 0 }), lx[xs].got += g.got, lx[xs].up += g.up, lx[xs].lv = g.lv, lx[xs].a = Math.round((lx[xs].a + g.a) * 1000) / 1000, lx[xs].t = Math.round((lx[xs].t + g.t) * 1000) / 1000, lx[xs].bp = g.bp, lx[xs].bt = g.bt; }   /* 2026-12-02 머리 위 XP 고정+기간제 */   // 2026-11-27 제작 경험치 (한 번 만들 때마다)
     let more = 0; if (!r.uniq && !r.ld && r.bld === 'restaurant' && !r.lure && !r.big) { const p = cookMoreP(c); for (let i = 0; i < o.ready; i++) if (Math.random() < p) more++; }   // 요리 레벨: 하나 더 (Lv.100 30%)
     if (r.ld) { for (let i = 0; i < o.ready; i++) ldOut.push(ldFinish(c, o, at)); }
     else if (!r.uniq) { const k = o.ready * r.qty + more, got = give(c, r.out, k); if (more) moreN[r.out] = (moreN[r.out] || 0) + more; mats[r.out] = (mats[r.out] || 0) + got; if (o.npc > 0) { const N = c.life.matNpc ||= {}; N[r.out] = (N[r.out] || 0) + Math.ceil(got * o.npc); } lskTrack(c, 'procUnits', k); cnt(c, 'crP', k); }
-    else for (let i = o.got || 0; i < o.done; i++) {
+    else { let i = o.got || 0; for (; i < o.done && uqN < UQ_CLAIM; i++, uqN++) {   /* 2026-12-19 9999개 주문: 장신구 · 가구는 한 번 받기에 500개까지, 나머지는 다음 받기 */
       const rolled = rollAcc(c, r, o.seed, i, Array.isArray(Q.qo) ? Q.qo : qualOdds(c, r)), uuid = `${o.id}-${i}`, bk = isFurn(r.out) ? 'f' : 'a', st = bk === 'f' || bag[bk] < CRAFT.accBag ? 'bag' : 'stored';   /* 2026-12-09 가구는 늘 가방 (보관함 없음, 주문 때 칸을 미리 봄) */ if (st === 'bag') bag[bk]++;
       const data = { ...rolled, maker: user.nick, at, ...(o.npc > 0 && { src: 'npc' }) };
       rowsIns.push([uuid, user.id, st, r.out, JSON.stringify(data), at]);   // 2026-12-03 한 번에 1000개까지 만들 수 있어서 15줄씩 묶어 넣음 (아래)
       items.push({ uuid, tpl: r.out, state: st, ...data }); lskTrack(c, 'craftItems'); if (r.acc) { lskTrack(c, 'craftAcc'); cnt(c, 'crA'); } else cnt(c, 'crF'); cnt(c, 'crQ_' + data.q);
-    }
+    } Q.got = i; continue; }
     Q.got = o.done;
   }
   for (let i = 0; i < rowsIns.length; i += 15) { const R = rowsIns.slice(i, i + 15); tx.push(DB.prepare('INSERT OR IGNORE INTO mk_items (uuid, owner, state, tpl, data, at) VALUES ' + R.map(() => '(?, ?, ?, ?, ?, ?)').join(', ')).bind(...R.flat())); }
@@ -381,7 +383,7 @@ export function ldCookH(c, b, at) {
     if (!v || D?.grade !== 'legend' || !LD_ING[v.id]) fail(400, '가방에서 전설 물고기 · 채소 · 과일 · 곡물을 골라 주세요'); return { t, v }; });
   if (pick[0].t === pick[1].t) fail(400, '전설 물고기 하나 + 전설 채소 · 과일 · 곡물 하나를 골라 주세요');   // 2026-11-30 사용자: 물고기 + 작물만
   if (!recOpen(c, REC_BY.make_ldish)) fail(400, `전설 요리는 요리 Lv.${REC_BY.make_ldish.min}부터 만들 수 있어요`);   // 2026-11-27 사용자
-  const Q = Array.isArray(L.cq) ? L.cq : (L.cq = []); if (Q.filter(o => cqBld(o) === 'restaurant').length >= cqCap(c)) fail(400, `레스토랑 대기열이 꽉 찼어요 (${cqCap(c)}칸)`);
+  const Q = Array.isArray(L.cq) ? L.cq : (L.cq = []); if (Q.filter(o => cqBld(o) === 'restaurant').length >= cqCap(c, 'restaurant')) fail(400, `레스토랑 대기열이 꽉 찼어요 (${cqCap(c, 'restaurant')}칸)`);
   for (const { t, v } of pick) { const bag = ldBag(c, t); bag.splice(bag.findIndex(y => y === v), 1); }
   cnt(c, 'ldCook');
   const r = REC_BY.make_ldish, sp = craftTimeMul(c, r) / (b._local && b.lf5 ? 10 : 1), seed = crypto.randomUUID(), key = ldKey(pick[0].v.id, pick[1].v.id);
