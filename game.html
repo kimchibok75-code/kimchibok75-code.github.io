@@ -481,7 +481,7 @@ body.rpsing #chat, body.rpsing #feed { z-index: 9; } body.rpsing #feed li:not(:n
 .rp-sd.fail .rp-boom { animation: rpBoom .45s ease-out; border: 5px solid #8b8b99; }
 @keyframes rpBoom { 0% { opacity: 1; transform: scale(.6); } 100% { opacity: 0; transform: scale(1.9); } }
 .rp-sd.win .rp-hw { border-color: #ffb52e; background: #fff4d6; }
-.rp-pr { display: grid; justify-items: center; line-height: 1.1; } .rp-pr b { font-size: 21px; font-weight: 900; color: #d23a3a; font-variant-numeric: tabular-nums; } .rp-pr small { font-size: 11px; font-weight: 800; color: #8a6d3b; min-height: 13px; }
+.rp-pr { display: grid; justify-items: center; align-content: center; line-height: 1.1; height: 40px; } .rp-who { height: 38px; } .rp-m.sm .rp-pr { height: 34px; } .rp-m.sm .rp-who { height: 30px; } .rp-pr b { font-size: 21px; font-weight: 900; color: #d23a3a; font-variant-numeric: tabular-nums; } .rp-pr small { font-size: 11px; font-weight: 800; color: #8a6d3b; min-height: 13px; }
 .rp-sd.lead .rp-pr b { color: #1f9a5a; } .rp-sd.ok .rp-pr b, .rp-m .rp-pr b:is(:empty) { font-size: 13px; }
 .rp-sd.ok .rp-pr b { color: #1f9a5a; } .rp-sd:not(.ok) .rp-pr b { }
 .rp-sd.lose { opacity: .5; } .rp-sd.lose .rp-hand { filter: grayscale(1); }
@@ -491,7 +491,7 @@ body.rpsing #chat, body.rpsing #feed { z-index: 9; } body.rpsing #feed li:not(:n
 .rp-vs { font-size: 20px; font-weight: 900; color: #c22e2e; } .rp-rev { font-size: 11.5px; font-weight: 800; color: #8a6d3b; white-space: nowrap; } .rp-rev b { font-size: 18px; color: #e8590c; }
 .rp-tier { font-style: normal; font-size: 11px; font-weight: 900; color: #e8590c; line-height: 1.15; animation: rpPulse .9s ease-in-out infinite; }
 .rp-msg { margin: 0; min-height: 24px; display: grid; place-items: center; font-size: 14px; font-weight: 900; color: var(--ink); text-align: center; }
-.rp-msg.chant { font-size: 19px; color: #c22e2e; } .rp-msg.chg { color: #e8590c; } .rp-msg.win { font-size: 21px; color: #e8590c; animation: rpPop .3s ease-out; } .rp-msg.fail { font-size: 17px; color: #6b6b7a; } .rp-msg.end { color: #1f8a50; } .rp-msg.draw { color: #6b48c8; } .rp-msg.hot { color: #d23a3a; }
+.rp-msg.chant { font-size: 19px; color: #c22e2e; } .rp-msg.chg { color: #e8590c; } .rp-msg.win { font-size: 21px; color: #e8590c; } .rp-msg .pop { display: inline-block; animation: rpPop .3s ease-out; } .rp-msg.fail { font-size: 17px; color: #6b6b7a; } .rp-msg.end { color: #1f8a50; } .rp-msg.draw { color: #6b48c8; } .rp-msg.hot { color: #d23a3a; }
 @keyframes rpPop { from { transform: scale(1.7); } }
 .rp-tm { margin: 2px 4px 0; } .rp-tm.hot i { background: #e0463c; }
 /* 준결승: 두 경기를 작게 위아래로 */
@@ -506,8 +506,49 @@ body.rpsing #chat, body.rpsing #feed { z-index: 9; } body.rpsing #feed li:not(:n
 .rp-log { height: auto; flex-wrap: nowrap; padding: 2px 0; }
 .rp-log button { flex: none; height: 26px; padding: 0 9px; border-radius: 8px; border: 1.5px solid #e2d6bb; background: #fffdf8; font: inherit; font-size: 11.5px; font-weight: 800; color: var(--ink); white-space: nowrap; cursor: pointer; } .rp-log button.on { background: #ffd36b; border-color: var(--ink); } .rp-log button.dn { opacity: .5; }
 .rpr .rpr-st { text-align: center; font-weight: 800; color: #6b4a2e; margin: 6px 0; }
-@media (max-width: 760px) { body.rpsing .feed { bottom: calc(66px + env(safe-area-inset-bottom, 0px)); } body.rpsing .nr-main { top: 8px; transform: translateX(-50%) scale(var(--nrs, 1)); transform-origin: 50% 0; max-height: none; overflow: visible; } }
-@media (max-width: 360px) { .rp-hw { width: 78px; height: 78px; } .rp-hand { font-size: 46px; } .rp-row { grid-template-columns: minmax(0, 1fr) 60px minmax(0, 1fr); } .rp-pr b { font-size: 18px; } .rp-who b { font-size: 12.5px; } }
+/* 2026-12-19 사용자: 창 크기가 계속 바뀜 → 판 높이 고정 (머리 · 가운데 칸 flex · 아래 칸 같은 높이) */
+.rp-main { display: flex; flex-direction: column; height: min(560px, calc((100% - 16px) / var(--nrz, 1))); }
+.rp-body { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 8px; }
+.rp-foot { flex: none; display: grid; align-content: start; gap: 8px; }
+.rp-foot .rp-hint { min-height: 0; height: 40px; }
+.rp-wait { min-height: 70px; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 10px 14px; border-radius: 14px; background: #f3ecdc; }
+.rp-wait > b.i { font-size: 40px; line-height: 1; } .rp-wait > div { display: grid; gap: 3px; } .rp-wait b.t { font-size: 17px; font-weight: 900; } .rp-wait small.s { font-size: 13px; font-weight: 700; color: #8a6d3b; }
+.rp-msg.win.big { font-size: 25px; }
+.rp-win { display: grid; justify-items: center; gap: 2px; padding: 10px 8px 12px; border-radius: 14px; background: radial-gradient(circle at 50% 30%, #fff4cf, #f3ecdc 70%); text-align: center; animation: rpIn .5s ease-out; } @keyframes rpIn { from { opacity: 0; transform: translateY(14px); } }
+.rp-win .crown { font-size: 30px; line-height: 1; animation: rpWon 1.2s ease-in-out infinite; } .rp-win .rp-cv { width: 116px; height: 124px; }
+.rp-win .nm { font-size: 22px; font-weight: 900; color: #b06a00; } .rp-win > small { font-size: 12.5px; font-weight: 700; color: #8a6d3b; }
+.rp-wst { width: 100%; margin-top: 8px; background: #fffaf0; } .rp-wst .big b { font-size: 30px; color: #e8590c; }
+@media (max-width: 760px) { body.rpsing .feed { bottom: calc(66px + env(safe-area-inset-bottom, 0px)); } body.rpsing .nr-main { top: 8px; transform: translateX(-50%) scale(var(--nrs, 1)); transform-origin: 50% 0; max-height: none; overflow: visible; height: 560px; } }
+@media (max-width: 760px) and (max-height: 700px) {   /* 2026-12-19 키 작은 휴대폰: 판을 통째로 줄이지 않고 칸을 작게 */
+  body.rpsing .nr-main.rp-main { height: 490px; padding: 10px; gap: 6px; } .rp-body { gap: 6px; }
+  .rp-hw { width: 70px; height: 70px; } .rp-hand { font-size: 40px; } .rp-who { height: 32px; } .rp-cv { width: 28px; height: 30px; } .rp-pr { height: 34px; } .rp-pr b { font-size: 18px; } .rp-msg { min-height: 22px; font-size: 13px; } .rp-msg.win { font-size: 18px; } .rp-msg.win.big { font-size: 21px; }
+  .rp-m.sm .rp-hw { width: 48px; height: 48px; } .rp-m.sm .rp-hand { font-size: 28px; } .rp-m.sm .rp-who { height: 26px; } .rp-m.sm .rp-cv { width: 22px; height: 24px; } .rp-m.sm .rp-pr { height: 28px; } .rp-m.sm .rp-pr b { font-size: 14px; } .rp-m.sm .rp-row { grid-template-columns: minmax(0, 1fr) 56px minmax(0, 1fr); }
+  .rp-cards .nr-card { padding: 6px 4px; gap: 1px; } .rp-cards .nr-card > i { font-size: 26px; } .rp-cards .nr-card > b { font-size: 15px; } .rp-foot .rp-hint { height: 34px; font-size: 12px; }
+  .rp-win .rp-cv { width: 84px; height: 90px; } .rp-win .crown { font-size: 24px; } .rp-win .nm { font-size: 19px; } .rp-wst .big b { font-size: 24px; } .rp-bn.big { font-size: 14px; } .rp-idle { padding: 12px 8px; } .rp-idle b { font-size: 30px; }
+}
+@media (max-width: 400px) { .rp-sd.me .rp-who b::after { content: none; } }
+@media (min-width: 761px) and (max-height: 560px) { body.rpsing .chat { width: min(var(--chat-w), 250px); } }   /* 가로 휴대폰(PC 모양): 경기 칸 자리를 위해 채팅창을 좁게 (이 게임 중에만) */
+@media (max-width: 760px) and (orientation: landscape) and (max-height: 500px) {   /* 작은 휴대폰 가로: 줄이지 않고 아래 채팅 줄 위 칸을 꽉 채움 */
+  body.rpsing #rpsRoot .nr-main.rp-main { top: 6px; transform: translateX(-50%); width: calc(100% - 12px); height: calc(100% - 76px - env(safe-area-inset-bottom, 0px)); }
+  body.rpsing #feed { display: none; }
+  #rpsRoot .rp-cards { gap: 5px; } #rpsRoot .rp-cards .nr-card { min-height: 42px; padding: 3px 8px; } #rpsRoot .rp-cards .nr-card > i { font-size: 22px; } #rpsRoot .rp-foot { gap: 5px; } #rpsRoot .rp-foot .rp-hint { font-size: 11.5px; line-height: 1.25; padding: 3px 6px; }
+}
+@media (min-width: 1900px) and (min-height: 1300px) { .rppanel { --nrz: 2; } }   /* 2560×1440 같은 큰 화면: 판을 더 크게 */
+@media (min-width: 761px) { .rppanel .nr-main.rp-main { transform: translate(calc(-50% + var(--rpx, 0px)), calc(-50% + var(--rpy, 0px))) scale(var(--nrz)); } }
+/* 2026-12-19 휴대폰 가로 (넓고 낮은 화면): 왼쪽 경기 · 오른쪽 고르기/안내 두 칸 */
+@media (min-width: 761px) and (max-height: 560px), (max-width: 760px) and (orientation: landscape) and (max-height: 500px) {
+  body.rpsing .rppanel .nr-main.rp-main { display: grid; grid-template-columns: minmax(0, 1fr) 210px; grid-template-rows: auto minmax(0, 1fr); width: var(--rpw, min(760px, calc(100% - 16px))); height: calc((100% - 16px) / var(--nrz, 1)); max-height: none; overflow: hidden; padding: 10px; gap: 6px 10px; }
+  .rp-main > .nr-head { grid-column: 1 / -1; }
+  .rp-ms.n2 { grid-template-columns: 1fr 1fr; } .rp-m.sm .rp-cvw { display: none; } .rp-m.sm .rp-row { grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr); } .rp-m.sm .rp-rev { font-size: 10px; } .rp-m.sm .rp-tier { font-size: 9.5px; }   /* 준결승 두 경기를 옆으로 */ .rp-body { gap: 6px; } .rp-foot { align-self: center; } .rp-bn.big { display: none; }
+  .rp-hw { width: 70px; height: 70px; } .rp-hand { font-size: 40px; } .rp-who { height: 32px; } .rp-cv { width: 28px; height: 30px; } .rp-pr { height: 34px; } .rp-pr b { font-size: 18px; } .rp-msg { min-height: 22px; font-size: 13px; }
+  .rp-m.sm .rp-hw { width: 48px; height: 48px; } .rp-m.sm .rp-hand { font-size: 28px; } .rp-m.sm .rp-who { height: 26px; } .rp-m.sm .rp-cv { width: 22px; height: 24px; } .rp-m.sm .rp-pr { height: 28px; } .rp-m.sm .rp-pr b { font-size: 14px; }
+  .rp-cards { grid-template-columns: 1fr; gap: 6px; } .rp-cards .nr-card { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 6px 8px; min-height: 52px; } .rp-cards .nr-card .en { display: none; } .rp-cards .nr-card > i { font-size: 26px; } .rp-cards .nr-card > b { font-size: 16px; }
+  .rp-cards .nr-card.on { padding: 5px 7px; transform: translateX(-3px); } .rp-foot .rp-hint { height: auto; min-height: 34px; font-size: 12px; padding: 4px 8px; }
+  .rp-wait { flex-direction: column; text-align: center; gap: 6px; } .rp-wait > b.i { font-size: 32px; }
+  .rp-win { grid-template-columns: auto 1fr; grid-template-rows: auto auto auto; column-gap: 12px; justify-items: start; text-align: left; } .rp-win .crown { display: none; } .rp-win .rp-wcv { grid-row: 1 / 4; } .rp-win .rp-cv { width: 84px; height: 90px; } .rp-win .nm { font-size: 19px; } .rp-wst { margin-top: 2px; } .rp-wst .big b { font-size: 22px; }
+}
+@media (max-width: 360px) { .rp-row { grid-template-columns: minmax(0, 1fr) 60px minmax(0, 1fr); } .rp-who b { font-size: 12.5px; } .rp-m.sm .rp-row { grid-template-columns: minmax(0, 1fr) 52px minmax(0, 1fr); } }
+@media (max-width: 360px) and (min-height: 701px) { .rp-hw { width: 78px; height: 78px; } .rp-hand { font-size: 46px; } .rp-row { grid-template-columns: minmax(0, 1fr) 60px minmax(0, 1fr); } .rp-pr b { font-size: 18px; } .rp-who b { font-size: 12.5px; } }
 
 body.nrushing .app { grid-template-columns: minmax(0, 1fr) !important; }   /* 2026-12-12 PC: 넘버 러시 중 캐릭터창(#panel)을 숨기면 게임 화면이 캐릭터창 칸(340px)으로 밀려 들어가 휴대폰처럼 좁아졌음 → 한 칸으로 */
 @media (min-width: 761px) { .nrpanel { --nrz: 1.2; } }
@@ -10287,7 +10328,7 @@ function rpCharCv(id, side, sz) {
 // 2026-12-19 사용자: 다른 미니 게임(넘버 러시)과 같은 크림색 판(.nr-main) · 휴대폰 기준으로 짜고 PC는 판을 키움(--nrz)
 //   경기 칸 = 왼쪽 사람 · 가운데 VS/역전 수 · 오른쪽 사람, 아래 한 줄 문구 + 시간 줄. 준결승은 두 칸을 작게 위아래로
 function rpCard(M, sm) {
-  const side = (id, s) => `<div class="rp-sd s${s}${id === me.uid ? ' me' : ''}" data-s="${s}"><div class="rp-who"><span class="rp-cvw" data-id="${id}"></span><b>${esc(rpName(id))}</b></div>
+  const side = (id, s) => `<div class="rp-sd s${s}${id === me.uid ? ' me' : ''}" data-s="${s}"><div class="rp-who"><span class="rp-cvw" data-id="${id}"></span><b title="${esc(rpName(id))}">${esc(rpName(id))}</b></div>
       <div class="rp-hw"><i class="rp-ring"></i><span class="rp-hand">❔</span><i class="rp-boom"></i></div><div class="rp-pr"><b>-</b><small></small></div></div>`;
   return `<div class="rp-m${sm ? ' sm' : ''}" data-i="${M.i}"><div class="rp-row">${side(M.a, 0)}<div class="rp-mid"><b class="rp-vs">VS</b><span class="rp-rev">역전 <b>0</b>회</span><em class="rp-tier"></em></div>${side(M.b, 1)}</div><p class="rp-msg"></p><div class="nr-tline rp-tm"><i></i></div></div>`;
 }
@@ -10313,13 +10354,35 @@ function rpUi(force) {
       const chips = !big && !my && RD.ms.length > 1 ? `<div class="nr-log rp-log">${RD.ms.map(M => `<button type="button" data-x="v:${M.i}" class="${M.i === shown[0]?.i ? 'on' : ''}${M.ph === 'done' ? ' dn' : ''}">${esc(rpName(M.a).slice(0, 5))} vs ${esc(rpName(M.b).slice(0, 5))}</button>`).join('')}</div>` : '';
       body = `${bn}<div class="rp-ms n${shown.length}">${shown.map(M => rpCard(M, shown.length > 1)).join('')}</div>${chips}`;
     }
-    const pick = my ? `<div class="nr-cards rp-cards" id="rpPick">${['s', 'r', 'p'].map(k => `<button type="button" class="nr-card k-${k}" data-x="k:${k}"><span class="en">${RP_EN[k]}</span><i>${RPS_IC[k]}</i><b>${RPS_NM[k]}</b></button>`).join('')}</div><p class="nr-hint rp-hint"></p>` : '';
-    el.innerHTML = `<section class="nr-main rp-main">${head}${body}${pick}</section>`;
+    if (RD.ph === 'done' && RD.win) body = rpWinHtml();
+    const pick = my && RD.ph !== 'done' ? `<div class="nr-cards rp-cards" id="rpPick">${['s', 'r', 'p'].map(k => `<button type="button" class="nr-card k-${k}" data-x="k:${k}"><span class="en">${RP_EN[k]}</span><i>${RPS_IC[k]}</i><b>${RPS_NM[k]}</b></button>`).join('')}</div><p class="nr-hint rp-hint"></p>` : `<div class="rp-wait"><b class="i">⏳</b><div><b class="t"></b><small class="s"></small></div></div>`;
+    el.innerHTML = `<section class="nr-main rp-main">${head}<div class="rp-body">${body}</div><div class="rp-foot">${pick}</div></section>`;
+    for (const w of el.querySelectorAll('.rp-wcv')) w.appendChild(rpCharCv(RD.win, false, 2.4));
     for (const w of el.querySelectorAll('.rp-cvw')) w.appendChild(rpCharCv(+w.dataset.id, w.closest('.rp-sd')?.dataset.s === '1'));
   }
   rpFrame(t);
 }
 // 매 장면: 손 떨림 · 기 모으기 · 팡 · 확률 · 문구 + 소리 (한 번씩)
+// 2026-12-19 사용자: 기다려야 할 때 안내 (내 경기가 없을 때 아래 칸)
+function rpWaitText(el, t) {
+  const w = el.querySelector('.rp-wait'); if (!w) return;
+  const row = RD.br[RD.br.length - 1] || [], inRow = row.some(r => r[0] === me.uid || r[1] === me.uid), alive = row.some(r => r[2] === me.uid) || !RD.br.length || (inRow && !row.some(r => (r[0] === me.uid || r[1] === me.uid) && r[2] && r[2] !== me.uid));
+  const left = RD.ms.filter(M => M.ph !== 'done').length, sec = RD.nextAt ? Math.max(0, Math.ceil((RD.nextAt - t) / 1000)) : 0;
+  let i = '⏳', a = '', b = '';
+  if (RD.ph === 'wait') { const s0 = Math.max(0, Math.ceil(((RD.at || RD.start) - t) / 1000)); a = '곧 시작해요!'; b = s0 ? `${s0}초 뒤 1판 시작 · 기다려 주세요` : '잠시만 기다려 주세요'; }
+  else if (RD.ph === 'done') { i = '🏆'; a = '토너먼트 끝!'; b = '곧 결과가 나와요'; }
+  else if (RD.ph === 'gap') { a = alive ? '다음 판 진출! 기다려 주세요' : '다음 판을 기다리는 중'; b = sec ? `${sec}초 뒤 다음 판 시작` : '곧 다음 판이 시작돼요'; }
+  else if (alive && !inRow) { a = '부전승! 기다려 주세요'; b = `다른 경기 ${left}개가 끝나면 다음 판이 시작돼요`; }
+  else if (alive) { i = '✅'; a = '이겼어요! 기다려 주세요'; b = `다른 경기 ${left}개가 끝나면 다음 판이 시작돼요`; }
+  else { i = '👀'; a = '탈락했어요 · 관전 중'; b = '끝까지 보면 결과 창에서 보상을 받아요'; }
+  w.querySelector('.i').textContent = i; w.querySelector('.t').textContent = a; w.querySelector('.s').textContent = b;
+}
+// 2026-12-19 사용자: 마지막에 1등 캐릭터와 지표 (이긴 판 · 역전 수)
+function rpWinHtml() {
+  const q = (RD.fin || []).find(x => x[0] === RD.win) || [], mw = q[3] | 0, rt = q[4] | 0, mx = q[5] | 0;
+  return `<div class="rp-win"><span class="crown">👑</span><span class="rp-wcv"></span><b class="nm">${esc(rpName(RD.win))}</b><small>${(RD.fin || []).length}명 토너먼트 우승!</small>
+    <div class="nr-stat rp-wst"><div><small>이긴 판</small><b>${mw}승</b></div><div class="big"><small>역전</small><b>${rt}회</b></div><div><small>한 판 최다</small><b>${mx}연속</b></div></div></div>`;
+}
 function rpFire(key, f) { if (RD.fired.has(key)) return; RD.fired.add(key); f(); }
 function rpFrame(t) {
   const el = $('#rpsRoot'); if (!el || !RD?.rps) return;
@@ -10331,7 +10394,7 @@ function rpFrame(t) {
     if (M.ph === 'pick') {
       const left = Math.max(0, (M.pE - t) / 1000), wait = t < M.pS, mine = M.a === me.uid || M.b === me.uid;
       tm.hidden = false; tm.querySelector('i').style.width = wait ? '100%' : `${Math.min(100, left / (M.dr ? RPS.redo : RPS.pick) * 100)}%`; tm.classList.toggle('hot', !wait && left <= 2);
-      msg.textContent = wait ? (M.dh ? `비김! ${RPS_IC[M.dh[0]]} ${RPS_IC[M.dh[1]]} 다시!` : '준비…') : mine ? `${Math.ceil(left)}초 안에 고르세요!` : '고르는 중…';
+      msg.dataset.tx = ''; msg.textContent = wait ? (M.dh ? `비김! ${RPS_IC[M.dh[0]]} ${RPS_IC[M.dh[1]]} 다시!` : '준비…') : mine ? `${Math.ceil(left)}초 안에 고르세요!` : '고르는 중…';
       msg.className = 'rp-msg' + (M.dh && wait ? ' draw' : mine && !wait && left <= 2 ? ' hot' : '');
       sides.forEach((sd, s) => { const id = s ? M.b : M.a, picked = s ? M.pb : M.pa, hand = sd.querySelector('.rp-hand'), myk = id === me.uid ? RD.my[M.i] : '';
         hand.textContent = myk ? RPS_IC[myk] : picked ? '✔️' : '❔'; hand.style.transform = `translateY(${Math.sin(t / 140 + s) * 3}px)`; sd.className = `rp-sd s${s}${id === me.uid ? ' me' : ''}${picked ? ' ok' : ''}`;
@@ -10361,27 +10424,28 @@ function rpFrame(t) {
     if (S.stage === 'chant') { tx = ['가위!', '바위!', '보!'][Math.min(2, Math.floor(S.e / .26))]; cls = 'chant'; }
     else if (S.stage === 'reveal') { tx = `${nm(M.w0)} 우세! 90% vs 70%`; cls = 'lead'; }
     else if (S.stage === 'charge') { tx = `${nm(S.who)} 역전 시도… ${S.p}%`; cls = 'chg'; }
-    else if (S.stage === 'win') { tx = `역전!!${S.rev >= 3 ? ' ' + '🔥'.repeat(Math.min(3, S.rev - 2)) : ''}`; cls = 'win'; }
+    else if (S.stage === 'win') { tx = S.rev >= 2 ? `역전 ${S.rev}연속!` : '역전!!'; cls = 'win' + (S.rev >= 3 ? ' big' : ''); }   /* 2026-12-19 사용자: 불 이모지 대신 '역전 N연속!' */
     else if (S.stage === 'fail') { tx = '실패…'; cls = 'fail'; }
     else { tx = `🏆 ${esc(rpName(M.w))} 승리! · 역전 ${S.rev}회`; cls = 'end'; }
-    msg.innerHTML = tx; msg.className = `rp-msg ${cls}`;
+    if (msg.dataset.tx !== tx) { msg.dataset.tx = tx; msg.innerHTML = cls.startsWith('win') ? `<span class="pop">${tx}</span>` : tx; } msg.className = `rp-msg ${cls}`;
     card.classList.toggle('flash', S.stage === 'win' && S.k < .25); card.classList.toggle('dark', S.stage === 'fail' && S.k < .55);
     if (S.stage === 'win' && S.k < .3) shake = (1 - S.k / .3) * (6 + S.rev); if (S.stage === 'reveal' && S.e < .95) shake = 4; if (S.stage === 'fail' && S.k < .2) shake = 3;
     const sh = SHK(shake); card.style.transform = sh > .3 ? `translate(${(Math.random() - .5) * sh}px, ${(Math.random() - .5) * sh}px)` : '';
     if (sound) {   // 소리: 보이는 큰 경기만
       if (S.stage === 'chant') rpFire(key + ':ch', () => sfx('rpsShoot'));
       if (S.stage === 'reveal') rpFire(key + ':rv', () => sfx('rpsBang'));
-      if (S.stage === 'charge') { rpFire(key + ':c' + S.i, () => sfx('rpsCharge')); for (const b of [0, .45, .8, 1.1, 1.35, 1.55, 1.72, 1.86]) if (S.k * RPS.charge >= b) rpFire(key + ':b' + S.i + ':' + b, () => sfx('rpsBeat')); }
-      if (S.stage === 'win') rpFire(key + ':w' + S.i, () => { sfx('rpsBang'); if (S.rev >= 3) setTimeout(() => sfx('crit'), 90); });
-      if (S.stage === 'fail') rpFire(key + ':f' + S.i, () => sfx('rpsFail'));
+      if (S.stage === 'charge') { rpFire(key + ':c' + S.i, () => sfx('rpsTense')); for (const b of [0, .45, .8, 1.1, 1.35, 1.55, 1.72, 1.86]) if (S.k * RPS.charge >= b) rpFire(key + ':b' + S.i + ':' + b, () => sfx('rpsBeat')); }
+      if (S.stage === 'win') rpFire(key + ':w' + S.i, () => { sfx('rpsEpic'); if (S.rev >= 3) sfx('rpsEpic2'); });
+      if (S.stage === 'fail') rpFire(key + ':f' + S.i, () => sfx('rpsSad'));
       if (ended) rpFire(key + ':e', () => sfx(M.w === me.uid ? 'win' : 'coin'));
     }
   }
+  rpWaitText(el, t);
   const pb = el.querySelector('#rpPick'), M = rpMyM(), hint = el.querySelector('.rp-hint');
   if (pb && M) {
     const can = M.ph === 'pick' && t >= M.pS, mk = RD.my[M.i]; pb.classList.toggle('off', !can); pb.classList.toggle('picked', !!mk);
     for (const b of pb.querySelectorAll('button')) b.classList.toggle('on', b.dataset.x === 'k:' + mk);
-    if (hint) { hint.classList.toggle('ok', !!mk); hint.innerHTML = M.ph !== 'pick' ? '역전 승부 중!' : !can ? (M.dh ? '비겼어요! 곧 다시 골라요' : '곧 골라요!') : mk ? `${RPS_IC[mk]} <b>${RPS_NM[mk]}</b> 선택 · 상대가 고르기 전엔 바꿀 수 있어요` : `${Math.ceil(Math.max(0, (M.pE - t) / 1000))}초 안에 고르지 않으면 무작위 · <b>보상 없음</b>`; }
+    if (hint) { hint.classList.toggle('ok', !!mk); hint.innerHTML = M.ph === 'done' || (M.ph === 'show' && t >= M.end) ? (M.w === me.uid ? `✅ 이겼어요! 다른 경기 ${RD.ms.filter(x => x.ph !== 'done' && x !== M).length}개가 끝날 때까지 기다려 주세요` : '탈락했어요 · 남은 경기를 관전해요') : M.ph !== 'pick' ? '역전 승부 중!' : !can ? (M.dh ? '비겼어요! 곧 다시 골라요' : '곧 골라요!') : mk ? `${RPS_IC[mk]} <b>${RPS_NM[mk]}</b> 선택 · 상대가 고르기 전엔 바꿀 수 있어요` : `${Math.ceil(Math.max(0, (M.pE - t) / 1000))}초 안에 고르지 않으면 무작위 · <b>보상 없음</b>`; }
   }
 }
 $('#rpsRoot').addEventListener('click', e => {
@@ -10416,7 +10480,7 @@ async function rpClaimTry(gone) {
 async function rpEnd() {
   if (!RD?.rps || RD.ended) return; RD.ended = true;
   try { RD.ws?.close(); } catch {}
-  await new Promise(r => setTimeout(r, 2600));   // 결승 승자 연출을 조금 더 보여 줌
+  await new Promise(r => setTimeout(r, 6500));   // 결승 승자 연출 + 우승자 모습 · 지표
   if (RD?.rps) { raceSplash([[RACE_IMG.end, 1300]]); await new Promise(r => setTimeout(r, 1500)); }
   if (RD?.rps) rpClaim(RD.start);
 }
@@ -19792,6 +19856,21 @@ $('#chatIn').addEventListener('input', e => { const n = [...e.target.value].leng
 $('#chatForm').addEventListener('submit', e => { e.preventDefault(); const v = $('#chatIn').value; if (!v.trim()) return; if (trySend(v) !== false) { $('#chatIn').value = ''; $('#chatCount').textContent = '0/60'; $('#chatCount').classList.remove('full'); $('#chatIn').focus(); } });   // 2026-11-20 요청: 보낸 뒤에도 채팅 칸 그대로 → Enter 없이 바로 다음 말. 끝내려면 빈 칸에서 Enter · Esc · 바닥 누르기
 $('#emoBtn').onclick = () => { $('#emotes').hidden = !$('#emotes').hidden; if (innerWidth <= 760) $('#chat').classList.add('expanded'); };
 $('#emotes').addEventListener('click', e => { const em = e.target.closest?.('[data-e]')?.dataset.e; if (em) { if (em === '💃') danceToggle(); else if (em === '🤸') danceToggle('break'); else emote(me, em); $('#emotes').hidden = true; } });
+setInterval(function rpPlace() {   /* 2026-12-19 PC · 태블릿: 판이 왼쪽 아래 채팅창을 가리면 채팅창 오른쪽으로 옮기고, 자리가 모자랄 때만 조금 줄임 */
+  const P = $('#rpsRoot'), m = document.body.classList.contains('rpsing') && innerWidth > 760 && $('.rp-main'); if (!m || !P) return;
+  const vw = innerWidth, vh = innerHeight, base = vh < 560 ? 1 : vw >= 1900 && vh >= 1300 ? 2 : vw >= 1100 && vh >= 920 ? 1.55 : vh >= 800 ? 1.35 : 1.2, w0 = m.offsetWidth, c = $('#chat')?.getBoundingClientRect();
+  let z = base, x = 0, y = 0;
+  let rw = '';
+  if (c && c.width && c.height) { const L = c.right + 10, R = vw - 8;
+    if (vh < 560) { const w = Math.min(760, R - L); rw = w + 'px'; if (vw / 2 - w / 2 < L) x = Math.max(0, L + w / 2 - vw / 2); }   /* 가로 휴대폰: 줄이지 않고 너비를 채팅창 옆 남은 칸에 맞춤 */
+    else if (vw / 2 - w0 * base / 2 < L) {
+      const h0 = m.offsetHeight, zA = Math.min(base, (R - L) / w0), zB = Math.min(base, (c.top - 16) / h0, (vw - 16) / w0);   /* 옆으로(A) · 채팅창 위로(B, 세로 태블릿) 중 더 크게 보이는 쪽 */
+      if (zB > zA) { z = Math.max(.75, zB); y = Math.min(0, c.top - 8 - h0 * z / 2 - vh / 2); }
+      else { z = Math.max(.75, zA); x = Math.max(0, L + w0 * z / 2 - vw / 2); } } }
+  const ys = Math.round(y) + 'px'; if (P.style.getPropertyValue('--rpy') !== ys) P.style.setProperty('--rpy', ys);
+  if (P.style.getPropertyValue('--rpw') !== rw) rw ? P.style.setProperty('--rpw', rw) : P.style.removeProperty('--rpw');
+  const zs = z.toFixed(3), xs = Math.round(x) + 'px'; if (P.style.getPropertyValue('--nrz') !== zs) P.style.setProperty('--nrz', zs); if (P.style.getPropertyValue('--rpx') !== xs) P.style.setProperty('--rpx', xs);
+}, 300);
 setInterval(function rpFit() { const m = document.body.classList.contains('rpsing') && innerWidth <= 760 && $('.rp-main'); if (!m) return; const h = m.offsetHeight, room = $('#feed').getBoundingClientRect().bottom - 3 * 30 - 14, k = h > 0 ? Math.max(.6, Math.min(1, room / h)) : 1; const P = $('#rpsRoot'); if (Math.abs(k - (+P.style.getPropertyValue('--nrs') || 1)) > .005) P.style.setProperty('--nrs', k.toFixed(3)); }, 300);   /* 2026-12-19 역전! 가위바위보 판도 넘버 러시처럼 알림 줄을 가리지 않게 */
 setInterval(function nrFit() { const m = document.body.classList.contains('nrushing') && innerWidth <= 760 && $('.nr-main'); if (!m) return; const h = m.offsetHeight, room = $('#feed').getBoundingClientRect().bottom - 3 * 30 - 14, k = h > 0 ? Math.max(.6, Math.min(1, room / h)) : 1; const P = $('#nrPanel'); if (Math.abs(k - (+P.style.getPropertyValue('--nrs') || 1)) > .005) P.style.setProperty('--nrs', k.toFixed(3)); }, 300);   /* 2026-12-16 넘버 러시 판이 채팅 알림 줄(3줄 약 90px)을 가리지 않게 */
 $('#chatExp').onclick = () => { const on = $('#chat').classList.toggle('expanded'); if (!on && $('#chat').contains(document.activeElement)) document.activeElement.blur(); };   // 2026-11-25 건의: 접을 때 입력칸 포커스도 풀어서 점프·공격 버튼이 바로 돌아오게

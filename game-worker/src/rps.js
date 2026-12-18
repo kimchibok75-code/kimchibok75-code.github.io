@@ -48,7 +48,7 @@ export class Rps extends DurableObject {
       const b = await req.json();
       if (!R || R.done || b.start !== R.start || t >= R.at) return J({ error: '역전 가위바위보 모집 시간이 아니에요' }, 400);
       if (!R.players[b.uid] && Object.keys(R.players).length >= RPS.cap) return J({ error: '이번 역전 가위바위보는 자리가 꽉 찼어요' }, 400);
-      if (!R.players[b.uid]) R.players[b.uid] = { n: b.nick, look: b.look, out: 0, place: 0, dir: 0, tot: 0, rev: 0, mw: 0 };
+      if (!R.players[b.uid]) R.players[b.uid] = { n: b.nick, look: b.look, out: 0, place: 0, dir: 0, tot: 0, rev: 0, mw: 0, rt: 0 };
       await this.keep();
       return J({ start: R.start, at: R.at, n: Object.keys(R.players).length });
     }
@@ -140,6 +140,7 @@ export class Rps extends DurableObject {
     const c = rpsChain(M.ka, M.kb); M.w0 = c.w0; M.steps = c.steps; M.w = c.w ? M.b : M.a; M.ph = 'show'; M.sAt = t; M.end = t + rpsDur(c.steps); M.dh = null;
     const rev = [0, 0]; for (const s of c.steps) if (s[1]) rev[s[0]]++;
     R.players[M.a].rev = Math.max(R.players[M.a].rev, rev[0]); R.players[M.b].rev = Math.max(R.players[M.b].rev, rev[1]);
+    R.players[M.a].rt = (R.players[M.a].rt || 0) + rev[0]; R.players[M.b].rt = (R.players[M.b].rt || 0) + rev[1];   /* 2026-12-19 우승자 지표: 모든 경기 역전 합 */
   }
   finishMatch(R, M) {
     M.ph = 'done'; const lo = M.w === M.a ? M.b : M.a;
@@ -188,7 +189,7 @@ export class Rps extends DurableObject {
         if (R.next.length <= 1) {   // 우승!
           const w = R.next[0]; if (w) R.players[w].place = 1;
           R.done = true; R.doneAt = t; R.ph = 'done'; await this.keep();
-          this.all({ t: 'end', br: R.br, win: w, list: Object.entries(R.players).map(([id, q]) => [+id, q.n, q.place]).sort((x, y) => x[2] - y[2]), now: t }); return;
+          this.all({ t: 'end', br: R.br, win: w, list: Object.entries(R.players).map(([id, q]) => [+id, q.n, q.place, q.mw | 0, q.rt | 0, q.rev | 0]).sort((x, y) => x[2] - y[2]), now: t }); return;
         }
         R.ph = 'gap'; R.nextAt = t + RPS.between * 1000; this.all({ t: 'gap', ...this.pub(R, t) });
       }

@@ -172,6 +172,34 @@ const FX = {
   rpsCharge: r => { tone({ type: 'sawtooth', f: 90 * r, f2: 420, t: 1.9, v: .05, a: 1.6, lp: 1600 }); noise({ ft: 'bandpass', f: 300, f2: 2600, q: 2, t: 1.9, v: .08, a: 1.7 }); },
   rpsBang: r => { noise({ ft: 'lowpass', f: 2600 * r, f2: 120, t: .5, v: .6 }); tone({ type: 'square', f: 180 * r, f2: 50, t: .3, v: .22, lp: 1400 }); tone({ f: 70 * r, f2: 30, t: .45, v: .4 }); noise({ ft: 'highpass', f: 5000, t: .06, v: .3 }); arp([76, 83], .05, { type: 'triangle', v: .14, t: .25, at: .04 }); },
   rpsFail: r => { tone({ f: 110 * r, f2: 38, t: .7, v: .42 }); noise({ ft: 'lowpass', f: 500, f2: 80, t: .5, v: .3 }); tone({ type: 'triangle', f: 330 * r, f2: 150, t: .6, v: .1, at: .08 }); },
+  // 2026-12-19 사용자: 역전 시도 = 긴장감 (2초 동안 차오르는 소리) · 역전 성공 = 개쩌는 한 방 · 실패 = 아쉬운 소리
+  rpsTense: r => {
+    tone({ type: 'sawtooth', f: 55 * r, f2: 130 * r, t: 2, v: .08, a: 1.7, lp: 900 });               // 낮게 깔리며 올라가는 소리
+    tone({ type: 'sawtooth', f: 56 * r, f2: 132 * r, t: 2, v: .06, a: 1.7, lp: 700, det: 14 });
+    tone({ type: 'sine', f: 380 * r, f2: 2200 * r, t: 2, v: .05, a: 1.9 });                           // 높이 끌려 올라가는 소리
+    tone({ type: 'triangle', f: 760 * r, f2: 3300 * r, t: 1.95, v: .025, a: 1.9 });
+    noise({ ft: 'highpass', f: 400, f2: 5200, q: .7, t: 2, v: .12, a: 1.9 });                         // 바람 소리 (점점 세게)
+    for (let i = 0; i < 12; i++) { const at = 2 * (1 - Math.pow(1 - i / 12, 1.7)); tone({ type: 'square', f: 1100 * r, t: .025, v: .03 + i * .004, lp: 3000, at }); }   // 째깍째깍 (점점 빠르게)
+    noise({ ft: 'bandpass', f: 1800, f2: 6000, q: 1.2, t: .32, v: .2, a: .3, at: 1.62 });             // 마지막 숨 들이마시기
+  },
+  rpsEpic: r => {
+    tone({ f: 130 * r, f2: 28, t: 1.1, v: .397 });                                                      // 쿵 (낮게 떨어짐)
+    tone({ type: 'square', f: 90 * r, f2: 40, t: .35, v: .128, lp: 900 });
+    noise({ ft: 'lowpass', f: 7000, f2: 150, t: 1.3, v: .352 });                                        // 와장창
+    noise({ ft: 'highpass', f: 6000, t: .09, v: .256 });                                                  // 팡!
+    [60, 64, 67, 72].forEach(n => tone({ type: 'sawtooth', f: N(n) * r, t: .5, v: .045, lp: 2600, at: .02 }));   // 한 방 화음
+    arp([72, 76, 79, 84], .07, { type: 'sawtooth', v: .045, t: .32, lp: 3200, at: .16 });              // 빠라밤!
+    [72, 76, 79, 84].forEach(n => tone({ type: 'sawtooth', f: N(n) * r, t: 1.1, v: .029, lp: 3000, a: .02, at: .46 }));
+    [88, 91, 96].forEach((n, i) => bell(N(n), .9, .038, .5 + i * .06));                                 // 반짝
+    noise({ ft: 'bandpass', f: 800, f2: 7000, q: .8, t: .5, v: .09, a: .05, at: .05 });               // 휘익 위로
+  },
+  rpsEpic2: r => { choir([60, 67, 72, 76, 79], 1.4, .049, .12); tone({ f: 65 * r, f2: 30, t: 1.4, v: .245, at: .05 }); },   // 3번째 역전부터 더 웅장하게
+  rpsSad: r => {
+    tone({ f: 95 * r, f2: 40, t: .5, v: .72 }); noise({ ft: 'lowpass', f: 600, f2: 90, t: .4, v: .448 });   // 툭
+    [[62, .3], [61, .3], [60, .3]].forEach(([n, d], i) => { const at = .3 + i * .34; tone({ type: 'sawtooth', f: N(n) * r * .5, f2: N(n) * r * .49, t: d, v: .16, a: .03, lp: 950, at }); tone({ type: 'triangle', f: N(n) * r, t: d, v: .08, a: .03, at }); });
+    for (let k = 0; k < 6; k++) tone({ type: 'sawtooth', f: N(59) * r * .5 * (k % 2 ? 1.012 : .988), f2: N(57) * r * .5, t: .2, v: .144, a: .02, lp: 900, at: 1.32 + k * .13 });   // 와아앙~ (떨리며 내려감)
+    tone({ type: 'triangle', f: N(59) * r, f2: N(55) * r, t: .95, v: .08, a: .05, at: 1.32 });
+  },
   rpsShoot: r => { noise({ ft: 'lowpass', f: 1400 * r, f2: 300, t: .18, v: .4 }); tone({ type: 'square', f: 240 * r, f2: 90, t: .12, v: .14, lp: 1600 }); },
   win: () => { arp([67, 72, 76, 79, 84], .09, { v: .2, t: .3 }); arp([72, 76, 79], 0, { type: 'sine', v: .1, at: .5, t: .9 }); },
 };
