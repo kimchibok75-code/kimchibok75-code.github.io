@@ -81,7 +81,7 @@ export class Rps extends DurableObject {
     const sh = M.ph !== 'pick';
     return { i: M.i, a: M.a, b: M.b, ph: M.ph, pS: M.pS, pE: M.pE, pa: M.ka ? 1 : 0, pb: M.kb ? 1 : 0, dr: M.dr, dh: M.dh || null, ka: sh ? M.ka : '', kb: sh ? M.kb : '', au: sh ? M.au : 0, w0: M.w0, st: sh ? M.steps : null, sAt: M.sAt, end: M.end, w: M.w };
   }
-  pub(R, t) { return { start: R.start, at: R.at, rd: R.rd, size: R.size, left: R.left, ph: R.ph, nextAt: R.nextAt, ms: R.ms.map(M => this.pm(M)), br: R.br, now: t }; }
+  pub(R, t) { return { start: R.start, at: R.at, rd: R.rd, size: R.size, left: R.left, ph: R.ph, nextAt: R.nextAt, bye: R.bye || 0, nx: R.ph === 'gap' ? R.next : [], ms: R.ms.map(M => this.pm(M)), br: R.br, now: t }; }
 
   async webSocketMessage(ws, msg) {
     if (typeof msg !== 'string' || msg.length > 200) return;
@@ -114,8 +114,8 @@ export class Rps extends DurableObject {
 
   // 새 판: 살아 있는 사람을 둘씩 묶음 (홀수면 마지막 사람은 부전승). 첫 판은 섞어서
   newRound(R, t) {
-    let ids = R.rd ? R.next : Object.keys(R.players).map(Number).sort(() => Math.random() - .5);
-    R.rd++; R.left = ids.length; R.size = pow2(ids.length); R.ph = 'play'; R.ms = []; R.next = [];
+    const ids = R.rd ? R.next : this.byeOrder(R, Object.keys(R.players).map(Number).sort(() => Math.random() - .5));
+    R.rd++; R.left = ids.length; R.size = pow2(ids.length); R.bye = 0; R.ph = 'play'; R.ms = []; R.next = [];
     const big = R.left <= 4, pS = t + (big ? RPS.bigIntro * 1000 : 700), row = [];
     for (let i = 0; i < ids.length; i += 2) {
       const a = ids[i], b = ids[i + 1] || 0;
@@ -127,11 +127,25 @@ export class Rps extends DurableObject {
     R.br.push(row);
     this.all({ t: 'rd', ...this.pub(R, t) });
   }
+  /* 2026-12-19 사용자: 부전승이 같은 사람에게 계속 걸리던 것(늘 맨 끝 사람) → 판마다 무작위 섞고, 부전승을 덜 받은 사람 중 무작위로 맨 끝(부전승) */
+  byeOrder(R, ids) {
+    ids = ids.slice().sort(() => Math.random() - .5); R.bye = 0;
+    if (ids.length % 2) {
+      const bn = id => R.players[id].bye | 0, mn = Math.min(...ids.map(bn)), c = ids.filter(id => bn(id) === mn), by = c[Math.floor(Math.random() * c.length)];
+      R.players[by].bye = bn(by) + 1; ids = ids.filter(x => x !== by).concat(by); R.bye = by;
+    }
+    return ids;
+  }
   // 둘 다 골랐거나 시간이 됨 → 비기면 다시 고르기, 아니면 역전 사슬을 정하고 공개
   resolve(R, M, t) {
     for (const [k, d, id] of [['ka', 'da', M.a], ['kb', 'db', M.b]]) {
       const P = R.players[id]; P.tot++;
       if (M[k] && (M[d] || P.bot)) P.dir++; else { M[k] = rndHand(); M.au = (M.au || 0) | (k === 'ka' ? 1 : 2); }   // 안 골랐으면 무작위 (보상 조건에서 빠짐)
+    }
+    if (M.ka === M.kb && M.dr + 1 >= RPS.drawMax) {   /* 2026-12-19 사용자: 10번 비기면 둘 다 탈락 */
+      M.dr++; M.dh = [M.ka, M.kb]; M.ph = 'done'; M.w = 0; M.sAt = t; M.end = t;
+      for (const id of [M.a, M.b]) { const P = R.players[id]; P.out = R.size; P.place = rpsPlace(R.size); P.by = 0; }
+      const row = R.br[R.br.length - 1], r = row.find(x => x[0] === M.a && x[1] === M.b); if (r) r[2] = 0; return;
     }
     if (M.ka === M.kb) {   // 비김 → 바로 다시 (짧게)
       M.dr++; M.dh = [M.ka, M.kb]; M.ka = ''; M.kb = ''; M.da = 0; M.db = 0; M.au = 0; M.pS = t + RPS.redoGap * 1000; M.pE = M.pS + RPS.redo * 1000;
@@ -186,13 +200,13 @@ export class Rps extends DurableObject {
         } else if (M.ph === 'show' && t >= M.end) { this.finishMatch(R, M); this.all({ t: 'm', m: this.pm(M), now: t }); }
       }
       if (R.ms.every(M => M.ph === 'done')) {
-        const row = R.br[R.br.length - 1]; R.next = row.map(r => r[2]);
-        if (R.next.length <= 1) {   // 우승!
+        const row = R.br[R.br.length - 1]; R.next = row.map(r => r[2]).filter(Boolean);
+        if (R.next.length <= 1) {   // 우승! (나머지가 모두 비겨서 탈락했어도)
           const w = R.next[0]; if (w) R.players[w].place = 1;
           R.done = true; R.doneAt = t; R.ph = 'done'; await this.keep();
-          this.all({ t: 'end', br: R.br, win: w, list: Object.entries(R.players).map(([id, q]) => [+id, q.n, q.place, q.mw | 0, q.rt | 0, q.rev | 0]).sort((x, y) => x[2] - y[2]), now: t }); return;
+          this.all({ t: 'end', br: R.br, win: w || 0, list: Object.entries(R.players).map(([id, q]) => [+id, q.n, q.place, q.mw | 0, q.rt | 0, q.rev | 0]).sort((x, y) => x[2] - y[2]), now: t }); return;
         }
-        R.ph = 'gap'; R.nextAt = t + RPS.between * 1000; this.all({ t: 'gap', ...this.pub(R, t) });
+        R.next = this.byeOrder(R, R.next); R.ph = 'gap'; R.nextAt = t + RPS.between * 1000; this.all({ t: 'gap', ...this.pub(R, t) });   /* 다음 판 부전승을 미리 정해 쉬는 동안 보여 줌 */
       }
     }
     await this.keep(); await this.schedule(R, t);

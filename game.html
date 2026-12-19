@@ -530,12 +530,33 @@ body.rpsing #chat, body.rpsing #feed { z-index: 9; } body.rpsing #feed li:not(:n
 .rp-bt { display: grid; justify-items: center; padding: 8px 6px 7px; border-radius: 12px; background: #f3ecdc; box-shadow: inset 0 0 0 1.5px #e0d2b4; animation: rpOvIn .3s ease-out both; animation-delay: var(--d); min-width: 0; }
 .rp-bt.me { background: #fff6d6; box-shadow: inset 0 0 0 2.5px #f0a020; }
 .rp-bt .w { max-width: 100%; padding: 4px 10px; border-radius: 9px; background: #2f9e44; color: #fff; font-size: 13.5px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 3px 0 #1e6b2e; animation: rpUp .55s cubic-bezier(.2, 1.4, .4, 1) both; animation-delay: calc(var(--d) + .75s); }
-.rp-bt .w.l { --x: -28%; } .rp-bt .w.r { --x: 28%; } .rp-bt .w.c { --x: 0%; } .rp-bt .w.my { background: #f08c00; box-shadow: 0 3px 0 #b35c00; }
+.rp-bt .w.none { background: #8a7a64; box-shadow: 0 3px 0 #5e5140; } .rp-bt .w.l { --x: -28%; } .rp-bt .w.r { --x: 28%; } .rp-bt .w.c { --x: 0%; } .rp-bt .w.my { background: #f08c00; box-shadow: 0 3px 0 #b35c00; }
 .rp-bt .ln { position: relative; width: 52%; height: 12px; margin-top: 3px; border: 2.5px solid #cdbd9a; border-bottom: 0; border-radius: 6px 6px 0 0; }
 .rp-bt .ln::before { content: ''; position: absolute; left: 50%; top: -8px; width: 2.5px; height: 8px; margin-left: -1.25px; background: #cdbd9a; }
 .rp-bt .ln.l { border-left-color: #2f9e44; border-top-color: #2f9e44; animation: rpLn .4s both; animation-delay: calc(var(--d) + .45s); } .rp-bt .ln.r { border-right-color: #2f9e44; border-top-color: #2f9e44; animation: rpLn .4s both; animation-delay: calc(var(--d) + .45s); }
 .rp-bt .ab { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; } .rp-bt .ab span { min-width: 0; padding: 3px 4px; border-radius: 7px; background: #fff; font-size: 12px; font-weight: 800; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rp-bt .ab .ok { box-shadow: inset 0 0 0 2px #2f9e44; color: #1e6b2e; } .rp-bt .ab .no { animation: rpOut .4s both; animation-delay: calc(var(--d) + .4s); } .rp-bt .ab .bye { color: #9a8a6a; background: transparent; }
+.rp-br[data-z="1"] { grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 6px; } .rp-br[data-z="1"] .rp-bt { padding: 5px 4px; } .rp-br[data-z="1"] .w { font-size: 12px; padding: 3px 7px; } .rp-br[data-z="1"] .ab span { font-size: 11px; padding: 2px 3px; } .rp-br[data-z="1"] .ln { height: 8px; }
+.rp-br[data-z="2"] { grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 4px; } .rp-br[data-z="2"] .rp-bt { padding: 4px 3px; border-radius: 9px; } .rp-br[data-z="2"] .w { font-size: 10.5px; padding: 2px 5px; border-radius: 6px; box-shadow: 0 2px 0 #1e6b2e; } .rp-br[data-z="2"] .ab { gap: 2px; } .rp-br[data-z="2"] .ab span { font-size: 9.5px; padding: 1px 2px; border-radius: 5px; } .rp-br[data-z="2"] .ln { height: 6px; margin-top: 2px; border-width: 2px; } .rp-br[data-z="2"] .ln::before { top: -5px; height: 5px; }
+.rp-br[data-z="3"] { grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 3px; } .rp-br[data-z="3"] .rp-bt { padding: 3px 2px; border-radius: 7px; } .rp-br[data-z="3"] .w { font-size: 9.5px; padding: 1px 4px; border-radius: 5px; box-shadow: none; } .rp-br[data-z="3"] .ab { gap: 2px; } .rp-br[data-z="3"] .ab span { font-size: 8.5px; padding: 0 1px; border-radius: 4px; } .rp-br[data-z="3"] .ln { height: 4px; margin-top: 2px; border-width: 1.5px; } .rp-br[data-z="3"] .ln::before { display: none; }
+.rp-winov.still, .rp-winov.still .rp-wov, .rp-winov.still b { animation: none !important; }
+.rp-main:has(.rp-brw) .rp-wait { min-height: 44px; padding: 6px 12px; } .rp-main:has(.rp-brw) .rp-wait > b.i { font-size: 26px; }
+.rp-br[data-z="5"] { grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 2px; } .rp-br[data-z="5"] .rp-bt { padding: 1px; border-radius: 5px; } .rp-br[data-z="5"] .w { font-size: 8px; padding: 1px 2px; border-radius: 3px; box-shadow: none; } .rp-br[data-z="5"] .ln, .rp-br[data-z="5"] .ab { display: none; }
+.rp-br[data-z="4"] { grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)); gap: 2px; } .rp-br[data-z="4"] .rp-bt { padding: 2px; border-radius: 6px; } .rp-br[data-z="4"] .w { font-size: 9px; padding: 1px 3px; border-radius: 4px; box-shadow: none; } .rp-br[data-z="4"] .ln, .rp-br[data-z="4"] .ab { display: none; }
+.rp-gp { display: flex; flex-direction: column; gap: 10px; min-height: 0; } .rp-body:has(.rp-gp) { justify-content: center; }
+.rp-gw { flex: none; display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 6px; padding: 4px 2px; } .rp-gp > * { flex: none; }
+.rp-gw span { padding: 6px 12px; border-radius: 999px; background: #2f9e44; color: #fff; font-size: 15px; font-weight: 900; box-shadow: 0 3px 0 #1e6b2e; animation: rpGw .45s cubic-bezier(.2, 1.5, .4, 1) both; animation-delay: var(--d); }
+.rp-gw span.me { background: #f08c00; box-shadow: 0 3px 0 #b35c00; } .rp-gw span.by { outline: 3px dashed #ffd23c; outline-offset: 2px; }
+.rp-gby { align-self: center; padding: 8px 16px; border-radius: 12px; background: #fff3c4; box-shadow: inset 0 0 0 2px #f0a020; font-size: 15px; font-weight: 800; color: #6b4a2e; animation: rpGw .45s ease-out both; animation-delay: .5s; } .rp-gby b { color: #b35c00; } .rp-gby.me { background: #ffe08a; font-size: 17px; }
+@keyframes rpGw { from { opacity: 0; transform: translateY(14px) scale(.8); } }
+.rp-br.tree { display: block; overflow: hidden; } .rp-br.tree svg { display: block; width: 100%; height: 100%; }
+.rp-br.tree .ln path { fill: none; stroke: #cdbd9a; stroke-width: 1.5; } .rp-br.tree .ln path.on { stroke: #2f9e44; stroke-width: 2.5; } .rp-br.tree .ln path.nw { stroke-dasharray: 600; animation: rpLnDraw .6s ease-out both; animation-delay: .35s; }
+.rp-br.tree g rect { fill: #fff; stroke: #d8c8a6; stroke-width: 1.2; } .rp-br.tree g text { text-anchor: middle; font-weight: 900; fill: #3a2a1e; }
+.rp-br.tree g.ok rect { fill: #e9f8ec; stroke: #2f9e44; stroke-width: 1.8; } .rp-br.tree g.out { opacity: .45; } .rp-br.tree g.out text { text-decoration: line-through; }
+.rp-br.tree g.q rect { fill: #f3ecdc; stroke-dasharray: 4 3; } .rp-br.tree g.q text, .rp-br.tree g.e text { fill: #a8957a; } .rp-br.tree g.e rect { fill: #efe7d6; }
+.rp-br.tree g.ch rect { fill: #ffe9a8; stroke: #f0a020; stroke-width: 2.5; } .rp-br.tree g.me rect { stroke: #f08c00; stroke-width: 2.5; } .rp-br.tree g.me text { fill: #b35c00; }
+.rp-br.tree g.nw { transform-box: fill-box; animation: rpBrNew .6s cubic-bezier(.2, 1.4, .4, 1) both; --dx: -40px; animation-delay: calc(var(--d) + .55s); } .rp-br.tree g.nw rect { fill: #2f9e44; stroke: #1e6b2e; } .rp-br.tree g.nw text { fill: #fff; } .rp-br.tree g.nw.me rect { fill: #f08c00; stroke: #b35c00; }
+@keyframes rpBrNew { from { opacity: 0; transform: translateX(var(--dx)) scale(.7); } } @keyframes rpLnDraw { from { stroke-dashoffset: 600; } }
 @keyframes rpUp { from { opacity: 0; transform: translate(var(--x), 34px) scale(.75); } 60% { opacity: 1; } } @keyframes rpOut { to { opacity: .45; text-decoration: line-through; background: #e7dfcf; } } @keyframes rpLn { from { border-color: #cdbd9a; } }
 .rp-winov { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 14px; background: radial-gradient(circle at 50% 45%, rgba(255,240,190,.97), rgba(255,250,236,.95) 70%); opacity: 0; visibility: hidden; pointer-events: none; overflow: hidden; }
 .rp-winov.show { opacity: 1; visibility: visible; animation: rpOvIn .25s ease-out; }
@@ -10318,7 +10339,7 @@ function rpConnect() {
   ws.onclose = ev => { if (RD?.rps && RD.ws === ws && !RD.ended && ev.code !== 4403 && RD.tries++ < 8) setTimeout(rpConnect, 1500); };
 }
 const rpSend = o => { if (RD?.hi && RD.ws?.readyState === 1) RD.ws.send(JSON.stringify(o)); };
-function rpTake(m) { for (const k of ['rd', 'size', 'left', 'ph', 'nextAt', 'br']) if (m[k] !== undefined) RD[k] = m[k]; if (m.ms) RD.ms = m.ms; }
+function rpTake(m) { for (const k of ['rd', 'size', 'left', 'ph', 'nextAt', 'br', 'bye', 'nx']) if (m[k] !== undefined) RD[k] = m[k]; if (m.ms) RD.ms = m.ms; }
 function rpMsg(m) {
   if (!RD?.rps) return;
   if (m.t === 'stop') { rpSetMine(0); RPQ.open = 0; toast('🛑 역전! 가위바위보가 끝났어요 (보상 없음)'); return exitRps(); }
@@ -10377,7 +10398,7 @@ function rpUi(force) {
   const el = $('#rpsRoot'); if (!el || !RD?.rps) return;
   const t = srvNow(), shown = rpShown(), my = rpMyM(), big = rpsBig(RD.left), stage = RD.left ? rpsStageName(RD.size) : '';
   const row = RD.br[RD.br.length - 1] || [], inRow = row.some(r => r[0] === me.uid || r[1] === me.uid), meOut = RD.ph !== 'wait' && RD.br.length && !inRow;
-  const rounds = Math.max(1, Math.ceil(Math.log2(Math.max(2, RD.ps.size)))), sig = `${RD.rd}|${RD.ph}|${shown.map(M => M.i + ':' + M.a + ':' + M.b).join(',')}|${!!my}|${big}|${RD.ms.length}|${!big && !my ? RD.ms.filter(M => M.ph === 'done').length : ''}`;
+  const rounds = Math.max(1, Math.ceil(Math.log2(Math.max(2, RD.ps.size)))), sig = `${RD.rd}|${RD.ph}|${shown.map(M => M.i + ':' + M.a + ':' + M.b).join(',')}|${!!my}|${big}|${RD.ms.length}`;
   if (force || RD.sig !== sig) {
     RD.sig = sig;
     const ph = RD.ph === 'wait' ? '곧 시작' : RD.ph === 'done' ? '끝!' : RD.ph === 'gap' ? '다음 판 준비' : big ? '모두 관전' : my ? '내 경기' : '관전 중';
@@ -10389,7 +10410,7 @@ function rpUi(force) {
     else if (RD.ph === 'gap' && row.length) body = rpBrHtml(row);
     else if (RD.ph === 'gap' || RD.ph === 'done' || !shown.length) {
       const nx = row.map(r => r[2]).filter(Boolean);
-      body = `<div class="rp-idle"><b>${RD.ph === 'done' ? '🏆' : nx.length <= 2 ? '🏆' : nx.length <= 4 ? '🔥' : '⚔️'}</b><span>${RD.ph === 'done' ? `${esc(rpName(RD.win))} 우승!` : nx.length <= 2 ? '곧 결승전!' : nx.length <= 4 ? '곧 준결승!' : `곧 ${rpsStageName(2 ** Math.ceil(Math.log2(Math.max(2, nx.length))))}`}</span><small>${RD.ph === 'done' ? '결과를 정리하는 중…' : nx.includes(me.uid) ? '✅ 다음 판 진출!' : '관전 중'}</small></div>`;
+      body = `<div class="rp-idle"><b>${RD.ph === 'done' ? '🏆' : nx.length <= 2 ? '🏆' : nx.length <= 4 ? '🔥' : '⚔️'}</b><span>${RD.ph === 'done' ? (RD.win ? `${esc(rpName(RD.win))} 우승!` : '우승자 없음 (결승 10번 비김)') : nx.length <= 2 ? '곧 결승전!' : nx.length <= 4 ? '곧 준결승!' : `곧 ${rpsStageName(2 ** Math.ceil(Math.log2(Math.max(2, nx.length))))}`}</span><small>${RD.ph === 'done' ? '결과를 정리하는 중…' : nx.includes(me.uid) ? '✅ 다음 판 진출!' : '관전 중'}</small></div>`;
     } else {
       const bn = big ? `<div class="rp-bn big">${RD.left <= 2 ? '🏆 결승전' : '🔥 준결승'} <small>모두 같이 봐요</small></div>` : !my ? `<div class="rp-bn">${meOut ? '탈락했어요 · 다른 경기 관전 중' : '부전승! 다음 판까지 관전 중'}</div>` : '';
       const chips = !big && !my && RD.ms.length > 1 ? `<div class="nr-log rp-log">${RD.ms.map(M => `<button type="button" data-x="v:${M.i}" class="${M.i === shown[0]?.i ? 'on' : ''}${M.ph === 'done' ? ' dn' : ''}">${esc(rpName(M.a).slice(0, 5))} vs ${esc(rpName(M.b).slice(0, 5))}</button>`).join('')}</div>` : '';
@@ -10412,21 +10433,20 @@ function rpWaitText(el, t) {
   let i = '⏳', a = '', b = '';
   if (RD.ph === 'wait') { const s0 = Math.max(0, Math.ceil(((RD.at || RD.start) - t) / 1000)); a = '곧 시작해요!'; b = s0 ? `${s0}초 뒤 1판 시작 · 기다려 주세요` : '잠시만 기다려 주세요'; }
   else if (RD.ph === 'done') { i = '🏆'; a = '토너먼트 끝!'; b = '곧 결과가 나와요'; }
-  else if (RD.ph === 'gap') { a = alive ? '다음 판 진출! 기다려 주세요' : '다음 판을 기다리는 중'; b = sec ? `${sec}초 뒤 다음 판 시작` : '곧 다음 판이 시작돼요'; }
-  else if (alive && !inRow) { a = '부전승! 기다려 주세요'; b = `다른 경기 ${left}개가 끝나면 다음 판이 시작돼요`; }
+  else if (RD.ph === 'gap') { a = RD.bye === me.uid ? '🎟️ 다음 판 부전승!' : alive ? '다음 판 진출! 기다려 주세요' : '다음 판을 기다리는 중'; b = sec ? `${sec}초 뒤 다음 판 시작` : '곧 다음 판이 시작돼요'; }
+  else if (alive && (!inRow || row.some(r => r[0] === me.uid && !r[1]))) { a = '부전승! 기다려 주세요'; b = `다른 경기 ${left}개가 끝나면 다음 판이 시작돼요`; }
   else if (alive) { i = '✅'; a = '이겼어요! 기다려 주세요'; b = `다른 경기 ${left}개가 끝나면 다음 판이 시작돼요`; }
   else { i = '👀'; a = '탈락했어요 · 관전 중'; b = '끝까지 보면 결과 창에서 보상을 받아요'; }
   w.querySelector('.i').textContent = i; w.querySelector('.t').textContent = a; w.querySelector('.s').textContent = b;
 }
 // 2026-12-19 사용자: 각 판이 끝나면 5초 대진표 + 이긴 사람이 위 칸으로 올라감 (내 경기 맨 앞)
-function rpBrHtml(row) {
-  const nx = row.map(r => r[2]).filter(Boolean), nxt = rpsStageName(2 ** Math.ceil(Math.log2(Math.max(2, nx.length)))), nm = id => esc(rpName(id));
-  const list = row.map((r, i) => [r, i]).sort((x, y) => (y[0].includes(me.uid) - x[0].includes(me.uid)) || x[1] - y[1]);
-  return `<div class="rp-brw"><div class="rp-brh"><b>${rpsStageName(RD.size)} 결과</b><i>➜</i><b class="nx">${nxt} 진출 ${nx.length}명</b></div><div class="rp-br${row.length > 4 ? ' many' : ''}">${list.map(([[a, b, w]], j) => {
-    const s = !b ? 'c' : w === a ? 'l' : 'r';
-    return `<div class="rp-bt${a === me.uid || b === me.uid ? ' me' : ''}" style="--d:${Math.min(j * .06, 1).toFixed(2)}s"><div class="w ${s}${w === me.uid ? ' my' : ''}">${w === me.uid ? '⭐ ' : ''}${nm(w || a)}</div><i class="ln ${s}"></i><div class="ab"><span class="${w === a ? 'ok' : 'no'}">${nm(a)}</span><span class="${!b ? 'bye' : w === b ? 'ok' : 'no'}">${b ? nm(b) : '부전승'}</span></div></div>`;
-  }).join('')}</div></div>`;
+function rpBrHtml(row) {   /* 2026-12-19 사용자: 판이 끝나면 다음 판에 올라간 사람 + 다음 판 부전승만 (대진표는 안 함) */
+  const nx = RD.nx?.length ? RD.nx : row.map(r => r[2]).filter(Boolean), nm = id => esc(rpName(id)), by = RD.bye;
+  return `<div class="rp-gp"><div class="rp-brh"><b>${rpsStageName(RD.size)} 끝</b><i>➜</i><b class="nx">${rpsStageName(pow2c(nx.length))} 진출 ${nx.length}명</b></div>
+    <div class="rp-gw">${nx.map((id, j) => `<span class="${id === me.uid ? 'me' : ''}${id === by ? ' by' : ''}" style="--d:${Math.min(j * .05, .8).toFixed(2)}s">${id === me.uid ? '⭐ ' : ''}${nm(id)}</span>`).join('')}</div>
+    ${by ? `<div class="rp-gby${by === me.uid ? ' me' : ''}">🎟️ 다음 판 부전승 <b>${nm(by)}${by === me.uid ? ' (나)' : ''}</b></div>` : ''}</div>`;
 }
+const pow2c = n => { let s = 2; while (s < n) s *= 2; return s; };
 // 2026-12-19 사용자: 마지막에 1등 캐릭터와 지표 (이긴 판 · 역전 수)
 function rpWinHtml() {
   const q = (RD.fin || []).find(x => x[0] === RD.win) || [], mw = q[3] | 0, rt = q[4] | 0, mx = q[5] | 0;
@@ -10478,9 +10498,11 @@ function rpFrame(t) {
     else if (S.stage === 'charge') { tx = `${nm(S.who)} 역전 시도… ${S.p}%`; cls = 'chg'; }
     else if (S.stage === 'win') { tx = S.rev >= 2 ? `역전 ${S.rev}연속!` : '역전!!'; cls = 'win' + (S.rev >= 3 ? ' big' : ''); }   /* 2026-12-19 사용자: 불 이모지 대신 '역전 N연속!' */
     else if (S.stage === 'fail') { tx = '실패…'; cls = 'fail'; }
+    else if (M.ph === 'done' && !M.w) { tx = `🤝 ${M.dr}번 비김! 둘 다 탈락`; cls = 'fail'; }   /* 2026-12-19 사용자: 10번 비기면 둘 다 탈락 */
     else { tx = `🏆 ${esc(rpName(M.w))} 승리! · 역전 ${S.rev}회`; cls = 'end'; }
     if (msg.dataset.tx !== tx) { msg.dataset.tx = tx; msg.innerHTML = cls.startsWith('win') ? `<span class="pop">${tx}</span>` : tx; } msg.className = `rp-msg ${cls}`;
-    { const ov = card.querySelector('.rp-winov'), show = ended && !!M.w; if (show && ov.dataset.w !== String(M.w)) { ov.dataset.w = M.w; const w = ov.querySelector('.rp-wov'); w.innerHTML = ''; w.appendChild(rpCharCv(M.w, false, card.classList.contains('sm') ? 1.4 : 2.4)); ov.querySelector('small').textContent = rpName(M.w) + (M.w === me.uid ? ' (나)' : ''); } ov.classList.toggle('show', show); ov.classList.toggle('mine', show && M.w === me.uid); }   /* 2026-12-19 사용자: 매 판 이긴 사람 크게 + WIN */
+    { const ov = card.querySelector('.rp-winov'), show = ended && !!M.w, wk = key + ':' + M.w; if (show && !ov.classList.contains('show')) { RD.wsn ||= new Set(); ov.classList.toggle('still', RD.wsn.has(wk)); RD.wsn.add(wk); }   /* 2026-12-19 사용자: 아직 튐 → 판을 다시 그려도 이미 나온 WIN은 애니메이션 없이 */
+      if (show && ov.dataset.w !== String(M.w)) { ov.dataset.w = M.w; const w = ov.querySelector('.rp-wov'); w.innerHTML = ''; w.appendChild(rpCharCv(M.w, false, card.classList.contains('sm') ? 1.4 : 2.4)); ov.querySelector('small').textContent = rpName(M.w) + (M.w === me.uid ? ' (나)' : ''); } ov.classList.toggle('show', show); ov.classList.toggle('mine', show && M.w === me.uid); }   /* 2026-12-19 사용자: 매 판 이긴 사람 크게 + WIN */
     card.classList.toggle('flash', S.stage === 'win' && S.k < .25); card.classList.toggle('dark', S.stage === 'fail' && S.k < .55);
     if (S.stage === 'win' && S.k < .3) shake = (1 - S.k / .3) * (6 + S.rev); if (S.stage === 'reveal' && S.e < .95) shake = 4; if (S.stage === 'fail' && S.k < .2) shake = 3;
     const sh = SHK(shake); card.style.transform = sh > .3 ? `translate(${(Math.random() - .5) * sh}px, ${(Math.random() - .5) * sh}px)` : '';
@@ -10490,9 +10512,10 @@ function rpFrame(t) {
       if (S.stage === 'charge') { rpFire(key + ':c' + S.i, () => sfx('rpsTense')); for (const b of [0, .45, .8, 1.1, 1.35, 1.55, 1.72, 1.86]) if (S.k * RPS.charge >= b) rpFire(key + ':b' + S.i + ':' + b, () => sfx('rpsBeat')); }
       if (S.stage === 'win') rpFire(key + ':w' + S.i, () => { sfx('rpsEpic'); if (S.rev >= 3) sfx('rpsEpic2'); });
       if (S.stage === 'fail') rpFire(key + ':f' + S.i, () => sfx('rpsSad'));
-      if (ended) rpFire(key + ':e', () => { sfx('rpsClap'); if (M.w === me.uid) sfx('win'); });   /* 박수 */
+      if (ended && !M.w) rpFire(key + ':e', () => sfx('rpsSad')); else if (ended) rpFire(key + ':e', () => { sfx('rpsClap'); if (M.w === me.uid) sfx('win'); });   /* 박수 */
     }
   }
+  for (const b of el.querySelectorAll('.rp-log button[data-x^="v:"]')) b.classList.toggle('dn', RD.ms[+b.dataset.x.slice(2)]?.ph === 'done');
   rpWaitText(el, t);
   const pb = el.querySelector('#rpPick'), M = rpMyM(), hint = el.querySelector('.rp-hint');
   if (pb && M) {
