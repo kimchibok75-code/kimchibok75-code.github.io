@@ -427,6 +427,7 @@ for (const b of [{ id: 'hrest', name: '사냥꾼 쉼터', icon: '🔥', x: 71, y
   set(t.door.x, t.door.y, G);
   for (let y = 24; y <= 29; y++) for (let x = 69; x <= 72; x++) if (tileAt(x, y) === PATH) set(x, y, G);   // 예전 탑 문에서 내려오던 길 윗부분 지움
   t.x = 73; t.y = 24; place(t);
+  delete t.soon;   // 2026-12-20 무한의 탑 공개 (공사중 표지판 뗌)
   road([[75, 27.5], [74, 30], [72.6, 32.6]], .8, 32);                  // 탑 문 → 동쪽 길
   const d = { id: 'dungeon', name: '던전 입구', icon: '⚔️', x: 68, y: 26, w: 4, h: 3 };   // 2026-11-22 황금 던전 열림 (soon 뺌)
   BUILDINGS.push(d); place(d);

@@ -11,7 +11,7 @@ import { MIRROR_FROM, FOOD_BY, foodTake, GOLD_IN, GOLD_OUT, gearLvNeed, lureFish
 import { inGatherArea, gatherAreaTime, gatherAreaLeaveAll, gatherExtend } from './gather-area.js';
 import { isSolid, NODES, gatherNode, BACK, tileAt, WATER, waterIn, seaAt, shadowAt, FSHADOW, GATHER_AREAS, SUN_PLOTS } from '../../assets/js/game-map.js';
 import { canHouseD } from '../../assets/js/game-dong.js';
-import { TOWER, towerFix, towerSpec, towerPicks, towerDerive, towerRew } from '../../assets/js/game-tower-rules.js';   // 2026-12-13 🗼 무한의 탑 실제 전투
+import { TOWER, towerFix, towerSpec, towerPicks, towerDerive, towerRew, towerSeason, TOWER_TITLES, TOWER_TK_SHARD } from '../../assets/js/game-tower-rules.js';   // 2026-12-13 🗼 무한의 탑 실제 전투
 import { marketResaleReview } from './market-review.js';
 import { guildBoard, guildAction, guildHistory, guildNotice, guildPrice } from './guild.js';
 import { mkListH, mkCancelH, mkRepriceH, mkBuyH, mkClaimH, mkDevItemH, mkBrowse, mkMine, mkStats, mkRecentTrades, mkRecentUnitPrice, mkTick, mkSettings, mkSettingsSave, mkRestoreBlock, MK_GUARD_MSG, mkBrowseReset } from './market.js';   // 2026-11-25 경매장 (생활 3단계)
@@ -283,6 +283,7 @@ async function route(req, env, url, timing, ctx) {
   if (m === 'GET' && p === '/api/week/top') return weekTop(env, url.searchParams.get('k') === 'crop' ? 'crop' : 'fish');   // 2026-12-14 이번 주 1~3위
   if (m === 'GET' && p === '/api/chzzk/check') return chzzkCheck(env, s.user);
   if (m === 'GET' && p === '/api/rank') return rankList(env, s.user, url.searchParams.get('k'));
+  if (m === 'GET' && p === '/api/tower/rank') return json(await towerRank(env, s.user, url.searchParams.get('w') === 'last'));   // 2026-12-20 무한의 탑 주간 랭킹
   if (m === 'GET' && p === '/api/market' && /^(localhost|127\.0\.0\.1)$/.test(url.hostname)) await mkTick(env, Date.now()).catch(() => {});   // 2026-11-25 테스트 서버는 크론이 안 돌아서 경매장을 열 때 대신 (차례마다 한 번)
   if (m === 'GET' && p === '/api/guild/history') return json(await guildHistory(env));
   if (m === 'GET' && p === '/api/guild/price') return json(await guildPrice(env, url.searchParams.get('item')));   // 2026-12-06 최근 10건 개당 평균가
@@ -1649,13 +1650,15 @@ const GAME = {
     const gold = gdgSweep(g.best, g.top); g.n--; c.gold += gold; cntAdd(c, 'gdgG', gold);
     return { gdgSweep: { gold, best: g.best, left: g.n }, log: ['gdg-sweep', `${g.best}단계 +${gold}`] };
   },
-  // ═════ 2026-12-13 🗼 무한의 탑 (관리자만 = TOWER.admin): 시작 → 화면에서 싸움 → 끝 (깼으면 강화 고르기 차례) ═════
-  //   저장 life.tower = { s 시즌, f 깬 층, pick 고를 차례인 층, b: [[강화 id, 등급]…], cur: {fl, at, dps} 진행 중 }
+  // ═════ 2026-12-13 🗼 무한의 탑 (TOWER.admin이면 관리자만): 시작 → 화면에서 싸움 → 끝 (깼으면 카드 고르기 차례) ═════
+  //   2026-12-20 전면 설계: 매주 초기화 · 40층 · 다시 뽑기 3번 · 보상은 그 주에 처음 깬 층마다 · 30F 탑 칭호 선택권(life.twTk)
+  //   저장 life.tower = { s 주, f 깬 층, ft 깬 시각, pick 고를 차례인 층, b: [[카드 id, 등급]…], rr 이번 주 다시 뽑기, pr 지금 층 다시 뽑기, last 지난 주 {s, f, ft}, cur: {fl, at, dps} 진행 중 }
   '/api/tower/start'(c, b, at) {
     towerGate(c); townOnly(c); if (c.jobAt) fail(400, '카페 알바 중에는 들어갈 수 없어요');
     if (!c.equip?.[c.cls || 'sword']) fail(400, '무기를 끼지 않아 공격할 수 없어요. 캐릭터창 → 장비에서 무기를 끼워 주세요');
     const st = towerSt(c, at), fl = Math.floor(+b.fl || 0);
-    if (st.pick) fail(400, '먼저 강화를 골라 주세요');
+    if (st.pick) fail(400, '먼저 강화 카드를 골라 주세요');
+    if (st.f >= TOWER.maxF) fail(400, `이번 주 ${TOWER.maxF}층까지 모두 깼어요! 다음 주에 다시 도전해요`);
     if (fl !== st.f + 1) fail(400, `지금은 ${st.f + 1}층에 도전할 수 있어요`);
     const D = towerDerive(c, st); st.cur = { fl, at, dps: Math.round(raidDps(D) * 100) / 100 }; c.life.tower = st; cntAdd(c, 'twRun');
     return { twRun: { fl, start: at, hp0: D.maxHp }, tower: st, log: ['tower', `${fl}층 시작`] };
@@ -1664,32 +1667,58 @@ const GAME = {
   '/api/tower/end'(c, b, at) {
     const st = towerSt(c, at), cur = st.cur; if (!cur || at - cur.at > 900e3) { delete st.cur; c.life.tower = st; fail(400, '진행 중인 무한의 탑 층이 없어요'); }
     const sp = towerSpec(st.s, cur.fl), sec = (at - cur.at) / 1000 - TOWER.intro, need = sp.total / Math.max(1, cur.dps * TOWER.capK);
-    const pu = b.pots && typeof b.pots === 'object' ? b.pots : {}; for (const k of Object.keys(POTS)) { const n = Math.max(0, Math.min(c.pots?.[k] || 0, Math.floor(+pu[k] || 0), 300)); if (n) c.pots[k] -= n; }   // 탑에서 마신 물약
+    const pu = b.pots && typeof b.pots === 'object' ? b.pots : {}; if (!sp.noPot) for (const k of Object.keys(POTS)) { const n = Math.max(0, Math.min(c.pots?.[k] || 0, Math.floor(+pu[k] || 0), 300)); if (n) c.pots[k] -= n; }   // 탑에서 마신 물약 (금주령 층은 못 마심)
     const ok = !!b.ok && sec >= need - 1 && sec <= sp.dur + 20; delete st.cur;
     let rew = null;
     if (ok) {
-      st.f = cur.fl; st.pick = cur.fl; rew = towerRew(cur.fl);
+      st.f = cur.fl; st.ft = at; st.pick = cur.fl < TOWER.maxF ? cur.fl : 0; st.pr = 0; rew = { ...towerRew(cur.fl) };
+      const L = c.life;
       if (rew.gold) { c.gold += rew.gold; cntAdd(c, 'twG', rew.gold); }
-      if (rew.shard) c.life.shard = (c.life.shard || 0) + rew.shard;
-      if (rew.rs3) { const R = c.life.rsc ||= {}; R[3] = (R[3] || 0) + rew.rs3; }
-      c.life.twBest = Math.max(c.life.twBest || 0, cur.fl); cntAdd(c, 'twClear');
+      if (rew.shard) L.shard = (L.shard || 0) + rew.shard;
+      for (const k of [1, 2, 3]) if (rew['rs' + k]) { const R = L.rsc ||= {}; R[k] = (R[k] || 0) + rew['rs' + k]; }
+      if (rew.gdg) { const g = L.gdg ||= {}; g.n = (g.n || 0) + rew.gdg; }
+      if (rew.gus) L.gus = (L.gus || 0) + rew.gus;
+      if (rew.bgc) L.bgc = (L.bgc || 0) + rew.bgc;
+      if (rew.tk) {   // 탑 칭호를 다 가졌으면 선택권 대신 장비 파편
+        if (TOWER_TITLES.every(id => L.titles?.includes(id)) && !(L.twTk > 0)) { delete rew.tk; rew.shard = (rew.shard || 0) + TOWER_TK_SHARD; L.shard = (L.shard || 0) + TOWER_TK_SHARD; rew.tkShard = 1; }
+        else L.twTk = (L.twTk || 0) + rew.tk;
+      }
+      L.twBest = Math.max(L.twBest || 0, cur.fl); const cn = L.cnt ||= {}; cn.twBest = Math.max(cn.twBest || 0, cur.fl);
+      cntAdd(c, 'twClear'); if (cur.fl === 30) cntAdd(c, 'tw30w');
+      TWR_MEM.at = 0;
     }
     c.life.tower = st;
     return { twEnd: { fl: cur.fl, ok, sec: Math.round(sec), rew, why: b.ok && !ok ? '너무 빨리 끝나 서버 확인에 실패했어요' : '' }, tower: st, log: ['tower', `${cur.fl}층 ${ok ? '클리어' : '실패'}`] };
   },
   '/api/tower/pick'(c, b, at) {
     towerGate(c); const st = towerSt(c, at), fl = Math.floor(+b.fl || 0), i = Math.floor(+b.i);
-    if (!st.pick || st.pick !== fl) fail(400, '고를 강화가 없어요');
-    const o = towerPicks(st.s, fl)[i]; if (!o) fail(400, '잘못된 선택이에요');
-    st.b = [...st.b, [o.id, o.g]]; st.pick = 0; c.life.tower = st;
-    return { tower: st, log: ['tower', `${fl}층 강화 ${o.id} ${o.g}`] };
+    if (!st.pick || st.pick !== fl) fail(400, '고를 강화 카드가 없어요');
+    const o = towerPicks(st.s, fl, st.pr)[i]; if (!o) fail(400, '잘못된 선택이에요');
+    st.b = [...st.b, [o.id, o.g]]; st.pick = 0; st.pr = 0; c.life.tower = st;
+    return { tower: st, log: ['tower', `${fl}층 카드 ${o.id} ${o.g}`] };
   },
-  '/api/tower/dev'(c, b, at) {   // 관리자 시험: 기록 지우기 · 층 정하기
+  '/api/tower/reroll'(c, b, at) {   // 2026-12-20 다시 뽑기 (주에 TOWER.rerolls번, 지금 고르는 층 선택지만 새로)
+    towerGate(c); const st = towerSt(c, at), fl = Math.floor(+b.fl || 0);
+    if (!st.pick || st.pick !== fl) fail(400, '고를 강화 카드가 없어요');
+    if ((st.rr | 0) >= TOWER.rerolls) fail(400, '이번 주 다시 뽑기를 다 썼어요');
+    st.rr = (st.rr | 0) + 1; st.pr = (st.pr | 0) + 1; c.life.tower = st;
+    return { tower: st, log: ['tower', `${fl}층 다시 뽑기 ${st.rr}`] };
+  },
+  '/api/tower/title'(c, b) {   // 2026-12-20 탑 칭호 선택권으로 칭호 하나 {id}
+    const L = c.life, id = String(b.id || '');
+    if (!(L.twTk > 0)) fail(400, '탑 칭호 선택권이 없어요');
+    if (!TOWER_TITLES.includes(id)) fail(400, '고를 수 없는 칭호예요');
+    if (L.titles?.includes(id)) fail(400, '이미 가진 칭호예요');
+    L.twTk--; (L.cnt ||= {})['twt_' + id] = 1;
+    return { log: ['tower', `칭호 선택 ${id}`] };
+  },
+  '/api/tower/dev'(c, b, at) {   // 관리자 시험: 기록 지우기 · 층 정하기 · 선택권
     if (!c._adm) fail(403, '관리자만 쓸 수 있어요');
     const st = towerSt(c, at); delete st.cur;
-    if (b.reset) { st.f = 0; st.pick = 0; st.b = []; }
-    if (b.f != null) { st.f = Math.max(0, Math.min(999, Math.floor(+b.f) || 0)); st.pick = 0; }
-    c.life.tower = st; return { tower: st };
+    if (b.reset) { st.f = 0; st.ft = 0; st.pick = 0; st.b = []; st.rr = 0; st.pr = 0; }
+    if (b.f != null) { st.f = Math.max(0, Math.min(TOWER.maxF, Math.floor(+b.f) || 0)); st.pick = 0; st.ft = at; }
+    if (b.tk && b._local) c.life.twTk = (c.life.twTk || 0) + 1;
+    c.life.tower = st; TWR_MEM.at = 0; return { tower: st };
   },
   // ═════ 2026-12-04 🪞 거울 마녀 스킨: 거울 조각(life.mws) 1개로 사기 · 옵션 바꾸기(고르기) · 강화 ═════
   '/api/mw/buy'(c, b) {
@@ -2507,8 +2536,21 @@ async function weekTop(env, kind) {
 }   // 2026-11-20 김치복도 랭킹에 들어감
 // 2026-11-23 랭킹 1위 딱지 (이름표·채팅): lv 레벨 1위 · fish 낚시 많이 (낚시 랭킹판 '제일 많이') · farm 농사 많이 (농사 랭킹판 '제일 많이') · hunt 사냥 많이 (사냥 랭킹 = 잡은 몬스터 수)
 // 4종을 한 번에 2분마다 한 번만 물어봄 (응답마다 붙여도 DB는 2분에 한 번)
+// 2026-12-20 🗼 무한의 탑 주간 랭킹: 이번 주(life.tower.s = 이번 주) 깬 층 높은 순 → 같으면 먼저 깬 사람. w=last = 지난 주 (아직 이번 주에 안 들어온 사람은 tower, 들어온 사람은 tower.last)
+const TWR_MEM = { at: 0, k: '', v: null };
+async function towerRank(env, user, last) {
+  const s = towerSeason(Date.now()) - (last ? 1 : 0), key = String(s);
+  if (TWR_MEM.k !== key || now() - TWR_MEM.at > 60e3) {
+    const f = `CASE WHEN ${jx('c.life', '$.tower.s')} = ${s} THEN ${jx('c.life', '$.tower.f')} WHEN ${jx('c.life', '$.tower.last.s')} = ${s} THEN ${jx('c.life', '$.tower.last.f')} ELSE 0 END`;
+    const ft = `CASE WHEN ${jx('c.life', '$.tower.s')} = ${s} THEN ${jx('c.life', '$.tower.ft')} ELSE ${jx('c.life', '$.tower.last.ft')} END`;
+    const r = await env.DB.prepare(`SELECT u.id, u.nick, c.lv, c.cls, ${f} AS f, ${ft} AS ft FROM characters c JOIN users u ON u.id = c.user_id WHERE u.banned = 0 AND ${RANK_HIDE} AND ${f} > 0 ORDER BY f DESC, ft ASC, u.id LIMIT 500`).all();
+    TWR_MEM.k = key; TWR_MEM.at = now(); TWR_MEM.v = r.results.map(x => ({ id: x.id, nick: x.nick, lv: x.lv, cls: x.cls, f: x.f | 0, ft: x.ft || 0 }));
+  }
+  const all = TWR_MEM.v || [], i = all.findIndex(x => x.id === user.id);
+  return { s, top: all.slice(0, 50), me: i >= 0 ? { rank: i + 1, ...all[i] } : null, n: all.length };
+}
 let TOPS = { at: 0, v: {} };
-const TOP_KEYS = ['lv', 'fish', 'farm', 'hunt', 'give', 'enh', 'earn'];   // 2026-11-28 강화왕 다시: 강화에 쓴 골드 1위   // 2026-11-28 사용자: 강화왕('enh') 딱지 우선 뺌 (다시 넣으려면 여기와 game.html TOP_TAGS에 'enh')
+const TOP_KEYS = ['lv', 'fish', 'farm', 'hunt', 'give', 'enh', 'earn', 'tower'];   /* 2026-12-20 탑의 지배자 = 이번 주 무한의 탑 1위 */   // 2026-11-28 강화왕 다시: 강화에 쓴 골드 1위   // 2026-11-28 사용자: 강화왕('enh') 딱지 우선 뺌 (다시 넣으려면 여기와 game.html TOP_TAGS에 'enh')
 async function tops(env) {
   if (now() - TOPS.at < 120e3) return TOPS.v;
   TOPS.at = now();
@@ -2525,6 +2567,7 @@ async function tops(env) {
       env.DB.prepare(`SELECT u.id FROM characters c JOIN users u ON u.id = c.user_id WHERE ${H} AND ${earn} > 0 ORDER BY ${earn} DESC, c.lv DESC, u.id LIMIT 1`)]);
     const id = r => r.results[0]?.id || 0;
     const v = { lvN: lv.results[0]?.lv || 0, lv: id(lv), fish: id(fish), farm: id(farm), hunt: id(hunt), give: id(give), enh: id(enh), earn: id(inc), pick: {} };
+    try { const tr = await towerRank(env, { id: 0 }, false); v.tower = tr.top[0]?.id || 0; } catch { v.tower = 0; }
     const ids = [...new Set(TOP_KEYS.map(k => v[k]).filter(Boolean))];
     if (ids.length) { const r = await env.DB.prepare(`SELECT c.user_id AS u, ${jx('c.life', '$.toptag')} AS k FROM characters c WHERE c.user_id IN (${ids.map(() => '?').join(',')})`).bind(...ids).all(); for (const x of r.results) if (x.k) v.pick[x.u] = x.k; }
     TOPS.v = v;

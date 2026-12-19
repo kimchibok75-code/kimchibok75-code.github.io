@@ -12426,7 +12426,7 @@ function gdUpdate(dt) {
     if (!live) { m.moving = false; continue; }
     if (m.frz > 0) { m.frz -= dt; m.moving = false; continue; }
     const dx = me.x - m.x, dy = me.y - m.y, d = Math.hypot(dx, dy) || 1, touch = touch0 * (m.boss ? 1.7 : 1);   /* 2026-12-13 탑 보스는 몸이 커서 더 멀리서 닿음 */
-    if (m.still) { m.moving = false; } else if (d > touch * .8) { const st = Math.min(d - touch * .8, G.spd * dt); m.x += dx / d * st; m.y += dy / d * st; m.moving = true; } else m.moving = false;
+    if (m.still) { m.moving = false; } else if (d > touch * .8) { const st = Math.min(d - touch * .8, G.spd * (R.tw?.spec.spd || 1) * dt);   /* 2026-12-20 탑 층 특성 '신속' */ m.x += dx / d * st; m.y += dy / d * st; m.moving = true; } else m.moving = false;
     if (d <= touch) {
       if ((m.atkT -= dt) <= 0) {
         m.atkT = G.hitGap; m.hop = .25; m.pose = .4;
@@ -16101,6 +16101,7 @@ const puView = p => {
 };
 function usePotion(D) {
   const miss = D.maxHp - me.hp, p = me.pots;
+  if (RD?.tw?.spec.noPot) return;   // 2026-12-20 탑 층 특성 '금주령'
   const k = potPick(p, D.maxHp, me.hp);   // 서버(hunt.js drink)와 같은 규칙
   if (!k) return;
   p[k]--; if (HT && !HT.gd) { const pending = HT.pu ||= {}; pending[k] = (pending[k] || 0) + 1; } const heal = Math.round(POTS[k].heal(D.maxHp) * (1 + (D.potP || 0) / 100));
@@ -18431,7 +18432,7 @@ function openBuilding(b, keep) {
   if (id === 'farmshed') return openFarm(keep);
   if (id === 'guild') return openGuild(b);
   if (id === 'dungeon') return dgSelect(b, keep);   // 2026-11-22 던전 고르기 → 안내 · 입장   // 2026-11-22 황금 던전
-  if (id === 'tower' && me.admin) return towerGo(b, keep);   // 2026-12-08 🗼 무한의 탑: 지금은 관리자만 (다른 사람은 '준비 중')
+  if (id === 'tower') return towerGo(b, keep);   // 2026-12-08 🗼 무한의 탑 (TOWER.admin이면 관리자만, 다른 사람은 '준비 중' — towerGo가 확인)
   if (b.soon) return soonSheet(b, keep);
 }
 // ───────── 📮 건의 게시판 · 🔰 초보자 가이드 (2026-11-20, 광장 남쪽에 나란히) ─────────
@@ -18771,26 +18772,34 @@ setInterval(survAlert, 500);
 // 전투 · 정비하기 · 랭킹 · 강화 저장(서버)은 아직 → '준비 중' 알림
 async function towerGo(b, keep) {
   if (!TWR.mod) { try { TWR.mod = await import('./assets/js/game-tower.js?v=__BUILD__'); TWR.mod.twCss(); } catch (e) { showErr?.(e); return toast('무한의 탑을 불러오지 못했어요. 잠시 뒤 다시 해 주세요'); } }
+  if (TWR.mod.TOWER.admin && !me.admin) return soonSheet(b);   // 공개 전엔 관리자만
   towerSheet(b, keep);
 }
 function towerSheet(b, keep) {
-  const M = TWR.mod, T = TWR.T = M.twState(me.life?.tower || null, TWR.T);
+  const M = TWR.mod, T = TWR.T = M.twState(me.life?.tower || null, TWR.T, me);
   reopen = () => towerSheet(b, true);
+  const el0 = () => sheet.querySelector('.bs.tw');
+  const save = j => { if (!j?.tower) return null; if (me.life) me.life.tower = j.tower; DV++; return M.twState(j.tower, T, me); };
   const hp = { iconize: el => iconize(el), sfx: k => sfx(k), toast: t => t && toast(t),
-    pick: async (fl, i) => { const j = await act('/api/tower/pick', { fl, i }); if (!j?.tower) return false; if (me.life) me.life.tower = j.tower; TWR.T = null; const o = j.tower.b[j.tower.b.length - 1]; toast(`✨ ${M.towerBuffTxt(o[0], o[1])}`); sfx('levelup'); setTimeout(() => reopen?.(), 300); return true; },   // 2026-12-13 강화 저장
-    onSel: () => { const e = sheet.querySelector('.bs.tw [data-x="start"] span'); if (e) { e.textContent = M.twStartTxt(T); iconize(e); } } };
+    pick: async (fl, i) => { const j = await act('/api/tower/pick', { fl, i }); const st = save(j); if (!st) return null; const o = j.tower.b[j.tower.b.length - 1]; toast(`✨ ${M.towerBuffTxt(o[0], o[1])}`); sfx('levelup'); const e = el0()?.querySelector('[data-x="start"] span'); if (e) e.textContent = M.twStartTxt({ ...T, ...st }); return st; },   // 2026-12-13 강화 저장
+    reroll: async fl => { const j = await act('/api/tower/reroll', { fl }); return save(j); },   // 2026-12-20 다시 뽑기
+    title: async id => { const j = await act('/api/tower/title', { id }); if (!j) return false; const t = TITLES.find(x => x.id === id); toast(`🎟️ 칭호 「${t?.n || id}」 획득!`); sfx('levelup'); return true; },
+    rank: async w => { try { return await api(`/api/tower/rank?w=${w}`); } catch { return null; } },
+    onSel: () => { const e = el0()?.querySelector('[data-x="start"] span'); if (e) { e.textContent = M.twStartTxt(T); iconize(e); } } };
   bsOpen(b, { cls: 'tw', tag: M.twTag(T), body: M.twBody(T, TEST_SRV),
-    foot: bbtn('prep', '🛠️ 정비하기') + bbtn('start', M.twStartTxt(T), '', { main: true }) + bbtn('rank', '🏆 랭킹') + bbtn('exit', '🚪 나가기') + (TEST_SRV ? bbtn('twreset', '🧪 처음부터 (테스트 서버)') : ''),
+    foot: bbtn('prep', '🛠️ 정비하기') + bbtn('start', M.twStartTxt(T), '', { main: true }) + bbtn('rank', '🏆 주간 랭킹') + bbtn('exit', '🚪 나가기') + (TEST_SRV ? bbtn('twreset', '🧪 처음부터 (테스트 서버)') + bbtn('twskip', '🧪 층 정하기') : ''),
     ready: el => M.twReady(el.querySelector('.bs.tw') || el, T, hp),
   }, x => {
     if (x === 'exit') return closeModal();
-    if (x === 'twreset') { (async () => { if (!(await ask('무한의 탑 기록 · 강화를 지우고 1층부터 다시 해요.', { title: '🧪 처음부터', ok: '지우기', danger: true }))) return; const j = await act('/api/tower/dev', { reset: 1 }); if (j?.tower && me.life) { me.life.tower = j.tower; TWR.T = null; reopen?.(); } })(); return; }
-    if (x === 'prep') return toast('🛠️ 정비하기는 준비 중이에요');
-    if (x === 'rank') return toast('🏆 무한의 탑 랭킹은 준비 중이에요');
+    if (x === 'twreset') { (async () => { if (!(await ask('무한의 탑 기록 · 카드를 지우고 1층부터 다시 해요.', { title: '🧪 처음부터', ok: '지우기', danger: true }))) return; const j = await act('/api/tower/dev', { reset: 1 }); if (j?.tower && me.life) { me.life.tower = j.tower; TWR.T = null; reopen?.(); } })(); return; }
+    if (x === 'twskip') { (async () => { const n = await askNum?.('몇 층까지 깬 것으로 할까요? (카드는 그대로)', { min: 0, max: M.TOWER.maxF, value: String(T.f) }); if (n == null) return; const j = await act('/api/tower/dev', { f: n }); if (j?.tower && me.life) { me.life.tower = j.tower; TWR.T = null; reopen?.(); } })(); return; }
+    if (x === 'prep') return M.prepOpen(el0(), T, hp);
+    if (x === 'rank') return M.rankOpen(el0(), T, hp, 'cur');
     if (x === 'start') {
       if (me.lv < M.TOWER.minLv) return toast(`Lv.${M.TOWER.minLv}부터 도전할 수 있어요`);
-      if (!M.towerCanStart(T)) return toast('먼저 강화를 골라야 해요');
-      const nx = M.towerNext(T); if (T.sel !== nx) { const el = sheet.querySelector('.bs.tw'); el?.querySelector(`.tw-fl[data-f="${nx}"]`)?.click(); return M.scrollToFloor(el, T, nx, true); }
+      if (M.towerDone(T)) return toast(`🏆 이번 주 ${M.TOWER.maxF}F까지 모두 깼어요! 일요일 0시에 새로 시작해요`);
+      if (!M.towerCanStart(T)) return M.pickOpen(el0(), T, hp);
+      const nx = M.towerNext(T); if (T.sel !== nx) { const el = el0(); el?.querySelector(`.tw-fl[data-f="${nx}"]`)?.click(); return M.scrollToFloor(el, T, nx, true); }
       return twStart(M, T, nx);   // 2026-12-13 실제 전투
     }
   }, keep);
@@ -18803,7 +18812,7 @@ const TOWER_TYPES_D = sp => ({ rush: `몬스터 ${sp.goal}마리를 잡아요`, 
 function twGoalTxt(R) { const sp = R.tw.spec; return [sp.goal ? `처치 ${Math.min(R.tk, sp.goal)}/${sp.goal}` : '', sp.boss && (!sp.goal || R.bossOut) ? `보스 ${R.bk}/${sp.boss.n}` : ''].filter(Boolean).join(' · '); }
 function twMonD(k, boss, sp) {   // 그림 · 이름은 원래 몬스터, 숫자만 그 층 값
   const base = boss ? (FIELDS.find(f => f.boss?.k === k)?.boss || {}) : (MONS[k] || {}), q = boss ? sp.boss : sp.mob;
-  return { ...base, k, hp: q.hp, atk: q.atk, pen: TOWER_PEN, lv: 200, s: boss ? Math.max(1.8, base.s || 1.8) : (base.s || 1) };
+  return { ...base, k, hp: q.hp, atk: q.atk, pen: TOWER_PEN, lv: 200, s: (boss ? Math.max(1.8, base.s || 1.8) : (base.s || 1)) * (sp.size || 1) };   /* 2026-12-20 층 특성 '거인' = 크게 */
 }
 const TOWER_PEN = .6;
 function twAdd(d, x, y, boss, still) { const R = RD; R.mons.push({ i: R.idx++, s: 1, d, x, y, hp: d.hp, max: d.hp, boss: !!boss, still: !!still, sq: 0, born: 0, seed: Math.random() * 9, hitT: 0, dead: false, deadT: 0, moving: !still, aggro: true, atkT: .3 + Math.random() * .4, gT: 0, g: null, vx: 0, vy: 0, frz: 0, hop: 0, pose: 0 }); }
@@ -18840,11 +18849,15 @@ function twResult(fl, j) {
   const r = j?.twEnd; if (j?.tower && me.life) me.life.tower = j.tower; if (r?.ok) TWR.T = null;   // 깼으면 탑 창은 다음 층을 고른 채로
   if (!r) return toast('무한의 탑 결과를 받지 못했어요');
   logAct(`무한의 탑 ${fl}F ${r.ok ? '클리어' : '실패'}`);
-  const rw = r.rew ? [r.rew.gold ? `🪙 골드 +${r.rew.gold.toLocaleString()}` : '', r.rew.shard ? `💠 장비 파편 +${r.rew.shard.toLocaleString()}` : '', r.rew.rs3 ? '📜 화려한 옵션 변경권 +1' : ''].filter(Boolean) : [];
-  openModal(`<h3>🗼 무한의 탑 ${fl}F ${r.ok ? '클리어!' : '실패'}</h3>
-    <p>${r.ok ? `${r.sec}초 만에 깼어요! 이제 강화를 하나 골라요.` : r.why || '시간 안에 목표를 다 이루지 못했어요. 다시 도전할 수 있어요.'}</p>
-    ${rw.length ? `<ul class="raidinfo">${rw.map(t => `<li>${t}</li>`).join('')}<li class="muted" style="list-style:none">임시 보상이에요 (나중에 바뀔 수 있어요)</li></ul>` : ''}
-    <div class="bs-two"><button class="btn" data-close>마을로</button><button class="btn main" id="twAgain">${r.ok ? '✨ 강화 고르기' : '🔁 탑으로'}</button></div>`);
+  const N = TWR.mod?.TOWER_REW_N || {}, pw = TWR.mod?.twPow || (v => v.toLocaleString());
+  const rw = r.rew ? Object.entries(r.rew).filter(([k, v]) => v && N[k]).map(([k, v]) => `<span class="twr-i${k === 'tk' ? ' tk' : ''}"><img src="assets/img/town/${N[k][0]}.webp" alt=""><small>${k === 'gold' ? pw(v) + ' 골드' : k === 'shard' ? '파편 ' + pw(v) : N[k][1] + (v > 1 ? ' ×' + v : '')}</small></span>`) : [];
+  const top = r.ok && fl >= (TWR.mod?.TOWER.maxF || 40), last = j.tower;
+  openModal(`<h3>🗼 무한의 탑 ${fl}F ${r.ok ? (top ? '정복!! 👑' : '클리어!') : '실패'}</h3>
+    <p>${r.ok ? (top ? `${r.sec}초 만에 꼭대기를 정복했어요! 이번 주 무한의 탑 끝 · 일요일 0시에 새로 시작해요` : `${r.sec}초 만에 깼어요! 이제 강화 카드를 하나 골라요.`) : r.why || '시간 안에 목표를 다 이루지 못했어요. 카드는 그대로예요 · 다시 도전할 수 있어요.'}</p>
+    ${rw.length ? `<div class="twr-rw">${rw.join('')}</div>` : ''}
+    ${r.rew?.tk ? '<p class="twr-tk">🎟️ 탑 칭호 선택권을 얻었어요! 탑 화면 위 「칭호 선택권」에서 칭호를 골라요</p>' : r.rew?.tkShard ? '<p class="twr-tk">탑 칭호를 모두 모아서 선택권 대신 장비 파편을 받았어요</p>' : ''}
+    <div class="bs-two"><button class="btn" data-close>마을로</button><button class="btn main" id="twAgain">${r.ok && !top ? '✨ 강화 카드 고르기' : '🔁 탑으로'}</button></div>`);
+  if (!document.getElementById('twrCss')) { const c = document.createElement('style'); c.id = 'twrCss'; c.textContent = '.twr-rw{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:8px 0}.twr-i{display:flex;flex-direction:column;align-items:center;width:72px}.twr-i img{width:46px;height:46px;object-fit:contain;background:#f3ede0;border-radius:12px;padding:4px}.twr-i.tk img{background:#fff1c9;box-shadow:inset 0 0 0 2px #e8a21b}.twr-i small{font-size:11px;text-align:center;line-height:1.2;margin-top:2px;word-break:keep-all}.twr-tk{text-align:center;font-weight:800;color:#a86d00;background:#fff4d6;border-radius:10px;padding:6px 8px;font-size:12.5px}'; document.head.append(c); }
   $('#twAgain').onclick = () => { closeModal(); const b = BUILDINGS.find(x => x.id === 'tower'); if (b) towerGo(b); };
 }
 // 시작 (탑 팝업의 '⚔️ NF 시작')
@@ -18856,7 +18869,7 @@ async function twStart(M, T, fl) {
   const st = M.twState(j.tower, T), sp = M.towerSpec(st.s, fl); closeModal(); closePanel();
   if (sp.type === 'raid') return twRaidEnter(j.twRun, sp, fl, st, M);
   enterGd(j.twRun, { spec: sp, fl, D: M.towerDerive(me, st) });
-  toast(`🗼 ${fl}F · ${TOWER_TYPES_D(sp)}`);
+  toast(`🗼 ${fl}F · ${TOWER_TYPES_D(sp)}${sp.affix?.length ? ' · ' + sp.affix.map(k => M.TOWER_AFFIX?.[k]?.n).filter(Boolean).join(' · ') : ''}`);
 }
 // 레이드 층: 레이드 맵 · 패턴 그대로, 보스 체력은 그 층 값, 제한 시간 spec.dur
 function twRaidEnter(r, sp, fl, st, M) {
@@ -19991,7 +20004,7 @@ function syncMe() {
   renderCls(); renderStats(); renderEquip(); renderSkills(); renderSkins(); renderBag(); syncBars(); lookChanged(); meBadgeSync(); meTopSync();
 }
 // 2026-11-23 캐릭터창 뱃지 왼쪽 👑 왕관 (랭킹 1위 표시, 예전 이름 '딱지'): 지금 쓴 것 하나. 누르면 왕관 창 (가진 것 고르기 · 못 가진 것은 얻는 법)
-const CROWN_HOW = { lv: '레벨 랭킹 1위 (Lv.10부터)', fish: '낚시 랭킹판 「제일 많이」 1위', farm: '농사 랭킹판 「제일 많이」 1위', hunt: '사냥 랭킹판 1위 (잡은 몬스터 수)', give: '공동 건설 기여도 1위', enh: '대장간 랭킹 1위 (강화에 쓴 골드)', earn: '번 돈 1위' };
+const CROWN_HOW = { lv: '레벨 랭킹 1위 (Lv.10부터)', fish: '낚시 랭킹판 「제일 많이」 1위', farm: '농사 랭킹판 「제일 많이」 1위', hunt: '사냥 랭킹판 1위 (잡은 몬스터 수)', give: '공동 건설 기여도 1위', enh: '대장간 랭킹 1위 (강화에 쓴 골드)', earn: '번 돈 1위', tower: '무한의 탑 이번 주 랭킹 1위 (가장 높은 층 · 같으면 먼저 오른 사람)' };
 function meTopSync() {
   const el = $('#meTop'); if (!el) return; const tg = topTagsOf(myUid()), t1 = topTagOf(myUid());
   if (!t1) { if (tg.length) { el.hidden = false; el.textContent = '👑 숨김'; el.style.background = '#9aa196'; el.title = '눌러서 왕관 보기'; iconize?.(el); } else el.hidden = true; return; }
@@ -23034,7 +23047,7 @@ setTimeout(() => { if (!token) limitCheck(); }, 1500);   // 로그인 전(로그
 const devId = () => { try { return localStorage.getItem('cbt-dev') || ''; } catch { return ''; } };   // 기기(브라우저) 번호: 가입 제한 · 다중 계정 확인용
 let TOPS = {};   // 2026-11-23 랭킹 1위 id {lv, fish, farm, hunt} (서버가 응답마다 tops로 알려 줌) → 이름표 · 채팅 딱지
 // 딱지 순서·글자·색: 레벨 1위 빨강 → 낚시왕 파랑 → 농사왕 초록 → 사냥왕 주황 (낚시·농사·사냥은 '많이 한' 랭킹 1위)
-const TOP_TAGS = [['lv', '1위', '#e02424'], ['fish', '낚시왕', '#2aa6e8'], ['farm', '농사왕', '#22a046'], ['hunt', '사냥왕', '#f07a12'], ['give', '기부왕', '#c2399b'], ['enh', '강화왕', '#6b4fd8'], /* 2026-11-28 사용자: 강화왕 = 대장간 랭킹(강화에 쓴 골드) 1위 */ ['earn', '수입왕', '#c99a06']];   // 2026-11-23 기부왕 · 강화왕 · 수입왕
+const TOP_TAGS = [['lv', '1위', '#e02424'], ['fish', '낚시왕', '#2aa6e8'], ['farm', '농사왕', '#22a046'], ['hunt', '사냥왕', '#f07a12'], ['give', '기부왕', '#c2399b'], ['enh', '강화왕', '#6b4fd8'], /* 2026-11-28 사용자: 강화왕 = 대장간 랭킹(강화에 쓴 골드) 1위 */ ['earn', '수입왕', '#c99a06'], ['tower', '탑의 지배자', '#5b3fc9']];   /* 2026-12-20 무한의 탑 이번 주 1위 */   // 2026-11-23 기부왕 · 강화왕 · 수입왕
 const topTagsOf = id => id ? TOP_TAGS.filter(([k]) => TOPS[k] === id) : [];
 // 2026-11-23 딱지는 하나만 보임: 고른 것(내 것은 life.toptag, 남은 서버가 알려 준 TOPS.pick), 없거나 이제 아니면 첫 번째
 const myUid = () => me?.uid || NET.me;
