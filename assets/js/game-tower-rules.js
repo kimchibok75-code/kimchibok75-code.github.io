@@ -7,7 +7,7 @@
 //   Lv.200 중간(242만)은 25F 근처, 하위(144만)는 18F 근처
 // - 보상 = 그 주에 처음 깬 층마다 (매주 다시 받음). 30F = 탑 칭호 선택권
 // 새 층 유형 · 새 특성 · 새 카드는 아래 표에 한 줄씩 더하면 됨 (모듈형)
-import { FIELDS, MONS, RAID_BOSSES, RAID_BOSS, derive, pureFx } from './game-rules.js';
+import { FIELDS, MONS, RAID_BOSSES, RAID_BOSS, TITLES, derive, towerPureFx, petOf, petFull, petAbVal, petLv, petBuf, petCycle, PET_AB } from './game-rules.js';
 
 export const TOWER = {
   minLv: 200,                       // 도전 레벨
@@ -20,7 +20,7 @@ export const TOWER = {
   picks: 3,                         // 카드 선택지 수
   rerolls: 3,                       // 주마다 다시 뽑기
   // 난이도: need(n) = 그 층을 겨우 깨는 '탑 전투력'(카드 포함 raidDps). 층마다 ×grow
-  need30: 1.05e7, grow: 1.12,   // 2026-12-20 시뮬(주 6개): 1위 29~31F · Lv.200 중간 25F · 하위 14~17F
+  need30: 9.0e6, grow: 1.12,   // 2026-12-20 시뮬(주 6개, 음식 효과 뺀 뒤): 1위 29~32F · Lv.200 중간 25F · 하위 14~19F
   hit: 3.3e5, hitAt: 25, hitGrow: 1.07,   // 일반 몬스터 공격 (방어 무시 pen 뒤 Lv.200 중간 유저 최대 체력의 약 5%가 25F)
   pen: .6, intro: 1.6, outro: 1.6, capK: 6,   // 서버 확인: 잡은 체력 합 ≤ 초당 피해 × capK × 싸운 시간
   W: 30, H: 20,                     // 일반 층 맵 크기 (칸)
@@ -30,17 +30,17 @@ export const TOWER_FLOORS = Array.from({ length: TOWER.maxF }, (_, i) => i + 1);
 
 // ───────── 층 유형 (모듈형) ─────────
 export const TOWER_TYPES = {
-  rush:     { n: '몰려오는 몬스터',   i: '🌊', w: 30, ready: true, d: '몬스터가 계속 몰려와요. 정해진 수를 잡으면 클리어' },
-  boss1:    { n: '보스 한 마리',       i: '👑', w: 20, ready: true, d: '강한 보스 몬스터 한 마리를 쓰러뜨리면 클리어' },
-  rushBoss: { n: '몰이 + 마지막 보스', i: '🌋', w: 22, ready: true, d: '몰려오는 몬스터를 잡으면 마지막에 보스가 나와요' },
-  still:    { n: '움직이지 않는 몬스터', i: '🗿', w: 18, ready: true, d: '가만히 서 있는 몬스터를 시간 안에 모두 잡아요' },
-  boss3:    { n: '엘리트 보스 셋',     i: '🔱', w: 0, fixed: 1, ready: true, d: '보스 몬스터 세 마리가 한꺼번에 나와요' },
-  raid:     { n: '레이드 보스',        i: '🐉', w: 0, fixed: 1, ready: true, d: '레이드 보스와 혼자 싸워요. 맵 · 패턴은 레이드와 같아요' },
+  rush:     { n: '몰려오는 몬스터',   s: '몰이', i: '🌊', w: 40, ready: true, d: '몬스터가 계속 몰려와요. 정해진 수를 잡으면 클리어' },
+  boss1:    { n: '보스 한 마리',       s: '보스', i: '👑', w: 30, ready: true, d: '강한 보스 몬스터 한 마리를 쓰러뜨리면 클리어' },
+  rushBoss: { n: '몰이 + 마지막 보스', s: '몰이+보스', i: '🌋', w: 30, ready: true, d: '몰려오는 몬스터를 잡으면 마지막에 보스가 나와요' },
+  boss3:    { n: '엘리트 보스 셋',     s: '엘리트', i: '🔱', w: 0, fixed: 1, ready: true, d: '보스 몬스터 세 마리가 한꺼번에 나와요' },
+  raid:     { n: '레이드 보스',        s: '레이드', i: '🐉', w: 0, fixed: 1, ready: true, d: '레이드 보스와 혼자 싸워요. 맵 · 패턴은 레이드와 같아요' },
 };
 
 // ───────── 층 특성 (6F부터 하나, 26F부터 둘) ─────────
 // 전투 숫자만 바꿈 → 화면 · 서버가 같은 값. hp = 몬스터 체력 ×, atk = 공격 ×, dur = 제한 시간 ×, durAdd = 초 더함,
-//   goal = 잡을 수 ×(마리당 체력은 반대로 → 총 체력 같음), alive = 한꺼번에 더 많이, spd = 몬스터 이동 ×, size = 몬스터 크기 ×, noPot = 물약 못 씀
+//   goal = 잡을 수 ×(마리당 체력은 반대로 → 총 체력 같음), alive = 한꺼번에 더 많이, spd = 몬스터 이동 ×, size = 몬스터 크기 ×
+// 2026-12-20 사용자: 탑 안에서는 체력 물약을 아예 못 씀 (들어갈 때 체력 · 스킬 쿨타임은 가득) · '가만히 있는 몬스터' 층 없앰
 //   only = 이 층 유형에서만 (없으면 모두)
 export const TOWER_AFFIX = {
   fury:  { n: '광폭',      i: '😡', c: '#d9483b', d: '몬스터 공격력 ×1.5', atk: 1.5 },
@@ -48,10 +48,9 @@ export const TOWER_AFFIX = {
   haste: { n: '시간 압박', i: '⏱️', c: '#e09a20', d: '제한 시간 ×0.75 · 몬스터 체력 ×0.85', dur: .75, hp: .85 },
   swift: { n: '신속',      i: '💨', c: '#2f9bb3', d: '몬스터 이동 속도 ×1.6', spd: 1.6, only: ['rush', 'rushBoss', 'boss1'] },
   horde: { n: '대군',      i: '👥', c: '#5f9a3a', d: '몬스터 수 ×1.6 (한 마리는 약하게)', goal: 1.6, alive: 10, only: ['rush', 'rushBoss'] },
-  giant: { n: '거인',      i: '🗻', c: '#8c5e32', d: '몬스터 수 절반 · 크고 단단하게', goal: .5, size: 1.45, only: ['rush', 'rushBoss', 'still'] },
-  dry:   { n: '금주령',    i: '🚫', c: '#8a4fd0', d: '체력 물약을 쓸 수 없어요 · 몬스터 공격력 ×0.85', noPot: 1, atk: .85 },
+  giant: { n: '거인',      i: '🗻', c: '#8c5e32', d: '몬스터 수 절반 · 크고 단단하게', goal: .5, size: 1.45, only: ['rush', 'rushBoss'] },
 };
-export const TOWER_AFFIX_W = { fury: 20, iron: 18, haste: 14, swift: 14, horde: 14, giant: 12, dry: 8 };
+export const TOWER_AFFIX_W = { fury: 20, iron: 18, haste: 14, swift: 14, horde: 14, giant: 12 };
 
 // ───────── 강화 카드 (탑 안에서만, 그 주 동안만) ─────────
 // 등급 1 보통 · 2 희귀 · 3 영웅 · 4 전설. 높은 층일수록 좋은 등급이 잘 나옴 (towerGradeW)
@@ -99,7 +98,6 @@ export const TOWER_PLAN = {
   boss1:    { dur: 90, sec: 0, boss: 70, bossN: 1 },
   rushBoss: { dur: 90, goal: 35, alive: 20, sec: 32, boss: 38, bossN: 1 },
   boss3:    { dur: 90, sec: 0, boss: 72, bossN: 3 },
-  still:    { dur: 60, goal: 28, alive: 28, sec: 42, still: 1 },
   raid:     { dur: 150, sec: 0, boss: 105, bossN: 1 },
 };
 export const towerNeed = n => TOWER.need30 * TOWER.grow ** (n - 30);   // 그 층을 겨우 깨는 탑 전투력
@@ -114,43 +112,68 @@ export function towerSpec(season, n) {
   const atk = Math.max(1, Math.round(TOWER.hit * TOWER.hitGrow ** (n - TOWER.hitAt) * mul('atk')));
   const dur = Math.round(P.dur * mul('dur') + A.reduce((s, a) => s + (a.durAdd || 0), 0));
   return { ...f, dur, goal, alive: P.alive ? P.alive + A.reduce((s, a) => s + (a.alive || 0), 0) : 0, still: !!P.still,
-    spd: mul('spd'), size: mul('size'), noPot: A.some(a => a.noPot),
+    spd: mul('spd'), size: mul('size'), noPot: true,
     mob: goal ? { hp: mobHp, atk } : null,
     boss: bossN ? { k: f.raid || f.boss, n: bossN, hp: bossHp, atk: atk * 3 } : null,
     total: goal * mobHp + bossN * bossHp };
 }
-// 탑 안 전투 능력치: 기간제 효과 없이 (황금 던전 · 레이드와 같음) + 탑 카드. 스킬 쿨타임 줄임(cdr)은 스킬 쿨타임에 곱함
-export function towerDerive(c, st) {
-  const fx = { ...pureFx(c) }, tf = towerFx(st || {});
+// 탑 안 전투 능력치: 기간제 효과 · 음식(요리 · 미식 스펙) 없이 + 탑 카드 (+ 펫 능력이 켜진 동안). 스킬 쿨타임 줄임(cdr)은 스킬 쿨타임에 곱함
+// pet = towerPet()가 켜졌다고 한 때만 true
+export function towerDerive(c, st, pet) {
+  const fx = { ...towerPureFx(c) }, tf = towerFx(st || {});
   for (const [k, v] of Object.entries(tf)) if (k !== 'cdr') fx[k] = (fx[k] || 0) + v;
+  if (pet) for (const [k, v] of Object.entries(towerPetFx(c))) fx[k] = (fx[k] || 0) + v;
   const D = derive(c, { fx, nb: false });
   D.skills = D.skills.filter(q => q.s.k !== 'buff' && q.s.k !== 'awake');
   if (tf.cdr) { const m = 1 - Math.min(TOWER.cdrMax, tf.cdr) / 100; D.skills = D.skills.map(q => ({ ...q, p: { ...q.p, cd: q.p.cd * m } })); }
   return D;
 }
+// 2026-12-20 사용자: 🐾 펫 능력 = 들어갈 때 포만감이 남아 있으면 바로 켜짐 → 탑 안에서는 들어간 때부터 따로 (켜짐 dur초 → 쉼 cd초 되풀이), 나오면 마을 주기 그대로
+export function towerPetFx(c, at = Date.now()) {
+  const p = petOf(c), fx = {}; if (!p?.cur || !p.ab || !PET_AB[p.ab]) return fx;
+  const v = petAbVal(p.ab, petLv(p), petBuf(p, 'up', at)); for (const k of PET_AB[p.ab].fx) fx[k] = v; return fx;
+}
+export function towerPet(c, at = Date.now()) {   // 들어갈 때 한 번: { ok, dur, cd, always, n: 능력 이름 } (ok = 펫 · 능력 · 포만감이 있음)
+  const p = petOf(c); if (!p?.cur || !p.ab || !PET_AB[p.ab] || petFull(p, at) <= 0) return { ok: false };
+  const { dur, cd } = petCycle(p, at); return { ok: true, dur, cd, always: petBuf(p, 'always', at), n: PET_AB[p.ab].n, i: PET_AB[p.ab].i };
+}
+export const towerPetOn = (P, sec) => !!P?.ok && (P.always || ((sec % (P.dur + P.cd)) + P.dur + P.cd) % (P.dur + P.cd) < P.dur);   // 들어간 뒤 sec초에 켜져 있나
 
 // ───────── 보상 (그 주에 처음 깬 층마다, 매주 다시) ─────────
 // 2026-12-20 랭커 사냥 기록(life.hgr, 기간제 효과 뺀 값)으로 정함 → TOWER_REW 표 (game-tower-rules가 정본, 화면 · 서버 같이)
 //   gold = 골드 · shard = 장비 파편 · rs1/rs2/rs3 = 옵션 변경권 · gdg = 황금 던전 티켓 · gus = 등급 업 주문서 · bgc = 이벤트 코인 · tk = 탑 칭호 선택권
-export const TOWER_REW_GOLD = n => Math.round(1e6 * 1.1 ** (Math.min(n, 30) - 1) / 1e5) * 1e5;   // 1F 100만 · 10F 240만 · 20F 610만 · 30F 1,590만 (31F부터 그대로)
-// 한 주 합 (골드 + 아이템 환산): 20F 약 1.1억 (Lv.200 중간 사냥 3시간) · 30F 약 2.9억 + 칭호 (1위 사냥 4시간)
+// 2026-12-20 사용자: 보상이 너무 약함 → 1F 5,000만부터 천천히 (층마다 +5%p): 10F 7,250만 · 20F 9,750만 · 30F 1.2억 · 40F 1.5억
+export const TOWER_REW_GOLD = n => Math.round(5e7 * (1 + (n - 1) * .05) / 1e6) * 1e6;
+// x2e · x2g = 경험치 · 골드 2배 쿠폰 1시간 · rtk = 고급 자원 선택권 (모두 가방 → 소모품에서 사용)
 export const TOWER_REW_MILE = {
-  5:  { shard: 30000, rs1: 1 },
-  10: { shard: 60000, rs1: 1, bgc: 10 },
-  15: { shard: 90000, gdg: 2 },
-  20: { shard: 120000, rs2: 1 },
-  25: { shard: 160000, rs1: 2, gdg: 3 },
-  30: { shard: 200000, rs3: 1, tk: 1 },
-  35: { shard: 300000, gus: 1 },
-  40: { shard: 400000, rs3: 1, bgc: 30 },
+  5:  { shard: 30000, rs1: 1, x2e: 1 },
+  10: { shard: 60000, rs1: 1, rtk: 1, bgc: 10 },
+  15: { shard: 90000, gdg: 2, x2g: 1 },
+  20: { shard: 120000, rs2: 1, rtk: 1, x2e: 1 },
+  25: { shard: 160000, rs1: 2, gdg: 3, x2g: 1 },
+  30: { shard: 200000, rs3: 1, rtk: 2, tk: 1 },
+  35: { shard: 300000, gus: 1, x2e: 1, x2g: 1 },
+  40: { shard: 400000, rs3: 1, rtk: 2, bgc: 30 },
 };
 export const towerRew = n => ({ gold: TOWER_REW_GOLD(n), ...(TOWER_REW_MILE[n] || {}) });
-export const TOWER_REW_N = { gold: ['ev-pouch', '골드'], shard: ['shard', '장비 파편'], rs1: ['rs1', '허름한 옵션 변경권'], rs2: ['rs2', '평범한 옵션 변경권'], rs3: ['rs3', '화려한 옵션 변경권'], gdg: ['gdg-ticket', '황금 던전 티켓'], gus: ['gus', '등급 업 주문서'], bgc: ['bingocoin', '이벤트 코인'], tk: ['tw-ticket', '탑 칭호 선택권'] };
+// 탑 보상 소모품 (life.twi = { x2e, x2g, rtk } 개수) → 가방 소모품에서 /api/tower/use
+export const TOWER_ITEMS = {
+  x2e: { n: '경험치 2배 쿠폰', img: 'ev-cexp2', d: '1시간 동안 전체 경험치 2배 (1.5배 쿠폰과 따로)', cpn: 'exp2', min: 60 },
+  x2g: { n: '골드 2배 쿠폰', img: 'ev-cgold2', d: '1시간 동안 골드 2배 (1.5배 쿠폰과 따로)', cpn: 'gold2', min: 60 },
+  rtk: { n: '고급 자원 선택권', img: 'tw-rtk', d: '고급 자원 하나를 골라 한 묶음 받아요' },
+};
+// 고급 자원 선택권
+// 개수는 표로 고정 (화면 · 서버가 같은 값) = 게임 안 재료 가치(경제 단계 적용 값)로 약 2,000만어치
+export const TOWER_RTK_N = { diamond: 2, ruby: 30, sapphire: 30, emerald: 30, mithril: 30, gold_wood: 22, amethyst: 45, amber: 60, pearl: 320, gold_ore: 360, magic_wood: 450, quartz: 550, silver: 900 };
+export const TOWER_RTK = Object.keys(TOWER_RTK_N);
+export const towerRtkN = id => TOWER_RTK_N[id] || 0;
+export const TOWER_REW_N = { gold: ['ev-pouch', '골드'], shard: ['shard', '장비 파편'], rs1: ['rs1', '허름한 옵션 변경권'], rs2: ['rs2', '평범한 옵션 변경권'], rs3: ['rs3', '화려한 옵션 변경권'], gdg: ['gdg-ticket', '황금 던전 티켓'], gus: ['gus', '등급 업 주문서'], x2e: ['ev-cexp2', '경험치 2배 쿠폰'], x2g: ['ev-cgold2', '골드 2배 쿠폰'], rtk: ['tw-rtk', '고급 자원 선택권'], bgc: ['bingocoin', '이벤트 코인'], tk: ['tw-ticket', '탑 칭호 선택권'] };
 
-// ───────── 탑 칭호 (30F 칭호 선택권으로 하나 고름, 이미 다 가졌으면 장비 파편으로) ─────────
-// 칭호 표(game-rules TITLES)에는 k: 'twt_<id>' v: 1로 들어감 → 고르면 cnt.twt_<id> = 1 → checkTitles가 줌
-export const TOWER_TITLES = ['twp_sky', 'twp_crown', 'twp_peak', 'twp_wind', 'twp_iron', 'twp_gold'];   // 칭호 표(game-rules TITLES 묶음 '무한의 탑')에 같은 id
-export const TOWER_TK_SHARD = 300000;   // 다 가졌을 때 선택권 하나 = 장비 파편
+// ───────── 칭호 선택권 (30F 보상) ─────────
+// 2026-12-20 사용자: 전체 칭호 중에서 아직 없는 것(얻기 힘든 것)을 하나 골라 바로 가짐. 다 가졌으면 장비 파편
+export const TOWER_TK_NO = new Set(['new', 'adm']);   // 고를 수 없는 칭호
+export const towerTkList = owned => { const o = new Set(owned || []); return TITLES.filter(t => !o.has(t.id) && !TOWER_TK_NO.has(t.id) && t.k !== 'adm'); };
+export const TOWER_TK_SHARD = 300000;
 
 // ───────── 층 정보 ─────────
 // { n, type, raid, field, mons: [몬스터 종류], boss, affix: [특성 키] }. 몬스터는 Lv.85 위 사냥터에서, 층이 오를수록 뒤 사냥터가 잘 나옴

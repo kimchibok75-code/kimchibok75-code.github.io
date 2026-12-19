@@ -11,7 +11,7 @@ import { MIRROR_FROM, FOOD_BY, foodTake, GOLD_IN, GOLD_OUT, gearLvNeed, lureFish
 import { inGatherArea, gatherAreaTime, gatherAreaLeaveAll, gatherExtend } from './gather-area.js';
 import { isSolid, NODES, gatherNode, BACK, tileAt, WATER, waterIn, seaAt, shadowAt, FSHADOW, GATHER_AREAS, SUN_PLOTS } from '../../assets/js/game-map.js';
 import { canHouseD } from '../../assets/js/game-dong.js';
-import { TOWER, towerFix, towerSpec, towerPicks, towerDerive, towerRew, towerSeason, TOWER_TITLES, TOWER_TK_SHARD } from '../../assets/js/game-tower-rules.js';   // 2026-12-13 🗼 무한의 탑 실제 전투
+import { TOWER, towerFix, towerSpec, towerPicks, towerDerive, towerRew, towerSeason, towerTkList, TOWER_TK_SHARD, towerPet, TOWER_ITEMS, TOWER_RTK, towerRtkN } from '../../assets/js/game-tower-rules.js';   // 2026-12-13 🗼 무한의 탑 실제 전투
 import { marketResaleReview } from './market-review.js';
 import { guildBoard, guildAction, guildHistory, guildNotice, guildPrice } from './guild.js';
 import { mkListH, mkCancelH, mkRepriceH, mkBuyH, mkClaimH, mkDevItemH, mkBrowse, mkMine, mkStats, mkRecentTrades, mkRecentUnitPrice, mkTick, mkSettings, mkSettingsSave, mkRestoreBlock, MK_GUARD_MSG, mkBrowseReset } from './market.js';   // 2026-11-25 경매장 (생활 3단계)
@@ -1660,14 +1660,13 @@ const GAME = {
     if (st.pick) fail(400, '먼저 강화 카드를 골라 주세요');
     if (st.f >= TOWER.maxF) fail(400, `이번 주 ${TOWER.maxF}층까지 모두 깼어요! 다음 주에 다시 도전해요`);
     if (fl !== st.f + 1) fail(400, `지금은 ${st.f + 1}층에 도전할 수 있어요`);
-    const D = towerDerive(c, st); st.cur = { fl, at, dps: Math.round(raidDps(D) * 100) / 100 }; c.life.tower = st; cntAdd(c, 'twRun');
-    return { twRun: { fl, start: at, hp0: D.maxHp }, tower: st, log: ['tower', `${fl}층 시작`] };
+    const pt = towerPet(c, at), D = towerDerive(c, st, pt.ok); st.cur = { fl, at, dps: Math.round(raidDps(D) * 100) / 100 }; c.life.tower = st; cntAdd(c, 'twRun');   /* 2026-12-20 펫 능력은 들어가자마자 켜짐 (서버 확인은 켜진 값으로 넉넉히) */
+    return { twRun: { fl, start: at, hp0: D.maxHp, pet: pt }, tower: st, log: ['tower', `${fl}층 시작`] };
   },
   // 끝: ok = 화면에서 목표를 다 이룸. 서버는 그 층 몬스터 체력 합을 낼 수 있을 만큼 시간이 흘렀는지만 확인 (황금 던전과 같은 방식)
   '/api/tower/end'(c, b, at) {
     const st = towerSt(c, at), cur = st.cur; if (!cur || at - cur.at > 900e3) { delete st.cur; c.life.tower = st; fail(400, '진행 중인 무한의 탑 층이 없어요'); }
     const sp = towerSpec(st.s, cur.fl), sec = (at - cur.at) / 1000 - TOWER.intro, need = sp.total / Math.max(1, cur.dps * TOWER.capK);
-    const pu = b.pots && typeof b.pots === 'object' ? b.pots : {}; if (!sp.noPot) for (const k of Object.keys(POTS)) { const n = Math.max(0, Math.min(c.pots?.[k] || 0, Math.floor(+pu[k] || 0), 300)); if (n) c.pots[k] -= n; }   // 탑에서 마신 물약 (금주령 층은 못 마심)
     const ok = !!b.ok && sec >= need - 1 && sec <= sp.dur + 20; delete st.cur;
     let rew = null;
     if (ok) {
@@ -1679,8 +1678,9 @@ const GAME = {
       if (rew.gdg) { const g = L.gdg ||= {}; g.n = (g.n || 0) + rew.gdg; }
       if (rew.gus) L.gus = (L.gus || 0) + rew.gus;
       if (rew.bgc) L.bgc = (L.bgc || 0) + rew.bgc;
+      for (const k of Object.keys(TOWER_ITEMS)) if (rew[k]) { const I = L.twi ||= {}; I[k] = (I[k] || 0) + rew[k]; }   // 2026-12-20 2배 쿠폰 · 고급 자원 선택권 (가방 소모품)
       if (rew.tk) {   // 탑 칭호를 다 가졌으면 선택권 대신 장비 파편
-        if (TOWER_TITLES.every(id => L.titles?.includes(id)) && !(L.twTk > 0)) { delete rew.tk; rew.shard = (rew.shard || 0) + TOWER_TK_SHARD; L.shard = (L.shard || 0) + TOWER_TK_SHARD; rew.tkShard = 1; }
+        if (!towerTkList(L.titles).length && !(L.twTk > 0)) { delete rew.tk; rew.shard = (rew.shard || 0) + TOWER_TK_SHARD; L.shard = (L.shard || 0) + TOWER_TK_SHARD; rew.tkShard = 1; }
         else L.twTk = (L.twTk || 0) + rew.tk;
       }
       L.twBest = Math.max(L.twBest || 0, cur.fl); const cn = L.cnt ||= {}; cn.twBest = Math.max(cn.twBest || 0, cur.fl);
@@ -1704,13 +1704,20 @@ const GAME = {
     st.rr = (st.rr | 0) + 1; st.pr = (st.pr | 0) + 1; c.life.tower = st;
     return { tower: st, log: ['tower', `${fl}층 다시 뽑기 ${st.rr}`] };
   },
-  '/api/tower/title'(c, b) {   // 2026-12-20 탑 칭호 선택권으로 칭호 하나 {id}
+  '/api/tower/title'(c, b) {   // 2026-12-20 칭호 선택권: 전체 칭호 중 아직 없는 것 하나 {id}
     const L = c.life, id = String(b.id || '');
-    if (!(L.twTk > 0)) fail(400, '탑 칭호 선택권이 없어요');
-    if (!TOWER_TITLES.includes(id)) fail(400, '고를 수 없는 칭호예요');
-    if (L.titles?.includes(id)) fail(400, '이미 가진 칭호예요');
-    L.twTk--; (L.cnt ||= {})['twt_' + id] = 1;
-    return { log: ['tower', `칭호 선택 ${id}`] };
+    if (!(L.twTk > 0)) fail(400, '칭호 선택권이 없어요');
+    if (!towerTkList(L.titles).some(t => t.id === id)) fail(400, '고를 수 없는 칭호예요');
+    L.twTk--; L.titles.push(id); cntAdd(c, 'twTkUse');
+    return { newTitles: [id], log: ['tower', `칭호 선택 ${id}`] };
+  },
+  '/api/tower/use'(c, b, at) {   // 2026-12-20 탑 보상 소모품 사용 {k, id(고급 자원)}
+    const L = c.life, k = String(b.k || ''), I = L.twi ||= {}, T = TOWER_ITEMS[k];
+    if (!T) fail(400, '없는 물건이에요'); if (!(I[k] > 0)) fail(400, `${T.n}이 없어요`);
+    if (T.cpn) { const cp = L.cpn = { ...(L.cpn || {}) }; cp[T.cpn] = Math.max(cp[T.cpn] || 0, at) + T.min * 60e3; I[k]--; return { twUse: { k, until: cp[T.cpn] }, log: ['tower-use', k] }; }
+    const id = String(b.id || ''); if (!TOWER_RTK.includes(id)) fail(400, '고를 수 없는 자원이에요');
+    const n = towerRtkN(id); if (!matAdd(c, id, n)) fail(400, '제작 재료 가방에 자리가 없어요');
+    I[k]--; return { twUse: { k, id, n }, log: ['tower-use', `${id}×${n}`] };
   },
   '/api/tower/dev'(c, b, at) {   // 관리자 시험: 기록 지우기 · 층 정하기 · 선택권
     if (!c._adm) fail(403, '관리자만 쓸 수 있어요');
@@ -1718,6 +1725,7 @@ const GAME = {
     if (b.reset) { st.f = 0; st.ft = 0; st.pick = 0; st.b = []; st.rr = 0; st.pr = 0; }
     if (b.f != null) { st.f = Math.max(0, Math.min(TOWER.maxF, Math.floor(+b.f) || 0)); st.pick = 0; st.ft = at; }
     if (b.tk && b._local) c.life.twTk = (c.life.twTk || 0) + 1;
+    if (b.twi && b._local) { const I = c.life.twi ||= {}; for (const k of Object.keys(TOWER_ITEMS)) I[k] = (I[k] || 0) + 1; }   // 테스트 서버: 보상 소모품 하나씩
     c.life.tower = st; TWR_MEM.at = 0; return { tower: st };
   },
   // ═════ 2026-12-04 🪞 거울 마녀 스킨: 거울 조각(life.mws) 1개로 사기 · 옵션 바꾸기(고르기) · 강화 ═════

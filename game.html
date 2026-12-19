@@ -16101,7 +16101,7 @@ const puView = p => {
 };
 function usePotion(D) {
   const miss = D.maxHp - me.hp, p = me.pots;
-  if (RD?.tw?.spec.noPot) return;   // 2026-12-20 탑 층 특성 '금주령'
+  if (RD?.tw) return;   // 2026-12-20 사용자: 무한의 탑 안에서는 물약 못 씀 (들어갈 때 체력 가득)
   const k = potPick(p, D.maxHp, me.hp);   // 서버(hunt.js drink)와 같은 규칙
   if (!k) return;
   p[k]--; if (HT && !HT.gd) { const pending = HT.pu ||= {}; pending[k] = (pending[k] || 0) + 1; } const heal = Math.round(POTS[k].heal(D.maxHp) * (1 + (D.potP || 0) / 100));
@@ -18770,8 +18770,21 @@ setInterval(survAlert, 500);
 // ───────── 🗼 무한의 탑 메인 화면 (2026-12-08, 관리자만) ─────────
 // 다른 건물처럼 건물 팝업 (사용자). 내용 · 모양 · 층 고르기는 assets/js/game-tower.js (처음 들어갈 때 불러옴), 규칙은 game-tower-rules.js
 // 전투 · 정비하기 · 랭킹 · 강화 저장(서버)은 아직 → '준비 중' 알림
+// 2026-12-20 무한의 탑 보상 소모품 (가방 → 소모품): 2배 쿠폰 · 고급 자원 선택권 · 칭호 선택권
+const TWI_N = { x2e: ['ev-cexp2', '경험치 2배 쿠폰', '1시간 동안 전체 경험치 2배 (1.5배 쿠폰과 따로 겹침)'], x2g: ['ev-cgold2', '골드 2배 쿠폰', '1시간 동안 골드 2배 (1.5배 쿠폰과 따로 겹침)'], rtk: ['tw-rtk', '고급 자원 선택권', '고급 자원 하나를 골라 한 묶음 받아요'] };
+async function twMod() { if (!TWR.mod) { TWR.mod = await import('./assets/js/game-tower.js?v=__BUILD__'); } TWR.mod.twInit({ iconize: el => iconize(el), sfx: k => sfx(k), toast: t => t && toast(t) }); return TWR.mod; }
+async function twItemUse(k) {
+  if (k === 'rtk') { const M = await twMod(); const id = await M.rtkPick(); if (!id) return; const j = await act('/api/tower/use', { k, id }); if (j?.twUse) { toast(`💎 ${MAT_BY[id]?.n || id} ×${nf(j.twUse.n)} 받았어요`); sfx('coin'); } return reopen?.(); }
+  if (!(await ask(`${TWI_N[k][1]} · 1시간`, { title: '🎟️ 지금 쓸까요?', ok: '사용' }))) return;
+  const j = await act('/api/tower/use', { k }); if (j?.twUse) { toast(`🎟️ ${TWI_N[k][1]} 켰어요 · ${fmtSec(Math.ceil((j.twUse.until - Date.now()) / 1000))}`); sfx('levelup'); } return reopen?.();
+}
+async function twTitlePick() {
+  const M = await twMod(), id = await M.ttPick(me.life?.titles || [], LIFE()?.twTk | 0); if (!id) return;
+  const j = await act('/api/tower/title', { id }); if (j) { const t = TITLES.find(x => x.id === id); toast(`🎟️ 칭호 「${t?.n || id}」 획득!`); sfx('levelup'); }
+  return reopen?.();
+}
 async function towerGo(b, keep) {
-  if (!TWR.mod) { try { TWR.mod = await import('./assets/js/game-tower.js?v=__BUILD__'); TWR.mod.twCss(); } catch (e) { showErr?.(e); return toast('무한의 탑을 불러오지 못했어요. 잠시 뒤 다시 해 주세요'); } }
+  try { await twMod(); } catch (e) { showErr?.(e); return toast('무한의 탑을 불러오지 못했어요. 잠시 뒤 다시 해 주세요'); }
   if (TWR.mod.TOWER.admin && !me.admin) return soonSheet(b);   // 공개 전엔 관리자만
   towerSheet(b, keep);
 }
@@ -18780,25 +18793,25 @@ function towerSheet(b, keep) {
   reopen = () => towerSheet(b, true);
   const el0 = () => sheet.querySelector('.bs.tw');
   const save = j => { if (!j?.tower) return null; if (me.life) me.life.tower = j.tower; DV++; return M.twState(j.tower, T, me); };
-  const hp = { iconize: el => iconize(el), sfx: k => sfx(k), toast: t => t && toast(t),
+  const hp = {
     pick: async (fl, i) => { const j = await act('/api/tower/pick', { fl, i }); const st = save(j); if (!st) return null; const o = j.tower.b[j.tower.b.length - 1]; toast(`✨ ${M.towerBuffTxt(o[0], o[1])}`); sfx('levelup'); const e = el0()?.querySelector('[data-x="start"] span'); if (e) e.textContent = M.twStartTxt({ ...T, ...st }); return st; },   // 2026-12-13 강화 저장
     reroll: async fl => { const j = await act('/api/tower/reroll', { fl }); return save(j); },   // 2026-12-20 다시 뽑기
     title: async id => { const j = await act('/api/tower/title', { id }); if (!j) return false; const t = TITLES.find(x => x.id === id); toast(`🎟️ 칭호 「${t?.n || id}」 획득!`); sfx('levelup'); return true; },
     rank: async w => { try { return await api(`/api/tower/rank?w=${w}`); } catch { return null; } },
     onSel: () => { const e = el0()?.querySelector('[data-x="start"] span'); if (e) { e.textContent = M.twStartTxt(T); iconize(e); } } };
   bsOpen(b, { cls: 'tw', tag: M.twTag(T), body: M.twBody(T, TEST_SRV),
-    foot: bbtn('prep', '🛠️ 정비하기') + bbtn('start', M.twStartTxt(T), '', { main: true }) + bbtn('rank', '🏆 주간 랭킹') + bbtn('exit', '🚪 나가기') + (TEST_SRV ? bbtn('twreset', '🧪 처음부터 (테스트 서버)') + bbtn('twskip', '🧪 층 정하기') : ''),
+    foot: bbtn('start', M.twStartTxt(T), '', { main: true }) + bbtn('prep', '🛠️ 정비') + bbtn('rank', '🏆 랭킹') + bbtn('exit', '🚪 나가기'),
     ready: el => M.twReady(el.querySelector('.bs.tw') || el, T, hp),
   }, x => {
     if (x === 'exit') return closeModal();
     if (x === 'twreset') { (async () => { if (!(await ask('무한의 탑 기록 · 카드를 지우고 1층부터 다시 해요.', { title: '🧪 처음부터', ok: '지우기', danger: true }))) return; const j = await act('/api/tower/dev', { reset: 1 }); if (j?.tower && me.life) { me.life.tower = j.tower; TWR.T = null; reopen?.(); } })(); return; }
     if (x === 'twskip') { (async () => { const n = await askNum?.('몇 층까지 깬 것으로 할까요? (카드는 그대로)', { min: 0, max: M.TOWER.maxF, value: String(T.f) }); if (n == null) return; const j = await act('/api/tower/dev', { f: n }); if (j?.tower && me.life) { me.life.tower = j.tower; TWR.T = null; reopen?.(); } })(); return; }
-    if (x === 'prep') return M.prepOpen(el0(), T, hp);
-    if (x === 'rank') return M.rankOpen(el0(), T, hp, 'cur');
+    if (x === 'prep') return M.prepOpen(el0(), T);
+    if (x === 'rank') return M.rankOpen(el0(), T, 'cur');
     if (x === 'start') {
       if (me.lv < M.TOWER.minLv) return toast(`Lv.${M.TOWER.minLv}부터 도전할 수 있어요`);
       if (M.towerDone(T)) return toast(`🏆 이번 주 ${M.TOWER.maxF}F까지 모두 깼어요! 일요일 0시에 새로 시작해요`);
-      if (!M.towerCanStart(T)) return M.pickOpen(el0(), T, hp);
+      if (!M.towerCanStart(T)) return M.pickOpen(el0(), T);
       const nx = M.towerNext(T); if (T.sel !== nx) { const el = el0(); el?.querySelector(`.tw-fl[data-f="${nx}"]`)?.click(); return M.scrollToFloor(el, T, nx, true); }
       return twStart(M, T, nx);   // 2026-12-13 실제 전투
     }
@@ -18824,6 +18837,7 @@ function twSpawnBoss() {
 }
 function twTick(dt) {
   const R = RD, sp = R.tw.spec; R.bossT = Math.max(0, (R.bossT || 0) - dt);
+  { const P = R.tw.pet; if (P?.ok) { const on = TWR.mod.towerPetOn(P, Math.max(0, R.t - GD_INTRO)); if (on !== R.petOn) { R.petOn = on; R.D = on ? R.tw.Don : R.tw.Doff; gdFloat(me.x, me.y - 70, on ? `${P.i || '🐾'} 펫 능력!` : `${P.i || '🐾'} 쉬는 중`, on ? '#ffe27a' : '#cfd6e6', 15); } } }   // 2026-12-20 펫 능력 주기 (켜짐 → 쉼)
   if (sp.still && !R.placed) {   // 움직이지 않는 몬스터: 처음에 바닥 곳곳에 (나와 너무 가깝지 않게)
     R.placed = true; const B = gdWalk(), ks = sp.mons.length ? sp.mons : ['rat'];
     for (let i = 0; i < sp.goal; i++) { let x, y, n = 0; do { x = B.x0 + T + Math.random() * (B.x1 - B.x0 - 2 * T); y = B.y0 + T + Math.random() * (B.y1 - B.y0 - 2 * T); } while (Math.hypot(x - me.x, y - me.y) < 3.5 * T && ++n < 20);
@@ -18867,17 +18881,19 @@ async function twStart(M, T, fl) {
   const j = await act('/api/tower/start', { fl }); if (!j?.twRun) return;
   if (j.tower && me.life) me.life.tower = j.tower;
   const st = M.twState(j.tower, T), sp = M.towerSpec(st.s, fl); closeModal(); closePanel();
-  if (sp.type === 'raid') return twRaidEnter(j.twRun, sp, fl, st, M);
-  enterGd(j.twRun, { spec: sp, fl, D: M.towerDerive(me, st) });
-  toast(`🗼 ${fl}F · ${TOWER_TYPES_D(sp)}${sp.affix?.length ? ' · ' + sp.affix.map(k => M.TOWER_AFFIX?.[k]?.n).filter(Boolean).join(' · ') : ''}`);
+  if (sp.type === 'raid') return twRaidEnter(j.twRun, sp, fl, st, M, j.twRun.pet || { ok: false });
+  const pet = j.twRun.pet || { ok: false }, Don = M.towerDerive(me, st, true), Doff = M.towerDerive(me, st, false);   // 2026-12-20 펫 능력: 들어가자마자 켜짐 → 탑 안 주기 (twPetTick)
+  enterGd(j.twRun, { spec: sp, fl, D: pet.ok ? Don : Doff, Don, Doff, pet });
+  if (RD?.tw) RD.petOn = !!pet.ok;
+  toast(`🗼 ${fl}F · ${TOWER_TYPES_D(sp)}${sp.affix?.length ? ' · ' + sp.affix.map(k => M.TOWER_AFFIX?.[k]?.n).filter(Boolean).join(' · ') : ''}${pet.ok ? ` · ${pet.i || '🐾'} 펫 능력 켜짐` : ''}`);
 }
 // 레이드 층: 레이드 맵 · 패턴 그대로, 보스 체력은 그 층 값, 제한 시간 spec.dur
-function twRaidEnter(r, sp, fl, st, M) {
-  TWD = c => M.towerDerive(c, st); DV++;
+function twRaidEnter(r, sp, fl, st, M, pet) {
+  const PS = { on: !!pet?.ok }; TWD = c => M.towerDerive(c, st, PS.on); DV++;
   TWR.solo = true; try { enterRaid(srvNow() + 2500, sp.boss.k); } finally { TWR.solo = false; }
   try { localStorage.removeItem('cbt-raid'); } catch {}
   if (!RD) { TWD = null; return; }
-  Object.assign(RD, { tw: { spec: sp, fl }, tries: 99, rtAim: {}, rtMax: sp.boss.hp, max: sp.boss.hp, hp: sp.boss.hp, rtHeal: 0, rtSk: [], rtSum: new Set(), rtDiv: 0, twA0: 0, hpSave: me.hp });
+  Object.assign(RD, { tw: { spec: sp, fl, pet, PS, petOn: M.towerPetOn }, tries: 99, rtAim: {}, rtMax: sp.boss.hp, max: sp.boss.hp, hp: sp.boss.hp, rtHeal: 0, rtSk: [], rtSum: new Set(), rtDiv: 0, twA0: 0, hpSave: me.hp });
   me.hp = derive().maxHp;
   $('#raidTitle').textContent = `🗼 무한의 탑 ${fl}F · ${RAID_BOSS[sp.boss.k].n}`; iconize($('#raidTitle')); setPlace(`무한의 탑 ${fl}F`);
   toast(`🗼 ${fl}F 레이드 · ${Math.round(sp.dur / 60 * 10) / 10}분 안에 혼자 쓰러뜨려요`);
@@ -18885,6 +18901,7 @@ function twRaidEnter(r, sp, fl, st, M) {
 function twRaidPre(dt) {
   const R = RD, sp = R.tw.spec, e = (srvNow() - R.start) / 1000; R.rx = performance.now();
   if (R.ended) return;
+  { const P = R.tw.pet, on = !!P?.ok && R.tw.petOn(P, Math.max(0, e)); if (on !== R.tw.PS.on) { R.tw.PS.on = on; DV++; if (P?.ok) toast(on ? `${P.i || '🐾'} 펫 능력 다시 켜짐` : `${P.i || '🐾'} 펫 능력 쉬는 중 (${P.cd}초)`); } }   // 2026-12-20 펫 능력 (탑 안 주기)
   if (R.boss === 'lich' && R.rtSk.length && R.acc > R.twA0) { R.rtDiv += R.acc - R.twA0; R.acc = R.twA0; }   // 해골이 있으면 보스 대신 해골에게
   if (e >= -1) rtAim(e);
   if (R.boss === 'lich' && e >= 0) twLich(e, dt);
@@ -20099,8 +20116,8 @@ function syncBars() {
   { const el = $('#foodChip'), fs = foodsOn(me), f = fs[0], t = f ? `🍲 ${fs.length > 1 ? `요리 ${fs.length}개` : FOOD_BY[f.id].n} ${fmtSec(Math.ceil((Math.min(...fs.map(x => x.until)) - Date.now()) / 1000))}` : ''; el.hidden = !f;   /* 2026-11-26 여러 개면 개수 · 가장 먼저 끝나는 시간 */ if (el.dataset.t !== t) { el.dataset.t = t; el.textContent = t; } }   // 2026-11-25 요리 효과
   { const el = $('#lureChip'), on = ['bait', 'fert'].map(k => lureOn(me, k)).filter(Boolean), show = !!on.length && !HT && !RD && !me.room;   // 2026-12-02 사용자: 켜 둔 특수 미끼 · 비료 아이콘만 (둘 다면 한 칩), 마을에서만, 마우스 · 누르면 남은 수량
     el.hidden = !show; if (!show && BFP.lure) buffPopHide(); if (show) { const sig = on.map(x => x.id).join(); if (el.dataset.t !== sig) { el.dataset.t = sig; el.innerHTML = on.map(x => `<img src="assets/img/town/item-${x.id}.webp?v=__BUILD__" alt="">`).join(''); } } }
-  for (const [k, id] of [['exp', '#cpnExp'], ['gold', '#cpnGold']]) { const el = $(id), ms = cpnLeft(me, k); el.hidden = !ms;   // 🎟️ 쿠폰 (2026-11-21)
-    if (ms) { const t = `${COUPONS[k].s} ${fmtSec(Math.ceil(ms / 1000))}`; if (el.dataset.t !== t) { el.dataset.t = t; el.innerHTML = `<img src="assets/img/town/${COUPONS[k].img}.webp?v=__BUILD__" alt=""><b>${t}</b>`; } } }
+  for (const [k0, id] of [['exp', '#cpnExp'], ['gold', '#cpnGold']]) { const k2 = cpnLeft(me, k0 + '2') > 0, k = k2 ? k0 + '2' : k0, ms = cpnLeft(me, k), el = $(id); el.hidden = !ms;   // 🎟️ 쿠폰 (2026-11-21) · 2026-12-20 2배 쿠폰이 있으면 그것 (둘 다면 2배 쪽 시간)
+    if (ms) { const t = `${COUPONS[k].s}${k2 && cpnLeft(me, k0) > 0 ? '+' : ''} ${fmtSec(Math.ceil(ms / 1000))}`; if (el.dataset.t !== t) { el.dataset.t = t; el.innerHTML = `<img src="assets/img/town/${COUPONS[k].img}.webp?v=__BUILD__" alt=""><b>${t}</b>`; } } }
   if ($('#ptsLeft').textContent !== String(me.points)) renderStats();
   { const b = skBuffNow(), sg = b ? b.n : ''; if (sg !== SKB_SIG) { SKB_SIG = sg; renderStats(); } }   // 스킬 버프가 켜지고 꺼질 때 · 남은 초
   if (HT && !HT.gd) {
@@ -21184,12 +21201,13 @@ function openLifeBag(tab = LB.tab, keep) {
     const other = [...['s', 'l', 'xl'].map(k => [`pot:${k}`, `<span class="lb3-emo">${POTS[k].i}</span>`, POTS[k].n, me.pots?.[k] || 0, `사냥 중 마시면 ${POTS[k].d} 회복`]),
       ['gdt', tk('gdg-ticket'), '황금 던전 티켓', gdLeft(), '던전 입구 → 황금 던전에 들어갈 때 1장 써요'], ['ldt', tk('ldg-ticket'), '전리품 던전 티켓', ldLeft(), '던전 입구 → 전리품 던전에 들어갈 때 1장 써요'],
       ['bgc', '<span class="lb3-emo">🟡</span>', '이벤트 코인', L.bgc || 0, '이벤트 상점에서 스킨 · 쿠폰 · 변경권으로 바꿔요'], ['shard', shImg(), '장비 파편', L.shard || 0, '대장간 → 파편에서 옵션 변경권 · 등급 업 주문서로 바꿔요'],
-      ...[1, 2, 3].map(k => [`rs${k}`, rsImg(k), RSCROLL[k].s, L.rsc?.[k] || 0, '대장간 → 옵션 변경에서 장비 옵션을 바꿔요']), ['gus', guImg(), '등급 업 주문서', L.gus || 0, '대장간 → 등급 업에서 장비 등급을 올려요']].filter(r => r[3] > 0);
+      ...[1, 2, 3].map(k => [`rs${k}`, rsImg(k), RSCROLL[k].s, L.rsc?.[k] || 0, '대장간 → 옵션 변경에서 장비 옵션을 바꿔요']), ['gus', guImg(), '등급 업 주문서', L.gus || 0, '대장간 → 등급 업에서 장비 등급을 올려요'],
+      ...Object.entries(TWI_N).map(([k, [img, n, d]]) => [`tw:${k}`, tk(img), n, L.twi?.[k] || 0, d]), ['twtk', tk('tw-ticket'), '칭호 선택권', L.twTk || 0, '아직 없는 칭호 하나를 골라 바로 가져요']].filter(r => r[3] > 0);   /* 2026-12-20 무한의 탑 보상 소모품 */
     if (!lids.length && !other.length) return head('🎣', '소모품', '0', '종') + none('소모품이 없어요');
     let dt = '';
     if (false && selK.startsWith('lu:')) { const id = selK.slice(3), Lr = LURES[id]; if (Lr) { const on = st[Lr.k] === id, left = lureLeft(me, id), why = on ? '' : lureUseCheck(me, id, true);
       dt = det({ img: crIcon(id, 'mt-ic'), name: lureName(id, nf(left)), ac: on ? '#4f9d5a' : '', chips: chip(on ? '사용 중' : '꺼짐', on ? '#4f9d5a' : '#8a94a3'), lines: [`남은 횟수 <b>${nf(left)}번</b>`, Lr.k === 'bait' ? '켜 두면 낚시 한 번마다 1번 써요 (놓쳐도)' : '켜 두면 한 칸 심을 때마다 1번 써요', !on && why ? esc(why) : '같은 종류(미끼 · 비료)는 하나만 켤 수 있어요'], btns: (!on && why) ? '' : btn(`lck:${id}`, on ? '⏸ 끄기' : '▶ 켜기', !on) }); } }
-    else if (selK.startsWith('ot:')) { const r = other.find(o => o[0] === selK.slice(3)); if (r) dt = det({ img: r[1], name: r[2], chips: chip('소모품'), lines: [`가진 수 <b>${nf(r[3])}개</b>`, esc(r[4])] }); }
+    else if (selK.startsWith('ot:')) { const r = other.find(o => o[0] === selK.slice(3)); if (r) dt = det({ img: r[1], name: r[2], chips: chip('소모품'), lines: [`가진 수 <b>${nf(r[3])}개</b>`, esc(r[4])], btns: r[0].startsWith('tw:') ? btn(`twuse:${r[0].slice(3)}`, '사용하기', true) : r[0] === 'twtk' ? btn('twtk:1', '칭호 고르기', true) : '' }); }
     return head('🎣', '소모품', nf(lids.length + other.length), '종') + dt
       + (lids.length ? sec('🎣 특수 미끼 · 특수 비료', '체크하면 바로 써요', `<div class="lb3-frs">${lids.map(id => { const Lr = LURES[id], on = st[Lr.k] === id, lf = lureLeft(me, id), why = on ? '' : lureUseCheck(me, id, true);   /* 2026-12-06 사용자: 체크만 하면 바로 (예전 방식) */
         return `<label class="lb3-fr lb3-lu${on ? ' eat' : ''}${!on && why ? ' off' : ''}"><span class="lb3-fri">${crIcon(id, 'mt-ic')}<em class="lb3-q">${nf(lf)}</em></span><div class="lb3-frt"><div class="lb3-frn"><b>${esc(lureName(id, ''))}</b><small>${on ? '<span class="lb3-eating">사용 중</span>' : '꺼짐'}</small></div><span class="lb3-desc">${!lf ? '다 떨어졌어요 · 🍽️ 레스토랑에서 만들어요' : !on && why ? esc(why) : Lr.k === 'bait' ? '낚시 한 번마다 1번 써요 (놓쳐도)' : '한 칸 심을 때마다 1번 써요'}</span></div><span class="lb3-sw"><input type="checkbox" data-x="lck:${id}"${on ? ' checked' : ''}${!on && why ? ' disabled' : ''}><i></i></span></label>`; }).join('')}</div><p class="lb3-empty">미끼 · 비료는 종류마다 하나만 켤 수 있어요</p>`) : '')
@@ -21285,6 +21303,7 @@ function openLifeBag(tab = LB.tab, keep) {
 마을 채팅에 자랑할까요?`, { title: '💬 채팅 자랑', ok: '💬 자랑하기', no: '닫기' }))) return;
         return chatBrag(lb, { k: 'it', n: [...lb].slice(0, 24).join(''), v: 1, d: [...d].slice(0, 80).join(''), ic });
       }
+      if (a === 'twuse') return twItemUse(v); if (a === 'twtk') return twTitlePick();   // 2026-12-20 무한의 탑 보상 소모품
       if (a === 'kuse' || a === 'eat') return cfFoodUse(v); if (a === 'ldeat') return ldAct('ldeat', v); if (a === 'luse' || a === 'lck') return cfLureUse(v);
       const fk = e.target.closest?.('[data-fk]')?.dataset.fk, ck = e.target.closest?.('[data-ck]')?.dataset.ck;
       if (fk && await fishBragAsk(+fk)) closeModal(); else if (ck && await cropBragAsk(+ck)) closeModal();
@@ -27799,8 +27818,8 @@ function hudEffect(kind, value) {
 function hudSingleEffect(id, buff, foods) {
   if (id === 'blessChip') return hudEffect('exp', WISH_BLESS.fx.expP);
   if (id === 'sauChip') return hudEffect('exp', SAUNA.fx.expP);
-  if (id === 'cpnExp') return hudEffect('exp', COUPONS.exp.fx.expP);
-  if (id === 'cpnGold') return hudEffect('gold', COUPONS.gold.fx.goldP);
+  if (id === 'cpnExp') return hudEffect('exp', (cpnLeft(me, 'exp') > 0 ? COUPONS.exp.fx.expP : 0) + (cpnLeft(me, 'exp2') > 0 ? COUPONS.exp2.fx.expP : 0));   // 2026-12-20 2배 쿠폰도
+  if (id === 'cpnGold') return hudEffect('gold', (cpnLeft(me, 'gold') > 0 ? COUPONS.gold.fx.goldP : 0) + (cpnLeft(me, 'gold2') > 0 ? COUPONS.gold2.fx.goldP : 0));
   if (id === 'buffChip' && buff) {
     const fx = buff.fx || BUFFS[buff.k].fx;
     if (Object.keys(fx).length === 1) {

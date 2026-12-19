@@ -388,7 +388,8 @@ export const EVENT_SHOP = { bingo: { coin: 'bgc', cost: 30, keys: ['bingom', 'jk
   { k: 'lbox', n: '랜덤 전리품 상자', emo: '🎁', cost: 10, lbox: 1 },
   { k: 'pbox', n: '랜덤 가공품 상자', emo: '📦', cost: 10, pbox: 1 }] } };   // 2026-12-08 사용자: 공방 · 세공소 가공품 한 종류 (game-life PROC_BOX)   // 2026-12-02 사용자: 전리품 1종류 10개 (룰렛, 결과는 살 때 서버가 정함)   // 2026-11-24 사용자: 이벤트 코인 허름한 10 · 평범한 40
 // 쿠폰 효과: 저장 life.cpn = { exp: 끝나는 시각, gold: 끝나는 시각 }. 분수 버프와 따로라 같이 받음
-export const COUPONS = { exp: { n: '전체 경험치 1.5배 쿠폰', s: 'EXP ×1.5', img: 'ev-cexp', fx: { expP: 50 } }, gold: { n: '골드 1.5배 쿠폰', s: 'GOLD ×1.5', img: 'ev-cgold', fx: { goldP: 50 } } };
+export const COUPONS = { exp: { n: '전체 경험치 1.5배 쿠폰', s: 'EXP ×1.5', img: 'ev-cexp', fx: { expP: 50 } }, gold: { n: '골드 1.5배 쿠폰', s: 'GOLD ×1.5', img: 'ev-cgold', fx: { goldP: 50 } },
+  exp2: { n: '전체 경험치 2배 쿠폰', s: 'EXP ×2', img: 'ev-cexp2', fx: { expP: 100 } }, gold2: { n: '골드 2배 쿠폰', s: 'GOLD ×2', img: 'ev-cgold2', fx: { goldP: 100 } } };   // 2026-12-20 2배 쿠폰 = 무한의 탑 보상 (1.5배와 따로 겹침)
 export const cpnLeft = (c, k, now = Date.now()) => Math.max(0, (c.life?.cpn?.[k] || 0) - now);
 // 🔥 사냥꾼 쉼터 향로 (2026-11-21): 단계마다 사냥터 몬스터 +1마리 (최대 +5). 서버는 몬스터가 많을수록 다음 몬스터까지 덜 걷는 것으로 계산
 // [골드, 필요한 누적 처치 수]
@@ -1389,18 +1390,12 @@ export const TITLES = [
   tt('guildClaim1', '첫 의뢰품을 받은', '모험가 길드', 'guildClaim', 1, { lootP: .2 }, '내가 건 의뢰의 물품 1회 수령'),
   tt('guildClaim10', '모험가에게 일을 맡기는', '모험가 길드', 'guildClaim', 10, { lootP: .3 }, '내가 건 의뢰의 물품 10회 수령'),
   tt('guildClaim50', '길드의 큰손인', '모험가 길드', 'guildClaim', 50, { lootP: .8 }, '내가 건 의뢰의 물품 50회 수령'),
-  // 2026-12-20 🗼 무한의 탑: 처음 오른 층(cnt.twBest, 주가 바뀌어도 남음) · 30F 칭호 선택권으로 고르는 칭호(cnt.twt_<id>) · 한 주에 30F 깬 횟수(cnt.tw30w)
+  // 2026-12-20 🗼 무한의 탑: 처음 오른 층(cnt.twBest, 주가 바뀌어도 남음) · 한 주에 30F 깬 횟수(cnt.tw30w) (칭호 선택권은 전체 칭호에서 고름)
   tt('tw10', '탑에 첫발을 들인', '무한의 탑', 'twBest', 10, { hpP: 2 }, '무한의 탑 10층 처음 깨기'),
   tt('tw20', '탑 중턱에 오른', '무한의 탑', 'twBest', 20, { atkP: 2 }, '무한의 탑 20층 처음 깨기'),
   tt('tw30', '구름 위를 걷는', '무한의 탑', 'twBest', 30, { atkP: 2, bossP: 3 }, '무한의 탑 30층 처음 깨기'),
   tt('tw40', '탑 꼭대기에 선', '무한의 탑', 'twBest', 40, { atkP: 3, bossP: 4, critD: 4 }, '무한의 탑 40층 처음 깨기'),
   tt('tw30w10', '매주 탑을 오르는', '무한의 탑', 'tw30w', 10, { atkP: 1, bossP: 2 }, '한 주에 무한의 탑 30층 깨기 10번'),
-  tt('twp_sky', '하늘에 닿은', '무한의 탑', 'twt_twp_sky', 1, { atkP: 3, bossP: 3 }, '🎟️ 탑 칭호 선택권으로 고르기 (30층 보상)'),
-  tt('twp_crown', '탑을 정복한', '무한의 탑', 'twt_twp_crown', 1, { atkP: 2, critD: 6 }, '🎟️ 탑 칭호 선택권으로 고르기 (30층 보상)'),
-  tt('twp_peak', '정점에 선', '무한의 탑', 'twt_twp_peak', 1, { critD: 4, bossP: 4 }, '🎟️ 탑 칭호 선택권으로 고르기 (30층 보상)'),
-  tt('twp_wind', '쉬지 않고 오르는', '무한의 탑', 'twt_twp_wind', 1, { aspd: 3, spdP: 3 }, '🎟️ 탑 칭호 선택권으로 고르기 (30층 보상)'),
-  tt('twp_iron', '시련을 견딘', '무한의 탑', 'twt_twp_iron', 1, { hpP: 4, defP: 3 }, '🎟️ 탑 칭호 선택권으로 고르기 (30층 보상)'),
-  tt('twp_gold', '탑의 금고를 연', '무한의 탑', 'twt_twp_gold', 1, { goldP: 3, atkP: 1 }, '🎟️ 탑 칭호 선택권으로 고르기 (30층 보상)'),
 ];
 export const titleOf = id => TITLES.find(x => x.id === id);
 export const titleName = id => titleOf(id)?.n || '';
@@ -1573,6 +1568,7 @@ export function buffFx(c) {
 // 2026-11-23 사용자: 황금 던전은 기간제 버프를 하나도 안 씀 → 능력치·장비(옵션)·스킨·칭호·도감처럼 영구로 오른 것만
 // 빠지는 것: 분수 버프·황금기·축복 · 이벤트 쿠폰 · 마을 전체 효과(사건·방송·공동 건설) · 초보자 버프 · 전투 중 버프 스킬(전투 함성·매의 눈 등)
 export function pureFx(c) { const fx = titleFx(c); addFx(fx, gmFx(c)); addFx(fx, petOwnFx(c)); addFx(fx, skinFx(c)); addFx(fx, dexFx(c)); addFx(fx, gearFx(c)); return fx; }
+export function towerPureFx(c) { const fx = titleFx(c); addFx(fx, petOwnFx(c)); addFx(fx, skinFx(c)); addFx(fx, dexFx(c)); addFx(fx, gearFx(c)); return fx; }   // 2026-12-20 무한의 탑: pureFx에서 미식 스펙(음식으로 오른 능력)도 뺌
 export function gdgDerive(c) { const D = derive(c, { fx: pureFx(c), nb: false }); D.skills = D.skills.filter(k => k.s.k !== 'buff' && k.s.k !== 'awake'); return D; }
 export function gearFx(c) { const fx = {}; for (const s of [...ARMOR_SLOTS, CLASSES[c.cls] ? c.cls : 'sword']) addFx(fx, Object.fromEntries(c.equip?.[s]?.o || [])); addFx(fx, accFx(c)); return fx; }   // 2026-11-25 장신구도 장비처럼 (사냥 · 레이드 · 황금 던전)
 // ── 2026-11-25 장신구 (생활 4단계): 장착한 장신구 옵션 합 → 옵션마다 장신구 상한(09 cap) → 기존 효과 키. 기존 최종 상한(치명 70% · 회피 45% 등)은 derive가 그대로
