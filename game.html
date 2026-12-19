@@ -560,14 +560,14 @@ body.rpsing #chat, body.rpsing #feed { z-index: 9; } body.rpsing #feed li:not(:n
 @keyframes rpUp { from { opacity: 0; transform: translate(var(--x), 34px) scale(.75); } 60% { opacity: 1; } } @keyframes rpOut { to { opacity: .45; text-decoration: line-through; background: #e7dfcf; } } @keyframes rpLn { from { border-color: #cdbd9a; } }
 .rp-winov { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 14px; background: radial-gradient(circle at 50% 45%, rgba(255,240,190,.97), rgba(255,250,236,.95) 70%); opacity: 0; visibility: hidden; pointer-events: none; overflow: hidden; }
 .rp-winov.show { opacity: 1; visibility: visible; animation: rpOvIn .25s ease-out; }
-.rp-winov::before { content: ''; position: absolute; inset: -40%; background: repeating-conic-gradient(rgba(255,190,60,.22) 0 10deg, transparent 10deg 20deg); animation: rpRays 6s linear infinite; }
+.rp-winov::before { content: ''; position: absolute; left: 50%; top: 45%; height: 175%; aspect-ratio: 1; border-radius: 50%; background: repeating-conic-gradient(rgba(255,190,60,.26) 0 10deg, transparent 10deg 20deg); -webkit-mask: radial-gradient(circle closest-side, #000 18%, transparent 60%); mask: radial-gradient(circle closest-side, #000 18%, transparent 60%); transform: translate(-50%, -50%); animation: rpRays 6s linear infinite; }   /* 2026-12-20 사용자: 사각형으로 잘려 보임 → 원 + 끝 흐리게 */
 .rp-winov > * { position: relative; } .rp-winov b { white-space: nowrap; } .rp-winov > div { display: grid; justify-items: center; line-height: 1; }
 .rp-wov .rp-cv { width: 138px; height: 148px; filter: drop-shadow(0 4px 0 rgba(43,34,32,.25)); } .rp-winov.show .rp-wov { animation: rpWonIn .45s cubic-bezier(.2, 1.6, .4, 1); }
 .rp-winov b { font-size: 78px; font-weight: 900; letter-spacing: 2px; color: #ffd23c; -webkit-text-stroke: 3px #2b2220; paint-order: stroke fill; text-shadow: 0 5px 0 #b8580c, 0 8px 14px rgba(0,0,0,.25); }
 .rp-winov.show b { animation: rpSlam .5s cubic-bezier(.2, 1.5, .4, 1) .08s both; } .rp-winov small { margin-top: 4px; font-size: 14px; font-weight: 900; color: #6b4a2e; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rp-winov.mine b { color: #7dff9a; text-shadow: 0 5px 0 #1f8a50, 0 8px 14px rgba(0,0,0,.25); }
 .rp-m.sm .rp-winov b { font-size: 46px; -webkit-text-stroke-width: 2px; } .rp-m.sm .rp-wov .rp-cv { width: 76px; height: 82px; }
-@keyframes rpOvIn { from { opacity: 0; } } @keyframes rpRays { to { transform: rotate(360deg); } }
+@keyframes rpOvIn { from { opacity: 0; } } @keyframes rpRays { to { transform: translate(-50%, -50%) rotate(360deg); } }
 @keyframes rpSlam { 0% { transform: scale(3.2) rotate(-12deg); opacity: 0; } 60% { transform: scale(.9) rotate(3deg); opacity: 1; } 100% { transform: scale(1) rotate(-4deg); } }
 @keyframes rpWonIn { from { transform: translateY(30px) scale(.4); } }
 @media (max-width: 400px) { .rp-wov .rp-cv { width: 112px; height: 120px; } .rp-winov b { font-size: 62px; } }
