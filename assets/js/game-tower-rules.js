@@ -11,7 +11,7 @@ import { FIELDS, MONS, RAID_BOSSES, RAID_BOSS, derive, pureFx } from './game-rul
 
 export const TOWER = {
   minLv: 200,                       // 도전 레벨
-  admin: false,                     // true = 관리자만 · 2026-12-20 공개
+  admin: true,                      // true = 관리자만 (2026-12-20 사용자: 아직 공개 안 함, 공사중 표지판 유지)
   start: Date.UTC(2026, 11, 19, 15),// 첫 주 시작 = 2026-12-20(일) 00:00 한국 시간
   seasonDays: 7,                    // 1주마다 초기화
   maxF: 40,                         // 꼭대기 층
