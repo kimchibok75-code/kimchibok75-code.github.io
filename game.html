@@ -514,6 +514,29 @@ body.rpsing #chat, body.rpsing #feed { z-index: 9; } body.rpsing #feed li:not(:n
 .rp-wait { min-height: 70px; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 10px 14px; border-radius: 14px; background: #f3ecdc; }
 .rp-wait > b.i { font-size: 40px; line-height: 1; } .rp-wait > div { display: grid; gap: 3px; } .rp-wait b.t { font-size: 17px; font-weight: 900; } .rp-wait small.s { font-size: 13px; font-weight: 700; color: #8a6d3b; }
 .rp-msg.win.big { font-size: 25px; }
+/* 2026-12-19 사용자: 비김 크게 · 다시 고르기 */
+.rp-m { position: relative; } .rp-draw { position: absolute; inset: 0; z-index: 4; display: grid; place-content: center; justify-items: center; gap: 2px; border-radius: 14px; background: rgba(255,248,226,.94); box-shadow: inset 0 0 0 4px #e8590c; opacity: 0; visibility: hidden; pointer-events: none; }
+.rp-draw.show { opacity: 1; visibility: visible; animation: rpDrawIn .35s cubic-bezier(.2, 1.6, .4, 1); }
+.rp-draw b { font-size: 44px; font-weight: 900; color: #e8590c; -webkit-text-stroke: 2px #2b2220; paint-order: stroke fill; line-height: 1.05; white-space: nowrap; } .rp-draw .h { font-size: 34px; line-height: 1.1; } .rp-draw small { font-size: 17px; font-weight: 900; color: #c22e2e; animation: rpBlink .45s steps(2) infinite; }
+.rp-m.sm .rp-draw b { font-size: 30px; } .rp-m.sm .rp-draw .h { font-size: 22px; } .rp-m.sm .rp-draw small { font-size: 14px; }
+.rp-msg.draw { color: #c22e2e; font-size: 16px; } .rp-msg.draw.redo { font-size: 19px; animation: rpBlink .5s steps(2) 4; }
+.rp-m.redo { box-shadow: 0 0 0 3px #e8590c; border-radius: 14px; } .rp-cards.redo button { animation: rpNudge .5s ease-in-out infinite; } .rp-cards.redo button:nth-child(2) { animation-delay: .08s; } .rp-cards.redo button:nth-child(3) { animation-delay: .16s; }
+@keyframes rpDrawIn { from { opacity: 0; transform: scale(1.25); } } @keyframes rpBlink { 50% { opacity: .35; } } @keyframes rpNudge { 50% { transform: translateY(-5px); } }
+/* 2026-12-19 사용자: 판 사이 대진표 */
+.rp-brw { display: flex; flex-direction: column; gap: 8px; min-height: 0; } .rp-body:has(.rp-brw) { justify-content: flex-start; } .rp-brh { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 10px; border-radius: 12px; background: #3a2a1e; color: #fff; font-size: 16px; animation: rpDrawIn .35s ease-out; }
+.rp-brh b { font-weight: 900; white-space: nowrap; } .rp-brh i { font-style: normal; color: #ffd23c; } .rp-brh b.nx { color: #ffd23c; }
+.rp-br { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); align-content: start; gap: 8px; flex: 0 1 auto; min-height: 0; overflow: auto; padding: 2px; }
+.rp-br:not(.many) { grid-template-columns: repeat(auto-fit, minmax(124px, 1fr)); }
+.rp-bt { display: grid; justify-items: center; padding: 8px 6px 7px; border-radius: 12px; background: #f3ecdc; box-shadow: inset 0 0 0 1.5px #e0d2b4; animation: rpOvIn .3s ease-out both; animation-delay: var(--d); min-width: 0; }
+.rp-bt.me { background: #fff6d6; box-shadow: inset 0 0 0 2.5px #f0a020; }
+.rp-bt .w { max-width: 100%; padding: 4px 10px; border-radius: 9px; background: #2f9e44; color: #fff; font-size: 13.5px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 3px 0 #1e6b2e; animation: rpUp .55s cubic-bezier(.2, 1.4, .4, 1) both; animation-delay: calc(var(--d) + .75s); }
+.rp-bt .w.l { --x: -28%; } .rp-bt .w.r { --x: 28%; } .rp-bt .w.c { --x: 0%; } .rp-bt .w.my { background: #f08c00; box-shadow: 0 3px 0 #b35c00; }
+.rp-bt .ln { position: relative; width: 52%; height: 12px; margin-top: 3px; border: 2.5px solid #cdbd9a; border-bottom: 0; border-radius: 6px 6px 0 0; }
+.rp-bt .ln::before { content: ''; position: absolute; left: 50%; top: -8px; width: 2.5px; height: 8px; margin-left: -1.25px; background: #cdbd9a; }
+.rp-bt .ln.l { border-left-color: #2f9e44; border-top-color: #2f9e44; animation: rpLn .4s both; animation-delay: calc(var(--d) + .45s); } .rp-bt .ln.r { border-right-color: #2f9e44; border-top-color: #2f9e44; animation: rpLn .4s both; animation-delay: calc(var(--d) + .45s); }
+.rp-bt .ab { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; } .rp-bt .ab span { min-width: 0; padding: 3px 4px; border-radius: 7px; background: #fff; font-size: 12px; font-weight: 800; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rp-bt .ab .ok { box-shadow: inset 0 0 0 2px #2f9e44; color: #1e6b2e; } .rp-bt .ab .no { animation: rpOut .4s both; animation-delay: calc(var(--d) + .4s); } .rp-bt .ab .bye { color: #9a8a6a; background: transparent; }
+@keyframes rpUp { from { opacity: 0; transform: translate(var(--x), 34px) scale(.75); } 60% { opacity: 1; } } @keyframes rpOut { to { opacity: .45; text-decoration: line-through; background: #e7dfcf; } } @keyframes rpLn { from { border-color: #cdbd9a; } }
 .rp-winov { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 14px; background: radial-gradient(circle at 50% 45%, rgba(255,240,190,.97), rgba(255,250,236,.95) 70%); opacity: 0; visibility: hidden; pointer-events: none; overflow: hidden; }
 .rp-winov.show { opacity: 1; visibility: visible; animation: rpOvIn .25s ease-out; }
 .rp-winov::before { content: ''; position: absolute; inset: -40%; background: repeating-conic-gradient(rgba(255,190,60,.22) 0 10deg, transparent 10deg 20deg); animation: rpRays 6s linear infinite; }
@@ -10303,15 +10326,15 @@ function rpMsg(m) {
   if (m.t === 'gone') { rpClaimTry(true); return; }
   if (m.t === 'hi') { RD.hi = true; for (const p of m.ps || []) RD.ps.set(p.id, { ...(p.look || {}), id: p.id, name: p.n, n: p.n, out: p.out }); rpTake(m); }
   if (m.t === 'rd') { rpTake(m); RD.view = -1; RD.pin = 0; RD.my = {}; sfx('pop'); }
-  if (m.t === 'gap') rpTake(m);
+  if (m.t === 'gap') { rpTake(m); sfx('pop'); }
   if (m.t === 'pk') { const M = RD.ms[m.i]; if (M) M[m.w ? 'pb' : 'pa'] = 1; }
   if (m.t === 'm') { RD.ms[m.m.i] = m.m; if (m.m.ph === 'pick') RD.my[m.m.i] = ''; }
   if (m.t === 'end') { RD.br = m.br || RD.br; RD.win = m.win; RD.fin = m.list; RD.ph = 'done'; rpEnd(); }
-  rpUi(true);
+  rpUi(['hi', 'rd', 'gap', 'end'].includes(m.t));   /* 2026-12-19 사용자: WIN 화면이 깜빡이며 튀던 것 = 다른 경기 소식마다 판을 새로 만들어 WIN이 처음부터 다시 나왔음 */
 }
 const rpMyM = () => RD.ms.find(M => M.a === me.uid || M.b === me.uid);
 const rpName = id => (id === me.uid ? me.name || '나' : RD.ps.get(id)?.n || '');
-const rpPick = k => { const M = rpMyM(); if (!M || M.ph !== 'pick' || srvNow() < M.pS) return; RD.my[M.i] = k; rpSend({ t: 'k', k }); sfx('click'); rpUi(true); };
+const rpPick = k => { const M = rpMyM(); if (!M || M.ph !== 'pick' || srvNow() < M.pS) return; RD.my[M.i] = k; rpSend({ t: 'k', k }); sfx('click'); rpUi(); };
 // 경기 하나의 지금 모습 (시간표 RPS: 공개 → [기 모으기 2초 → 결과] × 시도 수 → 끝)
 function rpState(M, t) {
   const S0 = { hand: [M.ka, M.kb], pr: [0, 0], rev: 0, lead: -1, stage: 'pick', k: 0, who: -1, ok: 0, e: 0 };
@@ -10347,14 +10370,14 @@ function rpCharCv(id, side, sz) {
 function rpCard(M, sm) {
   const side = (id, s) => `<div class="rp-sd s${s}${id === me.uid ? ' me' : ''}" data-s="${s}"><div class="rp-who"><span class="rp-cvw" data-id="${id}"></span><b title="${esc(rpName(id))}">${esc(rpName(id))}</b></div>
       <div class="rp-hw"><i class="rp-ring"></i><span class="rp-hand">❔</span><i class="rp-boom"></i></div><div class="rp-pr"><b>-</b><small></small></div></div>`;
-  return `<div class="rp-m${sm ? ' sm' : ''}" data-i="${M.i}"><div class="rp-row">${side(M.a, 0)}<div class="rp-mid"><b class="rp-vs">VS</b><span class="rp-rev">역전 <b>0</b>회</span><em class="rp-tier"></em></div>${side(M.b, 1)}</div><p class="rp-msg"></p><div class="nr-tline rp-tm"><i></i></div><div class="rp-winov"><span class="rp-wov"></span><div><b>WIN</b><small></small></div></div></div>`;
+  return `<div class="rp-m${sm ? ' sm' : ''}" data-i="${M.i}"><div class="rp-row">${side(M.a, 0)}<div class="rp-mid"><b class="rp-vs">VS</b><span class="rp-rev">역전 <b>0</b>회</span><em class="rp-tier"></em></div>${side(M.b, 1)}</div><div class="rp-draw"><b>🤝 비김!</b><span class="h"></span><small>다시 골라요!</small></div><p class="rp-msg"></p><div class="nr-tline rp-tm"><i></i></div><div class="rp-winov"><span class="rp-wov"></span><div><b>WIN</b><small></small></div></div></div>`;
 }
 const RP_EN = { s: 'SCISSORS', r: 'ROCK', p: 'PAPER' };
 function rpUi(force) {
   const el = $('#rpsRoot'); if (!el || !RD?.rps) return;
   const t = srvNow(), shown = rpShown(), my = rpMyM(), big = rpsBig(RD.left), stage = RD.left ? rpsStageName(RD.size) : '';
   const row = RD.br[RD.br.length - 1] || [], inRow = row.some(r => r[0] === me.uid || r[1] === me.uid), meOut = RD.ph !== 'wait' && RD.br.length && !inRow;
-  const rounds = Math.max(1, Math.ceil(Math.log2(Math.max(2, RD.ps.size)))), sig = `${RD.rd}|${RD.ph}|${shown.map(M => M.i + ':' + M.a + ':' + M.b).join(',')}|${!!my}|${big}|${RD.ms.length}`;
+  const rounds = Math.max(1, Math.ceil(Math.log2(Math.max(2, RD.ps.size)))), sig = `${RD.rd}|${RD.ph}|${shown.map(M => M.i + ':' + M.a + ':' + M.b).join(',')}|${!!my}|${big}|${RD.ms.length}|${!big && !my ? RD.ms.filter(M => M.ph === 'done').length : ''}`;
   if (force || RD.sig !== sig) {
     RD.sig = sig;
     const ph = RD.ph === 'wait' ? '곧 시작' : RD.ph === 'done' ? '끝!' : RD.ph === 'gap' ? '다음 판 준비' : big ? '모두 관전' : my ? '내 경기' : '관전 중';
@@ -10363,6 +10386,7 @@ function rpUi(force) {
       <div class="nr-prog" style="grid-template-columns: repeat(${rounds}, 1fr)">${prog}</div></header>`;
     let body = '';
     if (RD.ph === 'wait') body = `<div class="rp-idle"><b>✊✌️✋</b><span>곧 1판이 시작돼요!</span><small>처음 이긴 사람 역전 확률 90% · 진 사람 70%</small></div>`;
+    else if (RD.ph === 'gap' && row.length) body = rpBrHtml(row);
     else if (RD.ph === 'gap' || RD.ph === 'done' || !shown.length) {
       const nx = row.map(r => r[2]).filter(Boolean);
       body = `<div class="rp-idle"><b>${RD.ph === 'done' ? '🏆' : nx.length <= 2 ? '🏆' : nx.length <= 4 ? '🔥' : '⚔️'}</b><span>${RD.ph === 'done' ? `${esc(rpName(RD.win))} 우승!` : nx.length <= 2 ? '곧 결승전!' : nx.length <= 4 ? '곧 준결승!' : `곧 ${rpsStageName(2 ** Math.ceil(Math.log2(Math.max(2, nx.length))))}`}</span><small>${RD.ph === 'done' ? '결과를 정리하는 중…' : nx.includes(me.uid) ? '✅ 다음 판 진출!' : '관전 중'}</small></div>`;
@@ -10372,7 +10396,7 @@ function rpUi(force) {
       body = `${bn}<div class="rp-ms n${shown.length}">${shown.map(M => rpCard(M, shown.length > 1)).join('')}</div>${chips}`;
     }
     if (RD.ph === 'done' && RD.win) body = rpWinHtml();
-    const pick = my && RD.ph !== 'done' ? `<div class="nr-cards rp-cards" id="rpPick">${['s', 'r', 'p'].map(k => `<button type="button" class="nr-card k-${k}" data-x="k:${k}"><span class="en">${RP_EN[k]}</span><i>${RPS_IC[k]}</i><b>${RPS_NM[k]}</b></button>`).join('')}</div><p class="nr-hint rp-hint"></p>` : `<div class="rp-wait"><b class="i">⏳</b><div><b class="t"></b><small class="s"></small></div></div>`;
+    const pick = my && RD.ph !== 'done' && RD.ph !== 'gap' ? `<div class="nr-cards rp-cards" id="rpPick">${['s', 'r', 'p'].map(k => `<button type="button" class="nr-card k-${k}" data-x="k:${k}"><span class="en">${RP_EN[k]}</span><i>${RPS_IC[k]}</i><b>${RPS_NM[k]}</b></button>`).join('')}</div><p class="nr-hint rp-hint"></p>` : `<div class="rp-wait"><b class="i">⏳</b><div><b class="t"></b><small class="s"></small></div></div>`;
     el.innerHTML = `<section class="nr-main rp-main">${head}<div class="rp-body">${body}</div><div class="rp-foot">${pick}</div></section>`;
     for (const w of el.querySelectorAll('.rp-wcv')) w.appendChild(rpCharCv(RD.win, false, 2.4));
     for (const w of el.querySelectorAll('.rp-cvw')) w.appendChild(rpCharCv(+w.dataset.id, w.closest('.rp-sd')?.dataset.s === '1'));
@@ -10394,6 +10418,15 @@ function rpWaitText(el, t) {
   else { i = '👀'; a = '탈락했어요 · 관전 중'; b = '끝까지 보면 결과 창에서 보상을 받아요'; }
   w.querySelector('.i').textContent = i; w.querySelector('.t').textContent = a; w.querySelector('.s').textContent = b;
 }
+// 2026-12-19 사용자: 각 판이 끝나면 5초 대진표 + 이긴 사람이 위 칸으로 올라감 (내 경기 맨 앞)
+function rpBrHtml(row) {
+  const nx = row.map(r => r[2]).filter(Boolean), nxt = rpsStageName(2 ** Math.ceil(Math.log2(Math.max(2, nx.length)))), nm = id => esc(rpName(id));
+  const list = row.map((r, i) => [r, i]).sort((x, y) => (y[0].includes(me.uid) - x[0].includes(me.uid)) || x[1] - y[1]);
+  return `<div class="rp-brw"><div class="rp-brh"><b>${rpsStageName(RD.size)} 결과</b><i>➜</i><b class="nx">${nxt} 진출 ${nx.length}명</b></div><div class="rp-br${row.length > 4 ? ' many' : ''}">${list.map(([[a, b, w]], j) => {
+    const s = !b ? 'c' : w === a ? 'l' : 'r';
+    return `<div class="rp-bt${a === me.uid || b === me.uid ? ' me' : ''}" style="--d:${Math.min(j * .06, 1).toFixed(2)}s"><div class="w ${s}${w === me.uid ? ' my' : ''}">${w === me.uid ? '⭐ ' : ''}${nm(w || a)}</div><i class="ln ${s}"></i><div class="ab"><span class="${w === a ? 'ok' : 'no'}">${nm(a)}</span><span class="${!b ? 'bye' : w === b ? 'ok' : 'no'}">${b ? nm(b) : '부전승'}</span></div></div>`;
+  }).join('')}</div></div>`;
+}
 // 2026-12-19 사용자: 마지막에 1등 캐릭터와 지표 (이긴 판 · 역전 수)
 function rpWinHtml() {
   const q = (RD.fin || []).find(x => x[0] === RD.win) || [], mw = q[3] | 0, rt = q[4] | 0, mx = q[5] | 0;
@@ -10411,11 +10444,13 @@ function rpFrame(t) {
     if (M.ph === 'pick') {
       const left = Math.max(0, (M.pE - t) / 1000), wait = t < M.pS, mine = M.a === me.uid || M.b === me.uid;
       tm.hidden = false; tm.querySelector('i').style.width = wait ? '100%' : `${Math.min(100, left / (M.dr ? RPS.redo : RPS.pick) * 100)}%`; tm.classList.toggle('hot', !wait && left <= 2);
-      msg.dataset.tx = ''; msg.textContent = wait ? (M.dh ? `비김! ${RPS_IC[M.dh[0]]} ${RPS_IC[M.dh[1]]} 다시!` : '준비…') : mine ? `${Math.ceil(left)}초 안에 고르세요!` : '고르는 중…';
-      msg.className = 'rp-msg' + (M.dh && wait ? ' draw' : mine && !wait && left <= 2 ? ' hot' : '');
+      msg.dataset.tx = ''; msg.textContent = wait ? (M.dh ? `비김! ${RPS_IC[M.dh[0]]} ${RPS_IC[M.dh[1]]} 다시!` : '준비…') : M.dr ? (mine ? `🔁 다시 고르세요! ${Math.ceil(left)}초` : '🔁 다시 고르는 중…') : mine ? `${Math.ceil(left)}초 안에 고르세요!` : '고르는 중…';
+      msg.className = 'rp-msg' + (M.dh && wait ? ' draw' : M.dr ? ' draw' + (mine ? ' redo' : '') : mine && !wait && left <= 2 ? ' hot' : '');
       sides.forEach((sd, s) => { const id = s ? M.b : M.a, picked = s ? M.pb : M.pa, hand = sd.querySelector('.rp-hand'), myk = id === me.uid ? RD.my[M.i] : '';
         hand.textContent = myk ? RPS_IC[myk] : picked ? '✔️' : '❔'; hand.style.transform = `translateY(${Math.sin(t / 140 + s) * 3}px)`; sd.className = `rp-sd s${s}${id === me.uid ? ' me' : ''}${picked ? ' ok' : ''}`;
         sd.querySelector('.rp-pr b').textContent = picked ? '골랐어요' : '고르는 중'; sd.querySelector('.rp-pr small').textContent = ''; sd.style.setProperty('--k', 0); });
+      { const dv = card.querySelector('.rp-draw'), on = !!M.dh && wait; dv.classList.toggle('show', on); if (on) { dv.querySelector('.h').textContent = `${RPS_IC[M.dh[0]]} ${RPS_IC[M.dh[1]]}`; dv.querySelector('small').textContent = M.dr > 1 ? `또 비김 · ${M.dr}번째! 다시 골라요` : '다시 골라요!'; if (sound) rpFire(key + ':dr', () => sfx('rpsBang')); }
+        card.classList.toggle('redo', !!M.dr && !wait && left > (RPS.redo - 2)); }   /* 2026-12-19 사용자: 비겼을 때 다시 고르기 알림 강조 */
       card.style.transform = ''; continue;
     }
     tm.hidden = true;
@@ -10461,7 +10496,7 @@ function rpFrame(t) {
   rpWaitText(el, t);
   const pb = el.querySelector('#rpPick'), M = rpMyM(), hint = el.querySelector('.rp-hint');
   if (pb && M) {
-    const can = M.ph === 'pick' && t >= M.pS, mk = RD.my[M.i]; pb.classList.toggle('off', !can); pb.classList.toggle('picked', !!mk);
+    const can = M.ph === 'pick' && t >= M.pS, mk = RD.my[M.i]; pb.classList.toggle('off', !can); pb.classList.toggle('picked', !!mk); pb.classList.toggle('redo', can && !mk && !!M.dr);
     for (const b of pb.querySelectorAll('button')) b.classList.toggle('on', b.dataset.x === 'k:' + mk);
     if (hint) { hint.classList.toggle('ok', !!mk); hint.innerHTML = M.ph === 'done' || (M.ph === 'show' && t >= M.end) ? (M.w === me.uid ? `✅ 이겼어요! 다른 경기 ${RD.ms.filter(x => x.ph !== 'done' && x !== M).length}개가 끝날 때까지 기다려 주세요` : '탈락했어요 · 남은 경기를 관전해요') : M.ph !== 'pick' ? '역전 승부 중!' : !can ? (M.dh ? '비겼어요! 곧 다시 골라요' : '곧 골라요!') : mk ? `${RPS_IC[mk]} <b>${RPS_NM[mk]}</b> 선택 · 상대가 고르기 전엔 바꿀 수 있어요` : `${Math.ceil(Math.max(0, (M.pE - t) / 1000))}초 안에 고르지 않으면 무작위 · <b>보상 없음</b>`; }
   }

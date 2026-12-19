@@ -1390,7 +1390,7 @@ const GAME = {
   async '/api/rps/claim'(c, b, at, out, env, user) {
     const start = Number(b.start); if (c.life.rpsGot === start) fail(400, '이미 보상을 받았어요');
     const res = await rpsDO(env).fetch(`https://rps/result?start=${start}&uid=${user.id}`), j = await res.json(); if (!res.ok) fail(400, j.error || '기록이 없어요');
-    const ok = j.tot > 0 && j.dir >= j.tot, rank = Math.max(0, j.place | 0), ko = ok && j.by && j.by === j.win ? RPS.koBonus : 0, coin = ok ? (j.pub ? pubCoin(rank, j.n) : nrCoins(rank)) + ko : 0;   /* 2026-12-19 나를 이긴 사람이 우승 = 보너스 */
+    const ok = j.tot > 0 && j.dir >= j.tot, rank = Math.max(0, j.place | 0), ko = ok && rank > 2 && j.by && j.by === j.win ? RPS.koBonus : 0, coin = ok ? (j.pub ? pubCoin(rank, j.n) : nrCoins(rank)) + ko : 0;   /* 2026-12-19 나를 이긴 사람이 우승 = 보너스 (결승에서 진 준우승은 빼기 — 우승자와 같은 코인이 됐음) */
     c.life.bgc = Math.max(0, (c.life.bgc | 0) + coin); c.life.rpsGot = start;
     cntAdd(c, 'rpsPlay'); if (rank === 1) cntAdd(c, 'rpsWin'); if (rank && rank <= 3) cntAdd(c, 'rpsTop3'); if (j.mw) cntAdd(c, 'rpsMw', j.mw | 0);
     const cn = c.life.cnt; cn.rpsRev = Math.max(cn.rpsRev || 0, j.rev | 0);

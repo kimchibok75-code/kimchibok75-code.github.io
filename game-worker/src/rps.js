@@ -134,7 +134,7 @@ export class Rps extends DurableObject {
       if (M[k] && (M[d] || P.bot)) P.dir++; else { M[k] = rndHand(); M.au = (M.au || 0) | (k === 'ka' ? 1 : 2); }   // 안 골랐으면 무작위 (보상 조건에서 빠짐)
     }
     if (M.ka === M.kb) {   // 비김 → 바로 다시 (짧게)
-      M.dr++; M.dh = [M.ka, M.kb]; M.ka = ''; M.kb = ''; M.da = 0; M.db = 0; M.au = 0; M.pS = t + 1100; M.pE = M.pS + RPS.redo * 1000;
+      M.dr++; M.dh = [M.ka, M.kb]; M.ka = ''; M.kb = ''; M.da = 0; M.db = 0; M.au = 0; M.pS = t + RPS.redoGap * 1000; M.pE = M.pS + RPS.redo * 1000;
       for (const [id, k] of [[M.a, 'ba'], [M.b, 'bb']]) if (R.players[id].bot) M[k] = M.pS + 500 + Math.random() * 1400;
       return;
     }
