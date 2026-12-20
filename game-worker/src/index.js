@@ -283,6 +283,7 @@ async function route(req, env, url, timing, ctx) {
   if (m === 'GET' && p === '/api/week/top') return weekTop(env, url.searchParams.get('k') === 'crop' ? 'crop' : 'fish');   // 2026-12-14 이번 주 1~3위
   if (m === 'GET' && p === '/api/chzzk/check') return chzzkCheck(env, s.user);
   if (m === 'GET' && p === '/api/rank') return rankList(env, s.user, url.searchParams.get('k'));
+  if (m === 'GET' && p === '/api/enh/log') return json({ list: ((await env.DB.prepare("SELECT at, detail d FROM activity WHERE user_id = ? AND kind = 'enhance' ORDER BY at DESC LIMIT 50").bind(s.user.id).all()).results || []) });   // 2026-12-20 사용자: 대장간 내 강화 기록 50개
   if (m === 'GET' && p === '/api/tower/rank') return json(await towerRank(env, s.user, url.searchParams.get('w') === 'last'));   // 2026-12-20 무한의 탑 주간 랭킹
   if (m === 'GET' && p === '/api/market' && /^(localhost|127\.0\.0\.1)$/.test(url.hostname)) await mkTick(env, Date.now()).catch(() => {});   // 2026-11-25 테스트 서버는 크론이 안 돌아서 경매장을 열 때 대신 (차례마다 한 번)
   if (m === 'GET' && p === '/api/guild/history') return json(await guildHistory(env));
@@ -1288,14 +1289,14 @@ const GAME = {
     const l = c.enh[slot] || 0; if (l >= ENH_MAX) fail(400, `이미 최대 강화(+${ENH_MAX})예요`);
     if (enhNeed(l) > c.lv) fail(400, `+${l + 1} 강화는 캐릭터 Lv.${enhNeed(l)}부터 할 수 있어요`);   // 2026-11-28 사용자: +21부터 레벨 제한
     const cost = ENH_COST[l]; spend(c, cost, 'enhG'); cntAdd(c, 'enhTry');
-    const ok = Math.random() * 100 < enhRate(l, derive(c));   // 운이 높으면 성공 확률 조금 더
+    const rate = enhRate(l, derive(c)), ok = Math.random() * 100 < rate;   // 운이 높으면 성공 확률 조금 더 (2026-12-20 사용자: 확률도 기록)
     if (ok) { c.enh[slot] = l + 1; cntAdd(c, 'enhOk'); c.life.cnt.enhMax = Math.max(c.life.cnt.enhMax || 0, l + 1); c.life.enhFs = 0; }
     else { cntAdd(c, 'enhFail'); c.life.enhFs = (c.life.enhFs || 0) + 1; c.life.cnt.enhFsMax = Math.max(c.life.cnt.enhFsMax || 0, c.life.enhFs); }   // 2026-11-23 실패 · 연속 실패 기록   // 실패해도 단계가 떨어지지 않음 (골드만 사라짐)
     c.hp = Math.min(c.hp, derive(c).maxHp);
     const first20 = ok && l + 1 === 20 && !/^(테스트|zz)/.test(user.nick || '') ? 1 : 0;   // 처음 +20 (마을 첫 번째만 settings에 남음)
     const brag = ok && l + 1 >= ENH_BRAG && !/^zz/.test(user.nick || '');   // 2026-11-28 사용자: +25부터는 마을 채팅에 축하 (빨간 알림)
     const after = async () => { if (first20) await env.DB.prepare("INSERT OR IGNORE INTO settings (k, v) VALUES ('first_enh20', ?)").bind(JSON.stringify({ id: user.id, nick: user.nick, slot, at: now() })).run().catch(() => {}); if (brag) await toRooms(env, { act: 'brag', text: `🔨 ${user.nick}님이 ${SLOTS[slot].n} 칸 +${l + 1} 강화에 성공하셨습니다! 축하해 주세요!` }).catch(() => {}); };
-    return { ok, slot, lv: c.enh[slot] || 0, ...(first20 || brag ? { after } : {}), log: ['enhance', `${SLOTS[slot].n} 칸 +${l + 1} ${ok ? '성공' : '실패'} -${cost}`] };
+    return { ok, slot, lv: c.enh[slot] || 0, ...(first20 || brag ? { after } : {}), log: ['enhance', `${SLOTS[slot].n} 칸 +${l + 1} ${ok ? '성공' : '실패'} -${cost} · 확률 ${+rate.toFixed(2)}%`] };
   },
   '/api/reset-stats'(c) {   // 캐릭터창 → 능력치에서 (사냥 중에도 가능)
     const n = spentPoints(c); if (!n) fail(400, '찍은 포인트가 없어요');

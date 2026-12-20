@@ -4750,6 +4750,8 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
 .pbo .pbo-r { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto 58px; gap: 8px; align-items: center; padding: 5px 10px; border-top: 1px solid #f0f1f3; font-size: 13.5px; }
 .pbo .pbo-ic { width: 24px; height: 24px; object-fit: contain; }
 .pbo .pbo-n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.slg-h, .slg-r { display: grid; grid-template-columns: 82px minmax(0, 1fr) 56px 70px 40px; gap: 6px; align-items: center; padding: 6px 10px; font-size: 12.5px; } .slg-h { color: #8a93a3; font-size: 11px; font-weight: 700; margin: 0 1px; } .slg-h span:nth-child(3), .slg-h span:nth-child(4) { text-align: right; } .slg-h span:nth-child(5) { text-align: center; } .slg { list-style: none; margin: 0; padding: 0; border: 1px solid #eceef1; border-radius: 10px; overflow: hidden; } .slg-r { border-top: 1px solid #f0f1f3; background: #fff; } .slg-r:first-child { border-top: 0; } .slg-t { color: #8a93a3; font-variant-numeric: tabular-nums; white-space: nowrap; } .slg-g, .slg-p { white-space: nowrap; } .slg-n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .slg-p, .slg-g { text-align: right; font-variant-numeric: tabular-nums; } .slg-o { text-align: center; color: #9aa3ad; } .slg-r.ok { background: #f2fbf3; } .slg-r.ok .slg-o { color: #1f9d3a; }
+@media (max-width: 760px) { .slg-h, .slg-r { grid-template-columns: 74px minmax(0, 1fr) 44px 54px 32px; gap: 4px; padding: 7px 8px; font-size: 11.5px; } }   /* 2026-12-20 대장간 강화 기록 */
 .lgi { display: inline-grid; place-items: center; width: 20px; height: 20px; min-height: 0; padding: 0; margin-left: 4px; border-radius: 50%; border: 2px solid currentColor; background: none; color: #7a8494; font: 800 12px/1 Georgia, serif; font-style: italic; vertical-align: middle; cursor: pointer; box-shadow: none; } .lgi:hover { color: #1f2a3a; } .ev-ic .ev-lg { width: 40px; height: 40px; object-fit: contain; } .pbo.lgo .pbo-r { grid-template-columns: 34px minmax(0, 1fr) 62px; } .pbo.lgo .pbo-n { white-space: normal; line-height: 1.25; } .pbo.lgo .lgo-s { display: block; font-size: 11px; color: #8a93a3; font-weight: 600; } .pbo.lgo .pbo-ic { width: 32px; height: 32px; object-fit: contain; }   /* 2026-12-20 전설 뽑기 확률표 */
 .pbo .pbo-q { color: #4a4f57; }
 .pbo .pbo-p { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -19045,7 +19047,7 @@ function cafeSheet(b, keep) {
     }, keep);
 }
 // ───────── 대장간: 칸 강화 (지금 클래스 무기가 맨 위) ─────────
-const SM_TABS = [['enh', '🔨 강화'], ['opt', '🔄 옵션 변경'], ['gu', '⬆️ 등급 업'], ['shard', '💠 파편'], ['king', '👑 강화왕'], ['rank', '🏆 랭킹']];   // 2026-11-28 사용자: 대장간 랭킹 탭   // 2026-11-24 파편 교환 탭   // 2026-11-24 강화왕 탭   // 2026-11-24 사용자: 대장간 탭 2개
+const SM_TABS = [['enh', '🔨 강화'], ['opt', '🔄 옵션 변경'], ['gu', '⬆️ 등급 업'], ['shard', '💠 파편'], ['king', '👑 강화왕'], ['log', '📜 기록'], ['rank', '🏆 랭킹']];   // 2026-11-28 사용자: 대장간 랭킹 탭   // 2026-11-24 파편 교환 탭   // 2026-11-24 강화왕 탭   // 2026-11-24 사용자: 대장간 탭 2개
 function smithSheet(b, keep) {
   reopen = () => smithSheet(b, true);
   if (me.life?.rrp) return rrPickSheet(keep);   // 화려한 변경권 결과를 아직 안 골랐으면 그 화면부터
@@ -19055,6 +19057,7 @@ function smithSheet(b, keep) {
   if (tab === 'gu') return guSheet(b, keep);
   if (tab === 'king') return kingSheet(b, keep, KINGS.enh, SM_TABS, () => smithSheet(b, true), '/api/enh/king');
   if (tab === 'rank') return smithRankSheet(b, keep);
+  if (tab === 'log') return smithLogSheet(b, keep);
   const D = derive();
   const pw = (it, l) => { const x = itemStats(it, l); return x.atk ?? x.def; }, pn = it => (itemStats(it, 0).atk != null ? (it.slot === 'staff' ? '마력' : '공격') : '방어');
   const rowOf = k => { const sl = SLOTS[k], l = me.enh[k] || 0, it = me.equip[k], max = l >= ENH_MAX, cost = ENH_COST[l], r = +enhRate(l, D).toFixed(1), need = max ? 0 : enhNeed(l), lock = need > me.lv;   // lock: 2026-11-28 +21부터 캐릭터 레벨 제한
@@ -25506,6 +25509,24 @@ async function huntRankSheet(b, keep) {
 }
 // 2026-11-28 사용자: 대장간 → 🏆 랭킹 탭 = 강화에 쓴 골드 순위 (cnt.enhG, 2026-11-23부터 센 값). 1위 = 강화왕 왕관
 const SRK = { d: null, at: 0, pending: null };
+// 2026-12-20 사용자: 📜 내 강화 기록 최근 50개 (서버 activity 'enhance': 칸 · 단계 · 성공/실패 · 골드 · 확률, 확률은 12-20부터)
+const SLG = { d: null, at: 0, pending: null };
+const slgG = v => (v >= 1e8 ? `${+(v / 1e8).toFixed(2)}억` : v >= 1e4 ? `${nf(Math.round(v / 1e4))}만` : nf(v));
+async function smithLogSheet(b, keep) {
+  reopen = () => smithSheet(b, true);
+  const d = SLG.d, when = t => { const x = new Date(t + 9 * 3600e3); return `${x.getUTCMonth() + 1}/${x.getUTCDate()} ${String(x.getUTCHours()).padStart(2, '0')}:${String(x.getUTCMinutes()).padStart(2, '0')}`; };
+  const row = r => { const m = /^(.+?) 칸 \+(\d+) (성공|실패) -(\d+)(?: · 확률 ([\d.]+)%)?/.exec(r.d || ''); if (!m) return '';
+    const ok = m[3] === '성공'; return `<li class="slg-r${ok ? ' ok' : ''}"><span class="slg-t">${when(r.at)}</span><span class="slg-n">${esc(m[1])} <b>+${m[2]}</b></span><span class="slg-p">${m[5] ? `${fq(+m[5])}%` : '-'}</span><span class="slg-g">${slgG(+m[4])}</span><b class="slg-o">${ok ? '성공' : '실패'}</b></li>`; };
+  const L = d && !d.error ? d.list.map(row).filter(Boolean) : [], n = L.length, okN = d && !d.error ? d.list.filter(r => / 성공 /.test(r.d)).length : 0;
+  const body = !d ? '<p class="muted" style="text-align:center;padding:18px 0">기록을 불러오는 중…</p>' : d.error ? `<p class="muted">${esc(d.error)}</p>` : !n ? '<p class="muted" style="text-align:center;padding:18px 0">아직 강화 기록이 없어요</p>'
+    : `<div class="cs">${chip(`최근 ${n}번`)}${chip(`성공 ${okN}`, 'up')}${chip(`실패 ${n - okN}`)}</div><div class="slg-h"><span>시각</span><span>칸</span><span>확률</span><span>골드</span><span>결과</span></div><ol class="slg">${L.join('')}</ol><p class="muted" style="font-size:11.5px;margin:6px 0 0">확률은 2026-12-20부터 기록돼요</p>`;
+  bsOpen(b, { tag: '내 강화 기록 · 최근 50번', tabs: SM_TABS, tab: 'log', body }, () => {}, keep);
+  if (SLG.pending || (d && Date.now() - SLG.at < 5000)) return;
+  SLG.pending = api('/api/enh/log');
+  try { SLG.d = await SLG.pending; } catch (e) { SLG.d = { error: e.message }; }
+  finally { SLG.pending = null; SLG.at = Date.now(); }
+  if (!modal.hidden && sheet.querySelector('.bs[data-b="smith"]') && S.btab?.smith === 'log') smithLogSheet(b, true);
+}
 async function smithRankSheet(b, keep) {
   reopen = () => smithSheet(b, true);
   const d = SRK.d, list = !d ? '<p class="muted" style="text-align:center;padding:18px 0">순위를 불러오는 중…</p>' : d.error ? `<p class="muted">${esc(d.error)}</p>` : !d.list.length ? '<p class="muted" style="text-align:center;padding:18px 0">아직 기록이 없어요</p>'
