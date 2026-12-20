@@ -396,7 +396,7 @@ export function ldCookH(c, b, at) {
   const Q = Array.isArray(L.cq) ? L.cq : (L.cq = []); if (Q.filter(o => cqBld(o) === 'restaurant').length >= cqCap(c, 'restaurant')) fail(400, `레스토랑 대기열이 꽉 찼어요 (${cqCap(c, 'restaurant')}칸)`);
   for (const { t, v } of pick) { const bag = ldBag(c, t); bag.splice(bag.findIndex(y => y === v), 1); }
   cnt(c, 'ldCook');
-  const r = REC_BY.make_ldish, sp = craftTimeMul(c, r) / (b._local && b.lf5 ? 10 : 1), seed = crypto.randomUUID(), key = ldKey(pick[0].v.id, pick[1].v.id);
+  const r = REC_BY.make_ldish, sp = foodCraftMul(c, at) * craftTimeMul(c, r) / (b._local && b.lf5 ? 10 : 1),   /* 2026-12-21 사용자: 과일차가 전설 요리 시간도 줄임 */ seed = crypto.randomUUID(), key = ldKey(pick[0].v.id, pick[1].v.id);
   const o = { id: 'o' + seed.slice(0, 12), r: r.id, n: 1, at, seed, got: 0, npc: 0, fee: 0, ld: key, li: pick.map(({ t, v }) => ({ t, v })), ...(sp < 1 && { spd: Math.round(sp * 1e4) / 1e4 }) }; Q.push(o);
   return { order: { id: o.id, r: r.id, n: 1, ld: key } };
 }

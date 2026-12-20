@@ -20830,7 +20830,7 @@ function lfFxHtml() {
       other += `<div class="lf2-fxr"><div class="lf2-fxn"><span>${nm}</span><b>+${v}%</b></div><div class="lf2-fxs"><span>${LIFE_INFO[k].n} Lv.${lv} +${v}%</span></div></div>`; } }
   { const m = GRX.foodCraftMul(me, now);   // 2026-12-20 민들래 건의: 과일차(가공 · 제작 시간)가 안 보이던 것
     if (m < 1) { const v = r2((1 - m) * 100), nm = GRX.foodsOn(me, now).filter(x => GRX.FOOD_BY[x.id]?.fx === 'craft_speed').map(x => GRX.FOOD_BY[x.id].n).join(' · ');
-      other += `<div class="lf2-fxr"><div class="lf2-fxn"><span>가공 · 제작 시간</span><b>−${v}%</b></div><div class="lf2-fxs"><span class="lt">${esc(nm || '요리')} −${v}%</span></div></div>`; } }
+      other += `<div class="lf2-fxr"><div class="lf2-fxn"><span>가공 · 제작 · 요리 시간</span><b>−${v}%</b></div><div class="lf2-fxs"><span class="lt">${esc(nm || '요리')} −${v}%</span></div></div>`; } }
   return `<div class="lf2-fx">${xp}<small class="lf2-fxk"><i>■</i> 노란 칸 = 기간제 (시간이 지나면 사라짐) · 🛠️ = 가구 · 장신구 · 요리 제작</small>
     <div class="lf2-fxh">그 밖의 생활 효과</div>${other || '<div class="lf2-fxnone">지금 붙은 효과가 없어요</div>'}</div>`;
 }
@@ -21987,7 +21987,7 @@ function cfLeft(b, tab, L, sel) {
 function cfDetail(b, r, st) {
   if (!r) return '<div class="cf-right"><p class="cf-none">왼쪽 목록에서 만들 것을 고르세요</p></div>';
   const open = recOpen(me, r), mx = open ? cfMax(r) : 0, QM = qtyMaxOf(r), N = Math.max(1, Math.min(QM, CRS.n || 1)), need = orderNeed(me, r, N), mats = need.filter(x => x.id !== 'gold'), gold = need.find(x => x.id === 'gold'),
-    short = need.filter(x => x.have < x.need), can = open && !short.length, B = recB(r), s = st[r.out] || {}, O = r.uniq ? qualOdds(me, r) : null, sk = LIFE_INFO[recSk(r)].n, tm = craftTimeMul(me, r);
+    short = need.filter(x => x.have < x.need), can = open && !short.length, B = recB(r), s = st[r.out] || {}, O = r.uniq ? qualOdds(me, r) : null, sk = LIFE_INFO[recSk(r)].n, tm = (craftTimeMul(me, r) * GRX.foodCraftMul(me, Date.now()));
   const val = r.uniq ? `${nf(evalOf(r.out, { q: 'rough' }))} ~ ${nf(evalOf(r.out, { q: 'legend', o: [{ z: 1 }] }))}` : nf((MAT_BY[r.out]?.v || 0) * r.qty);   // 2026-11-30 지시서 32 (P3): 서버 · 경매장과 같은 evalOf (예전엔 옛 계산식)
   const odds = O ? `<section><h5>품질 확률 ${itip(`${Object.entries(r.w || {}).map(([k, w]) => `${LIFE_INFO[k]?.n} ${Math.round(w * 100)}%`).join(' · ')} 레벨 기준이에요. 레벨이 오를수록 좋은 품질이 잘 나와요.${r.furn ? ' 가구는 옵션 없이 품질만큼 효과가 커져요.' : ' 품질이 높을수록 옵션이 많이 붙어요.'}`)}</h5>
       <div class="cf-qbar">${O.map(([q, p]) => `<i style="flex:${p};--qc:${QCOL[q]}" title="${QUAL_BY[q].n} ${(p * 100).toFixed(1)}%"></i>`).join('')}</div>
@@ -22211,7 +22211,7 @@ function cfInputs(el) {
     p.addEventListener('scroll', () => { if (p.isConnected) CF.sc[k] = p.scrollTop; }, { passive: true }); });   /* 떼어진 뒤 늦게 온 scroll(0)이 기억을 지우던 것 */
 }
 // ── 2026-11-25 6단계 카페: 식재료 손질 · 내 요리
-const FOOD_FXN = { legend: ['전설 물고기 · 작물 확률', '%'], craft_speed: ['가공 · 제작 시간', '%'], life_xp: ['생활 경험치', '%'], life_lucky_pp: ['생활 대박 확률', '%p'], combat_xp: ['사냥 경험치', '%'], farm_xp: ['농사 경험치', '%'], life_gold: ['물고기 · 작물 값', '%'], wood_xp: ['벌목 경험치', '%'], mine_xp: ['채광 경험치', '%'], fish_xp: ['낚시 경험치', '%'], move: ['이동 속도', '%'], attack: ['공격력', '%'] };
+const FOOD_FXN = { legend: ['전설 물고기 · 작물 확률', '%'], craft_speed: ['가공 · 제작 · 요리 시간', '%'], life_xp: ['생활 경험치', '%'], life_lucky_pp: ['생활 대박 확률', '%p'], combat_xp: ['사냥 경험치', '%'], farm_xp: ['농사 경험치', '%'], life_gold: ['물고기 · 작물 값', '%'], wood_xp: ['벌목 경험치', '%'], mine_xp: ['채광 경험치', '%'], fish_xp: ['낚시 경험치', '%'], move: ['이동 속도', '%'], attack: ['공격력', '%'] };
 const foodTxt1 = (fx, val) => `${FOOD_FXN[fx]?.[0] || fx} ${fx === 'craft_speed' ? '−' : '+'}${fx === 'life_gold' ? Math.round(val * .4 * 100) / 100 : val}${FOOD_FXN[fx]?.[1] || ''}`;
 const foodTxt = F => `${foodTxt1(F.fx, F.val)}${F.fx2 ? ` · ${foodTxt1(F.fx2, F.val2)}` : ''}`;   // 2026-11-26 전설 요리는 효과 둘
 // 2026-11-25 사용자: 손질 = 생선 · 작물 탭 · 바둑판 카드를 눌러 고르기 · 등급(일반 · 희귀 · 전설) 체크로 한꺼번에 · 아래에 합산 결과와 '손질하기'
@@ -22409,7 +22409,7 @@ function craftOddsShow(b, tab, r) {
 function rsDetail(b, r, st, verb) {
   if (!r) return '<div class="rs-card rs-menu"><p class="rs-empty">왼쪽에서 골라요</p></div>';
   const open = recOpen(me, r), mx = open ? cfMax(r) : 0, QM = qtyMaxOf(r), N = Math.max(1, Math.min(QM, CRS.n || 1)), need = orderNeed(me, r, N), mats = need.filter(x => x.id !== 'gold'), gold = need.find(x => x.id === 'gold'),
-    short = need.filter(x => x.have < x.need), can = open && !short.length, B = recB(r), s = st[r.out] || {}, tm = craftTimeMul(me, r), O = r.uniq ? qualOdds(me, r) : null;
+    short = need.filter(x => x.have < x.need), can = open && !short.length, B = recB(r), s = st[r.out] || {}, tm = (craftTimeMul(me, r) * GRX.foodCraftMul(me, Date.now())), O = r.uniq ? qualOdds(me, r) : null;
   const why = !open ? `${LIFE_INFO[recSk(r)].n} Lv.${r.min}부터 만들 수 있어요` : short.length ? short.map(x => `${crName(x.id)} ${nf(x.need - x.have)}${x.id === 'gold' ? ' G' : '개'}`).join(', ') + ' 부족' : '';
   const more = O ? '' : `<details class="rs-more"><summary>경제 정보 ›</summary><dl class="cf-kv sm"><dt>기준 원가</dt><dd>${nf(B)} G</dd><dt>결과물 기준 가치</dt><dd>${nf((MAT_BY[r.out]?.v || 0) * r.qty)} G</dd><dt>경매장 24시간 판매</dt><dd>${s.s ? `${nf(s.s.q)}개` : '-'}</dd><dt>지금 매물</dt><dd>${s.o ? `${nf(s.o.q)}개 · 최저 ${nf(s.o.lo)} G` : '-'}</dd></dl></details>`;
   return `<div class="rs-card rs-menu" data-sc="rsm-${r.id}"><button type="button" class="cf-back" data-x="cback">← 목록</button>
@@ -22458,7 +22458,7 @@ function rsLegend() {
   const found = LDISH.filter(x => R[x.id]), sel = LDISH_BY[LDS.dex], dex = ldDexHtml(L, R, found, sel);   /* 2026-12-16 사용자: 도감을 휴대폰 기준으로 다시 — 전설 물고기마다 한 묶음 */
   return `<div class="rs-leg" data-sc="rsleg"><div class="rs-card"><h5>전설 요리 만들기 ${oddsBtn} ${itip(`전설 물고기 하나 + 전설 채소 · 과일 · 곡물 하나를 통째로 넣어요 (13 × 11 = ${LDISH_N}가지). 그중 ${LDISH.length}가지만 숨겨진 레시피라 도감에 올라가고, 나머지 조합은 「그저 그런 전설 요리」가 나와요 (높은 값이 덜 나옴). 실패는 없어요. 조리 현황에서 1개에 ${Math.round(LD_SEC / 60)}분 (요리 레벨이 높으면 짧아짐) 걸리고, 받을 때 옵션이 정해져요. 옵션은 하나 붙고, 넣은 재료가 비쌀수록 높은 값이 잘 나와요. 먹으면 옵션이 미식 스펙에 영원히 쌓여요. 시작 전에 취소하면 재료를 돌려받아요.`)}</h5>
       <div class="rs-crow">${slot(0, a)}<span class="rs-op" aria-hidden="true">+</span>${slot(1, b)}<span class="rs-op" aria-hidden="true">=</span><div class="rs-ls res"><span class="rs-lp${d ? '' : ' q'}">${d ? ldImg(d, 'fpic') : '?'}</span><span><b>${d ? esc(d.n) : ck ? '???' : '전설 요리'}</b><small>${d ? (d.id === 'meh' ? '해 본 조합 · 숨겨진 레시피가 아니에요' : '찾은 숨겨진 레시피') : ck ? '✨ 처음 해 보는 조합 · 숨겨진 레시피일까요?' : '재료 2개를 골라요'}</small></span></div></div>
-      ${qual}${(lvOk => `<button type="button" class="rs-go${lvOk ? '' : ' no'}" data-x="ldcook"${ck && lvOk && !LDS.busy ? '' : ' disabled'}>${!lvOk ? `요리 Lv.${REC_BY_C.make_ldish.min}부터 만들 수 있어요 (지금 Lv.${lifeState(me).cook.lv})` : ck ? `전설 요리 만들기 · ${crTime(Math.round(LD_SEC * craftTimeMul(me, REC_BY_C.make_ldish)))}` : '전설 물고기 하나 + 전설 채소 · 과일 하나를 골라요'}</button>`)(recOpen(me, REC_BY_C.make_ldish))}</div>
+      ${qual}${(lvOk => `<button type="button" class="rs-go${lvOk ? '' : ' no'}" data-x="ldcook"${ck && lvOk && !LDS.busy ? '' : ' disabled'}>${!lvOk ? `요리 Lv.${REC_BY_C.make_ldish.min}부터 만들 수 있어요 (지금 Lv.${lifeState(me).cook.lv})` : ck ? `전설 요리 만들기 · ${crTime(Math.round(LD_SEC * (craftTimeMul(me, REC_BY_C.make_ldish) * GRX.foodCraftMul(me, Date.now()))))}` : '전설 물고기 하나 + 전설 채소 · 과일 하나를 골라요'}</button>`)(recOpen(me, REC_BY_C.make_ldish))}</div>
     ${dex}</div>${LDS.pk >= 0 ? ldPickPop(LDS.pk) : ''}`;
 }
 // 📖 숨겨진 레시피 도감 (2026-12-16 사용자: 휴대폰 기준 리뉴얼) — 전설 물고기마다 한 묶음 · 찾은 수 · 고르면 그 묶음 바로 아래 자세히
@@ -22557,7 +22557,7 @@ async function ldAct(a, v) {
   if (a === 'ldsel') { if (LDS.pk < 0) return; LDS.s[LDS.pk] = v; LDS.pk = -1; sfx('click'); return keepScroll(reopen); }
   if (a === 'ldcook') {
     const all = ldItems(), [x, y] = LDS.s.map(k => all.find(z => ldKeyOf(z) === k)); if (!x || !y || LDS.busy) return; const ck = ldKey(x.id, y.id), L0 = me.life || {}, d = ldHidden(ck) ? (L0.ldr?.[ck] ? LDISH_BY[ck] : null) : (L0.ldm?.[ck] ? LD_MEH : null);
-    if (!await ask(`${ldIngN(x.id)} (${x.sz}) + ${ldIngN(y.id)} (${y.sz})\n→ ${d ? `${d.i} ${d.n}` : '❓ 무엇이 나올까요?'}\n\n레스토랑 조리 현황에서 ${crTime(Math.round(LD_SEC * craftTimeMul(me, REC_BY_C.make_ldish)))} 걸려요. 완성 전에 취소하면 둘 다 돌려받아요.`, { title: '🌟 전설 요리', ok: '만들기' })) return;
+    if (!await ask(`${ldIngN(x.id)} (${x.sz}) + ${ldIngN(y.id)} (${y.sz})\n→ ${d ? `${d.i} ${d.n}` : '❓ 무엇이 나올까요?'}\n\n레스토랑 조리 현황에서 ${crTime(Math.round(LD_SEC * (craftTimeMul(me, REC_BY_C.make_ldish) * GRX.foodCraftMul(me, Date.now()))))} 걸려요. 완성 전에 취소하면 둘 다 돌려받아요.`, { title: '🌟 전설 요리', ok: '만들기' })) return;
     LDS.busy = 1; const j = await act('/api/ldish/cook', { items: [x, y].map(z => ({ t: z.t, k: z.k })) }).finally(() => { LDS.busy = 0; }); LDS.s = [null, null]; LDS.pk = -1;
     if (j?.order) { toast('🍳 전설 요리를 조리 현황에 넣었어요'); sfx('coin'); }
     return reopen?.();
@@ -22625,7 +22625,7 @@ function prepAlbaBody(b) {
 }
 function albaBody(b) {
   if (b.id === 'restaurant') { const o = albaRun(me, b.id); if (!o || o.prep) return prepAlbaBody(b); }   // 예전에 맡긴 요리 알바는 받기 · 그만두기까지 예전 화면
-  const v = albaRun(me, b.id), now = Date.now(), spd = r => craftTimeMul(me, r);
+  const v = albaRun(me, b.id), now = Date.now(), spd = r => (craftTimeMul(me, r) * GRX.foodCraftMul(me, Date.now()));
   const L = RECIPES.filter(r => albaOk(r, b.id)).map(r => ({ r, open: recOpen(me, r), more: albaMore(me, r, v?.r.id === r.id ? v.used : {}, v?.r.id === r.id ? v.fee : 0) }))
     .sort((x, y) => (y.open - x.open) || ((y.more > 0) - (x.more > 0)) || (x.r.min - y.r.min));
   const need = r => Object.entries(r.in).map(([id, q]) => `<i class="${cHave(me, id) - (v?.r.id === r.id ? v.used[id] || 0 : 0) >= q ? '' : 'no'}">${crIcon(id, 'ab-mi')}${nf(q)}</i>`).join('') + (r.fee ? `<i class="${me.gold - (v?.fee || 0) >= r.fee ? '' : 'no'}">🪙${nf(r.fee)}</i>` : '');
