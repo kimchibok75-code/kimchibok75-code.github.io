@@ -3040,9 +3040,11 @@ export function petTick(p, at = Date.now()) { if (!p) return; p.fu = petFull(p, 
 export const petCdBase = p => PET.cycle.cd - (PET.cycle.cd - PET.cycle.cdMin) * (petLv(p) - 1) / (PET.bond.max - 1);   // 친밀도 Lv.1 60초 → Lv.100 5초
 export const petCycle = (p, at = Date.now()) => ({ dur: PET.cycle.dur * (petBuf(p, 'dur', at) ? PET.bfMul.dur : 1), cd: Math.max(1, Math.round(petCdBase(p) * (petBuf(p, 'cd', at) ? PET.bfMul.cd : 1))) });   /* 초 단위 정수 */
 export const petAbLeft = (p, at = Date.now()) => (p?.ab && p.abCh ? Math.max(0, p.abCh + PET.abGap - at) : 0);   // 능력을 다시 바꿀 수 있을 때까지 ms
+export const petMax = p => petLv(p) >= PET.bond.max;
 export function petPhase(p, at = Date.now()) {   // { on: 켜짐?, left: 지금 상태가 끝나기까지 초, hungry: 포만감 0 }
   if (!p?.cur || !p.ab) return { on: false, left: 0 };
   if (petFull(p, at) <= 0) return { on: false, left: 0, hungry: true };
+  if (petMax(p)) return { on: true, left: 0, max: true };   /* 2026-12-20 민들래 건의 · 사용자: 친밀도 Lv.100이면 쉬지 않고 늘 켜짐 */
   if (petBuf(p, 'always', at)) return { on: true, left: (p.bf.always - at) / 1000, always: true };
   const { dur, cd } = petCycle(p, at), T = dur + cd, e = (((at - (p.abAt || 0)) / 1000) % T + T) % T;
   return e < dur ? { on: true, left: dur - e } : { on: false, left: T - e };

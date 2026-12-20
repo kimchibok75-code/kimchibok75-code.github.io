@@ -1864,6 +1864,7 @@ h1, h2, h3, .display { font-family: var(--font-display); font-weight: 400; lette
 .chip.mock { background: var(--gold); }
 .chip.clock { font-variant-numeric: tabular-nums; }
 .toptag { display: inline-block; background: #e02424; color: #fff; font-weight: 900; font-size: .78em; border-radius: 6px; padding: 0 5px; margin-right: 4px; vertical-align: 1px; }   /* 2026-11-23 레벨 랭킹 1위 */
+.czv-l { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 13px; font-weight: 700; cursor: pointer; } .czv-l input { width: 16px; height: 16px; margin: 0; }
 .chztag { display: inline-block; background: #00ffa3; color: #0b1a14; font-weight: 800; font-size: .78em; border-radius: 6px; padding: 0 5px; margin-right: 4px; vertical-align: 1px; }
 .livebox { position: relative; width: 100%; aspect-ratio: 16 / 9; border: 2px solid var(--ink); border-radius: 12px; overflow: hidden; background: #000; }
 .livebox { display: block; } .livebox img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -5119,7 +5120,7 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
 
     <section class="chat" id="chat" aria-label="채팅">
       <button type="button" class="chgrip" id="chatGrip" aria-label="채팅창 크기 조절 (끌기)" title="끌어서 채팅창 크기 조절 · 두 번 누르면 처음 크기"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 10L10 2M6 10l4-4"/></svg></button>
-      <div class="chatpop" id="chatPop" hidden><b>채팅 글씨 크기</b><div class="seg" id="chatFsSeg"></div><b class="cbg-h">채팅창 투명도 <span id="chatBgV"></span></b><input type="range" id="chatBgR" min="0" max="90" step="5" aria-label="채팅창 투명도"><button type="button" class="mini" id="chatSizeReset">채팅창 크기 처음대로</button></div>
+      <div class="chatpop" id="chatPop" hidden><b>채팅 글씨 크기</b><div class="seg" id="chatFsSeg"></div><b class="cbg-h">채팅창 투명도 <span id="chatBgV"></span></b><input type="range" id="chatBgR" min="0" max="90" step="5" aria-label="채팅창 투명도"><label class="czv-l"><input type="checkbox" id="czvOn"> 치지직 채팅 같이 보기</label><button type="button" class="mini" id="chatSizeReset">채팅창 크기 처음대로</button></div>
       <div class="chat-tabs" id="chatTabs">
         <button type="button" role="tab" data-ct="chat" aria-selected="true">💬 마을 전체 채팅<i class="ctdot" id="chatDot" hidden></i></button>
         <button type="button" role="tab" data-ct="log" aria-selected="false">📜 기록<i class="ctdot" id="logDot" hidden></i></button>
@@ -5746,7 +5747,7 @@ function drawChar(ctx, x, y, c, t = 0, scale = 1) {
   // 뒷머리(긴 머리·묶은 머리)는 몸·팔보다 먼저 그려서 몸 뒤로
   const hp = hairParts(c.hair, c.hairC || HAIR_COLORS[0], hy);
   if (!HAT_NOHAIR.has(c.hat)) P.push(...hp.back);   // 2026-11-29 헤어를 늘 숨기는 모자면 뒷머리도
-  const su = c.suit ? suitParts(c.suit, bob, hy) : null;   // 의상 스킨 (갑옷 그림 대신)
+  const su = c.suit && c.suit !== 'base' ? suitParts(c.suit, bob, hy) : null;   /* 2026-12-20 백열전구 건의: suit 'base' = 갑옷 대신 기본 옷 */   // 의상 스킨 (갑옷 그림 대신)
   if (su) P.push(...su.back);
   // 다리 + 신발
   const shoeC = eq.shoes ? (su && suitShoe(c.suit)) || SHOE_C[eq.shoes.st - 1] : null;
@@ -5785,7 +5786,7 @@ function drawChar(ctx, x, y, c, t = 0, scale = 1) {
   if (su?.sleeve) P.push({ path: at(-9, -17 - bob, la, E(0, 9, 3.1, 3.1)), c: c.face }); } }
   // 몸 + 갑옷 (의상 스킨을 입으면 의상만)
   if (su) P.push(...su.front);
-  else { P.push({ path: R(-9, -20 - bob, 18, 14, 5), c: c.body }); if (eq.armor?.st) P.push(...armorParts(eq.armor, bob)); }
+  else { P.push({ path: R(-9, -20 - bob, 18, 14, 5), c: c.body }); if (eq.armor?.st && c.suit !== 'base') P.push(...armorParts(eq.armor, bob)); }
   // 머리 + 눈 (+ 헤어: 뒷머리는 얼굴 뒤, 앞머리는 얼굴 위)
   P.push({ path: R(-14, hy, 28, 26, 9), c: c.face, after: g => drawEyes(g, c, hy + 16, t, !quietTown) });
   { const bp = beardPart(c, hy); if (bp) P.push(bp); }   // 2026-11-26 수염 (얼굴 위)
@@ -19773,7 +19774,7 @@ function petPopShow(sec) {
   if (!BFP.el) { BFP.el = document.createElement('div'); BFP.el.className = 'bufpop fdpop'; document.body.append(BFP.el); } BFP.lure = 0; BFP.bless = false; BFP.kind = 'pet';
   const draw = () => { const p = petMine(), A = p?.cur && p.ab ? PET_AB[p.ab] : null; if (!A) return buffPopHide(); const now = Date.now(), ph = petPhase(p, now), L = PET_BY[p.cur], lv = petLv(p), full = Math.floor(petFull(p, now));
     BFP.el.innerHTML = `<div><small>🐾 펫 능력</small><div class="fdp-r"><img class="fdp-ic" src="assets/img/town/${L?.art || 'pet-chi'}-${ph.hungry ? 'sad' : 'idle'}.webp?v=__BUILD__" alt=""><div><b>${esc(p.nm || L?.n || '펫')} <span class="muted">Lv.${lv}</span></b><small>${A.i} ${A.n} ${petAbVal(p.ab, lv, petBuf(p, 'up', now))}% 증가</small></div></div>
-      <small>${ph.hungry ? '🍖 포만감이 0이라 능력을 안 써요 · 간식을 주세요' : ph.always ? `쿨타임 없이 계속 유지 · ${ptLeft(ph.left * 1000)} 남음` : ph.on ? `지속 시간 ${Math.ceil(ph.left)}초 남음` : `쿨타임 ${Math.ceil(ph.left)}초`}</small><small>🍖 포만감 ${full} / ${PETR.full.max}</small></div>`; iconize(BFP.el); };
+      <small>${ph.hungry ? '🍖 포만감이 0이라 능력을 안 써요 · 간식을 주세요' : ph.max ? '💗 친밀도 Lv.100 · 쉬지 않고 계속 유지' : ph.always ? `쿨타임 없이 계속 유지 · ${ptLeft(ph.left * 1000)} 남음` : ph.on ? `지속 시간 ${Math.ceil(ph.left)}초 남음` : `쿨타임 ${Math.ceil(ph.left)}초`}</small><small>🍖 포만감 ${full} / ${PETR.full.max}</small></div>`; iconize(BFP.el); };
   draw(); clearInterval(BFP.iv); BFP.iv = setInterval(draw, 1000);
   const r = chip.getBoundingClientRect(), w = BFP.el.offsetWidth;
   BFP.el.style.left = Math.max(10, Math.min(innerWidth - w - 10, r.left + r.width / 2 - w / 2)) + 'px'; BFP.el.style.top = (r.bottom + 8) + 'px'; clearTimeout(BFP.t); if (sec) BFP.t = setTimeout(buffPopHide, sec * 1000);
@@ -19896,11 +19897,13 @@ function applySize(save) {
 }
 applySize(); addEventListener('resize', () => applySize());
 const segHtml = (list, cur, k) => list.map(([v, t]) => `<button type="button" data-${k}="${v}" aria-pressed="${v === cur}">${t}</button>`).join('');
-function renderChatPop() { $('#chatFsSeg').innerHTML = segHtml(CHAT_FS, SZ.cfs, 'cfs'); $('#chatSizeReset').hidden = !isPC(); $('#chatBgR').value = CBG.t; $('#chatBgV').textContent = CBG.t + '%'; }
+function renderChatPop() { $('#chatFsSeg').innerHTML = segHtml(CHAT_FS, SZ.cfs, 'cfs'); $('#chatSizeReset').hidden = !isPC(); $('#chatBgR').value = CBG.t; $('#czvOn').checked = CZV.on; $('#chatBgV').textContent = CBG.t + '%'; }
 // 2026-12-06 사용자: 채팅창 투명도 (0 = 안 투명 ~ 90%, 채팅창 바탕 · 테두리만)
 const CBG = { t: Math.max(0, Math.min(90, +(localStorage.getItem('cbt-chatbg') || 0) || 0)) };
+const CZV = { on: localStorage.getItem('cbt-czv') !== '0' };   // 2026-12-20 백열전구 건의: 치지직 채팅 연동 끄기 (이 기기에만, 끄면 마을 채팅 · 머리 위 말풍선에 치지직 채팅이 안 보임)
 const cbgApply = () => { const r = document.documentElement; r.style.setProperty('--chat-bg', String(1 - CBG.t / 100)); r.classList.toggle('chat-thin', CBG.t >= 40); };
 cbgApply();
+$('#czvOn').addEventListener('change', e => { CZV.on = e.target.checked; try { localStorage.setItem('cbt-czv', CZV.on ? '1' : '0'); } catch {} toast(CZV.on ? '치지직 채팅을 같이 보여 줘요' : '치지직 채팅은 이제 안 보여요'); });
 $('#chatBgR').addEventListener('input', e => { CBG.t = +e.target.value; $('#chatBgV').textContent = CBG.t + '%'; cbgApply(); try { localStorage.setItem('cbt-chatbg', String(CBG.t)); } catch {} });
 $('#chatSetBtn').onclick = e => { e.stopPropagation(); const pop = $('#chatPop'); pop.hidden = !pop.hidden; $('#chatSetBtn').setAttribute('aria-expanded', String(!pop.hidden)); if (!pop.hidden) renderChatPop(); };
 $('#chatPop').addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest?.('[data-cfs]'); if (b) { SZ.cfs = +b.dataset.cfs; applySize(true); renderChatPop(); } });
@@ -20182,7 +20185,7 @@ function syncBars() {
   { const el = $('#sauChip'), ms = (LIFE()?.sauB || 0) - Date.now(); el.hidden = ms <= 0; if (ms > 0) el.textContent = `♨️ +${SAUNA.fx.expP}% ${fmtSec(Math.ceil(ms / 1000))}`; }   // 2026-11-28 사우나 효과
   { const el = $('#blessChip'), ms = (LIFE()?.wbl || 0) - Date.now(); el.hidden = ms <= 0; if (ms > 0) el.textContent = `📘 +${WISH_BLESS.fx.expP}% ${fmtSec(Math.ceil(ms / 1000))}`; }   // 2026-11-23 분수의 축복 (빌 때마다 경험치 +20% 3분)
   { const el = $('#petChip'), p = petOk(me, me.admin) ? petMine() : null, A = p?.cur && p.ab ? PET_AB[p.ab] : null, ph = A ? petPhase(p, Date.now()) : null;   // 2026-12-11 펫 능력 칩 (켜져 있을 때 · 배고플 때) — 펫 그림 + 효과, 누르면 설명 상자
-    const t = !A ? '' : ph.hungry ? '배고픔' : ph.on ? `${A.i} ${petAbVal(p.ab, petLv(p), petBuf(p, 'up', Date.now()))}% 증가 ${ph.always ? fmtSec(Math.ceil(ph.left)) : Math.ceil(ph.left) + '초'}` : '';
+    const t = !A ? '' : ph.hungry ? '배고픔' : ph.on ? `${A.i} ${petAbVal(p.ab, petLv(p), petBuf(p, 'up', Date.now()))}% 증가 ${ph.max ? '' : ph.always ? fmtSec(Math.ceil(ph.left)) : Math.ceil(ph.left) + '초'}` : '';
     el.hidden = !t; if (t && el.dataset.t !== t) { el.dataset.t = t; el.classList.toggle('hungry', ph.hungry); el.innerHTML = `<img class="pc-ic" src="assets/img/town/${PET_BY[p.cur]?.art || 'pet-chi'}-${ph.hungry ? 'sad' : 'idle'}.webp?v=__BUILD__" alt="">${t}`; iconize(el); } }
   { const el = $('#foodChip'), fs = foodsOn(me), f = fs[0], t = f ? `🍲 ${fs.length > 1 ? `요리 ${fs.length}개` : FOOD_BY[f.id].n} ${fmtSec(Math.ceil((Math.min(...fs.map(x => x.until)) - Date.now()) / 1000))}` : ''; el.hidden = !f;   /* 2026-11-26 여러 개면 개수 · 가장 먼저 끝나는 시간 */ if (el.dataset.t !== t) { el.dataset.t = t; el.textContent = t; } }   // 2026-11-25 요리 효과
   { const el = $('#lureChip'), on = ['bait', 'fert'].map(k => lureOn(me, k)).filter(Boolean), show = !!on.length && !HT && !RD && !me.room;   // 2026-12-02 사용자: 켜 둔 특수 미끼 · 비료 아이콘만 (둘 다면 한 칩), 마을에서만, 마우스 · 누르면 남은 수량
@@ -20776,6 +20779,9 @@ function lfFxHtml() {
   { const st = lifeState(me);   // 2026-12-08 사용자: 가공 속도 (공방 = 가구 제작 레벨, 세공소 = 장신구 제작 레벨, 레벨 1당 +0.5%)
     for (const [nm, k] of [['공방 가공 속도', 'furn'], ['세공소 가공 속도', 'acc']]) { const lv = Math.min(100, st[k]?.lv || 0), v = lv / 2;
       other += `<div class="lf2-fxr"><div class="lf2-fxn"><span>${nm}</span><b>+${v}%</b></div><div class="lf2-fxs"><span>${LIFE_INFO[k].n} Lv.${lv} +${v}%</span></div></div>`; } }
+  { const m = GRX.foodCraftMul(me, now);   // 2026-12-20 민들래 건의: 과일차(가공 · 제작 시간)가 안 보이던 것
+    if (m < 1) { const v = r2((1 - m) * 100), nm = GRX.foodsOn(me, now).filter(x => GRX.FOOD_BY[x.id]?.fx === 'craft_speed').map(x => GRX.FOOD_BY[x.id].n).join(' · ');
+      other += `<div class="lf2-fxr"><div class="lf2-fxn"><span>가공 · 제작 시간</span><b>−${v}%</b></div><div class="lf2-fxs"><span class="lt">${esc(nm || '요리')} −${v}%</span></div></div>`; } }
   return `<div class="lf2-fx">${xp}<small class="lf2-fxk"><i>■</i> 노란 칸 = 기간제 (시간이 지나면 사라짐) · 🛠️ = 가구 · 장신구 · 요리 제작</small>
     <div class="lf2-fxh">그 밖의 생활 효과</div>${other || '<div class="lf2-fxnone">지금 붙은 효과가 없어요</div>'}</div>`;
 }
@@ -21044,7 +21050,7 @@ function skPart(key) {
   if (key === 'hairC') { const hs = hairId(me.hair) === 'none' ? 'short' : hairId(me.hair); return { n: '헤어 색', i: '🎨', cur: me.hairC, opts: () => HAIR_COLORS.map((c, i) => ({ id: c, n: `${i + 1}번`, art: skImg(skinArt('hair', hs, { c })), sw: c })), pick: id => { me.hairC = id; return look(); } }; }
   if (key === 'hat') return { n: '모자', i: '🎩', cur: me.hat && me.hat !== '' ? me.hat : 'none', opts: hats, pick: id => { me.hat = id; return look(); }, extra: `<label class="skn-chk"><input type="checkbox" data-skhh${me.hatHair !== false ? ' checked' : ''}> 모자를 써도 헤어 보이기</label>` };
   if (key === 'eye') return { n: '눈', i: '👀', cur: me.eyes || 'dot', opts: () => EYE_SKINS.filter(e => e.id === 'dot' || own('eye:' + e.id)).map(e => ({ id: e.id, n: skNoEmo(e.n), art: skImg(skinArt('eye', e.id), '👀') })), pick: id => { me.eyes = id; return look(); } };
-  if (key === 'suit') return { n: '의상', i: '👗', cur: me.suit || '', opts: () => [{ id: '', n: '없음', art: skNone() }, ...SUITS.filter(s => own('suit:' + s.id)).map(s => ({ id: s.id, n: skNoEmo(s.n), art: skImg(skinArt('suit', s.id), '👗') }))], pick: id => { me.suit = id; return look(); } };
+  if (key === 'suit') return { n: '의상', i: '👗', cur: me.suit || '', opts: () => [{ id: '', n: '없음 (갑옷)', art: skNone() }, { id: 'base', n: '기본 옷', art: skImg('', '👕') }, ...SUITS.filter(s => own('suit:' + s.id)).map(s => ({ id: s.id, n: skNoEmo(s.n), art: skImg(skinArt('suit', s.id), '👗') }))], pick: id => { me.suit = id; return look(); } };
   if (key.startsWith('wsk:')) { const t = key.slice(4), nm = { sword: '검', bow: '활', staff: '지팡이' }[t];
     return { n: `${nm} 스킨`, i: CLASSES[t]?.i || '⚔️', cur: me.wsk?.[t] || '', opts: () => [{ id: '', n: '기본', art: skNone() }, ...WSKINS.filter(w => w.t === t && own(wskKey(w))).map(w => ({ id: w.id, n: skNoEmo(w.n), art: skImg(skinArt('wsk', `${t}:${w.id}`), CLASSES[t]?.i) }))], pick: id => { me.wsk = { ...(me.wsk || {}), [t]: id }; return look(); } }; }
   if (key === 'aura') { const au = raidFxOf(me) || '', ids = Object.keys(AURA_SETS).filter(k => RAID_FX[k] && (JOB_OPEN || !JOB_KING[k]));
@@ -23413,7 +23419,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 let lookT = null;
 function saveLook() {
   clearTimeout(lookT); guideMark('gLook');   // 가이드: 내 모습 꾸미기
-  if ((me.hat && me.hat !== 'none') || me.suit || (me.eyes && me.eyes !== 'dot') || Object.values(me.wsk || {}).some(Boolean)) guideMark('gWear');   // 가이드: 스킨 착용하기
+  if ((me.hat && me.hat !== 'none') || (me.suit && me.suit !== 'base') || (me.eyes && me.eyes !== 'dot') || Object.values(me.wsk || {}).some(Boolean)) guideMark('gWear');   // 가이드: 스킨 착용하기
   lookT = setTimeout(() => api('/api/character', { face: me.face, body: me.body, eyes: me.eyes, hat: me.hat, hair: me.hair, hairC: me.hairC, hatHair: me.hatHair !== false, suit: me.suit || '', wsk: me.wsk || {} }).catch(e => toastErr(e)), 700);
 }
 // 실제 김치복 방송 상태 (홈페이지와 같은 Worker)
@@ -25361,7 +25367,7 @@ async function petSheet(b, keep) {
   let tab = S.btab.petshop || 'care'; if (!PT_TABS.some(t => t[0] === tab)) tab = S.btab.petshop = 'care';
   const now = Date.now(), blv = petLv(p), full = petFull(p, now), cy = petCycle(p, now), ph = petPhase(p, now), L = PET_BY[p.cur], up = petBuf(p, 'up', now);
   const mx = blv >= PETR.bond.max, need = petNeed(blv), dl = petDayLeft(p, now), fp = Math.round(full / PETR.full.max * 100), bp = mx ? 100 : Math.min(100, (p.bx || 0) / need * 100);
-  const st = !p.cur ? ['off', '펫과 함께 다니면 능력이 발동해요'] : !p.ab ? ['off', '✨ 능력 탭에서 능력을 골라 주세요'] : ph.hungry ? ['hungry', '🍖 배고파서 능력을 안 써요'] : ph.on ? ['on', `${PET_AB[p.ab].i} ${PET_AB[p.ab].n} ${petAbVal(p.ab, blv, up)}% 증가 · ${ph.always ? `계속 유지 · ${ptLeft(ph.left * 1000)} 남음` : `지속 시간 ${Math.ceil(ph.left)}초 남음`}`] : ['rest', `${PET_AB[p.ab].i} 쿨타임 ${Math.ceil(ph.left)}초`];
+  const st = !p.cur ? ['off', '펫과 함께 다니면 능력이 발동해요'] : !p.ab ? ['off', '✨ 능력 탭에서 능력을 골라 주세요'] : ph.hungry ? ['hungry', '🍖 배고파서 능력을 안 써요'] : ph.on ? ['on', `${PET_AB[p.ab].i} ${PET_AB[p.ab].n} ${petAbVal(p.ab, blv, up)}% 증가 · ${ph.max ? '친밀도 Lv.100 · 계속 유지' : ph.always ? `계속 유지 · ${ptLeft(ph.left * 1000)} 남음` : `지속 시간 ${Math.ceil(ph.left)}초 남음`}`] : ['rest', `${PET_AB[p.ab].i} 쿨타임 ${Math.ceil(ph.left)}초`];
   const head = `<div class="px-head${p.cur ? '' : ' none'}">
       <div class="px-pic">${p.cur ? `<canvas data-pet="${p.cur}"></canvas>` : '<i>🐾</i>'}</div>
       <div class="px-info"><b class="px-nm">${L ? `<em class="px-lvc">Lv.${blv}</em><span class="px-nmt">${p.nm ? esc(p.nm) : L.n}</span>${p.nm ? `<small class="px-kind">${L.n}</small>` : ''}<button type="button" class="px-ren" data-x="pname" aria-label="${p.nm ? '이름 바꾸기' : '이름 짓기'}" title="${p.nm ? '이름 바꾸기' : '이름 짓기'}">✏️</button>` : '함께하는 펫 없음'}</b>
@@ -25377,7 +25383,7 @@ async function petSheet(b, keep) {
       <p class="px-note">펫 용품은 <b>레스토랑 · 종합 공방 · 세공소</b>의 「🐾 펫 용품」 탭에서 만들어요. 포만감은 게임을 켜 둔 동안 1시간에 ${PETR.full.rate}씩 줄어요${petBuf(p, 'slow', now) ? ' (🧴 지금은 절반)' : ''}.</p>`;
   } else if (tab === 'ab') {
     const abF = PETR.abFull, fuN = Math.floor(petFull(p, now)), abL = p.ab && fuN < abF ? 1 : 0;   /* 2026-12-14 사용자: 바꿀 때마다 포만감 50 (예전 24시간에 한 번) */
-    body = `<p class="px-note top">고른 능력 하나가 <b>지속 시간 ${Math.round(cy.dur)}초 · 쿨타임 ${cy.cd}초</b>로 반복 발동해요. 쿨타임은 친밀도가 오를수록 줄어요 (Lv.1 ${PETR.cycle.cd}초 → Lv.100 ${PETR.cycle.cdMin}초). 포만감이 0이면 발동하지 않아요.</p>
+    body = `<p class="px-note top">고른 능력 하나가 <b>지속 시간 ${Math.round(cy.dur)}초 · 쿨타임 ${cy.cd}초</b>로 반복 발동해요. 쿨타임은 친밀도가 오를수록 줄어요 (Lv.1 ${PETR.cycle.cd}초 → Lv.99 ${PETR.cycle.cdMin}초), <b>친밀도 Lv.100이면 쉬지 않고 계속 유지</b>돼요. 포만감이 0이면 발동하지 않아요.</p>
       <p class="px-note${abL ? ' wait' : ''}">${!p.ab ? '처음 고를 땐 무료로 바로 정해져요. 그 뒤로는 바꿀 때마다 <b>포만감 ' + abF + '</b>이 들어요.' : abL ? `🍖 포만감이 <b>${abF}</b> 있어야 바꿀 수 있어요 (지금 ${fuN}) · 간식을 먹이면 차요` : `바꿀 때마다 <b>포만감 ${abF}</b>이 들어요 (지금 ${fuN})`}</p>
       <div class="px-abs">${PETR.abs.map(x => { const on = p.ab === x.id, lk = !on && abL > 0;
         return `<button type="button" class="px-ab${on ? ' on' : ''}${lk ? ' dim' : ''}" data-x="${on || lk ? 'noop' : 'ab:' + x.id}"${lk ? ' aria-disabled="true"' : ''}><i>${x.i}</i><b>${x.n}</b><strong>${petAbVal(x.id, blv, up)}% 증가</strong><small>Lv.100 ${petAbVal(x.id, PETR.bond.max, up)}% 증가</small>${x.d ? `<small class="d">${x.d}</small>` : ''}${on ? '<em>사용 중</em>' : ''}</button>`; }).join('')}</div>`;
@@ -26498,7 +26504,7 @@ function netDead(ws) {
 }
 // 화면을 다시 보면 바로 확인 (잠든 사이 끊겼으면 5초 안에 다시 붙음)
 // 2026-11-29 사용자: 쉬었다 오거나 다른 걸 하고 오면 채팅이 최신이 아님 → 화면으로 돌아오거나(보이기 · 창 선택) 한동안 가만히 있다가 다시 누르면 서버에 그 사이 채팅을 물어봄
-function chatFill(list, myId) { for (const c of list || []) if (c.at > (NET.chatAt || 0) && !S.blocked.has(c.id)) { NET.chatAt = c.at; addChat({ who: c.n, uid: c.id, lv: c.lv || 0, text: c.text, mine: c.id === myId, adm: !!c.adm, chz: !!c.chz, bg: c.bg }); } }
+function chatFill(list, myId) { for (const c of list || []) if (c.at > (NET.chatAt || 0) && !S.blocked.has(c.id) && (CZV.on || !c.chz)) { NET.chatAt = c.at; addChat({ who: c.n, uid: c.id, lv: c.lv || 0, text: c.text, mine: c.id === myId, adm: !!c.adm, chz: !!c.chz, bg: c.bg }); } }
 const CATCH = { at: 0, act: Date.now() };
 function chatCatch() { const ws = NET.ws; if (!ws || ws.readyState !== 1 || !NET.ready || Date.now() - CATCH.at < 6000) return; CATCH.at = Date.now(); netSend({ t: 'rc', at: NET.chatAt || 0 }); }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(chatCatch, 400); });
@@ -26655,6 +26661,7 @@ function onNet(m) {
   else if (m.t === 'rc') chatFill(m.chat, NET.me);   // 2026-11-29 돌아왔을 때 놓친 채팅
   else if (m.t === 'say') {
     if (S.blocked.has(m.id)) return;
+    if (m.chz && !CZV.on) return;
     if (m.at) NET.chatAt = Math.max(NET.chatAt || 0, m.at);
     const mine = m.id === NET.me, p = mine ? me : personOf(m.id);
     if (p && (mine || shown(p))) say(p, m.text);
@@ -27958,7 +27965,7 @@ function hudEffectDetail(chip) {
   }
   if (chip.id === 'petChip') {   // 2026-12-11 펫 능력
     const p = petMine(), A = p?.ab ? PET_AB[p.ab] : null; if (!A) return '<b>펫</b>'; const ph = petPhase(p, now), lv = petLv(p);
-    return `<b>${esc(p.nm || PET_BY[p.cur]?.n || '펫')} Lv.${lv}</b><span>${A.i} ${esc(A.n)} <strong class="effect-rate">${petAbVal(p.ab, lv, petBuf(p, 'up', now))}% 증가</strong></span><small>${ph.hungry ? '🍖 배고파서 능력을 안 써요' : ph.always ? `계속 유지 · ${esc(fmtSec(Math.ceil(ph.left)))} 남음` : ph.on ? `지속 시간 ${Math.ceil(ph.left)}초 남음` : `쿨타임 ${Math.ceil(ph.left)}초`} · 포만감 ${Math.floor(petFull(p, now))}</small>`;
+    return `<b>${esc(p.nm || PET_BY[p.cur]?.n || '펫')} Lv.${lv}</b><span>${A.i} ${esc(A.n)} <strong class="effect-rate">${petAbVal(p.ab, lv, petBuf(p, 'up', now))}% 증가</strong></span><small>${ph.hungry ? '🍖 배고파서 능력을 안 써요' : ph.max ? '친밀도 Lv.100 · 계속 유지' : ph.always ? `계속 유지 · ${esc(fmtSec(Math.ceil(ph.left)))} 남음` : ph.on ? `지속 시간 ${Math.ceil(ph.left)}초 남음` : `쿨타임 ${Math.ceil(ph.left)}초`} · 포만감 ${Math.floor(petFull(p, now))}</small>`;
   }
   if (chip.id === 'accExChip') { const L = (me._acc || []).filter(x => x?.data?.ex && x.data.ex - now < WEAR_DAY).sort((a, b) => a.data.ex - b.data.ex);   // 2026-12-16
     return `<b>💍 장신구 옵션 기간</b>${L.map(x => `<span>${esc(ACC_BY_C[x.tpl]?.n || '장신구')} · ${x.data.ex <= now ? '<strong style="color:#c22e2e">⛔ 기간 끝 (효과 없음)</strong>' : '⏱ ' + esc(wearTxt(x.data.ex, now))}</span>`).join('')}<small>🔧 연장 도구로 7일씩 늘려요 (내 장신구 → 모두 +7일)</small>`; }
@@ -28021,7 +28028,7 @@ function syncHudChips() {
     evChip: [e?.end, e ? e.end - e.start : 0],
     hsChoose: [HSQ.choose?.end, HEIST.choose * 1000, serverNow],
     accExChip: (() => { const L = (me._acc || []).filter(x => x?.data?.ex > now).sort((a, b) => a.data.ex - b.data.ex); return L.length ? [L[0].data.ex, WEAR_DAY] : []; })(),   /* 2026-12-16 장신구 기간 (하루 안) */
-    petChip: (() => { const p = petMine(); if (!p?.ab || !petOk(me, me.admin)) return []; const ph = petPhase(p, now); return ph.on ? [now + ph.left * 1000, ph.always ? ph.left * 1000 : petCycle(p, now).dur * 1000] : []; })(),   /* 2026-12-11 펫 능력 남은 시간 테두리 */
+    petChip: (() => { const p = petMine(); if (!p?.ab || !petOk(me, me.admin)) return []; const ph = petPhase(p, now); return ph.on && !ph.max ? [now + ph.left * 1000, ph.always ? ph.left * 1000 : petCycle(p, now).dur * 1000] : []; })(),   /* 2026-12-11 펫 능력 남은 시간 테두리 */
   };
   for (const chip of document.querySelectorAll('#stage .hud .chip')) {
     const icon = chip.id === 'buffChip' ? BUFFS[buff?.k]?.i || hudIcons.buffChip

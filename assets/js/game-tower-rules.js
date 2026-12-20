@@ -135,7 +135,7 @@ export function towerPetFx(c, at = Date.now()) {
 }
 export function towerPet(c, at = Date.now()) {   // 들어갈 때 한 번: { ok, dur, cd, always, n: 능력 이름 } (ok = 펫 · 능력 · 포만감이 있음)
   const p = petOf(c); if (!p?.cur || !p.ab || !PET_AB[p.ab] || petFull(p, at) <= 0) return { ok: false };
-  const { dur, cd } = petCycle(p, at); return { ok: true, dur, cd, always: petBuf(p, 'always', at), n: PET_AB[p.ab].n, i: PET_AB[p.ab].i };
+  const { dur, cd } = petCycle(p, at); return { ok: true, dur, cd, always: petBuf(p, 'always', at) || petLv(p) >= 100, n: PET_AB[p.ab].n, i: PET_AB[p.ab].i };
 }
 export const towerPetOn = (P, sec) => !!P?.ok && (P.always || ((sec % (P.dur + P.cd)) + P.dur + P.cd) % (P.dur + P.cd) < P.dur);   // 들어간 뒤 sec초에 켜져 있나
 

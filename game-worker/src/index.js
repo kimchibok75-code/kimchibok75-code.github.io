@@ -2290,7 +2290,7 @@ async function saveLook(req, env, user) {
   const hat = typeof b.hat === 'string' && (owned.includes(b.hat) || HATS.some(h => h.free && h.id === b.hat)) ? b.hat : null;
   const hair = b.hair != null && HAIRS.some(h => h.id === hairId(b.hair)) ? hairId(b.hair) : null,   /* 2026-11-25 건의: 소개만 바꿔도 hair가 없어서 민머리로 바뀌던 것 */
     hairC = HAIR_COLORS.includes(b.hairC) ? b.hairC : null, hh = typeof b.hatHair === 'boolean' ? (b.hatHair ? 1 : 0) : null;
-  const suit = b.suit === '' || (typeof b.suit === 'string' && SUITS.some(s => s.id === b.suit) && owned.includes('suit:' + b.suit)) ? b.suit : null;
+  const suit = b.suit === '' || b.suit === 'base' || (typeof b.suit === 'string' && SUITS.some(s => s.id === b.suit) && owned.includes('suit:' + b.suit)) ? b.suit : null;
   let wsk = null;
   if (b.wsk && typeof b.wsk === 'object') {   // { sword, bow, staff }: 빈 값 = 기본 무기 그림
     wsk = {};
