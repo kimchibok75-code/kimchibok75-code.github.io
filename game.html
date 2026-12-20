@@ -1891,6 +1891,11 @@ button.chip { cursor: pointer; font: inherit; font-weight: 700; }
 .qp { display: grid; gap: 10px; } .qp-sec { border: 1.5px solid var(--line); border-radius: 12px; background: #fff; padding: 8px 9px 9px; }
 .qp-h { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; } .qp-h b { font-size: 14.5px; } .qp-h small { margin-left: auto; font-size: 11.5px; color: var(--ink-soft); text-align: right; }
 .qp-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; } .qp-row.qp-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .qp-row.qp-pet { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+/* 2026-12-21 퀵 프리셋 펫 먹이 · 놀이감 · 요리 (켜진 효과 = 쿨타임처럼 덮임) */
+.qp-it { position: relative; overflow: hidden; } .qp-it.zero { opacity: .5; } .qp-it .qp-i { position: relative; } .qp-it .qp-i img { width: 30px; height: 30px; object-fit: contain; }
+.qp-it .qp-i em { position: absolute; right: -6px; bottom: -4px; font-style: normal; font-size: 10px; font-weight: 800; background: #2a2118; color: #fff; border-radius: 6px; padding: 0 4px; line-height: 15px; }
+.qp-it.cd::after { content: ''; position: absolute; inset: 0; background: conic-gradient(rgba(40,30,20,.35) var(--cd), transparent 0); pointer-events: none; border-radius: inherit; }
+.qp-it.cd small { color: #c2410c; font-weight: 800; }
 .qp-c { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 50px; min-width: 0; padding: 5px 6px; border: 2px solid #c9ced6; border-radius: 10px; background: #f7f8fa; font: inherit; color: var(--ink); cursor: pointer; text-align: center; }
 .qp-c .qp-i { font-size: 20px; flex: none; line-height: 1; } .qp-c .qp-t { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; } .qp-pet .qp-c, .qp-3 .qp-c { justify-content: flex-start; text-align: left; }
 .qp-c b { font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .qp-c small { font-size: 11px; color: #6b7686; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -24602,6 +24607,13 @@ function qpHtml() {
   if (!PETR.dev || petOk(me, me.admin)) { const P = petMine();
     pet = P?.cur ? sec('🐾 펫 능력', P.ab ? `바꿀 때 포만감 ${PETR.abFull}` : '처음 고를 땐 무료', PETR.abs.map(A => qpCell('pet:' + A.id, P.ab === A.id, A.i, A.n, P.ab === A.id ? `사용 중 · +${petAbVal(A.id, petLv(P))}%` : `+${petAbVal(A.id, petLv(P))}%`)).join(''), ' qp-pet')
       : sec('🐾 펫 능력', '', '<p class="qp-none">펫샵에서 펫을 데리고 다니면 여기서 능력을 바꿀 수 있어요</p>'); }
+  // 2026-12-21 사용자: 펫 먹이 · 놀이감 · 요리 — 모두 보이고 누르면 바로 씀, 켜진 효과는 쿨타임처럼 남은 시간이 덮임
+  const now = Date.now(), M = me.life?.mat || {}, cdC = (x, ic, n, cnt, left, dur, sub) => { const k = left > 0 ? Math.min(1, left / dur) : 0;
+    return `<button type="button" class="qp-c qp-it${cnt ? '' : ' zero'}${k ? ' cd' : ''}" data-qp="${x}" style="--cd:${(k * 360).toFixed(0)}deg"><span class="qp-i">${ic}${cnt ? `<em>${nf(cnt)}</em>` : ''}</span><span class="qp-t"><b>${esc(n)}</b><small>${k ? `⏱ ${ptLeft(left)}` : sub}</small></span></button>`; };
+  if (pet && petMine()?.cur) { const P = petMine(), IT = PETR.items;
+    pet += sec('🍖 펫 먹이', `포만감 ${Math.floor(petFull(P))} / ${PETR.full.max}`, IT.filter(I => I.k === 'snack').map(I => cdC('pi:' + I.id, crIcon(I.id, 'cf-ic'), I.n, M[I.id] || 0, 0, 1, `포만감 +${I.full}`)).join(''), ' qp-pet');
+    pet += sec('🧸 펫 놀이감', '', IT.filter(I => I.k !== 'snack').map(I => cdC('pi:' + I.id, crIcon(I.id, 'cf-ic'), I.n, M[I.id] || 0, I.bf ? (P.bf?.[I.bf[0]] || 0) - now : 0, I.bf ? I.bf[1] * 1000 : 1, PT_BF[I.bf?.[0]] || '')).join(''), ' qp-pet'); }
+  { const on = foodsOn(me); pet += sec('🍲 요리', `먹는 중 ${on.length} / ${FOOD_SLOTS}`, FOOD_LIST.map(F => { const f = on.find(x => x.id === F.id); return cdC('fd:' + F.id, crIcon(F.id, 'cf-ic'), F.n, M[F.id] || 0, f ? f.until - now : 0, foodMin(F) * 60e3, foodTxt(F)); }).join(''), ' qp-pet'); }
   return `<div class="qp">${sec('🎖️ 직업', '무료 · 계열마다 전직 그대로', cls, ' qp-3')}${sec('📊 능력치', left > 0 ? `${Math.ceil(left / 60e3)}분 뒤 무료 · 지금은 골드` : '10분에 한 번', st)}${sec('⚔️ 무기', '', gp('w'))}${sec('🛡️ 방어구', '', gp('a'))}${sec('💍 장신구', '', gp('j'))}${pet}<p class="qp-tip">빈 칸을 누르면 지금 낀 것을 저장해요 · 이름 바꾸기 · 비우기는 가방에서</p></div>`;
 }
 async function qpAct(x) {
@@ -24617,6 +24629,12 @@ async function qpAct(x) {
     else if (t === 'pet') { const P = petMine(), A = PET_AB[a]; if (!P || !A || P.ab === a) return;
       if (P.ab && !(await ask(`포만감 ${PETR.abFull}을 써서 바꿔요 (지금 ${Math.floor(petFull(P))} → ${Math.max(0, Math.floor(petFull(P)) - PETR.abFull)})`, { title: `능력을 「${A.n}」(으)로 바꿀까요?`, ok: '바꾸기' }))) return;
       if (await petAct('/api/pet/ab', { id: a })) toast(`${A.i} 능력을 「${A.n}」(으)로 바꿨어요`); }
+    else if (t === 'pi') { const I = PET_ITEM[a]; if (!I || !(me.life?.mat?.[a] > 0)) return toast(`${I?.n || '펫 용품'}이(가) 없어요`); const j = await petAct('/api/pet/use', { id: a });
+      if (j?.petUse) { const u = j.petUse; sfx(u.up ? 'levelup' : 'coin'); toast(`${I.i} ${I.n}${I.full ? ` · 포만감 +${I.full}` : ''}${u.bx ? ` · 💗 +${u.bx}` : ''}${u.up ? ` · 친밀도 Lv.${u.up}!` : ''}`); } }
+    else if (t === 'fd') { const F = FOOD_BY[a]; if (!F || !(me.life?.mat?.[a] > 0)) return toast(`${F?.n || '요리'}이(가) 없어요`); const on = foodsOn(me); let drop = '';
+      if (on.some(f => f.id === a)) { if (!await ask(`다시 먹으면 남은 시간이 ${foodMin(F)}분으로 다시 시작해요.`, { title: `${F.n} 다시 먹기`, ok: '먹기' })) return; }
+      else if (on.length >= FOOD_SLOTS) { drop = await foodDropPick(on, F); if (!drop) return; }
+      if (await act2('/api/food/use', { id: a, drop })) { toast(`🍲 ${F.n} · ${foodTxt(F)} ${foodMin(F)}분`); sfx('coin'); } }
   } finally { QP.busy = false; if (!modal.hidden && modal.querySelector('.qp')) quickSheet(false, null, 'pre', true); }
 }
 function quickSheet(edit, sel, tab, keep) {
