@@ -22351,7 +22351,7 @@ function craftOddsShow(b, tab, r) {
       <div class="bs-sec">품질 <small>제작 레벨 60% + 재료 쪽 생활 레벨 40% · 전설은 제작 Lv.${CRAFT_LV.legendAt}부터</small></div><table class="ruletable"><tr><th>품질</th><th class="num">확률</th><th>옵션 수</th></tr>${qrow(q => `${QUAL_BY[q].opts}개`)}</table>
       <div class="bs-sec">옵션 ${ACC_OPTS.length}가지 <small>${focus === 'balanced' ? '전투 · 생활 섞임' : `${ACC_FOCUS[focus]} 옵션 잘 나옴`} · 같은 옵션 한 번만</small></div>
       <table class="ruletable"><tr><th>옵션</th><th class="num">첫 옵션</th><th class="num">붙을 확률</th><th>한 줄 값</th></tr>${rows}</table>
-      <p class="muted">높은 품질일수록 값이 높게 · 전설은 옵션 · 값을 두 번 굴려 좋은 쪽 · 연두색 = 생활 옵션</p>` : '<p class="cf-hint">제작법을 먼저 골라 주세요</p>';
+      <p class="muted">높은 품질일수록 값이 높게 · 연두색 = 생활 옵션</p>` : '<p class="cf-hint">제작법을 먼저 골라 주세요</p>';
     const all = RECIPES.filter(x => x.acc && x.bld === b.id).map(x => { const A2 = ACC_BY_C[x.out]; return `<tr><td>${esc(x.n)}</td><td>${SLOT_NM[A2.slot]}</td><td>${x.hunt ? '전투형 (사냥 소재)' : ACC_FOCUS[A2.focus] || ''}</td><td class="num">×${ACC_TIER_MUL[ACC_TIER[x.out] || 1]}</td></tr>`; }).join('');
     body += `<details class="rs-more"><summary>모든 장신구 성향 · 옵션 수치 ›</summary><table class="ruletable"><tr><th>장신구</th><th>부위</th><th>성향</th><th class="num">옵션 수치</th></tr>${all}</table></details>`;
   } else {
