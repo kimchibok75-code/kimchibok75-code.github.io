@@ -1057,7 +1057,7 @@ body.nrushing #chat, body.nrushing #feed { z-index: 9; } body.nrushing #feed li:
   [data-b="event"] :is(.ev-row, .fk-row) .cs .c .ico { display: none; }
   [data-b="event"] :is(.ev-row, .fk-row) .cs .bb { min-height: 26px; padding: 2px 8px; font-size: 11.5px; border-width: 1.5px; box-shadow: none; }
 }
- .ev-ic { background: none !important; } .ev-ic img { width: 100%; height: 100%; object-fit: contain; display: block; filter: url(#fink) drop-shadow(0 1px 1px rgba(0,0,0,.25)); }
+ .ev-ic { background: none !important; } .ev-ic img { width: 100%; height: 100%; object-fit: contain; display: block; filter: drop-shadow(0 1px 1px rgba(0,0,0,.25)); }   /* 2026-12-20 사용자: 테두리가 너무 두꺼움 → 그림 자체 테두리만 (#fink 뺌) */
 .chip.cpn { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px 2px 4px; font-weight: 800; cursor: pointer; border: 2px solid; animation: cpnGlow 2.4s ease-in-out infinite; } .chip.cpn[hidden] { display: none; } .chip.cpn img { height: 22px; width: auto; display: block; filter: url(#fink); } .chip.cpn.exp { background: #e6f1ff; color: #1d4fa8; border-color: #4a8df0; } .chip.cpn.gold { background: #fff4d6; color: #a0520c; border-color: #f0b43a; }
 @keyframes cpnGlow { 50% { box-shadow: 0 0 10px rgba(255, 210, 90, .75); } }   /* 2026-11-21 이벤트 상점 쿠폰 */
 .mk-det { margin-top: 6px; font-size: 12.5px; } .mk-det summary { cursor: pointer; font-weight: 800; color: #5a6b80; }
@@ -9422,6 +9422,12 @@ function unstickTown() {   // 마을(또는 지금 장면)에서 서 있을 수 
   let best = null; for (let r = 6; r <= 14 * T && !best; r += 6) for (let i = 0; i < 32; i++) { const a = i / 32 * Math.PI * 2, x = me.x + Math.cos(a) * r, y = me.y + Math.sin(a) * r; if (inScene(Sc, x, y) && freeAt(Sc, x, y)) { best = [x, y]; break; } }
   if (best) [me.x, me.y] = best; else { me.x = START.x; me.y = START.y; }
 }
+// 2026-12-20 제보(빈ㅡ이): 황금 던전 · 전리품 던전에 다녀오면 그동안 열린 미니 게임 모집이 안 보였음
+//   황금 던전(RD)이면 bgCheck 등이 RDX()로 그냥 끝나 기억도 안 했고, 전리품 던전은 모집 창이 결과 창에 덮였음 → 던전에서 나와 창이 비면 한 번 다시 물어봄
+function miniRecheck(tries = 60) {
+  if (RDX() || !modal.hidden || SV.on) { if (tries > 0) setTimeout(() => miniRecheck(tries - 1), 1000); return; }
+  BGQ.asked = 0; NRQ.asked = 0; RPQ.asked = 0; JPQ.asked = 0; bgCheck(); nrCheck(); rpCheck(); jpCheck();
+}
 function exitRaid() {
   TWD = null; DV++;
   $('#raidAutoL').hidden = true; document.body.classList.remove('raid-man');
@@ -9436,6 +9442,7 @@ function exitRaid() {
   let back = -1; try { back = +(localStorage.getItem('cbt-raidback') ?? -1); localStorage.removeItem('cbt-raidback'); } catch {}
   if (FIELDS[back]) setTimeout(() => huntBack(back), 700);
   gatherBackAfterRaid();
+  setTimeout(miniRecheck, 1500);   // 2026-12-20 다녀온 동안 열린 미니 게임 모집
   if (S.saYield) S.saYield = false; else if (saWant()) setTimeout(saResume, 900);   // 2026-11-28 사우나에서 불려 갔으면 다시 사우나로
 }
 // 2026-12-03 사용자: 멈춰 둔 전리품 던전(life.ldp)은 레이드 · 빙고 등이 끝나거나 새로 고침하면 저절로 이어서 (남은 시간 그대로)
@@ -14594,6 +14601,7 @@ function exitHuntView() {
   document.body.classList.remove('hunting', 'hunt-man', 'hunt-auto', 'lding'); $('#huntBox').hidden = true; $('#hbLdAuto').hidden = true;
   HT = null; loadZoom(); me.path = []; me.moving = false; me.swing = 0; cam = { x: me.x, y: me.y }; syncBars();
   netSend({ t: 'hunt', on: false }); netGo();
+  setTimeout(miniRecheck, 1500);   // 2026-12-20 전리품 던전 · 사냥터에서 나오면 결과 창을 닫은 뒤 미니 게임 모집 다시 확인
   try { if (sessionStorage.getItem('cbt-raidgather')) gatherBackAfterRaid(); } catch {}   // 2026-12-04 채집 구역에서 왔으면 그 자리로
 }
 // 화면에서 체력이 0이 되면 바로 마을로 (손해는 서버가 계산: 이번 사냥 골드의 10%)
