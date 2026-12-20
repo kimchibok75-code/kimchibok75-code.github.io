@@ -24,7 +24,7 @@ import { scanBad } from './filter.js';
 import { startHunt, settle, summary, keepCd } from './hunt.js';
 import { saveNotice, Town, MAX_CH, toRooms, lookRow } from './town.js';
 import { accLockH } from './craft.js';
-import { accExtendAllH, accPresetUseH, accDevFillH, lifeDevFillH, albaSettle, albaStartH, albaStopH, albaClaimH, accLoad, craftOrderH, craftCancelH, craftClaimH, accSlotH, accEquipH, accUnequipH, accDismantleH, accExtendH, accTakeH, accList, craftSkipH, furnPlaceH, furnMoveH, furnRemoveH, furnSaveH, furnRefit, houseRoom, houseRoomReset, cookPrepH, ldCookH, ldEatH, ldLearn, foodUseH, lureUseH } from './craft.js';   // 2026-11-25 생활 4단계 제작 · 장신구
+import { accExtendAllH, accPresetUseH, accDevFillH, lifeDevFillH, albaSettle, albaStartH, albaStopH, albaClaimH, accLoad, craftOrderH, craftCancelH, craftMoveH, craftClaimH, accSlotH, accEquipH, accUnequipH, accDismantleH, accExtendH, accTakeH, accList, craftSkipH, furnPlaceH, furnMoveH, furnRemoveH, furnSaveH, furnRefit, houseRoom, houseRoomReset, cookPrepH, ldCookH, ldEatH, ldLearn, foodUseH, lureUseH } from './craft.js';   // 2026-11-25 생활 4단계 제작 · 장신구
 import { REC_BY as REC_BY_W } from '../../assets/js/game-craft.js';   // 2026-12-09 가구 주문 때 가방 칸 확인
 export { Town };
 import { ClaudeBot, botSetup, BOT } from './bot.js';   // 2026-12-04 🤖 클로드AI
@@ -1481,6 +1481,7 @@ const GAME = {
   // 생활 도구 스킨: 사기 (스킨샵) · 쓰기/벗기
   async '/api/craft/order'(c, b, at, out, env, user) { if (REC_BY_W[String(b.r || '')]?.furn) b._fn = (await env.DB.prepare("SELECT COUNT(*) n FROM mk_items WHERE owner = ? AND state IN ('bag', 'stored') AND substr(tpl, 1, 5) = 'furn_'").bind(user.id).first())?.n || 0; const r = craftOrderH(c, b, at); spend(c, r._spend, 'craftG'); delete r._spend; return r; },   // 2026-11-25 생활 4단계
   '/api/craft/cancel'(c, b, at) { return craftCancelH(c, b, at); },
+  '/api/craft/move'(c, b, at) { return craftMoveH(c, b, at); },   // 2026-12-21 제작 현황 끌어서 순서 바꾸기
   '/api/alba/start'(c, b, at) { return albaStartH(c, b, at); },   // 2026-12-05 🧑‍🔧 제작소 알바 (craft.js)
   '/api/alba/stop'(c, b) { return albaStopH(c, b); },
   '/api/alba/claim'(c, b, at) { return albaClaimH(c, b, at); },
@@ -2439,7 +2440,7 @@ async function fishOnce(c, b, at, env, user, now) {
   // 관리자 치트 lgOnly: 전설만 + 늘 낚임
   if (lgOnly) for (let i = 0; i < 400 && fish.grade !== 'legend'; i++) fish = rollFish(RODS.length - 1, BAITS.length - 1, sea);
   const base = { wait, cooldown: FISHING.cooldown, sea: ar ? !!fish.sea : sea, sh: sh ? sh.id : 0, ...(ar && { area: ar.id }), ...(lu.use && { lure: { k: 'bait', id: c._lu?.bait, left: lureOn(c, 'bait')?.left || 0 } }) };
-  if (!lgOnly && Math.random() >= Math.min(.99, fishHit(F.rod, D.fx) + (sh || ar ? FSHADOW.hit : 0))) return { ...base, caught: false, fish: { i: fish.i, n: fish.n, grade: fish.grade, id: fish.id } };
+  if (!lgOnly && Math.random() >= Math.min(1, fishHit(F.rod, D.fx) + (sh || ar ? FSHADOW.hit : 0))   /* 2026-12-21 민들래 · 사용자: 100% 넘으면 무조건 (예전 99% 상한) */) return { ...base, caught: false, fish: { i: fish.i, n: fish.n, grade: fish.grade, id: fish.id } };
   const day = dayKey(now), dayN = fd[0] === day ? fd[1] + 1 : 1; c.life.fday = [day, dayN]; const tired = 1;   // 2026-11-21 사용자 요청: '하루 400마리 넘으면 값 절반' 없앰 (원래 매크로 대비용) // 하루에 너무 많이 낚으면 값이 절반
   const big = isBigFish(fish), price = Math.round(fish.price * tired), info = JSON.stringify({ id: fish.id, i: fish.i, n: fish.n, grade: fish.grade, len: fish.len, price });
   const sell = Math.min(FISH_PRICE_MAX, Math.round(price * (1 + ((D.fx.fishP || 0) + (D.fx.fishC || 0) + D.lukV) / 100)));   // 2026-11-23 운: 물고기 값

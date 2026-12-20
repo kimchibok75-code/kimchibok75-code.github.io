@@ -883,7 +883,7 @@ export const FISHING = { cooldown: 3e3, waitMin: 4800, waitMax: 10800, dayFull: 
 // 낚시 횟수 (던져서 당긴 횟수, 놓친 것도 셈) = cnt.cast. 예전 계정은 낚은 수(cnt.fish)부터 시작
 export const fishCasts = cnt => cnt?.cast ?? cnt?.fish ?? 0;   // wait: 던지고 입질까지(ms), fishWait로 무작위. dayFull: 하루에 이만큼 넘게 낚으면 값 절반
 // 낚을 확률: 낚싯대 단계 확률 + 칭호·스킨·마을 효과(fishZ, %p). 최대 99%
-export const fishHit = (rod = 0, fx = {}) => Math.min(.99, RODS[Math.max(0, Math.min(9, rod))][2] + (fx.fishZ || 0) / 100);
+export const fishHit = (rod = 0, fx = {}) => Math.min(1, RODS[Math.max(0, Math.min(9, rod))][2] + (fx.fishZ || 0) / 100);
 // 입질까지 기다리는 시간: 3~8초 사이 무작위. 가끔(15%) 금방 물거나 오래 걸려서 매번 다르게 느껴지게
 export const fishWait = () => { const r = Math.random(), lo = FISHING.waitMin, hi = FISHING.waitMax;
   return Math.round(r < .08 ? lo * (.6 + Math.random() * .4) : r < .15 ? hi * (1 + Math.random() * .3) : lo + Math.random() * (hi - lo)); };

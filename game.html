@@ -781,6 +781,8 @@ body.nrushing #chat, body.nrushing #feed { z-index: 9; } body.nrushing #feed li:
 .rs-h { display: grid; min-width: 96px; } .rs-h b { font-size: 15px; } .rs-h small { font-size: 12px; color: var(--ink-soft); white-space: nowrap; }
 .rs-slots { display: flex; gap: 8px; } .rs-slot { position: relative; width: 46px; height: 46px; border-radius: 10px; display: grid; place-items: center; background: #fff; border: 1px solid #dfe3d8; } .rs-slot.empty { color: #b7bcb0; font-weight: 800; }
 .rs-slot.cur { border: 2px solid #d8a133; animation: rsBlink 1.6s ease-in-out infinite; } .rs-slot.done { border: 2px solid #5d8f48; } .rs-slot.wait { opacity: .7; }
+.rs-slot.drag { cursor: grab; touch-action: none; } .rs-slot.lift { opacity: .35; } .rs-slot.over { outline: 3px solid #e8553a; outline-offset: 1px; }
+.rs-ghost { position: fixed; z-index: 99999; pointer-events: none; transform: translate(-50%, -60%) scale(1.12); box-shadow: 0 6px 16px rgba(0,0,0,.3); opacity: .95; }
 .rs-si { width: 32px; height: 32px; object-fit: contain; } .rs-star { color: #b0872e; font-size: 22px; font-weight: 900; } .rs-ok { position: absolute; right: -5px; top: -5px; font-style: normal; font-size: 10px; background: #5d8f48; color: #fff; border-radius: 50%; width: 16px; height: 16px; display: grid; place-items: center; }   /* 2026-11-27 사용자: 현황 막대가 1초마다 새로 그려져서 등장 애니메이션이 계속 깜빡였음 → 없앰 */
 @keyframes rsBlink { 50% { box-shadow: 0 0 0 3px rgba(216,161,51,.25); } }
 .rs-tm { display: grid; } .rs-tm small { font-size: 12px; color: var(--ink-soft); } .rs-tm b { font-size: 16px; white-space: nowrap; }
@@ -22322,8 +22324,21 @@ async function cfFoodUse(id) {
 //   레스토랑 = 재료 손질 · 일반 요리 · 전설 요리 / 공방 = 가공 · 가구 제작. 대기열 탭 없음 → 모든 탭 아래 조리(제작) 현황 막대
 //   규칙(레시피 · 잠금 · 재료 · 비용 · 시간 · 최대 수량 · 대기열 칸 · 차례대로)은 그대로, 화면만 (서버 요청 · 폴링 추가 없음)
 const RS = { open: false };
+// 2026-12-21 사용자: 제작 현황 칸을 끌어서 순서 바꾸기 (아직 시작 안 한 주문끼리만, 서버 /api/craft/move)
+const RSD = { on: false };
+document.addEventListener('pointerdown', e => { const el = e.target.closest?.('.rs-slot.drag'); if (!el || e.button > 0) return; RSD.on = false; RSD.el = el; RSD.x = e.clientX; RSD.y = e.clientY; RSD.id = el.dataset.qi; RSD.b = el.dataset.qb; }, true);
+document.addEventListener('pointermove', e => { if (!RSD.el) return;
+  if (!RSD.on) { if (Math.hypot(e.clientX - RSD.x, e.clientY - RSD.y) < 6) return; RSD.on = true; const g = RSD.g = RSD.el.cloneNode(true), r = RSD.el.getBoundingClientRect(); g.classList.add('rs-ghost'); Object.assign(g.style, { width: r.width + 'px', height: r.height + 'px' }); document.body.append(g); RSD.el.classList.add('lift'); }
+  e.preventDefault(); RSD.g.style.left = e.clientX + 'px'; RSD.g.style.top = e.clientY + 'px';
+  const t = document.elementFromPoint(e.clientX, e.clientY)?.closest?.('.rs-slot.drag'); document.querySelectorAll('.rs-slot.over').forEach(x => x !== t && x.classList.remove('over')); if (t && t !== RSD.el) t.classList.add('over'); }, { passive: false });
+document.addEventListener('pointerup', async e => { const D = RSD.el; if (!D) return; RSD.el = null; if (!RSD.on) return;
+  RSD.g?.remove(); D.classList.remove('lift'); document.querySelectorAll('.rs-slot.over').forEach(x => x.classList.remove('over')); RSD.skip = Date.now() + 400;
+  const t = document.elementFromPoint(e.clientX, e.clientY)?.closest?.('.rs-slot.drag'); RSD.on = false; if (!t || t === D) return;
+  const ids = [...D.parentElement.querySelectorAll('.rs-slot.drag')].map(x => x.dataset.qi), from = ids.indexOf(D.dataset.qi), to = ids.indexOf(t.dataset.qi); if (from < 0 || to < 0) return;
+  ids.splice(to, 0, ids.splice(from, 1)[0]); sfx('click'); const j = await act('/api/craft/move', { bld: RSD.b, ids }); if (j) { RS.h = ''; reopen?.(); } });
+document.addEventListener('click', e => { if (RSD.skip > Date.now() && e.target.closest?.('.rs-status')) { e.preventDefault(); e.stopPropagation(); } }, true);
 // 1초마다 현황 막대만 새로 (창의 다른 부분 · 탭은 그대로 → 누름이 안 씹힘)
-setInterval(() => { if (modal.hidden) return; const B = sheet.querySelector('.bs.rs'), el = B?.querySelector('.rs-status'); if (!el) return; const id = B.dataset.b, V = cqView(me, Date.now(), id); if (!V.length && !el.querySelector('.rs-slot:not(.empty)')) return;
+setInterval(() => { if (modal.hidden || RSD.el) return; const B = sheet.querySelector('.bs.rs'), el = B?.querySelector('.rs-status'); if (!el) return; const id = B.dataset.b, V = cqView(me, Date.now(), id); if (!V.length && !el.querySelector('.rs-slot:not(.empty)')) return;
   const h = rsStatus(V, cqCap(me, id), id === 'restaurant' ? '조리' : '제작'); if (RS.h === h) return; RS.h = h;
   const sc = el.querySelector('.rs-list')?.scrollTop || 0; el.outerHTML = h;   // 2026-12-03 사용자: 1초마다 다시 그리면서 펼친 목록 스크롤이 맨 위로 올라가던 것 → 그대로
   if (sc) { const l = B.querySelector('.rs-status .rs-list'); if (l) l.scrollTop = sc; } }, 1000);
@@ -22336,7 +22351,7 @@ function claimXpWarn(V) { if (!LIFE_BUCKET.on) return '';   /* 2026-12-01 시간
 function rsStatus(V, cap, word) {
   const now = Date.now(), ready = V.reduce((a, o) => a + Math.max(0, o.ready) * REC_BY_C[o.r].qty, 0), work = V.filter(o => o.done < o.n), end = work.length ? work[work.length - 1].end : 0;
   const st = o => (o.done >= o.n ? 'done' : o.started ? 'cur' : 'wait'), ic = (o, cls) => (o.r === 'make_ldish' ? `<span class="${cls} rs-star">★</span>` : crIcon(REC_BY_C[o.r].out, cls));
-  const slots = Array.from({ length: cap }, (_, i) => { const o = V[i]; return o ? `<span class="rs-slot ${st(o)}" title="${esc(REC_BY_C[o.r].n)}">${ic(o, 'rs-si')}${st(o) === 'done' ? '<i class="rs-ok">✓</i>' : ''}</span>` : '<span class="rs-slot empty">—</span>'; }).join('');
+  const nw = V.filter(o => st(o) === 'wait').length, slots = Array.from({ length: cap }, (_, i) => { const o = V[i]; return o ? `<span class="rs-slot ${st(o)}${st(o) === 'wait' && nw > 1 ? ' drag' : ''}" data-qi="${o.id}" data-qb="${o.bld}" title="${esc(REC_BY_C[o.r].n)}">${ic(o, 'rs-si')}${st(o) === 'done' ? '<i class="rs-ok">✓</i>' : ''}</span>` : '<span class="rs-slot empty">—</span>'; }).join('');
   const list = RS.open && V.length ? `<ul class="rs-list" data-sc="rsq">${V.map(o => { const r = REC_BY_C[o.r], s = st(o), k = s === 'cur' ? Math.max(0, Math.min(1, (now - o.start) / (o.end - o.start))) : 0;
       return `<li class="${s}">${ic(o, 'rs-li')}<b>${esc(r.n)} ×${nf(o.n * r.qty)}</b>${s === 'cur' ? `<span class="rs-pg"><i style="width:${(k * 100).toFixed(1)}%"></i></span>` : '<span class="rs-sp"></span>'}<em>${s === 'done' ? '완성 · 수령 가능' : s === 'cur' ? `제작 중 · ${crTime(Math.max(0, Math.ceil((o.end - now) / 1000)))}` : `대기 · ${hhmm(o.start)} 시작`}</em>${s !== 'done' ? `<button type="button" class="rs-x" data-x="ccancel:${o.id}" aria-label="제작 취소">취소</button>` : ''}</li>`; }).join('')}</ul>` : '';
   return `<div class="rs-status${RS.open ? ' open' : ''}"><div class="rs-top"><button type="button" class="rs-tg" data-x="rsopen" title="${RS.open ? '접기' : '펼치기'}"><span class="rs-h"><b>${word} 현황</b><small>${V.length} / ${cap} 사용 중 ${RS.open ? '▴' : '▾'}</small></span><span class="rs-slots">${slots}</span>

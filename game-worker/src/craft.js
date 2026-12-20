@@ -57,6 +57,16 @@ export function craftOrderH(c, b, at) {
   const seed = crypto.randomUUID(), o = { id: 'o' + seed.slice(0, 12), r: r.id, n, at, seed, got: 0, npc: allIn ? Math.round(npcIn / allIn * 1000) / 1000 : 0, npcMats, fee, ...(r.uniq && { qo: qualOdds(c, r) }), ...((sp => sp < 1 && { spd: Math.round(sp * 1e4) / 1e4 })(foodCraftMul(c, at) * craftTimeMul(c, r) / (b._local && b.lf5 ? 10 : 1))) };   /* 2026-11-27 제작 레벨: 시간 Lv.100 −30% (주문할 때) */   /* 2026-11-27 생활 10배속(테스트 서버만)이면 제작 시간 ÷10 */   /* 2026-11-25 과일차: 주문할 때만 정함 (이미 넣은 주문은 안 바뀜) */   // qo: 주문할 때의 품질 확률 (받는 때 레벨이 바뀌어도 같음)
   Q.push(o); return { order: { id: o.id, r: r.id, n }, fee, _spend: fee };
 }
+// 2026-12-21 사용자: 제작 현황에서 끌어서 순서 바꾸기 — 아직 시작 안 한 주문끼리만 (시작한 주문 · 다른 건물 주문 자리는 그대로)
+export function craftMoveH(c, b, at) {
+  on();
+  const Q = c.life.cq || [], bld = String(b.bld || ''), ids = Array.isArray(b.ids) ? b.ids.map(String) : [];
+  const wait = cqView(c, at, bld).filter(o => !o.started).map(o => o.id);
+  if (ids.length !== wait.length || new Set(ids).size !== ids.length || ids.some(id => !wait.includes(id))) fail(400, '제작 현황이 바뀌었어요. 다시 해 주세요');
+  const by = Object.fromEntries(Q.map(o => [o.id, o])), pos = Q.map((o, i) => (wait.includes(o.id) ? i : -1)).filter(i => i >= 0);
+  pos.forEach((i, k) => { Q[i] = by[ids[k]]; }); c.life.cq = Q;
+  return { ok: 1 };
+}
 export function craftCancelH(c, b, at) {
   on();
   const Q = c.life.cq || [], id = String(b.id || '');
