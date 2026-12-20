@@ -1042,7 +1042,22 @@ body.nrushing #chat, body.nrushing #feed { z-index: 9; } body.nrushing #feed li:
 .bs-sec { margin: 4px 2px -3px; font-weight: 800; font-size: calc(13.5px * var(--fs)); color: var(--ink-soft); }
 .bs-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
 .bs-list.thm-list { grid-template-columns: minmax(0, 1fr) !important; } .thm.done { background: #f1fbf1; } .thm small { font-weight: 600; margin-left: 4px; }   /* 2026-11-21 테마 스킨 */
-.bs-list.ev-list { grid-template-columns: minmax(0, 1fr) !important; } .ev-ic { background: none !important; } .ev-ic img { width: 100%; height: 100%; object-fit: contain; display: block; filter: url(#fink) drop-shadow(0 1px 1px rgba(0,0,0,.25)); }
+.bs-list.ev-list { grid-template-columns: minmax(0, 1fr) !important; }
+/* 2026-12-20 사용자: 이벤트 상점 휴대폰 = 한 줄 카드 (그림 | 이름 · 설명 | 작은 사기 버튼) */
+@media (max-width: 760px) {
+  [data-b="event"] .ev-have { gap: 8px; } [data-b="event"] .ev-have h4 { font-size: 14px; } [data-b="event"] .ev-have .evh-n { font-size: 24px; } [data-b="event"] .ev-have .bb { min-height: 34px; padding: 4px 10px; font-size: 12.5px; }
+  [data-b="event"] .bs-list :is(.ev-row, .fk-row) { grid-template-columns: 46px minmax(0, 1fr) 66px !important; align-items: center; gap: 4px 10px; padding: 9px 10px !important; }
+  [data-b="event"] :is(.ev-row, .fk-row) > .bs-ri { width: 46px; height: 46px; grid-row: auto; }
+  [data-b="event"] :is(.ev-row, .fk-row) > .bs-act { grid-column: auto !important; align-self: center; }
+  [data-b="event"] :is(.ev-row, .fk-row) .bs-act .bb { width: 66px; min-height: 46px; padding: 4px 2px; font-size: 13px; }
+  [data-b="event"] :is(.ev-row, .fk-row) .bs-act .bb small { font-size: 11px; }
+  [data-b="event"] :is(.ev-row, .fk-row) .t { font-size: 14px; line-height: 1.25; }
+  [data-b="event"] :is(.ev-row, .fk-row) .cs { gap: 3px 6px; margin-top: 3px; }
+  [data-b="event"] :is(.ev-row, .fk-row) .cs .c { background: none; border: 0; padding: 0; min-height: 0; font-size: 11.5px; line-height: 1.35; color: #5d6b78; font-weight: 600; }
+  [data-b="event"] :is(.ev-row, .fk-row) .cs .c .ico { display: none; }
+  [data-b="event"] :is(.ev-row, .fk-row) .cs .bb { min-height: 26px; padding: 2px 8px; font-size: 11.5px; border-width: 1.5px; box-shadow: none; }
+}
+ .ev-ic { background: none !important; } .ev-ic img { width: 100%; height: 100%; object-fit: contain; display: block; filter: url(#fink) drop-shadow(0 1px 1px rgba(0,0,0,.25)); }
 .chip.cpn { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px 2px 4px; font-weight: 800; cursor: pointer; border: 2px solid; animation: cpnGlow 2.4s ease-in-out infinite; } .chip.cpn[hidden] { display: none; } .chip.cpn img { height: 22px; width: auto; display: block; filter: url(#fink); } .chip.cpn.exp { background: #e6f1ff; color: #1d4fa8; border-color: #4a8df0; } .chip.cpn.gold { background: #fff4d6; color: #a0520c; border-color: #f0b43a; }
 @keyframes cpnGlow { 50% { box-shadow: 0 0 10px rgba(255, 210, 90, .75); } }   /* 2026-11-21 이벤트 상점 쿠폰 */
 .mk-det { margin-top: 6px; font-size: 12.5px; } .mk-det summary { cursor: pointer; font-weight: 800; color: #5a6b80; }
