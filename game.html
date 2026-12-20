@@ -1058,7 +1058,7 @@ body.nrushing #chat, body.nrushing #feed { z-index: 9; } body.nrushing #feed li:
   [data-b="event"] :is(.ev-row, .fk-row) .cs .c .ico { display: none; }
   [data-b="event"] :is(.ev-row, .fk-row) .cs .bb { min-height: 26px; padding: 2px 8px; font-size: 11.5px; border-width: 1.5px; box-shadow: none; }
 }
- .ev-ic { background: none !important; } .ev-ic img { width: 100%; height: 100%; object-fit: contain; display: block; filter: drop-shadow(0 1px 1px rgba(0,0,0,.25)); }   /* 2026-12-20 사용자: 테두리가 너무 두꺼움 → 그림 자체 테두리만 (#fink 뺌) */
+ .ev-ic { background: none !important; } .ev-ic img { width: 100%; height: 100%; object-fit: contain; display: block; filter: url(#fink1) drop-shadow(0 1px 1px rgba(0,0,0,.25)); }   /* 2026-12-20 사용자: 테두리 두꺼움 → 얇은 검은 외곽선 #fink1 (빼면 안 됨) */
 .chip.cpn { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px 2px 4px; font-weight: 800; cursor: pointer; border: 2px solid; animation: cpnGlow 2.4s ease-in-out infinite; } .chip.cpn[hidden] { display: none; } .chip.cpn img { height: 22px; width: auto; display: block; filter: url(#fink); } .chip.cpn.exp { background: #e6f1ff; color: #1d4fa8; border-color: #4a8df0; } .chip.cpn.gold { background: #fff4d6; color: #a0520c; border-color: #f0b43a; }
 @keyframes cpnGlow { 50% { box-shadow: 0 0 10px rgba(255, 210, 90, .75); } }   /* 2026-11-21 이벤트 상점 쿠폰 */
 .mk-det { margin-top: 6px; font-size: 12.5px; } .mk-det summary { cursor: pointer; font-weight: 800; color: #5a6b80; }
@@ -4794,7 +4794,7 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="shortcut-ink" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="dilate" radius="1" result="outline"/><feFlood flood-color="#20201e"/><feComposite in2="outline" operator="in" result="ink"/><feMerge><feMergeNode in="ink"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="fink" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB"><feComponentTransfer in="SourceAlpha" result="a"><feFuncA type="linear" slope="4.25" intercept="-1.5"/></feComponentTransfer><feMorphology in="a" operator="dilate" radius="2.3" result="d"/><feFlood flood-color="#1f2a3a"/><feComposite in2="d" operator="in" result="ink"/><feMerge><feMergeNode in="ink"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="lskol" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"><feComponentTransfer in="SourceAlpha" result="a"><feFuncA type="linear" slope="3" intercept="-.4"/></feComponentTransfer><feMorphology in="a" operator="dilate" radius="1.4" result="d"/><feFlood flood-color="#141820"/><feComposite in2="d" operator="in" result="ink"/><feMerge><feMergeNode in="ink"/><feMergeNode in="SourceGraphic"/></feMerge></filter></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="shortcut-ink" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="dilate" radius="1" result="outline"/><feFlood flood-color="#20201e"/><feComposite in2="outline" operator="in" result="ink"/><feMerge><feMergeNode in="ink"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="fink" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB"><feComponentTransfer in="SourceAlpha" result="a"><feFuncA type="linear" slope="4.25" intercept="-1.5"/></feComponentTransfer><feMorphology in="a" operator="dilate" radius="2.3" result="d"/><feFlood flood-color="#1f2a3a"/><feComposite in2="d" operator="in" result="ink"/><feMerge><feMergeNode in="ink"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="fink1" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB"><feComponentTransfer in="SourceAlpha" result="a"><feFuncA type="linear" slope="4.25" intercept="-1.5"/></feComponentTransfer><feMorphology in="a" operator="dilate" radius="1.1" result="d"/><feFlood flood-color="#1f2a3a"/><feComposite in2="d" operator="in" result="ink"/><feMerge><feMergeNode in="ink"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="lskol" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"><feComponentTransfer in="SourceAlpha" result="a"><feFuncA type="linear" slope="3" intercept="-.4"/></feComponentTransfer><feMorphology in="a" operator="dilate" radius="1.4" result="d"/><feFlood flood-color="#141820"/><feComposite in2="d" operator="in" result="ink"/><feMerge><feMergeNode in="ink"/><feMergeNode in="SourceGraphic"/></feMerge></filter></svg>
 
 <!-- ─────────── 로그인 · 가입 ─────────── -->
 <div class="boot" id="boot" role="status" aria-live="polite"><div class="boot-in"><b class="boot-t"><img class="boot-logo" src="assets/img/logo-v.webp" alt="치복 온라인"></b><div class="boot-bar"><i id="bootBar"></i></div><small id="bootMsg">불러오는 중…</small></div></div>
@@ -12197,28 +12197,35 @@ function lgOddsShow(t) {
   el.addEventListener('click', e => { if (e.target.closest?.('[data-a]') || e.target === el) done(); });
   addEventListener('keydown', key, true); document.body.append(el); el.querySelector('[data-a]').focus(); sfx('click');
 }
-function lgRoulette(R) {
+// 2026-12-20 사용자: 이벤트 상점 뽑기 뒤 닫으면 상점으로 돌아감 + 🔁 한 번 더 (opt = {back, again, cost})
+function lrWire(opt) {
+  if (!opt) return; const ok = $('#modal .lr-res ~ button[data-close]') || [...document.querySelectorAll('#modal button.btn[data-close]')].pop(); if (!ok) return;
+  ok.removeAttribute('data-close'); ok.onclick = () => { closeModal(); opt.back?.(); };
+  modalLeave = async () => { setTimeout(() => opt.back?.(), 0); return true; };
+  if (opt.again) { const b = document.createElement('button'); b.className = 'btn lr-again'; b.style.marginBottom = '6px'; b.type = 'button'; b.disabled = true; b.textContent = `🔁 한 번 더 (코인 ${opt.cost})`; b.onclick = () => { b.disabled = true; opt.again(); }; ok.before(b); setTimeout(() => { if (b.isConnected) b.disabled = false; }, 3300); }
+}
+function lgRoulette(R, opt) {
   const L = EV_LG[R.t], N = 34, pick = () => { const tot = L.reduce((a, x) => a + x[1] ** .5, 0); let y = Math.random() * tot; for (const x of L) { if ((y -= x[1] ** .5) < 0) return x[0]; } return L[0][0]; };
   const rare = id => lgDef(R.t, id)?.base >= 5e6, strip = Array.from({ length: N }, (_, i) => (i === N - 3 ? R.id : pick()));
   openModal(`<h3>${R.t === 'c' ? '🌾 랜덤 전설 작물 뽑기' : '🎣 랜덤 전설 물고기 뽑기'}</h3><div class="lr-win"><div class="lr-strip">${strip.map(id => `<span class="lr-c${rare(id) ? ' boss' : ''}">${lgPic(R.t, id, 'lr-ic')}</span>`).join('')}</div><i class="lr-mark"></i></div><p class="lr-res" hidden></p><button class="btn main" data-close>확인</button>`);
-  const st = $('#modal .lr-strip'), res = $('#modal .lr-res'); if (!st) return; const W = 76, end = (N - 3) * W - (st.parentElement.clientWidth / 2 - W / 2);
+  lrWire(opt); const st = $('#modal .lr-strip'), res = $('#modal .lr-res'); if (!st) return; const W = 76, end = (N - 3) * W - (st.parentElement.clientWidth / 2 - W / 2);
   st.style.transform = 'translateX(0)'; requestAnimationFrame(() => requestAnimationFrame(() => { st.style.transition = 'transform 3.2s cubic-bezier(.12,.75,.15,1)'; st.style.transform = `translateX(${-end}px)`; }));
   const D = lgDef(R.t, R.id); sfx('click');
   setTimeout(() => { if (!res.isConnected) return; res.hidden = false; res.innerHTML = `${lgPic(R.t, R.id, 'hl-ic')} <b>${esc(D?.n || R.id)}</b> · ${R.t === 'c' ? cropW(R.v) : `${nf(R.v)}cm`} · 값 ${goldTxt(R.p)}<br><small>${R.t === 'c' ? '작물' : '물고기'} 가방에 넣었어요</small>`; sfx(rare(R.id) ? 'levelup' : 'coin'); emote(me, '🎉'); }, 3300);
 }
-function procRoulette(R) {
+function procRoulette(R, opt) {
   const L = PROC_BOX.list, gOf = k => L.find(x => x[0] === k)?.[1] || 'c', N = 34, pick = () => { const tot = L.reduce((a, x) => a + x[2] ** .5, 0); let y = Math.random() * tot; for (const x of L) { if ((y -= x[2] ** .5) < 0) return x[0]; } return L[0][0]; };
   const strip = Array.from({ length: N }, (_, i) => (i === N - 3 ? R.k : pick()));
   openModal(`<h3>📦 랜덤 가공품 상자</h3><div class="lr-win"><div class="lr-strip">${strip.map(k => `<span class="lr-c pb-${gOf(k)}">${matImg(k, 'lr-ic')}</span>`).join('')}</div><i class="lr-mark"></i></div><p class="lr-res" hidden></p><button class="btn main" data-close>확인</button>`);
-  const st = $('#modal .lr-strip'), res = $('#modal .lr-res'); if (!st) return; const W = 76, end = (N - 3) * W - (st.parentElement.clientWidth / 2 - W / 2);
+  lrWire(opt); const st = $('#modal .lr-strip'), res = $('#modal .lr-res'); if (!st) return; const W = 76, end = (N - 3) * W - (st.parentElement.clientWidth / 2 - W / 2);
   st.style.transform = 'translateX(0)'; requestAnimationFrame(() => requestAnimationFrame(() => { st.style.transition = 'transform 3.2s cubic-bezier(.12,.75,.15,1)'; st.style.transform = `translateX(${-end}px)`; }));
   const G = PROC_GRADE[R.g] || PROC_GRADE.c;
   sfx('click'); setTimeout(() => { if (!res.isConnected) return; res.hidden = false; res.innerHTML = `${matImg(R.k, 'hl-ic')} <b>${esc(MAT_BY[R.k]?.n || R.k)} ×${nf(R.n)}</b> <span class="pb-tag" style="--pc:${G[1]}">${G[0]}</span>${R.got ? '' : '<br><small>재료 가방 종류 칸이 꽉 차서 넘친 곳에 보관했어요</small>'}`; sfx(R.g === 'l' || R.g === 'r' ? 'levelup' : 'coin'); emote(me, '🎉'); }, 3300);
 }
-function lootRoulette(R) {
+function lootRoulette(R, opt) {
   const L = lootBoxList(), all = [...L.normal, ...L.boss], N = 34, strip = Array.from({ length: N }, (_, i) => (i === N - 3 ? R.k : all[Math.floor(Math.random() * all.length)]));
   openModal(`<h3>🎁 랜덤 전리품 상자</h3><div class="lr-win"><div class="lr-strip">${strip.map(k => `<span class="lr-c${L.boss.includes(k) ? ' boss' : ''}">${matImg(k, 'lr-ic')}</span>`).join('')}</div><i class="lr-mark"></i></div><p class="lr-res" hidden></p><button class="btn main" data-close>확인</button>`);
-  const st = $('#modal .lr-strip'), res = $('#modal .lr-res'); if (!st) return; const W = 76, end = (N - 3) * W - (st.parentElement.clientWidth / 2 - W / 2);
+  lrWire(opt); const st = $('#modal .lr-strip'), res = $('#modal .lr-res'); if (!st) return; const W = 76, end = (N - 3) * W - (st.parentElement.clientWidth / 2 - W / 2);
   st.style.transform = 'translateX(0)'; requestAnimationFrame(() => requestAnimationFrame(() => { st.style.transition = 'transform 3.2s cubic-bezier(.12,.75,.15,1)'; st.style.transform = `translateX(${-end}px)`; }));
   sfx('click'); setTimeout(() => { if (!res.isConnected) return; res.hidden = false; res.innerHTML = `${matImg(R.k, 'hl-ic')} <b>${esc(MAT_BY[R.k]?.n || R.k)} ×${R.n}</b>${R.boss ? ' <span class="lr-b">보스 전리품!</span>' : ''}${R.got ? '' : '<br><small>재료 가방 종류 칸이 꽉 차서 넘친 곳에 보관했어요</small>'}`; sfx('levelup'); emote(me, '🎉'); }, 3300);
 }
@@ -25218,14 +25225,17 @@ function eventSheet(b, keep) {
       if (x === 'pbodds') return procOddsShow();
       if (x === 'lbodds') return lootOddsShow();
       if (x.startsWith('lgodds:')) return lgOddsShow(x.slice(7));
-      if (x.startsWith('use:')) { const it = S.items.find(q => q.k === x.slice(4)); if (!it) return;
-        if (!await ask(`${it.n}을(를) 이벤트 코인 ${it.cost}개로 살까요? ${it.lg ? `룰렛을 돌려 전설 ${it.lg === 'c' ? '작물' : '물고기'} 하나를 받아요 (결과는 사는 순간 정해져요)` : it.pbox ? '룰렛을 돌려 가공품 한 종류를 받아요 (결과는 사는 순간 정해져요)' : it.lbox ? '룰렛을 돌려 전리품 한 종류를 10개 받아요 (결과는 사는 순간 정해져요)' : it.rs ? '대장간 → 옵션 변경에서 쓸 수 있어요' : `사면 바로 ${it.k === 'pouch' ? '골드를 받아요' : `${it.min}분 동안 효과가 붙어요`}`}.`, { title: '🎁 이벤트 상점', ok: '사기' })) return;
+      if (x.startsWith('use:')) { const it = S.items.find(q => q.k === x.slice(4)); if (!it) return; const back = reopen;
+        const useIt = async noAsk => {
+        if (!noAsk && !await ask(`${it.n}을(를) 이벤트 코인 ${it.cost}개로 살까요? ${it.lg ? `룰렛을 돌려 전설 ${it.lg === 'c' ? '작물' : '물고기'} 하나를 받아요 (결과는 사는 순간 정해져요)` : it.pbox ? '룰렛을 돌려 가공품 한 종류를 받아요 (결과는 사는 순간 정해져요)' : it.lbox ? '룰렛을 돌려 전리품 한 종류를 10개 받아요 (결과는 사는 순간 정해져요)' : it.rs ? '대장간 → 옵션 변경에서 쓸 수 있어요' : `사면 바로 ${it.k === 'pouch' ? '골드를 받아요' : `${it.min}분 동안 효과가 붙어요`}`}.`, { title: '🎁 이벤트 상점', ok: '사기' })) return;
         const j = await act('/api/event/buy', { k: it.k }); if (!j?.ev) return;
-        if (j.lg) { const D = (j.lg.t === 'c' ? CROP_BY : FISH_BY)[j.lg.id]; logAct(`${it.lg === "c" ? "🌾" : "🎣"} ${it.n}: ${D?.n || j.lg.id}`); syncBars?.(); return lgRoulette(j.lg); }
-        if (j.pbox) { logAct(`📦 랜덤 가공품 상자: ${MAT_BY[j.pbox.k]?.n || j.pbox.k} ×${j.pbox.n}`); return procRoulette(j.pbox); }
-        if (j.lbox) { logAct(`🎁 랜덤 전리품 상자: ${MAT_BY[j.lbox.k]?.n || j.lbox.k} ×${j.lbox.n}`); return lootRoulette(j.lbox); }
+        const opt = { back, again: () => useIt(true), cost: it.cost };
+        if (j.lg) { const D = (j.lg.t === 'c' ? CROP_BY : FISH_BY)[j.lg.id]; logAct(`${it.lg === "c" ? "🌾" : "🎣"} ${it.n}: ${D?.n || j.lg.id}`); syncBars?.(); return lgRoulette(j.lg, opt); }
+        if (j.pbox) { logAct(`📦 랜덤 가공품 상자: ${MAT_BY[j.pbox.k]?.n || j.pbox.k} ×${j.pbox.n}`); return procRoulette(j.pbox, opt); }
+        if (j.lbox) { logAct(`🎁 랜덤 전리품 상자: ${MAT_BY[j.lbox.k]?.n || j.lbox.k} ×${j.lbox.n}`); return lootRoulette(j.lbox, opt); }
         if (j.rs) toast(`🔄 ${RSCROLL[j.rs].n} 1장 샀어요! (가진 것 ${j.rsn}장)`); else if (j.gold) toast(`💰 골드 주머니를 열었어요! +${goldTxt(j.gold)}`); else toast(`🎟️ ${it.n} 사용! ${COUPONS[it.cpn].s} · ${fmtLeft(Math.ceil((j.until - Date.now()) / 1000))} 남음 (위쪽에 보여요)`);
-        emote(me, '🎉'); sfx('levelup'); logAct(`이벤트 코인 상점: ${it.n}`); syncBars?.(); reopen?.(); return; }
+        emote(me, '🎉'); sfx('levelup'); logAct(`이벤트 코인 상점: ${it.n}`); syncBars?.(); reopen?.(); };
+        return useIt(false); }
       if (!x.startsWith('buy:')) return; const k = x.slice(4), it = fkItem(k);
       if (!await ask(`${it.n}을(를) 이벤트 코인 ${S.cost}개로 살까요?`, { title: '🎁 이벤트 상점', ok: '사기' })) return;
       const j = await act('/api/event/buy', { k }); if (j?.ev) { toast(`🟡 ${it.n}을(를) 샀어요! 가방 → 🎨 스킨에서 써 보세요`); emote(me, '🎉'); sfx('levelup'); logAct(`이벤트 코인 상점: ${it.n}`); reopen?.(); }
