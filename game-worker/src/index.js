@@ -2579,7 +2579,7 @@ async function tops(env) {
       env.DB.prepare(`SELECT u.id FROM characters c JOIN users u ON u.id = c.user_id WHERE ${H} AND ${earn} > 0 ORDER BY ${earn} DESC, c.lv DESC, u.id LIMIT 1`)]);
     const id = r => r.results[0]?.id || 0;
     const v = { lvN: lv.results[0]?.lv || 0, lv: id(lv), fish: id(fish), farm: id(farm), hunt: id(hunt), give: id(give), enh: id(enh), earn: id(inc), pick: {} };
-    try { const tr = await towerRank(env, { id: 0 }, false); v.tower = tr.top[0]?.id || 0; } catch { v.tower = 0; }
+    try { const tr = TOWER.admin ? null : await towerRank(env, { id: 0 }, false); v.tower = tr?.top[0]?.id || 0; } catch { v.tower = 0; }   // 공개 전(TOWER.admin)엔 왕관 없음
     const ids = [...new Set(TOP_KEYS.map(k => v[k]).filter(Boolean))];
     if (ids.length) { const r = await env.DB.prepare(`SELECT c.user_id AS u, ${jx('c.life', '$.toptag')} AS k FROM characters c WHERE c.user_id IN (${ids.map(() => '?').join(',')})`).bind(...ids).all(); for (const x of r.results) if (x.k) v.pick[x.u] = x.k; }
     TOPS.v = v;
