@@ -1592,6 +1592,8 @@ h1, h2, h3, .display { font-family: var(--font-display); font-weight: 400; lette
 .logo h1 .logo-img { display: block; width: min(380px, 92%); height: auto; margin: 0 auto; filter: drop-shadow(0 6px 14px rgba(31,42,58,.18)); }   /* 2026-11-27 치복 온라인 로고 */
 .boot-logo { display: block; width: min(300px, 64vw); height: auto; margin: 0 auto 6px; filter: drop-shadow(0 6px 16px rgba(31,42,58,.22)); }
 .rq-logo { display: block; width: min(360px, 88%); height: auto; margin: -4px auto 6px; filter: drop-shadow(0 4px 10px rgba(31,42,58,.2)); }
+#jpCd { position: fixed; left: 50%; top: 42%; z-index: 9001; transform: translate(-50%, -50%); font: 900 clamp(90px, 26vw, 180px)/1 system-ui, sans-serif; color: #fff; -webkit-text-stroke: 6px #2a2118; paint-order: stroke fill; text-shadow: 0 6px 0 rgba(0,0,0,.25); pointer-events: none; }
+#jpCd.on { animation: jpCdPop .9s ease-out both; } @keyframes jpCdPop { 0% { transform: translate(-50%, -50%) scale(1.9); opacity: 0; } 20% { transform: translate(-50%, -50%) scale(1); opacity: 1; } 80% { opacity: 1; } 100% { transform: translate(-50%, -50%) scale(.8); opacity: 0; } }
 #raceSplash { position: fixed; inset: 0; z-index: 9000; display: none; place-items: center; pointer-events: none; }
 #raceSplash.on { display: grid; }
 #raceSplash img { width: min(560px, 82vw); height: auto; filter: drop-shadow(0 10px 24px rgba(0,0,0,.38)); animation: rsIn .5s cubic-bezier(.2, 1.6, .4, 1) both; }
@@ -10735,7 +10737,7 @@ async function enterJump(start) {
   gatherRemember(1);
   if (me.room) toTown();
   sfx('warp'); closeModal(); closePanel(); jpSetMine(start); JP_ART.forEach(loadArt);
-  RD = { jp: true, map: jumpMap(JPQ.seed || 1), top: 0, stun: 0, hz: [], start, endAt: start + JUMPMAP.time * 1000, back: { x: me.x, y: me.y }, ps: new Map(), wins: [], rank: 0, vx: 0, vy: 0, ground: true, jn: 0, floats: [], parts: [], fx: [], sendT: 0, hudT: 0, shake: 0, flash: 0, ended: false, ws: null, tries: 0, hi: false, best: 0, cp: null };
+  RD = { jp: true, map: jumpMap(JPQ.seed || 1), top: 0, stun: 0, hz: [], start, endAt: start + (JUMPMAP.cd + JUMPMAP.time) * 1000, cdN: 0, goShown: srvNow() > start + (JUMPMAP.cd + 1) * 1000, back: { x: me.x, y: me.y }, ps: new Map(), wins: [], rank: 0, vx: 0, vy: 0, ground: true, jn: 0, floats: [], parts: [], fx: [], sendT: 0, hudT: 0, shake: 0, flash: 0, ended: false, ws: null, tries: 0, hi: false, best: 0, cp: null };
   RD.cp = RD.map.plats[0];   // 2026-11-26 세이브 라인 (처음엔 바닥)
   me.x = JUMPMAP.W * (.15 + Math.random() * .7); me.y = JUMPMAP.H - 40; me.path = []; me.moving = false; me.sit = -1; me.jz = 0; me.jn = 0; cam = { x: me.x, y: me.y };
   if (me.fz) netSend({ t: 'fish', s: 0 });
@@ -10745,7 +10747,7 @@ async function enterJump(start) {
   netSend({ t: 'hunt', on: true });
   toast(`🦘 ${PHONE ? '화면을 끌어 좌우 · 점프 버튼' : '화살표로 좌우 · ' + KN('jump') + ' 키로 점프'} · 맨 위 왕관까지!`);
   jpConnect(); jpHud();
-  if (srvNow() < start + 5000) raceSplash([[RACE_IMG.jump, 1700], [RACE_IMG.start, 1200]]);
+  if (srvNow() < start + (JUMPMAP.cd - 3) * 1000) raceSplash([[RACE_IMG.jump, 1500]]);   /* 2026-12-21 사용자: 입장 → 3 · 2 · 1 → 다 같이 시작 (jpCount) */
 }
 function jpConnect() {
   if (!RD?.jp) return;
@@ -10759,7 +10761,7 @@ const jpFloat = (x, y, text, color, size = 16) => RD.floats.push({ x, y, text, c
 function jpMsg(m) {
   if (!RD?.jp) return;
   if (m.t === 'stop') { jpSetMine(0); JPQ.open = 0; toast('🛑 관리자가 점프 레이스를 끝냈어요 (보상 없음)'); return exitJump(); }   /* 2026-12-13 관리자 강제 종료 */
-  if (m.now) RAIDQ.skew = m.now - Date.now();
+  if (m.now) { RAIDQ.skew = m.now - Date.now(); const d = m.now - performance.now(); RD.off = RD.off == null || Math.abs(d - RD.off) > 1500 ? d : RD.off + (d - RD.off) * .08; }   /* 재생 시계는 흔들리지 않게 천천히 맞춤 */
   if (m.t === 'gone') { jpClaimTry(true); return; }
   if (m.t === 'hi') {
     RD.start = m.start; RD.endAt = m.endAt; RD.wins = m.wins || []; RD.rank = m.rank || 0;
@@ -10779,8 +10781,9 @@ function jpMsg(m) {
     const [id, x, y, rank, look, n] = Array.isArray(p) ? [p[0], p[1], p[2], p[3], null, null] : [p.id, p.x, p.y, p.rank, p.look, p.n];
     if (id === me.uid) continue;
     let o = RD.ps.get(id);
-    if (!o && look) { o = { id, name: n, ...look, x, y, tx: x, ty: y, dir: 1, seed: (id % 17) * .37, moving: false }; RD.ps.set(id, o); }
-    if (o) { o.tx = x; o.ty = y; o.rank = rank; }
+    const at = (Array.isArray(p) ? p[4] : p.at) || m.now || 0;
+    if (!o && look) { o = { id, name: n, ...look, x, y, tx: x, ty: y, dir: 1, seed: (id % 17) * .37, moving: false, buf: [] }; RD.ps.set(id, o); }
+    if (o) { o.tx = x; o.ty = y; o.rank = rank; if (at && at !== o.lastAt) { o.lastAt = at; (o.buf ||= []).push([at, x, y]); if (o.buf.length > 30) o.buf.shift(); } }
   }
   if (m.t === 'end') jpEnd();
   jpHud();
@@ -10796,7 +10799,7 @@ function jpHud() {
   if (!RD?.jp) return;
   const t = srvNow(), h = jpH();
   $('#raidHp').style.width = `${(h * 100).toFixed(1)}%`;
-  $('#raidHpT').textContent = t < RD.start ? `${Math.ceil((RD.start - t) / 1000)}초 뒤 시작` : RD.rank ? '👑 도착!' : `👑 꼭대기까지 ${jpLeftM()}m · 최고 ${Math.round(RD.top * 100)}%`;
+  $('#raidHpT').textContent = t < jpGo() ? `${Math.ceil((jpGo() - t) / 1000)}초 뒤 시작` : RD.rank ? '👑 도착!' : `👑 꼭대기까지 ${jpLeftM()}m · 최고 ${Math.round(RD.top * 100)}%`;
   $('#raidN').textContent = `${RD.ps.size + 1}명`;
   $('#raidMsg').textContent = RD.rank ? `완주! ${bgRankTxt(RD.rank)} · 다른 사람을 기다려요` : `👑 맨 위 왕관까지!${RD.wins.length ? ` · 완주 ${RD.wins.length}명` : ''}`;
   jpRankBox();
@@ -10812,13 +10815,31 @@ function jpRankBox() {
   if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; }
   el.hidden = false;
 }
+// 2026-12-21 사용자: 남이 날아다니듯 보이던 것 → 서버가 받은 시각(at) 그대로 0.25초 늦게 재생 (마을 netPlay와 같은 방식, 점프 곡선도 그대로 보임)
+const JP_DELAY = 250, jpGo = () => RD.start + JUMPMAP.cd * 1000;
+function jpOthers() {
+  const rt = performance.now() + (RD.off ?? (RAIDQ.skew || 0) + Date.now() - performance.now()) - JP_DELAY;
+  for (const o of RD.ps.values()) {
+    const B = o.buf; let x = o.tx, y = o.ty;
+    if (B?.length) { while (B.length > 2 && B[1][0] <= rt) B.shift(); const [a, b] = B;
+      if (!b || rt <= a[0]) { x = a[1]; y = a[2]; } else if (rt >= b[0]) { x = b[1]; y = b[2]; } else { const k = (rt - a[0]) / (b[0] - a[0]); x = a[1] + (b[1] - a[1]) * k; y = a[2] + (b[2] - a[2]) * k; } }
+    const dx = x - o.x; o.moving = Math.abs(dx) > .5 && Math.abs(y - o.y) < 2; if (Math.abs(dx) > 1) o.dir = dx < 0 ? -1 : 1; o.x = x; o.y = y;
+  }
+}
+function jpCount() {   // 입장 → (5초) → 3 · 2 · 1 → 시작! (모두 같은 서버 시각)
+  const left = jpGo() - srvNow(), n = Math.ceil(left / 1000);
+  let el = document.getElementById('jpCd');
+  if (left > 0 && n <= 3) { if (!el) { el = document.createElement('div'); el.id = 'jpCd'; document.body.append(el); } if (RD.cdN !== n) { RD.cdN = n; el.textContent = n; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); sfx('pop'); } }
+  else if (el) el.remove();
+  if (left <= 0 && !RD.goShown) { RD.goShown = true; raceSplash([[RACE_IMG.start, 1000]]); sfx('levelup'); }
+}
 function jpUpdate(dt) {
   const M = JUMPMAP;
   RD.shake *= Math.exp(-10 * dt); RD.flash = Math.max(0, RD.flash - dt); RD.stun = Math.max(0, (RD.stun || 0) - dt);
   for (const p of RD.parts) { p.t += dt; p.vy += 300 * dt; p.x += p.vx * dt; p.y += p.vy * dt; } RD.parts = RD.parts.filter(p => p.t < p.life);
   for (const f of RD.floats) f.t += dt; RD.floats = RD.floats.filter(f => f.t < 1.4);
-  for (const o of RD.ps.values()) { const dx = o.tx - o.x, dy = o.ty - o.y, d = Math.hypot(dx, dy); if (d > 300) { o.x = o.tx; o.y = o.ty; } else if (d > 1) { const k = Math.min(1, Math.max(220, d * 3) * dt / d); o.x += dx * k; o.y += dy * k; o.moving = Math.abs(dx) > 1; if (Math.abs(dx) > 2) o.dir = dx < 0 ? -1 : 1; } else o.moving = false; }
-  const live = srvNow() >= RD.start && !RD.ended && !RD.rank;
+  jpOthers(); jpCount();
+  const live = srvNow() >= jpGo() && !RD.ended && !RD.rank;
   // 좌우 (밀려나는 동안은 조작 안 됨)
   const sd = live && !RD.stun ? steerDir() : null, ax = sd ? Math.sign(sd[0]) : 0;
   if (!RD.stun) RD.vx += ((ax * M.sp) - RD.vx) * Math.min(1, dt * (RD.ground ? 16 : 7));
@@ -10843,7 +10864,7 @@ function jpUpdate(dt) {
     }
   }
   if (RD.on?.goal && live && !RD.goalSent) { RD.goalSent = 1; jpSend({ t: 'goal', y: Math.round(me.y) }); }
-  if (!RD.ended && (RD.sendT -= dt) <= 0) { RD.sendT = .3; jpSend({ t: 'p', x: Math.round(me.x), y: Math.round(me.y) }); }
+  if (!RD.ended && (RD.sendT -= dt) <= 0) { RD.sendT = .1; jpSend({ t: 'p', x: Math.round(me.x), y: Math.round(me.y) }); }
   if ((RD.hudT -= dt) <= 0) { RD.hudT = .2; jpHud(); }
   if (!RD.ended && srvNow() > RD.endAt + 4000 && (RD.endT = (RD.endT || 0) + dt) > 3) { RD.endT = 0; jpClaimTry(); }
 }
@@ -11095,7 +11116,7 @@ async function jpLeave() {
   if (!(await ask('지금 나가면 이번 점프 레이스 기록은 남지 않아요.', { title: '🚪 점프 레이스에서 나갈까요?', ok: '나가기', danger: true }))) return;
   exitJump(); jpSetMine(0); toast('🚪 점프 레이스에서 나왔어요');
 }
-function exitJump() { document.getElementById('jpRank')?.remove(); document.body.classList.remove('jumping'); $('#raidSk').hidden = false; exitRaid(); }
+function exitJump() { document.getElementById('jpCd')?.remove(); document.getElementById('jpRank')?.remove(); document.body.classList.remove('jumping'); $('#raidSk').hidden = false; exitRaid(); }
 // ───── 💰 분수 도둑 사건 (2026-11-26, 사용자 지시서) ─────
 // 서버 heist.js가 사건을 맡고, 화면은 마을 알림({t:'heist'})과 /api/heist로만 갱신 (반복 요청 없음). 시간은 서버 시각으로 카운트다운
 // 당첨자 고르기 창(heistChoose) → 목격 팝업(#hsBox) → 체포 연출 → 감옥 맵(RD.jl: 자동 채석 · 매수 · 공범 지목 · 목격자 관람)

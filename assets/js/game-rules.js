@@ -2640,7 +2640,7 @@ export const jackPer = (pool, n) => Math.max(1, Math.floor(pool / Math.max(JACK.
 // 방해물: 발판 위를 굴러다니는 가시 공 · 가로로 날아다니는 새 → 닿으면 밀려남 (시작 뒤 흐른 시간으로 자리가 정해져서 모두 같은 자리에 보임)
 // 보상: 칭호 · 뱃지 + 2026-11-26 이벤트 코인 (JUMP_COIN). cnt.jumpPlay 참여 · jumpClear 완주 · jump1 1위
 // 2026-11-24 사용자: 점프 덜 과하게 (vj 800 → 620, 2단 점프 .7), 발판 간격도 그에 맞춤
-export const JUMPMAP = { recruit: 120e3, time: 300, cap: 150, outro: 6, W: 640, H: 5000, g: 1900, vj: 620, v2: .7, sp: 220, fall: 360, minClear: 30, cpGap: 3, after: 30, knock: [330, 260], stun: .45 };   // after: 1등이 도착하면 그때부터 30초 뒤 끝 (사용자)
+export const JUMPMAP = { recruit: 120e3, cd: 5, time: 300, cap: 150, outro: 6, W: 640, H: 5000, g: 1900, vj: 620, v2: .7, sp: 220, fall: 360, minClear: 30, cpGap: 3, after: 30, knock: [330, 260], stun: .45 };   // 2026-12-21 사용자: cd = 입장 뒤 5초 (마지막 3 · 2 · 1) 지나 다 같이 출발   // after: 1등이 도착하면 그때부터 30초 뒤 끝 (사용자)
 // 2단 점프(꼭대기에서 한 번 더)까지 써서 dy만큼 높은 곳에 내릴 때 갈 수 있는 가장 먼 가로 거리 (화면 jpJump와 같은 숫자)
 export const RACE_RANK_COIN = [50, 40, 30, 20, 15, 10, 9, 8, 7, 6];
 export const JUMP_COIN = rank => RACE_RANK_COIN[rank - 1] ?? 5;
