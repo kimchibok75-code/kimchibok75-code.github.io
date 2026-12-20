@@ -524,7 +524,7 @@ body.rpsing #chat, body.rpsing #feed { z-index: 9; } body.rpsing #feed li:not(:n
 @keyframes rpDrawIn { from { opacity: 0; transform: scale(1.25); } } @keyframes rpBlink { 50% { opacity: .35; } } @keyframes rpNudge { 50% { transform: translateY(-5px); } }
 /* 2026-12-19 사용자: 판 사이 대진표 */
 .rp-brw { display: flex; flex-direction: column; gap: 8px; min-height: 0; } .rp-body:has(.rp-brw) { justify-content: flex-start; } .rp-brh { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 10px; border-radius: 12px; background: #3a2a1e; color: #fff; font-size: 16px; animation: rpDrawIn .35s ease-out; }
-.rp-brh b { font-weight: 900; white-space: nowrap; } .rp-brh i { font-style: normal; color: #ffd23c; } .rp-brh b.nx { color: #ffd23c; }
+.rp-brh b { font-weight: 900; white-space: nowrap; } .rp-gp .rp-brh { flex-wrap: nowrap; font-size: clamp(12px, 3.8vw, 16px); } .rp-gby { white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; } .rp-brh i { font-style: normal; color: #ffd23c; } .rp-brh b.nx { color: #ffd23c; }
 .rp-br { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); align-content: start; gap: 8px; flex: 0 1 auto; min-height: 0; overflow: auto; padding: 2px; }
 .rp-br:not(.many) { grid-template-columns: repeat(auto-fit, minmax(124px, 1fr)); }
 .rp-bt { display: grid; justify-items: center; padding: 8px 6px 7px; border-radius: 12px; background: #f3ecdc; box-shadow: inset 0 0 0 1.5px #e0d2b4; animation: rpOvIn .3s ease-out both; animation-delay: var(--d); min-width: 0; }
@@ -544,8 +544,8 @@ body.rpsing #chat, body.rpsing #feed { z-index: 9; } body.rpsing #feed li:not(:n
 .rp-br[data-z="5"] { grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 2px; } .rp-br[data-z="5"] .rp-bt { padding: 1px; border-radius: 5px; } .rp-br[data-z="5"] .w { font-size: 8px; padding: 1px 2px; border-radius: 3px; box-shadow: none; } .rp-br[data-z="5"] .ln, .rp-br[data-z="5"] .ab { display: none; }
 .rp-br[data-z="4"] { grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)); gap: 2px; } .rp-br[data-z="4"] .rp-bt { padding: 2px; border-radius: 6px; } .rp-br[data-z="4"] .w { font-size: 9px; padding: 1px 3px; border-radius: 4px; box-shadow: none; } .rp-br[data-z="4"] .ln, .rp-br[data-z="4"] .ab { display: none; }
 .rp-gp { display: flex; flex-direction: column; gap: 10px; min-height: 0; } .rp-body:has(.rp-gp) { justify-content: center; }
-.rp-gw { flex: none; display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 6px; padding: 4px 2px; } .rp-gp > * { flex: none; }
-.rp-gw span { padding: 6px 12px; border-radius: 999px; background: #2f9e44; color: #fff; font-size: 15px; font-weight: 900; box-shadow: 0 3px 0 #1e6b2e; animation: rpGw .45s cubic-bezier(.2, 1.5, .4, 1) both; animation-delay: var(--d); }
+.rp-gw { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; align-content: flex-start; gap: 6px; padding: 4px 2px; } .rp-gp > * { flex: none; }
+.rp-gw span { white-space: nowrap; max-width: 46%; overflow: hidden; text-overflow: ellipsis; padding: 6px 12px; border-radius: 999px; background: #2f9e44; color: #fff; font-size: 15px; font-weight: 900; box-shadow: 0 3px 0 #1e6b2e; animation: rpGw .45s cubic-bezier(.2, 1.5, .4, 1) both; animation-delay: var(--d); }
 .rp-gw span.me { background: #f08c00; box-shadow: 0 3px 0 #b35c00; } .rp-gw span.by { outline: 3px dashed #ffd23c; outline-offset: 2px; }
 .rp-gby { align-self: center; padding: 8px 16px; border-radius: 12px; background: #fff3c4; box-shadow: inset 0 0 0 2px #f0a020; font-size: 15px; font-weight: 800; color: #6b4a2e; animation: rpGw .45s ease-out both; animation-delay: .5s; } .rp-gby b { color: #b35c00; } .rp-gby.me { background: #ffe08a; font-size: 17px; }
 @keyframes rpGw { from { opacity: 0; transform: translateY(14px) scale(.8); } }
@@ -10399,8 +10399,8 @@ function rpState(M, t) {
 // 지금 보여 줄 경기들: 준결승 · 결승 = 모두 / 그 전 = 내 경기 (없으면 고른 경기 관전)
 function rpShown() {
   if (!RD.ms.length) return [];
+  const my = rpMyM(); if (my) return [my];   /* 2026-12-20 사용자: 준결승도 내 경기만 (관전하는 사람만 모두 봄) */
   if (rpsBig(RD.left)) return RD.ms;
-  const my = rpMyM(); if (my) return [my];
   if (RD.view < 0 || !RD.ms[RD.view]) RD.view = Math.max(0, RD.ms.findIndex(M => M.ph !== 'done'));
   { const V = RD.ms[RD.view], t = srvNow(); if (V?.ph === 'done' && !RD.pin) { const nx = RD.ms.findIndex(M => M.ph !== 'done'); if (nx >= 0 && t > (V.end || 0) + 1800) RD.view = nx; } }   /* 보던 경기가 끝나면 아직 하는 경기로 (직접 고른 것은 그대로) */
   return [RD.ms[RD.view]];
@@ -10426,7 +10426,7 @@ function rpUi(force) {
   const rounds = Math.max(1, Math.ceil(Math.log2(Math.max(2, RD.ps.size)))), sig = `${RD.rd}|${RD.ph}|${shown.map(M => M.i + ':' + M.a + ':' + M.b).join(',')}|${!!my}|${big}|${RD.ms.length}`;
   if (force || RD.sig !== sig) {
     RD.sig = sig;
-    const ph = RD.ph === 'wait' ? '곧 시작' : RD.ph === 'done' ? '끝!' : RD.ph === 'gap' ? '다음 판 준비' : big ? '모두 관전' : my ? '내 경기' : '관전 중';
+    const ph = RD.ph === 'wait' ? '곧 시작' : RD.ph === 'done' ? '끝!' : RD.ph === 'gap' ? '다음 판 준비' : my ? '내 경기' : big ? '모두 관전' : '관전 중';
     const prog = Array.from({ length: rounds }, (_, i) => `<i class="${i + 1 < RD.rd ? 'done' : i + 1 === RD.rd ? 'now' : ''}${i === rounds - 1 ? ' fin' : ''}"></i>`).join('');
     const head = `<header class="nr-head"><div class="nr-ttl"><b>역전! 가위바위보</b><small>${RD.ph === 'wait' ? `${RD.ps.size}명 토너먼트` : `${stage} · 남은 ${RD.left}명`}</small></div><span class="nr-ph">${ph}</span><button type="button" class="nr-x" data-x="leave" aria-label="나가기">✕</button>
       <div class="nr-prog" style="grid-template-columns: repeat(${rounds}, 1fr)">${prog}</div></header>`;
@@ -10437,7 +10437,7 @@ function rpUi(force) {
       const nx = row.map(r => r[2]).filter(Boolean);
       body = `<div class="rp-idle"><b>${RD.ph === 'done' ? '🏆' : nx.length <= 2 ? '🏆' : nx.length <= 4 ? '🔥' : '⚔️'}</b><span>${RD.ph === 'done' ? (RD.win ? `${esc(rpName(RD.win))} 우승!` : '우승자 없음 (결승 10번 비김)') : nx.length <= 2 ? '곧 결승전!' : nx.length <= 4 ? '곧 준결승!' : `곧 ${rpsStageName(2 ** Math.ceil(Math.log2(Math.max(2, nx.length))))}`}</span><small>${RD.ph === 'done' ? '결과를 정리하는 중…' : nx.includes(me.uid) ? '✅ 다음 판 진출!' : '관전 중'}</small></div>`;
     } else {
-      const bn = big ? `<div class="rp-bn big">${RD.left <= 2 ? '🏆 결승전' : '🔥 준결승'} <small>모두 같이 봐요</small></div>` : !my ? `<div class="rp-bn">${meOut ? '탈락했어요 · 다른 경기 관전 중' : '부전승! 다음 판까지 관전 중'}</div>` : '';
+      const bn = big && !my ? `<div class="rp-bn big">${RD.left <= 2 ? '🏆 결승전' : '🔥 준결승'} <small>모두 같이 봐요</small></div>` : !my ? `<div class="rp-bn">${meOut ? '탈락했어요 · 다른 경기 관전 중' : '부전승! 다음 판까지 관전 중'}</div>` : '';
       const chips = !big && !my && RD.ms.length > 1 ? `<div class="nr-log rp-log">${RD.ms.map(M => `<button type="button" data-x="v:${M.i}" class="${M.i === shown[0]?.i ? 'on' : ''}${M.ph === 'done' ? ' dn' : ''}">${esc(rpName(M.a).slice(0, 5))} vs ${esc(rpName(M.b).slice(0, 5))}</button>`).join('')}</div>` : '';
       body = `${bn}<div class="rp-ms n${shown.length}">${shown.map(M => rpCard(M, shown.length > 1)).join('')}</div>${chips}`;
     }
@@ -10468,7 +10468,7 @@ function rpWaitText(el, t) {
 function rpBrHtml(row) {   /* 2026-12-19 사용자: 판이 끝나면 다음 판에 올라간 사람 + 다음 판 부전승만 (대진표는 안 함) */
   const nx = RD.nx?.length ? RD.nx : row.map(r => r[2]).filter(Boolean), nm = id => esc(rpName(id)), by = RD.bye;
   return `<div class="rp-gp"><div class="rp-brh"><b>${rpsStageName(RD.size)} 끝</b><i>➜</i><b class="nx">${rpsStageName(pow2c(nx.length))} 진출 ${nx.length}명</b></div>
-    <div class="rp-gw">${nx.map((id, j) => `<span class="${id === me.uid ? 'me' : ''}${id === by ? ' by' : ''}" style="--d:${Math.min(j * .05, .8).toFixed(2)}s">${id === me.uid ? '⭐ ' : ''}${nm(id)}</span>`).join('')}</div>
+    <div class="rp-gw">${nx.map((id, j) => `<span class="${id === me.uid ? 'me' : ''}${id === by ? ' by' : ''}" style="--d:${Math.min(j * .05, .8).toFixed(2)}s">${nm(id)}</span>`).join('')}</div>
     ${by ? `<div class="rp-gby${by === me.uid ? ' me' : ''}">🎟️ 다음 판 부전승 <b>${nm(by)}${by === me.uid ? ' (나)' : ''}</b></div>` : ''}</div>`;
 }
 const pow2c = n => { let s = 2; while (s < n) s *= 2; return s; };
