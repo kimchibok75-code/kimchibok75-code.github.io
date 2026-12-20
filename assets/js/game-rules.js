@@ -385,10 +385,10 @@ export const EVENT_SHOP = { bingo: { coin: 'bgc', cost: 30, keys: ['bingom', 'jk
   { k: 'cgold', n: '골드 1.5배 쿠폰', img: 'ev-cgold', cost: 10, min: 30, cpn: 'gold' },
   { k: 'rs1', n: '허름한 옵션 변경권', img: 'rs1', cost: 10, rs: 1 },
   { k: 'rs2', n: '평범한 옵션 변경권', img: 'rs2', cost: 40, rs: 2 },
-  { k: 'lbox', n: '랜덤 전리품 상자', emo: '🎁', cost: 10, lbox: 1 },
-  { k: 'pbox', n: '랜덤 가공품 상자', emo: '📦', cost: 10, pbox: 1 },
-  { k: 'lgfish', n: '전설 물고기 뽑기', emo: '🎣', cost: 30, lg: 'f' },
-  { k: 'lgcrop', n: '전설 작물 뽑기', emo: '🌾', cost: 30, lg: 'c' }] } };   // 2026-12-20 사용자: 이벤트 코인 30개로 전설 물고기 · 작물 하나 (확률 EV_LG)
+  { k: 'lbox', n: '랜덤 전리품 상자', img: 'ev-lbox', cost: 10, lbox: 1 },
+  { k: 'pbox', n: '랜덤 가공품 상자', img: 'ev-pbox', cost: 10, pbox: 1 },
+  { k: 'lgfish', n: '랜덤 전설 물고기 뽑기', img: 'ev-lgfish', cost: 30, lg: 'f' },
+  { k: 'lgcrop', n: '랜덤 전설 작물 뽑기', img: 'ev-lgcrop', cost: 30, lg: 'c' }] } };   // 2026-12-20 사용자: 이벤트 코인 30개로 전설 물고기 · 작물 하나 (확률 EV_LG)
 // 2026-12-20 전설 뽑기 확률 (%, 합 100): 싼 전설(150만쯤)이 대부분, 비쌀수록 드묾. 크기 · 무게는 그 물고기 · 작물 범위에서 고르게, 값은 기본 값(효과 없음)
 export const EV_LG = {
   f: [['f26', 12], ['f27', 12], ['f64', 12], ['f28', 11], ['f65', 11], ['f29', 10], ['f30', 9.5], ['f66', 7], ['f31', 4], ['f67', 2.5], ['f32', 3], ['f68', 3], ['f69', 3]],   // 2026-12-20 사용자: 최상급 전설(마을 알림 6종)은 3%씩
