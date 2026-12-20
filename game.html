@@ -2750,6 +2750,32 @@ body.saunaing #raidBox .rb-bar, body.saunaing #raidMin { display: none !importan
 .kbkey { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; } .kbkey kbd { font-size: 1.05em; padding: 3px 10px; } .kbkey small { opacity: .6; } .kbkey.wait { outline: 2px dashed var(--kimchi, #d33); color: var(--kimchi, #d33); justify-content: center; animation: kbblink 1s infinite; }
 @keyframes kbblink { 50% { opacity: .55; } }
 .kbwarn { margin: 6px 0 10px; padding: 10px 12px 10px 28px; background: #fff4e5; border-radius: 10px; font-size: .92em; line-height: 1.5; display: grid; gap: 4px; } .kbtip { margin: 4px 0 10px; }
+/* 2026-12-20 사용자: 설정 창 휴대폰 기준 (set2-) */
+.set2-tabs { position: sticky; top: -1px; z-index: 2; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; margin: 0 0 10px; border-radius: 12px; background: #efe8da; }
+.set2-tabs button { min-height: 40px; border: 0; border-radius: 9px; background: transparent; font: inherit; font-size: 13px; font-weight: 800; color: #6b5a44; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 4px; cursor: pointer; }
+.set2-tabs button[aria-selected="true"] { background: #fff; color: #2a2118; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.set2 > section { display: none; } .set2[data-t="snd"] > [data-p="snd"], .set2[data-t="gfx"] > [data-p="gfx"], .set2[data-t="acc"] > [data-p="acc"] { display: grid; gap: 10px; }
+.set2-h { font-size: 12px; font-weight: 800; color: #8a7a62; margin: 2px 2px -4px; }
+.set2 .sndset, .set2 .uiset { margin: 0; padding: 4px 14px; gap: 0; background: #fff; border: 1px solid var(--line); border-radius: 14px; }
+.set2 .sndset:empty { display: none; }
+.set2 .sndset > label, .set2 .uiset .gopt > label, .set2 .uiset > div:not(.gopt) { padding: 11px 0; border-bottom: 1px solid #f0eadf; }
+.set2 .sndset > label:last-child, .set2 .uiset .gopt > label:last-of-type { border-bottom: 0; }
+.set2 .sndset > label:not(.chk) { grid-template-columns: 7em 1fr; }
+.set2 label.chk { display: flex !important; flex-direction: row-reverse; justify-content: space-between; align-items: center; gap: 12px; font-weight: 700; min-height: 30px; cursor: pointer; }
+.set2 label.chk > span { flex: 1; min-width: 0; }
+.set2 label.chk small { line-height: 1.4; margin-top: 2px; }
+.set2 label.chk > input[type=checkbox] { appearance: none; -webkit-appearance: none; flex: none; width: 46px; height: 28px; margin: 0; border-radius: 99px; background: #d6cfc2; position: relative; cursor: pointer; transition: background .15s; }
+.set2 label.chk > input[type=checkbox]::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .15s; }
+.set2 label.chk > input[type=checkbox]:checked { background: #e8553a; } .set2 label.chk > input[type=checkbox]:checked::after { transform: translateX(18px); }
+.set2 .uiset .gopt { border-top: 0; padding-top: 0; gap: 0; } .set2 .uiset .gopt > b { padding: 12px 0 2px; border-top: 1px solid #f0eadf; }
+.set2 .uiset > p.muted { margin: 0; padding: 0 0 10px; font-size: 12px; } .set2 .uiset > div:has(+ p.muted) { border-bottom: 0; padding-bottom: 6px; }
+.set2 .uiset .gorange { padding: 11px 0; border-bottom: 1px solid #f0eadf; font-weight: 700; }
+.set2 .uiset .lit-tool { margin: 0 0 10px; }
+.set2 .seg button { min-height: 40px; }
+.set2 [data-p="acc"] .actions { display: grid; gap: 8px; margin: 0; }
+.set2 [data-p="acc"] .actions .btn { min-height: 50px; display: flex; justify-content: flex-start; align-items: center; gap: 10px; text-align: left; }
+.set2 [data-p="acc"] .actions .btn small { margin: 0 0 0 auto; text-align: right; opacity: .75; }
+.set2 [data-p="acc"] > p.muted { text-align: center; margin: 4px 0 0; }
 .sndset { display: grid; gap: 8px; background: var(--paper-2, #f6efe2); border-radius: 12px; padding: 10px 12px; margin: 6px 0 10px; }
 .sndset label { display: grid; grid-template-columns: 7.5em 1fr; align-items: center; gap: 8px; font-weight: 700; }
 .sndset label.chk { display: flex; gap: 6px; font-weight: 600; }
@@ -19975,7 +20001,7 @@ addEventListener('pointerdown', e => { if (!$('#chatPop').hidden && !e.target.cl
 }
 // 설정 창의 크기 칸 (PC)
 const sizeSetHtml = () => isPC() ? `<div class="uiset" id="uiSet"><div><label>🖥️ 화면 크기 (버튼·창·패널)</label><div class="seg">${segHtml(UI_STEPS, SZ.ui, 'ui')}</div></div>
-  <div><label>✏️ 글씨 크기</label><div class="seg">${segHtml(FS_STEPS, SZ.fs, 'fs')}</div></div><p class="muted">지도 그림 크기는 오른쪽 ＋/－ 버튼으로 바꿔요. 이 컴퓨터에만 저장돼요.</p></div>` : '';
+  <div><label>✏️ 글씨 크기</label><div class="seg">${segHtml(FS_STEPS, SZ.fs, 'fs')}</div></div></div>` : '';
 function wireSizeSet(el) { el.querySelector('#uiSet')?.addEventListener('click', e => { const b = e.target.closest?.('[data-ui], [data-fs]'); if (!b) return; if (b.dataset.ui) SZ.ui = +b.dataset.ui; else SZ.fs = +b.dataset.fs; applySize(true); b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); }); }
 
 // PC: 아무것도 안 하고 있을 때 Enter → 채팅 시작. 채팅 칸에서 Enter → 보내고 계속 채팅(빈 칸이면 끝), Esc → 채팅 끝 (다시 화살표로 걷기)
@@ -23446,9 +23472,18 @@ async function addStat(k, n = 1) {
   try { took(await api('/api/stats', { add: { [k]: Math.min(n, me.points) } })); } catch (e) { toastErr(e); } finally { statBusy = false; }
 }
 
-$('#setBtn').onclick = () => openModal(`<h3>⚙️ 설정</h3>${soundSetHtml()}${sizeSetHtml()}<div class="actions">
-  ${PC_KEYS ? actBtn('keys', '⌨️ 키 설정', `공격 ${KN('atk')} · 점프 ${KN('jump')}`) : ''}${actBtn('intro', '✏️ 한 줄 소개 바꾸기')}${actBtn('pw', '🔑 비밀번호 바꾸기')}${actBtn('code', '🧾 복구 코드 새로 받기', '지금 비밀번호 필요')}
-  ${actBtn('blocks', '🙈 차단 목록', `${S.blocked.size}명`)}${me.admin ? actBtn('admin', '🛡️ 관리자 화면', '신고·채팅 기록·사람 찾기·공지') : ''}${actBtn('out', '🚪 로그아웃')}${actBtn('reset', '⚠️ 계정 초기화', '되돌릴 수 없어요').replace('class="btn"', 'class="btn danger"')}</div><p class="muted">닉네임: <b>${esc(me.name)}</b> · 저장은 자동으로 돼요</p><button class="close" data-close>닫기</button>`, el => { wireSizeSet(el); wireGfxSet(el); el.querySelector('.actions').addEventListener('click', e => {
+// 2026-12-20 사용자: 설정 = 휴대폰 기준 (탭 셋 · 줄마다 오른쪽 켜기/끄기 스위치). 내용 · id는 예전 그대로라 연결 코드는 그대로
+const SETT = { t: 'snd' };
+const SET_TABS = [['snd', '🔊 소리 · 알림'], ['gfx', '🖥️ 화면 · 그래픽'], ['acc', '👤 계정']];
+$('#setBtn').onclick = () => openModal(`<h3>⚙️ 설정</h3><div class="set2" data-t="${SETT.t}"><div class="set2-tabs">${SET_TABS.map(([k, n]) => `<button type="button" data-st="${k}" aria-selected="${SETT.t === k}">${n}</button>`).join('')}</div>
+  <section data-p="snd"><div class="set2-h">소리</div>${soundSetHtml()}</section>
+  <section data-p="gfx">${(d => d.includes('<label') ? `<div class="set2-h">기기</div>${d}` : '')(devSetHtml())}${gfxSetHtml()}${sizeSetHtml()}</section>
+  <section data-p="acc"><div class="actions">
+  ${PC_KEYS ? actBtn('keys', '⌨️ 키 설정', `공격 ${KN('atk')} · 점프 ${KN('jump')}`) : ''}${actBtn('intro', '✏️ 한 줄 소개 바꾸기')}${actBtn('pw', '🔑 비밀번호 바꾸기')}${actBtn('code', '🧾 복구 코드 새로 받기')}
+  ${actBtn('blocks', '🙈 차단 목록', `${S.blocked.size}명`)}${me.admin ? actBtn('admin', '🛡️ 관리자 화면') : ''}${actBtn('out', '🚪 로그아웃')}${actBtn('reset', '⚠️ 계정 초기화', '되돌릴 수 없어요').replace('class="btn"', 'class="btn danger"')}</div><p class="muted">닉네임: <b>${esc(me.name)}</b></p></section></div><button class="close" data-close>닫기</button>`, el => { wireSizeSet(el); wireGfxSet(el);
+  el.querySelectorAll('.set2 label.chk').forEach(l => { if (l.querySelector(':scope > span')) return; const sp = document.createElement('span'); [...l.childNodes].filter(n => n.nodeName !== 'INPUT').forEach(n => sp.append(n)); l.append(sp); });   /* 글자만 있는 줄도 글자 한 덩어리 + 오른쪽 스위치 */
+  el.querySelector('.set2-tabs').addEventListener('click', e => { const b = e.target.closest?.('[data-st]'); if (!b || b.dataset.st === SETT.t) return; sfx('click'); SETT.t = b.dataset.st; el.querySelector('.set2').dataset.t = SETT.t; el.querySelectorAll('[data-st]').forEach(x => x.setAttribute('aria-selected', String(x === b))); (el.closest('.sheet') || el).scrollTop = 0; });
+  el.querySelector('.actions').addEventListener('click', e => {
   const a = e.target.closest?.('[data-a]')?.dataset.a; if (!a) return;
   if (a === 'intro') return formSheet('✏️ 한 줄 소개', [['introNew', '한 줄 소개 (30글자까지)', 'text', me.intro]], '저장', async v => { const j = await api('/api/character', { intro: v.introNew }); applyMe(j.me, true);   /* 2026-12-14 뿔베리 제보: 소개를 바꿔도 자리 그대로 (예전엔 서버 저장 위치로 튐 → 좁은 맵 탈출) */ syncMe(); toast('소개를 바꿨어요'); });
   if (a === 'pw') return formSheet('🔑 비밀번호 바꾸기', [['pwOld', '지금 비밀번호', 'password'], ['pwNew', '새 비밀번호 (영문+숫자 8글자 이상)', 'password'], ['pwNew2', '새 비밀번호 한 번 더', 'password']], '바꾸기', async v => {
@@ -23484,17 +23519,16 @@ function resetSheet() {
 }
 // 소리 설정 (이 기기에만 저장)
 const GFX_STEPS = [['high', '높음'], ['mid', '보통'], ['low', '낮음']];
-const gfxSetHtml = () => `<div class="uiset" id="gfxSet"><div><label>🖥️ 그래픽</label><div class="seg">${segHtml(GFX_STEPS, GFX.lv, 'gfx')}</div></div><p class="muted">게임이 버벅이면 '보통'이나 '낮음'으로 바꿔 보세요. 낮을수록 덜 선명하고 꾸밈 효과가 줄지만 가벼워요. 이 기기에만 저장돼요.</p>
+const gfxSetHtml = () => `<div class="uiset" id="gfxSet"><div><label>🖥️ 그래픽</label><div class="seg">${segHtml(GFX_STEPS, GFX.lv, 'gfx')}</div></div><p class="muted">버벅이면 '보통' · '낮음'으로</p>
   <div class="gopt"><b>🎛️ 그래픽 상세</b>
   <label class="chk"><input type="checkbox" id="goShake" ${GOPT.shake ? 'checked' : ''}> 📳 화면 흔들림</label>
-  <label class="chk"><input type="checkbox" id="goNoP" ${GOPT.noP ? 'checked' : ''}> <span>🙅 다른 사람 안 눌리게<small class="muted" style="display:block;font-weight:500">켜면 마을에서 다른 사람을 눌러도 정보창이 안 떠요 (사람이 많을 때 바닥 · 건물 누르기 편하게)</small></span></label>
-  <label class="chk"><input type="checkbox" id="goLit" ${GOPT.lit ? 'checked' : ''}> <span>🌗 시간 변화 · 빛 효과 <b class="lit-tag">테스트</b><small class="muted" style="display:block;font-weight:500">마을에 아침 · 노을 · 밤과 그림자 · 건물 불빛이 생겨요 (현실 1시간 = 게임 하루, 아직 시험 중인 기능)</small></span></label>
+  <label class="chk"><input type="checkbox" id="goNoP" ${GOPT.noP ? 'checked' : ''}> <span>🙅 다른 사람 안 눌리게<small class="muted" style="display:block;font-weight:500">사람을 눌러도 정보창이 안 떠요</small></span></label>
+  <label class="chk"><input type="checkbox" id="goLit" ${GOPT.lit ? 'checked' : ''}> <span>🌗 시간 변화 · 빛 효과 <b class="lit-tag">테스트</b><small class="muted" style="display:block;font-weight:500">아침 · 노을 · 밤 · 그림자</small></span></label>
   ${me?.admin ? `<div class="lit-tool" id="litTool" ${GOPT.lit ? '' : 'hidden'}><label class="gorange">🕒 시간 미리보기 <input type="range" id="litFix" min="0" max="24" step="0.25" value="${LIT.fix ?? litHour()}"> <b id="litFixV">${litHM(LIT.fix ?? litHour())}${LIT.fix == null ? ' (지금)' : ''}</b></label> <button type="button" class="mini" id="litNow">지금 시간으로</button><div class="lit-fx">${LIT_FXN.map(([k, n]) => `<label><input type="checkbox" data-litfx="${k}" ${LIT.fx[k] ? 'checked' : ''}> ${n}</label>`).join('')}</div></div>` : ''}   <!-- 2026-12-14 사용자: 일반 유저는 켜기 · 끄기만 (시간 미리보기 · 효과별 켜고 끄기는 관리자만) -->
-  <label class="chk"><input type="checkbox" id="goExpSum" ${EXPSUM.on ? 'checked' : ''}> 🔢 경험치 요약 보기 <small class="muted">(1억부터 2.9억처럼)</small></label>
-  <label class="chk"><input type="checkbox" id="goFx" ${GOPT.fx ? 'checked' : ''}> <span>✨ 스킬 이펙트<small class="muted" style="display:block;font-weight:500">끄면 빛·연기·마법진 같은 스킬 효과가 안 보여요 (와일드헌터 늑대·요정은 보여요)</small></span></label>
+  <label class="chk"><input type="checkbox" id="goExpSum" ${EXPSUM.on ? 'checked' : ''}> 🔢 경험치 요약 보기 <small class="muted">(2.9억처럼)</small></label>
+  <label class="chk"><input type="checkbox" id="goFx" ${GOPT.fx ? 'checked' : ''}> <span>✨ 스킬 이펙트<small class="muted" style="display:block;font-weight:500">끄면 스킬 빛 · 연기가 안 보여요</small></span></label>
   <label class="gorange">🪟 UI 투명도 <input type="range" id="goUi" min="30" max="100" step="5" value="${GOPT.ui}"> <b id="goUiV">${GOPT.ui}%</b></label>
-  <label class="gorange">🔢 데미지 숫자 진하기 <input type="range" id="goDmg" min="15" max="100" step="5" value="${GOPT.dmg}"> <b id="goDmgV">${GOPT.dmg}%</b></label>
-  <p class="muted">UI 투명도: 캐릭터창·채팅·버튼 같은 화면 위 칸이 흐려져요. 마우스를 올리면 잠깐 진하게 보여요.</p></div></div>`;
+  <label class="gorange">🔢 데미지 숫자 진하기 <input type="range" id="goDmg" min="15" max="100" step="5" value="${GOPT.dmg}"> <b id="goDmgV">${GOPT.dmg}%</b></label></div></div>`;
 function wireGfxSet(el) {
   el.querySelector('#goShake')?.addEventListener('change', e => { GOPT.shake = e.target.checked; goptSave(); });
   el.querySelector('#goLit')?.addEventListener('change', e => { GOPT.lit = e.target.checked; goptSave(); if (GOPT.lit && !LIT_WARM.done) { toast('🌗 빛 효과 준비 중…'); litWarm().then(() => toast('🌗 빛 효과를 켰어요')); } const t = el.querySelector('#litTool'); if (t) t.hidden = !GOPT.lit; if (!GOPT.lit) LIT.fix = null; });   // 2026-12-13 🌗 빛 효과 (테스트)
@@ -23515,11 +23549,12 @@ function wireGfxSet(el) {
 const soundSetHtml = () => `<div class="sndset"><label>🔊 효과음 <input type="range" id="sndSfx" min="0" max="100" step="5" value="${Math.round(SND.sfx * 100)}"></label>
   <label>🎵 배경 음악 <input type="range" id="sndBgm" min="0" max="100" step="5" value="${Math.round(SND.bgm * 100)}"></label>
   <label class="chk"><input type="checkbox" id="sndMute" ${SND.mute ? 'checked' : ''}> 🔇 소리 모두 끄기</label>
-  ${'wakeLock' in navigator ? `<label class="chk"><input type="checkbox" id="wakeOn" ${WAKE.on ? 'checked' : ''}> 📱 화면 꺼짐 방지</label>` : ''}
+  <label class="chk"><input type="checkbox" id="sndMixOn" ${SND.mix ? 'checked' : ''}> <span>🎧 다른 앱 소리와 같이 듣기<small class="muted" style="display:block;font-weight:500">유튜브 창 모드가 안 멈춰요</small></span></label>
+  <label class="chk"><input type="checkbox" id="mgpOn" ${MGP.on ? 'checked' : ''}> <span>🎮 게임 모집 알람 팝업<small class="muted" style="display:block;font-weight:500">빙고 · 넘버 러시 · 점프 레이스 모집</small></span></label></div>`;
+const devSetHtml = () => `<div class="sndset dev">${'wakeLock' in navigator ? `<label class="chk"><input type="checkbox" id="wakeOn" ${WAKE.on ? 'checked' : ''}> 📱 화면 꺼짐 방지</label>` : ''}
   ${ROT.can ? `<label class="chk"><input type="checkbox" id="rotOn" ${ROT.on ? 'checked' : ''}> 🔒 화면 회전 잠금</label>` : ''}
-  ${navigator.maxTouchPoints > 0 ? `<label class="chk"><input type="checkbox" id="forceMOn" ${FORCE_M ? 'checked' : ''}> 📱 휴대폰 화면으로 보기 <small class="muted" style="display:block;font-size:11px;font-weight:600">세로인데 PC 화면으로 나오면 켜 주세요 · 화면 너비 ${innerWidth}${FORCE_M && innerWidth > 760 ? ' · 그래도 PC 화면이면 브라우저 메뉴(⋮)에서 「데스크톱 버전」을 꺼 주세요' : ''}</small></label>` : ''}
-  <label class="chk"><input type="checkbox" id="mgpOn" ${MGP.on ? 'checked' : ''}> <span>🎮 게임 모집 알람 팝업<small class="muted" style="display:block;font-weight:500">다른 사람이 미니 게임 센터에서 연 빙고 · 넘버 러시 · 점프 레이스 모집 창</small></span></label>
-  <label class="chk"><input type="checkbox" id="sndMixOn" ${SND.mix ? 'checked' : ''}> <span>🎧 다른 앱 소리와 같이 듣기<small class="muted" style="display:block;font-weight:500">유튜브 창 모드 등이 안 멈춰요 (배경 음악 음질은 조금 낮아져요)</small></span></label></div>${gfxSetHtml()}`;
+  ${navigator.maxTouchPoints > 0 ? `<label class="chk"><input type="checkbox" id="forceMOn" ${FORCE_M ? 'checked' : ''}> <span>📱 휴대폰 화면으로 보기<small class="muted" style="display:block;font-size:11px;font-weight:600">세로인데 PC 화면이면 켜기${FORCE_M && innerWidth > 760 ? ' · 그래도 안 되면 브라우저 「데스크톱 버전」 끄기' : ''}</small></span></label>` : ''}
+</div>`;
 // 2026-11-21 화면 꺼짐 방지 (사용자 요청: 휴대폰 크롬 앱이 화면이 꺼지면서 멈춤). 브라우저 Screen Wake Lock → 게임이 화면에 떠 있는 동안만, 다른 앱으로 가면 저절로 풀리고 돌아오면 다시 켬. 기본 켬, 이 기기에 기억 (localStorage cbt-wake)
 const WAKE = { on: (() => { try { return localStorage.getItem('cbt-wake') !== '0'; } catch { return true; } })(), lock: null, busy: false };
 async function wakeSync() {
