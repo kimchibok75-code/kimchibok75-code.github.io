@@ -138,15 +138,21 @@ export const ACC_TIER_MUL = { 1: .5, 2: .65, 3: .8, 4: .9, 5: 1 };
 export const ACC_TIER = { ring_copper: 1, neck_quartz: 1, ear_copper: 1, brace_wood: 1, ring_ruby: 2, ring_emerald: 2, ring_amber: 2, ring_tusk: 2, neck_sapphire: 3, ear_amethyst: 2,
   neck_canyon: 3, ear_ember: 3, brace_cobra: 3, brace_moon: 3, ring_diamond: 4, brace_clock: 4, neck_star: 4, ear_library: 5, ring_world: 4, neck_abyss: 5 };   /* 2026-12-14 생활형 상위 장신구 */
 export const ACC_TIER_K = id => ACC_TIER_MUL[ACC_TIER[id] || 1];
-export const ACC_COMBAT_W = 3;
+export const ACC_COMBAT_W = 6;
+// 2026-12-20 사용자: 테마 옵션이 더 잘 뜨게 (전투형 전투 옵션 약 64% → 80%, 생활형 생활 옵션 약 67% → 80%) · 균형형은 전투 · 생활이 반반으로 시작해 번갈아 섞임
+export const ACC_FOCUS_W = (focus, g) => focus === 'combat' ? (g === 'combat' ? ACC_COMBAT_W : 1) : focus === 'life' ? (g === 'life' ? 3 : 1) : focus === 'balanced' ? (g === 'combat' ? 1.6 : 1) : 1;
+// 2026-12-20 사용자: 높은 품질일수록 수치 바닥을 올림 (굴림 0~1을 바닥 ~ 1로) · 전설은 두 번 굴려 높은 쪽
+export const ACC_Q_FLOOR = { rough: 0, normal: 0, good: .08, great: .15, master: .25, legend: .4 };
 export function rollAcc(c, r, seed, k, odds = qualOdds(c, r)) {
   const R = rngOf(`${seed}|${k}`), A = ACC_BY[r.out], x = R(); let a = 0, q = odds.findLast(([, p]) => p > 0)?.[0] || 'normal';
   for (const [id, p] of odds) { a += p; if (x < a) { q = id; break; } }
   if (r.furn) return { q, o: [], fo: FURN_BY_HS[r.out] ? furnRollOpt(FURN_BY_HS[r.out], R) : undefined, b: recB(r), r: r.id };   // 가구: 품질 + 2026-11-30 랜덤 옵션 하나 (furnRollOpt)
-  const focus = r.hunt ? 'combat' : A.focus, pool = ACC_OPTS.map(o => [o, (o.fav === A.slot ? 1.5 : 1) * (focus !== 'balanced' && o.group === focus ? (focus === 'combat' ? ACC_COMBAT_W : 1.5) : 1)]), o = [];   /* 2026-12-16 민들래: 사냥형에 생활 옵션이 잘 뜸 (전투 7종 < 생활 11종이라 사냥형도 전투 48%) → 사냥형만 전투 가중치 1.5 → 3 */
+  const focus = r.hunt ? 'combat' : A.focus, pool = ACC_OPTS.map(o => [o, (o.fav === A.slot ? 1.5 : 1) * ACC_FOCUS_W(focus, o.group)]), o = [], leg = q === 'legend', fl = ACC_Q_FLOOR[q] || 0;   /* 2026-12-16 민들래: 사냥형에 생활 옵션이 잘 뜸 (전투 7종 < 생활 11종이라 사냥형도 전투 48%) → 사냥형만 전투 가중치 1.5 → 3 */
   for (let n = QUAL_BY[q].opts; n > 0 && pool.length; n--) {
-    const tot = pool.reduce((s, p) => s + p[1], 0); let y = R() * tot, i = 0; for (; i < pool.length - 1; i++) { y -= pool[i][1]; if (y < 0) break; }
-    const [[O]] = pool.splice(i, 1), q0 = R(), v = Math.round((O.min + q0 * (O.max - O.min)) * ACC_TIER_K(r.out) * 100) / 100; o.push({ k: O.id, v, z: Math.round(q0 * 1000) / 1000 });
+    const tot = pool.reduce((s, p) => s + p[1], 0), pick = () => { let y = R() * tot, i = 0; for (; i < pool.length - 1; i++) { y -= pool[i][1]; if (y < 0) break; } return i; };
+    let i = pick(); if (leg) { const j = pick(); if (pool[j][1] > pool[i][1]) i = j; }   /* 2026-12-20 사용자: 전설은 옵션도 두 번 뽑아 테마에 더 맞는 쪽 */
+    const [[O]] = pool.splice(i, 1), r0 = leg ? Math.max(R(), R()) : R(), q0 = fl + (1 - fl) * r0, v = Math.round((O.min + q0 * (O.max - O.min)) * ACC_TIER_K(r.out) * 100) / 100; o.push({ k: O.id, v, z: Math.round(q0 * 1000) / 1000 });
+    if (focus === 'balanced') for (const p of pool) if (p[0].group === O.group) p[1] *= .45;   /* 균형형: 방금 나온 쪽(전투/생활)은 다음에 덜 → 섞여 나옴 */
   }
   return { q, o, b: recB(r), r: r.id, v2: 1 };   /* 2026-12-16 ×2.5 범위로 굴린 장신구 표시 (accOptsOf가 다시 곱하지 않게) */
 }

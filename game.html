@@ -5214,7 +5214,7 @@ import { RAID_MULTI, RAID_MULTI_N, RAID_MULTI_GAP, RAID_STILL, RD_HEAT, LOOTDG, 
 import { sfx, bgm, bgmWarm, SND, sndSave, sndUnlock, sndMix, SFXG } from './assets/js/game-sound.js?v=__BUILD__';
 import { LSK_POOL, LSK_GRADE, LSK_MISSION, LM_NAME, lskMissionList, LSK_SRC, LSK_RARITY, lskShard, lskAchList, LIFE_ON, LIFE_SK, LIFE_GATHER, CRAFT_SK, GATHER_DAILY_MS, GA_BONUS, toolMatTxt, toolMats, toolsOf, LIFE_INFO, LIFE_SUM_MAX, LIFE_BUCKET, lifeState, LIFE2, MATS, MAT_BY, matQty, TOOLS, TOOL_KIND, toolTier, toolOf, toolNext, gatherSec, gatherAreaBonusText, nodeKind, nodeOdds, gatherWind, NODE_NAME, NODE_KINDS, toolLocked, LSK_PARTS, LSKINS, LSK_FX, lskOwn, lskOn, lskFx, DROPS, PEARL, gatherAreaReq, proOk, proTxt, PRO_GATE } from './assets/js/game-life.js?v=__BUILD__';
 import { LSK_BOX } from './assets/js/game-life-art.js?v=__BUILD__';
-import { ACC_TIER, ACC_TIER_MUL, ALBA, albaOk, albaRun, albaUnit, albaMore, PREP_ALBA, prepAlbaList } from './assets/js/game-craft.js?v=__BUILD__';
+import { ACC_TIER, ACC_TIER_MUL, ACC_FOCUS_W, ALBA, albaOk, albaRun, albaUnit, albaMore, PREP_ALBA, prepAlbaList } from './assets/js/game-craft.js?v=__BUILD__';
 import { furnFrac, FURN_LIFE as FURN_LIFE_H } from './assets/js/game-house.js?v=__BUILD__';
 import { accExtN, accExtDropP, accExtDropN, ACC_EXT_TOOL, ACC_EXT_MAT, evalOf, craftXp, QUALS, qtyMaxOf, RECIPES, REC_BY as REC_BY_C, ACC_BY as ACC_BY_C, QUAL_BY, CRAFT as CRAFT_C, FACS, LD_SEC, recB, recOpen, recSk, craftTimeMul, foodDexN, foodDexMax, foodDexSpd, FOOD_DEX, cookMoreP, CRAFT_OF, CRAFT_LV, qualOdds, cqView, cqCap, orderNeed, haveOf as cHave, salvageOf, accSlotN, accSlotCost, optText as accOptText, accV } from './assets/js/game-craft.js?v=__BUILD__';   // 2026-11-25 생활 4단계
 import { accSum, ACC_OPT, ACC_OPTS, accOptsOf, ACC_SLOTS, accCap, accCapMul, accSlotsOpen, FOOD_BY, FOOD_LIST, FOOD_MIN, foodOn, foodsOn, foodMin, FOOD_SLOTS, LURES, LURE_KINDS, lureOn, lureUseCheck, lureLeft, lureSt, lureName } from './assets/js/game-rules.js?v=__BUILD__';
@@ -22342,16 +22342,16 @@ function craftOddsShow(b, tab, r) {
   let body = '';
   if (tab === 'amake') {
     const A = r && ACC_BY_C[r.out], focus = r?.hunt ? 'combat' : A?.focus, K = ACC_TIER_MUL[ACC_TIER[r?.out] || 1] || 1;
-    const W = ACC_OPTS.map(o => [o, (o.fav === A?.slot ? 1.5 : 1) * (focus !== 'balanced' && o.group === focus ? 1.5 : 1)]), tot = W.reduce((a, x) => a + x[1], 0);
+    const W = ACC_OPTS.map(o => [o, (o.fav === A?.slot ? 1.5 : 1) * ACC_FOCUS_W(focus, o.group)]), tot = W.reduce((a, x) => a + x[1], 0);
     // 옵션이 한 번이라도 붙을 확률 (품질 확률 × 그 품질 옵션 수만큼 뽑기, 비복원) — 정확히 계산 (재귀)
-    const pAny = (n) => { const P = {}; const go = (left, pool, pr) => { if (!left || !pool.length) return; const t = pool.reduce((a, x) => a + x[1], 0); for (let i = 0; i < pool.length; i++) { const pi = pr * pool[i][1] / t, k = pool[i][0].id; P[k] = (P[k] || 0) + pi; if (left > 1) go(left - 1, pool.filter((_, j) => j !== i), pi); } }; go(n, W, 1); return P; };
+    const pAny = (n) => { const P = {}; const go = (left, pool, pr) => { if (!left || !pool.length) return; const t = pool.reduce((a, x) => a + x[1], 0); for (let i = 0; i < pool.length; i++) { const pi = pr * pool[i][1] / t, k = pool[i][0].id; P[k] = (P[k] || 0) + pi; if (left > 1) go(left - 1, pool.filter((_, j) => j !== i).map(x => focus === 'balanced' && x[0].group === pool[i][0].group ? [x[0], x[1] * .45] : x), pi); } }; go(n, W, 1); return P; };
     const any = {}; for (const [q, p] of QO) { const n = QUAL_BY[q].opts; if (!n || !p) continue; const P = n <= 4 ? pAny(n) : {}; for (const [k, v] of Object.entries(P)) any[k] = (any[k] || 0) + p * v; }
     const rows = W.slice().sort((a, b) => b[1] - a[1]).map(([o, w]) => `<tr${o.group === 'life' ? ' class="gm-lf"' : ''}><td>${o.n}</td><td class="num">${pc(w / tot)}</td><td class="num">${pc(any[o.id] || 0)}</td><td>+${fq(o.min * K)} ~ +${fq(o.max * K)}${o.unit}</td></tr>`).join('');
     body = r ? `<div class="bs-sec">${esc(r.n)} · ${SLOT_NM[A.slot]} · ${ACC_FOCUS[focus] || ''} · 옵션 수치 ×${K}</div>
       <div class="bs-sec">품질 <small>제작 레벨 60% + 재료 쪽 생활 레벨 40% · 전설은 제작 Lv.${CRAFT_LV.legendAt}부터</small></div><table class="ruletable"><tr><th>품질</th><th class="num">확률</th><th>옵션 수</th></tr>${qrow(q => `${QUAL_BY[q].opts}개`)}</table>
-      <div class="bs-sec">옵션 ${ACC_OPTS.length}가지 <small>같은 옵션은 한 장신구에 한 번만 · ${SLOT_NM[A.slot]}에 잘 나오는 것 ×1.5 · ${focus !== 'balanced' ? `${ACC_FOCUS[focus]} 옵션 ×1.5` : '균형형은 성향 가중 없음'}</small></div>
+      <div class="bs-sec">옵션 ${ACC_OPTS.length}가지 <small>${focus === 'balanced' ? '전투 · 생활 섞임' : `${ACC_FOCUS[focus]} 옵션 잘 나옴`} · 같은 옵션 한 번만</small></div>
       <table class="ruletable"><tr><th>옵션</th><th class="num">첫 옵션</th><th class="num">붙을 확률</th><th>한 줄 값</th></tr>${rows}</table>
-      <p class="muted">한 줄 값은 범위 안에서 고르게 나와요. 같은 옵션은 끼면 모두 더해져요 (상한 없음). 연두색 = 생활 옵션</p>` : '<p class="cf-hint">제작법을 먼저 골라 주세요</p>';
+      <p class="muted">높은 품질일수록 값이 높게 · 전설은 옵션 · 값을 두 번 굴려 좋은 쪽 · 연두색 = 생활 옵션</p>` : '<p class="cf-hint">제작법을 먼저 골라 주세요</p>';
     const all = RECIPES.filter(x => x.acc && x.bld === b.id).map(x => { const A2 = ACC_BY_C[x.out]; return `<tr><td>${esc(x.n)}</td><td>${SLOT_NM[A2.slot]}</td><td>${x.hunt ? '전투형 (사냥 소재)' : ACC_FOCUS[A2.focus] || ''}</td><td class="num">×${ACC_TIER_MUL[ACC_TIER[x.out] || 1]}</td></tr>`; }).join('');
     body += `<details class="rs-more"><summary>모든 장신구 성향 · 옵션 수치 ›</summary><table class="ruletable"><tr><th>장신구</th><th>부위</th><th>성향</th><th class="num">옵션 수치</th></tr>${all}</table></details>`;
   } else {
