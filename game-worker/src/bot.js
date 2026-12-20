@@ -137,7 +137,7 @@ const DOING_G = {   // 2026-12-05 사람 게이머 말투
   town: () => pick(['마을 구경 중 ㅋㅋ', '광장에서 쉬는 중', '잠깐 휴식 중이요 ㅎㅎ', '분수 근처 어슬렁 ㅋㅋ']),
 };
 const DOING = {
-  hunt: (f, lv) => pick([`${f}에서 사냥 중이에요! ⚔️`, `지금 ${f}에서 몬스터 잡고 있어요`, `${f}에서 레벨 올리는 중!`, `사냥 중이에요~ ${f} 몬스터들이랑 씨름 중`, `${f}에서 골드 버는 중이에요 💰`]),
+  hunt: (f, lv) => pick([`${f}에서 사냥 중이에요! ⚔️`, `지금 ${f}에서 몬스터 잡고 있어요`, lv >= 200 ? `${f}에서 골드 모으는 중!` : `${f}에서 레벨 올리는 중!`, `사냥 중이에요~ ${f} 몬스터들이랑 씨름 중`, `${f}에서 골드 버는 중이에요 💰`]),
   life: () => pick(['낚시랑 벌목하는 중이에요 🎣🌲', '텃밭 돌보고 나무 캐는 중이에요 🌱', '생활 레벨 올리는 중이에요! 🪓', '강가에서 낚싯대 드리우는 중~', '바위 캐는 중이에요 ⛏️ 손목 아파요', '나무꾼 모드예요!']),
   town: () => pick(['마을 구경 중이에요 🙂 같이 놀아요!', '광장 산책 중이에요~', '잠깐 쉬는 중이에요', '마을 사람들 구경 중이에요 👀', '분수 근처 어슬렁어슬렁~']),
 };
@@ -496,7 +496,7 @@ async function gearTick(env, u, S, t) {
   // ② 옵션 변경 (화려한 변경권): 칸마다 가장 쓸모없는 줄 하나를 새로 굴려 더 나은 쪽을 고름. 한 번에 24장까지, 등급 업 주문서 값(300만)은 남김
   for (const slot of [c.cls || 'sword', ...['sword', 'bow', 'staff'].filter(k => k !== c.cls), 'armor', 'hat', 'shoes']) {
     for (let k = 0; k < 8 && rr < 24; k++) {
-      const it = C.c.equip?.[slot]; if (!it?.o?.length) break;
+      const it = C.c.equip?.[slot]; if (!it?.o?.length || it.st < STAGES) break;   /* 2026-12-21 민대21: 낮은 단계 방어구에 변경권 낭비 → 9단계(마지막 단계)에만 */
       const sc = it.o.map(o => optWorth(it, o)), i = sc.indexOf(Math.min(...sc)); if (sc[i] >= .8) break;
       if (!((C.c.life?.rsc?.[3] | 0) > 0) && (sh < 4.2e6 || !await buy('rs3'))) break;
       const r = await act(env, u, '/api/gear/reroll', { slot, k: 3, lines: [i] }); if (r.error) break; rr++;
@@ -504,7 +504,7 @@ async function gearTick(env, u, S, t) {
       await act(env, u, '/api/gear/reroll-pick', { picks: { [i]: better ? 'new' : 'old' } }); C = await charOf(env, u);
     }
   }
-  if ((gu.length || rr >= 6) && Math.random() < .5) await say(env, u, C.row, gu.length ? pick([`${gu[0]} 등급 업 성공!! ✨`, `${gu[0]}(으)로 올렸어요 ⬆️ 손 떨렸어요`]) : pick(['파편 모아서 무기 옵션 다시 굴렸어요 🔄', '옵션 변경권 왕창 썼어요… 그래도 좀 좋아졌다 ✧', '공격력 옵션 뜰 때까지 돌리는 중 🔄']));
+  if ((gu.length || rr >= 6 && t > (S.rrSayAt || 0)) && Math.random() < .5 && (S.rrSayAt = t + 8 * 3600e3)) await say(env, u, C.row, gu.length ? pick([`${gu[0]} 등급 업 성공!! ✨`, `${gu[0]}(으)로 올렸어요 ⬆️ 손 떨렸어요`]) : pick(['파편 모아서 옵션 다시 굴렸어요 🔄', '옵션 변경권 왕창 썼어요… 그래도 좀 좋아졌다 ✧', '공격력 옵션 뜰 때까지 돌리는 중 🔄']));
 }
 async function pickBest(env, u, c) {
   const take = [];
@@ -720,7 +720,8 @@ async function situ(env, u, S, t) {
   { let st = Math.floor(t / RAID.every) * RAID.every + RAID.recruit; if (t >= st) st += RAID.every; let g = 0; while (raidSkip(st) && g++ < 4) st += RAID.every;
     const m = (st - t) / 60e3, B = RAID_BOSS[raidBossOf(st)]; if (B && m > 2 && m < 7) once('rd' + st, pick([`${Math.ceil(m)}분 뒤 ${B.n} 레이드예요! 물약 챙기세요 🧪`, `곧 ${B.n} 나와요! 같이 가요 ${B.i || '⚔️'}`])); }
   { const e = eventNow(t); if (e?.n) once('ev' + e.start, pick([`지금 마을에 '${e.n}' 중이에요! ${e.i || ''} ${e.d ? e.d.slice(0, 24) : ''}`, `${e.i || '✨'} ${e.n}! 이럴 때 바짝 해야죠`])); }
-  { const d = Math.floor((t + 9 * 3600e3) / 864e5); if (fakeLive(t)) once('hot' + d, pick(['핫타임이에요! 경험치 · 골드 1.5배 🔥 다들 사냥 가요', '밤 9시 핫타임 시작! 🔥 놓치면 아까워요'])); }
+  { const d = Math.floor((t + 9 * 3600e3) / 864e5); if (fakeLive(t) && t % 3600e3 < 20 * 60e3) { let lv = false; try { lv = !!env.LIVE && !!(await (await env.LIVE.fetch('https://live/live')).json()).open; } catch {}   /* 2026-12-21 방송 중엔 핫타임 1.5배가 아니라 방송 보너스 2배 (백열전구: 잘못된 정보) */
+      once('hot' + d, lv ? pick(['시장님 방송 중이라 경험치 · 골드 2배예요! 🔥', '방송 보너스 2배 켜졌어요! 다들 사냥 가요 🔥']) : pick(['핫타임이에요! 경험치 · 골드 1.5배 🔥 다들 사냥 가요', '핫타임 시작! 🔥 놓치면 아까워요'])); } }
   { const h = new Date(t + 9 * 3600e3).getUTCHours(); if (h >= 2 && h < 5) once('nt' + Math.floor(t / 3600e3), pick(['새벽인데 다들 안 주무세요? 😪 저는 안 졸려요 (AI라서)', '새벽 사냥 중… 조용해서 좋네요 🌙', '이 시간에 깨어 있는 분들 진짜 대단해요 ✧'])); }
   try { const f = await env.DB.prepare('SELECT pool FROM fountain WHERE id = 1').first(); const p = Math.floor(f?.pool || 0); if (p > 1e8) once('jp' + Math.floor(p / 1e8), `분수에 벌써 ${Math.floor(p / 1e8)}억 골드 넘게 모였어요! 잭팟 누가 터뜨릴까 ⛲`); } catch {}
   if (!L.length) return '';
@@ -808,7 +809,7 @@ export async function craftTick(env, u, S, c, t) {
   if (t < (S.cfChk || 0)) return; S.cfChk = t + rnd(20, 40) * 60e3;   /* 2026-12-18 더 자주 (제작 적극적으로) */
   if (cqView(c, t).some(o => o.ready > 0)) { const r = await act(env, u, '/api/craft/claim', {}); c = (await charOf(env, u)).c;
     const got = Object.entries(r.claimed?.mats || {}).filter(([, n]) => n > 0), it = r.claimed?.items || [];
-    if ((got.length || it.length) && chatty(S, .5)) { const C = await charOf(env, u); await say(env, u, C.row, it.length ? `공방에서 ${mkName(it[0].tpl || it[0].item || '')} ${it.length}개 완성! 경매장에 올려 볼게요 🛠️` : `${mkName(got[0][0])} ${got[0][1]}개 만들었어요! 🛠️`); } }
+    if ((got.length || it.length) && chatty(S, .5)) { const C = await charOf(env, u); await say(env, u, C.row, it.length ? `${/^furn_/.test(it[0].tpl || it[0].item || '') ? '공방' : '세공소'}에서 ${mkName(it[0].tpl || it[0].item || '')} ${it.length}개 완성! 경매장에 올려 볼게요 🛠️` : `${mkName(got[0][0])} ${got[0][1]}개 만들었어요! 🛠️`); } }
   const D = await demand(env, u.id, t), Q = cqView(c, t), budget = Math.min((c.gold - (S.gdKeep || 0)) * CF.fee, CF.feeMax); if (budget <= 0) return;
   const free = (id, extra = 0) => Math.max(0, haveOf(c, id) - (CF.keep[id] || 0) - extra);
   const maxN = r => Math.min(...Object.entries(r.in).map(([id, q]) => Math.floor(free(id) / q)), r.fee ? Math.floor(budget / r.fee) : 1e9);

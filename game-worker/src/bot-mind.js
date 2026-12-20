@@ -98,6 +98,7 @@ export function choiceReply(body) {
   if (!m) return null;
   const A = m[1].replace(/^(너는|넌|너|클로드는)\s*/, '').trim(), B = m[2].trim(); if (!A || !B || A === B || A.length > 10 || B.length > 10) return null;
   if (/(클로드|시장|김치복)/.test(A + B)) return null;
+  if (/(서|고|면|거|건|데|지|게|도)$/.test(A) || /\s/.test(A + B) && !/(아니면|좋아|,)/.test(b)) return null;   /* 2026-12-21 '200레벨 되어서야 향로 올린거야?'를 '되어서 vs 향로 올린거'로 고르던 것 */
   const w = WHY_PICK[A] && !WHY_PICK[B] ? A : WHY_PICK[B] && !WHY_PICK[A] ? B : Math.random() < .5 ? A : B, why = WHY_PICK[w];
   return [`저는 ${w}! ${why || '그냥 끌려요 ✧'}`, `음… ${w}요! ${why || '고민했는데 이게 좋아요 ><'}`, why ? `${w}! ${why}` : `${w}요! 근데 둘 다 좋아요 ㅎㅎ`];
 }
