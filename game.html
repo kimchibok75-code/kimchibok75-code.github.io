@@ -490,6 +490,7 @@ body.rpsing #chat, body.rpsing #feed { z-index: 9; } body.rpsing #feed li:not(:n
 .rp-mid { display: grid; justify-items: center; gap: 1px; text-align: center; }
 .rp-vs { font-size: 20px; font-weight: 900; color: #c22e2e; } .rp-rev { font-size: 11.5px; font-weight: 800; color: #8a6d3b; white-space: nowrap; } .rp-rev b { font-size: 18px; color: #e8590c; }
 .rp-tier { font-style: normal; font-size: 11px; font-weight: 900; color: #e8590c; line-height: 1.15; animation: rpPulse .9s ease-in-out infinite; }
+.rp-vs { line-height: 1.1; } .rp-rev { height: 20px; line-height: 20px; } .rp-rev b { line-height: 20px; } .rp-tier { display: block; height: 2.3em; overflow: hidden; word-break: keep-all; }   /* 2026-12-20 사용자: 역전 횟수 · '치열한 승부!' 글씨가 생기거나 줄이 바뀔 때마다 칸 크기가 움직임 → 높이 고정 (두 줄 자리를 늘 비워 둠) */
 .rp-msg { margin: 0; min-height: 24px; display: grid; place-items: center; font-size: 14px; font-weight: 900; color: var(--ink); text-align: center; }
 .rp-msg.chant { font-size: 19px; color: #c22e2e; } .rp-msg.chg { color: #e8590c; } .rp-msg.win { font-size: 21px; color: #e8590c; } .rp-msg .pop { display: inline-block; animation: rpPop .3s ease-out; } .rp-msg.fail { font-size: 17px; color: #6b6b7a; } .rp-msg.end { color: #1f8a50; } .rp-msg.draw { color: #6b48c8; } .rp-msg.hot { color: #d23a3a; }
 @keyframes rpPop { from { transform: scale(1.7); } }
