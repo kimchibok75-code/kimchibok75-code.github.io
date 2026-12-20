@@ -7,7 +7,7 @@ import { FACS, ALBA, albaOk, albaRun, albaMore, PREP_ALBA, prepAlbaList, QUALS, 
 import { ACC_SLOTS, accWorn, WEAR, WEAR_DAY, foodTake } from '../../assets/js/game-rules.js';
 import { FURN_BY, furnCheck, furnKeep, roomOf } from '../../assets/js/game-house.js';
 import { LIFE2, LIFE6, matAdd, lskTrack, prepOfItem, MAT_BY, LIFE_INFO, lifeGain } from '../../assets/js/game-life.js';
-import { LDISH_BY, LD_ING, ldKey, ldScore, ldRoll, gmEat, ldDishOf, LD_MEH_K } from '../../assets/js/game-legend.js';
+import { LDISH_BY, LD_ING, ldKey, ldScore, ldRoll, gmEat, ldDishOf, LD_MEH_K, LD_HIDDEN, ldHidden } from '../../assets/js/game-legend.js';
 import { isBigFish, FISH_BY, CROP_BY, petOk } from '../../assets/js/game-rules.js';
 import { FOOD_BY, FOOD_MIN, foodOn, foodsOn, foodMin, FOOD_SLOTS, foodCraftMul, LURES, lureUseCheck, lureActivate, foodBase } from '../../assets/js/game-rules.js';
 
@@ -401,9 +401,15 @@ function ldFinish(c, o, at) {
   return { id: d.id, combo: key, k: item.k, o: opt, s, fresh: fresh ? 1 : 0, meh: meh ? 1 : 0 };
 }
 // 먹기: 가진 전설 요리(k) 1개 → 옵션이 미식 스펙(life.gm)에 더해짐 (효과마다 상한). 먹은 횟수 cnt.ld_<조합>
+// 2026-12-20 사용자: 경매장 · 길드로 받은 숨겨진 레시피 요리도 먹으면 레시피 해금 + 이미 먹은 요리(cnt.ld_<조합>)도 도감에 (play()가 매번, 30개만 봄)
+export function ldLearn(c, at) {
+  const L = c.life; if (!L) return 0; const C = L.cnt || {}; let n = 0;
+  for (const k of LD_HIDDEN) if (C['ld_' + k] > 0 && !(L.ldr ||= {})[k]) { const d = ldDishOf(k); L.ldr[k] = [at, d.a, d.b, 'eat']; n++; }
+  return n;
+}
 export function ldEatH(c, b) {
   cook(); const A = Array.isArray(c.life.ldi) ? c.life.ldi : [], i = A.findIndex(x => +x.k === +b.k); if (i < 0) fail(400, '그 전설 요리가 없어요');
-  const x = A.splice(i, 1)[0], add = gmEat(c, x.o); cnt(c, 'ld_' + x.d); cnt(c, 'ldEat'); if ((x.o || []).some(o => +o?.[2] >= .9)) cnt(c, 'ldTop');   /* 2026-12-01 최상 등급 먹기 (칭호) */ const kt = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 16).replace('T', ' '); return { ldEat: { d: x.d, k: x.k, add, gm: c.life.gm }, log: ['ld-eat', `${kt} KST · ${ldDishOf(x.d)?.n || x.d} (${x.d}) #${x.k} · ${(x.o || []).map(o => o[0] + '+' + o[1]).join(', ')}`] };   // 2026-12-20 사용자: 먹은 날 · 시간 기록 (activity ld-eat)
+  const x = A.splice(i, 1)[0], add = gmEat(c, x.o); const learn = ldHidden(x.d) && !(c.life.ldr ||= {})[x.d]; if (learn) { const d = ldDishOf(x.d); c.life.ldr[x.d] = [Date.now(), d.a, d.b, 'eat']; } cnt(c, 'ld_' + x.d); cnt(c, 'ldEat'); if ((x.o || []).some(o => +o?.[2] >= .9)) cnt(c, 'ldTop');   /* 2026-12-01 최상 등급 먹기 (칭호) */ const kt = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 16).replace('T', ' '); return { ldEat: { d: x.d, k: x.k, add, gm: c.life.gm, ...(learn && { learn: 1 }) }, log: ['ld-eat', `${kt} KST · ${ldDishOf(x.d)?.n || x.d} (${x.d}) #${x.k} · ${(x.o || []).map(o => o[0] + '+' + o[1]).join(', ')}`] };   // 2026-12-20 사용자: 먹은 날 · 시간 기록 (activity ld-eat)
 }
 // 2026-11-25 7단계: 특수 미끼 · 특수 비료 켜기 (재료 가방에서 1개 → life.lure 칸에 횟수). 규칙은 game-rules.js LURES
 // 같은 것이면 횟수를 더하고, 다른 것이 켜져 있으면 replace: 1이 있어야 (409, 화면 확인창). 이미 최고 단계라 효과가 없는 기본형은 거절 (아이템을 안 씀)
