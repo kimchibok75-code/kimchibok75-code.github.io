@@ -386,7 +386,19 @@ export const EVENT_SHOP = { bingo: { coin: 'bgc', cost: 30, keys: ['bingom', 'jk
   { k: 'rs1', n: '허름한 옵션 변경권', img: 'rs1', cost: 10, rs: 1 },
   { k: 'rs2', n: '평범한 옵션 변경권', img: 'rs2', cost: 40, rs: 2 },
   { k: 'lbox', n: '랜덤 전리품 상자', emo: '🎁', cost: 10, lbox: 1 },
-  { k: 'pbox', n: '랜덤 가공품 상자', emo: '📦', cost: 10, pbox: 1 }] } };   // 2026-12-08 사용자: 공방 · 세공소 가공품 한 종류 (game-life PROC_BOX)   // 2026-12-02 사용자: 전리품 1종류 10개 (룰렛, 결과는 살 때 서버가 정함)   // 2026-11-24 사용자: 이벤트 코인 허름한 10 · 평범한 40
+  { k: 'pbox', n: '랜덤 가공품 상자', emo: '📦', cost: 10, pbox: 1 },
+  { k: 'lgfish', n: '전설 물고기 뽑기', emo: '🎣', cost: 30, lg: 'f' },
+  { k: 'lgcrop', n: '전설 작물 뽑기', emo: '🌾', cost: 30, lg: 'c' }] } };   // 2026-12-20 사용자: 이벤트 코인 30개로 전설 물고기 · 작물 하나 (확률 EV_LG)
+// 2026-12-20 전설 뽑기 확률 (%, 합 100): 싼 전설(150만쯤)이 대부분, 비쌀수록 드묾. 크기 · 무게는 그 물고기 · 작물 범위에서 고르게, 값은 기본 값(효과 없음)
+export const EV_LG = {
+  f: [['f26', 13], ['f27', 13], ['f64', 13], ['f28', 12], ['f65', 12], ['f29', 11], ['f30', 11], ['f66', 7], ['f31', 4], ['f67', 2.5], ['f32', .6], ['f68', .6], ['f69', .3]],
+  c: [['c49', 19.1], ['c35', 17], ['c36', 17], ['c37', 17], ['c50', 12], ['c38', 9], ['c51', 5], ['c39', 3], ['c40', .3], ['c61', .3], ['c62', .3]] };
+export function evLgRoll(t, r1 = Math.random(), r2 = Math.random()) {
+  const L = EV_LG[t === 'c' ? 'c' : 'f'], tot = L.reduce((a, x) => a + x[1], 0); let y = r1 * tot, id = L[0][0];
+  for (const [k, w] of L) { if ((y -= w) < 0) { id = k; break; } }
+  const D = (t === 'c' ? CROP_BY : FISH_BY)[id], v = Math.round(D.min + r2 * (D.max - D.min));
+  return { t: t === 'c' ? 'c' : 'f', id, v, p: t === 'c' ? cropPrice(D, v) : fishPrice(D, v) };
+}   // 2026-12-08 사용자: 공방 · 세공소 가공품 한 종류 (game-life PROC_BOX)   // 2026-12-02 사용자: 전리품 1종류 10개 (룰렛, 결과는 살 때 서버가 정함)   // 2026-11-24 사용자: 이벤트 코인 허름한 10 · 평범한 40
 // 쿠폰 효과: 저장 life.cpn = { exp: 끝나는 시각, gold: 끝나는 시각 }. 분수 버프와 따로라 같이 받음
 export const COUPONS = { exp: { n: '전체 경험치 1.5배 쿠폰', s: 'EXP ×1.5', img: 'ev-cexp', fx: { expP: 50 } }, gold: { n: '골드 1.5배 쿠폰', s: 'GOLD ×1.5', img: 'ev-cgold', fx: { goldP: 50 } },
   exp2: { n: '전체 경험치 2배 쿠폰', s: 'EXP ×2', img: 'ev-cexp2', fx: { expP: 100 } }, gold2: { n: '골드 2배 쿠폰', s: 'GOLD ×2', img: 'ev-cgold2', fx: { goldP: 100 } } };   // 2026-12-20 2배 쿠폰 = 무한의 탑 보상 (1.5배와 따로 겹침)

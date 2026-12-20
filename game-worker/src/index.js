@@ -6,7 +6,7 @@ import { PET, PET_BY, PET_AB, PET_ITEM, PET_NAME_MAX, petLooksFix, petAbLeft, pe
   GACHA, GACHA_TEN, gachaInfo, gachaCap, gachaKeep, enhNeed, SAUNA, MINDAE, STAR_NPC, rollGacha, itemPower, dismantle, GRADES, PRESETS, defaultPresets, totalPoints,
   fixLife, cntAdd, checkTitles, titleOf, FISH_SHOP, FISH_BY, FISH_BAG, FISH_STORE, CROP_STORE, FISH_COIN_GOLD, FISH_PRICE_MAX, FG_KEYS, CROP_BY, HOES, FERTS, FARM, farmPlots, rollCrop, isBigCrop, FARM_COIN_GOLD, GATHER, WORK, workSettle, HOUSE, WISH, rollWish, setWishTop, START, LV_CAP, TITLES, rollOpts, STAGES, maxSt,
   SKILLS, SK_RARE, SK_NEED, SK_MAX, skLv, SKILL_GACHA, skGachaInfo, rollSkill, skAllMax,
-  foodLots, offlineLife, offlineHuntAway, offlineAway, PRESET_CD, presetSkipCost, dayKey, dailyState, checkDaily, eventNow, wishCd, wishReadyAt, worldFx, VILLAGE, giveScore, VILLAGE_SCORE, liveGift, fxText, addExp, RAID, RAID_BOSS, raidReward, raidCrowd, raidDps, raidSet, autoSettle, lifeExp, RSK, rskCount, rskLv, HOUSE_TIERS, houseSettle, houseReset, houseResetView, EVENT_SHOP, PULL_NS, gachaCostN, skCostN, NPC_MAX, npcBlk, npcList, npcState, npcProg, npcActive, npcGold, npcExp, fishWait, fishCasts, progressRewardGold, progressRewardXp, npcRew, workRate } from '../../assets/js/game-rules.js';
+  foodLots, offlineLife, offlineHuntAway, offlineAway, PRESET_CD, presetSkipCost, dayKey, dailyState, checkDaily, eventNow, wishCd, wishReadyAt, worldFx, VILLAGE, giveScore, VILLAGE_SCORE, liveGift, fxText, addExp, RAID, RAID_BOSS, raidReward, raidCrowd, raidDps, raidSet, autoSettle, lifeExp, RSK, rskCount, rskLv, HOUSE_TIERS, houseSettle, houseReset, houseResetView, EVENT_SHOP, EV_LG, evLgRoll, PULL_NS, gachaCostN, skCostN, NPC_MAX, npcBlk, npcList, npcState, npcProg, npcActive, npcGold, npcExp, fishWait, fishCasts, progressRewardGold, progressRewardXp, npcRew, workRate } from '../../assets/js/game-rules.js';
 import { MIRROR_FROM, FOOD_BY, foodTake, GOLD_IN, GOLD_OUT, gearLvNeed, lureFish, lureCrop, lureSpend, lureOn, FISH_LIST, CROP_LIST, fishPrice, cropPrice } from '../../assets/js/game-rules.js';   // 2026-11-25 7단계 특수 미끼 · 특수 비료
 import { inGatherArea, gatherAreaTime, gatherAreaLeaveAll, gatherExtend } from './gather-area.js';
 import { isSolid, NODES, gatherNode, BACK, tileAt, WATER, waterIn, seaAt, shadowAt, FSHADOW, GATHER_AREAS, SUN_PLOTS } from '../../assets/js/game-map.js';
@@ -1771,7 +1771,11 @@ const GAME = {
     const S = EVENT_SHOP.bingo, k = String(b.k || ''), it = S.items.find(x => x.k === k);
     if (it) {   // 쓰는 물건: 사면 바로 효과
       const have = c.life[S.coin] || 0; if (have < it.cost) fail(400, `이벤트 코인이 ${it.cost - have}개 모자라요`);
+      const lgBag = it.lg && (it.lg === 'c' ? (c.life.farm.bag ||= []) : (c.life.fbag ||= [])); if (lgBag && lgBag.length >= (it.lg === 'c' ? FARM.bag : FISH_BAG)) fail(400, `${it.lg === 'c' ? '작물' : '물고기'} 가방이 꽉 찼어요`);
       c.life[S.coin] = have - it.cost; const r = { ev: k, log: ['event-buy', k] };
+      if (lgBag) { const P = b._lg ||= evLgRoll(it.lg), L = c.life;   // 2026-12-20 전설 뽑기 (결과는 사는 순간, 바로 가방에)
+        lgBag.push(it.lg === 'c' ? { k: L.farm.seq = (L.farm.seq || 0) + 1, id: P.id, g: P.v, p: P.p, at } : { k: L.fbk = (L.fbk || 0) + 1, id: P.id, len: P.v, p: P.p, at });
+        cntAdd(c, 'evLg'); r.lg = P; r.log = ['event-lg', `${P.id} ${P.v} ${P.p}`]; return r; }
       if (k === 'pouch') { r.gold = progressRewardGold(c, 'pouch'); c.gold += r.gold; cntAdd(c, 'eventG', r.gold); }
       else if (it.lbox) { const P = b._lb ||= lootBoxRoll(); r.lbox = { ...P, got: matAdd(c, P.k, P.n) ? P.n : 0 }; c.life.lbox = { at, k: P.k, n: P.n }; cntAdd(c, 'lbox'); r.log = ['event-lbox', `${P.k}×${P.n}`]; }   // 2026-12-02 결과는 사는 순간 정해지고 바로 가방에 (화면 룰렛은 보여 주기만)
       else if (it.pbox) { const P = b._pb ||= procBoxRoll(); r.pbox = { ...P, got: matAdd(c, P.k, P.n) ? P.n : 0 }; cntAdd(c, 'pbox'); r.log = ['event-pbox', `${P.k}×${P.n}`]; }   // 2026-12-08 랜덤 가공품 상자 (결과는 사는 순간)
