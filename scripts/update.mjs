@@ -29,8 +29,9 @@ async function feed(playlistId) {
 
 async function channelMeta(ch) {
   try {
-    const html = await get(`https://www.youtube.com/channel/${ch.channelId}`);
-    const subs = (html.match(/"metadataParts":\[\{"text":\{"content":"(구독자 [^"]+)"/) || html.match(/"(구독자 [0-9.,]+[만천]?명)"/) || [])[1] || null;
+    const html = await get(`https://www.youtube.com/channel/${ch.channelId}`, { headers: { 'accept-language': 'ko-KR,ko;q=0.9' } });
+    // 2026-12-21 유튜브 머리 칸이 '구독자 5만명 및 동영상 359개'(accessibilityLabel)로 바뀜. 예전 방식은 아래 추천 채널 숫자를 읽었음
+    const subs = (html.match(/"accessibilityLabel":"(구독자 [^"]+?) 및 동영상/) || html.match(/"metadataParts":\[\{"text":\{"content":"(구독자 [^"]+)"/) || [])[1] || null;
     const avatar = (html.match(/<meta property="og:image" content="([^"]+)"/) || [])[1] || null;
     const title = decodeXml((html.match(/<meta property="og:title" content="([^"]+)"/) || [])[1] || ch.name);
     return { subs, avatar, title };
