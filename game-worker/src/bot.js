@@ -20,6 +20,8 @@ import { mkValue } from '../../assets/js/game-market.js';
 import { eventNow, fakeLive, raidBossOf, raidSkip, GRADES, STAGES, optRange, SHARD_SHOP } from '../../assets/js/game-rules.js';
 import { meOf, personalLine, frLv, topicOf } from './bot-mind.js';   // 2026-12-15 친밀도 · 사람 맞춤
 
+// 2026-12-21 사용자: 클로드AI는 생활만 (사냥 · 레이드 안 감 — 만렙 확장 때 레벨 1등을 달리지 않게). 다시 사냥시키려면 false
+export const BOT_LIFE_ONLY = true;
 export const BOT = { nick: '클로드AI', tick: 30, hunt: [5, 8], life: [50, 65], town: [2, 4] };   /* 2026-12-16 사용자: 생활(마을 · 채집) 70% 넘게 → 레이드(30분마다 약 4분, 끝나면 하던 일 이어서)까지 넣은 30일 흉내에서 생활 73% · 사냥 10% · 구경 4% · 레이드 13% (예전 12-04 반반) */   // 분 단위 (사냥 · 생활 · 마을 구경)
 let D = null;   // index.js가 넣어 줌 (play · GAME · toChar · charInsert · saveLook · raidDO · heistDO · lookRow · toRooms)
 export const botSetup = d => { D = d; };
@@ -77,7 +79,7 @@ async function gaTick(env, u, S) {   // 한 차례(30초)에 20초쯤 채집. fa
 // 마을 방에 보이는 모습 (Town이 다른 사람과 같은 모양으로 보냄)
 async function show(env, u, row, S, extra = {}) {
   let L0 = {}; try { L0 = JSON.parse(row.life || '{}') || {}; } catch {}
-  const st = { gold: row.gold, cls: row.cls, ms: [row.s_str, row.s_dex, row.s_int, row.s_luk].map(x => +x || 0), eqs: (() => { let E = {}; try { E = JSON.parse(row.equip || '{}') || {}; } catch {} const w = ['sword', 'bow', 'staff'].map(k => E[k]).filter(Boolean), a = ['hat', 'armor', 'shoes'].map(k => E[k]).filter(Boolean), g = x => `${x.st}단계 ${GRADES[x.g]?.n || ''}`; return { w: w.map(g), a: a.map(g) }; })(), job: (L0.jc?.by?.[row.cls]) || (L0.jc?.job && JOBS[L0.jc.job]?.cls === row.cls ? L0.jc.job : ''), kw: L0.cnt?.['kw_' + row.cls] || 0, rod: L0.fish?.rod || 0, bait: L0.fish?.bait || 0, hoe: L0.farm?.hoe || 0, fert: L0.farm?.fert || 0, axe: Math.floor(L0.tool?.axe || 0), pick: Math.floor(L0.tool?.pick || 0), inc: L0.inc || 0, lx: Object.fromEntries(LIFE_SK.map(k => [k, lifeLv(L0.lx?.xp?.[k] || 0)])), lgf: L0.cnt?.legendFish || Object.keys(L0.cnt || {}).filter(k => k.startsWith('lf_')).reduce((a, k) => a + (L0.cnt[k] || 0), 0), ...(() => { let E = {}; try { E = JSON.parse(row.enh || '{}') || {}; } catch {} const v = ['sword', 'bow', 'staff', 'hat', 'armor', 'shoes'].map(k => +E[k] || 0), C = L0.cnt || {}; return { enh: v.reduce((x, y) => x + y, 0), enhM: Math.max(...v), kills: C.kills || 0, gachaG: (C.gachaG || 0) + (C.skgG || 0), enhG: C.enhG || 0, raid: C.raid || 0, fishN: C.fish || 0 }; })(), mk: S.mkN || [], cf: S.cfN || '', gd: S.gdPlan ? (guildItem(S.gdPlan.k)?.n || '') : '', next: ({ hunt: '생활하러 가요 🪓', life: '마을 구경하다 사냥 가요 ⚔️', town: '사냥 가요 ⚔️', raid: '레이드 끝나면 사냥 가요' })[S.mode] || '' };   /* 2026-12-15 '왜 저런 거 팔아 · 이제 뭐 할 거야'에 진짜로 */   /* 2026-12-09 '낚시 레벨 · 미끼 · 비료 · 도끼 몇이야'도 진짜로 (생활 장비 단계 · 생활 레벨 lx) */   /* 2026-12-07 '강화 얼마나 · 돈 어디 썼어 · 몇 마리 잡았어'도 진짜로 */   // 2026-12-05 '골드 얼마야 · 전직했어?'에 진짜로 대답 (Town bot-talk)
+  const st = { gold: row.gold, cls: row.cls, ms: [row.s_str, row.s_dex, row.s_int, row.s_luk].map(x => +x || 0), eqs: (() => { let E = {}; try { E = JSON.parse(row.equip || '{}') || {}; } catch {} const w = ['sword', 'bow', 'staff'].map(k => E[k]).filter(Boolean), a = ['hat', 'armor', 'shoes'].map(k => E[k]).filter(Boolean), g = x => `${x.st}단계 ${GRADES[x.g]?.n || ''}`; return { w: w.map(g), a: a.map(g) }; })(), job: (L0.jc?.by?.[row.cls]) || (L0.jc?.job && JOBS[L0.jc.job]?.cls === row.cls ? L0.jc.job : ''), kw: L0.cnt?.['kw_' + row.cls] || 0, rod: L0.fish?.rod || 0, bait: L0.fish?.bait || 0, hoe: L0.farm?.hoe || 0, fert: L0.farm?.fert || 0, axe: Math.floor(L0.tool?.axe || 0), pick: Math.floor(L0.tool?.pick || 0), inc: L0.inc || 0, lx: Object.fromEntries(LIFE_SK.map(k => [k, lifeLv(L0.lx?.xp?.[k] || 0)])), lgf: L0.cnt?.legendFish || Object.keys(L0.cnt || {}).filter(k => k.startsWith('lf_')).reduce((a, k) => a + (L0.cnt[k] || 0), 0), ...(() => { let E = {}; try { E = JSON.parse(row.enh || '{}') || {}; } catch {} const v = ['sword', 'bow', 'staff', 'hat', 'armor', 'shoes'].map(k => +E[k] || 0), C = L0.cnt || {}; return { enh: v.reduce((x, y) => x + y, 0), enhM: Math.max(...v), kills: C.kills || 0, gachaG: (C.gachaG || 0) + (C.skgG || 0), enhG: C.enhG || 0, raid: C.raid || 0, fishN: C.fish || 0 }; })(), mk: S.mkN || [], cf: S.cfN || '', gd: S.gdPlan ? (guildItem(S.gdPlan.k)?.n || '') : '', next: (BOT_LIFE_ONLY ? { hunt: '생활하러 가요 🪓', life: '마을 구경 좀 하다 또 생활해요 🌱', town: '다시 생활하러 가요 🪓' } : { hunt: '생활하러 가요 🪓', life: '마을 구경하다 사냥 가요 ⚔️', town: '사냥 가요 ⚔️', raid: '레이드 끝나면 사냥 가요' })[S.mode] || '' };   /* 2026-12-15 '왜 저런 거 팔아 · 이제 뭐 할 거야'에 진짜로 */   /* 2026-12-09 '낚시 레벨 · 미끼 · 비료 · 도끼 몇이야'도 진짜로 (생활 장비 단계 · 생활 레벨 lx) */   /* 2026-12-07 '강화 얼마나 · 돈 어디 썼어 · 몇 마리 잡았어'도 진짜로 */   // 2026-12-05 '골드 얼마야 · 전직했어?'에 진짜로 대답 (Town bot-talk)
   const a = { id: u.id, n: u.nick, adm: 0, look: D.lookRow(row), st, x: S.x, y: S.y, tx: S.tx ?? S.x, ty: S.ty ?? S.y, hunt: !!S.hide, au: S.au ? 1 : 0, sv: S.sv ? 1 : 0, sit: -1, room2: 0, doing: S.doing || '', fr: S.frIds || [], ...extra };   /* 2026-12-15 fr = 친한 사람 (마을에 오면 Town이 알려 줌) */
   await town(env, { op: 'set', a });
 }
@@ -173,7 +175,7 @@ export async function botTick(env, store) {
     } else { await store.put('s', S); return; }
   } else {
     const st = await (await D.raidDO(env).fetch('https://raid/state')).json().catch(() => ({}));
-    if (st.open && RAID_BOSS[st.boss] && C.c.life?.raidGot !== st.open && C.c.life?.rjoin !== st.open) {
+    if (!BOT_LIFE_ONLY && st.open && RAID_BOSS[st.boss] && C.c.life?.raidGot !== st.open && C.c.life?.rjoin !== st.open) {
       if (C.c.life?.sv) await act(env, u, '/api/saver', { on: 0 });
       if (C.c.hunt) await act(env, u, '/api/hunt/leave', {});
       const r = await act(env, u, '/api/raid/join', { start: st.open });
@@ -242,11 +244,12 @@ export async function botTick(env, store) {
   await pokeFriend(env, u, S, C.row, t, store);   // 2026-12-15 사용자: 친한 사람에게 가끔 먼저 말 걸기   // 2026-12-05 조용하면 뜸하게 (아무도 말 안 하면 혼잣말 안 함)
 
   // 4) 지금 할 일: 사냥 → 생활 → 마을 구경 → …
+  if (BOT_LIFE_ONLY && S.mode === 'hunt') S.until = 0;   // 사냥 중이었으면 바로 그만두고 생활로
   if (!S.mode || t > S.until) {
     await gaLeave(env, u, S);   // 2026-12-16 생활이 끝나면 채집 구역에서 나옴
     if (c.life?.sv) await act(env, u, '/api/saver', { on: 0 });
     if (c.hunt) await act(env, u, '/api/hunt/leave', {});
-    const next = S.forceNext || (S.mode === 'hunt' ? 'life' : S.mode === 'life' ? 'town' : 'hunt'), forced = !!S.forceNext; S.forceNext = '';   // 2026-12-15 '생활해 · 사냥 가'면 그 일 먼저
+    let next = S.forceNext || (S.mode === 'hunt' ? 'life' : S.mode === 'life' ? 'town' : 'hunt'); const forced = !!S.forceNext; S.forceNext = ''; if (BOT_LIFE_ONLY && next === 'hunt') next = 'life';   // 2026-12-15 '생활해 · 사냥 가'면 그 일 먼저
     S.mode = next; S.until = t + rnd(...BOT[next]) * 60e3; S.sv = 0; S.au = 0;
     const want = S.jobG && JOBS[S.jobG]?.cls;   // 2026-12-05 전직을 노리면 그 계열 무기로만 사냥 (처치 수 채우기)
     if (next === 'hunt' && want && c.cls !== want && !(S.clsHold > t)) { const r = await act(env, u, '/api/class', { cls: want }); if (!r.error) { await act(env, u, '/api/preset/use', { i: CLS_PRE[want] }); C = await charOf(env, u); if (chatty(S, .8)) await say(env, u, C.row, `${JOBS[S.jobG].n} 전직하려면 ${CLS_N[want]}로 몬스터를 잡아야 해요! ${JOBS[S.jobG].i || ''}`); } }

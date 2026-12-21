@@ -101,7 +101,13 @@ export function gmCritFix(l) { const g = l?.gm; if (g && g.crit > 0) { g.critD =
 // 2026-12-15 사용자: 미식 스펙 한계점 — 쌓인 값이 한계점을 넘는 몫은 먹을 때 3분의 1만 쌓임 (이미 쌓인 값은 그대로)
 export const GM_LIMIT = { atkP: 50, hpP: 50, defP: 50, bossP: 50, goldP: 50, expP: 50, critD: 50, spdP: 30, fishP: 50, farmP: 50, lucky: 2, lxAll: 50, fishSpd: 50, woodSpd: 50, mineSpd: 50, growSpd: 50, furnSpd: 50, accSpd: 50, cookSpd: 50, lootP: 50 };
 export const GM_OVER_K = 1 / 3;
-export const gmAddOf = (k, b, v) => { const L = GM_LIMIT[k]; if (!L || b + v <= L) return v; const under = Math.max(0, L - b); return under + (v - under) * GM_OVER_K; };
+export const GM_OVER2_K = 1 / 9;   // 2026-12-21 민들래 · 민대21 건의: 한계점의 2배를 넘으면 1/9 (끝없이 커지는 게 너무 셈)
+export const gmAddOf = (k, b, v) => {   // 쌓인 값 b에 이번 v를 더할 때 실제로 늘어나는 양: 한계점까지 그대로 → 2배까지 1/3 → 그 위 1/9
+  const L = GM_LIMIT[k]; if (!L || b + v <= L) return v;
+  let out = Math.max(0, L - b), left = v - out, x = Math.max(b, L);   // left = 한계점 위로 넘친 원래 양
+  if (x < 2 * L) { const room = (2 * L - x) / GM_OVER_K, use = Math.min(left, room); out += use * GM_OVER_K; left -= use; x += use * GM_OVER_K; }
+  return out + left * GM_OVER2_K;
+};
 export function gmEat(c, o) { const g = c.life.gm ||= {}, add = {}; for (const [k, v] of (o || []).map(gmNorm)) if (GOURMET[k]) { const b = g[k] || 0, nv = b + gmAddOf(k, b, v); g[k] = Math.round(nv * 1000) / 1000; add[k] = Math.round((nv - b) * 1000) / 1000; } return add; }
 
 const ADD = {

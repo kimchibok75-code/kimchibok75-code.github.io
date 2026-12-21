@@ -43,7 +43,7 @@ import { Heist } from './heist.js';   // 2026-11-26 💰 분수 도둑 사건
 export { Heist };
 import { CLAUDE_OPEN, claudeOn, claudeSet } from './claude-npc.js';   // 2026-11-25
 import { raidDerive, raidExpPure, raidGold, raidRankMul, RAID as RAID_R, setJobSale, jobSaleOn, WOLF_PET, SKIN_PRESET, JOB_OPEN, JOBS, JOB_REQ, JOB_SK, jobCost, jobPickCost, jobHad, jobOf, jobOfCls, jobKills, jobSkHas, jobSkReq, jobFix, kwNeedAsk, kwSplit, CLASSES as KW_CLS, gdgDerive } from '../../assets/js/game-rules.js';   // 2026-11-23 전직 · 황금 던전 버프 빼기
-import { bingoAutoAt, nrCoins, NR, pubCoin, MINI_PUB, RPS } from '../../assets/js/game-rules.js';
+import { bingoAutoAt, nrCoins, NR, pubCoin, MINI_PUB, RPS, rpsKo } from '../../assets/js/game-rules.js';
 import { MW_PARTS, MW_KEY, MW_SKIN, mwLines, mwTier, mwRoll } from '../../assets/js/game-rules.js';   // 2026-12-04 거울 마녀 스킨   // 2026-12-02 빙고 레이스 자동
 import { fishGear, farmGear, gTier, GEAR_LV, repriceLife } from '../../assets/js/game-rules.js';   // 2026-11-29 생활 수입 개편
 import { GP, gpOf, gpSnap, giveExp, JUMP_COIN, NPC_DELIV, HEIST, GRADE_UP, gradeNext, OPT_N, rollOneOpt, SHARD_BACK, shardBackOf, shardOf, SHARD_SHOP, ITEM_NM_MAX, enhSum, RSCROLL, INV_MAX, INV_CAP, invKind, invRoom, INV_NM, rerollOpts, JACK, JACK_ON, GDG_LOCK, bingoCoins, HALL_FUND, wishCost, WISH_PICK, WISH_BLESS, WISH_N, WISH_BUFF_MIN, wishBuff, HUNT_TIX, GOLD_DG, gdgCap, gdgSweep, gdgTix } from '../../assets/js/game-rules.js';
@@ -1392,11 +1392,11 @@ const GAME = {
   async '/api/rps/claim'(c, b, at, out, env, user) {
     const start = Number(b.start); if (c.life.rpsGot === start) fail(400, '이미 보상을 받았어요');
     const res = await rpsDO(env).fetch(`https://rps/result?start=${start}&uid=${user.id}`), j = await res.json(); if (!res.ok) fail(400, j.error || '기록이 없어요');
-    const ok = j.tot > 0 && j.dir >= j.tot, rank = Math.max(0, j.place | 0), ko = ok && rank > 2 && j.by && j.by === j.win ? RPS.koBonus : 0, coin = ok ? (j.pub ? pubCoin(rank, j.n) : nrCoins(rank)) + ko : 0;   /* 2026-12-19 나를 이긴 사람이 우승 = 보너스 (결승에서 진 준우승은 빼기 — 우승자와 같은 코인이 됐음) */
+    const ok = j.tot > 0 && j.dir >= j.tot, rank = Math.max(0, j.place | 0), ko = ok && rank > 2 && j.by && j.by === j.win ? rpsKo(j.n, j.pub) : 0, wc = ok && j.pub ? RPS.winC * (j.mw | 0) : 0, coin = ok ? (j.pub ? pubCoin(rank, j.n) : nrCoins(rank)) + wc + ko : 0;   /* 2026-12-21 이긴 경기마다 +winC (누구나 연 판) */   /* 2026-12-19 나를 이긴 사람이 우승 = 보너스 (결승에서 진 준우승은 빼기 — 우승자와 같은 코인이 됐음) */
     c.life.bgc = Math.max(0, (c.life.bgc | 0) + coin); c.life.rpsGot = start;
     cntAdd(c, 'rpsPlay'); if (rank === 1) cntAdd(c, 'rpsWin'); if (rank && rank <= 3) cntAdd(c, 'rpsTop3'); if (j.mw) cntAdd(c, 'rpsMw', j.mw | 0);
     const cn = c.life.cnt; cn.rpsRev = Math.max(cn.rpsRev || 0, j.rev | 0);
-    return { rps: { pub: j.pub ? 1 : 0, rank, coin, ok, ko, koN: ko ? j.byN : '', dir: j.dir, tot: j.tot, n: j.n, mw: j.mw, rev: j.rev, have: c.life.bgc, plays: cn.rpsPlay || 0, wins: cn.rpsWin || 0, list: j.list || [] }, log: ['rps', `${rank}위`],
+    return { rps: { pub: j.pub ? 1 : 0, rank, coin, ok, ko, wc, koN: ko ? j.byN : '', dir: j.dir, tot: j.tot, n: j.n, mw: j.mw, rev: j.rev, have: c.life.bgc, plays: cn.rpsPlay || 0, wins: cn.rpsWin || 0, list: j.list || [] }, log: ['rps', `${rank}위`],
       chron: rank === 1 && j.n > 1 ? ['rps', `역전! 가위바위보 우승! (${j.n}명 중)`] : null };
   },
   async '/api/nrush/join'(c, b, at, out, env, user) {   // 2026-12-11 🔢 넘버 러시 신청 (빙고처럼 신청만, 시작하면 화면이 데려감)

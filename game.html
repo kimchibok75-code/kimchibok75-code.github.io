@@ -1912,12 +1912,14 @@ button.chip { cursor: pointer; font: inherit; font-weight: 700; }
 /* 휴대폰 점프·공격 버튼 (2026-11-19): 오른쪽 아래, 아래 창 바로 위 (--padb = 아래 창 높이, padPos가 맞춤) */
 .ap-sit { align-self: flex-end; width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--ink); background: rgba(251,252,247,.96); color: var(--ink); font-size: 18px; display: grid; place-items: center; line-height: 1; padding: 0; } .ap-sit small { font-size: 9px; margin-top: -2px; } body.hunting .ap-sit, body.raiding .ap-sit, body.jumping .ap-sit, body.jacking .ap-sit, body:has(#saPanel:not([hidden])) .ap-sit { display: none !important; }   /* 2026-12-02 마을에서만 */
 .actpad .ap-sit { position: absolute; right: 42px; bottom: 84px; }   /* 2026-12-02 사용자: 앉기 버튼은 공격 버튼 위 (점프 오른쪽) */
+.actpad button { -webkit-touch-callout: none; }   /* 2026-12-21 민들래: 휴대폰에서 점프 버튼을 길게 누르면 꾹 누르기 메뉴가 끼어들지 않게 */
 .actpad { display: none; position: fixed; right: 12px; bottom: calc(var(--padb, 130px) + 12px); z-index: 6; align-items: flex-end; gap: 10px; touch-action: none; user-select: none; -webkit-user-select: none; }
 /* 2026-11-28 사용자: 태블릿 · 휴대폰 점프 레이스는 이동 · 점프 버튼과 왼쪽 위 나가기만 */
 .jp-out { display: none; }
 @media (hover: none), (pointer: coarse) {
-  body.jumping #stage > :not(#map):not(#jpOut), body.jumping #panel, body.jumping #jpRank, body.jumping #toast, body.jumping .itip-pop { display: none !important; }
+  body.jumping #stage > :not(#map):not(#jpOut):not(#jpChat):not(#chat), body.jumping:not(.jpchat) #chat, body.jumping #panel, body.jumping #jpRank, body.jumping #toast, body.jumping .itip-pop { display: none !important; }
   body.jumping .jp-out { display: inline-flex; align-items: center; gap: 6px; position: absolute; z-index: 30; left: calc(10px + env(safe-area-inset-left, 0px)); top: calc(10px + env(safe-area-inset-top, 0px)); min-height: 44px; padding: 0 16px; border: 2px solid rgba(255,255,255,.85); border-radius: 999px; background: rgba(31,42,58,.72); color: #fff; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; }
+  body.jumping .jp-chat { left: auto; right: calc(10px + env(safe-area-inset-right, 0px)); } body.jumping.jpchat .jp-chat { background: rgba(46,120,220,.85); } body.jumping.jpchat:not(.modal-open) .actpad { display: none !important; }   /* 2026-12-21 민들래 · 백열전구: 휴대폰 점프 레이스에서도 채팅 */
   body.jumping #stage { grid-column: 1 / -1; }   /* 2026-11-28 태블릿 제보: 캐릭터창을 숨기면 지도가 왼쪽 300px 칸에만 그려졌음 → 화면 전체로 */
   body.jumping:not(.modal-open) .actpad { display: flex !important; } body.jumping .actpad .ap-atk, body.jumping .actpad .ap-use { display: none !important; }
 }
@@ -5075,7 +5077,7 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
 
   <main class="stage" id="stage">
     <canvas id="map" aria-label="치복 온라인 지도. 바닥을 누르면 걸어가고, 건물을 누르면 바로 이용해요."></canvas>
-    <button type="button" class="jp-out" id="jpOut" aria-label="점프 레이스 나가기">🚪 나가기</button>
+    <button type="button" class="jp-out" id="jpOut" aria-label="점프 레이스 나가기">🚪 나가기</button><button type="button" class="jp-out jp-chat" id="jpChat" aria-label="채팅">💬 채팅</button>
     <div class="hud">
       <span class="chip" id="placeChip">📍 광장</span>
       <span class="chip hide-m" id="onlineChip">👥 23명</span>
@@ -5785,7 +5787,7 @@ function drawChar(ctx, x, y, c, t = 0, scale = 1) {
   const su = c.suit && c.suit !== 'base' ? suitParts(c.suit, bob, hy) : null;   /* 2026-12-20 백열전구 건의: suit 'base' = 갑옷 대신 기본 옷 */   // 의상 스킨 (갑옷 그림 대신)
   if (su) P.push(...su.back);
   // 다리 + 신발
-  const shoeC = eq.shoes ? (su && suitShoe(c.suit)) || SHOE_C[eq.shoes.st - 1] : null;
+  const shoeC = c.suit === 'base' ? '#5b3c26' : eq.shoes ? (su && suitShoe(c.suit)) || SHOE_C[eq.shoes.st - 1] : null;   /* 2026-12-21 백열전구: 기본 옷이면 신발도 기본 (갑옷 장화 안 그림) */
   const legC = c.suit === 'sauna' ? '#e8813a' : '#3a4456';   // 2026-11-28 사우나 옷은 바지도 주황
   for (const [lx, w] of [[-6, walk * 1.2], [1, -walk * 1.2]]) {
     if (sit && c.sitSide) {   // 2026-11-28 사우나 옆 의자: 다리를 옆(바라보는 쪽)으로 뻗음
@@ -5805,7 +5807,7 @@ function drawChar(ctx, x, y, c, t = 0, scale = 1) {
       continue;
     }
     P.push({ path: R(lx, -8 + w, 5, 8, 2.5), c: legC });
-    const bn = shoeC && !su && a7(lx < 0 ? 'shoeL' : 'shoeR', eq.shoes.st);
+    const bn = shoeC && !su && c.suit !== 'base' && a7(lx < 0 ? 'shoeL' : 'shoeR', eq.shoes.st);
     if (bn) P.push(boot7(bn, lx + 2.5, 1.2 + w));
     else if (shoeC) P.push({ path: R(lx - 1, -4 + w, 7, 4.6, [1.5, 2.5, 2.3, 2.3]), c: shoeC });
   }
@@ -6287,7 +6289,8 @@ function imgAlive(im) {
     for (const [fx, fy] of [[.5, .5], [.3, .7], [.7, .3]]) { q.drawImage(im, Math.floor(im.width * fx), Math.floor(im.height * fy), 1, 1, 0, 0, 1, 1); if (q.getImageData(0, 0, 1, 1).data[3]) return true; } return false; } catch { return false; }
 }
 function groundCheck() {
-  if (grFix) return; if (ground && imgAlive(ground)) return;
+  if (grFix || RDX() || HT) return;   /* 2026-12-21 오류 기록: 레이드 중 PC에서 '바닥 그림 없음' 15번 = 마을 바닥은 안 보이는데 레이드 도중 다시 그려 렉만 생김 → 마을로 돌아온 뒤 확인 (5초마다 · 돌아오면 바로) */
+  if (ground && imgAlive(ground)) return;
   if (Date.now() - (groundCheck.at || 0) < 2000) return; groundCheck.at = Date.now();
   if (!groundCheck.sent) { groundCheck.sent = 1; errSend(new Error(`바닥 그림 없음 (${ground ? '비었음' : '없음'} · K ${groundK} · ${PHONE ? '휴대폰' : 'PC'})`)); }   // 2026-12-16 오류 기록으로 얼마나 자주인지 봄
   grFix = (async () => { const keep = GK; let last = ''; try {
@@ -8906,6 +8909,9 @@ function raidWatch() {
 // 2026-11-21 레이드 알림 안전망: 30분 타이머 하나만 믿으면 컴퓨터가 잠깐 잠들거나(절전) · 탭이 숨겨져 타이머가 밀리거나 · 그 순간 요청이 실패하면 그 레이드 알림이 안 왔음
 // → 15초마다 내 시계로 '지금 모집 중인가'만 보고, 아직 못 물어봤으면 서버에 물어봄 (모집 시간이 아니면 요청 안 함). 화면 보호기 중에도 돎
 const RDX = () => !!RD && !RD.sa;   // 2026-11-28 사우나가 아닌 다른 화면(레이드 · 빙고 등)에 있음
+// 2026-12-21 민들래 제보: 역전 가위바위보를 연 사람만 경기장에 못 들어감 = 모집이 끝난 뒤 1.5초에 한 번만 물어봐서 (시계가 조금 어긋나거나 요청이 실패하면 그대로 끝)
+//   → 신청한 판이 남아 있는 동안 몇 번 더 물어봄 (들어가거나 · 끝나서 지워지면 멈춤)
+function miniRetry(check, mine) { const m = mine(); for (const ms of [1500, 4000, 8000, 14000, 25000]) setTimeout(() => { if (!RDX() && m && mine() === m) check(); }, ms); }
 function raidMiss() { const t = srvNow(), st = raidSlotStart(t); if (!raidSkip(st) && !RDX() && token && t < st - 3000 && RAIDQ.asked !== st && Date.now() - (RAIDQ.ckAt || 0) > 10e3) { RAIDQ.ckAt = Date.now(); raidCheck(); } }
 setInterval(raidMiss, 15e3);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(raidMiss, 800); });
@@ -9034,7 +9040,7 @@ setInterval(() => {
 }, 500);
 // 이미 지나간 보스 공격은 맞은 것으로 치지 않음 (늦게 들어오거나 시작 시각 · 보스가 바뀔 때)
 function raidSkipPast() { if (!RD?.pat) return; const e = (srvNow() - RD.start) / 1000 + .3; RD.pat.forEach((p, i) => { if (p.at <= e) RD.hits.add(i); }); }
-function enterRaid(start, boss) {
+function enterRaid(start, boss) { hsReshowSoon();
   survYield();
   if (RD?.sa) saYield();   // 2026-11-28 사우나에서 바로 들어가는 경우 (새로 고침 뒤 진행 중인 레이드 등)
   { const a = $('#raidAuto'); a.checked = true; $('#raidAutoL').hidden = false; document.body.classList.remove('raid-man'); }   // 2026-11-26 사용자: 들어갈 때는 늘 자동 전투
@@ -9441,7 +9447,7 @@ async function leaveRaid() {
   exitRaid(); try { localStorage.removeItem('cbt-raid'); } catch {}
   toast('🚪 레이드에서 나왔어요');
 }
-$('#raidOut').onclick = leaveRaid; $('#jpOut').onclick = leaveRaid;
+$('#raidOut').onclick = leaveRaid; $('#jpOut').onclick = leaveRaid; $('#jpChat').onclick = () => { const on = document.body.classList.toggle('jpchat'), c = $('#chat'); c.classList.toggle('expanded', on); if (on) setTimeout(() => $('#chatIn')?.focus(), 50); else document.activeElement?.blur?.(); };
 // 2026-11-22 개발자 기능: 레이드 모집을 건너뛰고 3초 뒤 보스 등장 (테스트 계정만, 나가기 옆)
 $('#raidNow').onclick = async () => {
   if (!RD || RD.bg || RD.gd || RD.jk || RD.jp || !DEVB() || srvNow() >= RD.start) return;
@@ -9481,6 +9487,7 @@ function exitRaid() {
   let back = -1; try { back = +(localStorage.getItem('cbt-raidback') ?? -1); localStorage.removeItem('cbt-raidback'); } catch {}
   if (FIELDS[back]) setTimeout(() => huntBack(back), 700);
   gatherBackAfterRaid();
+  setTimeout(groundCheck, 50);   // 2026-12-21 마을 바닥이 비었으면 바로 다시 그림
   setTimeout(miniRecheck, 1500);   // 2026-12-20 다녀온 동안 열린 미니 게임 모집
   if (S.saYield) S.saYield = false; else if (saWant()) setTimeout(saResume, 900);   // 2026-11-28 사우나에서 불려 갔으면 다시 사우나로
 }
@@ -9627,7 +9634,7 @@ function bgChip() {
   const c = $('#bgChip'), start = BGQ.open, l = start ? Math.ceil((start - srvNow()) / 1000) : 0, mine = !!start && bgMine() === start;
   const on = start && l > 0 && !RDX();
   ttlMark(BG_TTL, on && !mine);
-  if (start && l <= 0 && !RD) { BGQ.open = 0; if (mine) { if (BGQ.pub) setTimeout(bgCheck, 1500); else enterBingo(start); } }   // 누가 연 것은 5명이 찼는지 서버에 물어본 뒤 (모자라면 취소)
+  if (start && l <= 0 && !RD) { BGQ.open = 0; if (mine) { if (BGQ.pub) miniRetry(bgCheck, bgMine); else enterBingo(start); } }   // 누가 연 것은 5명이 찼는지 서버에 물어본 뒤 (모자라면 취소)
   if (!on) { c.hidden = true; return; }
   const tm = `${Math.floor(l / 60)}:${String(l % 60).padStart(2, '0')}`;
   const sig = `${l}|${BGQ.joined}|${mine}|${BGQ.pub}`; if (c.hidden || c.dataset.sig !== sig) { c.dataset.sig = sig; c.innerHTML = BGQ.pub ? `빙고 레이스 <b>${tm}</b> · ${BGQ.joined}/${MINI_PUB.min}명 · ${mine ? '참가 완료' : '<u>눌러서 참가</u>'}` : `빙고 레이스 <b>${tm}</b> · ${mine ? '참여 완료' : BGQ.joined + '명'}`; } c.hidden = false;
@@ -9646,7 +9653,7 @@ async function bgJoin(start) {
     closeModal(); toast(HT?.ld ? '✅ 빙고 레이스 참여 신청! 던전은 계속하고, 시작하면 던전을 멈춰 두고 가요 (끝나면 남은 시간 그대로 이어서)' : HT ? '✅ 빙고 레이스 참여 신청! 사냥은 계속하고, 시작하면 빙고 레이스 맵으로 가요' : '✅ 빙고 레이스 참여 신청! 모집이 끝나면 빙고 레이스 맵으로 가요'); bgChip();
   } catch (x) { toastErr(x); } finally { BGQ.busy = false; }
 }
-async function enterBingo(start) {
+async function enterBingo(start) { hsReshowSoon();
   survYield(); if (SV.on) svWake();   /* 2026-12-08 채집 구역 보호기가 빙고 화면을 덮지 않게 */
   if (RD?.sa) saYield();
   if (RD) return;
@@ -9948,7 +9955,7 @@ function nrSheet() {
 function nrChip() {
   const c = $('#nrChip'), start = NRQ.open, l = start ? Math.ceil(((NRQ.at || start) - srvNow()) / 1000) : 0, mine = !!start && nrMine() === start, on = start && l > 0 && !RDX();
   ttlMark(NR_TTL, on && !mine);
-  if (start && l <= 0 && !RD) { NRQ.open = 0; if (mine) { if (NRQ.pub) setTimeout(nrCheck, 1500); else enterNr(start); } }
+  if (start && l <= 0 && !RD) { NRQ.open = 0; if (mine) { if (NRQ.pub) miniRetry(nrCheck, nrMine); else enterNr(start); } }
   if (!on) { c.hidden = true; return; }
   const tm = `${Math.floor(l / 60)}:${String(l % 60).padStart(2, '0')}`;
   const sig = `${l}|${NRQ.joined}|${mine}|${NRQ.pub}`; if (c.hidden || c.dataset.sig !== sig) { c.dataset.sig = sig; c.innerHTML = NRQ.pub ? `넘버 러시 <b>${tm}</b> · ${NRQ.joined}/${MINI_PUB.min}명 · ${mine ? '참가 완료' : '<u>눌러서 참가</u>'}` : `넘버 러시 <b>${tm}</b> · ${mine ? '참여 완료' : NRQ.joined + '명'}`; } c.hidden = false;
@@ -9961,7 +9968,7 @@ async function nrJoin(start) {
   try { const j = await api('/api/nrush/join', { start }); took(j); jobQuitMsg(j.jobQuit); NRQ.joined = j.nrush?.n || NRQ.joined; nrSetMine(start); closeModal(); toast('✅ 넘버 러시 참여 신청! 시작하면 넘버 러시 맵으로 가요'); nrChip(); }
   catch (x) { toastErr(x); } finally { NRQ.busy = false; }
 }
-async function enterNr(start) {
+async function enterNr(start) { hsReshowSoon();
   survYield(); if (SV.on) svWake();
   if (RD?.sa) saYield();
   if (RD) return;
@@ -10343,7 +10350,7 @@ function rpSheet() {
     tag: '끝날 때까지 끝난 게 아니다! 1대1 토너먼트',
     body: `<div class="rq-hero"><div class="rq-time"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16" class="bg"/><circle cx="18" cy="18" r="16" class="fg" id="rpRing" stroke-dasharray="${ring(left())}"/></svg><b id="rpLeft">${left()}</b><small>초 남음</small></div>
         <div class="rq-who"><b id="rpJoined">${RPQ.joined}명</b><span>참여 중</span><em>${mine ? '✅ 참여 신청 완료! 모집이 끝나면 경기장으로 가요' : '토너먼트로 끝까지 살아남기!'}</em></div></div>
-      <div class="rq-rew">${RPQ.pub ? `<span>🟡<b>우승 = 참가자 수 × 2 · 꼴찌 2개</b><small>${MINI_PUB.min}명 이상이면 시작해요 (지금 ${RPQ.joined}명)</small></span>` : '<span>🟡<b>우승 50 · 준우승 40 · 4강 30개</b><small>8강 15 · 16강 7 · 그 밑 5개</small></span>'}</div>
+      <div class="rq-rew">${RPQ.pub ? `<span>🟡<b>우승 = 참가자 수 × 2 · 꼴찌 2개 · 이긴 경기마다 +${RPS.winC}</b><small>${MINI_PUB.min}명 이상이면 시작해요 (지금 ${RPQ.joined}명)</small></span>` : '<span>🟡<b>우승 50 · 준우승 40 · 4강 30개</b><small>8강 15 · 16강 7 · 그 밑 5개</small></span>'}</div>
       <ul class="rq-tips"><li>✌️✊✋ 처음 이긴 사람 <b>역전 확률 90%</b> · 진 사람 <b>70%</b></li><li>⚡ 지고 있는 사람이 역전하면 패가 바뀌고 <b>자기 확률만 −10%p</b> · 실패하면 끝!</li><li>⏱️ ${RPS.pick}초 안에 직접 골라야 보상을 받아요 (안 고르면 무작위)</li><li>👀 준결승 · 결승은 모두가 같이 봐요</li></ul>`,
     foot: (mine ? `<div class="bs-two">${bbtn('no', '닫기', '', { main: true })}</div>` : `<div class="bs-two">${bbtn('no', '나중에')}${bbtn('join', '✊ 참여하기', '시작할 때 데려가요', { main: true })}</div>`) + mgpFoot(RPQ.pub),
     ready: () => {
@@ -10359,7 +10366,7 @@ function rpSheet() {
 function rpChip() {
   const c = $('#rpChip'), start = RPQ.open, l = start ? Math.ceil(((RPQ.at || start) - srvNow()) / 1000) : 0, mine = !!start && rpMine() === start, on = start && l > 0 && !RDX();
   ttlMark(RP_TTL, on && !mine);
-  if (start && l <= 0 && !RD) { RPQ.open = 0; if (mine) { if (RPQ.pub) setTimeout(rpCheck, 1500); else enterRps(start); } }
+  if (start && l <= 0 && !RD) { RPQ.open = 0; if (mine) { if (RPQ.pub) miniRetry(rpCheck, rpMine); else enterRps(start); } }
   if (!on) { c.hidden = true; return; }
   const tm = `${Math.floor(l / 60)}:${String(l % 60).padStart(2, '0')}`;
   const sig = `${l}|${RPQ.joined}|${mine}|${RPQ.pub}`; if (c.hidden || c.dataset.sig !== sig) { c.dataset.sig = sig; c.innerHTML = RPQ.pub ? `역전 가위바위보 <b>${tm}</b> · ${RPQ.joined}/${MINI_PUB.min}명 · ${mine ? '참가 완료' : '<u>눌러서 참가</u>'}` : `역전 가위바위보 <b>${tm}</b> · ${mine ? '참여 완료' : RPQ.joined + '명'}`; } c.hidden = false;
@@ -10372,7 +10379,7 @@ async function rpJoin(start) {
   try { const j = await api('/api/rps/join', { start }); took(j); jobQuitMsg(j.jobQuit); RPQ.joined = j.rps?.n || RPQ.joined; rpSetMine(start); closeModal(); toast('✅ 역전! 가위바위보 참여 신청! 시작하면 경기장으로 가요'); rpChip(); }
   catch (x) { toastErr(x); } finally { RPQ.busy = false; }
 }
-async function enterRps(start) {
+async function enterRps(start) { hsReshowSoon();
   survYield(); if (SV.on) svWake();
   if (RD?.sa) saYield();
   if (RD) return;
@@ -10664,7 +10671,7 @@ async function rpClaim(start) {
     <div class="nrr-hero${r.rank <= 3 ? ' top' : ''}"><span class="md">${r.rank === 1 ? '🏆' : r.rank === 2 ? '🥈' : r.rank === 3 ? '🥉' : '✊'}</span><div><small>${r.n}명 토너먼트</small><b>${plc(r.rank)}</b></div></div>
     <div class="nrr-coin${r.ok ? '' : ' no'}"><img src="assets/img/town/bingocoin.webp" alt=""><div><b>${r.ok ? `이벤트 코인 +${r.coin}` : '이벤트 코인 미획득'}</b><small>${r.ok ? `가진 코인 ${fmtN(r.have)}개` : `직접 고른 판 ${r.dir} / ${r.tot} (모두 직접 골라야 해요)`}</small></div></div>
     ${r.ko ? `<p class="rpr-ko">🎁 나를 이긴 <b>${esc(r.koN)}</b>님이 우승! 보너스 +${r.ko}</p>` : ''}
-    <p class="rpr-st">이긴 경기 ${r.mw | 0}번 · 한 경기 최다 역전 ${r.rev | 0}회</p>
+    <p class="rpr-st">이긴 경기 ${r.mw | 0}번${r.wc ? ` (+${r.wc})` : ''} · 한 경기 최다 역전 ${r.rev | 0}회</p>
     ${list.length ? `<section class="nrr-rank"><h5>🏆 최종 순위</h5><ol>${list.slice(0, 8).map(rowH).join('')}</ol>${list.length > 8 ? `<details><summary>전체 ${list.length}명 보기</summary><ol>${list.map(rowH).join('')}</ol></details>` : ''}</section>` : ''}
     <p class="nrr-foot">역전! 가위바위보 ${r.plays}번 참여 · 우승 ${r.wins}번</p>
     <button class="btn main nrr-go" data-close>마을로</button></div>`);
@@ -10720,7 +10727,7 @@ function jpChip() {
   const c = $('#jpChip'), start = JPQ.open, l = start ? Math.ceil((start - srvNow()) / 1000) : 0, mine = !!start && jpMine() === start;
   const on = start && l > 0 && !RDX();
   ttlMark(JP_TTL, on && !mine);
-  if (start && l <= 0 && !RD) { JPQ.open = 0; if (mine) { if (JPQ.pub) setTimeout(jpCheck, 1500); else enterJump(start); } }   // 누가 연 것은 5명이 찼는지 서버에 물어본 뒤
+  if (start && l <= 0 && !RD) { JPQ.open = 0; if (mine) { if (JPQ.pub) miniRetry(jpCheck, jpMine); else enterJump(start); } }   // 누가 연 것은 5명이 찼는지 서버에 물어본 뒤
   if (!on) { c.hidden = true; return; }
   const tm = `${Math.floor(l / 60)}:${String(l % 60).padStart(2, '0')}`;
   const sig = `${l}|${JPQ.joined}|${mine}|${JPQ.pub}`; if (c.hidden || c.dataset.sig !== sig) { c.dataset.sig = sig; c.innerHTML = JPQ.pub ? `점프 레이스 <b>${tm}</b> · ${JPQ.joined}/${MINI_PUB.min}명 · ${mine ? '참가 완료' : '<u>눌러서 참가</u>'}` : `점프 레이스 <b>${tm}</b> · ${mine ? '참여 완료' : JPQ.joined + '명'}`; } c.hidden = false;
@@ -10735,7 +10742,7 @@ async function jpJoin(start) {
     jpSetMine(start); closeModal(); toast('✅ 점프 레이스 참여 신청! 모집이 끝나면 점프 레이스로 가요'); jpChip();
   } catch (x) { toastErr(x); } finally { JPQ.busy = false; }
 }
-async function enterJump(start) {
+async function enterJump(start) { hsReshowSoon();
   survYield(); if (SV.on) svWake();   /* 2026-12-08 채집 구역 보호기가 빙고 화면을 덮지 않게 */
   if (RD?.sa) saYield();
   if (RD) return;
@@ -11123,7 +11130,7 @@ async function jpLeave() {
   if (!(await ask('지금 나가면 이번 점프 레이스 기록은 남지 않아요.', { title: '🚪 점프 레이스에서 나갈까요?', ok: '나가기', danger: true }))) return;
   exitJump(); jpSetMine(0); toast('🚪 점프 레이스에서 나왔어요');
 }
-function exitJump() { document.getElementById('jpCd')?.remove(); document.getElementById('jpRank')?.remove(); document.body.classList.remove('jumping'); $('#raidSk').hidden = false; exitRaid(); }
+function exitJump() { document.body.classList.remove('jpchat'); document.getElementById('jpCd')?.remove(); document.getElementById('jpRank')?.remove(); document.body.classList.remove('jumping'); $('#raidSk').hidden = false; exitRaid(); }
 // ───── 💰 분수 도둑 사건 (2026-11-26, 사용자 지시서) ─────
 // 서버 heist.js가 사건을 맡고, 화면은 마을 알림({t:'heist'})과 /api/heist로만 갱신 (반복 요청 없음). 시간은 서버 시각으로 카운트다운
 // 당첨자 고르기 창(heistChoose) → 목격 팝업(#hsBox) → 체포 연출 → 감옥 맵(RD.jl: 자동 채석 · 매수 · 공범 지목 · 목격자 관람)
@@ -11157,6 +11164,8 @@ function heistChoose(h) {
   });
   hsChip();
 }
+// 2026-12-21 빈ㅡ이 제보: 잭팟 고르기 창이 떠 있는데 점프 레이스로 들어가면서 창이 닫혀 고르지 못하고 '정직하게 살기'가 됨 → 미니 게임 · 레이드에 들어간 뒤 다시 띄움
+function hsReshowSoon() { if (!HSQ.choose) return; setTimeout(() => { if (HSQ.choose && hsLeft(HSQ.choose.end) > 0 && !document.querySelector('#modal:not([hidden]) .hs-card')) heistChoose(HSQ.choose); }, 1500); }
 function hsChip() {   // 창을 닫아도 다시 열 수 있게 (위쪽 칩)
   if (!HSQ.choose) { HSQ.chip?.remove(); HSQ.chip = null; return; }
   if (!HSQ.chip) { HSQ.chip = document.createElement('button'); HSQ.chip.type = 'button'; HSQ.chip.id = 'hsChoose'; HSQ.chip.className = 'chip hs-chip'; HSQ.chip.innerHTML = '💰 잭팟 고르기 <b></b>'; HSQ.chip.onclick = () => heistChoose(HSQ.choose); document.querySelector('.hud')?.append(HSQ.chip); }
@@ -11925,7 +11934,7 @@ async function jkJoin(start) {
     if (srvNow() >= start) enterJack(start); else { toast(HT ? '✅ 잭팟 레이드 참여 신청! 사냥은 계속하고, 시작하면 잭팟 맵으로 가요 (끝나면 이 사냥터로 돌아와요)' : '✅ 잭팟 레이드 참여 신청! 시작하면 잭팟 맵으로 가요'); jkChip(); }
   } catch (x) { toastErr(x); } finally { JKQ.busy = false; }
 }
-async function enterJack(start) {
+async function enterJack(start) { hsReshowSoon();
   survYield(); if (SV.on) svWake();   /* 2026-12-08 채집 구역 보호기가 빙고 화면을 덮지 않게 */
   if (RD?.sa) saYield();
   if (RD || JKQ.entering) return; JKQ.entering = true;
@@ -16453,7 +16462,7 @@ const raidFit = () => Math.min(W / RW(), H / RH());   // 레이드 맵 전체가
 const ZOOM_MAX = 4;   // 2026-11-21 가장 가까이 2.6 → 4 (사용자 요청)
 function SEA_PH() { return innerWidth <= 760 || PHONE; }   /* 2026-12-08 강바만 휴대폰 축소: 창 너비를 그때그때 봄 (창만 좁혀도 적용) */
 const zoomMin = () => (gatherAreaInRoom(me?.room)?.kind === 'fish' && !HT && !RD ? (SEA_PH() ? .96 : 1.6 * 1.2) : PHONE && !HT && !RD && !me?.room ? .58 : .7);   /* 2026-12-07 사용자: 강과 바다가 만나는 곳은 120%까지만 축소 */   // 2026-12-02 사용자: 휴대폰 마을에서는 조금 더 멀리 (.7 → .58)
-function setZoom(z) { S.zoom = Math.max(RD ? Math.min(.7, raidFit()) : zoomMin(), Math.min(ZOOM_MAX, z)); clearTimeout(zoomT); if (RD) return; zoomT = setTimeout(() => { try { localStorage.setItem(zoomKey(), S.zoom.toFixed(2)); } catch {} }, 300); }
+function setZoom(z) { if (RD?.jp) return;   /* 2026-12-21 백열전구 · 민들래: 점프 레이스는 휠 · 두 손가락으로 확대 · 축소 안 됨 (PC가 맵 전체를 내려다보던 것) */ S.zoom = Math.max(RD ? Math.min(.7, raidFit()) : zoomMin(), Math.min(ZOOM_MAX, z)); clearTimeout(zoomT); if (RD) return; zoomT = setTimeout(() => { try { localStorage.setItem(zoomKey(), S.zoom.toFixed(2)); } catch {} }, 300); }
 function loadZoom() { clearTimeout(zoomT); let z = 0; try { z = +localStorage.getItem(zoomKey()); } catch {} S.zoom = z ? Math.max(.7, Math.min(ZOOM_MAX, z)) : HT && innerWidth <= 760 ? 1.15 : 1.6; }
 loadZoom();
 $('#zIn').onclick = () => setZoom(S.zoom * 1.2); $('#zOut').onclick = () => setZoom(S.zoom / 1.2);
@@ -17927,14 +17936,15 @@ function ask(msg, { title = '', ok = '확인', no = '취소', danger = false, al
     if (title) el.querySelector('h4').textContent = title;
     if (html) { const p = el.querySelector('p'); p.outerHTML = '<div class="ask-h">' + html + '</div>'; } else el.querySelector('p').textContent = msg; const bn = el.querySelector('[data-a="0"]'), by = el.querySelector('[data-a="1"]'), ba = el.querySelector('[data-a="2"]'); bn.textContent = no; by.textContent = ok; if (ba) ba.textContent = alt; if (!no) bn.hidden = true;
     iconize(el);
+    const t0 = performance.now(), early = () => performance.now() - t0 < 450;   /* 2026-12-21 뿔베리 제보: 앞 창을 닫던 누르기 · Enter가 바로 뜬 다음 창(전설 요리 '지금 먹기')을 눌러 버림 */
     const done = v => { removeEventListener('keydown', key, true); el.remove(); sfx(v ? 'click' : 'close'); res(v); };
     const key = e => {
-      e.stopImmediatePropagation();
+      e.stopImmediatePropagation(); if (early()) { e.preventDefault(); return; }
       if (e.key === 'Escape') { e.preventDefault(); return done(false); }
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'Tab') { e.preventDefault(); const L = [bn, ba, by].filter(x => x && !x.hidden), i = L.indexOf(document.activeElement); L[(i + (e.key === 'ArrowLeft' ? L.length - 1 : 1)) % L.length].focus(); return; }
       if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); done(document.activeElement === ba ? 2 : document.activeElement !== bn); }
     };
-    el.addEventListener('click', e => { const b = e.target.closest?.('[data-a]'); if (b) done(b.dataset.a === '2' ? 2 : b.dataset.a === '1'); else if (e.target === el) done(false); });
+    el.addEventListener('click', e => { if (early()) return; const b = e.target.closest?.('[data-a]'); if (b) done(b.dataset.a === '2' ? 2 : b.dataset.a === '1'); else if (e.target === el) done(false); });
     addEventListener('keydown', key, true);
     document.body.append(el); by.focus();
   });
@@ -22522,12 +22532,12 @@ function ldOddsShow(cur) {
 // 🍽️ 미식 스펙 탭: 전설 요리를 먹어 쌓인 영구 효과 (효과마다 상한) + 가진 전설 요리 (먹기)
 function rsSpec() {   // 2026-12-01 사용자: 빈 공간 줄이고 요리를 위로 — 가진 전설 요리(먹기) 먼저 → 미식 스펙은 사냥 · 생활 두 묶음의 촘촘한 칸
   const L = me.life || {}, g = L.gm || {}, held = [...(L.ldi || [])].sort((x, y) => y.s - x.s), ate = L.cnt?.ldEat || 0;
-  const cell = k => { const v = g[k] || 0, a = gmApply(k, v), Lm = GM_LIMIT[k], u = FX_N[k]?.[1] || '', over = Lm && v >= Lm; return `<div class="gm-r${GM_LIFE.has(k) ? ' lf' : ''}${v ? '' : ' z'}${over ? ' ov' : ''}" title="한계점 ${fq(Lm)}${u} · 넘는 몫은 먹을 때 3분의 1만 쌓여요"><span>${FX_N[k]?.[0] || k}</span><b>+${fq(a)}${u}</b>${Lm ? `<small class="gm-raw">${over ? '⚠️ 한계점 넘음 · 3분의 1' : `한계점 ${fq(Lm)}${u}`}</small>` : ''}</div>`; };   // 2026-12-15 사용자: 미식 스펙 한계점   // 2026-11-30 지시서 33: 적용값(굵게) + 쌓인 값 · 최대 (작게)
+  const cell = k => { const v = g[k] || 0, a = gmApply(k, v), Lm = GM_LIMIT[k], u = FX_N[k]?.[1] || '', over = Lm && v >= Lm; return `<div class="gm-r${GM_LIFE.has(k) ? ' lf' : ''}${v ? '' : ' z'}${over ? ' ov' : ''}" title="한계점 ${fq(Lm)}${u} · 넘는 몫은 3분의 1, ${fq(Lm * 2)}${u}부터는 9분의 1만 쌓여요"><span>${FX_N[k]?.[0] || k}</span><b>+${fq(a)}${u}</b>${Lm ? `<small class="gm-raw">${over ? '⚠️ 한계점 넘음 · 3분의 1' : `한계점 ${fq(Lm)}${u}`}</small>` : ''}</div>`; };   // 2026-12-15 사용자: 미식 스펙 한계점   // 2026-11-30 지시서 33: 적용값(굵게) + 쌓인 값 · 최대 (작게)
   const grp = (t, ks) => `<div class="gm-grp"><h6>${t}</h6><div class="gm-rows">${ks.map(cell).join('')}</div></div>`;
   const card = x => { const d = LDISH_BY[x.d]; if (!d) return ''; return `<div class="gm-c">${ldImg(d, 'ld-ci')}<div><b>${esc(d.n)}</b><div class="ld-ops">${ldOptHtml(x.o)}</div></div><button type="button" class="btn sm main" data-x="ldeat:${x.k}">먹기</button></div>`; };
   return `<div class="rs-leg" data-sc="rsgm">
     <div class="rs-card"><h5>가진 전설 요리 <small>${nf(held.length)}개</small></h5>${held.length ? `<div class="gm-list">${held.map(card).join('')}</div>` : '<p class="ld-none">가진 전설 요리가 없어요. 전설 요리 탭에서 만들어요</p>'}</div>
-    <div class="rs-card"><h5>미식 스펙 <small class="rs-gold">먹은 전설 요리 ${nf(ate)}개</small> ${itip('전설 요리를 먹으면 그 요리의 옵션이 여기에 영원히 쌓여요 (쌓인 값은 지워지지 않아요). 굵은 숫자가 실제로 붙는 효과예요. 효과마다 한계점이 있어서, 한계점을 넘는 몫은 먹을 때 3분의 1만 쌓여요. 사냥 · 레이드 · 황금 던전 · 생활에 모두 적용돼요.')}<button type="button" class="gm-ate" data-x="ldate">🍽️ 먹은 요리 보기</button></h5>
+    <div class="rs-card"><h5>미식 스펙 <small class="rs-gold">먹은 전설 요리 ${nf(ate)}개</small> ${itip('전설 요리를 먹으면 그 요리의 옵션이 여기에 영원히 쌓여요 (쌓인 값은 지워지지 않아요). 굵은 숫자가 실제로 붙는 효과예요. 효과마다 한계점이 있어서, 한계점을 넘는 몫은 먹을 때 3분의 1, 한계점의 2배부터는 9분의 1만 쌓여요. 사냥 · 레이드 · 황금 던전 · 생활에 모두 적용돼요.')}<button type="button" class="gm-ate" data-x="ldate">🍽️ 먹은 요리 보기</button></h5>
       ${grp('⚔️ 사냥', GM_KEYS.filter(k => !GM_LIFE.has(k)))}${grp('🌿 생활', GM_KEYS.filter(k => GM_LIFE.has(k)))}</div></div>`;
 }
 // 2026-11-30 사용자: 지금까지 먹은 전설 요리 (팝업, 글자로만). 먹은 횟수 cnt.ld_<조합>
@@ -27356,12 +27366,13 @@ function fishAtWater(px, py) {
   if (!walkToTile(me, s.x, s.y, go)) toast('여기서는 물가로 갈 수 없어요');
 }
 async function handFish(px, py, ar) {   // ar = 2026-12-07 낚시 구역 (강과 바다가 만나는 곳)
+  if (F.busy && Date.now() - (F.bAt || 0) > 45000) F.busy = false;   /* 2026-12-21 제보: 서버가 잠깐 끊긴 사이 보낸 요청이 끝나지 않아 낚시가 계속 '하는 중'으로 멈춤 (강바만은 나갔다 와야 풀렸음) */
   if (F.busy || HT || (me.room && !ar)) return;
   const w = Math.ceil((F.nextAt - Date.now()) / 1000); if (w > 0) return toast(`⏳ ${w}초 뒤에 다시 던질 수 있어요`);
   if (!ar && !nearWaterR(...meTile(), 2)) return toast('물가에서만 낚시할 수 있어요');
   const zb = ar && zoneBobber(ar, px, py); if (ar && !zb) return toast('바다 쪽을 눌러 주세요');
   if (bagFull()) { say(me, '가방이 꽉 찼어요!', 3000); return toast(`🎒 물고기 가방이 꽉 찼어요 (${FISH_BAG}마리). 낚시점에서 팔아 주세요`); }   // 2026-11-28 사용자: 머리 위 말풍선도
-  F.busy = true; if (me.sit >= 0) standUp(me); me.path = []; me.moving = false;
+  F.busy = true; F.bAt = Date.now(); if (me.sit >= 0) standUp(me); me.path = []; me.moving = false;
   const [bx, by] = zb || bobberAt(px, py), r = fishGear(me).rod;
   rodOut(me, bx, by, r); const mine = me.fz; netSend({ t: 'fish', s: 1, bx: Math.round(bx), by: Math.round(by), r }); sfx('cast');
   let j; try { j = await api('/api/fish/hand', ar ? { area: ar.id, lease: gatherAccess?.lease } : { w: [Math.floor(bx / T), Math.floor(by / T)], p: [Math.round(bx), Math.round(by)], q: [Math.round(px), Math.round(py)] }); took(j); }
@@ -27376,7 +27387,7 @@ async function handFish(px, py, ar) {   // ar = 2026-12-07 낚시 구역 (강과
   const kr0 = kReadyL(FISH_KING);
   let res; try { res = await api('/api/fish/reel', { au: auFlag() }); took(res); lureDone(res); }
   catch (x) { F.busy = false; if (me.fz === mine) { me.fz = null; netSend({ t: 'fish', s: 0 }); } toastErr(x); return; }
-  F.busy = false; F.nextAt = Math.max(F.nextAt, Date.now() + FISHING.cooldown / lf5k());   // 결과가 나온 뒤 3초 쉬어야 다시 던짐
+  F.busy = false; F.nextAt = Math.max(F.nextAt, Date.now() + FISHING.cooldown / lf5k() / (1 + (derive().fx?.fishSpd || 0) / 100));   // 결과가 나온 뒤 3초 쉬어야 다시 던짐 · 2026-12-21 민들래 건의: 낚시 속도가 이 쉬는 시간에도 붙음 (예전엔 입질까지 시간에만)
   fishShow(res, me.fz === mine);
   const kr = kReadyL(FISH_KING); if (kr.some(k => !kr0.includes(k))) setTimeout(() => toast(`👑 낚시왕 목표 달성! 낚시점 → 낚시왕에서 ${fkItem(kr.find(k => !kr0.includes(k))).n}을(를) 받아 가세요`), 1800);
 }
