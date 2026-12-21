@@ -14,6 +14,12 @@ const titleTemplates = {
     n => '펫이 ' + n + ' 기다려요',
     n => n + ' 넉넉히 구해요',
   ],
+  식재료: [   // 2026-12-21 건의(스드1): 생선살 · 희귀 생선살 · 과일 · 채소 · 곡물
+    n => '오늘 저녁 장보기 · ' + n,
+    n => '레스토랑 주방이 텅 비었어요 · ' + n,
+    n => n + ' 넉넉히 구해요',
+    n => '요리하다 재료가 떨어졌어요 · ' + n,
+  ],
   요리: [
     n => n + ' 먹으려고 점심을 안 먹었어요',
     n => '길드 회식 메뉴 · ' + n,
@@ -75,7 +81,7 @@ export const guildItem = id => {
   if (!Object.hasOwn(MAT_BY, id)) return null;
   const m = MAT_BY[id];
   const food = FOOD_BY[id];
-  return (m.phase === 1 && guildTypes.has(m.type)) || m.pet || /^lure_(bait|fert)/.test(id) || id === 'acc_ext' ||   /* 2026-12-16 장신구 연장 도구 */   /* 2026-12-13 사용자: 펫 용품 · 뽑기권도 의뢰 · 2026-12-15 특수 미끼 · 비료도 */
+  return (m.phase === 1 && guildTypes.has(m.type)) || m.type === '식재료' || m.pet || /^lure_(bait|fert)/.test(id) || id === 'acc_ext' ||   /* 2026-12-16 장신구 연장 도구 */   /* 2026-12-13 사용자: 펫 용품 · 뽑기권도 의뢰 · 2026-12-15 특수 미끼 · 비료도 */
     (m.type === '요리' && food && !food.legend) ? m : null;
 };
 export const guildItems = () => Object.values(MAT_BY).filter(m => guildItem(m.id));

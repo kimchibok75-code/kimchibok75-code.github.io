@@ -18223,7 +18223,7 @@ function guildCard(order, mode, now, busy) {
     '<div class="guild-pay"><b>' + fmtN(order.gold) + ' G</b>' + (actions ? '<div class="guild-actions">' + actions + '</div>' : '') + '</div>' + offers + '</article>';
 }
 // 2026-12-08 사용자: 의뢰 품목 고르기 필터 (가공품이 맨 앞), 고른 필터는 창을 닫기 전까지 기억
-const GP_TYPES = ['가공품', '원물', '전리품', '보스 소재', '요리', '소모품'],   /* 2026-12-13 소모품 = 펫 용품 · 뽑기권 */
+const GP_TYPES = ['가공품', '원물', '식재료', '전리품', '보스 소재', '요리', '소모품'],   /* 2026-12-13 소모품 = 펫 용품 · 뽑기권 */
   GP_F = { v: '' };
 const guildPickerChips = () => '<div class="guild-pf" role="group" aria-label="품목 종류">' + [['', '전체'], ...GP_TYPES.map(t => [t, t]), ['spec', '주문 제작 · 전설']].map(([v, n]) =>
   '<button type="button" class="btn guild-pf-b" data-gpf="' + esc(v) + '" aria-pressed="' + (GP_F.v === v) + '">' + esc(n) + '</button>').join('') + '</div>';
@@ -20820,7 +20820,8 @@ function lfFxHtml() {
   const SRC = [['칭호', GRX.titleFx(me)], ['미식 스펙', GLGX.gmFx(me)], ['스킨', GRX.skinFx(me)], ['도감', GRX.dexFx(me)], ['장비 · 장신구', GRX.gearFx(me)], ['가구', GRX.furnFxC(me)], ['요리', GRX.foodFx(me, now), 1], ['버프 · 쿠폰 · 마을', GRX.buffFx(me), 1]];
   const KEYS = [['fishP', '물고기 값', ['fishP', 'fishC']], ['farmP', '작물 값', ['farmP', 'farmC']], ['lucky', '생활 대박 확률', ['lucky']], ['fishZ', '낚을 확률', ['fishZ']], ['fishLg', '전설 물고기 확률', ['fishLg']], ['farmLg', '전설 작물 확률', ['farmLg']], ['nodeRare', '고급 채집물 확률', ['nodeRare']],
     ['fishSpd', '낚시 속도', ['fishSpd']], ['woodSpd', '벌목 속도', ['woodSpd']], ['mineSpd', '채광 속도', ['mineSpd']], ['growSpd', '작물 성장 속도', ['growSpd']], ['furnSpd', '가구 제작 속도', ['furnSpd']], ['accSpd', '장신구 제작 속도', ['accSpd']], ['cookSpd', '요리 제작 속도', ['cookSpd']], ['lootP', '전리품 확률', ['lootP']], ['cafeP', '카페 알바비 · 팁', ['cafeP']]];
-  const tool = { woodSpd: ['도끼', LIFE2.tools ? toolOf(me, 'axe').spd : 0], mineSpd: ['곡괭이', LIFE2.tools ? toolOf(me, 'pick').spd : 0] };
+  const tool = { woodSpd: ['도끼', LIFE2.tools ? toolOf(me, 'axe').spd : 0], mineSpd: ['곡괭이', LIFE2.tools ? toolOf(me, 'pick').spd : 0],
+    lucky: ['운 능력치', GRX.luckyP((me.luk || 0) + Math.floor(GRX.statFx(me).lukF || 0))] };   // 2026-12-21 민들래 건의: 운 몫 대박 확률이 생활 효과에 안 보였음
   const r2 = v => Math.round(v * 100) / 100;
   let other = '';
   for (const [k, nm, ks] of KEYS) {
