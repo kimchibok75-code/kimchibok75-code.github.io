@@ -4812,7 +4812,7 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
 /* ───── 2026-12-08 랜덤 가공품 상자 룰렛 (pb-) · 확률 표 (pbo-) ───── */
 .pbo .ask-card { width: min(400px, calc(100vw - 24px)); max-height: 86vh; display: flex; flex-direction: column; }
 .pbo .pbo-s { margin: 2px 0 10px; font-size: 13px; color: #6a6f78; }
-.pbo .pbo-list { overflow: auto; display: grid; gap: 8px; min-height: 0; }
+.pbo .pbo-list { overflow: auto; display: grid; gap: 8px; min-height: 0; grid-auto-rows: max-content; align-content: start; overscroll-behavior: contain; }   /* 2026-12-22 제보: 칸이 눌려 아래가 잘리고 안 내려갔음 */
 .pbo .pbo-g { border: 1px solid color-mix(in srgb, var(--pc) 35%, #e6e8eb); border-radius: 10px; overflow: hidden; }
 .pbo .pbo-h { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: color-mix(in srgb, var(--pc) 14%, #fff); }
 .pbo .pbo-h b { color: color-mix(in srgb, var(--pc) 85%, #202124); font-size: 14px; }
