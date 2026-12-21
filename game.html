@@ -2832,6 +2832,37 @@ body.saunaing #raidBox .rb-bar, body.saunaing #raidMin { display: none !importan
 .rk-card .rk-in { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; } .rk-card .rk-in summary { cursor: pointer; font-size: calc(13px * var(--fs)); }
 .rk-how { font-style: normal; font-size: .82em; font-weight: 800; padding: 0 6px; border-radius: 6px; background: #eee; } .rk-how.high, .rk-how.low { background: #fde8e1; color: #b0421b; } .rk-how.link { background: #e6eefc; color: #2f5fb3; }
 @media (max-width: 760px) { .adm-hero, .adm-todos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* 2026-12-21 사용자: 운영 탭 리뉴얼 (aop-) · 홈 미니 게임 바로 열기 */
+.aop { display: grid; gap: 14px; }
+.aop-sec { display: grid; gap: 7px; }
+.aop-h { margin: 0; font-size: calc(14.5px * var(--fs, 1)); color: #2b3646; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.aop-h small { font-weight: 500; font-size: 11.5px; color: #7a8494; }
+.aop-grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.aop-card { border: 1.5px solid var(--line); border-radius: 14px; background: #fff; padding: 10px 12px; display: grid; gap: 8px; min-width: 0; }
+.aop-card.hot { border-color: #e2584a; background: #fff6f4; }
+.aop-list { gap: 0; padding: 2px 12px; }
+.aop-list > .aop-row { padding: 9px 0; } .aop-list > .aop-row + .aop-row { border-top: 1px solid #eef0f3; }
+.aop-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
+.aop-row.end { justify-content: flex-end; } .aop-row.col { flex-direction: column; align-items: stretch; }
+.aop-t { font-weight: 700; font-size: calc(13.5px * var(--fs, 1)); display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
+.aop-btns { display: flex; gap: 5px; flex: none; } .aop-btns.wrap { flex-wrap: wrap; flex: initial; }
+.aop-in { width: 100%; min-width: 0; box-sizing: border-box; border: 1.5px solid var(--line); border-radius: 10px; padding: 7px 10px; font: inherit; font-size: 13px; }
+.aop-inrow { display: flex; gap: 6px; } .aop-inrow .aop-in { flex: 1; }
+.aop-warn { color: #c0392b; font-weight: 700; } .aop-pin { color: #5b6574; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.aop-sw { position: relative; flex: none; width: 46px; height: 26px; } .aop-sw input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; z-index: 1; }
+.aop-sw i { position: absolute; inset: 0; border-radius: 99px; background: #cfd5dd; transition: background .15s; } .aop-sw i::after { content: ''; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform .15s; }
+.aop-sw input:checked + i { background: #e2584a; } .aop-sw input:checked + i::after { transform: translateX(20px); }
+.aop-tg { flex: none; min-width: 58px; border: 1.5px solid #cfd5dd; border-radius: 99px; background: #f1f3f6; color: #6b7686; font: inherit; font-size: 12.5px; font-weight: 800; padding: 5px 12px; cursor: pointer; }
+.aop-tg.on { border-color: #2e9d57; background: #e6f6ec; color: #1f7a42; }
+.aop-games { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 4px; }
+.aop-g { border: 1.5px solid var(--line); border-radius: 14px; background: #fff; padding: 9px; display: grid; gap: 7px; min-width: 0; }
+.aop-g.rec { border-color: #3b82d8; background: #eef5ff; } .aop-g.run { border-color: #2e9d57; background: #eefaf2; }
+.aop-gh { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 6px; }
+.aop-gi { grid-row: span 2; font-size: 24px; line-height: 1; } .aop-gh b { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .aop-gh em { font-style: normal; font-size: 11.5px; color: #7a8494; } .aop-g.rec em { color: #2563b6; font-weight: 700; } .aop-g.run em { color: #1f7a42; font-weight: 700; }
+.aop-gb { display: flex; flex-wrap: wrap; gap: 4px; } .aop-stop { color: #b23b2e; } .aop-gb .mini { flex: 1 1 auto; padding-left: 6px; padding-right: 6px; }
+.aop-raid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px; }
+.aop-rb { display: flex; align-items: center; gap: 5px; border: 1px solid #eef0f3; border-radius: 10px; padding: 6px 8px; background: #fafbfc; } .aop-rb span { flex: 1; font-weight: 700; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 760px) { .aop-grid2 { grid-template-columns: minmax(0, 1fr); } .aop-games { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .adm-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .adm-cols .adm-card + .adm-card { margin-top: 0; }
 @media (max-width: 600px) { .adm-cols { grid-template-columns: 1fr; } }
 .adm-h { margin: 0 0 4px; font-size: calc(14px * var(--fs)); display: flex; align-items: center; gap: 6px; } .adm-h small { color: var(--ink-soft); font-weight: 600; }
@@ -26807,7 +26838,7 @@ function openBlocks() {
 const fmtT = t => new Date(t).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 const ADM = { tab: 'home', done: false, chat: null, user: null, flags: null, reports: null, risk: null, riskAll: false, ov: null, cnt: { reports: 0, flags: 0, risk: 0 }, q: { nick: '', text: '', who: '' }, msg: '', sub: { safety: 'risk', stats: 'econ' } };
 // 2026-12-15 사용자: 관리자 화면 리뉴얼 = 큰 탭 6개 (홈 · 안전 · 사람 · 운영 · 통계 · 오류) + 안전 · 통계 안에 작은 탭. 예전 탭 이름(flags · reports · econ …)으로 열어도 알맞은 큰 탭의 작은 탭으로 감
-const ADM_SUB = { safety: [['risk', '⚖️ 검토 대기'], ['reports', '📮 신고'], ['flags', '🧾 기타 신호'], ['chat', '💬 채팅 기록']], stats: [['econ', '📊 경제'], ['resale', '⚖️ 되팔기'], ['craft', '🍳 제작'], ['dev', '📱 기기']] };
+const ADM_SUB = { safety: [['risk', '🔗 같은 IP 거래'], ['reports', '📮 신고'], ['flags', '🧾 기타 신호'], ['chat', '💬 채팅 기록']], stats: [['econ', '📊 경제'], ['resale', '⚖️ 되팔기'], ['craft', '🍳 제작'], ['dev', '📱 기기']] };
 const ADM_TOP = Object.fromEntries(Object.entries(ADM_SUB).flatMap(([t, L]) => L.map(([k]) => [k, t])));
 const ADM_B = { id: 'admin', icon: '🛡️', name: '관리자 화면' };
 // 의심 종류 (서버 guard.js의 k)
@@ -26822,6 +26853,7 @@ $('#admBtn').onclick = () => openAdmin('home');
 async function admLoad(tab) {   // 탭마다 필요한 것을 서버에서 읽음
   if (!ADM.ov || tab === 'home' || tab === 'ops' || tab === 'flags' || tab === 'reports' || tab === 'risk') ADM.ov = await api('/api/admin/overview').catch(() => ADM.ov);
   if (ADM.ov) admBadge({ reports: ADM.ov.reports, flags: ADM.ov.flags, risk: ADM.ov.risk || 0 });
+  if (tab === 'home' || tab === 'ops') await miniLoad();   // 2026-12-21 미니 게임 칸 상태 (모집 중 · 진행 중)
   if (tab === 'risk') ADM.risk = await api(`/api/admin/risk${ADM.riskAll ? '?all=1' : ''}`);   // 2026-12-15 부정 거래 검토 대기
   if (tab === 'flags') ADM.flags = await api('/api/admin/flags');
   if (tab === 'reports') ADM.reports = (await api(`/api/admin/reports${ADM.done ? '?done=1' : ''}`)).reports;
@@ -26882,17 +26914,24 @@ function perfCard(P) {
   return `<li class="adm-card"><div class="adm-top"><b>🎯 순위권 10명 사냥 기기 속도 (최근 하루)</b><small>1분 처치 · 평균 장면(1초) · 느린 시간(20장면 아래) · 휴대폰 비율 · 기록 시간</small></div>
     ${P.length ? `<table class="adm-tbl" style="width:100%;font-size:12px;border-collapse:collapse"><tr><th align="left">사람</th><th>1분 처치</th><th>장면</th><th>느림</th><th>기기</th><th>시간</th></tr>${rows}</table>` : '<p class="adm-empty">아직 기록이 없어요 (사냥 화면 5분마다 한 줄)</p>'}</li>`;
 }
+// 2026-12-21 사용자: 미니 게임 열기 칸 (홈 · 운영 같이). 버튼 data-x는 운영 탭 on()이 처리
+function admGames() {
+  const G = [['bingo', [['bingo', '열기'], ['bingo3', '3빙고']], 'bgnow', true], ['nr', [['nropen', '열기']], 'nrnow', DEVB()], ['jump', [['jumpopen', '열기']], 'jumpnow', DEVB()], ['rps', [['rpopen', '열기']], 'rpnow', true]];
+  return `<div class="aop-games">${G.map(([g, op, now, nowOk]) => { const j = MGC[MINI_K[g]], st = j?.open ? 'rec' : j?.run ? 'run' : '', lb = st === 'rec' ? '📣 모집 중' : st === 'run' ? '🎮 진행 중' : '대기';
+    return `<div class="aop-g ${st}"><div class="aop-gh"><span class="aop-gi">${MINI_IC[g]}</span><b>${MINI_NM[g]}</b><em>${lb}</em></div><div class="aop-gb">${op.map(([x, n]) => `<button class="mini" data-x="${x}">${n}</button>`).join('')}${nowOk ? `<button class="mini main" data-x="${now}" title="나도 참가하고 3초 뒤 시작">⚡ 바로</button>` : ''}<button class="mini aop-stop" data-x="mstop:${g}" title="모집 중 · 진행 중인 판을 보상 없이 끝내기">끝내기</button></div></div>`; }).join('')}</div>`;
+}
 const ADM_VIEW = {
   home() {   // 2026-12-15 리뉴얼: 한눈에 보기 + 할 일 (누르면 그 탭으로)
     const o = ADM.ov || {}, c = ADM.cnt || {};
     const todo = (x, ic, n, sub, k) => `<button class="adm-todo${n ? ' on' : ''}" data-x="go:${x}"><span class="adm-ti">${ic}</span><b>${n || 0}</b><span>${k}</span><small>${sub}</small></button>`;
     return {
       body: `<div class="adm-hero"><div><b>${fmtN(o.users || 0)}</b><small>전체 계정</small></div><div><b>${o.active || 0}</b><small>하루 접속</small></div><div><b>${o.signups || 0}</b><small>오늘 가입</small></div><div class="${o.maint?.on ? 'warn' : ''}"><b>${o.maint?.on ? '🔒 점검 중' : '✅ 정상'}</b><small>서버 상태</small></div></div>
+        <h4 class="adm-h">🎮 미니 게임 바로 열기</h4>${admGames()}
         <h4 class="adm-h">📌 처리할 일</h4>
-        <div class="adm-todos">${todo('risk', '⚖️', c.risk, '치우친 거래 · 같은 IP 거래', '검토 대기')}${todo('reports', '📮', c.reports, '처리 안 한 신고', '신고')}${todo('errs', '🐞', o.errs, '최근 24시간', '오류')}${todo('flags', '🧾', c.flags, '불가능한 사냥 등', '기타 신호')}</div>
+        <div class="adm-todos">${todo('risk', '🔗', c.risk, '같은 IP · 기기 계정끼리 거래', '거래 검토')}${todo('reports', '📮', c.reports, '처리 안 한 신고', '신고')}${todo('errs', '🐞', o.errs, '최근 24시간', '오류')}${todo('flags', '🧾', c.flags, '불가능한 사냥 등', '기타 신호')}</div>
         <h4 class="adm-h">👤 사람 찾기</h4><div class="admform"><input id="aWho" placeholder="닉네임" value="${esc(ADM.q.who)}"><button class="mini main" data-x="find">찾기</button></div>
         <h4 class="adm-h">🧭 바로 가기</h4><div class="adm-quick"><button class="mini" data-x="go:ops">🛠️ 점검 · 공지 · 이벤트</button><button class="mini" data-x="go:chat">💬 채팅 기록</button><button class="mini" data-x="go:econ">📊 경제</button><button class="mini" data-x="go:dev">📱 기기</button></div>`,
-      async on(x, btn, el) { if (x === 'find') { const v = el.querySelector('#aWho').value.trim(); if (v) await admFind(v); } },
+      async on(x, btn, el) { if (x === 'find') { const v = el.querySelector('#aWho').value.trim(); if (v) await admFind(v); return; } return ADM_VIEW.ops().on(x, btn, el); },   /* 2026-12-21 미니 게임 버튼은 운영 탭과 같은 처리 */
     };
   },
   risk() {   // 2026-12-15 부정 거래 검토 대기 (risk.js): 받는 사람마다 한 장
@@ -26902,13 +26941,13 @@ const ADM_VIEW = {
     const trade = r => `<li><small class="muted">${fmtT(r.at)}</small> ${r.src === 'mk' ? '⚖️ 경매장' : '🧭 길드'} <b>${esc(mkName(r.item))}</b>${r.qty > 1 ? ` ×${fmtN(r.qty)}` : ''} · 🪙 ${fmtN(r.price)}${r.fair ? ` <small>(시세 ${fmtN(r.fair)})</small>` : ''} <i class="rk-how ${r.how}">${HOW[r.how] || ''}</i></li>`;
     const card = k => { const d = k.data || {}, st = ST[k.status] || ST.open;
       return `<li class="adm-card rk-card${k.status === 'open' ? ' hot' : ''}"><div class="adm-top">${admUserBtn(k.uid, k.nick)}<small>Lv.${k.lv ?? '-'} · 🪙 ${fmtN(k.gold || 0)}${k.banned ? ' · 차단됨' : ''}${k.trade_until > Date.now() ? ` · 거래 정지 ~${fmtT(k.trade_until)}` : ''}</small><span class="adm-score">점수 ${k.score}</span></div>
-        <div class="cs">${chip(st[0], st[1])}${d.total ? chip(`치우친 가치 🪙 ${fmtN(d.total)}`, 'lo') : ''}${d.total ? chip(`사냥 수입 ${d.hours}시간어치`) : ''}${d.lkN ? chip(`🔗 같은 IP 거래 ${d.lkN}건`, 'mid') : ''}${d.givers >= 2 ? chip(`보낸 사람 ${d.givers}명`, 'mid') : ''}</div>
-        <ul class="rk-in">${(d.in || []).map(e => `<li><details><summary>${e.link ? '🔗 ' : ''}<b>${esc(e.nick)}</b> → 이 사람 · ${e.n}건${e.g ? ` · 🪙 ${fmtN(e.g)}` : ''}</summary><ul class="admlog">${(e.rows || []).map(trade).join('')}</ul></details></li>`).join('')}</ul>
+        <div class="cs">${chip(st[0], st[1])}${d.lkN ? chip(`🔗 같은 IP · 기기 거래 ${d.lkN}건`, 'mid') : ''}${d.moved ? chip(`오간 골드 🪙 ${fmtN(d.moved)}`, 'lo') : ''}${d.total ? chip(`시세보다 치우친 몫 🪙 ${fmtN(d.total)} · 수입 ${d.hours}시간어치`, 'lo') : ''}${d.givers >= 2 ? chip(`상대 ${d.givers}명`, 'mid') : ''}</div>
+        <ul class="rk-in">${(d.in || []).map(e => `<li><details><summary>🔗 <b>${esc(e.nick)}</b> → 이 사람 · ${e.n}건${e.m ? ` · 오간 🪙 ${fmtN(e.m)}` : ''}${e.g ? ` · 치우친 🪙 ${fmtN(e.g)}` : ''}</summary><ul class="admlog">${(e.rows || []).map(trade).join('')}</ul></details></li>`).join('')}</ul>
         ${k.decided_at ? `<small class="muted">결정 ${fmtT(k.decided_at)}${k.note ? ' · ' + esc(k.note) : ''}</small>` : ''}
         <div class="adm-acts"><button class="mini" data-x="who:${k.uid}">👤 자세히</button>${k.status === 'open' ? `<button class="mini" data-x="ok:${k.uid}">✅ 문제없음</button><button class="mini" data-x="warn:${k.uid}">⚠️ 경고</button><button class="mini" data-x="claw:${k.uid}:${d.total || 0}">↩️ 회수</button><button class="mini" data-x="tban:${k.uid}">⛔ 거래 정지</button><button class="mini danger" data-x="ban:${k.uid}">🚫 영구 정지</button>` : `<button class="mini" data-x="reopen:${k.uid}">↺ 다시 검토</button>${k.trade_until > Date.now() ? `<button class="mini" data-x="untban:${k.uid}">거래 정지 풀기</button>` : ''}`}</div></li>`; };
     const L = R.list || [], open = L.filter(k => k.status === 'open');
     return {
-      body: `<div class="adm-info">⚖️ 한 시간마다 지난 30일 거래를 봐요. <b>시세에서 크게 벗어난 거래</b>(1.6배 넘게 비싸게 사거나 절반 아래로 넘김)로 받은 몫이 <b>받은 사람 사냥 수입 30분어치 · 500만 골드</b>를 넘거나, <b>같은 IP · 기기 계정끼리 거래</b>가 하나라도 있으면 여기 쌓여요. 자동으로 막지 않아요 — 보고 정해 주세요. ${itip('점수 = 받은 몫이 수입 몇 시간어치인지 (같은 IP 상대면 ×2) + 보낸 사람 수(2명부터) + 같은 IP 거래 1건에 0.5\n\n✅ 문제없음: 30일 동안 숨김 (새로 많이 받거나 같은 IP 거래가 생기면 다시 올라옴)\n⚠️ 경고: 그 사람에게 경고 창이 떠요 (확인해야 닫힘)\n↩️ 회수: 적은 만큼 골드를 빼요\n⛔ 거래 정지: 경매장 사기 · 팔기 · 길드 의뢰를 못 함 (받기 · 취소는 됨)\n🚫 영구 정지: 로그인 불가\n\n모든 결정은 아래 기록에 남아요')}</div>
+      body: `<div class="adm-info">🔗 한 시간마다 지난 30일 경매장 · 길드 거래 중 <b>같은 IP · 같은 기기로 접속한 계정끼리</b> 이뤄진 것만 모아요 (받은 사람마다 한 장). 오간 골드 · 시세보다 치우친 몫을 같이 보여 줘요. 자동으로 막지 않아요.</div>
         <div class="adm-seg"><button data-x="all:0" aria-pressed="${!ADM.riskAll}">검토 대기 ${open.length}</button><button data-x="all:1" aria-pressed="${ADM.riskAll}">결정한 것도 보기</button></div>
         ${L.length ? `<ul class="adm-list">${L.map(card).join('')}</ul>` : '<p class="adm-empty">검토할 거래가 없어요 👍</p>'}
         <details class="adm-card"><summary><b>📜 최근 결정 기록</b> <small>${(R.log || []).length}</small></summary><ul class="admlog">${(R.log || []).map(l => `<li><small class="muted">${fmtT(l.at)}</small> <b>${esc(l.nick || '#' + l.uid)}</b> · ${esc(l.detail)}</li>`).join('') || '<li class="muted">아직 없어요</li>'}</ul></details>`,
@@ -27137,25 +27176,33 @@ const ADM_VIEW = {
   ops() {
     const M = ADM.ov?.maint || { on: false, msg: '' };
     return {
-      body: `${TEST_SRV ? `<div class="adm-card top1"><h4 class="adm-h">👑 랭킹 1위로 플레이 ${itip('테스트 서버(이 컴퓨터)에서만 보여요.\n진짜 서버 레벨 랭킹 1위 캐릭터(레벨·장비·능력치·스킬·생활 기록)를 지금 내 캐릭터에 그대로 덮어써요. 닉네임은 그대로.\n1위 데이터는 game-worker 폴더에서 node scripts/copy-top.mjs 로 새로 받아요.\n처음 바꿀 때 내 캐릭터를 기억해 두니 아래 버튼으로 돌아갈 수 있어요.')}</h4>
-          <button class="btn main top1-go" data-x="playtop">👑 랭킹 1위 캐릭터로 플레이하기</button><button class="btn top1-back" data-x="playback">↩️ 원래 내 캐릭터로 돌아가기</button></div>` : ''}<div class="adm-card${M.on ? ' hot' : ''}"><h4 class="adm-h">🔒 점검 모드 ${itip('켜면 관리자가 아닌 사람은 모두 마을에서 나가지고 "점검 중입니다" 화면이 떠요.\n점검 중에는 로그인·가입도 막혀요.\n끄면 그 화면에서 30초 안에 저절로 다시 들어와요.')}</h4>
-          <label class="adm-ck"><input type="checkbox" data-x="maint" ${M.on ? 'checked' : ''}> <b>관리자만 접속 가능</b>${M.on ? ' <small style="color:var(--kimchi)">· 지금 점검 중</small>' : ''}</label>
-          <div class="admform"><input id="aMaint" maxlength="100" placeholder="점검 안내 (비우면 기본 안내)" value="${esc(M.msg || ADM.msg)}"></div></div>
-        <div class="adm-card"><h4 class="adm-h">📢 공지 ${itip('모든 마을 채널에 떠요 (100글자).\n채팅창에서 /공지 내용 · /조용 닉네임 10분 · /내보내기 닉네임 도 돼요.\n마지막 공지는 모두의 채팅창 맨 아래에 고정돼요.')}</h4>
-          <div class="admform"><input id="aNotice" maxlength="100" placeholder="공지 내용"><button class="mini main" data-x="notice">보내기</button></div>
-          ${$('#chatPin')?.hidden === false ? `<p class="muted" style="margin:6px 0 0">📌 고정 중: ${esc($('#chatPinT').textContent)} <button class="mini" data-x="unpin">내리기</button></p>` : ''}</div>
-        <div class="adm-cols"><div class="adm-card"><h4 class="adm-h">📺 방송 보너스 ${itip('방송 연결이 안 될 때나 이벤트용.\n켜는 동안 마을 모두 경험치·골드 2배.')}</h4><div class="adm-acts"><button class="mini" data-x="live:60">1시간</button><button class="mini" data-x="live:180">3시간</button><button class="mini" data-x="live:0">끄기</button></div></div>
-          <div class="adm-card"><h4 class="adm-h">⚔️ 레이드 지금 열기 ${itip('이벤트용. 2분 모집 창이 마을 모두에게 떠요.')}</h4><div class="adm-acts"><button class="mini" data-x="raid:0">🐉 드래곤</button><button class="mini" data-x="raid:1">👹 오우거</button><button class="mini" data-x="raid:2">☠️ 서리 해골 군주</button></div>${DEVB() ? `<div class="adm-acts"><button class="mini main" data-x="rgo:0">⚡ 드래곤 바로 시작</button><button class="mini main" data-x="rgo:1">⚡ 오우거 바로 시작</button><button class="mini main" data-x="rgo:2">⚡ 서리 해골 군주 바로 시작</button>${TEST_SRV ? '<button class="mini main" data-x="rgo:3">🪞 거울 마녀 바로 시작 (개발)</button>' : ''}</div><small class="muted">바로 시작 = 열기 + 내가 참여 + 3초 뒤 시작 (개발자만)</small>` : ''}</div>
-          ${DEVB() ? `<div class="adm-card"><h4 class="adm-h">🛑 레이드 강제 종료 ${itip('개발자(테스트 계정)만 보여요. 모집 중이거나 진행 중인 레이드를 바로 끝내요. 실패로 처리돼서 아무도 보상을 못 받아요.')}</h4><div class="adm-acts"><button class="mini" data-x="raidend">🛑 지금 끝내기</button></div></div>` : ''}
-          <div class="adm-card"><h4 class="adm-h">🎱 빙고 레이스 지금 열기 ${itip('30초 모집 창이 마을 모두에게 떠요. 참여한 사람은 빙고 레이스 맵으로 가서 숫자판으로 빙고를 해요. 무대에는 김치복 캐릭터가 서서 숫자를 불러요.')}</h4><div class="adm-acts"><button class="mini" data-x="bingo">🎱 빙고 레이스 열기</button><button class="mini" data-x="bingo3" title="세 줄을 채우고 3빙고를 외쳐야 이겨요">🎱 3빙고 레이스 열기</button><button class="mini" data-x="mstop:bingo" title="모집 중이거나 진행 중인 빙고 레이스를 바로 끝내요 (보상 없음)">🛑 끝내기</button><button class="mini main" data-x="bgnow" title="열린 모집이 없으면 열고 → 나도 참가 → 모집을 건너뛰어 3초 뒤 시작 (사람 수 상관없이)">⚡ 바로 시작</button></div></div>
-          <div class="adm-card"><h4 class="adm-h">🦘 점프 레이스 지금 열기 ${itip('30초 모집 창이 마을 모두에게 떠요. 참여한 사람은 옆모습 점프 레이스에서 다 같이 맨 위까지 올라가는 경주를 해요. 보상은 칭호 · 뱃지.')}</h4><div class="adm-acts"><button class="mini" data-x="jumpopen">🦘 점프 레이스 열기</button><button class="mini" data-x="mstop:jump" title="모집 중이거나 진행 중인 점프 레이스를 바로 끝내요 (보상 없음)">🛑 끝내기</button>${DEVB() ? '<button class="mini" data-x="jumpnow" title="모집을 건너뛰고 3초 뒤 시작 (개발자)">⚡ 바로 시작</button>' : ''}</div></div>
-          <div class="adm-card"><h4 class="adm-h">✊ 역전! 가위바위보 지금 열기 ${itip('30초 모집 창이 마을 모두에게 떠요. 1대1 토너먼트 (처음 이긴 사람 역전 확률 90% · 진 사람 70%). 준결승 · 결승은 모두가 같이 봐요. 보상은 다른 미니 게임과 같은 이벤트 코인.')}</h4><div class="adm-acts"><button class="mini" data-x="rpopen">✊ 열기</button><button class="mini" data-x="mstop:rps" title="모집 중이거나 진행 중인 역전 가위바위보를 바로 끝내요 (보상 없음)">🛑 끝내기</button><button class="mini" data-x="rpnow" title="모집을 건너뛰고 3초 뒤 시작 (열린 판이 없으면 열고 나를 넣음)">⚡ 바로 시작</button></div></div>
-          <div class="adm-card"><h4 class="adm-h">🔢 넘버 러시 지금 열기 ${itip('30초 모집 창이 마을 모두에게 떠요. 10라운드 동안 안정 · 모험 · 운명 카드를 골라 점수를 키우는 게임. 보상은 빙고 · 점프와 같은 이벤트 코인.')}</h4><div class="adm-acts"><button class="mini" data-x="nropen">🔢 넘버 러시 열기</button><button class="mini" data-x="mstop:nr" title="모집 중이거나 진행 중인 넘버 러시를 바로 끝내요 (보상 없음)">🛑 끝내기</button>${DEVB() ? '<button class="mini" data-x="nrnow" title="모집을 건너뛰고 3초 뒤 시작 (개발자)">⚡ 바로 시작</button>' : ''}</div></div>
-          <div class="adm-card"><h4 class="adm-h">🎖️ 개발자 전직하기 ${itip('관리자만 · 비용 · 조건 · 연출 없이 바로 전직 (Lv.100 스킬 해금, 계열 클래스로). 준비 중인 직업(래피드슈터)도 여기서.')}</h4><div class="adm-acts">${Object.keys(JOBS).map(j => `<button class="mini" data-x="jobdev:${j}">${JOBS[j].i} ${JOBS[j].n}${jobOf(me) === j ? ' ✔' : ''}</button>`).join('')}</div></div>
-          <div class="adm-card"><h4 class="adm-h">🎖️ 전직 할인 이벤트 ${itip('켜면 끌 때까지 전직 비용(이미 해 본 직업으로 돌아갈 때) ' + JOB_SALE.pct + '% 할인. 켜고 끌 때 마을에 공지가 떠요.')}</h4><div class="adm-acts"><button class="mini${jobSaleOn() ? ' on' : ''}" data-x="jobsale">${jobSaleOn() ? '🟢 할인 중 · 끄기' : '켜기 (' + JOB_SALE.pct + '% 할인)'}</button></div></div>
-          <div class="adm-card"><h4 class="adm-h">💰 분수 도둑 사건 ${itip('켜면 분수 잭팟이 \'도둑 사건\'으로 바뀌어요 (훔치기 / 정직하게 살기 → 목격자 → 감옥). 끄면 예전처럼 잭팟 골드를 바로 받아요.')}</h4><div class="adm-acts"><button class="mini${ADM.ov?.heist ? ' on' : ''}" data-x="heiston">${ADM.ov?.heist ? '🟢 켜짐 · 끄기' : '꺼짐 · 켜기'}</button></div></div>
-          <div class="adm-card"><h4 class="adm-h">🚨 감옥 보내기 ${itip('누른 뒤 마을에서 사람을 누르면, 마을 모두에게 목격자 모집(' + HEIST.recruit + '초)이 떠요.\n목격자 ' + HEIST.need + '명 이상이면 그 사람은 ' + HEIST.jail / 60 + '분 동안 감옥에 가요.\n보상 · 돈은 없어요. 도둑 사건을 꺼 둬도 돼요.')}</h4><div class="adm-acts"><button class="mini" data-x="admjail">🚨 감옥 보내기 · 대상 고르기</button></div></div>
-          <div class="adm-card"><h4 class="adm-h">📸 캐릭터 사본 ${itip('매일 새벽 4시에 저절로 만들어요 (7일 보관).\n큰 패치 전에 한 번 더 만들어 두면 좋아요.\n한 사람만 되돌리기: 👤 사람 탭에서.')}</h4><div class="adm-acts"><button class="mini" data-x="snap">지금 모두 사본 만들기</button></div></div></div>`,
+      body: `<div class="aop">
+        <section class="aop-sec"><h4 class="aop-h">📡 서버 상태</h4>
+          <div class="aop-grid2">
+            <div class="aop-card${M.on ? ' hot' : ''}"><div class="aop-row"><span class="aop-t">🔒 점검 모드 ${itip('켜면 관리자만 접속할 수 있어요. 다른 사람은 모두 나가지고 로그인 · 가입도 막혀요. 끄면 30초 안에 저절로 다시 들어와요.')}</span><label class="aop-sw"><input type="checkbox" data-x="maint" ${M.on ? 'checked' : ''}><i></i></label></div>
+              <input class="aop-in" id="aMaint" maxlength="100" placeholder="점검 안내 (비우면 기본 안내)" value="${esc(M.msg || ADM.msg)}">${M.on ? '<small class="aop-warn">지금 점검 중 · 관리자만 접속</small>' : ''}</div>
+            <div class="aop-card"><div class="aop-row"><span class="aop-t">📢 공지 ${itip('모든 마을 채널에 떠요 (100글자). 마지막 공지는 채팅창 맨 아래에 고정돼요.\n채팅창 명령: /공지 내용 · /조용 닉네임 10분 · /내보내기 닉네임')}</span></div>
+              <div class="aop-inrow"><input class="aop-in" id="aNotice" maxlength="100" placeholder="공지 내용"><button class="mini main" data-x="notice">보내기</button></div>
+              ${$('#chatPin')?.hidden === false ? `<small class="aop-pin">📌 ${esc($('#chatPinT').textContent)} <button class="mini" data-x="unpin">내리기</button></small>` : ''}</div>
+          </div></section>
+        <section class="aop-sec"><h4 class="aop-h">🎮 미니 게임 <small>열기 = 마을 모두에게 30초 모집 · ⚡ 바로 = 나도 참가하고 3초 뒤 시작</small></h4>${admGames()}</section>
+        <section class="aop-sec"><h4 class="aop-h">⚔️ 레이드 <small>2분 모집</small></h4>
+          <div class="aop-card"><div class="aop-raid">${[['🐉', '레드 드래곤'], ['👹', '오우거'], ['☠️', '서리 해골 군주'], ...(TEST_SRV ? [['🪞', '거울 마녀']] : [])].map(([i, n], k) => `<div class="aop-rb"><span>${i} ${n}</span>${k < 3 ? `<button class="mini" data-x="raid:${k}">열기</button>` : ''}${DEVB() ? `<button class="mini main" data-x="rgo:${k}">⚡ 바로</button>` : ''}</div>`).join('')}</div>
+            ${DEVB() ? '<div class="aop-row end"><button class="mini" data-x="raidend">🛑 진행 중인 레이드 끝내기</button></div>' : ''}</div></section>
+        <section class="aop-sec"><h4 class="aop-h">🎉 이벤트 켜기 · 끄기</h4>
+          <div class="aop-card aop-list">
+            <div class="aop-row"><span class="aop-t">📺 방송 보너스 ${itip('켜는 동안 마을 모두 경험치 · 골드 2배. 방송 연결이 안 될 때나 이벤트용.')}</span><span class="aop-btns"><button class="mini" data-x="live:60">1시간</button><button class="mini" data-x="live:180">3시간</button><button class="mini" data-x="live:0">끄기</button></span></div>
+            <div class="aop-row"><span class="aop-t">🎖️ 전직 할인 ${JOB_SALE.pct}% ${itip('이미 해 본 직업으로 돌아갈 때 비용 할인. 켜고 끌 때 마을에 공지가 떠요.')}</span><button class="aop-tg${jobSaleOn() ? ' on' : ''}" data-x="jobsale">${jobSaleOn() ? '켜짐' : '꺼짐'}</button></div>
+            <div class="aop-row"><span class="aop-t">💰 분수 도둑 사건 ${itip('켜면 분수 잭팟이 도둑 사건(훔치기 / 정직하게 살기 → 목격자 → 감옥)으로 바뀌어요.')}</span><button class="aop-tg${ADM.ov?.heist ? ' on' : ''}" data-x="heiston">${ADM.ov?.heist ? '켜짐' : '꺼짐'}</button></div>
+          </div></section>
+        <section class="aop-sec"><h4 class="aop-h">🧰 관리</h4>
+          <div class="aop-card aop-list">
+            <div class="aop-row"><span class="aop-t">🚨 감옥 보내기 ${itip('누른 뒤 마을에서 사람을 누르면 목격자 모집(' + HEIST.recruit + '초)이 떠요. ' + HEIST.need + '명 이상이면 ' + HEIST.jail / 60 + '분 감옥.')}</span><button class="mini" data-x="admjail">대상 고르기</button></div>
+            <div class="aop-row"><span class="aop-t">📸 캐릭터 사본 ${itip('매일 새벽 4시에 저절로 (7일 보관). 큰 패치 전에 한 번 더. 한 사람 되돌리기는 👤 사람 탭.')}</span><button class="mini" data-x="snap">지금 만들기</button></div>
+            <div class="aop-row col"><span class="aop-t">🎖️ 개발자 전직 ${itip('비용 · 조건 · 연출 없이 바로 전직 (관리자만).')}</span><span class="aop-btns wrap">${Object.keys(JOBS).map(j => `<button class="mini${jobOf(me) === j ? ' on' : ''}" data-x="jobdev:${j}">${JOBS[j].i} ${JOBS[j].n}</button>`).join('')}</span></div>
+          </div></section>
+        ${TEST_SRV ? `<section class="aop-sec"><h4 class="aop-h">🧪 테스트 서버</h4><div class="aop-card aop-list"><div class="aop-row"><span class="aop-t">👑 랭킹 1위로 플레이 ${itip('진짜 서버 레벨 1위 캐릭터를 내 캐릭터에 덮어써요 (닉네임 그대로). 데이터는 game-worker에서 node scripts/copy-top.mjs')}</span><span class="aop-btns"><button class="mini main" data-x="playtop">1위로</button><button class="mini" data-x="playback">↩️ 내 캐릭터</button></span></div></div></section>` : ''}
+      </div>`,
       async on(x, btn, el) {
         if (x?.startsWith('jobdev:')) { const j = await act('/api/admin/jobdev', { job: x.slice(7) }); if (!j) return; toast('🎖️ ' + (j.msg || '전직했어요')); renderCls?.(); renderSkills(); lookChanged?.(); return openAdmin('ops', true); }   // 2026-12-03 개발자 전직하기 (관리자만, 진짜 서버도)
         if (x === 'admjail') { closeModal(); S.jailPick = 1; return toast('🚨 마을에서 감옥에 보낼 사람을 눌러 주세요 (빈 곳을 누르면 취소)', 5000); }   // 2026-11-26 사용자: 관리자 감옥 보내기

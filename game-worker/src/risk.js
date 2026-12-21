@@ -30,9 +30,11 @@ export async function riskEdges(env, t = Date.now()) {
   const fairUnit = id => { const a = unit.get(id); return a && a.length >= 3 ? median(a) : 0; };
   const L = new Set(links.results.map(r => r.a + '-' + r.b)), linked = (a, b) => L.has(Math.min(a, b) + '-' + Math.max(a, b));
   // 2026-12-15 사용자: 같은 IP · 기기 계정끼리의 거래는 시세와 상관없이 모두 검토 대기에 쌓음 (how 'link' = 시세대로라도 기록, 치우친 몫 g는 0)
+  // 2026-12-21 사용자: 같은 IP · 기기 계정끼리 이뤄진 거래만 추적 (모르는 사람끼리 치우친 거래는 안 봄). m = 그 상대와 오간 골드 합 (거래 금액)
   const E = new Map(), add = (from, to, g, row) => {
-    const k = from + '>' + to; let e = E.get(k); if (!e) E.set(k, e = { from, to, g: 0, n: 0, rows: [] });
-    e.g += g; e.n++; if (e.rows.length < 30) e.rows.push(row);
+    if (!linked(from, to)) return;
+    const k = from + '>' + to; let e = E.get(k); if (!e) E.set(k, e = { from, to, g: 0, n: 0, m: 0, rows: [] });
+    e.g += g; e.n++; e.m += +row.price || 0; if (e.rows.length < 30) e.rows.push(row);
   };
   for (const s of sales.results) {
     const fu = s.kind === 'stack' ? fairUnit(s.item) : 0, fair = Math.round(fu ? fu * s.qty : s.v);
@@ -73,8 +75,9 @@ export async function riskScan(env, t = Date.now()) {
     const lk = list.filter(e => linked(e.from, e.to)), givers = list.length;
     if (!(total >= RISK.minCase && hours >= RISK.minHours) && !lk.length) continue;   // 같은 IP 상대와 거래가 하나라도 있으면 늘 쌓음
     const lkN = lk.reduce((s, e) => s + e.n, 0), score = Math.round((hours * (lk.length ? RISK.linkMul : 1) + (givers >= 2 ? givers : 0) + lkN * .5) * 10) / 10;
-    const data = JSON.stringify({ lkN, total, hours: Math.round(hours * 10) / 10, hourly: Math.round(hourly), givers, linked: lk.map(e => e.from),
-      in: list.sort((a, b) => b.g - a.g).slice(0, 12).map(e => ({ from: e.from, g: Math.round(e.g), n: e.n, link: linked(e.from, e.to) ? 1 : 0, rows: e.rows.slice(0, 10) })) });
+    const moved = list.reduce((s, e) => s + e.m, 0);
+    const data = JSON.stringify({ lkN, total, moved, hours: Math.round(hours * 10) / 10, hourly: Math.round(hourly), givers, linked: lk.map(e => e.from),
+      in: list.sort((a, b) => b.m - a.m || b.g - a.g).slice(0, 12).map(e => ({ from: e.from, g: Math.round(e.g), m: Math.round(e.m), n: e.n, link: 1, rows: e.rows.slice(0, 10) })) });
     const o = old.get(uid);
     let status = 'open';   // 결정한 사람은 그대로, 결정 뒤에 새로 많이 받았으면 다시 검토 대기
     if (o && o.status !== 'open') status = total > (o.dtot || 0) * RISK.reopen + RISK.minGap || lkN > (o.dlk || 0) ? 'open' : o.status;   // 같은 IP 거래가 새로 생겨도 다시 검토 대기
@@ -88,7 +91,7 @@ export async function riskScan(env, t = Date.now()) {
 
 // 관리자 목록 (닉네임 붙임)
 export async function riskList(env, all) {
-  const DB = env.DB, r = (await DB.prepare(`SELECT k.*, u.nick, u.trade_until, u.banned, c.lv, c.gold FROM risk_cases k JOIN users u ON u.id = k.uid LEFT JOIN characters c ON c.user_id = k.uid ${all ? '' : "WHERE k.status = 'open'"} ORDER BY (k.status = 'open') DESC, k.score DESC LIMIT 60`).all()).results;
+  const DB = env.DB, r = (await DB.prepare(`SELECT k.*, u.nick, u.trade_until, u.banned, c.lv, c.gold FROM risk_cases k JOIN users u ON u.id = k.uid LEFT JOIN characters c ON c.user_id = k.uid WHERE k.lk > 0 ${all ? '' : "AND k.status = 'open'"} ORDER BY (k.status = 'open') DESC, k.score DESC LIMIT 60`).all()).results;
   const ids = new Set(); for (const x of r) { x.data = JSON.parse(x.data || '{}'); for (const e of x.data.in || []) ids.add(e.from); }
   const nick = new Map(); const L = [...ids];
   for (let i = 0; i < L.length; i += 80) { const part = L.slice(i, i + 80); for (const u of (await DB.prepare(`SELECT id, nick FROM users WHERE id IN (${part.map(() => '?').join(',')})`).bind(...part).all()).results) nick.set(u.id, u.nick); }

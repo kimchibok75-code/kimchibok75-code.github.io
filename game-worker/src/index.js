@@ -2907,7 +2907,7 @@ async function admCounts(env) {
     env.DB.prepare('SELECT COUNT(DISTINCT target_id) AS n FROM reports WHERE done = 0'),
     env.DB.prepare('SELECT COUNT(DISTINCT user_id) AS n FROM flags WHERE ok_until < ?').bind(t),
     env.DB.prepare('SELECT COUNT(*) AS n FROM errlog WHERE last_at > ?').bind(t - 864e5),
-    env.DB.prepare("SELECT COUNT(*) AS n FROM risk_cases WHERE status = 'open'")]).catch(async () => [...(await env.DB.batch([env.DB.prepare('SELECT COUNT(DISTINCT target_id) AS n FROM reports WHERE done = 0'), env.DB.prepare('SELECT COUNT(DISTINCT user_id) AS n FROM flags WHERE ok_until < ?').bind(t), env.DB.prepare('SELECT COUNT(*) AS n FROM errlog WHERE last_at > ?').bind(t - 864e5)])), { results: [{ n: 0 }] }]);
+    env.DB.prepare("SELECT COUNT(*) AS n FROM risk_cases WHERE status = 'open' AND lk > 0")]).catch(async () => [...(await env.DB.batch([env.DB.prepare('SELECT COUNT(DISTINCT target_id) AS n FROM reports WHERE done = 0'), env.DB.prepare('SELECT COUNT(DISTINCT user_id) AS n FROM flags WHERE ok_until < ?').bind(t), env.DB.prepare('SELECT COUNT(*) AS n FROM errlog WHERE last_at > ?').bind(t - 864e5)])), { results: [{ n: 0 }] }]);
   return { reports: r.results[0].n, flags: f.results[0].n, errs: e.results[0].n, risk: k.results[0].n };
 }
 async function admin(p, m, req, env, user, url) {
@@ -3104,7 +3104,7 @@ async function admin(p, m, req, env, user, url) {
       DB.prepare('SELECT COUNT(DISTINCT target_id) AS n FROM reports WHERE done = 0'),
       DB.prepare('SELECT COUNT(DISTINCT user_id) AS n FROM flags WHERE ok_until < ?').bind(t),
       DB.prepare('SELECT COUNT(*) AS n FROM errlog WHERE last_at > ?').bind(t - DAY)]);
-    const rk = await DB.prepare("SELECT COUNT(*) AS n FROM risk_cases WHERE status = 'open'").first().catch(() => ({ n: 0 }));
+    const rk = await DB.prepare("SELECT COUNT(*) AS n FROM risk_cases WHERE status = 'open' AND lk > 0").first().catch(() => ({ n: 0 }));
     return json({ risk: rk?.n || 0, users: users.results[0].n, signups: sign.results[0].n, active: act.results[0].n, reports: rep.results[0].n, flags: fl.results[0].n, errs: er.results[0].n, maint: await maintGet(env, true), heist: await heistOnGet(env, true) });
   }
   if (m === 'GET' && p === '/api/admin/device') {   // 2026-12-08 사용자: PC · 휴대폰 비율 (동시 접속 = ccu 5분마다 · 이용 시간 = life.cnt.tp/tm · 하루 합 = econ_day 차이)
