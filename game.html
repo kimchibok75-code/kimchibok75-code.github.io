@@ -11184,7 +11184,7 @@ async function jpLeave() {
 function exitJump() { document.body.classList.remove('jpchat'); document.getElementById('jpCd')?.remove(); document.getElementById('jpRank')?.remove(); document.body.classList.remove('jumping'); $('#raidSk').hidden = false; exitRaid(); }
 // ───── 🌀 미로 (가칭, 2026-12-22 사용자 기획, 관리자만) ─────
 // 관리자가 열면 30초 모집 → 아주 큰 미로 가운데에서 다 같이 시작. 확대 · 축소 없음, 내 주위만 밝고 한 번 지나간 길은 밝게 남음
-// 보물 상자(참가 인원 × 2)를 열 때마다 골렘이 나와 쫓아옴 (서버가 움직임). 닿으면 터짐 · 방어막이면 골렘이 사라짐. 죽으면 가진 보상을 떨어뜨림
+// 보물 상자(참가 인원 × 3) 2개마다 골렘이 나와 쫓아옴 (서버가 움직임). 닿으면 터짐 · 방어막이면 골렘이 사라짐. 죽으면 가진 보상을 떨어뜨림
 // 탈출구로 나가면 가진 보상을 받음. 탈출하거나 죽으면 살아 있는 사람 관전 (양옆 화살표). RD = { mz: true, … }
 const MZQ = { open: 0, joined: 0, busy: false, tick: null, asked: 0, end: 0, seed: 0 };
 const MZ_TTL = '🌀 미로 모집! · ';
@@ -11214,7 +11214,7 @@ function mzSheet() {
     tag: '보물을 챙겨 탈출구로! 골렘을 조심하세요',
     body: `<div class="rq-hero"><div class="rq-time"><b id="mzLeft">${left()}</b><small>초 남음</small></div>
         <div class="rq-who"><b id="mzJoined">${MZQ.joined}명</b><span>참여 중</span><em>${mine ? '✅ 참여 신청 완료! 모집이 끝나면 미로로 가요' : '아직 관리자만 할 수 있어요'}</em></div></div>
-      <div class="rq-rew"><span>📦<b>보물 상자</b><small>참가 인원 × ${MAZE.chestK}개</small></span><span>🗿<b>골렘</b><small>상자를 열 때마다 하나</small></span><span class="sk">🟡<b>이벤트 코인</b><small>탈출 10 + 보상마다 5 + 골렘마다 20 · 못 나가면 10</small></span></div>
+      <div class="rq-rew"><span>📦<b>보물 상자</b><small>참가 인원 × ${MAZE.chestK}개</small></span><span>🗿<b>골렘</b><small>상자 ${MAZE.gEvery}개마다 하나</small></span><span class="sk">🟡<b>이벤트 코인</b><small>탈출 10 + 보상마다 5 + 골렘마다 20 · 못 나가면 10</small></span></div>
       <ul class="rq-tips"><li>🕯️ 내 주위만 밝아요. 한 번 지나간 길은 밝게 남아요</li><li>📦 상자에 다가가면 저절로 열려요 · 고급 자원 · 전설 물고기/작물 · 뽑기권 · 🛡️ 방어권</li><li>🗿 골렘은 나보다 느리게 계속 쫓아와요. 닿으면 터져요 (가진 보상은 그 자리에 떨어져요)</li><li>🛡️ 방어막이 있으면 골렘과 부딪혀 골렘을 없애요 (하나만 둘러져요)</li><li>🗺️ 맵 크기는 인원에 맞춰요 (5명 · 10명 · 15명 기준)</li><li>🚪 탈출구는 ${MAZE.exitSec / 60}분이 지나거나 상자를 절반 넘게 열면 어딘가에 생겨요. 직접 가서 찾아야 해요 · 누가 찾으면 빨간 화살표가 방향을 알려 줘요</li><li>🏃 한 명 나갈 때마다 골렘이 빨라져요</li><li>⏱ ${MAZE.time / 60}분 안에 나가야 보상을 받아요</li></ul>`,
     foot: (mine ? `<div class="bs-two">${bbtn('no', '닫기', '', { main: true })}</div>` : `<div class="bs-two">${bbtn('no', '나중에')}${bbtn('join', '🌀 참여하기', '하던 사냥·낚시는 멈춰요', { main: true })}</div>`) + `<div class="bs-two" style="margin-top:6px">${bbtn('now', '⚡ 바로 시작', '참여하고 3초 뒤 시작')}</div>`,
     ready: () => { clearInterval(MZQ.tick); MZQ.tick = setInterval(() => { const b = document.getElementById('mzLeft'); if (!b || RD) return clearInterval(MZQ.tick); const l = left(); if (l <= 0) { clearInterval(MZQ.tick); closeModal(); return; } b.textContent = l; const jn = document.getElementById('mzJoined'); if (jn) jn.textContent = MZQ.joined + '명'; }, 250); },

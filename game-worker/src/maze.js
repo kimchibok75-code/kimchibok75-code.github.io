@@ -122,9 +122,9 @@ export class Maze extends DurableObject {
     const C = R.ch[i]; C.o = 1; const L = mzLootRoll();
     if (L.k === 'lf' || L.k === 'lc') { const q = evLgRoll(L.k === 'lc' ? 'c' : 'f'); L.id = q.id; L.v = q.v; L.p = q.p; }
     if (L.k === 'sh') { P.shN++; P.sh = 1; } else P.bag.push(L);
-    // 골렘 하나: 살아 있는 사람 모두에게서 MAZE.gSpawn칸 넘게 떨어진 길 (없으면 가장 먼 곳)
-    const s = mzExitSpot(M, this.alive(R).map(([, q]) => [tc(q.x), tc(q.y)]));
-    const g = { id: ++R.gid, x: mid(s.x), y: mid(s.y) }; R.gol.push(g);
+    // 상자 MAZE.gEvery개마다 골렘 하나: 살아 있는 사람 모두에게서 먼 길
+    let g = null;
+    if (R.ch.filter(c => c.o).length % (MAZE.gEvery || 1) === 0) { const s = mzExitSpot(M, this.alive(R).map(([, q]) => [tc(q.x), tc(q.y)])); g = { id: ++R.gid, x: mid(s.x), y: mid(s.y) }; R.gol.push(g); }
     R.log.push([t, uid, 'o', L.k]);
     this.all({ t: 'o', i, id: uid, n: P.n, L, sh: P.sh, g, left: R.ch.filter(c => !c.o).length, now: t });
   }
