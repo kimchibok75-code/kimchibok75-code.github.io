@@ -22387,7 +22387,10 @@ document.addEventListener('pointerup', async e => { const D = RSD.el; if (!D) re
 // 2026-12-22 제보: 아이콘 줄이 목록 펼치기 버튼 안이라 누르면 목록이 열리고 닫혀 꼬였음 → 아이콘 줄은 펼치기 안 함 + 누르기로도 옮김 (옮길 것 누르기 → 갈 자리 누르기)
 async function rsMove(D, t) {
   RSD.sel = ''; const ids = [...D.parentElement.querySelectorAll('.rs-slot.drag')].map(x => x.dataset.qi), from = ids.indexOf(D.dataset.qi), to = ids.indexOf(t.dataset.qi); if (from < 0 || to < 0 || from === to) { RS.h = ''; reopen?.(); return; }
-  ids.splice(to, 0, ids.splice(from, 1)[0]); sfx('click'); await act('/api/craft/move', { bld: D.dataset.qb, ids }); RS.h = ''; reopen?.();
+  ids.splice(to, 0, ids.splice(from, 1)[0]);
+  const cur = D.parentElement.querySelector('.rs-slot.cur.drag')?.dataset.qi;   // 2026-12-22 사용자: 만들고 있는 주문도 옮김 (만들던 1개 진행만 사라짐)
+  if (cur && ids[0] !== cur && !(await ask('지금 만들고 있는 주문의 순서를 바꿔요.\n다 만든 것은 그대로 받을 수 있고, 만들던 1개의 진행만 사라져요.', { title: '제작 순서 바꾸기', ok: '바꾸기', no: '취소' }))) { RS.h = ''; reopen?.(); return; }
+  sfx('click'); await act('/api/craft/move', { bld: D.dataset.qb, ids }); RS.h = ''; reopen?.();
 }
 document.addEventListener('click', e => {
   const sl = e.target.closest?.('.rs-status .rs-slots'); if (!sl && !(RSD.skip > Date.now() && e.target.closest?.('.rs-status'))) return;
@@ -22412,7 +22415,7 @@ function claimXpWarn(V) { if (!LIFE_BUCKET.on) return '';   /* 2026-12-01 시간
 function rsStatus(V, cap, word) {
   const now = Date.now(), ready = V.reduce((a, o) => a + Math.max(0, o.ready) * REC_BY_C[o.r].qty, 0), work = V.filter(o => o.done < o.n), end = work.length ? work[work.length - 1].end : 0;
   const st = o => (o.done >= o.n ? 'done' : o.started ? 'cur' : 'wait'), ic = (o, cls) => (o.r === 'make_ldish' ? `<span class="${cls} rs-star">★</span>` : crIcon(REC_BY_C[o.r].out, cls));
-  const nw = V.filter(o => st(o) === 'wait').length, slots = Array.from({ length: cap }, (_, i) => { const o = V[i]; return o ? `<span class="rs-slot ${st(o)}${st(o) === 'wait' && nw > 1 ? ' drag' + (RSD.sel === o.id ? ' pick' : '') : ''}" data-qi="${o.id}" data-qb="${o.bld}" title="${esc(REC_BY_C[o.r].n)}">${ic(o, 'rs-si')}${st(o) === 'done' ? '<i class="rs-ok">✓</i>' : ''}</span>` : '<span class="rs-slot empty">—</span>'; }).join('');
+  const nw = V.filter(o => st(o) !== 'done').length, slots = Array.from({ length: Math.max(cap, V.length) }, (_, i) => { const o = V[i]; return o ? `<span class="rs-slot ${st(o)}${st(o) !== 'done' && nw > 1 ? ' drag' + (RSD.sel === o.id ? ' pick' : '') : ''}" data-qi="${o.id}" data-qb="${o.bld}" title="${esc(REC_BY_C[o.r].n)}">${ic(o, 'rs-si')}${st(o) === 'done' ? '<i class="rs-ok">✓</i>' : ''}</span>` : '<span class="rs-slot empty">—</span>'; }).join('');
   const list = RS.open && V.length ? `<ul class="rs-list" data-sc="rsq">${V.map(o => { const r = REC_BY_C[o.r], s = st(o), k = s === 'cur' ? Math.max(0, Math.min(1, (now - o.start) / (o.end - o.start))) : 0;
       return `<li class="${s}">${ic(o, 'rs-li')}<b>${esc(r.n)} ×${nf(o.n * r.qty)}</b>${s === 'cur' ? `<span class="rs-pg"><i style="width:${(k * 100).toFixed(1)}%"></i></span>` : '<span class="rs-sp"></span>'}<em>${s === 'done' ? '완성 · 수령 가능' : s === 'cur' ? `제작 중 · ${crTime(Math.max(0, Math.ceil((o.end - now) / 1000)))}` : `대기 · ${hhmm(o.start)} 시작`}</em>${s !== 'done' ? `<button type="button" class="rs-x" data-x="ccancel:${o.id}" aria-label="제작 취소">취소</button>` : ''}</li>`; }).join('')}</ul>` : '';
   return `<div class="rs-status${RS.open ? ' open' : ''}"><div class="rs-top"><button type="button" class="rs-tg" data-x="rsopen" title="${RS.open ? '접기' : '펼치기'}"><span class="rs-h"><b>${word} 현황</b><small>${V.length} / ${cap} 사용 중 ${RS.open ? '▴' : '▾'}</small></span><span class="rs-slots">${slots}</span>

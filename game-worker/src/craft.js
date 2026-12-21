@@ -57,15 +57,26 @@ export function craftOrderH(c, b, at) {
   const seed = crypto.randomUUID(), o = { id: 'o' + seed.slice(0, 12), r: r.id, n, at, seed, got: 0, npc: allIn ? Math.round(npcIn / allIn * 1000) / 1000 : 0, npcMats, fee, ...(r.uniq && { qo: qualOdds(c, r) }), ...((sp => sp < 1 && { spd: Math.round(sp * 1e4) / 1e4 })(foodCraftMul(c, at) * craftTimeMul(c, r) / (b._local && b.lf5 ? 10 : 1))) };   /* 2026-11-27 제작 레벨: 시간 Lv.100 −30% (주문할 때) */   /* 2026-11-27 생활 10배속(테스트 서버만)이면 제작 시간 ÷10 */   /* 2026-11-25 과일차: 주문할 때만 정함 (이미 넣은 주문은 안 바뀜) */   // qo: 주문할 때의 품질 확률 (받는 때 레벨이 바뀌어도 같음)
   Q.push(o); return { order: { id: o.id, r: r.id, n }, fee, _spend: fee };
 }
-// 2026-12-21 사용자: 제작 현황에서 끌어서 순서 바꾸기 — 아직 시작 안 한 주문끼리만 (시작한 주문 · 다른 건물 주문 자리는 그대로)
+// 2026-12-21 사용자: 제작 현황에서 끌어서 순서 바꾸기 (다른 건물 주문은 그대로)
+// 2026-12-22 사용자: 만들고 있는 주문도 옮김 — 다 만든 개수는 완성품으로 남기고, 만들던 1개 진행만 버린 채 남은 개수를 옮긴 자리에서 새로 시작
 export function craftMoveH(c, b, at) {
   on();
   const Q = c.life.cq || [], bld = String(b.bld || ''), ids = Array.isArray(b.ids) ? b.ids.map(String) : [];
-  const wait = cqView(c, at, bld).filter(o => !o.started).map(o => o.id);
+  const V = cqView(c, at, bld), live = V.filter(o => o.done < o.n), wait = live.map(o => o.id);
   if (ids.length !== wait.length || new Set(ids).size !== ids.length || ids.some(id => !wait.includes(id))) fail(400, '제작 현황이 바뀌었어요. 다시 해 주세요');
-  const by = Object.fromEntries(Q.map(o => [o.id, o])), pos = Q.map((o, i) => (wait.includes(o.id) ? i : -1)).filter(i => i >= 0);
-  pos.forEach((i, k) => { Q[i] = by[ids[k]]; }); c.life.cq = Q;
-  return { ok: 1 };
+  if (ids.every((id, i) => id === wait[i])) return { ok: 1 };
+  const by = Object.fromEntries(Q.map(o => [o.id, o])), cur = live.find(o => o.started), keep = [];
+  if (cur && ids[0] !== cur.id) {
+    const o = by[cur.id], d = cur.done;
+    if (d > 0) {
+      const fee = o.fee ?? (REC_BY[o.r]?.fee || 0) * o.n, rest = { ...o, id: 'o' + crypto.randomUUID().slice(0, 12), n: o.n - d, got: 0, seed: crypto.randomUUID(), fee: Math.round(fee * (o.n - d) / o.n) };
+      o.fee = fee - rest.fee; o.n = d; keep.push(o); by[rest.id] = rest; ids[ids.indexOf(cur.id)] = rest.id;
+    }
+  }
+  const moved = cur && ids[0] !== cur.id, mine = ids.map(id => by[id]); if (moved) for (const o of mine) o.at = at;   // 만들던 주문을 옮기면 새 맨 앞이 지금부터 시작 (예전 시각이면 지난 시간만큼 저절로 진행돼 버림)
+  const liveSet = new Set(wait);
+  c.life.cq = Q.filter(o => cqBld(o) !== bld || !liveSet.has(o.id)).concat(keep, mine);
+  return { ok: 1, ...(moved && { cut: 1 }) };
 }
 export function craftCancelH(c, b, at) {
   on();
