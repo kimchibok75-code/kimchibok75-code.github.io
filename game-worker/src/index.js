@@ -59,7 +59,7 @@ export { NumRush };
 import { Rps } from './rps.js';   // 2026-12-19 ✊ 역전! 가위바위보
 export { Rps };
 import { Maze } from './maze.js';   // 2026-12-22 🌀 미로 (가칭, 관리자만)
-import { MAZE_TK, mzCoin } from '../../assets/js/game-maze.js';
+import { MAZE, MAZE_TK, mzCoin } from '../../assets/js/game-maze.js';
 export { Maze };
 const raidDO = env => env.RAID.get(env.RAID.idFromName('main'));
 const jackDO = env => env.JACK.get(env.JACK.idFromName('main'));
@@ -71,6 +71,12 @@ const rpsDO = env => env.RPS.get(env.RPS.idFromName('main'));
 const mazeDO = env => env.MAZE.get(env.MAZE.idFromName('main'));
 // 2026-12-19 사용자: 테스트 서버(이 컴퓨터)에서 역전! 가위바위보를 열면 가상 참가자 10명 (시험용 목격봇 계정, 서버가 대신 고름 = 클로드AI 방식) — 진짜 서버에선 안 씀
 const RPS_TEST_NPC = 10;
+// 2026-12-22 미로: 테스트 서버에서 열면 가상 참가자 MAZE.botN명 (목격봇, 미로 방이 직접 움직임)
+async function mazeTestNpc(env, start) {
+  const { results } = await env.DB.prepare("SELECT c.*, u.nick FROM characters c JOIN users u ON u.id = c.user_id WHERE u.nick LIKE '목격봇%' ORDER BY u.id LIMIT ?").bind(MAZE.botN).all();
+  for (const r of results || []) await mazeDO(env).fetch('https://maze/join', { method: 'POST', body: JSON.stringify({ start: Number(start), uid: r.user_id, nick: r.nick, look: lookOf(toChar(r)), bot: 1 }) });
+  return (results || []).length;
+}
 async function rpsTestNpc(env, start) {
   const { results } = await env.DB.prepare("SELECT c.*, u.nick FROM characters c JOIN users u ON u.id = c.user_id WHERE u.nick LIKE '목격봇%' ORDER BY u.id LIMIT ?").bind(RPS_TEST_NPC).all();
   for (const r of results || []) { const c = toChar(r), D = rpsDO(env); const j = await D.fetch('https://rps/join', { method: 'POST', body: JSON.stringify({ start: Number(start), uid: r.user_id, nick: r.nick, look: lookOf(c) }) }); if (j.ok) await D.fetch('https://rps/bot', { method: 'POST', body: JSON.stringify({ uid: r.user_id }) }); }
@@ -2996,8 +3002,9 @@ async function admin(p, m, req, env, user, url) {
   }
   if (m === 'POST' && p === '/api/admin/maze') {   // 2026-12-22 🌀 미로: 30초 모집 (관리자만)
     const res = await mazeDO(env).fetch('https://maze/force', { method: 'POST', body: '{}' }), j = await res.json(); if (!res.ok) fail(400, j.error);
+    const npc = /^(localhost|127\.0\.0\.1)$/.test(url.hostname) ? await mazeTestNpc(env, j.start) : 0;   /* 테스트 서버만 가상 참가자 */
     await toRooms(env, { act: 'maze', start: j.start }); await done('maze', String(j.start));
-    return json({ ok: true, start: j.start });
+    return json({ ok: true, start: j.start, npc });
   }
   if (m === 'POST' && p === '/api/admin/maze-now') {
     const res = await mazeDO(env).fetch('https://maze/now', { method: 'POST', body: '{}' }), j = await res.json(); if (!res.ok) fail(400, j.error);

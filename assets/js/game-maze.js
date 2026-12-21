@@ -1,11 +1,12 @@
 // 치복 온라인 🌀 미로 (가칭) — 2026-12-22 사용자 기획. 화면(game.html) · 서버(game-worker/src/maze.js)가 같이 씀
 // - 관리자만 열고 참가 (공개 전). 모집이 끝나면 아주 큰 미로에 다 같이 들어감 (가운데 시작)
-// - 보물 상자 = 참가 인원 × 2. 하나 열 때마다 미로를 지키는 골렘이 하나 나와 가장 가까운 사람을 쫓음
+// - 2026-12-22 사용자: 맵 크기 3단계(5명 · 10명 · 15명 기준, mzSize) · 보물 상자 = 참가 인원 × 3 · 탈출구는 처음엔 없고 5분이 지나거나 상자를 절반 넘게 열면 맵 아무 데나 생김 → 직접 가서 봐야 발견
+// - 보물 상자 = 참가 인원 × MAZE.chestK. 하나 열 때마다 미로를 지키는 골렘이 하나 나와 가장 가까운 사람을 쫓음
 // - 골렘 속도 = 사람 × MAZE.gk[탈출한 사람 수] (0.6 → 0.95). 닿으면 터짐 (방어막이 있으면 골렘이 사라지고 방어막도 없어짐)
 // - 죽으면 그 자리에 가진 보상을 모두 떨어뜨림 → 지나가는 사람이 다 주움. 탈출구로 나가면 가진 보상을 그대로 받음
 // - 이벤트 코인: 죽거나 못 나가면 10개, 탈출하면 10 + 보상 하나마다 5 + 없앤 골렘마다 20
 export const MAZE = {
-  cells: 40, T: 48, cd: 5, time: 480, outro: 4, cap: 40,
+  cells: 40, T: 48, chestK: 3, exitSec: 300, exitHalf: .5, botN: 9, cd: 5, time: 480, outro: 4, cap: 40,
   sp: 190,                      // 사람 걷기 (px/초, 능력치 상관없이 모두 같음)
   gk: [.6, .7, .8, .9, .95],    // 탈출한 사람 수 → 골렘 속도 배율
   pr: 12, gR: 28, chestR: 46, pileR: 40, exitR: 30,   // 몸 반지름 · 골렘에 닿는 거리 · 상자 여는 거리 · 떨어진 보상 줍는 거리 · 탈출구
@@ -21,6 +22,8 @@ export const MAZE_TK = { lbox: ['ev-lbox', '랜덤 전리품 상자 뽑기권', 
 // 고급 자원 한 번 = 무한의 탑 고급 자원 선택권 한 묶음의 3분의 1 (최소 1)
 export const MAZE_MAT = { diamond: 1, ruby: 10, sapphire: 10, emerald: 10, mithril: 10, gold_wood: 7, amethyst: 15, amber: 20, pearl: 100, gold_ore: 120, magic_wood: 150, quartz: 180, silver: 300 };
 
+// 맵 크기 (칸 수): 5명까지 20 · 10명까지 30 · 그 위 40 (타일은 2배 + 1)
+export const mzSize = n => ((n | 0) <= 5 ? 20 : (n | 0) <= 10 ? 30 : 40);
 // 씨앗으로 같은 난수
 export function mzRng(seed) { let s = (seed >>> 0) || 1; return () => (s = (Math.imul(s, 1103515245) + 12345) >>> 0) / 4294967296; }
 // 미로: 칸(cell) C × C → 타일 (2C+1) × (2C+1). 0 = 길, 1 = 벽. 무작위 깊이 우선 + 벽 조금 더 뚫기. 시작 = 가운데, 탈출구 = 바깥 벽 한 곳
@@ -34,10 +37,7 @@ export function mazeMap(seed, C = MAZE.cells) {
     seen[ny * C + nx] = 1; g[at(cx * 2 + 1 + dx, cy * 2 + 1 + dy)] = 0; g[at(nx * 2 + 1, ny * 2 + 1)] = 0; st.push([nx, ny]);
   }
   for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) if (g[at(x, y)] && (x + y) % 2 && R() < MAZE.loops) { const hz = x % 2 === 0; if (hz ? !g[at(x - 1, y)] && !g[at(x + 1, y)] : !g[at(x, y - 1)] && !g[at(x, y + 1)]) g[at(x, y)] = 0; }
-  // 탈출구: 바깥 벽의 한 곳 (가운데에서 먼 쪽 · 모서리 빼고)
-  const side = Math.floor(R() * 4), k = 1 + 2 * Math.floor(R() * C), ex = side === 0 ? k : side === 1 ? w - 1 : side === 2 ? k : 0, ey = side === 0 ? 0 : side === 1 ? k : side === 2 ? h - 1 : k;
-  g[at(ex, ey)] = 0;
-  return { seed, C, w, h, g, start: { x: (C >> 1) * 2 + 1, y: (C >> 1) * 2 + 1 }, exit: { x: ex, y: ey } };
+  return { seed, C, w, h, g, start: { x: (C >> 1) * 2 + 1, y: (C >> 1) * 2 + 1 } };   // 탈출구는 나중에 생김 (mzExitSpot)
 }
 export const mzWall = (M, tx, ty) => tx < 0 || ty < 0 || tx >= M.w || ty >= M.h || M.g[ty * M.w + tx] === 1;
 // 몸(반지름 r px)이 벽에 걸리는지
@@ -59,6 +59,12 @@ export function mzDist(M, srcs, max = 1e9) {
   while (a < b) { const i = q[a++], x = i % M.w, y = (i / M.w) | 0, v = d[i]; if (v >= max) continue;
     for (const j of [x > 0 ? i - 1 : -1, x < M.w - 1 ? i + 1 : -1, y > 0 ? i - M.w : -1, y < M.h - 1 ? i + M.w : -1]) if (j >= 0 && !M.g[j] && d[j] < 0) { d[j] = v + 1; q[b++] = j; } }
   return d;
+}
+// 탈출구 자리: 칸 가운데 길 중 살아 있는 사람 모두에게서 길로 MAZE.gSpawn칸 넘게 떨어진 곳 (없으면 가장 먼 곳)
+export function mzExitSpot(M, from, rnd = Math.random) {
+  const d = mzDist(M, from), cand = []; let best = -1, bi = -1;
+  for (let i = 0; i < d.length; i++) { const x = i % M.w, y = (i / M.w) | 0; if (!(x % 2 && y % 2) || d[i] < 0) continue; if (d[i] > best) { best = d[i]; bi = i; } if (d[i] > MAZE.gSpawn * 2) cand.push(i); }
+  const i = cand.length ? cand[Math.floor(rnd() * cand.length)] : bi; return i < 0 ? M.start : { x: i % M.w, y: (i / M.w) | 0 };
 }
 export const mzGk = esc => MAZE.gk[Math.min(MAZE.gk.length - 1, Math.max(0, esc | 0))];
 export function mzLootRoll(r1 = Math.random(), r2 = Math.random()) {
