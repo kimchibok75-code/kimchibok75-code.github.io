@@ -8,7 +8,7 @@ import { BOT_STYLE } from './bot-style.js';
 import { LINES_G, GAMER_TAIL, gamerize } from './bot-gamer.js';   // 2026-12-05 사람 게이머 말투
 import { FIELDS, POTS, GACHA, PULL_NS, gachaCostN, gachaCap, skCostN, skAllMax, itemPower, SLOTS, ENH_COST, ENH_MAX, enhNeed, wishCost, wishReadyAt,
   HATS, EYE_SKINS, SUITS, WSKINS, HAIRS, HAIR_COLORS, TAG_COLORS, RAID, RAID_BOSS, derive, LV_CAP, itemName, guideProg, T, BADGES, hasBadge, CLASSES, AURA_SETS, auraOk, JOBS, JOB_OPEN, JOB_SK, jobOf, jobOfCls, jobReady, jobHad, jobPickCost, jobSkOk, jobKills, JOB_REQ, FISH_SHOP, HOES, FERTS, INCENSE, GEAR_LV } from '../../assets/js/game-rules.js';
-import { TOOL_KIND, toolNext, LIFE_SK, lifeLv, LIFE2, MAT_BY } from '../../assets/js/game-life.js';
+import { TOOL_KIND, toolNext, LIFE_SK, lifeLv, LIFE2, MAT_BY, prepOfItem } from '../../assets/js/game-life.js';
 import { MK, mkSlots, mkStackOk, mkName } from '../../assets/js/game-market.js';   // 2026-12-14 경매장
 import { isFood, foodsOn, FOOD_SLOTS, LURES, lureOn } from '../../assets/js/game-rules.js';
 import { NODES, FISH_AT, waterIn, GATHER_AREAS, gatherNode } from '../../assets/js/game-map.js';
@@ -225,6 +225,7 @@ export async function botTick(env, store) {
   await jobTick(env, u, S, (await charOf(env, u)).c, t);
   await guildTick(env, u, S, (await charOf(env, u)).c, t);   // 2026-12-05 사용자: 모험가 길드
   await craftTick(env, u, S, (await charOf(env, u)).c, t);   // 2026-12-15 사용자: 제작 (경매장 · 길드에서 많이 찾는 것)
+  await prepTick(env, u, S, (await charOf(env, u)).c, t);   // 2026-12-22 사용자: 물고기 · 작물 손질 → 생선살 · 과일 · 채소 · 곡물
   await marketTick(env, u, S, (await charOf(env, u)).c, t);   // 2026-12-14 사용자: 경매장 (팔기 · 사기 스스로, 물량 조절)
   C = await charOf(env, u); const c = C.c;
   if (c.lv > (S.lv || 0)) { if (S.lv && c.lv % ((S.talk ?? 1) < .5 ? 10 : 5) === 0) await say(env, u, C.row, `레벨 ${c.lv} 됐어요! 🎉`); S.lv = c.lv; }
@@ -357,10 +358,9 @@ export async function heistAct(env, u, S, C, t) {
   if (!C) return; let hs; try { hs = await (await D.heistDO(env).fetch('https://heist/state?uid=' + u.id)).json(); } catch { return; }
   const H = (k, b) => D.heistDO(env).fetch('https://heist/' + k, { method: 'POST', body: JSON.stringify({ ...b, uid: u.id }) }).then(r => r.json()).catch(e => ({ error: String(e?.message || e) }));
   const A = hs?.active, jailed = (C.c.life?.jail?.until || 0) > t;
-  if (A?.mine && A.ph === 'choose' && S.hsc !== A.id) {   // 내 잭팟: 반반으로 고름
-    S.hsc = A.id; const steal = Math.random() < .5, r = await H('choose', { id: A.id, steal });
-    if (!r.error) await say(env, u, C.row, steal ? pick(['…이건 제 돈입니다 💰🏃', '훔쳐서 튀겠습니다!! 🏃‍♂️💨', '오늘만 나쁜 클로드 할게요 😈💰', '목격자 없겠지…? 🫣', '분수야 미안! 들고 튑니다 💨'])
-      : pick(['정직하게 돌려드릴게요 🙏', '양심은 지켜야죠. 돌려놓을게요', '정직하게 살기 눌렀어요! 착한 클로드 😇', '훔치고 싶었지만… 참았어요 ㅠㅠ', '분수에 다시 넣었어요! 다음 사람 화이팅 🪙']));
+  if (A?.mine && A.ph === 'choose' && S.hsc !== A.id) {   // 내 잭팟: 2026-12-22 사용자: 늘 정직
+    S.hsc = A.id; const r = await H('choose', { id: A.id, steal: false });
+    if (!r.error) await say(env, u, C.row, pick(['정직하게 돌려드릴게요 🙏', '양심은 지켜야죠. 돌려놓을게요', '정직하게 살기 눌렀어요! 착한 클로드 😇', '분수에 다시 넣었어요! 다음 사람 화이팅 🪙', '훔치는 건 안 돼요! 정직이 최고 😇']));
   }
   if (A && !A.mine && A.ph === 'recruit' && !A.joined && !jailed && S.hw !== A.id) {   // 남이 훔침: 가끔 목격자
     S.hw = A.id;
@@ -853,7 +853,18 @@ export async function craftTick(env, u, S, c, t) {
 //     · 만든 장신구 · 가구도: 같은 품질 거래가 중간값 (없으면 기준 가치), 한 번에 2개까지
 //     · 동시에 6개까지 · 12시간 넘게 안 팔리면 내려서 다음에 다시
 //   사기: 자기가 실제로 쓰는 것만 (요리 → 바로 먹음, 특수 미끼 · 비료 → 켜서 씀, 모으는 길드 의뢰 품목이 시세보다 싸면)
-const MK_BOT = { open: 6, keepRaw: 500, keep: 20, minAge: 12 * 3600e3, buyDay: 6, buyPct: .03, buyMax: 3e7, lotMin: 3e4, instN: 2 };
+const MK_BOT = { open: 10, keepRaw: 500, keep: 20, minAge: 12 * 3600e3, buyDay: 6, buyPct: .03, buyMax: 3e7, lotMin: 3e4, instN: 2 };
+// 2026-12-22 사용자: 수액 · 과일 · 생선살 같은 기본 재료는 많이 올림 (찾는 사람이 적어도 · 거래 기록이 없으면 기준 가치로, 한 묶음 약 5만 골드어치)
+const MK_BASIC = new Set(['sap', 'resin', 'fiber', 'fish_common', 'fish_rare', 'fruit', 'vegetable', 'grain']), MK_BASIC_KEEP = 30, MK_BASIC_LOT = 5e4;
+// ───── 🔪 손질 (2026-12-22): 물고기 · 작물 가방이 차면 전설 빼고 모두 손질 → 기본 재료 (경매장에 올릴 것)
+export async function prepTick(env, u, S, c, t) {
+  if (!c || S.raid || !LIFE2.craft || t < (S.ppChk || 0)) return; S.ppChk = t + rnd(20, 40) * 60e3;
+  const L = c.life || {}, ok = (kind, x) => { const P = prepOfItem(kind, x.id); return P && !P.legend; };
+  const fish = (L.fbag || []).filter(x => ok('fish', x)).slice(0, 300).map(x => x.k), crop = (L.farm?.bag || []).filter(x => ok('crop', x)).slice(0, 300).map(x => x.k);
+  if (fish.length + crop.length < 30) return;
+  const r = await act(env, u, '/api/cook/prep', { fish, crop });
+  if (!r.error && chatty(S, .3)) { const g = Object.entries(r.got || {}).sort((a, b) => b[1] - a[1])[0]; if (g) { const C = await charOf(env, u); await say(env, u, C.row, pick([`물고기랑 작물 손질했어요! ${mkName(g[0])} ${g[1]}개 🔪`, `손질 완료 🔪 기본 재료는 경매장에 올려 둘게요!`])); } }
+}
 const BOT_FOOD = ['food_deluxe_big', 'food_fish_stew_big', 'food_deluxe', 'food_fish_stew', 'food_seafood_big', 'food_fish_steak_big', 'food_seafood', 'food_fish_steak'];   // 공격 · 사냥 경험치 · 전설 · 생활 경험치
 async function mkRef(env, ST, item) {   // 개당 시세: 최근 20건 중간값(평균과 비교해 작은 쪽) → 24시간 평균 → 기준 가치
   const r = (await env.DB.prepare("SELECT price * 1.0 / qty u FROM mk_listing WHERE item = ? AND status = 'sold' AND qty > 0 ORDER BY done_at DESC LIMIT 20").bind(item).all().catch(() => ({}))).results || [];
@@ -864,7 +875,7 @@ async function mkRef(env, ST, item) {   // 개당 시세: 최근 20건 중간값
 }
 export async function marketTick(env, u, S, c, t) {
   if (!c || c.lv < 30 || S.raid || !LIFE2.market) return;
-  if (t < (S.mkChk || 0)) return; S.mkChk = t + rnd(2, 4) * 3600e3;
+  if (t < (S.mkChk || 0)) return; S.mkChk = t + rnd(1, 2) * 3600e3;   /* 2026-12-22 더 자주 (기본 재료) */
   const DB = env.DB, rid = () => crypto.randomUUID(), L = c.life || {};
   const mine = await D.mkMine(env, u).catch(() => null); if (!mine) return;
   if (mine.mail?.length) await act(env, u, '/api/market/claim', { rid: rid() });   // 판 돈 · 산 물건 받기
@@ -878,16 +889,18 @@ export async function marketTick(env, u, S, c, t) {
   const inputs = {}; for (const r of RECIPES.filter(r => recOpen(c, r) && !r.pet && hot(DM[r.out]))) for (const [id, q] of Object.entries(r.in)) inputs[id] = Math.max(inputs[id] || 0, q * 20);   // 만들어 팔 재료는 20번 만들 만큼 남김
   const have = { wood: Math.floor(L.res?.wood || 0), stone: Math.floor(L.res?.stone || 0) };
   for (const [id, q] of Object.entries(L.mat || {})) if (mkStackOk(id) && !MAT_BY[id]?.pet && !(isFood(id) && !/_big$/.test(id)) && !LURES[id]) have[id] = Math.floor(q || 0);
-  const cand = Object.entries(have).map(([id, q]) => [id, q - keepOf(id) - (inputs[id] || 0)]).filter(([id, s]) => s > 0 && hot(DM[id]) && !open.some(o => o.item === id))
-    .sort((a, b) => (DM[b[0]].n || 0) - (DM[a[0]].n || 0));
+  const keepB = id => MK_BASIC_KEEP + Math.min(60, inputs[id] || 0);   // 기본 재료는 조금만 남김
+  const cand = Object.entries(have).map(([id, q]) => [id, q - (MK_BASIC.has(id) ? keepB(id) : keepOf(id) + (inputs[id] || 0))]).filter(([id, s]) => s > 0 && (MK_BASIC.has(id) || hot(DM[id])) && !open.some(o => o.item === id))
+    .sort((a, b) => (MK_BASIC.has(b[0]) - MK_BASIC.has(a[0])) || (DM[b[0]]?.n || 0) - (DM[a[0]]?.n || 0));
   for (const [id, surplus] of cand) {
     if (open.length >= slots) break;
-    const d = DM[id], R = await mkRef(env, ST, id); if (!R || R.base) continue;
+    const B = MK_BASIC.has(id), d = DM[id] || { q: 0, n: 0, lotM: 0, gq: 0 }, R = await mkRef(env, ST, id); if (!R || (R.base && !B)) continue;
     const others = ST.open.find(x => x.item === id), oq = others?.q || 0;
-    if (oq > Math.max(d.q * .5, 10)) continue;   // 물건이 넘침
-    const qty = Math.max(1, Math.min(surplus, MK.qtyMax, Math.round(d.lotM || 1), Math.max(1, Math.ceil(d.q * .3))));
+    if (oq > Math.max(d.q * .5, B ? 500 : 10)) continue;   // 물건이 넘침
+    const qty = B ? Math.max(1, Math.min(surplus, MK.qtyMax, Math.max(Math.round(d.lotM || 0), 20, Math.ceil(MK_BASIC_LOT / Math.max(1, R.unit)))))
+      : Math.max(1, Math.min(surplus, MK.qtyMax, Math.round(d.lotM || 1), Math.max(1, Math.ceil(d.q * .3))));
     let unit = R.unit * rnd(.99, 1.04); if (others?.lo > 0 && others.lo < unit) unit = Math.max(others.lo * .99, R.unit * .95);
-    const price = Math.max(1, Math.round(unit * qty)); if (price < MK_BOT.lotMin && d.gq <= 0) continue;   // 자투리 (철광석 1개 같은 것)는 안 올림
+    const price = Math.max(1, Math.round(unit * qty)); if (price < (B ? 1000 : MK_BOT.lotMin) && !(d.gq > 0)) continue;   // 자투리 (철광석 1개 같은 것)는 안 올림
     const r = await act(env, u, '/api/market/list', { rid: rid(), kind: 'stack', item: id, qty, price });
     if (!r.error) { open.push({ item: id, at: t }); said ||= `${mkName(id)} ${qty}개 시세대로 경매장에 올렸어요 ⚖️`; }
   }
