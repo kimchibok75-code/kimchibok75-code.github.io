@@ -1,0 +1,70 @@
+// 치복 온라인 🌀 미로 (가칭) — 2026-12-22 사용자 기획. 화면(game.html) · 서버(game-worker/src/maze.js)가 같이 씀
+// - 관리자만 열고 참가 (공개 전). 모집이 끝나면 아주 큰 미로에 다 같이 들어감 (가운데 시작)
+// - 보물 상자 = 참가 인원 × 2. 하나 열 때마다 미로를 지키는 골렘이 하나 나와 가장 가까운 사람을 쫓음
+// - 골렘 속도 = 사람 × MAZE.gk[탈출한 사람 수] (0.6 → 0.95). 닿으면 터짐 (방어막이 있으면 골렘이 사라지고 방어막도 없어짐)
+// - 죽으면 그 자리에 가진 보상을 모두 떨어뜨림 → 지나가는 사람이 다 주움. 탈출구로 나가면 가진 보상을 그대로 받음
+// - 이벤트 코인: 죽거나 못 나가면 10개, 탈출하면 10 + 보상 하나마다 5 + 없앤 골렘마다 20
+export const MAZE = {
+  cells: 40, T: 48, cd: 5, time: 480, outro: 4, cap: 40,
+  sp: 190,                      // 사람 걷기 (px/초, 능력치 상관없이 모두 같음)
+  gk: [.6, .7, .8, .9, .95],    // 탈출한 사람 수 → 골렘 속도 배율
+  pr: 12, gR: 28, chestR: 46, pileR: 40, exitR: 30,   // 몸 반지름 · 골렘에 닿는 거리 · 상자 여는 거리 · 떨어진 보상 줍는 거리 · 탈출구
+  light: 5,                     // 밝게 보이는 거리 (칸, 벽을 따라)
+  found: 6,                     // 탈출구를 이만큼(칸) 가까이서 보면 모두에게 방향 화살표
+  gSpawn: 12,                   // 골렘은 살아 있는 사람에게서 이 칸보다 먼 곳에 나옴
+  loops: .09,                   // 막다른 길을 줄이려고 더 뚫는 벽 비율 (골렘을 따돌릴 길)
+  coin: { base: 10, item: 5, golem: 20 },
+};
+// 보상 표 (무게). m = 고급 자원 · lf/lc = 전설 물고기/작물 바로 · t = 뽑기권(이벤트 상점 뽑기 4종, 가방 → 소모품에서 씀) · sh = 방어권
+export const MAZE_LOOT = [['sh', 16], ['m', 34], ['lf', 6], ['lc', 6], ['t:lbox', 14], ['t:pbox', 14], ['t:lgfish', 5], ['t:lgcrop', 5]];
+export const MAZE_TK = { lbox: ['ev-lbox', '랜덤 전리품 상자 뽑기권', '룰렛을 돌려 전리품 한 종류를 10개 받아요'], pbox: ['ev-pbox', '랜덤 가공품 상자 뽑기권', '룰렛을 돌려 공방 · 세공소 가공품 한 종류를 받아요'], lgfish: ['ev-lgfish', '랜덤 전설 물고기 뽑기권', '룰렛을 돌려 전설 물고기 하나를 받아요'], lgcrop: ['ev-lgcrop', '랜덤 전설 작물 뽑기권', '룰렛을 돌려 전설 작물 하나를 받아요'] };
+// 고급 자원 한 번 = 무한의 탑 고급 자원 선택권 한 묶음의 3분의 1 (최소 1)
+export const MAZE_MAT = { diamond: 1, ruby: 10, sapphire: 10, emerald: 10, mithril: 10, gold_wood: 7, amethyst: 15, amber: 20, pearl: 100, gold_ore: 120, magic_wood: 150, quartz: 180, silver: 300 };
+
+// 씨앗으로 같은 난수
+export function mzRng(seed) { let s = (seed >>> 0) || 1; return () => (s = (Math.imul(s, 1103515245) + 12345) >>> 0) / 4294967296; }
+// 미로: 칸(cell) C × C → 타일 (2C+1) × (2C+1). 0 = 길, 1 = 벽. 무작위 깊이 우선 + 벽 조금 더 뚫기. 시작 = 가운데, 탈출구 = 바깥 벽 한 곳
+export function mazeMap(seed, C = MAZE.cells) {
+  const R = mzRng(seed), w = C * 2 + 1, h = w, g = new Uint8Array(w * h).fill(1), at = (x, y) => y * w + x;
+  const seen = new Uint8Array(C * C), st = [[C >> 1, C >> 1]]; seen[(C >> 1) * C + (C >> 1)] = 1; g[at((C >> 1) * 2 + 1, (C >> 1) * 2 + 1)] = 0;
+  while (st.length) {
+    const [cx, cy] = st[st.length - 1], nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dy]) => { const nx = cx + dx, ny = cy + dy; return nx >= 0 && ny >= 0 && nx < C && ny < C && !seen[ny * C + nx]; });
+    if (!nb.length) { st.pop(); continue; }
+    const [dx, dy] = nb[Math.floor(R() * nb.length)], nx = cx + dx, ny = cy + dy;
+    seen[ny * C + nx] = 1; g[at(cx * 2 + 1 + dx, cy * 2 + 1 + dy)] = 0; g[at(nx * 2 + 1, ny * 2 + 1)] = 0; st.push([nx, ny]);
+  }
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) if (g[at(x, y)] && (x + y) % 2 && R() < MAZE.loops) { const hz = x % 2 === 0; if (hz ? !g[at(x - 1, y)] && !g[at(x + 1, y)] : !g[at(x, y - 1)] && !g[at(x, y + 1)]) g[at(x, y)] = 0; }
+  // 탈출구: 바깥 벽의 한 곳 (가운데에서 먼 쪽 · 모서리 빼고)
+  const side = Math.floor(R() * 4), k = 1 + 2 * Math.floor(R() * C), ex = side === 0 ? k : side === 1 ? w - 1 : side === 2 ? k : 0, ey = side === 0 ? 0 : side === 1 ? k : side === 2 ? h - 1 : k;
+  g[at(ex, ey)] = 0;
+  return { seed, C, w, h, g, start: { x: (C >> 1) * 2 + 1, y: (C >> 1) * 2 + 1 }, exit: { x: ex, y: ey } };
+}
+export const mzWall = (M, tx, ty) => tx < 0 || ty < 0 || tx >= M.w || ty >= M.h || M.g[ty * M.w + tx] === 1;
+// 몸(반지름 r px)이 벽에 걸리는지
+export function mzHit(M, x, y, r = MAZE.pr) { const T = MAZE.T; for (const [ox, oy] of [[-r, -r], [r, -r], [-r, r], [r, r]]) if (mzWall(M, Math.floor((x + ox) / T), Math.floor((y + oy) / T))) return true; return false; }
+// 보물 상자 자리: 칸 가운데, 시작에서 6칸(타일 12) 넘게 · 서로 3칸 넘게 떨어짐
+export function mazeChests(M, n, seed) {
+  const R = mzRng(seed ^ 0x5bd1e995), out = [], s = M.start; let tries = 0;
+  while (out.length < n && tries++ < 20000) {
+    const x = 1 + 2 * Math.floor(R() * M.C), y = 1 + 2 * Math.floor(R() * M.C);
+    if (Math.hypot(x - s.x, y - s.y) < 12 || out.some(q => Math.hypot(q.x - x, q.y - y) < 6)) continue;
+    out.push({ x, y });
+  }
+  return out;
+}
+// 걸을 수 있는 길 거리 (여러 시작점에서 BFS). 막힌 곳 = -1
+export function mzDist(M, srcs, max = 1e9) {
+  const d = new Int32Array(M.w * M.h).fill(-1), q = new Int32Array(M.w * M.h); let a = 0, b = 0;
+  for (const [x, y] of srcs) { const i = y * M.w + x; if (x < 0 || y < 0 || x >= M.w || y >= M.h || M.g[i] || d[i] >= 0) continue; d[i] = 0; q[b++] = i; }
+  while (a < b) { const i = q[a++], x = i % M.w, y = (i / M.w) | 0, v = d[i]; if (v >= max) continue;
+    for (const j of [x > 0 ? i - 1 : -1, x < M.w - 1 ? i + 1 : -1, y > 0 ? i - M.w : -1, y < M.h - 1 ? i + M.w : -1]) if (j >= 0 && !M.g[j] && d[j] < 0) { d[j] = v + 1; q[b++] = j; } }
+  return d;
+}
+export const mzGk = esc => MAZE.gk[Math.min(MAZE.gk.length - 1, Math.max(0, esc | 0))];
+export function mzLootRoll(r1 = Math.random(), r2 = Math.random()) {
+  const tot = MAZE_LOOT.reduce((a, x) => a + x[1], 0); let y = r1 * tot, k = MAZE_LOOT[0][0]; for (const [id, wt] of MAZE_LOOT) { if ((y -= wt) < 0) { k = id; break; } }
+  if (k === 'm') { const ids = Object.keys(MAZE_MAT), id = ids[Math.floor(r2 * ids.length)]; return { k: 'm', id, n: MAZE_MAT[id] }; }
+  if (k.startsWith('t:')) return { k: 't', id: k.slice(2), n: 1 };
+  return { k };
+}
+export const mzCoin = (esc, items, kills) => (esc ? MAZE.coin.base + MAZE.coin.item * (items | 0) + MAZE.coin.golem * (kills | 0) : MAZE.coin.base);

@@ -1595,6 +1595,21 @@ h1, h2, h3, .display { font-family: var(--font-display); font-weight: 400; lette
 .boot-logo { display: block; width: min(300px, 64vw); height: auto; margin: 0 auto 6px; filter: drop-shadow(0 6px 16px rgba(31,42,58,.22)); }
 .rq-logo { display: block; width: min(360px, 88%); height: auto; margin: -4px auto 6px; filter: drop-shadow(0 4px 10px rgba(31,42,58,.2)); }
 #jpCd { position: fixed; left: 50%; top: 42%; z-index: 9001; transform: translate(-50%, -50%); font: 900 clamp(90px, 26vw, 180px)/1 system-ui, sans-serif; color: #fff; -webkit-text-stroke: 6px #2a2118; paint-order: stroke fill; text-shadow: 0 6px 0 rgba(0,0,0,.25); pointer-events: none; }
+/* 2026-12-22 🌀 미로 (가칭): 관전 화살표 · 결과 */
+body.mazing .actpad { display: none !important; }
+#mzSpec { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
+#mzSpec .mz-sp { pointer-events: auto; position: absolute; top: 50%; transform: translateY(-50%); width: 54px; height: 76px; border-radius: 16px; border: 2.5px solid #1f2a3a; background: rgba(255,250,240,.92); font: 900 26px/1 system-ui, sans-serif; color: #1f2a3a; cursor: pointer; box-shadow: 0 4px 0 #1f2a3a; }
+#mzSpec .mz-sp.l { left: 12px; } #mzSpec .mz-sp.r { right: 12px; }
+#mzSpec .mz-sn { position: absolute; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); padding: 8px 16px; border-radius: 999px; background: rgba(20,22,32,.82); color: #fff; font-weight: 800; font-size: 14px; white-space: nowrap; }
+.mz-got { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 4px 0; }
+.mz-g { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px 4px 5px; border: 1.5px solid #e2d6b8; border-radius: 10px; background: #fffaf0; font-size: 12.5px; }
+.mz-g .mz-li, .mz-g img.mz-li { width: 26px; height: 26px; object-fit: contain; display: inline-grid; place-items: center; font-size: 18px; }
+.mz-list { list-style: none; margin: 8px 0 12px; padding: 0; display: grid; gap: 4px; max-height: 42vh; overflow: auto; }
+.mz-r { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto auto auto auto; gap: 8px; align-items: center; padding: 6px 10px; border-radius: 10px; background: #f6f2e8; font-size: 13px; }
+.mz-r b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .mz-r em { font-style: normal; font-weight: 700; }
+.mz-r.ok { background: #e9f7ea; } .mz-r.dead { background: #f3eeee; color: #6a6060; } .mz-r.mine { outline: 2.5px solid #e8a33a; } .mz-r s { opacity: .6; }
+.mz-rk { font-weight: 900; text-align: center; } .mz-c { font-weight: 900; color: #b36b00; }
+@media (max-width: 480px) { .mz-r { grid-template-columns: 22px minmax(0, 1fr) auto auto; } .mz-r > span:nth-of-type(2), .mz-r > span:nth-of-type(3) { display: none; } }
 #jpCd.on { animation: jpCdPop .9s ease-out both; } @keyframes jpCdPop { 0% { transform: translate(-50%, -50%) scale(1.9); opacity: 0; } 20% { transform: translate(-50%, -50%) scale(1); opacity: 1; } 80% { opacity: 1; } 100% { transform: translate(-50%, -50%) scale(.8); opacity: 0; } }
 #raceSplash { position: fixed; inset: 0; z-index: 9000; display: none; place-items: center; pointer-events: none; }
 #raceSplash.on { display: grid; }
@@ -5134,6 +5149,7 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
       <button type="button" class="chip raidc" id="jkChip" hidden title="잭팟 레이드 (누르면 참여 창)"></button>
       <button type="button" class="chip raidc bgc" id="bgChip" hidden title="빙고 레이스 모집 중 (누르면 참여 창)"></button><button type="button" class="chip raidc bgc nrc" id="nrChip" hidden title="넘버 러시 모집 중 (누르면 참여 창)"></button><button type="button" class="chip raidc bgc nrc rpc" id="rpChip" hidden title="역전! 가위바위보 모집 중 (누르면 참여 창)"></button>
       <button type="button" class="chip raidc jpc" id="jpChip" hidden title="점프 레이스 모집 중 (누르면 참여 창)"></button>
+      <button type="button" class="chip raidc mzc" id="mzChip" hidden title="미로 모집 중 (누르면 참여 창)"></button>
       <button type="button" class="chip skinc" id="skinChip" hidden title="받을 수 있는 스킨이 있어요 (누르면 받으러 가기)"></button>
       <button type="button" class="chip accexc" id="accExChip" hidden title="장신구 옵션 기간이 곧 끝나요 (누르면 내 장신구)"></button>
       <span class="chip ev" id="evChip" hidden></span>
@@ -5248,6 +5264,7 @@ if (innerWidth <= 760 || matchMedia('(pointer: coarse)').matches) {
 }
 'use strict';
 import { NR, NR_NAMES, NR_KINDS, nrRows, nrCanFate, nrFinalSec } from './assets/js/game-rules.js?v=__BUILD__';
+import { MAZE, MAZE_TK, mazeMap, mzHit, mzDist, mzGk } from './assets/js/game-maze.js?v=__BUILD__';   // 2026-12-22 🌀 미로 (가칭)
 import { RPS, RPS_NM, RPS_IC, rpsBig, rpsStageName, rpsDur, MINI_ADM_REC } from './assets/js/game-rules.js?v=__BUILD__';   // 2026-12-19 ✊ 역전! 가위바위보   // 2026-12-11 🔢 넘버 러시
 import { RAID_MULTI, RAID_MULTI_N, RAID_MULTI_GAP, RAID_STILL, RD_HEAT, LOOTDG, LDG_SWEEP, ldgMon, ldgRef, ldgPool, lichSkN, lichSkHp, MAIN_BOSS, raidAim, BATTLE, BATTLE_CMDS, JUMP_M, RACE_RANK_COIN, WISH_JP, ENH_BONUS_MAX, eventAt, EVENT_BLOCK, MIRROR, ACCS, accCost, accOwned, NPC_DELIV, HEIST, GRADE_UP, gradeNext, spNow, raidDerive, raidExpPure, HUNT_REWARD_KILLS_PER_MIN, totalPoints, SK_UP, SK_UP_R, skUpJob, skUpDef, FAR, JUMPMAP, jumpMap, jumpHaz, SHARD_ST, shardOf, SHARD_SHOP, ITEM_NM_MAX, itemBaseName, OPT_MAX, enhSum, RSCROLL, INV_MAX, optPool, statTip, raidGold, SPLASH, spHit, MSHIELD, MAIN, LUCKY, LUK_VAL, luckyP, JACK, JACK_ON, RAID_STRONG, raidHitDmg, jackPer, GDG_LOCK, RDIVE, HALL_FUND, wishCost, OPT_G, optRange, critHit, critOver, critExp, critCap, CRIT_MAX, GOLD_DG, gdgTix, gdgGold, gdgHpF, gdgAtk, gdgSweep, gdgKind, cafeMul, LICH, LICH_BLIZ, FREEZE, lichSkPick, EVENT_SHOP, EV_LG, COUPONS, gachaCostN, skCostN, skAllMax, cpnLeft, BINGO, bingoCallAt, bingoLastAt, bingoLines, bingoNeed, bingoName, BINGO_LINES, BINGO_FLOOR, BINGO_WALK, BINGO_HOST, NEWBIE, raidSlotStart, INCENSE, incLv, SAVER, CHAIN, CLEAVE, PIERCE, PRESET_CD, presetSkipCost, JOB_GUEST, GACHA_COST, CAFE, cafeLv, GUIDE_Q, guideProg, GUIDE_MARKS, TAG_COLORS, AURA_SETS, AURA_NEED, auraGot, auraOk, FISH_KING, KINGS, kingNext, kingNeed, kingGoal, kingReady, fkItem, jobGuests, gimOf, gimDmg, MON_GIM, GIMMICK, needExp, GRADES, WTYPES, SLOTS, STATS, CLASSES, WEAPON_SLOTS, ARMOR_SLOTS, ENH_RATE, ENH_COST, ENH_MAX, ENH_STEP, HATS, EYE_SKINS, SUITS, WSKINS, hairId, wskKey, raidSet, RAID, RAID_BOSS, RAID_HIT, OGRE_SWING, raidBossOf, raidPattern, raidReward, raidCrowd, raidDps, RSK, rskCount, rskLv, rskNeed, rskFx, AUTO_LIFE, lifeExpHour, lifeExp, HOUSE_TIERS, HOUSE_INC_CAP, houseSettle, HAIRS, HAIR_COLORS, itemStats, itemPower, itemIcon, itemName, itemDesc, dismantle, GACHA, GACHA_ODDS, GACHA_TEN, gachaInfo, gachaCap, GACHA_LVREQ, enhNeed, SAUNA, MINDAE, STAR_NPC, starOf, SKILLS, SK_RARE, SK_NEED, SK_MAX, skLv, skText, skPow, SKILL_GACHA, skGachaInfo, PRESETS, derive as deriveOf, deriveSteps, pick, nickChecks as nickRule, pwChecks, newCharacter, MONS, FIELDS, POTS, HUNT, LV_CAP, spentPoints, biteDmg, enhRate, JOB, FISH_GRADES,
   T, MW, MH, START, STAGES, maxSt, gachaOddsOf, ITEM_NAMES, makeItem, OPTS, OPT_N, W_OPTS, A_OPTS, optText, FISH_SHOP, FISHING, fishOdds, fishHit, fishCasts, isBigFish, DEX_STEP, DEX_FX, DEX_SKINS, dexN, dexSkinGot, SKIN_THEMES, themeKeys, themeGot, themeDone, BADGES, BADGE_GROUPS, badgeOf, hasBadge, FISH_RIVER, FISH_SEA, FISH_LIST, FISH_BY, fishByName, FG_KEYS, RODS, BAITS, FISH_BAG, FISH_STORE, CROP_STORE, CROP_LIST, CROP_BY, HOES, FERTS, FARM, farmPlots, cropPool, cropOdds, hoeLegend, cropW, plotStage, isBigCrop, GATHER, RES, WORK, workSettle, WORK_PRO, workOne, workRate, HOUSE, costText, WISH, WISH_TABLE, wishTable, WISH_K, WISH_N, WISH_PICK, WISH_BLESS, WISH_BUFF_MIN, wishOdds, setWishTop, wishBuff, HUNT_TIX, BUFFS, progressRewardGold,
@@ -8907,7 +8924,7 @@ let huntBusy = false, syncT = null;
 // 보스 공격 순서는 시작 시각으로 정해져서 모두의 화면이 같음 (raidPattern). 보스 체력은 레이드 방(서버)이 1초마다 알려 줌
 let RD = null;                   // 지금 레이드 중인 상태
 const RAIDQ = { asked: 0, skew: 0, t: null, tick: null };   // asked = 이미 물어본 레이드, skew = 서버 시계 - 내 시계
-const RW = () => RD?.sa ? SA.W : RD?.jl ? JAIL.W * T : RD?.jp ? JUMPMAP.W : (RD?.bg || RD?.nr || RD?.rps ? BINGO.W : RD?.gd ? GOLD_DG.W : RD?.jk ? JACK.W : RAID.W) * T, RH = () => RD?.sa ? SA.H : RD?.jl ? JAIL.H * T : RD?.jp ? JUMPMAP.H : (RD?.bg || RD?.nr || RD?.rps ? BINGO.H : RD?.gd ? GOLD_DG.H : RD?.jk ? JACK.H : RAID.H) * T;   // 빙고 레이스 맵도 같은 자리(RD)를 씀
+const RW = () => RD?.mz ? RD.M.w * MAZE.T : RD?.sa ? SA.W : RD?.jl ? JAIL.W * T : RD?.jp ? JUMPMAP.W : (RD?.bg || RD?.nr || RD?.rps ? BINGO.W : RD?.gd ? GOLD_DG.W : RD?.jk ? JACK.W : RAID.W) * T, RH = () => RD?.mz ? RD.M.h * MAZE.T : RD?.sa ? SA.H : RD?.jl ? JAIL.H * T : RD?.jp ? JUMPMAP.H : (RD?.bg || RD?.nr || RD?.rps ? BINGO.H : RD?.gd ? GOLD_DG.H : RD?.jk ? JACK.H : RAID.H) * T;   // 빙고 레이스 맵도 같은 자리(RD)를 씀
 const srvNow = () => Date.now() + RAIDQ.skew;
 const DRAGON = () => ({ x: RW() / 2, y: 9 * T });   // 드래곤 발 (가운데 위)
 const DMOUTH = 4.6 * T;   // 발에서 입까지 높이 (불 뿜는 곳)
@@ -9194,6 +9211,7 @@ function raidHud() {
   if (RD?.sa) return saHud();
   if (RD?.jl) return jlHud();
   if (RD?.jp) return jpHud();
+  if (RD?.mz) return mzHud();
   if (RD?.bg) return bgHud();
   if (RD?.gd) return gdHud();
   if (RD?.jk) return jkHud();
@@ -9289,6 +9307,7 @@ function updateRaid(dt) {
   if (RD.sa) return saUpdate(dt);   // 2026-11-28 사우나
   if (RD.jl) return jlUpdate(dt);   // 2026-11-26 감옥
   if (RD.jp) return jpUpdate(dt);
+  if (RD.mz) return mzUpdate(dt);   // 2026-12-22 미로
   if (RD.bg) return bgUpdate(dt);
   if (RD.rps) return rpUpdate(dt);   // 2026-12-19 역전! 가위바위보
   if (RD.nr) return nrUpdate(dt);   // 2026-12-11 넘버 러시
@@ -9465,6 +9484,7 @@ async function leaveRaid() {
   if (RD?.sa) return saLeaveAsk();
   if (RD?.jl) return jlLeave();
   if (RD?.jp) return jpLeave();
+  if (RD?.mz) return mzLeave();
   if (RD?.bg) return bgLeave();
   if (RD?.rps) return rpLeave();
   if (RD?.nr) return nrLeave();   // 2026-12-11
@@ -9502,7 +9522,7 @@ function unstickTown() {   // 마을(또는 지금 장면)에서 서 있을 수 
 //   황금 던전(RD)이면 bgCheck 등이 RDX()로 그냥 끝나 기억도 안 했고, 전리품 던전은 모집 창이 결과 창에 덮였음 → 던전에서 나와 창이 비면 한 번 다시 물어봄
 function miniRecheck(tries = 60) {
   if (RDX() || !modal.hidden || SV.on) { if (tries > 0) setTimeout(() => miniRecheck(tries - 1), 1000); return; }
-  BGQ.asked = 0; NRQ.asked = 0; RPQ.asked = 0; JPQ.asked = 0; bgCheck(); nrCheck(); rpCheck(); jpCheck();
+  BGQ.asked = 0; NRQ.asked = 0; RPQ.asked = 0; JPQ.asked = 0; MZQ.asked = 0; bgCheck(); nrCheck(); rpCheck(); jpCheck(); mzCheck();
 }
 function exitRaid() {
   TWD = null; DV++;
@@ -11162,6 +11182,332 @@ async function jpLeave() {
   exitJump(); jpSetMine(0); toast('🚪 점프 레이스에서 나왔어요');
 }
 function exitJump() { document.body.classList.remove('jpchat'); document.getElementById('jpCd')?.remove(); document.getElementById('jpRank')?.remove(); document.body.classList.remove('jumping'); $('#raidSk').hidden = false; exitRaid(); }
+// ───── 🌀 미로 (가칭, 2026-12-22 사용자 기획, 관리자만) ─────
+// 관리자가 열면 30초 모집 → 아주 큰 미로 가운데에서 다 같이 시작. 확대 · 축소 없음, 내 주위만 밝고 한 번 지나간 길은 밝게 남음
+// 보물 상자(참가 인원 × 2)를 열 때마다 골렘이 나와 쫓아옴 (서버가 움직임). 닿으면 터짐 · 방어막이면 골렘이 사라짐. 죽으면 가진 보상을 떨어뜨림
+// 탈출구로 나가면 가진 보상을 받음. 탈출하거나 죽으면 살아 있는 사람 관전 (양옆 화살표). RD = { mz: true, … }
+const MZQ = { open: 0, joined: 0, busy: false, tick: null, asked: 0, end: 0, seed: 0 };
+const MZ_TTL = '🌀 미로 모집! · ';
+const mzMine = () => { try { return +localStorage.getItem('cbt-maze') || 0; } catch { return 0; } };
+const mzSetMine = v => { try { v ? localStorage.setItem('cbt-maze', String(v)) : localStorage.removeItem('cbt-maze'); } catch {} };
+const MZ_LOOT_N = { sh: ['🛡️', '방어권'], lf: ['🎣', '전설 물고기'], lc: ['🌾', '전설 작물'] };
+const mzLootTxt = L => L.k === 'm' ? `${MAT_BY[L.id]?.n || L.id} ×${nf(L.n)}` : L.k === 't' ? MAZE_TK[L.id]?.[1] || L.id : L.k === 'lf' ? `${FISH_BY[L.id]?.n || '전설 물고기'}` : L.k === 'lc' ? `${CROP_BY[L.id]?.n || '전설 작물'}` : MZ_LOOT_N[L.k]?.[1] || L.k;
+const mzLootIco = (L, cls = 'mz-li') => L.k === 'm' ? matImg(L.id, cls) : L.k === 't' ? `<img class="${cls}" src="assets/img/town/${MAZE_TK[L.id]?.[0]}.webp?v=__BUILD__" alt="">` : L.k === 'lf' ? lgPic('f', L.id, cls) : L.k === 'lc' ? lgPic('c', L.id, cls) : `<span class="${cls}">${MZ_LOOT_N[L.k]?.[0] || '🎁'}</span>`;
+async function mzCheck() {
+  if (RDX() || !token || $('#app').hidden || !me?.admin) return;   // 아직 관리자만
+  let j; try { j = await api('/api/maze'); } catch { return; }
+  RAIDQ.skew = j.now - Date.now(); MZQ.end = j.end || 0; if (j.seed) MZQ.seed = j.seed;
+  const mine = mzMine();
+  if (mine && j.cancel === mine) { mzSetMine(0); MZQ.open = 0; return mzChip(); }
+  if (mine && j.run === mine && srvNow() >= mine) return enterMaze(mine);
+  if (mine && j.last === mine) return mzClaim(mine);
+  if (mine && j.run !== mine && j.last !== mine) mzSetMine(0);
+  if (mine && j.open === mine) { MZQ.open = mine; MZQ.joined = j.joined; return mzChip(); }
+  if (!j.open || j.open <= j.now + 1500 || MZQ.asked === j.open) return;
+  MZQ.asked = j.open; MZQ.open = j.open; MZQ.joined = j.joined || 0;
+  sfx('alarm'); mzChip(); mzSheet();
+}
+function mzSheet() {
+  const start = MZQ.open; if (!start || RDX()) return;
+  const mine = mzMine() === start, left = () => Math.max(0, Math.ceil((start - srvNow()) / 1000));
+  bsOpen({ id: 'maze', icon: '🌀', name: '미로 (관리자 시험)' }, {
+    tag: '보물을 챙겨 탈출구로! 골렘을 조심하세요',
+    body: `<div class="rq-hero"><div class="rq-time"><b id="mzLeft">${left()}</b><small>초 남음</small></div>
+        <div class="rq-who"><b id="mzJoined">${MZQ.joined}명</b><span>참여 중</span><em>${mine ? '✅ 참여 신청 완료! 모집이 끝나면 미로로 가요' : '아직 관리자만 할 수 있어요'}</em></div></div>
+      <div class="rq-rew"><span>📦<b>보물 상자</b><small>참가 인원 × 2개</small></span><span>🗿<b>골렘</b><small>상자를 열 때마다 하나</small></span><span class="sk">🟡<b>이벤트 코인</b><small>탈출 10 + 보상마다 5 + 골렘마다 20 · 못 나가면 10</small></span></div>
+      <ul class="rq-tips"><li>🕯️ 내 주위만 밝아요. 한 번 지나간 길은 밝게 남아요</li><li>📦 상자에 다가가면 저절로 열려요 · 고급 자원 · 전설 물고기/작물 · 뽑기권 · 🛡️ 방어권</li><li>🗿 골렘은 나보다 느리게 계속 쫓아와요. 닿으면 터져요 (가진 보상은 그 자리에 떨어져요)</li><li>🛡️ 방어막이 있으면 골렘과 부딪혀 골렘을 없애요 (하나만 둘러져요)</li><li>🚪 누군가 탈출구를 찾으면 빨간 화살표가 방향을 알려 줘요 · 한 명 나갈 때마다 골렘이 빨라져요</li><li>⏱ ${MAZE.time / 60}분 안에 나가야 보상을 받아요</li></ul>`,
+    foot: (mine ? `<div class="bs-two">${bbtn('no', '닫기', '', { main: true })}</div>` : `<div class="bs-two">${bbtn('no', '나중에')}${bbtn('join', '🌀 참여하기', '하던 사냥·낚시는 멈춰요', { main: true })}</div>`) + `<div class="bs-two" style="margin-top:6px">${bbtn('now', '⚡ 바로 시작', '참여하고 3초 뒤 시작')}</div>`,
+    ready: () => { clearInterval(MZQ.tick); MZQ.tick = setInterval(() => { const b = document.getElementById('mzLeft'); if (!b || RD) return clearInterval(MZQ.tick); const l = left(); if (l <= 0) { clearInterval(MZQ.tick); closeModal(); return; } b.textContent = l; const jn = document.getElementById('mzJoined'); if (jn) jn.textContent = MZQ.joined + '명'; }, 250); },
+  }, async x => { if (x === 'join') mzJoin(start); if (x === 'no') closeModal(); if (x === 'now') mzNow(start); });
+}
+async function mzNow(start) {
+  try { if (!start) { await api('/api/admin/maze', {}); const s = await api('/api/maze'); start = s.open; MZQ.open = start; MZQ.asked = start; if (s.seed) MZQ.seed = s.seed; }
+    if (!start) return toast('미로를 열지 못했어요'); if (mzMine() !== start) await mzJoin(start); if (mzMine() !== start) return;
+    const r = await api('/api/admin/maze-now', {}); MZQ.open = r.start; MZQ.end = r.end; if (r.seed) MZQ.seed = r.seed; mzSetMine(r.start); closeModal(); toast('⚡ 3초 뒤 미로가 시작돼요'); mzChip(); } catch (e) { toastErr(e); }
+}
+function mzChip() {
+  const c = $('#mzChip'); if (!c) return; const start = MZQ.open, l = start ? Math.ceil((start - srvNow()) / 1000) : 0, mine = !!start && mzMine() === start;
+  const on = start && l > 0 && !RDX(); ttlMark(MZ_TTL, on && !mine);
+  if (start && l <= 0 && !RD) { MZQ.open = 0; if (mine) enterMaze(start); }
+  if (!on) { c.hidden = true; return; }
+  const tm = `${Math.floor(l / 60)}:${String(l % 60).padStart(2, '0')}`, sig = `${l}|${MZQ.joined}|${mine}`;
+  if (c.hidden || c.dataset.sig !== sig) { c.dataset.sig = sig; c.innerHTML = `미로 <b>${tm}</b> · ${mine ? '참여 완료' : MZQ.joined + '명'}`; } c.hidden = false;
+}
+$('#mzChip').onclick = () => mzSheet();
+setInterval(mzChip, 1000);
+setInterval(async () => { if (!MZQ.open || RD || SV.on || document.visibilityState !== 'visible') return; try { const j = await api('/api/maze'); if (j.open === MZQ.open) MZQ.joined = j.joined || 0; } catch {} }, 6000);
+async function mzJoin(start) {
+  if (RDX() || MZQ.busy) return; MZQ.busy = true;
+  try { const j = await api('/api/maze/join', { start }); took(j); jobQuitMsg(j.jobQuit); MZQ.joined = j.maze?.n || MZQ.joined; if (j.maze?.seed) MZQ.seed = j.maze.seed;
+    mzSetMine(start); closeModal(); toast('✅ 미로 참여 신청! 모집이 끝나면 미로로 가요'); mzChip();
+  } catch (x) { toastErr(x); } finally { MZQ.busy = false; }
+}
+// 바닥 · 벽 그림 (한 칸 그림을 미리 만들어 두고 화면에 보이는 칸만 그림 — 미로 전체를 한 장으로 만들면 휴대폰 메모리가 모자람)
+const MZA = {};
+function mzTiles() {
+  if (MZA.f) return MZA; const T = MAZE.T, mk = f => { const c = document.createElement('canvas'); c.width = c.height = T; f(c.getContext('2d')); return c; };
+  MZA.f = [0, 1, 2].map(v => mk(g => { g.fillStyle = ['#2b2a33', '#2e2c36', '#29282f'][v]; g.fillRect(0, 0, T, T); g.fillStyle = 'rgba(255,255,255,.035)'; g.fillRect(1, 1, T / 2 - 2, T / 2 - 2); g.fillRect(T / 2 + 1, T / 2 + 1, T / 2 - 2, T / 2 - 2); g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 1; g.strokeRect(.5, .5, T - 1, T - 1); if (v === 2) { g.fillStyle = 'rgba(120,160,90,.18)'; g.beginPath(); g.arc(T * .7, T * .3, 4, 0, 7); g.arc(T * .25, T * .75, 3, 0, 7); g.fill(); } }));
+  MZA.w = mk(g => { const gr = g.createLinearGradient(0, 0, 0, T); gr.addColorStop(0, '#6c6577'); gr.addColorStop(1, '#4d4757'); g.fillStyle = gr; g.fillRect(0, 0, T, T); g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(0, 0, T, 4); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(0, T - 7, T, 7);
+    g.strokeStyle = 'rgba(0,0,0,.28)'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, T * .45); g.lineTo(T, T * .45); g.moveTo(T * .5, 0); g.lineTo(T * .5, T * .45); g.moveTo(T * .22, T * .45); g.lineTo(T * .22, T - 7); g.moveTo(T * .78, T * .45); g.lineTo(T * .78, T - 7); g.stroke(); });
+  return MZA;
+}
+async function enterMaze(start) { hsReshowSoon();
+  survYield(); if (SV.on) svWake(); if (RD?.sa) saYield(); if (RD) return;
+  { const back = HT && !HT.ld && !HT.gd ? FIELDS.findIndex(f => f.id === HT.f?.id) : -1; try { if (back >= 0) localStorage.setItem('cbt-raidback', String(back)); else localStorage.removeItem('cbt-raidback'); } catch {} }
+  if (!(await saveHuntBeforeTravel())) return;
+  gatherRemember(1); if (me.room) toTown();
+  sfx('warp'); closeModal(); closePanel(); mzSetMine(start);
+  const M = mazeMap(MZQ.seed || 1), T = MAZE.T;
+  RD = { mz: true, M, start, endAt: start + (MAZE.cd + MAZE.time) * 1000, back: { x: me.x, y: me.y }, ps: new Map(), gol: new Map(), ch: [], piles: new Map(), bag: [], sh: 0, kill: 0, st: '', esc: 0, found: 0, seen: new Uint8Array(M.w * M.h), vis: new Uint8Array(M.w * M.h), fog: null, ft: -1,
+    floats: [], parts: [], sendT: 0, hudT: 0, shake: 0, flash: 0, ended: false, ws: null, tries: 0, hi: false, watch: 0, opening: {}, cdN: 0, goShown: srvNow() > start + (MAZE.cd + 1) * 1000 };
+  me.x = M.start.x * T + T / 2; me.y = M.start.y * T + T / 2; me.path = []; me.moving = false; me.sit = -1; me.jz = 0; me.jn = 0; cam = { x: me.x, y: me.y };
+  if (me.fz) netSend({ t: 'fish', s: 0 });
+  GA = null; me.tool = null; me.toolW = undefined; me.toolT = 0; me.toolBusy = false; me.fz = null; me.brag = null; me.bubble = null; me.then = null; me.afterLand = null;
+  S.zoom = Math.max(.9, Math.min(2.6, Math.min(W / (T * 11), H / (T * 8))));   // 확대 · 축소 없음 (내 주위만)
+  document.body.classList.add('hunting', 'raiding', 'mazing'); $('#raidBox').hidden = false; setPlace('미로'); $('#raidTitle').textContent = '🌀 미로'; $('#raidSk').hidden = true;
+  netSend({ t: 'hunt', on: true });
+  toast(`🌀 ${PHONE ? '화면을 끌어서' : '화살표(WASD)로'} 움직여요 · 보물을 챙겨 탈출구로!`);
+  mzConnect(); mzHud();
+}
+function mzConnect() {
+  if (!RD?.mz) return;
+  let ws; try { ws = new WebSocket(API.replace(/^http/, 'ws') + '/maze-ws'); } catch { return; }
+  RD.ws = ws; RD.hi = false; ws.onopen = () => ws.send(JSON.stringify({ t: 'auth', token }));
+  ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch { return; } mzMsg(m); };
+  ws.onclose = ev => { if (RD?.mz && RD.ws === ws && !RD.ended && ev.code !== 4403 && RD.tries++ < 10) setTimeout(mzConnect, 1500); };
+}
+const mzSend = o => { if (RD?.hi && RD.ws?.readyState === 1) RD.ws.send(JSON.stringify(o)); };
+const mzFloat = (x, y, text, color, size = 16) => RD.floats.push({ x, y, text, color, size, t: 0 });
+const mzBurst = (x, y, c, n, sp = 180) => { for (let i = 0; i < n && RD.parts.length < 400; i++) { const a = Math.random() * 6.283, v = sp * (.3 + Math.random() * .7); RD.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, c: Array.isArray(c) ? c[i % c.length] : c, s: 2 + Math.random() * 3, t: 0, life: .5 + Math.random() * .5 }); } };
+const mzName = id => (id === me.uid ? '내가' : `${esc(RD.ps.get(id)?.name || '누군가')}님이`);
+function mzMsg(m) {
+  if (!RD?.mz) return;
+  if (m.t === 'stop') { mzSetMine(0); MZQ.open = 0; toast('🛑 관리자가 미로를 끝냈어요 (보상 없음)'); return exitMaze(); }
+  if (m.now) { RAIDQ.skew = m.now - Date.now(); const d = m.now - performance.now(); RD.off = RD.off == null || Math.abs(d - RD.off) > 1500 ? d : RD.off + (d - RD.off) * .08; }
+  if (m.t === 'gone') { mzClaimTry(true); return; }
+  if (m.t === 'hi') {
+    RD.start = m.start; RD.endAt = m.endAt; if (m.seed && m.seed !== RD.M.seed) { RD.M = mazeMap(m.seed); RD.seen = new Uint8Array(RD.M.w * RD.M.h); RD.vis = new Uint8Array(RD.M.w * RD.M.h); RD.fog = null; RD.ft = -1; }
+    RD.ch = (m.ch || []).map(([x, y, o]) => ({ x, y, o })); RD.piles = new Map((m.piles || []).map(([id, x, y, n]) => [id, { x, y, n }]));
+    if (m.me) { RD.st = m.me.st || ''; RD.bag = m.me.bag || []; RD.sh = m.me.sh || 0; RD.kill = m.me.kill || 0; if (!RD.hi && srvNow() > RD.start + 2000 && !RD.st) { me.x = m.me.x; me.y = m.me.y; cam = { x: me.x, y: me.y }; } }
+    RD.hi = true;
+  }
+  if (m.t === 'ch') RD.ch = m.ch.map(([x, y, o]) => ({ x, y, o }));
+  if (m.t === 'fix') { me.x = m.x; me.y = m.y; }
+  if (m.gl) { const live = new Set(); for (const [id, x, y] of m.gl) { live.add(id); let g = RD.gol.get(id); if (!g) { g = { id, x, y, buf: [], seed: Math.random() * 6 }; RD.gol.set(id, g); } g.buf.push([m.now || Date.now(), x, y]); if (g.buf.length > 20) g.buf.shift(); } for (const id of RD.gol.keys()) if (!live.has(id)) RD.gol.delete(id); }
+  if (m.esc != null) RD.esc = m.esc; if (m.found && !RD.found) { RD.found = 1; }
+  if (m.ps) for (const p of m.ps) {
+    const [id, x, y, st, sh, b, at0, look, n] = Array.isArray(p) ? [...p, null, null] : [p.id, p.x, p.y, p.st, p.sh, p.b, p.at, p.look, p.n];
+    if (id === me.uid) { RD.sh = sh ? 1 : 0; continue; }
+    let o = RD.ps.get(id); const at = at0 || m.now || 0;
+    if (!o && look) { o = { id, name: n, ...look, x, y, tx: x, ty: y, dir: 1, seed: (id % 17) * .37, moving: false, buf: [] }; RD.ps.set(id, o); }
+    if (o) { o.tx = x; o.ty = y; o.st = st || ''; o.sh = sh; o.b = b; if (at && at !== o.lastAt) { o.lastAt = at; o.buf.push([at, x, y]); if (o.buf.length > 30) o.buf.shift(); } }
+  }
+  if (m.t === 'o') {   // 상자 열림
+    const C = RD.ch[m.i]; if (C) { C.o = 1; mzBurst(C.x * MAZE.T + MAZE.T / 2, C.y * MAZE.T + MAZE.T / 2, ['#ffd166', '#fff3b0', '#ffb347'], 26); }
+    delete RD.opening[m.i];
+    if (m.id === me.uid) { if (m.L.k === 'sh') { RD.sh = 1; sfx('levelup'); mzFloat(me.x, me.y - 70, '🛡️ 방어막!', '#8fd3ff', 22); } else { RD.bag.push(m.L); sfx('coin'); mzFloat(me.x, me.y - 70, `📦 ${mzLootTxt(m.L)}`, '#ffd166', 18); } }
+    else sfx('pop');
+    if (m.g) { sfx('hurt'); toast(`🗿 ${mzName(m.id)} 상자를 열었어요 · 골렘이 깨어났어요! (남은 상자 ${m.left}개)`); }
+  }
+  if (m.t === 'nochest') delete RD.opening[m.i];
+  if (m.t === 'pk') { RD.piles.delete(m.pid); if (m.id === me.uid) { sfx('coin'); mzFloat(me.x, me.y - 70, `💰 떨어진 보상 ${m.k}개!`, '#ffd166', 20); } else toast(`💰 ${mzName(m.id)} 떨어진 보상 ${m.k}개를 주웠어요`); }
+  if (m.t === 'gk') { const g = RD.gol.get(m.g); if (g) mzBurst(g.x, g.y, ['#8fd3ff', '#cfeeff', '#9a9aa8'], 30, 240); RD.gol.delete(m.g); if (m.id === me.uid) { RD.sh = 0; RD.kill++; sfx('win'); RD.shake = 8; mzFloat(me.x, me.y - 80, '💥 골렘 처치! (+20)', '#8fd3ff', 22); } else toast(`🛡️ ${mzName(m.id)} 방어막으로 골렘을 부쉈어요!`); }
+  if (m.t === 'die') {
+    const who = m.id === me.uid ? me : RD.ps.get(m.id); if (who) { mzBurst(who.x, who.y - 20, ['#ff6b4a', '#ffd166', '#5a5a64', '#fff'], 46, 300); }
+    if (m.pile) RD.piles.set(m.pile[0], { x: m.pile[1], y: m.pile[2], n: m.pile[3] });
+    if (m.id === me.uid) { RD.st = 'dead'; RD.bag = []; RD.sh = 0; RD.shake = 14; RD.flash = .6; sfx('hurt'); toast('💥 골렘에게 잡혔어요! 가진 보상은 그 자리에 떨어졌어요 · 이제 관전해요'); mzWatchNext(1); }
+    else { const o = RD.ps.get(m.id); if (o) o.st = 'dead'; toast(`💥 ${esc(m.n)}님이 골렘에게 잡혔어요${m.pile ? ' · 보상이 떨어졌어요' : ''}`); if (RD.watch === m.id) mzWatchNext(1); }
+  }
+  if (m.t === 'found') { RD.found = 1; sfx('alarm'); toast(`🚪 ${mzName(m.id)} 탈출구를 찾았어요! 빨간 화살표를 따라가요`); }
+  if (m.t === 'esc') {
+    if (m.id === me.uid) { RD.st = 'esc'; sfx('win'); emote(me, '🎉'); toast(`🏃 탈출 성공! 보상 ${m.b}개 · 이제 관전해요`); mzWatchNext(1); }
+    else { const o = RD.ps.get(m.id); if (o) o.st = 'esc'; toast(`🏃 ${esc(m.n)}님 탈출! 골렘이 더 빨라져요 (×${mzGk(m.esc)})`); if (RD.watch === m.id) mzWatchNext(1); }
+  }
+  if (m.t === 'end') mzEnd();
+  mzHud();
+}
+// 가진 보상 수는 서버만 정확히 앎 (떨어진 것을 주우면 내용은 끝날 때 결과 창에서) — 화면은 개수만 맞춤
+const mzAlive = () => [...RD.ps.values()].filter(o => !o.st);
+function mzWatchNext(d) {
+  const L = mzAlive(); if (!L.length) { RD.watch = 0; return; }
+  const i = L.findIndex(o => o.id === RD.watch); RD.watch = L[((i < 0 ? 0 : i + d) % L.length + L.length) % L.length].id; mzSpecUi();
+}
+function mzSpecUi() {
+  let el = document.getElementById('mzSpec');
+  if (!RD?.mz || !RD.st) { el?.remove(); return; }
+  if (!el) { el = document.createElement('div'); el.id = 'mzSpec'; el.innerHTML = `<button type="button" class="mz-sp l" data-d="-1" aria-label="이전 사람">◀</button><button type="button" class="mz-sp r" data-d="1" aria-label="다음 사람">▶</button><div class="mz-sn"></div>`; el.addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (b) { mzWatchNext(+b.dataset.d); sfx('click'); } }); document.body.append(el); }
+  const o = RD.ps.get(RD.watch), t = o ? `👀 ${esc(o.name)} 관전 중` : '살아 있는 사람이 없어요';
+  const n = el.querySelector('.mz-sn'); if (n.textContent !== t) n.textContent = t;
+}
+// 시야: 내 칸에서 길을 따라 MAZE.light칸까지 + 그 옆 벽 → 지금 보임(vis) · 한 번 본 곳(seen)
+function mzSight(fx, fy) {
+  const M = RD.M, tx = Math.floor(fx / MAZE.T), ty = Math.floor(fy / MAZE.T), k = ty * M.w + tx; if (k === RD.ft) return; RD.ft = k;
+  const d = mzDist(M, [[tx, ty]], MAZE.light), V = RD.vis; V.fill(0);
+  for (let i = 0; i < d.length; i++) if (d[i] >= 0) { V[i] = 1; const x = i % M.w, y = (i / M.w) | 0; for (let oy = -1; oy <= 1; oy++) for (let ox = -1; ox <= 1; ox++) { const nx = x + ox, ny = y + oy; if (nx >= 0 && ny >= 0 && nx < M.w && ny < M.h) V[ny * M.w + nx] = 1; } }
+  if (!RD.st) for (let i = 0; i < V.length; i++) if (V[i]) RD.seen[i] = 1;   // 관전 중에는 남의 길을 내 기록에 안 남김
+  if (!RD.fog) { RD.fog = document.createElement('canvas'); RD.fog.width = M.w; RD.fog.height = M.h; RD.fogX = RD.fog.getContext('2d'); RD.fogD = RD.fogX.createImageData(M.w, M.h); }
+  const D = RD.fogD.data; for (let i = 0; i < V.length; i++) { D[i * 4 + 3] = V[i] ? 0 : RD.seen[i] ? 105 : 250; }
+  RD.fogX.putImageData(RD.fogD, 0, 0);
+}
+function mzInterp(o, rt) {
+  const B = o.buf; if (!B?.length) return; while (B.length > 2 && B[1][0] <= rt) B.shift(); const [a, b] = B; let x, y;
+  if (!b || rt <= a[0]) { x = a[1]; y = a[2]; } else if (rt >= b[0]) { x = b[1]; y = b[2]; } else { const k = (rt - a[0]) / (b[0] - a[0]); x = a[1] + (b[1] - a[1]) * k; y = a[2] + (b[2] - a[2]) * k; }
+  const dx = x - o.x, dy = y - o.y; o.moving = Math.hypot(dx, dy) > .4; if (Math.abs(dx) > .6) o.dir = dx < 0 ? -1 : 1; o.x = x; o.y = y;
+}
+const mzGo = () => RD.start + MAZE.cd * 1000;
+function mzUpdate(dt) {
+  const M = RD.M, T = MAZE.T;
+  RD.shake *= Math.exp(-10 * dt); RD.flash = Math.max(0, RD.flash - dt);
+  for (const p of RD.parts) { p.t += dt; p.vx *= .92; p.vy *= .92; p.x += p.vx * dt; p.y += p.vy * dt; } RD.parts = RD.parts.filter(p => p.t < p.life);
+  for (const f of RD.floats) f.t += dt; RD.floats = RD.floats.filter(f => f.t < 1.6);
+  const rt = performance.now() + (RD.off ?? (RAIDQ.skew || 0) + Date.now() - performance.now()) - 250;
+  for (const o of RD.ps.values()) mzInterp(o, rt);
+  for (const g of RD.gol.values()) mzInterp(g, rt);
+  // 3 · 2 · 1
+  { const left = mzGo() - srvNow(), n = Math.ceil(left / 1000); let el = document.getElementById('jpCd');
+    if (left > 0 && n <= 3) { if (!el) { el = document.createElement('div'); el.id = 'jpCd'; document.body.append(el); } if (RD.cdN !== n) { RD.cdN = n; el.textContent = n; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); sfx('pop'); } } else if (el) el.remove();
+    if (left <= 0 && !RD.goShown) { RD.goShown = true; sfx('levelup'); mzFloat(me.x, me.y - 80, '출발!', '#ffd166', 30); } }
+  const live = srvNow() >= mzGo() && !RD.ended && !RD.st;
+  if (live) {
+    const d = steerDir(); let vx = 0, vy = 0; if (d) { const L = Math.hypot(d[0], d[1]) || 1; vx = d[0] / L * MAZE.sp; vy = d[1] / L * MAZE.sp; }
+    const nx = me.x + vx * dt, ny = me.y + vy * dt;
+    if (!mzHit(M, nx, me.y)) me.x = nx; else if (vx) { const cx = (Math.floor(me.x / T) + .5) * T; me.x += Math.sign(cx - me.x) * Math.min(Math.abs(cx - me.x), MAZE.sp * dt * .6); }   // 벽에 비스듬히 닿으면 길 가운데로 미끄러짐
+    if (!mzHit(M, me.x, ny)) me.y = ny; else if (vy) { const cy = (Math.floor(me.y / T) + .5) * T; me.y += Math.sign(cy - me.y) * Math.min(Math.abs(cy - me.y), MAZE.sp * dt * .6); }
+    me.moving = !!d; if (vx) me.dir = vx < 0 ? -1 : 1;
+    RD.ch.forEach((C, i) => { if (!C.o && !RD.opening[i] && Math.hypot(C.x * T + T / 2 - me.x, C.y * T + T / 2 - me.y) < MAZE.chestR) { RD.opening[i] = performance.now(); mzSend({ t: 'o', i }); } });
+    for (const i in RD.opening) if (performance.now() - RD.opening[i] > 2500) delete RD.opening[i];
+    if ((RD.sendT -= dt) <= 0) { RD.sendT = .1; mzSend({ t: 'p', x: Math.round(me.x), y: Math.round(me.y) }); }
+  } else me.moving = false;
+  if (RD.st && !RD.ps.get(RD.watch) || (RD.st && RD.ps.get(RD.watch)?.st)) mzWatchNext(1);
+  const F = RD.st ? RD.ps.get(RD.watch) || me : me;
+  const C = RD.cam ||= { x: F.x, y: F.y }; if (Math.hypot(F.x - C.x, F.y - C.y) > 600) { C.x = F.x; C.y = F.y; } C.x += (F.x - C.x) * Math.min(1, dt * 8); C.y += (F.y - C.y) * Math.min(1, dt * 8); cam.x = C.x; cam.y = C.y;   // 미로만의 카메라 (관전하면 그 사람을 따라감)
+  mzSight(F.x, F.y);
+  if ((RD.hudT -= dt) <= 0) { RD.hudT = .25; mzHud(); mzSpecUi(); }
+  if (!RD.ended && srvNow() > RD.endAt + 4000 && (RD.endT = (RD.endT || 0) + dt) > 3) { RD.endT = 0; mzClaimTry(); }
+}
+function mzHud() {
+  if (!RD?.mz) return;
+  const t = srvNow(), left = RD.ch.filter(c => !c.o).length, tl = Math.max(0, Math.ceil((RD.endAt - t) / 1000));
+  $('#raidHp').style.width = `${(Math.max(0, Math.min(1, (RD.endAt - t) / (MAZE.time * 1000))) * 100).toFixed(1)}%`;
+  $('#raidHpT').textContent = t < mzGo() ? `${Math.ceil((mzGo() - t) / 1000)}초 뒤 출발` : `⏱ ${Math.floor(tl / 60)}:${String(tl % 60).padStart(2, '0')} · 📦 남은 상자 ${left}개`;
+  $('#raidN').textContent = `${RD.ps.size + 1}명 · 탈출 ${RD.esc}`;
+  $('#raidMsg').textContent = RD.st === 'esc' ? '🏃 탈출 성공! 관전 중' : RD.st === 'dead' ? '💥 잡혔어요 · 관전 중' : `🎒 보상 ${RD.bag.length}개${RD.sh ? ' · 🛡️ 방어막' : ''}${RD.kill ? ` · 🗿 ${RD.kill}` : ''} · 골렘 ×${mzGk(RD.esc)}`;
+}
+// ── 그림 ──
+function mzChest(x, y, o, now) {
+  const T = MAZE.T, cx = x * T + T / 2, cy = y * T + T / 2, b = o ? 0 : Math.sin(now / 300 + x) * 1.5;
+  if (!o) { const gl = ctx.createRadialGradient(cx, cy, 2, cx, cy, 30); gl.addColorStop(0, 'rgba(255,209,102,.45)'); gl.addColorStop(1, 'rgba(255,209,102,0)'); ctx.fillStyle = gl; ctx.fillRect(cx - 30, cy - 30, 60, 60); }
+  ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(cx, cy + 12, 15, 4, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#1b1410'; rr(ctx, cx - 16, cy - 9 + b, 32, 22, 4); ctx.fill();
+  ctx.fillStyle = o ? '#6b4a2e' : '#9a5a2a'; rr(ctx, cx - 14, cy - 3 + b, 28, 14, 3); ctx.fill();
+  ctx.fillStyle = o ? '#3a2a1c' : '#b86f33'; rr(ctx, cx - 14, cy - (o ? 14 : 8) + b, 28, o ? 6 : 8, 3); ctx.fill();
+  ctx.fillStyle = o ? '#8a7a50' : '#ffd166'; ctx.fillRect(cx - 14, cy - 1 + b, 28, 2.5); ctx.fillRect(cx - 2.5, cy - 5 + b, 5, 8);
+  if (!o && Math.sin(now / 200 + y * 3) > .7) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(cx + 9, cy - 9 + b, 1.8, 0, 7); ctx.fill(); }
+}
+function mzGolem(g, now) {
+  const t = now / 1000 + g.seed, bob = Math.sin(t * 6) * 2, x = g.x, y = g.y;
+  ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.beginPath(); ctx.ellipse(x, y + 14, 28, 8, 0, 0, 7); ctx.fill();
+  ctx.save(); ctx.translate(x, y - 18 + bob); ctx.scale(1.4, 1.4);
+  ctx.fillStyle = '#1b1820'; ctx.beginPath(); ctx.arc(-20, 6 - bob, 9, 0, 7); ctx.arc(20, 6 + bob, 9, 0, 7); ctx.fill();
+  ctx.fillStyle = '#6f6876'; ctx.beginPath(); ctx.arc(-20, 6 - bob, 7, 0, 7); ctx.arc(20, 6 + bob, 7, 0, 7); ctx.fill();
+  ctx.fillStyle = '#1b1820'; rr(ctx, -17, -18, 34, 36, 10); ctx.fill();
+  const gr = ctx.createLinearGradient(0, -16, 0, 16); gr.addColorStop(0, '#9a92a2'); gr.addColorStop(1, '#5d5665'); ctx.fillStyle = gr; rr(ctx, -15, -16, 30, 32, 9); ctx.fill();
+  ctx.strokeStyle = 'rgba(30,26,34,.6)'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(-8, -16); ctx.lineTo(-3, -6); ctx.lineTo(-9, 4); ctx.moveTo(9, 2); ctx.lineTo(4, 10); ctx.lineTo(10, 16); ctx.stroke();
+  const e = .75 + Math.sin(t * 9) * .25; ctx.shadowColor = '#ff7a2f'; ctx.shadowBlur = 10; ctx.fillStyle = `rgba(255,${140 + 60 * e | 0},60,1)`; ctx.beginPath(); ctx.arc(-6, -5, 3.4, 0, 7); ctx.arc(6, -5, 3.4, 0, 7); ctx.fill(); ctx.shadowBlur = 0;
+  ctx.fillStyle = 'rgba(126,200,90,.55)'; ctx.beginPath(); ctx.arc(-11, -14, 3, 0, 7); ctx.arc(12, -12, 2.2, 0, 7); ctx.fill();
+  ctx.restore();
+}
+function mzPile(q, now) {
+  const b = Math.sin(now / 250 + q.x) * 2;
+  const gl = ctx.createRadialGradient(q.x, q.y, 2, q.x, q.y, 28); gl.addColorStop(0, 'rgba(255,209,102,.5)'); gl.addColorStop(1, 'rgba(255,209,102,0)'); ctx.fillStyle = gl; ctx.fillRect(q.x - 28, q.y - 28, 56, 56);
+  ctx.font = '26px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; fillTextIco(ctx, '💰', q.x, q.y - 6 + b);
+  ctx.font = '900 12px "IBM Plex Sans KR", sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(20,20,30,.9)'; ctx.strokeText(`×${q.n}`, q.x + 14, q.y + 8); ctx.fillStyle = '#ffd166'; ctx.fillText(`×${q.n}`, q.x + 14, q.y + 8);
+}
+function mzExit(now) {
+  const T = MAZE.T, e = RD.M.exit, x = e.x * T + T / 2, y = e.y * T + T / 2, p = .6 + Math.sin(now / 260) * .4;
+  const gl = ctx.createRadialGradient(x, y, 4, x, y, T * 1.4); gl.addColorStop(0, `rgba(140,255,170,${.75 * p})`); gl.addColorStop(1, 'rgba(140,255,170,0)'); ctx.fillStyle = gl; ctx.fillRect(x - T * 1.5, y - T * 1.5, T * 3, T * 3);
+  ctx.save(); ctx.translate(x, y); ctx.rotate(now / 700); ctx.strokeStyle = 'rgba(200,255,215,.9)'; ctx.lineWidth = 3; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(0, 0, 8 + i * 6, i, i + 4); ctx.stroke(); } ctx.restore();
+  ctx.font = '900 13px "IBM Plex Sans KR", sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(10,30,20,.9)'; ctx.strokeText('🚪 탈출구', x, y - 30); ctx.fillStyle = '#b8ffcb'; fillTextIco(ctx, '🚪 탈출구', x, y - 30);
+}
+function mzRender(now) {
+  const M = RD.M, T = MAZE.T, z = S.zoom, sh = SHK(RD.shake), A = mzTiles(), cam = RD.cam || { x: me.x, y: me.y };
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = '#07060a'; ctx.fillRect(0, 0, W, H);
+  const ox = pxR(W / 2 - cam.x * z + (Math.random() - .5) * 2 * sh), oy = pxR(H / 2 - cam.y * z + (Math.random() - .5) * 2 * sh);
+  ctx.setTransform(DPR * z, 0, 0, DPR * z, ox * DPR, oy * DPR);
+  const x0 = Math.max(0, Math.floor((cam.x - W / z / 2) / T) - 1), x1 = Math.min(M.w - 1, Math.ceil((cam.x + W / z / 2) / T) + 1), y0 = Math.max(0, Math.floor((cam.y - H / z / 2) / T) - 1), y1 = Math.min(M.h - 1, Math.ceil((cam.y + H / z / 2) / T) + 1);
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const i = y * M.w + x; if (!RD.seen[i] && !RD.vis[i]) continue; ctx.drawImage(M.g[i] ? A.w : A.f[(x * 7 + y * 13) % 3], x * T, y * T, T + .5, T + .5); }
+  mzExit(now);
+  RD.ch.forEach(C => { if (C.x >= x0 && C.x <= x1 && C.y >= y0 && C.y <= y1) mzChest(C.x, C.y, C.o, now); });
+  for (const q of RD.piles.values()) mzPile(q, now);
+  const inV = o => { const i = Math.floor(o.y / T) * M.w + Math.floor(o.x / T); return RD.vis[i]; };
+  const people = [...RD.ps.values()].filter(o => !o.st && inV(o));
+  for (const o of people) { if (o.sh) mzShield(o, now); drawChar(ctx, o.x, o.y, o, clock + o.seed); }
+  if (!RD.st) { if (RD.sh) mzShield(me, now); drawChar(ctx, me.x, me.y, me, clock); }
+  for (const g of RD.gol.values()) if (inV(g)) mzGolem(g, now);
+  for (const p of RD.parts) { ctx.globalAlpha = Math.max(0, 1 - p.t / p.life); ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.s, 0, 7); ctx.fill(); } ctx.globalAlpha = 1;
+  // 어둠: 안 가 본 곳은 깜깜, 가 본 곳은 어둑하게, 지금 보이는 곳은 밝게 (칸 하나 = 1px 판을 부드럽게 늘림)
+  if (RD.fog) { ctx.imageSmoothingEnabled = true; ctx.drawImage(RD.fog, 0, 0, M.w * T, M.h * T); }
+  { const F = RD.st ? RD.ps.get(RD.watch) || me : me, r = MAZE.light * T; const gr = ctx.createRadialGradient(F.x, F.y, r * .35, F.x, F.y, r * 1.15); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.42)'); ctx.fillStyle = gr; ctx.fillRect(F.x - W / z, F.y - H / z, W / z * 2, H / z * 2); }
+  for (const o of people) nameTag(o, now);
+  if (!RD.st) nameTag(me, now);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (const f of RD.floats) { ctx.globalAlpha = Math.min(1, (1.6 - f.t) * 2.5) * DMA(); ctx.font = `900 ${f.size}px "IBM Plex Sans KR", sans-serif`; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(20,20,30,.9)'; const y = f.y - f.t * 26; ctx.strokeText(f.text, f.x, y); ctx.fillStyle = f.color; fillTextIco(ctx, f.text, f.x, y); }
+  ctx.globalAlpha = 1;
+  // 탈출구 방향 (누가 찾은 뒤): 보는 사람 둘레에 빨간 화살표
+  if (RD.found) { const F = RD.st ? RD.ps.get(RD.watch) || me : me, ex = M.exit.x * T + T / 2 - F.x, ey = M.exit.y * T + T / 2 - F.y, L = Math.hypot(ex, ey);
+    if (L > T * 2) { const a = Math.atan2(ey, ex), pr = 62 + Math.sin(now / 180) * 5; ctx.save(); ctx.translate(F.x + Math.cos(a) * pr, F.y - 18 + Math.sin(a) * pr); ctx.rotate(a); ctx.fillStyle = '#ff3b30'; ctx.strokeStyle = '#2a0606'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(16, 0); ctx.lineTo(-8, -11); ctx.lineTo(-3, 0); ctx.lineTo(-8, 11); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.restore(); } }
+  // 위: 남은 보물 상자 · 시간
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  { const left = RD.ch.filter(c => !c.o).length, tl = Math.max(0, Math.ceil((RD.endAt - srvNow()) / 1000)), ty = Math.max(PHONE ? 118 : 34, ($('#raidBox')?.getBoundingClientRect().bottom || 0) + 22); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = `900 ${PHONE ? 22 : 30}px "IBM Plex Sans KR", sans-serif`; ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(10,10,16,.9)'; const s = `📦 남은 보물 상자 ${left}개`; ctx.strokeText(s, W / 2, ty); ctx.fillStyle = '#ffd166'; fillTextIco(ctx, s, W / 2, ty);
+    if (srvNow() >= mzGo()) { const s2 = `⏱ ${Math.floor(tl / 60)}:${String(tl % 60).padStart(2, '0')}${RD.found ? ' · 🚪 탈출구 발견!' : ''}`, y2 = ty + (PHONE ? 28 : 36); ctx.font = `900 ${PHONE ? 16 : 20}px "IBM Plex Sans KR", sans-serif`; ctx.lineWidth = 5; ctx.strokeText(s2, W / 2, y2); ctx.fillStyle = tl <= 30 ? (tl % 2 ? '#ff6b6b' : '#ffd166') : '#fff'; fillTextIco(ctx, s2, W / 2, y2); } }
+  if (RD.flash > 0) { ctx.fillStyle = `rgba(255,60,40,${RD.flash * .8})`; ctx.fillRect(0, 0, W, H); }
+}
+function mzShield(o, now) { const a = now / 400; ctx.save(); ctx.translate(o.x, o.y - 22); ctx.fillStyle = 'rgba(120,200,255,.18)'; ctx.beginPath(); ctx.arc(0, 0, 30, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(160,220,255,.85)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(0, 0, 30, a, a + 4.2); ctx.stroke(); ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, 0, 24, -a, -a + 2.5); ctx.stroke(); ctx.restore(); }
+async function mzClaimTry(gone) {
+  if (MZQ.claiming) return; MZQ.claiming = true;
+  try { const j = await api('/api/maze'); if (j.last === RD?.start) mzEnd(); else if (gone && j.run !== RD?.start) { toast('이 미로에 들어갈 수 없어요'); mzSetMine(0); exitMaze(); } else if (RD?.ws?.readyState !== 1) mzConnect(); } catch {} finally { MZQ.claiming = false; }
+}
+async function mzEnd() {
+  if (!RD?.mz || RD.ended) return; RD.ended = true; sfx('win');
+  try { RD.ws?.close(); } catch {}
+  await new Promise(r => setTimeout(r, 1500));
+  if (RD?.mz) mzClaim(RD.start);
+}
+async function mzClaim(start) {
+  let j = null;
+  for (let k = 0; k < 3 && !j; k++) { try { j = await api('/api/maze/claim', { start }); } catch (x) { if (x.status >= 400 && x.status < 500) break; await new Promise(r => setTimeout(r, 1200)); } }
+  if (RD?.mz) exitMaze(); mzSetMine(0);
+  if (!j) return toast('미로 결과를 받지 못했어요');
+  took(j); const r = j.maze, ST = { esc: ['🏃', '탈출', 'ok'], dead: ['💥', '잡힘', 'dead'], out: ['⌛', '못 나감', 'dead'] };
+  logAct(`🌀 미로 ${ST[r.st]?.[1] || ''} · 보상 ${r.items}개 · 이벤트 코인 +${r.coin}`);
+  const rows = (r.list || []).map((p, i) => `<li class="mz-r ${ST[p.st]?.[2] || ''}${p.id === me.uid ? ' mine' : ''}"><span class="mz-rk">${p.st === 'esc' ? i + 1 : '-'}</span><b>${esc(p.n)}</b><em>${ST[p.st]?.[0] || ''} ${ST[p.st]?.[1] || ''}</em><span>${p.st === 'esc' ? `📦 ${p.items}` : `<s title="잃은 보상">📦 ${p.lost || 0}</s>`}</span><span>🗿 ${p.kill}</span><span class="mz-c">🟡 ${p.coin}</span></li>`).join('');
+  const got = (r.got || []).map(L => `<span class="mz-g">${mzLootIco(L)}<small>${esc(mzLootTxt(L))}</small></span>`).join('');
+  openModal(`<h3>${r.st === 'esc' ? '🏃 미로 탈출 성공!' : r.st === 'dead' ? '💥 골렘에게 잡혔어요' : '⌛ 시간 안에 못 나갔어요'}</h3><p>${r.n}명 중 ${r.esc}명이 탈출했어요</p>
+    <p style="font-size:20px;font-weight:900;color:#b36b00">🟡 이벤트 코인 +${r.coin}개</p>
+    ${got ? `<div class="mz-got">${got}</div><p class="muted" style="font-size:12px">🎟️ 뽑기권은 가방 → 소모품에서 써요</p>` : ''}
+    <ol class="mz-list">${rows}</ol><button class="btn main" data-close>마을로</button>`);
+}
+async function mzLeave() {
+  if (!RD?.mz || RD.ended) return;
+  if (!RD.st && !(await ask('지금 나가면 이번 미로 보상은 없어요 (가진 보상은 사라져요).', { title: '🚪 미로에서 나갈까요?', ok: '나가기', danger: true }))) return;
+  exitMaze(); mzSetMine(0); toast('🚪 미로에서 나왔어요');
+}
+function exitMaze() { document.getElementById('jpCd')?.remove(); document.getElementById('mzSpec')?.remove(); document.body.classList.remove('mazing'); $('#raidSk').hidden = false; exitRaid(); }
+// 가방 → 소모품: 미로 뽑기권 (이벤트 상점 뽑기와 같은 룰렛)
+async function mzTkUse(k) {
+  const it = MAZE_TK[k]; if (!it) return; const back = reopen;
+  const use = async noAsk => {
+    if (!noAsk && !(await ask(`${it[1]} 1장을 쓸까요? ${it[2]}`, { title: '🎟️ 미로 뽑기권', ok: '쓰기' }))) return;
+    const j = await act('/api/maze/use', { k }); if (!j?.ev) return;
+    const n = LIFE()?.mzt?.[k] || 0, opt = { back, again: n > 0 ? () => use(true) : null, lbl: `🔁 한 번 더 (뽑기권 ${n}장 남음)` };
+    if (j.lg) { syncBars?.(); return lgRoulette(j.lg, opt); }
+    if (j.pbox) return procRoulette(j.pbox, opt);
+    if (j.lbox) return lootRoulette(j.lbox, opt);
+    reopen?.();
+  };
+  return use(false);
+}
 // ───── 💰 분수 도둑 사건 (2026-11-26, 사용자 지시서) ─────
 // 서버 heist.js가 사건을 맡고, 화면은 마을 알림({t:'heist'})과 /api/heist로만 갱신 (반복 요청 없음). 시간은 서버 시각으로 카운트다운
 // 당첨자 고르기 창(heistChoose) → 목격 팝업(#hsBox) → 체포 연출 → 감옥 맵(RD.jl: 자동 채석 · 매수 · 공범 지목 · 목격자 관람)
@@ -12297,7 +12643,7 @@ function lrWire(opt) {
   if (!opt) return; const ok = $('#modal .lr-res ~ button[data-close]') || [...document.querySelectorAll('#modal button.btn[data-close]')].pop(); if (!ok) return;
   ok.removeAttribute('data-close'); ok.onclick = () => { closeModal(); opt.back?.(); };
   modalLeave = async () => { setTimeout(() => opt.back?.(), 0); return true; };
-  if (opt.again) { const b = document.createElement('button'); b.className = 'btn lr-again'; b.style.marginBottom = '6px'; b.type = 'button'; b.disabled = true; b.textContent = `🔁 한 번 더 (코인 ${opt.cost})`; b.onclick = () => { b.disabled = true; opt.again(); }; ok.before(b); setTimeout(() => { if (b.isConnected) b.disabled = false; }, 3300); }
+  if (opt.again) { const b = document.createElement('button'); b.className = 'btn lr-again'; b.style.marginBottom = '6px'; b.type = 'button'; b.disabled = true; b.textContent = opt.lbl || `🔁 한 번 더 (코인 ${opt.cost})`; b.onclick = () => { b.disabled = true; opt.again(); }; ok.before(b); setTimeout(() => { if (b.isConnected) b.disabled = false; }, 3300); }
 }
 function lgRoulette(R, opt) {
   const L = EV_LG[R.t], N = 34, pick = () => { const tot = L.reduce((a, x) => a + x[1] ** .5, 0); let y = Math.random() * tot; for (const x of L) { if ((y -= x[1] ** .5) < 0) return x[0]; } return L[0][0]; };
@@ -14500,6 +14846,7 @@ function renderRaid(now) {
   if (RD.sa) return saRender(now);   // 2026-11-28 사우나
   if (RD.jl) return jlRender(now);   // 2026-11-26 감옥
   if (RD.jp) return jpRender(now);
+  if (RD.mz) return mzRender(now);
   if (RD.bg) return bgRender(now);
   if (RD.rps) return rpRender(now);
   if (RD.nr) return nrRender(now);
@@ -16493,7 +16840,7 @@ const raidFit = () => Math.min(W / RW(), H / RH());   // 레이드 맵 전체가
 const ZOOM_MAX = 4;   // 2026-11-21 가장 가까이 2.6 → 4 (사용자 요청)
 function SEA_PH() { return innerWidth <= 760 || PHONE; }   /* 2026-12-08 강바만 휴대폰 축소: 창 너비를 그때그때 봄 (창만 좁혀도 적용) */
 const zoomMin = () => (gatherAreaInRoom(me?.room)?.kind === 'fish' && !HT && !RD ? (SEA_PH() ? .96 : 1.6 * 1.2) : PHONE && !HT && !RD && !me?.room ? .58 : .7);   /* 2026-12-07 사용자: 강과 바다가 만나는 곳은 120%까지만 축소 */   // 2026-12-02 사용자: 휴대폰 마을에서는 조금 더 멀리 (.7 → .58)
-function setZoom(z) { if (RD?.jp) return;   /* 2026-12-21 백열전구 · 민들래: 점프 레이스는 휠 · 두 손가락으로 확대 · 축소 안 됨 (PC가 맵 전체를 내려다보던 것) */ S.zoom = Math.max(RD ? Math.min(.7, raidFit()) : zoomMin(), Math.min(ZOOM_MAX, z)); clearTimeout(zoomT); if (RD) return; zoomT = setTimeout(() => { try { localStorage.setItem(zoomKey(), S.zoom.toFixed(2)); } catch {} }, 300); }
+function setZoom(z) { if (RD?.jp || RD?.mz) return;   /* 2026-12-21 백열전구 · 민들래: 점프 레이스는 휠 · 두 손가락으로 확대 · 축소 안 됨 (PC가 맵 전체를 내려다보던 것) */ S.zoom = Math.max(RD ? Math.min(.7, raidFit()) : zoomMin(), Math.min(ZOOM_MAX, z)); clearTimeout(zoomT); if (RD) return; zoomT = setTimeout(() => { try { localStorage.setItem(zoomKey(), S.zoom.toFixed(2)); } catch {} }, 300); }
 function loadZoom() { clearTimeout(zoomT); let z = 0; try { z = +localStorage.getItem(zoomKey()); } catch {} S.zoom = z ? Math.max(.7, Math.min(ZOOM_MAX, z)) : HT && innerWidth <= 760 ? 1.15 : 1.6; }
 loadZoom();
 $('#zIn').onclick = () => setZoom(S.zoom * 1.2); $('#zOut').onclick = () => setZoom(S.zoom / 1.2);
@@ -16637,6 +16984,7 @@ function mySit() {
 function myJump() {
   if (RD?.sa) return;   // 2026-11-28 사우나: 점프 없음
   if (RD?.jp) return jpJump();   // 2026-11-24 점프 레이스: 옆모습 점프
+  if (RD?.mz) return;   // 2026-12-22 미로: 점프 없음 (벽을 넘지 않게)
   if (S.away || (me.jn || 0) >= 2) return;
   if (HT && !HT.manual) return autoHint();   // 자동 전투 중에는 점프 안 됨
   manInput();
@@ -18828,8 +19176,8 @@ const SOON = { petshop: '귀여운 펫을 만나고 데려갈 수 있는 펫샵�
 // 서바이버즈는 화면 전체를 덮는 따로 노는 게임. 그동안 마을은 멈춤 (SURV.on: 그리기 · 화면 보호기 · 새 버전 새로 고침)
 // 2026-12-12 사용자: 21시 자동 빙고 대신 미니 게임 센터에서 누구나 빙고 레이스 · 넘버 러시 모집을 엶 (2분 모집 · 5명 이상이면 시작 · 끝나고 1분 뒤부터 다시)
 const MGC = { b: null, n: null, j: null, at: 0, busy: false, ld: 0 };
-async function miniLoad() { MGC.ld = Date.now(); try { const [b, n, jp, rp] = await Promise.all([api('/api/bingo'), api('/api/nrush'), api('/api/jump'), api('/api/rps')]); MGC.b = b; MGC.n = n; MGC.j = jp; MGC.r = rp; MGC.at = Date.now(); } catch {} }
-const MINI_NM = { bingo: '빙고 레이스', nr: '넘버 러시', jump: '점프 레이스', rps: '역전! 가위바위보' }, MINI_IC = { bingo: '🎱', nr: '🔢', jump: '🦘', rps: '✊' }, MINI_K = { bingo: 'b', nr: 'n', jump: 'j', rps: 'r' };   /* 2026-12-19 역전! 가위바위보 */   // 2026-12-13 점프 레이스도
+async function miniLoad() { MGC.ld = Date.now(); try { const [b, n, jp, rp] = await Promise.all([api('/api/bingo'), api('/api/nrush'), api('/api/jump'), api('/api/rps')]); MGC.b = b; MGC.n = n; MGC.j = jp; MGC.r = rp; MGC.at = Date.now(); } catch {} if (me?.admin) try { MGC.mz = await api('/api/maze'); } catch {} }   /* 2026-12-22 미로는 관리자만 (미니 게임 센터 쉬는 시간과 따로) */
+const MINI_NM = { bingo: '빙고 레이스', nr: '넘버 러시', jump: '점프 레이스', rps: '역전! 가위바위보', maze: '미로 (관리자)' }, MINI_IC = { bingo: '🎱', nr: '🔢', jump: '🦘', rps: '✊', maze: '🌀' }, MINI_K = { bingo: 'b', nr: 'n', jump: 'j', rps: 'r' };   /* 2026-12-19 역전! 가위바위보 */   // 2026-12-13 점프 레이스도
 function miniCard(g) {
   const j = MGC[MINI_K[g]], others = Object.keys(MINI_K).filter(k => k !== g), t = j ? j.now + (Date.now() - MGC.at) : 0, cd = Math.max(...Object.values(MINI_K).map(k => MGC[k]?.cd || 0));   /* 2026-12-12 세 게임이 쉬는 시간을 같이 씀 */
   const busy = others.find(k => MGC[MINI_K[k]]?.open || MGC[MINI_K[k]]?.run);
@@ -21375,12 +21723,12 @@ function openLifeBag(tab = LB.tab, keep) {
       ['gdt', tk('gdg-ticket'), '황금 던전 티켓', gdLeft(), '던전 입구 → 황금 던전에 들어갈 때 1장 써요'], ['ldt', tk('ldg-ticket'), '전리품 던전 티켓', ldLeft(), '던전 입구 → 전리품 던전에 들어갈 때 1장 써요'],
       ['bgc', '<span class="lb3-emo">🟡</span>', '이벤트 코인', L.bgc || 0, '이벤트 상점에서 스킨 · 쿠폰 · 변경권으로 바꿔요'], ['shard', shImg(), '장비 파편', L.shard || 0, '대장간 → 파편에서 옵션 변경권 · 등급 업 주문서로 바꿔요'],
       ...[1, 2, 3].map(k => [`rs${k}`, rsImg(k), RSCROLL[k].s, L.rsc?.[k] || 0, '대장간 → 옵션 변경에서 장비 옵션을 바꿔요']), ['gus', guImg(), '등급 업 주문서', L.gus || 0, '대장간 → 등급 업에서 장비 등급을 올려요'],
-      ...Object.entries(TWI_N).map(([k, [img, n, d]]) => [`tw:${k}`, tk(img), n, L.twi?.[k] || 0, d]), ['twtk', tk('tw-ticket'), '칭호 선택권', L.twTk || 0, '아직 없는 칭호 하나를 골라 바로 가져요']].filter(r => r[3] > 0);   /* 2026-12-20 무한의 탑 보상 소모품 */
+      ...Object.entries(TWI_N).map(([k, [img, n, d]]) => [`tw:${k}`, tk(img), n, L.twi?.[k] || 0, d]), ['twtk', tk('tw-ticket'), '칭호 선택권', L.twTk || 0, '아직 없는 칭호 하나를 골라 바로 가져요'], ...Object.entries(MAZE_TK).map(([k, [img, n, d]]) => [`mz:${k}`, tk(img), n, L.mzt?.[k] || 0, d + ' (미로 보물 상자에서 나옴)'])].filter(r => r[3] > 0);   /* 2026-12-20 무한의 탑 보상 소모품 */
     if (!lids.length && !other.length) return head('🎣', '소모품', '0', '종') + none('소모품이 없어요');
     let dt = '';
     if (false && selK.startsWith('lu:')) { const id = selK.slice(3), Lr = LURES[id]; if (Lr) { const on = st[Lr.k] === id, left = lureLeft(me, id), why = on ? '' : lureUseCheck(me, id, true);
       dt = det({ img: crIcon(id, 'mt-ic'), name: lureName(id, nf(left)), ac: on ? '#4f9d5a' : '', chips: chip(on ? '사용 중' : '꺼짐', on ? '#4f9d5a' : '#8a94a3'), lines: [`남은 횟수 <b>${nf(left)}번</b>`, Lr.k === 'bait' ? '켜 두면 낚시 한 번마다 1번 써요 (놓쳐도)' : '켜 두면 한 칸 심을 때마다 1번 써요', !on && why ? esc(why) : '같은 종류(미끼 · 비료)는 하나만 켤 수 있어요'], btns: (!on && why) ? '' : btn(`lck:${id}`, on ? '⏸ 끄기' : '▶ 켜기', !on) }); } }
-    else if (selK.startsWith('ot:')) { const r = other.find(o => o[0] === selK.slice(3)); if (r) dt = det({ img: r[1], name: r[2], chips: chip('소모품'), lines: [`가진 수 <b>${nf(r[3])}개</b>`, esc(r[4])], btns: r[0].startsWith('tw:') ? btn(`twuse:${r[0].slice(3)}`, '사용하기', true) : r[0] === 'twtk' ? btn('twtk:1', '칭호 고르기', true) : '' }); }
+    else if (selK.startsWith('ot:')) { const r = other.find(o => o[0] === selK.slice(3)); if (r) dt = det({ img: r[1], name: r[2], chips: chip('소모품'), lines: [`가진 수 <b>${nf(r[3])}개</b>`, esc(r[4])], btns: r[0].startsWith('mz:') ? btn(`mzuse:${r[0].slice(3)}`, '🎟️ 사용하기', true) : r[0].startsWith('tw:') ? btn(`twuse:${r[0].slice(3)}`, '사용하기', true) : r[0] === 'twtk' ? btn('twtk:1', '칭호 고르기', true) : '' }); }
     return head('🎣', '소모품', nf(lids.length + other.length), '종') + dt
       + (lids.length ? sec('🎣 특수 미끼 · 특수 비료', '체크하면 바로 써요', `<div class="lb3-frs">${lids.map(id => { const Lr = LURES[id], on = st[Lr.k] === id, lf = lureLeft(me, id), why = on ? '' : lureUseCheck(me, id, true);   /* 2026-12-06 사용자: 체크만 하면 바로 (예전 방식) */
         return `<label class="lb3-fr lb3-lu${on ? ' eat' : ''}${!on && why ? ' off' : ''}"><span class="lb3-fri">${crIcon(id, 'mt-ic')}<em class="lb3-q">${nf(lf)}</em></span><div class="lb3-frt"><div class="lb3-frn"><b>${esc(lureName(id, ''))}</b><small>${on ? '<span class="lb3-eating">사용 중</span>' : '꺼짐'}</small></div><span class="lb3-desc">${!lf ? '다 떨어졌어요 · 🍽️ 레스토랑에서 만들어요' : !on && why ? esc(why) : Lr.k === 'bait' ? '낚시 한 번마다 1번 써요 (놓쳐도)' : '한 칸 심을 때마다 1번 써요'}</span></div><span class="lb3-sw"><input type="checkbox" data-x="lck:${id}"${on ? ' checked' : ''}${!on && why ? ' disabled' : ''}><i></i></span></label>`; }).join('')}</div><p class="lb3-empty">미끼 · 비료는 종류마다 하나만 켤 수 있어요</p>`) : '')
@@ -21477,6 +21825,7 @@ function openLifeBag(tab = LB.tab, keep) {
         return chatBrag(lb, { k: 'it', n: [...lb].slice(0, 24).join(''), v: 1, d: [...d].slice(0, 80).join(''), ic });
       }
       if (a === 'twuse') return twItemUse(v); if (a === 'twtk') return twTitlePick();   // 2026-12-20 무한의 탑 보상 소모품
+      if (a === 'mzuse') return mzTkUse(v);   // 2026-12-22 미로 뽑기권
       if (a === 'kuse' || a === 'eat') return cfFoodUse(v); if (a === 'ldeat') return ldAct('ldeat', v); if (a === 'luse' || a === 'lck') return cfLureUse(v);
       const fk = e.target.closest?.('[data-fk]')?.dataset.fk, ck = e.target.closest?.('[data-ck]')?.dataset.ck;
       if (fk && await fishBragAsk(+fk)) closeModal(); else if (ck && await cropBragAsk(+ck)) closeModal();
@@ -24012,7 +24361,7 @@ function enterTown(first) {
   if (first?.ipw) ipGateShow(); else if (!first) api('/api/me').then(j => { if (j?.ipw) ipGateShow(); }).catch(() => {});   /* 2026-12-15 같은 IP 계정 안내 (로그인으로 들어오면 내 정보를 한 번 더 물어봄) */
   if (CL_OPEN) api('/api/claude').then(j => { CLD.on = !!j?.on; }).catch(() => {});   // 2026-11-25 🌱 클로드 켜짐 여부
   bgm('town');   // first: 방금 받은 /api/me 결과 (자리 비운 동안 결과가 들어 있을 수 있음)
-  setTimeout(() => { raidWatch(); raidCheck(); bgCheck(); nrCheck(); rpCheck(); jkCheck(); jpCheck(); gdRecover(); heistInit(); setTimeout(saResume, 1200); setTimeout(svResume, 1500); setTimeout(twRecover, 2500); mdLoad(); setInterval(mdLoad, 5 * 60e3); }, 1500);   // 30분마다 레이드
+  setTimeout(() => { raidWatch(); raidCheck(); bgCheck(); nrCheck(); rpCheck(); jkCheck(); jpCheck(); mzCheck(); gdRecover(); heistInit(); setTimeout(saResume, 1200); setTimeout(svResume, 1500); setTimeout(twRecover, 2500); mdLoad(); setInterval(mdLoad, 5 * 60e3); }, 1500);   // 30분마다 레이드
   $('#gate').hidden = true; $('#app').hidden = false; void checkGuildNotice(true); lastSaved = `${Math.round(me.x)},${Math.round(me.y)}`;
   setTimeout(() => {
     resize(); me.hp = Math.min(me.hp, derive().maxHp); syncMe();
@@ -26830,6 +27179,7 @@ function onNet(m) {
   else if (m.t === 'rps') { RPQ.asked = 0; if (m.pub) { RPQ.ann = m.start; miniAnn('rps', m.by); } rpCheck(); }   // 2026-12-19 역전! 가위바위보
   else if (m.t === 'minicancel') miniCancel(m);   // 2026-12-12   // 2026-12-11
   else if (m.t === 'battle') { if (btIn()) btPoll(true); }   // 2026-11-29 ⚔️ 채팅 배틀이 켜지거나 꺼짐
+  else if (m.t === 'maze') { MZQ.asked = 0; mzCheck(); }   // 2026-12-22 미로 (관리자만)
   else if (m.t === 'jump') { JPQ.asked = 0; if (m.pub) { JPQ.ann = m.start; miniAnn('jump', m.by); } jpCheck(); }   // 2026-11-24 관리자가 점프 레이스를 엶   // 관리자가 빙고를 엶   // 관리자가 레이드를 엶
   else if (m.t === 'heist') heistMsg(m.h);   // 2026-11-26 분수 도둑 사건
   else if (m.t === 'brag') addChat({ sys: true, chat: true, other: true, brag: true, text: m.text });   // 2026-11-25 빨간 알림
@@ -26933,8 +27283,8 @@ function perfCard(P) {
 }
 // 2026-12-21 사용자: 미니 게임 열기 칸 (홈 · 운영 같이). 버튼 data-x는 운영 탭 on()이 처리
 function admGames() {
-  const G = [['bingo', [['bingo', '열기'], ['bingo3', '3빙고']], 'bgnow', true], ['nr', [['nropen', '열기']], 'nrnow', DEVB()], ['jump', [['jumpopen', '열기']], 'jumpnow', DEVB()], ['rps', [['rpopen', '열기']], 'rpnow', true]];
-  return `<div class="aop-games">${G.map(([g, op, now, nowOk]) => { const j = MGC[MINI_K[g]], st = j?.open ? 'rec' : j?.run ? 'run' : '', lb = st === 'rec' ? '📣 모집 중' : st === 'run' ? '🎮 진행 중' : '대기';
+  const G = [['bingo', [['bingo', '열기'], ['bingo3', '3빙고']], 'bgnow', true], ['nr', [['nropen', '열기']], 'nrnow', DEVB()], ['jump', [['jumpopen', '열기']], 'jumpnow', DEVB()], ['rps', [['rpopen', '열기']], 'rpnow', true], ['maze', [['mzopen', '열기']], 'mznow', true]];
+  return `<div class="aop-games">${G.map(([g, op, now, nowOk]) => { const j = g === 'maze' ? MGC.mz : MGC[MINI_K[g]], st = j?.open ? 'rec' : j?.run ? 'run' : '', lb = st === 'rec' ? '📣 모집 중' : st === 'run' ? '🎮 진행 중' : '대기';
     return `<div class="aop-g ${st}"><div class="aop-gh"><span class="aop-gi">${MINI_IC[g]}</span><b>${MINI_NM[g]}</b><em>${lb}</em></div><div class="aop-gb">${op.map(([x, n]) => `<button class="mini" data-x="${x}">${n}</button>`).join('')}${nowOk ? `<button class="mini main" data-x="${now}" title="나도 참가하고 3초 뒤 시작">⚡ 바로</button>` : ''}<button class="mini aop-stop" data-x="mstop:${g}" title="모집 중 · 진행 중인 판을 보상 없이 끝내기">끝내기</button></div></div>`; }).join('')}</div>`;
 }
 const ADM_VIEW = {
@@ -27262,6 +27612,8 @@ const ADM_VIEW = {
           if (nrMine() !== st.open) return;
           const j = await api('/api/admin/nrush-now', {}); NRQ.at = j.at; closeModal(); toast('⚡ 3초 뒤 넘버 러시 시작'); return;
         }
+        if (x === 'mzopen') { await api('/api/admin/maze', {}); closeModal(); toast('🌀 미로 모집을 열었어요 (30초, 관리자에게만 창이 떠요)'); MZQ.asked = 0; setTimeout(mzCheck, 600); return; }
+        if (x === 'mznow') { const j = await api('/api/maze'); closeModal(); return mzNow(j.open || 0); }   // 2026-12-22 열린 판이 없으면 열고 → 나를 넣고 → 3초 뒤
         if (x === 'jumpopen') { await api('/api/admin/jump', {}); closeModal(); toast('🦘 점프 레이스 모집을 열었어요 (30초, 모두에게 창이 떠요)'); JPQ.asked = 0; setTimeout(jpCheck, 600); return; }
         if (x.startsWith('mstop:')) {   // 2026-12-13 사용자: 미니 게임 강제 종료 (관리자)
           const g = x.slice(6); if (!(await ask(`지금 ${MINI_NM[g]}를 끝낼까요?\n모집 중이든 진행 중이든 바로 끝나고, 아무도 보상을 받지 않아요.`, { title: '🛑 게임 끝내기', ok: '끝내기', danger: true }))) return;
