@@ -24,7 +24,7 @@ import { scanBad } from './filter.js';
 import { startHunt, settle, summary, keepCd } from './hunt.js';
 import { saveNotice, Town, MAX_CH, toRooms, lookRow } from './town.js';
 import { accLockH } from './craft.js';
-import { accExtendAllH, accPresetUseH, accDevFillH, lifeDevFillH, albaSettle, albaStartH, albaStopH, albaClaimH, accLoad, craftOrderH, craftCancelH, craftMoveH, craftClaimH, accSlotH, accEquipH, accUnequipH, accDismantleH, accExtendH, accTakeH, accList, craftSkipH, furnPlaceH, furnMoveH, furnRemoveH, furnSaveH, furnRefit, houseRoom, houseRoomReset, cookPrepH, ldCookH, ldEatH, ldLearn, foodUseH, lureUseH } from './craft.js';   // 2026-11-25 생활 4단계 제작 · 장신구
+import { accExtendAllH, accPresetUseH, accDevFillH, lifeDevFillH, albaSettle, albaStartH, albaStopH, albaClaimH, accLoad, craftOrderH, craftCancelH, craftMoveH, craftClaimH, accSlotH, accEquipH, accUnequipH, accDismantleH, accExtendH, accTakeH, accList, craftSkipH, furnPlaceH, furnMoveH, furnRemoveH, furnSaveH, furnRefit, houseRoom, houseRoomReset, cookPrepH, cookSwapH, ldCookH, ldEatH, ldLearn, foodUseH, lureUseH } from './craft.js';   // 2026-11-25 생활 4단계 제작 · 장신구
 import { REC_BY as REC_BY_W } from '../../assets/js/game-craft.js';   // 2026-12-09 가구 주문 때 가방 칸 확인
 export { Town };
 import { ClaudeBot, botSetup, BOT } from './bot.js';   // 2026-12-04 🤖 클로드AI
@@ -1555,6 +1555,7 @@ const GAME = {
   '/api/acc/lock'(c, b, at, out, env, user) { return accLockH(c, b, at, out, env, user); },   // 2026-12-14 스드1 건의: 장신구 잠금   // 2026-12-09 장신구 기간 연장
   '/api/life/devfill'(c, b, at, out, env, user) { return lifeDevFillH(c, b, at, out, env, user); },   // 2026-12-06 테스트 서버: 전설 요리 · 가구 소환
   '/api/acc/take'(c, b, at, out, env, user) { return accTakeH(c, b, at, out, env, user); },
+  '/api/cook/swap'(c, b) { return cookSwapH(c, b); },   // 2026-12-22 재료 교환
   '/api/cook/prep'(c, b) { return cookPrepH(c, b); },   // 2026-11-25 6단계 카페 식재료 손질 · 요리
   '/api/food/use'(c, b, at) { return foodUseH(c, b, at); },
   '/api/ldish/cook'(c, b, at) { return ldCookH(c, b, at); },   // 2026-11-27 전설 전설 요리

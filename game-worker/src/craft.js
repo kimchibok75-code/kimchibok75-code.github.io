@@ -3,7 +3,7 @@
 // - 받기: 끝난 개수만큼 가공품은 재료 가방에, 장신구는 mk_items에 (uuid = 주문 id + 순번 → INSERT OR IGNORE, 캐릭터 저장과 한 batch라 두 번 생기지 않음)
 //   장신구 가방(state 'bag')이 100개면 완성품 보관(state 'stored')으로
 // - 장착 · 해제 · 분해 · 보관함에서 꺼내기도 캐릭터 저장과 같은 batch + 가드 (mk_g_item)
-import { FACS, ALBA, albaOk, albaRun, albaMore, PREP_ALBA, prepAlbaList, QUALS, QUAL_BY, CRAFT, qtyMaxOf, REC_BY, ACC_BY, recOpen, recSk, craftTimeMul, craftXp, cookMoreP, cqCap, cqView, cqBld, haveOf, rollAcc, qualOdds, salvageOf, accSlotN, accSlotCost, accEquipped, accSlotPaid, accV0, accExtN, accExtDrop, accSalvRoll, ACC_EXT_TOOL } from '../../assets/js/game-craft.js';
+import { SWAP, swapN, FACS, ALBA, albaOk, albaRun, albaMore, PREP_ALBA, prepAlbaList, QUALS, QUAL_BY, CRAFT, qtyMaxOf, REC_BY, ACC_BY, recOpen, recSk, craftTimeMul, craftXp, cookMoreP, cqCap, cqView, cqBld, haveOf, rollAcc, qualOdds, salvageOf, accSlotN, accSlotCost, accEquipped, accSlotPaid, accV0, accExtN, accExtDrop, accSalvRoll, ACC_EXT_TOOL } from '../../assets/js/game-craft.js';
 import { ACC_SLOTS, accWorn, WEAR, WEAR_DAY, foodTake } from '../../assets/js/game-rules.js';
 import { FURN_BY, furnCheck, furnKeep, roomOf } from '../../assets/js/game-house.js';
 import { LIFE2, LIFE6, matAdd, lskTrack, prepOfItem, MAT_BY, LIFE_INFO, lifeGain } from '../../assets/js/game-life.js';
@@ -382,6 +382,14 @@ export function cookPrepH(c, b) {   // 2026-11-27 사용자: 식재료마다 합
   const got = {}; for (const [id, q] of Object.entries(whole)) if (q >= 1) got[id] = matAdd(c, id, q);
   delete L.prepR;   // 예전 조각 모으기 기록은 없앰
   cnt(c, 'prepF', n.fish); cnt(c, 'prepC', n.crop); return { prepped: n, got };
+}
+// 🔁 2026-12-22 재료 교환 {a 줄 것, b 받을 것, n 받을 개수}
+export function cookSwapH(c, b) {
+  cook(); const a = String(b.a || ''), t = String(b.b || ''), r = swapN(a, t), n = Number(b.n); if (!r) fail(400, '바꿀 수 없는 재료예요');
+  if (!Number.isInteger(n) || n < 1 || n > SWAP.max) fail(400, '개수를 확인해 주세요');
+  const M = c.life.mat || {}, use = r * n; if (Math.floor(M[a] || 0) < use) fail(400, '재료가 모자라요');
+  M[a] -= use; const got = matAdd(c, t, n); cnt(c, 'swap'); cnt(c, 'swO_' + a, use); cnt(c, 'swI_' + t, n);
+  return { swap: { a, b: t, use, got: got || n }, log: ['swap', `${a} ${use} → ${t} ${n}`] };
 }
 // 요리 사용: 한 번에 1종 30분. 다른 요리가 켜져 있으면 replace: 1이 있어야 (화면 확인창), 같은 요리는 다시 30분으로 (쌓이지 않음)
 export function foodUseH(c, b, at) {

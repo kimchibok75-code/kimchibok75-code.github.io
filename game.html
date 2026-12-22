@@ -732,6 +732,17 @@ body.nrushing #chat, body.nrushing #feed { z-index: 9; } body.nrushing #feed li:
   .mw-hero { padding: 12px; gap: 12px; } .mw-big { width: 72px; height: 72px; } .mw-hi h4 { font-size: 15px; }
   .mw-pop { align-items: end; padding: 0; } .mw-pc { border-radius: 16px 16px 0 0; max-height: 90%; } .mw-cmp { grid-template-columns: 1fr; }
 }
+/* 2026-12-22 🔁 재료 교환 (sw-) 휴대폰 먼저 */
+.sw { height: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; } .sw-top { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 8px; } .sw-top > *, .sw-res { flex: none; }
+.sw-say { display: flex; align-items: center; gap: 8px; } .sw-say img { width: 52px; height: 46px; object-fit: contain; } .sw-say p { position: relative; flex: 1; min-width: 0; margin: 0; padding: 9px 12px; border-radius: 12px; background: #fff3dc; color: #6b4a12; font-size: 13.5px; font-weight: 800; line-height: 1.35; word-break: keep-all; } .sw-say p::before { content: ''; position: absolute; left: -7px; top: 50%; margin-top: -6px; border: 6px solid transparent; border-left: 0; border-right: 8px solid #fff3dc; }
+.bs.rs .sw .rs-card { gap: 8px; padding: 10px; } .bs.rs .sw h5 { margin: 0; display: flex; align-items: baseline; font-size: 14px; font-weight: 800; color: var(--ink); } .sw h5 small { margin-left: auto; font-size: 11.5px; font-weight: 600; color: var(--ink-soft); }
+.sw-g { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; } .sw-t { min-width: 0; padding: 6px 2px 5px; display: grid; justify-items: center; align-content: start; gap: 2px; border: 2px solid #dfe3d8; border-radius: 11px; background: #fff; font: inherit; color: var(--ink); cursor: pointer; } .sw-t.on { border-color: #b9533a; background: #fff4ef; } .sw-t:disabled { opacity: .35; cursor: default; }
+.sw-i { width: 34px; height: 34px; object-fit: contain; } .sw-t b { min-height: 28px; display: grid; place-items: center; text-align: center; font-size: 12px; font-weight: 800; line-height: 14px; } .sw-t small { font-size: 12px; font-weight: 800; color: #6b7280; } .sw-g.get .sw-t small { color: #b9533a; }
+.sw-tr { display: grid; grid-template-columns: minmax(0, 1fr) 20px minmax(0, 1fr); align-items: center; gap: 4px; } .sw-ar { font-style: normal; font-weight: 900; text-align: center; color: #a87010; font-size: 18px; } .sw-s { min-width: 0; display: flex; align-items: center; gap: 7px; } .sw-b { flex: none; width: 40px; height: 40px; object-fit: contain; } .sw-s > div { min-width: 0; display: grid; } .sw-s span { font-size: 12.5px; font-weight: 700; white-space: nowrap; } .sw-s b { font-size: 18px; font-weight: 900; line-height: 1.15; } .sw-s b.out { color: #c0392b; } .sw-s b.in { color: #277348; } .sw-s small { font-size: 11px; color: var(--ink-soft); } .sw-s small i { font-style: normal; }
+.sw-q { display: grid; grid-template-columns: 42px 40px minmax(0, 1fr) 40px 42px 48px; gap: 5px; } .sw-q button, .sw-q input { min-width: 0; height: 44px; box-sizing: border-box; padding: 0; border: 1px solid #d3d9ca; border-radius: 9px; background: #fff; font: inherit; font-size: 14px; font-weight: 800; color: var(--ink); text-align: center; } .sw-q button { cursor: pointer; } .sw-q input { font-size: 16px; -moz-appearance: textfield; } .sw-q input::-webkit-inner-spin-button { display: none; } .sw-q .mx { background: #f3f5ef; } .sw-q :disabled { opacity: .45; } .sw .rs-go { min-height: 48px; margin: 0; }
+@media (min-width: 761px) { .sw { display: grid; grid-template-columns: minmax(0, 60fr) minmax(0, 40fr); grid-template-rows: minmax(0, max-content); align-content: start; gap: 14px; } .sw-top { gap: 12px; } .sw-say img { width: 74px; height: 64px; } .sw-say p { padding: 14px 18px; font-size: 16px; } .bs.rs .sw .rs-card { padding: 16px 18px; gap: 12px; } .bs.rs .sw h5 { font-size: 16px; } .sw h5 small { font-size: 13px; } .sw-g { gap: 8px; } .sw-t { padding: 12px 4px 10px; gap: 4px; } .sw-t:not(:disabled):not(.on):hover { border-color: #d9a48f; } .sw-i { width: 48px; height: 48px; } .sw-t b { font-size: 14px; line-height: 17px; min-height: 34px; } .sw-t small { font-size: 14px; }
+  .sw-res { align-self: stretch; } .sw-tr { flex: 1; grid-template-columns: minmax(0, 1fr); align-content: center; gap: 10px; } .sw-ar { transform: rotate(90deg); font-size: 24px; } .sw-s { justify-content: flex-start; gap: 14px; padding: 12px 16px; border-radius: 12px; background: #f6f8f2; } .sw-b { width: 60px; height: 60px; } .sw-s span { font-size: 15px; } .sw-s b { font-size: 26px; } .sw-s small { font-size: 13px; } }
+@media (max-width: 760px) and (max-height: 700px) { .sw, .sw-top { gap: 6px; } .sw-say img { width: 38px; height: 34px; } .sw-say p { padding: 6px 10px; font-size: 12.5px; } .bs.rs .sw .rs-card { gap: 6px; padding: 8px 9px; } .sw-i { width: 26px; height: 26px; } .sw-t { padding: 4px 2px 3px; gap: 1px; } .sw-t b { font-size: 11.5px; min-height: 26px; line-height: 13px; } .sw-b { width: 34px; height: 34px; } .sw-q button, .sw-q input { height: 40px; } .sw .rs-go { min-height: 44px; padding: 10px; } }
 /* 2026-11-27 🍽️ 레스토랑 · 🪚 공방 개편 REV 02 (rs-) */
 .sheet:has(> .bs.rs) { width: min(960px, 100%) !important; height: min(720px, calc(100% - 20px)); background: #f6f7f1; }
 .bs.rs .bs-head { min-height: 48px; display: block; padding-right: 300px; } .bs.rs .bs-head .bs-ic { display: none; } .bs.rs .bs-head h3 { font-size: 24px; } .bs.rs .bs-head p { color: var(--ink-soft); font-size: 13px; }
@@ -5278,7 +5289,7 @@ import { RAID_MULTI, RAID_MULTI_N, RAID_MULTI_GAP, RAID_STILL, RD_HEAT, LOOTDG, 
 import { sfx, bgm, bgmWarm, SND, sndSave, sndUnlock, sndMix, SFXG } from './assets/js/game-sound.js?v=__BUILD__';
 import { LSK_POOL, LSK_GRADE, LSK_MISSION, LM_NAME, lskMissionList, LSK_SRC, LSK_RARITY, lskShard, lskAchList, LIFE_ON, LIFE_SK, LIFE_GATHER, CRAFT_SK, GATHER_DAILY_MS, GA_BONUS, toolMatTxt, toolMats, toolsOf, LIFE_INFO, LIFE_SUM_MAX, LIFE_BUCKET, lifeState, LIFE2, MATS, MAT_BY, matQty, TOOLS, TOOL_KIND, toolTier, toolOf, toolNext, gatherSec, gatherAreaBonusText, nodeKind, nodeOdds, gatherWind, NODE_NAME, NODE_KINDS, toolLocked, LSK_PARTS, LSKINS, LSK_FX, lskOwn, lskOn, lskFx, DROPS, PEARL, gatherAreaReq, proOk, proTxt, PRO_GATE } from './assets/js/game-life.js?v=__BUILD__';
 import { LSK_BOX } from './assets/js/game-life-art.js?v=__BUILD__';
-import { ACC_TIER, ACC_TIER_MUL, ACC_FOCUS_W, ALBA, albaOk, albaRun, albaUnit, albaMore, PREP_ALBA, prepAlbaList } from './assets/js/game-craft.js?v=__BUILD__';
+import { SWAP, swapN, ACC_TIER, ACC_TIER_MUL, ACC_FOCUS_W, ALBA, albaOk, albaRun, albaUnit, albaMore, PREP_ALBA, prepAlbaList } from './assets/js/game-craft.js?v=__BUILD__';
 import { furnFrac, FURN_LIFE as FURN_LIFE_H } from './assets/js/game-house.js?v=__BUILD__';
 import { accExtN, accExtDropP, accExtDropN, ACC_EXT_TOOL, ACC_EXT_MAT, evalOf, craftXp, QUALS, qtyMaxOf, RECIPES, REC_BY as REC_BY_C, ACC_BY as ACC_BY_C, QUAL_BY, CRAFT as CRAFT_C, FACS, LD_SEC, recB, recOpen, recSk, craftTimeMul, foodDexN, foodDexMax, foodDexSpd, FOOD_DEX, cookMoreP, CRAFT_OF, CRAFT_LV, qualOdds, cqView, cqCap, orderNeed, haveOf as cHave, salvageOf, accSlotN, accSlotCost, optText as accOptText, accV } from './assets/js/game-craft.js?v=__BUILD__';   // 2026-11-25 생활 4단계
 import { accSum, ACC_OPT, ACC_OPTS, accOptsOf, ACC_SLOTS, accCap, accCapMul, accSlotsOpen, FOOD_BY, FOOD_LIST, FOOD_MIN, foodOn, foodsOn, foodMin, FOOD_SLOTS, LURES, LURE_KINDS, lureOn, lureUseCheck, lureLeft, lureSt, lureName } from './assets/js/game-rules.js?v=__BUILD__';
@@ -19486,7 +19497,7 @@ function soonSheet(b, keep) {
 const CF_TABS = [['work', '☕ 카페'], ['king', '🎀 알바왕']];
 const COOK_ON = () => LIFE6.cook && LIFE2.craft;   /* 2026-12-01 본 서버 공개 */   // 2026-11-25 6단계 요리 (테스트 서버만, 진짜 서버는 아직)
 const cafeTabs = () => CF_TABS;   // 2026-11-28 사용자: 카페는 알바 · 알바왕 · 음료만 (요리는 레스토랑)
-const restTabs = () => [['prep', '재료 손질'], ['cook', '일반 요리'], ['alba', '알바'], ['rcp', '전설 요리'], ['spec', '미식 스펙']];   // 2026-12-05 🧑‍🔧 알바 탭   // 2026-11-30 사용자: 미식 스펙 탭   // 2026-11-27 레스토랑 개편: 대기열 탭 없음 (모든 탭 아래 조리 현황)   // 2026-11-27 사용자: 내 요리는 생활가방 → 🍲 요리로 · 🌟 전설 요리 탭   // 🍽️ 레스토랑   // 2026-11-22 알바왕(메이드복) 세트 탭
+const restTabs = () => [['prep', '재료 손질'], ['swap', '재료 교환'], ['cook', '일반 요리'], ['alba', '알바'], ['rcp', '전설 요리'], ['spec', '미식 스펙']];   // 2026-12-05 🧑‍🔧 알바 탭   // 2026-11-30 사용자: 미식 스펙 탭   // 2026-11-27 레스토랑 개편: 대기열 탭 없음 (모든 탭 아래 조리 현황)   // 2026-11-27 사용자: 내 요리는 생활가방 → 🍲 요리로 · 🌟 전설 요리 탭   // 🍽️ 레스토랑   // 2026-11-22 알바왕(메이드복) 세트 탭
 function cafeSheet(b, keep) {
   const ctab = btab('cafe', 'work', cafeTabs().map(t => t[0]));
   if (['prep', 'cook', 'queue', 'food'].includes(ctab)) return craftSheet(b, keep);   // 2026-11-25 요리 탭은 제작 창 디자인
@@ -22616,6 +22627,10 @@ function cfInputs(el) {
       inp.addEventListener('input', () => { const x = Math.floor(+inp.value); if (x >= 1) CRS.n = x; });
       inp.addEventListener('change', () => { CF.foc = null; const ro = reopen; setTimeout(() => { if (inp.isConnected) ro?.(); }, 250); });   // 바로 다시 그리면 그 사이 누른 '만들기' 버튼이 사라져 안 눌림
       inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); inp.blur(); } });
+    } else if (k === 'sw') {   /* 재료 교환 개수: 치는 동안 숫자만 고침 */
+      inp.addEventListener('input', () => { SWP.n = Math.max(1, Math.min(swapMax() || 1, Math.floor(+inp.value) || 1)); swapNums(el); });
+      inp.addEventListener('change', () => { inp.value = SWP.n; });
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); inp.blur(); } });
     } else inp.addEventListener(ev, change);
   });
   if (CF.foc) { const i = el.querySelector(`[data-cfin="${CF.foc.k}"]`); if (i) { i.focus({ preventScroll: true }); try { if (CF.foc.pos != null) i.setSelectionRange(CF.foc.pos, CF.foc.pos); } catch {} } CF.foc = null; }
@@ -22865,6 +22880,29 @@ function rsPrep() {   // 2026-11-27 사용자 시안: 왼쪽 '보유 재료 [생
       <button type="button" class="rs-go" data-x="kprepsel"${n && any ? '' : ' disabled'}>손질하기</button></div></div>`;
 }
 const act2 = (p, b) => act(p, b);
+// 🔁 2026-12-22 사용자: 재료 교환 (옆 식당). 휴대폰 먼저: 말풍선 → 줄 재료 → 받을 재료 → 결과 · 개수 → 버튼 / PC는 왼쪽 고르기 · 오른쪽 결과
+const SWP = { a: '', b: '', n: 1, busy: 0 };
+const swapHave = id => Math.floor(me.life?.mat?.[id] || 0), swapMax = () => { const r = swapN(SWP.a, SWP.b); return r ? Math.min(SWAP.max, Math.floor(swapHave(SWP.a) / r)) : 0; };
+const swapTxt = () => { const r = swapN(SWP.a, SWP.b), ok = swapMax() >= 1; return { use: '−' + nf(r * SWP.n), got: '+' + nf(SWP.n), la: nf(Math.max(0, swapHave(SWP.a) - (ok ? r * SWP.n : 0))), lb: nf(swapHave(SWP.b) + (ok ? SWP.n : 0)), go: ok ? '교환하기' : `${crName(SWP.a)} ${nf(r - swapHave(SWP.a))}개 부족` }; };
+const swapNums = el => { const T = swapTxt(); for (const [k, t] of Object.entries(T)) { const e = el.querySelector(`[data-sw="${k}"]`); if (e) e.textContent = t; } };
+function rsSwap() {
+  if (!SWP.a) { SWP.a = [...SWAP.ids].sort((x, y) => swapHave(y) - swapHave(x))[0]; SWP.b = SWP.a === 'fruit' ? 'vegetable' : 'fruit'; }
+  const mx = swapMax(), r = swapN(SWP.a, SWP.b), T = (SWP.n = Math.max(1, Math.min(mx || 1, SWP.n)), swapTxt());
+  const tile = (id, k) => { const on = SWP[k] === id, rr = k === 'b' ? swapN(SWP.a, id) : 0; return `<button type="button" class="sw-t${on ? ' on' : ''}" data-x="sw${k}:${id}" aria-pressed="${on}"${k === 'b' && !rr ? ' disabled' : ''}>${crIcon(id, 'sw-i')}<b>${crName(id).replace(' ', '<br>')}</b><small>${k === 'a' ? nf(swapHave(id)) : rr ? `${rr} : 1` : '-'}</small></button>`; };
+  return `<div class="sw"><div class="sw-top" data-sc="swap"><div class="sw-say"><img src="assets/img/town/b-restaurant.webp?v=__BUILD__" alt=""><p>급하게 재료가 필요해서 옆 식당을 방문했어요!</p></div>
+    <div class="rs-card sw-pick"><h5>줄 재료 <small>가진 개수</small></h5><div class="sw-g">${SWAP.ids.map(id => tile(id, 'a')).join('')}</div>
+      <h5>받을 재료 <small>줄 것 : 받을 것</small></h5><div class="sw-g get">${SWAP.ids.map(id => tile(id, 'b')).join('')}</div></div></div>
+    <div class="rs-card sw-res"><div class="sw-tr"><div class="sw-s">${crIcon(SWP.a, 'sw-b')}<div><span>${crName(SWP.a)}</span><b class="out" data-sw="use">${T.use}</b><small>남는 개수 <i data-sw="la">${T.la}</i></small></div></div><i class="sw-ar">→</i><div class="sw-s">${crIcon(SWP.b, 'sw-b')}<div><span>${crName(SWP.b)}</span><b class="in" data-sw="got">${T.got}</b><small>교환 뒤 <i data-sw="lb">${T.lb}</i></small></div></div></div>
+      <div class="sw-q"><button type="button" data-x="swn:-10"${mx ? '' : ' disabled'}>−10</button><button type="button" data-x="swn:-1"${mx ? '' : ' disabled'} aria-label="하나 줄이기">−</button><input type="number" inputmode="numeric" min="1" max="${mx || 1}" value="${SWP.n}" data-cfin="sw" aria-label="받을 개수"${mx ? '' : ' disabled'}><button type="button" data-x="swn:1"${mx ? '' : ' disabled'} aria-label="하나 늘리기">+</button><button type="button" data-x="swn:10"${mx ? '' : ' disabled'}>+10</button><button type="button" class="mx" data-x="swn:max"${mx ? '' : ' disabled'}>최대</button></div>
+      <button type="button" class="rs-go${mx ? '' : ' no'}" data-x="swgo"${mx ? '' : ' disabled'} data-sw="go">${T.go}</button></div></div>`;
+}
+async function swapAct(a, v) {
+  if (a === 'swa') { if (v === SWP.b) SWP.b = SWP.a; SWP.a = v; SWP.n = 1; return reopen?.(); }
+  if (a === 'swb') { SWP.b = v; SWP.n = 1; return reopen?.(); }
+  if (a === 'swn') { SWP.n = v === 'max' ? swapMax() : Math.max(1, Math.min(swapMax(), v === '10' && SWP.n === 1 ? 10 : SWP.n + +v)); return reopen?.(); }
+  if (SWP.busy) return; SWP.busy = 1; const j = await act('/api/cook/swap', { a: SWP.a, b: SWP.b, n: SWP.n }).finally(() => { SWP.busy = 0; });
+  if (j?.swap) { SWP.n = 1; toast(`🔁 ${crName(j.swap.a)} ${nf(j.swap.use)}개 → ${crName(j.swap.b)} ${nf(j.swap.got)}개`); sfx('coin'); } return reopen?.();
+}
 // 🌟 2026-11-30 전설 요리 v2 (사용자): 전설 재료(물고기 · 채소 · 과일) 물고기 하나 + 채소 · 과일 하나 → 그 조합 요리 (78가지, 2026-11-30 사용자, 실패 없음). 옵션은 받을 때 랜덤 (재료가 비쌀수록 좋은 옵션)
 //   먹으면 옵션이 🍽️ 미식 스펙(life.gm)에 쌓임 — 레스토랑 '미식 스펙' 탭. 예전 칭호 효과는 없음
 const LDS = { s: [null, null], pk: -1, busy: 0, dex: '', df: 'all', fx: '', dk: 'f' };
@@ -23095,9 +23133,10 @@ function craftSheet(b, keep, go) {
   if (tab === 'acc') body = cfAccBody();
   if (tab === 'alba') body = albaBody(b);   // 2026-12-05 🧑‍🔧 알바
   if (tab === 'prep') { body = isC ? rsPrep() : cfPrep(); foot = isC ? '' : prepFoot(); }
+  if (tab === 'swap') body = rsSwap();   // 2026-12-22 🔁 재료 교환
   if (tab === 'rcp') body = rsLegend();
   if (tab === 'spec') body = rsSpec();   // 2026-11-30 미식 스펙
-  if (NU) foot = rsStatus(V, cap, isC ? '조리' : '제작');   // 2026-11-27 모든 탭 아래 조리 · 제작 현황
+  if (NU && tab !== 'swap') foot = rsStatus(V, cap, isC ? '조리' : '제작');   // 2026-11-27 모든 탭 아래 조리 · 제작 현황
   const qb = readyN ? `받기 ${nf(readyN)}` : V.length ? `${V.length}/${cap}` : '';
   const crTip = `${LIFE_INFO[CK].i} ${LIFE_INFO[CK].n} Lv.${lv}${CK !== 'cook' ? ` · 가공 속도 ×${+(1 + Math.min(100, lv) / 200).toFixed(3)}` : ''} · ${CK === 'cook' ? '' : CK === 'furn' ? '가구 ' : '장신구 '}제작 시간 −${Math.round(CRAFT_LV.time * lv)}%${CK === 'cook' ? ` · 요리 하나 더 ${Math.round(cookMoreP(me) * 100)}% (전설 요리 제외)` : ' · 좋은 품질 확률 ↑'}`;   // 2026-11-27 제작 레벨
   bsOpen(b, { cls: (NU ? 'cf rs' : 'cf') + (tab === 'acc' ? ' jw' : tab === 'prep' && isC ? ' rs-prep-view' : ''), tag: NU ? `${LIFE_INFO[CK].n} Lv.${lv} · 상세 정보 ${itip(`${crTip.replace(/<[^>]+>/g, '')}. ${LIFE_INFO[CK].n} 레벨은 완성품을 받을 때 올라요 (시간당 한도 없음). 레벨이 오를수록 제작 시간이 줄고 (Lv.100 −${Math.round(CRAFT_LV.time * 100)}%)${CK === 'cook' ? `, 요리를 하나 더 만들 확률이 생겨요 (Lv.100 ${Math.round(CRAFT_LV.cookMore * 100)}%)` : ', 좋은 품질 확률이 올라요'}. 실패는 없고, 주문할 때 재료와 골드를 먼저 내고 현황 칸(${cap}칸)에서 차례로 만들어요.`)}` : `${crTip} ${itip(`${LIFE_INFO[CK].n} 레벨은 완성품을 받을 때 오르고 (비싼 것일수록 많이, 가공품은 조금), 시간당 한도가 없어요. 레벨이 오를수록: 제작 시간이 줄어요 (Lv.100 −${Math.round(CRAFT_LV.time * 100)}%, 주문할 때 정함)${CK === 'cook' ? ` · 요리를 하나 더 만들 확률 (Lv.100 ${Math.round(CRAFT_LV.cookMore * 100)}%)` : ` · 좋은 품질 확률이 올라요 (품질 = 제작 레벨 ${Math.round(CRAFT_LV.qual * 100)}% + 재료 쪽 생활 레벨 ${Math.round((1 - CRAFT_LV.qual) * 100)}%)`} · ${CK === 'cook' ? '높은 단계 요리' : '높은 단계 제작법'}이 열려요. 실패는 없고, 주문할 때 재료와 골드를 먼저 내고 이 건물 대기열(${cap}칸)에서 차례로 만들어요. 건물마다 대기열이 따로예요.${isC ? ' 전설 물고기 · 전설 채소 · 과일은 🌟 전설 요리 탭에서 같이 요리해 숨겨진 요리를 찾아요.' : ''}`)}`, wal: ['gold'],
@@ -23134,6 +23173,7 @@ function craftSheet(b, keep, go) {
         sheet.scrollTop = PREP.review ? 0 : PREP.scroll;
         return;
       }
+      if (a === 'swa' || a === 'swb' || a === 'swn' || x === 'swgo') return swapAct(a, v);
       if (['ptab', 'psel', 'pgr', 'pq', 'pall'].includes(a) || x === 'kprepsel') return cfPrepAct(x);
       if (a === 'kuse') return cfFoodUse(v);
       if (a === 'fsel') { FDS.sel = x.slice(5); return reopen?.(); }   // 2026-11-27 내 요리 칸 고르기
