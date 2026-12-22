@@ -1940,6 +1940,14 @@ button.chip { cursor: pointer; font: inherit; font-weight: 700; }
 .actpad .ap-sit { position: absolute; right: 42px; bottom: 84px; }   /* 2026-12-02 사용자: 앉기 버튼은 공격 버튼 위 (점프 오른쪽) */
 .actpad button { -webkit-touch-callout: none; }   /* 2026-12-21 민들래: 휴대폰에서 점프 버튼을 길게 누르면 꾹 누르기 메뉴가 끼어들지 않게 */
 .actpad { display: none; position: fixed; right: 12px; bottom: calc(var(--padb, 130px) + 12px); z-index: 6; align-items: flex-end; gap: 10px; touch-action: none; user-select: none; -webkit-user-select: none; }
+/* 2026-12-22 쫑글이: 휴대폰 보스 레이드 중 채팅에 눈이 가서 맞음 → 채팅은 숨기고 💬 버튼만, 누르면 예전처럼 (body.rchat) */
+.rd-chat { display: none; }
+@media (max-width: 760px), (hover: none), (pointer: coarse) {
+  body.rdboss:not(.rchat) #chat, body.rdboss:not(.rchat) #feed { display: none !important; }
+  body.rdboss:not(.modal-open) .rd-chat { position: fixed; right: 17px; bottom: calc(var(--padb, 130px) + 102px); z-index: 6; width: 48px; height: 48px; display: grid; place-items: center; padding: 0; border: 3px solid #1f2a3a; border-radius: 50%; background: rgba(251, 252, 247, .94); box-shadow: 0 3px 0 #1f2a3a; font-size: 22px; line-height: 1; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  body.rdboss.rchat .rd-chat { background: #ffd34d; }
+}
+@media (max-width: 760px) { body.rdboss:not(.modal-open) .rd-chat { right: 19px; bottom: calc(var(--padb, 130px) + 128px); } body.rdboss:not(.rchat) { --dock-h: 0px; } body.rdboss:not(.rchat) .panel { box-shadow: 0 -4px 18px rgba(31, 42, 58, .15), 0 40px 0 var(--paper); } body.rdboss.chat-open .rd-chat { display: none !important; } body.rdboss #zoomPct { display: none !important; } }
 /* 2026-11-28 사용자: 태블릿 · 휴대폰 점프 레이스는 이동 · 점프 버튼과 왼쪽 위 나가기만 */
 .jp-out { display: none; }
 @media (hover: none), (pointer: coarse) {
@@ -5151,7 +5159,7 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
 
   <main class="stage" id="stage">
     <canvas id="map" aria-label="치복 온라인 지도. 바닥을 누르면 걸어가고, 건물을 누르면 바로 이용해요."></canvas>
-    <button type="button" class="jp-out" id="jpOut" aria-label="점프 레이스 나가기">🚪 나가기</button><button type="button" class="jp-out jp-chat" id="jpChat" aria-label="채팅">💬 채팅</button>
+    <button type="button" class="jp-out" id="jpOut" aria-label="점프 레이스 나가기">🚪 나가기</button><button type="button" class="jp-out jp-chat" id="jpChat" aria-label="채팅">💬 채팅</button><button type="button" class="rd-chat" id="rdChat" aria-label="채팅 보기" aria-pressed="false">💬</button>
     <div class="hud">
       <span class="chip" id="placeChip">📍 광장</span>
       <span class="chip hide-m" id="onlineChip">👥 23명</span>
@@ -9136,7 +9144,7 @@ function enterRaid(start, boss) { hsReshowSoon();
   if (me.fz) netSend({ t: 'fish', s: 0 });
   GA = null; me.tool = null; me.toolW = undefined; me.toolT = 0; me.toolBusy = false; me.fz = null; me.brag = null; me.bubble = null; me.then = null; me.afterLand = null;
   S.zoom = raidFit();   // 처음엔 맵 전체가 보이게 (2026-11-18). 휠·버튼으로 확대 가능
-  document.body.classList.add('hunting', 'raiding', 'rdboss'); $('#raidBox').hidden = false; setPlace(`${RAID_BOSS[boss].n} 레이드`); $('#raidTitle').textContent = `${RAID_BOSS[boss].i} ${RAID_BOSS[boss].n} 레이드`; iconize($('#raidTitle'));
+  document.body.classList.add('hunting', 'raiding', 'rdboss'); raidChatSet(false); $('#raidBox').hidden = false; setPlace(`${RAID_BOSS[boss].n} 레이드`); $('#raidTitle').textContent = `${RAID_BOSS[boss].i} ${RAID_BOSS[boss].n} 레이드`; iconize($('#raidTitle'));
   netSend({ t: 'hunt', on: true });
   raidConnect(); raidHud();
 }
@@ -9526,6 +9534,10 @@ async function leaveRaid() {
   exitRaid(); try { localStorage.removeItem('cbt-raid'); } catch {}
   toast('🚪 레이드에서 나왔어요');
 }
+// 2026-12-22 휴대폰 보스 레이드 채팅 버튼 (레이드마다 꺼진 채로 시작)
+const RCMQ = matchMedia('(max-width: 760px), (hover: none), (pointer: coarse)'), raidChatOff = () => RCMQ.matches && document.body.classList.contains('rdboss') && !document.body.classList.contains('rchat');
+function raidChatSet(on) { document.body.classList.toggle('rchat', on); $('#rdChat').setAttribute('aria-pressed', String(on)); if (!on) { $('#chat').classList.remove('expanded'); $('#feed').innerHTML = ''; if ($('#chat').contains(document.activeElement)) document.activeElement.blur(); } else { const l = $('#chatLog'); l.scrollTop = l.scrollHeight; chatNewSync(); } padPos(); }
+$('#rdChat').onclick = e => { e.stopPropagation(); raidChatSet(!document.body.classList.contains('rchat')); sfx('click'); };
 $('#raidOut').onclick = leaveRaid; $('#jpOut').onclick = leaveRaid; $('#jpChat').onclick = () => { const on = document.body.classList.toggle('jpchat'), c = $('#chat'); c.classList.toggle('expanded', on); if (on) setTimeout(() => $('#chatIn')?.focus(), 50); else document.activeElement?.blur?.(); };
 // 2026-11-22 개발자 기능: 레이드 모집을 건너뛰고 3초 뒤 보스 등장 (테스트 계정만, 나가기 옆)
 $('#raidNow').onclick = async () => {
@@ -20288,7 +20300,7 @@ const ACT_SND = [[/house\/(build|up)/, 'build'], [/(collect|job\/finish|sell|cla
 const actSnd = path => { for (const [re, k] of ACT_SND) if (re.test(path)) return sfx(k); };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 function addChat(m) {
-  if (!m.sys && !m.mine) sfx('chat');
+  if (!m.sys && !m.mine && !raidChatOff()) sfx('chat');
   const li = document.createElement('li');
   if (m.sys && m.html) { li.className = 'sys ' + (m.cls || ''); li.innerHTML = m.html; }   // 2026-11-28 그림이 들어간 알림 (전설 물고기 · 작물)
   else if (m.sys) { const t = String(m.text), em = /^\p{Extended_Pictographic}/u.test(t), bad = /^(⚠️|🚫|🚨|⛔)|금지|경고|차단|쉬어/.test(t); li.className = bad ? 'sys warn' : 'sys'; li.textContent = em ? t : `${bad ? '⚠️' : '💬'} ${t}`; }
@@ -27276,7 +27288,7 @@ function onNet(m) {
     if (m.at) NET.chatAt = Math.max(NET.chatAt || 0, m.at);
     const mine = m.id === NET.me, p = mine ? me : personOf(m.id);
     if (p && (mine || shown(p))) say(p, m.text);
-    const ro = !mine && RD?.ps?.get(m.id); if (ro) say(ro, m.text);
+    const ro = !mine && RD?.ps?.get(m.id); if (ro && !raidChatOff()) say(ro, m.text);
     if (RD?.jl) (RD.wb ||= {})[m.id] = { text: m.text, until: performance.now() + 5000 };   // 2026-11-26 감옥: 범인 · 공범 · 구경꾼 채팅도 머리 위에
     if (m.ai && CL_OPEN) say(CL, m.text, m.ms || 7000);   // 2026-11-25 클로드 대답은 클로드 머리 위에도   // 2026-11-21 레이드 안 사람 머리 위 말풍선
     addChat({ who: m.n, uid: m.id, lv: m.lv || (mine ? me.lv : p?.lv) || 0, text: m.text, mine, adm: !!m.adm, chz: !!m.chz, ai: !!m.ai, bg: m.bg });
