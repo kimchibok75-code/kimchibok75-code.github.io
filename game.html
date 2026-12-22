@@ -11291,7 +11291,7 @@ async function enterMaze(start) { hsReshowSoon();
 }
 function mzConnect() {
   if (!RD?.mz) return;
-  let ws; try { ws = new WebSocket(API.replace(/^http/, 'ws') + '/maze-ws'); } catch { return; }
+  let ws; try { ws = new WebSocket(API.replace(/^http/, 'ws') + '/bingo-ws?g=maze'); } catch { return; }
   RD.ws = ws; RD.hi = false; ws.onopen = () => ws.send(JSON.stringify({ t: 'auth', token }));
   ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch { return; } mzMsg(m); };
   ws.onclose = ev => { if (RD?.mz && RD.ws === ws && !RD.ended && ev.code !== 4403 && RD.tries++ < 10) setTimeout(mzConnect, 1500); };

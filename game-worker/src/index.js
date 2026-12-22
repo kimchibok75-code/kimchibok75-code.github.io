@@ -184,7 +184,7 @@ export default {
       if (!ORIGINS.includes(origin)) return new Response('forbidden', { status: 403 });
       return jackDO(env).fetch(new Request('https://jack/ws', req));
     }
-    if (new URL(req.url).pathname === '/maze-ws') {   // 2026-12-22 🌀 미로
+    if (new URL(req.url).pathname === '/bingo-ws' && new URL(req.url).searchParams.get('g') === 'maze') {   // 2026-12-22 🌀 미로
       if (req.headers.get('Upgrade') !== 'websocket') return new Response('websocket only', { status: 426 });
       if (!ORIGINS.includes(origin)) return new Response('forbidden', { status: 403 });
       return mazeDO(env).fetch(new Request('https://maze/ws', req));
