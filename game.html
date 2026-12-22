@@ -18006,6 +18006,21 @@ function npcMark(p) {
   if (q.s === 1) return '';
   return npcDone(p) ? '?' : '…';
 }
+// 2026-12-23 사용자: ❄️ 겨울 테마를 켰을 때만 — 주민 · 왕 주민 · 전직관이 절반쯤은 눈 오는 마을 이야기 (끄면 예전 대사만). 민대21 · 스드1 · 민들래는 사용자가 정해 준 말만 하니 뺌
+const SNOW_SAY = {
+  npc: ['와, 눈이다! 눈 와요!', '마을이 온통 하얘졌어요', '트리 봤어요? 반짝반짝 예뻐요', '트리 밑에 선물, 하나는 제 거겠죠?', '으으, 손 시려요… 호~ 호~', '눈사람 만들 사람 여기 붙어라!', '눈 밟는 소리 좋다. 뽀득뽀득',
+    '지붕마다 눈이 소복하네요', '이런 날엔 카페에서 따뜻한 거 한 잔이죠', '눈싸움 하실래요? 저 꽤 세요', '방금 누가 저한테 눈 던졌어요?!', '눈 오는 날 군고구마… 생각만 해도 좋다', '사우나 가서 몸 좀 녹일까?', '분수가 트리로 변했어요! 소원도 들어준대요',
+    '혀 내밀고 있으면 눈이 쏙 들어와요. 아~', '어젯밤에 창문 열었다가 깜짝 놀랐어요', '눈 치우는 건 누가 하죠? …저는 아니에요', '꽈당! …못 본 걸로 해 주세요', '밤에 불 켜진 마을 봤어요? 정말 예뻐요', '첫눈에 소원 빌면 이루어진대요', '목도리 하고 나올걸 그랬어요',
+    '강아지처럼 뛰어다니고 싶은 날이에요', '눈 오니까 마을이 조용하고 좋네요', '트리 꼭대기 별, 누가 달았을까요?', '발자국 남기면서 걷는 거 재밌어요', '나무들이 하얀 모자를 썼네요'],
+  fish: ['눈 오는 날의 낚시, 이게 진짜 낭만이지!', '손이 꽁꽁 얼어도 낚싯대는 못 놓는다네.', '강은 아직 안 얼었어. 물고기들도 부지런하구먼!', '찌 위에 눈이 쌓였네. 입질인 줄 알았잖나!', '이런 날 잡은 물고기로 끓인 매운탕… 캬!', '물고기는 안 춥나 몰라. 난 춥네, 에취!'],
+  farm: ['눈이 와도 내 씨앗은 싹이 튼다네. 농부의 열정이지!', '눈 이불 덮은 밭은 봄에 풍년이 든다지!', '눈 좀 온다고 농사를 쉴 텐가? 심어라, 심어라!', '배추에 눈 내리면 더 달아진다네. 김장하기 딱 좋지!', '호미 자루가 얼음장이구먼. 장갑 어디 뒀더라…', '햇살 밭은 거기만 따뜻하더군. 신기한 일이야.'],
+  hunt: ['눈밭엔 발자국이 남지. 사냥꾼에겐 최고의 날이야!', '이 정도 눈은 노르벤 설원에 비하면 이슬비일세!', '모닥불 앞에서 고기 굽기 딱 좋은 날씨구먼. 크으~', '춥다고? 몬스터 백 마리만 잡아 보게. 땀이 날 걸세!', '지난번 눈 오던 날엔 늑대 열 마리랑 눈싸움을 했지. 내가 이겼네.', '호랑이 모자 부럽나? 겨울엔 이만한 게 없다네.'],
+  smith: ['눈 오는 날엔 화로 앞이 최고지! 아이고 따뜻해라.', '손이 곱아서 망치가 미끄러… 아, 원래 그랬지.', '지붕에 눈이 쌓여도 대장간 불은 안 꺼진다네!', '쇠는 뜨거울 때, 손은 화로 옆에 있을 때 쳐야지!', '장비에 쌓인 눈은 잘 털어 주게. 녹슬면 속상하잖나.', '콧물이 얼었… 아니, 강화 재료가 얼었다고!'],
+  sword: ['눈보라 속에서도 검은 흔들리지 않는다!', '추운가? 검을 천 번 휘두르면 따뜻해진다네.', '눈 덮인 전직 센터라… 수련하기 좋은 날이군.', '갑옷이 얼음장이구먼. 티 내지는 않겠네.'],
+  bow: ['떨어지는 눈송이 하나를 맞힐 수 있겠나? 난 해 봤네.', '눈이 오면 바람이 보이지. 활 쏘기 좋은 날이야.', '손끝이 시려도 시위는 놓치지 말게.', '눈밭은 조용해서 좋군. 발소리만 조심하면 되네.'],
+  staff: ['이 눈… 내 마법은 아니라네. 아마도.', '눈송이는 모두 모양이 다르지. 마법도 그렇다네.', '불덩이 하나면 금방 녹겠지만… 예쁘니 그냥 두지.', '머리에 눈이 쌓였다고? …아니, 원래 은빛이라네.'],
+};
+const snowOr = (k, f) => { if (!WINTER.on || Math.random() < .45) return f(); const L = SNOW_SAY[k]; let s; do s = pickOne(L); while (s === snowOr[k]); return (snowOr[k] = s); };
 const NPC_IDLE = ['오늘 날씨 좋다~', '김치복님 방송 언제 하지?', '분수 소리 듣기 좋네요', '어제 큰 물고기 봤어요!', '텃밭 작물이 잘 자라네', '레이드 드래곤 무섭다…', '흥얼흥얼~ ♪', '이 마을 정말 좋아요',
   '카페 커피 맛있던데요?', '바다 쪽에 고래가 산대요. 진짜일까?', '정각마다 하늘에서 용 울음소리가 들려요', '대장간 망치 소리, 중독돼요', '가챠센터에서 또 꽝 나왔어요… 흑',
   '오늘은 운이 좋을 것 같아요!', '소원 분수에 동전 던져 봤어요?', '벌목소 아저씨 팔뚝 봤어요? 대박', '저 나무 뒤에 뭐가 숨어 있는 것 같아요', '배고프다… 김치찌개 먹고 싶다',
@@ -18070,7 +18085,7 @@ function npcTick(dt) {
     if (Math.random() < (npcMark(p) ? .2 : .4)) {   // 가끔 혼잣말
       if (Math.random() < .012 && Math.hypot(me.x - p.x, me.y - p.y) < 7 * T) {   // 아주 가끔: 나를 똑바로 보며 소름 대사 → 잠시 뒤 아무 일 없던 척
         p.dir = me.x < p.x ? -1 : 1; p.next = 11; say(p, pickOne(NPC_EERIE()), 6000); setTimeout(() => say(p, pickOne(NPC_SNAP), 3000), 6600);
-      } else say(p, pickOne(NPC_IDLE), 3500);
+      } else say(p, snowOr('npc', () => { let s; do s = pickOne(NPC_IDLE); while (WINTER.on && /분수 소리|산책하기 딱|모래가 정말|바람이 상쾌/.test(s)); return s; }), 3500);   /* 눈 올 땐 안 어울리는 말은 빼고 */
       continue;
     }
     walkTo(p, p.hx + (Math.random() - .5) * 5 * T, p.hy + (Math.random() - .5) * 4 * T);   // 제자리 근처를 천천히 서성임
@@ -24740,7 +24755,7 @@ function kcTick(dt) {
   const near = Math.hypot(me.x - KC.x, me.y - KC.y) < 9 * T;
   if (near && Math.abs(me.x - KC.x) > 8) KC.dir = me.x < KC.x ? -1 : 1;
   if ((KC.next -= dt) > 0 || !near) return;
-  KC.next = 7 + Math.random() * 8; say(KC, pickOne(KC_LINES()), 4800);
+  KC.next = 7 + Math.random() * 8; say(KC, snowOr('fish', () => pickOne(KC_LINES())), 4800);
 }
 function kcTag(now) {
   const p = KC; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -24780,7 +24795,7 @@ function smTick(dt) {
   const near = Math.hypot(me.x - SM.x, me.y - SM.y) < 9 * T;
   if (near && Math.abs(me.x - SM.x) > 8) SM.dir = me.x < SM.x ? -1 : 1;
   if ((SM.next -= dt) > 0 || !near) return;
-  SM.next = 7 + Math.random() * 8; say(SM, pickOne(SM_LINES()), 4800);
+  SM.next = 7 + Math.random() * 8; say(SM, snowOr('farm', () => pickOne(SM_LINES())), 4800);
 }
 function smTag(now) {
   const p = SM; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -24876,7 +24891,7 @@ function bsTick(dt) {
   const near = Math.hypot(me.x - BS.x, me.y - BS.y) < 9 * T;
   if (near && Math.abs(me.x - BS.x) > 8) BS.dir = me.x < BS.x ? -1 : 1;
   if ((BS.next -= dt) > 0 || !near) return;
-  BS.next = 7 + Math.random() * 8; say(BS, pickOne(BS_LINES()), 5200);
+  BS.next = 7 + Math.random() * 8; say(BS, snowOr('hunt', () => pickOne(BS_LINES())), 5200);
 }
 function bsTag(now) {
   const p = BS; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -24926,7 +24941,7 @@ function esTick(dt) {
   const near = Math.hypot(me.x - ES.x, me.y - ES.y) < 9 * T;
   if (near && Math.abs(me.x - ES.x) > 8) ES.dir = me.x < ES.x ? -1 : 1;
   if ((ES.next -= dt) > 0 || !near) return;
-  ES.next = 7 + Math.random() * 8; say(ES, pickOne(ES_LINES()), 5200);
+  ES.next = 7 + Math.random() * 8; say(ES, snowOr('smith', () => pickOne(ES_LINES())), 5200);
 }
 function esTag(now) {
   const p = ES; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -24990,7 +25005,7 @@ function jcTick(dt) {
   const near = JCN.map((p, i) => ({ p, i, d: Math.hypot(me.x - p.x, me.y - p.y) })).filter(o => o.d < 8 * T && o.i !== JCQ.last);
   JCQ.next = 5 + Math.random() * 4; if (!near.length) return;
   near.sort((a, b) => a.d - b.d); const o = Math.random() < .6 ? near[0] : pickOne(near);
-  JCQ.last = o.i; say(o.p, jcLine(o.p), 5600);
+  JCQ.last = o.i; say(o.p, snowOr(o.p.cls, () => jcLine(o.p)), 5600);
 }
 function jcTag(p, now) {
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
