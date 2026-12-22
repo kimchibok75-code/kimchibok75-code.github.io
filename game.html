@@ -6365,7 +6365,6 @@ async function paintGround(step, M = MAP_T) {   // M: 어떤 지도를 그릴지
   { const f = field(PATH), O = shape(f, .5), I = shape(f, .56);
     g.fillStyle = 'rgba(60,45,25,.12)'; g.save(); g.translate(0, 2); g.fill(O); g.restore();   // 살짝 그림자
     g.fillStyle = SN ? '#c3b9a8' : '#c9a96f'; g.fill(O); g.fillStyle = SN ? '#e4dccd' : '#e6d09c'; g.fill(I);
-    if (SN) blobs(I, 1500, ['#f7fafd', '#ffffff', '#eef4fa'], [8, 34], [4, 12], [.35, .8]);   // 길에 군데군데 남은 눈
     blobs(I, SN ? 160 : 420, SN ? ['#d6cab6', '#ddd2be'] : ['#efdcae', '#dcc28a', '#e9d4a2', '#d8bd84'], [10, 34], [6, 16], [.35, .6]);
     inside(I, q => { for (let i = 0; i < Math.round(2600 * AK); i++) { const x = r(0, WP), y = r(0, HP), rr = r(.9, 2.4); q.fillStyle = pick(['rgba(140,105,60,.35)', 'rgba(255,248,225,.55)', 'rgba(170,130,80,.3)']); q.beginPath(); q.ellipse(x, y, rr, rr * .75, 0, 0, 7); q.fill(); } }); }
   await step(7);
@@ -6387,8 +6386,7 @@ async function paintGround(step, M = MAP_T) {   // M: 어떤 지도를 그릴지
     g.fillStyle = '#cbc1ad'; g.beginPath(); g.arc(X, Y, 44, 0, 7); g.fill();
     g.strokeStyle = '#a99f8b'; g.lineWidth = 3; g.beginPath(); g.arc(X, Y, 44, 0, 7); g.stroke();
     g.strokeStyle = 'rgba(255,255,255,.4)'; g.lineWidth = 2; g.beginPath(); g.arc(X, Y, RR - 8, Math.PI * 1.1, Math.PI * 1.9); g.stroke();
-    if (SN) for (let i = 0; i < 150; i++) { const a = r(0, 6.283), d = Math.sqrt(rnd()) * (RR - 22), edge = d > RR * .62; if (!edge && rnd() < .55) continue; g.globalAlpha = r(.45, .85); g.fillStyle = pick(['#ffffff', '#f3f8fc']); g.beginPath(); g.ellipse(X + Math.cos(a) * d, Y + Math.sin(a) * d, r(6, edge ? 22 : 13), r(3, edge ? 9 : 6), 0, 0, 7); g.fill(); }   // 광장 돌 위에 쌓인 눈
-    g.globalAlpha = 1; }
+    }
   await step(8);
   // 8) 선착장 다리 (칸 그대로)
   if (M.town) for (let y = 0; y < M.H; y++) for (let x = 0; x < M.W; x++) if (M.tileAt(x, y) === DOCK) {
