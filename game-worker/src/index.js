@@ -264,7 +264,7 @@ function finishTiming(timing, res) {
 }
 async function route(req, env, url, timing, ctx) {
   const p = url.pathname, m = req.method;
-  if (p === '/' || p === '/api/health') { const M = await maintGet(env); return json({ ok: true, name: '치복 온라인 서버', stage: 4, build: env.WORKER_VERSION?.id || null, marketProtocol: MARKET_PROTOCOL, maint: M.on ? (M.msg || MAINT_MSG) : '', full: Date.now() - D1_FULL < 10 * 60e3 ? 1 : 0 }); }   // full = 최근 10분 안에 D1 한도 초과를 봄
+  if (p === '/' || p === '/api/health') { const M = await maintGet(env); return json({ ok: true, name: '치복 온라인 서버', stage: 4, build: env.WORKER_VERSION?.id || null, marketProtocol: MARKET_PROTOCOL, maint: M.on ? (M.msg || MAINT_MSG) : '', winter: (await winterGet(env)) ? 1 : 0, full: Date.now() - D1_FULL < 10 * 60e3 ? 1 : 0 }); }   // full = 최근 10분 안에 D1 한도 초과를 봄
   if (m === 'GET' && p === '/api/cafe') return json(await cafeNew(url.searchParams.get('force') === '1'));   // 2026-11-26 force=1: 게시판 갱신 버튼 (서버도 1분에 한 번까지)   // 2026-11-26 팬카페 게시판: 네이버 카페 최신 글 (5분 기억, 누구나)
   if (m === 'GET' && p === '/api/mods-order') return json(await modOrderGet(env));   // 누구나 읽기 (홈페이지 모드 추천 순서)
   if (m === 'POST' && p === '/api/signup') return signup(req, env);
@@ -692,6 +692,9 @@ const chron = (env, kind, text) => env.DB.prepare('INSERT INTO chronicle (at, ki
 // 2026-11-26 사용자: 💰 분수 도둑 사건은 관리자가 켜야만 (settings 'heist_on' = {on}, 15초 기억). 꺼져 있으면 예전 잭팟
 let HEIST_MEM = { at: 0, on: false };
 async function heistOnGet(env, fresh) { if (fresh || Date.now() - HEIST_MEM.at > 15e3) { try { const r = await env.DB.prepare("SELECT v FROM settings WHERE k = 'heist_on'").first(); HEIST_MEM = { at: Date.now(), on: !!(r && JSON.parse(r.v).on) }; } catch { HEIST_MEM.at = Date.now(); } } return HEIST_MEM.on; }
+// 2026-12-22 ❄️ 겨울 테마 (settings 'winter' = {on}, 15초 기억). 켜고 끄면 toRooms act 'winter' → 모든 화면이 새로 고침 없이 바로 바뀜
+let WINTER_MEM = { at: 0, on: false };
+async function winterGet(env, fresh) { if (fresh || Date.now() - WINTER_MEM.at > 15e3) { try { const r = await env.DB.prepare("SELECT v FROM settings WHERE k = 'winter'").first(); WINTER_MEM = { at: Date.now(), on: !!(r && JSON.parse(r.v).on) }; } catch { WINTER_MEM.at = Date.now(); } } return WINTER_MEM.on; }
 // 2026-11-24 전직 할인 이벤트 (settings 'job_sale' = {on}, 15초 기억)
 let JSALE_MEM = { at: 0, on: false };
 async function jobSaleGet(env, fresh) {
@@ -3164,7 +3167,7 @@ async function admin(p, m, req, env, user, url) {
       DB.prepare('SELECT COUNT(DISTINCT user_id) AS n FROM flags WHERE ok_until < ?').bind(t),
       DB.prepare('SELECT COUNT(*) AS n FROM errlog WHERE last_at > ?').bind(t - DAY)]);
     const rk = await DB.prepare("SELECT COUNT(*) AS n FROM risk_cases WHERE status = 'open' AND lk > 0").first().catch(() => ({ n: 0 }));
-    return json({ risk: rk?.n || 0, users: users.results[0].n, signups: sign.results[0].n, active: act.results[0].n, reports: rep.results[0].n, flags: fl.results[0].n, errs: er.results[0].n, maint: await maintGet(env, true), heist: await heistOnGet(env, true) });
+    return json({ risk: rk?.n || 0, users: users.results[0].n, signups: sign.results[0].n, active: act.results[0].n, reports: rep.results[0].n, flags: fl.results[0].n, errs: er.results[0].n, maint: await maintGet(env, true), heist: await heistOnGet(env, true), winter: await winterGet(env, true) });
   }
   if (m === 'GET' && p === '/api/admin/device') {   // 2026-12-08 사용자: PC · 휴대폰 비율 (동시 접속 = ccu 5분마다 · 이용 시간 = life.cnt.tp/tm · 하루 합 = econ_day 차이)
     const [cc, pp, ed] = await DB.batch([
@@ -3231,6 +3234,11 @@ async function admin(p, m, req, env, user, url) {
   if (m === 'POST' && p === '/api/admin/heist') {   // 2026-11-26 분수 도둑 사건 켜기/끄기
     const on = !!body.on; await DB.prepare("INSERT OR REPLACE INTO settings (k, v) VALUES ('heist_on', ?)").bind(JSON.stringify({ on, at: now() })).run(); HEIST_MEM = { at: Date.now(), on };
     await done('heist', on ? '켬' : '끔'); return json({ ok: true, on });
+  }
+  if (m === 'POST' && p === '/api/admin/winter') {   // 2026-12-22 ❄️ 겨울 테마 켜기/끄기
+    const on = !!body.on; await DB.prepare("INSERT OR REPLACE INTO settings (k, v) VALUES ('winter', ?)").bind(JSON.stringify({ on, at: now() })).run(); WINTER_MEM = { at: Date.now(), on };
+    try { await toRooms(env, { act: 'winter', on }); } catch {}
+    await done('winter', on ? '켬' : '끔'); return json({ ok: true, on });
   }
   if (m === 'POST' && p === '/api/admin/jobsale') {   // 2026-11-24 전직 할인 이벤트 켜기/끄기 (끌 때까지)
     const on = !!body.on;

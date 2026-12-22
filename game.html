@@ -6127,7 +6127,65 @@ ART_N.push(...['rod', 'bobber', 'axe', 'pick', 'hoe', 'chair'].map(p => `lsk-bas
 ART_N.push(...['tree', 'rock'].flatMap(k => (k === 'tree' ? ['fine', 'magic', 'legend'] : ['metal', 'crystal', 'legend']).map(v => `gather-${k}-${v}`)), 'b-auction', 'b-workshop', 'b-jeweler', 'gather-rock-normal', 'gather-tree-normal', ...[1, 2, 3, 4, 5].flatMap(i => [`gather-tree-normal-${i}`, `gather-rock-normal-${i}`]), 'node-stump', 'node-rubble', ...LSK_PARTS.map(([p]) => `lsk-moon-${p}`));   /* 2026-11-25 다른 도구 스킨 세트는 쓸 때 불러옴 (lskArt) · 바위 · 그루터기 · 돌조각 사용자 그림 */   // 2026-11-25 생활 2단계 (임시 그림은 텍스쳐 템플릿/생활/, life-art.py)
 const ART_RAID = ['mirror-bg', ...['idle', 'mag1', 'mag2', 'atk1', 'atk2', 'def', 'hit', 'into', 'mirror', 'fx1', 'fx2', 'circle'].map(n => 'mw-' + n), 'raid-bg', 'ogre-bg', ...['head', 'wing', 'arm', 'body', 'leg'].map(n => 'd-' + n), ...['head', 'body', 'rarm', 'larm', 'leg'].map(n => 'og-' + n), 'lich-bg', ...['cape', 'larm', 'body', 'rarm', 'head', 'sk1', 'sk2', 'sk3'].map(n => 'lk-' + n), ...[1, 2, 3].flatMap(k => ['atk', 'dead'].map(m => `lk-sk${k}-${m}`))];
 let raidArtP = null;
-const loadArt = n => new Promise(ok => { const im = new Image(); im.onload = () => { ART[n] = im; ok(); }; im.onerror = () => ok(); im.src = `assets/img/town/${n}.webp?v=__BUILD__`; });
+const loadArt = n => new Promise(ok => { const im = new Image(); im.onload = () => { if (WINTER_SET.has(n)) { WINTER.base[n] = im; ART[n] = (WINTER.on && WINTER.snow[n]) || im; } else ART[n] = im; ok(); }; im.onerror = () => ok(); im.src = `assets/img/town/${n}.webp?v=__BUILD__`; });
+// ───────── ❄️ 겨울 테마 (2026-12-22 사용자) ─────────
+// 관리자가 켜고 끔 (설정 · 관리자 화면 → 운영) → 서버가 모두에게 알림 → 새로 고침 없이 바로 바뀜. 눈 쌓인 그림 = assets/img/town/winter (scripts/img-export/winter-art.py, 켜졌을 때만 받음)
+// 바닥은 paintGround가 눈밭으로 다시 그림(그림의 .sn = 겨울 바닥인지), 분수 자리는 트리. 햇살 밭은 그대로 따뜻하게
+const WINTER = { on: false, want: false, busy: false, pt: null, base: {}, snow: {}, art: null };
+const WINTER_SET = new Set(['b-auction', 'b-beginner', 'b-cafe', 'b-dex', 'b-event', 'b-farmshed', 'b-fishshop', 'b-gacha', 'b-guild', 'b-hall', 'b-hrest', 'b-jeweler', 'b-jobc', 'b-kfr', 'b-lumber', 'b-petshop', 'b-quarry', 'b-restaurant', 'b-sauna', 'b-skin', 'b-smith', 'b-suggest', 'b-tips', 'b-workshop', 'b-cafeboard', 'b-croprank', 'b-crystal', 'b-dungeon', 'b-farmrank', 'b-fishrank', 'b-huntrank', 'b-minerank', 'b-minigame', 'b-tower', 'b-woodrank', 'b-aquarium',
+  'lantern', 'sign', 'sign-rockvalley', 'sign-seamouth', 'sign-smallforest', 'bench', 'portal', 'dportal', 'fountain', 'node-stump', 'node-rubble', ...['normal', 'metal', 'crystal', 'legend', ...[1, 2, 3, 4, 5].map(i => 'normal-' + i)].map(k => 'gather-rock-' + k), ...['normal', 'fine', 'magic', 'legend', ...[1, 2, 3, 4, 5].map(i => 'normal-' + i)].map(k => 'gather-tree-' + k), ...[1, 2, 3, 4, 5, 6, 7, 8].map(i => 'house-' + i)]);
+const winterArt = () => (WINTER.art ||= Promise.all([...WINTER_SET].map(n => new Promise(ok => { const im = new Image(); im.onload = () => { WINTER.snow[n] = im; ok(1); }; im.onerror = () => ok(0); im.src = `assets/img/town/winter/${n}.webp?v=__BUILD__`; }))).then(r => { if (r.some(x => !x)) WINTER.art = null; }));   // 못 받은 그림이 있으면 다음에 다시
+function winterSwap(on) { WINTER.on = on; for (const n of WINTER_SET) if (WINTER.base[n]) ART[n] = (on && WINTER.snow[n]) || WINTER.base[n]; LIT.anchors = null; sprReset(true); }
+const winterWarmRoom = () => gatherAreaInRoom(me.room)?.kind === 'farm';   // 햇살 밭은 눈 없음
+const treeArt = n => (WINTER.on && winterWarmRoom() ? WINTER.base[n] : ART[n]), warmKey = () => (WINTER.on && winterWarmRoom() ? ':w' : '');
+// 서버가 켜졌다 / 꺼졌다고 알려 줌 → 그림을 다 준비한 뒤 한 번에 바꿈
+async function winterSet(on) {
+  on = !!on; WINTER.want = on; try { localStorage.setItem('cbt-winter', on ? '1' : ''); } catch {}
+  if (WINTER.busy || CLONE) return; WINTER.busy = true;
+  try { await groundReady; while (WINTER.on !== WINTER.want) { const w = WINTER.want; if (w) await winterArt(); while (grFix) await grFix; let g = null;
+    if (!RDX() && !HT && !me.room) { WINTER.pt = w; g = await groundMake(groundK).catch(() => null); }   /* 마을에 있으면 바닥을 먼저 그려 두고 한꺼번에 (다른 곳이면 돌아올 때 groundCheck가) */
+    if (g) { const old = ground; ground = g; if (old?.close) try { old.close(); } catch {} }
+    winterSwap(w); roomGroundFix(); } } catch (e) { console.warn('겨울 테마', e); } finally { WINTER.busy = false; WINTER.pt = null; }
+}
+async function groundMake(k) { const keep = GK; GK = k; try { const p = paintGround(() => new Promise(r => setTimeout(r, 16))); WINTER.pt = null; const cv = await p; if (PHONE && window.createImageBitmap) try { const bm = await createImageBitmap(cv); if (imgAlive(bm)) { bm.sn = cv.sn; cv.width = cv.height = 0; return bm; } } catch {} return cv; } finally { GK = keep; } }
+// 치복동 · 작은 숲 · 바위 골짜기 안에 있을 때: 그곳 바닥도 다시
+let rgBusy = false;
+async function roomGroundFix() {
+  if (rgBusy || !me.room) return; const a = gatherAreaInRoom(me.room);
+  if (me.room === DONG ? !dongGround || !!dongGround.sn === WINTER.on : !a || a.kind === 'fish' || a.kind === 'farm' || !a.ground || !!a.ground.sn === WINTER.on) return;
+  rgBusy = true; try { if (me.room === DONG) { dongBusy = null; await dongPaint(); } else a.ground = await paintGround(() => new Promise(r => setTimeout(r)), a); } catch {} finally { rgBusy = false; }
+}
+// 접속할 때: 지금 켜져 있는지 서버에 물어봄 (3초 안에 답이 없으면 지난번에 본 대로, 마을에 들어가면 한 번 더 맞춤)
+const winterAsk = (async () => { let last = false; try { last = localStorage.getItem('cbt-winter') === '1'; } catch {} if (CLONE) return false;
+  try { return await Promise.race([fetch(API + '/api/health', { cache: 'no-store' }).then(r => r.json()).then(j => ('winter' in j ? !!j.winter : last)), new Promise(r => setTimeout(() => r(last), 3000))]); } catch { return last; } })();
+// 눈: 화면 좌표에 시간으로만 계산 (기억하는 것 없음). 하얀 눈밭에서도 보이게 가장자리에 옅은 하늘색
+const SNOWF = {};
+const snowDot = r => SNOWF[r] ||= (() => { const c = document.createElement('canvas'), n = c.width = c.height = 32, q = c.getContext('2d'), g = q.createRadialGradient(16, 16, 0, 16, 16, 16); g.addColorStop(0, '#fff'); g.addColorStop(r > 2.6 ? .45 : .6, 'rgba(255,255,255,.96)'); g.addColorStop(.74, 'rgba(150,182,218,.5)'); g.addColorStop(1, 'rgba(150,182,218,0)'); q.fillStyle = g; q.fillRect(0, 0, n, n); return c; })();
+function drawSnow(now) {
+  if (!WINTER.on) return; const t = now / 1000, z = S.zoom, n = Math.round(Math.min(PHONE ? 80 : 190, W * H / 6500) * [.35, .65, 1][GFX.deco]), WW = W + 60, HH = H + 40, fr = v => v - Math.floor(v);
+  ctx.save(); ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  for (let i = 0; i < n; i++) {
+    const a = fr(i * .61803 + .13), b = fr(i * .75487 + .37), c = fr(i * .56984 + .71), k = .45 + c * .55, r = 1.6 + c * c * 3.4;   // k: 가까울수록 크고 빠름
+    let x = a * WW + t * (10 + 14 * k) + Math.sin(t * (.5 + b * .7) + i) * 14 * k - cam.x * z * k, y = b * HH + t * (34 + 46 * k) - cam.y * z * k;
+    x = ((x % WW) + WW) % WW - 30; y = ((y % HH) + HH) % HH - 20;
+    ctx.globalAlpha = .6 + .4 * k; const R = r * 1.5; ctx.drawImage(snowDot(Math.round(r)), x - R, y - R, R * 2, R * 2);
+  }
+  ctx.restore();
+}
+// 🎄 겨울엔 분수 자리에 트리 (사용자 그림). 돌 받침 너비 = 분수 너비, 받침 아래 끝 = 분수 아래 끝
+const XT = { w: 121.6, cx: .4856, h: 188.5, top: 146, bulbs: [[331, 407], [353, 443], [197, 712], [220, 757], [312, 772], [376, 912], [692, 533], [750, 497], [899, 603], [899, 653], [860, 699], [796, 718], [783, 923]].map(([x, y]) => [(x - 127) / 869, (y - 17) / 1347]) };
+const treeOn = () => WINTER.on && !!WINTER.snow.fountain && ART.fountain === WINTER.snow.fountain;
+function drawXTree(s, x, y, now) {
+  const im = ART.fountain, L = x - XT.w * XT.cx, bot = y + 42.7, Tp = bot - XT.h, t = now / 1000;
+  const behind = me.y < (s.y + 1.6) * T && me.y > Tp + 20 && Math.abs(me.x - x) < XT.w * .5 * Math.min(1, (me.y - Tp) / 110 + .1); XT.a = (XT.a ?? 1) + ((behind ? .45 : 1) - (XT.a ?? 1)) * .15;   // 내가 트리 뒤에 있으면 비쳐 보이게
+  ctx.save(); ctx.globalAlpha = 1; ctx.fillStyle = 'rgba(60,80,120,.2)'; ctx.beginPath(); ctx.ellipse(x, bot - 22, 62, 27, 0, 0, 7); ctx.fill(); ctx.globalAlpha = XT.a;
+  const sp = sprite('xtree', XT.w + BP * 2, XT.h + BP * 2, XT.w * XT.cx + BP, XT.h + BP, g => inkImage(g, im, -XT.w * XT.cx, -XT.h, XT.w, XT.h));
+  glowSp(s, sp, x, bot, 1, now); blit(sp, x, bot);
+  if (!GFX_LOW) { ctx.globalCompositeOperation = 'lighter'; const gd = litDot('#FFD98A');
+    XT.bulbs.forEach(([bx, by], i) => { const a = .35 + .35 * Math.sin(t * 2.4 + i * 1.9), r = 7 + a * 3; ctx.globalAlpha = Math.max(.08, a) * XT.a; ctx.drawImage(gd, L + bx * XT.w - r, Tp + by * XT.h - r, r * 2, r * 2); });
+    const a = .3 + .15 * Math.sin(t * 1.6), r = 26; ctx.globalAlpha = a * XT.a; ctx.drawImage(gd, x + 1 - r, Tp + 19 - r, r * 2, r * 2); }
+  ctx.restore();
+}
 const LSK_REQ = new Set(), lskArt = (id, p) => { const k = `lsk-${id}-${p}`; if (id && !ART[k] && !LSK_REQ.has(k)) { LSK_REQ.add(k); loadArt(k); } return id ? ART[k] : null; };   // 2026-11-25 도구 스킨 그림 (처음 쓸 때 불러옴)
 const loadRaidArt = () => (raidArtP ||= Promise.all(ART_RAID.map(loadArt)).then(() => { raidArtDone = true; }));
 // 2026-12-11 사용자: PC에서 레이드 들어갈 때 렉 → 모집 중에 그 보스 그림을 미리 풀어 두고(decode), 신청하면 보스를 한 번 보이지 않게 그려
@@ -6202,7 +6260,7 @@ const MAP_T = { W: MW, H: MH, soft, tileAt, town: true };
 const MAP_D = { W: DW, H: DH, soft: dSoft, tileAt: dTileAt, town: false };
 
 async function paintGround(step, M = MAP_T) {   // M: 어떤 지도를 그릴지 (타운 MAP_T · 치복동 MAP_D, 2026-11-19)
-  const cv = document.createElement('canvas'); cv.width = Math.round(M.W * T * GK); cv.height = Math.round(M.H * T * GK);
+  const cv = document.createElement('canvas'), SN = WINTER.pt ?? WINTER.on; cv.sn = SN; cv.width = Math.round(M.W * T * GK); cv.height = Math.round(M.H * T * GK);   // SN: ❄️ 겨울 바닥 (눈밭)
   const SOFT = PHONE ? { willReadFrequently: true } : undefined;   // 휴대폰은 GPU 말고 보통 캔버스 (GPU가 멈추며 화면이 번쩍이던 문제)
   const g = cv.getContext('2d', SOFT); if (!g) { cv.width = cv.height = 0; throw new Error('캔버스를 못 만듦'); }
   const WP = M.W * T, HP = M.H * T, AK = (M.W * M.H) / (MW * MH); seed = 11; g.scale(GK, GK);   // AK: 무늬 개수를 지도 넓이에 맞춤 (치복동은 작아서 그대로 쓰면 빽빽하고 지저분했음)
@@ -6245,33 +6303,38 @@ async function paintGround(step, M = MAP_T) {   // M: 어떤 지도를 그릴지
 
   await step(1);
   // 1) 풀밭: 큰 얼룩 → 작은 얼룩 → 풀잎
-  g.fillStyle = M.baseGround === GRAVEL ? '#c8bda5' : '#8fcb70'; g.fillRect(0, 0, WP, HP);
+  g.fillStyle = M.baseGround === GRAVEL ? (SN ? '#d9dde3' : '#c8bda5') : SN ? '#f1f6fb' : '#8fcb70'; g.fillRect(0, 0, WP, HP);
   if (M.baseGround !== GRAVEL) {
   for (let i = 0; i < Math.round(260 * AK); i++) { g.globalAlpha = r(.12, .26);   // 풀밭은 타운·치복동 똑같이
-    g.fillStyle = pick(['#a7db86', '#7fbd62', '#9ad37b', '#86c468']); g.beginPath(); g.ellipse(r(0, WP), r(0, HP), r(120, 260), r(70, 150), r(0, 3), 0, 7); g.fill(); }
-  for (let i = 0; i < Math.round(900 * AK); i++) { g.globalAlpha = r(.15, .35); g.fillStyle = pick(['#a2d982', '#84c266', '#97d079', '#8cc86d', '#aadd8b']); g.beginPath(); g.ellipse(r(0, WP), r(0, HP), r(14, 46), r(8, 24), r(0, 3), 0, 7); g.fill(); }
+    g.fillStyle = pick(SN ? ['#ffffff', '#dfeaf5', '#f8fbfe', '#e6eff8'] : ['#a7db86', '#7fbd62', '#9ad37b', '#86c468']); g.beginPath(); g.ellipse(r(0, WP), r(0, HP), r(120, 260), r(70, 150), r(0, 3), 0, 7); g.fill(); }
+  for (let i = 0; i < Math.round(900 * AK); i++) { g.globalAlpha = r(.15, .35); g.fillStyle = pick(SN ? ['#ffffff', '#e2ecf6', '#ffffff', '#d9e6f3', '#f7fbff'] : ['#a2d982', '#84c266', '#97d079', '#8cc86d', '#aadd8b']); g.beginPath(); g.ellipse(r(0, WP), r(0, HP), r(14, 46), r(8, 24), r(0, 3), 0, 7); g.fill(); }
   g.globalAlpha = 1; g.lineCap = 'round';
   for (let i = 0; i < Math.round(9000 * AK); i++) {   // 풀잎 (짧은 획 두세 개)
     if (i && i % 3000 === 0) await new Promise(res => setTimeout(res));
+    if (SN && i % 9) {   // ❄️ 풀잎 대신 눈 언덕 결 · 반짝임, 가끔 눈 위로 나온 마른 풀
+      if (i % 9 > 3) continue; const x = r(0, WP), y = r(0, HP), w = r(7, 18); g.lineWidth = r(1.2, 2.2); g.strokeStyle = i % 9 === 1 ? 'rgba(178,200,226,.42)' : 'rgba(255,255,255,.95)'; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + w / 2, y - r(2, 4), x + w, y); g.stroke(); continue; }
+    if (SN) { const x = r(0, WP), y = r(0, HP); if (rnd() < .6) continue; g.strokeStyle = 'rgba(150,150,110,.5)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 2, y - 5); g.moveTo(x + 1.5, y); g.lineTo(x + 2.5, y - 6); g.stroke(); continue; }
     const x = r(0, WP), y = r(0, HP), dk = rnd() < .7; g.strokeStyle = dk ? 'rgba(52,120,48,.32)' : 'rgba(225,250,200,.35)'; g.lineWidth = r(1, 1.6);
     g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x - 1, y - 3, x - 2.5, y - r(4, 7)); g.moveTo(x + 2, y); g.quadraticCurveTo(x + 2.5, y - 3, x + 3.5, y - r(3, 6)); g.stroke();
   }
   }
   await step(2);
   // 2) 숲 바닥 (진한 풀, 가장자리는 서서히)
-  { const f = field(FOREST); for (const [th, al] of [[.36, .3], [.46, .35], [.56, .4]]) { g.globalAlpha = al; g.fillStyle = '#5f9e4f'; g.fill(shape(f, th)); }
-    g.globalAlpha = 1; const P = shape(f, .5); blobs(P, 260, ['#4f8d45', '#6eaa5c', '#578f48'], [10, 40], [6, 22], [.2, .4]);
-    inside(P, q => { for (let i = 0; i < Math.round(500 * AK); i++) { const x = r(0, WP), y = r(0, HP); q.fillStyle = pick(['rgba(140,95,45,.35)', 'rgba(200,140,60,.3)', 'rgba(60,110,50,.5)']); q.beginPath(); q.ellipse(x, y, r(1.5, 3), r(1, 1.8), r(0, 3), 0, 7); q.fill(); } }); }
+  { const f = field(FOREST); for (const [th, al] of [[.36, .3], [.46, .35], [.56, .4]]) { g.globalAlpha = al; g.fillStyle = SN ? '#d5e3ef' : '#5f9e4f'; g.fill(shape(f, th)); }
+    g.globalAlpha = 1; const P = shape(f, .5); blobs(P, 260, SN ? ['#c9dbea', '#eef5fb', '#d6e4f0'] : ['#4f8d45', '#6eaa5c', '#578f48'], [10, 40], [6, 22], [.2, .4]);
+    inside(P, q => { for (let i = 0; i < Math.round(500 * AK); i++) { const x = r(0, WP), y = r(0, HP); q.fillStyle = pick(SN ? ['rgba(140,110,80,.28)', 'rgba(255,255,255,.8)', 'rgba(255,255,255,.8)'] : ['rgba(140,95,45,.35)', 'rgba(200,140,60,.3)', 'rgba(60,110,50,.5)']); q.beginPath(); q.ellipse(x, y, r(1.5, 3), r(1, 1.8), r(0, 3), 0, 7); q.fill(); } }); }
   await step(3);
   // 3) 자갈 언덕
   { const f = field(GRAVEL), O = shape(f, .5), I = shape(f, .56);
-    g.fillStyle = '#ad9f84'; g.fill(O); g.fillStyle = '#c8bda5'; g.fill(I);
-    blobs(I, 260, ['#d3c9b2', '#bcb096', '#c2b69c'], [12, 40], [8, 24], [.3, .55]);
+    g.fillStyle = SN ? '#aeb3bd' : '#ad9f84'; g.fill(O); g.fillStyle = SN ? '#d6dbe2' : '#c8bda5'; g.fill(I);
+    if (SN) blobs(I, 420, ['#ffffff', '#f4f8fc'], [14, 48], [8, 26], [.5, .9]);
+    blobs(I, SN ? 90 : 260, SN ? ['#c3c8d0', '#cfd5dc'] : ['#d3c9b2', '#bcb096', '#c2b69c'], [12, 40], [8, 24], [.3, .55]);
     inside(I, q => { for (let i = 0; i < Math.round(1400 * AK); i++) { const x = r(0, WP), y = r(0, HP), rr = r(1.2, 3.2); q.fillStyle = rnd() < .55 ? 'rgba(95,82,62,.35)' : 'rgba(255,255,255,.4)'; q.beginPath(); q.ellipse(x, y, rr, rr * .7, 0, 0, 7); q.fill(); } }); }
   await step(4);
   // 4) 모래 (물가)
   { const f = field(SAND), O = shape(f, .5), I = shape(f, .55);
-    g.fillStyle = '#d9c086'; g.fill(O); g.fillStyle = '#f1e2b4'; g.fill(I);
+    g.fillStyle = SN ? '#d3cdbd' : '#d9c086'; g.fill(O); g.fillStyle = SN ? '#efeade' : '#f1e2b4'; g.fill(I);
+    if (SN) blobs(I, 260, ['#ffffff', '#f6fafd'], [12, 40], [6, 18], [.5, .9]);
     blobs(I, 140, ['#f7ecc8', '#e8d6a0'], [10, 34], [6, 18], [.35, .6]);
     inside(I, q => { for (let i = 0; i < Math.round(900 * AK); i++) { q.fillStyle = rnd() < .5 ? 'rgba(170,135,80,.35)' : 'rgba(255,255,255,.5)'; q.beginPath(); q.arc(r(0, WP), r(0, HP), r(.7, 1.4), 0, 7); q.fill(); } }); }
   await step(5);
@@ -6301,8 +6364,9 @@ async function paintGround(step, M = MAP_T) {   // M: 어떤 지도를 그릴지
   // 6) 길: 테두리 → 흙 → 얼룩 · 자갈
   { const f = field(PATH), O = shape(f, .5), I = shape(f, .56);
     g.fillStyle = 'rgba(60,45,25,.12)'; g.save(); g.translate(0, 2); g.fill(O); g.restore();   // 살짝 그림자
-    g.fillStyle = '#c9a96f'; g.fill(O); g.fillStyle = '#e6d09c'; g.fill(I);
-    blobs(I, 420, ['#efdcae', '#dcc28a', '#e9d4a2', '#d8bd84'], [10, 34], [6, 16], [.35, .6]);
+    g.fillStyle = SN ? '#c3b9a8' : '#c9a96f'; g.fill(O); g.fillStyle = SN ? '#e4dccd' : '#e6d09c'; g.fill(I);
+    if (SN) blobs(I, 1500, ['#f7fafd', '#ffffff', '#eef4fa'], [8, 34], [4, 12], [.35, .8]);   // 길에 군데군데 남은 눈
+    blobs(I, SN ? 160 : 420, SN ? ['#d6cab6', '#ddd2be'] : ['#efdcae', '#dcc28a', '#e9d4a2', '#d8bd84'], [10, 34], [6, 16], [.35, .6]);
     inside(I, q => { for (let i = 0; i < Math.round(2600 * AK); i++) { const x = r(0, WP), y = r(0, HP), rr = r(.9, 2.4); q.fillStyle = pick(['rgba(140,105,60,.35)', 'rgba(255,248,225,.55)', 'rgba(170,130,80,.3)']); q.beginPath(); q.ellipse(x, y, rr, rr * .75, 0, 0, 7); q.fill(); } }); }
   await step(7);
   // 7) 둥근 광장 (분수가 정가운데)
@@ -6322,7 +6386,9 @@ async function paintGround(step, M = MAP_T) {   // M: 어떤 지도를 그릴지
     }
     g.fillStyle = '#cbc1ad'; g.beginPath(); g.arc(X, Y, 44, 0, 7); g.fill();
     g.strokeStyle = '#a99f8b'; g.lineWidth = 3; g.beginPath(); g.arc(X, Y, 44, 0, 7); g.stroke();
-    g.strokeStyle = 'rgba(255,255,255,.4)'; g.lineWidth = 2; g.beginPath(); g.arc(X, Y, RR - 8, Math.PI * 1.1, Math.PI * 1.9); g.stroke(); }
+    g.strokeStyle = 'rgba(255,255,255,.4)'; g.lineWidth = 2; g.beginPath(); g.arc(X, Y, RR - 8, Math.PI * 1.1, Math.PI * 1.9); g.stroke();
+    if (SN) for (let i = 0; i < 150; i++) { const a = r(0, 6.283), d = Math.sqrt(rnd()) * (RR - 22), edge = d > RR * .62; if (!edge && rnd() < .55) continue; g.globalAlpha = r(.45, .85); g.fillStyle = pick(['#ffffff', '#f3f8fc']); g.beginPath(); g.ellipse(X + Math.cos(a) * d, Y + Math.sin(a) * d, r(6, edge ? 22 : 13), r(3, edge ? 9 : 6), 0, 0, 7); g.fill(); }   // 광장 돌 위에 쌓인 눈
+    g.globalAlpha = 1; }
   await step(8);
   // 8) 선착장 다리 (칸 그대로)
   if (M.town) for (let y = 0; y < M.H; y++) for (let x = 0; x < M.W; x++) if (M.tileAt(x, y) === DOCK) {
@@ -6330,13 +6396,14 @@ async function paintGround(step, M = MAP_T) {   // M: 어떤 지도를 그릴지
     g.fillStyle = 'rgba(70,40,20,.35)'; for (let k = 7; k < T; k += 8) g.fillRect(X, Y + k, T, 1.5); if (x % 2 === 0) { g.fillStyle = 'rgba(70,40,20,.5)'; g.fillRect(X + 3, Y + 3, 2, 2); }
   }
   await step(9);
-  // 9) 꽃 (풀밭에만, 무리 지어)
+  // 9) 꽃 (풀밭에만, 무리 지어 · 겨울엔 꽃 대신 작은 눈 더미)
   const bare = (x, y) => M.soft(PATH, x / T, y / T) < .35 && M.soft(SAND, x / T, y / T) < .35 && M.soft(GRAVEL, x / T, y / T) < .4 && (!M.town || Math.hypot(x / T - PLAZA_C.x, y / T - PLAZA_C.y) > PLAZA_R + .8);
   for (let y = 0; y < M.H; y++) for (let x = 0; x < M.W; x++) {
     if (M.tileAt(x, y) !== G) continue;
     const fl = noise2(x / 4, y / 4, 31) > .45, n = fl ? 2 : rnd() < .06 ? 1 : 0;
     for (let k = 0; k < n; k++) {
       const col = pick(['#ffffff', '#ffd166', '#ff8fab', '#b9a6ff']), fx = x * T + r(5, 27), fy = y * T + r(5, 27); if (!bare(fx, fy)) continue;
+      if (SN) { if ((x + y + k) % 3) continue; const w = 5 + (x * 7 + y * 3) % 6; g.fillStyle = 'rgba(170,194,222,.55)'; g.beginPath(); g.ellipse(fx + 1, fy + 2.5, w + 1, w * .42, 0, 0, 7); g.fill(); g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(fx, fy, w, w * .5, 0, 0, 7); g.fill(); continue; }
       g.strokeStyle = 'rgba(52,120,48,.5)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(fx, fy + 2); g.lineTo(fx, fy + 6); g.stroke();
       g.fillStyle = col; for (let q = 0; q < 5; q++) { g.beginPath(); g.arc(fx + Math.cos(q * 1.26) * 2.2, fy + Math.sin(q * 1.26) * 2.2, 1.8, 0, 7); g.fill(); }
       g.fillStyle = '#f2a33a'; g.beginPath(); g.arc(fx, fy, 1.2, 0, 7); g.fill();
@@ -6362,10 +6429,11 @@ async function paintGround(step, M = MAP_T) {   // M: 어떤 지도를 그릴지
 }
 // 바닥 그리기: 실패하면 해상도를 낮춰 다시 (휴대폰 메모리 부족 대비)
 const groundReady = artReady.then(async () => {
+  if (await winterAsk) { await bootStep(10, '❄️ 눈 내리는 마을 준비 중…'); await Promise.race([winterArt(), new Promise(r => setTimeout(r, 15000))]); WINTER.want = true; try { winterSwap(true); } catch (e) { console.warn('겨울 테마', e); } }   // 2026-12-22 겨울 테마
   for (const k of [GK, 1, .75, .5, .4]) {
     if (k > GK) continue; GK = k;
     try { const cv = await paintGround(n => bootStep(8 + n * 7, `마을 그리는 중… (${n}/10)`)); ground = cv;
-      if (PHONE && window.createImageBitmap) try { const bm = await createImageBitmap(cv); if (imgAlive(bm)) { ground = bm; cv.width = cv.height = 0; } } catch { ground = cv; }
+      if (PHONE && window.createImageBitmap) try { const bm = await createImageBitmap(cv); if (imgAlive(bm)) { bm.sn = cv.sn; ground = bm; cv.width = cv.height = 0; } } catch { ground = cv; }
       groundK = GK; return; } catch (x) { console.warn('바닥 다시 그리기', k, x.message); }
   }
 });
@@ -6378,19 +6446,19 @@ function imgAlive(im) {
 }
 function groundCheck() {
   if (grFix || RDX() || HT) return;   /* 2026-12-21 오류 기록: 레이드 중 PC에서 '바닥 그림 없음' 15번 = 마을 바닥은 안 보이는데 레이드 도중 다시 그려 렉만 생김 → 마을로 돌아온 뒤 확인 (5초마다 · 돌아오면 바로) */
-  if (ground && imgAlive(ground)) return;
+  if (WINTER.busy) return; const live = ground && imgAlive(ground), stale = live && !!ground.sn !== WINTER.on; if (live && !stale) return;   /* 2026-12-22 stale = 겨울 테마가 바뀌었는데 바닥은 아직 */
   if (Date.now() - (groundCheck.at || 0) < 2000) return; groundCheck.at = Date.now();
-  if (!groundCheck.sent) { groundCheck.sent = 1; errSend(new Error(`바닥 그림 없음 (${ground ? '비었음' : '없음'} · K ${groundK} · ${PHONE ? '휴대폰' : 'PC'})`)); }   // 2026-12-16 오류 기록으로 얼마나 자주인지 봄
+  if (!stale && !groundCheck.sent) { groundCheck.sent = 1; errSend(new Error(`바닥 그림 없음 (${ground ? '비었음' : '없음'} · K ${groundK} · ${PHONE ? '휴대폰' : 'PC'})`)); }   // 2026-12-16 오류 기록으로 얼마나 자주인지 봄
   grFix = (async () => { const keep = GK; let last = ''; try {
     for (const k of [groundK, .75, .5, .4]) { if (k > groundK) continue; GK = k;
       try { const cv = await paintGround(() => {}); let im = cv;
-        if (PHONE && window.createImageBitmap) try { const bm = await createImageBitmap(cv); if (imgAlive(bm)) { im = bm; cv.width = cv.height = 0; } } catch {}
+        if (PHONE && window.createImageBitmap) try { const bm = await createImageBitmap(cv); if (imgAlive(bm)) { bm.sn = cv.sn; im = bm; cv.width = cv.height = 0; } } catch {}
         if (ground && ground.close) try { ground.close(); } catch {}
         ground = im; groundK = k; return; } catch (x) { last = x.message; console.warn('바닥 복구', k, x.message); } }
     if (!groundCheck.fail) { groundCheck.fail = 1; errSend(new Error('바닥 다시 그리기 모두 실패: ' + last)); }
   } finally { GK = keep; grFix = null; } })();
 }
-groundReady.then(() => { setInterval(() => { if (!document.hidden) groundCheck(); }, 5000); document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(groundCheck, 600); }); for (const ev of ['focus', 'pageshow', 'resize']) window.addEventListener(ev, () => setTimeout(groundCheck, 400)); document.addEventListener('fullscreenchange', () => setTimeout(groundCheck, 400)); });   // 2026-12-05 제보: 아직도 가끔 사라짐 → 15초 → 5초마다, 창 전환 · 크기 바뀜 · 전체화면 때도 바로 확인
+groundReady.then(() => { setInterval(() => { if (!document.hidden) { groundCheck(); roomGroundFix(); } }, 5000); document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(groundCheck, 600); }); for (const ev of ['focus', 'pageshow', 'resize']) window.addEventListener(ev, () => setTimeout(groundCheck, 400)); document.addEventListener('fullscreenchange', () => setTimeout(groundCheck, 400)); });   // 2026-12-05 제보: 아직도 가끔 사라짐 → 15초 → 5초마다, 창 전환 · 크기 바뀜 · 전체화면 때도 바로 확인
 
 // ───────── 길 찾기 (칸 단위 A* + 직선으로 줄이기) ─────────
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
@@ -6558,9 +6626,9 @@ function sprProbe(c) {
     const d = q.getImageData(0, 0, 8, 8).data; for (let i = 3; i < d.length; i += 4) if (d[i] > 8) return 1; } catch {}
   return 0;
 }
-function sprReset() {
+function sprReset(quiet) {
   SPR.clear(); OUTL.clear(); SIL = new WeakMap(); HAIR_TINT.clear(); ACC_TINT.clear(); NTAG.m.clear(); RS_SIL.clear(); ROOM_GROUND.clear(); sprLost = 0;
-  console.warn('그림 다시 그리기 (브라우저가 그림을 비웠음)');
+  if (!quiet) console.warn('그림 다시 그리기 (브라우저가 그림을 비웠음)');
 }
 function sprCheck() {
   if (document.hidden) return; if (sprLost) return sprReset();
@@ -6996,7 +7064,7 @@ function houseImg(roof, lv) {
     const c = document.createElement('canvas'); c.width = rf.width; c.height = rf.height; const q = c.getContext('2d');
     q.drawImage(rf, 0, 0); q.globalCompositeOperation = 'multiply'; q.fillStyle = sh(HOUSE.roofs[roof] || HOUSE.roofs[0], .15); q.fillRect(0, 0, c.width, c.height);
     q.globalCompositeOperation = 'destination-in'; q.drawImage(rf, 0, 0);
-    g.drawImage(c, -ox, -oy, w, h); c.width = c.height = 0;
+    g.globalAlpha = WINTER.on ? .3 : 1; g.drawImage(c, -ox, -oy, w, h); g.globalAlpha = 1; c.width = c.height = 0;   // 겨울엔 눈 아래로 지붕 색이 옅게
   });
 }
 const houseSprite = (roof, lv = 0) => houseImg(roof, lv) || ((l = Math.min(lv, 5)) => sprite(`hk:${roof}:${l}`, HOUSE_W * T + 40, HOUSE_H * T + 50 + HOUSE_EX[l], 20, 40 + HOUSE_EX[l], g => inkDraw(g, houseTop(l, HOUSE.roofs[roof] || HOUSE.roofs[0]))))();
@@ -7036,8 +7104,8 @@ const stumpP = [{ path: R(-8, -7, 16, 8, [0, 0, 3, 3]), c: '#8a5a30' }, { path: 
 const rubbleP = [{ path: E(-6, -2, 5, 3.4), c: '#7e848c' }, { path: E(-6, -3.5, 5, 3), c: '#a3a9b1' }, { path: E(5, -2, 4, 3), c: '#757b83' }, { path: E(5, -3.2, 4, 2.6), c: '#9aa0a8' }, { path: E(0, -5, 3.5, 2.6), c: '#b4bac2' }];
 // 그림 나무: [그림 번호, 너비]. 발(줄기 밑동) = 그림 맨 아래 (2026-11-18 새 그림, 그림자는 코드가 그림)
 const TREE_IMG = { maple: [1, 52], pine: [2, 46], round: [3, 60], birch: [4, 48], cherry: [5, 56] };
-const treeImg = k => { if (k === 'stone') { const im = ART['gather-rock-normal']; if (!im) return null; const w = 44, h = w * im.height / im.width; return sprite('to:stone', w + BP * 2, h + BP * 2, w / 2 + BP, h + BP, g => inkImage(g, im, -w / 2, -h, w, h)); }   /* 2026-11-25 꾸밈 돌도 새 바위 그림 */
-  const [n, w] = TREE_IMG[k] || [], nw = ART['gather-tree-normal'], im = nw || ART['tree-' + n]; if (!im || !w) return null; const h = w * im.height / im.width;   /* 2026-11-25 사용자: 꾸밈 나무도 새 기본 나무 그림 (크기는 종류마다 그대로) */ return sprite('to:' + k, w + BP * 2, h + BP * 2, w / 2 + BP, h * .985 + BP, g => inkImage(g, im, -w / 2, -h * .985, w, h)); };
+const treeImg = k => { if (k === 'stone') { const im = treeArt('gather-rock-normal'); if (!im) return null; const w = 44, h = w * im.height / im.width; return sprite('to:stone' + warmKey(), w + BP * 2, h + BP * 2, w / 2 + BP, h + BP, g => inkImage(g, im, -w / 2, -h, w, h)); }   /* 2026-11-25 꾸밈 돌도 새 바위 그림 */
+  const [n, w] = TREE_IMG[k] || [], nw = treeArt('gather-tree-normal'), im = nw || ART['tree-' + n]; if (!im || !w) return null; const h = w * im.height / im.width;   /* 2026-11-25 사용자: 꾸밈 나무도 새 기본 나무 그림 (크기는 종류마다 그대로) */ return sprite('to:' + k + warmKey(), w + BP * 2, h + BP * 2, w / 2 + BP, h * .985 + BP, g => inkImage(g, im, -w / 2, -h * .985, w, h)); };
 const SP_TREE0 = { birch: () => sprite('t:birch5', 40, 70, 20, 64, g => inkDraw(g, birchP)), cherry: () => sprite('t:cherry5', 60, 50, 30, 44, g => inkDraw(g, cherryP)), maple: () => sprite('t:maple5', 50, 50, 25, 44, g => inkDraw(g, mapleP)),
   round: () => sprite('t:round5', 50, 60, 25, 54, g => inkDraw(g, treeP('round'))), pine: () => sprite('t:pine5', 50, 62, 25, 56, g => inkDraw(g, treeP('pine'))), stone: () => sprite('t:stone5', 48, 34, 24, 28, g => inkDraw(g, rockP('#a39a8c'))) };
 const SP_TREE = Object.fromEntries(Object.entries(SP_TREE0).map(([k, f]) => [k, () => treeImg(k) || f()]));
@@ -7046,7 +7114,7 @@ const SP_NODE = { tree: () => treeImg('round') || sprite('n:tree5', 50, 60, 25, 
 const nodeReady = n => !((me.life?.nodes?.[n.i] || 0) > srvNow());   // 2026-12-05 제보: 다시 자라는 시각은 서버 시계 → 기기 시계가 빠르면 아직 자라는 바위를 다 자란 줄 알고 '자라는 중 (1분)'만 되풀이
 // 2026-11-25 사용자: 기본 나무 · 바위 그림 5가지 중 하나 (자리마다 정해짐 = 모두 같은 모습, 텍스쳐 템플릿/생활/나무 돌 베리.png → node-variants.py)
 const nodeVar = (a, b = 0) => ((Math.imul(a * 73856093 ^ b * 19349663, 2654435761) >>> 0) % 5) + 1;
-function varSp(kind, v, w) { const im = ART[`gather-${kind}-normal-${v}`]; if (!im) return null; w = w * im.width / (kind === 'tree' ? 240 : 220); const h = w * im.height / im.width;   /* 2026-11-26 5가지가 같은 배율 (틀이 넓으면 그만큼 넓게) */ return sprite(`nv:${kind}${v}:${w}`, w + 8, h + 8, w / 2 + 4, h + 4, g => inkImage(g, im, -w / 2, -h, w, h, 2)); }
+function varSp(kind, v, w) { const im = treeArt(`gather-${kind}-normal-${v}`); if (!im) return null; w = w * im.width / (kind === 'tree' ? 240 : 220); const h = w * im.height / im.width;   /* 2026-11-26 5가지가 같은 배율 (틀이 넓으면 그만큼 넓게) */ return sprite(`nv:${kind}${v}:${w}${warmKey()}`, w + 8, h + 8, w / 2 + 4, h + 4, g => inkImage(g, im, -w / 2, -h, w, h, 2)); }
 function drawDeco(d) { const x = d.x * T + T / 2, y = d.y * T + T - 3; ctx.fillStyle = 'rgba(31,42,58,.15)'; ctx.beginPath(); ctx.ellipse(x, y, 13 * d.s, 4, 0, 0, 7); ctx.fill();
   const st = d.k === 'stone', sp = varSp(st ? 'rock' : 'tree', nodeVar(d.x, d.y), st ? 44 : TREE_IMG[d.k]?.[1] || 52); blit(d.upper && !st ? SP_TREE[d.k]() : (sp || SP_TREE[d.k]()), x, y, d.s); }
 // 나무·바위 고르기 표시 (2026-11-18): 마우스를 올리면 살짝 커지고, 누르면(캐는 동안에도) 둘레에 하늘색 테두리
@@ -7098,7 +7166,7 @@ const SP_FOUNT = () => sprite('fount3', 90, 80, 45, 50, g => flatInk(g, [{ path:
   { path: R(-6, -18, 12, 22, 2), c: '#bfb5a2' }, { path: R(-6, -18, 6, 22, 0), c: '#d0c7b5' }, { path: E(0, -18, 16, 10), c: '#a99f8c' }, { path: E(0, -21, 16, 10), c: '#d8d0bf' }, { path: E(0, -21, 12, 7), c: '#8fd3ef' }, { path: E(0, -25, 4.5, 4), c: '#d8d0bf' }]));
 function drawFountain(s, now) {
   const x = (s.x + 1) * T, y = (s.y + 1) * T + 4; hoverWrap(s, x, y, () => drawFountain0(s, now));
-  if (me.life && wishReadyAt(me.life.wishAt || 0) < Date.now()) icoBubble(x, y - 76 + (GFX_LOW ? 0 : Math.sin(now / 260) * 2.5), '🪙');   // 빌 수 있으면 머리 위 말풍선 🪙 (2026-11-19 동전만)
+  if (me.life && wishReadyAt(me.life.wishAt || 0) < Date.now()) icoBubble(x, y - (treeOn() ? 160 : 76) + (GFX_LOW ? 0 : Math.sin(now / 260) * 2.5), '🪙');   // 빌 수 있으면 머리 위 말풍선 🪙 (2026-11-19 동전만)
 }
 // 소원 분수 (2026-11-18 사용자 그림 건물_분수.png → fountain.webp + 물 칸 fountain-water.webp, town-art.py 10번)
 // 그림 둘레 검은 테두리(inkImage) + 물 안에만 퍼지는 물결·반짝임(물 칸 모양으로 오림) + 가운데 물기둥·물줄기·물방울·튀는 물
@@ -7106,6 +7174,7 @@ const FOUNT_W = 108, FOUNT_WATER = [.1058, .1378, .8922, .7857], FOUNT_SPOUT = [
 let FWC = null; const FDROP = [];
 function drawFountain0(s, now) {
   const x = (s.x + 1) * T, y = (s.y + 1) * T + 4, im = ART.fountain;
+  if (treeOn()) return drawXTree(s, x, y, now);
   if (!im) return drawFountainOld(s, now);
   const FW = FOUNT_W, FH = FW * im.height / im.width, L = x - FW / 2, Tp = y - FH * .5, t = now / 1000;
   const fs = sprite('fount-img', FW + BP * 2, FH + BP * 2, FW / 2 + BP, FH * .5 + BP, g => inkImage(g, im, -FW / 2, -FH * .5, FW, FH));
@@ -7203,8 +7272,8 @@ const ZONE_LANTERNS = { smallforest: [[8.9, 3.6], [12.55, 11.5]], rockvalley: [[
 const zoneLanterns = a => (ZONE_LANTERNS[a.id] || []).map(([x, y], i) => ({ id: a.id + 'L' + i, x: x * T, y: y * T }));
 const zoneLanternLights = a => zoneLanterns(a).map(Ln => ({ x: Ln.x, y: Ln.y - T * .2, r: 3.1 * T, col: '#FFD18B', a: .95, off: (2 + litHash(Ln.id) * 6) / 60, soft: 1 }));
 function lanternSp() {
-  const im = ART.lantern; if (!im) return null; const w = LANTERN_W, h = Math.round(w * im.height / im.width);
-  const sp = sprite('lantern', w + BP * 2, h + BP * 2, w / 2 + BP, h + BP, g => inkImage(g, im, -w / 2, -h, w, h, 2)); LIT_BLDS.set(sp.c, 'lantern'); return sp;
+  const im = treeArt('lantern'); if (!im) return null; const w = LANTERN_W, h = Math.round(w * im.height / im.width);
+  const sp = sprite('lantern' + warmKey(), w + BP * 2, h + BP * 2, w / 2 + BP, h + BP, g => inkImage(g, im, -w / 2, -h, w, h, 2)); LIT_BLDS.set(sp.c, 'lantern'); return sp;
 }
 function drawLantern(L) { const sp = lanternSp(); if (!sp) return; ctx.fillStyle = 'rgba(31,42,58,.18)'; ctx.beginPath(); ctx.ellipse(L.x, L.y - 1, LANTERN_W * .36, 3.5, 0, 0, 7); ctx.fill(); blit(sp, L.x, L.y); }
 const signAtW = w => !me.room && ART.sign ? signList().find(s => {
@@ -7758,12 +7827,18 @@ const LIT_K = [   // [게임 시각, 주변광 RGB(선형), 햇빛 RGB, 햇빛 �
   [6.5, [.53, .52, .53], [1, .77, .49], .37, .25], [9, [.70, .72, .75], [1, .93, .82], .28, 0], [12, [.72, .74, .77], [1, .98, .95], .27, 0],
   [16, [.65, .63, .60], [1, .86, .65], .34, 0], [17.5, [.48, .39, .42], [1, .55, .28], .42, .30], [18.5, [.28, .29, .43], [1, .42, .25], .10, .80],
   [20, [.17, .23, .39], [1, .9, .75], 0, 1], [24, [.17, .23, .39], [1, .9, .75], 0, 1]];
+// 2026-12-22 사용자: ❄️ 겨울 조명 — 낮은 맑고 푸른 흰빛, 노을은 옅은 라벤더, 밤은 눈빛 때문에 조금 밝은 파랑. 해가 짧아 건물 불이 일찍 켜짐
+const LIT_KW = [
+  [0, [.20, .29, .50], [.9, .92, 1], 0, 1], [4, [.21, .30, .51], [.95, .85, .9], 0, 1], [5.5, [.33, .39, .58], [.95, .74, .80], .08, .9],
+  [6.5, [.53, .58, .71], [1, .84, .78], .22, .4], [9, [.70, .76, .85], [1, .97, .95], .24, 0], [12, [.74, .79, .86], [.95, .98, 1], .23, 0],
+  [15.5, [.68, .73, .84], [1, .95, .90], .24, .1], [17.5, [.46, .49, .68], [1, .78, .74], .22, .65], [18.5, [.31, .37, .60], [.9, .68, .80], .08, .95],
+  [20, [.20, .29, .50], [.9, .92, 1], 0, 1], [24, [.20, .29, .50], [.9, .92, 1], 0, 1]];
 const litHour = () => LIT.fix != null ? LIT.fix : (((srvNow() - LIT_EPOCH) % 3600e3) + 3600e3) % 3600e3 / 150e3;   // 150초 = 게임 1시간
 const litHM = h => `${String(Math.floor(h) % 24).padStart(2, '0')}:${String(Math.floor(h % 1 * 60)).padStart(2, '0')}`;
 const smooth = t => t * t * (3 - 2 * t);
 function litAt(h) {   // 키프레임 사이를 smoothstep으로 (경계에서 튀지 않음, 0시 = 24시)
-  h = ((h % 24) + 24) % 24; let i = 0; while (i < LIT_K.length - 2 && h >= LIT_K[i + 1][0]) i++;
-  const a = LIT_K[i], b = LIT_K[i + 1], t = smooth((h - a[0]) / (b[0] - a[0])), m = (x, y) => x + (y - x) * t;
+  const K = WINTER.on && !winterWarmRoom() ? LIT_KW : LIT_K; h = ((h % 24) + 24) % 24; let i = 0; while (i < K.length - 2 && h >= K[i + 1][0]) i++;
+  const a = K[i], b = K[i + 1], t = smooth((h - a[0]) / (b[0] - a[0])), m = (x, y) => x + (y - x) * t;
   return { amb: a[1].map((v, k) => m(v, b[1][k])), sun: a[2].map((v, k) => m(v, b[2][k])), str: m(a[3], b[3]), lamp: m(a[4], b[4]) };
 }
 const litHash = s => { let x = 2166136261; for (const ch of String(s)) x = Math.imul(x ^ ch.charCodeAt(0), 16777619); return (x >>> 0) / 4294967296; };
@@ -7786,7 +7861,7 @@ function litAnchors() {
   for (const Ln of LANTERNS) L.push({ x: Ln.x, y: Ln.y - T * .2, r: 2.6 * T, col: '#FFD18B', a: .75, off: (2 + litHash(Ln.id) * 6) / 60, soft: 1 });   // 2026-12-14 랜턴 둘레 바닥
   L.push({ x: PORTAL.x, y: PORTAL.y - T, r: 3.2 * T, col: '#83D9FF', a: .9, off: 0, magic: 1 });   // 사냥터 포탈 (낮에도 약하게)
   L.push({ x: DPORTAL.x, y: DPORTAL.y - T, r: 3 * T, col: '#83D9FF', a: .8, off: 0, magic: 1 });
-  L.push({ x: PLAZA_C.x * T, y: PLAZA_C.y * T, r: 3 * T, col: '#83D9FF', a: .45, off: .1 });   // 분수
+  if (WINTER.on) L.push({ x: PLAZA_C.x * T, y: PLAZA_C.y * T - T * 1.6, r: 5 * T, col: '#FFD98A', a: .8, off: .05, soft: 1 }); else L.push({ x: PLAZA_C.x * T, y: PLAZA_C.y * T, r: 3 * T, col: '#83D9FF', a: .45, off: .1 });   // 분수 (겨울엔 트리 불빛)
   return LIT.anchors = L;
 }
 const LIT_SPR = new Map();
@@ -8065,7 +8140,7 @@ function render(now) {
   const vx0 = cam.x - W / z / 2, vy0 = cam.y - H / z / 2, vw = W / z, vh = H / z;
   const sx = Math.max(0, Math.floor(vx0)), sy = Math.max(0, Math.floor(vy0)), sw = Math.min(MW * T - sx, Math.ceil(vw) + 2), sh = Math.min(MH * T - sy, Math.ceil(vh) + 2);
   if (ground && sw > 0 && sh > 0) ctx.drawImage(ground, sx * groundK, sy * groundK, sw * groundK, sh * groundK, sx, sy, sw, sh);   /* groundK: 바닥을 다시 그리면 해상도가 바뀔 수 있음 */
-  else if (!ground) { ctx.fillStyle = '#86b95b'; ctx.fillRect(0, 0, MW * T, MH * T); groundCheck(); }   /* 2026-12-16 제보: PC에서도 바닥이 없이 파란색만 → 풀색으로 채우고 바로 다시 그림 */
+  else if (!ground) { ctx.fillStyle = WINTER.on ? '#f1f6fb' : '#86b95b'; ctx.fillRect(0, 0, MW * T, MH * T); groundCheck(); }   /* 2026-12-16 제보: PC에서도 바닥이 없이 파란색만 → 풀색으로 채우고 바로 다시 그림 */
   if (GFX.deco) drawWater(now, vx0, vy0, vw, vh);
   drawShadows(now, vx0, vy0, vw, vh);
   const LLv = litLive(), LH = LLv ? litHour() : 0, LL = LLv ? litAt(LH) : null; LIT.wl = LL ? litAt(LH).lamp : 0; if (LL) { const su = litSun(LH), sk = Math.pow(Math.abs(su.sx), .7) * Math.min(1, LL.str / .3) * Math.min(1, su.elev / 8); LIT.z = S.zoom; LIT.surf = litOn('surf') && sk > .03 ? { side: su.sx >= 0 ? 1 : -1, k: .42 * sk } : null; } else LIT.surf = null;
@@ -8104,6 +8179,7 @@ function render(now) {
   drawTownAtk();
   drawTool(); drawRods(chars.filter(c => vis(c.x, c.y)), now);
   if (LL) { const a = performance.now(); litComposite(LL, LH, z, ox, oy, now); litCost(LTx + performance.now() - a); }   // 빛 판은 이름표 · 말풍선(아래) 전에 → UI는 낮과 같은 밝기
+  drawSnow(now);   // ❄️ 이름표보다 아래
   for (const p of JCN) if (vis(p.x, p.y)) jcTag(p, now);
   for (const p of NPC.list) if (vis(p.x, p.y)) npcTag(p, now);
   if (vis(KC.x, KC.y)) kcTag(now);
@@ -8122,7 +8198,7 @@ function renderGatherArea(a, now) {
   if (a.kind === 'fish' || a.kind === 'farm') return renderZone(a, now);
   const z = S.zoom, ox = pxR(W / 2 - cam.x * z), oy = pxR(H / 2 - cam.y * z);
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-  ctx.fillStyle = a.kind === 'tree' ? '#6ea454' : '#c9bfa9'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = WINTER.on ? '#dbe6f0' : a.kind === 'tree' ? '#6ea454' : '#c9bfa9'; ctx.fillRect(0, 0, W, H);
   ctx.setTransform(DPR * z, 0, 0, DPR * z, ox * DPR, oy * DPR);
   ctx.drawImage(a.ground, 0, 0, a.W * T, a.H * T);
   ctx.textAlign = 'center'; ctx.font = '800 13px "IBM Plex Sans KR", sans-serif';
@@ -8141,6 +8217,7 @@ function renderGatherArea(a, now) {
   ctx.restore();
   drawTool();
   litZoneEnd(LR, z, ox, oy, now);
+  drawSnow(now);
   for (const c of chars) nameTag(c, now);
   drawSpaceHint(now); drawTownFloats();
 }
@@ -8262,7 +8339,7 @@ async function enterGatherArea(a, restored = null, fromQuick = false) {
   { const q = gatherAreaReq(me, a); if (!q.ok) { a.retryAt = performance.now() + 3000; if (restored) clearGatherPosition(); return toast(`🔒 ${a.name}은(는) ${q.n} Lv.${q.need}부터 들어갈 수 있어요 (지금 Lv.${q.lv})`); } }   // 2026-12-13 사용자
   gatherTravel = true; const mv = moveCover(`${GA_ICO[a.kind] || '🌲'} ${esc(a.name)}(으)로 이동 중…`);
   try {
-    if (!a.ground) a.ground = a.kind === 'fish' || a.kind === 'farm' ? paintZone(a) : await paintGround(() => {}, a);
+    if (!a.ground || (a.kind !== 'fish' && a.kind !== 'farm' && !!a.ground.sn !== WINTER.on)) a.ground = a.kind === 'fish' || a.kind === 'farm' ? paintZone(a) : await paintGround(() => {}, a);
     if (me.room || HT || RD || (!restored && !fromQuick && Math.hypot(me.x - a.gate[0] * T, me.y - a.gate[1] * T) > T)) return;
     const lease = crypto.randomUUID(); let j = await gatherAccessRequest('enter', a, lease);
     if (!j.gatherArea?.active && !restored && j.gatherArea && !j.gatherArea.left && !j.gatherArea.ext) {   // 2026-12-11 오늘 시간을 다 썼고 아직 연장 안 했으면 입구에서 연장을 물어봄
@@ -8462,7 +8539,7 @@ function renderZone(a, now) {
   items.sort((p, q) => p.y - q.y).forEach(o => o.f());
   ctx.restore();
   drawTool(); if (fish) { drawRods([me], now); } else if (!LR.LL || LR.LL.str > .05) drawSunGlow(now, WP, HP);   /* 햇살은 낮에만 */
-  litZoneEnd(LR, z, ox, oy, now);
+  litZoneEnd(LR, z, ox, oy, now); if (fish) drawSnow(now);
   nameTag(me, now); drawSpaceHint(now); drawTownFloats();
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);   // 화면 가장자리 은은하게 어둡게
   const vg = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .35, W / 2, H / 2, Math.max(W, H) * .75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(10,50,90,.16)'); ctx.fillStyle = vg; if (fish) ctx.fillRect(0, 0, W, H);
@@ -8578,7 +8655,7 @@ function dongWater(now) {   // 호수 물결 (타운 drawWater와 같은 모양,
 }
 function renderDong(now) {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-  ctx.fillStyle = '#4f8a45'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = WINTER.on ? '#cfdeec' : '#4f8a45'; ctx.fillRect(0, 0, W, H);
   const z = S.zoom, ox = pxR(W / 2 - cam.x * z), oy = pxR(H / 2 - cam.y * z);
   ctx.setTransform(DPR * z, 0, 0, DPR * z, ox * DPR, oy * DPR); ctx.imageSmoothingEnabled = true;
   const vx0 = cam.x - W / z / 2, vy0 = cam.y - H / z / 2, vw = W / z, vh = H / z;
@@ -8598,6 +8675,7 @@ function renderDong(now) {
   list.sort((a, b) => a.y - b.y).forEach(o => o.f());
   drawPetFx(now);
   drawTownAtk();
+  drawSnow(now);
   for (const c of chars) if (vis(c.x, c.y)) nameTag(c, now);
   drawSpaceHint(now);
   drawTownFloats();
@@ -8666,6 +8744,7 @@ async function enterDong(at) {
   const area = gatherAreaInRoom(me.room);
   if (area) { clearGatherPosition(); stopGatherAccess(area); }
   standUp(me); GA = null; closeModal(); closePanel();
+  if (dongGround && !!dongGround.sn !== WINTER.on) dongGround = dongBusy = null;   /* 겨울 테마가 바뀌었으면 다시 */
   if (!dongGround) { toast(`🏘️ ${DONG_NAME}(으)로 가는 중…`); await dongPaint(); }
   roomZoomBack(); me.room = DONG; me.sit = -1; me.path = []; me.moving = false;   guideMark('gDong');
   const [x, y] = at || [DSPAWN.x, DSPAWN.y]; me.x = x; me.y = y; cam = { x, y };
@@ -16862,7 +16941,7 @@ const BLD_IN = PHONE ? { x: .2, y: .225 } : { x: 0, y: 0 };
 
 const bldAtW = w => BUILDINGS.find(b => { const ix = b.w * BLD_IN.x, iy = (b.h + 1) * BLD_IN.y; return w.x > (b.x + ix) * T && w.x < (b.x + b.w - ix) * T && w.y > (b.y - 1 + iy) * T && w.y < (b.y + b.h - iy) * T; });
 const onPortal = w => Math.abs(w.x - PORTAL.x) < (ART.portal ? PORTAL_W * .45 : 24) && w.y > (ART.portal ? portalBox().y + 6 : PORTAL.y - 74) && w.y < PORTAL.y + 6;
-const onFountain = w => { const fo = SPOTS.find(s => s.id === 'fountain'); return Math.hypot((w.x - (fo.x + 1) * T) / 50, (w.y - (fo.y + 1) * T - 4) / 42) < 1 ? fo : null; };
+const onFountain = w => { const fo = SPOTS.find(s => s.id === 'fountain'); if (treeOn()) { const x = (fo.x + 1) * T, up = w.y - ((fo.y + 1) * T + 4 - XT.top); return up > 0 && up < XT.h && Math.abs(w.x - x) < 58 * Math.min(1, up / 120 + .15) ? fo : null; } return Math.hypot((w.x - (fo.x + 1) * T) / 50, (w.y - (fo.y + 1) * T - 4) / 42) < 1 ? fo : null; };
 // 마우스가 가리키는 것 (누르기와 같은 순서): 포탈 · 분수 · 나무/바위 · 집 · 건물
 const hoverAt = w => (gatherAreaInRoom(me.room) ? nodeAtW(w) : me.room === DONG ? (onGate(GATE_D, w) ? GATE_D : houseAtW(w) || null) : onPortal(w) ? PORTAL : onGate(GATE_T, w) ? GATE_T : onFountain(w) || signAtW(w) || jcHit(w) || nodeAtW(w) || bldAtW(w) || null);   // 2026-11-23 안내판도
 cv.addEventListener('pointermove', e => {
@@ -24056,11 +24135,12 @@ const SETT = { t: 'snd' };
 const SET_TABS = [['snd', '🔊 소리 · 알림'], ['gfx', '🖥️ 화면 · 그래픽'], ['acc', '👤 계정']];
 $('#setBtn').onclick = () => openModal(`<h3>⚙️ 설정</h3><div class="set2" data-t="${SETT.t}"><div class="set2-tabs">${SET_TABS.map(([k, n]) => `<button type="button" data-st="${k}" aria-selected="${SETT.t === k}">${n}</button>`).join('')}</div>
   <section data-p="snd"><div class="set2-h">소리</div>${soundSetHtml()}</section>
-  <section data-p="gfx">${(d => d.includes('<label') ? `<div class="set2-h">기기</div>${d}` : '')(devSetHtml())}${gfxSetHtml()}${sizeSetHtml()}</section>
+  <section data-p="gfx">${(d => d.includes('<label') ? `<div class="set2-h">기기</div>${d}` : '')(devSetHtml())}${gfxSetHtml()}${sizeSetHtml()}${me.admin ? `<div class="set2-h">관리자</div><div class="uiset"><label class="chk"><input type="checkbox" id="winSw" ${WINTER.want ? 'checked' : ''}> <span>❄️ 마을 겨울 테마<small class="muted" style="display:block;font-weight:500">접속한 모두에게 바로 적용</small></span></label></div>` : ''}</section>
   <section data-p="acc"><div class="actions">
   ${PC_KEYS ? actBtn('keys', '⌨️ 키 설정', `공격 ${KN('atk')} · 점프 ${KN('jump')}`) : ''}${actBtn('intro', '✏️ 한 줄 소개 바꾸기')}${actBtn('pw', '🔑 비밀번호 바꾸기')}${actBtn('code', '🧾 복구 코드 새로 받기')}
   ${actBtn('blocks', '🙈 차단 목록', `${S.blocked.size}명`)}${me.admin ? actBtn('admin', '🛡️ 관리자 화면') : ''}${actBtn('out', '🚪 로그아웃')}${actBtn('reset', '⚠️ 계정 초기화', '되돌릴 수 없어요').replace('class="btn"', 'class="btn danger"')}</div><p class="muted">닉네임: <b>${esc(me.name)}</b></p></section></div><button class="close" data-close>닫기</button>`, el => { wireSizeSet(el); wireGfxSet(el);
   el.querySelectorAll('.set2 label.chk').forEach(l => { if (l.querySelector(':scope > span')) return; const sp = document.createElement('span'); [...l.childNodes].filter(n => n.nodeName !== 'INPUT').forEach(n => sp.append(n)); l.append(sp); });   /* 글자만 있는 줄도 글자 한 덩어리 + 오른쪽 스위치 */
+  el.querySelector('#winSw')?.addEventListener('change', async e => { const b = e.target, on = b.checked; b.disabled = true; try { const j = await api('/api/admin/winter', { on }); winterSet(j.on); toast(j.on ? '❄️ 겨울 테마를 켰어요' : '🌿 겨울 테마를 껐어요'); } catch (x) { b.checked = !on; toastErr(x); } b.disabled = false; });   // 2026-12-22 관리자만
   el.querySelector('.set2-tabs').addEventListener('click', e => { const b = e.target.closest?.('[data-st]'); if (!b || b.dataset.st === SETT.t) return; sfx('click'); SETT.t = b.dataset.st; el.querySelector('.set2').dataset.t = SETT.t; el.querySelectorAll('[data-st]').forEach(x => x.setAttribute('aria-selected', String(x === b))); (el.closest('.sheet') || el).scrollTop = 0; });
   el.querySelector('.actions').addEventListener('click', e => {
   const a = e.target.closest?.('[data-a]')?.dataset.a; if (!a) return;
@@ -27251,7 +27331,9 @@ function onNet(m) {
   if (m.t === 'legend' && (m.k === 'fish' || m.k === 'crop')) { LEG[m.k] = m.v;   // 2026-11-28 사용자: 전설 물고기 · 작물을 얻으면 마을 채팅에 그 그림(뱃지)과 함께
     const v = m.v || {}, F = m.k === 'fish' ? FISH_BY[v.id] : CROP_BY[v.id];
     if (F && v.nick && (F.base || 0) >= LEG_ALERT[m.k]) addChat({ sys: true, chat: true, other: true, cls: 'legend', html: `${m.k === 'fish' ? fishPic(F) : cropPic(F)}<span>🎉 <b>${esc(v.nick)}</b>님이 전설 ${m.k === 'fish' ? '물고기' : '작물'} <b>${esc(F.n)} ${m.k === 'fish' ? fmtCm(v.len) : cropW(v.g)}</b>${m.k === 'fish' ? '를 낚았어요!' : '를 수확했어요!'}</span>` }); }   // 2026-11-21 새 전설 물고기·작물 → 전광판
+  if (m.t === 'winter') winterSet(m.on);   // 2026-12-22 ❄️ 겨울 테마
   if (m.t === 'hi') {
+    if (m.winter !== undefined) winterSet(m.winter);
     legendLoad(); setPin(m.pin?.text);
     if (NET.take) { NET.take = false; api('/api/me').then(j => { took(j); me.path = []; me.moving = false; cam = { x: me.x, y: me.y }; }).catch(() => {}); }   // 다른 기기에서 하던 걸 이어받음
     Object.assign(NET, { ready: true, me: m.id, ch: m.ch, full: 0, okAt: Date.now() });   // tries는 30초 넘게 붙어 있어야 0으로 (netRetry)
@@ -27688,6 +27770,7 @@ const ADM_VIEW = {
             ${DEVB() ? '<div class="aop-row end"><button class="mini" data-x="raidend">🛑 진행 중인 레이드 끝내기</button></div>' : ''}</div></section>
         <section class="aop-sec"><h4 class="aop-h">🎉 이벤트 켜기 · 끄기</h4>
           <div class="aop-card aop-list">
+            <div class="aop-row"><span class="aop-t">❄️ 겨울 테마 ${itip('마을에 눈이 내리고 풀밭 · 건물에 눈이 쌓여요. 분수 자리에는 트리. 켜고 끄면 접속한 사람 모두 새로 고침 없이 바로 바뀌어요.')}</span><button class="aop-tg${ADM.ov?.winter ? ' on' : ''}" data-x="winter">${ADM.ov?.winter ? '켜짐' : '꺼짐'}</button></div>
             <div class="aop-row"><span class="aop-t">📺 방송 보너스 ${itip('켜는 동안 마을 모두 경험치 · 골드 2배. 방송 연결이 안 될 때나 이벤트용.')}</span><span class="aop-btns"><button class="mini" data-x="live:60">1시간</button><button class="mini" data-x="live:180">3시간</button><button class="mini" data-x="live:0">끄기</button></span></div>
             <div class="aop-row"><span class="aop-t">🎖️ 전직 할인 ${JOB_SALE.pct}% ${itip('이미 해 본 직업으로 돌아갈 때 비용 할인. 켜고 끌 때 마을에 공지가 떠요.')}</span><button class="aop-tg${jobSaleOn() ? ' on' : ''}" data-x="jobsale">${jobSaleOn() ? '켜짐' : '꺼짐'}</button></div>
             <div class="aop-row"><span class="aop-t">💰 분수 도둑 사건 ${itip('켜면 분수 잭팟이 도둑 사건(훔치기 / 정직하게 살기 → 목격자 → 감옥)으로 바뀌어요.')}</span><button class="aop-tg${ADM.ov?.heist ? ' on' : ''}" data-x="heiston">${ADM.ov?.heist ? '켜짐' : '꺼짐'}</button></div>
@@ -27707,6 +27790,7 @@ const ADM_VIEW = {
           const on = !ADM.ov?.heist; if (!(await ask(on ? '분수 잭팟이 도둑 사건으로 바뀌어요.' : '분수 잭팟이 예전처럼 바로 골드를 줘요. (진행 중인 사건은 그대로 끝까지 가요)', { title: on ? '💰 도둑 사건을 켤까요?' : '💰 도둑 사건을 끌까요?', ok: on ? '켜기' : '끄기' }))) return;
           const j = await api('/api/admin/heist', { on }); ADM.ov = { ...ADM.ov, heist: j.on }; toast(j.on ? '💰 도둑 사건을 켰어요' : '💰 도둑 사건을 껐어요'); return openAdmin('ops', true);
         }
+        if (x === 'winter') { const on = !ADM.ov?.winter, j = await api('/api/admin/winter', { on }); ADM.ov = { ...ADM.ov, winter: j.on }; winterSet(j.on); toast(j.on ? '❄️ 겨울 테마를 켰어요' : '🌿 겨울 테마를 껐어요'); return openAdmin('ops', true); }   // 2026-12-22
         if (x === 'jobsale') {   // 2026-11-24 전직 할인 이벤트
           const on = !jobSaleOn();
           if (!(await ask(on ? `전직 비용을 ${JOB_SALE.pct}% 할인해요. 끌 때까지 계속돼요.` : '전직 할인을 끝내요.', { title: on ? '🎖️ 전직 할인 이벤트를 켤까요?' : '🎖️ 전직 할인을 끝낼까요?', ok: on ? '켜기' : '끝내기' }))) return;

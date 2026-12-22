@@ -131,7 +131,8 @@ export class Town extends DurableObject {
     this.ctx.waitUntil(this.env.CHZZK?.get(this.env.CHZZK.idFromName('main')).fetch('https://chzzk/nick').catch(() => {}));   // 2026-11-20 새로 들어온 사람도 치지직 채팅이 바로 이어지게 (닉네임 기억 비움)
     const ct = now(); this.recent = this.recent.filter(x => ct - x.at < RECENT_MS);
     if (this.pin === undefined) { try { const r = await this.env.DB.prepare("SELECT v FROM settings WHERE k = 'notice'").first(); this.pin = r ? JSON.parse(r.v) : null; } catch { this.pin = null; } }
-    this.send(ws, { t: 'hi', id: a.id, ch: a.room, list: [...others.map(w => this.pub(this.info(w))), ...(this.bot ? [this.pub(this.bot)] : [])], chat: this.recent, pin: this.pin });
+    if (this.winter === undefined) { try { const r = await this.env.DB.prepare("SELECT v FROM settings WHERE k = 'winter'").first(); this.winter = !!(r && JSON.parse(r.v).on); } catch {} }   // 2026-12-22 ❄️ 겨울 테마
+    this.send(ws, { t: 'hi', winter: this.winter === undefined ? undefined : this.winter ? 1 : 0, id: a.id, ch: a.room, list: [...others.map(w => this.pub(this.info(w))), ...(this.bot ? [this.pub(this.bot)] : [])], chat: this.recent, pin: this.pin });
     this.all({ t: 'join', p: this.pub(a) }, ws);
     if (this.bot && !here && (this.bot.fr || []).includes(u.id)) this.ctx.waitUntil(this.env.BOT?.get(this.env.BOT.idFromName('main')).fetch('https://bot/arrive', { method: 'POST', body: JSON.stringify({ id: u.id, n: u.nick }) }).catch(() => {}));   // 2026-12-15 친한 사람이 마을에 오면 클로드AI가 먼저 인사 (ClaudeBot이 간격을 정함)
   }
@@ -385,6 +386,7 @@ export class Town extends DurableObject {
   // 관리자 기능 (서버 안에서만 부름)
   async admin(b) {
     if (b.act === 'notice') { this.pin = b.text ? { text: b.text, at: Date.now() } : null; this.all({ t: 'notice', text: b.text }); }
+    if (b.act === 'winter') { this.winter = !!b.on; this.all({ t: 'winter', on: b.on ? 1 : 0 }); }   // 2026-12-22 ❄️ 겨울 테마 켬/끔
     if (b.act === 'house') this.all({ t: 'house', h: b.h });   // 누가 집을 짓거나 옮김 → 그 집만 고쳐 그림
     if (b.act === 'event') this.all({ t: 'event', e: b.e });
     if (b.act === 'heist') this.all({ t: 'heist', h: b.h });   // 2026-11-26 분수 도둑 사건 알림
