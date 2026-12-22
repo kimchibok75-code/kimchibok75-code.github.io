@@ -3540,6 +3540,13 @@ a.iconbtn { color: inherit; text-decoration: none; }
 .jw-cv2 { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 6px; align-items: center; font-size: 12.5px; padding: 5px 8px; border-radius: 8px; background: #f4f6f0; margin-bottom: 4px; } .jw-cv2 span { font-weight: 700; color: var(--ink-soft); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .jw-cv2 b { font-weight: 700; white-space: nowrap; } .jw-cv2 em { font-style: normal; } .jw-cv2 i { font-style: normal; font-weight: 800; min-width: 44px; text-align: right; }
 .jw-cv2 .up { color: #1f8a4c; } .jw-cv2 .dn { color: #c8402f; } .jw-cv2 .cap { color: #a87010; } .jw-cv2 .eq { color: #8a9186; } .jw-cv2.up { background: #eaf6ee; } .jw-cv2.dn { background: #fbeeec; }
 .cf-slot.worn, .cf-cell.worn { position: relative; } .cf-slot.worn::after, .cf-cell.worn::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: rgba(220, 40, 30, .32); box-shadow: inset 0 0 0 2px rgba(200, 30, 20, .8); pointer-events: none; }
+/* 2026-12-22 ✨ 장신구 자동 장착 */
+.jw-hq { align-items: center; } .jw-hq .jw-n { margin-left: 2px; margin-right: auto; } .cf-btn.jw-auto { flex: none; min-height: 34px; padding: 5px 12px; background: #fff3c9; border-color: #d9a21b; color: #6b4a12; font-weight: 800; } .cf-btn.jw-auto:disabled { opacity: .45; }
+.aa .ask-card { width: min(460px, 100%); max-height: calc(100dvh - 24px); box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; padding: 16px 14px 14px; } .aa-b { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 7px; } .aa-b > * { flex: none; } .aa-b h5 { margin: 5px 0 0; font-size: 13.5px; } .aa-b h5 small { font-weight: 700; color: var(--ink-soft); }
+.aa-g { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .aa-o { min-width: 0; min-height: 42px; padding: 4px 3px; border: 2px solid #dfe3d8; border-radius: 10px; background: #fff; color: var(--ink); font: inherit; font-size: 12.5px; font-weight: 800; line-height: 1.2; word-break: keep-all; cursor: pointer; } .aa-o.on { border-color: #d9a21b; background: #fff3c9; } .aa-o:disabled { opacity: .35; cursor: default; }
+.aa-s { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .aa-s > div { min-width: 0; display: grid; justify-items: center; gap: 3px; padding: 5px 2px 6px; border-radius: 10px; background: #f4f6f0; } .aa-s small { font-size: 11.5px; font-weight: 700; color: var(--ink-soft); } .aa-s span { display: flex; align-items: center; gap: 3px; } .aa-s b { font-size: 12px; } .aa-s i { width: 36px; height: 36px; box-sizing: border-box; display: grid; place-items: center; border: 2px solid var(--qc); border-radius: 9px; background: #fff; font-style: normal; } .aa-s i.no { border: 2px dashed #c9cfc0; font-size: 10px; color: var(--ink-soft); } .aa-s i img { width: 28px; height: 28px; object-fit: contain; }
+.aa-r .jw-cv2 { font-size: 13px; } .aa-r .jw-cv2 i { min-width: 54px; } .aa-r .aa-pw { font-size: 14px; } .aa-r .aa-pw span { color: var(--ink); font-weight: 800; } .ask-card .aa-w { font-size: 12.5px; font-weight: 700; color: #8a5a10; } .aa .ask-btns .btn { min-height: 46px; } .aa .ask-btns .btn:disabled { opacity: .5; }
+@media (min-width: 761px) { .aa .ask-card { width: 560px; padding: 20px; gap: 14px; } .aa-g { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; } .aa-o { font-size: 13.5px; } .aa-o:not(:disabled):not(.on):hover { border-color: #e3c77a; } .aa-s { gap: 8px; } .aa-s i { width: 44px; height: 44px; } .aa-s i img { width: 34px; height: 34px; } .aa-r .jw-cv2 { font-size: 14px; } }
 .axp .ask-card { width: min(420px, calc(100vw - 24px)); max-height: 86vh; overflow-y: auto; } .axp-grid { display: grid; grid-template-columns: repeat(auto-fill, 48px); gap: 6px; } .axp-grid .cf-slot { width: 48px; height: 48px; }
 .axp-inf { display: grid; gap: 6px; padding: 10px; border-radius: 12px; background: #f6f8f2; } .axp-inf header { display: flex; gap: 8px; align-items: center; } .axp-inf header b { display: block; } .axp-inf header small { font-size: 12px; color: var(--ink-soft); } .axp-w { color: #b3261e; font-weight: 700; }
 .jw-ban.worn { background: #fdecea; color: #b3261e; font-weight: 700; }
@@ -22496,6 +22503,50 @@ function cfAccDet(it, items) {
     <dl class="jw-kv"><dt>기준 가치</dt><dd>${nf(accV(it))} G</dd><dt>제작자</dt><dd>${esc(it.data.maker || '-')}</dd><dt>출처</dt><dd>${JW_SRC(it)}</dd></dl></div>
     <footer class="jw-df">${btns}${lockB}${extB}${bragB}</footer>`;
 }
+// 2026-12-22 사용자: ✨ 자동 장착 = 옵션 고르기 → 이전 · 이후 능력치 비교 → 착용. 고른 옵션이 없는 칸은 지금 장신구 그대로
+const AAK = 'cbt-accauto';
+function accAutoPlan(ks) {   // 칸마다 고른 옵션이 가장 많이 붙은 것 (옵션마다 최대치 대비로 더함, 기간 끝난 것 빼고, 같으면 지금 낀 것 먼저)
+  const items = CRS.acc?.items || [], now = Date.now(), score = it => accOptsOf(it.data).reduce((a, o) => a + (ks.includes(o.k) ? (+o.v || 0) / ACC_OPT[o.k].max : 0), 0);
+  const jw = {}, swap = []; let acc = [];
+  for (const t of Object.keys(ACC_SLOTS)) { const N = accSlotN(me, t), cur = (me.life?.jw?.[t] || []).map(u => items.find(x => x.uuid === u)).filter(Boolean);
+    const L = items.filter(x => ACC_BY_C[x.tpl]?.slot === t && (x.state === 'bag' || cur.includes(x)) && !accWorn(x.data, now)).map(x => ({ x, s: Math.round(score(x) * 1e6), c: cur.includes(x) ? 1 : 0 })).filter(r => r.s > 0)
+      .sort((a, b) => b.s - a.s || b.c - a.c || (b.x.data.bd ? 1 : 0) - (a.x.data.bd ? 1 : 0) || accV(b.x) - accV(a.x)).slice(0, N).map(r => r.x);
+    const rest = cur.filter(x => !L.includes(x)).sort((a, b) => accWorn(a.data, now) - accWorn(b.data, now)), keep = [...L, ...rest].slice(0, N);
+    const set = [...cur.filter(x => keep.includes(x)), ...keep.filter(x => !cur.includes(x))], out = cur.filter(x => !set.includes(x));
+    set.filter(x => !cur.includes(x)).forEach((x, i) => swap.push({ t, a: out[i] || null, b: x })); jw[t] = set.map(x => x.uuid); acc.push(...set.map(x => ({ uuid: x.uuid, tpl: x.tpl, data: x.data }))); }
+  return { jw, swap, sim: { ...me, life: { ...me.life, jw }, _acc: acc } };
+}
+function accAutoRows(sim) {   // 바뀌는 능력치만: 전투력 → 전투 수치 → 생활 옵션
+  const d0 = derive(), d1 = derive(sim), rows = [], sg = v => (v > 0 ? '+' : '−');
+  const p0 = raidDps(d0), p1 = raidDps(d1); rows.push({ n: '전투력', a: nf(p0), b: nf(p1), d: Math.round(p1) - Math.round(p0), t: nf(Math.abs(Math.round(p1) - Math.round(p0))), pw: 1 });
+  for (const [n, k] of DV_ROWS(d0)) { if (k === 'critOv' || k === 'aspdP' && !(Math.abs(d1[k] - d0[k]) > .5)) continue; const d = d1[k] - d0[k], a = DV_F[k](d0[k]), b = DV_F[k](d1[k]); if (a !== b) rows.push({ n: n.replace(' ⚔️', ''), a, b, d, t: (DV_D[k] || fmtN)(Math.abs(d)) }); }
+  const s0 = capOf(me), s1 = capOf(sim); for (const O of ACC_OPTS) { if (O.group !== 'life' || O.id === 'lucky') continue; const a = s0[O.id] || 0, b = s1[O.id] || 0, d = Math.round((b - a) * 100) / 100; if (d) rows.push({ n: O.n, a: fq(a) + O.unit, b: fq(b) + O.unit, d, t: fq(Math.abs(d)) + O.unit }); }
+  return rows.map(r => `<div class="jw-cv2 ${r.d > 0 ? 'up' : r.d < 0 ? 'dn' : 'eq'}${r.pw ? ' aa-pw' : ''}"><span>${esc(r.n)}</span><b>${r.a} → <em class="${r.d > 0 ? 'up' : r.d < 0 ? 'dn' : ''}">${r.b}</em></b><i class="${r.d > 0 ? 'up' : r.d < 0 ? 'dn' : 'eq'}">${r.d ? sg(r.d) + r.t : '−'}</i></div>`).join('');
+}
+async function accAuto() {
+  if ($('.askbox.aa')) return; const items = CRS.acc?.items || [], now = Date.now(), has = new Set(items.filter(x => ['bag', 'equip'].includes(x.state) && !accWorn(x.data, now)).flatMap(x => accOptsOf(x.data).map(o => o.k)));
+  let pick = []; try { pick = JSON.parse(localStorage.getItem(AAK) || '[]').filter(k => has.has(k)); } catch {}
+  const el = document.createElement('div'); el.className = 'askbox aa'; let P = null, busy = false; const jw0 = JSON.stringify(me.life?.jw || {});
+  const chips = g => `<div class="aa-g">${ACC_OPTS.filter(o => (g === 'life' ? o.group === 'life' : o.group !== 'life')).map(o => `<button type="button" class="aa-o${pick.includes(o.id) ? ' on' : ''}" data-k="${o.id}" aria-pressed="${pick.includes(o.id)}"${has.has(o.id) ? '' : ' disabled'}>${esc(o.n)}</button>`).join('')}</div>`;
+  const draw = () => { const sc = el.querySelector('.aa-b')?.scrollTop || 0;
+    if (!P) el.innerHTML = `<div class="ask-card" role="dialog" aria-modal="true"><h4>✨ 자동 장착</h4><div class="aa-b"><p>높이고 싶은 옵션을 골라 주세요 (여러 개 가능)</p><h5>전투</h5>${chips('combat')}<h5>생활</h5>${chips('life')}</div>
+      <div class="ask-btns"><button type="button" class="btn" data-a="x">취소</button><button type="button" class="btn main" data-a="n"${pick.length ? '' : ' disabled'}>다음${pick.length ? ` (${pick.length}개 선택)` : ''}</button></div></div>`;
+    else { const nb = P.swap.filter(r => !r.b.data.bd).length;
+      el.innerHTML = `<div class="ask-card" role="dialog" aria-modal="true"><h4>정말 착용하시겠습니까?</h4><div class="aa-b"><h5>바뀌는 장신구 <small>${P.swap.length}개</small></h5><div class="aa-s">${P.swap.map(r => `<div><small>${SLOT_NM[r.t]}</small><span>${r.a ? `<i style="--qc:${QCOL[r.a.data.q]}">${accImg(r.a.tpl, 'cf-si')}</i>` : '<i class="no">빈 칸</i>'}<b>→</b><i style="--qc:${QCOL[r.b.data.q]}">${accImg(r.b.tpl, 'cf-si')}</i></span></div>`).join('')}</div>
+        <h5>능력치 <small>이전 → 이후</small></h5><div class="aa-r">${accAutoRows(P.sim)}</div></div>${nb ? `<p class="aa-w">🔒 새 장신구 ${nb}개는 착용하면 귀속돼요 (판매 불가${P.swap.some(r => !r.b.data.ex) ? ` · 사용 기간 ${WEAR.accDays}일 시작` : ''})</p>` : ''}
+        <div class="ask-btns"><button type="button" class="btn" data-a="b">옵션 다시 고르기</button><button type="button" class="btn main" data-a="go">착용하기</button></div></div>`; }
+    iconize(el); el.querySelector('.aa-b').scrollTop = sc; };
+  const close = () => { removeEventListener('keydown', key, true); el.remove(); };
+  const key = e => { e.stopImmediatePropagation(); if (e.key === 'Escape' && !busy) { e.preventDefault(); sfx('close'); close(); } };
+  el.addEventListener('click', async e => { if (busy) return; const k = e.target.closest?.('[data-k]')?.dataset.k, a = e.target.closest?.('[data-a]')?.dataset.a;
+    if (k) { pick = pick.includes(k) ? pick.filter(x => x !== k) : [...pick, k]; sfx('click'); return draw(); }
+    if (a === 'x' || e.target === el && !P) { sfx('close'); return close(); }
+    if (a === 'b') { P = null; sfx('click'); return draw(); }
+    if (a === 'n') { try { localStorage.setItem(AAK, JSON.stringify(pick)); } catch {} const Q = accAutoPlan(pick); if (!Q.swap.length) return toast('✨ 이미 고른 옵션이 가장 높은 장신구를 끼고 있어요'); P = Q; sfx('click'); draw(); el.querySelector('.aa-b').scrollTop = 0; return; }
+    if (a === 'go') { if (JSON.stringify(me.life?.jw || {}) !== jw0) { close(); toast('장착한 장신구가 바뀌었어요. 다시 눌러 주세요'); return reopen?.(); }
+      busy = true; el.querySelectorAll('button').forEach(b => { b.disabled = true; }); const j = await act('/api/acc/auto', { s: P.jw }); close(); CF.acc.sel = ''; if (j) toast(`✨ 장신구 ${j.gpUse?.on || P.swap.length}개를 착용했어요`); CRS.acc = null; return reopen?.(); } });
+  addEventListener('keydown', key, true); draw(); document.body.append(el);
+}
 // 적용 효과 전체 (팝업)
 // 2026-12-22 사용자: 곧 기간이 끝나는 장신구 = ⏳ · 프리셋에 든 장신구 = P (칸 오른쪽 위) + 정보에 어느 프리셋인지
 const ACC_SOON = 3 * WEAR_DAY, accSoon = (d, now = Date.now()) => !!d?.ex && d.ex > now && d.ex - now < ACC_SOON;
@@ -22530,7 +22581,7 @@ function cfAccBody() {
     return `<div class="jw-bf dm"><div class="jw-dmi"><b>${pick.length}개 선택</b><small>${Object.keys(back).length ? '최대 ' + Object.entries(back).map(([id, q]) => `${crName(id)} ${nf(q)}`).join(' · ') + ' (한 개씩 50%)</small><small class="jw-dmt">🔧 연장 도구 최대 ' + pick.reduce((n, x) => n + (String(x.tpl).startsWith('furn_') ? 0 : accExtDropN(x)), 0) + '개 (장신구마다 확률)' : '돌려받는 재료 없음'}</small></div><button type="button" class="cf-btn sm" data-x="adall">${L.length && L.every(x => F.ds.has(x.uuid)) ? '선택 해제' : `보이는 것 모두 (${L.length})`}</button><button type="button" class="cf-btn sm" data-x="adm">취소</button><button type="button" class="cf-btn sm main" data-x="adgo"${pick.length ? '' : ' disabled'}>🔨 분해</button></div>`; })()
     : `<div class="jw-bf"><span>${nf(bag.length)}개 표시 중</span><button type="button" class="cf-btn sm" data-x="adm"${owned.some(DM_OK) ? '' : ' disabled'}>일괄 분해</button></div>`;
   return `<div class="jw-acc${sel && !F.dm ? ' has-sel' : ''}" data-sc="aw">
-    <div class="jw-col jw-eq" data-sc="al"><div class="jw-h"><h5>장착 중</h5><span class="jw-n"><b>${nEq}</b> / ${nMax}</span></div>
+    <div class="jw-col jw-eq" data-sc="al"><div class="jw-h jw-hq"><h5>장착 중</h5><span class="jw-n"><b>${nEq}</b> / ${nMax}</span><button type="button" class="cf-btn sm jw-auto" data-x="aauto"${items.some(x => x.state === 'bag') ? '' : ' disabled'}>✨ 자동 장착</button></div>
       ${(() => { const cap = Date.now() + (ACC_EXT_MAX - 1) * WEAR_DAY, L = Object.values(eq).flat().map(u => items.find(x => x.uuid === u)).filter(x => x && (x.data.ex || 0) < cap), need = L.reduce((a, x) => a + accExtN(x), 0), xh = Math.floor(me.life?.mat?.[ACC_EXT_TOOL.id] || 0);
         return L.length ? `<button type="button" class="cf-btn sm jw-extall${xh ? '' : ' off'}" data-x="aextall">🔧 모두 +${ACC_EXT_DAYS}일 <small>도구 ${nf(need)}개 · 가진 것 ${nf(xh)}개</small></button>` : ''; })()}
       ${grp('ring')}<div class="jw-gr">${grp('neck')}${grp('ear')}${grp('brace')}</div>
@@ -22547,6 +22598,7 @@ async function cfAccAct(x) {
   if (a === 'asel') { const now = Date.now(), D = CF.acc.dc; if (D && D.u === v && now - D.t < 450) { CF.acc.dc = null; CF.acc.sel = v; return jwQuick(v); }   // 2026-12-01 사용자: 더블 클릭 = 장착 · 해제
     CF.acc.dc = { u: v, t: now }; CF.acc.sel = CF.acc.sel === v ? '' : v; CF.sc.ad = 0; return reopen?.(); }
   if (a === 'apart') { CF.acc.part = v; return reopen?.(); }
+  if (x === 'aauto') return accAuto();
   if (x === 'aextall') { const xh = Math.floor(me.life?.mat?.[ACC_EXT_TOOL.id] || 0); if (!xh) return toast('🔧 연장 도구가 없어요 · 세공소 가공에서 만들거나 분해하면 가끔 나와요');   // 2026-12-16 끼고 있는 것 모두 연장
     if (!await ask(`끼고 있는 장신구를 모두 ${ACC_EXT_DAYS}일 늘릴까요?\n기간이 짧은 것부터, 도구가 모자라면 거기까지만 해요 (가진 연장 도구 ${xh}개)`, { title: '🔧 모두 연장', ok: '모두 연장' })) return;
     const j = await act('/api/acc/extend-all', {}); if (j) { toast(`⏳ ${j.extAll.n}개 기간을 늘렸어요 · 🔧 ${j.extAll.tools}개 사용${j.extAll.short ? ` · 도구가 모자라 ${j.extAll.short}개는 못 함` : ''}`); CRS.acc = null; } return reopen?.(); }

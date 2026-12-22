@@ -236,6 +236,12 @@ export async function accPresetUseH(c, P, at, out, env, user) {
   }
   return { gpUse: { k: 'j', on: on2, off, miss: miss.length }, tx };
 }
+// 2026-12-22 사용자: ✨ 자동 장착 {s: {ring: [uuid…], neck, ear, brace}} = 프리셋 착용과 같은 처리, 하나라도 못 끼면 통째로 거절
+export async function accAutoH(c, b, at, out, env, user) {
+  const s = b.s && typeof b.s === 'object' ? b.s : {}, P = {}; for (const t of Object.keys(ACC_SLOTS)) P[t] = Array.isArray(s[t]) ? s[t].slice(0, 20) : [];
+  const n = Object.values(P).flat().length; if (!n) fail(400, '착용할 장신구가 없어요'); if (Object.keys(P).some(t => new Set(P[t].map(String)).size > accSlotN(c, t))) fail(400, '장신구 칸보다 많아요');
+  const r = await accPresetUseH(c, P, at, out, env, user); if (r.gpUse.miss) fail(400, '가방에 없는 장신구가 있어요. 다시 골라 주세요'); return r;
+}
 export function accUnequipH(c, b, at, out, env, user) {
   on(); const u = String(b.uuid || ''), A = c.life.jw || {}, t = Object.keys(A).find(k => (A[k] || []).includes(u)); if (!t) fail(400, '장착하지 않은 장신구예요');
   A[t] = A[t].filter(x => x !== u); c._acc = (c._acc || []).filter(x => x.uuid !== u);

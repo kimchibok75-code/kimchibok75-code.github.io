@@ -24,7 +24,7 @@ import { scanBad } from './filter.js';
 import { startHunt, settle, summary, keepCd } from './hunt.js';
 import { saveNotice, Town, MAX_CH, toRooms, lookRow } from './town.js';
 import { accLockH } from './craft.js';
-import { accExtendAllH, accPresetUseH, accDevFillH, lifeDevFillH, albaSettle, albaStartH, albaStopH, albaClaimH, accLoad, craftOrderH, craftCancelH, craftMoveH, craftClaimH, accSlotH, accEquipH, accUnequipH, accDismantleH, accExtendH, accTakeH, accList, craftSkipH, furnPlaceH, furnMoveH, furnRemoveH, furnSaveH, furnRefit, houseRoom, houseRoomReset, cookPrepH, cookSwapH, ldCookH, ldEatH, ldLearn, foodUseH, lureUseH } from './craft.js';   // 2026-11-25 생활 4단계 제작 · 장신구
+import { accAutoH, accExtendAllH, accPresetUseH, accDevFillH, lifeDevFillH, albaSettle, albaStartH, albaStopH, albaClaimH, accLoad, craftOrderH, craftCancelH, craftMoveH, craftClaimH, accSlotH, accEquipH, accUnequipH, accDismantleH, accExtendH, accTakeH, accList, craftSkipH, furnPlaceH, furnMoveH, furnRemoveH, furnSaveH, furnRefit, houseRoom, houseRoomReset, cookPrepH, cookSwapH, ldCookH, ldEatH, ldLearn, foodUseH, lureUseH } from './craft.js';   // 2026-11-25 생활 4단계 제작 · 장신구
 import { REC_BY as REC_BY_W } from '../../assets/js/game-craft.js';   // 2026-12-09 가구 주문 때 가방 칸 확인
 export { Town };
 import { ClaudeBot, botSetup, BOT } from './bot.js';   // 2026-12-04 🤖 클로드AI
@@ -1534,6 +1534,7 @@ const GAME = {
   '/api/craft/claim'(c, b, at, out, env, user) { return craftClaimH(c, b, at, out, env, user); },
   '/api/acc/slot'(c, b) { const r = accSlotH(c, b); spend(c, r._spend, 'accSlotG'); delete r._spend; return r; },
   '/api/acc/equip'(c, b, at, out, env, user) { return accEquipH(c, b, at, out, env, user); },
+  '/api/acc/auto'(c, b, at, out, env, user) { return accAutoH(c, b, at, out, env, user); },   // 2026-12-22 ✨ 자동 장착
   '/api/acc/unequip'(c, b, at, out, env, user) { return accUnequipH(c, b, at, out, env, user); },
   '/api/acc/dismantle'(c, b, at, out, env, user) { return accDismantleH(c, b, at, out, env, user); },
   '/api/acc/extend'(c, b, at, out, env, user) { return accExtendH(c, b, at, out, env, user); },
