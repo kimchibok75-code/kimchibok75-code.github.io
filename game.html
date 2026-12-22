@@ -6161,12 +6161,14 @@ const winterAsk = (async () => { let last = false; try { last = localStorage.get
 // 눈: 화면 좌표에 시간으로만 계산 (기억하는 것 없음). 하얀 눈밭에서도 보이게 가장자리에 옅은 하늘색
 const SNOWF = {};
 const snowDot = r => SNOWF[r] ||= (() => { const c = document.createElement('canvas'), n = c.width = c.height = 32, q = c.getContext('2d'), g = q.createRadialGradient(16, 16, 0, 16, 16, 16); g.addColorStop(0, '#fff'); g.addColorStop(r > 2.6 ? .45 : .6, 'rgba(255,255,255,.96)'); g.addColorStop(.74, 'rgba(150,182,218,.5)'); g.addColorStop(1, 'rgba(150,182,218,0)'); q.fillStyle = g; q.fillRect(0, 0, n, n); return c; })();
+// 2026-12-22 제보: 눈이 어떤 때 줄을 맞춰 정렬됨 = 황금비 수열은 속도 · 카메라 몫(k)이 더해지면 격자로 겹침 → 서로 상관없는 난수 (어느 때든 고르게 흩어짐)
+const SNOW_R = (() => { let s = 20261222; const r = () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; return Array.from({ length: 200 }, () => [r(), r(), r(), r()]); })();
 function drawSnow(now) {
-  if (!WINTER.on) return; const t = now / 1000, z = S.zoom, n = Math.round(Math.min(PHONE ? 80 : 190, W * H / 6500) * [.35, .65, 1][GFX.deco]), WW = W + 60, HH = H + 40, fr = v => v - Math.floor(v);
+  if (!WINTER.on) return; const t = now / 1000, z = S.zoom, n = Math.round(Math.min(PHONE ? 80 : 190, W * H / 6500) * [.35, .65, 1][GFX.deco]), WW = W + 60, HH = H + 40;
   ctx.save(); ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   for (let i = 0; i < n; i++) {
-    const a = fr(i * .61803 + .13), b = fr(i * .75487 + .37), c = fr(i * .56984 + .71), k = .45 + c * .55, r = 1.6 + c * c * 3.4;   // k: 가까울수록 크고 빠름
-    let x = a * WW + t * (10 + 14 * k) + Math.sin(t * (.5 + b * .7) + i) * 14 * k - cam.x * z * k, y = b * HH + t * (34 + 46 * k) - cam.y * z * k;
+    const [a, b, c, e] = SNOW_R[i], k = .45 + c * .55, r = 1.6 + c * c * 3.4;   // k: 가까울수록 크고 빠름
+    let x = a * WW + t * (10 + 14 * k) + Math.sin(t * (.5 + e * .7) + e * 40) * 14 * k - cam.x * z * k, y = b * HH + t * (34 + 46 * k) - cam.y * z * k;
     x = ((x % WW) + WW) % WW - 30; y = ((y % HH) + HH) % HH - 20;
     ctx.globalAlpha = .6 + .4 * k; const R = r * 1.5; ctx.drawImage(snowDot(Math.round(r)), x - R, y - R, R * 2, R * 2);
   }
