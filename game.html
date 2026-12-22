@@ -1946,9 +1946,11 @@ button.chip { cursor: pointer; font: inherit; font-weight: 700; }
   body.rdboss:not(.rchat) #chat, body.rdboss:not(.rchat) #feed { display: none !important; }
   body.rdboss:not(.modal-open) .rd-chat { position: fixed; right: 23px; bottom: calc(var(--padb, 130px) + 102px); z-index: 6; width: 36px; height: 36px; display: grid; place-items: center; padding: 0; border: 2px solid #1f2a3a; border-radius: 50%; background: rgba(251, 252, 247, .94); box-shadow: 0 2px 0 #1f2a3a; font-size: 16px; line-height: 1; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
   .rd-chat::before { content: ''; position: absolute; inset: -6px; border-radius: 50%; }   /* 보이는 건 작게, 누르는 자리는 48px 그대로 */
+  body.rdboss:not(.raid-man) .rd-chat { bottom: calc(var(--padb, 130px) + 16px) !important; }   /* 자동 전투 = 점프 · 공격이 없으니 그 자리로 */
+  body.rdboss #zoomPct { display: none !important; }
   body.rdboss.rchat .rd-chat { background: #ffd34d; }
 }
-@media (max-width: 760px) { body.rdboss:not(.modal-open) .rd-chat { right: 25px; bottom: calc(var(--padb, 130px) + 130px); } body.rdboss:not(.rchat) { --dock-h: 0px; } body.rdboss:not(.rchat) .panel { box-shadow: 0 -4px 18px rgba(31, 42, 58, .15), 0 40px 0 var(--paper); } body.rdboss.chat-open .rd-chat { display: none !important; } body.rdboss #zoomPct { display: none !important; } }
+@media (max-width: 760px) { body.rdboss:not(.modal-open) .rd-chat { right: 25px; bottom: calc(var(--padb, 130px) + 130px); } body.rdboss:not(.rchat) { --dock-h: 0px; } body.rdboss:not(.rchat) .panel { box-shadow: 0 -4px 18px rgba(31, 42, 58, .15), 0 40px 0 var(--paper); } body.rdboss.chat-open .rd-chat { display: none !important; } }
 /* 2026-11-28 사용자: 태블릿 · 휴대폰 점프 레이스는 이동 · 점프 버튼과 왼쪽 위 나가기만 */
 .jp-out { display: none; }
 @media (hover: none), (pointer: coarse) {
@@ -3022,7 +3024,7 @@ body.bingoing .raidbox { width: min(220px, calc(40% - 12px)); }
 }
 .raidbox { position: absolute; top: 62px; left: 12px; width: min(250px, calc(58% - 12px)); background: rgba(38,24,24,.94); color: #fff; border: 2px solid var(--ink); border-radius: 14px; padding: 8px 12px; z-index: 6; box-shadow: var(--shadow); }
 .raidbox .rb-auto { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 800; cursor: pointer; } .raidbox .rb-auto[hidden] { display: none; } .raidbox .rb-auto input { width: 16px; height: 16px; margin: 0; }   /* 2026-11-26 레이드 자동 전투 체크 */
-body.hunt-auto #actPad :is(#apJump, #apAtk), body.rdboss:not(.raid-man) #actPad #apAtk { display: none !important; }   /* 2026-12-22 사용자: 자동 전투 중엔 가로 휴대폰 · 태블릿에서도 공격 버튼 숨김 */
+body.hunt-auto #actPad :is(#apJump, #apAtk), body.rdboss:not(.raid-man) #actPad :is(#apJump, #apAtk) { display: none !important; }   /* 2026-12-22 사용자: 자동 전투 중엔 가로 휴대폰 · 태블릿에서도 공격 버튼 숨김 */
 body.raid-man .actpad .ap-atk { display: grid !important; }   /* 2026-11-26 레이드 수동 전투면 휴대폰 공격 버튼 보임 */
 .raidbox .rb-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 8px; font-size: calc(14px * var(--fs)); }
 .raidbox .rb-top b { margin-right: auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .raidbox .rb-top > * { flex-shrink: 0; } .raidbox .rb-top > b { flex-shrink: 1; }   /* 2026-12-04 좁아져도 글자가 세로로 쪼개지지 않게 (제목만 …으로) */
