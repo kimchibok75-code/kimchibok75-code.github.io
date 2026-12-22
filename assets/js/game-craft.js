@@ -170,10 +170,10 @@ export const albaMore = (c, r, used = {}, fee = 0) => Math.max(0, Math.min(...Ob
 //   저장 life.alba.restaurant = { prep: { f: [등급…], c: [등급…] }, at, n: 손질한 수(받기 전), acc: { 식재료: 개수 }, on, why }
 //   싼 것부터 (값 p 작은 순). 창고 · 가방 밖 것은 안 씀. 받을 때 식재료로
 export const PREP_ALBA = { sec: 10, grades: ['normal', 'rare', 'legend'] };
-// 🔁 2026-12-22 사용자: 레스토랑 재료 교환 (옆 식당) — swapN(줄 것, 받을 것) = 받을 것 1개에 드는 개수. 희귀 생선살로는 무엇이든 1:1, 희귀를 받을 땐 생선살 5 · 작물 10, 나머지는 3
-//   어떤 순서로 돌려 바꿔도 처음보다 늘지 않게 (숫자를 바꿀 때 이것만 지킬 것)
-export const SWAP = { ids: ['fish_common', 'fish_rare', 'vegetable', 'fruit', 'grain'], max: 99999 };
-export const swapN = (a, b) => (a === b || !SWAP.ids.includes(a) || !SWAP.ids.includes(b) ? 0 : a === 'fish_rare' ? 1 : b === 'fish_rare' ? (a === 'fish_common' ? 5 : 10) : 3);
+// 🔁 2026-12-22 사용자: 레스토랑 재료 교환 (옆 식당) — 생선살은 생선살끼리, 작물은 작물끼리만. swapN(줄 것, 받을 것) = 받을 것 1개에 드는 개수 (0 = 못 바꿈)
+//   일반 생선살 5 → 희귀 1 · 희귀 1 → 일반 1 · 채소 · 과일 · 곡물끼리 3 → 1. 돌려 바꿔도 처음보다 늘지 않게
+export const SWAP = { ids: ['fish_common', 'fish_rare', 'vegetable', 'fruit', 'grain'], fish: ['fish_common', 'fish_rare'], max: 99999 };
+export const swapN = (a, b) => (a === b || !SWAP.ids.includes(a) || !SWAP.ids.includes(b) || SWAP.fish.includes(a) !== SWAP.fish.includes(b) ? 0 : a === 'fish_rare' ? 1 : a === 'fish_common' ? 5 : 3);
 export const PREP_BOOT = { id: 'f15', P: { to: 'drop_plain', n: 1 } };   // 2026-12-14 낡은 장화 분해 = 야생 가죽 1 (낚시점 분해와 같음)
 export const prepAlbaList = (c, g) => {
   const L = c?.life || {}, out = [], gf = new Set(g?.f || []), gc = new Set(g?.c || []);
