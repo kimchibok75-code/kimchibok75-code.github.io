@@ -27,6 +27,17 @@ export async function guildHistory(env) {
   return { history: results.map(orderTitle), now: Date.now() };
 }
 
+// 2026-12-23 사용자: 지난 의뢰 다시 올리기 (내가 올렸던 의뢰 최근 10개, 품목 · 수량 · 보상이 같으면 하나로)
+export async function guildPast(env, user) {
+  const { results } = await env.DB.prepare('SELECT id, item, qty, gold, title, state, created FROM guild_orders WHERE owner = ? ORDER BY created DESC LIMIT 60').bind(user.id).all();
+  const seen = new Set();
+  return { past: results.filter(o => {
+    const key = o.item + '|' + o.qty + '|' + o.gold;
+    if (seen.has(key) || !(guildItem(o.item) || gsParse(o.item))) return false;
+    return seen.add(key);
+  }).slice(0, 10).map(orderTitle) };
+}
+
 export async function guildBoard(env, user, at, page) {
   const DB = env.DB, uid = user.id;
   const offset = Math.max(0, Math.min(1000, Math.floor(Number(page) || 0))) * PAGE_SIZE;

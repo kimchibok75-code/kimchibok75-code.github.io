@@ -13,7 +13,7 @@ import { isSolid, NODES, gatherNode, BACK, tileAt, WATER, waterIn, seaAt, shadow
 import { canHouseD } from '../../assets/js/game-dong.js';
 import { TOWER, towerFix, towerSpec, towerPicks, towerDerive, towerRew, towerSeason, towerTkList, TOWER_TK_SHARD, towerPet, TOWER_ITEMS, TOWER_RTK, towerRtkN } from '../../assets/js/game-tower-rules.js';   // 2026-12-13 🗼 무한의 탑 실제 전투
 import { marketResaleReview } from './market-review.js';
-import { guildBoard, guildAction, guildHistory, guildNotice, guildPrice } from './guild.js';
+import { guildBoard, guildAction, guildHistory, guildPast, guildNotice, guildPrice } from './guild.js';
 import { mkListH, mkCancelH, mkRepriceH, mkBuyH, mkClaimH, mkDevItemH, mkBrowse, mkMine, mkStats, mkRecentTrades, mkRecentUnitPrice, mkTick, mkSettings, mkSettingsSave, mkRestoreBlock, MK_GUARD_MSG, mkBrowseReset } from './market.js';   // 2026-11-25 경매장 (생활 3단계)
 import { lootBoxRoll, procBoxRoll, matAdd, gatherSec, lifeState, matQty, MAT_BY, LIFE_ON, LIFE_XP_EACH, lifeGain, lifeGainAll, lifeMigrate, craftRetro, gatherRare, luckyRare, rollPearl, rollFiber, saverRare, TOOL_KIND, toolNext, toolPay, LSK_PARTS, LSKINS, lskKey, lskOwn, lskRoll, lskAchClaim, lskTrade, lskGrant, lskTrack, lskMissionClaim, LIFE2 as LIFE2S, LIFE_SK, LXP_MAX, m2Loot, m2LootCalc, lifeLv, gatherAreaReq, proOk, proTxt } from '../../assets/js/game-life.js';   // 2026-11-25 생활 레벨
 const LM_GEM = new Set(['gold_ore', 'quartz', 'amethyst', 'ruby', 'sapphire', 'emerald', 'diamond']);   // 2026-11-25 이집트 미션: 금광석 · 보석 채집
@@ -302,6 +302,7 @@ async function route(req, env, url, timing, ctx) {
   if (m === 'GET' && p === '/api/tower/rank') return json(await towerRank(env, s.user, url.searchParams.get('w') === 'last'));   // 2026-12-20 무한의 탑 주간 랭킹
   if (m === 'GET' && p === '/api/market' && /^(localhost|127\.0\.0\.1)$/.test(url.hostname)) await mkTick(env, Date.now()).catch(() => {});   // 2026-11-25 테스트 서버는 크론이 안 돌아서 경매장을 열 때 대신 (차례마다 한 번)
   if (m === 'GET' && p === '/api/guild/history') return json(await guildHistory(env));
+  if (m === 'GET' && p === '/api/guild/past') return json(await guildPast(env, s.user));   // 2026-12-23 지난 의뢰 다시 올리기
   if (m === 'GET' && p === '/api/guild/price') return json(await guildPrice(env, url.searchParams.get('item')));   // 2026-12-06 최근 10건 개당 평균가
   if (m === 'GET' && p === '/api/guild/notice') return json(await guildNotice(env, s.user));
   if (m === 'GET' && p === '/api/guild') return json(await guildBoard(env, s.user, now(), url.searchParams.get('page')));

@@ -4320,7 +4320,7 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
 .guild-sheet > .bs-head { min-height:var(--guild-control); padding-right:calc(2 * var(--guild-control) + 2 * var(--guild-control-gap)); }
 .guild-sheet { display:flex; flex-direction:column; flex:1; min-height:0; }
 .guild-sheet > :not(.bs-body) { flex-shrink:0; }
-.guild-sheet > .bs-body { flex:1; min-height:0; overflow-y:auto; align-content:start; padding:0 3px 4px; overscroll-behavior:contain; scrollbar-gutter:stable; }
+.guild-sheet > .bs-body { flex:1; min-height:0; overflow-y:auto; align-content:start; padding:0 8px 4px 3px; overscroll-behavior:contain; scrollbar-gutter:stable; }
 .guild-sheet > .bs-help > div { max-height:min(130px, 18dvh); overflow-y:auto; }
 .guild-form .guild-field { grid-column:1/-1; }
 .guild-form .guild-avg { grid-column:1/-1; display:grid; gap:4px; padding:10px 12px; border-radius:12px; background:#fff8e6; border:1px solid #f0d79a; }   /* 2026-12-06 최근 10건 평균가 */
@@ -4330,6 +4330,13 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
 .guild-avg .ga-wait { font-size:12.5px; color:var(--ink-soft); }
 .guild-sheet .guild-avg .ga-fill { min-height:34px; margin-top:2px; font-size:12.5px; justify-self:start; padding:4px 12px; }
 .gs-ic { display: inline-grid; place-items: center; font-size: 26px; } .gs-fields { display: grid; gap: 6px; margin: 6px 0; } .gs-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .gs-note { color: var(--ink-2, #667); font-size: calc(12px * var(--fs)); } .gs-pick { width: 100%; } .gs-pick.on { outline: 2px solid #3fb4ff; background: #eaf6ff; } .gs-ck { margin-left: auto; font-size: 18px; } .gs-pick small { display: block; }   /* 2026-12-03 주문 제작 의뢰 */
+.guild-past { margin-bottom:12px; border:1px solid #d9e4d9; border-radius:10px; background:#fff; }
+.guild-past .guild-past-t { display:flex; justify-content:space-between; align-items:center; width:100%; min-height:44px; padding:8px 12px; border:0; border-radius:9px; box-shadow:none; background:#f3f8f3; text-align:left; }
+.guild-past-t b { color:#2f7d52; } .guild-past-t i { font-style:normal; font-size:11px; }
+.guild-past-r { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:10px; align-items:center; padding:9px 12px; border-top:1px solid #e6ede6; }
+.guild-past-r strong, .guild-past-r small, .guild-past-r b { display:block; overflow-wrap:anywhere; }
+.guild-past-r strong { font-size:14px; } .guild-past-r small { color:#6d7a72; font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .guild-past-r div > b { color:#b9770e; font-size:13px; }
+.guild-past-r .btn { min-height:40px; padding:6px 10px; font-size:13px; white-space:nowrap; }
 .guild-picker { display:grid; gap:10px; }
 .guild-picker-head { display:flex; justify-content:space-between; align-items:center; gap:8px; }
 .guild-picker h4,.guild-picker h5 { margin:0; }
@@ -18827,11 +18834,22 @@ function guildPostForm(item) {
     '<label>총 보상 (G)<input name="gold" type="number" inputmode="numeric" required min="1" max="' + GUILD_MAX_GOLD + '" placeholder="전체 수량에 지급할 골드"></label>' +
     '<button type="submit" class="btn main">골드 맡기고 의뢰 등록</button></form>';
 }
+// 2026-12-23 사용자: 지난 의뢰 다시 올리기 (서버 /api/guild/past, 최근 10개)
+const guildPastHtml = (list, open) => !list?.length ? '' : '<section class="guild-past"><button type="button" class="btn guild-past-t" data-x="past-toggle" aria-expanded="' + open + '"><span>🔁 지난 의뢰 다시 올리기 <b>' + list.length + '</b></span><i aria-hidden="true">' + (open ? '▲' : '▼') + '</i></button>' +
+  (open ? '<div class="guild-past-l">' + list.map((o, i) => '<div class="guild-past-r">' + gdIcon(o.item, 'guild-icon') + '<div><strong>' + esc(gName(o.item)) + ' × ' + fmtN(o.qty) + '</strong><small>' + esc(o.title) + '</small><b>' + fmtN(o.gold) + ' G</b></div>' +
+    '<button type="button" class="btn main" data-x="past-again" data-i="' + i + '">다시 올리기</button></div>').join('') + '</div>' : '') + '</section>';
 function openGuild(b) {
   if (!me.admin && !proOk(me)) return proLockSheet(b);   // 2026-12-13 퀵 메뉴로 와도
   let data = null, loading = false, error = false, draft = null, page = 0, picking = false;
   let lastTab = '', returnToChoice = false;
   let history = null, historyBusy = false, historyError = false, reward = null, gsSub = null;   // gsSub = 주문 제작 제출 고르기 {order, sel: Set}
+  let past = null, pastBusy = false, pastOpen = false;
+  const loadPast = async () => {
+    if (pastBusy) return;
+    pastBusy = true;
+    try { past = (await api('/api/guild/past')).past; } catch { past = []; }
+    finally { pastBusy = false; if (current() && S.btab.guild === 'post' && !picking && past.length) render(); }
+  };
   const loadHistory = async () => {
     if (historyBusy) return;
     historyBusy = true;
@@ -18887,7 +18905,7 @@ function openGuild(b) {
       ? '<section class="guild-picker"><div class="guild-picker-head"><h4>의뢰 품목 고르기</h4><button type="button" class="btn" data-x="close-picker">돌아가기</button></div>' +
         '<label class="guild-picker-search">품목 검색<input type="search" placeholder="이름으로 검색"></label>' + guildPickerChips() +
         '<div class="guild-picker-results">' + guildPickerItems('', selected) + '</div></section>'
-      : guildPostForm(selected))
+      : guildPastHtml(past, pastOpen) + guildPostForm(selected))
       : (tab === 'history' ? historyError : error) ? '<p role="status">의뢰를 불러오지 못했어요.</p>'
       : !records ? '<p role="status">의뢰를 불러오는 중이에요.</p>'
       : '<div class="guild-list' + (tab === 'board' && records.length ? ' guild-board' : '') + '">' + (records.length
@@ -18927,7 +18945,7 @@ function openGuild(b) {
               const j = await act('/api/guild/' + action, { id: order.id, gold });
               if (!j?.guild) return;
               toast(GUILD_DONE[action]);
-              reward = null;
+              reward = null; past = null;
               if (current()) await load();
             } finally { submit.disabled = wire.busy = false; }
           });
@@ -18967,7 +18985,7 @@ function openGuild(b) {
             })) return;
             const j = await act('/api/guild/post', { id, item: values.item, qty: +values.qty, gold: +values.gold, title: values.title });
             if (!j?.guild) return;
-            draft = null;
+            draft = null; past = null;
             S.btab.guild = 'mine';
             toast(GUILD_DONE.post);
             if (current()) { render(); await load(); }
@@ -18987,6 +19005,14 @@ function openGuild(b) {
       if (action === 'np-buy') { const id = button.dataset.id, n = +button.dataset.n || 1, S = GUILD_NPC.shop.find(x => x.id === id); if (!S) return;
         if (!await ask(npNm(id) + ' ' + fmtN(n) + '개를 받을까요?\n납품 포인트 −' + fmtN(S.cost * n) + '점', { title: '🛒 포인트 교환', ok: '교환하기' })) return;
         const j = await act('/api/guild/npc/buy', { id, n }); if (!j?.npcBuy) return; NPB[id] = 1; sfx('coin'); toast('🎁 ' + npNm(id) + ' ' + fmtN(n) + '개를 받았어요' + (j.npcBuy.left ? ' (이번 주 ' + fmtN(j.npcBuy.left) + '개 더)' : ' (이번 주 끝)')); return render(); }
+      if (action === 'past-toggle') { pastOpen = !pastOpen; return render(); }
+      if (action === 'past-again') {
+        const o = past?.[+button.dataset.i]; if (!o) return;
+        if (!await ask(gName(o.item) + ' × ' + fmtN(o.qty) + '\n총 보상 ' + fmtN(o.gold) + ' G를 길드에 맡겨요.', { title: '🔁 똑같이 다시 올릴까요?', ok: '다시 올리기' })) return;
+        o.nid ||= crypto.randomUUID();   // 응답을 못 받고 다시 눌러도 두 번 안 올라가게
+        const j = await act('/api/guild/post', { id: o.nid, item: o.item, qty: o.qty, gold: o.gold, title: o.title }); if (!j?.guild) return;
+        past = null; S.btab.guild = 'mine'; toast(GUILD_DONE.post); if (current()) { render(); await load(); } return;
+      }
       if (action === 'show-mine') { S.btab.guild = 'mine'; return render(); }
       if (action === 'gs-open') { const order = records.find(x => x.id === button.dataset.order); if (!order) return; gsSub = { order, sel: new Set() }; if (gsInv(gsParse(order.item))) await gInvLoad(true); render(); sheet.querySelector('.bs-body').scrollTop = 0; return; }   // 2026-12-03 주문 제작 제출
       if (action === 'gs-back') { gsSub = null; return render(); }
@@ -19043,6 +19069,7 @@ function openGuild(b) {
       if (current()) await load();
     }, keep !== false);
     if (tab === 'history' && !history && !historyBusy && !historyError) void loadHistory();
+    if (tab === 'post' && !past) void loadPast();
   };
   guildNotice.sync = () => {
     if (current() && !reward && S.btab.guild !== 'post') {
