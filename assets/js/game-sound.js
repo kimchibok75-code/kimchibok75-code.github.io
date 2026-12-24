@@ -229,6 +229,9 @@ const SONGS = {
   'hunt-snow': { bpm: 92, root: 64, prog: [[0, 3, 7], [-4, 0, 3], [-7, -3, 0], [-2, 2, 5]], scale: [0, 2, 3, 7, 9, 12, 14, 15], lead: 'triangle', rest: .42, bass: 'sine', pad: .055, seed: 33, drum: 1 },   // 설원: 높고 차가운 종소리, 느릿하게
   'hunt-clock': { bpm: 120, root: 55, prog: [[0, 4, 7], [7, 11, 14], [9, 12, 16], [5, 9, 12]], scale: [0, 2, 4, 5, 7, 9, 11, 12], lead: 'square', rest: .12, bass: 'triangle', pad: .03, seed: 45, drum: 2 },   // 성채: 째깍째깍 촘촘한 박자, 밝은 장조
   'hunt-library': { bpm: 80, root: 52, prog: [[0, 3, 7], [-4, 0, 3], [-1, 2, 5], [0, 3, 7]], scale: [0, 2, 3, 5, 7, 8, 11, 12], lead: 'triangle', rest: .45, bass: 'sine', pad: .065, seed: 57, drum: 0 },   // 마도서관: 신비로운 화성 단음계, 북 없이 잔잔하게
+  // 2026-12-24 사용자: 미로 = 미스테리하게 (mys: 낮게 깔리는 소리 + 메아리치는 오르골 + 째깍 + 심장 소리). 크리스마스엔 어긋난 단조 징글벨 + 썰매 방울
+  maze: { mys: 1, bpm: 76, root: 57, prog: [[0, 3, 7], [-4, 0, 3], [-1, 2, 5], [1, 5, 8]], scale: [0, 2, 3, 7, 8, 11, 12, 15], lead: 'triangle', rest: .62, seed: 73 },
+  'maze-xmas': { mys: 1, xmas: 1, bpm: 88, root: 57, prog: [[0, 3, 7], [-4, 0, 3], [-1, 2, 5], [1, 5, 8]], scale: [0, 2, 3, 7, 8, 11, 12, 15], lead: 'triangle', rest: .74, seed: 91 },
   raid: { bpm: 136, root: 50, prog: [[0, 3, 7], [1, 5, 8], [0, 3, 7], [-2, 2, 5]], scale: [0, 1, 3, 5, 7, 8, 12, 13], lead: 'sawtooth', rest: .25, bass: 'sawtooth', pad: .025, seed: 11, drum: 2 },
 };
 const M = { mode: null, want: null, timer: null, next: 0, step: 0 };
@@ -239,12 +242,28 @@ function noteAt(song, bar, i) {   // 정해진 규칙으로 멜로디를 만듦 
   const ch = song.prog[Math.floor(bar / 2) % song.prog.length];
   return song.root + 12 + (i % 4 === 0 ? ch[Math.floor(r() * 3)] : song.scale[Math.floor(r() * song.scale.length)]);
 }
+// 미로 노래 한 박 (8분음표). box = 오르골 (메아리 두 번)
+const MZ_JB = { 0: [3, 3, 3, null, 3, 3, 3, null], 1: [3, 7, 0, 2, 3, null, null, null], 2: [5, 5, 5, 5, 5, 3, 3, 3], 3: [2, 2, 0, 2, 11, null, 7, null] };   // 징글벨(1857)을 단조로
+function mysBeat(s, at, bar, i, ch, e) {
+  const box = (n, v, t = 1.5) => { for (const [d, k] of [[0, 1], [e * 1.5, .42], [e * 3, .18]]) { tone({ at: at + d, type: 'sine', f: N(n), t, v: v * k, a: .004 }, bgmBus); tone({ at: at + d, type: 'sine', f: N(n) * 2.76, t: t * .3, v: v * k * .22, a: .002 }, bgmBus); } };
+  if (i === 0 && bar % 2 === 0) for (const [d, v] of [[-24, .16], [-17, .07], [-12, .05]]) tone({ at, type: d === -12 ? 'triangle' : 'sine', f: N(s.root + ch[0] + d), t: e * 17, v, a: 1.1, lp: 420, det: d === -12 ? 9 : 0 }, bgmBus);   // 낮게 깔리는 소리
+  if (i === 0) for (const c of ch) tone({ at, type: 'sine', f: N(s.root + c) * (1 + (c - ch[0]) * .0004), t: e * 9, v: .032, a: .7 }, bgmBus);
+  const jb = s.xmas && bar % 8 < 4 ? MZ_JB[bar % 8][i] : undefined;
+  if (jb != null) box(s.root + 12 + jb, .1, 1.2);
+  else if (jb === undefined) { const n = noteAt(s, bar, i); if (n != null) box(n + 12, i % 4 ? .06 : .085); }
+  if (bar % 8 === 7 && i === 2) { box(s.root + 18, .09, 2.4); box(s.root + 24, .05, 2.4); }   // 어긋난 종 (트라이톤)
+  if (bar % 4 === 3 && i === 4) tone({ at, type: 'sine', f: N(s.root + 19), f2: N(s.root + 18), t: e * 4, v: .035, a: .5 }, bgmBus);   // 스르륵 내려가는 소리
+  if (i % 2 === 0) noise({ at, ft: 'bandpass', f: i % 4 ? 2600 : 3400, q: 6, t: .03, v: .05 }, bgmBus);   // 째깍
+  if (bar % 2 && (i === 0 || i === 1)) tone({ at, f: 62, f2: 38, t: .2, v: i ? .13 : .2 }, bgmBus);   // 심장
+  if (s.xmas && i % 2 === 0) for (const d of [0, .045]) noise({ at: at + d, ft: 'highpass', f: 8200, t: .06, v: i % 4 ? .02 : .034 }, bgmBus);   // 썰매 방울
+}
 function schedule() {
   const s = SONGS[M.mode]; if (!s || !A) return;
   const eighth = 60 / s.bpm / 2;
   while (M.next < A.currentTime + .4) {
     const at = M.next - A.currentTime, bar = Math.floor(M.step / 8), i = M.step % 8, ch = s.prog[Math.floor(bar / 2) % s.prog.length];
     const o = { at: Math.max(0, at) };
+    if (s.mys) { mysBeat(s, o.at, bar, i, ch, eighth); M.next += eighth; M.step++; continue; }
     // 멜로디
     const n = noteAt(s, bar, i); if (n != null) tone({ ...o, type: s.lead, f: N(n), t: eighth * 1.6, v: s.lead === 'triangle' ? .09 : .035, lp: 2600, a: .01 }, bgmBus);
     // 베이스 (1·3박)

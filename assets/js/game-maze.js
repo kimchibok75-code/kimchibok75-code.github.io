@@ -1,6 +1,7 @@
 // 치복 온라인 🌀 미로 (가칭) — 2026-12-22 사용자 기획. 화면(game.html) · 서버(game-worker/src/maze.js)가 같이 씀
 // - 관리자만 열고 참가 (공개 전). 모집이 끝나면 아주 큰 미로에 다 같이 들어감 (가운데 시작)
-// - 2026-12-22 사용자: 맵 크기 3단계(5명 · 10명 · 15명 기준, mzSize) · 보물 상자 = 참가 인원 × 3 · 탈출구는 처음엔 없고 5분이 지나거나 상자를 절반 넘게 열면 맵 아무 데나 생김 → 직접 가서 봐야 발견
+// - 2026-12-22 사용자: 맵 크기 3단계(5명 · 10명 · 15명 기준, mzSize) · 보물 상자 = 참가 인원 × 3 · 탈출구는 처음엔 없고 5분이 지나거나 상자를 절반 넘게 열면 맵 아무 데나 생김 → 생기는 순간 모두에게 방향 화살표 (2026-12-24 사용자)
+// - 2026-12-24 사용자: 점프 (쿨타임 10초, 벽 한 겹을 넘을 수 있음. 떠 있는 동안은 골렘에게도 안 닿음) · 크리스마스(12/25~27)엔 산타 공장 테마 + 광기의 루돌프 (화면만 다름, 규칙은 같음)
 // - 보물 상자 = 참가 인원 × MAZE.chestK. 하나 열 때마다 미로를 지키는 골렘이 하나 나와 가장 가까운 사람을 쫓음
 // - 골렘 속도 = 사람 × MAZE.gk[탈출한 사람 수] (0.4 → 0.8). 닿으면 터짐 (방어막이 있으면 골렘이 사라지고 방어막도 없어짐)
 // - 죽으면 그 자리에 가진 보상을 모두 떨어뜨림 → 지나가는 사람이 다 주움. 탈출구로 나가면 가진 보상을 그대로 받음
@@ -12,7 +13,7 @@ export const MAZE = {
   gEvery: 2,                    // 상자 이 개수마다 골렘 하나
   pr: 12, gR: 28, chestR: 46, pileR: 40, exitR: 30,   // 몸 반지름 · 골렘에 닿는 거리 · 상자 여는 거리 · 떨어진 보상 줍는 거리 · 탈출구
   light: 5,                     // 밝게 보이는 거리 (칸, 벽을 따라)
-  found: 6,                     // 탈출구를 이만큼(칸) 가까이서 보면 모두에게 방향 화살표
+  jump: { cd: 10, dur: .65, sp: 1.2, h: 44 },   // 점프: 쿨타임(초) · 떠 있는 시간(초) · 공중 속도 배율 (약 148px = 벽 한 겹만) · 높이(px)
   gSpawn: 12,                   // 골렘은 살아 있는 사람에게서 이 칸보다 먼 곳에 나옴
   loops: .09,                   // 막다른 길을 줄이려고 더 뚫는 벽 비율 (골렘을 따돌릴 길)
   coin: { base: 10, item: 5, golem: 20 },
@@ -43,6 +44,15 @@ export function mazeMap(seed, C = MAZE.cells) {
 export const mzWall = (M, tx, ty) => tx < 0 || ty < 0 || tx >= M.w || ty >= M.h || M.g[ty * M.w + tx] === 1;
 // 몸(반지름 r px)이 벽에 걸리는지
 export function mzHit(M, x, y, r = MAZE.pr) { const T = MAZE.T; for (const [ox, oy] of [[-r, -r], [r, -r], [-r, r], [r, r]]) if (mzWall(M, Math.floor((x + ox) / T), Math.floor((y + oy) / T))) return true; return false; }
+// 점프: 맵 바깥 벽은 못 넘음 (맨 바깥 한 줄 안쪽까지만)
+export const mzInside = (M, x, y, r = MAZE.pr) => x >= MAZE.T + r && y >= MAZE.T + r && x <= (M.w - 1) * MAZE.T - r && y <= (M.h - 1) * MAZE.T - r;
+// 벽 위에 내리게 되면 가장 가까운 길 (dx, dy = 가던 쪽이면 조금 더 가깝게 침)
+export function mzLand(M, x, y, dx = 0, dy = 0) {
+  const T = MAZE.T, r = MAZE.pr + .5, tx = Math.floor(x / T), ty = Math.floor(y / T); let best = null, bv = 1e9;
+  for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) { if (mzWall(M, tx + i, ty + j)) continue;
+    const px = Math.min((tx + i + 1) * T - r, Math.max((tx + i) * T + r, x)), py = Math.min((ty + j + 1) * T - r, Math.max((ty + j) * T + r, y)), v = Math.hypot(px - x, py - y) - .5 * ((px - x) * dx + (py - y) * dy); if (v < bv) { bv = v; best = [px, py]; } }
+  return best || [x, y];
+}
 // 보물 상자 자리: 칸 가운데, 시작에서 6칸(타일 12) 넘게 · 서로 3칸 넘게 떨어짐
 export function mazeChests(M, n, seed) {
   const R = mzRng(seed ^ 0x5bd1e995), out = [], s = M.start; let tries = 0;
