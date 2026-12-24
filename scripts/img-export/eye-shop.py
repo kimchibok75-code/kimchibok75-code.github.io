@@ -17,4 +17,4 @@ for n, (x0, y0, x1, y1), cx, py, u in S:
     pm = np.asarray(q).astype(np.float32); pm[:, :, :3] *= pm[:, :, 3:] / 255; f = [Image.fromarray(pm[:, :, i]).resize((round(w * K), round(h * K)), Image.LANCZOS) for i in range(4)]   # 가장자리에 흰 테가 안 생기게 미리 곱해서 줄임
     r = np.dstack([np.asarray(c) for c in f]); al = np.clip(r[:, :, 3:], 0, 255); r[:, :, :3] = np.where(al > 1, r[:, :, :3] * 255 / np.maximum(al, 1), 0); r[:, :, 3:] = al
     Image.fromarray(r.clip(0, 255).astype(np.uint8), 'RGBA').save(os.path.join('assets', 'img', 'town', n + '-eyes.webp'), 'WEBP', quality=93, method=6)
-    print(f"{n}: [{(bx[0] + x0 - cx) / u:.2f}, {(bx[1] + y0 - py) / u - 29:.2f}, {w:.2f}, {h:.2f}]")
+    print(f"{n}: [{(bx[0] + x0 - cx) / u:.2f}, {(bx[1] + y0 - py) / u - 27:.2f}, {w:.2f}, {h:.2f}]")
