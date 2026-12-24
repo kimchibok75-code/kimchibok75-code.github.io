@@ -8,7 +8,7 @@
 // - 테스트 서버에서 열면 가상 참가자(P.bot)가 들어와 여기서 같이 움직임 (상자 → 탈출구, 없으면 돌아다님)
 // - 보상은 끝난 뒤 각자 /api/maze/claim (여기서는 가진 보상 · 없앤 골렘 · 탈출했는지만 기억)
 import { DurableObject } from 'cloudflare:workers';
-import { MAZE, mzSize, mazeMap, mazeChests, mzWall, mzDist, mzGk, mzLootRoll, mzCoin, mzExitSpot, mzInside, mzRoute, mzRudK } from '../../assets/js/game-maze.js';
+import { MAZE, mzSize, mazeMap, mazeChests, mzWall, mzDist, mzGk, mzLootRoll, mzCoin, mzExitSpot, mzInside, mzRoute } from '../../assets/js/game-maze.js';
 import { MINI_ADM_REC, evLgRoll } from '../../assets/js/game-rules.js';
 
 const now = () => Date.now();
@@ -87,7 +87,7 @@ export class Maze extends DurableObject {
   gt(P, M) { const [x, y] = this.gp(P, M); return [tc(x), tc(y)]; }
   pub(R, full) {
     return {
-      ps: Object.entries(R.players).map(([id, p]) => full ? { id: +id, n: p.n, look: p.look, x: Math.round(p.x), y: Math.round(p.y), st: p.r ? 'r' : p.st, sh: p.sh, b: p.bag.length, at: p.at || 0 } : [+id, Math.round(p.x), Math.round(p.y), p.r ? 'r' : p.st, p.sh, p.bag.length, p.at || 0]),
+      ps: Object.entries(R.players).map(([id, p]) => full ? { id: +id, n: p.n, look: p.look, x: Math.round(p.x), y: Math.round(p.y), st: p.st, sh: p.sh, b: p.bag.length, at: p.at || 0 } : [+id, Math.round(p.x), Math.round(p.y), p.st, p.sh, p.bag.length, p.at || 0]),
       gl: R.gol.map(g => [g.id, Math.round(g.x), Math.round(g.y)]), esc: R.esc, found: this.exitOut(R), xup: R.exit ? 1 : 0,
     };
   }
@@ -106,20 +106,11 @@ export class Maze extends DurableObject {
       for (const w of this.ctx.getWebSockets()) if (w !== ws && w.deserializeAttachment()?.uid === u.id) try { w.close(4002, 'dup'); } catch {}
       ws.serializeAttachment({ uid: u.id }); R.rvSent = 0;
       const P = R.players[u.id];
-      this.send(ws, { t: 'hi', id: u.id, C: R.C || 0, ...this.pub(R, true), me: { x: P.x, y: P.y, st: P.st, bag: P.bag, sh: P.sh, kill: P.kill, jAt: P.jAt || 0 }, ch: R.ch.map(c => [c.x, c.y, c.o ? 1 : 0]), piles: R.piles.map(q => [q.id, Math.round(q.x), Math.round(q.y), q.bag.length]), ht: R.hint || [], start: R.start, endAt: R.endAt, seed: R.seed, now: t });
-      if (P.st === 'dead' && !P.quit) this.rud(R, u.id, P, t, this.map(R));   // 잡힌 뒤 다시 접속 → 추격자로 다시 나타남
-      return;
+      return this.send(ws, { t: 'hi', id: u.id, C: R.C || 0, ...this.pub(R, true), me: { x: P.x, y: P.y, st: P.st, bag: P.bag, sh: P.sh, kill: P.kill, jAt: P.jAt || 0 }, ch: R.ch.map(c => [c.x, c.y, c.o ? 1 : 0]), piles: R.piles.map(q => [q.id, Math.round(q.x), Math.round(q.y), q.bag.length]), ht: R.hint || [], start: R.start, endAt: R.endAt, seed: R.seed, now: t });
     }
     if (!a.uid || !R || R.done || !R.C || t < R.start + MAZE.cd * 1000) return;
-    const P = R.players[a.uid]; if (!P || P.bot || (P.st && !P.r)) return;
+    const P = R.players[a.uid]; if (!P || P.st || P.bot) return;
     const M = this.map(R);
-    if (P.r) {   // 추격자가 된 사람: 움직이기만 (벽 · 탈출구 둘레는 못 들어감)
-      if (m.t !== 'p' || !Number.isFinite(m.x) || !Number.isFinite(m.y) || t < P.gu) return;
-      { const w = Math.floor(t / 1000); if (P.mw !== w) { P.mw = w; P.mc = 0; } if (++P.mc > 15) return; }
-      const dt = Math.min(1.5, (t - (P.at || t)) / 1000), x = +m.x, y = +m.y, k = mzRudK(R.esc, (t - R.start) / 1000 - MAZE.cd);
-      if (Math.hypot(x - P.x, y - P.y) > MAZE.sp * k * dt * 1.4 + 30 || mzWall(M, tc(x), tc(y)) || this.noRud(R, M, tc(x), tc(y))) { P.at = t; return this.send(ws, { t: 'fix', x: Math.round(P.x), y: Math.round(P.y) }); }
-      P.x = x; P.y = y; P.at = t; return;
-    }
     if (m.t === 'p' && Number.isFinite(m.x) && Number.isFinite(m.y)) {
       { const w = Math.floor(t / 1000); if (P.mw !== w) { P.mw = w; P.mc = 0; } if (++P.mc > 15) return; }
       const dt = P.at ? Math.min(1.5, (t - P.at) / 1000) : .3, x = +m.x, y = +m.y;
@@ -159,23 +150,8 @@ export class Maze extends DurableObject {
       this.ctx.waitUntil(this.keep()); this.endCheck(R, t);
     }
   }
-  // 2026-12-24 사용자: 잡힌 사람 = 추격자. 사람들에게서 먼 아무 데나 나타나 MAZE.rud.wait초 뒤부터 움직임
-  noRud(R, M, x, y) { if (!R.exit) return false; const d = this.field(R, M, 'nr', `${R.exit.x},${R.exit.y}`, [[R.exit.x, R.exit.y]])[y * M.w + x]; return d >= 0 && d <= MAZE.rud.no; }
-  rud(R, id, P, t, M) {
-    const al = this.alive(R); if (!al.length || P.bot) return; const from = al.map(([, q]) => this.gt(q, M)); let s = mzExitSpot(M, from);
-    for (let k = 0; k < 30 && this.noRud(R, M, s.x, s.y); k++) s = mzExitSpot(M, from);
-    if (this.noRud(R, M, s.x, s.y)) s = M.start;
-    P.r = 1; P.x = P.gx = mid(s.x); P.y = P.gy = mid(s.y); P.at = t; P.airT = 0; P.sh = 0; P.gu = t + MAZE.rud.wait * 1000;
-    this.all({ t: 'rs', id: +id, x: P.x, y: P.y, at: P.gu, now: t });
-  }
-  die(R, id, P, t, M, by) {   // by = { g: 추격자 번호 } 또는 { by: 추격자가 된 사람 }
-    P.st = 'dead'; P.endT = t - R.start; P.lost = P.bag.length + P.shN; let pile = null;
-    if (P.bag.length) { const [x, y] = this.gp(P, M); pile = [++R.gid, Math.round(x), Math.round(y), P.bag.length]; R.piles.push({ id: pile[0], x, y, bag: P.bag }); P.bag = []; }
-    this.all({ t: 'die', id: +id, n: P.n, ...by, pile, now: t }); this.endCheck(R, t);
-    if (this.ctx.getWebSockets().some(w => w.deserializeAttachment()?.uid === +id)) this.rud(R, id, P, t, M);
-  }
   endCheck(R, t) { if (!this.alive(R).length) R.endAt = Math.min(R.endAt, t + MAZE.outro * 1000); }
-  async webSocketClose(ws) { const uid = ws.deserializeAttachment()?.uid; try { ws.close(); } catch {} const R = await this.load(), P = R?.players[uid]; if (P?.r && !this.ctx.getWebSockets().some(w => w !== ws && w.deserializeAttachment()?.uid === uid)) P.r = 0; }   // 나간 추격자는 사라짐
+  async webSocketClose(ws) { try { ws.close(); } catch {} }
   async kick(R, t) {
     if (!R || R.done || t < R.start) return;
     const al = await this.ctx.storage.getAlarm();
@@ -238,7 +214,6 @@ export class Maze extends DurableObject {
     // 탈출구가 생김: 출발 MAZE.exitSec초 뒤 또는 상자를 절반 넘게 열었을 때
     if (!R.exit && t >= go && (t - go >= MAZE.exitSec * 1000 || R.ch.filter(c => c.o).length >= (R.ch0 || R.ch.length) * MAZE.exitHalf)) {
       R.exit = mzExitSpot(M, this.alive(R).map(([, P]) => this.gt(P, M))); R.found = 1; await this.keep(); this.all({ t: 'exit', x: R.exit.x, y: R.exit.y, now: t });   // 생기는 순간 모두에게 위치
-      for (const [id, P] of Object.entries(R.players)) if (P.r && this.noRud(R, M, tc(P.x), tc(P.y))) this.rud(R, id, P, t, M);   // 탈출구 둘레에 있던 추격자는 다른 곳으로
     }
     // 2026-12-24 사용자: 5분부터 추격자가 점점 빨라지고, 30초마다 남은 상자 하나의 위치가 드러남
     const sec = (t - go) / 1000;
@@ -253,7 +228,7 @@ export class Maze extends DurableObject {
       // 가상 참가자: 상자를 몇 개 연 뒤 탈출구를 알면 탈출구로, 아니면 남은 상자로, 상자도 없으면 돌아다님
       const left = R.ch.map((c, i) => [c, i]).filter(([c]) => !c.o), chD = left.length ? this.field(R, M, 'c', left.map(([, i]) => i).join(','), left.map(([c]) => [c.x, c.y])) : null;
       const exD = R.found && R.exit ? this.field(R, M, 'x', `${R.exit.x},${R.exit.y}`, [[R.exit.x, R.exit.y]]) : null;
-      const rg = Object.values(R.players).filter(P => P.r), gD = R.gol.length + rg.length ? mzDist(M, [...R.gol, ...rg].map(g => [tc(g.x), tc(g.y)]), 12) : null;   // 골렘이 길로 10칸 안이면 멀어지는 쪽으로 (방어막이 있으면 안 피함)
+      const gD = R.gol.length ? mzDist(M, R.gol.map(g => [tc(g.x), tc(g.y)]), 12) : null;   // 골렘이 길로 10칸 안이면 멀어지는 쪽으로 (방어막이 있으면 안 피함)
       for (const [id, P] of al) if (P.bot && !P.st) {
         const gx = tc(P.x), gy = tc(P.y), gv = gD ? gD[gy * M.w + gx] : -1;
         if (gv >= 0 && gv <= 10 && !P.sh) { if (!P.nt || !P.flee) { let bj = -1, bv = gv; for (const [dx, dy] of D4) { const nx = gx + dx, ny = gy + dy; if (mzWall(M, nx, ny)) continue; const v = gD[ny * M.w + nx]; const vv = (v < 0 ? 99 : v) - (D4.filter(([ex, ey]) => !mzWall(M, nx + ex, ny + ey)).length <= 1 ? 6 : 0); if (vv > bv) { bv = vv; bj = ny * M.w + nx; } } if (bj >= 0) { P.nt = [mid(bj % M.w), mid((bj / M.w) | 0)]; P.px = gx; P.py = gy; } } P.flee = 1; }
@@ -289,12 +264,10 @@ export class Maze extends DurableObject {
         // 닿음: 방어막이면 골렘이 사라짐, 아니면 터짐 → 그 자리에 가진 보상
         for (const [id, P] of live) for (let k = R.gol.length - 1; k >= 0; k--) { const g = R.gol[k]; if (P.st || t < (P.airT || 0) || Math.hypot(g.x - P.x, g.y - P.y) > MAZE.gR) continue;
           if (P.sh) { P.sh = 0; P.kill++; R.gol.splice(k, 1); this.all({ t: 'gk', id: +id, n: P.n, g: g.id, now: t }); continue; }
-          this.die(R, id, P, t, M, { g: g.id }); }
-      }
-      // 추격자가 된 사람에게 닿음: 방어막이면 그 추격자는 다른 곳에서 다시 3 · 2 · 1
-      for (const [rid, Q] of Object.entries(R.players)) if (Q.r) for (const [id, P] of live) {
-        if (!Q.r || t < Q.gu || P.st || t < (P.airT || 0) || Math.hypot(Q.x - P.x, Q.y - P.y) > MAZE.gR) continue;
-        if (P.sh) { P.sh = 0; P.kill++; this.all({ t: 'gk', id: +id, n: P.n, by: +rid, now: t }); this.rud(R, rid, Q, t, M); } else this.die(R, id, P, t, M, { by: +rid });
+          P.st = 'dead'; P.endT = t - R.start; P.lost = P.bag.length + P.shN; let pid = 0;
+          if (P.bag.length) { pid = ++R.gid; const [qx, qy] = this.gp(P, M); R.piles.push({ id: pid, x: qx, y: qy, bag: P.bag }); P.bag = []; }
+          this.all({ t: 'die', id: +id, n: P.n, g: g.id, pile: pid ? [pid, Math.round(R.piles[R.piles.length - 1].x), Math.round(R.piles[R.piles.length - 1].y), R.piles[R.piles.length - 1].bag.length] : null, now: t });
+          this.endCheck(R, t); }
       }
     }
     this.tell(R, t);

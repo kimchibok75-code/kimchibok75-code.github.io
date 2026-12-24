@@ -15,7 +15,6 @@ export const MAZE = {
   ramp: { at: 300, to: 720, add: .5, max: .95 },   // 2026-12-24 사용자: 출발 5분 뒤부터 점점 빨라짐 (끝날 때 +0.5, 사람의 0.95배까지)
   more: [240, 480],             // 2026-12-24 사용자: 출발 4분 · 8분 뒤 새 상자가 참가 인원 수만큼 더 (그만큼 추격자도 늘어 위험해짐). 8분 뒤 상자를 먹을 시간이 있게 전체 시간 8 → 12분
   hint: 30,                     // 2026-12-24 사용자: 출발 5분 뒤부터 이 초마다 남은 상자 하나의 위치가 모두에게 드러남
-  rud: { k: .8, wait: 3, no: 10 },   // 2026-12-24 사용자: 잡힌 사람은 추격자가 되어 직접 움직임. 속도 = 사람의 k배(추격자가 더 빨라지면 같이) · 나타나고 wait초 뒤부터 · 탈출구에서 길로 no칸 안은 못 들어감
   gEvery: 2,                    // 상자 이 개수마다 골렘 하나
   pr: 12, gR: 28, chestR: 46, pileR: 40, exitR: 30,   // 몸 반지름 · 골렘에 닿는 거리 · 상자 여는 거리 · 떨어진 보상 줍는 거리 · 탈출구
   light: 5,                     // 밝게 보이는 거리 (칸, 벽을 따라)
@@ -99,7 +98,6 @@ export function mzExitSpot(M, from, rnd = Math.random) {
 }
 // 추격자 속도 배율 (탈출한 사람 수, 출발하고 지난 초)
 export const mzGk = (esc, sec = 0) => { const R = MAZE.ramp, b = MAZE.gk[Math.min(MAZE.gk.length - 1, Math.max(0, esc | 0))], k = Math.min(1, Math.max(0, (sec - R.at) / (R.to - R.at))); return Math.max(b, Math.min(R.max, b + R.add * k)); };
-export const mzRudK = (esc, sec) => Math.max(MAZE.rud.k, mzGk(esc, sec));   // 추격자가 된 사람의 속도 배율
 // 2026-12-24 사용자: 추격자들이 같은 길로 뭉쳐 오던 것 → 다른 추격자가 쓰는 길(use)은 멀게 쳐서 서로 다른 길로 찾아옴
 //   from 지금 칸 · tg = Map(사람이 있는 칸 → 더 멀게 칠 값) · 돌려주는 값 = 다음 칸부터 사람 칸까지
 export function mzRoute(M, from, tg, use) {
