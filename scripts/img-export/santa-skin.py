@@ -55,3 +55,10 @@ for node in tree.body:
 mp = os.path.join('assets', 'img', 'town', 'meta.json'); meta = json.load(open(mp, encoding='utf-8'))
 meta['snt'] = G['tpl_set']('산타', 'snt'); print('snt', json.dumps(meta['snt']))
 json.dump(meta, open(mp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+
+# 2026-12-24 사용자: 옷을 어깨 · 무릎까지 덮게 크게 그림 → 흐려지지 않게 원본에서 너비 260px로 따로 저장 (자리 · 크기는 game.html SNT_.suit, 위 meta 값과 다름)
+x0, y0, x1, y1 = PARTS[1][1]; p = sheet[y0:y1, x0:x1].copy(); p[p[:, :, 3] < CUT] = 0
+lab, n = _label(p[:, :, 3] > 0); sz = np.bincount(lab.ravel()); sz[0] = 0; p[~(sz > sz.max() * .04)[lab]] = 0
+p[:, :, 3] = np.where(p[:, :, 3] > 0, 255, 0); bx = bbox0(p[:, :, 3]); im = Image.fromarray(p[bx[1]:bx[3], bx[0]:bx[2]], 'RGBA')
+im = im.resize((260, round(im.height * 260 / im.width)), Image.LANCZOS); b = np.asarray(im).copy(); b[:, :, 3] = np.where(b[:, :, 3] > 127, 255, 0)
+o = Image.new('RGBA', (im.width + 4, im.height + 4)); o.paste(Image.fromarray(b), (2, 2)); o.save(os.path.join('assets', 'img', 'town', 'snt-suit.webp'), quality=92, method=6)
