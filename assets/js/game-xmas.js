@@ -16,10 +16,11 @@ export function xmDrop(t) {
 }
 // 선물 목록: [무게(%), 등급, 종류, 최소, 최대]. 종류 = 재료 id · bgc 이벤트 코인 · tk:<뽑기권> · gdg / ldg 던전 티켓 · rs2 / rs3 변경권 · pgt / pst 펫 외형 뽑기권 / 선택권
 export const XM_GIFTS = [
-  [12, 'c', 'sap', 20, 40], [12, 'c', 'fruit', 150, 300], [8, 'c', 'grain', 150, 300], [6, 'c', 'fiber', 8, 15], [7, 'c', 'ingot', 15, 30], [5, 'c', 'fish_rare', 40, 80], [10, 'c', 'bgc', 10, 20],
-  [8, 'n', 'fine_ingot', 3, 6], [5, 'n', 'cut_quartz', 6, 12], [4, 'n', 'acc_ext', 3, 6], [3, 'n', 'gdg', 1, 1], [3, 'n', 'ldg', 1, 1], [3, 'n', 'tk:lbox', 1, 1], [2, 'n', 'tk:pbox', 1, 1],
-  [3.5, 'r', 'special_ingot', 1, 2], [1.5, 'r', 'tk:lgfish', 1, 1], [1.5, 'r', 'tk:lgcrop', 1, 1], [2, 'r', 'rs2', 1, 1], [1.5, 'r', 'bgc', 50, 50],
-  [.6, 'l', 'special_ingot', 5, 5], [.5, 'l', 'rs3', 1, 1], [.5, 'l', 'cut_diamond', 1, 1], [.3, 'l', 'pgt', 1, 1], [.1, 'l', 'pst', 1, 1]];
+  // 2026-12-24 사용자: 수량 팍팍 (처음 값의 약 3~6배)
+  [12, 'c', 'sap', 100, 200], [12, 'c', 'fruit', 800, 1500], [8, 'c', 'grain', 800, 1500], [6, 'c', 'fiber', 50, 80], [7, 'c', 'ingot', 80, 150], [5, 'c', 'fish_rare', 200, 400], [10, 'c', 'bgc', 30, 60],
+  [8, 'n', 'fine_ingot', 20, 30], [5, 'n', 'cut_quartz', 30, 50], [4, 'n', 'acc_ext', 15, 25], [3, 'n', 'gdg', 3, 3], [3, 'n', 'ldg', 3, 3], [3, 'n', 'tk:lbox', 3, 3], [2, 'n', 'tk:pbox', 3, 3],
+  [3.5, 'r', 'special_ingot', 5, 10], [1.5, 'r', 'tk:lgfish', 2, 2], [1.5, 'r', 'tk:lgcrop', 2, 2], [2, 'r', 'rs2', 3, 3], [1.5, 'r', 'bgc', 150, 150],
+  [.6, 'l', 'special_ingot', 30, 30], [.5, 'l', 'rs3', 3, 3], [.5, 'l', 'cut_diamond', 3, 3], [.3, 'l', 'pgt', 2, 2], [.1, 'l', 'pst', 1, 1]];
 export const XM_GRADE = { c: ['흔함', '#8a8f98'], n: ['보통', '#3d8f55'], r: ['희귀', '#3b6fd6'], l: ['전설', '#d08a12'] };
 export function xmGiftRoll(rnd = Math.random) {
   const tot = XM_GIFTS.reduce((a, x) => a + x[0], 0); let y = rnd() * tot, o = XM_GIFTS[0];
