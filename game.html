@@ -1939,6 +1939,7 @@ button.chip { cursor: pointer; font: inherit; font-weight: 700; }
 .sheet:has(.qk) { width: min(580px, 100%) !important; }   /* 두 탭 같은 너비 */
 .qp-none { grid-column: 1 / -1; margin: 0; font-size: 12.5px; color: var(--ink-soft); } .qp-tip { margin: 0; font-size: 12px; color: var(--ink-soft); text-align: center; }
 @media (max-width: 760px) { .qp-row { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; } .qp-c { min-height: 46px; padding: 4px 3px; } .qp-c b { font-size: 12.5px; } .qp-c small { font-size: 10.5px; } .qp-row.qp-pet { grid-template-columns: 1fr 1fr; } .qp-3 .qp-c { justify-content: center; text-align: center; flex-direction: column; gap: 2px; } }
+.placegrid .btn.qk-dot { position: relative; } .placegrid .btn.qk-dot::after { content: ''; position: absolute; top: 4px; right: 4px; width: 10px; height: 10px; border-radius: 50%; background: #ee2f2a; pointer-events: none; }   /* 2026-12-24 퀵 빨간 점 */
 .qf-tip { margin: 0 0 8px; font-size: 12.5px; color: var(--ink-soft); } .qk-ed .placegrid .btn { position: relative; opacity: .7; } .qk-ed .placegrid .btn.qf-on { opacity: 1; background: #fff1bf; border-color: #d39a1c; box-shadow: 0 0 0 2px #f6c445 inset; } .qf-st { position: absolute; top: 1px; right: 4px; font-style: normal; color: #c98a10; font-size: 11px; line-height: 1; }
 .qf-foot { position: sticky; bottom: -1px; display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 6px; padding: 10px 0 2px; background: var(--paper, #fff); } .qf-foot .btn { justify-content: center; } .qf-h { color: #c98a10; } .qf-g .btn { background: #fff7dc; }
 .placegrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 5px; margin: 2px 0; }
@@ -18680,7 +18681,7 @@ async function checkGuildNotice(force = false) {
   const uid = me.uid;
   if (guildNotice.uid !== uid) {
     guildNotice.uid = uid;
-    guildNotice.next = 0;
+    guildNotice.next = 0; guildNotice.mail = 0;
     showGuildNotice(0);
   }
   if (!force && Date.now() < guildNotice.next) return;
@@ -18691,6 +18692,7 @@ async function checkGuildNotice(force = false) {
     if (serial !== guildNotice.serial || uid !== me.uid) return;
     guildNotice.next = Date.now() + (j.pending ? 60e3 : 300e3);
     const changed = (j.ready || 0) !== guildNotice.ready;
+    guildNotice.mail = j.mail || 0; qkDots();
     showGuildNotice(j.ready || 0);
     if (changed) guildNotice.sync?.();
   } catch {}
@@ -25363,6 +25365,18 @@ async function qpAct(x) {
       if (await act2('/api/food/use', { id: a, drop })) { toast(`🍲 ${F.n} · ${foodTxt(F)} ${foodMin(F)}분`); sfx('coin'); } }
   } finally { QP.busy = false; if (!modal.hidden && modal.querySelector('.qp')) quickSheet(false, null, 'pre', true); }
 }
+// 2026-12-24 사용자: 퀵 칸 오른쪽 위 빨간 점 = 경매장 정산 · 길드 물품 받기 · 제작 완성품 · 받을 스킨(전직 스킬)
+const QK_SKIN = { smith: '강화', fishshop: '낚시', quarry: '채석', lumber: '벌목', farmshed: '텃밭', hrest: '쉼터', cafe: '카페' };
+function qkReady() {
+  const S0 = new Set(); if (!me?.life) return S0;
+  if (guildNotice.uid === me.uid) { if (guildNotice.mail > 0) S0.add('경매장'); if (guildNotice.ready > 0) S0.add('길드'); }
+  if (LIFE2.craft && me.life.cq?.length) for (const [id, n] of [['workshop', '공방'], ['jeweler', '세공소'], ['restaurant', '레스토랑']]) if (cqView(me, Date.now(), id).some(o => o.ready > 0)) S0.add(n);
+  for (const [, w] of skinReady()) S0.add(QK_SKIN[w] || '전직'); if (jobSkReady()) S0.add('전직');
+  if (LIFE2.skins && (lskMissionList(me).some(M => M.ready && !M.full && !M.lock) || lskAchList(me).some(a => a.done && !a.claimed))) S0.add('스킨');   // 생활 도구 스킨 미션 · 업적
+  return S0;
+}
+function qkDots() { if (modal.hidden || !modal.querySelector('.qk [data-qn]')) return; const R = qkReady(); modal.querySelectorAll('.qk [data-qn]').forEach(b => { const on = R.has(b.dataset.qn); if (b.classList.contains('qk-dot') !== on) { b.classList.toggle('qk-dot', on); if (on) b.setAttribute('aria-label', b.dataset.qn + ' · 받을 것 있음'); else b.removeAttribute('aria-label'); } }); }
+setInterval(() => { try { qkDots(); } catch {} }, 1500);
 function quickSheet(edit, sel, tab, keep) {
   tab = edit ? 'move' : (tab || S.qtab || 'move'); S.qtab = tab;
   if (tab === 'pre') {
@@ -25382,7 +25396,7 @@ function quickSheet(edit, sel, tab, keep) {
   const GROUPS = [['⚔️ 성장 · 전투', '사냥', '던전', '전직', '가챠', '강화', '거울', '쉼터', '스킨', '도감', '이벤트'], ['🌱 생활', '낚시', '텃밭', '벌목', '채석', '공방', '세공소', '레스토랑', '카페', '경매장', '길드', '펫샵'], ['🏘️ 마을', '광장', '회관', '내 집', ...gatherPlaces.map(([, name]) => name)], ['🏆 순위 · 게시판', '낚시순위', '농사순위', '사냥순위', '건의', '가이드']];   // 2026-12-02 사용자: 생활 구역 묶음
   const outlined = new Set(['전직', '공방', '세공소', '레스토랑', '경매장', '길드', '펫샵']);
   const fav = (edit ? sel : QFAV.get()).filter(n => all[n]), favS = new Set(fav);
-  const list = [], btn = n => { list.push(all[n]); const [i] = all[n]; return `<button class="btn${edit && favS.has(n) ? ' qf-on' : ''}" data-x="${list.length - 1}"><span class="pi${outlined.has(n) ? ' ink' : ''}">${i}</span><b>${n}</b>${edit ? `<i class="qf-st">${favS.has(n) ? '★' : '☆'}</i>` : ''}</button>`; };
+  const list = [], btn = n => { list.push(all[n]); const [i] = all[n]; return `<button class="btn${edit && favS.has(n) ? ' qf-on' : ''}" data-x="${list.length - 1}"${edit ? '' : ` data-qn="${n}"`}><span class="pi${outlined.has(n) ? ' ink' : ''}">${i}</span><b>${n}</b>${edit ? `<i class="qf-st">${favS.has(n) ? '★' : '☆'}</i>` : ''}</button>`; };
   const favHtml = !edit && fav.length ? `<div class="placeh qf-h">⭐ 즐겨찾기</div><div class="placegrid qf-g">${fav.map(btn).join('')}</div><hr class="placesep">` : '';
   const html = favHtml + GROUPS.map(([h, ...g]) => `<div class="placeh">${h}</div><div class="placegrid">${g.filter(n => all[n]).map(btn).join('')}</div>`).join('<hr class="placesep">');
   const head = edit ? `<div class="qk-hd"><h3>⭐ 즐겨찾기 편집</h3></div><p class="qf-tip">즐겨찾기에 넣을 버튼을 눌러 고르세요 · 고른 버튼은 퀵 맨 위에 모여요 (${fav.length}개)</p>`
@@ -25410,6 +25424,7 @@ function quickSheet(edit, sel, tab, keep) {
       guideMark('gWarp');
     }));
   qkTabWire(modal);
+  if (!edit) { qkDots(); if (Date.now() - (guildNotice.qk || 0) > 4000) { guildNotice.qk = Date.now(); void checkGuildNotice(true); } }   // 열 때마다 경매장 · 길드 새로 확인
   modal.querySelector('[data-qfe]')?.addEventListener('click', () => quickSheet(true, QFAV.get()));
   modal.querySelectorAll('[data-qf]').forEach(b => b.onclick = () => { const k = b.dataset.qf;
     if (k === 'save') { QFAV.set(sel); toast(sel.length ? `⭐ 즐겨찾기 ${sel.length}개 저장했어요` : '⭐ 즐겨찾기를 비웠어요'); quickSheet(); }

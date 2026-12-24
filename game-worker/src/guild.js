@@ -12,10 +12,10 @@ const PAGE_SIZE = 24;
 const orderTitle = order => ({ ...order, title: order.title || guildDefaultTitle(order.id, order.item) });
 
 export async function guildNotice(env, user) {
-  const { pending, ready } = await env.DB.prepare(
+  const [q, m] = await env.DB.batch([env.DB.prepare(
     "SELECT COUNT(*) AS pending, COALESCE(SUM(state = 'delivered'),0) AS ready FROM guild_orders WHERE owner = ? AND state IN ('open','accepted','delivered')"
-  ).bind(user.id).first();
-  return { pending, ready };
+  ).bind(user.id), env.DB.prepare('SELECT COUNT(*) AS mail FROM mk_mail WHERE uid = ? AND claimed IS NULL').bind(user.id)]);
+  const { pending, ready } = q.results[0]; return { pending, ready, mail: m.results[0]?.mail || 0 };   // mail: 경매장 정산 대기 (2026-12-24 퀵 빨간 점)
 }
 
 export async function guildHistory(env) {
