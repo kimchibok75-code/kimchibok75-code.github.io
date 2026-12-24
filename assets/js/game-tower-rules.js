@@ -172,7 +172,7 @@ export const TOWER_REW_N = { gold: ['ev-pouch', '골드'], shard: ['shard', '장
 // ───────── 칭호 선택권 (30F 보상) ─────────
 // 2026-12-20 사용자: 전체 칭호 중에서 아직 없는 것(얻기 힘든 것)을 하나 골라 바로 가짐. 다 가졌으면 장비 파편
 export const TOWER_TK_NO = new Set(['new', 'adm']);   // 고를 수 없는 칭호
-export const towerTkList = owned => { const o = new Set(owned || []); return TITLES.filter(t => !o.has(t.id) && !TOWER_TK_NO.has(t.id) && t.k !== 'adm'); };
+export const towerTkList = owned => { const o = new Set(owned || []); return TITLES.filter(t => !o.has(t.id) && !TOWER_TK_NO.has(t.id) && t.k !== 'adm' && !t.lim); };
 export const TOWER_TK_SHARD = 300000;
 
 // ───────── 층 정보 ─────────

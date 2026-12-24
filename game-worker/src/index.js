@@ -1389,7 +1389,7 @@ const GAME = {
     let G = b._xg ||= xmGiftRoll(); const [t, id] = G.k.split(':');
     const give = { bgc: () => { L.bgc = (L.bgc | 0) + G.n; }, tk: () => { const T = L.mzt = { ...(L.mzt || {}) }; T[id] = (T[id] || 0) + G.n; }, gdg: () => { gdgTicket(c, at, false); L.gdg.n = Math.min(99, (L.gdg.n | 0) + G.n); }, ldg: () => { ldgTicket(c, at, false); L.ldg.n = Math.min(99, (L.ldg.n | 0) + G.n); },
       rs2: () => { const s = L.rsc = { ...(L.rsc || {}) }; s[2] = (s[2] || 0) + G.n; }, rs3: () => { const s = L.rsc = { ...(L.rsc || {}) }; s[3] = (s[3] || 0) + G.n; },
-      pgt: () => { const P = L.pet || (L.petG ||= {}); P.gt = (P.gt | 0) + G.n; }, pst: () => { const P = L.pet || (L.petG ||= {}); P.st = (P.st | 0) + G.n; } }[t];
+      shard: () => { L.shard = (L.shard || 0) + G.n; }, gus: () => { L.gus = (L.gus || 0) + G.n; }, x2e: () => { const I = L.twi = { ...(L.twi || {}) }; I.x2e = (I.x2e || 0) + G.n; }, x2g: () => { const I = L.twi = { ...(L.twi || {}) }; I.x2g = (I.x2g || 0) + G.n; }, pgt: () => { const P = L.pet || (L.petG ||= {}); P.gt = (P.gt | 0) + G.n; }, pst: () => { const P = L.pet || (L.petG ||= {}); P.st = (P.st | 0) + G.n; } }[t];
     if (give) give(); else matAdd(c, G.k, G.n);   // 재료 가방에 자리가 없으면 matOver에 남음 (없어지지 않음)
     L.xmB = { h, o: [...X.o, i] }; cntAdd(c, 'xmBox');
     return { xmBox: { ...G, i, left: B.max - L.xmB.o.length }, log: ['xmas-box', `${G.k}×${G.n}`] };
