@@ -2770,6 +2770,19 @@ body.saunaing #raidBox .rb-bar, body.saunaing #raidMin { display: none !importan
 .adm-card.top1 { border: 2px solid #f4b73a; background: linear-gradient(180deg, #fff6dc, #fff); } .top1-go { display: block; width: 100%; min-height: 58px; font-size: calc(18px * var(--fs, 1)); font-weight: 800; margin: 6px 0 8px; } .top1-back { display: block; width: 100%; min-height: 40px; }   /* 2026-11-22 랭킹 1위로 플레이 */
 .chlv { color: #8a6a2a; font-weight: 700; font-size: .92em; }   /* 2026-11-22 채팅 레벨 */
 .updh { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; } .updh b { color: #b36b00; } .updh span { font-weight: 800; } .updh small { margin-left: auto; color: var(--muted, #6b7280); } .upd-cp { padding: 2px 8px; font-size: 12px; } .upd-h { margin: 10px 0 6px; font-size: 15px; } .upd-sum { margin: 0 0 10px; padding-left: 18px; display: grid; gap: 6px; font-size: calc(14px * var(--fs, 1)); line-height: 1.45; } .upd-no { display: flex; gap: 6px; align-items: center; margin: 4px 0 10px; font-size: 14px; font-weight: 700; cursor: pointer; } .updl ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 2px; font-size: calc(14px * var(--fs, 1)); }
+/* 2026-12-24 사용자: 이번 업데이트(theme 'xmas')만 크리스마스 배경 — 팝업 .upx-pop · 마을회관 업데이트 탭 li.upx */
+.sheet:has(.upx-pop) { background: radial-gradient(circle, #fff 0 1.6px, transparent 2.2px) 0 0 / 74px 82px, radial-gradient(circle, rgba(255,255,255,.75) 0 1.1px, transparent 1.7px) 31px 44px / 58px 66px, radial-gradient(circle, rgba(255,255,255,.5) 0 2.4px, transparent 3.2px) 52px 18px / 126px 138px, linear-gradient(180deg, #12402f 0%, #1c5a41 38%, #8f1f2a 100%); border-color: #f3e2b8; }
+.upx-pop { position: relative; color: #fff; }
+.upx-hd { position: relative; padding: 4px 142px 14px 0; min-height: 86px; display: grid; align-content: center; } .upx-hd h3 { margin: 0 0 3px; color: #ffe9a8; text-shadow: 0 2px 0 rgba(0,0,0,.35); } .upx-hd p { margin: 0; font-size: calc(13.5px * var(--fs, 1)); font-weight: 700; color: #fff; line-height: 1.45; }
+.upx-hd .upx-tr { position: absolute; right: 50px; bottom: -6px; height: 98px; filter: drop-shadow(0 3px 5px rgba(0,0,0,.4)); }
+.upx-card { position: relative; background: #fffdf8; color: var(--ink); border-radius: 16px; padding: 18px 14px 12px; margin-bottom: 12px; } .upx-card .upd-sum { margin: 0; } .upx-card .upd-sum li::marker { color: #c8323c; }
+.upx-card::before { content: ''; position: absolute; left: 6px; right: 6px; top: -8px; height: 12px; background: radial-gradient(ellipse 15px 11px at 50% 100%, #fffdf8 97%, transparent) 0 0 / 26px 12px round; pointer-events: none; }
+.upx-dt { display: inline-block; margin-top: 4px; padding: 2px 10px; border-radius: 99px; background: #c8323c; white-space: nowrap; } .upx-pop .upd-no { color: #fff; width: fit-content; padding: 4px 12px 4px 8px; border-radius: 99px; background: rgba(0,0,0,.28); } .upx-pop .btn:not(.main) { color: var(--ink); background: #fffdf8; } .upx-pop .btn.main { background: #d9a227; border-color: var(--ink); color: #2c1a05; }
+.sheet:has(.upx-pop) > .xclose, .sheet:has(.upx-pop) > .xbtn { background: #fffdf6 !important; color: var(--ink) !important; border-radius: 50%; box-shadow: 0 1px 6px rgba(0,0,0,.35); }
+.updp { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 2px 0 10px; } .updl + .updp { margin: 12px 0 4px; } .updp button { min-width: 42px; height: 40px; padding: 0 8px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; font-weight: 800; font-size: 15px; color: var(--ink-soft); cursor: pointer; } .updp button.on { background: #1f2a3a; border-color: #1f2a3a; color: #fff; }
+.updl > li.upx .upd-cp { color: var(--ink); } .updl > li.upx { position: relative; background: radial-gradient(circle, #fff 0 1.6px, transparent 2.2px) 0 0 / 74px 82px, radial-gradient(circle, rgba(255,255,255,.75) 0 1.1px, transparent 1.7px) 31px 44px / 58px 66px, radial-gradient(circle, rgba(255,255,255,.5) 0 2.4px, transparent 3.2px) 52px 18px / 126px 138px, linear-gradient(170deg, #12402f 0%, #1c5a41 30%, #8f1f2a 100%); border: 1.5px solid #f3e2b8; border-radius: 16px; padding: 14px 12px 12px; }
+.updl > li.upx .updh { padding: 2px 2px 8px; } .updl > li.upx .updh b { color: #ffe9a8; } .updl > li.upx .updh span { color: #fff; } .updl > li.upx .updh small { color: rgba(255,255,255,.85); }
+.upx-in { background: #fffdf8; border-radius: 12px; padding: 6px 12px 10px; } .upx-in .updc { color: #b3262e; margin: 12px 0 3px; } .upx-in .updc:nth-of-type(even) { color: #1f7a4d; }
 .updc { margin: 8px 0 2px; font-size: 12.5px; font-weight: 800; color: #b5562b; }   /* 2026-11-21 업데이트 분류 */
 .lim-when { margin: 4px 0 10px; padding: 10px 12px; border-radius: 12px; background: #fff4e5; font-size: 15px; line-height: 1.5; } #limitLeft { display: block; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--kimchi, #d33); }
 #rlBox { position: fixed; left: 50%; top: 16px; transform: translateX(-50%); z-index: 9999; display: flex; align-items: center; gap: 14px; width: min(560px, calc(100vw - 24px)); padding: 16px 18px; border-radius: 18px;
@@ -27199,6 +27212,8 @@ async function updCopy(n) {
   try { await navigator.clipboard.writeText(t); toast('📋 업데이트 내용을 복사했어요. 공지에 붙여 넣으세요'); }
   catch { toast('복사하지 못했어요. 다시 눌러 주세요'); }
 }
+// 2026-12-24 사용자: 업데이트 내역은 한 페이지에 30개씩 (위 · 아래 번호, S.updP = 지금 페이지)
+const UPD_N = 30, updPg = () => { const n = Math.ceil(UPDATES.length / UPD_N), p = S.updP = Math.min(n, Math.max(1, S.updP || 1)); return `<nav class="updp" aria-label="업데이트 페이지">${Array.from({ length: n }, (_, i) => `<button type="button" data-x="updp:${i + 1}"${i + 1 === p ? ' class="on" aria-current="page"' : ''}>${i + 1}</button>`).join('')}</nav>`; };
 function hallSheet(b, keep) {
   reopen = () => hallSheet(b, true);
   const L = LIFE(), h = L.house, free = h && !h.d, cost = !h ? HOUSE.cost : free ? { gold: 0, wood: 0, stone: 0 } : HOUSE.move, can = canPay(cost);
@@ -27210,7 +27225,7 @@ function hallSheet(b, keep) {
   let body = '', foot = '';
   if (tab === 'village') { body = `<div class="newsb hx">${villageView()}</div>`; vrLoad(S.vk === 'all' ? 'all' : 'cur'); }
   else if (tab === 'news') body = `<div class="newsb hx">${newsView()}</div>`;
-  else if (tab === 'upd') body = `<ol class="updl">${UPDATES.map(u => `<li><div class="updh"><b>#${u.n}</b><span>${esc(u.t)}</span><small>${u.d}</small><button class="mini upd-cp" data-x="updcopy:${u.n}">📋 복사</button></div>${u.g ? u.g.map(([c, L]) => `<p class="updc">${esc(c)}</p><ul>${L.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`).join('') : `<ul>${u.l.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`}</li>`).join('')}</ol>`;   // 2026-11-21 업데이트 노트 (game-updates.js)
+  else if (tab === 'upd') body = `${updPg()}<ol class="updl">${UPDATES.slice(((S.updP || 1) - 1) * UPD_N, (S.updP || 1) * UPD_N).map(u => `<li${u.theme === 'xmas' ? ' class="upx"' : ''}><div class="updh"><b>#${u.n}</b><span>${esc(u.t)}</span><small>${u.d}</small><button class="mini upd-cp" data-x="updcopy:${u.n}">📋 복사</button></div>${u.theme ? '<div class="upx-in">' : ''}${u.g ? u.g.map(([c, L]) => `<p class="updc">${esc(c)}</p><ul>${L.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`).join('') : `<ul>${u.l.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`}${u.theme ? '</div>' : ''}</li>`).join('')}</ol>${updPg()}`;   // 2026-11-21 업데이트 노트 (game-updates.js)
   else if (tab === 'town') {
     const list = [...HOUSES].sort((a, c) => (c.id === me.uid) - (a.id === me.uid) || a.nick.localeCompare(c.nick));
     body = list.length ? `<ul class="bs-list">${list.map(x => `<li class="bs-row${x.id === me.uid ? ' cur' : ''}"><span class="bs-ri"><span class="roofdot" style="background:${HOUSE.roofs[x.roof] || HOUSE.roofs[0]}"></span></span><div><b class="t">${esc(x.nick)}님의 집${x.id === me.uid ? chip('내 집', 'up') : ''}</b><div class="cs">${chip(HOUSE_TIERS[x.lv || 0]?.n || '일반 집')}</div></div><div class="bs-act">${bbtn(`visit:${x.id}`, '구경 가기')}</div></li>`).join('')}</ul>`
@@ -27236,6 +27251,7 @@ function hallSheet(b, keep) {
     async x => {
       const [a, v] = x.split(':');
       if (a === 'updcopy') return updCopy(+v);
+      if (a === 'updp') { S.updP = +v; sfx('click'); hallSheet(b, true); const top = () => { for (let e = sheet.querySelector('.updl'); e; e = e.parentElement) { if (e.scrollTop) e.scrollTop = 0; if (e === sheet) break; } }; top(); requestAnimationFrame(top); return; }
       if (a === 'q' || a === 'give') return villageAct(x);
       if (a === 'vk') { S.vk = v; S.vAll = 0; vrLoad(v); return reopen?.(); }
       if (a === 'evd') { S.evDay = +v; return reopen?.(); }   // 2026-11-30 마을 사건 시간표 오늘 · 내일
@@ -28683,9 +28699,10 @@ function showUpdPop() {
   const MAX = 4, more = items.length - MAX;
   const head = `<h3>업데이트 #${u.n}</h3><p class="muted" style="margin:-4px 0 8px">${esc(noEmo(u.t))} · ${u.d}</p>`;
   const sum = `<ul class="upd-sum">${items.slice(0, MAX).map(s => `<li>${s}</li>`).join('')}${more > 0 ? `<li class="muted">외 ${more}개</li>` : ''}</ul>`;
-  openModal(`${head}${sum}
+  const X = u.theme === 'xmas', hx = `<div class="upx-hd"><h3>업데이트 #${u.n}</h3><p>${esc(noEmo(u.t)).replace(' (', '<br><span class="upx-dt">').replace(/\)$/, '</span>')}</p><img class="upx-tr" src="assets/img/town/winter/fountain.webp?v=__BUILD__" alt=""></div>`;   // 2026-12-24 이번 것만 크리스마스 배경
+  openModal(`${X ? `<div class="upx-pop">${hx}<div class="upx-card">${sum}</div>` : head + sum}
     <label class="upd-no"><input type="checkbox" id="updNo"> 다시 보지 않기</label>
-    <div class="bs-two"><button class="btn" id="updAll">전체 내용 보기</button><button class="btn main" id="updOk">확인</button></div>`, el => {
+    <div class="bs-two"><button class="btn" id="updAll">전체 내용 보기</button><button class="btn main" id="updOk">확인</button></div>${X ? '</div>' : ''}`, el => {
     const save = () => { try { if (el.querySelector('#updNo')?.checked) localStorage.setItem('cbt-upd', String(updKey(u))); else localStorage.removeItem('cbt-upd'); } catch {} };
     el.querySelector('#updNo').onchange = save;
     el.querySelector('#updAll').onclick = () => { save(); closeModal(); openHall('upd'); };
@@ -28843,7 +28860,7 @@ function newsView() {
     <button type="button" class="hx-more" data-x="evm">마을 사건 안내 ${S.evMore ? '▲' : '▼'}</button>${S.evMore ? `<ul class="hx-ul"><li>마을 사건은 2시간마다 40분씩 열려요 (한국 시간 1 · 3 · 5 … 23시부터 2시간 안 어느 때)</li><li>순서는 매일 바뀌지만, 하루에 모든 사건이 한 번씩은 꼭 열려요</li>${EVENTS.map(x => `<li>${x.i} <b>${x.n}</b> · ${x.d}</li>`).join('')}</ul>` : ''}`;
 }
 // 2026-11-19: 소식판은 오늘 의뢰만. 공동 건설 · 마을 소식은 마을회관 탭 (openHall)
-function openHall(tab) { S.btab.hall = tab; NEWS.at = 0; openBuilding(BUILDINGS.find(b => b.id === 'hall')); }
+function openHall(tab) { S.btab.hall = tab; S.updP = 1; NEWS.at = 0; openBuilding(BUILDINGS.find(b => b.id === 'hall')); }
 async function villageAct(x) {
   const [a, k, v] = x.split(':');
   if (a === 'q') { const W = NEWS.data?.village, P = W && VILLAGE[W.lv]; if (!P) return; const have = k === 'gold' ? me.gold : me.life.res[k], mx = Math.max(0, Math.min(have, P.need[k] - W[k])); NEWS.give[k] = +v >= 1 ? mx : Math.min(mx, Math.floor(have * +v)); return reopen?.(); }
