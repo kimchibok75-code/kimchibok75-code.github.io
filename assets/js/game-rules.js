@@ -238,6 +238,8 @@ export const EYE_SKINS = [{ id: 'dot', n: '👀 기본 눈', price: 0 }, { id: '
   { id: 'carrot', n: '🥕 당근 눈', price: 100000000, fx: { critD: 0.5 } },
   // 2026-12-24 사용자 그림 눈 4종 (값 · 효과는 퀭한 눈 · 당근 눈과 같게)
   { id: 'scar', n: '⚔️ 흉터 오드아이', price: 100000000, fx: { critD: 0.5 } }, { id: 'lovely', n: '💗 러블리 하트 눈', price: 100000000, fx: { critD: 0.5 } }, { id: 'drake', n: '🐉 황금 드레이크 눈', price: 100000000, fx: { critD: 0.5 } }, { id: 'sunmoon', n: '🌙 해와 달의 눈', price: 100000000, fx: { critD: 0.5 } },
+  // 2026-12-24 사용자 그림 눈 9종
+  { id: 'eybrown', n: '👁️ 초롱초롱 갈색 눈', price: 100000000, fx: { critD: 0.5 } }, { id: 'eyblue', n: '👁️ 푸른 호수 눈', price: 100000000, fx: { critD: 0.5 } }, { id: 'eygray', n: '👁️ 차분한 잿빛 눈', price: 100000000, fx: { critD: 0.5 } }, { id: 'eyviolet', n: '👁️ 나른한 보라 눈', price: 100000000, fx: { critD: 0.5 } }, { id: 'eyrose', n: '👁️ 새침한 장미 눈', price: 100000000, fx: { critD: 0.5 } }, { id: 'eyamber', n: '👁️ 그윽한 호박 눈', price: 100000000, fx: { critD: 0.5 } }, { id: 'eygreen', n: '👁️ 싱그러운 초록 눈', price: 100000000, fx: { critD: 0.5 } }, { id: 'eyteal', n: '👁️ 서늘한 청록 눈', price: 100000000, fx: { critD: 0.5 } }, { id: 'eycat', n: '👁️ 고양이 금빛 눈', price: 100000000, fx: { critD: 0.5 } },
   { id: 'mecha', n: '🤖 메카 눈', price: 600000, fx: { atkP: 2 } },
   { id: 'cheetah', n: '🐆 치타 헌터 눈', price: 300000, fx: { spdP: 2 } },
   { id: 'wind', n: '🌪️ 바람의 정령 눈', price: 200000, fx: { aspd: 2 } },
