@@ -1157,6 +1157,15 @@ body.nrushing #chat, body.nrushing #feed { z-index: 9; } body.nrushing #feed li:
 #autoBtn.au-off { display: none !important; }
 .evbtn { position: relative; } .evbtn .ev-ic { display: grid; place-items: center; font-size: 22px; line-height: 1; } .evbtn .ev-dot { position: absolute; top: 4px; right: 4px; width: 9px; height: 9px; border-radius: 50%; background: #ff4d4f; box-shadow: 0 0 0 2px #fff; }   /* 2026-12-14 이벤트 탭 */
 .evs { display: grid; gap: 12px; } .evs-hd { display: flex; flex-direction: column; gap: 2px; min-height: 30px; padding-right: 44px; } .evs-hd h3 { margin: 0; font-size: 20px; } .evs-hd small { color: var(--ink-soft); font-size: 12.5px; }
+.xm-note { margin: 0; padding: 9px 12px; border-radius: 12px; background: #e4f4ea; border: 1px solid #a9d8bb; color: #1f7046; font-weight: 800; font-size: 13.5px; text-align: center; }
+.chat-log .sys.xgann, #feed .sys.xgann { color: #a3271f; background: #ffecec; font-weight: 800; }
+.xg-pop { display: grid; gap: 12px; } .xg-hd { text-align: center; font-size: 40px; line-height: 1.1; } .xg-hd b { display: block; margin: 6px 0 2px; font-size: 22px; font-family: var(--font-display); color: #b3322b; } .xg-hd p, .xg-in { margin: 0; font-size: 13.5px; color: var(--ink-soft); text-align: center; line-height: 1.4; }
+.xg-gifts { display: grid; gap: 6px; } .xg-gifts > div { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 12px; background: #fff; border: 1px solid #eee6d6; font-size: 14.5px; font-weight: 700; } .xg-gifts img { width: 36px; height: 36px; object-fit: contain; } .xg-gifts b { color: #c0392b; font-size: 16px; }
+.xg-odds summary { cursor: pointer; padding: 10px 12px; border-radius: 12px; background: #fff; border: 1px solid #eee6d6; font-weight: 700; font-size: 14px; } .xg-odds h5 { margin: 12px 0 4px; font-size: 13.5px; } .xg-odds ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; } .xg-odds li { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 8px; align-items: center; font-size: 13.5px; } .xg-odds li img, .xg-odds li .mt-ic { width: 24px; height: 24px; object-fit: contain; }
+#xgPop { position: fixed; left: 50%; top: 24%; translate: -50% 0; z-index: 95; display: flex; align-items: center; gap: 12px; width: max-content; max-width: calc(100vw - 32px); padding: 12px 18px 12px 12px; border-radius: 18px; background: #fffdf6; border: 3px solid #23283a; box-shadow: 0 8px 24px rgba(0,0,0,.28); cursor: pointer; animation: xgIn .35s cubic-bezier(.2,1.5,.5,1); } #xgPop[hidden] { display: none; } @keyframes xgIn { from { scale: .6; opacity: 0; } }
+#xgPop .xg-i { flex: none; width: 56px; height: 56px; display: grid; place-items: center; border-radius: 14px; background: #f4efe4; } #xgPop .xg-i img { width: 46px; height: 46px; object-fit: contain; } #xgPop .xg-t { display: grid; gap: 2px; min-width: 0; } #xgPop small { font-weight: 800; font-size: 12.5px; } #xgPop b { font-size: 17px; } #xgPop em { font-style: normal; font-size: 12.5px; color: #6b7280; } #xgPop.g-r { border-color: #3b6fd6; } #xgPop.g-l { border-color: #d08a12; background: #fff6da; }
+.xg-pet { display: grid; justify-items: center; gap: 10px; } .xg-pet h3 { margin: 0; } .xg-pet > img { width: 150px; height: 150px; object-fit: contain; } .xg-pet > b { font-size: 19px; } .xg-pet .bs-two { width: 100%; }
+.xg-pick h3, .xg-pick p { margin: 0 0 6px; } .xg-pick p { font-size: 13.5px; color: var(--ink-soft); } .xg-pick > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; } .xg-pick button { display: grid; justify-items: center; gap: 4px; padding: 8px 4px; border-radius: 14px; border: 1px solid #e6e0d2; background: #fff; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; color: inherit; } .xg-pick button img { width: 64px; height: 64px; object-fit: contain; }
 .evs-list { display: grid; gap: 10px; } .evs-it { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 12px; border: 1px solid #e6e0d2; border-radius: 16px; background: #fff; text-align: left; font: inherit; color: inherit; cursor: pointer; min-height: 72px; }
 .evs-it.on { border-color: #f0b44a; background: linear-gradient(135deg, #fff8e6, #fff); box-shadow: 0 2px 10px rgba(240, 160, 40, .18); } .evs-ic { flex: none; width: 46px; height: 46px; display: grid; place-items: center; font-size: 26px; border-radius: 14px; background: #f4efe4; }
 .evs-it.on .evs-ic { background: #ffe7b3; } .evs-tx { flex: 1; min-width: 0; display: grid; gap: 1px; } .evs-tx em { font-style: normal; font-size: 11px; font-weight: 700; color: #a07a2a; } .evs-tx b { font-size: 16px; } .evs-tx small { font-size: 12.5px; color: var(--ink-soft); }
@@ -5198,6 +5207,7 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
       <button type="button" class="chip raidc bgc" id="bgChip" hidden title="빙고 레이스 모집 중 (누르면 참여 창)"></button><button type="button" class="chip raidc bgc nrc" id="nrChip" hidden title="넘버 러시 모집 중 (누르면 참여 창)"></button><button type="button" class="chip raidc bgc nrc rpc" id="rpChip" hidden title="역전! 가위바위보 모집 중 (누르면 참여 창)"></button>
       <button type="button" class="chip raidc jpc" id="jpChip" hidden title="점프 레이스 모집 중 (누르면 참여 창)"></button>
       <button type="button" class="chip raidc mzc" id="mzChip" hidden title="미로 모집 중 (누르면 참여 창)"></button>
+      <button type="button" class="chip skinc" id="xgChip" hidden title="선물 상자"></button>
       <button type="button" class="chip skinc" id="skinChip" hidden title="받을 수 있는 스킨이 있어요 (누르면 받으러 가기)"></button>
       <button type="button" class="chip accexc" id="accExChip" hidden title="장신구 옵션 기간이 곧 끝나요 (누르면 내 장신구)"></button>
       <span class="chip ev" id="evChip" hidden></span>
@@ -5351,6 +5361,7 @@ import { UPDATES } from './assets/js/game-updates.js?v=__BUILD__';   // 2026-11-
 import { DW, DH, DONG_NAME, dTileAt, dSolid, dSoft, DTREES, DBENCH, DGATE, DSPAWN, canHouseD, treeUnderHouse, LAKE } from './assets/js/game-dong.js?v=__BUILD__';
 
 import * as GRX from './assets/js/game-rules.js?v=__BUILD__';
+import { XMAS, xmasOn, xmDrop, xmSpots, XM_GIFTS, XM_GRADE } from './assets/js/game-xmas.js?v=__BUILD__';   // 🎄 크리스마스 이벤트
 import { raidSkip, MINI_PUB } from './assets/js/game-rules.js?v=__BUILD__';   // 2026-12-02 21시 레이드 없음   // 2026-12-02 생활 효과 상세 칸
 import { PET as PETR, PET_BY, PET_AB, PET_ITEM, PET_NAME_MAX, petAbLeft, petLookOf, petReq, petOk, petLifeSum, petCycle, petPhase, petAbVal, petLv, petNeed, petDayLeft, petFull, petBuf, PET_TOTAL } from './assets/js/game-rules.js?v=__BUILD__';   // 2026-12-04 🐾 펫샵
 import * as GLX from './assets/js/game-life.js?v=__BUILD__';
@@ -7145,7 +7156,7 @@ function hoverWrap(o, ax, ay, draw) { if (GFX_LOW) return draw(); const up = hvT
 const NKC = new Map();
 function nodeKindC(n) {
   if (!LIFE2.nodes || !me.life || !me.uid) return 'normal';
-  const st = lifeState(me), wind = gatherWind(srvNow()), k = `${wind}|${GRX.buffFx(me).nodeRare || 0}|${n.i}|${me.life.ncy?.[n.i] || 0}|${st[n.k === 'tree' ? 'wood' : 'mine'].lv}|${toolTier(me, n.k === 'tree' ? 'axe' : 'pick')}`;
+  const st = lifeState(me), wind = gatherWind(srvNow()), k = `${wind}|${me.gfx?.xm || 0}|${GRX.buffFx(me).nodeRare || 0}|${n.i}|${me.life.ncy?.[n.i] || 0}|${st[n.k === 'tree' ? 'wood' : 'mine'].lv}|${toolTier(me, n.k === 'tree' ? 'axe' : 'pick')}`;
   let v = NKC.get(k); if (v === undefined) { if (NKC.size > 600) NKC.clear(); v = nodeKind(me, me.uid, n, wind); NKC.set(k, v); } return v;
 }
 // 2026-11-25 바위 · 그루터기 · 돌조각 = 사용자 그림 (텍스쳐 템플릿/생활/노드, 검은 테두리는 게임이 그림). 그림이 없으면 예전 코드 그림
@@ -8168,6 +8179,7 @@ function render(now) {
   if (vis(PORTAL.x, PORTAL.y)) list.push({ y: PORTAL.y, f: () => drawPortal(now) });
   { const fe = FERRY(); if (vis(fe.x, fe.y)) list.push({ y: fe.y - 8, f: () => litRec(() => drawFerry(now), 'ferry-v') }); }   // 2026-12-07 나룻배 (선착장 끝)
   for (const b of BENCHES) list.push({ y: b.y * T + 24, f: () => drawBench(b) });
+  for (const q of xgBoxes()) if (vis(q.x, q.y) && !xgFall(q)) list.push({ y: q.y, f: () => xgDraw(q, now) });   // 🎄 선물 상자
   const chars = [me, ...gfxNear(people.filter(p => shown(p) && vis(p.x, p.y)))];
   if (LL && LIT.fx.shadow) litCharShadows(LL, LH, [...chars.filter(c => vis(c.x, c.y) && !c.jfly), ...NPC.list.filter(p => vis(p.x, p.y)), ...JCN.filter(p => vis(p.x, p.y))]);   // 2026-12-13 🌗 사람 그림자
   for (const c of chars) if (vis(c.x, c.y)) list.push({ y: c.y + (c.jfly ? 600 : 0), f: () => c === me && CLN.on && !CLONE ? cloneDraw() : drawCharC(c, c.x, c.y + 6, clock + (c.seed || 0)) });
@@ -8186,6 +8198,7 @@ function render(now) {
   drawPetFx(now);
   drawTownAtk();
   drawTool(); drawRods(chars.filter(c => vis(c.x, c.y)), now);
+  xgSky(now);
   if (LL) { const a = performance.now(); litComposite(LL, LH, z, ox, oy, now); litCost(LTx + performance.now() - a); }   // 빛 판은 이름표 · 말풍선(아래) 전에 → UI는 낮과 같은 밝기
   drawSnow(now);   // ❄️ 이름표보다 아래
   for (const p of JCN) if (vis(p.x, p.y)) jcTag(p, now);
@@ -9115,6 +9128,7 @@ function raidSheet() {
   const start = RAIDQ.open; if (!start || RDX()) return;
   if (RAIDQ.mine === start) return;   // 2026-11-28 이미 신청한 레이드면 모집 창을 다시 띄우지 않음 (다른 창 갔다 오면 화면 보호기 깨기에서 다시 떴음)
   const R = raidReward(me.lv), B = RB(), n = RAIDQ.joined || 0, n10 = RAIDQ.j10 ?? n, bonus = me.lv >= 10 ? Math.round((raidCrowd(n10 + 1) - 1) * 100) : 0;   // 2026-11-20 인원 보너스는 10레벨 이상만 셈
+  const XR = xmasOn(start) ? XMAS.raid : 1;
   const left = () => Math.max(0, Math.ceil((start - srvNow()) / 1000)), ring = l => `${(l / (RAID.recruit / 1000)) * 100.5} 100.5`;
   const hi = bossHeadImg(RAIDQ.boss), ic = hi ? '<img class="rq-ic" src="' + hi.src + '" alt="">' : B.i;
   bsOpen({ id: 'raid', icon: ic, name: `${B.n} 레이드` }, {
@@ -9124,10 +9138,10 @@ function raidSheet() {
         <div class="rq-who"><b id="raidJoined">${n}명</b><span>참여 중</span><em id="raidBonus">${n ? `인원 보너스 +${Math.round((raidCrowd(n10) - 1) * 100)}%` : '첫 번째로 참여해 보세요!'}</em></div>
       </div>
       <div class="rq-rew">
-        <span>🪙<b>${fmtN(raidGold(me.lv))}</b><small>골드 (피해 1위 ×2)</small></span>
-        <span>✨<b>${fmtN(raidExpPure(me))}</b><small>경험치 약</small></span>
-        <span class="sk">${B.i}<b>스킨 1개 확정</b><small>30% 확률로 2개!</small></span>
-      </div>
+        <span>🪙<b>${fmtN(raidGold(me.lv) * XR)}</b><small>골드 (피해 1위 ×2)</small></span>
+        <span>✨<b>${fmtN(raidExpPure(me) * XR)}</b><small>경험치 약</small></span>
+        <span class="sk">${B.i}<b>스킨 ${XR}개 확정</b><small>30% 확률로 ${XR * 2}개!</small></span>
+      </div>${XR > 1 ? '<p class="xm-note">🎄 크리스마스 이벤트 · 모든 레이드 보상 2배</p>' : ''}
       <ul class="rq-tips"><li>⚔️ 공격·스킬은 <b>자동</b>, 이동은 직접 해요. ${RAID_MOVE()} 보스 가까이 가고 빨간 공격은 피하세요</li><li>🚫 기간제 버프(분수 · 쿠폰 · 축복 · 마을 효과 · 초보자)는 레이드에 적용 안 돼요</li><li>👥 10레벨 이상 한 명마다 보상 +3% (최대 +60%)${bonus ? ` · 내가 들어가면 +${bonus}%` : ''} ${itip('🔥 바닥이 빨개지면 피하세요\n🎯 보스는 사람이 모인 곳을 노려요\n🔥 체력 30% 아래면 광폭화 (더 아프고 단단해져요)\n👥 혼자 잡으면 골드·경험치 −15%\n💤 쓰러져도 끝까지 있으면 보상을 받아요\n🚪 중간에 나가면 그 레이드 보상은 없어요')}</li></ul>`,
     foot: `<div class="bs-two">${bbtn('no', '나중에')}${bbtn('join', '⚔️ 참여하기', '사냥은 계속하다가 시작 5초 전에 가요', { main: true })}</div>`,
     ready: el => {
@@ -11634,7 +11648,7 @@ function exitMaze() { document.getElementById('jpCd')?.remove(); document.getEle
 async function mzTkUse(k) {
   const it = MAZE_TK[k]; if (!it) return; const back = reopen;
   const use = async noAsk => {
-    if (!noAsk && !(await ask(`${it[1]} 1장을 쓸까요? ${it[2]}`, { title: '🎟️ 미로 뽑기권', ok: '쓰기' }))) return;
+    if (!noAsk && !(await ask(`${it[1]} 1장을 쓸까요? ${it[2]}`, { title: '🎟️ 뽑기권', ok: '쓰기' }))) return;
     const j = await act('/api/maze/use', { k }); if (!j?.ev) return;
     const n = LIFE()?.mzt?.[k] || 0, opt = { back, again: n > 0 ? () => use(true) : null, lbl: `🔁 한 번 더 (뽑기권 ${n}장 남음)` };
     if (j.lg) { syncBars?.(); return lgRoulette(j.lg, opt); }
@@ -17210,6 +17224,7 @@ function spaceTarget() {
   } else if (me.room) {
     const dx = (ROOM_DOOR.x + .5) * T, dy = ROOM_H * T - 10; add(d(dx, dy), dx, dy, dx, dy - 30, () => leaveRoom());
   } else {
+    for (const q of xgBoxes()) if (!xgFall(q)) add(d(q.x, q.y) - 14, q.x, q.y, q.x, q.y - 46, () => xgGo(q));   // 🎄 선물 상자
     add(d(GATE_T.x, GATE_T.y) - 20, GATE_T.x, GATE_T.y, GATE_T.x, GATE_T.y + 10, () => useGate(GATE_T));
     for (const p of JCN) add(d(p.x, p.y) - 6, p.x, p.y, p.x, p.y + 18, () => openJc(p), 'npc');
     for (const p of NPC.list) add(d(p.x, p.y) - 6, p.x, p.y, p.x, p.y + 18, () => openNpc(p), 'npc');
@@ -17924,6 +17939,7 @@ function tap(sx, sy, wIn) {
     walkNear(me, w.x, w.y);
     return;
   }
+  { const q = xgBoxes().find(q => !xgFall(q) && Math.abs(w.x - q.x) < 24 && w.y > q.y - 44 && w.y < q.y + 14); if (q) return xgGo(q); }   // 🎄 선물 상자
   const trainer = jcHit(w); if (trainer) return openJc(trainer);
   if (onGate(GATE_T, w)) return useGate(GATE_T);   // 치복동 포탈
   { const K = Object.entries(DELIV_O()).find(([, o]) => Math.abs(w.x - o.x) < 22 && w.y > o.y - 108 && w.y < o.y + 14); if (K) return kingNpcTap(K[1], K[0]); }   // 2026-11-26 왕 주민 (배달 받는 사람)
@@ -19370,7 +19386,7 @@ function miniSheet(b, keep) {
     /* 2026-12-15 사용자: 서바이버즈 맨 위 · 개인 / 단체 나눔 · 카드 작게 */
     body: `<div class="mg2-h">🧍 개인 <small>혼자 언제든</small></div>
       <div class="mg2 surv"><span class="mg2-ic">⚔️</span><div class="mg2-tx"><b>치복 서바이버즈 <i class="mg2-t">테스트</i></b><small>몰려오는 몬스터를 피해 15분 버티고 최종 보스를 쓰러뜨려요. 공격은 저절로, 무기 12종 · 패시브 13종 · 진화</small><em>맵 8곳 · 캐릭터 8명 · 난이도 3단계 · 랭킹</em></div>${bbtn('surv', '시작', '', { main: true })}</div>
-      <div class="mg2-h">👥 단체 <small>2분 모집 · ${MINI_PUB.min}명 이상이면 시작 · 🟡 이벤트 코인 1위 = 참가자 수 × 2, 꼴찌 2개</small></div>
+      <div class="mg2-h">👥 단체 <small>2분 모집 · ${MINI_PUB.min}명 이상이면 시작 · 🟡 이벤트 코인 1위 = 참가자 수 × 2, 꼴찌 2개</small></div>${xmasOn(srvNow()) ? '<p class="xm-note">🎄 크리스마스 이벤트 · 모든 미니 게임 보상 2배</p>' : ''}
       ${miniCard('bingo')}${miniCard('nr')}${miniCard('jump')}${miniCard('rps')}`,   /* 2026-12-19 사용자: 역전! 가위바위보 공개 */
     /* 2026-12-13 사용자: 서바이버즈 시작 버튼이 창 아래에 고정돼 다른 카드를 가렸음 → 서바이버즈 카드 안으로 */ }, a => { if (a === 'surv') survGo(); if (a?.startsWith?.('mo:')) miniOpen(a.slice(3)); }, keep);
 }
@@ -21367,7 +21383,7 @@ function lfFxHtml() {
   const COLS = [['fish', '🎣'], ['wood', '🪓'], ['mine', '⛏️'], ['farm', '🌱'], ['furn', '🛠️']], P = COLS.map(([k]) => GLX.lifeXpParts(me, now, k));
   const b = me.life?.buff, left = until => { const s = Math.max(0, Math.round((until - now) / 1000)); return s >= 60 ? `${Math.ceil(s / 60)}분` : `${s}초`; };
   const ROWS = [['perm', 'lsk', '생활 도구 스킨'], ['perm', 'acc', '장신구'], ['perm', 'furn', '가구'], ['perm', 'gm', '미식 스펙'], ['perm', 'title', '칭호'], ['perm', 'dex', '도감'],
-    ['timed', 'buff', `분수 버프${b && b.until > now ? ` (${left(b.until)})` : ''}`], ['timed', 'bless', `분수의 축복${me.life?.wbl > now ? ` (${left(me.life.wbl)})` : ''}`], ['timed', 'cpn', '경험치 쿠폰'], ['timed', 'food', '요리'], ['timed', 'live', '방송 보너스']];
+    ['timed', 'buff', `분수 버프${b && b.until > now ? ` (${left(b.until)})` : ''}`], ['timed', 'bless', `분수의 축복${me.life?.wbl > now ? ` (${left(me.life.wbl)})` : ''}`], ['timed', 'cpn', '경험치 쿠폰'], ['timed', 'food', '요리'], ['timed', 'live', '방송 보너스'], ['timed', 'xmas', '크리스마스 ×2']];
   const tr = (cls, nm, vals) => `<tr class="${cls}"><th>${nm}</th>${vals.map(v => `<td>${v}</td>`).join('')}</tr>`;
   // 2026-12-02 사용자: 고정 줄 → 고정 합계 → 기간제 줄 → 기간제 합계 → 총합 (기간제가 고정 합계 위에 섞여 보이지 않게)
   const grp = g => ROWS.filter(R => R[0] === g).map(([, key, nm]) => [nm, P.map(p => p[g][key] || 0)]).filter(([, v]) => v.some(x => x));
@@ -21397,6 +21413,7 @@ function lfFxHtml() {
   { const m = GRX.foodCraftMul(me, now);   // 2026-12-20 민들래 건의: 과일차(가공 · 제작 시간)가 안 보이던 것
     if (m < 1) { const v = r2((1 - m) * 100), nm = GRX.foodsOn(me, now).filter(x => GRX.FOOD_BY[x.id]?.fx === 'craft_speed').map(x => GRX.FOOD_BY[x.id].n).join(' · ');
       other += `<div class="lf2-fxr"><div class="lf2-fxn"><span>가공 · 제작 · 요리 시간</span><b>−${v}%</b></div><div class="lf2-fxs"><span class="lt">${esc(nm || '요리')} −${v}%</span></div></div>`; } }
+  if (me.gfx?.xm) other = `<div class="lf2-fxr"><div class="lf2-fxn"><span>🎄 크리스마스 이벤트</span><b>마지막에 곱함</b></div><div class="lf2-fxs"><span class="lt">전설 물고기 · 작물 ×1.5</span><span class="lt">고급 채집물 ×1.5</span><span class="lt">낚시 · 작물 성장 속도 ×1.5</span><span class="lt">전리품 확률 ×2</span><span class="lt">제작 시간 절반</span></div></div>` + other;
   return `<div class="lf2-fx">${xp}<small class="lf2-fxk"><i>■</i> 노란 칸 = 기간제 (시간이 지나면 사라짐) · 🛠️ = 가구 · 장신구 · 요리 제작</small>
     <div class="lf2-fxh">그 밖의 생활 효과</div>${other || '<div class="lf2-fxnone">지금 붙은 효과가 없어요</div>'}</div>`;
 }
@@ -21894,12 +21911,12 @@ function openLifeBag(tab = LB.tab, keep) {
       ['gdt', tk('gdg-ticket'), '황금 던전 티켓', gdLeft(), '던전 입구 → 황금 던전에 들어갈 때 1장 써요'], ['ldt', tk('ldg-ticket'), '전리품 던전 티켓', ldLeft(), '던전 입구 → 전리품 던전에 들어갈 때 1장 써요'],
       ['bgc', '<span class="lb3-emo">🟡</span>', '이벤트 코인', L.bgc || 0, '이벤트 상점에서 스킨 · 쿠폰 · 변경권으로 바꿔요'], ['shard', shImg(), '장비 파편', L.shard || 0, '대장간 → 파편에서 옵션 변경권 · 등급 업 주문서로 바꿔요'],
       ...[1, 2, 3].map(k => [`rs${k}`, rsImg(k), RSCROLL[k].s, L.rsc?.[k] || 0, '대장간 → 옵션 변경에서 장비 옵션을 바꿔요']), ['gus', guImg(), '등급 업 주문서', L.gus || 0, '대장간 → 등급 업에서 장비 등급을 올려요'],
-      ...Object.entries(TWI_N).map(([k, [img, n, d]]) => [`tw:${k}`, tk(img), n, L.twi?.[k] || 0, d]), ['twtk', tk('tw-ticket'), '칭호 선택권', L.twTk || 0, '아직 없는 칭호 하나를 골라 바로 가져요'], ...Object.entries(MAZE_TK).map(([k, [img, n, d]]) => [`mz:${k}`, tk(img), n, L.mzt?.[k] || 0, d + ' (미로 보물 상자에서 나옴)'])].filter(r => r[3] > 0);   /* 2026-12-20 무한의 탑 보상 소모품 */
+      ...Object.entries(TWI_N).map(([k, [img, n, d]]) => [`tw:${k}`, tk(img), n, L.twi?.[k] || 0, d]), ['twtk', tk('tw-ticket'), '칭호 선택권', L.twTk || 0, '아직 없는 칭호 하나를 골라 바로 가져요'], ['pst', tk('ic-pet_st'), '펫 외형 선택권', xgPet('st'), '원하는 펫 외형 하나를 골라 바로 가져요'], ['pgt', tk('item-pet_gt'), '펫 외형 뽑기권', xgPet('gt'), '아직 없는 펫 외형 중 하나를 무작위로 받아요'], ...Object.entries(MAZE_TK).map(([k, [img, n, d]]) => [`mz:${k}`, tk(img), n, L.mzt?.[k] || 0, d + ''])].filter(r => r[3] > 0);   /* 2026-12-20 무한의 탑 보상 소모품 */
     if (!lids.length && !other.length) return head('🎣', '소모품', '0', '종') + none('소모품이 없어요');
     let dt = '';
     if (false && selK.startsWith('lu:')) { const id = selK.slice(3), Lr = LURES[id]; if (Lr) { const on = st[Lr.k] === id, left = lureLeft(me, id), why = on ? '' : lureUseCheck(me, id, true);
       dt = det({ img: crIcon(id, 'mt-ic'), name: lureName(id, nf(left)), ac: on ? '#4f9d5a' : '', chips: chip(on ? '사용 중' : '꺼짐', on ? '#4f9d5a' : '#8a94a3'), lines: [`남은 횟수 <b>${nf(left)}번</b>`, Lr.k === 'bait' ? '켜 두면 낚시 한 번마다 1번 써요 (놓쳐도)' : '켜 두면 한 칸 심을 때마다 1번 써요', !on && why ? esc(why) : '같은 종류(미끼 · 비료)는 하나만 켤 수 있어요'], btns: (!on && why) ? '' : btn(`lck:${id}`, on ? '⏸ 끄기' : '▶ 켜기', !on) }); } }
-    else if (selK.startsWith('ot:')) { const r = other.find(o => o[0] === selK.slice(3)); if (r) dt = det({ img: r[1], name: r[2], chips: chip('소모품'), lines: [`가진 수 <b>${nf(r[3])}개</b>`, esc(r[4])], btns: r[0].startsWith('mz:') ? btn(`mzuse:${r[0].slice(3)}`, '🎟️ 사용하기', true) : r[0].startsWith('tw:') ? btn(`twuse:${r[0].slice(3)}`, '사용하기', true) : r[0] === 'twtk' ? btn('twtk:1', '칭호 고르기', true) : '' }); }
+    else if (selK.startsWith('ot:')) { const r = other.find(o => o[0] === selK.slice(3)); if (r) dt = det({ img: r[1], name: r[2], chips: chip('소모품'), lines: [`가진 수 <b>${nf(r[3])}개</b>`, esc(r[4])], btns: r[0] === 'pst' || r[0] === 'pgt' ? btn(`pxuse:${r[0]}`, r[0] === 'pst' ? '🐾 외형 고르기' : '🎟️ 사용하기', true) : r[0].startsWith('mz:') ? btn(`mzuse:${r[0].slice(3)}`, '🎟️ 사용하기', true) : r[0].startsWith('tw:') ? btn(`twuse:${r[0].slice(3)}`, '사용하기', true) : r[0] === 'twtk' ? btn('twtk:1', '칭호 고르기', true) : '' }); }
     return head('🎣', '소모품', nf(lids.length + other.length), '종') + dt
       + (lids.length ? sec('🎣 특수 미끼 · 특수 비료', '체크하면 바로 써요', `<div class="lb3-frs">${lids.map(id => { const Lr = LURES[id], on = st[Lr.k] === id, lf = lureLeft(me, id), why = on ? '' : lureUseCheck(me, id, true);   /* 2026-12-06 사용자: 체크만 하면 바로 (예전 방식) */
         return `<label class="lb3-fr lb3-lu${on ? ' eat' : ''}${!on && why ? ' off' : ''}"><span class="lb3-fri">${crIcon(id, 'mt-ic')}<em class="lb3-q">${nf(lf)}</em></span><div class="lb3-frt"><div class="lb3-frn"><b>${esc(lureName(id, ''))}</b><small>${on ? '<span class="lb3-eating">사용 중</span>' : '꺼짐'}</small></div><span class="lb3-desc">${!lf ? '다 떨어졌어요 · 🍽️ 레스토랑에서 만들어요' : !on && why ? esc(why) : Lr.k === 'bait' ? '낚시 한 번마다 1번 써요 (놓쳐도)' : '한 칸 심을 때마다 1번 써요'}</span></div><span class="lb3-sw"><input type="checkbox" data-x="lck:${id}"${on ? ' checked' : ''}${!on && why ? ' disabled' : ''}><i></i></span></label>`; }).join('')}</div><p class="lb3-empty">미끼 · 비료는 종류마다 하나만 켤 수 있어요</p>`) : '')
@@ -21996,6 +22013,7 @@ function openLifeBag(tab = LB.tab, keep) {
         return chatBrag(lb, { k: 'it', n: [...lb].slice(0, 24).join(''), v: 1, d: [...d].slice(0, 80).join(''), ic });
       }
       if (a === 'twuse') return twItemUse(v); if (a === 'twtk') return twTitlePick();   // 2026-12-20 무한의 탑 보상 소모품
+      if (a === 'pxuse') return v === 'pst' ? petStUse() : petGtUse();   // 🎄 가방에서 펫 외형 선택권 · 뽑기권 바로 쓰기
       if (a === 'mzuse') return mzTkUse(v);   // 2026-12-22 미로 뽑기권
       if (a === 'kuse' || a === 'eat') return cfFoodUse(v); if (a === 'ldeat') return ldAct('ldeat', v); if (a === 'luse' || a === 'lck') return cfLureUse(v);
       const fk = e.target.closest?.('[data-fk]')?.dataset.fk, ck = e.target.closest?.('[data-ck]')?.dataset.ck;
@@ -24032,6 +24050,7 @@ function took(j) {
   if (HT && j.me?.id === me.uid && Number.isSafeInteger(j.me.rev) && j.me.rev < (me.rev || 0)) return;
   if (j.adm) admBadge(j.adm);
   if (j.lucky) { const L = j.lucky; let t = L.k === 'fish' ? '물고기 한 마리 더!' : L.k === 'crop' ? `작물 ${L.n}개 더!` : `${L.k === 'wood' ? '목재' : '석재'} 두 배! (+${L.n})`; if (L.ex) t += ` + ${MAT_BY[L.ex]?.n || L.ex}${L.exn > 1 ? ' ×' + L.exn : ''}`; if (!HT && !RD) townFloat(me.x, me.y - 80, '🍀 대박! ' + t, '#8ef08a'); toast('🍀 대박! ' + t); sfx('levelup'); }   // 2026-11-23 운: 가끔 두 배   // 관리자: 처리 안 한 신고 · 의심 계정 수
+  if (['raid', 'bingo', 'nrush', 'rps', 'jump', 'maze'].some(k => j[k]?.xm > 1 && (k === 'raid' || j[k].coin > 0))) setTimeout(() => toast('🎄 크리스마스 이벤트 · 보상 2배가 들어갔어요!'), 900);
   if (j.m2Loot || j.houseReset || j.lxMig) updRewAdd();   // 2026-12-01 사용자: 업데이트로 반영된 것 (생활 레벨 · 집 환불 · 만렙 전리품) 한 화면
   if (j.reprice) setTimeout(() => toast(`💰 가지고 있던 물고기 · 작물 ${fmtN(j.reprice.n)}개가 새 값으로 올랐어요 (+${fmtN(j.reprice.plus)}골드어치)`, 6000), 1500);   // 2026-11-29 생활 수입 개편
   if (j.shardBack || j.rsGift) ask([j.rsGift ? '업데이트 기념으로 허름한 · 평범한 · 화려한\n옵션 변경권을 1장씩 드렸어요!' : '', j.shardBack ? `지금까지 장비 뽑기를 한 만큼 계산해서\n그 일부를 💠 장비 파편 ${fmtN(j.shardBack)}개로 드렸어요!` : '', '대장간 → 옵션 변경 · 파편 탭에서 써 보세요.'].filter(Boolean).join('\n\n'), { title: '🎁 업데이트 선물', ok: '확인', no: '' });   // 2026-11-24 변경권 3종 1장씩 + 지난 뽑기 몫 파편   // 2026-11-24 지난 뽑기 몫 파편
@@ -28598,7 +28617,7 @@ function evSched(t) {
 }
 function newsView() {
   const t = Date.now(), e = eventNow(t), n = nextEvent(t), live = liveOn(), fk = !live && fakeOn(), W = NEWS.data?.village, lv = W?.lv ?? me.world?.lv ?? 0;
-  const all = worldFx({ lv, live }, t), perm = doneFx(lv), temp = fxSub(all, perm);
+  const all = worldFx({ lv, live }, t); delete all.xm; const perm = doneFx(lv), temp = fxSub(all, perm);
   const evc = (x, now) => `<div class="hx-ev${now ? ' on' : ''}"><span class="big">${x.i}</span><div><small>${now ? '지금 진행 중' : '다음 마을 사건'}</small><b>${x.n}</b><em>${x.d}</em></div><div class="tm"><small>${now ? '끝까지' : '시작까지'}</small><b>${fmtLeft(Math.ceil(((now ? x.end : x.start) - t) / 1000))}</b></div></div>`;
   // 방송 보너스: 다음 밤 9시 (한국 시각)
   const kNow = new Date(t + 9 * 3600e3), next9 = (() => { const d = new Date(Date.UTC(kNow.getUTCFullYear(), kNow.getUTCMonth(), kNow.getUTCDate(), FAKE_LIVE.h0)) - 9 * 3600e3; return d > t ? d : d + 864e5; })(), fakeEnd = (() => { const d = new Date(Date.UTC(kNow.getUTCFullYear(), kNow.getUTCMonth(), kNow.getUTCDate(), FAKE_LIVE.h1)) - 9 * 3600e3; return d; })();
@@ -28700,13 +28719,13 @@ const hudIcons = {
   placeChip: '📍', onlineChip: '👥', coinChip: '🪙', guildHuntChip: '🧭', guildNoticeChip: '✉️', liveChip: '📺', jobChip: '☕',
   buffChip: '⛲', blessChip: '📘', sauChip: '♨️', mdChip: '👑', nbChip: '🌱',
   cpnExp: '🎟️', cpnGold: '💰', foodChip: '🍲', raidChip: '🐉', jkChip: '💰',
-  bgChip: '🎱', nrChip: '🔢', rpChip: '✊', jpChip: '🦘', skinChip: '🎁', evChip: '🎉', hsVisit: '🚨', petChip: '🐕', accExChip: '💍',
+  bgChip: '🎱', nrChip: '🔢', rpChip: '✊', jpChip: '🦘', skinChip: '🎁', xgChip: '🎄', evChip: '🎉', hsVisit: '🚨', petChip: '🐕', accExChip: '💍',
 };
 const hudRaidArt = { rdragon: 'd-head', ogre: 'og-head', lich: 'lk-head', mirror: 'mw-head' };
 const hudActions = {
   guildNoticeChip: '길드 열기', foodChip: '생활가방 열기', petChip: '펫샵 열기',
   raidChip: '레이드 열기', jkChip: '잭팟 열기', bgChip: '빙고 열기', nrChip: '넘버 러시 열기', rpChip: '역전 가위바위보 열기', jpChip: '점프 레이스 열기',
-  skinChip: '스킨 받으러 가기', accExChip: '🔧 내 장신구 열기', evChip: '이벤트 열기', hsVisit: '감옥 방문', hsChoose: '잭팟 고르기',
+  skinChip: '스킨 받으러 가기', xgChip: '가까운 상자로 가기', accExChip: '🔧 내 장신구 열기', evChip: '이벤트 열기', hsVisit: '감옥 방문', hsChoose: '잭팟 고르기',
 };
 const hudDetail = $('#hudDetail');
 const hudTimers = new WeakMap();
@@ -28828,6 +28847,7 @@ function syncHudChips() {
     raidChip: [RAIDQ.open, RAID.recruit, serverNow],
     jkChip: [fight ? JKQ.end : JKQ.start, fight ? JACK.fight : JACK.recruit, serverNow],
     bgChip: [BGQ.open, BINGO.recruit, serverNow], nrChip: [NRQ.at || NRQ.open, NR.recruit, serverNow], rpChip: [RPQ.at || RPQ.open, RPQ.pub ? RPS.recruit : MINI_ADM_REC, serverNow], jpChip: [JPQ.open, JUMPMAP.recruit, serverNow],
+    xgChip: (D => D ? [D.end, D.end - D.start, serverNow] : [])(XG.D),
     evChip: [e?.end, e ? e.end - e.start : 0],
     hsChoose: [HSQ.choose?.end, HEIST.choose * 1000, serverNow],
     accExChip: (() => { const L = (me._acc || []).filter(x => x?.data?.ex > now).sort((a, b) => a.data.ex - b.data.ex); return L.length ? [L[0].data.ex, WEAR_DAY] : []; })(),   /* 2026-12-16 장신구 기간 (하루 안) */
@@ -28914,6 +28934,89 @@ window.addEventListener('keydown', e => {
 }, true);
 mobileHud.addEventListener('change', () => { hudDetailClose(); syncHudChips(); renderQuests(); });
 setInterval(() => { if (!$('#app').hidden) { syncHudChips(); gameClockVis(); } }, 500);
+// ───── 🎄 크리스마스 이벤트 (2026-12-24 사용자): 접속 선물 창 · 매시간 선물 상자 · 가방에서 펫 선택권/뽑기권 쓰기. 규칙은 game-xmas.js
+const XG_N = { bgc: ['bingocoin', '이벤트 코인'], gdg: ['gdg-ticket', '황금 던전 티켓'], ldg: ['ldg-ticket', '전리품 던전 티켓'], rs2: ['rs2', '평범한 옵션 변경권'], rs3: ['rs3', '화려한 옵션 변경권'], pgt: ['item-pet_gt', '펫 외형 뽑기권'], pst: ['ic-pet_st', '펫 외형 선택권'] };
+const xgInfo = k => { const t = XG_N[k] || (k.startsWith('tk:') ? MAZE_TK[k.slice(3)] : null); return t ? [`<img class="mt-ic" src="assets/img/town/${t[0]}.webp?v=__BUILD__" alt="">`, t[1]] : [crIcon(k, 'mt-ic'), crName(k)]; };
+const xgPet = k => { const L = LIFE() || {}; return (L.pet?.[k] | 0) + (L.petG?.[k] | 0) + (k === 'gt' ? L.mat?.pet_gt | 0 : 0); };
+function xgGiftHtml() { const G = XMAS.gift; return `<div class="xg-gifts">${[['pst', G.st], ['pgt', G.gt], ['tk:lgfish', G.lgfish], ['tk:lgcrop', G.lgcrop], ['bgc', G.coin]].map(([k, n]) => { const [im, nm] = xgInfo(k); return `<div>${im}<span>${nm}</span><b>×${n}</b></div>`; }).join('')}</div>`; }
+setInterval(() => {   // 접속 선물 창 (받은 기록이 서버에 있고, 이 기기에서 아직 안 봤으면)
+  const G = me?.life?.xmG; if (!G || G.id !== XMAS.id || !me.uid || RD || CLONE || !modal.hidden || $('#app').hidden || document.getElementById('boot')) return; const key = `${me.uid}:${G.at}`;
+  try { if (localStorage.getItem('cbt-xmg') === key) return; localStorage.setItem('cbt-xmg', key); } catch { if (XG.seen) return; } XG.seen = 1;
+  openModal(`<div class="xg-pop"><div class="xg-hd">🎄<b>메리 크리스마스!</b><p>치복 온라인이 준비한 선물이에요</p></div>${xgGiftHtml()}<p class="xg-in">🎒 모두 가방에 넣어 드렸어요 · 소모품에서 바로 쓸 수 있어요</p>
+    <div class="bs-two"><button type="button" class="btn" data-xg="ev">이벤트 보기</button><button type="button" class="btn main" data-xg="bag">가방 열기</button></div></div>`);
+  iconize(modal); sfx('levelup'); modal.querySelectorAll('[data-xg]').forEach(b => b.onclick = () => { closeModal(); if (b.dataset.xg === 'bag') openLifeBag('lure'); else evTabSheet('xmas'); });
+}, 1500);
+// 선물 상자: 시각 · 자리는 모두 같은 계산, 여는 것은 사람마다 따로
+const XG = { D: null, L: [], h: 0, told: 0, busy: 0, sig: '', seen: 0, cells: null };
+function xgCells() {   // 시작 자리에서 걸어갈 수 있고, 건물 · 나무에 안 가리는 칸 (지도 가장자리 빼고)
+  if (XG.cells) return XG.cells; const seen = new Uint8Array(MW * MH), Q = [[Math.floor(START.x / T), Math.floor(START.y / T)]], out = [], ok = (x, y) => x > 0 && y > 0 && x < MW - 1 && y < MH - 1 && !isSolid(x, y);
+  const hid = (x, y) => BUILDINGS.some(b => x >= b.x - 1 && x <= b.x + b.w && y >= b.y - 4 && y <= b.y + b.h);
+  while (Q.length) { const [x, y] = Q.pop(); if (!ok(x, y) || seen[y * MW + x]) continue; seen[y * MW + x] = 1; Q.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+    let free = ![WATER, SOIL, DOCK].includes(tileAt(x, y)) && !hid(x, y); for (let b = -1; b <= 2 && free; b++) for (let a = -1; a <= 1; a++) if (isSolid(x + a, y + b)) { free = false; break; } if (free && x >= 8 && x <= 71 && y >= 10 && y <= 60) out.push([x, y]); }
+  return (XG.cells = out.sort((a, b) => a[1] - b[1] || a[0] - b[0]));
+}
+const xgOpened = h => (me?.life?.xmB?.h === h ? me.life.xmB.o || [] : []);
+const xgLeft = () => (XG.D ? Math.max(0, XMAS.box.max - xgOpened(XG.D.h).length) : 0);
+const xgBoxes = () => (XG.D && !me.room && xgLeft() ? XG.L.filter(q => !xgOpened(XG.D.h).includes(q.i)) : []);
+const xgFall = q => { const t = srvNow() - XG.D.start - q.dl; return t < 3200 ? Math.max(0, 1 - t / 3200) : 0; };
+function xgTick() {
+  if (!me?.uid || CLONE || $('#app').hidden) return; const t = srvNow(), D = xmDrop(t), on = D && t >= D.start && t < D.end ? D : null;
+  if (on && XG.D?.h !== on.h) XG.L = xmSpots(on.h, xgCells()).map(([x, y], i) => ({ i, x: (x + .5) * T, y: (y + .75) * T, dl: i * 260 }));
+  XG.D = on; const left = xgLeft();
+  if (on && left && XG.told !== on.h) { XG.told = on.h; sfx('alarm'); addChat({ sys: true, chat: true, cls: 'xgann', html: `🎄 마을에 선물 상자가 내려왔어요! ${Math.max(1, Math.ceil((on.end - t) / 60e3))}분 안에 찾아서 열어 보세요 🎁 (한 사람이 ${XMAS.box.max}개까지)` }); }
+  const el = $('#xgChip'), sig = on && left && !RD ? `${left}` : ''; if (el && sig !== XG.sig) { XG.sig = sig; el.hidden = !sig; el.textContent = sig ? `🎁 선물 상자 ${left}개 열 수 있어요` : ''; iconize(el); }
+}
+setInterval(() => { try { xgTick(); } catch {} }, 1000);
+$('#xgChip').onclick = () => {
+  if (HT || RD) return toast('🎁 마을로 돌아오면 열 수 있어요'); if (me.room) return toast('🎁 선물 상자는 마을에 있어요');
+  const q = xgBoxes().sort((a, b) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y))[0]; if (q) xgGo(q);
+};
+function xgGo(q) {
+  auHold(); if (BUSY() && busyGo()) return busyToast();
+  if (Math.hypot(q.x - me.x, q.y - me.y) < 1.4 * T) return xgOpen(q);
+  walkTo(me, q.x, q.y + 6, () => xgOpen(q));
+}
+async function xgOpen(q) {
+  if (XG.busy || !XG.D || !xgBoxes().includes(q)) return; XG.busy = 1;
+  try { const j = await act('/api/xmas/box', { h: XG.D.h, i: q.i }), G = j?.xmBox; if (!G) return; const [im, nm] = xgInfo(G.k), [gn, gc] = XM_GRADE[G.g];
+    sfx(G.g === 'c' || G.g === 'n' ? 'coin' : 'levelup'); if (G.g === 'l') emote(me, '🎉'); xgPop(`<span class="xg-i">${im}</span><span class="xg-t"><small style="color:${gc}">${gn} 선물</small><b>${nm} ×${nf(G.n)}</b><em>${G.left ? `${G.left}개 더 열 수 있어요` : '이번 선물은 다 열었어요 · 다음 상자를 기다려 주세요'}</em></span>`, G.g); logAct(`🎁 선물 상자: ${nm} ×${nf(G.n)}`); xgTick();
+  } finally { XG.busy = 0; }
+}
+let xgPopT; function xgPop(html, g) { let el = $('#xgPop'); if (!el) { el = document.createElement('div'); el.id = 'xgPop'; el.onclick = () => (el.hidden = true); document.body.appendChild(el); } el.className = 'g-' + g; el.innerHTML = html; iconize(el); el.hidden = false; el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; clearTimeout(xgPopT); xgPopT = setTimeout(() => (el.hidden = true), 3200); }
+const XG_COL = [['#d9413c', '#ffd75e'], ['#2f9460', '#fff3dc'], ['#4a7fd6', '#ffffff'], ['#b8559c', '#ffe08a']];
+const xgSprite = i => { const [c, b] = XG_COL[i % 4], P = d => g => { g.beginPath(); d(g); }, B = (x, y, w, h, r) => P(g => g.roundRect(x, y, w, h, r));
+  return sprite('xgbox' + (i % 4), 56, 60, 28, 54, g => inkDraw(g, [
+    { path: P(g => { g.ellipse(-8, -38, 9, 6, .5, 0, 7); }), c: b }, { path: P(g => { g.ellipse(8, -38, 9, 6, -.5, 0, 7); }), c: b },
+    { path: B(-16, -24, 32, 24, 3), c }, { path: B(-16, -8, 32, 8, [0, 0, 3, 3]), c: 'rgba(0,0,0,.14)', flat: 1 }, { path: B(-4, -24, 8, 24, 0), c: b, flat: 1 },
+    { path: B(-19, -34, 38, 12, 3), c }, { path: B(-19, -34, 38, 4, [3, 3, 0, 0]), c: 'rgba(255,255,255,.28)', flat: 1 }, { path: B(-4.5, -34, 9, 12, 0), c: b, flat: 1 }, { path: P(g => g.arc(0, -37, 4.5, 0, 7)), c: b }], 2.2)); };
+function xgDraw(q, now) {
+  const t = now / 1000 + q.i, p = .5 + .5 * Math.sin(t * 2.4); ctx.save(); ctx.globalAlpha = .3 + .25 * p; ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(softDot(255, 223, 138), q.x - 38, q.y - 56, 76, 76); ctx.restore();
+  ctx.save(); ctx.fillStyle = 'rgba(30,40,60,.24)'; ctx.beginPath(); ctx.ellipse(q.x, q.y, 19, 6, 0, 0, 7); ctx.fill(); ctx.restore();
+  blit(xgSprite(q.i), q.x, q.y - Math.abs(Math.sin(t * 2.4)) * 4);
+}
+function xgSky(now) {   // 하늘에서 낙하산을 타고 내려오는 동안 (건물 · 나무보다 앞)
+  if (!XG.D) return; for (const q of xgBoxes()) { const f = xgFall(q); if (!f) continue; if (srvNow() - XG.D.start < q.dl) continue;
+    const y = q.y - f * 460, x = q.x + Math.sin(f * 9 + q.i) * 14 * f; ctx.save(); ctx.globalAlpha = .25 * (1 - f) + .05; ctx.fillStyle = '#1e283c'; ctx.beginPath(); ctx.ellipse(q.x, q.y, 19 * (1 - f * .6), 6 * (1 - f * .6), 0, 0, 7); ctx.fill(); ctx.restore();
+    ctx.save(); ctx.translate(x, y); ctx.strokeStyle = '#23283a'; ctx.lineWidth = 1.6; ctx.beginPath(); for (const a of [-26, -9, 9, 26]) { ctx.moveTo(a, -70); ctx.lineTo(a * .25, -36); } ctx.stroke();
+    const [c, b] = XG_COL[q.i % 4]; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(-30, -68); ctx.bezierCurveTo(-30, -108, 30, -108, 30, -68); ctx.quadraticCurveTo(20, -76, 10, -68); ctx.quadraticCurveTo(0, -76, -10, -68); ctx.quadraticCurveTo(-20, -76, -30, -68); ctx.closePath(); ctx.fillStyle = b; ctx.fill(); ctx.save(); ctx.clip(); ctx.fillStyle = c; ctx.fillRect(-30, -110, 20, 50); ctx.fillRect(10, -110, 20, 50); ctx.restore(); ctx.stroke(); ctx.restore();
+    blit(xgSprite(q.i), x, y); }
+}
+// 가방에서 바로 쓰기: 펫 외형 선택권 · 뽑기권
+async function petTkReady() { if (!petOk(me, me.admin)) { toast(`🐾 펫은 Lv.${PETR.lv} 또는 생활 레벨 합 ${PETR.life}부터 데려갈 수 있어요 (그때까지 가방에 그대로 있어요)`); return false; } if (!petMine() || LIFE()?.petG) await petAct('/api/pet/open', {}); return !!petMine(); }
+const petPic = id => `<img src="assets/img/town/${PET_BY[id]?.art || 'pet-chi'}-idle.webp?v=__BUILD__" alt="">`;
+function petTkGot(id, back, again) {
+  const L = PET_BY[id]; sfx('levelup'); openModal(`<div class="xg-pet"><h3>🎉 새 펫 외형!</h3>${petPic(id)}<b>${L.n}</b><div class="bs-two"><button type="button" class="btn" data-pg="wear">데리고 다니기</button><button type="button" class="btn main" data-pg="${again ? 'again' : 'ok'}">${again ? `한 번 더 (${xgPet('gt')}장)` : '확인'}</button></div></div>`);
+  iconize(modal); modal.querySelectorAll('[data-pg]').forEach(b => b.onclick = async () => { const k = b.dataset.pg; if (k === 'again') return petGtUse(true, back); if (k === 'wear' && await petAct('/api/pet/wear', { id })) { toast(`🐾 ${L.n}가 함께해요`); netSend({ t: 'look' }); } closeModal(); back?.(); });
+}
+async function petGtUse(noAsk, back = reopen) {
+  if (!(await petTkReady())) return; if (!noAsk && !(await ask('아직 없는 펫 외형 중 하나를 무작위로 받아요.', { title: '🎟️ 펫 외형 뽑기권 1장을 쓸까요?', ok: '쓰기' }))) return;
+  const j = await petAct('/api/pet/gacha', {}); if (j?.petGot) petTkGot(j.petGot, back, xgPet('gt') > 0);
+}
+async function petStUse() {
+  const back = reopen; if (!(await petTkReady())) return; const L = PETR.looks.filter(x => !petMine().has.includes(x.id)); if (!L.length) return toast('🐾 모든 펫 외형을 이미 가지고 있어요');
+  openModal(`<div class="xg-pick"><h3>🐾 펫 외형 고르기</h3><p>아직 없는 외형 ${L.length}종 · 누르면 받아요</p><div>${L.map(x => `<button type="button" data-pk="${x.id}">${petPic(x.id)}<span>${x.n}</span></button>`).join('')}</div></div>`);
+  iconize(modal); modal.querySelectorAll('[data-pk]').forEach(b => b.onclick = async () => { const id = b.dataset.pk; if (!(await ask(`${PET_BY[id].n}을(를) 외형 선택권 1장으로 받을까요?`, { title: '🐾 펫 외형 선택권', ok: '받기' }))) return; const j = await petAct('/api/pet/pick', { id }); if (j?.petGot) petTkGot(j.petGot, back, false); });
+}
 // ───── 🎉 이벤트 탭 (2026-12-14 사용자): 메뉴 밑 버튼 → 진행 중인 이벤트 목록 → 누르면 상세 (뒤로 · ✕), 휴대폰 기준
 function hotNext(now = srvNow()) {   // 다음 핫타임 시작 · 끝 (한국 시간 매일 21~23시)
   const k = now + 9 * 3600e3, day = Math.floor(k / 864e5) * 864e5, s = day + FAKE_LIVE.h0 * 3600e3 - 9 * 3600e3, e = day + FAKE_LIVE.h1 * 3600e3 - 9 * 3600e3;
@@ -28944,6 +29047,13 @@ const EV_LIST = () => {
 const kDayMs = d => Date.parse(d + 'T00:00:00+09:00');
 const kDate = d => { const [, m, dd] = d.split('-').map(Number); return `${m}월 ${dd}일`; };
 const EV_TIMED = () => [
+  { id: 'xmas', i: '🎄', n: '치복 온라인 크리스마스', from: XMAS.from, to: XMAS.to,
+    d: '사흘 동안 마을 전체가 크리스마스! 아래 효과는 방송 보너스 · 쿠폰 · 분수 등 다른 효과와 모두 중첩돼요.',
+    rows: [['⚔️🌱 사냥 · 생활 경험치', '×2'], ['🎁 전리품 드랍률', '×2'], ['🐟🌾 전설 물고기 · 작물 확률', '×1.5'], ['💎 고급 채집물 확률', '×1.5'], ['🎣🌱 낚시 · 작물 성장 속도', '×1.5'], ['🔨 모든 제작 시간', '절반'], ['🐉 모든 레이드 보상', '×2 (스킨 최대 4개)'], ['🎮 모든 미니 게임 보상', '×2']],
+    extra: `<div class="evd-sec"><h4>🎅 접속 선물 (기간 안에 한 번)</h4>${xgGiftHtml()}</div>
+      <div class="evd-sec"><h4>🎁 하늘에서 내려오는 선물 상자</h4><p>한 시간에 한 번, 아무도 모르는 시각에 마을에 내려와요 (${XMAS.box.min}분 동안 · 한 사람이 ${XMAS.box.max}개까지)</p>
+        <details class="xg-odds"><summary>선물 목록 · 확률</summary>${Object.entries(XM_GRADE).map(([g, [n, c]]) => { const G = XM_GIFTS.filter(x => x[1] === g); return `<h5 style="color:${c}">${n} ${+G.reduce((a, x) => a + x[0], 0).toFixed(1)}%</h5><ul>${G.map(x => { const [im, nm] = xgInfo(x[2]); return `<li>${im}<span>${nm} ×${x[3]}${x[4] > x[3] ? `~${x[4]}` : ''}</span><b>${x[0]}%</b></li>`; }).join('')}</ul>`; }).join('')}</details></div>`,
+    notes: ['제작 시간은 이벤트 중에 새로 넣은 주문부터 절반이에요', '레이드 · 미니 게임은 시작한 시각이 기간 안이면 2배예요', '선물은 가방 → 소모품 · 제작 재료 · 요리 재료에 들어가요'] },
   GA_BONUS.ms && { id: 'gabonus', i: '🙇', n: '채집 구역 이용 시간 +' + Math.round(GA_BONUS.ms / 3600e3) + '시간', from: GA_BONUS.from, to: GA_BONUS.to,
     d: '창을 내리거나 화면 보호기일 때 채집 구역 자동 진행이 거의 멈추던 문제에 대한 사과 보상이에요. 불편을 드려 죄송합니다.',
     rows: [['🌲 모든 채집 구역 하루 이용 시간', `+${Math.round(GA_BONUS.ms / 3600e3)}시간`]],
@@ -28961,7 +29071,7 @@ function evTabSheet(id) {
       <div class="evd-hero${E.on ? ' on' : ''}"><span class="evd-ic">${E.i}</span><div><em>${E.kind}</em><h3>${E.n}</h3><small>${E.st}</small></div></div>
       <p class="evd-d">${E.d}</p>
       <div class="evd-sec"><h4>⏰ 기간</h4><p>${E.when}</p></div>
-      <div class="evd-sec"><h4>🎁 효과</h4><div class="evd-rows">${E.rows.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('')}</div></div>
+      <div class="evd-sec"><h4>🎁 효과</h4><div class="evd-rows">${E.rows.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('')}</div></div>${E.extra || ''}
       <ul class="evd-notes">${E.notes.map(n => `<li>${n}</li>`).join('')}</ul></div>`);
   }
   iconize(modal);

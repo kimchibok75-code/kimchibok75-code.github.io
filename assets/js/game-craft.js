@@ -5,6 +5,7 @@
 //   주문당 수량 1~20, 한 주문 안에서도 하나씩. 접속을 끊어도 시간으로 진행 (서버가 시각으로 계산)
 // - 결과(품질 · 옵션)는 주문할 때 서버가 정한 씨앗(seed)과 순번으로 정해짐 → 다시 접속하거나 여러 번 받아도 같은 결과 (재추첨 불가)
 // - 장신구 실물은 mk_items 한 곳에만 (경매장과 같은 표). 캐릭터에는 장착한 uuid만 (life.acc)
+import { XMAS } from './game-xmas.js';
 import { LIFE_DATA } from './game-life-data.js';
 import { gmFx, LDISH } from './game-legend.js';   // 2026-11-26 전설 물고기 (표에 줄을 더함)
 import { prepOfItem, MAT_BY, lifeState, lifeSum, rand01, hash32, ECON_V2, LIFE6 } from './game-life.js';
@@ -115,7 +116,7 @@ export const foodDexSpd = c => Math.floor(foodDexN(c) / FOOD_DEX.per) * FOOD_DEX
 export const procCraft = r => !!r && !r.uniq && !r.ld && (r.bld === 'workshop' || r.bld === 'jeweler');
 export const PROC_LV = .5;   // 레벨 1당 가공 속도 +0.5% (Lv.100 +50%)
 export const craftLvMul = (c, r) => { const lv = Math.min(100, craftLv(c, r)); return procCraft(r) ? 1 / (1 + PROC_LV * lv / 100) : 1 - CRAFT_LV.time * lv / 100; };
-export const craftTimeMul = (c, r) => craftLvMul(c, r) / (1 + ((K => (gmFx(c)[K] || 0) + (furnFxC(c)[K] || 0) + (accFx(c)[K] || 0) + (titleFx(c)[K] || 0))(r.furn ? 'furnSpd' : r.acc ? 'accSpd' : r.bld === 'restaurant' ? 'cookSpd' : '') + (r.bld === 'restaurant' && !r.furn && !r.acc ? foodDexSpd(c) : 0)) / 100);   // 2026-12-01 미식 스펙 · 음식 도감   // 2026-12-01 미식 스펙 가구 · 장신구 · 요리 제작 속도 (가공품은 없음)
+export const craftTimeMul = (c, r) => (c?.gfx?.xm ? XMAS.craft : 1) * craftLvMul(c, r) / (1 + ((K => (gmFx(c)[K] || 0) + (furnFxC(c)[K] || 0) + (accFx(c)[K] || 0) + (titleFx(c)[K] || 0))(r.furn ? 'furnSpd' : r.acc ? 'accSpd' : r.bld === 'restaurant' ? 'cookSpd' : '') + (r.bld === 'restaurant' && !r.furn && !r.acc ? foodDexSpd(c) : 0)) / 100);   // 2026-12-01 미식 스펙 · 음식 도감   // 2026-12-01 미식 스펙 가구 · 장신구 · 요리 제작 속도 (가공품은 없음)
 export const cookMoreP = c => CRAFT_LV.cookMore * Math.min(100, lifeState(c).cook.lv) / 100;
 // 경험치 (한 번 만들 때): 원가^0.4 × 분야 배율 → 보통 가구 약 120 · 장신구 약 330 · 요리 약 70 · 가공품은 30%
 export const craftXp = r => { if (r.ld) return CRAFT_LV.ldXp; const k = r.uniq ? recSk(r) : r.bld === 'restaurant' ? 'cook' : 'proc'; return Math.max(1, Math.round(Math.pow(recB(r) / (r.uniq ? 1 : 1), .4) * CRAFT_LV.xp[k])); };

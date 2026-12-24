@@ -2,7 +2,7 @@
 // 계산과 검사는 전부 서버가 함. 화면이 보낸 숫자는 믿지 않음.
 import { GUILD_NPC, npcWeek } from '../../assets/js/game-guild.js';   // 2026-12-16 길드 납품소
 import { gmFx } from '../../assets/js/game-legend.js';   // 2026-12-01 미식 스펙 작물 성장 속도
-import { PET, PET_BY, PET_AB, PET_ITEM, PET_NAME_MAX, petLooksFix, petAbLeft, petOk, petNew, petFix, petTick, petFull, petBond, petLv, cropW, ACCS, accCost, cafeMul, INCENSE, SAVER, saverLife, jobGuests, CAFE, cafeLv, cafeGain, GUIDE_Q, GUIDE_MARKS, guideQ, guideProg, guideInit, guideNext, npcExp as guideExp, TAG_COLORS, auraOk, RODS, BAITS, KINGS, kingNext, kingNeed, kingGoal, kingReady, hasBadge, fkItem, OWNER_NICK, jobTips, nickChecks, pwChecks, allOk, newCharacter, derive, makeItem, FACES, BODIES, HAIRS, hairId, HAIR_COLORS, EYES, MW, MH, T, STATS, SLOTS, CLASSES, HATS, EYE_SKINS, SUITS, WSKINS, wskKey, POTS, FIELDS, ENH_COST, ENH_MAX, HUNT, spentPoints, itemName, enhRate, JOB, FISHING, rollFish, fishHit, isBigFish,
+import { PET, PET_BY, PET_AB, PET_ITEM, PET_NAME_MAX, petLooksFix, petAbLeft, petOk, petGiftMerge, petNew, petFix, petTick, petFull, petBond, petLv, cropW, ACCS, accCost, cafeMul, INCENSE, SAVER, saverLife, jobGuests, CAFE, cafeLv, cafeGain, GUIDE_Q, GUIDE_MARKS, guideQ, guideProg, guideInit, guideNext, npcExp as guideExp, TAG_COLORS, auraOk, RODS, BAITS, KINGS, kingNext, kingNeed, kingGoal, kingReady, hasBadge, fkItem, OWNER_NICK, jobTips, nickChecks, pwChecks, allOk, newCharacter, derive, makeItem, FACES, BODIES, HAIRS, hairId, HAIR_COLORS, EYES, MW, MH, T, STATS, SLOTS, CLASSES, HATS, EYE_SKINS, SUITS, WSKINS, wskKey, POTS, FIELDS, ENH_COST, ENH_MAX, HUNT, spentPoints, itemName, enhRate, JOB, FISHING, rollFish, fishHit, isBigFish,
   GACHA, GACHA_TEN, gachaInfo, gachaCap, gachaKeep, enhNeed, SAUNA, MINDAE, STAR_NPC, rollGacha, itemPower, dismantle, GRADES, PRESETS, defaultPresets, totalPoints,
   fixLife, cntAdd, checkTitles, titleOf, FISH_SHOP, FISH_BY, FISH_BAG, FISH_STORE, CROP_STORE, FISH_COIN_GOLD, FISH_PRICE_MAX, FG_KEYS, CROP_BY, HOES, FERTS, FARM, farmPlots, rollCrop, isBigCrop, FARM_COIN_GOLD, GATHER, WORK, workSettle, HOUSE, WISH, rollWish, setWishTop, START, LV_CAP, TITLES, rollOpts, STAGES, maxSt,
   SKILLS, SK_RARE, SK_NEED, SK_MAX, skLv, SKILL_GACHA, skGachaInfo, rollSkill, skAllMax,
@@ -59,6 +59,7 @@ export { NumRush };
 import { Rps } from './rps.js';   // 2026-12-19 ✊ 역전! 가위바위보
 export { Rps };
 import { Maze } from './maze.js';   // 2026-12-22 🌀 미로 (가칭, 관리자만)
+import { XMAS, xmasOn, xmMul, xmDrop, xmGiftRoll } from '../../assets/js/game-xmas.js';   // 🎄 크리스마스 이벤트
 import { MAZE, MAZE_TK, mzCoin } from '../../assets/js/game-maze.js';
 export { Maze };
 const raidDO = env => env.RAID.get(env.RAID.idFromName('main'));
@@ -738,6 +739,11 @@ async function play(env, user, fn, pu, hk, timing) {   // hk: 사냥 중 화면�
     if (!c.life.wornBack) { c.life.wornBack = 1; res.tx = [...(res.tx || []), env.DB.prepare("UPDATE mk_items SET state = 'bag' WHERE owner = ? AND state = 'worn'").bind(user.id)]; }   // 2026-12-09 사용자: 기간이 끝난 장신구는 이제 안 없어짐 (옵션만 꺼짐) → 예전에 낡아 없어진 것도 가방으로 한 번 돌려줌   // 2026-11-26 사용 기간이 끝난 장신구 = 낡아서 없어짐 (10분에 한 번 · 장착 중이 끝났으면 바로)
     { const hr = houseReset(c, at); if (hr) { out.houseReset = hr; c._noEarn = 1; res.tx = [...(res.tx || []), env.DB.prepare('UPDATE houses SET lv = 0 WHERE user_id = ?').bind(user.id)]; houseRoomReset(user.id); } }   // 2026-12-01 사용자: 본 서버 반영 때 집 단계 1단계로 (재화 환불 · 자리 그대로, 한 번)
     { const rf = await furnRefit(c, env, user); if (rf.length) { res.tx = [...(res.tx || []), ...rf.flatMap(q => [q, env.DB.prepare('INSERT INTO mk_g_item (x) SELECT 1 WHERE changes() = 0')])]; out.furnOut = rf.length; houseRoomReset(user.id); } }   /* 2026-11-25 가구 크기가 바뀌어(침대 1×2 · 테이블 2×1) 예전 배치가 안 맞으면 그 가구만 보관함으로 (지우지 않음, 같은 batch) */
+    if (xmasOn(at) && c.life.xmG?.id !== XMAS.id) {   // 🎄 크리스마스 접속 선물 (기간 안에 한 번)
+      const G = XMAS.gift, L = c.life, t = L.mzt = { ...(L.mzt || {}) }; L.xmG = { id: XMAS.id, at };
+      if (L.pet) { L.pet.st = (L.pet.st | 0) + G.st; L.pet.gt = (L.pet.gt | 0) + G.gt; } else L.petG = { st: (L.petG?.st | 0) + G.st, gt: (L.petG?.gt | 0) + G.gt };
+      for (const k of ['lgfish', 'lgcrop']) t[k] = (t[k] || 0) + G[k]; L.bgc = (L.bgc | 0) + G.coin; c._xmG = 1;
+    }
     if (!c.life.rsGift) { c.life.rsGift = 1; const s = c.life.rsc = { ...(c.life.rsc || {}) }; for (const k of [1, 2, 3]) s[k] = (s[k] || 0) + 1; out.rsGift = 1; }   // 2026-11-24 사용자: 업데이트 기념 옵션 변경권 3종 1장씩 (한 번)
     { const ml = m2Loot(c); if (ml) out.m2Loot = ml; }   // 2026-12-01 사용자: 만렙 전리품 소급 25% (한 번)
     { const rp = repriceLife(c); if (rp) out.reprice = rp; }   // 2026-11-29 생활 수입 개편: 가진 물고기 · 작물 새 값으로 (한 번)
@@ -786,6 +792,7 @@ async function play(env, user, fn, pu, hk, timing) {   // hk: 사냥 중 화면�
       c.ver++;
       const postStart = timing ? Date.now() : 0;
       if (res.log) await log(env, user.id, res.log[0], res.log[1] || '');
+      if (c._xmG) await log(env, user.id, 'xmas-gift', '');
       if (c._lxMig) await log(env, user.id, 'life-mig', JSON.stringify({ src: c._lxMig.src, xp: c._lxMig.xp, cut: c._lxMig.cut, lv: c.lv }));   // 생활 레벨 소급 감사 기록
       if (res.after) await res.after();   // 캐릭터 저장이 끝난 뒤 할 일 (낚시 기록 등)
       if (c._perf) { const P = c._perf; await env.DB.prepare('INSERT INTO perf_log (user_id, at, sec, frames, slow, kills, field, phone, lv) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(user.id, Date.now(), +P.s.toFixed(1), Math.round(P.f), +P.sl.toFixed(1), P.k, P.fi, P.ph ? 1 : 0, c.lv).run().catch(() => {}); }
@@ -860,7 +867,7 @@ const saStale = (c, at) => { const s = c.life.sau; if (s && at - s.last > SAUNA.
 const towerSt = (c, at) => { const st = towerFix(c.life.tower, at); if (c.life.tower?.cur && c.life.tower.s === st.s) st.cur = c.life.tower.cur; return st; };   // 2026-12-13 시즌이 바뀌면 처음부터
 function towerGate(c) { if (TOWER.admin && !c._adm) fail(403, '무한의 탑은 준비 중이에요'); if (c.lv < TOWER.minLv) fail(400, `Lv.${TOWER.minLv}부터 도전할 수 있어요`); }
 const townOnly = c => { if (c.hunt) fail(400, '사냥 중에는 할 수 없어요. 마을로 돌아온 뒤에 해 주세요'); };
-const petGate = c => { if (!petOk(c, c._adm)) fail(403, PET.dev && !c._adm ? '펫샵은 아직 준비 중이에요' : `펫샵은 Lv.${PET.lv} 또는 생활 레벨 합 ${PET.life}부터 쓸 수 있어요`); const p = petLooksFix(c.life.pet ||= petNew()); for (const k of ['has']) if (!Array.isArray(p[k])) p[k] = []; petFix(p); p.bf ||= {}; return p; };
+const petGate = c => { if (!petOk(c, c._adm)) fail(403, PET.dev && !c._adm ? '펫샵은 아직 준비 중이에요' : `펫샵은 Lv.${PET.lv} 또는 생활 레벨 합 ${PET.life}부터 쓸 수 있어요`); const p = petLooksFix(c.life.pet ||= petNew()); petGiftMerge(c); for (const k of ['has']) if (!Array.isArray(p[k])) p[k] = []; petFix(p); p.bf ||= {}; return p; };
 const petWear = (p, id, at) => { if (p.cur !== id) { petTick(p, at); p.cur = id; if (!p.abAt) p.abAt = at; } };   // 2026-12-16 건의 #86: 소환 해제 → 다시 소환하면 주기가 처음(켜짐)부터라 쉬는 시간 없이 버프가 계속됐음 → 주기 기준 시각은 처음 한 번만 (끄고 켜도 시계는 그대로 흐름)
 // 2026-12-04 사용자: 텃밭은 근처에서만 (사냥 중 · 다른 맵 · 멀리서 안 됨). 화면이 보낸 내 위치(px)로 확인 — 텃밭 가운데 (56, 48)칸 또는 창고 문 근처
 // 2026-12-07 🌾 따듯한 햇살이 비추는 밭 (개인 구역, b.area = 'sunfarm'): 밭 16칸이 따로 (life.sfarm.plots), 가방 · 판매 설정 · 랭킹은 텃밭과 같이
@@ -1370,9 +1377,22 @@ const GAME = {
       else if (x.k === 'lf') { (L.fbag ||= []).push({ k: L.fbk = (L.fbk || 0) + 1, id: x.id, len: x.v, p: x.p, at }); got.push(x); }
       else if (x.k === 'lc') { (L.farm.bag ||= []).push({ k: L.farm.seq = (L.farm.seq || 0) + 1, id: x.id, g: x.v, p: x.p, at }); got.push(x); }
     }
-    const items = esc ? (M.bag || []).length + (M.shN | 0) : 0, coin = mzCoin(esc, items, M.kill);
+    const items = esc ? (M.bag || []).length + (M.shN | 0) : 0, xm = xmMul(start, 'mini'), coin = mzCoin(esc, items, M.kill) * xm;
     L.bgc = Math.max(0, (L.bgc | 0) + coin); cntAdd(c, 'mzGolem', M.kill | 0);
-    return { maze: { st: M.st, got, items, kill: M.kill | 0, coin, list: j.list, n: j.n, esc: j.esc }, log: ['maze', `${M.st} ${items} ${coin}`] };
+    return { maze: { xm, st: M.st, got, items, kill: M.kill | 0, coin, list: j.list, n: j.n, esc: j.esc }, log: ['maze', `${M.st} ${items} ${coin}`] };
+  },
+  // 🎄 선물 상자 열기 {h 상자가 내려온 시간 번호, i 몇 번째 상자}: 한 번에 XMAS.box.max개까지, 내용은 여는 순간 서버가 정함
+  '/api/xmas/box'(c, b, at) {
+    townOnly(c); const h = Number(b.h), i = Number(b.i), B = XMAS.box, D = Number.isSafeInteger(h) ? xmDrop(h * 3600e3) : null, L = c.life;
+    if (!D || !Number.isInteger(i) || i < 0 || i >= B.n || at < D.start || at > D.end + 15e3) fail(400, '선물 상자가 이미 사라졌어요');
+    const X = L.xmB?.h === h ? L.xmB : { h, o: [] }; if (X.o.includes(i)) fail(400, '이미 연 상자예요'); if (X.o.length >= B.max) fail(400, `이번 선물은 ${B.max}개를 다 열었어요. 다음 상자를 기다려 주세요`);
+    let G = b._xg ||= xmGiftRoll(); const [t, id] = G.k.split(':');
+    const give = { bgc: () => { L.bgc = (L.bgc | 0) + G.n; }, tk: () => { const T = L.mzt = { ...(L.mzt || {}) }; T[id] = (T[id] || 0) + G.n; }, gdg: () => { gdgTicket(c, at, false); L.gdg.n = Math.min(99, (L.gdg.n | 0) + G.n); }, ldg: () => { ldgTicket(c, at, false); L.ldg.n = Math.min(99, (L.ldg.n | 0) + G.n); },
+      rs2: () => { const s = L.rsc = { ...(L.rsc || {}) }; s[2] = (s[2] || 0) + G.n; }, rs3: () => { const s = L.rsc = { ...(L.rsc || {}) }; s[3] = (s[3] || 0) + G.n; },
+      pgt: () => { const P = L.pet || (L.petG ||= {}); P.gt = (P.gt | 0) + G.n; }, pst: () => { const P = L.pet || (L.petG ||= {}); P.st = (P.st | 0) + G.n; } }[t];
+    if (give) give(); else matAdd(c, G.k, G.n);   // 재료 가방에 자리가 없으면 matOver에 남음 (없어지지 않음)
+    L.xmB = { h, o: [...X.o, i] }; cntAdd(c, 'xmBox');
+    return { xmBox: { ...G, i, left: B.max - L.xmB.o.length }, log: ['xmas-box', `${G.k}×${G.n}`] };
   },
   // 미로 뽑기권: 이벤트 상점 뽑기와 같은 결과 (코인 대신 뽑기권 1장)
   '/api/maze/use'(c, b, at) {
@@ -1392,8 +1412,8 @@ const GAME = {
     c.life.jpGot = start; cntAdd(c, 'jumpPlay');
     const rank = Math.max(0, j.rank | 0), cn = c.life.cnt;
     if (rank) { cntAdd(c, 'jumpClear'); if (rank === 1) cntAdd(c, 'jump1'); if (j.time) cn.jumpBest = cn.jumpBest ? Math.min(cn.jumpBest, j.time) : j.time; }
-    const coin = j.pub ? pubCoin(rank, j.n) : JUMP_COIN(rank); c.life.bgc = Math.max(0, (c.life.bgc | 0) + coin);   // 2026-11-26 사용자: 점프 레이스 이벤트 코인
-    return { jump: { pub: j.pub ? 1 : 0, rank, coin, high: j.high || 0, n: j.n, wins: j.wins, time: j.time || 0, clears: cn.jumpClear || 0, plays: cn.jumpPlay || 0 }, log: ['jump', rank ? `${rank}위` : `높이 ${j.high}%`], chron: rank === 1 ? ['jump', `점프 레이스 1위! (${j.n}명 중)`] : null };
+    const xm = xmMul(start, 'mini'), coin = (j.pub ? pubCoin(rank, j.n) : JUMP_COIN(rank)) * xm; c.life.bgc = Math.max(0, (c.life.bgc | 0) + coin);   // 2026-11-26 사용자: 점프 레이스 이벤트 코인
+    return { jump: { xm, pub: j.pub ? 1 : 0, rank, coin, high: j.high || 0, n: j.n, wins: j.wins, time: j.time || 0, clears: cn.jumpClear || 0, plays: cn.jumpPlay || 0 }, log: ['jump', rank ? `${rank}위` : `높이 ${j.high}%`], chron: rank === 1 ? ['jump', `점프 레이스 1위! (${j.n}명 중)`] : null };
   },
   // 2026-11-29 ⚔️ 채팅 배틀: 사우나에 있는 사람만 참가 · 취소 (보상 없음, 캐릭터는 안 바뀜)
   async '/api/battle/join'(c, b, at, out, env, user) {
@@ -1441,11 +1461,11 @@ const GAME = {
   async '/api/rps/claim'(c, b, at, out, env, user) {
     const start = Number(b.start); if (c.life.rpsGot === start) fail(400, '이미 보상을 받았어요');
     const res = await rpsDO(env).fetch(`https://rps/result?start=${start}&uid=${user.id}`), j = await res.json(); if (!res.ok) fail(400, j.error || '기록이 없어요');
-    const ok = j.tot > 0 && j.dir >= j.tot, rank = Math.max(0, j.place | 0), ko = ok && rank > 2 && j.by && j.by === j.win ? rpsKo(j.n, j.pub) : 0, wc = ok && j.pub ? RPS.winC * (j.mw | 0) : 0, coin = ok ? (j.pub ? pubCoin(rank, j.n) : nrCoins(rank)) + wc + ko : 0;   /* 2026-12-21 이긴 경기마다 +winC (누구나 연 판) */   /* 2026-12-19 나를 이긴 사람이 우승 = 보너스 (결승에서 진 준우승은 빼기 — 우승자와 같은 코인이 됐음) */
+    const ok = j.tot > 0 && j.dir >= j.tot, rank = Math.max(0, j.place | 0), ko = ok && rank > 2 && j.by && j.by === j.win ? rpsKo(j.n, j.pub) : 0, wc = ok && j.pub ? RPS.winC * (j.mw | 0) : 0, xm = xmMul(start, 'mini'), coin = ok ? ((j.pub ? pubCoin(rank, j.n) : nrCoins(rank)) + wc + ko) * xm : 0;   /* 2026-12-21 이긴 경기마다 +winC (누구나 연 판) */   /* 2026-12-19 나를 이긴 사람이 우승 = 보너스 (결승에서 진 준우승은 빼기 — 우승자와 같은 코인이 됐음) */
     c.life.bgc = Math.max(0, (c.life.bgc | 0) + coin); c.life.rpsGot = start;
     cntAdd(c, 'rpsPlay'); if (rank === 1) cntAdd(c, 'rpsWin'); if (rank && rank <= 3) cntAdd(c, 'rpsTop3'); if (j.mw) cntAdd(c, 'rpsMw', j.mw | 0);
     const cn = c.life.cnt; cn.rpsRev = Math.max(cn.rpsRev || 0, j.rev | 0);
-    return { rps: { pub: j.pub ? 1 : 0, rank, coin, ok, ko, wc, koN: ko ? j.byN : '', dir: j.dir, tot: j.tot, n: j.n, mw: j.mw, rev: j.rev, have: c.life.bgc, plays: cn.rpsPlay || 0, wins: cn.rpsWin || 0, list: j.list || [] }, log: ['rps', `${rank}위`],
+    return { rps: { xm, pub: j.pub ? 1 : 0, rank, coin, ok, ko: ko * xm, wc: wc * xm, koN: ko ? j.byN : '', dir: j.dir, tot: j.tot, n: j.n, mw: j.mw, rev: j.rev, have: c.life.bgc, plays: cn.rpsPlay || 0, wins: cn.rpsWin || 0, list: j.list || [] }, log: ['rps', `${rank}위`],
       chron: rank === 1 && j.n > 1 ? ['rps', `역전! 가위바위보 우승! (${j.n}명 중)`] : null };
   },
   async '/api/nrush/join'(c, b, at, out, env, user) {   // 2026-12-11 🔢 넘버 러시 신청 (빙고처럼 신청만, 시작하면 화면이 데려감)
@@ -1459,11 +1479,11 @@ const GAME = {
   async '/api/nrush/claim'(c, b, at, out, env, user) {
     const start = Number(b.start); if (c.life.nrGot === start) fail(400, '이미 보상을 받았어요');
     const res = await nrDO(env).fetch(`https://nr/result?start=${start}&uid=${user.id}`), j = await res.json(); if (!res.ok) fail(400, j.error || '기록이 없어요');
-    const ok = j.dir >= NR.direct, rank = Math.max(0, j.rank | 0), coin = ok ? (j.pub ? pubCoin(rank, j.n) : nrCoins(rank)) : 0;   // 2026-12-12 누구나 연 판 = 1위 참가자 수 … 꼴찌 1
+    const ok = j.dir >= NR.direct, rank = Math.max(0, j.rank | 0), xm = xmMul(start, 'mini'), coin = ok ? (j.pub ? pubCoin(rank, j.n) : nrCoins(rank)) * xm : 0;   // 2026-12-12 누구나 연 판 = 1위 참가자 수 … 꼴찌 1
     c.life.bgc = Math.max(0, (c.life.bgc | 0) + coin); c.life.nrGot = start;
     cntAdd(c, 'nrPlay'); if (rank === 1) cntAdd(c, 'nrWin'); if (rank && rank <= 3) cntAdd(c, 'nrTop3'); if (j.x10) cntAdd(c, 'nrX10'); if (j.x0) cntAdd(c, 'nrX0');
     const cn = c.life.cnt; cn.nrBest = Math.max(cn.nrBest || 0, j.score | 0);
-    return { nrush: { pub: j.pub ? 1 : 0, rank, coin, ok, dir: j.dir, need: NR.direct, score: j.score, n: j.n, h: j.h, have: c.life.bgc, plays: cn.nrPlay || 0, wins: cn.nrWin || 0, list: j.list || [] }, log: ['nrush', `${rank}위 ${j.score}점`],
+    return { nrush: { xm, pub: j.pub ? 1 : 0, rank, coin, ok, dir: j.dir, need: NR.direct, score: j.score, n: j.n, h: j.h, have: c.life.bgc, plays: cn.nrPlay || 0, wins: cn.nrWin || 0, list: j.list || [] }, log: ['nrush', `${rank}위 ${j.score}점`],
       chron: rank === 1 && j.n > 1 ? ['nrush', `넘버 러시 1위! (${j.n}명 중 · ${j.score}점)`] : null };
   },
   async '/api/bingo/join'(c, b, at, out, env, user) {   // 2026-12-03 사용자: 수락하면 마을로 와져서 전리품 던전이 끝났음 → 신청만 (시작할 때 화면이 데려감)
@@ -1478,12 +1498,12 @@ const GAME = {
   async '/api/bingo/claim'(c, b, at, out, env, user) {
     const start = Number(b.start); if (c.life.bgGot === start) fail(400, '이미 보상을 받았어요');
     const res = await quizDO(env).fetch(`https://quiz/result?start=${start}&uid=${user.id}`), j = await res.json(); if (!res.ok) fail(400, j.error || '기록이 없어요');
-    const rank = Math.max(0, j.rank | 0), coin = j.pub ? pubCoin(rank, j.n) : bingoCoins(rank);   // 2026-12-12 누구나 연 판 = 1위 참가자 수 … 꼴찌 1
+    const rank = Math.max(0, j.rank | 0), xm = xmMul(start, 'mini'), coin = (j.pub ? pubCoin(rank, j.n) : bingoCoins(rank)) * xm;   // 2026-12-12 누구나 연 판 = 1위 참가자 수 … 꼴찌 1
     c.life.bgc = Math.max(0, (c.life.bgc | 0) + coin); c.life.bgGot = start;
     cntAdd(c, 'bingoPlay');
     const cn = c.life.cnt;
     if (rank) { cntAdd(c, 'bingo'); if (rank === 1) cntAdd(c, 'bingo1'); if (rank <= 3) cntAdd(c, 'bingoTop3'); cn.bingoBest = cn.bingoBest ? Math.min(cn.bingoBest, rank) : rank; }
-    return { bingo: { pub: j.pub ? 1 : 0, need: j.need || 1, rank, coin, have: c.life.bgc, n: j.n, wins: j.wins, calls: j.calls, total: cn.bingo || 0, plays: cn.bingoPlay || 0 }, log: ['bingo', rank ? `${rank}위` : '빙고 못 함'],
+    return { bingo: { xm, pub: j.pub ? 1 : 0, need: j.need || 1, rank, coin, have: c.life.bgc, n: j.n, wins: j.wins, calls: j.calls, total: cn.bingo || 0, plays: cn.bingoPlay || 0 }, log: ['bingo', rank ? `${rank}위` : '빙고 못 함'],
       chron: rank === 1 ? ['bingo', `빙고 레이스 1위! (${j.n}명 중)`] : null };
   },
   // 레이드 보상: 레이드 방에서 기록을 읽고 → 골드·경험치 + 확률로 전용 스킨. life.raidGot 으로 한 번만
@@ -1495,16 +1515,17 @@ const GAME = {
     if (!res.ok) fail(res.status, j.error || '보상을 받지 못했어요');
     if (j.fail) { c.life.raidGot = start; raidStat(c, j); return { raid: { fail: 1, boss: j.boss, n: j.n, dmg: j.dmg, rank: j.rank }, log: ['raid-fail', j.boss] }; }   // 2026-11-22 5분 안에 못 잡음 / 강제 종료 → 보상 없음
     const D = derive(c), RW = raidReward(c.lv), m = (j.dead ? RAID.deadMul : 1) * (.85 + .3 * Math.min(1, j.share * j.n)) * raidCrowd(j.n10 ?? j.n) * (j.n === 1 ? RAID.solo : 1);   // 2026-11-21 혼자 잡으면 조금 적게 (RAID.solo)
-    let gold = Math.round(raidGold(c.lv, j.rank) * (j.dead ? RAID.deadMul : 1)); /* 2026-11-25 사용자: 쓰러지면 골드도 50% */ const rankMul = raidRankMul(j.rank); /* 2026-11-24 골드 = 레벨 × 66,000 × 순위 배율 (인원·혼자·골드 효과는 골드에 안 씀, 경험치는 그대로) */ let exp = Math.round(raidExpPure(c) * m);
+    const xm = xmMul(start, 'raid');   // 🎄 크리스마스: 골드 · 경험치 · 스킨 · 거울 조각 2배 (레이드가 시작한 시각 기준)
+    let gold = Math.round(raidGold(c.lv, j.rank) * (j.dead ? RAID.deadMul : 1)) * xm; /* 2026-11-25 사용자: 쓰러지면 골드도 50% */ const rankMul = raidRankMul(j.rank); /* 2026-11-24 골드 = 레벨 × 66,000 × 순위 배율 (인원·혼자·골드 효과는 골드에 안 씀, 경험치는 그대로) */ let exp = Math.round(raidExpPure(c) * m) * xm;
     let skin = null, skinLv = 0, skinN = 0; const skins = [];
     if (j.boss === 'mirror') {   // 2026-12-04 사용자: 거울 마녀는 스킨 대신 거울 조각 (1개 + 30% 확률로 1개 더)
-      const n = 1 + (Math.random() < MW_SKIN.drop2 ? 1 : 0); c.life.mws = (c.life.mws | 0) + n; cntAdd(c, 'mwsGot', n);
+      const n = (1 + (Math.random() < MW_SKIN.drop2 ? 1 : 0)) * xm; c.life.mws = (c.life.mws | 0) + n; cntAdd(c, 'mwsGot', n);
       const gx = giveExp(c, exp); if (gx.gold) { gold += gx.gold; exp = 0; } c.gold += gold - gx.gold; cntAdd(c, 'raidG', gold); c.life.raidGot = start; cntAdd(c, 'raid'); raidStat(c, j); c.hp = D.maxHp; c.hpAt = at;
-      return { raid: { boss: j.boss, gold, exp, up: gx.up, shard: n, skins: [], rankMul, crowd: Math.round((raidCrowd(j.n10 ?? j.n) - 1) * 100), solo: j.n === 1 ? Math.round((1 - RAID.solo) * 100) : 0, dead: j.dead, rank: j.rank, n: j.n, dmg: j.dmg }, log: ['raid', `${gold} ${exp} 거울조각${n}`],
+      return { raid: { xm, boss: j.boss, gold, exp, up: gx.up, shard: n, skins: [], rankMul, crowd: Math.round((raidCrowd(j.n10 ?? j.n) - 1) * 100), solo: j.n === 1 ? Math.round((1 - RAID.solo) * 100) : 0, dead: j.dead, rank: j.rank, n: j.n, dmg: j.dmg }, log: ['raid', `${gold} ${exp} 거울조각${n}`],
         chron: ['raid', `${RAID_BOSS[j.boss]?.n || '레이드'} 레이드에 성공했어요!`] };
     }
     // 2026-11-18 전용 스킨은 무조건 1개, RAID.drop2 확률로 2개. 세트 6부위 중 하나씩. 이미 있으면 개수가 늘어 레벨이 오름
-    const nDrop = 1 + (Math.random() < RAID.drop2 ? 1 : 0);
+    const nDrop = (1 + (Math.random() < RAID.drop2 ? 1 : 0)) * xm;
     for (let i = 0; i < nDrop; i++) {
       const all = raidSet(RAID_BOSS[j.boss]?.set || 'rdragon').filter(k => rskLv(rskCount(c, k)) < RSK.max);
       if (!all.length) { gold += Math.round(RW.gold * .5); continue; }   // 전부 최고 레벨이면 골드로
@@ -1514,7 +1535,7 @@ const GAME = {
     }
     if (skins[0]) ({ skin, lv: skinLv, n: skinN } = skins[0]);
     const gx = giveExp(c, exp); if (gx.gold) { gold += gx.gold; exp = 0; } /* 2026-11-28 최고 레벨이면 경험치 몫도 골드 */ c.gold += gold - gx.gold; cntAdd(c, 'raidG', gold); const up = gx.up; c.life.raidGot = start; cntAdd(c, 'raid'); raidStat(c, j); c.hp = D.maxHp; c.hpAt = at;
-    return { raid: { boss: j.boss, gold, exp, up, skin, skinLv, skinN, skins, rankMul, crowd: Math.round((raidCrowd(j.n10 ?? j.n) - 1) * 100), solo: j.n === 1 ? Math.round((1 - RAID.solo) * 100) : 0, dead: j.dead, rank: j.rank, n: j.n, dmg: j.dmg }, log: ['raid', `${gold} ${exp} ${skins.map(x => x.skin).join(' ')}`.trim()],
+    return { raid: { xm, boss: j.boss, gold, exp, up, skin, skinLv, skinN, skins, rankMul, crowd: Math.round((raidCrowd(j.n10 ?? j.n) - 1) * 100), solo: j.n === 1 ? Math.round((1 - RAID.solo) * 100) : 0, dead: j.dead, rank: j.rank, n: j.n, dmg: j.dmg }, log: ['raid', `${gold} ${exp} ${skins.map(x => x.skin).join(' ')}`.trim()],
       chron: ['raid', `${RAID_BOSS[j.boss]?.n || '레이드'} 레이드에 성공했어요!`] };   // 2026-11-20 마을 소식에서는 한 레이드를 한 줄로 묶어 보여 줌 (news)
   },
   // 스킨샵 (겉모습만, 현금 결제 없음)

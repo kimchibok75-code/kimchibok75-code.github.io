@@ -1,0 +1,32 @@
+// 🎄 크리스마스 이벤트 (2026-12-24 사용자): 12월 25일 0시 ~ 27일 끝까지 (한국 시간). 화면 · 서버 같이 씀, 날짜로 저절로 켜지고 꺼짐
+//   효과는 worldFx가 c.gfx.xm = 1을 넣고, 각 계산이 '마지막에 곱함' (다른 버프와 겹쳐도 진짜 2배 · 1.5배)
+//   레이드 · 미니 게임 보상은 그 판이 '시작한 시각'이 기간 안이면 2배
+const K0 = d => Date.parse(d + 'T00:00:00+09:00');
+export const XMAS = { from: '2026-12-25', to: '2026-12-27', id: 2026,
+  exp: 2, loot: 2, legend: 1.5, node: 1.5, spd: 1.5, craft: .5, raid: 2, mini: 2,
+  gift: { st: 1, gt: 2, lgfish: 5, lgcrop: 5, coin: 500 },          // 기간 안에 한 번이라도 들어오면
+  box: { n: 12, max: 3, min: 10, m0: 3, m1: 47 } };                 // 한 시간에 한 번: 상자 n개, 한 사람이 max개까지, min분 동안. m0~m1분 사이 아무 때나
+export const xmasOn = t => t >= K0(XMAS.from) && t < K0(XMAS.to) + 864e5;
+export const xmMul = (t, k) => (xmasOn(t) ? XMAS[k] : 1);
+export const xmHash = s => { let h = 2166136261; for (const ch of String(s)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995); h ^= h >>> 15; return (h >>> 0) / 4294967296; };
+// 이 시각이 들어 있는 한 시간의 선물 상자 { h, start, end } (기간 밖이면 null)
+export function xmDrop(t) {
+  const h = Math.floor(t / 3600e3), B = XMAS.box, start = h * 3600e3 + Math.floor((B.m0 + xmHash('xm' + h) * (B.m1 - B.m0)) * 60) * 1000;
+  return xmasOn(start) ? { h, start, end: start + B.min * 60e3 } : null;
+}
+// 선물 목록: [무게(%), 등급, 종류, 최소, 최대]. 종류 = 재료 id · bgc 이벤트 코인 · tk:<뽑기권> · gdg / ldg 던전 티켓 · rs2 / rs3 변경권 · pgt / pst 펫 외형 뽑기권 / 선택권
+export const XM_GIFTS = [
+  [12, 'c', 'sap', 20, 40], [12, 'c', 'fruit', 150, 300], [8, 'c', 'grain', 150, 300], [6, 'c', 'fiber', 8, 15], [7, 'c', 'ingot', 15, 30], [5, 'c', 'fish_rare', 40, 80], [10, 'c', 'bgc', 10, 20],
+  [8, 'n', 'fine_ingot', 3, 6], [5, 'n', 'cut_quartz', 6, 12], [4, 'n', 'acc_ext', 3, 6], [3, 'n', 'gdg', 1, 1], [3, 'n', 'ldg', 1, 1], [3, 'n', 'tk:lbox', 1, 1], [2, 'n', 'tk:pbox', 1, 1],
+  [3.5, 'r', 'special_ingot', 1, 2], [1.5, 'r', 'tk:lgfish', 1, 1], [1.5, 'r', 'tk:lgcrop', 1, 1], [2, 'r', 'rs2', 1, 1], [1.5, 'r', 'bgc', 50, 50],
+  [.6, 'l', 'special_ingot', 5, 5], [.5, 'l', 'rs3', 1, 1], [.5, 'l', 'cut_diamond', 1, 1], [.3, 'l', 'pgt', 1, 1], [.1, 'l', 'pst', 1, 1]];
+export const XM_GRADE = { c: ['흔함', '#8a8f98'], n: ['보통', '#3d8f55'], r: ['희귀', '#3b6fd6'], l: ['전설', '#d08a12'] };
+export function xmGiftRoll(rnd = Math.random) {
+  const tot = XM_GIFTS.reduce((a, x) => a + x[0], 0); let y = rnd() * tot, o = XM_GIFTS[0];
+  for (const x of XM_GIFTS) { if ((y -= x[0]) < 0) { o = x; break; } }
+  return { k: o[2], g: o[1], n: o[3] + Math.floor(rnd() * (o[4] - o[3] + 1)) };
+}
+// 상자 자리: 걸어갈 수 있는 칸(cells) 중 n곳, 서로 떨어지게 (모두 같은 자리를 봄)
+export function xmSpots(h, cells) {
+  const out = []; for (let i = 0, k = 0; i < XMAS.box.n && k < 400; k++) { const c = cells[Math.floor(xmHash(`${h}|${k}`) * cells.length)]; if (!c || out.some(o => Math.hypot(o[0] - c[0], o[1] - c[1]) < 6)) continue; out.push(c); i++; } return out;
+}

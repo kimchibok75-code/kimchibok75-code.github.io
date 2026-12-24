@@ -1,6 +1,7 @@
 // 치복 온라인 — 게임 규칙 (화면 game.html 과 서버 game-worker 가 같이 씀)
 // 숫자는 plan/웹게임-기획서.md 3장·4장과 같아요. 여기를 고치면 화면과 서버가 함께 바뀌어요.
 
+import { XMAS, xmasOn } from './game-xmas.js';   // 🎄 2026-12-24 크리스마스 이벤트
 import { FISH_TABLE } from './game-fish.js';
 import { LIFE_DATA as LD_ACC } from './game-life-data.js';
 import { gmFx, gmCritFix, LD_NAMED, ldRoll, ldHidden, LDISH as LDISH_T, ldGrainKey } from './game-legend.js';   // 2026-11-26 전설 물고기 재료 · 요리 · 장신구 · 가구 (표에 줄을 더함, 먼저 불러야 함)
@@ -637,7 +638,7 @@ export function derive(c, opt) {
   return { god, b, str, dex, int, luk, atk, nb, mag, noWpn, hit: staff ? mag : atk, magic: staff, far: !!wt.far, wt: cls, cls, fx, skills: limitSk([...mySkills(c, cls), ...jobSkills(c, cls)], Math.min(MAIN.aspdCap[cls], 1 + mainSt * MAIN.aspd) * (1 + (fx.aspd || 0) / 100) - 1),   /* 2026-12-03 래피드슈터 한계 돌파 */   /* 2026-11-23 전직 스킬도 같은 목록 */
     def: Math.round((def + str * .5) * (1 + (fx.defP || 0) / 100)), mdef: Math.round((def * .5 + int * .5) * (1 + ((fx.defP || 0) + (fx.mdefP || 0)) / 100)), maxHp: Math.round((100 + c.lv * 20 + str * 5 + dex * 2 + (staff ? int * MAIN.staffHp : 0) + hp) * (1 + (fx.hpP || 0) / 100)),
     gap: wt.gap / Math.min(MAIN.aspdCap[cls], 1 + mainSt * MAIN.aspd) / (1 + (fx.aspd || 0) / 100), spd: (1 + (cls === 'sword' ? MAIN.swordSpd : 0)) * (1 + (fx.spdP || 0) / 100),   /* 2026-11-25 사용자: 이동 속도 상한(1.8배) 없앰 */ get aspdP() { return WTYPES.sword.gap / this.gap * 100; },   /* 2026-11-25 사용자: 공격 속도 % (검사 기본 공격 속도 = 100%) */ crit: Math.min(CRIT_MAX, critRaw), critRaw, critOv: 0, critM: 1.5 + (fx.critD || 0) / 100,
-    eva: Math.min(45, dex * .2 + (fx.eva || 0)), sp: Math.min(spC, 5 + mainSt * spK) + (fx.sp || 0),   /* 2026-11-25 사용자: 필살기 확률은 능력치 몫만 상한, 장비·스킨 등 외부 몫은 상한 없음 */ spMul: Math.min(smC, 2 + mainSt * smK), lucky: luckyP(luk) + (fx.lucky || 0),   /* 2026-11-24 겨울 준비 스킨: 생활 대박(행운) 확률 */ lukV: Math.min(LUK_VAL.max, luk * LUK_VAL.k), goldB: nbB(nb, NEWBIE.gold, (fx.goldP || 0) + (fx.goldH || 0))   /* 2026-11-23 사용자: 운은 전투(사냥·레이드 골드)에 영향 없음 */, expB: nbB(nb, NEWBIE.exp, (fx.expP || 0) + (fx.expC || 0) + (fx.xpAll || 0)),   /* xpAll = 전체 경험치 (사냥 + 생활, 2026-12-11) */ enhB: (() => { const fest = eventNow(Date.now())?.k === 'smith' ? (EVENTS.find(e => e.k === 'smith')?.fx.enhB || 0) : 0; return Math.min(ENH_BONUS_MAX, luk * .05 + (fx.enhB || 0) - fest) + fest; })(),
+    eva: Math.min(45, dex * .2 + (fx.eva || 0)), sp: Math.min(spC, 5 + mainSt * spK) + (fx.sp || 0),   /* 2026-11-25 사용자: 필살기 확률은 능력치 몫만 상한, 장비·스킨 등 외부 몫은 상한 없음 */ spMul: Math.min(smC, 2 + mainSt * smK), lucky: luckyP(luk) + (fx.lucky || 0),   /* 2026-11-24 겨울 준비 스킨: 생활 대박(행운) 확률 */ lukV: Math.min(LUK_VAL.max, luk * LUK_VAL.k), goldB: nbB(nb, NEWBIE.gold, (fx.goldP || 0) + (fx.goldH || 0))   /* 2026-11-23 사용자: 운은 전투(사냥·레이드 골드)에 영향 없음 */, expB: nbB(fx.xm ? 1 : 0, XMAS.exp, nbB(nb, NEWBIE.exp, (fx.expP || 0) + (fx.expC || 0) + (fx.xpAll || 0))),   /* 🎄 xm = 크리스마스 이벤트 (마지막에 ×2) */   /* xpAll = 전체 경험치 (사냥 + 생활, 2026-12-11) */ enhB: (() => { const fest = eventNow(Date.now())?.k === 'smith' ? (EVENTS.find(e => e.k === 'smith')?.fx.enhB || 0) : 0; return Math.min(ENH_BONUS_MAX, luk * .05 + (fx.enhB || 0) - fest) + fest; })(),
     bossP: ((1 + (fx.bossP || 0) / 100) * (1 + mainBossP(cls, mainSt) / 100) - 1) * 100, steal: fx.steal || 0, walkM: (staff ? STAFF_WALK : bow ? MAIN.bowWalk : 1) * incWalk(c), cleave: cls === 'sword' ? CLEAVE.hit : 0, cleaveSk: cls === 'sword' ? CLEAVE.sk : 0, pierce: bow ? PIERCE.k + PIERCE.k2 : staff ? SPLASH.k : 0,   /* 서버(다음 몬스터에 미리)는 궁수 관통 두 마리 몫을 합쳐서 */ regen: HUNT.huntRegen + (fx.regen || 0) / 100, potP: fx.potP || 0 };
 }
 
@@ -796,7 +797,7 @@ export const lureOn = (c, k) => { if (!c?.life) return null; const id = lureSt(c
 const lureTier = (c, k) => Math.max(0, Math.min(9, gearCap(c?.lv), Math.floor((k === 'bait' ? c?.life?.fish?.bait : c?.life?.farm?.fert) || 0)));   // 2026-11-30 본 서버 레벨 제한 반영
 const gradesSame = (a, b) => FG_KEYS.every(g => Math.abs((a[g] || 0) - (b[g] || 0)) < 1e-12);
 // 이번 한 번에 쓸 값: { t: 쓸 단계, mod, use: 효과가 있어서 횟수를 쓰는지 }. extra = 물고기 그림자 같은 덤 단계 (합쳐서 9까지)
-const dexLg = (c, k) => { const ev = +c?.gfx?.[k] || 0; return (1 + (dexFx(c)[k] || 0) / 100) * (1 + ev / 100) * (1 + ((buffFx(c)[k] || 0) - ev) / 100) * (1 + (foodFx(c)[k] || 0) / 100) * (1 + (petFx(c)[k] || 0) / 100); };   /* 2026-12-13 펫 능력 전설 물고기 · 작물 확률 */   /* 2026-12-09 사용자: 해산물 요리 = 전설 물고기 · 작물 확률 +10% (FOOD_LIST의 food_seafood fx legend) */   // 2026-12-01 도감 다 채우면 전설 확률 ×1.2 (미끼 · 비료 없이도) · 2026-12-08 사용자: 분수 버프 · 황금기 ×1.5 · 마을 사건(황금 물때 · 풍년 잔치) ×1.2를 곱함
+const dexLg = (c, k) => { const ev = +c?.gfx?.[k] || 0; return (1 + (dexFx(c)[k] || 0) / 100) * (1 + ev / 100) * (1 + ((buffFx(c)[k] || 0) - ev) / 100) * (1 + (foodFx(c)[k] || 0) / 100) * (1 + (petFx(c)[k] || 0) / 100) * (c?.gfx?.xm ? XMAS.legend : 1); };   /* 2026-12-13 펫 능력 전설 물고기 · 작물 확률 */   /* 2026-12-09 사용자: 해산물 요리 = 전설 물고기 · 작물 확률 +10% (FOOD_LIST의 food_seafood fx legend) */   // 2026-12-01 도감 다 채우면 전설 확률 ×1.2 (미끼 · 비료 없이도) · 2026-12-08 사용자: 분수 버프 · 황금기 ×1.5 · 마을 사건(황금 물때 · 풍년 잔치) ×1.2를 곱함
 const withLg = (mod, g) => (g > 1 ? { ...(mod || {}), legend: (mod?.legend || 1) * g } : mod);
 export function lureFish(c, rod, sea, extra = 0) {
   const g = dexLg(c, 'fishLg'), b = lureTier(c, 'bait'), s = lureOn(c, 'bait'), L = s && LURES[s.id]; if (!L) return { t: b, mod: withLg(null, g), use: false };
@@ -1565,6 +1566,7 @@ export function statFx(c) {
   addFx(fx, furnFxC(c));  // 2026-11-25 설치한 가구 (pureFx에는 없음 → 레이드 · 황금 던전 빠짐)
   addFx(fx, foodFx(c));   // 2026-11-25 요리 버프 (pureFx에는 없음)
   addFx(fx, petFx(c));    // 2026-12-04 🐾 펫 능력 (켜져 있을 때만, pureFx에는 없음)
+  if (fx.xm) for (const [k, m] of [['fishSpd', XMAS.spd], ['growSpd', XMAS.spd], ['lootP', XMAS.loot]]) fx[k] = Math.round(((100 + (fx[k] || 0)) * m - 100) * 100) / 100;   // 🎄 크리스마스: 낚시 · 작물 성장 속도 ×1.5 · 전리품 확률 ×2 (다른 효과를 다 더한 뒤 곱함)
   return fx;
 }
 export function buffFx(c) {
@@ -1955,6 +1957,7 @@ export function worldFx(w, t) {
   const e = eventNow(t); if (e) add(e.fx);
   if (w?.live) add(LIVE_FX); else if (fakeLive(t)) add(FAKE_LIVE.fx);
   for (let i = 0; i < Math.min(w?.lv || 0, VILLAGE.length); i++) add(VILLAGE[i].fx);
+  if (xmasOn(t)) fx.xm = 1;   // 🎄 2026-12-24 크리스마스 이벤트 표시 (숫자는 XMAS)
   return fx;
 }
 
@@ -3070,6 +3073,7 @@ export function petFix(p) {   // 2026-12-11 예전 펫(친밀도 0~100 · 골드
   if (p) petLooksFix(p); if (!p || p.v2) return p; delete p.aff; delete p.affAt; delete p.sn; delete p.lv;
   Object.assign(p, { v2: 1, blv: p.blv || 1, bx: p.bx || 0, bd: p.bd || null, fu: p.fu ?? PET.full.max, fuAt: p.fuAt || 0, bf: p.bf || {} }); return p;
 }
+export const petGiftMerge = c => { const G = c.life?.petG, p = c.life?.pet; if (G && p) { p.st = (p.st | 0) + (G.st | 0); p.gt = (p.gt | 0) + (G.gt | 0); delete c.life.petG; } };   // 🎄 펫샵이 열리기 전에 받은 선택권 · 뽑기권 (life.petG)
 export const petNew = () => ({ has: [], cur: '', gt: 0, st: 1, blv: 1, bx: 0, bd: null, fu: PET.full.max, fuAt: 0, bf: {}, room: 'room_basic', acc: 'acc_none', ab: '', abAt: 0, v2: 1 });   // 처음 한 번 외형 선택권 1장 · 포만감 가득
 // 2026-12-13 펫 칭호용: 가진 외형 · 강아지/고양이 목록
 export const PET_CATS = ['ragdoll', 'russian', 'scottish', 'kshort', 'persian'];

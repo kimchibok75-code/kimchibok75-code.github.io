@@ -9,6 +9,7 @@
 // 저장: c.life.lx = { v, s: 레벨 합계(랭킹용), t: 경험치 합계, xp: {fish, wood, mine, farm}, tk: {…} 남은 토큰 ×1000, at: {…} 토큰을 마지막으로 채운 시각, r: {…} 보너스 소수 나머지 ×1000, m: 소급 기록 }
 import { LIFE_DATA } from './game-life-data.js';
 import { gmFx } from './game-legend.js';   // 2026-12-01 미식 스펙 생활 능력치
+import { XMAS } from './game-xmas.js';
 import { petFx, petOwnFx, setSaverGatherSec, LIFE_ON, LIFE_XP_EACH, COUPONS, cpnLeft, titleFx, skinFx, dexFx, gearFx, buffFx, BUFFS, WISH_BLESS, FISH_BY, CROP_BY, accFx, furnFxC, foodFx, LURES, FIELDS, LV_CAP, eventNow } from './game-rules.js';
 
 export { LIFE_ON, LIFE_XP_EACH };
@@ -71,6 +72,7 @@ export function lifeXpParts(c, now = Date.now(), k) {   // k: 분야 (fish · wo
   let P = Object.values(perm).reduce((a, v) => a + v, 0), T = Object.values(timed).reduce((a, v) => a + v, 0);
   const neu = P + timed.food, cap = Math.min(LIFE_BONUS_NEW_CAP, neu);   // 새 생활 보너스(요리 포함) 합계 상한 — 2026-12-02 사용자: 상한 없앰 (Infinity)
   if (cap < neu) { const q = cap / neu; P *= q; T = T - timed.food + timed.food * q; }
+  if (c.gfx?.xm) { timed.xmas = r2((100 + P + T) * (XMAS.exp - 1)); T += timed.xmas; }   // 🎄 크리스마스 이벤트: 마지막에 ×2
   return { perm, timed, P: r2(P), T: r2(T) };
 }
 export function lifeXpBonus(c, now = Date.now(), k) { const p = lifeXpParts(c, now, k); return Math.round((p.P + p.T) * 100) / 100; }
@@ -280,7 +282,7 @@ export function nodeKind(c, uid, node, wind = gatherWind(Date.now())) {   // nod
   const sk = node.k === 'tree' ? 'wood' : 'mine', lv = lifeState(c)[sk].lv, cy = Math.floor(c?.life?.ncy?.[node.i] || 0);
   return pickOdds(nodeOdds(node.k, lv, nodeRareW(c, node.k), wind * (node.rareMul || 1) * nodeBuf(c)), rand01(`${uid}|n${node.i}|${cy}`));   // 2026-11-25 장신구 희귀 가중치 (도구와 합쳐 +50%까지)
 }
-export const nodeBuf = c => (1 + (buffFx(c || {}).nodeRare || 0) / 100) * (1 + (petFx(c || {}).nodeRare || 0) / 100);   // 2026-12-13 펫 능력 고급 채집물 확률
+export const nodeBuf = c => (1 + (buffFx(c || {}).nodeRare || 0) / 100) * (1 + (petFx(c || {}).nodeRare || 0) / 100) * (c?.gfx?.xm ? XMAS.node : 1);   // 2026-12-13 펫 능력 고급 채집물 확률
 // 2026-12-09 사용자: 🍀 대박이면 자원 두 배에 더해 고급 채집물 하나를 꼭 (그 노드에서 나올 수 있는 추가 재료 중 원래 확률 비율대로). 낚시 = 진주 · 농사 = 식물 섬유
 export function luckyRare(c, nodeK, kind = 'normal', rnd = Math.random) {
   if (!on2(nodeK === 'fish' || nodeK === 'farm' ? 'pearl' : 'nodes')) return null;
