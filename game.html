@@ -5261,7 +5261,7 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
       <button type="button" class="chip raidc bgc" id="bgChip" hidden title="빙고 레이스 모집 중 (누르면 참여 창)"></button><button type="button" class="chip raidc bgc nrc" id="nrChip" hidden title="넘버 러시 모집 중 (누르면 참여 창)"></button><button type="button" class="chip raidc bgc nrc rpc" id="rpChip" hidden title="역전! 가위바위보 모집 중 (누르면 참여 창)"></button>
       <button type="button" class="chip raidc jpc" id="jpChip" hidden title="점프 레이스 모집 중 (누르면 참여 창)"></button>
       <button type="button" class="chip raidc mzc" id="mzChip" hidden title="미로 모집 중 (누르면 참여 창)"></button>
-      <button type="button" class="chip skinc" id="xgChip" hidden title="선물 상자"></button>
+      
       <button type="button" class="chip skinc" id="skinChip" hidden title="받을 수 있는 스킨이 있어요 (누르면 받으러 가기)"></button>
       <button type="button" class="chip accexc" id="accExChip" hidden title="장신구 옵션 기간이 곧 끝나요 (누르면 내 장신구)"></button>
       <span class="chip ev" id="evChip" hidden></span>
@@ -5646,7 +5646,7 @@ const JKS_ = { hat: [-22.5, -71.25, 45.5, 40.75], suit: [-11.66, -25.06, 24.06, 
 const JQS_ = { hat: [-27.98, -65.9, 56.7, 47.4], /* 2026-11-29 사용자: 머리 1.2배 (아래 끝 그대로) */ suit: [-10.43, -24.7, 21.85, 22.14], /* 옷 1.15배 */ eyes: [-13.25, -34.5, 26.25, 10.75], sword: [-8.5, -29.5, 17.375, 40.25], bow: [-12.375, -19.875, 18.5, 39.875], staff: [-12.875, -35.625, 25.625, 46.75] };   // 2026-11-29 조선 세트 jqueen (이벤트 상점, joseon-skin.py) (meta 'jq')
 const JGS_ = { hat: [-27, -73.3, 54.76, 52.8], /* 2026-11-29 투구 조금 더 크게(×1.08) + 6 내림 */ suit: [-10.24, -24.21, 21.73, 21.18], /* 2026-11-29 사용자: 투구 1.2배 + 한참 올림 · 옷 1.1배 */ eyes: [-14.25, -34.5, 28.25, 10.75], sword: [-8.875, -29.5, 18.125, 40.25], bow: [-11.25, -19.875, 16.25, 39.875], staff: [-13.875, -35.625, 27.5, 46.75] };   // 2026-11-29 조선 세트 jgeneral (이벤트 상점, joseon-skin.py) (meta 'jg')
 const JSS_ = { hat: [-23.25, -68.25, 47.25, 31.75], /* 2026-11-29 사용자: 갓 한참 올림 × 2 */ suit: [-9.75, -23.25, 20.25, 19.25], eyes: [-14.5, -34.5, 29.5, 10.75], sword: [-7.875, -29.5, 16, 40.25], bow: [-10.5, -19.875, 14.75, 39.875], staff: [-12.875, -35.625, 25.625, 46.75] /* 2026-11-29 합죽선: 원본을 좌우 넉넉히 다시 자름 (오른쪽 끝이 잘렸었음), 손 위치 원래대로 */ };   // 2026-11-29 조선 세트 jscholar (이벤트 상점, joseon-skin.py) (meta 'js')
-const SNT_ = { hat: [-20, -62, 47.5, 31] /* 눈을 덮어서 위로 · 2026-12-24 사용자: 방울 빼고 가운데 맞게 오른쪽으로 3.5 */, suit: [-13.5, -24, 27, 22.6] /* 사용자: 어깨 · 무릎까지 덮게 (예전 21.5 × 21) */, eyes: [-14.75, -34.25, 29.75, 10.5], sword: [-10.625, -29.5, 21.5, 40.25], bow: [-8.875, -18.75, 21.0, 37.625] /* 바깥으로 5 */, staff: [-14.1, -33.5, 28.1, 44.2] /* .86배 */ };   // 2026-12-24 산타 세트 (크리스마스 선물 상자, santa-skin.py) (meta 'snt')
+const SNT_ = { hat: [-27.5, -62, 47.5, 31] /* 2026-12-25 사용자: 방향 반대 → 방울이 뒤로 가게 좌우 뒤집음 (그림도) · */ /* 눈을 덮어서 위로 · 2026-12-24 사용자: 방울 빼고 가운데 맞게 오른쪽으로 3.5 */, suit: [-13.5, -24, 27, 22.6] /* 사용자: 어깨 · 무릎까지 덮게 (예전 21.5 × 21) */, eyes: [-14.75, -34.25, 29.75, 10.5], sword: [-10.625, -29.5, 21.5, 40.25], bow: [-8.875, -18.75, 21.0, 37.625] /* 바깥으로 5 */, staff: [-14.1, -33.5, 28.1, 44.2] /* .86배 */ };   // 2026-12-24 산타 세트 (크리스마스 선물 상자, santa-skin.py) (meta 'snt')
 // 2026-12-24 스킨샵 눈 4종 (eye-shop.py가 찍어 준 값)
 const TSK = { eybrown: ['e5a', { eyes: [-12.64, -35.43, 25.21, 11.36] }], eyblue: ['e5b', { eyes: [-12.57, -35.36, 25.14, 11.29] }], eygray: ['e5c', { eyes: [-12.57, -33.07, 25.14, 8.93] }], eyviolet: ['e5d', { eyes: [-12.64, -32.64, 25.21, 8.29] }], eyrose: ['e5e', { eyes: [-12.57, -35.43, 25.21, 11.21] }], eyamber: ['e5f', { eyes: [-12.57, -32.93, 25.21, 8.50] }], eygreen: ['e5g', { eyes: [-12.64, -34.43, 25.07, 10.36] }], eyteal: ['e5h', { eyes: [-12.64, -32.14, 25.21, 7.14] }], eycat: ['e5i', { eyes: [-12.50, -32.93, 25.21, 8.64] }], scar: ['e4a', { eyes: [-15.28, -35.75, 29.81, 12.78] }], lovely: ['e4b', { eyes: [-16, -35.55, 31.9, 13.75] }], drake: ['e4c', { eyes: [-16.19, -34.34, 30.93, 11.73] }], sunmoon: ['e4d', { eyes: [-16.27, -33.94, 31.29, 11.96] }], santa: ['snt', SNT_], mirror: ['mws', MWX_], jking: ['jk', JKS_], jqueen: ['jq', JQS_], jgeneral: ['jg', JGS_], jscholar: ['js', JSS_], office: ['ow', OWS_], carrot: ['cj', CJS_], enhking: ['ek', EKS], winter: ['wt', WTS_], mecha: ['mc', MCS_], cheetah: ['ch', CHS_], wind: ['wd', WDS_], paladin: ['pl', PLS], warlock: ['wls', WLS], wildhunter: ['whs', WHS], jcw: ['jw', JWS], jca: ['ja', JAS], jcm: ['jm', JMS], lich: ['lc', LCS], maid: ['md', MDS], bingom: ['bm', BMS], huntking: ['hk', HKS], cyber: ['cy', CYS], ogre: ['og', OGS], magic: ['mg', MGS], fishking: ['fk', FKS], mineking: ['mk', MKS], lumberking: ['wk', WKS], farmking: ['fa', FAS] };
 const HAT_NOHAIR = new Set(['office']);   // 2026-11-29 사용자: 직장인 머리는 그 자체가 머리카락이라 헤어를 늘 숨김 (뒷머리까지)
@@ -14001,7 +14001,7 @@ const BOSS_HAT = { dragon: [.49, .43, .62, 0], ogre: [.495, .36, .72, 0], lich: 
 const bossHatOn = () => xmasOn(srvNow()) && !!ART['snt-hat'];
 function bossHat(g, k, x, y, w, h) {   // (x, y, w, h) = 머리 상자. 털 테두리 가운데(그림의 가로 42%, 세로 82%)를 눈썹에 맞춤
   const im = ART['snt-hat'], [cx, by, wd, a] = BOSS_HAT[k], W = w * wd, H = W * im.height / im.width;
-  g.save(); g.translate(x + w * cx, y + h * by); g.rotate(a); g.drawImage(im, -W * .42, -H * .82, W, H); g.restore();
+  g.save(); g.translate(x + w * cx, y + h * by); g.rotate(a); g.scale(-1, 1); g.drawImage(im, -W * .58, -H * .82, W, H); g.restore();   /* 2026-12-25 그림을 뒤집어서 보스는 예전 방향 그대로 */
 }
 // 거울 마녀는 원래 모자를 지우고 눈 위치에 맞춰 씌워 둔 그림(mwx-<자세>, mirror-santa.py, 위로 여백 25%)을 대신 씀
 const MWX = ['idle', 'mag1', 'mag2', 'atk1', 'atk2', 'def', 'hit', 'into'];
@@ -29049,13 +29049,13 @@ const hudIcons = {
   placeChip: '📍', onlineChip: '👥', coinChip: '🪙', guildHuntChip: '🧭', guildNoticeChip: '✉️', liveChip: '📺', jobChip: '☕',
   buffChip: '⛲', blessChip: '📘', sauChip: '♨️', mdChip: '👑', nbChip: '🌱',
   cpnExp: '🎟️', cpnGold: '💰', foodChip: '🍲', raidChip: '🐉', jkChip: '💰',
-  bgChip: '🎱', nrChip: '🔢', rpChip: '✊', jpChip: '🦘', mzChip: MAZE_XMAS ? '🎅' : '🌀', skinChip: '🎁', xgChip: '🎄', evChip: '🎉', hsVisit: '🚨', petChip: '🐕', accExChip: '💍',
+  bgChip: '🎱', nrChip: '🔢', rpChip: '✊', jpChip: '🦘', mzChip: MAZE_XMAS ? '🎅' : '🌀', skinChip: '🎁', evChip: '🎉', hsVisit: '🚨', petChip: '🐕', accExChip: '💍',
 };
 const hudRaidArt = { rdragon: 'd-head', ogre: 'og-head', lich: 'lk-head', mirror: 'mw-head' };
 const hudActions = {
   guildNoticeChip: '길드 열기', foodChip: '생활가방 열기', petChip: '펫샵 열기',
   raidChip: '레이드 열기', jkChip: '잭팟 열기', bgChip: '빙고 열기', nrChip: '넘버 러시 열기', rpChip: '역전 가위바위보 열기', jpChip: '점프 레이스 열기', mzChip: '미로 열기',
-  skinChip: '스킨 받으러 가기', xgChip: '가까운 상자로 가기', accExChip: '🔧 내 장신구 열기', evChip: '이벤트 열기', hsVisit: '감옥 방문', hsChoose: '잭팟 고르기',
+  skinChip: '스킨 받으러 가기', accExChip: '🔧 내 장신구 열기', evChip: '이벤트 열기', hsVisit: '감옥 방문', hsChoose: '잭팟 고르기',
 };
 const hudDetail = $('#hudDetail');
 const hudTimers = new WeakMap();
@@ -29177,7 +29177,6 @@ function syncHudChips() {
     raidChip: [RAIDQ.open, RAID.recruit, serverNow],
     jkChip: [fight ? JKQ.end : JKQ.start, fight ? JACK.fight : JACK.recruit, serverNow],
     bgChip: [BGQ.open, BINGO.recruit, serverNow], nrChip: [NRQ.at || NRQ.open, NR.recruit, serverNow], rpChip: [RPQ.at || RPQ.open, RPQ.pub ? RPS.recruit : MINI_ADM_REC, serverNow], jpChip: [JPQ.open, JUMPMAP.recruit, serverNow], mzChip: [MZQ.open, MINI_ADM_REC, serverNow],
-    xgChip: (D => D ? [D.end, D.end - D.start, serverNow] : [])(XG.D),
     evChip: [e?.end, e ? e.end - e.start : 0],
     hsChoose: [HSQ.choose?.end, HEIST.choose * 1000, serverNow],
     accExChip: (() => { const L = (me._acc || []).filter(x => x?.data?.ex > now).sort((a, b) => a.data.ex - b.data.ex); return L.length ? [L[0].data.ex, WEAR_DAY] : []; })(),   /* 2026-12-16 장신구 기간 (하루 안) */
@@ -29296,14 +29295,9 @@ function xgTick() {
   if (!me?.uid || CLONE || $('#app').hidden) return; const t = srvNow(), D = xmDrop(t), on = D && t >= D.start && t < D.end ? D : null;
   if (on && XG.D?.h !== on.h) XG.L = xmSpots(on.h, xgCells()).map(([x, y], i) => ({ i, x: (x + .5) * T, y: (y + .75) * T, dl: i * 260 }));
   XG.D = on; const left = xgLeft();
-  if (on && left && XG.told !== on.h) { XG.told = on.h; sfx('alarm'); addChat({ sys: true, chat: true, cls: 'xgann', html: `🎄 마을에 선물 상자가 내려왔어요! ${Math.max(1, Math.ceil((on.end - t) / 60e3))}분 안에 찾아서 열어 보세요 🎁` }); }
-  const el = $('#xgChip'), sig = on && left && !RD ? `${left}` : ''; if (el && sig !== XG.sig) { XG.sig = sig; el.hidden = !sig; el.textContent = sig ? `🎁 선물 상자 ${left}개 열 수 있어요` : ''; iconize(el); }
+  if (on && left && XG.told !== on.h) { XG.told = on.h; sfx('alarm'); addChat({ sys: true, chat: true, cls: 'xgann', html: `🎄 마을에 내려온 <b>${left}개의 선물 상자</b>를 찾아라! ${Math.max(1, Math.ceil((on.end - t) / 60e3))}분 뒤에 사라져요 🎁` }); }
 }
 setInterval(() => { try { xgTick(); } catch {} }, 1000);
-$('#xgChip').onclick = () => {
-  if (HT || RD) return toast('🎁 마을로 돌아오면 열 수 있어요'); if (me.room) return toast('🎁 선물 상자는 마을에 있어요');
-  const q = xgBoxes().sort((a, b) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y))[0]; if (q) xgGo(q);
-};
 function xgGo(q) {
   auHold(); if (BUSY() && busyGo()) return busyToast();
   if (Math.hypot(q.x - me.x, q.y - me.y) < 1.4 * T) return xgOpen(q);
@@ -29385,8 +29379,8 @@ const EV_TIMED = () => [
     rows: [['⚔️🌱 사냥 · 생활 경험치', '×2'], ['🎁 전리품 드랍률', '×2'], ['🐟🌾 전설 물고기 · 작물 확률', '×1.5'], ['💎 고급 채집물 확률', '×1.5'], ['🎣🌱 낚시 · 작물 성장 속도', '×1.5'], ['🔨 모든 제작 시간', '절반'], ['🐉 모든 레이드 보상', '×2 (스킨 최대 4개)'], ['🎮 모든 미니 게임 보상', '×2']],
     extra: `<div class="evd-sec"><h4>🎅 크리스마스 특별편성</h4><p>25일 ~ 27일 <b>매시 ${XM_SHOW.m}분</b>에 <b>${MZ_XN}</b>가 열려요! ${XM_SHOW.rec}분 동안 모집하고 바로 출발해요. 누구나 참여할 수 있어요.</p><p>${(n => n ? `⏰ ${n <= srvNow() ? '<b>지금 모집 중!</b>' : `다음 편성 <b>${kDate(new Date(n + 324e5).toISOString().slice(0, 10))} ${new Date(n + 324e5).getUTCHours()}시 ${XM_SHOW.m}분</b> (${evLeft(n - srvNow())} 뒤)`}` : '모든 편성이 끝났어요')(xmShowNext(srvNow()))}</p><p>선물 상자를 열어 보상을 챙기고, 광기의 루돌프를 피해 탈출하면 내 것! 이벤트 코인은 2배예요.</p></div>
       <div class="evd-sec"><h4>🎅 접속 선물 (기간 안에 한 번)</h4>${xgGiftHtml()}</div>
-      <div class="evd-sec"><h4>🎁 하늘에서 내려오는 선물 상자</h4><p>한 시간에 한 번, <b>마을 곳곳에 선물 상자 ${XMAS.box.n}개</b>가 낙하산을 타고 내려와요. 내려오는 시각은 매번 달라요.</p>
-        <ol class="xg-how"><li><b>채팅 알림을 기다려요</b><small>“마을에 선물 상자가 내려왔어요!”라고 떠요. 화면 위쪽에 🎁 표시도 생겨요</small></li><li><b>마을로 가요</b><small>사냥터 · 채집 구역 · 집 안에 있으면 상자가 안 보여요. 먼저 마을로 나와요</small></li><li><b>위쪽 🎁 표시를 눌러요</b><small>가장 가까운 상자로 저절로 걸어가서 열어요. 바닥의 상자를 직접 눌러도 돼요</small></li><li><b>선물을 확인해요</b><small>바로 가방에 들어가요. 산타 세트는 가방 → 스킨에 있어요</small></li></ol>
+      <div class="evd-sec"><h4>🎁 하늘에서 내려오는 선물 상자</h4><p>한 시간에 한 번, <b>마을에 선물 상자 ${XMAS.box.n}개</b>가 낙하산을 타고 내려와요. <b>${XMAS.box.n}개 모두</b> 열 수 있어요! 상자는 각자 따로라 남이 먼저 열어도 내 상자는 그대로 있어요. 내려오는 시각은 매번 달라요.</p>
+        <ol class="xg-how"><li><b>채팅 알림을 기다려요</b><small>“마을에 내려온 ${XMAS.box.n}개의 선물 상자를 찾아라!”라고 떠요</small></li><li><b>마을을 돌아다니며 찾아요</b><small>사냥터 · 채집 구역 · 집 안에서는 안 보여요. 먼저 마을로 나와요</small></li><li><b>상자를 눌러서 열어요</b><small>상자로 걸어가서 열려요. ${XMAS.box.n}개를 다 찾아보세요!</small></li><li><b>선물을 확인해요</b><small>바로 가방에 들어가요. 산타 세트는 가방 → 스킨에 있어요</small></li></ol>
         <p>⏰ 상자는 내려온 지 <b>${XMAS.box.min}분 뒤에 사라져요</b>. 놓쳐도 다음 시간에 또 내려와요!</p>
         <div class="xg-tt"><b>🎅 산타 세트 <small class="xg-n">선물 상자에서만 · 상자마다 ${XM_SANTA_P}% · ${XM_SANTA.filter(x => me.hats?.includes(x[0])).length} / 6</small></b><ul class="xg-snt">${XM_SANTA.map(([k, p]) => { const it = fkItem(k); return `<li class="${me.hats?.includes(k) ? 'own' : ''}"><img src="assets/img/town/snt-${p}.webp?v=__BUILD__" alt=""><b>${it.n.replace('🎅 ', '')}</b><small>${GRX.fxText(it.fx).split(' · ').join('<br>')}</small></li>`; }).join('')}</ul><p class="xg-all">3부위부터 <b>세트 이펙트</b> · 6부위를 다 모으면 <b>${GRX.fxText(SKIN_THEMES.find(t => t.id === 'santa').fx)}</b></p></div>
         <div class="xg-tt"><b>🏷️ 특별 칭호</b><div><span>${titleHtml('xmday')}<small>25일에 접속하면 받아요 · ${GRX.fxText(TITLES.find(t => t.id === 'xmday').fx)}</small></span><em>${LIFE()?.cnt?.xmDay ? '✅ 달성' : '12월 25일'}</em></div></div>

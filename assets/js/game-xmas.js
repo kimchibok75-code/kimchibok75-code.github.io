@@ -5,7 +5,7 @@ const K0 = d => Date.parse(d + 'T00:00:00+09:00');
 export const XMAS = { from: '2026-12-25', to: '2026-12-27', id: 2026,
   exp: 2, loot: 2, legend: 1.5, node: 1.5, spd: 1.5, craft: .5, raid: 2, mini: 2,
   gift: { st: 1, gt: 2, lgfish: 5, lgcrop: 5, coin: 500 },          // 기간 안에 한 번이라도 들어오면
-  box: { n: 12, max: 3, min: 10, m0: 3, m1: 47 } };                 // 한 시간에 한 번: 상자 n개, 한 사람이 max개까지, min분 동안. m0~m1분 사이 아무 때나
+  box: { n: 3, max: 3, min: 10, m0: 3, m1: 47 } };                 // 한 시간에 한 번: 상자 n개, 한 사람이 max개까지, min분 동안. m0~m1분 사이 아무 때나
 export const xmasOn = t => t >= K0(XMAS.from) && t < K0(XMAS.to) + 864e5;
 // 2026-12-24 사용자: 이벤트 기간에는 배율 쿠폰(1.5배 · 2배)을 못 씀 (사기 · 거래는 됨, 그 전에 켠 것은 남은 시간 그대로) · 25일 당일에 접속하면 특별 칭호
 export const XM_CPN_NO = '크리스마스 이벤트 기간(25일 ~ 27일)에는 1.5배 · 2배 쿠폰을 쓸 수 없어요. 28일부터 써 주세요';
