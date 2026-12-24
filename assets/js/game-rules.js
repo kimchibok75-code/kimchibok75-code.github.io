@@ -1,7 +1,7 @@
 // 치복 온라인 — 게임 규칙 (화면 game.html 과 서버 game-worker 가 같이 씀)
 // 숫자는 plan/웹게임-기획서.md 3장·4장과 같아요. 여기를 고치면 화면과 서버가 함께 바뀌어요.
 
-import { XMAS, xmasOn } from './game-xmas.js';   // 🎄 2026-12-24 크리스마스 이벤트
+import { XMAS, xmasOn, xmWork } from './game-xmas.js';   // 🎄 2026-12-24 크리스마스 이벤트
 import { FISH_TABLE } from './game-fish.js';
 import { LIFE_DATA as LD_ACC } from './game-life-data.js';
 import { gmFx, gmCritFix, LD_NAMED, ldRoll, ldHidden, LDISH as LDISH_T, ldGrainKey } from './game-legend.js';   // 2026-11-26 전설 물고기 재료 · 요리 · 장신구 · 가구 (표에 줄을 더함, 먼저 불러야 함)
@@ -1077,7 +1077,7 @@ export const WORK = {
 // res = life.res (내 목재 · 석재). 가공해 둔 것(acc)은 지금 가진 재료로 만들 수 있는 만큼까지만 쌓임 (재료가 없으면 알바가 쉼) · 재료는 받을 때 빠짐
 export function workSettle(w, kind, now, res) {
   const W = WORK[kind], r = workRate(kind, w.n), cap = r * W.cap, can = res ? Math.floor(Math.max(0, res[W.res] || 0) / W.per) : Infinity;
-  if (w.n && w.at) w.acc = Math.min(cap, can, w.acc + r * (now - w.at) / HOUR); else w.acc = Math.min(w.acc || 0, can);
+  if (w.n && w.at) w.acc = Math.min(cap, can, w.acc + r * xmWork(w.at, now) / HOUR); else w.acc = Math.min(w.acc || 0, can);
   w.at = now; return { have: Math.floor(w.acc), cap, can };
 }
 

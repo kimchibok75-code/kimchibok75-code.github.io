@@ -31,6 +31,7 @@ export class Maze extends DurableObject {
   async fetch(req) {
     const url = new URL(req.url), p = url.pathname, t = now(), R = await this.load();
     await this.kick(R, t);
+    if (p === '/arm') { const { at, start } = await req.json(); await this.ctx.storage.put('arm', { at, start }); await this.ctx.storage.setAlarm(at); return J({ ok: 1 }); }   // 특별편성 알람 (방 'timer')
     if (p === '/force') {
       if (R && !R.done) return J({ error: '이미 미로가 진행 중이에요' }, 400);
       const b = await req.json().catch(() => ({})), start = Number(b?.start) > t + 5000 ? Number(b.start) : t + (b?.pub ? 120e3 : MINI_ADM_REC);
@@ -201,6 +202,12 @@ export class Maze extends DurableObject {
     }
   }
   async alarm() {
+    const arm = await this.ctx.storage.get('arm');
+    if (arm) {   // 2026-12-25 사용자 제보: 크론이 1분 가까이 늦게 와서 15분 정각에 안 떴음 → 10분 크론이 맞춰 둔 알람이 정각에 엶
+      await this.ctx.storage.delete('arm'); if (now() > arm.at + 60e3) return;
+      const res = await this.env.MAZE.get(this.env.MAZE.idFromName('main')).fetch('https://maze/force', { method: 'POST', body: JSON.stringify({ start: arm.start }) }), j = await res.json();
+      if (res.ok) await toRooms(this.env, { act: 'maze', start: j.start }); return;
+    }
     const R = await this.load(), t = now(); if (!R || R.done) return;
     if (t < R.start - 50) return this.ctx.storage.setAlarm(R.start);
     const pn = Object.keys(R.players).length;

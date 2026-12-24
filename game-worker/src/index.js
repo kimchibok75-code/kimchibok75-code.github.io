@@ -151,7 +151,8 @@ export default {
       }).catch(e => console.error('bingoAuto', e?.stack || e)));
       return;
     }
-    { const at = Math.floor((ev.scheduledTime || Date.now()) / 60e3) * 60e3; if (ev.cron === '*/5 * * * *' && xmShowOn(at)) ctx.waitUntil(xmShowOpen(env, at).catch(e => console.error('xmShow', e?.stack || e))); }
+    { const at = Math.floor((ev.scheduledTime || Date.now()) / 60e3) * 60e3; if (ev.cron === '*/5 * * * *' && xmShowOn(at)) ctx.waitUntil(xmShowOpen(env, at).catch(e => console.error('xmShow', e?.stack || e)));   /* 알람이 이미 열었으면 아무 일 없음 */
+      const nx = at + 5 * 60e3; if (ev.cron === '*/5 * * * *' && xmShowOn(nx)) ctx.waitUntil(env.MAZE.get(env.MAZE.idFromName('timer')).fetch('https://maze/arm', { method: 'POST', body: JSON.stringify({ at: nx, start: nx + XM_SHOW.rec * 60e3 }) }).catch(e => console.error('xmArm', e?.stack || e))); }
     ctx.waitUntil(env.CHZZK.get(env.CHZZK.idFromName('main')).fetch('https://chzzk/tick').catch(() => {}));
     ctx.waitUntil(ccuLog(env, ev.scheduledTime || Date.now()).catch(e => console.error('ccu', e?.stack || e)));
     if (econDue(ev.scheduledTime || Date.now())) ctx.waitUntil(lifeEcon(env, ev.scheduledTime || Date.now(), TEST_NICK).catch(e => console.error('lifeEcon', e?.stack || e)));   // 2026-11-27 생활 경제 지표

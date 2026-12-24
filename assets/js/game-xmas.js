@@ -3,13 +3,21 @@
 //   레이드 · 미니 게임 보상은 그 판이 '시작한 시각'이 기간 안이면 2배
 const K0 = d => Date.parse(d + 'T00:00:00+09:00');
 export const XMAS = { from: '2026-12-25', to: '2026-12-27', id: 2026,
-  exp: 2, loot: 2, legend: 1.5, node: 1.5, spd: 1.5, craft: .5, raid: 2, mini: 2,
+  exp: 2, loot: 2, legend: 1.5, node: 1.5, spd: 1.5, craft: .5, work: 2, raid: 2, mini: 2,
   gift: { st: 1, gt: 2, lgfish: 5, lgcrop: 5, coin: 500 },          // 기간 안에 한 번이라도 들어오면
   box: { n: 3, max: 3, min: 10, m0: 3, m1: 47 } };                 // 한 시간에 한 번: 상자 n개, 한 사람이 max개까지, min분 동안. m0~m1분 사이 아무 때나
 export const xmasOn = t => t >= K0(XMAS.from) && t < K0(XMAS.to) + 864e5;
 // 2026-12-24 사용자: 이벤트 기간에는 배율 쿠폰(1.5배 · 2배)을 못 씀 (사기 · 거래는 됨, 그 전에 켠 것은 남은 시간 그대로) · 25일 당일에 접속하면 특별 칭호
 export const XM_CPN_NO = '크리스마스 이벤트 기간(25일 ~ 27일)에는 1.5배 · 2배 쿠폰을 쓸 수 없어요. 28일부터 써 주세요';
 export const xmDayOn = t => t >= K0('2026-12-25') && t < K0('2026-12-25') + 864e5;
+// 👷 알바 작업 속도 (2026-12-25 사용자: 공방 · 세공소 · 레스토랑 · 벌목소 · 채석장 알바 2배). 맡긴 때와 상관없이 기간 안에 일한 시간만 2배로 셈
+const XM0 = K0(XMAS.from), XM1 = K0(XMAS.to) + 864e5;
+export const xmWork = (a, b) => Math.max(0, b - a) + Math.max(0, Math.min(b, XM1) - Math.max(a, XM0)) * (XMAS.work - 1);   // a~b 동안 일한 시간 (ms)
+export function xmDone(a, u) {   // a부터 u(ms)만큼 일하면 끝나는 시각
+  if (a < XM0) { if (u <= XM0 - a) return a + u; u -= XM0 - a; a = XM0; }
+  if (a < XM1) { const m = (XM1 - a) * XMAS.work; if (u <= m) return Math.ceil(a + u / XMAS.work); u -= m; a = XM1; }
+  return a + u;
+}
 export const xmMul = (t, k) => (xmasOn(t) ? XMAS[k] : 1);
 export const xmHash = s => { let h = 2166136261; for (const ch of String(s)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995); h ^= h >>> 15; return (h >>> 0) / 4294967296; };
 // 이 시각이 들어 있는 한 시간의 선물 상자 { h, start, end } (기간 밖이면 null)

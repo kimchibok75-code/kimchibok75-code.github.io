@@ -5,7 +5,7 @@
 //   주문당 수량 1~20, 한 주문 안에서도 하나씩. 접속을 끊어도 시간으로 진행 (서버가 시각으로 계산)
 // - 결과(품질 · 옵션)는 주문할 때 서버가 정한 씨앗(seed)과 순번으로 정해짐 → 다시 접속하거나 여러 번 받아도 같은 결과 (재추첨 불가)
 // - 장신구 실물은 mk_items 한 곳에만 (경매장과 같은 표). 캐릭터에는 장착한 uuid만 (life.acc)
-import { XMAS } from './game-xmas.js';
+import { XMAS, xmWork, xmDone } from './game-xmas.js';
 import { LIFE_DATA } from './game-life-data.js';
 import { gmFx, LDISH } from './game-legend.js';   // 2026-11-26 전설 물고기 (표에 줄을 더함)
 import { prepOfItem, MAT_BY, lifeState, lifeSum, rand01, hash32, ECON_V2, LIFE6 } from './game-life.js';
@@ -117,6 +117,7 @@ export const procCraft = r => !!r && !r.uniq && !r.ld && (r.bld === 'workshop' |
 export const PROC_LV = .5;   // 레벨 1당 가공 속도 +0.5% (Lv.100 +50%)
 export const craftLvMul = (c, r) => { const lv = Math.min(100, craftLv(c, r)); return procCraft(r) ? 1 / (1 + PROC_LV * lv / 100) : 1 - CRAFT_LV.time * lv / 100; };
 export const craftTimeMul = (c, r) => (c?.gfx?.xm ? XMAS.craft : 1) * craftLvMul(c, r) / (1 + ((K => (gmFx(c)[K] || 0) + (furnFxC(c)[K] || 0) + (accFx(c)[K] || 0) + (titleFx(c)[K] || 0) + (skinFx(c)[K] || 0))(r.furn ? 'furnSpd' : r.acc ? 'accSpd' : r.bld === 'restaurant' ? 'cookSpd' : '') + (r.bld === 'restaurant' && !r.furn && !r.acc ? foodDexSpd(c) : 0)) / 100);   // 2026-12-01 미식 스펙 · 음식 도감   // 2026-12-01 미식 스펙 가구 · 장신구 · 요리 제작 속도 (가공품은 없음)
+export const albaTimeMul = (c, r) => craftTimeMul(c, r) / (c?.gfx?.xm ? XMAS.craft : 1);   // 알바에 저장하는 시간 배율: 크리스마스 몫은 빼고 (알바는 xmDone이 기간 안에서만 2배, 안 빼면 4배가 되고 기간 뒤에도 남음)
 export const cookMoreP = c => CRAFT_LV.cookMore * Math.min(100, lifeState(c).cook.lv) / 100;
 // 경험치 (한 번 만들 때): 원가^0.4 × 분야 배율 → 보통 가구 약 120 · 장신구 약 330 · 요리 약 70 · 가공품은 30%
 export const craftXp = r => { if (r.ld) return CRAFT_LV.ldXp; const k = r.uniq ? recSk(r) : r.bld === 'restaurant' ? 'cook' : 'proc'; return Math.max(1, Math.round(Math.pow(recB(r) / (r.uniq ? 1 : 1), .4) * CRAFT_LV.xp[k])); };
@@ -186,15 +187,15 @@ function prepAlbaRun(c, A, now) {
   // 2026-12-05 사용자: 손질할 게 떨어져도 멈추지 않고 기다림 (why 'wait') → 고른 등급이 가방에 들어오면 그때부터 10초
   const unit = PREP_ALBA.sec * 1000, list = prepAlbaList(c, A.prep), used = [], gain = {}; let at = A.at || now, n = A.n || 0, on = !!A.on, why = on ? '' : A.why || '', i = 0;
   if (!on && why === 'mat') { on = true; why = ''; at = now; }   // 2026-12-05 사용자: 예전에 '재료 떨어져 멈춤'이던 것도 켜진 채로
-  while (on && now >= at + unit && i < list.length) {
-    const it = list[i++], P = it.id === PREP_BOOT.id ? PREP_BOOT.P : prepOfItem(it.t === 'f' ? 'fish' : 'crop', it.id); used.push(it); n++; at += unit;
+  while (on && i < list.length && now >= xmDone(at, unit)) {
+    const it = list[i++], P = it.id === PREP_BOOT.id ? PREP_BOOT.P : prepOfItem(it.t === 'f' ? 'fish' : 'crop', it.id); used.push(it); n++; at = xmDone(at, unit);
     gain[P.to] = (gain[P.to] || 0) + P.n; for (const [id, q] of Object.entries(P.ex || {})) gain[id] = (gain[id] || 0) + q;
   }
   if (on && i >= list.length) { why = 'wait'; at = now; }   // 다 했으면 지금부터 기다림
   const acc = { ...(A.acc || {}) }; for (const [id, q] of Object.entries(gain)) acc[id] = (acc[id] || 0) + q;
   const nx = on ? list[i] : null;
   const wait = why === 'wait';
-  return { prep: true, unit, at, n, on, why, wait, used, gain, acc, next: nx, more: list.length - i, left: on && !wait ? Math.max(0, at + unit - now) : 0, p: on && !wait ? Math.min(1, Math.max(0, (now - at) / unit)) : 0 };
+  return { prep: true, unit, at, n, on, why, wait, used, gain, acc, next: nx, more: list.length - i, left: on && !wait ? Math.max(0, xmDone(at, unit) - now) : 0, p: on && !wait ? Math.min(1, xmWork(at, now) / unit) : 0 };
 }
 export function albaRun(c, bld, now = Date.now()) {
   const A0 = c?.life?.alba?.[bld]; if (A0?.prep) return bld === 'restaurant' ? prepAlbaRun(c, A0, now) : null;
@@ -202,11 +203,11 @@ export function albaRun(c, bld, now = Date.now()) {
   // 2026-12-05 사용자: 재료가 없어도 그만두기 전까지 켜져 있음 → 재료 · 골드가 들어오면 그때부터 알아서 다시 (why 'wait')
   const unit = albaUnit(r, A.spd), used = {}; let at = A.at || now, n = A.n || 0, on = !!A.on, why = on ? '' : A.why || '', fee = 0, k = 0;
   if (!on && why === 'mat') { on = true; why = ''; at = now; }   // 예전 '재료 떨어져 멈춤'도 켜진 채로
-  while (on && albaMore(c, r, used, fee) && now >= at + unit && k++ < 20000) {
-    for (const [id, q] of Object.entries(r.in)) used[id] = (used[id] || 0) + q; fee += r.fee; n++; at += unit;
+  while (on && albaMore(c, r, used, fee) && now >= xmDone(at, unit) && k++ < 20000) {
+    for (const [id, q] of Object.entries(r.in)) used[id] = (used[id] || 0) + q; fee += r.fee; n++; at = xmDone(at, unit);
   }
   const more = albaMore(c, r, used, fee), wait = on && !more; if (wait) { why = 'wait'; at = now; }
-  return { r, unit, at, n, on, why, wait, used, fee, out: n * (r.qty || 1), left: on && !wait ? Math.max(0, at + unit - now) : 0, p: on && !wait ? Math.min(1, Math.max(0, (now - at) / unit)) : 0, more };
+  return { r, unit, at, n, on, why, wait, used, fee, out: n * (r.qty || 1), left: on && !wait ? Math.max(0, xmDone(at, unit) - now) : 0, p: on && !wait ? Math.min(1, xmWork(at, now) / unit) : 0, more };
 }
 /* 2026-12-19 사용자: 제작 현황 칸 = 그 건물 제작 레벨 기준 (기본 3칸 · 20레벨마다 +1 → Lv.100 8칸). 예전 통합 생활 Lv.175 4칸보다 줄지 않음 */
 export const CQ_LV = { per: 20, max: 8 };

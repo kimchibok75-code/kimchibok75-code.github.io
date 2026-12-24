@@ -5423,7 +5423,7 @@ import { UPDATES } from './assets/js/game-updates.js?v=__BUILD__';   // 2026-11-
 import { DW, DH, DONG_NAME, dTileAt, dSolid, dSoft, DTREES, DBENCH, DGATE, DSPAWN, canHouseD, treeUnderHouse, LAKE } from './assets/js/game-dong.js?v=__BUILD__';
 
 import * as GRX from './assets/js/game-rules.js?v=__BUILD__';
-import { XMAS, xmasOn, XM_CPN_NO, xmDrop, xmSpots, xmGiftOdds, XM_SANTA_P, XM_GRADE, XM_GROUP, XM_SANTA, XM_SHOW, xmShowNext } from './assets/js/game-xmas.js?v=__BUILD__';   // 🎄 크리스마스 이벤트
+import { XMAS, xmasOn, XM_CPN_NO, xmDrop, xmSpots, xmGiftOdds, XM_SANTA_P, XM_GRADE, XM_GROUP, XM_SANTA, XM_SHOW, xmShowNext, xmMul } from './assets/js/game-xmas.js?v=__BUILD__';   // 🎄 크리스마스 이벤트
 import { raidSkip, MINI_PUB } from './assets/js/game-rules.js?v=__BUILD__';   // 2026-12-02 21시 레이드 없음   // 2026-12-02 생활 효과 상세 칸
 import { PET as PETR, PET_BY, PET_AB, PET_ITEM, PET_NAME_MAX, petAbLeft, petLookOf, petReq, petOk, petLifeSum, petCycle, petPhase, petAbVal, petLv, petNeed, petDayLeft, petFull, petBuf, PET_TOTAL } from './assets/js/game-rules.js?v=__BUILD__';   // 2026-12-04 🐾 펫샵
 import * as GLX from './assets/js/game-life.js?v=__BUILD__';
@@ -21672,7 +21672,7 @@ function lfFxHtml() {
   { const m = GRX.foodCraftMul(me, now);   // 2026-12-20 민들래 건의: 과일차(가공 · 제작 시간)가 안 보이던 것
     if (m < 1) { const v = r2((1 - m) * 100), nm = GRX.foodsOn(me, now).filter(x => GRX.FOOD_BY[x.id]?.fx === 'craft_speed').map(x => GRX.FOOD_BY[x.id].n).join(' · ');
       other += `<div class="lf2-fxr"><div class="lf2-fxn"><span>가공 · 제작 · 요리 시간</span><b>−${v}%</b></div><div class="lf2-fxs"><span class="lt">${esc(nm || '요리')} −${v}%</span></div></div>`; } }
-  if (me.gfx?.xm) other = `<div class="lf2-fxr"><div class="lf2-fxn"><span>🎄 크리스마스 이벤트</span><b>마지막에 곱함</b></div><div class="lf2-fxs"><span class="lt">전설 물고기 · 작물 ×1.5</span><span class="lt">고급 채집물 ×1.5</span><span class="lt">낚시 · 작물 성장 속도 ×1.5</span><span class="lt">전리품 확률 ×2</span><span class="lt">제작 시간 절반</span></div></div>` + other;
+  if (me.gfx?.xm) other = `<div class="lf2-fxr"><div class="lf2-fxn"><span>🎄 크리스마스 이벤트</span><b>마지막에 곱함</b></div><div class="lf2-fxs"><span class="lt">전설 물고기 · 작물 ×1.5</span><span class="lt">고급 채집물 ×1.5</span><span class="lt">낚시 · 작물 성장 속도 ×1.5</span><span class="lt">전리품 확률 ×2</span><span class="lt">제작 시간 절반</span><span class="lt">알바 작업 속도 ×2</span></div></div>` + other;
   return `<div class="lf2-fx">${xp}<small class="lf2-fxk"><i>■</i> 노란 칸 = 기간제 (시간이 지나면 사라짐) · 🛠️ = 가구 · 장신구 · 요리 제작</small>
     <div class="lf2-fxh">그 밖의 생활 효과</div>${other || '<div class="lf2-fxnone">지금 붙은 효과가 없어요</div>'}</div>`;
 }
@@ -23633,10 +23633,10 @@ function prepAlbaBody(b) {
   }
   const same = v?.on && sig(A?.prep) === sig(sel), lg = sel.f.includes('legend') || sel.c.includes('legend');
   const row = (t, ic, nm) => `<div class="pab-row"><span class="pab-k">${ic} ${nm}</span>${PAB_G.map(([g, gn]) => { const on = sel[t].includes(g), n = Math.max(0, cntOf(t, g)); return `<button type="button" class="pab-c ${g}${on ? ' on' : ''}" data-x="pg:${t}:${g}"><b>${on ? '✓ ' : ''}${gn}</b><small>${nf(n)}개</small></button>`; }).join('')}</div>`;
-  const pick = `<div class="ab-pick"><div class="ab-sec">${v ? '등급 바꾸기' : '무엇을 손질할까요?'}<small>⏱ 하나에 ${PREP_ALBA.sec}초 · 싼 것부터</small></div>
+  const pick = `<div class="ab-pick"><div class="ab-sec">${v ? '등급 바꾸기' : '무엇을 손질할까요?'}<small>⏱ 하나에 ${PREP_ALBA.sec / xmMul(srvNow(), 'work')}초 · 싼 것부터${xmasOn(srvNow()) ? ' · 🎄 2배 빠름' : ''}</small></div>
     <div class="pab-box">${row('f', '🐟', '물고기')}${row('c', '🌾', '작물')}<p class="pab-boot">👢 물고기 <b>일반</b>을 고르면 낡은 장화도 분해해서 야생 가죽으로 모아요</p>
     ${lg ? '<p class="pab-warn">⚠️ 전설도 손질해요 (되돌릴 수 없어요)</p>' : ''}
-    ${v?.on ? '<p class="pab-wait">✅ 체크를 바꾸면 바로 적용돼요 · 고른 등급이 가방에 들어오면 알바가 알아서 손질해요</p>' : `<button type="button" class="ab-get pab-go" data-x="pgo"${same || !(sel.f.length || sel.c.length) ? ' disabled' : ''}>${same ? '이 등급으로 손질하는 중' : !(sel.f.length || sel.c.length) ? '손질할 등급을 골라 주세요' : total ? `🔪 맡기기 · 지금 ${nf(total)}개 (약 ${crTime(total * PREP_ALBA.sec)})` : '🔪 맡기기 · 들어오면 바로 손질'}</button>`}</div></div>`;
+    ${v?.on ? '<p class="pab-wait">✅ 체크를 바꾸면 바로 적용돼요 · 고른 등급이 가방에 들어오면 알바가 알아서 손질해요</p>' : `<button type="button" class="ab-get pab-go" data-x="pgo"${same || !(sel.f.length || sel.c.length) ? ' disabled' : ''}>${same ? '이 등급으로 손질하는 중' : !(sel.f.length || sel.c.length) ? '손질할 등급을 골라 주세요' : total ? `🔪 맡기기 · 지금 ${nf(total)}개 (약 ${crTime(total * PREP_ALBA.sec / xmMul(srvNow(), 'work'))})` : '🔪 맡기기 · 들어오면 바로 손질'}</button>`}</div></div>`;
   return `<div class="ab-wrap${v ? ' has' : ''}" data-sc="ab-${b.id}">${v ? `<div class="ab-side"><div class="ab-sec">지금 맡긴 일</div>${now1}</div>` : ''}${pick}</div>`;
 }
 function albaBody(b) {
@@ -23657,7 +23657,7 @@ function albaBody(b) {
       ${v.on ? '<button type="button" class="ab-sub" data-x="abstop">그만두기</button>' : `<button type="button" class="ab-sub go" data-x="abgo:${r.id}">🔁 다시 시키기</button>`}
     </div>`;
   }
-  const list = `<div class="ab-pick"><div class="ab-sec">${v ? '다른 걸 맡기기' : '무엇을 만들까요?'}<small>⏱ 원래 시간 × ${ALBA.mul} · 하나씩 계속</small></div><div class="ab-list">${L.map(({ r, open, more }) => { const cur = v?.on && v.r.id === r.id;
+  const list = `<div class="ab-pick"><div class="ab-sec">${v ? '다른 걸 맡기기' : '무엇을 만들까요?'}<small>${xmasOn(srvNow()) ? '🎄 2배 빠름' : `⏱ 원래 시간 × ${ALBA.mul}`} · 하나씩 계속</small></div><div class="ab-list">${L.map(({ r, open, more }) => { const cur = v?.on && v.r.id === r.id;
       return `<div class="ab-it${cur ? ' cur' : ''}${open ? '' : ' lock'}">${crIcon(r.out, 'ab-ii')}<div class="ab-tx"><b>${esc(r.n)}${r.qty > 1 ? ` ×${r.qty}` : ''}</b><span class="ab-need">${need(r)}</span><small>⏱ 1개 ${crTime(Math.ceil(albaUnit(r, spd(r)) / 1000))}</small></div>
         <button type="button" class="ab-go" data-x="abgo:${r.id}"${!open || cur ? ' disabled' : ''}>${!open ? `🔒 Lv.${r.min}` : cur ? '하는 중' : '맡기기'}</button></div>`; }).join('') || '<p class="rs-empty">맡길 수 있는 게 없어요</p>'}</div></div>`;
   return `<div class="ab-wrap${v ? ' has' : ''}" data-sc="ab-${b.id}">${v ? `<div class="ab-side"><div class="ab-sec">지금 맡긴 일</div>${now1}</div>` : ''}${list}</div>`;   /* 2026-12-05 사용자: PC 왼쪽 카드와 오른쪽 목록 줄 맞춤 · 창 안에서만 스크롤 */
@@ -26100,18 +26100,18 @@ function workSheet(b, keep) {
   if (qtab === 'tool') return toolSheet(b, keep, QT);
   if (qtab === 'king') return b.id === 'quarry' ? kingSheet(b, keep, KINGS.mine, QT, () => workSheet(b, true), '/api/mine/king') : kingSheet(b, keep, KINGS.wood, QT, () => workSheet(b, true), '/api/wood/king');
   const k = b.id, W0 = WORK[k], L = LIFE(), w = { ...L.work[k] }, { have, cap, can } = workSettle(w, k, Date.now(), L.res), R0 = RES[W0.res], O0 = MAT_BY[W0.out] || { n: W0.out }, OI = crIcon(W0.out, 'mt-ic');   // 2026-12-03 사용자: 알바 = 내 목재 · 석재 가공
-  const next = w.n < W0.max ? W0.hire(w.n + 1) : null, rate = workRate(k, w.n), fullIn = rate && have < cap ? Math.ceil((cap - have) / rate * 3600) : 0;
+  const next = w.n < W0.max ? W0.hire(w.n + 1) : null, XW = xmMul(srvNow(), 'work'), rate = workRate(k, w.n) * XW, fullIn = rate && have < cap ? Math.ceil((cap - have) / rate * 3600) : 0;
   bsOpen(b, { tag: `알바가 내 ${R0.n} ${W0.per}개로 ${O0.n} 1개를 만들어 둬요`, wal: [W0.res], tabs: QT, tab: qtab,
     body: `<div class="bs-card hero"><h4>📦 가공해 둔 ${esc(O0.n)} <small>${OI} ${fmtN(have)} / ${fmtN(cap)}</small></h4>${pbar(cap ? have / cap : 0, cap ? `${Math.round(have / cap * 100)}%` : '알바를 고용하면 가공해요')}
-      <div class="cs">${rate ? chip(`1시간에 ${O0.n} ${rate}개 (${R0.i} ${rate * W0.per}개 씀)`, 'up') : chip('알바가 없어요', 'no')}${rate ? (have >= cap ? chip('가득 참 · 더 안 만들어요', 'no') : have >= can ? chip(`${R0.n}가 모자라 쉬는 중`, 'no') : chip(`가득까지 ${durTxt(fullIn)}`)) : ''}</div></div>
+      <div class="cs">${rate ? chip(`1시간에 ${O0.n} ${rate}개 (${R0.i} ${rate * W0.per}개 씀)`, 'up') : chip('알바가 없어요', 'no')}${rate && XW > 1 ? chip('🎄 작업 속도 2배', 'gold') : ''}${rate ? (have >= cap ? chip('가득 참 · 더 안 만들어요', 'no') : have >= can ? chip(`${R0.n}가 모자라 쉬는 중`, 'no') : chip(`가득까지 ${durTxt(fullIn)}`)) : ''}</div></div>
       <div class="bs-card"><h4>👷 알바 <small>${w.n} / ${W0.max}명</small></h4><div class="wk-p">${Array.from({ length: W0.max }, (_, i) => `<span class="${i < w.n ? 'on' : ''}${i + 1 >= WORK_PRO.from ? ' pro' : ''}">${i + 1 >= WORK_PRO.from ? '🦺' : '👷'}</span>`).join('')}</div>
         ${w.n < WORK_PRO.from ? `<p class="wk-note">🦺 ${WORK_PRO.from}번째부터는 <b>숙련 알바</b>: 값은 비싸지만 1명이 <b>${WORK_PRO.mul}배</b>를 가공해요</p>` : ''}
-        ${next ? `<div class="cs">${costChips(next)}${chip(`+${workOne(k, w.n + 1)}개/시간`, 'up')}${w.n + 1 >= WORK_PRO.from ? chip(`🦺 숙련 ×${WORK_PRO.mul}`, 'gold') : ''}</div>${bbtn('hire', w.n + 1 >= WORK_PRO.from ? '🦺 숙련 알바 고용' : '➕ 알바 1명 더 고용', '', { wide: true, dis: !canPay(next) })}` : `<div class="cs">${chip('알바를 모두 고용했어요', 'gold')}</div>`}</div>`,
+        ${next ? `<div class="cs">${costChips(next)}${chip(`+${workOne(k, w.n + 1) * XW}개/시간`, 'up')}${w.n + 1 >= WORK_PRO.from ? chip(`🦺 숙련 ×${WORK_PRO.mul}`, 'gold') : ''}</div>${bbtn('hire', w.n + 1 >= WORK_PRO.from ? '🦺 숙련 알바 고용' : '➕ 알바 1명 더 고용', '', { wide: true, dis: !canPay(next) })}` : `<div class="cs">${chip('알바를 모두 고용했어요', 'gold')}</div>`}</div>`,
     foot: `<div class="bs-two">${bbtn('rank', k === 'quarry' ? '🏆 채굴 랭킹판' : '🏆 벌목 랭킹판')}${bbtn('collect', `📦 ${O0.n} 받기`, `${fmtN(have)}개 (${R0.i} ${fmtN(have * W0.per)} 씀)`, { main: true, dis: have < 1 })}</div>` },
     async x => {
       if (x === 'rank') return openBuilding(BUILDINGS.find(q => q.id === (k === 'quarry' ? 'minerank' : 'woodrank')));
       if (x === 'collect') { const j = await act('/api/work/collect', { kind: k }); if (j) { logAct(`${W0.n}: ${O0.n} +${j.amt}`); reopen?.(); await albaPop([[W0.out, j.amt]], `알바 ${w.n}명이 내 ${RES[j.res].n} ${nf(j.used)}개로 가공했어요`); } }   // 2026-12-08 사용자: 받으면 결과 창
-      if (x === 'hire') { const j = await act('/api/work/hire', { kind: k }); if (j) { toast(L.work[k].n + 1 >= WORK_PRO.from ? `🦺 숙련 알바를 고용했어요! 1시간에 ${O0.n} ${workOne(k, L.work[k].n + 1)}개씩 가공해요` : '👷 알바를 고용했어요!'); emote(me, '🎉'); logAct(`${W0.n} 알바 고용`); reopen?.(); } }
+      if (x === 'hire') { const j = await act('/api/work/hire', { kind: k }); if (j) { toast(L.work[k].n + 1 >= WORK_PRO.from ? `🦺 숙련 알바를 고용했어요! 1시간에 ${O0.n} ${workOne(k, L.work[k].n + 1) * XW}개씩 가공해요` : '👷 알바를 고용했어요!'); emote(me, '🎉'); logAct(`${W0.n} 알바 고용`); reopen?.(); } }
     }, keep);
 }
 
@@ -29406,7 +29406,7 @@ const kDate = d => { const [, m, dd] = d.split('-').map(Number); return `${m}월
 const EV_TIMED = () => [
   { id: 'xmas', i: '🎄', n: '치복 온라인 크리스마스', from: XMAS.from, to: XMAS.to,
     d: '사흘 동안 마을 전체가 크리스마스! 아래 효과는 방송 보너스 · 분수 등 다른 효과와 모두 중첩돼요.',
-    rows: [['⚔️🌱 사냥 · 생활 경험치', '×2'], ['🎁 전리품 드랍률', '×2'], ['🐟🌾 전설 물고기 · 작물 확률', '×1.5'], ['💎 고급 채집물 확률', '×1.5'], ['🎣🌱 낚시 · 작물 성장 속도', '×1.5'], ['🔨 모든 제작 시간', '절반'], ['🐉 모든 레이드 보상', '×2 (스킨 최대 4개)'], ['🎮 모든 미니 게임 보상', '×2']],
+    rows: [['⚔️🌱 사냥 · 생활 경험치', '×2'], ['🎁 전리품 드랍률', '×2'], ['🐟🌾 전설 물고기 · 작물 확률', '×1.5'], ['💎 고급 채집물 확률', '×1.5'], ['🎣🌱 낚시 · 작물 성장 속도', '×1.5'], ['🔨 모든 제작 시간', '절반'], ['👷 알바 작업 속도', '×2'], ['🐉 모든 레이드 보상', '×2 (스킨 최대 4개)'], ['🎮 모든 미니 게임 보상', '×2']],
     extra: `<div class="evd-sec"><h4>🎅 크리스마스 특별편성</h4><p>25일 ~ 27일 <b>매시 ${XM_SHOW.m}분</b>에 <b>${MZ_XN}</b>가 열려요! ${XM_SHOW.rec}분 동안 모집하고 바로 출발해요. 누구나 참여할 수 있어요.</p><p>${(n => n ? `⏰ ${n <= srvNow() ? '<b>지금 모집 중!</b>' : `다음 편성 <b>${kDate(new Date(n + 324e5).toISOString().slice(0, 10))} ${new Date(n + 324e5).getUTCHours()}시 ${XM_SHOW.m}분</b> (${evLeft(n - srvNow())} 뒤)`}` : '모든 편성이 끝났어요')(xmShowNext(srvNow()))}</p><p>선물 상자를 열어 보상을 챙기고, 광기의 루돌프를 피해 탈출하면 내 것! 이벤트 코인은 2배예요.</p></div>
       <div class="evd-sec"><h4>🎅 접속 선물 (기간 안에 한 번)</h4>${xgGiftHtml()}</div>
       <div class="evd-sec"><h4>🎁 하늘에서 내려오는 선물 상자</h4><p>한 시간에 한 번, <b>마을에 선물 상자 ${XMAS.box.n}개</b>가 낙하산을 타고 내려와요. <b>${XMAS.box.n}개 모두</b> 열 수 있어요! 상자는 각자 따로라 남이 먼저 열어도 내 상자는 그대로 있어요. 내려오는 시각은 매번 달라요.</p>
