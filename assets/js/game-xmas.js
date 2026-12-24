@@ -17,6 +17,10 @@ export function xmDrop(t) {
   const h = Math.floor(t / 3600e3), B = XMAS.box, start = h * 3600e3 + Math.floor((B.m0 + xmHash('xm' + h) * (B.m1 - B.m0)) * 60) * 1000;
   return xmasOn(start) ? { h, start, end: start + B.min * 60e3 } : null;
 }
+// 🎅 크리스마스 특별편성 (2026-12-24 사용자): 기간 동안 매시 15분에 미로가 저절로 열림 (2분 모집 → 17분 출발)
+export const XM_SHOW = { m: 15, rec: 2 };
+export const xmShowOn = t => xmasOn(t) && Math.floor(t / 60e3) % 60 === XM_SHOW.m;
+export const xmShowNext = t => { let s = Math.floor(t / 3600e3) * 3600e3 + XM_SHOW.m * 60e3; if (s + XM_SHOW.rec * 60e3 <= t) s += 3600e3; if (s < K0(XMAS.from)) s = K0(XMAS.from) + XM_SHOW.m * 60e3; return xmasOn(s) ? s : 0; };   // 지금 모집 중이거나 다음에 열리는 시각
 // 선물 목록: [무게(서로 비율, 실제 %는 xmGiftOdds), 등급, 종류, 최소, 최대]. 종류 = 재료 id · bgc 이벤트 코인 · tk:<뽑기권> · gdg / ldg 던전 티켓 · rs2 / rs3 변경권 · shard 장비 파편 · x2e / x2g 2배 쿠폰 · gus 등급 업 주문서 · pgt / pst 펫 외형 뽑기권 / 선택권
 export const XM_GIFTS = [
   // 2026-12-24 사용자: 수량 팍팍 (재료 · 코인만 처음 값의 약 3~6배, 뽑기권 · 티켓 · 변경권은 1장)

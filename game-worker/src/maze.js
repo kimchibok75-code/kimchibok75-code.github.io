@@ -32,7 +32,7 @@ export class Maze extends DurableObject {
     await this.kick(R, t);
     if (p === '/force') {
       if (R && !R.done) return J({ error: '이미 미로가 진행 중이에요' }, 400);
-      const start = t + MINI_ADM_REC;
+      const b = await req.json().catch(() => ({})), start = Number(b?.start) > t + 5000 ? Number(b.start) : t + MINI_ADM_REC;   // start = 크리스마스 특별편성(2분 모집)
       this.r = { start, endAt: start + (MAZE.cd + MAZE.time) * 1000, seed: 1 + Math.floor(Math.random() * 2e9), players: {}, done: false, rv: 0, ch: [], gol: [], piles: [], gid: 0, esc: 0, found: 0, exit: null, log: [], hint: [], hk: -1, fast: 0 };
       this.GP = new Map();
       await this.keep(); await this.ctx.storage.setAlarm(start);

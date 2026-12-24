@@ -59,7 +59,7 @@ export { NumRush };
 import { Rps } from './rps.js';   // 2026-12-19 ✊ 역전! 가위바위보
 export { Rps };
 import { Maze } from './maze.js';   // 2026-12-22 🌀 미로 (가칭, 관리자만)
-import { XMAS, xmasOn, xmDayOn, XM_CPN_NO, xmMul, xmDrop, xmGiftRoll, XM_SANTA } from '../../assets/js/game-xmas.js';   // 🎄 크리스마스 이벤트
+import { XMAS, xmasOn, xmDayOn, XM_CPN_NO, xmMul, xmDrop, xmGiftRoll, XM_SANTA, XM_SHOW, xmShowOn } from '../../assets/js/game-xmas.js';   // 🎄 크리스마스 이벤트
 import { MAZE, MAZE_TK, MAZE_LOOT, mzCoin } from '../../assets/js/game-maze.js';
 export { Maze };
 const raidDO = env => env.RAID.get(env.RAID.idFromName('main'));
@@ -130,6 +130,11 @@ async function bingoOpen(env, need = 1, opensAt = 0) {
   if (!opensAt) await toRooms(env, { act: 'bingo', start: j.start });
   return j;
 }
+// 🎅 크리스마스 특별편성: 매시 15분 미로 (크론이 부름)
+async function xmShowOpen(env, at) {
+  const res = await mazeDO(env).fetch('https://maze/force', { method: 'POST', body: JSON.stringify({ start: at + XM_SHOW.rec * 60e3 }) }), j = await res.json(); if (!res.ok) return console.warn('xmShow', j.error);
+  await toRooms(env, { act: 'maze', start: j.start });
+}
 export default {
   // 5분마다: 치지직 채팅 연결 담당(Chzzk)을 깨움. 그 뒤로는 Chzzk가 알아서 1분(방송 중 20초)마다 확인
   async scheduled(ev, env, ctx) {
@@ -142,6 +147,7 @@ export default {
       }).catch(e => console.error('bingoAuto', e?.stack || e)));
       return;
     }
+    { const at = Math.floor((ev.scheduledTime || Date.now()) / 60e3) * 60e3; if (ev.cron === '*/5 * * * *' && xmShowOn(at)) ctx.waitUntil(xmShowOpen(env, at).catch(e => console.error('xmShow', e?.stack || e))); }
     ctx.waitUntil(env.CHZZK.get(env.CHZZK.idFromName('main')).fetch('https://chzzk/tick').catch(() => {}));
     ctx.waitUntil(ccuLog(env, ev.scheduledTime || Date.now()).catch(e => console.error('ccu', e?.stack || e)));
     if (econDue(ev.scheduledTime || Date.now())) ctx.waitUntil(lifeEcon(env, ev.scheduledTime || Date.now(), TEST_NICK).catch(e => console.error('lifeEcon', e?.stack || e)));   // 2026-11-27 생활 경제 지표
