@@ -24,7 +24,8 @@ export const HAIRS = [{ id: 'none', n: '민머리' }, { id: 'short', n: '짧은 
   ...[['p1', '스파이키'], ['p2', '바가지 컷'], ['p3', '포니테일'], ['p4', '풍성한 양갈래'], ['p5', '아프로'], ['p6', '일자 단발'], ['p7', '똥머리'], ['p8', '리젠트'], ['p9', '긴 생머리'], ['p10', '모히칸'], ['p11', '가르마 펌']].map(([id, n]) => ({ id, n, paid: 1 }))];
 export const HAIRS_FREE = HAIRS.filter(h => !h.paid), HAIR_SHOP = HAIRS.filter(h => h.paid);
 export const hairOwned = hats => (Array.isArray(hats) ? hats : []).filter(k => typeof k === 'string' && k.startsWith('hair:')).length;
-export const hairCost = hats => 20000 * 2 ** hairOwned(hats);   // 다음에 살 헤어 값
+export const STYLE_MAX = 1e8;   // 2026-12-24 사용자: 안경 · 수염 · 헤어 값은 1억에서 멈춤
+export const hairCost = hats => Math.min(STYLE_MAX, 20000 * 2 ** hairOwned(hats));   // 다음에 살 헤어 값
 export const hairOk = (hats, id) => { const h = HAIRS.find(x => x.id === (id || 'none')); return !!h && (!h.paid || (Array.isArray(hats) && hats.includes('hair:' + h.id))); };
 export const hairId = id => id || 'none';
 // 이름표 배경색 (2026-11-20): '' = 기본 (나는 주황, 다른 사람은 남색). 저장 life.tagc
@@ -224,7 +225,7 @@ export const ACCS = [
 ].map(a => ({ ...a, fx: { atkP: .5 } }));
 export const ACC_PRICE = 20000;
 export const accOwned = hats => (Array.isArray(hats) ? hats : []).filter(k => typeof k === 'string' && k.startsWith('acc:')).length;
-export const accCost = hats => ACC_PRICE * 2 ** accOwned(hats);   // 다음에 살 악세사리 값
+export const accCost = hats => Math.min(STYLE_MAX, ACC_PRICE * 2 ** accOwned(hats));   // 다음에 살 악세사리 값
 export const EYE_SKINS = [{ id: 'dot', n: '👀 기본 눈', price: 0 }, { id: 'line', n: '😑 실눈', price: 10000, fx: { defP: 3 } }, { id: 'star', n: '⭐ 별 눈', price: 10000, fx: { expP: 3 } }, { id: 'wink', n: '😉 윙크', price: 15000, fx: { crit: 2, atkP: 0.5 } }, { id: 'heart', n: '💗 하트 눈', price: 15000, fx: { hpP: 4 } }, { id: 'cat', n: '🐱 고양이 눈', price: 15000, fx: { fishC: 8 } }, { id: 'big', n: '✨ 반짝 큰 눈', price: 20000, fx: { goldP: 5 } },
   { id: 'rdragon', n: '🐉 용의 눈', price: 0, raid: 'rdragon', fx: { crit: 3, expP: 5 } },
   { id: 'ogre', n: '👹 오우거 눈', price: 0, raid: 'ogre', fx: { atkP: 2, hpP: 3 } },
