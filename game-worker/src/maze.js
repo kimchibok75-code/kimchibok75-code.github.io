@@ -200,7 +200,7 @@ export class Maze extends DurableObject {
     const pn = Object.keys(R.players).length;
     if (!pn) { R.done = true; R.doneAt = t; return this.keep(); }
     if (!R.C) {   // 시작: 인원으로 맵 크기 · 상자 수를 정하고 모두 가운데로
-      R.C = mzSize(pn); const M = this.map(R); R.ch = mazeChests(M, pn * MAZE.chestK, R.seed).map(c => ({ ...c, o: 0 }));
+      R.C = mzSize(pn); const M = this.map(R); R.ch = mazeChests(M, pn * MAZE.chestK, R.seed).map(c => ({ ...c, o: 0 })); R.ch0 = R.ch.length; R.pn = pn;
       Object.values(R.players).forEach((P, k) => { const a = k * 2.4; P.x = mid(M.start.x) + Math.cos(a) * 10; P.y = mid(M.start.y) + Math.sin(a) * 10; });
       R.rv++; await this.keep();
       this.all({ t: 'ch', C: R.C, ch: R.ch.map(c => [c.x, c.y, 0]), now: t });
@@ -212,12 +212,16 @@ export class Maze extends DurableObject {
     }
     const dt = Math.min(.3, (t - (R.gAt || t)) / 1000); R.gAt = t;
     // 탈출구가 생김: 출발 MAZE.exitSec초 뒤 또는 상자를 절반 넘게 열었을 때
-    if (!R.exit && t >= go && (t - go >= MAZE.exitSec * 1000 || R.ch.filter(c => c.o).length >= R.ch.length * MAZE.exitHalf)) {
+    if (!R.exit && t >= go && (t - go >= MAZE.exitSec * 1000 || R.ch.filter(c => c.o).length >= (R.ch0 || R.ch.length) * MAZE.exitHalf)) {
       R.exit = mzExitSpot(M, this.alive(R).map(([, P]) => this.gt(P, M))); R.found = 1; await this.keep(); this.all({ t: 'exit', x: R.exit.x, y: R.exit.y, now: t });   // 생기는 순간 모두에게 위치
     }
     // 2026-12-24 사용자: 5분부터 추격자가 점점 빨라지고, 30초마다 남은 상자 하나의 위치가 드러남
     const sec = (t - go) / 1000;
     if (sec >= MAZE.ramp.at && !R.fast) { R.fast = 1; this.all({ t: 'fast', now: t }); }
+    if ((R.mo | 0) < MAZE.more.length && sec >= MAZE.more[R.mo | 0]) {   // 4분 · 8분: 새 상자 (인원 수만큼)
+      const i0 = R.ch.length, add = mazeChests(M, R.pn || pn, R.seed + 7919 * (1 + (R.mo | 0)), R.ch).map(c => ({ ...c, o: 0 })); R.mo = (R.mo | 0) + 1; R.ch.push(...add); await this.keep();
+      this.all({ t: 'more', i0, ch: add.map(c => [c.x, c.y]), left: R.ch.filter(c => !c.o).length, now: t });
+    }
     if (sec >= MAZE.ramp.at) { const k = Math.floor((sec - MAZE.ramp.at) / MAZE.hint); if (k > (R.hk ?? -1)) { R.hk = k; R.hint ||= []; const c = R.ch.map((q, i) => i).filter(i => !R.ch[i].o && !R.hint.includes(i)); if (c.length) { const i = c[Math.floor(Math.random() * c.length)]; R.hint.push(i); await this.keep(); this.all({ t: 'ht', i, now: t }); } } }
     if (t >= go) {
       const al = this.alive(R);

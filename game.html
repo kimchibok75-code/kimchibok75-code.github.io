@@ -1656,10 +1656,11 @@ body.modal-open #mzLog { visibility: hidden; }
 body.mazing .actpad { display: none !important; }
 #mzJump { position: fixed; right: 24px; bottom: calc(44px + env(safe-area-inset-bottom, 0px)); z-index: 25; padding: 9px 18px; border-radius: 999px; border: 2px solid rgba(255,255,255,.75); background: linear-gradient(90deg, #2f8f5b var(--k, 100%), rgba(20,22,32,.82) var(--k, 100%)); color: #fff; font-weight: 800; font-size: 14px; white-space: nowrap; pointer-events: none; }
 #actPad .ap-jump[data-cd]:not([data-cd=""]) { filter: grayscale(.7) brightness(.72); } #actPad .ap-jump[data-cd]:not([data-cd=""])::after { content: attr(data-cd); position: absolute; inset: 0; display: grid; place-items: center; font: 900 26px/1 system-ui, sans-serif; color: #fff; -webkit-text-stroke: 5px #1f2a3a; paint-order: stroke fill; }
-#mzSpec { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
-#mzSpec .mz-sp { pointer-events: auto; position: absolute; top: 50%; transform: translateY(-50%); width: 54px; height: 76px; border-radius: 16px; border: 2.5px solid #1f2a3a; background: rgba(255,250,240,.92); font: 900 26px/1 system-ui, sans-serif; color: #1f2a3a; cursor: pointer; box-shadow: 0 4px 0 #1f2a3a; }
+#mzSpec { position: fixed; top: 0; bottom: 0; left: 0; width: 100%; z-index: 60; pointer-events: none; }
+#mzSpec .mz-sp { pointer-events: auto; position: absolute; top: 50%; transform: translateY(-50%); width: 62px; height: 88px; display: grid; place-content: center; justify-items: center; gap: 5px; border-radius: 16px; border: 2.5px solid #1f2a3a; background: #ffd35a; font: 900 28px/1 system-ui, sans-serif; color: #1f2a3a; cursor: pointer; box-shadow: 0 4px 0 #1f2a3a; touch-action: manipulation; } #mzSpec .mz-sp small { font: 800 12px/1 "IBM Plex Sans KR", sans-serif; } #mzSpec .mz-sp:active { transform: translateY(calc(-50% + 3px)); box-shadow: 0 1px 0 #1f2a3a; } #mzSpec.one .mz-sp { display: none; }
 #mzSpec .mz-sp.l { left: 12px; } #mzSpec .mz-sp.r { right: 12px; }
-#mzSpec .mz-sn { position: absolute; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); padding: 8px 16px; border-radius: 999px; background: rgba(20,22,32,.82); color: #fff; font-weight: 800; font-size: 14px; white-space: nowrap; }
+#mzSpec .mz-sn { position: absolute; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); transform: translateX(-50%); padding: 8px 16px; border-radius: 999px; background: rgba(20,22,32,.86); color: #fff; font-weight: 800; font-size: 15px; white-space: nowrap; } #mzSpec .mz-sn em { font-style: normal; color: #ffd35a; margin-left: 5px; }
+@media (max-width: 760px) { #mzSpec .mz-sn { bottom: calc(72px + env(safe-area-inset-bottom)); font-size: 14px; } }
 .mz-got { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 4px 0; }
 .mz-g { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px 4px 5px; border: 1.5px solid #e2d6b8; border-radius: 10px; background: #fffaf0; font-size: 12.5px; }
 .mz-g .mz-li, .mz-g img.mz-li { width: 26px; height: 26px; object-fit: contain; display: inline-grid; place-items: center; font-size: 18px; }
@@ -2007,7 +2008,7 @@ button.chip { cursor: pointer; font: inherit; font-weight: 700; }
   body.jumping .jp-out { display: inline-flex; align-items: center; gap: 6px; position: absolute; z-index: 30; left: calc(10px + env(safe-area-inset-left, 0px)); top: calc(10px + env(safe-area-inset-top, 0px)); min-height: 44px; padding: 0 16px; border: 2px solid rgba(255,255,255,.85); border-radius: 999px; background: rgba(31,42,58,.72); color: #fff; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; }
   body.jumping .jp-chat { left: auto; right: calc(10px + env(safe-area-inset-right, 0px)); } body.jumping.jpchat .jp-chat { background: rgba(46,120,220,.85); } body.jumping.jpchat:not(.modal-open) .actpad { display: none !important; }   /* 2026-12-21 민들래 · 백열전구: 휴대폰 점프 레이스에서도 채팅 */
   body.jumping #stage { grid-column: 1 / -1; }   /* 2026-11-28 태블릿 제보: 캐릭터창을 숨기면 지도가 왼쪽 300px 칸에만 그려졌음 → 화면 전체로 */
-  body.mazing:not(.modal-open):not(.mz-out):not(.chat-open):not(.panel-open) .actpad { display: flex !important; } body.mazing .actpad :is(.ap-atk, .ap-use, .ap-sit) { display: none !important; } body.mazing.ingame #actPad #apJump.ap-jump { position: relative; display: grid !important; } #mzJump { display: none; }
+  body.mazing:not(.modal-open):not(.mz-out):not(.rchat):not(.panel-open) .actpad { display: flex !important; opacity: 1; } body.mazing .actpad :is(.ap-atk, .ap-use, .ap-sit) { display: none !important; } body.mazing.ingame #actPad #apJump.ap-jump { position: relative; display: grid !important; } #mzJump { display: none; }
   body.jumping:not(.modal-open) .actpad { display: flex !important; } body.jumping .actpad .ap-atk, body.jumping .actpad .ap-use { display: none !important; }
 }
 @media (hover: none), (pointer: coarse) { body.ingame .actpad { display: flex; } body.jacking:not(.modal-open):not(.chat-open) .actpad { display: flex !important; } body.jacking .actpad .ap-atk { display: grid !important; } }   /* 2026-11-24 휴대폰 잭팟 레이드: 공격 버튼이 안 보이던 문제 → 잭팟 중엔 늘 보이게 (가로 화면 포함) */
@@ -11446,8 +11447,8 @@ function mzSheet() {
     tag: `보물을 챙겨 탈출구로! ${G.o} 조심하세요`,
     body: `<div class="rq-hero"><div class="rq-time"><b id="mzLeft">${left()}</b><small>초 남음</small></div>
         <div class="rq-who"><b id="mzJoined">${MZQ.joined}명</b><span>참여 중</span><em>${mine ? '✅ 참여 신청 완료! 모집이 끝나면 미로로 가요' : '모두 같이 해요!'}</em></div></div>
-      <div class="rq-rew"><span>📦<b>보물 상자</b><small>참가 인원 × ${MAZE.chestK}개</small></span><span>${G.i}<b>${G.n}</b><small>상자 ${MAZE.gEvery}개마다 하나</small></span><span class="sk">🟡<b>이벤트 코인</b><small>탈출 10 + 보상마다 5 + ${G.n}마다 20 · 못 나가면 10</small></span></div>
-      <ul class="rq-tips"><li>🕯️ 내 주위만 밝아요. 한 번 지나간 길은 밝게 남아요</li><li>📦 상자에 다가가면 저절로 열려요 · 고급 자원 · 전설 물고기/작물 · 뽑기권 · 던전 티켓 · 🛡️ 방어막</li><li>⬆️ 점프는 10초에 한 번 · 벽 하나를 넘을 수 있고, 떠 있는 동안은 ${G.n}에게 안 잡혀요</li><li>${G.i} ${G.n}${G.n === '골렘' ? '은' : '는'} 나보다 느리게 계속 쫓아와요. 닿으면 터져요 (가진 보상은 그 자리에 떨어져요)</li><li>🛡️ 방어막이 있으면 ${G.w} 부딪혀 ${G.o} 없애요 (하나만 둘러져요)</li><li>🗺️ 맵 크기는 인원에 맞춰요 (5명 · 10명 · 15명 기준)</li><li>🚪 탈출구는 ${MAZE.exitSec / 60}분이 지나거나 상자를 절반 넘게 열면 어딘가에 생겨요. 생기는 순간 빨간 화살표가 방향을 알려 줘요</li><li>🏃 한 명 나갈 때마다, 그리고 5분부터는 점점 ${G.s} 빨라져요</li><li>📍 5분부터 ${MAZE.hint}초마다 남은 상자 하나의 위치가 드러나요 (금색 화살표)</li><li>⏱ ${MAZE.time / 60}분 안에 나가야 보상을 받아요</li></ul>
+      <div class="rq-rew"><span>📦<b>보물 상자</b><small>참가 인원 × ${MAZE.chestK}개 + ${MAZE.more.map(x => x / 60).join('분 · ')}분에 추가</small></span><span>${G.i}<b>${G.n}</b><small>상자 ${MAZE.gEvery}개마다 하나</small></span><span class="sk">🟡<b>이벤트 코인</b><small>탈출 10 + 보상마다 5 + ${G.n}마다 20 · 못 나가면 10</small></span></div>
+      <ul class="rq-tips"><li>🕯️ 내 주위만 밝아요. 한 번 지나간 길은 밝게 남아요</li><li>📦 상자에 다가가면 저절로 열려요 · 고급 자원 · 전설 물고기/작물 · 뽑기권 · 던전 티켓 · 🛡️ 방어막</li><li>⬆️ 점프는 10초에 한 번 · 벽 하나를 넘을 수 있고, 떠 있는 동안은 ${G.n}에게 안 잡혀요</li><li>${G.i} ${G.n}${G.n === '골렘' ? '은' : '는'} 나보다 느리게 계속 쫓아와요. 닿으면 터져요 (가진 보상은 그 자리에 떨어져요)</li><li>🛡️ 방어막이 있으면 ${G.w} 부딪혀 ${G.o} 없애요 (하나만 둘러져요)</li><li>🗺️ 맵 크기는 인원에 맞춰요 (5명 · 10명 · 15명 기준)</li><li>🚪 탈출구는 ${MAZE.exitSec / 60}분이 지나거나 상자를 절반 넘게 열면 어딘가에 생겨요. 생기는 순간 빨간 화살표가 방향을 알려 줘요</li><li>🏃 한 명 나갈 때마다, 그리고 5분부터는 점점 ${G.s} 빨라져요</li><li>📦 ${MAZE.more.map(x => x / 60).join('분 · ')}분이 지나면 새 상자가 참가 인원 수만큼 더 나와요. 열수록 ${G.n}도 늘어나요 (전체 ${MAZE.time / 60}분)</li><li>📍 5분부터 ${MAZE.hint}초마다 남은 상자 하나의 위치가 드러나요 (금색 화살표)</li><li>⏱ ${MAZE.time / 60}분 안에 나가야 보상을 받아요</li></ul>
       <details class="xg-odds"><summary>🎲 상자 보상 확률 보기</summary><ul>${[...MAZE_LOOT].sort((a, b) => b[0] - a[0]).map(([w, k, a, b]) => { const [t, id] = k.split(':'), L = k === 'm' ? { k: 'm', id: 'diamond', n: 1 } : t === 'mat' ? { k: 'm', id, n: 1 } : id ? { k: t, id, n: 1 } : { k }; const nm = k === 'm' ? '고급 자원' : k === 'sh' ? '방어막' : k === 'lf' ? '전설 물고기' : k === 'lc' ? '전설 작물' : t === 'mat' ? MAT_BY[id]?.n : mzLootTxt(L); const im = k === 'lf' ? mzLootIco({ k, id: 'f26' }, 'mt-ic') : k === 'lc' ? mzLootIco({ k, id: 'c49' }, 'mt-ic') : k === 'sh' ? '<span class="mt-ic">🛡️</span>' : mzLootIco(L, 'mt-ic'); return `<li>${im}<span>${nm}${a > 1 ? ` ×${nf(a)}${b > a ? '~' + nf(b) : ''}` : ''}${k === 'm' ? `<small>${Object.entries(MAZE_MAT).map(([i, n]) => `${MAT_BY[i]?.n || i} ${n}`).join(' · ')}</small>` : ''}</span><b>${w}%</b></li>`; }).join('')}</ul></details>`,
     foot: (mine ? `<div class="bs-two">${bbtn('no', '닫기', '', { main: true })}</div>` : `<div class="bs-two">${bbtn('no', '나중에')}${bbtn('join', '🌀 참여하기', '하던 사냥·낚시는 멈춰요', { main: true })}</div>`) + (me.admin ? `<div class="bs-two" style="margin-top:6px">${bbtn('now', '⚡ 바로 시작 (관리자)', '참여하고 3초 뒤 시작')}</div>` : ''),
     ready: () => { clearInterval(MZQ.tick); MZQ.tick = setInterval(() => { const b = document.getElementById('mzLeft'); if (!b || RD) return clearInterval(MZQ.tick); const l = left(); if (l <= 0) { clearInterval(MZQ.tick); closeModal(); return; } b.textContent = l; const jn = document.getElementById('mzJoined'); if (jn) jn.textContent = MZQ.joined + '명'; }, 250); },
@@ -11521,6 +11522,7 @@ async function enterMaze(start) { hsReshowSoon();
   { const back = HT && !HT.ld && !HT.gd ? FIELDS.findIndex(f => f.id === HT.f?.id) : -1; try { if (back >= 0) localStorage.setItem('cbt-raidback', String(back)); else localStorage.removeItem('cbt-raidback'); } catch {} }
   if (!(await saveHuntBeforeTravel())) return;
   gatherRemember(1); if (me.room) toTown();
+  if (document.activeElement?.matches?.('input, textarea')) document.activeElement.blur(); document.body.classList.remove('chat-open', 'panel-open', 'rchat');   // 2026-12-24 제보: 채팅 치던 중에 들어가면 점프 버튼이 숨어 있었음
   sfx('warp'); closeModal(); closePanel(); mzSetMine(start);
   const M = mazeMap(MZQ.seed || 1, mzSize(MZQ.joined)), T = MAZE.T, xm = mzXmas(start);
   RD = { mz: true, xm, air: null, jAt: 0, M, exit: null, xup: 0, start, endAt: start + (MAZE.cd + MAZE.time) * 1000, back: { x: me.x, y: me.y }, ps: new Map(), gol: new Map(), ch: [], piles: new Map(), bag: [], sh: 0, kill: 0, st: '', esc: 0, found: 0, seen: new Uint8Array(M.w * M.h), vis: new Uint8Array(M.w * M.h), fog: null, ft: -1,
@@ -11573,6 +11575,7 @@ function mzMsg(m) {
   }
   if (m.ht) RD.ht = new Set(m.ht);
   if (m.t === 'fast') { sfx('alarm'); mzLog(`⏩ 5분이 지났어요! ${mzMob().s} 점점 빨라져요`, 'hot'); }
+  if (m.t === 'more') { m.ch.forEach(([x, y], k) => { RD.ch[m.i0 + k] = { x, y, o: 0 }; }); sfx('alarm'); mzLog(`📦 새 ${RD.xm ? '선물 ' : ''}상자 ${m.ch.length}개가 나타났어요! ${mzMob().n}도 더 늘어나요`, 'gold'); }
   if (m.t === 'ht') { (RD.ht ||= new Set()).add(m.i); sfx('coin'); mzLog(`📍 남은 상자 하나의 위치가 드러났어요 (${MAZE.hint}초마다)`, 'gold'); }
   if (m.t === 'o') {   // 상자 열림
     const C = RD.ch[m.i]; if (C) { C.o = 1; mzBurst(C.x * MAZE.T + MAZE.T / 2, C.y * MAZE.T + MAZE.T / 2, ['#ffd166', '#fff3b0', '#ffb347'], 26); }
@@ -11613,11 +11616,13 @@ function mzWatchNext(d) {
 }
 function mzSpecUi() {
   let el = document.getElementById('mzSpec');
-  if (!RD?.mz || !RD.st) { el?.remove(); return; }
-  if (!el) { el = document.createElement('div'); el.id = 'mzSpec'; el.innerHTML = `<button type="button" class="mz-sp l" data-d="-1" aria-label="이전 사람">◀</button><button type="button" class="mz-sp r" data-d="1" aria-label="다음 사람">▶</button><div class="mz-sn"></div>`; el.addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (b) { mzWatchNext(+b.dataset.d); sfx('click'); } }); document.body.append(el); }
-  const o = RD.ps.get(RD.watch), t = o ? `👀 ${esc(o.name)} 관전 중` : '살아 있는 사람이 없어요';
-  const n = el.querySelector('.mz-sn'); if (n.textContent !== t) n.textContent = t;
+  if (!RD?.mz || !RD.st || RD.ended) { el?.remove(); return; }
+  if (!el) { el = document.createElement('div'); el.id = 'mzSpec'; el.innerHTML = `<button type="button" class="mz-sp l" data-d="-1" aria-label="이전 사람 관전">◀<small>이전</small></button><button type="button" class="mz-sp r" data-d="1" aria-label="다음 사람 관전">▶<small>다음</small></button><div class="mz-sn"></div>`; el.addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (b) { mzWatchNext(+b.dataset.d); sfx('click'); } }); document.body.append(el); }
+  const m = map.getBoundingClientRect(); el.style.left = m.left + 'px'; el.style.width = m.width + 'px';   // 2026-12-24 PC에서 캐릭터창 위가 아니라 게임 화면 양옆에
+  const L = mzAlive(), i = L.findIndex(o => o.id === RD.watch), t = i >= 0 ? `👀 ${esc(L[i].name)} 관전 중 <em>${i + 1} / ${L.length}</em>` : '살아 있는 사람이 없어요'; el.classList.toggle('one', L.length < 2);
+  const n = el.querySelector('.mz-sn'); if (n.dataset.t !== t) { n.dataset.t = t; n.innerHTML = t; iconize(n); }
 }
+addEventListener('keydown', e => { if (!RD?.mz || !RD.st || RD.ended || !modal.hidden || e.repeat || e.target.matches?.('input, textarea')) return; const d = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0; if (d) { mzWatchNext(d); sfx('click'); } });   // PC: ← → 키로도
 // 시야: 내 칸에서 길을 따라 MAZE.light칸까지 + 그 옆 벽 → 지금 보임(vis) · 한 번 본 곳(seen)
 function mzSight(fx, fy) {
   const M = RD.M, tx = Math.floor(fx / MAZE.T), ty = Math.floor(fy / MAZE.T), k = ty * M.w + tx; if (k === RD.ft || M.g[k]) return;   /* 점프로 벽 위를 지날 땐 앞의 시야 그대로 */ RD.ft = k;

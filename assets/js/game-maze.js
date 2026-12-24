@@ -9,10 +9,11 @@
 // 2026-12-24 사용자: 말할 때까지 크리스마스 테마(산타 공장 · 루돌프) 계속. 끌 때 MAZE_XMAS = false → 이벤트 기간(12/25~27)에만
 export const MAZE_XMAS = true;
 export const MAZE = {
-  cells: 40, T: 48, chestK: 3, exitSec: 300, exitHalf: .5, botN: 9, cd: 5, time: 480, outro: 4, cap: 40,
+  cells: 40, T: 48, chestK: 3, exitSec: 300, exitHalf: .5, botN: 9, cd: 5, time: 720, outro: 4, cap: 40,
   sp: 190,                      // 사람 걷기 (px/초, 능력치 상관없이 모두 같음)
   gk: [.4, .5, .6, .7, .8],     // 탈출한 사람 수 → 골렘 속도 배율
-  ramp: { at: 300, to: 480, add: .5, max: .95 },   // 2026-12-24 사용자: 출발 5분 뒤부터 점점 빨라짐 (끝날 때 +0.5, 사람의 0.95배까지)
+  ramp: { at: 300, to: 720, add: .5, max: .95 },   // 2026-12-24 사용자: 출발 5분 뒤부터 점점 빨라짐 (끝날 때 +0.5, 사람의 0.95배까지)
+  more: [240, 480],             // 2026-12-24 사용자: 출발 4분 · 8분 뒤 새 상자가 참가 인원 수만큼 더 (그만큼 추격자도 늘어 위험해짐). 8분 뒤 상자를 먹을 시간이 있게 전체 시간 8 → 12분
   hint: 30,                     // 2026-12-24 사용자: 출발 5분 뒤부터 이 초마다 남은 상자 하나의 위치가 모두에게 드러남
   gEvery: 2,                    // 상자 이 개수마다 골렘 하나
   pr: 12, gR: 28, chestR: 46, pileR: 40, exitR: 30,   // 몸 반지름 · 골렘에 닿는 거리 · 상자 여는 거리 · 떨어진 보상 줍는 거리 · 탈출구
@@ -71,11 +72,12 @@ export function mzLand(M, x, y, dx = 0, dy = 0) {
   return best || [x, y];
 }
 // 보물 상자 자리: 칸 가운데, 시작에서 6칸(타일 12) 넘게 · 서로 3칸 넘게 떨어짐
-export function mazeChests(M, n, seed) {
-  const R = mzRng(seed ^ 0x5bd1e995), out = [], s = M.start; let tries = 0;
-  while (out.length < n && tries++ < 20000) {
+export function mazeChests(M, n, seed, old = []) {   // old = 이미 있는 상자 (겹치지 않게)
+  const R = mzRng(seed ^ 0x5bd1e995), out = [], s = M.start; let tries = 0, gap = 6;
+  while (out.length < n) {
+    if (++tries % 6000 === 0 && --gap < 1) break;   // 자리가 모자라면 (사람이 아주 많을 때) 상자 사이를 조금씩 좁힘
     const x = 1 + 2 * Math.floor(R() * M.C), y = 1 + 2 * Math.floor(R() * M.C);
-    if (Math.hypot(x - s.x, y - s.y) < 12 || out.some(q => Math.hypot(q.x - x, q.y - y) < 6)) continue;
+    if (Math.hypot(x - s.x, y - s.y) < 12 || out.some(q => Math.hypot(q.x - x, q.y - y) < gap) || old.some(q => Math.hypot(q.x - x, q.y - y) < Math.min(5, gap))) continue;
     out.push({ x, y });
   }
   return out;
