@@ -5780,11 +5780,11 @@ const ACC_TINT = new Map();
 const TREE_L = [[0.256, 0.438], [0.378, 0.465], [0.500, 0.474], [0.622, 0.465], [0.744, 0.438], [0.186, 0.594], [0.312, 0.627], [0.437, 0.644], [0.563, 0.644], [0.688, 0.627], [0.814, 0.594], [0.122, 0.744], [0.230, 0.776], [0.338, 0.798], [0.446, 0.808], [0.554, 0.808], [0.662, 0.798], [0.770, 0.776], [0.878, 0.744], [0.174, 0.870], [0.283, 0.895], [0.391, 0.910], [0.500, 0.915], [0.609, 0.910], [0.717, 0.895], [0.826, 0.870]], TREE_C = [[255, 84, 84], [255, 214, 70], [88, 190, 255], [255, 130, 214], [150, 255, 130]];
 function treeLights(g, x, y, w, h) {
   const t = performance.now() / 1000; g.save();
-  if (GFX.deco) { g.globalCompositeOperation = 'lighter'; const c = TREE_C[Math.floor(t * .8) % 5], q = w * 1.25; g.globalAlpha = .1 + .07 * Math.sin(t * 5); g.drawImage(softDot(...c), x + w / 2 - q / 2, y + h * .62 - q / 2, q, q); }   // 둘레로 은은하게 번지는 빛
+  if (GFX.deco) { const c = TREE_C[Math.floor(t * .8) % 5], q = w * 1.25; g.globalAlpha = .1 + .07 * Math.sin(t * 5); g.drawImage(softDot(...c), x + w / 2 - q / 2, y + h * .62 - q / 2, q, q); }   // 둘레로 은은하게 번지는 빛
   for (let i = 0; i < TREE_L.length; i++) {
     const [fx, fy] = TREE_L[i], c = TREE_C[i % 5], X = x + fx * w, Y = y + fy * h, on = Math.max(0, Math.min(1, .5 + 1.5 * Math.sin(t * 4.2 + (i % 5) * 2.5 + (i % 3) * .35))), rgb = c.map(v => Math.round(v * (.38 + .62 * on)));
-    if (GFX.deco && on > .15) { const r = 3.1 + on * 2.1; g.globalCompositeOperation = 'lighter'; g.globalAlpha = on * .5; g.drawImage(softDot(...c), X - r, Y - r, r * 2, r * 2); }
-    g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.fillStyle = '#1d1a24'; g.beginPath(); g.ellipse(X, Y, 1.32, 1.62, 0, 0, 7); g.fill(); g.fillStyle = `rgb(${rgb})`; g.beginPath(); g.ellipse(X, Y, .95, 1.25, 0, 0, 7); g.fill();
+    if (GFX.deco && on > .15) { const r = 3.1 + on * 2.1; g.globalAlpha = on * .8; g.drawImage(softDot(...c), X - r, Y - r, r * 2, r * 2); }
+    g.globalAlpha = 1; g.fillStyle = '#1d1a24'; g.beginPath(); g.ellipse(X, Y, 1.32, 1.62, 0, 0, 7); g.fill(); g.fillStyle = `rgb(${rgb})`; g.beginPath(); g.ellipse(X, Y, .95, 1.25, 0, 0, 7); g.fill();
     g.globalAlpha = on; g.fillStyle = '#fff'; g.beginPath(); g.arc(X - .22, Y - .35, .42, 0, 7); g.fill();
     const k = Math.sin(t * 1.7 + i * 2.39); if (k > .93) { const r = (k - .93) / .07 * 3.4; g.globalAlpha = .95; g.strokeStyle = '#fffdf0'; g.lineWidth = .45; g.beginPath(); g.moveTo(X - r, Y); g.lineTo(X + r, Y); g.moveTo(X, Y - r); g.lineTo(X, Y + r); g.stroke(); }
   }
@@ -5797,7 +5797,7 @@ function accTint(id, col) {
   ART['ac|' + k] = cv; return 'ac|' + k;
 }
 const accOf = c => c.acc !== undefined ? c.acc : (c === me || (me.uid && c.uid === me.uid)) ? LIFE()?.acc : null;   // 2026-11-30: {...me} 복사본(늑대 질풍 타기 등)도 내 악세사리
-function beardPart(c, hy) { const A = accOf(c), b = A?.b, s = ACC_B[b]; if (!s) return null; if (b === 'b9') { const [w, r, top] = s, p = imgPart('ac-b9', -w / 2, hy + top, w, w * r); return !ART['ac-b9'] ? null : { ...p, after: g => { p.after(g); treeLights(g, -w / 2, hy + top, w, w * r); } }; }   /* 트리 수염은 색을 안 바꿈 */ const key = accTint(b, (Number.isInteger(A.c) && HAIR_COLORS[A.c]) || c.hairC || HAIR_COLORS[0]);   /* 2026-11-26 수염 색 (없으면 헤어 색) */ if (!key) return null; const [w, r, top] = s; return imgPart(key, -w / 2, hy + top, w, w * r); }
+function beardPart(c, hy) { const A = accOf(c), b = A?.b, s = ACC_B[b]; if (!s) return null; const key = accTint(b === 'b9' ? 'b8' : b, (Number.isInteger(A.c) && HAIR_COLORS[A.c]) || c.hairC || HAIR_COLORS[0]);   /* 2026-11-26 수염 색 (없으면 헤어 색) */ if (!key) return null; const [w, r, top] = s, p = imgPart(key, -w / 2, hy + top, w, w * r); return b !== 'b9' ? p : { ...p, after: g => { p.after(g); if (ART['ac-b9']) g.drawImage(ART['ac-b9'], -w / 2, hy + top, w, w * r); treeLights(g, -w / 2, hy + top, w, w * r); } }; }   /* 트리 수염 = 뇌절 수염(고른 색 그대로) + 장식 + 깜빡이는 전구 */
 function glassPart(c, hy) { const g = accOf(c)?.g, s = ACC_G[g]; if (!s || !ART['ac-' + g]) return null; const [w, r] = s, h = w * r; return imgPart('ac-' + g, -w / 2, hy + 18 - h / 2, w, h); }   /* 2026-11-26 사용자: 전체적으로 조금 내림 */
 // 2026-12-24 사용자: 목 옆 까만 빈틈만 뒷머리로 채움 (머리 길이는 그대로 = 앞쪽 가닥 끝보다 위에서 끝남). [너비 반, 아래 끝 y (발 0 · 정수리 -45)]
 const HAIR_BACK = { p6: [15, -19], p9: [15, -13], p15: [15, -17], p18: [16, -14], p19: [14, -15], p21: [16, -11.5], p23: [14.5, -15.5] };

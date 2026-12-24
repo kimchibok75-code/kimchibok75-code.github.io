@@ -1,26 +1,10 @@
-# 🎄 트리 수염 (2026-12-24 사용자): 뇌절 수염(ac-b8)을 초록 트리로 + 눈 · 전깃줄 · 방울 · 별. 전구 불빛은 game.html treeLights가 실시간으로 그림 (자리 = 여기서 찍는 TREE_L)
+# 🎄 트리 수염 (2026-12-24 사용자): 뇌절 수염(ac-b8) 위에 얹는 장식만: 전깃줄 · 방울 · 별. 전구 불빛은 game.html treeLights가 실시간으로 그림 (자리 = 여기서 찍는 TREE_L)
 #   PYTHONUTF8=1 python scripts/img-export/tree-beard.py
 import numpy as np, math
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw
 W, H = 768, 720; S = 2
-im = Image.open('assets/img/town/ac-b8.webp').convert('RGBA').resize((W, H), Image.LANCZOS); a = np.array(im).astype(float); al = a[..., 3]; L = a[..., :3].mean(2)
-# 밝기 → 초록 (그늘일수록 짙게, 위쪽은 조금 밝게)
-k = np.clip((L - 205) / 48, 0, 1) ** 1.25; pal = np.array([[12, 62, 40], [24, 104, 60], [46, 146, 78], [92, 186, 98]], float); q = k * 3; i = np.clip(q.astype(int), 0, 2); f = (q - i)[..., None]
-C = pal[i] * (1 - f) + pal[i + 1] * f; C *= (1.06 - .2 * np.linspace(0, 1, H))[:, None, None]
-# 솔잎 결: 아래로 뻗는 짧은 선
-rng = np.random.default_rng(7); nd = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(nd)
-for _ in range(1500):
-    x, y = rng.uniform(0, W), rng.uniform(0, H); an = math.pi / 2 + (x - W / 2) / W * -1.5 + rng.normal(0, .28); ln = rng.uniform(9, 20); c = (150, 220, 130, 85) if rng.random() < .5 else (6, 44, 30, 95); d.line([x, y, x + math.cos(an) * ln, y + math.sin(an) * ln], fill=c, width=3)
-base = Image.fromarray(np.dstack([np.clip(C, 0, 255), al]).astype('uint8'), 'RGBA'); base.alpha_composite(nd)
-# 눈: 층마다 끝 부분이 아니라 위로 솟은 잎 끝 · 옆으로 뻗은 잎에 소복이
-sn = Image.new('L', (W, H), 0); ds = ImageDraw.Draw(sn)
-A = al > 128
-top = np.zeros((H, W)); 
-for sft, v in ((9, 1.0), (15, .55)): top = np.maximum(top, (A & ~np.roll(A, sft, 0)) * v)
-top[:, 250:520] *= (np.arange(H)[:, None] > 260)   # 콧수염 · 입 둘레는 빼고
-sm = Image.fromarray((top * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(2.4)); snow = Image.new('RGBA', (W, H), (246, 251, 255, 255)); snow.putalpha(sm.point(lambda v: min(255, int(v * 1.7)))); base.alpha_composite(snow)
-for _ in range(70):
-    x, y = rng.uniform(40, W - 40), rng.uniform(230, H - 40); r = rng.uniform(2, 4.4); ImageDraw.Draw(base).ellipse([x - r, y - r, x + r, y + r], fill=(245, 250, 255, 215))
+im = Image.open('assets/img/town/ac-b8.webp').convert('RGBA').resize((W, H), Image.LANCZOS); al = np.array(im)[..., 3]
+base = Image.new('RGBA', (W, H), (0, 0, 0, 0))   # 장식만 (수염은 게임이 ac-b8을 고른 수염 색으로 그림 — 2026-12-24 사용자: 색은 넣지 말고 반짝이 장식만)
 # 전깃줄 (아래로 처진 네 줄) + 전구 자리
 rows = [(150, 618, 292, 40, 5), (95, 673, 402, 54, 6), (52, 716, 512, 62, 8), (92, 676, 606, 44, 7)]; pts = []; dr = ImageDraw.Draw(base)
 for x0, x1, y, sag, n in rows:
