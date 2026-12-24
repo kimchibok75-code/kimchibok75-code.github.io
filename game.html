@@ -11624,7 +11624,7 @@ function mzWatchNext(d) {
 function mzSpecUi() {
   let el = document.getElementById('mzSpec');
   if (!RD?.mz || !RD.st || RD.ended) { el?.remove(); return; }
-  if (!el) { el = document.createElement('div'); el.id = 'mzSpec'; el.innerHTML = `<button type="button" class="mz-sp l" data-d="-1" aria-label="이전 사람 관전">◀<small>이전</small></button><button type="button" class="mz-sp r" data-d="1" aria-label="다음 사람 관전">▶<small>다음</small></button><div class="mz-sb"><div class="mz-sn"></div><button type="button" class="mz-out-b"><b>🚪 나가기</b><small>보상은 미로가 끝나면 저절로 받아요</small></button></div>`; iconize(el); el.addEventListener('click', e => { if (e.target.closest('.mz-out-b')) { sfx('click'); return mzLeave(); } const b = e.target.closest('[data-d]'); if (b) { mzWatchNext(+b.dataset.d); sfx('click'); } }); document.body.append(el); }
+  if (!el) { el = document.createElement('div'); el.id = 'mzSpec'; el.innerHTML = `<button type="button" class="mz-sp l" data-d="-1" aria-label="이전 사람 관전">◀<small>이전</small></button><button type="button" class="mz-sp r" data-d="1" aria-label="다음 사람 관전">▶<small>다음</small></button><div class="mz-sb"><div class="mz-sn"></div><button type="button" class="mz-out-b"><b>🚪 나가기</b><small>${RD.st === 'esc' ? '챙긴 보상' : '참가 코인'}은 미로가 끝나면 저절로 받아요</small></button></div>`; iconize(el); el.addEventListener('click', e => { if (e.target.closest('.mz-out-b')) { sfx('click'); return mzLeave(); } const b = e.target.closest('[data-d]'); if (b) { mzWatchNext(+b.dataset.d); sfx('click'); } }); document.body.append(el); }
   const m = map.getBoundingClientRect(); el.style.left = m.left + 'px'; el.style.width = m.width + 'px';   // 2026-12-24 PC에서 캐릭터창 위가 아니라 게임 화면 양옆에
   const L = mzAlive(), i = L.findIndex(o => o.id === RD.watch), t = i >= 0 ? `👀 ${esc(L[i].name)} 관전 중 <em>${i + 1} / ${L.length}</em>` : '남은 사람이 없어요'; el.classList.toggle('one', L.length < 2);
   const n = el.querySelector('.mz-sn'); if (n.dataset.t !== t) { n.dataset.t = t; n.innerHTML = t; iconize(n); }
@@ -11857,7 +11857,7 @@ async function mzLeave() {
   if (!RD.st && !(await ask('지금 나가면 이번 미로 보상은 없어요 (가진 보상은 사라져요).', { title: '🚪 미로에서 나갈까요?', ok: '나가기', danger: true }))) return;
   const st = RD.st; if (!st) mzSend({ t: 'q' }); exitMaze(); mzSetMine(0);
   if (st) MZQ.wait = 1;   // 탈출했거나 잡힌 뒤 먼저 나옴 → 판이 끝나면 결과 창
-  toast(st ? '🚪 먼저 나왔어요 · 미로가 끝나면 결과와 보상을 받아요' : '🚪 미로에서 나왔어요');
+  toast(st ? `🚪 먼저 나왔어요 · 미로가 끝나면 결과와 ${st === 'esc' ? '챙긴 보상' : '참가 코인'}을 받아요` : '🚪 미로에서 나왔어요');
 }
 function exitMaze() { document.getElementById('jpCd')?.remove(); document.getElementById('mzSpec')?.remove(); document.getElementById('mzLog')?.remove(); document.getElementById('mzJump')?.remove(); $('#apJump').dataset.cd = ''; me.jz = 0; document.body.classList.remove('mazing', 'mz-out'); $('#raidSk').hidden = false; exitRaid(); }
 // 가방 → 소모품: 미로 뽑기권 (이벤트 상점 뽑기와 같은 룰렛)
