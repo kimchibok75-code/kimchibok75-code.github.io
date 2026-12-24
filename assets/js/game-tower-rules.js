@@ -160,6 +160,8 @@ export const towerRew = n => ({ gold: TOWER_REW_GOLD(n), ...(TOWER_REW_MILE[n] |
 export const TOWER_ITEMS = {
   x2e: { n: '경험치 2배 쿠폰', img: 'ev-cexp2', d: '1시간 동안 전체 경험치 2배 (1.5배 쿠폰과 따로)', cpn: 'exp2', min: 60 },
   x2g: { n: '골드 2배 쿠폰', img: 'ev-cgold2', d: '1시간 동안 골드 2배 (1.5배 쿠폰과 따로)', cpn: 'gold2', min: 60 },
+  c1e: { n: '경험치 1.5배 쿠폰', img: 'ev-cexp', d: '30분 동안 전체 경험치 1.5배 (2배 쿠폰과 따로)', cpn: 'exp', min: 30 },   // 2026-12-24 이벤트 상점에서 사면 가방으로
+  c1g: { n: '골드 1.5배 쿠폰', img: 'ev-cgold', d: '30분 동안 골드 1.5배 (2배 쿠폰과 따로)', cpn: 'gold', min: 30 },
   rtk: { n: '고급 자원 선택권', img: 'tw-rtk', d: '고급 자원 하나를 골라 한 묶음 받아요' },
 };
 // 고급 자원 선택권

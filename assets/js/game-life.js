@@ -202,6 +202,7 @@ export const matKindCap = c => MAT_KIND_CAP.reduce((a, [lv, n]) => (lifeSum(c) >
 // ── 2026-12-24 사용자: 가방 소모품 쿠폰 · 뽑기권도 경매장 · 길드에서 거래. 저장 칸은 그대로(life.twi · mzt · pet.st) 두고 재료처럼 세고(tkQty) 더하고 빼기(tkAdd)만 이어 줌
 //    v = 참고용 기준 가치. 펫 외형 선택권은 펫샵을 열 때 받는 첫 장(아직 펫이 없으면)은 못 팜. 탑 선택권 · 칭호 선택권은 거래 안 됨
 export const TICKETS = Object.fromEntries([['tk_x2e', '경험치 2배 쿠폰 (1시간)', 'ev-cexp2', 2e6, 'twi', 'x2e'], ['tk_x2g', '골드 2배 쿠폰 (1시간)', 'ev-cgold2', 2e6, 'twi', 'x2g'],
+  ['tk_c1e', '경험치 1.5배 쿠폰 (30분)', 'ev-cexp', 5e5, 'twi', 'c1e'], ['tk_c1g', '골드 1.5배 쿠폰 (30분)', 'ev-cgold', 5e5, 'twi', 'c1g'],
   ['tk_lbox', '랜덤 전리품 상자 뽑기권', 'ev-lbox', 5e5, 'mzt', 'lbox'], ['tk_pbox', '랜덤 가공품 상자 뽑기권', 'ev-pbox', 5e5, 'mzt', 'pbox'], ['tk_lgfish', '랜덤 전설 물고기 뽑기권', 'ev-lgfish', 4e6, 'mzt', 'lgfish'], ['tk_lgcrop', '랜덤 전설 작물 뽑기권', 'ev-lgcrop', 4e6, 'mzt', 'lgcrop'],
   ['tk_pst', '펫 외형 선택권', 'ic-pet_st', 15e6, 'pet', 'st']].map(([id, n, img, v, box, k]) => [id, { id, n, img, v, box, k }]));
 for (const t of Object.values(TICKETS)) MAT_BY[t.id] = { id: t.id, n: t.n, type: '소모품', v: t.v, v0: t.v, phase: 3, img: `cs-${t.img}.webp`, tk: 1 };

@@ -404,10 +404,10 @@ export const EVENT_SHOP = { bingo: { coin: 'bgc', cost: 30, keys: ['bingom', 'jk
   { k: 'cgold', n: '골드 1.5배 쿠폰', img: 'ev-cgold', cost: 10, min: 30, cpn: 'gold' },
   { k: 'rs1', n: '허름한 옵션 변경권', img: 'rs1', cost: 10, rs: 1 },
   { k: 'rs2', n: '평범한 옵션 변경권', img: 'rs2', cost: 40, rs: 2 },
-  { k: 'lbox', n: '랜덤 전리품 상자', img: 'ev-lbox', cost: 10, lbox: 1 },
-  { k: 'pbox', n: '랜덤 가공품 상자', img: 'ev-pbox', cost: 10, pbox: 1 },
-  { k: 'lgfish', n: '랜덤 전설 물고기 뽑기', img: 'ev-lgfish', cost: 100, lg: 'f' },
-  { k: 'lgcrop', n: '랜덤 전설 작물 뽑기', img: 'ev-lgcrop', cost: 100, lg: 'c' }] } };   // 2026-12-20 사용자: 이벤트 코인 100개로 전설 물고기 · 작물 하나 (확률 EV_LG)
+  { k: 'lbox', n: '랜덤 전리품 상자 뽑기권', img: 'ev-lbox', cost: 10, lbox: 1 },
+  { k: 'pbox', n: '랜덤 가공품 상자 뽑기권', img: 'ev-pbox', cost: 10, pbox: 1 },
+  { k: 'lgfish', n: '랜덤 전설 물고기 뽑기권', img: 'ev-lgfish', cost: 100, lg: 'f' },
+  { k: 'lgcrop', n: '랜덤 전설 작물 뽑기권', img: 'ev-lgcrop', cost: 100, lg: 'c' }] } };   // 2026-12-20 사용자: 이벤트 코인 100개로 전설 물고기 · 작물 하나 (확률 EV_LG)
 // 2026-12-20 전설 뽑기 확률 (%, 합 100): 싼 전설(150만쯤)이 대부분, 비쌀수록 드묾. 크기 · 무게는 그 물고기 · 작물 범위에서 고르게, 값은 기본 값(효과 없음)
 export const EV_LG = {
   f: [['f26', 13], ['f27', 13], ['f64', 13], ['f28', 11], ['f65', 11], ['f29', 10], ['f30', 9.5], ['f66', 7], ['f31', 4], ['f67', 2.5], ['f32', 2], ['f68', 2], ['f69', 2]],   // 2026-12-20 사용자: 최상급 전설(마을 알림 6종)은 2%씩
@@ -420,6 +420,8 @@ export function evLgRoll(t, r1 = Math.random(), r2 = Math.random(), noTop = fals
   return { t: t === 'c' ? 'c' : 'f', id, v, p: t === 'c' ? cropPrice(D, v) : fishPrice(D, v) };
 }   // 2026-12-08 사용자: 공방 · 세공소 가공품 한 종류 (game-life PROC_BOX)   // 2026-12-02 사용자: 전리품 1종류 10개 (룰렛, 결과는 살 때 서버가 정함)   // 2026-11-24 사용자: 이벤트 코인 허름한 10 · 평범한 40
 // 쿠폰 효과: 저장 life.cpn = { exp: 끝나는 시각, gold: 끝나는 시각 }. 분수 버프와 따로라 같이 받음
+// 2026-12-24 사용자: 이벤트 상점 쿠폰 · 뽑기권은 사면 가방 소모품으로 → 가방에서 사용. [저장 칸, 이름]
+export const EV_BAG = { cexp: ['twi', 'c1e'], cgold: ['twi', 'c1g'], lbox: ['mzt', 'lbox'], pbox: ['mzt', 'pbox'], lgfish: ['mzt', 'lgfish'], lgcrop: ['mzt', 'lgcrop'] };
 export const COUPONS = { exp: { n: '전체 경험치 1.5배 쿠폰', s: 'EXP ×1.5', img: 'ev-cexp', fx: { expP: 50 } }, gold: { n: '골드 1.5배 쿠폰', s: 'GOLD ×1.5', img: 'ev-cgold', fx: { goldP: 50 } },
   exp2: { n: '전체 경험치 2배 쿠폰', s: 'EXP ×2', img: 'ev-cexp2', fx: { expP: 100 } }, gold2: { n: '골드 2배 쿠폰', s: 'GOLD ×2', img: 'ev-cgold2', fx: { goldP: 100 } } };   // 2026-12-20 2배 쿠폰 = 무한의 탑 보상 (1.5배와 따로 겹침)
 export const cpnLeft = (c, k, now = Date.now()) => Math.max(0, (c.life?.cpn?.[k] || 0) - now);
@@ -1428,6 +1430,7 @@ export const TITLES = [
   tt('tw30', '구름 위를 걷는', '무한의 탑', 'twBest', 30, { atkP: 2, bossP: 3 }, '무한의 탑 30층 처음 깨기'),
   tt('tw40', '탑 꼭대기에 선', '무한의 탑', 'twBest', 40, { atkP: 3, bossP: 4, critD: 4 }, '무한의 탑 40층 처음 깨기'),
   // 🎄 2026-12-24 사용자: 크리스마스 한정 칭호 (선물 상자는 이벤트 때만 나옴 → 그 뒤엔 못 얻음, lim = 칭호 선택권에서도 뺌)
+  { ...tt('xmday', '크리스마스를 함께한', '이벤트', 'xmDay', 1, { goldP: 1, lootP: 1 }, '2026년 12월 25일에 접속하기 (특별 칭호)'), lim: 1, sp: 'xmas' },   // 이름표가 빨간 바탕 + 크리스마스 장식 (화면 XMT)
   { ...tt('xm10', '선물을 기다린', '이벤트', 'xmBox', 10, { goldP: 1, lootP: 1 }, '크리스마스 선물 상자 10개 열기 (2026 한정)'), lim: 1 },
   { ...tt('xm20', '얼음낚시를 즐기는', '이벤트', 'xmBox', 20, { fishSpd: 2, growSpd: 2 }, '크리스마스 선물 상자 20개 열기 (2026 한정)'), lim: 1 },
   { ...tt('xm30', '트리를 구해 온', '이벤트', 'xmBox', 30, { woodSpd: 2, mineSpd: 2 }, '크리스마스 선물 상자 30개 열기 (2026 한정)'), lim: 1 },

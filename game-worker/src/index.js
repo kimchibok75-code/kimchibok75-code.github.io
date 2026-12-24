@@ -2,7 +2,7 @@
 // 계산과 검사는 전부 서버가 함. 화면이 보낸 숫자는 믿지 않음.
 import { GUILD_NPC, npcWeek } from '../../assets/js/game-guild.js';   // 2026-12-16 길드 납품소
 import { gmFx } from '../../assets/js/game-legend.js';   // 2026-12-01 미식 스펙 작물 성장 속도
-import { PET, PET_BY, PET_AB, PET_ITEM, PET_NAME_MAX, petLooksFix, petAbLeft, petOk, petGiftMerge, petNew, petFix, petTick, petFull, petBond, petLv, cropW, ACCS, accCost, HAIR_SHOP, hairCost, hairOk, skinCost, skinTabOf, cafeMul, INCENSE, SAVER, saverLife, jobGuests, CAFE, cafeLv, cafeGain, GUIDE_Q, GUIDE_MARKS, guideQ, guideProg, guideInit, guideNext, npcExp as guideExp, TAG_COLORS, auraOk, RODS, BAITS, KINGS, kingNext, kingNeed, kingGoal, kingReady, hasBadge, fkItem, OWNER_NICK, jobTips, nickChecks, pwChecks, allOk, newCharacter, derive, makeItem, FACES, BODIES, HAIRS, hairId, HAIR_COLORS, EYES, MW, MH, T, STATS, SLOTS, CLASSES, HATS, EYE_SKINS, SUITS, WSKINS, wskKey, POTS, FIELDS, ENH_COST, ENH_MAX, HUNT, spentPoints, itemName, enhRate, JOB, FISHING, rollFish, fishHit, isBigFish,
+import { EV_BAG, PET, PET_BY, PET_AB, PET_ITEM, PET_NAME_MAX, petLooksFix, petAbLeft, petOk, petGiftMerge, petNew, petFix, petTick, petFull, petBond, petLv, cropW, ACCS, accCost, HAIR_SHOP, hairCost, hairOk, skinCost, skinTabOf, cafeMul, INCENSE, SAVER, saverLife, jobGuests, CAFE, cafeLv, cafeGain, GUIDE_Q, GUIDE_MARKS, guideQ, guideProg, guideInit, guideNext, npcExp as guideExp, TAG_COLORS, auraOk, RODS, BAITS, KINGS, kingNext, kingNeed, kingGoal, kingReady, hasBadge, fkItem, OWNER_NICK, jobTips, nickChecks, pwChecks, allOk, newCharacter, derive, makeItem, FACES, BODIES, HAIRS, hairId, HAIR_COLORS, EYES, MW, MH, T, STATS, SLOTS, CLASSES, HATS, EYE_SKINS, SUITS, WSKINS, wskKey, POTS, FIELDS, ENH_COST, ENH_MAX, HUNT, spentPoints, itemName, enhRate, JOB, FISHING, rollFish, fishHit, isBigFish,
   GACHA, GACHA_TEN, gachaInfo, gachaCap, gachaKeep, enhNeed, SAUNA, MINDAE, STAR_NPC, rollGacha, itemPower, dismantle, GRADES, PRESETS, defaultPresets, totalPoints,
   fixLife, cntAdd, checkTitles, titleOf, FISH_SHOP, FISH_BY, FISH_BAG, FISH_STORE, CROP_STORE, FISH_COIN_GOLD, FISH_PRICE_MAX, FG_KEYS, CROP_BY, HOES, FERTS, FARM, farmPlots, rollCrop, isBigCrop, FARM_COIN_GOLD, GATHER, WORK, workSettle, HOUSE, WISH, rollWish, setWishTop, START, LV_CAP, TITLES, rollOpts, STAGES, maxSt,
   SKILLS, SK_RARE, SK_NEED, SK_MAX, skLv, SKILL_GACHA, skGachaInfo, rollSkill, skAllMax,
@@ -59,7 +59,7 @@ export { NumRush };
 import { Rps } from './rps.js';   // 2026-12-19 ✊ 역전! 가위바위보
 export { Rps };
 import { Maze } from './maze.js';   // 2026-12-22 🌀 미로 (가칭, 관리자만)
-import { XMAS, xmasOn, xmMul, xmDrop, xmGiftRoll, XM_SANTA, XM_SANTA_DUP } from '../../assets/js/game-xmas.js';   // 🎄 크리스마스 이벤트
+import { XMAS, xmasOn, xmDayOn, XM_CPN_NO, xmMul, xmDrop, xmGiftRoll, XM_SANTA, XM_SANTA_DUP } from '../../assets/js/game-xmas.js';   // 🎄 크리스마스 이벤트
 import { MAZE, MAZE_TK, MAZE_LOOT, mzCoin } from '../../assets/js/game-maze.js';
 export { Maze };
 const raidDO = env => env.RAID.get(env.RAID.idFromName('main'));
@@ -739,6 +739,7 @@ async function play(env, user, fn, pu, hk, timing) {   // hk: 사냥 중 화면�
     if (!c.life.wornBack) { c.life.wornBack = 1; res.tx = [...(res.tx || []), env.DB.prepare("UPDATE mk_items SET state = 'bag' WHERE owner = ? AND state = 'worn'").bind(user.id)]; }   // 2026-12-09 사용자: 기간이 끝난 장신구는 이제 안 없어짐 (옵션만 꺼짐) → 예전에 낡아 없어진 것도 가방으로 한 번 돌려줌   // 2026-11-26 사용 기간이 끝난 장신구 = 낡아서 없어짐 (10분에 한 번 · 장착 중이 끝났으면 바로)
     { const hr = houseReset(c, at); if (hr) { out.houseReset = hr; c._noEarn = 1; res.tx = [...(res.tx || []), env.DB.prepare('UPDATE houses SET lv = 0 WHERE user_id = ?').bind(user.id)]; houseRoomReset(user.id); } }   // 2026-12-01 사용자: 본 서버 반영 때 집 단계 1단계로 (재화 환불 · 자리 그대로, 한 번)
     { const rf = await furnRefit(c, env, user); if (rf.length) { res.tx = [...(res.tx || []), ...rf.flatMap(q => [q, env.DB.prepare('INSERT INTO mk_g_item (x) SELECT 1 WHERE changes() = 0')])]; out.furnOut = rf.length; houseRoomReset(user.id); } }   /* 2026-11-25 가구 크기가 바뀌어(침대 1×2 · 테이블 2×1) 예전 배치가 안 맞으면 그 가구만 보관함으로 (지우지 않음, 같은 batch) */
+    if (xmDayOn(at) && !c.life.cnt?.xmDay) (c.life.cnt ||= {}).xmDay = 1;   // 🎄 25일 당일 접속 → 특별 칭호 xmday
     if (xmasOn(at) && c.life.xmG?.id !== XMAS.id) {   // 🎄 크리스마스 접속 선물 (기간 안에 한 번)
       const G = XMAS.gift, L = c.life, t = L.mzt = { ...(L.mzt || {}) }; L.xmG = { id: XMAS.id, at };
       { const P = L.pet || (L.petG ||= {}); P.st = (P.st | 0) + G.st; const M = L.mat ||= {}; M.pet_gt = (M.pet_gt | 0) + G.gt; }   // 뽑기권은 재료 가방(pet_gt)에 → 경매장 · 길드 거래
@@ -1799,6 +1800,7 @@ const GAME = {
   '/api/tower/use'(c, b, at) {   // 2026-12-20 탑 보상 소모품 사용 {k, id(고급 자원)}
     const L = c.life, k = String(b.k || ''), I = L.twi ||= {}, T = TOWER_ITEMS[k];
     if (!T) fail(400, '없는 물건이에요'); if (!(I[k] > 0)) fail(400, `${T.n}이 없어요`);
+    if (T.cpn && xmasOn(at)) fail(400, XM_CPN_NO);
     if (T.cpn) { const cp = L.cpn = { ...(L.cpn || {}) }; cp[T.cpn] = Math.max(cp[T.cpn] || 0, at) + T.min * 60e3; I[k]--; return { twUse: { k, until: cp[T.cpn] }, log: ['tower-use', k] }; }
     const id = String(b.id || ''); if (!TOWER_RTK.includes(id)) fail(400, '고를 수 없는 자원이에요');
     const n = towerRtkN(id); if (!matAdd(c, id, n)) fail(400, '제작 재료 가방에 자리가 없어요');
@@ -1854,6 +1856,10 @@ const GAME = {
   },
   '/api/event/buy'(c, b, at) {
     const S = EVENT_SHOP.bingo, k = String(b.k || ''), it = S.items.find(x => x.k === k);
+    if (it && EV_BAG[k] && !b._free) {   // 2026-12-24 사용자: 쿠폰 · 뽑기권은 사면 가방 소모품으로 (여러 장 한 번에)
+      const n = Math.max(1, Math.min(99, Math.floor(+b.n || 1))), have = c.life[S.coin] || 0, cost = it.cost * n; if (have < cost) fail(400, `이벤트 코인이 ${cost - have}개 모자라요`);
+      const [box, id] = EV_BAG[k]; c.life[S.coin] = have - cost; const B = c.life[box] = { ...(c.life[box] || {}) }; B[id] = (B[id] || 0) + n; return { ev: k, bag: n, have: B[id], log: ['event-buy', `${k}×${n}`] };
+    }
     if (it) {   // 쓰는 물건: 사면 바로 효과
       const have = c.life[S.coin] || 0; if (!b._free && have < it.cost) fail(400, `이벤트 코인이 ${it.cost - have}개 모자라요`);   /* 2026-12-22 _free = 미로 뽑기권 (서버 안에서만) */
       const lgBag = it.lg && (it.lg === 'c' ? (c.life.farm.bag ||= []) : (c.life.fbag ||= [])); if (lgBag && lgBag.length >= (it.lg === 'c' ? FARM.bag : FISH_BAG)) fail(400, `${it.lg === 'c' ? '작물' : '물고기'} 가방이 꽉 찼어요`);
