@@ -5735,11 +5735,14 @@ function accTint(id, col) {
 const accOf = c => c.acc !== undefined ? c.acc : (c === me || (me.uid && c.uid === me.uid)) ? LIFE()?.acc : null;   // 2026-11-30: {...me} 복사본(늑대 질풍 타기 등)도 내 악세사리
 function beardPart(c, hy) { const A = accOf(c), b = A?.b, s = ACC_B[b]; if (!s) return null; const key = accTint(b, (Number.isInteger(A.c) && HAIR_COLORS[A.c]) || c.hairC || HAIR_COLORS[0]);   /* 2026-11-26 수염 색 (없으면 헤어 색) */ if (!key) return null; const [w, r, top] = s; return imgPart(key, -w / 2, hy + top, w, w * r); }
 function glassPart(c, hy) { const g = accOf(c)?.g, s = ACC_G[g]; if (!s || !ART['ac-' + g]) return null; const [w, r] = s, h = w * r; return imgPart('ac-' + g, -w / 2, hy + 18 - h / 2, w, h); }   /* 2026-11-26 사용자: 전체적으로 조금 내림 */
+// 2026-12-24 사용자: 목 옆 까만 빈틈만 뒷머리로 채움 (머리 길이는 그대로 = 앞쪽 가닥 끝보다 위에서 끝남). [너비 반, 아래 끝 y (발 0 · 정수리 -45)]
+const HAIR_BACK = { p6: [15, -20.5], p9: [15, -13], p15: [15, -17], p18: [16, -14], p19: [14, -15], p21: [16, -11.5], p23: [14.5, -15.5] };
+const hairBack = (id, c, hy) => { const B = HAIR_BACK[id]; return B ? [{ path: R(-B[0], hy + 12, B[0] * 2, B[1] + 33, [4, 4, 5, 5]), c: sh(c, -.16) }] : []; };
 function hairParts(id, c, hy) {
   id = hairId(id);
   if (HAIR_POS[id]) {
     const cv = hairTint(id, c), [x, y0, w, h] = HAIR_POS[id], y = y0 + hy + 45;
-    if (cv) return { back: [], front: [{ flat: 1, path: () => {}, ink: (g, O) => inkSil(g, cv, x, y, w, h, O), after: g => g.drawImage(cv, x, y, w, h) }] };
+    if (cv) return { back: hairBack(id, c, hy), front: [{ flat: 1, path: () => {}, ink: (g, O) => inkSil(g, cv, x, y, w, h, O), after: g => g.drawImage(cv, x, y, w, h) }] };
     return { back: [], front: [] };
   }
   const cap = { path: R(-15, hy - 2.5, 30, 10.5, [11, 11, 3, 3]), c }, shine = 'rgba(255,255,255,.35)';
@@ -5899,7 +5902,7 @@ function drawChar(ctx, x, y, c, t = 0, scale = 1) {
   const eq = c.equip || {}, hy = -45 - bob, P = [];
   // 뒷머리(긴 머리·묶은 머리)는 몸·팔보다 먼저 그려서 몸 뒤로
   const hp = hairParts(c.hair, c.hairC || HAIR_COLORS[0], hy);
-  if (!HAT_NOHAIR.has(c.hat)) P.push(...hp.back);   // 2026-11-29 헤어를 늘 숨기는 모자면 뒷머리도
+  if (!HAT_NOHAIR.has(c.hat) && !(c.hatHair === false && c.hat && c.hat !== 'none' && c.hat !== 'clear')) P.push(...hp.back);   // 2026-11-29 헤어를 늘 숨기는 모자면 뒷머리도
   const su = c.suit && c.suit !== 'base' ? suitParts(c.suit, bob, hy) : null;   /* 2026-12-20 백열전구 건의: suit 'base' = 갑옷 대신 기본 옷 */   // 의상 스킨 (갑옷 그림 대신)
   if (su) P.push(...su.back);
   // 다리 + 신발
