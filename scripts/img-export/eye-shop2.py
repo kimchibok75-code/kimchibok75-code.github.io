@@ -6,7 +6,7 @@ import numpy as np
 from PIL import Image, ImageFilter
 sys.path.insert(0, os.path.dirname(__file__))
 from edge_clean import _label
-K = 12; EW, GAP, BOT, BG = 13.2, 3.1, -23.2, .9   # 눈 하나 너비 · 눈 사이 · 눈 아래 끝 · 눈썹과 눈 사이
+K = 14; EW, GAP, BOT, BG = 11, 3.3, -24, .8   # 눈 하나 너비 · 눈 사이 · 눈 아래 끝 · 눈썹과 눈 사이
 src = np.asarray(Image.open(os.path.join('텍스쳐 템플릿', '내 디자인2', '스킨 눈 9종.webp')).convert('RGBA'))
 XS = [(20, 210, 400), (425, 625, 835), (842, 1040, 1250)]; YS = [(170, 390), (535, 715), (865, 1045)]
 def grow(m, n):
@@ -33,7 +33,7 @@ for n in range(9):
             else: rest |= lab == i
         P.append((piece(p, grow(brow, 2)), piece(p, grow(rest, 2)), np.where(brow)[1].mean() - ex.mean()))
     u = np.mean([e.shape[1] for _, e, _ in P]) / EW   # 게임 1칸당 원본 픽셀
-    L = []; low = max(0, 9 - np.mean([e.shape[0] for _, e, _ in P]) / u) * .35   # 가늘게 뜬 눈은 조금 위로
+    L = []; low = max(0, 7.5 - np.mean([e.shape[0] for _, e, _ in P]) / u) * .35   # 가늘게 뜬 눈은 조금 위로
     for s, (b, e, dx) in zip((-1, 1), P):
         k = K / u; E = rs(e, e.shape[1] * k, e.shape[0] * k); B = rs(b, b.shape[1] * k * .94, b.shape[0] * k * 1.35)   # 눈썹은 조금 짧고 도톰하게
         cx = ox + s * (GAP / 2 + EW / 2) * K; ey = oy + (BOT - low) * K - E.shape[0]; bx = cx + dx * k * .9 - B.shape[1] / 2
