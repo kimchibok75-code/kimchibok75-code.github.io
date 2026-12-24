@@ -9,7 +9,7 @@ import { XMAS } from './game-xmas.js';
 import { LIFE_DATA } from './game-life-data.js';
 import { gmFx, LDISH } from './game-legend.js';   // 2026-11-26 전설 물고기 (표에 줄을 더함)
 import { prepOfItem, MAT_BY, lifeState, lifeSum, rand01, hash32, ECON_V2, LIFE6 } from './game-life.js';
-import { FISH_BY as FB_R, CROP_BY as CB_R, ACC_OPT, ACC_OPTS, accOptN, ACC_SLOTS, FOOD_BIG, LURES, FOOD_LIST, furnFxC, accFx, titleFx, PET_ITEM, PET } from './game-rules.js';
+import { FISH_BY as FB_R, CROP_BY as CB_R, ACC_OPT, ACC_OPTS, accOptN, ACC_SLOTS, FOOD_BIG, LURES, FOOD_LIST, furnFxC, accFx, titleFx, skinFx, PET_ITEM, PET } from './game-rules.js';
 import { FURN_BY as FURN_BY_HS, furnRollOpt } from './game-house.js';   // 2026-11-30 가구 옵션 랜덤
 
 export const CRAFT = { queue: 3, queue175: 4, qtyMax: 9999, procMax: 9999,   /* 2026-12-19 사용자: 모든 제작소 한 번에 최대 9999개 (예전 1000) */ bag: 300, accBag: 300, salvage: .2 };   /* 2026-12-09 사용자: 가구 보관함을 가방에 합침 · 가구 가방 300 (넘으면 비울 때까지 가구 제작 못 함) */   /* 2026-12-04 사용자: 장신구 가방 300 (가구 가방 bag 100 그대로) */   /* 2026-12-02 사용자: 분해 30% → 20% */   // 2026-11-25 사용자: 가공은 주문당 100개까지 (V1.1은 20, 장신구는 20 그대로)
@@ -116,7 +116,7 @@ export const foodDexSpd = c => Math.floor(foodDexN(c) / FOOD_DEX.per) * FOOD_DEX
 export const procCraft = r => !!r && !r.uniq && !r.ld && (r.bld === 'workshop' || r.bld === 'jeweler');
 export const PROC_LV = .5;   // 레벨 1당 가공 속도 +0.5% (Lv.100 +50%)
 export const craftLvMul = (c, r) => { const lv = Math.min(100, craftLv(c, r)); return procCraft(r) ? 1 / (1 + PROC_LV * lv / 100) : 1 - CRAFT_LV.time * lv / 100; };
-export const craftTimeMul = (c, r) => (c?.gfx?.xm ? XMAS.craft : 1) * craftLvMul(c, r) / (1 + ((K => (gmFx(c)[K] || 0) + (furnFxC(c)[K] || 0) + (accFx(c)[K] || 0) + (titleFx(c)[K] || 0))(r.furn ? 'furnSpd' : r.acc ? 'accSpd' : r.bld === 'restaurant' ? 'cookSpd' : '') + (r.bld === 'restaurant' && !r.furn && !r.acc ? foodDexSpd(c) : 0)) / 100);   // 2026-12-01 미식 스펙 · 음식 도감   // 2026-12-01 미식 스펙 가구 · 장신구 · 요리 제작 속도 (가공품은 없음)
+export const craftTimeMul = (c, r) => (c?.gfx?.xm ? XMAS.craft : 1) * craftLvMul(c, r) / (1 + ((K => (gmFx(c)[K] || 0) + (furnFxC(c)[K] || 0) + (accFx(c)[K] || 0) + (titleFx(c)[K] || 0) + (skinFx(c)[K] || 0))(r.furn ? 'furnSpd' : r.acc ? 'accSpd' : r.bld === 'restaurant' ? 'cookSpd' : '') + (r.bld === 'restaurant' && !r.furn && !r.acc ? foodDexSpd(c) : 0)) / 100);   // 2026-12-01 미식 스펙 · 음식 도감   // 2026-12-01 미식 스펙 가구 · 장신구 · 요리 제작 속도 (가공품은 없음)
 export const cookMoreP = c => CRAFT_LV.cookMore * Math.min(100, lifeState(c).cook.lv) / 100;
 // 경험치 (한 번 만들 때): 원가^0.4 × 분야 배율 → 보통 가구 약 120 · 장신구 약 330 · 요리 약 70 · 가공품은 30%
 export const craftXp = r => { if (r.ld) return CRAFT_LV.ldXp; const k = r.uniq ? recSk(r) : r.bld === 'restaurant' ? 'cook' : 'proc'; return Math.max(1, Math.round(Math.pow(recB(r) / (r.uniq ? 1 : 1), .4) * CRAFT_LV.xp[k])); };

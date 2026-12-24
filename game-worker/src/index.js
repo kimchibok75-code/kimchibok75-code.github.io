@@ -59,7 +59,7 @@ export { NumRush };
 import { Rps } from './rps.js';   // 2026-12-19 ✊ 역전! 가위바위보
 export { Rps };
 import { Maze } from './maze.js';   // 2026-12-22 🌀 미로 (가칭, 관리자만)
-import { XMAS, xmasOn, xmMul, xmDrop, xmGiftRoll } from '../../assets/js/game-xmas.js';   // 🎄 크리스마스 이벤트
+import { XMAS, xmasOn, xmMul, xmDrop, xmGiftRoll, XM_SANTA, XM_SANTA_DUP } from '../../assets/js/game-xmas.js';   // 🎄 크리스마스 이벤트
 import { MAZE, MAZE_TK, mzCoin } from '../../assets/js/game-maze.js';
 export { Maze };
 const raidDO = env => env.RAID.get(env.RAID.idFromName('main'));
@@ -1386,13 +1386,18 @@ const GAME = {
     townOnly(c); const h = Number(b.h), i = Number(b.i), B = XMAS.box, D = Number.isSafeInteger(h) ? xmDrop(h * 3600e3) : null, L = c.life;
     if (!D || !Number.isInteger(i) || i < 0 || i >= B.n || at < D.start || at > D.end + 15e3) fail(400, '선물 상자가 이미 사라졌어요');
     const X = L.xmB?.h === h ? L.xmB : { h, o: [] }; if (X.o.includes(i)) fail(400, '이미 연 상자예요'); if (X.o.length >= B.max) fail(400, `이번 선물은 ${B.max}개를 다 열었어요. 다음 상자를 기다려 주세요`);
-    let G = b._xg ||= xmGiftRoll(); const [t, id] = G.k.split(':');
-    const give = { bgc: () => { L.bgc = (L.bgc | 0) + G.n; }, tk: () => { const T = L.mzt = { ...(L.mzt || {}) }; T[id] = (T[id] || 0) + G.n; }, gdg: () => { gdgTicket(c, at, false); L.gdg.n = Math.min(99, (L.gdg.n | 0) + G.n); }, ldg: () => { ldgTicket(c, at, false); L.ldg.n = Math.min(99, (L.ldg.n | 0) + G.n); },
+    let G = b._xg ||= xmGiftRoll();
+    if (G.k === 'santa') {   // 산타 세트: 없는 부위 하나 (다 모았으면 코인). 다시 시도해도 같은 부위
+      if (!b._xs || c.hats.includes(b._xs)) { const no = XM_SANTA.map(x => x[0]).filter(k => !c.hats.includes(k)); b._xs = no.length ? no[Math.floor(Math.random() * no.length)] : ''; }
+      G = b._xs ? { k: 'santa', g: 's', n: 1, sk: b._xs } : { k: 'bgc', g: 's', n: XM_SANTA_DUP, dup: 1 };
+    }
+    const [t, id] = G.k.split(':');
+    const give = { santa: () => { c.hats.push(G.sk); }, bgc: () => { L.bgc = (L.bgc | 0) + G.n; }, tk: () => { const T = L.mzt = { ...(L.mzt || {}) }; T[id] = (T[id] || 0) + G.n; }, gdg: () => { gdgTicket(c, at, false); L.gdg.n = Math.min(99, (L.gdg.n | 0) + G.n); }, ldg: () => { ldgTicket(c, at, false); L.ldg.n = Math.min(99, (L.ldg.n | 0) + G.n); },
       rs2: () => { const s = L.rsc = { ...(L.rsc || {}) }; s[2] = (s[2] || 0) + G.n; }, rs3: () => { const s = L.rsc = { ...(L.rsc || {}) }; s[3] = (s[3] || 0) + G.n; },
       shard: () => { L.shard = (L.shard || 0) + G.n; }, gus: () => { L.gus = (L.gus || 0) + G.n; }, x2e: () => { const I = L.twi = { ...(L.twi || {}) }; I.x2e = (I.x2e || 0) + G.n; }, x2g: () => { const I = L.twi = { ...(L.twi || {}) }; I.x2g = (I.x2g || 0) + G.n; }, pgt: () => { const P = L.pet || (L.petG ||= {}); P.gt = (P.gt | 0) + G.n; }, pst: () => { const P = L.pet || (L.petG ||= {}); P.st = (P.st | 0) + G.n; } }[t];
     if (give) give(); else matAdd(c, G.k, G.n);   // 재료 가방에 자리가 없으면 matOver에 남음 (없어지지 않음)
     L.xmB = { h, o: [...X.o, i] }; cntAdd(c, 'xmBox');
-    return { xmBox: { ...G, i, left: B.max - L.xmB.o.length }, log: ['xmas-box', `${G.k}×${G.n}`] };
+    return { xmBox: { ...G, i, left: B.max - L.xmB.o.length }, log: ['xmas-box', `${G.sk || G.k}×${G.n}`] };
   },
   // 미로 뽑기권: 이벤트 상점 뽑기와 같은 결과 (코인 대신 뽑기권 1장)
   '/api/maze/use'(c, b, at) {
