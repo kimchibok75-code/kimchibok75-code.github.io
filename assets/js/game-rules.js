@@ -193,7 +193,7 @@ export const HATS = [{ id: 'none', n: '없음', price: 0 }, { id: 'clear', n: '�
   { id: 'wind', n: '🌪️ 바람의 정령 투구', price: 200000, fx: { aspd: 2 } },   // 2026-11-24 바람의 정령 세트 (스킨샵, 부위마다 20만 골드 · 공격 속도 +2%, wind-skin.py)
   { id: 'fishking', n: '🎣 낚시왕 모자', price: 0, fk: 1, fx: { fishP: 8, fishZ: 2 } },
   { id: 'mineking', n: '⛏️ 채굴왕 헬멧', price: 0, fk: 1, fx: { gather: 1, hpP: 3 } },
-  { id: 'santa', n: '🎅 산타 모자', price: 0, fk: 1, fx: { fishSpd: 3, growSpd: 3 } },   // 2026-12-24 사용자: 산타 세트 = 크리스마스 선물 상자에서만 (부위마다 전투 · 생활 효과 다르게)
+  { id: 'santa', n: '🎅 산타 모자', price: 0, fk: 1, fx: { fishSpd: 1, growSpd: 1 } },   // 2026-12-24 사용자: 산타 세트 = 크리스마스 선물 상자에서만 (부위마다 전투 · 생활 효과 다르게)
   { id: 'lumberking', n: '🪓 벌목왕 모자', price: 0, fk: 1, fx: { gather: 1, atkP: 2 } },
   { id: 'enhking', n: '🔨 강화왕 고글 투구', price: 0, fk: 1, fx: { atkP: 2 } },   // 2026-11-24 강화왕 세트 (대장간 강화왕 탭, 6칸 강화 합으로 받음)   // 2026-11-23 벌목왕 세트 (벌목소 보상, 채굴왕과 같은 방식)
   { id: 'farmking', n: '🌾 농사왕 밀짚모자', price: 0, fk: 1, fx: { farmP: 8, goldP: 2 } },
@@ -233,7 +233,7 @@ export const EYE_SKINS = [{ id: 'dot', n: '👀 기본 눈', price: 0 }, { id: '
   { id: 'wind', n: '🌪️ 바람의 정령 눈', price: 200000, fx: { aspd: 2 } },
   { id: 'fishking', n: '🎣 낚시왕 눈', price: 0, fk: 1, fx: { crit: 2, fishZ: 2 } },
   { id: 'mineking', n: '⛏️ 채굴왕 눈', price: 0, fk: 1, fx: { crit: 2, defP: 2 } },
-  { id: 'santa', n: '🎅 산타 눈', price: 0, fk: 1, fx: { critD: 2, lucky: .1 } },
+  { id: 'santa', n: '🎅 산타 눈', price: 0, fk: 1, fx: { critD: 1, lucky: .03 } },
   { id: 'lumberking', n: '🪓 벌목왕 눈', price: 0, fk: 1, fx: { crit: 2, atkP: 2 } },
   { id: 'enhking', n: '🔨 강화왕 눈', price: 0, fk: 1, fx: { atkP: 2 } },   // 2026-11-24 강화왕 세트 (대장간 강화왕 탭, 6칸 강화 합으로 받음)
   { id: 'farmking', n: '🌾 농사왕 눈', price: 0, fk: 1, fx: { crit: 2, farmP: 4 } },
@@ -268,7 +268,7 @@ export const SUITS = [
   { id: 'wind', n: '🌪️ 바람의 정령 갑옷', price: 200000, fx: { aspd: 2 } },
   { id: 'fishking', n: '🎣 낚시왕 조끼', price: 0, fk: 1, fx: { hpP: 4, fishC: 10 } },
   { id: 'mineking', n: '⛏️ 채굴왕 작업복', price: 0, fk: 1, fx: { defP: 5, hpP: 3 } },
-  { id: 'santa', n: '🎅 산타 옷', price: 0, fk: 1, fx: { goldP: 3, lootP: 3 } },
+  { id: 'santa', n: '🎅 산타 옷', price: 0, fk: 1, fx: { goldP: 1, lootP: 1 } },
   { id: 'lumberking', n: '🪓 벌목왕 작업복', price: 0, fk: 1, fx: { hpP: 5, defP: 3 } },
   { id: 'enhking', n: '🔨 강화왕 대장장이 앞치마', price: 0, fk: 1, fx: { atkP: 2 } },   // 2026-11-24 강화왕 세트 (대장간 강화왕 탭, 6칸 강화 합으로 받음)
   { id: 'farmking', n: '🌾 농사왕 멜빵바지', price: 0, fk: 1, fx: { hpP: 4, farmP: 10 } },
@@ -343,9 +343,9 @@ export const WSKINS = [
   { t: 'sword', id: 'mineking', n: '⛏️ 채굴왕 검', price: 0, fk: 1, fx: { atkP: 3, defP: 3 } },
   { t: 'bow', id: 'mineking', n: '⛏️ 채굴왕 활', price: 0, fk: 1, fx: { atkP: 3, defP: 3 } },
   { t: 'staff', id: 'mineking', n: '⛏️ 채굴왕 지팡이', price: 0, fk: 1, fx: { atkP: 3, defP: 3 } },
-  { t: 'sword', id: 'santa', n: '🎅 사탕 검', price: 0, fk: 1, fx: { atkP: 2, mineSpd: 3 } },
-  { t: 'bow', id: 'santa', n: '🎅 별빛 활', price: 0, fk: 1, fx: { atkP: 2, woodSpd: 3 } },
-  { t: 'staff', id: 'santa', n: '🎅 별사탕 지팡이', price: 0, fk: 1, fx: { atkP: 2, furnSpd: 3, accSpd: 3, cookSpd: 3 } },
+  { t: 'sword', id: 'santa', n: '🎅 사탕 검', price: 0, fk: 1, fx: { atkP: .5, mineSpd: 1 } },
+  { t: 'bow', id: 'santa', n: '🎅 별빛 활', price: 0, fk: 1, fx: { atkP: .5, woodSpd: 1 } },
+  { t: 'staff', id: 'santa', n: '🎅 별사탕 지팡이', price: 0, fk: 1, fx: { atkP: .5, furnSpd: 1, accSpd: 1, cookSpd: 1 } },
   { t: 'sword', id: 'lumberking', n: '🪓 벌목왕 도끼', price: 0, fk: 1, fx: { atkP: 3, hpP: 3 } },
   { t: 'bow', id: 'lumberking', n: '🪓 벌목왕 활', price: 0, fk: 1, fx: { atkP: 3, hpP: 3 } },
   { t: 'staff', id: 'lumberking', n: '🪓 벌목왕 지팡이', price: 0, fk: 1, fx: { atkP: 3, hpP: 3 } },
@@ -1504,7 +1504,7 @@ export const SKIN_THEMES = [
   { id: 'lich', n: '서리 해골 군주', g: '레이드', fx: { frz: 6, atkP: 2 } },   // 2026-11-22 세트 효과 = 빙결 (공격 6%로 적을 잠깐 얼림, 레이드에서는 그 공격 +30%). 경험치 없음
   { id: 'fishking', n: '낚시왕', g: '낚시점', fx: { fishP: 5, fishZ: 2 } },
   { id: 'mineking', n: '채굴왕', g: '채석장', fx: { defP: 3, goldP: 3 } },
-  { id: 'santa', n: '산타', g: '크리스마스 2026', fx: { atkP: 2, lootP: 2, lucky: .1 } },
+  { id: 'santa', n: '산타', g: '크리스마스 2026', fx: { atkP: 1, lootP: 1 } },
   { id: 'lumberking', n: '벌목왕', g: '벌목소', fx: { atkP: 3, goldP: 3 } },
   { id: 'enhking', n: '강화왕', g: '대장간', fx: { atkP: 2 } },   // 2026-11-24 사용자: 강화왕 세트 효과 공격력 +2%
   { id: 'farmking', n: '농사왕', g: '텃밭 창고', fx: { farmP: 5, goldP: 2 } },
