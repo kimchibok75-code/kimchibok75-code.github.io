@@ -1650,7 +1650,7 @@ h1, h2, h3, .display { font-family: var(--font-display); font-weight: 400; lette
 .boot-logo { display: block; width: min(300px, 64vw); height: auto; margin: 0 auto 6px; filter: drop-shadow(0 6px 16px rgba(31,42,58,.22)); }
 .rq-logo { display: block; width: min(360px, 88%); height: auto; margin: -4px auto 6px; filter: drop-shadow(0 4px 10px rgba(31,42,58,.2)); }
 #jpCd { position: fixed; left: 50%; top: 42%; z-index: 9001; transform: translate(-50%, -50%); font: 900 clamp(90px, 26vw, 180px)/1 system-ui, sans-serif; color: #fff; -webkit-text-stroke: 6px #2a2118; paint-order: stroke fill; text-shadow: 0 6px 0 rgba(0,0,0,.25); pointer-events: none; }
-#mzLog { position: fixed; z-index: 24; left: 0; top: 190px; transform: translateX(-50%); width: max-content; max-width: min(560px, 92vw); padding: 5px 14px; border-radius: 11px; background: rgba(12,12,20,.74); color: #f1f3f8; font-size: 17px; font-weight: 800; line-height: 1.4; text-align: center; word-break: keep-all; pointer-events: none; animation: mzlg 6s linear forwards; } #mzLog.mine { color: #9fe3ff; } #mzLog.gold { color: #ffdf7a; } #mzLog.hot { color: #ff9d86; } @keyframes mzlg { 0% { opacity: 0; } 3% { opacity: 1; } 88% { opacity: 1; } 100% { opacity: 0; } } @media (max-width: 760px) { #mzLog { font-size: 14px; padding: 4px 11px; } }
+#mzLog { position: fixed; z-index: 24; left: 0; top: 190px; transform: translateX(-50%); width: max-content; max-width: min(560px, 92vw); padding: 5px 14px; border-radius: 11px; background: rgba(12,12,20,.74); color: #f1f3f8; font-size: 17px; font-weight: 800; line-height: 1.4; text-align: center; word-break: keep-all; pointer-events: none; animation: mzlg 6s linear forwards; } #mzLog.mine { color: #9fe3ff; } #mzLog.gold { color: #ffdf7a; } #mzLog.hot { color: #ff9d86; } @keyframes mzlg { 0% { opacity: 0; } 3% { opacity: 1; } 88% { opacity: 1; } 100% { opacity: 0; } } @media (max-width: 760px), (max-height: 480px) { #mzLog { font-size: 13.5px; padding: 3px 11px; } }
 body.modal-open #mzLog { visibility: hidden; }
 /* 2026-12-22 🌀 미로 (가칭): 관전 화살표 · 결과 */
 body.mazing .actpad { display: none !important; }
@@ -1658,9 +1658,16 @@ body.mazing .actpad { display: none !important; }
 #actPad .ap-jump[data-cd]:not([data-cd=""]) { filter: grayscale(.7) brightness(.72); } #actPad .ap-jump[data-cd]:not([data-cd=""])::after { content: attr(data-cd); position: absolute; inset: 0; display: grid; place-items: center; font: 900 26px/1 system-ui, sans-serif; color: #fff; -webkit-text-stroke: 5px #1f2a3a; paint-order: stroke fill; }
 #mzSpec { position: fixed; top: 0; bottom: 0; left: 0; width: 100%; z-index: 60; pointer-events: none; }
 #mzSpec .mz-sp { pointer-events: auto; position: absolute; top: 50%; transform: translateY(-50%); width: 62px; height: 88px; display: grid; place-content: center; justify-items: center; gap: 5px; border-radius: 16px; border: 2.5px solid #1f2a3a; background: #ffd35a; font: 900 28px/1 system-ui, sans-serif; color: #1f2a3a; cursor: pointer; box-shadow: 0 4px 0 #1f2a3a; touch-action: manipulation; } #mzSpec .mz-sp small { font: 800 12px/1 "IBM Plex Sans KR", sans-serif; } #mzSpec .mz-sp:active { transform: translateY(calc(-50% + 3px)); box-shadow: 0 1px 0 #1f2a3a; } #mzSpec.one .mz-sp { display: none; }
+body.mazing #raidBox .rb-bar, body.mazing #raidMsg, body.mazing #raidMin, body.mazing #raidTitle, body.mz-out #raidBox { display: none !important; } body.mazing #raidBox:not([hidden]) { width: auto; max-width: calc(100% - 24px); padding: 6px 8px 6px 12px; } body.mazing #raidBox .rb-top { flex-wrap: nowrap; gap: 12px; } body.mazing #raidN { font-weight: 800; white-space: nowrap; }   /* 2026-12-24 사용자: 싹 정리 — 시간 · 상자는 가운데 글자 하나로, 관전 중엔 왼쪽 위 상자 없이 아래 나가기 버튼만 */
 #mzSpec .mz-sp.l { left: 12px; } #mzSpec .mz-sp.r { right: 12px; }
-#mzSpec .mz-sn { position: absolute; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); transform: translateX(-50%); padding: 8px 16px; border-radius: 999px; background: rgba(20,22,32,.86); color: #fff; font-weight: 800; font-size: 15px; white-space: nowrap; } #mzSpec .mz-sn em { font-style: normal; color: #ffd35a; margin-left: 5px; }
-@media (max-width: 760px) { #mzSpec .mz-sn { bottom: calc(72px + env(safe-area-inset-bottom)); font-size: 14px; } }
+#mzSpec .mz-sb { position: absolute; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: grid; justify-items: center; gap: 9px; width: max-content; max-width: calc(100% - 24px); }   /* 2026-12-24 사용자: 탈출 · 잡힌 사람에게 나가기 버튼 */
+#mzSpec .mz-sn { padding: 7px 16px; border-radius: 999px; background: rgba(20,22,32,.86); color: #fff; font-weight: 800; font-size: 15px; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; } #mzSpec .mz-sn em { font-style: normal; color: #ffd35a; margin-left: 5px; }
+#mzSpec .mz-out-b { pointer-events: auto; display: grid; justify-items: center; gap: 2px; min-height: 52px; padding: 8px 26px; border-radius: 15px; border: 2.5px solid #1f2a3a; background: #fff; color: #1f2a3a; cursor: pointer; box-shadow: 0 4px 0 #1f2a3a; font-family: inherit; touch-action: manipulation; } #mzSpec .mz-out-b b { font-size: 17px; font-weight: 900; } #mzSpec .mz-out-b small { font-size: 12px; font-weight: 700; color: #6b6255; } #mzSpec .mz-out-b:active { transform: translateY(3px); box-shadow: 0 1px 0 #1f2a3a; }
+@media (max-width: 760px) { #mzSpec .mz-sb { bottom: calc(66px + env(safe-area-inset-bottom)); } #mzSpec .mz-sn { font-size: 14px; } }
+@media (max-height: 480px) { body.mazing #raidBox { top: auto; bottom: 10px; } }   /* 가로 휴대폰: 가운데 글자 자리를 비우려고 왼쪽 아래로 */
+@media (min-width: 761px) { body.mazing #actPad { bottom: 74px !important; } }   /* 가로 휴대폰 · 태블릿: 채팅 버튼 위로 */
+@media (max-width: 760px) { #mzSpec .mz-out-b b { font-size: 15.5px; } #mzSpec .mz-out-b small { font-size: 11.5px; } #mzSpec .mz-out-b { padding: 7px 20px; min-height: 48px; } #mzSpec .mz-sp { width: 54px; height: 76px; } }
+@media (max-height: 480px) { #mzSpec .mz-sb { bottom: calc(10px + env(safe-area-inset-bottom)); gap: 6px; } #mzSpec .mz-out-b { min-height: 44px; padding: 5px 20px; } #mzSpec .mz-out-b b { font-size: 15px; } #mzSpec .mz-out-b small { font-size: 11px; } #mzSpec .mz-sp { height: 72px; width: 54px; } }
 .mz-got { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 4px 0; }
 .mz-g { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px 4px 5px; border: 1.5px solid #e2d6b8; border-radius: 10px; background: #fffaf0; font-size: 12.5px; }
 .mz-g .mz-li, .mz-g img.mz-li { width: 26px; height: 26px; object-fit: contain; display: inline-grid; place-items: center; font-size: 18px; }
@@ -11591,15 +11598,15 @@ function mzMsg(m) {
   if (m.t === 'die') {
     const who = m.id === me.uid ? me : RD.ps.get(m.id); if (who) { mzBurst(who.x, who.y - 20, ['#ff6b4a', '#ffd166', '#5a5a64', '#fff'], 46, 300); }
     if (m.pile) RD.piles.set(m.pile[0], { x: m.pile[1], y: m.pile[2], n: m.pile[3] });
-    if (m.id === me.uid) { RD.st = 'dead'; RD.air = null; me.jz = 0; RD.bag = []; RD.sh = 0; RD.shake = 14; RD.flash = .6; sfx('hurt'); toast(`💥 ${mzMob().n}에게 잡혔어요! 가진 보상은 그 자리에 떨어졌어요 · 이제 관전해요`); mzWatchNext(1); }
+    if (m.id === me.uid) { RD.st = 'dead'; RD.air = null; me.jz = 0; RD.bag = []; RD.sh = 0; RD.shake = 14; RD.flash = .6; sfx('hurt'); mzWatchNext(1); }
     else { const o = RD.ps.get(m.id); if (o) o.st = 'dead'; if (RD.watch === m.id) mzWatchNext(1); }
-    mzLog(`💥 ${mzName(m.id)} ${mzMob().n}에게 잡혔어요${m.pile ? ` · 보상 ${m.pile[3]}개 떨어짐` : ''}`, 'hot');
+    mzLog(m.id === me.uid ? `💥 잡혔어요!${m.pile ? ` 보상 ${m.pile[3]}개를 떨어뜨렸어요` : ''}` : `💥 ${mzName(m.id)} ${mzMob().n}에게 잡혔어요${m.pile ? ` · 보상 ${m.pile[3]}개 떨어짐` : ''}`, 'hot');
   }
   if (m.t === 'exit') { RD.xup = 1; if (m.x != null) { RD.found = 1; RD.exit = { x: m.x, y: m.y }; } sfx('alarm'); mzLog('🚪 탈출구가 나타났어요! 빨간 화살표를 따라가요', 'gold'); }   // 2026-12-24 사용자: 생기는 순간 모두에게 화살표
   if (m.t === 'esc') {
-    if (m.id === me.uid) { RD.st = 'esc'; sfx('win'); emote(me, '🎉'); toast(`🏃 탈출 성공! 보상 ${m.b}개 · 이제 관전해요`); mzWatchNext(1); }
+    if (m.id === me.uid) { RD.st = 'esc'; sfx('win'); emote(me, '🎉'); mzWatchNext(1); }
     else { const o = RD.ps.get(m.id); if (o) o.st = 'esc'; if (RD.watch === m.id) mzWatchNext(1); }
-    mzLog(`🏃 ${mzName(m.id)} 탈출했어요! 보상 ${m.b}개 · ${mzMob().s} 더 빨라져요`, 'gold');
+    mzLog(m.id === me.uid ? `🏃 탈출 성공! 보상 ${m.b}개를 챙겼어요` : `🏃 ${mzName(m.id)} 탈출했어요! 보상 ${m.b}개 · ${mzMob().s} 더 빨라져요`, 'gold');
   }
   if (m.t === 'end') mzEnd();
   mzHud();
@@ -11617,9 +11624,9 @@ function mzWatchNext(d) {
 function mzSpecUi() {
   let el = document.getElementById('mzSpec');
   if (!RD?.mz || !RD.st || RD.ended) { el?.remove(); return; }
-  if (!el) { el = document.createElement('div'); el.id = 'mzSpec'; el.innerHTML = `<button type="button" class="mz-sp l" data-d="-1" aria-label="이전 사람 관전">◀<small>이전</small></button><button type="button" class="mz-sp r" data-d="1" aria-label="다음 사람 관전">▶<small>다음</small></button><div class="mz-sn"></div>`; el.addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (b) { mzWatchNext(+b.dataset.d); sfx('click'); } }); document.body.append(el); }
+  if (!el) { el = document.createElement('div'); el.id = 'mzSpec'; el.innerHTML = `<button type="button" class="mz-sp l" data-d="-1" aria-label="이전 사람 관전">◀<small>이전</small></button><button type="button" class="mz-sp r" data-d="1" aria-label="다음 사람 관전">▶<small>다음</small></button><div class="mz-sb"><div class="mz-sn"></div><button type="button" class="mz-out-b"><b>🚪 나가기</b><small>보상은 미로가 끝나면 저절로 받아요</small></button></div>`; iconize(el); el.addEventListener('click', e => { if (e.target.closest('.mz-out-b')) { sfx('click'); return mzLeave(); } const b = e.target.closest('[data-d]'); if (b) { mzWatchNext(+b.dataset.d); sfx('click'); } }); document.body.append(el); }
   const m = map.getBoundingClientRect(); el.style.left = m.left + 'px'; el.style.width = m.width + 'px';   // 2026-12-24 PC에서 캐릭터창 위가 아니라 게임 화면 양옆에
-  const L = mzAlive(), i = L.findIndex(o => o.id === RD.watch), t = i >= 0 ? `👀 ${esc(L[i].name)} 관전 중 <em>${i + 1} / ${L.length}</em>` : '살아 있는 사람이 없어요'; el.classList.toggle('one', L.length < 2);
+  const L = mzAlive(), i = L.findIndex(o => o.id === RD.watch), t = i >= 0 ? `👀 ${esc(L[i].name)} 관전 중 <em>${i + 1} / ${L.length}</em>` : '남은 사람이 없어요'; el.classList.toggle('one', L.length < 2);
   const n = el.querySelector('.mz-sn'); if (n.dataset.t !== t) { n.dataset.t = t; n.innerHTML = t; iconize(n); }
 }
 addEventListener('keydown', e => { if (!RD?.mz || !RD.st || RD.ended || !modal.hidden || e.repeat || e.target.matches?.('input, textarea')) return; const d = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0; if (d) { mzWatchNext(d); sfx('click'); } });   // PC: ← → 키로도
@@ -11679,6 +11686,12 @@ function mzLog(html, cls = '') {
   document.getElementById('mzLog')?.remove(); const e = document.createElement('div'); e.id = 'mzLog'; e.className = cls; e.setAttribute('role', 'status'); e.innerHTML = html; if (RD?.logY) { e.style.left = RD.logX + 'px'; e.style.top = RD.logY + 'px'; } document.body.append(e); iconize(e); setTimeout(() => e.remove(), 6000);
 }
 const mzSec = () => Math.max(0, (srvNow() - mzGo()) / 1000), mzGkTxt = () => +mzGk(RD.esc, mzSec()).toFixed(2);
+// 가운데 위 글자 자리: 위쪽 칩 · 왼쪽 상자와 겹칠 때만 그 아래로 (2026-12-24 사용자: 한번 싹 정리)
+function mzTop() {
+  const m = map.getBoundingClientRect(), cx = m.left + m.width / 2, hw = (RD.tw || 300) / 2 + 10, h = PHONE || H < 480 ? 66 : 92; let y = 8;
+  for (const el of document.querySelectorAll('.hud > *, #raidBox, .rcol > *')) { const b = el.getBoundingClientRect(); if (!b.width || !b.height || b.right < cx - hw || b.left > cx + hw || b.top - m.top > H * .4 || b.top - m.top > y + h) continue; y = Math.max(y, b.bottom - m.top + 6); }
+  RD.ty = y + (PHONE || H < 480 ? 13 : 20);
+}
 function mzHud() {
   if (!RD?.mz) return;
   { const l = Math.ceil(mzJumpCd()), b = $('#apJump'), live = !RD.st && !RD.ended; document.body.classList.toggle('mz-out', !live); if (b.dataset.cd !== String(l || '')) b.dataset.cd = l || '';
@@ -11686,7 +11699,7 @@ function mzHud() {
   const t = srvNow(), left = RD.ch.filter(c => !c.o).length, tl = Math.max(0, Math.ceil((RD.endAt - t) / 1000));
   $('#raidHp').style.width = `${(Math.max(0, Math.min(1, (RD.endAt - t) / (MAZE.time * 1000))) * 100).toFixed(1)}%`;
   $('#raidHpT').textContent = t < mzGo() ? `${Math.ceil((mzGo() - t) / 1000)}초 뒤 출발` : `⏱ ${Math.floor(tl / 60)}:${String(tl % 60).padStart(2, '0')} · 📦 남은 상자 ${left}개`;
-  $('#raidN').textContent = `${RD.ps.size + 1}명 · 탈출 ${RD.esc}`;
+  $('#raidN').textContent = `${RD.ps.size + 1}명 · 탈출 ${RD.esc} · 🎒 ${RD.bag.length}${RD.sh ? ' · 🛡️' : ''}`; mzTop();
   $('#raidMsg').textContent = RD.st === 'esc' ? '🏃 탈출 성공! 관전 중' : RD.st === 'dead' ? '💥 잡혔어요 · 관전 중' : `🎒 보상 ${RD.bag.length}개${RD.sh ? ' · 🛡️ 방어막' : ''}${RD.kill ? ` · ${mzMob().i} ${RD.kill}` : ''} · ${mzMob().n} ×${mzGkTxt()}`;
 }
 // ── 그림 ──
@@ -11799,10 +11812,12 @@ function mzRender(now) {
     if (L > T * 2) { const a = Math.atan2(ey, ex), pr = 66 + Math.max(0, -Math.sin(a)) * 46 + Math.sin(now / 180) * 5;   /* 위쪽이면 이름표 너머로 */ ctx.save(); ctx.translate(F.x + Math.cos(a) * pr, F.y - 18 + Math.sin(a) * pr); ctx.rotate(a); ctx.fillStyle = '#ff3b30'; ctx.strokeStyle = '#2a0606'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(16, 0); ctx.lineTo(-8, -11); ctx.lineTo(-3, 0); ctx.lineTo(-8, 11); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.restore(); } }
   // 위: 남은 보물 상자 · 시간
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-  { const left = RD.ch.filter(c => !c.o).length, tl = Math.max(0, Math.ceil((RD.endAt - srvNow()) / 1000)), ty = Math.max(PHONE ? 118 : 34, ($('#raidBox')?.getBoundingClientRect().bottom || 0) + 22); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.font = `900 ${PHONE ? 22 : 30}px "IBM Plex Sans KR", sans-serif`; ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(10,10,16,.9)'; const s = `${RD.xm ? '🎁 남은 선물 상자' : '📦 남은 보물 상자'} ${left}개`; ctx.strokeText(s, W / 2, ty); ctx.fillStyle = '#ffd166'; fillTextIco(ctx, s, W / 2, ty);
-    if (srvNow() >= mzGo()) { const xl = Math.max(0, Math.ceil((mzGo() + MAZE.exitSec * 1000 - srvNow()) / 1000)), s2 = `⏱ ${Math.floor(tl / 60)}:${String(tl % 60).padStart(2, '0')} · ${RD.found ? '🚪 탈출구 등장! 화살표를 따라가요' : `🚪 탈출구까지 ${Math.floor(xl / 60)}:${String(xl % 60).padStart(2, '0')} (상자 절반을 열면 바로)`}`, y2 = ty + (PHONE ? 28 : 36); ctx.font = `900 ${PHONE ? 16 : 20}px "IBM Plex Sans KR", sans-serif`; ctx.lineWidth = 5; ctx.strokeText(s2, W / 2, y2); ctx.fillStyle = tl <= 30 ? (tl % 2 ? '#ff6b6b' : '#ffd166') : '#fff'; fillTextIco(ctx, s2, W / 2, y2); }
-    { const m = map.getBoundingClientRect(), x = Math.round(m.left + m.width / 2), y = Math.round(m.top + ty + (PHONE ? 44 : 56)); if (RD.logX !== x || RD.logY !== y) { RD.logX = x; RD.logY = y; const e = document.getElementById('mzLog'); if (e) { e.style.left = x + 'px'; e.style.top = y + 'px'; } } } }
+  { const left = RD.ch.filter(c => !c.o).length, tl = Math.max(0, Math.ceil((RD.endAt - srvNow()) / 1000)), ty = RD.ty || 118, sm = PHONE || H < 480, mxw = W - 16, xl = Math.max(0, Math.ceil((mzGo() + MAZE.exitSec * 1000 - srvNow()) / 1000));
+    const txt = (s, y, size, col, lw) => { let f = size; ctx.font = `900 ${f}px "IBM Plex Sans KR", sans-serif`; let w = ctx.measureText(s).width; if (w > mxw) { f = Math.floor(f * mxw / w); ctx.font = `900 ${f}px "IBM Plex Sans KR", sans-serif`; w = mxw; } ctx.lineWidth = lw; ctx.strokeStyle = 'rgba(10,10,16,.9)'; ctx.strokeText(s, W / 2, y); ctx.fillStyle = col; fillTextIco(ctx, s, W / 2, y); return w; };
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const w1 = txt(`⏱ ${Math.floor(tl / 60)}:${String(tl % 60).padStart(2, '0')} · ${RD.xm ? '🎁 남은 선물 상자' : '📦 남은 보물 상자'} ${left}개`, ty, sm ? (W < 380 ? 16.5 : 18) : 27, tl <= 30 ? (tl % 2 ? '#ff6b6b' : '#ffd166') : '#ffd166', 6);
+    const w2 = srvNow() >= mzGo() ? txt(RD.found ? (RD.st ? '🚪 탈출구가 나타났어요' : '🚪 탈출구 등장! 빨간 화살표를 따라가요') : `🚪 탈출구까지 ${Math.floor(xl / 60)}:${String(xl % 60).padStart(2, '0')} (상자 절반을 열면 바로)`, ty + (sm ? 23 : 34), sm ? (W < 380 ? 12.5 : 13.5) : 19, '#fff', 5) : 0; RD.tw = Math.max(w1, w2);
+    { const m = map.getBoundingClientRect(), x = Math.round(m.left + m.width / 2), y = Math.round(m.top + ty + (sm ? 37 : 54)); if (RD.logX !== x || RD.logY !== y) { RD.logX = x; RD.logY = y; const e = document.getElementById('mzLog'); if (e) { e.style.left = x + 'px'; e.style.top = y + 'px'; } } } }
   if (RD.flash > 0) { ctx.fillStyle = `rgba(255,60,40,${RD.flash * .8})`; ctx.fillRect(0, 0, W, H); }
 }
 function mzShield(o, now) {
