@@ -11469,6 +11469,9 @@ function mzConnect() {
 }
 const mzSend = o => { if (RD?.hi && RD.ws?.readyState === 1) RD.ws.send(JSON.stringify(o)); };
 const mzFloat = (x, y, text, color, size = 16) => RD.floats.push({ x, y, text, color, size, t: 0 });
+// 2026-12-24 사용자: 상자에서 얻은 것 이름 왼쪽에 그림도 (결과 창의 mzLootIco와 같은 그림)
+const MZP = new Map();
+const mzPic = L => { const u = /src="([^"]+)"/.exec(mzLootIco(L))?.[1]; if (!u) return null; let im = MZP.get(u); if (!im) { im = new Image(); im.src = u; MZP.set(u, im); } return im; };
 const mzBurst = (x, y, c, n, sp = 180) => { for (let i = 0; i < n && RD.parts.length < 400; i++) { const a = Math.random() * 6.283, v = sp * (.3 + Math.random() * .7); RD.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, c: Array.isArray(c) ? c[i % c.length] : c, s: 2 + Math.random() * 3, t: 0, life: .5 + Math.random() * .5 }); } };
 const mzName = id => (id === me.uid ? '내가' : `${esc(RD.ps.get(id)?.name || '누군가')}님이`);
 function mzMsg(m) {
@@ -11497,7 +11500,7 @@ function mzMsg(m) {
   if (m.t === 'o') {   // 상자 열림
     const C = RD.ch[m.i]; if (C) { C.o = 1; mzBurst(C.x * MAZE.T + MAZE.T / 2, C.y * MAZE.T + MAZE.T / 2, ['#ffd166', '#fff3b0', '#ffb347'], 26); }
     delete RD.opening[m.i];
-    if (m.id === me.uid) { if (m.L.k === 'sh') { RD.sh = 1; sfx('levelup'); mzFloat(me.x, me.y - 70, '🛡️ 방어막!', '#8fd3ff', 22); } else { RD.bag.push(m.L); sfx('coin'); mzFloat(me.x, me.y - 70, `📦 ${mzLootTxt(m.L)}`, '#ffd166', 18); } }
+    if (m.id === me.uid) { if (m.L.k === 'sh') { RD.sh = 1; sfx('levelup'); mzFloat(me.x, me.y - 70, '🛡️ 방어막!', '#8fd3ff', 22); } else { RD.bag.push(m.L); sfx('coin'); { const im = mzPic(m.L); mzFloat(me.x, me.y - 104, im ? mzLootTxt(m.L) : `🎁 ${mzLootTxt(m.L)}`, '#ffd166', 18); RD.floats[RD.floats.length - 1].im = im; } } }
     else sfx('pop');
     if (m.g) { sfx('hurt'); toast(`${mzMob().i} ${mzName(m.id)} 상자를 열었어요 · ${RD.xm ? '광기의 루돌프가 풀려났어요' : '골렘이 깨어났어요'}! (남은 상자 ${m.left}개)`); }
   }
@@ -11696,7 +11699,9 @@ function mzRender(now) {
   for (const o of people) nameTag(o, now);
   if (!RD.st) nameTag(me, now);
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  for (const f of RD.floats) { ctx.globalAlpha = Math.min(1, (1.6 - f.t) * 2.5) * DMA(); ctx.font = `900 ${f.size}px "IBM Plex Sans KR", sans-serif`; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(20,20,30,.9)'; const y = f.y - f.t * 26; ctx.strokeText(f.text, f.x, y); ctx.fillStyle = f.color; fillTextIco(ctx, f.text, f.x, y); }
+  for (const f of RD.floats) { ctx.globalAlpha = Math.min(1, (1.6 - f.t) * 2.5) * DMA(); ctx.font = `900 ${f.size}px "IBM Plex Sans KR", sans-serif`; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(20,20,30,.9)'; const y = f.y - f.t * 26; let x = f.x;
+    if (f.im) { const S = 32, w = ctx.measureText(f.text).width, ix = f.x - (w + S + 6) / 2 + S / 2; x = ix + S / 2 + 6 + w / 2; ctx.fillStyle = 'rgba(20,20,30,.72)'; ctx.beginPath(); ctx.arc(ix, y, S / 2 + 3, 0, 7); ctx.fill(); if (f.im.complete && f.im.naturalWidth) { const k = S / Math.max(f.im.naturalWidth, f.im.naturalHeight), iw = f.im.naturalWidth * k, ih = f.im.naturalHeight * k; ctx.drawImage(f.im, ix - iw / 2, y - ih / 2, iw, ih); } }
+    ctx.strokeText(f.text, x, y); ctx.fillStyle = f.color; fillTextIco(ctx, f.text, x, y); }
   ctx.globalAlpha = 1;
   // 탈출구 방향 (생기는 순간부터 모두에게): 보는 사람 둘레에 빨간 화살표
   if (RD.found && RD.exit) { const F = RD.st ? RD.ps.get(RD.watch) || me : me, ex = RD.exit.x * T + T / 2 - F.x, ey = RD.exit.y * T + T / 2 - F.y, L = Math.hypot(ex, ey);
