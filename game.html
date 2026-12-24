@@ -214,6 +214,11 @@ body.hunting .gather-board { display: none !important; }
   .bs.skx > .bs-tabs { display: flex !important; overflow-x: auto; scrollbar-width: none; } .bs.skx > .bs-tabs::-webkit-scrollbar { display: none; } .bs.skx > .bs-tabs button { flex: 0 0 auto; padding: 4px 12px; min-height: 40px; }
   .bs.skx > .bs-body { margin-right: -9px; padding-right: 9px; }
 }
+/* 2026-12-24 가방 → 스킨 탭의 내 캐릭터 (skb) */
+.skb { height: 100%; min-height: 0; display: grid; gap: 8px; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); } .skb > .skx-st { grid-area: auto; } .skb > .gb-wrap { height: auto !important; min-width: 0; } .skn-opt.tryon { border-color: #2f80ed !important; box-shadow: inset 0 0 0 2px #2f80ed; } .skn-opt.tryon.lock .skn-im { opacity: 1; filter: none; }
+@media (min-width: 761px) { .skb { grid-template: minmax(0, 1fr) / 290px minmax(0, 1fr); gap: 14px; } }
+@media (max-width: 760px) { .skb-st { height: clamp(132px, 21vh, 190px); } .skb > .gb-wrap { margin-right: -7px; padding-right: 9px; box-sizing: border-box; } }   /* 스크롤바는 창 여백에 (카드 · 글자와 안 겹치게) */
+@media (max-height: 520px) and (min-width: 600px) { .skb > .gb-wrap { padding-right: 12px !important; } .skb { grid-template: minmax(0, 1fr) / 216px minmax(0, 1fr); gap: 10px; } .skb-st { height: auto; } }
 @media (max-height: 520px) and (min-width: 600px) {   /* 가로 휴대폰 */
   .sheet:has(> .bs.skx) { height: calc(100% - 8px); padding: 8px 12px; } .bs.skx { gap: 6px 12px; grid-template: "s h" auto "s t" auto "s b" minmax(0, 1fr) / 236px minmax(0, 1fr); } .bs.skx > .bs-head { min-height: 38px; } .bs.skx .bs-ic { display: none; } .bs.skx > .bs-head { grid-template-columns: minmax(0, 1fr); } .bs.skx .bs-head .bs-description { display: none !important; }
   .skx-st { flex-direction: column; height: auto; } .skx-v { flex: 1; } .skx-in { flex: none; border-left: 0; border-top: 1.5px solid var(--line); padding: 7px 9px; gap: 3px; } .skx-ac .btn { min-height: 38px; font-size: 13px; padding: 4px 8px; } .bs.skx > .bs-tabs { display: flex !important; overflow-x: auto; scrollbar-width: none; } .bs.skx > .bs-tabs button { flex: 1 0 auto; min-height: 36px; padding: 2px 9px; }
@@ -21309,8 +21314,8 @@ async function setWear(id) {
   toast(`👕 ${s.nm} 세트를 입었어요 (${s.got}/${s.keys.length}부위)`);
 }
 $('#setWearBtn').addEventListener('click', setWearSheet);
-async function skpUse(i) {
-  const l = skpOf().s[i]?.l; if (!l) return;
+async function skpUse(i, l0) {   // l0: 프리셋 대신 이 모습으로 (가방 스킨 탭의 '처음 모습으로', i = -1)
+  const l = l0 || skpOf().s[i]?.l; if (!l) return;
   const own = k => me.hats.includes(k), miss = [];   // 지금 가지고 있지 않은 스킨은 빼고 바꿈
   me.face = FACES.includes(l.face) ? l.face : me.face; me.body = BODIES.includes(l.body) ? l.body : me.body;
   if (hairOk(me.hats, l.hair)) me.hair = l.hair; if (HAIR_COLORS.includes(l.hairC)) me.hairC = l.hairC; me.hatHair = l.hatHair !== false;
@@ -21318,7 +21323,7 @@ async function skpUse(i) {
   if (!l.eyes || l.eyes === 'dot' || own('eye:' + l.eyes)) me.eyes = l.eyes || 'dot'; else miss.push('눈');
   if (!l.suit || own('suit:' + l.suit)) me.suit = l.suit || ''; else miss.push('의상');
   const w = {}; for (const t of ['sword', 'bow', 'staff']) { const v = l.wsk?.[t] || ''; if (!v || own(`wsk:${t}:${v}`)) w[t] = v; else { w[t] = me.wsk?.[t] || ''; miss.push('무기 스킨'); } } me.wsk = w;
-  SKP.sel = i; ARROWS.forEach(f => f()); skinSig = ''; syncMe(); renderSkins();
+  if (i >= 0) SKP.sel = i; ARROWS.forEach(f => f()); skinSig = ''; syncMe(); renderSkins();
   // 겉모습은 바로 서버에 저장 (saveLook처럼 0.7초 기다리면 그 사이 다른 응답이 예전 모습으로 되돌림)
   clearTimeout(lookT); const look = { face: me.face, body: me.body, eyes: me.eyes, hat: me.hat, hair: me.hair, hairC: me.hairC, hatHair: me.hatHair !== false, suit: me.suit || '', wsk: me.wsk || {} };
   try { await api('/api/character', look); } catch (x) { return toastErr(x); }
@@ -21327,7 +21332,7 @@ async function skpUse(i) {
     if (g !== (cur.g || '') || bd !== (cur.b || '') || (A.c !== undefined && A.c !== cur.c)) await act('/api/acc/set', { g, b: bd, ...(A.c !== undefined ? { c: A.c } : {}) }); }
   const au = l.aura ?? ''; if (au !== (LIFE()?.aura ?? '') && (!au || auraOk(me.hats, au))) { const j = await act('/api/aura', { k: au }); if (j) { Object.assign(me, look); lookChanged(); } }   /* 2026-11-23 세트 이펙트도 다른 사람에게 바로 알림 */
   skinSig = ''; ARROWS.forEach(f => f()); syncMe(); renderSkins(); lookChanged();
-  toast(`👗 ${skpOf().s[i]?.n || `스킨 ${i + 1}`}(으)로 바꿨어요${miss.length ? ` · 지금 없는 ${[...new Set(miss)].join('·')}은(는) 그대로` : ''}`);
+  toast(l0 ? '↩ 처음 모습으로 돌아왔어요' : `👗 ${skpOf().s[i]?.n || `스킨 ${i + 1}`}(으)로 바꿨어요${miss.length ? ` · 지금 없는 ${[...new Set(miss)].join('·')}은(는) 그대로` : ''}`);
 }
 // 💾·✏️ = 어느 칸인지 고르는 창 (2026-11-23 사용자)
 function skpPick(title, desc, onPick) {
@@ -21897,7 +21902,7 @@ function skPickView(key, P) {
   const L = P.opts(), ownN = L.filter(o => !o.lock).length;
   return `<div class="skn skn-pv"><div class="skn-ph"><button type="button" class="skn-back" data-x="skback">‹ 스킨</button><b>${P.i} ${P.n}</b><small>${ownN}개</small></div>${P.extra || ''}
     <div class="skn-grid skn-opts">${L.map(o => { const on = String(o.id) === String(P.cur);
-      return `<button type="button" class="skn-opt${on ? ' on' : ''}${o.lock ? ' lock' : ''}" data-x="skpk:${o.id}"${o.sw ? ` style="--sw:${o.sw}"` : ''}><span class="skn-im">${o.art}</span><b>${esc(o.n)}</b>${on ? '<i class="skn-ck">✓</i>' : ''}${o.sub ? `<small>${o.sub}</small>` : ''}</button>`; }).join('')}</div>
+      return `<button type="button" class="skn-opt${on ? ' on' : ''}${o.lock ? ' lock' : ''}${SKB.tr?.k === key && String(SKB.tr.id) === String(o.id) ? ' tryon' : ''}" data-x="skpk:${o.id}"${o.sw ? ` style="--sw:${o.sw}"` : ''}><span class="skn-im">${o.art}</span><b>${esc(o.n)}</b>${on ? '<i class="skn-ck">✓</i>' : ''}${o.sub ? `<small>${o.sub}</small>` : ''}</button>`; }).join('')}</div>
     ${L.length <= 1 && !P.lsk ? '<p class="cf-hint">아직 가진 스킨이 없어요 · 스킨샵에서 살 수 있어요</p>' : ''}</div>`;
 }
 function skSetView(k) {
@@ -21913,14 +21918,58 @@ function skSetView(k) {
 }
 const own2 = k => (me.hats || []).includes(k);
 function skpLook2() { return { ...skpLook(), lsk: Object.fromEntries(LSK_PARTS.map(([p]) => [p, lskOn(me, p) || ''])) }; }
+// 2026-12-24 사용자: 가방 → 스킨에서도 내 캐릭터를 보면서 고르기 (스킨샵과 같은 모양 .skx-st). 가진 것은 누르면 바로 갈아입고 여기서 보임 · 없는 것(🔒 세트 이펙트 · 생활 도구)은 입어 보기만
+//   SKB.tr = 입어 보는 없는 것 { k 부위, id } · snap = 가방을 열었을 때 모습 (↩ 처음 모습으로) · nh = 모자 빼고 보기
+const SKB = { tr: null, snap: null, dir: 1, nh: false, tok: 0, sc: null, fy: 0 };
+const skbSnap = () => ({ ...skpLook2(), aura: raidFxOf(me) || '' }), skbDiff = () => !!SKB.snap && JSON.stringify([skpNorm(SKB.snap), SKB.snap.lsk, SKB.snap.acc?.c]) !== JSON.stringify((n => [skpNorm(n), n.lsk, n.acc?.c])(skbSnap()));
+function skbStage() {
+  const key = SKN.part, P = key && key !== 'set' && key !== 'lset' ? skPart(key) : null, T = SKB.tr && SKB.tr.k === key ? P?.opts().find(o => String(o.id) === String(SKB.tr.id)) : null;
+  const cur = P && P.opts().find(o => String(o.id) === String(P.cur)), undo = skbDiff() ? '<button type="button" class="btn" data-x="skb:undo">↩ 처음 모습으로</button>' : '', aura = key === 'aura';
+  const info = T ? `<b class="nm">${esc(T.n)}</b><span class="hint">${aura ? `🔒 세트 스킨을 ${AURA_NEED}개 모으면 써요 (지금 ${auraGot(me.hats, T.id)}개)` : '🔒 아직 없는 스킨이에요. 미리 보는 중!'}</span><div class="skx-ac">${aura ? '' : '<button type="button" class="btn main" data-x="skb:get">🧩 교환하기</button>'}<button type="button" class="btn" data-x="skb:off">그만 보기</button></div>`
+    : P ? `<b class="nm">${esc(cur?.n || '없음')}</b><span class="hint">지금 ${P.n} · 누르면 <b>바로 갈아입어요</b></span><div class="skx-ac">${undo}</div>`
+      : `<b class="nm">내 모습</b><span class="hint">${key ? '세트를 누르면 <b>바로 갈아입어요</b>' : '부위를 골라 <b>바로 갈아입어 보세요</b>'}</span><div class="skx-ac">${undo}</div>`;
+  return `<section class="skx-st skb-st"><div class="skx-v"><canvas aria-label="내 캐릭터 미리보기"></canvas><button type="button" class="skx-vb fl" data-x="skb:flip" aria-label="돌리기">↔<i> 돌리기</i></button>${me.hat && me.hat !== 'none' && me.hat !== 'clear' && key !== 'hat' ? `<button type="button" class="skx-vb nh" data-x="skb:nh" aria-pressed="${SKB.nh}">모자 빼고</button>` : ''}</div><div class="skx-in">${info}</div></section>`;
+}
+function skbLook(t) {
+  const key = SKN.part, tr = SKB.tr && SKB.tr.k === key ? SKB.tr.id : null, w = key.startsWith('wsk:') ? key.slice(4) : '', tool = key.startsWith('lsk:') ? key.slice(4) : '';
+  const c = { ...me, acc: { ...(LIFE()?.acc || {}) }, aura: raidFxOf(me) || '', path: [], moving: false, swing: 0, hurt: 0, sit: -1, gsit: 0, emo: null, emoEyes: null, dance: 0, say: null, bubble: null, brag: null, fz: null, chs: null, tool: null, toolBusy: 0, toolAt: 0, jz: 0, still: false, lie: 0, dir: SKB.dir };
+  if (key === 'aura' && tr != null) c.aura = tr;
+  if (w) { c.cls = w; if (!me.equip?.[w]) c.equip = { ...(me.equip || {}), [w]: { slot: w, st: 1, g: 'normal' } }; }
+  if (['eye', 'glass', 'beard', 'beardC', 'hair', 'hairC', 'face'].includes(key) || tool === 'chair' || tool === 'bobber') { const k = c.cls || 'sword'; c.equip = { ...(c.equip || {}), [k]: null }; c.wsk = { ...(c.wsk || {}), [k]: '' }; }   // 얼굴을 볼 땐 무기가 가리지 않게
+  if (tool) { if (tr != null) c.lsk = { ...(c.lsk || {}), [tool]: tr }; if (tool === 'chair') c.gsit = 1; else if (tool !== 'bobber') { c.tool = tool; c.toolW = .5 + .5 * Math.sin(t * 2.6); } }
+  if (SKB.nh && key !== 'hat') c.hat = 'clear';
+  return c;
+}
+function skbDraw(el) {
+  const cv = el.querySelector('.skb-st canvas'); if (!cv) return; const tok = ++SKB.tok, g = cv.getContext('2d'); let last = 0;
+  const draw = t => {
+    if (tok !== SKB.tok || !cv.isConnected) return; requestAnimationFrame(draw); if (t - last < 30) return; const dt = last ? Math.min(.1, (t - last) / 1000) : .033; last = t;
+    const d = Math.min(devicePixelRatio || 1, 2), w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
+    const key = SKN.part, fit = (y, x) => Math.min(h / y, w / x); let sc, fy;   // 부위마다 알맞은 크기: 얼굴은 크게 · 이펙트와 도구는 넓게
+    if (['eye', 'glass', 'beard', 'beardC', 'face'].includes(key)) { sc = fit(50, 44); fy = h * .53 + 31 * sc; } else if (key === 'aura' || key === 'set') { sc = fit(112, 108); fy = h * .86; } else if (key.startsWith('lsk:') || key.startsWith('wsk:') || key === 'lset') { sc = fit(96, 96); fy = h * .86; } else { sc = fit(88, 72); fy = h * .9; }
+    if (SKB.sc == null || SKB.w !== w || SKB.h !== h) { SKB.sc = sc; SKB.fy = fy; SKB.w = w; SKB.h = h; } else { const k = Math.min(1, dt * 9); SKB.sc += (sc - SKB.sc) * k; SKB.fy += (fy - SKB.fy) * k; }
+    g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h); g.translate(w / 2, SKB.fy); g.scale(SKB.sc, SKB.sc);
+    const c = skbLook(t / 1000), h0 = HT; HT = null; try { drawChar(g, 0, 0, c, t / 1000, 1); } finally { HT = h0; }   // 사냥 중에 가방을 열어도 도구 · 의자가 보이게
+    if (key === 'lsk:bobber') { const im = lskArt(lskId(c, 'bobber'), 'bobber'); if (im) { const bh = 24, bw = bh * im.naturalWidth / im.naturalHeight; inkImage(g, im, 24 - bw / 2, -30 + Math.sin(t / 420) * 2, bw, bh, 1.6); } }
+  }; requestAnimationFrame(draw);
+}
+async function skbAct(v) {
+  const back = () => gearBag('skin', true);
+  if (v === 'flip') { SKB.dir = -SKB.dir; return; }
+  if (v === 'nh') { SKB.nh = !SKB.nh; return back(); }
+  if (v === 'off') { SKB.tr = null; return back(); }
+  if (v === 'get') { const T = SKB.tr; if (!T) return; SKB.tr = null; await lskTap(`${T.k}:${T.id}`); return back(); }
+  if (v === 'undo') { const l = SKB.snap; if (!l) return; SKB.tr = null; await skpUse(-1, l); if (JSON.stringify(l.lsk) !== JSON.stringify(skpLook2().lsk)) { const j = await act('/api/lskin/apply', { w: l.lsk }); if (j) netSend({ t: 'look' }); } return back(); }
+}
 async function skAct(x) {
+  if (x.startsWith('skb:')) return skbAct(x.slice(4));
   const back = () => gearBag('skin', true), [a, v] = [x.slice(0, x.indexOf(':') < 0 ? x.length : x.indexOf(':')), x.includes(':') ? x.slice(x.indexOf(':') + 1) : ''];
-  if (a === 'skp') { SKN.part = v; return gearBag('skin', true, 1); }
-  if (x === 'skback') { SKN.part = ''; return gearBag('skin', true, 1); }
+  if (a === 'skp') { SKN.part = v; SKB.tr = null; SKB.nh = v === 'hair' || v === 'hairC'; return gearBag('skin', true, 1); }
+  if (x === 'skback') { SKN.part = ''; SKB.tr = null; SKB.nh = false; return gearBag('skin', true, 1); }
   if (x === 'skset' || x === 'sklset') { SKN.part = x === 'skset' ? 'set' : 'lset'; return gearBag('skin', true, 1); }
   if (x === 'skfx') { const list = fxText(skinFx(me)).split(' · ').filter(Boolean).map(t => { const m = t.match(/^(.*) (\+.*)$/); return m ? `<li><span>${m[1]}</span><b>${m[2]}</b></li>` : `<li>${t}</li>`; }).join('');
     return openModal(`<h3>✨ 스킨 보유 효과</h3><p class="muted">가지고 있는 스킨 효과를 모두 더한 값이에요 (안 써도 붙어요)</p><ul class="skfx-list">${list || '<li>없음</li>'}</ul><div class="actions"><button type="button" class="btn main" id="fxBack">← 가방으로</button></div>`, el => el.querySelector('#fxBack')?.addEventListener('click', back)); }
-  if (a === 'skpk') { const P = skPart(SKN.part); if (!P || String(v) === String(P.cur)) return; await P.pick(v); skinSig = ''; return back(); }
+  if (a === 'skpk') { const P = skPart(SKN.part); if (!P) return; if (P.opts().find(o => String(o.id) === v)?.lock) { SKB.tr = SKB.tr?.id === v ? null : { k: SKN.part, id: v }; sfx('pop'); return back(); }   /* 없는 것은 입어 보기만 */ if (SKB.tr) { SKB.tr = null; if (String(v) === String(P.cur)) return back(); } if (String(v) === String(P.cur)) return; await P.pick(v); skinSig = ''; return back(); }
   if (a === 'skw') { await setWear(v); return back(); }
   if (a === 'sklw') { const j = await act('/api/lskin/set', { id: v }); if (j?.lskset) { const S = LSKINS.find(q => q.id === v); toast(`👕 ${S?.n || v} 세트로 바꿨어요 (${j.lskset.parts.length}부위)`); netSend({ t: 'look' }); } return back(); }
   if (a === 'spuse') { const i = +v, p = skpOf().s[i]; if (!p?.l) return skpSave2(i); if (skpSame2(p.l)) return toast(`이미 ${p.n || `프리셋 ${i + 1}`} 모습이에요`); await skpUse2(i); return back(); }
@@ -21946,8 +21995,8 @@ function gearBag(sub = BAG.sub, keep, top) {
   if (sub !== BAG.sub) { GBG.sel = ''; GBG.dm = false; GBG.ds.clear(); SKN.part = ''; }
   BAG.top = 'gear'; BAG.sub = sub; reopen = () => gearBag(BAG.sub, true);
   if (sub === 'acc' && !CRS.acc) crLoadAcc().then(() => { if (BAG.top === 'gear' && BAG.sub === 'acc' && !modal.hidden && sheet.querySelector('.bs[data-b="gbag"]')) gearBag('acc', true); }).catch(() => {});
-  let skb = ''; if (sub === 'skin') { SKL.lazy = 1; try { skb = skinBody(); } finally { SKL.lazy = 0; } }
-  const body = sub === 'skin' ? `<div class="gb-wrap skn-wrap">${skb}</div>` : `<div class="gb-wrap">${gpBar(sub)}${sub === 'acc' ? cfAccBody() : gbBody(sub)}</div>`;
+  let skb = ''; if (sub === 'skin') { if (!keep || !SKB.snap) Object.assign(SKB, { snap: skbSnap(), tr: null, dir: 1, nh: false, sc: null }); SKL.lazy = 1; try { skb = skinBody(); } finally { SKL.lazy = 0; } }
+  const body = sub === 'skin' ? `<div class="skb">${skbStage()}<div class="gb-wrap skn-wrap">${skb}</div></div>` : `<div class="gb-wrap">${gpBar(sub)}${sub === 'acc' ? cfAccBody() : gbBody(sub)}</div>`;
   const cnt = k => (k === 'skin' ? '' : k === 'acc' ? (CRS.acc ? (CRS.acc.items || []).filter(x => x.state === 'bag').length : 0) : invList().filter(it => gbSlots(k).includes(it.slot)).length);
   const tabs = GB_SUB.map(([k, t]) => [k, t, '']);   // 2026-12-09 사용자: 탭에 개수는 안 보임
   const sc = keep && !top ? Object.fromEntries([...document.querySelectorAll('#modal .bs[data-b="gbag"] [data-sc]')].map(p => [p.dataset.sc, p.scrollTop])) : {};
@@ -21959,7 +22008,7 @@ function gearBag(sub = BAG.sub, keep, top) {
     el.querySelector('[data-gsort]')?.addEventListener('change', e => { GBG.sort = e.target.value; gearBag(sub, true); });
     el.querySelectorAll('[data-sc]').forEach(p => { if (sc[p.dataset.sc]) p.scrollTop = sc[p.dataset.sc]; });
     if (sub === 'acc') cfInputs(el);
-    if (sub === 'skin' && SKL.q.size) skPump();
+    if (sub === 'skin') { skbDraw(el); if (SKL.q.size) skPump(); }
     el.querySelector('[data-skhh]')?.addEventListener('change', e => { me.hatHair = e.target.checked; syncMe(); saveLook(); lookChanged(); });   // 2026-12-06 모자 고르기: 헤어 보이기
     if (top) { sheet.scrollTop = 0; for (const q of GSC) { const p = el.querySelector(q); if (p) p.scrollTop = 0; } }
     if (ks) { GSC.forEach((q, i) => { const p = el.querySelector(q); if (p && sc2[i]) p.scrollTop = sc2[i]; }); if (sh0) sheet.scrollTop = sh0; }
