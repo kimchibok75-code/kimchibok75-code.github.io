@@ -6214,7 +6214,7 @@ function drawXTree(s, x, y, now) {
   ctx.restore();
 }
 const LSK_REQ = new Set(), lskArt = (id, p) => { const k = `lsk-${id}-${p}`; if (id && !ART[k] && !LSK_REQ.has(k)) { LSK_REQ.add(k); loadArt(k); } return id ? ART[k] : null; };   // 2026-11-25 도구 스킨 그림 (처음 쓸 때 불러옴)
-const loadRaidArt = () => (raidArtP ||= Promise.all(ART_RAID.map(loadArt)).then(() => { raidArtDone = true; }));
+const loadRaidArt = () => (raidArtP ||= Promise.all([...ART_RAID, ...(xmasOn(Date.now()) || xmasOn(Date.now() + 864e5) ? MWX.map(k => 'mwx-' + k) : [])].map(loadArt))   /* 🎅 산타 모자 거울 마녀는 이벤트 때만 받음 (전날부터) */.then(() => { raidArtDone = true; }));
 // 2026-12-11 사용자: PC에서 레이드 들어갈 때 렉 → 모집 중에 그 보스 그림을 미리 풀어 두고(decode), 신청하면 보스를 한 번 보이지 않게 그려
 // 테두리 · 조각 합친 판을 만들어 둠 + 배경 음악도 미리 받음 (예전엔 모두 들어가는 순간 한꺼번에 했음)
 const RAID_ART_PRE = { rdragon: ['raid-bg', 'd-'], ogre: ['ogre-bg', 'og-'], lich: ['lich-bg', 'lk-'], mirror: ['mirror-bg', 'mw-'] };
@@ -13397,7 +13397,7 @@ function drawOgre(x, y, t, windK, club, look, dead) {
   part('body', 0, bob * .6);
   part('larm', 0, bob * .5);
   g.save(); const px = OSHOULDER[0] - OCX, py = OSHOULDER[1] - OFLOOR + bob * .5; g.translate(px, py); g.rotate(lift + hit + sway); g.translate(-px, -py); part('rarm', 0, bob * .5); g.restore();
-  part('head', hx, bob + (dead ? 60 : 0));
+  part('head', hx, bob + (dead ? 60 : 0)); if (bossHatOn()) { const [a, b, c, d] = OPART.head; bossHat(g, 'ogre', a - OCX + hx, b - OFLOOR + bob + (dead ? 60 : 0), c, d); }
   ctx.save(); ctx.translate(x, y);
   ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(-20, -2, 140, 22, 0, 0, 7); ctx.fill();
   if (dead) { ctx.rotate(.05); ctx.filter = 'grayscale(.7) brightness(.65)'; }
@@ -13438,7 +13438,7 @@ function drawLich(x, y, t, cast, nova, dead, lean = 0, pulse = 0) {
   const arm = (n, sh, a) => { g.save(); const ox = sh[0] - LCX, oy = sh[1] - LFLOOR + P.bob; g.translate(ox, oy); g.rotate(a); g.translate(-ox, -oy); part(n, P.bob); g.restore(); };
   // 망토: 위쪽은 붙어 있고 아래로 갈수록 살랑살랑 (기울이기)
   g.save(); const cy = 380 - LFLOOR + P.bob; g.translate(0, cy); g.transform(1, 0, P.sway, 1, 0, 0); g.translate(0, -cy); part('cape', P.bob); g.restore();
-  part('body', P.bob); part('head', P.bob + P.nod);
+  part('body', P.bob); if (!bossHatOn()) part('head', P.bob + P.nod); else { const [a, b, c, d] = LPART.head, im = ART['lk-head'], cut = .36; if (im) g.drawImage(im, 0, im.height * cut, im.width, im.height * (1 - cut), a - LCX, b - LFLOOR + P.bob + P.nod + d * cut, c, d * (1 - cut));   /* 모자 속 왕관은 안 그림 */ bossHat(g, 'lich', a - LCX, b - LFLOOR + P.bob + P.nod, c, d); }
   arm('larm', LSH_L, P.la); arm('rarm', LSH_R, P.ra);   // 팔은 맨 위
   const W2 = p => [x + (p[0] - LCX) * LSC, y + (p[1] - LFLOOR) * LSC];
   const st = lrot(LSTAFF, LSH_R, P.ra); st[1] += P.bob;
@@ -13786,6 +13786,15 @@ function lichArrows() {
 // 레드 드래곤 (2026-11-18 사용자 그림 v2): 사용자가 1182×1024 판에 위치까지 맞춰 그린 조각 5장 (날개·뒷다리·앞발은 왼쪽만 → 오른쪽은 뒤집음)
 // DPART = 판 좌표 [x, y, w, h] (assets/img/town/meta.json 'dragon'). 원점 = 판 가운데(591) · 바닥(985). 조각 그림(d-*.webp)은 절반 크기라 2배로
 // 다 그린 뒤 전체 모양 둘레에 두꺼운 검은 테두리 (따로 판 DGC에 그려서 inkSil)
+// 🎅 2026-12-24 사용자: 크리스마스 이벤트(25~27일) 동안 레이드 보스도 산타 모자. 값 = 머리 상자 안 [가운데 x, 눈썹 y, 모자 너비, 기울기]
+const BOSS_HAT = { dragon: [.49, .43, .62, 0], ogre: [.495, .36, .72, 0], lich: [.5, .47, 1.0, 0] };   // 해골 군주는 2026-12-24 사용자: 조금 작게
+const bossHatOn = () => xmasOn(srvNow()) && !!ART['snt-hat'];
+function bossHat(g, k, x, y, w, h) {   // (x, y, w, h) = 머리 상자. 털 테두리 가운데(그림의 가로 42%, 세로 82%)를 눈썹에 맞춤
+  const im = ART['snt-hat'], [cx, by, wd, a] = BOSS_HAT[k], W = w * wd, H = W * im.height / im.width;
+  g.save(); g.translate(x + w * cx, y + h * by); g.rotate(a); g.drawImage(im, -W * .42, -H * .82, W, H); g.restore();
+}
+// 거울 마녀는 원래 모자를 지우고 눈 위치에 맞춰 씌워 둔 그림(mwx-<자세>, mirror-santa.py, 위로 여백 25%)을 대신 씀
+const MWX = ['idle', 'mag1', 'mag2', 'atk1', 'atk2', 'def', 'hit', 'into'];
 const DPART = { wing: [52, 62, 393, 705], leg: [146, 530, 284, 382], body: [363, 312, 457, 589], arm: [245, 415, 257, 570], head: [359, 32, 465, 525] };
 const DCX = 591, DFLOOR = 985, DS = .28, DQ = 1.6;   // DS = 화면 배율, DQ = 따로 판 해상도 배율
 const DG = { W: 1400, H: 1160, ox: 700, oy: 1090 };   // 따로 판 크기 (판 좌표 단위, 퍼덕임·흔들림 여유 포함)
@@ -13808,7 +13817,7 @@ function drawDragon(x, y, t, open, look, dead, m = {}) {
   part('leg'); part('leg', 0, 0, true);
   part('body', 0, bob * .6);
   part('arm', 0, bob * .3); part('arm', 0, bob * .3, true);
-  part('head', hx, bob + hy + (dead ? 70 : 0));
+  part('head', hx, bob + hy + (dead ? 70 : 0)); if (bossHatOn()) { const [a, b, c, d] = DPART.head; bossHat(g, 'dragon', a - DCX + hx, b - DFLOOR + bob + hy + (dead ? 70 : 0), c, d); }
   ctx.save(); ctx.translate(x, y);
   if (!m.air) { ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(0, -2, 150, 24, 0, 0, 7); ctx.fill(); }
   if (!dead) { const sq = m.sq || 0, br = 1 + Math.sin(t * 2.2) * .012; ctx.rotate(m.rot || 0); ctx.scale((1 + sq * .1) * br, (1 - sq * .16) / br); }   // 웅크림 · 숨쉬기 · 기울기 (발 기준)
@@ -14091,7 +14100,8 @@ const mwShot = (m0, s) => { const dx = s[2] - m0[0], dy = s[3] - m0[1], l = Math
 const MWC = {};   // 색을 입힌 마법진 (한 번만)
 function mwCircle(c) { if (MWC[c]) return MWC[c]; const im = ART['mw-circle']; if (!im) return null; const cv = document.createElement('canvas'); cv.width = cv.height = 256; const g = cv.getContext('2d'); g.drawImage(im, 0, 0, 256, 256); g.globalCompositeOperation = 'source-in'; g.fillStyle = c; g.fillRect(0, 0, 256, 256); return (MWC[c] = cv); }
 function mwImg(k, x, y, h, a = 1, flip = false, ink = 0) {   // 아래 가운데 = (x, y), 키 h px, ink = 검은 테두리 두께
-  const im = ART[k]; if (!im) return; const w = im.width * h / im.height; ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); if (flip) ctx.scale(-1, 1); if (ink && a > .2) inkImage(ctx, im, -w / 2, -h, w, h, ink); else ctx.drawImage(im, -w / 2, -h, w, h); ctx.restore();
+  let im = ART[k]; if (!im) return; { const c = ART['mwx-' + k.slice(3)]; if (c && xmasOn(srvNow())) { h *= (c.height / c.width) / (im.height / im.width); im = c; } }
+  const w = im.width * h / im.height; ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); if (flip) ctx.scale(-1, 1); if (ink && a > .2) inkImage(ctx, im, -w / 2, -h, w, h, ink); else ctx.drawImage(im, -w / 2, -h, w, h); ctx.restore();
 }
 function mwPose() {
   const ev = mwEv(), t = srvNow(), M = RD.mw;
