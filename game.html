@@ -4540,6 +4540,14 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
 }
 #stage .hud .chip[data-mobile-urgent]::after { animation: hudTimerFlash 1s ease-in-out infinite; }
 @keyframes hudTimerFlash { 50% { opacity: .25; } }
+/* 2026-12-25 사용자: 레이드 · 미니 게임 모집 칩 오른쪽 아래에 신청한 사람 수 (하늘색 + 얇은 검은 테두리). 시간 그늘은 배경으로 옮겨 그림 */
+#stage .hud .chip[data-mobile-icon][data-cnt]::after {
+  content: attr(data-cnt); inset: 0; height: auto; display: flex; align-items: flex-end; justify-content: flex-end; padding: 0 3px 3px 0; box-sizing: border-box;
+  background: linear-gradient(rgba(20, 29, 43, .42), rgba(20, 29, 43, .42)) top / 100% var(--elapsed, 0%) no-repeat; transition: background-size .25s linear;
+  color: #7ddcff; font-size: 15px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; -webkit-text-stroke: 3px #14202c; paint-order: stroke fill;
+}
+#stage .hud .chip[data-cnt][data-mobile-urgent]::after { animation-name: hudCntFlash; }
+@keyframes hudCntFlash { 50% { background-image: linear-gradient(rgba(20, 29, 43, .1), rgba(20, 29, 43, .1)); } }
 #stage .hud .chip[aria-expanded="true"] { outline: 2px solid white; outline-offset: 1px; }
 #hudDetail:not([hidden]) {
   display: grid; gap: 8px; position: absolute; z-index: 8; width: max-content; max-width: min(268px, calc(100% - 20px));
@@ -29202,7 +29210,9 @@ function syncHudChips() {
     accExChip: (() => { const L = (me._acc || []).filter(x => x?.data?.ex > now).sort((a, b) => a.data.ex - b.data.ex); return L.length ? [L[0].data.ex, WEAR_DAY] : []; })(),   /* 2026-12-16 장신구 기간 (하루 안) */
     petChip: (() => { const p = petMine(); if (!p?.ab || !petOk(me, me.admin)) return []; const ph = petPhase(p, now); return ph.on && !ph.max ? [now + ph.left * 1000, ph.always ? ph.left * 1000 : petCycle(p, now).dur * 1000] : []; })(),   /* 2026-12-11 펫 능력 남은 시간 테두리 */
   };
+  const cnt = { raidChip: RAIDQ, bgChip: BGQ, nrChip: NRQ, rpChip: RPQ, jpChip: JPQ, mzChip: MZQ, jkChip: JKQ };   // 모집 중 신청한 사람 수
   for (const chip of document.querySelectorAll('#stage .hud .chip')) {
+    if (cnt[chip.id]) { const n = String(cnt[chip.id].joined || 0); if (chip.dataset.cnt !== n) chip.dataset.cnt = n; }
     const icon = chip.id === 'buffChip' ? BUFFS[buff?.k]?.i || hudIcons.buffChip
       : chip.id === 'raidChip' ? RB().i
       : chip.id === 'evChip' ? e?.i || hudIcons.evChip : chip.id === 'hsChoose' ? '💰' : hudIcons[chip.id];
