@@ -11628,6 +11628,7 @@ function mzSpecUi() {
   const m = map.getBoundingClientRect(); el.style.left = m.left + 'px'; el.style.width = m.width + 'px';   // 2026-12-24 PC에서 캐릭터창 위가 아니라 게임 화면 양옆에
   const L = mzAlive(), i = L.findIndex(o => o.id === RD.watch), t = i >= 0 ? `👀 ${esc(L[i].name)} 관전 중 <em>${i + 1} / ${L.length}</em>` : '남은 사람이 없어요'; el.classList.toggle('one', L.length < 2);
   const n = el.querySelector('.mz-sn'); if (n.dataset.t !== t) { n.dataset.t = t; n.innerHTML = t; iconize(n); }
+  { const sb = el.querySelector('.mz-sb'), c = $('#chat').getBoundingClientRect(), w = sb.offsetWidth / 2, x = m.width / 2, r = c.width && c.height && getComputedStyle($('#chat')).display !== 'none' && c.bottom > innerHeight - 200 ? c.right - m.left + 14 : 0, l = Math.round(r > x - w && r + w * 2 < m.width - 8 ? r + w : x); if (sb.dataset.l !== String(l)) { sb.dataset.l = l; sb.style.left = l + 'px'; } }   // 채팅창(크기를 바꿀 수 있음)과 겹치면 그 오른쪽으로
 }
 addEventListener('keydown', e => { if (!RD?.mz || !RD.st || RD.ended || !modal.hidden || e.repeat || e.target.matches?.('input, textarea')) return; const d = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0; if (d) { mzWatchNext(d); sfx('click'); } });   // PC: ← → 키로도
 // 시야: 내 칸에서 길을 따라 MAZE.light칸까지 + 그 옆 벽 → 지금 보임(vis) · 한 번 본 곳(seen)
@@ -11688,7 +11689,8 @@ function mzLog(html, cls = '') {
 const mzSec = () => Math.max(0, (srvNow() - mzGo()) / 1000), mzGkTxt = () => +mzGk(RD.esc, mzSec()).toFixed(2);
 // 가운데 위 글자 자리: 위쪽 칩 · 왼쪽 상자와 겹칠 때만 그 아래로 (2026-12-24 사용자: 한번 싹 정리)
 function mzTop() {
-  const m = map.getBoundingClientRect(), cx = m.left + m.width / 2, hw = (RD.tw || 300) / 2 + 10, h = PHONE || H < 480 ? 66 : 92; let y = 8;
+  const m = map.getBoundingClientRect(), cx = m.left + m.width / 2, hw = (RD.tw || 300) / 2 + 10, h = PHONE || H < 480 ? 66 : 92; let y = H < 480 ? 8 : PHONE ? 62 : Math.max(76, Math.round(H * .1));   /* PC · 태블릿도 맨 위에 붙지 않게 (사용자) */
+  if (H > W && matchMedia('(pointer: coarse)').matches) { const c = document.querySelector('.hud > :not([hidden])')?.getBoundingClientRect(); y = Math.max(62, c?.height ? c.bottom - m.top + 8 : 0); }   // 2026-12-24 사용자: 세로 휴대폰 · 태블릿은 위 가운데에 카메라 구멍이 있는 기종이 많아 위쪽 아이콘 줄 아래에서 시작
   for (const el of document.querySelectorAll('.hud > *, #raidBox, .rcol > *')) { const b = el.getBoundingClientRect(); if (!b.width || !b.height || b.right < cx - hw || b.left > cx + hw || b.top - m.top > H * .4 || b.top - m.top > y + h) continue; y = Math.max(y, b.bottom - m.top + 6); }
   RD.ty = y + (PHONE || H < 480 ? 13 : 20);
 }
