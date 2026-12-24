@@ -5365,7 +5365,7 @@ if (innerWidth <= 760 || matchMedia('(pointer: coarse)').matches) {
 }
 'use strict';
 import { NR, NR_NAMES, NR_KINDS, nrRows, nrCanFate, nrFinalSec } from './assets/js/game-rules.js?v=__BUILD__';
-import { MAZE, MAZE_TK, MAZE_LOOT, MAZE_MAT, mazeMap, mzHit, mzDist, mzGk, mzSize, mzInside, mzLand } from './assets/js/game-maze.js?v=__BUILD__';   // 2026-12-22 🌀 미로 (가칭)
+import { MAZE, MAZE_XMAS, MAZE_TK, MAZE_LOOT, MAZE_MAT, mazeMap, mzHit, mzDist, mzGk, mzSize, mzInside, mzLand } from './assets/js/game-maze.js?v=__BUILD__';   // 2026-12-22 🌀 미로 (가칭)
 import { RPS, RPS_NM, RPS_IC, rpsBig, rpsStageName, rpsDur, MINI_ADM_REC } from './assets/js/game-rules.js?v=__BUILD__';   // 2026-12-19 ✊ 역전! 가위바위보   // 2026-12-11 🔢 넘버 러시
 import { RAID_MULTI, RAID_MULTI_N, RAID_MULTI_GAP, RAID_STILL, RD_HEAT, LOOTDG, LDG_SWEEP, ldgMon, ldgRef, ldgPool, lichSkN, lichSkHp, MAIN_BOSS, raidAim, BATTLE, BATTLE_CMDS, JUMP_M, RACE_RANK_COIN, WISH_JP, ENH_BONUS_MAX, eventAt, EVENT_BLOCK, MIRROR, HAIRS_FREE, HAIR_SHOP, EV_BAG, STYLE_MAX, skinCost, hairCost, hairOk, ACCS, accCost, accOwned, NPC_DELIV, HEIST, GRADE_UP, gradeNext, spNow, raidDerive, raidExpPure, HUNT_REWARD_KILLS_PER_MIN, totalPoints, SK_UP, SK_UP_R, skUpJob, skUpDef, FAR, JUMPMAP, jumpMap, jumpHaz, SHARD_ST, shardOf, SHARD_SHOP, ITEM_NM_MAX, itemBaseName, OPT_MAX, enhSum, RSCROLL, INV_MAX, optPool, statTip, raidGold, SPLASH, spHit, MSHIELD, MAIN, LUCKY, LUK_VAL, luckyP, JACK, JACK_ON, RAID_STRONG, raidHitDmg, jackPer, GDG_LOCK, RDIVE, HALL_FUND, wishCost, OPT_G, optRange, critHit, critOver, critExp, critCap, CRIT_MAX, GOLD_DG, gdgTix, gdgGold, gdgHpF, gdgAtk, gdgSweep, gdgKind, cafeMul, LICH, LICH_BLIZ, FREEZE, lichSkPick, EVENT_SHOP, EV_LG, COUPONS, gachaCostN, skCostN, skAllMax, cpnLeft, BINGO, bingoCallAt, bingoLastAt, bingoLines, bingoNeed, bingoName, BINGO_LINES, BINGO_FLOOR, BINGO_WALK, BINGO_HOST, NEWBIE, raidSlotStart, INCENSE, incLv, SAVER, CHAIN, CLEAVE, PIERCE, PRESET_CD, presetSkipCost, JOB_GUEST, GACHA_COST, CAFE, cafeLv, GUIDE_Q, guideProg, GUIDE_MARKS, TAG_COLORS, AURA_SETS, AURA_NEED, auraGot, auraOk, FISH_KING, KINGS, kingNext, kingNeed, kingGoal, kingReady, fkItem, jobGuests, gimOf, gimDmg, MON_GIM, GIMMICK, needExp, GRADES, WTYPES, SLOTS, STATS, CLASSES, WEAPON_SLOTS, ARMOR_SLOTS, ENH_RATE, ENH_COST, ENH_MAX, ENH_STEP, HATS, EYE_SKINS, SUITS, WSKINS, hairId, wskKey, raidSet, RAID, RAID_BOSS, RAID_HIT, OGRE_SWING, raidBossOf, raidPattern, raidReward, raidCrowd, raidDps, RSK, rskCount, rskLv, rskNeed, rskFx, AUTO_LIFE, lifeExpHour, lifeExp, HOUSE_TIERS, HOUSE_INC_CAP, houseSettle, HAIRS, HAIR_COLORS, itemStats, itemPower, itemIcon, itemName, itemDesc, dismantle, GACHA, GACHA_ODDS, GACHA_TEN, gachaInfo, gachaCap, GACHA_LVREQ, enhNeed, SAUNA, MINDAE, STAR_NPC, starOf, SKILLS, SK_RARE, SK_NEED, SK_MAX, skLv, skText, skPow, SKILL_GACHA, skGachaInfo, PRESETS, derive as deriveOf, deriveSteps, pick, nickChecks as nickRule, pwChecks, newCharacter, MONS, FIELDS, POTS, HUNT, LV_CAP, spentPoints, biteDmg, enhRate, JOB, FISH_GRADES,
   T, MW, MH, START, STAGES, maxSt, gachaOddsOf, ITEM_NAMES, makeItem, OPTS, OPT_N, W_OPTS, A_OPTS, optText, FISH_SHOP, FISHING, fishOdds, fishHit, fishCasts, isBigFish, DEX_STEP, DEX_FX, DEX_SKINS, dexN, dexSkinGot, SKIN_THEMES, themeKeys, themeGot, themeDone, BADGES, BADGE_GROUPS, badgeOf, hasBadge, FISH_RIVER, FISH_SEA, FISH_LIST, FISH_BY, fishByName, FG_KEYS, RODS, BAITS, FISH_BAG, FISH_STORE, CROP_STORE, CROP_LIST, CROP_BY, HOES, FERTS, FARM, farmPlots, cropPool, cropOdds, hoeLegend, cropW, plotStage, isBigCrop, GATHER, RES, WORK, workSettle, WORK_PRO, workOne, workRate, HOUSE, costText, WISH, WISH_TABLE, wishTable, WISH_K, WISH_N, WISH_PICK, WISH_BLESS, WISH_BUFF_MIN, wishOdds, setWishTop, wishBuff, HUNT_TIX, BUFFS, progressRewardGold,
@@ -5755,7 +5755,7 @@ const HAIR_POS = { h1: [-19.5, -54.25, 38.5, 27.25], h2: [-21.75, -55, 41, 29.25
   // 2026-12-24 스킨샵 헤어 11종 (hair-shop.py가 찍어 준 값)
   p1: [-17.44, -57.47, 35.16, 30.7], p2: [-18.42, -52.72, 36.84, 25.95], p3: [-17.44, -56.07, 43.53, 32.65], p4: [-27.07, -52.44, 54.14, 33.49], p5: [-22.52, -57.8, 44.89, 37.55], p6: [-19.95, -52.86, 39.91, 34.6], p7: [-17.02, -57.6, 34.05, 31.26], p8: [-19.69, -56.25, 37.55, 29.93], p9: [-19.95, -53, 39.91, 44.37], p10: [-7.26, -58.02, 14.23, 21.49], p11: [-21.11, -54.13, 41.79, 27.95],
   // 2차 12종 (hair-shop2.py)
-  p12: [-26.82, -59.09, 48.41, 37.5], p13: [-22.95, -56.86, 45.91, 38.64], p14: [-26.14, -58.14, 50.91, 39.32], p15: [-26.59, -56.64, 51.59, 42.95], p16: [-29.88, -56.33, 59.04, 42.89], p17: [-24.77, -63.05, 48.41, 41.36], p18: [-22.32, -58.17, 44.15, 47.56], p19: [-20.24, -63.43, 40.48, 50.12], p20: [-19.07, -60.31, 50.0, 45.81], p21: [-21.67, -56.37, 43.57, 49.52], p22: [-21.59, -57.44, 43.17, 34.88], p23: [-25.68, -56.14, 50.0, 41.14] };
+  p12: [-26.82, -59.09, 48.41, 37.5], p13: [-22.95, -56.86, 45.91, 38.64], p14: [-26.14, -58.14, 50.91, 39.32], p15: [-26.59, -56.64, 51.59, 42.95], p16: [-29.88, -54.33, 59.04, 42.89] /* 2026-12-24 사용자: 2 아래로 */, p17: [-24.77, -63.05, 48.41, 41.36], p18: [-22.32, -58.17, 44.15, 47.56], p19: [-20.24, -63.43, 40.48, 50.12], p20: [-19.07, -60.31, 50.0, 45.81], p21: [-21.67, -56.37, 43.57, 49.52], p22: [-21.59, -57.44, 43.17, 34.88], p23: [-25.68, -56.14, 50.0, 41.14] };
 const HAIR_TINT = new Map();
 function hairTint(id, col) {
   const k = id + col; let cv = HAIR_TINT.get(k); if (cv) return cv;
@@ -11399,7 +11399,7 @@ async function jpLeave() {
 }
 function exitJump() { document.body.classList.remove('jpchat'); document.getElementById('jpCd')?.remove(); document.getElementById('jpRank')?.remove(); document.body.classList.remove('jumping'); $('#raidSk').hidden = false; exitRaid(); }
 // ───── 🌀 미로 (가칭, 2026-12-22 사용자 기획, 관리자만) ─────
-// 관리자가 열면 30초 모집 → 아주 큰 미로 가운데에서 다 같이 시작. 확대 · 축소 없음, 내 주위만 밝고 한 번 지나간 길은 밝게 남음
+// 관리자가 열면 30초 모집(누구나 참여) → 아주 큰 미로 가운데에서 다 같이 시작. 확대 · 축소 없음, 내 주위만 밝고 한 번 지나간 길은 밝게 남음
 // 보물 상자(참가 인원 × 3) 2개마다 골렘이 나와 쫓아옴 (서버가 움직임). 닿으면 터짐 · 방어막이면 골렘이 사라짐. 죽으면 가진 보상을 떨어뜨림
 // 탈출구로 나가면 가진 보상을 받음. 탈출하거나 죽으면 살아 있는 사람 관전 (양옆 화살표). RD = { mz: true, … }
 const MZQ = { open: 0, joined: 0, busy: false, tick: null, asked: 0, end: 0, seed: 0 };
@@ -11410,7 +11410,7 @@ const MZ_LOOT_N = { sh: ['🛡️', '방어권'], lf: ['🎣', '전설 물고기
 const mzLootTxt = L => L.k === 'g' ? `${xgInfo(L.id)[1]}${L.n > 1 ? ' ×' + nf(L.n) : ''}` : L.k === 'm' ? `${MAT_BY[L.id]?.n || L.id} ×${nf(L.n)}` : L.k === 't' ? (MAZE_TK[L.id]?.[1] || L.id) + (L.n > 1 ? ` ×${L.n}` : '') : L.k === 'lf' ? `${FISH_BY[L.id]?.n || '전설 물고기'}` : L.k === 'lc' ? `${CROP_BY[L.id]?.n || '전설 작물'}` : MZ_LOOT_N[L.k]?.[1] || L.k;
 const mzLootIco = (L, cls = 'mz-li') => L.k === 'g' ? xgInfo(L.id)[0].replace('mt-ic', cls) : L.k === 'm' ? matImg(L.id, cls) : L.k === 't' ? `<img class="${cls}" src="${csSrc(MAZE_TK[L.id]?.[0])}" alt="">` : L.k === 'lf' ? lgPic('f', L.id, cls) : L.k === 'lc' ? lgPic('c', L.id, cls) : `<span class="${cls}">${MZ_LOOT_N[L.k]?.[0] || '🎁'}</span>`;
 async function mzCheck() {
-  if (RDX() || !token || $('#app').hidden || !me?.admin) return;   // 아직 관리자만
+  if (RDX() || !token || $('#app').hidden || !me) return;   // 2026-12-24 사용자: 관리자가 열면 모두에게
   let j; try { j = await api('/api/maze'); } catch { return; }
   RAIDQ.skew = j.now - Date.now(); MZQ.end = j.end || 0; if (j.seed) MZQ.seed = j.seed;
   const mine = mzMine();
@@ -11421,19 +11421,19 @@ async function mzCheck() {
   if (mine && j.open === mine) { MZQ.open = mine; MZQ.joined = j.joined; return mzChip(); }
   if (!j.open || j.open <= j.now + 1500 || MZQ.asked === j.open) return;
   MZQ.asked = j.open; MZQ.open = j.open; MZQ.joined = j.joined || 0;
-  sfx('alarm'); mzChip(); mzSheet();
+  sfx('alarm'); sysMsg(`${mzXmas(j.open) ? '🎅 산타 공장 미로' : '🌀 미로'} 모집 중! ${Math.max(1, Math.round((j.open - j.now) / 1000))}초 안에 참여하세요`); mzChip(); mzSheet();
 }
 function mzSheet() {
   const start = MZQ.open; if (!start || RDX()) return;
-  const mine = mzMine() === start, left = () => Math.max(0, Math.ceil((start - srvNow()) / 1000)), G = mzMob(xmasOn(start));
-  bsOpen({ id: 'maze', icon: xmasOn(start) ? '🎅' : '🌀', name: `${xmasOn(start) ? '산타 공장 미로' : '미로'} (관리자 시험)` }, {
+  const mine = mzMine() === start, left = () => Math.max(0, Math.ceil((start - srvNow()) / 1000)), G = mzMob(mzXmas(start));
+  bsOpen({ id: 'maze', icon: mzXmas(start) ? '🎅' : '🌀', name: `${mzXmas(start) ? '산타 공장 미로' : '미로'} (테스트)` }, {
     tag: `보물을 챙겨 탈출구로! ${G.o} 조심하세요`,
     body: `<div class="rq-hero"><div class="rq-time"><b id="mzLeft">${left()}</b><small>초 남음</small></div>
-        <div class="rq-who"><b id="mzJoined">${MZQ.joined}명</b><span>참여 중</span><em>${mine ? '✅ 참여 신청 완료! 모집이 끝나면 미로로 가요' : '아직 관리자만 할 수 있어요'}</em></div></div>
+        <div class="rq-who"><b id="mzJoined">${MZQ.joined}명</b><span>참여 중</span><em>${mine ? '✅ 참여 신청 완료! 모집이 끝나면 미로로 가요' : '모두 같이 해요!'}</em></div></div>
       <div class="rq-rew"><span>📦<b>보물 상자</b><small>참가 인원 × ${MAZE.chestK}개</small></span><span>${G.i}<b>${G.n}</b><small>상자 ${MAZE.gEvery}개마다 하나</small></span><span class="sk">🟡<b>이벤트 코인</b><small>탈출 10 + 보상마다 5 + ${G.n}마다 20 · 못 나가면 10</small></span></div>
       <ul class="rq-tips"><li>🕯️ 내 주위만 밝아요. 한 번 지나간 길은 밝게 남아요</li><li>📦 상자에 다가가면 저절로 열려요 · 고급 자원 · 전설 물고기/작물 · 뽑기권 · 던전 티켓 · 🛡️ 방어막</li><li>⬆️ 점프는 10초에 한 번 · 벽 하나를 넘을 수 있고, 떠 있는 동안은 ${G.n}에게 안 잡혀요</li><li>${G.i} ${G.n}${G.n === '골렘' ? '은' : '는'} 나보다 느리게 계속 쫓아와요. 닿으면 터져요 (가진 보상은 그 자리에 떨어져요)</li><li>🛡️ 방어막이 있으면 ${G.w} 부딪혀 ${G.o} 없애요 (하나만 둘러져요)</li><li>🗺️ 맵 크기는 인원에 맞춰요 (5명 · 10명 · 15명 기준)</li><li>🚪 탈출구는 ${MAZE.exitSec / 60}분이 지나거나 상자를 절반 넘게 열면 어딘가에 생겨요. 생기는 순간 빨간 화살표가 방향을 알려 줘요</li><li>🏃 한 명 나갈 때마다 ${G.s} 빨라져요</li><li>⏱ ${MAZE.time / 60}분 안에 나가야 보상을 받아요</li></ul>
       <details class="xg-odds"><summary>🎲 상자 보상 확률 보기</summary><ul>${[...MAZE_LOOT].sort((a, b) => b[0] - a[0]).map(([w, k, a, b]) => { const [t, id] = k.split(':'), L = k === 'm' ? { k: 'm', id: 'diamond', n: 1 } : t === 'mat' ? { k: 'm', id, n: 1 } : id ? { k: t, id, n: 1 } : { k }; const nm = k === 'm' ? '고급 자원' : k === 'sh' ? '방어막' : k === 'lf' ? '전설 물고기' : k === 'lc' ? '전설 작물' : t === 'mat' ? MAT_BY[id]?.n : mzLootTxt(L); const im = k === 'lf' ? mzLootIco({ k, id: 'f26' }, 'mt-ic') : k === 'lc' ? mzLootIco({ k, id: 'c49' }, 'mt-ic') : k === 'sh' ? '<span class="mt-ic">🛡️</span>' : mzLootIco(L, 'mt-ic'); return `<li>${im}<span>${nm}${a > 1 ? ` ×${nf(a)}${b > a ? '~' + nf(b) : ''}` : ''}${k === 'm' ? `<small>${Object.entries(MAZE_MAT).map(([i, n]) => `${MAT_BY[i]?.n || i} ${n}`).join(' · ')}</small>` : ''}</span><b>${w}%</b></li>`; }).join('')}</ul></details>`,
-    foot: (mine ? `<div class="bs-two">${bbtn('no', '닫기', '', { main: true })}</div>` : `<div class="bs-two">${bbtn('no', '나중에')}${bbtn('join', '🌀 참여하기', '하던 사냥·낚시는 멈춰요', { main: true })}</div>`) + `<div class="bs-two" style="margin-top:6px">${bbtn('now', '⚡ 바로 시작', '참여하고 3초 뒤 시작')}</div>`,
+    foot: (mine ? `<div class="bs-two">${bbtn('no', '닫기', '', { main: true })}</div>` : `<div class="bs-two">${bbtn('no', '나중에')}${bbtn('join', '🌀 참여하기', '하던 사냥·낚시는 멈춰요', { main: true })}</div>`) + (me.admin ? `<div class="bs-two" style="margin-top:6px">${bbtn('now', '⚡ 바로 시작 (관리자)', '참여하고 3초 뒤 시작')}</div>` : ''),
     ready: () => { clearInterval(MZQ.tick); MZQ.tick = setInterval(() => { const b = document.getElementById('mzLeft'); if (!b || RD) return clearInterval(MZQ.tick); const l = left(); if (l <= 0) { clearInterval(MZQ.tick); closeModal(); return; } b.textContent = l; const jn = document.getElementById('mzJoined'); if (jn) jn.textContent = MZQ.joined + '명'; }, 250); },
   }, async x => { if (x === 'join') mzJoin(start); if (x === 'no') closeModal(); if (x === 'now') mzNow(start); });
 }
@@ -11460,7 +11460,7 @@ async function mzJoin(start) {
   } catch (x) { toastErr(x); } finally { MZQ.busy = false; }
 }
 // 2026-12-24 사용자: 크리스마스(12/25~27)에 시작한 미로 = 산타 공장 + 광기의 루돌프 (그림 · 이름 · 노래만 다름)
-const mzXm = () => !!(RD?.mz ? RD.xm : xmasOn(MZQ.open || srvNow()));
+const mzXmas = t => MAZE_XMAS || xmasOn(t), mzXm = () => !!(RD?.mz ? RD.xm : mzXmas(MZQ.open || srvNow()));
 const mzMob = (x = mzXm()) => x ? { i: '🦌', n: '루돌프', s: '루돌프가', o: '루돌프를', w: '루돌프와' } : { i: '🗿', n: '골렘', s: '골렘이', o: '골렘을', w: '골렘과' };
 // 점프: 떠 있는 동안 벽 위를 지나감. 벽 위에 내리게 되면 마지막 0.22초에 가까운 길로 미끄러짐
 const mzJz = e => { const k = e / MAZE.jump.dur; return k > 0 && k < 1 ? 4 * k * (1 - k) * MAZE.jump.h : 0; };
@@ -11505,7 +11505,7 @@ async function enterMaze(start) { hsReshowSoon();
   if (!(await saveHuntBeforeTravel())) return;
   gatherRemember(1); if (me.room) toTown();
   sfx('warp'); closeModal(); closePanel(); mzSetMine(start);
-  const M = mazeMap(MZQ.seed || 1, mzSize(MZQ.joined)), T = MAZE.T, xm = xmasOn(start);
+  const M = mazeMap(MZQ.seed || 1, mzSize(MZQ.joined)), T = MAZE.T, xm = mzXmas(start);
   RD = { mz: true, xm, air: null, jAt: 0, M, exit: null, xup: 0, start, endAt: start + (MAZE.cd + MAZE.time) * 1000, back: { x: me.x, y: me.y }, ps: new Map(), gol: new Map(), ch: [], piles: new Map(), bag: [], sh: 0, kill: 0, st: '', esc: 0, found: 0, seen: new Uint8Array(M.w * M.h), vis: new Uint8Array(M.w * M.h), fog: null, ft: -1,
     floats: [], parts: [], sendT: 0, hudT: 0, shake: 0, flash: 0, ended: false, ws: null, tries: 0, hi: false, watch: 0, opening: {}, cdN: 0, goShown: srvNow() > start + (MAZE.cd + 1) * 1000 };
   me.x = M.start.x * T + T / 2; me.y = M.start.y * T + T / 2; me.path = []; me.moving = false; me.sit = -1; me.jz = 0; me.jn = 0; cam = { x: me.x, y: me.y };
@@ -11793,9 +11793,9 @@ async function mzClaim(start) {
   if (!j) return toast('미로 결과를 받지 못했어요');
   took(j); const r = j.maze, ST = { esc: ['🏃', '탈출', 'ok'], dead: ['💥', '잡힘', 'dead'], out: ['⌛', '못 나감', 'dead'] };
   logAct(`🌀 미로 ${ST[r.st]?.[1] || ''} · 보상 ${r.items}개 · 이벤트 코인 +${r.coin}`);
-  const rows = (r.list || []).map((p, i) => `<li class="mz-r ${ST[p.st]?.[2] || ''}${p.id === me.uid ? ' mine' : ''}"><span class="mz-rk">${p.st === 'esc' ? i + 1 : '-'}</span><b>${esc(p.n)}</b><em>${ST[p.st]?.[0] || ''} ${ST[p.st]?.[1] || ''}</em><span>${p.st === 'esc' ? `📦 ${p.items}` : `<s title="잃은 보상">📦 ${p.lost || 0}</s>`}</span><span>${mzMob(xmasOn(start)).i} ${p.kill}</span><span class="mz-c">🟡 ${p.coin}</span></li>`).join('');
+  const rows = (r.list || []).map((p, i) => `<li class="mz-r ${ST[p.st]?.[2] || ''}${p.id === me.uid ? ' mine' : ''}"><span class="mz-rk">${p.st === 'esc' ? i + 1 : '-'}</span><b>${esc(p.n)}</b><em>${ST[p.st]?.[0] || ''} ${ST[p.st]?.[1] || ''}</em><span>${p.st === 'esc' ? `📦 ${p.items}` : `<s title="잃은 보상">📦 ${p.lost || 0}</s>`}</span><span>${mzMob(mzXmas(start)).i} ${p.kill}</span><span class="mz-c">🟡 ${p.coin}</span></li>`).join('');
   const got = (r.got || []).map(L => `<span class="mz-g">${mzLootIco(L)}<small>${esc(mzLootTxt(L))}</small></span>`).join('');
-  openModal(`<h3>${r.st === 'esc' ? '🏃 미로 탈출 성공!' : r.st === 'dead' ? `💥 ${mzMob(xmasOn(start)).n}에게 잡혔어요` : '⌛ 시간 안에 못 나갔어요'}</h3><p>${r.n}명 중 ${r.esc}명이 탈출했어요</p>
+  openModal(`<h3>${r.st === 'esc' ? '🏃 미로 탈출 성공!' : r.st === 'dead' ? `💥 ${mzMob(mzXmas(start)).n}에게 잡혔어요` : '⌛ 시간 안에 못 나갔어요'}</h3><p>${r.n}명 중 ${r.esc}명이 탈출했어요</p>
     <p style="font-size:20px;font-weight:900;color:#b36b00">🟡 이벤트 코인 +${r.coin}개</p>
     ${got ? `<div class="mz-got">${got}</div><p class="muted" style="font-size:12px">🎟️ 뽑기권은 가방 → 소모품에서 써요</p>` : ''}
     <ol class="mz-list">${rows}</ol><button class="btn main" data-close>마을로</button>`);
@@ -19537,7 +19537,7 @@ const SOON = { petshop: '귀여운 펫을 만나고 데려갈 수 있는 펫샵�
 // 2026-12-12 사용자: 21시 자동 빙고 대신 미니 게임 센터에서 누구나 빙고 레이스 · 넘버 러시 모집을 엶 (2분 모집 · 5명 이상이면 시작 · 끝나고 1분 뒤부터 다시)
 const MGC = { b: null, n: null, j: null, at: 0, busy: false, ld: 0 };
 async function miniLoad() { MGC.ld = Date.now(); try { const [b, n, jp, rp] = await Promise.all([api('/api/bingo'), api('/api/nrush'), api('/api/jump'), api('/api/rps')]); MGC.b = b; MGC.n = n; MGC.j = jp; MGC.r = rp; MGC.at = Date.now(); } catch {} if (me?.admin) try { MGC.mz = await api('/api/maze'); } catch {} }   /* 2026-12-22 미로는 관리자만 (미니 게임 센터 쉬는 시간과 따로) */
-const MINI_NM = { bingo: '빙고 레이스', nr: '넘버 러시', jump: '점프 레이스', rps: '역전! 가위바위보', maze: '미로 (관리자)' }, MINI_IC = { bingo: '🎱', nr: '🔢', jump: '🦘', rps: '✊', maze: '🌀' }, MINI_K = { bingo: 'b', nr: 'n', jump: 'j', rps: 'r' };   /* 2026-12-19 역전! 가위바위보 */   // 2026-12-13 점프 레이스도
+const MINI_NM = { bingo: '빙고 레이스', nr: '넘버 러시', jump: '점프 레이스', rps: '역전! 가위바위보', maze: '미로' }, MINI_IC = { bingo: '🎱', nr: '🔢', jump: '🦘', rps: '✊', maze: '🌀' }, MINI_K = { bingo: 'b', nr: 'n', jump: 'j', rps: 'r' };   /* 2026-12-19 역전! 가위바위보 */   // 2026-12-13 점프 레이스도
 function miniCard(g) {
   const j = MGC[MINI_K[g]], others = Object.keys(MINI_K).filter(k => k !== g), t = j ? j.now + (Date.now() - MGC.at) : 0, cd = Math.max(...Object.values(MINI_K).map(k => MGC[k]?.cd || 0));   /* 2026-12-12 세 게임이 쉬는 시간을 같이 씀 */
   const busy = others.find(k => MGC[MINI_K[k]]?.open || MGC[MINI_K[k]]?.run);
@@ -19577,10 +19577,11 @@ function miniAnn(g, by) {
   addChat({ sys: true, chat: true, cls: 'mgann', html: `${MINI_IC[g]} ${by ? esc(by) + '님이 ' : ''}${MINI_NM[g]} 모집을 열었어요! 위쪽 ${MINI_IC[g]} 아이콘을 눌러 참가 신청하세요 (2분 · ${MINI_PUB.min}명 이상 모이면 시작)` });   // 2026-12-12 사용자: 하늘 배경 + 파란 글씨
 }
 function miniCancel(m) {
-  const g = m.g === 'nr' ? 'nr' : m.g === 'jump' ? 'jump' : m.g === 'rps' ? 'rps' : 'bingo';
+  const g = m.g === 'nr' ? 'nr' : m.g === 'jump' ? 'jump' : m.g === 'rps' ? 'rps' : m.g === 'maze' ? 'maze' : 'bingo';
   chatSys(m.stop ? `🛑 관리자가 ${MINI_NM[g]}를 끝냈어요` : `😢 ${MINI_NM[g]} 참가자가 ${m.n | 0}명이라 취소됐어요 (${MINI_PUB.min}명 이상 필요) · 1분 뒤에 다시 열 수 있어요`);   /* 2026-12-13 stop = 관리자 강제 종료 */
   if (document.querySelector(`#modal:not([hidden]) .bs[data-b="${g === 'nr' ? 'nrush' : g}"]`)) closeModal();   /* 2026-12-13 취소 · 강제 종료면 열려 있던 모집 창도 닫음 */
-  if (g === 'rps') { RPQ.asked = m.start; if (rpMine() === m.start) rpSetMine(0); RPQ.open = 0; rpChip(); }
+  if (g === 'maze') { MZQ.asked = m.start; if (!RD?.mz) { if (mzMine() === m.start) mzSetMine(0); MZQ.open = 0; mzChip(); } }   // 2026-12-24 미로
+  else if (g === 'rps') { RPQ.asked = m.start; if (rpMine() === m.start) rpSetMine(0); RPQ.open = 0; rpChip(); }
   else if (g === 'nr') { NRQ.asked = m.start; if (nrMine() === m.start) nrSetMine(0); NRQ.open = 0; nrChip(); }
   else if (g === 'jump') { JPQ.asked = m.start; if (jpMine() === m.start) jpSetMine(0); JPQ.open = 0; jpChip(); }
   else { BGQ.asked = m.start; if (bgMine() === m.start) try { localStorage.removeItem('cbt-bingo'); } catch {} BGQ.open = 0; bgChip(); }
@@ -19627,7 +19628,7 @@ function survAlert() {
     el = document.createElement('div'); el.id = 'svAlert'; el.setAttribute('role', 'status'); document.body.appendChild(el);
     el.onclick = e => { const b = e.target.closest?.('[data-sva]'); if (!b) return; const [k, st, x] = b.dataset.sva.split(':'), start = +st;
       if (x) { SVA.x.add(k + ':' + st); return survAlert(); }
-      sfx('click'); if (k === 'raid') raidJoin(start); if (k === 'bingo') bgJoin(start); if (k === 'jump') jpJoin(start); if (k === 'jack') jkJoin(start); };
+      sfx('click'); if (k === 'raid') raidJoin(start); if (k === 'bingo') bgJoin(start); if (k === 'jump') jpJoin(start); if (k === 'maze') mzJoin(start); if (k === 'jack') jkJoin(start); };
   }
   // 2026-12-07 사용자: 1초마다 띠 전체를 다시 그려서(등장 효과가 매번 다시) 정신없었음 → 띠는 내용이 바뀔 때만 만들고, 남은 시간 글자만 고침
   const t = srvNow(), mmss = ms => { const l = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(l / 60)}:${String(l % 60).padStart(2, '0')}`; }, rows = [], times = [];
@@ -19635,6 +19636,7 @@ function survAlert() {
   if (RAIDQ.open && RAIDQ.open > t) { const mine = RAIDQ.mine === RAIDQ.open; add('raid', RAIDQ.open, RB().i, `${RB().n} 레이드`, mmss(RAIDQ.open - (mine ? RAID_PRE : 0) - t), mine, '레이드로 가요'); }
   if (BGQ.open && BGQ.open > t) add('bingo', BGQ.open, '🎱', BGN() + ' 레이스', mmss(BGQ.open - t), bgMine() === BGQ.open, '빙고 레이스로 가요');
   if (JPQ.open && JPQ.open > t) add('jump', JPQ.open, '🦘', '점프 레이스', mmss(JPQ.open - t), jpMine() === JPQ.open, '점프 레이스로 가요');
+  if (MZQ.open && MZQ.open > t) add('maze', MZQ.open, MAZE_XMAS ? '🎅' : '🌀', '미로', mmss(MZQ.open - t), mzMine() === MZQ.open, '미로로 가요');
   if (JKQ.start && JKQ.left !== JKQ.start && t < (JKQ.end || JKQ.start + JACK.fight) - 1000) { const mine = jkMine() === JKQ.start || jkIsWin(); add('jack', JKQ.start, '💰', jkIsWin() ? '잭팟 레이드 (내가 당첨자!)' : '잭팟 레이드', mmss(JKQ.start - t), mine, '잭팟 맵으로 가요'); }
   const html = rows.join(''); if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; iconize(el); }
   el.querySelectorAll('.lt').forEach((b, i) => { if (b.textContent !== times[i]) b.textContent = times[i]; });
@@ -28189,7 +28191,7 @@ const ADM_VIEW = {
           if (nrMine() !== st.open) return;
           const j = await api('/api/admin/nrush-now', {}); NRQ.at = j.at; closeModal(); toast('⚡ 3초 뒤 넘버 러시 시작'); return;
         }
-        if (x === 'mzopen') { await api('/api/admin/maze', {}); closeModal(); toast('🌀 미로 모집을 열었어요 (30초, 관리자에게만 창이 떠요)'); MZQ.asked = 0; setTimeout(mzCheck, 600); return; }
+        if (x === 'mzopen') { await api('/api/admin/maze', {}); closeModal(); toast('🌀 미로 모집을 열었어요 (30초, 모두에게 모집 창이 떠요)'); MZQ.asked = 0; setTimeout(mzCheck, 600); return; }
         if (x === 'mznow') { const j = await api('/api/maze'); closeModal(); return mzNow(j.open || 0); }   // 2026-12-22 열린 판이 없으면 열고 → 나를 넣고 → 3초 뒤
         if (x === 'jumpopen') { await api('/api/admin/jump', {}); closeModal(); toast('🦘 점프 레이스 모집을 열었어요 (30초, 모두에게 창이 떠요)'); JPQ.asked = 0; setTimeout(jpCheck, 600); return; }
         if (x.startsWith('mstop:')) {   // 2026-12-13 사용자: 미니 게임 강제 종료 (관리자)
@@ -28992,12 +28994,12 @@ const hudIcons = {
   placeChip: '📍', onlineChip: '👥', coinChip: '🪙', guildHuntChip: '🧭', guildNoticeChip: '✉️', liveChip: '📺', jobChip: '☕',
   buffChip: '⛲', blessChip: '📘', sauChip: '♨️', mdChip: '👑', nbChip: '🌱',
   cpnExp: '🎟️', cpnGold: '💰', foodChip: '🍲', raidChip: '🐉', jkChip: '💰',
-  bgChip: '🎱', nrChip: '🔢', rpChip: '✊', jpChip: '🦘', skinChip: '🎁', xgChip: '🎄', evChip: '🎉', hsVisit: '🚨', petChip: '🐕', accExChip: '💍',
+  bgChip: '🎱', nrChip: '🔢', rpChip: '✊', jpChip: '🦘', mzChip: MAZE_XMAS ? '🎅' : '🌀', skinChip: '🎁', xgChip: '🎄', evChip: '🎉', hsVisit: '🚨', petChip: '🐕', accExChip: '💍',
 };
 const hudRaidArt = { rdragon: 'd-head', ogre: 'og-head', lich: 'lk-head', mirror: 'mw-head' };
 const hudActions = {
   guildNoticeChip: '길드 열기', foodChip: '생활가방 열기', petChip: '펫샵 열기',
-  raidChip: '레이드 열기', jkChip: '잭팟 열기', bgChip: '빙고 열기', nrChip: '넘버 러시 열기', rpChip: '역전 가위바위보 열기', jpChip: '점프 레이스 열기',
+  raidChip: '레이드 열기', jkChip: '잭팟 열기', bgChip: '빙고 열기', nrChip: '넘버 러시 열기', rpChip: '역전 가위바위보 열기', jpChip: '점프 레이스 열기', mzChip: '미로 열기',
   skinChip: '스킨 받으러 가기', xgChip: '가까운 상자로 가기', accExChip: '🔧 내 장신구 열기', evChip: '이벤트 열기', hsVisit: '감옥 방문', hsChoose: '잭팟 고르기',
 };
 const hudDetail = $('#hudDetail');
@@ -29119,7 +29121,7 @@ function syncHudChips() {
     foodChip: [firstFood?.until, foodMin(FOOD_BY[firstFood?.id]) * 60000],
     raidChip: [RAIDQ.open, RAID.recruit, serverNow],
     jkChip: [fight ? JKQ.end : JKQ.start, fight ? JACK.fight : JACK.recruit, serverNow],
-    bgChip: [BGQ.open, BINGO.recruit, serverNow], nrChip: [NRQ.at || NRQ.open, NR.recruit, serverNow], rpChip: [RPQ.at || RPQ.open, RPQ.pub ? RPS.recruit : MINI_ADM_REC, serverNow], jpChip: [JPQ.open, JUMPMAP.recruit, serverNow],
+    bgChip: [BGQ.open, BINGO.recruit, serverNow], nrChip: [NRQ.at || NRQ.open, NR.recruit, serverNow], rpChip: [RPQ.at || RPQ.open, RPQ.pub ? RPS.recruit : MINI_ADM_REC, serverNow], jpChip: [JPQ.open, JUMPMAP.recruit, serverNow], mzChip: [MZQ.open, MINI_ADM_REC, serverNow],
     xgChip: (D => D ? [D.end, D.end - D.start, serverNow] : [])(XG.D),
     evChip: [e?.end, e ? e.end - e.start : 0],
     hsChoose: [HSQ.choose?.end, HEIST.choose * 1000, serverNow],

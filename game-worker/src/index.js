@@ -650,7 +650,7 @@ async function heistJailEnd(env) { try { const j = await (await heistDO(env).fet
 async function heistBusy(env) { try { const j = await (await heistDO(env).fetch('https://heist/state?uid=0')).json(); return !!j.active || !!j.jailOn; } catch { return false; } }   // 2026-11-26 감옥 중에도 (사용자: 감옥 5분 동안 잭팟 안 터짐)
 async function heistOpen(env, user, c, amount, pool0, win) { const j = await (await heistDO(env).fetch('https://heist/open', { method: 'POST', body: JSON.stringify({ uid: user.id, nick: user.nick, look: lookOf(c), amount, pool0, win }) })).json().catch(() => ({})); return j.id ? { id: j.id, amount: j.amount, end: j.end } : null; }
 // 감옥에 있는 동안 막는 것: 골드·경험치를 버는 능동 활동 (채팅 · 가방 · 꾸미기는 됨). 시간은 서버가 적어 둔 life.jail.until
-const JAIL_NO = /^\/api\/(hunt\/start|fish\/(hand|reel)|gather|farm\/(plant|harvest)|job\/start|work\/|raid\/join|gdg\/|ldg\/sweep|jack\/join|bingo\/join|nrush\/join|rps\/join|mini\/open|jump\/join|wish|npc\/done|guild\/|gacha\/pull|skill\/pull|enhance|gear\/)/;
+const JAIL_NO = /^\/api\/(hunt\/start|fish\/(hand|reel)|gather|farm\/(plant|harvest)|job\/start|work\/|raid\/join|gdg\/|ldg\/sweep|jack\/join|bingo\/join|nrush\/join|rps\/join|maze\/join|mini\/open|jump\/join|wish|npc\/done|guild\/|gacha\/pull|skill\/pull|enhance|gear\/)/;
 function jailCheck(c, p, at) { const j = c.life?.jail; if (j && j.until > at && JAIL_NO.test(p)) fail(400, `🚨 감옥에 있어요 (남은 형량 ${Math.ceil((j.until - at) / 1000)}초)`); }
 async function heistApi(p, m, req, env, user) {
   const D = heistDO(env), post = (k, o) => D.fetch('https://heist/' + k, { method: 'POST', body: JSON.stringify({ ...o, uid: user.id }) });
@@ -1367,9 +1367,8 @@ const GAME = {
     const jobQuit = c.jobAt ? GAME['/api/job/quit'](c, {}, at) : null;
     return { jack: { start: j.start, end: j.end, n: j.n, win: j.win || 0 }, jobQuit };
   },
-  // 2026-12-22 🌀 미로 (가칭): 관리자만 (테스트 서버는 가상 참가자도)
+  // 2026-12-22 🌀 미로 (가칭): 관리자가 열면 누구나 신청 (2026-12-24 사용자, 테스트 서버는 가상 참가자도)
   async '/api/maze/join'(c, b, at, out, env, user) {
-    if (!c._adm && !b._local) fail(403, '아직 관리자만 할 수 있어요');
     const res = await mazeDO(env).fetch('https://maze/join', { method: 'POST', body: JSON.stringify({ start: Number(b.start), uid: user.id, nick: user.nick, look: lookOf(c) }) });
     const j = await res.json(); if (!res.ok) fail(400, j.error || '참여하지 못했어요');
     const jobQuit = c.jobAt ? GAME['/api/job/quit'](c, {}, at) : null;
