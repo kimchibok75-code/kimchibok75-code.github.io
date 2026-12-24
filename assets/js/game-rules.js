@@ -12,7 +12,7 @@ import { FSHADOW } from './game-map.js';   // 2026-12-04 화면 보호기 낚시
 export const T = 32;                 // 타일 한 칸 크기 (px)
 export const MW = 80, MH = 72;       // 마을 지도 칸 수 (지도 모양은 game-map.js)
 export const START = { x: 40.5 * T, y: 34.5 * T };   // 광장 분수 아래
-export const FACES = ['#ffe0c2', '#f7c9a0', '#d9a77a', '#a8754f', '#ffd4e0', '#c9f0d2', '#d6e4ff', '#fff3b0', '#ffffff', '#7c7c86'];   // 2026-11-23 사용자: 아예 하얀색 · 어두운 회색 추가 (뒤에만 붙임)
+export const FACES = ['#ffe0c2', '#f7c9a0', '#d9a77a', '#a8754f', '#ffd4e0', '#c9f0d2', '#d6e4ff', '#fff3b0', '#ffffff', '#7c7c86', '#ffeedf', '#ffd6c2', '#e9bb92', '#c48a60', '#7a4e36'];   // 2026-12-24 사용자: 살짝 더 밝은 살색 등 5개 (뒤에만) · 2026-11-23 사용자: 아예 하얀색 · 어두운 회색 추가 (뒤에만 붙임)
 export const BODIES = ['#e8553a', '#4f9d5a', '#3d7bd9', '#9a5ad6', '#e9a23b', '#2f3b4f', '#ef7fa6', '#2bb3a6'];
 export const EYES = ['dot', 'happy', 'sleep', 'wow'];
 // 헤어스타일 · 헤어 색 (겉모습만, 언제든 무료로 바꿈). none = 민머리(처음 모습)
@@ -32,7 +32,7 @@ export const hairId = id => id || 'none';
 // 이름표 배경색 (2026-11-20): '' = 기본 (나는 주황, 다른 사람은 남색). 저장 life.tagc
 export const TAG_COLORS = ['', '#e8553a', '#d6336c', '#9c36b5', '#6c4fc2', '#3b5bdb', '#1c7ed6', '#0c8599', '#2b8a3e', '#5c940d', '#e67700', '#c2410c', '#8a5a32', '#495057', '#1f2a3a'];
 const NPC_HAIR_COLORS = ['#3a2a20', '#7a4a2a', '#e8c15a', '#d0502f', '#c9ccd4', '#f2a0c2', '#5b86e0', '#5fae5a', '#141418', '#5b2b9c'];   // 2026-11-23 사용자: 완전 검은색 · 보라색 추가 (뒤에만 붙임). 보라는 다시 잡음: 밝은 보라 #8a4fd6 → 짙은 보라 #5b2b9c
-export const HAIR_COLORS = [...NPC_HAIR_COLORS, '#ffffff'];
+export const HAIR_COLORS = [...NPC_HAIR_COLORS, '#ffffff', '#f3e2b8', '#8f2742', '#7ed3c0', '#2c3a6e', '#b8a4ea'];   // 2026-12-24 사용자: 백금발 · 와인 · 민트 · 남색 · 연보라 5개 (뒤에만)
 export const MAX_LV = 100;
 export const START_GOLD = 500;
 export const POINTS_PER_LV = 4;
@@ -830,13 +830,13 @@ export function lureCrop(c, hoe) {
   const use = !gradesSame(cropPool(hoe, f).grades, cropPool(hoe, t, mod).grades);
   return use ? { t, mod: withLg(mod, g), use } : { t: f, mod: withLg(null, g), use: false };
 }
-// 횟수 쓰기: 쓴 수를 돌려줌, 다 쓰면 칸을 비움. cnt.lu_<id> = 쓴 횟수 기록
+// 횟수 쓰기: 쓴 수를 돌려줌, 다 써도 켜 둔 것은 그대로. cnt.lu_<id> = 쓴 횟수 기록
 export function lureSpend(c, k, n = 1) {
   const s = lureOn(c, k); if (!s || !(n > 0)) return 0; const id = s.id, L = LURES[id], st = lureSt(c), M = c.life.mat ||= {}; let u = Math.min(Math.floor(n), s.left);
   const fromOpen = Math.min(u, Math.floor(st.open[id] || 0)); st.open[id] = Math.floor(st.open[id] || 0) - fromOpen; let rest = u - fromOpen;
   if (rest > 0) { const packs = Math.ceil(rest / L.uses); M[id] = Math.floor(M[id] || 0) - packs; st.open[id] += packs * L.uses - rest; }
   if (!(st.open[id] > 0)) delete st.open[id];
-  if (lureLeft(c, id) < 1 && st[L.k] === id) st[L.k] = '';   // 2026-12-03 사용자: 다 쓰면 저절로 꺼짐
+  // 2026-12-24 사용자: 다 써도 켜 둔 그대로 → 다시 채우면 바로 씀 (예전 12-03: 다 쓰면 저절로 꺼짐)
   c._lu = { ...(c._lu || {}), [k]: id };   // 응답에 쓴 것 알려 줄 때 (저장 안 함)
   const C = c.life.cnt || (c.life.cnt = {}); C['lu_' + id] = (C['lu_' + id] || 0) + u; return u;
 }

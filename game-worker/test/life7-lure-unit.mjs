@@ -57,8 +57,8 @@ ok(rollCrop(5, 5, { rare: 1.25 }) && rollFish(5, 5, true, null), '예전 호출 
   ok(lureSpend(c, 'bait') === 1 && lureOn(c, 'bait').left === 29 && c.life.mat.lure_bait === 29 && c.life.cnt.lu_lure_bait === 1, '한 번 쓰면 1개 · 기록');
   c.life.mat.lure_bait += 60; ok(lureOn(c, 'bait').left === 89, '가진 것이 늘면 그만큼');
   actL(c, 'lure_bait_gold'); ok(lureOn(c, 'bait').id === 'lure_bait_gold' && lureOn(c, 'bait').left === 30 && c.life.mat.lure_bait === 89, '다른 것을 켜면 앞의 것은 꺼지고 개수는 남음');
-  ok(lureSpend(c, 'bait', 100) === 30 && !lureOn(c, 'bait') && c.life.lure.bait === '', '다 쓰면 저절로 꺼짐');
-  c.life.mat.lure_bait_gold = 1; ok(!lureOn(c, 'bait'), '꺼진 뒤 새로 생겨도 다시 켜야 씀');
+  ok(lureSpend(c, 'bait', 100) === 30 && !lureOn(c, 'bait') && c.life.lure.bait === 'lure_bait_gold', '다 써도 켜 둔 그대로 (쓸 것은 없음)');
+  c.life.mat.lure_bait_gold = 1; ok(lureOn(c, 'bait')?.left === 1 && lureSpend(c, 'bait') === 1, '다시 채우면 바로 씀'); lureActivate(c, 'lure_bait_gold', false); c.life.mat.lure_bait_gold = 1; ok(!lureOn(c, 'bait'), '직접 끈 것은 채워도 안 씀');
   lureActivate(c, 'lure_bait'); ok(lureOn(c, 'bait').left === 89, '다시 켜면 남은 개수');
   lureActivate(c, 'lure_bait', false); ok(!lureOn(c, 'bait') && lureSpend(c, 'bait') === 0, '끄면 안 씀');
   ok(lureSpend(c, 'fert') === 0, '안 켠 것은 안 씀');
