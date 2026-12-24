@@ -28964,7 +28964,7 @@ function xgTick() {
   if (!me?.uid || CLONE || $('#app').hidden) return; const t = srvNow(), D = xmDrop(t), on = D && t >= D.start && t < D.end ? D : null;
   if (on && XG.D?.h !== on.h) XG.L = xmSpots(on.h, xgCells()).map(([x, y], i) => ({ i, x: (x + .5) * T, y: (y + .75) * T, dl: i * 260 }));
   XG.D = on; const left = xgLeft();
-  if (on && left && XG.told !== on.h) { XG.told = on.h; sfx('alarm'); addChat({ sys: true, chat: true, cls: 'xgann', html: `🎄 마을에 선물 상자가 내려왔어요! ${Math.max(1, Math.ceil((on.end - t) / 60e3))}분 안에 찾아서 열어 보세요 🎁 (한 사람이 ${XMAS.box.max}개까지)` }); }
+  if (on && left && XG.told !== on.h) { XG.told = on.h; sfx('alarm'); addChat({ sys: true, chat: true, cls: 'xgann', html: `🎄 마을에 선물 상자가 내려왔어요! ${Math.max(1, Math.ceil((on.end - t) / 60e3))}분 안에 찾아서 열어 보세요 🎁` }); }
   const el = $('#xgChip'), sig = on && left && !RD ? `${left}` : ''; if (el && sig !== XG.sig) { XG.sig = sig; el.hidden = !sig; el.textContent = sig ? `🎁 선물 상자 ${left}개 열 수 있어요` : ''; iconize(el); }
 }
 setInterval(() => { try { xgTick(); } catch {} }, 1000);
@@ -29052,7 +29052,7 @@ const EV_TIMED = () => [
     d: '사흘 동안 마을 전체가 크리스마스! 아래 효과는 방송 보너스 · 쿠폰 · 분수 등 다른 효과와 모두 중첩돼요.',
     rows: [['⚔️🌱 사냥 · 생활 경험치', '×2'], ['🎁 전리품 드랍률', '×2'], ['🐟🌾 전설 물고기 · 작물 확률', '×1.5'], ['💎 고급 채집물 확률', '×1.5'], ['🎣🌱 낚시 · 작물 성장 속도', '×1.5'], ['🔨 모든 제작 시간', '절반'], ['🐉 모든 레이드 보상', '×2 (스킨 최대 4개)'], ['🎮 모든 미니 게임 보상', '×2']],
     extra: `<div class="evd-sec"><h4>🎅 접속 선물 (기간 안에 한 번)</h4>${xgGiftHtml()}</div>
-      <div class="evd-sec"><h4>🎁 하늘에서 내려오는 선물 상자</h4><p>한 시간에 한 번, 아무도 모르는 시각에 마을에 내려와요 (${XMAS.box.min}분 동안 · 한 사람이 ${XMAS.box.max}개까지)</p>
+      <div class="evd-sec"><h4>🎁 하늘에서 내려오는 선물 상자</h4><p>한 시간에 한 번, 아무도 모르는 시각에 마을에 내려와요. 채팅 알림이 뜨면 찾아서 열어 보세요!</p>
         <div class="xg-tt"><b>🏷️ 한정 칭호</b>${['xm10', 'xm50'].map(id => { const t = TITLES.find(x => x.id === id), n = Math.min(t.v, LIFE()?.cnt?.xmBox | 0); return `<div><span>「${t.n}」<small>${GRX.fxText(t.fx)}</small></span><em>${n >= t.v ? '✅ 달성' : `${n} / ${t.v}개`}</em></div>`; }).join('')}</div>
         <details class="xg-odds"><summary>🎲 선물 상자 확률 보기</summary>${Object.entries(XM_GRADE).map(([g, [n, c]]) => { const G = XM_GIFTS.filter(x => x[1] === g); return `<h5 style="color:${c}">${n} ${+G.reduce((a, x) => a + x[0], 0).toFixed(1)}%</h5><ul>${G.map(x => { const [im, nm] = xgInfo(x[2]); const GP = XM_GROUP[x[2].slice(2)]; return `<li>${im}<span>${nm}${x[2] === 'g:adv' ? '' : ` ×${nf(x[3])}${x[4] > x[3] ? `~${nf(x[4])}` : ''}`}${x[2].startsWith('g:') ? `<small>${Object.entries(GP).map(([id, n]) => crName(id) + (x[2] === 'g:adv' ? ` ${n}` : '')).join(' · ')}</small>` : ''}</span><b>${x[0]}%</b></li>`; }).join('')}</ul>`; }).join('')}</details></div>`,
     notes: ['제작 시간은 이벤트 중에 새로 넣은 주문부터 절반이에요', '레이드 · 미니 게임은 시작한 시각이 기간 안이면 2배예요', '선물은 가방 → 소모품 · 제작 재료 · 요리 재료에 들어가요'] },
