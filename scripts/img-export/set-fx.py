@@ -13,3 +13,8 @@ for nm, key in [('바람', 'fx-wind'), ('치타 헌터', 'fx-cheetah'), ('메카
 g = np.asarray(Image.open(os.path.join('텍스쳐 템플릿', '내 디자인2', '이펙트 거울 마녀.png')).convert('L')).astype(np.float32)
 al = np.clip((g - 30) * 255 / 200, 0, 255).astype(np.uint8)
 Image.fromarray(np.dstack([np.full_like(al, 255)] * 3 + [al]), 'RGBA').resize((512, 512), Image.LANCZOS).save(os.path.join(OUT, 'fx-mirror.webp'), 'WEBP', quality=92, method=6); print('fx-mirror')
+
+# 2026-12-24 산타 세트 이펙트 (내 디자인2/이펙트 산타.webp → fx-santa)
+g = np.asarray(Image.open(os.path.join('텍스쳐 템플릿', '내 디자인2', '이펙트 산타.webp')).convert('L')).astype(np.float32)
+al = np.clip((g - 30) * 255 / 200, 0, 255).astype(np.uint8)
+Image.fromarray(np.dstack([np.full_like(al, 255)] * 3 + [al]), 'RGBA').resize((512, 512), Image.LANCZOS).save(os.path.join(OUT, 'fx-santa.webp'), 'WEBP', quality=92, method=6); print('fx-santa')
