@@ -12,6 +12,8 @@ export const MAZE = {
   cells: 40, T: 48, chestK: 3, exitSec: 300, exitHalf: .5, botN: 9, cd: 5, time: 480, outro: 4, cap: 40,
   sp: 190,                      // 사람 걷기 (px/초, 능력치 상관없이 모두 같음)
   gk: [.4, .5, .6, .7, .8],     // 탈출한 사람 수 → 골렘 속도 배율
+  ramp: { at: 300, to: 480, add: .5, max: .95 },   // 2026-12-24 사용자: 출발 5분 뒤부터 점점 빨라짐 (끝날 때 +0.5, 사람의 0.95배까지)
+  hint: 30,                     // 2026-12-24 사용자: 출발 5분 뒤부터 이 초마다 남은 상자 하나의 위치가 모두에게 드러남
   gEvery: 2,                    // 상자 이 개수마다 골렘 하나
   pr: 12, gR: 28, chestR: 46, pileR: 40, exitR: 30,   // 몸 반지름 · 골렘에 닿는 거리 · 상자 여는 거리 · 떨어진 보상 줍는 거리 · 탈출구
   light: 5,                     // 밝게 보이는 거리 (칸, 벽을 따라)
@@ -49,6 +51,16 @@ export function mazeMap(seed, C = MAZE.cells) {
 export const mzWall = (M, tx, ty) => tx < 0 || ty < 0 || tx >= M.w || ty >= M.h || M.g[ty * M.w + tx] === 1;
 // 몸(반지름 r px)이 벽에 걸리는지
 export function mzHit(M, x, y, r = MAZE.pr) { const T = MAZE.T; for (const [ox, oy] of [[-r, -r], [r, -r], [-r, r], [r, r]]) if (mzWall(M, Math.floor((x + ox) / T), Math.floor((y + oy) / T))) return true; return false; }
+// 걷기 한 번 (2026-12-24 사용자: 벽을 밀면 부르르 떨리던 것 → 벽이면 딱 붙어서 멈춤, 모퉁이에 걸렸을 때만 길 가운데로 미끄러짐)
+export function mzWalk(M, x, y, vx, vy, dt) {
+  const T = MAZE.T, r = MAZE.pr, tx = Math.floor(x / T), ty = Math.floor(y / T), sx = Math.sign(vx), sy = Math.sign(vy), mv = Math.hypot(vx, vy) * dt, main = Math.abs(vx) >= Math.abs(vy), to = (a, b) => a + Math.sign(b - a) * Math.min(Math.abs(b - a), mv);
+  if (sx && main && mzHit(M, x + vx * dt, y) && !mzWall(M, tx + sx, ty)) return [x, to(y, (ty + .5) * T)];
+  if (sy && !main && mzHit(M, x, y + vy * dt) && !mzWall(M, tx, ty + sy)) return [to(x, (tx + .5) * T), y];
+  if (sx) { if (!mzHit(M, x + vx * dt, y)) { if (!(!main && sy && mzHit(M, x + vx * dt, y + vy * dt) && !mzHit(M, x, y + vy * dt))) x += vx * dt; } else { const e = sx > 0 ? (tx + 1) * T - r - .01 : tx * T + r + .01; if ((e - x) * sx > 0 && (e - x) * sx <= mv + .01 && !mzHit(M, e, y)) x = e; } }
+  if (sy) { if (!mzHit(M, x, y + vy * dt)) { if (!(main && sx && mzHit(M, x + vx * dt, y + vy * dt) && !mzHit(M, x + vx * dt, y))) y += vy * dt; }   // 옆길로 들어가는 중엔 다시 모퉁이에 걸리는 쪽으로 안 감
+    else { const e = sy > 0 ? (ty + 1) * T - r - .01 : ty * T + r + .01; if ((e - y) * sy > 0 && (e - y) * sy <= mv + .01 && !mzHit(M, x, e)) y = e; } }
+  return [x, y];
+}
 // 점프: 맵 바깥 벽은 못 넘음 (맨 바깥 한 줄 안쪽까지만)
 export const mzInside = (M, x, y, r = MAZE.pr) => x >= MAZE.T + r && y >= MAZE.T + r && x <= (M.w - 1) * MAZE.T - r && y <= (M.h - 1) * MAZE.T - r;
 // 벽 위에 내리게 되면 가장 가까운 길 (dx, dy = 가던 쪽이면 조금 더 가깝게 침)
@@ -82,7 +94,19 @@ export function mzExitSpot(M, from, rnd = Math.random) {
   for (let i = 0; i < d.length; i++) { const x = i % M.w, y = (i / M.w) | 0; if (!(x % 2 && y % 2) || d[i] < 0) continue; if (d[i] > best) { best = d[i]; bi = i; } if (d[i] > MAZE.gSpawn * 2) cand.push(i); }
   const i = cand.length ? cand[Math.floor(rnd() * cand.length)] : bi; return i < 0 ? M.start : { x: i % M.w, y: (i / M.w) | 0 };
 }
-export const mzGk = esc => MAZE.gk[Math.min(MAZE.gk.length - 1, Math.max(0, esc | 0))];
+// 추격자 속도 배율 (탈출한 사람 수, 출발하고 지난 초)
+export const mzGk = (esc, sec = 0) => { const R = MAZE.ramp, b = MAZE.gk[Math.min(MAZE.gk.length - 1, Math.max(0, esc | 0))], k = Math.min(1, Math.max(0, (sec - R.at) / (R.to - R.at))); return Math.max(b, Math.min(R.max, b + R.add * k)); };
+// 2026-12-24 사용자: 추격자들이 같은 길로 뭉쳐 오던 것 → 다른 추격자가 쓰는 길(use)은 멀게 쳐서 서로 다른 길로 찾아옴
+//   from 지금 칸 · tg = Map(사람이 있는 칸 → 더 멀게 칠 값) · 돌려주는 값 = 다음 칸부터 사람 칸까지
+export function mzRoute(M, from, tg, use) {
+  const D = new Int32Array(M.w * M.h).fill(1e9), pv = new Int32Array(M.w * M.h).fill(-1), B = [[from]]; D[from] = 0;
+  for (let c = 0; c < B.length; c++) for (let k = 0; B[c] && k < B[c].length; k++) {
+    const i = B[c][k]; if (D[i] !== c) continue;
+    if (tg.has(i) && i !== from) { const out = []; for (let q = i; q !== from; q = pv[q]) out.push(q); return out.reverse(); }
+    for (const j of [i - 1, i + 1, i - M.w, i + M.w]) { if (j < 0 || j >= M.g.length || M.g[j]) continue; const v = c + 1 + use[j] * 2 + (tg.get(j) || 0); if (v < D[j]) { D[j] = v; pv[j] = i; (B[v] ||= []).push(j); } }
+  }
+  return null;
+}
 export function mzLootRoll(r1 = Math.random(), r2 = Math.random()) {
   const tot = MAZE_LOOT.reduce((a, x) => a + x[0], 0); let y = r1 * tot, o = MAZE_LOOT[0]; for (const x of MAZE_LOOT) { if ((y -= x[0]) < 0) { o = x; break; } }
   const [, k, a, b] = o, [t, id] = k.split(':'), n = a ? a + Math.floor(r2 * (b - a + 1)) : 1;

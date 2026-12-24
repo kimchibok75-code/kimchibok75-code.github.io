@@ -112,7 +112,7 @@ async function verNow(force) {
 }
 const VER_OLD = ['4fe27212', 'a31b6023'], VER_OLD_UNTIL = Date.parse('2026-12-01T12:00:00+09:00');
 // 2026-12-04 사용자: 업데이트 때 하던 사냥 · 전리품 던전 · 화면 보호기가 끊기지 않게 (예전 화면이어도 정산 · 마무리는 받아 줌)
-const VER_FREE = new Set(['/api/hunt/sync', '/api/hunt/leave', '/api/ldg/pause', '/api/ldg/resume', '/api/saver', '/api/seen', '/api/move']);
+const VER_FREE = new Set(['/api/hunt/sync', '/api/hunt/leave', '/api/ldg/pause', '/api/ldg/resume', '/api/saver', '/api/seen', '/api/move', '/api/raid/claim', '/api/bingo/claim', '/api/jump/claim', '/api/nrush/claim', '/api/rps/claim', '/api/maze/claim']);   // 2026-12-24 게임 도중에 사이트가 바뀌어도 끝난 판의 결과 · 보상은 받게
 async function verOk(req) {
   const v = String(req.headers.get('X-Ver') || '');
   if (VER_OLD.includes(v) && Date.now() < VER_OLD_UNTIL) return true;   // 2026-11-29 도메인을 Cloudflare로 옮기는 중: 컴퓨터가 아직 예전 GitHub 주소를 기억하면 예전 화면만 받음 → 막으면 새로 고침만 반복돼서 이틀 동안은 받아 줌
@@ -334,7 +334,10 @@ async function route(req, env, url, timing, ctx) {
   if (p.startsWith('/api/heist')) return heistApi(p, m, req, env, s.user);   // 2026-11-26 분수 도둑 사건
   if (m === 'GET' && p === '/api/jack') { const j = await (await jackDO(env).fetch('https://jack/state')).json(); return json({ ...j, now: now() }); }   // 2026-11-23 잭팟 레이드 모집·진행 상태
   if (m === 'GET' && p === '/api/jack/result') return json(await (await jackDO(env).fetch(`https://jack/result?start=${Number(url.searchParams.get('start'))}&uid=${s.user.id}`)).json());
-  if (m === 'GET' && p === '/api/maze') { const j = await (await mazeDO(env).fetch('https://maze/state')).json(); return json({ ...j, now: now() }); }   // 2026-12-22 🌀 미로
+  if (m === 'GET' && p === '/api/maze') {
+    const j = await (await mazeDO(env).fetch('https://maze/state?uid=' + s.user.id)).json(); let owe = 0;   // owe: 참여했는데 아직 결과를 안 받은 판 (2026-12-24 도중에 새로 고침 · 먼저 나가기 · 연결 끊김으로 보상을 잃던 것)
+    if (j.in && now() - j.last < 864e5) { const q = await env.DB.prepare("SELECT json_extract(life, '$.mzGot') g FROM characters WHERE user_id = ?").bind(s.user.id).first(); if (q && Number(q.g || 0) !== j.last) owe = 1; }
+    return json({ ...j, owe, now: now() }); }   // 2026-12-22 🌀 미로
   if (m === 'GET' && p === '/api/jump') { const j = await (await jumpDO(env).fetch('https://jump/state')).json(); return json({ ...j, now: now() }); }   // 2026-11-24 점프 레이스 모집·진행 상태
   if (m === 'GET' && p === '/api/battle') { const j = await (await battleDO(env).fetch(`https://battle/state?uid=${s.user.id}`)).json(); return json({ ...j, admin: !!s.user.is_admin }); }   // 2026-11-29 ⚔️ 채팅 배틀 상태 (사우나 화면이 봄)
   if (m === 'GET' && p === '/api/rps') { const j = await (await rpsDO(env).fetch('https://rps/state')).json(); return json({ ...j, now: now() }); }   // 2026-12-19 ✊ 역전! 가위바위보
@@ -3057,7 +3060,7 @@ async function admin(p, m, req, env, user, url) {
   }
   if (m === 'POST' && p === '/api/admin/maze-now') {
     const res = await mazeDO(env).fetch('https://maze/now', { method: 'POST', body: '{}' }), j = await res.json(); if (!res.ok) fail(400, j.error);
-    await toRooms(env, { act: 'maze', start: j.start }); await done('maze-now', String(j.start));
+    await toRooms(env, { act: 'maze', start: j.start, from: j.from }); await done('maze-now', String(j.start));
     return json({ ok: true, start: j.start, end: j.end, seed: j.seed });
   }
   if (m === 'POST' && p === '/api/admin/jump') {   // 2026-11-24 점프 레이스: 지금부터 2분 모집
