@@ -8,8 +8,9 @@
 // - 테스트 서버에서 열면 가상 참가자(P.bot)가 들어와 여기서 같이 움직임 (상자 → 탈출구, 없으면 돌아다님)
 // - 보상은 끝난 뒤 각자 /api/maze/claim (여기서는 가진 보상 · 없앤 골렘 · 탈출했는지만 기억)
 import { DurableObject } from 'cloudflare:workers';
+import { toRooms } from './town.js';
 import { MAZE, mzSize, mazeMap, mazeChests, mzWall, mzDist, mzGk, mzLootRoll, mzCoin, mzExitSpot, mzInside, mzRoute } from '../../assets/js/game-maze.js';
-import { MINI_ADM_REC, evLgRoll } from '../../assets/js/game-rules.js';
+import { MINI_ADM_REC, MINI_PUB, evLgRoll } from '../../assets/js/game-rules.js';
 
 const now = () => Date.now();
 const J = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json' } });
@@ -32,8 +33,9 @@ export class Maze extends DurableObject {
     await this.kick(R, t);
     if (p === '/force') {
       if (R && !R.done) return J({ error: '이미 미로가 진행 중이에요' }, 400);
-      const b = await req.json().catch(() => ({})), start = Number(b?.start) > t + 5000 ? Number(b.start) : t + MINI_ADM_REC;   // start = 크리스마스 특별편성(2분 모집)
-      this.r = { start, endAt: start + (MAZE.cd + MAZE.time) * 1000, seed: 1 + Math.floor(Math.random() * 2e9), players: {}, done: false, rv: 0, ch: [], gol: [], piles: [], gid: 0, esc: 0, found: 0, exit: null, log: [], hint: [], hk: -1, fast: 0 };
+      const b = await req.json().catch(() => ({})), start = Number(b?.start) > t + 5000 ? Number(b.start) : t + (b?.pub ? 120e3 : MINI_ADM_REC);
+      if (b?.pub && R?.pub && t < (R.doneAt || 0) + MINI_PUB.cd) return J({ error: `${Math.ceil(((R.doneAt || 0) + MINI_PUB.cd - t) / 1000)}초 뒤에 다시 열 수 있어요` }, 400);   // start = 크리스마스 특별편성(2분 모집)
+      this.r = { pub: b?.pub ? 1 : 0, by: b?.pub ? String(b.by || '').slice(0, 12) : '', start, endAt: start + (MAZE.cd + MAZE.time) * 1000, seed: 1 + Math.floor(Math.random() * 2e9), players: {}, done: false, rv: 0, ch: [], gol: [], piles: [], gid: 0, esc: 0, found: 0, exit: null, log: [], hint: [], hk: -1, fast: 0 };
       this.GP = new Map();
       await this.keep(); await this.ctx.storage.setAlarm(start);
       return J({ start, seed: this.r.seed });
@@ -45,10 +47,10 @@ export class Maze extends DurableObject {
     }
     if (p === '/stop') {
       if (!R || R.done) return J({ error: '진행 중인 게임이 없어요' }, 400);
-      R.done = true; R.cancel = 1; R.doneAt = t; await this.keep(); await this.ctx.storage.deleteAlarm();
+      R.done = true; R.cancel = 1; R.doneAt = t - MINI_PUB.cd; await this.keep(); await this.ctx.storage.deleteAlarm();
       this.all({ t: 'stop', now: t }); return J({ start: R.start });
     }
-    if (p === '/state') return J({ open: R && !R.done && t < R.start ? R.start : 0, joined: R && !R.done ? Object.keys(R.players).length : 0, run: R && !R.done ? R.start : 0, end: R && !R.done ? R.endAt : 0, seed: R && !R.done ? R.seed : 0, last: R?.done && !R.cancel ? R.start : 0, in: R?.done && !R.cancel && R.players[url.searchParams.get('uid')] && !R.players[url.searchParams.get('uid')].quit ? 1 : 0, cancel: R?.cancel ? R.start : 0 });
+    if (p === '/state') return J({ pub: R?.pub ? 1 : 0, by: R?.by || '', cd: R?.done && R.pub ? (R.doneAt || 0) + MINI_PUB.cd : 0, open: R && !R.done && t < R.start ? R.start : 0, joined: R && !R.done ? Object.keys(R.players).length : 0, run: R && !R.done ? R.start : 0, end: R && !R.done ? R.endAt : 0, seed: R && !R.done ? R.seed : 0, last: R?.done && !R.cancel ? R.start : 0, in: R?.done && !R.cancel && R.players[url.searchParams.get('uid')] && !R.players[url.searchParams.get('uid')].quit ? 1 : 0, cancel: R?.cancel ? R.start : 0 });
     if (p === '/join') {
       const b = await req.json();
       if (!R || R.done || b.start !== R.start || t >= R.start) return J({ error: '미로 모집 시간이 아니에요' }, 400);
@@ -64,7 +66,7 @@ export class Maze extends DurableObject {
       if (!R.done) return J({ error: '미로가 아직 끝나지 않았어요' }, 400);
       if (R.cancel) return J({ error: '취소된 미로예요' }, 400);
       const me = R.players[uid]; if (!me) return J({ error: '이 미로에 참여하지 않았어요' }, 404);
-      return J({ me: { st: me.st, bag: me.st === 'esc' ? me.bag : [], shN: me.shN, kill: me.kill }, list: this.board(R), n: Object.keys(R.players).length, esc: R.esc });
+      return J({ pub: R.pub ? 1 : 0, me: { st: me.st, bag: me.st === 'esc' ? me.bag : [], shN: me.shN, kill: me.kill }, list: this.board(R), n: Object.keys(R.players).length, esc: R.esc });
     }
     if (p === '/ws') {
       if (req.headers.get('Upgrade') !== 'websocket') return new Response('websocket only', { status: 426 });
@@ -76,7 +78,7 @@ export class Maze extends DurableObject {
   }
   // 결과 순서: 탈출한 사람(보상 많은 순) → 못 나간 사람 / 죽은 사람
   board(R) {
-    return Object.entries(R.players).map(([id, P]) => { const items = P.st === 'esc' ? P.bag.length + P.shN : 0; return { id: +id, n: P.n, st: P.st || 'out', items, lost: P.lost || 0, kill: P.kill, coin: mzCoin(P.st === 'esc', items, P.kill), at: P.endT || 0 }; })
+    return Object.entries(R.players).map(([id, P]) => { const items = P.st === 'esc' ? P.bag.length + P.shN : 0; return { id: +id, n: P.n, st: P.st || 'out', items, lost: P.lost || 0, kill: P.kill, coin: mzCoin(P.st === 'esc', items, P.kill, R.pub), at: P.endT || 0 }; })
       .sort((a, b) => (b.st === 'esc') - (a.st === 'esc') || b.items - a.items || b.kill - a.kill || a.at - b.at);
   }
   send(ws, o) { try { ws.send(JSON.stringify(o)); } catch {} }
@@ -132,7 +134,7 @@ export class Maze extends DurableObject {
     }
   }
   open(R, uid, P, i, t, M) {
-    const C = R.ch[i]; C.o = 1; const L = mzLootRoll();
+    const C = R.ch[i]; C.o = 1; const L = mzLootRoll(undefined, undefined, R.pub);
     if (L.k === 'lf' || L.k === 'lc') { const q = evLgRoll(L.k === 'lc' ? 'c' : 'f', undefined, undefined, true); L.id = q.id; L.v = q.v; L.p = q.p; }
     if (L.k === 'sh') { P.shN++; P.sh = 1; } else P.bag.push(L);
     // 상자 MAZE.gEvery개마다 골렘 하나: 살아 있는 사람 모두에게서 먼 길
@@ -198,6 +200,10 @@ export class Maze extends DurableObject {
     const R = await this.load(), t = now(); if (!R || R.done) return;
     if (t < R.start - 50) return this.ctx.storage.setAlarm(R.start);
     const pn = Object.keys(R.players).length;
+    if (R.pub && !R.C && pn < MINI_PUB.min) {   // 2026-12-25 누구나 연 것: 5명이 안 되면 취소
+      R.done = true; R.cancel = 1; R.doneAt = t; await this.keep();
+      this.ctx.waitUntil(toRooms(this.env, { act: 'minicancel', g: 'maze', start: R.start, n: pn })); return;
+    }
     if (!pn) { R.done = true; R.doneAt = t; return this.keep(); }
     if (!R.C) {   // 시작: 인원으로 맵 크기 · 상자 수를 정하고 모두 가운데로
       R.C = mzSize(pn); const M = this.map(R); R.ch = mazeChests(M, pn * MAZE.chestK, R.seed).map(c => ({ ...c, o: 0 })); R.ch0 = R.ch.length; R.pn = pn;

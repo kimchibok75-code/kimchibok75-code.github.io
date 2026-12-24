@@ -5376,7 +5376,7 @@ if (innerWidth <= 760 || matchMedia('(pointer: coarse)').matches) {
 }
 'use strict';
 import { NR, NR_NAMES, NR_KINDS, nrRows, nrCanFate, nrFinalSec } from './assets/js/game-rules.js?v=__BUILD__';
-import { MAZE, MAZE_XMAS, MAZE_TK, MAZE_LOOT, MAZE_MAT, mazeMap, mzHit, mzDist, mzGk, mzSize, mzInside, mzLand, mzWalk } from './assets/js/game-maze.js?v=__BUILD__';   // 2026-12-22 🌀 미로 (가칭)
+import { MAZE, MAZE_XMAS, MAZE_TK, MAZE_LOOT, MAZE_LOOT_PUB, MAZE_PUB, MAZE_MAT, MZ_PUB_MS, mzMatN, mazeMap, mzHit, mzDist, mzGk, mzSize, mzInside, mzLand, mzWalk } from './assets/js/game-maze.js?v=__BUILD__';   // 2026-12-22 🌀 미로 (가칭)
 import { RPS, RPS_NM, RPS_IC, rpsBig, rpsStageName, rpsDur, MINI_ADM_REC } from './assets/js/game-rules.js?v=__BUILD__';   // 2026-12-19 ✊ 역전! 가위바위보   // 2026-12-11 🔢 넘버 러시
 import { RAID_MULTI, RAID_MULTI_N, RAID_MULTI_GAP, RAID_STILL, RD_HEAT, LOOTDG, LDG_SWEEP, ldgMon, ldgRef, ldgPool, lichSkN, lichSkHp, MAIN_BOSS, raidAim, BATTLE, BATTLE_CMDS, JUMP_M, RACE_RANK_COIN, WISH_JP, ENH_BONUS_MAX, eventAt, EVENT_BLOCK, MIRROR, HAIRS_FREE, HAIR_SHOP, EV_BAG, STYLE_MAX, skinCost, hairCost, hairOk, ACCS, accCost, accOwned, NPC_DELIV, HEIST, GRADE_UP, gradeNext, spNow, raidDerive, raidExpPure, HUNT_REWARD_KILLS_PER_MIN, totalPoints, SK_UP, SK_UP_R, skUpJob, skUpDef, FAR, JUMPMAP, jumpMap, jumpHaz, SHARD_ST, shardOf, SHARD_SHOP, ITEM_NM_MAX, itemBaseName, OPT_MAX, enhSum, RSCROLL, INV_MAX, optPool, statTip, raidGold, SPLASH, spHit, MSHIELD, MAIN, LUCKY, LUK_VAL, luckyP, JACK, JACK_ON, RAID_STRONG, raidHitDmg, jackPer, GDG_LOCK, RDIVE, HALL_FUND, wishCost, OPT_G, optRange, critHit, critOver, critExp, critCap, CRIT_MAX, GOLD_DG, gdgTix, gdgGold, gdgHpF, gdgAtk, gdgSweep, gdgKind, cafeMul, LICH, LICH_BLIZ, FREEZE, lichSkPick, EVENT_SHOP, EV_LG, COUPONS, gachaCostN, skCostN, skAllMax, cpnLeft, BINGO, bingoCallAt, bingoLastAt, bingoLines, bingoNeed, bingoName, BINGO_LINES, BINGO_FLOOR, BINGO_WALK, BINGO_HOST, NEWBIE, raidSlotStart, INCENSE, incLv, SAVER, CHAIN, CLEAVE, PIERCE, PRESET_CD, presetSkipCost, JOB_GUEST, GACHA_COST, CAFE, cafeLv, GUIDE_Q, guideProg, GUIDE_MARKS, TAG_COLORS, AURA_SETS, AURA_NEED, auraGot, auraOk, FISH_KING, KINGS, kingNext, kingNeed, kingGoal, kingReady, fkItem, jobGuests, gimOf, gimDmg, MON_GIM, GIMMICK, needExp, GRADES, WTYPES, SLOTS, STATS, CLASSES, WEAPON_SLOTS, ARMOR_SLOTS, ENH_RATE, ENH_COST, ENH_MAX, ENH_STEP, HATS, EYE_SKINS, SUITS, WSKINS, hairId, wskKey, raidSet, RAID, RAID_BOSS, RAID_HIT, OGRE_SWING, raidBossOf, raidPattern, raidReward, raidCrowd, raidDps, RSK, rskCount, rskLv, rskNeed, rskFx, AUTO_LIFE, lifeExpHour, lifeExp, HOUSE_TIERS, HOUSE_INC_CAP, houseSettle, HAIRS, HAIR_COLORS, itemStats, itemPower, itemIcon, itemName, itemDesc, dismantle, GACHA, GACHA_ODDS, GACHA_TEN, gachaInfo, gachaCap, GACHA_LVREQ, enhNeed, SAUNA, MINDAE, STAR_NPC, starOf, SKILLS, SK_RARE, SK_NEED, SK_MAX, skLv, skText, skPow, SKILL_GACHA, skGachaInfo, PRESETS, derive as deriveOf, deriveSteps, pick, nickChecks as nickRule, pwChecks, newCharacter, MONS, FIELDS, POTS, HUNT, LV_CAP, spentPoints, biteDmg, enhRate, JOB, FISH_GRADES,
   T, MW, MH, START, STAGES, maxSt, gachaOddsOf, ITEM_NAMES, makeItem, OPTS, OPT_N, W_OPTS, A_OPTS, optText, FISH_SHOP, FISHING, fishOdds, fishHit, fishCasts, isBigFish, DEX_STEP, DEX_FX, DEX_SKINS, dexN, dexSkinGot, SKIN_THEMES, themeKeys, themeGot, themeDone, BADGES, BADGE_GROUPS, badgeOf, hasBadge, FISH_RIVER, FISH_SEA, FISH_LIST, FISH_BY, fishByName, FG_KEYS, RODS, BAITS, FISH_BAG, FISH_STORE, CROP_STORE, CROP_LIST, CROP_BY, HOES, FERTS, FARM, farmPlots, cropPool, cropOdds, hoeLegend, cropW, plotStage, isBigCrop, GATHER, RES, WORK, workSettle, WORK_PRO, workOne, workRate, HOUSE, costText, WISH, WISH_TABLE, wishTable, WISH_K, WISH_N, WISH_PICK, WISH_BLESS, WISH_BUFF_MIN, wishOdds, setWishTop, wishBuff, HUNT_TIX, BUFFS, progressRewardGold,
@@ -5415,7 +5415,7 @@ import { UPDATES } from './assets/js/game-updates.js?v=__BUILD__';   // 2026-11-
 import { DW, DH, DONG_NAME, dTileAt, dSolid, dSoft, DTREES, DBENCH, DGATE, DSPAWN, canHouseD, treeUnderHouse, LAKE } from './assets/js/game-dong.js?v=__BUILD__';
 
 import * as GRX from './assets/js/game-rules.js?v=__BUILD__';
-import { XMAS, xmasOn, XM_CPN_NO, xmDrop, xmSpots, xmGiftOdds, XM_SANTA_P, XM_GRADE, XM_GROUP, XM_SANTA, XM_SHOW, xmShowNext } from './assets/js/game-xmas.js?v=__BUILD__';   // 🎄 크리스마스 이벤트
+import { XMAS, xmasOn, XM_CPN_NO, xmDrop, xmSpots, xmGiftOdds, XM_SANTA_P, XM_GRADE, XM_GROUP, XM_SANTA, XM_SHOW, xmShowNext, xmShowHit } from './assets/js/game-xmas.js?v=__BUILD__';   // 🎄 크리스마스 이벤트
 import { raidSkip, MINI_PUB } from './assets/js/game-rules.js?v=__BUILD__';   // 2026-12-02 21시 레이드 없음   // 2026-12-02 생활 효과 상세 칸
 import { PET as PETR, PET_BY, PET_AB, PET_ITEM, PET_NAME_MAX, petAbLeft, petLookOf, petReq, petOk, petLifeSum, petCycle, petPhase, petAbVal, petLv, petNeed, petDayLeft, petFull, petBuf, PET_TOTAL } from './assets/js/game-rules.js?v=__BUILD__';   // 2026-12-04 🐾 펫샵
 import * as GLX from './assets/js/game-life.js?v=__BUILD__';
@@ -11454,7 +11454,7 @@ const mzLootIco = (L, cls = 'mz-li') => L.k === 'g' ? xgInfo(L.id)[0].replace('m
 async function mzCheck() {
   if (RDX() || !token || $('#app').hidden || !me) return;   // 2026-12-24 사용자: 관리자가 열면 모두에게
   let j; try { j = await api('/api/maze'); } catch { return; }
-  RAIDQ.skew = j.now - Date.now(); MZQ.end = j.end || 0; if (j.seed) MZQ.seed = j.seed;
+  RAIDQ.skew = j.now - Date.now(); MZQ.end = j.end || 0; if (j.seed) MZQ.seed = j.seed; MZQ.pub = j.pub ? 1 : 0;
   const mine = mzMine(); if (!j.run || j.last) MZQ.wait = 0;
   if (j.owe && !MZQ.claiming) return mzClaim(j.last);   // 아직 못 받은 결과 · 보상
   if (mine && j.cancel === mine) { mzSetMine(0); MZQ.open = 0; return mzChip(); }
@@ -11464,18 +11464,19 @@ async function mzCheck() {
   if (mine && j.open === mine) { MZQ.open = mine; MZQ.joined = j.joined; return mzChip(); }
   if (!j.open || j.open <= j.now + 1500 || MZQ.asked === j.open) return;
   MZQ.asked = j.open; MZQ.open = j.open; MZQ.joined = j.joined || 0;
+  if (j.pub) { if (MZQ.ann !== j.open) { MZQ.ann = j.open; miniAnn('maze', j.by); } if (!mgpPop()) { sfx('click'); return mzChip(); } sfx('alarm'); mzChip(); return mzSheet(); }   // 2026-12-25 미니 게임 센터에서 누가 연 것
   sfx('alarm'); sysMsg(`${xmShowNext(j.now) && j.open === xmShowNext(j.now) + XM_SHOW.rec * 60e3 ? '🎄 크리스마스 특별편성! ' : ''}${mzXmas(j.open) ? '🎅 ' + MZ_XN : '🌀 미로'} 모집 중! ${Math.max(1, Math.round((j.open - j.now) / 1000))}초 안에 참여하세요`); mzChip(); mzSheet();
 }
 function mzSheet() {
   const start = MZQ.open; if (!start || RDX()) return;
-  const mine = mzMine() === start, left = () => Math.max(0, Math.ceil((start - srvNow()) / 1000)), G = mzMob(mzXmas(start));
+  const mine = mzMine() === start, left = () => Math.max(0, Math.ceil((start - srvNow()) / 1000)), G = mzMob(mzXmas(start)), pub = MZQ.pub, CN = pub ? MAZE_PUB.coin : MAZE.coin;
   bsOpen({ id: 'maze', icon: mzXmas(start) ? '🎅' : '🌀', name: mzXmas(start) ? MZ_XN : '미로' }, {
     tag: `보물을 챙겨 탈출구로! ${G.o} 조심하세요`,
     body: `<div class="rq-hero"><div class="rq-time"><b id="mzLeft">${left()}</b><small>초 남음</small></div>
-        <div class="rq-who"><b id="mzJoined">${MZQ.joined}명</b><span>참여 중</span><em>${mine ? '✅ 참여 신청 완료! 모집이 끝나면 미로로 가요' : '모두 같이 해요!'}</em></div></div>
-      <div class="rq-rew"><span>📦<b>보물 상자</b><small>참가 인원 × ${MAZE.chestK}개 + ${MAZE.more.map(x => x / 60).join('분 · ')}분에 추가</small></span><span>${G.i}<b>${G.n}</b><small>상자 ${MAZE.gEvery}개마다 하나</small></span><span class="sk">🟡<b>이벤트 코인</b><small>탈출 10 + 보상마다 5 + ${G.n}마다 20 · 못 나가면 10</small></span></div>
-      <ul class="rq-tips"><li>🕯️ 내 주위만 밝아요. 한 번 지나간 길은 밝게 남아요</li><li>📦 상자에 다가가면 저절로 열려요 · 고급 자원 · 전설 물고기/작물 · 뽑기권 · 던전 티켓 · 🛡️ 방어막</li><li>⬆️ 점프는 10초에 한 번 · 벽 하나를 넘을 수 있고, 떠 있는 동안은 ${G.n}에게 안 잡혀요</li><li>${G.i} ${G.n}${G.n === '골렘' ? '은' : '는'} 나보다 느리게 계속 쫓아와요. 닿으면 터져요 (가진 보상은 그 자리에 떨어져요)</li><li>🛡️ 방어막이 있으면 ${G.w} 부딪혀 ${G.o} 없애요 (하나만 둘러져요)</li><li>🗺️ 맵 크기는 인원에 맞춰요 (5명 · 10명 · 15명 기준)</li><li>🚪 탈출구는 ${MAZE.exitSec / 60}분이 지나거나 상자를 절반 넘게 열면 어딘가에 생겨요. 생기는 순간 빨간 화살표가 방향을 알려 줘요</li><li>🏃 한 명 나갈 때마다, 그리고 5분부터는 점점 ${G.s} 빨라져요</li><li>📦 ${MAZE.more.map(x => x / 60).join('분 · ')}분이 지나면 새 상자가 참가 인원 수만큼 더 나와요. 열수록 ${G.n}도 늘어나요 (전체 ${MAZE.time / 60}분)</li><li>📍 5분부터 ${MAZE.hint}초마다 남은 상자 하나의 위치가 드러나요 (금색 화살표)</li><li>⏱ ${MAZE.time / 60}분 안에 나가야 보상을 받아요</li></ul>
-      <details class="xg-odds"><summary>🎲 상자 보상 확률 보기</summary><ul>${[...MAZE_LOOT].sort((a, b) => b[0] - a[0]).map(([w, k, a, b]) => { const [t, id] = k.split(':'), L = k === 'm' ? { k: 'm', id: 'diamond', n: 1 } : t === 'mat' ? { k: 'm', id, n: 1 } : id ? { k: t, id, n: 1 } : { k }; const nm = k === 'm' ? '고급 자원' : k === 'sh' ? '방어막' : k === 'lf' ? '전설 물고기' : k === 'lc' ? '전설 작물' : t === 'mat' ? MAT_BY[id]?.n : mzLootTxt(L); const im = k === 'lf' ? mzLootIco({ k, id: 'f26' }, 'mt-ic') : k === 'lc' ? mzLootIco({ k, id: 'c49' }, 'mt-ic') : k === 'sh' ? '<span class="mt-ic">🛡️</span>' : mzLootIco(L, 'mt-ic'); return `<li>${im}<span>${nm}${a > 1 ? ` ×${nf(a)}${b > a ? '~' + nf(b) : ''}` : ''}${k === 'm' ? `<small>${Object.entries(MAZE_MAT).map(([i, n]) => `${MAT_BY[i]?.n || i} ${n}`).join(' · ')}</small>` : ''}</span><b>${w}%</b></li>`; }).join('')}</ul></details>`,
+        <div class="rq-who"><b id="mzJoined">${MZQ.joined}명</b><span>참여 중</span><em>${mine ? '✅ 참여 신청 완료! 모집이 끝나면 미로로 가요' : pub ? `${MINI_PUB.min}명 이상이면 시작해요` : '모두 같이 해요!'}</em></div></div>
+      <div class="rq-rew"><span>📦<b>보물 상자</b><small>참가 인원 × ${MAZE.chestK}개 + ${MAZE.more.map(x => x / 60).join('분 · ')}분에 추가</small></span><span>${G.i}<b>${G.n}</b><small>상자 ${MAZE.gEvery}개마다 하나</small></span><span class="sk">🟡<b>이벤트 코인</b><small>탈출 ${CN.base} + 보상마다 ${CN.item} + ${G.n}마다 ${CN.golem} · 못 나가면 ${CN.base}</small></span></div>
+      <ul class="rq-tips"><li>🕯️ 내 주위만 밝아요. 한 번 지나간 길은 밝게 남아요</li><li>📦 상자에 다가가면 저절로 열려요 · 고급 자원 · ${pub ? '재료 · 이벤트 코인' : '전설 물고기/작물'} · 뽑기권 · 던전 티켓 · 🛡️ 방어막</li><li>⬆️ 점프는 10초에 한 번 · 벽 하나를 넘을 수 있고, 떠 있는 동안은 ${G.n}에게 안 잡혀요</li><li>${G.i} ${G.n}${G.n === '골렘' ? '은' : '는'} 나보다 느리게 계속 쫓아와요. 닿으면 터져요 (가진 보상은 그 자리에 떨어져요)</li><li>🛡️ 방어막이 있으면 ${G.w} 부딪혀 ${G.o} 없애요 (하나만 둘러져요)</li><li>🗺️ 맵 크기는 인원에 맞춰요 (5명 · 10명 · 15명 기준)</li><li>🚪 탈출구는 ${MAZE.exitSec / 60}분이 지나거나 상자를 절반 넘게 열면 어딘가에 생겨요. 생기는 순간 빨간 화살표가 방향을 알려 줘요</li><li>🏃 한 명 나갈 때마다, 그리고 5분부터는 점점 ${G.s} 빨라져요</li><li>📦 ${MAZE.more.map(x => x / 60).join('분 · ')}분이 지나면 새 상자가 참가 인원 수만큼 더 나와요. 열수록 ${G.n}도 늘어나요 (전체 ${MAZE.time / 60}분)</li><li>📍 5분부터 ${MAZE.hint}초마다 남은 상자 하나의 위치가 드러나요 (금색 화살표)</li><li>⏱ ${MAZE.time / 60}분 안에 나가야 보상을 받아요</li></ul>
+      <details class="xg-odds"><summary>🎲 상자 보상 확률 보기</summary><ul>${[...(pub ? MAZE_LOOT_PUB : MAZE_LOOT)].sort((a, b) => b[0] - a[0]).map(([w, k, a, b]) => { const [t, id] = k.split(':'), L = k === 'm' ? { k: 'm', id: 'diamond', n: 1 } : t === 'mat' ? { k: 'm', id, n: 1 } : id ? { k: t, id, n: 1 } : { k }; const nm = k === 'm' ? '고급 자원' : k === 'sh' ? '방어막' : k === 'lf' ? '전설 물고기' : k === 'lc' ? '전설 작물' : t === 'mat' ? MAT_BY[id]?.n : mzLootTxt(L); const im = k === 'lf' ? mzLootIco({ k, id: 'f26' }, 'mt-ic') : k === 'lc' ? mzLootIco({ k, id: 'c49' }, 'mt-ic') : k === 'sh' ? '<span class="mt-ic">🛡️</span>' : mzLootIco(L, 'mt-ic'); return `<li>${im}<span>${nm}${a > 1 ? ` ×${nf(a)}${b > a ? '~' + nf(b) : ''}` : ''}${k === 'm' ? `<small>${Object.keys(MAZE_MAT).map(i => `${MAT_BY[i]?.n || i} ${mzMatN(i, pub)}`).join(' · ')}</small>` : ''}</span><b>${w}%</b></li>`; }).join('')}</ul></details>`,
     foot: (mine ? `<div class="bs-two">${bbtn('no', '닫기', '', { main: true })}</div>` : `<div class="bs-two">${bbtn('no', '나중에')}${bbtn('join', '🌀 참여하기', '하던 사냥·낚시는 멈춰요', { main: true })}</div>`) + (me.admin ? `<div class="bs-two" style="margin-top:6px">${bbtn('now', '⚡ 바로 시작 (관리자)', '참여하고 3초 뒤 시작')}</div>` : ''),
     ready: () => { clearInterval(MZQ.tick); MZQ.tick = setInterval(() => { const b = document.getElementById('mzLeft'); if (!b || RD) return clearInterval(MZQ.tick); const l = left(); if (l <= 0) { clearInterval(MZQ.tick); closeModal(); return; } b.textContent = l; const jn = document.getElementById('mzJoined'); if (jn) jn.textContent = MZQ.joined + '명'; }, 250); },
   }, async x => { if (x === 'join') mzJoin(start); if (x === 'no') closeModal(); if (x === 'now') mzNow(start); });
@@ -11488,10 +11489,10 @@ async function mzNow(start) {
 function mzChip() {
   const c = $('#mzChip'); if (!c) return; const start = MZQ.open, l = start ? Math.ceil((start - srvNow()) / 1000) : 0, mine = !!start && mzMine() === start;
   const on = start && l > 0 && !RDX(); ttlMark(MZ_TTL, on && !mine);
-  if (start && l <= 0 && !RD) { MZQ.open = 0; if (mine) enterMaze(start); }
+  if (start && l <= 0 && !RD) { MZQ.open = 0; if (mine) { if (MZQ.pub) miniRetry(mzCheck, mzMine); else enterMaze(start); } }   // 누가 연 것은 5명이 찼는지 서버에 물어본 뒤
   if (!on) { c.hidden = true; return; }
-  const tm = `${Math.floor(l / 60)}:${String(l % 60).padStart(2, '0')}`, sig = `${l}|${MZQ.joined}|${mine}`;
-  if (c.hidden || c.dataset.sig !== sig) { c.dataset.sig = sig; c.innerHTML = `${mzXmas(start) ? MZ_XN : '미로'} <b>${tm}</b> · ${mine ? '참여 완료' : MZQ.joined + '명'}`; } c.hidden = false;
+  const tm = `${Math.floor(l / 60)}:${String(l % 60).padStart(2, '0')}`, sig = `${l}|${MZQ.joined}|${mine}|${MZQ.pub}`;
+  if (c.hidden || c.dataset.sig !== sig) { c.dataset.sig = sig; c.innerHTML = `${mzXmas(start) ? MZ_XN : '미로'} <b>${tm}</b> · ${MZQ.pub ? `${MZQ.joined}/${MINI_PUB.min}명 · ${mine ? '참가 완료' : '<u>눌러서 참가</u>'}` : mine ? '참여 완료' : MZQ.joined + '명'}`; } c.hidden = false;
 }
 $('#mzChip').onclick = () => mzSheet();
 setInterval(mzChip, 1000);
@@ -19609,20 +19610,21 @@ const SOON = { petshop: '귀여운 펫을 만나고 데려갈 수 있는 펫샵�
 // 서바이버즈는 화면 전체를 덮는 따로 노는 게임. 그동안 마을은 멈춤 (SURV.on: 그리기 · 화면 보호기 · 새 버전 새로 고침)
 // 2026-12-12 사용자: 21시 자동 빙고 대신 미니 게임 센터에서 누구나 빙고 레이스 · 넘버 러시 모집을 엶 (2분 모집 · 5명 이상이면 시작 · 끝나고 1분 뒤부터 다시)
 const MGC = { b: null, n: null, j: null, at: 0, busy: false, ld: 0 };
-async function miniLoad() { MGC.ld = Date.now(); try { const [b, n, jp, rp] = await Promise.all([api('/api/bingo'), api('/api/nrush'), api('/api/jump'), api('/api/rps')]); MGC.b = b; MGC.n = n; MGC.j = jp; MGC.r = rp; MGC.at = Date.now(); } catch {} if (me?.admin) try { MGC.mz = await api('/api/maze'); } catch {} }   /* 2026-12-22 미로는 관리자만 (미니 게임 센터 쉬는 시간과 따로) */
-const MINI_NM = { bingo: '빙고 레이스', nr: '넘버 러시', jump: '점프 레이스', rps: '역전! 가위바위보', maze: '미로' }, MINI_IC = { bingo: '🎱', nr: '🔢', jump: '🦘', rps: '✊', maze: '🌀' }, MINI_K = { bingo: 'b', nr: 'n', jump: 'j', rps: 'r' };   /* 2026-12-19 역전! 가위바위보 */   // 2026-12-13 점프 레이스도
+async function miniLoad() { MGC.ld = Date.now(); try { const [b, n, jp, rp, mz] = await Promise.all([api('/api/bingo'), api('/api/nrush'), api('/api/jump'), api('/api/rps'), api('/api/maze')]); MGC.b = b; MGC.n = n; MGC.j = jp; MGC.r = rp; MGC.mz = mz; MGC.at = Date.now(); } catch {} }   /* 2026-12-25 사용자: 미로도 누구나 (순한 보상) */
+const MINI_NM = { bingo: '빙고 레이스', nr: '넘버 러시', jump: '점프 레이스', rps: '역전! 가위바위보', get maze() { return mzXmas(srvNow()) ? MZ_XN : '미로'; } }, MINI_IC = { bingo: '🎱', nr: '🔢', jump: '🦘', rps: '✊', maze: '🌀' }, MINI_K = { bingo: 'b', nr: 'n', jump: 'j', rps: 'r', maze: 'mz' };   /* 2026-12-19 역전! 가위바위보 */   // 2026-12-13 점프 레이스도
 function miniCard(g) {
   const j = MGC[MINI_K[g]], others = Object.keys(MINI_K).filter(k => k !== g), t = j ? j.now + (Date.now() - MGC.at) : 0, cd = Math.max(...Object.values(MINI_K).map(k => MGC[k]?.cd || 0));   /* 2026-12-12 세 게임이 쉬는 시간을 같이 씀 */
-  const busy = others.find(k => MGC[MINI_K[k]]?.open || MGC[MINI_K[k]]?.run);
+  const busy = others.find(k => (MGC[MINI_K[k]]?.open || MGC[MINI_K[k]]?.run) && (k !== 'maze' || MGC.mz.pub));   /* 특별편성 · 관리자가 연 미로는 다른 게임을 안 막음 */
   let st = '불러오는 중…', can = false;
   if (j) {
     if (j.open && t < (g === 'nr' || g === 'rps' ? j.at || j.open : j.open)) st = `📣 모집 중이에요 · 위쪽 ${MINI_IC[g]} 아이콘을 눌러 참가 신청하세요`;
     else if (j.run) st = '🎮 지금 게임이 진행 중이에요';
     else if (busy) st = `🔒 ${MINI_NM[busy]}가 진행 중이라 열 수 없어요`;
     else if (cd && t < cd) st = `⏳ ${Math.ceil((cd - t) / 1000)}초 뒤에 다시 열 수 있어요`;
+    else if (g === 'maze' && xmShowHit(t, MZ_PUB_MS)) st = `🎄 곧 ${XM_SHOW.m}분에 특별편성 미로가 열려요 · 끝난 뒤에 열 수 있어요`;
     else { st = '누구나 모집을 열 수 있어요'; can = true; }
   }
-  const ic = MINI_IC[g], d = g === 'rps' ? '1대1 토너먼트! 처음 지더라도 역전 확률로 뒤집어요' : g === 'nr' ? '카드를 골라 점수를 키우는 10라운드 승부' : g === 'jump' ? '좌우로 움직이고 점프해서 맨 위 왕관까지 먼저 오르기!' : '숫자가 불리면 내 판에서 지우고, 한 줄이 되면 빙고!';
+  const ic = MINI_IC[g], d = g === 'maze' ? `보물 상자를 열고 탈출! ${mzMob(mzXmas(t || srvNow())).n}에게 잡히면 다 잃어요 · 보상은 챙긴 보물 + 이벤트 코인` : g === 'rps' ? '1대1 토너먼트! 처음 지더라도 역전 확률로 뒤집어요' : g === 'nr' ? '카드를 골라 점수를 키우는 10라운드 승부' : g === 'jump' ? '좌우로 움직이고 점프해서 맨 위 왕관까지 먼저 오르기!' : '숫자가 불리면 내 판에서 지우고, 한 줄이 되면 빙고!';
   return `<div class="mg2"><span class="mg2-ic">${ic}</span><div class="mg2-tx"><b>${MINI_NM[g]}</b><small>${d}</small><em class="mg-st${can ? ' on' : ''}">${st}</em></div>${bbtn('mo:' + g, '모집 열기', '', { main: can, dis: !can })}</div>`;   /* 2026-12-15 사용자: 카드가 쓸데없이 커서 한 줄 카드로 */
 }
 function miniSheet(b, keep) {
@@ -19633,7 +19635,7 @@ function miniSheet(b, keep) {
     body: `<div class="mg2-h">🧍 개인 <small>혼자 언제든</small></div>
       <div class="mg2 surv"><span class="mg2-ic">⚔️</span><div class="mg2-tx"><b>치복 서바이버즈 <i class="mg2-t">테스트</i></b><small>몰려오는 몬스터를 피해 15분 버티고 최종 보스를 쓰러뜨려요. 공격은 저절로, 무기 12종 · 패시브 13종 · 진화</small><em>맵 8곳 · 캐릭터 8명 · 난이도 3단계 · 랭킹</em></div>${bbtn('surv', '시작', '', { main: true })}</div>
       <div class="mg2-h">👥 단체 <small>2분 모집 · ${MINI_PUB.min}명 이상이면 시작 · 🟡 이벤트 코인 1위 = 참가자 수 × 2, 꼴찌 2개</small></div>${xmasOn(srvNow()) ? '<p class="xm-note">🎄 크리스마스 이벤트 · 모든 미니 게임 보상 2배</p>' : ''}
-      ${miniCard('bingo')}${miniCard('nr')}${miniCard('jump')}${miniCard('rps')}`,   /* 2026-12-19 사용자: 역전! 가위바위보 공개 */
+      ${miniCard('bingo')}${miniCard('nr')}${miniCard('jump')}${miniCard('rps')}${miniCard('maze')}`,   /* 2026-12-19 사용자: 역전! 가위바위보 공개 */
     /* 2026-12-13 사용자: 서바이버즈 시작 버튼이 창 아래에 고정돼 다른 카드를 가렸음 → 서바이버즈 카드 안으로 */ }, a => { if (a === 'surv') survGo(); if (a?.startsWith?.('mo:')) miniOpen(a.slice(3)); }, keep);
 }
 async function miniOpen(g) {
@@ -19642,7 +19644,7 @@ async function miniOpen(g) {
   MGC.busy = true;
   try {
     const j = await api('/api/mini/open', { g }); took(j);
-    const st = j.mini?.start; if (g === 'rps') { RPQ.pub = 1; RPQ.asked = st; RPQ.open = st; await rpJoin(st); } else if (g === 'nr') { NRQ.pub = 1; await nrJoin(st); } else if (g === 'jump') { JPQ.pub = 1; JPQ.asked = st; JPQ.open = st; await jpJoin(st); } else { BGQ.pub = 1; await bgJoin(st); }
+    const st = j.mini?.start; if (g === 'maze') { MZQ.pub = 1; MZQ.asked = st; MZQ.open = st; await mzJoin(st); } else if (g === 'rps') { RPQ.pub = 1; RPQ.asked = st; RPQ.open = st; await rpJoin(st); } else if (g === 'nr') { NRQ.pub = 1; await nrJoin(st); } else if (g === 'jump') { JPQ.pub = 1; JPQ.asked = st; JPQ.open = st; await jpJoin(st); } else { BGQ.pub = 1; await bgJoin(st); }
     await miniLoad(); if (!modal.hidden) reopen?.();
   } catch (x) { toastErr(x); await miniLoad(); if (!modal.hidden) reopen?.(); } finally { MGC.busy = false; }
 }
@@ -27830,7 +27832,7 @@ function onNet(m) {
   else if (m.t === 'minicancel') miniCancel(m);   // 2026-12-12   // 2026-12-11
   else if (m.t === 'battle') { if (btIn()) btPoll(true); }   // 2026-11-29 ⚔️ 채팅 배틀이 켜지거나 꺼짐
   else if (m.t === 'maze' && m.from) { if (mzMine() === m.from) mzSetMine(m.start); if (MZQ.open === m.from || mzMine() === m.start) MZQ.open = m.start; MZQ.asked = m.start; mzChip(); }   // '바로 시작': 신청한 사람은 새 시각으로 같이 들어감 (예전엔 신청이 풀렸음)
-  else if (m.t === 'maze') { MZQ.asked = 0; mzCheck(); }   // 2026-12-22 미로 (관리자만)
+  else if (m.t === 'maze') { MZQ.asked = 0; if (m.pub) { MZQ.ann = m.start; miniAnn('maze', m.by); } mzCheck(); }   // 2026-12-22 미로 (관리자만)
   else if (m.t === 'jump') { JPQ.asked = 0; if (m.pub) { JPQ.ann = m.start; miniAnn('jump', m.by); } jpCheck(); }   // 2026-11-24 관리자가 점프 레이스를 엶   // 관리자가 빙고를 엶   // 관리자가 레이드를 엶
   else if (m.t === 'heist') heistMsg(m.h);   // 2026-11-26 분수 도둑 사건
   else if (m.t === 'brag') addChat({ sys: true, chat: true, other: true, brag: true, text: m.text });   // 2026-11-25 빨간 알림

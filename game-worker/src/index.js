@@ -59,8 +59,8 @@ export { NumRush };
 import { Rps } from './rps.js';   // 2026-12-19 ✊ 역전! 가위바위보
 export { Rps };
 import { Maze } from './maze.js';   // 2026-12-22 🌀 미로 (가칭, 관리자만)
-import { XMAS, xmasOn, xmDayOn, XM_CPN_NO, xmMul, xmDrop, xmGiftRoll, XM_SANTA, XM_SHOW, xmShowOn } from '../../assets/js/game-xmas.js';   // 🎄 크리스마스 이벤트
-import { MAZE, MAZE_TK, MAZE_LOOT, mzCoin } from '../../assets/js/game-maze.js';
+import { XMAS, xmasOn, xmDayOn, XM_CPN_NO, xmMul, xmDrop, xmGiftRoll, XM_SANTA, XM_SHOW, xmShowOn, xmShowHit } from '../../assets/js/game-xmas.js';   // 🎄 크리스마스 이벤트
+import { MAZE, MAZE_TK, MAZE_LOOT, MZ_PUB_MS, mzCoin } from '../../assets/js/game-maze.js';
 export { Maze };
 const raidDO = env => env.RAID.get(env.RAID.idFromName('main'));
 const jackDO = env => env.JACK.get(env.JACK.idFromName('main'));
@@ -1396,7 +1396,7 @@ const GAME = {
       else if (x.k === 'lf') { (L.fbag ||= []).push({ k: L.fbk = (L.fbk || 0) + 1, id: x.id, len: x.v, p: x.p, at }); got.push(x); }
       else if (x.k === 'lc') { (L.farm.bag ||= []).push({ k: L.farm.seq = (L.farm.seq || 0) + 1, id: x.id, g: x.v, p: x.p, at }); got.push(x); }
     }
-    const items = esc ? (M.bag || []).length + (M.shN | 0) : 0, xm = xmMul(start, 'mini'), coin = mzCoin(esc, items, M.kill) * xm;
+    const items = esc ? (M.bag || []).length + (M.shN | 0) : 0, xm = xmMul(start, 'mini'), coin = mzCoin(esc, items, M.kill, j.pub) * xm;
     L.bgc = Math.max(0, (L.bgc | 0) + coin); cntAdd(c, 'mzGolem', M.kill | 0);
     return { maze: { xm, st: M.st, got, items, kill: M.kill | 0, coin, list: j.list, n: j.n, esc: j.esc }, log: ['maze', `${M.st} ${items} ${coin}`] };
   },
@@ -1448,26 +1448,29 @@ const GAME = {
   },
   // 2026-12-12 사용자: 미니 게임 센터에서 누구나 빙고 레이스 · 넘버 러시를 엶 (2분 모집 · 5명 이상이면 시작 · 끝나고 1분 뒤부터 다시). 진행은 김치복 캐릭터 (관리자 열기와 같음)
   async '/api/mini/open'(c, b, at, out, env, user) {
-    const g = b.g === 'nr' ? 'nr' : b.g === 'jump' ? 'jump' : b.g === 'rps' ? 'rps' : 'bingo';
+    const g = b.g === 'nr' ? 'nr' : b.g === 'jump' ? 'jump' : b.g === 'rps' ? 'rps' : b.g === 'maze' ? 'maze' : 'bingo';   /* 2026-12-25 사용자: 미로도 (순한 보상) */
     /* 2026-12-19 사용자: 역전! 가위바위보도 누구나 열기 (공개) */   /* 2026-12-19 역전! 가위바위보 */   // 2026-12-13 점프 레이스도
     if (b._mo) return { mini: b._mo, log: ['mini', g] };   // 저장이 겹쳐 다시 불려도 두 번 열지 않게
     {   // 2026-12-12 사용자: 빙고 레이스 · 넘버 러시 · 점프 레이스 중 하나가 모집 · 진행 중이면 다른 것도 못 열고, 1분 쉬는 시간도 같이
-      const ST = { bingo: [quizDO, 'quiz', '빙고 레이스'], nr: [nrDO, 'nr', '넘버 러시'], jump: [jumpDO, 'jump', '점프 레이스'], rps: [rpsDO, 'rps', '역전! 가위바위보'] };
+      const ST = { bingo: [quizDO, 'quiz', '빙고 레이스'], nr: [nrDO, 'nr', '넘버 러시'], jump: [jumpDO, 'jump', '점프 레이스'], rps: [rpsDO, 'rps', '역전! 가위바위보'], maze: [mazeDO, 'maze', '미로'] };
       for (const k in ST) {
         if (k === g) continue;
         const [D, h, on] = ST[k], o = await D(env).fetch(`https://${h}/state`).then(r => r.json()).catch(() => ({}));
+        if (k === 'maze' && !o.pub) continue;   // 특별편성 · 관리자가 연 미로 중엔 예전처럼 다른 게임을 열 수 있음
         if (o.open || o.run) fail(400, `지금 ${on}가 진행 중이라 열 수 없어요`);
         if (o.cd && Date.now() < o.cd) fail(400, `${Math.ceil((o.cd - Date.now()) / 1000)}초 뒤에 다시 열 수 있어요`);
       }
     }
+    if (g === 'maze' && xmShowHit(Date.now(), MZ_PUB_MS)) fail(400, `곧 ${XM_SHOW.m}분에 크리스마스 특별편성 미로가 열려요! 그 판이 끝난 뒤에 열 수 있어요`);
     const ku = await env.DB.prepare("SELECT c.* FROM characters c JOIN users u ON u.id = c.user_id WHERE u.nick = '김치복'").first(), host = ku ? { n: '김치복', ...lookRow(ku) } : null;
-    const res = await (g === 'nr' ? nrDO(env).fetch('https://nr/force', { method: 'POST', body: JSON.stringify({ host, pub: 1, by: user.nick }) })
+    const res = await (g === 'maze' ? mazeDO(env).fetch('https://maze/force', { method: 'POST', body: JSON.stringify({ pub: 1, by: user.nick }) }) : g === 'nr' ? nrDO(env).fetch('https://nr/force', { method: 'POST', body: JSON.stringify({ host, pub: 1, by: user.nick }) })
       : g === 'jump' ? jumpDO(env).fetch('https://jump/force', { method: 'POST', body: JSON.stringify({ pub: 1, by: user.nick }) })
       : g === 'rps' ? rpsDO(env).fetch('https://rps/force', { method: 'POST', body: JSON.stringify({ pub: 1, by: user.nick }) })
       : quizDO(env).fetch('https://quiz/force', { method: 'POST', body: JSON.stringify({ host, need: 1, pub: 1, by: user.nick }) }));
     const j = await res.json(); if (!res.ok) fail(400, j.error || '열 수 없어요');
     await toRooms(env, { act: g === 'nr' ? 'nrush' : g, start: j.start, pub: 1, by: user.nick });   /* rps는 act 'rps' */
     b._mo = { g, start: j.start };
+    if (g === 'maze' && b._local && !b.noNpc) await mazeTestNpc(env, j.start);
     if (g === 'rps' && b._local) await rpsTestNpc(env, j.start);   /* (누구나 열기는 테스트 서버에서만 — 위에서 막음) */   /* 테스트 서버만 가상 참가자 10명 */
     return { mini: b._mo, log: ['mini', g] };
   },
