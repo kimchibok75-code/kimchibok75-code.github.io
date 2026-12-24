@@ -60,6 +60,10 @@ export class Maze extends DurableObject {
       await this.keep();
       return J({ start: R.start, seed: R.seed, n: Object.keys(R.players).length });
     }
+    if (p === '/leave') {   // 2026-12-25 다른 미로 방에 신청하면 여기 신청은 풂 (모집 중일 때만)
+      const { uid } = await req.json(); if (R && !R.done && t < R.start && R.players[uid]) { delete R.players[uid]; R.rv++; await this.keep(); }
+      return J({ ok: 1 });
+    }
     if (p === '/result') {
       const st = Number(url.searchParams.get('start')), uid = Number(url.searchParams.get('uid'));
       if (!R || R.start !== st) return J({ error: '미로 기록이 없어요' }, 404);

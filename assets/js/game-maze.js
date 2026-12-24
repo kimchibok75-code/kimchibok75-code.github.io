@@ -28,11 +28,11 @@ export const MAZE = {
 export const MAZE_LOOT = [[14, 'sh'], [18, 'm'], [8, 'mat:special_ingot', 10, 20], [5, 'mat:fine_ingot', 40, 60], [5, 'mat:cut_quartz', 60, 100], [8, 'g:bgc', 30, 60], [5, 'g:shard', 200000, 400000], [3, 'g:gdg', 1, 1], [3, 'g:ldg', 1, 1],
   [6, 't:lbox', 2, 2], [5, 't:pbox', 2, 2], [4, 'lf'], [4, 'lc'], [2.5, 't:lgfish'], [2.5, 't:lgcrop'], [2, 'g:rs2', 1, 1], [1, 'g:bgc', 150, 150], [1, 'g:x2e', 1, 1], [1, 'g:x2g', 1, 1],
   [.5, 'mat:special_ingot', 60, 60], [.4, 'g:rs3', 1, 1], [.4, 'mat:cut_diamond', 6, 6], [.3, 'g:gus', 1, 1], [.3, 'g:pgt', 1, 1], [.1, 'g:pst', 1, 1]];
-// 2026-12-25 사용자: 미니 게임 센터에서 누구나 연 미로 = 순한 보상 (재료는 약 4분의 1, 희귀한 것은 조금만 · 아주 귀한 것은 없음). 관리자가 연 판 · 크리스마스 특별편성은 위 표 그대로
-export const MAZE_LOOT_PUB = [[20, 'sh'], [22, 'm'], [12, 'mat:special_ingot', 2, 4], [12, 'mat:fine_ingot', 10, 15], [12, 'mat:cut_quartz', 15, 25], [11, 'g:bgc', 5, 10], [5, 'g:shard', 30000, 60000], [2, 't:lbox'], [1.5, 't:pbox'],
-  [.5, 'g:gdg', 1, 1], [.5, 'g:ldg', 1, 1], [1, 'g:rs2', 1, 1], [.25, 't:lgfish'], [.25, 't:lgcrop']];
+// 2026-12-25 사용자: 미니 게임 센터에서 누구나 연 미로 = 순한 보상 (재료는 약 4분의 1, 위 표에 있는 것은 모두 나오되 귀한 것은 확률만 낮게). 관리자가 연 판 · 크리스마스 특별편성은 위 표 그대로
+export const MAZE_LOOT_PUB = [[19, 'sh'], [22, 'm'], [12, 'mat:special_ingot', 2, 4], [12, 'mat:fine_ingot', 10, 15], [12, 'mat:cut_quartz', 15, 25], [11, 'g:bgc', 5, 10], [5, 'g:shard', 30000, 60000], [2, 't:lbox'], [1.5, 't:pbox'],
+  [.5, 'g:gdg', 1, 1], [.5, 'g:ldg', 1, 1], [1, 'g:rs2', 1, 1], [.25, 't:lgfish'], [.25, 't:lgcrop'],
+  [.25, 'lf'], [.25, 'lc'], [.1, 'g:bgc', 150, 150], [.1, 'g:x2e', 1, 1], [.1, 'g:x2g', 1, 1], [.05, 'mat:special_ingot', 60, 60], [.05, 'g:rs3', 1, 1], [.03, 'mat:cut_diamond', 6, 6], [.03, 'g:gus', 1, 1], [.03, 'g:pgt', 1, 1], [.01, 'g:pst', 1, 1]];
 export const MAZE_PUB = { mat: .25, coin: { base: 2, item: 2, golem: 5 } };   // mat = 고급 자원 수량 배율
-export const MZ_PUB_MS = 120e3 + (MAZE.cd + MAZE.time + MAZE.outro) * 1000;   // 모집 2분 + 한 판 전체
 export const mzMatN = (id, pub) => (pub ? Math.max(1, Math.round(MAZE_MAT[id] * MAZE_PUB.mat)) : MAZE_MAT[id]);
 export const MAZE_TK = { lbox: ['ev-lbox', '랜덤 전리품 상자 뽑기권', '룰렛을 돌려 전리품 한 종류를 10개 받아요'], pbox: ['ev-pbox', '랜덤 가공품 상자 뽑기권', '룰렛을 돌려 공방 · 세공소 가공품 한 종류를 받아요'], lgfish: ['ev-lgfish', '랜덤 전설 물고기 뽑기권', '룰렛을 돌려 전설 물고기 하나를 받아요'], lgcrop: ['ev-lgcrop', '랜덤 전설 작물 뽑기권', '룰렛을 돌려 전설 작물 하나를 받아요'] };
 // 고급 자원 한 번 (한 묶음 약 180만~270만 골드어치)

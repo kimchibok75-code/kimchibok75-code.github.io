@@ -59,8 +59,8 @@ export { NumRush };
 import { Rps } from './rps.js';   // 2026-12-19 ✊ 역전! 가위바위보
 export { Rps };
 import { Maze } from './maze.js';   // 2026-12-22 🌀 미로 (가칭, 관리자만)
-import { XMAS, xmasOn, xmDayOn, XM_CPN_NO, xmMul, xmDrop, xmGiftRoll, XM_SANTA, XM_SHOW, xmShowOn, xmShowHit } from '../../assets/js/game-xmas.js';   // 🎄 크리스마스 이벤트
-import { MAZE, MAZE_TK, MAZE_LOOT, MZ_PUB_MS, mzCoin } from '../../assets/js/game-maze.js';
+import { XMAS, xmasOn, xmDayOn, XM_CPN_NO, xmMul, xmDrop, xmGiftRoll, XM_SANTA, XM_SHOW, xmShowOn } from '../../assets/js/game-xmas.js';   // 🎄 크리스마스 이벤트
+import { MAZE, MAZE_TK, MAZE_LOOT, mzCoin } from '../../assets/js/game-maze.js';
 export { Maze };
 const raidDO = env => env.RAID.get(env.RAID.idFromName('main'));
 const jackDO = env => env.JACK.get(env.JACK.idFromName('main'));
@@ -70,12 +70,16 @@ const battleDO = env => env.BATTLE.get(env.BATTLE.idFromName('main'));   // 2026
 const nrDO = env => env.NRUSH.get(env.NRUSH.idFromName('main'));
 const rpsDO = env => env.RPS.get(env.RPS.idFromName('main'));
 const mazeDO = env => env.MAZE.get(env.MAZE.idFromName('main'));
+// 2026-12-25 사용자: 미니 게임 센터에서 누구나 여는 미로는 방을 따로 (특별편성 · 관리자가 연 판과 같은 시간에 돌아도 됨)
+const mazePubDO = env => env.MAZE.get(env.MAZE.idFromName('pub'));
+const mazeSt = async (env, uid = 0) => Promise.all([mazeDO, mazePubDO].map(D => D(env).fetch('https://maze/state?uid=' + uid).then(r => r.json())));
+const mazeRoom = async (env, start) => { const [, P] = await mazeSt(env); return [P.open, P.run, P.last, P.cancel].includes(start) && start ? mazePubDO(env) : mazeDO(env); };   // 이 시작 시각의 판이 있는 방
 // 2026-12-19 사용자: 테스트 서버(이 컴퓨터)에서 역전! 가위바위보를 열면 가상 참가자 10명 (시험용 목격봇 계정, 서버가 대신 고름 = 클로드AI 방식) — 진짜 서버에선 안 씀
 const RPS_TEST_NPC = 10;
 // 2026-12-22 미로: 테스트 서버에서 열면 가상 참가자 MAZE.botN명 (목격봇, 미로 방이 직접 움직임)
-async function mazeTestNpc(env, start) {
+async function mazeTestNpc(env, start, D = mazeDO) {
   const { results } = await env.DB.prepare("SELECT c.*, u.nick FROM characters c JOIN users u ON u.id = c.user_id WHERE u.nick LIKE '목격봇%' ORDER BY u.id LIMIT ?").bind(MAZE.botN).all();
-  for (const r of results || []) await mazeDO(env).fetch('https://maze/join', { method: 'POST', body: JSON.stringify({ start: Number(start), uid: r.user_id, nick: r.nick, look: lookOf(toChar(r)), bot: 1 }) });
+  for (const r of results || []) await D(env).fetch('https://maze/join', { method: 'POST', body: JSON.stringify({ start: Number(start), uid: r.user_id, nick: r.nick, look: lookOf(toChar(r)), bot: 1 }) });
   return (results || []).length;
 }
 async function rpsTestNpc(env, start) {
@@ -194,7 +198,7 @@ export default {
     if (new URL(req.url).pathname === '/bingo-ws' && new URL(req.url).searchParams.get('g') === 'maze') {   // 2026-12-22 🌀 미로
       if (req.headers.get('Upgrade') !== 'websocket') return new Response('websocket only', { status: 426 });
       if (!ORIGINS.includes(origin)) return new Response('forbidden', { status: 403 });
-      return mazeDO(env).fetch(new Request('https://maze/ws', req));
+      return (new URL(req.url).searchParams.get('p') === '1' ? mazePubDO : mazeDO)(env).fetch(new Request('https://maze/ws', req));
     }
     if (new URL(req.url).pathname === '/jump-ws') {   // 2026-11-24 점프 레이스
       if (req.headers.get('Upgrade') !== 'websocket') return new Response('websocket only', { status: 426 });
@@ -341,9 +345,11 @@ async function route(req, env, url, timing, ctx) {
   if (m === 'GET' && p === '/api/jack') { const j = await (await jackDO(env).fetch('https://jack/state')).json(); return json({ ...j, now: now() }); }   // 2026-11-23 잭팟 레이드 모집·진행 상태
   if (m === 'GET' && p === '/api/jack/result') return json(await (await jackDO(env).fetch(`https://jack/result?start=${Number(url.searchParams.get('start'))}&uid=${s.user.id}`)).json());
   if (m === 'GET' && p === '/api/maze') {
-    const j = await (await mazeDO(env).fetch('https://maze/state?uid=' + s.user.id)).json(); let owe = 0;   // owe: 참여했는데 아직 결과를 안 받은 판 (2026-12-24 도중에 새로 고침 · 먼저 나가기 · 연결 끊김으로 보상을 잃던 것)
-    if (j.in && now() - j.last < 864e5) { const q = await env.DB.prepare("SELECT json_extract(life, '$.mzGot') g FROM characters WHERE user_id = ?").bind(s.user.id).first(); if (q && Number(q.g || 0) !== j.last) owe = 1; }
-    return json({ ...j, owe, now: now() }); }   // 2026-12-22 🌀 미로
+    // owe: 참여했는데 아직 결과를 안 받은 판 (2026-12-24 도중에 새로 고침 · 먼저 나가기 · 연결 끊김으로 보상을 잃던 것). m = 화면이 신청해 둔 판
+    const [A, P] = await mazeSt(env, s.user.id), mine = Number(url.searchParams.get('m')) || 0, has = q => mine && [q.open, q.run, q.last, q.cancel].includes(mine), old = q => q.in && now() - q.last < 864e5; let pick = null, owe = 0;
+    if (old(A) || old(P)) { const q = await env.DB.prepare("SELECT json_extract(life, '$.mzGot') g, json_extract(life, '$.mzGotP') p FROM characters WHERE user_id = ?").bind(s.user.id).first(); if (q) for (const [S, got] of [[A, q.g], [P, q.p]]) if (!pick && old(S) && Number(got || 0) !== S.last) { pick = S; owe = 1; } }
+    pick ||= has(P) ? P : has(A) ? A : A.open ? A : P.open ? P : A.run ? A : P;
+    return json({ ...pick, owe, mainSt: A, pubSt: { ...P, now: now() }, now: now() }); }   // 2026-12-22 🌀 미로
   if (m === 'GET' && p === '/api/jump') { const j = await (await jumpDO(env).fetch('https://jump/state')).json(); return json({ ...j, now: now() }); }   // 2026-11-24 점프 레이스 모집·진행 상태
   if (m === 'GET' && p === '/api/battle') { const j = await (await battleDO(env).fetch(`https://battle/state?uid=${s.user.id}`)).json(); return json({ ...j, admin: !!s.user.is_admin }); }   // 2026-11-29 ⚔️ 채팅 배틀 상태 (사우나 화면이 봄)
   if (m === 'GET' && p === '/api/rps') { const j = await (await rpsDO(env).fetch('https://rps/state')).json(); return json({ ...j, now: now() }); }   // 2026-12-19 ✊ 역전! 가위바위보
@@ -1378,17 +1384,19 @@ const GAME = {
   },
   // 2026-12-22 🌀 미로 (가칭): 관리자가 열면 누구나 신청 (2026-12-24 사용자, 테스트 서버는 가상 참가자도)
   async '/api/maze/join'(c, b, at, out, env, user) {
-    const res = await mazeDO(env).fetch('https://maze/join', { method: 'POST', body: JSON.stringify({ start: Number(b.start), uid: user.id, nick: user.nick, look: lookOf(c) }) });
+    const [A0, P0] = await mazeSt(env), inP = P0.open === Number(b.start), other = inP ? A0 : P0;
+    const res = await (inP ? mazePubDO : mazeDO)(env).fetch('https://maze/join', { method: 'POST', body: JSON.stringify({ start: Number(b.start), uid: user.id, nick: user.nick, look: lookOf(c) }) });
     const j = await res.json(); if (!res.ok) fail(400, j.error || '참여하지 못했어요');
+    if (other.open) await (inP ? mazeDO : mazePubDO)(env).fetch('https://maze/leave', { method: 'POST', body: JSON.stringify({ uid: user.id }) });
     const jobQuit = c.jobAt ? GAME['/api/job/quit'](c, {}, at) : null;
     return { maze: { start: j.start, seed: j.seed, n: j.n }, jobQuit };
   },
   // 끝나면: 탈출했으면 가진 보상을 그대로 (고급 자원 · 전설 물고기/작물 · 뽑기권), 이벤트 코인 = 못 나가면 10 · 나가면 10 + 보상마다 5 + 없앤 골렘마다 20
   async '/api/maze/claim'(c, b, at, out, env, user) {
-    const start = Number(b.start); if (c.life.mzGot === start) fail(400, '이미 받았어요');
-    const res = await mazeDO(env).fetch(`https://maze/result?start=${start}&uid=${user.id}`), j = await res.json(); if (!res.ok) fail(400, j.error || '기록이 없어요');
+    const start = Number(b.start); if (c.life.mzGot === start || c.life.mzGotP === start) fail(400, '이미 받았어요');
+    const res = await (await mazeRoom(env, start)).fetch(`https://maze/result?start=${start}&uid=${user.id}`), j = await res.json(); if (!res.ok) fail(400, j.error || '기록이 없어요');
     const L = c.life, M = j.me, esc = M.st === 'esc', got = [];
-    L.mzGot = start; cntAdd(c, 'mzPlay'); if (esc) cntAdd(c, 'mzEsc');
+    if (j.pub) L.mzGotP = start; else L.mzGot = start; cntAdd(c, 'mzPlay');   /* 방마다 따로 (번갈아 해도 두 번 못 받게) */ if (esc) cntAdd(c, 'mzEsc');
     if (esc) for (const x of M.bag || []) {
       if (x.k === 'm') { matAdd(c, x.id, x.n); got.push(x); }
       else if (x.k === 't' && MAZE_TK[x.id]) { const t = L.mzt = { ...(L.mzt || {}) }; t[x.id] = (t[x.id] || 0) + (x.n || 1); got.push(x); }
@@ -1452,25 +1460,23 @@ const GAME = {
     /* 2026-12-19 사용자: 역전! 가위바위보도 누구나 열기 (공개) */   /* 2026-12-19 역전! 가위바위보 */   // 2026-12-13 점프 레이스도
     if (b._mo) return { mini: b._mo, log: ['mini', g] };   // 저장이 겹쳐 다시 불려도 두 번 열지 않게
     {   // 2026-12-12 사용자: 빙고 레이스 · 넘버 러시 · 점프 레이스 중 하나가 모집 · 진행 중이면 다른 것도 못 열고, 1분 쉬는 시간도 같이
-      const ST = { bingo: [quizDO, 'quiz', '빙고 레이스'], nr: [nrDO, 'nr', '넘버 러시'], jump: [jumpDO, 'jump', '점프 레이스'], rps: [rpsDO, 'rps', '역전! 가위바위보'], maze: [mazeDO, 'maze', '미로'] };
+      const ST = { bingo: [quizDO, 'quiz', '빙고 레이스'], nr: [nrDO, 'nr', '넘버 러시'], jump: [jumpDO, 'jump', '점프 레이스'], rps: [rpsDO, 'rps', '역전! 가위바위보'], maze: [mazePubDO, 'maze', '미로'] };
       for (const k in ST) {
         if (k === g) continue;
         const [D, h, on] = ST[k], o = await D(env).fetch(`https://${h}/state`).then(r => r.json()).catch(() => ({}));
-        if (k === 'maze' && !o.pub) continue;   // 특별편성 · 관리자가 연 미로 중엔 예전처럼 다른 게임을 열 수 있음
         if (o.open || o.run) fail(400, `지금 ${on}가 진행 중이라 열 수 없어요`);
         if (o.cd && Date.now() < o.cd) fail(400, `${Math.ceil((o.cd - Date.now()) / 1000)}초 뒤에 다시 열 수 있어요`);
       }
     }
-    if (g === 'maze' && xmShowHit(Date.now(), MZ_PUB_MS)) fail(400, `곧 ${XM_SHOW.m}분에 크리스마스 특별편성 미로가 열려요! 그 판이 끝난 뒤에 열 수 있어요`);
     const ku = await env.DB.prepare("SELECT c.* FROM characters c JOIN users u ON u.id = c.user_id WHERE u.nick = '김치복'").first(), host = ku ? { n: '김치복', ...lookRow(ku) } : null;
-    const res = await (g === 'maze' ? mazeDO(env).fetch('https://maze/force', { method: 'POST', body: JSON.stringify({ pub: 1, by: user.nick }) }) : g === 'nr' ? nrDO(env).fetch('https://nr/force', { method: 'POST', body: JSON.stringify({ host, pub: 1, by: user.nick }) })
+    const res = await (g === 'maze' ? mazePubDO(env).fetch('https://maze/force', { method: 'POST', body: JSON.stringify({ pub: 1, by: user.nick }) }) : g === 'nr' ? nrDO(env).fetch('https://nr/force', { method: 'POST', body: JSON.stringify({ host, pub: 1, by: user.nick }) })
       : g === 'jump' ? jumpDO(env).fetch('https://jump/force', { method: 'POST', body: JSON.stringify({ pub: 1, by: user.nick }) })
       : g === 'rps' ? rpsDO(env).fetch('https://rps/force', { method: 'POST', body: JSON.stringify({ pub: 1, by: user.nick }) })
       : quizDO(env).fetch('https://quiz/force', { method: 'POST', body: JSON.stringify({ host, need: 1, pub: 1, by: user.nick }) }));
     const j = await res.json(); if (!res.ok) fail(400, j.error || '열 수 없어요');
     await toRooms(env, { act: g === 'nr' ? 'nrush' : g, start: j.start, pub: 1, by: user.nick });   /* rps는 act 'rps' */
     b._mo = { g, start: j.start };
-    if (g === 'maze' && b._local && !b.noNpc) await mazeTestNpc(env, j.start);
+    if (g === 'maze' && b._local && !b.noNpc) await mazeTestNpc(env, j.start, mazePubDO);
     if (g === 'rps' && b._local) await rpsTestNpc(env, j.start);   /* (누구나 열기는 테스트 서버에서만 — 위에서 막음) */   /* 테스트 서버만 가상 참가자 10명 */
     return { mini: b._mo, log: ['mini', g] };
   },
@@ -3068,7 +3074,7 @@ async function admin(p, m, req, env, user, url) {
     return json({ ok: true, start: j.start, npc });
   }
   if (m === 'POST' && p === '/api/admin/maze-now') {
-    const res = await mazeDO(env).fetch('https://maze/now', { method: 'POST', body: '{}' }), j = await res.json(); if (!res.ok) fail(400, j.error);
+    const res = await (await mazeRoom(env, Number(body?.start) || 0)).fetch('https://maze/now', { method: 'POST', body: '{}' }), j = await res.json(); if (!res.ok) fail(400, j.error);
     await toRooms(env, { act: 'maze', start: j.start, from: j.from }); await done('maze-now', String(j.start));
     return json({ ok: true, start: j.start, end: j.end, seed: j.seed });
   }
@@ -3104,7 +3110,7 @@ async function admin(p, m, req, env, user, url) {
     return json({ ok: true, start: j.start, need: j.need });
   }
   if (m === 'POST' && p === '/api/admin/mini-stop') {   // 2026-12-13 사용자: 빙고 레이스 · 점프 레이스 · 넘버 러시 강제 종료 (관리자, 보상 없음)
-    const g = body?.g, DO = g === 'maze' ? mazeDO(env) : g === 'jump' ? jumpDO(env) : g === 'nr' ? nrDO(env) : g === 'bingo' ? quizDO(env) : g === 'rps' ? rpsDO(env) : null; if (!DO) fail(400, '없는 게임이에요');
+    const g = body?.g, DO = g === 'maze' ? await mazeSt(env).then(([A, P]) => (!A.open && !A.run && (P.open || P.run) ? mazePubDO : mazeDO)(env)) : g === 'jump' ? jumpDO(env) : g === 'nr' ? nrDO(env) : g === 'bingo' ? quizDO(env) : g === 'rps' ? rpsDO(env) : null; if (!DO) fail(400, '없는 게임이에요');
     const res = await DO.fetch('https://mini/stop', { method: 'POST' }), j = await res.json(); if (!res.ok) fail(400, j.error || '안 돼요');
     await toRooms(env, { act: 'minicancel', g, start: j.start, n: 0, stop: 1 }); await done('mini-stop', g + ' ' + j.start);
     return json({ ok: true });
