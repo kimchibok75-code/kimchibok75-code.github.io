@@ -236,6 +236,8 @@ export const EYE_SKINS = [{ id: 'dot', n: '👀 기본 눈', price: 0 }, { id: '
   { id: 'winter', n: '🧣 겨울 눈', price: 1000000, fx: { lucky: 0.1 } },
   { id: 'office', n: '☕ 퀭한 눈', price: 100000000, fx: { critD: 0.5 } },
   { id: 'carrot', n: '🥕 당근 눈', price: 100000000, fx: { critD: 0.5 } },
+  // 2026-12-24 사용자 그림 눈 4종 (값 · 효과는 퀭한 눈 · 당근 눈과 같게)
+  { id: 'scar', n: '⚔️ 흉터 오드아이', price: 100000000, fx: { critD: 0.5 } }, { id: 'lovely', n: '💗 러블리 하트 눈', price: 100000000, fx: { critD: 0.5 } }, { id: 'drake', n: '🐉 황금 드레이크 눈', price: 100000000, fx: { critD: 0.5 } }, { id: 'sunmoon', n: '🌙 해와 달의 눈', price: 100000000, fx: { critD: 0.5 } },
   { id: 'mecha', n: '🤖 메카 눈', price: 600000, fx: { atkP: 2 } },
   { id: 'cheetah', n: '🐆 치타 헌터 눈', price: 300000, fx: { spdP: 2 } },
   { id: 'wind', n: '🌪️ 바람의 정령 눈', price: 200000, fx: { aspd: 2 } },
