@@ -11421,12 +11421,12 @@ async function mzCheck() {
   if (mine && j.open === mine) { MZQ.open = mine; MZQ.joined = j.joined; return mzChip(); }
   if (!j.open || j.open <= j.now + 1500 || MZQ.asked === j.open) return;
   MZQ.asked = j.open; MZQ.open = j.open; MZQ.joined = j.joined || 0;
-  sfx('alarm'); sysMsg(`${mzXmas(j.open) ? '🎅 산타 공장 미로' : '🌀 미로'} 모집 중! ${Math.max(1, Math.round((j.open - j.now) / 1000))}초 안에 참여하세요`); mzChip(); mzSheet();
+  sfx('alarm'); sysMsg(`${mzXmas(j.open) ? '🎅 ' + MZ_XN : '🌀 미로'} 모집 중! ${Math.max(1, Math.round((j.open - j.now) / 1000))}초 안에 참여하세요`); mzChip(); mzSheet();
 }
 function mzSheet() {
   const start = MZQ.open; if (!start || RDX()) return;
   const mine = mzMine() === start, left = () => Math.max(0, Math.ceil((start - srvNow()) / 1000)), G = mzMob(mzXmas(start));
-  bsOpen({ id: 'maze', icon: mzXmas(start) ? '🎅' : '🌀', name: `${mzXmas(start) ? '산타 공장 미로' : '미로'} (테스트)` }, {
+  bsOpen({ id: 'maze', icon: mzXmas(start) ? '🎅' : '🌀', name: mzXmas(start) ? MZ_XN : '미로' }, {
     tag: `보물을 챙겨 탈출구로! ${G.o} 조심하세요`,
     body: `<div class="rq-hero"><div class="rq-time"><b id="mzLeft">${left()}</b><small>초 남음</small></div>
         <div class="rq-who"><b id="mzJoined">${MZQ.joined}명</b><span>참여 중</span><em>${mine ? '✅ 참여 신청 완료! 모집이 끝나면 미로로 가요' : '모두 같이 해요!'}</em></div></div>
@@ -11448,7 +11448,7 @@ function mzChip() {
   if (start && l <= 0 && !RD) { MZQ.open = 0; if (mine) enterMaze(start); }
   if (!on) { c.hidden = true; return; }
   const tm = `${Math.floor(l / 60)}:${String(l % 60).padStart(2, '0')}`, sig = `${l}|${MZQ.joined}|${mine}`;
-  if (c.hidden || c.dataset.sig !== sig) { c.dataset.sig = sig; c.innerHTML = `미로 <b>${tm}</b> · ${mine ? '참여 완료' : MZQ.joined + '명'}`; } c.hidden = false;
+  if (c.hidden || c.dataset.sig !== sig) { c.dataset.sig = sig; c.innerHTML = `${mzXmas(start) ? MZ_XN : '미로'} <b>${tm}</b> · ${mine ? '참여 완료' : MZQ.joined + '명'}`; } c.hidden = false;
 }
 $('#mzChip').onclick = () => mzSheet();
 setInterval(mzChip, 1000);
@@ -11460,7 +11460,7 @@ async function mzJoin(start) {
   } catch (x) { toastErr(x); } finally { MZQ.busy = false; }
 }
 // 2026-12-24 사용자: 크리스마스(12/25~27)에 시작한 미로 = 산타 공장 + 광기의 루돌프 (그림 · 이름 · 노래만 다름)
-const mzXmas = t => MAZE_XMAS || xmasOn(t), mzXm = () => !!(RD?.mz ? RD.xm : mzXmas(MZQ.open || srvNow()));
+const MZ_XN = '미로(산타의 선물 공장)', mzXmas = t => MAZE_XMAS || xmasOn(t),   /* 2026-12-24 사용자: 크리스마스 테마 이름 */ mzXm = () => !!(RD?.mz ? RD.xm : mzXmas(MZQ.open || srvNow()));
 const mzMob = (x = mzXm()) => x ? { i: '🦌', n: '루돌프', s: '루돌프가', o: '루돌프를', w: '루돌프와' } : { i: '🗿', n: '골렘', s: '골렘이', o: '골렘을', w: '골렘과' };
 // 점프: 떠 있는 동안 벽 위를 지나감. 벽 위에 내리게 되면 마지막 0.22초에 가까운 길로 미끄러짐
 const mzJz = e => { const k = e / MAZE.jump.dur; return k > 0 && k < 1 ? 4 * k * (1 - k) * MAZE.jump.h : 0; };
@@ -11512,7 +11512,7 @@ async function enterMaze(start) { hsReshowSoon();
   if (me.fz) netSend({ t: 'fish', s: 0 });
   GA = null; me.tool = null; me.toolW = undefined; me.toolT = 0; me.toolBusy = false; me.fz = null; me.brag = null; me.bubble = null; me.then = null; me.afterLand = null;
   S.zoom = Math.max(.9, Math.min(2.6, Math.min(W / (T * 11), H / (T * 8))));   // 확대 · 축소 없음 (내 주위만)
-  document.body.classList.add('hunting', 'raiding', 'mazing'); $('#raidBox').hidden = false; setPlace(xm ? '산타 공장' : '미로'); $('#raidTitle').textContent = xm ? '🎅 산타 공장 미로' : '🌀 미로'; bgm(xm ? 'maze-xmas' : 'maze'); $('#raidSk').hidden = true;
+  document.body.classList.add('hunting', 'raiding', 'mazing'); $('#raidBox').hidden = false; setPlace(xm ? MZ_XN : '미로'); $('#raidTitle').textContent = xm ? '🎅 ' + MZ_XN : '🌀 미로'; bgm(xm ? 'maze-xmas' : 'maze'); $('#raidSk').hidden = true;
   netSend({ t: 'hunt', on: true });
   toast(`🌀 ${PHONE ? '화면을 끌어서' : '화살표(WASD)로'} 움직여요 · ${PHONE ? '점프 버튼으로' : KN('jump') + ' 키로'} 벽을 넘어요 (10초마다)`);
   mzConnect(); mzHud();
@@ -19636,7 +19636,7 @@ function survAlert() {
   if (RAIDQ.open && RAIDQ.open > t) { const mine = RAIDQ.mine === RAIDQ.open; add('raid', RAIDQ.open, RB().i, `${RB().n} 레이드`, mmss(RAIDQ.open - (mine ? RAID_PRE : 0) - t), mine, '레이드로 가요'); }
   if (BGQ.open && BGQ.open > t) add('bingo', BGQ.open, '🎱', BGN() + ' 레이스', mmss(BGQ.open - t), bgMine() === BGQ.open, '빙고 레이스로 가요');
   if (JPQ.open && JPQ.open > t) add('jump', JPQ.open, '🦘', '점프 레이스', mmss(JPQ.open - t), jpMine() === JPQ.open, '점프 레이스로 가요');
-  if (MZQ.open && MZQ.open > t) add('maze', MZQ.open, MAZE_XMAS ? '🎅' : '🌀', '미로', mmss(MZQ.open - t), mzMine() === MZQ.open, '미로로 가요');
+  if (MZQ.open && MZQ.open > t) add('maze', MZQ.open, MAZE_XMAS ? '🎅' : '🌀', mzXmas(MZQ.open) ? MZ_XN : '미로', mmss(MZQ.open - t), mzMine() === MZQ.open, '미로로 가요');
   if (JKQ.start && JKQ.left !== JKQ.start && t < (JKQ.end || JKQ.start + JACK.fight) - 1000) { const mine = jkMine() === JKQ.start || jkIsWin(); add('jack', JKQ.start, '💰', jkIsWin() ? '잭팟 레이드 (내가 당첨자!)' : '잭팟 레이드', mmss(JKQ.start - t), mine, '잭팟 맵으로 가요'); }
   const html = rows.join(''); if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; iconize(el); }
   el.querySelectorAll('.lt').forEach((b, i) => { if (b.textContent !== times[i]) b.textContent = times[i]; });
