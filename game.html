@@ -5774,8 +5774,22 @@ function hairTint(id, col) {
 const ACC_G = { g1: [31, .34], g2: [31, .43], g3: [31, .344], g4: [31, .355], g5: [32, .348], g6: [31, .242], g7: [31, .398] };   // [너비, 세로/가로]
 // [너비, 세로/가로, 위 끝 = hy + 이 값]. 2026-11-26 사용자: 수염이 눈까지 올라왔음 → 그림마다 입 구멍(또는 수염 가운데 윗줄)을 재서 입 자리에 맞춤
 // 얼굴 = hy ~ hy + 26, 눈 hy + 16, 입 hy + 22.5 · 콧수염 윗줄 hy + 20 → 구레나룻은 눈 옆 아래에서 시작, 수염 덩어리는 턱 밑으로 내려옴
-const ACC_B = { b1: [31.5, 0.579, 17.0], b2: [30.75, 0.683, 17.5], b3: [33.25, 0.474, 16.75], b4: [29.25, 0.675, 17.0], b5: [26.5, 0.698, 20.25], b6: [22.0, 0.659, 20.25], b7: [17.0, 0.341, 19.85], b8: [51, 36.48 / 51, 13] };   /* b7 말린 콧수염 (틀 hy+18.75 + 다른 수염처럼 2 내림) */   // 2026-11-26 사용자가 틀에 직접 그린 최종 수염 (beard-tpl.py build) · 그 뒤 '다 내려' → 모두 2 내림
+const ACC_B = { b1: [31.5, 0.579, 17.0], b2: [30.75, 0.683, 17.5], b3: [33.25, 0.474, 16.75], b4: [29.25, 0.675, 17.0], b5: [26.5, 0.698, 20.25], b6: [22.0, 0.659, 20.25], b7: [17.0, 0.341, 19.85], b8: [51, 36.48 / 51, 13], b9: [51, .9375, 13] };   /* b7 말린 콧수염 (틀 hy+18.75 + 다른 수염처럼 2 내림) */   // 2026-11-26 사용자가 틀에 직접 그린 최종 수염 (beard-tpl.py build) · 그 뒤 '다 내려' → 모두 2 내림
 const ACC_TINT = new Map();
+// 🎄 트리 수염 전구 (자리 = scripts/img-export/tree-beard.py가 찍은 값, 그림 비율). 색마다 박자가 달라 번갈아 깜빡이고, 가끔 별처럼 반짝
+const TREE_L = [[0.256, 0.438], [0.378, 0.465], [0.500, 0.474], [0.622, 0.465], [0.744, 0.438], [0.186, 0.594], [0.312, 0.627], [0.437, 0.644], [0.563, 0.644], [0.688, 0.627], [0.814, 0.594], [0.122, 0.744], [0.230, 0.776], [0.338, 0.798], [0.446, 0.808], [0.554, 0.808], [0.662, 0.798], [0.770, 0.776], [0.878, 0.744], [0.174, 0.870], [0.283, 0.895], [0.391, 0.910], [0.500, 0.915], [0.609, 0.910], [0.717, 0.895], [0.826, 0.870]], TREE_C = [[255, 84, 84], [255, 214, 70], [88, 190, 255], [255, 130, 214], [150, 255, 130]];
+function treeLights(g, x, y, w, h) {
+  const t = performance.now() / 1000; g.save();
+  if (GFX.deco) { g.globalCompositeOperation = 'lighter'; const c = TREE_C[Math.floor(t * .8) % 5], q = w * 1.25; g.globalAlpha = .1 + .07 * Math.sin(t * 5); g.drawImage(softDot(...c), x + w / 2 - q / 2, y + h * .62 - q / 2, q, q); }   // 둘레로 은은하게 번지는 빛
+  for (let i = 0; i < TREE_L.length; i++) {
+    const [fx, fy] = TREE_L[i], c = TREE_C[i % 5], X = x + fx * w, Y = y + fy * h, on = Math.max(0, Math.min(1, .5 + 1.5 * Math.sin(t * 4.2 + (i % 5) * 2.5 + (i % 3) * .35))), rgb = c.map(v => Math.round(v * (.38 + .62 * on)));
+    if (GFX.deco && on > .15) { const r = 3.1 + on * 2.1; g.globalCompositeOperation = 'lighter'; g.globalAlpha = on * .5; g.drawImage(softDot(...c), X - r, Y - r, r * 2, r * 2); }
+    g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.fillStyle = '#1d1a24'; g.beginPath(); g.ellipse(X, Y, 1.32, 1.62, 0, 0, 7); g.fill(); g.fillStyle = `rgb(${rgb})`; g.beginPath(); g.ellipse(X, Y, .95, 1.25, 0, 0, 7); g.fill();
+    g.globalAlpha = on; g.fillStyle = '#fff'; g.beginPath(); g.arc(X - .22, Y - .35, .42, 0, 7); g.fill();
+    const k = Math.sin(t * 1.7 + i * 2.39); if (k > .93) { const r = (k - .93) / .07 * 3.4; g.globalAlpha = .95; g.strokeStyle = '#fffdf0'; g.lineWidth = .45; g.beginPath(); g.moveTo(X - r, Y); g.lineTo(X + r, Y); g.moveTo(X, Y - r); g.lineTo(X, Y + r); g.stroke(); }
+  }
+  g.restore();
+}
 function accTint(id, col) {
   const k = id + col; if (ART['ac|' + k]) return 'ac|' + k; const im = ART['ac-' + id]; if (!im) return null;
   const cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height; const g = cv.getContext('2d');
@@ -5783,7 +5797,7 @@ function accTint(id, col) {
   ART['ac|' + k] = cv; return 'ac|' + k;
 }
 const accOf = c => c.acc !== undefined ? c.acc : (c === me || (me.uid && c.uid === me.uid)) ? LIFE()?.acc : null;   // 2026-11-30: {...me} 복사본(늑대 질풍 타기 등)도 내 악세사리
-function beardPart(c, hy) { const A = accOf(c), b = A?.b, s = ACC_B[b]; if (!s) return null; const key = accTint(b, (Number.isInteger(A.c) && HAIR_COLORS[A.c]) || c.hairC || HAIR_COLORS[0]);   /* 2026-11-26 수염 색 (없으면 헤어 색) */ if (!key) return null; const [w, r, top] = s; return imgPart(key, -w / 2, hy + top, w, w * r); }
+function beardPart(c, hy) { const A = accOf(c), b = A?.b, s = ACC_B[b]; if (!s) return null; if (b === 'b9') { const [w, r, top] = s, p = imgPart('ac-b9', -w / 2, hy + top, w, w * r); return !ART['ac-b9'] ? null : { ...p, after: g => { p.after(g); treeLights(g, -w / 2, hy + top, w, w * r); } }; }   /* 트리 수염은 색을 안 바꿈 */ const key = accTint(b, (Number.isInteger(A.c) && HAIR_COLORS[A.c]) || c.hairC || HAIR_COLORS[0]);   /* 2026-11-26 수염 색 (없으면 헤어 색) */ if (!key) return null; const [w, r, top] = s; return imgPart(key, -w / 2, hy + top, w, w * r); }
 function glassPart(c, hy) { const g = accOf(c)?.g, s = ACC_G[g]; if (!s || !ART['ac-' + g]) return null; const [w, r] = s, h = w * r; return imgPart('ac-' + g, -w / 2, hy + 18 - h / 2, w, h); }   /* 2026-11-26 사용자: 전체적으로 조금 내림 */
 // 2026-12-24 사용자: 목 옆 까만 빈틈만 뒷머리로 채움 (머리 길이는 그대로 = 앞쪽 가닥 끝보다 위에서 끝남). [너비 반, 아래 끝 y (발 0 · 정수리 -45)]
 const HAIR_BACK = { p6: [15, -19], p9: [15, -13], p15: [15, -17], p18: [16, -14], p19: [14, -15], p21: [16, -11.5], p23: [14.5, -15.5] };
@@ -21263,7 +21277,7 @@ function skinTile(cv, look, mode) {
     const s = w / (128 * (RAID_FX[k].s || 1) * 1.45); g.translate(w / 2, h * .9); g.scale(s, s); setAura(g, k, 1.2); return;
   }
   if (mode === 'hair') { const sc = Math.min(w / 58, h / 62); drawChar(g, w / 2, h * .06 + 59 * sc, { equip: {}, cls: '', ...look, moving: false, still: true }, 0, sc); return; }   // 2026-12-24 헤어: 양갈래 · 긴 머리까지 다 보이게
-  if (mode === 'acc') { const sc = look.acc?.b === 'b8' ? Math.min(w / 57, h / 56) : w / 40; drawChar(g, w / 2, h * .06 + 45 * sc, { equip: {}, cls: '', ...look, moving: false, still: true }, 0, sc); return; }   // 2026-11-26 악세사리: 얼굴 · 수염이 보이게
+  if (mode === 'acc') { const sc = /^b[89]$/.test(look.acc?.b) ? Math.min(w / 57, h / 56) : w / 40; drawChar(g, w / 2, h * .06 + 45 * sc, { equip: {}, cls: '', ...look, moving: false, still: true }, 0, sc); return; }   // 2026-11-26 악세사리: 얼굴 · 수염이 보이게
   const sc = mode === 'eye' ? w / 30 : mode === 'weapon' || mode === 'suit' ? w / 62 : w / 40, fy = mode === 'eye' ? h * .3 + 32 * sc : mode === 'weapon' || mode === 'suit' ? h * .8 : h * .5 + 38 * sc;
   drawChar(g, w / 2 - (mode === 'weapon' ? 7 * sc : 0), fy, { equip: {}, cls: '', ...look, moving: false, still: true }, 0, sc);
 }

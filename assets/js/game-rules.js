@@ -222,7 +222,7 @@ export const ACCS = [
   { id: 'g1', t: 'g', n: '🕶️ 웰링턴 안경' }, { id: 'g2', t: 'g', n: '🕶️ 동글 금테 안경' }, { id: 'g3', t: 'g', n: '🕶️ 네모 뿔테 안경' }, { id: 'g4', t: 'g', n: '🕶️ 보잉 선글라스' },
   { id: 'g5', t: 'g', n: '🕶️ 사이버 바이저' }, { id: 'g6', t: 'g', n: '🕶️ 픽셀 선글라스' }, { id: 'g7', t: 'g', n: '🕶️ 동그란 철테 안경' },
   { id: 'b1', t: 'b', n: '🧔 덥수룩 수염' }, { id: 'b2', t: 'b', n: '🧔 염소 수염' }, { id: 'b3', t: 'b', n: '🧔 산신령 수염' }, { id: 'b4', t: 'b', n: '🧔 땋은 바이킹 수염' },
-  { id: 'b5', t: 'b', n: '🧔 마법사 수염' }, { id: 'b6', t: 'b', n: '🧔 신사 콧수염' }, { id: 'b7', t: 'b', n: '🧔 말린 콧수염' }, { id: 'b8', t: 'b', n: '🧔 뇌절 수염' },
+  { id: 'b5', t: 'b', n: '🧔 마법사 수염' }, { id: 'b6', t: 'b', n: '🧔 신사 콧수염' }, { id: 'b7', t: 'b', n: '🧔 말린 콧수염' }, { id: 'b8', t: 'b', n: '🧔 뇌절 수염' }, { id: 'b9', t: 'b', n: '🎄 반짝반짝 트리 수염' },   // 2026-12-24 사용자: 전구가 실제로 깜빡임 (game.html treeLights)
 ].map(a => ({ ...a, fx: { atkP: .5 } }));
 export const ACC_PRICE = 20000;
 export const accOwned = hats => (Array.isArray(hats) ? hats : []).filter(k => typeof k === 'string' && k.startsWith('acc:')).length;
