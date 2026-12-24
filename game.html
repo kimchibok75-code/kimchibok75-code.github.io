@@ -26839,7 +26839,8 @@ function wishChooseUi(o, n) {
 
 // ───────── 칭호 ─────────
 // 2026-12-13 펫 칭호는 펫이 공개되기 전(PET.dev)엔 관리자에게만 보임
-const titleVis = x => !(x.pet && PETR.dev && !me.admin), TITLES_V = () => TITLES.filter(titleVis), TGROUPS_V = () => TITLE_GROUPS.filter(g => g !== '펫' || !PETR.dev || me.admin);
+const TOWER_HID = true;
+const titleVis = x => !(x.pet && PETR.dev && !me.admin) && !(x.g === '무한의 탑' && TOWER_HID && !me.admin), TITLES_V = () => TITLES.filter(titleVis), TGROUPS_V = () => TITLE_GROUPS.filter(g => (g !== '펫' || !PETR.dev || me.admin) && (g !== '무한의 탑' || !TOWER_HID || me.admin));   // 2026-12-24 무한의 탑 칭호는 공개 전이라 관리자만 (공개할 때 TOWER_HID = false)
 function openTitles(tab) {
   S.ttab = tab || S.ttab || '전체';
   const own = new Set(LIFE().titles), fx = titleFx(me), tabs = ['전체', '가진 것', ...TGROUPS_V()];
