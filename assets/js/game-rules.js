@@ -236,10 +236,10 @@ export const EYE_SKINS = [{ id: 'dot', n: '👀 기본 눈', price: 0 }, { id: '
   { id: 'winter', n: '🧣 겨울 눈', price: 1000000, fx: { lucky: 0.1 } },
   { id: 'office', n: '☕ 퀭한 눈', price: 100000000, fx: { critD: 0.5 } },
   { id: 'carrot', n: '🥕 당근 눈', price: 100000000, fx: { critD: 0.5 } },
-  // 2026-12-24 사용자 그림 눈 4종 (값 · 효과는 퀭한 눈 · 당근 눈과 같게)
-  { id: 'scar', n: '⚔️ 흉터 오드아이', price: 100000000, fx: { critD: 0.5 } }, { id: 'lovely', n: '💗 러블리 하트 눈', price: 100000000, fx: { critD: 0.5 } }, { id: 'drake', n: '🐉 황금 드레이크 눈', price: 100000000, fx: { critD: 0.5 } }, { id: 'sunmoon', n: '🌙 해와 달의 눈', price: 100000000, fx: { critD: 0.5 } },
-  // 2026-12-24 사용자 그림 눈 9종
-  { id: 'eybrown', n: '👁️ 초롱초롱 갈색 눈', price: 100000000, fx: { critD: 0.5 } }, { id: 'eyblue', n: '👁️ 푸른 호수 눈', price: 100000000, fx: { critD: 0.5 } }, { id: 'eygray', n: '👁️ 차분한 잿빛 눈', price: 100000000, fx: { critD: 0.5 } }, { id: 'eyviolet', n: '👁️ 나른한 보라 눈', price: 100000000, fx: { critD: 0.5 } }, { id: 'eyrose', n: '👁️ 새침한 장미 눈', price: 100000000, fx: { critD: 0.5 } }, { id: 'eyamber', n: '👁️ 그윽한 호박 눈', price: 100000000, fx: { critD: 0.5 } }, { id: 'eygreen', n: '👁️ 싱그러운 초록 눈', price: 100000000, fx: { critD: 0.5 } }, { id: 'eyteal', n: '👁️ 서늘한 청록 눈', price: 100000000, fx: { critD: 0.5 } }, { id: 'eycat', n: '👁️ 고양이 금빛 눈', price: 100000000, fx: { critD: 0.5 } },
+  // 2026-12-24 사용자 그림 눈 4종 (효과 없음, 사용자)
+  { id: 'scar', n: '⚔️ 흉터 오드아이', price: 100000000, fx: {} }, { id: 'lovely', n: '💗 러블리 하트 눈', price: 100000000, fx: {} }, { id: 'drake', n: '🐉 황금 드레이크 눈', price: 100000000, fx: {} }, { id: 'sunmoon', n: '🌙 해와 달의 눈', price: 100000000, fx: {} },
+  // 2026-12-24 사용자 그림 눈 9종 (효과 없음, 사용자)
+  { id: 'eybrown', n: '👁️ 초롱초롱 갈색 눈', price: 100000000, fx: {} }, { id: 'eyblue', n: '👁️ 푸른 호수 눈', price: 100000000, fx: {} }, { id: 'eygray', n: '👁️ 차분한 잿빛 눈', price: 100000000, fx: {} }, { id: 'eyviolet', n: '👁️ 나른한 보라 눈', price: 100000000, fx: {} }, { id: 'eyrose', n: '👁️ 새침한 장미 눈', price: 100000000, fx: {} }, { id: 'eyamber', n: '👁️ 그윽한 호박 눈', price: 100000000, fx: {} }, { id: 'eygreen', n: '👁️ 싱그러운 초록 눈', price: 100000000, fx: {} }, { id: 'eyteal', n: '👁️ 서늘한 청록 눈', price: 100000000, fx: {} }, { id: 'eycat', n: '👁️ 고양이 금빛 눈', price: 100000000, fx: {} },
   { id: 'mecha', n: '🤖 메카 눈', price: 600000, fx: { atkP: 2 } },
   { id: 'cheetah', n: '🐆 치타 헌터 눈', price: 300000, fx: { spdP: 2 } },
   { id: 'wind', n: '🌪️ 바람의 정령 눈', price: 200000, fx: { aspd: 2 } },
@@ -1536,7 +1536,7 @@ export const themeGot = (c, id) => { const own = Array.isArray(c.hats) ? c.hats 
 export const themeDone = (c, id) => themeGot(c, id) >= themeKeys(id).length;
 const THEME_IDS = new Set(SKIN_THEMES.map(t => t.id));
 // 숫자로 세는 스킨 도감 = 스킨샵에서 파는 낱개 스킨만 (테마 · 레이드 · 보상 · 무료 스킨은 빼고)
-const saleSkin = s => (s.price || 0) > 0 && !s.raid && !s.fk && !THEME_IDS.has(s.id);
+const saleSkin = s => (s.price || 0) > 0 && Object.keys(s.fx || {}).length > 0 && !s.raid && !s.fk && !THEME_IDS.has(s.id);   // 효과 없는 스킨(2026-12-24 눈 13종)은 도감에서도 안 셈
 export const DEX_SKINS = () => [...HATS.filter(saleSkin).map(h => h.id), ...EYE_SKINS.filter(saleSkin).map(e => 'eye:' + e.id), ...SUITS.filter(saleSkin).map(x => 'suit:' + x.id), ...WSKINS.filter(saleSkin).map(wskKey)];
 export const dexFishGot = c => FISH_LIST.filter(f => c.life?.cnt?.['fc_' + f.id] || c.life?.cnt?.['lf_' + f.id]);
 export const dexSkinGot = c => { const own = Array.isArray(c.hats) ? c.hats : []; return DEX_SKINS().filter(k => own.includes(k)); };
