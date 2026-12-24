@@ -8400,19 +8400,31 @@ async function restoreGatherPosition() {
 }
 // 2026-12-03 사용자: 깊은 숲 · 바위 골짜기에서 레이드에 갔으면 끝난 뒤 마을을 보여 주지 않고 잠깐 가린 채 기다렸다가 그 자리에서 다시 시작
 // 2026-12-08 사용자: 강과 바다가 만나는 곳 · 따듯한 햇살이 비추는 밭도 — 레이드뿐 아니라 빙고 · 점프 · 잭팟 레이드도 끝나면 그 채집 구역으로
-function gatherRemember(keep) { const ga = gatherAreaInRoom(me.room); try { if (ga) sessionStorage.setItem('cbt-raidgather', JSON.stringify({ room: ga.room, x: Math.round(me.x), y: Math.round(me.y) })); else if (!keep) sessionStorage.removeItem('cbt-raidgather'); } catch {} }
+function gatherRemember(keep) { const ga = gatherAreaInRoom(me.room); try { if (ga) sessionStorage.setItem('cbt-raidgather', JSON.stringify({ room: ga.room, x: Math.round(me.x), y: Math.round(me.y), at: Date.now() })); else if (!keep || JSON.parse(sessionStorage.getItem('cbt-raidgather') || 'null')?.fail) sessionStorage.removeItem('cbt-raidgather'); } catch {} }
 const GA_ICO = { tree: '🌲', rock: '⛰️', fish: '⛵', farm: '🌻' };
 // 2026-12-15 사용자: 채집 구역에서 퀵으로 던전에 갔으면 끝난 뒤 그 자리로. 자동 입장이 남아 있으면 다 돌고 나서 (판마다 오가지 않게)
 const dgAutoLeft = () => !verNew && ((GDA.on && gdLeft() > 0) || (LDA.on && ldLeft() > 0));
 function dgGatherSave() { const ga = gatherAreaInRoom(me.room); if (!ga) return null; try { sessionStorage.setItem('cbt-raidgather', JSON.stringify({ room: ga.room, x: Math.round(me.x), y: Math.round(me.y), dg: 1 })); } catch {} return ga; }
 const dgGatherBack = () => setTimeout(() => { if (!RD && !HT) gatherBackAfterRaid(true); }, 900);
+// 2026-12-24 사용자: 미로가 끝나고 채집 구역이 아니라 마을로 갔음 → 자리 기억은 진짜로 돌아간 뒤에만 지움 (예전엔 시도하자마자 지워서, 한 번 실패하거나 그때 새 버전이 나와 있으면 끝이었음) · 3번까지 다시 · 새로 고침이 끼어도 접속한 뒤 이어서 (gatherBackLoad)
+const gbKey = () => { try { return JSON.parse(sessionStorage.getItem('cbt-raidgather') || 'null'); } catch { return null; } }, gbDrop = () => { try { sessionStorage.removeItem('cbt-raidgather'); } catch {} };
 async function gatherBackAfterRaid(force) {
-  let st = null; try { st = JSON.parse(sessionStorage.getItem('cbt-raidgather') || 'null'); if (st?.dg && !force && dgAutoLeft()) return; sessionStorage.removeItem('cbt-raidgather'); } catch {}
-  const area = gatherAreaInRoom(st?.room); if (!area) return;
+  const st = gbKey(); if (!st || st.dg && !force && dgAutoLeft()) return;
+  const area = gatherAreaInRoom(st.room); if (!area) return gbDrop();
   const cv = document.createElement('div'); cv.className = 'gb-cover'; cv.innerHTML = `<span>${GA_ICO[area.kind] || '🌲'} ${esc(area.name)}(으)로 돌아가는 중…</span>`; document.body.append(cv);
-  try { await new Promise(r => setTimeout(r, 900)); if (!RD && !HT && !me.room) await enterGatherArea(area, { ...st, keep: 1 }, true); }   /* keep = 레이드 보상 창은 닫지 않음 */
-  finally { if (!gatherAreaInRoom(me.room) && !RD) toast('채집 구역으로 돌아가지 못했어요 (오늘 이용 시간이 끝났을 수 있어요)'); cv.classList.add('out'); setTimeout(() => cv.remove(), 400); }
+  try {
+    for (let k = 0; k < 3; k++) {
+      await new Promise(r => setTimeout(r, k ? 1500 : 900)); if (RD || HT || me.room) break;
+      area.retryAt = 0; await enterGatherArea(area, { ...st, keep: 1 }, true);   /* keep = 레이드 보상 창은 닫지 않음 */
+      if (me.room === area.room || !gbKey()) break;   // 돌아갔거나, 오늘 이용 시간이 끝나 못 감 (enterGatherArea가 기억을 지움)
+    }
+  } finally {
+    if (gatherAreaInRoom(me.room)) gbDrop();
+    else if (!RD && !HT) { if (gbKey()) try { sessionStorage.setItem('cbt-raidgather', JSON.stringify({ ...st, fail: 1 })); } catch {} toast('채집 구역으로 돌아가지 못했어요 (오늘 이용 시간이 끝났을 수 있어요)'); }
+    cv.classList.add('out'); setTimeout(() => cv.remove(), 400);
+  }
 }
+function gatherBackLoad() { const st = gbKey(); if (!st || RD || HT) return; if (me.room || st.dg || !(Date.now() - st.at < 18e5)) return st.dg ? undefined : gbDrop(); gatherBackAfterRaid(); }   // 새로 고침한 뒤: 아직 하는 미니 게임이 없으면 채집 구역으로
 // 2026-12-11 사용자: 채집 구역에 들어가고 나올 때 '이동 중…' 화면으로 가리고, 그림을 다 불러오고 한 번 그려 본 뒤에 보여 줌
 function moveCover(text) {
   const el = document.createElement('div'); el.className = 'gb-cover mv-cover'; el.innerHTML = `<div class="mv-in"><span>${text}</span><i class="mv-bar"><b></b></i></div>`; document.body.append(el);
@@ -8430,7 +8442,7 @@ function moveCover(text) {
 }
 async function enterGatherArea(a, restored = null, fromQuick = false) {
   if (gatherTravel || (a.retryAt || 0) > performance.now()) return;
-  { const q = gatherAreaReq(me, a); if (!q.ok) { a.retryAt = performance.now() + 3000; if (restored) clearGatherPosition(); return toast(`🔒 ${a.name}은(는) ${q.n} Lv.${q.need}부터 들어갈 수 있어요 (지금 Lv.${q.lv})`); } }   // 2026-12-13 사용자
+  { const q = gatherAreaReq(me, a); if (!q.ok) { a.retryAt = performance.now() + 3000; if (restored) { clearGatherPosition(); gbDrop(); } return toast(`🔒 ${a.name}은(는) ${q.n} Lv.${q.need}부터 들어갈 수 있어요 (지금 Lv.${q.lv})`); } }   // 2026-12-13 사용자
   gatherTravel = true; const mv = moveCover(`${GA_ICO[a.kind] || '🌲'} ${esc(a.name)}(으)로 이동 중…`);
   try {
     if (!a.ground || (a.kind !== 'fish' && a.kind !== 'farm' && !!a.ground.sn !== WINTER.on)) a.ground = a.kind === 'fish' || a.kind === 'farm' ? paintZone(a) : await paintGround(() => {}, a);
@@ -8444,7 +8456,7 @@ async function enterGatherArea(a, restored = null, fromQuick = false) {
     }
     if (!j.gatherArea?.active) {
       a.retryAt = performance.now() + 3000;
-      if (restored) clearGatherPosition();
+      if (restored) { clearGatherPosition(); gbDrop(); }
       toast('오늘 채집 맵 이용 시간이 끝났어요');
       return;
     }
@@ -24905,7 +24917,7 @@ function enterTown(first) {
   if (first?.ipw) ipGateShow(); else if (!first) api('/api/me').then(j => { if (j?.ipw) ipGateShow(); }).catch(() => {});   /* 2026-12-15 같은 IP 계정 안내 (로그인으로 들어오면 내 정보를 한 번 더 물어봄) */
   if (CL_OPEN) api('/api/claude').then(j => { CLD.on = !!j?.on; }).catch(() => {});   // 2026-11-25 🌱 클로드 켜짐 여부
   bgm('town');   // first: 방금 받은 /api/me 결과 (자리 비운 동안 결과가 들어 있을 수 있음)
-  setTimeout(() => { raidWatch(); raidCheck(); bgCheck(); nrCheck(); rpCheck(); jkCheck(); jpCheck(); mzCheck(); gdRecover(); heistInit(); setTimeout(saResume, 1200); setTimeout(svResume, 1500); setTimeout(twRecover, 2500); mdLoad(); setInterval(mdLoad, 5 * 60e3); }, 1500);   // 30분마다 레이드
+  setTimeout(() => { raidWatch(); raidCheck(); bgCheck(); nrCheck(); rpCheck(); jkCheck(); jpCheck(); mzCheck(); setTimeout(gatherBackLoad, 3000); gdRecover(); heistInit(); setTimeout(saResume, 1200); setTimeout(svResume, 1500); setTimeout(twRecover, 2500); mdLoad(); setInterval(mdLoad, 5 * 60e3); }, 1500);   // 30분마다 레이드
   $('#gate').hidden = true; $('#app').hidden = false; void checkGuildNotice(true); lastSaved = `${Math.round(me.x)},${Math.round(me.y)}`;
   setTimeout(() => {
     resize(); me.hp = Math.min(me.hp, derive().maxHp); syncMe();
