@@ -5781,7 +5781,7 @@ function hairTint(id, col) {
 const ACC_G = { g1: [31, .34], g2: [31, .43], g3: [31, .344], g4: [31, .355], g5: [32, .348], g6: [31, .242], g7: [31, .398] };   // [너비, 세로/가로]
 // [너비, 세로/가로, 위 끝 = hy + 이 값]. 2026-11-26 사용자: 수염이 눈까지 올라왔음 → 그림마다 입 구멍(또는 수염 가운데 윗줄)을 재서 입 자리에 맞춤
 // 얼굴 = hy ~ hy + 26, 눈 hy + 16, 입 hy + 22.5 · 콧수염 윗줄 hy + 20 → 구레나룻은 눈 옆 아래에서 시작, 수염 덩어리는 턱 밑으로 내려옴
-const ACC_B = { b1: [31.5, 0.579, 17.0], b2: [30.75, 0.683, 17.5], b3: [33.25, 0.474, 16.75], b4: [29.25, 0.675, 17.0], b5: [26.5, 0.698, 20.25], b6: [22.0, 0.659, 20.25], b7: [17.0, 0.341, 19.85], b8: [51, 36.48 / 51, 13], b9: [51, .9375, 13] };   /* b7 말린 콧수염 (틀 hy+18.75 + 다른 수염처럼 2 내림) */   // 2026-11-26 사용자가 틀에 직접 그린 최종 수염 (beard-tpl.py build) · 그 뒤 '다 내려' → 모두 2 내림
+const ACC_B = { b1: [31.5, 0.579, 17.0], b2: [30.75, 0.683, 17.5], b3: [33.25, 0.474, 16.75], b4: [29.25, 0.675, 17.0], b5: [26.5, 0.698, 20.25], b6: [22.0, 0.659, 20.25], b7: [17.0, 0.341, 19.85], b8: [51, 36.48 / 51, 13], b9: [51, 36.48 / 51, 13] };   /* 트리 수염은 뇌절 수염(b8)과 위치 · 크기 똑같이 (2026-12-25 사용자) */   /* b7 말린 콧수염 (틀 hy+18.75 + 다른 수염처럼 2 내림) */   // 2026-11-26 사용자가 틀에 직접 그린 최종 수염 (beard-tpl.py build) · 그 뒤 '다 내려' → 모두 2 내림
 const ACC_TINT = new Map();
 function accTint(id, col) {
   const k = id + col; if (ART['ac|' + k]) return 'ac|' + k; const im = ART['ac-' + id]; if (!im) return null;
@@ -5798,18 +5798,18 @@ function treeMip(k, px) {   // 작게 그릴 때 줄이 끊겨 보이지 않게 
   while (i < 3 && px * 1.6 < 640 / 2 ** (i + 1)) { i++; if (!M[i]) { const q = M[i - 1], cv = document.createElement('canvas'); cv.width = 640 >> i; cv.height = Math.round(607 / 2 ** i); const g = cv.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(q, 0, 0, cv.width, cv.height); M[i] = cv; } }
   return M[i];
 }
-function treeLights(g, x, y, w) {   // (x, y, w) = 전구 줄 그림 전체 자리
-  const t = performance.now() / 1000, s = w / 640, m = g.getTransform(), px = w * Math.hypot(m.a, m.b), off = treeMip('ac-b9', px), im = treeMip('ac-b9on', px), q = im.width / 640; g.save(); g.drawImage(off, x, y, w, w * 607 / 640);
+function treeLights(g, x, y, w, h) {   // (x, y, w) = 전구 줄 그림 전체 자리
+  const t = performance.now() / 1000, s = w / 640, v = h / 607, m = g.getTransform(), px = w * Math.hypot(m.a, m.b), off = treeMip('ac-b9', px), im = treeMip('ac-b9on', px), q = im.width / 640; g.save(); g.drawImage(off, x, y, w, h);
   for (let i = 0; i < TREE_L.length; i++) {
     const [a, b, c, d, cx, cy, k] = TREE_L[i], on = .66 + .34 * Math.sin(t * 1.5 + k * 1.571 + (i % 3) * .35);   /* 2026-12-25 사용자: 은은하게 (꺼지지 않고 천천히 숨 쉬듯) */
-    const X = x + cx * s, Y = y + cy * s, z = s * 1.45;
+    const X = x + cx * s, Y = y + cy * v, z = s * 1.45, zv = v * 1.45;
     if (GFX.deco) { const r = w * .07; g.globalAlpha = on * .42; g.drawImage(softDot(...TREE_C[k]), X - r, Y - r, r * 2, r * 2); }
-    g.globalAlpha = on; g.drawImage(im, a * q, b * q, (c - a) * q, (d - b) * q, X - (cx - a) * z, Y - (cy - b) * z, (c - a) * z, (d - b) * z);
+    g.globalAlpha = on; g.drawImage(im, a * q, b * q, (c - a) * q, (d - b) * q, X - (cx - a) * z, Y - (cy - b) * zv, (c - a) * z, (d - b) * zv);
   }
-  g.fillStyle = '#fffbe6'; for (let i = 0; i < 2; i++) { const u = t * .4 + i * .5, n = Math.floor(u), L = TREE_L[(i * 5 + n * 11) % TREE_L.length], r = Math.sin((u - n) * Math.PI) ** 3 * w * .03; if (r < .15) continue; g.globalAlpha = .7; g.beginPath(); for (let j = 0; j < 8; j++) { const A = j * Math.PI / 4, R = j % 2 ? r * .17 : r; g.lineTo(x + L[4] * s + Math.cos(A) * R, y + L[5] * s + Math.sin(A) * R); } g.fill(); }   // 가끔 별처럼 반짝
+  g.fillStyle = '#fffbe6'; for (let i = 0; i < 2; i++) { const u = t * .4 + i * .5, n = Math.floor(u), L = TREE_L[(i * 5 + n * 11) % TREE_L.length], r = Math.sin((u - n) * Math.PI) ** 3 * w * .03; if (r < .15) continue; g.globalAlpha = .7; g.beginPath(); for (let j = 0; j < 8; j++) { const A = j * Math.PI / 4, R = j % 2 ? r * .17 : r; g.lineTo(x + L[4] * s + Math.cos(A) * R, y + L[5] * v + Math.sin(A) * R); } g.fill(); }   // 가끔 별처럼 반짝
   g.restore();
 }
-function beardPart(c, hy) { const A = accOf(c), b = A?.b, s = ACC_B[b]; if (!s) return null; const key = accTint(b === 'b9' ? 'b8' : b, (Number.isInteger(A.c) && HAIR_COLORS[A.c]) || c.hairC || HAIR_COLORS[0]);   /* 2026-11-26 수염 색 (없으면 헤어 색) */ if (!key) return null; const [w, r, top] = s, p = imgPart(key, -w / 2, hy + top, w, w * r); if (b !== 'b9' || !ART['ac-b9'] || !ART['ac-b9on']) return p; const k = w / TREE_R[2], x = -w / 2 - TREE_R[0] * k, y = hy + top - TREE_R[1] * k, l = imgPart('ac-b9', x, y, 640 * k, 607 * k); return { ...p, ink: (g, O) => { p.ink(g, O); l.ink?.(g, O * .7); }, after: g => { p.after(g); treeLights(g, x, y, 640 * k); } }; }
+function beardPart(c, hy) { const A = accOf(c), b = A?.b, s = ACC_B[b]; if (!s) return null; const key = accTint(b === 'b9' ? 'b8' : b, (Number.isInteger(A.c) && HAIR_COLORS[A.c]) || c.hairC || HAIR_COLORS[0]);   /* 2026-11-26 수염 색 (없으면 헤어 색) */ if (!key) return null; const [w, r, top] = s, p = imgPart(key, -w / 2, hy + top, w, w * r); if (b !== 'b9' || !ART['ac-b9'] || !ART['ac-b9on']) return p; const k = w / TREE_R[2], q = w * r / TREE_R[3], x = -w / 2 - TREE_R[0] * k, y = hy + top - TREE_R[1] * q, l = imgPart('ac-b9', x, y, 640 * k, 607 * q); return { ...p, ink: (g, O) => { p.ink(g, O); l.ink?.(g, O * .7); }, after: g => { p.after(g); treeLights(g, x, y, 640 * k, 607 * q); } }; }
 function glassPart(c, hy) { const g = accOf(c)?.g, s = ACC_G[g]; if (!s || !ART['ac-' + g]) return null; const [w, r] = s, h = w * r; return imgPart('ac-' + g, -w / 2, hy + 18 - h / 2, w, h); }   /* 2026-11-26 사용자: 전체적으로 조금 내림 */
 // 2026-12-24 사용자: 목 옆 까만 빈틈만 뒷머리로 채움 (머리 길이는 그대로 = 앞쪽 가닥 끝보다 위에서 끝남). [너비 반, 아래 끝 y (발 0 · 정수리 -45)]
 const HAIR_BACK = { p6: [15, -19], p9: [15, -13], p15: [15, -17], p18: [16, -14], p19: [14, -15], p21: [16, -11.5], p23: [14.5, -15.5] };
@@ -21277,7 +21277,7 @@ function skinTile(cv, look, mode) {
     const s = w / (128 * (RAID_FX[k].s || 1) * 1.45); g.translate(w / 2, h * .9); g.scale(s, s); setAura(g, k, 1.2); return;
   }
   if (mode === 'hair') { const sc = Math.min(w / 58, h / 62); drawChar(g, w / 2, h * .06 + 59 * sc, { equip: {}, cls: '', ...look, moving: false, still: true }, 0, sc); return; }   // 2026-12-24 헤어: 양갈래 · 긴 머리까지 다 보이게
-  if (mode === 'acc') { const sc = /^b[89]$/.test(look.acc?.b) ? Math.min(w / (look.acc.b === 'b9' ? 64 : 57), h / (look.acc.b === 'b9' ? 66 : 56)) : w / 40; drawChar(g, w / 2, h * .06 + 45 * sc, { equip: {}, cls: '', ...look, moving: false, still: true }, 0, sc); return; }   // 2026-11-26 악세사리: 얼굴 · 수염이 보이게
+  if (mode === 'acc') { const sc = /^b[89]$/.test(look.acc?.b) ? Math.min(w / 57, h / 56) : w / 40; drawChar(g, w / 2, h * .06 + 45 * sc, { equip: {}, cls: '', ...look, moving: false, still: true }, 0, sc); return; }   // 2026-11-26 악세사리: 얼굴 · 수염이 보이게
   const sc = mode === 'eye' ? w / 30 : mode === 'weapon' || mode === 'suit' ? w / 62 : w / 40, fy = mode === 'eye' ? h * .3 + 32 * sc : mode === 'weapon' || mode === 'suit' ? h * .8 : h * .5 + 38 * sc;
   drawChar(g, w / 2 - (mode === 'weapon' ? 7 * sc : 0), fy, { equip: {}, cls: '', ...look, moving: false, still: true }, 0, sc);
 }
