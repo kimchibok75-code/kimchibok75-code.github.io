@@ -5609,7 +5609,7 @@ const MGS = { hat: [-23.5, -58, 47, 39], suit: [-13.5, -23.5, 27.5, 20.25], eyes
 const WKS = { hat: [-20.25, -60.75, 41.25, 42.25], suit: [-10.5, -23.25, 22, 19.25], eyes: [-13.75, -34.75, 27.25, 11.5], sword: [-11.125, -24.875, 22.625, 31], bow: [-12.875, -18, 19.5, 36.125], staff: [-14.5, -35.625, 28.875, 46.75] };
 const MKS = { hat: [-22.5, -57.75, 45.75, 34], suit: [-13.25, -23, 26.75, 18.25], eyes: [-12.5, -33.75, 25, 8.5], sword: [-10.75, -30.375, 21.375, 40.25], bow: [-8.75, -18.125, 16.5, 36.375], staff: [-13.75, -34.125, 27.625, 47] };
 const FKS = { hat: [-24.5, -55, 49.5, 28.75], suit: [-9.75, -22.25, 19.75, 17], eyes: [-12.5, -33.75, 25, 8.25], sword: [-9.5, -33, 18.75, 44.5], bow: [-10, -19.25, 18.625, 38.5], staff: [-13.25, -36, 26.875, 48.125] };
-const FAS = { hat: [-23.25, -57, 46.25, 28.75], suit: [-10.25, -20.5, 21.5, 17], eyes: [-11, -35.75, 22, 11.25], sword: [-11.25, -34, 22.625, 44.125], bow: [-9, -18.875, 17.875, 37.875], staff: [-15.875, -30.25, 35.25, 42.5] };   // 2026-11-20 농사왕
+const FAS = { hat: [-26, -60.45, 51.8, 32.2] /* 2026-12-24 사용자: 살짝 크게 (1.12배, 챙 높이는 그대로) */, suit: [-10.25, -20.5, 21.5, 17], eyes: [-11, -35.75, 22, 11.25], sword: [-11.25, -34, 22.625, 44.125], bow: [-9, -18.875, 17.875, 37.875], staff: [-15.875, -30.25, 35.25, 42.5] };   // 2026-11-20 농사왕
 const CYS = { hat: [-18.75, -51.25, 38, 32.75], suit: [-12.25, -23.25, 25.5, 19.25], eyes: [-13.5, -34, 27, 9.75], sword: [-11.125, -29.5, 22.625, 40.25], bow: [-12.875, -19.875, 19.5, 39.875], staff: [-15.375, -35.625, 30.625, 46.75] };   // 2026-11-21 사이버 전사 (meta 'cy')
 const WTS_ = { hat: [-27.3, -67.4, 54.6, 48.9], /* 2026-11-24 사용자: 모자 1.2배 */ suit: [-8.75, -23.25, 18.75, 19.25], eyes: [-14.5, -34.5, 29, 10.75], sword: [-9.625, -27, 19.625, 40.25], /* 눈삽: 똑바로 세우고 2.5 내림 (손이 손잡이 위 자루를 쥠) */ bow: [-11.3, -19.7, 24.4, 39.5], /* 활 1.25배 + 바깥으로 4 (눈사람이 보이게) */ staff: [-11.625, -35.625, 23, 46.75] };   // 2026-11-24 겨울 준비 세트 (스킨샵, 부위마다 100만 골드 · 생활 대박 확률 +0.1%, winter-skin.py) (meta 'wt')
 const MCS_ = { hat: [-25.7, -63.3, 51.4, 44.8], /* 2026-11-24 사용자: 모자 1.1배 */ suit: [-9.75, -23.25, 20.75, 19.25], eyes: [-13.75, -34.5, 27.75, 10.75], sword: [-7.875, -29.5, 16.25, 40.25], bow: [-12.875, -18.625, 19.5, 37.375], staff: [-12.375, -35.625, 24.5, 46.75] };   // 2026-11-24 메카 세트 (스킨샵, 부위마다 60만 골드 · 공격력 +2%, mecha-skin.py) (meta 'mc')
@@ -21963,6 +21963,7 @@ async function skbAct(v) {
 }
 async function skAct(x) {
   if (x.startsWith('skb:')) return skbAct(x.slice(4));
+  if (!SKN.part) SKB.my = sheet.querySelector('.skb > .gb-wrap')?.scrollTop || 0;   // 부위 · 자세히를 보고 돌아올 때 보던 자리로
   const back = () => gearBag('skin', true), [a, v] = [x.slice(0, x.indexOf(':') < 0 ? x.length : x.indexOf(':')), x.includes(':') ? x.slice(x.indexOf(':') + 1) : ''];
   if (a === 'skp') { SKN.part = v; SKB.tr = null; SKB.nh = v === 'hair' || v === 'hairC'; return gearBag('skin', true, 1); }
   if (x === 'skback') { SKN.part = ''; SKB.tr = null; SKB.nh = false; return gearBag('skin', true, 1); }
@@ -21995,7 +21996,7 @@ function gearBag(sub = BAG.sub, keep, top) {
   if (sub !== BAG.sub) { GBG.sel = ''; GBG.dm = false; GBG.ds.clear(); SKN.part = ''; }
   BAG.top = 'gear'; BAG.sub = sub; reopen = () => gearBag(BAG.sub, true);
   if (sub === 'acc' && !CRS.acc) crLoadAcc().then(() => { if (BAG.top === 'gear' && BAG.sub === 'acc' && !modal.hidden && sheet.querySelector('.bs[data-b="gbag"]')) gearBag('acc', true); }).catch(() => {});
-  let skb = ''; if (sub === 'skin') { if (!keep || !SKB.snap) Object.assign(SKB, { snap: skbSnap(), tr: null, dir: 1, nh: false, sc: null }); SKL.lazy = 1; try { skb = skinBody(); } finally { SKL.lazy = 0; } }
+  let skb = ''; if (sub === 'skin') { if (!keep || !SKB.snap) Object.assign(SKB, { snap: skbSnap(), tr: null, dir: 1, nh: false, sc: null, my: 0 }); SKL.lazy = 1; try { skb = skinBody(); } finally { SKL.lazy = 0; } }
   const body = sub === 'skin' ? `<div class="skb">${skbStage()}<div class="gb-wrap skn-wrap">${skb}</div></div>` : `<div class="gb-wrap">${gpBar(sub)}${sub === 'acc' ? cfAccBody() : gbBody(sub)}</div>`;
   const cnt = k => (k === 'skin' ? '' : k === 'acc' ? (CRS.acc ? (CRS.acc.items || []).filter(x => x.state === 'bag').length : 0) : invList().filter(it => gbSlots(k).includes(it.slot)).length);
   const tabs = GB_SUB.map(([k, t]) => [k, t, '']);   // 2026-12-09 사용자: 탭에 개수는 안 보임
@@ -22012,6 +22013,7 @@ function gearBag(sub = BAG.sub, keep, top) {
     el.querySelector('[data-skhh]')?.addEventListener('change', e => { me.hatHair = e.target.checked; syncMe(); saveLook(); lookChanged(); });   // 2026-12-06 모자 고르기: 헤어 보이기
     if (top) { sheet.scrollTop = 0; for (const q of GSC) { const p = el.querySelector(q); if (p) p.scrollTop = 0; } }
     if (ks) { GSC.forEach((q, i) => { const p = el.querySelector(q); if (p && sc2[i]) p.scrollTop = sc2[i]; }); if (sh0) sheet.scrollTop = sh0; }
+    if (sub === 'skin' && !SKN.part && SKB.my) { const p = el.querySelector('.skb > .gb-wrap'); const y = SKB.my; if (p) { p.scrollTop = y; requestAnimationFrame(() => { p.scrollTop = y; }); } }   /* 아이콘이 채워진 뒤 한 번 더 */
     wire(el, async x => {
       if (x === 'bback') { const b = BAG.back; BAG.back = null; return b?.(); }
       if (x === 'gdev') { const j = await act('/api/gear/devfill', {}); if (j) toast(j.msg || '넣었어요'); CRS.acc = null; if (sub === 'acc') await crLoadAcc().catch(() => {}); return gearBag(sub, true); }   // 테스트 서버만
