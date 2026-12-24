@@ -59,7 +59,7 @@ export { NumRush };
 import { Rps } from './rps.js';   // 2026-12-19 ✊ 역전! 가위바위보
 export { Rps };
 import { Maze } from './maze.js';   // 2026-12-22 🌀 미로 (가칭, 관리자만)
-import { XMAS, xmasOn, xmDayOn, XM_CPN_NO, xmMul, xmDrop, xmGiftRoll, XM_SANTA, XM_SANTA_DUP } from '../../assets/js/game-xmas.js';   // 🎄 크리스마스 이벤트
+import { XMAS, xmasOn, xmDayOn, XM_CPN_NO, xmMul, xmDrop, xmGiftRoll, XM_SANTA } from '../../assets/js/game-xmas.js';   // 🎄 크리스마스 이벤트
 import { MAZE, MAZE_TK, MAZE_LOOT, mzCoin } from '../../assets/js/game-maze.js';
 export { Maze };
 const raidDO = env => env.RAID.get(env.RAID.idFromName('main'));
@@ -1397,10 +1397,11 @@ const GAME = {
     townOnly(c); const h = Number(b.h), i = Number(b.i), B = XMAS.box, D = Number.isSafeInteger(h) ? xmDrop(h * 3600e3) : null, L = c.life;
     if (!D || !Number.isInteger(i) || i < 0 || i >= B.n || at < D.start || at > D.end + 15e3) fail(400, '선물 상자가 이미 사라졌어요');
     const X = L.xmB?.h === h ? L.xmB : { h, o: [] }; if (X.o.includes(i)) fail(400, '이미 연 상자예요'); if (X.o.length >= B.max) fail(400, `이번 선물은 ${B.max}개를 다 열었어요. 다음 상자를 기다려 주세요`);
-    let G = b._xg ||= xmGiftRoll();
-    if (G.k === 'santa') {   // 산타 세트: 없는 부위 하나 (다 모았으면 코인). 다시 시도해도 같은 부위
-      if (!b._xs || c.hats.includes(b._xs)) { const no = XM_SANTA.map(x => x[0]).filter(k => !c.hats.includes(k)); b._xs = no.length ? no[Math.floor(Math.random() * no.length)] : ''; }
-      G = b._xs ? { k: 'santa', g: 's', n: 1, sk: b._xs } : { k: 'bgc', g: 's', n: XM_SANTA_DUP, dup: 1 };
+    const no = XM_SANTA.map(x => x[0]).filter(k => !c.hats.includes(k)); if (b._xg?.k === 'santa' && !no.length) b._xg = null;
+    let G = b._xg ||= xmGiftRoll(!no.length);
+    if (G.k === 'santa') {   // 산타 세트: 없는 부위 하나 (다 모은 사람에게는 산타가 안 뽑힘). 다시 시도해도 같은 부위
+      if (!no.includes(b._xs)) b._xs = no[Math.floor(Math.random() * no.length)];
+      G = { k: 'santa', g: 's', n: 1, sk: b._xs };
     }
     giftGive(c, G, at);
     L.xmB = { h, o: [...X.o, i] }; cntAdd(c, 'xmBox');

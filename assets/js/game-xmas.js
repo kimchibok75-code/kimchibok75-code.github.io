@@ -17,22 +17,23 @@ export function xmDrop(t) {
   const h = Math.floor(t / 3600e3), B = XMAS.box, start = h * 3600e3 + Math.floor((B.m0 + xmHash('xm' + h) * (B.m1 - B.m0)) * 60) * 1000;
   return xmasOn(start) ? { h, start, end: start + B.min * 60e3 } : null;
 }
-// 선물 목록: [무게(%), 등급, 종류, 최소, 최대]. 종류 = 재료 id · bgc 이벤트 코인 · tk:<뽑기권> · gdg / ldg 던전 티켓 · rs2 / rs3 변경권 · shard 장비 파편 · x2e / x2g 2배 쿠폰 · gus 등급 업 주문서 · pgt / pst 펫 외형 뽑기권 / 선택권
+// 선물 목록: [무게(서로 비율, 실제 %는 xmGiftOdds), 등급, 종류, 최소, 최대]. 종류 = 재료 id · bgc 이벤트 코인 · tk:<뽑기권> · gdg / ldg 던전 티켓 · rs2 / rs3 변경권 · shard 장비 파편 · x2e / x2g 2배 쿠폰 · gus 등급 업 주문서 · pgt / pst 펫 외형 뽑기권 / 선택권
 export const XM_GIFTS = [
   // 2026-12-24 사용자: 수량 팍팍 (재료 · 코인만 처음 값의 약 3~6배, 뽑기권 · 티켓 · 변경권은 1장)
   [8, 'c', 'sap', 100, 200], [8, 'c', 'fruit', 800, 1500], [5, 'c', 'grain', 800, 1500], [4, 'c', 'fiber', 50, 80], [5, 'c', 'ingot', 80, 150], [4, 'c', 'fish_rare', 200, 400], [6, 'c', 'bgc', 30, 60],
   [8, 'n', 'fine_ingot', 20, 30], [5, 'n', 'cut_quartz', 30, 50], [4, 'n', 'acc_ext', 15, 25], [4, 'n', 'shard', 100000, 200000], [2, 'n', 'g:pet', 3, 3], [3, 'n', 'gdg', 1, 1], [3, 'n', 'ldg', 1, 1], [3, 'n', 'tk:lbox', 1, 1], [2, 'n', 'tk:pbox', 1, 1],
   [3.5, 'r', 'special_ingot', 5, 10], [1.5, 'r', 'g:adv', 1, 1], [1.5, 'r', 'tk:lgfish', 1, 1], [1.5, 'r', 'tk:lgcrop', 1, 1], [1.5, 'r', 'rs2', 1, 1], [1, 'r', 'bgc', 150, 150], [.75, 'r', 'x2e', 1, 1], [.75, 'r', 'x2g', 1, 1],
-  [.5, 'l', 'special_ingot', 30, 30], [.4, 'l', 'rs3', 1, 1], [.4, 'l', 'cut_diamond', 3, 3], [.3, 'l', 'gus', 1, 1], [.3, 'l', 'pgt', 1, 1], [.1, 'l', 'pst', 1, 1],
-  [12, 's', 'santa', 1, 1]];
+  [.5, 'l', 'special_ingot', 30, 30], [.4, 'l', 'rs3', 1, 1], [.4, 'l', 'cut_diamond', 3, 3], [.3, 'l', 'gus', 1, 1], [.3, 'l', 'pgt', 1, 1], [.1, 'l', 'pst', 1, 1]];
 // 묶음: 하나를 같은 확률로 골라 줌 (g:adv 고급 자원 = 미로 상자와 같은 수량 · g:pet 펫 용품)
 export const XM_GROUP = { adv: { diamond: 1, ruby: 10, sapphire: 10, emerald: 10, mithril: 10, gold_wood: 7, amethyst: 15, amber: 20, pearl: 100, gold_ore: 120, magic_wood: 150, quartz: 180, silver: 300 }, pet: { pet_feast: 3, pet_shampoo: 3, pet_neck: 3 } };
-// 🎅 산타 세트: 아직 없는 부위 하나 (서버가 고름). 6부위를 다 모았으면 이벤트 코인 XM_SANTA_DUP개
-export const XM_SANTA = [['santa', 'hat'], ['suit:santa', 'suit'], ['eye:santa', 'eyes'], ['wsk:sword:santa', 'sword'], ['wsk:bow:santa', 'bow'], ['wsk:staff:santa', 'staff']], XM_SANTA_DUP = 150;
+// 🎅 산타 세트: 상자마다 XM_SANTA_P % 로 아직 없는 부위 하나 (서버가 고름). 6부위를 다 모으면 산타는 아예 안 나오고 나머지 선물만 (2026-12-24 사용자)
+export const XM_SANTA = [['santa', 'hat'], ['suit:santa', 'suit'], ['eye:santa', 'eyes'], ['wsk:sword:santa', 'sword'], ['wsk:bow:santa', 'bow'], ['wsk:staff:santa', 'staff']], XM_SANTA_P = 40;
+// 실제 확률 목록 [%, 등급, 종류, 최소, 최대] (done = 산타 세트를 다 모은 사람)
+export function xmGiftOdds(done) { const tot = XM_GIFTS.reduce((a, x) => a + x[0], 0), k = (done ? 100 : 100 - XM_SANTA_P) / tot, L = XM_GIFTS.map(x => [x[0] * k, ...x.slice(1)]); return done ? L : [...L, [XM_SANTA_P, 's', 'santa', 1, 1]]; }
 export const XM_GRADE = { s: ['산타 세트', '#c8323c'], c: ['흔함', '#8a8f98'], n: ['보통', '#3d8f55'], r: ['희귀', '#3b6fd6'], l: ['전설', '#d08a12'] };
-export function xmGiftRoll(rnd = Math.random) {
-  const tot = XM_GIFTS.reduce((a, x) => a + x[0], 0); let y = rnd() * tot, o = XM_GIFTS[0];
-  for (const x of XM_GIFTS) { if ((y -= x[0]) < 0) { o = x; break; } }
+export function xmGiftRoll(done, rnd = Math.random) {
+  const L = xmGiftOdds(done), tot = L.reduce((a, x) => a + x[0], 0); let y = rnd() * tot, o = L[0];
+  for (const x of L) { if ((y -= x[0]) < 0) { o = x; break; } }
   if (o[2].startsWith('g:')) { const G = XM_GROUP[o[2].slice(2)], ids = Object.keys(G), id = ids[Math.floor(rnd() * ids.length)]; return { k: id, g: o[1], n: G[id] }; }
   return { k: o[2], g: o[1], n: o[3] + Math.floor(rnd() * (o[4] - o[3] + 1)) };
 }
