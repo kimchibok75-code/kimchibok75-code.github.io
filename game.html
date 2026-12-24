@@ -11606,7 +11606,7 @@ function mzGift(cx, cy, o, b) {
   bx(cx - 14, cy - 5 + b, 28, 18, '#fff6e2'); ctx.fillStyle = '#e8b13a'; ctx.fillRect(cx - 3, cy - 5 + b, 6, 18); bx(cx - 16, cy - 11 + b, 32, 8, '#ffffff', 2.5); ctx.fillStyle = '#e8b13a'; ctx.fillRect(cx - 3.5, cy - 11 + b, 7, 8);
   for (const k of [-1, 1]) { ctx.fillStyle = '#1b1410'; ctx.beginPath(); ctx.ellipse(cx + k * 6, cy - 15 + b, 7.4, 5.2, k * .5, 0, 7); ctx.fill(); ctx.fillStyle = '#ffd34d'; ctx.beginPath(); ctx.ellipse(cx + k * 6, cy - 15 + b, 5.4, 3.2, k * .5, 0, 7); ctx.fill(); } ctx.fillStyle = '#e8b13a'; ctx.beginPath(); ctx.arc(cx, cy - 13 + b, 3, 0, 7); ctx.fill();
 }
-// 🦌 광기의 루돌프: 핏발 선 짝짝이 눈 · 이빨 드러낸 웃음 · 번쩍이는 빨간 코 · 전구 줄이 엉킨 뿔
+// 🦌 광기의 루돌프: 빨갛게 빛나는 검은 눈 · 번쩍이는 빨간 코 · 전구 줄이 엉킨 뿔
 function mzRudolf(g, now) {
   const t = now / 1000 + g.seed, d = g.dir || 1, run = t * 13, jx = Math.sin(t * 47) * .9, jy = Math.cos(t * 39) * .8, ink = '#1d1214', hop = Math.abs(Math.sin(run / 2)) * 4, e = .65 + Math.sin(t * 8) * .35, c = ctx;
   c.fillStyle = 'rgba(0,0,0,.4)'; c.beginPath(); c.ellipse(g.x, g.y + 14, 28, 8, 0, 0, 7); c.fill();
@@ -11625,14 +11625,11 @@ function mzRudolf(g, now) {
   for (const [x, q] of [[-10, -.5], [22, .5]]) { el(x, -17, 9.4, 5.6, ink, q); el(x, -17, 7, 3.4, '#a86d44', q); }
   el(6, -13, 17.4, 16.4, ink); el(8, -3, 16, 11.4, ink); el(6, -13, 15, 14, '#8f5836'); el(8, -3, 13.6, 9, '#c69468');
   line([[-4, -27], [0, -31], [3, -27], [7, -32], [11, -27]], 3, '#5e3620');
-  // 이빨 드러낸 웃음
-  c.fillStyle = '#3d0a10'; c.beginPath(); c.moveTo(-4, -2); c.quadraticCurveTo(8, 3, 20, -3); c.quadraticCurveTo(19, 8, 8, 8.4); c.quadraticCurveTo(-3, 8, -4, -2); c.fill(); c.fillStyle = '#fff8e8'; for (let i = 0; i < 6; i++) { const x = -2 + i * 3.7; c.beginPath(); c.moveTo(x, -.8 + Math.sin(i / 5 * 3.14) * 1.8); c.lineTo(x + 3.4, -.8 + Math.sin((i + 1) / 5 * 3.14) * 1.5); c.lineTo(x + 1.7, 4.4); c.fill(); }
-  el(14, 9 + (t * 5 % 4), 1.3, 2.2, 'rgba(210,240,255,.85)');
-  // 핏발 선 짝짝이 눈
-  const eye = (x, y, r, p) => { el(x, y, r + 1.8, r + 1.8, ink); el(x, y, r, r, '#fffdf4'); for (let i = 0; i < 6; i++) { const a = i * 1.05 + p; line([[x + Math.cos(a) * r * .95, y + Math.sin(a) * r * .95], [x + Math.cos(a + .25) * r * .55, y + Math.sin(a + .25) * r * .55]], .9, '#e0353a'); } el(x + Math.sin(t * 17 + p) * r * .28 + 1, y + Math.cos(t * 13 + p) * r * .28, 1.9, 1.9, '#d11e22'); el(x + Math.sin(t * 17 + p) * r * .28 + 1, y + Math.cos(t * 13 + p) * r * .28, .9, .9, '#12060a'); };
-  eye(-1, -16, 6.6, 0); eye(14, -17, 4.8, 2); line([[-9, -23], [3, -21]], 3, ink); line([[20, -24], [10, -21]], 3, ink);
+  line([[3, 3], [9, 5.4], [15, 2.6]], 2, ink);   // 입
   // 번쩍이는 코
-  const gl = c.createRadialGradient(9, -6, 1, 9, -6, 25); gl.addColorStop(0, `rgba(255,70,50,${.75 * e})`); gl.addColorStop(1, 'rgba(255,40,30,0)'); c.fillStyle = gl; c.fillRect(-16, -31, 50, 50); el(9, -6, 6, 5.4, ink); el(9, -6, 4.6, 4.1, e > .6 ? '#ff4a3c' : '#c9201f'); el(7.4, -7.6, 1.4, 1, 'rgba(255,255,255,.9)');
+  const gl = c.createRadialGradient(9, -6, 1, 9, -6, 15); gl.addColorStop(0, `rgba(255,70,50,${.5 * e})`); gl.addColorStop(1, 'rgba(255,40,30,0)'); c.fillStyle = gl; c.fillRect(-16, -31, 50, 50); el(9, -6, 6, 5.4, ink); el(9, -6, 4.6, 4.1, e > .6 ? '#ff4a3c' : '#c9201f'); el(7.4, -7.6, 1.4, 1, 'rgba(255,255,255,.9)');
+  // 검은 눈 + 빨간 빛 (2026-12-24 사용자: 핏발 선 눈은 너무 무서움)
+  for (const [x, y] of [[-1, -15], [15, -16]]) { const q = c.createRadialGradient(x, y, 3, x, y, 10); q.addColorStop(0, `rgba(255,40,30,${.6 + e * .4})`); q.addColorStop(.45, `rgba(255,40,30,${.15 + e * .2})`); q.addColorStop(1, 'rgba(255,30,20,0)'); c.fillStyle = q; c.fillRect(x - 12, y - 12, 24, 24); el(x, y, 4.3, 5.4, '#0d0608'); el(x + .4, y + .4, 1.9, 2.5, `rgba(255,${50 + 40 * e | 0},45,${.6 + e * .4})`); el(x - 1.3, y - 2, .9, 1.1, 'rgba(255,255,255,.85)'); }
   c.restore();
 }
 function mzChest(x, y, o, now) {
