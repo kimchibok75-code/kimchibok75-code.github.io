@@ -2,7 +2,7 @@
 // 계산과 검사는 전부 서버가 함. 화면이 보낸 숫자는 믿지 않음.
 import { GUILD_NPC, npcWeek } from '../../assets/js/game-guild.js';   // 2026-12-16 길드 납품소
 import { gmFx } from '../../assets/js/game-legend.js';   // 2026-12-01 미식 스펙 작물 성장 속도
-import { PET, PET_BY, PET_AB, PET_ITEM, PET_NAME_MAX, petLooksFix, petAbLeft, petOk, petGiftMerge, petNew, petFix, petTick, petFull, petBond, petLv, cropW, ACCS, accCost, cafeMul, INCENSE, SAVER, saverLife, jobGuests, CAFE, cafeLv, cafeGain, GUIDE_Q, GUIDE_MARKS, guideQ, guideProg, guideInit, guideNext, npcExp as guideExp, TAG_COLORS, auraOk, RODS, BAITS, KINGS, kingNext, kingNeed, kingGoal, kingReady, hasBadge, fkItem, OWNER_NICK, jobTips, nickChecks, pwChecks, allOk, newCharacter, derive, makeItem, FACES, BODIES, HAIRS, hairId, HAIR_COLORS, EYES, MW, MH, T, STATS, SLOTS, CLASSES, HATS, EYE_SKINS, SUITS, WSKINS, wskKey, POTS, FIELDS, ENH_COST, ENH_MAX, HUNT, spentPoints, itemName, enhRate, JOB, FISHING, rollFish, fishHit, isBigFish,
+import { PET, PET_BY, PET_AB, PET_ITEM, PET_NAME_MAX, petLooksFix, petAbLeft, petOk, petGiftMerge, petNew, petFix, petTick, petFull, petBond, petLv, cropW, ACCS, accCost, HAIR_SHOP, hairCost, hairOk, cafeMul, INCENSE, SAVER, saverLife, jobGuests, CAFE, cafeLv, cafeGain, GUIDE_Q, GUIDE_MARKS, guideQ, guideProg, guideInit, guideNext, npcExp as guideExp, TAG_COLORS, auraOk, RODS, BAITS, KINGS, kingNext, kingNeed, kingGoal, kingReady, hasBadge, fkItem, OWNER_NICK, jobTips, nickChecks, pwChecks, allOk, newCharacter, derive, makeItem, FACES, BODIES, HAIRS, hairId, HAIR_COLORS, EYES, MW, MH, T, STATS, SLOTS, CLASSES, HATS, EYE_SKINS, SUITS, WSKINS, wskKey, POTS, FIELDS, ENH_COST, ENH_MAX, HUNT, spentPoints, itemName, enhRate, JOB, FISHING, rollFish, fishHit, isBigFish,
   GACHA, GACHA_TEN, gachaInfo, gachaCap, gachaKeep, enhNeed, SAUNA, MINDAE, STAR_NPC, rollGacha, itemPower, dismantle, GRADES, PRESETS, defaultPresets, totalPoints,
   fixLife, cntAdd, checkTitles, titleOf, FISH_SHOP, FISH_BY, FISH_BAG, FISH_STORE, CROP_STORE, FISH_COIN_GOLD, FISH_PRICE_MAX, FG_KEYS, CROP_BY, HOES, FERTS, FARM, farmPlots, rollCrop, isBigCrop, FARM_COIN_GOLD, GATHER, WORK, workSettle, HOUSE, WISH, rollWish, setWishTop, START, LV_CAP, TITLES, rollOpts, STAGES, maxSt,
   SKILLS, SK_RARE, SK_NEED, SK_MAX, skLv, SKILL_GACHA, skGachaInfo, rollSkill, skAllMax,
@@ -2044,6 +2044,11 @@ const GAME = {
     const cost = accCost(c.hats); spend(c, cost, 'skinG'); c.hats.push(key);
     c.life.acc = { ...(c.life.acc || {}), [a.t]: a.id }; return { cost, log: ['acc', a.id, cost] };
   },
+  '/api/hair/buy'(c, b) {   // 2026-12-24 스킨샵 헤어 사기 (값은 가진 헤어 수만큼 두 배씩) → 바로 씀. 바꾸기는 /api/character
+    const h = HAIR_SHOP.find(x => x.id === String(b.id || '')); if (!h) fail(400, '없는 헤어예요');
+    const key = 'hair:' + h.id; if (c.hats.includes(key)) fail(400, '이미 가지고 있어요');
+    const cost = hairCost(c.hats); spend(c, cost, 'skinG'); c.hats.push(key); c.hair = h.id; return { cost, log: ['hair', h.id, cost] };
+  },
   '/api/acc/wear'(c, b) {   // {t: 'g'|'b', id: '' = 벗기} · {t: 'c', id: 헤어 색 번호 | '' = 헤어 색 따라가기} = 수염 색 (2026-11-26)
     if (b.t === 'c') { const i = b.id === '' || b.id == null ? '' : Number(b.id); if (i !== '' && !(Number.isInteger(i) && i >= 0 && i < HAIR_COLORS.length)) fail(400, '없는 색이에요'); c.life.acc = { ...(c.life.acc || {}), c: i }; return {}; }
     const t = b.t === 'b' ? 'b' : 'g', id = String(b.id || ''); if (id && !(ACCS.some(x => x.id === id && x.t === t) && c.hats.includes('acc:' + id))) fail(400, '가지고 있지 않아요');
@@ -2366,7 +2371,7 @@ async function saveLook(req, env, user) {
   const face = FACES.includes(b.face) ? b.face : null, body = BODIES.includes(b.body) ? b.body : null;
   const eyes = b.eyes === 'dot' || (EYE_SKINS.some(e => e.id === b.eyes) && owned.includes('eye:' + b.eyes)) ? b.eyes : null;
   const hat = typeof b.hat === 'string' && (owned.includes(b.hat) || HATS.some(h => h.free && h.id === b.hat)) ? b.hat : null;
-  const hair = b.hair != null && HAIRS.some(h => h.id === hairId(b.hair)) ? hairId(b.hair) : null,   /* 2026-11-25 건의: 소개만 바꿔도 hair가 없어서 민머리로 바뀌던 것 */
+  const hair = b.hair != null && hairOk(owned, hairId(b.hair)) ? hairId(b.hair) : null,   /* 2026-11-25 건의: 소개만 바꿔도 hair가 없어서 민머리로 바뀌던 것 */
     hairC = HAIR_COLORS.includes(b.hairC) ? b.hairC : null, hh = typeof b.hatHair === 'boolean' ? (b.hatHair ? 1 : 0) : null;
   const suit = b.suit === '' || b.suit === 'base' || (typeof b.suit === 'string' && SUITS.some(s => s.id === b.suit) && owned.includes('suit:' + b.suit)) ? b.suit : null;
   let wsk = null;

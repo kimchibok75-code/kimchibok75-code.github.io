@@ -5325,7 +5325,7 @@ if (innerWidth <= 760 || matchMedia('(pointer: coarse)').matches) {
 import { NR, NR_NAMES, NR_KINDS, nrRows, nrCanFate, nrFinalSec } from './assets/js/game-rules.js?v=__BUILD__';
 import { MAZE, MAZE_TK, mazeMap, mzHit, mzDist, mzGk, mzSize } from './assets/js/game-maze.js?v=__BUILD__';   // 2026-12-22 🌀 미로 (가칭)
 import { RPS, RPS_NM, RPS_IC, rpsBig, rpsStageName, rpsDur, MINI_ADM_REC } from './assets/js/game-rules.js?v=__BUILD__';   // 2026-12-19 ✊ 역전! 가위바위보   // 2026-12-11 🔢 넘버 러시
-import { RAID_MULTI, RAID_MULTI_N, RAID_MULTI_GAP, RAID_STILL, RD_HEAT, LOOTDG, LDG_SWEEP, ldgMon, ldgRef, ldgPool, lichSkN, lichSkHp, MAIN_BOSS, raidAim, BATTLE, BATTLE_CMDS, JUMP_M, RACE_RANK_COIN, WISH_JP, ENH_BONUS_MAX, eventAt, EVENT_BLOCK, MIRROR, ACCS, accCost, accOwned, NPC_DELIV, HEIST, GRADE_UP, gradeNext, spNow, raidDerive, raidExpPure, HUNT_REWARD_KILLS_PER_MIN, totalPoints, SK_UP, SK_UP_R, skUpJob, skUpDef, FAR, JUMPMAP, jumpMap, jumpHaz, SHARD_ST, shardOf, SHARD_SHOP, ITEM_NM_MAX, itemBaseName, OPT_MAX, enhSum, RSCROLL, INV_MAX, optPool, statTip, raidGold, SPLASH, spHit, MSHIELD, MAIN, LUCKY, LUK_VAL, luckyP, JACK, JACK_ON, RAID_STRONG, raidHitDmg, jackPer, GDG_LOCK, RDIVE, HALL_FUND, wishCost, OPT_G, optRange, critHit, critOver, critExp, critCap, CRIT_MAX, GOLD_DG, gdgTix, gdgGold, gdgHpF, gdgAtk, gdgSweep, gdgKind, cafeMul, LICH, LICH_BLIZ, FREEZE, lichSkPick, EVENT_SHOP, EV_LG, COUPONS, gachaCostN, skCostN, skAllMax, cpnLeft, BINGO, bingoCallAt, bingoLastAt, bingoLines, bingoNeed, bingoName, BINGO_LINES, BINGO_FLOOR, BINGO_WALK, BINGO_HOST, NEWBIE, raidSlotStart, INCENSE, incLv, SAVER, CHAIN, CLEAVE, PIERCE, PRESET_CD, presetSkipCost, JOB_GUEST, GACHA_COST, CAFE, cafeLv, GUIDE_Q, guideProg, GUIDE_MARKS, TAG_COLORS, AURA_SETS, AURA_NEED, auraGot, auraOk, FISH_KING, KINGS, kingNext, kingNeed, kingGoal, kingReady, fkItem, jobGuests, gimOf, gimDmg, MON_GIM, GIMMICK, needExp, GRADES, WTYPES, SLOTS, STATS, CLASSES, WEAPON_SLOTS, ARMOR_SLOTS, ENH_RATE, ENH_COST, ENH_MAX, ENH_STEP, HATS, EYE_SKINS, SUITS, WSKINS, hairId, wskKey, raidSet, RAID, RAID_BOSS, RAID_HIT, OGRE_SWING, raidBossOf, raidPattern, raidReward, raidCrowd, raidDps, RSK, rskCount, rskLv, rskNeed, rskFx, AUTO_LIFE, lifeExpHour, lifeExp, HOUSE_TIERS, HOUSE_INC_CAP, houseSettle, HAIRS, HAIR_COLORS, itemStats, itemPower, itemIcon, itemName, itemDesc, dismantle, GACHA, GACHA_ODDS, GACHA_TEN, gachaInfo, gachaCap, GACHA_LVREQ, enhNeed, SAUNA, MINDAE, STAR_NPC, starOf, SKILLS, SK_RARE, SK_NEED, SK_MAX, skLv, skText, skPow, SKILL_GACHA, skGachaInfo, PRESETS, derive as deriveOf, deriveSteps, pick, nickChecks as nickRule, pwChecks, newCharacter, MONS, FIELDS, POTS, HUNT, LV_CAP, spentPoints, biteDmg, enhRate, JOB, FISH_GRADES,
+import { RAID_MULTI, RAID_MULTI_N, RAID_MULTI_GAP, RAID_STILL, RD_HEAT, LOOTDG, LDG_SWEEP, ldgMon, ldgRef, ldgPool, lichSkN, lichSkHp, MAIN_BOSS, raidAim, BATTLE, BATTLE_CMDS, JUMP_M, RACE_RANK_COIN, WISH_JP, ENH_BONUS_MAX, eventAt, EVENT_BLOCK, MIRROR, HAIRS_FREE, HAIR_SHOP, hairCost, hairOk, ACCS, accCost, accOwned, NPC_DELIV, HEIST, GRADE_UP, gradeNext, spNow, raidDerive, raidExpPure, HUNT_REWARD_KILLS_PER_MIN, totalPoints, SK_UP, SK_UP_R, skUpJob, skUpDef, FAR, JUMPMAP, jumpMap, jumpHaz, SHARD_ST, shardOf, SHARD_SHOP, ITEM_NM_MAX, itemBaseName, OPT_MAX, enhSum, RSCROLL, INV_MAX, optPool, statTip, raidGold, SPLASH, spHit, MSHIELD, MAIN, LUCKY, LUK_VAL, luckyP, JACK, JACK_ON, RAID_STRONG, raidHitDmg, jackPer, GDG_LOCK, RDIVE, HALL_FUND, wishCost, OPT_G, optRange, critHit, critOver, critExp, critCap, CRIT_MAX, GOLD_DG, gdgTix, gdgGold, gdgHpF, gdgAtk, gdgSweep, gdgKind, cafeMul, LICH, LICH_BLIZ, FREEZE, lichSkPick, EVENT_SHOP, EV_LG, COUPONS, gachaCostN, skCostN, skAllMax, cpnLeft, BINGO, bingoCallAt, bingoLastAt, bingoLines, bingoNeed, bingoName, BINGO_LINES, BINGO_FLOOR, BINGO_WALK, BINGO_HOST, NEWBIE, raidSlotStart, INCENSE, incLv, SAVER, CHAIN, CLEAVE, PIERCE, PRESET_CD, presetSkipCost, JOB_GUEST, GACHA_COST, CAFE, cafeLv, GUIDE_Q, guideProg, GUIDE_MARKS, TAG_COLORS, AURA_SETS, AURA_NEED, auraGot, auraOk, FISH_KING, KINGS, kingNext, kingNeed, kingGoal, kingReady, fkItem, jobGuests, gimOf, gimDmg, MON_GIM, GIMMICK, needExp, GRADES, WTYPES, SLOTS, STATS, CLASSES, WEAPON_SLOTS, ARMOR_SLOTS, ENH_RATE, ENH_COST, ENH_MAX, ENH_STEP, HATS, EYE_SKINS, SUITS, WSKINS, hairId, wskKey, raidSet, RAID, RAID_BOSS, RAID_HIT, OGRE_SWING, raidBossOf, raidPattern, raidReward, raidCrowd, raidDps, RSK, rskCount, rskLv, rskNeed, rskFx, AUTO_LIFE, lifeExpHour, lifeExp, HOUSE_TIERS, HOUSE_INC_CAP, houseSettle, HAIRS, HAIR_COLORS, itemStats, itemPower, itemIcon, itemName, itemDesc, dismantle, GACHA, GACHA_ODDS, GACHA_TEN, gachaInfo, gachaCap, GACHA_LVREQ, enhNeed, SAUNA, MINDAE, STAR_NPC, starOf, SKILLS, SK_RARE, SK_NEED, SK_MAX, skLv, skText, skPow, SKILL_GACHA, skGachaInfo, PRESETS, derive as deriveOf, deriveSteps, pick, nickChecks as nickRule, pwChecks, newCharacter, MONS, FIELDS, POTS, HUNT, LV_CAP, spentPoints, biteDmg, enhRate, JOB, FISH_GRADES,
   T, MW, MH, START, STAGES, maxSt, gachaOddsOf, ITEM_NAMES, makeItem, OPTS, OPT_N, W_OPTS, A_OPTS, optText, FISH_SHOP, FISHING, fishOdds, fishHit, fishCasts, isBigFish, DEX_STEP, DEX_FX, DEX_SKINS, dexN, dexSkinGot, SKIN_THEMES, themeKeys, themeGot, themeDone, BADGES, BADGE_GROUPS, badgeOf, hasBadge, FISH_RIVER, FISH_SEA, FISH_LIST, FISH_BY, fishByName, FG_KEYS, RODS, BAITS, FISH_BAG, FISH_STORE, CROP_STORE, CROP_LIST, CROP_BY, HOES, FERTS, FARM, farmPlots, cropPool, cropOdds, hoeLegend, cropW, plotStage, isBigCrop, GATHER, RES, WORK, workSettle, WORK_PRO, workOne, workRate, HOUSE, costText, WISH, WISH_TABLE, wishTable, WISH_K, WISH_N, WISH_PICK, WISH_BLESS, WISH_BUFF_MIN, wishOdds, setWishTop, wishBuff, HUNT_TIX, BUFFS, progressRewardGold,
   TITLES, TITLE_GROUPS, gearLvNeed, titleOf, titleName, titleProg, titleFx, titleFxOf, ldStack, skinFx, fxText, FX_N,
   dayKey, dailyTasks, dailyNoEnh, dailyProg, DAILY_N, DAILY_NEED, STAMP_GOAL, missionRew, WEEK_TITLE_AT, eventNow, nextEvent, EVENTS, LIVE_FX, FAKE_LIVE, fakeLive, liveGift, VILLAGE, VILLAGE_SCORE, worldFx, NPC_MAX, npcBlk, npcLeft, npcList, npcProg, npcActive, npcExp, npcRew, potPick, OFFLINE_LIFE, WEAR, WEAR_DAY, wearTxt, accWorn, foodSoon } from './assets/js/game-rules.js?v=__BUILD__';
@@ -5704,14 +5704,17 @@ function armorParts(it, bob) {
 // 헤어스타일 (머리 위쪽 hy 기준, 얼굴은 x -14~14 · 높이 26)
 // 헤어 8종 (2026-11-18 사용자 그림, 템플릿 hair-front 틀). 흰색 그림에 머리 색을 곱해 입힘 (색마다 한 번만 만들어 둠)
 // HAIR_POS = 틀 안 위치 [x, y, w, h] (머리 꼭대기 hy = -45 기준, town-art.py 11번 meta 'hair')
-const HAIR_POS = { h1: [-19.5, -54.25, 38.5, 27.25], h2: [-21.75, -55, 41, 29.25], h3: [-21.75, -53.25, 43.25, 28.75], h4: [-20.5, -57.75, 40.75, 29], h5: [-19, -50.5, 38.25, 35.5], h6: [-27.5, -53.25, 55, 36.25], h7: [-21.75, -51, 42.75, 39.75], h8: [-21.75, -53, 43.25, 34.25] };
+const HAIR_POS = { h1: [-19.5, -54.25, 38.5, 27.25], h2: [-21.75, -55, 41, 29.25], h3: [-21.75, -53.25, 43.25, 28.75], h4: [-20.5, -57.75, 40.75, 29], h5: [-19, -50.5, 38.25, 35.5], h6: [-27.5, -53.25, 55, 36.25], h7: [-21.75, -51, 42.75, 39.75], h8: [-21.75, -53, 43.25, 34.25],
+  // 2026-12-24 스킨샵 헤어 11종 (hair-shop.py가 찍어 준 값)
+  p1: [-17.44, -57.47, 35.16, 30.7], p2: [-18.42, -52.72, 36.84, 25.95], p3: [-17.44, -56.07, 43.53, 32.65], p4: [-27.07, -52.44, 54.14, 33.49], p5: [-22.52, -57.8, 44.89, 37.55], p6: [-19.95, -52.86, 39.91, 34.6], p7: [-17.02, -57.6, 34.05, 31.26], p8: [-19.69, -56.25, 37.55, 29.93], p9: [-19.95, -53, 39.91, 44.37], p10: [-7.26, -58.02, 14.23, 21.49], p11: [-21.11, -54.13, 41.79, 27.95] };
 const HAIR_TINT = new Map();
 function hairTint(id, col) {
   const k = id + col; let cv = HAIR_TINT.get(k); if (cv) return cv;
-  const im = ART['hair-' + id.slice(1)]; if (!im) return null;
+  const im = ART['hair-' + (id[0] === 'p' ? id : id.slice(1))]; if (!im) return null;
   cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height; const g = cv.getContext('2d');
   g.drawImage(im, 0, 0); g.globalCompositeOperation = 'multiply'; g.fillStyle = col; g.fillRect(0, 0, cv.width, cv.height);
   g.globalCompositeOperation = 'destination-in'; g.drawImage(im, 0, 0);
+  if (id[0] === 'p') cv.fine = 1;   // 뾰족한 머리 끝 테두리 매끈하게
   HAIR_TINT.set(k, cv); return cv;
 }
 // 2026-11-26 🕶️ 악세사리: 안경은 눈 높이(hy + 16)에, 수염은 입 둘레에. 수염 그림은 흰색 → 헤어 색을 곱해 씀
@@ -6140,7 +6143,7 @@ const ART = {};
 const MON_MO = { cknight: { atk: [.473, 0], dead: [.554, 0] }, gdrone: { atk: [.345, 0], dead: [.497, 0] }, cdoll: { atk: [.458, 0], dead: [.488, 0] }, clord: { atk: [.502, 0], dead: [.467, 0] }, grimoire: { atk: [.514, 0], dead: [.499, 0] }, inkm: { atk: [.528, 0], dead: [.548, 0] }, pgolem: { atk: [.48, 0], dead: [.476, 0] }, keeper: { atk: [.502, 0, .75, .85], dead: [.468, 0] } /* 2026-11-24 사용자: 금서의 관리자 공격 모션이 너무 커서 크기 ×.85 · 가로는 ×.75 (셋째 · 넷째 값 = 가로 · 세로 배율) */, flizard: { atk: [.499, 0], dead: [.502, 0] }, lslime: { atk: [.568, 0], dead: [.508, 0] }, vscorp: { atk: [.495, 0], dead: [.537, 0] }, lgiant: { atk: [.515, -1], dead: [.486, 0] },
   swolf: { atk: [.501, 0], dead: [.51, 0] }, fspider: { atk: [.499, 0], dead: [.509, 0] }, ispirit: { atk: [.497, 0], dead: [.47, 0] }, troll: { atk: [.562, 0], dead: [.513, 0] } };   // 2026-11-22 설원 (발 자리 = 눈 가운데가 기본 그림과 같은 곳)
 const MON_IMG = ['cknight', 'gdrone', 'cdoll', 'clord', 'grimoire', 'inkm', 'pgolem', 'keeper', 'ggoblin', 'gspider', 'ggolem', 'mimic', 'rat', 'hen', 'boar', 'wolf', 'shroom', 'vine', 'eagle', 'turtle', 'golem', 'drone', 'guard', 'fixbot', 'kingboar', 'bear', 'lord', 'boss', 'bat', 'spider', 'ogolem', 'mole', 'snake', 'croc', 'slime', 'cobra', 'flizard', 'lslime', 'vscorp', 'lgiant', 'swolf', 'fspider', 'ispirit', 'troll'];   // 2026-11-20 사용자 몬스터 그림 (mon-art.py), 2026-11-22 화산·설원
-const ART_N = [...['idle', 'sit', 'jump', 'sad', 'sleepy', 'sleep'].map(k => 'pet-chi-' + k), 'sauna-hat', ...ACCS.map(a => 'ac-' + a.id), 'sign', 'sign-smallforest', 'sign-rockvalley', 'ferry-v', 'ferry-h', 'sign-seamouth', 'sign-sunfarm', 'lantern', 'mw-head', 'd-head', 'og-head', 'lk-head', 'fx-lich', ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'lc-' + n), ...FIELDS.map(f => 'hbg-' + f.id), ...MON_IMG.map(k => 'mon-' + k), ...Object.keys(MON_MO).flatMap(k => ['atk', 'dead'].map(m => `mon-${k}-${m}`)), 'fx-dragon', 'fx-ogre', 'fx-fishking', 'fx-farmking', 'fx-magic', 'fx-huntking', 'fx-cyber', 'fx-bingom', 'fx-maid', 'fx-paladin', 'b-farmrank', 'b-suggest', 'b-beginner', 'b-tips', 'b-aquarium', 'aq-front', 'aq-water', 'aq-surf', 'b-croprank', 'b-cafeboard', 'b-auction', 'b-workshop', 'b-jeweler', 'b-restaurant', 'b-sauna', 'b-petshop', 'b-minigame', 'b-mwmirror', 'fx-mirror', ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'mws-' + n), 'b-crystal', 'b-dex', 'bench', 'soon-sign', 'b-tower', 'b-kfr', 'dportal', 'dportal-hole', 'b-gacha', 'b-cafe', 'b-skin', 'b-hall', 'b-smith', 'b-fishshop', 'b-fishrank', 'b-lumber', 'b-quarry', 'b-farmshed', 'farm', 'fountain', 'fountain-water', ...[1, 2, 3, 4, 5, 6, 7, 8].map(i => 'hair-' + i),
+const ART_N = [...['idle', 'sit', 'jump', 'sad', 'sleepy', 'sleep'].map(k => 'pet-chi-' + k), 'sauna-hat', ...HAIR_SHOP.map(h => 'hair-' + h.id), ...ACCS.map(a => 'ac-' + a.id), 'sign', 'sign-smallforest', 'sign-rockvalley', 'ferry-v', 'ferry-h', 'sign-seamouth', 'sign-sunfarm', 'lantern', 'mw-head', 'd-head', 'og-head', 'lk-head', 'fx-lich', ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'lc-' + n), ...FIELDS.map(f => 'hbg-' + f.id), ...MON_IMG.map(k => 'mon-' + k), ...Object.keys(MON_MO).flatMap(k => ['atk', 'dead'].map(m => `mon-${k}-${m}`)), 'fx-dragon', 'fx-ogre', 'fx-fishking', 'fx-farmking', 'fx-magic', 'fx-huntking', 'fx-cyber', 'fx-bingom', 'fx-maid', 'fx-paladin', 'b-farmrank', 'b-suggest', 'b-beginner', 'b-tips', 'b-aquarium', 'aq-front', 'aq-water', 'aq-surf', 'b-croprank', 'b-cafeboard', 'b-auction', 'b-workshop', 'b-jeweler', 'b-restaurant', 'b-sauna', 'b-petshop', 'b-minigame', 'b-mwmirror', 'fx-mirror', ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'mws-' + n), 'b-crystal', 'b-dex', 'bench', 'soon-sign', 'b-tower', 'b-kfr', 'dportal', 'dportal-hole', 'b-gacha', 'b-cafe', 'b-skin', 'b-hall', 'b-smith', 'b-fishshop', 'b-fishrank', 'b-lumber', 'b-quarry', 'b-farmshed', 'farm', 'fountain', 'fountain-water', ...[1, 2, 3, 4, 5, 6, 7, 8].map(i => 'hair-' + i),
   ...[1, 2, 3, 4, 5].map(i => 'tree-' + i), ...[1, 2, 3, 4, 5, 6, 7, 8].flatMap(i => ['house-' + i, 'house-' + i + '-roof']),
   'rd-hat', 'rd-suit', 'rd-sword', 'rd-bow', 'rd-staff', 'portal', 'portal-hole',
   ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'og-' + n), ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'snt-' + n), ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'wt-' + n), ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'jk-' + n), ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'jq-' + n), ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'jg-' + n), ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'js-' + n), ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'ow-' + n), ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'cj-' + n), ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'mc-' + n), ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'ch-' + n), ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'wd-' + n), ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].flatMap(n => ['ek-' + n, 'mg-' + n, 'fk-' + n, 'mk-' + n, 'wk-' + n, 'fa-' + n, 'cy-' + n, 'hk-' + n, 'bm-' + n, 'md-' + n]), ...['paladin', 'wildhunter', 'warlock'].map(j => 'emb-' + j), 'pal-sword', 'pal-circle', 'pal-circle2', 'wl-circle', 'wl-hand', 'wl-seal', 'wl-magic', ...[1, 2, 3, 4, 5].flatMap(i => ['wh-wolf' + i, 'wh-atk' + i, 'wh-howl' + i]), 'wh-threat', 'wh-zone', ...['hat', 'suit', 'eyes', 'sword'].map(n => 'pl-' + n), ...['hat', 'suit', 'eyes', 'staff'].map(n => 'wls-' + n), 'fx-warlock', 'fx-wildhunter', 'fx-wind', 'fx-cheetah', 'fx-mecha', 'fx-winter', 'fx-santa', ...['hat', 'suit', 'eyes', 'bow'].map(n => 'whs-' + n), ...[['jw', 'sword'], ['ja', 'bow'], ['jm', 'staff']].flatMap(([p, w]) => ['hat', 'suit', 'eyes', w].map(n => p + '-' + n)), 'b-hrest', 'b-huntrank', 'b-woodrank', 'b-minerank', 'fx-lumberking', 'b-jobc', 'b-event', 'b-dungeon', 'b-guild', 'dungeon-hole', 'bingocoin', 'bingo-badge', ...['sword', 'bow', 'staff'].flatMap(w => [7, 8, 9].map(n => `w-${w}-${n}`)), ...['hat', 'armor', 'shoeL', 'shoeR'].flatMap(w => [7, 8, 9].map(n => `a-${w}-${n}`))];
@@ -6260,12 +6263,12 @@ function silOf(im, fresh) {
   return c;
 }
 // 2026-11-20 테두리는 크기별로 한 번 만들어 두고 한 번에 그림 (예전엔 매 장면 16번씩 그렸음). 보스처럼 매번 바뀌는 그림(fresh)은 휴대폰에서 8방향만
-const OUTL = new Map(), OUTL_R = () => (innerWidth <= 760 ? 2 : 2.6), RING8 = RING.filter((_, i) => i % 2 === 0);
+const OUTL = new Map(), OUTL_R = () => (innerWidth <= 760 ? 2 : 2.6), RING8 = RING.filter((_, i) => i % 2 === 0), RING48 = Array.from({ length: 48 }, (_, i) => [Math.cos(i * Math.PI / 24), Math.sin(i * Math.PI / 24)]);   // 2026-12-24 RING48: 끝이 뾰족한 그림(im.fine)은 촘촘히 찍어야 테두리가 톱니처럼 안 보임
 function outlineOf(im, w, h, O, RR) {   // RR = 그리는 판의 배율 (2026-11-22 큰 보스는 판을 크게 그려서, 테두리도 그 해상도로 안 만들면 흐리고 지저분했음)
   let m = OUTL.get(im); if (!m) { m = new Map(); OUTL.set(im, m); }
   const R = Math.max(OUTL_R(), RR || 0), key = `${Math.round(w * 2)}:${Math.round(h * 2)}:${O}:${R}`; let c = m.get(key); if (c) return c;
   const s = silOf(im); c = document.createElement('canvas'); c.width = Math.ceil((w + O * 2 + 2) * R); c.height = Math.ceil((h + O * 2 + 2) * R);
-  const q = c.getContext('2d'); q.scale(c.width / (w + O * 2 + 2), c.height / (h + O * 2 + 2)); for (const [a, b] of RING) q.drawImage(s, O + 1 + a * O, O + 1 + b * O, w, h);   /* 2026-11-30 판 크기를 올림한 만큼 정확히 (예전엔 R배로 그려 외곽선이 오른쪽 · 아래로 최대 1px 어긋남) */
+  const q = c.getContext('2d'); q.scale(c.width / (w + O * 2 + 2), c.height / (h + O * 2 + 2)); for (const [a, b] of im.fine ? RING48 : RING) q.drawImage(s, O + 1 + a * O, O + 1 + b * O, w, h);   /* 2026-11-30 판 크기를 올림한 만큼 정확히 (예전엔 R배로 그려 외곽선이 오른쪽 · 아래로 최대 1px 어긋남) */
   if (m.size > 24) m.delete(m.keys().next().value);   // 같은 그림을 여러 크기로 (물고기 자랑 등) 그려도 너무 쌓이지 않게
   m.set(key, c); return c;
 }
@@ -21029,6 +21032,7 @@ function skinTile(cv, look, mode) {
     const k = look.aura; if (!k || !RAID_FX[k]) { g.strokeStyle = '#9aa5b4'; g.lineWidth = 3; g.beginPath(); g.arc(w / 2, h / 2, w * .26, 0, 6.283); g.moveTo(w / 2 - w * .18, h / 2 + h * .18); g.lineTo(w / 2 + w * .18, h / 2 - h * .18); g.stroke(); return; }
     const s = w / (128 * (RAID_FX[k].s || 1) * 1.45); g.translate(w / 2, h * .9); g.scale(s, s); setAura(g, k, 1.2); return;
   }
+  if (mode === 'hair') { const sc = Math.min(w / 58, h / 62); drawChar(g, w / 2, h * .06 + 59 * sc, { equip: {}, cls: '', ...look, moving: false, still: true }, 0, sc); return; }   // 2026-12-24 헤어: 양갈래 · 긴 머리까지 다 보이게
   if (mode === 'acc') { const sc = look.acc?.b === 'b8' ? Math.min(w / 57, h / 56) : w / 40; drawChar(g, w / 2, h * .06 + 45 * sc, { equip: {}, cls: '', ...look, moving: false, still: true }, 0, sc); return; }   // 2026-11-26 악세사리: 얼굴 · 수염이 보이게
   const sc = mode === 'eye' ? w / 30 : mode === 'weapon' || mode === 'suit' ? w / 62 : w / 40, fy = mode === 'eye' ? h * .3 + 32 * sc : mode === 'weapon' || mode === 'suit' ? h * .8 : h * .5 + 38 * sc;
   drawChar(g, w / 2 - (mode === 'weapon' ? 7 * sc : 0), fy, { equip: {}, cls: '', ...look, moving: false, still: true }, 0, sc);
@@ -21065,9 +21069,9 @@ function renderSkins() {
 }
 // 화살표로 고르기 (얼굴 색 · 옷 색 · 헤어스타일 · 헤어 색)
 const ARROWS = [];
-function arrowPick(el, label, list, key, show, after) {
-  const draw = () => { if (key === 'hair') me.hair = hairId(me.hair); const i = Math.max(0, list.indexOf(me[key])); el.innerHTML = `<b>${label}</b><button type="button" data-d="-1" aria-label="${label} 이전">◀</button><span class="aval">${show(list[i])}<small>${i + 1}/${list.length}</small></span><button type="button" data-d="1" aria-label="${label} 다음">▶</button>`; };
-  el.onclick = e => { const d = +e.target.closest?.('[data-d]')?.dataset.d; if (!d) return; const i = Math.max(0, list.indexOf(me[key])); me[key] = list[(i + d + list.length) % list.length]; draw(); after(); };
+function arrowPick(el, label, list0, key, show, after) { const L = typeof list0 === 'function' ? list0 : () => list0;
+  const draw = () => { const list = L(); if (key === 'hair') me.hair = hairId(me.hair); const i = Math.max(0, list.indexOf(me[key])); el.innerHTML = `<b>${label}</b><button type="button" data-d="-1" aria-label="${label} 이전">◀</button><span class="aval">${show(list[i])}<small>${i + 1}/${list.length}</small></span><button type="button" data-d="1" aria-label="${label} 다음">▶</button>`; };
+  el.onclick = e => { const d = +e.target.closest?.('[data-d]')?.dataset.d; if (!d) return; const list = L(), i = Math.max(0, list.indexOf(me[key])); me[key] = list[(i + d + list.length) % list.length]; draw(); after(); };
   ARROWS.push(draw); draw();
 }
 // 이름표 배경색 고르기 (2026-11-20): 첫 칸 = 기본
@@ -21146,7 +21150,7 @@ async function skpUse(i) {
   const l = skpOf().s[i]?.l; if (!l) return;
   const own = k => me.hats.includes(k), miss = [];   // 지금 가지고 있지 않은 스킨은 빼고 바꿈
   me.face = FACES.includes(l.face) ? l.face : me.face; me.body = BODIES.includes(l.body) ? l.body : me.body;
-  if (HAIRS.some(h => h.id === l.hair)) me.hair = l.hair; if (HAIR_COLORS.includes(l.hairC)) me.hairC = l.hairC; me.hatHair = l.hatHair !== false;
+  if (hairOk(me.hats, l.hair)) me.hair = l.hair; if (HAIR_COLORS.includes(l.hairC)) me.hairC = l.hairC; me.hatHair = l.hatHair !== false;
   if (!l.hat || l.hat === 'none' || own(l.hat)) me.hat = l.hat || 'none'; else miss.push('모자');
   if (!l.eyes || l.eyes === 'dot' || own('eye:' + l.eyes)) me.eyes = l.eyes || 'dot'; else miss.push('눈');
   if (!l.suit || own('suit:' + l.suit)) me.suit = l.suit || ''; else miss.push('의상');
@@ -21200,7 +21204,7 @@ function swatches(el, list, key, after) {
 }
 // 헤어스타일 버튼 (무료, 누르면 바로 바뀜)
 function hairPicker(el, after) {
-  el.innerHTML = HAIRS.map(h => `<button type="button" data-hr="${h.id}" aria-pressed="${hairId(me.hair) === h.id}">${h.n}</button>`).join('');
+  el.innerHTML = HAIRS_FREE.map(h => `<button type="button" data-hr="${h.id}" aria-pressed="${hairId(me.hair) === h.id}">${h.n}</button>`).join('');
   el.onclick = e => { const id = e.target.closest?.('[data-hr]')?.dataset.hr; if (!id) return; me.hair = id; el.querySelectorAll('[data-hr]').forEach(b => b.setAttribute('aria-pressed', b.dataset.hr === id)); after(); };
 }
 // 스킬 탭: 직업별 6종 (가진 것은 레벨·다음 레벨까지 장 수, 없는 것은 흐리게)
@@ -21681,7 +21685,7 @@ function skPart(key) {
   const look = async () => { syncMe(); saveLook(); lookChanged(); };
   if (key === 'face') return { n: '얼굴 색', i: '🙂', cur: me.face, opts: () => FACES.map((c, i) => ({ id: c, n: `${i + 1}번`, art: skImg(skinArt('face', c)) })), pick: id => { me.face = id; return look(); } };
   if (key === 'body') return { n: '옷 색', i: '👕', cur: me.body, opts: () => BODIES.map((c, i) => ({ id: c, n: `${i + 1}번`, art: skImg(skinArt('body', c)) })), pick: id => { me.body = id; return look(); } };
-  if (key === 'hair') return { n: '헤어스타일', i: '💇', cur: hairId(me.hair), opts: () => HAIRS.map(h => ({ id: h.id, n: skNoEmo(h.n), art: h.id === 'none' ? skNone('민머리') : skImg(skinArt('hair', h.id), '💇') })), pick: id => { me.hair = id; return look(); } };
+  if (key === 'hair') return { n: '헤어스타일', i: '💇', cur: hairId(me.hair), opts: () => HAIRS.filter(h => hairOk(me.hats, h.id)).map(h => ({ id: h.id, n: skNoEmo(h.n), art: h.id === 'none' ? skNone('민머리') : skImg(skinArt('hair', h.id), '💇') })), pick: id => { me.hair = id; return look(); } };
   if (key === 'hairC') { const hs = hairId(me.hair) === 'none' ? 'short' : hairId(me.hair); return { n: '헤어 색', i: '🎨', cur: me.hairC, opts: () => HAIR_COLORS.map((c, i) => ({ id: c, n: `${i + 1}번`, art: skImg(skinArt('hair', hs, { c })), sw: c })), pick: id => { me.hairC = id; return look(); } }; }
   if (key === 'hat') return { n: '모자', i: '🎩', cur: me.hat && me.hat !== '' ? me.hat : 'none', opts: hats, pick: id => { me.hat = id; return look(); }, extra: `<label class="skn-chk"><input type="checkbox" data-skhh${me.hatHair !== false ? ' checked' : ''}> 모자를 써도 헤어 보이기</label>` };
   if (key === 'eye') return { n: '눈', i: '👀', cur: me.eyes || 'dot', opts: () => EYE_SKINS.filter(e => e.id === 'dot' || own('eye:' + e.id)).map(e => ({ id: e.id, n: skNoEmo(e.n), art: skImg(skinArt('eye', e.id), '👀') })), pick: id => { me.eyes = id; return look(); } };
@@ -24672,7 +24676,7 @@ function enterTown(first) {
     if (!ARROWS.length) {
       const chip = c => `<i style="background:${c}"></i>`, look = () => { syncMe(); saveLook(); };
       arrowPick($('#faceSw2'), '얼굴 색', FACES, 'face', chip, look); arrowPick($('#bodySw2'), '옷 색', BODIES, 'body', chip, look);
-      arrowPick($('#hairList2'), '헤어스타일', HAIRS.map(h => h.id), 'hair', id => `<span>${HAIRS.find(h => h.id === id)?.n || ''}</span>`, look);
+      arrowPick($('#hairList2'), '헤어스타일', () => HAIRS.filter(h => hairOk(me.hats, h.id)).map(h => h.id), 'hair', id => `<span>${HAIRS.find(h => h.id === id)?.n || ''}</span>`, look);
       arrowPick($('#hairSw2'), '헤어 색', HAIR_COLORS, 'hairC', chip, look);
     }
     cam = { x: me.x, y: me.y };
@@ -26861,13 +26865,15 @@ function skinShop(b, keep) {
   const WT = [['sword', '검'], ['bow', '활'], ['staff', '지팡이']], rsets = [['rdragon', '🐉 레드 드래곤'], ['ogre', '👹 오우거'], ['lich', '☠️ 서리 해골 군주']];
   const rItem = k => k.startsWith('eye:') ? EYE_SKINS.find(e => 'eye:' + e.id === k) : k.startsWith('suit:') ? SUITS.find(s => 'suit:' + s.id === k) : k.startsWith('wsk:') ? WSKINS.find(w => wskKey(w) === k) : HATS.find(h => h.id === k);
   const worn = k => { const [a, b, c2] = k.split(':'); return a === 'eye' ? me.eyes === b : a === 'suit' ? me.suit === b : a === 'wsk' ? me.wsk?.[b] === c2 : me.hat === k; };
-  const tab = btab('skin', 'hat', ['hat', 'eye', 'suit', 'wsk', 'acc', 'raid', ...(LIFE2.skins ? ['life'] : [])]);
+  const tab = btab('skin', 'hat', ['hat', 'eye', 'suit', 'wsk', 'hair', 'acc', 'raid', ...(LIFE2.skins ? ['life'] : [])]);
   const grid = (id, cls, html) => `<div class="skgrid shop${cls}"${id ? ` id="${id}"` : ''}>${html}</div>`;
   const body = {
     hat: () => grid('shopHats', '', hats.map(h => tile('hat:' + h.id, h.n, me.hats.includes(h.id), me.hat === h.id, h.price, h.fx)).join('')) + '<p class="muted">모자 스킨을 안 쓰면 장착한 머리 장비가 보여요.</p>',
     eye: () => grid('shopEyes', '', eyes.map(e => tile('eye:' + e.id, e.n, me.hats.includes('eye:' + e.id), me.eyes === e.id, e.price, e.fx)).join('')),
     suit: () => grid('shopSuits', '', suits.map(x => tile('suit:' + x.id, x.n, me.hats.includes('suit:' + x.id), me.suit === x.id, x.price, x.fx)).join('')),
     wsk: () => WT.map(([t, tn]) => `<div class="bs-sec">${tn}</div>${grid('', ' shopW', WSKINS.filter(w => w.t === t && !w.raid && !w.fk).sort(byP).map(w => tile(wskKey(w), w.n, me.hats.includes(wskKey(w)), me.wsk?.[t] === w.id, w.price, w.fx)).join(''))}`).join(''),
+    hair: () => { const nx = hairCost(me.hats), left = HAIR_SHOP.some(h => !me.hats.includes('hair:' + h.id));   /* 2026-12-24 사용자: 헤어스타일 (악세사리처럼 살수록 두 배) */
+      return `<p class="muted">${left ? `💸 값은 <b>살수록 두 배</b>로 올라요. 다음에 살 값: <b>${goldTxt(nx)}</b><br>` : ''}🎨 헤어 색은 가방 → 스킨에서 바꿔요.</p>` + grid('shopHair', '', HAIR_SHOP.map(h => tile('hair:' + h.id, '💇 ' + h.n, me.hats.includes('hair:' + h.id), me.hair === h.id, nx, {})).join('')); },
     acc: () => { const ac = LIFE()?.acc || {}, nx = accCost(me.hats), at = t2 => ACCS.filter(a => a.t === t2).map(a => tile('acc:' + a.id, a.n, me.hats.includes('acc:' + a.id), ac[a.t] === a.id, nx, a.fx)).join('');   /* 2026-11-26 사용자: 악세사리 (안경 · 수염) */
       return `<p class="muted">안경 하나와 수염 하나를 <b>같이</b> 낄 수 있어요. 가지고만 있어도 각각 공격력/마력 +0.5%.<br>💸 값은 <b>살수록 두 배</b>로 올라요 (2만 → 4만 → 8만 …). 다음에 살 값: <b>${goldTxt(nx)}</b></p>` + `<div class="bs-sec">🕶️ 안경</div>${grid('shopAcc', '', at('g'))}<div class="bs-sec">🧔 수염</div>${grid('shopAcc2', '', at('b'))}`; },
     life: () => { const ach = lskAchList(me), WH = { fish: '🎣 낚시 성공', wood: '🪓 벌목', mine: '⛏️ 채광', farm: '🌾 수확한 두둑', hunt: '⚔️ 사냥 전리품 기회(3분)' };
@@ -26885,7 +26891,7 @@ function skinShop(b, keep) {
     raid: () => `<p class="muted">레이드에서만 얻어요. 같은 스킨을 또 얻으면 <b>레벨이 올라 효과가 세져요</b> (레벨마다 +${RSK.step * 100}%).</p>` + rsets.map(([set, title]) => `<div class="bs-sec">${title}</div>` + grid('shopRaid', ' raid', raidSet(set).map(k => { const it = rItem(k), n = rskCount(me, k), lv = rskLv(n), need = rskNeed(lv);
       return tile('raid|' + k, it.n, !!n, worn(k), 0, rskFx(it.fx, Math.max(1, lv))).replace(/<\/button>$/, `<b class="rlv">${n ? `Lv.${lv}${need ? ` · ${n}/${need}` : ' · 최고'}` : '🔒 미보유'}</b></button>`); }).join(''))).join(''),
   }[tab]();
-  bsOpen(b, { tag: '꾸미기 · 가지고만 있어도 보유 효과', wal: ['gold'], tabs: [['hat', '🎩 모자'], ['eye', '👀 눈'], ['suit', '👔 의상'], ['wsk', '⚔️ 무기'], ['acc', '🕶️ 악세사리'], ['raid', '🐉 레이드'], ...(LIFE2.skins ? [['life', '🎣 생활 도구']] : [])], tab,
+  bsOpen(b, { tag: '꾸미기 · 가지고만 있어도 보유 효과', wal: ['gold'], tabs: [['hat', '🎩 모자'], ['eye', '👀 눈'], ['suit', '👔 의상'], ['wsk', '⚔️ 무기'], ['hair', '💇 헤어'], ['acc', '🕶️ 악세사리'], ['raid', '🐉 레이드'], ...(LIFE2.skins ? [['life', '🎣 생활 도구']] : [])], tab,
     body: `<p class="skfxsum">${(n => n ? `<span>✨ 지금 보유 효과 <b>${n}가지</b></span><button type="button" class="btn skinFxMore">자세히 보기</button>` : '<span>✨ 지금 보유 효과: 없음</span>')((fxText(skinFx(me)) || '').split(' · ').filter(Boolean).length)}</p>${body}`,   /* 2026-11-24 사용자: 스킨샵도 난잡 → 한 줄 + 자세히 보기 */
     ready: el => {
     requestAnimationFrame(() => {
@@ -26894,6 +26900,7 @@ function skinShop(b, keep) {
       el.querySelectorAll('.shopW [data-x]').forEach(t => { const [, a, b2] = t.dataset.x.split(':'); skinTile(t.querySelector('canvas'), wskLook(look, a, b2), 'weapon'); });
       el.querySelectorAll('#shopRaid [data-x]').forEach(t => { const k = t.dataset.x.slice(5), [a, b2, c2] = k.split(':'); skinTile(t.querySelector('canvas'), a === 'eye' ? { ...look, eyes: b2 } : a === 'suit' ? { ...look, suit: b2 } : a === 'wsk' ? wskLook(look, b2, c2) : { ...look, hat: k }, a === 'eye' ? 'eye' : a === 'wsk' ? 'weapon' : a === 'suit' ? 'suit' : undefined); });
       el.querySelectorAll('#shopEyes [data-x]').forEach(t => skinTile(t.querySelector('canvas'), { ...look, eyes: t.dataset.x.slice(4) }, 'eye'));
+      el.querySelectorAll('#shopHair [data-x]').forEach(t => skinTile(t.querySelector('canvas'), { ...look, hair: t.dataset.x.slice(5) }, 'hair'));
       el.querySelectorAll('#shopAcc [data-x], #shopAcc2 [data-x]').forEach(t => { const id = t.dataset.x.slice(4); skinTile(t.querySelector('canvas'), { ...look, hairC: me.hairC, acc: { [id[0]]: id, c: LIFE()?.acc?.c } }, 'acc'); });
     });
     } },
@@ -26905,6 +26912,7 @@ function skinShop(b, keep) {
         S_LM = S_LM === set ? '' : set; return reopen?.(); }
       if (x.startsWith('lmget:')) { const [, set, part] = x.split(':'); const j = await act('/api/lskin/mission', { set, part }); S_LM = ''; if (j) keepScroll(reopen); return; }
       if (x.startsWith('accc:')) { const j = await act('/api/acc/wear', { t: 'c', id: x.slice(5) }); if (j) { lookChanged(); skinShop(b, true); } return; }   // 2026-11-26 수염 색
+      if (x.startsWith('hair:')) return hairTap(b, x.slice(5));   // 2026-12-24 헤어
       if (x.startsWith('acc:')) return accTap(b, x.slice(4));   // 2026-11-26 악세사리
       const raid = x.startsWith('raid|'); if (raid) x = x.slice(5);
       let [a, id, id2] = x.split(':'); if (id == null) { id = a; a = 'hat'; }   // 레이드 모자는 'hat:' 없이 옴
@@ -26950,6 +26958,15 @@ async function accTap(b, id) {
 💸 악세사리는 살수록 값이 두 배로 올라요 (다음은 ${goldTxt(cost * 2)})`, { title: '🕶️ 악세사리 사기', ok: '사고 바로 끼기' }))) return;
     const j = await act('/api/acc/buy', { id }); if (!j) return; logAct(`${a.n} 구입 −${cost}`); toast(`${a.n} 샀어요!`); emote(me, '😎'); }
   else { const j = await act('/api/acc/wear', { t: a.t, id: on ? '' : id }); if (!j) return; toast(on ? `${a.n} 벗었어요` : `${a.n} 꼈어요`); }
+  lookChanged(); skinShop(b, true);
+}
+// 2026-12-24 헤어 누르기: 없으면 사기(확인) → 바로 씀, 있으면 쓰기 / 민머리로
+async function hairTap(b, id) {
+  const h = HAIR_SHOP.find(x => x.id === id); if (!h) return; const own = me.hats.includes('hair:' + id), on = me.hair === id;
+  if (!own) { const cost = hairCost(me.hats); if (me.gold < cost) return toast(`골드가 모자라요 (${goldTxt(cost)})`);
+    if (!(await ask(`${h.n}\n\n값: ${goldTxt(cost)}\n\n💸 헤어는 살수록 값이 두 배로 올라요 (다음은 ${goldTxt(cost * 2)})`, { title: '💇 헤어 사기', ok: '사고 바로 쓰기' }))) return;
+    const j = await act('/api/hair/buy', { id }); if (!j) return; me.hair = id; logAct(`💇 ${h.n} 구입 −${cost}`); toast(`💇 ${h.n} 샀어요!${me.hat && me.hat !== 'none' && me.hatHair === false ? ' (모자를 쓰면 헤어가 숨겨져 있어요)' : ''}`); emote(me, '😎'); }
+  else { me.hair = on ? 'none' : id; syncMe(); saveLook(); toast(on ? '민머리로 바꿨어요' : `💇 ${h.n}(으)로 바꿨어요`); }
   lookChanged(); skinShop(b, true);
 }
 // 스킨 미리보기 창: 지금 내 모습 ↔ 그 스킨을 쓴(벗은) 모습을 나란히, 좌우로 돌아보며 움직임. 여기서 사기 · 쓰기 · 벗기

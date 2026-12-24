@@ -7,7 +7,7 @@
 import { BOT_STYLE } from './bot-style.js';
 import { LINES_G, GAMER_TAIL, gamerize } from './bot-gamer.js';   // 2026-12-05 사람 게이머 말투
 import { FIELDS, POTS, GACHA, PULL_NS, gachaCostN, gachaCap, skCostN, skAllMax, itemPower, SLOTS, ENH_COST, ENH_MAX, enhNeed, wishCost, wishReadyAt,
-  HATS, EYE_SKINS, SUITS, WSKINS, HAIRS, HAIR_COLORS, TAG_COLORS, RAID, RAID_BOSS, derive, LV_CAP, itemName, guideProg, T, BADGES, hasBadge, CLASSES, AURA_SETS, auraOk, JOBS, JOB_OPEN, JOB_SK, jobOf, jobOfCls, jobReady, jobHad, jobPickCost, jobSkOk, jobKills, JOB_REQ, FISH_SHOP, HOES, FERTS, INCENSE, GEAR_LV } from '../../assets/js/game-rules.js';
+  HATS, EYE_SKINS, SUITS, WSKINS, HAIRS_FREE, HAIR_COLORS, TAG_COLORS, RAID, RAID_BOSS, derive, LV_CAP, itemName, guideProg, T, BADGES, hasBadge, CLASSES, AURA_SETS, auraOk, JOBS, JOB_OPEN, JOB_SK, jobOf, jobOfCls, jobReady, jobHad, jobPickCost, jobSkOk, jobKills, JOB_REQ, FISH_SHOP, HOES, FERTS, INCENSE, GEAR_LV } from '../../assets/js/game-rules.js';
 import { TOOL_KIND, toolNext, LIFE_SK, lifeLv, LIFE2, MAT_BY, prepOfItem } from '../../assets/js/game-life.js';
 import { MK, mkSlots, mkStackOk, mkName } from '../../assets/js/game-market.js';   // 2026-12-14 경매장
 import { isFood, foodsOn, FOOD_SLOTS, LURES, lureOn } from '../../assets/js/game-rules.js';
@@ -325,7 +325,7 @@ async function guide(env, u, S, t) {
   const L = c.life || {}, fx = 56 * T, fy = 48 * T;
   switch (id) {
     case 'move': case 'bld': case 'warp': case 'auto': case 'hall': case 'dong': case 'dex': case 'wear': await mark(); break;
-    case 'look': await look(env, u, { hair: pick(HAIRS.filter(h => h.id !== 'none')).id, hairC: pick(HAIR_COLORS) }); await mark(); break;
+    case 'look': await look(env, u, { hair: pick(HAIRS_FREE.filter(h => h.id !== 'none')).id, hairC: pick(HAIR_COLORS) }); await mark(); break;
     case 'cls': await act(env, u, '/api/class', { cls: 'sword' }); await mark(); break;
     case 'hatBuy': await act(env, u, '/api/skin', { id: 'clear' }); break;
     case 'npcTake': for (let i = 0; i < 5; i++) { const r = await act(env, u, '/api/npc/take', { i }); if (!r.error) break; } break;
@@ -522,7 +522,7 @@ async function pickBest(env, u, c) {
 function slotOf(k) { if (k.startsWith('eye:')) return ['eyes', k.slice(4)]; if (k.startsWith('suit:')) return ['suit', k.slice(5)]; if (k.startsWith('wsk:')) { const [, t, id] = k.split(':'); return ['wsk', id, t]; } return ['hat', k]; }
 function lookOf(c) { return { hat: c.hat || 'none', eyes: c.eyes || 'dot', suit: c.suit || '', wsk: { ...(c.wsk || {}) }, hair: c.hair, hairC: c.hairC ?? c.hair_c, hatHair: c.hatHair !== false }; }
 async function wearKeys(env, u, c, keys) {
-  const L = lookOf(c); L.hatHair = true; if (!L.hair || L.hair === 'none') L.hair = pick(HAIRS.filter(h => h.id !== 'none')).id;   // 2026-12-05 대머리 안 되게
+  const L = lookOf(c); L.hatHair = true; if (!L.hair || L.hair === 'none') L.hair = pick(HAIRS_FREE.filter(h => h.id !== 'none')).id;   // 2026-12-05 대머리 안 되게
   for (const k of keys) { const [f, id, t] = slotOf(k); if (f === 'wsk') L.wsk[t] = id; else L[f] = id; }
   await look(env, u, L);
   const sets = Object.keys(AURA_SETS).filter(id => auraOk(c.hats || [], id)); if (sets.length) { const want = keys.map(k => slotOf(k)[1]).find(id => sets.includes(id)); if (want) await act(env, u, '/api/aura', { k: want }); }
@@ -551,7 +551,7 @@ async function dress(env, u, c, S) {
     if (sets.length && Math.random() < .6) await wearKeys(env, u, C.c, pick(sets.slice(0, 3))[1]);
     else {
       const hats = h.filter(x => !x.includes(':')), eyes = ['dot', ...h.filter(x => x.startsWith('eye:')).map(x => x.slice(4))], suits = ['', ...h.filter(x => x.startsWith('suit:')).map(x => x.slice(5))], wk = t => ['', ...h.filter(x => x.startsWith(`wsk:${t}:`)).map(x => x.split(':')[2])];
-      await look(env, u, { hat: pick(hats.length ? hats : ['none']), eyes: pick(eyes), suit: pick(suits), wsk: { sword: pick(wk('sword')), bow: pick(wk('bow')), staff: pick(wk('staff')) }, hair: pick(HAIRS.filter(h => h.id !== 'none')).id, hairC: pick(HAIR_COLORS), hatHair: true });   // 2026-12-05 '대머리' 소리 들어서 민머리 안 고르고 모자 써도 머리카락 보이게
+      await look(env, u, { hat: pick(hats.length ? hats : ['none']), eyes: pick(eyes), suit: pick(suits), wsk: { sword: pick(wk('sword')), bow: pick(wk('bow')), staff: pick(wk('staff')) }, hair: pick(HAIRS_FREE.filter(h => h.id !== 'none')).id, hairC: pick(HAIR_COLORS), hatHair: true });   // 2026-12-05 '대머리' 소리 들어서 민머리 안 고르고 모자 써도 머리카락 보이게
     }
   }
   if (Math.random() < .3) await act(env, u, '/api/tagc', { c: pick(TAG_COLORS) });

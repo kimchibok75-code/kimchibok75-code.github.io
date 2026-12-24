@@ -19,7 +19,13 @@ export const EYES = ['dot', 'happy', 'sleep', 'wow'];
 // 헤어: 예전 코드 그림 6종 + 2026-11-18 사용자 그림 8종(h1~h8). 둘 다 고를 수 있음
 export const HAIRS = [{ id: 'none', n: '민머리' }, { id: 'short', n: '짧은 머리' }, { id: 'side', n: '옆머리 대머리' }, { id: 'bowl', n: '바가지 머리' }, { id: 'spiky', n: '삐죽 머리' }, { id: 'long', n: '긴 머리' }, { id: 'pony', n: '묶은 머리' },
   { id: 'h1', n: '숏컷' }, { id: 'h2', n: '넘긴 앞머리' }, { id: 'h3', n: '가르마 머리' }, { id: 'h4', n: '뾰족 머리' },
-  { id: 'h5', n: '웨이브 단발' }, { id: 'h6', n: '양갈래' }, { id: 'h7', n: '옆 웨이브' }, { id: 'h8', n: '긴 단발' }];
+  { id: 'h5', n: '웨이브 단발' }, { id: 'h6', n: '양갈래' }, { id: 'h7', n: '옆 웨이브' }, { id: 'h8', n: '긴 단발' },
+  // 2026-12-24 사용자: 💇 스킨샵에서 파는 헤어 11종 (paid). 가진 것 = hats의 'hair:id', 값은 악세사리처럼 살수록 두 배 (2만 → 4만 …, 악세사리와는 따로 셈). 보유 효과 없음
+  ...[['p1', '스파이키'], ['p2', '바가지 컷'], ['p3', '포니테일'], ['p4', '풍성한 양갈래'], ['p5', '아프로'], ['p6', '일자 단발'], ['p7', '똥머리'], ['p8', '리젠트'], ['p9', '긴 생머리'], ['p10', '모히칸'], ['p11', '가르마 펌']].map(([id, n]) => ({ id, n, paid: 1 }))];
+export const HAIRS_FREE = HAIRS.filter(h => !h.paid), HAIR_SHOP = HAIRS.filter(h => h.paid);
+export const hairOwned = hats => (Array.isArray(hats) ? hats : []).filter(k => typeof k === 'string' && k.startsWith('hair:')).length;
+export const hairCost = hats => 20000 * 2 ** hairOwned(hats);   // 다음에 살 헤어 값
+export const hairOk = (hats, id) => { const h = HAIRS.find(x => x.id === (id || 'none')); return !!h && (!h.paid || (Array.isArray(hats) && hats.includes('hair:' + h.id))); };
 export const hairId = id => id || 'none';
 // 이름표 배경색 (2026-11-20): '' = 기본 (나는 주황, 다른 사람은 남색). 저장 life.tagc
 export const TAG_COLORS = ['', '#e8553a', '#d6336c', '#9c36b5', '#6c4fc2', '#3b5bdb', '#1c7ed6', '#0c8599', '#2b8a3e', '#5c940d', '#e67700', '#c2410c', '#8a5a32', '#495057', '#1f2a3a'];
@@ -1788,7 +1794,7 @@ export function npcList(blk) {
   const r = seeded('npc' + blk), names = [...NPC_NAMES], pick = a => a[Math.floor(r() * a.length)], out = [];
   for (let i = 0; i < NPC_N; i++) {
     const name = names.splice(Math.floor(r() * names.length), 1)[0];
-    out.push({ i, name, face: pick(FACES.slice(0, 8)),   /* 2026-11-26 사용자: 9번 · 10번 피부색(흰색 · 회색)은 주민에게 안 나옴 */ body: pick(BODIES), eyes: pick(['dot', 'dot', 'happy']), hair: pick(HAIRS.filter(h => h.id !== 'none')).id, hairC: pick(NPC_HAIR_COLORS), sp: Math.floor(r() * 1e6), tk: Math.floor(r() * 9) /* 예전 임무 9종 그대로 (난수 순서 유지) */, vr: r(), ar: r() });
+    out.push({ i, name, face: pick(FACES.slice(0, 8)),   /* 2026-11-26 사용자: 9번 · 10번 피부색(흰색 · 회색)은 주민에게 안 나옴 */ body: pick(BODIES), eyes: pick(['dot', 'dot', 'happy']), hair: pick(HAIRS_FREE.filter(h => h.id !== 'none')).id, hairC: pick(NPC_HAIR_COLORS), sp: Math.floor(r() * 1e6), tk: Math.floor(r() * 9) /* 예전 임무 9종 그대로 (난수 순서 유지) */, vr: r(), ar: r() });
   }
   for (const p of out) if (/할아버지|할머니/.test(p.name)) { p.hairC = '#eeeeee'; p.eyes = 'line'; }   // 2026-11-26 사용자: 할아버지 · 할머니는 흰머리 · 실눈
   const OLD = NPC_TASKS.filter(x => x.k !== 'kills' && x.k !== 'deliv'), used = new Set();

@@ -4,7 +4,7 @@
 // - 보스는 무조건 잡힘: 1초마다 최대 체력의 1/RAID.drain 만큼 저절로 깎임 + 참가자가 보낸 피해 (초당 피해로 막음)
 // - 보상은 끝난 뒤 각자 /api/raid/claim 으로 받음 (여기서는 누가 얼마나 때렸는지만 기억)
 import { DurableObject } from 'cloudflare:workers';
-import { RAID_HELP, AURA_SETS, NPC_NAMES, HATS, EYE_SKINS, SUITS, WSKINS, HAIRS, HAIR_COLORS, FACES, BODIES, JOBS, RAID, RAID_BOSS, isHourlyRaid, raidSkip, raidBossOf, raidPattern, raidAim, RAID_AIM, LICH, lichSkHp, lichSkPick, MIRROR } from '../../assets/js/game-rules.js';
+import { RAID_HELP, AURA_SETS, NPC_NAMES, HATS, EYE_SKINS, SUITS, WSKINS, HAIRS_FREE, HAIR_COLORS, FACES, BODIES, JOBS, RAID, RAID_BOSS, isHourlyRaid, raidSkip, raidBossOf, raidPattern, raidAim, RAID_AIM, LICH, lichSkHp, lichSkPick, MIRROR } from '../../assets/js/game-rules.js';
 
 const now = () => Date.now();
 const rnd = (a, b) => a + Math.random() * (b - a), pick = L => L[Math.floor(Math.random() * L.length)];
@@ -45,7 +45,7 @@ function helperMakeOld(i, used, list, dps, lv) {
   const sets = Object.keys(AURA_SETS).filter(s => !JOB_SETS[s] || s === job), set = pick(sets), has = (L, k = 'id') => L.some(o => o[k] === set);
   const src = pick(list)?.look || {}, names = NPC_NAMES.filter(n => !used.has(n)), n = pick(names.length ? names : NPC_NAMES); used.add(n);
   const look = { lv, title: '', badge: '', tagc: '', aura: set, face: pick(FACES.slice(0, 4)), body: pick(BODIES), eyes: 'dot', hat: has(HATS) ? set : 'none',
-    hair: pick(HAIRS.filter(h => h.id !== 'none')).id, hairC: pick(HAIR_COLORS), hatHair: true, suit: has(SUITS) ? set : '', wsk: WSKINS.some(o => o.t === cls && o.id === set) ? { [cls]: set } : {}, cls, enh: src.enh || {}, equip: src.equip || {}, job, npc: 1 };
+    hair: pick(HAIRS_FREE.filter(h => h.id !== 'none')).id, hairC: pick(HAIR_COLORS), hatHair: true, suit: has(SUITS) ? set : '', wsk: WSKINS.some(o => o.t === cls && o.id === set) ? { [cls]: set } : {}, cls, enh: src.enh || {}, equip: src.equip || {}, job, npc: 1 };
   if (/할아버지|할머니/.test(n)) { look.hairC = '#eeeeee'; look.eyes = 'line'; }   // 2026-11-26 사용자: 레이드 주민은 눈 스킨 없음 · 할아버지 · 할머니는 흰머리 · 실눈 (마을과 같게)
   const far = cls !== 'sword';
   return { id: -(i + 1), n, look, job, far, dps: dps * rnd(...RAID_HELP.pow), x: RAID.W / 2 + rnd(-6, 6), y: RAID.H - 2.5, gx: 0, gy: 0, mvAt: 0, js: 0, bd: 0 };
