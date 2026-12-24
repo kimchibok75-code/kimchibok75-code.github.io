@@ -408,8 +408,9 @@ export const EVENT_SHOP = { bingo: { coin: 'bgc', cost: 30, keys: ['bingom', 'jk
 export const EV_LG = {
   f: [['f26', 13], ['f27', 13], ['f64', 13], ['f28', 11], ['f65', 11], ['f29', 10], ['f30', 9.5], ['f66', 7], ['f31', 4], ['f67', 2.5], ['f32', 2], ['f68', 2], ['f69', 2]],   // 2026-12-20 사용자: 최상급 전설(마을 알림 6종)은 2%씩
   c: [['c49', 18], ['c35', 16], ['c36', 16], ['c37', 15], ['c50', 12], ['c38', 9], ['c51', 5], ['c39', 3], ['c40', 2], ['c61', 2], ['c62', 2]] };
-export function evLgRoll(t, r1 = Math.random(), r2 = Math.random()) {
-  const L = EV_LG[t === 'c' ? 'c' : 'f'], tot = L.reduce((a, x) => a + x[1], 0); let y = r1 * tot, id = L[0][0];
+export const EV_LG_TOP = new Set(['f32', 'f68', 'f69', 'c40', 'c61', 'c62']);   // 최상급 전설 6종 (미로 상자에서는 바로 안 나옴)
+export function evLgRoll(t, r1 = Math.random(), r2 = Math.random(), noTop = false) {
+  const L = EV_LG[t === 'c' ? 'c' : 'f'].filter(x => !noTop || !EV_LG_TOP.has(x[0])), tot = L.reduce((a, x) => a + x[1], 0); let y = r1 * tot, id = L[0][0];
   for (const [k, w] of L) { if ((y -= w) < 0) { id = k; break; } }
   const D = (t === 'c' ? CROP_BY : FISH_BY)[id], v = Math.round(D.min + r2 * (D.max - D.min));
   return { t: t === 'c' ? 'c' : 'f', id, v, p: t === 'c' ? cropPrice(D, v) : fishPrice(D, v) };

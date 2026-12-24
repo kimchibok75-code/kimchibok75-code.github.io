@@ -60,7 +60,7 @@ import { Rps } from './rps.js';   // 2026-12-19 ✊ 역전! 가위바위보
 export { Rps };
 import { Maze } from './maze.js';   // 2026-12-22 🌀 미로 (가칭, 관리자만)
 import { XMAS, xmasOn, xmMul, xmDrop, xmGiftRoll, XM_SANTA, XM_SANTA_DUP } from '../../assets/js/game-xmas.js';   // 🎄 크리스마스 이벤트
-import { MAZE, MAZE_TK, mzCoin } from '../../assets/js/game-maze.js';
+import { MAZE, MAZE_TK, MAZE_LOOT, mzCoin } from '../../assets/js/game-maze.js';
 export { Maze };
 const raidDO = env => env.RAID.get(env.RAID.idFromName('main'));
 const jackDO = env => env.JACK.get(env.JACK.idFromName('main'));
@@ -938,6 +938,15 @@ const PRO_PATH = /^\/api\/(market\/(list|buy|reprice)|guild\/(post|accept|submit
 const ENH_BRAG = 25;   // 2026-11-28 사용자: 이 강화 단계부터 성공하면 마을 채팅에 축하
 const gpK = b => { const k = String(b.k || ''); if (!GP.kinds[k]) fail(400, '없는 프리셋 종류예요'); return k; };
 const gpI = b => { const i = Number(b.i); if (!Number.isInteger(i) || i < 0 || i >= GP.n) fail(400, '없는 프리셋 칸이에요'); return i; };
+// 🎁 선물 하나 넣기 (크리스마스 상자 · 미로 상자가 같이 씀). G = { k 종류, n 개수, sk 산타 부위 }
+function giftGive(c, G, at) {
+    const L = c.life;
+    const [t, id] = G.k.split(':');
+    const give = { santa: () => { c.hats.push(G.sk); }, bgc: () => { L.bgc = (L.bgc | 0) + G.n; }, tk: () => { const T = L.mzt = { ...(L.mzt || {}) }; T[id] = (T[id] || 0) + G.n; }, gdg: () => { gdgTicket(c, at, false); L.gdg.n = Math.min(99, (L.gdg.n | 0) + G.n); }, ldg: () => { ldgTicket(c, at, false); L.ldg.n = Math.min(99, (L.ldg.n | 0) + G.n); },
+      rs2: () => { const s = L.rsc = { ...(L.rsc || {}) }; s[2] = (s[2] || 0) + G.n; }, rs3: () => { const s = L.rsc = { ...(L.rsc || {}) }; s[3] = (s[3] || 0) + G.n; },
+      shard: () => { L.shard = (L.shard || 0) + G.n; }, gus: () => { L.gus = (L.gus || 0) + G.n; }, x2e: () => { const I = L.twi = { ...(L.twi || {}) }; I.x2e = (I.x2e || 0) + G.n; }, x2g: () => { const I = L.twi = { ...(L.twi || {}) }; I.x2g = (I.x2g || 0) + G.n; }, pgt: () => { const P = L.pet || (L.petG ||= {}); P.gt = (P.gt | 0) + G.n; }, pst: () => { const P = L.pet || (L.petG ||= {}); P.st = (P.st | 0) + G.n; } }[t];
+    if (give) give(); else matAdd(c, G.k, G.n);   // 재료 가방에 자리가 없으면 matOver에 남음 (없어지지 않음)
+}
 const GAME = {
   ...Object.fromEntries(['post', 'accept', 'submit', 'leave', 'cancel', 'claim', 'offer', 'raise'].map(action => [
     '/api/guild/' + action, (c, b, at, out, env, user, ctx) => {
@@ -1373,7 +1382,8 @@ const GAME = {
     L.mzGot = start; cntAdd(c, 'mzPlay'); if (esc) cntAdd(c, 'mzEsc');
     if (esc) for (const x of M.bag || []) {
       if (x.k === 'm') { matAdd(c, x.id, x.n); got.push(x); }
-      else if (x.k === 't' && MAZE_TK[x.id]) { const t = L.mzt = { ...(L.mzt || {}) }; t[x.id] = (t[x.id] || 0) + 1; got.push(x); }
+      else if (x.k === 't' && MAZE_TK[x.id]) { const t = L.mzt = { ...(L.mzt || {}) }; t[x.id] = (t[x.id] || 0) + (x.n || 1); got.push(x); }
+      else if (x.k === 'g' && MAZE_LOOT.some(q => q[1] === 'g:' + x.id)) { giftGive(c, { k: x.id, n: x.n }, at); got.push(x); }
       else if (x.k === 'lf') { (L.fbag ||= []).push({ k: L.fbk = (L.fbk || 0) + 1, id: x.id, len: x.v, p: x.p, at }); got.push(x); }
       else if (x.k === 'lc') { (L.farm.bag ||= []).push({ k: L.farm.seq = (L.farm.seq || 0) + 1, id: x.id, g: x.v, p: x.p, at }); got.push(x); }
     }
@@ -1391,11 +1401,7 @@ const GAME = {
       if (!b._xs || c.hats.includes(b._xs)) { const no = XM_SANTA.map(x => x[0]).filter(k => !c.hats.includes(k)); b._xs = no.length ? no[Math.floor(Math.random() * no.length)] : ''; }
       G = b._xs ? { k: 'santa', g: 's', n: 1, sk: b._xs } : { k: 'bgc', g: 's', n: XM_SANTA_DUP, dup: 1 };
     }
-    const [t, id] = G.k.split(':');
-    const give = { santa: () => { c.hats.push(G.sk); }, bgc: () => { L.bgc = (L.bgc | 0) + G.n; }, tk: () => { const T = L.mzt = { ...(L.mzt || {}) }; T[id] = (T[id] || 0) + G.n; }, gdg: () => { gdgTicket(c, at, false); L.gdg.n = Math.min(99, (L.gdg.n | 0) + G.n); }, ldg: () => { ldgTicket(c, at, false); L.ldg.n = Math.min(99, (L.ldg.n | 0) + G.n); },
-      rs2: () => { const s = L.rsc = { ...(L.rsc || {}) }; s[2] = (s[2] || 0) + G.n; }, rs3: () => { const s = L.rsc = { ...(L.rsc || {}) }; s[3] = (s[3] || 0) + G.n; },
-      shard: () => { L.shard = (L.shard || 0) + G.n; }, gus: () => { L.gus = (L.gus || 0) + G.n; }, x2e: () => { const I = L.twi = { ...(L.twi || {}) }; I.x2e = (I.x2e || 0) + G.n; }, x2g: () => { const I = L.twi = { ...(L.twi || {}) }; I.x2g = (I.x2g || 0) + G.n; }, pgt: () => { const P = L.pet || (L.petG ||= {}); P.gt = (P.gt | 0) + G.n; }, pst: () => { const P = L.pet || (L.petG ||= {}); P.st = (P.st | 0) + G.n; } }[t];
-    if (give) give(); else matAdd(c, G.k, G.n);   // 재료 가방에 자리가 없으면 matOver에 남음 (없어지지 않음)
+    giftGive(c, G, at);
     L.xmB = { h, o: [...X.o, i] }; cntAdd(c, 'xmBox');
     return { xmBox: { ...G, i, left: B.max - L.xmB.o.length }, log: ['xmas-box', `${G.sk || G.k}×${G.n}`] };
   },

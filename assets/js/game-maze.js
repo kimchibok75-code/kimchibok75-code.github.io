@@ -18,11 +18,14 @@ export const MAZE = {
   loops: .09,                   // 막다른 길을 줄이려고 더 뚫는 벽 비율 (골렘을 따돌릴 길)
   coin: { base: 10, item: 5, golem: 20 },
 };
-// 보상 표 (무게). m = 고급 자원 · lf/lc = 전설 물고기/작물 바로 · t = 뽑기권(이벤트 상점 뽑기 4종, 가방 → 소모품에서 씀) · sh = 방어권
-export const MAZE_LOOT = [['sh', 16], ['m', 34], ['lf', 6], ['lc', 6], ['t:lbox', 14], ['t:pbox', 14], ['t:lgfish', 5], ['t:lgcrop', 5]];
+// 보상 표 [무게(%), 종류, 최소, 최대] — 2026-12-24 사용자: 크리스마스 상자에 맞춰 풍족하게 (흔한 재료는 미로 고급 자원보다 싸서 뺌, 재료 · 파편은 크리스마스 상자의 두 배: 잡히면 다 잃으니까)
+// sh 방어막 · m 고급 자원(MAZE_MAT 중 하나) · lf/lc 전설 물고기/작물 바로(최상급 6종은 안 나옴) · t: 뽑기권(가방 → 소모품) · mat: 재료 · g: 나머지(크리스마스 상자와 같은 종류)
+export const MAZE_LOOT = [[14, 'sh'], [18, 'm'], [8, 'mat:special_ingot', 10, 20], [5, 'mat:fine_ingot', 40, 60], [5, 'mat:cut_quartz', 60, 100], [8, 'g:bgc', 30, 60], [5, 'g:shard', 200000, 400000], [3, 'g:gdg', 1, 1], [3, 'g:ldg', 1, 1],
+  [6, 't:lbox', 2, 2], [5, 't:pbox', 2, 2], [4, 'lf'], [4, 'lc'], [2.5, 't:lgfish'], [2.5, 't:lgcrop'], [2, 'g:rs2', 1, 1], [1, 'g:bgc', 150, 150], [1, 'g:x2e', 1, 1], [1, 'g:x2g', 1, 1],
+  [.5, 'mat:special_ingot', 60, 60], [.4, 'g:rs3', 1, 1], [.4, 'mat:cut_diamond', 6, 6], [.3, 'g:gus', 1, 1], [.3, 'g:pgt', 1, 1], [.1, 'g:pst', 1, 1]];
 export const MAZE_TK = { lbox: ['ev-lbox', '랜덤 전리품 상자 뽑기권', '룰렛을 돌려 전리품 한 종류를 10개 받아요'], pbox: ['ev-pbox', '랜덤 가공품 상자 뽑기권', '룰렛을 돌려 공방 · 세공소 가공품 한 종류를 받아요'], lgfish: ['ev-lgfish', '랜덤 전설 물고기 뽑기권', '룰렛을 돌려 전설 물고기 하나를 받아요'], lgcrop: ['ev-lgcrop', '랜덤 전설 작물 뽑기권', '룰렛을 돌려 전설 작물 하나를 받아요'] };
-// 고급 자원 한 번 = 무한의 탑 고급 자원 선택권 한 묶음의 3분의 1 (최소 1)
-export const MAZE_MAT = { diamond: 1, ruby: 10, sapphire: 10, emerald: 10, mithril: 10, gold_wood: 7, amethyst: 15, amber: 20, pearl: 100, gold_ore: 120, magic_wood: 150, quartz: 180, silver: 300 };
+// 고급 자원 한 번 (한 묶음 약 180만~270만 골드어치)
+export const MAZE_MAT = { diamond: 4, ruby: 30, sapphire: 30, emerald: 30, mithril: 30, gold_wood: 22, amethyst: 45, amber: 60, pearl: 200, gold_ore: 240, magic_wood: 300, quartz: 360, silver: 600 };
 
 // 맵 크기 (칸 수): 5명까지 20 · 10명까지 30 · 그 위 40 (타일은 2배 + 1)
 export const mzSize = n => ((n | 0) <= 5 ? 20 : (n | 0) <= 10 ? 30 : 40);
@@ -79,9 +82,9 @@ export function mzExitSpot(M, from, rnd = Math.random) {
 }
 export const mzGk = esc => MAZE.gk[Math.min(MAZE.gk.length - 1, Math.max(0, esc | 0))];
 export function mzLootRoll(r1 = Math.random(), r2 = Math.random()) {
-  const tot = MAZE_LOOT.reduce((a, x) => a + x[1], 0); let y = r1 * tot, k = MAZE_LOOT[0][0]; for (const [id, wt] of MAZE_LOOT) { if ((y -= wt) < 0) { k = id; break; } }
-  if (k === 'm') { const ids = Object.keys(MAZE_MAT), id = ids[Math.floor(r2 * ids.length)]; return { k: 'm', id, n: MAZE_MAT[id] }; }
-  if (k.startsWith('t:')) return { k: 't', id: k.slice(2), n: 1 };
-  return { k };
+  const tot = MAZE_LOOT.reduce((a, x) => a + x[0], 0); let y = r1 * tot, o = MAZE_LOOT[0]; for (const x of MAZE_LOOT) { if ((y -= x[0]) < 0) { o = x; break; } }
+  const [, k, a, b] = o, [t, id] = k.split(':'), n = a ? a + Math.floor(r2 * (b - a + 1)) : 1;
+  if (k === 'm') { const ids = Object.keys(MAZE_MAT), q = ids[Math.floor(r2 * ids.length)]; return { k: 'm', id: q, n: MAZE_MAT[q] }; }
+  return t === 'mat' ? { k: 'm', id, n } : id ? { k: t, id, n } : { k };
 }
 export const mzCoin = (esc, items, kills) => (esc ? MAZE.coin.base + MAZE.coin.item * (items | 0) + MAZE.coin.golem * (kills | 0) : MAZE.coin.base);

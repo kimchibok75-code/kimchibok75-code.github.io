@@ -130,7 +130,7 @@ export class Maze extends DurableObject {
   }
   open(R, uid, P, i, t, M) {
     const C = R.ch[i]; C.o = 1; const L = mzLootRoll();
-    if (L.k === 'lf' || L.k === 'lc') { const q = evLgRoll(L.k === 'lc' ? 'c' : 'f'); L.id = q.id; L.v = q.v; L.p = q.p; }
+    if (L.k === 'lf' || L.k === 'lc') { const q = evLgRoll(L.k === 'lc' ? 'c' : 'f', undefined, undefined, true); L.id = q.id; L.v = q.v; L.p = q.p; }
     if (L.k === 'sh') { P.shN++; P.sh = 1; } else P.bag.push(L);
     // 상자 MAZE.gEvery개마다 골렘 하나: 살아 있는 사람 모두에게서 먼 길
     let g = null;
