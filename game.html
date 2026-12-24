@@ -5736,8 +5736,8 @@ const accOf = c => c.acc !== undefined ? c.acc : (c === me || (me.uid && c.uid =
 function beardPart(c, hy) { const A = accOf(c), b = A?.b, s = ACC_B[b]; if (!s) return null; const key = accTint(b, (Number.isInteger(A.c) && HAIR_COLORS[A.c]) || c.hairC || HAIR_COLORS[0]);   /* 2026-11-26 수염 색 (없으면 헤어 색) */ if (!key) return null; const [w, r, top] = s; return imgPart(key, -w / 2, hy + top, w, w * r); }
 function glassPart(c, hy) { const g = accOf(c)?.g, s = ACC_G[g]; if (!s || !ART['ac-' + g]) return null; const [w, r] = s, h = w * r; return imgPart('ac-' + g, -w / 2, hy + 18 - h / 2, w, h); }   /* 2026-11-26 사용자: 전체적으로 조금 내림 */
 // 2026-12-24 사용자: 목 옆 까만 빈틈만 뒷머리로 채움 (머리 길이는 그대로 = 앞쪽 가닥 끝보다 위에서 끝남). [너비 반, 아래 끝 y (발 0 · 정수리 -45)]
-const HAIR_BACK = { p6: [15, -20.5], p9: [15, -13], p15: [15, -17], p18: [16, -14], p19: [14, -15], p21: [16, -11.5], p23: [14.5, -15.5] };
-const hairBack = (id, c, hy) => { const B = HAIR_BACK[id]; return B ? [{ path: R(-B[0], hy + 12, B[0] * 2, B[1] + 33, [4, 4, 5, 5]), c: sh(c, -.16) }] : []; };
+const HAIR_BACK = { p6: [15, -19], p9: [15, -13], p15: [15, -17], p18: [16, -14], p19: [14, -15], p21: [16, -11.5], p23: [14.5, -15.5] };
+const hairBack = (id, c, hy) => { const B = HAIR_BACK[id]; return B ? [{ path: R(-B[0], hy + 12, B[0] * 2, B[1] + 33, [4, 4, 5, 5]), c: sh(c, -.2) }] : []; };
 function hairParts(id, c, hy) {
   id = hairId(id);
   if (HAIR_POS[id]) {

@@ -40,6 +40,7 @@ for i, s in enumerate(S):
     for r in range(A.shape[0]):   # 얼굴과 머리카락 사이 좁은 틈 메움 (hair-shop.py와 같음)
         y = Y0 + (r + .5) / K
         if i == 4 or not -45 < y < -19.4: continue   # 방울 양갈래는 꼬리가 옆에 있어서 메우면 네모가 생김
+        if n in (15, 18, 19, 21, 23) and y > -28: continue   # 턱 옆은 게임이 회색 뒷머리(HAIR_BACK)를 그림 → 흰색으로 메우지 않음 (2026-12-24 사용자: 회색 한 가지로)
         dy = max(0, -36 - y, y + 28); fw = 5 + (81 - dy * dy) ** .5 if dy < 9 else 0; X = X0 + (np.arange(A.shape[1]) + .5) / K; on = A[r] > 128
         for sd in (-1, 1):
             q = np.where(on & (X * sd > fw))[0]

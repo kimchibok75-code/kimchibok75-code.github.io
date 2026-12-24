@@ -35,6 +35,7 @@ for i in range(12):
     for r in range(A.shape[0]):
         y = Y0 + (r + .5) / K
         if not -45 < y < -19.4: continue
+        if n in (6, 9) and y > -28: continue   # 턱 옆은 게임이 회색 뒷머리(HAIR_BACK)를 그림
         dy = max(0, -36 - y, y + 28); fw = 5 + (81 - dy * dy) ** .5 if dy < 9 else 0
         xs = X0 + (np.arange(A.shape[1]) + .5) / K; on = A[r] > 128
         for sd in (-1, 1):
