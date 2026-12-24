@@ -5801,12 +5801,12 @@ function treeMip(k, px) {   // 작게 그릴 때 줄이 끊겨 보이지 않게 
 function treeLights(g, x, y, w) {   // (x, y, w) = 전구 줄 그림 전체 자리
   const t = performance.now() / 1000, s = w / 640, m = g.getTransform(), px = w * Math.hypot(m.a, m.b), off = treeMip('ac-b9', px), im = treeMip('ac-b9on', px), q = im.width / 640; g.save(); g.drawImage(off, x, y, w, w * 607 / 640);
   for (let i = 0; i < TREE_L.length; i++) {
-    const [a, b, c, d, cx, cy, k] = TREE_L[i], on = Math.max(0, Math.min(1, .5 + 1.5 * Math.sin(t * 4.4 + k * 1.571 + (i % 3) * .3))); if (on < .02) continue;
-    const X = x + cx * s, Y = y + cy * s, z = s * (1 + .85 * on);
-    if (GFX.deco) { const r = w * .092 * (.6 + .4 * on); g.globalAlpha = on * .8; g.drawImage(softDot(...TREE_C[k]), X - r, Y - r, r * 2, r * 2); }
+    const [a, b, c, d, cx, cy, k] = TREE_L[i], on = .66 + .34 * Math.sin(t * 1.5 + k * 1.571 + (i % 3) * .35);   /* 2026-12-25 사용자: 은은하게 (꺼지지 않고 천천히 숨 쉬듯) */
+    const X = x + cx * s, Y = y + cy * s, z = s * 1.45;
+    if (GFX.deco) { const r = w * .07; g.globalAlpha = on * .42; g.drawImage(softDot(...TREE_C[k]), X - r, Y - r, r * 2, r * 2); }
     g.globalAlpha = on; g.drawImage(im, a * q, b * q, (c - a) * q, (d - b) * q, X - (cx - a) * z, Y - (cy - b) * z, (c - a) * z, (d - b) * z);
   }
-  g.fillStyle = '#fffbe6'; for (let i = 0; i < 7; i++) { const u = t * .9 + i * .41, n = Math.floor(u), L = TREE_L[(i * 5 + n * 11) % TREE_L.length], r = Math.sin((u - n) * Math.PI) ** 3 * w * .045; if (r < .15) continue; g.globalAlpha = .95; g.beginPath(); for (let j = 0; j < 8; j++) { const A = j * Math.PI / 4, R = j % 2 ? r * .17 : r; g.lineTo(x + L[4] * s + Math.cos(A) * R, y + L[5] * s + Math.sin(A) * R); } g.fill(); }   // 가끔 별처럼 반짝
+  g.fillStyle = '#fffbe6'; for (let i = 0; i < 2; i++) { const u = t * .4 + i * .5, n = Math.floor(u), L = TREE_L[(i * 5 + n * 11) % TREE_L.length], r = Math.sin((u - n) * Math.PI) ** 3 * w * .03; if (r < .15) continue; g.globalAlpha = .7; g.beginPath(); for (let j = 0; j < 8; j++) { const A = j * Math.PI / 4, R = j % 2 ? r * .17 : r; g.lineTo(x + L[4] * s + Math.cos(A) * R, y + L[5] * s + Math.sin(A) * R); } g.fill(); }   // 가끔 별처럼 반짝
   g.restore();
 }
 function beardPart(c, hy) { const A = accOf(c), b = A?.b, s = ACC_B[b]; if (!s) return null; const key = accTint(b === 'b9' ? 'b8' : b, (Number.isInteger(A.c) && HAIR_COLORS[A.c]) || c.hairC || HAIR_COLORS[0]);   /* 2026-11-26 수염 색 (없으면 헤어 색) */ if (!key) return null; const [w, r, top] = s, p = imgPart(key, -w / 2, hy + top, w, w * r); if (b !== 'b9' || !ART['ac-b9'] || !ART['ac-b9on']) return p; const k = w / TREE_R[2], x = -w / 2 - TREE_R[0] * k, y = hy + top - TREE_R[1] * k, l = imgPart('ac-b9', x, y, 640 * k, 607 * k); return { ...p, ink: (g, O) => { p.ink(g, O); l.ink?.(g, O * .7); }, after: g => { p.after(g); treeLights(g, x, y, 640 * k); } }; }
