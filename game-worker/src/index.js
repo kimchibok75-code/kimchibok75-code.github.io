@@ -2,7 +2,7 @@
 // 계산과 검사는 전부 서버가 함. 화면이 보낸 숫자는 믿지 않음.
 import { GUILD_NPC, npcWeek } from '../../assets/js/game-guild.js';   // 2026-12-16 길드 납품소
 import { gmFx } from '../../assets/js/game-legend.js';   // 2026-12-01 미식 스펙 작물 성장 속도
-import { PET, PET_BY, PET_AB, PET_ITEM, PET_NAME_MAX, petLooksFix, petAbLeft, petOk, petGiftMerge, petNew, petFix, petTick, petFull, petBond, petLv, cropW, ACCS, accCost, HAIR_SHOP, hairCost, hairOk, cafeMul, INCENSE, SAVER, saverLife, jobGuests, CAFE, cafeLv, cafeGain, GUIDE_Q, GUIDE_MARKS, guideQ, guideProg, guideInit, guideNext, npcExp as guideExp, TAG_COLORS, auraOk, RODS, BAITS, KINGS, kingNext, kingNeed, kingGoal, kingReady, hasBadge, fkItem, OWNER_NICK, jobTips, nickChecks, pwChecks, allOk, newCharacter, derive, makeItem, FACES, BODIES, HAIRS, hairId, HAIR_COLORS, EYES, MW, MH, T, STATS, SLOTS, CLASSES, HATS, EYE_SKINS, SUITS, WSKINS, wskKey, POTS, FIELDS, ENH_COST, ENH_MAX, HUNT, spentPoints, itemName, enhRate, JOB, FISHING, rollFish, fishHit, isBigFish,
+import { PET, PET_BY, PET_AB, PET_ITEM, PET_NAME_MAX, petLooksFix, petAbLeft, petOk, petGiftMerge, petNew, petFix, petTick, petFull, petBond, petLv, cropW, ACCS, accCost, HAIR_SHOP, hairCost, hairOk, skinCost, skinTabOf, cafeMul, INCENSE, SAVER, saverLife, jobGuests, CAFE, cafeLv, cafeGain, GUIDE_Q, GUIDE_MARKS, guideQ, guideProg, guideInit, guideNext, npcExp as guideExp, TAG_COLORS, auraOk, RODS, BAITS, KINGS, kingNext, kingNeed, kingGoal, kingReady, hasBadge, fkItem, OWNER_NICK, jobTips, nickChecks, pwChecks, allOk, newCharacter, derive, makeItem, FACES, BODIES, HAIRS, hairId, HAIR_COLORS, EYES, MW, MH, T, STATS, SLOTS, CLASSES, HATS, EYE_SKINS, SUITS, WSKINS, wskKey, POTS, FIELDS, ENH_COST, ENH_MAX, HUNT, spentPoints, itemName, enhRate, JOB, FISHING, rollFish, fishHit, isBigFish,
   GACHA, GACHA_TEN, gachaInfo, gachaCap, gachaKeep, enhNeed, SAUNA, MINDAE, STAR_NPC, rollGacha, itemPower, dismantle, GRADES, PRESETS, defaultPresets, totalPoints,
   fixLife, cntAdd, checkTitles, titleOf, FISH_SHOP, FISH_BY, FISH_BAG, FISH_STORE, CROP_STORE, FISH_COIN_GOLD, FISH_PRICE_MAX, FG_KEYS, CROP_BY, HOES, FERTS, FARM, farmPlots, rollCrop, isBigCrop, FARM_COIN_GOLD, GATHER, WORK, workSettle, HOUSE, WISH, rollWish, setWishTop, START, LV_CAP, TITLES, rollOpts, STAGES, maxSt,
   SKILLS, SK_RARE, SK_NEED, SK_MAX, skLv, SKILL_GACHA, skGachaInfo, rollSkill, skAllMax,
@@ -1658,19 +1658,19 @@ const GAME = {
     if (id.startsWith('eye:')) {   // 눈 모양 스킨
       const e = EYE_SKINS.find(x => 'eye:' + x.id === id && x.price); if (!e) fail(400, '없는 스킨이에요');
       if (c.hats.includes(id)) fail(400, '이미 가지고 있어요');
-      spend(c, e.price, 'skinG'); c.hats.push(id); c.eyes = e.id;
+      spend(c, skinCost(c.hats, 'eye'), 'skinG'); c.hats.push(id); c.eyes = e.id;
       return { log: ['skin', id] };
     }
     if (id.startsWith('suit:') || id.startsWith('wsk:')) {   // 의상 · 무기 스킨 (입기는 /api/character 로)
       const s = id.startsWith('suit:') ? SUITS.find(x => 'suit:' + x.id === id) : WSKINS.find(x => wskKey(x) === id);
       if (!s || s.raid || s.fk) fail(400, s ? (s.fk ? '낚시점 낚시왕 보상이에요' : '레이드에서만 얻을 수 있어요') : '없는 스킨이에요');
       if (c.hats.includes(id)) fail(400, '이미 가지고 있어요');
-      spend(c, s.price, 'skinG'); c.hats.push(id);
+      spend(c, skinCost(c.hats, skinTabOf(id)), 'skinG'); c.hats.push(id);
       return { log: ['skin', id] };
     }
     const h = HATS.find(x => x.id === id && x.id !== 'none' && !x.raid && !x.free && !x.fk); if (!h) fail(400, '없는 스킨이에요');
     if (c.hats.includes(h.id)) fail(400, '이미 가지고 있어요');
-    spend(c, h.price, 'skinG'); c.hats.push(h.id); c.hat = h.id;
+    spend(c, h.price ? skinCost(c.hats, 'hat') : 0, 'skinG'); c.hats.push(h.id); c.hat = h.id;
     return { log: ['skin', h.id] };
   },
   // 🎁 이벤트 상점 (2026-11-21): 이벤트 코인으로 스킨 하나씩 (EVENT_SHOP)

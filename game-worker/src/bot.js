@@ -7,7 +7,7 @@
 import { BOT_STYLE } from './bot-style.js';
 import { LINES_G, GAMER_TAIL, gamerize } from './bot-gamer.js';   // 2026-12-05 사람 게이머 말투
 import { FIELDS, POTS, GACHA, PULL_NS, gachaCostN, gachaCap, skCostN, skAllMax, itemPower, SLOTS, ENH_COST, ENH_MAX, enhNeed, wishCost, wishReadyAt,
-  HATS, EYE_SKINS, SUITS, WSKINS, HAIRS_FREE, HAIR_COLORS, TAG_COLORS, RAID, RAID_BOSS, derive, LV_CAP, itemName, guideProg, T, BADGES, hasBadge, CLASSES, AURA_SETS, auraOk, JOBS, JOB_OPEN, JOB_SK, jobOf, jobOfCls, jobReady, jobHad, jobPickCost, jobSkOk, jobKills, JOB_REQ, FISH_SHOP, HOES, FERTS, INCENSE, GEAR_LV } from '../../assets/js/game-rules.js';
+  HATS, EYE_SKINS, SUITS, WSKINS, skinCost, skinTabOf, HAIRS_FREE, HAIR_COLORS, TAG_COLORS, RAID, RAID_BOSS, derive, LV_CAP, itemName, guideProg, T, BADGES, hasBadge, CLASSES, AURA_SETS, auraOk, JOBS, JOB_OPEN, JOB_SK, jobOf, jobOfCls, jobReady, jobHad, jobPickCost, jobSkOk, jobKills, JOB_REQ, FISH_SHOP, HOES, FERTS, INCENSE, GEAR_LV } from '../../assets/js/game-rules.js';
 import { TOOL_KIND, toolNext, LIFE_SK, lifeLv, LIFE2, MAT_BY, prepOfItem } from '../../assets/js/game-life.js';
 import { MK, mkSlots, mkStackOk, mkName } from '../../assets/js/game-market.js';   // 2026-12-14 경매장
 import { isFood, foodsOn, FOOD_SLOTS, LURES, lureOn } from '../../assets/js/game-rules.js';
@@ -532,7 +532,7 @@ async function dress(env, u, c, S) {
   const owned = new Set(c.hats || []), budget = c.gold * .3;
   const shop = [...HATS.filter(h => h.price && !h.raid && !h.fk).map(h => [h.id, h.price, h.n]), ...EYE_SKINS.filter(e => e.price && !e.raid && !e.fk).map(e => ['eye:' + e.id, e.price, e.n]),
     ...SUITS.filter(s => s.price && !s.raid && !s.fk).map(s => ['suit:' + s.id, s.price, s.n]), ...WSKINS.filter(w => w.price && !w.raid && !w.fk).map(w => [`wsk:${w.t}:${w.id}`, w.price, w.n])]
-    .filter(([id, p]) => !owned.has(id) && p <= budget);
+    .map(([id, , n]) => [id, skinCost(c.hats, skinTabOf(id)), n]).filter(([id, p]) => !owned.has(id) && p <= budget);   // 2026-12-24 살수록 두 배
   let said = '';
   if (shop.length && S && (S.mode === 'town' || !S.mode)) {   // 마을에 있을 때만: 스킨샵 문 앞까지 걸어가서 삼
     const tx = (51.5 + Math.random() * 2 - 1) * 32, ty = 27.6 * 32; await town(env, { op: 'go', x: S.x, y: S.y, tx, ty }); S.x = S.tx = tx; S.y = S.ty = ty;

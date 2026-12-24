@@ -1536,6 +1536,12 @@ export const themeGot = (c, id) => { const own = Array.isArray(c.hats) ? c.hats 
 export const themeDone = (c, id) => themeGot(c, id) >= themeKeys(id).length;
 const THEME_IDS = new Set(SKIN_THEMES.map(t => t.id));
 // 숫자로 세는 스킨 도감 = 스킨샵에서 파는 낱개 스킨만 (테마 · 레이드 · 보상 · 무료 스킨은 빼고)
+// 2026-12-24 사용자: 모자 · 눈 · 의상 · 무기 스킨도 악세사리 · 헤어처럼 살수록 두 배 (탭마다 따로, 2만 → 최대 1억). 파는 스킨만 셈 (레이드 · 보상 스킨은 안 셈). 표의 price는 이제 '파는 것인지'와 목록 순서로만 씀 (0 = 무료)
+export const SKIN_TABS = { hat: () => HATS.map(x => [x.id, x]), eye: () => EYE_SKINS.map(x => ['eye:' + x.id, x]), suit: () => SUITS.map(x => ['suit:' + x.id, x]), wsk: () => WSKINS.map(x => [wskKey(x), x]) };
+export const skinTabOf = key => (key.startsWith('eye:') ? 'eye' : key.startsWith('suit:') ? 'suit' : key.startsWith('wsk:') ? 'wsk' : 'hat');
+const shopSkin = x => (x.price || 0) > 0 && !x.raid && !x.fk;
+export const skinOwned = (hats, tab) => { const own = new Set(Array.isArray(hats) ? hats : []); return SKIN_TABS[tab]().filter(([k, x]) => shopSkin(x) && own.has(k)).length; };
+export const skinCost = (hats, tab) => Math.min(STYLE_MAX, 20000 * 2 ** skinOwned(hats, tab));   // 그 탭에서 다음에 살 값
 const saleSkin = s => (s.price || 0) > 0 && Object.keys(s.fx || {}).length > 0 && !s.raid && !s.fk && !THEME_IDS.has(s.id);   // 효과 없는 스킨(2026-12-24 눈 13종)은 도감에서도 안 셈
 export const DEX_SKINS = () => [...HATS.filter(saleSkin).map(h => h.id), ...EYE_SKINS.filter(saleSkin).map(e => 'eye:' + e.id), ...SUITS.filter(saleSkin).map(x => 'suit:' + x.id), ...WSKINS.filter(saleSkin).map(wskKey)];
 export const dexFishGot = c => FISH_LIST.filter(f => c.life?.cnt?.['fc_' + f.id] || c.life?.cnt?.['lf_' + f.id]);
