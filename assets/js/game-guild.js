@@ -1,4 +1,4 @@
-import { MAT_BY, hash32 } from './game-life.js';
+import { MAT_BY, hash32, TICKETS, tkQty } from './game-life.js';
 import { FOOD_BY, FISH_LIST, FISH_BY, CROP_LIST, CROP_BY } from './game-rules.js';
 
 export const GUILD_OPEN_MS = 72 * 3600e3;
@@ -81,11 +81,12 @@ export const guildItem = id => {
   if (!Object.hasOwn(MAT_BY, id)) return null;
   const m = MAT_BY[id];
   const food = FOOD_BY[id];
-  return (m.phase === 1 && guildTypes.has(m.type)) || m.type === '식재료' || m.pet || /^lure_(bait|fert)/.test(id) || id === 'acc_ext' ||   /* 2026-12-16 장신구 연장 도구 */   /* 2026-12-13 사용자: 펫 용품 · 뽑기권도 의뢰 · 2026-12-15 특수 미끼 · 비료도 */
+  return (m.phase === 1 && guildTypes.has(m.type)) || m.type === '식재료' || m.pet || m.tk || /^lure_(bait|fert)/.test(id) || id === 'acc_ext' ||   /* 2026-12-16 장신구 연장 도구 */   /* 2026-12-13 사용자: 펫 용품 · 뽑기권도 의뢰 · 2026-12-15 특수 미끼 · 비료도 */
     (m.type === '요리' && food && !food.legend) ? m : null;
 };
 export const guildItems = () => Object.values(MAT_BY).filter(m => guildItem(m.id));
 export function guildQty(life, id) {
+  if (TICKETS[id]) return tkQty(life, id);   // 2026-12-24 쿠폰 · 뽑기권
   const bag = id === 'wood' || id === 'stone' ? life?.res : life?.mat;
   return Math.max(0, Math.floor(bag?.[id] || 0));
 }

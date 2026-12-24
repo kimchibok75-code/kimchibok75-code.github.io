@@ -5350,7 +5350,7 @@ import { RAID_MULTI, RAID_MULTI_N, RAID_MULTI_GAP, RAID_STILL, RD_HEAT, LOOTDG, 
   TITLES, TITLE_GROUPS, gearLvNeed, titleOf, titleName, titleProg, titleFx, titleFxOf, ldStack, skinFx, fxText, FX_N,
   dayKey, dailyTasks, dailyNoEnh, dailyProg, DAILY_N, DAILY_NEED, STAMP_GOAL, missionRew, WEEK_TITLE_AT, eventNow, nextEvent, EVENTS, LIVE_FX, FAKE_LIVE, fakeLive, liveGift, VILLAGE, VILLAGE_SCORE, worldFx, NPC_MAX, npcBlk, npcLeft, npcList, npcProg, npcActive, npcExp, npcRew, potPick, OFFLINE_LIFE, WEAR, WEAR_DAY, wearTxt, accWorn, foodSoon } from './assets/js/game-rules.js?v=__BUILD__';
 import { sfx, bgm, bgmWarm, SND, sndSave, sndUnlock, sndMix, SFXG } from './assets/js/game-sound.js?v=__BUILD__';
-import { LSK_POOL, LSK_GRADE, LSK_MISSION, LM_NAME, lskMissionList, LSK_SRC, LSK_RARITY, lskShard, lskAchList, LIFE_ON, LIFE_SK, LIFE_GATHER, CRAFT_SK, GATHER_DAILY_MS, GA_BONUS, toolMatTxt, toolMats, toolsOf, LIFE_INFO, LIFE_SUM_MAX, LIFE_BUCKET, lifeState, LIFE2, MATS, MAT_BY, matQty, TOOLS, TOOL_KIND, toolTier, toolOf, toolNext, gatherSec, gatherAreaBonusText, nodeKind, nodeOdds, gatherWind, NODE_NAME, NODE_KINDS, toolLocked, LSK_PARTS, LSKINS, LSK_FX, lskOwn, lskOn, lskFx, DROPS, PEARL, gatherAreaReq, proOk, proTxt, PRO_GATE } from './assets/js/game-life.js?v=__BUILD__';
+import { TICKETS, tkQty, LSK_POOL, LSK_GRADE, LSK_MISSION, LM_NAME, lskMissionList, LSK_SRC, LSK_RARITY, lskShard, lskAchList, LIFE_ON, LIFE_SK, LIFE_GATHER, CRAFT_SK, GATHER_DAILY_MS, GA_BONUS, toolMatTxt, toolMats, toolsOf, LIFE_INFO, LIFE_SUM_MAX, LIFE_BUCKET, lifeState, LIFE2, MATS, MAT_BY, matQty, TOOLS, TOOL_KIND, toolTier, toolOf, toolNext, gatherSec, gatherAreaBonusText, nodeKind, nodeOdds, gatherWind, NODE_NAME, NODE_KINDS, toolLocked, LSK_PARTS, LSKINS, LSK_FX, lskOwn, lskOn, lskFx, DROPS, PEARL, gatherAreaReq, proOk, proTxt, PRO_GATE } from './assets/js/game-life.js?v=__BUILD__';
 import { LSK_BOX } from './assets/js/game-life-art.js?v=__BUILD__';
 import { SWAP, swapN, ACC_TIER, ACC_TIER_MUL, ACC_FOCUS_W, ALBA, albaOk, albaRun, albaUnit, albaMore, PREP_ALBA, prepAlbaList } from './assets/js/game-craft.js?v=__BUILD__';
 import { furnFrac, FURN_LIFE as FURN_LIFE_H } from './assets/js/game-house.js?v=__BUILD__';
@@ -11369,7 +11369,7 @@ const mzMine = () => { try { return +localStorage.getItem('cbt-maze') || 0; } ca
 const mzSetMine = v => { try { v ? localStorage.setItem('cbt-maze', String(v)) : localStorage.removeItem('cbt-maze'); } catch {} };
 const MZ_LOOT_N = { sh: ['🛡️', '방어권'], lf: ['🎣', '전설 물고기'], lc: ['🌾', '전설 작물'] };
 const mzLootTxt = L => L.k === 'g' ? `${xgInfo(L.id)[1]}${L.n > 1 ? ' ×' + nf(L.n) : ''}` : L.k === 'm' ? `${MAT_BY[L.id]?.n || L.id} ×${nf(L.n)}` : L.k === 't' ? (MAZE_TK[L.id]?.[1] || L.id) + (L.n > 1 ? ` ×${L.n}` : '') : L.k === 'lf' ? `${FISH_BY[L.id]?.n || '전설 물고기'}` : L.k === 'lc' ? `${CROP_BY[L.id]?.n || '전설 작물'}` : MZ_LOOT_N[L.k]?.[1] || L.k;
-const mzLootIco = (L, cls = 'mz-li') => L.k === 'g' ? xgInfo(L.id)[0].replace('mt-ic', cls) : L.k === 'm' ? matImg(L.id, cls) : L.k === 't' ? `<img class="${cls}" src="assets/img/town/${MAZE_TK[L.id]?.[0]}.webp?v=__BUILD__" alt="">` : L.k === 'lf' ? lgPic('f', L.id, cls) : L.k === 'lc' ? lgPic('c', L.id, cls) : `<span class="${cls}">${MZ_LOOT_N[L.k]?.[0] || '🎁'}</span>`;
+const mzLootIco = (L, cls = 'mz-li') => L.k === 'g' ? xgInfo(L.id)[0].replace('mt-ic', cls) : L.k === 'm' ? matImg(L.id, cls) : L.k === 't' ? `<img class="${cls}" src="${csSrc(MAZE_TK[L.id]?.[0])}" alt="">` : L.k === 'lf' ? lgPic('f', L.id, cls) : L.k === 'lc' ? lgPic('c', L.id, cls) : `<span class="${cls}">${MZ_LOOT_N[L.k]?.[0] || '🎁'}</span>`;
 async function mzCheck() {
   if (RDX() || !token || $('#app').hidden || !me?.admin) return;   // 아직 관리자만
   let j; try { j = await api('/api/maze'); } catch { return; }
@@ -22041,11 +22041,11 @@ function openLifeBag(tab = LB.tab, keep) {
   // 🎣 소모품 (특수 미끼 · 비료 + 그 밖의 것)
   const lureH = () => {
     const st = lureSt(me), lids = Object.keys(LURES).filter(id => lureLeft(me, id) > 0 || st[LURES[id].k] === id);
-    const tk = f => `<img class="mt-ic" src="assets/img/town/${f}.webp?v=__BUILD__" alt="">`;
+    const tk = f => `<img class="mt-ic" src="${csSrc(f)}" alt="">`;
     const other = [...['s', 'l', 'xl'].map(k => [`pot:${k}`, `<span class="lb3-emo">${POTS[k].i}</span>`, POTS[k].n, me.pots?.[k] || 0, `사냥 중 마시면 ${POTS[k].d} 회복`]),
       ['gdt', tk('gdg-ticket'), '황금 던전 티켓', gdLeft(), '던전 입구 → 황금 던전에 들어갈 때 1장 써요'], ['ldt', tk('ldg-ticket'), '전리품 던전 티켓', ldLeft(), '던전 입구 → 전리품 던전에 들어갈 때 1장 써요'],
-      ['bgc', '<span class="lb3-emo">🟡</span>', '이벤트 코인', L.bgc || 0, '이벤트 상점에서 스킨 · 쿠폰 · 변경권으로 바꿔요'], ['shard', shImg(), '장비 파편', L.shard || 0, '대장간 → 파편에서 옵션 변경권 · 등급 업 주문서로 바꿔요'],
-      ...[1, 2, 3].map(k => [`rs${k}`, rsImg(k), RSCROLL[k].s, L.rsc?.[k] || 0, '대장간 → 옵션 변경에서 장비 옵션을 바꿔요']), ['gus', guImg(), '등급 업 주문서', L.gus || 0, '대장간 → 등급 업에서 장비 등급을 올려요'],
+      ['bgc', tk('bingocoin'), '이벤트 코인', L.bgc || 0, '이벤트 상점에서 스킨 · 쿠폰 · 변경권으로 바꿔요'], ['shard', tk('shard'), '장비 파편', L.shard || 0, '대장간 → 파편에서 옵션 변경권 · 등급 업 주문서로 바꿔요'],
+      ...[1, 2, 3].map(k => [`rs${k}`, tk('rs' + k), RSCROLL[k].s, L.rsc?.[k] || 0, '대장간 → 옵션 변경에서 장비 옵션을 바꿔요']), ['gus', tk('gus'), '등급 업 주문서', L.gus || 0, '대장간 → 등급 업에서 장비 등급을 올려요'],
       ...Object.entries(TWI_N).map(([k, [img, n, d]]) => [`tw:${k}`, tk(img), n, L.twi?.[k] || 0, d]), ['twtk', tk('tw-ticket'), '칭호 선택권', L.twTk || 0, '아직 없는 칭호 하나를 골라 바로 가져요'], ['pst', tk('ic-pet_st'), '펫 외형 선택권', xgPet('st'), '원하는 펫 외형 하나를 골라 바로 가져요'], ['pgt', tk('item-pet_gt'), '펫 외형 뽑기권', xgPet('gt'), '아직 없는 펫 외형 중 하나를 무작위로 받아요'], ...Object.entries(MAZE_TK).map(([k, [img, n, d]]) => [`mz:${k}`, tk(img), n, L.mzt?.[k] || 0, d + ''])].filter(r => r[3] > 0);   /* 2026-12-20 무한의 탑 보상 소모품 */
     if (!lids.length && !other.length) return head('🎣', '소모품', '0', '종') + none('소모품이 없어요');
     let dt = '';
@@ -22380,6 +22380,7 @@ function mkSellable() {   // 팔 수 있는 것: 목재 · 석재 + 재료 가�
   const L = LIFE() || {}, out = [];
   for (const id of ['wood', 'stone']) if ((L.res?.[id] || 0) > 0) out.push({ kind: 'stack', item: id, have: L.res[id] });
   for (const [id, q] of Object.entries(L.mat || {})) if (q > 0 && mkStackOk(id)) out.push({ kind: 'stack', item: id, have: q, npc: L.matNpc?.[id] || 0 });
+  for (const id of Object.keys(TICKETS)) { const q = tkQty(L, id); if (q > 0) out.push({ kind: 'stack', item: id, have: q, npc: 0 }); }   // 2026-12-24 쿠폰 · 뽑기권
   for (const it of MKT.mine?.items || []) out.push({ kind: 'inst', item: it.tpl, inst: it.uuid, data: it.data, have: 1 });
   for (const x of L.fbag || []) if (FISH_BY[x.id]?.grade === 'legend') out.push({ kind: 'lg', item: 'lgf_' + x.id, inst: String(x.k), data: { id: x.id, len: x.len, p: x.p }, have: 1 });   // 2026-12-06 사용자: 전설 물고기 · 작물도 경매장에 (하나씩)
   for (const x of L.farm?.bag || []) if (CROP_BY[x.id]?.grade === 'legend') out.push({ kind: 'lg', item: 'lgc_' + x.id, inst: String(x.k), data: { id: x.id, g: x.g, p: x.p }, have: 1 });
@@ -22675,7 +22676,7 @@ window.furnTrim = im => { const k = im.dataset.ft; if (!k) return; im.removeAttr
     if (x1 < 0) { FTRIM.set(k, ''); return; } const cw = x1 - x0 + 1, ch = y1 - y0 + 1, S = Math.max(cw, ch), o = document.createElement('canvas'); o.width = o.height = S; o.getContext('2d').drawImage(c, x0, y0, cw, ch, (S - cw) / 2, (S - ch) / 2, cw, ch);
     const u = o.toDataURL('image/webp'); FTRIM.set(k, u); im.src = u; } catch { FTRIM.set(k, ''); } };
 const furnIco = (id, cls) => { const f = furnImg(id), u = FTRIM.get(f); return u ? `<img class="${cls || 'mt-ic'}" src="${u}" alt="">` : `<img class="${cls || 'mt-ic'}" src="assets/img/town/${f}?v=__BUILD__" alt="" data-ft="${f}" onload="furnTrim(this)" onerror="this.style.visibility='hidden'">`; };
-const crIcon = (id, cls) => (PET_ITEM[id] || id === 'pet_gt' ? `<img class="${cls || 'mt-ic'}" src="assets/img/town/item-${id}.webp?v=__BUILD__" alt="">` : id === 'ldish' ?   /* 2026-12-11 펫 용품 (화면 쪽 MAT_BY에는 없음 — game-craft가 고치는 건 다른 사본) */ `<span class="${cls || 'mt-ic'} ld-qi">🌟</span>` : FOOD_BY[id] || MAT_BY[id]?.phase === 3 ? (FOOD_BY[id]?.big ? `<span class="fd-bw"><img class="${cls || 'mt-ic'}" src="assets/img/town/item-${FOOD_BY[id].big}.webp?v=__BUILD__" alt="" onerror="this.style.visibility='hidden'"><i class="fd-big" title="대용량">대</i></span>` : `<img class="${cls || 'mt-ic'}" src="assets/img/town/item-${id}.webp?v=__BUILD__" alt="" onerror="this.style.visibility='hidden'">`) : FURN_BY_H[id] ? furnIco(id, cls) : ACC_BY_C[id] ? accImg(id, cls) : matImg(id, cls));
+const crIcon = (id, cls) => (MAT_BY[id]?.tk ? matImg(id, cls) : PET_ITEM[id] || id === 'pet_gt' ? `<img class="${cls || 'mt-ic'}" src="assets/img/town/item-${id}.webp?v=__BUILD__" alt="">` : id === 'ldish' ?   /* 2026-12-11 펫 용품 (화면 쪽 MAT_BY에는 없음 — game-craft가 고치는 건 다른 사본) */ `<span class="${cls || 'mt-ic'} ld-qi">🌟</span>` : FOOD_BY[id] || MAT_BY[id]?.phase === 3 ? (FOOD_BY[id]?.big ? `<span class="fd-bw"><img class="${cls || 'mt-ic'}" src="assets/img/town/item-${FOOD_BY[id].big}.webp?v=__BUILD__" alt="" onerror="this.style.visibility='hidden'"><i class="fd-big" title="대용량">대</i></span>` : `<img class="${cls || 'mt-ic'}" src="assets/img/town/item-${id}.webp?v=__BUILD__" alt="" onerror="this.style.visibility='hidden'">`) : FURN_BY_H[id] ? furnIco(id, cls) : ACC_BY_C[id] ? accImg(id, cls) : matImg(id, cls));
 const crName = id => (PET_ITEM[id] ? PET_ITEM[id].n : id === 'pet_gt' ? '펫 외형 뽑기권' : id === 'gold' ? '골드' : id === 'ldish' ? '전설 요리' : FOOD_BY[id]?.n || FURN_BY_H[id]?.n || ACC_BY_C[id]?.n || MAT_BY[id]?.n || RES[id]?.n || id);
 const qTag = q => (q ? `<span class="cr-q" style="--qc:${QCOL[q]}">${QUAL_BY[q]?.n || q}</span>` : '');
 const crTime = s => (s >= 3600 ? `${Math.floor(s / 3600)}시간 ${Math.floor(s % 3600 / 60)}분` : s >= 60 ? `${Math.floor(s / 60)}분 ${s % 60}초` : `${s}초`);
@@ -29111,8 +29112,10 @@ window.addEventListener('keydown', e => {
 mobileHud.addEventListener('change', () => { hudDetailClose(); syncHudChips(); renderQuests(); });
 setInterval(() => { if (!$('#app').hidden) { syncHudChips(); gameClockVis(); } }, 500);
 // ───── 🎄 크리스마스 이벤트 (2026-12-24 사용자): 접속 선물 창 · 매시간 선물 상자 · 가방에서 펫 선택권/뽑기권 쓰기. 규칙은 game-xmas.js
+const CSI = new Set(['gdg-ticket', 'ldg-ticket', 'gus', 'item-pet_gt', 'ic-pet_st', 'tw-rtk', 'tw-ticket', 'bingocoin', 'shard', 'rs1', 'rs2', 'rs3', 'ev-cexp', 'ev-cgold', 'ev-cexp2', 'ev-cgold2', 'ev-lbox', 'ev-pbox', 'ev-lgfish', 'ev-lgcrop', 'snt-hat']);   // 2026-12-24 소모품 그림: 선 두께를 맞춘 cs-<이름>.webp (scripts/img-export/bag-icons.py)
+function csSrc(n) { return `assets/img/town/${CSI.has(n) ? 'cs-' : ''}${n}.webp?v=__BUILD__`; }
 const XG_N = { santa: ['snt-hat', '산타 세트 중 없는 부위 하나'], bgc: ['bingocoin', '이벤트 코인'], gdg: ['gdg-ticket', '황금 던전 티켓'], ldg: ['ldg-ticket', '전리품 던전 티켓'], rs2: ['rs2', '평범한 옵션 변경권'], rs3: ['rs3', '화려한 옵션 변경권'], shard: ['shard', '장비 파편'], gus: ['gus', '등급 업 주문서'], x2e: ['ev-cexp2', '경험치 2배 쿠폰 (1시간)'], x2g: ['ev-cgold2', '골드 2배 쿠폰 (1시간)'], 'g:adv': ['item-ruby', '고급 자원 13종 중 하나'], 'g:pet': ['item-pet_shampoo', '펫 용품 3종 중 하나'], pgt: ['item-pet_gt', '펫 외형 뽑기권'], pst: ['ic-pet_st', '펫 외형 선택권'] };
-const xgInfo = k => { const t = XG_N[k] || (k.startsWith('tk:') ? MAZE_TK[k.slice(3)] : null); return t ? [`<img class="mt-ic" src="assets/img/town/${t[0]}.webp?v=__BUILD__" alt="">`, t[1]] : [crIcon(k, 'mt-ic'), crName(k)]; };
+const xgInfo = k => { const t = XG_N[k] || (k.startsWith('tk:') ? MAZE_TK[k.slice(3)] : null); return t ? [`<img class="mt-ic" src="${csSrc(t[0])}" alt="">`, t[1]] : [crIcon(k, 'mt-ic'), crName(k)]; };
 const xgPet = k => { const L = LIFE() || {}; return (L.pet?.[k] | 0) + (L.petG?.[k] | 0) + (k === 'gt' ? L.mat?.pet_gt | 0 : 0); };
 function xgGiftHtml() { const G = XMAS.gift; return `<div class="xg-gifts">${[['pst', G.st], ['pgt', G.gt], ['tk:lgfish', G.lgfish], ['tk:lgcrop', G.lgcrop], ['bgc', G.coin]].map(([k, n]) => { const [im, nm] = xgInfo(k); return `<div>${im}<span>${nm}</span><b>×${n}</b></div>`; }).join('')}</div>`; }
 setInterval(() => {   // 접속 선물 창 (받은 기록이 서버에 있고, 이 기기에서 아직 안 봤으면)

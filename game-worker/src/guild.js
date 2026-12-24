@@ -1,5 +1,5 @@
 import { cleanChat } from './chat.js';
-import { matAdd } from '../../assets/js/game-life.js';
+import { matAdd, matTake } from '../../assets/js/game-life.js';
 import { cntAdd, foodTake, isFood, FISH_BAG, FARM } from '../../assets/js/game-rules.js';
 import { GUILD_OPEN_MS, GUILD_WORK_MS, GUILD_MAX_QTY, GUILD_MAX_GOLD, GUILD_TITLE_MAX, guildItem, guildQty, guildDefaultTitle, gsParse, gsName, gsMatchInst, gsMatchLd, gsMatchLg, gsLg, GS_MAX_QTY } from '../../assets/js/game-guild.js';
 
@@ -186,8 +186,7 @@ export async function guildAction(action, c, b, at, env, user, announce) {
     const raw = row.item === 'wood' || row.item === 'stone';
     const tagged = raw ? 0 : Math.max(0, Math.min(guildQty(c.life, row.item), c.life.matNpc?.[row.item] || 0));
     const npcQty = Math.min(row.qty, tagged);
-    const bag = raw ? c.life.res : c.life.mat;
-    bag[row.item] -= row.qty;
+    if (raw) c.life.res[row.item] -= row.qty; else if (!matTake(c, row.item, row.qty)) fail(409, '생활가방에 필요한 물품이 부족해요');
     if (npcQty) c.life.matNpc[row.item] -= npcQty;
     c.gold += row.gold;
     c._noEarn = 1;

@@ -8,7 +8,7 @@ import { outB } from '../../assets/js/game-craft.js';   // 2026-11-30 NPC 매입
 import { MK, rhu, mkSlots, mkStackOk, mkCatOf, mkValue, mkMarginOk, mkPriceOk, mkPriceRange, mkPrice, mkFee, NPC_MK, npcBuyP, accSlot, mkName, ACC_BY, FURN_BY, MK_FULL, MK_PAGE, mkFilter, mkFKey, mkFActive, mkFNorm } from '../../assets/js/game-market.js';
 import { furnRollOpt } from '../../assets/js/game-house.js';
 import { LDISH_BY } from '../../assets/js/game-legend.js';   // 2026-11-30 전설 요리 경매장   // 2026-11-30 가구 옵션 랜덤
-import { matAdd, matQty, LIFE2, MAT_BY } from '../../assets/js/game-life.js';
+import { matAdd, matQty, matTake, LIFE2, MAT_BY } from '../../assets/js/game-life.js';
 import { NPC_NAMES, dayKey, accWorn, WEAR, WEAR_DAY, isFood, foodTake, foodGive, FISH_BY, CROP_BY, FISH_BAG, FARM } from '../../assets/js/game-rules.js';
 
 const fail = (status, msg) => { const e = new Error(msg); e.status = status; e.mkHttp = true; throw e; };   // index.js가 사람이 읽는 오류로 돌려줌
@@ -47,7 +47,7 @@ export async function mkListH(c, b, at, out, env, user) {
     if (!(qty >= 1 && qty <= MK.qtyMax)) fail(400, `수량은 1~${MK.qtyMax}개예요`);
     const raw = id === 'wood' || id === 'stone', have = raw ? Math.floor(L.res?.[id] || 0) : matQty(c, id); if (have < qty) fail(400, `가진 수량이 모자라요 (${have} / ${qty})`);
     let fx = 0; if (isFood(id)) { fx = foodTake(c, id, qty); if (fx && fx <= at) fail(400, '섭취 기한이 끝난 음식이에요'); }   // 2026-11-26 산 음식(기한이 도는 것)부터 올림 → 남은 기한이 그대로 따라감
-    if (raw) L.res[id] -= qty; else L.mat[id] -= qty;
+    if (raw) L.res[id] -= qty; else if (!matTake(c, id, qty)) fail(400, '가진 수량이 모자라요');
     const tN = Math.min(qty, Math.floor(L.matNpc?.[id] || 0)); if (tN > 0) { L.matNpc[id] -= tN; src = 'npc'; }   // NPC에게 산 원재료가 섞이면 출처 표시 (NPC가 다시 안 삼)
     it = { kind, item: id, qty, data: fx ? { fx } : {} };
   } else if (b.kind === 'ld') {   // 2026-11-30 사용자: 전설 요리 (life.ldi의 하나 → 개별 아이템 mk_items 'ld_<요리>', 바로 매물로)

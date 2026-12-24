@@ -741,7 +741,7 @@ async function play(env, user, fn, pu, hk, timing) {   // hk: 사냥 중 화면�
     { const rf = await furnRefit(c, env, user); if (rf.length) { res.tx = [...(res.tx || []), ...rf.flatMap(q => [q, env.DB.prepare('INSERT INTO mk_g_item (x) SELECT 1 WHERE changes() = 0')])]; out.furnOut = rf.length; houseRoomReset(user.id); } }   /* 2026-11-25 가구 크기가 바뀌어(침대 1×2 · 테이블 2×1) 예전 배치가 안 맞으면 그 가구만 보관함으로 (지우지 않음, 같은 batch) */
     if (xmasOn(at) && c.life.xmG?.id !== XMAS.id) {   // 🎄 크리스마스 접속 선물 (기간 안에 한 번)
       const G = XMAS.gift, L = c.life, t = L.mzt = { ...(L.mzt || {}) }; L.xmG = { id: XMAS.id, at };
-      if (L.pet) { L.pet.st = (L.pet.st | 0) + G.st; L.pet.gt = (L.pet.gt | 0) + G.gt; } else L.petG = { st: (L.petG?.st | 0) + G.st, gt: (L.petG?.gt | 0) + G.gt };
+      { const P = L.pet || (L.petG ||= {}); P.st = (P.st | 0) + G.st; const M = L.mat ||= {}; M.pet_gt = (M.pet_gt | 0) + G.gt; }   // 뽑기권은 재료 가방(pet_gt)에 → 경매장 · 길드 거래
       for (const k of ['lgfish', 'lgcrop']) t[k] = (t[k] || 0) + G[k]; L.bgc = (L.bgc | 0) + G.coin; c._xmG = 1;
     }
     if (!c.life.rsGift) { c.life.rsGift = 1; const s = c.life.rsc = { ...(c.life.rsc || {}) }; for (const k of [1, 2, 3]) s[k] = (s[k] || 0) + 1; out.rsGift = 1; }   // 2026-11-24 사용자: 업데이트 기념 옵션 변경권 3종 1장씩 (한 번)
@@ -944,7 +944,7 @@ function giftGive(c, G, at) {
     const [t, id] = G.k.split(':');
     const give = { santa: () => { c.hats.push(G.sk); }, bgc: () => { L.bgc = (L.bgc | 0) + G.n; }, tk: () => { const T = L.mzt = { ...(L.mzt || {}) }; T[id] = (T[id] || 0) + G.n; }, gdg: () => { gdgTicket(c, at, false); L.gdg.n = Math.min(99, (L.gdg.n | 0) + G.n); }, ldg: () => { ldgTicket(c, at, false); L.ldg.n = Math.min(99, (L.ldg.n | 0) + G.n); },
       rs2: () => { const s = L.rsc = { ...(L.rsc || {}) }; s[2] = (s[2] || 0) + G.n; }, rs3: () => { const s = L.rsc = { ...(L.rsc || {}) }; s[3] = (s[3] || 0) + G.n; },
-      shard: () => { L.shard = (L.shard || 0) + G.n; }, gus: () => { L.gus = (L.gus || 0) + G.n; }, x2e: () => { const I = L.twi = { ...(L.twi || {}) }; I.x2e = (I.x2e || 0) + G.n; }, x2g: () => { const I = L.twi = { ...(L.twi || {}) }; I.x2g = (I.x2g || 0) + G.n; }, pgt: () => { const P = L.pet || (L.petG ||= {}); P.gt = (P.gt | 0) + G.n; }, pst: () => { const P = L.pet || (L.petG ||= {}); P.st = (P.st | 0) + G.n; } }[t];
+      shard: () => { L.shard = (L.shard || 0) + G.n; }, gus: () => { L.gus = (L.gus || 0) + G.n; }, x2e: () => { const I = L.twi = { ...(L.twi || {}) }; I.x2e = (I.x2e || 0) + G.n; }, x2g: () => { const I = L.twi = { ...(L.twi || {}) }; I.x2g = (I.x2g || 0) + G.n; }, pgt: () => { const M = L.mat ||= {}; M.pet_gt = (M.pet_gt | 0) + G.n; }, pst: () => { const P = L.pet || (L.petG ||= {}); P.st = (P.st | 0) + G.n; } }[t];
     if (give) give(); else matAdd(c, G.k, G.n);   // 재료 가방에 자리가 없으면 matOver에 남음 (없어지지 않음)
 }
 const GAME = {

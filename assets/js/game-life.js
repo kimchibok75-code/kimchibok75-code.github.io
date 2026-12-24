@@ -199,10 +199,26 @@ export const PREP_CROP = Object.fromEntries(Object.values(CROP_BY).map(x => [x.i
 export const prepOfItem = (kind, id) => (kind === 'fish' ? PREP_FISH : PREP_CROP)[id] || null;
 export const MAT_KIND_CAP = [[0, 100], [50, 150], [150, 200]];   // 통합 생활 레벨에 따라 가질 수 있는 재료 종류 수 (02 [1])
 export const matKindCap = c => MAT_KIND_CAP.reduce((a, [lv, n]) => (lifeSum(c) >= lv ? n : a), 100);
-export const matQty = (c, id) => Math.max(0, Math.floor(c?.life?.mat?.[id] || 0));
+// ── 2026-12-24 사용자: 가방 소모품 쿠폰 · 뽑기권도 경매장 · 길드에서 거래. 저장 칸은 그대로(life.twi · mzt · pet.st) 두고 재료처럼 세고(tkQty) 더하고 빼기(tkAdd)만 이어 줌
+//    v = 참고용 기준 가치. 펫 외형 선택권은 펫샵을 열 때 받는 첫 장(아직 펫이 없으면)은 못 팜. 탑 선택권 · 칭호 선택권은 거래 안 됨
+export const TICKETS = Object.fromEntries([['tk_x2e', '경험치 2배 쿠폰 (1시간)', 'ev-cexp2', 2e6, 'twi', 'x2e'], ['tk_x2g', '골드 2배 쿠폰 (1시간)', 'ev-cgold2', 2e6, 'twi', 'x2g'],
+  ['tk_lbox', '랜덤 전리품 상자 뽑기권', 'ev-lbox', 5e5, 'mzt', 'lbox'], ['tk_pbox', '랜덤 가공품 상자 뽑기권', 'ev-pbox', 5e5, 'mzt', 'pbox'], ['tk_lgfish', '랜덤 전설 물고기 뽑기권', 'ev-lgfish', 4e6, 'mzt', 'lgfish'], ['tk_lgcrop', '랜덤 전설 작물 뽑기권', 'ev-lgcrop', 4e6, 'mzt', 'lgcrop'],
+  ['tk_pst', '펫 외형 선택권', 'ic-pet_st', 15e6, 'pet', 'st']].map(([id, n, img, v, box, k]) => [id, { id, n, img, v, box, k }]));
+for (const t of Object.values(TICKETS)) MAT_BY[t.id] = { id: t.id, n: t.n, type: '소모품', v: t.v, v0: t.v, phase: 3, img: `cs-${t.img}.webp`, tk: 1 };
+const int0 = x => Math.max(0, Math.floor(+x || 0));
+export function tkQty(L, id) { const t = TICKETS[id]; if (!t || !L) return 0; if (t.box !== 'pet') return int0(L[t.box]?.[t.k]); return Math.max(0, int0(L.pet?.st) + int0(L.petG?.st) - (L.pet && !L.pet.has?.length ? 1 : 0)); }
+export function tkAdd(L, id, n) {   // n은 음수도 (팔기 · 납품). 모자라면 false
+  const t = TICKETS[id]; n = Math.trunc(n); if (!t || !L || !n || (n < 0 && tkQty(L, id) < -n)) return false;
+  if (t.box !== 'pet') { L[t.box] = { ...(L[t.box] || {}), [t.k]: int0(L[t.box]?.[t.k]) + n }; return true; }
+  if (n > 0) { const P = L.pet || (L.petG ||= {}); P.st = int0(P.st) + n; return true; }
+  const g = Math.min(-n, int0(L.petG?.st)); if (g) L.petG.st -= g; if (-n - g) L.pet.st = int0(L.pet.st) - (-n - g); return true;
+}
+export const matTake = (c, id, n) => { if (TICKETS[id]) return tkAdd(c.life, id, -n); if (matQty(c, id) < n) return false; c.life.mat[id] -= n; return true; };
+export const matQty = (c, id) => (TICKETS[id] ? tkQty(c?.life, id) : Math.max(0, Math.floor(c?.life?.mat?.[id] || 0)));
 // 넣기: 종류 칸이 모자라면 넘친 몫은 life.matOver(보관함)에 → 잃지 않음 (지금 재료 종류는 59개라 실제로는 안 넘침)
 export function matAdd(c, id, n = 1) {
   if (!MAT_BY[id] || !(n > 0)) return 0; n = Math.floor(n);
+  if (TICKETS[id]) { if (!tkAdd(c.life, id, n)) return 0; const cn = c.life.cnt ||= {}; cn['mt_' + id] = (cn['mt_' + id] || 0) + n; return n; }
   const L = c.life, M = L.mat && typeof L.mat === 'object' ? L.mat : (L.mat = {});
   if (!M[id] && Object.keys(M).filter(k => M[k] > 0).length >= matKindCap(c)) { const O = L.matOver ||= {}; O[id] = (O[id] || 0) + n; return 0; }
   M[id] = (M[id] || 0) + n; const cn = L.cnt || (L.cnt = {}); cn['mt_' + id] = (cn['mt_' + id] || 0) + n;
