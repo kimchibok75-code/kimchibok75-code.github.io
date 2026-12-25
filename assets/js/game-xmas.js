@@ -3,7 +3,7 @@
 //   레이드 · 미니 게임 보상은 그 판이 '시작한 시각'이 기간 안이면 2배
 const K0 = d => Date.parse(d + 'T00:00:00+09:00');
 export const XMAS = { from: '2026-12-25', to: '2026-12-27', id: 2026,
-  exp: 2, loot: 2, legend: 1.5, node: 1.5, spd: 1.5, craft: .5, work: 2, raid: 2, mini: 2,
+  exp: 2, gold: 1.5 /* 2026-12-26 사용자: 사냥 골드 */, loot: 2, legend: 1.5, node: 1.5, spd: 1.5, craft: .5, work: 2, raid: 2, mini: 2,
   gift: { st: 1, gt: 2, lgfish: 5, lgcrop: 5, coin: 500 },          // 기간 안에 한 번이라도 들어오면
   box: { n: 3, max: 3, min: 10, m0: 3, m1: 47 } };                 // 한 시간에 한 번: 상자 n개, 한 사람이 max개까지, min분 동안. m0~m1분 사이 아무 때나
 // 📮 연말 건의 이벤트 (2026-12-25 사용자): 기간에 쓴 건의 글마다 관리자가 승인하면 쪽지로 이벤트 코인 (받기는 기한 없음). 승인은 기간이 끝난 뒤에도 됨
