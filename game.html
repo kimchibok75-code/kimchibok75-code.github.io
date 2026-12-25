@@ -2202,8 +2202,8 @@ kbd.gk { display: inline-grid; place-items: center; min-width: 26px; height: 26p
 .uiset .lit-fx label { display: inline-flex; align-items: center; gap: 4px; }
 /* UI 투명도 (--uia): :where라서 원래 있던 숨김·흐림 규칙이 먼저 이김. 마우스를 올리거나 입력 중이면 진하게 */
 :root { --uia: 1; }
-:where(#panel, .hud, .rcol, #questBox, #raidBox, #huntBox, #chat, #actPad) { opacity: var(--uia); transition: opacity .2s; }
-:where(#panel, .hud, .rcol, #questBox, #raidBox, #huntBox, #chat, #actPad):is(:hover, :focus-within) { opacity: 1; }
+:where(#panel, .hud, .rcol, #questBox, #raidBox, #huntBox, #chat, #actPad, .gather-board) { opacity: var(--uia); transition: opacity .2s; }   /* 2026-12-25 쫑글이 건의: 채집 구역 시간 창도 */
+:where(#panel, .hud, .rcol, #questBox, #raidBox, #huntBox, #chat, #actPad, .gather-board):is(:hover, :focus-within) { opacity: 1; }
 .emotes { display: flex; gap: 4px; padding: 0 8px 6px; flex-wrap: wrap; }
 .emotes[hidden] { display: none; }
 @media (max-width: 760px) { .emotes:not([hidden]) { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; margin-bottom: 48px; } .emotes button { padding: 4px 0; } }   /* 2026-11-21 휴대폰: 8개가 두 줄이 되어 춤·브레이크 댄스가 아래 정보창에 가려졌음 → 한 줄 + 아래 정보창(46px) 위로 올림 */
@@ -2493,6 +2493,7 @@ body.surv-on .toast { z-index: 9700; }
   .bt-cmds { grid-template-columns: repeat(4, 1fr); } .bt-cmds button { min-height: 38px; }
   .bt-chat { max-height: 70px; }
 }
+body.nopad:not(.hunting):not(.raiding):not(.jumping):not(.mazing) .actpad { display: none !important; }   /* 2026-12-25 쫑글이 건의: 마을에서 점프 · 공격 버튼 숨기기 (설정) */
 body.saunaing .actpad .ap-atk, body.saunaing .actpad .ap-jump { display: none !important; }   /* 2026-11-28 사우나: 공격 · 점프 없음 */
 .sa-ask { margin: 12px 0 0; padding: 9px 12px; border-radius: 10px; background: #fff3e6; color: #a8521c; font-weight: 800; text-align: center; }
 body.saunaing #raidBox .rb-bar, body.saunaing #raidMin { display: none !important; }   /* 2026-11-28 사우나 현황판: 세 줄만 */
@@ -3672,7 +3673,7 @@ a.iconbtn { color: inherit; text-decoration: none; }
   .jw-g .jw-gc, .jw-g-neck .jw-gc, .jw-g-brace .jw-gc, .jw-g-ear .jw-gc { grid-template-columns: repeat(5, 42px); justify-content: start; }
   .jw-fxs { margin-top: 4px; }
   .jw-bag { min-height: 0; padding: 12px 12px 0; overflow: visible; } .jw-grid { flex: none; max-height: 52vh; overflow-y: auto; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)) !important; }
-  .jw-bag .cf-chips { flex-wrap: wrap; } .jw-flt { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .jw-flt input { grid-column: 1 / -1; order: -1; }
+  .jw-bag .cf-chips { flex-wrap: wrap; } .jw-flt { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .jw-flt [data-cfin="aopt"] { grid-column: 1 / -1; order: -1; }
   .jw-bf { flex-wrap: wrap; } .jw-bf.dm { margin: 0 -12px; padding: 10px 12px 12px; } .jw-bf.dm > .jw-dmi { flex: 1 0 100%; } .jw-bf.dm > .cf-btn { flex: 1 1 auto; padding-left: 8px; padding-right: 8px; }   /* 2026-12-17 휴대폰: 분해 정보 한 줄 위, 버튼은 아래 한 줄 */
   @media (max-width: 360px) { .jw-g { grid-template-columns: 50px minmax(0, 1fr) !important; } .jw-g .jw-gc, .jw-g-neck .jw-gc, .jw-g-brace .jw-gc, .jw-g-ear .jw-gc { grid-template-columns: repeat(5, 36px) !important; gap: 4px !important; } .jw-eq .cf-slot { width: 36px !important; height: 36px !important; } }   /* 2026-12-14 아주 좁은 휴대폰(320px)에서 장착 칸이 옆으로 넘치던 것 */
   /* 2026-12-14 민대21 제보: 세공소 '내 장신구'는 일괄 분해 줄이 목록 맨 아래라 한참 내려야 했음 → 목록 위로 (장비 가방은 그대로) */
@@ -5793,7 +5794,7 @@ function hairTint(id, col) {
 const ACC_G = { g1: [31, .34], g2: [31, .43], g3: [31, .344], g4: [31, .355], g5: [32, .348], g6: [31, .242], g7: [31, .398] };   // [너비, 세로/가로]
 // [너비, 세로/가로, 위 끝 = hy + 이 값]. 2026-11-26 사용자: 수염이 눈까지 올라왔음 → 그림마다 입 구멍(또는 수염 가운데 윗줄)을 재서 입 자리에 맞춤
 // 얼굴 = hy ~ hy + 26, 눈 hy + 16, 입 hy + 22.5 · 콧수염 윗줄 hy + 20 → 구레나룻은 눈 옆 아래에서 시작, 수염 덩어리는 턱 밑으로 내려옴
-const ACC_B = { b1: [31.5, 0.579, 17.0], b2: [30.75, 0.683, 17.5], b3: [33.25, 0.474, 16.75], b4: [29.25, 0.675, 17.0], b5: [26.5, 0.698, 20.25], b6: [22.0, 0.659, 20.25], b7: [17.0, 0.341, 19.85], b8: [51, 36.48 / 51, 13], b9: [51, 36.48 / 51, 13] };   /* 트리 수염은 뇌절 수염(b8)과 위치 · 크기 똑같이 (2026-12-25 사용자) */   /* b7 말린 콧수염 (틀 hy+18.75 + 다른 수염처럼 2 내림) */   // 2026-11-26 사용자가 틀에 직접 그린 최종 수염 (beard-tpl.py build) · 그 뒤 '다 내려' → 모두 2 내림
+const ACC_B = { b1: [31.5, 0.579, 17.0], b2: [30.75, 0.683, 17.5], b3: [33.25, 0.474, 16.75], b4: [29.25, 0.675, 17.0], b5: [26.5, 0.698, 20.25], b6: [22.0, 0.659, 20.25], b7: [13.5, 0.341, 21.2], b8: [51, 36.48 / 51, 13], b9: [51, 36.48 / 51, 13] };   /* 트리 수염은 뇌절 수염(b8)과 위치 · 크기 똑같이 (2026-12-25 사용자) */   /* b7 말린 콧수염 (틀 hy+18.75 + 다른 수염처럼 2 내림) */   // 2026-11-26 사용자가 틀에 직접 그린 최종 수염 (beard-tpl.py build) · 그 뒤 '다 내려' → 모두 2 내림
 const ACC_TINT = new Map();
 function accTint(id, col) {
   const k = id + col; if (ART['ac|' + k]) return 'ac|' + k; const im = ART['ac-' + id]; if (!im) return null;
@@ -6194,7 +6195,7 @@ const LOWMEM = (() => { let n = 0; try { n = +localStorage.getItem('cbt-lowmem')
 //   해상도(dpr) · 1초에 그리는 횟수(fps, 0 = 제한 없음) · 이펙트 알갱이 비율(fx) · 그리는 다른 사람 수(ppl) · 꾸밈(물결·연기·분위기·남의 세트 이펙트) · 창 그림자
 const GFX_LV = (() => { try { const v = localStorage.getItem('cbt-gfx'); return v === 'mid' || v === 'low' ? v : 'high'; } catch { return 'high'; } })();
 // 2026-11-23 그래픽 상세 설정 (사용자): 화면 흔들림 · 스킬 이펙트 켜기/끄기, UI 투명도. 이 기기에만 저장 (localStorage cbt-gopt), 새로 고침 없이 바로 적용
-const GOPT = (() => { const d = { shake: true, fx: true, ui: 100, dmg: 100, noP: false, lit: true }; try { const o = JSON.parse(localStorage.getItem('cbt-gopt') || '{}'); return { lit: o.lit !== false, noP: o.noP === true, shake: o.shake !== false, fx: o.fx !== false, ui: Math.max(30, Math.min(100, +o.ui || 100)), dmg: Math.max(15, Math.min(100, +o.dmg || 100)) }; } catch { return d; } })();   // 2026-12-14 사용자: 빛 효과 기본 켜짐 (끈 사람만 꺼짐)
+const GOPT = (() => { const d = { pad: true, shake: true, fx: true, ui: 100, dmg: 100, noP: false, lit: true }; try { const o = JSON.parse(localStorage.getItem('cbt-gopt') || '{}'); return { pad: o.pad !== false, lit: o.lit !== false, noP: o.noP === true, shake: o.shake !== false, fx: o.fx !== false, ui: Math.max(30, Math.min(100, +o.ui || 100)), dmg: Math.max(15, Math.min(100, +o.dmg || 100)) }; } catch { return d; } })();   // 2026-12-14 사용자: 빛 효과 기본 켜짐 (끈 사람만 꺼짐)
 const DMA = () => GOPT.dmg / 100;   // 2026-11-23 데미지 숫자 진하기 (사냥터·레이드·빙고·던전의 떠오르는 숫자)
 // 2026-11-24 사용자: 설정 → 경험치 요약 보기 (기본 켬). 켜면 1억부터 2.9억처럼 줄여 보여 줌 (1억 아래는 그대로). 이 기기에만 (localStorage cbt-expsum)
 const EXPSUM = { on: (() => { try { return localStorage.getItem('cbt-expsum') !== '0'; } catch { return true; } })() };
@@ -6204,7 +6205,7 @@ const fmtExpBar = (ex, need) => { if (!EXPSUM.on || need < 1e8) return `${Math.r
 const fmtTile = n => { n = Math.round(n || 0); if (!EXPSUM.on || Math.abs(n) < 1e5) return n.toLocaleString(); return Math.abs(n) >= 1e8 ? `${+(n / 1e8).toFixed(n < 1e10 ? 1 : 0)}억` : fmtMan(n); };   // 2026-11-24 사용자: 사냥 현황판 칸은 10만부터 만 · 억으로 (경험치 요약 보기 설정을 따름)
 const fmtExp = n => { n = Math.round(n || 0); if (!EXPSUM.on || Math.abs(n) < 1e8) return n.toLocaleString(); const v = n / 1e8; return `${+v.toFixed(v < 100 ? 1 : 0)}억`; };
 function goptSave() { try { localStorage.setItem('cbt-gopt', JSON.stringify(GOPT)); } catch {} }
-function goptUi() { document.documentElement.style.setProperty('--uia', String(GOPT.ui / 100)); }
+function goptUi() { document.body.classList.toggle('nopad', !GOPT.pad); document.documentElement.style.setProperty('--uia', String(GOPT.ui / 100)); }
 if (CLONE) { GOPT.shake = false; GOPT.fx = false; GOPT.dmg = 15; GOPT.lit = false; }   // 2026-11-25 분신 시험 화면: 흔들림 · 스킬 이펙트 끔 (테스트 속도)
 const SHK = v => GOPT.shake ? v : 0;   // 흔들림을 끄면 0
 const GFX = { lv: GFX_LV, ...({ high: { dpr: 2, fps: PHONE ? 60 : 0, fx: 1, ppl: 999, deco: 2 }, mid: { dpr: 1.5, fps: 60, fx: .6, ppl: 30, deco: 1 }, low: { dpr: PHONE ? 1.15 : 1, fps: 30, fx: .3, ppl: 12, deco: 0 } })[GFX_LV] };
@@ -11640,6 +11641,7 @@ function mzMsg(m) {
     if (o) { o.tx = x; o.ty = y; o.st = st || ''; o.sh = sh; o.b = b; if (at && at !== o.lastAt) { o.lastAt = at; o.buf.push([at, x, y]); if (o.buf.length > 30) o.buf.shift(); } }
   }
   if (m.ht) RD.ht = new Set(m.ht);
+  if (m.t === 'hi') RD.kl = new Map(m.kl || []); if (m.t === 'die' && m.kl) (RD.kl ||= new Map()).set(m.g, m.kl);   // 추격자가 잡은 사람들
   if (m.t === 'fast') { sfx('alarm'); mzLog(`⏩ 5분이 지났어요! ${mzMob().s} 점점 빨라져요`, 'hot'); }
   if (m.t === 'more') { m.ch.forEach(([x, y], k) => { RD.ch[m.i0 + k] = { x, y, o: 0 }; }); sfx('alarm'); mzLog(`📦 새 ${RD.xm ? '선물 ' : ''}상자 ${m.ch.length}개가 나타났어요! ${mzMob().n}도 더 늘어나요`, 'gold'); }
   if (m.t === 'ht') { (RD.ht ||= new Set()).add(m.i); sfx('coin'); mzLog(`📍 남은 상자 하나의 위치가 드러났어요 (${MAZE.hint}초마다)`, 'gold'); }
@@ -11772,6 +11774,17 @@ function mzGift(cx, cy, o, b) {
   for (const k of [-1, 1]) { ctx.fillStyle = '#1b1410'; ctx.beginPath(); ctx.ellipse(cx + k * 6, cy - 15 + b, 7.4, 5.2, k * .5, 0, 7); ctx.fill(); ctx.fillStyle = '#ffd34d'; ctx.beginPath(); ctx.ellipse(cx + k * 6, cy - 15 + b, 5.4, 3.2, k * .5, 0, 7); ctx.fill(); } ctx.fillStyle = '#e8b13a'; ctx.beginPath(); ctx.arc(cx, cy - 13 + b, 3, 0, 7); ctx.fill();
 }
 // 🦌 광기의 루돌프: 빨갛게 빛나는 검은 눈 · 번쩍이는 빨간 코 · 전구 줄이 엉킨 뿔
+// 2026-12-25 사용자 · 백열전구 건의: 추격자는 처음 잡은 사람의 모자(없으면 머리카락)를 쓰고, 머리 위에 'ㅇㅇ 킬러'가 잡은 만큼 쌓임 (일반 · 크리스마스 테마 모두)
+const mzVic = id => (id === me.uid ? me : RD.ps.get(id));
+function mzTrophy(g, x, y, k) {   // (x, y) = 머리 꼭대기
+  const v = mzVic(RD.kl?.get(g.id)?.[0]); if (!v) return; const hat = v.hat && v.hat !== 'none' ? v.hat : '', H = v.equip?.hat;
+  const P = hat && hat !== 'clear' ? hatParts(hat, -45, v.face) : !hat && H?.st ? helmParts(H, -45) : hairParts(v.hair, v.hairC || HAIR_COLORS[0], -45).front; if (!P.length) return;
+  ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.translate(0, 45); inkDraw(ctx, P, 2.2); ctx.restore();
+}
+function mzKillTag(g) {
+  const L = RD.kl?.get(g.id); if (!L?.length) return; ctx.font = '900 13px "IBM Plex Sans KR", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(28,8,10,.92)'; ctx.fillStyle = '#ff8d7a';
+  L.forEach((id, i) => { const n = id === me.uid ? me.nick : RD.ps.get(id)?.name; if (!n) return; const y = g.y - 98 - i * 16; ctx.strokeText(n + ' 킬러', g.x, y); ctx.fillText(n + ' 킬러', g.x, y); });
+}
 function mzRudolf(g, now) {
   const t = now / 1000 + g.seed, d = g.dir || 1, run = t * 13, jx = Math.sin(t * 47) * .9, jy = Math.cos(t * 39) * .8, ink = '#1d1214', hop = Math.abs(Math.sin(run / 2)) * 4, e = .65 + Math.sin(t * 8) * .35, c = ctx;
   c.fillStyle = 'rgba(0,0,0,.4)'; c.beginPath(); c.ellipse(g.x, g.y + 14, 28, 8, 0, 0, 7); c.fill();
@@ -11795,6 +11808,7 @@ function mzRudolf(g, now) {
   const gl = c.createRadialGradient(9, -6, 1, 9, -6, 15); gl.addColorStop(0, `rgba(255,70,50,${.5 * e})`); gl.addColorStop(1, 'rgba(255,40,30,0)'); c.fillStyle = gl; c.fillRect(-16, -31, 50, 50); el(9, -6, 6, 5.4, ink); el(9, -6, 4.6, 4.1, e > .6 ? '#ff4a3c' : '#c9201f'); el(7.4, -7.6, 1.4, 1, 'rgba(255,255,255,.9)');
   // 검은 눈 + 빨간 빛 (2026-12-24 사용자: 핏발 선 눈은 너무 무서움)
   for (const [x, y] of [[-1, -15], [15, -16]]) { const q = c.createRadialGradient(x, y, 3, x, y, 10); q.addColorStop(0, `rgba(255,40,30,${.6 + e * .4})`); q.addColorStop(.45, `rgba(255,40,30,${.15 + e * .2})`); q.addColorStop(1, 'rgba(255,30,20,0)'); c.fillStyle = q; c.fillRect(x - 12, y - 12, 24, 24); el(x, y, 4.3, 5.4, '#0d0608'); el(x + .4, y + .4, 1.9, 2.5, `rgba(255,${50 + 40 * e | 0},45,${.6 + e * .4})`); el(x - 1.3, y - 2, .9, 1.1, 'rgba(255,255,255,.85)'); }
+  mzTrophy(g, 6, -31, 1.15);
   c.restore();
 }
 function mzChest(x, y, o, now) {
@@ -11820,6 +11834,7 @@ function mzGolem(g, now) {
   ctx.strokeStyle = 'rgba(30,26,34,.6)'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(-8, -16); ctx.lineTo(-3, -6); ctx.lineTo(-9, 4); ctx.moveTo(9, 2); ctx.lineTo(4, 10); ctx.lineTo(10, 16); ctx.stroke();
   const e = .75 + Math.sin(t * 9) * .25; ctx.shadowColor = '#ff7a2f'; ctx.shadowBlur = 10; ctx.fillStyle = `rgba(255,${140 + 60 * e | 0},60,1)`; ctx.beginPath(); ctx.arc(-6, -5, 3.4, 0, 7); ctx.arc(6, -5, 3.4, 0, 7); ctx.fill(); ctx.shadowBlur = 0;
   ctx.fillStyle = 'rgba(126,200,90,.55)'; ctx.beginPath(); ctx.arc(-11, -14, 3, 0, 7); ctx.arc(12, -12, 2.2, 0, 7); ctx.fill();
+  mzTrophy(g, 0, -20, 1.1);
   ctx.restore();
 }
 function mzPile(q, now) {
@@ -11859,6 +11874,7 @@ function mzRender(now) {
   { const F = RD.st ? RD.ps.get(RD.watch) || me : me, r = MAZE.light * T; const gr = ctx.createRadialGradient(F.x, F.y, r * .35, F.x, F.y, r * 1.15); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.42)'); ctx.fillStyle = gr; ctx.fillRect(F.x - W / z, F.y - H / z, W / z * 2, H / z * 2); }
   if (RD.ht) for (const i of RD.ht) { const C = RD.ch[i]; if (!C || C.o || C.x < x0 || C.x > x1 || C.y < y0 || C.y > y1) continue; const hx = C.x * T + T / 2, hy = C.y * T + T / 2, q = .5 + .5 * Math.sin(now / 260), hg = ctx.createRadialGradient(hx, hy, 4, hx, hy, 46); hg.addColorStop(0, `rgba(255,214,90,${.5 + q * .25})`); hg.addColorStop(1, 'rgba(255,214,90,0)'); ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(hx, hy, 46, 0, 7); ctx.fill(); mzChest(C.x, C.y, 0, now); }   // 드러난 상자는 어둠 속에서도 보임
   if (RD.xm && GFX.deco) { ctx.fillStyle = 'rgba(255,255,255,.8)'; const vw = W / z, vh = H / z; for (let i = 0; i < 34; i++) { const a = SNOW_R[i * 3 % SNOW_R.length], b = SNOW_R[(i * 3 + 1) % SNOW_R.length], q = SNOW_R[(i * 3 + 2) % SNOW_R.length], sx = cam.x - vw / 2 + (((a * vw + Math.sin(now / 1500 + b * 6) * 14 - cam.x) % vw) + vw) % vw, sy = cam.y - vh / 2 + (((b * vh + now * (.018 + q * .03) - cam.y) % vh) + vh) % vh; ctx.globalAlpha = .3 + q * .4; ctx.beginPath(); ctx.arc(sx, sy, .9 + q * 1.3, 0, 7); ctx.fill(); } ctx.globalAlpha = 1; }   // 지붕 틈으로 날리는 눈
+  for (const g of RD.gol.values()) if (inV(g)) mzKillTag(g);
   for (const o of people) nameTag(o, now);
   if (!RD.st) nameTag(me, now);
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -23131,8 +23147,9 @@ function cfAccBody() {
   const fxs = Object.entries(sum).map(([k, v]) => { const O = ACC_OPT[k], cp = accCap(me, k), got = Math.min(v, cp); return { k, O, cp, got, over: v > cp + 1e-9 }; }).sort((a, b) => b.got - a.got);
   const fxRow = f => `<div class="jw-fx"><div><span>${esc(f.O.n)}</span><b>+${fq(f.got)}${f.O.unit || ''}</b></div></div>`;   /* 2026-12-02 상한 없음 → 막대 · 상한 글자 뺌 */
   const QR = Object.keys(QCOL), qi = q => QR.indexOf(q), opt = F.opt.trim(), owned = items.filter(x => x.state !== 'equip');
-  let bag = owned.filter(x => (F.part === 'all' || ACC_BY_C[x.tpl]?.slot === F.part) && (!F.q || x.data.q === F.q) && (!opt || accOptsOf(x.data).some(o => accOptText(o).includes(opt))));
-  if (F.sort === 'q') bag = [...bag].sort((a, b) => qi(b.data.q) - qi(a.data.q)); else if (F.sort === 'v') bag = [...bag].sort((a, b) => accV(b) - accV(a));
+  let bag = owned.filter(x => (F.part === 'all' || ACC_BY_C[x.tpl]?.slot === F.part) && (!F.q || x.data.q === F.q) && (!opt || accOptsOf(x.data).some(o => o.k === opt)));
+  const optN = {}; for (const x of owned) for (const k of new Set(accOptsOf(x.data).map(o => o.k))) optN[k] = (optN[k] || 0) + 1; const optV = x => accOptsOf(x.data).reduce((a, o) => a + (o.k === opt ? +o.v || 0 : 0), 0);   // 2026-12-25 빈ㅡ이 건의: 능력치로 모아 보기 (고르면 높은 순)
+  if (opt && F.sort === 'new') bag = [...bag].sort((a, b) => optV(b) - optV(a)); else if (F.sort === 'q') bag = [...bag].sort((a, b) => qi(b.data.q) - qi(a.data.q)); else if (F.sort === 'v') bag = [...bag].sort((a, b) => accV(b) - accV(a));
   const nBag = items.filter(x => x.state === 'bag').length, filt = F.part !== 'all' || F.q || opt, fullBag = nBag >= (A.bag || 300);
   const empty = !owned.length ? '<div class="cf-blank"><b>가방이 비었어요</b><span>세공소에서 만들거나 경매장에서 살 수 있어요</span><button type="button" class="cf-btn main" data-x="agomake">장신구 만들러 가기</button></div>'
     : `<div class="cf-blank"><b>조건에 맞는 장신구가 없어요</b>${filt ? '<button type="button" class="cf-btn" data-x="areset">필터 초기화</button>' : ''}</div>`;
@@ -23147,8 +23164,8 @@ function cfAccBody() {
       <div class="jw-fxs"><div class="jw-h"><h5>적용 효과</h5><span class="jw-n">${fxs.length}종</span></div>${fxs.length ? fxs.slice(0, 4).map(fxRow).join('') + (fxs.length > 4 ? `<p class="cf-hint">외 ${fxs.length - 4}종</p>` : '') : '<p class="cf-hint">장착하면 옵션별 적용값이 보여요</p>'}<button type="button" class="jw-all" data-x="afx">전체 효과 보기</button></div></div>
     <div class="jw-col jw-bag"><div class="jw-h"><h5>장신구 가방</h5><span class="jw-n${fullBag ? ' full' : ''}"><b>${nBag}</b> / ${A.bag}${fullBag ? ' · 가득 참' : ''}</span></div>
       <div class="cf-chips">${[['all', '전체'], ...Object.entries(SLOT_NM)].map(([k, t]) => `<button type="button" class="${F.part === k ? 'on' : ''}" data-x="apart:${k}">${t}</button>`).join('')}</div>
-      <div class="jw-flt"><select class="cf-in" data-cfin="aq"><option value="">모든 품질</option>${QR.map(q => `<option value="${q}"${F.q === q ? ' selected' : ''}>${QUAL_BY[q].n}</option>`).join('')}</select><input type="search" class="cf-in" data-cfin="aopt" placeholder="옵션 검색" value="${esc(F.opt)}" autocomplete="off"><select class="cf-in" data-cfin="asort"><option value="new"${F.sort === 'new' ? ' selected' : ''}>최근 순</option><option value="q"${F.sort === 'q' ? ' selected' : ''}>품질 순</option><option value="v"${F.sort === 'v' ? ' selected' : ''}>가치 순</option></select></div>
-      ${bag.length ? `<div class="cf-grid jw-grid gb-grid" data-sc="ag">${bag.map(x => `<button type="button" class="cf-cell gb-cell${accWorn(x.data) ? ' worn' : ''}${F.dm ? (F.ds.has(x.uuid) ? ' dsel' : '') : F.sel === x.uuid ? ' on' : ''}${F.dm && !DM_OK(x) ? ' dno' : ''}" style="--qc:${QCOL[x.data.q]}" data-x="${F.dm ? 'adt' : 'asel'}:${x.uuid}"${F.dm && !DM_OK(x) ? ' disabled' : ''} data-au="${x.uuid}"${!F.dm && x.state === 'bag' ? ' data-drag="b"' : ''}>${accMarks(x)}<span class="gb-hd"><span class="gb-ci">${accImg(x.tpl, 'cf-si')}${x.data?.lock ? '<i class="jw-lki" title="잠김">🔐</i>' : ''}${x.state !== 'bag' ? `<em>${{ stored: '보관', listed: '매물', mail: '정산' }[x.state] || ''}</em>` : ''}${x.data.bd ? '<i class="cf-bd" title="귀속">🔒</i>' : ''}</span><span class="gb-top"><i class="gb-q" style="--qc:${QCOL[x.data.q]}">${QUAL_BY[x.data.q]?.n || ''}</i><em class="gb-v gb-an">${esc(ACC_BY_C[x.tpl]?.n || x.tpl)}</em></span></span><span class="gb-cx">${accOptsOf(x.data).map(o => `<small${opt && accOptText(o).includes(opt) ? ' class="hit"' : ''}>${ACC_S[o.k] || ACC_OPT[o.k]?.n || o.k} <b>+${tz(o.v, 2)}${(ACC_OPT[o.k]?.unit || '').replace('%p', '%')}</b></small>`).join('') || '<small class="gb-no">옵션 없음</small>'}</span>${F.dm && F.ds.has(x.uuid) ? '<i class="cf-dck">✓</i>' : ''}</button>`).join('')}</div>` : empty}
+      <div class="jw-flt"><select class="cf-in" data-cfin="aq"><option value="">모든 품질</option>${QR.map(q => `<option value="${q}"${F.q === q ? ' selected' : ''}>${QUAL_BY[q].n}</option>`).join('')}</select><select class="cf-in" data-cfin="aopt" aria-label="능력치"><option value="">모든 능력치</option>${[['combat', '전투'], ['life', '생활']].map(([g, t]) => `<optgroup label="${t}">${ACC_OPTS.filter(o => (o.group === 'life') === (g === 'life') && (optN[o.id] || o.id === opt)).map(o => `<option value="${o.id}"${o.id === opt ? ' selected' : ''}>${esc(o.n)} (${optN[o.id] || 0})</option>`).join('')}</optgroup>`).join('')}</select><select class="cf-in" data-cfin="asort"><option value="new"${F.sort === 'new' ? ' selected' : ''}>${opt ? '능력치 순' : '최근 순'}</option><option value="q"${F.sort === 'q' ? ' selected' : ''}>품질 순</option><option value="v"${F.sort === 'v' ? ' selected' : ''}>가치 순</option></select></div>
+      ${bag.length ? `<div class="cf-grid jw-grid gb-grid" data-sc="ag">${bag.map(x => `<button type="button" class="cf-cell gb-cell${accWorn(x.data) ? ' worn' : ''}${F.dm ? (F.ds.has(x.uuid) ? ' dsel' : '') : F.sel === x.uuid ? ' on' : ''}${F.dm && !DM_OK(x) ? ' dno' : ''}" style="--qc:${QCOL[x.data.q]}" data-x="${F.dm ? 'adt' : 'asel'}:${x.uuid}"${F.dm && !DM_OK(x) ? ' disabled' : ''} data-au="${x.uuid}"${!F.dm && x.state === 'bag' ? ' data-drag="b"' : ''}>${accMarks(x)}<span class="gb-hd"><span class="gb-ci">${accImg(x.tpl, 'cf-si')}${x.data?.lock ? '<i class="jw-lki" title="잠김">🔐</i>' : ''}${x.state !== 'bag' ? `<em>${{ stored: '보관', listed: '매물', mail: '정산' }[x.state] || ''}</em>` : ''}${x.data.bd ? '<i class="cf-bd" title="귀속">🔒</i>' : ''}</span><span class="gb-top"><i class="gb-q" style="--qc:${QCOL[x.data.q]}">${QUAL_BY[x.data.q]?.n || ''}</i><em class="gb-v gb-an">${esc(ACC_BY_C[x.tpl]?.n || x.tpl)}</em></span></span><span class="gb-cx">${accOptsOf(x.data).map(o => `<small${opt && o.k === opt ? ' class="hit"' : ''}>${ACC_S[o.k] || ACC_OPT[o.k]?.n || o.k} <b>+${tz(o.v, 2)}${(ACC_OPT[o.k]?.unit || '').replace('%p', '%')}</b></small>`).join('') || '<small class="gb-no">옵션 없음</small>'}</span>${F.dm && F.ds.has(x.uuid) ? '<i class="cf-dck">✓</i>' : ''}</button>`).join('')}</div>` : empty}
       ${dmFoot}</div>
     <div class="jw-col jw-det">${cfAccDet(F.dm ? null : sel, items)}</div></div>`;
 }
@@ -24658,6 +24675,7 @@ const gfxSetHtml = () => `<div class="uiset" id="gfxSet"><div><label>🖥️ 그
   <div class="gopt"><b>🎛️ 그래픽 상세</b>
   <label class="chk"><input type="checkbox" id="goShake" ${GOPT.shake ? 'checked' : ''}> 📳 화면 흔들림</label>
   <label class="chk"><input type="checkbox" id="goNoP" ${GOPT.noP ? 'checked' : ''}> <span>🙅 다른 사람 안 눌리게<small class="muted" style="display:block;font-weight:500">사람을 눌러도 정보창이 안 떠요</small></span></label>
+  ${matchMedia('(hover: none), (pointer: coarse)').matches ? `<label class="chk"><input type="checkbox" id="goPad" ${GOPT.pad ? 'checked' : ''}> <span>🕹️ 마을에서 점프 · 공격 버튼 보이기<small class="muted" style="display:block;font-weight:500">꺼도 사냥 · 레이드 · 미니 게임에서는 보여요</small></span></label>` : ''}
   <label class="chk"><input type="checkbox" id="goLit" ${GOPT.lit ? 'checked' : ''}> <span>🌗 시간 변화 · 빛 효과 <b class="lit-tag">테스트</b><small class="muted" style="display:block;font-weight:500">아침 · 노을 · 밤 · 그림자</small></span></label>
   ${me?.admin ? `<div class="lit-tool" id="litTool" ${GOPT.lit ? '' : 'hidden'}><div class="lit-fx">${LIT_FXN.map(([k, n]) => `<label><input type="checkbox" data-litfx="${k}" ${LIT.fx[k] ? 'checked' : ''}> ${n}</label>`).join('')}</div></div>` : ''}   <!-- 2026-12-14 사용자: 일반 유저는 켜기 · 끄기만 (시간 미리보기 · 효과별 켜고 끄기는 관리자만) -->
   <label class="chk"><input type="checkbox" id="goExpSum" ${EXPSUM.on ? 'checked' : ''}> 🔢 경험치 요약 보기 <small class="muted">(2.9억처럼)</small></label>
@@ -24670,6 +24688,7 @@ function wireGfxSet(el) {
   el.querySelector('#litFix')?.addEventListener('input', e => { LIT.fix = +e.target.value % 24; const v = el.querySelector('#litFixV'); if (v) v.textContent = litHM(LIT.fix); gameClockDraw(); });   // 시간 미리보기 = 이 화면에만 (저장 안 함)
   el.querySelectorAll('[data-litfx]').forEach(i => i.addEventListener('change', e => { LIT.fx[e.target.dataset.litfx] = e.target.checked ? 1 : 0; litFxSave(); }));   // V2 효과별 켜고 끄기
   el.querySelector('#litNow')?.addEventListener('click', () => { LIT.fix = null; const h = litHour(), r = el.querySelector('#litFix'), v = el.querySelector('#litFixV'); if (r) r.value = h; if (v) v.textContent = litHM(h) + ' (지금)'; gameClockDraw(); });
+  el.querySelector('#goPad')?.addEventListener('change', e => { GOPT.pad = e.target.checked; goptSave(); goptUi(); });   // 2026-12-25 쫑글이 건의
   el.querySelector('#goNoP')?.addEventListener('change', e => { GOPT.noP = e.target.checked; goptSave(); });   // 2026-11-30 사용자: 다른 사람 안 눌리게
   el.querySelector('#goExpSum')?.addEventListener('change', e => { EXPSUM.on = e.target.checked; try { localStorage.setItem('cbt-expsum', EXPSUM.on ? '1' : '0'); } catch {} try { syncBars(); } catch {} });
   el.querySelector('#goFx')?.addEventListener('change', e => { GOPT.fx = e.target.checked; vfxOn(GOPT.fx); jfxOn(GOPT.fx); strOn(GOPT.fx); ymOn(GOPT.fx); goptSave(); });

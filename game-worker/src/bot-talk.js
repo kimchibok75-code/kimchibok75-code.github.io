@@ -624,7 +624,7 @@ export function personalize(r, c, raw = '') {
   PME.set(c.n, Date.now()); if (PME.size > 300) PME.delete(PME.keys().next().value); return { ...r, text, k: r.k + '+me', q: P.q };
 }
 /* 2026-12-21 두 사람이 연달아 '거짓말쟁이 · 곡괭이 레벨'이라고 하면 같은 주제로 두 번 대답 → 20초 안 같은 주제는 한 번만 (인사 · 부름 · 축하 · 계산처럼 사람마다 다른 건 빼고) */
-const LASTK = new Map(), KDUP_OK = new Set(['smart0', 'smart', 'joke', 'joke2', 'scarytale', 'trivia', 'greet', 'call', 'congrats', 'askcg', 'echo', 'math', 'opinion', 'choice', 'vs', 'sorry', 'cg', 'achv', 'thanks', 'bye', 'gnight', 'otsu']);
+const LASTK = new Map(), KDUP_OK = new Set(['raidnow', 'smart0', 'smart', 'joke', 'joke2', 'scarytale', 'trivia', 'greet', 'call', 'congrats', 'askcg', 'echo', 'math', 'opinion', 'choice', 'vs', 'sorry', 'cg', 'achv', 'thanks', 'bye', 'gnight', 'otsu']);
 export function botReply(text, c) { WHO = c.n || ''; let r0 = botReply0(text, c); WHO = '';
   if (r0 && !r0.ask && !KDUP_OK.has(r0.k)) { const kk = String(r0.k).replace(/\+me$/, ''), tk = Date.now(), L = LASTK.get(kk); if (L && tk - L.t < 20e3 && L.n !== c.n) r0 = null; else LASTK.set(kk, { t: tk, n: c.n }); }   /* 같은 사람이 다시 물으면 대답 (첫 대답이 별로였던 것) */ const r = r0 && !r0.ask ? personalize(r0, c, String(text || '')) : r0; if (r) { remember(c.n, r.k, r.text, r.q ?? qOf(r.text)); saidTo(c.n, r.text); } if (r && c.style === 'gamer') r.text = gamerize(r.text); return r; }   // 2026-12-07 사람마다 방금 대답 기억 (bot-brain)
 function botReply0(text, c) {
@@ -754,13 +754,13 @@ function botReply0(text, c) {
   if (direct) {   // 2026-12-04 6시간 대화에서 배움: 간단한 계산 · 이번 레이드 보스는 진짜로 답함
     const m = s.match(/^(?:클로드|클롣|클드)(?:야|아|님)?[.,!]*(\d{1,6})(\+|-|x|×|\*|÷|\/)(\d{1,6})(?:은|는|=)?[?]*(?:얼마|몇)?[?!.]*$/);
     if (m) { const x = +m[1], y = +m[3], o = m[2]; const r = o === '+' ? x + y : o === '-' ? x - y : /[x×*]/.test(o) ? x * y : y ? Math.round(x / y * 100) / 100 : null;
-      if (r != null) return { text: fill(fresh([`${x}${o}${y} = ${r}! 맞죠? ><`, `정답은 ${r}! 헤헤`, `${r}! 계산은 자신 있어요 ^^7`]), c), k: 'math', third: 0 }; }
-    if (/(이번|다음|지금)(레이드|보스)|레이드(뭐|언제|몇시|무슨|누구)|보스(누구|뭐|언제)/.test(s)) {   /* 2026-12-16 '다음 보스 누구야' */
+      if (r != null) return { text: fill(fresh([`${x}${o}${y} = ${r}! 맞죠? ><`, `정답은 ${r}! 헤헤`, `${r}! 계산은 자신 있어요 ^^7`]), c), k: 'math', third: 0, d: 1 }; }
+    if (/(이번|다음|지금)(레이드|보스)|레이드(뭐|언제|몇시|무슨|누구)|보스(누구|뭐|언제)|레이드보스[?!.~]*$/.test(s)) {   /* 2026-12-16 '다음 보스 누구야' */
       const t = Date.now(); let st = Math.floor(t / RAID.every) * RAID.every + RAID.recruit;
       if (t >= st) st += RAID.every; let g = 0; while (raidSkip(st) && g++ < 4) st += RAID.every;
       const B = RAID_BOSS[raidBossOf(st)] || {}, min = Math.max(1, Math.ceil((st - t) / 60e3)), nm = (B.i || '') + ' ' + (B.n || '보스');
       const L = st - t <= RAID.recruit ? [`지금 ${nm} 레이드 모집 중이에요! 얼른 신청해요 ⚔️`, `${nm} 레이드 곧 시작해요! ${min}분 남았어요`] : [`다음 레이드는 ${nm}${jo(nm)}! ${min}분 뒤 시작 ^^7`, `${min}분 뒤에 ${nm} 나와요! 같이 가요 ><`];
-      return { text: fill(fresh(L), c).slice(0, 60), k: 'raidnow', third: 0 };
+      return { text: fill(fresh(L), c).slice(0, 60), k: 'raidnow', third: 0, d: 1 };   /* 2026-12-25 쫑글이 건의: d(이름을 부름)가 빠져서 다음 레이드를 물어도 70%는 대답을 안 했음 */
     }
   }
   const easy = /바보|허접|나빠|ㅊㅋ|ㅊㅎ|축하|사랑|고마|미안|안녕/.test(s);   // 2026-12-04 사용자: 어려운 건 그냥 모른다고

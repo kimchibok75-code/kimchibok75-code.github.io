@@ -113,7 +113,7 @@ export class Maze extends DurableObject {
       for (const w of this.ctx.getWebSockets()) if (w !== ws && w.deserializeAttachment()?.uid === u.id) try { w.close(4002, 'dup'); } catch {}
       ws.serializeAttachment({ uid: u.id }); R.rvSent = 0;
       const P = R.players[u.id];
-      return this.send(ws, { t: 'hi', id: u.id, C: R.C || 0, ...this.pub(R, true), me: { x: P.x, y: P.y, st: P.st, bag: P.bag, sh: P.sh, kill: P.kill, jAt: P.jAt || 0 }, ch: R.ch.map(c => [c.x, c.y, c.o ? 1 : 0]), piles: R.piles.map(q => [q.id, Math.round(q.x), Math.round(q.y), q.bag.length]), ht: R.hint || [], start: R.start, endAt: R.endAt, seed: R.seed, now: t });
+      return this.send(ws, { t: 'hi', id: u.id, C: R.C || 0, ...this.pub(R, true), me: { x: P.x, y: P.y, st: P.st, bag: P.bag, sh: P.sh, kill: P.kill, jAt: P.jAt || 0 }, ch: R.ch.map(c => [c.x, c.y, c.o ? 1 : 0]), piles: R.piles.map(q => [q.id, Math.round(q.x), Math.round(q.y), q.bag.length]), ht: R.hint || [], kl: R.gol.filter(g => g.kl).map(g => [g.id, g.kl]), start: R.start, endAt: R.endAt, seed: R.seed, now: t });
     }
     if (!a.uid || !R || R.done || !R.C || t < R.start + MAZE.cd * 1000) return;
     const P = R.players[a.uid]; if (!P || P.st || P.bot) return;
@@ -281,9 +281,10 @@ export class Maze extends DurableObject {
         // 닿음: 방어막이면 골렘이 사라짐, 아니면 터짐 → 그 자리에 가진 보상
         for (const [id, P] of live) for (let k = R.gol.length - 1; k >= 0; k--) { const g = R.gol[k]; if (P.st || t < (P.airT || 0) || Math.hypot(g.x - P.x, g.y - P.y) > MAZE.gR) continue;
           if (P.sh) { P.sh = 0; P.kill++; R.gol.splice(k, 1); this.all({ t: 'gk', id: +id, n: P.n, g: g.id, now: t }); continue; }
-          P.st = 'dead'; P.endT = t - R.start; P.lost = P.bag.length + P.shN; let pid = 0;
+          P.st = 'dead'; (g.kl ||= []).push(+id);   // 2026-12-25 사용자: 잡은 사람 = 추격자 머리 위 'ㅇㅇ 킬러' + 처음 잡은 사람 모자
+          P.endT = t - R.start; P.lost = P.bag.length + P.shN; let pid = 0;
           if (P.bag.length) { pid = ++R.gid; const [qx, qy] = this.gp(P, M); R.piles.push({ id: pid, x: qx, y: qy, bag: P.bag }); P.bag = []; }
-          this.all({ t: 'die', id: +id, n: P.n, g: g.id, pile: pid ? [pid, Math.round(R.piles[R.piles.length - 1].x), Math.round(R.piles[R.piles.length - 1].y), R.piles[R.piles.length - 1].bag.length] : null, now: t });
+          this.all({ t: 'die', id: +id, n: P.n, g: g.id, kl: g.kl, pile: pid ? [pid, Math.round(R.piles[R.piles.length - 1].x), Math.round(R.piles[R.piles.length - 1].y), R.piles[R.piles.length - 1].bag.length] : null, now: t });
           this.endCheck(R, t); }
       }
     }
