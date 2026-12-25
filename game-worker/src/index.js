@@ -59,7 +59,7 @@ export { NumRush };
 import { Rps } from './rps.js';   // 2026-12-19 ✊ 역전! 가위바위보
 export { Rps };
 import { Maze } from './maze.js';   // 2026-12-22 🌀 미로 (가칭, 관리자만)
-import { XMAS, xmasOn, xmDayOn, XM_CPN_NO, xmMul, xmDrop, xmGiftRoll, XM_SANTA, XM_SHOW, xmShowOn } from '../../assets/js/game-xmas.js';   // 🎄 크리스마스 이벤트
+import { SUGEV, sugevOn, XMAS, xmasOn, xmDayOn, XM_CPN_NO, xmMul, xmDrop, xmGiftRoll, XM_SANTA, XM_SHOW, xmShowOn } from '../../assets/js/game-xmas.js';   // 🎄 크리스마스 이벤트
 import { MAZE, MAZE_TK, MAZE_LOOT, mzCoin } from '../../assets/js/game-maze.js';
 export { Maze };
 const raidDO = env => env.RAID.get(env.RAID.idFromName('main'));
@@ -499,8 +499,8 @@ function charInsert(env, id, t) {
 // 계정 초기화: 닉네임·비밀번호는 그대로, 게임 기록(캐릭터·집·낚시 기록·공동 건설 기여)은 처음으로
 // 2026-12-25 사용자: ✉️ 쪽지 — 관리자 → 유저 한 사람 (답장 없음). 유저는 메뉴 → 쪽지함에서 봄 (최근 100개)
 const LETTER_MAX = 1000;
-const letterN = (env, uid) => env.DB.prepare('SELECT COUNT(*) n FROM letters WHERE uid = ? AND read_at = 0').bind(uid).first().then(r => r?.n || 0).catch(() => 0);
-const lettersOf = async (env, uid, n = 100) => (await env.DB.prepare('SELECT l.id, l.body, l.at, l.read_at, u.nick AS who FROM letters l LEFT JOIN users u ON u.id = l.from_id WHERE l.uid = ? ORDER BY l.id DESC LIMIT ?').bind(uid, n).all()).results;
+const letterN = (env, uid) => env.DB.prepare('SELECT COUNT(*) n FROM letters WHERE uid = ? AND (read_at = 0 OR (coin > 0 AND got_at = 0))').bind(uid).first().then(r => r?.n || 0).catch(() => 0);
+const lettersOf = async (env, uid, n = 100) => (await env.DB.prepare('SELECT l.id, l.body, l.at, l.read_at, l.coin, l.got_at, u.nick AS who FROM letters l LEFT JOIN users u ON u.id = l.from_id WHERE l.uid = ? ORDER BY l.id DESC LIMIT ?').bind(uid, n).all()).results;
 async function resetAccount(req, env, user) {
   const b = await readBody(req);
   if (String(b.ok || '').trim() !== '동의합니다') fail(400, "'동의합니다'를 정확히 입력해 주세요");
@@ -1416,6 +1416,12 @@ const GAME = {
     return { maze: { xm, st: M.st, got, items, kill: M.kill | 0, coin, list: j.list, n: j.n, esc: j.esc }, log: ['maze', `${M.st} ${items} ${coin}`] };
   },
   // 🎄 선물 상자 열기 {h 상자가 내려온 시간 번호, i 몇 번째 상자}: 한 번에 XMAS.box.max개까지, 내용은 여는 순간 서버가 정함
+  async '/api/letters/claim'(c, b, at, out, env, user) {   // 2026-12-25 ✉️ 쪽지에 든 이벤트 코인 받기 (기한 없음, 캐릭터 저장과 한 batch → 두 번 못 받음)
+    const id = Math.floor(+b.id) || 0, l = await env.DB.prepare('SELECT coin, got_at FROM letters WHERE id = ? AND uid = ?').bind(id, user.id).first();
+    if (!l || !(l.coin > 0)) fail(400, '받을 것이 없는 쪽지예요'); if (l.got_at) fail(400, '이미 받았어요');
+    c.life.bgc = (c.life.bgc | 0) + l.coin;
+    return { letterGot: { id, coin: l.coin }, tx: [env.DB.prepare('UPDATE letters SET got_at = ?, read_at = CASE WHEN read_at = 0 THEN ? ELSE read_at END WHERE id = ? AND uid = ? AND got_at = 0').bind(at, at, id, user.id), env.DB.prepare('INSERT INTO mk_g_mail (x) SELECT 1 WHERE changes() = 0')], log: ['letter-coin', `#${id} 이벤트 코인 +${l.coin}`] };
+  },
   '/api/xmas/box'(c, b, at) {
     townOnly(c); const h = Number(b.h), i = Number(b.i), B = XMAS.box, D = Number.isSafeInteger(h) ? xmDrop(h * 3600e3) : null, L = c.life;
     if (!D || !Number.isInteger(i) || i < 0 || i >= B.n || at < D.start || at > D.end + 15e3) fail(400, '선물 상자가 이미 사라졌어요');
@@ -2822,9 +2828,9 @@ const REASONS = ['욕설·비하', '도배', '불쾌한 행동', '사칭', '기�
 const SUGGEST_MAX = 500;
 async function suggestList(env, user) {
   const adm = !!user.is_admin;
-  const rows = (await env.DB.prepare(`SELECT s.id, s.user_id AS uid, u.nick, s.body, s.priv, s.at FROM suggestions s JOIN users u ON u.id = s.user_id
-    WHERE u.banned = 0 AND (s.priv = 0 OR s.user_id = ? OR ?) ORDER BY s.at DESC LIMIT 60`).bind(user.id, adm ? 1 : 0).all()).results;
-  return json({ list: rows.map(r => ({ ...r, mine: r.uid === user.id })), max: SUGGEST_MAX, admin: adm });
+  const rows = (await env.DB.prepare(`SELECT s.id, s.user_id AS uid, u.nick, s.body, s.priv, s.at, s.ok_at FROM suggestions s JOIN users u ON u.id = s.user_id
+    WHERE u.banned = 0 AND (s.priv = 0 OR s.user_id = ? OR ?) ORDER BY s.at DESC LIMIT ?`).bind(user.id, adm ? 1 : 0, adm ? 300 : 60).all()).results;
+  return json({ list: rows.map(({ ok_at, ...r }) => ({ ...r, mine: r.uid === user.id, ...((adm || r.uid === user.id) && sugevOn(r.at) && { ok: ok_at ? 1 : 0 }) })), max: SUGGEST_MAX, admin: adm });
 }
 async function suggestWrite(req, env, user) {
   const b = await readBody(req), t = now();
@@ -2836,6 +2842,18 @@ async function suggestWrite(req, env, user) {
   if (last && t - last.at < 60e3) fail(429, '1분 뒤에 다시 쓸 수 있어요');
   if ((await env.DB.prepare('SELECT COUNT(*) AS n FROM suggestions WHERE user_id = ? AND at > ?').bind(user.id, t - DAY).first()).n >= 5) fail(429, '건의 글은 하루 5개까지예요');
   await env.DB.prepare('INSERT INTO suggestions (user_id, body, priv, at) VALUES (?, ?, ?, ?)').bind(user.id, body, b.priv ? 1 : 0, t).run();
+  return suggestList(env, user);
+}
+// 2026-12-25 📮 연말 건의 이벤트: 관리자 승인 → 쓴 사람에게 이벤트 코인이 든 쪽지 (한 글에 한 번, 두 번 눌러도 한 번)
+async function suggestOk(env, user, id) {
+  const s = await env.DB.prepare('SELECT user_id, body, at, ok_at FROM suggestions WHERE id = ?').bind(id).first(); if (!s) fail(404, '없는 글이에요');
+  if (!sugevOn(s.at)) fail(400, '이벤트 기간에 쓴 건의 글이 아니에요'); if (s.ok_at) fail(400, '이미 승인한 글이에요');
+  const t = now(), b = [...s.body.replace(/\s+/g, ' ')], q = b.length > 80 ? b.slice(0, 80).join('') + '…' : b.join('');
+  const text = `📮 연말 건의 이벤트\n\n보내 주신 건의가 승인됐어요. 소중한 의견 고마워요!\n\n「${q}」\n\n아래 [받기] 버튼을 누르면 이벤트 코인 ${SUGEV.coin}개를 받아요. 받는 기한은 없어요.\n\n※ 승인은 이벤트 참여 확인이에요. 건의는 종합적으로 판단해서 반영하거나 참고할 예정이라, 무조건 반영되지는 않아요.`;
+  const w = await env.DB.batch([env.DB.prepare('UPDATE suggestions SET ok_at = ? WHERE id = ? AND ok_at = 0').bind(t, id),
+    env.DB.prepare('INSERT INTO letters (uid, from_id, body, at, coin) SELECT ?, ?, ?, ?, ? WHERE changes() = 1').bind(s.user_id, user.id, text, t, SUGEV.coin)]);
+  if (!w[0].meta?.changes) fail(400, '이미 승인한 글이에요');
+  try { await toRooms(env, { act: 'letter', id: s.user_id, n: await letterN(env, s.user_id) }); } catch {}
   return suggestList(env, user);
 }
 async function suggestDel(req, env, user) {
@@ -3228,6 +3246,7 @@ async function admin(p, m, req, env, user, url) {
     const rk = await DB.prepare('SELECT * FROM risk_cases WHERE uid = ?').bind(u.id).first().catch(() => null), rlog = (await DB.prepare('SELECT * FROM risk_log WHERE uid = ? ORDER BY at DESC LIMIT 10').bind(u.id).all().catch(() => ({ results: [] }))).results, tu = await DB.prepare('SELECT trade_until FROM users WHERE id = ?').bind(u.id).first().catch(() => null);
     return json({ user: { ...u, warns: w.results[0].n, reports: r.results[0].n, ips: acc.results[0].ip, devs: acc.results[0].dev, trade_until: tu?.trade_until || 0 }, links: links.results, flags: fl.results, snaps: snaps.results, risk: rk ? { ...rk, data: JSON.parse(rk.data || '{}') } : null, rlog, letters: await lettersOf(env, u.id, 10).catch(() => []) });
   }
+  if (m === 'POST' && p === '/api/admin/suggest-ok') { const r = await suggestOk(env, user, Math.floor(id) || 0); await done('suggest-ok', String(id)); return r; }   // 2026-12-25 📮 건의 승인
   if (m === 'POST' && p === '/api/admin/letter') {   // 2026-12-25 ✉️ 쪽지 보내기
     const u = await userOf(id), text = String(body.text ?? '').replace(/\r\n?/g, '\n').replace(/[^\P{Cc}\n]/gu, '').trim();
     if (!text) fail(400, '쪽지 내용을 적어 주세요'); if ([...text].length > LETTER_MAX) fail(400, `쪽지는 ${LETTER_MAX}자까지 적을 수 있어요`);
