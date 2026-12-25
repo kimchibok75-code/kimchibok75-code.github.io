@@ -2828,7 +2828,7 @@ const REASONS = ['욕설·비하', '도배', '불쾌한 행동', '사칭', '기�
 const SUGGEST_MAX = 500;
 async function suggestList(env, user) {
   const adm = !!user.is_admin;
-  const rows = (await env.DB.prepare(`SELECT s.id, s.user_id AS uid, u.nick, s.body, s.priv, s.at, s.ok_at FROM suggestions s JOIN users u ON u.id = s.user_id
+  const rows = (await env.DB.prepare(`SELECT s.id, s.user_id AS uid, u.nick, s.body, s.priv, s.at, s.ok_at, s.rep, s.rep_at FROM suggestions s JOIN users u ON u.id = s.user_id
     WHERE u.banned = 0 AND (s.priv = 0 OR s.user_id = ? OR ?) ORDER BY s.at DESC LIMIT ?`).bind(user.id, adm ? 1 : 0, adm ? 300 : 60).all()).results;
   return json({ list: rows.map(({ ok_at, ...r }) => ({ ...r, mine: r.uid === user.id, ...((adm || r.uid === user.id) && sugevOn(r.at) && { ok: ok_at ? 1 : 0 }) })), max: SUGGEST_MAX, admin: adm });
 }
@@ -2855,6 +2855,11 @@ async function suggestOk(env, user, id) {
   if (!w[0].meta?.changes) fail(400, '이미 승인한 글이에요');
   try { await toRooms(env, { act: 'letter', id: s.user_id, n: await letterN(env, s.user_id) }); } catch {}
   return suggestList(env, user);
+}
+// 2026-12-25 사용자: 건의 글에 김치복(관리자) 댓글 (글마다 하나, 다시 쓰면 고침 · 빈 글이면 지움)
+async function suggestReply(env, id, text) {
+  const rep = String(text || '').replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').trim(); if ([...rep].length > SUGGEST_MAX) fail(400, `${SUGGEST_MAX}글자까지 쓸 수 있어요`);
+  const r = await env.DB.prepare('UPDATE suggestions SET rep = ?, rep_at = ? WHERE id = ?').bind(rep, rep ? now() : 0, id).run(); if (!r.meta?.changes) fail(404, '없는 글이에요');
 }
 async function suggestDel(req, env, user) {
   const b = await readBody(req), id = Number(b.id);
@@ -3247,6 +3252,7 @@ async function admin(p, m, req, env, user, url) {
     return json({ user: { ...u, warns: w.results[0].n, reports: r.results[0].n, ips: acc.results[0].ip, devs: acc.results[0].dev, trade_until: tu?.trade_until || 0 }, links: links.results, flags: fl.results, snaps: snaps.results, risk: rk ? { ...rk, data: JSON.parse(rk.data || '{}') } : null, rlog, letters: await lettersOf(env, u.id, 10).catch(() => []) });
   }
   if (m === 'POST' && p === '/api/admin/suggest-ok') { const r = await suggestOk(env, user, Math.floor(id) || 0); await done('suggest-ok', String(id)); return r; }   // 2026-12-25 📮 건의 승인
+  if (m === 'POST' && p === '/api/admin/suggest-reply') { await suggestReply(env, Math.floor(id) || 0, body.text); await done('suggest-reply', String(id)); return suggestList(env, user); }   // 2026-12-25 💬 건의 댓글
   if (m === 'POST' && p === '/api/admin/letter') {   // 2026-12-25 ✉️ 쪽지 보내기
     const u = await userOf(id), text = String(body.text ?? '').replace(/\r\n?/g, '\n').replace(/[^\P{Cc}\n]/gu, '').trim();
     if (!text) fail(400, '쪽지 내용을 적어 주세요'); if ([...text].length > LETTER_MAX) fail(400, `쪽지는 ${LETTER_MAX}자까지 적을 수 있어요`);

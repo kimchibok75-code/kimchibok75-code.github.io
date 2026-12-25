@@ -1531,6 +1531,7 @@ canvas.bdg { width: 44px; height: 44px; } canvas.bdg.big, .bdg.big { width: 58px
 .sg-list li { border: 1.5px solid var(--line); border-radius: 12px; padding: 9px 12px; background: #fff; }
 .sg-list li.priv { background: #f6f3fb; } .sg-list li.mine { border-color: color-mix(in srgb, var(--bc) 55%, #fff); }
 .sg-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; } .sg-meta small { color: var(--muted, #6b7280); margin-left: auto; } .sg-meta .mini { min-height: 0; padding: 3px 8px; }
+.bs .sg-rep { margin-top: 9px; padding: 8px 11px; border-radius: 10px; border-left: 4px solid #e8553a; background: #fff4ee; } .sg-rep .sg-meta b { color: #c23f27; } .sg-list .sg-rep p { margin-top: 3px; }   /* 2026-12-25 김치복 댓글 */
 .sg-list p { margin: 6px 0 0; white-space: pre-wrap; word-break: break-word; line-height: 1.5; }
 .bg-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .bg-steps li, .bg-card { display: flex; align-items: center; gap: 10px; border: 1.5px solid var(--line); border-radius: 14px; padding: 10px 12px; background: #fff; }
@@ -18840,13 +18841,13 @@ function askNum(msg, { title = '', ok = '확인', value = '', min = 1, max = 1e1
   });
 }
 // 2026-12-25 쪽지 쓰기 창 (관리자): 여러 줄, 1000자. 보내기 → 글, 취소 → null (바깥을 눌러도 안 닫힘: 쓰던 글을 잃지 않게)
-function askLetter(nick, max = 1000) {
+function askLetter(nick, max = 1000, { title = `✉️ ${nick}님에게 쪽지`, ok: okT = '보내기', value = '', ph = '쪽지 내용' } = {}) {
   return new Promise(res => {
     const el = document.createElement('div'); el.className = 'askbox';
-    el.innerHTML = `<div class="ask-card ltr-w" role="dialog" aria-modal="true"><h4>✉️ ${esc(nick)}님에게 쪽지</h4><textarea class="mk2-in" rows="7" maxlength="${max}" placeholder="쪽지 내용"></textarea><small class="ltr-c">0 / ${nf(max)}</small><div class="ask-btns"><button type="button" class="btn" data-a="0">취소</button><button type="button" class="btn main" data-a="1" disabled>보내기</button></div></div>`;
+    el.innerHTML = `<div class="ask-card ltr-w" role="dialog" aria-modal="true"><h4>${esc(title)}</h4><textarea class="mk2-in" rows="7" maxlength="${max}" placeholder="${esc(ph)}"></textarea><small class="ltr-c"></small><div class="ask-btns"><button type="button" class="btn" data-a="0">취소</button><button type="button" class="btn main" data-a="1" disabled>${esc(okT)}</button></div></div>`;
     const ta = el.querySelector('textarea'), ok = el.querySelector('[data-a="1"]'), done = v => { removeEventListener('keydown', key, true); el.remove(); res(v); };
     const key = e => { e.stopImmediatePropagation(); if (e.key === 'Escape' && !ta.value.trim()) { e.preventDefault(); done(null); } };
-    ta.addEventListener('input', () => { el.querySelector('.ltr-c').textContent = `${nf([...ta.value].length)} / ${nf(max)}`; ok.disabled = !ta.value.trim(); });
+    const cnt = () => { el.querySelector('.ltr-c').textContent = `${nf([...ta.value].length)} / ${nf(max)}`; ok.disabled = !ta.value.trim(); }; ta.value = value; cnt(); ta.addEventListener('input', cnt);
     el.addEventListener('click', e => { const b = e.target.closest?.('[data-a]'); if (b) done(b.dataset.a === '1' ? ta.value.trim() : null); });
     addEventListener('keydown', key, true); document.body.append(el); ta.focus();
   });
@@ -19527,7 +19528,7 @@ function suggestSheet(b, keep) {
       <div class="sg-row"><label class="sg-lock"><input type="checkbox" id="sgPriv"${SG.priv ? ' checked' : ''}> 🔒 비공개 <small>(나와 김치복만 볼 수 있어요)</small></label><span class="sg-n${n > SG.max ? ' full' : ''}" id="sgN">${n} / ${SG.max}</span></div></div>
     <div class="bs-card sg-alt"><span class="sg-ai">💬</span><span>길게 쓰거나 사진을 보내고 싶으면 <a href="${SG_LINKS.cafe}" target="_blank" rel="noopener">네이버 카페</a>나 <a href="${SG_LINKS.discord}" target="_blank" rel="noopener">디스코드</a>로 알려 줘도 좋아요!</span></div>`;
   const list = SG.err ? `<p class="muted">불러오지 못했어요: ${esc(SG.err)}</p>` : !SG.list ? '<p class="muted">불러오는 중…</p>' : !SG.list.length ? '<p class="muted">아직 건의 글이 없어요. 첫 글을 써 주세요!</p>'
-    : `<ul class="sg-list">${SG.list.map(r => `<li class="${r.priv ? 'priv' : ''}${r.mine ? ' mine' : ''}"><div class="sg-meta"><b>${esc(r.nick)}</b>${r.priv ? chip('🔒 비공개', 'lk') : ''}${r.mine ? chip('내 글', 'up') : ''}${r.ok === 1 ? chip(`✅ 승인 · 코인 ${SUGEV.coin}`, 'up') : r.ok === 0 && !SG.admin ? chip('승인 대기') : ''}<small>${sgTime(r.at)}</small>${SG.admin && r.ok === 0 ? `<button class="mini main" data-x="ok:${r.id}">✅ 승인 · 코인 ${SUGEV.coin}개</button>` : ''}${r.mine || SG.admin ? `<button class="mini" data-x="del:${r.id}">지우기</button>` : ''}</div><p>${esc(r.body)}</p></li>`).join('')}</ul>`;
+    : `<ul class="sg-list">${SG.list.map(r => `<li class="${r.priv ? 'priv' : ''}${r.mine ? ' mine' : ''}"><div class="sg-meta"><b>${esc(r.nick)}</b>${r.priv ? chip('🔒 비공개', 'lk') : ''}${r.mine ? chip('내 글', 'up') : ''}${r.ok === 1 ? chip(`✅ 승인 · 코인 ${SUGEV.coin}`, 'up') : r.ok === 0 && !SG.admin ? chip('승인 대기') : ''}<small>${sgTime(r.at)}</small>${SG.admin && r.ok === 0 ? `<button class="mini main" data-x="ok:${r.id}">✅ 승인 · 코인 ${SUGEV.coin}개</button>` : ''}${SG.admin && !r.rep ? `<button class="mini" data-x="rep:${r.id}">💬 댓글</button>` : ''}${r.mine || SG.admin ? `<button class="mini" data-x="del:${r.id}">지우기</button>` : ''}</div><p>${esc(r.body)}</p>${r.rep ? `<div class="sg-rep"><div class="sg-meta"><b>💬 김치복</b><small>${sgTime(r.rep_at)}</small>${SG.admin ? `<button class="mini" data-x="rep:${r.id}">고치기</button><button class="mini" data-x="repx:${r.id}">지우기</button>` : ''}</div><p>${esc(r.rep)}</p></div>` : ''}</li>`).join('')}</ul>`;
   bsOpen(b, {
     tag: '게임에 바라는 점을 김치복에게 전해요', tabs: [['write', '✏️ 글쓰기'], ['list', `📋 건의 글${SG.list ? ` ${SG.list.length}` : ''}`]], tab,
     body: tab === 'write' ? write : list,
@@ -19549,6 +19550,13 @@ function suggestSheet(b, keep) {
     }
     if (x.startsWith('ok:')) {   // 2026-12-25 📮 연말 건의 이벤트 승인 (관리자)
       try { const j = await api('/api/admin/suggest-ok', { id: +x.slice(3) }); SG.list = j.list; SG.at = Date.now(); toast(`✅ 승인했어요. 이벤트 코인 ${SUGEV.coin}개가 든 쪽지를 보냈어요`); sfx('coin'); keepScroll(reopen); } catch (e) { toast('⚠️ ' + e.message); }
+      return;
+    }
+    if (x.startsWith('rep:') || x.startsWith('repx:')) {   // 2026-12-25 💬 김치복 댓글 (관리자)
+      const id = +x.split(':')[1], r = SG.list.find(q => q.id === id), del = x[3] === 'x'; if (!r) return; let text = '';
+      if (del) { if (!await ask('이 댓글을 지울까요?', { title: '🗑️ 댓글 지우기', ok: '지우기', danger: true })) return; }
+      else { text = await askLetter(r.nick, SG.max, { title: `💬 ${r.nick}님 건의에 댓글`, ok: r.rep ? '고치기' : '댓글 달기', value: r.rep || '', ph: '댓글 내용' }); if (text == null) return; }
+      try { const j = await api('/api/admin/suggest-reply', { id, text }); SG.list = j.list; SG.at = Date.now(); toast(del ? '댓글을 지웠어요' : '💬 댓글을 달았어요'); sfx('click'); keepScroll(reopen); } catch (e) { toast('⚠️ ' + e.message); }
       return;
     }
     if (x.startsWith('del:')) {
