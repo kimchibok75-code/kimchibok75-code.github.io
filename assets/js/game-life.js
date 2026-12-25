@@ -271,6 +271,7 @@ export const GATHER_DAILY_MS = 6 * 3600e3;
 // 2026-12-14 보상 (제보: 창을 내리면 채집 구역 자동 진행이 거의 멈췄음, 12-03 ~ 12-14): 정한 한국 날짜 동안 모든 구역 하루 이용 시간 +ms. ms 0이면 꺼짐 (화면 이벤트 탭도 이 값을 씀)
 export const GA_BONUS = { ms: 2 * 3600e3, from: '2026-12-15', to: '2026-12-21' };
 export const NODE_KINDS = { tree: LIFE_DATA.nodes.filter(n => n.skill === 'wood'), rock: LIFE_DATA.nodes.filter(n => n.skill === 'mine') };
+NODE_KINDS.tree.find(n => n.k === 'normal').extra.sap = .18;   // 2026-12-25 사용자: 수액 12% → 18% (하루 얻는 양 1.28만 < 쓰는 양 1.37만, 시세 5만 골드)
 export const NODE_NAME = { tree: { normal: '나무', fine: '고급 나무', magic: '마력 나무', legend: '황금 나무' }, rock: { normal: '바위', metal: '금속 광맥', crystal: '수정 광맥', legend: '전설 광맥' } };
 // 지금 내 레벨 · 도구로 나올 확률 (미해금 종류 몫은 일반으로, 희귀 가중치는 일반 외 종류에 곱한 뒤 정규화)
 let windSecond = -1, windFactor = 1;
