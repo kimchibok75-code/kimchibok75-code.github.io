@@ -267,6 +267,13 @@ export class Raid extends DurableObject {
       const num = (v, lo, hi, d) => Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d;
       return this.all({ t: 'js', id: a.uid, k: m.k, x: Math.round(num(m.x, 0, RAID.W * 32, P.x)), y: Math.round(num(m.y, 0, RAID.H * 32, P.y)), d: num(m.d, 1, 40, 15), n: Math.round(num(m.n, 1, 60, 1)) });
     }
+    if (m.t === 'm') {   // 2026-12-25 사용자: 자리만 0.1초마다 (피해 보고 'p'는 1초마다 그대로). 1초 15개까지, 모아서 0.06초에 한 번 알림
+      { const w = Math.floor(t / 1000); if (P.mw !== w) { P.mw = w; P.mc2 = 0; } if (++P.mc2 > 15) return; }
+      if (P.dead || !Number.isFinite(m.x) || !Number.isFinite(m.y)) return;
+      P.x = Math.max(0, Math.min(RAID.W * 32, m.x)); P.y = Math.max(0, Math.min(RAID.H * 32, m.y)); P.pa = t;
+      if (t - (R.pAt || 0) >= 60) { R.pAt = t; this.all({ t: 'pos', ps: Object.entries(R.players).filter(([, Q]) => Q.pa && !Q.dead).map(([id, Q]) => [+id, Math.round(Q.x), Math.round(Q.y), Q.pa]), now: t }); }
+      return;
+    }
     if (m.t === 'p') {   // 내 위치 + 지난번 뒤로 준 피해 + 쓰러짐
       if (Number.isFinite(m.x) && Number.isFinite(m.y)) { P.x = Math.max(0, Math.min(RAID.W * 32, m.x)); P.y = Math.max(0, Math.min(RAID.H * 32, m.y)); }
       if (m.dead) P.dead = true;

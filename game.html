@@ -9397,6 +9397,7 @@ function raidMsg(m) {
   RD.rx = performance.now();   // 2026-11-26 마지막으로 레이드 소식을 받은 때 (연결이 조용히 끊겼는지 보려고)
   if (m.now) RAIDQ.skew = m.now - Date.now();
   if (m.t === 'gone') { if (RD.start && srvNow() >= RD.start - 500) { RD.ended = true; return raidClaim(RD.start); } toast('이 레이드에 들어갈 수 없어요'); return exitRaid(); }   // 2026-11-26 연결이 끊겼다 다시 붙는 사이 레이드가 끝났으면 쫓아내지 말고 결과 받기
+  if (m.t === 'pos') return rcPos(m);   // 2026-12-25 다른 사람 자리 (0.1초마다)
   if (m.t === 'mwh') return mwHeal(m);   // 2026-11-28 거울 마녀: 오답 분신 → 회복
   if (m.t === 'mwr') return mwResult(m);   // 기믹 성공 · 실패
   if (m.t === 'mwph') { RD.shake = Math.max(RD.shake, 10); sfx('roar'); toast(`🪞 ${MW_PH[m.ph] || ''}`); if (m.ph === 3) raidFloat(mwPos().x, mwPos().y - 200, '💜 주변 거울이 깨져요!', '#e0a8ff', 22); return; }
@@ -9592,9 +9593,8 @@ function updateRaid(dt) {
   for (const f of RD.fx) f.t += dt; RD.fx = RD.fx.filter(f => f.t < f.life);
   if (RD.boss === 'lich') lichUpdate(dt, D, e, live);
   // 다른 참가자: 받은 위치로 부드럽게 + 드래곤 근처면 휘두르는 시늉
+  rcOthers(dt, 1.6);   // 사람은 0.1초마다 온 기록대로, 도우미 주민은 1초마다 오는 자리로 부드럽게
   for (const o of RD.ps.values()) {
-    const dx = o.tx - o.x, dy = o.ty - o.y, d = Math.hypot(dx, dy), sp = Math.max(170, d * 1.6) * dt;   // 1초마다 오는 위치를 늦지 않게 따라감
-    if (d > 1) { const k = Math.min(1, sp / d); o.x += dx * k; o.y += dy * k; o.moving = true; if (Math.abs(dx) > 2) o.dir = dx < 0 ? -1 : 1; } else o.moving = false;
     o.swing = Math.max(0, o.swing - dt);
     if (o.hq?.length && (o.hq[0].t -= dt) <= 0) raidOtherHit(o, o.hq.shift().d, DA);   // 2026-11-20 서버가 알려 준 그 사람의 피해를 나눠서 공격 효과·숫자로
   }
@@ -9671,6 +9671,7 @@ function updateRaid(dt) {
   else if (RD.emb.length < (PHONE ? 40 : 80) && Math.random() < dt * 22) RD.emb.push({ x: Math.random() * RW(), y: Math.random() < .6 ? (3.6 + Math.random() * 2) * T : (7 + Math.random() * 13) * T, t: 0, life: 2 + Math.random() * 2.5, s: 1 + Math.random() * 1.8, h: Math.random(), vy: 20 + Math.random() * 40 });
   for (const p of RD.emb) { p.t += dt; p.y -= p.vy * dt; } RD.emb = RD.emb.filter(p => p.t < p.life);
   if (!RD.ended && (RD.sendT -= dt) <= 0) raidSend();   // 모집 중에도 위치를 보냄 (다른 사람 화면에서 움직이게)
+  if (!RD.ended && !RD.dead && RD.ws?.readyState === 1 && rcSend(dt)) RD.ws.send(JSON.stringify({ t: 'm', x: Math.round(me.x), y: Math.round(me.y) }));   // 2026-12-25 사용자: 레이드도 자리는 0.1초마다 (피해 보고는 1초마다 그대로)
   if ((RD.hudT = (RD.hudT || 0) - dt) <= 0) { RD.hudT = .5; raidHud(); syncBars(); }
 }
 // 다른 참가자의 공격 (2026-11-20): 1초 동안 준 피해를 2~3번으로 나눠, 그 사람 → 보스로 베기·화살·마법 + 숫자 (조금 작고 옅게)
@@ -10011,9 +10012,9 @@ function bgConnect() {
 const bgSendWS = o => { if (RD?.hi && RD.ws?.readyState === 1) RD.ws.send(JSON.stringify(o)); };
 // 2026-12-25 사용자: 빙고 레이스 · 넘버 러시도 점프 레이스처럼 0.1초마다 (움직일 때만, 가만히 있으면 0.5초마다). 서버가 받은 시각(at)대로 0.25초 늦게 재생
 function rcSend(dt) {
-  RD.sendT = (RD.sendT || 0) - dt; RD.idleT = (RD.idleT || 0) - dt; const x = Math.round(me.x), y = Math.round(me.y);
-  if (RD.idleT > 0 && (RD.sendT > 0 || (x === RD.sx && y === RD.sy))) return false;
-  RD.sendT = .1; RD.idleT = .5; RD.sx = x; RD.sy = y; return true;
+  RD.posT = (RD.posT || 0) - dt; RD.idleT = (RD.idleT || 0) - dt; const x = Math.round(me.x), y = Math.round(me.y);
+  if (RD.idleT > 0 && (RD.posT > 0 || (x === RD.sx && y === RD.sy))) return false;
+  RD.posT = .1; RD.idleT = .5; RD.sx = x; RD.sy = y; return true;
 }
 function rcPos(m) {
   const pn = performance.now(), o0 = m.now - pn; RD.poff = RD.poff == null ? o0 : Math.max(o0, RD.poff - 2);   // 서버 시계 차이: 가장 빨리 온 것 기준 (늦게 온 메시지에 흔들리지 않게)
@@ -10023,12 +10024,12 @@ function rcPos(m) {
     o.lastAt = at; o.tx = x; o.ty = y; B.push([at, x, y]); if (B.length > 30) B.shift();
   }
 }
-function rcOthers(dt) {
+function rcOthers(dt, ck = 2.2) {
   const rt = performance.now() + (RD.poff || 0) - 250;
   for (const o of RD.ps.values()) {
     const B = o.buf; let x, y;
     if (B?.length) { while (B.length > 2 && B[1][0] <= rt) B.shift(); const [a, b] = B, k = b ? Math.max(0, Math.min(1, (rt - a[0]) / (b[0] - a[0]))) : 0; x = b ? a[1] + (b[1] - a[1]) * k : a[1]; y = b ? a[2] + (b[2] - a[2]) * k : a[2]; }
-    else { const d = Math.hypot(o.tx - o.x, o.ty - o.y), k = d > 1 ? Math.min(1, Math.max(170, d * 2.2) * dt / d) : 1; x = o.x + (o.tx - o.x) * k; y = o.y + (o.ty - o.y) * k; }
+    else { const d = Math.hypot(o.tx - o.x, o.ty - o.y), k = d > 1 ? Math.min(1, Math.max(170, d * ck) * dt / d) : 1; x = o.x + (o.tx - o.x) * k; y = o.y + (o.ty - o.y) * k; }
     const dx = x - o.x; o.moving = Math.hypot(dx, y - o.y) > 20 * dt; if (Math.abs(dx) > .3) o.dir = dx < 0 ? -1 : 1; o.x = x; o.y = y;
   }
 }
