@@ -1738,7 +1738,13 @@ body.mazing #raidBox .rb-bar, body.mazing #raidMsg, body.mazing #raidMin, body.m
 @media (max-width: 760px) { #termsGate { padding: 0; place-items: stretch; } #termsGate .tg-card { width: 100%; max-height: none; height: 100dvh; border-radius: 0; padding: max(20px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); align-content: start; } }
 #termsGate[hidden] { display: none; } #termsGate .tg-card { width: min(460px, 100%); max-height: calc(100dvh - 32px); overflow: auto; background: #fffdf6; border-radius: 18px; padding: 18px; display: grid; gap: 12px; box-shadow: 0 10px 40px rgba(0,0,0,.4); }
 #termsGate h2 { margin: 0; font-size: 19px; text-align: center; } #termsGate .tg-sub { margin: -6px 0 0; text-align: center; } #termsGate .terms { background: #fff7e6; } #termsGate .tg-go { min-height: 48px; font-size: 16px; }
-.terms.shake { animation: tshake .4s; } @keyframes tshake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.terms.shake, .terms-box.shake .tm-foot { animation: tshake .4s; }
+/* 2026-12-25 사용자: 새 안내 7가지. 글은 안에서 내려 읽고, 입력칸 · 버튼은 아래에 늘 보임 */
+#termsGate .tg-card { display: flex; flex-direction: column; overflow: hidden; max-height: min(calc(100dvh - 32px), 780px); } .tm-scroll { overflow-y: auto; min-height: 0; overscroll-behavior: contain; outline: none; } #termsGate .tm-scroll { flex: 1 1 auto; display: grid; gap: 14px; align-content: start; margin-right: -12px; padding-right: 12px; } .tm-foot { flex: none; }
+#termsWrap .tm-scroll { max-height: min(46dvh, 380px); margin-right: -8px; padding-right: 8px; } #termsWrap .tm-list { display: grid; gap: 7px; } #termsWrap .terms-box { display: grid; gap: 9px; }
+.terms-box .agree { align-items: start; } .tm-end { margin: 4px 2px 2px; font-weight: 700; line-height: 1.6; text-align: center; word-break: keep-all; font-size: 15px; } .terms-box .agree span b, .terms-box .agree small { word-break: keep-all; overflow-wrap: anywhere; } .tm-foot .tTxt { width: 100%; box-sizing: border-box; } .tm-foot .tTxt:read-only { background: #ece9e0; color: #8b8577; border-color: #cfc9ba; cursor: not-allowed; }
+#termsGate .tg-btns { flex: none; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; } #termsGate .tg-btns .btn { margin: 0; } #termsGate .tg-go.wait { opacity: .5; } #termsGate .err { margin: 0; text-align: center; font-weight: 800; color: #c0392b; } #termsGate .err:empty { display: none; }
+@media (max-width: 760px) { #termsGate .tg-card { max-height: none; gap: 10px; } } @media (max-height: 520px) { #termsGate .tg-card { gap: 6px; padding-top: 10px; padding-bottom: 8px; } #termsGate .tg-go, #tgOut { min-height: 42px; } #termsGate .tTxt { padding: 6px 12px; } } @keyframes tshake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
 #authBtn.wait { opacity: .55; }
 .check input { width: 18px; height: 18px; accent-color: var(--leaf); }
 .btn { border: 2px solid var(--ink); border-radius: 12px; padding: 12px 16px; font-weight: 700; background: #fff; box-shadow: 0 3px 0 var(--ink); transition: transform .08s, box-shadow .08s; }
@@ -5096,10 +5102,7 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
           <li><b>수익이 전혀 없는 개인 팬 게임</b>이에요. 광고도, 결제도 없어요.</li>
           <li>혼자 만들고 운영해서 <b>문의 답변이나 오류 수정이 늦거나 미흡할 수 있어요.</b></li>
         </ul>
-        <label class="check agree"><input type="checkbox" class="tA"> <span><b>팬 여러분을 위한 공간이에요.</b><small>치복 온라인은 김치복이 팬 여러분과 함께 즐기고 소통하기 위해 만든 팬 게임이에요. 게임의 취지를 존중해 주시는 분들만 이용해 주세요.</small></span></label>
-        <label class="check agree"><input type="checkbox" class="tB"> <span><b>게임은 언제든 달라질 수 있어요.</b><small>운영 상황에 따라 콘텐츠나 밸런스가 변경되거나 서비스가 종료될 수 있어요. 일부 변경 사항은 개인에게 불리하게 느껴질 수도 있어요.</small></span></label>
-        <label class="check agree"><input type="checkbox" class="tC"> <span><b>서로 즐거운 공간을 만들어 주세요.</b><small>이용자 간 불화를 조장하거나 김치복 및 다른 이용자에게 불쾌감을 주는 행동은 이용 제한의 사유가 될 수 있어요.</small></span></label>
-        <label class="tTxtL"><span>위 내용을 모두 확인하셨다면 아래에 <b>동의합니다</b>를 입력해 주세요.</span><input type="text" class="tTxt" placeholder="동의합니다" autocomplete="off" maxlength="10"></label>
+        <div class="terms-box" data-terms><div class="tm-scroll" tabindex="0"><div class="tm-list"></div></div><div class="tm-foot"></div></div>
         <input type="checkbox" id="agree" hidden>
       </div>
       <label class="check" id="keepWrap"><input type="checkbox" id="keep" checked> 로그인 유지 (30일)</label>
@@ -24741,8 +24744,40 @@ function formSheet(title, fields, btn, onOk) {
 // ───────── 로그인 · 가입 ─────────
 let mode = 'login';
 const nickChecks = nickRule;
-const TERMS_VER = '2026-12-04';   // 2026-12-04 최초 동의 (예전 '2026-11-18')
-const termsOk = box => { const t = box.querySelector('.tTxt'), ok = t.value.trim() === '동의합니다'; t.classList.toggle('ok', ok); return box.querySelector('.tA').checked && box.querySelector('.tB').checked && box.querySelector('.tC').checked && ok; };
+const TERMS_VER = '2026-12-25';   // 2026-12-25 사용자: 글을 새로 쓰고 모든 유저가 다시 동의 (예전 '2026-12-04' · '2026-11-18'). 서버 index.js의 TERMS_VER와 같게
+// 글은 사용자가 준 그대로. 끝까지 내려 읽어야 「동의합니다」를 적을 수 있음 (동의 창 · 가입 화면이 같이 씀)
+const TERMS = [
+  ['팬 여러분을 위한 공간이에요.', '치복 온라인은 김치복이 팬 여러분과 함께 즐기고 소통하기 위해 개인적인 시간과 비용을 들여 만든 팬 게임이에요. 수익을 목적으로 운영하는 게임이 아니며, 게임의 취지를 존중해 주시는 분들만 이용해 주세요.'],
+  ['게임의 운영 방향은 김치복이 결정해요.', '모든 콘텐츠, 밸런스, 보상 및 업데이트는 전적으로 김치복의 판단에 따라 결정돼요. 이용자 개인의 이해관계나 유불리에 따라 운영 방향이 결정되지 않으며, 모든 이용자의 요구를 충족시키기 위한 운영을 지향하지 않아요.'],
+  ['게임에 지나치게 몰입하지 말아 주세요.', '치복 온라인은 경쟁에서 승리하거나 보상을 얻기 위한 게임이 아닌, 팬 여러분이 함께 소통하고 즐기기 위한 게임이에요. 게임에 투자한 시간과 노력, 순위, 재화 등을 이유로 과도한 불만을 표출하거나 운영자에게 부담을 주지 말아 주세요.'],
+  ['건의는 환영하지만 강요는 삼가 주세요.', '건설적인 의견과 버그 제보는 언제든 환영해요. 다만 모든 의견이 반영되는 것은 아니며, 반복적인 불만 표출이나 특정 패치의 강요, 개인의 이익을 위한 과도한 요구는 삼가 주세요.'],
+  ['게임은 언제든 달라질 수 있어요.', '운영자의 판단에 따라 콘텐츠, 밸런스, 재화, 보상 등이 변경되거나 삭제될 수 있으며, 서비스가 중단되거나 종료될 수도 있어요. 일부 변경 사항은 개인에게 불리하게 느껴질 수도 있으니 충분히 이해하고 이용해 주세요.'],
+  ['다른 이용자 역시 김치복의 소중한 팬이에요.', '여러분이 게임에서 만나는 모든 이용자는 김치복을 좋아하고 응원해 주시는 소중한 팬이에요. 단순히 게임 속에서 만난 익명의 이용자라고 생각하여 함부로 대하거나 상처를 주지 말아 주세요. 장난이나 경쟁을 이유로 상대방을 비하하거나 조롱하지 않도록 언행에 각별히 주의해 주세요.'],
+  ['서로 즐거운 공간을 만들어 주세요.', '이용자 간 불화를 조장하거나 김치복 및 다른 이용자에게 불쾌감을 주는 행동, 게임의 운영 취지를 훼손하는 행동은 이용 제한의 사유가 될 수 있어요.'],
+];
+const TERMS_END = '치복 온라인은 김치복과 팬 여러분이 함께 즐기기 위해 만들어진 공간이에요. 그 누구에게도 스트레스나 부담이 되는 공간이 되지 않았으면 좋겠어요.';
+const TERMS_READ = '중요한 글이니 끝까지 읽고 동의해 주세요.';
+// 무엇이 모자란지 (다 됐으면 '')
+const termsWhy = box => { const t = box.querySelector('.tTxt'), ok = t.value.trim() === '동의합니다'; t.classList.toggle('ok', ok);
+  return !box.dataset.read ? TERMS_READ : [...box.querySelectorAll('.agree input')].some(x => !x.checked) ? `${TERMS.length}가지를 모두 읽고 체크해 주세요.` : ok ? '' : '「동의합니다」를 입력해 주세요.'; };
+function termsNag(box, err) {   // 덜 읽었거나 덜 체크한 채 넘어가려 할 때
+  const why = termsWhy(box); if (!why) return false; if (err) err.textContent = why;
+  box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake');
+  if (box.dataset.read) box.querySelector('.agree input:not(:checked)')?.closest('.agree').scrollIntoView({ block: 'center', behavior: 'smooth' });
+  return true;
+}
+document.querySelectorAll('[data-terms]').forEach(box => {
+  box.querySelector('.tm-list').innerHTML = TERMS.map(([t, d]) => `<label class="check agree"><input type="checkbox"> <span><b>${t}</b><small>${d}</small></span></label>`).join('') + `<p class="tm-end">${TERMS_END}</p>`;
+  box.querySelector('.tm-foot').innerHTML = `<label class="tTxtL"><span class="tm-q"></span><input type="text" class="tTxt" placeholder="동의합니다" autocomplete="off" maxlength="10" readonly></label>`;
+  const sc = box.querySelector('.tm-scroll'), inp = box.querySelector('.tTxt'), q = box.querySelector('.tm-q'), err = () => (box.closest('#termsGate') ? $('#tgErr') : $('#authErr'));
+  const lock = () => { q.textContent = '⬇️ 끝까지 읽으면 「동의합니다」를 적을 수 있어요.'; }; lock();
+  const seen = () => { if (box.dataset.read || !sc.clientHeight || sc.scrollTop + sc.clientHeight < sc.scrollHeight - 8) return;
+    box.dataset.read = 1; inp.readOnly = false; q.innerHTML = '위 내용을 모두 확인하셨다면 아래에 <b>동의합니다</b>를 입력해 주세요.'; if (err().textContent === TERMS_READ) err().textContent = ''; box.dispatchEvent(new Event('input', { bubbles: true })); };
+  sc.addEventListener('scroll', seen, { passive: true });
+  const nag = e => { if (!box.dataset.read) { e.preventDefault(); inp.blur(); termsNag(box, err()); } };
+  inp.addEventListener('pointerdown', nag); inp.addEventListener('focus', nag); inp.addEventListener('keydown', nag);
+});
+const termsOk = box => !termsWhy(box);
 // 2026-12-15 사용자: 같은 IP에서 접속한 다른 계정이 있으면 안내 (거래는 막지 않음, 닫기 없음, ‘동의합니다’를 입력해야 확인)
 function rwGateShow() {   // 2026-12-15 관리자가 검토 대기에서 '경고'를 누른 사람: 확인해야 닫힘 (life.rwarn {at, msg, ok})
   const W = me.life?.rwarn; if (!W || W.ok) return; const G = $('#rwGate'); if (!G || !G.hidden) return;
@@ -24761,10 +24796,10 @@ function ipGateShow() {
 }
 function termsGateShow() {   // 2026-12-04 사용자: 예전 유저는 시작할 때 한 번 (동의 전에는 서버가 게임 요청을 모두 막음)
   const G = $('#termsGate'); if (!G || !G.hidden) return; G.hidden = false;
-  const box = G.querySelector('.terms'), go = $('#tgGo'); box.oninput = () => { go.disabled = !termsOk(box); $('#tgErr').textContent = ''; };
+  const box = G.querySelector('[data-terms]'), go = $('#tgGo'), sy = () => go.classList.toggle('wait', !termsOk(box)); sy(); box.oninput = () => { sy(); $('#tgErr').textContent = ''; };   // 안 눌리게 하지 않고, 누르면 무엇이 모자란지 알려 줌
   $('#tgOut').onclick = () => { store.del?.('cbt-token'); try { localStorage.removeItem('cbt-token'); sessionStorage.removeItem('cbt-token'); } catch {} location.reload(); };
-  go.onclick = async () => { if (!termsOk(box)) return; go.disabled = true;
-    try { await api('/api/terms', { ver: TERMS_VER, txt: '동의합니다', a: 1, b: 1, c: 1 }); me.terms = 1; G.hidden = true; toast('🥬 고마워요! 즐거운 치복 온라인 되세요'); }
+  go.onclick = async () => { if (termsNag(box, $('#tgErr'))) return; go.disabled = true;
+    try { await api('/api/terms', { ver: TERMS_VER, txt: '동의합니다', n: TERMS.length }); me.terms = 1; G.hidden = true; toast('🥬 고마워요! 즐거운 치복 온라인 되세요'); }
     catch (x) { $('#tgErr').textContent = x.message || '다시 시도해 주세요'; go.disabled = false; } };
 }   // 가입 안내 판 (서버 index.js의 TERMS_VER와 같게)
 function paintRules(el, res, touched) { el.querySelectorAll('li').forEach(li => { li.classList.toggle('ok', touched && res[li.dataset.r]); li.classList.toggle('bad', touched && !res[li.dataset.r]); }); }
@@ -24784,7 +24819,7 @@ function checkJoin() {
   paintRules($('#nickRules'), nickChecks(n), n.length > 0); paintRules($('#pwRules'), pwChecks(p, n), p.length > 0);
   const p2 = $('#pw2').value, same = $('#pwSame');
   same.textContent = p2 ? (p2 === p ? '✓ 같아요' : '✕ 달라요') : ''; same.className = 'same' + (p2 ? (p2 === p ? ' ok' : ' bad') : '');
-  $('#agree').checked = termsOk($('#termsWrap'));   // 2026-12-04 최초 동의: 두 가지 체크 + 「동의합니다」 입력
+  $('#agree').checked = termsOk($('#termsWrap [data-terms]'));   // 2026-12-04 최초 동의: 두 가지 체크 + 「동의합니다」 입력
   const ready = Object.values(nickChecks(n)).every(Boolean) && Object.values(pwChecks(p, n)).every(Boolean) && p2 === p && $('#agree').checked;
   $('#authBtn').classList.toggle('wait', !ready);   // 다 채우기 전엔 흐리게 (누르면 무엇이 빠졌는지 알려 줌)
 }
@@ -24809,7 +24844,7 @@ $('#authCard').addEventListener('submit', async e => {
   if (!Object.values(nickChecks(n)).every(Boolean)) { err.textContent = '닉네임 규칙을 확인해 주세요'; return; }
   if (!Object.values(pwChecks(p, n)).every(Boolean)) { err.textContent = '비밀번호 규칙을 확인해 주세요'; return; }
   if (p !== $('#pw2').value) { err.textContent = '비밀번호가 서로 달라요'; return; }
-  if (!$('#agree').checked) { err.textContent = '안내 세 가지에 체크하고 「동의합니다」를 입력해 주세요'; $('#termsWrap').classList.add('shake'); setTimeout(() => $('#termsWrap').classList.remove('shake'), 500); return; }
+  if (!$('#agree').checked) { termsNag($('#termsWrap [data-terms]'), err); return; }
   busy(btn, true, '가입하는 중…');
   try {
     const j = await api('/api/signup', { nick: n, pw: p, agree: TERMS_VER, agreeTxt: '동의합니다' }); token = j.token; store.set('cbt-token', token, true); applyMe(j.me);
@@ -29588,11 +29623,10 @@ showAuth('login');
     <p class="ip-warn">다만, 공정한 게임 환경을 위해 특정 계정에 골드나 아이템을 몰아주는 행위가 확인될 경우 즉시 제재 조치가 이루어져요.</p></div>
   <label class="ip-l"><span>위 내용을 확인하고 동의하신다면 아래에 <b>‘동의합니다’</b>를 입력해 주세요.</span>
     <span class="ip-row"><input type="text" id="ipTxt" placeholder="동의합니다" autocomplete="off" maxlength="10"><button type="button" class="btn main" id="ipGo" disabled>확인</button></span></label><p class="err" id="ipErr" role="alert"></p></div></div>
-<div id="termsGate" hidden role="dialog" aria-modal="true" aria-labelledby="tgTitle"><div class="tg-card"><h2 id="tgTitle">치복 온라인에 오신 것을 환영해요!</h2>
-  <p class="muted tg-sub">즐거운 게임 생활을 위해 아래 내용을 꼭 확인해 주세요.<br>최초 입장 시 한 번만 확인하는 안내예요.</p>
-  <div class="terms"><label class="check agree"><input type="checkbox" class="tA"> <span><b>팬 여러분을 위한 공간이에요.</b><small>치복 온라인은 김치복이 팬 여러분과 함께 즐기고 소통하기 위해 만든 팬 게임이에요. 게임의 취지를 존중해 주시는 분들만 이용해 주세요.</small></span></label>
-        <label class="check agree"><input type="checkbox" class="tB"> <span><b>게임은 언제든 달라질 수 있어요.</b><small>운영 상황에 따라 콘텐츠나 밸런스가 변경되거나 서비스가 종료될 수 있어요. 일부 변경 사항은 개인에게 불리하게 느껴질 수도 있어요.</small></span></label>
-        <label class="check agree"><input type="checkbox" class="tC"> <span><b>서로 즐거운 공간을 만들어 주세요.</b><small>이용자 간 불화를 조장하거나 김치복 및 다른 이용자에게 불쾌감을 주는 행동은 이용 제한의 사유가 될 수 있어요.</small></span></label>
-        <label class="tTxtL"><span>위 내용을 모두 확인하셨다면 아래에 <b>동의합니다</b>를 입력해 주세요.</span><input type="text" class="tTxt" placeholder="동의합니다" autocomplete="off" maxlength="10"></label></div><p class="err" id="tgErr" role="alert"></p><button type="button" class="btn main tg-go" id="tgGo" disabled>동의하고 입장하기</button><button type="button" class="btn" id="tgOut">로그아웃</button></div></div>
+<div id="termsGate" hidden role="dialog" aria-modal="true" aria-labelledby="tgTitle"><div class="tg-card terms-box" data-terms>
+  <div class="tm-scroll" tabindex="0"><h2 id="tgTitle">치복 온라인에 오신 것을 환영해요!</h2>
+    <p class="muted tg-sub">즐거운 게임 생활을 위해 아래 내용을 꼭 확인해 주세요.<br>최초 입장 시 한 번만 확인하는 안내예요.</p><div class="terms tm-list"></div></div>
+  <div class="tm-foot"></div><p class="err" id="tgErr" role="alert"></p>
+  <div class="tg-btns"><button type="button" class="btn" id="tgOut">로그아웃</button><button type="button" class="btn main tg-go" id="tgGo">동의하고 입장하기</button></div></div></div>
 </body>
 </html>

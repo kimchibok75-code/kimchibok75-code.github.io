@@ -92,7 +92,7 @@ const quizDO = env => env.QUIZ.get(env.QUIZ.idFromName('main'));   // 2026-11-21
 const ORIGINS = ['https://kimchibok.pages.dev', 'https://kimchibok75-code.github.io', 'https://kimchibok.com', 'https://www.kimchibok.com', 'http://localhost:5173', 'http://127.0.0.1:5173'];
 // 2026-12-04 사용자: 동의 전에는 '새로 시작하는 것'만 막음 (사냥 · 자동 생활 · 화면 보호기 · 전리품 던전 마무리처럼 이미 하던 것은 그대로)
 const TERMS_BLOCK = new Set(['/api/hunt/start', '/api/tower/start', '/api/ldg/run', '/api/ldg/sweep', '/api/raid/join', '/api/bingo/join', '/api/nrush/join', '/api/rps/join', '/api/maze/join', '/api/mini/open', '/api/jump/join', '/api/jack/join', '/api/gdg/run', '/api/gdg/sweep', '/api/sauna/enter', '/api/gacha/pull', '/api/skill/pull', '/api/enhance', '/api/wish', '/api/house/build', '/api/guild/post']);
-const TERMS_VER = '2026-12-04';   // 2026-12-04 사용자: 최초 동의(팬 게임 · 언제든 사라질 수 있음 · 불합리하게 느껴지는 패치) — 가입 때 받고, 예전 유저는 시작할 때 한 번 (users.terms)
+const TERMS_VER = '2026-12-25';   // 2026-12-25 사용자: 새 안내 7가지, 모든 유저 다시 동의 · 2026-12-04 사용자: 최초 동의(팬 게임 · 언제든 사라질 수 있음 · 불합리하게 느껴지는 패치) — 가입 때 받고, 예전 유저는 시작할 때 한 번 (users.terms)
 // 예전 판: '2026-11-18'   // 가입 안내(개인 팬 게임·수익 없음·언제든 바뀜·운영 미흡) 판. 화면 game.html의 TERMS_VER와 같게
 const PBKDF2_ITER = 30000;            // 비밀번호 해시 반복 횟수 (무료 요금제 CPU 한도 안에서)
 const DAY = 864e5;
@@ -296,7 +296,7 @@ async function route(req, env, url, timing, ctx) {
   timingStage(timing, 'auth', authStart);
   if (!s.user.is_admin) { const M = await maintGet(env); if (M.on) fail(503, M.msg || MAINT_MSG); }   // 2026-11-20 점검 중(관리자만 접속 가능)
   if (m === 'POST' && p === '/api/terms') {   // 2026-12-04 최초 동의 (예전 유저: 시작할 때 한 번)
-    const b = await readBody(req); if (b.ver !== TERMS_VER || b.txt !== '동의합니다' || !b.a || !b.b || !b.c) fail(400, '안내 세 가지에 체크하고 「동의합니다」를 입력해 주세요');
+    const b = await readBody(req); if (b.ver !== TERMS_VER) fail(400, '안내가 새로 바뀌었어요. 새로 고침해 주세요'); if (b.txt !== '동의합니다' || b.n !== 7) fail(400, '안내를 끝까지 읽고 모두 체크한 뒤 「동의합니다」를 입력해 주세요');
     await env.DB.batch([env.DB.prepare('UPDATE users SET terms = ? WHERE id = ?').bind(TERMS_VER, s.user.id), env.DB.prepare('INSERT INTO activity (user_id, kind, detail, at) VALUES (?, ?, ?, ?)').bind(s.user.id, 'terms', '최초 동의 ' + TERMS_VER, now())]);
     return json({ ok: true, terms: 1 });
   }
@@ -464,7 +464,7 @@ async function signup(req, env) {
   if (!allOk(nickChecks(nick))) fail(400, '닉네임 규칙을 확인해 주세요 (띄어쓰기 포함 2~10글자, 한글·영문·숫자·띄어쓰기)');
   if (scanBad(nick).hit) fail(400, '닉네임에 쓸 수 없는 말이 들어 있어요');
   if (!allOk(pwChecks(pw, nick))) fail(400, '비밀번호 규칙을 확인해 주세요');
-  if (b.agree !== TERMS_VER || b.agreeTxt !== '동의합니다') fail(400, '안내 세 가지에 체크하고 「동의합니다」를 입력해 주세요');   // 2026-11-18 개인 팬 게임 안내 동의 (가입 화면 체크)
+  if (b.agree !== TERMS_VER) fail(400, '안내가 새로 바뀌었어요. 새로 고침해 주세요'); if (b.agreeTxt !== '동의합니다') fail(400, '안내를 끝까지 읽고 모두 체크한 뒤 「동의합니다」를 입력해 주세요');   // 2026-11-18 개인 팬 게임 안내 동의 (가입 화면 체크)
   const M = await maintGet(env); if (M.on) fail(503, M.msg || MAINT_MSG);
   const ipHash = await sha256('signup:' + (req.headers.get('CF-Connecting-IP') || 'local')), dev = devOf(req) || String(b.dev || ''), devHash = /^[\w-]{4,40}$/.test(dev) ? await gHash('dev:' + dev) : '';
   {   // 2026-11-20 가입 제한: 막히면 언제부터 다시 되는지 알려 줌
