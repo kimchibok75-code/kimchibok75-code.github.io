@@ -18947,6 +18947,10 @@ function gInvLoad(force) {
   return GINV.busy ||= api('/api/market/mine').then(j => { GINV.items = j.items || []; GINV.at = Date.now(); return GINV.items; }).catch(() => GINV.items || []).finally(() => { GINV.busy = null; });
 }
 const gsHave = s => (s.k === 'lf' ? (me.life?.fbag || []).filter(x => gsMatchLg(s, x)) : s.k === 'lc' ? (me.life?.farm?.bag || []).filter(x => gsMatchLg(s, x)) : s.k === 'ld' ? (me.life?.ldi || []).filter(x => gsMatchLd(s, x)) : (GINV.items || []).filter(it => gsMatchInst(s, it)));   // 2026-12-08 전설 물고기 · 작물
+// 2026-12-25 사용자: 전설 물고기 · 작물을 낼 때 정렬 (비싼 순 · 싼 순 · 종류별 = 같은 종류끼리, 그 안은 싼 것부터). 고른 정렬은 이 기기에 기억
+const GS_SORT = { v: 'low', L: [['high', '비싼 순'], ['low', '싼 순'], ['kind', '종류별']] }; try { const v = localStorage.getItem('cbt-gssort'); if (GS_SORT.L.some(x => x[0] === v)) GS_SORT.v = v; } catch {}
+const gsSorted = (s, L) => { if (!gsLg(s.k)) return L; const p = x => +x.p || 0, N = x => (s.k === 'lf' ? FISH_BY : CROP_BY)[x.id]?.n || x.id; return [...L].sort((a, b) => (GS_SORT.v === 'high' ? p(b) - p(a) : GS_SORT.v === 'low' ? p(a) - p(b) : N(a).localeCompare(N(b), 'ko') || p(a) - p(b))); };
+const gsSortHtml = s => (gsLg(s.k) ? `<div class="guild-pf" role="group" aria-label="정렬">${GS_SORT.L.map(([k, n]) => `<button type="button" class="btn guild-pf-b" data-x="gs-sort" data-k="${k}" aria-pressed="${GS_SORT.v === k}">${n}</button>`).join('')}</div>` : '');
 const gsKey = (s, x) => (s.k === 'ld' || gsLg(s.k) ? String(x.k) : x.uuid);
 const gsInv = s => s.k === 'acc' || s.k === 'furn';   // 경매장 가방(mk_items)을 읽어야 하는 종류
 const gdIcon = (item, cls) => { const s = gsParse(item); return s ? (s.t !== '*' && gsLg(s.k) ? mkIcon((s.k === 'lf' ? 'lgf_' : 'lgc_') + s.t, cls) : s.t !== '*' && s.k !== 'ld' ? crIcon(s.t, cls) : s.t !== '*' ? mkIcon('ld_' + s.t, cls) : `<span class="${cls} gs-ic">${GS_KINDS[s.k][0]}</span>`) : crIcon(item, cls); };
@@ -19169,9 +19173,9 @@ function openGuild(b) {
       (reward.order.offers?.length ? ' value="' + reward.order.offers[0].gold + '"' : '') + '></label>' +
       '<button type="submit" class="btn main">' + (reward.action === 'raise' ? '차액 맡기고 보상 수정' : '의뢰인에게 제안 보내기') +
       '</button><button type="button" class="btn" data-x="reward-back">돌아가기</button></form>' : '';
-    const gsBody = gsSub ? (() => { const s = gsParse(gsSub.order.item), L = gsHave(s), n = gsSub.sel.size, q = gsSub.order.qty;
+    const gsBody = gsSub ? (() => { const s = gsParse(gsSub.order.item), L = gsSorted(s, gsHave(s)), n = gsSub.sel.size, q = gsSub.order.qty;
       return '<section class="guild-picker"><div class="guild-picker-head"><h4>제출할 물건 고르기 · ' + fmtN(n) + ' / ' + fmtN(q) + '</h4><button type="button" class="btn" data-x="gs-back">돌아가기</button></div>' +
-        '<p class="gs-note">' + esc(gsName(s)) + ' · 가방에서 조건에 맞는 것만 보여요</p>' +
+        '<p class="gs-note">' + esc(gsName(s)) + ' · 가방에서 조건에 맞는 것만 보여요</p>' + (L.length > 1 ? gsSortHtml(s) : '') +
         '<div class="guild-picker-items">' + (L.length ? L.map(x => gsRow(s, x, gsSub.sel.has(gsKey(s, x)))).join('') : '<p>조건에 맞는 물건이 가방에 없어요.</p>') + '</div>' +
         '<button type="button" class="btn main" data-x="gs-send"' + (n === q ? '' : ' disabled') + '>' + (n === q ? '골라 둔 ' + fmtN(q) + '개 제출하고 보상 받기' : fmtN(q) + '개를 골라 주세요') + '</button></section>'; })() : '';
     const body = tab === 'npc' ? npBody() : notice + (gsSub ? gsBody : reward ? rewardBody : tab === 'post' ? (picking
@@ -19289,6 +19293,7 @@ function openGuild(b) {
       if (action === 'show-mine') { S.btab.guild = 'mine'; return render(); }
       if (action === 'gs-open') { const order = records.find(x => x.id === button.dataset.order); if (!order) return; gsSub = { order, sel: new Set() }; if (gsInv(gsParse(order.item))) await gInvLoad(true); render(); sheet.querySelector('.bs-body').scrollTop = 0; return; }   // 2026-12-03 주문 제작 제출
       if (action === 'gs-back') { gsSub = null; return render(); }
+      if (action === 'gs-sort' && gsSub) { GS_SORT.v = button.dataset.k; try { localStorage.setItem('cbt-gssort', GS_SORT.v); } catch {} return render(); }
       if (action === 'gs-sel' && gsSub) { const k = button.dataset.k, S2 = gsSub.sel; if (S2.has(k)) S2.delete(k); else if (S2.size < gsSub.order.qty) S2.add(k); else return toast(gsSub.order.qty + '개까지만 고를 수 있어요'); return render(); }
       if (action === 'gs-send' && gsSub) {
         const o = gsSub.order; if (gsSub.sel.size !== o.qty) return;
