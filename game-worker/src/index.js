@@ -603,14 +603,14 @@ async function world(env, fresh) {
 }
 // 2026-11-27 공동 건설 기여도 순위: cur = 지금 공사 · all = 역대 누적. 순위표(100명)는 30초 기억, 내 줄은 그때그때 (공사 창을 열 때 · 기부한 뒤에만 부름)
 const VRANK = new Map();
-const VSC = `(SUM(g.wood) * ${VILLAGE_SCORE.wood} + SUM(g.stone) * ${VILLAGE_SCORE.stone} + SUM(g.gold) * ${VILLAGE_SCORE.gold})`;
+const VSC = `(SUM(g.wood) * ${VILLAGE_SCORE.wood} + SUM(g.stone) * ${VILLAGE_SCORE.stone} + (SUM(g.gold) - SUM(g.gold2)) * ${VILLAGE_SCORE.goldOld} + SUM(g.gold2) * ${VILLAGE_SCORE.gold})`;
 async function villageRank(env, user, k) {
   const W = await world(env), where = k === 'cur' ? 'WHERE g.lv = ' + (W.lv | 0) : '', key = k + ':' + W.lv;
   let L = VRANK.get(key); if (!L || Date.now() - L.at > 30e3) {
     const r = await env.DB.prepare(`SELECT g.user_id id, u.nick, ${VSC} sc FROM village_give2 g JOIN users u ON u.id = g.user_id ${where} GROUP BY g.user_id HAVING sc > 0 ORDER BY sc DESC, g.user_id LIMIT 100`).all();
     L = { at: Date.now(), list: r.results.map((x, i) => ({ r: i + 1, id: x.id, nick: x.nick, sc: Math.round(x.sc) })) }; VRANK.set(key, L); }
   let me = null; if (user) {
-    const [mine, cur] = await env.DB.batch([env.DB.prepare(`SELECT SUM(wood) wood, SUM(stone) stone, SUM(gold) gold, ${VSC.replace(/g\./g, '')} sc FROM village_give2 WHERE user_id = ?`).bind(user.id), env.DB.prepare('SELECT wood, stone, gold FROM village_give2 WHERE user_id = ? AND lv = ?').bind(user.id, W.lv)]);
+    const [mine, cur] = await env.DB.batch([env.DB.prepare(`SELECT SUM(wood) wood, SUM(stone) stone, SUM(gold) gold, ${VSC.replace(/g\./g, '')} sc FROM village_give2 WHERE user_id = ?`).bind(user.id), env.DB.prepare('SELECT wood, stone, gold, gold2 FROM village_give2 WHERE user_id = ? AND lv = ?').bind(user.id, W.lv)]);
     const a = mine.results[0] || {}, c = cur.results[0] || {}, my = k === 'cur' ? giveScore(c) : (a.sc || 0);
     let rank = L.list.find(x => x.id === user.id)?.r || 0; if (!rank && my > 0) { const q = await env.DB.prepare(`SELECT COUNT(*) n FROM (SELECT ${VSC} sc FROM village_give2 g ${where} GROUP BY g.user_id HAVING sc > ?)`).bind(my).first(); rank = (q?.n || 0) + 1; }
     me = { rank, sc: Math.round(my), cur: { wood: c.wood || 0, stone: c.stone || 0, gold: c.gold || 0, sc: Math.round(giveScore(c)) }, all: { wood: a.wood || 0, stone: a.stone || 0, gold: a.gold || 0, sc: Math.round(a.sc || 0) } }; }
@@ -1965,8 +1965,8 @@ const GAME = {
       const acc = {}, back = {}; for (const k of ['wood', 'stone', 'gold']) { const over = r1 ? Math.min(g[k], Math.max(0, r1[k] - P.need[k])) : g[k]; back[k] = over; acc[k] = g[k] - over; }
       const st = [DB.prepare('UPDATE village SET wood = MIN(?, wood), stone = MIN(?, stone), gold = MIN(?, gold) WHERE id = 1 AND lv = ?').bind(P.need.wood, P.need.stone, P.need.gold, W.lv)];
       if (back.wood || back.stone || back.gold) st.push(DB.prepare("UPDATE characters SET gold = gold + ?, life = json_set(life, '$.res.wood', COALESCE(json_extract(life, '$.res.wood'), 0) + ?, '$.res.stone', COALESCE(json_extract(life, '$.res.stone'), 0) + ?, '$.cnt.giveBackG', COALESCE(json_extract(life, '$.cnt.giveBackG'), 0) + ?), ver = ver + 1 WHERE user_id = ?").bind(back.gold, back.wood, back.stone, back.gold, user.id));
-      if (acc.wood || acc.stone || acc.gold) st.push(DB.prepare('INSERT INTO village_give (user_id, score, at) VALUES (?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET score = score + excluded.score, at = excluded.at').bind(user.id, giveScore(acc), at),
-        DB.prepare('INSERT INTO village_give2 (user_id, lv, wood, stone, gold, at) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(user_id, lv) DO UPDATE SET wood = wood + excluded.wood, stone = stone + excluded.stone, gold = gold + excluded.gold, at = excluded.at').bind(user.id, W.lv, acc.wood, acc.stone, acc.gold, at));
+      if (acc.wood || acc.stone || acc.gold) st.push(DB.prepare('INSERT INTO village_give (user_id, score, at) VALUES (?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET score = score + excluded.score, at = excluded.at').bind(user.id, giveScore({ ...acc, gold2: acc.gold }), at),
+        DB.prepare('INSERT INTO village_give2 (user_id, lv, wood, stone, gold, gold2, at) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(user_id, lv) DO UPDATE SET wood = wood + excluded.wood, stone = stone + excluded.stone, gold = gold + excluded.gold, gold2 = gold2 + excluded.gold2, at = excluded.at').bind(user.id, W.lv, acc.wood, acc.stone, acc.gold, acc.gold, at));
       await DB.batch(st); VRANK.clear();
       const v = await DB.prepare('SELECT * FROM village WHERE id = 1').first();
       if (v && v.lv === W.lv && v.wood >= P.need.wood && v.stone >= P.need.stone && v.gold >= P.need.gold) {
