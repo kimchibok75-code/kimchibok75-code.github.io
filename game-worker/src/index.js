@@ -1439,6 +1439,14 @@ const GAME = {
   // 미로 뽑기권: 이벤트 상점 뽑기와 같은 결과 (코인 대신 뽑기권 1장)
   '/api/maze/use'(c, b, at) {
     const k = String(b.k || ''), t = c.life.mzt || {}; if (!MAZE_TK[k]) fail(400, '없는 뽑기권이에요'); if (!(t[k] > 0)) fail(400, '뽑기권이 없어요');
+    const n = Math.max(1, Math.min(99, Math.floor(+b.n || 1), t[k]));
+    if (n > 1) {   // 2026-12-26 사용자: 여러 장 한꺼번에 (한 장씩 같은 굴림, 결과는 b._mm에 기억해서 저장을 다시 해도 같음). 가방이 꽉 차면 거기까지만 씀
+      const B = b._mm ||= Array.from({ length: n }, () => ({ k, _free: 1 })), many = [];
+      for (const q of B) { try { const r = GAME['/api/event/buy'](c, q, at); many.push({ lg: r.lg, pbox: r.pbox, lbox: r.lbox }); } catch (e) { if (!many.length) throw e; break; } }
+      c.life.mzt = { ...t, [k]: t[k] - many.length };
+      const S = {}; for (const m of many) { const x = m.lg || m.pbox || m.lbox; S[m.lg ? x.id : x.k] = (S[m.lg ? x.id : x.k] || 0) + (m.lg ? 1 : x.n); }
+      return { ev: k, many, log: ['maze-tk', `${k}×${many.length} ${Object.entries(S).map(([i, q]) => `${i}:${q}`).join(' ')}`.slice(0, 600)] };
+    }
     const r = GAME['/api/event/buy'](c, { ...b, k, _free: 1 }, at); c.life.mzt = { ...t, [k]: t[k] - 1 }; r.log = ['maze-tk', k]; return r;
   },
   async '/api/jump/join'(c, b, at, out, env, user) {   // 2026-11-24 점프 레이스 참여 (빙고와 같음). 2026-12-03 사용자: 신청만 (사냥 · 던전 그대로, 시작할 때 화면이 데려감)
@@ -2037,11 +2045,12 @@ const GAME = {
   },
   // 2026-12-04 사용자: 🐾 펫샵 (PET.dev = 관리자만). life.pet은 처음 쓸 때 만들고 외형 선택권 1장을 줌
   '/api/pet/open'(c) { petGate(c); return { pet: c.life.pet }; },
-  '/api/pet/gacha'(c) {   // 외형 뽑기권 1장 → 아직 없는 외형 중 무작위
+  '/api/pet/gacha'(c, b) {   // 외형 뽑기권 1장 → 아직 없는 외형 중 무작위
     const p = petGate(c), mat = matQty(c, 'pet_gt'); if ((p.gt | 0) < 1 && mat < 1) fail(400, '외형 뽑기권이 없어요');   // 2026-12-12 세공소에서 만든 뽑기권(재료 가방 pet_gt)도 씀 — 받은 것(p.gt) 먼저
     const pool = PET.looks.filter(x => !p.has.includes(x.id)); if (!pool.length) fail(400, '모든 외형을 이미 가지고 있어요');
-    const got = pool[Math.floor(Math.random() * pool.length)].id; if ((p.gt | 0) >= 1) p.gt--; else { c.life.mat.pet_gt -= 1; if (!c.life.mat.pet_gt) delete c.life.mat.pet_gt; } p.has.push(got); if (!p.cur) petWear(p, got, now());
-    return { pet: p, petGot: got };
+    const n = Math.max(1, Math.min(99, Math.floor(+b?.n || 1), (p.gt | 0) + mat, pool.length)), gots = [];   // 2026-12-26 여러 장 한꺼번에 (없는 외형 수까지)
+    for (let i = 0; i < n; i++) { const got = pool.splice(Math.floor(Math.random() * pool.length), 1)[0].id; if ((p.gt | 0) >= 1) p.gt--; else { c.life.mat.pet_gt -= 1; if (!c.life.mat.pet_gt) delete c.life.mat.pet_gt; } p.has.push(got); if (!p.cur) petWear(p, got, now()); gots.push(got); }
+    return { pet: p, petGot: gots[gots.length - 1], petGots: gots };
   },
   '/api/pet/pick'(c, b) {   // 외형 선택권 1장 → 고른 외형 (아직 없는 것만)
     const p = petGate(c), id = String(b.id || ''); if ((p.st | 0) < 1) fail(400, '외형 선택권이 없어요');

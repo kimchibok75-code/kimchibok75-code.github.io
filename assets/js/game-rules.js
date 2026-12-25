@@ -1984,7 +1984,7 @@ export const VILLAGE = [
 ];
 // 2026-11-27 공동 건설 기여 점수 계수 (관리자가 여기만 바꾸면 됨 · 점수는 읽을 때 계산). 근거: 후반 공사 필요량이 목재 : 석재 : 골드 = 1 : 1 : 5,000
 // → 공사 하나를 같은 비중으로 채우게 골드 5,000 = 1점. 석재는 캐는 곳 · 고용 효율(시간당 8 vs 목재 11)이 낮아 1.2점. 예전(골드 500 = 1점)은 골드 많은 사람만 압도적이었음
-export const VILLAGE_SCORE = { wood: 1, stone: 1.2, gold: 1 / 5000 };
+export const VILLAGE_SCORE = { wood: 1, stone: 1.2, gold: 1 / 2500 };   // 2026-12-26 사용자: 골드 기부가 더 좋아야 함 → 5,000 → 2,500골드 = 1점 (2배)
 export const giveScore = g => (g.wood || 0) * VILLAGE_SCORE.wood + (g.stone || 0) * VILLAGE_SCORE.stone + (g.gold || 0) * VILLAGE_SCORE.gold;
 // 마을 전체 효과 합계 (사건 + 방송 + 다 지은 건물)
 export function worldFx(w, t) {

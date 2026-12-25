@@ -812,7 +812,9 @@ body.nrushing #chat, body.nrushing #feed { z-index: 9; } body.nrushing #feed li:
 .rs-status { border: 1px solid #d8e0cf; border-radius: 14px; background: #e9eee3; padding: 10px 16px; } /* 2026-12-02 전리품 던전 */ .ldg-hero { display: grid; gap: 2px; background: linear-gradient(135deg, #fff3c4, #ffe0a8); border-radius: 12px; padding: 10px 12px; } .ldg-hero b { font-size: 17px; } .ldg-hero small { color: var(--ink-soft); }
 .ldg-rules { margin: 8px 0 0; padding-left: 4px; list-style: none; display: grid; gap: 5px; font-size: calc(13px * var(--fs)); } .ldg-got { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; margin: 4px 0 8px; } .ldg-got span { display: flex; align-items: center; gap: 8px; min-width: 0; background: #f3ecff; border: 1px solid #d9c8f5; border-radius: 10px; padding: 5px 9px; font-size: 13px; line-height: 1.25; word-break: keep-all; } .ldg-got span img, .ldg-got .hl-ic { width: 32px; height: 32px; flex: none; object-fit: contain; } .ldg-got span b { margin-left: auto; white-space: nowrap; color: #5b3f8f; } .ldg-got small { grid-column: 1 / -1; }   /* 2026-12-02 사용자: 결과 창 전리품 그림이 너무 컸음 → 작은 칸 여러 줄 */
 .lsw-list { display: grid; gap: 6px; max-height: 60vh; overflow-y: auto; } .lsw-r { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 12px; background: #fff; font: inherit; text-align: left; cursor: pointer; } .lsw-r.on { border-color: #59a14f; background: #f1f9ee; }
-.lsw-ims { display: flex; } .lsw-ims .lsk-im { width: 30px; height: 30px; margin-right: -6px; } .lsw-r small { color: var(--ink-soft); } .lf2-setw { margin-top: 6px; }
+.lsw-ims { display: flex; } .lsw-ims .lsk-im { width: 30px; height: 30px; margin-right: -6px; } .lsw-r small { color: var(--ink-soft); } #panel #lifeBox .lf2-guide { width: 100%; min-height: 50px; margin-top: 4px; border-radius: 13px; font-size: calc(16px * var(--fs)); font-weight: 850; }   /* 2026-12-26 사용자: 생활 가이드 크게 */
+.akc { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px auto; gap: 6px; margin: 10px 0 14px; } .akc .btn { min-height: 44px; padding: 0 10px; white-space: nowrap; } .akc input { width: 100%; box-sizing: border-box; min-height: 44px; border: 1.5px solid var(--line); border-radius: 10px; text-align: center; font: inherit; font-size: calc(18px * var(--fs)); font-weight: 800; }
+.tkm-n { text-align: center; margin: 2px 0 6px; color: var(--ink-soft); } .tkm-n b { color: var(--ink); font-size: 1.25em; } .tkm-l { display: grid; gap: 6px; } .tkm-r { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 6px 11px; border: 1.5px solid var(--line); border-radius: 11px; background: #fff; } .tkm-r.boss, .tkm-r.pb-l { border-color: #d08a12; background: #fff7e2; } .tkm-r.pb-r { border-color: #3b6fd6; } .tkm-r.pb-n { border-color: #3d8f55; } .tkm-r .tkm-ic { width: 40px; height: 40px; object-fit: contain; } .tkm-r span { font-weight: 750; } .tkm-r small { display: block; font-weight: 600; color: var(--ink-soft); } .tkm-r > b { font-size: calc(17px * var(--fs)); } .tkm-p { margin-bottom: 12px; } .tkm-p > div > span { display: grid; justify-items: center; font-size: 12.5px; font-weight: 700; } .tkm-p img { width: 64px; height: 64px; object-fit: contain; } .tkm-s { text-align: center; color: var(--ink-soft); font-size: calc(13px * var(--fs)); margin: 9px 0; }   /* 2026-12-26 뽑기권 여러 장 */
 .placeh { font-size: calc(12px * var(--fs)); font-weight: 800; color: var(--ink-soft); margin: 2px 2px 4px; }
 .lr-win { position: relative; overflow: hidden; height: 92px; border-radius: 12px; background: var(--paper-2); margin: 6px 0; } .lr-strip { display: flex; gap: 0; height: 100%; align-items: center; } .lr-c { flex: 0 0 76px; display: grid; place-items: center; } .lr-c.boss { background: radial-gradient(circle, #ffe9a8 30%, transparent 70%); } .lr-ic { width: 56px; height: 56px; object-fit: contain; }
 .lr-mark { position: absolute; left: 50%; top: 0; bottom: 0; width: 76px; transform: translateX(-50%); border: 3px solid #ff8a3a; border-radius: 12px; pointer-events: none; } .lr-res { text-align: center; font-size: 17px; } .lr-b { color: #c26a00; font-weight: 800; } .ev-emo { font-size: 30px; }
@@ -3492,6 +3494,7 @@ body.clone #app > :not(.stage), body.clone #chat, body.clone .hud, body.clone #q
   .clsbar { margin: 0; } .jobnow { padding: 6px 10px; }
 }
 @media (min-width: 761px) { .feed { display: none; } .chatexp { display: none; }
+  #panel .panel-body.v4.v4 { padding-right: 6px; } #panel .panel-body.v4::-webkit-scrollbar { width: 8px; } #panel .panel-body.v4::-webkit-scrollbar-track { background: transparent; } #panel .panel-body.v4::-webkit-scrollbar-thumb { background: #b9bec5; border-radius: 8px; }   /* 2026-12-26 사용자: 스크롤바 자리(15px)가 비어 오른쪽만 넓었음 → 8px + 여백 6 = 왼쪽과 같은 14 */
   .app { grid-template-columns: calc(340px * var(--ui)) minmax(0, 1fr); }   /* 2026-12-07 사용자: PC 캐릭터창도 휴대폰(V4) 비율에 가깝게 (예전 300px, 390px은 너무 넓다고 해서 340px) */
   .panel, .hud, .rcol, .chat, .huntbox, .raidbox, .banner, .gather-board, .roombtn, .placebar, .modal, .away, .toast { zoom: var(--ui); }
   .hud { flex-wrap: wrap; padding-right: 134px; row-gap: 5px; }   /* 2026-11-30: 창을 세로로 길게(좁게) 하면 칩이 두 줄이 되며 홈페이지 · 전체화면 · 설정 버튼이 아래 줄로 내려갔음 → 세 버튼은 오른쪽 위에 고정 */
@@ -11938,17 +11941,53 @@ async function mzLeave() {
 function exitMaze() { document.getElementById('jpCd')?.remove(); document.getElementById('mzSpec')?.remove(); document.getElementById('mzLog')?.remove(); document.getElementById('mzJump')?.remove(); $('#apJump').dataset.cd = ''; me.jz = 0; document.body.classList.remove('mazing', 'mz-out'); $('#raidSk').hidden = false; exitRaid(); }
 // 가방 → 소모품: 미로 뽑기권 (이벤트 상점 뽑기와 같은 룰렛)
 async function mzTkUse(k) {
-  const it = MAZE_TK[k]; if (!it) return; const back = reopen;
+  const it = MAZE_TK[k]; if (!it) return; const back = reopen, lg = k === 'lgfish' ? 'f' : k === 'lgcrop' ? 'c' : '';
   const use = async noAsk => {
-    if (!noAsk && !(await ask(`${it[1]} 1장을 쓸까요? ${it[2]}`, { title: '🎟️ 뽑기권', ok: '쓰기' }))) return;
-    const j = await act('/api/maze/use', { k }); if (!j?.ev) return;
-    const n = LIFE()?.mzt?.[k] || 0, opt = { back, again: n > 0 ? () => use(true) : null, lbl: `🔁 한 번 더 (뽑기권 ${n}장 남음)` };
+    const have = LIFE()?.mzt?.[k] || 0, room = lg === 'f' ? FISH_BAG - (LIFE()?.fbag?.length || 0) : lg === 'c' ? FARM.bag - (LIFE()?.farm?.bag?.length || 0) : 99; if (have < 1) return;
+    if (room < 1) return toast(`${lg === 'c' ? '🌾 작물' : '🎣 물고기'} 가방이 꽉 찼어요`);
+    const n = noAsk ? 1 : await askCount(`🎟️ ${it[1]}`, it[2], Math.min(99, have, room)); if (!n) return;
+    const j = await act('/api/maze/use', { k, n }); if (!j?.ev) return;
+    if (j.many) { syncBars?.(); return tkMany(it[1], j.many, back); }
+    const left = LIFE()?.mzt?.[k] || 0, opt = { back, again: left > 0 ? () => use(true) : null, lbl: `🔁 한 번 더 (뽑기권 ${left}장 남음)` };
     if (j.lg) { syncBars?.(); return lgRoulette(j.lg, opt); }
     if (j.pbox) return procRoulette(j.pbox, opt);
     if (j.lbox) return lootRoulette(j.lbox, opt);
     reopen?.();
   };
   return use(false);
+}
+// 2026-12-26 사용자: 뽑기권 몇 장 쓸지 고르는 창 (− 숫자 + · 최대). 취소 → 0
+function askCount(title, msg, max) {
+  return new Promise(res => {
+    const el = document.createElement('div'); el.className = 'askbox'; let n = 1;
+    el.innerHTML = `<div class="ask-card" role="dialog" aria-modal="true"><h4>${esc(title)}</h4><p>${esc(msg)}</p><div class="akc"><button type="button" class="btn" data-n="-1" aria-label="한 장 줄이기">−</button><input type="number" class="nonumc" inputmode="numeric" min="1" max="${max}" value="1" aria-label="사용할 장수"><button type="button" class="btn" data-n="1" aria-label="한 장 늘리기">+</button><button type="button" class="btn" data-n="max">최대 ${nf(max)}</button></div><div class="ask-btns"><button type="button" class="btn" data-a="0">취소</button><button type="button" class="btn main" data-a="1">1장 사용</button></div></div>`;
+    iconize(el); const inp = el.querySelector('input'), ok = el.querySelector('[data-a="1"]');
+    const set = (v, typed) => { n = Math.max(1, Math.min(max, Math.floor(+v) || 1)); if (!typed) inp.value = n; ok.textContent = `${nf(n)}장 사용`; el.querySelector('[data-n="-1"]').disabled = n <= 1; el.querySelector('[data-n="1"]').disabled = n >= max; };
+    const done = v => { removeEventListener('keydown', key, true); el.remove(); sfx(v ? 'click' : 'close'); res(v); };
+    const key = e => { e.stopImmediatePropagation(); if (e.key === 'Escape') { e.preventDefault(); done(0); } else if (e.key === 'Enter' && !e.repeat && !e.target.closest?.('.askbox button')) { e.preventDefault(); done(n); } };
+    inp.addEventListener('input', () => { if (+inp.value > max) inp.value = max; set(inp.value, true); }); inp.addEventListener('blur', () => { inp.value = n; });
+    el.addEventListener('click', e => { const q = e.target.closest?.('[data-n]')?.dataset.n, a = e.target.closest?.('[data-a]')?.dataset.a; if (q) { sfx('click'); return set(q === 'max' ? max : n + +q); } if (a) done(a === '1' ? n : 0); else if (e.target === el) done(0); });
+    addEventListener('keydown', key, true); document.body.append(el); set(1); ok.focus();
+  });
+}
+// 여러 장: 룰렛을 10배속(한 장 0.33초)으로 차례로 돌리고 마지막에 모두 모아 보여 줌 (결과는 이미 서버가 가방에 넣음). 도중에 ✕ · 바깥을 누르면 바로 결과로
+function tkMany(name, M, back) {
+  const lg = M[0].lg?.t, B = M[0].pbox ? 'p' : M[0].lbox ? 'l' : '', LB = B === 'l' ? lootBoxList() : null, idOf = m => (m.lg ? m.lg.id : (m.pbox || m.lbox).k), pool = lg ? EV_LG[lg].map(x => x[0]) : B === 'p' ? PROC_BOX.list.map(x => x[0]) : [...LB.normal, ...LB.boss];
+  const pg = id => PROC_BOX.list.find(x => x[0] === id)?.[1] || 'c', cls = id => (lg ? (lgDef(lg, id)?.base >= 5e6 ? ' boss' : '') : B === 'p' ? ' pb-' + pg(id) : LB.boss.includes(id) ? ' boss' : ''), pic = (id, c) => (lg ? lgPic(lg, id, c) : matImg(id, c)), W = 76, N = 12;
+  openModal(`<h3>🎟️ ${esc(name)}</h3><p class="tkm-n"><b>0</b> / ${M.length}장</p><div class="lr-win"><div class="lr-strip"></div><i class="lr-mark"></i></div>`); iconize(modal);
+  const st = $('#modal .lr-strip'), cnt = $('#modal .tkm-n b'), win = st.parentElement; let i = 0, tm = 0, end = false;
+  const fin = () => { if (end) return; end = true; clearTimeout(tm); const S = new Map(); let gold = 0, over = 0;
+    for (const m of M) { const x = m.lg || m.pbox || m.lbox, id = idOf(m), q = S.get(id) || { id, n: 0, c: 0, p: 0 }; q.n += m.lg ? 1 : x.n; q.c++; if (m.lg) { q.p += x.p; gold += x.p; } else if (!x.got) over = 1; S.set(id, q); }
+    const gr = q => (lg ? q.p / q.n : B === 'p' ? ['l', 'r', 'n', 'c'].indexOf(pg(q.id)) * -1e6 + q.n : (LB.boss.includes(q.id) ? 1e6 : 0) + q.n), R = [...S.values()].sort((a, b) => gr(b) - gr(a));
+    const nm = id => (lg ? lgDef(lg, id)?.n : MAT_BY[id]?.n) || id;
+    openModal(`<h3>🎟️ ${esc(name)} 결과</h3><p class="tkm-n"><b>${nf(M.length)}장</b> 사용 · ${nf(R.length)}종${lg ? ` · 값 합계 ${goldTxt(gold)}` : ''}</p><div class="tkm-l">${R.map(q => `<div class="tkm-r${cls(q.id)}">${pic(q.id, 'tkm-ic')}<span>${esc(nm(q.id))}${lg ? `<small>${goldTxt(q.p)}</small>` : ''}</span><b>×${nf(q.n)}</b></div>`).join('')}</div><p class="tkm-s">${lg ? `${lg === 'c' ? '작물' : '물고기'} 가방에 넣었어요` : over ? '일부는 재료 가방 종류 칸이 꽉 차서 넘친 곳에 보관했어요' : '재료 가방에 넣었어요'}</p><button type="button" class="btn main" id="tkmOk">확인</button>`);
+    iconize(modal); $('#tkmOk').onclick = () => { closeModal(); back?.(); }; modalLeave = async () => { setTimeout(() => back?.(), 0); return true; }; sfx('levelup'); emote(me, '🎉'); };
+  modalLeave = async () => { fin(); return false; };
+  const step = () => { if (end) return; if (!st.isConnected) { end = true; return; } if (i >= M.length) return void (tm = setTimeout(fin, 350)); const id = idOf(M[i++]);
+    st.style.transition = 'none'; st.style.transform = 'translateX(0)'; st.innerHTML = Array.from({ length: N }, (_, q) => { const x = q === N - 3 ? id : pool[Math.floor(Math.random() * pool.length)]; return `<span class="lr-c${cls(x)}">${pic(x, 'lr-ic')}</span>`; }).join('');
+    void st.offsetWidth; st.style.transition = 'transform .27s cubic-bezier(.2,.7,.2,1)'; st.style.transform = `translateX(${-((N - 3) * W - (win.clientWidth / 2 - W / 2))}px)`;
+    tm = setTimeout(() => { if (cnt.isConnected) cnt.textContent = i; if (i % 2) sfx('click'); tm = setTimeout(step, 55); }, 275); };
+  step();
 }
 // ───── 💰 분수 도둑 사건 (2026-11-26, 사용자 지시서) ─────
 // 서버 heist.js가 사건을 맡고, 화면은 마을 알림({t:'heist'})과 /api/heist로만 갱신 (반복 요청 없음). 시간은 서버 시각으로 카운트다운
@@ -18821,7 +18860,7 @@ function numc(inp) {
   show(raw); hint();
 }
 document.addEventListener('formdata', e => { for (const el of e.target.querySelectorAll?.('input[data-numc]') || []) if (el.name) e.formData.set(el.name, el.value); }, true);
-const NUMC_SEL = '.bs[data-b="auction"] input[type="number"], .bs[data-b="guild"] input[type="number"]:not(.nonumc), .askbox input[type="number"]';   /* .nonumc = 소수 칸 (2026-12-15 길드 옵션 수치) */
+const NUMC_SEL = '.bs[data-b="auction"] input[type="number"], .bs[data-b="guild"] input[type="number"]:not(.nonumc), .askbox input[type="number"]:not(.nonumc)';   /* .nonumc = 소수 칸 (2026-12-15 길드 옵션 수치) */
 const numcScan = () => { for (const el of document.querySelectorAll(NUMC_SEL)) numc(el); };
 new MutationObserver(numcScan).observe($('#modal'), { childList: true, subtree: true }); new MutationObserver(numcScan).observe(document.body, { childList: true });
 // 2026-12-03 숫자 하나 입력받는 확인 창 (경매장 가격 바꾸기 등). 취소 = null
@@ -21794,13 +21833,12 @@ function lifeUi(force) {
     <div class="lf2-h"><span>채집 스킬</span><small>합계 Lv.${gSum}</small></div><div class="lf2-list">${LIFE_GATHER.map(row).join('')}</div>
     <div class="lf2-h"><span>제작 스킬</span><small>합계 Lv.${cSum}</small></div><div class="lf2-list">${CRAFT_SK.map(row).join('')}</div>
     <div class="lf2-h"><span>생활 장비</span></div><div class="lf2-eqg">${eq}</div>${eqd}
-    <button type="button" class="lf2-guide lf2-setw" data-lf="skins">🎨 생활 도구 스킨은 가방 → 스킨에서</button>
-    <button type="button" class="lf2-guide" data-lf="guide">ⓘ 생활 경험치 획득 안내</button>`;
+    <button type="button" class="lf2-guide" data-lf="guide">📖 생활 가이드</button>`;
   if (!force && box.dataset.h === html) return; box.dataset.h = html; box.innerHTML = html; iconize(box);
 }
 $('#lifeBox').addEventListener('click', e => {
   const t = e.target.closest?.('[data-lfs], [data-lfe], [data-lfl]'); if (t) { const d = t.dataset; if (d.lfs) LFU.sk = LFU.sk === d.lfs ? '' : d.lfs; if (d.lfe) LFU.eq = LFU.eq === d.lfe ? '' : d.lfe; if (d.lfl) { sfx('click'); return lskPick(d.lfl); } sfx('click'); return lifeUi(true); }   // 2026-11-27 눌러야 자세히
-  const k = e.target.closest?.('[data-lf]')?.dataset.lf; if (k === 'bag') openLifeBag(); if (k === 'rank') openRank('life'); if (k === 'guide') lifeGuide(); if (k === 'lskset') lskSetSheet(); if (k === 'skins') { SKN.part = ''; BAG.back = null; gearBag('skin'); } if (k === 'fx') { LFU.fx = !LFU.fx; sfx('click'); lifeUi(true); } if (k === 'fxd') { sfx('click'); openModal(`<h3>📊 지금 적용 중인 생활 효과</h3>${lfFxHtml()}`); }
+  const k = e.target.closest?.('[data-lf]')?.dataset.lf; if (k === 'bag') openLifeBag(); if (k === 'rank') openRank('life'); if (k === 'guide') lifeGuide(); if (k === 'lskset') lskSetSheet(); if (k === 'fx') { LFU.fx = !LFU.fx; sfx('click'); lifeUi(true); } if (k === 'fxd') { sfx('click'); openModal(`<h3>📊 지금 적용 중인 생활 효과</h3>${lfFxHtml()}`); }
 });
 setInterval(() => { if (PM.m === 'life' && !$('#app').hidden && !document.hidden) lifeUi(); }, 3000);
 setTimeout(() => pmodeSet(PM.m));
@@ -29089,7 +29127,7 @@ function villageView() {
   }
   // 기여도 순위
   const k = S.vk === 'all' ? 'all' : 'cur', D = VR[k], me2 = D?.me, top = D?.list || [], show = S.vAll ? top : top.slice(0, 5);
-  const rank = `<div class="hx-sec"><h4>기여도 순위 ${itip(`기여 점수: 목재 1개 = ${VILLAGE_SCORE.wood}점 · 석재 1개 = ${VILLAGE_SCORE.stone}점 · 골드 ${fmtN(1 / VILLAGE_SCORE.gold)} = 1점. 실제로 공사에 들어간 양만 세요. 공사 필요량(목재 : 석재 : 골드 = 1 : 1 : 5,000)에 맞춰 세 자원이 비슷하게 중요하도록 정했어요. 첫 공사부터의 기부 기록이 모두 들어 있어요`)}</h4><div class="hx-tab">${[['cur', '현재 공사'], ['all', '역대 누적']].map(([x, n]) => `<button type="button" data-x="vk:${x}" aria-pressed="${k === x}">${n}</button>`).join('')}</div></div>
+  const rank = `<div class="hx-sec"><h4>기여도 순위 ${itip(`기여 점수: 목재 1개 = ${VILLAGE_SCORE.wood}점 · 석재 1개 = ${VILLAGE_SCORE.stone}점 · 골드 ${fmtN(1 / VILLAGE_SCORE.gold)} = 1점. 실제로 공사에 들어간 양만 세요. 첫 공사부터의 기부 기록이 모두 들어 있어요`)}</h4><div class="hx-tab">${[['cur', '현재 공사'], ['all', '역대 누적']].map(([x, n]) => `<button type="button" data-x="vk:${x}" aria-pressed="${k === x}">${n}</button>`).join('')}</div></div>
     ${!D ? `<p class="muted">${VR.err ? '순위를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요' : '불러오는 중…'}</p>` : top.length ? `<ol class="hx-rk">${show.map(x => `<li class="${x.r <= 3 ? 'r' + x.r : ''}${x.id === me.uid ? ' me' : ''}"><span class="n">${x.r}</span><b>${esc(x.nick)}</b><span class="sc">${fmtN(x.sc)}<small>점</small></span></li>`).join('')}</ol>${top.length > 5 ? `<button type="button" class="hx-more" data-x="vall">${S.vAll ? '접기 ▲' : `전체 순위 보기 (${top.length}명) ▼`}</button>` : ''}` : `<p class="muted">${k === 'cur' ? '이번 공사에 아직 기부한 사람이 없어요. 첫 번째가 되어 보세요!' : '아직 기록이 없어요'}</p>`}
     ${me2 ? `<div class="hx-me"><button type="button" data-x="vme"><span>내 순위</span><b>${me2.rank ? `${me2.rank}위` : '순위 없음'}</b><span class="sc">${me2.sc ? `${fmtN(me2.sc)}<small>점</small>` : '<small>아직 기부하지 않았어요</small>'}</span><i>${S.vMe ? '▲' : '▼'}</i></button>
       ${S.vMe ? `<ul class="hx-med"><li><span>이번 공사에 기부</span><b>🪵 ${fmtN(me2.cur.wood)} · 🪨 ${fmtN(me2.cur.stone)} · 🪙 ${fmtN(me2.cur.gold)}</b></li><li><span>이번 공사 기여 점수</span><b>${fmtN(me2.cur.sc)}점</b></li><li><span>역대 누적 기부</span><b>🪵 ${fmtN(me2.all.wood)} · 🪨 ${fmtN(me2.all.stone)} · 🪙 ${fmtN(me2.all.gold)}</b></li><li><span>역대 누적 기여 점수</span><b>${fmtN(me2.all.sc)}점</b></li></ul>` : ''}</div>` : ''}`;
@@ -29510,8 +29548,9 @@ function petTkGot(id, back, again) {
   iconize(modal); modal.querySelectorAll('[data-pg]').forEach(b => b.onclick = async () => { const k = b.dataset.pg; if (k === 'again') return petGtUse(true, back); if (k === 'wear' && await petAct('/api/pet/wear', { id })) { toast(`🐾 ${L.n}가 함께해요`); netSend({ t: 'look' }); } closeModal(); back?.(); });
 }
 async function petGtUse(noAsk, back = reopen) {
-  if (!(await petTkReady())) return; if (!noAsk && !(await ask('아직 없는 펫 외형 중 하나를 무작위로 받아요.', { title: '🎟️ 펫 외형 뽑기권 1장을 쓸까요?', ok: '쓰기' }))) return;
-  const j = await petAct('/api/pet/gacha', {}); if (j?.petGot) petTkGot(j.petGot, back, xgPet('gt') > 0);
+  if (!(await petTkReady())) return; const pn = PETR.looks.filter(x => !petMine().has.includes(x.id)).length; if (!pn) return toast('🐾 모든 펫 외형을 이미 가지고 있어요');
+  const n = noAsk ? 1 : await askCount('🎟️ 펫 외형 뽑기권', '아직 없는 펫 외형 중 하나를 무작위로 받아요', Math.min(99, xgPet('gt'), pn)); if (!n) return;
+  const j = await petAct('/api/pet/gacha', { n }); if (j?.petGots?.length > 1) { sfx('levelup'); openModal(`<h3>🎉 새 펫 외형 ${j.petGots.length}종!</h3><div class="xg-pick tkm-p"><div>${j.petGots.map(id => `<span>${petPic(id)}<span>${PET_BY[id].n}</span></span>`).join('')}</div></div><button type="button" class="btn main" id="tkmOk">확인</button>`); $('#tkmOk').onclick = () => { closeModal(); back?.(); }; modalLeave = async () => { setTimeout(() => back?.(), 0); return true; }; return; } if (j?.petGot) petTkGot(j.petGot, back, xgPet('gt') > 0);
 }
 async function petStUse() {
   const back = reopen; if (!(await petTkReady())) return; const L = PETR.looks.filter(x => !petMine().has.includes(x.id)); if (!L.length) return toast('🐾 모든 펫 외형을 이미 가지고 있어요');
