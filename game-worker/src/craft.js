@@ -434,7 +434,7 @@ function ldFinish(c, o, at) {
   const opt = ldRoll(s), R = L.ldr ||= {}, M = L.ldm ||= {}, fresh = meh ? !M[key] : !R[key], A = Array.isArray(L.ldi) ? L.ldi : (L.ldi = []);
   const iv = Math.round((+li[0]?.v?.p || 0) + (+li[1]?.v?.p || 0) + (REC_BY.make_ldish?.fee || 0));   // 2026-11-30 지시서 32: 거래 기준 가치 = 재료 두 개 실제 값 + 제작비
   const item = { k: L.ldk = (L.ldk || 0) + 1, d: d.id, o: opt, s, at, iv }; A.push(item); if (fresh) { if (meh) M[key] = at; else R[key] = [at, d.a, d.b]; }
-  return { id: d.id, combo: key, k: item.k, o: opt, s, fresh: fresh ? 1 : 0, meh: meh ? 1 : 0 };
+  return { id: d.id, combo: key, in: li.map(x => x?.v?.id).filter(Boolean), k: item.k, o: opt, s, fresh: fresh ? 1 : 0, meh: meh ? 1 : 0 };
 }
 // 먹기: 가진 전설 요리(k) 1개 → 옵션이 미식 스펙(life.gm)에 더해짐 (효과마다 상한). 먹은 횟수 cnt.ld_<조합>
 // 2026-12-20 사용자: 경매장 · 길드로 받은 숨겨진 레시피 요리도 먹으면 레시피 해금 + 이미 먹은 요리(cnt.ld_<조합>)도 도감에 (play()가 매번, 30개만 봄)

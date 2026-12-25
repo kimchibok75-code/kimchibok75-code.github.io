@@ -98,7 +98,11 @@ import { ACC_BY, FURN_BY, QUAL } from './game-market.js';
 import { furnOpt } from './game-house.js';
 import { LDISH_BY } from './game-legend.js';
 import { ACC_OPTS, ACC_OPT, accOptsOf, accWorn } from './game-rules.js';
-import { ACC_TIER_K, ACC_TIER_MUL } from './game-craft.js';
+import { ACC_TIER_K, ACC_TIER_MUL, ACC_SLOT_N } from './game-craft.js';
+// 2026-12-25 빈ㅡ이 건의: 장신구 의뢰를 종류로도 (품목 자리에 '*ring' · '*neck' · '*ear' · '*brace' = 아무 반지 · 목걸이 · 귀걸이 · 팔찌)
+export const GS_ACC_T = Object.keys(ACC_SLOT_N).map(k => ['*' + k, '아무 ' + ACC_SLOT_N[k]]);
+const gsAccT = t => (String(t)[0] === '*' && t !== '*' ? GS_ACC_T.find(x => x[0] === t) || null : null);
+export const gsAny = t => String(t)[0] === '*';   // 품목을 하나로 정하지 않음
 export const GS_KINDS = { acc: ['💍', '장신구'], furn: ['🪑', '가구'], ld: ['🌟', '전설 요리'], lf: ['🐟', '전설 물고기'], lc: ['🌾', '전설 작물'] };
 // 2026-12-08 사용자: 전설 물고기 · 작물 의뢰 (종류를 고르거나 '아무 전설 물고기/작물'). 등급 · 옵션은 없음 → 'x:lf:<물고기 id | *>:0:0:any'
 export const gsLg = k => k === 'lf' || k === 'lc';
@@ -114,7 +118,7 @@ export const gsMake = s => `x:${s.k}:${s.t || '*'}:${s.lo | 0}:${s.hi | 0}:${s.o
 // 그 장신구(아무 장신구면 모든 단계)에서 이 옵션이 나올 수 있는 값 [최소, 최대] (등급은 옵션 개수만 바꾸고 값은 안 바꿈)
 export function gsOptRange(t, o) {
   const O = ACC_OPT[o === 'crit' ? 'critD' : o]; if (!O) return null;
-  const ks = t && t !== '*' ? [ACC_TIER_K(t)] : Object.values(ACC_TIER_MUL), lo = Math.min(...ks), hi = Math.max(...ks);
+  const ks = gsAccT(t) ? Object.values(ACC_BY).filter(a => '*' + a.slot === t).map(a => ACC_TIER_K(a.id)) : t && t !== '*' ? [ACC_TIER_K(t)] : Object.values(ACC_TIER_MUL), lo = Math.min(...ks), hi = Math.max(...ks);
   return [Math.round(O.min * lo * 100) / 100, Math.round(O.max * hi * 100) / 100, O.unit || ''];
 }
 export function gsParse(item) {
@@ -122,14 +126,14 @@ export function gsParse(item) {
   const [, k, t, lo, hi, o, va, vb] = m, G = gsGrades(k).length;
   if (gsLg(k)) return lo === '0' && hi === '0' && o === 'any' && (t === '*' || LG_BY(k)[t]?.grade === 'legend') ? { k, t, lo: 0, hi: 0, o } : null;
   if (+lo > +hi || +hi >= G || !(o === 'any' || GS_OPTS.some(([id]) => id === o))) return null;   // 2026-12-14 사용자: 대표 옵션 '옵션 무관'(any)
-  if (t !== '*' && !(k === 'acc' ? ACC_BY[t] : k === 'furn' ? FURN_BY[t] : LDISH_BY[t])) return null;
+  if (t !== '*' && !(k === 'acc' ? ACC_BY[t] || gsAccT(t) : k === 'furn' ? FURN_BY[t] : LDISH_BY[t])) return null;
   if (va != null) { const vlo = +va / 100, vhi = +vb / 100; if (k !== 'acc' || o === 'any' || (vhi > 0 && vlo > vhi) || !(vlo > 0 || vhi > 0)) return null; return { k, t, lo: +lo, hi: +hi, o, vlo, vhi }; }
   return { k, t, lo: +lo, hi: +hi, o };
 }
 export const gsOptName = o => (o === 'any' ? '옵션 무관' : GS_OPTS.find(([id]) => id === o)?.[1] || o);
 export function gsName(s) {
   if (typeof s === 'string') s = gsParse(s); if (!s) return '';
-  const [, kn] = GS_KINDS[s.k], G = gsGrades(s.k), tn = s.t === '*' ? '아무 ' + kn : (gsLg(s.k) ? LG_BY(s.k)[s.t] : ACC_BY[s.t] || FURN_BY[s.t] || LDISH_BY[s.t])?.n || s.t;
+  const [, kn] = GS_KINDS[s.k], G = gsGrades(s.k), tn = s.t === '*' ? '아무 ' + kn : gsAccT(s.t) ? gsAccT(s.t)[1] : (gsLg(s.k) ? LG_BY(s.k)[s.t] : ACC_BY[s.t] || FURN_BY[s.t] || LDISH_BY[s.t])?.n || s.t;
   if (gsLg(s.k)) return s.t === '*' ? tn : `${tn} (${kn})`;
   const vr = gsHasV(s) ? ` ${s.vlo > 0 ? s.vlo : ''}~${s.vhi > 0 ? s.vhi : ''}${gsOptRange(s.t, s.o)?.[2] || ''}` : '';
   return `${tn} (${s.lo === s.hi ? G[s.lo] : G[s.lo] + '~' + G[s.hi]} · ${gsOptName(s.o)}${vr})`;
@@ -139,7 +143,7 @@ const ldG = q => (q >= .9 ? 3 : q >= .7 ? 2 : q >= .4 ? 1 : 0);   // game-legend
 export function gsMatchInst(s, it, at = Date.now()) {
   if (!s || s.k === 'ld' || !it) return false; const d = it.data || {};
   if (s.k === 'acc' ? !ACC_BY[it.tpl] : !FURN_BY[it.tpl]) return false;
-  if (s.t !== '*' && it.tpl !== s.t) return false;
+  if (gsAccT(s.t) ? '*' + ACC_BY[it.tpl]?.slot !== s.t : s.t !== '*' && it.tpl !== s.t) return false;
   if (d.bd || d.lock || (s.k === 'acc' && accWorn(d, at))) return false;
   const qi = QIDS.indexOf(d.q); if (qi < s.lo || qi > s.hi) return false;
   if (s.o === 'any') return true;
