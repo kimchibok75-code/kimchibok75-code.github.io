@@ -87,28 +87,46 @@ export function ldRoll(s, rnd = Math.random) {
 export const LD_GRADE_AT = [['최상', .9], ['상', .7], ['중', .4], ['하', 0]];
 export const ldGradeOdds = s => { if (LD_FX.sMode === 'lin') return { 최상: .1, 상: .2, 중: .3, 하: .4 };   /* 2026-11-30 지시서 33: lin은 굴림이 고르게 → 등급 확률은 점수와 상관없음 (점수는 값 배율 ldMul) */ const e = 1 + 3 * s, up = t => 1 - t ** e; return { 최상: up(.9), 상: up(.7) - up(.9), 중: up(.4) - up(.7), 하: 1 - up(.4) }; };
 export const ldGrade = q => (q >= .9 ? ['최상', '#d4a017'] : q >= .7 ? ['상', '#8e44ad'] : q >= .4 ? ['중', '#2e86c1'] : ['하', '#7f8c8d']);
-// 미식 스펙 효과 (상한 없음). game-rules.js statFx · pureFx가 더함
+// 미식 스펙 효과 (최대치 GM_MAX). game-rules.js statFx · pureFx가 더함
 // 2026-11-30 지시서 32 (P1, 운영자 결정 대기): 미식 스펙 연착륙 비교용 — LD_FX.soft = { 효과: C } 이면 적용값 = C × (1 − e^(−원시값/C)). 원시값(life.gm)은 그대로 쌓고 적용값만 바꿈. null = 지금처럼 그대로 (선형)
 //   안 B5 / B10: 공격 · 체력 · 방어 · 보스 · 골드 · 경험치 5% / 10% · 치명 2 / 4%p · 이동 3 / 6% · 물고기 · 작물 값 2 / 4% · 대박 .3 / .6%p
 export const GM_SOFT = { B5: { atkP: 5, hpP: 5, defP: 5, bossP: 5, goldP: 5, expP: 5, critD: 8, spdP: 3, fishP: 2, farmP: 2, lucky: .3 }, B10: { atkP: 10, hpP: 10, defP: 10, bossP: 10, goldP: 10, expP: 10, critD: 16, spdP: 6, fishP: 4, farmP: 4, lucky: .6, lxAll: 10, fishSpd: 6, woodSpd: 6, mineSpd: 6, growSpd: 6, furnSpd: 6, accSpd: 6, cookSpd: 6, lootP: 10 } };
 // LD_FX.soft = GM_SOFT.B10;   2026-12-02 사용자: 미식 스펙 상한 없앰 (쌓인 값 그대로 적용)   // 2026-11-30 지시서 33: B10 적용 (원시값 life.gm은 그대로, 적용만 C × (1 − e^(−raw/C)))
 export const gmCap = k => LD_FX.soft?.[k] ?? null;   // 효과마다 다가가는 최대값 C
-export const gmApply = (k, raw, soft = LD_FX.soft) => { const C = soft?.[k]; return C ? C * (1 - Math.exp(-raw / C)) : raw; };
-export const gmFx = c => { const g0 = c?.life?.gm || {}, g = g0.crit > 0 ? { ...g0, critD: (g0.critD || 0) + g0.crit * GM_CRIT } : g0, o = {}; for (const k of GM_KEYS) if (g[k] > 0) o[k] = Math.round(gmApply(k, g[k]) * 1000) / 1000; return o; };   /* 2026-12-14 아직 안 옮긴 치명타 확률도 치명타 피해로 */
+export const gmApply = (k, raw, soft = LD_FX.soft) => { const C = soft?.[k]; return Math.min(GM_MAX[k] ?? Infinity, C ? C * (1 - Math.exp(-raw / C)) : raw); };   // 2026-12-25 최대치
+export const gmFx = c => { const g0 = c?.life?.gm || {}, g = g0.crit > 0 ? { ...g0, critD: (g0.critD || 0) + g0.crit * GM_CRIT } : g0, o = {}; for (const k of GM_KEYS) if (g[k] > 0) o[k] = Math.round(gmApply(k, g[k]) * 1000) / 1000; if (c?.life?.gmt?.length) { const t = gmTmpSum(c); for (const k in t) o[k] = Math.round(((o[k] || 0) + t[k]) * 1000) / 1000; } return o; };   /* 2026-12-14 아직 안 옮긴 치명타 확률도 치명타 피해로 */
 // 2026-12-14 예전 '치명타 확률' 옵션은 치명타 피해로 (값 × GM_CRIT). 가진 요리 · 쌓인 미식 스펙 모두 (gmCritFix = fixLife가 부름)
 export const GM_CRIT = 4, gmNorm = ([k, v, q]) => (k === 'crit' ? ['critD', Math.round(v * GM_CRIT * 1000) / 1000, q] : [k, v, q]);
 export function gmCritFix(l) { const g = l?.gm; if (g && g.crit > 0) { g.critD = Math.round(((g.critD || 0) + g.crit * GM_CRIT) * 1000) / 1000; delete g.crit; } else if (g && 'crit' in g) delete g.crit; if (Array.isArray(l?.ldi)) for (const x of l.ldi) if (Array.isArray(x?.o) && x.o.some(r => r?.[0] === 'crit')) x.o = x.o.map(gmNorm); }
-// 2026-12-15 사용자: 미식 스펙 한계점 — 쌓인 값이 한계점을 넘는 몫은 먹을 때 3분의 1만 쌓임 (이미 쌓인 값은 그대로)
-export const GM_LIMIT = { atkP: 50, hpP: 50, defP: 50, bossP: 50, goldP: 50, expP: 50, critD: 50, spdP: 30, fishP: 50, farmP: 50, lucky: 2, lxAll: 50, fishSpd: 50, woodSpd: 50, mineSpd: 50, growSpd: 50, furnSpd: 50, accSpd: 50, cookSpd: 50, lootP: 50 };
-export const GM_OVER_K = 1 / 3;
-export const GM_OVER2_K = 1 / 9;   // 2026-12-21 민들래 · 민대21 건의: 한계점의 2배를 넘으면 1/9 (끝없이 커지는 게 너무 셈)
-export const gmAddOf = (k, b, v) => {   // 쌓인 값 b에 이번 v를 더할 때 실제로 늘어나는 양: 한계점까지 그대로 → 2배까지 1/3 → 그 위 1/9
-  const L = GM_LIMIT[k]; if (!L || b + v <= L) return v;
-  let out = Math.max(0, L - b), left = v - out, x = Math.max(b, L);   // left = 한계점 위로 넘친 원래 양
-  if (x < 2 * L) { const room = (2 * L - x) / GM_OVER_K, use = Math.min(left, room); out += use * GM_OVER_K; left -= use; x += use * GM_OVER_K; }
-  return out + left * GM_OVER2_K;
+// 2026-12-25 사용자: 미식 스펙 최대치 + 한계점 = 최대치의 절반. 한계점까지는 그대로, 넘는 몫은 5분의 1만 쌓이고 최대치에서 멈춤
+//   이미 쌓인 값(life.gm)은 안 지움: 최대치를 넘게 쌓인 사람은 적용값만 최대치 (gmApply) → 나중에 최대치를 올리면 다시 살아남
+export const GM_MAX = { atkP: 70, bossP: 70, critD: 70, hpP: 70, defP: 70, spdP: 30, expP: 50, goldP: 50, lootP: 50,
+  lxAll: 50, lucky: 5, fishSpd: 50, woodSpd: 50, mineSpd: 50, growSpd: 50, fishP: 30, farmP: 30, furnSpd: 50, accSpd: 50, cookSpd: 50 };
+export const GM_LIMIT = Object.fromEntries(Object.entries(GM_MAX).map(([k, m]) => [k, m / 2]));
+export const GM_OVER_K = 1 / 5;
+export const gmAddOf = (k, b, v) => {   // 쌓인 값 b에 이번 v를 더할 때 실제로 늘어나는 양
+  const L = GM_LIMIT[k], M = GM_MAX[k]; if (!M) return v; if (b >= M) return 0;
+  const free = Math.min(v, Math.max(0, L - b));
+  return Math.min(M - b, free + (v - free) * GM_OVER_K);
 };
-export function gmEat(c, o) { const g = c.life.gm ||= {}, add = {}; for (const [k, v] of (o || []).map(gmNorm)) if (GOURMET[k]) { const b = g[k] || 0, nv = b + gmAddOf(k, b, v); g[k] = Math.round(nv * 1000) / 1000; add[k] = Math.round((nv - b) * 1000) / 1000; } return add; }
+// 2026-12-25 사용자: 최대치를 채운 뒤 먹은 몫은 그 % 그대로(5분의 1 아님) 3일 동안만 적용 — life.gmt = [[효과, 값, 끝나는 시각]…], 여러 개면 모두 더함 (최대치와 따로)
+export const GM_TMP_MS = 3 * 86400e3;
+export const gmTmp = (c, now = Date.now()) => (Array.isArray(c?.life?.gmt) ? c.life.gmt.filter(x => x[2] > now) : []);
+export const gmTmpSum = (c, now = Date.now()) => { const o = {}; for (const [k, v] of gmTmp(c, now)) if (GOURMET[k]) o[k] = Math.round(((o[k] || 0) + v) * 1000) / 1000; return o; };
+export const gmSpill = (k, b, v) => {   // 이번 v 가운데 최대치에 막혀 안 쓰인 원래 양
+  const L = GM_LIMIT[k], M = GM_MAX[k]; if (!M) return 0; if (b >= M) return v;
+  const free = Math.min(v, Math.max(0, L - b)), used = free + Math.min(v - free, (M - Math.max(b, L)) / GM_OVER_K); return Math.max(0, v - used);
+};
+export function gmEat(c, o, at = Date.now()) {   // 돌려주는 값: 영구로 쌓인 양 (tmp에 3일 효과로 간 양을 적음)
+  const g = c.life.gm ||= {}, add = {}, tmp = {}, T = gmTmp(c, at);
+  for (const [k, v] of (o || []).map(gmNorm)) if (GOURMET[k]) {
+    const b = g[k] || 0, nv = b + gmAddOf(k, b, v), sp = Math.round(gmSpill(k, b, v) * 1000) / 1000;
+    if (nv > b) { g[k] = Math.round(nv * 1000) / 1000; add[k] = Math.round((nv - b) * 1000) / 1000; }
+    if (sp > 0) { T.push([k, sp, at + GM_TMP_MS]); tmp[k] = sp; }
+  }
+  if (T.length) c.life.gmt = T; else delete c.life.gmt;
+  Object.defineProperty(add, 'tmp', { value: tmp }); return add;
+}
 
 const ADD = {
   // 2026-11-27 사용자: 일반 돌 → 🧱 벽돌 (공방 가공, 석재 3개). 집 단계 · 가구에 씀 (아래 FURN_BRICK · game-rules.js HOUSE_TIERS)

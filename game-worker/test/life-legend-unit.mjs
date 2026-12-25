@@ -29,7 +29,15 @@ const avg = s => { let n0 = 0, v0 = 0; for (let i = 0; i < 20000; i++) { const o
 const [nLo, qLo] = avg(0), [nHi, qHi] = avg(1); ok(G.LD_FX.sMode === 'lin' && nHi === 1 && nLo === 1 && qHi > qLo * 3.5, `비싼 재료일수록 옵션 값이 큼 (lin, 범위 대비 평균 ${qLo.toFixed(2)} → ${qHi.toFixed(2)})`);
 ok(Array.from({ length: 2000 }, () => { const s = Math.random(); return [s, G.ldRoll(s)]; }).every(([s, o]) => o.length === 1 && o.every(([k, v]) => v >= G.GOURMET[k].lo * G.ldMul(s) - .001 && v <= G.GOURMET[k].hi * G.ldMul(s) + .001)), '옵션 1개 · 범위 × 재료 배율 안');
 { const go = G.ldGradeOdds(.7); let c = { 최상: 0, 상: 0, 중: 0, 하: 0 }; for (let i = 0; i < 40000; i++) c[G.ldGrade(G.ldRoll(.7)[0][2])[0]]++; ok(Object.keys(c).every(g => Math.abs(c[g] / 40000 - go[g]) < .012), `화면 등급 확률(ldGradeOdds)이 실제 굴림과 같음 ${JSON.stringify(c)}`); }
-ok(G.gmCap('atkP') === null && G.gmApply('atkP', 1000) === 1000 && G.gmApply('crit', 8) === 8 && G.gmApply('lucky', 2) === 2, '미식 공격 · 치명 · 대박에 상한 없이 적용');
+ok(G.gmApply('atkP', 1000) === 70 && G.gmApply('atkP', 20) === 20 && G.gmApply('lucky', 9) === 5 && G.gmApply('spdP', 32) === 30, '미식 스펙 최대치 (2026-12-25)');
+ok(G.GM_KEYS.every(k => G.GM_MAX[k] > 0 && G.GM_LIMIT[k] === G.GM_MAX[k] / 2) && Object.keys(G.GM_MAX).length === G.GM_KEYS.length, '20가지 모두 최대치 · 한계점 = 절반');
+{ const n = (a, b) => Math.abs(a - b) < 1e-9; ok(n(G.gmAddOf('atkP', 10, 3), 3) && n(G.gmAddOf('atkP', 34, 3), 1.4) && n(G.gmAddOf('atkP', 50, 3), .6) && n(G.gmAddOf('atkP', 69.9, 3), .1) && G.gmAddOf('atkP', 70, 3) === 0 && G.gmAddOf('expP', 55, 3) === 0, '한계점까지 그대로 → 5분의 1 → 최대치에서 멈춤'); }
+{ const c = R.newCharacter(), t = Date.now(); c.life.gm = { expP: 50, atkP: 69.8, goldP: 55 }; const base = R.statFx({ ...c, life: { ...c.life, gm: {} } }), n = (a, b) => Math.abs(a - b) < 1e-6;
+  const a1 = G.gmEat(c, [['expP', 2]], t), a2 = G.gmEat(c, [['atkP', 3]], t), a3 = G.gmEat(c, [['expP', 1.5]], t + 864e5), a4 = G.gmEat(c, [['goldP', 1]], t);
+  ok(!a1.expP && a1.tmp.expP === 2 && c.life.gm.expP === 50 && n(a2.atkP, .2) && n(a2.tmp.atkP, 2) && a4.tmp.goldP === 1, '최대치 이후 = 원래 % 그대로 3일 효과 (걸친 것은 나눠서)');
+  ok(n(R.statFx(c).expP - (base.expP || 0), 53.5) && n(R.statFx(c).atkP - (base.atkP || 0), 72) && n(R.statFx(c).goldP - (base.goldP || 0), 51), '3일 효과가 능력치에 더해짐');
+  ok(n(G.gmTmpSum(c, t + 3 * 864e5 + 1).expP, 1.5) && !G.gmTmpSum(c, t + 3 * 864e5 + 1).atkP && !G.gmTmp(c, t + 5 * 864e5).length, '3일이 지나면 하나씩 사라짐');
+  G.gmEat(c, [['hpP', 1]], t + 5 * 864e5); ok(!c.life.gmt && c.life.gm.hpP === 1, '끝난 효과는 저장에서 지움'); }
 const gc = R.newCharacter();
 G.gmEat(gc, [['atkP', 10], ['crit', 1]]);
 const ad = G.gmEat(gc, [['atkP', 10]]);
