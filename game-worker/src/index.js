@@ -2593,6 +2593,7 @@ const RANK = {
   fishn: { v: 'COALESCE(f.count, 0)', t: 'COALESCE(f.best_price, 0)' },                              // 제일 많이 잡은 (2026-11-20)
   enh: { v: `(${ENH_SUM})`, t: 'c.lv' },
   enhG: { v: jx('c.life', '$.cnt.enhG'), t: 'c.lv' },   // 2026-11-28 사용자: 대장간 랭킹 = 강화에 쓴 골드 (2026-11-23부터 센 값) · 1위 = 강화왕 왕관
+  ldeat: { v: jx('c.life', '$.cnt.ldEat'), t: 'c.lv' },   // 2026-12-25 사용자: 전설 요리 랭킹 = 지금까지 먹은 전설 요리 수
   give: { v: 'ROUND(COALESCE(g.score, 0))', t: 'c.lv' },   // 기여도: 공동 건설에 기부한 점수
 
   life: { v: jx('c.life', '$.lx.s'), t: jx('c.life', '$.lx.t') },

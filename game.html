@@ -5401,7 +5401,7 @@ import { GUILD_NPC, npcBought } from './assets/js/game-guild.js?v=__BUILD__';   
 import { GUILD_MAX_QTY, GUILD_MAX_GOLD, GUILD_TITLE_MAX, guildDefaultTitle, guildItems, guildQty, guildItem, gsParse, gsName, gsMake, GS_KINDS, gsGrades, gsTpls, GS_OPTS, GS_MAX_QTY, gsMatchInst, gsMatchLd, gsMatchLg, gsLg, gsOptName, gsOptRange } from './assets/js/game-guild.js?v=__BUILD__';
 import { DROP_KILL } from './assets/js/game-life.js?v=__BUILD__';
 import { LOOT_BOX, lootBoxList, PROC_BOX, PROC_GRADE, LIFE6, PREP_FISH, PREP_CROP, prepOfItem, INGS, lifeLv, CROP_ING } from './assets/js/game-life.js?v=__BUILD__';   // 2026-11-25 6단계 요리
-import { LDISH, LDISH_N, LDISH_BY, LD_ING, LD_MEH, LD_MEH_K, ldHidden, ldKey, ldScore, ldGrade, ldGradeOdds, GOURMET, GM_KEYS, GM_LIFE, gmApply, gmFx, gmCap, ldMul, LD_FX, gmNorm, GM_LIMIT, GM_MAX, gmTmp, gmTmpSum } from './assets/js/game-legend.js?v=__BUILD__';   // 2026-11-27 전설 요리
+import { LDISH, LDISH_N, LDISH_BY, LD_ING, LD_MEH, LD_MEH_K, ldHidden, ldKey, ldScore, ldGrade, ldGradeOdds, GOURMET, GM_KEYS, GM_LIFE, gmApply, gmFx, gmCap, ldMul, LD_FX, gmNorm, GM_LIMIT, GM_MAX, gmTmp, gmTmpSum, gmSpill } from './assets/js/game-legend.js?v=__BUILD__';   // 2026-11-27 전설 요리
 import { roomOf, FURN_BY as FURN_BY_H, FURNS, FURN_FX, FURN_LIFE, FURN_COMBAT, FURN_QMUL, furnCheck, furnFx, furnImg, furnDim, furnRot, furnFlip, furnCanRot, HOUSE_ROOMS, furnOpt, furnOptVal } from './assets/js/game-house.js?v=__BUILD__';   // 2026-11-25 5단계 하우징   // 2026-11-25 장신구 효과
 import { MK_F0, MK_FULL, MK_SLOT_N, mkAccSlot, MK_OPTS, mkFilter, mkSearchText, mkFActive, mkFNorm, NPC_MK, MK, MK_CATS, mkSlots, mkStackOk, mkCatOf, mkValue, mkMarginMax, mkPrice, MK_PMAX, mkChance, mkName, QUAL, MK_DISC, mkLg } from './assets/js/game-market.js?v=__BUILD__';   // 2026-11-25 경매장   // 생활 도구 스킨 위치표 (life-art.py가 만듦)   // 2026-11-25 생활 레벨
 var LF5 = { on: false };   // 2026-11-25 생활 시험 5배속 (테스트 서버만, 아래 #lf5Btn)
@@ -23582,6 +23582,8 @@ async function ldAct(a, v) {
     return reopen?.();
   }
   if (a === 'ldeat') { const x = (me.life?.ldi || []).find(z => +z.k === +v), d = x && LDISH_BY[x.d]; if (!d) return;
+    const old = gmTmp(me, srvNow()), ov = (x.o || []).map(gmNorm).map(([k, q]) => [k, Math.round(gmSpill(k, me.life?.gm?.[k] || 0, q) * 1000) / 1000, old.find(t => t[0] === k)]).filter(([, q, t]) => q > 0 && t);   // 2026-12-25 사용자: 3일 효과 덮어쓰기 경고
+    if (ov.length && !await ask(`${d.i} 「${d.n}」\n\n${ov.map(([k, q, t]) => { const u = FX_N[k]?.[1] || ''; return `${FX_N[k]?.[0] || k}\n지금 +${fq(t[1])}${u} (${evLeft(t[2] - srvNow()).replace(' 0시간', '')} 남음)\n→ 새 요리 +${fq(q)}${u} (3일)${q < t[1] ? `\n\n⚠️ 지금보다 ${fq(t[1] - q)}${u} 낮아져요!` : ''}`; }).join('\n\n')}\n\n이미 있는 3일 효과를 덮어써요. 먹을까요?`, { title: '⚠️ 3일 효과 덮어쓰기', ok: '덮어쓰기', no: '취소', danger: ov.some(([, q, t]) => q < t[1]) })) return;
     const j = await act('/api/ldish/eat', { k: +v });
     if (j?.ldEat) { const add = Object.entries(j.ldEat.add || {}).filter(([, q]) => q > 0), tmp = Object.entries(j.ldEat.tmp || {}); toast(`🌟 ${d.n} 냠! 미식 스펙 ${[...add.map(([k, q]) => `${FX_N[k]?.[0] || k} +${fq(q)}${FX_N[k]?.[1] || ''}`), ...tmp.map(([k, q]) => `${FX_N[k]?.[0] || k} +${fq(q)}${FX_N[k]?.[1] || ''} (3일)`)].join(' · ')}`); sfx('coin'); } return reopen?.(); }
 }
@@ -28766,7 +28768,7 @@ function openGuideBook(open = 0) {
 }
 // 2026-11-23 사용자: 오른쪽 📖 가이드 버튼 지움 (가이드 책은 시작 안내 창의 '가이드' 버튼 · 초보자 가이드 게시판에서 열림)
 // ───────── 🏆 랭킹 (2026-11-17, 가이드 밑 버튼): 레벨 · 번 돈 · 낚시 · 강화 합. 서버 /api/rank?k= (상위 50명, 1분마다 새로) ─────────
-const RANKS = [['lv', '⭐ 레벨', x => `Lv.${x}`], ...(LIFE_ON ? [['life', '🌱 생활', x => `생활 Lv.${x}`], ...LIFE_SK.map(k => ['lx_' + k, `${LIFE_INFO[k].i} ${LIFE_INFO[k].n}`, x => `Lv.${lifeLv(x)} <small>${fmtN(x)} XP</small>`])] : []),   /* 2026-12-01 사용자: 생활 분야별 랭킹 7종목 */ ['earn', '💰 번 돈', x => `🪙 ${fmtN(x)}`], ['enh', '🔨 강화', x => `+${fmtN(x)}`], ['give', '🏗️ 기여도', x => `${fmtN(x)}점`]];   // 2026-11-25 생활 레벨 합계
+const RANKS = [['lv', '⭐ 레벨', x => `Lv.${x}`], ...(LIFE_ON ? [['life', '🌱 생활', x => `생활 Lv.${x}`], ...LIFE_SK.map(k => ['lx_' + k, `${LIFE_INFO[k].i} ${LIFE_INFO[k].n}`, x => `Lv.${lifeLv(x)} <small>${fmtN(x)} XP</small>`])] : []),   /* 2026-12-01 사용자: 생활 분야별 랭킹 7종목 */ ['ldeat', '🌟 전설 요리', x => `${fmtN(x)}개`], ['earn', '💰 번 돈', x => `🪙 ${fmtN(x)}`], ['enh', '🔨 강화', x => `+${fmtN(x)}`], ['give', '🏗️ 기여도', x => `${fmtN(x)}점`]];   // 2026-11-25 생활 레벨 합계
 const RK = { k: 'lv', data: {} };
 async function openRank(k = RK.k) {
   RK.k = k; const R = RANKS.find(r => r[0] === k), d = RK.data[k];
@@ -28774,7 +28776,7 @@ async function openRank(k = RK.k) {
   const rows = !d ? '<p class="muted" style="text-align:center;padding:20px 0">순위를 불러오는 중…</p>' : d.error ? `<p class="muted">${esc(d.error)}</p>` : !d.list.length ? '<p class="muted" style="text-align:center;padding:20px 0">아직 기록이 없어요. 첫 1등이 되어 보세요!</p>'
     : `<ol class="rk-list">${d.list.map((x, i) => `<li class="${x.id === me.uid ? 'mine' : ''}${i < 3 ? ' top' : ''}" data-pid="${x.id}" title="눌러서 캐릭터 정보 보기"><span class="rk-n">${['🥇', '🥈', '🥉'][i] || i + 1}</span><span class="rk-who"><b>${esc(x.nick)}</b><small>Lv.${x.lv} · ${CLASSES[x.cls]?.i || ''} ${CLASSES[x.cls]?.n || ''}${x.title && x.title !== 'new' ? ` · 「${esc(titleName(x.title))}」` : ''}</small></span><span class="rk-v">${R[2](x.v)}${x.f ? `<small>${x.f.i} ${esc(x.f.n)}</small>` : ''}</span></li>`).join('')}</ol>`;
   const mine = d && !d.error ? `<div class="rk-me"><span>내 순위</span><b>${d.me.rank ? `${d.me.rank}위` : '순위 없음'}</b><span class="rk-v">${k === 'lv' && !d.me.rank ? '<small>Lv.10부터 순위에 올라요</small>' : R[2](d.me.v)}${d.me.f ? `<small>${d.me.f.i} ${esc(d.me.f.n)}</small>` : ''}</span></div>` : '';
-  openModal(bsWrap({ id: 'rank', icon: '🏆', name: '랭킹' }, { tag: k === 'earn' ? '' : k === 'life' ? '낚시 · 벌목 · 채광 · 농사 생활 레벨을 모두 더해요 (전투 레벨과 따로)' : k === 'give' ? '공동 건설에 기부한 점수를 모두 더해요' : k === 'enh' ? '장비 칸 6개의 강화 단계를 모두 더해요' : k === 'fishp' ? '지금까지 낚은 물고기 중 가장 비싸게 팔린 한 마리' : k === 'fishl' ? '지금까지 낚은 물고기 중 가장 큰 한 마리' : k === 'fishn' ? '지금까지 낚은 물고기 수' : 'Lv.10부터 · 레벨이 같으면 경험치가 많은 순서',
+  openModal(bsWrap({ id: 'rank', icon: '🏆', name: '랭킹' }, { tag: k === 'earn' ? '' : k === 'ldeat' ? '지금까지 먹은 전설 요리 수' : k === 'life' ? '낚시 · 벌목 · 채광 · 농사 생활 레벨을 모두 더해요 (전투 레벨과 따로)' : k === 'give' ? '공동 건설에 기부한 점수를 모두 더해요' : k === 'enh' ? '장비 칸 6개의 강화 단계를 모두 더해요' : k === 'fishp' ? '지금까지 낚은 물고기 중 가장 비싸게 팔린 한 마리' : k === 'fishl' ? '지금까지 낚은 물고기 중 가장 큰 한 마리' : k === 'fishn' ? '지금까지 낚은 물고기 수' : 'Lv.10부터 · 레벨이 같으면 경험치가 많은 순서',
     tabs: RANKS.map(([id, n]) => [id, n]), tab: k, body: rows, foot: mine }), el => {
     el.querySelector('.bs-tabs').onclick = e => { const t = e.target.closest?.('[data-tab]')?.dataset.tab; if (t && t !== RK.k) { openRank(t); sheet.scrollTop = 0; } };
     el.querySelector('.bs')?.classList.add('rk');
