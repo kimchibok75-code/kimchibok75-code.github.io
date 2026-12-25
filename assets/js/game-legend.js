@@ -93,13 +93,13 @@ export const ldGrade = q => (q >= .9 ? ['최상', '#d4a017'] : q >= .7 ? ['상',
 export const GM_SOFT = { B5: { atkP: 5, hpP: 5, defP: 5, bossP: 5, goldP: 5, expP: 5, critD: 8, spdP: 3, fishP: 2, farmP: 2, lucky: .3 }, B10: { atkP: 10, hpP: 10, defP: 10, bossP: 10, goldP: 10, expP: 10, critD: 16, spdP: 6, fishP: 4, farmP: 4, lucky: .6, lxAll: 10, fishSpd: 6, woodSpd: 6, mineSpd: 6, growSpd: 6, furnSpd: 6, accSpd: 6, cookSpd: 6, lootP: 10 } };
 // LD_FX.soft = GM_SOFT.B10;   2026-12-02 사용자: 미식 스펙 상한 없앰 (쌓인 값 그대로 적용)   // 2026-11-30 지시서 33: B10 적용 (원시값 life.gm은 그대로, 적용만 C × (1 − e^(−raw/C)))
 export const gmCap = k => LD_FX.soft?.[k] ?? null;   // 효과마다 다가가는 최대값 C
-export const gmApply = (k, raw, soft = LD_FX.soft) => { const C = soft?.[k]; return Math.min(GM_MAX[k] ?? Infinity, C ? C * (1 - Math.exp(-raw / C)) : raw); };   // 2026-12-25 최대치
+export const gmApply = (k, raw, soft = LD_FX.soft) => { const C = soft?.[k]; return C ? C * (1 - Math.exp(-raw / C)) : raw; };
 export const gmFx = c => { const g0 = c?.life?.gm || {}, g = g0.crit > 0 ? { ...g0, critD: (g0.critD || 0) + g0.crit * GM_CRIT } : g0, o = {}; for (const k of GM_KEYS) if (g[k] > 0) o[k] = Math.round(gmApply(k, g[k]) * 1000) / 1000; if (c?.life?.gmt?.length) { const t = gmTmpSum(c); for (const k in t) o[k] = Math.round(((o[k] || 0) + t[k]) * 1000) / 1000; } return o; };   /* 2026-12-14 아직 안 옮긴 치명타 확률도 치명타 피해로 */
 // 2026-12-14 예전 '치명타 확률' 옵션은 치명타 피해로 (값 × GM_CRIT). 가진 요리 · 쌓인 미식 스펙 모두 (gmCritFix = fixLife가 부름)
 export const GM_CRIT = 4, gmNorm = ([k, v, q]) => (k === 'crit' ? ['critD', Math.round(v * GM_CRIT * 1000) / 1000, q] : [k, v, q]);
 export function gmCritFix(l) { const g = l?.gm; if (g && g.crit > 0) { g.critD = Math.round(((g.critD || 0) + g.crit * GM_CRIT) * 1000) / 1000; delete g.crit; } else if (g && 'crit' in g) delete g.crit; if (Array.isArray(l?.ldi)) for (const x of l.ldi) if (Array.isArray(x?.o) && x.o.some(r => r?.[0] === 'crit')) x.o = x.o.map(gmNorm); }
 // 2026-12-25 사용자: 미식 스펙 최대치 + 한계점 = 최대치의 절반. 한계점까지는 그대로, 넘는 몫은 5분의 1만 쌓이고 최대치에서 멈춤
-//   이미 쌓인 값(life.gm)은 안 지움: 최대치를 넘게 쌓인 사람은 적용값만 최대치 (gmApply) → 나중에 최대치를 올리면 다시 살아남
+//   2026-12-25 사용자: 최대치가 생기기 전에 이미 넘게 쌓은 값은 깎지 않고 그대로 적용 (gmAddOf가 0이라 더 오르지만 않음)
 export const GM_MAX = { atkP: 70, bossP: 70, critD: 70, hpP: 70, defP: 70, spdP: 30, expP: 50, goldP: 50, lootP: 50,
   lxAll: 50, lucky: 5, fishSpd: 50, woodSpd: 50, mineSpd: 50, growSpd: 50, fishP: 30, farmP: 30, furnSpd: 50, accSpd: 50, cookSpd: 50 };
 export const GM_LIMIT = Object.fromEntries(Object.entries(GM_MAX).map(([k, m]) => [k, m / 2]));
