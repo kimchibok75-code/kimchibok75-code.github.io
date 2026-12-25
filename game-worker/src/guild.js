@@ -169,7 +169,7 @@ export async function guildAction(action, c, b, at, env, user, announce) {
       } else {
         const rows = (await DB.prepare(`SELECT uuid, tpl, data FROM mk_items WHERE owner = ? AND state = 'bag' AND uuid IN (${pick.map(() => '?').join(',')})`).bind(uid, ...pick).all()).results;
         if (rows.length !== pick.length || rows.some(r => !gsMatchInst(spec, { uuid: r.uuid, tpl: r.tpl, data: JSON.parse(r.data || '{}') }, at))) fail(409, '조건에 맞지 않거나 가방에 없는 물건이 있어요');
-        for (const u of pick) tx.push(DB.prepare("UPDATE mk_items SET owner = ?, state = 'gmail' WHERE uuid = ? AND owner = ? AND state = 'bag'").bind(row.owner, u, uid), DB.prepare('INSERT INTO mk_g_item (x) SELECT 1 WHERE changes() = 0'));
+        tx.push(DB.prepare(`UPDATE mk_items SET owner = ?, state = 'gmail' WHERE owner = ? AND state = 'bag' AND uuid IN (${pick.map(() => '?').join(',')})`).bind(row.owner, uid, ...pick), DB.prepare('INSERT INTO mk_g_item (x) SELECT 1 WHERE changes() != ?').bind(pick.length));   // 2026-12-25 최대 50개 → 한 문장으로 (하나라도 어긋나면 통째로 되돌림)
         keep = { u: pick };
       }
       c.gold += row.gold; c._noEarn = 1; cntAdd(c, 'guildWorkG', row.gold); cntAdd(c, 'guildWork'); delete c.life.guild;
@@ -216,7 +216,7 @@ export async function guildAction(action, c, b, at, env, user, announce) {
         for (const x of keep.lg) A.push(fish ? { ...x, k: L.fbk = (L.fbk || 0) + 1 } : { ...x, k: L.farm.seq = (L.farm.seq || 0) + 1 });
       }
       if (Array.isArray(keep.ld)) { const A = Array.isArray(c.life.ldi) ? c.life.ldi : (c.life.ldi = []); for (const x of keep.ld) A.push({ ...x, k: c.life.ldk = (c.life.ldk || 0) + 1 }); }
-      for (const u of keep.u || []) tx.push(DB.prepare("UPDATE mk_items SET state = 'bag' WHERE uuid = ? AND owner = ? AND state = 'gmail'").bind(u, uid));
+      if (keep.u?.length) tx.push(DB.prepare(`UPDATE mk_items SET state = 'bag' WHERE owner = ? AND state = 'gmail' AND uuid IN (${keep.u.map(() => '?').join(',')})`).bind(uid, ...keep.u));
       cntAdd(c, 'guildClaim');
       const claimed = result(DB, DB.prepare("UPDATE guild_orders SET state='claimed',done=?,food_lots=NULL WHERE id=? AND owner=? AND state='delivered'").bind(at, id, uid), action, id);
       claimed.tx.push(...tx); return claimed;

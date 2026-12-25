@@ -5,7 +5,7 @@
 //   판 사람 대금 · 산 물건 · 돌려받는 물건은 정산함(mk_mail)에 → 받을 때(play) 가방 여유를 보고 넣음, 못 넣으면 그대로 둠
 import { npcInstOk, mkLg } from '../../assets/js/game-market.js';
 import { outB } from '../../assets/js/game-craft.js';   // 2026-11-30 NPC 매입 기준 = 가장 싼 경로 원가
-import { MK, rhu, mkSlots, mkStackOk, mkCatOf, mkValue, mkMarginOk, mkPriceOk, mkPriceRange, mkPrice, mkFee, NPC_MK, npcBuyP, accSlot, mkName, ACC_BY, FURN_BY, MK_FULL, MK_PAGE, mkFilter, mkFKey, mkFActive, mkFNorm } from '../../assets/js/game-market.js';
+import { MK, rhu, mkSlots, mkStackOk, mkCatOf, mkValue, mkMarginOk, mkPriceOk, mkPriceRange, mkPrice, MK_PMAX, mkFee, NPC_MK, npcBuyP, accSlot, mkName, ACC_BY, FURN_BY, MK_FULL, MK_PAGE, mkFilter, mkFKey, mkFActive, mkFNorm } from '../../assets/js/game-market.js';
 import { furnRollOpt } from '../../assets/js/game-house.js';
 import { LDISH_BY } from '../../assets/js/game-legend.js';   // 2026-11-30 전설 요리 경매장   // 2026-11-30 가구 옵션 랜덤
 import { matAdd, matQty, matTake, LIFE2, MAT_BY } from '../../assets/js/game-life.js';
@@ -70,8 +70,8 @@ export async function mkListH(c, b, at, out, env, user) {
   }
   const v = mkValue(it); if (!(v > 0)) fail(400, '기준 가치가 없는 물건이에요');
   let m, P;   // 2026-11-25 7단계: 마진(5% 단위, 할인 포함) 또는 직접 가격(price, 정수 · 범위 검사)
-  if (b.price != null) { P = b.price; if (!Number.isSafeInteger(P) || P < 1 || P > 1e12) fail(400, '가격은 1 ~ 1조 G 사이 정수예요');   /* 2026-12-01 사용자: 직접 입력한 값 그대로 (적정 범위 밖도) */ m = Math.round((P / v - 1) * 100); }
-  else { m = Math.floor(+b.margin); if (!mkMarginOk(it, m)) fail(400, '마진은 5% 단위, 범위 안에서만이에요'); P = mkPrice(v, m); }
+  if (b.price != null) { P = b.price; if (!Number.isSafeInteger(P) || P < 1 || P > MK_PMAX) fail(400, '가격은 1 ~ 100억 G 사이 정수예요');   /* 2026-12-01 사용자: 직접 입력한 값 그대로 (적정 범위 밖도) */ m = Math.round((P / v - 1) * 100); }
+  else { m = Math.floor(+b.margin); if (!mkMarginOk(it, m)) fail(400, '마진은 5% 단위, 범위 안에서만이에요'); P = Math.min(MK_PMAX, mkPrice(v, m)); }
   if (b.price == null && +b.want !== P) fail(409, '가격이 바뀌었어요. 다시 확인해 주세요');   // 2026-12-01 사용자: 가격을 직접 보내면 그대로 (범위만 확인)
   const id = crypto.randomUUID(), cat = mkCatOf(it.item), lim = mkSlots(c);
   tx.unshift(DB.prepare(`INSERT INTO mk_listing (id, seller, kind, item, qty, inst, data, cat, v, margin, price, status, at, exp, src)
@@ -95,7 +95,7 @@ export async function mkCancelH(c, b, at, out, env, user) {
 export async function mkRepriceH(c, b, at, out, env, user) {
   await need(env, b, user); const prev = await reqPrev(env, b.rid, user.id); if (prev) return { ...prev, dup: 1 };
   const DB = env.DB, l = await DB.prepare("SELECT * FROM mk_listing WHERE id = ? AND seller = ? AND status = 'open'").bind(String(b.id || ''), user.id).first(); if (!l || l.exp <= at) fail(409, MK_GUARD_MSG.mk_g_list);
-  const P = b.price; if (!Number.isSafeInteger(P) || P < 1 || P > 1e12) fail(400, '가격은 1 ~ 1조 G 사이 정수예요');
+  const P = b.price; if (!Number.isSafeInteger(P) || P < 1 || P > MK_PMAX) fail(400, '가격은 1 ~ 100억 G 사이 정수예요');
   if (P === l.price) fail(400, '지금과 같은 가격이에요');
   const m = Math.round((P / Math.max(1, l.v) - 1) * 100), res = { repriced: { id: l.id, price: P, old: l.price } };
   const tx = [DB.prepare("UPDATE mk_listing SET price = ?, margin = ? WHERE id = ? AND seller = ? AND status = 'open' AND price = ?").bind(P, m, l.id, user.id, l.price), G(DB, 'mk_g_list'),
@@ -202,7 +202,7 @@ export async function mkMine(env, user) {
     DB.prepare("SELECT id, item, qty, price, margin, v, at, exp, cat, data FROM mk_listing WHERE seller = ? AND status = 'open' ORDER BY at DESC").bind(user.id).all(),
     DB.prepare('SELECT id, kind, item, qty, gold, why, at FROM mk_mail WHERE uid = ? AND claimed IS NULL ORDER BY id DESC LIMIT 60').bind(user.id).all(),
     // 2026-12-02 사용자: 거래 기록 자세히 (가격 · 효과 · 등록 · 거래 시각) → 매물 표를 같이 읽음
-    DB.prepare("SELECT g.lid, g.kind, g.item, g.qty, g.gold, g.at, l.price, l.data, l.at AS lat, l.done_at AS dat, l.npc FROM mk_ledger g LEFT JOIN mk_listing l ON l.id = g.lid WHERE g.uid = ? AND g.kind IN ('list', 'cancel', 'buy', 'sell', 'npc_sell', 'expire') ORDER BY g.id DESC LIMIT 50").bind(user.id).all()]);
+    DB.prepare("SELECT g.lid, g.kind, g.item, g.qty, g.gold, g.at, l.price, l.data, l.at AS lat, l.done_at AS dat, l.npc, CASE WHEN g.kind = 'sell' THEN COALESCE(u.nick, CASE WHEN l.buyer > 0 THEN '탈퇴한 사람' END) END AS who FROM mk_ledger g LEFT JOIN mk_listing l ON l.id = g.lid LEFT JOIN users u ON g.kind = 'sell' AND u.id = l.buyer WHERE g.uid = ? AND g.kind IN ('list', 'cancel', 'buy', 'sell', 'npc_sell', 'expire') ORDER BY g.id DESC LIMIT 50").bind(user.id).all()]);
   const items = (await DB.prepare("SELECT uuid, tpl, data, state FROM mk_items WHERE owner = ? AND state = 'bag'").bind(user.id).all()).results.map(r => ({ uuid: r.uuid, tpl: r.tpl, data: JSON.parse(r.data || '{}') })).filter(x => !x.data.bd);
   const H = hist.results.map(r => { let d = {}; try { d = JSON.parse(r.data || '{}'); } catch {} return { ...r, data: d }; });
   const O = open.results.map(r => { let d = {}; try { d = JSON.parse(r.data || '{}'); } catch {} return { ...r, data: d }; });   /* 2026-12-16 사용자: 내 거래(판매 중)에 효과가 엉뚱하게 보이던 것 = data를 안 보냈음 */

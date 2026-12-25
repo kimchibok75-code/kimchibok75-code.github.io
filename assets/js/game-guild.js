@@ -103,7 +103,7 @@ export const GS_KINDS = { acc: ['💍', '장신구'], furn: ['🪑', '가구'], 
 // 2026-12-08 사용자: 전설 물고기 · 작물 의뢰 (종류를 고르거나 '아무 전설 물고기/작물'). 등급 · 옵션은 없음 → 'x:lf:<물고기 id | *>:0:0:any'
 export const gsLg = k => k === 'lf' || k === 'lc';
 const LG_BY = k => (k === 'lf' ? FISH_BY : CROP_BY);
-export const GS_MAX_QTY = 10;
+export const GS_MAX_QTY = 50;   // 2026-12-25 사용자: 10 → 50
 const QIDS = ['rough', 'normal', 'good', 'great', 'master', 'legend'];
 export const gsGrades = k => (gsLg(k) ? ['-'] : k === 'ld' ? ['하', '중', '상', '최상'] : QIDS.map(q => QUAL[q]?.n || q));
 export const gsTpls = k => (k === 'acc' ? Object.values(ACC_BY) : k === 'furn' ? Object.values(FURN_BY) : k === 'lf' ? FISH_LIST.filter(f => f.grade === 'legend') : k === 'lc' ? CROP_LIST.filter(f => f.grade === 'legend') : []);

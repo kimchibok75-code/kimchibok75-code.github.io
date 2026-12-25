@@ -43,7 +43,7 @@ export function mkValue(it) {
 // 제작품 = 품질별 (조잡 30 · 보통 100 · 우수 150 · 뛰어남 200 · 걸작 300 · 전설 400). NPC가 사는 값은 따로 (NPC_MK.npcMaxM)
 export const MK_TIER_MARGIN = { t1: 100, t2: 100, t3: 200, t4: 200, t5: 400 }, MK_Q_MARGIN = { rough: 30, normal: 100, good: 100, great: 100, master: 150, legend: 200 }, MK_FOOD_MARGIN = 100;   /* 2026-11-25 7단계: 평가 가치가 품질 · 옵션을 이미 반영 → 제작품 위쪽 마진은 줄이고 */
 export const MK_DISC = 50;   // 2026-11-25 7단계: 빨리 팔고 싶으면 평가 가치보다 낮게 (최대 −50%)
-export const MK_PMAX = 1e12;   // 가격 상한 (정수 안전 범위 안, 1조)
+export const MK_PMAX = 1e10;   // 등록 총액 상한 = 100억 (2026-12-25 사용자, 예전 1조)
 export const mkMarginMax = it => (mkLg(it.item) ? 400 : !ECON_V2 ? (it.kind === 'stack' ? MK.rawMax : QUAL[it.data?.q]?.margin ?? MK.rawMax)
   : it.kind === 'stack' ? (MAT_BY[it.item]?.food ? MK_FOOD_MARGIN : MK_TIER_MARGIN[ECON_OF[it.item]] ?? MK.rawMax) : MK_Q_MARGIN[it.data?.q] ?? MK.rawMax);
 export const mkMarginOk = (it, m) => Number.isInteger(m) && m >= (ECON_V2 ? -MK_DISC : 0) && m % MK.step === 0 && m <= mkMarginMax(it);
