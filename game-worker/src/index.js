@@ -301,7 +301,7 @@ async function route(req, env, url, timing, ctx) {
     return json({ ok: true, terms: 1 });
   }
   if (s.user.terms !== TERMS_VER && m === 'POST' && TERMS_BLOCK.has(p)) fail(403, '게임 이용 안내에 동의해야 이용할 수 있어요. 새로 고침해 주세요');   // 동의 전에는 게임 요청을 모두 막음 (읽기만 됨)
-  if (m === 'GET' && p === '/api/me') { await track(env, s.user.id, req); return play(env, s.user, async (c, at, out) => { const r = dailyBonus(c, at); if (s.user.is_admin) out.adm = await admCounts(env); else if (await ipWarnNeed(env, s.user.id, c, s.user.nick)) out.ipw = 1; return r; }, undefined, undefined, timing); }
+  if (m === 'GET' && p === '/api/me') { await track(env, s.user.id, req); return play(env, s.user, async (c, at, out) => { const r = dailyBonus(c, at); out.ltr = await letterN(env, s.user.id); if (s.user.is_admin) out.adm = await admCounts(env); else if (await ipWarnNeed(env, s.user.id, c, s.user.nick)) out.ipw = 1; return r; }, undefined, undefined, timing); }
   if (m === 'POST' && p === '/api/logout') { await env.DB.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(s.tokenHash).run(); return json({ ok: true }); }
   if (m === 'POST' && p === '/api/character') return saveLook(req, env, s.user);
   if (m === 'POST' && p === '/api/move') return saveMove(req, env, s.user);
@@ -316,6 +316,8 @@ async function route(req, env, url, timing, ctx) {
   if (m === 'GET' && p === '/api/guild/history') return json(await guildHistory(env));
   if (m === 'GET' && p === '/api/guild/past') return json(await guildPast(env, s.user));   // 2026-12-23 지난 의뢰 다시 올리기
   if (m === 'GET' && p === '/api/guild/price') return json(await guildPrice(env, url.searchParams.get('item')));   // 2026-12-06 최근 10건 개당 평균가
+  if (m === 'GET' && p === '/api/letters') return json({ list: await lettersOf(env, s.user.id) });   // 2026-12-25 ✉️ 쪽지함
+  if (m === 'POST' && p === '/api/letters/read') { const b = await readBody(req); await env.DB.prepare('UPDATE letters SET read_at = ? WHERE id = ? AND uid = ? AND read_at = 0').bind(now(), Math.floor(+b.id) || 0, s.user.id).run(); return json({ ok: true, n: await letterN(env, s.user.id) }); }
   if (m === 'GET' && p === '/api/guild/notice') return json(await guildNotice(env, s.user));
   if (m === 'GET' && p === '/api/guild') return json(await guildBoard(env, s.user, now(), url.searchParams.get('page')));
   if (m === 'GET' && p === '/api/market') { let f = {}; try { f = JSON.parse(url.searchParams.get('f') || '{}') || {}; } catch {} if (url.searchParams.get('cat')) f.cat = url.searchParams.get('cat'); return json({ ...await mkBrowse(env, s.user, f, url.searchParams.get('page')), marketProtocol: MARKET_PROTOCOL }); }   // 2026-11-25 경매장
@@ -495,6 +497,10 @@ function charInsert(env, id, t) {
       .bind(id, c.face, c.body, c.eyes, c.hat, c.intro, c.title, c.x, c.y, c.lv, c.exp, c.gold, c.str, c.dex, c.int, c.luk, c.points, c.hp, JSON.stringify(c.equip), JSON.stringify(c.bag), JSON.stringify(c.hats), JSON.stringify(c.pots), c.potAt, t);
 }
 // 계정 초기화: 닉네임·비밀번호는 그대로, 게임 기록(캐릭터·집·낚시 기록·공동 건설 기여)은 처음으로
+// 2026-12-25 사용자: ✉️ 쪽지 — 관리자 → 유저 한 사람 (답장 없음). 유저는 메뉴 → 쪽지함에서 봄 (최근 100개)
+const LETTER_MAX = 1000;
+const letterN = (env, uid) => env.DB.prepare('SELECT COUNT(*) n FROM letters WHERE uid = ? AND read_at = 0').bind(uid).first().then(r => r?.n || 0).catch(() => 0);
+const lettersOf = async (env, uid, n = 100) => (await env.DB.prepare('SELECT l.id, l.body, l.at, l.read_at, u.nick AS who FROM letters l LEFT JOIN users u ON u.id = l.from_id WHERE l.uid = ? ORDER BY l.id DESC LIMIT ?').bind(uid, n).all()).results;
 async function resetAccount(req, env, user) {
   const b = await readBody(req);
   if (String(b.ok || '').trim() !== '동의합니다') fail(400, "'동의합니다'를 정확히 입력해 주세요");
@@ -3220,7 +3226,14 @@ async function admin(p, m, req, env, user, url) {
       DB.prepare('SELECT day, lv, gold, at FROM char_snap WHERE user_id = ? ORDER BY at DESC').bind(u.id),
       DB.prepare("SELECT COUNT(CASE WHEN kind = 'ip' THEN 1 END) AS ip, COUNT(CASE WHEN kind = 'dev' THEN 1 END) AS dev FROM access WHERE user_id = ?").bind(u.id)]);
     const rk = await DB.prepare('SELECT * FROM risk_cases WHERE uid = ?').bind(u.id).first().catch(() => null), rlog = (await DB.prepare('SELECT * FROM risk_log WHERE uid = ? ORDER BY at DESC LIMIT 10').bind(u.id).all().catch(() => ({ results: [] }))).results, tu = await DB.prepare('SELECT trade_until FROM users WHERE id = ?').bind(u.id).first().catch(() => null);
-    return json({ user: { ...u, warns: w.results[0].n, reports: r.results[0].n, ips: acc.results[0].ip, devs: acc.results[0].dev, trade_until: tu?.trade_until || 0 }, links: links.results, flags: fl.results, snaps: snaps.results, risk: rk ? { ...rk, data: JSON.parse(rk.data || '{}') } : null, rlog });
+    return json({ user: { ...u, warns: w.results[0].n, reports: r.results[0].n, ips: acc.results[0].ip, devs: acc.results[0].dev, trade_until: tu?.trade_until || 0 }, links: links.results, flags: fl.results, snaps: snaps.results, risk: rk ? { ...rk, data: JSON.parse(rk.data || '{}') } : null, rlog, letters: await lettersOf(env, u.id, 10).catch(() => []) });
+  }
+  if (m === 'POST' && p === '/api/admin/letter') {   // 2026-12-25 ✉️ 쪽지 보내기
+    const u = await userOf(id), text = String(body.text ?? '').replace(/\r\n?/g, '\n').replace(/[^\P{Cc}\n]/gu, '').trim();
+    if (!text) fail(400, '쪽지 내용을 적어 주세요'); if ([...text].length > LETTER_MAX) fail(400, `쪽지는 ${LETTER_MAX}자까지 적을 수 있어요`);
+    await DB.prepare('INSERT INTO letters (uid, from_id, body, at) VALUES (?, ?, ?, ?)').bind(u.id, user.id, text, t).run(); await done('letter', `${u.nick}: ${[...text].slice(0, 60).join('')}`);
+    try { await toRooms(env, { act: 'letter', id: u.id, n: await letterN(env, u.id) }); } catch {}
+    return json({ ok: true });
   }
   if (m === 'GET' && p === '/api/admin/overview') {   // 관리자 화면 맨 위 요약
     const [users, sign, act, rep, fl, er] = await DB.batch([

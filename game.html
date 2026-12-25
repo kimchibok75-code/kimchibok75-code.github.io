@@ -4041,6 +4041,7 @@ a.iconbtn { color: inherit; text-decoration: none; }
 .mk2-hc { display: grid; grid-template-columns: 68px 36px minmax(0, 1fr); gap: 10px; align-items: start; padding: 10px 12px; border-top: 1px solid #f0f2ec; } .mk2-hc:first-child { border-top: 0; } .mk2-hc .mk2-hk { padding-top: 8px; } .mk2-hc .mk2-ic { width: 36px; height: 36px; }
 .mk2-hm { display: grid; gap: 2px; min-width: 0; font-size: 13.5px; } .mk2-hm > b { overflow-wrap: anywhere; } .mk2-hm .mk2-ol { color: #6a5bb0; font-size: 12px; overflow-wrap: anywhere; }
 .mk2-hp { display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; font-size: 12.5px; color: #657384; font-variant-numeric: tabular-nums; } .mk2-hp b { color: #202c3b; font-size: 13.5px; } .mk2-hp b.ok { color: #2f7952; } .mk2-hp b.dn { color: #c0392b; }
+.ltr-no { text-align: center; color: #7a8590; padding: 26px 0; } .ltr-l { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; } .ltr-l li { border: 1px solid #e3ddcd; border-radius: 12px; background: #fff; overflow: hidden; } .ltr-l li.new { border-color: #e8553a; background: #fff7f3; } .ltr-l button { display: grid; gap: 4px; width: 100%; padding: 11px 13px; border: 0; background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; } .ltr-h { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; } .ltr-h small { margin-left: auto; color: #7a8590; font-size: 12px; } .ltr-h i { font-style: normal; font-size: 11px; font-weight: 800; color: #fff; background: #e8553a; border-radius: 999px; padding: 2px 8px; } .ltr-p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #5b6570; font-size: 13.5px; } .ltr-b { padding: 2px 13px 14px; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; font-size: 14.5px; user-select: text; } .ltr-w textarea { width: 100%; padding: 10px 12px; box-sizing: border-box; min-height: 150px; resize: vertical; font: inherit; font-size: 16px; line-height: 1.5; } .ltr-c { display: block; text-align: right; color: #7a8590; margin: 3px 0 8px; } .adm-ltr span { white-space: pre-wrap; overflow-wrap: anywhere; } .adm-ltr .no { color: #c0392b; }   /* 2026-12-25 ✉️ 쪽지 */
 .mk2-hw { color: #8a94a0; font-size: 11.5px; } .mk2-hw b { color: #2a6fb0; }   /* 2026-12-02 거래 기록 자세히 */
 .mk2-hr { display: grid; grid-template-columns: 110px minmax(0, 1fr) 120px 92px; gap: 10px; align-items: center; padding: 9px 12px; border-top: 1px solid #f0f2ec; font-size: 13.5px; } .mk2-hr:first-child { border-top: 0; }
 .mk2-hk { font-weight: 700; color: #657384; font-size: 13px; } .mk2-hk.ok, .mk2-hr .ok { color: #2f7952; } .mk2-hr .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .mk2-hr .num { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; } .mk2-hr small { text-align: right; color: #657384; font-size: 12px; }
@@ -18794,6 +18795,18 @@ function askNum(msg, { title = '', ok = '확인', value = '', min = 1, max = 1e1
     addEventListener('keydown', key, true); document.body.append(el); inp.focus(); inp.select();
   });
 }
+// 2026-12-25 쪽지 쓰기 창 (관리자): 여러 줄, 1000자. 보내기 → 글, 취소 → null (바깥을 눌러도 안 닫힘: 쓰던 글을 잃지 않게)
+function askLetter(nick, max = 1000) {
+  return new Promise(res => {
+    const el = document.createElement('div'); el.className = 'askbox';
+    el.innerHTML = `<div class="ask-card ltr-w" role="dialog" aria-modal="true"><h4>✉️ ${esc(nick)}님에게 쪽지</h4><textarea class="mk2-in" rows="7" maxlength="${max}" placeholder="쪽지 내용"></textarea><small class="ltr-c">0 / ${nf(max)}</small><div class="ask-btns"><button type="button" class="btn" data-a="0">취소</button><button type="button" class="btn main" data-a="1" disabled>보내기</button></div></div>`;
+    const ta = el.querySelector('textarea'), ok = el.querySelector('[data-a="1"]'), done = v => { removeEventListener('keydown', key, true); el.remove(); res(v); };
+    const key = e => { e.stopImmediatePropagation(); if (e.key === 'Escape' && !ta.value.trim()) { e.preventDefault(); done(null); } };
+    ta.addEventListener('input', () => { el.querySelector('.ltr-c').textContent = `${nf([...ta.value].length)} / ${nf(max)}`; ok.disabled = !ta.value.trim(); });
+    el.addEventListener('click', e => { const b = e.target.closest?.('[data-a]'); if (b) done(b.dataset.a === '1' ? ta.value.trim() : null); });
+    addEventListener('keydown', key, true); document.body.append(el); ta.focus();
+  });
+}
 // 2026-12-11 글자 입력 창 (펫 이름 등): 확인 → 글자 (빈 글자도), 취소 → null
 function askText(msg, { title = '', ok = '확인', value = '', max = 8, ph = '' } = {}) {
   return new Promise(res => {
@@ -18830,7 +18843,7 @@ function spend(n) { if (me.gold < n) { toast('골드가 부족해요'); return f
 //  · 점진적 공개 · 밀러의 법칙: 긴 설명은 접은 '도움말'에, 화면에는 한 줄 소개 + 숫자 꼬리표만
 //  · 상태 보이기: 진행 막대, 모자란 재료는 빨간 꼬리표에 '얼마 모자란지'까지
 //  · 일관성(제이콥의 법칙): 모든 건물이 같은 순서 — 머리 → 지갑 → 탭 → 내용 → 도움말 → 주 버튼
-const BC = { minigame: '#6a4fc9', mwmirror: '#8a4fd0', petshop: '#9a5ad6', ldg: '#7a52c7', restaurant: '#d9483b', sauna: '#4b5a8a', auction: '#b5872b', workshop: '#8c5e32', jeweler: '#4f5bb8', gdg: '#d9a21b', tips: '#2f7fc1', dungeon: '#7a4fc9', jobc: '#5b6fd6', crown: '#d9a21b', event: '#e0a020', hrest: '#b5562b', huntrank: '#c0392b', woodrank: '#5f9a3a', minerank: '#7d838f', guideq: '#3b6fd6', suggest: '#d0743a', beginner: '#3f9a4a', dex: '#8a5bd0', tower: '#7b6fd6', kfr: '#d9472b', raid: '#c0392b', cafe: '#c98a4b', gacha: '#e8553a', smith: '#6f7f92', skin: '#d0659b', hall: '#4a86c5', fishshop: '#2f9bb3', fishrank: '#1f7fa8', farmrank: '#5a9a2e', lumber: '#5f9a3a', quarry: '#8b8f99', farmshed: '#7aae45', rank: '#d9a21b', guide: '#4f9d5a', fountain: '#3f8fd0' };
+const BC = { letter: '#c98a3a', minigame: '#6a4fc9', mwmirror: '#8a4fd0', petshop: '#9a5ad6', ldg: '#7a52c7', restaurant: '#d9483b', sauna: '#4b5a8a', auction: '#b5872b', workshop: '#8c5e32', jeweler: '#4f5bb8', gdg: '#d9a21b', tips: '#2f7fc1', dungeon: '#7a4fc9', jobc: '#5b6fd6', crown: '#d9a21b', event: '#e0a020', hrest: '#b5562b', huntrank: '#c0392b', woodrank: '#5f9a3a', minerank: '#7d838f', guideq: '#3b6fd6', suggest: '#d0743a', beginner: '#3f9a4a', dex: '#8a5bd0', tower: '#7b6fd6', kfr: '#d9472b', raid: '#c0392b', cafe: '#c98a4b', gacha: '#e8553a', smith: '#6f7f92', skin: '#d0659b', hall: '#4a86c5', fishshop: '#2f9bb3', fishrank: '#1f7fa8', farmrank: '#5a9a2e', lumber: '#5f9a3a', quarry: '#8b8f99', farmshed: '#7aae45', rank: '#d9a21b', guide: '#4f9d5a', fountain: '#3f8fd0' };
 S.btab = {}; S.bhelp = {};
 const WAL = { gold: () => ['🪙', me.gold], wood: () => [RES.wood.i, LIFE().res.wood], stone: () => [RES.stone.i, LIFE().res.stone], fish: () => [COIN.fish[0], LIFE().coins.fish], farm: () => [COIN.farm[0], LIFE().coins.farm], bgc: () => ['🟡', LIFE().bgc || 0] };
 const fmtN = n => Math.floor(n || 0).toLocaleString();
@@ -21020,7 +21033,21 @@ function meBadgeSync() {
 // ───────── 휴대폰 점프·공격 버튼 (2026-11-19) ─────────
 // 점프 = C (공중에서 한 번 더 = 더블 점프), 공격 = Z (사냥터에서는 꾹 누르면 계속). 레이드에서는 공격 버튼 숨김
 // ───── 2026-11-20 휴대폰 ☰ 메뉴: 관리자 · 오늘 의뢰 · 가이드 · 랭킹 · 홈페이지 · 설정 (누르면 바로가기·자동 위로 펼쳐짐) ─────
-const MENU = [['admBtn', 'admin', '관리자'], ['rankBtn', 'rank', '랭킹'], ['miniBtn', '', '미니게임', '🎮'], ['homeBtn', 'home', '홈페이지'], ['setBtn', 'settings', '설정'], ['updBtn', '', '업데이트', '📝']];
+const MENU = [['admBtn', 'admin', '관리자'], ['rankBtn', 'rank', '랭킹'], ['miniBtn', '', '미니게임', '🎮'], ['homeBtn', 'home', '홈페이지'], ['setBtn', 'settings', '설정'], ['updBtn', '', '업데이트', '📝'], ['letterBtn', '', '쪽지함', '✉️']];
+// 2026-12-25 사용자: ✉️ 쪽지함 (관리자가 보낸 쪽지, 답장 없음). 안 읽은 수 = letterBtn data-n → 메뉴 버튼 빨간 점 · 칸 숫자
+{ const b = document.createElement('button'); b.id = 'letterBtn'; b.type = 'button'; b.style.display = 'none'; b.onclick = () => { if (RD) return toast('레이드가 끝난 뒤에 볼 수 있어요'); letterSheet(); }; document.body.append(b); }
+const LTR = { list: null, open: 0 };
+function letterSet(n) { const b = $('#letterBtn'); if (n > 0) b.dataset.n = n > 99 ? '99+' : n; else delete b.dataset.n; menuDotSync(); if (!$('#menuPop').hidden) menuRender(); }
+async function letterSheet(keep) {
+  const day = t => new Date(t).toLocaleString('ko-KR', { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  const draw = k => { reopen = () => letterSheet(true); const L = LTR.list;
+    bsOpen({ id: 'letter', icon: '✉️', name: '쪽지함' }, { tag: '운영자가 보낸 쪽지를 볼 수 있어요', body: !L ? '<p class="ltr-no">불러오는 중…</p>' : !L.length ? '<p class="ltr-no">받은 쪽지가 없어요</p>' : `<ul class="ltr-l">${L.map(x => { const on = LTR.open === x.id; return `<li class="${x.read_at ? '' : 'new'}${on ? ' on' : ''}"><button type="button" data-x="ltr:${x.id}" aria-expanded="${on}"><span class="ltr-h"><b>${esc(x.who || '운영자')}</b>${x.read_at ? '' : '<i>새 쪽지</i>'}<small>${day(x.at)}</small></span>${on ? '' : `<span class="ltr-p">${esc(x.body)}</span>`}</button>${on ? `<div class="ltr-b">${esc(x.body)}</div>` : ''}</li>`; }).join('')}</ul>` },
+    async x => { const [a, v] = x.split(':'); if (a !== 'ltr') return; const it = LTR.list?.find(q => q.id === +v); if (!it) return; LTR.open = LTR.open === it.id ? 0 : it.id; const nw = !it.read_at; if (nw) it.read_at = Date.now(); draw(true); if (nw) try { letterSet((await api('/api/letters/read', { id: it.id })).n); } catch { it.read_at = 0; } }, k); };
+  if (keep) return draw(true);
+  LTR.list = null; LTR.open = 0; draw(); const mine = reopen;
+  try { LTR.list = (await api('/api/letters')).list; } catch (e) { LTR.list = []; toastErr(e); }
+  if (!modal.hidden && reopen === mine) draw(true);
+}
 { const b = document.createElement('button'); b.id = 'miniBtn'; b.type = 'button'; b.style.display = 'none'; b.onclick = () => { if (RD) return toast('레이드가 끝난 뒤에 할 수 있어요'); const mb = BUILDINGS.find(q => q.id === 'minigame'); if (mb) miniSheet(mb); }; document.body.append(b); }   // 2026-12-07 사용자: 메뉴 → 미니게임 (어디서든)
 { const b = document.createElement('button'); b.id = 'updBtn'; b.type = 'button'; b.style.display = 'none'; b.onclick = () => { if (RD) return toast('레이드가 끝난 뒤에 볼 수 있어요'); openHall('upd'); }; document.body.append(b); }   // 2026-12-05 사용자: 메뉴 → 업데이트 = 마을회관 업데이트 탭을 그 자리에서 바로 (회관까지 걷지 않음)
 function menuRender() {
@@ -21031,7 +21058,7 @@ function menuRender() {
 function menuOpen(on) { $('#menuPop').hidden = !on; $('#menuBtn').setAttribute('aria-expanded', String(on)); if (on) menuRender(); }
 $('#menuBtn').onclick = () => menuOpen($('#menuPop').hidden);
 $('#menuPop').onclick = e => { const b = e.target.closest?.('[data-m]'); if (!b) return; menuOpen(false); $('#' + b.dataset.m).click(); };
-function menuDotSync() { const a = $('#admBtn'), on = (!a.hidden && !!a.dataset.n); if ($('#menuDot').hidden === on) $('#menuDot').hidden = !on; }
+function menuDotSync() { const a = $('#admBtn'), on = (!a.hidden && !!a.dataset.n) || !!$('#letterBtn')?.dataset.n; if ($('#menuDot').hidden === on) $('#menuDot').hidden = !on; }
 var PAD_COVER = 0;   // 휴대폰에서 아래 창이 가리는 높이 (follow가 지도 맨 아래도 보이게 씀)
 function padPos() { const p = $('#panel'); if (!p) return; const r = p.getBoundingClientRect(), dock = r.height && r.width >= innerWidth * .9, b = dock ? Math.max(0, innerHeight - r.top) : 0;   /* 2026-11-24 아래에 붙은 창(휴대폰 세로)일 때만. 가로 휴대폰·태블릿은 캐릭터창이 왼쪽 세로 줄이라 예전엔 화면 높이 전체만큼 올라가 점프·공격 버튼이 화면 밖으로 사라졌음 */ PAD_COVER = b; document.documentElement.style.setProperty('--padb', Math.round(b) + 'px'); }
 addEventListener('resize', padPos); try { new ResizeObserver(padPos).observe($('#panel')); } catch {}
@@ -24368,6 +24395,7 @@ setInterval(() => { const R = me?.life?.accRefund; if (!R || !me.uid || RD || !m
 function took(j) {
   if (HT && j.me?.id === me.uid && Number.isSafeInteger(j.me.rev) && j.me.rev < (me.rev || 0)) return;
   if (j.adm) admBadge(j.adm);
+  if (j.ltr != null) { letterSet(j.ltr); if (j.ltr > 0 && !LTR.told) { LTR.told = 1; setTimeout(() => { toast(`✉️ 안 읽은 쪽지가 ${j.ltr}개 있어요 · 메뉴 → 쪽지함`); chatSys(`✉️ 안 읽은 쪽지가 ${j.ltr}개 있어요 (메뉴 → 쪽지함)`); }, 2500); } }   // 2026-12-25
   if (j.lucky) { const L = j.lucky; let t = L.k === 'fish' ? '물고기 한 마리 더!' : L.k === 'crop' ? `작물 ${L.n}개 더!` : `${L.k === 'wood' ? '목재' : '석재'} 두 배! (+${L.n})`; if (L.ex) t += ` + ${MAT_BY[L.ex]?.n || L.ex}${L.exn > 1 ? ' ×' + L.exn : ''}`; if (!HT && !RD) townFloat(me.x, me.y - 80, '🍀 대박! ' + t, '#8ef08a'); toast('🍀 대박! ' + t); sysMsg('🍀 대박! ' + t + (L.ex ? ' (생활가방 → 제작 재료)' : '')); sfx('levelup'); }   /* 2026-12-24 제보: 대박으로 받은 수액 등이 기록에 안 남았음 */   // 2026-11-23 운: 가끔 두 배   // 관리자: 처리 안 한 신고 · 의심 계정 수
   if (['raid', 'bingo', 'nrush', 'rps', 'jump', 'maze'].some(k => j[k]?.xm > 1 && (k === 'raid' || j[k].coin > 0))) setTimeout(() => toast('🎄 크리스마스 이벤트 · 보상 2배가 들어갔어요!'), 900);
   if (j.m2Loot || j.houseReset || j.lxMig) updRewAdd();   // 2026-12-01 사용자: 업데이트로 반영된 것 (생활 레벨 · 집 환불 · 만렙 전리품) 한 화면
@@ -27856,6 +27884,7 @@ function onNet(m) {
   else if (m.t === 'jump') { JPQ.asked = 0; if (m.pub) { JPQ.ann = m.start; miniAnn('jump', m.by); } jpCheck(); }   // 2026-11-24 관리자가 점프 레이스를 엶   // 관리자가 빙고를 엶   // 관리자가 레이드를 엶
   else if (m.t === 'heist') heistMsg(m.h);   // 2026-11-26 분수 도둑 사건
   else if (m.t === 'brag') addChat({ sys: true, chat: true, other: true, brag: true, text: m.text });   // 2026-11-25 빨간 알림
+  else if (m.t === 'letter') { letterSet(m.n); sfx('levelup'); toast('✉️ 새 쪽지가 도착했어요! 메뉴 → 쪽지함'); chatSys('✉️ 새 쪽지가 도착했어요! (메뉴 → 쪽지함)'); }   // 2026-12-25
   else if (m.t === 'notice') { setPin(m.text); if (!m.text) return; chatSys(`📢 공지: ${m.text}`); if (PHONE) toast(`📢 ${m.text}`); else showNotice(m.text); }
   else if (m.t === 'kick' || m.t === 'bye') { NET.want = false; chatSys(m.why); toast(m.why); }
   else if (m.t === 'maint') showMaint(m.msg);
@@ -28088,12 +28117,13 @@ const ADM_VIEW = {
     const card = !u ? '<p class="adm-empty">닉네임을 넣고 찾아 주세요. 의심·신고 목록에서 이름을 눌러도 와요.</p>' : `<div class="adm-card">
         <div class="adm-top"><b class="adm-big">${esc(u.nick)}</b><small>#${u.id} · Lv.${u.lv ?? '-'} · 🪙 ${fmtN(u.gold || 0)}</small></div>
         <div class="cs">${chip(`가입 ${fmtT(u.created_at)}`)}${chip(`마지막 로그인 ${u.last_login ? fmtT(u.last_login) : '-'}`)}${chip(`경고(7일) ${u.warns}`, u.warns ? 'mid' : '')}${chip(`신고 ${u.reports}`, u.reports ? 'lo' : '')}${chip(`IP ${u.ips} · 기기 ${u.devs}`)}${u.mute_until > Date.now() ? chip(`채팅 금지 ~${fmtT(u.mute_until)}`, 'lo') : ''}${u.trade_until > Date.now() ? chip(`⛔ 거래 정지 ~${fmtT(u.trade_until)}`, 'lo') : ''}${u.banned ? chip('영구 차단됨', 'lo') : ''}</div>
-        <div class="adm-acts"><button class="mini" data-x="mute:10">10분 조용</button><button class="mini" data-x="mute:60">1시간</button><button class="mini" data-x="mute:1440">24시간</button><button class="mini" data-x="mute:0">조용 풀기</button><button class="mini" data-x="kick">내보내기</button><button class="mini" data-x="temp">🔑 임시 비밀번호</button>${u.trade_until > Date.now() ? '<button class="mini" data-x="tban:0">거래 정지 풀기</button>' : '<button class="mini" data-x="tban:7">⛔ 거래 정지</button>'}<button class="mini danger" data-x="ban">${u.banned ? '차단 풀기' : '영구 차단'}</button></div></div>
+        <div class="adm-acts"><button class="mini main" data-x="letter">✉️ 쪽지 보내기</button><button class="mini" data-x="mute:10">10분 조용</button><button class="mini" data-x="mute:60">1시간</button><button class="mini" data-x="mute:1440">24시간</button><button class="mini" data-x="mute:0">조용 풀기</button><button class="mini" data-x="kick">내보내기</button><button class="mini" data-x="temp">🔑 임시 비밀번호</button>${u.trade_until > Date.now() ? '<button class="mini" data-x="tban:0">거래 정지 풀기</button>' : '<button class="mini" data-x="tban:7">⛔ 거래 정지</button>'}<button class="mini danger" data-x="ban">${u.banned ? '차단 풀기' : '영구 차단'}</button></div></div>
       <div class="adm-cols">
         <div class="adm-card"><h4 class="adm-h">🔗 같은 IP·기기 계정 <small>${U.links.length}</small></h4>${U.links.length ? `<ul class="adm-mini">${U.links.map(l => `<li>${admUserBtn(l.id, l.nick)}<small>Lv.${l.lv ?? '-'} · ${String(l.kinds).split(',').map(k => (k === 'ip' ? 'IP' : '기기')).join('·')}${l.banned ? ' · 차단' : ''}</small></li>`).join('')}</ul>` : '<p class="muted">없어요</p>'}
           <h4 class="adm-h">⚖️ 거래 검토 ${U.risk ? `<small>점수 ${U.risk.score}</small>` : ''}</h4>${U.risk ? `<p class="muted" style="margin:0">${U.risk.data?.total ? `치우친 가치 🪙 ${fmtN(U.risk.data.total)} · ` : ''}${U.risk.data?.lkN ? `같은 IP 거래 ${U.risk.data.lkN}건 · ` : ''}<button class="mini" data-x="go:risk">검토 대기로</button></p>` : '<p class="muted">없어요</p>'}
           ${U.rlog?.length ? `<ul class="adm-mini">${U.rlog.map(l => `<li><span><small>${fmtT(l.at)}</small> ${esc(l.detail)}</span></li>`).join('')}</ul>` : ''}
           <h4 class="adm-h">🧾 기타 신호 <small>${U.flags.length}</small></h4>${U.flags.length ? `<ul class="adm-mini">${U.flags.map(f => `<li><span><b>${FLAG_K[f.k] || esc(f.k)}</b> <small>${esc(f.why)}</small></span></li>`).join('')}</ul>` : '<p class="muted">없어요</p>'}</div>
+        ${U.letters?.length ? `<div class="adm-card"><h4 class="adm-h">✉️ 보낸 쪽지 <small>최근 ${U.letters.length}개</small></h4><ul class="adm-mini adm-ltr">${U.letters.map(l => `<li><span><small>${fmtT(l.at)} · ${esc(l.who || '')} · ${l.read_at ? `읽음 ${fmtT(l.read_at)}` : '<b class="no">안 읽음</b>'}</small><br>${esc(l.body)}</span></li>`).join('')}</ul></div>` : ''}
         <div class="adm-card"><h4 class="adm-h">📸 되돌리기 사본 ${itip('매일 새벽 4시에 캐릭터를 통째로 저장해요 (7일 보관).\n되돌리면 레벨·골드·장비·가방·생활 기록이 그때로 돌아가요.\n되돌리기 전 모습도 사본으로 남아서 다시 되돌릴 수 있어요.')}</h4>
           ${U.snaps.length ? `<ul class="adm-mini">${U.snaps.map(s => `<li><span><b>${esc(s.day)}</b> <small>Lv.${s.lv} · 🪙 ${fmtN(s.gold)}</small></span><button class="mini" data-x="restore:${esc(s.day)}">되돌리기</button></li>`).join('')}</ul>` : '<p class="muted">아직 사본이 없어요</p>'}</div>
       </div>`;
@@ -28109,6 +28139,7 @@ const ADM_VIEW = {
           return openModal(`<h3>🔑 ${esc(j.nick)}님 임시 비밀번호</h3><p class="muted">지금 한 번만 보여 줘요. 본인에게만 전하고, 들어가서 설정 → 비밀번호 바꾸기로 바로 바꾸게 안내해 주세요.</p><div class="code-box">${esc(j.pw)}</div><button class="btn main" data-close>전했어요</button>`);
         }
         if (a === 'restore') { const day = x.slice(8); if (!(await ask(`${u.nick}님의 캐릭터를 「${day}」 사본으로 되돌려요. 그 사람은 마을에서 잠깐 나가져요.`, { title: '이 계정을 되돌릴까요?', ok: '되돌리기', danger: true }))) return; await api('/api/admin/restore', { id: u.id, day }); toast('되돌렸어요'); }
+        if (a === 'letter') { const text = await askLetter(u.nick); if (text == null) return; await api('/api/admin/letter', { id: u.id, text }); toast(`✉️ ${u.nick}님에게 쪽지를 보냈어요`); return admFind({ id: u.id }); }   // 2026-12-25
         if (a === 'mute') await api('/api/admin/mute', { id: u.id, min: +v });
         if (a === 'tban') { let d = 0; if (+v) { d = await askNum(`${u.nick}님이 경매장 · 길드 거래를 못 하는 날 수 (받기 · 취소는 돼요)`, { title: '⛔ 거래 정지', ok: '정지', value: 7, min: 1, max: 365 }); if (d == null) return; } await api('/api/admin/tradeban', { id: u.id, days: d }); }   /* 2026-12-15 */
         if (a === 'go') return openAdmin(v);
