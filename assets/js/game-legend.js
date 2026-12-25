@@ -109,7 +109,7 @@ export const gmAddOf = (k, b, v) => {   // 쌓인 값 b에 이번 v를 더할 �
   const free = Math.min(v, Math.max(0, L - b));
   return Math.min(M - b, free + (v - free) * GM_OVER_K);
 };
-// 2026-12-25 사용자: 최대치를 채운 뒤 먹은 몫은 그 % 그대로(5분의 1 아님) 3일 동안만 적용 — life.gmt = [[효과, 값, 끝나는 시각]…], 여러 개면 모두 더함 (최대치와 따로)
+// 2026-12-25 사용자: 최대치를 채운 뒤 먹은 몫은 그 % 그대로(5분의 1 아님) 3일 동안만 적용 — life.gmt = [[효과, 값, 끝나는 시각]…] (최대치와 따로 더함). 같은 효과는 하나만: 새로 먹은 요리가 덮어씀 (수치 · 3일 모두 새로)
 export const GM_TMP_MS = 3 * 86400e3;
 export const gmTmp = (c, now = Date.now()) => (Array.isArray(c?.life?.gmt) ? c.life.gmt.filter(x => x[2] > now) : []);
 export const gmTmpSum = (c, now = Date.now()) => { const o = {}; for (const [k, v] of gmTmp(c, now)) if (GOURMET[k]) o[k] = Math.round(((o[k] || 0) + v) * 1000) / 1000; return o; };
@@ -118,11 +118,11 @@ export const gmSpill = (k, b, v) => {   // 이번 v 가운데 최대치에 막�
   const free = Math.min(v, Math.max(0, L - b)), used = free + Math.min(v - free, (M - Math.max(b, L)) / GM_OVER_K); return Math.max(0, v - used);
 };
 export function gmEat(c, o, at = Date.now()) {   // 돌려주는 값: 영구로 쌓인 양 (tmp에 3일 효과로 간 양을 적음)
-  const g = c.life.gm ||= {}, add = {}, tmp = {}, T = gmTmp(c, at);
+  const g = c.life.gm ||= {}, add = {}, tmp = {}; let T = gmTmp(c, at);
   for (const [k, v] of (o || []).map(gmNorm)) if (GOURMET[k]) {
     const b = g[k] || 0, nv = b + gmAddOf(k, b, v), sp = Math.round(gmSpill(k, b, v) * 1000) / 1000;
     if (nv > b) { g[k] = Math.round(nv * 1000) / 1000; add[k] = Math.round((nv - b) * 1000) / 1000; }
-    if (sp > 0) { T.push([k, sp, at + GM_TMP_MS]); tmp[k] = sp; }
+    if (sp > 0) { T = T.filter(x => x[0] !== k); T.push([k, sp, at + GM_TMP_MS]); tmp[k] = sp; }
   }
   if (T.length) c.life.gmt = T; else delete c.life.gmt;
   Object.defineProperty(add, 'tmp', { value: tmp }); return add;

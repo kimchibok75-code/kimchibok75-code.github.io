@@ -35,7 +35,7 @@ ok(G.GM_KEYS.every(k => G.GM_MAX[k] > 0 && G.GM_LIMIT[k] === G.GM_MAX[k] / 2) &&
 { const c = R.newCharacter(), t = Date.now(); c.life.gm = { expP: 50, atkP: 69.8, goldP: 55 }; const base = R.statFx({ ...c, life: { ...c.life, gm: {} } }), n = (a, b) => Math.abs(a - b) < 1e-6;
   const a1 = G.gmEat(c, [['expP', 2]], t), a2 = G.gmEat(c, [['atkP', 3]], t), a3 = G.gmEat(c, [['expP', 1.5]], t + 864e5), a4 = G.gmEat(c, [['goldP', 1]], t);
   ok(!a1.expP && a1.tmp.expP === 2 && c.life.gm.expP === 50 && n(a2.atkP, .2) && n(a2.tmp.atkP, 2) && a4.tmp.goldP === 1, '최대치 이후 = 원래 % 그대로 3일 효과 (걸친 것은 나눠서)');
-  ok(n(R.statFx(c).expP - (base.expP || 0), 53.5) && n(R.statFx(c).atkP - (base.atkP || 0), 72) && n(R.statFx(c).goldP - (base.goldP || 0), 51), '3일 효과가 능력치에 더해짐');
+  ok(n(R.statFx(c).expP - (base.expP || 0), 51.5) && n(R.statFx(c).atkP - (base.atkP || 0), 72) && n(R.statFx(c).goldP - (base.goldP || 0), 51), '3일 효과가 능력치에 더해짐 · 같은 효과는 덮어쓰기 (2 → 1.5)');
   ok(n(G.gmTmpSum(c, t + 3 * 864e5 + 1).expP, 1.5) && !G.gmTmpSum(c, t + 3 * 864e5 + 1).atkP && !G.gmTmp(c, t + 5 * 864e5).length, '3일이 지나면 하나씩 사라짐');
   G.gmEat(c, [['hpP', 1]], t + 5 * 864e5); ok(!c.life.gmt && c.life.gm.hpP === 1, '끝난 효과는 저장에서 지움'); }
 const gc = R.newCharacter();
