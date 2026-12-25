@@ -23537,7 +23537,7 @@ function rsSpec() {   // 2026-12-01 사용자: 빈 공간 줄이고 요리를 �
   const tm = gmTmp(me, srvNow()), ts = gmTmpSum(me, srvNow());
   const cell = k => { const v = g[k] || 0, a = gmApply(k, v), Lm = GM_LIMIT[k], M = GM_MAX[k], t = ts[k] || 0, u = FX_N[k]?.[1] || '', full = v >= M, over = v >= Lm; return `<div class="gm-r${GM_LIFE.has(k) ? ' lf' : ''}${v ? '' : ' z'}${over ? ' ov' : ''}${full ? ' mx' : ''}"><span>${FX_N[k]?.[0] || k}</span><b>+${fq(a + t)}${u}</b><small class="gm-raw">${full ? `최대 ${fq(M)}${u} 도달${t ? ` · ⏳ +${fq(t)}${u}` : ''}` : over ? `5분의 1로 오름 · 최대 ${fq(M)}${u}` : `한계점 ${fq(Lm)}${u} · 최대 ${fq(M)}${u}`}</small></div>`; };   // 2026-12-25 사용자: 최대치 · 한계점(절반) · 이후 5분의 1 · 최대치 이후는 3일 효과
   const left = q => { const h = Math.max(1, Math.ceil((q - srvNow()) / 36e5)); return h >= 24 ? `${Math.floor(h / 24)}일${h % 24 ? ` ${h % 24}시간` : ''}` : `${h}시간`; };
-  const tmpH = tm.length ? `<div class="gm-grp gm-tm"><h6>⏳ 3일 효과</h6><ul>${tm.map(([k, v, e]) => `<li><span>${FX_N[k]?.[0] || k}</span><b>+${fq(v)}${FX_N[k]?.[1] || ''}</b><small>${left(e)} 남음</small></li>`).join('')}</ul></div>` : '';
+  const tmpH = tm.length ? `<div class="gm-grp gm-tm"><h6>⏳ 최대치 달성 보너스 (3일)</h6><ul>${tm.map(([k, v, e]) => `<li><span>${FX_N[k]?.[0] || k}</span><b>+${fq(v)}${FX_N[k]?.[1] || ''}</b><small>${left(e)} 남음</small></li>`).join('')}</ul></div>` : '';
   const grp = (t, ks) => `<div class="gm-grp"><h6>${t}</h6><div class="gm-rows">${ks.map(cell).join('')}</div></div>`;
   const card = x => { const d = LDISH_BY[x.d]; if (!d) return ''; return `<div class="gm-c">${ldImg(d, 'ld-ci')}<div><b>${esc(d.n)}</b><div class="ld-ops">${ldOptHtml(x.o)}</div></div><button type="button" class="btn sm main" data-x="ldeat:${x.k}">먹기</button></div>`; };
   return `<div class="rs-leg" data-sc="rsgm">
@@ -23585,7 +23585,7 @@ async function ldAct(a, v) {
   }
   if (a === 'ldeat') { const x = (me.life?.ldi || []).find(z => +z.k === +v), d = x && LDISH_BY[x.d]; if (!d) return;
     const old = gmTmp(me, srvNow()), ov = (x.o || []).map(gmNorm).map(([k, q]) => [k, Math.round(gmSpill(k, me.life?.gm?.[k] || 0, q) * 1000) / 1000, old.find(t => t[0] === k)]).filter(([, q, t]) => q > 0 && t);   // 2026-12-25 사용자: 3일 효과 덮어쓰기 경고
-    if (ov.length && !await ask(`${d.i} 「${d.n}」\n\n${ov.map(([k, q, t]) => { const u = FX_N[k]?.[1] || ''; return `${FX_N[k]?.[0] || k}\n지금 +${fq(t[1])}${u} (${evLeft(t[2] - srvNow()).replace(' 0시간', '')} 남음)\n→ 새 요리 +${fq(q)}${u} (3일)${q < t[1] ? `\n\n⚠️ 지금보다 ${fq(t[1] - q)}${u} 낮아져요!` : ''}`; }).join('\n\n')}\n\n이미 있는 3일 효과를 덮어써요. 먹을까요?`, { title: '⚠️ 3일 효과 덮어쓰기', ok: '덮어쓰기', no: '취소', danger: ov.some(([, q, t]) => q < t[1]) })) return;
+    if (ov.length && !await ask(`${d.i} 「${d.n}」\n\n${ov.map(([k, q, t]) => { const u = FX_N[k]?.[1] || ''; return `${FX_N[k]?.[0] || k}\n지금 +${fq(t[1])}${u} (${evLeft(t[2] - srvNow()).replace(' 0시간', '')} 남음)\n→ 새 요리 +${fq(q)}${u} (3일)${q < t[1] ? `\n\n⚠️ 지금보다 ${fq(t[1] - q)}${u} 낮아져요!` : ''}`; }).join('\n\n')}\n\n이미 있는 3일 보너스를 덮어써요. 먹을까요?`, { title: '⚠️ 3일 보너스 덮어쓰기', ok: '덮어쓰기', no: '취소', danger: ov.some(([, q, t]) => q < t[1]) })) return;
     const j = await act('/api/ldish/eat', { k: +v });
     if (j?.ldEat) { const add = Object.entries(j.ldEat.add || {}).filter(([, q]) => q > 0), tmp = Object.entries(j.ldEat.tmp || {}); toast(`🌟 ${d.n} 냠! 미식 스펙 ${[...add.map(([k, q]) => `${FX_N[k]?.[0] || k} +${fq(q)}${FX_N[k]?.[1] || ''}`), ...tmp.map(([k, q]) => `${FX_N[k]?.[0] || k} +${fq(q)}${FX_N[k]?.[1] || ''} (3일)`)].join(' · ')}`); sfx('coin'); } return reopen?.(); }
 }
