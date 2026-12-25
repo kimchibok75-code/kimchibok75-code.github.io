@@ -6152,7 +6152,9 @@ for (const a of GATHER_AREAS) a.scene = { w: a.W, h: a.H, bad: (x, y) => {
   const node = a.at.get(y * a.W + x);
   return !!node && !node.off && nodeReady(node);
 } };
-const sceneOf = ch => (ch.room === DONG ? DONGS : gatherAreaInRoom(ch.room)?.scene || (ch.room ? ROOM : TOWN));
+// 2026-12-25 사용자: 마을 주민은 광장(분수 · 트리 둘레 둥근 돌바닥)에 안 올라옴 — 서는 자리도, 걷는 길도 광장을 피함 (민대21 · 스드1 · 민들래는 그대로)
+const inPlaza = (x, y, r = PLAZA_R + .9) => Math.hypot(x + .5 - PLAZA_C.x, y + .5 - PLAZA_C.y) < r, TOWN_NPC = { w: MW, h: MH, bad: (x, y) => inPlaza(x, y) || TOWN.bad(x, y) };
+const sceneOf = ch => ch?.npc ? TOWN_NPC : (ch.room === DONG ? DONGS : gatherAreaInRoom(ch.room)?.scene || (ch.room ? ROOM : TOWN));
 const gatherNodesHere = () => gatherAreaInRoom(me.room)?.nodes || NODES;
 function setHouses(list) {
   HOUSES = list; HB.fill(0);
@@ -18255,7 +18257,7 @@ function npcTiles() {   // 주민이 서 있을 자리: 마을 가운데의 길�
   if (NPC_TILES) return NPC_TILES;
   NPC_TILES = [];
   for (let y = 2; y < MH - 2; y++) for (let x = 2; x < MW - 2; x++) {
-    const v = tileAt(x, y); if ((v !== PATH && v !== STONE) || !inCore(x, y)) continue;
+    const v = tileAt(x, y); if ((v !== PATH && v !== STONE) || !inCore(x, y) || inPlaza(x, y, PLAZA_R + 1.6)) continue;
     let ok = true; for (let dy = -1; dy <= 1 && ok; dy++) for (let dx = -1; dx <= 1; dx++) if (TOWN.bad(x + dx, y + dy)) { ok = false; break; }
     if (ok) NPC_TILES.push([x, y]);
   }
