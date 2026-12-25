@@ -10006,8 +10006,32 @@ function bgConnect() {
   ws.onclose = ev => { if (RD?.bg && RD.ws === ws && !RD.ended && ev.code !== 4403 && RD.tries++ < 8) setTimeout(bgConnect, 1500); };
 }
 const bgSendWS = o => { if (RD?.hi && RD.ws?.readyState === 1) RD.ws.send(JSON.stringify(o)); };
+// 2026-12-25 사용자: 빙고 레이스 · 넘버 러시도 점프 레이스처럼 0.1초마다 (움직일 때만, 가만히 있으면 0.5초마다). 서버가 받은 시각(at)대로 0.25초 늦게 재생
+function rcSend(dt) {
+  RD.sendT = (RD.sendT || 0) - dt; RD.idleT = (RD.idleT || 0) - dt; const x = Math.round(me.x), y = Math.round(me.y);
+  if (RD.idleT > 0 && (RD.sendT > 0 || (x === RD.sx && y === RD.sy))) return false;
+  RD.sendT = .1; RD.idleT = .5; RD.sx = x; RD.sy = y; return true;
+}
+function rcPos(m) {
+  const pn = performance.now(), o0 = m.now - pn; RD.poff = RD.poff == null ? o0 : Math.max(o0, RD.poff - 2);   // 서버 시계 차이: 가장 빨리 온 것 기준 (늦게 온 메시지에 흔들리지 않게)
+  for (const [id, x, y, at] of m.ps || []) {
+    const o = RD.ps.get(id); if (!o || id === me.uid || !at || at === o.lastAt) continue;
+    const B = o.buf ||= [], z = B[B.length - 1]; if (!z) B.push([at - 100, o.x, o.y]); else if (at - z[0] > 180 && (x !== z[1] || y !== z[2])) B.push([at - 100, z[1], z[2]]);   // 서 있다가 움직이기 시작
+    o.lastAt = at; o.tx = x; o.ty = y; B.push([at, x, y]); if (B.length > 30) B.shift();
+  }
+}
+function rcOthers(dt) {
+  const rt = performance.now() + (RD.poff || 0) - 250;
+  for (const o of RD.ps.values()) {
+    const B = o.buf; let x, y;
+    if (B?.length) { while (B.length > 2 && B[1][0] <= rt) B.shift(); const [a, b] = B, k = b ? Math.max(0, Math.min(1, (rt - a[0]) / (b[0] - a[0]))) : 0; x = b ? a[1] + (b[1] - a[1]) * k : a[1]; y = b ? a[2] + (b[2] - a[2]) * k : a[2]; }
+    else { const d = Math.hypot(o.tx - o.x, o.ty - o.y), k = d > 1 ? Math.min(1, Math.max(170, d * 2.2) * dt / d) : 1; x = o.x + (o.tx - o.x) * k; y = o.y + (o.ty - o.y) * k; }
+    const dx = x - o.x; o.moving = Math.hypot(dx, y - o.y) > 20 * dt; if (Math.abs(dx) > .3) o.dir = dx < 0 ? -1 : 1; o.x = x; o.y = y;
+  }
+}
 function bgMsg(m) {
   if (!RD?.bg) return;
+  if (m.t === 'pos') return rcPos(m);
   if (m.t === 'stop') { try { localStorage.removeItem('cbt-bingo'); } catch {} BGQ.open = 0; toast('🛑 관리자가 빙고 레이스를 끝냈어요 (보상 없음)'); return exitBingo(); }   /* 2026-12-13 관리자 강제 종료 */
   if (m.now) RAIDQ.skew = m.now - Date.now();
   if (m.t === 'gone' && RD.endAt && srvNow() >= RD.endAt - 1000) { if (!RD.ended) { RD.ended = true; bgClaim(RD.start); } return; }   // 끝난 뒤 다시 붙으려다 거절됨 → 보상 받기
@@ -10125,10 +10149,7 @@ function bgUpdate(dt) {
   RD.shake *= Math.exp(-10 * dt); RD.flash = Math.max(0, RD.flash - dt); RD.hostSayT = Math.max(0, (RD.hostSayT || 0) - dt); RD.newT = Math.max(0, RD.newT - dt);
   for (const p of RD.parts) { p.t += dt; p.vy += 300 * dt; p.x += p.vx * dt; p.y += p.vy * dt; } RD.parts = RD.parts.filter(p => p.t < p.life);
   for (const f of RD.floats) f.t += dt; RD.floats = RD.floats.filter(f => f.t < 1.4);
-  for (const o of RD.ps.values()) {
-    const dx = o.tx - o.x, dy = o.ty - o.y, d = Math.hypot(dx, dy), sp = Math.max(170, d * 2.2) * dt;
-    if (d > 1) { const k = Math.min(1, sp / d); o.x += dx * k; o.y += dy * k; o.moving = true; if (Math.abs(dx) > 2) o.dir = dx < 0 ? -1 : 1; } else o.moving = false;
-  }
+  rcOthers(dt);
   // 걷기는 꾸밈 (놀이에는 상관없음): PC 화살표 · 바닥 누르기
   const sd = steerDir(); let vx = 0, vy = 0; const sp = 165 * D.spd * (me.jn === 2 ? JUMP.air2 : me.jn ? JUMP.air : 1);
   if (sd) { const l = Math.hypot(sd[0], sd[1]) || 1; vx = sd[0] / l; vy = sd[1] / l; RD.goal = null; }
@@ -10137,7 +10158,7 @@ function bgUpdate(dt) {
     me.x = Math.max(BGW() * BINGO_WALK.x0, Math.min(BGW() * BINGO_WALK.x1, me.x + vx * sp * dt)); me.y = Math.max(BGH() * BINGO_WALK.y0, Math.min(BGH() * BINGO_WALK.y1, me.y + vy * sp * dt));
     me.moving = true; if (Math.abs(vx) > .15) me.dir = vx < 0 ? -1 : 1;
   } else me.moving = false;
-  if (!RD.ended && (RD.sendT -= dt) <= 0) { RD.sendT = .5; bgSendWS({ t: 'p', x: Math.round(me.x), y: Math.round(me.y) }); }
+  if (!RD.ended && rcSend(dt)) bgSendWS({ t: 'p', x: Math.round(me.x), y: Math.round(me.y) });
   if ((RD.hudT -= dt) <= 0) { RD.hudT = .2; bgHud(); bgRaceSet(); }
   nrRaceDraw();   // 2026-12-13 달리기 경주
   if (!RD.ended && RD.endAt && srvNow() > RD.endAt + 4000 && (RD.endT = (RD.endT || 0) + dt) > 3) { RD.endT = 0; bgClaimTry(); }   // '끝' 신호를 놓쳤으면 3초마다 직접 확인
@@ -10337,7 +10358,7 @@ function nrMsg(m) {
     RD.hi = true; nrPs(m.ps); RD.my = m.my || RD.my; take();
     const mp = RD.ps.get(me.uid); if (mp) { me.x = mp.x; me.y = mp.y; cam = { x: me.x, y: me.y }; RD.ps.delete(me.uid); RD.meP = mp; }
   }
-  if (m.t === 'pos') for (const [id, x, y] of m.ps || []) { const o = RD.ps.get(id); if (o && id !== me.uid) { o.tx = x; o.ty = y; } }
+  if (m.t === 'pos') return rcPos(m);
   if (m.t === 'rd') { nrPs(m.ps); take(); RD.my.k = ''; RD.my.c = 0; RD.stg = -1; RD.odds = ''; sfx('pop'); RD.hostSay = `${m.round}라운드 · ${NR_NAMES[m.round - 1]}!`; RD.hostSayT = 2.6; for (const o of RD.ps.values()) o.bubble = null; }
   if (m.t === 'cf') { const o = m.id === me.uid ? RD.meP : RD.ps.get(m.id); if (o) o.c = 1; }
   if (m.t === 'rv') { nrPs(m.ps); take(); RD.stg = -1; const mine = m.res?.find(x => x[0] === me.uid); if (mine) RD.my.h = [...(RD.my.h || []), { r: m.round, k: mine[1], o: mine[2], v: mine[3], nm: mine[4], f: mine[5], t: mine[6] }]; RD.hostSay = m.round >= NR.rounds ? '하위 순위부터 공개해요!' : '공개!'; RD.hostSayT = 2; }
@@ -10383,12 +10404,12 @@ function nrUpdate(dt) {
   RD.shake *= Math.exp(-10 * dt); RD.flash = Math.max(0, RD.flash - dt); RD.hostSayT = Math.max(0, (RD.hostSayT || 0) - dt);
   for (const p of RD.parts) { p.t += dt; p.vy += 300 * dt; p.x += p.vx * dt; p.y += p.vy * dt; } RD.parts = RD.parts.filter(p => p.t < p.life);
   for (const f of RD.floats) f.t += dt; RD.floats = RD.floats.filter(f => f.t < 1.6);
-  for (const o of RD.ps.values()) { const dx = o.tx - o.x, dy = o.ty - o.y, d = Math.hypot(dx, dy), sp = Math.max(170, d * 2.2) * dt; if (d > 1) { const k = Math.min(1, sp / d); o.x += dx * k; o.y += dy * k; o.moving = true; if (Math.abs(dx) > 2) o.dir = dx < 0 ? -1 : 1; } else o.moving = false; }
+  rcOthers(dt);
   const sd = steerDir(); let vx = 0, vy = 0; const sp = 165 * D.spd;
   if (sd) { const l = Math.hypot(sd[0], sd[1]) || 1; vx = sd[0] / l; vy = sd[1] / l; RD.goal = null; }
   else if (RD.goal) { const dx = RD.goal.x - me.x, dy = RD.goal.y - me.y, d = Math.hypot(dx, dy); if (d < 4) RD.goal = null; else { vx = dx / d; vy = dy / d; } }
   if (vx || vy) { me.x = Math.max(BGW() * BINGO_WALK.x0, Math.min(BGW() * BINGO_WALK.x1, me.x + vx * sp * dt)); me.y = Math.max(BGH() * BINGO_WALK.y0, Math.min(BGH() * BINGO_WALK.y1, me.y + vy * sp * dt)); me.moving = true; if (Math.abs(vx) > .15) me.dir = vx < 0 ? -1 : 1; } else me.moving = false;
-  if (!RD.ended && (RD.sendT -= dt) <= 0) { RD.sendT = .5; nrSend({ t: 'p', x: Math.round(me.x), y: Math.round(me.y) }); }
+  if (!RD.ended && rcSend(dt)) nrSend({ t: 'p', x: Math.round(me.x), y: Math.round(me.y) });
   if ((RD.uiT -= dt) <= 0) { RD.uiT = .1; nrUi(); }
   if (!RD.ended && RD.ph === 'show' && RD.round >= NR.rounds && RD.fin && srvNow() > RD.sAt + nrFinalSec(RD.fin) * 1000 + 5000 && (RD.endT = (RD.endT || 0) + dt) > 3) { RD.endT = 0; nrClaimTry(); }
 }

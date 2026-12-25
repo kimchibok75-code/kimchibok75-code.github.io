@@ -95,9 +95,9 @@ export class NumRush extends DurableObject {
     if (!a.uid || !R || R.done) return;
     const P = R.players[a.uid]; if (!P) return;
     if (m.t === 'p' && Number.isFinite(m.x) && Number.isFinite(m.y)) {   // 내 자리 (꾸밈, 다른 사람 화면에 보이게만)
-      if (P.at && t - P.at < 150) return;
+      { const w = Math.floor(t / 1000); if (P.mw !== w) { P.mw = w; P.mc2 = 0; } if (++P.mc2 > 15) return; }   // 2026-12-25 사용자: 점프 레이스처럼 0.1초마다 (1초 15개까지, 서버 시계가 메시지 사이에 안 흐를 때가 있어 개수로 막음)
       P.x = Math.max(0, Math.min(MW, Math.round(m.x))); P.y = Math.max(0, Math.min(MH, Math.round(m.y))); P.at = t;
-      if (t - (R.pAt || 0) > 450) { R.pAt = t; this.all({ t: 'pos', ps: Object.entries(R.players).map(([id, Q]) => [+id, Q.x, Q.y]) }); }
+      if (t - (R.pAt || 0) >= 60) { R.pAt = t; this.all({ t: 'pos', ps: Object.entries(R.players).filter(([, Q]) => Q.at).map(([id, Q]) => [+id, Q.x, Q.y, Q.at]), now: t }); }
       return;
     }
     if (R.ph !== 'pick') return;
