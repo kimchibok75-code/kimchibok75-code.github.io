@@ -70,7 +70,7 @@ export async function mkListH(c, b, at, out, env, user) {
   }
   const v = mkValue(it); if (!(v > 0)) fail(400, '기준 가치가 없는 물건이에요');
   let m, P;   // 2026-11-25 7단계: 마진(5% 단위, 할인 포함) 또는 직접 가격(price, 정수 · 범위 검사)
-  if (b.price != null) { P = b.price; if (!Number.isSafeInteger(P) || P < 1 || P > MK_PMAX) fail(400, '가격은 1 ~ 100억 G 사이 정수예요');   /* 2026-12-01 사용자: 직접 입력한 값 그대로 (적정 범위 밖도) */ m = Math.round((P / v - 1) * 100); }
+  if (b.price != null) { P = b.price; if (!Number.isSafeInteger(P) || P < 1 || P > MK_PMAX) fail(400, '가격은 1 ~ 1조 G 사이 정수예요');   /* 2026-12-01 사용자: 직접 입력한 값 그대로 (적정 범위 밖도) */ m = Math.round((P / v - 1) * 100); }
   else { m = Math.floor(+b.margin); if (!mkMarginOk(it, m)) fail(400, '마진은 5% 단위, 범위 안에서만이에요'); P = Math.min(MK_PMAX, mkPrice(v, m)); }
   if (b.price == null && +b.want !== P) fail(409, '가격이 바뀌었어요. 다시 확인해 주세요');   // 2026-12-01 사용자: 가격을 직접 보내면 그대로 (범위만 확인)
   const id = crypto.randomUUID(), cat = mkCatOf(it.item), lim = mkSlots(c);
@@ -95,7 +95,7 @@ export async function mkCancelH(c, b, at, out, env, user) {
 export async function mkRepriceH(c, b, at, out, env, user) {
   await need(env, b, user); const prev = await reqPrev(env, b.rid, user.id); if (prev) return { ...prev, dup: 1 };
   const DB = env.DB, l = await DB.prepare("SELECT * FROM mk_listing WHERE id = ? AND seller = ? AND status = 'open'").bind(String(b.id || ''), user.id).first(); if (!l || l.exp <= at) fail(409, MK_GUARD_MSG.mk_g_list);
-  const P = b.price; if (!Number.isSafeInteger(P) || P < 1 || P > MK_PMAX) fail(400, '가격은 1 ~ 100억 G 사이 정수예요');
+  const P = b.price; if (!Number.isSafeInteger(P) || P < 1 || P > MK_PMAX) fail(400, '가격은 1 ~ 1조 G 사이 정수예요');
   if (P === l.price) fail(400, '지금과 같은 가격이에요');
   const m = Math.round((P / Math.max(1, l.v) - 1) * 100), res = { repriced: { id: l.id, price: P, old: l.price } };
   const tx = [DB.prepare("UPDATE mk_listing SET price = ?, margin = ? WHERE id = ? AND seller = ? AND status = 'open' AND price = ?").bind(P, m, l.id, user.id, l.price), G(DB, 'mk_g_list'),

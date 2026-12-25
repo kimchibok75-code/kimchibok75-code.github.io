@@ -22545,7 +22545,7 @@ async function mkLoad(what = ['list', 'mine', 'stats']) {
   }).catch(() => {})); if (what.includes('stats')) run.push(api('/api/market/stats').then(j => (MKT.stats = j)).catch(() => {}));
   await Promise.all(run);
 }
-const mkPriceFree = P => Number.isSafeInteger(P) && P >= 1 && P <= MK_PMAX;   // 2026-12-01 사용자: 직접 입력한 가격은 적정 범위 밖이어도 그대로 (1 ~ 100억 정수, 2026-12-25 1조 → 100억)
+const mkPriceFree = P => Number.isSafeInteger(P) && P >= 1 && P <= MK_PMAX;   // 2026-12-01 사용자: 직접 입력한 가격은 적정 범위 밖이어도 그대로 (1 ~ 1조 정수)
 function mkSellable() {   // 팔 수 있는 것: 목재 · 석재 + 재료 가방 + 개별 아이템(장신구 등)
   const L = LIFE() || {}, out = [];
   for (const id of ['wood', 'stone']) if ((L.res?.[id] || 0) > 0) out.push({ kind: 'stack', item: id, have: L.res[id] });
@@ -22808,7 +22808,7 @@ function marketSheet(b, keep, go) {
       if (x === 'avgp') { const sel = MKT.sel; if (!sel) return; const qty = sel.kind === 'stack' ? Math.max(1, Math.min(sel.have, MK.qtyMax, Math.floor(+($('#mkQty')?.value || MKT.qty)) || 1)) : 1, r = await mkReadTrades(sel.item);   /* 2026-12-10 사용자: −5% · +5% 대신 최근 20건 평균가 × 수량 */
         if (!r?.count || !(r.unit > 0)) return toast(r ? '최근 체결된 거래가 없어서 평균가를 못 정해요' : '최근 거래가를 불러오지 못했어요');
         MKT.p = MKT.avgP = Math.max(1, Math.min(MK_PMAX, Math.round(r.unit * qty))); return reopen?.(); }
-      if (x === 'list') { const sel = MKT.sel; if (!sel || MKT.busy) return; const pi = $('#mkP'); if (pi && !(+pi.value > 0)) return toast('등록 총액을 적어 주세요'); if (pi && +pi.value > MK_PMAX) return toast('등록 총액은 100억 G까지예요'); if (MKT.qe) { MKT.qe = false; mkSetQty(+($('#mkQty')?.value || MKT.qty), () => {}); }   /* 수량만 고치고 바로 등록해도 총액이 맞게 */
+      if (x === 'list') { const sel = MKT.sel; if (!sel || MKT.busy) return; const pi = $('#mkP'); if (pi && !(+pi.value > 0)) return toast('등록 총액을 적어 주세요'); if (pi && +pi.value > MK_PMAX) return toast('등록 총액은 1조 G까지예요'); if (MKT.qe) { MKT.qe = false; mkSetQty(+($('#mkQty')?.value || MKT.qty), () => {}); }   /* 수량만 고치고 바로 등록해도 총액이 맞게 */
         const qty = sel.kind === 'stack' ? Math.max(1, Math.min(sel.have, MK.qtyMax, Math.floor(+($('#mkQty')?.value || MKT.qty)) || 1)) : 1, it = { kind: sel.kind, item: sel.item, qty, data: sel.data || {} }, vv = mkValue(it), m = Math.max(-MK_DISC, Math.min(mkMarginMax(it), MKT.m)), direct = MKT.p != null && mkPriceFree(MKT.p), P = direct ? MKT.p : mkPrice(vv, m);
         if (!await ask(`${mkName(sel.item)}${sel.kind === 'stack' ? ` ${qty}개` : ''}\n등록 총액 ${P.toLocaleString()} G\n판매 대금은 정산에서 받아요 (내 거래 → 정산)`, { title: '경매장 등록', ok: '등록' })) return;
         return mkTrade('list', { kind: sel.kind, item: sel.item, qty, inst: sel.inst || undefined, price: P, want: P }); }
