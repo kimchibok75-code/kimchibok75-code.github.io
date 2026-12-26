@@ -9,7 +9,7 @@ let fail = 0, n = 0; const ok = (c, m) => { n++; if (!c) { fail++; console.log('
 for (const [id, t] of Object.entries(ECON_OF)) ok(MAT_BY[id].v === MAT_BY[id].v0 * ECON_TIER[t][0], `${id} ${t} ×${ECON_TIER[t][0]}`);
 ok(MAT_BY.wood.v === 20 && MAT_BY.stone.v === 30, '목재 · 석재 값 그대로');
 for (const r of RECIPES.filter(r => !r.uniq && !MAT_BY[r.out]?.food)) { const per = recB(r) / r.qty, cv = MAT_BY[r.out].v, x = per / cv;
-  if (r.up) ok(x >= 1.15 && x <= 1.4, `승급 ${r.id} ×${x.toFixed(2)}`); else if (r.alt) ok(x >= 1 && x <= 1.25, `대체 ${r.id} ×${x.toFixed(2)}`); else if (r.id === 'make_sap') ok(x > 2, '수액 짜기는 일부러 비싸게'); else if (RECIPES.find(q => q.out === r.out) === r) ok(Math.abs(x - 1) < .01, `정규 ${r.id} = 기준 가치`); }
+  if (r.up) ok(x >= 1.15 && x <= 1.4, `승급 ${r.id} ×${x.toFixed(2)}`); else if (r.alt) ok(x >= 1 && x <= 1.25, `대체 ${r.id} ×${x.toFixed(2)}`); else if (RECIPES.find(q => q.out === r.out) === r) ok(Math.abs(x - 1) < .01, `정규 ${r.id} = 기준 가치`); }
 ok(RECIPES.filter(r => r.bld === 'restaurant' && !r.lure && !r.big).length === 10, '레스토랑 요리 10종 (7단계 특수 미끼 · 비료 · 대용량 제외)');
 for (const F of FOOD_LIST.filter(F => F.id !== 'food_legend_meh' && !F.big)) { const r = RECIPES.find(q => q.out === F.id); ok(r && recB(r) === F.v && MAT_BY[F.id].v === F.v, `${F.n} 값 = 원가 ${F.v}`); }
 // 2) 장신구 칸 해금과 상한 없는 효과 합산

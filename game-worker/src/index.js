@@ -2290,7 +2290,7 @@ const GAME = {
     const lk = G.res === 'wood' ? 'wood' : 'mine', lx = LIFE_ON ? lifeGain(c, lk, LIFE_XP_EACH[lk], at, undefined, fk) : null, lexp = LIFE_ON ? 0 : lifeExp(c, 'gather'); if (lexp) addExp(c, lexp);   // 2026-11-25 벌목 2 · 채광 3 (대박이어도 한 번)
     if (luckyG) cntAdd(c, 'lucky');
     const rare = gatherRare(c, user.id, n, Math.random, at), lsk = lskRoll(c, lk), lx2 = luckyG ? luckyRare(c, n.k, rare.kind) : null;
-    if (luckyG && rare.extra && matAdd(c, rare.extra, 1)) rare.x2 = 1;   /* 2026-12-14 빈ㅡ이 건의: 대박이면 같이 나온 고급 채집물(구리 광석 등)도 두 배 */   // 2026-12-09 대박 = 고급 채집물 하나 더
+    if (luckyG && rare.extra && matAdd(c, rare.extra, rare.n)) { rare.x2 = 1; rare.n *= 2; }   /* 2026-12-14 빈ㅡ이 건의: 대박이면 같이 나온 고급 채집물(구리 광석 등)도 두 배 */   // 2026-12-09 대박 = 고급 채집물 하나 더
     lskTrack(c, lk); cntAdd(c, (b.au ? 'lifeA_' : 'lifeD_') + lk); if (rare.kind !== 'normal') { lskTrack(c, 'rareGet'); if (lk === 'mine') lskTrack(c, 'rareNode'); else lskTrack(c, 'rareTree'); if (rare.kind === 'legend') lskTrack(c, 'legendGet'); } if (rare.extra && LM_GEM.has(rare.extra)) lskTrack(c, 'gemGet');   // 2026-11-25 생활 스킨 미션 (대박 추가분은 안 셈)   // 생활 도구 스킨 (벌목 · 채광 한 번마다)   // 2026-11-25 희귀 나무 · 광맥: 노드 종류(캔 횟수로 정해짐) + 추가 재료 하나 (기본 자원 · 대박과 따로)
     return { ...(lsk.length && { lsk, chron: lskChron(user, lsk) }), res: G.res, amt, until: L.nodes[n.i], lexp, lx, rare, lucky: luckyG ? { k: G.res, n: amt, ex: lx2 } : 0 };
   },

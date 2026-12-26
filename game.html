@@ -22489,9 +22489,9 @@ function lifeGuide(tab = LG.tab, keep) {
     node: () => ['tree', 'rock'].map(nk => { const sk = nk === 'tree' ? 'wood' : 'mine', lv = st[sk].lv, tk = nk === 'tree' ? 'axe' : 'pick', odds = nodeOdds(nk, 100, 0), my = nodeOdds(nk, lv, toolOf(me, tk).rare, gatherWind(srvNow()));
       return `<div class="bs-sec">${nk === 'tree' ? '🌳 나무' : '🪨 바위'} <small>내 ${LIFE_INFO[sk].n} Lv.${lv} 기준 지금 확률은 오른쪽 숫자</small></div>` + NODE_KINDS[nk].map(x => {
         const img = x.k === 'normal' ? lgImg(`gather-${nk}-normal`) : lgImg(`gather-${nk}-${x.k}`), lock = lv < x.min;
-        const ex = Object.entries(x.extra).map(([id, p]) => `${matImg(id, 'lg-mt')} ${MAT_BY[id]?.n || id} ${lgPct(p)}`).join(' · ');
+        const ex = Object.entries(x.extra).map(([id, p]) => `${matImg(id, 'lg-mt')} ${MAT_BY[id]?.n || id}${id === 'sap' ? ' 1~3개' : ''} ${lgPct(p)}`).join(' · ');
         return `<div class="lg-node${lock ? ' lock' : ''}">${img}<div><b>${NODE_NAME[nk][x.k]}</b> ${lock ? `<span class="lg-tag no">🔒 ${LIFE_INFO[sk].n} Lv.${x.min}부터</span>` : `<span class="lg-tag">지금 ${lgPct(my[x.k] || 0)}</span>`}
-          <p>최대 확률 ${lgPct(odds[x.k] || 0)} · 기본 ${nk === 'tree' ? '목재' : '석재'} ${x.q[0]}~${x.q[1]}개는 똑같이 + 한 번에 아래 중 최대 1개</p><p class="lg-ex">${ex || '추가 재료 없음'}</p></div></div>`; }).join(''); }).join('')
+          <p>최대 확률 ${lgPct(odds[x.k] || 0)} · 기본 ${nk === 'tree' ? '목재' : '석재'} ${x.q[0]}~${x.q[1]}개는 똑같이 + 한 번에 아래 중 한 가지</p><p class="lg-ex">${ex || '추가 재료 없음'}</p></div></div>`; }).join(''); }).join('')
       + `<p class="muted">종류는 <b>그 나무 · 바위를 캔 횟수</b>로 정해져서 다시 접속하거나 맵을 오가도 안 바뀌어요. 캐고 다시 자라면 새로 정해져요. 희귀한 것은 은은하게 빛나요.<br>도끼 · 곡괭이 레벨이 높을수록 희귀한 것이 조금 더 잘 나와요. 대박 · 채집량 효과는 기본 자원에만 들어가요.</p>`,
     mat: () => { const D = Object.values(DROPS);
       return `${lgRow(matImg('pearl', 'lg-mt big'), '진주', `낚시에 성공할 때마다 <b>${lgPct(PEARL.fish)}</b> (대박으로 더 나온 물고기는 안 굴려요)`)}${lgRow(matImg('fiber', 'lg-mt big'), '식물 섬유', `수확한 두둑마다 <b>${lgPct(PEARL.crop)}</b>`)}
@@ -24524,7 +24524,7 @@ function took(j) {
   const lv0 = me.lv, inTown = !$('#app').hidden;
   if (j.lexp && inTown) townFloat(me.x + 18, me.y - 52, `✨ +${j.lexp.toLocaleString()}`, '#cfe6ff');   // 생활 경험치 (예전, LIFE_ON이 꺼져 있을 때)
   if (j.lx) lifeShow(j.lx, !inTown);   // 2026-11-25 생활 레벨 경험치
-  if (j.rare) { const nk = j.res === 'wood' ? 'tree' : 'rock'; if (j.rare.kind !== 'normal') sysMsg(`✨ ${NODE_NAME[nk][j.rare.kind]}에서 캤어요`); matShow(j.rare.extra ? { [j.rare.extra]: j.rare.x2 ? 2 : 1 } : null, inTown); }
+  if (j.rare) { const nk = j.res === 'wood' ? 'tree' : 'rock'; if (j.rare.kind !== 'normal') sysMsg(`✨ ${NODE_NAME[nk][j.rare.kind]}에서 캤어요`); matShow(j.rare.extra ? { [j.rare.extra]: j.rare.n || 1 } : null, inTown); }
   { const L = [...(j.lsk || []), ...(j.hunt?.lsk || [])]; if (L.length) lskShow(L); }   // 2026-11-25 생활 도구 스킨
   if (j.pearl) matShow({ pearl: 1 }, inTown);
   if (j.fiber) matShow({ fiber: j.fiber }, inTown);
@@ -26202,7 +26202,7 @@ function gatherTick(dt) {
         SV.got.exp = (SV.got.exp || 0) + (j.lx?.got || j.lexp || 0);
         if (j.rare?.extra) {
           const mats = SV.got.mat ||= {};
-          mats[j.rare.extra] = (mats[j.rare.extra] || 0) + (j.rare.x2 ? 2 : 1);
+          mats[j.rare.extra] = (mats[j.rare.extra] || 0) + (j.rare.n || 1);
         }
         return;
       }

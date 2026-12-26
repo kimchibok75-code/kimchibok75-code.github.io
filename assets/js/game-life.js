@@ -307,7 +307,9 @@ export function luckyRare(c, nodeK, kind = 'normal', rnd = Math.random) {
   return matAdd(c, ex.at(-1)[0], 1) ? ex.at(-1)[0] : null;
 }   // 2026-12-08 사용자: 분수 '고급 채집물 버프' · 황금기 ×1.5
 const nodeDef = (nodeK, kind) => NODE_KINDS[nodeK].find(n => n.k === kind) || NODE_KINDS[nodeK][0];
-// 추가 재료 (기본 자원과 따로, 한 번에 최대 1개, 대박 · 채집량 효과 없음)
+// 2026-12-26 사용자: 수액은 나올 때 1~3개 랜덤 (나올 확률 18%는 그대로, 다른 재료는 1개)
+export const extraN = (id, rnd = Math.random) => (id === 'sap' ? 1 + Math.min(2, Math.floor(rnd() * 3)) : 1);
+// 추가 재료 (기본 자원과 따로, 한 번에 한 가지, 채집량 효과 없음)
 export function rollExtra(nodeK, kind, r, extraMul = 1) {
   const mul = kind === 'normal' ? extraMul : 1;
   let a = 0;
@@ -328,9 +330,9 @@ export function gatherRare(c, uid, node, rnd = Math.random, at = Date.now()) {
   if (!on2('nodes')) return { kind: 'normal', extra: null };
   const kind = nodeKind(c, uid, node, gatherWind(at)), ex = rollExtra(node.k, kind, rnd(), node.extraMul), L = c.life, Y = L.ncy && typeof L.ncy === 'object' ? L.ncy : (L.ncy = {});
   Y[node.i] = Math.floor(Y[node.i] || 0) + 1;
-  const ok = ex && matAdd(c, ex, 1) ? ex : null;
+  const qn = ex ? extraN(ex, rnd) : 0, ok = ex && matAdd(c, ex, qn) ? ex : null;
   if (kind !== 'normal') { const cn = L.cnt || (L.cnt = {}); cn['nk_' + node.k + '_' + kind] = (cn['nk_' + node.k + '_' + kind] || 0) + 1; }
-  return { kind, extra: ok };
+  return { kind, extra: ok, ...(ok && { n: qn }) };
 }
 // ── 진주 · 식물 섬유 (02 [2]): 낚시 성공 한 번 3% 진주, 수확한 두둑마다 5% 섬유. 대박 추가분은 안 굴림
 export const PEARL = { fish: .03, crop: .4 };   // 2026-12-04 사용자: 식물 섬유 5% → 40%
@@ -338,11 +340,11 @@ export const rollPearl = (c, rnd = Math.random) => (on2('pearl') && rnd() < PEAR
 export function rollFiber(c, n, rnd = Math.random) { let k = 0; if (on2('pearl')) for (let i = 0; i < n; i++) if (rnd() < PEARL.crop && matAdd(c, 'fiber', 1)) k++; return k; }
 // 화면 보호기: 승인된 행동 횟수마다 같은 확률 (특정 노드가 없어서 종류도 그 자리에서 굴림)
 export function saverRare(c, { trees = 0, rocks = 0, fish = 0, crops = 0 }, rnd = Math.random, lk = 0) {   // lk = 대박 확률 % (2026-12-09: 대박마다 고급 채집물 하나)
-  const got = {}, put = id => { if (id && matAdd(c, id, 1)) got[id] = (got[id] || 0) + 1; };
+  const got = {}, put = (id, n = 1) => { if (id && matAdd(c, id, n)) got[id] = (got[id] || 0) + n; };
   const lsk = []; for (const [w, n] of [['wood', trees], ['mine', rocks], ['fish', fish], ['farm', crops]]) for (let i = 0; i < n; i++) lsk.push(...lskRoll(c, w, rnd));   // 생활 도구 스킨 (승인된 행동 횟수마다)
   if (lsk.length) got._lsk = lsk;
   const one = (nodeK, n) => { if (!on2('nodes')) return; const sk = nodeK === 'tree' ? 'wood' : 'mine', w = nodeOdds(nodeK, lifeState(c)[sk].lv, nodeRareW(c, nodeK), gatherWind(Date.now()) * nodeBuf(c));
-    for (let i = 0; i < n; i++) { const kd = pickOdds(w, rnd()), ex = rollExtra(nodeK, kd, rnd()); put(ex); if (lk && rnd() * 100 < lk) { put(ex); /* 2026-12-14 대박이면 고급 채집물도 두 배 */ const id = luckyRare(c, nodeK, kd, rnd); if (id) got[id] = (got[id] || 0) + 1; } } };
+    for (let i = 0; i < n; i++) { const kd = pickOdds(w, rnd()), ex = rollExtra(nodeK, kd, rnd()), qn = ex ? extraN(ex, rnd) : 1; put(ex, qn); if (lk && rnd() * 100 < lk) { put(ex, qn); /* 2026-12-14 대박이면 고급 채집물도 두 배 */ const id = luckyRare(c, nodeK, kd, rnd); if (id) got[id] = (got[id] || 0) + 1; } } };
   one('tree', trees); one('rock', rocks);
   if (on2('pearl')) { for (let i = 0; i < fish; i++) { if (rnd() < PEARL.fish) put('pearl'); if (lk && rnd() * 100 < lk) put('pearl'); } for (let i = 0; i < crops; i++) { if (rnd() < PEARL.crop) put('fiber'); if (lk && rnd() * 100 < lk) put('fiber'); } }
   return got;
