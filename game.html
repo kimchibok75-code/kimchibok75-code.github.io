@@ -786,7 +786,8 @@ body.nrushing #chat, body.nrushing #feed { z-index: 9; } body.nrushing #feed li:
 .rs-tiles { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-content: start; padding: 1px; }
 .rs-tile { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px 7px; border: 1px solid #dfe3d8; border-radius: 10px; background: #fbfcf9; font: inherit; cursor: pointer; min-width: 0; }
 .rs-tile.on { border: 2px solid #c0573c; background: #fbeee6; padding: 7px 3px 6px; } .rs-tile.lock { opacity: .7; }
-.rs-ti { width: 46px; height: 46px; object-fit: contain; } .rs-tile b { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; } .rs-tile small { font-size: 11px; } .rs-tile small.ok { color: #3f8a37; } .rs-tile small.no, .rs-tile small.lk { color: #8b8f86; }
+.rs-ti { width: 46px; height: 46px; object-fit: contain; } .rs-tile b { font-size: 12.5px; line-height: 1.25; max-width: 100%; word-break: keep-all; overflow-wrap: anywhere; }   /* 2026-12-27 가공품 이름이 … 로 잘려 구분이 안 되던 것 → 두 줄까지 다 보이게 */
+ .rs-tile small { font-size: 11px; } .rs-tile small.ok { color: #3f8a37; } .rs-tile small.no, .rs-tile small.lk { color: #8b8f86; }
 .rs-menu { overflow-y: auto; gap: 11px; }
 .rs-hero { display: flex; align-items: center; gap: 16px; padding: 14px 16px; border-radius: 12px; background: #f4ede3; }
   .rs-tier { display: inline-block; margin: 2px 0 3px; padding: 1px 8px; border-radius: 999px; background: #efe6ff; color: #6a3fb5; font-size: 12px; font-weight: 700; }   /* 2026-12-09 사용자: 장신구 옵션 수치 배율 */
@@ -833,7 +834,7 @@ body.nrushing #chat, body.nrushing #feed { z-index: 9; } body.nrushing #feed li:
 }
 .rs-claim { flex: none; min-width: 220px; border: 0; border-radius: 10px; padding: 12px 18px; background: #567f43; color: #fff; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; } .rs-claim:disabled { background: #dde3d6; color: #8b8f86; cursor: default; }
 .rs-cost .rs-xp { grid-column: 1 / -1; border-top: 1px solid #dfe4d8; padding-top: 8px; } .rs-cost .rs-xp b { color: #3f8a37; font-size: 18px; margin-left: 0; } .rs-cost .rs-xp i { margin-left: auto; color: var(--ink-soft); }
-.rs-ldin { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 2px 5px; } .rs-ldin i { font-style: normal; color: var(--ink-soft); } .rs-ldin .rs-ldp { width: 24px; height: 24px; margin: 0; object-fit: contain; }
+.rs-ldin { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 2px 5px; } .rs-ldin span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; } .rs-ldin i { font-style: normal; color: var(--ink-soft); } .rs-ldin .rs-ldp { width: 24px; height: 24px; margin: 0; object-fit: contain; }
 .rs-list { list-style: none; margin: 10px 0 0; padding: 10px 0 0; border-top: 1px solid #d3dbc9; display: grid; gap: 6px; max-height: 160px; overflow-y: auto; }
 .rs-list li { display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 10px; background: #fff; font-size: 14px; } .rs-list li b { white-space: nowrap; } .rs-li { width: 24px; height: 24px; object-fit: contain; }
 .rs-pg, .rs-sp { flex: 1; } .rs-pg { height: 6px; border-radius: 4px; background: #e6e9e0; overflow: hidden; } .rs-pg i { display: block; height: 100%; background: linear-gradient(90deg, #e0b34a, #c88a12); }
@@ -4372,6 +4373,17 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
 .lb-legend-list .gm-c > div { overflow-wrap: anywhere; }
 .lb-legend-list .ld-op { max-width: 100%; }
 .lb-legend-list .lb-ldb { justify-content: end; }
+/* 2026-12-27 여러 크기 검증: 작은 폰 · 가로로 돌린 폰에서 제작 목록이 눌려 안 보이던 것 → 목록 칸은 높이를 지키고 창 전체가 스크롤 (스크롤바는 창 여백에) */
+@media (max-width: 760px), (max-height: 480px) {
+  .bs.cf.rs:not(.rs-prep-view) { overflow: hidden auto; box-sizing: border-box; width: calc(100% + 10px); max-width: none; margin-right: -10px; padding-right: 10px; align-self: flex-start; }
+  .bs.cf.rs:not(.rs-prep-view) > * { flex-shrink: 0; }
+  .bs.cf.rs:not(.rs-prep-view) > .bs-body { flex: 1 0 300px; height: 300px; }
+}
+@media (max-height: 480px) { .bs.cf.rs:not(.rs-prep-view) > .bs-body { flex-basis: 250px; height: 250px; } }
+/* 값이 길면(9,999개 등) 비용 · 시간이 저절로 두 줄로, 글자가 세로로 꺾이지 않게 */
+.bs.rs .rs-cost { display: flex; flex-wrap: wrap; } .bs.rs .rs-cost > span { flex: 1 1 calc(50% - 8px); min-width: max-content; } .bs.rs .rs-cost > .rs-xp { flex-basis: 100%; min-width: 0; } .bs.rs .rs-cost :is(small, b, i) { white-space: nowrap; }
+.bs.rs .rs-mats > div { flex-wrap: wrap; } .bs.rs .rs-mats > div span { word-break: keep-all; flex: 1 1 auto; } .bs.rs .rs-mats > div b { margin-left: auto; }
+@media (min-width: 761px) and (max-width: 1100px) { .bs.rs .rs-cost { gap: 8px; padding: 10px 12px; } .bs.rs .rs-cost span { gap: 6px; } .bs.rs .rs-cost b { font-size: 17px; white-space: nowrap; } .bs.rs .rs-cost small, .bs.rs .rs-cost i { white-space: nowrap; } }
 @container lbag (max-width: 400px) {
   .lb-legend-list .gm-c { grid-template-columns: 48px minmax(0, 1fr); }
   .lb-legend-list .lb-ldb { grid-column: 2; }
@@ -19068,7 +19080,7 @@ function bsWrap(b, o) {
   const gold = o.wal?.includes('gold');
   const resources = (o.wal || []).filter(key => key !== 'gold');
   const festival = b.id === 'smith' ? smithFestChip() : '';
-  return `<div class="bs${o.cls ? ' ' + o.cls : ''}" data-b="${b.id}" style="--bc:${BC[b.id] || '#4f9d5a'}"${o.live ? ' data-live' : ''}>
+  return `<div class="bs${o.cls ? ' ' + o.cls : ''}" data-b="${b.id}" style="--bc:${BC[b.id] || '#4f9d5a'}"${o.live ? ' data-live' : ''}${o.sc ? ` data-sc="${o.sc}"` : ''}>
     <header class="bs-head"><span class="bs-ic" aria-hidden="true">${b.icon}</span><div class="bs-heading"><div class="bs-title-line"><h3>${b.name}</h3>${o.titleAction ? `<div class="bs-head-action">${o.titleAction}</div>` : ''}</div>${o.tag ? `<p class="bs-description"><span class="bs-description-copy">${o.tag}</span></p>` : ''}</div>
       ${gold ? `<span class="bs-gold" aria-label="보유 골드 ${fmtN(me.gold)}">🪙 <b>${fmtN(me.gold)}</b></span>` : ''}</header>
     ${o.seg || ''}
@@ -23442,7 +23454,7 @@ function cfInputs(el) {
     } else inp.addEventListener(ev, change);
   });
   if (CF.foc) { const i = el.querySelector(`[data-cfin="${CF.foc.k}"]`); if (i) { i.focus({ preventScroll: true }); try { if (CF.foc.pos != null) i.setSelectionRange(CF.foc.pos, CF.foc.pos); } catch {} } CF.foc = null; }
-  el.querySelectorAll('[data-sc]').forEach(p => { const k = p.dataset.sc, y = CF.sc[k]; if (y) { p.scrollTop = y; requestAnimationFrame(() => { if (p.isConnected && p.scrollTop !== y) p.scrollTop = y; }); }   /* 2026-12-16 사용자: 전설 요리 도감을 내려 두면 저절로 위로 감 → 다 그린 다음 장면에도 한 번 더 */
+  [...(el.matches?.('[data-sc]') ? [el] : []), ...el.querySelectorAll('[data-sc]')].forEach(p => { const k = p.dataset.sc, y = CF.sc[k]; if (y) { p.scrollTop = y; requestAnimationFrame(() => { if (p.isConnected && p.scrollTop !== y) p.scrollTop = y; }); }   /* 2026-12-16 사용자: 전설 요리 도감을 내려 두면 저절로 위로 감 → 다 그린 다음 장면에도 한 번 더 */
     p.addEventListener('scroll', () => { if (p.isConnected) CF.sc[k] = p.scrollTop; }, { passive: true }); });   /* 떼어진 뒤 늦게 온 scroll(0)이 기억을 지우던 것 */
 }
 // ── 2026-11-25 6단계 카페: 식재료 손질 · 내 요리
@@ -23607,7 +23619,7 @@ function rsStatus(V, cap, word) {
   const nw = V.filter(o => st(o) !== 'done').length, slots = Array.from({ length: Math.max(cap, V.length) }, (_, i) => { const o = V[i]; return o ? `<span class="rs-slot ${st(o)}${st(o) !== 'done' && nw > 1 ? ' drag' + (RSD.sel === o.id ? ' pick' : '') : ''}" data-qi="${o.id}" data-qb="${o.bld}" title="${esc(REC_BY_C[o.r].n)}${ldOrdIn(o).length ? ' · ' + esc(ldOrdIn(o).map(ldIngN).join(' + ')) : ''}">${ic(o, 'rs-si')}${st(o) === 'done' ? '<i class="rs-ok">✓</i>' : ''}</span>` : '<span class="rs-slot empty">—</span>'; }).join('');
   const list = RS.open && V.length ? `<ul class="rs-list" data-sc="rsq">${V.map(o => { const r = REC_BY_C[o.r], s = st(o), k = s === 'cur' ? Math.max(0, Math.min(1, (now - o.start) / (o.end - o.start))) : 0;
       const I = ldOrdIn(o);
-      return `<li class="${s}">${ic(o, 'rs-li')}<b>${I.length === 2 ? `<span class="rs-ldin">${ldIngPic(I[0], 'rs-ldp')}${esc(ldIngN(I[0]))} <i>+</i> ${ldIngPic(I[1], 'rs-ldp')}${esc(ldIngN(I[1]))}</span>` : `${esc(r.n)} ×${nf(o.n * r.qty)}`}</b>${s === 'cur' ? `<span class="rs-pg"><i style="width:${(k * 100).toFixed(1)}%"></i></span>` : '<span class="rs-sp"></span>'}<em>${s === 'done' ? '완성 · 수령 가능' : s === 'cur' ? `제작 중 · ${crTime(Math.max(0, Math.ceil((o.end - now) / 1000)))}` : `대기 · ${hhmm(o.start)} 시작`}</em>${s !== 'done' ? `<button type="button" class="rs-x" data-x="ccancel:${o.id}" aria-label="제작 취소">취소</button>` : ''}</li>`; }).join('')}</ul>` : '';
+      return `<li class="${s}">${ic(o, 'rs-li')}<b>${I.length === 2 ? `<span class="rs-ldin"><span>${ldIngPic(I[0], 'rs-ldp')}${esc(ldIngN(I[0]))}</span><i>+</i><span>${ldIngPic(I[1], 'rs-ldp')}${esc(ldIngN(I[1]))}</span></span>` : `${esc(r.n)} ×${nf(o.n * r.qty)}`}</b>${s === 'cur' ? `<span class="rs-pg"><i style="width:${(k * 100).toFixed(1)}%"></i></span>` : '<span class="rs-sp"></span>'}<em>${s === 'done' ? '완성 · 수령 가능' : s === 'cur' ? `제작 중 · ${crTime(Math.max(0, Math.ceil((o.end - now) / 1000)))}` : `대기 · ${hhmm(o.start)} 시작`}</em>${s !== 'done' ? `<button type="button" class="rs-x" data-x="ccancel:${o.id}" aria-label="제작 취소">취소</button>` : ''}</li>`; }).join('')}</ul>` : '';
   return `<div class="rs-status${RS.open ? ' open' : ''}"><div class="rs-top"><button type="button" class="rs-tg" data-x="rsopen" title="${RS.open ? '접기' : '펼치기'}"><span class="rs-h"><b>${word} 현황</b><small>${V.length} / ${cap} 사용 중 ${RS.open ? '▴' : '▾'}</small></span><span class="rs-slots">${slots}</span>
       <span class="rs-tm">${work.length ? `<small>모두 완성까지</small><b>${crTime(Math.max(0, Math.ceil((end - now) / 1000)))}</b>` : V.length ? '<small>모두 완성</small><b>받을 수 있어요</b>' : '<small>진행 중인 작업 없음</small><b>새로운 작업을 시작하세요</b>'}</span></button>
     ${TEST_SRV && V.some(o => o.done < o.n) ? '<button type="button" class="rs-skip" data-x="cskip" title="개발자: 대기열을 바로 끝냄 (테스트 서버만)">⚡ 즉시 완료</button>' : ''}<button type="button" class="rs-claim" data-x="cclaim"${ready ? '' : ' disabled'}>${ready ? `완성품 ${nf(ready)}개 받기` : '받을 완성품 없음'}</button></div>${ready ? claimXpWarn(V) : ''}${list}${word === '조리' ? '<p class="rs-where">🍲 받은 요리는 캐릭터창 → 생활 탭 → 생활가방에서 확인할 수 있어요</p>' : ''}</div>`;   /* 2026-12-01 사용자 */
@@ -23969,7 +23981,7 @@ function craftSheet(b, keep, go) {
   if (NU && tab !== 'swap') foot = rsStatus(V, cap, isC ? '조리' : '제작');   // 2026-11-27 모든 탭 아래 조리 · 제작 현황
   const qb = readyN ? `받기 ${nf(readyN)}` : V.length ? `${V.length}/${cap}` : '';
   const crTip = `${LIFE_INFO[CK].i} ${LIFE_INFO[CK].n} Lv.${lv}${CK !== 'cook' ? ` · 가공 속도 ×${+(1 + Math.min(100, lv) / 200).toFixed(3)}` : ''} · ${CK === 'cook' ? '' : CK === 'furn' ? '가구 ' : '장신구 '}제작 시간 −${Math.round(CRAFT_LV.time * lv)}%${CK === 'cook' ? ` · 요리 하나 더 ${Math.round(cookMoreP(me) * 100)}% (전설 요리 제외)` : ' · 좋은 품질 확률 ↑'}`;   // 2026-11-27 제작 레벨
-  bsOpen(b, { cls: (NU ? 'cf rs' : 'cf') + (tab === 'prep' && isC ? ' rs-prep-view' : ''), tag: NU ? `${LIFE_INFO[CK].n} Lv.${lv} · 상세 정보 ${itip(`${crTip.replace(/<[^>]+>/g, '')}. ${LIFE_INFO[CK].n} 레벨은 완성품을 받을 때 올라요 (시간당 한도 없음). 레벨이 오를수록 제작 시간이 줄고 (Lv.100 −${Math.round(CRAFT_LV.time * 100)}%)${CK === 'cook' ? `, 요리를 하나 더 만들 확률이 생겨요 (Lv.100 ${Math.round(CRAFT_LV.cookMore * 100)}%)` : ', 좋은 품질 확률이 올라요'}. 실패는 없고, 주문할 때 재료와 골드를 먼저 내고 현황 칸(${cap}칸)에서 차례로 만들어요.`)}` : `${crTip} ${itip(`${LIFE_INFO[CK].n} 레벨은 완성품을 받을 때 오르고 (비싼 것일수록 많이, 가공품은 조금), 시간당 한도가 없어요. 레벨이 오를수록: 제작 시간이 줄어요 (Lv.100 −${Math.round(CRAFT_LV.time * 100)}%, 주문할 때 정함)${CK === 'cook' ? ` · 요리를 하나 더 만들 확률 (Lv.100 ${Math.round(CRAFT_LV.cookMore * 100)}%)` : ` · 좋은 품질 확률이 올라요 (품질 = 제작 레벨 ${Math.round(CRAFT_LV.qual * 100)}% + 재료 쪽 생활 레벨 ${Math.round((1 - CRAFT_LV.qual) * 100)}%)`} · ${CK === 'cook' ? '높은 단계 요리' : '높은 단계 제작법'}이 열려요. 실패는 없고, 주문할 때 재료와 골드를 먼저 내고 이 건물 대기열(${cap}칸)에서 차례로 만들어요. 건물마다 대기열이 따로예요.${isC ? ' 전설 물고기 · 전설 채소 · 과일은 🌟 전설 요리 탭에서 같이 요리해 숨겨진 요리를 찾아요.' : ''}`)}`, wal: ['gold'],
+  bsOpen(b, { sc: NU ? `root-${b.id}-${tab}` : '', cls: (NU ? 'cf rs' : 'cf') + (tab === 'prep' && isC ? ' rs-prep-view' : ''), tag: NU ? `${LIFE_INFO[CK].n} Lv.${lv} · 상세 정보 ${itip(`${crTip.replace(/<[^>]+>/g, '')}. ${LIFE_INFO[CK].n} 레벨은 완성품을 받을 때 올라요 (시간당 한도 없음). 레벨이 오를수록 제작 시간이 줄고 (Lv.100 −${Math.round(CRAFT_LV.time * 100)}%)${CK === 'cook' ? `, 요리를 하나 더 만들 확률이 생겨요 (Lv.100 ${Math.round(CRAFT_LV.cookMore * 100)}%)` : ', 좋은 품질 확률이 올라요'}. 실패는 없고, 주문할 때 재료와 골드를 먼저 내고 현황 칸(${cap}칸)에서 차례로 만들어요.`)}` : `${crTip} ${itip(`${LIFE_INFO[CK].n} 레벨은 완성품을 받을 때 오르고 (비싼 것일수록 많이, 가공품은 조금), 시간당 한도가 없어요. 레벨이 오를수록: 제작 시간이 줄어요 (Lv.100 −${Math.round(CRAFT_LV.time * 100)}%, 주문할 때 정함)${CK === 'cook' ? ` · 요리를 하나 더 만들 확률 (Lv.100 ${Math.round(CRAFT_LV.cookMore * 100)}%)` : ` · 좋은 품질 확률이 올라요 (품질 = 제작 레벨 ${Math.round(CRAFT_LV.qual * 100)}% + 재료 쪽 생활 레벨 ${Math.round((1 - CRAFT_LV.qual) * 100)}%)`} · ${CK === 'cook' ? '높은 단계 요리' : '높은 단계 제작법'}이 열려요. 실패는 없고, 주문할 때 재료와 골드를 먼저 내고 이 건물 대기열(${cap}칸)에서 차례로 만들어요. 건물마다 대기열이 따로예요.${isC ? ' 전설 물고기 · 전설 채소 · 과일은 🌟 전설 요리 탭에서 같이 요리해 숨겨진 요리를 찾아요.' : ''}`)}`, wal: ['gold'],
     tabs: [...(isC ? restTabs() : isW ? [['make', '가공'], ['alba', '알바'], ['fmake', '가구 제작']] : [['make', '가공'], ['alba', '알바'], ['amake', '장신구 제작']]), ...PTAB], tab, body, foot, live: !NU && tab === 'queue' && V.length > 0, ready: cfInputs },   /* 2026-11-27 새 화면은 창 전체를 다시 그리지 않고 현황 막대만 (아래 rsTick) — 1초마다 통째로 다시 그리면 탭 · 버튼 누름이 씹혔음 */
     async x => {
       const [a, v] = x.split(':'), key = b.id + ':' + tab;
