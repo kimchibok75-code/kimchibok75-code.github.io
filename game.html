@@ -2138,7 +2138,12 @@ kbd.gk { display: inline-grid; place-items: center; min-width: 26px; height: 26p
 .chat-tabs button { border: 0; background: transparent; padding: 5px 10px; border-radius: 8px; font-weight: 700; font-size: calc(13px * var(--fs)); color: var(--ink-soft); }
 .chat-tabs button[aria-selected="true"] { background: var(--paper-2); color: var(--ink); }
 .chat-tabs .chname { padding: 5px 10px; font-weight: 700; font-size: calc(13px * var(--fs)); color: var(--ink); }
-.chat-tabs .ctgap { flex: 1; } .chat-tabs button[data-ct] { white-space: nowrap; } @media (max-width: 389px) { .chat-tabs .cti { display: none; } .chat-tabs button[data-ct] { padding: 5px 8px; } }
+.chat-tabs .ctgap { flex: 1; } .chat-tabs button[data-ct] { white-space: nowrap; }
+/* 2026-12-26 제보: 채팅창을 좁게 줄이면 탭이 밖으로 나감 → 넘칠 때만 차례로 줄임 (chatTabFit): n1 아이콘 숨김 · n2 간격 · n3 '전체' 글자까지 */
+.chat-tabs button[data-ct] { position: relative; flex: none; } .chat-tabs button[data-ct] .ctdot { position: absolute; top: 3px; right: 2px; margin: 0; } .chat-tabs .chatset { flex: none; }
+.chat-tabs:is(.n1, .n2, .n3) .cti { display: none; } .chat-tabs.n1 button[data-ct] { padding: 5px 8px; }
+.chat-tabs:is(.n2, .n3) { gap: 0; padding-left: 4px; } .chat-tabs.n2 button[data-ct] { padding: 5px 6px; font-size: calc(12px * var(--fs)); }
+.chat-tabs.n3 .ctl { display: none; } .chat-tabs.n3 button[data-ct] { padding: 5px 4px; font-size: calc(11.5px * var(--fs)); } .chat-tabs.n3 .chatset { margin-left: 2px; }
 .ntcs li { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px; background: rgba(207,59,54,.07); } .ntcs li small { flex: none; color: var(--ink-soft); font-variant-numeric: tabular-nums; } .ntcs li b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ntcs li .mini { flex: none; }
 /* 2026-11-24 채팅 최소화 (PC만) */
 .chatmin-btn, .chat-max { display: none; }
@@ -5370,7 +5375,7 @@ body.buff-fold #stage .hud :is(#liveChip, #buffChip, #blessChip, #petChip, #sauC
       <button type="button" class="chgrip" id="chatGrip" aria-label="채팅창 크기 조절 (끌기)" title="끌어서 채팅창 크기 조절 · 두 번 누르면 처음 크기"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 10L10 2M6 10l4-4"/></svg></button>
       <div class="chatpop" id="chatPop" hidden><b>채팅 글씨 크기</b><div class="seg" id="chatFsSeg"></div><b class="cbg-h">채팅창 투명도 <span id="chatBgV"></span></b><input type="range" id="chatBgR" min="0" max="90" step="5" aria-label="채팅창 투명도"><label class="czv-l"><input type="checkbox" id="czvOn"> 치지직 채팅 같이 보기</label><button type="button" class="mini" id="chatSizeReset">채팅창 크기 처음대로</button></div>
       <div class="chat-tabs" id="chatTabs">
-        <button type="button" role="tab" data-ct="chat" aria-selected="true"><span class="cti">💬</span> 전체 채팅<i class="ctdot" id="chatDot" hidden></i></button>
+        <button type="button" role="tab" data-ct="chat" aria-selected="true"><span class="cti">💬</span> <span class="ctl">전체 </span>채팅<i class="ctdot" id="chatDot" hidden></i></button>
         <button type="button" role="tab" data-ct="ntc" aria-selected="false"><span class="cti">📢</span> 공지<i class="ctdot" id="ntcDot" hidden></i></button>
         <button type="button" role="tab" data-ct="upd" aria-selected="false"><span class="cti">📝</span> 업데이트<i class="ctdot" id="updDot" hidden></i></button>
         <button type="button" role="tab" data-ct="log" aria-selected="false"><span class="cti">📜</span> 기록<i class="ctdot" id="logDot" hidden></i></button>
@@ -20928,6 +20933,8 @@ function bragInfo(bg, who) {
 for (const sel of ['#chatLog', '#feed']) document.querySelector(sel)?.addEventListener('click', e => { const a = e.target.closest?.('[data-bgi]'); if (!a) return; const v = BGM.get(+a.dataset.bgi); if (v) bragInfo(v.bg, v.who); });
 const eqLabel = (it, l) => `${it.st}단계 ${GRADES[it.g].n} ${itemName(it)}${l ? ` +${l}` : ''}`;
 const chatSys = t => { addChat({ sys: true, chat: true, text: t }); return false; };   // 채팅 탭에 보이는 안내 (경고·공지·환영)
+function chatTabFit() { const t = $('#chatTabs'); t.classList.remove('n1', 'n2', 'n3'); for (const n of ['n1', 'n2', 'n3']) { if (t.scrollWidth <= t.clientWidth) return; t.classList.remove('n1', 'n2', 'n3'); t.classList.add(n); } }
+try { new ResizeObserver(chatTabFit).observe($('#chatTabs')); } catch {} setTimeout(chatTabFit, 3000);
 // 2026-12-26 사용자: 채팅창 탭 = 전체 채팅 · 공지 · 업데이트 · 기록. 공지 · 업데이트는 한 줄 제목 + 더보기 (전체 글은 마을회관 공지사항 탭)
 const CT = { chat: ['#chatLog', '#chatDot'], ntc: ['#ntcLog', '#ntcDot'], upd: ['#updLog', '#updDot'], log: ['#sysLog', '#logDot'] };
 const CTN = { ntc: ['cbt-ntcr', NOTICES[0]?.id || 0], upd: ['cbt-updr', UPDATES[0]?.n || 0] };   // 읽은 번호 (새 글이면 빨간 점)
@@ -20955,7 +20962,7 @@ function applySize(save) {
   const stg = $('#stage'), sw = (stg?.clientWidth || innerWidth) / ui, sh = (stg?.clientHeight || innerHeight) / ui;
   SZ.cw = Math.round(Math.max(300, Math.min(SZ.cw, sw - 24, 900))); SZ.ch = Math.round(Math.max(60, Math.min(SZ.ch, sh - 200, 600)));
   r.setProperty('--ui', ui); r.setProperty('--fs', pc ? SZ.fs : 1); r.setProperty('--chat-fs', SZ.cfs);
-  r.setProperty('--chat-w', SZ.cw + 'px'); r.setProperty('--chat-h', SZ.ch + 'px');
+  r.setProperty('--chat-w', SZ.cw + 'px'); r.setProperty('--chat-h', SZ.ch + 'px'); requestAnimationFrame(chatTabFit);
   if (save) try { localStorage.setItem('cbt-size', JSON.stringify(SZ)); } catch {}
   const log = $('#chatLog'); if (log) log.scrollTop = log.scrollHeight;
 }
