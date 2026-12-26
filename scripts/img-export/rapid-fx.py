@@ -33,7 +33,7 @@ def streak(name,w,h,st,core,arrow):
         for c0 in (.3,.355,.41): fi=(u-c0)/.12; q=np.maximum(q,((fi>0)&(fi<1)&(np.abs(np.abs(v)-.24*(1-np.clip(fi,0,1)))<.035)).astype(float)*np.clip(fi*1.2,0,1)*.6)
         q=gaussian_filter(q,S*.7); g=gaussian_filter(q,S*4)*np.clip(1-np.hypot(np.clip((u-.84)/.16,0,1),v)**2,0,1)**1.6*np.clip(u/.2,0,1); g/=g.max(); d=np.maximum(d*.8,np.maximum(q,g*.75)); al=np.maximum(al,np.maximum(q*1.2,g*.85))
     d=np.clip(d,0,1); A=np.clip(al,0,1)[...,None]; C=np.stack([np.interp(d,st[:,0],st[:,i]) for i in (1,2,3)],-1)*A; dn=lambda z:np.stack([np.asarray(Image.fromarray(z[...,i].astype(np.float32)).resize((w*2,h*2),Image.BOX)) for i in range(z.shape[-1])],-1); A2=dn(A); C2=dn(C)/np.maximum(A2,1e-3); Image.fromarray(np.clip(np.dstack([C2,A2*255])+.5,0,255).astype(np.uint8),'RGBA').save(name+'.webp','WEBP',lossless=True,exact=True,method=6); print(name,os.path.getsize(name+'.webp')//1024,'KB')
-streak('rp-sk0',150,30,ST,1,0); streak('rp-skg',150,30,SG,1,0); streak('rp-ha0',170,58,ST,.7,1); streak('rp-hag',170,58,SG,.7,1)
+streak('rp-sk0',150,30,ST,1,0); streak('rp-skg',150,30,SG,1,0)   # 화살(ha0 · hag)은 사용자 그림 → rapid-arrow.py
 # 3) 충돌: 결이 갈라지며 사방으로 터지는 10장면
 def burst(name,st,seed):
     F=10; n=200; out=Image.new('RGBA',(n*F,n)); Y,X=np.mgrid[0:n,0:n]; x=(X-n/2+.5)/(n/2); y=(Y-n/2+.5)/(n/2); r=np.hypot(x,y)+1e-6; th=np.arctan2(y,x)
