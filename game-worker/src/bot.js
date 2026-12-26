@@ -721,7 +721,7 @@ async function situ(env, u, S, t) {
   const L = [], once = (k, x) => { if (!SITU_SAID.has(k)) L.push([k, x]); };
   /* 2026-12-17 사용자: 남이 뭐 낚았다 · 키웠다는 말 하지 않음 (예전 lg_fish · lg_crop 혼잣말 뺌) */
   { let st = Math.floor(t / RAID.every) * RAID.every + RAID.recruit; if (t >= st) st += RAID.every; let g = 0; while (raidSkip(st) && g++ < 4) st += RAID.every;
-    const m = (st - t) / 60e3, B = RAID_BOSS[raidBossOf(st)]; if (B && m > 2 && m < 7) once('rd' + st, pick([`${Math.ceil(m)}분 뒤 ${B.n} 레이드예요! 물약 챙기세요 🧪`, `곧 ${B.n} 나와요! 같이 가요 ${B.i || '⚔️'}`])); }
+    const m = (st - t) / 60e3, B = RAID_BOSS[raidBossOf(st)]; if (B && m > 2 && m < 7) once('rd' + st, pick([`${Math.ceil(m)}분 뒤 레이드예요! 물약 챙기세요 🧪`, '곧 레이드 시간이에요! 누가 올까요? 👀', '레이드 전에 몸 풀어요 🤸 하나 둘!'])   /* 2026-12-26 보스 이름은 모집 전에 말하지 않음 (다들 어떻게 아냐고 함) */); }
   { const e = eventNow(t); if (e?.n) once('ev' + e.start, pick([`지금 마을에 '${e.n}' 중이에요! ${e.i || ''} ${e.d ? e.d.slice(0, 24) : ''}`, `${e.i || '✨'} ${e.n}! 이럴 때 바짝 해야죠`])); }
   { const d = Math.floor((t + 9 * 3600e3) / 864e5); if (fakeLive(t) && t % 3600e3 < 20 * 60e3) { let lv = false; try { lv = !!env.LIVE && !!(await (await env.LIVE.fetch('https://live/live')).json()).open; } catch {}   /* 2026-12-21 방송 중엔 핫타임 1.5배가 아니라 방송 보너스 2배 (백열전구: 잘못된 정보) */
       once('hot' + d, lv ? pick(['시장님 방송 중이라 경험치 · 골드 2배예요! 🔥', '방송 보너스 2배 켜졌어요! 다들 사냥 가요 🔥']) : pick(['핫타임이에요! 경험치 · 골드 1.5배 🔥 다들 사냥 가요', '핫타임 시작! 🔥 놓치면 아까워요'])); } }

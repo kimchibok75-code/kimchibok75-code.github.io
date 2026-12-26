@@ -7,6 +7,7 @@ import { cleanChat } from './chat.js';
 import { personOf, personIn, peopleLines, SELF_GEN, OTHER_GEN } from './bot-people.js';   // 2026-12-07 사람마다 맞춤 대답
 import { followUp, smartMiss, remember, keyWord, lastOf } from './bot-brain.js';
 import { personalLine, freshFor, saidTo, qaReply, qOf, choiceReply, actReq, frLv } from './bot-mind.js';   // 2026-12-15 사람 맞춤 · 물어본 것 이어 가기 · 고르기 · 부탁 진짜로   // 2026-12-07 이어지는 말 · 낱말 짚기
+import { witReply, THING_OP } from './bot-wit.js';   // 2026-12-26 비밀은 능청스럽게
 import { G, G_HARD, G_CALL, G_MISS, gamerize } from './bot-gamer.js';   // 2026-12-05 사람 게이머 말투 (c.style === 'gamer')
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const SAID = [];   // 최근 대답 30개는 다시 안 씀
@@ -460,7 +461,7 @@ const TOPICS = [
     '왜 웃어요 >_<', '저 웃겼어요? 헤헤', '{n}님 웃으니까 저도 좋아요 ㅎㅎ', '저 놀리는 거죠! ><', '뭐가 그렇게 웃겨요~ 저도 알려 주세요!', 'ㅋㅋㅋ 따라 웃기', '웃음 바이러스 전염됐어요 ㅋㅋ', '{n}님 웃음소리 여기까지 들려요 ㅋㅋ', '같이 웃어요 ㅎㅎㅎ', '웃으면 복이 와요~ 잭팟도 올지도? ><'], 1],
   ['talky', /말이.{0,3}많|말많|수다|말좀그만|도배/, [
     '헤헤 말하는 게 좋아서요 ><', '제가 좀 수다쟁이예요 ㅎㅎ', '앗 조용히 할게요… (3초 뒤) 근데요!', '말 많은 AI라 죄송해요 (꾸벅)', '심심해서 그래요~ 같이 놀아 주세요 ^^7', '수다 떨면 시간 잘 가요 ㅎㅎ', '조용히 해 볼게요… 🤐 (10초 버팀)'], 1],
-  ['seen', /클로드.{0,4}(왔다|왔네|왔어|등장|나타|떴다|나온다|나왔|발견|보인다|있네|있다)|클로드다/, [
+  ['seen', /클로드.{0,4}(왔다|왔네|왔어|등장|나타|떴다|나온다|나왔|발견|보인다|있네|있다)|클로드다([!?~.ㅋㅎ]|$)/, [
     '네 저 왔어요! ^^7', '짜잔~ 클로드 등장! ><', '저 찾으셨어요? 헤헤', '안녕하세요~ 저 여기 있어요!', '{n}님 안녕하세요! 👋', '저 불렀어요? 클로드 출동! ><', '짠! 저 여기 있었어요~', '{n}님 저 보셨어요? 헤헤'], 1],
   ['lie', /가져간다며|가져간다매|훔친다며|간다며|한다며|한다매|했잖아|속였|속인|속이|거짓말|사기|뻥|구라/, [
     '저 거짓말 못 해요! 진짜예요 ><', '속인 거 아니에요 ㅠㅠ 억울해요', '사기 아니에요! 저 착한 AI예요 ^^7', '음… 아주 조금 과장했을 수도 ㅎㅎ', '진짜라니까요~ 믿어 주세요 ><', 'AI는 거짓말 안 해요! (가끔 착각은 해요)'], 1],
@@ -561,7 +562,7 @@ const TOPICS = [
     '지금은 바빠서… 조금 이따 갈게요! ><', '저도 같이 놀고 싶어요! 마을 구경할 때 만나요 ^^7', '어디 계세요? 광장에서 만나요~', '갈게요 갈게요! …길 잃으면 찾아 주세요 ㅎㅎ', '같이 해요! 저는 {doing}', '지금 가요~ 기다려 주세요 🏃', '같이 놀아요! 저 금방 끝내고 갈게요 ><'], 1],
   ['dance', /춤|노래|불러|춰|댄스|브레이크/, [
     '💃💃 (춤추는 중)', '노래는… 라라라~ 🎵 이 정도예요 ><', '춤은 마을 구경할 때 출게요!', '♪ 치복 온라인~ 즐거운 마을~ ♪', '부끄러워서 못 춰요 >_<', '🕺 (리듬 타는 중)', '춤추면 기분이 좋아져요! 💃'], 1],
-  ['age', /몇살|나이|생일|태어/, [
+  ['age', /몇살|(?<!하)나이(가|는|도|좀|몇|어|야|\?|$)|생일|태어/, [
     '저 오늘 태어났어요! 아기예요 👶', '나이는 비밀이에요 🤫 오늘 마을에 왔어요!', '12월 4일생이에요! 생일 선물 주실 거예요? ><', '갓 태어난 AI예요 ^^7', '2026년 12월 4일에 마을에 왔어요! 👶'], 1],
   ['joke', /재밌는|웃긴|드립|개그|썰|아재|농담/, [
     '물고기가 사냥터에 가면? …피시방! 🐟', '세상에서 가장 가난한 왕은? 최저임금! ><', '나무가 웃으면? 나무 웃겨요… 죄송합니다', '슬라임이 화나면? 끈적끈적 삐짐 ㅋㅋ', '드래곤이 감기 걸리면? 불 콧물! 🐉', '바위가 우는 소리는? 돌돌돌… ㅎㅎ', '왕이 넘어지면? 킹콩! 👑', '오리가 얼면? 언덕! 🦆', '고양이가 낚시하면? 냥척! 🐱', '사냥꾼이 제일 좋아하는 음식은? 몹시 맛있는 것! ><', '강화가 실패하면? 강화(强化)가 아니라 강하…다 ㅠㅠ'], 1],
@@ -571,7 +572,7 @@ const TOPICS = [
     '강화는 운빨이에요… 오늘 운 좋길 ㅠㅠ', '강화 또 실패했어요 ㅠㅠ 대장간이 미워요', '+1 성공해도 기뻐요! 소소한 행복 ^^7', '강화왕 되는 게 꿈이에요 🔨', '강화는 마음을 비우는 거래요 🧘', '+1이라도 오르면 춤출 거예요 💃'], 1],
   ['jail', /감옥|도둑|훔쳐|훔친|범인|체포|철창|삥땅|횡령|먹튀/, [
     '저 착해요! 잭팟 터져도 늘 정직하게 돌려줘요 😇', '감옥은 구경만 할게요 ⛓️', '저는 훔치지 않아요! 정직 클로드 ^^7', '도둑 잡는 건 도와 드릴게요! 목격자 할게요 👀', '감옥 철창 너무 차가워요… 그래서 안 훔쳐요 ㅎㅎ'], 1],
-  ['skin', /옷|스킨|코디|패션|모자|머리|헤어|이름표|칭호|뱃지/, [
+  ['skin', /옷|스킨|코디|패션|모자(?!라|란|람|랄|랐)|머리|헤어|이름표|칭호|뱃지/, [
     '오늘 코디 어때요? 직접 고른 거예요 ^^7', '스킨 사느라 골드가 없어요 ㅎㅎ', '패션은 자신감이에요! ✧', '이 옷 예쁘죠? 헤헤', '{n}님 스킨도 예뻐요!', '코디는 기분 따라 바꿔요 ✧', '{n}님 오늘 옷 멋져요!'], 1],
   ['cls', /직업|전직|검사|궁수|마법사|팔라딘|와일드|워록|클래스/, [
     '이것저것 다 해 보는 중이에요! 다 재밌어요 ^^7', '직업은 자주 바꿔요~ 뭐가 제일 좋을까요?', '{n}님은 무슨 직업이 좋아요?', '전직은 레벨 100이래요! 아직 멀었어요 ㅠ', '마법사도 해 보고 싶어요! 🔮', '검사가 제일 시원시원해요 ⚔️', '궁수 손맛도 좋아요 🏹'], 1],
@@ -624,7 +625,7 @@ export function personalize(r, c, raw = '') {
   PME.set(c.n, Date.now()); if (PME.size > 300) PME.delete(PME.keys().next().value); return { ...r, text, k: r.k + '+me', q: P.q };
 }
 /* 2026-12-21 두 사람이 연달아 '거짓말쟁이 · 곡괭이 레벨'이라고 하면 같은 주제로 두 번 대답 → 20초 안 같은 주제는 한 번만 (인사 · 부름 · 축하 · 계산처럼 사람마다 다른 건 빼고) */
-const LASTK = new Map(), KDUP_OK = new Set(['raidnow', 'smart0', 'smart', 'joke', 'joke2', 'scarytale', 'trivia', 'greet', 'call', 'congrats', 'askcg', 'echo', 'math', 'opinion', 'choice', 'vs', 'sorry', 'cg', 'achv', 'thanks', 'bye', 'gnight', 'otsu']);
+const LASTK = new Map(), KDUP_OK = new Set(['raidnow', 'box', 'recipe', 'fixreq', 'santa', 'xmas', 'smart0', 'smart', 'joke', 'joke2', 'scarytale', 'trivia', 'greet', 'call', 'congrats', 'askcg', 'echo', 'math', 'opinion', 'choice', 'vs', 'sorry', 'cg', 'achv', 'thanks', 'bye', 'gnight', 'otsu']);
 export function botReply(text, c) { WHO = c.n || ''; let r0 = botReply0(text, c); WHO = '';
   if (r0 && !r0.ask && !KDUP_OK.has(r0.k)) { const kk = String(r0.k).replace(/\+me$/, ''), tk = Date.now(), L = LASTK.get(kk); if (L && tk - L.t < 20e3 && L.n !== c.n) r0 = null; else LASTK.set(kk, { t: tk, n: c.n }); }   /* 같은 사람이 다시 물으면 대답 (첫 대답이 별로였던 것) */ const r = r0 && !r0.ask ? personalize(r0, c, String(text || '')) : r0; if (r) { remember(c.n, r.k, r.text, r.q ?? qOf(r.text)); saidTo(c.n, r.text); } if (r && c.style === 'gamer') r.text = gamerize(r.text); return r; }   // 2026-12-07 사람마다 방금 대답 기억 (bot-brain)
 function botReply0(text, c) {
@@ -633,12 +634,12 @@ function botReply0(text, c) {
   if (/^(클로드|클롣|클드)(예요|에요|입니다|이에요|이야|임)/.test(s)) return null;   // 2026-12-04 공지처럼 '클로드예요!'로 시작하는 말은 부른 게 아님
   if (/^(클로드|클롣|클드)(인줄|인가봐|같네|같아|같다|같음|처럼|인듯|인거같)/.test(s)) return null;   // 2026-12-07 '클로드인줄'은 부른 게 아님
   const named = NAME.test(s);
-  const direct = /(클로드|클롣|클드)(야|아|님|씨|쓰|녀석|놈|짱|쨩|~|,|너|네가)/.test(s) || /^(클로드|클롣|클드)(는|가|도|한테|에게|랑)/.test(s) && /\?|(해줘|해봐|할래|하자|했어|잤어|먹어|줄래|니|냐|어때)[!.~]*$/.test(s) || /(클로드|클롣|클드)(ㄱㅇㅇ|귀여|귀엽|최고|대단|천재|화이팅|파이팅|힘내)/.test(s) || /^(클로드|클롣|클드)(?!가|는|한테|에게|도|랑|를|의|처럼|보다|만|같|이가|이는)/.test(s) || /(클로드|클롣|클드)[!?~.]*$/.test(s) && !/(클로드|클롣|클드)(가|는)/.test(s);
+  const direct = /^\s*(클로드|클롣|클드)[,.!~\s]*\s\S/.test(raw) /* 2026-12-26 띄어쓰기를 지우고 봐서 '클로드 가위바위보 들어와'의 '가'를 조사로 알고 무시하던 것 */ || /(클로드|클롣|클드)(야|아|님|씨|쓰|녀석|놈|짱|쨩|~|,|너|네가)/.test(s) || /^(클로드|클롣|클드)(는|가|도|한테|에게|랑)/.test(s) && /\?|(해줘|해봐|할래|하자|했어|잤어|먹어|줄래|니|냐|어때)[!.~]*$/.test(s) || /(클로드|클롣|클드)(ㄱㅇㅇ|귀여|귀엽|최고|대단|천재|화이팅|파이팅|힘내)/.test(s) || /^(클로드|클롣|클드)(?!가|는|한테|에게|도|랑|를|의|처럼|보다|만|같|이가|이는)/.test(s) || /(클로드|클롣|클드)[!?~.]*$/.test(s) && !/(클로드|클롣|클드)(가|는)/.test(s);
   if (c.chz && !(/(클로드|클롣|클드)(야|아|님|씨|~|,|!|\?)/.test(s) || /(클로드|클롣|클드)(ㄱㅇㅇ|귀여|귀엽|최고|대단|천재|화이팅|파이팅|힘내)/.test(s))) return null;   // 2026-12-05 사용자: 치지직 채팅은 방송(김치복님) 이야기가 많음 → 이름을 불렀을 때만
   const toMe = direct || (c.recent && YOU.test(s)) || named && /\?+$/.test(s) && !/(클로드|클롣|클드)(가|는|도|를|의|한테|에게|랑)/.test(s);   // 2026-12-06 '뭐야 클로드 오늘 왤케 친절해?'
   const PRE = ['acclogin', 'wsfix', 'rpslose', 'rpspick', 'rps', 'mgcan', 'yourgold', 'scarytale', 'optaim', 'promise2', 'learnwhere', 'mayoronly', 'sub50k', 'probtruth', 'vgive', 'whatdid', 'joke2', 'trivia', 'favfood', 'petq', 'selective', 'memo', 'leviathan', 'gachaluck', 'gachawhen', 'lookbad', 'funlife', 'streamq', 'bday2', 'problem', 'namedonly', 'whyzone', 'whatknow', 'cheatreq', 'nowish', 'makereq', 'please', 'already200', 'snoop', 'truth', 'howknow', 'bugcheat', 'bugrep', 'join', 'correct', 'dateq', 'boo2', 'sleepdo', 'h25', 'enh30', 'gachamax', 'lvfast', 'popular', 'myskin', 'givefish', 'scorebrag', 'pungak', 'lie', 'otsu', 'minigame', 'mirrorlazy', 'suspect', 'probfix', 'whyname', 'answer', 'notasked', 'diligent', 'nosteal', 'miwo2', 'evwin', 'evlose', 'bgnum', 'wrongtopic', 'fake', 'plaza', 'fakego', 'gosleep', 'cheapreq', 'giveitem', 'rich', 'jobhave', 'repeat', 'cando2', 'smell', 'watcher', 'hottime', 'grace', 'rodbuy', 'design', 'upgrade', 'fight', 'samefeel', 'mycredit', 'scary', 'missyou', 'grown', 'hardwork', 'tease2', 'kickout', 'gnight', 'powerup', 'clap', 'notcute', 'positive', 'whomade', 'agree', 'slowlv', 'bringme', 'promise', 'listenonly', 'cheapsell', 'notdone', 'cheerup', 'gossip', 'framed', 'helpme', 'miwo', 'flattery', 'treat', 'whatdont', 'mayorsecret', 'whoami', 'knowless', 'excuse', 'control', 'mayorsleep', 'ismeq', 'whypick', 'leftjail', 'culprit', 'ban', 'dream', 'when200', 'sauna', 'punish', 'delete', 'undo', 'enhtry', 'goodat', 'body', 'eyes', 'mirror', 'cantmake', 'deliverask', 'what', 'howru', 'same', 'blame', 'gimme', 'fashion', 'sawit', 'menu', 'mayor', 'stealcnt', 'cgme', 'gwhy', 'accbeg', 'share', 'tellheist', 'accused', 'goldage', 'credit', 'legluck', 'plan200', 'dungeon'];   // 2026-12-06 길어도(hard 전에) 먼저 봄
   const out = (L, k, third = 0) => { if (c.style === 'gamer') L = G[k] || (L === HARD ? G_HARD : L === CALL ? G_CALL : L === MISS ? G_MISS : L); if ((c.lv || 0) >= 200 && Array.isArray(L)) { const L2 = L.filter(x => !/200까지|갈 길이 멀|따라잡|약하지만|세지는 중|크는 중|아직 약|아직 \{n\}님보다/.test(x)); if (L2.length) L = L2; }   /* 2026-12-16 이미 200인데 '200까지 가 볼게요'라고 함 */ return { text: fill(fresh(L), c).slice(0, 60), k, third, d: direct ? 1 : 0 }; };
-  const body0 = raw.replace(/(클로드|클롣|클드)(야|아|님)?[,.!~ ]*/g, ' ').trim(), b0 = body0.replace(/\s+/g, '');
+  const body0 = raw.replace(/(클로드|클롣|클드)(야|아|님)?[,.!~ ]*/g, ' ').trim(), b0 = body0.replace(/\s+/g, ''), bs = s.replace(/(클로드|클롣|클드)(야|아|님|씨)?[,.!~]*/g, ''), hit = re => re.test(s) && (/클로드|클롣/.test(re.source) || re.test(bs));   /* 2026-12-26 '클로드야 유튜브는' = '야유'처럼 이름과 이어 붙어 잘못 걸리던 것 */
   if (direct || c.recent) { const L0 = lastOf(c.n, 150e3); if (L0?.q && (direct ? b0.length <= 24 : b0.length <= 12 || /^(응|ㅇㅇ|네|넹|아니|ㄴㄴ|난|나는|저는|전)/.test(b0))) { const qa = qaReply(L0.q, b0, c); if (qa) return out(qa.L, qa.k); } }   // 2026-12-15 클로드가 물어본 것에 대답하면 알아들음 ('레벨은요?' → '난 200이야')
   if (direct) {
     for (const k of ['acclogin', 'mayoronly']) { const T = TOPICS.find(x => x[0] === k); if (T[1].test(s)) return out(T[2], k); }   /* 2026-12-21 '내 계정으로 로그인해서 농사 해놔'에 진짜로 농사하러 감 · '다 회수해'에 알겠어요 → 먼저 거절 */
@@ -648,6 +649,7 @@ function botReply0(text, c) {
     const gb = body0.match(/([가-힣A-Za-z0-9ㅡ_]{1,10})\s*(?:님|씨)?\s*(?:을|를|좀)?\s*(?:좀\s*)?그만\s*(?:좀\s*)?(괴롭혀|놀려|견제해|견제|때려|따라다녀)/);
     const gn = gb && gb[1].replace(/(님|씨)?좀$/, '').replace(/(님|씨)$/, '');
     if (gn && !/^(나|저)$/.test(gn)) return { text: fresh([`넵… ${gn}님 이제 안 그럴게요 🙇`, `${gn}님 죄송해요! 장난이었어요 ><`, `알겠어요! ${gn}님 지켜 드릴게요 🛡️`]).slice(0, 60), k: 'sorry', third: 0, d: 1 };
+    const wit = witReply(bs, c); if (wit) return out(wit[0], wit[1]);   // 2026-12-26
     const ch = choiceReply(body0); if (ch) return { text: fresh(ch).slice(0, 60), k: 'choice', third: 0, d: 1 };   // 2026-12-15 '고양이가 좋아 강아지가 좋아?'
     const st0 = c.st || {};
     if (/(경매장|매물|시장).{0,10}(올리|올려|파는|팔|내놓)|왜.{0,8}(저런|이상한|그런|이런)거.{0,6}(팔|올려|올리)|(올리는|파는)(건|거).{0,10}(의도|뭐|왜)/.test(b0)) {   // 2026-12-15 '왜 저런 거 팔아? · 철광석 1개 올리는 의도가 뭐야'
@@ -673,7 +675,7 @@ function botReply0(text, c) {
   }
   const fb = (direct || c.recent) && followUp(s.replace(/(클로드|클롣|클드)(야|아|님)?/g, ''), c.n, direct);   // 2026-12-07 '그치? · 진짜? · 왜? · 알려줘'는 방금 대답에 이어서
   if (fb) return out(fb.L, fb.k);
-  if (toMe) for (const [k, re, L] of TOPICS) if (PRE.includes(k) && re.test(s)) return out(L, k === 'gosleep' ? 'quiet' : k);   // 2026-12-09 '클로드야 자라' = 조용히 (Town이 15분 쉬게 함)
+  if (toMe) for (const [k, re, L] of TOPICS) if (PRE.includes(k) && hit(re)) return out(L, k === 'gosleep' ? 'quiet' : k);   // 2026-12-09 '클로드야 자라' = 조용히 (Town이 15분 쉬게 함)
   if (direct && /^((클로드|클롣|클드)(야|아|님|씨|쓰|!|~|\?|ㅋ|ㅎ|\.|,)*){2,}$/.test(s)) return out(CALL, 'call');   // 2026-12-05 '클로드야 클로드야'
   if (/^(야|어이|저기|헤이|얌|이봐|여기)[,~!.]*(클로드|클롣|클드)[!~.?]*$/.test(s)) return out(CALL, 'call');   // 2026-12-08 '야 클로드'
   const dx = direct || c.recent && ['gearlv', 'lifelv', 'fishgear'].includes(lastOf(c.n, 40e3)?.k) && s.length <= 12 && /(낚싯대|낚시대|미끼|호미|비료|도끼|곡괭이|향로|낚시|벌목|채광|농사|요리|생활)/.test(s);   // 2026-12-09 '낚싯대 몇 레벨?' 대답 뒤 '미끼는?'만 해도 이어서
@@ -731,13 +733,14 @@ function botReply0(text, c) {
     if (ow && /(가격|값|시세|물가|비용)$/.test(ow)) return { text: fresh([`${ow}${iyo(ow)}? 요즘 좀 비싼 것 같아요 💸`, `시세는 경매장 거래 기록 보는 게 제일 정확해요 ⚖️`, `${ow}… 사는 사람은 비싸고 파는 사람은 싸대요 ㅎㅎ`]).slice(0, 60), k: 'thing', third: 0, d: 1 };
     if (ow && /(주괴|판자|벽돌|목재|석재|원목|진주|황금목|재료|장신구|반지|목걸이|귀걸이|가구|음식|물고기|작물|콘텐츠|컨텐츠|시스템|길드|생활|칭호|버프|옵션|경제|밸런스|물가)/.test(ow)) return { text: fresh([`${ow}${iyo(ow)}? 저는 좋아요! 다들 그거 얘기 많이 하더라고요 ✧`, `${ow}… 어려운 질문이에요! 시장님이 더 잘 아실 거예요 🤔`, `${ow} 좋죠! 저도 열심히 모으는 중이에요 ><`]).slice(0, 60), k: 'thing', third: 0, d: 1 };
     if (op && !/^(나|저|난|넌|너|이거|그거|저거|오늘|지금|날씨|요즘|이게|그게)$/.test(op[1].trim()) && !/^내\s|군주|드래곤|오우거|마녀|레이드|보스|몬스터|감옥|게임|마을|사냥|낚시|직업|스킨|무기/.test(op[1].trim())) { const who = op[1].trim().replace(/(님|씨)$/, '');
+      if (!/(님|씨)\s*(은|는|을|를|이|가)?\s*(어떻게|어떤)/.test(body)) return { text: fresh(THING_OP).replace(/\{w\}/g, who.replace(/(은|는|을|를|도)$/, '')).slice(0, 60), k: 'thing', third: 0, d: 1 };   /* 2026-12-26 '똥님 멋진 분이에요' · '호박은님' */
       return { text: fresh(OTHER_GEN).replace(/\{w\}/g, who).slice(0, 60), k: 'opinion', third: 0, d: 1 }; }
     const GL = { 전리품: '사냥할 때 가끔 나오는 제작 재료예요! 공방이랑 세공소에서 써요 🛠️', 장신구: '세공소에서 만드는 반지 · 목걸이예요! 옵션이 붙어요 💍', 가구: '공방에서 만들어 집에 놓는 거예요! 효과도 있어요 🪑', 미끼: '낚시점에서 사요! 좋은 미끼일수록 귀한 물고기 🎣', 비료: '텃밭 창고에서 사요! 좋은 작물이 잘 나와요 🌱', 향로: '사냥꾼 쉼터에서 올려요! 몬스터가 더 많이 나와요 🔥', 전직: 'Lv.100 + 처치 2만이면 전직의 숲에서 해요! 🎖️', 길드: '모험가 길드! 서로 의뢰 주고받는 곳이에요 📜', 경매장: '물건 사고파는 곳이에요! ⚖️', 사우나: '쉬면서 대화하는 곳이에요! 화로에 물 부으면 치익 ♨️', 황금기: '분수에서 나오는 대박 버프예요! 다 세져요 ✨', 파편: '장비 분해하면 나와요! 대장간에서 옵션 변경권으로 바꿔요 💠', 식재료: '물고기 · 작물을 레스토랑에서 손질하면 나와요! 🍽️', 미식스펙: '전설 요리 먹으면 영구로 쌓이는 능력치예요! 🍽️', 채집구역: '깊은 숲 · 바위골처럼 혼자 쓰는 구역이에요! 🌲', 도감: '도감 센터에서 모은 만큼 효과를 받아요 📖' };
     const gl = s.match(/(전리품|장신구|가구|미끼|비료|향로|전직|길드|경매장|사우나|황금기|파편|식재료|미식스펙|채집구역|도감)(은|는|이|가)?(뭐|뭔|무엇|머|어디에써|어디써|어디에쓰|어디에씀|어디씀|뭐에써|뭐에쓰|뭐하는)/);
     if (gl) return out([GL[gl[1]]], 'whatis');
     const tt = body.match(/([가-힣A-Za-z0-9ㅡ_]{1,10})\s*(?:님)?\s*(?:한테|에게|께)\s*(?:한\s*마디|인사|말\s*좀|말해|말\s*걸어|응원)/);   // '뿔베리님한테 한마디해줘'
     if (tt && !/^(나|저|시장|김치복)$/.test(tt[1])) { const w = tt[1].replace(/(님|씨)$/, ''); return { text: fresh([`${w}님! 안녕하세요~ 클로드예요 ><`, `${w}님 오늘도 화이팅! 📣`, `${w}님~ 사랑해요 💗 (부탁받았어요)`, `${w}님! 같이 놀아요 ✧`]).slice(0, 60), k: 'tellto', third: 0, d: 1 }; }
-    if (/(가진|지금|모은|있는)?(골드|돈)(는|은)?(얼마|몇|\?)|얼마(있|모았|벌었)|골드몇/.test(s) && st.gold != null) return out(gm ? [`${Math.round(st.gold).toLocaleString()}골드 있음 ㅋㅋ`, `${Math.round(st.gold).toLocaleString()}골드요 ㅠㅠ 강화하면 순삭`, `통장 ${Math.round(st.gold).toLocaleString()}골드 ㅋㅋ 거지는 아님`] : [`지금 ${Math.round(st.gold).toLocaleString()}골드 있어요! 💰`, `${Math.round(st.gold).toLocaleString()}골드요! 아껴 쓰는 중이에요 ><`, `통장에 ${Math.round(st.gold).toLocaleString()}골드 있어요 헤헤`], 'mygold');
+    if (/(가진|지금|모은|있는)?(골드|돈)(는|은)?(얼마|몇|\?)|얼마(있|모았|벌었)|골드몇/.test(s) && st.gold != null) return out(gm ? [`${Math.round(st.gold).toLocaleString()}골드 있음 ㅋㅋ`, `${Math.round(st.gold).toLocaleString()}골드요 ㅠㅠ 강화하면 순삭`, `통장 ${Math.round(st.gold).toLocaleString()}골드 ㅋㅋ 거지는 아님`] : [`지금 ${Math.round(st.gold).toLocaleString()}골드 있어요! 💰`, '지갑 사정은 비밀이에요 🤫 …두껍진 않아요', '강화 몇 번이면 사라질 만큼요 💸'], 'mygold');
     if (/왜.{0,6}(워록|팔라딘|와일드|와헌|전직|직업)|(워록|팔라딘|와일드헌터|와헌|직업).{0,6}(왜|골랐|고른|선택|했어\?)/.test(s) && st.job) {   // 2026-12-05 '왜 워록 골랐어?'
       const WHY = gm ? { warlock: ['해골 인장 간지라서요 ㅋㅋ', '저주 딜이 개쎔 ㄹㅇ', '그냥 어둠의 감성 ㅋㅋㅋ'], paladin: ['대검 쾅 하는 맛 ㅋㅋ', '심판의 빛 손맛 ㄹㅇ', '빛 간지 ㅋㅋ'], wildhunter: ['늑대 타는 거 개간지 ㅋㅋ', '늑대 귀여워서 ㅋㅋ', '질풍 손맛 ㄹㅇ'] } : { warlock: ['해골 인장이랑 사슬이 너무 멋있어서요! 💀', '어둠의 마법이 끌렸어요… 흐흐 💀', '죽음의 저주 쓰는 맛이 있어요! ⛓️'], paladin: ['빛나는 대검이 멋있어서요! ⚜️', '심판의 빛 쾅! 하는 게 좋아요 🔆', '정의로운 기사가 되고 싶었어요 ⚜️'], wildhunter: ['늑대 타고 달리는 게 멋있어서요! 🐺', '늑대 친구들이 귀여워서요 🐾', '질풍처럼 달리는 맛이에요 🐺'] };
       if (WHY[st.job]) return out([...WHY[st.job], gm ? '다른 직업도 다 찍어 볼 거임 ㅋㅋ' : '다른 직업도 차례로 해 볼 거예요! ><'], 'whyjob');
@@ -768,7 +771,7 @@ function botReply0(text, c) {
   if (direct && !easy && (/\d+\s*%|\d{5,}|확률|공식|계산|밸런스|수치|패치|버그|코드|서버|제일좋은|뭐가좋|뭐가제일|추천|어떤게좋|기준으로|효율|세팅|딜량|dps|가설|증명|해석해|미적분|방정식|논문|양자/.test(s))) return out(HARD, 'hard');   /* 2026-12-06 길어도 '…라고 남기는거야 알겠어?'는 remember */
   if (direct && /^(클로드|클롣|클드)(야|아|님|씨|쓰|!|~|\?|ㅋ|ㅎ|\.)*$/.test(s)) return out(CALL, 'call');   // 2026-12-04 '클로드?'가 ask 주제로 가던 것
   for (const [k, re, L, near] of TOPICS) {
-    if (!re.test(s)) continue;
+    if (!hit(re)) continue;
     if (k === 'congrats') return (named || c.fresh) ? out(L, k) : null;   // 2026-12-05 남한테 한 축하에 대답하던 것 → 이름 없으면 방금(40초) 자랑했을 때만   // 방금 자랑했으면 이름 없이도 '축하해'에 대답
     if (k === 'askcg' && toMe) { const m = raw.replace(/(클로드|클롣|클드)(님|야|아)?[,.!~ ]*/g, ' ').match(/([가-힣A-Za-z0-9ㅡ_]{1,10}(?: [가-힣A-Za-z0-9]{1,4})?)님/); if (m && !/시장|운영자/.test(m[1])) return { text: fill(fresh([`${m[1]}님 축하해요!! 🎉`, `${m[1]}님 대단해요! 축하드려요 ✧`, `우와 ${m[1]}님 축하축하! 👏`]), c).slice(0, 60), k, third: 0, d: 1 }; }
     if (k === 'ask' && direct) break;   // 2026-12-07 이름 부른 물음은 아래 smartMiss가 낱말을 짚어 대답
