@@ -3289,7 +3289,7 @@ async function admin(p, m, req, env, user, url) {
       DB.prepare('SELECT COUNT(DISTINCT user_id) AS n FROM flags WHERE ok_until < ?').bind(t),
       DB.prepare('SELECT COUNT(*) AS n FROM errlog WHERE last_at > ?').bind(t - DAY)]);
     const rk = await DB.prepare("SELECT COUNT(*) AS n FROM risk_cases WHERE status = 'open' AND lk > 0").first().catch(() => ({ n: 0 }));
-    return json({ macro: await macroCount(env), risk: rk?.n || 0, users: users.results[0].n, signups: sign.results[0].n, active: act.results[0].n, reports: rep.results[0].n, flags: fl.results[0].n, errs: er.results[0].n, maint: await maintGet(env, true), heist: await heistOnGet(env, true), winter: await winterGet(env, true) });
+    return json({ npop: await DB.prepare("SELECT v FROM settings WHERE k = 'ntc_pop'").first().then(r => (r ? JSON.parse(r.v) : null)).catch(() => null), macro: await macroCount(env), risk: rk?.n || 0, users: users.results[0].n, signups: sign.results[0].n, active: act.results[0].n, reports: rep.results[0].n, flags: fl.results[0].n, errs: er.results[0].n, maint: await maintGet(env, true), heist: await heistOnGet(env, true), winter: await winterGet(env, true) });
   }
   if (m === 'GET' && p === '/api/admin/device') {   // 2026-12-08 사용자: PC · 휴대폰 비율 (동시 접속 = ccu 5분마다 · 이용 시간 = life.cnt.tp/tm · 하루 합 = econ_day 차이)
     const [cc, pp, ed] = await DB.batch([
@@ -3360,6 +3360,11 @@ async function admin(p, m, req, env, user, url) {
   if (m === 'POST' && p === '/api/admin/heist') {   // 2026-11-26 분수 도둑 사건 켜기/끄기
     const on = !!body.on; await DB.prepare("INSERT OR REPLACE INTO settings (k, v) VALUES ('heist_on', ?)").bind(JSON.stringify({ on, at: now() })).run(); HEIST_MEM = { at: Date.now(), on };
     await done('heist', on ? '켬' : '끔'); return json({ ok: true, on });
+  }
+  if (m === 'POST' && p === '/api/admin/ntcpop') {   // 2026-12-26 사용자: 공지사항을 팝업으로 띄우기/그만 띄우기 (켤 때마다 at이 새로 → 모두에게 다시 한 번)
+    const nid = Math.floor(+body.nid || 0), v = body.on && nid > 0 ? { id: nid, at: t } : { id: 0, at: 0 }; await DB.prepare("INSERT OR REPLACE INTO settings (k, v) VALUES ('ntc_pop', ?)").bind(JSON.stringify(v)).run();
+    try { await toRooms(env, { act: 'npop', ...v }); } catch {}
+    await done('ntcpop', v.at ? `공지 ${nid} 켬` : '끔'); return json({ ok: true, npop: v });
   }
   if (m === 'POST' && p === '/api/admin/winter') {   // 2026-12-22 ❄️ 겨울 테마 켜기/끄기
     const on = !!body.on; await DB.prepare("INSERT OR REPLACE INTO settings (k, v) VALUES ('winter', ?)").bind(JSON.stringify({ on, at: now() })).run(); WINTER_MEM = { at: Date.now(), on };

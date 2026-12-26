@@ -2829,6 +2829,7 @@ body.saunaing #raidBox .rb-bar, body.saunaing #raidMin { display: none !importan
 .updl > li.upx .updh { padding: 2px 2px 8px; } .updl > li.upx .updh b { color: #ffe9a8; } .updl > li.upx .updh span { color: #fff; } .updl > li.upx .updh small { color: rgba(255,255,255,.85); }
 .upx-in { background: #fffdf8; border-radius: 12px; padding: 6px 12px 10px; } .upx-in .updc { color: #b3262e; margin: 12px 0 3px; } .upx-in .updc:nth-of-type(even) { color: #1f7a4d; }
 .ntcl { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; } .ntcl > li { padding: 14px 14px 16px; border: 1.5px solid var(--line); border-radius: 14px; background: #fff; } .ntcl > li.imp { border-color: #d9534f; background: #fffafa; }
+.ntcp { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 10px; max-height: min(78vh, 78dvh); } .ntcp h3 { margin: 0; } .ntcp .ntcl { overflow-y: auto; margin-right: -10px; padding-right: 10px; overscroll-behavior: contain; } .ntcp .btn { width: 100%; }
 .ntc-h { display: flex; align-items: center; gap: 8px; } .ntc-h i { font-style: normal; font-size: 12px; font-weight: 800; color: #fff; background: #cf3b36; border-radius: 6px; padding: 2px 7px; } .ntc-h small { color: var(--ink-soft); } .ntcl h4 { margin: 7px 0 8px; font-size: calc(18px * var(--fs, 1)); line-height: 1.35; word-break: keep-all; } .ntcl p { margin: 0 0 9px; line-height: 1.6; word-break: keep-all; font-size: calc(14.5px * var(--fs, 1)); } .ntcl p:last-child { margin-bottom: 0; }
 .ntcl h5 { margin: 13px 0 5px; font-size: calc(14.5px * var(--fs, 1)); color: #b3261e; } .ntcl ul { margin: 0 0 12px; padding: 9px 12px 9px 27px; border-radius: 10px; background: rgba(31,42,58,.05); display: grid; gap: 5px; line-height: 1.5; word-break: keep-all; font-size: calc(14px * var(--fs, 1)); }
 /* 2026-12-26 관리자 매크로 감시 */ .mac-g { display: grid; grid-template-columns: 34px repeat(24, minmax(0, 1fr)); gap: 2px; align-items: center; font-size: 10.5px; color: var(--ink-soft); } .mac-g i { height: 15px; border-radius: 3px; background: #eef0f4; } .mac-g span { white-space: nowrap; overflow: visible; } .mac-l { display: grid; gap: 6px; font-size: calc(12.5px * var(--fs, 1)); } .mac-l > div { border-top: 1px solid var(--line); padding-top: 6px; line-height: 1.5; } .mac-l b.bad { color: #b3261e; } .mac-tr { display: block; width: 100%; height: 44px; margin-top: 4px; background: #f5f7fa; border-radius: 6px; }
@@ -27641,7 +27642,7 @@ function hallSheet(b, keep) {
   let body = '', foot = '';
   if (tab === 'village') { body = `<div class="newsb hx">${villageView()}</div>`; vrLoad(S.vk === 'all' ? 'all' : 'cur'); }
   else if (tab === 'news') body = `<div class="newsb hx">${newsView()}</div>`;
-  else if (tab === 'notice') body = `<ol class="ntcl">${NOTICES.map(n => `<li${n.imp ? ' class="imp"' : ''}><div class="ntc-h">${n.imp ? '<i>중요</i>' : ''}<small>${n.d}</small></div><h4>${esc(n.t)}</h4>${n.b.map(x => Array.isArray(x) ? `<h5>${esc(x[0])}</h5><ul>${x[1].map(y => `<li>${esc(y)}</li>`).join('')}</ul>` : `<p>${esc(x)}</p>`).join('')}</li>`).join('')}</ol>`;   // 2026-12-26 공지사항 (game-notices.js)
+  else if (tab === 'notice') body = `<ol class="ntcl">${NOTICES.map(ntcLi).join('')}</ol>`;   // 2026-12-26 공지사항 (game-notices.js)
   else if (tab === 'upd') body = `${updPg()}<ol class="updl">${UPDATES.slice(((S.updP || 1) - 1) * UPD_N, (S.updP || 1) * UPD_N).map(u => `<li${u.theme === 'xmas' ? ' class="upx"' : ''}><div class="updh"><b>#${u.n}</b><span>${esc(u.t)}</span><small>${u.d}</small><button class="mini upd-cp" data-x="updcopy:${u.n}">📋 복사</button></div>${u.theme ? '<div class="upx-in">' : ''}${u.g ? u.g.map(([c, L]) => `<p class="updc">${esc(c)}</p><ul>${L.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`).join('') : `<ul>${u.l.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`}${u.theme ? '</div>' : ''}</li>`).join('')}</ol>${updPg()}`;   // 2026-11-21 업데이트 노트 (game-updates.js)
   else if (tab === 'town') {
     const list = [...HOUSES].sort((a, c) => (c.id === me.uid) - (a.id === me.uid) || a.nick.localeCompare(c.nick));
@@ -28060,9 +28061,10 @@ function onNet(m) {
   if (m.t === 'legend' && (m.k === 'fish' || m.k === 'crop')) { LEG[m.k] = m.v;   // 2026-11-28 사용자: 전설 물고기 · 작물을 얻으면 마을 채팅에 그 그림(뱃지)과 함께
     const v = m.v || {}, F = m.k === 'fish' ? FISH_BY[v.id] : CROP_BY[v.id];
     if (F && v.nick && (F.base || 0) >= LEG_ALERT[m.k]) addChat({ sys: true, chat: true, other: true, cls: 'legend', html: `${m.k === 'fish' ? fishPic(F) : cropPic(F)}<span>🎉 <b>${esc(v.nick)}</b>님이 전설 ${m.k === 'fish' ? '물고기' : '작물'} <b>${esc(F.n)} ${m.k === 'fish' ? fmtCm(v.len) : cropW(v.g)}</b>${m.k === 'fish' ? '를 낚았어요!' : '를 수확했어요!'}</span>` }); }   // 2026-11-21 새 전설 물고기·작물 → 전광판
+  if (m.t === 'npop') { NTP.x = 0; ntcPopSet(m); }   // 2026-12-26 공지사항 팝업
   if (m.t === 'winter') winterSet(m.on);   // 2026-12-22 ❄️ 겨울 테마
   if (m.t === 'hi') {
-    if (m.winter !== undefined) winterSet(m.winter);
+    if (m.winter !== undefined) winterSet(m.winter); ntcPopSet(m.npop);
     legendLoad(); setPin(m.pin?.text);
     if (NET.take) { NET.take = false; api('/api/me').then(j => { took(j); me.path = []; me.moving = false; cam = { x: me.x, y: me.y }; }).catch(() => {}); }   // 다른 기기에서 하던 걸 이어받음
     Object.assign(NET, { ready: true, me: m.id, ch: m.ch, full: 0, okAt: Date.now() });   // tries는 30초 넘게 붙어 있어야 0으로 (netRetry)
@@ -28537,6 +28539,7 @@ const ADM_VIEW = {
             ${DEVB() ? '<div class="aop-row end"><button class="mini" data-x="raidend">🛑 진행 중인 레이드 끝내기</button></div>' : ''}</div></section>
         <section class="aop-sec"><h4 class="aop-h">🎉 이벤트 켜기 · 끄기</h4>
           <div class="aop-card aop-list">
+            <div class="aop-row"><span class="aop-t">📢 공지사항 팝업 ${itip(`가장 위 공지를 모두에게 팝업으로 띄워요.\n\n「${NOTICES[0].t}」\n\n접속 중이면 바로, 아니면 접속할 때 떠요. 확인을 누른 사람에게는 다시 안 떠요. 껐다 켜면 모두에게 한 번 더 떠요.`)}</span><button class="aop-tg${ADM.ov?.npop?.at ? ' on' : ''}" data-x="npop">${ADM.ov?.npop?.at ? '켜짐' : '꺼짐'}</button></div>
             <div class="aop-row"><span class="aop-t">❄️ 겨울 테마 ${itip('마을에 눈이 내리고 풀밭 · 건물에 눈이 쌓여요. 분수 자리에는 트리. 켜고 끄면 접속한 사람 모두 새로 고침 없이 바로 바뀌어요.')}</span><button class="aop-tg${ADM.ov?.winter ? ' on' : ''}" data-x="winter">${ADM.ov?.winter ? '켜짐' : '꺼짐'}</button></div>
             <div class="aop-row"><span class="aop-t">📺 방송 보너스 ${itip('켜는 동안 마을 모두 경험치 · 골드 2배. 방송 연결이 안 될 때나 이벤트용.')}</span><span class="aop-btns"><button class="mini" data-x="live:60">1시간</button><button class="mini" data-x="live:180">3시간</button><button class="mini" data-x="live:0">끄기</button></span></div>
             <div class="aop-row"><span class="aop-t">🎖️ 전직 할인 ${JOB_SALE.pct}% ${itip('이미 해 본 직업으로 돌아갈 때 비용 할인. 켜고 끌 때 마을에 공지가 떠요.')}</span><button class="aop-tg${jobSaleOn() ? ' on' : ''}" data-x="jobsale">${jobSaleOn() ? '켜짐' : '꺼짐'}</button></div>
@@ -28557,6 +28560,7 @@ const ADM_VIEW = {
           const on = !ADM.ov?.heist; if (!(await ask(on ? '분수 잭팟이 도둑 사건으로 바뀌어요.' : '분수 잭팟이 예전처럼 바로 골드를 줘요. (진행 중인 사건은 그대로 끝까지 가요)', { title: on ? '💰 도둑 사건을 켤까요?' : '💰 도둑 사건을 끌까요?', ok: on ? '켜기' : '끄기' }))) return;
           const j = await api('/api/admin/heist', { on }); ADM.ov = { ...ADM.ov, heist: j.on }; toast(j.on ? '💰 도둑 사건을 켰어요' : '💰 도둑 사건을 껐어요'); return openAdmin('ops', true);
         }
+        if (x === 'npop') { const on = !ADM.ov?.npop?.at; if (on && !(await ask(`「${NOTICES[0].t}」\n\n접속한 모두에게 팝업으로 떠요.`, { title: '📢 공지를 팝업으로 띄울까요?', ok: '띄우기' }))) return; const j = await api('/api/admin/ntcpop', { on, nid: NOTICES[0].id }); ADM.ov = { ...ADM.ov, npop: j.npop }; toast(on ? '📢 공지 팝업을 띄웠어요' : '공지 팝업을 껐어요'); return openAdmin('ops', true); }   // 2026-12-26
         if (x === 'winter') { const on = !ADM.ov?.winter, j = await api('/api/admin/winter', { on }); ADM.ov = { ...ADM.ov, winter: j.on }; winterSet(j.on); toast(j.on ? '❄️ 겨울 테마를 켰어요' : '🌿 겨울 테마를 껐어요'); return openAdmin('ops', true); }   // 2026-12-22
         if (x === 'jobsale') {   // 2026-11-24 전직 할인 이벤트
           const on = !jobSaleOn();
@@ -29125,6 +29129,17 @@ const updKey = x => x.n + (x.v || 0) / 100;   // 2026-12-07 사용자: 날짜마
 const updNew = () => { const u = UPDATES.find(x => !x.quiet); return !!u && updSeen() < updKey(u); };   // 2026-12-12 사용자: quiet = 소식만 쓰고 팝업은 안 띄움
 // 2026-12-07 사용자 제보: 업데이트 팝업이 안 나옴 → 들어온 뒤 한 번만 봤는데, 그때 다른 창(자리 비움 결과 등)이 떠 있으면 그냥 넘어갔음 → 창이 닫힐 때까지 1초마다 다시 봄 (2분까지)
 let UPD_TRY = 0;
+const ntcLi = n => `<li${n.imp ? ' class="imp"' : ''}><div class="ntc-h">${n.imp ? '<i>중요</i>' : ''}<small>${n.d}</small></div><h4>${esc(n.t)}</h4>${n.b.map(x => Array.isArray(x) ? `<h5>${esc(x[0])}</h5><ul>${x[1].map(y => `<li>${esc(y)}</li>`).join('')}</ul>` : `<p>${esc(x)}</p>`).join('')}</li>`;
+// 2026-12-26 사용자: 공지사항 팝업 = 관리자 → 운영에서 켜면 접속 중인 사람은 바로, 나중에 온 사람은 접속할 때. '확인'을 누르면 다시 안 뜸 (cbt-ntc = 켠 시각), 다시 켜면 모두에게 한 번 더
+const NTP = { at: 0, id: 0, x: 0 };
+function ntcPopSet(v) { NTP.at = +v?.at || 0; NTP.id = +v?.id || 0; ntcPopTry(); }
+function ntcPopTry() {
+  if (!NTP.at || NTP.x === NTP.at || !me?.uid || RD || CLONE || SV.on || S.place || SURV.on || !modal.hidden || document.hidden || $('#app').hidden || document.getElementById('boot') || $('#termsGate')?.hidden === false || document.querySelector('.askbox, #ipGate:not([hidden]), #rwGate:not([hidden])')) return;
+  try { if (localStorage.getItem('cbt-ntc') === String(NTP.at)) { NTP.x = NTP.at; return; } } catch {}
+  const n = NOTICES.find(x => x.id === NTP.id); if (!n) return; NTP.x = NTP.at;
+  openModal(`<div class="ntcp"><h3>📢 공지사항</h3><ol class="ntcl">${ntcLi(n)}</ol><button class="btn main" id="ntcOk">확인했어요</button></div>`, el => { el.querySelector('#ntcOk').onclick = () => { try { localStorage.setItem('cbt-ntc', String(NTP.at)); } catch {} closeModal(); }; });
+}
+setInterval(ntcPopTry, 1500);
 function updPopTry() {
   clearInterval(UPD_TRY); const t0 = performance.now();
   UPD_TRY = setInterval(() => {
