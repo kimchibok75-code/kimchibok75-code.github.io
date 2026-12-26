@@ -4778,6 +4778,7 @@ body.buff-fold #stage .hud :is(#liveChip, #buffChip, #blessChip, #petChip, #sauC
 #panel .panel-body.v4 > .me { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; gap: 11px; align-items: center; justify-items: stretch; text-align: left; padding: 2px 0 0; }
 #panel .panel-body.v4 #meCanvas { display: block !important; width: 76px; height: 83px; border-radius: 13px; cursor: pointer; }
 #panel .v4-who { min-width: 0; display: grid; gap: 2px; }
+#panel .v4-lvr { display: flex; align-items: center; gap: 6px; min-width: 0; min-height: 20px; } #panel .v4-lvr .meTop { font-size: calc(11px * var(--fs)); line-height: 1.4; padding: 1px 7px; white-space: nowrap; }
 #panel .v4-who .lv { font-size: calc(12px * var(--fs)); color: #c94d43; font-weight: 850; }
 #panel .panel-body.v4 .me h2 { grid-column: auto; grid-row: auto; display: block; margin: 0; font-size: calc(21px * var(--fs)); font-weight: 900; letter-spacing: -.8px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
 #panel .panel-body.v4 .me .meTitleRow { grid-column: auto; grid-row: auto; display: flex; align-items: center; gap: 5px; justify-content: flex-start; flex-wrap: nowrap; min-width: 0; margin: 2px 0 0; }
@@ -5184,9 +5185,9 @@ body.buff-fold #stage .hud :is(#liveChip, #buffChip, #blessChip, #petChip, #sauC
       <div class="me">
         <canvas id="meCanvas" aria-label="내 캐릭터"></canvas>
         <div class="v4-who">
-          <span class="lv" id="meLv">Lv.1</span>
+          <div class="v4-lvr"><span class="lv" id="meLv">Lv.1</span><button type="button" class="toptag meTop" id="meTop" hidden title="눌러서 왕관 보기"></button></div>   <!-- 2026-12-26 사용자: 왕관이 긴 칭호에 가려짐 → Lv 옆으로 -->
           <h2><span id="meName">김복단</span></h2>
-          <div class="row meTitleRow"><canvas class="meBadge" id="meBadge" width="64" height="64" hidden title="뱃지"></canvas><button type="button" class="badge tbtn" id="meTitle" title="칭호 보기">🏷️ 새로 온 ›</button><button type="button" class="toptag meTop" id="meTop" hidden title="눌러서 왕관 보기"></button></div>
+          <div class="row meTitleRow"><canvas class="meBadge" id="meBadge" width="64" height="64" hidden title="뱃지"></canvas><button type="button" class="badge tbtn" id="meTitle" title="칭호 보기">🏷️ 새로 온 ›</button></div>
         </div>
         <button type="button" class="v4-gear" id="meGear" aria-label="캐릭터 설정" title="캐릭터 설정">⚙</button>
         <div class="v4-hide" hidden><button type="button" class="nkbtn" id="nickBtn" aria-label="닉네임 바꾸기">✏️</button><button type="button" class="meInfo" id="meInfo">📊 내 정보</button><p class="intro" id="meIntro"></p></div>
