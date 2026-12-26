@@ -18561,7 +18561,7 @@ function renderQuests() {
   questButton.setAttribute('aria-expanded', String(MQ && !!S.qOpen));
   if (MQ && S.qOpen) { const time = box.querySelector('[data-quest-time]'); if (time) time.textContent = lt; }
   const sig = JSON.stringify([on, NPC.blk, rows, avail, MQ ? null : lt, gHtml, guildHtml, MQ, MQ && S.qOpen]); if (sig === NPC.sig) return; NPC.sig = sig;
-  box.hidden = MQ ? !S.qOpen : !guildHtml && !gHtml && (!on || (!mine.length && !avail));
+  box.hidden = MQ ? !S.qOpen : !guildHtml && !gHtml && !mine.length;   // 2026-12-26 사용자: PC 임무창은 받은 임무가 있을 때만 (가이드 · 길드 의뢰는 그것만 보임)
   box.classList.toggle('mob', MQ);
   if (box.hidden) return;
   if (MQ) {
@@ -18573,7 +18573,7 @@ function renderQuests() {
         ${avail && mine.length < NPC_MAX ? `<p class="qhint">❗ 주민을 누르면 임무를 받아요 (${avail}명)</p>` : ''}` : ''}</div>`;
     iconize(box); return;
   }
-  if (!on) { box.innerHTML = guildHtml + gHtml; iconize(box); return; }
+  if (!mine.length) { box.innerHTML = guildHtml + gHtml; iconize(box); return; }
   box.innerHTML = guildHtml + gHtml + `<div class="qb-top"><b>📜 임무 ${mine.length}/${NPC_MAX}</b><span title="새 주민이 오면 받은 임무는 사라져요">⏳ ${lt}</span><button class="qbmin" type="button" aria-label="임무창 접기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button></div>
     ${rows.length ? `<ul>${rows.map(([ok, ic, n, sub, gi]) => `<li class="${ok ? 'ok' : ''}" data-go="${gi}"><span class="ic">${ic}</span><span><b>${esc(n)}</b><small>${esc(sub)}</small></span></li>`).join('')}</ul>` : ''}
     ${avail && mine.length < NPC_MAX ? `<p class="qhint">❗ 주민을 누르면 임무를 받아요 (${avail}명)</p>` : ''}`;
