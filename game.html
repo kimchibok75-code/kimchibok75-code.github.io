@@ -15967,7 +15967,7 @@ function pierceShot(p, D) {
   const ux = Math.cos(p.a), uy = Math.sin(p.a), list = [];
   for (const o of HT.mons) { if (o === m || o.dead || o.boss) continue; const dx = o.x - m.x, dy = o.y - m.y, along = dx * ux + dy * uy, d = Math.hypot(dx, dy); if (along > 0 && d < PIERCE.r * T && Math.abs(dx * uy - dy * ux) < T * 1.2) list.push([o, d]); }
   list.sort((a, b) => a[1] - b[1]);   // 2026-11-24 2단계: 뒤 가까운 순서로 두 마리 (첫째 PIERCE.k · 둘째 PIERCE.k2)
-  list.slice(0, 2).forEach(([o], i) => HT.shots.push({ k: 'arrow', x: m.x, y: m.y - 18 * m.d.s, m: o, h: { dmg: Math.max(1, Math.round(p.h.dmg * (i ? PIERCE.k2 : PIERCE.k))), kind: '', ...(p.h.rp && { rp: 1 }) }, sp: 620, t: 0, a: p.a, pierced: true, ...(p.rs && { rs: 1 }) }));   /* 2026-12-27 리미트 브레이크의 관통 화살은 안 그림 (한 번에 60개라 지저분했음), 피해는 그대로 */
+  list.slice(0, 2).forEach(([o], i) => HT.shots.push({ k: 'arrow', x: m.x, y: m.y - 18 * m.d.s, m: o, h: { dmg: Math.max(1, Math.round(p.h.dmg * (i ? PIERCE.k2 : PIERCE.k))), kind: '' }, sp: 620, t: 0, a: p.a, pierced: true }));
 }
 // 2026-11-24 마법사 마법 폭발: 맞은 몬스터 옆 하나에 SPLASH.k (서버 hunt.js는 D.pierce로 같은 몫)
 function magicSplash(p, D) {
@@ -15986,7 +15986,7 @@ function cleaveAround(m, dmg, D) {
 // 2026-11-25 사용자: 데미지 표기가 너무 정직함 → 보이는 숫자만 ±3% 안에서 조금씩 다르게 (실제 피해 · 처치 계산은 그대로)
 const dj = n => Math.max(1, Math.round(n * (.97 + Math.random() * .06)));
 function hitStop(s, force) { if (!HT) return; const t = performance.now(); if (!force && t < (HT.fzAt || 0)) return; HT.freeze = Math.max(HT.freeze || 0, s); HT.fzAt = t + 400; }
-const rpFloat = (m, h) => { const A = m.rpA ||= { n: 0, sum: 0, k: '' }; A.n++; A.sum += dj(h.dmg); if (h.kind === 'sp' || (h.kind === 'crit' && A.k !== 'sp')) A.k = h.kind; if (A.n < 5 && m.hp > 0) return; m.rpA = null; floatText(m.x + (Math.random() - .5) * 30, m.y - 44 * m.d.s - (m.stz || 0), `${A.sum}`, A.k === 'sp' ? '#d9b8ff' : A.k === 'crit' ? '#ffd166' : '#bdeeff', 15, .7); };   // 2026-12-27 사용자 "정신없다": 서른 발 숫자를 다섯 발씩 합쳐서
+const rpFloat = (m, h) => { const x = m.x + (Math.random() - .5) * 60, y = m.y - 34 * m.d.s - Math.random() * 26, n = dj(h.dmg); h.kind === 'sp' ? floatText(x, y, `필살! ${n}`, '#d9b8ff', 19, .9, true) : h.kind === 'crit' ? floatText(x, y, `치명 ${n}!`, '#ffd166', 18, .85, true) : floatText(x, y, `${n}`, '#bdeeff', 15, .75); };
 function applyHit(m, h, D, src) {
   if (m.dead || D.noWpn) return;   // 2026-11-25 무기가 없으면 공격 안 들어감
   const big = !!h.kind, cy = m.y - 18 * m.d.s, c = h.kind === 'sk' ? '#ffcf8a' : h.kind === 'sp' ? '#e2c6ff' : h.kind === 'crit' ? '#ffd166' : FXC[src];
@@ -16071,7 +16071,7 @@ function castSkill({ s, p }, tg, D) {
   HT.cd[s.id] = p.cd;
   const TJ = jobTint(), col = s.st ? '#ffb15a' : s.ym ? '#d2404c' : TJ === 'lite' ? '#ffe9a0' : TJ === 'purple' ? '#d2b4ff' : TJ === 'green' ? '#b8e88a' : TJ === 'sky' ? '#6cc6ff' : SK_COL[s.cls], cy = y => y - 22; vfxTint(TJ);   // 2026-11-23 팔라딘: 모든 스킬 이펙트 빛노란색
   if (s.job) return jobCast(s, p, D);   // 2026-11-23 전직 스킬 (절제된 연출, 아래)
-  p.limit ? floatText(me.x, me.y - 84, `${s.i} ${s.n}!`, col, 13, .7) : floatText(me.x, me.y - 80, `${s.i} ${s.n}!`, col, 17, 1.1, true); if (!s.ym && !(s.st && s.id !== 'm_fire')) fxRing(me.x, cy(me.y), col, 44, .45); me.swing = .22;
+  floatText(me.x, me.y - 80, `${s.i} ${s.n}!`, col, 17, 1.1, true); if (!s.ym && !(s.st && s.id !== 'm_fire')) fxRing(me.x, cy(me.y), col, 44, .45); me.swing = .22;
   if (s.st && s.id !== 'm_fire') return strFive(s, p, tg, D);   // 2026-12-27 스트랭스 기본 스킬 다섯은 새 연출
   if (p.up && (p.spin || p.spread || p.boom || p.limit)) return upCast(s, p, tg, D, col);   // 2026-11-24 전직 Lv.120 강화 스킬
   if (p.dash && tg && !tg.dead) {   // 돌진: 몬스터 바로 앞까지
@@ -16319,7 +16319,7 @@ function rpCastLure(x, y, dur) {   // 2026-12-27 윈드 가디스: 하늘로 화
 }
 function jobCast(s, p, D) {
   const c = JOB_COL[p.job] || '#ccc'; me.swing = .3;
-  floatText(me.x, me.y - 96, `${s.i} ${s.n}!`, c, p.barr ? 20 : 28, p.barr ? 1.1 : 1.8, true);   // 2026-11-23 사용자: 쓰는 게 잘 보이게 크게
+  floatText(me.x, me.y - 96, `${s.i} ${s.n}!`, c, 28, 1.8, true);   // 2026-11-23 사용자: 쓰는 게 잘 보이게 크게
   if (s.k === 'aggro') {   // 광역 어그로: 켜져 있는 동안 사냥터의 모든 일반 몬스터(새로 생긴 것 포함)가 나에게 (보스는 빼고) — updateHunt의 pull
     HT.ag = p.dur; HT.agJob = p.job; const ms = HT.mons.filter(m => !m.dead && !m.boss);
     for (const m of ms) m.aggro = true;
@@ -16356,7 +16356,7 @@ function jobCast(s, p, D) {
           HT.q.push({ t: wait, f: () => { if (!HT || m.dead) return; stormHit(m, dmg, D, vis, true, kind, '#ffd29a', .68); if (!vis) return; slamHit(m, dx); m.hitT = m.dead ? m.hitT : 0; m.sq = 0; if (shown++ < 5) sfx('hit'); } }); continue;
         }
         if (vis && !GT && shown < (p.judge || p.curse || p.verdict ? 20 : 12)) { if (p.verdict) ymVerdictHit(i, n, m); else if (p.judge) jfxJudgeHit(i, n, m); else if (p.curse) jfxCurseHit(m); else jfxStormHit(p.job, i, n, m); shown++; }
-        stormHit(m, dmg, D, vis, p.judge || p.verdict, kind, p.verdict ? '#ff9a9a' : p.curse ? '#d2b4ff' : p.gust ? '#dff0c8' : p.barr ? '#8fd8ff' : '', p.barr ? .52 : 1);   /* 2026-12-27 폭풍은 0.3초마다라 숫자를 작게 (연출이 안 가려지게) */
+        stormHit(m, dmg, D, vis, p.judge || p.verdict, kind, p.verdict ? '#ff9a9a' : p.curse ? '#d2b4ff' : p.gust ? '#dff0c8' : p.barr ? '#8fd8ff' : '', p.barr ? .6 : 1);   /* 2026-12-27 폭풍은 0.3초마다라 숫자를 작게 (연출이 안 가려지게) */
       }
       }; p.barr ? HT.q.push({ t: RBA.fly, f: hits }) : hits();   // 화살이 날아가 꽂히는 순간에
     } });
@@ -16367,9 +16367,9 @@ function stormHit(m, dmg, D, vis, big, kind, col, f = 1) {   /* f = 숫자 크�
   m.hp -= dmg; m.aggro = true; m.hitT = big ? .14 : .07; m.sq = big ? .8 : .4;
   if (HT.gd && m.hp < 0) gdCarry(m, -m.hp, D);
   if (vis) { const ox = m.x + (Math.random() - .5) * 16, oy = m.y - 34 * m.d.s;
-    if (kind === 'sp') floatText(ox, oy, `필살! ${dj(dmg)}`, '#d9b8ff', 28 * f, 1.4 * f, f >= 1);
-    else if (kind === 'crit') floatText(ox, oy, `치명 ${dj(dmg)}!`, '#ffd166', 28 * f, 1.4 * f, f >= 1);
-    else floatText(ox, oy, `${dj(dmg)}`, col || (big ? '#fff2b0' : '#ffe08a'), (big ? 26 : 19) * f, (big ? 1.3 : 1) * f, f >= 1); }
+    if (kind === 'sp') floatText(ox, oy, `필살! ${dj(dmg)}`, '#d9b8ff', 28 * f, 1.4 * f, true);
+    else if (kind === 'crit') floatText(ox, oy, `치명 ${dj(dmg)}!`, '#ffd166', 28 * f, 1.4 * f, true);
+    else floatText(ox, oy, `${dj(dmg)}`, col || (big ? '#fff2b0' : '#ffe08a'), (big ? 26 : 19) * f, (big ? 1.3 : 1) * f, true); }
   if (m.hp <= 0) killMon(m, D);
 }
 function renderHbSk(D, el = $('#hbSk'), cd = HT.cd) {
