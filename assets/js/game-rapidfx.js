@@ -112,7 +112,7 @@ function barrGround(g, e, t) { const [x, y] = e.at(t), on = barrOn(e, t), fa = 1
   if (t > 0 && t < .55) { const k = t / .55; disc(g, FXI.sw1, x, y, 60 + 240 * out3(k), .48, -k * 3, (1 - k) * 1.3); }
   // 비처럼 꽂히는 화살의 바닥 충돌
   for (const b of e.rain) { const [u, X, Y] = rainAt(e, b, t); if (u > 0) burst(g, b.g ? FXI.bug : FXI.bu0, u, .36, X, Y, 74 * b.s, b.rot, .5); }
-  const c = t - e.end; if (c > 0 && c < .9) { const k = c / .9, [x, y] = e.at(e.end); disc(g, FXI.sw0, x, y, 70 + 400 * out3(k), .48, -c * 4, (1 - k) ** .8 * 1.2); disc(g, FXI.sw1, x, y, 40 + 280 * out3(k), .48, c * 5, (1 - k) * 1.1); burst(g, FXI.bug, c, .55, x, y, 560, 1, .5); burst(g, FXI.bu0, c, .7, x, y, 760, 2, .5); }
+  const c = t - e.end; if (c > 0 && c < 1.1) { const k = c / 1.1, [x, y] = e.at(e.end), r = (24 + 430 * Math.min(1, c / .8) ** .92) * .66; disc(g, FXI.sw0, x, y - 14, r, .56, -c * 4, (1 - k) ** 1.3 * .75); disc(g, FXI.sw1, x, y - 14, r * .7, .56, -c * 6, (1 - k) ** 1.3 * .7); burst(g, FXI.bug, c, .24, x, y, 240, 1, .5); }   /* 2026-12-27 사용자: 바람이 화살보다 앞서 나가 화살이 안 보임 → 맨 앞 화살의 66% 안에서만 뒤따라감 */
 }
 function rainAt(e, b, t) { const T = t - .75 - b.o; if (T < 0) return [-1]; const n = Math.floor(T / 1.9), t0 = .75 + b.o + n * 1.9; if (t0 > e.end - .5) return [-1]; const [x, y] = e.at(t0 - .7), a = b.a + n * 2.1;   /* 0.7초 전에 솟은 자리 (2026-12-27 사용자: 이미 쏜 화살이 나를 따라다니면 안 됨) */ return [t - t0 - .24, x + Math.cos(a) * b.d, y + Math.sin(a) * b.d * .56, t - t0]; }
 // 회오리 몸통: 층층이 쌓은 결 + 그 안을 도는 화살 (front 0 뒤 · 1 앞)
@@ -133,11 +133,11 @@ function barrTop(g, e, t) { const [x, y] = e.at(t), A = art(), on = barrOn(e, t)
         if (k < 1.45) tail(g, f, k, .62, W * (k > 1 ? 1 - (k - 1) / .45 : 1), gd && big); if (k < 1) { const p = f(k), o = f(Math.max(0, k - .05)); comet(g, gd && big ? FXI.hag : FXI.ha0, p[0], p[1], Math.atan2(p[1] - o[1], p[0] - o[0]), big ? 92 : 60, big ? 34 : 22, 1); } } }); }
   // 빨려 드는 순간
   if (q > 0 && q < 1) { glo(g, A.white, x, y - 60, 190 * q, 230 * q, .9 * q); for (let i = 0; i < 40; i++) { const b = e.bu[i], k = (q * 1.5 + b.v) % 1, r = 270 * (1 - k) ** 1.3 + 14; comet(g, b.g ? FXI.skg : FXI.sk0, x + Math.cos(b.a) * r, y - 56 + Math.sin(b.a) * r * .62, Math.atan2(-Math.sin(b.a) * .62, -Math.cos(b.a)), b.l * .8, b.t * .8, Math.min(1, k * 3) * Math.sin(q * Math.PI)); } }
-  const c = t - e.end; if (c > -.02 && c < .95) { const [x, y] = e.at(Math.min(t, e.end)); const u = Math.max(0, c), k = u / .95; const bm = 1 - pr(u, .04, .42); if (bm > 0) { comet(g, FXI.sk0, x, y - 430, -Math.PI / 2, 480, 190 * bm, bm); glo(g, A.sky, x, y - 56, 420, 330, .7 * bm); glo(g, A.white, x, y - 56, 200 * bm, 180 * bm, .8 * bm); }
-    burst(g, FXI.bu0, u, .5, x, y - 52, 470, .4, .8); }
+  const c = t - e.end; if (c > -.02 && c < .95) { const [x, y] = e.at(Math.min(t, e.end)); const u = Math.max(0, c), k = u / .95; const bm = 1 - pr(u, .02, .24); if (bm > 0) { comet(g, FXI.sk0, x, y - 430, -Math.PI / 2, 480, 190 * bm, bm); glo(g, A.sky, x, y - 56, 420, 330, .7 * bm); glo(g, A.white, x, y - 56, 200 * bm, 180 * bm, .8 * bm); }
+    burst(g, FXI.bu0, u, .22, x, y - 52, 250, .4, .8); }
   // 2026-12-27 사용자: 전 방향 말고 세 가닥으로 촤라락 (중간에 보면 태극 문양) + 화살촉은 밖을 향하게 → 세 방향으로 빙글 돌며 연사, 화살은 쏜 쪽으로 곧장 날아감
   if (c > 0 && c < BA.out) { const [x, y] = e.at(e.end), n = e.bu.length, m = Math.ceil(n / 3), SPAN = .5, FLY = .8, ang = (arm, v) => arm / 3 * TAU + .5 - 2.35 * v ** 1.12, pos = (h, q) => { const r = 24 + 430 * q ** .92; return [x + Math.cos(h) * r, y - 46 * (1 - q * .6) + Math.sin(h) * r * .6]; }, fat = v => Math.sin(Math.PI * cl(v) ** .6) ** .8, gn = PH ? 10 : 18;
-    for (let k = 0; k < 3; k++) for (let i = 0; i <= gn; i++) { const v = i / gn, q = (c - v * SPAN) / FLY; if (q <= 0 || q >= 1) continue; const [X, Y] = pos(ang(k, v), q), z = (50 + 130 * q) * (.55 + .6 * fat(v)); glo(g, A.sky, X, Y, z, z * .75, .4 * Math.min(1, q * 6, (1 - q) * 3)); }   // 가닥을 받치는 부드러운 빛
+    for (let k = 0; k < 3; k++) for (let i = 0; i <= gn; i++) { const v = i / gn, q = (c - v * SPAN) / FLY; if (q <= 0 || q >= 1) continue; const [X, Y] = pos(ang(k, v), q), z = (50 + 130 * q) * (.55 + .6 * fat(v)); glo(g, A.sky, X, Y, z, z * .75, .16 * Math.min(1, q * 6, (1 - q) * 3)); }   // 가닥을 받치는 부드러운 빛
     for (const b of e.bu) { const J = Math.floor(b.i / 3), v = J / m, q = (c - v * SPAN) / FLY; if (q <= 0 || q >= 1) continue; const h = ang(b.i % 3, v), P = pos(h, q), S = .8 + .55 * fat(v); comet(g, J < 1 ? FXI.hag : FXI.ha0, P[0], P[1], Math.atan2(Math.sin(h) * .6, Math.cos(h)), 104 * S * (.72 + .28 * Math.abs(Math.cos(h))), 50 * S, Math.min(1, q * 9, (1 - q) * 5)); } }
 }
 // 큰 충돌: 터지는 결 + 위로 솟는 빛 (몬스터에 가리지 않게 짧게)
