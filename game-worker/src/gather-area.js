@@ -60,6 +60,17 @@ export function gatherAreaTime(c, at, action, areaId, lease, bg) {
   if (active && action === 'leave') delete usage.lease;
   return { left, active: active && action !== 'leave', cap, ext };
 }
+// 📋 2026-12-27 사용자: 오늘 채집 구역마다 얻은 것 요약 (화면 '정보' 버튼). life.gaLog = { d: 한국 날짜, a: { 구역 id: { t 시도(던짐 · 심음) · n 얻은 수 · v 값 합 · x 생활 경험치 · m 재료 · f 물고기/작물 · u 쓴 미끼/비료/씨앗 · top 가장 비싼 것 } } }, 날짜가 바뀌면 새로 시작
+export function gaNote(c, at, areaId, o) {
+  if (!GATHER_AREAS.some(a => a.id === areaId)) return;
+  const d = dayOf(at); let G = c.life.gaLog; if (!G || G.d !== d || !G.a) G = c.life.gaLog = { d, a: {} };
+  const R = G.a[areaId] ||= {};
+  for (const [k, v] of Object.entries(o)) {
+    if (k === 'top') { if (v && (!R.top || v[1] > R.top[1])) R.top = v; }
+    else if (v && typeof v === 'object') { for (const [i, q] of Object.entries(v)) if (i !== 'null' && i !== 'undefined' && q > 0) { const M = R[k] ||= {}; M[i] = (M[i] || 0) + q; } }
+    else if (v > 0) R[k] = Math.round(((R[k] || 0) + v) * 100) / 100;
+  }
+}
 export function gatherExtend(c, at, areaId, lease) {
   const day = dayOf(at), A = GATHER_AREAS.find(a => a.id === areaId);
   if (!A) return { err: '없는 채집 구역이에요' };

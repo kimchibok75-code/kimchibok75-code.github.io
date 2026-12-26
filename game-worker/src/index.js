@@ -2,13 +2,13 @@
 // 계산과 검사는 전부 서버가 함. 화면이 보낸 숫자는 믿지 않음.
 import { GUILD_NPC, npcWeek } from '../../assets/js/game-guild.js';   // 2026-12-16 길드 납품소
 import { gmFx } from '../../assets/js/game-legend.js';   // 2026-12-01 미식 스펙 작물 성장 속도
-import { EV_BAG, PET, PET_BY, PET_AB, PET_ITEM, PET_NAME_MAX, petLooksFix, petAbLeft, petOk, petGiftMerge, petNew, petFix, petTick, petFull, petBond, petLv, cropW, ACCS, accCost, HAIR_SHOP, hairCost, hairOk, skinCost, skinTabOf, cafeMul, INCENSE, SAVER, saverLife, jobGuests, CAFE, cafeLv, cafeGain, GUIDE_Q, GUIDE_MARKS, guideQ, guideProg, guideInit, guideNext, npcExp as guideExp, TAG_COLORS, auraOk, RODS, BAITS, KINGS, kingNext, kingNeed, kingGoal, kingReady, hasBadge, fkItem, OWNER_NICK, jobTips, nickChecks, pwChecks, allOk, newCharacter, derive, makeItem, FACES, BODIES, HAIRS, hairId, HAIR_COLORS, EYES, MW, MH, T, STATS, SLOTS, CLASSES, HATS, EYE_SKINS, SUITS, WSKINS, wskKey, POTS, FIELDS, ENH_COST, ENH_MAX, HUNT, spentPoints, itemName, enhRate, JOB, FISHING, rollFish, fishHit, isBigFish,
+import { EV_BAG, EV_LG_TOP, PET, PET_BY, PET_AB, PET_ITEM, PET_NAME_MAX, petLooksFix, petAbLeft, petOk, petGiftMerge, petNew, petFix, petTick, petFull, petBond, petLv, cropW, ACCS, accCost, HAIR_SHOP, hairCost, hairOk, skinCost, skinTabOf, cafeMul, INCENSE, SAVER, saverLife, jobGuests, CAFE, cafeLv, cafeGain, GUIDE_Q, GUIDE_MARKS, guideQ, guideProg, guideInit, guideNext, npcExp as guideExp, TAG_COLORS, auraOk, RODS, BAITS, KINGS, kingNext, kingNeed, kingGoal, kingReady, hasBadge, fkItem, OWNER_NICK, jobTips, nickChecks, pwChecks, allOk, newCharacter, derive, makeItem, FACES, BODIES, HAIRS, hairId, HAIR_COLORS, EYES, MW, MH, T, STATS, SLOTS, CLASSES, HATS, EYE_SKINS, SUITS, WSKINS, wskKey, POTS, FIELDS, ENH_COST, ENH_MAX, HUNT, spentPoints, itemName, enhRate, JOB, FISHING, rollFish, fishHit, isBigFish,
   GACHA, GACHA_TEN, gachaInfo, gachaCap, gachaKeep, enhNeed, SAUNA, MINDAE, STAR_NPC, rollGacha, itemPower, dismantle, GRADES, PRESETS, defaultPresets, totalPoints,
   fixLife, cntAdd, checkTitles, titleOf, FISH_SHOP, FISH_BY, FISH_BAG, FISH_STORE, CROP_STORE, FISH_COIN_GOLD, FISH_PRICE_MAX, FG_KEYS, CROP_BY, HOES, FERTS, FARM, farmPlots, rollCrop, isBigCrop, FARM_COIN_GOLD, GATHER, WORK, workSettle, HOUSE, WISH, rollWish, setWishTop, START, LV_CAP, TITLES, rollOpts, STAGES, maxSt,
   SKILLS, SK_RARE, SK_NEED, SK_MAX, skLv, SKILL_GACHA, skGachaInfo, rollSkill, skAllMax,
   foodLots, offlineLife, offlineHuntAway, offlineAway, PRESET_CD, presetSkipCost, dayKey, dailyState, checkDaily, eventNow, wishCd, wishReadyAt, worldFx, VILLAGE, giveScore, VILLAGE_SCORE, liveGift, fxText, addExp, RAID, RAID_BOSS, raidReward, raidCrowd, raidDps, raidSet, autoSettle, lifeExp, RSK, rskCount, rskLv, HOUSE_TIERS, houseSettle, houseReset, houseResetView, EVENT_SHOP, EV_LG, evLgRoll, PULL_NS, gachaCostN, skCostN, NPC_MAX, npcBlk, npcList, npcState, npcProg, npcActive, npcGold, npcExp, fishWait, fishCasts, progressRewardGold, progressRewardXp, npcRew, workRate } from '../../assets/js/game-rules.js';
 import { MIRROR_FROM, FOOD_BY, foodTake, GOLD_IN, GOLD_OUT, gearLvNeed, lureFish, lureCrop, lureSpend, lureOn, FISH_LIST, CROP_LIST, fishPrice, cropPrice } from '../../assets/js/game-rules.js';   // 2026-11-25 7단계 특수 미끼 · 특수 비료
-import { inGatherArea, gatherAreaTime, gatherAreaLeaveAll, gatherExtend } from './gather-area.js';
+import { inGatherArea, gatherAreaTime, gatherAreaLeaveAll, gatherExtend, gaNote } from './gather-area.js';
 import { isSolid, NODES, gatherNode, BACK, tileAt, WATER, waterIn, seaAt, shadowAt, FSHADOW, GATHER_AREAS, SUN_PLOTS } from '../../assets/js/game-map.js';
 import { canHouseD } from '../../assets/js/game-dong.js';
 import { TOWER, towerFix, towerSpec, towerPicks, towerDerive, towerRew, towerSeason, towerTkList, TOWER_TK_SHARD, towerPet, TOWER_ITEMS, TOWER_RTK, towerRtkN } from '../../assets/js/game-tower-rules.js';   // 2026-12-13 🗼 무한의 탑 실제 전투
@@ -384,7 +384,7 @@ async function route(req, env, url, timing, ctx) {
   if (s.user.nick === BOT.nick && (tradeRoute || /^\/api\/(market|guild)/.test(p))) fail(403, '클로드AI는 경매장 · 모험가 길드를 쓰지 않아요');   // 2026-12-04
   if (m === 'POST' && g && !tradeRoute && !VER_FREE.has(p) && !/^(localhost|127\.0\.0\.1)$/.test(url.hostname) && !(await verOk(req))) return json({ error: '게임이 새로 바뀌었어요. 새로 고침할게요', ver: VER.cur, old: 1 }, 426);   // 2026-11-28 예전 화면 막기
   if (m === 'POST' && g) { const b = await readBody(req); if (b && typeof b === 'object') { for (const k of Object.keys(b)) if (k[0] === '_') delete b[k]; b._dev = String(req.headers.get('X-Dev') || '').slice(0, 64); if (b.hk && typeof b.hk === 'object') b.hk.dev = b._dev; if (/^(localhost|127\.0\.0\.1)$/.test(url.hostname)) b._local = 1; }   // 2026-11-21 _로 시작하는 값은 서버 안에서만 씀 (예: 분수 _o를 보내 잭팟을 고르는 것 막기) · 2026-11-23 _local = 이 컴퓨터 테스트 서버
-    try { const res = await play(env, s.user, (c, at, out) => { statIn(c, b.st); jailCheck(c, p, at); if (PRO_PATH.test(tradeRoute ? '/api/market/' + tradeRoute[2] : p) && !c._adm) { if (!proOk(c)) fail(400, proTxt(c)); if ((s.user.trade_until || 0) > at) fail(403, `거래가 정지된 계정이에요 (${kTime(s.user.trade_until)}까지). 받기 · 취소는 할 수 있어요`); }   /* 2026-12-15 부정 거래 조치 */ return g(c, b, at, out, env, s.user, ctx); }, b.pu && typeof b.pu === 'object' ? b.pu : null, b.hk && typeof b.hk === 'object' ? (b._local ? b.hk : { k: b.hk.k, ...(typeof b.hk.id === 'string' && /^[a-f0-9-]{36}$/.test(b.hk.id) && Number.isSafeInteger(b.hk.start) && { id: b.hk.id, start: b.hk.start }), dev: b._dev, cov: Math.max(0, Math.min(3600, +b.hk.cov || 0)), ...(Array.isArray(b.hk.fp) && { fp: b.hk.fp.slice(0, 4).map(v => +v || 0) }), ...(b.hk.b > 0 && { b: Math.min(12, Math.floor(+b.hk.b) || 0), bk: b.hk.bk && typeof b.hk.bk === 'object' ? b.hk.bk : null }) }) : null, timing); ctx.waitUntil(Promise.all([macroIn(env, s.user.id, p, b, true), acWatch(env, s.user.id, p, b, true)])); return res; } catch (e) {   /* hk.ex(3배속 시계)는 이 컴퓨터 테스트 서버만 */ if (e instanceof HttpError && e.status === 400) { await bumpReject(env, s.user.id); ctx.waitUntil(Promise.all([acReject(env, s.user.id, p), acWatch(env, s.user.id, p, b, false)])); } throw e; } }
+    try { const res = await play(env, s.user, (c, at, out) => { statIn(c, b.st); jailCheck(c, p, at); if (PRO_PATH.test(tradeRoute ? '/api/market/' + tradeRoute[2] : p) && !c._adm) { if (!proOk(c)) fail(400, proTxt(c)); if ((s.user.trade_until || 0) > at) fail(403, `거래가 정지된 계정이에요 (${kTime(s.user.trade_until)}까지). 받기 · 취소는 할 수 있어요`); }   /* 2026-12-15 부정 거래 조치 */ return g(c, b, at, out, env, s.user, ctx); }, b.pu && typeof b.pu === 'object' ? b.pu : null, b.hk && typeof b.hk === 'object' ? (b._local ? b.hk : { k: b.hk.k, ...(typeof b.hk.id === 'string' && /^[a-f0-9-]{36}$/.test(b.hk.id) && Number.isSafeInteger(b.hk.start) && { id: b.hk.id, start: b.hk.start }), dev: b._dev, cov: Math.max(0, Math.min(3600, +b.hk.cov || 0)), ...(Array.isArray(b.hk.fp) && { fp: b.hk.fp.slice(0, 4).map(v => +v || 0) }), ...(b.hk.b > 0 && { b: Math.min(12, Math.floor(+b.hk.b) || 0), bk: b.hk.bk && typeof b.hk.bk === 'object' ? b.hk.bk : null }) }) : null, timing, ctx); ctx.waitUntil(Promise.all([macroIn(env, s.user.id, p, b, true), acWatch(env, s.user.id, p, b, true)])); return res; } catch (e) {   /* hk.ex(3배속 시계)는 이 컴퓨터 테스트 서버만 */ if (e instanceof HttpError && e.status === 400) { await bumpReject(env, s.user.id); ctx.waitUntil(Promise.all([acReject(env, s.user.id, p), acWatch(env, s.user.id, p, b, false)])); } throw e; } }
   if (m === 'POST' && p === '/api/password') return changePw(req, env, s);
   if (m === 'POST' && p === '/api/nick') return changeNick(req, env, s);
   if (m === 'POST' && p === '/api/recovery-code') return newRecovery(req, env, s.user);
@@ -737,7 +737,7 @@ async function jobSaleGet(env, fresh) {
   if (fresh || Date.now() - JSALE_MEM.at > 15e3) { try { const r = await env.DB.prepare("SELECT v FROM settings WHERE k = 'job_sale'").first(); JSALE_MEM = { at: Date.now(), on: !!(r && JSON.parse(r.v).on) }; } catch { JSALE_MEM.at = Date.now(); } }
   setJobSale(JSALE_MEM.on); return JSALE_MEM.on;
 }
-async function play(env, user, fn, pu, hk, timing) {   // hk: 사냥 중 화면에서 쓰러뜨린 몬스터 (settle에 넘김, 2026-11-24)   // pu: 사냥 중 화면에서 마신 물약 (settle에 넘김)
+async function play(env, user, fn, pu, hk, timing, ctx) {   // hk: 사냥 중 화면에서 쓰러뜨린 몬스터 (settle에 넘김, 2026-11-24)   // pu: 사냥 중 화면에서 마신 물약 (settle에 넘김)
   const jobSale = jobSaleGet(env);
   for (let tries = 0; tries < 4; tries++) {
     const readStart = timing ? Date.now() : 0;
@@ -843,7 +843,8 @@ async function play(env, user, fn, pu, hk, timing) {   // hk: 사냥 중 화면�
         } }
       if (res.legend) await legendSet(env, user, res.legend[0], res.legend[1]);
       if (lv0 < LV_CAP && c.lv >= LV_CAP) { await chron(env, 'lv', `${user.nick}님이 ${LV_CAP}레벨이 되었어요!`); if (!/^zz/.test(user.nick || '')) await toRooms(env, { act: 'brag', text: `👑 ${user.nick}님이 최고 레벨 Lv.${LV_CAP}을 달성했습니다! 모두 축하해 주세요!` }).catch(() => {}); }   // 2026-11-28 사용자: 200레벨 축하 (마을 채팅 빨간 알림)
-      delete res.log; delete res.after; delete res.chron; delete res.legend;
+      if (res.brag && !/^zz/i.test(user.nick || '')) { const [text, ms] = res.brag, go = new Promise(r => setTimeout(r, ms)).then(() => toRooms(env, { act: 'brag', text })).catch(() => {}); ctx?.waitUntil ? ctx.waitUntil(go) : void go; }   // 뽑기 자랑: 룰렛이 멈춘 뒤에
+      delete res.brag; delete res.log; delete res.after; delete res.chron; delete res.legend;
       const leaders = await tops(env);
       timingStage(timing, 'post', postStart);
       return json({ me: meOut(user, c), ...out, ...res, tops: leaders, jsale: jobSaleOn() ? 1 : 0 });
@@ -973,6 +974,16 @@ function saverRank(env, user, g) {
 const gdgLock = c => { const cur = c.life?.gdg?.cur; if (cur && Date.now() - cur.at < (GOLD_DG.dur + 20) * 1000) fail(400, '황금 던전 안에서는 직업과 프리셋을 바꿀 수 없어요'); };
 // 2026-12-13 사용자: 경매장 · 모험가 길드 = 사냥 Lv.100 또는 통합 생활 레벨 100부터 (받기 · 취소 · 포기는 늘 됨 — 예전에 올린 것이 묶이지 않게)
 const PRO_PATH = /^\/api\/(market\/(list|buy|reprice)|guild\/(post|accept|submit|offer|raise))$/;
+// 🎰 2026-12-27 사용자: 뽑기에서 잘 나오면 마을 채팅에 (빨간 알림). 뽑기권 = 최상급 전설 6종 · 가공품 전설 등급 · 값 160만 이상 보스 전리품 / 펫 외형 / 전설 스킬 최고 레벨 (9단계 신화 장비 · 분수 잭팟은 예전부터)
+//   한 번 누를 때 한 줄, 룰렛이 멈춘 뒤에 뜨게 ms만큼 늦춤 (res.brag = [글, ms] → play()가 응답 뒤 보냄)
+const BRAG_LOOT_V = 1.6e6, eul = s => { const c = [...String(s).replace(/[^가-힣]/g, '')].pop(); return s + (c && (c.charCodeAt(0) - 0xac00) % 28 ? '을' : '를'); };   // 받침에 맞게 을 · 를
+const drawBrag = (user, k, many) => {
+  const S = new Map(); for (const m of many) {
+    let n = '', q = 1; if (m.lg) { if (EV_LG_TOP.has(m.lg.id)) n = (m.lg.t === 'c' ? CROP_BY : FISH_BY)[m.lg.id]?.n; } else if (m.pbox) { if (m.pbox.g === 'l') { n = MAT_BY[m.pbox.k]?.n; q = m.pbox.n; } } else if (m.lbox && m.lbox.boss && (MAT_BY[m.lbox.k]?.v || 0) >= BRAG_LOOT_V) { n = MAT_BY[m.lbox.k].n; q = m.lbox.n; }
+    if (n) S.set(n, (S.get(n) || 0) + q); }
+  if (!S.size) return null; const L = [...S].sort((a, b) => b[1] - a[1]), lg = !!many[0].lg, w = { lbox: '랜덤 전리품 상자', pbox: '랜덤 가공품 상자', lgfish: '랜덤 전설 물고기 뽑기', lgcrop: '랜덤 전설 작물 뽑기' }[k];
+  return [`🎉 ${user.nick}님이 ${w}에서 ${eul(L.slice(0, 3).map(([n, q]) => (lg && q === 1 ? n : `${n} ${q}개`)).join(' · ') + (L.length > 3 ? ` 외 ${L.length - 3}종` : ''))} 뽑으셨습니다!`, many.length > 1 ? Math.min(25e3, many.length * 330 + 900) : 3700];
+};
 const ENH_BRAG = 25;   // 2026-11-28 사용자: 이 강화 단계부터 성공하면 마을 채팅에 축하
 const gpK = b => { const k = String(b.k || ''); if (!GP.kinds[k]) fail(400, '없는 프리셋 종류예요'); return k; };
 const gpI = b => { const i = Number(b.i); if (!Number.isInteger(i) || i < 0 || i >= GP.n) fail(400, '없는 프리셋 칸이에요'); return i; };
@@ -1094,7 +1105,7 @@ const GAME = {
     const g1 = gachaInfo(c.gacha[box], cap), keep = new Set(c.bag.map(p => p.id));
     const myth = items.find(it => it.g === 'myth');
     return { items: items.map(it => ({ ...it, keep: keep.has(it.id) })), got, cost, lvUp: g1.lv > g0.lv ? g1.lv : 0, chron: myth ? ['myth', `신화 장비 「${itemName(myth)}」를 뽑았어요!`] : null,
-      after: async () => { for (const it of items.filter(x => x.g === 'myth' && x.st >= 9).slice(0, 3)) await toRooms(env, { act: 'brag', text: `🎉 ${user.nick}님이 ${it.st}단계 신화 등급 ${itemName(it)}을(를) 뽑으셨습니다!` }); },   // 2026-11-25 사용자: 9단계 신화 → 마을 채팅 빨간 알림
+      after: async () => { for (const it of items.filter(x => x.g === 'myth' && x.st >= 9).slice(0, 3)) await toRooms(env, { act: 'brag', text: `🎉 ${user.nick}님이 ${it.st}단계 신화 등급 ${eul(itemName(it))} 뽑으셨습니다!` }); },   // 2026-11-25 사용자: 9단계 신화 → 마을 채팅 빨간 알림
       log: ['gacha', `${GACHA[box].n} ${n}회 -${cost} +${got} ${items.filter(it => ['epic', 'legend', 'myth'].includes(it.g)).map(it => `${it.st}단계 ${GRADES[it.g].n} ${itemName(it)}`).join(', ')}`] };
   },
   // 선택 완료: take = 착용할 장비 id 목록 (칸마다 첫 번째 하나만). 고른 것은 끼고(쓰던 것은 분해), 나머지는 모두 분해
@@ -1249,7 +1260,7 @@ const GAME = {
   },
   // 스킬 뽑기 1회·10회: 직업 상관없이 18종 중에서. 같은 스킬이 또 나오면 모은 장 수가 늘어 레벨이 자동으로 오름
   // 뽑기 레벨(뽑은 횟수)이 오르면 값이 오르고 전설 확률도 오름. 최고 레벨(10)인 스킬이 또 나오면 그 1회 값의 30%를 골드로 돌려줌
-  '/api/skill/pull'(c, b) {
+  '/api/skill/pull'(c, b, at, out0, env, user) {
     /* 2026-12-04 사용자: 사냥 중에도 됨 (퀵 메뉴) */
     const n = Number(b.n); if (!PULL_NS.includes(n)) fail(400, '잘못된 요청이에요');
     if (skAllMax(c)) fail(400, '모든 스킬이 최고 레벨이라 더 뽑을 수 없어요');
@@ -1266,8 +1277,8 @@ const GAME = {
       out.push({ id: s.id, lv: lv1, isNew: !had, up: lv1 > lv0 });
     }
     cntAdd(c, 'skillPull', n); c.gold += back; fundAdd(c, -back); if (back) cntAdd(c, 'skgG', -back);   // 돌려준 골드는 금고에서도 뺌
-    const g1 = skGachaInfo(c.life.skg), best = out.filter(o => SKILLS.find(s => s.id === o.id).r === 3);
-    return { got: out, back, cost, lvUp: g1.lv > g0.lv ? g1.lv : 0, log: ['skill', `스킬 뽑기 ${n}회 -${cost}${back ? ` +${back}` : ''} ${best.map(o => SKILLS.find(s => s.id === o.id).n).join(', ')}`] };
+    const g1 = skGachaInfo(c.life.skg), best = out.filter(o => SKILLS.find(s => s.id === o.id).r === 3), top = [...new Set(best.filter(o => o.up && o.lv >= SK_MAX).map(o => SKILLS.find(s => s.id === o.id).n))];
+    return { got: out, brag: top.length ? [`🎉 ${user.nick}님이 스킬 뽑기에서 전설 스킬 ${eul(top.slice(0, 3).map(n => `「${n}」`).join(' · '))} 최고 레벨까지 올리셨습니다!`, 1500] : null, back, cost, lvUp: g1.lv > g0.lv ? g1.lv : 0, log: ['skill', `스킬 뽑기 ${n}회 -${cost}${back ? ` +${back}` : ''} ${best.map(o => SKILLS.find(s => s.id === o.id).n).join(', ')}`] };
   },
   // 클래스 바꾸기 (언제든 무료, 황금 던전 안에서만 안 됨): 지금 쓰는 무기가 바뀜
   '/api/class'(c, b, at) {
@@ -1452,7 +1463,7 @@ const GAME = {
     return { xmBox: { ...G, i, left: B.max - L.xmB.o.length }, log: ['xmas-box', `${G.sk || G.k}×${G.n}`] };
   },
   // 미로 뽑기권: 이벤트 상점 뽑기와 같은 결과 (코인 대신 뽑기권 1장)
-  '/api/maze/use'(c, b, at) {
+  '/api/maze/use'(c, b, at, out, env, user) {
     const k = String(b.k || ''), t = c.life.mzt || {}; if (!MAZE_TK[k]) fail(400, '없는 뽑기권이에요'); if (!(t[k] > 0)) fail(400, '뽑기권이 없어요');
     const n = Math.max(1, Math.min(99, Math.floor(+b.n || 1), t[k]));
     if (n > 1) {   // 2026-12-26 사용자: 여러 장 한꺼번에 (한 장씩 같은 굴림, 결과는 b._mm에 기억해서 저장을 다시 해도 같음). 가방이 꽉 차면 거기까지만 씀
@@ -1460,9 +1471,9 @@ const GAME = {
       for (const q of B) { try { const r = GAME['/api/event/buy'](c, q, at); many.push({ lg: r.lg, pbox: r.pbox, lbox: r.lbox }); } catch (e) { if (!many.length) throw e; break; } }
       c.life.mzt = { ...t, [k]: t[k] - many.length };
       const S = {}; for (const m of many) { const x = m.lg || m.pbox || m.lbox; S[m.lg ? x.id : x.k] = (S[m.lg ? x.id : x.k] || 0) + (m.lg ? 1 : x.n); }
-      return { ev: k, many, log: ['maze-tk', `${k}×${many.length} ${Object.entries(S).map(([i, q]) => `${i}:${q}`).join(' ')}`.slice(0, 600)] };
+      return { ev: k, many, brag: drawBrag(user, k, many), log: ['maze-tk', `${k}×${many.length} ${Object.entries(S).map(([i, q]) => `${i}:${q}`).join(' ')}`.slice(0, 600)] };
     }
-    const r = GAME['/api/event/buy'](c, { ...b, k, _free: 1 }, at); c.life.mzt = { ...t, [k]: t[k] - 1 }; r.log = ['maze-tk', k]; return r;
+    const r = GAME['/api/event/buy'](c, { ...b, k, _free: 1 }, at); c.life.mzt = { ...t, [k]: t[k] - 1 }; r.log = ['maze-tk', k]; r.brag = drawBrag(user, k, [r]); return r;
   },
   async '/api/jump/join'(c, b, at, out, env, user) {   // 2026-11-24 점프 레이스 참여 (빙고와 같음). 2026-12-03 사용자: 신청만 (사냥 · 던전 그대로, 시작할 때 화면이 데려감)
     const res = await jumpDO(env).fetch('https://jump/join', { method: 'POST', body: JSON.stringify({ start: Number(b.start), uid: user.id, nick: user.nick, look: lookOf(c) }) });
@@ -2060,12 +2071,12 @@ const GAME = {
   },
   // 2026-12-04 사용자: 🐾 펫샵 (PET.dev = 관리자만). life.pet은 처음 쓸 때 만들고 외형 선택권 1장을 줌
   '/api/pet/open'(c) { petGate(c); return { pet: c.life.pet }; },
-  '/api/pet/gacha'(c, b) {   // 외형 뽑기권 1장 → 아직 없는 외형 중 무작위
+  '/api/pet/gacha'(c, b, at, out, env, user) {   // 외형 뽑기권 1장 → 아직 없는 외형 중 무작위
     const p = petGate(c), mat = matQty(c, 'pet_gt'); if ((p.gt | 0) < 1 && mat < 1) fail(400, '외형 뽑기권이 없어요');   // 2026-12-12 세공소에서 만든 뽑기권(재료 가방 pet_gt)도 씀 — 받은 것(p.gt) 먼저
     const pool = PET.looks.filter(x => !p.has.includes(x.id)); if (!pool.length) fail(400, '모든 외형을 이미 가지고 있어요');
     const n = Math.max(1, Math.min(99, Math.floor(+b?.n || 1), (p.gt | 0) + mat, pool.length)), gots = [];   // 2026-12-26 여러 장 한꺼번에 (없는 외형 수까지)
     for (let i = 0; i < n; i++) { const got = pool.splice(Math.floor(Math.random() * pool.length), 1)[0].id; if ((p.gt | 0) >= 1) p.gt--; else { c.life.mat.pet_gt -= 1; if (!c.life.mat.pet_gt) delete c.life.mat.pet_gt; } p.has.push(got); if (!p.cur) petWear(p, got, now()); gots.push(got); }
-    return { pet: p, petGot: gots[gots.length - 1], petGots: gots };
+    return { pet: p, petGot: gots[gots.length - 1], petGots: gots, brag: [`🐾 ${user.nick}님이 펫 외형 뽑기에서 ${eul(gots.slice(0, 3).map(id => PET_BY[id].n).join(' · ') + (gots.length > 3 ? ` 외 ${gots.length - 3}종` : ''))} 뽑으셨습니다!`, 800] };
   },
   '/api/pet/pick'(c, b) {   // 외형 선택권 1장 → 고른 외형 (아직 없는 것만)
     const p = petGate(c), id = String(b.id || ''); if ((p.st | 0) < 1) fail(400, '외형 선택권이 없어요');
@@ -2194,13 +2205,13 @@ const GAME = {
       if (lu.use) lureN += lureSpend(c, 'fert');   /* 2026-11-25 7단계 특수 비료: 심은 칸마다 1번 (효과 없으면 안 씀) */
       if (c.life.lgCrop) for (let k = 0; k < 400 && CROP_BY[r.id]?.grade !== 'legend'; k++) r = rollCrop(9, 9) || r;   /* 관리자 치트: 전설 작물만 */
       f.plots[i] = { at, r: at + Math.round(r.sec * 1000 / lf5(b) / (1 + (derive(c).fx?.growSpd || 0) / 100)),   /* 2026-12-01 작물 성장 속도 (미식 스펙 · 작물 도감) */ id: r.id, g: r.g, p: r.p }; }
-    cntAdd(c, 'plant', idx.length);
+    cntAdd(c, 'plant', idx.length); if (SF) gaNote(c, at, SF.A.id, { t: idx.length, u: { ...(lureN && { [c._lu?.fert]: lureN }), ...(seedN && { [c._lu?.seed]: seedN }) } });   // 📋 오늘 채집 기록
     return { planted: idx.length, log: ['plant', `${idx.length}칸`], ...((lureN || seedN) && { lure: seedN && (!lureN || !lureOn(c, 'seed')) ? { k: 'seed', n: seedN, id: c._lu?.seed, left: lureOn(c, 'seed')?.left || 0 } : { k: 'fert', n: lureN, id: c._lu?.fert, left: lureOn(c, 'fert')?.left || 0 } }) };
   },
   '/api/farm/harvest'(c, b, at, out, env, user) {   // i = 칸 번호 · all = 다 자란 칸 모두
     notSaverLife(c, at, b); const SF = sunFarm(c, b, at); if (!SF) farmHere(c, b);
     notWorking(c);   // 2026-11-22 알바 중에는 텃밭 일 안 됨
-    const DL = derive(c), f0 = c.life.farm, f = SF ? { plots: SF.plots, bag: f0.bag, sell: f0.sell, get seq() { return f0.seq; }, set seq(v) { f0.seq = v; } } : f0, mul = 1 + ((DL.fx.farmP || 0) + DL.lukV) / 100, cn = c.life.cnt, best = c.life.cbest ||= {}, got = []; let full = 0, lucky = 0, luckyEx = 0;   // 2026-11-23 운: 작물 값 + 행운(가끔 하나 더)
+    const DL = derive(c), f0 = c.life.farm, f = SF ? { plots: SF.plots, bag: f0.bag, sell: f0.sell, get seq() { return f0.seq; }, set seq(v) { f0.seq = v; } } : f0, mul = 1 + ((DL.fx.farmP || 0) + DL.lukV) / 100, cn = c.life.cnt, best = c.life.cbest ||= {}, got = [], lkG = []; let full = 0, lucky = 0, luckyEx = 0;   // 2026-11-23 운: 작물 값 + 행운(가끔 하나 더)
     const idx = b.all ? f.plots.map((_, i) => i) : [Number(b.i)];
     for (const i of idx) {
       const p = f.plots[i];
@@ -2211,7 +2222,7 @@ const GAME = {
       f.plots[i] = null;
       const it = { k: (f.seq = (f.seq || 0) + 1), id: x.id, g: p.g, p: Math.min(FARM.priceMax, Math.round(p.p * mul)), at }, big = isBigCrop(x.id, p.g);
       if (sellNow) { c.gold += it.p; cntAdd(c, 'cropSold'); cntAdd(c, 'cropG', it.p); } else f.bag.push(it);
-      if (Math.random() * 100 < DL.lucky && (sellNow || f.bag.length < FARM.bag)) { lucky++; const it2 = { ...it, k: (f.seq = f.seq + 1) }; if (sellNow) { c.gold += it2.p; cntAdd(c, 'cropSold'); cntAdd(c, 'cropG', it2.p); } else f.bag.push(it2); cntAdd(c, 'lucky'); if (luckyRare(c, 'farm')) luckyEx = (luckyEx || 0) + 1; }   // 🍀 행운: 같은 작물 하나 더 · 2026-12-09 식물 섬유 하나 더
+      if (Math.random() * 100 < DL.lucky && (sellNow || f.bag.length < FARM.bag)) { lucky++; const it2 = { ...it, k: (f.seq = f.seq + 1) }; lkG.push(it2); if (sellNow) { c.gold += it2.p; cntAdd(c, 'cropSold'); cntAdd(c, 'cropG', it2.p); } else f.bag.push(it2); cntAdd(c, 'lucky'); if (luckyRare(c, 'farm')) luckyEx = (luckyEx || 0) + 1; }   // 🍀 행운: 같은 작물 하나 더 · 2026-12-09 식물 섬유 하나 더
       got.push({ ...it, i, big, grade: x.grade, sold: sellNow ? 1 : 0 });
       cntAdd(c, 'cc_' + x.id); if (!best[x.id] || p.g > best[x.id]) best[x.id] = p.g;
       if (x.grade === 'rare') cntAdd(c, 'rareCrop'); if (x.grade === 'legend') cntAdd(c, 'legendCrop'); if (big) cntAdd(c, 'bigCrop');
@@ -2228,7 +2239,8 @@ const GAME = {
         best_w_crop = CASE WHEN excluded.best_w > best_w THEN excluded.best_w_crop ELSE best_w_crop END, best_w = MAX(best_w, excluded.best_w)`)
       .bind(user.id, got.length, bp.p, info(bp), bw.g, info(bw), Date.now(), Date.now(), Date.now()).run().then(() => weekBest(env, user.id, 'crop', bw.g, info(bw)));
     const lg = got.filter(g => g.grade === 'legend').reduce((a, x) => (!a || x.p > a.p ? x : a), null);
-    const fiber = rollFiber(c, got.length), lsk = []; for (let q = 0; q < got.length; q++) lsk.push(...lskRoll(c, 'farm'));
+    const fiber = rollFiber(c, got.length), lsk = []; if (SF) { const A = [...got, ...lkG], fx = {}; for (const x of A) fx[x.id] = (fx[x.id] || 0) + 1; gaNote(c, at, SF.A.id, { n: A.length, v: A.reduce((a, x) => a + x.p, 0), x: (lx?.a || 0) + (lx?.t || 0), f: fx, m: { fiber: fiber + luckyEx }, top: [bp.id, bp.p, bp.g] }); }   // 📋 오늘 채집 기록
+    for (let q = 0; q < got.length; q++) lsk.push(...lskRoll(c, 'farm'));
     lskTrack(c, 'farm', got.length); cntAdd(c, b.au ? 'lifeA_farm' : 'lifeD_farm', got.length); lskTrack(c, 'rareGet', got.filter(g => g.grade === 'rare' || g.grade === 'legend').length); lskTrack(c, 'legendGet', got.filter(g => g.grade === 'legend').length); lskTrack(c, 'legendCrop', got.filter(g => g.grade === 'legend').length);   // 2026-11-25 생활 스킨 미션   // 호미 (수확한 두둑마다)   // 2026-11-25 수확한 두둑마다 5% 식물 섬유
     return { ...(lsk.length && { lsk }), ...(replant && { replant }), got, lexp, lx, fiber, after, lucky: lucky ? { k: 'crop', n: lucky, ex: luckyEx ? 'fiber' : null, exn: luckyEx } : 0, legend: lg ? ['crop', { id: lg.id, n: CROP_BY[lg.id].n, g: lg.g, p: lg.p }] : null, log: ['harvest', `${got.length}개`], chron: got.some(g => g.grade === 'legend') ? ['farm', `전설 작물 ${got.filter(g => g.grade === 'legend').map(g => `${CROP_BY[g.id].n} ${cropW(g.g)}`).join(', ')}을(를) 수확했어요!`]   /* 2026-11-28 사용자: 작물도 무게 */ : null };
   },
@@ -2304,6 +2316,7 @@ const GAME = {
     const rare = gatherRare(c, user.id, n, Math.random, at), lsk = lskRoll(c, lk), lx2 = luckyG ? luckyRare(c, n.k, rare.kind) : null;
     if (luckyG && rare.extra && matAdd(c, rare.extra, rare.n)) { rare.x2 = 1; rare.n *= 2; }   /* 2026-12-14 빈ㅡ이 건의: 대박이면 같이 나온 고급 채집물(구리 광석 등)도 두 배 */   // 2026-12-09 대박 = 고급 채집물 하나 더
     lskTrack(c, lk); cntAdd(c, (b.au ? 'lifeA_' : 'lifeD_') + lk); if (rare.kind !== 'normal') { lskTrack(c, 'rareGet'); if (lk === 'mine') lskTrack(c, 'rareNode'); else lskTrack(c, 'rareTree'); if (rare.kind === 'legend') lskTrack(c, 'legendGet'); } if (rare.extra && LM_GEM.has(rare.extra)) lskTrack(c, 'gemGet');   // 2026-11-25 생활 스킨 미션 (대박 추가분은 안 셈)   // 생활 도구 스킨 (벌목 · 채광 한 번마다)   // 2026-11-25 희귀 나무 · 광맥: 노드 종류(캔 횟수로 정해짐) + 추가 재료 하나 (기본 자원 · 대박과 따로)
+    if (n.area) { const m = { [G.res]: amt }; for (const [k, q] of [[rare.extra, rare.n || 1], [lx2, 1]]) if (k) m[k] = (m[k] || 0) + q; gaNote(c, at, n.area, { n: 1, x: (lx?.a || 0) + (lx?.t || 0), m }); }   // 📋 오늘 채집 기록
     return { ...(lsk.length && { lsk, chron: lskChron(user, lsk) }), res: G.res, amt, until: L.nodes[n.i], lexp, lx, rare, lucky: luckyG ? { k: G.res, n: amt, ex: lx2 } : 0 };
   },
   // 벌목소·채석장 알바: 고용 · 모인 것 받기
@@ -2591,6 +2604,7 @@ async function fishOnce(c, b, at, env, user, now) {
   // 관리자 치트 lgOnly: 전설만 + 늘 낚임
   if (lgOnly) for (let i = 0; i < 400 && fish.grade !== 'legend'; i++) fish = rollFish(RODS.length - 1, BAITS.length - 1, sea);
   const base = { wait, cooldown: FISHING.cooldown, sea: ar ? !!fish.sea : sea, sh: sh ? sh.id : 0, ...(ar && { area: ar.id }), ...(lu.use && { lure: { k: 'bait', id: c._lu?.bait, left: lureOn(c, 'bait')?.left || 0 } }) };
+  const luU = lu.use && c._lu?.bait ? { [c._lu.bait]: 1 } : {}; if (ar) gaNote(c, now, ar.id, { t: 1, u: luU });   // 📋 오늘 채집 기록: 던진 횟수 · 쓴 미끼 (놓쳐도)
   if (!lgOnly && Math.random() >= Math.min(1, fishHit(F.rod, D.fx) + (sh || ar ? FSHADOW.hit : 0))   /* 2026-12-21 민들래 · 사용자: 100% 넘으면 무조건 (예전 99% 상한) */) return { ...base, caught: false, fish: { i: fish.i, n: fish.n, grade: fish.grade, id: fish.id } };
   const day = dayKey(now), dayN = fd[0] === day ? fd[1] + 1 : 1; c.life.fday = [day, dayN]; const tired = 1;   // 2026-11-21 사용자 요청: '하루 400마리 넘으면 값 절반' 없앰 (원래 매크로 대비용) // 하루에 너무 많이 낚으면 값이 절반
   const big = isBigFish(fish), price = Math.round(fish.price * tired), info = JSON.stringify({ id: fish.id, i: fish.i, n: fish.n, grade: fish.grade, len: fish.len, price });
@@ -2607,6 +2621,7 @@ async function fishOnce(c, b, at, env, user, now) {
     c.life.fsr = [...reps.filter(r => Array.isArray(r) && r[0] >= at - keep), [at, sh.id % 100000]]; }   // 2026-11-24 다른 곳에 하나 새로 (전체 수 그대로)
   { const hi = fish.grade === 'rare' || fish.grade === 'legend'; lskTrack(c, 'fish'); const seaF = ar ? fish.sea : sea; if (seaF) lskTrack(c, 'seaFish'); if (hi) { lskTrack(c, 'rareGet'); if (seaF) lskTrack(c, 'rareSea'); } if (fish.grade === 'legend') { lskTrack(c, 'legendGet'); lskTrack(c, 'legendFish'); } }   // 2026-11-25 생활 스킨 미션
   const pearl = rollPearl(c), lsk = lskRoll(c, 'fish'), lx = LIFE_ON ? lifeGain(c, 'fish', LIFE_XP_EACH.fish, now, undefined, b.fk || 1) : null, lexp = LIFE_ON ? 0 : lifeExp(c, 'fish'); if (lexp) addExp(c, lexp);   // 2026-11-25 낚시 성공 한 번 = 5 (행운으로 한 마리 더여도 한 번)
+  if (ar) { const q = luckyF ? 2 : 1; gaNote(c, now, ar.id, { n: q, v: sell * q, x: (lx?.a || 0) + (lx?.t || 0), f: { [fish.id]: q }, m: { pearl: (pearl ? 1 : 0) + (lfx ? 1 : 0) }, top: [fish.id, sell, fish.len] }); }   // 📋 오늘 채집 기록
   if (big) cntAdd(c, 'perfect'); if (fish.grade === 'legend') cntAdd(c, 'legendFish'); if (fish.n === '낡은 장화') cntAdd(c, 'boot');
   return { ...base, caught: true, big, lexp, lx, pearl, ...(lsk.length && { lsk }), lucky: luckyF ? { k: 'fish', n: 1, ex: lfx } : 0, fish: { ...fish, price: sell }, sold: auto ? 1 : 0, bagN: bag.length, tired: tired < 1, chron: fish.grade === 'legend' ? ['fish', `전설 물고기 ${fish.n} ${fish.len}cm를 낚았어요!`] : lskChron(user, lsk) || null, legend: fish.grade === 'legend' ? ['fish', { id: fish.id, n: fish.n, len: fish.len, p: sell }] : null,
     after: async () => { await env.DB.prepare(`INSERT INTO fishing (user_id, bait, count, gold, day, day_n, best_price, best_price_fish, best_len, best_len_fish, price_at, len_at, count_at) VALUES (?, '', 1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
