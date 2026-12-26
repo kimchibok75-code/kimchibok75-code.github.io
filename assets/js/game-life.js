@@ -365,10 +365,11 @@ export function lootBoxRoll(rnd = Math.random) { const L = lootBoxList(), b = rn
 //   등급 흔함 45 · 보통 35 · 희귀 15 · 전설 5%. 같은 등급 안은 고르게(전설만 특수 주괴 3 · 다이아 2). 개수 = 쓰는 양 · 귀한 정도로 정함 (흔한 것은 많이, 귀한 것은 1~2개)
 export const PROC_BOX = { cost: 10, list: [
   // [재료 id, 등급, 확률 %, 최소, 최대]
-  ['plank', 'c', 15, 200, 400], ['brick', 'c', 15, 150, 300], ['ingot', 'c', 15, 15, 30],
-  ['fine_plank', 'n', 7, 8, 15], ['leather', 'n', 7, 4, 8], ['cloth', 'n', 7, 4, 8], ['cut_quartz', 'n', 7, 6, 12], ['fine_ingot', 'n', 7, 3, 6],
-  ['special_plank', 'r', 2.5, 2, 4], ['cut_amber', 'r', 2.5, 2, 4], ['cut_amethyst', 'r', 2.5, 2, 3], ['cut_ruby', 'r', 2.5, 1, 2], ['cut_sapphire', 'r', 2.5, 1, 2], ['cut_emerald', 'r', 2.5, 1, 2],
-  ['special_ingot', 'l', 3, 1, 1], ['cut_diamond', 'l', 2, 1, 1]] };
+  // 2026-12-27 수피라 건의: 개수가 너무 적음 (다이아 · 특수 주괴 1개뿐) → 귀할수록 더 많이 올림 (흔함 1.5배 · 보통 2.5배 · 희귀 3배 · 전설 3~5개)
+  ['plank', 'c', 15, 300, 600], ['brick', 'c', 15, 220, 450], ['ingot', 'c', 15, 25, 45],
+  ['fine_plank', 'n', 7, 20, 35], ['leather', 'n', 7, 10, 20], ['cloth', 'n', 7, 10, 20], ['cut_quartz', 'n', 7, 15, 30], ['fine_ingot', 'n', 7, 8, 15],
+  ['special_plank', 'r', 2.5, 6, 12], ['cut_amber', 'r', 2.5, 6, 12], ['cut_amethyst', 'r', 2.5, 6, 9], ['cut_ruby', 'r', 2.5, 4, 6], ['cut_sapphire', 'r', 2.5, 4, 6], ['cut_emerald', 'r', 2.5, 4, 6],
+  ['special_ingot', 'l', 3, 3, 5], ['cut_diamond', 'l', 2, 3, 5]] };
 export const PROC_GRADE = { c: ['흔함', '#8a8f98'], n: ['보통', '#3d8f55'], r: ['희귀', '#3b6fd6'], l: ['전설', '#d08a12'] };
 export function procBoxRoll(rnd = Math.random) {
   const L = PROC_BOX.list, tot = L.reduce((a, x) => a + x[2], 0); let y = rnd() * tot, o = L[L.length - 1];
