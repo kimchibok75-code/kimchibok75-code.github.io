@@ -78,18 +78,24 @@ const howl = (f, at = 0, v = 1) => { tone({ type: 'sine', f: f * .8, f2: f * 1.2
 
 // ───── 효과음 목록 ─────  r = 높낮이를 살짝 흔드는 값 (같은 소리가 똑같이 안 들리게)
 // 녹음한 효과음 (2026-12-27, 스트랭스): assets/audio/sfx/st-*.mp3 = Freesound의 CC0 녹음 + 코드로 만든 바위 소리를 섞은 것. 그 직업으로 사냥터 · 레이드에 들어갈 때만 받음 (sfxWarm), 아직 못 받았으면 예전 소리
-const SMP = {}, SMV = { qup: .45, qhit: .32, qpop: .3, qdrop: .3, jump: .36, swing: .45, land: .28, throw: .42, thit: .32, catch: .32 }, SMO = { qup: 'warp', qhit: 'boom', qpop: 'hit', qdrop: 'hit', jump: 'warp', land: 'boom', throw: 'crit', thit: 'boom', catch: 'hit' };
-export function sfxWarm() {
+const SMP = {}, SMV = { qup: .45, qhit: .32, qpop: .3, qdrop: .3, jump: .36, swing: .45, land: .28, throw: .42, thit: .32, catch: .32,
+  rpshot: .4, rpopen: .55, rpgust: .36, rpfade: .5, rpstorm: .42, rpvol: .26, rphit: .22, rpsuck: .48, rpburst: .36, rpcharge: .34, rprapid: .32, rplast: .36 },   /* rp… = 래피드슈터 전직 스킬 (2026-12-27, ChibokSound/rp/mix.py) */
+  SMO = { qup: 'warp', qhit: 'boom', qpop: 'hit', qdrop: 'hit', jump: 'warp', land: 'boom', throw: 'crit', thit: 'boom', catch: 'hit', rpshot: 'arrow', rpgust: 'warp', rpvol: 'arrow', rphit: 'hit', rpburst: 'boom', rprapid: 'jVolley', rplast: 'boom' };
+const rpK = k => k.startsWith('rp'), SMF = k => (rpK(k) ? 'rp-' + k.slice(2) : 'st-' + k);
+export function sfxWarm(w = 'st') {   // w: 'st' 스트랭스 · 'rp' 래피드슈터
   if (!A || SND.sfx <= 0) return; const v = new URL(import.meta.url).search;
-  for (const k in SMV) if (!SMP[k]) { SMP[k] = 1; fetch(`assets/audio/sfx/st-${k}.mp3${v}`).then(r => (r.ok ? r.arrayBuffer() : Promise.reject())).then(b => new Promise((ok, no) => { const p = A.decodeAudioData(b, ok, no); if (p && p.then) p.then(ok, no); })).then(b => { SMP[k] = b; }).catch(() => { SMP[k] = 0; }); }
+  for (const k in SMV) if (!SMP[k] && rpK(k) === (w === 'rp')) { SMP[k] = 1; fetch(`assets/audio/sfx/${SMF(k)}.mp3${v}`).then(r => (r.ok ? r.arrayBuffer() : Promise.reject())).then(b => new Promise((ok, no) => { const p = A.decodeAudioData(b, ok, no); if (p && p.then) p.then(ok, no); })).then(b => { SMP[k] = b; }).catch(() => { SMP[k] = 0; }); }
 }
 function smp(k, r, v = 1) {
-  const b = SMP[k]; if (!b || b === 1) { if (!b) sfxWarm(); return SMO[k] && FX[SMO[k]](r); }
+  const b = SMP[k]; if (!b || b === 1) { if (!b) sfxWarm(rpK(k) ? 'rp' : 'st'); return SMO[k] && FX[SMO[k]](r); }
   const s = A.createBufferSource(), g = A.createGain(); s.buffer = b; s.playbackRate.value = 1 + (r - 1) * .6; g.gain.value = SMV[k] * v; s.connect(g); g.connect(sfxBus); s.start();
 }
 const FX = {
   stQup: (r, v) => smp('qup', r, v), stQhit: (r, v) => smp('qhit', r, v), stQpop: (r, v) => smp('qpop', r, v), stQdrop: (r, v) => smp('qdrop', r, v),   // 대지 진동
   stJump: (r, v) => smp('jump', r, v), stSwing: (r, v) => smp('swing', r, v), stLand: (r, v) => smp('land', r, v),   // 낙하 강타
+  rpShot: (r, v) => smp('rpshot', r, v), rpOpen: (r, v) => smp('rpopen', 1, v), rpGust: (r, v) => smp('rpgust', r, v), rpFade: (r, v) => smp('rpfade', 1, v),   // 윈드 가디스
+  rpStorm: (r, v) => smp('rpstorm', r, v), rpVol: (r, v) => smp('rpvol', r, v), rpHit: (r, v) => smp('rphit', r, v), rpSuck: (r, v) => smp('rpsuck', 1, v), rpBurst: (r, v) => smp('rpburst', r, v),   // 애로우 템페스트
+  rpCharge: (r, v) => smp('rpcharge', r, v), rpRapid: (r, v) => smp('rprapid', 1, v), rpLast: (r, v) => smp('rplast', r, v),   // 리미트 브레이크
   stThrow: (r, v) => smp('throw', r, v), stThit: (r, v) => smp('thit', r, v), stCatch: (r, v) => smp('catch', 1, v),   // 지팡이 투척
   click: r => tone({ type: 'triangle', f: 720 * r, f2: 540 * r, t: .05, v: .16 }),
   open: r => { tone({ f: 520 * r, t: .07, v: .14 }); tone({ f: 780 * r, t: .1, v: .14, at: .05 }); },
