@@ -231,11 +231,11 @@ export const EMOJI = {
   '➕': 'plus', '✅': 'check', '🚫': 'ban', '⚠️': 'warn', '⚠': 'warn', '🚨': 'siren', '❗': 'exclaim', '❓': 'question', '⏳': 'hourglass', '⏱️': 'timer', '⏱': 'timer', '💤': 'zzz', '💨': 'wind', '🔄': 'refresh',
   '↔️': 'swap', '↔': 'swap', '⛶': 'full', '🗗': 'win', '🌙': 'moon', '💥': 'blast', '🌧️': 'rain', '🌧': 'rain', '❄️': 'snow', '❄': 'snow', '⚡': 'bolt', '☄️': 'meteor', '☄': 'meteor', '☀️': 'sun', '☀': 'sun', '📱': 'phone', '💻': 'pc', '💬': 'chat', '🔴': 'live', '📺': 'tv', '📰': 'paper', '👍': 'thumb', '🏆': 'trophy', '🥇': 'gold1', '🥈': 'gold2', '🥉': 'gold3',
   '🌄': 'fi_plain', '🎑': 'fi_forest', '🏜️': 'fi_canyon', '🏜': 'fi_canyon', '🏭': 'fi_factory', '🛤️': 'fi_mine', '🛤': 'fi_mine', '🌫️': 'fi_swamp', '🌫': 'fi_swamp', '🗻': 'fi_volcano', '🗾': 'fi_snow', '🕍': 'fi_clock', '🔯': 'fi_library',   /* 2026-11-26 사냥터 아이콘 (그림으로 바뀜) */
-  '⚜️': 'sanct', '⚜': 'sanct', '🔆': 'judge', '🖐️': 'grasp', '🖐': 'grasp', '⛓️': 'curse', '⛓': 'curse', '🪃': 'herd', '🦊': 'gust', '🔱': 'upsword', '🎇': 'upbow', '🎆': 'upstaff',   /* 2026-11-24 전직 Lv.120 강화 스킬 (사용자 그림) */   // 2026-11-23 팔라딘 스킬 (game.html이 사용자 그림 sk-sanct·sk-judge로 바꿔 씀)
+  '⚜️': 'sanct', '⚜': 'sanct', '🔆': 'judge', '🖐️': 'grasp', '🖐': 'grasp', '⛓️': 'curse', '⛓': 'curse', '🪃': 'herd', '🦊': 'gust', '🔱': 'upsword', '🎇': 'upbow', '🎆': 'upstaff', '🌍': 'stquake', '🏏': 'stsmash', '🎳': 'stthrow',   /* 2026-11-24 전직 Lv.120 강화 스킬 (사용자 그림) */   // 2026-11-23 팔라딘 스킬 (game.html이 사용자 그림 sk-sanct·sk-judge로 바꿔 씀)
   '🧪': 'tube', '😇': 'angel', '🌈': 'rainbow', '😵': 'dizzy', '🐱': 'cat', '🙈': 'hide', '😀': 'smile', '😂': 'laugh', '😑': 'meh', '😉': 'wink', '😢': 'sad',
 };
 ICONS.sanct = ICONS.shield; for (const k of ['plain', 'forest', 'canyon', 'factory', 'mine', 'swamp', 'volcano', 'snow', 'clock', 'library']) ICONS['fi_' + k] = ICONS.trophy;   /* 2026-11-26 사냥터 아이콘: 그림(fi-*.webp)으로 바뀜 */
- ICONS.judge = ICONS.sun; ICONS.grasp = ICONS.lich; ICONS.curse = ICONS.lich; ICONS.herd = ICONS.wind; ICONS.gust = ICONS.wind; ICONS.upsword = ICONS.sanct; ICONS.upbow = ICONS.wind; ICONS.upstaff = ICONS.blast;   // 그림을 못 불러왔을 때 대신 보일 것
+ ICONS.judge = ICONS.sun; ICONS.grasp = ICONS.lich; ICONS.curse = ICONS.lich; ICONS.herd = ICONS.wind; ICONS.gust = ICONS.wind; ICONS.upsword = ICONS.sanct; ICONS.upbow = ICONS.wind; ICONS.upstaff = ICONS.stquake = ICONS.stsmash = ICONS.stthrow = ICONS.blast;   // 그림을 못 불러왔을 때 대신 보일 것
 
 // SVG 글 만들기
 const attrs = o => Object.entries(o).map(([k, v]) => `${k}="${typeof v === 'number' ? +v.toFixed(2) : v}"`).join(' ');
