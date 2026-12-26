@@ -50,6 +50,7 @@ import { GP, gpOf, gpSnap, giveExp, JUMP_COIN, NPC_DELIV, HEIST, GRADE_UP, grade
 import { LDG_SWEEP } from '../../assets/js/game-rules.js';   // 2026-12-14 전리품 던전 소탕
 import { maintGet, maintSet, MAINT_MSG } from './maint.js';
 import { lifeEcon, econDue, econList, craftStat } from './econ.js';   // 2026-11-27 생활 경제 지표 (3시간마다)
+import { acEv, isHoney, acReject, acWatch, goldScan, acClean, acRules, acRuleSet, acEvents, acLogs, acAct, acNote, chkOpen, chkGet, chkAnswer } from './ac.js';   // 2026-12-26 통합 안티치트
 import { macroIn, macroScan, macroCount, macroList, macroUser, macroOk } from './macro.js';   // 2026-12-26 매크로 감시
 import { track, bumpReject, scan, snapAll, restore, groups, hash as gHash, devOf } from './guard.js';
 import { riskScan, riskList, riskAct } from './risk.js';   // 2026-12-15 부정 거래 검토
@@ -172,7 +173,7 @@ export default {
         env.DB.prepare('DELETE FROM ccu WHERE at < ?').bind(t - 90 * d),   // 2026-11-25 동시 접속 기록 90일   // 2026-11-21 오류 기록 14일
       ]).catch(() => {}));
       ctx.waitUntil(scan(env).catch(e => console.error('scan', e?.stack || e)));   // 2026-11-20 어뷰징 감시 (한 시간마다)
-      ctx.waitUntil(macroScan(env).catch(e => console.error('macro', e?.stack || e)));   // 2026-12-26 매크로 점수 (한 시간마다)
+      ctx.waitUntil(goldScan(env).catch(e => console.error('goldScan', e?.stack || e)).then(() => acClean(env)).catch(e => console.error('acClean', e?.stack || e)).then(() => macroScan(env)).catch(e => console.error('macro', e?.stack || e)));   // 2026-12-26 매크로 점수 (한 시간마다)
       ctx.waitUntil(riskScan(env).catch(e => console.error('risk', e?.stack || e)));   // 2026-12-15 치우친 거래 검토 (한 시간마다)
       if (new Date(t + 9 * 3600e3).getUTCHours() === 4) ctx.waitUntil(snapAll(env, dayKey(t)).catch(e => console.error('snap', e?.stack || e))); ctx.waitUntil(econDay(env, dayKey(t)).catch(e => console.error('econ', e?.stack || e)));   // 매일 새벽 4시 캐릭터 사본
     }
@@ -303,7 +304,7 @@ async function route(req, env, url, timing, ctx) {
     return json({ ok: true, terms: 1 });
   }
   if (s.user.terms !== TERMS_VER && m === 'POST' && TERMS_BLOCK.has(p)) fail(403, '게임 이용 안내에 동의해야 이용할 수 있어요. 새로 고침해 주세요');   // 동의 전에는 게임 요청을 모두 막음 (읽기만 됨)
-  if (m === 'GET' && p === '/api/me') { await track(env, s.user.id, req); return play(env, s.user, async (c, at, out) => { const r = dailyBonus(c, at); out.ltr = await letterN(env, s.user.id); if (s.user.is_admin) out.adm = await admCounts(env); else if (await ipWarnNeed(env, s.user.id, c, s.user.nick)) out.ipw = 1; return r; }, undefined, undefined, timing); }
+  if (m === 'GET' && p === '/api/me') { await track(env, s.user.id, req); return play(env, s.user, async (c, at, out) => { const r = dailyBonus(c, at); out.ltr = await letterN(env, s.user.id); if (await chkOpen(env, s.user.id)) out.hc = 1; if (s.user.is_admin) out.adm = await admCounts(env); else if (await ipWarnNeed(env, s.user.id, c, s.user.nick)) out.ipw = 1; return r; }, undefined, undefined, timing); }
   if (m === 'POST' && p === '/api/logout') { await env.DB.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(s.tokenHash).run(); return json({ ok: true }); }
   if (m === 'POST' && p === '/api/character') return saveLook(req, env, s.user);
   if (m === 'POST' && p === '/api/move') return saveMove(req, env, s.user);
@@ -383,11 +384,14 @@ async function route(req, env, url, timing, ctx) {
   if (s.user.nick === BOT.nick && (tradeRoute || /^\/api\/(market|guild)/.test(p))) fail(403, '클로드AI는 경매장 · 모험가 길드를 쓰지 않아요');   // 2026-12-04
   if (m === 'POST' && g && !tradeRoute && !VER_FREE.has(p) && !/^(localhost|127\.0\.0\.1)$/.test(url.hostname) && !(await verOk(req))) return json({ error: '게임이 새로 바뀌었어요. 새로 고침할게요', ver: VER.cur, old: 1 }, 426);   // 2026-11-28 예전 화면 막기
   if (m === 'POST' && g) { const b = await readBody(req); if (b && typeof b === 'object') { for (const k of Object.keys(b)) if (k[0] === '_') delete b[k]; b._dev = String(req.headers.get('X-Dev') || '').slice(0, 64); if (b.hk && typeof b.hk === 'object') b.hk.dev = b._dev; if (/^(localhost|127\.0\.0\.1)$/.test(url.hostname)) b._local = 1; }   // 2026-11-21 _로 시작하는 값은 서버 안에서만 씀 (예: 분수 _o를 보내 잭팟을 고르는 것 막기) · 2026-11-23 _local = 이 컴퓨터 테스트 서버
-    try { const res = await play(env, s.user, (c, at, out) => { statIn(c, b.st); jailCheck(c, p, at); if (PRO_PATH.test(tradeRoute ? '/api/market/' + tradeRoute[2] : p) && !c._adm) { if (!proOk(c)) fail(400, proTxt(c)); if ((s.user.trade_until || 0) > at) fail(403, `거래가 정지된 계정이에요 (${kTime(s.user.trade_until)}까지). 받기 · 취소는 할 수 있어요`); }   /* 2026-12-15 부정 거래 조치 */ return g(c, b, at, out, env, s.user, ctx); }, b.pu && typeof b.pu === 'object' ? b.pu : null, b.hk && typeof b.hk === 'object' ? (b._local ? b.hk : { k: b.hk.k, ...(typeof b.hk.id === 'string' && /^[a-f0-9-]{36}$/.test(b.hk.id) && Number.isSafeInteger(b.hk.start) && { id: b.hk.id, start: b.hk.start }), dev: b._dev, cov: Math.max(0, Math.min(3600, +b.hk.cov || 0)), ...(Array.isArray(b.hk.fp) && { fp: b.hk.fp.slice(0, 4).map(v => +v || 0) }), ...(b.hk.b > 0 && { b: Math.min(12, Math.floor(+b.hk.b) || 0), bk: b.hk.bk && typeof b.hk.bk === 'object' ? b.hk.bk : null }) }) : null, timing); ctx.waitUntil(macroIn(env, s.user.id, p, b, true)); return res; } catch (e) {   /* hk.ex(3배속 시계)는 이 컴퓨터 테스트 서버만 */ if (e instanceof HttpError && e.status === 400) await bumpReject(env, s.user.id); throw e; } }
+    try { const res = await play(env, s.user, (c, at, out) => { statIn(c, b.st); jailCheck(c, p, at); if (PRO_PATH.test(tradeRoute ? '/api/market/' + tradeRoute[2] : p) && !c._adm) { if (!proOk(c)) fail(400, proTxt(c)); if ((s.user.trade_until || 0) > at) fail(403, `거래가 정지된 계정이에요 (${kTime(s.user.trade_until)}까지). 받기 · 취소는 할 수 있어요`); }   /* 2026-12-15 부정 거래 조치 */ return g(c, b, at, out, env, s.user, ctx); }, b.pu && typeof b.pu === 'object' ? b.pu : null, b.hk && typeof b.hk === 'object' ? (b._local ? b.hk : { k: b.hk.k, ...(typeof b.hk.id === 'string' && /^[a-f0-9-]{36}$/.test(b.hk.id) && Number.isSafeInteger(b.hk.start) && { id: b.hk.id, start: b.hk.start }), dev: b._dev, cov: Math.max(0, Math.min(3600, +b.hk.cov || 0)), ...(Array.isArray(b.hk.fp) && { fp: b.hk.fp.slice(0, 4).map(v => +v || 0) }), ...(b.hk.b > 0 && { b: Math.min(12, Math.floor(+b.hk.b) || 0), bk: b.hk.bk && typeof b.hk.bk === 'object' ? b.hk.bk : null }) }) : null, timing); ctx.waitUntil(Promise.all([macroIn(env, s.user.id, p, b, true), acWatch(env, s.user.id, p, b, true)])); return res; } catch (e) {   /* hk.ex(3배속 시계)는 이 컴퓨터 테스트 서버만 */ if (e instanceof HttpError && e.status === 400) { await bumpReject(env, s.user.id); ctx.waitUntil(Promise.all([acReject(env, s.user.id, p), acWatch(env, s.user.id, p, b, false)])); } throw e; } }
   if (m === 'POST' && p === '/api/password') return changePw(req, env, s);
   if (m === 'POST' && p === '/api/nick') return changeNick(req, env, s);
   if (m === 'POST' && p === '/api/recovery-code') return newRecovery(req, env, s.user);
   if (m === 'POST' && p === '/api/reset') return resetAccount(req, env, s.user);
+  if (m === 'GET' && p === '/api/human') return json(await chkGet(env, s.user.id));   // 2026-12-26 사람 확인 (관리자가 요청했을 때만)
+  if (m === 'POST' && p === '/api/human') return json(await chkAnswer(env, s.user.id, await readBody(req)));
+  if (isHoney(p) && !s.user.is_admin) ctx.waitUntil(acEv(env, s.user.id, 'honey', 3, `${m} ${p}`));
   fail(404, '없는 주소예요');
 }
 
@@ -824,7 +828,7 @@ async function play(env, user, fn, pu, hk, timing) {   // hk: 사냥 중 화면�
       if (c._perf) { const P = c._perf; await env.DB.prepare('INSERT INTO perf_log (user_id, at, sec, frames, slow, kills, field, phone, lv) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(user.id, Date.now(), +P.s.toFixed(1), Math.round(P.f), +P.sl.toFixed(1), P.k, P.fi, P.ph ? 1 : 0, c.lv).run().catch(() => {}); }
       if (c._fund > 0 && user.nick !== TEST_NICK && !user.nick.startsWith('zz')) { await env.DB.prepare('UPDATE village SET fund = fund + ? WHERE id = 1').bind(c._fund).run().catch(() => {}); WORLD.at = NEWS.at = 0; }   // 마을 금고 (테스트 계정은 안 셈)
       if (c._cheat) { const x = c._cheat; await env.DB.prepare(`INSERT INTO flags (user_id, k, why, score, at) VALUES (?, 'hunt-kill', ?, 1, ?) ON CONFLICT(user_id, k) DO UPDATE SET why = excluded.why, score = flags.score + 1, at = excluded.at`)
-        .bind(user.id, `불가능한 사냥 처치 수: 요청 ${x.req.toLocaleString()}마리 · 허용 ${x.allow.toLocaleString()}마리 (${x.sec}초, ${x.f}) — 넘친 몫은 안 줌`.slice(0, 300), Date.now()).run().catch(() => {}); }   // 2026-11-25 보안: 이상할 때만 기록 (score = 발생 횟수)
+        .bind(user.id, `불가능한 사냥 처치 수: 요청 ${x.req.toLocaleString()}마리 · 허용 ${x.allow.toLocaleString()}마리 (${x.sec}초, ${x.f}) — 넘친 몫은 안 줌`.slice(0, 300), Date.now()).run().catch(() => {}); await acEv(env, user.id, 'killcap', 3, `${x.sec}초에 ${x.req.toLocaleString()}마리 보고 · 허용 ${x.allow.toLocaleString()} · ${x.f}`); }   // 2026-11-25 보안: 이상할 때만 기록 (score = 발생 횟수)
       if (res.chron) await chron(env, res.chron[0], `${user.nick}님이 ${res.chron[1]}`);
       { const nw = [...(res.lsk || []), ...(out.lsk || []), ...(out.hunt?.lsk || [])].filter(x => x?.new && x.how === 'drop');
         if (nw.length && !res.lsk?.some(x => x.new)) {
@@ -3079,7 +3083,7 @@ async function admin(p, m, req, env, user, url) {
   const isDev = user.nick === TEST_NICK || /^(localhost|127\.0\.0\.1)$/.test(url.hostname);   // 2026-11-22 테스트 계정, 또는 테스트 서버(이 컴퓨터)
   const DB = env.DB, t = now(), q = k => url.searchParams.get(k) || '';
   const body = m === 'POST' ? await readBody(req) : {}, id = Number(body.id);
-  const userOf = async uid => { const u = await DB.prepare('SELECT id, nick FROM users WHERE id = ?').bind(uid).first(); if (!u) fail(404, '없는 사람이에요'); return u; };
+  const userOf = async uid => { const u = await DB.prepare('SELECT id, nick, is_admin FROM users WHERE id = ?').bind(uid).first(); if (!u) fail(404, '없는 사람이에요'); return u; };
   const done = async (kind, detail) => DB.prepare('INSERT INTO activity (user_id, kind, detail, at) VALUES (?, ?, ?, ?)').bind(user.id, 'admin-' + kind, detail, t).run();
   if (m === 'POST' && p === '/api/admin/live') {   // 방송 보너스를 정해진 분만큼 켬 (0 = 끔)
     const min = Math.max(0, Math.min(600, Math.floor(Number(body.min) || 0)));
@@ -3320,7 +3324,17 @@ async function admin(p, m, req, env, user, url) {
     await DB.prepare('UPDATE flags SET ok_until = ? WHERE user_id = ?').bind(t + days * DAY, u.id).run(); await done('flag-ok', `${u.nick} ${days}일`); return json({ ok: true });
   }
   if (m === 'GET' && p === '/api/admin/macro') return json(await macroList(env, t));   // 2026-12-26 🤖 매크로 감시
-  if (m === 'GET' && p === '/api/admin/macro/user') return json(await macroUser(env, Number(q('id')) || 0, t));
+  if (m === 'GET' && p === '/api/admin/macro/user') { const u = Number(q('id')) || 0; await acNote(env, user.id, u, 'view'); return json(await macroUser(env, u, t)); }   // 누가 누구 기록을 봤는지도 남김
+  if (m === 'GET' && p === '/api/admin/ac/rules') return json(await acRules(env));   // 2026-12-26 🔒 보안
+  if (m === 'GET' && p === '/api/admin/ac/events') return json(await acEvents(env, q('k'), Number(q('id')) || 0));
+  if (m === 'GET' && p === '/api/admin/ac/log') return json(await acLogs(env));
+  if (m === 'POST' && p === '/api/admin/ac/rule') { if (!(await acRuleSet(env, String(body.rule || ''), String(body.mode || '')))) fail(400, '없는 규칙이에요'); await acNote(env, user.id, 0, 'rule', `${body.rule} → ${body.mode}`); return json(await acRules(env)); }
+  if (m === 'POST' && p === '/api/admin/ac/act') {
+    const u = await userOf(id), act = String(body.act || ''); if (u.is_admin && ['ban', 'warn', 'logout'].includes(act)) fail(400, '관리자 계정에는 할 수 없어요');
+    try { await acAct(env, user, u, act, body.note, why => toRooms(env, { act: 'kick', id: u.id, why }), t); } catch (e) { fail(400, e.message); }
+    if (act === 'check') try { await toRooms(env, { act: 'hc', id: u.id }); } catch {}
+    await done('ac-' + act, `${u.nick} ${String(body.note || '').slice(0, 80)}`); return json({ ok: true });
+  }
   if (m === 'POST' && p === '/api/admin/macro/ok') { const u = await userOf(id), d = body.days === 0 ? 0 : 30; await macroOk(env, u.id, d, t); await done('macro-ok', `${u.nick} ${d}일`); return json({ ok: true }); }
   if (m === 'POST' && p === '/api/admin/macro/scan') { const n = await macroScan(env, t); await done('macro-scan', String(n)); return json({ ok: true, n }); }
   if (m === 'POST' && p === '/api/admin/scan') { const n = await scan(env); await done('scan', String(n)); return json({ ok: true, n }); }   // 지금 바로 다시 검사

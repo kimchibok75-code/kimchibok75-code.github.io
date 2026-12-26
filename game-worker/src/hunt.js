@@ -133,7 +133,10 @@ export function settle(c, at, onGap = HUNT.onlineGap, pu, hk) {   // onGap: 100%
     const K = rep?.k && typeof rep.k === 'object' && D.hit > 0 ? rep.k : {};   // 2026-11-25 무기가 없으면 처치 보상 없음
     // 2026-11-25 보안: 처치 수 상한 = 그 시간 동안 사냥터에 나올 수 있는 몬스터 수 (화면은 몬스터가 쓰러지고 3초 뒤에 새로 나옴 → 한 자리에서 3초에 1마리가 최대)
     //   자리 수 = 향로까지 더한 사냥터 몬스터 수. 넉넉하게 2.5초에 1마리 + 처음 자리 수 + 여유 10 (네트워크 지연 · 재시도 · 광역 · 필살 모두 이 안). 능력치와 상관없이 정상 플레이는 절대 못 넘음
-    const slots = INCENSE.base + incLv(c), el = Math.max(Math.max(0, (at - repFrom) / 1000), Math.max(0, Math.min(3600, +rep?.cov || 0))) + Math.max(0, +rep?.ex || 0)   /* 2026-12-14 cov: 휴대폰이 멈췄다 따라잡으며 한꺼번에 보고해도 화면이 계산한 시간만큼 인정 (누락 없게) */, allow = Math.ceil(slots * (el + 6) / 2.5) + slots + 10;
+    const slots = INCENSE.base + incLv(c), el = Math.max(Math.max(0, (at - repFrom) / 1000), Math.max(0, Math.min(3600, +rep?.cov || 0))) + Math.max(0, +rep?.ex || 0)   /* 2026-12-14 cov: 휴대폰이 멈췄다 따라잡으며 한꺼번에 보고해도 화면이 계산한 시간만큼 인정 (누락 없게) */, allow0 = Math.ceil(slots * (el + 6) / 2.5) + slots + 10;
+    // 2026-12-26 보안: 위 여유분(처음 자리 수 + 10 …)을 요청마다 새로 줘서, 보고를 잘게 나눠 보내거나 cov(화면이 계산한 초)를 부풀리면 처치가 공짜로 늘었음 → 서버 시계로 채워지는 통 하나(life.hkb, 사냥터를 나갔다 와도 이어짐)에서 꺼내 씀 (최대 1시간어치, 멈췄다 따라잡는 정상 플레이는 그대로)
+    const KL = c.life ||= {}; { const kb = Array.isArray(KL.hkb) ? KL.hkb : [0, h.start || at]; KL.hkb = [Math.min(3610, kb[0] + Math.max(0, (at - kb[1]) / 1000) + Math.max(0, +rep?.ex || 0)), at]; }
+    const allow = Math.max(0, Math.min(allow0, Math.ceil(slots * (KL.hkb[0] + 6) / 2.5) + slots + 10));
     let req = 0; for (const [k, v] of Object.entries(K)) if (Object.hasOwn(MONS, k) && allowedMons.includes(k)) req += Math.max(0, Math.min(20000, Math.floor(+v || 0)));
     let got = 0, left = Math.min(req, allow); if (req > allow) out.cheat = { req, allow, sec: Math.round(el), f: f.n };   // 넘친 몫은 안 줌 → index.js가 의심 기록
     for (const [k, v] of Object.entries(K)) {
@@ -143,6 +146,7 @@ export function settle(c, at, onGap = HUNT.onlineGap, pu, hk) {   // onGap: 100%
       for (let i = 0; i < n; i++) { const lv0 = c.lv, [g, e] = reward(c, h, out, f, mk, D, false, 1); onG += g; onE += e; if (c.lv !== lv0) D = derive(c); }
       got += n;
     }
+    if (got > 0) KL.hkb[0] = +(KL.hkb[0] - got * 2.5 / slots).toFixed(2);
     if (h.ld && rep?.b > 0) {   // 2026-12-02 전리품 던전 보스: 화면에서 잡은 수 (나온 웨이브 × 3까지만)
       const el = (at - h.ld.at) / 1000 + (h.ld.ex || 0) + Math.max(0, +rep?.ex || 0) + 5, due = LOOTDG.waves.filter(w => el >= w).length * LOOTDG.bossN, nb = Math.max(0, Math.min(Math.floor(+rep.b || 0), due - (h.ld.bk || 0)));
       const hasBossReport = rep.bk && typeof rep.bk === 'object', BK = []; if (hasBossReport) for (const [k, v] of Object.entries(rep.bk)) { const B = pool.bosses.find(x => x.k === k); if (B) for (let i = 0; i < Math.min(12, Math.floor(+v || 0)); i++) BK.push(B); }   /* 2026-12-02 어느 사냥터 보스였는지 (없으면 무작위) */

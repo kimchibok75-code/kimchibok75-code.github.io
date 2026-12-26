@@ -190,7 +190,7 @@ export class Raid extends DurableObject {
       if (!r || r.done) return J({ error: '진행 중인 레이드가 없어요' }, 400);
       r.done = true; r.fail = 1; r.endAt = t; r.sk = []; if (r.mw) { r.mw.ev = null; r.mw.ent = {}; r.mw.inv = 0; } if (t < r.start) r.orig ||= r.start;
       await this.keep(); await this.ctx.storage.deleteAlarm(); this.all({ t: 'end', ...this.pub(r) });
-      return J({ ok: true, boss: r.boss });
+      if (this.rl?.size) await this.logAll(r, t).catch(() => {}); return J({ ok: true, boss: r.boss });
     }
     if (p === '/join') {
       const b = await req.json(), st = this.open(r, t);
@@ -230,11 +230,15 @@ export class Raid extends DurableObject {
   }
 
   // 2026-12-26 사용자: 거울 마녀 등 모든 레이드의 한 판 기록 자세히 (메모리에 모아 끝날 때 mini_log로). raw 화면이 보고한 피해 · mx 가장 큰 보고 · ov 한도의 몇 배까지 보고했는지 · ovN 10배 넘은 횟수 · bad 이상한 값 · mv 움직인 칸 · still 가장 오래 가만히 있은 초 · wr 오답 분신 · br 부순 거울
-  track(uid) { this.rl ||= new Map(); let q = this.rl.get(uid); if (!q) this.rl.set(uid, q = { n: 0, raw: 0, mx: 0, ov: 0, ovN: 0, bad: 0, mv: 0, still: 0, wr: 0, br: 0 }); return q; }
+  track(uid) { this.rl ||= new Map(); let q = this.rl.get(uid); if (!q) this.rl.set(uid, q = { n: 0, raw: 0, mx: 0, ov: 0, ovN: 0, bad: 0, mv: 0, still: 0, wr: 0, br: 0, ms: 0, mb: 0, re: [] }); return q; }
+  // 2026-12-26 안티치트: 가만히 있다가(0.4초↑) 움직이기 시작한 순간마다 — ms 횟수 · mb 진짜 입력이 없었던 횟수 · re 경고가 뜬 뒤 움직이기까지 ms
+  moved(R, uid, x, y, t) { const Q = this.track(uid); if (Q.mx0 === undefined) { Q.mx0 = x; Q.my0 = y; Q.mt = t; return; }
+    if (Math.hypot(x - Q.mx0, y - Q.my0) < 3) return; if (t - Q.mt >= 400 && t > R.start) { Q.ms++; Q.st = t; const e = (t - R.start) / 1000, w = this.pat(R).filter(p => e >= p.at - p.warn && e < p.at).map(p => e - (p.at - p.warn)); if (w.length && Q.re.length < 60) Q.re.push(Math.round(Math.min(...w) * 1000)); }
+    Q.mx0 = x; Q.my0 = y; Q.mt = t; }
   async logAll(R, t) {
     const L = Object.entries(R.players).filter(([, P]) => !P.bot), tot = L.reduce((a, [, P]) => a + (P.dmg || 0), 0) || 1, sec = Math.max(1, (t - R.start) / 1000);
     const rows = L.map(([id, P]) => { const q = this.rl?.get(+id) || {}, sus = []; if (q.bad) sus.push(`이상한 값 ${q.bad}번 보냄`); if (q.ovN >= 5) sus.push(`한도의 10배 넘는 피해 ${q.ovN}번 보고 (최고 ${Math.round(q.ov)}배)`);
-      return [+id, 1 + L.filter(([, o]) => o.dmg > P.dmg).length, sus.join(' · '), { boss: R.boss, sec: Math.round(sec), fail: R.fail ? 1 : 0, dead: P.dead ? 1 : 0, lv: P.lv || 0, dps: Math.round(P.dps || 0), dmg: Math.round(P.dmg || 0), share: +((P.dmg || 0) / tot).toFixed(3), n: q.n || 0, raw: Math.round(q.raw || 0), mx: Math.round(q.mx || 0), ov: +(q.ov || 0).toFixed(1), bad: q.bad || 0, mv: Math.round((q.mv || 0) / 32), still: Math.round(q.still || 0), ...(R.boss === 'mirror' && { wr: q.wr || 0, br: q.br || 0 }) }]; });
+      return [+id, 1 + L.filter(([, o]) => o.dmg > P.dmg).length, sus.join(' · '), { boss: R.boss, sec: Math.round(sec), fail: R.fail ? 1 : 0, dead: P.dead ? 1 : 0, lv: P.lv || 0, dps: Math.round(P.dps || 0), dmg: Math.round(P.dmg || 0), share: +((P.dmg || 0) / tot).toFixed(3), n: q.n || 0, raw: Math.round(q.raw || 0), mx: Math.round(q.mx || 0), ov: +(q.ov || 0).toFixed(1), bad: q.bad || 0, ms: q.ms || 0, mb: q.mb || 0, re: q.re || [], mv: Math.round((q.mv || 0) / 32), still: Math.round(q.still || 0), ...(R.boss === 'mirror' && { wr: q.wr || 0, br: q.br || 0 }) }]; });
     this.rl = new Map(); await miniLog(this.env, 'raid', R.start, rows, t);
   }
   send(ws, o) { try { ws.send(JSON.stringify(o)); } catch {} }
@@ -279,7 +283,7 @@ export class Raid extends DurableObject {
     if (m.t === 'm') {   // 2026-12-25 사용자: 자리만 0.1초마다 (피해 보고 'p'는 1초마다 그대로). 1초 15개까지, 모아서 0.06초에 한 번 알림
       { const w = Math.floor(t / 1000); if (P.mw !== w) { P.mw = w; P.mc2 = 0; } if (++P.mc2 > 15) return; }
       if (P.dead || !Number.isFinite(m.x) || !Number.isFinite(m.y)) return;
-      P.x = Math.max(0, Math.min(RAID.W * 32, m.x)); P.y = Math.max(0, Math.min(RAID.H * 32, m.y)); P.pa = t;
+      P.x = Math.max(0, Math.min(RAID.W * 32, m.x)); P.y = Math.max(0, Math.min(RAID.H * 32, m.y)); P.pa = t; this.moved(R, a.uid, P.x, P.y, t);
       if (t - (R.pAt || 0) >= 60) { R.pAt = t; this.all({ t: 'pos', ps: Object.entries(R.players).filter(([, Q]) => Q.pa && !Q.dead).map(([id, Q]) => [+id, Math.round(Q.x), Math.round(Q.y), Q.pa]), now: t }); }
       return;
     }
@@ -289,6 +293,7 @@ export class Raid extends DurableObject {
         if (Number.isFinite(m.d) && m.d > 0) { Q.raw += m.d; Q.mx = Math.max(Q.mx, m.d); }
         if (Number.isFinite(m.x) && Number.isFinite(m.y)) { const d = Q.lx === undefined ? 0 : Math.hypot(m.x - Q.lx, m.y - Q.ly); if (d > 6 || Q.lx === undefined) { Q.lx = m.x; Q.ly = m.y; Q.lt = t; Q.mv += d; } else Q.still = Math.max(Q.still, (t - Q.lt) / 1000); } }
       if (Number.isFinite(m.x) && Number.isFinite(m.y)) { P.x = Math.max(0, Math.min(RAID.W * 32, m.x)); P.y = Math.max(0, Math.min(RAID.H * 32, m.y)); }
+      if (Q.st) { if (Number.isFinite(m.i) && (m.i < 0 || m.i > t - Q.st + 2500)) Q.mb++; Q.st = 0; }   // m.i = 마지막 진짜 입력 뒤 ms (화면이 1초마다 보냄)
       if (m.dead) P.dead = true;
       if (Number.isFinite(m.r)) P.ride = m.r > 0 && !P.dead ? t + Math.min(16, m.r) * 1000 : 0;   // 2026-11-23 와일드헌터 늑대 질풍: 늑대를 타고 있음 (남은 초)
       // 2026-11-20 화면은 1초마다 보고. 0.7초 안에 또 온 보고는 피해를 안 셈 (예전엔 메시지마다 최소 0.2초어치 한도를 줘서 빨리 보내면 피해가 부풀었음)
