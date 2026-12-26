@@ -928,7 +928,7 @@ body.nrushing #chat, body.nrushing #feed { z-index: 9; } body.nrushing #feed li:
 /* 2026-11-30 전설 요리 v2 · 미식 스펙 */
 .ld-atebtn { font: inherit; font-size: 14px; font-weight: 700; padding: 11px; border-radius: 12px; border: 1px dashed #d9c48e; background: #fffaf0; color: #7a5c14; cursor: pointer; } .ld-atebtn small { color: #a08a50; margin-left: 4px; }
 .ld-ate { margin: 6px 0; padding: 0; list-style: none; max-height: 60vh; overflow-y: auto; counter-reset: a; } .ld-ate li { display: grid; grid-template-columns: 2em minmax(0, 1fr) auto; column-gap: 6px; align-items: baseline; padding: 6px 4px; border-bottom: 1px solid #eee6d4; counter-increment: a; } .ld-ate li::before { content: counter(a) '.'; color: #a08a50; font-size: 12px; } .ld-ate li small { grid-column: 2; color: #8a8270; font-size: 12px; } .ld-ate li b { grid-column: 3; grid-row: 1; color: #b9770e; }
-.ld-oddsbtn { font: inherit; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; border: 1px solid #d9c48e; background: #fff8e2; color: #8a6a1a; cursor: pointer; vertical-align: middle; } .ld-odds .ruletable { width: 100%; font-size: 12px; margin: 4px 0 8px; } .ld-odds .ruletable td, .ld-odds .ruletable th { text-align: center; padding: 3px 4px; } .ld-odds .muted { font-size: 12px; margin: 2px 0 6px; }
+.bs.rs .rs-card > h5.ld-h { flex-wrap: wrap; } .ld-oddsbtn { white-space: nowrap; font: inherit; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; border: 1px solid #d9c48e; background: #fff8e2; color: #8a6a1a; cursor: pointer; vertical-align: middle; } .ld-odds .ruletable { width: 100%; font-size: 12px; margin: 4px 0 8px; } .ld-odds .ruletable td, .ld-odds .ruletable th { text-align: center; padding: 3px 4px; } .ld-odds .muted { font-size: 12px; margin: 2px 0 6px; }
 .rs-leg { grid-auto-rows: max-content; } .rs-leg > .rs-card > * { flex-shrink: 0; } .rs-leg .ld-picks { max-height: 230px; overflow-y: auto; padding: 2px; }
 .ld-qual { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 10px 0 0; padding: 8px 12px; border-radius: 10px; background: #fbf6ea; border: 1px solid #ecdcb4; font-size: 13px; color: #6b5a3a; } .ld-star { color: #d4a017; letter-spacing: 1px; }
 .ld-cap { font-style: normal; font-size: 11px; font-weight: 800; padding: 1px 5px; border-radius: 6px; background: #fff1d6; color: #9a5b00; white-space: nowrap; } .ld-cap.mx { background: #ffe1dc; color: #b3261e; }
@@ -23674,6 +23674,13 @@ const ldOptHtml = o => (o || []).map(gmNorm).map(([k, v, q]) => {   /* 2026-12-1
 const ldItems = () => { const L = me.life || {}; return [...(L.fbag || []).filter(x => FISH_BY[x.id]?.grade === 'legend').map(x => ({ t: 'f', k: x.k, id: x.id, p: x.p, sz: `${x.len}cm` })),
   ...(L.farm?.bag || []).filter(x => CROP_BY[x.id]?.grade === 'legend').map(x => ({ t: 'c', k: x.k, id: x.id, p: x.p, sz: cropW(x.g) }))].filter(x => LD_ING[x.id]).sort((a, b) => b.p - a.p); };
 const ldKeyOf = x => `${x.t}-${x.k}`;
+// 2026-12-26 사용자: 자동 등록 — top 찾은 숨겨진 레시피 중 가진 재료로 가장 비싼 것 · new 아직 안 해 본 조합(조리 중인 것도 뺌) 중 재료가 가장 싼 것
+function ldAuto(k) {
+  const L = me.life || {}, all = ldItems(), F = all.filter(x => x.t === 'f'), C = all.filter(x => x.t === 'c'), busy = new Set((L.cq || []).map(o => o.ld).filter(Boolean)); let best = null;
+  for (const f of F) for (const c of C) { const q = ldKey(f.id, c.id), sum = f.p + c.p, ok = k === 'top' ? !!L.ldr?.[q] : !L.ldr?.[q] && !L.ldm?.[q] && !busy.has(q); if (ok && (!best || (k === 'top' ? sum > best.sum : sum < best.sum))) best = { f, c, sum }; }
+  if (!best) { sfx('error'); return toast(!F.length ? '전설 물고기가 없어요' : !C.length ? '전설 채소 · 과일 · 곡물이 없어요' : k === 'top' ? '가진 재료로 만들 수 있는 찾은 레시피가 없어요' : '가진 재료로는 안 해 본 조합이 없어요'); }
+  LDS.s = [ldKeyOf(best.f), ldKeyOf(best.c)]; LDS.pk = -1; sfx('click'); ldKeep(() => reopen?.());
+}
 function rsLegend() {
   const L = me.life || {}, all = ldItems(), R = L.ldr || {};
   LDS.s = LDS.s.map((v, i) => (v && all.some(x => ldKeyOf(x) === v && x.t === (i ? 'c' : 'f')) ? v : null));   /* 2026-11-30 사용자: 칸 1 = 전설 물고기 · 칸 2 = 전설 채소 · 과일 */
@@ -23682,9 +23689,9 @@ function rsLegend() {
   const slot = (i, it) => `<button type="button" class="rs-ls${it ? ' has' : ''}" data-x="ldslot:${i}"><span class="rs-lp${it ? '' : ' q'}">${it ? ldIngPic(it.id) : '✨'}</span><span><b>${it ? esc(ldIngN(it.id)) : i ? '전설 채소 · 과일 · 곡물' : '전설 물고기'}</b><small>${it ? `${it.sz} · 🪙 ${fmtN(it.p)}` : '눌러서 고르기'}</small></span><i class="rs-lch" aria-hidden="true">${it ? '바꾸기' : '고르기'}</i></button>`;
   const st = Math.max(1, Math.round(s * 5)), stars = '★'.repeat(st) + '☆'.repeat(5 - st);
   const qual = ck ? `<div class="ld-qual"><span>재료 등급 <b class="ld-star">${stars}</b></span><span>옵션 1개</span><span>높은 값 ${s >= .66 ? '아주 잘 나옴' : s >= .33 ? '잘 나옴' : '보통'}${d?.id === 'meh' ? ' (그저 그런 요리라 덜 나옴)' : ''}</span></div>` : '';
-  const oddsBtn = `<button type="button" class="ld-oddsbtn" data-x="ldodds">🎲 확률 보기</button>`;
+  const oddsBtn = `<button type="button" class="ld-oddsbtn" data-x="ldodds">🎲 확률 보기</button><button type="button" class="ld-oddsbtn" data-x="ldauto:top">가장 비싼 조합</button><button type="button" class="ld-oddsbtn" data-x="ldauto:new">미발견 조합</button>`;
   const found = LDISH.filter(x => R[x.id]), sel = LDISH_BY[LDS.dex], dex = ldDexHtml(L, R, found, sel);   /* 2026-12-16 사용자: 도감을 휴대폰 기준으로 다시 — 전설 물고기마다 한 묶음 */
-  return `<div class="rs-leg" data-sc="rsleg"><div class="rs-card"><h5>전설 요리 만들기 ${oddsBtn} ${itip(`전설 물고기 하나 + 전설 채소 · 과일 · 곡물 하나를 통째로 넣어요 (13 × 11 = ${LDISH_N}가지). 그중 ${LDISH.length}가지만 숨겨진 레시피라 도감에 올라가고, 나머지 조합은 「그저 그런 전설 요리」가 나와요 (높은 값이 덜 나옴). 실패는 없어요. 조리 현황에서 1개에 ${Math.round(LD_SEC / 60)}분 (요리 레벨이 높으면 짧아짐) 걸리고, 받을 때 옵션이 정해져요. 옵션은 하나 붙고, 넣은 재료가 비쌀수록 높은 값이 잘 나와요. 먹으면 옵션이 미식 스펙에 영원히 쌓여요. 시작 전에 취소하면 재료를 돌려받아요.`)}</h5>
+  return `<div class="rs-leg" data-sc="rsleg"><div class="rs-card"><h5 class="ld-h">전설 요리 만들기 ${oddsBtn} ${itip(`전설 물고기 하나 + 전설 채소 · 과일 · 곡물 하나를 통째로 넣어요 (13 × 11 = ${LDISH_N}가지). 그중 ${LDISH.length}가지만 숨겨진 레시피라 도감에 올라가고, 나머지 조합은 「그저 그런 전설 요리」가 나와요 (높은 값이 덜 나옴). 실패는 없어요. 조리 현황에서 1개에 ${Math.round(LD_SEC / 60)}분 (요리 레벨이 높으면 짧아짐) 걸리고, 받을 때 옵션이 정해져요. 옵션은 하나 붙고, 넣은 재료가 비쌀수록 높은 값이 잘 나와요. 먹으면 옵션이 미식 스펙에 영원히 쌓여요. 시작 전에 취소하면 재료를 돌려받아요.`)}</h5>
       <div class="rs-crow">${slot(0, a)}<span class="rs-op" aria-hidden="true">+</span>${slot(1, b)}<span class="rs-op" aria-hidden="true">=</span><div class="rs-ls res"><span class="rs-lp${d ? '' : ' q'}">${d ? ldImg(d, 'fpic') : '?'}</span><span><b>${d ? esc(d.n) : ck ? '???' : '전설 요리'}</b><small>${d ? (d.id === 'meh' ? '해 본 조합 · 숨겨진 레시피가 아니에요' : '찾은 숨겨진 레시피') : ck ? '✨ 처음 해 보는 조합 · 숨겨진 레시피일까요?' : '재료 2개를 골라요'}</small></span></div></div>
       ${qual}${(lvOk => `<button type="button" class="rs-go${lvOk ? '' : ' no'}" data-x="ldcook"${ck && lvOk && !LDS.busy ? '' : ' disabled'}>${!lvOk ? `요리 Lv.${REC_BY_C.make_ldish.min}부터 만들 수 있어요 (지금 Lv.${lifeState(me).cook.lv})` : ck ? `전설 요리 만들기 · ${crTime(Math.round(LD_SEC * (craftTimeMul(me, REC_BY_C.make_ldish) * GRX.foodCraftMul(me, Date.now()))))}` : '전설 물고기 하나 + 전설 채소 · 과일 하나를 골라요'}</button>`)(recOpen(me, REC_BY_C.make_ldish))}</div>
     ${dex}</div>${LDS.pk >= 0 ? ldPickPop(LDS.pk) : ''}`;
@@ -23948,7 +23955,7 @@ function craftSheet(b, keep, go) {
       if (a === 'fcat') { FDS.cat = v || ''; return reopen?.(); }
       if (x === 'rsopen') { RS.open = !RS.open; return reopen?.(); }
       if (x === 'cskip') { const j = await act('/api/craft/dev/skip', { ms: 864e5 }); if (j) { toast('⚡ 대기열을 바로 끝냈어요 (개발자)'); RS.h = ''; } return reopen?.(); }   // 2026-11-30 사용자: 개발자 즉시 완료 (테스트 서버만, 서버도 localhost만)   // 2026-11-27 조리 현황 펼치기
-      if (a === 'ldslot') return ldAct('ldslot', v);
+      if (a === 'ldslot') return ldAct('ldslot', v); if (a === 'ldauto') return ldAuto(v);
       if (a === 'ldsel') return ldAct('ldsel', x.slice(6));
       if (a === 'lddf') { LDS.df = v; return keepScroll(reopen); }
       if (a === 'ldpf') { LDS.pf = v; return keepScroll(reopen); }
