@@ -1,7 +1,7 @@
 // 2026-12-14 💪 스트랭스 (마법사 전직, 사용자): 마법으로 몸을 강화해 싸우는 전사 컨셉 → 마법 빛 대신 흙먼지 · 돌 파편 · 충격파 · 큰 휘두르기
 // 다른 직업 연출(game-vfx.js · game-jobfx.js)은 하나도 건드리지 않으려고 따로 만든 파일. game.html이 스트랭스일 때만 부름
 // 2026-12-14 사용자: 유치해 보이면 안 됨 · 선을 쓰면 허접해 보임 → 모두 면(채운 모양)으로, 색은 흙 · 황토 · 상아 위주로 차분하게 다시 그림
-//   strCast(id, o) 스킬을 쓰는 순간 · strHit(id, o) 맞는 순간 · strSlam · strLine Lv.100 땅 찍기 · strShock(x, y) Lv.110 착지 충격파
+//   strCast(id, o) 스킬을 쓰는 순간 · strHit(id, o) 맞는 순간 · strSlam · strLine Lv.100 땅 찍기 (Lv.110 낙하 강타는 game-strslam.js)
 //   strSwing(x, y, dir, i) 빅 스윙 · strShot(g, p, now) 날아가는 돌 · 지팡이 · 풍압 · strDraw(g, layer) 매 장면 (layer 0 바닥 / 1 위)
 const PHONE = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
 let ON = true, LV = 1, MAX = PHONE ? 220 : 480, last = 0;
@@ -72,12 +72,6 @@ export function strLine(x0, y0, x1, y1) {   // 닿는 시간 = 거리 ÷ STR_LIN
   add({ k: 'qline', x: x0, y: y0, pts, life: d / STR_LINE_SP + .7 });
 }
 export function strFlyDust(x, y) { dust(x, y, 1, 30, 10, .5); }   // 날아가는 몬스터 꼬리
-// Lv.110 낙하 강타: 착지할 때 충격파
-export function strShock(x, y) {
-  crater(x, y, 110, 2, 1.5); crater(x, y, 54, 1.8, 1.1);
-  shock(x, y, 20, 300, .7, C.sand, 30); shock(x, y, 16, 200, .45, C.bone, 14);
-  rocks(x, y, 30, 420, 7); dust(x, y, 30, 340, 22, 1.2); flash(x, y - 20, 140, .24); chips(x, y - 10, 16, 380);
-}
 // Lv.110 (예전) 빅 스윙
 export function strSwing(x, y, dir, i) { const d = i % 2 ? -dir : dir; add({ k: 'slash', x, y: y - 24, r: 110 + i * 8, dir: d, life: .42, a0: -2.6 + (i % 2) * .4, sweep: 3.6, w: 42 }); dust(x, y, 10, 220, 15, .6); }
 export function strSwingHit(tx, ty) { chips(tx, ty, 6, 240); dust(tx, ty + 18, 3, 80, 10, .4); }
@@ -117,17 +111,6 @@ function rockFace(g, s, seed, col) {   // 바위: 어두운 바탕 면 + 본 색
 }
 // 날아가는 중 흙먼지 꼬리 (돌 · 지팡이)
 export function strShotTrail(p) { if (Math.random() < (p.st === 'staff' ? .7 : .35)) add({ k: 'dust', x: p.x, y: p.y, vx: rnd(-15, 15), vy: rnd(-15, 15), r: p.st === 'staff' ? 13 : 8, life: .35, c: C.dust }); }
-
-// Lv.110 낙하 강타: 높이 뛰어 거꾸로 떨어지는 나를 그림 (draw = 캐릭터를 (0, 0)에 그리는 함수). k = 0 → 1 (0 ~ .55 오름 · .55 ~ .8 떨어짐)
-export function strLeapDraw(g, x, y, k, draw) {
-  const up = k < .55 ? Math.sin(k / .55 * Math.PI / 2) : Math.max(0, 1 - (k - .55) / .25), h = up * 190, rot = k < .55 ? (k / .55) * Math.PI : Math.PI;
-  g.save(); g.fillStyle = `rgba(31,42,58,${.25 * (1 - up * .6)})`; g.beginPath(); g.ellipse(x, y, 16 * (1 - up * .4), 5 * (1 - up * .4), 0, 0, 6.283); g.fill(); g.restore();
-  if (k > .55 && k < .8) {   // 떨어질 때 몸 위로 남는 흐린 잔상 면 (선 대신)
-    g.save(); const gr = g.createLinearGradient(x, y - h - 150, x, y - h - 20); gr.addColorStop(0, rgba(C.bone, 0)); gr.addColorStop(1, rgba(C.bone, .45)); g.fillStyle = gr;
-    g.beginPath(); g.moveTo(x - 6, y - h - 150); g.lineTo(x + 6, y - h - 150); g.lineTo(x + 18, y - h - 20); g.lineTo(x - 18, y - h - 20); g.closePath(); g.fill(); g.restore();
-  }
-  g.save(); g.translate(x, y - h - 24); g.rotate(rot); g.translate(0, 24); draw(); g.restore();
-}
 
 export function strDraw(g, layer) {
   const now = performance.now() / 1000; let dt = 0;
