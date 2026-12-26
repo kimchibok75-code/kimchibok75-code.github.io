@@ -20,6 +20,7 @@ def fbm(x,y,z,o=5):
     s/=n; lo,hi=np.percentile(s,2),np.percentile(s,98); return np.clip((s-lo)/(hi-lo),0,1)
 ST=np.array([[0,18,74,168],[.3,34,138,226],[.6,104,214,250],[.85,206,246,255],[1,255,255,255]],float)
 def save0(d,al,name,st=ST,q=90):
+    d=np.clip(d,0,1); rgb=np.stack([np.interp(d,st[:,0],st[:,i]) for i in (1,2,3)],-1); a=np.clip(al,0,1)*255; m=Image.fromarray(np.dstack([rgb,a]).astype(np.uint8),'RGBA'); m.save(name,'WEBP',quality=q,method=6,alpha_quality=92,exact=True); print(name,m.size,os.path.getsize(name)//1024,'KB'); return m
 # 1) 회오리 결: 로그 나선으로 휘감긴 바람
 def swirl(name,seed,tw,hole,arms):
     n=640; Y,X=np.mgrid[0:n,0:n]; x=(X-n/2+.5)/(n/2); y=(Y-n/2+.5)/(n/2); r=np.hypot(x,y)+1e-6; th=np.arctan2(y,x); L=np.log(r); t=th+tw*L
