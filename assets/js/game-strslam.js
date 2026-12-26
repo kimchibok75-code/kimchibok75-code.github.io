@@ -212,17 +212,18 @@ export function slamPuk(g, u, x, y, s, seed, dir = 1) {   // 퍽! 맞은 자리 
 
 // ───────── 게임에서 쓰는 부분 ─────────
 let ON = true, LV = 1, no = 0; const PH = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches, L = [], K = [];   // L 내려찍기 · K 맞은 자리
-export const slamOn = v => { ON = !!v; if (!ON) { L.length = 0; K.length = 0; } }, slamLevel = v => { LV = v; }, slamClear = () => { L.length = 0; K.length = 0; };
+export const slamOn = v => { ON = !!v; if (!ON) { L.length = 0; K.length = 0; } }, slamLevel = v => { LV = v; }, slamClear = () => { L.length = 0; K.length = 0; QL.length = 0; TL.length = 0; };
 const qual = () => Math.max(.3, LV * (PH ? .62 : 1));
 // 뛰는 순간. o.H 높이 · o.dim 어두워지는 정도 (처음 · 마지막만 진하게)
 export function slamStart(x, y, dir, o = {}) { const e = slamMake(x, y, dir < 0 ? -1 : 1, ++no, qual()); Object.assign(e, { t: 0, body: 1, H: o.H ?? SL.H, dim: o.dim ?? 1 }); if (L.length > 2) L.shift(); L.push(e); return e; }
 // 레이드: 보스 자리에 빛줄기와 함께 충돌만 (피할 곳을 가리지 않게 가운데만)
 export function slamDrop(x, y) { const e = slamMake(x, y, 1, ++no, qual() * .7); e.cx = x; e.wall = e.wall.filter(w => w.d < 130); e.slab = e.slab.filter(s => s.d < 105); Object.assign(e, { t: SL.hit - .001, dim: 0, H: 260 }); if (L.length > 2) L.shift(); L.push(e); return e; }
-export const slamWarm = () => { if (!ART) setTimeout(art, 300); for (let i = 0; i < DN; i++) if (!DEC[i]) setTimeout(() => decal(i), 450 + i * 160); };   // 돌 · 먼지 그림을 미리 만들어 첫 번째에 멈칫하지 않게
+export const slamWarm = () => { if (!ART) setTimeout(art, 300); for (let i = 0; i < DN; i++) if (!DEC[i]) setTimeout(() => decal(i), 450 + i * 160); for (let i = 0; i < 3; i++) if (!MD_[i]) setTimeout(() => miniArt(i), 1200 + i * 60); };   // 돌 · 먼지 그림을 미리 만들어 첫 번째에 멈칫하지 않게
 export const slamNow = () => { for (let i = L.length - 1; i >= 0; i--) if (L[i].body && L[i].t < SL.hit + .34) return L[i]; return null; };   // 지금 몸을 움직이는 것
 export const slamAir = () => { const e = slamNow(); return !!e && e.t > SL.go && e.t < SL.hit; };
 export const slamLift = () => { const e = slamNow(); return e ? slamPose(e.t, e).h : 0; };
-export function slamTick(dt, x, y) {   // 닿기 전까지는 나를 따라다님
+export function slamTick(dt, x, y, jz = 0, swing = 0) {   // 닿기 전까지는 나를 따라다님
+  packTick(dt, x, y - jz, swing > 0);
   for (let i = L.length - 1; i >= 0; i--) { const e = L[i]; if (e.body && !e.down) { e.t = Math.min(e.t + dt, SL.hit - .001); e.x = x; e.y = y; e.cx = x + e.dir * 24; e.cy = y + 5; if ((e.late = (e.late || 0) + dt) > SL.hit + .4) L.splice(i, 1); } else e.t += dt; if (e.t > SL.end) L.splice(i, 1); }
   for (let i = K.length - 1; i >= 0; i--) if ((K[i].u += dt) > .62) K.splice(i, 1);
 }
@@ -231,11 +232,167 @@ export const slamDelay = d => .015 + d / 1250;   // 충격파가 닿는 데 걸�
 export function slamHit(m, dir) { const max = PH ? 8 : 14; m.slm = { u: 0, dir: dir < 0 ? -1 : 1, s: ++no % 97 }; if (ON && K.length < max) K.push({ m, u: 0, dir: m.slm.dir, s: m.slm.s, x: m.x, y: m.y }); }
 export function slamPaint(g, layer, o = {}) {
   if (!ON && layer !== 'body') return;
-  if (layer === 'ground') for (const e of L) slamGround(g, e, e.t);
+  if (layer === 'ground') { for (const e of QL) quakeGround(g, e, e.t); for (const e of TL) throwGround(g, e, e.t); for (const e of L) slamGround(g, e, e.t); }
   else if (layer === 'back') for (const e of L) slamDebris(g, e, e.t, 0);
   else if (layer === 'front') for (const e of L) slamDebris(g, e, e.t, 1);
   else if (layer === 'dim') { let k = 0; for (const e of L) k = Math.max(k, slamDim(e.t) * e.dim); if (k > .01) { g.fillStyle = `rgba(12,9,24,${k})`; g.fillRect(o.x, o.y, o.w, o.h); } }
   else if (layer === 'body') { const e = slamNow(); if (!e) return; if (!ON) return bodyAt(g, e, slamPose(e.t, e), o.draw); for (const q of L) slamBack(g, q, q.t); slamBody(g, e, e.t, o.draw); slamArc(g, e, e.t); }
   else if (layer === 'behind') { if (!slamNow()) for (const e of L) slamBack(g, e, e.t); }
-  else if (layer === 'light') { for (const e of L) slamLight(g, e, e.t); for (const k of K) { const m = k.m, d = m.dead; if (!d) { k.x = m.x; k.y = m.y; } const F = slamFlinch(k.u, k.dir, k.s), s = m.d?.s || 1; slamPuk(g, k.u, k.x + F.ox, k.y - 24 * s - F.z, Math.min(1.8, s), k.s, k.dir); } }
+  else if (layer === 'light') { for (const e of QL) quakeLight(g, e, e.t); for (const e of TL) throwLight(g, e, e.t); for (const e of L) slamLight(g, e, e.t); for (const k of K) { const m = k.m, d = m.dead; if (!d) { k.x = m.x; k.y = m.y; } const F = slamFlinch(k.u, k.dir, k.s), s = m.d?.s || 1; slamPuk(g, k.u, k.x + F.ox, k.y - 24 * s - F.z, Math.min(1.8, s), k.s, k.dir); } }
 }
+
+// ───────── 대지 진동: 땅을 찍으면 충격이 땅을 타고 파바바박 → 닿은 몬스터가 튕겨 올라 내 앞으로 떨어짐 ─────────
+export const QK = { up: .17, hit: .24, sp: 760, end: 2.3 };
+function quakePose(t) {
+  const P = { h: 0, sx: 1, sy: 1, rot: 0, sw: null, lean: 0 }; if (t < 0) return P;
+  if (t < QK.up) { const k = out3(t / QK.up); P.sw = mix(.5, .98, k); P.lean = -.3 * k; P.sy = 1 - .16 * Math.sin(k * Math.PI) + .14 * k; P.sx = 1 + .12 * Math.sin(k * Math.PI) - .1 * k; P.h = 15 * io(pr(t, .07, QK.up)); return P; }   // 지팡이를 뒤로 번쩍
+  if (t < QK.hit) { const d = pr(t, QK.up, QK.hit); P.h = 15 * (1 - d * d); P.sw = mix(.98, .24, d ** 1.6); P.lean = mix(-.3, .34, d); P.sy = 1 + .22 * Math.sin(d * Math.PI); P.sx = 1 - .12 * Math.sin(d * Math.PI); return P; }
+  const a = t - QK.hit, q = Math.exp(-a * 12) * Math.cos(a * 28); P.sy = 1 - .3 * q; P.sx = 1 + .26 * q; P.lean = .3 * (1 - io(pr(a, .4, .62))); P.sw = a < .44 ? .24 : a < .64 ? mix(.24, .5, io(pr(a, .44, .64))) : null; return P;
+}
+const shard = (cx, cy, a, d, w, h, at, l, c, lean = .7, p = 0) => ({ o: { cx, cy }, s: { a, d, w, h, at, l, c, lean, p } });
+function quakeLand(e, x, y, dir, mons, q) {   // 찍는 순간. mons: { m 몬스터, x, y, tx, ty(떨어질 곳), s }
+  const R = rng(e.seed * 7717 + 3), r = (a, b) => a + R() * (b - a), cx = x + dir * 44, cy = y + 3; Object.assign(e, { down: 1, t: QK.hit, x, y, hx: x, hy: y, dir, cx, cy }); const X = e.X = slamMake(cx, cy, 1, e.seed, .55 * Math.max(.6, q)); X.cx = cx; X.cy = cy; X.wall = X.wall.filter((w, i) => w.d > 130 && i % 2); X.slab = X.slab.filter(s => s.d < 105); e.nz = X.nz;
+  const cnt = m => Math.max(3, Math.round(Math.hypot(m.x - cx, m.y - cy) / 21)), tot = mons.reduce((n, m) => n + cnt(m), 0), SP = Math.min(.8, 100 * q / Math.max(1, tot)), RQ = q < .5 ? 5 : q < .8 ? 7 : 9; let end = QK.end;
+  for (const m of mons) {
+    const dx = m.x - cx, dy = m.y - cy, D = Math.hypot(dx, dy) || 1, n = cnt(m), ux = dx / D, uy = dy / D, P = []; let o = 0;
+    for (let i = 0; i <= n; i++) { o = i === 0 || i === n ? 0 : o * .3 + r(-9, 9); P.push([cx + dx * i / n - uy * o, cy + dy * i / n + ux * o * .6, D * i / n / QK.sp]); }
+    const path = new Path2D(), lip = new Path2D(), A = [], B = []; P.forEach((p, i) => { const q = P[Math.min(n, i + 1)], b = P[Math.max(0, i - 1)], X = q[0] - b[0], Y = q[1] - b[1], d = Math.hypot(X, Y) || 1, w = mix(5.2, 3.4, i / n) * r(.6, 1.35); A.push([p[0] - Y / d * w, p[1] + X / d * w * .62]); B.push([p[0] + Y / d * w, p[1] - X / d * w * .62]); });
+    const poly = (pt, Q, oy) => { Q.forEach((q, i) => i ? pt.lineTo(q[0], q[1] + oy) : pt.moveTo(q[0], q[1] + oy)); pt.closePath(); }, Q = A.concat(B.reverse()); poly(path, Q, 0); poly(lip, Q, 2.6);
+    const arr = QK.hit + D / QK.sp, fl = { m, D, arr, path, lip, P, dur: .56 + Math.min(.3, D / 1100), h: 78 + Math.min(105, D * .26), dir: ux < 0 ? -1 : 1, s: 1 + (R() * 90 | 0), rot: R() < .5 ? -1 : 1 }; e.lines.push(fl); end = Math.max(end, arr + fl.dur + 1.32);
+    for (let i = 1; i < n; i++) { const [px, py, at] = P[i], base = Math.atan2(uy, ux); for (const sd of [-1, 1]) if (i > 2 && R() < SP) e.sh.push(shard(px, py, base + sd * (Math.PI / 2 + r(-.5, .3)), r(5, 10), r(5, 9), r(13, 27) * (sd * ux > 0 ? .8 : 1), QK.hit + at, r(.16, .32), R(), r(.35, .8), r(-.3, .3))); if (i > 3 && i % 2 && R() < SP * 1.4) e.pf.push({ x: px + r(-5, 5), y: py + r(-3, 3), at: QK.hit + at, r: r(10, 17), l: r(.36, .62), v: R() * 5 | 0, z: r(8, 24), vx: r(-16, 16) }); }
+    for (let i = 0; i < RQ; i++) { const a = i / RQ * TAU + r(-.2, .2); e.sh.push(shard(m.x, m.y + 2, a, r(15, 22), r(8, 13), r(18, 34) * (Math.sin(a) > .4 ? .55 : 1), arr + r(0, .02), r(.24, .42), R(), r(.4, .85), r(-.3, .3))); }   // 몬스터 발밑이 솟음
+    for (let i = 0; i < RQ - 1; i++) { const a = i / (RQ - 1) * TAU; e.pf.push({ x: m.x + Math.cos(a) * 14, y: m.y + Math.sin(a) * 7, at: arr, r: r(11, 18), l: r(.45, .8), v: R() * 5 | 0, z: r(12, 34), vx: Math.cos(a) * r(24, 52) }); }
+    const T = arr + fl.dur; for (let i = 0; i < RQ - 2; i++) { const a = i / (RQ - 2) * TAU; e.pf.push({ fl, x: m.tx, y: m.ty, at: T, r: r(8, 13), l: r(.3, .5), v: R() * 5 | 0, z: r(4, 14), vx: Math.cos(a) * r(26, 44), y2: Math.sin(a) * 14 }); }
+    fl.trail = Array.from({ length: q < .8 ? 3 : 6 }, (_, i, L) => ({ k: .06 + i * (q < .8 ? .24 : .12), r: r(6, 10), v: R() * 5 | 0, l: r(.22, .34) })); fl.rk = Array.from({ length: q < .8 ? 4 : 7 }, () => ({ a: r(0, TAU), d: r(18, 64), vz: r(180, 380), s: r(4, 9), v: R() * 10 | 0, w: r(-10, 10) }));
+  }
+  e.end = end; return e.lines;
+}
+function quakeMon(f, t) {   // 몬스터 자리 · 높이 · 회전 · 눌림
+  const m = f.m, u = t - f.arr, O = { x: m.x, y: m.y, z: 0, rot: 0, sx: 1, sy: 1, w: 0 }; if (u < 0) { const b = pr(t, QK.hit, f.arr); O.x += Math.sin(t * 130) * 1.6 * b * b; return O; }
+  if (u < f.dur) { const k = u / f.dur, e = io(k) * .6 + k * .4; O.x = mix(m.x, m.tx, e); O.y = mix(m.y, m.ty, e); O.z = Math.sin(k * Math.PI) ** .85 * f.h; O.rot = f.rot * TAU * io(cl(k * 1.12 - .06)); const s = Math.exp(-u * 11); O.sy = 1 + .5 * s * Math.cos(u * 20); O.sx = 1 - .3 * s * Math.cos(u * 20); O.w = u < .07 ? .85 * (1 - u / .08) : 0; return O; }
+  O.x = m.tx; O.y = m.ty; return O;
+}
+const sub = (g, x, y, k, f) => { g.save(); g.translate(x, y); g.scale(k, k); g.translate(-x, -y); f(); g.restore(); };
+const MD_ = [], MR = 92;
+function miniArt(v) {   // 작은 자리용 균열: 굵은 가지 일곱 + 패인 가운데
+  if (MD_[v]) return MD_[v]; const R = rng(v * 57 + 11), r = (a, b) => a + R() * (b - a), K = 2, mk = () => { const c = cv(MR * 2 * K, MR * K), g = c.getContext('2d'); g.setTransform(K, 0, 0, K * .5, MR * K, MR * K / 2); return [c, g]; }, [cold, g] = mk(), [hot, h] = mk(), gap = new Path2D();
+  const add = Q => { let ar = 0; Q.forEach((q, i) => { const n = Q[(i + 1) % Q.length]; ar += q[0] * n[1] - n[0] * q[1]; }); if (ar < 0) Q.reverse(); Q.forEach((q, i) => i ? gap.lineTo(...q) : gap.moveTo(...q)); gap.closePath(); }, arm = (x, y, a, len, w, n) => { const A = [[x - Math.sin(a) * w, y + Math.cos(a) * w]], B = [[x + Math.sin(a) * w, y - Math.cos(a) * w]]; for (let i = 1; i <= n; i++) { a += r(-.5, .5); x += Math.cos(a) * len / n; y += Math.sin(a) * len / n; const q = i === n ? .3 : w * (1 - i / n) * r(.8, 1.25); A.push([x - Math.sin(a) * q, y + Math.cos(a) * q]); B.push([x + Math.sin(a) * q, y - Math.cos(a) * q]); if (n > 3 && i === 2) arm(x, y, a + (R() < .5 ? -.8 : .8), len * .34, q * .7, 2); } add(A.concat(B.reverse())); };
+  for (let i = 0; i < 7; i++) { const a = i / 7 * TAU + r(-.25, .25); arm(Math.cos(a) * 10, Math.sin(a) * 10, a, r(38, 68), 5.4, 4); } add(Array.from({ length: 12 }, (_, i) => { const d = i % 2 ? r(13, 16) : r(17, 22), a = i / 12 * TAU; return [Math.cos(a) * d, Math.sin(a) * d]; }));
+  const G = g.createRadialGradient(0, 0, 0, 0, 0, 70); G.addColorStop(0, 'rgba(22,13,8,.55)'); G.addColorStop(1, 'rgba(40,26,17,0)'); g.fillStyle = G; g.fillRect(-MR, -MR, MR * 2, MR * 2); g.save(); g.translate(0, 6); g.fillStyle = 'rgba(250,228,188,.75)'; g.fill(gap); g.restore(); g.save(); g.clip(gap); g.fillStyle = '#b08460'; g.fillRect(-MR, -MR, MR * 2, MR * 2); for (const [d, c] of [[5, '#7d583d'], [5, '#523826'], [5, '#2e1e14']]) { g.translate(0, d); g.fillStyle = c; g.fill(gap); } g.restore();
+  const H = h.createRadialGradient(0, 0, 0, 0, 0, 84); [[0, '#fff8e0'], [.3, '#ffdf94'], [.65, '#ff9d3a'], [1, 'rgba(230,80,20,.2)']].forEach(([o, c]) => H.addColorStop(o, c)); h.shadowColor = 'rgba(255,120,30,.95)'; h.shadowBlur = 9 * K; h.fillStyle = H; h.fill(gap); h.fill(gap); return MD_[v] = { cold, hot };
+}
+const miniDecal = (g, x, y, k, seed, a) => { const fade = (1 - io(pr(a, .8, 1.3))) * Math.min(1, a / .03), D = miniArt(seed % 3), hot = (1 - pr(a, .04, .55)) ** 1.2, q = k * out5(pr(a, 0, .12)); if (fade <= 0) return; g.save(); g.translate(x, y); g.scale(seed % 2 ? -q : q, q); g.globalAlpha = fade; g.drawImage(D.cold, -MR, -MR / 2, MR * 2, MR); if (hot > .01) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = hot; g.drawImage(D.hot, -MR, -MR / 2, MR * 2, MR); } g.restore(); };
+function quakeGround(g, e, t) {
+  const a = t - QK.hit; if (!e.down && t > 0) { const k = pr(t, 0, QK.up); ring(g, { ...e, cx: e.x, cy: e.y }, mix(76, 22, io(k)), 5, '#ffe2a6', .45 * k, .02); }
+  if (!e.down) return; sub(g, e.cx, e.cy, .56, () => slamGround(g, e.X, SL.hit + a));
+  for (const f of e.lines) {   // 땅을 타고 달려가는 균열: 달아올랐다가 식음
+    const len = a * QK.sp; if (len <= 0) continue; const fade = 1 - io(pr(t, f.arr + .75, f.arr + 1.2)); if (fade <= 0) continue; g.save(); if (len < f.D) { g.beginPath(); g.arc(e.cx, e.cy, len, 0, TAU); g.clip(); }
+    g.globalAlpha = .7 * fade; g.fillStyle = '#f3dcb4'; g.fill(f.lip); g.globalAlpha = fade; g.fillStyle = '#7a5438'; g.fill(f.path); g.save(); g.clip(f.path); g.translate(0, 2.2); g.fillStyle = '#160d08'; g.fill(f.path); g.restore();
+    const hot = 1 - pr(t, f.arr, f.arr + .5); if (hot > 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = hot; g.fillStyle = `rgb(255,${mix(110, 216, hot) | 0},${mix(30, 130, hot) | 0})`; g.fill(f.path); } g.restore();
+    if (len < f.D + 30) { const k = Math.min(1, len / f.D), i = Math.min(f.P.length - 1, Math.floor(k * (f.P.length - 1))), p = f.P[i]; g.save(); g.globalCompositeOperation = 'lighter'; img(g, art().gold, p[0], p[1], 92, 48, 0, .95); g.restore(); }
+    miniDecal(g, f.m.x, f.m.y + 2, 1, f.s, t - f.arr); if (!f.off) miniDecal(g, f.m.tx, f.m.ty + 2, .62, f.s + 1, t - f.arr - f.dur);
+    for (const [x, y, u, k] of [[f.m.x, f.m.y, t - f.arr, 1], [f.m.tx, f.m.ty, f.off ? -1 : t - f.arr - f.dur, .7]]) if (u > 0 && u < .34) { const q = out3(u / .34); ring(g, { nz: e.nz, cx: x, cy: y }, 12 + 66 * k * q, 13 * (1 - q) + 1, '#fff3d6', .85 * (1 - q)); }
+  }
+}
+function quakeList(e, t) {   // 깊이 순서로 그릴 것들 [y, 그리기]
+  const L = [], A = art(), a = t - QK.hit;
+  if (!e.down) for (const m of e.mote) { const k = pr(t, 0, QK.hit); L.push([e.y + Math.sin(m.a) * m.d * .5, g => img(g, A.rock[m.v], e.x + Math.cos(m.a) * m.d, e.y + Math.sin(m.a) * m.d * .5 - 20 * Math.sin(k * 2.4), m.s * 2.4, m.s * 2.4, k * 4 + m.a, Math.min(1, k * 5))]); }
+  if (e.down) { L.push([e.hy - 1, g => sub(g, e.cx, e.cy, .56, () => slamDebris(g, e.X, SL.hit + a, 0))], [e.cy + 30, g => sub(g, e.cx, e.cy, .56, () => slamDebris(g, e.X, SL.hit + a, 1))]); }
+  for (const { o, s } of e.sh) if (t > s.at && t < s.at + s.l + .32) L.push([o.cy + Math.sin(s.a) * s.d * .5, g => slabDraw(g, o, s, t)]);
+  for (const p of e.pf) { const k = (t - p.at) / p.l; if (k > 0 && k < 1 && !p.fl?.off) L.push([p.y + 3, g => puffAt(g, p.v, k, p.x + p.vx * out3(k), p.y + (p.y2 || 0) * out3(k) - p.z * out3(k) - 4, p.r * (.6 + .7 * out3(k)), p.vx * .02)]); }
+  for (const f of e.lines) { const u = t - f.arr; if (u > 0 && u < .95) for (const q of f.rk) { const z = q.vz * u - 490 * u * u; if (z > 0) L.push([f.m.y + Math.sin(q.a) * 12, g => { const d = q.d * (1 - Math.exp(-3 * u)); img(g, A.rock[q.v], f.m.x + Math.cos(q.a) * d, f.m.y + Math.sin(q.a) * d * .5 - z, q.s * 1.5, q.s * 1.5, u * q.w); }]); }
+    if (!f.off) for (const q of f.trail) { const s = f.arr + q.k * f.dur, k = (t - s) / q.l; if (k > 0 && k < 1) { const M = quakeMon(f, s); L.push([M.y - 1, g => puffAt(g, q.v, k, M.x, M.y - M.z - 16, q.r * (.7 + .6 * k), q.k * 9)]); } } }
+  return L;
+}
+function quakeBody(g, e, t, draw) { const P = quakePose(t); if (t > QK.up && t < QK.hit + .02) for (let i = 3; i > 0; i--) bodyAt(g, e, quakePose(t - i * .011), draw, .12 * (4 - i)); bodyAt(g, e, P, draw); swingArc(g, e, t, quakePose, QK.up, QK.hit); }
+function swingArc(g, e, t, pose, t0, t1, W = 1) {   // 지팡이가 지나간 빛의 궤적
+  const a = t - t1; if (t < t0 || a > .14) return; const T = Math.min(t, t1 - .001), al = a > 0 ? 1 - a / .14 : 1, N = 14, L = [], s0 = Math.max(t0, T - .06 + Math.max(0, a) * .3); if (s0 >= T) return;
+  for (let i = 0; i <= N; i++) { const P = pose(mix(s0, T, i / N)), [tx, ty] = tipOf(P.sw), c = Math.cos(P.lean), s = Math.sin(P.lean), x0 = tx * c - ty * s, y0 = tx * s + ty * c, x = e.x + e.dir * x0, y = e.y - P.h + y0, bx = e.x, by = e.y - P.h - 20, d = Math.hypot(x - bx, y - by) || 1; L.push([x, y, (bx - x) / d, (by - y) / d]); }
+  g.save(); g.globalCompositeOperation = 'lighter'; for (const [w, o, col, k] of [[42, 6, '#ff8f2e', .5], [28, 4, '#ffd07a', .75], [11, 2, '#ffffff', 1]]) { g.fillStyle = col; g.globalAlpha = k * al; g.beginPath(); L.forEach(([x, y, nx, ny], i) => { const f = (i / N) ** .8; g.lineTo(x - nx * o * f, y - ny * o * f); }); for (let i = N; i >= 0; i--) { const [x, y, nx, ny] = L[i], f = (i / N) ** 1.4; g.lineTo(x + nx * w * W * f, y + ny * w * W * f); } g.closePath(); g.fill(); } g.restore();
+}
+function quakeLight(g, e, t) {
+  const a = t - QK.hit, A = art(); g.save(); if (t > .05 && t < QK.hit) { const [x, y] = knob(e, quakePose(t)); g.globalCompositeOperation = 'lighter'; img(g, A.white, x, y, 26, 26, 0, pr(t, .05, .16)); img(g, A.gold, x, y, 84, 84, 0, .8 * pr(t, .05, .16)); } g.restore();
+  if (e.down) { sub(g, e.cx, e.cy, .56, () => { slamBack(g, { ...e.X, H: 0 }, SL.hit + Math.max(.056, a)); slamLight(g, e.X, SL.hit + a); }); }
+  for (const f of e.lines) {
+    const u = t - f.arr; g.save(); g.globalCompositeOperation = 'lighter';
+    if (u > 0 && u < .3) { const k = u / .3, w = 1 - k; for (const [m, col, al] of [[1, '#ff9a3c', .5], [.6, '#ffd98a', .75], [.26, '#ffffff', 1]]) { g.fillStyle = col; g.globalAlpha = al * w; g.beginPath(); const H = 118 * out5(cl(k * 2.4)), W = 25 * m * w; g.moveTo(f.m.x, f.m.y - H); g.quadraticCurveTo(f.m.x + W * .5, f.m.y - H * .4, f.m.x + W, f.m.y); g.quadraticCurveTo(f.m.x, f.m.y + W * .5, f.m.x - W, f.m.y); g.quadraticCurveTo(f.m.x - W * .5, f.m.y - H * .4, f.m.x, f.m.y - H); g.fill(); } g.globalAlpha = 1; img(g, A.gold, f.m.x, f.m.y - 6, 150, 96, 0, w); }   // 솟구치는 빛
+    g.restore(); slamPuk(g, u, f.m.x, f.m.y - 16, 1, f.s, f.dir);
+  }
+}
+
+// ───────── 지팡이 투척: 몸을 비틀어 던짐 → 빛의 톱날처럼 날아감 → 꽂히며 폭발 → 잔상을 남기고 달려가 낚아챔 ─────────
+export const TH = { wind: .17, go: .24, sp: 900, dash: .2, end: 2.3 };
+const knob = (e, P) => { const s = P.sw ?? .5, arm = -3.5 + (1 - s * s) * 3, b = arm + 2.85, x = (9 - 9 * Math.sin(arm) + 51 * Math.sin(b)) * P.sx, y = (-17 + 9 * Math.cos(arm) - 51 * Math.cos(b)) * P.sy, c = Math.cos(P.lean), q = Math.sin(P.lean); return [e.x + e.dir * (x * c - y * q), e.y - P.h + x * q + y * c]; };
+const TK = .62;   // 폭발 크기 (피해가 들어가는 거리에 맞춤)
+function throwGo(e, x, y, tx, ty, q) {   // 손을 떠나는 순간
+  const R = rng(e.seed * 5519 + 9), r = (a, b) => a + R() * (b - a), D = Math.hypot(tx - x, ty - y), n = Math.max(3, Math.round(D / 24)), base = Math.atan2(ty - y, tx - x), T = D / TH.sp; Object.assign(e, { go: 1, t: TH.go, x, y, gx: x, gy: y, tx, ty, sx: x + e.dir * 20, sy: y - 38, hist: [[TH.go, x + e.dir * 20, y - 38]] });
+  for (let i = 1; i < n; i++) { const k = i / n, px = mix(x, tx, k), py = mix(y, ty, k) + 4, at = TH.go + T * k; for (const sd of [-1, 1]) if (R() < .6 * q) e.sh.push(shard(px, py, base + sd * (Math.PI / 2 - r(.2, .7)), r(8, 14), r(4, 7), r(8, 16), at, r(.1, .2), R(), r(.6, 1), 0)); if (R() < q + .3) e.pf.push({ x: px, y: py, at: at + .01, r: r(9, 15), l: r(.32, .55), v: R() * 5 | 0, z: r(6, 18), vx: -e.dir * r(4, 26) }); }
+  for (let i = 0; i < 9 * Math.max(.6, q); i++) e.pf.push({ x: x - e.dir * 6, y: y + r(-4, 5), at: TH.go - .02, r: r(9, 15), l: r(.35, .6), v: R() * 5 | 0, z: r(2, 16), vx: -e.dir * r(16, 62) });
+}
+function throwLand(e, tx, ty, ex, ey, q) {   // 꽂히는 순간. ex · ey = 내가 달려갈 자리 (없으면 그 자리에서 받음)
+  const R = rng(e.seed * 313 + 1), r = (a, b) => a + R() * (b - a), X = e.X = slamMake(tx, ty + 2, 1, e.seed + 3, .8 * Math.max(.6, q)); X.cx = tx; X.cy = ty + 2; X.wall = X.wall.filter((w, i) => w.d > 130 || i % 2); Object.assign(e, { down: 1, hit: e.t, tx, ty, nz: X.nz, x0: e.x, y0: e.y, ex: ex ?? e.x, ey: ey ?? e.y, stay: ex == null });
+  if (ex != null) for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; e.pf.push({ x: ex, y: ey, at: e.hit + TH.dash, r: r(8, 13), l: r(.3, .5), v: R() * 5 | 0, z: r(3, 12), vx: Math.cos(a) * r(24, 46) + e.dir * 16, y2: Math.sin(a) * 14 }); }
+}
+const throwAt = (e, t) => { const h = e.hist; if (!h) return [e.x, e.y]; let i = h.length - 1; while (i > 0 && h[i - 1][0] >= t) i--; const b = h[i], a = h[Math.max(0, i - 1)], k = b[0] > a[0] ? cl((t - a[0]) / (b[0] - a[0])) : 1; return [mix(a[1], b[1], k), mix(a[2], b[2], k)]; };
+function throwPose(e, t) {   // no = 손에 지팡이 없음
+  const P = { h: 0, sx: 1, sy: 1, rot: 0, sw: null, lean: 0 }; if (t < 0) return P;
+  if (t < TH.wind) { const k = out3(t / TH.wind); P.sw = mix(.5, 1, k); P.lean = -.48 * k; P.sy = 1 - .16 * k; P.sx = 1 + .13 * k; return P; }
+  if (t < TH.go) { const d = pr(t, TH.wind, TH.go); P.sw = mix(1, .42, d ** 1.4); P.lean = mix(-.48, .42, d); P.sy = 1 + .2 * Math.sin(d * Math.PI); P.sx = 1 - .1 * Math.sin(d * Math.PI); P.h = 8 * Math.sin(d * Math.PI); return P; }
+  const c = e.hit + TH.dash; if (t < e.hit) { P.no = 1; P.fw = 1; P.lean = .42 * Math.exp(-(t - TH.go) * 9) + .1; return P; }
+  if (t < c) { P.no = 1; P.fw = 1; P.lean = .62; P.sx = 1.28; P.sy = .82; return P; }
+  const a = t - c; P.sw = a < .1 ? mix(.12, .3, a / .1) : a < .26 ? mix(.3, 1, back(cl((a - .1) / .16))) : a < .4 ? 1 : a < .6 ? mix(1, .5, io((a - .4) / .2)) : null; P.sw = P.sw == null ? null : cl(P.sw); const q = Math.exp(-a * 11) * Math.cos(a * 26); P.sy = 1 - .26 * q; P.sx = 1 + .22 * q; P.lean = .3 * Math.exp(-a * 9); return P;
+}
+const throwXY = (e, t) => { if (!e.down || e.stay) return [e.x, e.y]; const k = 1 - (1 - pr(t, e.hit, e.hit + TH.dash)) ** 2; return [mix(e.x0, e.ex, k), mix(e.y0, e.ey, k)]; };
+function throwBody(g, e, t, draw) {
+  const c = e.hit + TH.dash, at = q => { const [x, y] = q === t && t >= c ? [e.x, e.y] : throwXY(e, q); return { x, y, dir: e.dir }; };
+  if (!e.stay && t > e.hit && t < c + .16) { const A = art(), T = Math.min(t, c), al = 1 - pr(t, c, c + .16), [x1, y1] = throwXY(e, T), [x0, y0] = throwXY(e, Math.max(e.hit, T - .15 + Math.max(0, t - c) * .6)); g.save(); g.globalCompositeOperation = 'lighter'; const dx = x1 - x0, dy = y1 - y0, d = Math.hypot(dx, dy) || 1, nx = -dy / d, ny = dx / d; for (const [w, col, k] of [[21, '#ff9a3c', .45], [12, '#ffd98a', .7], [5, '#fff', .95]]) { g.fillStyle = col; g.globalAlpha = k * al; g.beginPath(); g.moveTo(x0, y0 - 22); g.quadraticCurveTo(mix(x0, x1, .6) + nx * w, mix(y0, y1, .6) - 22 + ny * w, x1 + nx * w * .8, y1 - 22 + ny * w * .8); g.lineTo(x1 - nx * w * .8, y1 - 22 - ny * w * .8); g.quadraticCurveTo(mix(x0, x1, .6) - nx * w, mix(y0, y1, .6) - 22 - ny * w, x0, y0 - 22); g.fill(); } g.restore();   // 달려간 빛줄기
+    for (let i = 6; i > 0; i--) { const q = T - i * .021; if (q > e.hit - .02) bodyAt(g, at(q), { ...throwPose(e, Math.min(t, c - .001)), sw: null }, draw, .085 * (7 - i) * al); } }
+  if (t > TH.wind && t < TH.go) for (let i = 2; i > 0; i--) bodyAt(g, at(t), throwPose(e, t - i * .012), draw, .16 * (3 - i));
+  bodyAt(g, at(t), throwPose(e, t), draw); if (t < TH.go + .14) swingArc(g, e, t, q => throwPose(e, q), TH.wind, TH.go, 1.1); if (t > c + .1) swingArc(g, at(t), t, q => throwPose(e, q), c + .1, c + .26, .8);
+}
+function throwGround(g, e, t) { const a = t - e.hit; if (!e.go && t > 0) { const k = pr(t, 0, TH.wind); ring(g, { nz: e.nz, cx: e.x, cy: e.y }, mix(66, 20, io(k)), 4, '#ffe2a6', .45 * k, .02); }
+  if (e.go && t < TH.go + .3) { const q = out3((t - TH.go) / .3); ring(g, { nz: e.nz, cx: e.gx, cy: e.gy }, 12 + 60 * q, 12 * (1 - q) + 1, '#fff3d6', .8 * (1 - q)); }
+  if (e.down) sub(g, e.tx, e.ty + 2, TK, () => slamGround(g, e.X, SL.hit + a)); const b = a - TH.dash; if (!e.stay && b > 0 && b < .32) { const q = out3(b / .32); ring(g, { nz: e.nz, cx: e.ex, cy: e.ey }, 10 + 74 * q, 14 * (1 - q) + 1, '#fff3d6', .9 * (1 - q)); } }
+function throwList(e, t, staff) {
+  const L = [], a = t - e.hit; if (e.down) L.push([e.ty - 2, g => sub(g, e.tx, e.ty + 2, TK, () => slamDebris(g, e.X, SL.hit + a, 0))], [e.ty + 40, g => sub(g, e.tx, e.ty + 2, TK, () => slamDebris(g, e.X, SL.hit + a, 1))]);
+  for (const { o, s } of e.sh) if (t > s.at && t < s.at + s.l + .32) L.push([o.cy, g => slabDraw(g, o, s, t)]); for (const p of e.pf) { const k = (t - p.at) / p.l; if (k > 0 && k < 1) L.push([p.y + 2, g => puffAt(g, p.v, k, p.x + p.vx * out3(k), p.y + (p.y2 || 0) * out3(k) - p.z * out3(k) - 5, p.r * (.6 + .7 * out3(k)), p.vx * .02)]); }
+  if (e.down && a < TH.dash) L.push([e.ty + 1, g => { g.save(); g.translate(e.tx, e.ty); g.scale(e.dir, 1); g.rotate(2.62 + Math.sin(a * 85) * .2 * Math.exp(-a * 11)); g.translate(0, 58); staff(g); g.restore(); }]);   // 꽂혀서 부르르
+  return L;
+}
+function throwFly(g, e, t, staff) {   // 날아가는 지팡이: 빛의 톱날
+  if (!e.go || e.down) return; const A = art(), [x, y] = throwAt(e, t), u = t - TH.go, rot = e.dir * u * 34, [ox, oy] = throwAt(e, Math.max(TH.go, t - .05)), an = Math.atan2(y - oy, x - ox), S = Math.min(1, u / .05);
+  g.save(); g.globalCompositeOperation = 'lighter'; const [x0, y0] = throwAt(e, Math.max(TH.go, t - .17)), d = Math.hypot(x - x0, y - y0);   // 꼬리: 굵은 앞 → 가는 뒤
+  g.save(); g.translate(x, y); g.rotate(an); for (const [w, col, al] of [[34, '#ff8a2a', .42], [21, '#ffcf7a', .6], [8, '#ffffff', .9]]) { g.fillStyle = col; g.globalAlpha = al; g.beginPath(); g.moveTo(-d, 0); g.quadraticCurveTo(-d * .35, -w, 4, -w * .72); g.quadraticCurveTo(16, 0, 4, w * .72); g.quadraticCurveTo(-d * .35, w, -d, 0); g.fill(); } g.restore();
+  for (let i = 1; i < 4; i++) { const q = t - i * .045; if (q < TH.go) break; const [X, Y] = throwAt(e, q), k = i / 4; g.save(); g.translate(X, Y); g.rotate(an); g.scale(.3, 1); g.globalAlpha = .5 * (1 - k); g.fillStyle = '#ffe6b4'; g.beginPath(); g.arc(0, 0, 30 + 30 * k, 0, TAU); g.arc(0, 0, 25 + 30 * k, 0, TAU, true); g.fill(); g.restore(); }   // 뚫고 간 공기 고리
+  g.translate(x, y); img(g, A.gold, 0, 0, 215 * S, 215 * S, 0, .85); for (const [r0, w, col, al, o] of [[58, 26, '#ff962f', .75, -.22], [58, 17, '#ffdc92', .9, -.1], [58, 8, '#ffffff', 1, 0]]) for (const h of [0, Math.PI]) { g.fillStyle = col; g.globalAlpha = al; g.beginPath(); const N = 16, sp = 2.5; for (let i = 0; i <= N; i++) { const f = i / N, b = rot + h + o * e.dir - e.dir * sp * (1 - f), R = r0 * S; g.lineTo(Math.cos(b) * R, Math.sin(b) * R); } for (let i = N; i >= 0; i--) { const f = i / N, b = rot + h + o * e.dir - e.dir * sp * (1 - f), R = (r0 - w * f ** 1.3) * S; g.lineTo(Math.cos(b) * R, Math.sin(b) * R); } g.closePath(); g.fill(); } g.restore();
+  g.save(); g.translate(x, y); g.rotate(rot + Math.PI / 2); g.translate(0, 19); staff(g); g.restore();
+}
+function throwLight(g, e, t) {
+  const A = art(), a = t - e.hit, u = t - TH.go; g.save(); g.globalCompositeOperation = 'lighter';
+  if (t > .04 && !e.go) { const [x, y] = knob(e, throwPose(e, t)), k = pr(t, .04, TH.wind); img(g, A.gold, x, y, 96 * k, 96 * k, 0, .9); g.fillStyle = '#fff'; const z = 34 * Math.sin(pr(t, .1, TH.go) * Math.PI); if (z > 1) star(g, x, y, z, 3.4, t * 3); }
+  if (e.go && u < .16) { const k = u / .16, x = e.sx + e.dir * 8, an = Math.atan2(e.ty - 14 - e.sy, e.tx - e.sx); img(g, A.gold, x, e.sy, 170, 170, 0, 1 - k); g.fillStyle = '#fff'; g.globalAlpha = 1 - k; star(g, x, e.sy, 66 * (.6 + .5 * k), 6 * (1 - k), .3, 4, .6); for (const q of [0, .12]) { const K = cl(k * 1.3 - q); g.save(); g.translate(x + Math.cos(an) * 44 * K, e.sy + Math.sin(an) * 44 * K); g.rotate(an); g.scale(.32, 1); g.globalAlpha = .8 * (1 - K); g.beginPath(); g.arc(0, 0, 16 + 46 * out3(K), 0, TAU); g.arc(0, 0, 10 + 46 * out3(K), 0, TAU, true); g.fill(); g.restore(); } }
+  g.restore();
+  if (e.down) { sub(g, e.tx, e.ty + 2, TK, () => { slamBack(g, { ...e.X, H: 0 }, SL.hit + Math.max(.056, a)); slamLight(g, e.X, SL.hit + a); });
+    if (a < .36) { const k = a / .36, q = out3(k); g.save(); g.globalCompositeOperation = 'lighter'; g.translate(e.tx, e.ty + 2); g.scale(1, .5); for (const [w, col, al] of [[24, '#ff9a34', .6], [12, '#fff0cc', .95]]) { g.fillStyle = col; g.globalAlpha = al * (1 - k); for (let i = 0; i < 5; i++) { const b0 = i / 5 * TAU + e.dir * (a * 13), N = 12, Ro = 30 + 78 * q; g.beginPath(); for (let j = 0; j <= N; j++) { const b = b0 - e.dir * 1.05 * (1 - j / N); g.lineTo(Math.cos(b) * Ro, Math.sin(b) * Ro); } for (let j = N; j >= 0; j--) { const b = b0 - e.dir * 1.05 * (1 - j / N), v = Ro - w * (j / N) ** 1.2 * (1 - k * .6); g.lineTo(Math.cos(b) * v, Math.sin(b) * v); } g.closePath(); g.fill(); } } g.restore(); } }   // 바닥을 휩쓰는 회전 칼바람
+  const b = a - TH.dash; if (!e.stay && b > 0 && b < .24) { const k = b / .24, x = e.ex + e.dir * 12, y = e.ey - 24; g.save(); g.globalCompositeOperation = 'lighter'; img(g, A.gold, x, y, 190, 190, 0, (1 - k) ** 1.3); g.fillStyle = '#ffdf9e'; star(g, x, y, 92 * back(cl(k * 3)) * (1 - io(k)), 8 * (1 - k), .2, 4, .6); g.fillStyle = '#fff'; star(g, x, y, 64 * back(cl(k * 3)) * (1 - io(k)), 5 * (1 - k), .2, 4, .6); g.restore(); }   // 낚아채는 순간 팟
+}
+// ── 게임에서 쓰는 부분 (대지 진동 · 지팡이 투척) ──
+const QL = [], TL = [], NZ = Array.from({ length: 48 }, () => Math.random() * 2 - 1);
+export function quakeStart(x, y, dir) { const e = { t: 0, x, y, dir: dir < 0 ? -1 : 1, cx: x, cy: y, seed: ++no, nz: NZ, lines: [], sh: [], pf: [], end: 9 }; e.mote = Array.from({ length: Math.round(12 * qual()) }, () => ({ a: Math.random() * TAU, d: 26 + Math.random() * 44, s: 2 + Math.random() * 2.4, v: Math.random() * 10 | 0 })); if (QL.length > 1) QL.shift(); QL.push(e); return e; }
+export const quakeHit = (e, x, y, mons) => quakeLand(e, x, y, e.dir, mons, qual());
+export function staffStart(x, y, dir) { const e = { t: 0, x, y, dir: dir < 0 ? -1 : 1, seed: ++no, nz: NZ, sh: [], pf: [], hit: Infinity }; if (TL.length > 2) TL.shift(); TL.push(e); return e; }
+export const staffGo = (e, x, y, tx, ty, o) => { throwGo(e, x, y, tx, ty, qual()); Object.assign(e, o); };   // o.shot 날아가는 것 · o.fly 초 (레이드: 스스로 날아감)
+export const staffLand = (e, tx, ty, ex, ey) => throwLand(e, tx, ty, ex, ey, qual());
+export const staffOut = () => TL.some(e => e.go && e.t < e.hit + TH.dash);   // 지팡이가 손에 없음
+export const strBodyNow = () => { for (let i = TL.length - 1; i >= 0; i--) { const e = TL[i]; if (!e.free && e.t < e.hit + TH.dash + .6) return e; } for (let i = QL.length - 1; i >= 0; i--) { const e = QL[i]; if (!e.free && e.t < QK.hit + .64) return e; } return null; };
+export const strBodyBack = e => (e.lines ? !e.down : !(e.t > e.hit));   // 아직 땅이 터지기 전 (몸이 돌 앞으로 나오지 않음)
+export function strBodyPaint(g, e, draw) { if (!ON) return bodyAt(g, e, e.lines ? quakePose(e.t) : throwPose(e, e.t), draw); (e.lines ? quakeBody : throwBody)(g, e, e.t, draw); }
+function packTick(dt, x, y, swing) {   // x · y = 지금 내 발 자리
+  for (let i = QL.length - 1; i >= 0; i--) { const e = QL[i]; if (!e.down) { e.t = Math.min(e.t + dt, QK.hit - .001); e.x = x; e.y = y; if ((e.late = (e.late || 0) + dt) > .8) QL.splice(i, 1); continue; } e.t += dt; if (Math.hypot(x - e.hx, y - e.hy) > 9 || (swing && e.t > QK.hit + .3)) e.free = 1; if (e.t > e.end) QL.splice(i, 1); }
+  for (let i = TL.length - 1; i >= 0; i--) { const e = TL[i]; e.x = x; e.y = y; if (!e.go) { e.t = Math.min(e.t + dt, TH.go - .001); if ((e.late = (e.late || 0) + dt) > .8) TL.splice(i, 1); continue; }
+    e.t += dt; if (!e.down) { const s = e.shot, k = e.fly ? Math.min(1, (e.t - TH.go) / e.fly) : 0; if (e.fly) e.hist.push([e.t, mix(e.sx, e.tx, k), mix(e.sy, e.ty - (e.up || 14), k)]); else if (!s || s.done || e.t > TH.go + 1.6) { TL.splice(i, 1); continue; } else e.hist.push([e.t, s.x, s.y]); if (e.hist.length > 40) e.hist.shift(); }
+    else if (e.t > e.hit + TH.dash && (Math.hypot(x - e.ex, y - e.ey) > 9 || (swing && e.t > e.hit + TH.dash + .3))) e.free = 1; if (e.t > e.hit + 1.7) TL.splice(i, 1); }
+}
+export function strPackList(g, list, staff) { if (!ON) { for (const e of TL) if (e.down && e.t < e.hit + TH.dash) for (const [y, f] of throwList({ ...e, sh: [], pf: [] }, e.t, staff).slice(2)) list.push({ y, f: () => f(g) }); return; } for (const e of QL) for (const [y, f] of quakeList(e, e.t)) list.push({ y, f: () => f(g) }); for (const e of TL) for (const [y, f] of throwList(e, e.t, staff)) list.push({ y, f: () => f(g) }); }
+export function strPackFly(g, staff) { for (const e of TL) if (ON) throwFly(g, e, e.t, staff); else if (e.go && !e.down) { const [x, y] = throwAt(e, e.t); g.save(); g.translate(x, y); g.rotate(e.dir * (e.t - TH.go) * 34); g.translate(0, 19); staff(g); g.restore(); } }
+
