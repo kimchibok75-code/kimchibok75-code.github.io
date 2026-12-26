@@ -2859,7 +2859,6 @@ async function suggestWrite(req, env, user) {
   const r = scanBad(body); if (r.hard) fail(400, '쓸 수 없는 말이 들어 있어요'); body = r.text;
   const last = await env.DB.prepare('SELECT at FROM suggestions WHERE user_id = ? ORDER BY at DESC LIMIT 1').bind(user.id).first();
   if (last && t - last.at < 60e3) fail(429, '1분 뒤에 다시 쓸 수 있어요');
-  if ((await env.DB.prepare('SELECT COUNT(*) AS n FROM suggestions WHERE user_id = ? AND at > ?').bind(user.id, t - DAY).first()).n >= 5) fail(429, '건의 글은 하루 5개까지예요');
   await env.DB.prepare('INSERT INTO suggestions (user_id, body, priv, at) VALUES (?, ?, ?, ?)').bind(user.id, body, b.priv ? 1 : 0, t).run();
   return suggestList(env, user);
 }

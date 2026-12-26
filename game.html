@@ -19602,7 +19602,7 @@ function suggestSheet(b, keep) {
   bsOpen(b, {
     tag: '게임에 바라는 점을 김치복에게 전해요', tabs: [['write', '✏️ 글쓰기'], ['list', `📋 건의 글${SG.list ? ` ${SG.list.length}` : ''}`]], tab,
     body: tab === 'write' ? write : list,
-    help: `· 한 글에 ${SG.max}글자까지, 하루 5개까지 쓸 수 있어요 (1분에 한 번).<br>· 🔒 비공개로 쓰면 나와 김치복만 볼 수 있어요. 공개 글은 모두가 볼 수 있어요.<br>· 내가 쓴 글은 지울 수 있어요. 나쁜 말은 가려지거나 막혀요.`,
+    help: `· 한 글에 ${SG.max}글자까지, 1분에 한 번 쓸 수 있어요.<br>· 🔒 비공개로 쓰면 나와 김치복만 볼 수 있어요. 공개 글은 모두가 볼 수 있어요.<br>· 내가 쓴 글은 지울 수 있어요. 나쁜 말은 가려지거나 막혀요.`,
     foot: tab === 'write' ? bbtn('send', '📮 건의 글 보내기', '', { wide: true, main: true, dis: n < 5 || n > SG.max }) : bbtn('reload', '🔄 새로 고침', '', { wide: true }),
     ready: el => {
       const ta = el.querySelector('#sgText'); if (!ta) return;
@@ -29678,7 +29678,7 @@ const EV_TIMED = () => [
     d: '치복 온라인에 하고 싶은 말을 들려주세요! 어떤 내용이든 괜찮아요.',
     rows: [['📮 승인된 건의 하나마다', `이벤트 코인 ${SUGEV.coin}개`]],
     extra: `<div class="evd-sec"><h4>💡 이런 건의 모두 환영</h4><div class="sgv-tags">${['아이디어', '밸런스', '오류 · 버그', '불편한 점', '새 콘텐츠', '화면 · 디자인', '그 밖에 무엇이든'].map(x => `<span>${x}</span>`).join('')}</div></div>
-      <div class="evd-sec"><h4>🎁 참여 방법</h4><ol class="xg-how"><li><b>건의 게시판에 글을 써요</b><small>공개 · 비공개 모두 돼요 (하루 5개까지)</small></li><li><b>김치복이 읽고 승인해요</b><small>승인되면 쪽지가 와요. 바로 승인되지 않을 수 있어요</small></li><li><b>쪽지함에서 [받기]를 눌러요</b><small>메뉴 → 쪽지함 · 이벤트 코인 ${SUGEV.coin}개 · 받는 기한 없음</small></li></ol></div>
+      <div class="evd-sec"><h4>🎁 참여 방법</h4><ol class="xg-how"><li><b>건의 게시판에 글을 써요</b><small>공개 · 비공개 모두 돼요 (개수 제한 없음)</small></li><li><b>김치복이 읽고 승인해요</b><small>승인되면 쪽지가 와요. 바로 승인되지 않을 수 있어요</small></li><li><b>쪽지함에서 [받기]를 눌러요</b><small>메뉴 → 쪽지함 · 이벤트 코인 ${SUGEV.coin}개 · 받는 기한 없음</small></li></ol></div>
       <div class="sgv-warn"><b>⚠️ 꼭 읽어 주세요</b><p>보내 주신 건의를 <b>무조건 반영하지는 않아요.</b> 종합적으로 판단해서 <b>반영하거나 참고할 예정</b>이에요.</p></div>
       <button type="button" class="btn main sgv-go" data-sgvgo>📮 건의하러 가기</button>`,
     notes: ['이벤트 코인은 승인된 건의에만 지급돼요 (승인이 곧 반영이라는 뜻은 아니에요)', '31일까지 쓴 건의는 이벤트가 끝난 뒤에 승인돼도 받을 수 있어요', '같은 내용을 되풀이하거나 의미 없는 글은 승인되지 않을 수 있어요'] },
