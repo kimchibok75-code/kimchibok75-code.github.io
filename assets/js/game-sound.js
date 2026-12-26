@@ -79,15 +79,17 @@ const howl = (f, at = 0, v = 1) => { tone({ type: 'sine', f: f * .8, f2: f * 1.2
 // ───── 효과음 목록 ─────  r = 높낮이를 살짝 흔드는 값 (같은 소리가 똑같이 안 들리게)
 // 녹음한 효과음 (2026-12-27, 스트랭스): assets/audio/sfx/st-*.mp3 = Freesound의 CC0 녹음 + 코드로 만든 바위 소리를 섞은 것. 그 직업으로 사냥터 · 레이드에 들어갈 때만 받음 (sfxWarm), 아직 못 받았으면 예전 소리
 const SMP = {}, SMV = { qup: .45, qhit: .32, qpop: .3, qdrop: .3, jump: .36, swing: .45, land: .28, throw: .42, thit: .32, catch: .32,
-  rpshot: .4, rpopen: .55, rpgust: .36, rpfade: .5, rpstorm: .42, rpvol: .26, rphit: .22, rpsuck: .48, rpburst: .36, rpcharge: .34, rprapid: .32, rplast: .36 },   /* rp… = 래피드슈터 전직 스킬 (2026-12-27, ChibokSound/rp/mix.py) */
-  SMO = { qup: 'warp', qhit: 'boom', qpop: 'hit', qdrop: 'hit', jump: 'warp', land: 'boom', throw: 'crit', thit: 'boom', catch: 'hit', rpshot: 'arrow', rpgust: 'warp', rpvol: 'arrow', rphit: 'hit', rpburst: 'boom', rprapid: 'jVolley', rplast: 'boom' };
-const rpK = k => k.startsWith('rp'), SMF = k => (rpK(k) ? 'rp-' + k.slice(2) : 'st-' + k);
-export function sfxWarm(w = 'st') {   // w: 'st' 스트랭스 · 'rp' 래피드슈터
+  rpshot: .4, rpopen: .55, rpgust: .36, rpfade: .5, rpstorm: .42, rpvol: .26, rphit: .22, rpsuck: .48, rpburst: .36, rpcharge: .34, rprapid: .32, rplast: .36,
+  mohf: .32, mohr: .32, mohm: .3, mohg: .32, mohp: .3, mohi: .32, mocrit: .34, mokf: .42, mokr: .42, mokm: .4, mokg: .42, mokp: .4, moki: .42, moboss: .7, mobossk: .7, mohurt: .32, mowarn: .4, moact: .34, mojump: .38, moboom: .5, mospit: .36, mosonic: .34, moflame: .45, mogear: .42, moice: .42, moquake: .5, mowind: .45, mogears: .5 },   /* mo… = 몬스터 (2026-12-27 사용자: 뿅뿅 전자음 → 진짜 타격음, ChibokSound/mon/mix.py). h 맞음 · k 쓰러짐 + 재질 f 살 r 돌 m 쇠 g 끈적 p 종이 i 얼음 */
+    /* rp… = 래피드슈터 전직 스킬 (2026-12-27, ChibokSound/rp/mix.py) */
+  SMO = { ...Object.fromEntries(['mohf', 'mohr', 'mohm', 'mohg', 'mohp', 'mohi', 'mocrit', 'mokf', 'mokr', 'mokm', 'mokg', 'mokp', 'moki', 'mohurt', 'moact', 'mospit'].map(k => [k, 'hit0'])), moboss: 'roar0', mobossk: 'boom', moboom: 'boom', moquake: 'boom', moflame: 'fire', qup: 'warp', qhit: 'boom', qpop: 'hit', qdrop: 'hit', jump: 'warp', land: 'boom', throw: 'crit', thit: 'boom', catch: 'hit', rpshot: 'arrow', rpgust: 'warp', rpvol: 'arrow', rphit: 'hit', rpburst: 'boom', rprapid: 'jVolley', rplast: 'boom' };
+const SGRP = k => (k.startsWith('rp') ? 'rp' : k.startsWith('mo') ? 'mo' : 'st'), SMF = k => (SGRP(k) === 'st' ? 'st-' + k : SGRP(k) + '-' + k.slice(2));
+export function sfxWarm(w = 'st') {   // w: 'st' 스트랭스 · 'rp' 래피드슈터 · 'mo' 몬스터 (모두)
   if (!A || SND.sfx <= 0) return; const v = new URL(import.meta.url).search;
-  for (const k in SMV) if (!SMP[k] && rpK(k) === (w === 'rp')) { SMP[k] = 1; fetch(`assets/audio/sfx/${SMF(k)}.mp3${v}`).then(r => (r.ok ? r.arrayBuffer() : Promise.reject())).then(b => new Promise((ok, no) => { const p = A.decodeAudioData(b, ok, no); if (p && p.then) p.then(ok, no); })).then(b => { SMP[k] = b; }).catch(() => { SMP[k] = 0; }); }
+  for (const k in SMV) if (!SMP[k] && SGRP(k) === w) { SMP[k] = 1; fetch(`assets/audio/sfx/${SMF(k)}.mp3${v}`).then(r => (r.ok ? r.arrayBuffer() : Promise.reject())).then(b => new Promise((ok, no) => { const p = A.decodeAudioData(b, ok, no); if (p && p.then) p.then(ok, no); })).then(b => { SMP[k] = b; }).catch(() => { SMP[k] = 0; }); }
 }
 function smp(k, r, v = 1) {
-  const b = SMP[k]; if (!b || b === 1) { if (!b) sfxWarm(rpK(k) ? 'rp' : 'st'); return SMO[k] && FX[SMO[k]](r); }
+  const b = SMP[k]; if (!b || b === 1) { if (!b) sfxWarm(SGRP(k)); return SMO[k] && FX[SMO[k]](r); }
   const s = A.createBufferSource(), g = A.createGain(); s.buffer = b; s.playbackRate.value = 1 + (r - 1) * .6; g.gain.value = SMV[k] * v; s.connect(g); g.connect(sfxBus); s.start();
 }
 const FX = {
@@ -96,6 +98,7 @@ const FX = {
   rpShot: (r, v) => smp('rpshot', r, v), rpOpen: (r, v) => smp('rpopen', 1, v), rpGust: (r, v) => smp('rpgust', r, v), rpFade: (r, v) => smp('rpfade', 1, v),   // 윈드 가디스
   rpStorm: (r, v) => smp('rpstorm', r, v), rpVol: (r, v) => smp('rpvol', r, v), rpHit: (r, v) => smp('rphit', r, v), rpSuck: (r, v) => smp('rpsuck', 1, v), rpBurst: (r, v) => smp('rpburst', r, v),   // 애로우 템페스트
   rpCharge: (r, v) => smp('rpcharge', r, v), rpRapid: (r, v) => smp('rprapid', 1, v), rpLast: (r, v) => smp('rplast', r, v),   // 리미트 브레이크
+  moHit: (r, k) => smp('moh' + (k || 'f'), r), moKill: (r, k) => smp('mok' + (k || 'f'), r), moBossK: r => smp('mobossk', r), moWarn: r => smp('mowarn', r), moAct: r => smp('moact', r), moJump: r => smp('mojump', r), moBoom: r => smp('moboom', r), moSpit: r => smp('mospit', r), moSonic: r => smp('mosonic', r), moFlame: r => smp('moflame', r), moGear: r => smp('mogear', r), moIce: r => smp('moice', r), moQuake: r => smp('moquake', r), moWind: r => smp('mowind', r), moGears: r => smp('mogears', r),   // 몬스터
   stThrow: (r, v) => smp('throw', r, v), stThit: (r, v) => smp('thit', r, v), stCatch: (r, v) => smp('catch', 1, v),   // 지팡이 투척
   click: r => tone({ type: 'triangle', f: 720 * r, f2: 540 * r, t: .05, v: .16 }),
   open: r => { tone({ f: 520 * r, t: .07, v: .14 }); tone({ f: 780 * r, t: .1, v: .14, at: .05 }); },
@@ -107,12 +110,12 @@ const FX = {
   gacha: () => { for (let i = 0; i < 7; i++) tone({ type: 'triangle', f: N(64 + i * 2), t: .07, v: .12, at: i * .055 }); noise({ ft: 'highpass', f: 3000, f2: 9000, t: .4, v: .04 }); },
   // 뽑기 결과: g = 등급 번호 (0 빈약 ~ 6 신화) → 좋을수록 화려하게
   reveal: (r, g = 0) => { const top = [60, 64, 67, 72, 76, 79, 84].slice(0, 2 + Math.min(5, g)); arp(top, .07, { v: .16 + g * .015 }); if (g >= 4) { noise({ ft: 'highpass', f: 5000, t: .7, v: .06, at: .1 }); tone({ type: 'sine', f: N(96), t: .6, v: .06, at: .2 }); } },
-  hit: r => { noise({ f: 1400 * r, q: .8, t: .06, v: .3 }); tone({ type: 'triangle', f: 170 * r, f2: 80, t: .09, v: .3 }); },
-  crit: r => { noise({ f: 2600 * r, q: .6, t: .09, v: .34 }); tone({ type: 'square', f: 240 * r, f2: 70, t: .14, v: .14, lp: 2400 }); tone({ f: 1800 * r, f2: 900, t: .1, v: .08 }); },
+  hit: r => smp('mohf', r), hit0: r => { noise({ f: 1400 * r, q: .8, t: .06, v: .3 }); tone({ type: 'triangle', f: 170 * r, f2: 80, t: .09, v: .3 }); },
+  crit: r => smp('mocrit', r),
   magic: r => { tone({ f: 620 * r, f2: 1400 * r, t: .16, v: .12 }); tone({ type: 'triangle', f: 930 * r, f2: 2100 * r, t: .14, v: .06, at: .02 }); },
   arrow: r => { noise({ ft: 'highpass', f: 2500 * r, f2: 5000, t: .12, v: .12 }); tone({ type: 'triangle', f: 500 * r, f2: 300, t: .05, v: .08 }); },
-  hurt: r => { tone({ type: 'square', f: 320 * r, f2: 130, t: .13, v: .08, lp: 1800 }); noise({ f: 600, t: .07, v: .12 }); },
-  kill: r => { tone({ f: 640 * r, f2: 180, t: .16, v: .18 }); noise({ ft: 'lowpass', f: 1500, t: .12, v: .15 }); tone({ type: 'triangle', f: 1046 * r, t: .1, v: .07, at: .1 }); },
+  hurt: r => smp('mohurt', r),
+  kill: r => smp('mokf', r),
   die: () => { tone({ type: 'triangle', f: 440, f2: 110, t: .7, v: .2 }); tone({ type: 'triangle', f: 330, f2: 82, t: .8, v: .14, at: .15 }); },
   skill: r => { tone({ type: 'sawtooth', f: 300 * r, f2: 900 * r, t: .22, v: .06, lp: 2500 }); noise({ ft: 'highpass', f: 2000, f2: 7000, t: .25, v: .07 }); },
   chop: r => { noise({ ft: 'lowpass', f: 900 * r, q: 1.5, t: .08, v: .4 }); tone({ type: 'triangle', f: 210 * r, f2: 120, t: .08, v: .25 }); },
@@ -135,7 +138,7 @@ const FX = {
   build: r => { FX.hammer(r); FX.hammer(r * .95); setTimeout(() => FX.hammer(r * 1.05), 160); setTimeout(() => FX.enhOk(), 380); },
   warp: r => { tone({ f: 200 * r, f2: 1200 * r, t: .3, v: .1 }); noise({ ft: 'bandpass', f: 600, f2: 3000, t: .3, v: .08 }); },
   alarm: () => { for (let i = 0; i < 2; i++) { tone({ type: 'sawtooth', f: N(57), t: .35, v: .07, lp: 1800, at: i * .42, a: .03 }); tone({ type: 'sawtooth', f: N(64), t: .35, v: .06, lp: 1800, at: i * .42, a: .03 }); } },
-  roar: () => { noise({ ft: 'lowpass', f: 600, f2: 180, t: 1.1, v: .45, a: .08 }); tone({ type: 'sawtooth', f: 95, f2: 55, t: 1.1, v: .14, lp: 700, a: .08 }); },
+  roar: r => smp('moboss', r), roar0: () => { noise({ ft: 'lowpass', f: 600, f2: 180, t: 1.1, v: .45, a: .08 }); tone({ type: 'sawtooth', f: 95, f2: 55, t: 1.1, v: .14, lp: 700, a: .08 }); },
   fire: r => noise({ ft: 'lowpass', f: 1800 * r, f2: 300, t: .7, v: .3, a: .05 }),
   boom: r => { noise({ ft: 'lowpass', f: 900 * r, f2: 120, t: .6, v: .45 }); tone({ f: 90 * r, f2: 40, t: .5, v: .3 }); },
   // 2026-11-23 전직 연출 (3.2초에 쾅): 점점 차오르는 상승음 + 빨라지는 북소리 + 반짝임 → 쾅 + 승리 화음
@@ -243,7 +246,7 @@ const FX = {
   },
   win: () => { arp([67, 72, 76, 79, 84], .09, { v: .2, t: .3 }); arp([72, 76, 79], 0, { type: 'sine', v: .1, at: .5, t: .9 }); },
 };
-const LIMIT = { chat: 2, hit: 4, coin: 3 };
+const LIMIT = { chat: 2, hit: 4, coin: 3, moHit: 4, moKill: 4 };
 // 2026-12-08 사용자: 미니 게임(치복 서바이버즈) 중에는 뒤에서 도는 마을 소리(채집 구역 낚시 등)를 끔. 미니 게임 소리는 force로
 export const SFXG = { mute: false };
 // 효과음 내기. 같은 소리는 동시에 3개까지, 모두 합쳐 14개까지

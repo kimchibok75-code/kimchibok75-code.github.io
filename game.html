@@ -9440,7 +9440,7 @@ function enterRaid(start, boss) { hsReshowSoon();
   DPURE = true;   // 2026-11-24 레이드는 기간제 버프 없이
   setTimeout(lukWarn, 700);
   vfxClear(); jfxClear(); strClear(); slamClear(); rpClear(); if (me) me.stThrow = 0; ymClear();   // 2026-11-23 전직 연출도 비움
-  loadRaidArt(); if (STRJ(me)) { slamWarm(); sfxWarm(); } if (RPJ(me)) { rpWarm(); sfxWarm('rp'); }
+  loadRaidArt(); sfxWarm('mo'); if (STRJ(me)) { slamWarm(); sfxWarm(); } if (RPJ(me)) { rpWarm(); sfxWarm('rp'); }
   bgm('raid-' + (boss || raidBossOf(start))); sfx('roar'); toast(`⚔️ 레이드는 공격·스킬이 자동, 이동은 직접 해요. 기간제 버프는 적용 안 돼요. ${RAID_MOVE()} ${(RAID_BOSS[boss] ? boss : raidBossOf(start)) === 'lich' ? '푸른 공격을 피하고 해골 병사부터 잡으세요!' : boss === 'mirror' ? '분홍 예고를 피하고, 기믹은 화면 위 안내를 따라요!' : '빨간 공격만 피하세요!'}`);   // 2026-11-20 안내
   boss = RAID_BOSS[boss] ? boss : raidBossOf(start);
   try { localStorage.setItem('cbt-raid', String(start)); } catch {}
@@ -9729,7 +9729,7 @@ function updateRaid(dt) {
       if (spHit(D, RD.spb > 0)) { dmg *= D.spMul; kind = 'sp'; }
       if (!kind) /* 2026-11-23 사용자: 필살기가 터지면 치명타는 안 굴림 (둘이 같이 안 뜸) */ { const cm = critHit(D, RD.bt > 0 ? RD.bcrit : 0); if (cm) { dmg *= cm; kind = 'crit'; } }
       const frz = D.fx?.frz && Math.random() * 100 < D.fx.frz; if (frz) dmg *= 1 + FREEZE.raid;   // 2026-11-22 서리 해골 군주 세트 빙결 (그 공격 +30%)
-      dmg = Math.round(dmg * RDEF()); sfx(kind ? 'crit' : (me.cls || 'sword') === 'staff' ? 'magic' : me.cls === 'bow' ? 'arrow' : 'hit');
+      dmg = Math.round(dmg * RDEF()); sfx(kind ? 'crit' : 'hit');   // 2026-12-27 보스도 '뿅' 대신 타격음
       const hx = SK ? SK.x + (Math.random() - .5) * 10 : bossHX(DA), hy = SK ? SK.y - (LKSK[SK.k]?.h || 60) * .55 - Math.random() * 8 : bossHY();
       if (SK) { lichDeal(SK, dmg, frz); if ((me.cls || 'sword') === 'sword' && RD.sk) for (const o of RD.sk.values()) if (o !== SK && o.die == null && Math.hypot(o.x - SK.x, o.y - SK.y) < CLEAVE.r * T) lichDeal(o, Math.round(dmg * CLEAVE.hit)); }
       else RD.acc += dmg;
@@ -13378,7 +13378,7 @@ const GD_JOB_WAIT = 12;   // 2026-11-24 황금 던전: 전직 스킬은 들어�
 function enterGd(r, tw) {   // tw = 2026-12-13 무한의 탑 일반 층 {spec, fl, D} (같은 전투 틀, 몬스터 · 끝 조건만 다름)
   huntSize(null);
   setTimeout(lukWarn, 700);
-  if (RD) return; if (STRJ(me)) { slamWarm(); sfxWarm(); } if (RPJ(me)) { rpWarm(); sfxWarm('rp'); }   // 2026-12-27 마을에서 바로 던전에 들어가면 전직 스킬 그림 · 소리를 안 받아서 안 나왔음
+  if (RD) return; sfxWarm('mo'); if (STRJ(me)) { slamWarm(); sfxWarm(); } if (RPJ(me)) { rpWarm(); sfxWarm('rp'); }   // 2026-12-27 마을에서 바로 던전에 들어가면 전직 스킬 그림 · 소리를 안 받아서 안 나왔음
   { const ga = !tw && dgGatherSave(); if (ga) toTown(ga.back.map(v => v * T)); else if (me.room) toTown(); }
   vfxClear(); slamClear(); rpClear(); me.stThrow = 0; bgm(tw ? 'hunt-' + tw.spec.field : 'hunt'); sfx('warp'); closeModal(); closePanel(); loadArt(tw ? 'hbg-' + tw.spec.field : 'gdg-bg');
   const D = tw ? { ...tw.D } : { ...gdgDerive(me) }; if (!tw) { D.cleave = (D.cleave || 0) * GOLD_DG.cleaveK;   /* 2026-11-23 기간제 버프 없이 (서버 /api/gdg/run과 같은 값) */ D.cleaveSk = (D.cleaveSk || 0) * GOLD_DG.cleaveK; D.hit = Math.round(D.hit * (GOLD_DG.clsAtk[me.cls] ?? 1)); D.maxHp = Math.round(D.maxHp * (GOLD_DG.clsHp[me.cls] ?? 1)); }   // 2026-11-22 던전에서는 검사 광역·공격력 조금 약하게 (직업 균형, 복사본만 바꿈)
@@ -15597,7 +15597,7 @@ function huntRec() {
 }
 function enterHunt(h) {
   { const ga = gatherAreaInRoom(me.room); if (ga) { try { sessionStorage.setItem('cbt-raidgather', JSON.stringify({ room: ga.room, x: Math.round(me.x), y: Math.round(me.y), ...(h.ld ? { dg: 1 } : {}) })); } catch {} toTown(ga.back.map(v => v * T)); } }   // 2026-12-04 사용자 제보: 바위 골짜기에서 전리품 던전에 다녀오면 캐릭터가 안 보였음 (방은 채집 구역인데 자리는 마을) → 마을로 빼 두고, 끝나면 그 자리로
-  if (STRJ(me)) { slamWarm(); sfxWarm(); } if (RPJ(me)) { rpWarm(); sfxWarm('rp'); } huntSize(FIELDS[h.f]);   // 2026-11-24 사냥터마다 크기
+  if (STRJ(me)) { slamWarm(); sfxWarm(); } if (RPJ(me)) { rpWarm(); sfxWarm('rp'); } sfxWarm('mo'); huntSize(FIELDS[h.f]);   // 2026-11-24 사냥터마다 크기
   setTimeout(lukWarn, 700);   // 2026-11-24 운이 주 능력치보다 높으면 경고 (접속마다 한 번)
   vfxClear(); jfxClear(); slamClear(); rpClear(); me.stThrow = 0;
   bgm('hunt-' + (FIELDS[h.f]?.id || '')); sfx('warp');
@@ -15701,7 +15701,7 @@ function bossAppear() {
   m.d = { ...m.d, hp }; m.hp = hp; m.aggro = true; m.wait = 0; m.bAt = clock;   // bAt: 나온 때 (bossFit이 씀)
   const x = Math.max(2.5 * T, Math.min((HW - 2.5) * T, me.x + (me.dir < 0 ? -1 : 1) * 4 * T)), y = Math.max(2.5 * T, Math.min((HH - 2.5) * T, me.y));
   m.x = m.wx = x; m.y = m.wy = y; HT.target = m;
-  fxRing(x, y - 20, '#ffb020', 80, .6); fxBurst(x, y - 20, '#ffd45a', 30, 260, 4); fxShake(10); sfx('boom');
+  fxRing(x, y - 20, '#ffb020', 80, .6); fxBurst(x, y - 20, '#ffd45a', 30, 260, 4); fxShake(10); sfx('roar');
   floatText(x, y - 70 * (m.d.s || 1), `👑 ${m.d.n} 등장! (${BOSS_INV}초 무적)`, '#ffd45a', 20, 1.6, true); toast(`👑 보스 ${m.d.n} 등장!`);
 }
 // 2026-11-22 테스트 계정 전용 '⚡ 바로 소환': 서버 보스 타이머를 지금으로 바꾸고(치트 boss) → 화면 보스 등장 + 정산
@@ -15958,7 +15958,7 @@ function jobTint() { const j = JOB_OPEN ? jobOf(me) : ''; return j && JOBS[j].cl
 function fxBolt(a, b) {
   const n = 7, ay = a.y - 18 * a.d.s, by = b.y - 18 * b.d.s;
   for (let k = 0; k <= n; k++) { const t = k / n, j = k && k < n ? (Math.random() - .5) * 14 : 0; fxBurst(a.x + (b.x - a.x) * t + j, ay + (by - ay) * t + j, k % 2 ? '#fff6a8' : '#7fd0ff', 3, 50, 2.4, 0); }
-  fxRing(b.x, by, '#9fdcff', 26, .3); sfx('magic');
+  fxRing(b.x, by, '#9fdcff', 26, .3); sfx('moHit', moMat(b));
 }
 // 2026-11-20 검사 다수 타격: 맞은 몬스터 주변(CLEAVE.r칸)의 몬스터도 같이 맞음 (보스는 빼고). 서버 hunt.js도 같은 비율로 계산
 // 2026-11-20 궁수 관통 화살: 맞은 몬스터 뒤(날아온 방향으로 PIERCE.r칸 안)의 몬스터 하나에 PIERCE.k만큼 (보스 빼고). 서버 hunt.js와 같은 비율
@@ -15987,6 +15987,7 @@ function cleaveAround(m, dmg, D) {
 const dj = n => Math.max(1, Math.round(n * (.97 + Math.random() * .06)));
 function hitStop(s, force) { if (!HT) return; const t = performance.now(); if (!force && t < (HT.fzAt || 0)) return; HT.freeze = Math.max(HT.freeze || 0, s); HT.fzAt = t + 400; }
 const rpFloat = (m, h) => { const x = m.x + (Math.random() - .5) * 60, y = m.y - 34 * m.d.s - Math.random() * 26, n = dj(h.dmg); h.kind === 'sp' ? floatText(x, y, `필살! ${n}`, '#d9b8ff', 19, .9, true) : h.kind === 'crit' ? floatText(x, y, `치명 ${n}!`, '#ffd166', 18, .85, true) : floatText(x, y, `${n}`, '#bdeeff', 15, .75); };
+const MON_MAT = { turtle: 'r', golem: 'r', ogolem: 'r', lord: 'r', lgiant: 'r', vscorp: 'r', ggolem: 'r', drone: 'm', guard: 'm', fixbot: 'm', boss: 'm', cknight: 'm', gdrone: 'm', cdoll: 'm', clord: 'm', mimic: 'm', slime: 'g', lslime: 'g', inkm: 'g', shroom: 'g', grimoire: 'p', pgolem: 'p', keeper: 'p', vine: 'p', ispirit: 'i', fspider: 'i' }, moMat = m => MON_MAT[m.d.k] || 'f';   // 몬스터 몸 재질 (소리): f 살 · r 돌 · m 쇠 · g 끈적 · p 종이 · i 얼음
 function applyHit(m, h, D, src) {
   if (m.dead || D.noWpn) return;   // 2026-11-25 무기가 없으면 공격 안 들어감
   const big = !!h.kind, cy = m.y - 18 * m.d.s, c = h.kind === 'sk' ? '#ffcf8a' : h.kind === 'sp' ? '#e2c6ff' : h.kind === 'crit' ? '#ffd166' : FXC[src];
@@ -15999,7 +16000,7 @@ function applyHit(m, h, D, src) {
   m.vx = Math.cos(a) * kb; m.vy = Math.sin(a) * kb;
   if (h.rp) { rpFloat(m, h); if (m.hp <= 0) killMon(m, D); return; }   // 2026-12-27 리미트 브레이크: 불꽃 · 소리는 새 연출이 함
   hitStop(big ? .09 : .045); fxShake(big ? 6 : src === 'melee' ? 2.6 : 1.8);
-  sfx(h.kind === 'crit' || h.kind === 'sp' ? 'crit' : src === 'magic' ? 'magic' : src === 'arrow' ? 'arrow' : 'hit');
+  h.kind === 'crit' || h.kind === 'sp' ? sfx('crit') : sfx('moHit', moMat(m));   // 2026-12-27 사용자: 맞는 소리 '뿅' → 몬스터 재질마다 진짜 타격음
   fxBurst(m.x, cy, c, big ? 18 : 10, big ? 240 : 160, big ? 3.8 : 3); fxRing(m.x, cy, c, big ? 36 : 22);
   HT.fx.push({ k: 'star', x: m.x + (Math.random() - .5) * 8, y: cy + (Math.random() - .5) * 8, c, r: big ? 26 : 16, t: 0, life: big ? .14 : .1, rot: Math.random() });
   if (src === 'melee') fxSlash(m.x, cy, me.dir || 1, c, big);
@@ -16353,7 +16354,7 @@ function jobCast(s, p, D) {
         const vis = GT ? GT.includes(m) : Math.hypot(m.x - me.x, m.y - me.y) < 13 * T;   // 이펙트는 화면 근처만 (피해는 모두)
         if (p.smash) {   // 2026-12-27 충격파가 닿는 순서대로 퍽 · 퍽 · 퍽 (피해량은 그대로, 먼 몬스터는 최대 .4초 늦게)
           const dx = m.x - me.x, wait = Math.min(.4, slamDelay(Math.hypot(dx, (m.y - me.y) * 1.6)));
-          HT.q.push({ t: wait, f: () => { if (!HT || m.dead) return; stormHit(m, dmg, D, vis, true, kind, '#ffd29a', .68); if (!vis) return; slamHit(m, dx); m.hitT = m.dead ? m.hitT : 0; m.sq = 0; if (shown++ < 5) sfx('hit'); } }); continue;
+          HT.q.push({ t: wait, f: () => { if (!HT || m.dead) return; stormHit(m, dmg, D, vis, true, kind, '#ffd29a', .68); if (!vis) return; slamHit(m, dx); m.hitT = m.dead ? m.hitT : 0; m.sq = 0; if (shown++ < 5) sfx('moHit', moMat(m)); } }); continue;
         }
         if (vis && !GT && shown < (p.judge || p.curse || p.verdict ? 20 : 12)) { if (p.verdict) ymVerdictHit(i, n, m); else if (p.judge) jfxJudgeHit(i, n, m); else if (p.curse) jfxCurseHit(m); else jfxStormHit(p.job, i, n, m); shown++; }
         stormHit(m, dmg, D, vis, p.judge || p.verdict, kind, p.verdict ? '#ff9a9a' : p.curse ? '#d2b4ff' : p.gust ? '#dff0c8' : p.barr ? '#8fd8ff' : '', p.barr ? .6 : 1);   /* 2026-12-27 폭풍은 0.3초마다라 숫자를 작게 (연출이 안 가려지게) */
@@ -16400,7 +16401,7 @@ function burnAdd(total, sec = STAT3.burnSec) {
 function chillAdd(n) {
   if (HT.frz > 0) return;
   const c = Math.min(STAT3.freezeAt, (HT.chl?.n || 0) + n);
-  if (c >= STAT3.freezeAt) { HT.chl = null; HT.frz = STAT3.freezeSec; vfxEnv('freeze', { x: me.x, y: me.y }); sfx('magic'); fxShake(6); floatText(me.x, me.y - 84, '🧊 얼어붙음!', '#bfeeff', 17, 1.2, true); return; }
+  if (c >= STAT3.freezeAt) { HT.chl = null; HT.frz = STAT3.freezeSec; vfxEnv('freeze', { x: me.x, y: me.y }); sfx('moIce'); fxShake(6); floatText(me.x, me.y - 84, '🧊 얼어붙음!', '#bfeeff', 17, 1.2, true); return; }
   HT.chl = { n: c, t: STAT3.chillSec }; floatText(me.x, me.y - 80, `❄️ 빙결 ${c}`, '#a8e4ff', 15, 1, true);
 }
 const chillN = () => (HT?.chl ? HT.chl.n : 0);
@@ -16425,7 +16426,7 @@ function status3(dt, D) {
     if (B.t <= 0) HT.brn = null;
   }
   if (HT.chl) { HT.chl.t -= dt; if (Math.random() < dt * 8 * HT.chl.n) vfxEnv('chill', { x: me.x, y: me.y }); if (HT.chl.t <= 0) HT.chl = null; }
-  if (HT.frz > 0) { HT.frz -= dt; HT.atkT = Math.max(HT.atkT, .05); if (HT.frz <= 0) { vfxEnv('shatter', { x: me.x, y: me.y, r: 40 }); sfx('pop'); } }
+  if (HT.frz > 0) { HT.frz -= dt; HT.atkT = Math.max(HT.atkT, .05); if (HT.frz <= 0) { vfxEnv('shatter', { x: me.x, y: me.y, r: 40 }); sfx('moIce'); } }
   for (const e of HT.fx) {   // 밟으면: 용암 웅덩이 = 화상, 얼음 바닥 = 빙결
     if (e.k !== 'lava' && e.k !== 'frost') continue;
     if (Math.hypot((me.x - e.x) / e.r, (me.y - e.y) / (e.r * .55)) >= 1 || (me.jz || 0) > 6) continue;
@@ -16450,7 +16451,7 @@ function envTick(dt, D) {
       const pts = [[me.x + (Math.random() - .5) * 1.2 * T, me.y + (Math.random() - .5) * .8 * T]];
       for (let i = 1; i < E.n + (PHONE ? 0 : 1); i++) { const a = Math.random() * 6.283, r = (2.5 + Math.random() * 4) * T; pts.push([me.x + Math.cos(a) * r, me.y + Math.sin(a) * r * .7]); }
       for (const [x, y] of pts) HT.erupts.push({ x: inX(x), y: inY(y), t: 0, R: E.R * T, seed: Math.random() * 99, cr: crackSet(E.R * T) });
-      floatText(me.x, me.y - 96, '🌋 땅이 들끓어요!', '#ffb070', 16, 1.3, true); sfx('warp');
+      floatText(me.x, me.y - 96, '🌋 땅이 들끓어요!', '#ffb070', 16, 1.3, true); sfx('moQuake');
     }
     for (const e of HT.erupts || []) {
       e.t += dt;
@@ -16467,7 +16468,7 @@ function envTick(dt, D) {
     if (!G && (HT.evT -= dt) <= 0 && !HT.dying) {
       const a = (Math.random() < .5 ? 0 : Math.PI) + (Math.random() - .5) * .5;
       HT.gust = { t: 0, warn: E.warn, dur: E.dur, a };
-      floatText(me.x, me.y - 96, '🌬️ 돌풍이 불어와요!', '#dff2ff', 16, 1.3, true); sfx('warp');
+      floatText(me.x, me.y - 96, '🌬️ 돌풍이 불어와요!', '#dff2ff', 16, 1.3, true); sfx('moWind');
     }
     if (G) {
       G.t += dt;
@@ -16508,9 +16509,9 @@ function gimStep3(m, dt, D) {
     if (Math.abs(me.x - m.x) > 4) m.dir = me.x < m.x ? -1 : 1;
     if (g.t >= G.warn) {
       g.ph = 'act'; g.t = 0; m.sq = 0; g.z = 0;
-      if (g.k === 'flame') { const [x, y] = mouth(); vfxEnv('flame', { x, y, a: g.a, L: FLAME.L * T, spr: FLAME.spr }); sfx('magic'); fxShake(4); }
-      else if (g.k === 'erupt' || g.k === 'avalanche') { vfxEnv(g.k === 'erupt' ? 'slamFire' : 'slamIce', { x: m.x, y: m.y, r: T }); sfx('boom'); fxShake(15); if (dm < 1.5 * T) gimHit(m, D); }
-      else sfx('pop');
+      if (g.k === 'flame') { const [x, y] = mouth(); vfxEnv('flame', { x, y, a: g.a, L: FLAME.L * T, spr: FLAME.spr }); sfx('moFlame'); fxShake(4); }
+      else if (g.k === 'erupt' || g.k === 'avalanche') { vfxEnv(g.k === 'erupt' ? 'slamFire' : 'slamIce', { x: m.x, y: m.y, r: T }); sfx('moBoom'); fxShake(15); if (dm < 1.5 * T) gimHit(m, D); }
+      else sfx('moAct');
     }
     return;
   }
@@ -16779,11 +16780,11 @@ function gimStep4(m, dt, D) {
     if (Math.abs(me.x - m.x) > 4) m.dir = me.x < m.x ? -1 : 1;
     if (g.t >= G.warn) {
       g.ph = 'act'; g.t = 0; m.sq = 0;
-      if (g.k === 'gearslash') { g.sx = m.x; g.sy = m.y; g.L = 5 * T; sfx('magic'); }
-      else if (g.k === 'windup') { sfx('boom'); fxShake(10); g.r1 = 0; g.r2 = 0; }
-      else if (g.k === 'clockstop') { sfx('boom'); fxShake(16); HT.tstop = .7; fxRing(g.cx, g.cy, '#fff0b0', 2.4 * T, .5); fxBurst(g.cx, g.cy - 20, '#fff6c8', 30, 360, 4, 0); if (Math.hypot((me.x - g.cx) / (2.2 * T), (me.y - g.cy) / (2.2 * T * .7)) < 1) gimHit(m, D); }
-      else if (g.k === 'papercut') { sfx('boom'); fxShake(12); fxBurst(m.x, m.y - 10, '#f2e8d0', 26, 300, 4, 200); if (dm < 1.4 * T) gimHit(m, D); }
-      else sfx('pop');
+      if (g.k === 'gearslash') { g.sx = m.x; g.sy = m.y; g.L = 5 * T; sfx('moGear'); }
+      else if (g.k === 'windup') { sfx('moBoom'); fxShake(10); g.r1 = 0; g.r2 = 0; }
+      else if (g.k === 'clockstop') { sfx('moBoom'); fxShake(16); HT.tstop = .7; fxRing(g.cx, g.cy, '#fff0b0', 2.4 * T, .5); fxBurst(g.cx, g.cy - 20, '#fff6c8', 30, 360, 4, 0); if (Math.hypot((me.x - g.cx) / (2.2 * T), (me.y - g.cy) / (2.2 * T * .7)) < 1) gimHit(m, D); }
+      else if (g.k === 'papercut') { sfx('moKill', 'p'); fxShake(12); fxBurst(m.x, m.y - 10, '#f2e8d0', 26, 300, 4, 200); if (dm < 1.4 * T) gimHit(m, D); }
+      else sfx('moAct');
     }
     return;
   }
@@ -16855,8 +16856,8 @@ function envTick4(dt, D) {
   if (HT.ev4 == null) HT.ev4 = rndIn(E.first);
   if ((HT.ev4 -= dt) <= 0) {
     HT.ev4 = rndIn(E.gap); HT.e4 ||= [];
-    if (HT.f.id === 'clock') { const y = in4Y(me.y + (Math.random() - .5) * T), d = Math.random() < .5 ? 1 : -1; HT.e4.push({ k: 'roll', y, d, t: 0, x: d > 0 ? -2 * T : (HW + 2) * T, rot: 0 }); floatText(me.x, me.y - 96, '⚙️ 거대 톱니가 굴러와요!', '#ffd76a', 16, 1.3, true); sfx('warp'); }
-    else { const pts = [[me.x, me.y]]; for (let i = 1; i < E.n + (PHONE ? 0 : 1); i++) { const a = Math.random() * 6.283, r = (2 + Math.random() * 3.5) * T; pts.push([in4X(me.x + Math.cos(a) * r), in4Y(me.y + Math.sin(a) * r * .7)]); } for (const [x, y] of pts) HT.e4.push({ k: 'seal', x, y, t: 0, rot: Math.random() * 6 }); floatText(me.x, me.y - 96, '📕 금서의 낙인이 새겨져요!', '#d6b8ff', 16, 1.3, true); sfx('warp'); }
+    if (HT.f.id === 'clock') { const y = in4Y(me.y + (Math.random() - .5) * T), d = Math.random() < .5 ? 1 : -1; HT.e4.push({ k: 'roll', y, d, t: 0, x: d > 0 ? -2 * T : (HW + 2) * T, rot: 0 }); floatText(me.x, me.y - 96, '⚙️ 거대 톱니가 굴러와요!', '#ffd76a', 16, 1.3, true); sfx('moGears'); }
+    else { const pts = [[me.x, me.y]]; for (let i = 1; i < E.n + (PHONE ? 0 : 1); i++) { const a = Math.random() * 6.283, r = (2 + Math.random() * 3.5) * T; pts.push([in4X(me.x + Math.cos(a) * r), in4Y(me.y + Math.sin(a) * r * .7)]); } for (const [x, y] of pts) HT.e4.push({ k: 'seal', x, y, t: 0, rot: Math.random() * 6 }); floatText(me.x, me.y - 96, '📕 금서의 낙인이 새겨져요!', '#d6b8ff', 16, 1.3, true); sfx('moQuake'); }
   }
   for (const e of HT.e4 || []) {
     e.t += dt;
@@ -17006,12 +17007,12 @@ function gimStep2(m, dt, D) {
     if (Math.abs(me.x - m.x) > 4 && g.k !== 'burrow') m.dir = me.x < m.x ? -1 : 1;
     if (g.t >= G.warn) {
       g.ph = 'act'; g.t = 0; m.sq = 0; m.spin = 0;
-      if (g.k === 'burrow') { g.under = true; g.sink = 0; g.ph = 'tunnel'; sfx('boom'); fxShake(5); fxBurst(m.x, m.y, '#8a6a4a', 20, 200, 3.6, 300); }
-      else if (g.k === 'sweep') { sfx('boom'); fxShake(8); fxRing(m.x, m.y, GIM_COL.sweep, 2.2 * T, .35); fxBurst(m.x, m.y, '#cfe08a', 18, 260, 3.4); if (dm < 2.2 * T) gimHit(m, D); }
-      else if (g.k === 'shard') { sfx('boom'); fxShake(7); for (const [x, y] of g.pts) { fxBurst(x, y, '#9fe2ff', 12, 220, 3.4, 300); if (!g.hit && Math.hypot(me.x - x, me.y - y) < .85 * T) gimHit(m, D); } }
-      else if (g.k === 'spit') { sfx('pop'); g.ox = m.x; g.oy = m.y - 30 * m.d.s; }
-      else if (g.k === 'sonic') sfx('magic');
-      else sfx('pop');
+      if (g.k === 'burrow') { g.under = true; g.sink = 0; g.ph = 'tunnel'; sfx('moBoom'); fxShake(5); fxBurst(m.x, m.y, '#8a6a4a', 20, 200, 3.6, 300); }
+      else if (g.k === 'sweep') { sfx('moBoom'); fxShake(8); fxRing(m.x, m.y, GIM_COL.sweep, 2.2 * T, .35); fxBurst(m.x, m.y, '#cfe08a', 18, 260, 3.4); if (dm < 2.2 * T) gimHit(m, D); }
+      else if (g.k === 'shard') { sfx('moKill', 'r'); fxShake(7); for (const [x, y] of g.pts) { fxBurst(x, y, '#9fe2ff', 12, 220, 3.4, 300); if (!g.hit && Math.hypot(me.x - x, me.y - y) < .85 * T) gimHit(m, D); } }
+      else if (g.k === 'spit') { sfx('moSpit'); g.ox = m.x; g.oy = m.y - 30 * m.d.s; }
+      else if (g.k === 'sonic') sfx('moSonic');
+      else sfx('moAct');
     }
     return;
   }
@@ -17022,7 +17023,7 @@ function gimStep2(m, dt, D) {
   }
   if (g.k === 'burrow' && g.ph === 'mark') {   // 솟아오르기 직전: 바닥 표시 (이때 피하면 안 맞음)
     if (Math.random() < .6) fxBurst(g.tx + (Math.random() - .5) * 30, g.ty, '#8a6a4a', 1, 80, 2.8, 300);
-    if (g.t >= .45) { g.under = false; g.ph = 'rise'; g.t = 0; sfx('boom'); fxShake(14); fxBurst(m.x, m.y, '#8a6a4a', 30, 320, 4.4, 400); fxRing(m.x, m.y, GIM_COL.burrow, 1.3 * T, .4); if (dm < 1.3 * T) gimHit(m, D); }
+    if (g.t >= .45) { g.under = false; g.ph = 'rise'; g.t = 0; sfx('moBoom'); fxShake(14); fxBurst(m.x, m.y, '#8a6a4a', 30, 320, 4.4, 400); fxRing(m.x, m.y, GIM_COL.burrow, 1.3 * T, .4); if (dm < 1.3 * T) gimHit(m, D); }
     return;
   }
   if (g.k === 'burrow') { g.z = Math.sin(Math.min(1, g.t / .4) * Math.PI) * 70; if (g.t >= .4) { g.z = 0; m.sq = 1; gimEnd(m); } return; }
@@ -17089,7 +17090,7 @@ function gimStart(m) {
   m.gT = G.cd; m.moving = false;
   const g = m.g = { k: G.k, ph: 'warn', t: 0, sx: m.x, sy: m.y, tx: me.x, ty: me.y, z: 0, hit: false }; gimStart2(m, G, g); if (GIM4[G.k]) gimStart4(m, G, g); if (GIM3[G.k]) gimStart3(m, G, g);
   if (G.k === 'dash') { const L = Math.min(9 * T, Math.hypot(me.x - m.x, me.y - m.y) + 1.6 * T); g.tx = inX(m.x + Math.cos(ang) * L); g.ty = inY(m.y + Math.sin(ang) * L); }
-  floatText(m.x, m.y - 44 * m.d.s, `${G.i} ${G.n}!`, GIM_COL[G.k], 15, .9, true); sfx('pop');
+  floatText(m.x, m.y - 44 * m.d.s, `${G.i} ${G.n}!`, GIM_COL[G.k], 15, .9, true); sfx('moWarn');
 }
 function gimHit(m, D) {
   const G = m.gim; m.g.hit = true;
@@ -17120,7 +17121,7 @@ function gimStep(m, dt, D) {
     else if (g.k === 'fly') { g.z = Math.min(1, g.t / G.warn) * 70; if (g.t < G.warn - .3) { g.tx = me.x; g.ty = me.y; } }
     else m.sq = Math.min(.8, g.t / G.warn);   // 돌진·점프: 힘 모으기
     if (Math.abs(g.tx - m.x) > 4) m.dir = g.tx < m.x ? -1 : 1;
-    if (g.t >= G.warn) { g.ph = 'act'; g.t = 0; g.sx = m.x; g.sy = m.y; m.sq = 0; if (g.k === 'jump' || g.k === 'fly') sfx('warp'); }
+    if (g.t >= G.warn) { g.ph = 'act'; g.t = 0; g.sx = m.x; g.sy = m.y; m.sq = 0; if (g.k === 'jump' || g.k === 'fly') sfx('moJump'); }
     return;
   }
   const reach = 22 + m.d.s * 12;
@@ -17141,7 +17142,7 @@ function gimStep(m, dt, D) {
   g.z = g.k === 'fly' ? 70 * (1 - e) : Math.sin(e * Math.PI) * 90;
   if (e >= 1) {
     const R = g.k === 'jump' ? 1.5 * T : 1.1 * T;
-    fxRing(m.x, m.y, GIM_COL[g.k], R, .4); fxBurst(m.x, m.y, g.k === 'jump' ? '#b08a5a' : '#e6d6ff', 22, 260, 4); fxShake(g.k === 'jump' ? 9 : 6); sfx('boom');
+    fxRing(m.x, m.y, GIM_COL[g.k], R, .4); fxBurst(m.x, m.y, g.k === 'jump' ? '#b08a5a' : '#e6d6ff', 22, 260, 4); fxShake(g.k === 'jump' ? 9 : 6); sfx('moBoom');
     if (Math.hypot(me.x - m.x, me.y - m.y) < R) gimHit(m, D);
     m.sq = 1; gimEnd(m);
   }
@@ -17197,7 +17198,7 @@ function killMon(m, D) {
   if (HT.gd) { fxBurst(m.x, cy, '#ffe28a', 8, 180, 3); return gdKill(m); }
   if (m.boss && HT.ld && !CLONE) { const R = HT.rep ||= { k: {}, kills: 0, exp: 0, gold: 0 }; R.b = (R.b || 0) + 1; (R.bk ||= {})[m.d.k] = (R.bk[m.d.k] || 0) + 1; setTimeout(() => huntSync(true), 600); }   // 2026-12-02 전리품 던전 보스 처치 보고   // 2026-11-22 황금 던전: 골드만 (몸 색 조각 + 금빛 반짝이)
   fxBurst(m.x, cy, m.d.c, m.boss ? 40 : 18, m.boss ? 320 : 230, m.boss ? 5 : 4); fxBurst(m.x, cy, '#ffe28a', m.boss ? 20 : 8, 160, 2.4, 120);
-  sfx(m.boss ? 'boom' : 'kill'); fxRing(m.x, cy, '#ffffff', m.boss ? 70 : 38, .35); fxShake(m.boss ? 12 : 4.5); hitStop(m.boss ? .2 : .07, m.boss);
+  m.boss ? sfx('moBossK') : sfx('moKill', moMat(m)); fxRing(m.x, cy, '#ffffff', m.boss ? 70 : 38, .35); fxShake(m.boss ? 12 : 4.5); hitStop(m.boss ? .2 : .07, m.boss);
   const e = me.lv >= LV_CAP ? 0 : Math.max(1, Math.round(m.d.exp * expPen(me.lv, m.d.lv) * (1 + (D.expB || 0) / 100)));   // 최고 레벨이면 0   // 2026-11-24 서버 reward와 같은 식 (경험치 효과 포함)
   if (!m.boss) {
     const g = Math.max(1, Math.round(m.d.gold * HUNT.goldMul * (1 + D.goldB / 100)));
