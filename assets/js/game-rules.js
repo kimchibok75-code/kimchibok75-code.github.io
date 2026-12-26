@@ -2059,8 +2059,8 @@ export function skText(s, lv) {
 export const limitSk = (L, s) => L.map(k => { if (!k.p.limit) return k; const cd = Math.max(LIMIT.minCd, k.p.cd / (1 + Math.max(0, s))), f = cd / k.p.cd; return { ...k, p: { ...k.p, cd, m: k.p.m * f } }; });
 export const YM_SK = { s_bash: { n: '귀신참', i: '🏃', d: '검은 연기를 남기며 돌진해 검붉게 벰 · 기절' }, s_whirl: { n: '윤회참', i: '⚔️', d: '망자의 영혼과 함께 주변 3연속 원형 베기' }, s_guard: { n: '명계의 가호', i: '🛡️', d: '검은 영혼이 방벽이 되어 공격 막기' },
   s_roar: { n: '염라의 위엄', i: '📣', d: '검붉은 기운을 둘러 공격력 증가' }, s_quake: { n: '지옥개방', i: '⛰️', d: '검을 꽂아 지옥의 균열을 열고 기절' }, s_will: { n: '혼백참', i: '🌙', d: '영혼이 뒤엉킨 초승달 검기' } };   // 2026-12-14 염라: 검사 기본 스킬은 이름 · 설명만 (수치 그대로, ym = 화면 연출 표시)
-export const STR_SK = { m_fire: { n: '충격파 스윙', i: '🌀', d: '지팡이를 휘둘러 풍압을 날림' }, m_ice: { n: '돌 던지기', i: '🪨', d: '바위를 뜯어 던져 기절' }, m_shield: { n: '근성 방어', i: '💪', d: '근육에 힘을 줘 공격 막기 · 필살기 확률 증가' },
-  m_bolt: { n: '풍압 펀치', i: '👊', d: '주먹 바람이 최대 4마리를 연달아 때림' }, m_heal: { n: '순간 투척', i: '🎯', d: '돌을 쉴 새 없이 집어 던짐' }, m_meteor: { n: '스매쉬', i: '💥', d: '뛰어올라 지팡이로 내려찍고 기절' } };
+export const STR_SK = { m_fire: { n: '충격파 스윙', i: '🌀', d: '지팡이를 휘둘러 풍압을 날림' }, m_ice: { n: '돌 던지기', i: '🥌', d: '바위를 뜯어 던져 기절' }, m_shield: { n: '근성 방어', i: '🏉', d: '근육에 힘을 줘 공격 막기 · 필살기 확률 증가' },
+  m_bolt: { n: '풍압 펀치', i: '🏐', d: '주먹 바람이 최대 4마리를 연달아 때림' }, m_heal: { n: '순간 투척', i: '🏓', d: '돌을 쉴 새 없이 집어 던짐' }, m_meteor: { n: '스매쉬', i: '🎾', d: '뛰어올라 지팡이로 내려찍고 기절' } };
 export function mySkills(c, cls = c.cls) {
   const o = c.life?.sk || {}, j = skUpJob(c, cls);   // 2026-11-24 전직 Lv.120: 첫 스킬이 강화판으로
   const st = cls === 'staff' && JOB_OPEN && jobOfCls(c, cls) === 'strength', ym = cls === 'sword' && JOB_OPEN && jobOfCls(c, cls) === 'yeomra';   // 2026-12-14 스트랭스: 마법사 기본 스킬은 이름 · 설명 · 아이콘만 바뀜 (st = 화면 연출 표시, 수치는 그대로)
