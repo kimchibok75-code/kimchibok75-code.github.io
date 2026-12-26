@@ -36,6 +36,7 @@ import { Quiz } from './quiz.js';
 import { Battle } from './battle.js';   // 2026-11-29 ⚔️ 사우나 채팅 배틀
 export { Battle };
 import { Jump } from './jump.js';
+import { tyApi, tyClaim, tyEnsure, tyPeek } from './tycoon.js';   // 2026-12-27 ☕ 카페 타이쿤 (관리자만)
 import { survApi } from './surv.js';   // 2026-12-06 🎮 치복 서바이버즈
 import { Jack } from './jack.js';
 export { Jack };
@@ -346,6 +347,8 @@ async function route(req, env, url, timing, ctx) {
     return json({ look: M.look });
   }
   if (m === 'GET' && p === '/api/legend') return json(await legends(env));   // 2026-11-21 광장 전광판: 최근 전설 물고기·작물 1명씩   // 2026-11-21 분수 잭팟 금액 · 역대 당첨자
+  if (p === '/api/tycoon/peek' && m === 'GET') return tyPeek(env, s.user);
+  if (p.startsWith('/api/tycoon') && p !== '/api/tycoon/claim') return tyApi(p, m, req, env, s.user, url);   // 2026-12-27 ☕ 카페 타이쿤 (관리자만, 음료 받기는 아래 GAME)
   if (p.startsWith('/api/surv')) return survApi(p, m, req, env, s.user, url);   // 2026-12-06 🎮 치복 서바이버즈 (본게임과 따로: surv 표)
   if (p.startsWith('/api/heist')) return heistApi(p, m, req, env, s.user);   // 2026-11-26 분수 도둑 사건
   if (m === 'GET' && p === '/api/jack') { const j = await (await jackDO(env).fetch('https://jack/state')).json(); return json({ ...j, now: now() }); }   // 2026-11-23 잭팟 레이드 모집·진행 상태
@@ -516,7 +519,7 @@ const lettersOf = async (env, uid, n = 100) => (await env.DB.prepare('SELECT l.i
 async function resetAccount(req, env, user) {
   const b = await readBody(req);
   if (String(b.ok || '').trim() !== '동의합니다') fail(400, "'동의합니다'를 정확히 입력해 주세요");
-  const t = now();
+  const t = now(); await tyEnsure(env);
   try {
     await env.DB.batch([
       env.DB.prepare("INSERT INTO guild_guard (x) SELECT 1 WHERE EXISTS (SELECT 1 FROM guild_orders WHERE (owner = ? AND state IN ('open','accepted','delivered')) OR (worker = ? AND state = 'accepted' AND due > ?))").bind(user.id, user.id, t),
@@ -525,6 +528,7 @@ async function resetAccount(req, env, user) {
       env.DB.prepare('DELETE FROM houses WHERE user_id = ?').bind(user.id),
       env.DB.prepare('DELETE FROM fishing WHERE user_id = ?').bind(user.id),
       env.DB.prepare('DELETE FROM farming WHERE user_id = ?').bind(user.id),
+      env.DB.prepare('DELETE FROM tycoon WHERE user_id = ?').bind(user.id),
       env.DB.prepare('DELETE FROM village_give WHERE user_id = ?').bind(user.id),
       env.DB.prepare('DELETE FROM village_give2 WHERE user_id = ?').bind(user.id),
       env.DB.prepare('INSERT INTO activity (user_id, kind, detail, at) VALUES (?, ?, ?, ?)').bind(user.id, 'reset', '계정 초기화', t),
@@ -806,7 +810,7 @@ async function play(env, user, fn, pu, hk, timing, ctx) {   // hk: 사냥 중 �
       catch (e) {
         timingStage(timing, 'save', saveStart);
         const em = String(e?.message || e);
-        if (/mk_g_char/.test(em)) continue;   // 캐릭터가 그 사이 바뀜 → 다시 읽고 다시 (거래 문장도 다시 만듦)
+        if (/mk_g_char|ty_guard/.test(em)) continue;   // 캐릭터가 그 사이 바뀜 → 다시 읽고 다시 (거래 문장도 다시 만듦)
         const g = Object.keys(MK_GUARD_MSG).find(k => em.includes(k));
         if (res.rid && (g || /mk_req/.test(em))) {
           // A replay can hit the listing or mail guard before reaching the request insert.
@@ -1086,6 +1090,7 @@ const GAME = {
     if (m <= 0) fail(400, '음료는 종류마다 999개까지예요');
     spend(c, POTS[k].price * m, 'potG'); c.pots[k] += m;
   },
+  '/api/tycoon/claim': (c, b, at, out, env, user) => tyClaim(c, env, user),   // 2026-12-27 ☕ 카페 타이쿤: 깬 매장이 만든 체력 음료 받기 (관리자만)
   '/api/pot-at'(c, b) { const v = Number(b.v); if (!Number.isInteger(v) || v < 10 || v > 90) fail(400, '10~90 사이로 정해 주세요'); c.potAt = v; },
   // 가챠센터: 무기 뽑기 · 방어구 뽑기 (1회 / 10회)
   // 2026-11-20 리뉴얼: 뽑은 장비는 모두 가방(c.bag)에 남음 → 화면에서 칸마다 착용을 고르고 /api/gacha/done

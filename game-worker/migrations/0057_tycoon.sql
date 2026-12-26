@@ -1,0 +1,3 @@
+-- 2026-12-27 ☕ 카페 타이쿤 (관리자만): 한 사람 한 줄, data = 진행 JSON, ver = 겹친 저장 막기
+CREATE TABLE IF NOT EXISTS tycoon (user_id INTEGER PRIMARY KEY, data TEXT NOT NULL, ver INTEGER NOT NULL DEFAULT 0, at INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS ty_guard (x INTEGER, CONSTRAINT ty_guard CHECK (x IS NULL));

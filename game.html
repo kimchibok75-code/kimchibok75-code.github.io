@@ -19951,7 +19951,7 @@ async function survGo() {
   if (RD || HT?.ld || HT?.gd || S.away || S.place) return toast('지금은 미니 게임을 할 수 없어요');   /* 2026-12-07 사용자: 사냥 중에도 됨 (사냥 · 자동 생활은 화면 보호기처럼 서버가 이어서) */
   if (!SURV.mod) { try { SURV.mod = await import('./assets/js/game-surv.js?v=__BUILD__'); } catch (e) { showErr?.(e); return toast('미니 게임을 불러오지 못했어요. 잠시 뒤 다시 해 주세요'); } }
   closeModal(); STEER.key.clear(); STEER.drag = null;
-  SURV.on = true; if (PERF.el) PERF.el.style.display = 'none';   /* 테스트 서버 속도 표시가 게임 버튼을 가리지 않게 */
+  SURV.on = true; SURV.cur = SURV.mod; if (PERF.el) PERF.el.style.display = 'none';   /* 테스트 서버 속도 표시가 게임 버튼을 가리지 않게 */
   SURV.mod.survOpen({
     test: TEST_SRV, admin: !!me?.admin, sfx: (k, a) => sfx(k, a, true), bgm, api: (path, body) => api(path, body), uid: me?.uid,   /* 2026-12-06 3단계: 휘장 · 기록 · 랭킹은 서버 /api/surv */
     monImg: k => ART['mon-' + k] || null, art: k => ART[k] || null,
@@ -19979,7 +19979,7 @@ function survChatTail(n) {
 // 2026-12-08 사용자: 테스트 서버에서 확인용 — 미니 게임 중 5초마다 가상 채팅 (이 화면에만, 서버로 안 보냄)
 const FAKE_CHAT = ['오늘 레이드 누구 가요?', '분수 황금기 떴다!!', '서바이버즈 재밌네 ㅋㅋ', '보스 2분 안에 잡음', '전설 물고기 낚았어요', '시장님 안녕하세요~', '강화 +25 실패 ㅠㅠ', '빙고 레이스 언제 해요?'];
 setInterval(() => { if (!TEST_SRV || !SURV.on) return; const i = Math.floor(Math.random() * FAKE_CHAT.length); addChat({ who: '가상주민' + (1 + i % 3), text: FAKE_CHAT[i], lv: 50 + i * 7 }); }, 5000);
-function survYield() { if (SURV.on) { try { SURV.mod?.survLeave?.(); } catch (e) { showErr(e); } if (SURV.on) SURV.on = false; } }
+function survYield() { if (SURV.on) { try { (SURV.cur || SURV.mod)?.survLeave?.(); } catch (e) { showErr(e); } if (SURV.on) SURV.on = false; } }
 const SVA = { x: new Set() };   // ✕로 닫은 알림 (종류:시작 시각)
 function survAlert() {
   let el = $('#svAlert');
@@ -20196,14 +20196,15 @@ function soonSheet(b, keep) {
 { const rb = $('#raidBox'), btn = $('#raidMin'); let v = null; try { v = localStorage.getItem('cbt-rbmin'); } catch {}
   const set = on => { rb.classList.toggle('min', on); btn.textContent = on ? '▼' : '▲'; btn.setAttribute('aria-label', on ? '레이드 정보 펼치기' : '레이드 정보 접기'); try { localStorage.setItem('cbt-rbmin', on ? '1' : '0'); } catch {} };
   set(v === null ? PHONE : v === '1'); btn.addEventListener('click', e => { e.stopPropagation(); set(!rb.classList.contains('min')); }); }
-const CF_TABS = [['work', '☕ 카페'], ['king', '🎀 알바왕']];
+const CF_TABS = [['work', '☕ 카페'], ['king', '🎀 알바왕']], CF_TY = [['ty', '🏪 타이쿤']];
 const COOK_ON = () => LIFE6.cook && LIFE2.craft;   /* 2026-12-01 본 서버 공개 */   // 2026-11-25 6단계 요리 (테스트 서버만, 진짜 서버는 아직)
-const cafeTabs = () => CF_TABS;   // 2026-11-28 사용자: 카페는 알바 · 알바왕 · 음료만 (요리는 레스토랑)
+const cafeTabs = () => (me?.admin ? [...CF_TABS, ...CF_TY] : CF_TABS);   /* 2026-12-27 카페 타이쿤은 관리자만 (서버도 거절) */   // 2026-11-28 사용자: 카페는 알바 · 알바왕 · 음료만 (요리는 레스토랑)
 const restTabs = () => [['prep', '재료 손질'], ['alba', '알바'], ['cook', '일반 요리'], ['rcp', '전설 요리'], ['spec', '미식 스펙'], ['swap', '재료 교환']];   // 2026-12-05 🧑‍🔧 알바 탭   // 2026-11-30 사용자: 미식 스펙 탭   // 2026-11-27 레스토랑 개편: 대기열 탭 없음 (모든 탭 아래 조리 현황)   // 2026-11-27 사용자: 내 요리는 생활가방 → 🍲 요리로 · 🌟 전설 요리 탭   // 🍽️ 레스토랑   // 2026-11-22 알바왕(메이드복) 세트 탭
 function cafeSheet(b, keep) {
   const ctab = btab('cafe', 'work', cafeTabs().map(t => t[0]));
   if (['prep', 'cook', 'queue', 'food'].includes(ctab)) return craftSheet(b, keep);   // 2026-11-25 요리 탭은 제작 창 디자인
   if (ctab === 'king') { const cn = LIFE()?.cnt; if (cn) cn.cafeLv = Math.max(cn.cafeLv || 0, cafeLv(me)); return kingSheet(b, keep, KINGS.cafe, cafeTabs(), () => cafeSheet(b, true), '/api/cafe/king'); }
+  if (ctab === 'ty') return tySheet(b, keep);
   reopen = () => cafeSheet(b, true);
   const cl = cafeLv(me), C = me.life?.cafe || { xp: 0 }, cm = cafeMul(derive().fx), pay = Math.round(JOB.pay(cl) * cm), left = me.job ? jobLeft() : 0;
   const lvCard = `<div class="bs-card"><h4>☕ 알바 레벨 ${cl}${cafeLvRaw(me) > cl ? ` <small style="color:#c0392b">(캐릭터 Lv.${GEAR_LV[Math.min(9, cl / 3)]}부터 Lv${Math.min(CAFE.max, cl + 3)})</small>` : ''}${cl < CAFE.max ? `<small>다음 레벨 알바비 🪙 ${fmtN(Math.round(JOB.pay(cl + 1) * cm))}</small>` : '<small>최고 레벨!</small>'}</h4>${cl < CAFE.max ? pbar(C.xp / CAFE.need(cl), `알바 경험치 ${fmtN(C.xp)} / ${fmtN(CAFE.need(cl))}`) : ''}</div>`;
@@ -20220,6 +20221,35 @@ function cafeSheet(b, keep) {
       const [k, n0] = x.split(':'), n = Math.max(0, Math.min(+n0, 999 - (me.pots[k] || 0))), j = await act('/api/pots', { k, n: +n0 });   // 2026-11-22 999를 넘으면 그만큼만
       if (j) { logAct(`${POTS[k].n} ${n}개 −${POTS[k].price * n}`); toast(`${POTS[k].i} ${n}개 샀어요`); reopen?.(); }
     }, keep);
+}
+// ───────── ☕ 카페 타이쿤 (2026-12-27 사용자, 관리자만) ─────────
+// 카페 창 탭 = 들어가기 + 깬 매장이 만든 체력 음료 받기. 게임은 assets/js/game-tycoon.js (처음 들어갈 때 불러옴), 계산 · 저장은 서버 game-worker/src/tycoon.js
+const TYV = { v: null, at: 0, t: 0, busy: false };
+async function tyLoad() { try { const j = await api('/api/tycoon/peek'); TYV.v = j; TYV.at = performance.now(); } catch (e) { TYV.v = { err: e.message }; } if ($('#modal .ty-shop')) reopen?.(); }
+function tySheet(b, keep) {
+  reopen = () => cafeSheet(b, true); if (!keep || !TYV.v) { if (!TYV.t || performance.now() - TYV.t > 1500) { TYV.t = performance.now(); void tyLoad(); } }
+  const v = TYV.v, RATE = v?.rate || {}, h = v && !v.err ? (performance.now() - TYV.at) * (v.x || 1) / 3600e3 : 0, n = k => Math.min((RATE[k] || 0) * (v?.h || 24), (v?.po?.[k] || 0) + (RATE[k] || 0) * h), any = v?.po && Object.keys(POTS).some(k => n(k) >= 1);
+  const rows = v?.clr ? Object.entries(POTS).filter(([k]) => RATE[k]).map(([k, p]) => { const c = Math.floor(n(k)), m = RATE[k] * v.h; return `<li class="bs-row"><span class="bs-ri">${p.i}</span><div><b class="t">${p.n} ${chip(`${fmtN(c)} / ${fmtN(m)}개`, c ? 'up' : '')}</b>${thinBar(n(k) / m)}<div class="cs">${chip(`1시간에 ${RATE[k]}개`)}${chip(`가진 것 ${me.pots[k] || 0}개`)}</div></div></li>`; }).join('') : '';
+  bsOpen(b, { tag: '내 카페를 키우고 음료 받기', tabs: cafeTabs(), tab: 'ty',
+    body: `<div class="ty-shop"><div class="bs-card hero"><h4>🏪 카페 타이쿤<span class="cs">${v?.st ? chip(`${v.st}번째 매장`) + chip(`완성 ${v.clr} / 10`, v.clr ? 'up' : '') : ''}</span></h4>${bbtn('go', v?.fresh === 0 ? '이어서 하기' : '시작하기', '작은 가판대에서 카페 리조트까지', { wide: true, main: true })}</div>${v?.err ? `<p class="muted">${v.err}</p>` : `<div class="bs-sec">🥤 음료 창고</div>${rows ? `<ul class="bs-list">${rows}</ul>` : '<p class="muted">매장을 하나 완성할 때마다 체력 음료가 저절로 쌓여요</p>'}`}</div>`,
+    foot: rows ? bbtn('claim', '음료 모두 받기', '', { wide: true, main: !!any, dis: !any }) : '' }, async a => {
+    if (a === 'go') return tycoonGo();
+    if (a === 'claim' && !TYV.busy) { TYV.busy = true; try { const j = await act('/api/tycoon/claim', {}); if (j?.tyGot) { TYV.v = { ...j.ty, fresh: 0, x: TYV.v?.x }; TYV.at = performance.now(); toast(Object.entries(j.tyGot).map(([k, c]) => `${POTS[k].i} ${c}개`).join(' · ') + ' 받았어요'); } } finally { TYV.busy = false; } reopen?.(); }
+  }, keep);
+}
+async function tycoonGo() {
+  if (SURV.on || !me?.admin) return;
+  if (RD || HT?.ld || HT?.gd || S.away || S.place) return toast('지금은 카페 타이쿤을 할 수 없어요');
+  if (!SURV.ty) { try { SURV.ty = await import('./assets/js/game-tycoon.js?v=__BUILD__'); } catch (e) { showErr?.(e); return toast('카페 타이쿤을 불러오지 못했어요. 잠시 뒤 다시 해 주세요'); } }
+  closeModal(); STEER.key.clear(); STEER.drag = null; TYV.v = null; TYV.t = 0;
+  SURV.on = true; SURV.cur = SURV.ty; if (PERF.el) PERF.el.style.display = 'none';
+  SURV.ty.tyOpen({ test: TEST_SRV, sfx: (k, a) => sfx(k, a, true), api: (p, b, o) => api(p, b, o), toast: t => t && toast(t), ico: (g, i, x, y, s) => { const k = emojiKey(i); if (!(k && drawIco(g, k, x, y, s * 1.15))) { g.font = `${s}px "Segoe UI Emoji","Noto Color Emoji",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#000'; g.fillText(i, x, y + 1); } },
+    me: () => ({ face: me.face, body: me.body, hair: me.hair, hairC: me.hairC, hatHair: me.hatHair, hat: me.hat, eyes: me.eyes, suit: me.suit, acc: me.life?.acc, equip: { hat: me.equip?.hat, armor: me.equip?.armor, shoes: me.equip?.shoes } }),
+    drawPerson: (g, x, y, c, t) => drawChar(g, x, y, { cls: 'sword', equip: {}, enh: {}, wsk: {}, seed: 0, noSha: true, ...c }, t, 1),
+    onExit: () => { SFXG.mute = false; if (SV.on && SV.quiet) { if (S.away) svStopQuiet(); else void svWake(); } SURV.on = false; SURV.cur = null; document.body.classList.remove('surv-on'); survAlert(); if (PERF.el) PERF.el.style.display = ''; last = performance.now(); bgm('town'); },
+  });
+  document.body.classList.add('surv-on'); survAlert(); SFXG.mute = true;
+  if (!SV.on && (HT || AU.on || gatherAreaInRoom(me.room))) svStart(HT ? 'hunt' : 'life', true);   // 자동 사냥 · 생활은 서바이버즈처럼 이어짐
 }
 // ───────── 대장간: 칸 강화 (지금 클래스 무기가 맨 위) ─────────
 const SM_TABS = [['enh', '🔨 강화'], ['opt', '🔄 옵션 변경'], ['gu', '⬆️ 등급 업'], ['shard', '💠 파편'], ['king', '👑 강화왕'], ['log', '📜 기록'], ['rank', '🏆 랭킹']];   // 2026-11-28 사용자: 대장간 랭킹 탭   // 2026-11-24 파편 교환 탭   // 2026-11-24 강화왕 탭   // 2026-11-24 사용자: 대장간 탭 2개
@@ -24579,7 +24609,7 @@ function mcTake(path) {   // 요청에 붙일 것 (없으면 null). 요약은 2�
   return man || o.mc ? o : null;
 }
 function mcBack(o) { const c = o?.mc; if (!c) return; MC.i += c.i; MC.f += c.f; MC.tl += c.tl; MC.rg = Math.max(MC.rg, c.rg); MC.x ||= c.x; MC.tc += c.tc; c.h.forEach((v, i) => { MC.h[i] += v; }); c.b.forEach((v, i) => { MC.b[i] += v; }); MC.sent = 0; }
-const STC = { walk: 0, jump: 0, chat: 0, emote: 0, dance: 0, tp: 0, tm: 0 }, ST_NO = /^\/api\/(move|character|admin|block|report|suggest|tips|errlog|nick|password|recovery-code|reset|signup|login|recover|logout|skinpreset\/name)/;
+const STC = { walk: 0, jump: 0, chat: 0, emote: 0, dance: 0, tp: 0, tm: 0 }, ST_NO = /^\/api\/(move|tycoon|character|admin|block|report|suggest|tips|errlog|nick|password|recovery-code|reset|signup|login|recover|logout|skinpreset\/name)/;
 const stAdd = (k, n = 1) => { STC[k] += n; };
 const stHas = () => STC.walk >= 1 || STC.jump || STC.chat || STC.emote || STC.dance || STC.tp || STC.tm;
 // 2026-11-24 사냥 중이면 게임 요청마다 '지난 보고 뒤 화면에서 쓰러뜨린 몬스터'(hk)를 같이 보냄 → 서버가 그 마리 수로 보상. 실패하면 되돌려 다음에 다시
