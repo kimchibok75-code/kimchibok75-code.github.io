@@ -233,7 +233,7 @@ export default {
     const url = new URL(req.url), timing = requestTiming(url);
     try { res = await route(req, env, url, timing, ctx); }
     catch (e) {
-      if (e instanceof HttpError || e?.mkHttp) res = json({ error: e.message }, e.status);   // mkHttp: market.js 오류 (2026-11-25)
+      if (e instanceof HttpError || e?.mkHttp) res = json({ error: e.message, ...(e.ban && { ban: e.ban }) }, e.status);   // mkHttp: market.js 오류 (2026-11-25)
       else if (/exceeded D1's free tier|free tier daily/i.test(String(e))) { D1_FULL = Date.now(); res = json({ error: '오늘 무료 서버를 다 썼어요. 오전 9시에 다시 열려요', limit: 1 }, 429); }   // 2026-11-21 D1 무료 한도(하루 쓰기) 초과 → 화면이 한도 안내를 띄움
       else { console.error(e?.stack || String(e)); res = json({ error: '서버에 문제가 생겼어요. 잠시 뒤에 다시 해 주세요' }, 500); await errServer(env, e, new URL(req.url).pathname); }   // 2026-11-21 서버 오류도 오류 기록에
     }
@@ -427,13 +427,19 @@ async function newSession(env, uid, keep) {
   ]);
   return token;
 }
+// 2026-12-26 이용 정지: 기간이 끝났으면 저절로 풀고, 아니면 남은 기간과 글을 같이 보냄 (비밀번호가 맞은 사람에게만)
+async function banCheck(env, user) {
+  if (user.ban_until > 0 && now() >= user.ban_until) { await env.DB.prepare("UPDATE users SET banned = 0, ban_until = 0, ban_msg = '' WHERE id = ? AND ban_until = ?").bind(user.id, user.ban_until).run(); user.banned = 0; return; }
+  const e = new HttpError(403, user.ban_until > 0 ? `이용이 정지된 계정이에요 (${kTime(user.ban_until)}까지)` : '이용이 정지된 계정이에요. 김치복 디스코드나 팬 카페로 문의해 주세요');
+  if (user.ban_msg) e.ban = { until: user.ban_until || 0, msg: user.ban_msg }; throw e;
+}
 async function auth(req, env) {
   const m = (req.headers.get('Authorization') || '').match(/^Bearer ([\w-]{20,})$/);
   if (!m) fail(401, '로그인이 필요해요');
   const tokenHash = await sha256(m[1]);
   const user = await env.DB.prepare('SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > ?').bind(tokenHash, now()).first();
   if (!user) fail(401, '로그인이 끝났어요. 다시 로그인해 주세요');
-  if (user.banned) fail(403, '이용이 정지된 계정이에요. 김치복 디스코드나 팬 카페로 문의해 주세요');
+  if (user.banned) await banCheck(env, user);
   return { user, tokenHash };
 }
 async function checkPw(user, pw) { return same(await pbkdf2(String(pw || ''), user.pw_salt, user.pw_iter), user.pw_hash); }
@@ -535,7 +541,7 @@ async function login(req, env) {
   if (!user) fail(401, '닉네임 또는 비밀번호가 맞지 않아요');
   const ip = await ipOf(req), locked = await lockedMsg(env, user, ip); if (locked) fail(429, locked);
   if (!(await checkPw(user, b.pw))) { const r = await countFail(env, user, ip); fail(401, typeof r === 'string' ? r : `닉네임 또는 비밀번호가 맞지 않아요 (${r}/${LOCK_FAILS})`); }
-  if (user.banned) fail(403, '이용이 정지된 계정이에요. 김치복 디스코드나 팬 카페로 문의해 주세요');
+  if (user.banned) await banCheck(env, user);
   if (!user.is_admin) { const M = await maintGet(env); if (M.on) fail(503, M.msg || MAINT_MSG); }
   await env.DB.prepare('UPDATE users SET last_login = ? WHERE id = ?').bind(now(), user.id).run(); await clearFails(env, user, ip); await track(env, user.id, req);
   await log(env, user.id, 'login');
@@ -3415,7 +3421,7 @@ async function admin(p, m, req, env, user, url) {
   if (m === 'POST' && p === '/api/admin/kick') { const u = await userOf(id); await toRooms(env, { act: 'kick', id: u.id }); await done('kick', u.nick); return json({ ok: true }); }
   if (m === 'POST' && p === '/api/admin/ban') {
     const u = await userOf(id), on = !!body.on; if (u.id === user.id) fail(400, '자기 자신은 막을 수 없어요');
-    await DB.prepare('UPDATE users SET banned = ? WHERE id = ?').bind(on ? 1 : 0, u.id).run();
+    await DB.prepare("UPDATE users SET banned = ?, ban_until = 0, ban_msg = '' WHERE id = ?").bind(on ? 1 : 0, u.id).run();
     if (on) { await DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(u.id).run(); await toRooms(env, { act: 'kick', id: u.id, why: '이용이 정지됐어요' }); }
     await done('ban', `${u.nick} ${on}`); return json({ ok: true });
   }

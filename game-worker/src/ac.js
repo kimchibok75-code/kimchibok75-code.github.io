@@ -117,6 +117,7 @@ async function chkScan(env, t) {
 // ───────── 한 시간마다 정리 ─────────
 export async function acClean(env, t = Date.now()) {
   await chkScan(env, t);
+  await env.DB.prepare("UPDATE users SET banned = 0, ban_until = 0, ban_msg = '' WHERE banned = 1 AND ban_until > 0 AND ban_until <= ?").bind(t).run();   // 기간이 끝난 정지 풀기 (랭킹에도 다시 나옴)
   await env.DB.batch([['ac_ev', 60], ['ac_req', 14]].map(([k, d]) => env.DB.prepare(`DELETE FROM ${k} WHERE at < ?`).bind(t - d * D)).concat([
     env.DB.prepare('DELETE FROM ac_hist WHERE day < ?').bind(Math.floor((t + 9 * H) / D) - 90), env.DB.prepare('DELETE FROM ac_gold WHERE hr < ?').bind(Math.floor(t / H) - 720),
     env.DB.prepare('DELETE FROM ac_rej WHERE hr < ?').bind(Math.floor(t / H) - 168), env.DB.prepare('DELETE FROM ac_cnt WHERE at < ?').bind(t - 30 * D)]));
@@ -157,8 +158,8 @@ export async function acAct(env, admin, u, act, note, kick, t = Date.now()) {
   else if (act === 'check') tx.push(DB.prepare('UPDATE ac_chk SET st = 4, done_at = ? WHERE uid = ? AND st = 0').bind(t, u.id), DB.prepare('INSERT INTO ac_chk (uid, at, q) VALUES (?, ?, ?)').bind(u.id, t, JSON.stringify(newQ())));
   else if (act === 'warn') tx.push(DB.prepare("UPDATE characters SET life = json_set(CASE WHEN json_valid(life) THEN life ELSE '{}' END, '$.rwarn', json(?)), ver = ver + 1 WHERE user_id = ?").bind(JSON.stringify({ at: t, msg: s, k: 'ac' }), u.id));
   else if (act === 'logout') tx.push(DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(u.id));
-  else if (act === 'ban') tx.push(DB.prepare('UPDATE users SET banned = 1 WHERE id = ?').bind(u.id), DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(u.id));
-  else if (act === 'unban') tx.push(DB.prepare('UPDATE users SET banned = 0 WHERE id = ?').bind(u.id));
+  else if (act === 'ban') tx.push(DB.prepare("UPDATE users SET banned = 1, ban_until = 0, ban_msg = '' WHERE id = ?").bind(u.id), DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(u.id));
+  else if (act === 'unban') tx.push(DB.prepare("UPDATE users SET banned = 0, ban_until = 0, ban_msg = '' WHERE id = ?").bind(u.id));
   else throw new Error('없는 조치예요');
   tx.push(DB.prepare('INSERT INTO ac_log (at, admin, uid, act, note) VALUES (?, ?, ?, ?, ?)').bind(t, admin.id, u.id, act, s));
   await DB.batch(tx); CONF.at = 0;

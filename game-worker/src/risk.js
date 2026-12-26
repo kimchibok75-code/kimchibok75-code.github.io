@@ -122,7 +122,7 @@ export async function riskAct(env, admin, b, t = Date.now()) {
     up('tban', t + d * DAY); detail = `거래 정지 ${d}일`;
   } else if (act === 'untban') { tx.push(DB.prepare('UPDATE users SET trade_until = 0 WHERE id = ?').bind(uid)); detail = '거래 정지 풂'; }
   else if (act === 'ban') {
-    tx.push(DB.prepare('UPDATE users SET banned = 1 WHERE id = ?').bind(uid), DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(uid));
+    tx.push(DB.prepare("UPDATE users SET banned = 1, ban_until = 0, ban_msg = '' WHERE id = ?").bind(uid), DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(uid));
     up('ban', 0); detail = '영구 정지';
   } else throw Object.assign(new Error('없는 조치예요'), { status: 400 });
   tx.push(DB.prepare('INSERT INTO risk_log (at, admin, uid, act, detail) VALUES (?, ?, ?, ?, ?)').bind(t, admin.id, uid, act, (detail + (note ? ' · ' + note : '')).slice(0, 300)));
