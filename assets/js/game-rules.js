@@ -6,7 +6,7 @@ import { FISH_TABLE } from './game-fish.js';
 import { LIFE_DATA as LD_ACC } from './game-life-data.js';
 import { gmFx, gmCritFix, LD_NAMED, ldRoll, ldHidden, LDISH as LDISH_T, ldGrainKey } from './game-legend.js';   // 2026-11-26 전설 물고기 재료 · 요리 · 장신구 · 가구 (표에 줄을 더함, 먼저 불러야 함)
 import { furnFx } from './game-house.js';   // 2026-11-25 가구 (5단계)   // 2026-11-25 장신구 옵션 (4단계)
-import { CROP_TABLE, HOE_TABLE, FERT_TABLE } from './game-crop.js';
+import { CROP_TABLE, HOE_TABLE, FERT_TABLE, CROP_ING } from './game-crop.js';
 import { FSHADOW } from './game-map.js';   // 2026-12-04 화면 보호기 낚시 그림자 덤 (game-map.js는 아무것도 안 불러와서 꼬이지 않음)
 
 export const T = 32;                 // 타일 한 칸 크기 (px)
@@ -794,9 +794,13 @@ export const LURES = {
   lure_bait_gold: { k: 'bait', n: '반짝 특수 미끼', i: '✨', rare: 1.6, legend: 1.3, uses: 1, pack: 30, d: '희귀 물고기 확률 ×1.6 · 전설 확률 ×1.3' },   // 2026-12-01 사용자: 전설도 조금 (×1.3) · 재료 더 받음 (game-craft LURE_RECIPES) · 이름에 횟수   // 2026-11-30 지시서 33: ×1.25 → ×1.6 (늘어난 희귀 몫은 일반에서 뺌, lureRare)
   lure_fert: { k: 'fert', n: '특수 비료', i: '🧪', up: 2, uses: 1, pack: 20, d: '내 비료보다 2단계 위 확률로 심기 (최대 Lv10)' },
   lure_fert_gold: { k: 'fert', n: '반짝 특수 비료', i: '✨', rare: 1.6, legend: 1.3, uses: 1, pack: 20, d: '희귀 작물 확률 ×1.6 · 전설 확률 ×1.3' },
+  // 2026-12-26 두르미295 건의: 그 종류 작물만 나오는 씨앗 (한 칸에 1개). 등급 확률은 그대로, 비료와 같이 쓸 수 있음. 씨앗끼리는 하나만 켜짐 (k 'seed')
+  lure_seed_veg: { k: 'seed', n: '채소 씨앗', i: '🥕', kind: 'vegetable', uses: 1, pack: 20, d: '채소만 나와요' },
+  lure_seed_fruit: { k: 'seed', n: '과일 씨앗', i: '🍎', kind: 'fruit', uses: 1, pack: 20, d: '과일만 나와요 (전설 과일은 호미 Lv.7부터)' },
+  lure_seed_grain: { k: 'seed', n: '곡물 씨앗', i: '🌾', kind: 'grain', uses: 1, pack: 20, d: '곡물만 나와요' },
 };   // 2026-12-03 사용자: 1개 = 1번 (uses 1), 제작 한 번에 pack개 (예전 묶음 1개 = pack번은 lureSt가 한 번 옮김). 경매장도 1개 단위
 export const lureName = (id, left) => { const L = LURES[id]; if (!L) return ''; const b = L.n.replace(/ ×\d+$/, ''); return left == null ? b : `${b} ×${left}`; };   // 2026-12-03 사용자: 화면은 '반짝 특수 미끼 ×남은 횟수'
-export const LURE_KINDS = { bait: '미끼', fert: '비료' }, LURE_LEFT_MAX = 999;
+export const LURE_KINDS = { bait: '미끼', fert: '비료', seed: '씨앗' }, LURE_LEFT_MAX = 999;
 // 등급 확률에 희귀 배율: 전설은 그대로, 희귀 × 배율 (전설을 뺀 몫까지), 남은 것이 일반. 희귀 후보가 없으면 그대로
 export function lureRare(grades, mod) {   // 2026-12-01 반짝 미끼 · 비료는 희귀 · 전설 둘 다 (늘어난 몫은 일반에서 뺌)
   if (!mod || !('normal' in grades)) return grades;   // 일반 후보가 없으면 늘릴 곳이 없음
@@ -826,7 +830,10 @@ export function lureFish(c, rod, sea, extra = 0) {
   const use = !gradesSame(fishPool(rod, Math.min(9, b + extra), sea).grades, fishPool(rod, Math.min(9, t + extra), sea, mod).grades);
   return use ? { t, mod: withLg(mod, g), use } : { t: b, mod: withLg(null, g), use: false };
 }
-export function lureCrop(c, hoe) {
+export function lureCrop(c, hoe) {   // seed = 켜 둔 씨앗 id (mod.kind = 그 종류만, cropPool)
+  const r = lureCrop0(c, hoe), s = lureOn(c, 'seed'); return s ? { ...r, mod: { ...(r.mod || {}), kind: LURES[s.id].kind }, seed: s.id } : r;
+}
+function lureCrop0(c, hoe) {
   const g = dexLg(c, 'farmLg'), f = lureTier(c, 'fert'), s = lureOn(c, 'fert'), L = s && LURES[s.id]; if (!L) return { t: f, mod: withLg(null, g), use: false };
   const t = L.up ? Math.min(9, f + L.up) : f, mod = L.rare || L.legend ? { ...(L.rare && { rare: L.rare }), ...(L.legend && { legend: L.legend }) } : null;
   const use = !gradesSame(cropPool(hoe, f).grades, cropPool(hoe, t, mod).grades);
@@ -1028,7 +1035,7 @@ export const newFarm = () => ({ v: 2, hoe: 0, fert: 0, plots: Array(9).fill(null
 export function cropPool(hoe = 0, fert = 0, mod = null) {   // mod: 특수 비료 효과 (fishPool과 같음)
   const H = HOES[lv9(hoe)], F = FERTS[lv9(fert)], lg = hoeLegend(hoe), gp = { normal: Math.max(0, F[1] - lg), rare: F[2], legend: lg }, lists = {}, gw = {};   // 2026-12-16 전설 = 호미
   for (const g of FG_KEYS) {
-    const l = gp[g] > 0 ? CROP_LIST.filter(x => x.grade === g && (g === 'legend' ? x.hoe <= Math.max(lv9(hoe) + 1, HOE_LEGEND_LV) : lv9(hoe) + 1 >= x.hoe && x.min <= H[1])) : [];
+    const l = gp[g] > 0 ? CROP_LIST.filter(x => x.grade === g && (!mod?.kind || CROP_ING[x.id] === mod.kind) && (g === 'legend' ? x.hoe <= Math.max(lv9(hoe) + 1, HOE_LEGEND_LV) : lv9(hoe) + 1 >= x.hoe && x.min <= H[1])) : [];
     if (l.length) { lists[g] = l; gw[g] = gp[g]; }
   }
   const sum = Object.values(gw).reduce((a, b) => a + b, 0) || 1;
@@ -2557,6 +2564,7 @@ export function saverLife(c, sec, kind, pick) {
   const F = L.farm || {}, cbag = Array.isArray(F.bag) ? F.bag : null;   // 2026-11-27 사용자: 텃밭 창고 '수확하자마자 팔기'(farm.sell) 설정대로 — 체크 안 한 등급은 작물 가방에. 가방이 꽉 차면 멈춤
   for (let i = 0; i < crops; i++) {
     const lu = lureCrop(c, hoe), r = rollCrop(hoe, lu.t, lu.mod, gTier(hoe, fert)); if (!r) break;
+    if (lu.seed) lureSpend(c, 'seed');
     if (lu.use) { lureSpend(c, 'fert'); got.lureF = (got.lureF || 0) + 1; }   // 2026-11-25 생활 7단계 특수 비료: 심을 때마다 1번 (보호기 수확 = 심기 한 번)
     const x = CROP_BY[r.id]; if (!x) continue;
     const p = Math.min(FARM.priceMax, Math.round(r.p * cm)), keep = !!cbag && !F.sell?.[x.grade];

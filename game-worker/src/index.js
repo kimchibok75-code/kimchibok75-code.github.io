@@ -607,7 +607,7 @@ const VSC = `(SUM(g.wood) * ${VILLAGE_SCORE.wood} + SUM(g.stone) * ${VILLAGE_SCO
 async function villageRank(env, user, k) {
   const W = await world(env), where = k === 'cur' ? 'WHERE g.lv = ' + (W.lv | 0) : '', key = k + ':' + W.lv;
   let L = VRANK.get(key); if (!L || Date.now() - L.at > 30e3) {
-    const r = await env.DB.prepare(`SELECT g.user_id id, u.nick, ${VSC} sc FROM village_give2 g JOIN users u ON u.id = g.user_id ${where} GROUP BY g.user_id HAVING sc > 0 ORDER BY sc DESC, g.user_id LIMIT 100`).all();
+    const r = await env.DB.prepare(`SELECT g.user_id id, u.nick, ${VSC} sc FROM village_give2 g JOIN users u ON u.id = g.user_id ${where} GROUP BY g.user_id HAVING sc > 0 ORDER BY sc DESC, MAX(g.at), g.user_id LIMIT 100`).all();
     L = { at: Date.now(), list: r.results.map((x, i) => ({ r: i + 1, id: x.id, nick: x.nick, sc: Math.round(x.sc) })) }; VRANK.set(key, L); }
   let me = null; if (user) {
     const [mine, cur] = await env.DB.batch([env.DB.prepare(`SELECT SUM(wood) wood, SUM(stone) stone, SUM(gold) gold, ${VSC.replace(/g\./g, '')} sc FROM village_give2 WHERE user_id = ?`).bind(user.id), env.DB.prepare('SELECT wood, stone, gold, gold2 FROM village_give2 WHERE user_id = ? AND lv = ?').bind(user.id, W.lv)]);
@@ -620,7 +620,7 @@ const VRANK_SINCE = '2026-11-16';   // 기부 기록(activity)이 처음부터 �
 async function news(env) {
   if (NEWS.v && Date.now() - NEWS.at < 20e3) return NEWS.v;
   const [W, top, chron] = await Promise.all([world(env),
-    env.DB.prepare('SELECT u.nick, g.score FROM village_give g JOIN users u ON u.id = g.user_id WHERE u.banned = 0 ORDER BY g.score DESC LIMIT 10').all(),
+    env.DB.prepare('SELECT u.nick, g.score FROM village_give g JOIN users u ON u.id = g.user_id WHERE u.banned = 0 ORDER BY g.score DESC, g.at LIMIT 10').all(),
     env.DB.prepare('SELECT at, kind, text FROM chronicle ORDER BY id DESC LIMIT 200').all()]);
   NEWS = { at: Date.now(), v: { village: W, top: top.results.map(r => ({ nick: r.nick, score: Math.round(r.score) })), chron: raidGroup(chron.results).slice(0, 30) } };
   return NEWS.v;
@@ -781,6 +781,7 @@ async function play(env, user, fn, pu, hk, timing) {   // hk: 사냥 중 화면�
     { const e = c.gold - g0 + c._spent; if (e > 0 && !c._noEarn) c.life.earn = (c.life.earn || 0) + Math.round(e); }   // 번 돈 (랭킹): 이번에 늘어난 골드 + 쓴 골드
     { const C1 = c.life.cnt || {}, sum = (K, S) => K.reduce((a, k) => a + ((+C1[k] || 0) - (+S[k] || 0)), 0), r = Math.round((c.gold - g0) - (sum(GOLD_IN, gc0) - sum(GOLD_OUT, gc0)));   // 2026-11-30 지시서 32: 골드 회계 확인 (0이 정상)
       if (r) { cntAdd(c, 'goldUnk', r); cntAdd(c, 'goldUnkN'); out._gunk = r; console.warn('goldUnk', r, JSON.stringify(Object.fromEntries([...GOLD_IN, ...GOLD_OUT].map(k => [k, (+C1[k] || 0) - (+gc0[k] || 0)]).filter(x => x[1])))); } }
+    rankTick(c, at);   // 2026-12-26 랭킹 같은 값이면 먼저 도달한 순서
     const upd = env.DB.prepare(`UPDATE characters SET title = ?, x = ?, y = ?, lv = ?, exp = ?, gold = ?, s_str = ?, s_dex = ?, s_int = ?, s_luk = ?, points = ?, hp = ?, hp_at = ?,
         equip = ?, bag = ?, hats = ?, hat = ?, eyes = ?, pots = ?, pot_at = ?, hunt = ?, bonus_day = ?, job_at = ?, cls = ?, enh = ?, presets = ?, preset = ?, gacha = ?, life = ?, ver = ver + 1, updated_at = ? WHERE user_id = ? AND ver = ?`)
       .bind(c.title, c.x, c.y, c.lv, c.exp, c.gold, c.str, c.dex, c.int, c.luk, c.points, c.hp, c.hpAt, JSON.stringify(c.equip), JSON.stringify(c.bag), JSON.stringify(c.hats), c.hat, c.eyes,
@@ -940,18 +941,20 @@ function saverRank(env, user, g) {
   return async () => {
     const F = g._fish, C = g._crop, day = dayKey(Date.now());
     if (F) { const a = JSON.stringify(F.fp), b = JSON.stringify(F.fl);
-      await env.DB.prepare(`INSERT INTO fishing (user_id, bait, count, gold, day, day_n, best_price, best_price_fish, best_len, best_len_fish) VALUES (?, '', ?, 0, ?, 0, ?, ?, ?, ?)
+      await env.DB.prepare(`INSERT INTO fishing (user_id, bait, count, gold, day, day_n, best_price, best_price_fish, best_len, best_len_fish, price_at, len_at, count_at) VALUES (?, '', ?, 0, ?, 0, ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT(user_id) DO UPDATE SET count = count + excluded.count,
+        price_at = CASE WHEN excluded.best_price > best_price THEN excluded.price_at ELSE price_at END, len_at = CASE WHEN excluded.best_len > best_len THEN excluded.len_at ELSE len_at END, count_at = excluded.count_at,
         best_price_fish = CASE WHEN excluded.best_price > best_price THEN excluded.best_price_fish ELSE best_price_fish END, best_price = MAX(best_price, excluded.best_price),
         best_len_fish = CASE WHEN excluded.best_len > best_len THEN excluded.best_len_fish ELSE best_len_fish END, best_len = MAX(best_len, excluded.best_len)`)
-        .bind(user.id, F.n, day, F.fp.price, a, F.fl.len, b).run(); await weekBest(env, user.id, 'fish', F.fl.len, b);
+        .bind(user.id, F.n, day, F.fp.price, a, F.fl.len, b, now(), now(), now()).run(); await weekBest(env, user.id, 'fish', F.fl.len, b);
       delete RANK_MEM._fish; delete RANK_MEM.fishp; delete RANK_MEM.fishl; delete RANK_MEM.fishn; }
     if (C) { const a = JSON.stringify(C.cp), b = JSON.stringify(C.cw);
-      await env.DB.prepare(`INSERT INTO farming (user_id, count, best_price, best_price_crop, best_w, best_w_crop) VALUES (?, ?, ?, ?, ?, ?)
+      await env.DB.prepare(`INSERT INTO farming (user_id, count, best_price, best_price_crop, best_w, best_w_crop, price_at, w_at, count_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT(user_id) DO UPDATE SET count = count + excluded.count,
+        price_at = CASE WHEN excluded.best_price > best_price THEN excluded.price_at ELSE price_at END, w_at = CASE WHEN excluded.best_w > best_w THEN excluded.w_at ELSE w_at END, count_at = excluded.count_at,
         best_price_crop = CASE WHEN excluded.best_price > best_price THEN excluded.best_price_crop ELSE best_price_crop END, best_price = MAX(best_price, excluded.best_price),
         best_w_crop = CASE WHEN excluded.best_w > best_w THEN excluded.best_w_crop ELSE best_w_crop END, best_w = MAX(best_w, excluded.best_w)`)
-        .bind(user.id, C.n, C.cp.p, a, C.cw.g, b).run(); await weekBest(env, user.id, 'crop', C.cw.g, b); }
+        .bind(user.id, C.n, C.cp.p, a, C.cw.g, b, now(), now(), now()).run(); await weekBest(env, user.id, 'crop', C.cw.g, b); }
   };
 }
 // 2026-11-22 황금 던전 안에서는 직업·프리셋을 못 바꿈 (사용자 요청). 입장(/api/gdg/run) 뒤 끝(/api/gdg/end) 전까지, 최대 10분
@@ -2173,13 +2176,14 @@ const GAME = {
     let idx;
     if (b.all) { idx = []; for (let i = 0; i < n; i++) if (!f.plots[i]) idx.push(i); if (!idx.length) fail(400, '빈 밭이 없어요'); }
     else { const i = Number(b.i); if (!Number.isInteger(i) || i < 0 || i >= (SF ? n : FARM.maxPlots)) fail(400, '없는 밭이에요'); if (i >= n) fail(400, '아직 잠긴 밭이에요. 호미를 올리면 열려요'); if (f.plots[i]) fail(400, '이미 심은 밭이에요'); idx = [i]; }
-    let lureN = 0;
+    let lureN = 0, seedN = 0;
     for (const i of idx) { const lu = lureCrop(c, G.hoe); if (SF) lu.mod = { ...(lu.mod || {}), legend: (lu.mod?.legend || 1) * SF.A.legendMul };   /* 2026-12-07 햇살 밭: 전설 ×1.5 */ let r = rollCrop(G.hoe, lu.t, lu.mod, gTier(G.hoe, G.fert)); if (!r) fail(500, '씨앗을 심을 수 없어요 (설정 오류)');
+      if (lu.seed) seedN += lureSpend(c, 'seed');
       if (lu.use) lureN += lureSpend(c, 'fert');   /* 2026-11-25 7단계 특수 비료: 심은 칸마다 1번 (효과 없으면 안 씀) */
       if (c.life.lgCrop) for (let k = 0; k < 400 && CROP_BY[r.id]?.grade !== 'legend'; k++) r = rollCrop(9, 9) || r;   /* 관리자 치트: 전설 작물만 */
       f.plots[i] = { at, r: at + Math.round(r.sec * 1000 / lf5(b) / (1 + (derive(c).fx?.growSpd || 0) / 100)),   /* 2026-12-01 작물 성장 속도 (미식 스펙 · 작물 도감) */ id: r.id, g: r.g, p: r.p }; }
     cntAdd(c, 'plant', idx.length);
-    return { planted: idx.length, log: ['plant', `${idx.length}칸`], ...(lureN && { lure: { k: 'fert', n: lureN, id: c._lu?.fert, left: lureOn(c, 'fert')?.left || 0 } }) };
+    return { planted: idx.length, log: ['plant', `${idx.length}칸`], ...((lureN || seedN) && { lure: seedN && (!lureN || !lureOn(c, 'seed')) ? { k: 'seed', n: seedN, id: c._lu?.seed, left: lureOn(c, 'seed')?.left || 0 } : { k: 'fert', n: lureN, id: c._lu?.fert, left: lureOn(c, 'fert')?.left || 0 } }) };
   },
   '/api/farm/harvest'(c, b, at, out, env, user) {   // i = 칸 번호 · all = 다 자란 칸 모두
     notSaverLife(c, at, b); const SF = sunFarm(c, b, at); if (!SF) farmHere(c, b);
@@ -2205,11 +2209,12 @@ const GAME = {
     cntAdd(c, 'crops', got.length); const lx = LIFE_ON ? lifeGain(c, 'farm', got.length * LIFE_XP_EACH.farm, at, undefined, lf5(b)) : null, lexp = LIFE_ON ? 0 : lifeExp(c, 'crop', got.length); if (lexp) addExp(c, lexp);   // 2026-11-25 수확한 두둑마다 농사 경험치 (행운으로 더 나온 건 안 셈)
     // 농사 랭킹판 기록 (제일 비싼 · 제일 무거운 · 수확 수)
     const info = x => JSON.stringify({ id: x.id, g: x.g, p: x.p }), bp = got.reduce((a, x) => (x.p > a.p ? x : a)), bw = got.reduce((a, x) => (x.g > a.g ? x : a));
-    const after = () => env.DB.prepare(`INSERT INTO farming (user_id, count, best_price, best_price_crop, best_w, best_w_crop) VALUES (?, ?, ?, ?, ?, ?)
+    const after = () => env.DB.prepare(`INSERT INTO farming (user_id, count, best_price, best_price_crop, best_w, best_w_crop, price_at, w_at, count_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT(user_id) DO UPDATE SET count = count + excluded.count,
+        price_at = CASE WHEN excluded.best_price > best_price THEN excluded.price_at ELSE price_at END, w_at = CASE WHEN excluded.best_w > best_w THEN excluded.w_at ELSE w_at END, count_at = excluded.count_at,
         best_price_crop = CASE WHEN excluded.best_price > best_price THEN excluded.best_price_crop ELSE best_price_crop END, best_price = MAX(best_price, excluded.best_price),
         best_w_crop = CASE WHEN excluded.best_w > best_w THEN excluded.best_w_crop ELSE best_w_crop END, best_w = MAX(best_w, excluded.best_w)`)
-      .bind(user.id, got.length, bp.p, info(bp), bw.g, info(bw)).run().then(() => weekBest(env, user.id, 'crop', bw.g, info(bw)));
+      .bind(user.id, got.length, bp.p, info(bp), bw.g, info(bw), Date.now(), Date.now(), Date.now()).run().then(() => weekBest(env, user.id, 'crop', bw.g, info(bw)));
     const lg = got.filter(g => g.grade === 'legend').reduce((a, x) => (!a || x.p > a.p ? x : a), null);
     const fiber = rollFiber(c, got.length), lsk = []; for (let q = 0; q < got.length; q++) lsk.push(...lskRoll(c, 'farm'));
     lskTrack(c, 'farm', got.length); cntAdd(c, b.au ? 'lifeA_farm' : 'lifeD_farm', got.length); lskTrack(c, 'rareGet', got.filter(g => g.grade === 'rare' || g.grade === 'legend').length); lskTrack(c, 'legendGet', got.filter(g => g.grade === 'legend').length); lskTrack(c, 'legendCrop', got.filter(g => g.grade === 'legend').length);   // 2026-11-25 생활 스킨 미션   // 호미 (수확한 두둑마다)   // 2026-11-25 수확한 두둑마다 5% 식물 섬유
@@ -2592,32 +2597,37 @@ async function fishOnce(c, b, at, env, user, now) {
   const pearl = rollPearl(c), lsk = lskRoll(c, 'fish'), lx = LIFE_ON ? lifeGain(c, 'fish', LIFE_XP_EACH.fish, now, undefined, b.fk || 1) : null, lexp = LIFE_ON ? 0 : lifeExp(c, 'fish'); if (lexp) addExp(c, lexp);   // 2026-11-25 낚시 성공 한 번 = 5 (행운으로 한 마리 더여도 한 번)
   if (big) cntAdd(c, 'perfect'); if (fish.grade === 'legend') cntAdd(c, 'legendFish'); if (fish.n === '낡은 장화') cntAdd(c, 'boot');
   return { ...base, caught: true, big, lexp, lx, pearl, ...(lsk.length && { lsk }), lucky: luckyF ? { k: 'fish', n: 1, ex: lfx } : 0, fish: { ...fish, price: sell }, sold: auto ? 1 : 0, bagN: bag.length, tired: tired < 1, chron: fish.grade === 'legend' ? ['fish', `전설 물고기 ${fish.n} ${fish.len}cm를 낚았어요!`] : lskChron(user, lsk) || null, legend: fish.grade === 'legend' ? ['fish', { id: fish.id, n: fish.n, len: fish.len, p: sell }] : null,
-    after: async () => { await env.DB.prepare(`INSERT INTO fishing (user_id, bait, count, gold, day, day_n, best_price, best_price_fish, best_len, best_len_fish) VALUES (?, '', 1, ?, ?, ?, ?, ?, ?, ?)
+    after: async () => { await env.DB.prepare(`INSERT INTO fishing (user_id, bait, count, gold, day, day_n, best_price, best_price_fish, best_len, best_len_fish, price_at, len_at, count_at) VALUES (?, '', 1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT(user_id) DO UPDATE SET count = count + 1, gold = gold + excluded.gold, day = excluded.day, day_n = excluded.day_n,
+        price_at = CASE WHEN excluded.best_price > best_price THEN excluded.price_at ELSE price_at END, len_at = CASE WHEN excluded.best_len > best_len THEN excluded.len_at ELSE len_at END, count_at = excluded.count_at,
         best_price_fish = CASE WHEN excluded.best_price > best_price THEN excluded.best_price_fish ELSE best_price_fish END, best_price = MAX(best_price, excluded.best_price),
         best_len_fish = CASE WHEN excluded.best_len > best_len THEN excluded.best_len_fish ELSE best_len_fish END, best_len = MAX(best_len, excluded.best_len)`)
-      .bind(user.id, sell, day, dayN, sell, info2, fish.len, info2).run(); await weekBest(env, user.id, 'fish', fish.len, info2); delete RANK_MEM._fish; delete RANK_MEM.fishp; delete RANK_MEM.fishl; delete RANK_MEM.fishn; } };   // 낚았을 때만 한 번 씀 (없으면 새로). 2026-11-21 낚은 순간의 값(효과 포함)으로 기록하고 랭킹 기억을 비움 → 바로 반영
+      .bind(user.id, sell, day, dayN, sell, info2, fish.len, info2, Date.now(), Date.now(), Date.now()).run(); await weekBest(env, user.id, 'fish', fish.len, info2); delete RANK_MEM._fish; delete RANK_MEM.fishp; delete RANK_MEM.fishl; delete RANK_MEM.fishn; } };   // 낚았을 때만 한 번 씀 (없으면 새로). 2026-11-21 낚은 순간의 값(효과 포함)으로 기록하고 랭킹 기억을 비움 → 바로 반영
 }
 
 // ───────── 랭킹 (2026-11-17): 레벨 · 번 돈 · 낚시 · 강화 합 · 기여도. 상위 50명 + 내 순위. 1분 동안 기억 ─────────
 // json 칸이 비었거나 깨진 계정이 하나라도 있으면 json_extract가 검색 전체를 실패시킴 → json_valid로 먼저 확인 (2026-11-17)
 const jx = (col, path) => `COALESCE(CASE WHEN json_valid(${col}) THEN json_extract(${col}, '${path}') END, 0)`;
 const ENH_SUM = ['sword', 'bow', 'staff', 'hat', 'armor', 'shoes'].map(k => jx('c.enh', '$.' + k)).join(' + ');
+// 2026-12-26 사용자: 모든 랭킹에서 값이 같으면 먼저 도달한 사람이 위. 낚시 · 농사 표는 price_at · len_at · w_at · count_at (migration 0053), 캐릭터 기록(life.cnt 등)은 life.rkt[종목] = [값, 그 값이 된 시각] (play()의 rankTick). 시각이 없으면 적기 전부터 그 값이었던 것 = 가장 먼저
+const RKT = { earn: c => c.life.earn, kills: c => c.life.cnt?.kills, wood: c => c.life.cnt?.wood, stone: c => c.life.cnt?.stone, enhG: c => c.life.cnt?.enhG, ldeat: c => c.life.cnt?.ldEat, enh: c => Object.values(c.enh || {}).reduce((a, v) => a + (+v || 0), 0) };
+function rankTick(c, at) { const old = c.life.rkt && typeof c.life.rkt === 'object', R = old ? c.life.rkt : (c.life.rkt = {}); for (const k in RKT) { const v = Math.floor(+RKT[k](c) || 0); if (R[k]?.[0] !== v) R[k] = [v, old ? at : 0]; } }
+const rkt = k => `-${jx('c.life', `$.rkt.${k}[1]`)}`;
 const RANK = {
   lv: { v: 'c.lv', t: `CASE WHEN c.lv >= ${LV_CAP} THEN -COALESCE(NULLIF(${jx('c.life', '$.lv200')}, 0), 9e15) ELSE c.exp END`, min: 10 },   // 2026-11-29 사용자: 최고 레벨끼리는 먼저 도달한 사람이 위 (life.lv200 = 도달 시각)   // 2026-11-20 사용자 요청: 레벨 랭킹은 Lv.10부터
-  earn: { v: jx('c.life', '$.earn'), t: 'c.lv' },
-  kills: { v: jx('c.life', '$.cnt.kills'), t: 'c.lv' },
-  wood: { v: jx('c.life', '$.cnt.wood'), t: 'c.lv' },    // 2026-11-23 벌목 랭킹: 손으로 벤 목재 (/api/gather만 셈, 알바는 안 셈)
-  stone: { v: jx('c.life', '$.cnt.stone'), t: 'c.lv' },  // 2026-11-23 채굴 랭킹: 손으로 캔 석재   // 2026-11-21 사냥 랭킹: 잡은 몬스터 수
-  fishp: { v: 'COALESCE(f.best_price, 0)', t: 'COALESCE(f.count, 0)', i: 'f.best_price_fish' },   // 제일 비싼 물고기
-  fishl: { v: 'COALESCE(f.best_len, 0)', t: 'COALESCE(f.count, 0)', i: 'f.best_len_fish' },       // 제일 큰 물고기
-  fishn: { v: 'COALESCE(f.count, 0)', t: 'COALESCE(f.best_price, 0)' },                              // 제일 많이 잡은 (2026-11-20)
-  enh: { v: `(${ENH_SUM})`, t: 'c.lv' },
-  enhG: { v: jx('c.life', '$.cnt.enhG'), t: 'c.lv' },   // 2026-11-28 사용자: 대장간 랭킹 = 강화에 쓴 골드 (2026-11-23부터 센 값) · 1위 = 강화왕 왕관
-  ldeat: { v: jx('c.life', '$.cnt.ldEat'), t: 'c.lv' },   // 2026-12-25 사용자: 전설 요리 랭킹 = 지금까지 먹은 전설 요리 수
-  give: { v: 'ROUND(COALESCE(g.score, 0))', t: 'c.lv' },   // 기여도: 공동 건설에 기부한 점수
+  earn: { v: jx('c.life', '$.earn'), t: rkt('earn') },
+  kills: { v: jx('c.life', '$.cnt.kills'), t: rkt('kills') },
+  wood: { v: jx('c.life', '$.cnt.wood'), t: rkt('wood') },    // 2026-11-23 벌목 랭킹: 손으로 벤 목재 (/api/gather만 셈, 알바는 안 셈)
+  stone: { v: jx('c.life', '$.cnt.stone'), t: rkt('stone') },  // 2026-11-23 채굴 랭킹: 손으로 캔 석재   // 2026-11-21 사냥 랭킹: 잡은 몬스터 수
+  fishp: { v: 'COALESCE(f.best_price, 0)', t: '-COALESCE(f.price_at, 0)', i: 'f.best_price_fish' },   // 제일 비싼 물고기
+  fishl: { v: 'COALESCE(f.best_len, 0)', t: '-COALESCE(f.len_at, 0)', i: 'f.best_len_fish' },       // 제일 큰 물고기
+  fishn: { v: 'COALESCE(f.count, 0)', t: '-COALESCE(f.count_at, 0)' },                              // 제일 많이 잡은 (2026-11-20)
+  enh: { v: `(${ENH_SUM})`, t: rkt('enh') },
+  enhG: { v: jx('c.life', '$.cnt.enhG'), t: rkt('enhG') },   // 2026-11-28 사용자: 대장간 랭킹 = 강화에 쓴 골드 (2026-11-23부터 센 값) · 1위 = 강화왕 왕관
+  ldeat: { v: jx('c.life', '$.cnt.ldEat'), t: rkt('ldeat') },   // 2026-12-25 사용자: 전설 요리 랭킹 = 지금까지 먹은 전설 요리 수
+  give: { v: 'ROUND(COALESCE(g.score, 0))', t: '-COALESCE(g.at, 0)' },   // 기여도: 공동 건설에 기부한 점수
 
-  life: { v: jx('c.life', '$.lx.s'), t: jx('c.life', '$.lx.t') },
+  life: { v: jx('c.life', '$.lx.s'), t: `CASE WHEN ${jx('c.life', '$.lx.s')} >= ${LIFE_SK.length * 100} THEN -COALESCE(NULLIF(MAX(${LIFE_SK.map(k => jx('c.life', `$.lx.t100.${k}`)).join(', ')}), 0), 9e15) ELSE ${jx('c.life', '$.lx.t')} END` },   // 2026-12-26 건의(0루트0): 700레벨끼리는 먼저 달성한 사람이 위 (마지막 분야가 100이 된 시각, 예전엔 계정 번호 순)
   // 2026-12-01 사용자: 생활 분야별 랭킹 (경험치 순, Lv.100끼리는 도달 시각 life.lx.t100.<분야>가 빠른 사람이 위, 기록이 없으면 맨 뒤)
   ...Object.fromEntries(LIFE_SK.map(k => ['lx_' + k, { v: 'MIN(' + LXP_MAX + ', ' + jx('c.life', `$.lx.xp.${k}`) + ')', t: `CASE WHEN ${jx('c.life', `$.lx.xp.${k}`)} >= ${LXP_MAX} THEN -COALESCE(NULLIF(${jx('c.life', `$.lx.t100.${k}`)}, 0), 9e15) ELSE 0 END` }])),   // 2026-11-25 생활 레벨 합계 (같으면 경험치 합계)
 };
@@ -2708,12 +2718,12 @@ async function tops(env) {
     // 2026-11-23 기부왕(공동 건설 기여도) · 강화왕(강화 합) · 수입왕(번 돈) 추가. 딱지가 여러 개인 사람은 고른 것 하나만 보임 (life.toptag → pick)
     const [lv, fish, farm, hunt, give, enh, inc] = await env.DB.batch([
       env.DB.prepare(`SELECT u.id, c.lv FROM characters c JOIN users u ON u.id = c.user_id WHERE ${H} AND c.lv >= ${RANK.lv.min} ORDER BY c.lv DESC, ${RANK.lv.t} DESC, u.id LIMIT 1`),   /* 2026-12-08 레벨 랭킹과 같은 순서 (Lv.200끼리는 먼저 도달한 사람, 예전엔 exp 0끼리 id 순이라 김치복이 1위로 보였음) */
-      env.DB.prepare(`SELECT u.id FROM fishing f JOIN users u ON u.id = f.user_id WHERE ${H} AND f.count > 0 ORDER BY f.count DESC, u.id LIMIT 1`),
-      env.DB.prepare(`SELECT u.id FROM farming f JOIN users u ON u.id = f.user_id WHERE ${H} AND f.count > 0 ORDER BY f.count DESC, u.id LIMIT 1`),
-      env.DB.prepare(`SELECT u.id FROM characters c JOIN users u ON u.id = c.user_id WHERE ${H} AND ${kills} > 0 ORDER BY ${kills} DESC, c.lv DESC, u.id LIMIT 1`),
-      env.DB.prepare(`SELECT u.id FROM village_give g JOIN users u ON u.id = g.user_id WHERE ${H} AND g.score > 0 ORDER BY g.score DESC, u.id LIMIT 1`),
-      env.DB.prepare(`SELECT u.id FROM characters c JOIN users u ON u.id = c.user_id WHERE ${H} AND ${jx('c.life', '$.cnt.enhG')} > 0 ORDER BY ${jx('c.life', '$.cnt.enhG')} DESC, c.lv DESC, c.user_id LIMIT 1`),   /* 2026-11-28 강화왕 = 강화에 쓴 골드 1위 */
-      env.DB.prepare(`SELECT u.id FROM characters c JOIN users u ON u.id = c.user_id WHERE ${H} AND ${earn} > 0 ORDER BY ${earn} DESC, c.lv DESC, u.id LIMIT 1`)]);
+      env.DB.prepare(`SELECT u.id FROM fishing f JOIN users u ON u.id = f.user_id WHERE ${H} AND f.count > 0 ORDER BY f.count DESC, f.count_at, u.id LIMIT 1`),
+      env.DB.prepare(`SELECT u.id FROM farming f JOIN users u ON u.id = f.user_id WHERE ${H} AND f.count > 0 ORDER BY f.count DESC, f.count_at, u.id LIMIT 1`),
+      env.DB.prepare(`SELECT u.id FROM characters c JOIN users u ON u.id = c.user_id WHERE ${H} AND ${kills} > 0 ORDER BY ${kills} DESC, ${RANK.kills.t} DESC, u.id LIMIT 1`),
+      env.DB.prepare(`SELECT u.id FROM village_give g JOIN users u ON u.id = g.user_id WHERE ${H} AND g.score > 0 ORDER BY g.score DESC, g.at, u.id LIMIT 1`),
+      env.DB.prepare(`SELECT u.id FROM characters c JOIN users u ON u.id = c.user_id WHERE ${H} AND ${jx('c.life', '$.cnt.enhG')} > 0 ORDER BY ${jx('c.life', '$.cnt.enhG')} DESC, ${RANK.enhG.t} DESC, c.user_id LIMIT 1`),   /* 2026-11-28 강화왕 = 강화에 쓴 골드 1위 */
+      env.DB.prepare(`SELECT u.id FROM characters c JOIN users u ON u.id = c.user_id WHERE ${H} AND ${earn} > 0 ORDER BY ${earn} DESC, ${RANK.earn.t} DESC, u.id LIMIT 1`)]);
     const id = r => r.results[0]?.id || 0;
     const v = { lvN: lv.results[0]?.lv || 0, lv: id(lv), fish: id(fish), farm: id(farm), hunt: id(hunt), give: id(give), enh: id(enh), earn: id(inc), pick: {} };
     try { const tr = TOWER.admin ? null : await towerRank(env, { id: 0 }, false); v.tower = tr?.top[0]?.id || 0; } catch { v.tower = 0; }   // 공개 전(TOWER.admin)엔 왕관 없음
@@ -2800,8 +2810,8 @@ async function errServer(env, e, path) {
 }
 
 async function fishRank(env, user) {
-  const q = (order, where) => env.DB.prepare(`SELECT u.nick, f.count, f.best_price_fish, f.best_len_fish FROM fishing f JOIN users u ON u.id = f.user_id WHERE ${where} AND u.banned = 0 AND ${RANK_HIDE} ORDER BY ${order} DESC LIMIT 10`);
-  let B = RANK_MEM._fish; if (!B || now() - B.at > 30e3) { const [a, b2, c2] = await env.DB.batch([q('f.best_price', 'f.best_price > 0'), q('f.best_len', 'f.best_len > 0'), q('f.count', 'f.count > 0')]); B = RANK_MEM._fish = { at: now(), r: [a, b2, c2] }; }   // 2026-11-20 30초 기억
+  const q = (order, where, tie) => env.DB.prepare(`SELECT u.nick, f.count, f.best_price_fish, f.best_len_fish FROM fishing f JOIN users u ON u.id = f.user_id WHERE ${where} AND u.banned = 0 AND ${RANK_HIDE} ORDER BY ${order} DESC, ${tie}, u.id LIMIT 10`);
+  let B = RANK_MEM._fish; if (!B || now() - B.at > 30e3) { const [a, b2, c2] = await env.DB.batch([q('f.best_price', 'f.best_price > 0', 'f.price_at'), q('f.best_len', 'f.best_len > 0', 'f.len_at'), q('f.count', 'f.count > 0', 'f.count_at')]); B = RANK_MEM._fish = { at: now(), r: [a, b2, c2] }; }   // 2026-11-20 30초 기억
   const [price, len, count] = B.r, mine = await env.DB.prepare('SELECT count, gold, best_price_fish, best_len_fish FROM fishing WHERE user_id = ?').bind(user.id).all();
   const fish = s => (s ? JSON.parse(s) : null);
   const rows = r => r.results.map(x => ({ nick: x.nick, count: x.count, price: fish(x.best_price_fish), len: fish(x.best_len_fish) }));
@@ -2811,8 +2821,8 @@ async function fishRank(env, user) {
 
 // 농사 랭킹판 (2026-11-20): 제일 비싼 작물 · 제일 무거운 작물 · 수확 수, 상위 10명
 async function farmRank(env, user) {
-  const q = order => env.DB.prepare(`SELECT u.nick, f.count, f.best_price_crop, f.best_w_crop FROM farming f JOIN users u ON u.id = f.user_id WHERE ${order} > 0 AND u.banned = 0 AND ${RANK_HIDE} ORDER BY ${order} DESC LIMIT 10`);
-  let B = RANK_MEM._farm; if (!B || now() - B.at > 30e3) B = RANK_MEM._farm = { at: now(), r: await env.DB.batch([q('f.best_price'), q('f.best_w'), q('f.count')]) };   // 2026-11-20 30초 기억
+  const q = (order, tie) => env.DB.prepare(`SELECT u.nick, f.count, f.best_price_crop, f.best_w_crop FROM farming f JOIN users u ON u.id = f.user_id WHERE ${order} > 0 AND u.banned = 0 AND ${RANK_HIDE} ORDER BY ${order} DESC, ${tie}, u.id LIMIT 10`);
+  let B = RANK_MEM._farm; if (!B || now() - B.at > 30e3) B = RANK_MEM._farm = { at: now(), r: await env.DB.batch([q('f.best_price', 'f.price_at'), q('f.best_w', 'f.w_at'), q('f.count', 'f.count_at')]) };   // 2026-11-20 30초 기억
   const [price, w, count] = B.r, mine = await env.DB.prepare('SELECT count, best_price_crop, best_w_crop FROM farming WHERE user_id = ?').bind(user.id).all();
   const cr = s => { try { return s ? JSON.parse(s) : null; } catch { return null; } };
   const rows = r => r.results.map(x => ({ nick: x.nick, count: x.count, price: cr(x.best_price_crop), w: cr(x.best_w_crop) }));

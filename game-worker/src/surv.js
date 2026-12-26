@@ -141,7 +141,7 @@ async function rank(env, user, map, diff) {
   if (!SV_MAP_BY[map] || !SV_DIFF_BY[diff]) fail(400, '없는 맵이에요');
   const key = map + ':' + diff; let M = RANK_MEM[key];
   if (!M || now() - M.at > 30e3) {
-    const rows = (await env.DB.prepare("SELECT b.user_id AS id, u.nick, b.clear, b.boss, b.t, b.kills, b.lv, b.ch FROM surv_best b JOIN users u ON u.id = b.user_id WHERE b.map = ? AND b.diff = ? AND u.banned = 0 AND u.nick <> '테스트' AND u.nick NOT LIKE 'zz%' ORDER BY b.clear DESC, CASE WHEN b.clear = 1 THEN b.boss ELSE 0 END ASC, b.t DESC, b.kills DESC LIMIT 300").bind(map, diff).all()).results;
+    const rows = (await env.DB.prepare("SELECT b.user_id AS id, u.nick, b.clear, b.boss, b.t, b.kills, b.lv, b.ch FROM surv_best b JOIN users u ON u.id = b.user_id WHERE b.map = ? AND b.diff = ? AND u.banned = 0 AND u.nick <> '테스트' AND u.nick NOT LIKE 'zz%' ORDER BY b.clear DESC, CASE WHEN b.clear = 1 THEN b.boss ELSE 0 END ASC, b.t DESC, b.kills DESC, b.at LIMIT 300").bind(map, diff).all()).results;
     M = RANK_MEM[key] = { at: now(), rows };
   }
   const i = M.rows.findIndex(r => r.id === user.id);

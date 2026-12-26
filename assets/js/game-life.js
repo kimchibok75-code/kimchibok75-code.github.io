@@ -10,6 +10,7 @@
 import { LIFE_DATA } from './game-life-data.js';
 import { gmFx } from './game-legend.js';   // 2026-12-01 미식 스펙 생활 능력치
 import { XMAS } from './game-xmas.js';
+import { CROP_ING } from './game-crop.js';
 import { petFx, petOwnFx, setSaverGatherSec, LIFE_ON, LIFE_XP_EACH, COUPONS, cpnLeft, titleFx, skinFx, dexFx, gearFx, buffFx, BUFFS, WISH_BLESS, FISH_BY, CROP_BY, accFx, furnFxC, foodFx, LURES, FIELDS, LV_CAP, eventNow } from './game-rules.js';
 
 export { LIFE_ON, LIFE_XP_EACH };
@@ -181,12 +182,7 @@ for (const f of LIFE_DATA.food) MAT_BY[f.id] = { id: f.id, n: f.n, type: '요리
 for (const [id, L] of Object.entries(LURES)) MAT_BY[id] = { id, n: L.n, type: '소모품', v: 0, v0: 0, phase: 3, img: `item-${id}.webp`, food: 1, lure: 1 };
 // 손질 (카페): 물고기 · 작물 한 마리/포기 → 식재료 n개. 수율 = round(기본가 ÷ 식재료 값), 기본가가 식재료 값의 75% 아래면 손질 불가 (값 차이 ±33% 안)
 // 물고기: 일반 → 일반 생선살, 희귀 · 전설 → 고급 생선살 / 작물: 이름으로 채소 · 과일 · 곡물. 전설은 기본 손질 대상이 아님 (따로 확인해야 함)
-export const CROP_ING = { c1: 'vegetable', c2: 'vegetable', c3: 'vegetable', c4: 'vegetable', c5: 'vegetable', c6: 'vegetable', c7: 'grain', c8: 'grain', c9: 'vegetable', c10: 'vegetable', c11: 'vegetable', c12: 'vegetable',
-  c13: 'vegetable', c14: 'vegetable', c15: 'grain', c16: 'vegetable', c17: 'vegetable', c18: 'vegetable', c19: 'fruit', c20: 'fruit', c21: 'fruit', c22: 'vegetable', c23: 'vegetable', c24: 'grain',
-  c25: 'fruit', c26: 'fruit', c27: 'vegetable', c28: 'fruit', c29: 'fruit', c30: 'fruit', c31: 'vegetable', c32: 'vegetable', c33: 'vegetable', c34: 'vegetable',
-  c35: 'vegetable', c36: 'fruit', c37: 'vegetable', c38: 'vegetable', c39: 'fruit', c40: 'fruit',
-  c41: 'grain', c42: 'grain', c43: 'grain', c44: 'grain', c45: 'grain', c46: 'grain', c47: 'grain', c48: 'grain', c49: 'grain', c50: 'grain', c51: 'grain',
-  c52: 'fruit', c53: 'fruit', c54: 'fruit', c55: 'fruit', c56: 'fruit', c57: 'fruit', c58: 'fruit', c59: 'fruit', c60: 'fruit', c61: 'vegetable', c62: 'grain' };   /* 2026-12-14 새 과일 6종 */   // 2026-12-01 새 곡물 11종
+export { CROP_ING };   // 2026-12-26 game-crop.js로 옮김   /* 2026-12-14 새 과일 6종 */   // 2026-12-01 새 곡물 11종
 export const PREP_LEGEND_K = 1 / 7;   // 2026-12-01 사용자: 전설 물고기 · 작물 손질이 너무 많이 나옴 (은하 고래 62,500개) → 7분의 1
 // 2026-12-02 사용자: 전설 손질은 100 ~ 250개 (가장 싼 전설 100 · 가장 비싼 전설 250, 그 사이는 값의 로그 비율)
 export const PREP_LEGEND = { lo: 100, hi: 250 };

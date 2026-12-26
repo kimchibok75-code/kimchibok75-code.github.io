@@ -94,3 +94,10 @@ export const FERT_TABLE = [
   ["전설의 비료", 88.3 + 0.8 * 2 / 3, 10.9, 0.8 / 3, 600000, 2800],
   ["신화의 비료", 88.0 + 1.0 * 2 / 3, 11.0, 1.0 / 3, 2000000, 3800]
 ];
+// 작물 종류 (채소 · 과일 · 곡물). 2026-12-26 씨앗이 game-rules에서도 써야 해서 game-life.js에서 옮김
+export const CROP_ING = { c1: 'vegetable', c2: 'vegetable', c3: 'vegetable', c4: 'vegetable', c5: 'vegetable', c6: 'vegetable', c7: 'grain', c8: 'grain', c9: 'vegetable', c10: 'vegetable', c11: 'vegetable', c12: 'vegetable',
+  c13: 'vegetable', c14: 'vegetable', c15: 'grain', c16: 'vegetable', c17: 'vegetable', c18: 'vegetable', c19: 'fruit', c20: 'fruit', c21: 'fruit', c22: 'vegetable', c23: 'vegetable', c24: 'grain',
+  c25: 'fruit', c26: 'fruit', c27: 'vegetable', c28: 'fruit', c29: 'fruit', c30: 'fruit', c31: 'vegetable', c32: 'vegetable', c33: 'vegetable', c34: 'vegetable',
+  c35: 'vegetable', c36: 'fruit', c37: 'vegetable', c38: 'vegetable', c39: 'fruit', c40: 'fruit',
+  c41: 'grain', c42: 'grain', c43: 'grain', c44: 'grain', c45: 'grain', c46: 'grain', c47: 'grain', c48: 'grain', c49: 'grain', c50: 'grain', c51: 'grain',
+  c52: 'fruit', c53: 'fruit', c54: 'fruit', c55: 'fruit', c56: 'fruit', c57: 'fruit', c58: 'fruit', c59: 'fruit', c60: 'fruit', c61: 'vegetable', c62: 'grain' };

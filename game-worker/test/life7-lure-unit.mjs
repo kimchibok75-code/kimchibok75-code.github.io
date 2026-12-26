@@ -9,11 +9,11 @@ const near = (a, b) => Math.abs(a - b) < 1e-9, same = (a, b) => FG_KEYS.every(g 
 const ING = new Set(['fish_common', 'fish_rare', 'vegetable', 'fruit', 'grain', 'fiber', 'sap']);
 // 1) 제작법 · 값 (원가 그대로 → 만들어 팔아 이익 없음) · 경매장 거래
 const LR = RECIPES.filter(r => r.lure);
-ok(LR.length === 4 && LR.every(r => r.bld === 'restaurant' && LURES[r.out] && REC_BY[r.id] === r), '카페 제작법 4종');
+ok(LR.length === 7 && LR.every(r => r.bld === 'restaurant' && LURES[r.out] && REC_BY[r.id] === r), '미끼 · 비료 · 씨앗 제작법 7종');
 for (const r of LR) {
   ok(r.qty === LURES[r.out].pack && MAT_BY[r.out].v === Math.round(recB(r) / r.qty) && MAT_BY[r.out].v > 0, `${r.n} ${r.qty}개 · 1개 값 = 원가 ÷ ${r.qty} (${MAT_BY[r.out].v})`);   // 2026-12-03 1개 = 1번
   ok(Object.keys(r.in).every(id => ING.has(id)), `${r.n} 재료는 식재료 · 섬유 · 수액`);
-  ok(Object.entries(r.in).filter(([id]) => /^(fish_|vegetable|fruit|grain)/.test(id)).reduce((a, [, q]) => a + q, 0) >= (LURES[r.out]?.rare ? 8 : 30), `${r.n} 식재료를 씀 (반짝형은 2026-11-30 지시서 33에서 줄임)`);
+  ok(Object.entries(r.in).filter(([id]) => /^(fish_|vegetable|fruit|grain)/.test(id)).reduce((a, [, q]) => a + q, 0) >= (LURES[r.out]?.rare ? 8 : LURES[r.out]?.k === 'seed' ? 20 : 30), `${r.n} 식재료를 씀 (반짝형은 2026-11-30 지시서 33에서 줄임)`);
   ok(mkStackOk(r.out) && mkCatOf(r.out) === 'food' && mkValue({ kind: 'stack', item: r.out, qty: 3 }) === MAT_BY[r.out].v * 3, `${r.n} 경매장 소비품 · 평가 가치 = 원가`);
   ok(salvageOf(r.id).every(([id, q]) => q <= r.in[id]), `${r.n} 분해 회수 ≤ 넣은 양`);
 }
