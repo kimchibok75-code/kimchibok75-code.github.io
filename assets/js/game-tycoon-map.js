@@ -11,8 +11,8 @@ export function tyMap(st) {
     const [n, x, y, w, h, f, ks] = Z, full = x === 0 && w === D.w, lane = x > 0 ? [x, x + 1] : full && split === D.w ? [w - 2, w - 1] : [split - 2, split - 1];
     const regs = []; if (x === 0) regs.push([0, lane[0] - 1]); if (x > 0 || (full && split < D.w)) regs.push([lane[1] + 1, x + w - 1]);
     const sl = ks.map((k, j) => ({ k, i: si + j, t: TY_K[k].t })); si += ks.length;
-    const mk = sl.filter(s => s.t === 'make'), tills = sl.filter(s => s.k === 'till'), kio = sl.filter(s => s.k === 'kiosk'), tab = sl.filter(s => s.t === 'seat'), wall = y === 0 || mk.length > 0;
-    M.zones.push({ n, x, y, w, h, f, lane, regs, wall });
+    const mk = sl.filter(s => s.t === 'make'), tills = sl.filter(s => s.k === 'till'), kio = sl.filter(s => s.k === 'kiosk'), tab = sl.filter(s => s.t === 'seat'), wall = y === 0 || mk.length > 0, under = D.z.some(q => q[2] === y + h && q[1] < x + w && q[1] + q[3] > x && q[6].some(k => TY_K[k].t === 'make'));   // under = 바로 아래 구역에 벽이 있음 → 벽에 가리는 마지막 줄은 비움
+    M.zones.push({ n, x, y, w, h, f, lane, regs, wall, under });
     if (wall) { const gap = y > 0 ? [lane[0], lane[1] + 1] : null; M.wall.push({ f, x, y, w, gap, zi }); for (let c = x; c < x + w; c++) if (!gap || c < gap[0] || c >= gap[1]) use(c, y, 2); }
     const near = x > 0 ? lane[1] + 1 : lane[0] - 1, dir = x > 0 ? 1 : -1, inner = x > 0 ? lane[1] : lane[0];
     if (mk.length) {   // 제조 기물 줄
@@ -31,9 +31,9 @@ export function tyMap(st) {
     const rK = y + (tills.length ? 6 : mk.length ? 4 : 1);
     kio.forEach((s, j) => { const c = near + dir * 2 * j, Q = [1, 2, 3].map(d => [c, rK + d]).filter(p => p[1] < Math.min(D.h, y + h)); M.fac[s.i] = { ...s, z: zi, x: c + .5, y: rK + 1, W: 1, stand: [c, rK + 1] }; use(c, rK, 2); Q.forEach(p => use(p[0], p[1], 0)); M.ops.push({ slot: s.i, z: zi, q: Q }); });
     if (tab.length) {
-      const rT = y + (tills.length ? 6 : mk.length ? 4 : 1), sets = [], last = f === 'plaza' ? y + 4 : y + h - 1;
+      const rT = y + (tills.length ? 6 : mk.length ? 4 : 1), sets = [], last = f === 'plaza' ? y + 4 : y + h - 1 - under;
       for (let r = rT; r <= last; r += 2) regs.forEach(([a, b], ri) => {
-        const kq = kio.length && ri === 0 ? kio.length * 2 : 0, A = a + (dir > 0 ? kq : 0), B = b - (dir < 0 ? kq : 0), len = B - A + 1, m = Math.floor(len / (len >= 9 ? 4 : 3)); if (m < 1) return;
+        const kq = kio.length && ri === 0 ? kio.length * 2 : D.z.length === 1 ? 1 : 0, A = a + (dir > 0 ? kq : 0), B = b - (dir < 0 ? kq : 0), len = B - A + 1, m = Math.floor(len / (len >= 9 ? 4 : 3)); if (m < 1) return;
         for (let q = 0; q < m; q++) sets.push([A + Math.round((q + .5) * len / m - 1.5), r]);
       });
       if (sets.length < tab.length) throw new Error(`탁자 자리 모자람 ${st} ${n}`);
@@ -51,12 +51,13 @@ export function tyMap(st) {
   };
   D.z.forEach((Z, zi) => {
     const [, x, y, w, h, f, ks] = Z, z = M.zones[zi], out = OUTDOOR.has(f), set = f === 'street' ? ['light', 'bush'] : f === 'plaza' ? ['tree', 'light', 'bench', 'bush'] : out ? ['tree', 'bush', 'tree2', 'light', 'bench'] : f === 'tile' ? ['isle', 'box', 'sack', 'isle', 'plant'] : f === 'red' || f === 'marble' ? ['plant', 'statue', 'lamp', 'sofa'] : ['plant', 'lamp', 'sofa', 'plant'];
-    let n = 0; const all = []; for (let r = y + (ks.some(k => TY_K[k].t === 'make') ? 4 : 1); r < y + h; r++) for (const [a, b] of z.regs) for (let c = a; c <= b; c++) all.push([c, r, c === a || c === b ? 0 : 1]);
+    let n = 0; const all = []; for (let r = y + (ks.some(k => TY_K[k].t === 'make') ? 4 : 1); r < y + h - z.under; r++) for (const [a, b] of z.regs) for (let c = a; c <= b; c++) all.push([c, r, c === a || c === b ? 0 : 1]);
     all.sort((p, q) => p[2] - q[2] || ((p[0] * 7 + p[1] * 13) % 11) - ((q[0] * 7 + q[1] * 13) % 11));
     const max = Math.ceil(w * h / 13);
     for (const [c, r] of all) { if (n >= max) break; const k = set[(n + zi) % set.length], wide = ['sofa', 'bench', 'tree', 'tree2', 'isle'].includes(k); if (has(c, r) || (st === 1 && r < 7)) continue;
       if (near8(c, r, (a, b) => dk.has(a + ',' + b)) || (wide && (has(c - 1, r) || has(c + 1, r) || c - 1 < x || c + 1 >= x + w || z.lane.includes(c + 1) || z.lane.includes(c - 1)))) continue;
       if ([[0, 1], [0, -1]].some(([a, b]) => used.get((c + a) + ',' + (r + b)) === 0)) continue;
+      const tb = (a, b) => used.get((c + a) + ',' + (r + b)) === 3, sp = wide ? [-1, 0, 1] : [0]; if (sp.some(a => tb(a, 1) || tb(a, -1)) || (wide && (tb(-2, 0) || tb(2, 0))) || (k.startsWith('tree') && [-1, 0, 1].some(a => tb(a, -2) || tb(a, -3)))) continue;   // 탁자에 붙이거나 탁자를 가리지 않게
       const cells = wide && (k === 'sofa' || k === 'bench' || k === 'isle') ? [c - 1, c, c + 1] : [c]; cells.forEach(a => use(a, r, 2)); if (!reach()) { cells.forEach(a => used.delete(a + ',' + r)); continue; }
       dk.add(c + ',' + r); if (wide) for (const d of [-1, 1]) dk.add((c + d) + ',' + r);
       M.deco.push({ k, x: c + .5, y: r + .95, z: zi }); n++; }
@@ -65,8 +66,8 @@ export function tyMap(st) {
 }
 // 길 막힘 표 (열린 구역 · 설치한 탁자에 따라 바뀜). 1 = 못 지나감
 export function tyGrid(M, P) {
-  const B = new Uint8Array(M.w * M.h).fill(1), open = z => z < P.z, under = 1;
-  M.zones.forEach((z, zi) => { for (let y = z.y; y < z.y + z.h; y++) for (let x = z.x; x < z.x + z.w; x++) { if (!open(zi)) { if (zi === under && z.lane.includes(x)) B[y * M.w + x] = 0; continue; } const v = M.used.get(x + ',' + y); B[y * M.w + x] = v === 2 ? 1 : 0; } });
+  const B = new Uint8Array(M.w * M.h).fill(1), open = z => z < P.z, way = z => z.lane.includes(M.door[0]);   // 아직 안 연 구역도 문으로 가는 길은 지나갈 수 있음
+  M.zones.forEach((z, zi) => { for (let y = z.y; y < z.y + z.h; y++) for (let x = z.x; x < z.x + z.w; x++) { if (!open(zi)) { if (way(z) && z.lane.includes(x)) B[y * M.w + x] = 0; continue; } const v = M.used.get(x + ',' + y); B[y * M.w + x] = v === 2 ? 1 : 0; } });
   for (const s of M.sets) if (open(s.z) && P.f[s.slot] > 0) for (let d = 0; d < 3; d++) B[s.y * M.w + s.x + d] = 1;
   return B;
 }

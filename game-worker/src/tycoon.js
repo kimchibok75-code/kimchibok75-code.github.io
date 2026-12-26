@@ -3,7 +3,7 @@
 //   GET /api/tycoon        진행 + 꺼 둔 동안 정산
 //   POST /api/tycoon/act   {seq, ops: [[종류, …]…]} 최대 60개 — 같은 seq를 다시 보내면 두 번 처리하지 않음
 //   POST /api/tycoon/claim 쌓인 체력 음료 받기 (index.js GAME → tyClaim: 캐릭터 저장과 한 batch라 하나만 되는 일이 없음)
-import { TY_ADMIN, TY_POT_H, tyNew, tySettle, tyOp, tyStat, tyPotTick, tyPotRate } from '../../assets/js/game-tycoon-rules.js';
+import { TY_ADMIN, TY_POT_H, tyNew, tyFix, tySettle, tyOp, tyStat, tyPotTick, tyPotRate } from '../../assets/js/game-tycoon-rules.js';
 
 const fail = (status, msg) => { const e = new Error(msg); e.status = status; e.mkHttp = true; throw e; };
 const json = o => new Response(JSON.stringify(o), { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
@@ -21,8 +21,10 @@ export async function tyEnsure(env) {
 async function load(env, uid, now) {
   await tyEnsure(env);
   const r = await env.DB.prepare('SELECT data, ver FROM tycoon WHERE user_id = ?').bind(uid).first();
-  let P = null; try { P = r ? JSON.parse(r.data) : null; } catch {}
-  return { P: P || tyNew(now), ver: r ? r.ver : -1 };
+  if (!r) return { P: tyNew(now), ver: -1 };
+  let P = null; try { P = tyFix(JSON.parse(r.data), now); } catch {}
+  if (!P) fail(500, '카페 저장 기록을 읽지 못했어요. 김치복에게 알려 주세요');   // 새 게임으로 덮어쓰지 않음
+  return { P, ver: r.ver };
 }
 const saveQ = (env, uid, P, ver, t) => (ver < 0 ? env.DB.prepare('INSERT INTO tycoon (user_id, data, ver, at) VALUES (?, ?, 1, ?) ON CONFLICT(user_id) DO NOTHING').bind(uid, JSON.stringify(P), t)
   : env.DB.prepare('UPDATE tycoon SET data = ?, ver = ver + 1, at = ? WHERE user_id = ? AND ver = ?').bind(JSON.stringify(P), t, uid, ver));
@@ -42,9 +44,9 @@ export async function tyApi(p, m, req, env, user, url) {
     }
     if (m === 'POST' && p === '/api/tycoon/act') {
       const seq = Number(b.seq), ops = b.ops; if (!Number.isSafeInteger(seq) || seq < 1 || !Array.isArray(ops) || ops.length > 60) fail(400, '잘못된 요청이에요');
-      if (b.t0 !== P.t0 || b.st !== P.st || seq !== (P.seq || 0) + 1) { const off = tySettle(P, now); return out(env, P, now, { off, dup: 1 }); }   // 답을 못 받아 다시 보낸 것 · 다른 기기에서 앞서간 것: 처리하지 않고 지금 모습만
-      const off = tySettle(P, now); let bad = null, n = 0;
-      for (const op of ops) { bad = tyOp(P, op, now, tyStat(P).gpm / 60 * 2); if (bad) break; n++; }   // 화면이 서버보다 최대 2초 앞서 있을 수 있음
+      if (b.t0 !== P.t0 || b.st !== P.st || seq !== (P.seq || 0) + 1) { const off = tySettle(P, now); if (ver < 0 && !(await saveQ(env, user.id, P, ver, now).run()).meta.changes) continue; return out(env, P, now, { off, dup: 1 }); }   // 답을 못 받아 다시 보낸 것 · 다른 기기에서 앞서간 것: 처리하지 않고 지금 모습만
+      const off = tySettle(P, now), slack = { v: tyStat(P).gpm / 60 * 2 }; let bad = null, n = 0;
+      for (const op of ops) { bad = tyOp(P, op, now, slack); if (bad) break; n++; }   // 화면이 서버보다 최대 2초 앞서 있을 수 있음
       P.seq = seq;
       if ((await saveQ(env, user.id, P, ver, now).run()).meta.changes) return out(env, P, now, { off, n, ...(bad && { bad }) });
       continue;

@@ -12,9 +12,11 @@ const RF = [0, .75, .5, .4, .3, .25, .22, .2, .18, .16, .15];   // 과제 보상
 const nice2 = v => { const p = 10 ** Math.max(0, Math.floor(Math.log10(v)) - 1); return Math.max(1, +(Math.round(v / p) * p).toPrecision(2)); };
 const nice1 = v => { const p = 10 ** Math.floor(Math.log10(v)), m = v / p; return +((m < 1.25 ? 1 : m < 1.75 ? 1.5 : m < 2.5 ? 2 : m < 4 ? 3 : m < 7 ? 5 : 10) * p).toPrecision(2); };
 
+// 직접 하는 과제: 러시 · 팁 · 단골 (매장마다 절반 · 전부)
+const ACT = st => { const n = { R: [0, 2, 3, 5, 6, 8, 12, 16, 20, 25, 30][st], K: [0, 5, 15, 25, 40, 60, 80, 110, 150, 200, 250][st], V: [0, 1, 2, 3, 4, 5, 7, 9, 12, 15, 20][st] }, o = []; for (const k in n) { if (st > 3) o.push([k, 0, Math.ceil(n[k] / 3)]); o.push([k, 0, n[k]]); } return o; };
 function challenges(st) {   // 종류만 (보상 0, 매출 목표는 나중에)
   const D = TY_S[st], n = D.slots.length, N = D.chN, C = [], add = (...c) => { const s = c.join(); if (!C.some(x => x.join() === s)) C.push(c); };
-  if (st === 1) return [['i', 0, 1], ['L', 0, 3], ['c', 0, 10], ['H', 0, 1], ['r', 0, .12], ['A', 0, 1], ['H', 0, 2], ['L', 0, 10], ['c', 0, 100], ['r', 0, 1]];
+  if (st === 1) return [['i', 0, 1], ['L', 0, 3], ['H', 0, 1], ['K', 0, 5], ['A', 0, 1], ['V', 0, 1], ['H', 0, 2], ['R', 0, 2], ['L', 0, 10], ['c', 0, 80]];
   const maxH = Object.values(D.st).reduce((a, b) => a + b, 0), first = new Set(), gl = D.goal;
   add('L', gl, D.lv); add('c', 0, D.cus); add('r', 0, 1); add('H', 0, maxH);
   for (let z = 2; z <= D.z.length; z++) add('z', 0, z);
@@ -42,7 +44,7 @@ function pool(st, r, T) {
 }
 function pickCh(st, r, T) {
   const D = TY_S[st], N = D.chN, key = c => c.join(), P = pool(st, r, T), end = r.t, out = [], got = new Set(), take = c => { if (!c || got.has(key(c))) return; got.add(key(c)); out.push(c); };
-  const must = [['L', D.goal, D.lv], ['c', 0, D.cus], ['r', 0, nice2(r.rvAt(.92))], ['H', 0, 1], ['H', 0, Math.ceil(Object.values(D.st).reduce((a, b) => a + b, 0) / 2)], ['H', 0, Object.values(D.st).reduce((a, b) => a + b, 0)]]; for (let z = 2; z <= D.z.length; z++) must.push(['z', 0, z]);
+  const must = [['L', D.goal, D.lv], ['c', 0, D.cus], ['r', 0, nice2(r.rvAt(Math.min(.92, r.econT / T)))], ...ACT(st), ['H', 0, 1], ['H', 0, Math.ceil(Object.values(D.st).reduce((a, b) => a + b, 0) / 2)], ['H', 0, Object.values(D.st).reduce((a, b) => a + b, 0)]]; for (let z = 2; z <= D.z.length; z++) must.push(['z', 0, z]);
   must.forEach(c => { c.t = r.seen(c) ?? end; take(c); }); const seenK = new Set(); D.slots.forEach((s, i) => { if (!seenK.has(s.k)) { seenK.add(s.k); take(P.find(c => c[0] === 'i' && c[1] === i)); } });
   while (out.length < N) {   // 가장 비어 있는 시간대부터 채움
     const u = t => Math.pow(Math.max(0, t) / end, .5), ts = [0, ...out.map(c => u(c.t)), 1].sort((a, b) => a - b); let g = 0, at = 0; for (let i = 1; i < ts.length; i++) if (ts[i] - ts[i - 1] > g) { g = ts[i] - ts[i - 1]; at = (ts[i] + ts[i - 1]) / 2; }
@@ -63,17 +65,17 @@ function online(st, t) {
 }
 function play(st, tal, limit) {
   const D = TY_S[st], tab = R.tyTab(st), P = R.tyNew(0); P.tal = { ...tal }; P.clr = st - 1;
-  Object.assign(P, { st, g: TY_T[st].c0 * 1.5 * (1 + (tal.seed || 0)), f: D.slots.map(() => 0), h: {}, t: {}, ad: 0, z: 1, cu: 0, rv: 0, ch: tab.ch.map(() => 0), at: 0, t0: 0, sd: 12345 + st, cd: [], sp: 60e3, ru: 0, rn: 40e3, kt: 0, gl: { ...HEART } });
+  Object.assign(P, { st, g: TY_T[st].c0 * 1.5 * (1 + (tal.seed || 0)), f: D.slots.map(() => 0), h: {}, t: {}, ad: 0, z: 1, cu: 0, rv: 0, ch: tab.ch.map(() => 0), at: 0, t0: 0, sd: 12345 + st, cd: [], sp: 60e3, ru: 0, rn: 40e3, kt: 0, en: 75e3, rk: 0, n: { R: 0, K: 0, V: 0 }, gl: { ...HEART } });
   let t = 0, buys = 0, idle = 0, lastBuy = 0; const rvs = [], hist = [],  zat = [0], done = [], log = [], cusAt = [], T = TY_S[st].min * 60, go = s => { if (s <= 0) return; const c0 = P.cu; R.tySettle(P, (t + s) * 1000); if (!cusAt.length && P.cu >= D.cus) cusAt.push(t + s * (D.cus - c0) / (P.cu - c0)); t += s; rvs.push([t, P.rv, P.cu]); };
   const op = o => { const e = R.tyOp(P, o, t * 1000); if (e) throw new Error(st + ' ' + JSON.stringify(o) + ' ' + e); };
   while (t < limit) {
-    if (!hist.length || JSON.stringify([P.f, P.h, P.t, P.ad, P.z]) !== hist.at(-1).k) hist.push({ t, k: JSON.stringify([P.f, P.h, P.t, P.ad, P.z]), f: [...P.f], h: Object.values(P.h).reduce((a, b) => a + b, 0), tr: { ...P.t }, ad: P.ad, z: P.z });
+    if (!hist.length || JSON.stringify([P.f, P.h, P.t, P.ad, P.z, P.n]) !== hist.at(-1).k) hist.push({ n: { ...P.n }, t, k: JSON.stringify([P.f, P.h, P.t, P.ad, P.z, P.n]), buy: buys, f: [...P.f], h: Object.values(P.h).reduce((a, b) => a + b, 0), tr: { ...P.t }, ad: P.ad, z: P.z });
     let [on, till] = online(st, t);
     if (!on) { go(till - t); continue; }
     for (let i = 0; i < P.ch.length; i++) if (!P.ch[i] && R.tyCh(P, i).done) { done[i] = [t, R.tyStat(P).gpm / 60]; op(['c', i]); }
     if (P.ch.every(x => x)) break;
     if (t * 1000 >= P.sp) op(['v', Math.random() < .8 ? R.tyGuest(P).ans : (R.tyGuest(P).ans + 1) % 3]);
-    if (t * 1000 >= P.rn) op(['r']);
+    if (t * 1000 >= P.rn) op(['r']); if (t * 1000 >= P.en + 8e3) op(['e']);
     { const k = Math.floor(R.tyTips(P, t * 1000)); if (k >= 3) op(['k', k - 1]); }   // 팁은 일부만 주움
     while (R.tyPicks(P) > 0) { const W = { gold: 9, drink: 5, cook: 5, sweet: 5, bulk: 4, word: 4.5, photo: 3, goods: 3, night: st > 4 ? 4 : 0, hand: 2, rush: 2, quick: 2, tip: 2, pal: 1 }, O = R.tyOffer(P); op(['m', O.indexOf([...O].sort((a, b) => W[b] - W[a])[0])]); }
     const s = R.tyStat(P), gpm = Math.max(s.gpm, 1e-9), C = [], need = new Set();
@@ -97,8 +99,8 @@ function play(st, tal, limit) {
     if (b[3] <= 0) { op(b[1]); if (b[1][0] === 'z') zat.push(t); buys++; idle = Math.max(idle, (t - lastBuy) / T); lastBuy = t; go(st <= 3 ? 1.2 : .6); if (VERB && st < 3) log.push(`${t.toFixed(0)}s ${b[1].join(' ')}`); }
     else go(Math.max(.5, Math.min(b[3], till - t, Math.max(2, T * .002))));
   }
-  const seen = c => { const [k, a, b] = c; if (k === 'c' || k === 'r') return rvs.find(x => x[k === 'c' ? 2 : 1] >= b)?.[0] ?? null; return hist.find(h => (k === 'i' ? h.f[a] > 0 : k === 'L' ? h.f[a] >= b : k === 'A' ? h.f.every(l => l >= b) : k === 'H' ? h.h >= b : k === 't' ? (h.tr[a] || 0) >= b : k === 'd' ? h.ad >= b : h.z >= b))?.t ?? null; };
-  return { econT: hist.at(-1).t, seen, rvAt: f => rvs.find(x => x[0] >= T * f)?.[1] || P.rv, zat, t, P, done, buys, idle, cusT: cusAt[0] || t, log };
+  const seen = c => { const [k, a, b] = c; if (k === 'c' || k === 'r') return rvs.find(x => x[k === 'c' ? 2 : 1] >= b)?.[0] ?? null; return hist.find(h => (k === 'i' ? h.f[a] > 0 : k === 'L' ? h.f[a] >= b : k === 'A' ? h.f.every(l => l >= b) : k === 'H' ? h.h >= b : k === 't' ? (h.tr[a] || 0) >= b : k === 'd' ? h.ad >= b : 'RKV'.includes(k) ? h.n[k] >= b : h.z >= b))?.t ?? null; };
+  return { econT: lastBuy, seen, rvAt: f => rvs.find(x => x[0] >= T * f)?.[1] || P.rv, zat, t, P, done, buys, idle, cusT: cusAt[0] || t, log };
 }
 // 별 쓰는 순서: 값싼 것부터 골고루 (사업가 · 자동화 먼저)
 function spendStars(tal, star) {
@@ -115,10 +117,10 @@ for (let st = 1; st < TY_S.length; st++) {
     let RV = ch0.map(c => (c[0] === 'r' ? c[2] : 0)); X.ch.forEach((c, i) => { if (RV[i]) c[2] = 1; });
     let best = null;
     for (let it = 0; it < 34; it++) {
-      R.tyTabReset(); const r = play(st, tal, T * 4), err = Math.abs(Math.log(r.t / T)) + .4 * Math.abs(Math.log(r.cusT / (T * .93))) + .5 * Math.abs(Math.log(r.econT / (T * (st < 4 ? .85 : .95))));
+      R.tyTabReset(); const r = play(st, tal, T * 4), err = Math.abs(Math.log(r.t / T)) + .4 * Math.abs(Math.log(r.cusT / (T * .8))) + .5 * Math.abs(Math.log(r.econT / (T * (st < 4 ? .85 : .95))));
       if (st > 1 && (it === 8 || it === 14)) { X.ch = pickCh(st, r, T).map(c => [...c, 0]); RV = X.ch.map(() => 0); continue; }
       if (it > 15 && (!best || err < best.err)) best = { err, X: JSON.parse(JSON.stringify(X)) };
-      const q = .8 * (it < 20 ? 1 : .5); { const nz = D.z.length, last = T * [0, 0, .1, .12, .12, .12, .12, .15, .18, .2, .25][st]; for (let z = 1; z < nz; z++) { const want = nz < 3 ? 130 : 110 * Math.pow(last / 110, (z - 1) / (nz - 2)), got = r.zat[z] || T * 2; X.zc[z] = Math.max(z > 1 ? X.zc[z - 1] * 2.2 : c0 * 3, X.zc[z] * Math.pow(want / Math.max(20, got), q * .9)); } } if (st < 4) X.c1 = Math.max(c0 * 8, X.zc.at(-1) * 4, X.c1 * Math.pow(T * (st < 2 ? .65 : .85) / r.econT, q * 1.5)); else X.t1 = Math.min(T * 9, Math.max(1, X.t1 * Math.pow(T * .95 / r.econT, q * 1.2))); X.a1 *= Math.pow(r.cusT / (T * .93), q);
+      const q = .8 * (it < 20 ? 1 : .5); { const nz = D.z.length, last = T * [0, 0, .1, .12, .12, .12, .12, .15, .18, .2, .25][st]; for (let z = 1; z < nz; z++) { const want = nz < 3 ? 85 : 110 * Math.pow(last / 110, (z - 1) / (nz - 2)), got = r.zat[z] || T * 2; X.zc[z] = Math.max(z > 1 ? X.zc[z - 1] * 2.2 : c0 * 3, X.zc[z] * Math.pow(want / Math.max(20, got), q * .9)); } } if (st < 4) X.c1 = Math.max(c0 * 8, X.zc.at(-1) * 4, X.c1 * Math.pow(T * (st < 2 ? .6 : .75) / r.econT, q * 1.5)); else X.t1 = Math.min(T * 9, Math.max(1, X.t1 * Math.pow(T * .95 / r.econT, q * 1.2))); X.a1 *= Math.pow(r.cusT / (T * .8), q);
       // 보상 = 끝낸 때의 1초 매출 × (목표 시간 × RF ÷ 과제 수, 단 그때까지 걸린 시간의 30%까지), 매출 목표 = 그 비율만큼 진행했을 때
       if (it < 26) { const rs = T * RF[st] / D.chN; X.ch.forEach((c, i) => { const d = r.done[i] || [r.t, R.tyStat(r.P).gpm / 60], v = Math.max(d[1] * Math.max(12, Math.min(rs, d[0] * .3)), c0 * .5); c[3] = nice2(c[3] ? Math.sqrt(c[3] * v) : v); if (RV[i]) { const rv = r.rvAt(RV[i] * .92); c[2] = nice1(c[2] > 1 ? Math.sqrt(c[2] * rv) : rv); } }); }
     }
@@ -133,4 +135,5 @@ for (let st = 1; st < TY_S.length; st++) {
   star = spendStars(tal, star + D.star);
 }
 console.log('모두', f2(total), JSON.stringify(tal), '남은 별', star);
-if (!CHECK) fs.writeFileSync(new URL('../assets/js/game-tycoon-table.js', import.meta.url), `// ☕ 카페 타이쿤 비용 · 과제 표 — scripts/tycoon-balance.mjs가 만듦 (손으로 고치지 말 것)\n// c0 첫 비용 · c1 마지막 비용 · t0/t1 본전 시간(초) · a1 손님 최대(1분) · ch 과제 [종류, 대상, 목표, 보상 골드]\nexport const TY_T = [null,\n${TY_T.slice(1).map(x => '  ' + JSON.stringify(x)).join(',\n')},\n];\n`);
+const TV = [...JSON.stringify(TY_T)].reduce((a, c) => (Math.imul(a, 31) + c.charCodeAt(0)) >>> 0, 7).toString(36);
+if (!CHECK) fs.writeFileSync(new URL('../assets/js/game-tycoon-table.js', import.meta.url), `// ☕ 카페 타이쿤 비용 · 과제 표 — scripts/tycoon-balance.mjs가 만듦 (손으로 고치지 말 것)\n// c0 첫 비용 · c1 마지막 비용 · t0/t1 본전 시간(초) · a1 손님 최대(1분) · ch 과제 [종류, 대상, 목표, 보상 골드]\nexport const TY_TV = '${TV}';   // 표가 바뀌면 달라짐 (저장된 과제 맞추기)\nexport const TY_T = [null,\n${TY_T.slice(1).map(x => '  ' + JSON.stringify(x)).join(',\n')},\n];\n`);
