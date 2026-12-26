@@ -81,6 +81,8 @@ export class Town extends DurableObject {
   pub(a) { const privateArea = gatherAreaInRoom(a.room2); return { id: a.id, n: a.n, adm: a.adm, ...a.look, x: privateArea ? 0 : a.x, y: privateArea ? 0 : a.y, tx: privateArea ? 0 : a.tx, ty: privateArea ? 0 : a.ty, hunt: a.hunt, au: a.au || 0, sv: a.sv || 0, dn: a.dn || 0, sit: a.sit ?? -1, sp: a.sp ?? -1, room: a.room2 || 0 }; }
   send(ws, o) { try { ws.send(JSON.stringify(o)); } catch {} }
   all(o, except) { const s = JSON.stringify(o); for (const w of this.members(except)) try { w.send(s); } catch {} }
+  // 2026-12-26 다른 맵 · 사냥터에 있는 동안에는 움직임(mv)을 안 받음 → 돌아오면 같은 방 사람들의 지금 자리를 한 번 알려 줌 (안 그러면 옛 자리에 서 있고 낚싯줄이 길게 늘어짐)
+  sendPos(ws, a) { if (a.hunt || gatherAreaInRoom(a.room2)) return; const l = [...this.members(ws).map(w => this.info(w)), ...(this.bot ? [this.bot] : [])].filter(b => b.id !== a.id && !b.hunt && (b.room2 || 0) === (a.room2 || 0) && Number.isFinite(b.x) && Number.isFinite(b.y)).map(b => [b.id, Math.round(b.x), Math.round(b.y)]); if (l.length) this.send(ws, { t: 'pos', l }); }
   // 2026-11-20 움직임처럼 자주 오는 것은 같은 방(마을 0 · 치복동 -1 · 집)에 있고 사냥 중이 아닌 사람에게만
   room(o, except, r) { const s = JSON.stringify(o); for (const w of this.members(except)) { const b = this.info(w); if ((b.room2 || 0) !== (r || 0) || b.hunt) continue; try { w.send(s); } catch {} } }
 
@@ -168,12 +170,12 @@ export class Town extends DurableObject {
     // 집 안에 들어감 (r = 집 주인 id, 0 = 마을). 같은 방에 있는 사람끼리만 보임
     if (m.t === 'room') {
       if (!num(m.x, MW * T) || !num(m.y, MH * T)) return;
-      const r = Number.isInteger(m.r) && m.r >= -8 && m.r < 1e9 ? m.r : 0;   /* -3 = 감옥 (2026-11-26) · -4 = 사우나 (2026-11-28) */ Object.assign(a, { room2: r, sit: -1, sp: -1, x: m.x | 0, y: m.y | 0, tx: m.x | 0, ty: m.y | 0 }); this.save(ws, a); const privateArea = gatherAreaInRoom(r); return this.all({ t: 'room', id: a.id, r, x: privateArea ? 0 : a.x, y: privateArea ? 0 : a.y }, ws);
+      const r = Number.isInteger(m.r) && m.r >= -8 && m.r < 1e9 ? m.r : 0;   /* -3 = 감옥 (2026-11-26) · -4 = 사우나 (2026-11-28) */ Object.assign(a, { room2: r, sit: -1, sp: -1, x: m.x | 0, y: m.y | 0, tx: m.x | 0, ty: m.y | 0 }); this.save(ws, a); this.sendPos(ws, a); const privateArea = gatherAreaInRoom(r); return this.all({ t: 'room', id: a.id, r, x: privateArea ? 0 : a.x, y: privateArea ? 0 : a.y }, ws);
     }
     if (m.t === 'dance') { const v = m.on === 2 ? 2 : m.on ? 1 : 0; if (a.dn === v || t - (a.dnAt || 0) < 300) return; a.dn = v; a.dnAt = t; this.save(ws, a); return this.all({ t: 'dance', id: a.id, on: v }, ws); }   // 2026-11-21 춤 (1 춤 · 2 브레이크 댄스, 움직이면 화면이 끔)
     if (m.t === 'sv') { const v = m.on ? 1 : 0; if (a.sv === v) return; a.sv = v; this.save(ws, a); return this.all({ t: 'sv', id: a.id, on: v }, ws); }   // 2026-11-24 화면 보호기 중 → 다른 화면이 그 사람을 근처에서 돌아다니며 일하는 것처럼 그림 (보여 주기만)
     if (m.t === 'au') { const v = m.on ? 1 : 0; if (a.au === v) return; a.au = v; this.save(ws, a); return this.all({ t: 'au', id: a.id, on: v }, ws); }   // 2026-11-20 자동 생활 중 말풍선
-    if (m.t === 'hunt') { a.hunt = !!m.on; a.sit = -1; this.save(ws, a); return this.all({ t: 'hunt', id: a.id, on: a.hunt }, ws); }
+    if (m.t === 'hunt') { a.hunt = !!m.on; a.sit = -1; this.save(ws, a); this.sendPos(ws, a); return this.all({ t: 'hunt', id: a.id, on: a.hunt }, ws); }
     // 움직임 기록 (2026-11-18): p = [[보낸 쪽 시각 ms, x, y, 점프 높이, 건물 위 1/0], …] 최대 8개. 마지막 자리를 기억 (새로 들어온 사람용)
     if (m.t === 'mv') {
       if (!Array.isArray(m.p) || !m.p.length || m.p.length > 8) return;

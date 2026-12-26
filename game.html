@@ -212,7 +212,7 @@ body.hunting .gather-board { display: none !important; }
   .skx-st { flex-direction: row; height: clamp(150px, 25vh, 212px); } .skx-v { flex: 0 0 46%; } .skx-in { flex: 1; min-width: 0; border-top: 0; border-left: 1.5px solid var(--line); padding: 9px 10px; align-content: start; grid-template-rows: auto auto 1fr; gap: 4px; } .skx-in b.nm { font-size: 14.5px; } .skx-in .fx, .skx-in .hint { font-size: 12px; }
   .skx-ac { align-self: end; flex-wrap: wrap; } .skx-ac .btn { min-height: 40px; font-size: 13px; padding: 4px 8px; } .skx-ac .btn.main { flex: 1 1 100%; } .skx-vb { min-height: 30px; font-size: 11.5px; padding: 2px 8px; bottom: 6px; } .skx-vb i { display: none; } .skx-vb.fl { left: 6px; min-width: 34px; } .skx-vb.nh { right: 6px; }
   .bs.skx > .bs-tabs { display: flex !important; overflow-x: auto; scrollbar-width: none; } .bs.skx > .bs-tabs::-webkit-scrollbar { display: none; } .bs.skx > .bs-tabs button { flex: 0 0 auto; padding: 4px 12px; min-height: 40px; }
-  .bs.skx > .bs-body { margin-right: -9px; padding-right: 9px; }
+  .bs.skx > .bs-body { margin-right: -9px; padding-right: 3px; }
 }
 /* 2026-12-24 가방 → 스킨 탭의 내 캐릭터 (skb) */
 .skb { height: 100%; min-height: 0; display: grid; gap: 8px; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); } .skb > .skx-st { grid-area: auto; } .skb > .gb-wrap { height: auto !important; min-width: 0; } .skn-opt.tryon { border-color: #2f80ed !important; box-shadow: inset 0 0 0 2px #2f80ed; } .skn-opt.tryon.lock .skn-im { opacity: 1; filter: none; }
@@ -1115,6 +1115,24 @@ body.nrushing #chat, body.nrushing #feed { z-index: 9; } body.nrushing #feed li:
 .bs-row.cur { border-color: var(--bcl); background: var(--bcs); }
 /* 2026-11-20 도감 센터 정리: 가로로 넘치지 않게 (꼬리표 줄바꿈), 칭호 줄은 한 칸, 거르기는 작은 알약 버튼 */
 .bs .bs-card, .bs .bs-body { min-width: 0; }
+/* 2026-12-26 사용자: 도감 센터 = 탭을 바꿔도 창 크기 그대로, 효과는 묶음 표로 (dxf-) */
+.sheet:has(> .bs[data-b="dex"]) { width: min(860px, 100%) !important; height: min(820px, calc(100% - 20px)); max-height: none; overflow: hidden; display: flex; flex-direction: column; }
+.bs[data-b="dex"] { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.bs[data-b="dex"] > .bs-body { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-gutter: stable; align-content: start; grid-template-columns: minmax(0, 1fr); margin-right: -14px; padding: 0 5px 10px 0; }
+.bs[data-b="dex"] > .bs-help { flex: none; } .bs[data-b="dex"] > .bs-help > div { max-height: 30vh; overflow-y: auto; }
+.dxf { margin-top: 8px; background: #fff; border: 1.5px solid var(--line); border-radius: 12px; } .dxf.few { padding: 8px 12px; }
+.dxf summary, .dxf-st summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; font-weight: 800; font-size: calc(13.5px * var(--fs)); }
+.dxf summary::-webkit-details-marker, .dxf-st summary::-webkit-details-marker { display: none; } .dxf summary::after, .dxf-st summary::after { content: '▾'; margin-left: auto; color: var(--ink-soft); } .dxf[open] summary::after, .dxf-st[open] summary::after { transform: rotate(180deg); }
+.dxf summary em { font-style: normal; color: #2a7f3e; } .dxf-st summary { padding: 0 2px; min-height: 34px; color: var(--ink-soft); font-size: calc(12.5px * var(--fs)); } .dxf-st .dexms { margin-top: 2px; }
+.dxf-g { columns: 4 165px; column-gap: 20px; padding: 2px 12px 4px; } .dxf-g section { break-inside: avoid; padding-bottom: 9px; }
+.dxf h5 { margin: 0 0 3px; font-size: calc(12.5px * var(--fs)); font-weight: 800; color: var(--ink-soft); } .dxf ul { list-style: none; margin: 0; padding: 0; } .dxf.few ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 0 18px; }
+.dxf li { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; font-size: calc(12.5px * var(--fs)); line-height: 1.45; } .dxf li span { min-width: 0; } .dxf li b { color: #2a7f3e; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.dxf-no, .dxf-nx { margin: 7px 2px 0 !important; font-size: calc(12.5px * var(--fs)); color: var(--ink-soft); line-height: 1.45; } .dxf-nx b { color: #8a5a00; }
+.bd-sec { display: flex; align-items: center; gap: 6px; margin-top: 8px; color: var(--ink); } .bd-sec small { font-weight: 600; color: var(--ink-soft); } .bd-sec em { margin-left: auto; font-style: normal; font-size: calc(12.5px * var(--fs)); color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+@media (max-width: 760px) {
+  .sheet:has(> .bs[data-b="dex"]) { height: calc(100% - 12px); padding: 12px; } .bs[data-b="dex"] > .bs-body { margin-right: -9px; padding-right: 3px; }
+  .bs[data-b="dex"] .bs-tabs button { min-height: 38px; } .dxf-g { columns: 2; column-gap: 14px; padding: 2px 10px 2px; } .dxf.few ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; } .dxf li { font-size: calc(11.5px * var(--fs)); gap: 5px; }
+}
 .dxhero .dxfx { margin: 6px 0 0; font-size: calc(12.5px * var(--fs)); line-height: 1.45; color: #2a7f3e; background: #e3f4e6; border-radius: 10px; padding: 6px 9px; }
 .dxhero .dxfx b { color: var(--ink); margin-right: 4px; }
 .dxpills { display: flex; flex-wrap: wrap; gap: 5px; margin: 2px 0; }
@@ -26403,7 +26421,7 @@ async function farmHarvest0(i) {
   reopen?.(); return j;
 }
 function legendCropPop(g) {
-  sfx('levelup'); emote(me, '🎉'); sysMsg(`🌟 전설 작물! ${g.x.n} ${cropW(g.g)} (${g.p.toLocaleString()} 골드)`);
+  sfx('lgCrop'); emote(me, '🎉'); sysMsg(`🌟 전설 작물! ${g.x.n} ${cropW(g.g)} (${g.p.toLocaleString()} 골드)`);
   return toast(`🌟 전설 작물! ${g.x.i} ${g.x.n} ${cropW(g.g)} · ${goldTxt(g.p)}`);   // 2026-11-25 건의: 자동 생활 중엔 창을 안 띄움 (창이 열리면 자동 생활이 멈췄음)
   openModal(`<div class="legendpop"><p class="lp-k">🌟 전설 작물 🌟</p>${cropPic(g.x, 'big')}<h3>${esc(g.x.n)}</h3><p><b>${cropW(g.g)}</b> · ${goldTxt(g.p)}</p><p class="muted">🍀 ${esc(g.x.n)} 뱃지가 생겼어요</p><button class="btn main" data-close>멋져요!</button></div>`);
 }
@@ -27248,14 +27266,43 @@ async function goDex(tab) {
   if (RD) return toast('📖 레이드 · 빙고 중에는 도감 센터를 열 수 없어요');   // 2026-12-07 사용자: 묻지 말고 그 자리에서 바로 도감 센터 창 (레이드 · 빙고 등 RD 맵만 빼고)
   openBuilding(b);
 }
+// 2026-12-26 사용자: 도감 센터의 효과를 전투 · 사냥 보상 · 생활 · 제작으로 나눠 표로 (이름이 같은 효과는 더함). 휴대폰은 접은 채로 시작
+const DXF_G = [['⚔️ 전투', null], ['🪙 사냥 보상', ['goldP', 'expP', 'xpAll', 'lootP']],
+  ['🌱 생활', ['lxAll', 'lxFish', 'lxFarm', 'lucky', 'gather', 'fishP', 'fishC', 'fishZ', 'fishSpd', 'fishLg', 'farmP', 'farmC', 'growSpd', 'farmLg', 'woodSpd', 'mineSpd', 'nodeRare', 'cafeP', 'replant']], ['🛠️ 제작', ['furnSpd', 'accSpd', 'cookSpd']]];
+const DXF_ORD = ['atkP', 'bossP', 'crit', 'critD', 'hpP', 'defP', 'eva', 'spdP', ...DXF_G.flatMap(g => g[1] || [])], dxfOrd = k => { const i = DXF_ORD.indexOf(k); return i < 0 ? 99 : i; };
+const fxRows = fx => { const m = new Map(); for (const k of Object.keys(fx).filter(k => fx[k]).sort((a, b) => dxfOrd(a) - dxfOrd(b))) { const n = FX_N[k]?.[0] || OPTS[k]?.n || k, o = m.get(n) || { n, k, v: 0, u: FX_N[k]?.[1] ?? OPTS[k]?.u ?? '' }; o.v += fx[k]; m.set(n, o); } return [...m.values()]; };
+const fxChips = fx => { const L = Object.entries(fx || {}); return L.length ? L.map(([k, v]) => chip(fxText({ [k]: v }), 'up')).join('') : chip('효과 없음'); };
+function fxBox(title, fx) {
+  const L = fxRows(fx); if (!L.length) return `<p class="dxf-no">${title} · 아직 없어요</p>`;
+  const gs = DXF_G.map(([n, ks]) => [n, L.filter(o => (ks ? ks.includes(o.k) : !DXF_G.some(g => g[1]?.includes(o.k))))]).filter(g => g[1].length);
+  const li = o => `<li><span>${esc(o.n)}</span><b>+${fq(o.v)}${o.u}</b></li>`;
+  if (L.length <= 6) return `<div class="dxf few"><h5>${title}</h5><ul>${L.map(li).join('')}</ul></div>`;
+  return `<details class="dxf"${S.dxfo ?? innerWidth > 760 ? ' open' : ''}><summary>${title} <em>${L.length}가지</em></summary><div class="dxf-g">${gs.map(([n, l]) => `<section><h5>${n}</h5><ul>${l.map(li).join('')}</ul></section>`).join('')}</div></details>`;
+}
+// 2026-12-26 사용자: 뱃지 순서 = 몬스터는 사냥터 순서(마지막이 그 사냥터 보스) · 물고기는 등급 → 값 · 작물은 채소/과일/곡물마다 등급 → 값. [[소제목, 뱃지들]…]
+const BD_KIND = [['vegetable', '🥬 채소'], ['fruit', '🍎 과일'], ['grain', '🌾 곡물']];
+function badgeSecs(list, g) {
+  const by = new Map(list.map(x => [x.id, x])), pick = ids => ids.map(i => by.get(i)).filter(Boolean), of = n => list.filter(x => x.g === n), out = [];
+  const val = d => FG_KEYS.indexOf(d.grade) * 1e12 + (d.base || 0), sortBy = (l, f) => [...l].sort((a, b) => val(f(a)) - val(f(b)));
+  const all = g === '전체', put = (n, l) => { if (l.length) out.push([n, l]); };
+  for (const n of all ? BADGE_GROUPS : [g]) {
+    if (n === '몬스터') for (const f of FIELDS) put(`${f.i} ${f.n} <small>Lv.${f.min} ~ ${f.max}</small>`, pick([...f.mons, f.boss.k].map(k => 'm_' + k)));
+    else if (n === '보스') { if (!all) put('👑 보스', pick(FIELDS.map(f => 'm_' + f.boss.k))); }
+    else if (n.endsWith('물고기')) for (const gr of [...FG_KEYS]) put(`${n} · ${FG[gr].n}`, sortBy(of(n).filter(x => FISH_BY[x.fish].grade === gr), x => FISH_BY[x.fish]));
+    else if (n === '작물') for (const [k, nm] of BD_KIND) put(nm, sortBy(of(n).filter(x => (GLX.CROP_ING[x.crop] || 'vegetable') === k), x => CROP_BY[x.crop]));
+    else put(n, of(n));
+  }
+  return out;
+}
 // 물고기·스킨 도감 효과 칸 (5개마다)
 function dexHero(k) {
   const n = dexN(me, k), all = k === 'fish' ? FISH_LIST.length : k === 'crop' ? CROP_LIST.length : DEX_SKINS().length, st = Math.floor(n / DEX_STEP), L = DEX_FX[k], fx = {};
   L.slice(0, st).forEach(o => { for (const [a, v] of Object.entries(o)) fx[a] = +((fx[a] || 0) + v).toFixed(2); });
   const nx = st < L.length ? (st + 1) * DEX_STEP : 0;
   return `<div class="bs-card hero dexhero"><h4>${k === 'fish' ? '🐟 물고기 도감' : k === 'crop' ? '🌾 작물 도감' : '👕 스킨 도감'}<small>${n} / ${all}</small></h4>${thinBar(n / all)}
-    <div class="cs">${chip(`✨ 도감 효과: ${fxText(fx) || '아직 없어요'}`, st ? 'up' : '')}${nx ? chip(`다음 ${nx}개 (${nx - n}개 남음): ${fxText(L[st])}`, 'gold') : chip('🏆 도감 효과를 모두 받았어요', 'gold')}</div>
-    <div class="dexms">${L.map((o, i) => `<span class="c ${n >= (i + 1) * DEX_STEP ? 'up' : 'lk'}">${(i + 1) * DEX_STEP}개 · ${fxText(o)}</span>`).join('')}</div></div>`;
+    ${fxBox('✨ 도감 효과', fx)}
+    <p class="dxf-nx">${nx ? `<b>다음 ${nx}개</b> (${nx - n}개 남음) · ${fxText(L[st])}` : '🏆 도감 효과를 모두 받았어요'}</p>
+    <details class="dxf-st"><summary>단계별 효과 보기</summary><div class="dexms">${L.map((o, i) => `<span class="c ${n >= (i + 1) * DEX_STEP ? 'up' : 'lk'}">${(i + 1) * DEX_STEP}개 · ${fxText(o)}</span>`).join('')}</div></details></div>`;
 }
 function dexSheet(b, keep) {
   reopen = () => dexSheet(b, true);
@@ -27266,10 +27313,10 @@ function dexSheet(b, keep) {
     const list = TITLES_V().filter(x => (x.id !== 'chief' || own.has('chief')) && (DX.tg === '전체' || (DX.tg === '가진 것' ? own.has(x.id) : x.g === DX.tg)));
     const row = x => { const has = own.has(x.id), on = me.title === x.id, p = Math.min(x.v, titleProg(me, x));
       const hide = x.stack && !has, sn = x.stack && has ? ldStack(me, x) : 0;   // 2026-11-27 전설 요리: 못 먹어 본 건 ??? · 먹은 횟수 ×N
-      return `<li class="dxrow${on ? ' cur' : ''}${has ? '' : ' lock'}"><span class="dxi">${has ? '🏷️' : '🔒'}</span><div class="dxm"><b>${x.sp ? titleHtml(x.id) : `「${hide ? '???' : esc(x.n)}」`}${sn ? ` <span class="ld-x">×${sn}</span>` : ''}</b><small>${esc(x.d)}</small><div class="cs">${chip(hide ? '???' : (fxText(titleFxOf(me, x)) || '효과 없음') + (x.stack ? ` (한 번에 ${fxText(x.fx)})` : ''), 'up')}</div>${has ? '' : thinBar(p / x.v)}</div>
+      return `<li class="dxrow${on ? ' cur' : ''}${has ? '' : ' lock'}"><span class="dxi">${has ? '🏷️' : '🔒'}</span><div class="dxm"><b>${x.sp ? titleHtml(x.id) : `「${hide ? '???' : esc(x.n)}」`}${sn ? ` <span class="ld-x">×${sn}</span>` : ''}</b><small>${esc(x.d)}</small><div class="cs">${hide ? chip('???', 'up') : fxChips(titleFxOf(me, x)) + (x.stack ? chip(`한 번에 ${fxText(x.fx)}`) : '')}</div>${has ? '' : thinBar(p / x.v)}</div>
         <div class="dxa">${has ? (on ? chip('✓ 달고 있음', 'gold') : bbtn('t:' + x.id, '달기', '', { main: true })) : chip(`${fmtN(p)} / ${fmtN(x.v)}`)}</div></li>`; };
     tag = '칭호는 갖고만 있어도 효과 · 하나를 골라 이름 위에 달아요';
-    body = `<div class="bs-card hero dxhero"><h4>🏷️ 칭호<small>${own.size} / ${TITLES_V().length - (own.has('chief') ? 0 : 1)}</small></h4><div class="cs">${chip(`지금: 「${esc(titleName(me.title) || '새로 온')}」`, 'gold')}</div><p class="dxfx"><b>가진 칭호 효과</b> ${esc(fxText(fx) || '아직 없어요')}</p></div>
+    body = `<div class="bs-card hero dxhero"><h4>🏷️ 칭호<small>${own.size} / ${TITLES_V().length - (own.has('chief') ? 0 : 1)}</small></h4><div class="cs">${chip(`지금: 「${esc(titleName(me.title) || '새로 온')}」`, 'gold')}</div>${fxBox('✨ 가진 칭호 효과', fx)}</div>
       <div class="dxpills">${tabs.map(t => `<button type="button" data-x="tg:${esc(t)}" class="${DX.tg === t ? 'on' : ''}">${esc(t)}</button>`).join('')}</div><ul class="dexl">${list.map(row).join('') || '<li class="muted">해당하는 칭호가 없어요</li>'}</ul>`;
     help = '<p>칭호는 도전 과제를 이루면 생겨요. <b>갖고만 있어도</b> 효과가 있고, 하나를 골라 달면 마을에서 이름 위에 보여요.</p>';
   } else if (tab === 'badge') {
@@ -27279,7 +27326,7 @@ function dexSheet(b, keep) {
       return `<button type="button" class="bdcard${has ? '' : ' lock'}${on ? ' on' : ''}" data-x="${has ? 'b:' + x.id : 'bl:' + x.id}">${bdCv(x.id)}<b>${esc(x.n.replace(' 뱃지', ''))}</b><small>${on ? '달고 있음' : has ? '누르면 달기' : '🔒 ' + esc(x.d) + (x.mon ? ` (${fmtN(Math.min(x.need, cnt['mk_' + x.mon] || 0))}/${x.need})` : '')}</small></button>`; };
     tag = '뱃지는 이름 왼쪽에 달아요 (효과는 없어요)';
     body = `<div class="bs-card hero bdhero">${cur ? bdCv(cur, 'big') : '<span class="bdg big none">?</span>'}<div><h4>🍀 내 뱃지<small>${got} / ${vis.length}</small></h4><div class="cs">${chip(cur ? `지금: ${esc(badgeOf(cur)?.n || '')}` : '아직 안 달았어요', cur ? 'gold' : '')}</div>${cur ? bbtn('b:', '뱃지 떼기') : ''}</div></div>
-      <div class="dxpills">${gl.map(t => `<button type="button" data-x="bg:${esc(t)}" class="${DX.bg === t ? 'on' : ''}">${esc(t)}</button>`).join('')}</div><div class="bdgrid">${list.map(card).join('')}</div>`;
+      <div class="dxpills">${gl.map(t => `<button type="button" data-x="bg:${esc(t)}" class="${DX.bg === t ? 'on' : ''}">${esc(t)}</button>`).join('')}</div>${badgeSecs(list, DX.bg).map(([n, l]) => `<div class="bs-sec bd-sec">${n}<em>${l.filter(x => hasBadge(me, x.id)).length} / ${l.length}</em></div><div class="bdgrid">${l.map(card).join('')}</div>`).join('') || '<p class="muted">아직 찾은 뱃지가 없어요</p>'}`;
     help = '<p>🍀 새내기 뱃지는 누구나 가져요.</p><p>🐉 레드 드래곤 · 👹 오우거 뱃지: 그 보스의 레이드 스킨 6개(모자·눈·의상·검·활·지팡이)를 모두 모으면 생겨요.</p><p>👾 몬스터 뱃지: 사냥터 일반 몬스터는 100마리, 보스는 10번 잡으면 생겨요 (2026-11-21부터 센 수).</p><p>🐟 물고기 뱃지: 그 물고기를 한 번이라도 낚으면 생겨요 (모든 물고기).</p><p>🌾 작물 뱃지: 그 작물을 한 번이라도 수확하면 생겨요 (모든 작물).</p>';
     ready = paintBadges;
   } else if (tab === 'fish') {
@@ -27314,7 +27361,7 @@ function dexSheet(b, keep) {
     const meh = `<div class="fdex${L.ldm && Object.keys(L.ldm).length ? ' got' : ' unk'}" style="--gc:#9a8f7a">${ldImg(LD_MEH, 'fpic')}<b>${esc(LD_MEH.n)}</b><small>숨겨진 레시피가 아닌 조합</small><em>먹은 수 ${fmtN(ate('meh'))}</em></div>`;
     const fcell = F => { const n2 = cnt['fu_' + F.id] || 0, made = (cnt['cf_make_' + F.id.replace(/^food_/, 'food_')] || 0) + n2; return `<div class="fdex${n2 || made ? ' got' : ' unk'}" style="--gc:#3f9a2a">${crIcon(F.id, 'fpic')}<b>${esc(crName(F.id))}</b><small>${esc(foodTxt(F))}</small><em>먹은 수 ${fmtN(n2)}</em></div>`; };
     tag = '숨겨진 전설 레시피 · 일반 요리 발견 → 요리 제작 속도';
-    body = `<div class="bs-card hero dxhero"><h4>🍽️ 음식 도감<small>발견 ${foodDexN(me)} / ${foodDexMax()}</small></h4><p class="dxfx">🍳 요리 제작 속도 <b>+${foodDexSpd(me)}%</b> · ${FOOD_DEX.per}개 발견할 때마다 +${FOOD_DEX.spd}%${foodDexN(me) < foodDexMax() ? ` (다음 +${FOOD_DEX.spd}%까지 ${FOOD_DEX.per - foodDexN(me) % FOOD_DEX.per}개)` : ''} ${itip('숨겨진 전설 레시피를 처음 만들거나, 일반 요리를 처음 먹으면 발견이에요. 레스토랑 주문(요리 · 대용량 · 특수 미끼 · 전설 요리)이 빨라져요 (주문할 때 정해짐).')}</p></div>
+    body = `<div class="bs-card hero dxhero"><h4>🍽️ 음식 도감<small>발견 ${foodDexN(me)} / ${foodDexMax()}</small></h4>${thinBar(foodDexN(me) / foodDexMax())}${fxBox('✨ 도감 효과', { cookSpd: foodDexSpd(me) })}<p class="dxf-nx">${foodDexN(me) < foodDexMax() ? `<b>${FOOD_DEX.per - foodDexN(me) % FOOD_DEX.per}개 더 발견하면</b> 요리 제작 속도 +${FOOD_DEX.spd}%` : '🏆 도감 효과를 모두 받았어요'} ${itip('숨겨진 전설 레시피를 처음 만들거나, 일반 요리를 처음 먹으면 발견이에요. 레스토랑 주문(요리 · 대용량 · 특수 미끼 · 전설 요리)이 빨라져요 (주문할 때 정해짐).')}</p></div>
       <div class="bs-sec" style="color:#e0a020">🌟 숨겨진 전설 레시피 ${found.length} / ${LDISH.length}</div><div class="fdexg">${LDISH.map(lcell).join('')}</div>
       <div class="bs-sec">🍲 그 밖의 전설 요리</div><div class="fdexg">${meh}</div>
       <div class="bs-sec" style="color:#3f9a2a">🍳 일반 요리 ${FOOD_LIST.filter(F => !F.big && cnt['fu_' + F.id]).length} / ${FOOD_LIST.filter(F => !F.big).length}</div><div class="fdexg">${FOOD_LIST.filter(F => !F.big).map(fcell).join('')}</div>`;
@@ -27327,12 +27374,14 @@ function dexSheet(b, keep) {
     const trow = t => { const n = themeGot(me, t.id), all = themeKeys(t.id).length, ok = n >= all;
       return `<li class="bs-row thm${ok ? ' done' : ''}"><span class="bs-ri">${THEME_I[t.id] || '🎨'}</span><div><b class="t">${ok ? '✅ ' : ''}${esc(t.n)} <small class="muted">${esc(t.g)}</small></b><div class="cs">${chip(`${n} / ${all}`, ok ? 'up' : n ? 'gold' : 'lk')}${chip(fxText(t.fx), ok ? 'up' : 'lk')}</div>${ok ? '' : `<div class="cs dexsk">${themeKeys(t.id).map(k => chip((me.hats.includes(k) ? '' : '🔒 ') + esc(fkItem(k)?.n || k), me.hats.includes(k) ? 'up' : 'lk')).join('')}</div>`}</div></li>`; };
     const theme = `<div class="bs-card hero dexhero"><h4>🎨 테마 스킨<small>${tdone} / ${SKIN_THEMES.length} 테마</small></h4>${thinBar(tdone / SKIN_THEMES.length)}
-      <div class="cs">${chip(`✨ 테마 효과: ${fxText(tfx) || '아직 없어요'}`, tdone ? 'up' : '')}${chip('6부위(모자·눈·의상·검·활·지팡이)를 다 모으면')}</div></div>
+      ${fxBox('✨ 테마 효과', tfx)}<p class="dxf-nx">6부위(모자 · 눈 · 의상 · 검 · 활 · 지팡이)를 다 모으면 받아요</p></div>
       <ul class="bs-list thm-list">${SKIN_THEMES.map(trow).join('')}</ul>`;
     body = theme + dexHero('skin') + grp.map(([n, f]) => { const l = keys.filter(f); return `<div class="bs-sec">${n} ${l.filter(k => own.has(k)).length} / ${l.length}</div><div class="cs dexsk">${l.map(k => chip((own.has(k) ? '' : '🔒 ') + esc(fkItem(k)?.n || k), own.has(k) ? 'up' : 'lk')).join('')}</div>`; }).join('');
     help = '<p><b>테마 스킨</b>(레이드 · 왕 세트 · 빙고 마스터)은 한 테마 6부위를 다 모으면 그 테마 효과가 붙어요.</p><p><b>스킨샵 스킨</b>(낱개로 파는 것)은 <b>5개마다</b> 효과가 하나씩 쌓여요.</p><p>스킨 자체의 보유 효과와 따로 더해져요.</p>';
   }
-  bsOpen(b, { tag, tabs: DEX_TABS, tab, body, help, ready }, async x => {
+  /* 2026-12-26 사용자: 탭을 바꿔도 창 크기 그대로 (안에서만 스크롤). 같은 탭 · 같은 묶음이면 보던 자리 그대로 */
+  const vk = `${tab}|${tab === 'title' ? DX.tg : tab === 'badge' ? DX.bg : ''}`, sy = keep && DX.vk === vk ? document.querySelector('#modal .bs[data-b="dex"] .bs-body')?.scrollTop || 0 : 0; DX.vk = vk;
+  bsOpen(b, { tag, tabs: DEX_TABS, tab, body, help, ready: el => { ready?.(el); const bd = el.querySelector('.bs-body'); if (bd) bd.scrollTop = sy; const f = el.querySelector('details.dxf'); if (f) f.ontoggle = () => { S.dxfo = f.open; }; } }, async x => {
     if (x.startsWith('tg:')) { DX.tg = x.slice(3); return reopen(); }
     if (x.startsWith('bg:')) { DX.bg = x.slice(3); return reopen(); }
     if (x.startsWith('bl:')) return toast(`🔒 ${badgeOf(x.slice(3))?.d || ''}`);
@@ -27989,6 +28038,7 @@ function onNet(m) {
   else if (m.t === 'sp') { const p = personOf(m.id); if (p) p.sp = m.k; if (m.busy && RD?.sa && me.sp >= 0) { me.sp = -1; toast('이미 다른 사람이 쓰고 있어요'); } }   // 2026-11-28 사우나 의자 · 목침
   else if (m.t === 'sit') { const p = personOf(m.id); if (p) { if (m.b >= 0) sitDown(p, m.b); else standUp(p); } }
   else if (m.t === 'leave') people = people.filter(p => p.id !== m.id);
+  else if (m.t === 'pos') { for (const [id, x, y] of Array.isArray(m.l) ? m.l : []) { const p = personOf(id); if (p) netPut(p, x, y); } }   // 2026-12-26 다른 맵 · 사냥터에서 돌아왔을 때 사람들의 지금 자리
   else if (m.t === 'room') { const p = personOf(m.id); if (p) Object.assign(p, { room: m.r || 0, x: m.x, y: m.y, path: [], sit: -1, sp: -1, buf: null }); }
   else if (m.t === 'house' && m.h && Number.isInteger(m.h.id)) setHouses([...HOUSES.filter(h => h.id !== m.h.id), m.h]);
   else if (m.t === 'go') { const p = personOf(m.id); if (p) { standUp(p); netMove(p, m); } }
@@ -27997,7 +28047,7 @@ function onNet(m) {
   else if (m.t === 'dance') { const p = personOf(m.id); if (p) { p.dance = m.on ? performance.now() : 0; p.dk = m.on === 2 ? 'break' : ''; } }
   else if (m.t === 'hunt') { const p = personOf(m.id); if (p) { p.hunt = m.on; p.path = []; p.sit = -1; p.buf = null; } }
   else if (m.t === 'crop') { const p = personOf(m.id); if (p && !S.blocked.has(p.id)) { p.fz = null; p.brag = { crop: { id: m.cid, i: m.i, n: m.n, grade: m.grade, g: m.g }, big: m.big, t0: performance.now() }; } }
-  else if (m.t === 'fish') { const p = personOf(m.id); if (p && !S.blocked.has(p.id)) { if (m.s === 1) rodOut(p, m.bx, m.by, m.r); else if (m.s === 2) { rodEnd(p, { id: m.fid, i: m.i, n: m.n, grade: m.g, len: m.len }, m.big); if (m.sh) SH_GONE.add(m.sh); } else if (m.s === 3) rodEnd(p, null); else if (m.s === 4) bragFish(p, { id: m.fid, i: m.i, n: m.n, grade: m.g, len: m.len }, m.big); else p.fz = null; } }
+  else if (m.t === 'fish') { const p = personOf(m.id); if (p && !S.blocked.has(p.id)) { if (m.s === 1) { rodNear(p, m.bx, m.by); rodOut(p, m.bx, m.by, m.r); } else if (m.s === 2) { rodEnd(p, { id: m.fid, i: m.i, n: m.n, grade: m.g, len: m.len }, m.big); if (m.sh) SH_GONE.add(m.sh); } else if (m.s === 3) rodEnd(p, null); else if (m.s === 4) bragFish(p, { id: m.fid, i: m.i, n: m.n, grade: m.g, len: m.len }, m.big); else p.fz = null; } }
   else if (m.t === 'emo') { const p = personOf(m.id); if (p && !S.blocked.has(p.id)) emote(p, m.e); const o = RD?.ps?.get(m.id); if (o && !S.blocked.has(m.id)) emote(o, m.e); }   // 2026-11-21 레이드 안 사람에게도
   else if (m.t === 'nick') { const p = personOf(m.id); if (p) p.name = m.n; if (m.id === me.uid) { me.name = m.n; syncMe(); } }
   else if (m.t === 'mv') { const p = personOf(m.id); if (p && Array.isArray(m.p)) netRecv(p, m.p); }
@@ -28584,6 +28634,19 @@ const bragText = (f, big) => `${f.i} ${fmtCm(f.len)}짜리 ${f.n}${f.grade && f.
 const fishBagL = () => LIFE()?.fbag || [];
 const autoFishStop = () => { F.auto = false; };   // 자동 낚시는 2026-11-18에 없앰 (부르는 곳 호환용)
 // 낚시하는 모습: c.fz = { bx, by(찌 자리), r(낚싯대 단계), t0, ph: wait 기다림 · bite 입질 · got 낚음 · miss 놓침, at, fish, until }
+// 2026-12-26 사용자 제보: 다른 맵에 있다가 마을에 오면 낚싯줄이 맵을 가로질러 길게 늘어짐 = 없는 동안 움직임을 못 받아 사람은 옛 자리, 찌만 진짜 자리
+//   netPut: 알려 준 자리로 바로 옮김 · rodNear: 찌가 ROD_MAX보다 멀면 그 사람을 찌 근처 물가로
+const ROD_MAX = 8 * T;
+function netPut(p, x, y) {
+  if (p.sv) p.svA = { x, y };
+  const z = p.buf?.at(-1); if (Math.hypot((z ? z[1] : p.x) - x, (z ? z[2] : p.y) - y) < T * 2) return;   // 이미 그 근처 (움직임 기록 재생 중이면 그대로)
+  Object.assign(p, { x, y, path: [], then: null, net: null, buf: null, glide: false, moving: false });
+  if (p.fz) { if (Math.hypot(p.fz.bx - x, p.fz.by - y) > ROD_MAX) p.fz = null; else Object.assign(p.fz, { ox: x, oy: y }); }
+}
+function rodNear(p, bx, by) {
+  if (p.room) return; const z = p.buf?.at(-1); if (Math.hypot((z ? z[1] : p.x) - bx, (z ? z[2] : p.y) - by) <= ROD_MAX) return;
+  const s = shoreNear(bx, by); if (s) netPut(p, (s.x + .5) * T, (s.y + .5) * T);
+}
 function rodOut(c, bx, by, r = 0) { const t = performance.now(); c.brag = null; c.fz = { bx, by, r, t0: t, ph: 'wait', until: t + 15e3, ox: c.x, oy: c.y, rm: c.room || 0 }; c.dir = bx < c.x ? -1 : 1; }
 function rodEnd(c, fish, big) {
   const t = performance.now(); if (!c.fz) rodOut(c, c.x + (c.dir || 1) * 40, c.y + 14);
@@ -28684,7 +28747,7 @@ function fishShow(j, here) {
 }
 // 전설 물고기: 크게 축하
 function legendPop(f) {
-  sfx('levelup'); emote(me, '🎉'); sysMsg(`🌟 전설 물고기! ${f.n} ${fmtCm(f.len)} (${f.price.toLocaleString()} 골드)`);
+  sfx('lgFish'); emote(me, '🎉'); sysMsg(`🌟 전설 물고기! ${f.n} ${fmtCm(f.len)} (${f.price.toLocaleString()} 골드)`);
   return toast(`🌟 전설 물고기! ${f.i || '🐟'} ${f.n} ${fmtCm(f.len)} · ${goldTxt(f.price)}`);   // 2026-11-25 건의: 자동 생활 중엔 창을 안 띄움
   const t = TITLES.find(x => x.id === 'lf_' + f.id);
   openModal(`<div class="legendpop"><p class="lp-k">🌟 전설 물고기 🌟</p>${fishPic(f, 'big')}<h3>${esc(f.n)}</h3><p><b>${fmtCm(f.len)}</b> · ${goldTxt(f.price)}</p>${t ? `<p class="muted">🏅 전용 칭호 「${esc(t.n)}」</p>` : ''}<button class="btn main" data-close>멋져요!</button></div>`);
@@ -28693,7 +28756,7 @@ function legendPop(f) {
 const ROD_C = ['#8a5a32', '#c9b25e', '#7d6a4f', '#8e9aa8', '#3a3f47', '#b8c4cf', '#d7dde4', '#c98a2b', '#e8b53a', '#c0392b'];
 function drawRods(chars, now) {
   for (const c of chars) {
-    const z = c.fz; if (!z) continue;
+    const z = c.fz; if (!z || Math.hypot(z.bx - c.x, z.by - c.y) > ROD_MAX * 1.5) continue;   // 2026-12-26 안전장치: 너무 긴 줄은 안 그림
     const rid = lskId(c, 'rod'), rb = rid && LSK_BOX[rid]?.rod, rim = lskArt(rid, 'rod'), RL = rim && rb ? LSK_ROD : 1;   // 2026-11-25 낚싯대 스킨은 더 길게 (줄도 그 끝에서)
     const d = c.dir < 0 ? -1 : 1, up = 0, hx = c.x + d * 17, hy = c.y - 6 - up, tx = hx + d * 19 * RL, ty = hy - 44 * RL, t = (now - z.t0) / 1000;   // up: 낚시 의자에 앉으면 손이 위로
     ctx.lineCap = 'round';
