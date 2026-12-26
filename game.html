@@ -14942,7 +14942,7 @@ function raidJobCast(s, p, D, D0) {
   } });
 }
 function raidSkill({ s, p }, D, D0) {
-  RD.cd[s.id] = p.cd; RD.skT = .7; sfx('skill');
+  RD.cd[s.id] = p.cd; RD.skT = .7; if (!STRJ(me)) sfx('skill');
   const TJ = jobTint(), col = s.st ? '#ffb15a' : s.ym ? '#d2404c' : TJ === 'lite' ? '#ffe9a0' : TJ === 'purple' ? '#d2b4ff' : TJ === 'green' ? '#b8e88a' : TJ === 'sky' ? '#6cc6ff' : SK_COL[s.cls] || '#ffcf5a'; vfxTint(TJ);   // 2026-11-23 팔라딘: 레이드에서도 빛노란 이펙트
   if (s.job) return raidJobCast(s, p, D, D0);
   raidFloat(me.x, me.y - 86, `${s.i} ${s.n}!`, col, 17); RD.fx.push({ k: 'ring', x: me.x, y: me.y - 20, c: col, r: 44, t: 0, life: .45 }); me.swing = .22;
@@ -16084,7 +16084,7 @@ function skPick(D, tg, okOf, first) {
   return best ? [best, bt] : null;
 }
 function castSkill({ s, p }, tg, D) {
-  sfx('skill');
+  if (!STRJ(me)) sfx('skill');   // 2026-12-27 사용자: 스트랭스는 마법 같은 소리 안 나게
   HT.cd[s.id] = p.cd;
   const TJ = jobTint(), col = s.st ? '#ffb15a' : s.ym ? '#d2404c' : TJ === 'lite' ? '#ffe9a0' : TJ === 'purple' ? '#d2b4ff' : TJ === 'green' ? '#b8e88a' : TJ === 'sky' ? '#6cc6ff' : SK_COL[s.cls], cy = y => y - 22; vfxTint(TJ);   // 2026-11-23 팔라딘: 모든 스킬 이펙트 빛노란색
   if (s.job) return jobCast(s, p, D);   // 2026-11-23 전직 스킬 (절제된 연출, 아래)
@@ -16337,7 +16337,7 @@ function jobCast(s, p, D) {
   else if (s.k === 'storm') {   // 전 맵 광역 공격: 총피해를 먼저 정하고(치명타는 기대값) 타수로 똑같이 나눔 → 직업마다 타수가 달라도 총피해 같음
     const n = Math.max(1, p.n), bt = HT.bt > 0, aw = HT.aw > 0, step = p.dur / n;
     const base = D.hit * p.m * critExp(D, (bt ? HT.bcrit : 0) + (aw ? JOB_AW.crit : 0)) * (1 + ((bt ? HT.batk : 0) + (aw ? JOB_AW.atk : 0)) / 100) * jobSkMul(p, D);
-    if (p.smash) { for (let i = 0; i < n; i++) HT.q.push({ t: i * step, f: () => { if (!HT) return; slamStart(me.x, me.y + 6, me.dir || 1, { H: slamHi(), dim: i === 0 || i === n - 1 ? 1 : .3 }); HT.q.push({ t: SL.go, f: () => { fxShake(4); sfx('stJump'); } }, { t: SL.glint - .03, f: () => sfx('stGlint') }); } }); }   // 2026-12-14 스트랭스 낙하 강타: 1.5초마다 (.75초에 착지 = 타격) · 2026-12-27 새 연출 (화면이 어두워지는 건 처음 · 마지막만 진하게)
+    if (p.smash) { for (let i = 0; i < n; i++) HT.q.push({ t: i * step, f: () => { if (!HT) return; slamStart(me.x, me.y + 6, me.dir || 1, { H: slamHi(), dim: i === 0 || i === n - 1 ? 1 : .3 }); HT.q.push({ t: SL.go, f: () => { fxShake(4); sfx('stJump'); } }, { t: SL.glint - .05, f: () => sfx('stSwing') }); } }); }   // 2026-12-14 스트랭스 낙하 강타: 1.5초마다 (.75초에 착지 = 타격) · 2026-12-27 새 연출 (화면이 어두워지는 건 처음 · 마지막만 진하게)
     else if (p.verdict) { ymVerdictCast(me.x, me.y); fxShake(9); sfx('jJudge'); }   // 2026-12-14 염라 생사판결: 생사부를 펼침
     else if (p.judge) { jfxJudgeCast(me.x, me.y); fxShake(9); sfx('jJudge'); }   // 2026-11-23 팔라딘 심판의 빛: 하늘에 거대한 문양
     else if (p.curse) { jfxCurseCast(me.x, me.y); HT.curse = curseMake(HT.gd ? GDW() : HW * T, HT.gd ? GDH() : HH * T, p.dur + .6);   /* 던전은 던전 크기로 */ fxShake(10); sfx('jCurse'); }
