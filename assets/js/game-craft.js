@@ -35,6 +35,8 @@ if (ECON_V2) for (const r of RECIPES) if (ALT_FIX[r.id]) Object.assign(r, ALT_FI
 // 2026-12-08 사용자: 일반 판자 · 일반 주괴(구리 · 철광석) · 벽돌 가공 속도 1.5배 (시간 ÷1.5 → 직접 주문 · 알바 모두)
 export const FAST2 = new Set(['make_plank', 'make_ingot', 'make_ingot_iron', 'make_brick']);
 for (const r of RECIPES) if (FAST2.has(r.id)) r.sec = r.sec / 1.5;
+// 2026-12-26 사용자: 수액도 공방 가공으로 (목재를 많이 써서). 목재 100 → 수액 1: 나무를 베면 수액 1개에 목재 약 76개가 같이 나옴 (운영 누적) → 그보다 비싸게, 수액 값(800)은 그대로
+RECIPES.splice(RECIPES.findIndex(r => r.id === 'make_plank') + 1, 0, { ...RECIPES.find(r => r.id === 'make_plank'), id: 'make_sap', n: '수액 짜기', in: { wood: 100 }, fee: 20, sec: 10, out: 'sap', qty: 1 });
 export const UPG_IDS = new Set(UPG.map(u => u[0]));
 for (const [id, base, inn, fee] of UPG) { const B = RECIPES.find(r => r.id === base); if (!B) continue; const from = Object.keys(inn)[0];
   RECIPES.push({ ...B, id, in: inn, fee, sec: 20, n: `${MAT_BY[B.out]?.n || B.out} (${MAT_BY[from]?.n || from}로 승급)`, up: 1, hunt: false }); }

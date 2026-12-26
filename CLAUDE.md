@@ -7,6 +7,7 @@
 > **2026-12-26 건의 반영 묶음 (커밋만, 아직 안 올림. 게임 서버 + 사이트 같이, 다음 소식 #139에 더하기)**: ⚠️ **올리는 순서 = D1 migration 0053_rank_at → 예전 기록 채우기 bk.sql(운영 자료라 저장소에 없음, 클로드 업데이트 세션 scratchpad, chronicle로 다시 만들 수 있음) → 게임 서버 → 사이트** (0053 없이 서버를 올리면 낚시 · 농사 저장이 실패함)
 > - 🏆 모든 랭킹 = 값이 같으면 먼저 도달한 사람이 위 (`RKT` · `rankTick` → life.rkt, 낚시 · 농사 표 price_at · len_at · w_at · count_at, 생활 700은 마지막 분야 t100, 서바이버즈 b.at)
 > - 🌱 채소 · 과일 · 곡물 씨앗 `lure_seed_veg/fruit/grain` (LURES k 'seed', 한 종류만 켜짐, 비료와 같이 쓸 수 있음, 한 칸에 1개, 등급 확률 그대로 = `cropPool` mod.kind, 레스토랑에서 그 작물 20 + 식물 섬유 1 + 10만 골드 → 20개). 그림 = 사용자 판 → `scripts/img-export/seed-art.py`. CROP_ING은 game-crop.js로 옮김
+> - 🍯 공방 가공 '수액 짜기' `make_sap` = 목재 100 → 수액 1 (20골드 · 10초, 알바도 됨. 나무를 베면 수액 1개에 목재 약 76개가 같이 나와서 그보다 비싸게, 수액 기준 값 800은 그대로)
 > - 버프 칩 접기 `#buffFold` (‹ ›, cbt-bufffold) · 작은 숲 · 바위 골짜기에서 캐러 가다 출구로 나가지던 것 (`me.gaWalk`, 출구 칸에 안 섬) · 전리품 던전 결과 총 개수 (`ldGotSec`) · 전설 요리 옵션에 한계점/최대치 (`gmMark`)
 > - 🎒 생활 가방: 누른 칸 바로 아래에 펼침 (스크롤바가 생기며 칸 수가 바뀌던 것 → `.lb3-grid` row dense), 맨 아래 칸은 저절로 내려감, 요리 효과 `foodFxL` · 세공소 '내 장신구' 탭 없앰 → 장신구는 가방에서만 (`accSheet` = openBag('gear', 'acc'))
 >
