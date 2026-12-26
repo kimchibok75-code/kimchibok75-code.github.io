@@ -77,7 +77,20 @@ const clink = (r, at = 0) => { tone({ type: 'square', f: 2300 * r, f2: 1900 * r,
 const howl = (f, at = 0, v = 1) => { tone({ type: 'sine', f: f * .8, f2: f * 1.25, t: .45, v: .13 * v, a: .2, at }); tone({ type: 'sine', f: f * 1.25, f2: f * .95, t: .8, v: .12 * v, a: .05, at: at + .42 }); tone({ type: 'triangle', f: f * 2.5, f2: f * 1.9, t: .8, v: .02 * v, at: at + .42 }); noise({ ft: 'bandpass', f: f * 2, q: 3, t: 1.1, v: .05 * v, a: .3, at }); };
 
 // ───── 효과음 목록 ─────  r = 높낮이를 살짝 흔드는 값 (같은 소리가 똑같이 안 들리게)
+// 녹음한 효과음 (2026-12-27, 스트랭스): assets/audio/sfx/st-*.mp3 = Freesound의 CC0 녹음 + 코드로 만든 바위 소리를 섞은 것. 그 직업으로 사냥터 · 레이드에 들어갈 때만 받음 (sfxWarm), 아직 못 받았으면 예전 소리
+const SMP = {}, SMV = { qup: .45, qhit: .32, qpop: .3, qdrop: .3, jump: .36, glint: .5, land: .28, throw: .42, thit: .32, catch: .32 }, SMO = { qup: 'warp', qhit: 'boom', qpop: 'hit', qdrop: 'hit', jump: 'warp', land: 'boom', throw: 'crit', thit: 'boom', catch: 'hit' };
+export function sfxWarm() {
+  if (!A || SND.sfx <= 0) return; const v = new URL(import.meta.url).search;
+  for (const k in SMV) if (!SMP[k]) { SMP[k] = 1; fetch(`assets/audio/sfx/st-${k}.mp3${v}`).then(r => (r.ok ? r.arrayBuffer() : Promise.reject())).then(b => new Promise((ok, no) => { const p = A.decodeAudioData(b, ok, no); if (p && p.then) p.then(ok, no); })).then(b => { SMP[k] = b; }).catch(() => { SMP[k] = 0; }); }
+}
+function smp(k, r, v = 1) {
+  const b = SMP[k]; if (!b || b === 1) { if (!b) sfxWarm(); return SMO[k] && FX[SMO[k]](r); }
+  const s = A.createBufferSource(), g = A.createGain(); s.buffer = b; s.playbackRate.value = 1 + (r - 1) * .6; g.gain.value = SMV[k] * v; s.connect(g); g.connect(sfxBus); s.start();
+}
 const FX = {
+  stQup: (r, v) => smp('qup', r, v), stQhit: (r, v) => smp('qhit', r, v), stQpop: (r, v) => smp('qpop', r, v), stQdrop: (r, v) => smp('qdrop', r, v),   // 대지 진동
+  stJump: (r, v) => smp('jump', r, v), stGlint: (r, v) => smp('glint', r, v), stLand: (r, v) => smp('land', r, v),   // 낙하 강타
+  stThrow: (r, v) => smp('throw', r, v), stThit: (r, v) => smp('thit', r, v), stCatch: (r, v) => smp('catch', 1, v),   // 지팡이 투척
   click: r => tone({ type: 'triangle', f: 720 * r, f2: 540 * r, t: .05, v: .16 }),
   open: r => { tone({ f: 520 * r, t: .07, v: .14 }); tone({ f: 780 * r, t: .1, v: .14, at: .05 }); },
   close: r => { tone({ f: 700 * r, t: .06, v: .12 }); tone({ f: 470 * r, t: .09, v: .12, at: .04 }); },

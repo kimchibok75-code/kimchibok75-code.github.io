@@ -5447,7 +5447,7 @@ import { RAID_MULTI, RAID_MULTI_N, RAID_MULTI_GAP, RAID_STILL, RD_HEAT, LOOTDG, 
   T, MW, MH, START, STAGES, maxSt, gachaOddsOf, ITEM_NAMES, makeItem, OPTS, OPT_N, W_OPTS, A_OPTS, optText, FISH_SHOP, FISHING, fishOdds, fishHit, fishCasts, isBigFish, DEX_STEP, DEX_FX, DEX_SKINS, dexN, dexSkinGot, SKIN_THEMES, themeKeys, themeGot, themeDone, BADGES, BADGE_GROUPS, badgeOf, hasBadge, FISH_RIVER, FISH_SEA, FISH_LIST, FISH_BY, fishByName, FG_KEYS, RODS, BAITS, FISH_BAG, FISH_STORE, CROP_STORE, CROP_LIST, CROP_BY, HOES, FERTS, FARM, farmPlots, cropPool, cropOdds, hoeLegend, cropW, plotStage, isBigCrop, GATHER, RES, WORK, workSettle, WORK_PRO, workOne, workRate, HOUSE, costText, WISH, WISH_TABLE, wishTable, WISH_K, WISH_N, WISH_PICK, WISH_BLESS, WISH_BUFF_MIN, wishOdds, setWishTop, wishBuff, HUNT_TIX, BUFFS, progressRewardGold,
   TITLES, TITLE_GROUPS, gearLvNeed, titleOf, titleName, titleProg, titleFx, titleFxOf, ldStack, skinFx, fxText, FX_N,
   dayKey, dailyTasks, dailyNoEnh, dailyProg, DAILY_N, DAILY_NEED, STAMP_GOAL, missionRew, WEEK_TITLE_AT, eventNow, nextEvent, EVENTS, LIVE_FX, FAKE_LIVE, fakeLive, liveGift, VILLAGE, VILLAGE_SCORE, worldFx, NPC_MAX, npcBlk, npcLeft, npcList, npcProg, npcActive, npcExp, npcRew, potPick, OFFLINE_LIFE, WEAR, WEAR_DAY, wearTxt, accWorn, foodSoon } from './assets/js/game-rules.js?v=__BUILD__';
-import { sfx, bgm, bgmWarm, SND, sndSave, sndUnlock, sndMix, SFXG } from './assets/js/game-sound.js?v=__BUILD__';
+import { sfx, bgm, bgmWarm, SND, sndSave, sndUnlock, sndMix, SFXG, sfxWarm } from './assets/js/game-sound.js?v=__BUILD__';
 import { TICKETS, tkQty, LSK_POOL, LSK_GRADE, LSK_MISSION, LM_NAME, lskMissionList, LSK_SRC, LSK_RARITY, lskShard, lskAchList, LIFE_ON, LIFE_SK, LIFE_GATHER, CRAFT_SK, GATHER_DAILY_MS, GA_BONUS, toolMatTxt, toolMats, toolsOf, LIFE_INFO, LIFE_SUM_MAX, LIFE_BUCKET, lifeState, LIFE2, MATS, MAT_BY, matQty, TOOLS, TOOL_KIND, toolTier, toolOf, toolNext, gatherSec, gatherAreaBonusText, nodeKind, nodeOdds, gatherWind, NODE_NAME, NODE_KINDS, toolLocked, LSK_PARTS, LSKINS, LSK_FX, lskOwn, lskOn, lskFx, DROPS, PEARL, gatherAreaReq, proOk, proTxt, PRO_GATE } from './assets/js/game-life.js?v=__BUILD__';
 import { LSK_BOX } from './assets/js/game-life-art.js?v=__BUILD__';
 import { SWAP, swapN, ACC_TIER, ACC_TIER_MUL, ACC_FOCUS_W, ALBA, albaOk, albaRun, albaUnit, albaMore, PREP_ALBA, prepAlbaList } from './assets/js/game-craft.js?v=__BUILD__';
@@ -5469,7 +5469,7 @@ import { MW_PARTS, MW_KEY, MW_SKIN, MW_OPT, MW_OPT_KEYS, mwLines, mwTier, mwVal,
 import { STR_SK, YM_SK } from './assets/js/game-rules.js?v=__BUILD__';   // 2026-12-14 스트랭스 기본 스킬 이름
 import { JOB_SK_KILLS, PULL_NS, RAID_GOLD, NPC_N, setJobSale, jobSaleOn, JOB_SALE, wishCd, wishReadyAt, WOLF_PET, wolfPick, wolfPetOf, SKIN_PRESET, JOB_KING, kwNeedAsk, JOB_OPEN, JOBS, JOB_REQ, JOB_SK, JOB_SKD, jobSkEff, jobSkDef, JOB_AW, jobCost, jobPickCost, jobHad, jobOf, jobOfCls, jobKills, jobSkN, jobSkHas, jobSkReq, jobSkOk, jobReady, gdgDerive } from './assets/js/game-rules.js?v=__BUILD__';   // 2026-11-23 전직 · 황금 던전 버프 빼기
 import { jfxSoftHit, jfxBarrUpdate, jfxBarrStop, jfxBarr, jfxBarrPulse, jfxBarrEnd, jfxLureCast, jfxLureEnd, jfxLure, jfxStreak, jfxBarrCast, jfxGhostStep, jfxPet, SUMMON_SLOTS, JOB_COL, jfxLoad, jfxArt, jfxEmb, jfxLevel, jfxOn, jfxAggro, jfxStormCast, jfxStormHit, jfxAwake, jfxAura, jfxPull, jfxDrawGround, jfxDraw, jfxClear, jfxSanctCast, jfxSanct, jfxSanctEnd, jfxDrag, jfxJudgeCast, jfxJudgeHit, jfxLightSlash, SANCT_R, jfxGraspCast, jfxGrasp, jfxGraspEnd, jfxCurseCast, jfxCurse, jfxCurseHit, jfxHerdCast, jfxHerd, jfxHerdEnd, jfxGustStart, jfxGustTick, jfxGustDraw, jfxWildHit, jfxRide, RIDE_UP } from './assets/js/game-jobfx.js?v=__BUILD__';   // 2026-11-23 전직 스킬 연출 · 소환수 이미지 슬롯
-import { slamStart, slamDrop, slamLand, slamTick, slamHit, slamDelay, slamFlinch, slamPaint, slamNow, slamAir, slamLift, slamOn, slamLevel, slamClear, slamWarm, SL, QK, TH, quakeStart, quakeHit, staffStart, staffGo, staffLand, staffOut, strBodyNow, strBodyBack, strBodyPaint, strPackList, strPackFly } from './assets/js/game-strslam.js?v=__BUILD__';   // 2026-12-27 내려찍기 새 연출
+import { slamStart, slamDrop, slamLand, slamTick, slamHit, slamDelay, slamFlinch, slamPaint, slamNow, slamAir, slamLift, slamOn, slamLevel, slamClear, slamWarm, SL, QK, TH, quakeStart, quakeHit, staffStart, staffGo, staffLand, staffOut, strBodyNow, strBodyBack, strBodyPaint, strPackList, strPackFly, fiveStart, fiveRock, fiveSmash, fiveLand, fivePunch, fiveDrop, fiveOn, fiveKeep, fiveBlock, fivePeb, pebHit, pebDraw } from './assets/js/game-strslam.js?v=__BUILD__';   // 2026-12-27 내려찍기 새 연출
 import { strSlam, strLine, STR_LINE_SP, strBasic, strOn, strLevel, strClear, strCast, strHit, strQuake, strFlyDust, strSwing, strSwingHit, strThrow, strShot, strShotTrail, strDraw } from './assets/js/game-strfx.js?v=__BUILD__';   // 2026-12-14 💪 스트랭스 전용 연출 (다른 직업 연출과 따로)
 import { ymOn, ymLevel, ymClear, ymCast, ymHit, ymBasic, ymGuard, ymSpin, ymGateCast, ymGateEnd, ymGate, ymVerdictCast, ymVerdictHit, ymDraw } from './assets/js/game-yeomfx.js?v=__BUILD__';   // 2026-12-14 👺 염라 연출 (다른 직업 연출 파일은 안 건드림)
 import { iconize, preloadIcons, fillTextIco, measureTextIco, drawIco, emojiKey, ico, icoImgFlat, setIconOverride, EMOJI as ICO_EMOJI } from './assets/js/game-icons.js?v=__BUILD__';
@@ -9439,7 +9439,7 @@ function enterRaid(start, boss) { hsReshowSoon();
   DPURE = true;   // 2026-11-24 레이드는 기간제 버프 없이
   setTimeout(lukWarn, 700);
   vfxClear(); jfxClear(); strClear(); slamClear(); if (me) me.stThrow = 0; ymClear();   // 2026-11-23 전직 연출도 비움
-  loadRaidArt(); if (STRJ(me)) slamWarm();
+  loadRaidArt(); if (STRJ(me)) { slamWarm(); sfxWarm(); }
   bgm('raid-' + (boss || raidBossOf(start))); sfx('roar'); toast(`⚔️ 레이드는 공격·스킬이 자동, 이동은 직접 해요. 기간제 버프는 적용 안 돼요. ${RAID_MOVE()} ${(RAID_BOSS[boss] ? boss : raidBossOf(start)) === 'lich' ? '푸른 공격을 피하고 해골 병사부터 잡으세요!' : boss === 'mirror' ? '분홍 예고를 피하고, 기믹은 화면 위 안내를 따라요!' : '빨간 공격만 피하세요!'}`);   // 2026-11-20 안내
   boss = RAID_BOSS[boss] ? boss : raidBossOf(start);
   try { localStorage.setItem('cbt-raid', String(start)); } catch {}
@@ -9691,7 +9691,7 @@ function updateRaid(dt) {
   if (RD.boss === 'lich') lichStill(dt, e, live);
   raidMultiTick(dt, D); raidStill(dt, e, live); if (RD.burn > 0) rdBurnTick(dt, D); if (RD.boss === 'rdragon') rdHeat(dt, e, live, D);   // 2026-12-03 레이드 개편
   if (RD.boss === 'ogre') ogTick(dt, e, live); else if (RD.ox || RD.od || RD.ocr) ogTick(dt, e, false);   /* 드래곤 급강하 자국도 움직임만 */   // 2026-11-25 오우거: 파편 · 난동 돌진 · 멈추면 노림
-  if (!RD.gd) { slamTick(dt, me.x, me.y + 6, me.jz || 0, me.swing); me.stThrow = staffOut() ? 1 : 0; } if (RD.ride > 0 && ((RD.ride -= dt) <= 0 || RD.dead)) RD.ride = 0; if (RD.barr > 0) { RD.barrAge = (RD.barrAge || 0) + dt; if ((RD.barrP = (RD.barrP || 0) + dt) >= 1) { RD.barrP = 0; jfxBarrPulse(me.x, me.y); } if ((RD.barr -= dt) <= 0) jfxBarrEnd(me.x, me.y); else { const B = bossNow(); jfxBarrUpdate(dt, me.x, me.y, [{ x: B.x, y: B.y - (B.z || 0) - 60 }]); } }   // 2026-11-23 늑대 질풍: 늑대 타기
+  if (!RD.gd) { slamTick(dt, me.x, me.y + 6, me.jz || 0, me.swing); me.stThrow = staffOut() ? 1 : 0; fiveKeep('guard', RD.sh > 0); fiveKeep('rapid', !!RD.fy?.st); } if (RD.ride > 0 && ((RD.ride -= dt) <= 0 || RD.dead)) RD.ride = 0; if (RD.barr > 0) { RD.barrAge = (RD.barrAge || 0) + dt; if ((RD.barrP = (RD.barrP || 0) + dt) >= 1) { RD.barrP = 0; jfxBarrPulse(me.x, me.y); } if ((RD.barr -= dt) <= 0) jfxBarrEnd(me.x, me.y); else { const B = bossNow(); jfxBarrUpdate(dt, me.x, me.y, [{ x: B.x, y: B.y - (B.z || 0) - 60 }]); } }   // 2026-11-23 늑대 질풍: 늑대 타기
   if (!RD.dead && (mwJailed() || RD.stunT > 0)) { me.moving = false; RD.goal = null; }   /* 2026-11-28 산산조각 기절도 */   // 2026-11-28 거울 감옥에 갇히면 못 움직이고 못 때림
   else if (!RD.dead) {
     me.hp = Math.min(D.maxHp, me.hp + D.maxHp * .01 * dt);   // 아주 조금씩 회복
@@ -13444,7 +13444,7 @@ function gdUpdate(dt) {
       if (!nb) { p.done = true; continue; } p.m = nb;
     }
     const tx = p.m.x, ty = p.m.y - 18 * p.m.d.s, dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy); p.t += dt; p.a = Math.atan2(dy, dx);
-    if (d <= p.sp * dt + 6 && p.fy) { p.done = true; fairyHit(p.m, p.h, D); strHit('throw', { tx: p.m.x, ty: p.m.y - 18 * p.m.d.s }); continue; }   // 2026-12-14 스트랭스 순간 투척 (요정 한 번과 같은 피해)
+    if (d <= p.sp * dt + 6 && p.fy) { p.done = true; fairyHit(p.m, p.h, D); pebHit(p.m.x, p.m.y); continue; }   // 2026-12-14 스트랭스 순간 투척 (요정 한 번과 같은 피해)
     if (d <= p.sp * dt + 6) { p.done = true; if (p.st && !p.thr) strHit(p.sid || 'wave', { tx: p.m.x, ty: p.m.y - 18 * p.m.d.s, gy: p.m.y, land: 1 }); applyHit(p.m, p.h, D, p.st ? 'melee' : p.k); if (p.upHit) vfxUp('arrowHit', { tx: p.m.x, ty: p.m.y - 18 * p.m.d.s }); if (p.rs) jfxSoftHit(p.m.x, p.m.y - 18 * p.m.d.s, 13); if (p.k === 'arrow' && !p.pierced) pierceShot(p, D); if (p.k === 'magic') magicSplash(p, D); if (p.boom) upBoom(p, D); if (p.k === 'arrow' && jobTint() === 'green') jfxWildHit(p.m.x, p.m.y - 18 * p.m.d.s); continue; }
     p.x += dx / d * p.sp * dt; p.y += dy / d * p.sp * dt;
   }
@@ -13455,7 +13455,7 @@ function gdUpdate(dt) {
   for (const k of D.skills) H.cd[k.s.id] = (H.cd[k.s.id] || 0) - (live ? dt : 0);
   if (H.bt > 0) H.bt -= dt;
   if (H.curse) { H.curse.age += dt; if ((H.curse.left -= dt) <= 0) H.curse = null; } if (H.ride > 0) H.ride -= dt; if (H.aw > 0) H.aw -= dt;   /* 2026-11-24 던전에서도 전직 연출 시간이 흐르게 (예전엔 저주가 끝나지 않았음) */
-  fairyFollow(me.x, me.y - (me.jz || 0)); if (H.fy) fairyTick(dt, D); strQuakeTick(dt);
+  fairyFollow(me.x, me.y - (me.jz || 0)); if (H.fy) fairyTick(dt, D); if (H.svm) svStep(dt);   /* 2026-12-27 던전에서 지팡이 투척 뒤 달려가기가 안 끝나 계속 무적이던 것 */ strQuakeTick(dt);
   for (const q of H.q) { q.t -= dt; if (q.t <= 0) { q.done = 1; q.f(); } } H.q = H.q.filter(q => !q.done);
   if ((H.skT = (H.skT || 0) - dt) <= 0) { H.skT = .2; renderHbSk(D, $('#raidSk'), H.cd); }
   // 내 움직임: 화살표·끌기 → 그 방향, 바닥 누르기 → 그 자리. 가만히 있으면 가운데로 돌아감
@@ -13627,7 +13627,7 @@ function gdRender(now) {
   const LP = slamNow(), AIR = slamAir(), PB = LP ? null : strBodyNow(); slamList(list);
   list.push({ y: AIR ? 1e9 : me.y + (PB && !strBodyBack(PB) ? 40 : 0), f: () => { for (const g of HT?.trail || []) { ctx.save(); ctx.globalAlpha = .35 * (1 - g.t / .22); drawChar(ctx, g.x, g.y + 6, me, clock); ctx.restore(); }
     ctx.save(); if (R.died) ctx.globalAlpha = .5; if (me.hurt > 0 && Math.floor(clock * 16) % 2) ctx.globalAlpha *= .45; if (HT?.ride > 0) { jfxRide(ctx, me.x + lx, me.y + 6, me.dir || 1, me.moving, clock); drawChar(ctx, me.x + lx, me.y + 6, { ...me, jz: (me.jz || 0) + RIDE_UP, moving: false }, clock); } else if (LP) slamBodyDraw(z); else if (PB) strBodyDraw(PB); else drawChar(ctx, me.x + lx, me.y + 6, me, clock); ctx.restore();   /* 던전에서도 늑대 타기 */
-    if (HT?.sh > 0 && !HT.shRoll && !AIR) { ctx.save(); ctx.globalAlpha = .28 + Math.sin(clock * 6) * .06; const SY = jobTint(); ctx.fillStyle = STRJ(me) ? '#ffb15a' : YMJ(me) ? '#7a1a24' : SY === 'lite' ? '#ffd45c' : SY === 'purple' ? '#a46bff' : SY === 'green' ? '#8ed05a' : '#8fd3ff'; ctx.beginPath(); ctx.ellipse(me.x + lx, me.y - 18 - (me.jz || 0), 26, 32, 0, 0, 7); ctx.fill(); ctx.globalAlpha = .8; ctx.strokeStyle = SY === 'lite' ? '#fff1b8' : SY === 'purple' ? '#e2ccff' : SY === 'green' ? '#e4ffc8' : '#d6f1ff'; ctx.lineWidth = 2; ctx.stroke(); ctx.restore(); }
+    if (HT?.sh > 0 && !HT.shRoll && !AIR && !fiveOn('guard')) { ctx.save(); ctx.globalAlpha = .28 + Math.sin(clock * 6) * .06; const SY = jobTint(); ctx.fillStyle = STRJ(me) ? '#ffb15a' : YMJ(me) ? '#7a1a24' : SY === 'lite' ? '#ffd45c' : SY === 'purple' ? '#a46bff' : SY === 'green' ? '#8ed05a' : '#8fd3ff'; ctx.beginPath(); ctx.ellipse(me.x + lx, me.y - 18 - (me.jz || 0), 26, 32, 0, 0, 7); ctx.fill(); ctx.globalAlpha = .8; ctx.strokeStyle = SY === 'lite' ? '#fff1b8' : SY === 'purple' ? '#e2ccff' : SY === 'green' ? '#e4ffc8' : '#d6f1ff'; ctx.lineWidth = 2; ctx.stroke(); ctx.restore(); }
     if (HT?.bt > 0 && !AIR) { ctx.save(); ctx.globalAlpha = .5; ctx.strokeStyle = SK_COL[me.cls] || '#ffcf5a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(me.x + lx, me.y + 6, 20 + Math.sin(clock * 8) * 2, 7, 0, 0, 7); ctx.stroke(); ctx.restore(); } } });
   list.sort((a, b) => a.y - b.y).forEach(o => o.f());
   if (HT) drawFx();   // 2026-11-22 사냥터와 같은 효과 (베기·화살·마법·스킬·요정)
@@ -14873,7 +14873,7 @@ function raidSkillTick(dt, D, D0, live, near) {
       dmg = Math.round(dmg * RDEF());
       const sk = RD.skTgt?.die == null && RD.skTgt?.k !== 'c' ? RD.skTgt : null, hx = sk ? sk.x : bossHX(D0), hy = sk ? sk.y - 30 : bossHY();
       if (sk) lichDeal(sk, dmg); else RD.acc += dmg;   // 2026-11-22 서리 해골 군주: 해골 병사부터
-      if (F.st) { me.swing = .15; RD.fx.push({ k: 'strock', x0: me.x, y0: me.y - 34, x: hx, y: hy, t: 0, life: .25 }); raidFloat(hx, hy - 6, dj(dmg).toLocaleString(), '#ffcf8a', crit ? 16 : 13); } else   // 2026-12-14 스트랭스 순간 투척
+      if (F.st) { me.swing = .15; const [x0, y0] = fivePeb() || [me.x, me.y - 34]; RD.fx.push({ k: 'peb', x0, y0, x: hx, y: hy, t: 0, life: .2 }); RD.q.push({ t: .2, f: () => pebHit(hx, hy + 22) }); raidFloat(hx, hy - 6, dj(dmg).toLocaleString(), '#ffcf8a', crit ? 16 : 13); } else   // 2026-12-14 스트랭스 순간 투척
       fairyShot(hx, hy, () => raidFloat(hx, hy - 6, crit ? `🧚 ${dj(dmg).toLocaleString()}!` : dj(dmg).toLocaleString(), '#ffb8ec', crit ? 16 : 13));
     }
   }
@@ -14923,7 +14923,7 @@ function raidJobCast(s, p, D, D0) {
   const n = Math.max(1, p.n), step = p.dur / n;
   if (p.barr) { RD.barr = p.dur + .4; RD.barrAge = 0; RD.barrP = 0; }   // 2026-12-03 무한 탄막: 이동 1.6배 (늑대는 안 탐)
   if (p.gust) RD.ride = p.dur + .4;   /* 늑대를 타는 건 내 것이라 늘 (다른 사람에게도 보이게 raidSend의 r) */
-  if (p.smash) { for (let i = 0; i < n; i++) RD.q.push({ t: .75 + i * step, f: () => { if (!RD || RD.ended) return; const B = bossNow(); me.swing = .3; slamDrop(B.x, B.y); sfx('boom'); RD.shake = Math.max(RD.shake || 0, 14); } }); }   // 2026-12-14 스트랭스 낙하 강타 (레이드는 1.5초마다 보스 자리에 땅찍기 충격파)
+  if (p.smash) { for (let i = 0; i < n; i++) RD.q.push({ t: .75 + i * step, f: () => { if (!RD || RD.ended) return; const B = bossNow(); me.swing = .3; slamDrop(B.x, B.y); sfx('stLand'); RD.shake = Math.max(RD.shake || 0, 14); } }); }   // 2026-12-14 스트랭스 낙하 강타 (레이드는 1.5초마다 보스 자리에 땅찍기 충격파)
   else if (own) raidJobVis(k, me.x, me.y, p.dur, n); else if (!k) { jfxStormCast(p.job, me.x, me.y); sfx('boom'); }
   RD.shake = Math.max(RD.shake || 0, 9);
   for (let i = 0; i < n; i++) RD.q.push({ t: (p.smash ? .75 : p.judge || p.verdict ? .55 : p.curse ? .4 : p.gust || p.barr ? .25 : .1) + i * step, f: () => {
@@ -14950,7 +14950,14 @@ function raidSkill({ s, p }, D, D0) {
   const rdx = SK ? SK.x + (me.x < SK.x ? -.7 : .7) * T : D0.x + Math.max(-1.6 * T, Math.min(1.6 * T, me.x - D0.x)), rdy = SK ? SK.y : D0.y + 1.2 * T;
   let thr = 0; if (s.up === 'strength' && p.boom) {   // 2026-12-27 지팡이 투척: 레이드에서는 던지기만 (보스에게 달려가지 않음)
     const E = staffStart(me.x, me.y + 6, me.dir || 1), bx = SK ? SK.x : D0.x, by = SK ? SK.y : D0.y, fly = Math.min(.5, Math.hypot(bx - me.x, by - me.y) / TH.sp); thr = TH.go + fly; me.swing = 0;
-    RD.q.push({ t: TH.go, f: () => { staffGo(E, me.x, me.y + 6 - (me.jz || 0), bx, by, { fly, up: SK ? 14 : 60 }); sfx('crit'); } }, { t: thr, f: () => { staffLand(E, bx, by); RD.shake = Math.max(RD.shake, 9); sfx('boom'); } });
+    RD.q.push({ t: TH.go, f: () => { staffGo(E, me.x, me.y + 6 - (me.jz || 0), bx, by, { fly, up: SK ? 14 : 60 }); sfx('stThrow'); } }, { t: thr, f: () => { staffLand(E, bx, by); RD.shake = Math.max(RD.shake, 9); sfx('stThit'); } });
+  } else if (s.st && s.id !== 'm_fire') {   // 2026-12-27 기본 스킬 다섯: 레이드에서는 제자리에서 (보스에게 달려들지 않음)
+    const bx = SK ? SK.x : D0.x, by = SK ? SK.y : D0.y, y6 = me.y + 6 - (me.jz || 0), dir = bx < me.x ? -1 : 1, five = k => fiveStart(k, me.x, y6, dir);
+    if (s.id === 'm_ice') { const E = five('rock'), w = Math.max(60, Math.hypot(bx - me.x, by - 22 - me.y + 56)) / 820; thr = .26 + w; me.swing = 0; RD.q.push({ t: .26, f: () => { sfx('stThrow'); RD.q.push({ t: fiveRock(E, { x: bx, y: by }), f: () => { fiveLand(E, { x: bx, y: by }); RD.shake = Math.max(RD.shake, 7); sfx('stThit', .7); } }); } }); }
+    else if (s.id === 'm_bolt') { const E = five('punch'); thr = .28; me.swing = 0; for (let i = 0; i < p.n; i++) RD.q.push({ t: .13 + (i ? .15 + (i - 1) * .13 : 0), f: () => { fivePunch(E, bx + (SK ? [0, 20, -20, 8] : [-30, 44, -52, 20])[i % 4], by - (SK ? 0 : [40, 84, 96, 30][i % 4]), i ? .13 : .15); sfx('stThrow', .6); } }); }
+    else if (s.id === 'm_meteor') RD.q.push({ t: .35, f: () => { const E = five('smash'); E.nob = 1; E.t = .37; fiveLand(E, { x: bx, y: by }); sfx('stLand', .8); } });
+    else { five(s.k === 'shield' ? 'guard' : 'rapid'); sfx('stQpop'); }
+    thr = thr || 1e-3;
   } else (s.st ? strCast : s.ym ? ymCast : vfxCast)(s.id, { x: me.x, y: me.y, dir: me.dir || 1, tx: p.dash ? rdx : SK ? SK.x : D0.x, ty: p.dash ? rdy - 22 : SK ? SK.y - 30 : D0.y - 80, sp: 900, life: .35 });   // 2026-11-21 스킬 이펙트
   if (p.dash) {   // 돌진: 드래곤 바로 앞까지 쭉 (먼지를 남기며)
     const x1 = rdx, y1 = rdy;
@@ -14969,10 +14976,10 @@ function raidSkill({ s, p }, D, D0) {
       if (meteor) { RD.shake = Math.max(RD.shake, 9); sfx('boom'); }
       else { if (p.wave) RD.fx.push({ k: 'wave', x0: me.x, y0: me.y - 30, x: hx, y: hy, t: 0, life: .3, big: 1 }); sfx(crit ? 'crit' : 'hit'); }
       raidFloat(hx, hy - 10, `${s.i} ${dmg.toLocaleString()}`, crit ? '#ffd166' : col, 19); raidBurst(hx, hy, col, 8, 160, 3.5);
-      if (i === 0 && p.stun) raidFloat(D0.x, D0.y - 200, s.id === 'm_ice' ? '❄️ 얼음!' : '💫 휘청!', '#9fe0ff', 16);
+      if (i === 0 && p.stun) raidFloat(D0.x, D0.y - 200, s.id === 'm_ice' && !s.st ? '❄️ 얼음!' : '💫 휘청!', '#9fe0ff', 16);
     } });
     if (p.dot) for (let k = 1; k <= 4; k++) RD.q.push({ t: k * .9, f: () => { const D0 = bossNow(), dmg = Math.max(1, Math.round(D.hit * p.dot / 4 * RDEF())); RD.acc += dmg; raidFloat(D0.x + 40, D0.y - 100, `☠ ${dmg.toLocaleString()}`, '#8be06a', 14); raidBurst(D0.x + 30, D0.y - 90, '#8be06a', 5, 70, 2.4); } });
-  } else if (s.k === 'summon') { RD.fy = { t: p.dur, n: .3, m: p.m, fr: p.fr, st: s.st ? 1 : 0 }; if (!s.st) fairyStart(p.dur); raidFloat(me.x, me.y - 60, '🧚 요정 등장!', '#ffb8ec', 14); }
+  } else if (s.k === 'summon') { RD.fy = { t: p.dur, n: .3, m: p.m, fr: p.fr, st: s.st ? 1 : 0 }; if (!s.st) { fairyStart(p.dur); raidFloat(me.x, me.y - 60, '🧚 요정 등장!', '#ffb8ec', 14); } }
   else if (s.k === 'heal') {
     const v = Math.round(D.maxHp * p.v / 100); me.hp = Math.min(D.maxHp, me.hp + v);
     raidBurst(me.x, me.y - 24, '#8af0a0', 16, 130, 3); raidFloat(me.x, me.y - 60, `+${v.toLocaleString()}`, '#8af0a0', 18);
@@ -14983,12 +14990,13 @@ function raidSkill({ s, p }, D, D0) {
 function raidBlock() {
   if (!(RD.sh > 0)) return false;
   RD.sh--; if (RD.shRoll) { raidBurst(me.x, me.y - 6, '#e7eef5', 10, 120, 2.4); raidFloat(me.x, me.y - 60, '회피!', '#cfe9ff', 17); return true; }
+  if (fiveBlock(bossNow().x < me.x ? -1 : 1)) { sfx('stQdrop'); raidFloat(me.x, me.y - 60, '막음!', '#ffcf8a', 17); return true; }
   raidFloat(me.x, me.y - 60, '막음!', '#8fd3ff', 17); RD.fx.push({ k: 'ring', x: me.x, y: me.y - 26, c: '#8fd3ff', r: 36, t: 0, life: .4 }); return true;
 }
 
 // 레이드에서 내 보호막 · 버프 표시
 function raidAura() {
-  if (RD.sh > 0 && !RD.shRoll) { ctx.save(); ctx.globalAlpha = .28 + Math.sin(clock * 6) * .06; const SY = jobTint(); ctx.fillStyle = STRJ(me) ? '#ffb15a' : YMJ(me) ? '#7a1a24' : SY === 'lite' ? '#ffd45c' : SY === 'purple' ? '#a46bff' : SY === 'green' ? '#8ed05a' : '#8fd3ff'; ctx.beginPath(); ctx.ellipse(me.x, me.y - 18 - (me.jz || 0), 26, 32, 0, 0, 7); ctx.fill(); ctx.globalAlpha = .8; ctx.strokeStyle = SY === 'lite' ? '#fff1b8' : SY === 'purple' ? '#e2ccff' : SY === 'green' ? '#e4ffc8' : '#d6f1ff'; ctx.lineWidth = 2; ctx.stroke(); ctx.restore(); }
+  if (RD.sh > 0 && !RD.shRoll && !fiveOn('guard')) { ctx.save(); ctx.globalAlpha = .28 + Math.sin(clock * 6) * .06; const SY = jobTint(); ctx.fillStyle = STRJ(me) ? '#ffb15a' : YMJ(me) ? '#7a1a24' : SY === 'lite' ? '#ffd45c' : SY === 'purple' ? '#a46bff' : SY === 'green' ? '#8ed05a' : '#8fd3ff'; ctx.beginPath(); ctx.ellipse(me.x, me.y - 18 - (me.jz || 0), 26, 32, 0, 0, 7); ctx.fill(); ctx.globalAlpha = .8; ctx.strokeStyle = SY === 'lite' ? '#fff1b8' : SY === 'purple' ? '#e2ccff' : SY === 'green' ? '#e4ffc8' : '#d6f1ff'; ctx.lineWidth = 2; ctx.stroke(); ctx.restore(); }
   if (RD.bt > 0) { ctx.save(); ctx.globalAlpha = .55; ctx.strokeStyle = SK_COL[me.cls] || '#ffcf5a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(me.x, me.y + 6, 20 + Math.sin(clock * 8) * 2, 7, 0, 0, 7); ctx.stroke(); ctx.restore(); }
 }
 // 보스 등장 (2026-11-20): 0초에 쿵 → 흔들림·먼지·고리 + 화면 위 큰 글씨 2.6초. 이미 시작한 뒤에 들어오면 글씨만 건너뜀
@@ -15516,6 +15524,7 @@ function renderRaid(now) {
     if (f.k === 'ring') { ctx.globalAlpha = Math.max(0, 1 - k); ctx.strokeStyle = f.c; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(f.x, f.y, f.r * (.3 + k), 0, 7); ctx.stroke(); ctx.globalAlpha = 1; }
     if (f.k === 'slash') { ctx.strokeStyle = `rgba(255,243,196,${1 - k})`; ctx.lineWidth = f.big ? 8 : 5; ctx.beginPath(); ctx.arc(f.x, f.y, 22, -2.2 + k, -.6 + k); ctx.stroke(); }
     if (f.k === 'wave') drawWave(ctx, f.x0 + (f.x - f.x0) * k, f.y0 + (f.y - f.y0) * k, Math.atan2(f.y - f.y0, f.x - f.x0), 1, 1.2);
+    if (f.k === 'peb') pebDraw(ctx, { x: f.x0 + (f.x - f.x0) * k, y: f.y0 + (f.y - f.y0) * k, x0: f.x0, y0: f.y0, a: Math.atan2(f.y - f.y0, f.x - f.x0), t: f.t });
     if (f.k === 'strock') { const x = f.x0 + (f.x - f.x0) * k, y = f.y0 + (f.y - f.y0) * k; strShot(ctx, { x, y, st: 'rock', a: 0, seed: 3 }, clock); }   // 2026-12-14 스트랭스
     if (f.k === 'orb') { const x = f.x0 + (f.x - f.x0) * k, y = f.y0 + (f.y - f.y0) * k; ctx.fillStyle = '#c9a2ff'; ctx.beginPath(); ctx.arc(x, y, 6, 0, 7); ctx.fill(); }
     if (f.k === 'arrow') {   // 2026-11-21 레이드 활도 진짜 화살 모양 (예전엔 노란 점)
@@ -15584,7 +15593,7 @@ function huntRec() {
 }
 function enterHunt(h) {
   { const ga = gatherAreaInRoom(me.room); if (ga) { try { sessionStorage.setItem('cbt-raidgather', JSON.stringify({ room: ga.room, x: Math.round(me.x), y: Math.round(me.y), ...(h.ld ? { dg: 1 } : {}) })); } catch {} toTown(ga.back.map(v => v * T)); } }   // 2026-12-04 사용자 제보: 바위 골짜기에서 전리품 던전에 다녀오면 캐릭터가 안 보였음 (방은 채집 구역인데 자리는 마을) → 마을로 빼 두고, 끝나면 그 자리로
-  if (STRJ(me)) slamWarm(); huntSize(FIELDS[h.f]);   // 2026-11-24 사냥터마다 크기
+  if (STRJ(me)) { slamWarm(); sfxWarm(); } huntSize(FIELDS[h.f]);   // 2026-11-24 사냥터마다 크기
   setTimeout(lukWarn, 700);   // 2026-11-24 운이 주 능력치보다 높으면 경고 (접속마다 한 번)
   vfxClear(); jfxClear(); slamClear(); me.stThrow = 0;
   bgm('hunt-' + (FIELDS[h.f]?.id || '')); sfx('warp');
@@ -15771,10 +15780,10 @@ function updateHunt(dt) {
       if (!nb) { p.done = true; fxBurst(p.x, p.y, FXC[p.k], 4, 60, 2); } else p.m = nb;
       continue;
     }
-    if (d <= p.sp * dt + 6 && p.fy) { p.done = true; fairyHit(p.m, p.h, D); strHit('throw', { tx: p.m.x, ty: p.m.y - 18 * p.m.d.s }); continue; }   // 2026-12-14 스트랭스 순간 투척 (요정 한 번과 같은 피해)
+    if (d <= p.sp * dt + 6 && p.fy) { p.done = true; fairyHit(p.m, p.h, D); pebHit(p.m.x, p.m.y); continue; }   // 2026-12-14 스트랭스 순간 투척 (요정 한 번과 같은 피해)
     if (d <= p.sp * dt + 6) { p.done = true; if (p.st && !p.thr) strHit(p.sid || 'wave', { tx: p.m.x, ty: p.m.y - 18 * p.m.d.s, gy: p.m.y, land: 1 }); applyHit(p.m, p.h, D, p.st ? 'melee' : p.k); if (p.upHit) vfxUp('arrowHit', { tx: p.m.x, ty: p.m.y - 18 * p.m.d.s }); if (p.rs) jfxSoftHit(p.m.x, p.m.y - 18 * p.m.d.s, 13); if (p.k === 'arrow' && !p.pierced) pierceShot(p, D); if (p.k === 'magic') magicSplash(p, D); if (p.boom) upBoom(p, D); if (p.k === 'arrow' && jobTint() === 'green') jfxWildHit(p.m.x, p.m.y - 18 * p.m.d.s); continue; }
     p.x += dx / d * p.sp * dt; p.y += dy / d * p.sp * dt;
-    if (p.thr) ; else if (p.st) strShotTrail(p); else if (p.k === 'magic' && Math.random() < .8) HT.parts.push({ x: p.x, y: p.y, vx: (Math.random() - .5) * 30, vy: (Math.random() - .5) * 30, life: .3, t: 0, c: Math.random() < .5 ? '#c9a2ff' : '#7fd0ff', s: 2.6, g: 0 });
+    if (p.thr || p.peb) ; else if (p.st) strShotTrail(p); else if (p.k === 'magic' && Math.random() < .8) HT.parts.push({ x: p.x, y: p.y, vx: (Math.random() - .5) * 30, vy: (Math.random() - .5) * 30, life: .3, t: 0, c: Math.random() < .5 ? '#c9a2ff' : '#7fd0ff', s: 2.6, g: 0 });
   }
   HT.shots = HT.shots.filter(p => !p.done);
   for (const p of HT.parts) { p.t += dt; p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= Math.exp(-3 * dt); }
@@ -15984,7 +15993,7 @@ function magicSplash(p, D) {
   const m = p.m; if (!D.pierce || !D.magic || m.boss || !(p.h?.dmg > 0)) return;
   let best = null, bd = SPLASH.r * T;
   for (const o of HT.mons) { if (o === m || o.dead || o.boss) continue; const d = Math.hypot(o.x - m.x, o.y - m.y); if (d < bd) { best = o; bd = d; } }
-  fxRing(m.x, m.y - 14 * m.d.s, '#c9a4ff', 26 + SPLASH.r * 10, .3);
+  fxRing(m.x, m.y - 14 * m.d.s, STRJ(me) ? '#ffc98a' : '#c9a4ff', 26 + SPLASH.r * 10, .3);
   if (best) { applyHit(best, { dmg: Math.max(1, Math.round(p.h.dmg * D.pierce)), kind: '' }, D, 'magic'); fxBurst(best.x, best.y - 18 * best.d.s, '#d9b8ff', 8, 160, 2.4); }
 }
 function cleaveAround(m, dmg, D) {
@@ -16033,7 +16042,7 @@ function fairyTick(dt, D) {
   const tg = HT.target && !HT.target.dead && Math.hypot(HT.target.x - me.x, HT.target.y - me.y) < 7 * T ? HT.target : HT.mons.filter(m => !m.dead).reduce((a, m) => { const d = Math.hypot(m.x - me.x, m.y - me.y); return d < 7 * T && (!a || d < a[1]) ? [m, d] : a; }, null)?.[0];
   if (!tg) { F.n = .15; return; }
   F.n += F.fr; const h = skHit(tg, D, F.m);
-  if (F.st) { me.swing = .15; me.dir = tg.x < me.x ? -1 : 1; HT.shots.push({ k: 'magic', st: 'rock', fy: 1, x: me.x + me.dir * 16, y: me.y - 34, m: tg, h, sp: 760, t: 0, a: 0, seed: Math.random() * 9 }); return; }   // 2026-12-14 스트랭스 순간 투척
+  if (F.st) { me.swing = .15; me.dir = tg.x < me.x ? -1 : 1; const [x, y] = fivePeb() || [me.x + me.dir * 16, me.y - 34]; HT.shots.push({ k: 'magic', st: 'rock', fy: 1, peb: 1, x, y, x0: x, y0: y, m: tg, h, sp: 1300, t: 0, a: 0, seed: Math.random() * 9 }); return; }   // 2026-12-14 스트랭스 순간 투척
   fairyShot(tg.x, tg.y - 20 * tg.d.s, () => fairyHit(tg, h, D));
 }
 function fairyHit(m, h, D) {   // 작은 타격: 멈칫·흔들림 없이 숫자만
@@ -16079,7 +16088,8 @@ function castSkill({ s, p }, tg, D) {
   HT.cd[s.id] = p.cd;
   const TJ = jobTint(), col = s.st ? '#ffb15a' : s.ym ? '#d2404c' : TJ === 'lite' ? '#ffe9a0' : TJ === 'purple' ? '#d2b4ff' : TJ === 'green' ? '#b8e88a' : TJ === 'sky' ? '#6cc6ff' : SK_COL[s.cls], cy = y => y - 22; vfxTint(TJ);   // 2026-11-23 팔라딘: 모든 스킬 이펙트 빛노란색
   if (s.job) return jobCast(s, p, D);   // 2026-11-23 전직 스킬 (절제된 연출, 아래)
-  floatText(me.x, me.y - 80, `${s.i} ${s.n}!`, col, 17, 1.1, true); if (!s.ym) fxRing(me.x, cy(me.y), col, 44, .45); me.swing = .22;
+  floatText(me.x, me.y - 80, `${s.i} ${s.n}!`, col, 17, 1.1, true); if (!s.ym && !(s.st && s.id !== 'm_fire')) fxRing(me.x, cy(me.y), col, 44, .45); me.swing = .22;
+  if (s.st && s.id !== 'm_fire') return strFive(s, p, tg, D);   // 2026-12-27 스트랭스 기본 스킬 다섯은 새 연출
   if (p.up && (p.spin || p.spread || p.boom || p.limit)) return upCast(s, p, tg, D, col);   // 2026-11-24 전직 Lv.120 강화 스킬
   if (p.dash && tg && !tg.dead) {   // 돌진: 몬스터 바로 앞까지
     const dx = tg.x - me.x, dy = tg.y - me.y, d = Math.hypot(dx, dy) || 1, stop = Math.min(d, 20 + tg.d.s * 10);
@@ -16131,6 +16141,26 @@ function castSkill({ s, p }, tg, D) {
     fxBurst(me.x, me.y - 24, '#8af0a0', 22, 140, 3, -80); fxRing(me.x, me.y - 10, '#8af0a0', 50, .5); floatText(me.x, me.y - 60, `+${v}`, '#8af0a0', 18, 1.2, true);
   } else if (s.k === 'shield') { HT.sh = Math.max(HT.sh, p.sh); HT.shRoll = s.id === 'b_roll'; if (s.id === 'm_shield') HT.spb = MSHIELD.sec; if (HT.shRoll) { floatText(me.x, me.y - 60, '💨 회피 준비', '#cfe9ff', 14); fxBurst(me.x, me.y - 6, '#e7eef5', 10, 90, 2.4, 0); } else if (!s.ym) fxRing(me.x, me.y - 22, '#8fd3ff', 36, .5); }
   else { HT.bt = p.dur; HT.batk = p.atk; HT.bcrit = p.crit; HT.bname = `${s.i} ${s.n}`; fxBurst(me.x, me.y - 24, col, 16, 160, 3, -60); }
+}
+// ───────── 💪 스트랭스 기본 스킬 다섯 (2026-12-27 새 연출, game-strslam.js 아래쪽). 피해 · 기절 · 막기 · 쿨타임은 예전 그대로, 맞는 순간만 그림에 맞춤 ─────────
+const strPick = m => (m && !m.dead ? m : upAround(me.x, me.y, 6 * T)[0]);
+function strFive(s, p, tg, D) {
+  const at = (t, f) => HT.q.push({ t, f: () => { if (HT) f(); } }), go = k => fiveStart(k, me.x, me.y + 6 - (me.jz || 0), me.dir || 1);
+  if (s.k === 'shield') { HT.sh = Math.max(HT.sh, p.sh); HT.shRoll = false; HT.spb = MSHIELD.sec; go('guard'); at(.2, () => { fxShake(7); sfx('stLand', .45); }); return; }   // 근성 방어
+  if (s.k === 'summon') { HT.fy = { t: p.dur, n: .5, m: p.m, fr: p.fr, st: 1 }; go('rapid'); at(.1, () => { fxShake(3); sfx('stQpop'); }); return; }   // 순간 투척: 돌을 쉴 새 없이 던짐
+  const m0 = strPick(tg); if (!m0) return; me.dir = m0.x < me.x ? -1 : 1; const E = go(s.id === 'm_ice' ? 'rock' : p.chain ? 'punch' : 'smash');
+  if (E.k === 'rock') {   // 돌 던지기: 땅에서 바위를 뽑아 던짐
+    at(.08, () => { fxShake(3); sfx('stQpop'); });
+    at(.26, () => { const m = strPick(m0); if (!m) return fiveDrop(E); const h = skHit(m, D, p.m); sfx('stThrow'); at(fiveRock(E, m), () => { const o = !m.dead ? m : upAround(m.x, m.y, 3 * T)[0]; fiveLand(E, o || m); fxShake(9); sfx('stThit', .7); if (!o) return; applyHit(o, h, D, 'melee'); magicSplash({ m: o, h }, D); if (p.stun) upStun(o, p.stun); slamHit(o, o.x - me.x); }); });
+  } else if (E.k === 'punch') {   // 풍압 펀치: 주먹 바람이 몬스터에서 몬스터로
+    const done = [], hop = (i, prev) => { let m = i ? null : strPick(m0); if (i) { let bd = CHAIN.r * T; for (const o of HT.mons) { if (o.dead || done.includes(o)) continue; const d = Math.hypot(o.x - prev.x, o.y - prev.y); if (d < bd) { bd = d; m = o; } } m = m || strPick(prev); } if (!m) return;
+      const w = i ? .13 : .15, re = done.includes(m) ? (i % 2 ? 24 : -24) : 0, px = prev?.x ?? me.x; done.push(m); fivePunch(E, m.x + re, m.y + (re ? (i % 2 ? -8 : 8) : 0), w); sfx('stThrow', .6);
+      at(w, () => { if (!m.dead) { applyHit(m, skHit(m, D, p.m), D, 'melee'); slamHit(m, re || m.x - px); if (i === 0 && p.stun) upStun(m, p.stun); } fxShake(4); if (i + 1 < p.n) hop(i + 1, m); }); };
+    at(.13, () => { fxShake(4); hop(0); });
+  } else {   // 스매쉬: 몬스터에게 뛰어들어 내려찍음
+    const [x1, y1] = fiveSmash(E, m0); sfx('stJump'); at(.08, () => { HT.svm = { x0: me.x, y0: me.y, x1, y1, t: 0, dur: .27, thr: 1, lin: 1, sm: 1 }; });
+    at(.37, () => { const m = strPick(m0); fiveLand(E, m || m0); fxShake(16); sfx('stLand', .8); if (!m) return; applyHit(m, skHit(m, D, p.m), D, 'melee'); if (p.stun) upStun(m, p.stun); slamHit(m, m.x - me.x); });
+  }
 }
 // ───────── ⭐ 전직 Lv.120 강화 스킬 (2026-11-24, 규칙 SK_UP) ─────────
 // 회전 베기: 둘레 SK_UP_R.spin칸 안 가까운 몬스터부터 최대 p.spin마리 · 연속 사격: 서로 다른 몬스터에게 먼저 (모자라면 앞 목표에게 다시)
@@ -16198,18 +16228,18 @@ function upCast(s, p, tg, D, col) {
   const m = tg && !tg.dead ? tg : upAround(me.x, me.y, 6 * T)[0]; if (!m) return;
   const sx = me.x + (me.dir || 1) * 16, sy = me.y - 30; me.dir = m.x < me.x ? -1 : 1;
   if (s.up === 'strength') {   // 2026-12-14 스트랭스 지팡이 투척 (폭발하는 불덩이와 같은 피해 · 범위) · 2026-12-27 새 연출: 몸을 비틀어 힘을 모은 뒤(TH.go) 던짐
-    const E = staffStart(me.x, me.y + 6, me.dir); sfx('warp');
+    const E = staffStart(me.x, me.y + 6, me.dir); sfx('stQup');
     HT.q.push({ t: TH.go, f: () => { if (!HT) return; const o = !m.dead ? m : upAround(me.x, me.y, 6 * T)[0]; if (!o) return; const sh = { k: 'magic', st: 'staff', thr: E, x: me.x + E.dir * 20, y: me.y - 32, m: o, h: skHit(o, D, p.m), sp: TH.sp, t: 0, a: 0, boom: { n: p.boom, m: p.m } };
-      staffGo(E, me.x, me.y + 6 - (me.jz || 0), o.x, o.y, { shot: sh }); HT.shots.push(sh); me.stThrow = 1; sfx('crit'); fxShake(5); } }); return; }
+      staffGo(E, me.x, me.y + 6 - (me.jz || 0), o.x, o.y, { shot: sh }); HT.shots.push(sh); me.stThrow = 1; sfx('stThrow'); fxShake(5); } }); return; }
   sfx('jFireCast');
   HT.shots.push({ k: 'magic', fire: 1, x: sx, y: sy, m, h: skHit(m, D, p.m), sp: 560, t: 0, a: 0, boom: { n: p.boom, m: p.m } }); vfxUp('boomCast', { x: me.x, y: me.y, hx: sx, hy: sy });
 }
 function upBoom(sh, D) {   // 불덩이가 닿은 순간: 주 목표 자리에서 폭발
   const m = sh.m, x = m.x, y = m.y - 10, R = SK_UP_R.boom * T;
   if (sh.st === 'staff') {   // 2026-12-14 스트랭스: 지팡이가 꽂혀 땅이 터지고, 나는 고속으로 달려가 낚아챔
-    fxShake(16); sfx('boom'); hitStop(.06);
+    fxShake(16); sfx('stThit'); sfx('stCatch'); hitStop(.06);   // stCatch: 달려가는 바람 → 0.2초 뒤 탁
     const dx = m.x - me.x, dy = m.y - me.y, d = Math.hypot(dx, dy) || 1, st = Math.min(d, 30); HT.svm = { x0: me.x, y0: me.y, x1: m.x - dx / d * st, y1: m.y - dy / d * st, t: 0, dur: TH.dash, thr: 1 }; me.dir = dx < 0 ? -1 : 1; if (sh.thr) { sh.thr.dir = me.dir; staffLand(sh.thr, m.x, m.y, HT.svm.x1, HT.svm.y1 + 6); }
-    HT.q.push({ t: TH.dash, f: () => { fxShake(4); sfx('hit'); } }); slamHit(m, dx);
+    HT.q.push({ t: TH.dash, f: () => fxShake(4) }); slamHit(m, dx);
   } else { HT.fx.push({ k: 'boom', x, y, r: R, t: 0, life: .5 }); fxShake(14); sfx('jFireBoom'); vfxUp('boom', { tx: x, ty: y, r: R });
   fxBurst(x, y, '#ff9f43', 34, 340, 4.6); fxBurst(x, y, '#ffd34d', 18, 220, 3); }
   for (const o of upAround(m.x, m.y, R, [m]).slice(0, sh.boom.n)) { applyHit(o, skHit(o, D, sh.boom.m), D, sh.st ? 'melee' : 'magic'); if (sh.st === 'staff') slamHit(o, o.x - m.x); }
@@ -16252,12 +16282,12 @@ function upSurvive(dt, D) {
   floatText(me.x, me.y - 62, '✨ 순간이동!', '#d9b8ff', 15, 1, true);
 }
 function svStep(dt) {   // 궁수 대시 (잔상)
-  const E = HT.svm; E.t += dt; const k = Math.min(1, E.t / E.dur), f = 1 - (1 - k) ** 2;
+  const E = HT.svm; E.t += dt; const k = Math.min(1, E.t / E.dur), f = E.lin ? k : 1 - (1 - k) ** 2;
   me.x = E.x0 + (E.x1 - E.x0) * f; me.y = E.y0 + (E.y1 - E.y0) * f; me.moving = true;
   if (!E.thr) (HT.trail ||= []).push({ x: me.x, y: me.y, t: 0 });   // 지팡이 투척은 제 잔상이 따로 있음
   if (k >= 1) HT.svm = null;
 }
-const svSafe = () => !!(HT?.svm || HT?.svImm > 0);   // 대시 중 · 순간이동 직후 무적
+const svSafe = () => !!((HT?.svm && !HT.svm.sm) || HT?.svImm > 0);   // 대시 중 · 순간이동 직후 무적
 const svRed = d => (HT?.guard > 0 && d > 0 ? Math.max(1, Math.round(d * (1 - SK_UP.sword.svRed / 100))) : d);   // 검사 방어 오라
 // ───────── 💪 스트랭스 (2026-12-14 사용자: 마법사 전직이지만 몸을 강화해 싸우는 전사 컨셉). 연출은 game-strfx.js, 피해 · 판정은 다른 직업과 같은 규칙 ─────────
 function YMJ(c) { return !!(c && (c.cls || 'sword') === 'sword' && JOB_OPEN && jobOfCls(c, 'sword') === 'yeomra'); }   // 2026-12-14 👺 염라 (검사 전직)
@@ -16268,13 +16298,13 @@ const STR_Q = { every: 2.6, gap: .24, R: 6.5, near: 2.2 };   // Lv.100 대지 �
 function strQuakeTick(dt) {
   const Q = HT.stq;
   if (Q) { Q.left -= dt; Q.next -= dt;
-    if (Q.next <= 0 && Q.left > 0) { Q.next = STR_Q.every; const E = quakeStart(me.x, me.y + 6, me.dir || 1);   // 2026-12-27 새 연출: 지팡이를 뒤로 번쩍 → 0.24초 뒤 내 앞 땅을 쾅
-      HT.q.push({ t: QK.hit, f: () => { if (!HT) return; fxShake(12); sfx('boom'); strFling(E); } }); }   // 2026-12-14 사용자: 땅을 찍으면 몸에서 땅을 타고 충격파가 파바바박 → 닿은 몬스터가 튕겨 날아옴
+    if (Q.next <= 0 && Q.left > 0) { Q.next = STR_Q.every; const E = quakeStart(me.x, me.y + 6, me.dir || 1); sfx('stQup');   // 2026-12-27 새 연출: 지팡이를 뒤로 번쩍 → 0.24초 뒤 내 앞 땅을 쾅
+      HT.q.push({ t: QK.hit, f: () => { if (!HT) return; fxShake(12); sfx('stQhit'); strFling(E); } }); }   // 2026-12-14 사용자: 땅을 찍으면 몸에서 땅을 타고 충격파가 파바바박 → 닿은 몬스터가 튕겨 날아옴
     if (Q.left <= 0) HT.stq = null; }
   for (const m of HT.mons) { const F = m.stFly; if (!F || F.wait != null) continue; F.t += dt; const k = Math.min(1, F.t / F.dur), e = k * k * (3 - 2 * k) * .6 + k * .4, w = Math.max(0, Math.min(1, k * 1.12 - .06)), sq = Math.exp(-F.t * 11) * Math.cos(F.t * 20);
     m.x = F.x0 + (F.x1 - F.x0) * e; m.y = F.y0 + (F.y1 - F.y0) * e; m.stz = Math.sin(k * Math.PI) ** .85 * F.h; m.stR = F.rot * 6.283 * w * w * (3 - 2 * w); m.stS = [1 - .3 * sq, 1 + .5 * sq];   // 빙글 한 바퀴 돌며 곡사로
-    if (k >= 1 || m.dead) { m.stFly = null; m.stz = m.stR = 0; m.stS = null; if (m.dead) F.fl.off = 1; else { slamHit(m, -F.fl.dir); if (F.i < 5) sfx('hit'); } } }   // 떨어지며 퍽
-  slamTick(dt, me.x, me.y + 6, me.jz || 0, me.swing); me.stThrow = staffOut() ? 1 : 0; for (const m of HT.mons) if (m.slm && (m.slm.u += dt) > .75) m.slm = null;   // 2026-12-27 내려찍기 · 맞은 몬스터 움찔
+    if (k >= 1 || m.dead) { m.stFly = null; m.stz = m.stR = 0; m.stS = null; if (m.dead) F.fl.off = 1; else { slamHit(m, -F.fl.dir); if (F.i < 6) sfx('stQdrop'); } } }   // 떨어지며 퍽
+  slamTick(dt, me.x, me.y + 6, me.jz || 0, me.swing); me.stThrow = staffOut() ? 1 : 0; fiveKeep('guard', HT.sh > 0 && !HT.shRoll); fiveKeep('rapid', !!HT.fy?.st); for (const m of HT.mons) if (m.slm && (m.slm.u += dt) > .75) m.slm = null;   // 2026-12-27 내려찍기 · 맞은 몬스터 움찔
 }
 // 2026-12-27 사용자: 내려찍기 연출을 게임에. 뛰는 높이는 화면 위쪽이 잘리지 않을 만큼만
 const slamHi = () => Math.max(95, Math.min(SL.H, (me.y - (cam.y - H / 2 / S.zoom) - 78 - 34 / S.zoom) / .78));
@@ -16286,7 +16316,7 @@ function strFling(E) {   // 찍은 순간: 멀리 있는 몬스터마다 균열�
   for (const m of HT.mons) { if (m.dead || m.boss || m.stFly || m.g?.under) continue; const dx = m.x - x, dy = m.y - y; if (Math.hypot(dx, dy) < STR_Q.near * T) continue;
     const a = Math.atan2(dy, dx) + (Math.random() - .5) * .8, r = (1.1 + Math.random() * .9) * T; L.push({ m, x: m.x, y: m.y, tx: x + Math.cos(a) * r, ty: y + Math.sin(a) * r * .8 }); }
   quakeHit(E, x, y + 6 - (me.jz || 0), L).forEach((fl, i) => { const { m, tx, ty } = fl.m, w = fl.arr - QK.hit; m.stFly = { wait: w };   // 충격이 닿을 때까지 기다렸다가
-    HT.q.push({ t: w, f: () => { if (!HT || m.dead) { m.stFly = null; fl.off = 1; return; } m.stFly = { x0: m.x, y0: m.y, x1: tx, y1: ty, t: 0, dur: fl.dur, h: fl.h, rot: fl.rot, fl, i }; m.aggro = true; m.hitT = .07; if (i < 4) fxShake(3); } }); });
+    HT.q.push({ t: w, f: () => { if (!HT || m.dead) { m.stFly = null; fl.off = 1; return; } m.stFly = { x0: m.x, y0: m.y, x1: tx, y1: ty, t: 0, dur: fl.dur, h: fl.h, rot: fl.rot, fl, i }; m.aggro = true; m.hitT = .07; if (i < 4) fxShake(3); if (i < 6) sfx('stQpop'); } }); });
 }
 // 몸 · 돌 · 날아가는 지팡이 그리기 (사냥터 · 황금 던전 · 레이드 같이). 지팡이는 지금 끼고 있는 것 · 무기 스킨 그대로
 const strStaffP = () => { const wk = me.wsk?.staff, W = me.equip?.staff; return (wk ? wskParts('staff', wk) : weaponParts(W?.st ? W : { slot: 'staff', st: 1 })).map(p => { const f = q => g => { g.save(); g.scale(2, 2); q(g); g.restore(); }; return { ...p, path: f(p.path), ...(p.after && { after: f(p.after) }), ...(p.ink && { ink: (g, O) => f(q => p.ink(q, O / 2))(g) }) }; }); };
@@ -16307,7 +16337,7 @@ function jobCast(s, p, D) {
   else if (s.k === 'storm') {   // 전 맵 광역 공격: 총피해를 먼저 정하고(치명타는 기대값) 타수로 똑같이 나눔 → 직업마다 타수가 달라도 총피해 같음
     const n = Math.max(1, p.n), bt = HT.bt > 0, aw = HT.aw > 0, step = p.dur / n;
     const base = D.hit * p.m * critExp(D, (bt ? HT.bcrit : 0) + (aw ? JOB_AW.crit : 0)) * (1 + ((bt ? HT.batk : 0) + (aw ? JOB_AW.atk : 0)) / 100) * jobSkMul(p, D);
-    if (p.smash) { for (let i = 0; i < n; i++) HT.q.push({ t: i * step, f: () => { if (!HT) return; slamStart(me.x, me.y + 6, me.dir || 1, { H: slamHi(), dim: i === 0 || i === n - 1 ? 1 : .3 }); HT.q.push({ t: SL.go, f: () => { fxShake(4); sfx('warp'); } }); } }); }   // 2026-12-14 스트랭스 낙하 강타: 1.5초마다 (.75초에 착지 = 타격) · 2026-12-27 새 연출 (화면이 어두워지는 건 처음 · 마지막만 진하게)
+    if (p.smash) { for (let i = 0; i < n; i++) HT.q.push({ t: i * step, f: () => { if (!HT) return; slamStart(me.x, me.y + 6, me.dir || 1, { H: slamHi(), dim: i === 0 || i === n - 1 ? 1 : .3 }); HT.q.push({ t: SL.go, f: () => { fxShake(4); sfx('stJump'); } }, { t: SL.glint - .03, f: () => sfx('stGlint') }); } }); }   // 2026-12-14 스트랭스 낙하 강타: 1.5초마다 (.75초에 착지 = 타격) · 2026-12-27 새 연출 (화면이 어두워지는 건 처음 · 마지막만 진하게)
     else if (p.verdict) { ymVerdictCast(me.x, me.y); fxShake(9); sfx('jJudge'); }   // 2026-12-14 염라 생사판결: 생사부를 펼침
     else if (p.judge) { jfxJudgeCast(me.x, me.y); fxShake(9); sfx('jJudge'); }   // 2026-11-23 팔라딘 심판의 빛: 하늘에 거대한 문양
     else if (p.curse) { jfxCurseCast(me.x, me.y); HT.curse = curseMake(HT.gd ? GDW() : HW * T, HT.gd ? GDH() : HH * T, p.dur + .6);   /* 던전은 던전 크기로 */ fxShake(10); sfx('jCurse'); }
@@ -16316,7 +16346,7 @@ function jobCast(s, p, D) {
     else { jfxStormCast(p.job, me.x, me.y); fxShake(7); sfx('boom'); }   // 하늘에 거대한 문양
     for (let i = 0; i < n; i++) HT.q.push({ t: (p.smash ? .75 : p.judge || p.verdict ? .55 : p.curse ? .4 : p.gust || p.barr ? .25 : .1) + i * step, f: () => {
       if (!HT) return; let shown = 0;
-      if (p.smash) { slamLand(me.x, me.y + 6); fxShake(i === n - 1 ? 20 : 14); sfx('boom'); }   // 2026-12-14 착지할 때마다 땅찍기 충격파
+      if (p.smash) { slamLand(me.x, me.y + 6); fxShake(i === n - 1 ? 20 : 14); sfx('stLand'); }   // 2026-12-14 착지할 때마다 땅찍기 충격파
       const GT = p.gust || p.barr ? gustTargets() : null; if (GT && p.gust) jfxGustTick(GT); else if (GT) for (const m of GT) jfxStreak(me.x, me.y - 30, m.x, m.y - 20 * m.d.s, .12);   /* 늑대 질풍: 이번에 늑대가 물어뜯는 몬스터(최대 5) — 숫자는 그 몬스터만 */ fxShake(p.judge ? (i === n - 1 ? 18 : 12) : p.curse ? (i === n - 1 ? 8 : 3) : i === n - 1 ? 9 : 4); sfx(p.judge ? 'jJudgeHit' : p.curse ? 'jCurseHit' : p.gust ? 'jBite' : i % 2 ? 'hit' : 'crit');
       for (const m of HT.mons) {
         if (m.dead) continue;
@@ -17070,7 +17100,7 @@ function gimStart(m) {
 function gimHit(m, D) {
   const G = m.gim; m.g.hit = true;
   if (svSafe()) return;
-  if (HT.sh > 0) { HT.sh--; if (HT.shRoll) { fxBurst(me.x, me.y - 6, '#e7eef5', 10, 120, 2.4, 0); return floatText(me.x, me.y - 52, '회피!', '#cfe9ff', 16); } fxRing(me.x, me.y - 26 - (me.jz || 0), '#8fd3ff', 40, .4); fxBurst(me.x, me.y - 26, '#bfefff', 12, 140, 2.8, 0); return floatText(me.x, me.y - 56, '막음!', LTC('#8fd3ff'), 18, 1, true); }
+  if (HT.sh > 0) { HT.sh--; if (HT.shRoll) { fxBurst(me.x, me.y - 6, '#e7eef5', 10, 120, 2.4, 0); return floatText(me.x, me.y - 52, '회피!', '#cfe9ff', 16); } if (fiveBlock(m.x < me.x ? -1 : 1)) { fxShake(3); sfx('stQdrop'); return floatText(me.x, me.y - 60, '막음!', '#ffcf8a', 18, 1, true); } fxRing(me.x, me.y - 26 - (me.jz || 0), '#8fd3ff', 40, .4); fxBurst(me.x, me.y - 26, '#bfefff', 12, 140, 2.8, 0); return floatText(me.x, me.y - 56, '막음!', LTC('#8fd3ff'), 18, 1, true); }
   if (Math.random() * 100 < D.eva) { fxBurst(me.x, me.y - 26, '#bfefff', 8, 110, 2.6, 0); return floatText(me.x, me.y - 56, '회피!', '#9fe0ff', 17, 1, true); }
   const dmg = svRed(gimDmg(m.d, D, G));
   if (!dmg) return floatText(me.x, me.y - 56, '무적', '#ffe27a');
@@ -17157,7 +17187,7 @@ function drawGimWarn(now) {
 }
 function hitMe(m, D) {
   if (svSafe()) return;   // 2026-11-24 대시 · 순간이동 무적
-  if (HT.sh > 0) { HT.sh--; if (HT.shRoll) { fxBurst(me.x, me.y - 6, '#e7eef5', 10, 120, 2.4, 0); return floatText(me.x, me.y - 52, '회피!', '#cfe9ff', 16); } fxRing(me.x, me.y - 26 - (me.jz || 0), '#8fd3ff', 34, .35); fxBurst(me.x, me.y - 26, '#bfefff', 8, 110, 2.6, 0); return floatText(me.x, me.y - 52, '막음!', LTC('#8fd3ff'), 16); }
+  if (HT.sh > 0) { HT.sh--; if (HT.shRoll) { fxBurst(me.x, me.y - 6, '#e7eef5', 10, 120, 2.4, 0); return floatText(me.x, me.y - 52, '회피!', '#cfe9ff', 16); } if (fiveBlock(m.x < me.x ? -1 : 1)) { fxShake(3); sfx('stQdrop'); return floatText(me.x, me.y - 60, '막음!', '#ffcf8a', 18, 1, true); } fxRing(me.x, me.y - 26 - (me.jz || 0), '#8fd3ff', 34, .35); fxBurst(me.x, me.y - 26, '#bfefff', 8, 110, 2.6, 0); return floatText(me.x, me.y - 52, '막음!', LTC('#8fd3ff'), 16); }
   if (Math.random() * 100 < D.eva) { fxBurst(me.x, me.y - 26, '#bfefff', 5, 90, 2.4, 0); return floatText(me.x, me.y - 52, '회피', '#9fe0ff'); }
   const dmg = svRed(biteDmg(m.d, D));
   if (!dmg) { fxBurst(me.x, me.y - 26, '#ffe27a', 5, 90, 2.4, 0); return floatText(me.x, me.y - 52, '무적', '#ffe27a'); }
@@ -17293,7 +17323,7 @@ function drawFx() {
   }
   ctx.globalAlpha = 1;
   for (const p of HT.shots) {
-    if (p.thr) continue; if (p.st) { strShot(ctx, p, clock); continue; }   // 2026-12-14 스트랭스: 돌 · 지팡이 · 풍압
+    if (p.thr) continue; if (p.peb) { pebDraw(ctx, p); continue; } if (p.st) { strShot(ctx, p, clock); continue; }   // 2026-12-14 스트랭스: 돌 · 지팡이 · 풍압
     ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a);
     if (p.k === 'magic') {
       const r = (p.boom ? 11 : 6) + Math.sin(p.t * 40) * 1.2, g = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 2.4);   /* 2026-11-24 폭발 불덩이는 더 크게 */
@@ -17346,7 +17376,7 @@ function renderHunt(now) {
     if (HT.guard > 0) { ctx.save(); const ga = Math.min(1, HT.guard / .35); ctx.globalAlpha = (.2 + Math.sin(clock * 6) * .05) * ga; ctx.fillStyle = '#ff4a3a'; ctx.beginPath(); ctx.ellipse(me.x + lx, me.y - 20 - (me.jz || 0), 30, 38, 0, 0, 7); ctx.fill(); ctx.globalAlpha = .55 * ga; ctx.strokeStyle = '#ff8a7a'; ctx.lineWidth = 2; ctx.stroke(); ctx.restore(); }   // 2026-11-24 검사 방어 오라
     if (HT.svImm > 0) { ctx.save(); ctx.globalAlpha = .35 * Math.min(1, HT.svImm / .2); ctx.fillStyle = '#b06bff'; ctx.beginPath(); ctx.ellipse(me.x + lx, me.y - 20, 26, 34, 0, 0, 7); ctx.fill(); ctx.restore(); }
     drawMe3(me.x + lx, me.y + 6 - (me.jz || 0)); drawMe4(me.x + lx, me.y + 6 - (me.jz || 0));
-    if (HT.sh > 0 && !HT.shRoll && !AIR) { ctx.save(); ctx.globalAlpha = .28 + Math.sin(clock * 6) * .06; const SY = jobTint(); ctx.fillStyle = STRJ(me) ? '#ffb15a' : YMJ(me) ? '#7a1a24' : SY === 'lite' ? '#ffd45c' : SY === 'purple' ? '#a46bff' : SY === 'green' ? '#8ed05a' : '#8fd3ff'; ctx.beginPath(); ctx.ellipse(me.x + lx, me.y - 18 - (me.jz || 0), 26, 32, 0, 0, 7); ctx.fill(); ctx.globalAlpha = .8; ctx.strokeStyle = SY === 'lite' ? '#fff1b8' : SY === 'purple' ? '#e2ccff' : SY === 'green' ? '#e4ffc8' : '#d6f1ff'; ctx.lineWidth = 2; ctx.stroke(); ctx.restore(); }
+    if (HT.sh > 0 && !HT.shRoll && !AIR && !fiveOn('guard')) { ctx.save(); ctx.globalAlpha = .28 + Math.sin(clock * 6) * .06; const SY = jobTint(); ctx.fillStyle = STRJ(me) ? '#ffb15a' : YMJ(me) ? '#7a1a24' : SY === 'lite' ? '#ffd45c' : SY === 'purple' ? '#a46bff' : SY === 'green' ? '#8ed05a' : '#8fd3ff'; ctx.beginPath(); ctx.ellipse(me.x + lx, me.y - 18 - (me.jz || 0), 26, 32, 0, 0, 7); ctx.fill(); ctx.globalAlpha = .8; ctx.strokeStyle = SY === 'lite' ? '#fff1b8' : SY === 'purple' ? '#e2ccff' : SY === 'green' ? '#e4ffc8' : '#d6f1ff'; ctx.lineWidth = 2; ctx.stroke(); ctx.restore(); }
     if (HT.bt > 0 && !AIR) { ctx.save(); ctx.globalAlpha = .5; ctx.strokeStyle = SK_COL[me.cls] || '#ffcf5a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(me.x + lx, me.y + 6, 20 + Math.sin(clock * 8) * 2, 7, 0, 0, 7); ctx.stroke(); ctx.restore(); } } });
   list.sort((a, b) => a.y - b.y).forEach(o => o.f());
   drawTop3(); drawTop4(now);
