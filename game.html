@@ -2138,7 +2138,8 @@ kbd.gk { display: inline-grid; place-items: center; min-width: 26px; height: 26p
 .chat-tabs button { border: 0; background: transparent; padding: 5px 10px; border-radius: 8px; font-weight: 700; font-size: calc(13px * var(--fs)); color: var(--ink-soft); }
 .chat-tabs button[aria-selected="true"] { background: var(--paper-2); color: var(--ink); }
 .chat-tabs .chname { padding: 5px 10px; font-weight: 700; font-size: calc(13px * var(--fs)); color: var(--ink); }
-.chat-tabs .ctgap { flex: 1; }
+.chat-tabs .ctgap { flex: 1; } .chat-tabs button[data-ct] { white-space: nowrap; } @media (max-width: 389px) { .chat-tabs .cti { display: none; } .chat-tabs button[data-ct] { padding: 5px 8px; } }
+.ntcs li { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px; background: rgba(207,59,54,.07); } .ntcs li small { flex: none; color: var(--ink-soft); font-variant-numeric: tabular-nums; } .ntcs li b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ntcs li .mini { flex: none; }
 /* 2026-11-24 채팅 최소화 (PC만) */
 .chatmin-btn, .chat-max { display: none; }
 @media (min-width: 761px) { .chatmin-btn { display: inline-grid; } }
@@ -2829,7 +2830,7 @@ body.saunaing #raidBox .rb-bar, body.saunaing #raidMin { display: none !importan
 .updl > li.upx .updh { padding: 2px 2px 8px; } .updl > li.upx .updh b { color: #ffe9a8; } .updl > li.upx .updh span { color: #fff; } .updl > li.upx .updh small { color: rgba(255,255,255,.85); }
 .upx-in { background: #fffdf8; border-radius: 12px; padding: 6px 12px 10px; } .upx-in .updc { color: #b3262e; margin: 12px 0 3px; } .upx-in .updc:nth-of-type(even) { color: #1f7a4d; }
 .ntcl { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; } .ntcl > li { padding: 14px 14px 16px; border: 1.5px solid var(--line); border-radius: 14px; background: #fff; } .ntcl > li.imp { border-color: #d9534f; background: #fffafa; }
-.ntcp { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 10px; max-height: min(78vh, 78dvh); } .ntcp h3 { margin: 0; } .ntcp .ntcl { overflow-y: auto; margin-right: -10px; padding-right: 10px; overscroll-behavior: contain; } .ntcp .btn { width: 100%; }
+.ntcp { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 10px; max-height: min(70vh, 70dvh); } .ntcb { display: flex; gap: 8px; } .ntcb .btn { flex: 1; } .ntcb .main { flex: 2; } .ntcp h3 { margin: 0; } .ntcp .ntcl { overflow-y: auto; margin-right: -10px; padding-right: 10px; overscroll-behavior: contain; } .ntcp .btn { width: 100%; }
 .ntc-h { display: flex; align-items: center; gap: 8px; } .ntc-h i { font-style: normal; font-size: 12px; font-weight: 800; color: #fff; background: #cf3b36; border-radius: 6px; padding: 2px 7px; } .ntc-h small { color: var(--ink-soft); } .ntcl h4 { margin: 7px 0 8px; font-size: calc(18px * var(--fs, 1)); line-height: 1.35; word-break: keep-all; } .ntcl p { margin: 0 0 9px; line-height: 1.6; word-break: keep-all; font-size: calc(14.5px * var(--fs, 1)); } .ntcl p:last-child { margin-bottom: 0; }
 .ntcl h5 { margin: 13px 0 5px; font-size: calc(14.5px * var(--fs, 1)); color: #b3261e; } .ntcl ul { margin: 0 0 12px; padding: 9px 12px 9px 27px; border-radius: 10px; background: rgba(31,42,58,.05); display: grid; gap: 5px; line-height: 1.5; word-break: keep-all; font-size: calc(14px * var(--fs, 1)); }
 /* 2026-12-26 관리자 매크로 감시 */ .mac-g { display: grid; grid-template-columns: 34px repeat(24, minmax(0, 1fr)); gap: 2px; align-items: center; font-size: 10.5px; color: var(--ink-soft); } .mac-g i { height: 15px; border-radius: 3px; background: #eef0f4; } .mac-g span { white-space: nowrap; overflow: visible; } .mac-l { display: grid; gap: 6px; font-size: calc(12.5px * var(--fs, 1)); } .mac-l > div { border-top: 1px solid var(--line); padding-top: 6px; line-height: 1.5; } .mac-l b.bad { color: #b3261e; } .mac-tr { display: block; width: 100%; height: 44px; margin-top: 4px; background: #f5f7fa; border-radius: 6px; }
@@ -5369,14 +5370,18 @@ body.buff-fold #stage .hud :is(#liveChip, #buffChip, #blessChip, #petChip, #sauC
       <button type="button" class="chgrip" id="chatGrip" aria-label="채팅창 크기 조절 (끌기)" title="끌어서 채팅창 크기 조절 · 두 번 누르면 처음 크기"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 10L10 2M6 10l4-4"/></svg></button>
       <div class="chatpop" id="chatPop" hidden><b>채팅 글씨 크기</b><div class="seg" id="chatFsSeg"></div><b class="cbg-h">채팅창 투명도 <span id="chatBgV"></span></b><input type="range" id="chatBgR" min="0" max="90" step="5" aria-label="채팅창 투명도"><label class="czv-l"><input type="checkbox" id="czvOn"> 치지직 채팅 같이 보기</label><button type="button" class="mini" id="chatSizeReset">채팅창 크기 처음대로</button></div>
       <div class="chat-tabs" id="chatTabs">
-        <button type="button" role="tab" data-ct="chat" aria-selected="true">💬 마을 전체 채팅<i class="ctdot" id="chatDot" hidden></i></button>
-        <button type="button" role="tab" data-ct="log" aria-selected="false">📜 기록<i class="ctdot" id="logDot" hidden></i></button>
+        <button type="button" role="tab" data-ct="chat" aria-selected="true"><span class="cti">💬</span> 전체 채팅<i class="ctdot" id="chatDot" hidden></i></button>
+        <button type="button" role="tab" data-ct="ntc" aria-selected="false"><span class="cti">📢</span> 공지<i class="ctdot" id="ntcDot" hidden></i></button>
+        <button type="button" role="tab" data-ct="upd" aria-selected="false"><span class="cti">📝</span> 업데이트<i class="ctdot" id="updDot" hidden></i></button>
+        <button type="button" role="tab" data-ct="log" aria-selected="false"><span class="cti">📜</span> 기록<i class="ctdot" id="logDot" hidden></i></button>
         <span class="ctgap"></span>
         <button class="chatset" id="chatSetBtn" type="button" aria-label="채팅 설정 (글씨 크기)" title="채팅 글씨 크기" aria-expanded="false">⚙️</button>
         <button class="chatset chatmin-btn" id="chatMinBtn" type="button" aria-label="채팅창 최소화" title="채팅창 최소화 (글만 보이게)">—</button>
       </div>
       <ul class="chat-log" id="chatLog" aria-live="polite"></ul>
       <button type="button" class="chat-new" id="chatNew" hidden></button>
+      <ul class="chat-log syslog ntcs" id="ntcLog" hidden></ul>
+      <ul class="chat-log syslog ntcs" id="updLog" hidden></ul>
       <ul class="chat-log syslog" id="sysLog" hidden></ul>
       <div class="chat-pin" id="chatPin" hidden title="고정된 공지"><b>📌 공지</b><span id="chatPinT"></span></div>
       <div class="emotes" id="emotes" hidden>
@@ -20923,9 +20928,17 @@ function bragInfo(bg, who) {
 for (const sel of ['#chatLog', '#feed']) document.querySelector(sel)?.addEventListener('click', e => { const a = e.target.closest?.('[data-bgi]'); if (!a) return; const v = BGM.get(+a.dataset.bgi); if (v) bragInfo(v.bg, v.who); });
 const eqLabel = (it, l) => `${it.st}단계 ${GRADES[it.g].n} ${itemName(it)}${l ? ` +${l}` : ''}`;
 const chatSys = t => { addChat({ sys: true, chat: true, text: t }); return false; };   // 채팅 탭에 보이는 안내 (경고·공지·환영)
-$('#chatTabs').addEventListener('click', e => { const b = e.target.closest?.('[data-ct]'); if (!b) return; const lg = b.dataset.ct === 'log';
-  $('#chatTabs').querySelectorAll('[data-ct]').forEach(x => x.setAttribute('aria-selected', String(x === b))); $('#chatLog').hidden = lg; $('#sysLog').hidden = !lg;
-  $(lg ? '#logDot' : '#chatDot').hidden = true; const el = $(lg ? '#sysLog' : '#chatLog'); el.scrollTop = el.scrollHeight; chatNewSync(); });
+// 2026-12-26 사용자: 채팅창 탭 = 전체 채팅 · 공지 · 업데이트 · 기록. 공지 · 업데이트는 한 줄 제목 + 더보기 (전체 글은 마을회관 공지사항 탭)
+const CT = { chat: ['#chatLog', '#chatDot'], ntc: ['#ntcLog', '#ntcDot'], upd: ['#updLog', '#updDot'], log: ['#sysLog', '#logDot'] };
+const CTN = { ntc: ['cbt-ntcr', NOTICES[0]?.id || 0], upd: ['cbt-updr', UPDATES[0]?.n || 0] };   // 읽은 번호 (새 글이면 빨간 점)
+$('#chatTabs').addEventListener('click', e => { const b = e.target.closest?.('[data-ct]'), k = b?.dataset.ct; if (!CT[k]) return;
+  $('#chatTabs').querySelectorAll('[data-ct]').forEach(x => x.setAttribute('aria-selected', String(x === b))); for (const q in CT) $(CT[q][0]).hidden = q !== k;
+  $(CT[k][1]).hidden = true; const el = $(CT[k][0]); el.scrollTop = CTN[k] ? 0 : el.scrollHeight; if (CTN[k]) try { localStorage.setItem(CTN[k][0], String(CTN[k][1])); } catch {} chatNewSync(); });
+const ctLi = (d, t, id) => `<li><small>${d.slice(5).replace('-', '.')}</small><b title="${esc(t)}">${esc(t)}</b><button type="button" class="mini" data-more="${id}">더보기</button></li>`;
+$('#ntcLog').innerHTML = NOTICES.map(n => ctLi(n.d, n.t, n.id)).join(''); $('#updLog').innerHTML = UPDATES.slice(0, 20).map(u => ctLi(u.d, u.t, u.n)).join('');
+$('#ntcLog').addEventListener('click', e => { if (e.target.closest?.('[data-more]')) $('#noticeBtn').click(); });
+$('#updLog').addEventListener('click', e => { const b = e.target.closest?.('[data-more]'); if (!b) return; const i = UPDATES.findIndex(u => u.n === +b.dataset.more); $('#updBtn').click(); setTimeout(() => document.querySelectorAll('#modal .updl > li')[i]?.scrollIntoView({ block: 'start' }), 60); });
+for (const k in CTN) try { $(CT[k][1]).hidden = (+localStorage.getItem(CTN[k][0]) || 0) >= CTN[k][1]; } catch {}
 // ───────── 크기 설정: 화면(UI) · 글씨 · 채팅창 ─────────
 // PC 화면 크기: 예전 120%를 새 기본(100%)으로. 값은 실제 배율, 글자는 기본 대비
 const UI_STEPS = [[.96, '80%'], [1.08, '90%'], [1.2, '100%'], [1.32, '110%'], [1.44, '120%'], [1.56, '130%']];
@@ -25228,7 +25241,7 @@ function enterTown(first) {
     cam = { x: me.x, y: me.y };
     if (!S.greeted) { S.greeted = true; addChat({ sys: true, chat: true, text: `${me.name}님, 치복 온라인에 온 걸 환영해요!` }); logAct('치복 온라인 도착'); }
     if (first) took(first); else act('/api/me');   // 사냥 정산(자리 비운 동안 결과)과 오늘 첫 접속 보너스
-    setTimeout(() => { if (false && JOB_OPEN && kwNeedAsk(me) && modal.hidden) kwAsk(); /* 2026-12-12 사용자: 예전 처치 나누기 창 안 띄움 (서버 jobFix가 지금 무기로 정함) */ else if (updNew()) { if (modal.hidden) showUpdPop(); else updPopTry(); } else if (guideOn() && modal.hidden) showGuide(); }, 700); setTimeout(() => updRewShow(), 2500);   /* 2026-12-01 업데이트 보상 창 (다시 보지 않기 전까지) */   // 2026-11-23 예전 처치 수 나누기를 먼저 (한 번만)
+    setTimeout(async () => { await ntcFirst(); if (false && JOB_OPEN && kwNeedAsk(me) && modal.hidden) kwAsk(); /* 2026-12-12 사용자: 예전 처치 나누기 창 안 띄움 (서버 jobFix가 지금 무기로 정함) */ else if (updNew()) { if (modal.hidden) showUpdPop(); else updPopTry(); } else if (guideOn() && modal.hidden) showGuide(); }, 700); setTimeout(() => updRewShow(), 2500);   /* 2026-12-01 업데이트 보상 창 (다시 보지 않기 전까지) */   // 2026-11-23 예전 처치 수 나누기를 먼저 (한 번만)
     checkLive(); clearInterval(liveT); liveT = setInterval(checkLive, 180e3);
     loadBlocks(); netConnect(); loadHouses();   // 그 뒤로는 누가 집을 지으면 서버가 알려 줌 ({t:'house', h})
   });
@@ -29132,12 +29145,18 @@ let UPD_TRY = 0;
 const ntcLi = n => `<li${n.imp ? ' class="imp"' : ''}><div class="ntc-h">${n.imp ? '<i>중요</i>' : ''}<small>${n.d}</small></div><h4>${esc(n.t)}</h4>${n.b.map(x => Array.isArray(x) ? `<h5>${esc(x[0])}</h5><ul>${x[1].map(y => `<li>${esc(y)}</li>`).join('')}</ul>` : `<p>${esc(x)}</p>`).join('')}</li>`;
 // 2026-12-26 사용자: 공지사항 팝업 = 관리자 → 운영에서 켜면 접속 중인 사람은 바로, 나중에 온 사람은 접속할 때. '확인'을 누르면 다시 안 뜸 (cbt-ntc = 켠 시각), 다시 켜면 모두에게 한 번 더
 const NTP = { at: 0, id: 0, x: 0 };
-function ntcPopSet(v) { NTP.at = +v?.at || 0; NTP.id = +v?.id || 0; ntcPopTry(); }
+async function ntcFirst() {   // 접속하면 공지 팝업이 가장 먼저 (켜져 있을 때만), 닫은 뒤에 업데이트 · 시작 안내
+  const w = ms => new Promise(q => setTimeout(q, ms)); for (let i = 0; i < 16 && !NTP.got; i++) await w(250);
+  const seen = () => { try { return +localStorage.getItem('cbt-ntc') || 0; } catch { return 0; } };
+  while (NTP.at && !NTP.x && NOTICES.some(x => x.id === NTP.id) && seen() < NTP.at) { if (!modal.hidden && !document.querySelector('#modal .ntcp')) return; ntcPopTry(); await w(300); }   // 동의 창이 떠 있으면 그 창이 닫힌 다음에 공지
+  while (!modal.hidden && document.querySelector('#modal .ntcp')) await w(300);
+}
+function ntcPopSet(v) { NTP.got = 1; NTP.at = +v?.at || 0; NTP.id = +v?.id || 0; ntcPopTry(); }
 function ntcPopTry() {
   if (!NTP.at || NTP.x === NTP.at || !me?.uid || RD || CLONE || SV.on || S.place || SURV.on || !modal.hidden || document.hidden || $('#app').hidden || document.getElementById('boot') || $('#termsGate')?.hidden === false || document.querySelector('.askbox, #ipGate:not([hidden]), #rwGate:not([hidden])')) return;
   try { if (localStorage.getItem('cbt-ntc') === String(NTP.at)) { NTP.x = NTP.at; return; } } catch {}
   const n = NOTICES.find(x => x.id === NTP.id); if (!n) return; NTP.x = NTP.at;
-  openModal(`<div class="ntcp"><h3>📢 공지사항</h3><ol class="ntcl">${ntcLi(n)}</ol><button class="btn main" id="ntcOk">확인했어요</button></div>`, el => { el.querySelector('#ntcOk').onclick = () => { try { localStorage.setItem('cbt-ntc', String(NTP.at)); } catch {} closeModal(); }; });
+  openModal(`<div class="ntcp"><h3>📢 공지사항</h3><ol class="ntcl">${ntcLi({ ...n, b: n.pop || n.b })}</ol><div class="ntcb">${n.pop ? '<button class="btn" id="ntcAll">전체 보기</button>' : ''}<button class="btn main" id="ntcOk">확인했어요</button></div></div>`, el => { if (n.pop) el.querySelector('#ntcAll').onclick = () => { try { localStorage.setItem('cbt-ntc', String(NTP.at)); } catch {} closeModal(); $('#noticeBtn').click(); }; el.querySelector('#ntcOk').onclick = () => { try { localStorage.setItem('cbt-ntc', String(NTP.at)); } catch {} closeModal(); }; });
 }
 setInterval(ntcPopTry, 1500);
 function updPopTry() {
