@@ -9908,7 +9908,7 @@ setInterval(() => { if (SV.on && HT?.ld && !HT.gd) { svWake(); return; } ldResum
 // 2026-12-05 제보: 전리품 던전 중 창을 내리면 화면 계산이 멈춰 보스 · 몹이 그대로 멈추고 갇힘 → 5초 넘게 숨겨지면 멈춰 두고(남은 시간 보장), 돌아오면 ldResume이 이어서
 // 2026-12-09 사용자: 황금 · 전리품 던전은 다른 창에 다녀와도 알아서 진행 → 멈추지 않고, 숨겨진 동안 BGD가 화면 계산(update)만 따라잡아 돌림 (그림은 안 그림)
 //   돌아왔을 때 마을이면 그동안의 결과를 한 창에 (몇 번 돌았고 무엇을 얻었는지)
-const BGD = { last: 0, sum: null };
+const BGD = { last: 0, sum: null, hush: 0 };
 const bgHunt = () => !!(HT && !HT.gd && !HT.ld && !RD && !CLONE);   // 2026-12-14 사용자: 일반 사냥도 화면 보호기 · 창 내림 · 미니 게임 중에 실제 사냥처럼 (지금 능력치 · 버프 그대로 화면 계산을 돌리고 처치를 보고)
 const bgdIn = () => !!((HT?.ld && !HT.gd) || RD?.gd || bgHunt());
 function bgdAdd(k, v) { const S0 = BGD.sum ||= { ld: 0, gd: 0, exp: 0, gold: 0, kills: 0, m: {}, best: 0 }; if (k === 'ld') { S0.ld++; S0.exp += v.exp || 0; S0.gold += v.gold || 0; S0.kills += v.kills || 0; for (const [id, q] of Object.entries(v.ld?.m || {})) if (q > 0) S0.m[id] = (S0.m[id] || 0) + q; } else { S0.gd++; S0.gold += v.gold || 0; S0.best = Math.max(S0.best, v.best || 0); } }
@@ -9936,7 +9936,7 @@ document.addEventListener('visibilitychange', async () => {
   if (document.visibilityState === 'hidden') { if (!BGD.busy) BGD.last = performance.now(); return; }
   BGD.wait = 1; try { while (BGD.busy) await new Promise(r => setTimeout(r, 30));   // 숨은 동안 따라잡던 게 끝난 뒤 남은 시간을 셈
   const gap = BGD.last && bgdOk() ? Math.min(3600, (performance.now() - BGD.last) / 1000) : 0; BGD.last = 0;
-  if (gap > .5) await bgCatch(gap); } finally { BGD.wait = 0; } if (HT) void huntSync(true);
+  if (gap > .5) await bgCatch(gap); } finally { BGD.wait = 0; BGD.hush = performance.now() + 800; } if (HT) void huntSync(true);
   setTimeout(bgdShow, 700);
 });
 const LDH = { tm: 0 };
@@ -25140,7 +25140,7 @@ let seenAt = 0;
 // 보호기 중에는 그리기·위치·접속 확인·방송 확인·레이드 확인을 멈추고 4분마다 /api/saver 신호만 보냄 (요청 줄이기)
 // 신호가 오는 동안 서버가 효율 100%로 계산: 사냥은 settle, 자동 생활은 saverLife. 아무 키나 누르거나 화면을 누르면 돌아옴
 const SV = { on: false, k: '', at: 0, beatT: null, tick: null, got: {}, hunt: { kills: 0, exp: 0, gold: 0 }, input: performance.now(), mx: 0, my: 0 };
-Object.defineProperty(SFXG, 'sv', { get: () => SV.on && !SV.quiet });   // 2026-12-15 사용자: 모든 화면 보호기(사냥 · 생활 · 쉬는 중)에서 때리는 소리 등 효과음 끔, 배경 음악은 그대로
+Object.defineProperty(SFXG, 'sv', { get: () => (SV.on && !SV.quiet) || BGD.busy || BGD.wait || document.hidden || performance.now() < BGD.hush });   // 2026-12-27 제보: 창을 내렸다 돌아오면 밀린 사냥을 몰아서 계산하면서 그 타격음이 한꺼번에 울림 → 따라잡는 동안과 끝난 뒤 0.8초(늦게 걸어 둔 소리)는 효과음 끔   // 2026-12-15 사용자: 모든 화면 보호기(사냥 · 생활 · 쉬는 중)에서 때리는 소리 등 효과음 끔, 배경 음악은 그대로
 const SV_TXT = { hunt: ['⚔️', '자동 사냥 중'], life: ['🧺', '자동 생활 중'], idle: ['💤', '쉬는 중'] };
 function svPoke() { SV.input = performance.now(); if (SV.on && !SV.quiet) svWake(); }   /* SV.quiet = 미니 게임 중 몰래 켠 화면 보호기 (입력으로 안 깸) */
 for (const t of ['keydown', 'pointerdown', 'wheel', 'touchstart']) addEventListener(t, e => { if (SV.on && !SV.quiet) { e.preventDefault(); e.stopImmediatePropagation(); if (t === 'wheel') return; } svPoke(); }, { capture: true, passive: false });   // 휠도 화면 보호기를 안 풂
