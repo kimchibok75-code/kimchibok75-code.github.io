@@ -7,6 +7,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { JUMPMAP, jumpMap, MINI_PUB, MINI_ADM_REC } from '../../assets/js/game-rules.js';
 import { toRooms } from './town.js';
+import { miniLog } from './macro.js';
 
 const now = () => Date.now();
 const J = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json' } });
@@ -16,7 +17,7 @@ async function sha256(s) {
 }
 
 export class Jump extends DurableObject {
-  constructor(ctx, env) { super(ctx, env); this.r = undefined; }
+  constructor(ctx, env) { super(ctx, env); this.r = undefined; this.tr = new Map(); }
   async load() { if (this.r === undefined) this.r = (await this.ctx.storage.get('r')) || null; return this.r; }
   async keep() { await this.ctx.storage.put('r', this.r); }
 
@@ -29,7 +30,7 @@ export class Jump extends DurableObject {
       if (b.pub && R?.done && t < (R.doneAt || 0) + MINI_PUB.cd) return J({ error: `${Math.ceil(((R.doneAt || 0) + MINI_PUB.cd - t) / 1000)}초 뒤에 다시 열 수 있어요` }, 400);   // 2026-12-13 누구나 여는 것: 끝나고 1분 뒤부터
       const start = t + (b.pub ? JUMPMAP.recruit : MINI_ADM_REC);   /* 2026-12-19 관리자가 연 것은 30초 */
       this.r = { start, endAt: start + (JUMPMAP.cd + JUMPMAP.time) * 1000, seed: 1 + Math.floor(Math.random() * 2e9), players: {}, wins: [], done: false, rv: 0, pub: b.pub ? 1 : 0, by: b.pub ? String(b.by || '').slice(0, 12) : '' };
-      await this.keep(); await this.ctx.storage.setAlarm(start);
+      this.tr = new Map(); await this.keep(); await this.ctx.storage.setAlarm(start);
       return J({ start, seed: this.r.seed });
     }
     if (p === '/now') {   // 개발자(테스트 계정 · 테스트 서버): 모집을 건너뛰고 3초 뒤 바로 시작
@@ -69,6 +70,15 @@ export class Jump extends DurableObject {
     return J({ error: 'not found' }, 404);
   }
 
+  // 2026-12-26 사용자: 한 판 기록 자세히 (메모리에만 모아 끝날 때 mini_log로). s = 1초마다 [초, x, y] · rej 거절한 순간 이동 · big/bigH 한 번에 700 넘게 오른 횟수/높이 · v 5초 동안 가장 빠른 오르기(1초당)
+  track(uid) { let q = this.tr.get(uid); if (!q) this.tr.set(uid, q = { s: [], n: 0, rej: 0, big: 0, bigH: 0, v: 0, w: [], gap: 0, sec: -1 }); return q; }
+  async logAll(R, t) {
+    if (R.logged) return; R.logged = 1;
+    const rows = Object.entries(R.players).map(([id, P]) => { const q = this.tr.get(+id), w = R.wins.find(x => x.id === +id), sus = [];
+      if (q?.rej >= 3) sus.push(`순간 이동 ${q.rej}번 거절`); if (q?.bigH >= 1500) sus.push(`끊긴 사이 ${Math.round(q.bigH)} 높이를 한 번에 오름`); if (q?.v > 320) sus.push(`너무 빠른 오르기 (1초 ${Math.round(q.v)})`); if (P.ng) sus.push(`완주 거절 ${P.ng}번`);
+      return [+id, P.rank, sus.join(' · '), { time: w?.at || 0, top: P.top, n: q?.n || 0, rej: q?.rej || 0, big: q?.big || 0, bigH: Math.round(q?.bigH || 0), v: Math.round(q?.v || 0), gap: q?.gap || 0, H: JUMPMAP.H, s: q?.s || [] }]; });
+    this.tr = new Map(); await miniLog(this.env, 'jump', R.start, rows, t);
+  }
   send(ws, o) { try { ws.send(JSON.stringify(o)); } catch {} }
   all(o) { const s = JSON.stringify(o); for (const w of this.ctx.getWebSockets()) { const a = w.deserializeAttachment(); if (a?.uid) try { w.send(s); } catch {} } }
   pub(R, full) { return { ps: Object.entries(R.players).map(([id, p]) => full ? { id: +id, n: p.n, look: p.look, x: p.x, y: p.y, rank: p.rank, at: p.at || 0 } : [+id, p.x, p.y, p.rank, p.at || 0]) }; }
@@ -93,8 +103,12 @@ export class Jump extends DurableObject {
     if (m.t === 'p' && Number.isFinite(m.x) && Number.isFinite(m.y)) {
       { const w = Math.floor(t / 1000); if (P.mw !== w) { P.mw = w; P.mc = 0; } if (++P.mc > 15) return; }   /* 1초에 15개까지 (서버 시계가 메시지 사이에 안 흐를 때가 있어 시간 간격으로는 안 거름) */   /* 2026-12-21 사용자: 남이 날아다니듯 보임 → 0.1초마다 받고 받은 시각(at)을 같이 알려 화면이 그대로 재생 */
       const ny = Math.max(0, Math.min(JUMPMAP.H, Math.round(m.y))), dt = P.at ? (t - P.at) / 1000 : 1;
+      const q = this.track(a.uid); q.n++; if (P.at) q.gap = Math.max(q.gap, Math.round(dt * 10) / 10);
       const cpOk = jumpMap(R.seed).cps.some(q => Math.abs(q.y - ny) <= 2 && P.top <= q.y + 6);   // 2026-11-26 세이브 라인: 이미 올라가 본 세이브 발판으로 돌아가는 건 됨
-      if (!cpOk && P.y - ny > 260 + dt * 500) return;   // 한꺼번에 너무 높이 오름 (점프로는 못 감) → 무시
+      if (!cpOk && P.y - ny > 260 + dt * 500) { q.rej++; return; }   // 한꺼번에 너무 높이 오름 (점프로는 못 감) → 무시
+      if (cpOk && P.y - ny > 200) q.w = [];   // 세이브 발판으로 돌아간 것은 오르기로 안 침
+      else { const up = P.y - ny; if (up > 700) { q.big++; q.bigH += up; } q.w.push([t, ny]); while (q.w.length > 1 && t - q.w[0][0] > 5000) q.w.shift(); if (t - q.w[0][0] >= 3000) q.v = Math.max(q.v, (q.w[0][1] - ny) / ((t - q.w[0][0]) / 1000)); }
+      { const sc = Math.floor((t - R.start) / 1000); if (sc !== q.sec && q.s.length < 400) { q.sec = sc; q.s.push([sc, Math.round(m.x), ny]); } }
       P.x = Math.max(0, Math.min(JUMPMAP.W, Math.round(m.x))); P.y = ny; P.at = t; P.top = Math.min(P.top ?? ny, ny);
       if (t - (R.bAt || 0) >= 60) this.tell(R, t);
       return;
@@ -102,6 +116,7 @@ export class Jump extends DurableObject {
     if (m.t === 'goal') {
       const G = jumpMap(R.seed).goal;
       if (P.rank || t >= R.endAt || Math.abs(P.y - G.y) > 160 || t - R.start < (JUMPMAP.cd + JUMPMAP.minClear) * 1000) return this.send(ws, { t: 'nogoal' });
+      if (!P.rank && (this.tr.get(a.uid)?.bigH || 0) > JUMPMAP.H / 2) { P.ng = (P.ng || 0) + 1; return this.send(ws, { t: 'nogoal' }); }   // 2026-12-26 가만히 있다가 한 번에 꼭대기로 옮긴 것 (높이 절반 넘게)
       P.rank = R.wins.length + 1;
       const w = { id: a.uid, n: P.n, r: P.rank, at: t - R.start - JUMPMAP.cd * 1000 };
       R.wins.push(w);
@@ -128,7 +143,7 @@ export class Jump extends DurableObject {
       return;
     }
     if (!pn) { R.done = true; R.doneAt = t; return this.keep(); }
-    if (t >= R.endAt) { R.done = true; R.doneAt = t; await this.keep(); this.all({ t: 'end', now: t }); return; }
+    if (t >= R.endAt) { R.done = true; R.doneAt = t; await this.keep(); this.all({ t: 'end', now: t }); await this.logAll(R, t); return; }
     if (t - (R.bAt || 0) >= 200) this.tell(R, t);   /* 받을 때마다 알리므로 알람은 조용할 때만 */
     if (t - (R.kAt || 0) > 5000) { R.kAt = t; await this.keep(); }   // 자리 · 최고 높이는 5초마다 저장
     await this.ctx.storage.setAlarm(t + 250);

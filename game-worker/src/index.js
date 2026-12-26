@@ -50,6 +50,7 @@ import { GP, gpOf, gpSnap, giveExp, JUMP_COIN, NPC_DELIV, HEIST, GRADE_UP, grade
 import { LDG_SWEEP } from '../../assets/js/game-rules.js';   // 2026-12-14 전리품 던전 소탕
 import { maintGet, maintSet, MAINT_MSG } from './maint.js';
 import { lifeEcon, econDue, econList, craftStat } from './econ.js';   // 2026-11-27 생활 경제 지표 (3시간마다)
+import { macroIn, macroScan, macroCount, macroList, macroUser, macroOk } from './macro.js';   // 2026-12-26 매크로 감시
 import { track, bumpReject, scan, snapAll, restore, groups, hash as gHash, devOf } from './guard.js';
 import { riskScan, riskList, riskAct } from './risk.js';   // 2026-12-15 부정 거래 검토
 export { Raid };
@@ -171,6 +172,7 @@ export default {
         env.DB.prepare('DELETE FROM ccu WHERE at < ?').bind(t - 90 * d),   // 2026-11-25 동시 접속 기록 90일   // 2026-11-21 오류 기록 14일
       ]).catch(() => {}));
       ctx.waitUntil(scan(env).catch(e => console.error('scan', e?.stack || e)));   // 2026-11-20 어뷰징 감시 (한 시간마다)
+      ctx.waitUntil(macroScan(env).catch(e => console.error('macro', e?.stack || e)));   // 2026-12-26 매크로 점수 (한 시간마다)
       ctx.waitUntil(riskScan(env).catch(e => console.error('risk', e?.stack || e)));   // 2026-12-15 치우친 거래 검토 (한 시간마다)
       if (new Date(t + 9 * 3600e3).getUTCHours() === 4) ctx.waitUntil(snapAll(env, dayKey(t)).catch(e => console.error('snap', e?.stack || e))); ctx.waitUntil(econDay(env, dayKey(t)).catch(e => console.error('econ', e?.stack || e)));   // 매일 새벽 4시 캐릭터 사본
     }
@@ -381,7 +383,7 @@ async function route(req, env, url, timing, ctx) {
   if (s.user.nick === BOT.nick && (tradeRoute || /^\/api\/(market|guild)/.test(p))) fail(403, '클로드AI는 경매장 · 모험가 길드를 쓰지 않아요');   // 2026-12-04
   if (m === 'POST' && g && !tradeRoute && !VER_FREE.has(p) && !/^(localhost|127\.0\.0\.1)$/.test(url.hostname) && !(await verOk(req))) return json({ error: '게임이 새로 바뀌었어요. 새로 고침할게요', ver: VER.cur, old: 1 }, 426);   // 2026-11-28 예전 화면 막기
   if (m === 'POST' && g) { const b = await readBody(req); if (b && typeof b === 'object') { for (const k of Object.keys(b)) if (k[0] === '_') delete b[k]; b._dev = String(req.headers.get('X-Dev') || '').slice(0, 64); if (b.hk && typeof b.hk === 'object') b.hk.dev = b._dev; if (/^(localhost|127\.0\.0\.1)$/.test(url.hostname)) b._local = 1; }   // 2026-11-21 _로 시작하는 값은 서버 안에서만 씀 (예: 분수 _o를 보내 잭팟을 고르는 것 막기) · 2026-11-23 _local = 이 컴퓨터 테스트 서버
-    try { return await play(env, s.user, (c, at, out) => { statIn(c, b.st); jailCheck(c, p, at); if (PRO_PATH.test(tradeRoute ? '/api/market/' + tradeRoute[2] : p) && !c._adm) { if (!proOk(c)) fail(400, proTxt(c)); if ((s.user.trade_until || 0) > at) fail(403, `거래가 정지된 계정이에요 (${kTime(s.user.trade_until)}까지). 받기 · 취소는 할 수 있어요`); }   /* 2026-12-15 부정 거래 조치 */ return g(c, b, at, out, env, s.user, ctx); }, b.pu && typeof b.pu === 'object' ? b.pu : null, b.hk && typeof b.hk === 'object' ? (b._local ? b.hk : { k: b.hk.k, ...(typeof b.hk.id === 'string' && /^[a-f0-9-]{36}$/.test(b.hk.id) && Number.isSafeInteger(b.hk.start) && { id: b.hk.id, start: b.hk.start }), dev: b._dev, cov: Math.max(0, Math.min(3600, +b.hk.cov || 0)), ...(Array.isArray(b.hk.fp) && { fp: b.hk.fp.slice(0, 4).map(v => +v || 0) }), ...(b.hk.b > 0 && { b: Math.min(12, Math.floor(+b.hk.b) || 0), bk: b.hk.bk && typeof b.hk.bk === 'object' ? b.hk.bk : null }) }) : null, timing); } catch (e) {   /* hk.ex(3배속 시계)는 이 컴퓨터 테스트 서버만 */ if (e instanceof HttpError && e.status === 400) await bumpReject(env, s.user.id); throw e; } }
+    try { const res = await play(env, s.user, (c, at, out) => { statIn(c, b.st); jailCheck(c, p, at); if (PRO_PATH.test(tradeRoute ? '/api/market/' + tradeRoute[2] : p) && !c._adm) { if (!proOk(c)) fail(400, proTxt(c)); if ((s.user.trade_until || 0) > at) fail(403, `거래가 정지된 계정이에요 (${kTime(s.user.trade_until)}까지). 받기 · 취소는 할 수 있어요`); }   /* 2026-12-15 부정 거래 조치 */ return g(c, b, at, out, env, s.user, ctx); }, b.pu && typeof b.pu === 'object' ? b.pu : null, b.hk && typeof b.hk === 'object' ? (b._local ? b.hk : { k: b.hk.k, ...(typeof b.hk.id === 'string' && /^[a-f0-9-]{36}$/.test(b.hk.id) && Number.isSafeInteger(b.hk.start) && { id: b.hk.id, start: b.hk.start }), dev: b._dev, cov: Math.max(0, Math.min(3600, +b.hk.cov || 0)), ...(Array.isArray(b.hk.fp) && { fp: b.hk.fp.slice(0, 4).map(v => +v || 0) }), ...(b.hk.b > 0 && { b: Math.min(12, Math.floor(+b.hk.b) || 0), bk: b.hk.bk && typeof b.hk.bk === 'object' ? b.hk.bk : null }) }) : null, timing); ctx.waitUntil(macroIn(env, s.user.id, p, b, true)); return res; } catch (e) {   /* hk.ex(3배속 시계)는 이 컴퓨터 테스트 서버만 */ if (e instanceof HttpError && e.status === 400) await bumpReject(env, s.user.id); throw e; } }
   if (m === 'POST' && p === '/api/password') return changePw(req, env, s);
   if (m === 'POST' && p === '/api/nick') return changeNick(req, env, s);
   if (m === 'POST' && p === '/api/recovery-code') return newRecovery(req, env, s.user);
@@ -3287,7 +3289,7 @@ async function admin(p, m, req, env, user, url) {
       DB.prepare('SELECT COUNT(DISTINCT user_id) AS n FROM flags WHERE ok_until < ?').bind(t),
       DB.prepare('SELECT COUNT(*) AS n FROM errlog WHERE last_at > ?').bind(t - DAY)]);
     const rk = await DB.prepare("SELECT COUNT(*) AS n FROM risk_cases WHERE status = 'open' AND lk > 0").first().catch(() => ({ n: 0 }));
-    return json({ risk: rk?.n || 0, users: users.results[0].n, signups: sign.results[0].n, active: act.results[0].n, reports: rep.results[0].n, flags: fl.results[0].n, errs: er.results[0].n, maint: await maintGet(env, true), heist: await heistOnGet(env, true), winter: await winterGet(env, true) });
+    return json({ macro: await macroCount(env), risk: rk?.n || 0, users: users.results[0].n, signups: sign.results[0].n, active: act.results[0].n, reports: rep.results[0].n, flags: fl.results[0].n, errs: er.results[0].n, maint: await maintGet(env, true), heist: await heistOnGet(env, true), winter: await winterGet(env, true) });
   }
   if (m === 'GET' && p === '/api/admin/device') {   // 2026-12-08 사용자: PC · 휴대폰 비율 (동시 접속 = ccu 5분마다 · 이용 시간 = life.cnt.tp/tm · 하루 합 = econ_day 차이)
     const [cc, pp, ed] = await DB.batch([
@@ -3317,6 +3319,10 @@ async function admin(p, m, req, env, user, url) {
     const u = await userOf(id), days = Math.max(1, Math.min(365, Number(body.days) || 30));
     await DB.prepare('UPDATE flags SET ok_until = ? WHERE user_id = ?').bind(t + days * DAY, u.id).run(); await done('flag-ok', `${u.nick} ${days}일`); return json({ ok: true });
   }
+  if (m === 'GET' && p === '/api/admin/macro') return json(await macroList(env, t));   // 2026-12-26 🤖 매크로 감시
+  if (m === 'GET' && p === '/api/admin/macro/user') return json(await macroUser(env, Number(q('id')) || 0, t));
+  if (m === 'POST' && p === '/api/admin/macro/ok') { const u = await userOf(id), d = body.days === 0 ? 0 : 30; await macroOk(env, u.id, d, t); await done('macro-ok', `${u.nick} ${d}일`); return json({ ok: true }); }
+  if (m === 'POST' && p === '/api/admin/macro/scan') { const n = await macroScan(env, t); await done('macro-scan', String(n)); return json({ ok: true, n }); }
   if (m === 'POST' && p === '/api/admin/scan') { const n = await scan(env); await done('scan', String(n)); return json({ ok: true, n }); }   // 지금 바로 다시 검사
   if (m === 'POST' && p === '/api/admin/snap-now') { await snapAll(env, dayKey(t)); await done('snap', dayKey(t)); return json({ ok: true }); }
   if (m === 'GET' && p === '/api/admin/market-resale') return json(await marketResaleReview(env, t));

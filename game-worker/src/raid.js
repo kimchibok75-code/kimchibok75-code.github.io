@@ -4,6 +4,7 @@
 // - 보스는 무조건 잡힘: 1초마다 최대 체력의 1/RAID.drain 만큼 저절로 깎임 + 참가자가 보낸 피해 (초당 피해로 막음)
 // - 보상은 끝난 뒤 각자 /api/raid/claim 으로 받음 (여기서는 누가 얼마나 때렸는지만 기억)
 import { DurableObject } from 'cloudflare:workers';
+import { miniLog } from './macro.js';
 import { RAID_HELP, AURA_SETS, NPC_NAMES, HATS, EYE_SKINS, SUITS, WSKINS, HAIRS_FREE, HAIR_COLORS, FACES, BODIES, JOBS, RAID, RAID_BOSS, isHourlyRaid, raidSkip, raidBossOf, raidPattern, raidAim, RAID_AIM, LICH, lichSkHp, lichSkPick, MIRROR } from '../../assets/js/game-rules.js';
 
 const now = () => Date.now();
@@ -228,6 +229,14 @@ export class Raid extends DurableObject {
     return J({ error: 'not found' }, 404);
   }
 
+  // 2026-12-26 사용자: 거울 마녀 등 모든 레이드의 한 판 기록 자세히 (메모리에 모아 끝날 때 mini_log로). raw 화면이 보고한 피해 · mx 가장 큰 보고 · ov 한도의 몇 배까지 보고했는지 · ovN 10배 넘은 횟수 · bad 이상한 값 · mv 움직인 칸 · still 가장 오래 가만히 있은 초 · wr 오답 분신 · br 부순 거울
+  track(uid) { this.rl ||= new Map(); let q = this.rl.get(uid); if (!q) this.rl.set(uid, q = { n: 0, raw: 0, mx: 0, ov: 0, ovN: 0, bad: 0, mv: 0, still: 0, wr: 0, br: 0 }); return q; }
+  async logAll(R, t) {
+    const L = Object.entries(R.players).filter(([, P]) => !P.bot), tot = L.reduce((a, [, P]) => a + (P.dmg || 0), 0) || 1, sec = Math.max(1, (t - R.start) / 1000);
+    const rows = L.map(([id, P]) => { const q = this.rl?.get(+id) || {}, sus = []; if (q.bad) sus.push(`이상한 값 ${q.bad}번 보냄`); if (q.ovN >= 5) sus.push(`한도의 10배 넘는 피해 ${q.ovN}번 보고 (최고 ${Math.round(q.ov)}배)`);
+      return [+id, 1 + L.filter(([, o]) => o.dmg > P.dmg).length, sus.join(' · '), { boss: R.boss, sec: Math.round(sec), fail: R.fail ? 1 : 0, dead: P.dead ? 1 : 0, lv: P.lv || 0, dps: Math.round(P.dps || 0), dmg: Math.round(P.dmg || 0), share: +((P.dmg || 0) / tot).toFixed(3), n: q.n || 0, raw: Math.round(q.raw || 0), mx: Math.round(q.mx || 0), ov: +(q.ov || 0).toFixed(1), bad: q.bad || 0, mv: Math.round((q.mv || 0) / 32), still: Math.round(q.still || 0), ...(R.boss === 'mirror' && { wr: q.wr || 0, br: q.br || 0 }) }]; });
+    this.rl = new Map(); await miniLog(this.env, 'raid', R.start, rows, t);
+  }
   send(ws, o) { try { ws.send(JSON.stringify(o)); } catch {} }
   all(o) { const s = JSON.stringify(o); for (const w of this.ctx.getWebSockets()) { const a = w.deserializeAttachment(); if (a?.uid) try { w.send(s); } catch {} } }
   // 2026-11-21 보스 공격 순서 (시작 시각으로 정해짐, 화면과 같은 계산). 한 번만 만들어 둠
@@ -275,6 +284,10 @@ export class Raid extends DurableObject {
       return;
     }
     if (m.t === 'p') {   // 내 위치 + 지난번 뒤로 준 피해 + 쓰러짐
+      const Q = this.track(a.uid);
+      if (t >= R.start && !P.dead) { Q.n++; const big = v => v === Infinity || v === -Infinity || typeof v === 'number' && v < 0; if (big(m.d) || m.s && typeof m.s === 'object' && Object.entries(m.s).some(([k, v]) => !/^(-?\d+|[a-z]\w{0,11})$/.test(k) || k in Object.prototype || big(v))) Q.bad++;
+        if (Number.isFinite(m.d) && m.d > 0) { Q.raw += m.d; Q.mx = Math.max(Q.mx, m.d); }
+        if (Number.isFinite(m.x) && Number.isFinite(m.y)) { const d = Q.lx === undefined ? 0 : Math.hypot(m.x - Q.lx, m.y - Q.ly); if (d > 6 || Q.lx === undefined) { Q.lx = m.x; Q.ly = m.y; Q.lt = t; Q.mv += d; } else Q.still = Math.max(Q.still, (t - Q.lt) / 1000); } }
       if (Number.isFinite(m.x) && Number.isFinite(m.y)) { P.x = Math.max(0, Math.min(RAID.W * 32, m.x)); P.y = Math.max(0, Math.min(RAID.H * 32, m.y)); }
       if (m.dead) P.dead = true;
       if (Number.isFinite(m.r)) P.ride = m.r > 0 && !P.dead ? t + Math.min(16, m.r) * 1000 : 0;   // 2026-11-23 와일드헌터 늑대 질풍: 늑대를 타고 있음 (남은 초)
@@ -290,15 +303,16 @@ export class Raid extends DurableObject {
         const sec = Math.min(3, Math.max(0, (t - (P.at || R.start)) / 1000));
         // 스킬은 한 번에 크게 들어가니까, 안 쓴 한도를 8초어치까지 모아 둠
         let allow = P.dps * 2.5 * sec * (R.rage ? RAID.rage.def : 1) + (P.spare || 0);   /* 2026-11-21 광폭화 중에는 보스가 단단해져서 한도도 줄임 */
+        { const r = Number.isFinite(m.d) && m.d > 0 && allow > 0 ? m.d / allow : 0; Q.ov = Math.max(Q.ov, r); if (r > 10) Q.ovN++; }
         let kill = 0;
         if (R.boss === 'mirror' && R.mw) {   // 2026-11-28 거울 마녀: 분신 · 감옥 · 궁극기 거울에 준 피해 (같은 한도 안에서 먼저). 갇힌 사람은 못 때림 · 마녀가 숨어 있으면 보스 피해 없음
           const M = R.mw, heal = []; let ch = 0;
           if (M.ent['p' + a.uid]) { m.d = 0; m.s = null; }
           if (m.s && typeof m.s === 'object') for (const [id, v] of Object.entries(m.s).slice(0, 10)) {
-            const E = M.ent[id]; if (!E || !(Number(v) > 0)) continue;
+            const E = Object.hasOwn(M.ent, id) ? M.ent[id] : null; if (!E || !(Number(v) > 0)) continue;   /* 2026-12-26 'constructor' 같은 이름을 보내면 피해가 NaN이 되어 순위가 깨지던 것 */
             const d = Math.min(Number(v), allow); allow -= d; if (d <= 0) continue;
-            if (E.wrong) { const h = Math.round(d * MIRROR.self.heal); R.hp = Math.min(R.max, R.hp + h); heal.push([id, h]); }   // 오답 분신: 그 피해만큼 마녀 회복
-            else { const dd = Math.min(d, E.hp); E.hp -= dd; P.dmg += dd; if (E.hp <= 0) { delete M.ent[id]; ch = 1; } }
+            if (E.wrong) { const h = Math.round(d * MIRROR.self.heal); R.hp = Math.min(R.max, R.hp + h); heal.push([id, h]); Q.wr++; }   // 오답 분신: 그 피해만큼 마녀 회복
+            else { const dd = Math.min(d, E.hp); E.hp -= dd; P.dmg += dd; if (E.hp <= 0) { delete M.ent[id]; ch = 1; Q.br++; } }
           }
           if (heal.length) this.all({ t: 'mwh', h: heal, hp: Math.round(R.hp), now: t });
           if (M.inv) m.d = 0;
@@ -447,7 +461,7 @@ export class Raid extends DurableObject {
     if (t < R.start - 50) return this.ctx.storage.setAlarm(R.start);
     if (!R.max) {   // 시작: 보스 체력 = 참가자 초당 피해 합 × hpSec
       const list = Object.values(R.players);
-      if (!list.length) { R.done = true; R.endAt = t; return this.keep(); }
+      this.rl = new Map(); if (!list.length) { R.done = true; R.endAt = t; return this.keep(); }
       R.last = t;
       if (RAID_HELP.on) {   // 2026-11-25 마을 주민 3~5명이 도와주러 옴 (세기 = 참가자 평균 초당 피해 · 레벨 = 평균 레벨)
         const n = RAID_HELP.min + Math.floor(Math.random() * (RAID_HELP.max - RAID_HELP.min + 1)), avg = list.reduce((a, p) => a + p.dps, 0) / list.length, lv = 0, used = new Set();
@@ -470,7 +484,7 @@ export class Raid extends DurableObject {
     if (R.boss === 'mirror' && R.mw && !R.mw.ult) R.hp = Math.max(R.hp, R.max * MIRROR.ult.at);
     if (!R.rage && R.hp > 0 && R.hp <= R.max * RAID.rage.hp) R.rage = t;   // 2026-11-21 체력 30% 아래 → 광폭화 (한 번 켜지면 끝까지)
     this.aim(R, t);
-    if (R.hp <= 0 || t >= R.start + RAID.max || !alive) { for (const h of R.hlp || []) if (Math.random() < .7) this.all({ t: 'hs', id: h.id, s: pick(HS[R.hp > 0 ? 'fail' : 'win']) });   /* 2026-11-25 도우미 주민 마지막 한마디 */ if (R.hp > 0) R.fail = 1; else R.hp = 0; R.done = true; R.endAt = t; R.sk = []; if (R.mw) { R.mw.ev = null; R.mw.ent = {}; R.mw.inv = 0; } await this.keep(); this.all({ t: 'end', ...this.pub(R) }); return; }   // 2026-11-22 5분 안에 못 잡으면 실패
+    if (R.hp <= 0 || t >= R.start + RAID.max || !alive) { for (const h of R.hlp || []) if (Math.random() < .7) this.all({ t: 'hs', id: h.id, s: pick(HS[R.hp > 0 ? 'fail' : 'win']) });   /* 2026-11-25 도우미 주민 마지막 한마디 */ if (R.hp > 0) R.fail = 1; else R.hp = 0; R.done = true; R.endAt = t; R.sk = []; if (R.mw) { R.mw.ev = null; R.mw.ent = {}; R.mw.inv = 0; } await this.keep(); this.all({ t: 'end', ...this.pub(R) }); await this.logAll(R, t); return; }   // 2026-11-22 5분 안에 못 잡으면 실패
     this.tell(R, t);
     if ((t - R.start) % 10e3 < 1000) await this.keep();   // 10초마다 저장 (방이 잠깐 내려가도 이어지게)
     await this.ctx.storage.setAlarm(t + 1000);

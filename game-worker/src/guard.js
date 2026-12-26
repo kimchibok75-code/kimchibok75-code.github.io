@@ -23,6 +23,7 @@ export async function track(env, uid, req) {
 export const bumpReject = (env, uid) => env.DB.prepare(`INSERT INTO rejects (user_id, hr, n) VALUES (?, ?, 1) ON CONFLICT(user_id, hr) DO UPDATE SET n = n + 1`)
   .bind(uid, Math.floor(Date.now() / H)).run().catch(() => {});
 
+const KILL_HR = 330 * 60;   // 2026-12-26 한 시간 처치 수가 이보다 많으면 표시 (실제로 가장 빠른 사람도 1분 약 255마리)
 const cumExp = (lv, exp) => { let s = exp || 0; for (let l = 1; l < lv; l++) s += needExp(l); return s; };
 const HIDE = "u.is_admin = 0 AND u.nick <> '테스트' AND u.nick NOT LIKE 'zz%'";
 
@@ -48,7 +49,7 @@ export async function scan(env) {
   }
 
   // 2) 너무 빠른 성장: 2026-12-15 사용자 — '보통' 기준이 예전 경제라 접속한 모두가 걸려서 표시는 끔 (기록만 둠). 부정 거래는 risk.js가 따로 봄
-  const chars = (await DB.prepare(`SELECT c.user_id AS id, c.lv, c.exp, CASE WHEN json_valid(c.life) THEN json_extract(c.life, '$.earn') END AS earn
+  const chars = (await DB.prepare(`SELECT c.user_id AS id, c.lv, c.exp, CASE WHEN json_valid(c.life) THEN json_extract(c.life, '$.earn') END AS earn, CASE WHEN json_valid(c.life) THEN json_extract(c.life, '$.cnt.kills') END AS kills
     FROM characters c JOIN users u ON u.id = c.user_id WHERE c.updated_at > ? AND ${HIDE}`).bind(t - 2 * H).all()).results;
   const old = new Map((await DB.prepare('SELECT * FROM growth').all()).results.map(r => [r.user_id, r]));
   const saveG = [];
@@ -59,7 +60,9 @@ export async function scan(env) {
       if (false && xr > xNorm * 4) flag(c.id, 'fast-exp', `경험치가 시간당 ${Math.round(xr).toLocaleString()} (보통의 ${(xr / xNorm).toFixed(1)}배)`, Math.min(5, Math.floor(xr / xNorm / 2)));
       if (false && er > Math.max(gNorm * 10, 5e5)) flag(c.id, 'fast-gold', `번 돈이 시간당 ${Math.round(er).toLocaleString()}골드 (보통의 ${(er / gNorm).toFixed(1)}배)`, Math.min(5, Math.floor(er / gNorm / 5)));
     }
-    saveG.push(DB.prepare('INSERT OR REPLACE INTO growth (user_id, at, xp, earn) VALUES (?, ?, ?, ?)').bind(c.id, t, xp, earn));
+    const kl = Number(c.kills) || 0;
+    if (g && g.kills >= 0 && hr >= .5 && hr <= 3 && (kl - g.kills) / hr > KILL_HR) flag(c.id, 'kill-rate', `한 시간에 몬스터 ${Math.round((kl - g.kills) / hr).toLocaleString()}마리 처치로 보고 (1분 ${Math.round((kl - g.kills) / hr / 60)}마리)`, 4);   // 2026-12-26 처치 보고 조작
+    saveG.push(DB.prepare('INSERT OR REPLACE INTO growth (user_id, at, xp, earn, kills) VALUES (?, ?, ?, ?, ?)').bind(c.id, t, xp, earn, kl));
   }
 
   // 3) 매크로·봇 의심: 2026-12-15 끔 — 자동 생활 · 화면 보호기(공식 기능)도 걸려서 의미가 없었음

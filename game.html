@@ -2828,6 +2828,10 @@ body.saunaing #raidBox .rb-bar, body.saunaing #raidMin { display: none !importan
 .updl > li.upx .upd-cp { color: var(--ink); } .updl > li.upx { position: relative; background: radial-gradient(circle, #fff 0 1.6px, transparent 2.2px) 0 0 / 74px 82px, radial-gradient(circle, rgba(255,255,255,.75) 0 1.1px, transparent 1.7px) 31px 44px / 58px 66px, radial-gradient(circle, rgba(255,255,255,.5) 0 2.4px, transparent 3.2px) 52px 18px / 126px 138px, linear-gradient(170deg, #12402f 0%, #1c5a41 30%, #8f1f2a 100%); border: 1.5px solid #f3e2b8; border-radius: 16px; padding: 14px 12px 12px; }
 .updl > li.upx .updh { padding: 2px 2px 8px; } .updl > li.upx .updh b { color: #ffe9a8; } .updl > li.upx .updh span { color: #fff; } .updl > li.upx .updh small { color: rgba(255,255,255,.85); }
 .upx-in { background: #fffdf8; border-radius: 12px; padding: 6px 12px 10px; } .upx-in .updc { color: #b3262e; margin: 12px 0 3px; } .upx-in .updc:nth-of-type(even) { color: #1f7a4d; }
+.ntcl { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; } .ntcl > li { padding: 14px 14px 16px; border: 1.5px solid var(--line); border-radius: 14px; background: #fff; } .ntcl > li.imp { border-color: #d9534f; background: #fffafa; }
+.ntc-h { display: flex; align-items: center; gap: 8px; } .ntc-h i { font-style: normal; font-size: 12px; font-weight: 800; color: #fff; background: #cf3b36; border-radius: 6px; padding: 2px 7px; } .ntc-h small { color: var(--ink-soft); } .ntcl h4 { margin: 7px 0 8px; font-size: calc(18px * var(--fs, 1)); line-height: 1.35; word-break: keep-all; } .ntcl p { margin: 0 0 9px; line-height: 1.6; word-break: keep-all; font-size: calc(14.5px * var(--fs, 1)); } .ntcl p:last-child { margin-bottom: 0; }
+.ntcl h5 { margin: 13px 0 5px; font-size: calc(14.5px * var(--fs, 1)); color: #b3261e; } .ntcl ul { margin: 0 0 12px; padding: 9px 12px 9px 27px; border-radius: 10px; background: rgba(31,42,58,.05); display: grid; gap: 5px; line-height: 1.5; word-break: keep-all; font-size: calc(14px * var(--fs, 1)); }
+/* 2026-12-26 관리자 매크로 감시 */ .mac-g { display: grid; grid-template-columns: 34px repeat(24, minmax(0, 1fr)); gap: 2px; align-items: center; font-size: 10.5px; color: var(--ink-soft); } .mac-g i { height: 15px; border-radius: 3px; background: #eef0f4; } .mac-g span { white-space: nowrap; overflow: visible; } .mac-l { display: grid; gap: 6px; font-size: calc(12.5px * var(--fs, 1)); } .mac-l > div { border-top: 1px solid var(--line); padding-top: 6px; line-height: 1.5; } .mac-l b.bad { color: #b3261e; } .mac-tr { display: block; width: 100%; height: 44px; margin-top: 4px; background: #f5f7fa; border-radius: 6px; }
 .updc { margin: 8px 0 2px; font-size: 12.5px; font-weight: 800; color: #b5562b; }   /* 2026-11-21 업데이트 분류 */
 .lim-when { margin: 4px 0 10px; padding: 10px 12px; border-radius: 12px; background: #fff4e5; font-size: 15px; line-height: 1.5; } #limitLeft { display: block; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--kimchi, #d33); }
 #rlBox { position: fixed; left: 50%; top: 16px; transform: translateX(-50%); z-index: 9999; display: flex; align-items: center; gap: 14px; width: min(560px, calc(100vw - 24px)); padding: 16px 18px; border-radius: 18px;
@@ -5457,6 +5461,7 @@ import { JOB_CENTER, GATHER_AREAS, gatherAreaInRoom, G, PATH, WATER, STONE, SOIL
   HOUSE_W, HOUSE_H, DPORTAL, ROOM_W as ROOM_W0, ROOM_H as ROOM_H0, ROOM_DOOR as ROOM_DOOR0, soft, PLAZA_C, PLAZA_R, nearWater, waterIn, shoreNear, seaAt, coastY, SEA_AT, fishShadows, FSHADOW, SEA_BOAT, SUN_PLOTS, SUN_BED, FARM_K } from './assets/js/game-map.js?v=__BUILD__';
 import { makeOcean } from './assets/js/game-ocean.js?v=__BUILD__';
 import { makeFarmBase, farmCell, FARM_TREES } from './assets/js/game-farmmap.js?v=__BUILD__';   // 2026-12-07 사용자 밭 맵   // 2026-12-07 사용자 바다 배경 (강과 바다가 만나는 곳)
+import { NOTICES } from './assets/js/game-notices.js?v=__BUILD__';   // 2026-12-26 공지사항
 import { UPDATES } from './assets/js/game-updates.js?v=__BUILD__';   // 2026-11-21 업데이트 노트
 import { DW, DH, DONG_NAME, dTileAt, dSolid, dSoft, DTREES, DBENCH, DGATE, DSPAWN, canHouseD, treeUnderHouse, LAKE } from './assets/js/game-dong.js?v=__BUILD__';
 
@@ -21172,7 +21177,7 @@ function meBadgeSync() {
 // ───────── 휴대폰 점프·공격 버튼 (2026-11-19) ─────────
 // 점프 = C (공중에서 한 번 더 = 더블 점프), 공격 = Z (사냥터에서는 꾹 누르면 계속). 레이드에서는 공격 버튼 숨김
 // ───── 2026-11-20 휴대폰 ☰ 메뉴: 관리자 · 오늘 의뢰 · 가이드 · 랭킹 · 홈페이지 · 설정 (누르면 바로가기·자동 위로 펼쳐짐) ─────
-const MENU = [['admBtn', 'admin', '관리자'], ['rankBtn', 'rank', '랭킹'], ['miniBtn', '', '미니게임', '🎮'], ['homeBtn', 'home', '홈페이지'], ['setBtn', 'settings', '설정'], ['updBtn', '', '업데이트', '📝'], ['letterBtn', '', '쪽지함', '✉️']];
+const MENU = [['admBtn', 'admin', '관리자'], ['rankBtn', 'rank', '랭킹'], ['miniBtn', '', '미니게임', '🎮'], ['homeBtn', 'home', '홈페이지'], ['setBtn', 'settings', '설정'], ['noticeBtn', '', '공지사항', '📢'], ['updBtn', '', '업데이트', '📝'], ['letterBtn', '', '쪽지함', '✉️']];
 // 2026-12-25 사용자: ✉️ 쪽지함 (관리자가 보낸 쪽지, 답장 없음). 안 읽은 수 = letterBtn data-n → 메뉴 버튼 빨간 점 · 칸 숫자
 { const b = document.createElement('button'); b.id = 'letterBtn'; b.type = 'button'; b.style.display = 'none'; b.onclick = () => { if (RD) return toast('레이드가 끝난 뒤에 볼 수 있어요'); letterSheet(); }; document.body.append(b); }
 const LTR = { list: null, open: 0 };
@@ -21188,6 +21193,7 @@ async function letterSheet(keep) {
   if (!modal.hidden && reopen === mine) draw(true);
 }
 { const b = document.createElement('button'); b.id = 'miniBtn'; b.type = 'button'; b.style.display = 'none'; b.onclick = () => { if (RD) return toast('레이드가 끝난 뒤에 할 수 있어요'); const mb = BUILDINGS.find(q => q.id === 'minigame'); if (mb) miniSheet(mb); }; document.body.append(b); }   // 2026-12-07 사용자: 메뉴 → 미니게임 (어디서든)
+{ const b = document.createElement('button'); b.id = 'noticeBtn'; b.type = 'button'; b.style.display = 'none'; b.onclick = () => { if (RD) return toast('레이드가 끝난 뒤에 볼 수 있어요'); openHall('notice'); }; document.body.append(b); }   // 2026-12-26 사용자: 메뉴 업데이트 위 공지사항 (업데이트와 같은 창, 탭만 따로)
 { const b = document.createElement('button'); b.id = 'updBtn'; b.type = 'button'; b.style.display = 'none'; b.onclick = () => { if (RD) return toast('레이드가 끝난 뒤에 볼 수 있어요'); openHall('upd'); }; document.body.append(b); }   // 2026-12-05 사용자: 메뉴 → 업데이트 = 마을회관 업데이트 탭을 그 자리에서 바로 (회관까지 걷지 않음)
 function menuRender() {
   $('#menuPop').innerHTML = MENU.filter(([id]) => $('#' + id) && !$('#' + id).hidden).map(([id, icon, n, emo]) => { const o = $('#' + id);
@@ -24408,6 +24414,32 @@ const topTagsOf = id => id ? TOP_TAGS.filter(([k]) => TOPS[k] === id) : [];
 const myUid = () => me?.uid || NET.me;
 const topTagOf = id => { const tg = topTagsOf(id); if (!tg.length) return null; const p = id === myUid() ? LIFE()?.toptag : TOPS.pick?.[id]; if (p === 'off') return null; return tg.find(([k]) => k === p) || tg[0]; };   // 2026-12-01 사용자: 'off' = 왕관 숨김
 // 2026-11-23 세부 기록: 걸은 칸·점프·채팅·이모트·춤을 화면이 모았다가 게임 요청(POST)에 st로 같이 보냄 (따로 요청하지 않음). 실패하면 되돌려 놓음
+// 2026-12-26 사용자: 매크로 감시 — 사람이 진짜로 누른 것인지(브라우저가 붙이는 isTrusted)를 세어 게임 요청에 같이 보냄. 무엇을 눌렀는지 · 글 내용은 보내지 않음
+//   i 진짜 누름 · f 가짜 입력(다른 프로그램이 만든 것, 게임이 스스로 누르는 버튼은 빼고) · x 그 프로그램 이름 · rg 똑같은 자리를 똑같은 간격으로 연속 누른 수 · tl 마우스를 안 움직이고 다른 자리를 누름 · wd 자동 조종 브라우저. 점수 계산은 서버 macro.js
+const MC = { at: 0, i: 0, f: 0, x: '', rg: 0, tl: 0, sent: 0, px: -1, py: -1, pt: 0, gap: 0, run: 0, mx: null, my: null };
+const MC_MAN = new Set(['/api/wish', '/api/raid/join', '/api/bingo/join', '/api/nrush/join', '/api/rps/join', '/api/jump/join', '/api/maze/join', '/api/jack/join', '/api/house/collect', '/api/npc/take']);
+function mcFake() {   // 이 입력을 만든 코드가 게임 안이면 '' , 밖이면 그 이름
+  const own = location.origin + location.pathname, L = String(new Error().stack || '').split('\n').filter(l => /https?:|-extension:|blob:|userscript|<anonymous>|debugger|\.js/.test(l) && !/^Error/.test(l)), game = L.filter(l => l.includes(own) || l.includes(location.origin + '/assets/js/')).length;
+  if (game > 2) return '';   // 이 함수 + 듣는 함수 2줄 말고 게임 코드가 더 있으면 게임이 스스로 누른 것 (메뉴 → 숨은 버튼 등)
+  const o = L.find(l => !l.includes(own) && !l.includes(location.origin + '/assets/js/')) || ''; let n = (o.match(/name=([^&:)\s]+)/) || o.match(/([\w%.\-]+\.user\.js)/) || o.match(/([\w-]+-extension:\/\/[\w-]+)/) || [])[1] || 'script'; try { n = decodeURIComponent(n); } catch {} return n.slice(0, 60);
+}
+function mcEv(e) {
+  if (!e.isTrusted) { const n = mcFake(); if (n) { MC.f++; if (n !== 'script' || !MC.x) MC.x = n; } return; }
+  const t = performance.now(); MC.at = t; if (e.type === 'keydown') { if (!e.repeat) MC.i++; return; }
+  if (e.type !== 'pointerdown') return; MC.i++;
+  const g = t - MC.pt, same = Math.abs(e.clientX - MC.px) < 2 && Math.abs(e.clientY - MC.py) < 2;
+  if (e.pointerType === 'mouse' && MC.mx !== null && Math.hypot(e.clientX - MC.mx, e.clientY - MC.my) > 4) MC.tl++;
+  MC.run = same && g > 250 && Math.abs(g - MC.gap) < 25 ? MC.run + 1 : 0; MC.rg = Math.max(MC.rg, MC.run); MC.gap = g; MC.pt = t; MC.px = MC.mx = e.clientX; MC.py = MC.my = e.clientY;
+}
+for (const k of ['pointerdown', 'keydown', 'click', 'mousedown', 'touchstart']) window.addEventListener(k, mcEv, { capture: true, passive: true });
+window.addEventListener('pointermove', e => { if (e.isTrusted) { MC.mx = e.clientX; MC.my = e.clientY; } }, { capture: true, passive: true });
+function mcTake(path) {   // 요청에 붙일 것 (없으면 null). 요약은 2분에 한 번, 직접 누르는 행동이면 늘
+  const man = MC_MAN.has(path), t = performance.now(), wd = navigator.webdriver ? 1 : 0, o = {};
+  if (man) o.mi = [MC.at ? Math.round(t - MC.at) : -1, QL ? 1 : 0];
+  if ((man || t - MC.sent > 120e3) && (MC.i || MC.f || wd)) { o.mc = { i: MC.i, f: MC.f, x: MC.x, rg: MC.rg, tl: MC.tl, wd }; MC.sent = t; MC.i = MC.f = MC.rg = MC.tl = 0; MC.x = ''; }
+  return man || o.mc ? o : null;
+}
+function mcBack(o) { const c = o?.mc; if (!c) return; MC.i += c.i; MC.f += c.f; MC.tl += c.tl; MC.rg = Math.max(MC.rg, c.rg); MC.x ||= c.x; MC.sent = 0; }
 const STC = { walk: 0, jump: 0, chat: 0, emote: 0, dance: 0, tp: 0, tm: 0 }, ST_NO = /^\/api\/(move|character|admin|block|report|suggest|tips|errlog|nick|password|recovery-code|reset|signup|login|recover|logout|skinpreset\/name)/;
 const stAdd = (k, n = 1) => { STC[k] += n; };
 const stHas = () => STC.walk >= 1 || STC.jump || STC.chat || STC.emote || STC.dance || STC.tp || STC.tm;
@@ -24459,8 +24491,8 @@ async function api(path, body, opts = {}) {
   finally { run.leaveRequest = null; }
 }
 async function api1(path, body, opts = {}) {
-  let st = null; if (body && typeof body === 'object' && !Array.isArray(body) && !ST_NO.test(path) && stHas()) { st = { ...STC, walk: Math.floor(STC.walk) }; STC.walk -= st.walk; STC.jump = STC.chat = STC.emote = STC.dance = STC.tp = STC.tm = 0; body = { ...body, st }; }
-  try { return await api0(path, body, opts); } catch (x) { if (st) for (const k in st) STC[k] += st[k]; throw x; }
+  let st = null; if (body && typeof body === 'object' && !Array.isArray(body) && !ST_NO.test(path) && stHas()) { st = { ...STC, walk: Math.floor(STC.walk) }; STC.walk -= st.walk; STC.jump = STC.chat = STC.emote = STC.dance = STC.tp = STC.tm = 0; body = { ...body, st }; } let mc = null; if (body && typeof body === 'object' && !Array.isArray(body) && !ST_NO.test(path)) { mc = mcTake(path); if (mc) body = { ...body, ...mc }; }
+  try { return await api0(path, body, opts); } catch (x) { if (st) for (const k in st) STC[k] += st[k]; mcBack(mc); throw x; }
 }
 async function api0(path, body, opts = {}) {
   if (CLONE?.on) return new Promise(() => {});
@@ -27602,13 +27634,14 @@ function hallSheet(b, keep) {
   reopen = () => hallSheet(b, true);
   const L = LIFE(), h = L.house, free = h && !h.d, cost = !h ? HOUSE.cost : free ? { gold: 0, wood: 0, stone: 0 } : HOUSE.move, can = canPay(cost);
   if (S.roof == null) S.roof = h ? h.roof : 0;
-  const tab = btab('hall', 'my', ['my', 'town', 'village', 'news', 'upd']);
+  const tab = btab('hall', 'my', ['my', 'town', 'village', 'news', 'notice', 'upd']);
   // 2026-11-19: 공동 건설 · 마을 소식은 소식판에서 마을회관으로 옮김
   if ((tab === 'village' || tab === 'news') && Date.now() - NEWS.at > 15e3 && !NEWS.loading) { NEWS.loading = 1; api('/api/news').then(d => { NEWS.data = d; NEWS.at = Date.now(); }).catch(() => {}).finally(() => { NEWS.loading = 0; if (!modal.hidden && btab('hall', 'my', ['village', 'news']) === tab) reopen?.(); }); }
   const sw = (pre, sel) => `<div class="swatches roofs">${HOUSE.roofs.map((c, i) => `<button type="button" style="background:${c}" data-x="${pre}:${i}" aria-pressed="${sel === i}" aria-label="지붕 색 ${i + 1}"></button>`).join('')}</div>`;
   let body = '', foot = '';
   if (tab === 'village') { body = `<div class="newsb hx">${villageView()}</div>`; vrLoad(S.vk === 'all' ? 'all' : 'cur'); }
   else if (tab === 'news') body = `<div class="newsb hx">${newsView()}</div>`;
+  else if (tab === 'notice') body = `<ol class="ntcl">${NOTICES.map(n => `<li${n.imp ? ' class="imp"' : ''}><div class="ntc-h">${n.imp ? '<i>중요</i>' : ''}<small>${n.d}</small></div><h4>${esc(n.t)}</h4>${n.b.map(x => Array.isArray(x) ? `<h5>${esc(x[0])}</h5><ul>${x[1].map(y => `<li>${esc(y)}</li>`).join('')}</ul>` : `<p>${esc(x)}</p>`).join('')}</li>`).join('')}</ol>`;   // 2026-12-26 공지사항 (game-notices.js)
   else if (tab === 'upd') body = `${updPg()}<ol class="updl">${UPDATES.slice(((S.updP || 1) - 1) * UPD_N, (S.updP || 1) * UPD_N).map(u => `<li${u.theme === 'xmas' ? ' class="upx"' : ''}><div class="updh"><b>#${u.n}</b><span>${esc(u.t)}</span><small>${u.d}</small><button class="mini upd-cp" data-x="updcopy:${u.n}">📋 복사</button></div>${u.theme ? '<div class="upx-in">' : ''}${u.g ? u.g.map(([c, L]) => `<p class="updc">${esc(c)}</p><ul>${L.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`).join('') : `<ul>${u.l.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`}${u.theme ? '</div>' : ''}</li>`).join('')}</ol>${updPg()}`;   // 2026-11-21 업데이트 노트 (game-updates.js)
   else if (tab === 'town') {
     const list = [...HOUSES].sort((a, c) => (c.id === me.uid) - (a.id === me.uid) || a.nick.localeCompare(c.nick));
@@ -27630,7 +27663,7 @@ function hallSheet(b, keep) {
         : `<div class="bs-card"><h4>🚚 이사하기</h4><div class="cs">${costChips(cost)}</div>${bbtn('place', '새 자리 고르기', '', { wide: true, dis: !can })}</div>`}`;
     foot = free ? '' : bbtn(`visit:${me.uid}`, '🚪 내 집에 들어가기', '', { wide: true, main: true });
   }
-  bsOpen(b, { wal: ['my', 'village'].includes(tab) ? ['gold', 'wood', 'stone'] : [], tabs: [['my', '🏠 내 집'], ['town', '🏘️ 이웃 집', HOUSES.length || ''], ['village', '🏗️ 공동 건설'], ['news', '📰 마을 소식'], ['upd', '📝 업데이트']], tab, body, foot,
+  bsOpen(b, { wal: ['my', 'village'].includes(tab) ? ['gold', 'wood', 'stone'] : [], tabs: [['my', '🏠 내 집'], ['town', '🏘️ 이웃 집', HOUSES.length || ''], ['village', '🏗️ 공동 건설'], ['news', '📰 마을 소식'], ['notice', '📢 공지사항'], ['upd', '📝 업데이트']], tab, body, foot,
     ready: el => { el.querySelectorAll('[data-g]').forEach(inp => inp.oninput = () => { const mx = +inp.dataset.max || 0; let v = Math.max(0, Math.floor(+inp.value || 0)); if (v > mx) { v = mx; inp.value = v; } NEWS.give[inp.dataset.g] = v; vPlanSync(el); }); if (tab === 'village') vPlanSync(el); } },
     async x => {
       const [a, v] = x.split(':');
@@ -28114,25 +28147,26 @@ function openBlocks() {
 
 // ───────── 관리자 화면 (2026-11-20 새로 정리): 🚨 의심 · 📮 신고 · 👤 사람 · 💬 채팅 · 🛠️ 운영(점검·공지·사본) · 🧪 치트 ─────────
 const fmtT = t => new Date(t).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-const ADM = { tab: 'home', done: false, chat: null, user: null, flags: null, reports: null, risk: null, riskAll: false, ov: null, cnt: { reports: 0, flags: 0, risk: 0 }, q: { nick: '', text: '', who: '' }, msg: '', sub: { safety: 'risk', stats: 'econ' } };
+const ADM = { tab: 'home', done: false, chat: null, user: null, flags: null, reports: null, risk: null, riskAll: false, ov: null, cnt: { reports: 0, flags: 0, risk: 0, macro: 0 }, macro: null, macU: {}, q: { nick: '', text: '', who: '' }, msg: '', sub: { safety: 'risk', stats: 'econ' } };
 // 2026-12-15 사용자: 관리자 화면 리뉴얼 = 큰 탭 6개 (홈 · 안전 · 사람 · 운영 · 통계 · 오류) + 안전 · 통계 안에 작은 탭. 예전 탭 이름(flags · reports · econ …)으로 열어도 알맞은 큰 탭의 작은 탭으로 감
-const ADM_SUB = { safety: [['risk', '🔗 같은 IP 거래'], ['reports', '📮 신고'], ['flags', '🧾 기타 신호'], ['chat', '💬 채팅 기록']], stats: [['econ', '📊 경제'], ['resale', '⚖️ 되팔기'], ['craft', '🍳 제작'], ['dev', '📱 기기']] };
+const ADM_SUB = { safety: [['risk', '🔗 같은 IP 거래'], ['macro', '🤖 매크로'], ['reports', '📮 신고'], ['flags', '🧾 기타 신호'], ['chat', '💬 채팅 기록']], stats: [['econ', '📊 경제'], ['resale', '⚖️ 되팔기'], ['craft', '🍳 제작'], ['dev', '📱 기기']] };
 const ADM_TOP = Object.fromEntries(Object.entries(ADM_SUB).flatMap(([t, L]) => L.map(([k]) => [k, t])));
 const ADM_B = { id: 'admin', icon: '🛡️', name: '관리자 화면' };
 // 의심 종류 (서버 guard.js의 k)
-const FLAG_K = { 'hunt-kill': '🗡️ 불가능한 사냥', 'multi-ip': '🌐 같은 IP', 'multi-dev': '📱 같은 기기', 'fast-exp': '⚡ 빠른 성장', 'fast-gold': '💰 빠른 돈', 'bot-hours': '🤖 쉬지 않음', 'bot-repeat': '🔁 같은 일 반복',
+const FLAG_K = { 'kill-rate': '⚔️ 처치 보고 이상', 'hunt-kill': '🗡️ 불가능한 사냥', 'multi-ip': '🌐 같은 IP', 'multi-dev': '📱 같은 기기', 'fast-exp': '⚡ 빠른 성장', 'fast-gold': '💰 빠른 돈', 'bot-hours': '🤖 쉬지 않음', 'bot-repeat': '🔁 같은 일 반복',
   rejects: '⛔ 거절 많음', 'report-ring': '🗳️ 짜고 신고', 'raid-ring': '🐉 같이 레이드', 'new-top': '🆕 새 계정 상위권' };
 const daysAgo = t => { const d = Math.floor((Date.now() - t) / 864e5); return d < 1 ? '오늘' : `${d}일 전`; };
 function admBadge(c) {
   if (c) ADM.cnt = c; const b = $('#admBtn'); if (!b) return;
-  const n = (ADM.cnt.risk || 0) + (ADM.cnt.reports || 0); if (n) b.dataset.n = n > 99 ? '99+' : n; else delete b.dataset.n;   /* 2026-12-15 숫자 = 검토 대기 + 신고 (기타 신호는 빼고) */
+  const n = (ADM.cnt.risk || 0) + (ADM.cnt.reports || 0) + (ADM.cnt.macro || 0); if (n) b.dataset.n = n > 99 ? '99+' : n; else delete b.dataset.n;   /* 2026-12-15 숫자 = 검토 대기 + 신고 (기타 신호는 빼고) */
 }
 $('#admBtn').onclick = () => openAdmin('home');
 async function admLoad(tab) {   // 탭마다 필요한 것을 서버에서 읽음
-  if (!ADM.ov || tab === 'home' || tab === 'ops' || tab === 'flags' || tab === 'reports' || tab === 'risk') ADM.ov = await api('/api/admin/overview').catch(() => ADM.ov);
-  if (ADM.ov) admBadge({ reports: ADM.ov.reports, flags: ADM.ov.flags, risk: ADM.ov.risk || 0 });
+  if (!ADM.ov || tab === 'home' || tab === 'ops' || tab === 'flags' || tab === 'reports' || tab === 'risk' || tab === 'macro') ADM.ov = await api('/api/admin/overview').catch(() => ADM.ov);
+  if (ADM.ov) admBadge({ reports: ADM.ov.reports, flags: ADM.ov.flags, risk: ADM.ov.risk || 0, macro: ADM.ov.macro || 0 });
   if (tab === 'home' || tab === 'ops') await miniLoad();   // 2026-12-21 미니 게임 칸 상태 (모집 중 · 진행 중)
   if (tab === 'risk') ADM.risk = await api(`/api/admin/risk${ADM.riskAll ? '?all=1' : ''}`);   // 2026-12-15 부정 거래 검토 대기
+  if (tab === 'macro') { ADM.macro = await api('/api/admin/macro'); ADM.macU = {}; }   // 2026-12-26
   if (tab === 'flags') ADM.flags = await api('/api/admin/flags');
   if (tab === 'reports') ADM.reports = (await api(`/api/admin/reports${ADM.done ? '?done=1' : ''}`)).reports;
   if (tab === 'errs') ADM.errs = (await api('/api/admin/errors')).list;
@@ -28153,11 +28187,11 @@ async function openAdmin(tab = ADM.tab, keep) {
   if (!keep) { openModal(bsWrap(ADM_B, { tag: '불러오는 중…', body: '<p class="muted" style="text-align:center;padding:24px 0">불러오는 중…</p>' })); try { await admLoad(view); } catch (x) { toastErr(x); } }
   reopen = () => openAdmin(S.btab.admin, S.btab.admin === tab);   // 탭을 바꾸면 그 탭 내용을 새로 읽음 · 2026-12-02 제보(본 서버 관리자 화면 깜빡임): 같은 탭을 다시 그릴 땐 다시 읽지 않음 ('불러오는 중…'이 계속 번쩍였음)
   const o = ADM.ov, c = ADM.cnt;
-  const tabs = [['home', '🏠 홈'], ['safety', '🚨 안전', (c.risk || 0) + (c.reports || 0)], ['user', '👤 사람'], ['ops', o?.maint?.on ? '🔒 운영' : '🛠️ 운영'], ['stats', '📊 통계'], ['errs', '🐞 오류', ADM.ov?.errs || 0], ...(DEVB() ? [['cheat', '🧪 치트']] : [])];   // 2026-12-15 리뉴얼: 큰 탭 6개 (치트는 테스트 계정 · 테스트 서버만)
+  const tabs = [['home', '🏠 홈'], ['safety', '🚨 안전', (c.risk || 0) + (c.reports || 0) + (c.macro || 0)], ['user', '👤 사람'], ['ops', o?.maint?.on ? '🔒 운영' : '🛠️ 운영'], ['stats', '📊 통계'], ['errs', '🐞 오류', ADM.ov?.errs || 0], ...(DEVB() ? [['cheat', '🧪 치트']] : [])];   // 2026-12-15 리뉴얼: 큰 탭 6개 (치트는 테스트 계정 · 테스트 서버만)
   if (tab === 'cheat' && !DEVB()) return openAdmin('home', keep);
   const tag = o ? `전체 ${fmtN(o.users)}명 · 오늘 가입 ${o.signups} · 하루 접속 ${o.active}${o.maint?.on ? ' · 🔒 점검 중 (관리자만 접속)' : ''}` : '';
   const V = ADM_VIEW[view](), isTest = me.name === TEST_NICK;
-  const subs = ADM_SUB[tab] ? `<div class="adm-subs">${ADM_SUB[tab].map(([k, n]) => { const cnt = k === 'risk' ? c.risk : k === 'reports' ? c.reports : 0; return `<button data-x="sub:${k}" aria-pressed="${k === view}">${n}${cnt ? `<i>${cnt}</i>` : ''}</button>`; }).join('')}</div>` : '';
+  const subs = ADM_SUB[tab] ? `<div class="adm-subs">${ADM_SUB[tab].map(([k, n]) => { const cnt = k === 'risk' ? c.risk : k === 'reports' ? c.reports : k === 'macro' ? c.macro : 0; return `<button data-x="sub:${k}" aria-pressed="${k === view}">${n}${cnt ? `<i>${cnt}</i>` : ''}</button>`; }).join('')}</div>` : '';
   const sw = `<div class="adm-sw"><span>지금 계정: <b>${esc(me.name)}</b>${isTest ? ' (테스트)' : ' · 랭킹에 나와요'}</span><button class="mini main" data-x="switch">${isTest ? `↩️ ${esc(store.get('cbt-token-main') ? '김치복' : '김치복 (다시 로그인)')}으로 돌아가기` : '🧪 테스트 계정으로 전환'}</button></div>`;
   bsOpen(ADM_B, { tag, tabs, tab, body: (tab === 'home' ? sw : '') + subs + V.body, foot: V.foot }, async (x, btn) => { try { if (x === 'switch') return await admSwitch(); if (x.startsWith('sub:')) { const k = x.slice(4); ADM.sub[tab] = k; await admLoad(k); return openAdmin(tab, true); } if (x.startsWith('go:')) return openAdmin(x.slice(3)); await V.on(x, btn, sheet); } catch (err) { toastErr(err); } }, true);
   if (view === 'chat') { const l = document.querySelector('#modal .admchat'); if (l) l.scrollTop = l.scrollHeight; }   // 맨 아래(가장 최근)부터 보이게
@@ -28206,7 +28240,7 @@ const ADM_VIEW = {
       body: `<div class="adm-hero"><div><b>${fmtN(o.users || 0)}</b><small>전체 계정</small></div><div><b>${o.active || 0}</b><small>하루 접속</small></div><div><b>${o.signups || 0}</b><small>오늘 가입</small></div><div class="${o.maint?.on ? 'warn' : ''}"><b>${o.maint?.on ? '🔒 점검 중' : '✅ 정상'}</b><small>서버 상태</small></div></div>
         <h4 class="adm-h">🎮 미니 게임 바로 열기</h4>${admGames()}
         <h4 class="adm-h">📌 처리할 일</h4>
-        <div class="adm-todos">${todo('risk', '🔗', c.risk, '같은 IP · 기기 계정끼리 거래', '거래 검토')}${todo('reports', '📮', c.reports, '처리 안 한 신고', '신고')}${todo('errs', '🐞', o.errs, '최근 24시간', '오류')}${todo('flags', '🧾', c.flags, '불가능한 사냥 등', '기타 신호')}</div>
+        <div class="adm-todos">${todo('risk', '🔗', c.risk, '같은 IP · 기기 계정끼리 거래', '거래 검토')}${todo('macro', '🤖', c.macro, '사람이 누르지 않은 흔적', '매크로 의심')}${todo('reports', '📮', c.reports, '처리 안 한 신고', '신고')}${todo('errs', '🐞', o.errs, '최근 24시간', '오류')}${todo('flags', '🧾', c.flags, '불가능한 사냥 등', '기타 신호')}</div>
         <h4 class="adm-h">👤 사람 찾기</h4><div class="admform"><input id="aWho" placeholder="닉네임" value="${esc(ADM.q.who)}"><button class="mini main" data-x="find">찾기</button></div>
         <h4 class="adm-h">🧭 바로 가기</h4><div class="adm-quick"><button class="mini" data-x="go:ops">🛠️ 점검 · 공지 · 이벤트</button><button class="mini" data-x="go:chat">💬 채팅 기록</button><button class="mini" data-x="go:econ">📊 경제</button><button class="mini" data-x="go:dev">📱 기기</button></div>`,
       async on(x, btn, el) { if (x === 'find') { const v = el.querySelector('#aWho').value.trim(); if (v) await admFind(v); return; } return ADM_VIEW.ops().on(x, btn, el); },   /* 2026-12-21 미니 게임 버튼은 운영 탭과 같은 처리 */
@@ -28278,6 +28312,38 @@ const ADM_VIEW = {
         const [a, id] = x.split(':');
         if (a === 'who') return admFind({ id });
         if (x === 'rescan') return openAdmin('resale');
+      },
+    };
+  },
+  macro() {   // 2026-12-26 매크로 감시 (macro.js): 점수 카드 → 자세히(7일 × 24시간 · 최근 점프/레이드 기록) · 이상한 판
+    const R = ADM.macro; if (!R) return { body: '<p class="adm-empty">불러오는 중…</p>', on() {} };
+    const LV = { hi: ['매크로 거의 확실', 'lo'], mid: ['매크로 의심', 'mid'], lo: ['지켜보기', ''] }, BN = { rdragon: '레드 드래곤', ogre: '오우거', lich: '서리 해골 군주', mirror: '거울 마녀' };
+    const span = s => { const [a, b] = String(s).split('|').map(Number); return a && b ? ` <small class="muted">(${fmtT(a)} ~ ${fmtT(b)})</small>` : ''; };
+    const trace = q => { const s = q.s || []; if (s.length < 2) return ''; const mx = Math.max(...s.map(v => v[0]), 1), H = q.H || 5000; return `<svg class="mac-tr" viewBox="0 0 300 44" preserveAspectRatio="none" role="img" aria-label="시간에 따른 높이"><polyline fill="none" stroke="#3b6fd6" stroke-width="1.6" vector-effect="non-scaling-stroke" points="${s.map(v => `${(v[0] / mx * 300).toFixed(1)},${(2 + v[2] / H * 40).toFixed(1)}`).join(' ')}"/></svg>`; };
+    const logRow = l => { const q = l.data || {}, sus = l.sus ? `<br><b class="bad">⚠️ ${esc(l.sus)}</b>` : '';
+      return l.g === 'jump' ? `<div>🦘 <b>점프 레이스</b> ${fmtT(l.at)} · ${l.rank ? `${l.rank}위 · ${Math.round((q.time || 0) / 1000)}초` : '완주 못 함'} · 가장 빠른 오르기 1초 ${nf(q.v || 0)} · 거절 ${q.rej || 0} · 가장 긴 끊김 ${q.gap || 0}초${sus}${trace(q)}</div>`
+        : `<div>🐉 <b>${BN[q.boss] || '레이드'}</b> ${fmtT(l.at)} · ${l.rank}위 (${Math.round((q.share || 0) * 100)}%) · 인정된 피해 ${fmtN(q.dmg || 0)} / 보고 ${fmtN(q.raw || 0)} · 한도의 최고 ${q.ov || 0}배 · 움직임 ${nf(q.mv || 0)}칸 · 가장 오래 멈춤 ${q.still || 0}초${q.boss === 'mirror' ? ` · 오답 분신 ${q.wr || 0} · 부순 거울 ${q.br || 0}` : ''}${sus}</div>`; };
+    const more = u => { if (u === 1) return '<p class="muted">불러오는 중…</p>'; const mx = Math.max(1, ...u.grid.flat()), dd = i => { const d = new Date((u.day - 6 + i) * 864e5); return `${d.getUTCMonth() + 1}/${d.getUTCDate()}`; };
+      return `<div class="mac-g"><span></span>${Array.from({ length: 24 }, (_, i) => `<span>${i % 6 ? '' : i + '시'}</span>`).join('')}${u.grid.map((r, i) => `<span>${dd(i)}</span>${r.map((n, h) => `<i title="${dd(i)} ${h}시 · ${n}번"${n ? ` style="background:rgba(179,38,30,${(.18 + .82 * n / mx).toFixed(2)})"` : ''}></i>`).join('')}`).join('')}</div>
+        <small class="muted">직접 눌러야 하는 행동(소원 · 레이드 신청 등)을 한 시간. 밤에 비는 칸이 없으면 사람이 아닐 수 있어요</small><div class="mac-l">${u.logs.length ? u.logs.map(logRow).join('') : '<p class="muted">점프 레이스 · 레이드 기록이 아직 없어요</p>'}</div>`; };
+    const card = c => { const L = LV[c.data.lv] || LV.lo, u = ADM.macU[c.uid];
+      return `<li class="adm-card${c.data.lv === 'hi' && !c.ok ? ' hot' : ''}"><div class="adm-top">${admUserBtn(c.uid, c.nick)}<small>Lv.${c.lv ?? '-'}${c.banned ? ' · 차단됨' : ''}${c.ok ? ' · 문제 없음으로 숨김' : ''}</small><span class="adm-score">점수 ${c.score}</span></div>
+        <div class="cs">${chip(L[0], L[1])}${chip(`마지막 검사 ${fmtT(c.at)}`)}</div><ul class="adm-why">${(c.data.why || []).map(w => `<li>• ${esc(w[1])}${w[2] ? span(w[2]) : ''}</li>`).join('')}</ul>
+        ${u ? more(u) : ''}<div class="adm-acts"><button class="mini" data-x="mu:${c.uid}">${u ? '접기' : '🔎 기록 보기'}</button><button class="mini" data-x="who:${c.uid}">👤 쪽지 · 정지</button><button class="mini" data-x="${c.ok ? 'mno' : 'mok'}:${c.uid}">${c.ok ? '↺ 다시 보기' : '✅ 문제 없음'}</button></div></li>`; };
+    const on = R.list.filter(c => !c.ok), off = R.list.filter(c => c.ok);
+    return {
+      body: `<div class="adm-info">🤖 한 시간마다 지난 7일 기록으로 점수를 매겨요. <b>자동으로 막지 않아요.</b> ${itip('8점부터 거의 확실 · 5점부터 의심 · 3점부터 지켜보기\n\n· 사람이 누르지 않은 행동, 프로그램이 만든 가짜 입력\n· 쉬지 않고 이어진 시간 · 연속 레이드 · 새벽 활동\n· 쿨타임이 끝나자마자 누르는 비율\n· 똑같은 자리를 똑같은 간격으로 누름\n\n자동 생활 · 자동 전투 · 화면 보호기는 세지 않아요.')}</div>
+        ${on.length ? `<ul class="adm-list">${on.map(card).join('')}</ul>` : '<p class="adm-empty">의심되는 사람이 없어요 👍</p>'}
+        ${off.length ? `<details class="adm-card"><summary><b>문제 없음으로 숨긴 사람</b> <small>${off.length}</small></summary><ul class="adm-list">${off.map(card).join('')}</ul></details>` : ''}
+        <h4 class="adm-h">⚠️ 이상한 점프 레이스 · 레이드</h4>${R.sus.length ? `<ul class="admlog">${R.sus.map(l => `<li><small class="muted">${fmtT(l.at)}</small> ${l.g === 'jump' ? '🦘' : '🐉'} ${admUserBtn(l.uid, l.nick)} ${esc(l.sus)}</li>`).join('')}</ul>` : '<p class="adm-empty">이상한 판이 없어요 👍</p>'}`,
+      foot: bbtn('scan', '🔄 지금 다시 검사', '보통은 한 시간마다 저절로 해요', { wide: true }),
+      async on(x) {
+        const [a, id] = x.split(':'); if (a === 'who') return admFind({ id });
+        if (a === 'mu') { if (ADM.macU[id]) { delete ADM.macU[id]; return openAdmin('macro', true); } ADM.macU[id] = 1; openAdmin('macro', true); ADM.macU[id] = await api(`/api/admin/macro/user?id=${+id}`).catch(e => { toastErr(e); return undefined; }); return openAdmin('macro', true); }
+        if (a === 'mok') { await api('/api/admin/macro/ok', { id: +id }); toast('30일 동안 숨겼어요'); }
+        if (a === 'mno') await api('/api/admin/macro/ok', { id: +id, days: 0 });
+        if (a === 'scan') { const j = await api('/api/admin/macro/scan', {}); toast(`검사했어요 (${j.n}명)`); }
+        await admLoad('macro'); openAdmin('macro', true);
       },
     };
   },
