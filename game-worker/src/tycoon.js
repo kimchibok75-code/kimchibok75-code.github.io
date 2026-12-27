@@ -3,6 +3,7 @@
 //   GET /api/tycoon        진행 + 꺼 둔 동안 정산
 //   POST /api/tycoon/act   {seq, ops: [[종류, …]…]} 최대 60개 — 같은 seq를 다시 보내면 두 번 처리하지 않음
 //   POST /api/tycoon/claim 쌓인 체력 음료 받기 (index.js GAME → tyClaim: 캐릭터 저장과 한 batch라 하나만 되는 일이 없음)
+import { TYCOON_ON } from '../../assets/js/game-rules.js';
 import { TY_ADMIN, TY_POT_H, tyNew, tyFix, tySettle, tyOp, tyStat, tyPotTick, tyPotRate } from '../../assets/js/game-tycoon-rules.js';
 
 const fail = (status, msg) => { const e = new Error(msg); e.status = status; e.mkHttp = true; throw e; };
@@ -10,7 +11,7 @@ const json = o => new Response(JSON.stringify(o), { headers: { 'Content-Type': '
 const LOCAL = /^(localhost|127\.0\.0\.1)$/;
 // 시험: 이 컴퓨터에서 wrangler dev --var TY_X:10 으로 켜면 카페 시계만 10배 빠르게 (진짜 서버에는 TY_X가 없음)
 const E0 = Date.UTC(2026, 11, 27), speed = env => Math.max(1, Math.min(1e5, Number(env.TY_X) || 1)), clock = (env, t) => { const x = speed(env); return x === 1 ? t : Math.floor(E0 + (t - E0) * x); };
-export const tyOk = user => !TY_ADMIN || !!user.is_admin;
+export const tyOk = user => TYCOON_ON && (!TY_ADMIN || !!user.is_admin);
 const gate = user => { if (!tyOk(user)) fail(403, '아직 준비 중이에요'); };
 
 let READY = false;   // 표가 없으면 만듦 (migration 0057_tycoon.sql과 같음 — 테스트 서버에서 migration을 깜빡해도 돌게)

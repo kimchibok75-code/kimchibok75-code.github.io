@@ -48,7 +48,7 @@ import { bingoAutoAt, nrCoins, NR, pubCoin, MINI_PUB, RPS, rpsKo } from '../../a
 import { MW_PARTS, MW_KEY, MW_SKIN, mwLines, mwTier, mwRoll } from '../../assets/js/game-rules.js';   // 2026-12-04 거울 마녀 스킨   // 2026-12-02 빙고 레이스 자동
 import { fishGear, farmGear, gTier, GEAR_LV, repriceLife } from '../../assets/js/game-rules.js';   // 2026-11-29 생활 수입 개편
 import { GP, gpOf, gpSnap, giveExp, JUMP_COIN, NPC_DELIV, HEIST, GRADE_UP, gradeNext, OPT_N, rollOneOpt, SHARD_BACK, shardBackOf, shardOf, SHARD_SHOP, ITEM_NM_MAX, enhSum, RSCROLL, INV_MAX, INV_CAP, invKind, invRoom, INV_NM, rerollOpts, JACK, JACK_ON, GDG_LOCK, bingoCoins, HALL_FUND, wishCost, WISH_PICK, WISH_BLESS, WISH_N, WISH_BUFF_MIN, wishBuff, HUNT_TIX, GOLD_DG, gdgCap, gdgSweep, gdgTix } from '../../assets/js/game-rules.js';
-import { LDG_SWEEP } from '../../assets/js/game-rules.js';   // 2026-12-14 전리품 던전 소탕
+import { LDG_SWEEP, TYCOON_ON } from '../../assets/js/game-rules.js';   // 2026-12-14 전리품 던전 소탕
 import { maintGet, maintSet, MAINT_MSG } from './maint.js';
 import { lifeEcon, econDue, econList, craftStat } from './econ.js';   // 2026-11-27 생활 경제 지표 (3시간마다)
 import { acEv, isHoney, acReject, acWatch, goldScan, acClean, acRules, acRuleSet, acEvents, acLogs, acAct, acNote, chkOpen, chkGet, chkAnswer } from './ac.js';   // 2026-12-26 통합 안티치트
@@ -519,7 +519,7 @@ const lettersOf = async (env, uid, n = 100) => (await env.DB.prepare('SELECT l.i
 async function resetAccount(req, env, user) {
   const b = await readBody(req);
   if (String(b.ok || '').trim() !== '동의합니다') fail(400, "'동의합니다'를 정확히 입력해 주세요");
-  const t = now(); await tyEnsure(env);
+  const t = now(); if (TYCOON_ON) await tyEnsure(env);
   try {
     await env.DB.batch([
       env.DB.prepare("INSERT INTO guild_guard (x) SELECT 1 WHERE EXISTS (SELECT 1 FROM guild_orders WHERE (owner = ? AND state IN ('open','accepted','delivered')) OR (worker = ? AND state = 'accepted' AND due > ?))").bind(user.id, user.id, t),
@@ -528,7 +528,7 @@ async function resetAccount(req, env, user) {
       env.DB.prepare('DELETE FROM houses WHERE user_id = ?').bind(user.id),
       env.DB.prepare('DELETE FROM fishing WHERE user_id = ?').bind(user.id),
       env.DB.prepare('DELETE FROM farming WHERE user_id = ?').bind(user.id),
-      env.DB.prepare('DELETE FROM tycoon WHERE user_id = ?').bind(user.id),
+      ...(TYCOON_ON ? [env.DB.prepare('DELETE FROM tycoon WHERE user_id = ?').bind(user.id)] : []),   /* 꺼 두면 표가 없을 수 있음 */
       env.DB.prepare('DELETE FROM village_give WHERE user_id = ?').bind(user.id),
       env.DB.prepare('DELETE FROM village_give2 WHERE user_id = ?').bind(user.id),
       env.DB.prepare('INSERT INTO activity (user_id, kind, detail, at) VALUES (?, ?, ?, ?)').bind(user.id, 'reset', '계정 초기화', t),
