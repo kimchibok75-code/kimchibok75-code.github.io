@@ -8,6 +8,7 @@
 > - 규칙 `game-tycoon-rules.js`(화면 · 서버 같이: `tySettle` 시간 정산 · `tyOp` 누른 일 f s t a z c n v r k e m p · `tyFix` 저장 고침) · 비용/과제 표 `game-tycoon-table.js`는 **자동 생성** `node scripts/tycoon-balance.mjs` (봇이 매장마다 목표 시간에 맞춤, `--check`는 보기만, 손으로 고치지 말 것) · 배치 `-map` · 단골 12명 `-guests` · 그림 `-art` · 메뉴 아이콘 `-icons` · 화면 `game-tycoon.js`
 > - 서버 `game-worker/src/tycoon.js` (`/api/tycoon` · `/act {seq, st, t0, ops}` 같은 번호는 두 번 처리 안 함 · `/claim`은 play()의 tx로 음료와 한 번에 저장), 표 D1 **0057_tycoon**. 본게임 골드 · 경험치와는 상관없음(음료만). 화면에 보이는 손님 수는 보여 주기용으로 더 많음 (돈은 서버 계산)
 > - 재미 장치: 러시(15초, 팁 8개를 다 주우면 완벽한 러시 덤 `tyPerfect`) · 깜짝 손님 85초마다(평론가 · 단체 · 선물 상자 `TY_EV`, op e) · 팁 줍기 · 신메뉴 카드 3택1 · 단골 주문 맞히기 · 고양이 · 꾹 누르면 계속 강화 · 매장 완성 축하 · 별로 배우는 특성 8
+> - 게임 창 안 마을 채팅 `CH` (휴대폰 💬 단추 · 새 글 두 줄 → 아래 판, PC는 왼쪽 아래 늘 펼침, 글은 `#chatLog` 그대로 · 보내기 trySend). **사용자: 휴대폰에서 글씨가 줄바뀜 · 잘림 · 깨짐이 절대 없어야 함** → 한 줄이어야 하는 글은 `ONE` 목록에 넣으면 `fitAll`이 칸에 맞게 줄여 줌, 새 글을 넣으면 320 · 360 · 390 너비에서 확인. 미니 게임 중 뜨는 확인 창은 게임 위에 (`body.surv-on .askbox`)
 > - 그림 바꾸기: `텍스쳐 템플릿/카페타이쿤/README.md`의 이름으로 PNG → `PYTHONUTF8=1 python scripts/img-export/tycoon-art.py`
 > - 시험 배속: 게임 서버를 `wrangler dev … --var TY_X:50`으로 켜면 타이쿤 시계만 50배 (localhost만, 코드는 안 바뀜). 테스트 서버에서는 화면 위 🧪로 매장 고르기 · 시간 넘기기
 > - **올릴 때 순서: D1 migration 0057 → 게임 서버 → 사이트**. 모두에게 열 때는 `TY_ADMIN` false (화면 탭 조건 `me.admin`도 같이) + 소식

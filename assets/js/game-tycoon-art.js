@@ -10,7 +10,7 @@ export const artOf = k => (IM[k]?.naturalWidth ? IM[k] : null);
 const R = (x, y, w, h, r = 0) => g => { g.beginPath(); g.roundRect(x, y, w, h, r); };
 const E = (x, y, rx, ry = rx, a = 0) => g => { g.beginPath(); g.ellipse(x, y, rx, ry, a, 0, Math.PI * 2); };
 const PG = (...p) => g => { g.beginPath(); p.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); };
-export const sh = (hex, k) => { const n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.round(k > 0 ? v + (255 - v) * k : v * (1 + k))); return '#' + c.map(v => v.toString(16).padStart(2, '0')).join(''); };
+export const sh = (hex, k) => { if (hex.length === 4) hex = '#' + [...hex.slice(1)].map(c => c + c).join(''); const n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.round(k > 0 ? v + (255 - v) * k : v * (1 + k))); return '#' + c.map(v => v.toString(16).padStart(2, '0')).join(''); };
 // 조각: [모양, 색, 1 = 테두리 없음]. 테두리 있는 조각의 바깥을 먼저 검게 → 색 면
 function ink(g, P, O = 1.7) {
   g.save(); g.lineJoin = g.lineCap = 'round'; g.fillStyle = g.strokeStyle = INK; g.lineWidth = O * 2;

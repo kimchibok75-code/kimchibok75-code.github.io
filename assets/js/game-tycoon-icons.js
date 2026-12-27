@@ -21,4 +21,6 @@ export function drawMenu(g, k, x, y, s) {
   for (const p of P) if (!p[2]) { p[0](g); g.fill(); g.stroke(); } for (const p of P) { p[0](g); g.fillStyle = p[1]; g.fill(); } g.restore(); return true;
 }
 export const MENU_ICONS = Object.keys(I);
-const U = new Map(); export function menuUrl(k) { if (!I[k]) return ''; if (!U.has(k)) { const c = document.createElement('canvas'); c.width = c.height = 96; const g = c.getContext('2d'); drawMenu(g, k, 48, 48, 86); U.set(k, c.toDataURL()); } return U.get(k); }
+const TALL = new Set(['frappe', 'ice', 'party', 'pudding', 'smoothie', 'juice', 'lemonade', 'coldbrew']);   // 위로 긴 것은 조금 작게 (칸 밖으로 잘리지 않게)
+export const menuFit = k => (TALL.has(k) ? [56, 75] : [48, 86]);
+const U = new Map(); export function menuUrl(k) { if (!I[k]) return ''; if (!U.has(k)) { const c = document.createElement('canvas'); c.width = c.height = 96; const g = c.getContext('2d'); drawMenu(g, k, 48, TALL.has(k) ? 56 : 48, TALL.has(k) ? 75 : 86); U.set(k, c.toDataURL()); } return U.get(k); }
