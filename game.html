@@ -2311,6 +2311,7 @@ kbd.gk { display: inline-grid; place-items: center; min-width: 26px; height: 26p
 .ruletable td:first-child { font-weight: 700; white-space: nowrap; padding-right: 10px; }
 /* 2026-12-06 미니 게임(서바이버즈) 위 알림 띠 · 토스트도 게임 위로 */
 body.surv-on .toast { z-index: 9700; }
+body.surv-on .askbox { z-index: 9650; }   /* 2026-12-27 미니 게임 중에 뜬 확인 창이 뒤에 가려진 채 키보드를 막던 것 */
 #svAlert { position: fixed; left: 50%; transform: translateX(-50%); top: calc(112px + env(safe-area-inset-top, 0px)); z-index: 9600; width: min(400px, calc(100vw - 20px)); display: grid; gap: 6px; font-family: "IBM Plex Sans KR", sans-serif; }
 #svAlert[hidden] { display: none; }
 #svAlert .sva { display: flex; align-items: center; gap: 8px; background: #fdf5e2; color: #2b1f14; border: 3px solid #2b1f14; box-shadow: 0 4px 0 #2b1f14; border-radius: 14px; padding: 7px 8px 7px 10px; animation: svaIn .3s ease-out; }
@@ -5067,6 +5068,136 @@ body.buff-fold #stage .hud :is(#liveChip, #buffChip, #blessChip, #petChip, #sauC
 .sv2 .sv2-n.warn { color: #c0392b; }
 .sv2 .sv2-n small { color: #8a8f98; }
 .sv2 .sv2-ok { width: 100%; margin-top: 2px; }
+/* ══ 2026-12-27 사용자: 휴대폰 미로 화면 다시 — 나가기는 맨 위 오른쪽에 작게 · 채팅 버튼이 점프 칸에 덮여 안 눌리던 것 · 관전 버튼은 아래 한 줄로 채팅과 안 겹치게 ══ */
+@media (max-width: 760px), (hover: none), (pointer: coarse) {
+  body.mazing #stage > .hud { display: none !important; }
+  body.mazing #raidBox:not([hidden]) { display: block !important; left: calc(10px + env(safe-area-inset-left, 0px)); right: calc(10px + env(safe-area-inset-right, 0px)); top: calc(8px + env(safe-area-inset-top, 0px)) !important; bottom: auto !important; width: auto; max-width: none; padding: 0; border: 0; background: none; box-shadow: none; pointer-events: none; }
+  body.mazing #raidBox .rb-top { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 8px; }
+  body.mazing #raidBox #raidN { padding: 6px 11px; border-radius: 999px; background: rgba(12, 12, 20, .74); color: #f1f3f8; font-size: 12.5px; font-weight: 800; white-space: nowrap; }
+  body.mazing #raidBox #raidOut { margin: 0 0 0 auto; min-height: 34px; padding: 4px 12px; border-radius: 999px; font-size: 12.5px; white-space: nowrap; pointer-events: auto; position: relative; }
+  body.mazing #raidBox #raidOut::after { content: ''; position: absolute; inset: -6px; }   /* 보이는 건 작게, 누르는 자리는 넉넉하게 */
+  /* 점프 칸의 빈자리는 누르기를 통과 */
+  body.mazing .actpad { pointer-events: none; } body.mazing .actpad > button { pointer-events: auto; }
+  body.mazing:not(.modal-open):not(.mz-out):not(.chat-open):not(.panel-open) .actpad { display: flex !important; opacity: 1; }
+  /* 채팅 버튼: 켜나 끄나 같은 자리 (점프 버튼 아래) */
+  body.mazing.rdboss:not(.modal-open) .rd-chat { right: 21px !important; bottom: calc(var(--padb, 0px) + 12px) !important; width: 40px; height: 40px; z-index: 7; }
+  body.mazing #feed { right: 80px; }
+  body.mazing.rchat #feed li:not(:nth-last-child(-n+3)) { display: none; }
+  /* 관전: ◀ 이름 ▶ 한 줄 */
+  #mzSpec { display: flex; align-items: stretch; gap: 6px; top: auto; box-sizing: border-box; height: 48px; bottom: calc(var(--padb, 0px) + 10px); padding: 0 calc(70px + env(safe-area-inset-right, 0px)) 0 calc(12px + env(safe-area-inset-left, 0px)); justify-content: flex-start; }
+  #mzSpec .mz-sp { flex: none; white-space: nowrap; padding: 0; position: static; transform: none; order: 0; width: 54px; height: 48px; font-size: 20px; gap: 1px; border-radius: 13px; box-shadow: 0 3px 0 #1f2a3a; }
+  #mzSpec .mz-sp.r { order: 2; } #mzSpec .mz-sb { position: static; transform: none; order: 1; flex: 0 1 230px; width: auto; min-width: 0; max-width: none; display: grid; }
+  #mzSpec .mz-sn { box-sizing: border-box; width: 100%; height: 48px; padding: 6px 10px; border-radius: 13px; display: grid; align-content: center; justify-items: center; gap: 1px; font-size: 13.5px; line-height: 1.25; } #mzSpec .mz-sn > span { display: flex; max-width: 100%; min-width: 0; } #mzSpec .mz-sn > span > i { font-style: normal; min-width: 0; overflow: hidden; text-overflow: ellipsis; } #mzSpec .mz-sn > span > em { flex: none; } #mzSpec .mz-sn > small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: 10.5px; font-weight: 700; opacity: .8; }
+  #mzSpec .mz-out-b { display: none; }
+  body.mazing.rchat #mzSpec { bottom: calc(var(--padb, 0px) + 100px); }
+  body.mazing.chat-open #mzSpec, body.mazing.panel-open #mzSpec, body.modal-open #mzSpec { display: none; }
+}
+@media (max-width: 760px) and (max-height: 480px) { body.mazing.rchat #mzSpec { bottom: calc(var(--padb, 0px) + 40px); } body.mazing.rchat #feed li:not(:last-child) { display: none; } }
+@media (max-width: 359px) { #mzSpec { gap: 4px; padding-left: 8px; } #mzSpec .mz-sp { width: 46px; } #mzSpec .mz-sn { padding-inline: 6px; font-size: 12.5px; } #mzSpec .mz-sn > small { font-size: 9.5px; letter-spacing: -.3px; } }
+@media (hover: none) and (min-width: 761px), (pointer: coarse) and (min-width: 761px) { body.mazing.rchat #mzSpec { bottom: 14px; } }
+/* ══ 2026-12-27 사용자: 휴대폰 창 전체 검사 — 줄이 바뀌는 버튼 · 쓸데없는 세로 여백 · 스크롤바 겹침 정리 (휴대폰만) ══ */
+@media (max-width: 760px) {
+  /* 아래 고정 버튼 밑으로 내용이 비치던 것 */
+  #sheet > .bs:not(.cf) > .bs-foot { bottom: calc(-1 * max(18px, env(safe-area-inset-bottom, 0px))); margin: 0 0 calc(-1 * max(18px, env(safe-area-inset-bottom, 0px))); padding: 8px 0 max(18px, env(safe-area-inset-bottom, 0px)); }
+  /* 스크롤바는 창 여백에 */
+  #sheet .bs.mk2 > .bs-body, #sheet .bs.rs :is(.rs-leg, .ab-wrap) { box-sizing: border-box; width: calc(100% + 9px); max-width: none; margin-right: -9px; padding-right: 9px; }
+  #sheet .bs.rs .rs-tiles { box-sizing: border-box; width: calc(100% + 8px); max-width: none; margin-right: -8px; padding-right: 8px; }
+  /* 탭: 5개는 한 줄 · 7개는 4 + 3 · 8개는 3 + 3 + 2 (남는 칸 없이) */
+  #sheet .bs .bs-tabs:has(> button:nth-child(5):last-child) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  #sheet .bs .bs-tabs:has(> button:nth-child(7):last-child) { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  #sheet .bs .bs-tabs:has(> button:nth-child(7):last-child) > button { grid-column: span 3; } #sheet .bs .bs-tabs:has(> button:nth-child(7):last-child) > button:nth-child(n+5) { grid-column: span 4; }
+  #sheet .bs:not(.skx) .bs-tabs:has(> button:nth-child(8):last-child) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  #sheet .bs:not(.skx) .bs-tabs:has(> button:nth-child(8):last-child) > button { grid-column: span 2; } #sheet .bs:not(.skx) .bs-tabs:has(> button:nth-child(8):last-child) > button:nth-child(n+7) { grid-column: span 3; }
+  #sheet .bs .bs-tabs > button { gap: 3px; }
+  /* 목록 줄: 버튼 하나는 오른쪽에 (예전엔 줄마다 버튼이 한 줄을 다 차지) */
+  #sheet .bs:not([data-b="event"]) .bs-list:not(.fshop) > .bs-row:has(> .bs-act > :only-child):not(:has(> .bs-act > .wide)) { grid-template-columns: 44px minmax(0, 1fr) auto; }
+  #sheet .bs:not([data-b="event"]) .bs-list:not(.fshop) > .bs-row > .bs-act:has(> :only-child):not(:has(> .wide)) { grid-column: 3; align-self: center; }
+  #sheet .bs:not([data-b="event"]) .bs-list:not(.fshop) > .bs-row > .bs-act:has(> :only-child) > .bb { flex: none; min-width: 72px; max-width: 128px; min-height: 42px; padding: 5px 10px; white-space: nowrap; }
+  #sheet .bs-list > .bs-row:has(> .bs-act:empty) { grid-template-columns: 44px minmax(0, 1fr); } #sheet .bs-row > .bs-act:empty { display: none; }
+  #sheet .bs .bs-row { min-height: 56px; padding: 8px 10px; }
+  /* 왕 세트 · 왕관: 진행 수는 이름 줄 오른쪽 위에 */
+  #sheet .bs:not([data-b="event"]) :is(.fk-list, .cr-list) > .bs-row:has(> .bs-act > :is(.c, .cr-lock, .cr-on)) { position: relative; grid-template-columns: 44px minmax(0, 1fr) !important; }
+  #sheet .bs:not([data-b="event"]) :is(.fk-list, .cr-list) > .bs-row > .bs-act:has(> :is(.c, .cr-lock, .cr-on)) { position: absolute; top: 8px; right: 10px; width: max-content; }
+  #sheet .bs:not([data-b="event"]) .fk-list > .bs-row > .bs-act > .c { white-space: nowrap; min-height: 0; padding: 2px 7px; font-size: 11.5px; }
+  #sheet .bs:not([data-b="event"]) .fk-list > .bs-row:has(> .bs-act > .c) > div:not(.bs-act) > .t { padding-right: 84px; flex-wrap: nowrap; white-space: nowrap; }
+  #sheet .bs:not([data-b="event"]) .fk-row .cs { gap: 3px 4px; } #sheet .bs:not([data-b="event"]) .fk-row .cs .c { font-size: 11.5px; padding: 2px 7px; min-height: 0; }
+  /* 강화 줄: 수치 · 확률을 한 줄에 */
+  #sheet .bs[data-b="smith"] .bs-list > .bs-row:not(.fk-row) .cs { gap: 3px; flex-wrap: nowrap; } #sheet .bs[data-b="smith"] .bs-list > .bs-row:not(.fk-row) .cs .c { font-size: 11.5px; padding: 2px 6px; white-space: nowrap; }
+  #sheet .bs[data-b="smith"] .bs-list > .bs-row > .bs-act > .bb { padding: 5px 7px !important; }
+  /* 카페 음료: 그림 옆에 이름 · 효과 */
+  #sheet .bs .bs-row.stack:has(> .bs-qty):has(> .bs-ri:not(:empty)) { grid-template-columns: 40px minmax(0, 1fr); gap: 6px 10px; }
+  #sheet .bs .bs-row.stack .bs-qty .bb { min-height: 40px; padding: 4px; }
+  /* 장비 카드 (낚싯대 · 호미): 그림 옆에 능력치 */
+  #sheet .gs-card .tl-hero { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 10px; align-items: center; } #sheet .gs-card .tl-pic { width: 56px; height: 56px; border-radius: 12px; } #sheet .gs-card .tl-emo { font-size: 30px; }
+  #sheet .gs-card .gs-sts { grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 4px; } #sheet .gs-card .tl-st { padding: 4px 6px; } #sheet .gs-card .tl-st b { font-size: 13.5px; white-space: nowrap; }
+  #sheet .gs-card .tl-sts:has(> :nth-child(4)) { grid-template-columns: 1fr 1fr; }
+  #sheet .tl-max { padding: 2px 4px 4px; font-size: 14px; }
+  #sheet .gs-grid { gap: 8px; margin-bottom: 8px; }
+  /* 표 안 숫자 · 단위가 두 줄로 꺾이던 것 */
+  #sheet .bs-table :is(td, th) { white-space: nowrap; padding-inline: 2px; } #sheet .bs-table { font-size: 12.5px; }
+  #sheet .sg-tb:has(.rs-img) { white-space: normal; word-break: keep-all; line-height: 1.35; } #sheet .sg-tb:has(.rs-img) td b { white-space: nowrap; } #sheet .sg-tb .rs-img { position: static; display: block; margin: 0 auto 2px; }
+  /* 모집 창: 보상 칸이 하나면 가로로 꽉 */
+  #sheet .rq-rew:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
+  /* 지붕 색 8가지 한 줄 */
+  #sheet .swatches.roofs { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; } #sheet .swatches.roofs button { width: 100%; height: auto; aspect-ratio: 1; }
+  /* 마을 소식 시간표: 상태는 오른쪽 */
+  #sheet .hx-tt li { grid-template-columns: auto 22px minmax(0, 1fr) auto; gap: 6px; padding: 6px 9px; } #sheet .hx-tt .st { grid-column: auto; justify-self: end; }
+  /* 공동 건설 기부: 한 자원에 한 줄 */
+  #sheet .hx-gr { grid-template-columns: minmax(0, 1fr) minmax(64px, 84px) auto; padding: 5px 8px; } #sheet .hx-gr .q { grid-column: auto; } #sheet .hx-gr .q .mini { padding: 0 6px; font-size: 12px; min-width: 0; }
+  #sheet .hx-gr .nm { display: grid; grid-template-columns: auto 1fr; column-gap: 4px; align-items: center; } #sheet .hx-gr .nm small { grid-column: 1 / -1; white-space: nowrap; }
+  /* 레스토랑 · 공방: 내용이 짧은 탭은 창도 짧게 */
+  #sheet:has(> .bs.rs :is([class*="pab-"], .sw)) { height: auto; max-height: calc(100% - 12px); min-height: min(52dvh, 100%); }
+  #sheet .bs.cf.rs:has([class*="pab-"], .sw) > .bs-body { flex: 0 0 auto; height: auto; }
+  #sheet .bs.rs .ab-sec small { white-space: nowrap; }
+  #sheet .bs.rs h5.ld-h { display: flex; align-items: center; gap: 6px 5px; } #sheet .bs.rs h5.ld-h::after { content: ''; order: 1; flex: 0 0 100%; height: 0; margin: -3px 0; } #sheet .bs.rs h5.ld-h .ld-oddsbtn { order: 2; flex: 1 1 auto; min-height: 30px; padding: 3px 6px; }
+  #sheet .he-tools { gap: 4px; } #sheet .he-tools button { padding: 4px 6px; font-size: 11.5px; white-space: nowrap; }
+  /* 거울 마녀의 거울: 가진 것이 적으면 창도 짧게 */
+  .modal > #sheet:has(> .bs.mwx) { height: auto; max-height: calc(100% - 16px); min-height: 0; }
+  /* 가방 · 길드: 내용이 짧으면 화면을 다 차지하지 않게 (탭을 바꿔도 덜 튀게 최소 높이) */
+  .modal > #sheet:has(> :is(.gbag, .guild-sheet, [data-b="lbag"])) { height: auto; max-height: calc(100dvh - max(8px, env(safe-area-inset-top))); min-height: min(52dvh, 100%); }
+
+  /* 창고 아래 버튼 두 개는 같은 너비 · 한 줄 */
+  #sheet .bs-foot .bs-two:not(.bs-three) > .bb { white-space: nowrap; padding-inline: 4px; font-size: 14px; } #sheet .bs:is([data-b="fishshop"], [data-b="farmshed"]) .bs-foot .bs-two:has(> .bb:disabled) { grid-template-columns: 1fr 1fr; } #sheet .bs-foot .bb > span { flex-wrap: nowrap; }
+
+  /* ── 경매장 ── */
+  #sheet .bs.mk2 .mk2-quick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; } #sheet .bs.mk2 .mk2-quick > button { min-width: 0; padding-inline: 2px; white-space: nowrap; font-size: 13px; }
+  #sheet .bs.mk2 .mk2-find > .mk2-in, #sheet .bs.mk2 .mk2-find > button { min-height: 38px; }
+  #sheet .bs.mk2 .mk2-tbl.buy .mk2-tr > .mk2-mobile-buy { align-items: center; } #sheet .bs.mk2 .mk2-mobile-buy > div { display: grid; place-items: center; }
+  #sheet .bs.mk2 .mk2-tbl.buy .mk2-tr { padding: 4px 8px; } #sheet .bs.mk2 .mk2-tbl.buy .mk2-buy { min-height: 38px; }
+  #sheet .bs.mk2 .mk2-sh { flex-wrap: nowrap; } #sheet .bs.mk2 .mk2-sh > span { white-space: nowrap; font-size: 11.5px; }
+
+  /* ── 모험가 길드 ── */
+  #sheet .guild-card { padding: 9px 11px; gap: 7px; } #sheet .guild-board .guild-card { padding: 15px 10px 9px; }
+  #sheet .guild-order-title { font-size: 14.5px; }
+  #sheet .guild-item { align-items: center; } #sheet .guild-item small { margin-top: 1px; line-height: 1.35; }
+  #sheet .guild-pay { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding-top: 0; border-top: 0; } #sheet .guild-board .guild-pay { border-top: 1px dashed #986a396e; padding-top: 6px; }
+  #sheet .guild-pay > b { font-size: 15px; } #sheet .guild-pay > b::before { content: '보상'; margin-right: 6px; font-size: 11.5px; font-weight: 700; opacity: .7; }
+  #sheet .guild-pay > .guild-actions { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; } #sheet .guild-pay > .guild-actions:empty { display: none; }
+  #sheet .guild-pay > .guild-actions .btn { min-height: 40px; padding: 4px 4px; font-size: 13.5px; white-space: nowrap; }
+  #sheet .guild-form { grid-template-columns: 1fr 1fr; gap: 9px 8px; align-items: end; }
+  #sheet .guild-form label.guild-field { display: block; } #sheet .guild-form label.guild-field > span { margin-left: 5px; } #sheet .guild-form label.guild-field > input { margin-top: 4px; }
+  #sheet .guild-form .guild-choice { justify-content: flex-start; min-height: 46px; } #sheet .guild-form .guild-choice > .guild-food-info { flex: 1; text-align: left; } #sheet .guild-form .guild-choice > .gs-ic { flex: none; } #sheet .gs-row > label.guild-field { grid-column: auto; }
+  #sheet .guild-reward-form { grid-template-columns: 1fr 1fr; } #sheet .guild-reward-form > .btn { grid-column: auto; } #sheet .guild-reward-form > .btn.main { order: 2; } #sheet .guild-reward-form p { margin: 0; }
+  #sheet .gs-fields { grid-column: 1 / -1; margin: 0; }
+  #sheet .guild-picker { gap: 7px; } #sheet .guild-picker-head .btn { min-height: 34px; padding: 4px 12px; font-size: 13px; }
+  #sheet .guild-picker-search { font-size: 0; gap: 0; } #sheet .guild-picker-search input { font-size: 15px; min-height: 40px; }
+  #sheet .guild-picker-items > .guild-pick-row:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+@media (max-width: 760px) { #sheet .bs:not([data-b="event"]) .fk-list > .bs-row .t { flex-wrap: nowrap; } #sheet .hx-gr .nm { white-space: nowrap; } }
+@media (max-width: 400px) {
+  #sheet .bs .bs-tabs:has(> button:nth-child(5):last-child) > button { white-space: nowrap; overflow-wrap: normal; gap: 2px; font-size: 11.5px; } #sheet .guild-reward-form > .btn { font-size: 13px; white-space: nowrap; padding-inline: 3px; }
+  #sheet [data-b="lbag"] .bs-tabs > button { white-space: nowrap; overflow-wrap: normal; font-size: 11px; gap: 1px; padding-inline: 0; letter-spacing: -.4px; } #sheet [data-b="lbag"] .bs-tabs > button .ico { width: 12px; height: 12px; }
+  #sheet .bs.mk2 .mk2-adv .mk2-in { font-size: 12.5px; padding-inline: 6px; } #sheet .bs.mk2 .mk2-adv .mk2-ar { gap: 5px; }
+}
+@media (max-width: 385px) { #sheet .bs[data-b="smith"] .bs-list > .bs-row:not(.fk-row) .cs { flex-wrap: wrap; } }
+@media (max-width: 359px) {   /* 아주 작은 폰 */
+  #sheet .bs:not([data-b="event"]) .fk-list > .bs-row .t .ico { display: none; } #sheet .bs:not([data-b="event"]) .fk-list > .bs-row > .bs-act > .c { font-size: 10.5px; padding: 1px 5px; }
+  #sheet .bs.mk2 .mk2-tbl.deals .mk2-tr { column-gap: 5px; } #sheet .bs.mk2 .mk2-tbl.deals .mk2-tr > :is(:nth-child(2), :nth-child(3), :nth-child(4)) { font-size: 11px; letter-spacing: -.3px; }
+  #sheet .hx-gr { grid-template-columns: minmax(0, 1fr) 62px auto; gap: 4px; padding-inline: 6px; } #sheet .hx-gr .q .mini { padding: 0 4px; font-size: 11px; }
+  #sheet .bs .bs-tabs:is(:has(> button:nth-child(5):last-child), :has(> button:nth-child(7):last-child)) > button { font-size: 11px; gap: 2px; padding-inline: 0; white-space: nowrap; overflow-wrap: normal; letter-spacing: -.3px; } #sheet .bs .bs-tabs:has(> button:nth-child(5)) > button .ico { width: 12px; height: 12px; }
+  #sheet [data-b="lbag"] .bs-tabs > button { font-size: 10.5px; } #sheet [data-b="lbag"] .bs-tabs > button .ico { display: none; }
+  #sheet .guild-reward-form > .btn, #sheet .bs-foot .bs-two:not(.bs-three) > .bb { font-size: 12.5px; white-space: nowrap; padding-inline: 2px; }
+}
 </style>
 </head>
 <body>
@@ -11801,13 +11932,17 @@ function mzWatchNext(d) {
   const L = mzAlive(); if (!L.length) { RD.watch = 0; return; }
   const i = L.findIndex(o => o.id === RD.watch); RD.watch = L[((i < 0 ? 0 : i + d) % L.length + L.length) % L.length].id; mzSpecUi();
 }
+const MZ_PH = matchMedia('(max-width: 760px), (hover: none), (pointer: coarse)');   // 휴대폰 · 태블릿 미로 화면 (CSS와 같은 조건)
 function mzSpecUi() {
   let el = document.getElementById('mzSpec');
   if (!RD?.mz || !RD.st || RD.ended) { el?.remove(); return; }
   if (!el) { el = document.createElement('div'); el.id = 'mzSpec'; el.innerHTML = `<button type="button" class="mz-sp l" data-d="-1" aria-label="이전 사람 관전">◀<small>이전</small></button><button type="button" class="mz-sp r" data-d="1" aria-label="다음 사람 관전">▶<small>다음</small></button><div class="mz-sb"><div class="mz-sn"></div><button type="button" class="mz-out-b"><b>🚪 나가기</b><small>${RD.st === 'esc' ? '챙긴 보상' : '참가 코인'}은 미로가 끝나면 저절로 받아요</small></button></div>`; iconize(el); el.addEventListener('click', e => { if (e.target.closest('.mz-out-b')) { sfx('click'); return mzLeave(); } const b = e.target.closest('[data-d]'); if (b) { mzWatchNext(+b.dataset.d); sfx('click'); } }); document.body.append(el); }
   const m = map.getBoundingClientRect(); el.style.left = m.left + 'px'; el.style.width = m.width + 'px';   // 2026-12-24 PC에서 캐릭터창 위가 아니라 게임 화면 양옆에
-  const L = mzAlive(), i = L.findIndex(o => o.id === RD.watch), t = i >= 0 ? `👀 ${esc(L[i].name)} 관전 중 <em>${i + 1} / ${L.length}</em>` : '남은 사람이 없어요'; el.classList.toggle('one', L.length < 2);
+  const L = mzAlive(), i = L.findIndex(o => o.id === RD.watch), t = i >= 0 ? `<span><i>👀 ${esc(L[i].name)}${MZ_PH.matches && innerWidth < 400 ? '' : ' 관전 중'}</i><em>${i + 1} / ${L.length}</em></span>${MZ_PH.matches ? '<small>나가도 보상은 저절로 받아요</small>' : ''}` : '남은 사람이 없어요'; el.classList.toggle('one', L.length < 2);
   const n = el.querySelector('.mz-sn'); if (n.dataset.t !== t) { n.dataset.t = t; n.innerHTML = t; iconize(n); }
+  if (MZ_PH.matches) {   // 태블릿 · 가로 휴대폰: 채팅창이 왼쪽 아래 상자라 켜면 그 오른쪽, 자리가 모자라면 그 위로
+    const c = $('#chat').getBoundingClientRect(), on = innerWidth > 760 && c.width && c.height, beside = on && m.right - c.right >= 300; el.style.paddingLeft = beside ? Math.round(c.right - m.left + 10) + 'px' : ''; el.style.bottom = on && !beside ? Math.round(innerHeight - c.top + 8) + 'px' : ''; return;
+  }
   { const sb = el.querySelector('.mz-sb'), c = $('#chat').getBoundingClientRect(), w = sb.offsetWidth / 2, x = m.width / 2, r = c.width && c.height && getComputedStyle($('#chat')).display !== 'none' && c.bottom > innerHeight - 200 ? c.right - m.left + 14 : 0, l = Math.round(r > x - w && r + w * 2 < m.width - 8 ? r + w : x); if (sb.dataset.l !== String(l)) { sb.dataset.l = l; sb.style.left = l + 'px'; } }   // 채팅창(크기를 바꿀 수 있음)과 겹치면 그 오른쪽으로
 }
 addEventListener('keydown', e => { if (!RD?.mz || !RD.st || RD.ended || !modal.hidden || e.repeat || e.target.matches?.('input, textarea')) return; const d = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0; if (d) { mzWatchNext(d); sfx('click'); } });   // PC: ← → 키로도
@@ -11864,7 +11999,7 @@ function mzUpdate(dt) {
 }
 // 2026-12-24 사용자: 진행 소식 (누가 얻었다 · 탈출했다 · 잡혔다 · 빨라진다 · 상자 위치) = 가운데 시간초 바로 아래 한 줄만, 다음 소식이 오면 바로 바뀜 (자리는 mzRender가 맞춤)
 function mzLog(html, cls = '') {
-  document.getElementById('mzLog')?.remove(); const e = document.createElement('div'); e.id = 'mzLog'; e.className = cls; e.setAttribute('role', 'status'); e.innerHTML = html; if (RD?.logY) { e.style.left = RD.logX + 'px'; e.style.top = RD.logY + 'px'; } document.body.append(e); iconize(e); setTimeout(() => e.remove(), 6000);
+  document.getElementById('mzLog')?.remove(); const e = document.createElement('div'); e.id = 'mzLog'; e.className = cls; e.setAttribute('role', 'status'); e.innerHTML = html; e.style.maxWidth = Math.min(560, map.getBoundingClientRect().width - 14) + 'px'; if (RD?.logY) { e.style.left = RD.logX + 'px'; e.style.top = RD.logY + 'px'; } document.body.append(e); iconize(e); setTimeout(() => e.remove(), 6000);
 }
 const mzSec = () => Math.max(0, (srvNow() - mzGo()) / 1000), mzGkTxt = () => +mzGk(RD.esc, mzSec()).toFixed(2);
 // 가운데 위 글자 자리: 위쪽 칩 · 왼쪽 상자와 겹칠 때만 그 아래로 (2026-12-24 사용자: 한번 싹 정리)
@@ -12053,7 +12188,7 @@ async function mzLeave() {
   if (st) MZQ.wait = 1;   // 탈출했거나 잡힌 뒤 먼저 나옴 → 판이 끝나면 결과 창
   toast(st ? `🚪 먼저 나왔어요 · 미로가 끝나면 결과와 ${st === 'esc' ? '챙긴 보상' : '참가 코인'}을 받아요` : '🚪 미로에서 나왔어요');
 }
-function exitMaze() { document.getElementById('jpCd')?.remove(); document.getElementById('mzSpec')?.remove(); document.getElementById('mzLog')?.remove(); document.getElementById('mzJump')?.remove(); $('#apJump').dataset.cd = ''; me.jz = 0; document.body.classList.remove('mazing', 'mz-out'); $('#raidSk').hidden = false; exitRaid(); }
+function exitMaze() { document.getElementById('jpCd')?.remove(); document.getElementById('mzSpec')?.remove(); document.getElementById('mzLog')?.remove(); document.getElementById('mzJump')?.remove(); $('#apJump').dataset.cd = ''; me.jz = 0; document.body.classList.remove('mazing', 'mz-out'); $('#raidSk').hidden = false; if (MZ_PH.matches) raidChatSet(false); /* 채팅을 펼친 채 나오면 마을에서도 화면을 덮던 것 */ exitRaid(); }
 // 가방 → 소모품: 미로 뽑기권 (이벤트 상점 뽑기와 같은 룰렛)
 async function mzTkUse(k) {
   const it = MAZE_TK[k]; if (!it) return; const back = reopen, lg = k === 'lgfish' ? 'f' : k === 'lgcrop' ? 'c' : '';
@@ -19968,8 +20103,9 @@ async function survGo() {
 // 2026-12-06 사용자: 미니 게임 중에도 레이드 · 빙고 레이스 · 점프 레이스 · 잭팟 레이드 알림
 // 모집 창은 게임 화면 뒤에 열려서 안 보임 → 게임 위 띠(#svAlert)에 남은 시간 + 참여 신청 버튼. 신청하면 게임은 그대로, 시작할 때 판을 저장하고 데려감 (survYield)
 // 2026-12-08 사용자: 미니 게임 안 작은 채팅 · 채팅 창 = 마을 채팅창(#chatLog)의 마지막 n줄 {n 이름, t 글, m 내 글, s 알림}
-function survChatTail(n) {
+function survChatTail(n, ic) {   // ic = 이모지 그림도 글자로 되돌려 줌 (카페 타이쿤)
   return [...$('#chatLog').children].slice(-n).map(li => {
+    if (ic) { li = li.cloneNode(true); li.querySelectorAll('img').forEach(i => i.replaceWith(i.alt || '')); }
     const all = li.textContent.replace(/\s+/g, ' ').trim();
     if (li.classList.contains('sys')) return { s: 1, t: all };
     const nm = li.querySelector(':scope > b')?.textContent || '', i = nm ? all.indexOf(nm) : -1;
@@ -20231,7 +20367,7 @@ function tySheet(b, keep) {
   const v = TYV.v, RATE = v?.rate || {}, h = v && !v.err ? (performance.now() - TYV.at) * (v.x || 1) / 3600e3 : 0, n = k => Math.min((RATE[k] || 0) * (v?.h || 24), (v?.po?.[k] || 0) + (RATE[k] || 0) * h), any = v?.po && Object.keys(POTS).some(k => n(k) >= 1);
   const rows = v?.clr ? Object.entries(POTS).filter(([k]) => RATE[k]).map(([k, p]) => { const c = Math.floor(n(k)), m = RATE[k] * v.h; return `<li class="bs-row"><span class="bs-ri">${p.i}</span><div><b class="t">${p.n} ${chip(`${fmtN(c)} / ${fmtN(m)}개`, c ? 'up' : '')}</b>${thinBar(n(k) / m)}<div class="cs">${chip(`1시간에 ${RATE[k]}개`)}${chip(`가진 것 ${me.pots[k] || 0}개`)}</div></div></li>`; }).join('') : '';
   bsOpen(b, { tag: '내 카페를 키우고 음료 받기', tabs: cafeTabs(), tab: 'ty',
-    body: `<div class="ty-shop"><div class="bs-card hero"><h4>🏪 카페 타이쿤<span class="cs">${v?.st ? chip(`${v.st}번째 매장`) + chip(`완성 ${v.clr} / 10`, v.clr ? 'up' : '') : ''}</span></h4>${bbtn('go', v?.fresh === 0 ? '이어서 하기' : '시작하기', '작은 가판대에서 카페 리조트까지', { wide: true, main: true })}</div>${v?.err ? `<p class="muted">${v.err}</p>` : `<div class="bs-sec">🥤 음료 창고</div>${rows ? `<ul class="bs-list">${rows}</ul>` : '<p class="muted">매장을 하나 완성할 때마다 체력 음료가 저절로 쌓여요</p>'}`}</div>`,
+    body: `<div class="ty-shop"><div class="bs-card hero"><h4>🏪 카페 타이쿤<span class="cs">${v?.st ? chip(`${v.st}번째 매장`) + chip(`완성 ${v.clr} / 10`, v.clr ? 'up' : '') : ''}</span></h4>${bbtn('go', '들어가기', v?.fresh === 0 ? '이어서 하기' : '작은 가판대에서 카페 리조트까지', { wide: true, main: true })}</div>${v?.err ? `<p class="muted">${v.err}</p>` : `<div class="bs-sec">🥤 음료 창고</div>${rows ? `<ul class="bs-list">${rows}</ul>` : '<p class="muted">매장을 하나 완성할 때마다 체력 음료가 저절로 쌓여요</p>'}`}</div>`,
     foot: rows ? bbtn('claim', '음료 모두 받기', '', { wide: true, main: !!any, dis: !any }) : '' }, async a => {
     if (a === 'go') return tycoonGo();
     if (a === 'claim' && !TYV.busy) { TYV.busy = true; try { const j = await act('/api/tycoon/claim', {}); if (j?.tyGot) { TYV.v = { ...j.ty, fresh: 0, x: TYV.v?.x }; TYV.at = performance.now(); toast(Object.entries(j.tyGot).map(([k, c]) => `${POTS[k].i} ${c}개`).join(' · ') + ' 받았어요'); } } finally { TYV.busy = false; } reopen?.(); }
@@ -20246,6 +20382,8 @@ async function tycoonGo() {
   SURV.ty.tyOpen({ test: TEST_SRV, sfx: (k, a) => sfx(k, a, true), api: (p, b, o) => api(p, b, o), toast: t => t && toast(t), ico: (g, i, x, y, s) => { const k = emojiKey(i); if (!(k && drawIco(g, k, x, y, s * 1.15))) { g.font = `${s}px "Segoe UI Emoji","Noto Color Emoji",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#000'; g.fillText(i, x, y + 1); } },
     me: () => ({ face: me.face, body: me.body, hair: me.hair, hairC: me.hairC, hatHair: me.hatHair, hat: me.hat, eyes: me.eyes, suit: me.suit, acc: me.life?.acc, equip: { hat: me.equip?.hat, armor: me.equip?.armor, shoes: me.equip?.shoes } }),
     drawPerson: (g, x, y, c, t) => drawChar(g, x, y, { cls: 'sword', equip: {}, enh: {}, wsk: {}, seed: 0, noSha: true, ...c }, t, 1),
+    chatTail: n => survChatTail(n, true), chatLast: () => $('#chatLog').lastElementChild, chatNew: l => { const c = [...$('#chatLog').children]; return c.slice(c.indexOf(l) + 1).filter(x => !x.classList.contains('mine')).length; },   // 게임 안 마을 채팅
+    chatSend: t => (trySend(t) ? '' : '마을 서버에 연결 중이에요. 잠시 뒤에 다시 보내 주세요'),
     onExit: () => { SFXG.mute = false; if (SV.on && SV.quiet) { if (S.away) svStopQuiet(); else void svWake(); } SURV.on = false; SURV.cur = null; document.body.classList.remove('surv-on'); survAlert(); if (PERF.el) PERF.el.style.display = ''; last = performance.now(); bgm('town'); },
   });
   document.body.classList.add('surv-on'); survAlert(); SFXG.mute = true;
