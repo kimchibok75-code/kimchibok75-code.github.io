@@ -6196,8 +6196,8 @@ function lifeMo(c) {
   const k = c.tool; if (k !== 'axe' && k !== 'pick' && k !== 'hoe') return null;
   const s = c.toolAt ? (now - c.toolAt) / 1000 : 0;
   if (k === 'hoe') { const u = c.hoeAt ? (now - c.hoeAt) / 1000 / HOE_SEC : c.toolAt ? s / HOE_SEC % 1 : null; if (u == null) return null; const h = c.hoeAt && c.hoeK === 'h' ? 'h' : 'p'; return Object.assign(hoeMo(h, u, now), { u, f: v => hoeMo(h, v), hits: h === 'h' ? [.36] : HOE_HITS.p }); }
-  const u = c.toolBusy ? .1 : c.toolU ?? (c.toolAt ? (s / CHOP.gap + .3) % 1 : null); if (u == null) return null;
-  return Object.assign(chopMo(u, now), { u, f: chopMo, hits: c.toolBusy ? [] : CHOP_HITS, dx: c.toolDx ?? -13 });
+  const u = c.toolU ?? (c.toolBusy ? .36 : c.toolAt ? (s / CHOP.gap + .3) % 1 : null); if (u == null) return null;
+  return Object.assign(chopMo(u), { u, f: chopMo, hits: CHOP_HITS, dx: c.toolDx ?? -13 });
 }
 function drawChar(ctx, x, y, c, t = 0, scale = 1) {
   // (x, y) = 발 위치
@@ -8714,7 +8714,23 @@ async function restoreGatherPosition() {
   let stored;
   try { stored = JSON.parse(sessionStorage.getItem(gatherPositionKey()) || 'null'); } catch {}
   const area = gatherAreaInRoom(stored?.room);
-  if (area) await enterGatherArea(area, stored);
+  if (!area) return;
+  for (let k = 0; k < 4; k++) {   // 2026-12-29 한 번 실패했다고 마을에 두지 않음 (업데이트 직후 · 잠깐 끊김)
+    area.retryAt = 0; await enterGatherArea(area, stored); if (me.room === area.room || me.hunt || HT || RD || !gatherHasSpot()) return;
+    await new Promise(r => setTimeout(r, 1500));
+  }
+}
+const gatherHasSpot = () => { try { return !!sessionStorage.getItem(gatherPositionKey()); } catch { return false; } };
+// 2026-12-29 사용자: 새로 고침(업데이트)해도 있던 곳 그대로 — 치복동 · 집 안 (채집 구역 · 사냥터 · 사우나는 원래 따로 돌아감)
+const placeKey = () => `cbt-place:${API}:${me.uid}`;
+addEventListener('pagehide', () => { try { if (!me.uid || $('#app').hidden) return; const ok = !HT && !RD && (me.room === DONG || me.room > 0); if (ok) sessionStorage.setItem(placeKey(), JSON.stringify({ r: me.room, x: Math.round(me.x), y: Math.round(me.y), nk: S.roomNick || '', from: me.room > 0 ? S.roomFrom : null, at: Date.now() })); else sessionStorage.removeItem(placeKey()); } catch {} });
+async function restorePlace() {
+  let p = null; try { p = JSON.parse(sessionStorage.getItem(placeKey()) || 'null'); sessionStorage.removeItem(placeKey()); } catch {}
+  if (!p || Date.now() - p.at > 600e3 || me.room || HT || RD || me.hunt || me.job || (saWant() && LIFE()?.sau)) return;
+  try {
+    { const at = p.r > 0 ? p.from && [p.from.x, p.from.y] : [p.x, p.y], ok = at && !DONGS.bad(Math.floor(at[0] / T), Math.floor(at[1] / T)); await enterDong(ok ? at : undefined); if (p.r > 0 && me.room === DONG) { await enterRoom({ id: p.r, nick: p.nk }); if (freeAt(sceneOf(me), p.x, p.y)) { me.x = p.x; me.y = p.y; } } }
+    cam = { x: me.x, y: me.y }; netGo?.();
+  } catch (x) { console.warn('restorePlace', x); }
 }
 // 2026-12-03 사용자: 깊은 숲 · 바위 골짜기에서 레이드에 갔으면 끝난 뒤 마을을 보여 주지 않고 잠깐 가린 채 기다렸다가 그 자리에서 다시 시작
 // 2026-12-08 사용자: 강과 바다가 만나는 곳 · 따듯한 햇살이 비추는 밭도 — 레이드뿐 아니라 빙고 · 점프 · 잭팟 레이드도 끝나면 그 채집 구역으로
@@ -24907,7 +24923,8 @@ async function api0(path, body, opts = {}) {
   if (r.status === 429 && !j.error || r.status >= 500 && /exceed|limit|quota/i.test(j.error || '')) limitCheck();
   if (r.status === 401 && token && !opts.quiet401) { token = null; store.del('cbt-token'); }
   if (r.status === 503 && j.error) showMaint(j.error);
-  if (r.status === 426 && j.old && !verNew) { let tried = null; try { tried = JSON.parse(sessionStorage.getItem('cbt-verto') || 'null'); } catch {} if (!(tried && Date.now() - tried.at < 60e3)) { verNew = true; verTo = j.ver || ''; reloadSoon(); } }   /* 1분 안에 또 새로 고치지 않게 (혹시 서버와 사이트가 잠깐 어긋나도 계속 새로 고침하지 않게) */   // 2026-11-28 서버가 예전 화면이라고 거절 → 바로 새로 고침 (10초 알림)
+  if (r.status === 426 && j.old && (opts.vr || 0) < 6 && verTried()?.v === GAMEV && Date.now() - verTried().at < 300e3) { await new Promise(q => setTimeout(q, 1500)); return api0(path, body, { ...opts, vr: (opts.vr || 0) + 1 }); }   // 2026-12-29 사용자: 업데이트 직후 마을로 나가짐 = 방금 새 화면으로 바꿨는데 서버가 몇 초 동안 새 버전을 몰라 '채집 구역 다시 입장'을 거절했음 → 다시 보냄
+  if (r.status === 426 && j.old && !verNew) { verFound(j.ver || ''); }   /* 1분 안에 또 새로 고치지 않게 (혹시 서버와 사이트가 잠깐 어긋나도 계속 새로 고침하지 않게) */   // 2026-11-28 서버가 예전 화면이라고 거절 → 바로 새로 고침 (10초 알림)
   if (!r.ok) { const e = new Error(j.error || `문제가 생겼어요 (${r.status})`); e.status = r.status; if (j.ban) banShow(j.ban); if (j.marketUpdate === true) e.marketUpdate = true; throw e; }
   return j;
 }
@@ -25059,22 +25076,30 @@ let verNew = false, verTo = '';
 // 2026-11-24 모바일 제보: 업데이트 뒤 앱(설치한 크롬 앱)을 다시 깔아야 바뀌는 경우 → 깃허브 페이지가 game.html을 10분까지 기억하게 해서 그냥 새로 고침하면 예전 파일을 다시 받았음.
 //   새로 고칠 때 주소 끝에 새 버전 표시(?v=)를 붙여 꼭 새 파일을 받게 하고, 다 열리면 주소에서 지움 (같은 버전으로 2분 안에 또 새로 고치지 않게 sessionStorage로 막음)
 try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(null, '', u.pathname + (u.search || '') + u.hash); } } catch {}
+// 2026-12-29 사용자: 자동 새로 고침 뒤 예전 화면에 갇힘 = 올린 직후 몇 초는 접속하는 곳에 따라 예전 game.html이 나감 (버전 파일만 새것) → 새 화면이 진짜로 오는지 읽어 본 뒤에만 새로 고침하고, 그래도 예전 것이 열리면 바로 다시
+function verTried() { try { return JSON.parse(sessionStorage.getItem('cbt-verto') || 'null'); } catch { return null; } }
+async function verReady(v) { try { const r = await fetch(location.pathname, { cache: 'reload' }); return r.ok && (await r.text()).includes(`'${v}'`); } catch { return false; } }
+let verWait = false;
+async function verFound(v) {
+  if (verNew || verWait || GAMEV.startsWith('__') || !/^[0-9a-f]{8}$/.test(v) || v === GAMEV) return; const t = verTried(), same = t?.v === v && Date.now() - t.at < 600e3; if (same && t.n >= 5) return;
+  verWait = true; try { if (!(await verReady(v))) { setTimeout(checkVer, 4000); return; } } finally { verWait = false; }
+  if (verNew) return; verNew = true; verTo = v; if (same && !RD && !HT?.ld && !SURV.on) verReload(); else reloadSoon();
+}
 async function checkVer() {
   if (document.visibilityState !== 'visible' && !(SV.on && !SV.quiet)) return;   // 2026-11-20 숨겨진 화면에서는 확인 안 함 (다시 볼 때 확인) · 2026-12-13 사용자: 화면 보호기 중이면 숨겨져 있어도 확인해서 바로 새로 고침
   if (GAMEV.startsWith('__') || verNew) return;
   try {
     const v = (await (await fetch(`game-version.txt?t=${Date.now()}`, { cache: 'no-store' })).text()).trim();
-    if (/^[0-9a-f]{8}$/.test(v) && v !== GAMEV) { let tried = null; try { tried = JSON.parse(sessionStorage.getItem('cbt-verto') || 'null'); } catch {} if (tried?.v === v && Date.now() - tried.at < 120e3) return; verNew = true; verTo = v; reloadSoon(); }
+    if (/^[0-9a-f]{8}$/.test(v) && v !== GAMEV) await verFound(v);
   } catch {}
 }
 // 2026-11-20 새로 고침 10초 전부터 화면 위에 큰 알림 (남은 초 · 막대 · 지금 새로 고침 버튼). 레이드 중이면 끝난 뒤에 시작
 const RL_SEC = 10;
 function verReload() {   // 새 버전 표시를 붙여 새로 고침 (예전 파일을 다시 받지 않게)
-  try { sessionStorage.setItem('cbt-verto', JSON.stringify({ v: verTo, at: Date.now() })); } catch {}
-  // 2026-11-30: 주소에 ?v=를 붙여 옮기면 설치한 앱(크롬 앱 · 휴대폰 앱)이 '다른 주소'로 보고 위아래에 주소창을 띄울 수 있음
-  // → 같은 주소 그대로, 새 파일을 먼저 받아 두고(cache: 'reload') 새로 고침
-  const go = () => { try { location.reload(); } catch {} };
-  try { fetch(location.pathname, { cache: 'reload' }).then(go, go); setTimeout(go, 4000); } catch { go(); }
+  // 2026-11-30: 주소에 ?v=를 붙여 옮기면 설치한 앱(크롬 앱 · 휴대폰 앱)이 '다른 주소'로 보고 위아래에 주소창을 띄울 수 있음 → 같은 주소 그대로 새로 고침
+  const go = () => { const t = verTried(); try { sessionStorage.setItem('cbt-verto', JSON.stringify({ v: verTo, at: Date.now(), n: t?.v === verTo ? (t.n || 1) + 1 : 1 })); } catch {} try { location.reload(); } catch {} };
+  if (!/^[0-9a-f]{8}$/.test(verTo)) { fetch(location.pathname, { cache: 'reload' }).then(go, go); return void setTimeout(go, 4000); }
+  (async () => { for (let i = 0; i < 20; i++) { if (await verReady(verTo)) return go(); await new Promise(r => setTimeout(r, 1500)); } $('#rlBox')?.remove(); verNew = false; })();
 }
 function reloadSoon() {
   if (RD || HT?.ld || huntBusy || SURV.on) return setTimeout(reloadSoon, 5000);   /* 2026-12-06 미니 게임 중에도 끝난 뒤에 */   /* 2026-12-04 사용자: 전리품 던전은 끝나고 보상을 받은 뒤에 */
@@ -25092,7 +25117,7 @@ function reloadSoon() {
     if (left <= 0) go();
   }, 100);
 }
-setInterval(checkVer, 60000); setTimeout(checkVer, 3000);   /* 2026-11-24 처음 열 때 더 빨리 확인 (앱을 켜면 예전 파일이 열렸다가 바로 새 버전으로) */
+setInterval(checkVer, 60000); setTimeout(checkVer, (t => t && t.v !== GAMEV && Date.now() - t.at < 60e3 ? 300 : 3000)(verTried()));   /* 2026-11-24 처음 열 때 더 빨리 확인 (앱을 켜면 예전 파일이 열렸다가 바로 새 버전으로) */
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkVer(); });
 function savePos(now) {
   if (gatherAreaInRoom(me.room)) { saveGatherPosition(); return; }
@@ -26655,12 +26680,14 @@ function startGather(n, fallback = true) {
 function gatherTick(dt) {
   const hoe = !GA && !HT && !RD && (me.hoeUntil || 0) > performance.now();   // 2026-11-25 호미 (텃밭 일 0.8초)
   me.tool = GA && !RD ? (GA.node.k === 'tree' ? 'axe' : 'pick') : hoe ? 'hoe' : !HT && !RD && F.auto ? 'rod' : null; me.toolT = GA?.t || (hoe ? (me.hoeUntil - performance.now()) / 1000 : 0); me.toolBusy = !!GA?.busy;
-  me.toolU = GA && !GA.busy ? 1 - (GA.st ?? CHOP.first) / CHOP.gap : undefined; me.toolW = me.toolU == null ? undefined : chopPose(me.toolU); if (GA) me.toolDx = Math.max(-26, Math.min(-8, Math.abs((GA.node.x + .5) * T - me.x) - 45));
+  if (GA && !GA.gap) { const n = Math.max(1, Math.round(GA.dur / CHOP.gap)); GA.gap = GA.dur / (n - .28); GA.st = GA.gap * .72; }   // 2026-12-29 마지막 내려찍기가 딱 다 캔 순간이 되게 박자를 채집 시간에 맞춤
+  if (GA?.busy) GA.bt = Math.min(.36, (GA.bt || 0) + dt / GA.gap);   // 답을 기다리는 동안은 튕겨 나온 자세로 가만히 (예전엔 박힌 채 부르르 떨었음)
+  me.toolU = GA ? (GA.busy ? GA.bt : Math.max(0, 1 - GA.st / GA.gap)) : undefined; me.toolW = me.toolU == null ? undefined : chopPose(me.toolU); if (GA) me.toolDx = Math.max(-26, Math.min(-8, Math.abs((GA.node.x + .5) * T - me.x) - 45));
   if (hoe && me.hoeAt) { const u = (performance.now() - me.hoeAt) / 1000 / HOE_SEC, H = HOE_HITS[me.hoeK] || []; while (me.hoeN < H.length && u >= H[me.hoeN]) { me.hoeN++; hoeHit(me); } } else if (!hoe) me.hoeAt = 0;   // 2026-12-29 호미가 땅에 닿는 순간 흙
   { const tk = me.tool === 'axe' || me.tool === 'pick' || me.tool === 'hoe' ? me.tool : ''; if (tk !== (gatherTick.k || '')) { gatherTick.k = tk; netSend({ t: 'tool', k: tk }); } }   // 2026-12-02 사용자: 다른 사람에게 도끼 · 곡괭이 · 호미(와 그 도구 스킨)가 안 보이던 것 → 들 때 · 내려놓을 때 한 번 알림
   if (!GA || GA.busy) return;
   if (me.moving || STEER.on || (me.room && !gatherAreaInRoom(me.room)) || me.path.length) { GA = null; return; }
-  GA.t += dt; if ((GA.st = (GA.st ?? CHOP.first) - dt) <= 0) { GA.st += CHOP.gap; if (!SV.on) chopHit(GA.node); }
+  GA.t += dt; if ((GA.st -= dt) <= 1e-4) { GA.st += GA.gap; if (!SV.on) chopHit(GA.node); }
   if (GA.t < GA.dur) return;
   GA.busy = true; const pending = GA, n = GA.node;
   gatherTry({ node: n.i, area: n.area, lease: n.area ? gatherAccess?.lease : undefined, x: Math.round(me.x), y: Math.round(me.y), au: n.area ? 1 : auFlag() }, 3)
@@ -30361,7 +30388,7 @@ showAuth('login');
 {
   const meP = token ? groundReady.then(() => bootStep(82, '내 정보 불러오는 중…')).then(() => meRetry()).catch(() => null) : null;
   Promise.all([groundReady, meP, artReady]).then(async ([, j]) => {
-    if (j) { await bootStep(92, '마을에 들어가는 중…'); applyMe(j.me); if (CLONE) cloneEnter(); else { await restoreGatherPosition(); enterTown(j); }
+    if (j) { await bootStep(92, '마을에 들어가는 중…'); applyMe(j.me); if (CLONE) cloneEnter(); else { await restoreGatherPosition(); enterTown(j); await restorePlace(); }
       if (!CLONE && saWant() && LIFE()?.sau && !HT && !RD) { await bootStep(96, '사우나로 가는 중…'); await loadArt('sauna-bg'); try { await saEnter(true); } catch {} }   // 2026-11-28 사용자: 사우나에서 다시 접속하면 마을이 보였다가 사우나로 감 → 로딩 화면에서 사우나까지 들어간 뒤 보여 줌
       await new Promise(r => setTimeout(r, 200));   // 첫 화면을 한 번 그린 뒤에 걷음
       if (GOPT.lit && !CLONE) { await bootStep(97, '빛 효과 준비 중…'); await Promise.race([litWarm(), new Promise(r => setTimeout(r, 8000))]); }   // 2026-12-14 휴대폰 부하: 빛 판을 다 만든 뒤 입장 (아주 느린 기기는 8초까지만 기다림)
