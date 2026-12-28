@@ -5,7 +5,7 @@
 // - 보상은 끝난 뒤 각자 /api/raid/claim 으로 받음 (여기서는 누가 얼마나 때렸는지만 기억)
 import { DurableObject } from 'cloudflare:workers';
 import { miniLog } from './macro.js';
-import { RAID_HELP, AURA_SETS, NPC_NAMES, HATS, EYE_SKINS, SUITS, WSKINS, HAIRS_FREE, HAIR_COLORS, FACES, BODIES, JOBS, RAID, RAID_BOSS, isHourlyRaid, raidSkip, raidBossOf, raidPattern, raidAim, RAID_AIM, LICH, lichSkHp, lichSkPick, MIRROR } from '../../assets/js/game-rules.js';
+import { RAID_APART, RAID_APART_SEC, raidApart, RAID_HELP, AURA_SETS, AURA_DEV, NPC_NAMES, HATS, EYE_SKINS, SUITS, WSKINS, HAIRS_FREE, HAIR_COLORS, FACES, BODIES, JOBS, RAID, RAID_BOSS, isHourlyRaid, raidSkip, raidBossOf, raidPattern, raidAim, RAID_AIM, LICH, lichSkHp, lichSkPick, MIRROR } from '../../assets/js/game-rules.js';
 
 const now = () => Date.now();
 const rnd = (a, b) => a + Math.random() * (b - a), pick = L => L[Math.floor(Math.random() * L.length)];
@@ -42,8 +42,8 @@ function helperNpc(i, used, list, dps, lv) {
   return { id: -(i + 1), n, look, job, far: cls !== 'sword', lines, dps: dps * rnd(...RAID_HELP.pow), x: RAID.W / 2 + rnd(-6, 6), y: RAID.H - 2.5, gx: 0, gy: 0, mvAt: 0, js: 0, bd: 0 };
 }
 function helperMakeOld(i, used, list, dps, lv) {
-  const jobs = Object.keys(JOBS).filter(k => !JOBS[k].soon), job = pick(jobs), cls = JOBS[job].cls;
-  const sets = Object.keys(AURA_SETS).filter(s => !JOB_SETS[s] || s === job), set = pick(sets), has = (L, k = 'id') => L.some(o => o[k] === set);
+  const jobs = Object.keys(JOBS).filter(k => !JOBS[k].soon && !JOBS[k].dev), job = pick(jobs), cls = JOBS[job].cls;
+  const sets = Object.keys(AURA_SETS).filter(s => !AURA_DEV.has(s) && (!JOB_SETS[s] || s === job)), set = pick(sets), has = (L, k = 'id') => L.some(o => o[k] === set);
   const src = pick(list)?.look || {}, names = NPC_NAMES.filter(n => !used.has(n)), n = pick(names.length ? names : NPC_NAMES); used.add(n);
   const look = { lv, title: '', badge: '', tagc: '', aura: set, face: pick(FACES.slice(0, 4)), body: pick(BODIES), eyes: 'dot', hat: has(HATS) ? set : 'none',
     hair: pick(HAIRS_FREE.filter(h => h.id !== 'none')).id, hairC: pick(HAIR_COLORS), hatHair: true, suit: has(SUITS) ? set : '', wsk: WSKINS.some(o => o.t === cls && o.id === set) ? { [cls]: set } : {}, cls, enh: src.enh || {}, equip: src.equip || {}, job, npc: 1 };
@@ -60,10 +60,10 @@ const mwVis = L => L ? { face: L.face, body: L.body, eyes: L.eyes, hat: L.hat, h
 // 일그러진 자아: 외형 한 곳만 눈에 띄게 다른 것으로 (투명 모자 · 모자 없음은 서로 같아 보여서 빼고, 같은 것은 안 고름). 못 바꾸면 null
 function mwLookDiff(look) {
   const L = mwVis(look), noHat = h => !h || h === 'none' || h === 'clear', opts = [];
-  const hats = HATS.filter(h => !noHat(h.id) && h.id !== L.hat); if (hats.length) opts.push(['hat', () => { L.hat = pick(hats).id; L.hatHair = true; }]);
-  const eyes = EYE_SKINS.filter(e => e.id !== (L.eyes || 'dot') && e.id !== 'dot'); if (eyes.length) opts.push(['eyes', () => { L.eyes = pick(eyes).id; }]);
-  const suits = SUITS.filter(s => s.id && s.id !== L.suit); if (suits.length) opts.push(['suit', () => { L.suit = pick(suits).id; }]);
-  const ws = WSKINS.filter(w => w.t === L.cls && w.id !== (L.wsk[L.cls] || '')); if (ws.length) opts.push(['wsk', () => { L.wsk[L.cls] = pick(ws).id; }]);
+  const hats = HATS.filter(h => !h.dev && !noHat(h.id) && h.id !== L.hat); if (hats.length) opts.push(['hat', () => { L.hat = pick(hats).id; L.hatHair = true; }]);
+  const eyes = EYE_SKINS.filter(e => !e.dev && e.id !== (L.eyes || 'dot') && e.id !== 'dot'); if (eyes.length) opts.push(['eyes', () => { L.eyes = pick(eyes).id; }]);
+  const suits = SUITS.filter(s => !s.dev && s.id && s.id !== L.suit); if (suits.length) opts.push(['suit', () => { L.suit = pick(suits).id; }]);
+  const ws = WSKINS.filter(w => !w.dev && w.t === L.cls && w.id !== (L.wsk[L.cls] || '')); if (ws.length) opts.push(['wsk', () => { L.wsk[L.cls] = pick(ws).id; }]);
   if (!opts.length) return null; const o = pick(opts); o[1](); return { look: L, slot: o[0] };
 }
 const mwAlive = R => Object.entries(R.players).filter(([, p]) => !p.dead);
@@ -155,8 +155,8 @@ export class Raid extends DurableObject {
   // 지금 들어갈 수 있는 레이드의 시작 시각 (매시 정각 + 관리자가 연 것)
   open(r, t) {
     const hourly = Math.floor(t / RAID.every) * RAID.every + RAID.recruit;
+    if (r?.forced && !r.done && t < r.start + RAID.max + 10e3) return t < r.start && t >= r.start - RAID.recruit ? r.start : 0;   // 2026-12-29 사용자: 관리자가 연 레이드가 먼저 (모집 · 진행 중이면 정각 레이드가 덮어쓰지 않음)
     if (t < hourly && !raidSkip(hourly) && r?.orig !== hourly && !(r?.done && r.start === hourly)) return hourly;   // 강제 종료한 정각 레이드도 모집 끝   // 2026-11-22 개발자 '바로 시작'으로 먼저 시작한 정각 레이드는 모집 끝
-    if (r?.forced && t < r.start && t >= r.start - RAID.recruit) return r.start;
     return 0;
   }
 
@@ -168,15 +168,16 @@ export class Raid extends DurableObject {
   }
 
   async fetch(req) {
-    const url = new URL(req.url), p = url.pathname, t = now(), r = await this.load();
+    const url = new URL(req.url), p = url.pathname, t = now(); let r = await this.load();
     await this.wake(r, t);
     if (p === '/force') {   // 관리자: 지금부터 모집 (보스를 고를 수 있음)
-      if (r && !r.done && r.start > t - RAID.max) return J({ error: '이미 레이드가 진행 중이에요' }, 400);
-      if (t < Math.floor(t / RAID.every) * RAID.every + RAID.recruit && !raidSkip(Math.floor(t / RAID.every) * RAID.every + RAID.recruit)) return J({ error: '지금은 정각·30분 레이드 모집 중이에요. 모집이 끝난 뒤에 열어 주세요' }, 400);   // 2026-11-22 겹치면 정각 레이드가 덮어써서 연 레이드가 사라졌음
+      // 2026-12-29 사용자: 관리자가 누르면 모집 중이든 진행 중이든 끝내고 바로 새로 엶 (정각 레이드 모집 중이면 그 정각은 이것으로 대신)
+      const hourly = Math.floor(t / RAID.every) * RAID.every + RAID.recruit, from = this.open(r, t);
+      if (r && !r.done && t >= r.start) { r.done = true; r.fail = 1; r.cut = 1; r.endAt = t; r.sk = []; if (r.mw) { r.mw.ev = null; r.mw.ent = {}; r.mw.inv = 0; } await this.ctx.storage.put('prev', r); this.all({ t: 'end', ...this.pub(r) }); if (this.rl?.size) await this.logAll(r, t).catch(() => {}); }
       let fb = 'rdragon'; try { const q = await req.json(); if (RAID_BOSS[q?.boss]) fb = q.boss; } catch {}
-      this.r = { start: t + RAID.recruit, boss: fb, forced: true, players: {}, hp: 0, max: 0, done: false, endAt: 0, last: 0 };
+      this.r = { start: t + RAID.recruit, boss: fb, forced: true, ...(t < hourly ? { orig: hourly } : {}), players: {}, hp: 0, max: 0, done: false, endAt: 0, last: 0 };
       await this.keep(); await this.ctx.storage.setAlarm(this.r.start);
-      return J({ start: this.r.start, boss: fb });
+      return J({ start: this.r.start, boss: fb, from });
     }
     if (p === '/now') {   // 2026-11-22 개발자(테스트 계정): 모집을 건너뛰고 3초 뒤 바로 시작
       const b = await req.json();
@@ -213,12 +214,13 @@ export class Raid extends DurableObject {
     }
     if (p === '/result') {   // 보상 받기 전 확인 (한 번만)
       const st = Number(url.searchParams.get('start')), uid = Number(url.searchParams.get('uid'));
-      if (!r || r.start !== st) return J({ error: '레이드 기록이 없어요' }, 404);
+      const cur = r, old = cur?.start === st ? null : await this.ctx.storage.get('prev'); r = cur?.start === st ? cur : old;   // 관리자가 새로 열어 끝난 판
+      if (!r || r.start !== st) { r = cur; return J({ error: '레이드 기록이 없어요' }, 404); }
       if (!r.done) return J({ error: '레이드가 아직 끝나지 않았어요' }, 400);
       const me = r.players[uid]; if (!me) return J({ error: '이 레이드에 참여하지 않았어요' }, 404);
       // 2026-11-20 여기서 '받음'을 적지 않음: 캐릭터 저장이 겹쳐 다시 시도하면 '이미 받았어요'로 보상이 사라졌음. 한 번만 받기는 캐릭터의 life.raidGot(저장할 때 ver 확인)이 지킴
       const list = Object.values(r.players), total = list.reduce((a, b) => a + b.dmg, 0) || 1;
-      return J({ dead: me.dead, dmg: Math.round(me.dmg), share: me.dmg / total, n: list.length, n10: list.filter(o => (o.lv || 0) >= 10).length,   /* 2026-11-20 인원 보너스는 10레벨 이상만 셈 */ rank: 1 + list.filter(o => o.dmg > me.dmg).length, boss: r.boss, fail: r.fail ? 1 : 0 });
+      return J({ dead: me.dead, dmg: Math.round(me.dmg), share: me.dmg / total, n: list.length, n10: list.filter(o => (o.lv || 0) >= 10).length,   /* 2026-11-20 인원 보너스는 10레벨 이상만 셈 */ rank: 1 + list.filter(o => o.dmg > me.dmg).length, boss: r.boss, fail: r.fail ? 1 : 0, cut: r.cut ? 1 : 0 });
     }
     if (p === '/ws') {
       if (req.headers.get('Upgrade') !== 'websocket') return new Response('websocket only', { status: 426 });
@@ -250,8 +252,9 @@ export class Raid extends DurableObject {
     const e = (t - R.start) / 1000, A = R.aim || (R.aim = {}), pts = Object.values(R.players).filter(p => !p.dead).map(p => [p.x / 32, p.y / 32]);
     const L = this.pat(R);   // 2026-11-21 앞뒤 RAID_AIM.gap초 안에 이미 노린 자리는 피함 (한 자리 몰림 방지)
     for (const [i, p] of L.entries()) { if (p.at - p.warn > e + RAID.aimLead || A[i] !== undefined || p.at < e) continue;
-      const used = Object.entries(A).filter(([k, v]) => v?.t && Math.abs(L[k].at - p.at) < RAID_AIM.gap).map(([, v]) => v.t); A[i] = raidAim(p, pts, Math.random, used) || 0; }
-    for (const i of Object.keys(A)) if (this.pat(R)[i].at < e - 3) delete A[i];   // 지난 것은 지움
+      const used = Object.entries(A).filter(([k, v]) => v?.t && Math.abs(L[k].at - p.at) < RAID_AIM.gap).map(([, v]) => v.t); A[i] = raidAim(p, pts, Math.random, used) || 0;
+      if (R.boss === 'rdragon' && A[i] && RAID_APART[p.k]) { const f = RAID_APART[p.k][0], q = L.slice(0, i).reverse().find(o => o.k === p.k && p.at - o.at < RAID_APART_SEC); if (q) A[i][f] = raidApart(p.k, A[i][f], (A[L.indexOf(q)] || q)[f] ?? q[f]); } }   // 2026-12-29 연달아 나오는 같은 공격은 겹치지 않게
+    for (const i of Object.keys(A)) if (this.pat(R)[i].at < e - 3 - RAID_APART_SEC) delete A[i];   // 지난 것은 지움
   }
   aimOut(R) { return Object.entries(R.aim || {}).filter(([, v]) => v).map(([i, { t, ...v }]) => [+i, v]); }   // t(노린 사람 자리)는 서버만 씀
   pub(R, full) { const H = R.hlp || [], PL = Object.values(R.players), av = PL.length ? [0, 0, 0].map((_, i) => Math.round(PL.reduce((a, p) => a + (+[p.maxHp, p.def, p.mdef][i] || 0), 0) / PL.length)) : null; return { av,   /* 2026-11-25 참가자 평균 [체력, 방어, 마법 방어] (약한 공격 피해) */ start: R.start, boss: R.boss, hp: Math.max(0, Math.round(R.hp)), max: R.max, done: R.done, fail: R.fail ? 1 : 0, rage: R.rage ? 1 : 0, aim: this.aimOut(R), ...(R.boss === 'mirror' && R.mw ? { mw: this.mwPub(R) } : {}), sk: (R.sk || []).map(k => [k.id, k.k, Math.round(k.x * 10), Math.round(k.y * 10), Math.max(1, Math.round(k.hp / k.max * 1000)), k.tg || 0]), ps: Object.entries(R.players).map(([id, p]) => full ? { id: +id, n: p.n, look: p.look, x: Math.round(p.x), y: Math.round(p.y), dead: p.dead, ride: p.ride > now() ? 1 : 0 } : [+id, Math.round(p.x), Math.round(p.y), p.dead ? 1 : 0, Math.round(p.bd || 0), p.ride > now() ? 1 : 0]).concat(H.map(h => full ? { id: h.id, n: h.n, look: h.look, x: Math.round(h.x * 32), y: Math.round(h.y * 32), dead: false, ride: 0 } : [h.id, Math.round(h.x * 32), Math.round(h.y * 32), 0, Math.round(h.bd || 0), 0])) }; }   // 2026-11-25 도우미 주민도 같은 목록에 (id가 음수)   // full: 겉모습까지 (처음 한 번)

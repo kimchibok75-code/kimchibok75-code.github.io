@@ -44,7 +44,7 @@ export { Jack };
 import { Heist } from './heist.js';   // 2026-11-26 💰 분수 도둑 사건
 export { Heist };
 import { CLAUDE_OPEN, claudeOn, claudeSet } from './claude-npc.js';   // 2026-11-25
-import { UQ_ON, raidDerive, raidExpPure, raidGold, raidRankMul, RAID as RAID_R, setJobSale, jobSaleOn, WOLF_PET, SKIN_PRESET, JOB_OPEN, JOBS, JOB_REQ, JOB_SK, jobCost, jobPickCost, jobHad, jobOf, jobOfCls, jobKills, jobSkHas, jobSkReq, jobFix, kwNeedAsk, kwSplit, CLASSES as KW_CLS, gdgDerive } from '../../assets/js/game-rules.js';   // 2026-11-23 전직 · 황금 던전 버프 빼기
+import { devHide, JOB_KING, UQ_ON, raidDerive, raidExpPure, raidGold, raidRankMul, RAID as RAID_R, setJobSale, jobSaleOn, WOLF_PET, SKIN_PRESET, JOB_OPEN, JOBS, JOB_REQ, JOB_SK, jobCost, jobPickCost, jobHad, jobOf, jobOfCls, jobKills, jobSkHas, jobSkReq, jobFix, kwNeedAsk, kwSplit, CLASSES as KW_CLS, gdgDerive } from '../../assets/js/game-rules.js';   // 2026-11-23 전직 · 황금 던전 버프 빼기
 import { bingoAutoAt, nrCoins, NR, pubCoin, MINI_PUB, RPS, rpsKo } from '../../assets/js/game-rules.js';
 import { MW_PARTS, MW_KEY, MW_SKIN, mwLines, mwTier, mwRoll } from '../../assets/js/game-rules.js';   // 2026-12-04 거울 마녀 스킨   // 2026-12-02 빙고 레이스 자동
 import { fishGear, farmGear, gTier, GEAR_LV, repriceLife } from '../../assets/js/game-rules.js';   // 2026-11-29 생활 수입 개편
@@ -76,6 +76,8 @@ const rpsDO = env => env.RPS.get(env.RPS.idFromName('main'));
 const mazeDO = env => env.MAZE.get(env.MAZE.idFromName('main'));
 // 2026-12-25 사용자: 미니 게임 센터에서 누구나 여는 미로는 방을 따로 (특별편성 · 관리자가 연 판과 같은 시간에 돌아도 됨)
 const mazePubDO = env => env.MAZE.get(env.MAZE.idFromName('pub'));
+// 2026-12-29 사용자: 관리자가 미니 게임을 열면 같은 게임이 모집 · 진행 중이어도 끝내고(보상 없음) 바로 새로 엶
+async function miniCut(env, DO, g) { const res = await DO.fetch('https://mini/stop', { method: 'POST' }).catch(() => null), j = res?.ok ? await res.json() : null; if (j?.start) await toRooms(env, { act: 'minicancel', g, start: j.start, n: 0, stop: 1 }); }
 const mazeSt = async (env, uid = 0) => Promise.all([mazeDO, mazePubDO].map(D => D(env).fetch('https://maze/state?uid=' + uid).then(r => r.json())));
 const mazeRoom = async (env, start) => { const [, P] = await mazeSt(env); return [P.open, P.run, P.last, P.cancel].includes(start) && start ? mazePubDO(env) : mazeDO(env); };   // 이 시작 시각의 판이 있는 방
 // 2026-12-19 사용자: 테스트 서버(이 컴퓨터)에서 역전! 가위바위보를 열면 가상 참가자 10명 (시험용 목격봇 계정, 서버가 대신 고름 = 클로드AI 방식) — 진짜 서버에선 안 씀
@@ -671,7 +673,7 @@ async function fountain(env) {
 // 2026-11-23 💰 잭팟 레이드 열기 (당첨자 = user). 이미 진행 중이면 null → 당첨금을 다 받음
 // 레이드·빙고·잭팟 맵에서 다른 사람에게 보일 겉모습 (2026-11-23: 고른 세트 이펙트 aura · 뱃지 · 이름표 색도 같이 — 예전엔 빠져서 레이드에서 고른 이펙트 대신 예전 규칙으로 보였음)
 const MD_MEM = {};   // NPC마다 { at, look }
-const lookOf = c => ({ acc: c.life?.acc || null, lv: c.lv, title: c.title, badge: typeof c.life?.badge === 'string' ? c.life.badge : '', tagc: c.life?.tagc || '', aura: typeof c.life?.aura === 'string' ? c.life.aura : null, face: c.face, body: c.body, eyes: c.eyes, hat: c.hat, hair: c.hair, hairC: c.hairC, hatHair: c.hatHair, suit: c.suit, wsk: c.wsk, cls: c.cls, enh: c.enh, equip: c.equip, stf: !JOBS.strength?.dev && c.cls === 'staff' && jobOfCls(c, 'staff') === 'strength' ? 1 : 0, ysw: !JOBS.yeomra?.dev && c.cls === 'sword' && jobOfCls(c, 'sword') === 'yeomra' ? 1 : 0 });   /* 2026-12-14 스트랭스 지팡이 2배 */
+const lookOf = c => devHide({ acc: c.life?.acc || null, lv: c.lv, title: c.title, badge: typeof c.life?.badge === 'string' ? c.life.badge : '', tagc: c.life?.tagc || '', aura: typeof c.life?.aura === 'string' ? c.life.aura : null, face: c.face, body: c.body, eyes: c.eyes, hat: c.hat, hair: c.hair, hairC: c.hairC, hatHair: c.hatHair, suit: c.suit, wsk: c.wsk, cls: c.cls, enh: c.enh, equip: c.equip, stf: !JOBS.strength?.dev && c.cls === 'staff' && jobOfCls(c, 'staff') === 'strength' ? 1 : 0, ysw: !JOBS.yeomra?.dev && c.cls === 'sword' && jobOfCls(c, 'sword') === 'yeomra' ? 1 : 0 });   /* 2026-12-14 스트랭스 지팡이 2배 */
 async function jackOpen(env, user, c, pool, admin, look0) {
   if (!(pool > 0)) return null;
   const look = look0 || lookOf(c);   /* look0: 관리자가 다른 사람(최근 당첨자)을 당첨자로 열 때 그 사람 겉모습 */
@@ -1602,7 +1604,7 @@ const GAME = {
     if (c.life.raidGot === start) fail(400, '이미 보상을 받았어요');
     const res = await raidDO(env).fetch(`https://raid/result?start=${start}&uid=${user.id}`), j = await res.json();
     if (!res.ok) fail(res.status, j.error || '보상을 받지 못했어요');
-    if (j.fail) { c.life.raidGot = start; raidStat(c, j); return { raid: { fail: 1, boss: j.boss, n: j.n, dmg: j.dmg, rank: j.rank }, log: ['raid-fail', j.boss] }; }   // 2026-11-22 5분 안에 못 잡음 / 강제 종료 → 보상 없음
+    if (j.fail) { c.life.raidGot = start; raidStat(c, j); return { raid: { fail: 1, cut: j.cut, boss: j.boss, n: j.n, dmg: j.dmg, rank: j.rank }, log: ['raid-fail', j.boss] }; }   // 2026-11-22 5분 안에 못 잡음 / 강제 종료 → 보상 없음
     const D = derive(c), RW = raidReward(c.lv), m = (j.dead ? RAID.deadMul : 1) * (.85 + .3 * Math.min(1, j.share * j.n)) * raidCrowd(j.n10 ?? j.n) * (j.n === 1 ? RAID.solo : 1);   // 2026-11-21 혼자 잡으면 조금 적게 (RAID.solo)
     const xm = xmMul(start, 'raid');   // 🎄 크리스마스: 골드 · 경험치 · 스킨 · 거울 조각 2배 (레이드가 시작한 시각 기준)
     let gold = Math.round(raidGold(c.lv, j.rank) * (j.dead ? RAID.deadMul : 1)) * xm; /* 2026-11-25 사용자: 쓰러지면 골드도 50% */ const rankMul = raidRankMul(j.rank); /* 2026-11-24 골드 = 레벨 × 66,000 × 순위 배율 (인원·혼자·골드 효과는 골드에 안 씀, 경험치는 그대로) */ let exp = Math.round(raidExpPure(c) * m) * xm;
@@ -2284,7 +2286,7 @@ const GAME = {
   '/api/farm/king'(c, b) { return kingClaim(c, 'farm', b); },
   '/api/hunt/king'(c, b) { return kingClaim(c, 'hunt', b); },
   '/api/enh/king'(c, b) { c.life.cnt = c.life.cnt || {}; c.life.cnt.enhSum = enhSum(c); return kingClaim(c, 'enh', b); },   // 2026-11-24 강화왕: 6칸 강화 단계 합
-  '/api/job/skin'(c, b) { if (!JOB_OPEN) fail(400, '전직은 준비 중이에요'); const set = ['warlock', 'wildhunter'].includes(b.set) ? b.set : 'paladin';   /* 2026-11-23 와일드헌터 세트도 */ return kingClaim(c, set, b); },   // 2026-11-23 워록 세트도 (b.set)   // 2026-11-23 팔라딘 세트 (전직관 헤럴드 '스킨' 탭, 팔라딘으로 잡은 몬스터 2만·4만·6만·8만)
+  '/api/job/skin'(c, b) { if (!JOB_OPEN) fail(400, '전직은 준비 중이에요'); const set = Object.hasOwn(JOB_KING, String(b.set)) ? b.set : 'paladin'; if (JOBS[set].dev && !c._adm) fail(400, '아직 준비 중이에요');   /* 2026-11-23 와일드헌터 세트도 */ return kingClaim(c, set, b); },   // 2026-11-23 워록 세트도 (b.set)   // 2026-11-23 팔라딘 세트 (전직관 헤럴드 '스킨' 탭, 팔라딘으로 잡은 몬스터 2만·4만·6만·8만)
   '/api/cafe/king'(c, b) { (c.life.cnt ||= {}).cafeLv = Math.max(c.life.cnt.cafeLv || 0, cafeLv(c)); return kingClaim(c, 'cafe', b); },   // 2026-11-22 알바왕(메이드복) 세트 (카페)   // 2026-11-21 사냥왕 세트 (사냥꾼 쉼터)
   '/api/hunt/incense'(c) {   // 2026-11-21 사냥꾼 쉼터 향로 올리기 (사냥터 몬스터 +1마리)
     if (c.hunt) fail(400, '사냥 중에는 올릴 수 없어요');
@@ -3156,6 +3158,7 @@ async function admin(p, m, req, env, user, url) {
     return json({ ok: true, battle: j });
   }
   if (m === 'POST' && p === '/api/admin/maze') {   // 2026-12-22 🌀 미로: 30초 모집 (관리자만)
+    await miniCut(env, mazeDO(env), 'maze');
     const res = await mazeDO(env).fetch('https://maze/force', { method: 'POST', body: '{}' }), j = await res.json(); if (!res.ok) fail(400, j.error);
     const npc = /^(localhost|127\.0\.0\.1)$/.test(url.hostname) ? await mazeTestNpc(env, j.start) : 0;   /* 테스트 서버만 가상 참가자 */
     await toRooms(env, { act: 'maze', start: j.start }); await done('maze', String(j.start));
@@ -3167,17 +3170,20 @@ async function admin(p, m, req, env, user, url) {
     return json({ ok: true, start: j.start, end: j.end, seed: j.seed });
   }
   if (m === 'POST' && p === '/api/admin/jump') {   // 2026-11-24 점프 레이스: 지금부터 2분 모집
+    await miniCut(env, jumpDO(env), 'jump');
     const res = await jumpDO(env).fetch('https://jump/force', { method: 'POST', body: '{}' }), j = await res.json(); if (!res.ok) fail(400, j.error);
     await toRooms(env, { act: 'jump', start: j.start }); await done('jump', String(j.start));
     return json({ ok: true, start: j.start });
   }
   if (m === 'POST' && p === '/api/admin/nrush') {   // 2026-12-11 🔢 넘버 러시: 지금부터 2분 모집 (관리자 누구나 — 빙고 · 점프처럼, '바로 시작'만 개발자)
     const ku = await env.DB.prepare("SELECT c.* FROM characters c JOIN users u ON u.id = c.user_id WHERE u.nick = '김치복'").first();   // 진행자 = 김치복 캐릭터 (빙고와 같음)
+    await miniCut(env, nrDO(env), 'nr');
     const res = await nrDO(env).fetch('https://nr/force', { method: 'POST', body: JSON.stringify({ host: ku ? { n: '김치복', ...lookRow(ku) } : null }) }), j = await res.json(); if (!res.ok) fail(400, j.error || '열 수 없어요');
     await toRooms(env, { act: 'nrush', start: j.start }); await done('nrush', String(j.start));
     return json({ ok: true, start: j.start });
   }
   if (m === 'POST' && p === '/api/admin/rps') {   // 2026-12-19 ✊ 역전! 가위바위보: 30초 모집 (관리자)
+    await miniCut(env, rpsDO(env), 'rps');
     const res = await rpsDO(env).fetch('https://rps/force', { method: 'POST', body: '{}' }), j = await res.json(); if (!res.ok) fail(400, j.error || '열 수 없어요');
     await toRooms(env, { act: 'rps', start: j.start }); await done('rps', String(j.start));
     const npc = /^(localhost|127\.0\.0\.1)$/.test(url.hostname) ? await rpsTestNpc(env, j.start) : 0;   /* 테스트 서버만 가상 참가자 */
@@ -3193,6 +3199,7 @@ async function admin(p, m, req, env, user, url) {
     return json({ ok: true, start: j.start });
   }
   if (m === 'POST' && p === '/api/admin/bingo') {   // 2026-11-21 빙고: 지금부터 2분 모집 (김치복 캐릭터가 숫자를 불러 줌)
+    await miniCut(env, quizDO(env), 'bingo');
     const j = await bingoOpen(env, body?.need === 3 ? 3 : 1); if (j.error) fail(400, j.error);   // need 3 = 3빙고
     await done('bingo', `${j.start} · ${j.need === 3 ? '3빙고' : '빙고'}`);
     return json({ ok: true, start: j.start, need: j.need });
@@ -3211,7 +3218,7 @@ async function admin(p, m, req, env, user, url) {
   if (m === 'POST' && p === '/api/admin/raid') {   // 지금부터 30초 모집하는 레이드를 엶 (시험용)
     if (body?.boss === 'mirror' && Date.now() < MIRROR_FROM && !/^(localhost|127\.0\.0\.1)$/.test(url.hostname)) fail(403, '거울 마녀는 12월 4일 21:30부터 부를 수 있어요');   // 2026-11-28
     const res = await raidDO(env).fetch('https://raid/force', { method: 'POST', body: JSON.stringify({ boss: body?.boss }) }), j = await res.json(); if (!res.ok) fail(400, j.error);
-    await toRooms(env, { act: 'raid', start: j.start }); await done('raid', String(j.start));
+    await toRooms(env, { act: 'raid', start: j.start, from: j.from || 0 }); await done('raid', String(j.start));
     return json({ ok: true, start: j.start });
   }
   if (m === 'POST' && p === '/api/admin/raid-end') {   // 2026-11-22 레이드 강제 종료 (테스트 계정만, 실패 처리 → 보상 없음)

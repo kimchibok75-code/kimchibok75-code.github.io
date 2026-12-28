@@ -9,7 +9,7 @@ import { botReply } from './bot-talk.js';
 import { remember } from './bot-brain.js';
 import { qOf } from './bot-mind.js';   // 2026-12-15 클로드AI가 먼저 건 말도 이어서 알아듣게
 import { BOT_STYLE } from './bot-style.js';   // 2026-12-04 🤖 클로드AI 대화
-import { T, MW, MH, FISH_BY, fishByName, CROP_BY, wolfPetOf, petLookOf, jobOfCls, JOBS } from '../../assets/js/game-rules.js';
+import { devHide, T, MW, MH, FISH_BY, fishByName, CROP_BY, wolfPetOf, petLookOf, jobOfCls, JOBS } from '../../assets/js/game-rules.js';
 import { SPOTS, gatherAreaInRoom } from '../../assets/js/game-map.js';
 // 광장: 분수 가운데에서 이 거리 안 (치지직 채팅은 여기 있는 사람 말만 마을에 보임)
 const FOUNT = SPOTS.find(s => s.id === 'fountain'), PLAZA = { x: (FOUNT.x + 1) * T, y: (FOUNT.y + 1) * T, r: 9 * T };
@@ -37,7 +37,7 @@ const wolfOfRow = r => { try { return wolfPetOf({ cls: r.cls, life: JSON.parse(r
 const lskOfRow = r => { try { const L = JSON.parse(r.life || '{}'), H = JSON.parse(r.hats || '[]'), o = {}; for (const [p, id] of Object.entries(L.lsk || {})) if (typeof id === 'string' && H.includes(`lsk:${p}:${id}`)) o[p] = id.slice(0, 24); return o; } catch { return {}; } };   // 2026-11-25 생활 도구 스킨
 const auraOfRow = r => { try { const v = JSON.parse(r.life || '{}').aura; return typeof v === 'string' ? v.slice(0, 24) : null; } catch { return null; } };   // 2026-11-22 세트 이펙트 (null = 예전 규칙: 입은 스킨 3개)
 const accOfRow = r => { try { const v = JSON.parse(r.life || '{}').acc; return v && typeof v === 'object' ? { g: String(v.g || '').slice(0, 4), b: String(v.b || '').slice(0, 4), c: Number.isInteger(v.c) ? v.c : '' } : null; } catch { return null; } };   // 2026-11-26 악세사리
-export const lookRow = r => ({ acc: accOfRow(r), lv: r.lv, lsk: lskOfRow(r), title: r.title, badge: badgeOfRow(r), tagc: tagcOfRow(r), aura: auraOfRow(r), wolf: wolfOfRow(r), stf: stfOfRow(r), ysw: yswOfRow(r), pet: petOfRow(r), intro: r.intro, face: r.face, body: r.body, eyes: r.eyes, hat: r.hat, hair: r.hair || 'none', hairC: r.hair_c, hatHair: r.hat_hair !== 0, suit: r.suit || '', wsk: JSON.parse(r.wsk || '{}'), cls: r.cls || 'sword', enh: JSON.parse(r.enh || '{}'), equip: (e => ('weapon' in e ? {} : e))(JSON.parse(r.equip || '{}')) });
+export const lookRow = r => devHide({ acc: accOfRow(r), lv: r.lv, lsk: lskOfRow(r), title: r.title, badge: badgeOfRow(r), tagc: tagcOfRow(r), aura: auraOfRow(r), wolf: wolfOfRow(r), stf: stfOfRow(r), ysw: yswOfRow(r), pet: petOfRow(r), intro: r.intro, face: r.face, body: r.body, eyes: r.eyes, hat: r.hat, hair: r.hair || 'none', hairC: r.hair_c, hatHair: r.hat_hair !== 0, suit: r.suit || '', wsk: JSON.parse(r.wsk || '{}'), cls: r.cls || 'sword', enh: JSON.parse(r.enh || '{}'), equip: (e => ('weapon' in e ? {} : e))(JSON.parse(r.equip || '{}')) });
 // 모든 채널에 알리기 (관리자: 공지·내보내기·채팅 금지 등). skip = 지금 방(자기 자신은 부르지 않음)
 // 2026-11-22 마지막 관리자 공지 = 채팅창 맨 아래 고정 (settings 'notice' = {text, at}, 빈 글이면 지움)
 export async function saveNotice(DB, text) {
@@ -60,7 +60,7 @@ function cleanBg(b) {
   if (b.k === 'it') { const ic = typeof b.ic === 'string' && /^[a-z0-9_:]{1,40}$/.test(b.ic) ? b.ic : ''; return { k: 'it', n: bgS(b.n, 24), v: bgN(b.v, 0, 1e15), d: bgS(b.d, 80), ...(ic ? { ic } : {}) }; }
   return null;
 }
-const RECENT_N = 50, RECENT_MS = 3 * 3600e3;   // 2026-11-29 최근 채팅 보관 (줄 · 시간)
+const RECENT_N = 50, RECENT_MS = 24 * 3600e3;   // 2026-11-29 최근 채팅 보관 (줄 · 시간)
 export class Town extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
@@ -399,7 +399,7 @@ export class Town extends DurableObject {
     if (b.act === 'clsay') (b.texts || []).forEach((text, i) => { const o = { t: 'say', id: CLAUDE_NPC.id, n: CLAUDE_NPC.name, lv: 0, ai: 1, ms: CLAUDE_NPC.show, text, ch: 'all', at: Date.now() + i }; this.keep(o); this.all(o); });   // 2026-12-04 클로드 업데이트 인사
     if (b.act === 'bot') this.botOp(b);   // 2026-12-04 🤖 클로드AI
     if (b.act === 'legend') this.all({ t: 'legend', k: b.k, v: b.v });   // 2026-11-21 전광판: 새 전설 물고기·작물
-    if (b.act === 'raid') this.all({ t: 'raid', start: b.start });
+    if (b.act === 'raid') this.all({ t: 'raid', start: b.start, from: b.from || 0 });
     if (b.act === 'jack') this.all({ t: 'jack', start: b.start, n: b.n, pool: b.pool });   // 2026-11-23 💰 잭팟 레이드 열림
     if (b.act === 'bingo') this.all({ t: 'bingo', start: b.start, pub: b.pub ? 1 : 0, by: b.by || '', from: b.from || 0 });   /* from = 바로 시작으로 바뀌기 전 시각 */   // 2026-12-12 pub = 미니 게임 센터에서 누가 엶
     if (b.act === 'battle') this.all({ t: 'battle' });   // 2026-11-29 ⚔️ 채팅 배틀이 켜지거나 꺼짐 → 사우나 화면이 상태를 다시 봄

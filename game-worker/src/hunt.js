@@ -40,7 +40,7 @@ function fight(st, D, mon, boss) {
     let ready = null; for (const k of sk) if ((cd[k.s.id] || 0) <= 0 && (!ready || k.p.cd > ready.p.cd)) ready = k;
     if (ready) {
       const { s: S, p: P } = ready; cd[S.id] = P.cd; st.casts = (st.casts || 0) + 1;
-      if (S.k === 'hit') { wave = !!P.wave; for (let i = 0; i < P.n; i++) { if (P.chain && i > 0 && !boss) roll(P.m, true); else if (P.spread && i > 0 && i < P.spread && !boss) roll(P.m, 1); else if (hp > 0) roll(P.m); } if (!boss) for (let i = 0; i < (P.spin ? P.spin - 1 : P.boom || 0); i++) roll(P.m, 1);   /* 2026-11-24 전직 Lv.120 강화 스킬: 회전 베기 둘레 · 연속 사격 다른 몬스터 · 불덩이 폭발 → 다음 몬스터에 미리 */ if (P.dot && hp > 0) hp -= Math.round(D.hit * P.dot); if (P.stun) { nextBite += P.stun; nextGim += P.stun; } wave = false; }
+      if (S.k === 'hit') { wave = !!P.wave; for (let i = 0; i < P.n; i++) { if (P.chain && i > 0 && !boss) roll(P.m, true); else if (P.spread && i > 0 && i < P.spread && !boss) roll(P.m, 1); else if (hp > 0) roll(P.m); } if (!boss) for (let i = 0; i < (P.spin ? P.spin - 1 : P.boom || 0); i++) roll(P.boom ? P.m * (P.bk || 1) : P.m, 1);   /* 2026-11-24 전직 Lv.120 강화 스킬: 회전 베기 둘레 · 연속 사격 다른 몬스터 · 불덩이 폭발 → 다음 몬스터에 미리 */ if (P.dot && hp > 0) hp -= Math.round(D.hit * P.dot); if (P.stun) { nextBite += P.stun; nextGim += P.stun; } wave = false; }
       else if (S.k === 'summon') { st.fy = P.dur; st.fn = .3; st.fm = P.m; st.fr = P.fr; }   // 2026-11-22 요정 소환: dur초 동안 fr초마다 공격
       // 2026-11-23 전직 스킬 (직업이 달라도 같은 계산)
       else if (S.k === 'aggro') { st.ag = P.dur; st.agw = P.walk; }   // 광역 어그로: 몬스터가 몰려옴 → 걷는 시간 줄어듦
