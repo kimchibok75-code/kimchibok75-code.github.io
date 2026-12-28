@@ -5631,7 +5631,7 @@ import { JOB_SK_KILLS, PULL_NS, RAID_GOLD, NPC_N, setJobSale, jobSaleOn, JOB_SAL
 import { jfxBarrCast, jfxStreak, jfxGhostStep, jfxPet, SUMMON_SLOTS, JOB_COL, jfxLoad, jfxArt, jfxEmb, jfxLevel, jfxOn, jfxAggro, jfxStormCast, jfxStormHit, jfxAwake, jfxAura, jfxPull, jfxDrawGround, jfxDraw, jfxClear, jfxSanctCast, jfxSanct, jfxSanctEnd, jfxDrag, jfxJudgeCast, jfxJudgeHit, jfxLightSlash, SANCT_R, jfxGraspCast, jfxGrasp, jfxGraspEnd, jfxCurseCast, jfxCurse, jfxCurseHit, jfxHerdCast, jfxHerd, jfxHerdEnd, jfxGustStart, jfxGustTick, jfxGustDraw, jfxWildHit, jfxRide, RIDE_UP } from './assets/js/game-jobfx.js?v=__BUILD__';   // 2026-11-23 전직 스킬 연출 · 소환수 이미지 슬롯
 import { rpWarm, rpLure, rpOrbit, rpDrop, rpBarr, rpVolley, rpHit, rpLimit, rpFlying, rpStorm, rpLift, rpTick, rpPaint, rpList, rpBody, rpClear, rpOn, rpLevel, RLM, RBA, RGD } from './assets/js/game-rapidfx.js?v=__BUILD__';   // 2026-12-27 래피드슈터 전직 스킬 새 연출
 import { slamStart, slamDrop, slamLand, slamTick, slamHit, slamDelay, slamFlinch, slamPaint, slamNow, slamAir, slamLift, slamOn, slamLevel, slamClear, slamWarm, SL, QK, TH, quakeStart, quakeHit, staffStart, staffGo, staffLand, staffOut, strBodyNow, strBodyBack, strBodyPaint, strPackList, strPackFly, fiveStart, fiveRock, fiveSmash, fiveLand, fivePunch, fiveDrop, fiveOn, fiveKeep, fiveBlock, fivePeb, pebHit, pebDraw } from './assets/js/game-strslam.js?v=__BUILD__';   // 2026-12-27 내려찍기 새 연출
-import { chopMo, hoeMo, fishMo, rodPts, poseAt, smear, spring, CHOP_HITS, HOE_HITS, HOE_SEC, CAST, PULL } from './assets/js/game-lifemo.js?v=__BUILD__';   // 2026-12-29 생활 모션
+import { chopMo, hoeMo, fishMo, rodPts, poseAt, smear, spring, CHOP_HITS, HOE_HITS, HOE_SEC, CAST, PULL, atkGo, atkMo, lance } from './assets/js/game-lifemo.js?v=__BUILD__';   // 2026-12-29 생활 모션
 import { SKY } from './assets/js/game-sky.js?v=__BUILD__'; import { skyFx } from './assets/js/game-skyfx.js?v=__BUILD__'; import { SEA } from './assets/js/game-sea.js?v=__BUILD__'; import { seaFx } from './assets/js/game-seafx.js?v=__BUILD__'; import { g4Warm, g4On, g4Gim, g4Top, g4FxGround, g4FxTop, g4Seal, g4Roll, g4Page } from './assets/js/game-gearfx.js?v=__BUILD__';
 import { strSlam, strLine, STR_LINE_SP, strBasic, strOn, strLevel, strClear, strCast, strHit, strQuake, strFlyDust, strSwing, strSwingHit, strThrow, strShot, strShotTrail, strDraw } from './assets/js/game-strfx.js?v=__BUILD__';   // 2026-12-14 💪 스트랭스 전용 연출 (다른 직업 연출과 따로)
 import { ymOn, ymLevel, ymClear, ymCast, ymHit, ymBasic, ymGuard, ymSpin, ymGateCast, ymGateEnd, ymGate, ymVerdictCast, ymVerdictHit, ymDraw } from './assets/js/game-yeomfx.js?v=__BUILD__';   // 2026-12-14 👺 염라 연출 (다른 직업 연출 파일은 안 건드림)
@@ -6199,6 +6199,9 @@ function lifeMo(c) {
   const u = c.toolU ?? (c.toolBusy ? .36 : c.toolAt ? (s / CHOP.gap + .3) % 1 : null); if (u == null) return null;
   return Object.assign(chopMo(u), { u, f: chopMo, hits: CHOP_HITS, dx: c.toolDx ?? -13 });
 }
+// 2026-12-29 사용자: 기본 공격도 쫀득하게, 세 동작을 번갈아 (자세는 game-lifemo.js AK). atkMe = 공격 시작, gap 공격 간격(초)
+const atkKind = c => { const k = c.cls || 'sword'; return k === 'staff' && stfOf(c) ? 'sword' : k; };
+const atkMe = (c, gap) => atkGo(c, atkKind(c), gap);
 function drawChar(ctx, x, y, c, t = 0, scale = 1) {
   // (x, y) = 발 위치
   if (c.fz) c.chs = { x: c.x, y: c.y }; else if (c.chs && (Math.abs(c.x - c.chs.x) > 1.5 || Math.abs(c.y - c.chs.y) > 1.5 || c.jz || c.moving || c.sit >= 0 || c.dance)) c.chs = null;   // 2026-11-25 사용자: 낚시가 끝나도 움직이기 전까지 의자에 그대로
@@ -6214,7 +6217,7 @@ function drawChar(ctx, x, y, c, t = 0, scale = 1) {
   ctx.save(); ctx.translate(x, y - (sit ? (c.gsit ? (chair ? 16 : -4) : 12) : 0) - jz); if (c.lie) ctx.rotate(c.lie * Math.PI / 2); ctx.scale(scale * (c.dir < 0 ? -1 : 1) * dflip, scale);
   if (dn >= 0 && !bInv && !bPose) ctx.rotate(Math.sin(DB / 2) * (brk ? .18 : .09));   // 몸을 좌우로 흔듦
   const walk = bInv > .5 || bPose ? 0 : dn >= 0 ? Math.sin(DB) * (brk ? 2.6 : 1.7) : c.moving && !sit ? Math.sin(t * 14) : 0;
-  const bob = bInv || bPose ? 0 : dn >= 0 ? Math.abs(Math.sin(DB)) * (brk ? 4.6 : 3.2) : c.moving && !sit ? Math.abs(Math.sin(t * 14)) * 2 : quietTown ? 0 : Math.sin(t * 2.2 + (c.seed || 0)) * .6;
+  let bob = bInv || bPose ? 0 : dn >= 0 ? Math.abs(Math.sin(DB)) * (brk ? 4.6 : 3.2) : c.moving && !sit ? Math.abs(Math.sin(t * 14)) * 2 : quietTown ? 0 : Math.sin(t * 2.2 + (c.seed || 0)) * .6;
   // 춤 팔 동작 3가지를 3.3초마다 바꿈: 두 팔 들고 흔들기 → 번갈아 펌프 → 디스코 찌르기
   // 브레이크: 탑록 = 크게 번갈아 펌프 · 물구나무 = 두 손을 머리 옆 바닥에 (헤드스핀 중엔 팔을 펼침) · 포즈 = 한 팔 하늘로, 한 팔 허리
   const dmv = dn >= 0 ? Math.floor(dn / 3.3) % 3 : -1, ds = Math.sin(DB);
@@ -6222,8 +6225,8 @@ function drawChar(ctx, x, y, c, t = 0, scale = 1) {
   const dR = brk ? (bPose ? -2.95 : spin ? -1.65 - ds * .25 : bInv ? -2.6 : -.3 - Math.max(0, -ds) * 2.7) : dmv === 0 ? -2.45 + ds * .45 : dmv === 1 ? -.35 - Math.max(0, -ds) * 2.4 : Math.sin(DB / 2) > 0 ? -2.75 : -.5;
   if (!sit && !c.lie && !c.noSha) { const rb = c.still ? 0 : c === me ? (me.roof?.h || 0) : (c.rz || 0), dz = Math.max(0, jz - rb), k = Math.max(.45, 1 - dz / 160); ctx.fillStyle = `rgba(31,42,58,${.18 * k})`; ctx.beginPath(); ctx.ellipse(0, dz, 11 * k, 3.5 * k, 0, 0, Math.PI * 2); ctx.fill(); }   // 지붕 위면 그림자도 지붕에
   { const fk = !quietTown && !chair && (c === me || (GFX.deco && AP.cap >= 999)) && raidFxOf(c); if (fk) setAura(ctx, fk, t + (c.seed || 0)); }   /* 2026-11-25 낚시 의자에 있을 땐 등 뒤 이펙트 끔 (사용자) */   // 2026-11-20 레이드 세트를 다 입으면 캐릭터 뒤에 문양 (드래곤 붉게 · 오우거 초록)
-  const M = dn < 0 && !sit ? lifeMo(c) : null; if (M || c.mdx) { const w = M?.dx || 0; c.mdx = Math.abs(w - (c.mdx || 0)) < .4 ? w : (c.mdx || 0) + (w - (c.mdx || 0)) * .3; ctx.translate(c.mdx, 0); }   /* 도끼날이 나무 · 바위에 딱 닿게 한 걸음 물러서서 */
-  if (M) { ctx.translate(0, -M.hop); ctx.rotate(M.lean); ctx.scale(M.sx, M.sy); }   // 2026-12-29 생활 모션: 발을 축으로 기울고 납작/길쭉 (그림자는 그대로)
+  const M = dn < 0 && !sit ? lifeMo(c) || (c.atk && !c.still && !c.lie && !c.stThrow && !c.fz && (HT || !c.tool) ? atkMo(c, performance.now()) : null) : null; if (M?.atk) ctx.translate(M.fx, 0); else if (M || c.mdx) { const w = M?.dx || 0; c.mdx = Math.abs(w - (c.mdx || 0)) < .4 ? w : (c.mdx || 0) + (w - (c.mdx || 0)) * .3; ctx.translate(c.mdx, 0); }   /* 도끼날이 나무 · 바위에 딱 닿게 한 걸음 물러서서 */
+  if (M) { ctx.translate(0, -M.hop); ctx.rotate(M.lean); ctx.scale(M.sx, M.sy); if (M.atk) { INKL.on = 1; if (c.moving || jz) { M.cr *= .4; M.kn = 0; M.st = 0; } bob -= M.cr; } }   // 2026-12-29 생활 모션: 발을 축으로 기울고 납작/길쭉 (그림자는 그대로)
   const eq = c.equip || {}, hy = -45 - bob + (M ? M.hd : 0), P = [];
   // 뒷머리(긴 머리·묶은 머리)는 몸·팔보다 먼저 그려서 몸 뒤로
   const hp = hairParts(c.hair, c.hairC || HAIR_COLORS[0], hy);
@@ -6233,7 +6236,7 @@ function drawChar(ctx, x, y, c, t = 0, scale = 1) {
   // 다리 + 신발
   const shoeC = c.suit === 'base' ? '#5b3c26' : eq.shoes ? (su && suitShoe(c.suit)) || SHOE_C[eq.shoes.st - 1] : null;   /* 2026-12-21 백열전구: 기본 옷이면 신발도 기본 (갑옷 장화 안 그림) */
   const legC = c.suit === 'sauna' ? '#e8813a' : '#3a4456';   // 2026-11-28 사우나 옷은 바지도 주황
-  for (const [lx, w] of [[-6, walk * 1.2], [1, -walk * 1.2]]) {
+  for (let [lx, w] of [[-6, walk * 1.2], [1, -walk * 1.2]]) {
     if (sit && c.sitSide) {   // 2026-11-28 사우나 옆 의자: 다리를 옆(바라보는 쪽)으로 뻗음
       P.push({ path: R(-5, -9 + (lx < 0 ? 0 : 1.5), 15, 5, 2.5), c: legC });
       P.push({ path: R(8, -6 + (lx < 0 ? 0 : 1.5), 6, 4.6, 2), c: shoeC || legC });
@@ -6250,6 +6253,10 @@ function drawChar(ctx, x, y, c, t = 0, scale = 1) {
       if (shoeC) P.push({ path: at(lx + 2.5, -8, la2, R(-3.5, 4, 7, 4.6, [1.5, 2.5, 2.3, 2.3])), c: shoeC });
       continue;
     }
+    if (M?.kn > .5 && lx < 0) {   // 활: 뒤쪽 무릎을 땅에
+      P.push({ path: R(-15, -5, 14, 5, 2.5), c: legC }); if (shoeC) P.push({ path: R(-17, -5.6, 5, 6.6, 2.2), c: shoeC }); continue;
+    }
+    if (M?.st || M?.kn > .5) lx += M.kn > .5 ? 4 : lx < 0 ? -M.st * .6 : M.st;   // 발을 앞뒤로 벌림
     P.push({ path: R(lx, -8 + w, 5, 8, 2.5), c: legC });
     const bn = shoeC && !su && c.suit !== 'base' && a7(lx < 0 ? 'shoeL' : 'shoeR', eq.shoes.st);
     if (bn) P.push(boot7(bn, lx + 2.5, 1.2 + w));
@@ -6258,7 +6265,7 @@ function drawChar(ctx, x, y, c, t = 0, scale = 1) {
   // 왼팔 (몸 뒤)
   const la = dn >= 0 ? dL : M ? M.la : .25 + walk * .45;
   { const dT = HT || dn >= 0 ? null : c.tool, DW = (c.cls || 'sword') === 'sword' && ysOf(c) && !c.fz && !dT && dn < 0 ? (eq.sword?.st ? eq.sword : c.wsk?.sword ? { slot: 'sword', st: 1 } : null) : null;   // 2026-12-14 사용자: 염라는 쌍검 → 왼팔(몸 뒤)에도 같은 검
-    if (DW) { const s0 = c.swing > 0 ? Math.min(1, c.swing / (c.swMax || .18)) : 0, la2 = s0 ? -3.1 + (1 - Math.min(1, s0 * 1.15) ** 2) * 2.7 : la + .15, wk2 = c.wsk?.sword, tl = s0 ? 2.85 : -1.3;   /* 서 있을 때는 칼끝이 뒤쪽으로 비스듬히 (몸에 안 가리게) */
+    if (DW) { const s0 = c.swing > 0 ? Math.min(1, c.swing / (c.swMax || .18)) : 0, la2 = M?.atk ? M.arm + .4 : s0 ? -3.1 + (1 - Math.min(1, s0 * 1.15) ** 2) * 2.7 : la + .15, wk2 = c.wsk?.sword, tl = M?.atk ? M.ta - .25 : s0 ? 2.85 : -1.3;   /* 서 있을 때는 칼끝이 뒤쪽으로 비스듬히 (몸에 안 가리게) */
       P.push({ path: at(-9, -17 - bob, la2, R(-2.5, 0, 5, 10, 2.5)), c: su?.sleeve || c.face });
       for (const p of (wk2 ? wskParts('sword', wk2) : weaponParts(DW))) P.push({ ...p, path: at(-9, -17 - bob, la2, at(0, 9, tl, p.path)), ...(p.after && { after: at(-9, -17 - bob, la2, at(0, 9, tl, p.after)) }), ...(p.ink && { ink: (g, O) => at(-9, -17 - bob, la2, at(0, 9, tl, q => p.ink(q, O)))(g) }) });
       P.push({ path: at(-9, -17 - bob, la2, E(0, 9, 3.1, 3.1)), c: c.face });
@@ -6285,14 +6292,16 @@ function drawChar(ctx, x, y, c, t = 0, scale = 1) {
   P.push({ path: at(sx, sy, arm, R(-2.5, 0, 5, 10, 2.5)), c: su?.sleeve || c.face }); if (su?.cape) P.push(su.cape);
   if (tool && (TOOL_P[tool] || tool === 'hoe') && !(tool === 'rod' && c.fz)) { const ta = tool === 'rod' ? 1.95 : tool === 'ladle' || tool === 'ladle0' ? (c.ladT ?? 1.3) - arm : M ? M.ta : 1.25, sk = lskParts(c, tool);   /* 2026-11-25 생활 도구 스킨이 있으면 그 그림 */
     P.push(selfInk((sk || TOOL_P[tool] || []).map(p => ({ ...p, path: at(sx, sy, arm, at(0, 9, ta, p.path)), ...(p.after && { after: at(sx, sy, arm, at(0, 9, ta, p.after)) }), ...(p.ink && { ink: (g, O) => at(sx, sy, arm, at(0, 9, ta, q => p.ink(q, O)))(g) }) })))); }   // 2026-11-25 사용자: 도구는 몸과 겹쳐도 자기 테두리를 그림 (낚싯대처럼)   // 도구 (낚싯대는 던졌을 때 drawRods가 그림)
-  if (W) { const tilt = wt === 'bow' ? (sw ? -arm : .8) : wt === 'staff' ? (sw ? (far ? -arm + .5 : 2.85) : .75) : sw ? 2.85 : 1.2;   /* 2026-11-20 검: 휘두를 때는 칼날을 팔 방향으로 펴서 칼끝이 위→아래로 지나감 (예전엔 칼날이 팔 반대쪽이라 올려치기처럼 보였음) */ /* 2026-11-18: 서 있을 때 활·지팡이를 바깥으로 기울여 얼굴을 덜 가림 */ const bigS = wt === 'staff' && stfOf(c) ? 2 : 1, sc2 = f => bigS === 1 ? f : g => { g.save(); g.scale(bigS, bigS); f(g); g.restore(); };   /* 2026-12-14 스트랭스: 지팡이 2배 */ for (const p of (wk ? wskParts(wt, wk) : weaponParts(W))) P.push({ ...p, path: at(sx, sy, arm, at(0, 9, tilt, sc2(p.path))), ...(p.after && { after: at(sx, sy, arm, at(0, 9, tilt, sc2(p.after))) }), ...(p.ink && { ink: (g, O) => at(sx, sy, arm, at(0, 9, tilt, sc2(q => p.ink(q, O / bigS))))(g) }) });   /* 2026-12-27 사용자: 지팡이가 2배여도 외곽선은 그대로 얇게 */ }
+  if (W) { const tilt = M?.atk ? M.ta : wt === 'bow' ? (sw ? -arm : .8) : wt === 'staff' ? (sw ? (far ? -arm + .5 : 2.85) : .75) : sw ? 2.85 : 1.2;   /* 2026-11-20 검: 휘두를 때는 칼날을 팔 방향으로 펴서 칼끝이 위→아래로 지나감 (예전엔 칼날이 팔 반대쪽이라 올려치기처럼 보였음) */ /* 2026-11-18: 서 있을 때 활·지팡이를 바깥으로 기울여 얼굴을 덜 가림 */ const bigS = wt === 'staff' && stfOf(c) ? 2 : 1, sc2 = f => bigS === 1 ? f : g => { g.save(); g.scale(bigS, bigS); f(g); g.restore(); };   /* 2026-12-14 스트랭스: 지팡이 2배 */ for (const p of (wk ? wskParts(wt, wk) : weaponParts(W))) P.push({ ...p, path: at(sx, sy, arm, at(0, 9, tilt, sc2(p.path))), ...(p.after && { after: at(sx, sy, arm, at(0, 9, tilt, sc2(p.after))) }), ...(p.ink && { ink: (g, O) => at(sx, sy, arm, at(0, 9, tilt, sc2(q => p.ink(q, O / bigS))))(g) }) });   /* 2026-12-27 사용자: 지팡이가 2배여도 외곽선은 그대로 얇게 */ }
   P.push({ path: at(sx, sy, arm, E(0, 9, 3.1, 3.1)), c: c.face });
   if (bInv > 0) {   // 브레이크: 머리 꼭대기(0, -45)를 축으로 뒤집으며 바닥으로 → 헤드스핀은 좌우로 납작해졌다 펴지며 빙글빙글
     ctx.save(); ctx.translate(0, 45 * bInv - 45); ctx.rotate(Math.PI * bInv); ctx.translate(0, 45);
     if (spin) { const sv = Math.cos((BC - 1.95) * (11 + (BC - 1.95) * 5)); ctx.scale((sv < 0 ? -1 : 1) * Math.max(.16, Math.abs(sv)), 1); }
     inkDraw(ctx, P, 2.2); ctx.restore();
   } else inkDraw(ctx, P, 2.2);
-  if (M?.f) smear(ctx, M.f, M.u, M.hits, tool === 'hoe' ? 40 : 46);   // 휘두른 자국
+  INKL.on = 0;
+  if (M?.atk) { if (M.f && W) { const L = wt === 'staff' ? 74 : 42; ctx.translate(0, -bob); if (M.n) smear(ctx, M.f, M.u, M.hits, L, undefined, .075); else lance(ctx, M, L); } }
+  else if (M?.f) smear(ctx, M.f, M.u, M.hits, tool === 'hoe' ? 40 : 46);   // 휘두른 자국
   if (spin) {   // 회오리 줄 + 바닥 먼지
     const k = (BC - 1.95) * 9; ctx.lineCap = 'round';
     for (let i = 0; i < 3; i++) { const yy = -18 - i * 17, rx = 19 - i * 2; ctx.strokeStyle = `rgba(255,255,255,${.75 - i * .15})`; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.ellipse(0, yy, rx, 5, 0, k + i * 2, k + i * 2 + 2.2); ctx.stroke(); }
@@ -6601,9 +6610,11 @@ function silOf(im, fresh) {
 }
 // 2026-11-20 테두리는 크기별로 한 번 만들어 두고 한 번에 그림 (예전엔 매 장면 16번씩 그렸음). 보스처럼 매번 바뀌는 그림(fresh)은 휴대폰에서 8방향만
 const OUTL = new Map(), OUTL_R = () => (innerWidth <= 760 ? 2 : 2.6), RING8 = RING.filter((_, i) => i % 2 === 0), RING48 = Array.from({ length: 48 }, (_, i) => [Math.cos(i * Math.PI / 24), Math.sin(i * Math.PI / 24)]);   // 2026-12-24 RING48: 끝이 뾰족한 그림(im.fine)은 촘촘히 찍어야 테두리가 톱니처럼 안 보임
+const INKL = { on: 0 };   // 2026-12-29 기본 공격 중: 몸이 늘고 줄어도 테두리 판을 크기마다 새로 만들지 않고 이미 있는 것을 씀 (렉 막기)
 function outlineOf(im, w, h, O, RR) {   // RR = 그리는 판의 배율 (2026-11-22 큰 보스는 판을 크게 그려서, 테두리도 그 해상도로 안 만들면 흐리고 지저분했음)
   let m = OUTL.get(im); if (!m) { m = new Map(); OUTL.set(im, m); }
   const R = Math.max(OUTL_R(), RR || 0), key = `${Math.round(w * 2)}:${Math.round(h * 2)}:${O}:${R}`; let c = m.get(key); if (c) return c;
+  if (INKL.on) { const p = key.slice(0, key.lastIndexOf(':') + 1); for (const [k, v] of m) if (k.startsWith(p)) { const q = k.slice(p.length) / R; if (q > .72 && q < 1.8) return v; } }
   const s = silOf(im); c = document.createElement('canvas'); c.width = Math.ceil((w + O * 2 + 2) * R); c.height = Math.ceil((h + O * 2 + 2) * R);
   const q = c.getContext('2d'); q.scale(c.width / (w + O * 2 + 2), c.height / (h + O * 2 + 2)); for (const [a, b] of im.fine ? RING48 : RING) q.drawImage(s, O + 1 + a * O, O + 1 + b * O, w, h);   /* 2026-11-30 판 크기를 올림한 만큼 정확히 (예전엔 R배로 그려 외곽선이 오른쪽 · 아래로 최대 1px 어긋남) */
   if (im.fine === 2) try {   // 2026-12-29 사용자: 뾰족뾰족한 테두리 싫음 → 깃털 · 장식이 많은 그림은 테두리를 부드럽게 다듬음 (만들 때 한 번만)
@@ -9977,7 +9988,7 @@ function updateRaid(dt) {
     RD.atkT -= dt;
     const RP = !RD.man || performance.now() - (RD.hitReq || 0) < 260;   // 2026-11-26 수동 전투: 공격 키(버튼)를 누르고 있을 때만
     if (live && RP && dist < reach && RD.atkT <= 0) {
-      RD.atkT = D.gap; me.swing = .18; if (!me.moving) me.dir = (SK ? SK.x : DA.x) < me.x ? -1 : 1;
+      RD.atkT = D.gap; atkMe(me, D.gap); if (!me.moving) me.dir = (SK ? SK.x : DA.x) < me.x ? -1 : 1;
       let dmg = D.hit * (.9 + Math.random() * .2) * (1 + (D.bossP || 0) / 100) * (1 + (RD.bt > 0 ? RD.batk : 0) / 100), kind = '';
       if (spHit(D, RD.spb > 0)) { dmg *= D.spMul; kind = 'sp'; }
       if (!kind) /* 2026-11-23 사용자: 필살기가 터지면 치명타는 안 굴림 (둘이 같이 안 뜸) */ { const cm = critHit(D, RD.bt > 0 ? RD.bcrit : 0); if (cm) { dmg *= cm; kind = 'crit'; } }
@@ -10015,7 +10026,7 @@ function raidOtherTgt(o) {   // 다른 사람 · 주민이 때리는 것: 서버
 function raidOtherHit(o, d, D0) {
   if (o.dead || !RD || RD.ended) return;
   const c = o.cls || 'sword', far = c !== 'sword', tg = raidOtherTgt(o), hx = tg ? tg.x : bossHX(D0), hy = tg ? tg.y - 22 : bossHY();   /* 2026-12-14 사용자: 거울 마녀 주민이 분신 · 거울 대신 본체를 때리는 것처럼 보임 → 분신 · 거울 · 해골이 있으면 가장 가까운 것 */
-  o.swing = .18; if (!o.moving) o.dir = D0.x < o.x ? -1 : 1;
+  atkMe(o, .4); if (!o.moving) o.dir = D0.x < o.x ? -1 : 1;
   const onScr = Math.abs(o.x - cam.x) < innerWidth / S.zoom && Math.abs(o.y - cam.y) < innerHeight / S.zoom; if (!onScr) return;
   if (RD.fx.length < (PHONE ? 60 : 140)) RD.fx.push({ k: far ? (c === 'staff' ? 'orb' : 'arrow') : 'slash', x0: o.x, y0: o.y - 30, x: hx, y: hy, t: 0, life: far ? .25 : .15 });
   if (RD.floats.length < (PHONE ? 30 : 70)) raidFloat(hx, hy - 10, Math.round(d).toLocaleString(), 'rgba(255,255,255,.75)', 12);
@@ -15999,9 +16010,9 @@ function rollHit(D, m) {
 }
 // 원거리: 지팡이는 마법 구슬, 활은 화살을 쏨 (맞는 순간 피해)
 function shoot(m, D) {
-  me.swing = .18; m.aggro = true;
+  atkMe(me, D.gap); m.aggro = true;
   const sx = me.x + (me.dir || 1) * 16, sy = me.y - 30;
-  if (D.magic && STRJ(me)) { me.swing = .2; me.swMax = .2; me.lunge = .12; me.dir = m.x < me.x ? -1 : 1; strBasic(me.x, me.y, me.dir); fxShake(1.6); HT.shots.push({ k: 'magic', st: 'wave', big: 1, x: me.x + me.dir * 24, y: me.y - 26, m, h: rollHit(D, m), sp: 640, t: 0, a: 0 }); return; }   // 2026-12-14 스트랭스: 지팡이를 휘둘러 풍압을 날림 (피해 · 판정은 마법사 그대로)
+  if (D.magic && STRJ(me)) { me.lunge = .12; me.dir = m.x < me.x ? -1 : 1; strBasic(me.x, me.y, me.dir); fxShake(1.6); HT.shots.push({ k: 'magic', st: 'wave', big: 1, x: me.x + me.dir * 24, y: me.y - 26, m, h: rollHit(D, m), sp: 640, t: 0, a: 0 }); return; }   // 2026-12-14 스트랭스: 지팡이를 휘둘러 풍압을 날림 (피해 · 판정은 마법사 그대로)
   HT.shots.push({ k: D.magic ? 'magic' : 'arrow', x: sx, y: sy, m, h: rollHit(D, m), sp: 560, t: 0, a: 0 });   // 2026-11-24 마법 구슬도 화살과 같은 속도 (예전 360: 느려서 목표가 먼저 죽는 일이 잦았음)
   if (D.magic) { fxBurst(sx, sy, '#b98cff', 6, 70, 2.6, 0); fxRing(sx, sy, '#d8c2ff', 10, .2); }
   else fxBurst(sx, sy, '#ffffff', 3, 50, 2, 0);
@@ -16159,7 +16170,7 @@ function updateHunt(dt) {
   if (me.hp <= 0 && !HT.dying) { if (HT.mons.some(m => m.boss && !m.dead)) me.hp = 1; else huntDie(); }   // 2026-11-21 화면 보스와 싸우는 동안은 화면에서 쓰러지지 않음 (진짜 결과는 서버)
 }
 // 근접: 앞으로 살짝 튀어나가며 베기
-function hitMon(m, D) { me.swing = .18; me.lunge = .12; const h = rollHit(D, m); applyHit(m, h, D, 'melee'); cleaveAround(m, h.dmg * (D.cleave || 0), D);
+function hitMon(m, D) { atkMe(me, D.gap); me.lunge = .12; const h = rollHit(D, m); applyHit(m, h, D, 'melee'); cleaveAround(m, h.dmg * (D.cleave || 0), D);
   if (liteJob()) jfxLightSlash(me.x + (me.dir || 1) * 8, me.y - 22, m.x, m.y - 20 * m.d.s); else if (YMJ(me)) ymBasic(me.x, me.y, me.dir || 1, m.x, m.y - 20 * m.d.s); }   // 2026-12-14 염라: 검붉은 검격   // 2026-11-23 팔라딘 기본 공격: 빛으로 앞을 가름
 // 2026-11-23 팔라딘(빛노란 전직)인지: 전직이 열려 있고 · 팔라딘이고 · 그 계열(검) 클래스를 들고 있을 때 → 모든 스킬 이펙트가 빛노란색
 // 2026-11-23 끌기 구역 (팔라딘 성역 · 워록 죽음의 손아귀): Z = { x, y, age, k: 'sanct' | 'grasp' } — 그리기만 다름
@@ -16407,9 +16418,9 @@ const RPB = { c: null, t: -1 };
 const rpMe = (nosha, glow) => (g, x, y, sx, sw, a = 1, gh = 0, sq = 1, lean = 0) => {
   g.save(); g.globalAlpha *= a; g.translate(x, y); if (lean) g.rotate(lean); g.scale(sx * sq, 2 - sq);
   if (gh) g.drawImage(RPB.g ||= rpSil(), -80, -170, 160, 200);
-  else if (glow && a === 1) jkGlow({ ...me, x: 0, y: -6, dir: 1, jz: 0, moving: false, aura: '', noSha: nosha, swing: sw == null ? 0 : Math.max(.01, .18 - sw), swMax: .18 }, clock, '#35e06b', glow);
+  else if (glow && a === 1) jkGlow({ ...me, x: 0, y: -6, dir: 1, jz: 0, moving: false, aura: '', noSha: nosha, atk: null, swing: sw == null ? 0 : Math.max(.01, .18 - sw), swMax: .18 }, clock, '#35e06b', glow);
   else { const k = Math.max(1, Math.min(4, S.zoom * DPR)), w = 200, h = 210; let C = RPB.c; if (!C) C = RPB.c = document.createElement('canvas');
-    if (RPB.t !== clock || C.width !== Math.ceil(w * k)) { RPB.t = clock; C.width = Math.ceil(w * k); C.height = Math.ceil(h * k); const q = C.getContext('2d'); q.setTransform(k, 0, 0, k, 0, 0); drawChar(q, 100, 180, { ...me, x: 100, y: 180, dir: 1, jz: 0, moving: false, aura: '', noSha: nosha, swing: sw == null ? 0 : Math.max(.01, .18 - sw), swMax: .18 }, clock); }
+    if (RPB.t !== clock || C.width !== Math.ceil(w * k)) { RPB.t = clock; C.width = Math.ceil(w * k); C.height = Math.ceil(h * k); const q = C.getContext('2d'); q.setTransform(k, 0, 0, k, 0, 0); drawChar(q, 100, 180, { ...me, x: 100, y: 180, dir: 1, jz: 0, moving: false, aura: '', noSha: nosha, atk: null, swing: sw == null ? 0 : Math.max(.01, .18 - sw), swMax: .18 }, clock); }
     g.drawImage(C, -100, -180, w, h); }
   g.restore(); };
 const rpSil = () => { const s = rsSil(1), c = document.createElement('canvas'); c.width = s.width; c.height = s.height; const g = c.getContext('2d'); g.drawImage(s, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(112,214,255,.5)'; g.fillRect(0, 0, c.width, c.height); return c; };   // 잔상: 어두운 옷도 하늘빛으로 밝게
@@ -16549,7 +16560,7 @@ function strQuakeTick(dt) {
 }
 // 2026-12-27 사용자: 내려찍기 연출을 게임에. 뛰는 높이는 화면 위쪽이 잘리지 않을 만큼만
 const slamHi = () => Math.max(95, Math.min(SL.H, (me.y - (cam.y - H / 2 / S.zoom) - 78 - 34 / S.zoom) / .78));
-const slamMe = (g, sw, ghost, P) => drawChar(g, 0, 0, { ...me, dir: 1, moving: false, jz: 0, noSha: 1, stThrow: P.no ? 1 : 0, swing: sw || 0, swMax: 1, ...(ghost || P.h ? { aura: '' } : {}) }, clock);
+const slamMe = (g, sw, ghost, P) => drawChar(g, 0, 0, { ...me, atk: null, dir: 1, moving: false, jz: 0, noSha: 1, stThrow: P.no ? 1 : 0, swing: sw || 0, swMax: 1, ...(ghost || P.h ? { aura: '' } : {}) }, clock);
 const slamBodyDraw = z => { if (slamAir()) { slamPaint(ctx, 'dim', { x: cam.x - W / z, y: cam.y - H / z, w: W * 2 / z, h: H * 2 / z }); slamPaint(ctx, 'front'); } else { ctx.fillStyle = 'rgba(31,42,58,.18)'; ctx.beginPath(); ctx.ellipse(me.x, me.y + 6, 12, 4, 0, 0, 7); ctx.fill(); } slamPaint(ctx, 'body', { draw: slamMe }); };
 const slamList = list => { strPackList(ctx, list, strStaff); list.push({ y: me.y - .5, f: () => slamPaint(ctx, 'back') }); if (!slamAir()) list.push({ y: 1e9, f: () => slamPaint(ctx, 'front') }); };
 function strFling(E) {   // 찍은 순간: 멀리 있는 몬스터마다 균열이 달려가고, 닿으면 발밑이 솟아 내 둘레로 날아옴
@@ -18029,10 +18040,10 @@ function jlAttack() {   // 2026-11-26 사용자: 감옥에서도 마을처럼 �
 }
 function townAtk(ch, a) {
   const D = ch === me ? derive() : null, cls = ch === me ? (D.magic ? 'staff' : D.far ? 'bow' : 'sword') : ch.cls || 'sword';
-  ch.swing = ch.swMax = .3; if (Math.abs(Math.cos(a)) > .2) ch.dir = Math.cos(a) < 0 ? -1 : 1;   // 2026-11-19: 마을은 조금 길게 휘두름 (swMax)
+  const an = atkMe(ch); if (Math.abs(Math.cos(a)) > .2) ch.dir = Math.cos(a) < 0 ? -1 : 1;   // 2026-11-19: 마을은 조금 길게 휘두름 (swMax)
   const x = ch.x + Math.cos(a) * 14, y = ch.y - 22 - (ch.jz || 0) + Math.sin(a) * 8;
-  if (cls === 'sword') TATK.push({ k: 'slash', x: ch.x + Math.cos(a) * 22, y: ch.y - 20 - (ch.jz || 0) + Math.sin(a) * 14, a, t: 0, life: .22 });
-  else TATK.push({ k: cls === 'staff' ? 'magic' : 'arrow', x, y, a, sp: cls === 'staff' ? 330 : 560, t: 0, life: cls === 'staff' ? .75 : .5, room: ch.room || 0 });
+  if (cls === 'sword' && an) TATK.push({ k: 'slash', x: ch.x + Math.cos(a) * 22, y: ch.y - 20 - (ch.jz || 0) + Math.sin(a) * 14, a, t: 0, life: .22 });
+  else if (cls !== 'sword') TATK.push({ k: cls === 'staff' ? 'magic' : 'arrow', x, y, a, sp: cls === 'staff' ? 330 : 560, t: 0, life: cls === 'staff' ? .75 : .5, room: ch.room || 0 });
   if (ch === me || Math.hypot(ch.x - me.x, ch.y - me.y) < 12 * T) sfx(cls === 'staff' ? 'magic' : cls === 'bow' ? 'arrow' : 'hit');
 }
 function townAtkTick(dt) {
@@ -18138,7 +18149,7 @@ function huntZ() {
   if (Math.abs(tg.x - me.x) > 6) me.dir = tg.x < me.x ? -1 : 1;
   // 쿨타임이 찬 스킬이 있으면 순서대로 (스킬 칸 왼쪽부터)
   if (!HT.dash) { const r = skPick(D, tg, o => D.far ? 4.8 * T : 22 + o.d.s * 10 + 16, true); if (r) return castSkill(r[0], r[1], D); }
-  if (d > ok) { if (HT.atkT <= 0) { HT.atkT = D.gap * .6; me.swing = .18; if (!D.far) me.lunge = .12; } return; }   // 멀면 허공에 휘두르기만 (직접 다가가야 함)
+  if (d > ok) { if (HT.atkT <= 0) { HT.atkT = D.gap * .6; atkMe(me, D.gap); if (!D.far) me.lunge = .12; } return; }   // 멀면 허공에 휘두르기만 (직접 다가가야 함)
   if (HT.atkT > D.gap * .45) return;   // 너무 빠른 연타는 막음 (서버 계산과 크게 다르지 않게)
   HT.atkT = D.gap; if (D.far) shoot(tg, D); else hitMon(tg, D);
 }
@@ -22086,6 +22097,9 @@ function petStep(c, now) {
   if (BX && (c.x + side * GAP < BX.x0 || c.x + side * GAP > BX.x1)) side = -side;   /* 2026-12-11 배 위: 배 끝이면 반대쪽에 */   /* 2026-12-11 펫샵 펫은 캐릭터와 더 떨어져서 (얼굴에 붙어 보였음) */
   if (!P || P.k !== k || P.room !== (c.room || 0)) { const fresh = !P; P = c.pet = { k, x: c.x + side * GAP, y: c.y + 3, dir: c.dir || 1, tr: [], last: now, mv: 0, room: c.room || 0 }; if (!fresh) wolfPoof(P.x, P.y); }
   P.nm = typeof P.k === 'string' ? (c === me ? LIFE()?.pet?.nm : c.pk?.n) || '' : ''; P.mine = c === me;   /* 2026-12-11 펫 이름 (펫 밑에) */
+  // 2026-12-29 사용자: 다른 창(다른 맵)에 다녀오면 펫이 옛 자리에서 주인에게 멀리 뛰어옴 → 한동안 안 그렸거나 주인이 훌쩍 옮겨 갔으면 처음부터 주인 옆에
+  if (now - P.last > 500 || (typeof k === 'string' && Math.hypot(c.x - P.x, c.y - P.y) > 12 * T)) { P.x = c.x + side * GAP; P.y = c.y + 3; P.dir = c.dir || 1; P.tr = []; P.mv = 0; P.wt = null; P.z = 0; P.zq = []; P.mx = P.ox = c.x; P.my = P.oy = c.y; }
+  else if (c.glide && P.ox != null) { P.x += c.x - P.ox; P.y += c.y - P.oy; P.tr = []; }   /* 다른 사람이 진짜 자리로 빠르게 미끄러지는 동안은 펫도 나란히 */
   const dt = Math.min(.1, (now - P.last) / 1000); P.last = now;
   P.tr.push([now, c.x, c.y]); while (P.tr.length > 2 && P.tr[1][0] < now - PET.lag * 1000) P.tr.shift();
   if (typeof P.k === 'string') petMood(P, c, now, dt);   /* 2026-12-11 펫샵 펫 자세 (가만히 있으면 둘레를 돌아다니지 않고 앉음) */
