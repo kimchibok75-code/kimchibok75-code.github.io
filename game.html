@@ -1223,7 +1223,7 @@ body.nrushing #chat, body.nrushing #feed { z-index: 9; } body.nrushing #feed li:
 .evs-live.soon { background: #d9871a !important; } .evd-soon { margin: 0 0 8px; padding: 10px 14px; border-radius: 12px; background: #fff3d9; border: 1.5px solid #f0c774; color: #7a4d08; font-size: 14px; }
 .xmt { position: relative; display: inline-block; padding: 3px 17px; border: 2.5px solid transparent; border-radius: 99px; color: #fff; font-weight: 800; line-height: 1.35; white-space: nowrap; text-shadow: 0 1px 1px rgba(70,0,8,.6); background: linear-gradient(#e23b45, #b3151f) padding-box, repeating-linear-gradient(120deg, #fff 0 5px, #1f8a4c 5px 9px) border-box; box-shadow: 0 0 0 1px rgba(90,12,20,.75); }   /* 🎄 2026-12-24 크리스마스 당일 칭호 (titleHtml) */
 .xmt::before, .xmt::after { content: ''; position: absolute; top: -8px; width: 20px; height: 15px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 15'%3E%3Cg fill='%232fa35a' stroke='%230f5a30' stroke-width='1'%3E%3Cpath d='M10 9Q7 4 4 5 2 4 1 8q2 4 5 3 2 1 4-2z'/%3E%3Cpath d='M10 9q3-5 6-4 2-1 3 3-2 4-5 3-2 1-4-2z'/%3E%3C/g%3E%3Cg fill='%23ff4a55' stroke='%237d0c16' stroke-width='.8'%3E%3Ccircle cx='8.2' cy='10.5' r='2.3'/%3E%3Ccircle cx='12' cy='10.5' r='2.3'/%3E%3Ccircle cx='10' cy='7.4' r='2.3'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat; } .xmt::before { left: -8px; } .xmt::after { right: -8px; }
-#meTitle.hasxmt { background: none; border-color: transparent; box-shadow: none; padding: 4px 0 2px 6px; overflow: visible !important; max-width: none !important; } #meTitle .xmt { padding: 2.9px 10px 1.1px; font-size: 11px; letter-spacing: -.3px; } #meTitle .xmt::before, #meTitle .xmt::after { width: 16px; height: 12px; top: -6px; } @media (max-width: 350px), (min-width: 761px) { #meTitle .xmt { padding: 2px 7px 0; font-size: 9.5px; letter-spacing: -.5px; } } .prof .xmt { font-size: 13px; } .xg-tt .xmt { font-size: 13px; margin: 4px 6px; } .xg-tt span:has(> .xmt) { display: grid; gap: 4px; justify-items: start; padding-left: 4px; }
+#meTitle.hasxmt { background: none; border-color: transparent; box-shadow: none; padding: 4px 0 2px 6px; overflow: visible !important; max-width: none !important; } #meTitle .xmt { padding: 2.9px 10px 1.1px; font-size: 11px; letter-spacing: -.3px; } #meTitle .xmt::before, #meTitle .xmt::after { width: 16px; height: 12px; top: -6px; } @media (max-width: 350px), (min-width: 761px) { #meTitle .xmt { padding: 2px 7px 0; font-size: 9.5px; letter-spacing: -.5px; } } .uqt { display: inline-block; vertical-align: middle; width: calc(var(--uw) * var(--uk) * 1px); height: auto; max-width: 100%; } #meTitle .uqt { --uk: 1 !important; margin: -7px 0; } #meTitle .uqt { margin: -3px 0 -7px; } .prof .uqt { --uk: 1.35 !important; } .prof .xmt { font-size: 13px; } .xg-tt .xmt { font-size: 13px; margin: 4px 6px; } .xg-tt span:has(> .xmt) { display: grid; gap: 4px; justify-items: start; padding-left: 4px; }
 .xg-gifts { display: grid; gap: 6px; } .xg-gifts > div { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 12px; background: #fff; border: 1px solid #eee6d6; font-size: 14.5px; font-weight: 700; } .xg-gifts img { width: 36px; height: 36px; object-fit: contain; } .xg-gifts b { color: #c0392b; font-size: 16px; }
 .sheet:has(> .evd) > .xclose, .sheet:has(> .evd) > .xbtn { background: #fffdf6 !important; border-radius: 50%; box-shadow: 0 1px 6px rgba(40, 50, 70, .28); }
 .xg-how { list-style: none; counter-reset: h; margin: 8px 0; padding: 0; display: grid; gap: 7px; } .xg-how li { counter-increment: h; position: relative; padding: 9px 12px 9px 44px; border: 1.5px solid #f0ddb8; border-radius: 12px; background: #fffaf0; } .xg-how li::before { content: counter(h); position: absolute; left: 11px; top: 10px; width: 23px; height: 23px; border-radius: 50%; background: #c8323c; color: #fff; font-weight: 900; font-size: 13px; display: grid; place-items: center; } .xg-how b { display: block; font-size: 14.5px; } .xg-how small { display: block; font-size: 12.5px; line-height: 1.45; color: #6b6255; word-break: keep-all; }
@@ -4575,6 +4575,7 @@ body.hunt-man .huntbox.hb2 .hb-mode::before { background: #d39a2c; }
 }
 #stage .hud #petChip[data-pet-face]::before { content: ''; inset: 3px; background: center / contain no-repeat var(--pet-face); filter: none; }
 #stage .hud .chip[data-mobile-effect]::before { font-size: 15px; font-weight: 900; }
+#stage .hud .chip[data-mobile-effect].w3::before { font-size: 12px; letter-spacing: -.3px; }   /* 100% 넘는 글자가 테두리에 닿지 않게 */
 #stage .hud .chip[data-mobile-effect]::after { z-index: 0; }
 #stage .hud .chip[data-mobile-effect] { background: #fbfcf7; }
 #stage .hud .chip[data-mobile-effect="exp"], #hudDetail .effect-exp { color: #174da3; }
@@ -5461,8 +5462,8 @@ body.buff-fold #stage .hud :is(#liveChip, #buffChip, #blessChip, #petChip, #sauC
       <span class="chip" id="sauChip" hidden></span>
       <span class="chip" id="mdChip" hidden></span>
       <span class="chip nb" id="nbChip" hidden title="초보자 버프"></span>
-      <button type="button" class="chip cpn exp" id="cpnExp" hidden title="경험치 1.5배 쿠폰 (누르면 설명)"></button>
-      <button type="button" class="chip cpn gold" id="cpnGold" hidden title="골드 1.5배 쿠폰 (누르면 설명)"></button>
+      <button type="button" class="chip cpn exp" id="cpnExp" hidden title="경험치 +50% 쿠폰 (누르면 설명)"></button>
+      <button type="button" class="chip cpn gold" id="cpnGold" hidden title="골드 +50% 쿠폰 (누르면 설명)"></button>
       <button type="button" class="chip cpn food" id="foodChip" hidden title="요리 효과 (누르면 생활가방 → 요리)"></button>
       <button type="button" class="chip cpn food lurechip" id="lureChip" hidden></button>
       <button type="button" class="chip raidc" id="raidChip" hidden title="레이드 모집 중 (누르면 참여 창)"></button>
@@ -5591,6 +5592,8 @@ if (innerWidth <= 760 || matchMedia('(pointer: coarse)').matches) {
 }
 'use strict';
 import { NR, NR_NAMES, NR_KINDS, nrRows, nrCanFate, nrFinalSec } from './assets/js/game-rules.js?v=__BUILD__';
+import { uqDraw, uqW, uqH, uqImg } from './assets/js/game-titleart.js?v=__BUILD__';
+import { mazeTiles, mazeEdge, mazeTorch, mazeGhost } from './assets/js/game-mazeart.js?v=__BUILD__';   // 2026-12-28 👻 미로 기본 테마 그림 (유령 · 성벽)
 import { MAZE, MAZE_XMAS, MAZE_TK, MAZE_LOOT, MAZE_LOOT_PUB, MAZE_PUB, MAZE_MAT, mzMatN, mazeMap, mzHit, mzDist, mzGk, mzSize, mzInside, mzLand, mzWalk } from './assets/js/game-maze.js?v=__BUILD__';   // 2026-12-22 🌀 미로 (가칭)
 import { RPS, RPS_NM, RPS_IC, rpsBig, rpsStageName, rpsDur, MINI_ADM_REC } from './assets/js/game-rules.js?v=__BUILD__';   // 2026-12-19 ✊ 역전! 가위바위보   // 2026-12-11 🔢 넘버 러시
 import { RAID_MULTI, RAID_MULTI_N, RAID_MULTI_GAP, RAID_STILL, RD_HEAT, LOOTDG, LDG_SWEEP, ldgMon, ldgRef, ldgPool, lichSkN, lichSkHp, MAIN_BOSS, raidAim, BATTLE, BATTLE_CMDS, JUMP_M, RACE_RANK_COIN, WISH_JP, ENH_BONUS_MAX, eventAt, EVENT_BLOCK, MIRROR, HAIRS_FREE, HAIR_SHOP, EV_BAG, STYLE_MAX, skinCost, hairCost, hairOk, ACCS, accCost, accOwned, NPC_DELIV, HEIST, GRADE_UP, gradeNext, spNow, raidDerive, raidExpPure, HUNT_REWARD_KILLS_PER_MIN, totalPoints, SK_UP, SK_UP_R, skUpJob, skUpDef, FAR, JUMPMAP, jumpMap, jumpHaz, SHARD_ST, shardOf, SHARD_SHOP, ITEM_NM_MAX, itemBaseName, OPT_MAX, enhSum, RSCROLL, INV_MAX, optPool, statTip, raidGold, SPLASH, spHit, MSHIELD, MAIN, LUCKY, LUK_VAL, luckyP, JACK, JACK_ON, TYCOON_ON, RAID_STRONG, raidHitDmg, jackPer, GDG_LOCK, RDIVE, HALL_FUND, wishCost, OPT_G, optRange, critHit, critOver, critExp, critCap, CRIT_MAX, GOLD_DG, gdgTix, gdgGold, gdgHpF, gdgAtk, gdgSweep, gdgKind, cafeMul, LICH, LICH_BLIZ, FREEZE, lichSkPick, EVENT_SHOP, EV_LG, COUPONS, gachaCostN, skCostN, skAllMax, cpnLeft, BINGO, bingoCallAt, bingoLastAt, bingoLines, bingoNeed, bingoName, BINGO_LINES, BINGO_FLOOR, BINGO_WALK, BINGO_HOST, NEWBIE, raidSlotStart, INCENSE, incLv, SAVER, CHAIN, CLEAVE, PIERCE, PRESET_CD, presetSkipCost, JOB_GUEST, GACHA_COST, CAFE, cafeLv, GUIDE_Q, guideProg, GUIDE_MARKS, TAG_COLORS, AURA_SETS, AURA_NEED, auraGot, auraOk, FISH_KING, KINGS, kingNext, kingNeed, kingGoal, kingReady, fkItem, jobGuests, gimOf, gimDmg, MON_GIM, GIMMICK, needExp, GRADES, WTYPES, SLOTS, STATS, CLASSES, WEAPON_SLOTS, ARMOR_SLOTS, ENH_RATE, ENH_COST, ENH_MAX, ENH_STEP, HATS, EYE_SKINS, SUITS, WSKINS, hairId, wskKey, raidSet, RAID, RAID_BOSS, RAID_HIT, OGRE_SWING, raidBossOf, raidPattern, raidReward, raidCrowd, raidDps, RSK, rskCount, rskLv, rskNeed, rskFx, AUTO_LIFE, lifeExpHour, lifeExp, HOUSE_TIERS, HOUSE_INC_CAP, houseSettle, HAIRS, HAIR_COLORS, itemStats, itemPower, itemIcon, itemName, itemDesc, dismantle, GACHA, GACHA_ODDS, GACHA_TEN, gachaInfo, gachaCap, GACHA_LVREQ, enhNeed, SAUNA, MINDAE, STAR_NPC, starOf, SKILLS, SK_RARE, SK_NEED, SK_MAX, skLv, skText, skPow, SKILL_GACHA, skGachaInfo, PRESETS, derive as deriveOf, deriveSteps, pick, nickChecks as nickRule, pwChecks, newCharacter, MONS, FIELDS, POTS, HUNT, LV_CAP, spentPoints, biteDmg, enhRate, JOB, FISH_GRADES,
@@ -5621,6 +5624,7 @@ import { JOB_SK_KILLS, PULL_NS, RAID_GOLD, NPC_N, setJobSale, jobSaleOn, JOB_SAL
 import { jfxBarrCast, jfxStreak, jfxGhostStep, jfxPet, SUMMON_SLOTS, JOB_COL, jfxLoad, jfxArt, jfxEmb, jfxLevel, jfxOn, jfxAggro, jfxStormCast, jfxStormHit, jfxAwake, jfxAura, jfxPull, jfxDrawGround, jfxDraw, jfxClear, jfxSanctCast, jfxSanct, jfxSanctEnd, jfxDrag, jfxJudgeCast, jfxJudgeHit, jfxLightSlash, SANCT_R, jfxGraspCast, jfxGrasp, jfxGraspEnd, jfxCurseCast, jfxCurse, jfxCurseHit, jfxHerdCast, jfxHerd, jfxHerdEnd, jfxGustStart, jfxGustTick, jfxGustDraw, jfxWildHit, jfxRide, RIDE_UP } from './assets/js/game-jobfx.js?v=__BUILD__';   // 2026-11-23 전직 스킬 연출 · 소환수 이미지 슬롯
 import { rpWarm, rpLure, rpOrbit, rpDrop, rpBarr, rpVolley, rpHit, rpLimit, rpFlying, rpStorm, rpLift, rpTick, rpPaint, rpList, rpBody, rpClear, rpOn, rpLevel, RLM, RBA, RGD } from './assets/js/game-rapidfx.js?v=__BUILD__';   // 2026-12-27 래피드슈터 전직 스킬 새 연출
 import { slamStart, slamDrop, slamLand, slamTick, slamHit, slamDelay, slamFlinch, slamPaint, slamNow, slamAir, slamLift, slamOn, slamLevel, slamClear, slamWarm, SL, QK, TH, quakeStart, quakeHit, staffStart, staffGo, staffLand, staffOut, strBodyNow, strBodyBack, strBodyPaint, strPackList, strPackFly, fiveStart, fiveRock, fiveSmash, fiveLand, fivePunch, fiveDrop, fiveOn, fiveKeep, fiveBlock, fivePeb, pebHit, pebDraw } from './assets/js/game-strslam.js?v=__BUILD__';   // 2026-12-27 내려찍기 새 연출
+import { SKY } from './assets/js/game-sky.js?v=__BUILD__'; import { skyFx } from './assets/js/game-skyfx.js?v=__BUILD__'; import { SEA } from './assets/js/game-sea.js?v=__BUILD__'; import { seaFx } from './assets/js/game-seafx.js?v=__BUILD__'; import { g4Warm, g4On, g4Gim, g4Top, g4FxGround, g4FxTop, g4Seal, g4Roll, g4Page } from './assets/js/game-gearfx.js?v=__BUILD__';
 import { strSlam, strLine, STR_LINE_SP, strBasic, strOn, strLevel, strClear, strCast, strHit, strQuake, strFlyDust, strSwing, strSwingHit, strThrow, strShot, strShotTrail, strDraw } from './assets/js/game-strfx.js?v=__BUILD__';   // 2026-12-14 💪 스트랭스 전용 연출 (다른 직업 연출과 따로)
 import { ymOn, ymLevel, ymClear, ymCast, ymHit, ymBasic, ymGuard, ymSpin, ymGateCast, ymGateEnd, ymGate, ymVerdictCast, ymVerdictHit, ymDraw } from './assets/js/game-yeomfx.js?v=__BUILD__';   // 2026-12-14 👺 염라 연출 (다른 직업 연출 파일은 안 건드림)
 import { iconize, preloadIcons, fillTextIco, measureTextIco, drawIco, emojiKey, ico, icoImgFlat, setIconOverride, EMOJI as ICO_EMOJI } from './assets/js/game-icons.js?v=__BUILD__';
@@ -6446,7 +6450,10 @@ const ART = {};
 const MON_MO = { cknight: { atk: [.473, 0], dead: [.554, 0] }, gdrone: { atk: [.345, 0], dead: [.497, 0] }, cdoll: { atk: [.458, 0], dead: [.488, 0] }, clord: { atk: [.502, 0], dead: [.467, 0] }, grimoire: { atk: [.514, 0], dead: [.499, 0] }, inkm: { atk: [.528, 0], dead: [.548, 0] }, pgolem: { atk: [.48, 0], dead: [.476, 0] }, keeper: { atk: [.502, 0, .75, .85], dead: [.468, 0] } /* 2026-11-24 사용자: 금서의 관리자 공격 모션이 너무 커서 크기 ×.85 · 가로는 ×.75 (셋째 · 넷째 값 = 가로 · 세로 배율) */, flizard: { atk: [.499, 0], dead: [.502, 0] }, lslime: { atk: [.568, 0], dead: [.508, 0] }, vscorp: { atk: [.495, 0], dead: [.537, 0] }, lgiant: { atk: [.515, -1], dead: [.486, 0] },
   swolf: { atk: [.501, 0], dead: [.51, 0] }, fspider: { atk: [.499, 0], dead: [.509, 0] }, ispirit: { atk: [.497, 0], dead: [.47, 0] }, troll: { atk: [.562, 0], dead: [.513, 0] } };   // 2026-11-22 설원 (발 자리 = 눈 가운데가 기본 그림과 같은 곳)
 const MON_IMG = ['cknight', 'gdrone', 'cdoll', 'clord', 'grimoire', 'inkm', 'pgolem', 'keeper', 'ggoblin', 'gspider', 'ggolem', 'mimic', 'rat', 'hen', 'boar', 'wolf', 'shroom', 'vine', 'eagle', 'turtle', 'golem', 'drone', 'guard', 'fixbot', 'kingboar', 'bear', 'lord', 'boss', 'bat', 'spider', 'ogolem', 'mole', 'snake', 'croc', 'slime', 'cobra', 'flizard', 'lslime', 'vscorp', 'lgiant', 'swolf', 'fspider', 'ispirit', 'troll'];   // 2026-11-20 사용자 몬스터 그림 (mon-art.py), 2026-11-22 화산·설원
-const ART_N = [...['idle', 'sit', 'jump', 'sad', 'sleepy', 'sleep'].map(k => 'pet-chi-' + k), 'e4a-eyes', 'e4b-eyes', 'e4c-eyes', 'e4d-eyes', ...[...'abcdefghi'].map(k => 'e5' + k + '-eyes'), 'sauna-hat', 'ac-b9on', ...HAIR_SHOP.map(h => 'hair-' + h.id), ...ACCS.map(a => 'ac-' + a.id), 'sign', 'sign-smallforest', 'sign-rockvalley', 'ferry-v', 'ferry-h', 'sign-seamouth', 'sign-sunfarm', 'lantern', 'mw-head', 'd-head', 'og-head', 'lk-head', 'fx-lich', ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'lc-' + n), ...FIELDS.map(f => 'hbg-' + f.id), ...MON_IMG.map(k => 'mon-' + k), ...Object.keys(MON_MO).flatMap(k => ['atk', 'dead'].map(m => `mon-${k}-${m}`)), 'fx-dragon', 'fx-ogre', 'fx-fishking', 'fx-farmking', 'fx-magic', 'fx-huntking', 'fx-cyber', 'fx-bingom', 'fx-maid', 'fx-paladin', 'b-farmrank', 'b-suggest', 'b-beginner', 'b-tips', 'b-aquarium', 'aq-front', 'aq-water', 'aq-surf', 'b-croprank', 'b-cafeboard', 'b-auction', 'b-workshop', 'b-jeweler', 'b-restaurant', 'b-sauna', 'b-petshop', 'b-minigame', 'b-mwmirror', 'fx-mirror', ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'mws-' + n), 'b-crystal', 'b-dex', 'bench', 'soon-sign', 'b-tower', 'b-kfr', 'dportal', 'dportal-hole', 'b-gacha', 'b-cafe', 'b-skin', 'b-hall', 'b-smith', 'b-fishshop', 'b-fishrank', 'b-lumber', 'b-quarry', 'b-farmshed', 'farm', 'fountain', 'fountain-water', ...[1, 2, 3, 4, 5, 6, 7, 8].map(i => 'hair-' + i),
+for (const X of [SKY, SEA]) if (X) { Object.assign(MON_MO, X.mo); MON_IMG.push(...Object.keys(X.mo)); }
+// 공개 전 사냥터 이펙트 묶음 (기믹 이름 · 사냥터로 알맞은 파일을 고름)
+const NEWFX = [[SKY, skyFx], [SEA, seaFx]].filter(x => x[0] && x[1]), nfOf = k => NEWFX.find(x => x[1].has(k))?.[1], nfAll = (f, ...a) => { for (const x of NEWFX) x[1][f](...a); };
+const ART_N = [...['idle', 'sit', 'jump', 'sad', 'sleepy', 'sleep'].map(k => 'pet-chi-' + k), 'e4a-eyes', 'e4b-eyes', 'e4c-eyes', 'e4d-eyes', ...[...'abcdefghi'].map(k => 'e5' + k + '-eyes'), 'sauna-hat', 'ac-b9on', ...HAIR_SHOP.map(h => 'hair-' + h.id), ...ACCS.map(a => 'ac-' + a.id), 'sign', 'sign-smallforest', 'sign-rockvalley', 'ferry-v', 'ferry-h', 'sign-seamouth', 'sign-sunfarm', 'lantern', 'mw-head', 'd-head', 'og-head', 'lk-head', 'fx-lich', ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'lc-' + n), ...FIELDS.map(f => 'hbg-' + f.id), ...MON_IMG.map(k => 'mon-' + k), ...Object.keys(MON_MO).flatMap(k => ['atk', 'dead'].filter(m => MON_MO[k][m]).map(m => `mon-${k}-${m}`)), 'fx-dragon', 'fx-ogre', 'fx-fishking', 'fx-farmking', 'fx-magic', 'fx-huntking', 'fx-cyber', 'fx-bingom', 'fx-maid', 'fx-paladin', 'b-farmrank', 'b-suggest', 'b-beginner', 'b-tips', 'b-aquarium', 'aq-front', 'aq-water', 'aq-surf', 'b-croprank', 'b-cafeboard', 'b-auction', 'b-workshop', 'b-jeweler', 'b-restaurant', 'b-sauna', 'b-petshop', 'b-minigame', 'b-mwmirror', 'fx-mirror', ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'mws-' + n), 'b-crystal', 'b-dex', 'bench', 'soon-sign', 'b-tower', 'b-kfr', 'dportal', 'dportal-hole', 'b-gacha', 'b-cafe', 'b-skin', 'b-hall', 'b-smith', 'b-fishshop', 'b-fishrank', 'b-lumber', 'b-quarry', 'b-farmshed', 'farm', 'fountain', 'fountain-water', ...[1, 2, 3, 4, 5, 6, 7, 8].map(i => 'hair-' + i),
   ...[1, 2, 3, 4, 5].map(i => 'tree-' + i), ...[1, 2, 3, 4, 5, 6, 7, 8].flatMap(i => ['house-' + i, 'house-' + i + '-roof']),
   'rd-hat', 'rd-suit', 'rd-sword', 'rd-bow', 'rd-staff', 'portal', 'portal-hole',
   ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'og-' + n), ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'snt-' + n), ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'wt-' + n), ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'jk-' + n), ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'jq-' + n), ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'jg-' + n), ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'js-' + n), ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'ow-' + n), ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'cj-' + n), ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'mc-' + n), ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'ch-' + n), ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].map(n => 'wd-' + n), ...['hat', 'suit', 'eyes', 'sword', 'bow', 'staff'].flatMap(n => ['ek-' + n, 'mg-' + n, 'fk-' + n, 'mk-' + n, 'wk-' + n, 'fa-' + n, 'cy-' + n, 'hk-' + n, 'bm-' + n, 'md-' + n]), ...['paladin', 'wildhunter', 'warlock'].map(j => 'emb-' + j), 'pal-sword', 'pal-circle', 'pal-circle2', 'wl-circle', 'wl-hand', 'wl-seal', 'wl-magic', ...[1, 2, 3, 4, 5].flatMap(i => ['wh-wolf' + i, 'wh-atk' + i, 'wh-howl' + i]), 'wh-threat', 'wh-zone', ...['hat', 'suit', 'eyes', 'sword'].map(n => 'pl-' + n), ...['hat', 'suit', 'eyes', 'staff'].map(n => 'wls-' + n), 'fx-warlock', 'fx-wildhunter', 'fx-wind', 'fx-cheetah', 'fx-mecha', 'fx-winter', 'fx-santa', ...['hat', 'suit', 'eyes', 'bow'].map(n => 'whs-' + n), ...[['jw', 'sword'], ['ja', 'bow'], ['jm', 'staff']].flatMap(([p, w]) => ['hat', 'suit', 'eyes', w].map(n => p + '-' + n)), 'b-hrest', 'b-huntrank', 'b-woodrank', 'b-minerank', 'fx-lumberking', 'b-jobc', 'b-event', 'b-dungeon', 'b-guild', 'dungeon-hole', 'bingocoin', 'bingo-badge', ...['sword', 'bow', 'staff'].flatMap(w => [7, 8, 9].map(n => `w-${w}-${n}`)), ...['hat', 'armor', 'shoeL', 'shoeR'].flatMap(w => [7, 8, 9].map(n => `a-${w}-${n}`))];
@@ -7927,8 +7934,9 @@ function errSend(e) {
 }
 addEventListener('error', e => showErr(e.error || e.message));
 document.addEventListener('click', e => { const cp = e.target.closest?.('#foodChip'); if (!cp || RD || HT) return; openLifeBag('food'); });   /* 2026-11-27 생활가방 → 🍲 요리 */   // 2026-11-25 요리 · 특수 미끼/비료 칩 → 카페 내 요리 탭
-document.addEventListener('click', e => { const cp = e.target.closest?.('.chip.cpn'); if (!cp || cp.id === 'foodChip' || cp.id === 'lureChip') return; const k = cp.id === 'cpnExp' ? 'exp' : 'gold';
-  toast(`🎟️ ${COUPONS[k].n}: ${k === 'exp' ? '경험치' : '골드'}를 1.5배로 받아요 (${k === 'exp' ? '사냥 · 레이드 · 생활 모두' : '사냥 · 레이드'}) · ${fmtLeft(Math.ceil(cpnLeft(me, k) / 1000))} 남음`); });
+document.addEventListener('click', e => { const cp = e.target.closest?.('.chip.cpn'); if (!cp || cp.id === 'foodChip' || cp.id === 'lureChip') return; const k = cp.id === 'cpnExp' ? 'exp' : 'gold', on = cpnOns(k);
+  if (on.length) toast(`🎟️ ${on.map(q => `${COUPONS[q].n} · ${fmtLeft(Math.ceil(cpnLeft(me, q) / 1000))} 남음`).join(' / ')} (${k === 'exp' ? '사냥 · 생활' : '사냥'})`); });
+function cpnOns(k) { return [k + '2', k].filter(q => cpnLeft(me, q) > 0); }   // 2026-12-28 지금 켜진 쿠폰 (+100% 먼저)
 document.addEventListener('click', e => { if (e.target.closest?.('#nbChip')) toast(`🌱 초보자 버프: ${NEWBIE.max}레벨까지 사냥·레이드·자리 비움 등에서 얻는 경험치와 골드가 2배예요`); });
 addEventListener('unhandledrejection', e => showErr(e.reason));
 function frame(now) {
@@ -8023,7 +8031,7 @@ function drawCharC(c, x, y, t) {
 }
 // ③ 이름표(닉네임 · 뱃지 · 이름표 색 · 칭호 · 왕관 · Lv)는 내용이 바뀔 때만 그려 두고 붙임 (매 장면 글자를 다시 쓰던 것)
 // 🎄 2026-12-24 사용자: 크리스마스 당일 칭호(xmday)만 빨간 바탕 + 흰 글씨 + 크리스마스 장식. DOM은 titleHtml(.xmt), 머리 위는 xmTitleDraw
-function titleHtml(id) { const n = esc(titleName(id) || ''); return titleOf(id)?.sp === 'xmas' ? `<span class="xmt">${n}</span>` : `「${n}」`; }
+function titleHtml(id) { const n = esc(titleName(id) || ''), t = titleOf(id); return t?.uq ? uqImg(t.uq, n) : t?.sp === 'xmas' ? `<span class="xmt">${n}</span>` : `「${n}」`; }
 // 2026-12-27 사용자: 칭호 글씨가 위아래로 살짝 치우침 → 글꼴 칸이 아니라 실제 글자 모양의 가운데로
 const inkMid = g => { const m = g.measureText('한글맞춤'); return (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2 || 0; };
 function xmTitleDraw(g, x, y, w, h, txt) {   // 빨간 알약 + 지팡이 사탕 테두리 + 위에 쌓인 눈 + 호랑가시 잎
@@ -8038,16 +8046,17 @@ function xmTitleDraw(g, x, y, w, h, txt) {   // 빨간 알약 + 지팡이 사탕
 const NTAG = { m: new Map(), hit: 0, miss: 0 };
 function nameTagStatic(c) {
   const m = ctx.getTransform(), S = Math.min(4, Math.max(.5, Math.round(m.a * 4) / 4));
-  const bd = c === me ? LIFE()?.badge : c.badge, tc = c === me ? LIFE()?.tagc : c.tagc, tn = c.title && c.title !== 'new' ? titleName(c.title) : '', xt = c.title === 'xmday', t1 = topTagOf(c === me ? myUid() : c.id);
+  const bd = c === me ? LIFE()?.badge : c.badge, tc = c === me ? LIFE()?.tagc : c.tagc, tn = c.title && c.title !== 'new' ? titleName(c.title) : '', xt = c.title === 'xmday', uq = titleOf(c.title)?.uq, t1 = topTagOf(c === me ? myUid() : c.id);
   const sig = [c.name, bd || '', tc || '', tn, t1 ? t1[1] + t1[2] : '', c.hlp ? '' : c.lv, S].join('|');
   let k = NTAG.m.get(sig); if (k) { NTAG.hit++; return k; }
   NTAG.miss++;
   const g0 = document.createElement('canvas').getContext('2d'); g0.font = '700 11.5px "IBM Plex Sans KR", sans-serif';
   const bw = bd ? 19 : 0, tw = g0.measureText(c.name).width + 12 + bw;
-  g0.font = '700 10.5px "IBM Plex Sans KR", sans-serif'; const w2 = tn ? g0.measureText(tn).width + (xt ? 26 : 12) : 0; g0.font = '900 9px "IBM Plex Sans KR", sans-serif'; const wc = t1 ? g0.measureText(t1[1]).width + 8 : 0, gap = tn && t1 ? 3 : 0;
-  const W = Math.ceil(Math.max(tw, w2 + gap + wc, 50) + 30), OY = 100, H = 104, cx = W / 2, y0 = OY;   // 기준점: (cx, OY) = 캐릭터 발 (c.x, c.y)
+  g0.font = '700 10.5px "IBM Plex Sans KR", sans-serif'; const w2 = uq ? uqW(uq, tn) : tn ? g0.measureText(tn).width + (xt ? 26 : 12) : 0; g0.font = '900 9px "IBM Plex Sans KR", sans-serif'; const wc = t1 ? g0.measureText(t1[1]).width + 8 : 0, gap = tn && t1 ? 3 : 0;
+  const W = Math.ceil(Math.max(tw, w2 + gap + wc, 50) + 30), OY = uq ? 132 : 100, H = OY + 4, cx = W / 2, y0 = OY;   // 기준점: (cx, OY) = 캐릭터 발 (c.x, c.y)
   const cv = document.createElement('canvas'); cv.width = Math.ceil(W * S); cv.height = Math.ceil(H * S); const g = cv.getContext('2d'); g.setTransform(S, 0, 0, S, 0, 0);
   g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 11.5px "IBM Plex Sans KR", sans-serif';
+  if (uq) { uqDraw(g, uq, cx - (w2 + gap + wc) / 2, y0 - 81, tn); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 11.5px "IBM Plex Sans KR", sans-serif'; }   // 👑 유일 칭호: 장식이 닉네임 뒤로
   g.fillStyle = tc ? tc + 'f0' : 'rgba(255,255,255,.95)'; rr(g, cx - tw / 2, y0 - 66, tw, 17, 8.5); g.fill();
   if (!tc) { g.strokeStyle = 'rgba(31,42,58,.35)'; g.lineWidth = 1; g.stroke(); }
   g.fillStyle = tc ? '#fff' : '#1f2a3a'; g.fillText(c.name, cx + bw / 2, y0 - 57.5 + inkMid(g));
@@ -8055,10 +8064,10 @@ function nameTagStatic(c) {
   let top = y0 - 67;
   if (tn || t1) {
     let bx = cx - (w2 + gap + wc) / 2;
-    if (tn && xt) { xmTitleDraw(g, bx, top - 16.5, w2, 16.5, tn); bx += w2 + gap; }
+    if (uq) bx += w2 + gap; else if (tn && xt) { xmTitleDraw(g, bx, top - 16.5, w2, 16.5, tn); bx += w2 + gap; }
     else if (tn) { g.font = '700 10.5px "IBM Plex Sans KR", sans-serif'; g.fillStyle = 'rgba(255,244,214,.95)'; g.strokeStyle = 'rgba(176,122,30,.9)'; g.lineWidth = 1.2; rr(g, bx, top - 15, w2, 14, 7); g.fill(); g.stroke(); g.fillStyle = '#8a5a12'; g.fillText(tn, bx + w2 / 2, top - 8 + inkMid(g)); bx += w2 + gap; }
-    if (t1) { g.font = '900 9px "IBM Plex Sans KR", sans-serif'; g.fillStyle = t1[2]; rr(g, bx, top - 14.5, wc, 13, 4); g.fill(); g.fillStyle = '#fff'; g.fillText(t1[1], bx + wc / 2, top - 8 + inkMid(g)); }
-    top -= xt ? 20 : 16;
+    if (t1) { g.font = '900 9px "IBM Plex Sans KR", sans-serif'; g.fillStyle = t1[2]; rr(g, bx, top - 14.5 - (uq ? 4 : 0), wc, 13, 4); g.fill(); g.fillStyle = '#fff'; g.fillText(t1[1], bx + wc / 2, top - 8 - (uq ? 4 : 0) + inkMid(g)); }
+    top -= uq ? uqH(uq)[0] + 12 : xt ? 20 : 16;
   }
   g.font = '800 9.5px "IBM Plex Sans KR", sans-serif'; g.lineJoin = 'round'; g.lineWidth = 3; g.strokeStyle = 'rgba(31,42,58,.8)';
   if (!c.hlp) { g.strokeText(`Lv.${c.lv}`, cx, top - 6); g.fillStyle = '#fff'; g.fillText(`Lv.${c.lv}`, cx, top - 6); top -= 12; }
@@ -9291,6 +9300,7 @@ const ambCyc = (i, P, t) => { const u = t / P + hs(i, .7), n = Math.floor(u); re
 const fadeIO = p => Math.min(1, Math.sin(p * Math.PI) * 1.8);
 function dot(c, x, y, w, h, a) { if (a <= 0.01) return; ctx.globalAlpha = a; ctx.drawImage(c, x - w / 2, y - h / 2, w, h); }
 function drawAmbient(f, t) {
+  { const x = NEWFX.find(x => x[0].field.id === f.id); if (x) return x[1].ambient(ctx, t); }
   const WP = HW * T, HP = HH * T, PH = innerWidth <= 760;
   ctx.save();
   if (f.id === 'plain') {
@@ -9433,7 +9443,7 @@ function openHuntSelect() {
     if (CLN.on && !CLONE) { closeModal(); return cloneRun(+i); }   // 2026-11-24 분신 시험
     if (me.lv < FIELDS[+i].min) return toast(`Lv.${FIELDS[+i].min}부터 들어갈 수 있어요`);
     huntBusy = true;
-    try { if (!ART['hbg-' + FIELDS[+i].id]) await Promise.race([loadHuntBg(FIELDS[+i]), new Promise(r => setTimeout(r, 6000))]);   // 바닥 그림을 먼저 받고 들어감
+    try { const NF = NEWFX.find(x => x[0].field.id === FIELDS[+i].id)?.[1], G4 = G4SET[FIELDS[+i].id]; if (NF || G4 || !ART['hbg-' + FIELDS[+i].id]) await Promise.race([Promise.all([ART['hbg-' + FIELDS[+i].id] || loadHuntBg(FIELDS[+i]), NF?.warm(), G4 && g4Warm(G4)]), new Promise(r => setTimeout(r, 6000))]);   // 바닥 그림을 먼저 받고 들어감
       const j = await api('/api/hunt/start', { f: +i }); took(j); try { localStorage.setItem('cbt-lastf', i); } catch {} closeModal(); closePanel(); sysMsg(`${FIELDS[+i].i} ${FIELDS[+i].n}에 들어왔어요. 자동 사냥 시작!`); logAct(`${FIELDS[+i].n} 사냥 시작`); }
     catch (x) { toastErr(x); } finally { huntBusy = false; }
   }));
@@ -10226,7 +10236,7 @@ setInterval(async () => {   // 모집 중 인원
 async function bgJoin(start) {
   if (RDX() || BGQ.busy) return; BGQ.busy = true;
   try {   /* 2026-12-03 사용자: 수락하면 마을로 와져서 전리품 던전이 끝났음 → 신청만 (사냥 · 던전 그대로, 시작할 때 enterBingo가 데려감) */
-    const j = await api('/api/bingo/join', { start }); took(j); jobQuitMsg(j.jobQuit); BGQ.joined = j.bingo?.n || BGQ.joined;
+    const j = await api('/api/bingo/join', { start }); took(j); jobQuitMsg(j.jobQuit); BGQ.joined = j.bingo?.n || BGQ.joined; bgmWarm('mini');
     try { localStorage.setItem('cbt-bingo', String(start)); } catch {}
     closeModal(); toast(HT?.ld ? '✅ 빙고 레이스 참여 신청! 던전은 계속하고, 시작하면 던전을 멈춰 두고 가요 (끝나면 남은 시간 그대로 이어서)' : HT ? '✅ 빙고 레이스 참여 신청! 사냥은 계속하고, 시작하면 빙고 레이스 맵으로 가요' : '✅ 빙고 레이스 참여 신청! 모집이 끝나면 빙고 레이스 맵으로 가요'); bgChip();
   } catch (x) { toastErr(x); } finally { BGQ.busy = false; }
@@ -10247,7 +10257,7 @@ async function enterBingo(start) { hsReshowSoon();
   if (me.fz) netSend({ t: 'fish', s: 0 });
   GA = null; me.tool = null; me.toolW = undefined; me.toolT = 0; me.toolBusy = false; me.fz = null; me.brag = null; me.bubble = null; me.then = null; me.afterLand = null;
   miniBlur(); miniZoom(() => (PHONE ? Math.max(raidFit(), Math.min(1, (H - 420) / BGH())) : raidFit()));
-  document.body.classList.add('hunting', 'raiding', 'bingoing'); $('#raidBox').hidden = false; setPlace('빙고 레이스'); $('#raidTitle').textContent = '🎱 빙고 레이스'; $('#raidSk').hidden = true;
+  document.body.classList.add('hunting', 'raiding', 'bingoing'); bgm('mini'); $('#raidBox').hidden = false; setPlace('빙고 레이스'); $('#raidTitle').textContent = '🎱 빙고 레이스'; $('#raidSk').hidden = true;
   bgBuild(); $('#bgPanel').hidden = false;
   requestAnimationFrame(() => { const rb = $('#raidBox').getBoundingClientRect(); $('#bgPanel').style.setProperty('--bgtop', Math.round(rb.bottom + 6) + 'px'); });   // 휴대폰: 부른 숫자 칸을 빙고 상자 바로 밑에
   netSend({ t: 'hunt', on: true });
@@ -10564,7 +10574,7 @@ setInterval(nrChip, 1000);
 setInterval(async () => { if (!NRQ.open || RD || SV.on || document.visibilityState !== 'visible') return; try { const j = await api('/api/nrush'); if (j.open === NRQ.open) { NRQ.joined = j.joined || 0; NRQ.at = j.at || NRQ.at; } } catch {} }, 3000);   /* at = 개발자가 '바로 시작'으로 당겼을 때 */
 async function nrJoin(start) {
   if (RDX() || NRQ.busy) return; NRQ.busy = true;
-  try { const j = await api('/api/nrush/join', { start }); took(j); jobQuitMsg(j.jobQuit); NRQ.joined = j.nrush?.n || NRQ.joined; nrSetMine(start); closeModal(); toast('✅ 넘버 러시 참여 신청! 시작하면 넘버 러시 맵으로 가요'); nrChip(); }
+  try { const j = await api('/api/nrush/join', { start }); took(j); jobQuitMsg(j.jobQuit); NRQ.joined = j.nrush?.n || NRQ.joined; bgmWarm('mini'); nrSetMine(start); closeModal(); toast('✅ 넘버 러시 참여 신청! 시작하면 넘버 러시 맵으로 가요'); nrChip(); }
   catch (x) { toastErr(x); } finally { NRQ.busy = false; }
 }
 async function enterNr(start) { hsReshowSoon();
@@ -10583,7 +10593,7 @@ async function enterNr(start) { hsReshowSoon();
     floats: [], parts: [], fx: [], goal: null, sendT: 0, shake: 0, flash: 0, uiT: 0, stg: -1, odds: '', hostSay: '', hostSayT: 0 };
   me.x = BGW() * (.2 + Math.random() * .6); me.y = BGH() * .8; me.path = []; me.moving = false; me.sit = -1; cam = { x: me.x, y: me.y };
   miniBlur(); miniZoom(() => (PHONE ? Math.max(raidFit(), Math.min(1, (H - 420) / BGH())) : raidFit()));
-  document.body.classList.add('hunting', 'raiding', 'nrushing'); $('#raidBox').hidden = true; setPlace('넘버 러시');   /* 2026-12-11 위 상자는 넘버 러시 자체 판(nr-bar)이 대신 */
+  document.body.classList.add('hunting', 'raiding', 'nrushing'); bgm('mini'); $('#raidBox').hidden = true; setPlace('넘버 러시');   /* 2026-12-11 위 상자는 넘버 러시 자체 판(nr-bar)이 대신 */
   const el = $('#nrPanel'); el.hidden = false; el.innerHTML = ''; el.dataset.h = '';
   netSend({ t: 'hunt', on: true });
   nrConnect(); nrUi(true);
@@ -10975,7 +10985,7 @@ setInterval(rpChip, 1000);
 setInterval(async () => { if (!RPQ.open || RD || SV.on || document.visibilityState !== 'visible') return; try { const j = await api('/api/rps'); if (j.open === RPQ.open) { RPQ.joined = j.joined || 0; RPQ.at = j.at || RPQ.at; } } catch {} }, 3000);
 async function rpJoin(start) {
   if (RDX() || RPQ.busy) return; RPQ.busy = true;
-  try { const j = await api('/api/rps/join', { start }); took(j); jobQuitMsg(j.jobQuit); RPQ.joined = j.rps?.n || RPQ.joined; rpSetMine(start); closeModal(); toast('✅ 역전! 가위바위보 참여 신청! 시작하면 경기장으로 가요'); rpChip(); }
+  try { const j = await api('/api/rps/join', { start }); took(j); jobQuitMsg(j.jobQuit); RPQ.joined = j.rps?.n || RPQ.joined; bgmWarm('mini'); rpSetMine(start); closeModal(); toast('✅ 역전! 가위바위보 참여 신청! 시작하면 경기장으로 가요'); rpChip(); }
   catch (x) { toastErr(x); } finally { RPQ.busy = false; }
 }
 async function enterRps(start) { hsReshowSoon();
@@ -10992,7 +11002,7 @@ async function enterRps(start) { hsReshowSoon();
   RD = { rps: true, start, back: { x: me.x, y: me.y }, ps: new Map(), rd: 0, size: 0, left: 0, ph: 'wait', nextAt: 0, ms: [], br: [], ws: null, tries: 0, hi: false, ended: false, view: -1, my: {}, fired: new Set(), shake: 0, sig: '', cv: new Map(), win: 0 };
   me.x = BGW() * (.2 + Math.random() * .6); me.y = BGH() * .82; me.path = []; me.moving = false; me.sit = -1; cam = { x: BGW() / 2, y: BGH() / 2 };
   miniBlur(); miniZoom(() => (PHONE ? Math.max(raidFit(), Math.min(1, (H - 420) / BGH())) : raidFit()));
-  document.body.classList.add('hunting', 'raiding', 'rpsing'); $('#raidBox').hidden = true; setPlace('역전! 가위바위보');
+  document.body.classList.add('hunting', 'raiding', 'rpsing'); bgm('mini'); $('#raidBox').hidden = true; setPlace('역전! 가위바위보');
   const el = $('#rpsRoot'); el.hidden = false; el.innerHTML = ''; RD.sig = '';
   netSend({ t: 'hunt', on: true });
   rpConnect(); rpUi(true);
@@ -11337,7 +11347,7 @@ setInterval(async () => { if (!JPQ.open || RD || SV.on || document.visibilitySta
 async function jpJoin(start) {
   if (RDX() || JPQ.busy) return; JPQ.busy = true;
   try {   /* 2026-12-03 사용자: 신청만 (빙고와 같음) */
-    const j = await api('/api/jump/join', { start }); took(j); jobQuitMsg(j.jobQuit); JPQ.joined = j.jump?.n || JPQ.joined; if (j.jump?.seed) JPQ.seed = j.jump.seed;
+    const j = await api('/api/jump/join', { start }); took(j); jobQuitMsg(j.jobQuit); JPQ.joined = j.jump?.n || JPQ.joined; bgmWarm('mini'); if (j.jump?.seed) JPQ.seed = j.jump.seed;
     jpSetMine(start); closeModal(); toast('✅ 점프 레이스 참여 신청! 모집이 끝나면 점프 레이스로 가요'); jpChip();
   } catch (x) { toastErr(x); } finally { JPQ.busy = false; }
 }
@@ -11356,7 +11366,7 @@ async function enterJump(start) { hsReshowSoon();
   if (me.fz) netSend({ t: 'fish', s: 0 });
   GA = null; me.tool = null; me.toolW = undefined; me.toolT = 0; me.toolBusy = false; me.fz = null; me.brag = null; me.bubble = null; me.then = null; me.afterLand = null;
   miniBlur(); miniZoom(() => Math.min(PHONE ? 1.15 : 1.5, Math.max(.55, W / (JUMPMAP.W + 40))));
-  document.body.classList.add('hunting', 'raiding', 'jumping'); $('#raidBox').hidden = false; setPlace('점프 레이스'); $('#raidTitle').textContent = '🦘 점프 레이스'; $('#raidSk').hidden = true;
+  document.body.classList.add('hunting', 'raiding', 'jumping'); bgm('mini'); $('#raidBox').hidden = false; setPlace('점프 레이스'); $('#raidTitle').textContent = '🦘 점프 레이스'; $('#raidSk').hidden = true;
   netSend({ t: 'hunt', on: true });
   toast(`🦘 ${PHONE ? '화면을 끌어 좌우 · 점프 버튼' : '화살표로 좌우 · ' + KN('jump') + ' 키로 점프'} · 맨 위 왕관까지!`);
   jpConnect(); jpHud();
@@ -11796,7 +11806,7 @@ async function mzJoin(start) {
 }
 // 2026-12-24 사용자: 크리스마스(12/25~27)에 시작한 미로 = 산타 공장 + 광기의 루돌프 (그림 · 이름 · 노래만 다름)
 const MZ_XN = '미로(산타의 선물 공장)', mzXmas = t => MAZE_XMAS || xmasOn(t),   /* 2026-12-24 사용자: 크리스마스 테마 이름 */ mzXm = () => !!(RD?.mz ? RD.xm : mzXmas(MZQ.open || srvNow()));
-const mzMob = (x = mzXm()) => x ? { i: '🦌', n: '루돌프', s: '루돌프가', o: '루돌프를', w: '루돌프와' } : { i: '🗿', n: '골렘', s: '골렘이', o: '골렘을', w: '골렘과' };
+const mzMob = (x = mzXm()) => x ? { i: '🦌', n: '루돌프', s: '루돌프가', o: '루돌프를', w: '루돌프와' } : { i: '👻', n: '유령', s: '유령이', o: '유령을', w: '유령과' };
 // 점프: 떠 있는 동안 벽 위를 지나감. 벽 위에 내리게 되면 마지막 0.22초에 가까운 길로 미끄러짐
 const mzJz = e => { const k = e / MAZE.jump.dur; return k > 0 && k < 1 ? 4 * k * (1 - k) * MAZE.jump.h : 0; };
 const mzJumpCd = () => Math.max(0, MAZE.jump.cd - (srvNow() - (RD.jAt || 0)) / 1000);
@@ -11806,14 +11816,8 @@ function mzJump() {
   RD.jAt = srvNow(); RD.air = 0; mzSend({ t: 'j' }); sfx('warp'); mzBurst(me.x, me.y + 4, ['#d8c9ac', '#fff'], 10, 120); mzHud();
 }
 // 바닥 · 벽 그림 (한 칸 그림을 미리 만들어 두고 화면에 보이는 칸만 그림 — 미로 전체를 한 장으로 만들면 휴대폰 메모리가 모자람)
-const MZA = {}, MZX = {};
-function mzTiles() {
-  if (RD?.xm) return mzTilesX(); if (MZA.f) return MZA; const T = MAZE.T, mk = f => { const c = document.createElement('canvas'); c.width = c.height = T; f(c.getContext('2d')); return c; };
-  MZA.f = [0, 1, 2].map(v => mk(g => { g.fillStyle = ['#2b2a33', '#2e2c36', '#29282f'][v]; g.fillRect(0, 0, T, T); g.fillStyle = 'rgba(255,255,255,.035)'; g.fillRect(1, 1, T / 2 - 2, T / 2 - 2); g.fillRect(T / 2 + 1, T / 2 + 1, T / 2 - 2, T / 2 - 2); g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 1; g.strokeRect(.5, .5, T - 1, T - 1); if (v === 2) { g.fillStyle = 'rgba(120,160,90,.18)'; g.beginPath(); g.arc(T * .7, T * .3, 4, 0, 7); g.arc(T * .25, T * .75, 3, 0, 7); g.fill(); } }));
-  MZA.w = mk(g => { const gr = g.createLinearGradient(0, 0, 0, T); gr.addColorStop(0, '#6c6577'); gr.addColorStop(1, '#4d4757'); g.fillStyle = gr; g.fillRect(0, 0, T, T); g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(0, 0, T, 4); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(0, T - 7, T, 7);
-    g.strokeStyle = 'rgba(0,0,0,.28)'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, T * .45); g.lineTo(T, T * .45); g.moveTo(T * .5, 0); g.lineTo(T * .5, T * .45); g.moveTo(T * .22, T * .45); g.lineTo(T * .22, T - 7); g.moveTo(T * .78, T * .45); g.lineTo(T * .78, T - 7); g.stroke(); });
-  return MZA;
-}
+const MZX = {};
+const mzTiles = () => (RD?.xm ? mzTilesX() : mazeTiles());
 // 산타 공장 칸 그림: 바닥 초록 · 벽 빨강 (위에서 본 면 wt · 아래로 보이는 앞면 wf). 크게 봐도 또렷하게 3배로 그려 둠
 function mzTilesX() {
   if (MZX.f) return MZX; const T = MAZE.T, Q = 3, mk = f => { const c = document.createElement('canvas'); c.width = c.height = T * Q; const g = c.getContext('2d'); g.scale(Q, Q); f(g); return c; };
@@ -11901,7 +11905,7 @@ function mzMsg(m) {
     if (m.id === me.uid) { if (m.L.k === 'sh') { RD.sh = 1; sfx('levelup'); mzFloat(me.x, me.y - 70, '🛡️ 방어막!', '#8fd3ff', 22); } else { RD.bag.push(m.L); sfx('coin'); { const im = mzPic(m.L); mzFloat(me.x, me.y - 104, im ? mzLootTxt(m.L) : `🎁 ${mzLootTxt(m.L)}`, '#ffd166', 18); RD.floats[RD.floats.length - 1].im = im; } } }
     else sfx('pop');
     mzLog(`🎁 ${mzName(m.id)} ${m.L.k === 'sh' ? '방어막' : mzLootTxt(m.L)} 획득 · 남은 상자 ${m.left}개`, m.id === me.uid ? 'mine' : '');
-    if (m.g) { sfx('hurt'); mzLog(`${mzMob().i} ${RD.xm ? '광기의 루돌프가 풀려났어요' : '골렘이 깨어났어요'}! (지금 ${RD.gol.size + 1}마리)`, 'hot'); }
+    if (m.g) { sfx('hurt'); mzLog(`${mzMob().i} ${RD.xm ? '광기의 루돌프가 풀려났어요' : '유령이 깨어났어요'}! (지금 ${RD.gol.size + 1}마리)`, 'hot'); }
   }
   if (m.t === 'nochest') delete RD.opening[m.i];
   if (m.t === 'pk') { RD.piles.delete(m.pid); if (m.id === me.uid) { sfx('coin'); mzFloat(me.x, me.y - 70, `💰 떨어진 보상 ${m.k}개!`, '#ffd166', 20); } mzLog(`💰 ${mzName(m.id)} 떨어진 보상 ${m.k}개를 주웠어요`, m.id === me.uid ? 'mine' : ''); }
@@ -12076,21 +12080,7 @@ function mzChest(x, y, o, now) {
   ctx.fillStyle = o ? '#8a7a50' : '#ffd166'; ctx.fillRect(cx - 14, cy - 1 + b, 28, 2.5); ctx.fillRect(cx - 2.5, cy - 5 + b, 5, 8); }
   if (!o && Math.sin(now / 200 + y * 3) > .7) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(cx + 9, cy - 9 + b, 1.8, 0, 7); ctx.fill(); }
 }
-function mzGolem(g, now) {
-  if (RD.xm) return mzRudolf(g, now);
-  const t = now / 1000 + g.seed, bob = Math.sin(t * 6) * 2, x = g.x, y = g.y;
-  ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.beginPath(); ctx.ellipse(x, y + 14, 28, 8, 0, 0, 7); ctx.fill();
-  ctx.save(); ctx.translate(x, y - 18 + bob); ctx.scale(1.4, 1.4);
-  ctx.fillStyle = '#1b1820'; ctx.beginPath(); ctx.arc(-20, 6 - bob, 9, 0, 7); ctx.arc(20, 6 + bob, 9, 0, 7); ctx.fill();
-  ctx.fillStyle = '#6f6876'; ctx.beginPath(); ctx.arc(-20, 6 - bob, 7, 0, 7); ctx.arc(20, 6 + bob, 7, 0, 7); ctx.fill();
-  ctx.fillStyle = '#1b1820'; rr(ctx, -17, -18, 34, 36, 10); ctx.fill();
-  const gr = ctx.createLinearGradient(0, -16, 0, 16); gr.addColorStop(0, '#9a92a2'); gr.addColorStop(1, '#5d5665'); ctx.fillStyle = gr; rr(ctx, -15, -16, 30, 32, 9); ctx.fill();
-  ctx.strokeStyle = 'rgba(30,26,34,.6)'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(-8, -16); ctx.lineTo(-3, -6); ctx.lineTo(-9, 4); ctx.moveTo(9, 2); ctx.lineTo(4, 10); ctx.lineTo(10, 16); ctx.stroke();
-  const e = .75 + Math.sin(t * 9) * .25; ctx.shadowColor = '#ff7a2f'; ctx.shadowBlur = 10; ctx.fillStyle = `rgba(255,${140 + 60 * e | 0},60,1)`; ctx.beginPath(); ctx.arc(-6, -5, 3.4, 0, 7); ctx.arc(6, -5, 3.4, 0, 7); ctx.fill(); ctx.shadowBlur = 0;
-  ctx.fillStyle = 'rgba(126,200,90,.55)'; ctx.beginPath(); ctx.arc(-11, -14, 3, 0, 7); ctx.arc(12, -12, 2.2, 0, 7); ctx.fill();
-  mzTrophy(g, 0, -20, 1.1);
-  ctx.restore();
-}
+function mzGolem(g, now) { if (RD.xm) return mzRudolf(g, now); mazeGhost(ctx, g, now, () => mzTrophy(g, 0, 0, 1.15)); }
 function mzPile(q, now) {
   const b = Math.sin(now / 250 + q.x) * 2;
   const gl = ctx.createRadialGradient(q.x, q.y, 2, q.x, q.y, 28); gl.addColorStop(0, 'rgba(255,209,102,.5)'); gl.addColorStop(1, 'rgba(255,209,102,0)'); ctx.fillStyle = gl; ctx.fillRect(q.x - 28, q.y - 28, 56, 56);
@@ -12109,8 +12099,9 @@ function mzRender(now) {
   const ox = pxR(W / 2 - cam.x * z + (Math.random() - .5) * 2 * sh), oy = pxR(H / 2 - cam.y * z + (Math.random() - .5) * 2 * sh);
   ctx.setTransform(DPR * z, 0, 0, DPR * z, ox * DPR, oy * DPR);
   const x0 = Math.max(0, Math.floor((cam.x - W / z / 2) / T) - 1), x1 = Math.min(M.w - 1, Math.ceil((cam.x + W / z / 2) / T) + 1), y0 = Math.max(0, Math.floor((cam.y - H / z / 2) / T) - 1), y1 = Math.min(M.h - 1, Math.ceil((cam.y + H / z / 2) / T) + 1);
-  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const i = y * M.w + x; if (!RD.seen[i] && !RD.vis[i]) continue; const n = (x * 7 + y * 13) % 100, front = RD.xm && M.g[i] && y < M.h - 1 && !M.g[i + M.w];
-    ctx.drawImage(RD.xm ? (M.g[i] ? (front ? A.wf[(x * 5 + y * 11) % 9 % 5] : A.wt[n % 5 ? 0 : 1]) : A.f[n % 7 > 5 ? 1 : n % 13 === 4 ? 3 : n % 11 === 3 ? 5 : ((x + y) % 2) * 2]) : M.g[i] ? A.w : A.f[n % 3], x * T, y * T, T + .5, T + .5);
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const i = y * M.w + x; if (!RD.seen[i] && !RD.vis[i]) continue; const n = (x * 7 + y * 13) % 100, front = M.g[i] && y < M.h - 1 && !M.g[i + M.w], hs = RD.xm ? 0 : (Math.imul(x * 73 + 11, y * 179 + 7) >>> 4) % 97;
+    ctx.drawImage(RD.xm ? (M.g[i] ? (front ? A.wf[(x * 5 + y * 11) % 9 % 5] : A.wt[n % 5 ? 0 : 1]) : A.f[n % 7 > 5 ? 1 : n % 13 === 4 ? 3 : n % 11 === 3 ? 5 : ((x + y) % 2) * 2]) : M.g[i] ? (front ? A.wf[hs % 13 === 2 ? 2 : hs % 17 === 5 ? 3 : 0] : A.wt[hs % 7 ? 0 : 1]) : A.f[hs % 19 === 4 ? 4 : hs % 13 === 6 ? 5 : hs % 41 === 9 ? 6 : hs % 4], x * T, y * T, T + .5, T + .5);
+    if (!RD.xm) { mazeEdge(ctx, M, x, y); if (front && hs % 13 !== 2 && hs % 17 !== 5 && hs % 6 === 1) mazeTorch(ctx, x * T, y * T, now, x); continue; }
     if (front && n % 3 === 0) for (let q = 0; q < 4; q++) { ctx.fillStyle = Math.sin(now / 330 + q * 1.9 + x) > 0 ? ['#ffd34d', '#7dff8a', '#58c7ff', '#ff9ad5'][q] : '#6b2a2c'; ctx.beginPath(); ctx.arc(x * T + 6 + q * 12, y * T + 24 + Math.sin(q * 1.57 + .8) * 2.5, 2.3, 0, 7); ctx.fill(); } }   // 산타 공장: 벽에 깜빡이는 전구
   mzExit(now);
   RD.ch.forEach(C => { if (C.x >= x0 && C.x <= x1 && C.y >= y0 && C.y <= y1) mzChest(C.x, C.y, C.o, now); });
@@ -13206,7 +13197,7 @@ function jkHud() {
 }
 // 캐릭터를 따로 판에 그려서 둘레에 색 테두리 (잭팟 레이드: 당첨자 빨강 · 나 초록)
 const JKG = { c: null, t: null };
-function jkGlow(o, t, col, a) {
+function jkGlow(o, t, col, a, ice = 0) {   // ice: 얼어붙은 만큼 몸을 푸르게 (0~1)
   const k = Math.max(1, Math.min(4, S.zoom * DPR)), w = 240, h = 300, fx = 120, fy = 250;
   if (!JKG.c) { JKG.c = document.createElement('canvas'); JKG.t = document.createElement('canvas'); }
   const C = JKG.c, Tn = JKG.t, cw = Math.ceil(w * k), ch = Math.ceil(h * k);
@@ -13215,6 +13206,7 @@ function jkGlow(o, t, col, a) {
   drawChar(g, fx, fy, o, t);
   const q = Tn.getContext('2d'); q.globalCompositeOperation = 'source-over'; q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, cw, ch); q.drawImage(C, 0, 0);
   q.globalCompositeOperation = 'source-in'; q.fillStyle = col; q.fillRect(0, 0, cw, ch); q.globalCompositeOperation = 'source-over';
+  if (ice > 0) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = `rgba(70,165,255,${(ice * .5).toFixed(3)})`; g.fillRect(0, 0, cw, ch); g.globalCompositeOperation = 'source-over'; }
   const x0 = o.x - fx, y0 = o.y + 6 - fy, r = 2.6, pulse = .75 + .25 * Math.sin(performance.now() / 220);
   ctx.save(); ctx.globalAlpha = a * pulse;
   for (let i = 0; i < 12; i++) { const an = i / 12 * Math.PI * 2; ctx.drawImage(Tn, x0 + Math.cos(an) * r, y0 + Math.sin(an) * r, w, h); }
@@ -14257,10 +14249,9 @@ function lichStill(dt, e, live) {
 function lichStillDraw(now) {   // 발판 예고 = 서리 가시와 같은 모양
   const q = RD.lfl; if (!q) return; lichWarn({ k: 'frost', x: q.x / T, y: q.y / T, r: LFZ.r }, Math.min(1, q.t / (LFZ.warn * RAID_EASE.trk)), now, DRAGON());
 }
-function lichFreezeDraw(now) {   // 내 발밑 얼음 (얼어붙은 만큼)
+function lichFreezeDraw(now) {   // 발밑 글자 (얼어붙은 만큼 이동 속도)
   const f = lfzStep(), bz = RD.bliz?.t < RD.bliz?.end; if ((f < .1 && !bz) || RD.dead) return; const x = me.x, y = me.y + 6;
-  ctx.save(); ctx.globalAlpha = Math.min(1, .25 + f * .8); ctx.fillStyle = 'rgba(150,225,255,.55)'; ctx.beginPath(); ctx.ellipse(x, y, 22 + 10 * f, 9 + 4 * f, 0, 0, 7); ctx.fill();
-  const n = Math.round(3 + f * 7); for (let i = 0; i < n; i++) { const a = i / n * 6.283; lichIce(x + Math.cos(a) * (14 + 6 * f), y + Math.sin(a) * 6, (10 + 26 * f) * (i % 2 ? .7 : 1), 4 + 3 * f, Math.cos(a) * 6, 1); }
+  ctx.save();   /* 2026-12-28 사용자: 발밑 얼음판 · 고드름 뺌 (몸이 푸르게만, meTop의 iceA) */
   ctx.globalAlpha = 1; ctx.font = '900 13px "IBM Plex Sans KR", sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,30,70,.85)'; const sl = Math.round((1 - (1 - f) * (bz ? 1 - LICH_BLIZ.slow : 1)) * 10) * 10, t = f >= .99 ? '❄️ 꽁꽁! 움직이세요' : `❄️ 이동 -${sl}%`;
   ctx.strokeText(t, x, y + 26); ctx.fillStyle = f >= .99 ? '#e8fbff' : '#9fe4ff'; ctx.fillText(t, x, y + 26); ctx.restore();
 }
@@ -14346,7 +14337,7 @@ function lichSkDraw(o) {
   if (o.hit > 0 && Math.floor(clock * 30) % 2) ctx.globalAlpha *= .55;
   if (mim) { const [fx, face] = LKM[o.k][mo], k = h / im.height, mw = mim.width * k, mh = mim.height * k; if (o.dir * face < 0) ctx.scale(-1, 1); inkImage(ctx, mim, -fx * mw, -mh, mw, mh, 2.2); }
   else { if (o.dir < 0) ctx.scale(-1, 1); inkImage(ctx, im, -w / 2, -h, w, h, 2.2); }
-  if (o.frz > 0) { ctx.globalAlpha = Math.min(1, o.frz * 3) * .45; ctx.fillStyle = '#bfeeff'; rr(ctx, -w * .42, -h * .95, w * .84, h * .92, 6); ctx.fill(); ctx.globalAlpha = Math.min(1, o.frz * 3) * .9; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke(); }
+  if (o.frz > 0 && !mim) { ctx.globalAlpha *= Math.min(1, o.frz * 4) * .36; ctx.drawImage(iceTex(im), -w / 2, -h, w, h); }   // 2026-12-28 빙결: 몸만 푸르게
   ctx.restore();
   if (!dk && rise >= 1) {   // 체력 막대
     const bw = Math.max(30, w * .7), bx = o.x - bw / 2, by = o.y - h - 10;
@@ -15119,7 +15110,7 @@ function raidJobCast(s, p, D, D0) {
     const B = mt ? { x: mt.x, y: mt.y, d: { s: 1 } } : { ...bossNow(), d: { s: 2.2 } };   /* 2026-12-04 예전엔 서리 해골 군주 흔들림을 두 번 더했음 */
     if (!k) jfxStormHit(p.job, i, n, B); else if (k === 'barr') { const F = Array.from({ length: 5 }, (_, q) => ({ x: B.x + (q - 2) * (mt ? 9 : 38), y: B.y + 18 - (mt ? 0 : 60 + (q * 37 + i * 23) % 80), d: { s: 1 } })), gold = rpVolley(F); sfx('rpVol'); RD.q.push({ t: RBA.fly, f: () => { for (const o of F) rpHit(o, gold); sfx('rpHit'); } }); }   /* 팔라딘·워록·와헌 타격 연출은 raidJobVis가 (하나만) */
     if (RD.sk) for (const o of RD.sk.values()) if (o.die == null) { lichDeal(o, Math.max(1, Math.round(d * RDEF()))); if (p.judge && own) jfxJudgeHit(i, n, { x: o.x, y: o.y, d: { s: 1 } }); }   // 해골 병사도 모두 맞음
-    raidFloat(B.x, B.y - 140, crit ? `치명 ${dj(bd).toLocaleString()}!` : dj(bd).toLocaleString(), crit ? '#ffd166' : '#fff2b0', crit ? 26 : 22);
+    raidFloat(B.x, B.y - 140, dj(bd).toLocaleString(), crit ? '#ffd166' : '#fff2b0', crit ? 26 : 22);
     RD.shake = Math.max(RD.shake || 0, p.barr ? 4 : i === n - 1 ? 16 : 11); if (!p.barr) { sfx('boom'); sfx(crit ? 'crit' : 'hit'); }
   } });
 }
@@ -15689,10 +15680,11 @@ function renderRaid(now) {
   if (RD.boss === 'mirror') mwList(list, inV);   // 2026-11-22 해골 병사
   for (const o of others) list.push({ y: o.y, f: () => { ctx.save(); if (o.dead) ctx.globalAlpha = .45; if (o.ride) { jfxRide(ctx, o.x, o.y + 6, o.dir || 1, o.moving, clock + o.seed, o.jz || 0); drawChar(ctx, o.x, o.y + 6, { ...o, jz: (o.jz || 0) + RIDE_UP, moving: false }, clock + o.seed); } else drawChar(ctx, o.x, o.y + 6, o, clock + o.seed); ctx.restore(); } });
   // 2026-11-25 사용자: 레이드에서 내가 거의 안 보임 → 내 캐릭터는 정렬 목록에서 빼고 효과까지 다 그린 뒤 맨 위에 초록 테두리로 (아래 meTop)
+  const iceA = RD.boss === 'lich' && !RD.dead ? lfzStep() : 0;   // 2026-12-28 사용자: 동결은 몸이 약간 푸르게 되는 정도로
   const meTop = () => { let a = RD.dead ? .5 : 1; if (me.hurt > 0 && Math.floor(clock * 16) % 2) a *= RD.boss === 'mirror' ? .8 : .45;   // 2026-11-28 거울 마녀: 자주 맞아서 캐릭터가 사라져 보였음
-    if (RD.ride > 0) { ctx.save(); ctx.globalAlpha = a; jfxRide(ctx, me.x, me.y + 6, me.dir || 1, me.moving, clock, me.jz || 0); ctx.restore(); jkGlow({ ...me, jz: (me.jz || 0) + RIDE_UP, moving: false }, clock, '#35e06b', a); }
+    if (RD.ride > 0) { ctx.save(); ctx.globalAlpha = a; jfxRide(ctx, me.x, me.y + 6, me.dir || 1, me.moving, clock, me.jz || 0); ctx.restore(); jkGlow({ ...me, jz: (me.jz || 0) + RIDE_UP, moving: false }, clock, '#35e06b', a, iceA); }
     else if (!RD.dead && rpBody(ctx, rpMe(rpStorm() ? 1 : 0, a))) ;
-    else jkGlow(me, clock, '#35e06b', a);
+    else jkGlow(me, clock, '#35e06b', a, iceA);
     rdBurnHead(me.x, me.y - 66 - (me.jz || 0));   // 2026-12-04 화상: 머리 위 불
     raidAura();
     { const mx = derive().maxHp || 1, f = Math.max(0, Math.min(1, me.hp / mx)), w = 46, h = 6, x = me.x - w / 2, y = me.y + 13;   // 2026-12-03 사용자: 레이드에서 내 발밑에 체력바
@@ -15778,7 +15770,7 @@ function huntRec() {
 }
 function enterHunt(h) {
   { const ga = gatherAreaInRoom(me.room); if (ga) { try { sessionStorage.setItem('cbt-raidgather', JSON.stringify({ room: ga.room, x: Math.round(me.x), y: Math.round(me.y), ...(h.ld ? { dg: 1 } : {}) })); } catch {} toTown(ga.back.map(v => v * T)); } }   // 2026-12-04 사용자 제보: 바위 골짜기에서 전리품 던전에 다녀오면 캐릭터가 안 보였음 (방은 채집 구역인데 자리는 마을) → 마을로 빼 두고, 끝나면 그 자리로
-  if (STRJ(me)) { slamWarm(); sfxWarm(); } if (RPJ(me)) { rpWarm(); sfxWarm('rp'); } sfxWarm('mo'); huntSize(FIELDS[h.f]);   // 2026-11-24 사냥터마다 크기
+  if (STRJ(me)) { slamWarm(); sfxWarm(); } if (RPJ(me)) { rpWarm(); sfxWarm('rp'); } sfxWarm('mo'); for (const [X, F] of NEWFX) if (FIELDS[h.f]?.id === X.field.id) { sfxWarm(X.field.id); F.warm(); } if (h.ld) nfAll('warm'); for (const id in G4SET) if (h.ld || FIELDS[h.f]?.id === id) g4Warm(G4SET[id]); huntSize(FIELDS[h.f]);   // 2026-11-24 사냥터마다 크기
   setTimeout(lukWarn, 700);   // 2026-11-24 운이 주 능력치보다 높으면 경고 (접속마다 한 번)
   vfxClear(); jfxClear(); slamClear(); rpClear(); me.stThrow = 0;
   bgm('hunt-' + (FIELDS[h.f]?.id || '')); sfx('warp');
@@ -16167,8 +16159,9 @@ function cleaveAround(m, dmg, D) {
 // 2026-11-25 사용자: 데미지 표기가 너무 정직함 → 보이는 숫자만 ±3% 안에서 조금씩 다르게 (실제 피해 · 처치 계산은 그대로)
 const dj = n => Math.max(1, Math.round(n * (.97 + Math.random() * .06)));
 function hitStop(s, force) { if (!HT) return; const t = performance.now(); if (!force && t < (HT.fzAt || 0)) return; HT.freeze = Math.max(HT.freeze || 0, s); HT.fzAt = t + 400; }
-const rpFloat = (m, h) => { const x = m.x + (Math.random() - .5) * 60, y = m.y - 34 * m.d.s - Math.random() * 26, n = dj(h.dmg); h.kind === 'sp' ? floatText(x, y, `필살! ${n}`, '#d9b8ff', 19, .9, true) : h.kind === 'crit' ? floatText(x, y, `치명 ${n}!`, '#ffd166', 18, .85, true) : floatText(x, y, `${n}`, '#bdeeff', 15, .75); };
+const rpFloat = (m, h) => { const x = m.x + (Math.random() - .5) * 60, y = m.y - 34 * m.d.s - Math.random() * 26, n = dj(h.dmg); h.kind === 'sp' ? floatText(x, y, `${n}`, '#d9b8ff', 19, .9, true) : h.kind === 'crit' ? floatText(x, y, `${n}`, '#ffd166', 18, .85, true) : floatText(x, y, `${n}`, '#bdeeff', 15, .75); };
 const MON_MAT = { turtle: 'r', golem: 'r', ogolem: 'r', lord: 'r', lgiant: 'r', vscorp: 'r', ggolem: 'r', drone: 'm', guard: 'm', fixbot: 'm', boss: 'm', cknight: 'm', gdrone: 'm', cdoll: 'm', clord: 'm', mimic: 'm', slime: 'g', lslime: 'g', inkm: 'g', shroom: 'g', grimoire: 'p', pgolem: 'p', keeper: 'p', vine: 'p', ispirit: 'i', fspider: 'i' }, moMat = m => MON_MAT[m.d.k] || 'f';   // 몬스터 몸 재질 (소리): f 살 · r 돌 · m 쇠 · g 끈적 · p 종이 · i 얼음
+for (const X of [SKY, SEA]) if (X) Object.assign(MON_MAT, X.mat);
 function applyHit(m, h, D, src) {
   if (m.dead || D.noWpn) return;   // 2026-11-25 무기가 없으면 공격 안 들어감
   const big = !!h.kind, cy = m.y - 18 * m.d.s, c = h.kind === 'sk' ? '#ffcf8a' : h.kind === 'sp' ? '#e2c6ff' : h.kind === 'crit' ? '#ffd166' : FXC[src];
@@ -16187,7 +16180,7 @@ function applyHit(m, h, D, src) {
   if (src === 'melee') fxSlash(m.x, cy, me.dir || 1, c, big);
   if (src === 'magic') fxBurst(m.x, cy, '#7fd0ff', 6, 120, 2.4, 0);
   const top = m.y - 34 * m.d.s;
-  if (h.kind === 'sk') floatText(m.x, top, `${dj(h.dmg)}`, '#ffb36b', 20, 1.05, true); else if (h.kind === 'sp') floatText(m.x, top, `필살! ${dj(h.dmg)}`, '#d9b8ff', 21, 1.1, true); else if (h.kind === 'crit') floatText(m.x, top, `치명 ${dj(h.dmg)}!`, '#ffd166', 20, 1.1, true); else floatText(m.x, top, `${dj(h.dmg)}`, '#ffffff', 16);
+  if (h.kind === 'sk') floatText(m.x, top, `${dj(h.dmg)}`, '#ffb36b', 20, 1.05, true); else if (h.kind === 'sp') floatText(m.x, top, `${dj(h.dmg)}`, '#d9b8ff', 21, 1.1, true); else if (h.kind === 'crit') floatText(m.x, top, `${dj(h.dmg)}`, '#ffd166', 20, 1.1, true); else floatText(m.x, top, `${dj(h.dmg)}`, '#ffffff', 16);
   if (m.hp <= 0) killMon(m, D);
 }
 // 2026-11-21 검기 (초승달): 바깥 빛 + 하얀 속. 화면 사냥터·레이드 같이 씀
@@ -16549,8 +16542,8 @@ function stormHit(m, dmg, D, vis, big, kind, col, f = 1) {   /* f = 숫자 크�
   m.hp -= dmg; m.aggro = true; m.hitT = big ? .14 : .07; m.sq = big ? .8 : .4;
   if (HT.gd && m.hp < 0) gdCarry(m, -m.hp, D);
   if (vis) { const ox = m.x + (Math.random() - .5) * 16, oy = m.y - 34 * m.d.s;
-    if (kind === 'sp') floatText(ox, oy, `필살! ${dj(dmg)}`, '#d9b8ff', 28 * f, 1.4 * f, true);
-    else if (kind === 'crit') floatText(ox, oy, `치명 ${dj(dmg)}!`, '#ffd166', 28 * f, 1.4 * f, true);
+    if (kind === 'sp') floatText(ox, oy, `${dj(dmg)}`, '#d9b8ff', 28 * f, 1.4 * f, true);
+    else if (kind === 'crit') floatText(ox, oy, `${dj(dmg)}`, '#ffd166', 28 * f, 1.4 * f, true);
     else floatText(ox, oy, `${dj(dmg)}`, col || (big ? '#fff2b0' : '#ffe08a'), (big ? 26 : 19) * f, (big ? 1.3 : 1) * f, true); }
   if (m.hp <= 0) killMon(m, D);
 }
@@ -16910,11 +16903,16 @@ function drawScreen3(now) {
 // 성채: 톱니 돌진 베기 · 회전 톱날 · 태엽 폭발(느려짐) · 시간 정지(보스, 잠깐 못 움직임) + 맵 사건 '굴러오는 거대 톱니'
 // 마도서관: 마법서 폭풍(봉인) · 잉크 늪(느려짐 · 어두워짐) · 종이 칼날 폭풍 · 금서 해방(보스, 봉인) + 맵 사건 '금서의 낙인'(봉인)
 // 봉인(HT.sil): 그 초 동안 스킬(전직 스킬 포함)을 못 씀 (skPick). 서버 계산(hunt.js)은 예전처럼 쿨타임 · 피해 배율만
+const G4SET = { clock: 'clk', library: 'lib' };   // 2026-12-28 사용자 소스 그림 묶음 (game-gearfx.js)
+const b4 = (...a) => { if (!g4On(HT.f.id === 'library' ? 'lib' : 'clk')) fxBurst(...a); };   // 그림이 있으면 예전 점 튀기기는 안 씀
+const G4FX = new Set(['ink', 'gtrail', 'pillar', 'cstop', 'chit', 'cbits', 'cspark', 'lbits', 'lsplash', 'lstorm']);
 const GIM4 = { gearslash: 1, sawbolt: 1, windup: 1, clockstop: 1, pagestorm: 1, inkpool: 1, papercut: 1, forbid: 1 };
 Object.assign(GIM_COL, { gearslash: '#ffcf4a', sawbolt: '#ffd76a', windup: '#ffb84a', clockstop: '#fff0b0', pagestorm: '#c79bff', inkpool: '#6a3fa0', papercut: '#f2e8d0', forbid: '#b57cff' });
 Object.assign(FIELD_AGGRO, { clock: { sight: 7, sp: 1.5, atk: .72, pack: 4 }, library: { sight: 7.5, sp: 1.5, atk: .7, pack: 4.5 } });
 const ENV4 = { clock: { first: [8, 12], gap: [13, 19], warn: 1.3, sp: 760, R: 1.6, lane: 1.2, now: .22 }, library: { first: [15, 22], gap: [28, 40], warn: 1.4, R: 1.05, n: 3, now: .22, sil: 2 } };   // now: 최대 체력의 22% (막기 · 회피 무시). 2026-12-04 사용자: 금서의 낙인(봉인) 13~19초 → 28~40초마다
 const in4X = x => Math.max(1.5 * T, Math.min((HW - 1.5) * T, x)), in4Y = y => Math.max(2 * T, Math.min((HH - 1.2) * T, y));
+for (const [X, F] of NEWFX) { Object.assign(GIM_COL, X.gimCol); FIELD_AGGRO[X.field.id] = X.aggro;   // game-sky.js · game-skyfx.js
+  F.init({ T, get HT() { return HT; }, get me() { return me; }, get HW() { return HW; }, get HH() { return HH; }, phone: PHONE, inX: x => in4X(x), inY: y => in4Y(y), sfx, float: (...a) => floatText(...a), shake: v => fxShake(v), gimHit: (m, D) => gimHit(m, D), gimEnd: m => gimEnd(m), envDmg: (...a) => envDmg(...a) }); F.level(GFX.fx); F.on(GOPT.fx); }
 // 톱니바퀴 모양 (톱니 n개)
 function gearPath(x, y, r, n, rot, inner = .78) {
   ctx.beginPath();
@@ -16955,16 +16953,16 @@ function gimStep4(m, dt, D) {
   const g = m.g, G = m.gim, dm = Math.hypot(me.x - m.x, me.y - m.y);
   if (g.ph === 'warn') {
     if (g.k === 'gearslash' || g.k === 'sawbolt' || g.k === 'pagestorm') { if (g.t < G.warn - .2) { g.a = Math.atan2(me.y - m.y, me.x - m.x); if (g.saws) g.saws.forEach((s, i) => s.a = g.a + (i - 1) * .38); if (g.pages) g.pages.forEach((p, i) => p.a = g.a + (i - 2) * .25); } m.sq = .2 + Math.sin(g.t * 30) * .12; }
-    else if (g.k === 'windup') { m.spin = (m.spin || 0) + dt * (6 + g.t * 20); m.sq = Math.min(.5, g.t / G.warn * .5); if (Math.random() < .5) fxBurst(m.x, m.y - 50 * m.d.s, '#ffd76a', 1, 60, 2.4, 0); }
-    else if (g.k === 'clockstop' || g.k === 'forbid') { if (g.t < G.warn * .55) { g.cx = me.x; g.cy = me.y; } m.sq = Math.min(.6, g.t / G.warn); if (Math.random() < .4) fxBurst(m.x, m.y - 60 * m.d.s, g.k === 'forbid' ? '#c79bff' : '#fff0b0', 1, 80, 2.6, 0); }
+    else if (g.k === 'windup') { m.spin = (m.spin || 0) + dt * (6 + g.t * 20); m.sq = Math.min(.5, g.t / G.warn * .5); if (Math.random() < .5) b4(m.x, m.y - 50 * m.d.s, '#ffd76a', 1, 60, 2.4, 0); }
+    else if (g.k === 'clockstop' || g.k === 'forbid') { if (g.t < G.warn * .55) { g.cx = me.x; g.cy = me.y; } m.sq = Math.min(.6, g.t / G.warn); if (Math.random() < .4) b4(m.x, m.y - 60 * m.d.s, g.k === 'forbid' ? '#c79bff' : '#fff0b0', 1, 80, 2.6, 0); }
     else { m.sq = Math.min(.6, g.t / G.warn); }
     if (Math.abs(me.x - m.x) > 4) m.dir = me.x < m.x ? -1 : 1;
     if (g.t >= G.warn) {
       g.ph = 'act'; g.t = 0; m.sq = 0;
       if (g.k === 'gearslash') { g.sx = m.x; g.sy = m.y; g.L = 5 * T; sfx('moGear'); }
       else if (g.k === 'windup') { sfx('moBoom'); fxShake(10); g.r1 = 0; g.r2 = 0; }
-      else if (g.k === 'clockstop') { sfx('moBoom'); fxShake(16); HT.tstop = .7; fxRing(g.cx, g.cy, '#fff0b0', 2.4 * T, .5); fxBurst(g.cx, g.cy - 20, '#fff6c8', 30, 360, 4, 0); if (Math.hypot((me.x - g.cx) / (2.2 * T), (me.y - g.cy) / (2.2 * T * .7)) < 1) gimHit(m, D); }
-      else if (g.k === 'papercut') { sfx('moKill', 'p'); fxShake(12); fxBurst(m.x, m.y - 10, '#f2e8d0', 26, 300, 4, 200); if (dm < 1.4 * T) gimHit(m, D); }
+      else if (g.k === 'clockstop') { sfx('moBoom'); fxShake(16); HT.tstop = .7; if (!g4On('clk')) fxRing(g.cx, g.cy, '#fff0b0', 2.4 * T, .5); HT.fx.push({ k: 'cstop', x: g.cx, y: g.cy, T, t: 0, life: .8 }); b4(g.cx, g.cy - 20, '#fff6c8', 30, 360, 4, 0); if (Math.hypot((me.x - g.cx) / (2.2 * T), (me.y - g.cy) / (2.2 * T * .7)) < 1) gimHit(m, D); }
+      else if (g.k === 'papercut') { sfx('moKill', 'p'); fxShake(12); b4(m.x, m.y - 10, '#f2e8d0', 26, 300, 4, 200); if (dm < 1.4 * T) gimHit(m, D); }
       else sfx('moAct');
     }
     return;
@@ -16973,23 +16971,25 @@ function gimStep4(m, dt, D) {
     const e = Math.min(1, g.t / .38), x = g.sx + Math.cos(g.a) * g.L * e, y = g.sy + Math.sin(g.a) * g.L * .7 * e;
     m.x = in4X(x); m.y = in4Y(y); m.spin = (m.spin || 0) + dt * 30; m.moving = true;
     if (Math.random() < .8) HT.fx.push({ k: 'gtrail', x: m.x, y: m.y - 16 * m.d.s, t: 0, life: .45, rot: m.spin });
-    if (!g.hit && Math.hypot(me.x - m.x, me.y - m.y) < 26 + m.d.s * 12) { gimHit(m, D); fxBurst(me.x, me.y - 20, '#ffd76a', 20, 260, 3.4, 0); }
-    if (e >= 1) { m.spin = 0; gimEnd(m); } return;
+    if (!g.hit && Math.hypot(me.x - m.x, me.y - m.y) < 26 + m.d.s * 12) { gimHit(m, D); b4(me.x, me.y - 20, '#ffd76a', 20, 260, 3.4, 0); }
+    if (e >= 1) { m.spin = 0; HT.fx.push({ k: 'chit', x: m.x + Math.cos(g.a) * 24, y: m.y - 20 * m.d.s + Math.sin(g.a) * 16, t: 0, life: .5 }); gimEnd(m); } return;
   }
   if (g.k === 'sawbolt') {   // 톱날 3개: 나갔다가 되돌아옴
     const out = .5, L = 6 * T;
     for (const s of g.saws) {
       const e = g.t < out ? g.t / out : Math.max(0, 1 - (g.t - out) / out), ee = Math.sin(e * Math.PI / 2);
       s.x = m.x + Math.cos(s.a) * L * ee; s.y = m.y - 16 + Math.sin(s.a) * L * .7 * ee;
-      if (!g.hit && Math.hypot(me.x - s.x, me.y - 20 - s.y) < 22) { gimHit(m, D); fxBurst(s.x, s.y, '#ffd76a', 14, 220, 3, 0); }
-      if (Math.random() < .5) fxBurst(s.x, s.y, '#ffe9a0', 1, 40, 2, 0);
+      if (!g.hit && Math.hypot(me.x - s.x, me.y - 20 - s.y) < 22) { gimHit(m, D); b4(s.x, s.y, '#ffd76a', 14, 220, 3, 0); }
+      if (Math.random() < .5) b4(s.x, s.y, '#ffe9a0', 1, 40, 2, 0);
     }
-    if (g.t >= out * 2) gimEnd(m); return;
+    if (!g.turn && g.t >= out) { g.turn = 1; for (const s of g.saws) HT.fx.push({ k: 'cspark', x: s.x, y: s.y, t: 0, life: .4 }); }
+    if (g.t >= out * 2) { HT.fx.push({ k: 'cspark', x: m.x, y: m.y - 18, t: 0, life: .45 }); gimEnd(m); } return;
   }
   if (g.k === 'windup') {   // 톱니 고리 두 겹
     const R = 3 * T; g.r1 = Math.min(R, g.t / .45 * R); g.r2 = g.t > .25 ? Math.min(R, (g.t - .25) / .45 * R) : 0;
     const d = Math.hypot(me.x - m.x, (me.y - m.y) / .7);
     if (!g.hit && ((g.r1 < R && Math.abs(d - g.r1) < 22) || (g.r2 > 0 && g.r2 < R && Math.abs(d - g.r2) < 22)) && (me.jz || 0) < 20) gimHit(m, D);
+    if (!g.bits && g.t >= .35) { g.bits = 1; HT.fx.push({ k: 'cbits', x: m.x, y: m.y, t: 0, life: .75 }); }
     if (g.t >= .75) gimEnd(m); return;
   }
   if (g.k === 'clockstop' || g.k === 'papercut') {
@@ -16997,29 +16997,29 @@ function gimStep4(m, dt, D) {
       const L = 4.2 * T, e = Math.min(1, g.t / .55);
       for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283, x = m.x + Math.cos(a) * L * e, y = m.y + Math.sin(a) * L * .65 * e; if (!g.hit && Math.hypot(me.x - x, me.y - y) < 26) gimHit(m, D); }
     }
-    if (g.t >= .6) gimEnd(m); return;
+    if (g.t >= .6) { if (g.k === 'papercut') HT.fx.push({ k: 'lstorm', x: m.x, y: m.y, t: 0, life: .5 }); gimEnd(m); } return;
   }
   if (g.k === 'pagestorm') {   // 책장 5장 (조금씩 따라옴)
     for (const p of g.pages) {
       if (p.dead) continue;
       const want = Math.atan2(me.y - 20 - p.y, me.x - p.x); let da = Math.atan2(Math.sin(want - p.a), Math.cos(want - p.a)); p.a += Math.max(-2.2 * dt, Math.min(2.2 * dt, da));
       p.x += Math.cos(p.a) * 430 * dt; p.y += Math.sin(p.a) * 430 * dt; p.rot += dt * 12;
-      if (Math.random() < .6) fxBurst(p.x, p.y, '#d6b8ff', 1, 30, 2.2, 0);
-      if (!g.hit && Math.hypot(me.x - p.x, me.y - 20 - p.y) < 20) { gimHit(m, D); p.dead = 1; fxBurst(p.x, p.y, '#c79bff', 16, 200, 3, 0); }
+      if (Math.random() < .6) b4(p.x, p.y, '#d6b8ff', 1, 30, 2.2, 0);
+      if (!g.hit && Math.hypot(me.x - p.x, me.y - 20 - p.y) < 20) { gimHit(m, D); p.dead = 1; b4(p.x, p.y, '#c79bff', 16, 200, 3, 0); HT.fx.push({ k: 'lbits', x: p.x, y: p.y, r: p.rot, t: 0, life: .6 }); }
     }
-    if (g.t >= 1.2) gimEnd(m); return;
+    if (g.t >= 1.2) { for (const p of g.pages) if (!p.dead) HT.fx.push({ k: 'lbits', x: p.x, y: p.y, r: p.rot, t: 0, life: .6 }); gimEnd(m); } return;
   }
   if (g.k === 'inkpool') {   // 잉크 덩이 3개 → 웅덩이
     const dur = .5, gap = .1, R = .95 * T;
     g.pts.forEach(([x, y], i) => {
       if (g['l' + i] || g.t < i * gap + dur) return; g['l' + i] = 1;
-      fxBurst(x, y, '#3a2a5a', 18, 200, 3.4, 300); HT.fx.push({ k: 'ink', x, y, r: R, t: 0, life: 4, seed: Math.random() * 99 });
+      b4(x, y, '#3a2a5a', 18, 200, 3.4, 300); HT.fx.push({ k: 'ink', x, y, r: R, t: 0, life: 4, seed: Math.random() * 99 }, { k: 'lsplash', x, y, f: i % 2, t: 0, life: .55 });
       if (!g.hit && Math.hypot(me.x - x, me.y - y) < R && (me.jz || 0) < 24) gimHit(m, D);
     });
     if (g.t >= (g.pts.length - 1) * gap + dur + .1) gimEnd(m); return;
   }
   if (g.k === 'forbid') {   // 구슬이 모여들고 → 빛기둥
-    if (!g.boom && g.t >= .35) { g.boom = 1; sfx('boom'); fxShake(16); fxBurst(g.cx, g.cy - 30, '#e0c8ff', 34, 380, 4.2, 0); HT.fx.push({ k: 'pillar', x: g.cx, y: g.cy, t: 0, life: .7, c: '#c79bff' }); if (Math.hypot((me.x - g.cx) / (1.7 * T), (me.y - g.cy) / (1.7 * T * .6)) < 1) gimHit(m, D); }
+    if (!g.boom && g.t >= .35) { g.boom = 1; sfx('boom'); fxShake(16); b4(g.cx, g.cy - 30, '#e0c8ff', 34, 380, 4.2, 0); HT.fx.push({ k: 'pillar', x: g.cx, y: g.cy, z: 1.3, t: 0, life: .8, c: '#c79bff' }); if (Math.hypot((me.x - g.cx) / (1.7 * T), (me.y - g.cy) / (1.7 * T * .6)) < 1) gimHit(m, D); }
     if (g.t >= .8) gimEnd(m); return;
   }
   gimEnd(m);
@@ -17062,7 +17062,7 @@ function status4(dt, D) {
 }
 // ───── 그리기 ─────
 function drawGim4(m, g, G, c, k, blink) {
-  c = GIM_COL[g.k] || c; const t = performance.now() / 1000;
+  c = GIM_COL[g.k] || c; const t = performance.now() / 1000; if (g4Gim(ctx, m, g, G, T, t)) return;   // 2026-12-28 사용자 소스 그림 (아래는 그림을 못 받았을 때)
   if (g.k === 'gearslash' && g.ph === 'warn') {   // 금빛 돌진 길
     const L = 5 * T; ctx.save(); ctx.translate(m.x, m.y); ctx.scale(1, .7); ctx.rotate(g.a);
     const gr = ctx.createLinearGradient(0, 0, L, 0); gr.addColorStop(0, 'rgba(255,210,90,.55)'); gr.addColorStop(1, 'rgba(255,170,40,.05)');
@@ -17109,6 +17109,7 @@ function page4(x, y, rot, a = 1) {
 function drawGround4(now) {
   const t = now / 1000;
   for (const e of HT.fx) {
+    if (g4FxGround(ctx, e, t)) continue;
     if (e.k === 'ink') {
       const a = Math.min(1, e.t / .15) * Math.min(1, (e.life - e.t) / .6); ctx.save(); ctx.globalAlpha = a * .9; ctx.fillStyle = '#1e1230'; blobPath(e.x, e.y, e.r, e.seed, 16, .2); ctx.fill();
       ctx.globalAlpha = a * .5; ctx.fillStyle = '#4a2f78'; blobPath(e.x - 4, e.y - 3, e.r * .6, e.seed + 2, 12, .25); ctx.fill();
@@ -17118,14 +17119,14 @@ function drawGround4(now) {
   }
   for (const e of HT.e4 || []) {
     if (e.k === 'roll') { if (e.t < ENV4.clock.warn) { const k = e.t / ENV4.clock.warn, b = .5 + .5 * Math.sin(t * 20); ctx.save(); ctx.globalAlpha = .18 + k * .3; ctx.fillStyle = '#ffb84a'; ctx.fillRect(-2 * T, e.y - ENV4.clock.lane * T, (HW + 4) * T, ENV4.clock.lane * 2 * T); ctx.globalAlpha = b * .8; ctx.strokeStyle = '#ffe08a'; ctx.lineWidth = 2; ctx.strokeRect(-2 * T, e.y - ENV4.clock.lane * T, (HW + 4) * T, ENV4.clock.lane * 2 * T); ctx.font = '900 26px sans-serif'; ctx.fillStyle = '#ffe08a'; ctx.textAlign = 'center'; ctx.fillText(e.d > 0 ? '▶▶▶' : '◀◀◀', me.x, e.y + 9); ctx.restore(); } }
-    else if (!e.boom) { runeCircle(e.x, e.y, ENV4.library.R * T, e.rot + t * 2, Math.min(1, e.t / ENV4.library.warn), '#b57cff', '#ffe0ff'); }
+    else if (!e.boom && !g4Seal(ctx, e.x, e.y, ENV4.library.R * T, Math.min(1, e.t / ENV4.library.warn))) { runeCircle(e.x, e.y, ENV4.library.R * T, e.rot + t * 2, Math.min(1, e.t / ENV4.library.warn), '#b57cff', '#ffe0ff'); }
   }
   ctx.globalAlpha = 1;
 }
 function drawTop4(now) {
   const t = now / 1000;
   for (const m of HT.mons) {
-    const g = m.g; if (!g || m.dead || !GIM4[g.k]) continue;
+    const g = m.g; if (!g || m.dead || !GIM4[g.k] || g4Top(ctx, m, g, T, t)) continue;
     if (g.k === 'gearslash' && g.ph === 'act') { drawGear(m.x, m.y - 18 * m.d.s, 30 * m.d.s, (m.spin || 0), .85); glow(m.x, m.y - 18 * m.d.s, 60, 'rgba(255,200,80,.6)'); }
     if (g.k === 'windup' && g.ph === 'warn') drawGear(m.x, m.y - 56 * m.d.s, 12, m.spin || 0, 1);
     if (g.k === 'sawbolt' && g.ph === 'act') for (const s of g.saws) if (s.x != null) { glow(s.x, s.y, 30, 'rgba(255,210,90,.6)'); drawGear(s.x, s.y, 13, t * 30, 1, '#f0c050'); }
@@ -17134,17 +17135,17 @@ function drawTop4(now) {
     if (g.k === 'papercut' && g.ph === 'act') { const L = 4.2 * T, e = Math.min(1, g.t / .55); for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283, x = m.x + Math.cos(a) * L * e, y = m.y - 14 + Math.sin(a) * L * .65 * e; ctx.save(); ctx.translate(x, y); ctx.rotate(a + t * 20); ctx.globalAlpha = 1 - e * .4; glow(0, 0, 24, 'rgba(199,155,255,.55)'); ctx.fillStyle = '#fbf6ea'; ctx.strokeStyle = '#7a5aa8'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-14, 0); ctx.quadraticCurveTo(0, -9, 14, 0); ctx.quadraticCurveTo(0, -3, -14, 0); ctx.fill(); ctx.stroke(); ctx.restore(); } }
     if (g.k === 'forbid' && g.ph === 'act' && !g.boom) { const e = Math.min(1, g.t / .35), R = 3 * T * (1 - e); for (const o of g.orbs) { const a = o.a + t * 2.4, x = g.cx + Math.cos(a) * R, y = g.cy - 30 + Math.sin(a) * R * .55; glow(x, y, 30, 'rgba(210,160,255,1)'); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, 6, 0, 7); ctx.fill(); } }
   }
-  for (const e of HT.fx) if (e.k === 'pillar') {   // 보라 빛기둥
+  for (const e of HT.fx) if (!g4FxTop(ctx, e, t) && e.k === 'pillar') {   // 보라 빛기둥
     const k = e.t / e.life, a = 1 - k; ctx.save(); ctx.globalCompositeOperation = 'lighter';
     const gr = ctx.createLinearGradient(e.x, e.y - 260, e.x, e.y); gr.addColorStop(0, 'rgba(200,150,255,0)'); gr.addColorStop(.6, `rgba(200,150,255,${(.7 * a).toFixed(3)})`); gr.addColorStop(1, `rgba(255,240,255,${a.toFixed(3)})`);
     const w = 30 + 40 * Math.sin(Math.min(1, k * 3) * Math.PI / 2); ctx.fillStyle = gr; ctx.fillRect(e.x - w / 2, e.y - 260, w, 260); ctx.globalAlpha = a; glow(e.x, e.y, 70, 'rgba(220,180,255,.9)'); ctx.restore();
   }
-  for (const e of HT.e4 || []) if (e.k === 'roll' && e.t >= ENV4.clock.warn) { glow(e.x, e.y - ENV4.clock.R * T * .5, ENV4.clock.R * T * 1.6, 'rgba(255,200,90,.4)'); drawGear(e.x, e.y - ENV4.clock.R * T * .55, ENV4.clock.R * T, e.rot, 1); }
+  for (const e of HT.e4 || []) if (e.k === 'roll' && e.t >= ENV4.clock.warn) { glow(e.x, e.y - ENV4.clock.R * T * .5, ENV4.clock.R * T * 1.6, 'rgba(255,200,90,.4)'); if (!g4Roll(ctx, e.x, e.y - ENV4.clock.R * T * .55, ENV4.clock.R * T, e.rot)) drawGear(e.x, e.y - ENV4.clock.R * T * .55, ENV4.clock.R * T, e.rot, 1); }
   // 떠다니는 분위기 (성채: 금빛 톱니 부스러기 · 증기 / 마도서관: 떠다니는 책장 · 보라 빛)
   const f = HT.f.id, n = GFX.deco && f === 'library' ? (PHONE ? 8 : 14) : 0;   /* 2026-11-24 사용자: 성채 떠다니는 톱니 빼기 */
   for (let i = 0; i < n; i++) {
     const x = (1 + hs(i, 51) * (HW - 2)) * T + Math.sin(t * .4 + i) * 30, y = (1 + hs(i, 52) * (HH - 2)) * T + Math.cos(t * .3 + i * 2) * 20 - ((t * 12 + i * 37) % 60);
-    if (f === 'library') { if (i % 3) { glow(x, y, 10, 'rgba(199,155,255,.7)', .6); } else { page4(x, y, t * .8 + i, .55); } }
+    if (f === 'library') { if (i % 3) { glow(x, y, 10, 'rgba(199,155,255,.7)', .6); } else if (!g4Page(ctx, i / 3 | 0, x, y, t * .8 + i, .6)) { page4(x, y, t * .8 + i, .55); } }
   }
   ctx.globalAlpha = 1;
 }
@@ -17163,7 +17164,7 @@ function drawScreen4(now) {
   if (HT.tstop > 0) { ctx.fillStyle = `rgba(255,245,210,${(HT.tstop * .35).toFixed(3)})`; ctx.fillRect(0, 0, W, H); ctx.font = `900 ${PHONE ? 30 : 44}px "IBM Plex Sans KR", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(60,40,10,.9)'; ctx.globalAlpha = Math.min(1, HT.tstop * 3); ctx.strokeText('🕰️ 시간 정지', W / 2, H * .3); ctx.fillStyle = '#fff0b0'; ctx.fillText('🕰️ 시간 정지', W / 2, H * .3); ctx.globalAlpha = 1; }
 }
 function meStatus(dt, D) {
-  status3(dt, D); status4(dt, D);
+  status3(dt, D); status4(dt, D); nfAll('tick', dt, D);
   if (HT.rootT > 0) { HT.rootT -= dt; if (Math.random() < dt * 6) fxBurst(me.x, me.y - 14, '#f2f6fa', 1, 30, 2.2, 0); }
   for (const e of HT.fx) if (e.k === 'goo' && Math.hypot((me.x - e.x) / e.r, (me.y - e.y) / (e.r * .5)) < 1) HT.slowT = Math.max(HT.slowT || 0, .4);   // 웅덩이를 밟는 동안 느려짐
   if (HT.slowT > 0) { HT.slowT -= dt; if (Math.random() < dt * 5) fxBurst(me.x + (Math.random() - .5) * 16, me.y - 8, '#9bd13a', 1, 20, 2.6, 160); }
@@ -17269,7 +17270,7 @@ function drawGim2(m, g, G, c, k, blink) {
 function gimStart(m) {
   const G = m.gim, ang = Math.atan2(me.y - m.y, me.x - m.x), inX = x => Math.max(1.5 * T, Math.min((HW - 1.5) * T, x)), inY = y => Math.max(2 * T, Math.min((HH - 1.2) * T, y));
   m.gT = G.cd; m.moving = false;
-  const g = m.g = { k: G.k, ph: 'warn', t: 0, sx: m.x, sy: m.y, tx: me.x, ty: me.y, z: 0, hit: false }; gimStart2(m, G, g); if (GIM4[G.k]) gimStart4(m, G, g); if (GIM3[G.k]) gimStart3(m, G, g);
+  const g = m.g = { k: G.k, ph: 'warn', t: 0, sx: m.x, sy: m.y, tx: me.x, ty: me.y, z: 0, hit: false }; gimStart2(m, G, g); if (GIM4[G.k]) gimStart4(m, G, g); nfOf(G.k)?.start(m, G, g); if (GIM3[G.k]) gimStart3(m, G, g);
   if (G.k === 'dash') { const L = Math.min(9 * T, Math.hypot(me.x - m.x, me.y - m.y) + 1.6 * T); g.tx = inX(m.x + Math.cos(ang) * L); g.ty = inY(m.y + Math.sin(ang) * L); }
   floatText(m.x, m.y - 44 * m.d.s, `${G.i} ${G.n}!`, GIM_COL[G.k], 15, .9, true); sfx('moWarn');
 }
@@ -17286,6 +17287,7 @@ function gimHit(m, D) {
   if (G.k === 'goo') { HT.slowT = 3; floatText(me.x, me.y - 80, '🐌 느려짐!', '#9bd13a', 15, 1.1, true); }
   if (G.burn) { now1 = Math.round(dmg * .5); burnAdd(dmg - now1); floatText(me.x, me.y - 80, '🔥 화상!', '#ff9a3a', 15, 1.1, true); }   // 2026-11-22 화산: 피해 절반은 3초 동안 화상으로
   if (G.chill) chillAdd(G.chill);   // 설원: 빙결 쌓기 (3번 → 얼어붙음)
+  nfOf(G.k)?.onHit(G);
   if (GIM4[G.k]) gimHit4(G);   // 2026-11-24 성채 · 마도서관: 느려짐 · 시간 정지 · 봉인
   me.hp -= now1; me.hurt = .4; HT.freeze = Math.max(HT.freeze, .12); fxShake(m.boss ? 14 : 10); sfx('hurt');
   fxBurst(me.x, me.y - 26, GIM_COL[G.k], 18, 220, 3.6); fxRing(me.x, me.y - 20, GIM_COL[G.k], 46, .35);
@@ -17296,6 +17298,7 @@ function gimStep(m, dt, D) {
   const g = m.g, G = m.gim; g.t += dt; m.moving = false;
   if (GIM2[g.k]) return gimStep2(m, dt, D);
   if (GIM4[g.k]) return gimStep4(m, dt, D);
+  { const F = nfOf(g.k); if (F) return F.step(m, dt, D); }
   if (GIM3[g.k]) return gimStep3(m, dt, D);
   if (g.ph === 'warn') {   // 예고: 웅크림 · 날아오름 · 빨간 표시
     if (g.k === 'run' || g.k === 'venom') { g.tx = me.x; g.ty = me.y; m.sq = .35 + Math.sin(g.t * 40) * .15; }
@@ -17330,13 +17333,13 @@ function gimStep(m, dt, D) {
 }
 // 바닥 예고 표시 (몬스터보다 먼저 그림)
 function drawGimWarn(now) {
-  drawGround3(now); drawGround4(now);
+  drawGround3(now); drawGround4(now); nfAll('ground', ctx, now);
   for (const e of HT.fx) if (e.k === 'goo') {   // 점액 웅덩이 (밟으면 느려짐)
     const a = Math.min(1, (e.life - e.t) / .6) * .55; ctx.globalAlpha = a; ctx.fillStyle = '#8fc832'; ctx.beginPath(); ctx.ellipse(e.x, e.y, e.r, e.r * .5, 0, 0, 7); ctx.fill();
     ctx.globalAlpha = a * .8; ctx.fillStyle = '#c4ef6a'; ctx.beginPath(); ctx.ellipse(e.x - e.r * .25, e.y - e.r * .12, e.r * .35, e.r * .14, 0, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
   }
   for (const m of HT.mons) {
-    const g = m.g; if (!g || m.dead) continue;
+    const g = m.g; if (!g || m.dead || nfOf(g.k)) continue;
     const G = m.gim, c = GIM_COL[g.k], k = g.ph === 'warn' ? Math.min(1, g.t / G.warn) : 1, blink = .55 + Math.sin(now / 60) * .2;
     ctx.save();
     if (GIM2[g.k]) { drawGim2(m, g, G, c, k, blink); ctx.restore(); continue; }
@@ -17469,7 +17472,7 @@ function drawFx() {
   ctx.lineCap = 'round';
   for (const e of HT.fx) {
     const k = e.t / e.life;
-    if (e.k === 'goo') continue;
+    if (e.k === 'goo' || G4FX.has(e.k)) continue;   // 2026-12-28 성채 · 마도서관 효과는 drawGround4 · drawTop4가 그림 (예전엔 아래에서 베기 자국으로 한 번 더 그려졌음)
     if (e.k === 'spin') {   // 2026-11-24 회전 베기: 묵직한 원형 참격 (반지름 = 피해 범위)
       const a0 = k * 6.283 * 1.1 * e.dir; ctx.save(); ctx.translate(e.x, e.y); ctx.scale(1, .62);
       ctx.globalAlpha = (1 - k) * .28; ctx.fillStyle = e.c; ctx.beginPath(); ctx.arc(0, 0, e.r, 0, 7); ctx.fill();
@@ -17555,7 +17558,7 @@ function renderHunt(now) {
     if (HT.sh > 0 && !HT.shRoll && !AIR && !fiveOn('guard')) { ctx.save(); ctx.globalAlpha = .28 + Math.sin(clock * 6) * .06; const SY = jobTint(); ctx.fillStyle = STRJ(me) ? '#ffb15a' : YMJ(me) ? '#7a1a24' : SY === 'lite' ? '#ffd45c' : SY === 'purple' ? '#a46bff' : SY === 'green' ? '#8ed05a' : '#8fd3ff'; ctx.beginPath(); ctx.ellipse(me.x + lx, me.y - 18 - (me.jz || 0), 26, 32, 0, 0, 7); ctx.fill(); ctx.globalAlpha = .8; ctx.strokeStyle = SY === 'lite' ? '#fff1b8' : SY === 'purple' ? '#e2ccff' : SY === 'green' ? '#e4ffc8' : '#d6f1ff'; ctx.lineWidth = 2; ctx.stroke(); ctx.restore(); }
     if (HT.bt > 0 && !AIR) { ctx.save(); ctx.globalAlpha = .5; ctx.strokeStyle = SK_COL[me.cls] || '#ffcf5a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(me.x + lx, me.y + 6, 20 + Math.sin(clock * 8) * 2, 7, 0, 0, 7); ctx.stroke(); ctx.restore(); } } });
   list.sort((a, b) => a.y - b.y).forEach(o => o.f());
-  drawTop3(); drawTop4(now);
+  drawTop3(); drawTop4(now); nfAll('top', ctx, now);
   if (GFX.deco) drawAmbient(f, clock);
   drawFx();
   if (ENV4[f.id]) { drawScreen4(now); ctx.setTransform(DPR * z, 0, 0, DPR * z, ox * DPR, oy * DPR); }   // 2026-11-24 성채 · 마도서관
@@ -20142,8 +20145,8 @@ setInterval(survAlert, 500);
 // ───────── 🗼 무한의 탑 메인 화면 (2026-12-08, 관리자만) ─────────
 // 다른 건물처럼 건물 팝업 (사용자). 내용 · 모양 · 층 고르기는 assets/js/game-tower.js (처음 들어갈 때 불러옴), 규칙은 game-tower-rules.js
 // 전투 · 정비하기 · 랭킹 · 강화 저장(서버)은 아직 → '준비 중' 알림
-// 2026-12-20 무한의 탑 보상 소모품 (가방 → 소모품): 2배 쿠폰 · 고급 자원 선택권 · 칭호 선택권
-const TWI_N = { c1e: ['ev-cexp', '경험치 1.5배 쿠폰', '30분 동안 전체 경험치 1.5배 (2배 쿠폰과 따로 겹침)'], c1g: ['ev-cgold', '골드 1.5배 쿠폰', '30분 동안 골드 1.5배 (2배 쿠폰과 따로 겹침)'],  x2e: ['ev-cexp2', '경험치 2배 쿠폰', '1시간 동안 전체 경험치 2배 (1.5배 쿠폰과 따로 겹침)'], x2g: ['ev-cgold2', '골드 2배 쿠폰', '1시간 동안 골드 2배 (1.5배 쿠폰과 따로 겹침)'], rtk: ['tw-rtk', '고급 자원 선택권', '고급 자원 하나를 골라 한 묶음 받아요'] };
+// 2026-12-20 무한의 탑 보상 소모품 (가방 → 소모품): +100% 쿠폰 · 고급 자원 선택권 · 칭호 선택권
+const TWI_N = { c1e: ['ev-cexp', '경험치 +50% 쿠폰', '30분 동안 전체 경험치 +50% (+100% 쿠폰과 따로 겹침)'], c1g: ['ev-cgold', '골드 +50% 쿠폰', '30분 동안 골드 +50% (+100% 쿠폰과 따로 겹침)'],  x2e: ['ev-cexp2', '경험치 +100% 쿠폰', '1시간 동안 전체 경험치 +100% (+50% 쿠폰과 따로 겹침)'], x2g: ['ev-cgold2', '골드 +100% 쿠폰', '1시간 동안 골드 +100% (+50% 쿠폰과 따로 겹침)'], rtk: ['tw-rtk', '고급 자원 선택권', '고급 자원 하나를 골라 한 묶음 받아요'] };
 async function twMod() { if (!TWR.mod) { TWR.mod = await import('./assets/js/game-tower.js?v=__BUILD__'); } TWR.mod.twInit({ iconize: el => iconize(el), sfx: k => sfx(k), toast: t => t && toast(t) }); return TWR.mod; }
 async function twItemUse(k) {
   if (k === 'rtk') { const M = await twMod(); const id = await M.rtkPick(); if (!id) return; const j = await act('/api/tower/use', { k, id }); if (j?.twUse) { toast(`💎 ${MAT_BY[id]?.n || id} ×${nf(j.twUse.n)} 받았어요`); sfx('coin'); } return reopen?.(); }
@@ -21022,7 +21025,7 @@ async function openProfileId(id, back) {
 }
 function openProfile(p, back) {
   const gear = Object.entries(p.equip || {}).filter(([, it]) => it?.st);
-  openModal(`<div class="prof"><canvas id="profCv"></canvas><div><h3><span class="lv">Lv.${p.lv}</span>${esc(p.name)}</h3><div class="row" style="justify-content:flex-start">${p.title === 'xmday' ? titleHtml('xmday') : `<span class="badge">🏷️ ${esc(titleName(p.title) || '새로 온')}</span>`}</div><p class="muted" style="margin-top:6px">${esc(p.intro || '')}</p></div></div>
+  openModal(`<div class="prof"><canvas id="profCv"></canvas><div><h3><span class="lv">Lv.${p.lv}</span>${esc(p.name)}</h3><div class="row" style="justify-content:flex-start">${titleOf(p.title)?.sp ? titleHtml(p.title) : `<span class="badge">🏷️ ${esc(titleName(p.title) || '새로 온')}</span>`}</div><p class="muted" style="margin-top:6px">${esc(p.intro || '')}</p></div></div>
     <p class="muted" style="margin:0">${CLASSES[p.cls || 'sword'].i} ${CLASSES[p.cls || 'sword'].n}</p>
     <ul class="ilist">${gear.map(([k, it]) => row(gIcon(it), itemTag(it), `${SLOTS[k].n}${p.enh?.[k] ? ` +${p.enh[k]}` : ''} · ${itemDesc(it, p.enh?.[k] || 0)}`, '')).join('')}</ul>
     <p class="pstat-h">📊 지금까지</p><div id="pStat">${pstatHtml(PROFC.get(p.id)?.v)}</div>
@@ -21435,7 +21438,7 @@ $('#chatExp').onclick = () => { const on = $('#chat').classList.toggle('expanded
 // ───────── 캐릭터창: 능력치 · 장비 · 스킨 · 가방 ─────────
 function syncMe() {
   DV++;
-  $('#meName').textContent = me.name; $('#peekName').textContent = me.name; if (me.title === 'xmday') $('#meTitle').innerHTML = titleHtml('xmday') + ' ›'; else $('#meTitle').textContent = `🏷️ ${titleName(me.title) || '새로 온'} ›`; $('#meTitle').classList.toggle('hasxmt', me.title === 'xmday'); $('#meIntro').textContent = me.intro;
+  $('#meName').textContent = me.name; $('#peekName').textContent = me.name; if (titleOf(me.title)?.sp) $('#meTitle').innerHTML = titleHtml(me.title) + ' ›'; else $('#meTitle').textContent = `🏷️ ${titleName(me.title) || '새로 온'} ›`; $('#meTitle').classList.toggle('hasxmt', !!titleOf(me.title)?.sp); $('#meIntro').textContent = me.intro;
   $('#meLv').textContent = `Lv.${me.lv}`; $('#peekLv').textContent = `Lv.${me.lv}`;
   portrait($('#meCanvas'), me, 3); portrait($('#peekCanvas'), me, .82);
   renderCls(); renderStats(); renderEquip(); renderSkills(); renderSkins(); renderBag(); syncBars(); lookChanged(); meBadgeSync(); meTopSync();
@@ -21551,7 +21554,7 @@ function syncBars() {
   { const el = $('#foodChip'), fs = foodsOn(me), f = fs[0], t = f ? `🍲 ${fs.length > 1 ? `요리 ${fs.length}개` : FOOD_BY[f.id].n} ${fmtSec(Math.ceil((Math.min(...fs.map(x => x.until)) - Date.now()) / 1000))}` : ''; el.hidden = !f;   /* 2026-11-26 여러 개면 개수 · 가장 먼저 끝나는 시간 */ if (el.dataset.t !== t) { el.dataset.t = t; el.textContent = t; } }   // 2026-11-25 요리 효과
   { const el = $('#lureChip'), on = ['bait', 'fert'].map(k => lureOn(me, k)).filter(Boolean), show = !!on.length && !HT && !RD && !me.room;   // 2026-12-02 사용자: 켜 둔 특수 미끼 · 비료 아이콘만 (둘 다면 한 칩), 마을에서만, 마우스 · 누르면 남은 수량
     el.hidden = !show; if (!show && BFP.lure) buffPopHide(); if (show) { const sig = on.map(x => x.id).join(); if (el.dataset.t !== sig) { el.dataset.t = sig; el.innerHTML = on.map(x => `<img src="assets/img/town/item-${x.id}.webp?v=__BUILD__" alt="">`).join(''); } } }
-  for (const [k0, id] of [['exp', '#cpnExp'], ['gold', '#cpnGold']]) { const k2 = cpnLeft(me, k0 + '2') > 0, k = k2 ? k0 + '2' : k0, ms = cpnLeft(me, k), el = $(id); el.hidden = !ms;   // 🎟️ 쿠폰 (2026-11-21) · 2026-12-20 2배 쿠폰이 있으면 그것 (둘 다면 2배 쪽 시간)
+  for (const [k0, id] of [['exp', '#cpnExp'], ['gold', '#cpnGold']]) { const k2 = cpnLeft(me, k0 + '2') > 0, k = k2 ? k0 + '2' : k0, ms = cpnLeft(me, k), el = $(id); el.hidden = !ms;   // 🎟️ 쿠폰 (2026-11-21) · 2026-12-20 +100% 쿠폰이 있으면 그것 (둘 다면 2배 쪽 시간)
     if (ms) { const t = `${COUPONS[k].s}${k2 && cpnLeft(me, k0) > 0 ? '+' : ''} ${fmtSec(Math.ceil(ms / 1000))}`; if (el.dataset.t !== t) { el.dataset.t = t; el.innerHTML = `<img src="assets/img/town/${COUPONS[k].img}.webp?v=__BUILD__" alt=""><b>${t}</b>`; } } }
   if ($('#ptsLeft').textContent !== String(me.points)) renderStats();
   { const b = skBuffNow(), sg = b ? b.n : ''; if (sg !== SKB_SIG) { SKB_SIG = sg; renderStats(); } }   // 스킬 버프가 켜지고 꺼질 때 · 남은 초
@@ -25116,7 +25119,7 @@ function wireGfxSet(el) {
   el.querySelector('#goPad')?.addEventListener('change', e => { GOPT.pad = e.target.checked; goptSave(); goptUi(); });   // 2026-12-25 쫑글이 건의
   el.querySelector('#goNoP')?.addEventListener('change', e => { GOPT.noP = e.target.checked; goptSave(); });   // 2026-11-30 사용자: 다른 사람 안 눌리게
   el.querySelector('#goExpSum')?.addEventListener('change', e => { EXPSUM.on = e.target.checked; try { localStorage.setItem('cbt-expsum', EXPSUM.on ? '1' : '0'); } catch {} try { syncBars(); } catch {} });
-  el.querySelector('#goFx')?.addEventListener('change', e => { GOPT.fx = e.target.checked; vfxOn(GOPT.fx); jfxOn(GOPT.fx); strOn(GOPT.fx); slamOn(GOPT.fx); rpOn(GOPT.fx); ymOn(GOPT.fx); goptSave(); });
+  el.querySelector('#goFx')?.addEventListener('change', e => { GOPT.fx = e.target.checked; vfxOn(GOPT.fx); jfxOn(GOPT.fx); strOn(GOPT.fx); slamOn(GOPT.fx); rpOn(GOPT.fx); ymOn(GOPT.fx); nfAll('on', GOPT.fx); goptSave(); });
   el.querySelector('#goDmg')?.addEventListener('input', e => { GOPT.dmg = +e.target.value; const v = el.querySelector('#goDmgV'); if (v) v.textContent = GOPT.dmg + '%'; goptSave(); });
   el.querySelector('#goUi')?.addEventListener('input', e => { GOPT.ui = +e.target.value; goptUi(); const v = el.querySelector('#goUiV'); if (v) v.textContent = GOPT.ui + '%'; goptSave(); });
   el.querySelector('#gfxSet')?.addEventListener('click', async e => { const b = e.target.closest?.('[data-gfx]'); if (!b || b.dataset.gfx === GFX.lv) return;
@@ -26901,7 +26904,7 @@ function eventSheet(b, keep) {
     const st = own ? chip('✔ 가짐', 'up') : bbtn('buy:' + k, have >= S.cost ? '사기' : `${S.cost - have}개 모자람`, `🎱 ${S.cost}`, { main: have >= S.cost, dis: have < S.cost });
     return `<li class="bs-row fk-row${own ? ' own' : ''}"><span class="bs-ri fk-ic"><canvas data-k="${k}"></canvas></span><div><b class="t">${it.n}</b><div class="cs">${chip(kindOf(k))}${chip(fxText(it.fx || {}), 'up')}</div></div><div class="bs-act">${st}</div></li>`; };
   const useRow = it => { const ok = have >= it.cost, cp = it.cpn && cpnLeft(me, it.cpn);   // 2026-11-21 쓰는 물건 (사면 바로 효과)
-    const d = it.lg ? chip(`🎰 룰렛을 돌려 전설 ${it.lg === 'c' ? '작물' : '물고기'} 하나를 받아요`, 'up') + bbtn(`lgodds:${it.lg}`, '🎲 확률 보기') : it.pbox ? chip('🎰 룰렛을 돌려 공방 · 세공소 가공품 한 종류를 받아요', 'up') + bbtn('pbodds', '🎲 확률 보기') : it.lbox ? chip('🎰 룰렛을 돌려 전리품 한 종류를 10개 받아요', 'up') + bbtn('lbodds', '🎲 확률 보기') : it.rs ? chip(`🔄 ${RSCROLL[it.rs].d} · 대장간 → 옵션 변경에서 써요`, 'up') + chip(`가진 것 ${rsHave(it.rs)}장`) : it.k === 'pouch' ? chip(`💰 지금 받으면 ${goldTxt(progressRewardGold(me, 'pouch'))} (캐릭터 레벨 기준)`, 'up') : chip(`${it.min}분 동안 ${it.cpn === 'exp' ? '전체 경험치' : '골드'} ×1.5`, 'up') + (cp ? chip(`⏳ ${fmtLeft(Math.ceil(cp / 1000))} 남음`, 'gold') : ''); const bagN = EV_BAG[it.k] ? L[EV_BAG[it.k][0]]?.[EV_BAG[it.k][1]] || 0 : 0, d2 = EV_BAG[it.k] ? d + chip(`🎒 사면 가방 → 소모품으로${bagN ? ` · 가진 것 ${nf(bagN)}장` : ''}`) : d;
+    const d = it.lg ? chip(`🎰 룰렛을 돌려 전설 ${it.lg === 'c' ? '작물' : '물고기'} 하나를 받아요`, 'up') + bbtn(`lgodds:${it.lg}`, '🎲 확률 보기') : it.pbox ? chip('🎰 룰렛을 돌려 공방 · 세공소 가공품 한 종류를 받아요', 'up') + bbtn('pbodds', '🎲 확률 보기') : it.lbox ? chip('🎰 룰렛을 돌려 전리품 한 종류를 10개 받아요', 'up') + bbtn('lbodds', '🎲 확률 보기') : it.rs ? chip(`🔄 ${RSCROLL[it.rs].d} · 대장간 → 옵션 변경에서 써요`, 'up') + chip(`가진 것 ${rsHave(it.rs)}장`) : it.k === 'pouch' ? chip(`💰 지금 받으면 ${goldTxt(progressRewardGold(me, 'pouch'))} (캐릭터 레벨 기준)`, 'up') : chip(`${it.min}분 동안 ${it.cpn === 'exp' ? '전체 경험치' : '골드'} +50%`, 'up') + (cp ? chip(`⏳ ${fmtLeft(Math.ceil(cp / 1000))} 남음`, 'gold') : ''); const bagN = EV_BAG[it.k] ? L[EV_BAG[it.k][0]]?.[EV_BAG[it.k][1]] || 0 : 0, d2 = EV_BAG[it.k] ? d + chip(`🎒 사면 가방 → 소모품으로${bagN ? ` · 가진 것 ${nf(bagN)}장` : ''}`) : d;
     return `<li class="bs-row ev-row"><span class="bs-ri ev-ic">${it.emo ? `<b class="ev-emo">${it.emo}</b>` : `<img src="assets/img/town/${it.img}.webp?v=__BUILD__" alt="">`}</span><div><b class="t">${it.n}</b><div class="cs">${d2}</div></div><div class="bs-act">${bbtn('use:' + it.k, ok ? '사기' : `${it.cost - have}개 모자람`, `🎱 ${it.cost}`, { main: ok, dis: !ok })}</div></li>`; };
   bsOpen(b, { tag: '이벤트 코인으로 물건을 바꿔요', tabs: EV_TABS, tab,
     body: `<div class="bs-card hero"><div class="ev-have"><h4>🟡 이벤트 코인</h4>${bbtn('src', S_EVSRC.open ? '획득처 닫기' : '📍 획득처 보기')}<span class="evh-n">${fmtN(have)}<small>개</small></span></div>${S_EVSRC.open ? `<ul class="ev-src">${EV_SRC.map(([a, b2]) => `<li><b>${a}</b> · ${b2}</li>`).join('')}</ul>` : ''}</div>
@@ -27563,7 +27566,7 @@ function openTitles(tab) {
   S.ttab = tab || S.ttab || '전체';
   const own = new Set(LIFE().titles), fx = titleFx(me), tabs = ['전체', '가진 것', ...TGROUPS_V()];
   const list = TITLES_V().filter(x => (x.id !== 'chief' || own.has('chief')) && (S.ttab === '전체' || (S.ttab === '가진 것' ? own.has(x.id) : x.g === S.ttab)));
-  openModal(`<h3>🏷️ 칭호 <small class="muted">${own.size} / ${TITLES_V().length - (own.has('chief') ? 0 : 1)}</small></h3>
+  openModal(`<h3>🏷️ 칭호 <small class="muted">${own.size} / ${TITLES_V().filter(t => !t.own || own.has(t.id)).length - (own.has('chief') ? 0 : 1)}</small></h3>
     <p class="muted" style="margin:0 0 6px">칭호는 <b>갖고만 있어도</b> 효과가 있어요. 하나를 골라 달면 마을에서 이름 위에 보여요 (예: <b>「10레벨을 달성한」 김치복</b>).</p>
     <div class="points" style="background:#fff;border-color:var(--line)"><span>가진 칭호 효과 합계</span><span style="font-size:12.5px;text-align:right">${fxText(fx) || '아직 없어요'}</span></div>
     <div class="rtabs ttabs">${tabs.map(t => `<button type="button" data-t="${t}" aria-pressed="${S.ttab === t}">${t}</button>`).join('')}</div>
@@ -27670,8 +27673,8 @@ function dexSheet(b, keep) {
     const list = TITLES_V().filter(x => (x.id !== 'chief' || own.has('chief')) && (DX.tg === '전체' || (DX.tg === '가진 것' ? own.has(x.id) : x.g === DX.tg)));
     const row = x => { const has = own.has(x.id), on = me.title === x.id, p = Math.min(x.v, titleProg(me, x));
       const hide = x.stack && !has, sn = x.stack && has ? ldStack(me, x) : 0;   // 2026-11-27 전설 요리: 못 먹어 본 건 ??? · 먹은 횟수 ×N
-      return `<li class="dxrow${on ? ' cur' : ''}${has ? '' : ' lock'}"><span class="dxi">${has ? '🏷️' : '🔒'}</span><div class="dxm"><b>${x.sp ? titleHtml(x.id) : `「${hide ? '???' : esc(x.n)}」`}${sn ? ` <span class="ld-x">×${sn}</span>` : ''}</b><small>${esc(x.d)}</small><div class="cs">${hide ? chip('???', 'up') : fxChips(titleFxOf(me, x)) + (x.stack ? chip(`한 번에 ${fxText(x.fx)}`) : '')}</div>${has ? '' : thinBar(p / x.v)}</div>
-        <div class="dxa">${has ? (on ? chip('✓ 달고 있음', 'gold') : bbtn('t:' + x.id, '달기', '', { main: true })) : chip(`${fmtN(p)} / ${fmtN(x.v)}`)}</div></li>`; };
+      return `<li class="dxrow${on ? ' cur' : ''}${has ? '' : ' lock'}"><span class="dxi">${has ? '🏷️' : '🔒'}</span><div class="dxm"><b>${x.sp ? titleHtml(x.id) : `「${hide ? '???' : esc(x.n)}」`}${sn ? ` <span class="ld-x">×${sn}</span>` : ''}</b><small>${esc(x.d)}</small><div class="cs">${hide ? chip('???', 'up') : fxChips(titleFxOf(me, x)) + (x.stack ? chip(`한 번에 ${fxText(x.fx)}`) : '')}</div>${has || x.own ? '' : thinBar(p / x.v)}</div>
+        <div class="dxa">${has ? (on ? chip('✓ 달고 있음', 'gold') : bbtn('t:' + x.id, '달기', '', { main: true })) : x.own ? chip(`👑 ${esc(x.own)}`, 'gold') : chip(`${fmtN(p)} / ${fmtN(x.v)}`)}</div></li>`; };
     tag = '칭호는 갖고만 있어도 효과 · 하나를 골라 이름 위에 달아요';
     body = `<div class="bs-card hero dxhero"><h4>🏷️ 칭호<small>${own.size} / ${TITLES_V().length - (own.has('chief') ? 0 : 1)}</small></h4><div class="cs">${chip(`지금: 「${esc(titleName(me.title) || '새로 온')}」`, 'gold')}</div>${fxBox('✨ 가진 칭호 효과', fx)}</div>
       <div class="dxpills">${tabs.map(t => `<button type="button" data-x="tg:${esc(t)}" class="${DX.tg === t ? 'on' : ''}">${esc(t)}</button>`).join('')}</div><ul class="dexl">${list.map(row).join('') || '<li class="muted">해당하는 칭호가 없어요</li>'}</ul>`;
@@ -28102,18 +28105,18 @@ function monSprite(d, white, mo) {
   const wa = MON_MO[k] && ART[`mon-${k}-atk`] ? .42 : .92;   // 2026-11-23 사용자: 모션(공격·쓰러짐) 그림이 있는 몬스터는 맞거나 죽을 때 덜 하얗게 (그림이 보이게)
   if (im && mi) return sprite(`mm:${k}:${mo}${white ? ':w' : ''}:${monRk(d)}`, 150, 110, 75, 100, g => {   // 모션 그림: 기본 그림과 같은 배율, 발 자리 = MON_MO
     const S = MON_MO[k][mo], sc = MON_SZ / Math.max(im.width, im.height), w = mi.width * sc * (S[2] || 1), h = mi.height * sc * (S[3] || S[2] || 1), x = -S[0] * w, y = 2 - h;
-    if (!white) return inkImage(g, mi, x, y, w, h, 1.6);
+    const IK = MON_MO[k].ink?.[1] || 1.6; if (!white) return inkImage(g, mi, x, y, w, h, IK);
     const t = document.createElement('canvas'); t.width = mi.width; t.height = mi.height; const q = t.getContext('2d');
     q.drawImage(mi, 0, 0); q.globalCompositeOperation = 'source-atop'; q.fillStyle = `rgba(255,255,255,${wa})`; q.fillRect(0, 0, t.width, t.height);
-    inkSil(g, mi, x, y, w, h, 1.6); g.drawImage(t, x, y, w, h);
+    inkSil(g, mi, x, y, w, h, IK); g.drawImage(t, x, y, w, h);
   }, monRk(d));
   const rk = monRk(d);   // 2026-11-22 크게 그려지는 몬스터(보스)는 그만큼 높은 해상도로 (예전엔 작은 그림을 늘려서 흐렸음)
   if (im) return sprite(`mi:${k}${white ? ':w' : ''}:${rk}`, 90, 80, 45, 70, g => {   // 그림 아래 끝 = 발 (+2)
     const sc = MON_SZ / Math.max(im.width, im.height), w = im.width * sc, h = im.height * sc, x = -w / 2, y = 2 - h;
-    if (!white) return inkImage(g, im, x, y, w, h, 1.6);
+    const IK = MON_MO[k]?.ink?.[0] || 1.6; if (!white) return inkImage(g, im, x, y, w, h, IK);
     const t = document.createElement('canvas'); t.width = im.width; t.height = im.height; const q = t.getContext('2d');
     q.drawImage(im, 0, 0); q.globalCompositeOperation = 'source-atop'; q.fillStyle = `rgba(255,255,255,${wa})`; q.fillRect(0, 0, t.width, t.height);
-    inkSil(g, im, x, y, w, h, 1.6); g.drawImage(t, x, y, w, h);
+    inkSil(g, im, x, y, w, h, IK); g.drawImage(t, x, y, w, h);
   }, rk);
   const key = `m:${k}${white ? ':w' : ''}`;
   return sprite(key, 90, 80, 45, 66, g => {
@@ -28136,6 +28139,9 @@ function scareTex(c) {
   try { const s = g.getImageData(0, 0, o.width, o.height).data; for (let i = 3; i < s.length; i += 4 * 97) if (s[i] > 0) { o._ok = 1; break; } } catch { o._ok = 1; }   // 비어 있으면(그림이 아직 없으면) 다음에 다시
   SCARE.set(c, o); return o;
 }
+// 빙결: 몬스터 모양 그대로 푸른색 한 장 (그림마다 한 번만)
+const ICET = new WeakMap();
+function iceTex(c) { let o = ICET.get(c); if (o && o.width === c.width && o.height === c.height) return o; o = document.createElement('canvas'); o.width = c.width; o.height = c.height; const g = o.getContext('2d'); g.drawImage(c, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#4aa8ff'; g.fillRect(0, 0, o.width, o.height); ICET.set(c, o); return o; }
 function drawMon(m, t) {
   const d = m.d, s = d.s;
   if (m.g?.under) return;   // 두더지가 땅속에 있음 (흙더미는 drawGim2가 그림)
@@ -28148,9 +28154,10 @@ function drawMon(m, t) {
   if (m.stz > 0) ctx.translate(0, -m.stz);   // 2026-12-14 스트랭스 대지 진동에 날아가는 중
   if (m.stS || m.stR) { ctx.translate(0, -17 * s); ctx.rotate(m.stR || 0); ctx.translate(0, 17 * s); if (m.stS) ctx.scale(m.stS[0], m.stS[1]); }   // 2026-12-27 빙글 돎
   const SF = m.slm && !m.dead ? slamFlinch(m.slm.u, m.slm.dir, m.slm.s) : null; if (SF) { const b = m.boss ? .45 : 1; ctx.translate(SF.ox * b, -SF.z * b); ctx.rotate(SF.r * b); ctx.scale(1 + (SF.sx - 1) * b, 1 + (SF.sy - 1) * b); }   // 2026-12-27 내려찍기에 맞아 움찔
-  const mo = !MO ? null : m.dead ? 'dead' : (m.pose > 0 || m.g?.ph === 'warn' || m.g?.ph === 'act') ? 'atk' : null;   // 2026-11-22 모션 그림
+  const mo = !MO ? null : m.dead ? (MON_MO[d.k].dead ? 'dead' : null) : (m.pose > 0 || m.g?.ph === 'warn' || m.g?.ph === 'act') ? 'atk' : null;   // 2026-11-22 모션 그림
   const q = m.sq * m.sq, pop = m.dead && !MO ? 1 + Math.min(.35, m.deadT) * 1.4 : 1, grow = Math.min(1, .4 + m.born * 3);
-  if (m.dead && MO) { ctx.scale(s * grow, s * grow); ctx.globalAlpha = m.deadT < .9 ? 1 : Math.max(0, 1 - (m.deadT - .9) / .4); }   // 쓰러진 모습을 잠깐 보여 주고 사라짐
+  let asc = 0; const NF = m.dead && NEWFX.find(x => x[0].monGim[d.k])?.[1]; if (NF) asc = NF.ascend(ctx, m, s, grow);
+  else if (m.dead && MO) { ctx.scale(s * grow, s * grow); ctx.globalAlpha = m.deadT < .9 ? 1 : Math.max(0, 1 - (m.deadT - .9) / .4); }   // 쓰러진 모습을 잠깐 보여 주고 사라짐
   else { ctx.scale(s * (1 + q * .28) * pop * grow, s * (1 - q * .22) * (m.dead ? Math.max(.2, 1 - m.deadT * 1.6) : 1) * grow);
   if (m.dead) ctx.globalAlpha = Math.max(0, 1 - m.deadT / .35); }
   const hop = m.moving ? Math.abs(Math.sin(t * 9 + m.seed)) * 3 : Math.sin(t * 2 + m.seed) * .8;
@@ -28162,17 +28169,10 @@ function drawMon(m, t) {
   else if (me.x < m.x && !['shroom', 'golem', 'drone', 'guard', 'boss', 'lord'].includes(d.k)) ctx.scale(-1, 1);   // 나를 바라봄
   const white = m.hitT > 0 || (m.dead && m.deadT < .08);
   const sp = monSprite(d, white, mo); ctx.drawImage(sp.c, -sp.ox, -sp.oy, sp.w, sp.h);
+  if (asc > .02) { const wp = monSprite(d, true, mo); ctx.save(); ctx.globalAlpha *= asc; ctx.drawImage(wp.c, -wp.ox, -wp.oy, wp.w, wp.h); ctx.restore(); }
   if (SF?.w > .02) { const wp = monSprite(d, true, mo); ctx.save(); ctx.globalAlpha *= SF.w; ctx.drawImage(wp.c, -wp.ox, -wp.oy, wp.w, wp.h); ctx.restore(); }
   if (!m.dead && HT && (HT.curse || (m.held && (HT.sanct?.k === 'grasp' || HT.sanct?.k === 'herd')))) { ctx.save(); ctx.globalAlpha = Math.min(1, ((HT.curse ? HT.curse.age : HT.sanct.age) || 0) * 2 + .2); ctx.drawImage(scareTex(sp.c), -sp.ox, -sp.oy, sp.w, sp.h); ctx.restore(); }   // 2026-11-23 사용자: 워록 저주·손아귀에 걸리면 얼굴에 보라 그림자가 드리워 겁먹은 듯
-  if (m.frz > 0 && !m.dead) {   // 얼음에 갇힘 — 2026-11-23 사용자: 네모 상자처럼 보임 → 들쭉날쭉한 얼음 결정 모양 (몬스터마다 모양이 조금씩 다름) + 안쪽 금 · 반짝임
-    const A = Math.min(1, m.frz * 3), cx = -sp.ox + sp.w / 2, by = -sp.oy + sp.h, bw = sp.w * .46, bh = sp.h * .92, sd = (m.seed || 1) * 7.3, jag = i => .82 + .18 * Math.abs(Math.sin(sd + i * 2.1));
-    const P = [[-1, 0], [-1.05, -.35], [-.85, -.7], [-.45, -1], [0, -1.08], [.4, -.96], [.9, -.72], [1.06, -.3], [1, 0]].map(([px, py], i) => [cx + px * bw * jag(i), by + py * bh * (i === 0 || i === 8 ? 1 : jag(i + 3))]);
-    ctx.beginPath(); P.forEach(([px, py], i) => (i ? ctx.lineTo(px, py) : ctx.moveTo(px, py))); ctx.closePath();
-    const gr = ctx.createLinearGradient(0, by - bh, 0, by); gr.addColorStop(0, 'rgba(236,250,255,.62)'); gr.addColorStop(1, 'rgba(150,215,245,.42)');
-    ctx.globalAlpha = A; ctx.fillStyle = gr; ctx.fill(); ctx.strokeStyle = '#e8fbff'; ctx.lineWidth = 2; ctx.stroke();
-    ctx.globalAlpha = A * .7; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(P[3][0] + 4, P[3][1] + 6); ctx.lineTo(cx - bw * .2, by - bh * .45); ctx.lineTo(cx + bw * .1, by - bh * .2); ctx.moveTo(P[6][0] - 5, P[6][1] + 8); ctx.lineTo(cx + bw * .35, by - bh * .5); ctx.stroke();   // 안쪽 금
-    ctx.globalAlpha = 1;
-  }
+  if (m.frz > 0 && !m.dead) { ctx.save(); ctx.globalAlpha *= Math.min(1, m.frz * 4) * .36; ctx.drawImage(iceTex(sp.c), -sp.ox, -sp.oy, sp.w, sp.h); ctx.restore(); }   // 빙결 — 2026-12-28 사용자: 얼음 결정 대신 몸이 약간 푸르게만
   if (m.aggro && !white && !ART['mon-' + d.k]) { const y = BROW_Y[d.k] ?? -18; ctx.strokeStyle = INK; ctx.lineWidth = 1.8; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-9, y - 6); ctx.lineTo(-3, y - 4); ctx.moveTo(9, y - 6); ctx.lineTo(3, y - 4); ctx.stroke(); }
   ctx.restore();
 }
@@ -29812,7 +29812,7 @@ function hudEffect(kind, value) {
 function hudSingleEffect(id, buff, foods) {
   if (id === 'blessChip') return hudEffect('exp', WISH_BLESS.fx.expP);
   if (id === 'sauChip') return hudEffect('exp', SAUNA.fx.expP);
-  if (id === 'cpnExp') return hudEffect('exp', (cpnLeft(me, 'exp') > 0 ? COUPONS.exp.fx.expP : 0) + (cpnLeft(me, 'exp2') > 0 ? COUPONS.exp2.fx.expP : 0));   // 2026-12-20 2배 쿠폰도
+  if (id === 'cpnExp') return hudEffect('exp', (cpnLeft(me, 'exp') > 0 ? COUPONS.exp.fx.expP : 0) + (cpnLeft(me, 'exp2') > 0 ? COUPONS.exp2.fx.expP : 0));   // 2026-12-20 +100% 쿠폰도
   if (id === 'cpnGold') return hudEffect('gold', (cpnLeft(me, 'gold') > 0 ? COUPONS.gold.fx.goldP : 0) + (cpnLeft(me, 'gold2') > 0 ? COUPONS.gold2.fx.goldP : 0));
   if (id === 'buffChip' && buff) {
     const fx = buff.fx || BUFFS[buff.k].fx;
@@ -29835,6 +29835,7 @@ function hudEffectDetail(chip) {
     const sources = {
       blessChip: '분수의 축복', sauChip: '사우나 효과', cpnExp: COUPONS.exp.n, cpnGold: COUPONS.gold.n,
     };
+    if (chip.id === 'cpnExp' || chip.id === 'cpnGold') { const on = cpnOns(only.kind); if (on.length) return on.map(q => `<b>${esc(COUPONS[q].n)}</b>${remaining(now + cpnLeft(me, q, now))}`).join('') + (on.length > 1 ? `<span class="effect-${only.kind}">${only.label} <strong class="effect-rate">+${only.value}%</strong></span>` : ''); }   // 2026-12-28 켜진 쿠폰 이름 그대로 (예전엔 늘 1.5배 쿠폰으로 나왔음)
     const source = sources[chip.id] || (chip.id === 'foodChip' ? FOOD_BY[foods[0].id].n : BUFFS[buff.k].n);
     return `<b>${esc(source)}</b><span class="effect-${only.kind}">${only.label} <strong class="effect-rate">+${only.value}%</strong></span>${time ? remaining(time.end) : ''}`;
   }
@@ -29912,7 +29913,7 @@ function syncHudChips() {
     jobChip: [me.jobEnd, JOB.sec * 1000], liveChip: [fakeLiveEnd, (FAKE_LIVE.h1 - FAKE_LIVE.h0) * 3600000, serverNow],
     buffChip: [buff?.until, WISH_BUFF_MIN * 60000], blessChip: [life.wbl, WISH_BLESS.min * 60000],
     sauChip: [life.sauB, SAUNA.buffSec * 1000], mdChip: [life.mdB, MINDAE.min * 60000],
-    cpnExp: [life.cpn?.exp, hudCouponDuration.exp], cpnGold: [life.cpn?.gold, hudCouponDuration.gold],
+    ...Object.fromEntries([['cpnExp', 'exp'], ['cpnGold', 'gold']].map(([id, k]) => { const q = cpnOns(k)[0] || k; return [id, [life.cpn?.[q], hudCouponDuration[q] || 3600000]]; })),   /* +100% 쿠폰은 1시간 */
     foodChip: [firstFood?.until, foodMin(FOOD_BY[firstFood?.id]) * 60000],
     raidChip: [RAIDQ.open, RAID.recruit, serverNow],
     jkChip: [fight ? JKQ.end : JKQ.start, fight ? JACK.fight : JACK.recruit, serverNow],
@@ -29956,7 +29957,7 @@ function syncHudChips() {
     }
     const effect = chip.hidden ? null : hudSingleEffect(chip.id, buff, foods);
     const face = effect ? effect.value + '%' : icon;
-    if (chip.dataset.mobileIcon !== face) chip.dataset.mobileIcon = face;
+    if (chip.dataset.mobileIcon !== face) chip.dataset.mobileIcon = face; chip.classList.toggle('w3', !!effect && face.length > 3);
     if (effect) { if (chip.dataset.mobileEffect !== effect.kind) chip.dataset.mobileEffect = effect.kind; }
     else if (chip.dataset.mobileEffect) delete chip.dataset.mobileEffect;
     if (chip.hidden) continue;
@@ -30021,7 +30022,7 @@ setInterval(() => { if (!$('#app').hidden) { syncHudChips(); buffFoldSync(); gam
 // ───── 🎄 크리스마스 이벤트 (2026-12-24 사용자): 접속 선물 창 · 매시간 선물 상자 · 가방에서 펫 선택권/뽑기권 쓰기. 규칙은 game-xmas.js
 const CSI = new Set(['gdg-ticket', 'ldg-ticket', 'gus', 'item-pet_gt', 'ic-pet_st', 'tw-rtk', 'tw-ticket', 'bingocoin', 'shard', 'rs1', 'rs2', 'rs3', 'ev-cexp', 'ev-cgold', 'ev-cexp2', 'ev-cgold2', 'ev-lbox', 'ev-pbox', 'ev-lgfish', 'ev-lgcrop', 'snt-hat']);   // 2026-12-24 소모품 그림: 선 두께를 맞춘 cs-<이름>.webp (scripts/img-export/bag-icons.py)
 function csSrc(n) { return `assets/img/town/${CSI.has(n) ? 'cs-' : ''}${n}.webp?v=__BUILD__`; }
-const XG_N = { santa: ['snt-hat', '산타 세트 중 없는 부위 하나'], bgc: ['bingocoin', '이벤트 코인'], gdg: ['gdg-ticket', '황금 던전 티켓'], ldg: ['ldg-ticket', '전리품 던전 티켓'], rs2: ['rs2', '평범한 옵션 변경권'], rs3: ['rs3', '화려한 옵션 변경권'], shard: ['shard', '장비 파편'], gus: ['gus', '등급 업 주문서'], x2e: ['ev-cexp2', '경험치 2배 쿠폰 (1시간)'], x2g: ['ev-cgold2', '골드 2배 쿠폰 (1시간)'], 'g:adv': ['item-ruby', '고급 자원 13종 중 하나'], 'g:pet': ['item-pet_shampoo', '펫 용품 3종 중 하나'], pgt: ['item-pet_gt', '펫 외형 뽑기권'], pst: ['ic-pet_st', '펫 외형 선택권'] };
+const XG_N = { santa: ['snt-hat', '산타 세트 중 없는 부위 하나'], bgc: ['bingocoin', '이벤트 코인'], gdg: ['gdg-ticket', '황금 던전 티켓'], ldg: ['ldg-ticket', '전리품 던전 티켓'], rs2: ['rs2', '평범한 옵션 변경권'], rs3: ['rs3', '화려한 옵션 변경권'], shard: ['shard', '장비 파편'], gus: ['gus', '등급 업 주문서'], x2e: ['ev-cexp2', '경험치 +100% 쿠폰 (1시간)'], x2g: ['ev-cgold2', '골드 +100% 쿠폰 (1시간)'], 'g:adv': ['item-ruby', '고급 자원 13종 중 하나'], 'g:pet': ['item-pet_shampoo', '펫 용품 3종 중 하나'], pgt: ['item-pet_gt', '펫 외형 뽑기권'], pst: ['ic-pet_st', '펫 외형 선택권'] };
 const xgInfo = k => { const t = XG_N[k] || (k.startsWith('tk:') ? MAZE_TK[k.slice(3)] : null); return t ? [`<img class="mt-ic" src="${csSrc(t[0])}" alt="">`, t[1]] : [crIcon(k, 'mt-ic'), crName(k)]; };
 const xgPet = k => { const L = LIFE() || {}; return (L.pet?.[k] | 0) + (L.petG?.[k] | 0) + (k === 'gt' ? L.mat?.pet_gt | 0 : 0); };
 function xgGiftHtml() { const G = XMAS.gift; return `<div class="xg-gifts">${[['pst', G.st], ['pgt', G.gt], ['tk:lgfish', G.lgfish], ['tk:lgcrop', G.lgcrop], ['bgc', G.coin]].map(([k, n]) => { const [im, nm] = xgInfo(k); return `<div>${im}<span>${nm}</span><b>×${n}</b></div>`; }).join('')}</div>`; }
@@ -30150,7 +30151,7 @@ const EV_TIMED = () => [
         <div class="xg-tt"><b>🏷️ 특별 칭호</b><div><span>${titleHtml('xmday')}<small>25일에 접속하면 받아요 · ${GRX.fxText(TITLES.find(t => t.id === 'xmday').fx)}</small></span><em>${LIFE()?.cnt?.xmDay ? '✅ 달성' : '12월 25일'}</em></div></div>
         <div class="xg-tt"><b>🏷️ 한정 칭호</b>${TITLES.filter(t => t.k === 'xmBox').map(t => { const n = Math.min(t.v, LIFE()?.cnt?.xmBox | 0); return `<div><span>「${t.n}」<small>${GRX.fxText(t.fx)}</small></span><em>${n >= t.v ? '✅ 달성' : `${n} / ${t.v}개`}</em></div>`; }).join('')}</div>
         <details class="xg-odds"><summary>🎲 선물 상자 확률 보기</summary>${(XD => Object.entries(XM_GRADE).filter(([g]) => XD.some(x => x[1] === g)).map(([g, [n, c]]) => { const G = XD.filter(x => x[1] === g); return `<h5 style="color:${c}">${n} ${+G.reduce((a, x) => a + x[0], 0).toFixed(1)}%</h5><ul>${G.map(x => { const [im, nm] = xgInfo(x[2]); const GP = XM_GROUP[x[2].slice(2)]; return `<li>${im}<span>${nm}${x[2] === 'g:adv' || x[2] === 'santa' ? '' : ` ×${nf(x[3])}${x[4] > x[3] ? `~${nf(x[4])}` : ''}`}${x[2] === 'santa' ? `<small>나온 부위는 다시 안 나와요 · 6부위를 다 모으면 다른 선물만 나와요</small>` : ''}${x[2].startsWith('g:') ? `<small>${Object.entries(GP).map(([id, n]) => crName(id) + (x[2] === 'g:adv' ? ` ${n}` : '')).join(' · ')}</small>` : ''}</span><b>${+x[0].toFixed(2)}%</b></li>`; }).join('')}</ul>`; }).join(''))(xmGiftOdds(XM_SANTA.every(x => me.hats?.includes(x[0]))))}</details></div>`,
-    notes: ['이벤트 기간에는 경험치 · 골드 1.5배 · 2배 쿠폰을 쓸 수 없어요 (28일부터 사용)', '제작 시간은 이벤트 중에 새로 넣은 주문부터 절반이에요', '레이드 · 미니 게임은 시작한 시각이 기간 안이면 2배예요', '선물은 가방 → 소모품 · 제작 재료 · 요리 재료에 들어가요'] },
+    notes: ['이벤트 기간에는 경험치 · 골드 +50% · +100% 쿠폰을 쓸 수 없어요 (28일부터 사용)', '제작 시간은 이벤트 중에 새로 넣은 주문부터 절반이에요', '레이드 · 미니 게임은 시작한 시각이 기간 안이면 2배예요', '선물은 가방 → 소모품 · 제작 재료 · 요리 재료에 들어가요'] },
   GA_BONUS.ms && { id: 'gabonus', i: '🙇', n: '채집 구역 이용 시간 +' + Math.round(GA_BONUS.ms / 3600e3) + '시간', from: GA_BONUS.from, to: GA_BONUS.to,
     d: '창을 내리거나 화면 보호기일 때 채집 구역 자동 진행이 거의 멈추던 문제에 대한 사과 보상이에요. 불편을 드려 죄송합니다.',
     rows: [['🌲 모든 채집 구역 하루 이용 시간', `+${Math.round(GA_BONUS.ms / 3600e3)}시간`]],

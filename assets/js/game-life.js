@@ -8,6 +8,7 @@
 // - 예전 기록으로 한 번 쳐 줌 (lifeMigrate): 낚은 수 × 5 · 수확 × 8 · 벤 나무 × 2 · 캔 바위 × 3, 분야마다 Lv.50 누적 경험치까지
 // 저장: c.life.lx = { v, s: 레벨 합계(랭킹용), t: 경험치 합계, xp: {fish, wood, mine, farm}, tk: {…} 남은 토큰 ×1000, at: {…} 토큰을 마지막으로 채운 시각, r: {…} 보너스 소수 나머지 ×1000, m: 소급 기록 }
 import { LIFE_DATA } from './game-life-data.js';
+import { SKY } from './game-sky.js'; import { SEA } from './game-sea.js';
 import { gmFx } from './game-legend.js';   // 2026-12-01 미식 스펙 생활 능력치
 import { XMAS } from './game-xmas.js';
 import { CROP_ING } from './game-crop.js';
@@ -69,7 +70,7 @@ export function lifeXpParts(c, now = Date.now(), k) {   // k: 분야 (fish · wo
   const r2 = v => Math.round((+v || 0) * 100) / 100, ak = LX_AK[k], b = c.life?.buff;
   const F = lskFx(c), A = accFx(c), FU = furnFxC(c), FD = foodFx(c, now), D = ak ? dexFx(c) : {};
   const perm = { lsk: r2((k ? F[k] || 0 : 0) + F.all), acc: r2((A.lxAll || 0) + (ak ? A[ak] || 0 : 0)), furn: r2((FU.lxAll || 0) + (ak ? FU[ak] || 0 : 0)), gm: r2(gmFx(c).lxAll), title: r2((titleFx(c).lxAll || 0) + (titleFx(c).xpAll || 0)),   /* 전체 경험치 칭호도 생활에 */ dex: r2(ak ? D[ak] : 0), pet: r2((petFx(c, now).lxAll || 0) + (petOwnFx(c).lxAll || 0) + (petOwnFx(c).xpAll || 0)) };   /* 2026-12-13 펫 외형 보유 효과 (생활 경험치 · 전체 경험치)도 */
-  const timed = { buff: r2(b && b.until > now && BUFFS[b.k] ? +(b.fx || BUFFS[b.k].fx)?.expP : 0), bless: r2(c.life?.wbl > now ? WISH_BLESS.fx.expP : 0), cpn: r2(cpnLeft(c, 'exp', now) > 0 ? COUPONS.exp.fx.expP : 0), food: r2((FD.lxAll || 0) + (ak ? FD[ak] || 0 : 0)), live: r2(c.gfx?.lxAll) };   // 2026-12-04 방송 보너스(마을 효과)도 생활 경험치에
+  const timed = { buff: r2(b && b.until > now && BUFFS[b.k] ? +(b.fx || BUFFS[b.k].fx)?.expP : 0), bless: r2(c.life?.wbl > now ? WISH_BLESS.fx.expP : 0), cpn: r2(['exp', 'exp2'].reduce((a, q) => a + (cpnLeft(c, q, now) > 0 ? COUPONS[q].fx.expP : 0), 0))   /* 2026-12-28 +100% 쿠폰이 생활에 빠져 있던 것 */, food: r2((FD.lxAll || 0) + (ak ? FD[ak] || 0 : 0)), live: r2(c.gfx?.lxAll) };   // 2026-12-04 방송 보너스(마을 효과)도 생활 경험치에
   let P = Object.values(perm).reduce((a, v) => a + v, 0), T = Object.values(timed).reduce((a, v) => a + v, 0);
   const neu = P + timed.food, cap = Math.min(LIFE_BONUS_NEW_CAP, neu);   // 새 생활 보너스(요리 포함) 합계 상한 — 2026-12-02 사용자: 상한 없앰 (Infinity)
   if (cap < neu) { const q = cap / neu; P *= q; T = T - timed.food + timed.food * q; }
@@ -173,6 +174,7 @@ export const ECON_OF = { copper: 't1', iron: 't1', sap: 't1', resin: 't1', fine_
   boss_plain: 't2', boss_forest: 't2', boss_canyon: 't3', boss_factory: 't3', boss_mine: 't4', boss_swamp: 't4', boss_volcano: 't5', boss_snow: 't5', boss_clock: 't5', boss_library: 't5' };
 // 시간당 기대 획득량 (보고서 · CSV용): 벌목 600회 · 채광 475회/시간 (15_gather_ev), 사냥 전리품 16개 · 보스 3개/시간 상한 (05_drops), 진주 · 섬유는 낚시 130번 · 수확 108번
 export const ECON_RATE = { copper: 128, iron: 80, sap: 67, fine_wood: 57, resin: 26, quartz: 13.3, silver: 12.1, pearl: 3.9, fiber: 5.4, gold_ore: 4.8, magic_wood: 4.1, amber: 2.3, amethyst: 1.33, mithril: 1.05, ruby: .67, sapphire: .67, emerald: .67, gold_wood: .6, diamond: .3 };
+for (const X of [SKY, SEA]) if (X) Object.assign(ECON_OF, X.tiers);
 for (const m of LIFE_DATA.materials) { m.v0 = m.v; const t = ECON_V2 && ECON_TIER[ECON_OF[m.id]]; if (t) m.v = m.v0 * t[0]; }
 // 식재료 (phase 3): 일반 · 고급 생선살 · 채소 · 과일 · 곡물. 요리 10종도 재료 가방(life.mat)의 스택 아이템으로 (경매장 거래 가능)
 export const LIFE6 = { cook: true };
@@ -197,8 +199,8 @@ export const MAT_KIND_CAP = [[0, 100], [50, 150], [150, 200]];   // 통합 생�
 export const matKindCap = c => MAT_KIND_CAP.reduce((a, [lv, n]) => (lifeSum(c) >= lv ? n : a), 100);
 // ── 2026-12-24 사용자: 가방 소모품 쿠폰 · 뽑기권도 경매장 · 길드에서 거래. 저장 칸은 그대로(life.twi · mzt · pet.st) 두고 재료처럼 세고(tkQty) 더하고 빼기(tkAdd)만 이어 줌
 //    v = 참고용 기준 가치. 펫 외형 선택권은 펫샵을 열 때 받는 첫 장(아직 펫이 없으면)은 못 팜. 탑 선택권 · 칭호 선택권은 거래 안 됨
-export const TICKETS = Object.fromEntries([['tk_x2e', '경험치 2배 쿠폰 (1시간)', 'ev-cexp2', 2e6, 'twi', 'x2e'], ['tk_x2g', '골드 2배 쿠폰 (1시간)', 'ev-cgold2', 2e6, 'twi', 'x2g'],
-  ['tk_c1e', '경험치 1.5배 쿠폰 (30분)', 'ev-cexp', 5e5, 'twi', 'c1e'], ['tk_c1g', '골드 1.5배 쿠폰 (30분)', 'ev-cgold', 5e5, 'twi', 'c1g'],
+export const TICKETS = Object.fromEntries([['tk_x2e', '경험치 +100% 쿠폰 (1시간)', 'ev-cexp2', 2e6, 'twi', 'x2e'], ['tk_x2g', '골드 +100% 쿠폰 (1시간)', 'ev-cgold2', 2e6, 'twi', 'x2g'],
+  ['tk_c1e', '경험치 +50% 쿠폰 (30분)', 'ev-cexp', 5e5, 'twi', 'c1e'], ['tk_c1g', '골드 +50% 쿠폰 (30분)', 'ev-cgold', 5e5, 'twi', 'c1g'],
   ['tk_lbox', '랜덤 전리품 상자 뽑기권', 'ev-lbox', 5e5, 'mzt', 'lbox'], ['tk_pbox', '랜덤 가공품 상자 뽑기권', 'ev-pbox', 5e5, 'mzt', 'pbox'], ['tk_lgfish', '랜덤 전설 물고기 뽑기권', 'ev-lgfish', 4e6, 'mzt', 'lgfish'], ['tk_lgcrop', '랜덤 전설 작물 뽑기권', 'ev-lgcrop', 4e6, 'mzt', 'lgcrop'],
   ['tk_pst', '펫 외형 선택권', 'ic-pet_st', 15e6, 'pet', 'st']].map(([id, n, img, v, box, k]) => [id, { id, n, img, v, box, k }]));
 for (const t of Object.values(TICKETS)) MAT_BY[t.id] = { id: t.id, n: t.n, type: '소모품', v: t.v, v0: t.v, phase: 3, img: `cs-${t.img}.webp`, tk: 1 };

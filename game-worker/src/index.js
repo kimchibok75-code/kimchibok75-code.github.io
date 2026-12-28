@@ -1,5 +1,6 @@
 // 치복 온라인 서버 (Cloudflare Worker + D1) — 1단계: 계정 · 로그인 · 저장 / 2단계: 사냥 · 상점 · 강화
 // 계산과 검사는 전부 서버가 함. 화면이 보낸 숫자는 믿지 않음.
+import './sky-flag.js';   // 2026-12-28 꼭 맨 처음 (공개 전 사냥터는 테스트 서버에서만)
 import { GUILD_NPC, npcWeek } from '../../assets/js/game-guild.js';   // 2026-12-16 길드 납품소
 import { gmFx } from '../../assets/js/game-legend.js';   // 2026-12-01 미식 스펙 작물 성장 속도
 import { EV_BAG, EV_LG_TOP, PET, PET_BY, PET_AB, PET_ITEM, PET_NAME_MAX, petLooksFix, petAbLeft, petOk, petGiftMerge, petNew, petFix, petTick, petFull, petBond, petLv, cropW, ACCS, accCost, HAIR_SHOP, hairCost, hairOk, skinCost, skinTabOf, cafeMul, INCENSE, SAVER, saverLife, jobGuests, CAFE, cafeLv, cafeGain, GUIDE_Q, GUIDE_MARKS, guideQ, guideProg, guideInit, guideNext, npcExp as guideExp, TAG_COLORS, auraOk, RODS, BAITS, KINGS, kingNext, kingNeed, kingGoal, kingReady, hasBadge, fkItem, OWNER_NICK, jobTips, nickChecks, pwChecks, allOk, newCharacter, derive, makeItem, FACES, BODIES, HAIRS, hairId, HAIR_COLORS, EYES, MW, MH, T, STATS, SLOTS, CLASSES, HATS, EYE_SKINS, SUITS, WSKINS, wskKey, POTS, FIELDS, ENH_COST, ENH_MAX, HUNT, spentPoints, itemName, enhRate, JOB, FISHING, rollFish, fishHit, isBigFish,
@@ -43,7 +44,7 @@ export { Jack };
 import { Heist } from './heist.js';   // 2026-11-26 💰 분수 도둑 사건
 export { Heist };
 import { CLAUDE_OPEN, claudeOn, claudeSet } from './claude-npc.js';   // 2026-11-25
-import { raidDerive, raidExpPure, raidGold, raidRankMul, RAID as RAID_R, setJobSale, jobSaleOn, WOLF_PET, SKIN_PRESET, JOB_OPEN, JOBS, JOB_REQ, JOB_SK, jobCost, jobPickCost, jobHad, jobOf, jobOfCls, jobKills, jobSkHas, jobSkReq, jobFix, kwNeedAsk, kwSplit, CLASSES as KW_CLS, gdgDerive } from '../../assets/js/game-rules.js';   // 2026-11-23 전직 · 황금 던전 버프 빼기
+import { UQ_ON, raidDerive, raidExpPure, raidGold, raidRankMul, RAID as RAID_R, setJobSale, jobSaleOn, WOLF_PET, SKIN_PRESET, JOB_OPEN, JOBS, JOB_REQ, JOB_SK, jobCost, jobPickCost, jobHad, jobOf, jobOfCls, jobKills, jobSkHas, jobSkReq, jobFix, kwNeedAsk, kwSplit, CLASSES as KW_CLS, gdgDerive } from '../../assets/js/game-rules.js';   // 2026-11-23 전직 · 황금 던전 버프 빼기
 import { bingoAutoAt, nrCoins, NR, pubCoin, MINI_PUB, RPS, rpsKo } from '../../assets/js/game-rules.js';
 import { MW_PARTS, MW_KEY, MW_SKIN, mwLines, mwTier, mwRoll } from '../../assets/js/game-rules.js';   // 2026-12-04 거울 마녀 스킨   // 2026-12-02 빙고 레이스 자동
 import { fishGear, farmGear, gTier, GEAR_LV, repriceLife } from '../../assets/js/game-rules.js';   // 2026-11-29 생활 수입 개편
@@ -711,6 +712,7 @@ async function heistApi(p, m, req, env, user) {
   const j = await res.json().catch(() => ({})); if (!res.ok) fail(400, j.error || '처리하지 못했어요'); return json(j);
 }
 // 2026-11-21 광장 전광판 슬라이드: 가장 최근에 전설 물고기·작물을 얻은 사람 1명씩 (settings 표 lg_fish · lg_crop). 테스트·zz 계정은 안 적음
+const UQ_OWN = !UQ_ON ? {} : { 42: 'uq200', 31: 'uq700' };   // 👑 유일 칭호 주인: 민대21 = 사냥 200레벨 최초(life.lv200) · 민들래 = 생활 700레벨 최초(life.lx.t100)
 let LEGEND = { at: 0, v: null };
 async function legends(env) {
   if (LEGEND.v && Date.now() - LEGEND.at < 30e3) return LEGEND.v;
@@ -777,6 +779,7 @@ async function play(env, user, fn, pu, hk, timing, ctx) {   // hk: 사냥 중 �
     if (!c.life.wornBack) { c.life.wornBack = 1; res.tx = [...(res.tx || []), env.DB.prepare("UPDATE mk_items SET state = 'bag' WHERE owner = ? AND state = 'worn'").bind(user.id)]; }   // 2026-12-09 사용자: 기간이 끝난 장신구는 이제 안 없어짐 (옵션만 꺼짐) → 예전에 낡아 없어진 것도 가방으로 한 번 돌려줌   // 2026-11-26 사용 기간이 끝난 장신구 = 낡아서 없어짐 (10분에 한 번 · 장착 중이 끝났으면 바로)
     { const hr = houseReset(c, at); if (hr) { out.houseReset = hr; c._noEarn = 1; res.tx = [...(res.tx || []), env.DB.prepare('UPDATE houses SET lv = 0 WHERE user_id = ?').bind(user.id)]; houseRoomReset(user.id); } }   // 2026-12-01 사용자: 본 서버 반영 때 집 단계 1단계로 (재화 환불 · 자리 그대로, 한 번)
     { const rf = await furnRefit(c, env, user); if (rf.length) { res.tx = [...(res.tx || []), ...rf.flatMap(q => [q, env.DB.prepare('INSERT INTO mk_g_item (x) SELECT 1 WHERE changes() = 0')])]; out.furnOut = rf.length; houseRoomReset(user.id); } }   /* 2026-11-25 가구 크기가 바뀌어(침대 1×2 · 테이블 2×1) 예전 배치가 안 맞으면 그 가구만 보관함으로 (지우지 않음, 같은 batch) */
+    { const q = UQ_OWN[user.id]; if (q && !c.life.cnt?.[q]) (c.life.cnt ||= {})[q] = 1; }   // 👑 2026-12-28 유일 칭호 (최초의 패왕 · 전설의 명장)
     if (xmDayOn(at) && !c.life.cnt?.xmDay) (c.life.cnt ||= {}).xmDay = 1;   // 🎄 25일 당일 접속 → 특별 칭호 xmday
     if (xmasOn(at) && c.life.xmG?.id !== XMAS.id) {   // 🎄 크리스마스 접속 선물 (기간 안에 한 번)
       const G = XMAS.gift, L = c.life, t = L.mzt = { ...(L.mzt || {}) }; L.xmG = { id: XMAS.id, at };
@@ -1834,7 +1837,7 @@ const GAME = {
       if (rew.gdg) { const g = L.gdg ||= {}; g.n = (g.n || 0) + rew.gdg; }
       if (rew.gus) L.gus = (L.gus || 0) + rew.gus;
       if (rew.bgc) L.bgc = (L.bgc || 0) + rew.bgc;
-      for (const k of Object.keys(TOWER_ITEMS)) if (rew[k]) { const I = L.twi ||= {}; I[k] = (I[k] || 0) + rew[k]; }   // 2026-12-20 2배 쿠폰 · 고급 자원 선택권 (가방 소모품)
+      for (const k of Object.keys(TOWER_ITEMS)) if (rew[k]) { const I = L.twi ||= {}; I[k] = (I[k] || 0) + rew[k]; }   // 2026-12-20 +100% 쿠폰 · 고급 자원 선택권 (가방 소모품)
       if (rew.tk) {   // 탑 칭호를 다 가졌으면 선택권 대신 장비 파편
         if (!towerTkList(L.titles).length && !(L.twTk > 0)) { delete rew.tk; rew.shard = (rew.shard || 0) + TOWER_TK_SHARD; L.shard = (L.shard || 0) + TOWER_TK_SHARD; rew.tkShard = 1; }
         else L.twTk = (L.twTk || 0) + rew.tk;

@@ -2,6 +2,7 @@
 // sfx('coin') → 효과음, bgm('town' | 'hunt' | 'raid' | null) → 배경 음악
 // 설정은 이 기기에만 저장 (localStorage cbt-snd = { sfx, bgm, mute })
 
+import { SKY } from './game-sky.js'; import { SEA } from './game-sea.js';
 let A = null, master = null, sfxBus = null, bgmBus = null, noiseBuf = null;
 const live = new Map(); let total = 0;   // 동시에 나는 소리 수 (너무 많이 겹치지 않게)
 // mix (2026-11-22 건의: 휴대폰에서 게임을 켜면 유튜브 창 모드가 멈춤): 켜면 배경 음악 파일을 <audio>가 아니라 Web Audio 버퍼로 틀어서
@@ -83,7 +84,8 @@ const SMP = {}, SMV = { qup: .45, qhit: .32, qpop: .3, qdrop: .3, jump: .36, swi
   mohf: .32, mohr: .32, mohm: .3, mohg: .32, mohp: .3, mohi: .32, mocrit: .34, mokf: .42, mokr: .42, mokm: .4, mokg: .42, mokp: .4, moki: .42, moboss: .7, mobossk: .7, mohurt: .32, mowarn: .4, moact: .34, mojump: .38, moboom: .5, mospit: .36, mosonic: .34, moflame: .45, mogear: .42, moice: .42, moquake: .5, mowind: .45, mogears: .5 },   /* mo… = 몬스터 (2026-12-27 사용자: 뿅뿅 전자음 → 진짜 타격음, ChibokSound/mon/mix.py). h 맞음 · k 쓰러짐 + 재질 f 살 r 돌 m 쇠 g 끈적 p 종이 i 얼음 */
     /* rp… = 래피드슈터 전직 스킬 (2026-12-27, ChibokSound/rp/mix.py) */
   SMO = { ...Object.fromEntries(['mohf', 'mohr', 'mohm', 'mohg', 'mohp', 'mohi', 'mocrit', 'mokf', 'mokr', 'mokm', 'mokg', 'mokp', 'moki', 'mohurt', 'moact', 'mospit'].map(k => [k, 'hit0'])), moboss: 'roar0', mobossk: 'boom', moboom: 'boom', moquake: 'boom', moflame: 'fire', qup: 'warp', qhit: 'boom', qpop: 'hit', qdrop: 'hit', jump: 'warp', land: 'boom', throw: 'crit', thit: 'boom', catch: 'hit', rpshot: 'arrow', rpgust: 'warp', rpvol: 'arrow', rphit: 'hit', rpburst: 'boom', rprapid: 'jVolley', rplast: 'boom' };
-const SGRP = k => (k.startsWith('rp') ? 'rp' : k.startsWith('mo') ? 'mo' : 'st'), SMF = k => (SGRP(k) === 'st' ? 'st-' + k : SGRP(k) + '-' + k.slice(2));
+for (const X of [SKY, SEA]) if (X) Object.assign(SMV, X.snd);
+const SGRP = k => (k.startsWith('rp') ? 'rp' : k.startsWith('mo') ? 'mo' : SKY && k in SKY.snd ? 'sky' : SEA && k in SEA.snd ? 'sea' : 'st'), SMF = k => (SGRP(k) === 'st' ? 'st-' + k : SGRP(k) + '-' + k.slice(SGRP(k).length));
 export function sfxWarm(w = 'st') {   // w: 'st' 스트랭스 · 'rp' 래피드슈터 · 'mo' 몬스터 (모두)
   if (!A || SND.sfx <= 0) return; const v = new URL(import.meta.url).search;
   for (const k in SMV) if (!SMP[k] && SGRP(k) === w) { SMP[k] = 1; fetch(`assets/audio/sfx/${SMF(k)}.mp3${v}`).then(r => (r.ok ? r.arrayBuffer() : Promise.reject())).then(b => new Promise((ok, no) => { const p = A.decodeAudioData(b, ok, no); if (p && p.then) p.then(ok, no); })).then(b => { SMP[k] = b; }).catch(() => { SMP[k] = 0; }); }
@@ -98,7 +100,8 @@ const FX = {
   rpShot: (r, v) => smp('rpshot', r, v), rpOpen: (r, v) => smp('rpopen', 1, v), rpGust: (r, v) => smp('rpgust', r, v), rpFade: (r, v) => smp('rpfade', 1, v),   // 윈드 가디스
   rpStorm: (r, v) => smp('rpstorm', r, v), rpVol: (r, v) => smp('rpvol', r, v), rpHit: (r, v) => smp('rphit', r, v), rpSuck: (r, v) => smp('rpsuck', 1, v), rpBurst: (r, v) => smp('rpburst', r, v),   // 애로우 템페스트
   rpCharge: (r, v) => smp('rpcharge', r, v), rpRapid: (r, v) => smp('rprapid', 1, v), rpLast: (r, v) => smp('rplast', r, v),   // 리미트 브레이크
-  moHit: (r, k) => smp('moh' + (k || 'f'), r), moKill: (r, k) => smp('mok' + (k || 'f'), r), moBossK: r => smp('mobossk', r), moWarn: r => smp('mowarn', r), moAct: r => smp('moact', r), moJump: r => smp('mojump', r), moBoom: r => smp('moboom', r), moSpit: r => smp('mospit', r), moSonic: r => smp('mosonic', r), moFlame: r => smp('moflame', r), moGear: r => smp('mogear', r), moIce: r => smp('moice', r), moQuake: r => smp('moquake', r), moWind: r => smp('mowind', r), moGears: r => smp('mogears', r),   // 몬스터
+  moHit: (r, k) => smp(k === 'c' ? 'skyhc' : 'moh' + (k || 'f'), r), moKill: (r, k) => smp(k === 'c' ? 'skykc' : 'mok' + (k || 'f'), r), moBossK: r => smp('mobossk', r), moWarn: r => smp('mowarn', r), moAct: r => smp('moact', r), moJump: r => smp('mojump', r), moBoom: r => smp('moboom', r), moSpit: r => smp('mospit', r), moSonic: r => smp('mosonic', r), moFlame: r => smp('moflame', r), moGear: r => smp('mogear', r), moIce: r => smp('moice', r), moQuake: r => smp('moquake', r), moWind: r => smp('mowind', r), moGears: r => smp('mogears', r),   // 몬스터
+  ...Object.fromEntries([SKY, SEA].filter(Boolean).flatMap(X => Object.keys(X.snd).map(k => [k.slice(0, 3) + k[3].toUpperCase() + k.slice(4), (r, v) => smp(k, r, v)]))),
   stThrow: (r, v) => smp('throw', r, v), stThit: (r, v) => smp('thit', r, v), stCatch: (r, v) => smp('catch', 1, v),   // 지팡이 투척
   click: r => tone({ type: 'triangle', f: 720 * r, f2: 540 * r, t: .05, v: .16 }),
   open: r => { tone({ f: 520 * r, t: .07, v: .14 }); tone({ f: 780 * r, t: .1, v: .14, at: .05 }); },
@@ -273,6 +276,7 @@ const SONGS = {
   'maze-xmas': { mys: 1, xmas: 1, bpm: 108, root: 60, prog: [[0, 4, 7], [5, 9, 12], [-3, 0, 4], [7, 11, 14]], scale: [0, 2, 4, 5, 7, 9, 11, 12], lead: 'triangle', rest: .4, seed: 91 },
   raid: { bpm: 136, root: 50, prog: [[0, 3, 7], [1, 5, 8], [0, 3, 7], [-2, 2, 5]], scale: [0, 1, 3, 5, 7, 8, 12, 13], lead: 'sawtooth', rest: .25, bass: 'sawtooth', pad: .025, seed: 11, drum: 2 },
 };
+for (const X of [SKY, SEA]) if (X) SONGS['hunt-' + X.field.id] = X.song;
 const M = { mode: null, want: null, timer: null, next: 0, step: 0 };
 const rnd = s => () => ((s = (s * 16807) % 2147483647) / 2147483647);
 function noteAt(song, bar, i) {   // 정해진 규칙으로 멜로디를 만듦 (같은 노래는 늘 같게)
@@ -322,7 +326,9 @@ const FILES = { town: { src: 'assets/audio/town.mp3', v: .75 },
   'raid-rdragon': { src: 'assets/audio/raid-rdragon.mp3', v: .75 }, 'raid-ogre': { src: 'assets/audio/raid-ogre.mp3', v: .75 },
   // 2026-12-04 사냥터 2곳 · 레이드 2종 (원본: 텍스쳐 템플릿/브금/)
   'hunt-clock': { src: 'assets/audio/hunt-clock.mp3', v: .75 }, 'hunt-library': { src: 'assets/audio/hunt-library.mp3', v: .75 },
-  'raid-lich': { src: 'assets/audio/raid-lich.mp3', v: .75 }, 'raid-mirror': { src: 'assets/audio/raid-mirror.mp3', v: .75 } };
+  'raid-lich': { src: 'assets/audio/raid-lich.mp3', v: .75 }, 'raid-mirror': { src: 'assets/audio/raid-mirror.mp3', v: .75 },
+  // 2026-12-28 사용자 곡 (치복타운2): 빙고 레이스 · 넘버 러시 · 역전! 가위바위보 · 점프 레이스
+  mini: { src: 'assets/audio/mini.mp3', v: .75 } };
 const FA = {};
 function fileOf(mode) {
   const f = FILES[mode]; if (!f || !A) return null;

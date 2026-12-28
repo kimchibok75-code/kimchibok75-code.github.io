@@ -1,3 +1,4 @@
+import { SKY as SKYF } from './game-sky.js'; import { SEA } from './game-sea.js';
 // 치복 온라인 아이콘 — 이모지 대신 직접 그린 그림 (게임과 같은 그림 방식: 바깥 테두리만 두꺼운 검은 선 + 색 면)
 // 화면(DOM)의 이모지는 iconize()가 자동으로 그림으로 바꾸고, 캔버스는 drawIco · fillTextIco로 그림
 const INK = '#22262e';
@@ -234,6 +235,7 @@ export const EMOJI = {
   '⚜️': 'sanct', '⚜': 'sanct', '🔆': 'judge', '🖐️': 'grasp', '🖐': 'grasp', '⛓️': 'curse', '⛓': 'curse', '🪃': 'herd', '🦊': 'gust', '🔱': 'upsword', '🎇': 'upbow', '🎆': 'upstaff', '🌍': 'stquake', '🏏': 'stsmash', '🎳': 'stthrow', '🥌': 'strock', '🏉': 'stguard', '🏐': 'stpunch', '🏓': 'strapid', '🎾': 'stsmite',   /* 2026-11-24 전직 Lv.120 강화 스킬 (사용자 그림) */   // 2026-11-23 팔라딘 스킬 (game.html이 사용자 그림 sk-sanct·sk-judge로 바꿔 씀)
   '🧪': 'tube', '😇': 'angel', '🌈': 'rainbow', '😵': 'dizzy', '🐱': 'cat', '🙈': 'hide', '😀': 'smile', '😂': 'laugh', '😑': 'meh', '😉': 'wink', '😢': 'sad',
 };
+for (const X of [SKYF, SEA]) if (X) { EMOJI[X.field.i] = 'fi_' + X.field.id; ICONS['fi_' + X.field.id] = ICONS.trophy; }   // game-sky.js
 ICONS.sanct = ICONS.shield; for (const k of ['plain', 'forest', 'canyon', 'factory', 'mine', 'swamp', 'volcano', 'snow', 'clock', 'library']) ICONS['fi_' + k] = ICONS.trophy;   /* 2026-11-26 사냥터 아이콘: 그림(fi-*.webp)으로 바뀜 */
  ICONS.judge = ICONS.sun; ICONS.grasp = ICONS.lich; ICONS.curse = ICONS.lich; ICONS.herd = ICONS.wind; ICONS.gust = ICONS.wind; ICONS.upsword = ICONS.sanct; ICONS.upbow = ICONS.wind; ICONS.upstaff = ICONS.stquake = ICONS.stsmash = ICONS.stthrow = ICONS.stsmite = ICONS.blast; ICONS.strock = ICONS.strapid = ICONS.stone; ICONS.stguard = ICONS.stpunch = ICONS.muscle;   // 그림을 못 불러왔을 때 대신 보일 것
 

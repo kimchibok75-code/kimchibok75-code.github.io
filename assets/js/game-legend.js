@@ -2,6 +2,7 @@
 // game-life-data.js(자동 파일)는 손으로 고치지 않고, 여기서 그 표에 줄을 더함. 표를 쓰는 모듈(game-rules · game-house · game-life · game-craft)이
 // 맨 앞에서 이 파일을 import해서, 표를 읽기 전에 줄이 들어가 있게 함 (여러 번 import돼도 한 번만 더함)
 import { LIFE_DATA } from './game-life-data.js';
+import { SKY } from './game-sky.js'; import { SEA } from './game-sea.js';
 
 // 🌟 전설 요리 v2 (2026-11-30 사용자): 전설 재료(물고기 · 채소 · 과일) 아무거나 통째로 2개 → 그 조합의 요리 (같은 재료 2개도 됨, 순서 상관없음, 실패 없음)
 //   조합마다 요리가 따로 (19종 → 190가지). 이름 · 그림은 조합마다 (그림이 없으면 이모지). 조합은 이제 숨기지 않음
@@ -146,6 +147,7 @@ const ADD = {
 };
 if (!LIFE_DATA._legend) {
   LIFE_DATA._legend = 1;
+  for (const X of [SKY, SEA]) if (X) { ADD.materials = [...(ADD.materials || []), ...X.mats]; ADD.recipes = [...(ADD.recipes || []), ...X.recipes]; if (!LIFE_DATA.drops.some(d => d.field === X.drop.field)) LIFE_DATA.drops.push(X.drop); }
   for (const [k, list] of Object.entries(ADD)) for (const x of list) if (!LIFE_DATA[k].some(y => y.id === x.id)) LIFE_DATA[k].push(x);
   // 2026-11-27 가구 재료에 벽돌 (일반 돌을 가구에도): 화분 · 조각상은 석재 대신 벽돌, 수조 · 조명은 벽돌 받침
   const FURN_BRICK = { make_furn_planter: { plank: 3, brick: 8 }, make_furn_statue: { brick: 30, drop_canyon: 4 }, make_furn_aquarium: { plank: 10, cut_quartz: 2, brick: 4 }, make_furn_lamp: { ingot: 8, cut_quartz: 1, drop_factory: 1, brick: 4 } };

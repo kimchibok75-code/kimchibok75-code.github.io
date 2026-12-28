@@ -7,6 +7,7 @@
 // - 장신구 실물은 mk_items 한 곳에만 (경매장과 같은 표). 캐릭터에는 장착한 uuid만 (life.acc)
 import { XMAS, xmWork, xmDone } from './game-xmas.js';
 import { LIFE_DATA } from './game-life-data.js';
+import { SKY } from './game-sky.js'; import { SEA } from './game-sea.js';
 import { gmFx, LDISH } from './game-legend.js';   // 2026-11-26 전설 물고기 (표에 줄을 더함)
 import { prepOfItem, MAT_BY, lifeState, lifeSum, rand01, hash32, ECON_V2, LIFE6 } from './game-life.js';
 import { FISH_BY as FB_R, CROP_BY as CB_R, ACC_OPT, ACC_OPTS, accOptN, ACC_SLOTS, FOOD_BIG, LURES, FOOD_LIST, furnFxC, accFx, titleFx, skinFx, PET_ITEM, PET } from './game-rules.js';
@@ -65,7 +66,7 @@ export const PET_RECIPES = [
   // 2026-12-13 사용자: 세공석마다 값이 너무 달라(자수정 4.5만 · 루비 등 7만 · 다이아몬드 48만) 개수로 맞출 수 없음 → 잘 안 쓰는 자수정 세공석 하나로만
   ['make_pet_neck', 'pet_neck', 'jeweler', { cut_amethyst: 1, pearl: 2, ingot: 10, fiber: 10 }, 2000, 240, '딸랑 방울 목걸이'],
   // 2026-12-12 사용자: 세공소에서 🎟️ 펫 외형 뽑기권 (안 쓰고 쌓이는 사냥 · 보스 전리품 + 진주 · 수정 세공석, 일부러 어렵게: 30분 · 10만 골드 · 세공소 잠금 분야(채광) Lv.30)
-  ...['plain', 'forest', 'canyon', 'factory', 'mine', 'swamp', 'volcano', 'snow', 'clock', 'library'].map(f => ['make_pet_gt_' + f, 'pet_gt', 'jeweler', { ['drop_' + f]: 400, ['boss_' + f]: 80, pearl: 60, cut_quartz: 80 }, 100000, 1800, `펫 외형 뽑기권 (${MAT_BY['drop_' + f]?.n || f} 사용)`]),
+  ...['plain', 'forest', 'canyon', 'factory', 'mine', 'swamp', 'volcano', 'snow', 'clock', 'library', ...[SKY, SEA].filter(Boolean).map(X => X.field.id)].map(f => ['make_pet_gt_' + f, 'pet_gt', 'jeweler', { ['drop_' + f]: 400, ['boss_' + f]: 80, pearl: 60, cut_quartz: 80 }, 100000, 1800, `펫 외형 뽑기권 (${MAT_BY['drop_' + f]?.n || f} 사용)`]),
 ];
 export const PET_GT = { id: 'pet_gt', n: '펫 외형 뽑기권', i: '🎟️', min: 30 };
 // 2026-12-11 사용자: 펫샵 공개 전엔 진짜 사이트 화면에 펫 용품 제작법 · 재료를 아예 넣지 않음 (공방 · 레스토랑 목록에 보였음).

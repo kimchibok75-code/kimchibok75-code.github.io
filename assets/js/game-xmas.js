@@ -11,7 +11,7 @@ export const SUGEV = { from: '2026-12-25', to: '2026-12-31', coin: 10 };
 export const sugevOn = t => t >= K0(SUGEV.from) && t < K0(SUGEV.to) + 864e5;
 export const xmasOn = t => t >= K0(XMAS.from) && t < K0(XMAS.to) + 864e5;
 // 2026-12-24 사용자: 이벤트 기간에는 배율 쿠폰(1.5배 · 2배)을 못 씀 (사기 · 거래는 됨, 그 전에 켠 것은 남은 시간 그대로) · 25일 당일에 접속하면 특별 칭호
-export const XM_CPN_NO = '크리스마스 이벤트 기간(25일 ~ 27일)에는 1.5배 · 2배 쿠폰을 쓸 수 없어요. 28일부터 써 주세요';
+export const XM_CPN_NO = '크리스마스 이벤트 기간(25일 ~ 27일)에는 +50% · +100% 쿠폰을 쓸 수 없어요. 28일부터 써 주세요';
 export const xmDayOn = t => t >= K0('2026-12-25') && t < K0('2026-12-25') + 864e5;
 // 👷 알바 작업 속도 (2026-12-25 사용자: 공방 · 세공소 · 레스토랑 · 벌목소 · 채석장 알바 2배). 맡긴 때와 상관없이 기간 안에 일한 시간만 2배로 셈
 const XM0 = K0(XMAS.from), XM1 = K0(XMAS.to) + 864e5;
@@ -32,7 +32,7 @@ export function xmDrop(t) {
 export const XM_SHOW = { m: 15, rec: 2 };
 export const xmShowOn = t => xmasOn(t) && Math.floor(t / 60e3) % 60 === XM_SHOW.m;
 export const xmShowNext = t => { let s = Math.floor(t / 3600e3) * 3600e3 + XM_SHOW.m * 60e3; if (s + XM_SHOW.rec * 60e3 <= t) s += 3600e3; if (s < K0(XMAS.from)) s = K0(XMAS.from) + XM_SHOW.m * 60e3; return xmasOn(s) ? s : 0; };   // 지금 모집 중이거나 다음에 열리는 시각
-// 선물 목록: [무게(서로 비율, 실제 %는 xmGiftOdds), 등급, 종류, 최소, 최대]. 종류 = 재료 id · bgc 이벤트 코인 · tk:<뽑기권> · gdg / ldg 던전 티켓 · rs2 / rs3 변경권 · shard 장비 파편 · x2e / x2g 2배 쿠폰 · gus 등급 업 주문서 · pgt / pst 펫 외형 뽑기권 / 선택권
+// 선물 목록: [무게(서로 비율, 실제 %는 xmGiftOdds), 등급, 종류, 최소, 최대]. 종류 = 재료 id · bgc 이벤트 코인 · tk:<뽑기권> · gdg / ldg 던전 티켓 · rs2 / rs3 변경권 · shard 장비 파편 · x2e / x2g +100% 쿠폰 · gus 등급 업 주문서 · pgt / pst 펫 외형 뽑기권 / 선택권
 export const XM_GIFTS = [
   // 2026-12-24 사용자: 수량 팍팍 (재료 · 코인만 처음 값의 약 3~6배, 뽑기권 · 티켓 · 변경권은 1장)
   [8, 'c', 'sap', 100, 200], [8, 'c', 'fruit', 800, 1500], [5, 'c', 'grain', 800, 1500], [4, 'c', 'fiber', 50, 80], [5, 'c', 'ingot', 80, 150], [4, 'c', 'fish_rare', 200, 400], [6, 'c', 'bgc', 30, 60],

@@ -48,6 +48,16 @@ try {
 }
 const B = sh('git', ['rev-parse', '--short=8', 'HEAD']).trim();
 
+// 2-1) 공개 전 사냥터 (2026-12-28, game-sky.js의 SKY_OPEN): 꺼져 있으면 규칙 · 이펙트 파일을 빈 파일로 바꾸고 그림 · 소리도 뺌 → 사이트 파일을 뜯어봐도 안 나옴
+for (const [id, V] of [['sky', 'SKY'], ['sea', 'SEA']]) {
+  const SK = path.join(OUT, `assets/js/game-${id}.js`), src = fs.existsSync(SK) ? fs.readFileSync(SK, 'utf8') : '';
+  if (src && !new RegExp(`const ${V}_OPEN = true;`).test(src)) {
+    fs.writeFileSync(SK, `export const ${V} = null;\n`); fs.writeFileSync(path.join(OUT, `assets/js/game-${id}fx.js`), `export const ${id}Fx = null;\n`);
+    let cut = 0; for (const [d, re] of [['assets/img/town', new RegExp(`^(mon-${id}|hbg-${id}|fi-${id}|item-(drop|boss)_${id}|fx-${id}-)`)], ['assets/audio/sfx', new RegExp(`^${id}-`)], ['assets/audio', new RegExp(`^hunt-${id}`)]]) for (const f of fs.readdirSync(path.join(OUT, d))) if (re.test(f)) { fs.rmSync(path.join(OUT, d, f)); cut++; }
+    console.log(`🔒 공개 전 사냥터 빼기 (${id}, 파일 ${cut}개)`);
+  }
+}
+
 // 3) 게임 파일 지문: 게임이 바뀌었을 때만 달라짐 → 접속 중인 사람 자동 새로 고침
 const P = f => path.join(OUT, f);
 const js = fs.readdirSync(P('assets/js')).filter(f => /^game-.*\.js$/.test(f)).sort().map(f => 'assets/js/' + f);

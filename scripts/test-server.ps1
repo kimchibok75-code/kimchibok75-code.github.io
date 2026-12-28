@@ -30,7 +30,7 @@ if (-not (Test-Port 5173)) {
   Start-Process powershell -WindowStyle Hidden -WorkingDirectory $root -ArgumentList '-NoProfile', '-Command', "`$host.UI.RawUI.WindowTitle = '테스트 - 화면'; node scripts/serve.mjs *> '$logW'"
 }
 if (-not (Test-Port 8787)) {
-  Start-Process powershell -WindowStyle Hidden -WorkingDirectory $workerRoot -ArgumentList '-NoProfile', '-Command', "`$host.UI.RawUI.WindowTitle = '테스트 - 게임 서버'; while (`$true) { npx.cmd --yes wrangler@4.45.0 dev --local --port 8787 *>> '$logG'; Start-Sleep 3 }"   # 2026-11-22 꺼지면 저절로 다시 켬
+  Start-Process powershell -WindowStyle Hidden -WorkingDirectory $workerRoot -ArgumentList '-NoProfile', '-Command', "`$host.UI.RawUI.WindowTitle = '테스트 - 게임 서버'; while (`$true) { npx.cmd --yes wrangler@4.45.0 dev --local --port 8787 --var SKY:1 *>> '$logG'; Start-Sleep 3 }"   # 2026-11-22 꺼지면 저절로 다시 켬
 }
 $ok = $false
 for ($i = 0; $i -lt 90; $i++) {

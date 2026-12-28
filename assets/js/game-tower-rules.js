@@ -144,7 +144,7 @@ export const towerPetOn = (P, sec) => !!P?.ok && (P.always || ((sec % (P.dur + P
 //   gold = 골드 · shard = 장비 파편 · rs1/rs2/rs3 = 옵션 변경권 · gdg = 황금 던전 티켓 · gus = 등급 업 주문서 · bgc = 이벤트 코인 · tk = 탑 칭호 선택권
 // 2026-12-20 사용자: 보상이 너무 약함 → 1F 5,000만부터 천천히 (층마다 +5%p): 10F 7,250만 · 20F 9,750만 · 30F 1.2억 · 40F 1.5억
 export const TOWER_REW_GOLD = n => Math.round(5e7 * (1 + (n - 1) * .05) / 1e6) * 1e6;
-// x2e · x2g = 경험치 · 골드 2배 쿠폰 1시간 · rtk = 고급 자원 선택권 (모두 가방 → 소모품에서 사용)
+// x2e · x2g = 경험치 · 골드 +100% 쿠폰 1시간 · rtk = 고급 자원 선택권 (모두 가방 → 소모품에서 사용)
 export const TOWER_REW_MILE = {
   5:  { shard: 30000, rs1: 1, x2e: 1 },
   10: { shard: 60000, rs1: 1, rtk: 1, bgc: 10 },
@@ -158,10 +158,10 @@ export const TOWER_REW_MILE = {
 export const towerRew = n => ({ gold: TOWER_REW_GOLD(n), ...(TOWER_REW_MILE[n] || {}) });
 // 탑 보상 소모품 (life.twi = { x2e, x2g, rtk } 개수) → 가방 소모품에서 /api/tower/use
 export const TOWER_ITEMS = {
-  x2e: { n: '경험치 2배 쿠폰', img: 'ev-cexp2', d: '1시간 동안 전체 경험치 2배 (1.5배 쿠폰과 따로)', cpn: 'exp2', min: 60 },
-  x2g: { n: '골드 2배 쿠폰', img: 'ev-cgold2', d: '1시간 동안 골드 2배 (1.5배 쿠폰과 따로)', cpn: 'gold2', min: 60 },
-  c1e: { n: '경험치 1.5배 쿠폰', img: 'ev-cexp', d: '30분 동안 전체 경험치 1.5배 (2배 쿠폰과 따로)', cpn: 'exp', min: 30 },   // 2026-12-24 이벤트 상점에서 사면 가방으로
-  c1g: { n: '골드 1.5배 쿠폰', img: 'ev-cgold', d: '30분 동안 골드 1.5배 (2배 쿠폰과 따로)', cpn: 'gold', min: 30 },
+  x2e: { n: '경험치 +100% 쿠폰', img: 'ev-cexp2', d: '1시간 동안 전체 경험치 +100% (+50% 쿠폰과 따로)', cpn: 'exp2', min: 60 },
+  x2g: { n: '골드 +100% 쿠폰', img: 'ev-cgold2', d: '1시간 동안 골드 +100% (+50% 쿠폰과 따로)', cpn: 'gold2', min: 60 },
+  c1e: { n: '경험치 +50% 쿠폰', img: 'ev-cexp', d: '30분 동안 전체 경험치 +50% (+100% 쿠폰과 따로)', cpn: 'exp', min: 30 },   // 2026-12-24 이벤트 상점에서 사면 가방으로
+  c1g: { n: '골드 +50% 쿠폰', img: 'ev-cgold', d: '30분 동안 골드 +50% (+100% 쿠폰과 따로)', cpn: 'gold', min: 30 },
   rtk: { n: '고급 자원 선택권', img: 'tw-rtk', d: '고급 자원 하나를 골라 한 묶음 받아요' },
 };
 // 고급 자원 선택권
@@ -169,7 +169,7 @@ export const TOWER_ITEMS = {
 export const TOWER_RTK_N = { diamond: 2, ruby: 30, sapphire: 30, emerald: 30, mithril: 30, gold_wood: 22, amethyst: 45, amber: 60, pearl: 320, gold_ore: 360, magic_wood: 450, quartz: 550, silver: 900 };
 export const TOWER_RTK = Object.keys(TOWER_RTK_N);
 export const towerRtkN = id => TOWER_RTK_N[id] || 0;
-export const TOWER_REW_N = { gold: ['ev-pouch', '골드'], shard: ['shard', '장비 파편'], rs1: ['rs1', '허름한 옵션 변경권'], rs2: ['rs2', '평범한 옵션 변경권'], rs3: ['rs3', '화려한 옵션 변경권'], gdg: ['gdg-ticket', '황금 던전 티켓'], gus: ['gus', '등급 업 주문서'], x2e: ['ev-cexp2', '경험치 2배 쿠폰'], x2g: ['ev-cgold2', '골드 2배 쿠폰'], rtk: ['tw-rtk', '고급 자원 선택권'], bgc: ['bingocoin', '이벤트 코인'], tk: ['tw-ticket', '탑 칭호 선택권'] };
+export const TOWER_REW_N = { gold: ['ev-pouch', '골드'], shard: ['shard', '장비 파편'], rs1: ['rs1', '허름한 옵션 변경권'], rs2: ['rs2', '평범한 옵션 변경권'], rs3: ['rs3', '화려한 옵션 변경권'], gdg: ['gdg-ticket', '황금 던전 티켓'], gus: ['gus', '등급 업 주문서'], x2e: ['ev-cexp2', '경험치 +100% 쿠폰'], x2g: ['ev-cgold2', '골드 +100% 쿠폰'], rtk: ['tw-rtk', '고급 자원 선택권'], bgc: ['bingocoin', '이벤트 코인'], tk: ['tw-ticket', '탑 칭호 선택권'] };
 
 // ───────── 칭호 선택권 (30F 보상) ─────────
 // 2026-12-20 사용자: 전체 칭호 중에서 아직 없는 것(얻기 힘든 것)을 하나 골라 바로 가짐. 다 가졌으면 장비 파편

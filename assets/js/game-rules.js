@@ -4,6 +4,7 @@
 import { XMAS, xmasOn, xmWork } from './game-xmas.js';   // 🎄 2026-12-24 크리스마스 이벤트
 import { FISH_TABLE } from './game-fish.js';
 import { LIFE_DATA as LD_ACC } from './game-life-data.js';
+import { SKY } from './game-sky.js'; import { SEA } from './game-sea.js';
 import { gmFx, gmCritFix, LD_NAMED, ldRoll, ldHidden, LDISH as LDISH_T, ldGrainKey } from './game-legend.js';   // 2026-11-26 전설 물고기 재료 · 요리 · 장신구 · 가구 (표에 줄을 더함, 먼저 불러야 함)
 import { furnFx } from './game-house.js';   // 2026-11-25 가구 (5단계)   // 2026-11-25 장신구 옵션 (4단계)
 import { CROP_TABLE, HOE_TABLE, FERT_TABLE, CROP_ING } from './game-crop.js';
@@ -400,8 +401,8 @@ const kingKeys = id => [id, 'suit:' + id, 'eye:' + id, 'wsk:sword:' + id, 'wsk:b
 // 2026-11-21 쓰는 물건 3종 (사면 바로 효과): 골드 주머니 = 캐릭터 레벨별 골드 · 쿠폰 = min분 동안 ×1.5 (같은 쿠폰을 또 사면 시간이 이어 붙음)
 export const EVENT_SHOP = { bingo: { coin: 'bgc', cost: 30, keys: ['bingom', 'jking', 'jqueen', 'jgeneral', 'jscholar'].flatMap(kingKeys), items: [   // 2026-11-29 조선 왕 · 왕비 · 장군 · 선비 세트 (모두 30개)
   { k: 'pouch', n: '골드 주머니', img: 'ev-pouch', cost: 10 },
-  { k: 'cexp', n: '전체 경험치 1.5배 쿠폰', img: 'ev-cexp', cost: 10, min: 30, cpn: 'exp' },
-  { k: 'cgold', n: '골드 1.5배 쿠폰', img: 'ev-cgold', cost: 10, min: 30, cpn: 'gold' },
+  { k: 'cexp', n: '전체 경험치 +50% 쿠폰', img: 'ev-cexp', cost: 10, min: 30, cpn: 'exp' },
+  { k: 'cgold', n: '골드 +50% 쿠폰', img: 'ev-cgold', cost: 10, min: 30, cpn: 'gold' },
   { k: 'rs1', n: '허름한 옵션 변경권', img: 'rs1', cost: 10, rs: 1 },
   { k: 'rs2', n: '평범한 옵션 변경권', img: 'rs2', cost: 40, rs: 2 },
   { k: 'lbox', n: '랜덤 전리품 상자 뽑기권', img: 'ev-lbox', cost: 10, lbox: 1 },
@@ -422,8 +423,8 @@ export function evLgRoll(t, r1 = Math.random(), r2 = Math.random(), noTop = fals
 // 쿠폰 효과: 저장 life.cpn = { exp: 끝나는 시각, gold: 끝나는 시각 }. 분수 버프와 따로라 같이 받음
 // 2026-12-24 사용자: 이벤트 상점 쿠폰 · 뽑기권은 사면 가방 소모품으로 → 가방에서 사용. [저장 칸, 이름]
 export const EV_BAG = { cexp: ['twi', 'c1e'], cgold: ['twi', 'c1g'], lbox: ['mzt', 'lbox'], pbox: ['mzt', 'pbox'], lgfish: ['mzt', 'lgfish'], lgcrop: ['mzt', 'lgcrop'] };
-export const COUPONS = { exp: { n: '전체 경험치 1.5배 쿠폰', s: 'EXP ×1.5', img: 'ev-cexp', fx: { expP: 50 } }, gold: { n: '골드 1.5배 쿠폰', s: 'GOLD ×1.5', img: 'ev-cgold', fx: { goldP: 50 } },
-  exp2: { n: '전체 경험치 2배 쿠폰', s: 'EXP ×2', img: 'ev-cexp2', fx: { expP: 100 } }, gold2: { n: '골드 2배 쿠폰', s: 'GOLD ×2', img: 'ev-cgold2', fx: { goldP: 100 } } };   // 2026-12-20 2배 쿠폰 = 무한의 탑 보상 (1.5배와 따로 겹침)
+export const COUPONS = { exp: { n: '전체 경험치 +50% 쿠폰', s: 'EXP +50%', img: 'ev-cexp', fx: { expP: 50 } }, gold: { n: '골드 +50% 쿠폰', s: 'GOLD +50%', img: 'ev-cgold', fx: { goldP: 50 } },
+  exp2: { n: '전체 경험치 +100% 쿠폰', s: 'EXP +100%', img: 'ev-cexp2', fx: { expP: 100 } }, gold2: { n: '골드 +100% 쿠폰', s: 'GOLD +100%', img: 'ev-cgold2', fx: { goldP: 100 } } };   // 2026-12-20 +100% 쿠폰 = 무한의 탑 보상 (1.5배와 따로 겹침)
 export const cpnLeft = (c, k, now = Date.now()) => Math.max(0, (c.life?.cpn?.[k] || 0) - now);
 // 🔥 사냥꾼 쉼터 향로 (2026-11-21): 단계마다 사냥터 몬스터 +1마리 (최대 +5). 서버는 몬스터가 많을수록 다음 몬스터까지 덜 걷는 것으로 계산
 // [골드, 필요한 누적 처치 수]
@@ -702,6 +703,7 @@ export const MONS = {
   grimoire: M('마법서', 150, 860000, 10360, 27000, 3900, '#6a3fa0', 1.35, 'wing', true, 'grimoire'), inkm: M('잉크 괴물', 155, 1020000, 11340, 30375, 4400, '#3a2a5a', 1.45, 'cap', true, 'inkm'), pgolem: M('종이 골렘', 160, 1200000, 12320, 33750, 4900, '#e8dcc0', 1.5, 'rock', false, 'pgolem'),
   swolf: M('설원 늑대', 110, 100000, 2600, 7800, 1380, '#d8e4f0', 1.4, 'ears', false, 'swolf'), fspider: M('서리 거미', 115, 120000, 2850, 9200, 1620, '#8fc8e8', 1.35, 'ears', true, 'fspider'), ispirit: M('얼음 정령', 120, 142000, 3100, 10600, 1870, '#bfe8ff', 1.35, 'wing', true, 'ispirit'),
 };
+for (const X of [SKY, SEA]) if (X) Object.assign(MONS, X.mons);
 export const FIELDS = [
   { id: 'plain', n: '엘로아 바람 들판', i: '🌄', min: 1, max: 10, tier: 0, mons: ['rat', 'hen', 'boar'], boss: M('왕 멧돼지', 12, 2000, 40, 400, 300, '#7d4f33', 2, 'snout', false, 'kingboar'), g: ['#9ad27f', '#91ca75'], deco: 'flower' },
   { id: 'forest', n: '벨로스 깊은 숲', i: '🎑', min: 10, max: 25, tier: 1, mons: ['wolf', 'shroom', 'vine'], boss: M('숲의 거대 곰', 27, 12000, 120, 2500, 1500, '#6b4a33', 2.2, 'ears', false, 'bear'), g: ['#5f9e58', '#589651'], deco: 'tree' },
@@ -716,6 +718,7 @@ export const FIELDS = [
   { id: 'library', n: '아르카나 봉인된 마도서관', i: '🔯', min: 145, max: 165, tier: 9, mons: ['grimoire', 'inkm', 'pgolem'], boss: M('금서의 관리자', 167, 19200000, 26600, 1080000, 260000, '#5a3a8a', 2.6, 'wing', true, 'keeper'), g: ['#5a4a6a', '#524262'], deco: 'rock', wall: { x0: 135, y0: 230, x1: 1400, y1: 850, hw: 25, hh: 13 } },
 ];
 // 2026-11-21 사냥터 보스를 더 크게(그림 ×1.3) · 조금 더 세게(체력 ×1.25, 공격 ×1.15). 보상은 그대로
+for (const X of [SKY, SEA]) if (X) FIELDS.push(X.field);
 export const BOSS_BUFF = { s: 1.3, hp: 1.25, atk: 1.15 };
 for (const f of FIELDS) { const b = f.boss; b.s = +(b.s * BOSS_BUFF.s).toFixed(2); b.hp = Math.round(b.hp * BOSS_BUFF.hp); b.atk = Math.round(b.atk * BOSS_BUFF.atk); }
 // 내 레벨이 몬스터보다 10 이상 높으면 경험치 줄어듦
@@ -767,6 +770,7 @@ export const GIMMICK = {
   bossCd: 1, bossHp: .4,   // 보스: 쿨타임 그대로, 체력 % 피해는 40%만 (보스는 원래 세서)
 };
 export const MON_GIM = { cknight: 'gearslash', gdrone: 'sawbolt', cdoll: 'windup', clord: 'clockstop', grimoire: 'pagestorm', inkm: 'inkpool', pgolem: 'papercut', keeper: 'forbid', rat: 'run', hen: 'fly', boar: 'dash', wolf: 'run', shroom: 'jump', vine: 'dash', eagle: 'fly', turtle: 'dash', golem: 'jump', drone: 'fly', guard: 'dash', fixbot: 'jump', kingboar: 'dash', bear: 'jump', lord: 'jump', boss: 'fly', bat: 'sonic', spider: 'web', ogolem: 'shard', mole: 'burrow', snake: 'venom', croc: 'sweep', slime: 'goo', cobra: 'spit', flizard: 'flame', lslime: 'magma', vscorp: 'tail', lgiant: 'erupt', swolf: 'frostbite', fspider: 'icetrap', ispirit: 'shards', troll: 'avalanche' };
+for (const X of [SKY, SEA]) if (X) { Object.assign(GIMMICK, X.gims); Object.assign(MON_GIM, X.monGim); }
 export const gimOf = (mon, boss) => { const k = MON_GIM[mon.k]; if (!k || GIMMICK.off) return null; const G = GIMMICK[k]; return { k, ...G, cd: G.cd * (boss ? GIMMICK.bossCd : 1), hp: G.hp * (boss ? GIMMICK.bossHp : 1) }; };
 // 기믹 한 번의 피해 = 보통 공격 × m + 최대 체력 × hp
 export const gimDmg = (mon, D, gm) => D.god ? 0 : Math.round(biteDmg(mon, D) * gm.m + D.maxHp * gm.hp);
@@ -1318,6 +1322,7 @@ function LD_TITLES() {
 // 전설 물고기 칭호 이름: '강의 용을 낚은', '은하 고래를 낚은' (받침에 따라 을/를)
 const josa = w => { const c = w.charCodeAt(w.length - 1) - 0xac00; return c >= 0 && c < 11172 && c % 28 ? '을' : '를'; };
 const legendTitle = n => `${n}${josa(n)} 낚은`;
+export const UQ_ON = false;   // 2026-12-28 유일 칭호 2개 (최초의 패왕 · 전설의 명장): 사용자가 '아직 올리지말고' → 켤 때 true (서버가 주인에게 저절로 줌)
 export const TITLE_GROUPS = ['유일', '마을', '미션', '성장', '사냥', '낚시', '전설 물고기', '텃밭', '채집', '장비', '빙고 레이스', '넘버 러시', '감옥', '전설 요리', '생활', '제작 · 요리', '모험가 길드', '펫', '이벤트', '무한의 탑'];   /* 2026-12-20 무한의 탑 */   /* 2026-12-13 펫 */   // 2026-11-30 생활 · 제작 · 요리   // 2026-11-27 전설 요리   // 2026-11-26 감옥 탭
 export const TITLES = [
   tt('new', '새로 온', '마을', 'lv', 1, {}, '치복 온라인에 처음 왔어요'),
@@ -1436,6 +1441,11 @@ export const TITLES = [
   tt('tw20', '탑 중턱에 오른', '무한의 탑', 'twBest', 20, { atkP: 2 }, '무한의 탑 20층 처음 깨기'),
   tt('tw30', '구름 위를 걷는', '무한의 탑', 'twBest', 30, { atkP: 2, bossP: 3 }, '무한의 탑 30층 처음 깨기'),
   tt('tw40', '탑 꼭대기에 선', '무한의 탑', 'twBest', 40, { atkP: 3, bossP: 4, critD: 4 }, '무한의 탑 40층 처음 깨기'),
+  // 👑 2026-12-28 사용자: 한 사람만 갖는 유일 칭호 (own = 주인, 그림 game-titleart.js uq, 주는 곳 index.js UQ_OWN, lim = 칭호 선택권에서 뺌)
+  ...(!UQ_ON ? [] : [
+  { ...tt('first200', '최초의 패왕', '유일', 'uq200', 1, { atkP: 1 }, '사냥 200레벨을 가장 먼저 달성'), lim: 1, sp: 'uq', uq: 'sword', own: '민대21' },
+  { ...tt('first700', '전설의 명장', '유일', 'uq700', 1, { lucky: .01 }, '생활 레벨 700을 가장 먼저 달성'), lim: 1, sp: 'uq', uq: 'master', own: '민들래' },
+  ]),
   // 🎄 2026-12-24 사용자: 크리스마스 한정 칭호 (선물 상자는 이벤트 때만 나옴 → 그 뒤엔 못 얻음, lim = 칭호 선택권에서도 뺌)
   { ...tt('xmday', '2026 크리스마스를 함께한', '유일', 'xmDay', 1, { xpAll: 2 }, '2026년 12월 25일에 접속하기 (특별 칭호)'), lim: 1, sp: 'xmas' },   // 이름표가 빨간 바탕 + 크리스마스 장식 (화면 XMT)
   { ...tt('xm10', '선물을 기다린', '이벤트', 'xmBox', 10, { goldP: 1, lootP: 1 }, '크리스마스 선물 상자 10개 열기'), lim: 1 },
