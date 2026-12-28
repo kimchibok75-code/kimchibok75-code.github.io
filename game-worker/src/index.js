@@ -54,7 +54,7 @@ import { maintGet, maintSet, MAINT_MSG } from './maint.js';
 import { lifeEcon, econDue, econList, craftStat } from './econ.js';   // 2026-11-27 생활 경제 지표 (3시간마다)
 import { acEv, isHoney, acReject, acWatch, goldScan, acClean, acRules, acRuleSet, acEvents, acLogs, acAct, acNote, chkOpen, chkGet, chkAnswer } from './ac.js';   // 2026-12-26 통합 안티치트
 import { macroIn, macroScan, macroCount, macroList, macroUser, macroOk } from './macro.js';   // 2026-12-26 매크로 감시
-import { track, bumpReject, scan, snapAll, restore, groups, hash as gHash, devOf } from './guard.js';
+import { ipHashOf, track, bumpReject, scan, snapAll, restore, groups, hash as gHash, devOf } from './guard.js';
 import { riskScan, riskList, riskAct } from './risk.js';   // 2026-12-15 부정 거래 검토
 export { Raid };
 export { Quiz, Jump };
@@ -483,6 +483,10 @@ async function signup(req, env) {
   if (b.agree !== TERMS_VER) fail(400, '안내가 새로 바뀌었어요. 새로 고침해 주세요'); if (b.agreeTxt !== '동의합니다') fail(400, '안내를 끝까지 읽고 모두 체크한 뒤 「동의합니다」를 입력해 주세요');   // 2026-11-18 개인 팬 게임 안내 동의 (가입 화면 체크)
   const M = await maintGet(env); if (M.on) fail(503, M.msg || MAINT_MSG);
   const ipHash = await sha256('signup:' + (req.headers.get('CF-Connecting-IP') || 'local')), dev = devOf(req) || String(b.dev || ''), devHash = /^[\w-]{4,40}$/.test(dev) ? await gHash('dev:' + dev) : '';
+  {   // 2026-12-29 가입을 막은 IP (settings signup_ban = access 표의 IP 해시 목록): 정지된 사람이 새 계정을 만드는 것 막기
+    const sb = await env.DB.prepare("SELECT v FROM settings WHERE k = 'signup_ban'").first(); let L = []; try { L = JSON.parse(sb?.v || '[]'); } catch {}
+    if (L.length && L.includes(await ipHashOf(req))) fail(403, '이 인터넷에서는 새 계정을 만들 수 없어요');
+  }
   {   // 2026-11-20 가입 제한: 막히면 언제부터 다시 되는지 알려 줌
     const ipR = (await env.DB.prepare('SELECT at FROM signups WHERE ip_hash = ? AND at > ? ORDER BY at').bind(ipHash, now() - DAY).all()).results;
     if (ipR.length >= SIGNUP_IP_DAY) fail(429, `같은 인터넷(IP)에서는 하루에 ${SIGNUP_IP_DAY}개까지만 가입할 수 있어요. ${kTime(ipR[ipR.length - SIGNUP_IP_DAY].at + DAY)}부터 다시 가입할 수 있어요`);
