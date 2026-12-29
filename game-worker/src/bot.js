@@ -881,7 +881,8 @@ export async function marketTick(env, u, S, c, t) {
   if (mine.mail?.length) await act(env, u, '/api/market/claim', { rid: rid() });   // 판 돈 · 산 물건 받기
   const ST = await D.mkStats(env).catch(() => null); if (!ST) return;
   const DM = await demand(env, u.id, t);
-  let open = mine.open || [], said = '', instN = 0;
+  const adv = (mine.open || []).filter(o => o.src === 'bot');   /* 고급 재료 판매(bot-stock.js)는 따로 돎 → 여기서 내리거나 칸을 세지 않음 */
+  let open = (mine.open || []).filter(o => o.src !== 'bot'), said = '', instN = 0;
   for (const o of open) if (t - o.at > MK_BOT.minAge) { const r = await act(env, u, '/api/market/cancel', { rid: rid(), id: o.id }); if (!r.error) open = open.filter(x => x.id !== o.id); }
   const slots = Math.min(MK_BOT.open, mkSlots(c));
   // ── 팔기: 묶음 (재료 · 가공품 · 요리)
@@ -912,7 +913,7 @@ export async function marketTick(env, u, S, c, t) {
     const r = await act(env, u, '/api/market/list', { rid: rid(), kind: 'inst', inst: it.uuid, price });
     if (!r.error) { instN++; open.push({ item: it.tpl, at: t }); said ||= `직접 만든 ${mkName(it.tpl)} 경매장에 올렸어요! 🛠️`; }
   }
-  S.mkN = [...new Set(open.map(o => mkName(o.item)))].slice(0, 4);
+  S.mkN = [...new Set([...adv, ...open].map(o => mkName(o.item)))].slice(0, 4);
   // ── 사기 (쓰는 것만)
   const day = Math.floor((t + 9 * 3600e3) / 864e5); if (S.mkDay !== day) { S.mkDay = day; S.mkBuyN = 0; S.mkBy = {}; }
   let budget = Math.min((c.gold - (S.gdKeep || 0)) * MK_BOT.buyPct, MK_BOT.buyMax);

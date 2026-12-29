@@ -16,6 +16,7 @@ const G = (DB, t, n) => (n == null ? DB.prepare(`INSERT INTO ${t} (x) SELECT 1 W
 const ridOk = r => typeof r === 'string' && /^[\w-]{8,64}$/.test(r);
 const ledger = (DB, at, kind, uid, lid, item, qty, gold, note = '') => DB.prepare('INSERT INTO mk_ledger (at, kind, uid, lid, item, qty, gold, note) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').bind(at, kind, uid, lid || null, item || null, qty || 0, Math.round(gold || 0), note);
 const reqRow = (DB, rid, uid, res, at) => DB.prepare('INSERT INTO mk_req (rid, uid, res, at) VALUES (?, ?, ?, ?)').bind(rid, uid, JSON.stringify(res), at);
+import { botStock, BSTK } from './bot-stock.js';   // 2026-12-29 클로드AI 고급 재료 판매
 export const npcName = id => NPC_NAMES[[...String(id)].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7) % NPC_NAMES.length];
 // 가드 이름 → 사람이 읽는 말 (play가 batch 실패 때 씀)
 export const MK_GUARD_MSG = { mk_g_list: '이미 팔렸거나 내려간 매물이에요', mk_g_slot: '등록할 수 있는 칸이 꽉 찼어요', mk_g_mail: '정산함이 바뀌었어요. 다시 열어 주세요', mk_g_item: '아이템 상태가 바뀌었어요. 다시 열어 주세요', mk_g_npc: 'NPC 예산이 모자라요' };
@@ -75,7 +76,7 @@ export async function mkListH(c, b, at, out, env, user) {
   if (b.price == null && +b.want !== P) fail(409, '가격이 바뀌었어요. 다시 확인해 주세요');   // 2026-12-01 사용자: 가격을 직접 보내면 그대로 (범위만 확인)
   const id = crypto.randomUUID(), cat = mkCatOf(it.item), lim = mkSlots(c);
   tx.unshift(DB.prepare(`INSERT INTO mk_listing (id, seller, kind, item, qty, inst, data, cat, v, margin, price, status, at, exp, src)
-      SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'open', ?, ?, ? WHERE (SELECT COUNT(*) FROM mk_listing WHERE seller = ? AND status = 'open') < ?`)
+      SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'open', ?, ?, ? WHERE (SELECT COUNT(*) FROM mk_listing WHERE seller = ? AND status = 'open' AND src <> 'bot') < ?`)
     .bind(id, user.id, kind, it.item, it.qty, it.inst || null, JSON.stringify({ ...it.data, maker: it.data.maker || undefined }), cat, v, m, P, at, at + MK.hours * 3600e3, src, user.id, lim), G(DB, 'mk_g_slot'));
   const res = { listed: { id, item: it.item, qty: it.qty, price: P } };
   tx.push(ledger(DB, at, 'list', user.id, id, it.item, it.qty, P), reqRow(DB, b.rid, user.id, res, at));
@@ -110,16 +111,17 @@ export async function mkBuyH(c, b, at, out, env, user) {
   if (+b.want !== l.price) fail(409, '가격이 바뀌었어요. 다시 확인해 주세요');
   const P = l.price; if (!(c.gold >= P)) fail(400, '골드가 부족해요');
   c.gold -= P; c._noEarn = 1; const cn = c.life.cnt || (c.life.cnt = {}); cn.mkBuyG = (cn.mkBuyG || 0) + P;   // 경제 기록: 거래는 '이전'
-  const F = l.seller > 0 ? mkFee(P) : { fee: P, fund: Math.floor(P * MK.fund), burn: P - Math.floor(P * MK.fund), seller: 0 };   // NPC 공급품: 낸 돈 중 1% 금고, 나머지 소각
-  const data = { ...JSON.parse(l.data || '{}'), ...(l.src ? { src: l.src } : {}), ...(l.npc ? { src: 'npc' } : {}) };
+  const own = l.seller > 0 && l.src !== 'bot';   /* 'bot' = 클로드AI가 만들어 올린 고급 재료 → 대금은 NPC 공급품처럼 소각 */
+  const F = own ? mkFee(P) : { fee: P, fund: Math.floor(P * MK.fund), burn: P - Math.floor(P * MK.fund), seller: 0 };   // NPC 공급품: 낸 돈 중 1% 금고, 나머지 소각
+  const data = { ...JSON.parse(l.data || '{}'), ...(l.src ? { src: l.src } : {}), ...(l.npc || l.src === 'bot' ? { src: 'npc' } : {}) };
   if (accWorn(data, at) || (data.fx && data.fx <= at)) fail(409, '기간이 끝난 물건이에요');
   const isAcc = l.kind === 'inst' && !String(l.item).startsWith('furn_') && !String(l.item).startsWith('ld_') && !mkLg(l.item);   /* 2026-11-30 전설 요리는 사용 기간 없음 */ if (isAcc && !data.ex) data.ex = at + WEAR.accDays * WEAR_DAY; if (l.kind === 'stack' && isFood(l.item) && !data.fx) data.fx = at + WEAR.foodDays * WEAR_DAY;   // 2026-11-26 산 직후부터 기간이 돎
   const tx = [DB.prepare("UPDATE mk_listing SET status = 'sold', buyer = ?, rid = ?, done_at = ? WHERE id = ? AND status = 'open' AND price = ? AND exp > ? AND seller <> ?").bind(user.id, b.rid, at, l.id, P, at, user.id), G(DB, 'mk_g_list')];
   if (l.inst) tx.push(DB.prepare("UPDATE mk_items SET owner = ?, state = 'mail', data = ? WHERE uuid = ? AND state = 'listed'").bind(user.id, JSON.stringify(data), l.inst), G(DB, 'mk_g_item'));
   tx.push(DB.prepare('INSERT INTO mk_mail (uid, kind, item, qty, inst, data, why, lid, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(user.id, l.kind, l.item, l.qty, l.inst, JSON.stringify(data), 'bought', l.id, at));
-  if (l.seller > 0) tx.push(DB.prepare("INSERT INTO mk_mail (uid, kind, gold, why, lid, at) VALUES (?, 'gold', ?, 'sold', ?, ?)").bind(l.seller, F.seller, l.id, at), ledger(DB, at, 'sell', l.seller, l.id, l.item, l.qty, F.seller));
+  if (own) tx.push(DB.prepare("INSERT INTO mk_mail (uid, kind, gold, why, lid, at) VALUES (?, 'gold', ?, 'sold', ?, ?)").bind(l.seller, F.seller, l.id, at), ledger(DB, at, 'sell', l.seller, l.id, l.item, l.qty, F.seller));
   if (F.fund > 0) tx.push(DB.prepare('UPDATE village SET fund = fund + ? WHERE id = 1').bind(F.fund));
-  tx.push(ledger(DB, at, l.npc ? 'npc_sell' : 'buy', user.id, l.id, l.item, l.qty, P), ledger(DB, at, 'fund', 0, l.id, null, 0, F.fund), ledger(DB, at, 'burn', 0, l.id, null, 0, F.burn));
+  tx.push(ledger(DB, at, !own ? 'npc_sell' : 'buy', user.id, l.id, l.item, l.qty, P), ledger(DB, at, 'fund', 0, l.id, null, 0, F.fund), ledger(DB, at, 'burn', 0, l.id, null, 0, F.burn));
   const res = { bought: { id: l.id, item: l.item, qty: l.qty, price: P } }; tx.push(reqRow(DB, b.rid, user.id, res, at));
   return { ...res, rid: b.rid, tx, log: ['mk-buy', `${l.item}×${l.qty} ${P}`] };
 }
@@ -199,7 +201,7 @@ export const mkBrowseReset = () => { listCache = null; listLoading = null; };
 // 내 매물 · 정산함 · 최근 거래 · 칸
 export async function mkMine(env, user) {
   const DB = env.DB, [open, mail, hist] = await Promise.all([
-    DB.prepare("SELECT id, item, qty, price, margin, v, at, exp, cat, data FROM mk_listing WHERE seller = ? AND status = 'open' ORDER BY at DESC").bind(user.id).all(),
+    DB.prepare("SELECT id, item, qty, price, margin, v, at, exp, cat, data, src FROM mk_listing WHERE seller = ? AND status = 'open' ORDER BY at DESC").bind(user.id).all(),
     DB.prepare('SELECT id, kind, item, qty, gold, why, at FROM mk_mail WHERE uid = ? AND claimed IS NULL ORDER BY id DESC LIMIT 60').bind(user.id).all(),
     // 2026-12-02 사용자: 거래 기록 자세히 (가격 · 효과 · 등록 · 거래 시각) → 매물 표를 같이 읽음
     DB.prepare("SELECT g.lid, g.kind, g.item, g.qty, g.gold, g.at, l.price, l.data, l.at AS lat, l.done_at AS dat, l.npc, CASE WHEN g.kind = 'sell' THEN COALESCE(u.nick, CASE WHEN l.buyer > 0 THEN '탈퇴한 사람' END) END AS who FROM mk_ledger g LEFT JOIN mk_listing l ON l.id = g.lid LEFT JOIN users u ON g.kind = 'sell' AND u.id = l.buyer WHERE g.uid = ? AND g.kind IN ('list', 'cancel', 'buy', 'sell', 'npc_sell', 'expire') ORDER BY g.id DESC LIMIT 50").bind(user.id).all()]);
@@ -256,7 +258,7 @@ export async function mkTick(env, at = Date.now(), force = false) {   // force: 
   const ex = (await DB.prepare("SELECT * FROM mk_listing WHERE status = 'open' AND exp <= ? LIMIT 50").bind(at).all()).results;
   for (const l of ex) {
     const tx = [DB.prepare("UPDATE mk_listing SET status = 'expired', done_at = ? WHERE id = ? AND status = 'open' AND exp <= ?").bind(at, l.id, at), G(DB, 'mk_g_list')];
-    if (l.seller > 0) tx.push(DB.prepare('INSERT INTO mk_mail (uid, kind, item, qty, inst, data, why, lid, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(l.seller, l.kind, l.item, l.qty, l.inst, JSON.stringify({ ...JSON.parse(l.data || '{}'), src: l.src || undefined }), 'expired', l.id, at));
+    if (l.seller > 0 && l.src !== 'bot') tx.push(DB.prepare('INSERT INTO mk_mail (uid, kind, item, qty, inst, data, why, lid, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(l.seller, l.kind, l.item, l.qty, l.inst, JSON.stringify({ ...JSON.parse(l.data || '{}'), src: l.src || undefined }), 'expired', l.id, at));
     if (l.inst) tx.push(DB.prepare("UPDATE mk_items SET state = 'mail' WHERE uuid = ? AND state = 'listed'").bind(l.inst), G(DB, 'mk_g_item'));
     tx.push(ledger(DB, at, 'expire', l.seller, l.id, l.item, l.qty, 0));
     try { await DB.batch(tx); out.expired++; } catch {}   // 그 사이 팔렸으면 가드가 막음 (아무것도 안 바뀜)
@@ -265,7 +267,8 @@ export async function mkTick(env, at = Date.now(), force = false) {   // force: 
   // 2026-11-25 차례마다 한 번만: 마지막으로 돈 차례 번호를 mk_npc('tick')에 적고 더 큰 번호일 때만 (크론이 늦거나 겹쳐도 같은 차례를 두 번 안 돎)
   if (S.npcBuy && S.budget > 0 && (force || await tickClaim(DB, 'buy', Math.floor(at / NPC_MK.every)))) out.npcBuy = await npcBuy(env, at, S);
   if (S.npcSell && (force || await tickClaim(DB, 'sell', Math.floor(at / NPC_MK.supplyEvery)))) out.npcSell = await npcSupply(env, at);
-  if (out.expired || out.npcBuy || out.npcSell) mkBrowseReset();
+  if (force || await tickClaim(DB, 'bot', Math.floor((at + BSTK.kst) / BSTK.every))) out.bot = await botStock(env, at).catch(e => { console.error('botstock', e?.stack || e); return 0; });   // 하루 4번 (한국 0 · 6 · 12 · 18시 10분)
+  if (out.expired || out.npcBuy || out.npcSell || out.bot) mkBrowseReset();
   return out;
 }
 async function tickClaim(DB, k, idx) {
@@ -274,7 +277,7 @@ async function tickClaim(DB, k, idx) {
 }
 // NPC 구매: 후보 1개 (판 사람 · 품목이 같은 매물은 하나로 묶어 균등 추첨 → 대량 등록으로 독점 못 함). 예산 · 1인 · 부위군 · 원물 한도는 batch 안 가드로
 async function npcBuy(env, at, S, rnd = Math.random) {
-  const DB = env.DB, day = dayKey(at), rows = (await DB.prepare("SELECT * FROM mk_listing WHERE status = 'open' AND seller > 0 AND npc = 0 AND src <> 'npc' AND at <= ? AND exp > ? AND price <= ?").bind(at - MK.listMin, at, S.budget).all()).results;
+  const DB = env.DB, day = dayKey(at), rows = (await DB.prepare("SELECT * FROM mk_listing WHERE status = 'open' AND seller > 0 AND npc = 0 AND src NOT IN ('npc', 'bot') AND at <= ? AND exp > ? AND price <= ?").bind(at - MK.listMin, at, S.budget).all()).results;
   // 2026-11-30 지시서 32: 살 수 없는 매물은 먼저 빼고 고름 (예전엔 같은 판매자 · 품목 중 가장 먼저 올린 것 하나만 후보라, 그게 안 되면 그 판매자의 다른 매물도 막혔음)
   const can = l => !(l.kind === 'stack' && l.v > NPC_MK.rawMaxV) && !(!l.inst && l.margin > NPC_MK.npcMaxM) && !String(l.item).startsWith('ld_') && !mkLg(l.item) && !(l.inst && at - l.at < NPC_MK.instWait) && !(l.inst && !npcInstOk(l, JSON.parse(l.data || '{}'), outB[l.item]));   // 재료 묶음 마진 30% 이하 · 전설 요리 안 삼 · 6시간 뒤 · 조잡 · 보통만 · 등록가 ≤ min(원가 B × 1.0, 50만)
   const grp = new Map(); for (const l of rows.filter(can)) { const k = `${l.seller}|${l.item}`; if (!grp.has(k) || l.at < grp.get(k).at) grp.set(k, l); }
