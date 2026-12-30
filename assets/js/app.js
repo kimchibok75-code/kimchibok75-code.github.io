@@ -771,11 +771,15 @@ async function initPack() {
     const w = norm(q);
     const list = mods.filter(m => (!tag || m.tag === tag) && (!w || norm(m.name + m.desc).includes(w)));
     $('#pkList').innerHTML = list.length ? list.map(m => {
-      const name = m.url ? `<a href="${esc(m.url)}" target="_blank" rel="noopener">${hl(m.name, q)}</a>` : `<span>${hl(m.name, q)}</span>`;
+      // 2026-12-31 두 칸 카드 (휴대폰 2 · PC 4): 그림이 위, 글이 아래. 긴 영어 이름은 낱말 사이(SimpleCamera|Setting)에서 줄바꿈
+      const nm = q ? hl(m.name, q) : esc(m.name).replace(/\S{15,}/g, w => w.replace(/([a-z])([A-Z])/g, '$1<wbr>$2'));
+      const name = m.url ? `<a href="${esc(m.url)}" target="_blank" rel="noopener">${nm}</a>` : `<span>${nm}</span>`;
       const ico = m.src === 'official' ? '🎮' : ['local', 'github'].includes(m.src) ? '🛠️' : '🧩';
-      const thumb = `<span class="mthumb pk-th">${ico}${m.img ? `<img src="${esc(m.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span>`;
+      const pic = `${ico}${m.img ? `<img src="${esc(m.img.replace('imw=192&imh=108', 'imw=480&imh=270'))}" data-s="${esc(m.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="const s=this.dataset.s;this.dataset.s='';s?this.src=s:this.remove()">` : ''}`;
+      const thumb = m.url ? `<a class="pk-th" href="${esc(m.url)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">${pic}</a>` : `<span class="pk-th">${pic}</span>`;
       const ver = `<span class="mver pk-ver">${m.ver ? (m.verShow || VS).map(v => `<i class="${m.ver.includes(v) ? 'ok' : ''}">${v}</i>`).join('') : '<small>버전 정보 없음</small>'}</span>`;
-      return `<li class="pk-row ${m.url ? '' : 'nolink'}"><b class="pk-no">${m.n}</b>${thumb}<span class="pk-main"><span class="pk-name">${name}${tags[m.tag] ? `<i class="pk-tag t-${esc(m.tag)}">${esc(tags[m.tag])}</i>` : ''}</span><span class="pk-desc">${hl(m.desc || '', q)}</span>${m.note ? `<span class="pk-note">⚠️ ${esc(m.note)}</span>` : ''}</span>${ver}${m.url ? `<a class="pk-go" href="${esc(m.url)}" target="_blank" rel="noopener" aria-label="${m.src === 'github' ? '깃허브' : '창작마당'}에서 보기">${m.src === 'github' ? '깃허브' : '창작마당'} ↗</a>` : '<span class="pk-go off">주소 없음</span>'}</li>`;
+      const site = m.src === 'github' ? '깃허브' : '창작마당';
+      return `<li class="pk-row">${thumb}<div class="pk-main"><h3 class="pk-name"><b class="pk-no">${m.n}</b> ${name}</h3><p class="pk-desc">${hl(m.desc || '', q)}</p>${m.note ? `<p class="pk-note">⚠️ ${esc(m.note)}</p>` : ''}<div class="pk-foot">${ver}${m.url ? `<a class="pk-go" href="${esc(m.url)}" target="_blank" rel="noopener" aria-label="${site}에서 보기">${site} ↗</a>` : '<span class="pk-go off">주소 없음</span>'}</div></div></li>`;
     }).join('') : '<li class="empty">조건에 맞는 모드가 없어요</li>';
     $('#pkCount').textContent = `${list.length}개`;
   };
