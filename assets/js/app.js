@@ -401,7 +401,21 @@ function modRow(m, q) {
     <span class="msubs">${s.subs ? `${num(s.subs)}` : '-'}<small>구독</small></span>
   </a>`;
 }
+// 2026-12-31 모음집은 상세 페이지와 같은 카드로. 모음집마다 똑같이 적힌 주의 글은 목록 위에 한 번만
+const PACK_NOTES = ['다 때려 넣고 사용 X, 하나 하나 어떤 모드인지 인지하고 사용하시는 게 중요합니다.', '선행 모드와 필수 DLC도 반드시 확인해 주세요.'];
+function packCard(m, q) {
+  const s = m.steam || {};
+  const img = s.preview ? `${s.preview}${s.preview.includes('?') ? '&' : '?'}imw=480&imh=270&ima=fit&impolicy=Letterbox` : (m.thumb || '').replace('mqdefault', 'hqdefault');
+  const desc = String(m.desc || '').split('\n').map(l => l.replace(/^-\s*/, '').trim()).filter(l => l && !PACK_NOTES.includes(l)).join('\n');
+  return `<a class="pk-row" href="${esc(m.page || m.url)}"${m.page ? '' : ' target="_blank" rel="noopener"'}>
+    <span class="pk-th">📦${img ? `<img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span>
+    <span class="pk-main"><span class="pk-name">${hl(m.name, q)}</span>${desc ? `<span class="pk-desc">${hl(desc, q)}</span>` : ''}
+      <span class="pk-foot"><span class="mver pk-ver">${versionsOf(m).map(v => `<i class="ok">${v}</i>`).join('')}</span>${s.subs ? `<small class="pk-subs">구독 ${num(s.subs)}</small>` : ''}</span></span>
+  </a>`;
+}
 function renderMods() {
+  const packs = !M.editor && M.cat === '모음집';
+  $('#modGrid').classList.toggle('cards', packs);
   if (M.editor) return M.editor.render();   // 순서 편집 중 (mod-edit.js)
   const list = filteredMods();
   const q = M.q.trim();
@@ -414,9 +428,10 @@ function renderMods() {
     for (const m of shown) {
       const h = `${m.category}|${m.section}`;
       if (h !== head) { head = h; const c = catOf(m.category); html += `<div class="mgroup">${M.cat ? '' : `<span>${c.icon || ''} ${esc(c.label)}</span> · `}${esc(m.section)}</div>`; }
-      html += modRow(m, q);
+      html += (packs ? packCard : modRow)(m, q);
     }
-  } else html = shown.map(m => modRow(m, q)).join('');
+  } else html = shown.map(m => (packs ? packCard : modRow)(m, q)).join('');
+  if (packs && shown.length) html = `<ul class="pk-notes">${PACK_NOTES.map(n => `<li>${esc(n)}</li>`).join('')}</ul>${html}`;
   $('#modGrid').innerHTML = html;
   $('#modMore').hidden = list.length <= M.limit;
   $('#modMore').textContent = `더 보기 (${list.length - M.limit}개 남음)`;

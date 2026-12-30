@@ -86,6 +86,7 @@ export function initModEdit(x) {
     const cat = S.mods.categories.find(c => c.key === M.cat);
     $('#edCat').textContent = `· ${cat?.label || M.cat}`;
     const thumb = m => { const p = m.steam?.preview; return p ? `<img src="${esc(`${p}${p.includes('?') ? '&' : '?'}imw=96&imh=54&ima=fit&impolicy=Letterbox`)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''; };
+    $('#modGrid').classList.remove('cards');   // 모음집 카드 모양은 편집 중엔 끔
     $('#modGrid').innerHTML = `<div class="ed-list" id="edList">${groups().map(g => `
       <div class="ed-sec" data-s="${esc(g.s)}">
         <div class="ed-h"><span class="ed-grip" title="끌어서 소분류 옮기기">⠿</span><b>${esc(g.s)}</b><small class="muted ed-n">${g.items.length}개</small></div>
