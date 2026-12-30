@@ -382,7 +382,8 @@ function renderModFilters() {
   $('#modSubs').hidden = !secs.length;
   $('#modSubs').innerHTML = secs.length ? ['', ...secs].map(s => `<button class="sub ${M.section === s ? 'on' : ''}" data-sec="${esc(s)}">${s ? esc(s) : '전체'} <small>${s ? secCount(s) : count(M.cat)}</small></button>`).join('') : '';
   const cat = categories.find(c => c.key === M.cat);
-  $('#modNotes').innerHTML = cat ? `<strong>${esc(cat.desc || '')}</strong>${cat.notes?.length ? `<details><summary>${esc(cat.label)} 모드 안내 보기</summary><ul>${cat.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul></details>` : ''}` : '';
+  const notes = cat?.key === '모음집' ? [...(cat.notes || []).filter(n => !PACK_NOTES.includes(n)), ...items.filter(m => m.category === cat.key).map(packExtra).filter(Boolean)] : cat?.notes;
+  $('#modNotes').innerHTML = cat ? `<strong>${esc(cat.desc || '')}</strong>${notes?.length ? `<details><summary>${esc(cat.label)} 모드 안내 보기</summary><ul>${notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul></details>` : ''}` : '';
 }
 function modRow(m, q) {
   const s = m.steam || {};
@@ -401,16 +402,21 @@ function modRow(m, q) {
     <span class="msubs">${s.subs ? `${num(s.subs)}` : '-'}<small>구독</small></span>
   </a>`;
 }
-// 2026-12-31 모음집은 상세 페이지와 같은 카드로. 모음집마다 똑같이 적힌 주의 글은 목록 위에 한 번만
+// 2026-12-31 모음집은 그림 카드로: 버전은 그림 오른쪽 아래, 글은 이름만
+//   모음집마다 똑같은 주의 글은 목록 위에 한 번, 모음집 하나에만 있는 안내(추가된 모드 등)는 '모음집 모드 안내 보기' 안에
 const PACK_NOTES = ['다 때려 넣고 사용 X, 하나 하나 어떤 모드인지 인지하고 사용하시는 게 중요합니다.', '선행 모드와 필수 DLC도 반드시 확인해 주세요.'];
+function packExtra(m) {
+  const l = String(m.desc || '').split('\n').map(x => x.replace(/^-\s*/, '').trim()).filter(x => x && !PACK_NOTES.includes(x));
+  if (m.page || !l.length) return '';
+  const h = /^【(.+)】$/.exec(l[0]);
+  return `${m.name}: ${h ? `${h[1]} - ${l.slice(1).join(', ')}` : l.join(' ')}`;
+}
 function packCard(m, q) {
   const s = m.steam || {};
   const img = s.preview ? `${s.preview}${s.preview.includes('?') ? '&' : '?'}imw=480&imh=270&ima=fit&impolicy=Letterbox` : (m.thumb || '').replace('mqdefault', 'hqdefault');
-  const desc = String(m.desc || '').split('\n').map(l => l.replace(/^-\s*/, '').trim()).filter(l => l && !PACK_NOTES.includes(l)).join('\n');
   return `<a class="pk-row" href="${esc(m.page || m.url)}"${m.page ? '' : ' target="_blank" rel="noopener"'}>
-    <span class="pk-th">📦${img ? `<img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span>
-    <span class="pk-main"><span class="pk-name">${hl(m.name, q)}</span>${desc ? `<span class="pk-desc">${hl(desc, q)}</span>` : ''}
-      <span class="pk-foot"><span class="mver pk-ver">${versionsOf(m).map(v => `<i class="ok">${v}</i>`).join('')}</span>${s.subs ? `<small class="pk-subs">구독 ${num(s.subs)}</small>` : ''}</span></span>
+    <span class="pk-th">📦${img ? `<img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<span class="pk-on">${versionsOf(m).map(v => `<i>${v}</i>`).join('')}</span></span>
+    <span class="pk-main"><span class="pk-name">${hl(m.name, q)}</span></span>
   </a>`;
 }
 function renderMods() {
