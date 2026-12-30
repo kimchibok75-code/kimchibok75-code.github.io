@@ -5981,6 +5981,22 @@
       }
     },
     {
+      "id": "모음집-fallout-vault",
+      "steamId": null,
+      "url": "pack.html?id=fallout-vault",
+      "page": "pack.html?id=fallout-vault",
+      "name": "폴아웃 볼트 생존기",
+      "desc": "- 모드 202개 전체 목록과 한 줄 설명을 눌러서 보세요.\n- 다 때려 넣고 사용 X, 하나 하나 어떤 모드인지 인지하고 사용하시는 게 중요합니다.",
+      "category": "모음집",
+      "section": "시리즈 모드 모음집",
+      "version": "1.6, 1.7",
+      "kind": "collection",
+      "order": 0,
+      "source": "manual",
+      "addedAt": 1798648297702,
+      "thumb": "https://i.ytimg.com/vi/ikHr_2iKJOY/mqdefault.jpg"
+    },
+    {
       "id": "모음집-3804201103",
       "steamId": "3804201103",
       "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3804201103",
@@ -5990,7 +6006,7 @@
       "section": "시리즈 모드 모음집",
       "version": "1.6",
       "kind": "collection",
-      "order": 0,
+      "order": 1,
       "source": "manual",
       "addedAt": 1794567577771,
       "steam": {
@@ -6022,7 +6038,7 @@
       "section": "시리즈 모드 모음집",
       "version": "1.6",
       "kind": "collection",
-      "order": 1,
+      "order": 2,
       "source": "manual",
       "addedAt": 1794567577771,
       "steam": {
@@ -6054,7 +6070,7 @@
       "section": "시리즈 모드 모음집",
       "version": "1.6",
       "kind": "collection",
-      "order": 2,
+      "order": 3,
       "source": "manual",
       "addedAt": 1794567577771,
       "steam": {
@@ -6086,7 +6102,7 @@
       "section": "시리즈 모드 모음집",
       "version": "1.6",
       "kind": "collection",
-      "order": 3,
+      "order": 4,
       "source": "manual",
       "addedAt": 1794567577771,
       "steam": {
@@ -6118,7 +6134,7 @@
       "section": "시리즈 모드 모음집",
       "version": "1.6",
       "kind": "collection",
-      "order": 4,
+      "order": 5,
       "source": "manual",
       "addedAt": 1794567577771,
       "steam": {
@@ -6150,7 +6166,7 @@
       "section": "시리즈 모드 모음집",
       "version": "1.6",
       "kind": "collection",
-      "order": 5,
+      "order": 6,
       "source": "manual",
       "addedAt": 1794567577771,
       "steam": {
@@ -6181,7 +6197,7 @@
       "section": "시리즈 모드 모음집",
       "version": "1.6",
       "kind": "collection",
-      "order": 6,
+      "order": 7,
       "source": "manual",
       "addedAt": 1794567577771,
       "steam": {
@@ -6212,7 +6228,7 @@
       "section": "시리즈 모드 모음집",
       "version": "1.6",
       "kind": "collection",
-      "order": 7,
+      "order": 8,
       "source": "manual",
       "addedAt": 1794567577771,
       "steam": {
@@ -6243,7 +6259,7 @@
       "section": "시리즈 모드 모음집",
       "version": "1.6",
       "kind": "collection",
-      "order": 8,
+      "order": 9,
       "source": "manual",
       "addedAt": 1794567577771,
       "steam": {
@@ -6274,7 +6290,7 @@
       "section": "시리즈 모드 모음집",
       "version": "1.6",
       "kind": "collection",
-      "order": 9,
+      "order": 10,
       "source": "manual",
       "addedAt": 1794567577771,
       "steam": {
@@ -6305,7 +6321,7 @@
       "section": "시리즈 모드 모음집",
       "version": "1.6",
       "kind": "collection",
-      "order": 10,
+      "order": 11,
       "source": "manual",
       "addedAt": 1794567577771,
       "steam": {
@@ -6337,7 +6353,7 @@
       "section": "생방송 모드 모음집",
       "version": "1.6, 1.7",
       "kind": "collection",
-      "order": 11,
+      "order": 12,
       "source": "manual",
       "addedAt": 1796610417676,
       "thumb": "https://i.ytimg.com/vi/Ne7ZZrJPP9k/mqdefault.jpg"
@@ -6352,7 +6368,7 @@
       "section": "생방송 모드 모음집",
       "version": "1.6",
       "kind": "collection",
-      "order": 12,
+      "order": 13,
       "source": "manual",
       "addedAt": 1794567577771,
       "steam": {
@@ -6384,7 +6400,7 @@
       "section": "생방송 모드 모음집",
       "version": "1.6",
       "kind": "collection",
-      "order": 13,
+      "order": 14,
       "source": "manual",
       "addedAt": 1794567577771,
       "steam": {
@@ -6416,7 +6432,7 @@
       "section": "생방송 모드 모음집",
       "version": "1.6",
       "kind": "collection",
-      "order": 14,
+      "order": 15,
       "source": "manual",
       "addedAt": 1794567577771,
       "steam": {
@@ -6448,7 +6464,7 @@
       "section": "생방송 모드 모음집",
       "version": "1.6",
       "kind": "collection",
-      "order": 15,
+      "order": 16,
       "source": "manual",
       "addedAt": 1794567577771,
       "steam": {
@@ -6479,7 +6495,7 @@
       "section": "생방송 모드 모음집",
       "version": "1.6",
       "kind": "collection",
-      "order": 16,
+      "order": 17,
       "source": "manual",
       "addedAt": 1794567577771,
       "steam": {
@@ -6510,7 +6526,7 @@
       "section": "생방송 모드 모음집",
       "version": "1.6",
       "kind": "collection",
-      "order": 17,
+      "order": 18,
       "source": "manual",
       "addedAt": 1794567577771,
       "steam": {

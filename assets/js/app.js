@@ -772,10 +772,10 @@ async function initPack() {
     const list = mods.filter(m => (!tag || m.tag === tag) && (!w || norm(m.name + m.desc).includes(w)));
     $('#pkList').innerHTML = list.length ? list.map(m => {
       const name = m.url ? `<a href="${esc(m.url)}" target="_blank" rel="noopener">${hl(m.name, q)}</a>` : `<span>${hl(m.name, q)}</span>`;
-      const ico = m.src === 'official' ? '🎮' : m.src === 'local' ? '🛠️' : '🧩';
+      const ico = m.src === 'official' ? '🎮' : ['local', 'github'].includes(m.src) ? '🛠️' : '🧩';
       const thumb = `<span class="mthumb pk-th">${ico}${m.img ? `<img src="${esc(m.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span>`;
       const ver = `<span class="mver pk-ver">${m.ver ? VS.map(v => `<i class="${m.ver.includes(v) ? 'ok' : ''}">${v}</i>`).join('') : '<small>버전 정보 없음</small>'}</span>`;
-      return `<li class="pk-row ${m.url ? '' : 'nolink'}"><b class="pk-no">${m.n}</b>${thumb}<span class="pk-main"><span class="pk-name">${name}${tags[m.tag] ? `<i class="pk-tag t-${esc(m.tag)}">${esc(tags[m.tag])}</i>` : ''}</span><span class="pk-desc">${hl(m.desc || '', q)}</span>${m.note ? `<span class="pk-note">⚠️ ${esc(m.note)}</span>` : ''}</span>${ver}${m.url ? `<a class="pk-go" href="${esc(m.url)}" target="_blank" rel="noopener" aria-label="창작마당에서 보기">창작마당 ↗</a>` : '<span class="pk-go off">주소 없음</span>'}</li>`;
+      return `<li class="pk-row ${m.url ? '' : 'nolink'}"><b class="pk-no">${m.n}</b>${thumb}<span class="pk-main"><span class="pk-name">${name}${tags[m.tag] ? `<i class="pk-tag t-${esc(m.tag)}">${esc(tags[m.tag])}</i>` : ''}</span><span class="pk-desc">${hl(m.desc || '', q)}</span>${m.note ? `<span class="pk-note">⚠️ ${esc(m.note)}</span>` : ''}</span>${ver}${m.url ? `<a class="pk-go" href="${esc(m.url)}" target="_blank" rel="noopener" aria-label="${m.src === 'github' ? '깃허브' : '창작마당'}에서 보기">${m.src === 'github' ? '깃허브' : '창작마당'} ↗</a>` : '<span class="pk-go off">주소 없음</span>'}</li>`;
     }).join('') : '<li class="empty">조건에 맞는 모드가 없어요</li>';
     $('#pkCount').textContent = `${list.length}개`;
   };
